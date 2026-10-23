@@ -31,13 +31,22 @@
     "implication": "A provider-approved game worker must separately qualify rendering and an off-phone encoding path; raw AI compute capability is insufficient",
     "source": "https://developer.nvidia.com/video-encode-decode-support-matrix"
   },
-  "nextExternalAction": "Post the approved prepared request to TelegramMessenger/cocoon after an authenticated GitHub connection is confirmed",
+  "nextExternalAction": "Submit the approved prefilled issue through GitHub web, or an authenticated connection with issue-create access; do not repeat connector write without changed access",
   "proposal": "Docs/COCOON-GAME-WORKER-PROPOSAL.md",
   "unmetResult": "No GTA gameplay or Telegram-associated game CPU/GPU execution has occurred",
   "validatorSHA256": "2cbd3c3c990e3c1de413d94ff9b06de7e5fff2005967a766f36e22b17f767077",
-  "proposalSHA256": "faf83f6500f250ea767716fc751a06fd6205c67132d76171af36ef467086cc49",
+  "proposalSHA256": "efd4946d8798d02e67bd046185a78eb11f2f3b7d86c2392f902577fd06fac0d9",
   "publicationApproval": "User explicitly approved posting the prepared request on 2026-10-24; do not ask again",
-  "githubConnection": "Rechecked: plugin not installed, local gh unauthenticated; user asked to connect the suggested GitHub plugin",
+  "githubConnection": "Confirmed authenticated GitHub connector; issue creation returned 403 Resource not accessible by integration",
   "approvedPublicationBodySHA256": "de470d5754578e31a549a7c1b891472e0b2e1ae4d89027007e45a4e565da0a5a",
-  "approvedPublicationBodyNote": "Prepared proposal content excluding the local draft-status footer; no external post has occurred"
+  "approvedPublicationBodyNote": "Prepared proposal content excluding the local draft-status footer; no external post has occurred",
+  "publicationAttempt": {
+    "repository": "TelegramMessenger/cocoon",
+    "title": "Request: supported persistent game workers and streaming on Cocoon",
+    "httpStatus": 403,
+    "error": "Resource not accessible by integration",
+    "created": false
+  },
+  "githubAccount": "andrewroshan42-hash",
+  "userAccountPreference": "Use this existing account only; no new account"
 }

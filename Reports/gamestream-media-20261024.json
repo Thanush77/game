@@ -1,0 +1,78 @@
+{
+  "date": "2026-10-24",
+  "status": "PASS",
+  "sourceSHA256": {
+    "CloudGaming/gameStream/HallowH264Adapter.h": "d26492ff6928ac3389fcf2ee1f3c61803d4840ae45c733dc63203823f00571f8",
+    "CloudGaming/gameStream/HallowH264Adapter.c": "50338ae3f201e09d81995b6ee208fec0a59488787770808b559ccb4f080add77",
+    "CloudGaming/gameStream/test_h264_adapter.c": "5b8b0cbdcd7ca8a6767a9648f0b73ef2b9ae53f29fc6d4f83780708e297f1c4c",
+    "CloudGaming/gameStream/h264_decode_probe.swift": "70ea863f0f9f59b54cdd6a1b8827f08a0c99cd7c77277c48acb418fb196eba77",
+    "PCGameRuntime/Core/Streaming/HallowStreamProtocol.swift": "f930a1d5376b27f6e6caeda0dacdc21721d28cff521a638b3f513d8c3fbfc8c5",
+    "Scripts/test_hallow_gamestream_media.py": "f68d6e8bf7eabe0f61260c593d2c40191edf7861978b10c96fef69b448bb7c47",
+    "Scripts/build_hallow_gamestream.py": "6df8b15b7a1519514fc02b131cc0400c10b1b747c195279c67d8c3e7a61cc94b",
+    "CloudGaming/gameStream/source-lock.json": "60ead576e764adf577dbeedba08ff8e2edbcab027196a9425152065992a0788a"
+  },
+  "upstreamRevision": "421bd74e0184a5cfd760efbf84433134c6f6e00b",
+  "upstreamSourceFiles": 117,
+  "workerSHA256": "f2166d3c3b6be1c6ac9bd3fb93e538269d06873a48ac87dffc7ac11a8538fc2b",
+  "phoneUsed": false,
+  "liveGameStreamSession": false,
+  "telegramGPUExecution": false,
+  "gtaGameplay": false,
+  "sanitizerControls": {
+    "fragmentSplits": 19,
+    "malformedAndRecoveryControls": true,
+    "hardwareDecodeTest": false
+  },
+  "hardwareDecode": {
+    "decodeErrors": 0,
+    "executionHardware": "Intel development Mac hardware decoder",
+    "framesConvertedExactly": 53,
+    "gameStreamSession": false,
+    "gtaGameplay": false,
+    "hardwareDecodedFrames": 53,
+    "hardwareDecoderConfirmed": true,
+    "keyframes": 2,
+    "phoneUsed": false
+  },
+  "hardwareEncoder": {
+    "encodedFrames": 53,
+    "failures": 0,
+    "hardwareEncoderConfirmed": true,
+    "width": 640,
+    "height": 360
+  },
+  "artifactSHA256": {
+    "adapter-tests": "abbd509c8bc80b6c6774ea50b8409855413db74eb75bcc1f2bc9d2a29630f6e6",
+    "adapter-tests-ios": "98b9775c70d8d93f994a17e590391b366c0c739dd9e0238a2625d41343c7276e",
+    "adapter.o": "34f011b4717ce9d64950c897c6d465afb898313a14aef35a15f3eb3f1ebd2a0c",
+    "hardware-decode-probe": "a3d0a1a2ae5abb760d07dedb8eebeee8ed7427c67a8864c67a84affa0b7a9b85",
+    "hardware-frames.json": "58603042016376566c3ee1df62a005bf9171ae937e0f153b6ff1c8855eab4117"
+  },
+  "limitations": [
+    "Original Mac Arena encoding/decoding control only",
+    "No successful GameStream host connection, iPhone media run, GTA or Telegram GPU",
+    "No latency, thermal, battery or five-hour qualification"
+  ],
+  "iosLinkedTarget": {
+    "architecture": "arm64",
+    "platform": "IOS",
+    "minimumOS": "17.0",
+    "sdk": "18.1",
+    "runOnPhone": false
+  },
+  "rawReceiptSHA256": "c9d1bbf39acae4a65bab058f5ef3fb32b82815d554ec1c4f5349f135ad28f215",
+  "earlierAttempts": [
+    {
+      "revision": "v1",
+      "outcome": "Initial sanitizer link command exceeded a 60-second timeout; not counted as a qualified build"
+    },
+    {
+      "revision": "v2",
+      "outcome": "Sanitizer/iOS C checks passed; Swift bridge compilation failed because an arithmetic C macro was unavailable to Swift"
+    },
+    {
+      "revision": "v3",
+      "outcome": "Expose an importable numeric bound; rebuild frozen inputs and all qualification stages pass"
+    }
+  ]
+}

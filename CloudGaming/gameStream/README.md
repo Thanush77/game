@@ -34,12 +34,45 @@ retrying. This verifies a negative connection path, not a successful stream.
 The iOS executable is linked and its Mach-O target inspected; it is not installed
 or run on the phone. No server, game, credentials or funds are needed.
 
+## Bounded H264 adapter
+
+`HallowH264Adapter.c` consumes actual Moonlight `DECODE_UNIT`/`LENTRY` layouts
+from the pinned header. Its synchronous converter copies a bounded fragmented
+Annex B frame into caller-owned scratch and emits length-prefixed H264 for
+VideoToolbox. It retains validated framing for SPS/PPS, requires an IDR after
+initialization/failure and commits parameter updates only on a successful
+frame. VideoToolbox still validates H264 payload syntax. Only SDR H264 is
+qualified by this component; it rejects HDR and unsupported NAL types.
+
+Input/output are bounded to 2 MiB and chains to 8,192 fragments. Cycles, length
+mismatches, overlapping buffers and insufficient output capacity fail with an
+empty result and `DR_NEED_IDR`. One owner serializes calls. Output parameter
+pointers borrow adapter state until its next conversion/reset; callers must
+copy or consume them within that lifetime. The converter performs no disk,
+network, allocation, decoding or game rendering.
+
+```sh
+python3 Scripts/test_hallow_gamestream_media.py \
+  --worker Reports/local/hallow-mission-20261023/arena-video-host-v6 \
+  --worker-receipt Reports/hallow-mission-20261023/video-host-v6-build.json \
+  --output Reports/local/gamestream-media-fresh
+```
+
+This opt-in control builds C tests with address/undefined-behavior sanitizers,
+links an iOS arm64 C probe and builds a Swift VideoToolbox probe on Mac. It
+verifies the worker binary's receipt, generates real hardware-encoded original
+Arena frames, fragments their Annex B representation, compares converted bytes
+exactly with the encoder's AVCC/SPS/PPS and requires hardware decoding of every
+frame. It records frozen source/worker/artifact hashes. Fixture fragmentation
+uses real encoded frames but is constructed locally; it is not a successful
+Sunshine connection, iPhone media run, GTA test or throughput/latency benchmark.
+
 ## Remaining integration
 
 - Authenticated session allocation and trusted Sunshine pairing/server identity.
 - Server-info/app-list/launch/resume HTTP requests and session input keys.
-- Bounded H264 decode-unit conversion, hardware-only VideoToolbox decode and
-  presentation; format changes, keyframe recovery and backpressure.
+- Connect the bounded H264 adapter to real transport callbacks and the phone's
+  hardware decoder/presentation, including format changes and backpressure.
 - Opus decode/playback, controls, connection interruption and lifecycle handling.
 - Actual compatible game-worker allocation, Telegram gateway linking, full GTA
   integrity/preparation, genuine gameplay and the five-hour physical test.

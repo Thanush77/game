@@ -51,5 +51,7 @@ References:
 ---
 
 Local status: user explicitly approved posting this request on 2026-10-24.
-Not posted or sent; an authenticated GitHub connection is still required.
+Not posted or sent; the authenticated GitHub connector returned403 Resource
+not accessible by integration when creating the upstream issue. Use a permitted
+submission route; do not repeat the denied write without changed access.
 The local status footer is excluded from the approved publication body.

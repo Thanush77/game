@@ -17,6 +17,8 @@ Evidence: `Reports/hallow-worker-20261024/`.
 | GameStream core build/link | PASS for component | Pinned Moonlight/ENet/nanors; actual macOS and iOS arm64 link, 117 upstream source hashes each; no phone run |
 | GameStream connection failure/retry | PASS for negative path | Two loopback RTSP503 attempts, expected stage/error, cleanup/retry, zero connection-start callbacks; no successful stream |
 | GameStream source pin controls | PASS | Wrong revision and untracked source rejected; original source restored/unchanged |
+| Bounded H264 adapter sanitizer/iOS link | PASS for component | All19two-fragment boundaries, byte fragments, malformed lengths/cycles/capacity/overlap, IDR recovery; ASan/UBSan; arm64 iOS C link, no phone run |
+| Adapter → Mac hardware decode | PASS for real media control | 53 actual hardware-encoded frames,2keyframes, exact AVCC/SPS/PPS conversion and53hardware decodes,0errors; constructed fragments, no GameStream session/GTA |
 | TLS/framing/hardware-video tests | PASS | 6 tests; real TLS, Apple certificate policy and wrong-host/untrusted/token rejection; real hardware worker immediate input, pause/resume and EOF teardown receipt; `tls-video-tests-v6.log` |
 | HALLOW Release signing/install | PASS | Physical iPhone; source seals and signature verified; account group retained |
 | Native original Arena input/display/audio | PASS | User confirms colored graphics, sound and touch movement; 273 touch events, 216 movement steps |

@@ -1,5 +1,13 @@
 # HALLOW — current engineering status (updated 2026-10-24)
 
+Latest media continuation: bounded GameStream H264 adapter passes sanitizer
+fragment/malformed/recovery controls and iOS arm64 C link. Actual Mac hardware
+control converts53real encoded frames exactly and hardware-decodes all53with
+zero errors, including2keyframes. No live GameStream/phone media/GTA/provider
+test is implied. See [media evidence](Reports/gamestream-media-20261024.json).
+The installed app/source seal and user data are unchanged. The full Claude
+handoff has been updated and copied into game 2.
+
 Latest continuation: the actual pinned Moonlight transport core builds and
 links on macOS and iOS arm64. Two real Mac loopback RTSP503 failures clean up
 and retry successfully; wrong/dirty source controls reject. This is not a
@@ -9,8 +17,12 @@ See [component evidence](Reports/gamestream-core-20261024.json) and
 
 Cocoon's official repository HEAD still matches the audited inference-only
 validator. An [operator request](Docs/COCOON-GAME-WORKER-PROPOSAL.md) is prepared;
-user approved publication; an authenticated GitHub connection is still required.
-No external contact, compute allocation or spending occurred.
+user approved publication. GitHub is now connected as andrewroshan42-hash, but
+issue creation returned403 (Resource not accessible by integration). No issue
+was published, compute allocated or funds spent. Prepared browser submission
+and account links are saved in `Reports/local/webkit-memory-20261014/game 2`.
+The complete [Claude handoff](Docs/CLAUDE-HANDOFF-20261024.md) is available;
+Codex continues until the user switches, with exclusive build/device ownership.
 
 2026-10-24 continuation: user confirms no remote GPU machine, only Telegram.
 Worker preparation/recovery now passes 40 service tests. Bounded independent

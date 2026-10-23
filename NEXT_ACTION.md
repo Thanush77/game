@@ -17,11 +17,16 @@ See `CloudGaming/server/README.md` for commands and remaining deployment limits.
 
 GameStream continuation: pinned transport core now builds/links on Mac and iOS
 arm64, including exact ENet and crypto. Two Mac RTSP503 cleanup/retry attempts
-pass. Next integrate trusted pairing/HTTP launch, hardware media/Opus, controls
-and lifecycle; the installed client is not yet compatible. Reproduce with
+pass. Bounded H264 adapter now passes sanitizers/iOS C link and53exact real
+Mac hardware frame conversions/decodes with0errors. Next integrate real
+transport callbacks/phone presentation, trusted pairing/HTTP launch, Opus,
+controls and lifecycle; the installed client is not yet compatible. Reproduce with
 `Scripts/build_hallow_gamestream.py`; see `CloudGaming/gameStream/README.md`.
-Cocoon proposal is prepared and explicitly approved by the user, but unsent
-pending GitHub connection; no supported game-worker API was found. Do not ask
-again for posting approval.
+Cocoon proposal is prepared and explicitly approved by the user. Connected
+GitHub returned403 on upstream issue creation; no issue exists. Use a permitted
+submission route or the prepared browser page, not repeated denied writes.
+No supported game-worker API was found. Do not ask again for posting approval.
+Use existing andrewroshan42-hash only; user declined a new account. Full
+continuation context is in `Docs/CLAUDE-HANDOFF-20261024.md`.
 
 Before a build, read `Docs/AGENT-COORDINATION.md`, check `Reports/local/wine-pipeline.log` and live compiler processes. Use one build at a time, jobs/threads 2. Installed v15 receipt is under `Reports/local/hallow-mission-20261023/appv15/`; later revisions must name the matching prior source seal. Its365 inputs are unchanged. Physical user acceptance includes remote video/audio/touch/Pause/Resume and repaired Exit return. The existing workspace contains extensive pre-existing untracked runtime inputs; the source seal identifies them. A mission checkpoint does not yet qualify a clean-clone rebuild of those older native dependencies.

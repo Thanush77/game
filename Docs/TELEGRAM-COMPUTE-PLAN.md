@@ -22,9 +22,10 @@ was sent. NVIDIA's current matrix lists zero NVENC encoders for H100 SXM/PCIe/NV
 so an approved image also needs actual rendering and off-phone encoder
 qualification. A supported provider session/image and allocation remain
 necessary. The user explicitly approved posting the concrete operator request
-in [the proposal](COCOON-GAME-WORKER-PROPOSAL.md); it remains unsent pending an
-authenticated GitHub connection. This approval does not allocate hardware or
-authorize spending. Do not request posting approval again.
+in [the proposal](COCOON-GAME-WORKER-PROPOSAL.md). The connected GitHub
+integration returned403 on upstream issue creation; it remains unsent. A
+prefilled browser page is saved in game 2. This approval does not allocate
+hardware or authorize spending. Do not request posting approval again.
 
 ## Three additional testable approaches
 

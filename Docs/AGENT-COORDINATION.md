@@ -45,14 +45,53 @@ the pipeline log and live processes before starting a build.
 
 ## Codex section
 
+**2026-10-24 — Bounded GameStream H264 adapter passes real Mac media control.**
+
+New HallowH264Adapter.{h,c} uses pinned actual DECODE_UNIT/LENTRY layouts,
+2MiB/8192fragment bounds, AnnexB→AVCC, transactional SPS/PPS and IDR recovery.
+Sanitizer controls pass, iOS arm64 C probe links. A sealed original Mac worker
+generates53hardware H264frames/2keyframes; converted AVCC/SPS/PPS match every
+source exactly and actual hardware decode completes53frames with0errors.
+Source8inputs/artifact5hashes verify. No app source or installed phone changes.
+Report:Reports/gamestream-media-20261024.json; raw h264-adapter-v3 folder.
+
+v1 sanitizer link exceeded60second timeout; not qualified. v2 Swift importer
+rejected arithmetic buffer macro; flat constant repairs it, frozen v3 allpass.
+Remaining:actual callback/phone integration, format changes/backpressure,
+pairing/HTTP launch/Opus/controls/lifecycle and supported real game worker.
+No live GameStream, GTA, provider execution, battery/five-hour/performance claim.
+Full Claude handoff updated; user asked Codex to continue. Lanes idle again.
+
+**2026-10-24 — GitHub connected, upstream issue denied; full handoff saved, Codex continues.**
+
+User chooses existing andrewroshan42-hash only, no new account. Connector
+profile/read access succeeds; approved Cocoon issue creation returned actual
+HTTP403 Resource not accessible by integration. No issue/operator contact or
+spending occurred. User approved the exact request already; do not ask again.
+Local gh/helper had no credential. Saved account bookmark and approved prefilled
+request in Reports/local/webkit-memory-20261014/game 2. Do not repeat the denied
+write without changed access or claim a saved HTML page publishes an issue.
+
+User requested a full Claude continuation prompt, then explicitly told Codex to
+continue. Docs/CLAUDE-HANDOFF-20261024.md and its game 2 copy capture current
+state, authorizations, commands and remaining work. Codex still owns live lanes
+until the user actually switches; Claude may claim them on that handoff after
+checking Codex is idle. Never operate both concurrently. No permanent transfer
+or pause inferred from merely preparing the document.
+
+Handoff inspection:365 app sources unchanged, signature still valid;28 worker
+sources unchanged;23 mission plus6 worker indexed evidence hashes match.
+No build/device action during handoff; ~877MiB free, idle TLS service19382 only.
+Next implementation remains bounded GameStream H264 decode-unit conversion.
+
 **2026-10-24 — Cocoon access rechecked; pinned GameStream core builds/links on Mac and iOS.**
 
 Official Cocoon live HEAD remains9060ce5b; inspected validator still permits
 inference requests, not game sessions. No provider game access exists. Prepared
 Docs/COCOON-GAME-WORKER-PROPOSAL.md; user explicitly approved posting it to the
-official repository. Do not ask again. Proposal remains unsent because GitHub
-plugin is not installed/connected and gh is unauthenticated. User was asked to
-connect the suggested GitHub plugin. No external message or funds spent.
+official repository. Do not ask again. At this earlier checkpoint GitHub was
+not connected; the newer entry above records connection and actual403 denial.
+No external message or funds spent.
 
 Built actual Moonlight421bd74 with exact ENet/nanors pins as static libraries
 for macOS and iOS arm64, then linked the full connection path with OpenSSL.
