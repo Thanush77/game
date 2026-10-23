@@ -1,0 +1,14 @@
+.DS_Store
+.build/
+.venv/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+ThirdParty/downloads/
+ThirdParty/build/
+Reports/local/
+LocalGames/
+Reports/local-*.log
+__pycache__/
+*.ipa
+*.xcarchive
