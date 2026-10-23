@@ -16,6 +16,12 @@ are unqualified.** Start with [current status](CURRENT_STATUS.md),
 [test results](TEST_RESULTS.md), [architecture](ARCHITECTURE.md),
 [verdict](FINAL_VERDICT.md) and [next actions](NEXT_ACTION.md).
 
+The [worker preparation service](CloudGaming/server/README.md) now has 40 passing
+tests for cache integrity, ZIP staging, save recovery and session handling. An
+actual local control prepares/repairs the earlier Telegram-restored engine and
+runs its hardware encoder. Live worker Telegram access, a compatible GTA stream
+client and a qualified GPU host are still required; no remote GPU is available.
+
 The older native Windows runtime, importer, PE mapper and Wine/jsnow/Metal
 experiments remain for compatibility research and evidence. The instructions
 below include historical workflows, not a promise of the final consumer flow.

@@ -1,5 +1,13 @@
 # Telegram and package storage
 
+2026-10-24 worker continuation: cached game parts are now rehashed before reuse;
+download lengths, claimed hashes, manifest/prior hashes and flushed disk bytes
+are independently checked. ZIP members are staged/CRC-checked before replacement;
+extraction receipts detect damaged assets even at the same size. Save restore
+stages verified incoming data, restores old progress on commit failure and
+retains recovery copies if rollback fails.40service tests pass. Live worker
+Telegram retrieval and publisher authentication are still unqualified.
+
 The existing HALLOW TDLib account and original game/save data remain intact. A storage-only run on the physical iPhone restored the 219-byte original Arena level from the user's Saved Messages. Its local Telegram document copy was absent before the request; download completed in 0.76894 s and exact bytes/SHA-256 matched. The current successful run reused an already uploaded remote reference; it is not a new-upload measurement. The earlier v5 failure lacked a precise stage, so its root cause remains inconclusive. The code now resolves Saved Messages explicitly and records safe stage diagnostics.
 
 The new data-package store uses content-addressed 64 KiB chunks, whole-resource SHA-256, persistent verified chunks, cancellation checks, corruption repair, immutable version identity, atomic activation and verified rollback. Tests reject unsafe paths, executable extensions, malformed sizes, conflicting versions and bad chunks. This store currently accepts bounded data resources for the bundled native engine; arbitrary downloaded engine code is not run on iPhone. A manifest hash verifies integrity, not publisher identity.

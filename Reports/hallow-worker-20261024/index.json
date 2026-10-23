@@ -1,0 +1,11 @@
+{
+  "scope": "Sanitized worker-test evidence; synthetic users, no Telegram credentials or game content",
+  "filesSHA256": {
+    "dependency-versions.json": "e92ea842bad5b47c872884a1376efcbe93f1fd0a4aaeccf6d27e864d00d6a442",
+    "engine-host.json": "f0b14499f63e74f0f22d020c18e7e41ad79623150bd5c5ee021e96518e67a31f",
+    "source-freeze.json": "f0f1b08dcc278790082df47c7439c3378dbdb97dfc5fd7f00ee631aa5d740647",
+    "worker-service-tests.log": "ab59ec753a07b9a3af916526b4ba1bfc7a84ebc467856fc391ec04618d21b010",
+    "extracted-corruption-negative-control.log": "023b94cc9ce91866bc8634f105978c685f35f2c6c282ce50c02ca03c3d58bca3",
+    "engine-integration.json": "6161ae5692b708e46828a83ca040dbb15e49519be100765f956a6340075efac7"
+  }
+}

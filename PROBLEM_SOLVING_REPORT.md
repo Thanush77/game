@@ -1,5 +1,19 @@
 # Repairs and evidence — 2026-10-23
 
+2026-10-24 worker continuation adds 40 passing service tests. Reproduced
+same-size extracted-asset corruption as a failing negative control, then repaired
+it with verified extraction receipts. Other repairs independently bound/hash
+download writes, recheck actual disk ranges, reject bad archive paths/CRC and
+expanded-space overflow, preserve saves across download/validation/commit
+failures and retain recovery data after failed rollback. No-worker requests
+return503immediately. Corrected the separate service certificate generator's
+server-auth usage/private-key creation, validated against real Apple SSL policy.
+
+Actual local engine preparation/cache/one-part repair/execution passes with
+90hardware frames and0failures. Gateway is a local file fixture; no live
+Telegram worker/GTA deployment is implied. Full evidence and limitations are
+in `Reports/hallow-worker-20261024` and `CloudGaming/server/README.md`.
+
 | Observed failure | Concrete repair | Verification / remaining limit |
 |---|---|---|
 | Adding a second CLI file conflicted with `@main` in `main.swift` | Rename entry file to `RuntimeTool.swift` | Swift suite and release CLI benchmark build pass |

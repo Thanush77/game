@@ -1,0 +1,37 @@
+# HALLOW cloud service configuration. Copy to hallow-cloud.toml and fill in.
+# Secrets can come from the environment instead of this file:
+#   HALLOW_BOT_TOKEN, HALLOW_SUNSHINE_PASSWORD_<HOST ID>  (e.g. HALLOW_SUNSHINE_PASSWORD_GPU_1)
+
+[service]
+data_dir = "data"
+prepare_parallel = 4        # parts downloaded at once
+heartbeat_timeout = 20      # seconds without a client heartbeat before "reconnecting"
+reconnect_grace = 120       # seconds the game keeps running for a reconnect
+pairing_timeout = 60
+
+[api]
+bind = "0.0.0.0"
+port = 8443
+public_url = "https://203.0.113.10:8443"   # what HALLOW connects to
+tls_cert = "data/api-cert.pem"              # python -m hallow_cloud gencert --name 203.0.113.10
+tls_key = "data/api-key.pem"
+
+[telegram]
+api_id = 0                  # from https://my.telegram.org (same app id HALLOW uses is fine)
+api_hash = ""
+bot_token = ""              # from @BotFather; prefer HALLOW_BOT_TOKEN
+session = "data/bot.session"
+
+[[hosts]]
+id = "gpu-1"
+address = "203.0.113.10"                    # public address HALLOW streams from
+cache_root = "D:/HallowCache"               # fast SSD; game copies live here
+player_home = "C:/Users/player"             # Windows account the games run in (saves live here)
+sunshine_url = "https://127.0.0.1:47990"
+sunshine_user = "hallow"
+sunshine_password = ""                      # prefer HALLOW_SUNSHINE_PASSWORD_GPU_1
+cache_reserve_gib = 20
+# Optional, for rented cloud machines that should only run while someone plays:
+# start_command = ["aws", "ec2", "start-instances", "--instance-ids", "i-0123456789abcdef0"]
+# stop_command  = ["aws", "ec2", "stop-instances", "--instance-ids", "i-0123456789abcdef0"]
+# idle_stop_minutes = 10

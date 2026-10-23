@@ -1,5 +1,12 @@
 # Actual execution hardware
 
+2026-10-24 continuation confirms no remote GPU machine is available. Worker-side
+preparation/recovery passes 40 service tests with explicit Telegram/Sunshine
+doubles. A local-file fixture gateway prepares the earlier Telegram-restored
+engine, reuses its cache, repairs one corrupted64KiBpart, then actually runs the
+exact binary on this Mac:90hardware frames,0host failures. No iPhone, live
+Telegram session or provider resource was used in this additional run.
+
 | Workload | Actual execution location | Result |
 |---|---|---|
 | Native Arena control | iPhone A19 Pro CPU/Metal GPU | Physical input/display/audio/lifecycle pass; diagnostic only |

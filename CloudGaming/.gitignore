@@ -1,0 +1,6 @@
+server/.venv/
+server/data/
+server/hallow-cloud.toml
+__pycache__/
+*.session
+*.pem

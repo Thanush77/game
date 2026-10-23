@@ -1,0 +1,20 @@
+{
+  "status": "PASS",
+  "source": "Original worker matches the earlier cold Telegram transfer receipt",
+  "transportThisRun": "Local-file fixture gateway, not a live Telegram connection",
+  "executionHardware": "Development Intel Mac CPU/Metal/hardware H264; not Telegram infrastructure",
+  "game": "Original Arena only; no GTA qualification",
+  "manifestSHA256": "a39ee8676b20a71d403f55b89c3e77bcf0f40ebf13895d8d76270d507623baf0",
+  "engineSHA256": "37516e3b1600c675b79b2e9df68b73655e6f22932bcfc3ecd2e162c1237b7c04",
+  "engineBytes": 297088,
+  "initialParts": 5,
+  "cacheReuseDownloads": 0,
+  "repairParts": 1,
+  "repairBytes": 65536,
+  "fullEngineAfterRepairMatches": true,
+  "encodedFrames": 90,
+  "hostFailures": 0,
+  "elapsedSeconds": 4.723735125997337,
+  "phoneUsed": false,
+  "gpuProviderAllocated": false
+}

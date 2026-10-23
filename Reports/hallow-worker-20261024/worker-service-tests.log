@@ -1,0 +1,58 @@
+test_bad_members_leave_existing_game_assets_unchanged (tests.test_archives.ArchiveTests.test_bad_members_leave_existing_game_assets_unchanged) ... ok
+test_crc_failure_never_replaces_an_existing_asset (tests.test_archives.ArchiveTests.test_crc_failure_never_replaces_an_existing_asset) ... ok
+test_expanded_disk_budget_is_checked_before_writing (tests.test_archives.ArchiveTests.test_expanded_disk_budget_is_checked_before_writing) ... ok
+test_symlink_alias_file_parent_and_declared_file_conflicts_are_refused (tests.test_archives.ArchiveTests.test_symlink_alias_file_parent_and_declared_file_conflicts_are_refused) ... ok
+test_existing_identity_cannot_be_overwritten (tests.test_identity.IdentityTests.test_existing_identity_cannot_be_overwritten) ... ok
+test_generated_identity_passes_apple_server_policy_and_rejects_wrong_host (tests.test_identity.IdentityTests.test_generated_identity_passes_apple_server_policy_and_rejects_wrong_host) ... ok
+test_caption (tests.test_manifest.ManifestTests.test_caption) ... ok
+test_digest_tracks_content (tests.test_manifest.ManifestTests.test_digest_tracks_content) ... ok
+test_parts_must_cover_the_file (tests.test_manifest.ManifestTests.test_parts_must_cover_the_file) ... ok
+test_reads_hallow_version_1 (tests.test_manifest.ManifestTests.test_reads_hallow_version_1) ... ok
+test_rejects_case_insensitive_duplicates_and_bad_hashes (tests.test_manifest.ManifestTests.test_rejects_case_insensitive_duplicates_and_bad_hashes) ... ok
+test_rejects_file_parent_conflicts_and_windows_game_aliases (tests.test_manifest.ManifestTests.test_rejects_file_parent_conflicts_and_windows_game_aliases) ... ok
+test_rejects_unsafe_paths (tests.test_manifest.ManifestTests.test_rejects_unsafe_paths) ... ok
+test_safe_join_stays_inside (tests.test_manifest.ManifestTests.test_safe_join_stays_inside) ... ok
+test_downloader_cannot_claim_good_hash_for_wrong_written_bytes (tests.test_preparation.PreparationTests.test_downloader_cannot_claim_good_hash_for_wrong_written_bytes) ... prepare gpu-1/5001/GTA5: download's reported hash does not match the bytes it wrote
+ok
+test_evicts_idle_games_when_the_disk_is_full (tests.test_preparation.PreparationTests.test_evicts_idle_games_when_the_disk_is_full) ... prepare gpu-1/5001/GTA5: host gpu-1 needs 0.0 GiB more free space
+ok
+test_first_download_fixes_the_hash (tests.test_preparation.PreparationTests.test_first_download_fixes_the_hash) ... prepare gpu-1/5001/GTA5: PlayGTAV.exe bytes 0-162: stored bytes do not match their verified identity
+ok
+test_manifest_hash_mismatch_is_refused (tests.test_preparation.PreparationTests.test_manifest_hash_mismatch_is_refused) ... prepare gpu-1/5001/GTA5: common.rpf bytes 0-300: stored bytes do not match their verified identity
+ok
+test_prepares_resumes_and_extracts (tests.test_preparation.PreparationTests.test_prepares_resumes_and_extracts) ... ok
+test_reforwarded_part_is_fetched_again (tests.test_preparation.PreparationTests.test_reforwarded_part_is_fetched_again) ... Executing <Handle _chain_future.<locals>._set_state(<Future finis...events.py:460>, <Future at 0x... returned str>) at /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/asyncio/futures.py:380 created at /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/asyncio/futures.py:402> took 0.146 seconds
+ok
+test_reports_parts_not_forwarded_yet (tests.test_preparation.PreparationTests.test_reports_parts_not_forwarded_yet) ... prepare gpu-1/5001/GTA5: 2 part(s) have not been forwarded to the bot yet
+ok
+test_same_size_cache_corruption_repairs_only_affected_part (tests.test_preparation.PreparationTests.test_same_size_cache_corruption_repairs_only_affected_part) ... ok
+test_same_size_extracted_asset_corruption_is_repaired (tests.test_preparation.PreparationTests.test_same_size_extracted_asset_corruption_is_repaired) ... ok
+test_truncated_or_excess_download_is_never_committed (tests.test_preparation.PreparationTests.test_truncated_or_excess_download_is_never_committed) ... prepare gpu-1/5001/GTA5: download wrote 161 of 162 bytes
+prepare gpu-1/5001/GTA5: download attempted to leave its declared byte range
+ok
+test_unsafe_archive_cannot_become_ready_or_change_metadata (tests.test_preparation.PreparationTests.test_unsafe_archive_cannot_become_ready_or_change_metadata) ... prepare gpu-1/5001/GTA5: path conflicts with worker metadata
+ok
+test_bad_remote_backup_does_not_clear_live_progress (tests.test_saves.SaveTests.test_bad_remote_backup_does_not_clear_live_progress) ... ok
+test_bundle_cannot_write_outside_save_folders (tests.test_saves.SaveTests.test_bundle_cannot_write_outside_save_folders) ... ignoring Documents/Startup/run.bat in a save bundle
+ok
+test_failed_upload_is_kept_and_retried (tests.test_saves.SaveTests.test_failed_upload_is_kept_and_retried) ... save upload for 1/GTA5 failed, kept on gpu-1: Telegram unreachable
+ok
+test_invalid_pending_zip_does_not_clear_live_progress (tests.test_saves.SaveTests.test_invalid_pending_zip_does_not_clear_live_progress) ... ok
+test_recovery_failure_keeps_a_readable_copy_of_live_progress (tests.test_saves.SaveTests.test_recovery_failure_keeps_a_readable_copy_of_live_progress) ... save recovery files retained at /var/folders/wz/hng2gbmx7n12lh4_rhsnt2n80000gn/T/tmprudmjgql/player/.hallow-restore-3pmuc9z_
+ok
+test_restore_commit_failure_rolls_back_live_progress (tests.test_saves.SaveTests.test_restore_commit_failure_rolls_back_live_progress) ... ok
+test_saves_follow_the_user_between_sessions (tests.test_saves.SaveTests.test_saves_follow_the_user_between_sessions) ... ok
+test_truncated_restore_is_rejected_before_clearing_live_progress (tests.test_saves.SaveTests.test_truncated_restore_is_rejected_before_clearing_live_progress) ... ok
+test_capabilities_disclose_transport_without_claiming_gpu_qualification (tests.test_service.ServiceTests.test_capabilities_disclose_transport_without_claiming_gpu_qualification) ... ok
+test_login_upload_prepare_play (tests.test_service.ServiceTests.test_login_upload_prepare_play) ... ok
+test_lost_client_gets_a_grace_period_then_the_session_ends (tests.test_service.ServiceTests.test_lost_client_gets_a_grace_period_then_the_session_ends) ... ok
+test_missing_parts_fail_with_the_list (tests.test_service.ServiceTests.test_missing_parts_fail_with_the_list) ... prepare gpu-1/7001/GTA5: 9 part(s) have not been forwarded to the bot yet
+ok
+test_no_worker_is_reported_immediately_without_an_endless_queue (tests.test_service.ServiceTests.test_no_worker_is_reported_immediately_without_an_endless_queue) ... ok
+test_second_user_queues_for_the_only_host (tests.test_service.ServiceTests.test_second_user_queues_for_the_only_host) ... ok
+test_unprepared_play_is_excluded_from_fast_start (tests.test_service.ServiceTests.test_unprepared_play_is_excluded_from_fast_start) ... ok
+
+----------------------------------------------------------------------
+Ran 40 tests in 5.623s
+
+OK

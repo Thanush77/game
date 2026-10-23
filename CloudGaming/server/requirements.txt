@@ -1,0 +1,4 @@
+aiohttp>=3.14
+telethon>=1.36
+cryptography>=42
+# Optional: `pip install --only-binary=:all: cryptg` speeds up Telegram downloads (native AES).

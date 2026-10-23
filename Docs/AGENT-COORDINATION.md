@@ -45,6 +45,34 @@ the pipeline log and live processes before starting a build.
 
 ## Codex section
 
+**2026-10-24 — Worker preparation/recovery continued; user confirms Telegram is the only available service.**
+
+No remote Windows/Linux GPU machine exists for this test; no paid resources,
+external messages, bot account or new iPhone operation were performed. Sole
+Codex lanes remain idle. Installed appv15 and all user game/save/account data
+are unchanged. Expanded previously untracked CloudGaming/server into a source
+checkpoint with a documented worker/client integration boundary.
+
+Worker now independently hashes bounded download bytes and actual disk ranges,
+rehashes same-size cached parts, stages/CRC-checks ZIPs with expanded-space and
+path/conflict checks, validates extracted-asset receipts and repairs corruption.
+Save restore validates/stages before changing live progress, rolls back failed
+replacement and retains recovery files if rollback also fails. API no-hosts is
+immediate503 instead of endless queue; capabilities names Sunshine transport,
+which the current Arena client does not consume. Service certificates have
+server-auth usage/private key0600 and refuse overwrite. No deployment claim.
+
+40 service tests pass, including the reproduced extracted-corruption negative
+control repaired to PASS, same-size parts, dishonest/short/excess downloads,
+bad ZIP members/CRC/disk budget, failed save downloads/commit/recovery, no-host
+API and real Apple trust/hostname checks. Telegram/Sunshine remain test doubles.
+Real integration uses the earlier Telegram-restored297088byte original worker
+through a local-file gateway:5parts,0cache re-downloads,1corrupt64KiBpart repaired,
+exact engine hash, actual90Metal/hardware-H264frames and0host failures on Mac.
+Receipts in Reports/local/hallow-worker-20261024; sanitized copies checkpointed.
+No GTA execution, live worker Telegram auth, GameStream iPhone client, provider
+GPU, multi-tenant isolation or five-hour qualification. See CloudGaming/server/README.md.
+
 **2026-10-23 — Physical thin client, Telegram engine restore, GTA library and remote-first entry pass.**
 
 Codex is sole owner/operator. User confirmed remote Arena video, audio, touch

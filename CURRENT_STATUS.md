@@ -1,4 +1,13 @@
-# HALLOW — current engineering status (2026-10-23)
+# HALLOW — current engineering status (updated 2026-10-24)
+
+2026-10-24 continuation: user confirms no remote GPU machine, only Telegram.
+Worker preparation/recovery now passes 40 service tests. Bounded independent
+download/disk verification, same-size cache and extracted-asset repair, staged
+ZIPs, save rollback, immediate no-worker errors and explicit transport
+capabilities are implemented. Actual local integration prepared/reused/repaired
+the earlier Telegram-restored original engine, then encoded 90 hardware frames
+with zero host failures. This run used a local-file gateway, not live Telegram.
+The installed app and physical acceptance below remain unchanged.
 
 Product requirement: **the iPhone displays video/audio and sends controls; game CPU/GPU work runs off-device**. Telegram is the intended store for games, saves and engine packages. Native Arena and Wine/jsnow are engineering controls, not the consumer architecture.
 

@@ -1,0 +1,33 @@
+test_same_size_extracted_asset_corruption_is_repaired (tests.test_preparation.PreparationTests.test_same_size_extracted_asset_corruption_is_repaired) ... FAIL
+
+======================================================================
+FAIL: test_same_size_extracted_asset_corruption_is_repaired (tests.test_preparation.PreparationTests.test_same_size_extracted_asset_corruption_is_repaired)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/async_case.py", line 93, in _callTestMethod
+    if self._callMaybeAsync(method) is not None:
+       ~~~~~~~~~~~~~~~~~~~~^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/async_case.py", line 115, in _callMaybeAsync
+    return self._asyncioRunner.run(
+           ~~~~~~~~~~~~~~~~~~~~~~~^
+        func(*args, **kwargs),
+        ^^^^^^^^^^^^^^^^^^^^^^
+        context=self._asyncioTestContext,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/asyncio/runners.py", line 118, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/asyncio/base_events.py", line 721, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/Users/syedkhaja/game/CloudGaming/server/tests/test_preparation.py", line 105, in test_same_size_extracted_asset_corruption_is_repaired
+    self.assertEqual(target.read_bytes(), SMALL_FILES["bink2w64.dll"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX[105 chars]XXXX' != b'dlldlldlldlldlldlldlldlldlldlldlldlldlldl[105 chars]ldll'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.150s
+
+FAILED (failures=1)

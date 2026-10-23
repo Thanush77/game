@@ -1,4 +1,12 @@
-# Executed validation — 2026-10-23
+# Executed validation — updated 2026-10-24
+
+2026-10-24 worker continuation: **40 service tests pass** (replacing the earlier
+21-test service baseline). Actual local integration also passes: five engine
+parts prepared, zero fetched on intact cache reuse, one 64 KiB part repaired,
+exact restored engine hash and 90 actual hardware frames with zero failures.
+Telegram/Sunshine in service tests are doubles. The integration gateway reads
+local files and does not claim live Telegram GPU/game execution.
+Evidence: `Reports/hallow-worker-20261024/`.
 
 | Test | Classification | Evidence / limits |
 |---|---|---|

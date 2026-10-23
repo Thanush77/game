@@ -1,0 +1,12 @@
+{
+  "game": "GTA5",
+  "title": "Grand Theft Auto V",
+  "launch": ["PlayGTAV.exe", "GTA5_Enhanced.exe", "GTA5.exe"],
+  "required": ["common.rpf", "x64a.rpf"],
+  "save_dirs": [
+    "Documents/Rockstar Games/GTA V/Profiles",
+    "Documents/Rockstar Games/GTAV Enhanced/Profiles"
+  ],
+  "save_patterns": ["*/SGTA5*", "*/pc_settings.bin", "*/cfg.dat"],
+  "sunshine": {"auto-detach": true, "wait-all": true, "exit-timeout": 10}
+}
