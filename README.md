@@ -1,15 +1,24 @@
-# PCGameRuntime
+# HALLOW
 
-Native iOS groundwork for locally executing a legally owned Windows GTA V
-installation. **GTA V does not run in this project yet.** There is no
-streaming implementation and no game data bundled with the app.
+HALLOW's consumer target is **open → connect Telegram once → upload → Play**.
+The iPhone displays streamed video/audio and sends controls. Game simulation,
+CPU translation and GPU rendering run on actual remote workers. Telegram is
+the intended store for game, engine and save packages; storage alone does not
+provide execution. No commercial game data is distributed by this repository.
 
-The repository contains a real importer/container, PE32/PE32+ inspection,
-a bounded guest image mapper, a Mac x86-64 console execution harness,
-an optional physical-iPhone interpreter test for the original console fixture,
-native Metal conformance, controller-state mapping, diagnostics and a
-SwiftUI application. Missing Windows, CPU and Direct3D backends keep PLAY
-disabled. Importing a game never implies runtime compatibility.
+The current milestone adds an original deterministic Arena, verified resumable
+packages, live TDLib storage validation, recoverable compute workers, a real
+Mac Metal/hardware-H264 producer and an iPhone TLS/hardware-decoding client.
+The native Arena is a physical-device diagnostic control. Telegram-associated
+Cocoon has been source-audited; its public inference API does not establish a
+game-worker service. **GTA V gameplay and Telegram-hosted game computation
+are unqualified.** Start with [current status](CURRENT_STATUS.md),
+[test results](TEST_RESULTS.md), [architecture](ARCHITECTURE.md),
+[verdict](FINAL_VERDICT.md) and [next actions](NEXT_ACTION.md).
+
+The older native Windows runtime, importer, PE mapper and Wine/jsnow/Metal
+experiments remain for compatibility research and evidence. The instructions
+below include historical workflows, not a promise of the final consumer flow.
 
 Open **`PCGameRuntime.xcodeproj`** in Xcode and select the `PCGameRuntime`
 scheme. Use an installed iOS Simulator first. The current code targets
@@ -49,10 +58,9 @@ not copy its files onto the phone. Folder bookmarks remain private to the
 app. Large files require enough local storage. A provider-managed folder
 should be fully downloaded and stable before import.
 
-The current user has no legitimate installation available for this
-workspace, so validation uses original synthetic fixtures. No game
-acquisition, third-party installation transfer, DRM patching, entitlement
-bypass or game authentication was performed.
+The new acceptance workloads are original synthetic fixtures. Existing user
+game, save and Telegram account data are preserved. Importing or inspecting
+an executable never establishes that the game can run.
 
 ## Read the engineering evidence
 

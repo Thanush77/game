@@ -8,6 +8,8 @@ struct RuntimeTool {
             let args = Array(CommandLine.arguments.dropFirst())
             guard let command = args.first else { throw usage() }
             switch command {
+            case "lab-benchmark":
+                FileHandle.standardOutput.write(try await HallowLabBenchmarks.run()); print("")
             case "inspect":
                 guard args.count == 2 else { throw usage() }
                 try output(PEInspector.inspect(url: URL(fileURLWithPath: args[1])))
@@ -54,7 +56,7 @@ struct RuntimeTool {
     }
     static func output<T: Encodable>(_ value: T) throws { FileHandle.standardOutput.write(try JSONReport.data(value)); print("") }
     static func usage() -> RuntimeFailure {
-        .init("CLI", "USAGE", "arguments", "runtime-tool inspect EXE | map EXE | prepare-interpreter EXE [BASE_HEX] | detect FOLDER | import-copy FOLDER CONTAINERS | metal-test [CACHE] | metrics")
+        .init("CLI", "USAGE", "arguments", "runtime-tool inspect EXE | map EXE | prepare-interpreter EXE [BASE_HEX] | detect FOLDER | import-copy FOLDER CONTAINERS | metal-test [CACHE] | metrics | lab-benchmark")
     }
 }
 

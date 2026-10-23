@@ -1,0 +1,11 @@
+{
+  "authorizedSessions": 1,
+  "rejectedSessions": 0,
+  "forwardedPackets": 975,
+  "forwardedBytes": 6523306,
+  "inputMessages": 498,
+  "rejectedInputs": 0,
+  "tlsVersion": "TLSv1.3",
+  "cipher": "TLS_AES_256_GCM_SHA384",
+  "closedOrInvalidConnections": 1
+}

@@ -1,0 +1,32 @@
+{
+  "game": "GTA5",
+  "manifestVersion": 1,
+  "files": 199,
+  "parts": 202,
+  "declaredBytes": 48861697255,
+  "declaredUploadedBytes": 48861697255,
+  "completeDeclarations": true,
+  "exeFiles": [
+    "GTA5.exe",
+    "PlayGTAV.exe"
+  ],
+  "startupArchives": [
+    {
+      "path": "common.rpf",
+      "size": 27703808
+    },
+    {
+      "path": "x64a.rpf",
+      "size": 44112896
+    },
+    {
+      "path": "x64b.rpf",
+      "size": 149448704
+    },
+    {
+      "path": "update/update.rpf",
+      "size": 1165469696
+    }
+  ],
+  "classification": "LOCAL MANIFEST AUDIT; remote availability and gameplay not yet verified"
+}

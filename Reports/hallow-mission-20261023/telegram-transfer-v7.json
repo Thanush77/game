@@ -1,0 +1,13 @@
+{
+  "bytes" : 219,
+  "downloadCompleted" : true,
+  "downloadSeconds" : 0.76894208333396818,
+  "executionHardware" : "This operation verifies data only; game execution is a separate stage",
+  "integrityVerified" : true,
+  "localCopyAbsentBeforeDownload" : true,
+  "roundTripSeconds" : 0.77370912500009581,
+  "sha256" : "488eac75709d8c5c7f7e3059b4fc8519ae7d35cadf7a35072478b890fe4b3d96",
+  "status" : "PASS",
+  "transport" : "Official TDLib \/ user Saved Messages",
+  "uploadedThisRun" : false
+}

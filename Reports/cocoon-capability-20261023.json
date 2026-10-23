@@ -1,0 +1,66 @@
+{
+  "date": "2026-10-23",
+  "status": "SOURCE_AUDIT_COMPLETED",
+  "repository": "https://github.com/TelegramMessenger/cocoon",
+  "commit": "9060ce5b4b9892b4e2ec419c9e952ca06015f774",
+  "physicalCocoonExecution": "NOT TESTED",
+  "sources": [
+    {
+      "path": "spec/spec-worker/cocoon-vllm.service",
+      "blobSHA": "8bf10d86d23dcdf14ae4a814366d5f5f51417413",
+      "url": "https://github.com/TelegramMessenger/cocoon/blob/9060ce5b4b9892b4e2ec419c9e952ca06015f774/spec/spec-worker/cocoon-vllm.service"
+    },
+    {
+      "path": "spec/spec-worker/cocoon-sglang.service",
+      "blobSHA": "d19090c311b477072f57ac61985a84a5ce581d47",
+      "url": "https://github.com/TelegramMessenger/cocoon/blob/9060ce5b4b9892b4e2ec419c9e952ca06015f774/spec/spec-worker/cocoon-sglang.service"
+    },
+    {
+      "path": "spec/spec-worker/worker-config.json",
+      "blobSHA": "df2f38d73e3b0e0f1b196aba80203ad4227576f1",
+      "url": "https://github.com/TelegramMessenger/cocoon/blob/9060ce5b4b9892b4e2ec419c9e952ca06015f774/spec/spec-worker/worker-config.json"
+    },
+    {
+      "path": "runners/worker/WorkerRunningRequest.cpp",
+      "blobSHA": "78abed4c24468bb1e87f401bb9a291eee29c0478",
+      "url": "https://github.com/TelegramMessenger/cocoon/blob/9060ce5b4b9892b4e2ec419c9e952ca06015f774/runners/worker/WorkerRunningRequest.cpp"
+    },
+    {
+      "path": "runners/client/ClientRunner.cpp",
+      "blobSHA": "4fc160c0916306f062172580fb82779645d6ea89",
+      "url": "https://github.com/TelegramMessenger/cocoon/blob/9060ce5b4b9892b4e2ec419c9e952ca06015f774/runners/client/ClientRunner.cpp"
+    },
+    {
+      "path": "docs/gpu.md",
+      "blobSHA": "1fca9e323dce85d591c16ef8bcac4474060eda89",
+      "url": "https://github.com/TelegramMessenger/cocoon/blob/9060ce5b4b9892b4e2ec419c9e952ca06015f774/docs/gpu.md"
+    }
+  ],
+  "requestValidator": {
+    "path": "runners/helpers/ValidateRequest.cpp",
+    "blobSHA": "6f2e16f1fada0626ee1818145e3fe3d7afe67ace",
+    "acceptedExecutionPaths": [
+      "/v1/chat/completions",
+      "/v1/completions",
+      "/v1/audio/transcriptions"
+    ],
+    "unsupportedPathBehavior": "protocol violation: unsupported method"
+  },
+  "standardWorkerBackends": [
+    "vllm/vllm-openai",
+    "lmsysorg/sglang"
+  ],
+  "productionHardware": {
+    "cpu": "Intel TDX or AMD SEV-SNP capable server",
+    "gpu": "NVIDIA H100+ with confidential computing support; H200 NVL documented tested",
+    "availableMacQualifies": false
+  },
+  "conclusion": "Telegram-associated GPU compute exists. Current audited endpoints and standard images do not establish a general game runtime or video-streaming service.",
+  "requiredBeforeGameQualification": [
+    "Approved game-worker image and allowed endpoint/model contract",
+    "Persistent session and worker affinity",
+    "Actual GPU graphics/encoding compatibility measurements",
+    "Authorized compute access and operator/payment arrangement",
+    "Actual iPhone streaming and latency measurements"
+  ]
+}

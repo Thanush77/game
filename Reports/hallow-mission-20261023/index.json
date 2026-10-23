@@ -1,0 +1,28 @@
+{
+  "scope": "Selected account-free evidence; no credentials, game binaries, account/message/file IDs, private configuration or keys",
+  "filesSHA256": {
+    "appv15-build-result.json": "3d053e3d7847eb524c8b13b180b77fa9e497b85136184cadec4485c8e48b3dfc",
+    "engine-telegram-transfer-v13.json": "3fe76fa2612e458a4f14324d8dbd804e17dcd9bc17fd790cad6d89a5a9ac9336",
+    "device-touch-v4-exit.json": "88375b669a48ff12bd1c3c354a1910cf7e5eaaee8dd87f40688ae3e6487b00a2",
+    "gta-library-manifest-audit.json": "9ce25b6897feaf8a40e951142a2bd2d10a0d73e9fcd15b5893ccf3980fd9d229",
+    "video-host-v6-build.json": "42898c0e80f00227e695244c3ad7a30b76cd4a9cee7f98d5c2b3d28a1b48859e",
+    "mac-benchmarks.json": "22d5f269d72516103d1b07a9a8ae101e6b5aa39ee767abbfd125248df3ed2522",
+    "gta-mac-archive-audit.json": "ca39a2390ea085561c325b0c7f66d8a3112fd5422a04b4f641f9a21c6c7a43b7",
+    "worker-benchmarks.json": "190fcf6823ec6e845f1f69339094aba13dab5f6e113ca6ec7ed368f79d775bfb",
+    "device-stream-exit-v15-final.json": "c08961e19c1d4ae3fcd369893d44e2ea76ce826b3f37b034dacc4f24a7439fbf",
+    "tls-video-tests-v6.log": "d66fc6ee738e1ea54d2206dad059a517a4de621f75695b5e556d4006aa6dd846",
+    "host-stream-exit-v15.json": "901fa3496196977f5c3dff6cdcc7fe82bf2419d7cfe4e16e3308b50210db5808",
+    "user-observation-v1.json": "078419dc81ec2cd2b161665e91eb8e374db049bf625aa739781b502c7b3d9768",
+    "telegram-transfer-v7.json": "10c3f39f952f897b98093930626c096f5b5b2f2fa4144d90a8b72db757ef9a24",
+    "device-stream-v12-complete.json": "d87e2709f6873b2441653e1ddad4e5c3357e396e2290e2e3d1b56c0f92f41013",
+    "server-stream-exit-v15.json": "956297551622377319bb6222e48326493fd983a9be8db81c114e35da2a0c169a",
+    "swift-tests-v3.log": "4b92672c19fc8b8ee7c6a2f6ab201ea9b0f21fdea41d2bb68c6056ad4250a274",
+    "device-stream-touch-v12-final.json": "51e75a3f8fe02d33735ed8212ccd3d7ebf3d46235d93f2f93fcf3c05c49eb7cd",
+    "restored-engine-proof.json": "68741dc1245c815d9424cc81f22b5e14d620f937f4939a0417f6e34122a8afb3",
+    "restored-engine-execution.json": "24f57734b27cc642d85d0f1841e1821b7eaf9e7281958d09cf6675b38a402809",
+    "device-stream-pause-v13.json": "b17a0255086de18ae2b6a6335c7995a3c45da8eadda8730506f29b2dc7fff4f9",
+    "gta-library-live-v13.json": "936dd1b2824aeb5140dfd46a818462600f02884a6bc7ef8fea415ad6c9a200e4",
+    "user-stream-observations.json": "9567c5e9b010c2b6cf0f4e0ea50fb5c5e6e546197898f03f3a68570721957767",
+    "gta-mac-telegram-header-comparison.json": "9426f2aa6943428e653eb7878270f58f8a53de798cb8b9589e531656d4b84070"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "scope": "Read-only exact-root ZIP central directory plus 4KiB executable samples; no full extraction, CRC or executable launch",
+  "compressedArchiveBytes": 47154931278,
+  "zipEntries": 921,
+  "manifestFiles": 199,
+  "matchingPathsAndSizes": 199,
+  "matchingDeclaredBytes": 48861697255,
+  "missingOrDifferent": [],
+  "headerSamples": [
+    {
+      "file": "GTA5.exe",
+      "sampleBytes": 4096,
+      "sampleSHA256": "f7db7f2be8d219f0d2fff712d7b7d8fbcd79f5a471abd9a3e119c8ceea8565e4",
+      "MZ": true,
+      "PE": true,
+      "machine": 34404,
+      "optionalHeaderMagic": 523
+    },
+    {
+      "file": "PlayGTAV.exe",
+      "sampleBytes": 4096,
+      "sampleSHA256": "b529a3931b9b5e1d921e0130c00991e4eed566b283182d746e158994ed803d6a",
+      "MZ": true,
+      "PE": true,
+      "machine": 34404,
+      "optionalHeaderMagic": 523
+    }
+  ],
+  "fullContentIntegrityVerified": false
+}

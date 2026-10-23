@@ -1,0 +1,17 @@
+{
+  "buildID": "20261023182432",
+  "xcodebuildExitCode": 0,
+  "buildSucceeded": true,
+  "authorizedChangedInputs": [
+    "PCGameRuntime/App/HallowArenaStream.swift",
+    "PCGameRuntime/App/PCGameRuntimeApp.swift"
+  ],
+  "sourceFiles": 365,
+  "changedInputs": [],
+  "installed": false,
+  "phoneUsed": false,
+  "signatureVerified": true,
+  "accountGroupPreserved": true,
+  "executableSHA256": "07f8a705d346fe2fbe96b50dc443ebea6ff6f6981d8f6536252db4471b207e5b",
+  "app": "/Users/syedkhaja/game/Reports/local/jsnow-20261021/hallow-native-build-v1/derived/Build/Products/Release-iphoneos/PCGameRuntime.app"
+}

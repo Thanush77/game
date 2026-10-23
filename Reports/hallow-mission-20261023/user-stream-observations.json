@@ -1,0 +1,9 @@
+{
+  "userVideoAudio": "PASS \u2014 user confirmed video and sound work",
+  "userTouch": "PASS \u2014 user confirmed movement follows touch",
+  "userStreamPauseResume": "PASS \u2014 user said only Exit failed",
+  "userStreamExit": "FAIL navigation \u2014 stopped stream but root view remained",
+  "nativePauseResumeExit": "PASS on native control; separate workload",
+  "observationsAreNotAAAQualification": true,
+  "userStreamExitAfterFix": "PASS \u2014 user confirmed return to HALLOW library showing GTA V on appv15"
+}

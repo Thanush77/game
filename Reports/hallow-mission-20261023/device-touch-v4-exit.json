@@ -1,0 +1,675 @@
+{
+  "activeSeconds" : 176.38559158333283,
+  "architecture" : "ARM64",
+  "audioBuffersScheduled" : 40,
+  "audioEngineStarted" : true,
+  "audioPlaybackCallbacks" : 40,
+  "buildID" : "20261023173140",
+  "completedGPUFrames" : 10578,
+  "controllerSamples" : 0,
+  "cpuExecution" : "local iPhone native signed Swift",
+  "drawCallbacksWithTiming" : 10576,
+  "droppedSimulationSteps" : 4,
+  "environment" : "PHYSICAL IPHONE TEST",
+  "finished" : true,
+  "frameIntervalMedianMs" : 16.667708333443443,
+  "frameIntervalP95Ms" : 16.742708333367773,
+  "game" : "HALLOW Arena (original test game)",
+  "gpuExecution" : "Apple A19 Pro GPU",
+  "gpuMedianMs" : 0.17449999995733378,
+  "gpuP95Ms" : 0.2132500003426685,
+  "gpuReadbackDistinctSamples" : 6,
+  "hits" : 25,
+  "limitations" : [
+    "Frame callbacks are not photodiode latency or proof of visible user perception.",
+    "GPU readback checks drawn pixels; it is not a screenshot of the display.",
+    "Audio callbacks do not prove audible output.",
+    "No CPU utilization, GPU utilization, energy, battery or GTA FPS claim."
+  ],
+  "pauseCount" : 1,
+  "playerPositionPixels" : [
+    421.875,
+    455.71875
+  ],
+  "presentedDrawableCallbacks" : 10578,
+  "reason" : "player-exit",
+  "resolution" : [
+    1280,
+    720
+  ],
+  "resumeCount" : 1,
+  "samples" : [
+    {
+      "activeSeconds" : 2.000247333333391,
+      "footprintBytes" : 62113584,
+      "score" : 2,
+      "thermal" : "nominal",
+      "tick" : 116
+    },
+    {
+      "activeSeconds" : 4.0004092916669833,
+      "footprintBytes" : 61556528,
+      "score" : 2,
+      "thermal" : "nominal",
+      "tick" : 236
+    },
+    {
+      "activeSeconds" : 6.0006060416662876,
+      "footprintBytes" : 60802864,
+      "score" : 2,
+      "thermal" : "nominal",
+      "tick" : 356
+    },
+    {
+      "activeSeconds" : 8.0007440833333021,
+      "footprintBytes" : 60753712,
+      "score" : 2,
+      "thermal" : "nominal",
+      "tick" : 476
+    },
+    {
+      "activeSeconds" : 10.000898583333765,
+      "footprintBytes" : 60753712,
+      "score" : 2,
+      "thermal" : "nominal",
+      "tick" : 596
+    },
+    {
+      "activeSeconds" : 12.001089583333851,
+      "footprintBytes" : 60737328,
+      "score" : 2,
+      "thermal" : "nominal",
+      "tick" : 716
+    },
+    {
+      "activeSeconds" : 14.001341208333542,
+      "footprintBytes" : 60737328,
+      "score" : 2,
+      "thermal" : "nominal",
+      "tick" : 836
+    },
+    {
+      "activeSeconds" : 16.00152691666699,
+      "footprintBytes" : 60688176,
+      "score" : 2,
+      "thermal" : "nominal",
+      "tick" : 956
+    },
+    {
+      "activeSeconds" : 18.001640458332986,
+      "footprintBytes" : 60704560,
+      "score" : 2,
+      "thermal" : "nominal",
+      "tick" : 1076
+    },
+    {
+      "activeSeconds" : 20.001834666666582,
+      "footprintBytes" : 60704560,
+      "score" : 2,
+      "thermal" : "nominal",
+      "tick" : 1196
+    },
+    {
+      "activeSeconds" : 22.002025124999818,
+      "footprintBytes" : 60737328,
+      "score" : 2,
+      "thermal" : "nominal",
+      "tick" : 1316
+    },
+    {
+      "activeSeconds" : 24.002278833333548,
+      "footprintBytes" : 60737328,
+      "score" : 2,
+      "thermal" : "nominal",
+      "tick" : 1436
+    },
+    {
+      "activeSeconds" : 26.002378208333539,
+      "footprintBytes" : 60753712,
+      "score" : 3,
+      "thermal" : "nominal",
+      "tick" : 1556
+    },
+    {
+      "activeSeconds" : 28.002595750000182,
+      "footprintBytes" : 60770096,
+      "score" : 3,
+      "thermal" : "nominal",
+      "tick" : 1676
+    },
+    {
+      "activeSeconds" : 30.002751125000032,
+      "footprintBytes" : 60770096,
+      "score" : 3,
+      "thermal" : "nominal",
+      "tick" : 1796
+    },
+    {
+      "activeSeconds" : 32.002986250000504,
+      "footprintBytes" : 60786480,
+      "score" : 3,
+      "thermal" : "nominal",
+      "tick" : 1916
+    },
+    {
+      "activeSeconds" : 34.003185041667166,
+      "footprintBytes" : 60753712,
+      "score" : 3,
+      "thermal" : "nominal",
+      "tick" : 2036
+    },
+    {
+      "activeSeconds" : 36.003299375000097,
+      "footprintBytes" : 60753712,
+      "score" : 3,
+      "thermal" : "nominal",
+      "tick" : 2156
+    },
+    {
+      "activeSeconds" : 38.003528333333634,
+      "footprintBytes" : 60720944,
+      "score" : 3,
+      "thermal" : "nominal",
+      "tick" : 2276
+    },
+    {
+      "activeSeconds" : 40.003680083333165,
+      "footprintBytes" : 60688176,
+      "score" : 3,
+      "thermal" : "nominal",
+      "tick" : 2396
+    },
+    {
+      "activeSeconds" : 42.003888541667038,
+      "footprintBytes" : 60688176,
+      "score" : 3,
+      "thermal" : "nominal",
+      "tick" : 2516
+    },
+    {
+      "activeSeconds" : 44.004043249999995,
+      "footprintBytes" : 60720944,
+      "score" : 3,
+      "thermal" : "nominal",
+      "tick" : 2636
+    },
+    {
+      "activeSeconds" : 46.004213166666887,
+      "footprintBytes" : 60720944,
+      "score" : 3,
+      "thermal" : "nominal",
+      "tick" : 2756
+    },
+    {
+      "activeSeconds" : 48.004396625000481,
+      "footprintBytes" : 60671792,
+      "score" : 3,
+      "thermal" : "nominal",
+      "tick" : 2876
+    },
+    {
+      "activeSeconds" : 50.004575500000101,
+      "footprintBytes" : 60671792,
+      "score" : 3,
+      "thermal" : "nominal",
+      "tick" : 2996
+    },
+    {
+      "activeSeconds" : 52.004761166666867,
+      "footprintBytes" : 60671792,
+      "score" : 3,
+      "thermal" : "nominal",
+      "tick" : 3116
+    },
+    {
+      "activeSeconds" : 54.004942125000525,
+      "footprintBytes" : 60704560,
+      "score" : 3,
+      "thermal" : "nominal",
+      "tick" : 3236
+    },
+    {
+      "activeSeconds" : 56.005144041666426,
+      "footprintBytes" : 60704560,
+      "score" : 4,
+      "thermal" : "nominal",
+      "tick" : 3356
+    },
+    {
+      "activeSeconds" : 58.005325750000338,
+      "footprintBytes" : 60704560,
+      "score" : 4,
+      "thermal" : "nominal",
+      "tick" : 3476
+    },
+    {
+      "activeSeconds" : 60.005514791666428,
+      "footprintBytes" : 60704560,
+      "score" : 4,
+      "thermal" : "nominal",
+      "tick" : 3596
+    },
+    {
+      "activeSeconds" : 62.005684499999916,
+      "footprintBytes" : 60720944,
+      "score" : 4,
+      "thermal" : "nominal",
+      "tick" : 3716
+    },
+    {
+      "activeSeconds" : 64.005866624999726,
+      "footprintBytes" : 60720944,
+      "score" : 4,
+      "thermal" : "nominal",
+      "tick" : 3836
+    },
+    {
+      "activeSeconds" : 66.006048083333553,
+      "footprintBytes" : 60720944,
+      "score" : 4,
+      "thermal" : "nominal",
+      "tick" : 3956
+    },
+    {
+      "activeSeconds" : 68.006229916666598,
+      "footprintBytes" : 60720944,
+      "score" : 4,
+      "thermal" : "nominal",
+      "tick" : 4076
+    },
+    {
+      "activeSeconds" : 70.006407541666704,
+      "footprintBytes" : 60737328,
+      "score" : 4,
+      "thermal" : "nominal",
+      "tick" : 4196
+    },
+    {
+      "activeSeconds" : 72.006587041666535,
+      "footprintBytes" : 60786480,
+      "score" : 4,
+      "thermal" : "nominal",
+      "tick" : 4316
+    },
+    {
+      "activeSeconds" : 74.006880291666675,
+      "footprintBytes" : 60786480,
+      "score" : 4,
+      "thermal" : "nominal",
+      "tick" : 4436
+    },
+    {
+      "activeSeconds" : 76.006980041666793,
+      "footprintBytes" : 60786480,
+      "score" : 4,
+      "thermal" : "nominal",
+      "tick" : 4556
+    },
+    {
+      "activeSeconds" : 78.007182416667092,
+      "footprintBytes" : 60802864,
+      "score" : 5,
+      "thermal" : "nominal",
+      "tick" : 4676
+    },
+    {
+      "activeSeconds" : 80.007376499999737,
+      "footprintBytes" : 60819248,
+      "score" : 5,
+      "thermal" : "nominal",
+      "tick" : 4796
+    },
+    {
+      "activeSeconds" : 82.007517958333665,
+      "footprintBytes" : 60819248,
+      "score" : 5,
+      "thermal" : "nominal",
+      "tick" : 4916
+    },
+    {
+      "activeSeconds" : 84.007779458333061,
+      "footprintBytes" : 60819248,
+      "score" : 5,
+      "thermal" : "nominal",
+      "tick" : 5036
+    },
+    {
+      "activeSeconds" : 86.007881499999712,
+      "footprintBytes" : 60819248,
+      "score" : 5,
+      "thermal" : "nominal",
+      "tick" : 5156
+    },
+    {
+      "activeSeconds" : 88.008061791666478,
+      "footprintBytes" : 60819248,
+      "score" : 5,
+      "thermal" : "nominal",
+      "tick" : 5276
+    },
+    {
+      "activeSeconds" : 90.008274583333332,
+      "footprintBytes" : 60819248,
+      "score" : 5,
+      "thermal" : "nominal",
+      "tick" : 5396
+    },
+    {
+      "activeSeconds" : 92.008452250000119,
+      "footprintBytes" : 60819248,
+      "score" : 5,
+      "thermal" : "nominal",
+      "tick" : 5516
+    },
+    {
+      "activeSeconds" : 94.008635875000436,
+      "footprintBytes" : 60819248,
+      "score" : 5,
+      "thermal" : "nominal",
+      "tick" : 5636
+    },
+    {
+      "activeSeconds" : 96.008836666666866,
+      "footprintBytes" : 60819248,
+      "score" : 6,
+      "thermal" : "nominal",
+      "tick" : 5756
+    },
+    {
+      "activeSeconds" : 98.009023124999658,
+      "footprintBytes" : 60819248,
+      "score" : 7,
+      "thermal" : "nominal",
+      "tick" : 5876
+    },
+    {
+      "activeSeconds" : 100.00917525000023,
+      "footprintBytes" : 60671792,
+      "score" : 8,
+      "thermal" : "nominal",
+      "tick" : 5996
+    },
+    {
+      "activeSeconds" : 102.00938108333321,
+      "footprintBytes" : 60671792,
+      "score" : 8,
+      "thermal" : "nominal",
+      "tick" : 6116
+    },
+    {
+      "activeSeconds" : 104.0095297083335,
+      "footprintBytes" : 60753712,
+      "score" : 8,
+      "thermal" : "nominal",
+      "tick" : 6236
+    },
+    {
+      "activeSeconds" : 106.01019850000012,
+      "footprintBytes" : 61015856,
+      "score" : 8,
+      "thermal" : "nominal",
+      "tick" : 6356
+    },
+    {
+      "activeSeconds" : 108.01049541666634,
+      "footprintBytes" : 61015856,
+      "score" : 9,
+      "thermal" : "nominal",
+      "tick" : 6476
+    },
+    {
+      "activeSeconds" : 110.02680520833383,
+      "footprintBytes" : 60933936,
+      "score" : 9,
+      "thermal" : "nominal",
+      "tick" : 6597
+    },
+    {
+      "activeSeconds" : 112.02750041666695,
+      "footprintBytes" : 60950320,
+      "score" : 9,
+      "thermal" : "nominal",
+      "tick" : 6717
+    },
+    {
+      "activeSeconds" : 114.04380108333316,
+      "footprintBytes" : 60917552,
+      "score" : 9,
+      "thermal" : "nominal",
+      "tick" : 6838
+    },
+    {
+      "activeSeconds" : 116.04398424999999,
+      "footprintBytes" : 60917552,
+      "score" : 9,
+      "thermal" : "nominal",
+      "tick" : 6958
+    },
+    {
+      "activeSeconds" : 118.04424066666706,
+      "footprintBytes" : 60917552,
+      "score" : 9,
+      "thermal" : "nominal",
+      "tick" : 7078
+    },
+    {
+      "activeSeconds" : 120.04438383333309,
+      "footprintBytes" : 60884784,
+      "score" : 9,
+      "thermal" : "nominal",
+      "tick" : 7198
+    },
+    {
+      "activeSeconds" : 122.04452525000033,
+      "footprintBytes" : 60884784,
+      "score" : 9,
+      "thermal" : "nominal",
+      "tick" : 7318
+    },
+    {
+      "activeSeconds" : 124.04470158333334,
+      "footprintBytes" : 60884784,
+      "score" : 9,
+      "thermal" : "nominal",
+      "tick" : 7438
+    },
+    {
+      "activeSeconds" : 126.04490279166657,
+      "footprintBytes" : 60884784,
+      "score" : 9,
+      "thermal" : "nominal",
+      "tick" : 7558
+    },
+    {
+      "activeSeconds" : 128.04509658333336,
+      "footprintBytes" : 60884784,
+      "score" : 10,
+      "thermal" : "nominal",
+      "tick" : 7678
+    },
+    {
+      "activeSeconds" : 130.04534049999984,
+      "footprintBytes" : 60884784,
+      "score" : 10,
+      "thermal" : "nominal",
+      "tick" : 7798
+    },
+    {
+      "activeSeconds" : 132.04549433333341,
+      "footprintBytes" : 60884784,
+      "score" : 10,
+      "thermal" : "nominal",
+      "tick" : 7918
+    },
+    {
+      "activeSeconds" : 134.0456481250003,
+      "footprintBytes" : 60884784,
+      "score" : 10,
+      "thermal" : "nominal",
+      "tick" : 8038
+    },
+    {
+      "activeSeconds" : 136.04581708333353,
+      "footprintBytes" : 60884784,
+      "score" : 10,
+      "thermal" : "nominal",
+      "tick" : 8158
+    },
+    {
+      "activeSeconds" : 138.04599295833304,
+      "footprintBytes" : 60917552,
+      "score" : 10,
+      "thermal" : "nominal",
+      "tick" : 8278
+    },
+    {
+      "activeSeconds" : 140.04619316666685,
+      "footprintBytes" : 60933936,
+      "score" : 10,
+      "thermal" : "nominal",
+      "tick" : 8398
+    },
+    {
+      "activeSeconds" : 142.04635866666649,
+      "footprintBytes" : 60933936,
+      "score" : 10,
+      "thermal" : "nominal",
+      "tick" : 8518
+    },
+    {
+      "activeSeconds" : 144.04654212500009,
+      "footprintBytes" : 60933936,
+      "score" : 10,
+      "thermal" : "nominal",
+      "tick" : 8638
+    },
+    {
+      "activeSeconds" : 146.04675033333297,
+      "footprintBytes" : 60917552,
+      "score" : 10,
+      "thermal" : "nominal",
+      "tick" : 8758
+    },
+    {
+      "activeSeconds" : 148.04692675000024,
+      "footprintBytes" : 60917552,
+      "score" : 11,
+      "thermal" : "nominal",
+      "tick" : 8878
+    },
+    {
+      "activeSeconds" : 150.04714045833316,
+      "footprintBytes" : 60917552,
+      "score" : 11,
+      "thermal" : "nominal",
+      "tick" : 8998
+    },
+    {
+      "activeSeconds" : 152.04728937500022,
+      "footprintBytes" : 60917552,
+      "score" : 12,
+      "thermal" : "nominal",
+      "tick" : 9118
+    },
+    {
+      "activeSeconds" : 154.04747979166677,
+      "footprintBytes" : 60917552,
+      "score" : 12,
+      "thermal" : "nominal",
+      "tick" : 9238
+    },
+    {
+      "activeSeconds" : 156.04764804166643,
+      "footprintBytes" : 60917552,
+      "score" : 12,
+      "thermal" : "nominal",
+      "tick" : 9358
+    },
+    {
+      "activeSeconds" : 158.04783520833371,
+      "footprintBytes" : 60917552,
+      "score" : 12,
+      "thermal" : "nominal",
+      "tick" : 9478
+    },
+    {
+      "activeSeconds" : 160.04804024999976,
+      "footprintBytes" : 60917552,
+      "score" : 12,
+      "thermal" : "nominal",
+      "tick" : 9598
+    },
+    {
+      "activeSeconds" : 162.04818787499971,
+      "footprintBytes" : 60917552,
+      "score" : 13,
+      "thermal" : "nominal",
+      "tick" : 9718
+    },
+    {
+      "activeSeconds" : 164.04839933333369,
+      "footprintBytes" : 60917552,
+      "score" : 13,
+      "thermal" : "nominal",
+      "tick" : 9838
+    },
+    {
+      "activeSeconds" : 166.04858745833371,
+      "footprintBytes" : 60917552,
+      "score" : 13,
+      "thermal" : "nominal",
+      "tick" : 9958
+    },
+    {
+      "activeSeconds" : 168.04876637500001,
+      "footprintBytes" : 60917552,
+      "score" : 13,
+      "thermal" : "nominal",
+      "tick" : 10078
+    },
+    {
+      "activeSeconds" : 170.04897170833374,
+      "footprintBytes" : 60917552,
+      "score" : 13,
+      "thermal" : "nominal",
+      "tick" : 10198
+    },
+    {
+      "activeSeconds" : 172.04914050000025,
+      "footprintBytes" : 60950320,
+      "score" : 13,
+      "thermal" : "nominal",
+      "tick" : 10318
+    },
+    {
+      "activeSeconds" : 174.04938450000009,
+      "footprintBytes" : 60966704,
+      "score" : 14,
+      "thermal" : "nominal",
+      "tick" : 10438
+    },
+    {
+      "activeSeconds" : 176.05165170833243,
+      "footprintBytes" : 61343536,
+      "score" : 14,
+      "thermal" : "nominal",
+      "tick" : 10558
+    }
+  ],
+  "schema" : 1,
+  "score" : 14,
+  "scriptedSamples" : 0,
+  "sessionID" : "7B47391E-FD81-49D1-94AD-77AD89717C7F",
+  "simulationCPUMedianMs" : 0.0087916669144760817,
+  "simulationCPUP95Ms" : 0.013708333426620811,
+  "simulationHz" : 60,
+  "simulationTicks" : 10578,
+  "skippedBusyGPUFrames" : 0,
+  "started" : "2026-10-23T17:33:01Z",
+  "stateSHA256" : "becf7c31ff8203a75209d493d493c8362ee7295e530d36d162f95c85ff7c791d",
+  "submittedFrames" : 10578,
+  "targetFPS" : 60,
+  "telegramRole" : "No Telegram transfer in this session; local verified data package",
+  "touchEvents" : 273,
+  "touchMovementSteps" : 216
+}

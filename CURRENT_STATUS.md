@@ -1,0 +1,24 @@
+# HALLOW — current engineering status (2026-10-23)
+
+Product requirement: **the iPhone displays video/audio and sends controls; game CPU/GPU work runs off-device**. Telegram is the intended store for games, saves and engine packages. Native Arena and Wine/jsnow are engineering controls, not the consumer architecture.
+
+Implemented and measured this session:
+
+- Normally signed HALLOW builds and installs on the physical iPhone 17 Pro Max, iOS 27.0.1. Existing Telegram Keychain access and game/save data are preserved.
+- Original native Arena control: user confirms visible graphics, sound, touch movement, Pause/Resume/Exit. Device evidence: 273 touch events, 216 touch-movement steps, pause 1, resume 1 and clean exit. This executes locally and does not meet the final execution-placement requirement.
+- Telegram storage-only validation: 219-byte original level restored through TDLib after its local document cache was absent; SHA-256 and exact bytes verified. Fresh download 0.769 s. No local game runtime starts in this test.
+- 113 Swift tests, 26 HaloMesh tests, 5 storage-worker tests, 21 cloud-service tests and 6 real TLS/hardware-video tests pass.
+- Physical thin-client stream works: user confirms video, sound, touch movement and Pause/Resume. Touch run received/enqueued 2,322 hardware-decoded frames, 221 touch events, acknowledged input 1,195, zero decode failures and nominal thermal samples. Actual game execution is on this Intel Mac. Root Exit navigation was repaired and physically confirmed on appv15.
+- Existing GTA V Telegram library audited read-only: 199 files, 202 TDLib part references, 48,861,697,255 bytes. Both executable header samples match the Mac ZIP, and every manifest path/size matches its exact game root. No full-file integrity or GTA gameplay claim.
+- Remote engine package cold restore passes; exact 297,088-byte sealed binary then generated real Metal/H264 output on Mac. It was never executed on iPhone.
+- Installed appv15 (20261023182432) opens a remote-first library, shows existing GTA V in Telegram and holds Play until an actual compatible worker is ready. Local runtime labs require explicit development entry. Existing game/save/account data are preserved.
+- Actual Telegram-associated GPU infrastructure identified: Cocoon. Pinned source audit finds inference endpoints and vLLM/SGLang workers, not an existing game-session API. Live Cocoon execution is **NOT TESTED**.
+
+Reports and raw receipts: `Reports/local/hallow-mission-20261023/`. Public source-audit receipt: [Cocoon capability audit](Reports/cocoon-capability-20261023.json). Codex owns the entire repository and sole build/device lanes. Branch: `codex/hallow-mission-20261023`; baseline e41d426.
+
+GTA gameplay, a Telegram-backed remote game worker, physical controller input, 10% phone processing, production costs and App Store release remain unqualified. Historical Windows results have not been reproduced here; their 273-versus-272 record discrepancy remains unresolved.
+
+AAA games and five-hour low-heat play are explicit acceptance targets:
+[qualification contract](Docs/AAA-THIN-CLIENT-ACCEPTANCE.md). The phone's screen,
+network and hardware decoder still consume energy; zero phone load/heat cannot
+be promised from remote GPU power.

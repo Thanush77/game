@@ -1,0 +1,115 @@
+{
+  "architecture" : "x86-64",
+  "deltaSnapshots" : [
+    {
+      "bytesReductionRatio" : 3.4305273833671399,
+      "correct" : true,
+      "deltaApplyMs" : 0.43182700756005943,
+      "deltaBytes" : 3944,
+      "deltaEncodeMs" : 0.57712499983608723,
+      "jsonBytes" : 13530,
+      "jsonEncodeMs" : 1.4969210023991764,
+      "objects" : 180
+    },
+    {
+      "bytesReductionRatio" : 3.5528872689899318,
+      "correct" : true,
+      "deltaApplyMs" : 13.475657993694767,
+      "deltaBytes" : 210164,
+      "deltaEncodeMs" : 16.762807994382456,
+      "jsonBytes" : 746689,
+      "jsonEncodeMs" : 76.507929974468425,
+      "objects" : 10000
+    }
+  ],
+  "environment" : "MAC TEST",
+  "metrics" : {
+    "footprintBytes" : 20033536,
+    "thermal" : "fair"
+  },
+  "neighborhood" : {
+    "bruteForceMs" : [
+      14.309439982753247,
+      19.818266009679064,
+      15.237632003845647,
+      18.210993992397562,
+      16.235271003097296
+    ],
+    "correct" : true,
+    "indexBuildAndQueriesMs" : [
+      0.74638400110416114,
+      0.67379599204286933,
+      1.2451130023691803,
+      1.3638910022564232,
+      0.65046999952755868
+    ],
+    "integration" : "Reusable prototype; default one-player loop retains the simpler linear scan",
+    "medianSpeedRatio" : 21.751901138126879,
+    "objects" : 10000,
+    "pairedSamples" : 5,
+    "queries" : 512
+  },
+  "physicalMachines" : 1,
+  "schema" : 1,
+  "scope" : "Original native Swift CPU and local disk experiments; not iPhone\/GTA\/Telegram network measurements",
+  "simulation" : [
+    {
+      "correct" : true,
+      "measuredTicks" : 120,
+      "medianMs" : 0.0029189977794885635,
+      "objects" : 180,
+      "p95Ms" : 0.0029419898055493832,
+      "stateSHA256" : "e7d24e68fa7f66d031db69b207b804ec48d2f05b39c9ead262ded1cb21a4348a",
+      "worstMs" : 0.0030339870136231184
+    },
+    {
+      "correct" : true,
+      "measuredTicks" : 120,
+      "medianMs" : 0.014396995538845658,
+      "objects" : 1000,
+      "p95Ms" : 0.015025027096271515,
+      "stateSHA256" : "c77dd0b47ff5be825d1d82d00fdf754d35dd69ec1e18a0010938b044a2b4a19f",
+      "worstMs" : 0.015126017387956381
+    },
+    {
+      "correct" : true,
+      "measuredTicks" : 120,
+      "medianMs" : 0.1153920020442456,
+      "objects" : 10000,
+      "p95Ms" : 0.20859998767264187,
+      "stateSHA256" : "ca9f444f751eb52d5df645eebb58f3db6fc4bcdf937b989a0d8336cee5eefb54",
+      "worstMs" : 0.27974499971605837
+    },
+    {
+      "correct" : true,
+      "measuredTicks" : 120,
+      "medianMs" : 0.5978139815852046,
+      "objects" : 50000,
+      "p95Ms" : 0.79966199700720608,
+      "stateSHA256" : "014f6a1bdbaa9602cbff09b5f54aad837a133e56e9c533419e80801e297a9c63",
+      "worstMs" : 2.5118560006376356
+    },
+    {
+      "correct" : true,
+      "measuredTicks" : 120,
+      "medianMs" : 1.1217119754292071,
+      "objects" : 100000,
+      "p95Ms" : 1.4397939958143979,
+      "stateSHA256" : "6bea00f6d7ae080af399f6d62d0631d73fa8840669632ba2cbfdc2c4701ee07c",
+      "worstMs" : 1.7128039908129722
+    }
+  ],
+  "storage" : {
+    "correct" : true,
+    "fullResourceBytes" : 4194304,
+    "initialFetchedBytes" : 1048576,
+    "initialInstallMs" : 123.82147199241444,
+    "initialReusedBytes" : 3145728,
+    "patchFetchedBytes" : 65536,
+    "patchInstallMs" : 80.178931006230414,
+    "patchReusedBytes" : 4128768,
+    "patchTrafficReductionRatio" : 64,
+    "transport" : "In-memory fetch provider; verified local disk cache"
+  },
+  "timestamp" : "2026-10-23T17:28:23Z"
+}

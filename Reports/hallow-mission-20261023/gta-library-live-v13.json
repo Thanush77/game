@@ -1,0 +1,33 @@
+{
+  "accountDataPreserved" : true,
+  "buildID" : "20261023181621",
+  "declaredBytes" : 48861697255,
+  "files" : 199,
+  "fullContentIntegrityVerified" : false,
+  "game" : "GTA5",
+  "gameExecuted" : false,
+  "headerSamples" : [
+    {
+      "file" : "GTA5.exe",
+      "machine" : 34404,
+      "MZ" : true,
+      "optionalHeaderMagic" : 523,
+      "PE" : true,
+      "requestedSampleBytes" : 4096,
+      "sampleSHA256" : "f7db7f2be8d219f0d2fff712d7b7d8fbcd79f5a471abd9a3e119c8ceea8565e4"
+    },
+    {
+      "file" : "PlayGTAV.exe",
+      "machine" : 34404,
+      "MZ" : true,
+      "optionalHeaderMagic" : 523,
+      "PE" : true,
+      "requestedSampleBytes" : 4096,
+      "sampleSHA256" : "b529a3931b9b5e1d921e0130c00991e4eed566b283182d746e158994ed803d6a"
+    }
+  ],
+  "metadataPartsResolved" : 202,
+  "parts" : 202,
+  "scope" : "Existing GTA Telegram metadata and bounded executable-header reads; no game execution",
+  "status" : "PASS"
+}

@@ -1,0 +1,131 @@
+{
+  "audioBuffersScheduled" : 14,
+  "audioPlaybackCallbacks" : 14,
+  "buildID" : "20261023180449",
+  "bytesReceived" : 12291587,
+  "connectionError" : "none",
+  "decodedFrames" : 1750,
+  "decodeFailures" : 0,
+  "displayLayerReady" : true,
+  "enqueuedDisplayFrames" : 1750,
+  "environment" : "PHYSICAL IPHONE TEST",
+  "failureCode" : 0,
+  "failureStage" : "none",
+  "finished" : true,
+  "firstDecodeSeconds" : 0.44180554166632646,
+  "gameComputeHardware" : "Development Mac CPU \/ Intel Metal GPU \/ hardware H264 encoder; not Telegram infrastructure",
+  "hardwareDecoderConfirmed" : true,
+  "inputSendToDecodeMedianMs" : 246.7665833337378,
+  "inputSendToDecodeP95Ms" : 99.373041666694917,
+  "lastAcknowledgedInput" : 799,
+  "limitations" : [
+    "Echo timing ends at decoder callback, not screen presentation or photons.",
+    "No CPU\/GPU utilization, battery or 10-percent claim.",
+    "Synthetic original game; no GTA compatibility qualification."
+  ],
+  "networkInterface" : "Wi-Fi",
+  "networkPathReason" : "notAvailable",
+  "networkPathStatus" : "satisfied",
+  "pendingDecodes" : 0,
+  "phoneRole" : "TLS networking, input, hardware video decode, display and audio; no game simulation\/rendering",
+  "reason" : "server-session-complete",
+  "rendererFailed" : false,
+  "samples" : [
+    {
+      "decoded" : 97,
+      "footprintBytes" : 27363120,
+      "seconds" : 2.0027841666669701,
+      "thermal" : "nominal"
+    },
+    {
+      "decoded" : 211,
+      "footprintBytes" : 23693104,
+      "seconds" : 4.03419704166663,
+      "thermal" : "nominal"
+    },
+    {
+      "decoded" : 331,
+      "footprintBytes" : 24119112,
+      "seconds" : 6.0343673749994196,
+      "thermal" : "nominal"
+    },
+    {
+      "decoded" : 443,
+      "footprintBytes" : 25085768,
+      "seconds" : 8.0346712499995192,
+      "thermal" : "nominal"
+    },
+    {
+      "decoded" : 560,
+      "footprintBytes" : 25904968,
+      "seconds" : 10.035817874999339,
+      "thermal" : "nominal"
+    },
+    {
+      "decoded" : 678,
+      "footprintBytes" : 26724168,
+      "seconds" : 12.06866274999993,
+      "thermal" : "nominal"
+    },
+    {
+      "decoded" : 791,
+      "footprintBytes" : 29001544,
+      "seconds" : 14.101559791666659,
+      "thermal" : "nominal"
+    },
+    {
+      "decoded" : 912,
+      "footprintBytes" : 29837128,
+      "seconds" : 16.102391791666378,
+      "thermal" : "nominal"
+    },
+    {
+      "decoded" : 1034,
+      "footprintBytes" : 30754632,
+      "seconds" : 18.137172416665635,
+      "thermal" : "nominal"
+    },
+    {
+      "decoded" : 1155,
+      "footprintBytes" : 30148424,
+      "seconds" : 20.167088999998668,
+      "thermal" : "nominal"
+    },
+    {
+      "decoded" : 1275,
+      "footprintBytes" : 31000392,
+      "seconds" : 22.168728999999075,
+      "thermal" : "nominal"
+    },
+    {
+      "decoded" : 1396,
+      "footprintBytes" : 31770440,
+      "seconds" : 24.200706958332376,
+      "thermal" : "nominal"
+    },
+    {
+      "decoded" : 1513,
+      "footprintBytes" : 32524104,
+      "seconds" : 26.200917166666841,
+      "thermal" : "nominal"
+    },
+    {
+      "decoded" : 1622,
+      "footprintBytes" : 33310536,
+      "seconds" : 28.23425424999914,
+      "thermal" : "nominal"
+    },
+    {
+      "decoded" : 1742,
+      "footprintBytes" : 34146120,
+      "seconds" : 30.237079916665607,
+      "thermal" : "nominal"
+    }
+  ],
+  "scriptedInput" : true,
+  "sentInputMessages" : 908,
+  "sessionID" : "516909FB-79F4-44B4-9B92-AA723AA11052",
+  "telegramComputeQualified" : false,
+  "tlsPinVerified" : true,
+  "touchEvents" : 147
+}

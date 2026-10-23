@@ -1,0 +1,25 @@
+# Executed validation — 2026-10-23
+
+| Test | Classification | Evidence / limits |
+|---|---|---|
+| Swift core suite | PASS | 113 tests, 0 failures; `swift-tests-v3.log` |
+| HaloMesh suite | PASS | 26 tests; actual TCP/local processes, lease/result repair included |
+| Content-addressed storage workers | PASS | 5 tests and 13 benchmark runs; 1/2/4 local processes; crash, timeout, wrong result, duplicate recovery |
+| Cloud service suite | PASS | 21 tests after installing dependencies; Telegram/GPU host doubles, not live remote gameplay |
+| TLS/framing/hardware-video tests | PASS | 6 tests; real TLS, Apple certificate policy and wrong-host/untrusted/token rejection; real hardware worker immediate input, pause/resume and EOF teardown receipt; `tls-video-tests-v6.log` |
+| HALLOW Release signing/install | PASS | Physical iPhone; source seals and signature verified; account group retained |
+| Native original Arena input/display/audio | PASS | User confirms colored graphics, sound and touch movement; 273 touch events, 216 movement steps |
+| Native Pause/Resume/Exit | PASS | User confirmation plus pause 1/resume 1/clean `player-exit` report |
+| Telegram original-level storage | PASS | 219 bytes, cold local cache, exact/SHA-256 verification; no simulation in storage-only test |
+| Mac hardware video producer | PASS | Real Intel Metal and hardware H264, 285 frames/5 s, zero failures; shared-host timing is not qualification |
+| Thin-client physical stream | PASS for short original-game control | User confirms video/audio/touch movement; 2,322 decoded/enqueued frames, 221 touch events; Mac worker, not Telegram compute |
+| Remote Pause/Resume/Exit | PASS after repair | User confirms Pause/Resume and v15 Exit return to GTA library; host pause1/resume1/61 paused frames, phone clean user-exit |
+| GTA V Telegram library and Mac copy | PASS for metadata/samples | 199 files/202 TDLib part lookups/48.86 GB; all ZIP paths/sizes and both executable 4 KiB samples match; no full integrity/gameplay claim |
+| Telegram engine cold restore → Mac execution | PASS for research artifact | 297,088 bytes, absent local TDLib path, sealed hash matches, actual 85-frame hardware rendering/encoding run |
+| Physical controller | NOT TESTED | Software input support exists; no connected-controller evidence |
+| Live Cocoon | NOT TESTED | Pinned source audit only; no paid/funded remote operation |
+| GTA V gameplay | NOT TESTED this session | Historical native loading/fault reports remain unresolved; no GTA gameplay success |
+| Battery, 10% CPU, Internet latency, production capacity | NOT TESTED | No extrapolation from desktop or callback timing |
+| App Store distribution | NOT TESTED | Development signing only |
+
+Raw files are under `Reports/local/hallow-mission-20261023/`. Source snapshots and raw receipts distinguish Mac, iPhone, local processes, simulated dependencies and unexecuted deployment prerequisites. The historical Windows validation laboratory is not reproduced.

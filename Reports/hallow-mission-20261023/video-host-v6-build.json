@@ -1,0 +1,26 @@
+{
+  "buildSucceeded": true,
+  "exitCode": 0,
+  "sourceSHA256": {
+    "CloudGaming/nativeArena/ArenaVideoHost.swift": "b1d276c0300abb8a2cf8b2013fb108ee72388af1afb84c4886f8738346d09796",
+    "PCGameRuntime/Core/Arena/ArenaSimulation.swift": "e513950423aece7800d82a3062ca44ba917f4b222c4926561e2313f8536829bc",
+    "PCGameRuntime/Core/Streaming/HallowStreamProtocol.swift": "f930a1d5376b27f6e6caeda0dacdc21721d28cff521a638b3f513d8c3fbfc8c5",
+    "PCGameRuntime/Core/Performance/HostMetrics.swift": "404aa4de78ff5a6c29cdaa5d1eb3fe3fdbf0870ffbb7e7d7b372c04b7ef1e634"
+  },
+  "changedInputs": [],
+  "command": [
+    "xcrun",
+    "swiftc",
+    "-O",
+    "-parse-as-library",
+    "-num-threads",
+    "2",
+    "CloudGaming/nativeArena/ArenaVideoHost.swift",
+    "PCGameRuntime/Core/Arena/ArenaSimulation.swift",
+    "PCGameRuntime/Core/Streaming/HallowStreamProtocol.swift",
+    "PCGameRuntime/Core/Performance/HostMetrics.swift",
+    "-o",
+    "/Users/syedkhaja/game/Reports/local/hallow-mission-20261023/arena-video-host-v6"
+  ],
+  "binarySHA256": "f2166d3c3b6be1c6ac9bd3fb93e538269d06873a48ac87dffc7ac11a8538fc2b"
+}

@@ -7,6 +7,8 @@ struct LibraryView: View {
     @State private var importing = false
     @State private var diagnostics = false
     @State private var settings = false
+    @State private var arena = false
+    @State private var stream = false
     private let mint = Color(red: 0.55, green: 0.95, blue: 0.74)
     private let panel = Color.white.opacity(0.055)
     private let clock = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
@@ -39,6 +41,8 @@ struct LibraryView: View {
         }
         .sheet(isPresented: $settings) { SettingsView() }
         .sheet(isPresented: $diagnostics) { DiagnosticsView() }
+        .sheet(isPresented: $arena) { HallowArenaLibraryView() }
+        .fullScreenCover(isPresented: $stream) { HallowArenaStreamView() }
         .onReceive(clock) { _ in model.refreshMetrics() }
         .task { model.runTransferActionsIfRequested(); model.runNativeConformanceIfRequested() }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in model.memoryWarning() }
@@ -149,6 +153,19 @@ struct LibraryView: View {
     private var details: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
+                card {
+                    Label("Streaming experiment", systemImage: "display").font(.headline)
+                    Text("The iPhone receives video and sends controls. A configured development service runs this original test game.")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                    Button("OPEN STREAM") { stream = true }.buttonStyle(.bordered).tint(mint)
+                }
+                card {
+                    Label("Local validation game", systemImage: "sparkles").font(.headline)
+                    Text("Engineering control for touch, graphics and sound. This diagnostic runs on the iPhone; the consumer streaming engine is a separate development milestone.")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                    Button("PLAY ARENA") { arena = true }.buttonStyle(.borderedProminent).tint(mint).foregroundStyle(.black)
+                        .accessibilityIdentifier("library.arena")
+                }
                 if model.launchPreparing {
                     card {
                         Label(model.waitingForMacPreparation ? "Mac preparation required" : "Preparing game",

@@ -1,0 +1,18 @@
+{
+  "artifact" : "remote-engine-worker-macos-x86-64",
+  "attemptID" : "7E1F2F99-38F2-428A-94A4-1981940FAFFF",
+  "buildID" : "20261023181621",
+  "bytes" : 297088,
+  "downloadCompleted" : true,
+  "downloadSeconds" : 0.76565166666659934,
+  "executionHardware" : "This operation verifies data only; game execution is a separate stage",
+  "integrityVerified" : true,
+  "localCopyAbsentBeforeDownload" : true,
+  "roundTripSeconds" : 0.7707304583327641,
+  "sha256" : "37516e3b1600c675b79b2e9df68b73655e6f22932bcfc3ecd2e162c1237b7c04",
+  "status" : "PASS",
+  "tdlibCompletedBeforeDownload" : false,
+  "tdlibPathExistedBeforeDownload" : false,
+  "transport" : "Official TDLib \/ user Saved Messages",
+  "uploadedThisRun" : false
+}

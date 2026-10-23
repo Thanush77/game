@@ -4,6 +4,7 @@ import RuntimeCore
 #endif
 
 struct TelegramDownloadsView: View {
+    var allowsFileDownloads = true
     @ObservedObject private var downloads = TelegramDownloadsModel.shared
     @AppStorage("telegramStorageConsent") private var consent = false
     @State private var input = ""
@@ -15,8 +16,10 @@ struct TelegramDownloadsView: View {
                 VStack(alignment: .leading, spacing: 18) {
                     if !consent {
                         Text("Connect your file storage").font(.title2.bold())
-                        Text("PC Games uses Telegram to access the files in your Saved Messages and download the files you choose. Your account session is encrypted on this iPhone. You can disconnect in Settings at any time.")
-                        Text("Telegram provides the file storage. Downloads run inside PC Games.")
+                        Text(allowsFileDownloads
+                            ? "PC Games uses Telegram to access the files in your Saved Messages and download the files you choose. Your account session is encrypted on this iPhone. You can disconnect in Settings at any time."
+                            : "HALLOW connects to your Telegram account to manage your game library. Your account session is encrypted on this iPhone. Game installations belong on the remote worker. You can disconnect here at any time.")
+                        Text(allowsFileDownloads ? "Telegram provides the file storage. Downloads run inside PC Games." : "Telegram holds your game files and saves.")
                             .font(.caption).foregroundStyle(.secondary)
                         Button("Agree and connect Telegram") {
                             consent = true; downloads.connect()
@@ -30,12 +33,14 @@ struct TelegramDownloadsView: View {
                     if let error = downloads.error {
                         Text(error).font(.subheadline).foregroundStyle(.orange)
                     }
-                    Text("Downloads pause when iOS suspends PC Games. Reopen Downloads to check progress or resume.")
-                        .font(.caption).foregroundStyle(.secondary)
+                    if allowsFileDownloads {
+                        Text("Downloads pause when iOS suspends PC Games. Reopen Downloads to check progress or resume.")
+                            .font(.caption).foregroundStyle(.secondary)
+                    }
                 }.frame(maxWidth: 720, alignment: .leading).padding(20)
                     .frame(maxWidth: .infinity)
             }
-            .navigationTitle("Downloads").navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(allowsFileDownloads ? "Downloads" : "Telegram account").navigationBarTitleDisplayMode(.inline)
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .onAppear { if consent { downloads.connect() } }
             .onChange(of: downloads.authorization) { _, _ in input = "" }
@@ -73,6 +78,7 @@ struct TelegramDownloadsView: View {
                 Spacer()
                 Button("Disconnect", role: .destructive) { disconnecting = true }
             }.font(.subheadline)
+            if allowsFileDownloads {
             HStack {
                 Text("Your saved files").font(.headline)
                 Spacer()
@@ -87,6 +93,9 @@ struct TelegramDownloadsView: View {
             else if downloads.hasMore { Button("Load more files") { downloads.loadMore() } }
             Text("Downloads use iPhone storage. A complete game installation must be imported before it can be launched.")
                 .font(.caption).foregroundStyle(.secondary)
+            } else {
+                Text("Connected. HALLOW uses this account for your Telegram game library.").foregroundStyle(.secondary)
+            }
         }
     }
 

@@ -1,0 +1,12 @@
+test_apple_server_trust_and_wrong_host_rejection (test_tls_server.WireTests.test_apple_server_trust_and_wrong_host_rejection) ... Executing <Task finished name='Task-2' coro=<WireTests.test_apple_server_trust_and_wrong_host_rejection() done, defined at /Users/syedkhaja/game/CloudGaming/nativeArena/test_tls_server.py:17> result=None created at /Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/asyncio/runners.py:100> took 0.218 seconds
+ok
+test_fragmented_frame_and_invalid_lengths (test_tls_server.WireTests.test_fragmented_frame_and_invalid_lengths) ... ok
+test_real_tls_trust_and_unauthorized_session_rejection (test_tls_server.WireTests.test_real_tls_trust_and_unauthorized_session_rejection) ... ok
+test_input_eof_produces_a_final_hardware_report (test_video_host.VideoHostTests.test_input_eof_produces_a_final_hardware_report) ... ok
+test_input_is_applied_without_waiting_for_pipe_eof (test_video_host.VideoHostTests.test_input_is_applied_without_waiting_for_pipe_eof) ... ok
+test_pause_stops_simulation_and_resume_restores_it (test_video_host.VideoHostTests.test_pause_stops_simulation_and_resume_restores_it) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 6.821s
+
+OK

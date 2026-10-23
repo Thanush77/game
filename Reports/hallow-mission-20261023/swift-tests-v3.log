@@ -1,0 +1,306 @@
+Building for debugging...
+[0/6] Write sources
+[2/6] Write swift-version--58304C5D6DBC2206.txt
+[4/8] Emitting module RuntimeCore
+[5/8] Compiling RuntimeCore HallowStreamProtocol.swift
+[6/20] Emitting module RuntimeCoreTests
+[7/27] Emitting module RuntimeTool
+[8/27] Compiling RuntimeTool HallowLabBenchmarks.swift
+[9/28] Compiling RuntimeTool RuntimeTool.swift
+[9/28] Write Objects.LinkFileList
+[11/28] Compiling RuntimeCoreTests ArenaTests.swift
+[12/28] Compiling RuntimeCoreTests GTAKeyboardControlsTests.swift
+[13/28] Compiling RuntimeCoreTests GameLaunchTimelineTests.swift
+[14/28] Compiling RuntimeCoreTests HallowStreamProtocolTests.swift
+[15/28] Compiling RuntimeCoreTests PEInterpreterDelayThunkTests.swift
+[16/28] Compiling RuntimeCoreTests PEInterpreterImageTests.swift
+[17/28] Compiling RuntimeCoreTests PEInterpreterModulesTests.swift
+[17/28] Linking runtime-tool
+[18/28] Applying runtime-tool
+[20/28] Compiling RuntimeCoreTests PEWindowsLauncherTests.swift
+[21/28] Compiling RuntimeCoreTests RuntimeCoreTests.swift
+[22/28] Compiling RuntimeCoreTests TelegramDownloadExportTests.swift
+[23/28] Compiling RuntimeCoreTests TelegramFileStateTests.swift
+[24/28] Compiling RuntimeCoreTests TelegramRangeReaderTests.swift
+[25/28] Compiling RuntimeCoreTests USBGameTransferTests.swift
+[26/28] Compiling RuntimeCoreTests VerifiedDataPackageTests.swift
+[26/28] Write Objects.LinkFileList
+[27/28] Linking PCGameRuntimePackageTests
+Build complete! (10.77s)
+Test Suite 'All tests' started at 2026-10-23 23:44:48.938.
+Test Suite 'PCGameRuntimePackageTests.xctest' started at 2026-10-23 23:44:48.941.
+Test Suite 'ArenaTests' started at 2026-10-23 23:44:48.941.
+Test Case '-[RuntimeCoreTests.ArenaTests testCellIndexMatchesIndependentBruteForceAtEdgesAndAcrossSeeds]' started.
+Test Case '-[RuntimeCoreTests.ArenaTests testCellIndexMatchesIndependentBruteForceAtEdgesAndAcrossSeeds]' passed (1.122 seconds).
+Test Case '-[RuntimeCoreTests.ArenaTests testClockDoesNotRunUnboundedCatchupOrPausedTime]' started.
+Test Case '-[RuntimeCoreTests.ArenaTests testClockDoesNotRunUnboundedCatchupOrPausedTime]' passed (0.000 seconds).
+Test Case '-[RuntimeCoreTests.ArenaTests testCollectingAndHazardCooldownUseActualState]' started.
+Test Case '-[RuntimeCoreTests.ArenaTests testCollectingAndHazardCooldownUseActualState]' passed (2.015 seconds).
+Test Case '-[RuntimeCoreTests.ArenaTests testDeltaNeutralFrameAndShapeMismatch]' started.
+Test Case '-[RuntimeCoreTests.ArenaTests testDeltaNeutralFrameAndShapeMismatch]' passed (0.009 seconds).
+Test Case '-[RuntimeCoreTests.ArenaTests testDeltaRoundTripRejectsWrongBaselineAndCorruption]' started.
+Test Case '-[RuntimeCoreTests.ArenaTests testDeltaRoundTripRejectsWrongBaselineAndCorruption]' passed (0.416 seconds).
+Test Case '-[RuntimeCoreTests.ArenaTests testIndependentMovementAndCollisionReference]' started.
+Test Case '-[RuntimeCoreTests.ArenaTests testIndependentMovementAndCollisionReference]' passed (0.001 seconds).
+Test Case '-[RuntimeCoreTests.ArenaTests testReplayIsExactAcrossSeedsAndObjectCounts]' started.
+Test Case '-[RuntimeCoreTests.ArenaTests testReplayIsExactAcrossSeedsAndObjectCounts]' passed (1.974 seconds).
+Test Case '-[RuntimeCoreTests.ArenaTests testUntrustedLevelAndInputAreBounded]' started.
+Test Case '-[RuntimeCoreTests.ArenaTests testUntrustedLevelAndInputAreBounded]' passed (0.002 seconds).
+Test Suite 'ArenaTests' passed at 2026-10-23 23:44:54.482.
+	 Executed 8 tests, with 0 failures (0 unexpected) in 5.540 (5.541) seconds
+Test Suite 'GTAKeyboardControlsTests' started at 2026-10-23 23:44:54.483.
+Test Case '-[RuntimeCoreTests.GTAKeyboardControlsTests testCameraDirectionRateBudgetAndNeutralReset]' started.
+Test Case '-[RuntimeCoreTests.GTAKeyboardControlsTests testCameraDirectionRateBudgetAndNeutralReset]' passed (0.001 seconds).
+Test Case '-[RuntimeCoreTests.GTAKeyboardControlsTests testDrivingPedalsSteeringAndHandbrake]' started.
+Test Case '-[RuntimeCoreTests.GTAKeyboardControlsTests testDrivingPedalsSteeringAndHandbrake]' passed (0.001 seconds).
+Test Case '-[RuntimeCoreTests.GTAKeyboardControlsTests testPauseNavigationAndReturnReleaseAllKeys]' started.
+Test Case '-[RuntimeCoreTests.GTAKeyboardControlsTests testPauseNavigationAndReturnReleaseAllKeys]' passed (0.000 seconds).
+Test Case '-[RuntimeCoreTests.GTAKeyboardControlsTests testSharedActionsDoNotReleaseAnotherHold]' started.
+Test Case '-[RuntimeCoreTests.GTAKeyboardControlsTests testSharedActionsDoNotReleaseAnotherHold]' passed (0.000 seconds).
+Test Case '-[RuntimeCoreTests.GTAKeyboardControlsTests testWalkingHoldsAndIndependentReleases]' started.
+Test Case '-[RuntimeCoreTests.GTAKeyboardControlsTests testWalkingHoldsAndIndependentReleases]' passed (0.000 seconds).
+Test Suite 'GTAKeyboardControlsTests' passed at 2026-10-23 23:44:54.487.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.003 (0.004) seconds
+Test Suite 'GameLaunchTimelineTests' started at 2026-10-23 23:44:54.487.
+Test Case '-[RuntimeCoreTests.GameLaunchTimelineTests testFailureAndCancellationRetainLastPhase]' started.
+Test Case '-[RuntimeCoreTests.GameLaunchTimelineTests testFailureAndCancellationRetainLastPhase]' passed (0.001 seconds).
+Test Case '-[RuntimeCoreTests.GameLaunchTimelineTests testInvalidEventsCannotInventAStartScreen]' started.
+Test Case '-[RuntimeCoreTests.GameLaunchTimelineTests testInvalidEventsCannotInventAStartScreen]' passed (0.001 seconds).
+Test Case '-[RuntimeCoreTests.GameLaunchTimelineTests testOneClockAcrossLauncherAndGame]' started.
+Test Case '-[RuntimeCoreTests.GameLaunchTimelineTests testOneClockAcrossLauncherAndGame]' passed (0.000 seconds).
+Test Case '-[RuntimeCoreTests.GameLaunchTimelineTests testReportRoundTripAndBoundedLog]' started.
+Test Case '-[RuntimeCoreTests.GameLaunchTimelineTests testReportRoundTripAndBoundedLog]' passed (0.006 seconds).
+Test Suite 'GameLaunchTimelineTests' passed at 2026-10-23 23:44:54.495.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.008 (0.008) seconds
+Test Suite 'HallowStreamProtocolTests' started at 2026-10-23 23:44:54.495.
+Test Case '-[RuntimeCoreTests.HallowStreamProtocolTests testControlMessagesAndSmallSamplePercentiles]' started.
+Test Case '-[RuntimeCoreTests.HallowStreamProtocolTests testControlMessagesAndSmallSamplePercentiles]' passed (0.001 seconds).
+Test Case '-[RuntimeCoreTests.HallowStreamProtocolTests testEveryNetworkSplitAndCombinedPacketsReassembleExactly]' started.
+Test Case '-[RuntimeCoreTests.HallowStreamProtocolTests testEveryNetworkSplitAndCombinedPacketsReassembleExactly]' passed (0.159 seconds).
+Test Case '-[RuntimeCoreTests.HallowStreamProtocolTests testOversizedAndZeroHeadersAndUntrustedInputAreRejected]' started.
+Test Case '-[RuntimeCoreTests.HallowStreamProtocolTests testOversizedAndZeroHeadersAndUntrustedInputAreRejected]' passed (0.003 seconds).
+Test Case '-[RuntimeCoreTests.HallowStreamProtocolTests testPartialPayloadDoesNotPublishAFrame]' started.
+Test Case '-[RuntimeCoreTests.HallowStreamProtocolTests testPartialPayloadDoesNotPublishAFrame]' passed (0.001 seconds).
+Test Suite 'HallowStreamProtocolTests' passed at 2026-10-23 23:44:54.660.
+	 Executed 4 tests, with 0 failures (0 unexpected) in 0.164 (0.165) seconds
+Test Suite 'PEInterpreterDelayThunkTests' started at 2026-10-23 23:44:54.660.
+Test Case '-[RuntimeCoreTests.PEInterpreterDelayThunkTests testDefaultPolicyRejectsDelayImportsBeforeReadingTheirDLL]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterDelayThunkTests testDefaultPolicyRejectsDelayImportsBeforeReadingTheirDLL]' passed (0.003 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterDelayThunkTests testHeaderMisalignedReadOnlyAndWriteOnlyIATCellsAreRejected]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterDelayThunkTests testHeaderMisalignedReadOnlyAndWriteOnlyIATCellsAreRejected]' passed (0.008 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterDelayThunkTests testNullNonExecutableAndOutsideModuleTargetsAreRejected]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterDelayThunkTests testNullNonExecutableAndOutsideModuleTargetsAreRejected]' passed (0.016 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterDelayThunkTests testOptInPreservesOriginalThunkWithoutEagerBindingOrDLLReads]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterDelayThunkTests testOptInPreservesOriginalThunkWithoutEagerBindingOrDLLReads]' passed (0.002 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterDelayThunkTests testOverlappingRegularAndDelayImportCellsAreRejected]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterDelayThunkTests testOverlappingRegularAndDelayImportCellsAreRejected]' passed (0.003 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterDelayThunkTests testPreservedDelayImportsConsumeTheProcessImportBudget]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterDelayThunkTests testPreservedDelayImportsConsumeTheProcessImportBudget]' passed (0.003 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterDelayThunkTests testRebasingDoesNotAcceptAnUnrelocatedPreferredBaseThunk]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterDelayThunkTests testRebasingDoesNotAcceptAnUnrelocatedPreferredBaseThunk]' passed (0.003 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterDelayThunkTests testRegularAndDelayedImportsShareTheSameImportBudget]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterDelayThunkTests testRegularAndDelayedImportsShareTheSameImportBudget]' passed (0.005 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterDelayThunkTests testRelocatedExecutableTargetsArePreservedAtBothHigherAndLowerBases]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterDelayThunkTests testRelocatedExecutableTargetsArePreservedAtBothHigherAndLowerBases]' passed (0.008 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterDelayThunkTests testUnbackedCrossSectionAndOutsideImageIATCellsAreRejectedByInspection]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterDelayThunkTests testUnbackedCrossSectionAndOutsideImageIATCellsAreRejectedByInspection]' passed (0.005 seconds).
+Test Suite 'PEInterpreterDelayThunkTests' passed at 2026-10-23 23:44:54.719.
+	 Executed 10 tests, with 0 failures (0 unexpected) in 0.057 (0.059) seconds
+Test Suite 'PEInterpreterImageTests' started at 2026-10-23 23:44:54.719.
+Test Case '-[RuntimeCoreTests.PEInterpreterImageTests testAMD64HeaderDoesNotAdmitARM64ECHybridCode]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterImageTests testAMD64HeaderDoesNotAdmitARM64ECHybridCode]' passed (0.007 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterImageTests testBadRelocationBlocksAndKindsAreRejected]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterImageTests testBadRelocationBlocksAndKindsAreRejected]' passed (0.004 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterImageTests testDirectoryMutationCorpusDoesNotTrapOrAllocateUnboundedMemory]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterImageTests testDirectoryMutationCorpusDoesNotTrapOrAllocateUnboundedMemory]' passed (0.008 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterImageTests testLoaderBudgetsAndAddressAlignment]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterImageTests testLoaderBudgetsAndAddressAlignment]' passed (0.005 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterImageTests testMalformedTLSFieldsAreRejected]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterImageTests testMalformedTLSFieldsAreRejected]' passed (0.006 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterImageTests testPositiveAndNegativeBaseRelocationsPreserveTLSAndCallbackRVAs]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterImageTests testPositiveAndNegativeBaseRelocationsPreserveTLSAndCallbackRVAs]' passed (0.003 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterImageTests testStaticTLSMetadataAndImmutableFile]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterImageTests testStaticTLSMetadataAndImmutableFile]' passed (0.002 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterImageTests testTLSCallbackArrayRequiresBoundedTerminator]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterImageTests testTLSCallbackArrayRequiresBoundedTerminator]' passed (0.005 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterImageTests testTLSCallbacksMayBeEmptyAndTemplateMayBeZeroLength]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterImageTests testTLSCallbacksMayBeEmptyAndTemplateMayBeZeroLength]' passed (0.007 seconds).
+Test Suite 'PEInterpreterImageTests' passed at 2026-10-23 23:44:54.767.
+	 Executed 9 tests, with 0 failures (0 unexpected) in 0.047 (0.048) seconds
+Test Suite 'PEInterpreterModulesTests' started at 2026-10-23 23:44:54.767.
+Test Case '-[RuntimeCoreTests.PEInterpreterModulesTests testDLLCodeDataAliasesAndForwardedExports]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterModulesTests testDLLCodeDataAliasesAndForwardedExports]' passed (0.008 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterModulesTests testExplicitMainRebasingAndInvalidBases]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterModulesTests testExplicitMainRebasingAndInvalidBases]' passed (0.012 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterModulesTests testForwarderCyclesAndMalformedTargetsAreRejected]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterModulesTests testForwarderCyclesAndMalformedTargetsAreRejected]' passed (0.017 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterModulesTests testMalformedExportTablesAndOrdinalArraysAreRejected]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterModulesTests testMalformedExportTablesAndOrdinalArraysAreRejected]' passed (0.009 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterModulesTests testMissingModulesAndExportsAreErrors]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterModulesTests testMissingModulesAndExportsAreErrors]' passed (0.008 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterModulesTests testModuleMemoryAndImportBudgets]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterModulesTests testModuleMemoryAndImportBudgets]' passed (0.013 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterModulesTests testModuleNamesAreCaseInsensitiveButSymbolsAreExact]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterModulesTests testModuleNamesAreCaseInsensitiveButSymbolsAreExact]' passed (0.004 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterModulesTests testOnlyDLLsMayHaveNoEntryPointOrBeLoadedAsDependencies]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterModulesTests testOnlyDLLsMayHaveNoEntryPointOrBeLoadedAsDependencies]' passed (0.007 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterModulesTests testPrivateMemoryImportsLinkWithoutLoadingHostCode]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterModulesTests testPrivateMemoryImportsLinkWithoutLoadingHostCode]' passed (0.007 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterModulesTests testRealLibraryModeDoesNotSubstituteMissingDLLs]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterModulesTests testRealLibraryModeDoesNotSubstituteMissingDLLs]' passed (0.005 seconds).
+Test Case '-[RuntimeCoreTests.PEInterpreterModulesTests testTransitiveBindingRebaseAndDependencyInitializationOrder]' started.
+Test Case '-[RuntimeCoreTests.PEInterpreterModulesTests testTransitiveBindingRebaseAndDependencyInitializationOrder]' passed (0.006 seconds).
+Test Suite 'PEInterpreterModulesTests' passed at 2026-10-23 23:44:54.862.
+	 Executed 11 tests, with 0 failures (0 unexpected) in 0.094 (0.096) seconds
+Test Suite 'PEWindowsLauncherTests' started at 2026-10-23 23:44:54.862.
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testDelayImportedKnownAPIStillCannotExecute]' started.
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testDelayImportedKnownAPIStillCannotExecute]' passed (0.002 seconds).
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testDLLArchitectureSubsystemAndMissingEntryAreExplicitFeatures]' started.
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testDLLArchitectureSubsystemAndMissingEntryAreExplicitFeatures]' passed (0.004 seconds).
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testDuplicateHeaderAndOverlappingIATSlotsAreRejected]' started.
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testDuplicateHeaderAndOverlappingIATSlotsAreRejected]' passed (0.004 seconds).
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testEmptyTLSCanBePreparedButMalformedTLSAndDelayDirectoriesAreRejected]' started.
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testEmptyTLSCanBePreparedButMalformedTLSAndDelayDirectoriesAreRejected]' passed (0.005 seconds).
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testEveryAuditedImportHasTheExactCFunctionID]' started.
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testEveryAuditedImportHasTheExactCFunctionID]' passed (0.008 seconds).
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testMalformedImagesBudgetsAndEntryPermissionsFailClosed]' started.
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testMalformedImagesBudgetsAndEntryPermissionsFailClosed]' passed (0.004 seconds).
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testNoImportExecutableAndActualRelocationsPreserveTheSource]' started.
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testNoImportExecutableAndActualRelocationsPreserveTheSource]' passed (0.004 seconds).
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testNonoverlappingFourByteAlignedIATCanBePreparedWithoutChangingFileData]' started.
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testNonoverlappingFourByteAlignedIATCanBePreparedWithoutChangingFileData]' passed (0.002 seconds).
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testOriginalFirstThunkFallbackDoesNotDependOnALoadedDLL]' started.
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testOriginalFirstThunkFallbackDoesNotDependOnALoadedDLL]' passed (0.002 seconds).
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testPreparedLayoutMatchesCanonicalAndPageBoundsOfTheCBackend]' started.
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testPreparedLayoutMatchesCanonicalAndPageBoundsOfTheCBackend]' passed (0.004 seconds).
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testReadableReadOnlyIATRetainsItsFinalPermissions]' started.
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testReadableReadOnlyIATRetainsItsFinalPermissions]' passed (0.002 seconds).
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testSymbolsAreExactAndOnlyAuditedDLLNamesAreAccepted]' started.
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testSymbolsAreExactAndOnlyAuditedDLLNamesAreAccepted]' passed (0.009 seconds).
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testThreadAndEventImportsHaveExactDistinctKernelBindings]' started.
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testThreadAndEventImportsHaveExactDistinctKernelBindings]' passed (0.007 seconds).
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testUnknownImportsAreCompleteOrderedAndExactBeforePreparation]' started.
+Test Case '-[RuntimeCoreTests.PEWindowsLauncherTests testUnknownImportsAreCompleteOrderedAndExactBeforePreparation]' passed (0.006 seconds).
+Test Suite 'PEWindowsLauncherTests' passed at 2026-10-23 23:44:54.926.
+	 Executed 14 tests, with 0 failures (0 unexpected) in 0.062 (0.064) seconds
+Test Suite 'RuntimeCoreTests' started at 2026-10-23 23:44:54.926.
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testCancellationDuringTransferRemovesStaging]' started.
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testCancellationDuringTransferRemovesStaging]' passed (0.019 seconds).
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testCancelledImportRollsBack]' started.
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testCancelledImportRollsBack]' passed (0.004 seconds).
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testControllerAxisConversionClampsAndHandlesNonfinite]' started.
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testControllerAxisConversionClampsAndHandlesNonfinite]' passed (0.001 seconds).
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testCopyImportPersistsAndPreservesSource]' started.
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testCopyImportPersistsAndPreservesSource]' passed (0.063 seconds).
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testDelayImportsAndVARejection]' started.
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testDelayImportsAndVARejection]' passed (0.002 seconds).
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testDescriptorReaderRejectsSymlinkInParentAndLeaf]' started.
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testDescriptorReaderRejectsSymlinkInParentAndLeaf]' passed (0.005 seconds).
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testDiagnosticsAllowlistExcludesBookmarkAndPaths]' started.
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testDiagnosticsAllowlistExcludesBookmarkAndPaths]' passed (0.007 seconds).
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testEveryTruncatedPrefixFailsWithoutTrap]' started.
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testEveryTruncatedPrefixFailsWithoutTrap]' passed (0.328 seconds).
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testFileCannotSubstituteForRequiredGameDirectory]' started.
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testFileCannotSubstituteForRequiredGameDirectory]' passed (0.006 seconds).
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testGuestImageMapsFileBytesAndZeroFills]' started.
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testGuestImageMapsFileBytesAndZeroFills]' passed (0.002 seconds).
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testHostileHeaderMutationsDoNotTrap]' started.
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testHostileHeaderMutationsDoNotTrap]' passed (0.062 seconds).
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testImportRejectsSymlinkWithoutCommittedContainer]' started.
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testImportRejectsSymlinkWithoutCommittedContainer]' passed (0.006 seconds).
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testInvalidInstallationFailsBeforeCreatingContainer]' started.
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testInvalidInstallationFailsBeforeCreatingContainer]' passed (0.004 seconds).
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testLoaderRejectsTLSAndNonExecutableEntry]' started.
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testLoaderRejectsTLSAndNonExecutableEntry]' passed (0.002 seconds).
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testOrdinalImportAndOriginalThunkFallback]' started.
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testOrdinalImportAndOriginalThunkFallback]' passed (0.001 seconds).
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testOutOfRangePEHeaderRejected]' started.
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testOutOfRangePEHeaderRejected]' passed (0.001 seconds).
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testOverlappingSectionsRejected]' started.
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testOverlappingSectionsRejected]' passed (0.001 seconds).
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testPE32Imports]' started.
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testPE32Imports]' passed (0.003 seconds).
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testPEHeadersSectionsAndImports]' started.
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testPEHeadersSectionsAndImports]' passed (0.001 seconds).
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testTouchStickClampsDiagonalsAndRejectsInvalidCoordinates]' started.
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testTouchStickClampsDiagonalsAndRejectsInvalidCoordinates]' passed (0.000 seconds).
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testTouchStickReturnsToNeutralAndIgnoresJitter]' started.
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testTouchStickReturnsToNeutralAndIgnoresJitter]' passed (0.000 seconds).
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testUnbackedImportRVARejected]' started.
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testUnbackedImportRVARejected]' passed (0.001 seconds).
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testUnterminatedImportDescriptorRejected]' started.
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testUnterminatedImportDescriptorRejected]' passed (0.001 seconds).
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testWindowsPathIsolationAndCaseLookup]' started.
+Test Case '-[RuntimeCoreTests.RuntimeCoreTests testWindowsPathIsolationAndCaseLookup]' passed (0.005 seconds).
+Test Suite 'RuntimeCoreTests' passed at 2026-10-23 23:44:55.452.
+	 Executed 24 tests, with 0 failures (0 unexpected) in 0.523 (0.526) seconds
+Test Suite 'TelegramDownloadExportTests' started at 2026-10-23 23:44:55.452.
+Test Case '-[RuntimeCoreTests.TelegramDownloadExportTests testInvalidSourceAndFilenameLeaveNoPartialExport]' started.
+Test Case '-[RuntimeCoreTests.TelegramDownloadExportTests testInvalidSourceAndFilenameLeaveNoPartialExport]' passed (0.002 seconds).
+Test Case '-[RuntimeCoreTests.TelegramDownloadExportTests testRemoteFilenameCannotChooseDestinationOrOverwriteAnotherDownload]' started.
+Test Case '-[RuntimeCoreTests.TelegramDownloadExportTests testRemoteFilenameCannotChooseDestinationOrOverwriteAnotherDownload]' passed (0.005 seconds).
+Test Suite 'TelegramDownloadExportTests' passed at 2026-10-23 23:44:55.460.
+	 Executed 2 tests, with 0 failures (0 unexpected) in 0.007 (0.008) seconds
+Test Suite 'TelegramFileStateTests' started at 2026-10-23 23:44:55.460.
+Test Case '-[RuntimeCoreTests.TelegramFileStateTests testCompletedDownloadVerifiesRealFileAndLength]' started.
+Test Case '-[RuntimeCoreTests.TelegramFileStateTests testCompletedDownloadVerifiesRealFileAndLength]' passed (0.003 seconds).
+Test Case '-[RuntimeCoreTests.TelegramFileStateTests testMalformedMetadataIsRejected]' started.
+Test Case '-[RuntimeCoreTests.TelegramFileStateTests testMalformedMetadataIsRejected]' passed (0.001 seconds).
+Test Case '-[RuntimeCoreTests.TelegramFileStateTests testPartialDownloadDoesNotExposeLocalFile]' started.
+Test Case '-[RuntimeCoreTests.TelegramFileStateTests testPartialDownloadDoesNotExposeLocalFile]' passed (0.002 seconds).
+Test Case '-[RuntimeCoreTests.TelegramFileStateTests testSymlinkAndSiblingDirectoryCannotEscapeCache]' started.
+Test Case '-[RuntimeCoreTests.TelegramFileStateTests testSymlinkAndSiblingDirectoryCannotEscapeCache]' passed (0.004 seconds).
+Test Case '-[RuntimeCoreTests.TelegramFileStateTests testUnknownSizeAndOversizedProgress]' started.
+Test Case '-[RuntimeCoreTests.TelegramFileStateTests testUnknownSizeAndOversizedProgress]' passed (0.001 seconds).
+Test Suite 'TelegramFileStateTests' passed at 2026-10-23 23:44:55.471.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.010 (0.011) seconds
+Test Suite 'TelegramRangeReaderTests' started at 2026-10-23 23:44:55.471.
+Test Case '-[RuntimeCoreTests.TelegramRangeReaderTests testConcurrentReadCannotReplaceActiveDownloadAndCancellationReleasesIt]' started.
+Test Case '-[RuntimeCoreTests.TelegramRangeReaderTests testConcurrentReadCannotReplaceActiveDownloadAndCancellationReleasesIt]' passed (0.001 seconds).
+Test Case '-[RuntimeCoreTests.TelegramRangeReaderTests testInvalidAndEmptyRangesDoNotUseNetwork]' started.
+Test Case '-[RuntimeCoreTests.TelegramRangeReaderTests testInvalidAndEmptyRangesDoNotUseNetwork]' passed (0.001 seconds).
+Test Case '-[RuntimeCoreTests.TelegramRangeReaderTests testLargeOffsetVerifiedBeforeReadAndExactBytesReturned]' started.
+Test Case '-[RuntimeCoreTests.TelegramRangeReaderTests testLargeOffsetVerifiedBeforeReadAndExactBytesReturned]' passed (0.001 seconds).
+Test Case '-[RuntimeCoreTests.TelegramRangeReaderTests testShortReadFailsAndReleasesLease]' started.
+Test Case '-[RuntimeCoreTests.TelegramRangeReaderTests testShortReadFailsAndReleasesLease]' passed (0.001 seconds).
+Test Case '-[RuntimeCoreTests.TelegramRangeReaderTests testUnavailablePrefixNeverReadsPartialOrSparseGarbage]' started.
+Test Case '-[RuntimeCoreTests.TelegramRangeReaderTests testUnavailablePrefixNeverReadsPartialOrSparseGarbage]' passed (0.001 seconds).
+Test Suite 'TelegramRangeReaderTests' passed at 2026-10-23 23:44:55.475.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 0.004 (0.004) seconds
+Test Suite 'USBGameTransferTests' started at 2026-10-23 23:44:55.475.
+Test Case '-[RuntimeCoreTests.USBGameTransferTests testCompleteTransferAndSameSizeCorruption]' started.
+Test Case '-[RuntimeCoreTests.USBGameTransferTests testCompleteTransferAndSameSizeCorruption]' passed (0.005 seconds).
+Test Case '-[RuntimeCoreTests.USBGameTransferTests testLargeFileVerificationKeepsMemoryBounded]' started.
+Test Case '-[RuntimeCoreTests.USBGameTransferTests testLargeFileVerificationKeepsMemoryBounded]' passed (2.708 seconds).
+Test Case '-[RuntimeCoreTests.USBGameTransferTests testMissingFileAndWrongTotal]' started.
+Test Case '-[RuntimeCoreTests.USBGameTransferTests testMissingFileAndWrongTotal]' passed (0.005 seconds).
+Test Case '-[RuntimeCoreTests.USBGameTransferTests testSymlinkIsNotHashed]' started.
+Test Case '-[RuntimeCoreTests.USBGameTransferTests testSymlinkIsNotHashed]' passed (0.004 seconds).
+Test Case '-[RuntimeCoreTests.USBGameTransferTests testUnsafePathsAndDuplicateEntries]' started.
+Test Case '-[RuntimeCoreTests.USBGameTransferTests testUnsafePathsAndDuplicateEntries]' passed (0.008 seconds).
+Test Suite 'USBGameTransferTests' passed at 2026-10-23 23:44:58.205.
+	 Executed 5 tests, with 0 failures (0 unexpected) in 2.729 (2.730) seconds
+Test Suite 'VerifiedDataPackageTests' started at 2026-10-23 23:44:58.205.
+Test Case '-[RuntimeCoreTests.VerifiedDataPackageTests testCorruptCachedChunkAndInstalledResourceAreRepaired]' started.
+Test Case '-[RuntimeCoreTests.VerifiedDataPackageTests testCorruptCachedChunkAndInstalledResourceAreRepaired]' passed (0.031 seconds).
+Test Case '-[RuntimeCoreTests.VerifiedDataPackageTests testEmptyResourcesAndFileDirectoryConflicts]' started.
+Test Case '-[RuntimeCoreTests.VerifiedDataPackageTests testEmptyResourcesAndFileDirectoryConflicts]' passed (0.008 seconds).
+Test Case '-[RuntimeCoreTests.VerifiedDataPackageTests testFailureRetainsCheckpointWithoutActivatingPartialVersion]' started.
+Test Case '-[RuntimeCoreTests.VerifiedDataPackageTests testFailureRetainsCheckpointWithoutActivatingPartialVersion]' passed (0.023 seconds).
+Test Case '-[RuntimeCoreTests.VerifiedDataPackageTests testForgedChunkCannotActivateAndCancellationDoesNotRemoveOldData]' started.
+Test Case '-[RuntimeCoreTests.VerifiedDataPackageTests testForgedChunkCannotActivateAndCancellationDoesNotRemoveOldData]' passed (0.004 seconds).
+Test Case '-[RuntimeCoreTests.VerifiedDataPackageTests testInstallDeduplicatesChunksAndReconstructsExactBytes]' started.
+Test Case '-[RuntimeCoreTests.VerifiedDataPackageTests testInstallDeduplicatesChunksAndReconstructsExactBytes]' passed (0.030 seconds).
+Test Case '-[RuntimeCoreTests.VerifiedDataPackageTests testRollbackVerifiesOldVersionAndConflictingVersionCannotReplaceIt]' started.
+Test Case '-[RuntimeCoreTests.VerifiedDataPackageTests testRollbackVerifiesOldVersionAndConflictingVersionCannotReplaceIt]' passed (0.024 seconds).
+Test Case '-[RuntimeCoreTests.VerifiedDataPackageTests testUntrustedManifestsRejectTraversalCodeAndImpossibleSizes]' started.
+Test Case '-[RuntimeCoreTests.VerifiedDataPackageTests testUntrustedManifestsRejectTraversalCodeAndImpossibleSizes]' passed (0.004 seconds).
+Test Suite 'VerifiedDataPackageTests' passed at 2026-10-23 23:44:58.329.
+	 Executed 7 tests, with 0 failures (0 unexpected) in 0.124 (0.124) seconds
+Test Suite 'PCGameRuntimePackageTests.xctest' passed at 2026-10-23 23:44:58.329.
+	 Executed 113 tests, with 0 failures (0 unexpected) in 9.373 (9.388) seconds
+Test Suite 'All tests' passed at 2026-10-23 23:44:58.330.
+	 Executed 113 tests, with 0 failures (0 unexpected) in 9.373 (9.391) seconds
+◇ Test run started.
+↳ Testing Library Version: 102 (x86_64-apple-macos13.0)
+✔ Test run with 0 tests passed after 0.001 seconds.

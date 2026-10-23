@@ -1,0 +1,9 @@
+{
+  "source": "User physical observation, corrected in chat",
+  "sound": "PASS - user heard sound",
+  "touchMovement": "PASS after explicit SwiftUI gesture layer; user confirms blue square moves with touch/swipe",
+  "telemetry": "0 touch events through 266 active seconds",
+  "fixStatus": "App v4 physically confirmed; v5 adds startup guard and renderer session rebinding as lifecycle hardening, not a proven cause of the earlier failure",
+  "display": "PASS - user sees blue, mint and coral arena squares",
+  "lifecycle": "PASS - user confirms Pause, Resume and Exit"
+}
