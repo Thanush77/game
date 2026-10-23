@@ -2,7 +2,7 @@
 
 1. Obtain an authorized compatible remote GTA CPU/GPU worker (or approved Telegram-associated game-worker extension) with sufficient working storage. No qualifying host is configured. Keep GTA Play unavailable until actual preparation/runtime/stream tests pass; do not substitute the original Arena for GTA success.
    User explicitly confirmed on continuation that only Telegram is available.
-2. Integrate worker-side Telegram retrieval, full package integrity/authenticity and save recovery without game installations on iPhone. Engine cold Telegram restore plus real Mac execution passes; GTA 202 part metadata and 4 KiB PE samples match the local ZIP. No full-game integrity/gameplay claim. Do not extract ~48.86 GB onto this Mac's ~1.9 GB free space.
+2. Integrate worker-side Telegram retrieval, full package integrity/authenticity and save recovery without game installations on iPhone. Engine cold Telegram restore plus real Mac execution passes; GTA 202 part metadata and 4 KiB PE samples match the local ZIP. No full-game integrity/gameplay claim. Do not extract ~48.86 GB onto this Mac's ~0.9 GiB free space.
 3. Qualify more sustained remote Arena profiles before 1080p60. 640×360/30 real hardware input/Pause/Resume tests and 1280×720/60 physical streams pass. 320×180 hardware encoding failed and is unqualified. Measure input-send-to-decode separately from input-to-photon.
 4. Evaluate a supported Cocoon game-worker extension: approved VM image, protocol/usage contract, persistent sessions, worker affinity, graphics/encoding compatibility and authorized provider access. Current public inference endpoints do not implement this. No wallet funding, paid compute or external messages are authorized automatically.
 5. Move Telegram content retrieval and game working cache to the worker-side gateway, retaining one account connection and one Play flow on iPhone. Preserve all user originals/saves.
@@ -14,5 +14,14 @@ consume it. Before connecting any real worker, integrate a compatible client
 or an explicitly qualified capture/input adapter. The bot/gateway also needs
 live authorized credentials and app linking; no new bot/messages were created.
 See `CloudGaming/server/README.md` for commands and remaining deployment limits.
+
+GameStream continuation: pinned transport core now builds/links on Mac and iOS
+arm64, including exact ENet and crypto. Two Mac RTSP503 cleanup/retry attempts
+pass. Next integrate trusted pairing/HTTP launch, hardware media/Opus, controls
+and lifecycle; the installed client is not yet compatible. Reproduce with
+`Scripts/build_hallow_gamestream.py`; see `CloudGaming/gameStream/README.md`.
+Cocoon proposal is prepared and explicitly approved by the user, but unsent
+pending GitHub connection; no supported game-worker API was found. Do not ask
+again for posting approval.
 
 Before a build, read `Docs/AGENT-COORDINATION.md`, check `Reports/local/wine-pipeline.log` and live compiler processes. Use one build at a time, jobs/threads 2. Installed v15 receipt is under `Reports/local/hallow-mission-20261023/appv15/`; later revisions must name the matching prior source seal. Its365 inputs are unchanged. Physical user acceptance includes remote video/audio/touch/Pause/Resume and repaired Exit return. The existing workspace contains extensive pre-existing untracked runtime inputs; the source seal identifies them. A mission checkpoint does not yet qualify a clean-clone rebuild of those older native dependencies.

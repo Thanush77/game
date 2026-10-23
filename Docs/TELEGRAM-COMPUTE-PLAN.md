@@ -10,11 +10,21 @@ The pinned request validator accepts chat completions, completions and audio tra
 
 ## Executable research gates
 
-1. **Storage gate:** upload a known artifact, confirm the remote reference, evict only its synthetic local copy, download it, and compare its bytes and SHA-256. Original Arena level passes on the phone. An engine artifact is next.
+1. **Storage gate:** upload a known artifact, confirm the remote reference, evict only its synthetic local copy, download it, and compare its bytes and SHA-256. Original Arena level and remote engine artifact pass. The restored engine actually runs on the named Mac hardware.
 2. **Worker gate:** retrieve a bounded task and its assets, verify integrity and authorization, execute it on named hardware, verify the result independently, and recover after a worker fails. Local-process prototype passes; live Telegram-to-worker integration remains open.
-3. **Thin-client gate:** render/encode on the worker, transmit using pinned TLS, decode/display on iPhone, and return input. The first connection is under diagnosis. Native phone rendering cannot satisfy this gate.
+3. **Thin-client gate:** render/encode on the worker, transmit using pinned TLS, decode/display on iPhone, and return input. Original Arena passes on the physical phone, including audio/touch/Pause/Resume/Exit. Worker is this Mac, not Telegram infrastructure.
 4. **Cocoon extension gate:** establish a supported game-worker image and protocol contract, image/model approval, persistent session affinity and accounting. Qualify actual graphics and encoding on the offered GPUs. Approval/access/payment and suitable server hardware are prerequisites; current inference support is insufficient evidence of game support.
 5. **Product gate:** worker-side Telegram retrieval and bounded cache, save checkpoints, automatic allocation/recovery, real remote networking, resource/cost measurements and release review.
+
+2026-10-24 live repository HEAD recheck matches the audited revision. The
+request validator still has inference-only paths; no game execution request
+was sent. NVIDIA's current matrix lists zero NVENC encoders for H100 SXM/PCIe/NVL,
+so an approved image also needs actual rendering and off-phone encoder
+qualification. A supported provider session/image and allocation remain
+necessary. The user explicitly approved posting the concrete operator request
+in [the proposal](COCOON-GAME-WORKER-PROPOSAL.md); it remains unsent pending an
+authenticated GitHub connection. This approval does not allocate hardware or
+authorize spending. Do not request posting approval again.
 
 ## Three additional testable approaches
 

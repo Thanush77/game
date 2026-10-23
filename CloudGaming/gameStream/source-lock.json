@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/moonlight-stream/moonlight-common-c.git",
+  "revision": "421bd74e0184a5cfd760efbf84433134c6f6e00b",
+  "submodules": {
+    "enet": "aca87840b57f045a1f7f9299e4b1b9b8e2a5e2f1",
+    "nanors": "b1e3c22ca0cdc0bb83e3cd6ed1a2fc77869ed99a"
+  },
+  "licenseFiles": ["LICENSE.txt", "enet/LICENSE", "nanors/LICENSE"],
+  "notes": "Use the exact bundled ENet. Transport core only; pairing, media rendering, audio and app integration are separate."
+}

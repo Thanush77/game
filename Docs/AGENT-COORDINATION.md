@@ -45,6 +45,30 @@ the pipeline log and live processes before starting a build.
 
 ## Codex section
 
+**2026-10-24 — Cocoon access rechecked; pinned GameStream core builds/links on Mac and iOS.**
+
+Official Cocoon live HEAD remains9060ce5b; inspected validator still permits
+inference requests, not game sessions. No provider game access exists. Prepared
+Docs/COCOON-GAME-WORKER-PROPOSAL.md; user explicitly approved posting it to the
+official repository. Do not ask again. Proposal remains unsent because GitHub
+plugin is not installed/connected and gh is unauthenticated. User was asked to
+connect the suggested GitHub plugin. No external message or funds spent.
+
+Built actual Moonlight421bd74 with exact ENet/nanors pins as static libraries
+for macOS and iOS arm64, then linked the full connection path with OpenSSL.
+New Scripts/build_hallow_gamestream.py enforces source pins/clean tree/hashes,
+fresh outputs, jobs2 and receipts. Actual Mac loopback RTSP503 fixture passes
+two failure/cleanup/retry attempts with zero connection-start callbacks. iOS
+executable links for IOS17.0/SDK18.1; not installed/run. Wrong revision and
+untracked-source negative controls reject; source restored unchanged. Evidence:
+Reports/gamestream-core-20261024.json. This is transport-core qualification,
+not a live stream, complete client, GTA gameplay or Telegram GPU execution.
+
+Remaining client work is trusted pairing/HTTP launch, bounded hardware media
+adapter/Opus, input/lifecycle and real host integration. Provider approval and
+actual suitable CPU/GPU/storage remain prerequisites. Installed appv15/data
+untouched. Build/device lanes idle; ~0.9GiB disk free, no GTA extraction.
+
 **2026-10-24 — Worker preparation/recovery continued; user confirms Telegram is the only available service.**
 
 No remote Windows/Linux GPU machine exists for this test; no paid resources,

@@ -58,6 +58,11 @@ pinned-TLS/H264 client does **not** implement this Sunshine transport. A compati
 client or a separately qualified capture/encode/input adapter is required
 before enabling GTA Play.
 
+The pinned core now builds/links for Mac and iOS, with local rejection/cleanup
+controls. Pairing, media, audio, input and app integration remain open:
+[GameStream component](../gameStream/README.md). A static-library build alone
+does not make the installed phone app compatible.
+
 Starting a game without any worker returns `503 / no_hosts` immediately.
 Prepared files alone do not establish rendering, input or sustained performance.
 The copied `hallow-cloud.example.toml` is an operator template with empty

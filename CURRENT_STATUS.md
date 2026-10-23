@@ -1,5 +1,17 @@
 # HALLOW — current engineering status (updated 2026-10-24)
 
+Latest continuation: the actual pinned Moonlight transport core builds and
+links on macOS and iOS arm64. Two real Mac loopback RTSP503 failures clean up
+and retry successfully; wrong/dirty source controls reject. This is not a
+complete streaming client or GTA gameplay. The installed phone app is unchanged.
+See [component evidence](Reports/gamestream-core-20261024.json) and
+[remaining integration](CloudGaming/gameStream/README.md).
+
+Cocoon's official repository HEAD still matches the audited inference-only
+validator. An [operator request](Docs/COCOON-GAME-WORKER-PROPOSAL.md) is prepared;
+user approved publication; an authenticated GitHub connection is still required.
+No external contact, compute allocation or spending occurred.
+
 2026-10-24 continuation: user confirms no remote GPU machine, only Telegram.
 Worker preparation/recovery now passes 40 service tests. Bounded independent
 download/disk verification, same-size cache and extracted-asset repair, staged
@@ -16,7 +28,7 @@ Implemented and measured this session:
 - Normally signed HALLOW builds and installs on the physical iPhone 17 Pro Max, iOS 27.0.1. Existing Telegram Keychain access and game/save data are preserved.
 - Original native Arena control: user confirms visible graphics, sound, touch movement, Pause/Resume/Exit. Device evidence: 273 touch events, 216 touch-movement steps, pause 1, resume 1 and clean exit. This executes locally and does not meet the final execution-placement requirement.
 - Telegram storage-only validation: 219-byte original level restored through TDLib after its local document cache was absent; SHA-256 and exact bytes verified. Fresh download 0.769 s. No local game runtime starts in this test.
-- 113 Swift tests, 26 HaloMesh tests, 5 storage-worker tests, 21 cloud-service tests and 6 real TLS/hardware-video tests pass.
+- 113 Swift tests, 26 HaloMesh tests, 5 storage-worker tests, 40 cloud-service tests and 6 real TLS/hardware-video tests pass.
 - Physical thin-client stream works: user confirms video, sound, touch movement and Pause/Resume. Touch run received/enqueued 2,322 hardware-decoded frames, 221 touch events, acknowledged input 1,195, zero decode failures and nominal thermal samples. Actual game execution is on this Intel Mac. Root Exit navigation was repaired and physically confirmed on appv15.
 - Existing GTA V Telegram library audited read-only: 199 files, 202 TDLib part references, 48,861,697,255 bytes. Both executable header samples match the Mac ZIP, and every manifest path/size matches its exact game root. No full-file integrity or GTA gameplay claim.
 - Remote engine package cold restore passes; exact 297,088-byte sealed binary then generated real Metal/H264 output on Mac. It was never executed on iPhone.

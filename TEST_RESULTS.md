@@ -13,7 +13,10 @@ Evidence: `Reports/hallow-worker-20261024/`.
 | Swift core suite | PASS | 113 tests, 0 failures; `swift-tests-v3.log` |
 | HaloMesh suite | PASS | 26 tests; actual TCP/local processes, lease/result repair included |
 | Content-addressed storage workers | PASS | 5 tests and 13 benchmark runs; 1/2/4 local processes; crash, timeout, wrong result, duplicate recovery |
-| Cloud service suite | PASS | 21 tests after installing dependencies; Telegram/GPU host doubles, not live remote gameplay |
+| Cloud service suite | PASS | 40 tests including integrity, ZIP staging and save rollback; Telegram/GPU host doubles, not live remote gameplay |
+| GameStream core build/link | PASS for component | Pinned Moonlight/ENet/nanors; actual macOS and iOS arm64 link, 117 upstream source hashes each; no phone run |
+| GameStream connection failure/retry | PASS for negative path | Two loopback RTSP503 attempts, expected stage/error, cleanup/retry, zero connection-start callbacks; no successful stream |
+| GameStream source pin controls | PASS | Wrong revision and untracked source rejected; original source restored/unchanged |
 | TLS/framing/hardware-video tests | PASS | 6 tests; real TLS, Apple certificate policy and wrong-host/untrusted/token rejection; real hardware worker immediate input, pause/resume and EOF teardown receipt; `tls-video-tests-v6.log` |
 | HALLOW Release signing/install | PASS | Physical iPhone; source seals and signature verified; account group retained |
 | Native original Arena input/display/audio | PASS | User confirms colored graphics, sound and touch movement; 273 touch events, 216 movement steps |

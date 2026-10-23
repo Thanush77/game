@@ -1,0 +1,104 @@
+{
+  "date": "2026-10-24",
+  "component": "Pinned Moonlight GameStream transport core",
+  "status": "BUILD_LINK_AND_NEGATIVE_CONNECTION_PATH_PASS",
+  "targets": {
+    "mac": {
+      "platform": "macos",
+      "upstream": {
+        "repository": "https://github.com/moonlight-stream/moonlight-common-c.git",
+        "revision": "421bd74e0184a5cfd760efbf84433134c6f6e00b",
+        "submodules": {
+          "enet": "aca87840b57f045a1f7f9299e4b1b9b8e2a5e2f1",
+          "nanors": "b1e3c22ca0cdc0bb83e3cd6ed1a2fc77869ed99a"
+        },
+        "licenseFiles": [
+          "LICENSE.txt",
+          "enet/LICENSE",
+          "nanors/LICENSE"
+        ],
+        "notes": "Use the exact bundled ENet. Transport core only; pairing, media rendering, audio and app integration are separate."
+      },
+      "hallowSourceSHA256": {
+        "CloudGaming/gameStream/source-lock.json": "60ead576e764adf577dbeedba08ff8e2edbcab027196a9425152065992a0788a",
+        "CloudGaming/gameStream/transport_probe.c": "678271cc4aa517e6831606c753e032149b93ce44ebe80f70ee710e1457015231",
+        "Scripts/build_hallow_gamestream.py": "6df8b15b7a1519514fc02b131cc0400c10b1b747c195279c67d8c3e7a61cc94b"
+      },
+      "jobs": 2,
+      "buildSucceeded": true,
+      "deviceRun": false,
+      "gameplayQualified": false,
+      "artifactsSHA256": {
+        "build/libmoonlight-common-c.a": "78cfab19589a918bb077eb5a998fc76b2e2fef73597a30a14efd401be99d9a14",
+        "build/enet/libenet.a": "d4ebdbcaf87a34d1448426a9889b8a70b5ecc082c7b951a7cd2bcb6d43e82746",
+        "transport-probe": "d3803fce13df91b1b9eae973d61c57c466eed43cfab047fb9fcd401360ccd887"
+      },
+      "upstreamSourceCount": 117,
+      "upstreamSourceDigest": "454b0a156a1f1fde50233825d1dbd6249e1299bd7ee54367d3d3635cc6cfbabe",
+      "rawReceiptSHA256": "d95f0d9c67dc5a81e5c862ecd773254d38c61f2d900f3d68e7d5ab2c13107e22",
+      "connectionFailureProbe": {
+        "attempts": 2,
+        "expectedRTSPFailures": 2,
+        "connectionStartedCallbacks": 0,
+        "liveGameStream": false,
+        "fixture": "loopback RTSP 503; no game, provider or internet stream"
+      }
+    },
+    "ios": {
+      "platform": "ios",
+      "upstream": {
+        "repository": "https://github.com/moonlight-stream/moonlight-common-c.git",
+        "revision": "421bd74e0184a5cfd760efbf84433134c6f6e00b",
+        "submodules": {
+          "enet": "aca87840b57f045a1f7f9299e4b1b9b8e2a5e2f1",
+          "nanors": "b1e3c22ca0cdc0bb83e3cd6ed1a2fc77869ed99a"
+        },
+        "licenseFiles": [
+          "LICENSE.txt",
+          "enet/LICENSE",
+          "nanors/LICENSE"
+        ],
+        "notes": "Use the exact bundled ENet. Transport core only; pairing, media rendering, audio and app integration are separate."
+      },
+      "hallowSourceSHA256": {
+        "CloudGaming/gameStream/source-lock.json": "60ead576e764adf577dbeedba08ff8e2edbcab027196a9425152065992a0788a",
+        "CloudGaming/gameStream/transport_probe.c": "678271cc4aa517e6831606c753e032149b93ce44ebe80f70ee710e1457015231",
+        "Scripts/build_hallow_gamestream.py": "6df8b15b7a1519514fc02b131cc0400c10b1b747c195279c67d8c3e7a61cc94b"
+      },
+      "jobs": 2,
+      "buildSucceeded": true,
+      "deviceRun": false,
+      "gameplayQualified": false,
+      "artifactsSHA256": {
+        "build/libmoonlight-common-c.a": "7b66722ec8b4a20fbaa5d59046d9cc150da6dfcbda9acc9a606aed2ba42a2634",
+        "build/enet/libenet.a": "80ec4219b07ba6b213b6ce4faeb3102c46d2c06a9ab8816107b459cc31920163",
+        "transport-probe": "1befe8cb8845fc6e774385cf70c1e5701340b7fe76f378b2bff2432bf1ee392d"
+      },
+      "upstreamSourceCount": 117,
+      "upstreamSourceDigest": "454b0a156a1f1fde50233825d1dbd6249e1299bd7ee54367d3d3635cc6cfbabe",
+      "rawReceiptSHA256": "898687bb8b450a289994096bf8000f561b6073db5c1abb8551a511f116de4827",
+      "linkedPlatform": {
+        "platform": "IOS",
+        "minimumOS": "17.0",
+        "sdk": "18.1",
+        "architecture": "arm64"
+      }
+    }
+  },
+  "iPhoneAppChanged": false,
+  "iPhoneTestsExecutedThisContinuation": false,
+  "gtaGameplay": false,
+  "telegramGPUExecution": false,
+  "qualificationLimits": [
+    "No live game host or successful RTSP session",
+    "No pairing, media adapter, Opus, app integration or physical GameStream test",
+    "Existing iOS OpenSSL inputs were used; clean-clone OpenSSL build is not qualified",
+    "Mac rejection fixture only; no inference endpoint was used for game execution"
+  ],
+  "nextIntegration": "CloudGaming/gameStream/README.md",
+  "sourceNegativeControls": {
+    "wrongRevisionRejected": "Wrong source revision: .",
+    "untrackedSourceRejected": "Modified upstream sources: .",
+    "sourceRestoredAndUnchanged": true
+  }
+}
