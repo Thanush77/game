@@ -37,6 +37,10 @@ Evidence: `Reports/hallow-worker-20261024/`.
 | Compute graphics → hardware video | PASS for local original geometry | Final30second640x360 run:900GPU-compute/HW-encoded frames and900subsequent HW decodes; service p95=10.62ms,2budget overruns/maxinterval141ms; synthetic input, no live stream/AAA claim |
 | Portable CUDA worker probe | PREPARED; GPU NOT RUN | Source bundle extraction/hashes/corruption controls pass; actual extracted no-CUDA preflight exits2 without CPU fallback. No CUDA compilation, NVIDIA CC or provider qualification |
 | GTA V gameplay | NOT TESTED this session | Historical native loading/fault reports remain unresolved; no GTA gameplay success |
+| Current physical GTA Telegram check | PASS for storage metadata/samples | Existing appv15 on connected iPhone:199files/202parts resolved, two4KiBPE samples match ZIP. Ordinary library restored; no full game download/execution or app update |
+| Exact GTA worker target | PREPARED | Legacy1.0.2845;199non-bonus paths/sizes match ZIP; twofullEXECRC/SHA checks match. No whole-game integrity or launch claim |
+| GTA-first launch path and FPS controls | PASS for7local tests; game NOT RUN | Fresh bundle extraction/tests pass; same-sizeEXE corruption/escape/duplicate/short or60FPS/foreignprocess/swapchain/invalid metrics controls. Actual --run preflight stops without worker runtime/prepared game |
+| Interactive compute over TLS | PASS for local diagnostic |55frames captured and subsequentlyHWdecoded,0errors; realinput changesGPU pixels,Pause freezes,Resume/Exit/EOF/reconnect work; auth/concurrency/stale/length reject. Mac originalgeometry, noGTA/provider |
 | Battery, 10% CPU, Internet latency, production capacity | NOT TESTED | No extrapolation from desktop or callback timing |
 | App Store distribution | NOT TESTED | Development signing only |
 

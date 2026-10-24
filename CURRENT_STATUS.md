@@ -1,5 +1,20 @@
 # HALLOW — current engineering status (updated 2026-10-24)
 
+**Active milestone changed by user: start with actual GTA V and work backward
+from gameplay above60FPS on an approved Telegram-associated worker.** A fresh
+check on the connected iPhone passes199GTAfiles/202Telegram parts, with two4KiB
+executable headers matching the Mac ZIP. The phone is returned to its normal
+HALLOW library; no app update/local game execution/full game download occurred.
+
+The exact Legacy1.0.2845 target and portable worker launcher/FPS acceptance
+bundle are prepared. Seven integrity/metrics controls pass, including a fresh
+bundle extraction. The current-host launch check stops before executing GTA:
+no prepared installation, no Windows/Wine runtime and no allocated Cocoon worker.
+GTA gameplay and >60FPS remain unmeasured. See
+[GTA worker path](CloudGaming/gta/README.md) and
+[actual results](Reports/gta-worker-final-step-20261024.json).
+Small compute controls below are diagnostics, not the active success milestone.
+
 Latest user-authorized compute research: actual Intel Mac Metal compute renders
 and hardware-encodes900frames at640x360 in a30second control; all900frames pass
 subsequent hardware decoding. Independent GPU and sanitizer CPU controls each

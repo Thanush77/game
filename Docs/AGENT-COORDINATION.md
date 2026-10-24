@@ -45,6 +45,65 @@ the pipeline log and live processes before starting a build.
 
 ## Codex section
 
+**2026-10-24 — User switches to actual GTA first; connected phone library checked, exact worker target prepared.**
+
+User requests starting at the final AAA gameplay step and confirms iPhone USB
+connection. Sole Codex operator confirms paired iPhone17ProMax, launches the
+existing appv15 --hallow-gta-library-audit, copies only its safe report and then
+launches ordinary HALLOW library again. Fresh resultPASS:199files/202parts,
+all202metadata lookups,48,861,697,255bytes, two4KiB x64PE samples match ZIP.
+No new app installed, no game runtime or full game download started on phone;
+existing account/save/game data retained. Device audit launch/copy/return receipts
+are in Reports/local/hallow-worker-20261024/gta-final-step-v1.
+
+Scripts/prepare_hallow_gta_target.py derives the exact Legacy1.0.2845 target
+from that library and the actual Mac ZIP; full CRC/SHA reads only GTA5.exe and
+PlayGTAV.exe. All199non-bonus game file paths/sizes match ZIP;639other ZIPentries
+are exclusivelybonus, not missing game-root runtime files. GTA5.exe fullhash
+e5db0e8a1f8f6d743c09fcf95973197b9b49645dfd95b4ed15d8c7a7ba9de3f7 matches
+the existing cached EXE and actual static PE inspection. Do not copy/extract
+49GB onto the~1.2GiBfree Mac. No full game integrity/authenticity/gameplay claim.
+
+Scripts/run_hallow_gta_worker.py is the concrete target/launch path: validates
+all199worker file sizes and bothEXEhashes, rejects escapes/duplicates, supports
+nativeWindowsx64 HW-D3D probe or explicitLinuxx64Wine, records real launch/error
+status. Optional existingPresentMon console captures actual GTA presentations,
+keeps one process/swapchain separate and never equates presentationFPS with
+verified gameplay. User target is >60FPS; exact60/short/foreignprocess/fakevideo
+and same-size EXE corruption controls are covered by7passing local tests.
+Fresh extracted bundle reruns all7 and actual no-runtime preflight successfully.
+Windows/Wine/D3D/PresentMon execution is NOT TESTED on a supported host.
+
+Actual current-host --run check returnsGTA_LAUNCH_PREREQUISITES_NOT_MET before
+starting any game: no full prepared installation, no Windows/Wine desktop runtime,
+and thisdevelopmentMac is not a Cocoon worker. No GPUworker allocated or spent.
+This is an attempted launch-path check, NOT an actual GTA process launch.
+Operator recheck over publicHTTPS failedURLError thisturn; last successfulread
+was0comments. Do not imply a new reply or supported service exists.
+
+Public reportReports/gta-worker-final-step-20261024.json; instructions
+CloudGaming/gta/README.md. Game2 now hasGTA-FIRST-STATUS.md, exacttarget and
+HALLOW-GTA-WORKER-TEST.tar.gz(24804bytes),SHA256
+bb878aace23ac22a3ece97825f4c82a27daa98bf8cb5e1660241a3c168c2d5a2.
+No executable game/account bytes in source bundle. Next repair is actual
+authorizedCocoon-worker allocation/storage/runtime, Telegram restore directly
+there, thisGTAlaunch, gameplayFPS then encode/stream/control. No more small
+geometry controls as the main success criterion. Build/device lanes idle.
+
+**2026-10-24 — Earlier interactive compute work preserved as diagnostics.**
+
+NewComputeControl.swift adds bounded ordered stdin input/pause/resume/exit.
+Frozen compute-graphics-v4 again passes900compute/HWencoded frames and900HW
+decodes(p95service9.193ms). Actual localTLS testcompute-session-v1 captures55
+frames and subsequentlyHWdecodes55with0errors.5accepted input events changeGPU
+image hashes, pause freezespixels, resume reversesmovement;3worker sessions
+cleanlyExit/EOF/malformed disconnect and reconnect. Wrongtoken/concurrentclient/
+stale input reject. TLS1.3. Only IntelMac, originalgeometry; no phone/CUDA/GTA.
+PublicReports/compute-session-20261024.json seals evidence. Updated sourcebundle
+v2SHA256b4104b82a3d1d3fbfcfd778d18d7577ca04918dd6dc9994518fe5ea8b802496d
+hasComputeControl and fresh-extraction/no-CUDA refusal pass, copied toGame2.
+These helpers are retained; active user milestone is actualGTA above.
+
 **2026-10-24 — User authorizes tests now and USB later; actual local compute path and portable probe packaged.**
 
 No iPhone operation, USB request, app change, provider allocation or spending.

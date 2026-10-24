@@ -1,5 +1,17 @@
 # Next implementation actions
 
+**User's latest priority: actual GTA first.** Use the exact Legacy1.0.2845
+worker target from the current Telegram library. The connected phone audit
+passes199files/202parts; it runs no game runtime and remains on the normal
+library. [Concrete worker launch/measurement path](CloudGaming/gta/README.md)
+and [receipt](Reports/gta-worker-final-step-20261024.json) are ready; Game2 has
+HALLOW-GTA-WORKER-TEST.tar.gz. Actual game process startup is still NOT RUN.
+Allocate the approved compatible Cocoon worker, restore its full working game
+directly from Telegram, launch this target and diagnose real game/runtime/GPU
+errors there. Qualify actual gameplay >60FPS before counting stream frames.
+Do not make further small geometry tests the main milestone or use phone game
+execution to bypass missing provider compute. Keep all existing game/account data.
+
 Compute test preparation now has a real local control and a portable operator
 probe: [instructions](CloudGaming/computeProbe/README.md),
 [evidence](Reports/compute-graphics-20261024.json).900Mac compute/HW-encoded frames

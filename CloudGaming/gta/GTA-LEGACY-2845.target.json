@@ -1,0 +1,865 @@
+{
+  "schema": "hallow.gta-worker-target/1",
+  "game": "GTA5",
+  "edition": "Legacy",
+  "observedBuild": "1.0.2845.0",
+  "launchExecutable": "PlayGTAV.exe",
+  "gameExecutable": "GTA5.exe",
+  "architecture": "x86-64",
+  "executableIntegrity": {
+    "GTA5.exe": {
+      "size": 46263280,
+      "sha256": "e5db0e8a1f8f6d743c09fcf95973197b9b49645dfd95b4ed15d8c7a7ba9de3f7",
+      "zipCRCVerified": true
+    },
+    "PlayGTAV.exe": {
+      "size": 292312,
+      "sha256": "9762e5db5982a5909425493c4b3df9c56c8061ac87ffa5dae7829f61d7e1c620",
+      "zipCRCVerified": true
+    }
+  },
+  "files": [
+    {
+      "path": "D3DCompiler_43.dll",
+      "size": 2526056
+    },
+    {
+      "path": "D3DX9_43.dll",
+      "size": 2401112
+    },
+    {
+      "path": "GFSDK_ShadowLib.win64.dll",
+      "size": 3954688
+    },
+    {
+      "path": "GFSDK_TXAA.win64.dll",
+      "size": 94720
+    },
+    {
+      "path": "GFSDK_TXAA_AlphaResolve.win64.dll",
+      "size": 94720
+    },
+    {
+      "path": "GPUPerfAPIDX11-x64.dll",
+      "size": 8660480
+    },
+    {
+      "path": "GTA5.exe",
+      "size": 46263280
+    },
+    {
+      "path": "NvPmApi.Core.win64.dll",
+      "size": 3677696
+    },
+    {
+      "path": "OpenIV.asi",
+      "size": 135168
+    },
+    {
+      "path": "PlayGTAV.exe",
+      "size": 292312
+    },
+    {
+      "path": "XAudio2_7.dll",
+      "size": 518488
+    },
+    {
+      "path": "api-ms-win-core-console-l1-1-0.dll",
+      "size": 12128
+    },
+    {
+      "path": "api-ms-win-core-datetime-l1-1-0.dll",
+      "size": 11616
+    },
+    {
+      "path": "api-ms-win-core-debug-l1-1-0.dll",
+      "size": 11616
+    },
+    {
+      "path": "api-ms-win-core-errorhandling-l1-1-0.dll",
+      "size": 11616
+    },
+    {
+      "path": "api-ms-win-core-file-l1-1-0.dll",
+      "size": 15200
+    },
+    {
+      "path": "api-ms-win-core-file-l1-2-0.dll",
+      "size": 11616
+    },
+    {
+      "path": "api-ms-win-core-file-l2-1-0.dll",
+      "size": 11616
+    },
+    {
+      "path": "api-ms-win-core-handle-l1-1-0.dll",
+      "size": 11616
+    },
+    {
+      "path": "api-ms-win-core-heap-l1-1-0.dll",
+      "size": 12128
+    },
+    {
+      "path": "api-ms-win-core-interlocked-l1-1-0.dll",
+      "size": 12128
+    },
+    {
+      "path": "api-ms-win-core-libraryloader-l1-1-0.dll",
+      "size": 12128
+    },
+    {
+      "path": "api-ms-win-core-localization-l1-2-0.dll",
+      "size": 14176
+    },
+    {
+      "path": "api-ms-win-core-memory-l1-1-0.dll",
+      "size": 12128
+    },
+    {
+      "path": "api-ms-win-core-namedpipe-l1-1-0.dll",
+      "size": 11616
+    },
+    {
+      "path": "api-ms-win-core-processenvironment-l1-1-0.dll",
+      "size": 12640
+    },
+    {
+      "path": "api-ms-win-core-processthreads-l1-1-0.dll",
+      "size": 13664
+    },
+    {
+      "path": "api-ms-win-core-processthreads-l1-1-1.dll",
+      "size": 12128
+    },
+    {
+      "path": "api-ms-win-core-profile-l1-1-0.dll",
+      "size": 11104
+    },
+    {
+      "path": "api-ms-win-core-rtlsupport-l1-1-0.dll",
+      "size": 11104
+    },
+    {
+      "path": "api-ms-win-core-string-l1-1-0.dll",
+      "size": 11616
+    },
+    {
+      "path": "api-ms-win-core-synch-l1-1-0.dll",
+      "size": 13664
+    },
+    {
+      "path": "api-ms-win-core-synch-l1-2-0.dll",
+      "size": 12128
+    },
+    {
+      "path": "api-ms-win-core-sysinfo-l1-1-0.dll",
+      "size": 12640
+    },
+    {
+      "path": "api-ms-win-core-timezone-l1-1-0.dll",
+      "size": 11616
+    },
+    {
+      "path": "api-ms-win-core-util-l1-1-0.dll",
+      "size": 11616
+    },
+    {
+      "path": "api-ms-win-crt-conio-l1-1-0.dll",
+      "size": 12640
+    },
+    {
+      "path": "api-ms-win-crt-convert-l1-1-0.dll",
+      "size": 15712
+    },
+    {
+      "path": "api-ms-win-crt-environment-l1-1-0.dll",
+      "size": 12128
+    },
+    {
+      "path": "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "size": 13664
+    },
+    {
+      "path": "api-ms-win-crt-heap-l1-1-0.dll",
+      "size": 12640
+    },
+    {
+      "path": "api-ms-win-crt-locale-l1-1-0.dll",
+      "size": 12128
+    },
+    {
+      "path": "api-ms-win-crt-math-l1-1-0.dll",
+      "size": 22368
+    },
+    {
+      "path": "api-ms-win-crt-multibyte-l1-1-0.dll",
+      "size": 19808
+    },
+    {
+      "path": "api-ms-win-crt-private-l1-1-0.dll",
+      "size": 64352
+    },
+    {
+      "path": "api-ms-win-crt-process-l1-1-0.dll",
+      "size": 12640
+    },
+    {
+      "path": "api-ms-win-crt-runtime-l1-1-0.dll",
+      "size": 16224
+    },
+    {
+      "path": "api-ms-win-crt-stdio-l1-1-0.dll",
+      "size": 17760
+    },
+    {
+      "path": "api-ms-win-crt-string-l1-1-0.dll",
+      "size": 17760
+    },
+    {
+      "path": "api-ms-win-crt-time-l1-1-0.dll",
+      "size": 14176
+    },
+    {
+      "path": "api-ms-win-crt-utility-l1-1-0.dll",
+      "size": 12128
+    },
+    {
+      "path": "asiloader.dll",
+      "size": 145936
+    },
+    {
+      "path": "bink2w64.dll",
+      "size": 453136
+    },
+    {
+      "path": "commandline.txt",
+      "size": 123
+    },
+    {
+      "path": "common.rpf",
+      "size": 27703808
+    },
+    {
+      "path": "d3dcompiler_46.dll",
+      "size": 3873208
+    },
+    {
+      "path": "d3dcsx_46.dll",
+      "size": 1916872
+    },
+    {
+      "path": "dxvk/D3DCompiler_43.dll",
+      "size": 2526720
+    },
+    {
+      "path": "dxvk/d3d11.dll",
+      "size": 3198990
+    },
+    {
+      "path": "dxvk/dxgi.dll",
+      "size": 2113550
+    },
+    {
+      "path": "dxvk/dxvk.conf",
+      "size": 13454
+    },
+    {
+      "path": "launc.dll",
+      "size": 254936
+    },
+    {
+      "path": "msvcp140.dll",
+      "size": 457000
+    },
+    {
+      "path": "optiprojects.asi",
+      "size": 482489
+    },
+    {
+      "path": "orig_socialclub.dll",
+      "size": 1586152
+    },
+    {
+      "path": "skipintro.lol",
+      "size": 46713
+    },
+    {
+      "path": "socialclub.dll",
+      "size": 4897792
+    },
+    {
+      "path": "steam_api64.dll",
+      "size": 1872896
+    },
+    {
+      "path": "steam_appid.txt",
+      "size": 6
+    },
+    {
+      "path": "update/update.rpf",
+      "size": 1165469696
+    },
+    {
+      "path": "update/update2.rpf",
+      "size": 343566336
+    },
+    {
+      "path": "update/x64/data/errorcodes/american.txt",
+      "size": 24639
+    },
+    {
+      "path": "update/x64/data/errorcodes/chinese.txt",
+      "size": 25427
+    },
+    {
+      "path": "update/x64/data/errorcodes/chinesesimp.txt",
+      "size": 24696
+    },
+    {
+      "path": "update/x64/data/errorcodes/french.txt",
+      "size": 27649
+    },
+    {
+      "path": "update/x64/data/errorcodes/german.txt",
+      "size": 28247
+    },
+    {
+      "path": "update/x64/data/errorcodes/italian.txt",
+      "size": 26740
+    },
+    {
+      "path": "update/x64/data/errorcodes/japanese.txt",
+      "size": 38731
+    },
+    {
+      "path": "update/x64/data/errorcodes/korean.txt",
+      "size": 34074
+    },
+    {
+      "path": "update/x64/data/errorcodes/mexican.txt",
+      "size": 26717
+    },
+    {
+      "path": "update/x64/data/errorcodes/polish.txt",
+      "size": 26259
+    },
+    {
+      "path": "update/x64/data/errorcodes/portuguese.txt",
+      "size": 28511
+    },
+    {
+      "path": "update/x64/data/errorcodes/russian.txt",
+      "size": 49102
+    },
+    {
+      "path": "update/x64/data/errorcodes/spanish.txt",
+      "size": 29218
+    },
+    {
+      "path": "update/x64/dlcpacks/mpSum2_G9EC/dlc.rpf",
+      "size": 249856
+    },
+    {
+      "path": "update/x64/dlcpacks/mpairraces/dlc.rpf",
+      "size": 82458624
+    },
+    {
+      "path": "update/x64/dlcpacks/mpbiker/dlc.rpf",
+      "size": 1428749824
+    },
+    {
+      "path": "update/x64/dlcpacks/mpchristmas2/dlc.rpf",
+      "size": 63940608
+    },
+    {
+      "path": "update/x64/dlcpacks/mpchristmas3_g9ec/dlc.rpf",
+      "size": 120832
+    },
+    {
+      "path": "update/x64/dlcpacks/mpg9ec/dlc.rpf",
+      "size": 1847296
+    },
+    {
+      "path": "update/x64/dlcpacks/mpheist/dlc.rpf",
+      "size": 2309452288
+    },
+    {
+      "path": "update/x64/dlcpacks/mpluxe/dlc.rpf",
+      "size": 226260992
+    },
+    {
+      "path": "update/x64/dlcpacks/mppatchesng/dlc.rpf",
+      "size": 437524480
+    },
+    {
+      "path": "update/x64/dlcpacks/mpspecialraces/dlc.rpf",
+      "size": 78448640
+    },
+    {
+      "path": "update/x64/dlcpacks/mpstunt/dlc.rpf",
+      "size": 348047360
+    },
+    {
+      "path": "update/x64/dlcpacks/mpvalentines2/dlc.rpf",
+      "size": 25073664
+    },
+    {
+      "path": "update/x64/dlcpacks/mpxmas_604490/dlc.rpf",
+      "size": 46061568
+    },
+    {
+      "path": "update/x64/dlcpacks/patchday1ng/dlc.rpf",
+      "size": 442416128
+    },
+    {
+      "path": "update/x64/dlcpacks/patchday27g9ecng/dlc.rpf",
+      "size": 262144
+    },
+    {
+      "path": "update/x64/dlcpacks/patchday2bng/dlc.rpf",
+      "size": 39548928
+    },
+    {
+      "path": "update/x64/dlcpacks/patchday2ng/dlc.rpf",
+      "size": 540019200
+    },
+    {
+      "path": "update/x64/dlcpacks/patchday3ng/dlc.rpf",
+      "size": 2253039616
+    },
+    {
+      "path": "update/x64/dlcpacks/patchdayg9ecng/dlc.rpf",
+      "size": 16406528
+    },
+    {
+      "path": "update/x64/metadata.dat",
+      "size": 1073262
+    },
+    {
+      "path": "vcruntime140.dll",
+      "size": 86840
+    },
+    {
+      "path": "vcruntime140_1.dll",
+      "size": 43056
+    },
+    {
+      "path": "x64/audio/audio_rel.rpf",
+      "size": 3002368
+    },
+    {
+      "path": "x64/audio/occlusion.rpf",
+      "size": 692224
+    },
+    {
+      "path": "x64/audio/sfx/ANIMALS.rpf",
+      "size": 309760
+    },
+    {
+      "path": "x64/audio/sfx/ANIMALS_FAR.rpf",
+      "size": 20549632
+    },
+    {
+      "path": "x64/audio/sfx/ANIMALS_NEAR.rpf",
+      "size": 57095168
+    },
+    {
+      "path": "x64/audio/sfx/CUTSCENE_MASTERED_ONLY.rpf",
+      "size": 696484352
+    },
+    {
+      "path": "x64/audio/sfx/DLC_GTAO.rpf",
+      "size": 1423360
+    },
+    {
+      "path": "x64/audio/sfx/INTERACTIVE_MUSIC.rpf",
+      "size": 2994292736
+    },
+    {
+      "path": "x64/audio/sfx/ONESHOT_AMBIENCE.rpf",
+      "size": 69648384
+    },
+    {
+      "path": "x64/audio/sfx/PAIN.rpf",
+      "size": 42629120
+    },
+    {
+      "path": "x64/audio/sfx/POLICE_SCANNER.rpf",
+      "size": 68509696
+    },
+    {
+      "path": "x64/audio/sfx/PROLOGUE.rpf",
+      "size": 47191552
+    },
+    {
+      "path": "x64/audio/sfx/RADIO_01_CLASS_ROCK.rpf",
+      "size": 174373376
+    },
+    {
+      "path": "x64/audio/sfx/RADIO_02_POP.rpf",
+      "size": 188862464
+    },
+    {
+      "path": "x64/audio/sfx/RADIO_03_HIPHOP_NEW.rpf",
+      "size": 137367552
+    },
+    {
+      "path": "x64/audio/sfx/RADIO_04_PUNK.rpf",
+      "size": 59052032
+    },
+    {
+      "path": "x64/audio/sfx/RADIO_05_TALK_01.rpf",
+      "size": 51912704
+    },
+    {
+      "path": "x64/audio/sfx/RADIO_06_COUNTRY.rpf",
+      "size": 70671360
+    },
+    {
+      "path": "x64/audio/sfx/RADIO_07_DANCE_01.rpf",
+      "size": 41946624
+    },
+    {
+      "path": "x64/audio/sfx/RADIO_08_MEXICAN.rpf",
+      "size": 39848960
+    },
+    {
+      "path": "x64/audio/sfx/RADIO_09_HIPHOP_OLD.rpf",
+      "size": 143768576
+    },
+    {
+      "path": "x64/audio/sfx/RADIO_11_TALK_02.rpf",
+      "size": 45096960
+    },
+    {
+      "path": "x64/audio/sfx/RADIO_12_REGGAE.rpf",
+      "size": 95133696
+    },
+    {
+      "path": "x64/audio/sfx/RADIO_13_JAZZ.rpf",
+      "size": 117449216
+    },
+    {
+      "path": "x64/audio/sfx/RADIO_14_DANCE_02.rpf",
+      "size": 70259712
+    },
+    {
+      "path": "x64/audio/sfx/RADIO_15_MOTOWN.rpf",
+      "size": 86397440
+    },
+    {
+      "path": "x64/audio/sfx/RADIO_16_SILVERLAKE.rpf",
+      "size": 169915392
+    },
+    {
+      "path": "x64/audio/sfx/RADIO_17_FUNK.rpf",
+      "size": 106132480
+    },
+    {
+      "path": "x64/audio/sfx/RADIO_18_90S_ROCK.rpf",
+      "size": 81273344
+    },
+    {
+      "path": "x64/audio/sfx/RADIO_ADVERTS.rpf",
+      "size": 92857856
+    },
+    {
+      "path": "x64/audio/sfx/RADIO_NEWS.rpf",
+      "size": 90236416
+    },
+    {
+      "path": "x64/audio/sfx/RESIDENT.rpf",
+      "size": 112785408
+    },
+    {
+      "path": "x64/audio/sfx/SCRIPT.rpf",
+      "size": 237871104
+    },
+    {
+      "path": "x64/audio/sfx/SS_AC.rpf",
+      "size": 237931008
+    },
+    {
+      "path": "x64/audio/sfx/SS_DE.rpf",
+      "size": 82354176
+    },
+    {
+      "path": "x64/audio/sfx/SS_FF.rpf",
+      "size": 410494464
+    },
+    {
+      "path": "x64/audio/sfx/SS_GM.rpf",
+      "size": 212880384
+    },
+    {
+      "path": "x64/audio/sfx/SS_NP.rpf",
+      "size": 117125632
+    },
+    {
+      "path": "x64/audio/sfx/SS_QR.rpf",
+      "size": 102198784
+    },
+    {
+      "path": "x64/audio/sfx/SS_ST.rpf",
+      "size": 144248832
+    },
+    {
+      "path": "x64/audio/sfx/SS_UZ.rpf",
+      "size": 8665088
+    },
+    {
+      "path": "x64/audio/sfx/STREAMED_AMBIENCE.rpf",
+      "size": 29767680
+    },
+    {
+      "path": "x64/audio/sfx/STREAMED_VEHICLES.rpf",
+      "size": 43388928
+    },
+    {
+      "path": "x64/audio/sfx/STREAMED_VEHICLES_GRANULAR.rpf",
+      "size": 207796224
+    },
+    {
+      "path": "x64/audio/sfx/STREAMED_VEHICLES_GRANULAR_NPC.rpf",
+      "size": 42283008
+    },
+    {
+      "path": "x64/audio/sfx/STREAMED_VEHICLES_LOW_LATENCY.rpf",
+      "size": 569344
+    },
+    {
+      "path": "x64/audio/sfx/STREAMS.rpf",
+      "size": 294197760
+    },
+    {
+      "path": "x64/audio/sfx/S_FULL_AMB_F.rpf",
+      "size": 154679296
+    },
+    {
+      "path": "x64/audio/sfx/S_FULL_AMB_M.rpf",
+      "size": 239649280
+    },
+    {
+      "path": "x64/audio/sfx/S_FULL_GAN.rpf",
+      "size": 100725760
+    },
+    {
+      "path": "x64/audio/sfx/S_FULL_SER.rpf",
+      "size": 187371520
+    },
+    {
+      "path": "x64/audio/sfx/S_MINI_AMB.rpf",
+      "size": 220775936
+    },
+    {
+      "path": "x64/audio/sfx/S_MINI_GAN.rpf",
+      "size": 272053760
+    },
+    {
+      "path": "x64/audio/sfx/S_MINI_SER.rpf",
+      "size": 167868928
+    },
+    {
+      "path": "x64/audio/sfx/S_MISC.rpf",
+      "size": 261338112
+    },
+    {
+      "path": "x64/audio/sfx/WEAPONS_PLAYER.rpf",
+      "size": 3883008
+    },
+    {
+      "path": "x64/data/errorcodes/american.txt",
+      "size": 18693
+    },
+    {
+      "path": "x64/data/errorcodes/chinese.txt",
+      "size": 18693
+    },
+    {
+      "path": "x64/data/errorcodes/french.txt",
+      "size": 18594
+    },
+    {
+      "path": "x64/data/errorcodes/german.txt",
+      "size": 18594
+    },
+    {
+      "path": "x64/data/errorcodes/italian.txt",
+      "size": 18594
+    },
+    {
+      "path": "x64/data/errorcodes/japanese.txt",
+      "size": 18594
+    },
+    {
+      "path": "x64/data/errorcodes/korean.txt",
+      "size": 18693
+    },
+    {
+      "path": "x64/data/errorcodes/mexican.txt",
+      "size": 18693
+    },
+    {
+      "path": "x64/data/errorcodes/polish.txt",
+      "size": 18693
+    },
+    {
+      "path": "x64/data/errorcodes/portuguese.txt",
+      "size": 18594
+    },
+    {
+      "path": "x64/data/errorcodes/russian.txt",
+      "size": 18693
+    },
+    {
+      "path": "x64/data/errorcodes/spanish.txt",
+      "size": 18594
+    },
+    {
+      "path": "x64/metadata.dat",
+      "size": 848000
+    },
+    {
+      "path": "x64a.rpf",
+      "size": 44112896
+    },
+    {
+      "path": "x64b.rpf",
+      "size": 149448704
+    },
+    {
+      "path": "x64c.rpf",
+      "size": 1994008064
+    },
+    {
+      "path": "x64d.rpf",
+      "size": 1792404480
+    },
+    {
+      "path": "x64e.rpf",
+      "size": 1942431232
+    },
+    {
+      "path": "x64f.rpf",
+      "size": 759486464
+    },
+    {
+      "path": "x64g.rpf",
+      "size": 1626659840
+    },
+    {
+      "path": "x64h.rpf",
+      "size": 1405192704
+    },
+    {
+      "path": "x64i.rpf",
+      "size": 1187625472
+    },
+    {
+      "path": "x64j.rpf",
+      "size": 1387876352
+    },
+    {
+      "path": "x64k.rpf",
+      "size": 1480186880
+    },
+    {
+      "path": "x64l.rpf",
+      "size": 1785287680
+    },
+    {
+      "path": "x64m.rpf",
+      "size": 1264565248
+    },
+    {
+      "path": "x64n.rpf",
+      "size": 1149695488
+    },
+    {
+      "path": "x64o.rpf",
+      "size": 1202743296
+    },
+    {
+      "path": "x64p.rpf",
+      "size": 1057564160
+    },
+    {
+      "path": "x64q.rpf",
+      "size": 2002218496
+    },
+    {
+      "path": "x64r.rpf",
+      "size": 1403524608
+    },
+    {
+      "path": "x64s.rpf",
+      "size": 1208886784
+    },
+    {
+      "path": "x64t.rpf",
+      "size": 1322658816
+    },
+    {
+      "path": "x64u.rpf",
+      "size": 1027656704
+    },
+    {
+      "path": "x64v.rpf",
+      "size": 1937693696
+    },
+    {
+      "path": "x64w.rpf",
+      "size": 512
+    },
+    {
+      "path": "xinput1_3.dll",
+      "size": 107368
+    }
+  ],
+  "gameWorkingBytes": 48861697255,
+  "importedLibraries": [
+    "advapi32.dll",
+    "bcrypt.dll",
+    "bink2w64.dll",
+    "crypt32.dll",
+    "d3d9.dll",
+    "d3dcompiler_43.dll",
+    "dinput8.dll",
+    "dsound.dll",
+    "gdi32.dll",
+    "gfsdk_shadowlib.win64.dll",
+    "gfsdk_txaa_alpharesolve.win64.dll",
+    "imm32.dll",
+    "iphlpapi.dll",
+    "kernel32.dll",
+    "mf.dll",
+    "mfplat.dll",
+    "mfreadwrite.dll",
+    "msdmo.dll",
+    "ole32.dll",
+    "oleaut32.dll",
+    "propsys.dll",
+    "psapi.dll",
+    "rpcrt4.dll",
+    "shell32.dll",
+    "shlwapi.dll",
+    "user32.dll",
+    "version.dll",
+    "wininet.dll",
+    "winmm.dll",
+    "wintrust.dll",
+    "ws2_32.dll",
+    "wtsapi32.dll",
+    "xinput1_3.dll"
+  ],
+  "importedSymbols": 445,
+  "integrityScope": "Whole SHA256/ZIP CRC for two EXEs; game assets have layout/size checks only. No full-game integrity/authenticity claim.",
+  "storagePlacement": "Telegram source packages; prepared working installation and saves on authorized worker only",
+  "phoneRole": "Video/audio receive and controls; no game execution or installation",
+  "acceptance": {
+    "minimumGamePresentationFPSExclusive": 60,
+    "minimumCaptureSeconds": 30,
+    "requiresActualGameplayAndInput": true,
+    "processOrWindowAloneIsNotGameplay": true
+  }
+}

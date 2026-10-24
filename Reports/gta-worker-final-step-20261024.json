@@ -1,0 +1,182 @@
+{
+  "date": "2026-10-24",
+  "activeMilestone": "Actual GTA on an authorized Telegram-associated game worker, >60FPS; phone video/audio/control only",
+  "status": "EXACT_GTA_TARGET_AND_LAUNCH_PATH_READY_EXECUTION_PREREQUISITES_UNMET",
+  "phoneLibrary": {
+    "accountDataPreserved": true,
+    "buildID": "20261023182432",
+    "declaredBytes": 48861697255,
+    "files": 199,
+    "fullContentIntegrityVerified": false,
+    "game": "GTA5",
+    "gameExecuted": false,
+    "headerSamples": [
+      {
+        "file": "GTA5.exe",
+        "machine": 34404,
+        "MZ": true,
+        "optionalHeaderMagic": 523,
+        "PE": true,
+        "requestedSampleBytes": 4096,
+        "sampleSHA256": "f7db7f2be8d219f0d2fff712d7b7d8fbcd79f5a471abd9a3e119c8ceea8565e4"
+      },
+      {
+        "file": "PlayGTAV.exe",
+        "machine": 34404,
+        "MZ": true,
+        "optionalHeaderMagic": 523,
+        "PE": true,
+        "requestedSampleBytes": 4096,
+        "sampleSHA256": "b529a3931b9b5e1d921e0130c00991e4eed566b283182d746e158994ed803d6a"
+      }
+    ],
+    "metadataPartsResolved": 202,
+    "parts": 202,
+    "scope": "Existing GTA Telegram metadata and bounded executable-header reads; no game execution",
+    "status": "PASS"
+  },
+  "targetPreparation": {
+    "status": "EXACT_GTA_TARGET_PREPARED_LAUNCH_NOT_EXECUTED",
+    "atUTC": "2026-10-24T06:03:42.486148+00:00",
+    "targetSHA256": "4c96e823f13168a873c85cdead7d990766ac90b2fd29747c3aca19e6f8b706f8",
+    "telegramFiles": 199,
+    "telegramBytes": 48861697255,
+    "currentTelegramHeadersMatchZip": true,
+    "excludedArchiveEntries": 639,
+    "excludedArchiveScope": "All639excluded entries are under bonus; none are game-root runtime files",
+    "executables": {
+      "GTA5.exe": {
+        "size": 46263280,
+        "sha256": "e5db0e8a1f8f6d743c09fcf95973197b9b49645dfd95b4ed15d8c7a7ba9de3f7",
+        "zipCRCVerified": true
+      },
+      "PlayGTAV.exe": {
+        "size": 292312,
+        "sha256": "9762e5db5982a5909425493c4b3df9c56c8061ac87ffa5dae7829f61d7e1c620",
+        "zipCRCVerified": true
+      }
+    },
+    "runtimeImports": [
+      "advapi32.dll",
+      "bcrypt.dll",
+      "bink2w64.dll",
+      "crypt32.dll",
+      "d3d9.dll",
+      "d3dcompiler_43.dll",
+      "dinput8.dll",
+      "dsound.dll",
+      "gdi32.dll",
+      "gfsdk_shadowlib.win64.dll",
+      "gfsdk_txaa_alpharesolve.win64.dll",
+      "imm32.dll",
+      "iphlpapi.dll",
+      "kernel32.dll",
+      "mf.dll",
+      "mfplat.dll",
+      "mfreadwrite.dll",
+      "msdmo.dll",
+      "ole32.dll",
+      "oleaut32.dll",
+      "propsys.dll",
+      "psapi.dll",
+      "rpcrt4.dll",
+      "shell32.dll",
+      "shlwapi.dll",
+      "user32.dll",
+      "version.dll",
+      "wininet.dll",
+      "winmm.dll",
+      "wintrust.dll",
+      "ws2_32.dll",
+      "wtsapi32.dll",
+      "xinput1_3.dll"
+    ],
+    "actualGameLaunchAttempted": false,
+    "gtaGameplay": false,
+    "sourceSHA256": "aa82f300479a6366d96c8c20b6fc418c324886a6f629faf195f90a34a60673ad",
+    "host": {
+      "platform": "Intel development Mac",
+      "windowsRuntimeOnPATH": false,
+      "freeWorkingBytes": 1293975552
+    },
+    "limits": [
+      "Fresh physical phone check resolves202Telegram parts; bounded4KiB executable header reads only",
+      "No full game extraction/download or execution on iPhone",
+      "No approved Cocoon GPU/CPU allocation available"
+    ]
+  },
+  "workerCheck": {
+    "atUTC": "2026-10-24T06:06:10.929675+00:00",
+    "status": "GTA_LAUNCH_PREREQUISITES_NOT_MET",
+    "hostPlatform": "Darwin",
+    "hostArchitecture": "x86_64",
+    "targetSHA256": "4c96e823f13168a873c85cdead7d990766ac90b2fd29747c3aca19e6f8b706f8",
+    "sourceSHA256": "78aa3241383a3ce35af65c50e2a7ec6c6b5c0d13d2419b2345af8beb636dfa43",
+    "gameLaunchAttempted": false,
+    "gtaGameplay": false,
+    "phoneGameExecution": false,
+    "phoneGameInstallation": false,
+    "cocoonWorkerIdentityVerified": false,
+    "blockers": [
+      "PREPARED_GTA_INSTALLATION_REQUIRED_ON_WORKER",
+      "WINDOWS_X64_OR_EXPLICIT_LINUX_WINE_RUNTIME_REQUIRED",
+      "DEVELOPMENT_MAC_IS_NOT_THE_REQUESTED_COCOON_GAME_WORKER"
+    ],
+    "commands": [],
+    "gameFiles": {
+      "prepared": false,
+      "missing": [
+        "GAME_ROOT_NOT_PREPARED"
+      ],
+      "different": [],
+      "executableHashesVerified": []
+    },
+    "nextMilestone": "Actual GTA gameplay with responsive input and >60game presentations/s, then real encode/stream/display measurements on the approved worker."
+  },
+  "operator": {
+    "issue": "https://github.com/TelegramMessenger/cocoon/issues/79",
+    "verificationErrorType": "URLError",
+    "providerAllocationAvailable": false
+  },
+  "workerBundle": {
+    "archiveSHA256": "bb878aace23ac22a3ece97825f4c82a27daa98bf8cb5e1660241a3c168c2d5a2",
+    "bytes": 24804,
+    "sourceSHA256": {
+      "Scripts/run_hallow_gta_worker.py": "78aa3241383a3ce35af65c50e2a7ec6c6b5c0d13d2419b2345af8beb636dfa43",
+      "CloudGaming/gta/README.md": "95001d7943d2ee723deb43bd5d2fcbb64d6c44ad9c82626d1fe198da8d26fe44",
+      "CloudGaming/gta/test_worker_acceptance.py": "6c3d7e14d9b9300c31b129c713d1d863e2a782475bf3ff67dc86198080512888",
+      "GTA-LEGACY-2845.target.json": "4c96e823f13168a873c85cdead7d990766ac90b2fd29747c3aca19e6f8b706f8",
+      "LICENSE.txt": "91dce0f5e08fded79f0eaecd83d8eef8611ed82dfdac4a0eedcbcdcb5f5eb3c8"
+    },
+    "membersVerified": true,
+    "containsGameFilesOrCredentials": false,
+    "freshExtractionPreflightValidated": true,
+    "freshExtractionSevenTestsPassed": true
+  },
+  "tests": {
+    "count": 7,
+    "status": "PASS",
+    "logSHA256": "6c1601aac836ff5bc94a703d5eaa5f61e59cf0c8a2b52b88a8eeb8e37e652d2d",
+    "scope": "Local integrity/metrics negative controls, not native Windows/Wine execution"
+  },
+  "phone": {
+    "connected": true,
+    "operation": "Storage metadata and two bounded4KiB header reads via existing installed HALLOW; ordinary library restored",
+    "bundleBuild": "20261023182432",
+    "appInstalledOrUpdated": false,
+    "localGameRuntimeStarted": false,
+    "fullGameDownloaded": false,
+    "accountDataPreserved": true
+  },
+  "gtaGameplay": false,
+  "actualGtaProcessStarted": false,
+  "gameFPSMeasured": false,
+  "cocoonGameExecution": false,
+  "nextRepair": "Approved worker allocation with adequate working storage and supported Windows or Linux/Wine graphics/runtime; restore199Telegram files directly there and run this exact target.",
+  "sourceSHA256": {
+    "Scripts/prepare_hallow_gta_target.py": "aa82f300479a6366d96c8c20b6fc418c324886a6f629faf195f90a34a60673ad",
+    "Scripts/run_hallow_gta_worker.py": "78aa3241383a3ce35af65c50e2a7ec6c6b5c0d13d2419b2345af8beb636dfa43",
+    "CloudGaming/gta/test_worker_acceptance.py": "6c3d7e14d9b9300c31b129c713d1d863e2a782475bf3ff67dc86198080512888",
+    "CloudGaming/gta/README.md": "95001d7943d2ee723deb43bd5d2fcbb64d6c44ad9c82626d1fe198da8d26fe44"
+  }
+}
