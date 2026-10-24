@@ -16,6 +16,7 @@ import build_hallow_gamestream as core
 ROOT=Path(__file__).resolve().parents[1]
 BASE=ROOT/"CloudGaming/computeProbe"
 SOURCES=["CloudGaming/computeProbe/ProbeRaster.h","CloudGaming/computeProbe/ComputeProbeHost.swift",
+         "CloudGaming/computeProbe/ComputeControl.swift",
          "CloudGaming/computeProbe/probe_raster_cpu_control.cpp","CloudGaming/computeProbe/ComputeProbeCUDA.cu",
          "PCGameRuntime/Core/Streaming/HallowStreamProtocol.swift","Scripts/test_hallow_compute_probe.py",
          "Scripts/run_hallow_cuda_probe.py","Scripts/build_hallow_gamestream.py"]
@@ -133,7 +134,7 @@ def main():
         generated=folder/"RasterSource.swift"
         generated.write_text('let hallowProbeRasterSource = #"""\n'+source+'\n"""#\n')
         binary=folder/"compute-probe-host"
-        run(["xcrun","swiftc","-O","-parse-as-library","-num-threads","2",str(BASE/"ComputeProbeHost.swift"),
+        run(["xcrun","swiftc","-O","-parse-as-library","-num-threads","2",str(BASE/"ComputeProbeHost.swift"),str(BASE/"ComputeControl.swift"),
              str(ROOT/"PCGameRuntime/Core/Streaming/HallowStreamProtocol.swift"),str(generated),"-o",str(binary)],"build.log")
         command=[str(binary),str(a.width),str(a.seconds),str(folder/"run")];report["commands"].append(command)
         with (folder/"worker.stderr.log").open("w") as log:

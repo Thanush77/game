@@ -110,8 +110,18 @@ private final class HardwareEncoder {
     }
     private static func run() throws {
         let args=Array(CommandLine.arguments.dropFirst())
-        guard args.count==3,let width=Int(args[0]),[640,1280].contains(width),let seconds=Int(args[1]),(1...30).contains(seconds) else { throw Failure.invalid("Expected width, seconds1...30, fresh output folder") }
-        let folder=URL(fileURLWithPath:args[2],isDirectory:true)
+        // Existing TLS bridge invokes producer(width,fps,duration,report).
+        // Benchmark mode remains width,seconds,fresh-folder; optional stdin controls.
+        let bridge=args.count==4 && args.last != "--stdin-controls"
+        let interactive=bridge || args.last == "--stdin-controls"
+        guard (args.count==3 || args.count==4),let width=Int(args[0]),[640,1280].contains(width),
+              let duration=Double(args[bridge ? 2 : 1]),duration.isFinite,(1...30).contains(duration),
+              duration.rounded(.down)==duration,(!bridge || args[1]=="30"),
+              (args.count==3 || bridge || args.last == "--stdin-controls") else { throw Failure.invalid("Expected bounded width/seconds/output or TLS producer arguments") }
+        let seconds=Int(duration)
+        let folder=URL(fileURLWithPath:bridge ? args[3]+".compute" : args[2],isDirectory:true)
+        let reportURL=bridge ? URL(fileURLWithPath:args[3]) : folder.appendingPathComponent("host.json")
+        guard !FileManager.default.fileExists(atPath:reportURL.path) else { throw Failure.invalid("Report already exists") }
         guard !FileManager.default.fileExists(atPath:folder.path) else { throw Failure.invalid("Output already exists") }
         try FileManager.default.createDirectory(at:folder,withIntermediateDirectories:true)
         let renderer=try ComputeRenderer()
@@ -125,17 +135,28 @@ private final class HardwareEncoder {
         guard let pixel else { throw Failure.invalid("Pixel allocation") }
         var compute=[Double](),gpu=[Double](),copy=[Double](),encode=[Double](),service=[Double](),cadence=[Double]()
         var images=Set<UInt64>(), frames=0, previous=0.0,thermal=Set<String>()
+        let controls=ComputeControl()
+        if interactive { controls.start() }
+        var positionFixed=0, movementFrames=0, pausedFrames=0
+        var trace=[[String:Any]]()
         let start=ProcessInfo.processInfo.systemUptime
         for index in 0..<(seconds*30) {
             let deadline=start+Double(index)/30, now=ProcessInfo.processInfo.systemUptime
             if now<deadline { Thread.sleep(forTimeInterval:deadline-now) }
+            let input=controls.snapshot()
+            if interactive && input.finished { break }
             let state=ProcessInfo.processInfo.thermalState
             guard state != .serious && state != .critical else { throw Failure.invalid("Thermal stop") }
             thermal.insert(String(state.rawValue))
             let t0=ProcessInfo.processInfo.systemUptime
             if index>=10 { cadence.append((t0-previous)*1000) }; previous=t0
-            // Synthetic ordered controls exercise worker-side state and rendering.
-            let shift=((index/10)%17-8)*width/64
+            let previousPosition=positionFixed
+            if interactive && !input.paused {
+                positionFixed=max(-width/4*1000,min(width/4*1000,positionFixed+input.x*width/128))
+            }
+            if positionFixed != previousPosition { movementFrames+=1 }
+            if interactive && input.paused { pausedFrames+=1 }
+            let shift=interactive ? positionFixed/1000 : ((index/10)%17-8)*width/64
             let (pixels,computeMs,gpuMs)=try renderer.render(width:width,shift:shift)
             let t1=ProcessInfo.processInfo.systemUptime
             try check(CVPixelBufferLockBaseAddress(pixel,[]))
@@ -151,7 +172,11 @@ private final class HardwareEncoder {
             }
             CVPixelBufferUnlockBaseAddress(pixel,[]); images.insert(hash)
             let t2=ProcessInfo.processInfo.systemUptime
-            var message=try encoder.encode(pixel,sequence:index); message.inputSequence=UInt64(index/10+1)
+            var message=try encoder.encode(pixel,sequence:index)
+            message.inputSequence=interactive ? input.sequence : UInt64(index/10+1)
+            message.sentAt=interactive ? input.sentAt : 0
+            message.x=shift;message.y=input.paused ? 1 : 0
+            if interactive { trace.append(["frame":index+1,"inputSequence":input.sequence,"shift":shift,"paused":input.paused,"gpuImageHash":String(hash)]) }
             let t3=ProcessInfo.processInfo.systemUptime
             let packet=try HallowStreamFramer.encode(message)
             try FileHandle.standardOutput.write(contentsOf:packet)
@@ -163,15 +188,18 @@ private final class HardwareEncoder {
         }
         let elapsed=ProcessInfo.processInfo.systemUptime-start
         func summary(_ a:[Double])->[String:Double] { ["p50":percentile(a,0.5),"p95":percentile(a,0.95),"p99":percentile(a,0.99),"max":a.max() ?? 0] }
+        let finalInput=controls.snapshot()
         let report:[String:Any]=["scope":"Actual Intel Mac Metal compute and required hardware H264; not CUDA/Cocoon/GTA",
             "gpu":renderer.device.name,"gpuRegistryID":String(renderer.device.registryID),"width":width,"height":height,"targetFPS":30,
             "requestedSeconds":seconds,"frames":frames,"elapsedSeconds":elapsed,"hardwareEncoder":encoder.hardware,
             "computeDispatchWallMs":summary(compute),"gpuExecutionMs":summary(gpu),"pixelCopyMs":summary(copy),
             "encodeCallbackMs":summary(encode),"frameServiceMs":summary(service),"frameStartIntervalMs":summary(cadence),
             "framesOverServiceBudget":service.filter{$0>1000.0/30}.count,"measuredFramesAfterWarmup":service.count,
-            "distinctSampledImages":images.count,"syntheticInput":true,"thermalRawStates":Array(thermal).sorted(),
+            "distinctSampledImages":images.count,"syntheticInput":!interactive,"thermalRawStates":Array(thermal).sorted(),
+            "inputEvents":finalInput.accepted,"rejectedInputEvents":finalInput.rejected,"pauseCount":finalInput.pauses,"resumeCount":finalInput.resumes,
+            "inputMovementFrames":movementFrames,"pausedFrames":pausedFrames,"controlTrace":trace,"finishReason":finalInput.finishReason,
             "maxFramesInFlight":1,"pixelOracleCases":6,"phoneUsed":false,"cocoonExecution":false,"cudaExecution":false,"gtaGameplay":false]
-        try JSONSerialization.data(withJSONObject:report,options:[.prettyPrinted,.sortedKeys]).write(to:folder.appendingPathComponent("host.json"))
+        try JSONSerialization.data(withJSONObject:report,options:[.prettyPrinted,.sortedKeys]).write(to:reportURL)
         try FileHandle.standardOutput.write(contentsOf:HallowStreamFramer.encode(HallowStreamMessage(kind:.bye)))
     }
 }

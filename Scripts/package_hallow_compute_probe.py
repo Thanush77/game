@@ -13,6 +13,7 @@ import build_hallow_gamestream as core
 
 ROOT=Path(__file__).resolve().parents[1]
 FILES=["CloudGaming/computeProbe/ProbeRaster.h","CloudGaming/computeProbe/ComputeProbeCUDA.cu",
+       "CloudGaming/computeProbe/ComputeControl.swift",
        "CloudGaming/computeProbe/ComputeProbeHost.swift","CloudGaming/computeProbe/probe_raster_cpu_control.cpp",
        "CloudGaming/computeProbe/README.md","CloudGaming/computeProbe/LICENSE.txt",
        "Scripts/run_hallow_cuda_probe.py","Scripts/test_hallow_compute_probe.py","Scripts/build_hallow_gamestream.py",

@@ -1,0 +1,104 @@
+{
+  "date": "2026-10-24",
+  "status": "LOCAL_INTERACTIVE_COMPUTE_TLS_PASS",
+  "scope": "Real local TLS + Intel Mac compute/hardware video; no Cocoon/GTA/iPhone",
+  "sourceSHA256": {
+    "CloudGaming/computeProbe/ProbeRaster.h": "18ee64a3efe5e0557706100b8c45030f7922b7b43ee0b1e415510331f729c793",
+    "CloudGaming/computeProbe/ComputeProbeHost.swift": "d4187509a32ddbe6a8586731945978d23beb0687f1b050c06ed9e051ccf6016c",
+    "CloudGaming/computeProbe/ComputeControl.swift": "cdb9e3a537f024d7dfbd4620ca61069a3c8d88adf99c5239b17e756cd6e60a07",
+    "CloudGaming/computeProbe/probe_raster_cpu_control.cpp": "63544667d1ed948ebe7ab51229ef9f672602d5857cddbbba68fe81217de2aed4",
+    "CloudGaming/computeProbe/ComputeProbeCUDA.cu": "4f5c12bddb6fd9199d72f440ea0bf3caaa2cdcc4bcb3b05892f62b96789261a1",
+    "PCGameRuntime/Core/Streaming/HallowStreamProtocol.swift": "f930a1d5376b27f6e6caeda0dacdc21721d28cff521a638b3f513d8c3fbfc8c5",
+    "Scripts/test_hallow_compute_probe.py": "d599fd3ac4bcd677d495ff5b4b371c83920b97ecf9f6d6275c501eb4d020e95b",
+    "Scripts/run_hallow_cuda_probe.py": "112d7c92eaa36eeaf3ed63ca6b4edf6bbd4c993f501a8310397b9265ddbb28a6",
+    "Scripts/build_hallow_gamestream.py": "6df8b15b7a1519514fc02b131cc0400c10b1b747c195279c67d8c3e7a61cc94b",
+    "Scripts/test_hallow_compute_session.py": "57eeeb9962a176ebcfa47b658d5af138b64accb90177f477236e04e0dbdf5c87",
+    "CloudGaming/nativeArena/tls_server.py": "01d966b35be5286180e24291fba503fab80f59b0007dd620f322e424dde3f387"
+  },
+  "workerSHA256": "a575f301b4dbeeff2bfff88281dd74198dfd64f7724796e043c13b38308870ef",
+  "decoderSHA256": "a3d0a1a2ae5abb760d07dedb8eebeee8ed7427c67a8864c67a84affa0b7a9b85",
+  "liveTLSFramesCaptured": 55,
+  "hardwareDecode": [
+    {
+      "decodeErrors": 0,
+      "executionHardware": "Intel development Mac hardware decoder",
+      "framesConvertedExactly": 55,
+      "gameStreamSession": false,
+      "gtaGameplay": false,
+      "hardwareDecodedFrames": 55,
+      "hardwareDecoderConfirmed": true,
+      "keyframes": 55,
+      "phoneUsed": false
+    }
+  ],
+  "controls": {
+    "tlsVersion": "TLSv1.3",
+    "cipher": "TLS_AES_256_GCM_SHA384",
+    "certificatePinMatched": true,
+    "wrongTokenRejected": true,
+    "secondActiveClientRejected": true,
+    "staleSequenceRejected": true,
+    "liveInputChangesGpuPixels": true,
+    "pauseFreezesGpuPixels": true,
+    "resumeRestoresMovement": true,
+    "exitRetiresWorker": true,
+    "disconnectAndFreshSession": true,
+    "invalidLengthClosesSession": true,
+    "bridgeStats": {
+      "authorizedSessions": 3,
+      "rejectedSessions": 2,
+      "forwardedPackets": 64,
+      "forwardedBytes": 1157669,
+      "inputMessages": 5,
+      "rejectedInputs": 1,
+      "tlsVersion": "TLSv1.3",
+      "cipher": "TLS_AES_256_GCM_SHA384",
+      "closedOrInvalidConnections": 2
+    }
+  },
+  "sessionSummary": [
+    {
+      "frames": 55,
+      "inputEvents": 5,
+      "rejectedInputEvents": 0,
+      "pauseCount": 1,
+      "resumeCount": 1,
+      "inputMovementFrames": 27,
+      "pausedFrames": 18,
+      "finishReason": "input-eof",
+      "syntheticInput": false
+    },
+    {
+      "frames": 8,
+      "inputEvents": 0,
+      "rejectedInputEvents": 0,
+      "pauseCount": 0,
+      "resumeCount": 0,
+      "inputMovementFrames": 0,
+      "pausedFrames": 0,
+      "finishReason": "input-eof",
+      "syntheticInput": false
+    },
+    {
+      "frames": 2,
+      "inputEvents": 0,
+      "rejectedInputEvents": 0,
+      "pauseCount": 0,
+      "resumeCount": 0,
+      "inputMovementFrames": 0,
+      "pausedFrames": 0,
+      "finishReason": "input-eof",
+      "syntheticInput": false
+    }
+  ],
+  "rawReceiptSHA256": "9ea73b99ffdf20f25c7ac84eba4eb631bbd73500f058729eed62801b06a83242",
+  "limits": [
+    "Loopback TLS and Mac Metal, not provider/CUDA",
+    "Original geometry, not AAA runtime",
+    "Decode is a subsequent verification phase; no input-to-photon or phone-load measurement",
+    "No audio implementation in this compute probe"
+  ],
+  "phoneUsed": false,
+  "cocoonExecution": false,
+  "gtaGameplay": false
+}

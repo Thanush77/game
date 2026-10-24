@@ -41,6 +41,22 @@ Input is synthetic; no phone, Telegram account, game package or screen capture
 is used. It refuses serious/critical Mac thermal states. Output frames are
 bounded to64MiB total. Earlier receipts are preserved in fresh directories.
 
+An additional local interactive control now uses `ComputeControl.swift` and
+the existing TLS bridge. With `Scripts/test_hallow_compute_session.py`, a
+qualified worker accepts ordered live input and Pause/Resume, freezes actual
+GPU image hashes while paused, changes pixels with movement, retires on Exit/
+disconnect, and starts a clean session after reconnect. Wrong credentials,
+concurrent clients, stale input and malformed lengths are rejected. The current
+loopback run captures55frames and subsequently hardware-decodes all55. This is
+Mac development evidence, not a CUDA/Cocoon session. No phone change is implied.
+
+The worker supports an explicit `--stdin-controls` mode and the TLS bridge's
+`width fps duration report` invocation (currently30FPS). Live input is bounded
+to4096-byte packets,120events/s and increasing sequence numbers. It maintains
+position/pause state on the worker CPU and uses one frame in flight. These
+controls are an original geometry experiment; AAA acceptance has moved to
+`CloudGaming/gta/README.md` and the exact GTA target.
+
 ## Operator-side CUDA path
 
 Prerequisites belong in an approved test image: Linux/x86-64, Python3.10+,
