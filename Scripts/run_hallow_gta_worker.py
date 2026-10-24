@@ -117,7 +117,7 @@ def probe_runtime(wine_path=None):
               and wine_path and wine_path.is_file() and os.access(wine_path,os.X_OK))
     report={"nativeWindows":native,"explicitLinuxWine":wine,"blockers":[]}
     if not native and not wine: report["blockers"].append("WINDOWS_X64_OR_EXPLICIT_LINUX_WINE_RUNTIME_REQUIRED")
-    if platform.system()=="Darwin": report["blockers"].append("DEVELOPMENT_MAC_IS_NOT_THE_REQUESTED_COCOON_GAME_WORKER")
+    if platform.system()=="Darwin": report["blockers"].append("TELEGRAM_EXECUTION_NOT_VERIFIED_ON_DEVELOPMENT_MAC")
     if native:
         report["d3dDevice"]=windows_d3d_device()
         if not report["d3dDevice"].get("created"): report["blockers"].append("HARDWARE_D3D_DEVICE_UNAVAILABLE")
@@ -156,7 +156,8 @@ def main():
     a=p.parse_args();output=a.output.resolve();output.mkdir(parents=True,exist_ok=False)
     report={"atUTC":datetime.now(timezone.utc).isoformat(),"status":"INCOMPLETE","hostPlatform":platform.system(),"hostArchitecture":platform.machine(),
             "targetSHA256":sha(a.target),"sourceSHA256":sha(Path(__file__)),"gameLaunchAttempted":False,"gtaGameplay":False,
-            "phoneGameExecution":False,"phoneGameInstallation":False,"cocoonWorkerIdentityVerified":False,"blockers":[],"commands":[]}
+            "phoneGameExecution":False,"phoneGameInstallation":False,"telegramWorkerIdentityVerified":False,
+            "cocoonWorkerIdentityVerified":False,"blockers":[],"commands":[]}
     result=2
     try:
         if report["targetSHA256"]!=a.target_sha256: raise ValueError("Exact GTA target hash mismatch")

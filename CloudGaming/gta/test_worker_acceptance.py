@@ -62,7 +62,7 @@ class GTAWorkerAcceptanceTests(unittest.TestCase):
         with mock.patch("run_hallow_gta_worker.platform.system",return_value="Darwin"):
             result=probe_runtime()
         self.assertFalse(result["nativeWindows"]);self.assertFalse(result["explicitLinuxWine"])
-        self.assertIn("DEVELOPMENT_MAC_IS_NOT_THE_REQUESTED_COCOON_GAME_WORKER",result["blockers"])
+        self.assertIn("TELEGRAM_EXECUTION_NOT_VERIFIED_ON_DEVELOPMENT_MAC",result["blockers"])
     def test_running_windows_launcher_is_preserved_as_well_as_game(self):
         listing='"GTA5.exe","123","Console","1","1 K"\n"PlayGTAV.exe","456","Console","1","1 K"\n"other.exe","789","Console","1","1 K"\n'
         with mock.patch("run_hallow_gta_worker.platform.system",return_value="Windows"), \

@@ -45,6 +45,39 @@ the pipeline log and live processes before starting a build.
 
 ## Codex section
 
+**2026-10-24 — User resumes testing; exact GTA job and Telegram runtime check invoked.**
+
+User asks for experimental work before explanations, preserving Telegram-only
+execution/storage, no Cocoon, no spending and iPhone media/input only. The prior
+pause is superseded. Invoked the prepared exact-GTA combined job with --run
+against the existing empty allocation inventory. It exits2 before Telegram
+connection, preparation or GTA launch: no Windows/Linux-Wine runtime, allocated
+worker configuration, gateway, linked service database or device authorization.
+Initial orchestration filtered HALLOW_* from its environment; exclude that
+receipt from acceptance evidence. Corrected current attempt uses the ordinary
+unmodified launch environment and records the same unmet prerequisites.
+
+The official Serverless credential reader finds no linked token. The prepared
+--run check reaches public capabilities, then exits2 SERVERLESS_ACCESS_NOT_LINKED
+without submitting code. Do not describe this as actual remote CPU execution
+or having started GTA. Browser recheck cannot expose the Mini App even after
+selecting the existing BotFather tab; no fresh waitlist/approval verdict is
+claimed. Previous user-confirmed waitlist remains the last observed state.
+Temporary accessibility flag restored; no security setting changed.
+
+Current runtime diagnostic still incorrectly named Cocoon. Replaced that string
+with TELEGRAM_EXECUTION_NOT_VERIFIED_ON_DEVELOPMENT_MAC, updated its existing
+acceptance control, added an explicitly false Telegram identity field to both
+launch receipts and corrected active GTA instructions. Legacy Cocoon receipt
+key remains false for compatibility only. Nine relevant local controls pass;
+new actual current-host attempt also stops correctly with the updated code.
+No extra demonstration, GPU build, phone action, credential export, account/
+game/save change, new bot, external message or spend. No gameplay, hardware
+GPU result or FPS measurement. Public receipt summary:
+Reports/telegram-gta-execution-check-20261024.json. No background polling.
+Repeating unchanged preflights is not remote-engine progress; another launch
+attempt needs new runtime/access/configuration evidence or an explicit rerun.
+
 **2026-10-24 — BotFather Serverless beta inspected; account waitlist confirmed.**
 
 User confirms the Mini App is open on the Mac. Native Chrome activation exposes

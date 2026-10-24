@@ -1,0 +1,78 @@
+{
+  "schema": "hallow.telegram-gta-execution-check/1",
+  "atUTC": "2026-10-24T10:26:52.133354+00:00",
+  "status": "ATTEMPTS_STOPPED_BEFORE_GAME_OR_REMOTE_CODE_EXECUTION",
+  "userDirection": "Test before drawing conclusions; preserve Telegram-only game execution/storage, no paid resources, no Cocoon and iPhone media/input only.",
+  "sourceSHA256": {
+    "Scripts/run_hallow_gta_worker.py": "b1c0d6f2795ae10ddb98fbe4d0d81247bd8aaafb357f25ae9e35a2be766963d3",
+    "Scripts/run_hallow_telegram_gta.py": "01742de63588150da2f42e59e2a62293977faca1b002b81805acc47f4c529258",
+    "CloudGaming/gta/test_worker_acceptance.py": "ba396025aa070d854137dc062fd28e0dd746b206924a382034b9c01b8102b0d0",
+    "CloudGaming/gta/README.md": "e8e83529d1109cd61ed812ab44de7f3dca94c3ea314156fe50174f15b3df3c45"
+  },
+  "exactGtaTargetSHA256": "4c96e823f13168a873c85cdead7d990766ac90b2fd29747c3aca19e6f8b706f8",
+  "gtaLaunchJob": {
+    "exitCode": 2,
+    "status": "GTA_WORKER_JOB_PREREQUISITES_NOT_MET",
+    "blockers": [
+      "WINDOWS_X64_OR_EXPLICIT_LINUX_WINE_RUNTIME_REQUIRED",
+      "TELEGRAM_EXECUTION_NOT_VERIFIED_ON_DEVELOPMENT_MAC",
+      "EXISTING_ALLOCATED_WORKER_CONFIG_REQUIRED",
+      "AUTHORIZED_TELEGRAM_GATEWAY_REQUIRED",
+      "EXISTING_LINKED_SERVICE_DATABASE_REQUIRED",
+      "EXISTING_DEVICE_TOKEN_REQUIRED_IN_ENVIRONMENT"
+    ],
+    "currentInventory": "Existing no-worker inventory; no allocated host, linked service or Telegram gateway configured.",
+    "launchEnvironmentUnmodified": true,
+    "initialEnvironmentFilteredAttemptExcluded": true,
+    "telegramConnectionAttempted": false,
+    "gameLaunchAttempted": false,
+    "telegramWorkerIdentityVerified": false,
+    "receiptSHA256": "d86e4a245f237bfea478bd38deda5263a4894773f612f0a005ebfbde0a4b0f9b"
+  },
+  "serverlessAttempt": {
+    "schema": "hallow.telegram-serverless-attempt/1",
+    "atUTC": "2026-10-24T10:22:34.758Z",
+    "status": "SERVERLESS_ACCESS_NOT_LINKED",
+    "sourceSHA256": {
+      "run-probe.mjs": "fdc66f6aa842bd7a12ff675dce275077cceae3dbd7821eedad64536deae96ac3",
+      "tgcloud/endpoints/gtaRuntimeCapabilities.js": "25e08bc9daa6cf1474a0c050d3c1701d94daff9cb6508f7dab3668c5eeb629e9",
+      "tgcloud/lib/runtimeProbe.js": "1be2963abac8bf5869d96267b6ab23a47a497759837e33882e9112365553ccec"
+    },
+    "officialOrigin": "https://cloud.telegram.org",
+    "remoteExecutionAttempted": false,
+    "telegramExecutionObserved": false,
+    "physicalGPUExecutionVerified": false,
+    "gtaGameplay": false,
+    "paymentMethodsInvoked": false,
+    "noCostServiceAccessVerified": false,
+    "deploymentChanged": false,
+    "webhookChanged": false,
+    "messagesSent": false,
+    "gtaTargetSHA256": "4c96e823f13168a873c85cdead7d990766ac90b2fd29747c3aca19e6f8b706f8",
+    "officialCapabilitiesReachable": true
+  },
+  "botFatherRecheck": {
+    "atUTC": "2026-10-24T10:25:07.238210+00:00",
+    "miniAppReadable": false,
+    "lastKnownWaitlistStatusNotRevalidated": true,
+    "temporaryFlagRestored": true
+  },
+  "lastConfirmedBotFatherAccess": "WAITLIST; current UI was not readable, so this check does not establish a fresh account-access verdict.",
+  "scopeCorrection": "Retired Cocoon requirement removed from active Mac diagnostic and worker instructions. Legacy receipt key retained false for compatibility; Telegram execution identity remains unverified.",
+  "localValidation": {
+    "testsPassed": 9,
+    "testLogSHA256": "486e2957764e8e2f3e48de5fa760e738f132185c57ba3527679299f326253007",
+    "scope": "Local integrity, platform rejection, process preservation and presentation-metric controls; no GTA gameplay."
+  },
+  "telegramExecutionObserved": false,
+  "physicalGPUExecutionVerified": false,
+  "gtaGameplay": false,
+  "above60FPSMeasured": false,
+  "phoneGameExecution": false,
+  "phoneGameInstallation": false,
+  "gameDataChanged": false,
+  "accountChanged": false,
+  "externalMessagesSent": false,
+  "fundsSpent": false,
+  "backgroundPolling": false
+}

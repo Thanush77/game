@@ -1,8 +1,17 @@
 # GTA-first worker acceptance path
 
+Current scope, 24 October 2026: Cocoon is retired; no paid resources. The
+required execution environment is inside Telegram. These Windows/Linux worker
+scripts remain prepared engineering components; they do not grant that
+environment or supply a Windows/x64 virtual machine inside Serverless. The
+Serverless CPU-capability experiment is separate, with beta access last observed
+waitlisted. No GTA execution on Telegram has been demonstrated. Customer flow
+remains HALLOW → connect Telegram once → upload → Play, with no BotFather,
+tokens, waitlist or developer setup required from players.
+
 User priority: begin with actual GTA V and work backward from gameplay. Target:
 all game execution/rendering/encoding and working installation on an approved
-Telegram-associated worker; Telegram stores the source game/runtime/save
+execution environment inside Telegram; Telegram stores the source game/runtime/save
 packages, while HALLOW receives video/audio and sends controls. The iPhone is
 never the Windows compatibility host. Target game presentations exceed60FPS;
 measure actual game frames separately from encoded video frames.
@@ -32,8 +41,9 @@ No game files or Telegram account credentials are included in the test bundle.
 
 An operator must first supply an approved game-capable worker and permitted
 runtime. The script does not allocate servers, fund wallets, register images,
-install drivers or prove Cocoon identity. It runs on its current machine only.
-The current Mac is a development machine; do not relabel it a Cocoon worker.
+install drivers or prove Telegram execution. It runs on its current machine
+only. The current Mac is a development machine; its computation does not prove
+execution inside Telegram.
 
 Worker-side Telegram preparation must first produce the complete working
 installation at `GAME_ROOT`; never route the game installation through iPhone
@@ -84,8 +94,9 @@ process enumeration and locking need live-worker qualification.
 
 Receipts record the real stage reached, including refused prerequisites and
 whether any launch was attempted. No allocator or attestation is included;
-`cocoonWorkerIdentityVerified` stays false. An operator-approved Cocoon worker
-and verifiable deployment identity remain external prerequisites. A successful
+`telegramWorkerIdentityVerified` stays false; the legacy schema field
+`cocoonWorkerIdentityVerified` is retained as false for compatibility only.
+Actual Telegram execution and verifiable runtime identity remain unqualified. A successful
 fixture restore or launcher start never becomes a gameplay claim.
 
 From a prepared worker folder, first inspect, then launch:
@@ -134,12 +145,14 @@ the full prepared game is absent and the Mac has no desktop Windows/Wine game
 runtime. GTA execution was **not attempted** after those checks failed. With
 ~1.2GiB free, extracting48.86GB here would fail; the ZIP is preserved.
 
-The repair is to allocate the approved worker with adequate working storage,
-restore the verified Telegram files directly there, and execute this exact GTA
-target. Next diagnose real launcher/runtime/graphics errors on that worker,
-measure actual gameplay above60FPS, then attach off-phone encoding and HALLOW
-video/control. No worker has been allocated yet; operator request:
-https://github.com/TelegramMessenger/cocoon/issues/79.
+The execution requirement is an authorized runtime inside Telegram with adequate
+working storage, capable of restoring the verified files and executing this
+exact GTA target. Then diagnose real launcher/runtime/graphics errors, measure
+actual gameplay above60FPS and attach off-phone encoding and HALLOW input/video.
+No such game-capable Telegram runtime has been allocated. The prepared
+Serverless test can qualify its exposed CPU/Wasm/API capabilities after access
+is granted; it does not itself provide a GTA compatibility environment. Earlier
+Cocoon requests are historical and are not active prerequisites.
 
 The current phone was used only for bounded storage validation, then returned
 to its ordinary HALLOW library. No local GTA runtime or full game transfer was

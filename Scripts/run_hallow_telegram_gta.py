@@ -185,7 +185,8 @@ def main():
         "hostPlatform": platform.system(), "hostArchitecture": platform.machine(),
         "status": "INCOMPLETE", "blockers": [], "telegramConnectionAttempted": False,
         "preparationStarted": False, "workerPrepared": False, "gameLaunchAttempted": False,
-        "gtaGameplay": False, "cocoonWorkerIdentityVerified": False,
+        "gtaGameplay": False, "telegramWorkerIdentityVerified": False,
+        "cocoonWorkerIdentityVerified": False,
         "phoneGameExecution": False, "phoneGameInstallation": False, "resourceProvisioningAttempted": False,
     }
     code = 1
