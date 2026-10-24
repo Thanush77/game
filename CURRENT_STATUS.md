@@ -1,5 +1,15 @@
 # HALLOW — current engineering status (updated 2026-10-24)
 
+**Active priority: establish actual Telegram/Cocoon game CPU/GPU execution
+before further client integration.** The approved operator request is published
+and independently verified as [Cocoon #79](https://github.com/TelegramMessenger/cocoon/issues/79)
+under andrewroshan42-hash. No operator response or allocation at verification.
+The blocker is provider support/access, not the phone UI. See the
+[compute critical path](Docs/COCOON-COMPUTE-CRITICAL-PATH.md) and
+[fresh evidence](Reports/cocoon-compute-priority-20261024.json).
+Client/audio work is parked by user direction. Codex is the sole engineer;
+all Claude handoff text below is historical. Installed appv15/data unchanged.
+
 Latest media continuation: bounded GameStream H264 adapter passes sanitizer
 fragment/malformed/recovery controls and iOS arm64 C link. Actual Mac hardware
 control converts53real encoded frames exactly and hardware-decodes all53with
@@ -18,11 +28,12 @@ See [component evidence](Reports/gamestream-core-20261024.json) and
 Cocoon's official repository HEAD still matches the audited inference-only
 validator. An [operator request](Docs/COCOON-GAME-WORKER-PROPOSAL.md) is prepared;
 user approved publication. GitHub is now connected as andrewroshan42-hash, but
-issue creation returned403 (Resource not accessible by integration). No issue
-was published, compute allocated or funds spent. Prepared browser submission
+issue creation returned403 (Resource not accessible by integration). The request
+has since been published through GitHub web as #79; no compute was allocated
+or funds spent. Prepared browser submission
 and account links are saved in `Reports/local/webkit-memory-20261014/game 2`.
 The complete [Claude handoff](Docs/CLAUDE-HANDOFF-20261024.md) is available;
-Codex continues until the user switches, with exclusive build/device ownership.
+Codex has exclusive build/device ownership; the user has ended Claude's involvement.
 
 2026-10-24 continuation: user confirms no remote GPU machine, only Telegram.
 Worker preparation/recovery now passes 40 service tests. Bounded independent

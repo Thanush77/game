@@ -1,0 +1,69 @@
+{
+  "date": "2026-10-24",
+  "verifiedAtUTC": "2026-10-24T05:18:44.019266+00:00",
+  "status": "AWAITING_PROVIDER_GAME_WORKER_APPROVAL_AND_ALLOCATION",
+  "userPriority": "Actual Telegram/Cocoon game CPU/GPU execution before further client integration",
+  "clientIntegration": "PARKED_BY_USER_PRIORITY",
+  "repository": {
+    "name": "TelegramMessenger/cocoon",
+    "head": "9060ce5b4b9892b4e2ec419c9e952ca06015f774",
+    "completeTreeEntries": 416,
+    "validatorSHA256": "2cbd3c3c990e3c1de413d94ff9b06de7e5fff2005967a766f36e22b17f767077",
+    "acceptedClientRequestPaths": [
+      "/v1/audio/transcriptions",
+      "/v1/chat/completions",
+      "/v1/completions"
+    ],
+    "workerInitSHA256": "c05536af15217f3b33f591a8231142529746c1838494112d43dc6de2ed073375",
+    "workerBackend": "sglang",
+    "gameSessionAPIQualified": false
+  },
+  "approvedRequest": {
+    "url": "https://github.com/TelegramMessenger/cocoon/issues/79",
+    "number": 79,
+    "account": "andrewroshan42-hash",
+    "state": "open",
+    "createdAtUTC": "2026-10-24T05:16:20Z",
+    "commentsAtVerification": 0,
+    "bodySHA256": "de470d5754578e31a549a7c1b891472e0b2e1ae4d89027007e45a4e565da0a5a",
+    "matchesExactApprovedBody": true,
+    "publicationVerifiedBy": "Authenticated GitHub issue read; browser tab URL independently matched",
+    "submitActionExecutedByCodexInThisTurn": false,
+    "operatorApprovalReceived": false
+  },
+  "publicationHistory": {
+    "connectorAttemptHTTPStatus": 403,
+    "connectorError": "Resource not accessible by integration",
+    "browserFallback": "Opened exact approved draft, then observed issue URL; JavaScript execution disabled and no preference changed",
+    "duplicateIssueCreated": false
+  },
+  "execution": {
+    "allocatedGameWorker": false,
+    "liveCocoonGameRequest": false,
+    "gtaGameplay": false,
+    "macIsOnlyDevelopmentControl": true,
+    "fundsSpent": false,
+    "newPhoneOperation": false
+  },
+  "decision": "Do not treat inference compute access or uploaded engine files as a persistent graphics-capable game worker. Require operator approval/allocation and real off-phone graphics/encoding/input proof before applying client integration.",
+  "nextAction": "Obtain operator decision and authorized test allocation through published issue #79. No background monitoring is configured.",
+  "plan": "Docs/COCOON-COMPUTE-CRITICAL-PATH.md",
+  "sources": [
+    "https://cocoon.org/architecture",
+    "https://cocoon.org/developers",
+    "https://cocoon.org/gpu-owners",
+    "https://cocoon.org/docs/gpu",
+    "https://github.com/TelegramMessenger/cocoon/blob/9060ce5b4b9892b4e2ec419c9e952ca06015f774/runners/helpers/ValidateRequest.cpp",
+    "https://developer.nvidia.com/blog/nvidia-hopper-architecture-in-depth/",
+    "https://developer.nvidia.com/video-encode-decode-support-matrix"
+  ],
+  "rawEvidenceSHA256": {
+    "ValidateRequest.cpp": "2cbd3c3c990e3c1de413d94ff9b06de7e5fff2005967a766f36e22b17f767077",
+    "head.json": "a39720aab29996c0a5d5926e8b67e598309c3577b7dd1145e9dff695e191c6f7",
+    "published-issue-79.json": "f8a4d2e336ff9ed1a8d9fba36f17071b5b041f0a97c213e1d90dacf65514ec78",
+    "repository-tree.json": "e5dc2e11c23b8d4af155d14a022c74f3c898581630cfcf45753951df1322c437",
+    "worker-config.json": "4bedcc3d1e88f6c80d48fe252e530cb1889552d4093a9d67ef20b91107b831f8",
+    "worker-init.sh": "c05536af15217f3b33f591a8231142529746c1838494112d43dc6de2ed073375"
+  },
+  "rawNote": "API metadata and worker-config JSON are saved as formatted JSON; validator/init source bytes are exact."
+}

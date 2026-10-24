@@ -51,7 +51,10 @@ References:
 ---
 
 Local status: user explicitly approved posting this request on 2026-10-24.
-Not posted or sent; the authenticated GitHub connector returned403 Resource
-not accessible by integration when creating the upstream issue. Use a permitted
-submission route; do not repeat the denied write without changed access.
+Published: https://github.com/TelegramMessenger/cocoon/issues/79 under the user's
+existing andrewroshan42-hash account; authenticated read verified the approved
+title/body. Zero comments at verification; no provider approval or allocation.
+The earlier authenticated connector returned403 Resource not accessible by
+integration; publication was verified subsequently through GitHub web/read.
+Do not create another copy or repeat the denied connector write.
 The local status footer is excluded from the approved publication body.

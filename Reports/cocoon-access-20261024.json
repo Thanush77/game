@@ -1,7 +1,7 @@
 {
   "date": "2026-10-24",
   "objective": "Actual GTA gameplay on a supported Telegram-associated CPU/GPU worker",
-  "status": "PROVIDER_EXECUTION_ACCESS_REQUIRED",
+  "status": "AWAITING_PROVIDER_GAME_WORKER_APPROVAL_AND_ALLOCATION",
   "verifiedCurrentRepositoryHEAD": "9060ce5b4b9892b4e2ec419c9e952ca06015f774",
   "headVerification": "Live git ls-remote of the official TelegramMessenger/cocoon repository",
   "sourceMethod": "Pinned raw source downloaded with verified HTTPS; client and worker validator paths inspected",
@@ -18,8 +18,9 @@
     "computeRelatedEnvironmentVariablesPresent": false,
     "cocoonClientInstalled": false,
     "liveCocoonGameRequestExecuted": false,
-    "operatorContacted": false,
-    "fundsSpent": false
+    "operatorContacted": true,
+    "fundsSpent": false,
+    "operatorContactNote": "Approved public request #79 is published; no acknowledgement, approval or allocation."
   },
   "hardwareFinding": {
     "boardModelsChecked": [
@@ -31,13 +32,13 @@
     "implication": "A provider-approved game worker must separately qualify rendering and an off-phone encoding path; raw AI compute capability is insufficient",
     "source": "https://developer.nvidia.com/video-encode-decode-support-matrix"
   },
-  "nextExternalAction": "Submit the approved prefilled issue through GitHub web, or an authenticated connection with issue-create access; do not repeat connector write without changed access",
+  "nextExternalAction": "Obtain operator decision and authorized test allocation through published issue #79. No background monitoring is configured.",
   "proposal": "Docs/COCOON-GAME-WORKER-PROPOSAL.md",
   "unmetResult": "No GTA gameplay or Telegram-associated game CPU/GPU execution has occurred",
   "validatorSHA256": "2cbd3c3c990e3c1de413d94ff9b06de7e5fff2005967a766f36e22b17f767077",
-  "proposalSHA256": "efd4946d8798d02e67bd046185a78eb11f2f3b7d86c2392f902577fd06fac0d9",
+  "proposalSHA256": "931cf30a3950035e58e91c7384278b9992f38b35c7fb33cd76edc92957c16a8a",
   "publicationApproval": "User explicitly approved posting the prepared request on 2026-10-24; do not ask again",
-  "githubConnection": "Confirmed authenticated GitHub connector; issue creation returned 403 Resource not accessible by integration",
+  "githubConnection": "Authenticated connector can read issue #79; earlier create attempt returned403. Web publication now verified.",
   "approvedPublicationBodySHA256": "de470d5754578e31a549a7c1b891472e0b2e1ae4d89027007e45a4e565da0a5a",
   "approvedPublicationBodyNote": "Prepared proposal content excluding the local draft-status footer; no external post has occurred",
   "publicationAttempt": {
@@ -48,5 +49,20 @@
     "created": false
   },
   "githubAccount": "andrewroshan42-hash",
-  "userAccountPreference": "Use this existing account only; no new account"
+  "userAccountPreference": "Use this existing account only; no new account",
+  "verifiedAtUTC": "2026-10-24T05:18:44.019266+00:00",
+  "publicationVerified": {
+    "url": "https://github.com/TelegramMessenger/cocoon/issues/79",
+    "number": 79,
+    "account": "andrewroshan42-hash",
+    "state": "open",
+    "createdAtUTC": "2026-10-24T05:16:20Z",
+    "commentsAtVerification": 0,
+    "bodySHA256": "de470d5754578e31a549a7c1b891472e0b2e1ae4d89027007e45a4e565da0a5a",
+    "matchesExactApprovedBody": true,
+    "publicationVerifiedBy": "Authenticated GitHub issue read; browser tab URL independently matched",
+    "submitActionExecutedByCodexInThisTurn": false,
+    "operatorApprovalReceived": false
+  },
+  "computePriorityReport": "Reports/cocoon-compute-priority-20261024.json"
 }

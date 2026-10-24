@@ -1,5 +1,12 @@
 # Next implementation actions
 
+**User priority, 2026-10-24: provider compute first.** The approved request is
+now public as [Cocoon #79](https://github.com/TelegramMessenger/cocoon/issues/79).
+Obtain the supported game-worker decision and actual authorized allocation,
+then prove graphics/encoding/input on that worker. Resume client integration
+after those prerequisites. See [ordered gates](Docs/COCOON-COMPUTE-CRITICAL-PATH.md).
+The implementation backlog below is conditional on this result.
+
 1. Obtain an authorized compatible remote GTA CPU/GPU worker (or approved Telegram-associated game-worker extension) with sufficient working storage. No qualifying host is configured. Keep GTA Play unavailable until actual preparation/runtime/stream tests pass; do not substitute the original Arena for GTA success.
    User explicitly confirmed on continuation that only Telegram is available.
 2. Integrate worker-side Telegram retrieval, full package integrity/authenticity and save recovery without game installations on iPhone. Engine cold Telegram restore plus real Mac execution passes; GTA 202 part metadata and 4 KiB PE samples match the local ZIP. No full-game integrity/gameplay claim. Do not extract ~48.86 GB onto this Mac's ~0.9 GiB free space.
@@ -23,8 +30,8 @@ transport callbacks/phone presentation, trusted pairing/HTTP launch, Opus,
 controls and lifecycle; the installed client is not yet compatible. Reproduce with
 `Scripts/build_hallow_gamestream.py`; see `CloudGaming/gameStream/README.md`.
 Cocoon proposal is prepared and explicitly approved by the user. Connected
-GitHub returned403 on upstream issue creation; no issue exists. Use a permitted
-submission route or the prepared browser page, not repeated denied writes.
+GitHub returned403 on connector issue creation; web publication has since
+been independently verified as #79. Do not create another copy.
 No supported game-worker API was found. Do not ask again for posting approval.
 Use existing andrewroshan42-hash only; user declined a new account. Full
 continuation context is in `Docs/CLAUDE-HANDOFF-20261024.md`.

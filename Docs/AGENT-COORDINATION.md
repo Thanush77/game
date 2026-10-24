@@ -45,6 +45,39 @@ the pipeline log and live processes before starting a build.
 
 ## Codex section
 
+**2026-10-24 — User prioritizes actual Cocoon CPU/GPU access; request #79 verified public.**
+
+Client/audio integration is parked by the user's explicit instruction to solve
+provider execution first. Official Cocoon HEAD rechecked at9060ce5b; validator
+and worker init still expose inference, not a qualified game-session service.
+Approved request is now https://github.com/TelegramMessenger/cocoon/issues/79,
+verified via authenticated read under andrewroshan42-hash with matching body.
+Zero comments at verification; no operator approval/allocation or funds spent.
+Earlier connector403 remains historical, not current publication status.
+
+Browser fallback opened the exact SHA-checked approved draft; a subsequent
+browser URL and independent GitHub read show the published issue. Codex did not
+execute a submit action; do not infer who performed submission. Chrome's
+AppleScript JavaScript is disabled; no setting or credential was changed.
+Do not duplicate the issue. Compute decision/gates are recorded in
+Docs/COCOON-COMPUTE-CRITICAL-PATH.md. No new build or phone action for this pivot.
+
+Prior uncommitted components retained: control-v5 Mac protocol/crypto fixtures
+and iOS link pass; worker service46tests pass including real TLS negatives;
+Opus1.6.1 pinned static Mac/iOS builds pass. New HallowOpusAdapter/test sources
+were written immediately before the pivot but have NOT been built or tested.
+They remain parked; no complete/live GameStream, provider/GTA or phone upgrade
+is implied. Installed appv15 and user data unchanged. No compiler job active.
+
+**2026-10-24 — User reconfirms sole Codex ownership; Claude handoff is inactive.**
+
+User: "Claude won't be working on this anymore. So it's all up to you. Please
+continue and finish it as soon as possible." Codex owns all source/build/phone
+lanes; the saved Claude handoff is a historical recovery document, not an
+active transfer. Continue compatible GameStream control/audio/client work from
+f9fa32b. Provider game CPU/GPU allocation remains unavailable; no new approval
+for spending or unrelated external actions is inferred.
+
 **2026-10-24 — Bounded GameStream H264 adapter passes real Mac media control.**
 
 New HallowH264Adapter.{h,c} uses pinned actual DECODE_UNIT/LENTRY layouts,

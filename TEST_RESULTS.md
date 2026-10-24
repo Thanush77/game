@@ -30,7 +30,9 @@ Evidence: `Reports/hallow-worker-20261024/`.
 | GTA V Telegram library and Mac copy | PASS for metadata/samples | 199 files/202 TDLib part lookups/48.86 GB; all ZIP paths/sizes and both executable 4 KiB samples match; no full integrity/gameplay claim |
 | Telegram engine cold restore → Mac execution | PASS for research artifact | 297,088 bytes, absent local TDLib path, sealed hash matches, actual 85-frame hardware rendering/encoding run |
 | Physical controller | NOT TESTED | Software input support exists; no connected-controller evidence |
-| Live Cocoon | NOT TESTED | Pinned source audit only; no paid/funded remote operation |
+| Cocoon game-worker request publication | VERIFIED | Public issue79 under andrewroshan42-hash; exact approved body SHA matches authenticated read. Zero comments at verification; no operator approval/allocation. |
+| Cocoon compute-first source recheck | VERIFIED for inspected interface | Official HEAD9060ce5b, exact validator hash matches; three inference request paths and SGLang worker init. No qualified game-session API. See compute-priority report. |
+| Live Cocoon | NOT TESTED | Published operator request and pinned source audit; no allocated game worker or remote game execution |
 | GTA V gameplay | NOT TESTED this session | Historical native loading/fault reports remain unresolved; no GTA gameplay success |
 | Battery, 10% CPU, Internet latency, production capacity | NOT TESTED | No extrapolation from desktop or callback timing |
 | App Store distribution | NOT TESTED | Development signing only |
