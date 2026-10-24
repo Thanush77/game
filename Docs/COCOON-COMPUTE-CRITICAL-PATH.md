@@ -5,6 +5,11 @@ on Telegram/Cocoon infrastructure; only then apply the streaming architecture.
 Codex is the sole engineer. Client/audio integration is parked at its existing
 checkpoint. This document does not report a successful allocation or GTA run.
 
+Research continuation: the user requests an inventive route worth testing.
+[Game-capsule experiment](COCOON-GAME-CAPSULE-EXPERIMENT.md) describes native
+confidential graphics first, then a CUDA rendering alternative. This is local
+research preparation; provider support/allocation gates below remain unmet.
+
 ## Current decision
 
 **Execution is blocked by provider support and allocation.** The approved

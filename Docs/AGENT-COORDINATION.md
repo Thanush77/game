@@ -45,6 +45,23 @@ the pipeline log and live processes before starting a build.
 
 ## Codex section
 
+**2026-10-24 — User requests an inventive compute route; bounded research proposal saved.**
+
+Docs/COCOON-GAME-CAPSULE-EXPERIMENT.md separates an approved native graphics
+worker candidate from a CUDA rendering research alternative. NVIDIA's Dev
+confidential-VM matrix lists RTX PRO6000; its Server Edition has graphics/NVENC,
+but coexistence in CC mode and Cocoon approval/availability are NOT established.
+NVIDIA nvdiffrast supplies prior art for CUDA rendering, not a GTA/D3D driver.
+now.gg's own2024Telegram launch announcement precludes claiming first cloud
+gaming in Telegram. No worldwide novelty/patentability claim. Specific Cocoon
+game-worker integration is only a research candidate.
+
+Proposed first test is authorized-worker identity, graphics correctness and
+real off-phone encoding at640x360/30, then interactive state/stream, before
+any D3D compatibility or GTA claim. No GPU/provider run, build, install, paid
+resource or external follow-up in this turn. Client work stays parked. The new
+proposal is local; the existing issue79 is unchanged and no new message sent.
+
 **2026-10-24 — User prioritizes actual Cocoon CPU/GPU access; request #79 verified public.**
 
 Client/audio integration is parked by the user's explicit instruction to solve
