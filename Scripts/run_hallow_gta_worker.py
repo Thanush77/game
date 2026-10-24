@@ -110,6 +110,41 @@ def windows_d3d_device():
     return result
 
 
+def probe_runtime(wine_path=None):
+    """Check this machine before a large Telegram restore; never install a runtime."""
+    native=platform.system()=="Windows" and platform.machine().lower() in {"amd64","x86_64"}
+    wine=bool(platform.system()=="Linux" and platform.machine().lower() in {"amd64","x86_64"}
+              and wine_path and wine_path.is_file() and os.access(wine_path,os.X_OK))
+    report={"nativeWindows":native,"explicitLinuxWine":wine,"blockers":[]}
+    if not native and not wine: report["blockers"].append("WINDOWS_X64_OR_EXPLICIT_LINUX_WINE_RUNTIME_REQUIRED")
+    if platform.system()=="Darwin": report["blockers"].append("DEVELOPMENT_MAC_IS_NOT_THE_REQUESTED_COCOON_GAME_WORKER")
+    if native:
+        report["d3dDevice"]=windows_d3d_device()
+        if not report["d3dDevice"].get("created"): report["blockers"].append("HARDWARE_D3D_DEVICE_UNAVAILABLE")
+    return report
+
+
+def active_game_pids():
+    """Conservatively preserve a running GTA/launcher before changing its files."""
+    names={"gta5.exe","playgtav.exe","gtavlauncher.exe"}
+    if platform.system()=="Windows":
+        listing=subprocess.check_output(["tasklist.exe","/FO","CSV","/NH"],text=True,timeout=15)
+        return [int(row[1]) for row in csv.reader(listing.splitlines()) if len(row)>1 and row[0].casefold() in names]
+    if platform.system()=="Linux":
+        proc=Path("/proc")
+        if not proc.is_dir(): raise RuntimeError("Process enumeration unavailable")
+        # Linux comm is truncated to15bytes, including GTAVLauncher.exe.
+        process_names=names|{name[:15] for name in names}
+        result=[]
+        for folder in proc.iterdir():
+            if not folder.name.isdigit(): continue
+            try: name=(folder/"comm").read_text().strip().casefold()
+            except FileNotFoundError: continue  # a process that has just exited
+            if name in process_names: result.append(int(folder.name))
+        return result
+    return []
+
+
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("--target",type=Path,required=True);p.add_argument("--target-sha256",required=True)
@@ -128,23 +163,17 @@ def main():
         target=validate_target(json.loads(a.target.read_text()));root=a.game_root.resolve()
         report["gameFiles"]=check_game(root,target)
         if not report["gameFiles"]["prepared"]: report["blockers"].append("PREPARED_GTA_INSTALLATION_REQUIRED_ON_WORKER")
-        native=platform.system()=="Windows" and platform.machine().lower() in {"amd64","x86_64"}
-        wine=platform.system()=="Linux" and platform.machine().lower() in {"amd64","x86_64"} and a.wine and a.wine.is_file() and os.access(a.wine,os.X_OK)
-        if not native and not wine: report["blockers"].append("WINDOWS_X64_OR_EXPLICIT_LINUX_WINE_RUNTIME_REQUIRED")
-        if platform.system()=="Darwin": report["blockers"].append("DEVELOPMENT_MAC_IS_NOT_THE_REQUESTED_COCOON_GAME_WORKER")
-        if native:
-            report["d3dDevice"]=windows_d3d_device()
-            if not report["d3dDevice"].get("created"): report["blockers"].append("HARDWARE_D3D_DEVICE_UNAVAILABLE")
+        runtime=probe_runtime(a.wine);report["runtime"]=runtime
+        native=runtime["nativeWindows"];wine=runtime["explicitLinuxWine"]
+        report["blockers"].extend(runtime["blockers"])
+        if "d3dDevice" in runtime: report["d3dDevice"]=runtime["d3dDevice"]
         if report["blockers"]: report["status"]="GTA_LAUNCH_PREREQUISITES_NOT_MET"
         elif not a.run: report["status"]="GTA_PREPARED_LAUNCH_NOT_REQUESTED";result=0
         else:
             if a.presentmon and (not native or not a.presentmon.is_file()):
                 raise ValueError("PresentMon must name an existing console executable on the native Windows worker")
-            if native:
-                # Do not credit presentations from a game that predates this launch.
-                existing=subprocess.check_output(["tasklist.exe","/FI","IMAGENAME eq GTA5.exe","/FO","CSV","/NH"],text=True,timeout=15)
-                for row in csv.reader(existing.splitlines()):
-                    if row and row[0].casefold()=="gta5.exe": raise ValueError("GTA is already running; preserve that session and use a fresh acceptance run later")
+            # Do not credit or interfere with a game that predates this launch.
+            if active_game_pids(): raise ValueError("GTA is already running; preserve that session and use a fresh acceptance run later")
             command=[str(root/target["launchExecutable"])]
             if wine: command.insert(0,str(a.wine.resolve()))
             report["commands"].append(command)

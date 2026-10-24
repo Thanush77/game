@@ -45,6 +45,54 @@ the pipeline log and live processes before starting a build.
 
 ## Codex section
 
+**2026-10-24 — Unified Telegram-to-GTA worker job; local64controls and source delivery pass.**
+
+User requests finishing the full mission. Scripts/run_hallow_telegram_gta.py
+joins the existing linked-bot Preparer to the exact GTA Legacy worker runner.
+Before network/download it requires runtime, existing worker configuration,
+existing linked device authorization, matching manifest and complete forwarded
+parts. Preflight never connects Telegram. --run restores directly on worker,
+verifies full GTA5/PlayGTAV EXE hashes, disconnects bot then invokes the actual
+acceptance runner with HALLOW_* credentials filtered from child environment.
+No provisioning, new bot, document forwarding, credential extraction or spend.
+Other cached games protected; same-size EXE mismatch retracts ready state.
+
+Shared WorkerLock now excludes service/job overlap using the same data_dir;
+actual cross-process Mac test passes. Active saved sessions or GTA/launcher
+processes refuse preparation. Windows/Linux lock/process/runtime paths await
+real-host qualification. This remains an internal operator procedure, not a
+new helper-app/USB/JIT product flow. No phone action or account/save change.
+
+Actual current Telegram manifest binds exactly:199files/202parts,
+48,861,697,255bytes. This was metadata-only, not another live transfer. Actual
+current-Mac combined-job --run returns exit2 before connection/download/launch:
+no suitable runtime, allocated worker, linked bot/database/token. Input config
+is an explicitly empty inventory, not a fabricated provider configuration.
+
+55service tests and9GTA acceptance tests pass. Tiny non-executable file fixture
+tests real Store/Preparer/subprocess handoff; only initial capability check is
+a test double, and actual child refuses Mac before fixture execution. No GTA,
+provider or live Telegram restore tested. Existing Sunshine TLS fixes and6real
+TLS socket controls are included; no changes to parked GameStream/audio work.
+
+Fresh bundle v1 FAILED because packaging omitted GTA profile; preserved raw
+failure, corrected v2 includes profile. All64tests and expected no-worker exit2
+pass from a fresh v2 extraction; v3 also handles Linux truncated launcher names
+and reruns all64tests/no-worker check successfully.38source hashes match. Source-only74827byte
+HALLOW-GTA-WORKER-JOB.tar.gz SHA256
+65698402efc6b4e074304414b0680580e9bc4ca339649aef0d2148f5cbd342c0
+is copied into game2. PublicReports/telegram-gta-worker-job-20261024.json binds
+sources/test logs/raw receipts. No game/account bytes in the source package.
+
+Fresh publicHTTPS issue79 comments check succeeded2026-10-24T06:21:36Z:
+0comments, no operator approval/allocation. No new external message submitted;
+original publication approval remains used and should not be requested again.
+No remote credentials/host/funding exist. Actual GTA/>60FPS/provider stream and
+extended thermal/save qualification are NOT finished. Next meaningful step is
+approved game-capable Cocoon allocation plus linked gateway, then this exactGTA
+job. Stop adding geometry/client detours while this dependency is unchanged.
+Build/device lanes idle; no background monitoring claimed.
+
 **2026-10-24 — User switches to actual GTA first; connected phone library checked, exact worker target prepared.**
 
 User requests starting at the final AAA gameplay step and confirms iPhone USB

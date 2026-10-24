@@ -38,9 +38,9 @@
   "validatorSHA256": "2cbd3c3c990e3c1de413d94ff9b06de7e5fff2005967a766f36e22b17f767077",
   "proposalSHA256": "931cf30a3950035e58e91c7384278b9992f38b35c7fb33cd76edc92957c16a8a",
   "publicationApproval": "User explicitly approved posting the prepared request on 2026-10-24; do not ask again",
-  "githubConnection": "Authenticated connector can read issue #79; earlier create attempt returned403. Web publication now verified.",
+  "githubConnection": "Earlier authenticated connector verified publication; no GitHub connector is available in the latest tool inventory. Read-only public HTTPS recheck succeeded.",
   "approvedPublicationBodySHA256": "de470d5754578e31a549a7c1b891472e0b2e1ae4d89027007e45a4e565da0a5a",
-  "approvedPublicationBodyNote": "Prepared proposal content excluding the local draft-status footer; no external post has occurred",
+  "approvedPublicationBodyNote": "Exact approved original request was subsequently published as issue79; earlier403 attempt is historical.",
   "publicationAttempt": {
     "repository": "TelegramMessenger/cocoon",
     "title": "Request: supported persistent game workers and streaming on Cocoon",
@@ -64,5 +64,15 @@
     "submitActionExecutedByCodexInThisTurn": false,
     "operatorApprovalReceived": false
   },
-  "computePriorityReport": "Reports/cocoon-compute-priority-20261024.json"
+  "computePriorityReport": "Reports/cocoon-compute-priority-20261024.json",
+  "latestPublicCommentsCheck": {
+    "atUTC": "2026-10-24T06:21:36.655250+00:00",
+    "url": "https://github.com/TelegramMessenger/cocoon/issues/79",
+    "readOnly": true,
+    "curlExitCode": 0,
+    "operatorApprovalReceived": false,
+    "workerAllocated": false,
+    "commentCount": 0
+  },
+  "latestWorkerJobReport": "Reports/telegram-gta-worker-job-20261024.json"
 }

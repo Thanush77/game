@@ -1,0 +1,301 @@
+{
+  "date": "2026-10-24",
+  "atUTC": "2026-10-24T06:26:18.641108+00:00",
+  "status": "COMBINED_GTA_WORKER_PATH_TESTED_LOCALLY_REAL_PROVIDER_EXECUTION_UNAVAILABLE",
+  "objective": "Exact GTA V gameplay >60FPS on an approved Telegram/Cocoon worker; iPhone video/audio/input only; Telegram source game/runtime/save storage",
+  "implementation": {
+    "entry": "Scripts/run_hallow_telegram_gta.py",
+    "stages": [
+      "Exact target and runtime preflight",
+      "Existing device authorization and exact linked-bot manifest",
+      "Exclusive worker lease and active-session/process rejection",
+      "Direct worker preparation with bounded resumable part integrity",
+      "Full GTA5.exe and PlayGTAV.exe SHA256 checks; retract readiness on mismatch",
+      "Disconnect Telegram; invoke real GTA acceptance runner without HALLOW environment credentials"
+    ],
+    "provisionsResources": false,
+    "sendsExternalMessages": false,
+    "phoneOperationsThisTurn": false,
+    "providerIdentityAttested": false
+  },
+  "currentTelegramMetadata": {
+    "atUTC": "2026-10-24T06:21:36.266208+00:00",
+    "status": "EXACT_CURRENT_TELEGRAM_MANIFEST_MATCH",
+    "files": 199,
+    "parts": 202,
+    "bytes": 48861697255,
+    "targetSHA256": "4c96e823f13168a873c85cdead7d990766ac90b2fd29747c3aca19e6f8b706f8",
+    "fullContentRead": false,
+    "telegramNetworkRequest": false
+  },
+  "currentMachineAttempt": {
+    "schema": "hallow.telegram-gta-worker-job/1",
+    "atUTC": "2026-10-24T06:28:12.748116+00:00",
+    "sourceSHA256": "2acaa07552bc54d2843c6401ddcb5650e7e49ac4551ef0a59e6e722338d23de0",
+    "acceptanceSourceSHA256": "18394d5b501bc85fa1b068e110b5810a4393bc9b476a5591aa6fc5e7a18d7061",
+    "hostPlatform": "Darwin",
+    "hostArchitecture": "x86_64",
+    "status": "GTA_WORKER_JOB_PREREQUISITES_NOT_MET",
+    "blockers": [
+      "WINDOWS_X64_OR_EXPLICIT_LINUX_WINE_RUNTIME_REQUIRED",
+      "DEVELOPMENT_MAC_IS_NOT_THE_REQUESTED_COCOON_GAME_WORKER",
+      "EXISTING_ALLOCATED_WORKER_CONFIG_REQUIRED",
+      "AUTHORIZED_TELEGRAM_GATEWAY_REQUIRED",
+      "EXISTING_LINKED_SERVICE_DATABASE_REQUIRED",
+      "EXISTING_DEVICE_TOKEN_REQUIRED_IN_ENVIRONMENT"
+    ],
+    "telegramConnectionAttempted": false,
+    "preparationStarted": false,
+    "workerPrepared": false,
+    "gameLaunchAttempted": false,
+    "gtaGameplay": false,
+    "cocoonWorkerIdentityVerified": false,
+    "phoneGameExecution": false,
+    "phoneGameInstallation": false,
+    "resourceProvisioningAttempted": false,
+    "targetSHA256": "4c96e823f13168a873c85cdead7d990766ac90b2fd29747c3aca19e6f8b706f8",
+    "runtime": {
+      "nativeWindows": false,
+      "explicitLinuxWine": false,
+      "blockers": [
+        "WINDOWS_X64_OR_EXPLICIT_LINUX_WINE_RUNTIME_REQUIRED",
+        "DEVELOPMENT_MAC_IS_NOT_THE_REQUESTED_COCOON_GAME_WORKER"
+      ]
+    }
+  },
+  "currentMachineAttemptInput": "Explicit empty local inventory because no operator worker config was supplied; not an attempted connection to a real Cocoon worker. --run exits2 before creating a database or downloading.",
+  "localValidation": {
+    "checkoutService": {
+      "tests": 55,
+      "status": "PASS",
+      "log": "Reports/local/hallow-worker-20261024/worker-service-tests-v8.log",
+      "sha256": "7f37f57df25bd2dd85be1ec3c1f1dc0997c08a4a4046aa77970bd7da2f730131"
+    },
+    "checkoutAcceptance": {
+      "tests": 9,
+      "status": "PASS",
+      "log": "Reports/local/hallow-worker-20261024/gta-worker-acceptance-tests-v4.log",
+      "sha256": "b6694a5d0f114b10647b89e30ec3a58e4b735966ab07d502de77367e8c19e70e"
+    },
+    "extractedService": {
+      "tests": 55,
+      "status": "PASS",
+      "log": "Reports/local/hallow-worker-20261024/telegram-gta-job-v3/fresh-bundle-check-1.log",
+      "sha256": "3cc06e1be0c3e7a18d8a7ebd1fc0668adc1c048e118514b5b34d7bd7b1a4ccdb"
+    },
+    "extractedAcceptance": {
+      "tests": 9,
+      "status": "PASS",
+      "log": "Reports/local/hallow-worker-20261024/telegram-gta-job-v3/fresh-bundle-check-2.log",
+      "sha256": "1773b68d0d2dfac763dbcc87c606735310e308e7488100a7489cc37a81606435"
+    }
+  },
+  "testScope": "Actual local file/SQLite/hash/socket/lock and child-process controls. Telegram and initial supported-worker capabilities are explicit doubles in the tiny fixture. No fixture byte is executed. Native Windows/Linux Wine, actual GTA/PresentMon and live linked Telegram restore have not run.",
+  "sourceBundle": {
+    "path": "Reports/local/webkit-memory-20261014/game 2/HALLOW-GTA-WORKER-JOB.tar.gz",
+    "bytes": 74827,
+    "sha256": "65698402efc6b4e074304414b0680580e9bc4ca339649aef0d2148f5cbd342c0",
+    "sourceFiles": 38,
+    "freshExtractionHashesVerified": true,
+    "freshExtractionTestExitCodes": [
+      0,
+      0,
+      2
+    ],
+    "containsGameAssetsOrCredentials": false,
+    "nativeBinaryDependenciesIncluded": false,
+    "sourceManifest": {
+      "schema": "hallow.gta-worker-job-source-bundle/1",
+      "scope": "Source only. No game assets, credentials, accounts, binary dependencies or allocation. Native Windows/Linux Wine and live Telegram/GTA remain untested.",
+      "files": {
+        "Scripts/run_hallow_telegram_gta.py": {
+          "bytes": 10899,
+          "sha256": "2acaa07552bc54d2843c6401ddcb5650e7e49ac4551ef0a59e6e722338d23de0"
+        },
+        "Scripts/run_hallow_gta_worker.py": {
+          "bytes": 13181,
+          "sha256": "18394d5b501bc85fa1b068e110b5810a4393bc9b476a5591aa6fc5e7a18d7061"
+        },
+        "CloudGaming/gta/GTA-LEGACY-2845.target.json": {
+          "bytes": 17869,
+          "sha256": "4c96e823f13168a873c85cdead7d990766ac90b2fd29747c3aca19e6f8b706f8"
+        },
+        "CloudGaming/gta/README.md": {
+          "bytes": 10044,
+          "sha256": "8dc615e9fb0f88fc6cbc06e98e5b408debafec7e2c05dcf9f4a12523076a2cf6"
+        },
+        "CloudGaming/gta/test_worker_acceptance.py": {
+          "bytes": 4856,
+          "sha256": "130bae7186e3d690843982260dbcafd2f494faacf57022086a849375908134ce"
+        },
+        "CloudGaming/server/README.md": {
+          "bytes": 6457,
+          "sha256": "6485caa51db1971190bec66578c2bff99f3d74541cceeff869044617d0142211"
+        },
+        "CloudGaming/server/requirements.txt": {
+          "bytes": 142,
+          "sha256": "b6979152e85bcd1d3153c7e2ae626a59659afc3c3da2453b2c68a4d6bc8abb0f"
+        },
+        "CloudGaming/server/hallow-cloud.example.toml": {
+          "bytes": 1947,
+          "sha256": "b7167157246bab883ebbcde32e14921b199a37767732f23094bb161e216bcd89"
+        },
+        "CloudGaming/server/profiles/GTA5.json": {
+          "bytes": 424,
+          "sha256": "6dc548a9e18803a4aa6383ef63337b027feef577e308e2bc213b93084f6c706b"
+        },
+        "CloudGaming/computeProbe/LICENSE.txt": {
+          "bytes": 35530,
+          "sha256": "91dce0f5e08fded79f0eaecd83d8eef8611ed82dfdac4a0eedcbcdcb5f5eb3c8"
+        },
+        "CloudGaming/server/hallow_cloud/__init__.py": {
+          "bytes": 129,
+          "sha256": "6a70b2d418d6dec257d9f5d9b33ca00fec3a43cfa781199a11e543773fb0590e"
+        },
+        "CloudGaming/server/hallow_cloud/__main__.py": {
+          "bytes": 6290,
+          "sha256": "74ac55f5993b88dbd756e2e23f519a06c0d68cc06a7f138c7163923f0e5fd057"
+        },
+        "CloudGaming/server/hallow_cloud/api.py": {
+          "bytes": 7022,
+          "sha256": "9586121cc8b8e4618c55cb363ded230ff837543aadf0d4fc5ba01f5e5b11aefc"
+        },
+        "CloudGaming/server/hallow_cloud/archives.py": {
+          "bytes": 5396,
+          "sha256": "496208d43076aafee38b26e1e945e3c66091df11cab7ad9e4142c68d912bcf17"
+        },
+        "CloudGaming/server/hallow_cloud/bot.py": {
+          "bytes": 2384,
+          "sha256": "1eefd4a301c8e5a4ff8d036880db61c152a17c1a0df1a4f02db1d3eb3f0c90ad"
+        },
+        "CloudGaming/server/hallow_cloud/config.py": {
+          "bytes": 4465,
+          "sha256": "91ed6cea5610777ea2d3ae8237f53c84b791dd2afa89599f8b154bcc5c323a54"
+        },
+        "CloudGaming/server/hallow_cloud/hosts.py": {
+          "bytes": 4344,
+          "sha256": "5940653b1119cc4aee54e942f4b1bf13f18d003504d60875c9f705cae4db0cb3"
+        },
+        "CloudGaming/server/hallow_cloud/manifest.py": {
+          "bytes": 5310,
+          "sha256": "77a32c3ea3787df67e477ad660cbdd536b79e33de550226c8f1219fe267152c0"
+        },
+        "CloudGaming/server/hallow_cloud/preparation.py": {
+          "bytes": 11580,
+          "sha256": "714c1bd3c385239a4935b11fa7bdc37e8896e0e97ffbe54f8b9141de548ded36"
+        },
+        "CloudGaming/server/hallow_cloud/profiles.py": {
+          "bytes": 1857,
+          "sha256": "0d48e97102e77058d9811844a2f727b503e5b8f07a5e6e22c7aa17dc8f7c2988"
+        },
+        "CloudGaming/server/hallow_cloud/saves.py": {
+          "bytes": 8912,
+          "sha256": "0e9018df4fda980d89d6f9c426da97e9bf4203b5917137b9d26f65fdcb630874"
+        },
+        "CloudGaming/server/hallow_cloud/sessions.py": {
+          "bytes": 14582,
+          "sha256": "8b2f5dbbc7d6735cbdce798bed0a562875a9ae2791477d4ce666837917e1925c"
+        },
+        "CloudGaming/server/hallow_cloud/store.py": {
+          "bytes": 8789,
+          "sha256": "4515d6670b788fd068265dc7cd6e27f1a3f03e890fba57329a74ed41cfa0a2b0"
+        },
+        "CloudGaming/server/hallow_cloud/sunshine.py": {
+          "bytes": 5681,
+          "sha256": "8659785cada0dd87e3b961d8c4b736b234fae15e8d70523adc11c1dc42e48124"
+        },
+        "CloudGaming/server/hallow_cloud/telegram.py": {
+          "bytes": 4103,
+          "sha256": "3f3742605b4229218b37db77a5f08aefb943274c2fc18fa6bb83eee0841427af"
+        },
+        "CloudGaming/server/hallow_cloud/verified_io.py": {
+          "bytes": 2995,
+          "sha256": "920fea1e23eb081b28b013166435900720095aa3baf1266797556331120a5d76"
+        },
+        "CloudGaming/server/hallow_cloud/worker_lock.py": {
+          "bytes": 1458,
+          "sha256": "e78604cb5acf5d0c0aca6197ccfacf04f26f4024894915daa197ee71f271e511"
+        },
+        "CloudGaming/server/tests/__init__.py": {
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "CloudGaming/server/tests/fakes.py": {
+          "bytes": 4636,
+          "sha256": "2e9e087616252336604a42c028629f357eb2354eb4763be1644be57782acebfc"
+        },
+        "CloudGaming/server/tests/helpers.py": {
+          "bytes": 2505,
+          "sha256": "20f0139f685bf3e3a774956f9891e58958ccf245286ddc3973635fcc86bc10f1"
+        },
+        "CloudGaming/server/tests/test_archives.py": {
+          "bytes": 3605,
+          "sha256": "650e83778943c7e44229cabede5d29e40d9b1a0fb0e2a4b8fca6028277b665db"
+        },
+        "CloudGaming/server/tests/test_gta_job.py": {
+          "bytes": 10243,
+          "sha256": "ff8e7b9168ca1a43d0eb8772f1007d51f8de67678089d0f7af3d7798373cf0f6"
+        },
+        "CloudGaming/server/tests/test_identity.py": {
+          "bytes": 1523,
+          "sha256": "fd8d9940e92f5d6583f99501c8bab699e90bdc1a6e271a8f6fc7e1c89a908ba9"
+        },
+        "CloudGaming/server/tests/test_manifest.py": {
+          "bytes": 3896,
+          "sha256": "52f093023ccd91d0f657d7d22799c63b71a8d86dd503ce6cd31dc3b8e502ccbe"
+        },
+        "CloudGaming/server/tests/test_preparation.py": {
+          "bytes": 9028,
+          "sha256": "2707ba89ad08ed01f26337b0c54f9be8e2915e38e9d30267440797e4d2d280f6"
+        },
+        "CloudGaming/server/tests/test_saves.py": {
+          "bytes": 7405,
+          "sha256": "f97230bcdd08ae73a163a668737009e9d1082ed10ded9e20fb693a578a843b7e"
+        },
+        "CloudGaming/server/tests/test_service.py": {
+          "bytes": 11665,
+          "sha256": "cd4da1a724918eb5225cc727c720048708d858b50a1eb4d5b6eed5523a0ddccb"
+        },
+        "CloudGaming/server/tests/test_sunshine_transport.py": {
+          "bytes": 4863,
+          "sha256": "bd52a42ecefb38df330aeeb0e413877f76af3f7cfd59f3028b3cfcc5fac218d0"
+        }
+      }
+    }
+  },
+  "deliveryCorrection": {
+    "v1": "FAILED: GTA profile omitted from bundle; raw failure preserved",
+    "v2": "PASS: profile included, all64tests pass from fresh extraction",
+    "v3": "PASS: conservative Linux truncated-process-name handling added; all64tests and expected no-worker exit2 pass again from fresh extraction."
+  },
+  "operator": {
+    "atUTC": "2026-10-24T06:21:36.655250+00:00",
+    "url": "https://github.com/TelegramMessenger/cocoon/issues/79",
+    "readOnly": true,
+    "curlExitCode": 0,
+    "operatorApprovalReceived": false,
+    "workerAllocated": false,
+    "commentCount": 0
+  },
+  "remaining": [
+    "Cocoon approves game workload and supplies authorized persistent game-capable allocation with verifiable identity and adequate working storage",
+    "Qualify linked Telegram gateway/account consent and direct full game/runtime package restoration onto that worker",
+    "Execute this exact GTA Legacy target through approved PC runtime and diagnose actual launcher/graphics errors",
+    "Qualify the approved off-phone encode/audio/input transport against HALLOW; original Arena compatibility is not GTA compatibility",
+    "Verify responsive actual GTA gameplay and >60 actual game presentations/s separately from encode/decode frame counts",
+    "Qualify Telegram saves/recovery/runtime persistence and extended phone power/temperature/latency during long play"
+  ],
+  "gtaGameplay": false,
+  "actualGtaFPSMeasured": false,
+  "fiveHourPlayQualified": false,
+  "fundsSpent": false,
+  "backgroundMonitoringRunning": false,
+  "linuxProcessNameParserControl": {
+    "status": "PASS",
+    "scope": "Linux comm parser against actual temporary files with explicit OS/process-root test doubles; no Linux/Wine/GTA process run",
+    "truncatedLauncherDetected": true,
+    "gameDetected": true,
+    "unrelatedProcessExcluded": true,
+    "runnerSHA256": "18394d5b501bc85fa1b068e110b5810a4393bc9b476a5591aa6fc5e7a18d7061"
+  }
+}

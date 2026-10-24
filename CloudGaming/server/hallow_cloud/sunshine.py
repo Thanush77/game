@@ -10,7 +10,10 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import ipaddress
+import json
 import time
+from urllib.parse import urlsplit
 
 import aiohttp
 
@@ -22,10 +25,22 @@ class SunshineError(Exception):
 class Sunshine:
     def __init__(self, url: str, user: str, password: str, cert_sha256: str | None = None,
                  session: aiohttp.ClientSession | None = None):
+        parsed = urlsplit(url)
+        if (parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username is not None
+                or parsed.password is not None or parsed.query or parsed.fragment or parsed.path not in {"", "/"}):
+            raise ValueError("Sunshine URL must be an HTTP(S) host without credentials, path or query")
+        if parsed.scheme == "http":
+            try:
+                loopback = ipaddress.ip_address(parsed.hostname).is_loopback
+            except ValueError:
+                loopback = parsed.hostname == "localhost"
+            if not loopback:
+                raise ValueError("Remote Sunshine configuration requires HTTPS")
         self.url = url.rstrip("/")
         self._auth = {"Authorization": "Basic " + base64.b64encode(f"{user}:{password}".encode()).decode()}
-        # The web UI uses a self-signed certificate: pin it when its fingerprint is configured.
-        self._ssl = aiohttp.Fingerprint(bytes.fromhex(cert_sha256.replace(":", ""))) if cert_sha256 else False
+        # Self-signed workers require an operator-provisioned SHA256 pin.
+        # Without a pin use normal CA/hostname validation, never ssl=False.
+        self._ssl = aiohttp.Fingerprint(bytes.fromhex(cert_sha256.replace(":", ""))) if cert_sha256 else True
         self._session = session
         self._owned = session is None
 
@@ -41,13 +56,22 @@ class Sunshine:
     async def _call(self, method: str, path: str, body: dict | None = None) -> dict:
         http = await self._http()
         try:
-            async with http.request(method, self.url + path, json=body, headers=self._auth, ssl=self._ssl) as reply:
-                text = await reply.text()
+            async with http.request(method, self.url + path, json=body, headers=self._auth,
+                                    ssl=self._ssl, allow_redirects=False) as reply:
                 if reply.status != 200:
-                    raise SunshineError(f"{method} {path}: HTTP {reply.status} {text[:200]}")
-                return await reply.json(content_type=None) if text else {}
-        except aiohttp.ClientError as error:
-            raise SunshineError(f"{method} {path}: {error}") from error
+                    raise SunshineError(f"{method} {path}: HTTP {reply.status}")
+                data = bytearray()
+                async for chunk in reply.content.iter_chunked(65536):
+                    if len(data) + len(chunk) > 1_048_576:
+                        raise SunshineError("Sunshine response exceeds size limit")
+                    data.extend(chunk)
+                value = json.loads(data) if data else {}
+                if not isinstance(value, dict):
+                    raise SunshineError("Sunshine returned an invalid response")
+                return value
+        except (aiohttp.ClientError, TimeoutError, ValueError) as error:
+            # Never include remote error bodies, request URLs or auth material.
+            raise SunshineError(f"{method} {path}: {type(error).__name__}") from error
 
     async def reachable(self) -> bool:
         try:

@@ -7,9 +7,10 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[2]/"Scripts"))
-from run_hallow_gta_worker import check_game,presentmon_summary,validate_target
+from run_hallow_gta_worker import active_game_pids,check_game,presentmon_summary,probe_runtime,validate_target
 
 
 class GTAWorkerAcceptanceTests(unittest.TestCase):
@@ -57,6 +58,16 @@ class GTAWorkerAcceptanceTests(unittest.TestCase):
         result=self.metric([float("nan"),float("inf"),-1,0])
         self.assertEqual(result["status"],"NO_GTA_PRESENTATIONS");self.assertFalse(result["above60FPS"])
         self.assertEqual(self.metric([10]*3100,application="video.exe")["status"],"NO_GTA_PRESENTATIONS")
+    def test_mac_runtime_probe_never_claims_game_capability(self):
+        with mock.patch("run_hallow_gta_worker.platform.system",return_value="Darwin"):
+            result=probe_runtime()
+        self.assertFalse(result["nativeWindows"]);self.assertFalse(result["explicitLinuxWine"])
+        self.assertIn("DEVELOPMENT_MAC_IS_NOT_THE_REQUESTED_COCOON_GAME_WORKER",result["blockers"])
+    def test_running_windows_launcher_is_preserved_as_well_as_game(self):
+        listing='"GTA5.exe","123","Console","1","1 K"\n"PlayGTAV.exe","456","Console","1","1 K"\n"other.exe","789","Console","1","1 K"\n'
+        with mock.patch("run_hallow_gta_worker.platform.system",return_value="Windows"), \
+             mock.patch("run_hallow_gta_worker.subprocess.check_output",return_value=listing):
+            self.assertEqual(active_game_pids(),[123,456])
 
 
 if __name__=="__main__":unittest.main()

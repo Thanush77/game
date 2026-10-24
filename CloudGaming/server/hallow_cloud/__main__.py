@@ -24,6 +24,7 @@ from .saves import Saves
 from .sessions import SessionManager
 from .store import Store
 from .telegram import TelethonGateway
+from .worker_lock import WorkerLock
 
 log = logging.getLogger("hallow_cloud")
 
@@ -70,6 +71,11 @@ def generate_certificate(cert: Path, key: Path, name: str) -> None:
 async def serve(cfg: config_module.Config) -> None:
     if cfg.telegram is None:
         raise SystemExit("the [telegram] section is required to serve")
+    with WorkerLock(cfg.data_dir):
+        await serve_exclusive(cfg)
+
+
+async def serve_exclusive(cfg: config_module.Config) -> None:
     store = Store(cfg.data_dir / "hallow.db")
     profiles = load_profiles(cfg.profiles_dir)
     fingerprint = cert_fingerprint(cfg.api.tls_cert) if cfg.api.tls_cert else None

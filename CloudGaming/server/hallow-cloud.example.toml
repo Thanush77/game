@@ -30,6 +30,9 @@ player_home = "C:/Users/player"             # Windows account the games run in (
 sunshine_url = "https://127.0.0.1:47990"
 sunshine_user = "hallow"
 sunshine_password = ""                      # prefer HALLOW_SUNSHINE_PASSWORD_GPU_1
+# Self-signed Sunshine HTTPS requires its exact SHA256 certificate fingerprint.
+# Without a pin, normal CA/hostname validation applies. Plain HTTP is loopback-only.
+# sunshine_cert_sha256 = "<64 lowercase hex characters from the worker certificate>"
 cache_reserve_gib = 20
 # Optional, for rented cloud machines that should only run while someone plays:
 # start_command = ["aws", "ec2", "start-instances", "--instance-ids", "i-0123456789abcdef0"]

@@ -41,6 +41,53 @@ storage. The existing service under `CloudGaming/server` prepares files on the
 worker, but live authorized gateway/account linking and worker allocation remain
 prerequisites. A Telegram document reference alone does not provide execution.
 
+## One worker job: Telegram restore through GTA launch
+
+`Scripts/run_hallow_telegram_gta.py` connects the preparation service to this
+exact target. Run it **on the already allocated worker**, with the service
+stopped, its existing configuration/database, a linked device token in
+`HALLOW_DEVICE_TOKEN`, and the service's authorized bot session. This is an
+internal operator procedure; the app product flow remains connect Telegram,
+upload, Play. Never copy the phone's Telegram database or keys to a worker.
+
+The installed phone app's Saved Messages alone do not populate this service's
+database. Its live consent/link/forward integration remains unqualified. The
+job checks that the linked bot already has every part; it does not manufacture
+linkage, forward documents, send messages or create a bot/provider account.
+
+From the full source checkout or the combined worker source bundle:
+
+```text
+python Scripts/run_hallow_telegram_gta.py --config /worker/hallow-cloud.toml --host existing-worker-id --target CloudGaming/gta/GTA-LEGACY-2845.target.json --target-sha256 4c96e823f13168a873c85cdead7d990766ac90b2fd29747c3aca19e6f8b706f8 --output gta-job-preflight
+python Scripts/run_hallow_telegram_gta.py --config /worker/hallow-cloud.toml --host existing-worker-id --target CloudGaming/gta/GTA-LEGACY-2845.target.json --target-sha256 4c96e823f13168a873c85cdead7d990766ac90b2fd29747c3aca19e6f8b706f8 --output gta-job-run --run --seconds 60
+```
+
+On Linux add the existing `--wine` path; native Windows can add `--presentmon`.
+Install the service's `requirements.txt` in the worker environment first; no
+dependency install runs automatically. Default restore timeout is7200seconds;
+`--restore-timeout` permits60..86400seconds. Never put actual tokens in command
+arguments, committed files or test bundles.
+
+Before connecting Telegram the job checks runtime, worker configuration,
+existing device authorization, absence of active sessions/processes and an
+exact199-file manifest match. Preflight opens no Telegram connection. `--run`
+restores directly into the configured worker cache using bounded/resumable
+part verification, then verifies both complete EXE hashes. A same-size EXE
+change retracts readiness and blocks launch. The job preserves other caches
+rather than evicting them, so sufficient worker disk space is required.
+
+The bot disconnects before launch. HALLOW environment variables are removed
+from the acceptance/game child environment; full credential/process isolation
+is not established by that filtering. The shared worker lock prevents overlap
+with this service or another job using the same data directory. Windows/Wine
+process enumeration and locking need live-worker qualification.
+
+Receipts record the real stage reached, including refused prerequisites and
+whether any launch was attempted. No allocator or attestation is included;
+`cocoonWorkerIdentityVerified` stays false. An operator-approved Cocoon worker
+and verifiable deployment identity remain external prerequisites. A successful
+fixture restore or launcher start never becomes a gameplay claim.
+
 From a prepared worker folder, first inspect, then launch:
 
 ```text
@@ -103,9 +150,17 @@ substitute for this GTA-first milestone.
 
 `python -m unittest discover -s CloudGaming/gta -p 'test_*.py' -v`
 
-Seven controls check target paths/duplicates, same-size EXE corruption, root
+Nine controls check target paths/duplicates, same-size EXE corruption, root
 escape, missing identity, exactly60FPS/short capture, unrelated processes and
 swapchains, non-finite/invalid intervals and the distinction between faster
 presentations and genuine gameplay. These are local parser/integrity tests.
 Native Windows D3D/launch, Linux Wine, PresentMon ETW capture and GTA gameplay
 remain unexecuted. No phone app/source update or provider deployment occurred.
+
+The preparation service's55tests include9job controls: exact real target
+metadata, unlinked device, missing parts, runtime/session/process rejection,
+read-only preflight, same-size EXE corruption and an actual cross-process lock.
+A tiny local gateway fixture exercises real Store/Preparer/subprocess handoff;
+the real acceptance child independently rejects the Mac without executing its
+non-executable fixture bytes. This is orchestration evidence only. No live
+Telegram restore, native PC runtime or actual GTA gameplay was exercised.

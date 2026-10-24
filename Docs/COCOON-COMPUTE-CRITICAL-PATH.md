@@ -5,6 +5,11 @@ on Telegram/Cocoon infrastructure; only then apply the streaming architecture.
 Codex is the sole engineer. Client/audio integration is parked at its existing
 checkpoint. This document does not report a successful allocation or GTA run.
 
+Latest user milestone is actual GTA first. The exact Legacy1.0.2845 target and
+combined Telegram-to-launch worker job are prepared; do not use another small
+geometry demo as the primary milestone. Original probes remain diagnostics for
+specific failures after a supported worker is supplied.
+
 Research continuation: the user requests an inventive route worth testing.
 [Game-capsule experiment](COCOON-GAME-CAPSULE-EXPERIMENT.md) describes native
 confidential graphics first, then a CUDA rendering alternative. This is local
@@ -53,10 +58,10 @@ client; the Mac is a development control, not the requested provider.
 |---|---|---|
 | 1. Supported workload | Cocoon operator confirms an approved game-worker extension path and who can authorize it. | Request #79 published; no response at verification. |
 | 2. Actual allocation | Authorized persistent worker, approved runtime/image, CPU/GPU/RAM/storage identity, connection method, session lifetime, network route and agreed usage/payment terms. | None available. No spending or wallet transaction authorized. |
-| 3. Provider execution proof | On that worker, run an original graphics probe, render actual frames using the exposed graphics API and encode them off-phone. Record worker/image identity and results. | Not run. A model response, GPU specification or local Mac test does not pass. |
-| 4. Interactive provider stream | Same worker holds game state across requests, receives ordered input and returns real video/audio. Verify input-driven state changes, disconnect/Exit teardown and resource release. | Not run. This is the first point to resume client integration for the approved transport. |
-| 5. Telegram storage path | Worker directly restores verified game/engine packages from authorized Telegram storage; worker owns the working installation; saves return to Telegram. | Small original package cold restore passed on Mac. Real provider gateway and full GTA integrity remain unqualified. |
-| 6. GTA gameplay | Exact intended GTA edition starts on the allocated worker with supported drivers/runtime and user-authorized game/account access; live gameplay responds to iPhone controls. | Not achieved. Existing file metadata/header matches are insufficient. |
+| 3. Exact GTA preparation | Worker directly restores the199files/202parts from the linked Telegram account and verifies the exact Legacy target before launch. | Combined worker job implemented; local controls pass. Live linked bot, full game restore and provider identity remain unqualified. |
+| 4. Actual GTA execution | Legacy1.0.2845 starts on that worker with supported PC runtime/drivers and normal authorized game/account access. Diagnose its real startup result first. | Not started. Current Mac fails runtime/allocation gates before downloading or launching. |
+| 5. Interactive provider stream | That GTA session receives ordered input and returns off-phone encoded video/audio. Verify gameplay responds to iPhone input and Exit/disconnect cleanup. | Not run. The installed original-Arena client does not establish GTA transport compatibility. Resume client integration against the approved worker transport. |
+| 6. GTA performance | Capture >60 actual game presentations/s during responsive gameplay; distinguish menus, encode frames and decoded frames. | Acceptance parser controls pass; no actual game measurements. Windows PresentMon and Linux graphics/runtime remain unexecuted. |
 | 7. Sustained acceptance | Measure game frame times, encode/decode failures, actual input-to-display latency, phone power/temperature and save recovery through extended play. | Not qualified. Five-hour comfort and AAA performance are targets, not guarantees. |
 
 All game CPU execution, simulation, rendering and video encoding must stay on
@@ -92,3 +97,10 @@ to conceal this dependency. No background monitoring service has been started.
 
 Evidence: `Reports/cocoon-compute-priority-20261024.json` and the private raw
 snapshots under `Reports/local/hallow-worker-20261024/cocoon-compute-priority-v1/`.
+
+Latest concrete path: [GTA worker instructions](../CloudGaming/gta/README.md),
+`Scripts/run_hallow_telegram_gta.py` and
+`Reports/telegram-gta-worker-job-20261024.json`. Public HTTPS comments read at
+2026-10-24T06:21:36Z succeeded with0comments; no operator approval/allocation.
+The new job cannot provision hardware or attest Cocoon identity.55service tests
+and9acceptance tests pass, also from the freshly extracted source bundle.

@@ -14,11 +14,26 @@ python3 -m venv .venv
 PYTHONPATH=CloudGaming/server .venv/bin/python -m unittest discover -s CloudGaming/server/tests -t CloudGaming/server -v
 ```
 
-The suite has 40 tests as of 2026-10-24. Telegram and Sunshine are explicit test
-doubles; file preparation, corruption repair, ZIP validation, save rollback and
-HTTP API operations use actual local files and sockets. Apple certificate
-policy validation executes on macOS and skips elsewhere. No test starts GTA,
-sends a live Telegram message or rents a GPU host.
+The suite has 55 tests as of 2026-10-24. Telegram and Sunshine game-session
+operations use explicit test doubles; file preparation, corruption repair, ZIP
+validation, save rollback and HTTP API operations use actual local files and
+sockets. Six Sunshine transport tests also use actual local TLS servers and
+certificate-pin rejection. Apple certificate policy validation executes on
+macOS and skips elsewhere. No test starts GTA, sends a live Telegram message
+or rents a GPU host.
+
+For the exact GTA Legacy target, `Scripts/run_hallow_telegram_gta.py` joins
+linked-bot preparation directly to the worker launch test. See
+[GTA worker instructions](../gta/README.md). It runs on an already allocated
+worker, checks the runtime before downloading and never provisions a machine.
+Both the service and standalone job hold `data_dir/worker.lock`; stop the
+service before the acceptance job and use the same data directory. All
+processes sharing a worker must use this same lock. Do not remove a live lock
+file or start multiple data-directory instances against the same worker cache.
+Saved active sessions and running GTA processes cause the job to refuse work.
+The OS releases the advisory lock after a crash; saved active sessions still
+require operator review. Windows locking and process checks await a real worker
+run; local controls qualified the macOS locking path.
 
 ## Integrity and recovery
 
