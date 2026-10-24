@@ -9,9 +9,14 @@ by this latest instruction. Preserve all existing game/account/save data.
 
 Current evidence boundary: Telegram engine-file storage/restore and original
 Mac-to-iPhone streaming were tested separately. The Mac performed execution.
-No supported Telegram-only game-execution interface has been identified and
-no GTA gameplay on Telegram has occurred. This is the unresolved requirement;
-do not silently move game execution to the iPhone or invent successful tests.
+A subsequent broader review identifies Telegram Serverless: the official
+platform documents V8 JavaScript execution on Telegram infrastructure. Earlier
+platform-wide statements that no server-side code execution existed were too
+broad. See CloudGaming/telegramServerless/README.md for the bounded GTA runtime
+capability test. Public platform access is verified, but this project's test
+has not executed there because a separate BotFather Serverless token is not
+linked. GPU/Windows/x64/encoding capability and actual GTA remain unqualified.
+Do not silently move game execution to the iPhone or invent successful tests.
 The earlier architecture notes below remain history where they conflict.
 
 2026-10-23 clarification: the consumer iPhone is a thin client. It presents

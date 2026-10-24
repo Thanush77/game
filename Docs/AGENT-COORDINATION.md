@@ -45,6 +45,54 @@ the pipeline log and live processes before starting a build.
 
 ## Codex section
 
+**2026-10-24 — New Telegram Serverless route identified; bounded runtime test prepared.**
+
+User directs Codex to find another way within Telegram-only/no-Cocoon/no-paid
+constraints. Broader search finds official Telegram Serverless V8 execution;
+canonical core.telegram.org/bots/serverless.md returns200, SHA256
+857f7f750fe4351e454edef46425a5235ff9914487ee5b93372828a31935cb51.
+Official cloud.telegram.org/capabilities returns200/ok/schema1. It advertises
+module layout, not a GPU or Windows runtime. Earlier general claims that
+Telegram offered no server-side execution were too broad; the file API and
+Serverless runtime are separate. This is a real new candidate CPU route.
+
+CloudGaming/telegramServerless has original bounded nonce/CPU/64KiB/Wasm and
+API-exposure checks, pinned official CLI0.2.0 with lockfile, five passing local
+controls and a private management/run driver. Downloaded CLI tar SHA512 matches
+npm metadata; CLI version/status run successfully and see exactly two modules.
+Independent Python checksum1955155221 matches Node. No GPU adapter is requested;
+API exposure never establishes physical GPU or PC-game compatibility. All
+GTA/GPU execution fields stay false. No existing bot, webhook, DB or messages
+are changed; no account/phone game data or runtime is transferred.
+
+Actual --run attempt reaches the public service then exits2
+SERVERLESS_ACCESS_NOT_LINKED before submitting code: no Serverless CLI token
+in this project/environment. Existing HALLOW/TDLib user login cannot substitute
+for that distinct BotFather app token. No paid method/card/wallet transaction;
+no-cost feature access still needs confirmation before live invocation. Existing
+native/file helper limits also require full GTA storage/runtime qualification.
+
+User asks Codex to inspect BotFather. Official Telegram Web BotFather tab opened.
+No Telegram desktop app is installed; connected iPhone remains available.
+macOS screen capture preflight returnsfalse and Chrome AppleScript JS is
+disabled. Native Chrome single-file page export nevertheless exposes the
+rendered BotFather profile, including Open App; HTML-only save did not. Raw
+snapshots stay in ignored private storage, not source/report delivery. Hidden
+DOM templates are not evidence of account restrictions or visible settings.
+No security restriction bypassed; temporary accessibility flags restored.
+Screen Recording is unnecessary for this read-only check. Supported Main Mini
+App deep-link attempts did not expose settings or an iframe. macOS accessibility
+offers no browser windows/controls, so user is asked only to click Open App and
+leave the page open; Serverless menu presence remains unverified.
+
+Local masked official-CLI login helper prepared in Game2; it performs linking/
+read-only preflight only. Source-only26862byte HALLOW-TELEGRAM-SERVERLESS-TEST.tar.gz
+SHA256 8aed6dce507007ab9cf397c1197847437330a323a972de7b294bc2f6556b6c16
+has11source/license files plus manifest, no secrets/assets/dependencies. Fresh
+extraction verifies every hash and passes allfive local controls. Actual
+Telegram CPU test, GPU execution and GTA gameplay are NOT RUN. Sole build/
+device lanes idle; no background monitoring or unattended completion claimed.
+
 **2026-10-24 — Latest scope correction: Telegram execution, no Cocoon or paid resources.**
 
 User retires Cocoon, selects no paid resources, then corrects the discussion:

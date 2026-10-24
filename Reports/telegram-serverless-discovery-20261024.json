@@ -1,0 +1,125 @@
+{
+  "date": "2026-10-24",
+  "atUTC": "2026-10-24T09:16:39.611242+00:00",
+  "status": "TELEGRAM_SERVERLESS_ROUTE_IDENTIFIED_PRIVATE_RUNTIME_ACCESS_NOT_LINKED",
+  "correction": "Earlier blanket denial of Telegram server-side code execution was too broad. The ordinary file API is storage; a separate official Serverless V8 runtime executes code on Telegram infrastructure.",
+  "constraints": [
+    "Telegram execution/storage research",
+    "No Cocoon",
+    "No paid resources",
+    "No AAA execution on iPhone"
+  ],
+  "officialDocumentation": {
+    "url": "https://core.telegram.org/bots/serverless",
+    "machineReadableURL": "https://core.telegram.org/bots/serverless.md",
+    "verifiedHTTPSStatus": 200,
+    "downloadSHA256": "857f7f750fe4351e454edef46425a5235ff9914487ee5b93372828a31935cb51"
+  },
+  "officialPlatform": {
+    "url": "https://cloud.telegram.org/capabilities",
+    "verifiedHTTPSStatus": 200,
+    "envelopeOK": true,
+    "projectSchemaVersion": 1,
+    "responseSHA256": "08b0fd0e8ee8f37058e5c8935ed007a0520f29bacb293069efb563261ce40c09",
+    "scope": "Public layout metadata, not execution or GPU evidence"
+  },
+  "cli": {
+    "package": "@tgcloud/cli",
+    "version": "0.2.0",
+    "archiveIntegrity": "sha512-YBlmOY8hh+mU0et+yoYcUG1P3aQ6qbffi19JOzn/Du8Ha0nHNGk5ScavwpB1xJ7ubcMV0UdOPGZsfPk8lDt1Ow==",
+    "archiveIntegrityVerified": true,
+    "versionAndOfflineStatusChecked": true,
+    "linkedTokenAvailable": false
+  },
+  "preparedTest": {
+    "entry": "CloudGaming/telegramServerless/run-probe.mjs",
+    "managementInvocation": "One authenticated /manage/run using original modules; no deploy or webhook changes",
+    "boundedWork": "16384uint32 iterations,65536byte fill/sum, one tiny Wasm add if exposed, API-exposure inventory",
+    "gtaTargetSHA256": "4c96e823f13168a873c85cdead7d990766ac90b2fd29747c3aca19e6f8b706f8",
+    "sourceSHA256": {
+      "CloudGaming/telegramServerless/.gitignore": "f9579e3a16663c1c2bfc1e1e9eabdd18c055cdb809303ce2bbaa0281e6264134",
+      "CloudGaming/telegramServerless/package.json": "7e6ebceccf3857337fe246da530e02cab3563f29ca8500ef3a78a5c7c22917a2",
+      "CloudGaming/telegramServerless/package-lock.json": "67565137a471a98ff34aa7ecb340840607954fa4cc31d572f28c05c7295a0f84",
+      "CloudGaming/telegramServerless/link-serverless.command": "7a1e589c57020aa6ce17d21b70b5f66b43ee5d89bb4cc61a04bb3a82d03009ad",
+      "CloudGaming/telegramServerless/run-probe.mjs": "fdc66f6aa842bd7a12ff675dce275077cceae3dbd7821eedad64536deae96ac3",
+      "CloudGaming/telegramServerless/README.md": "0d021b7a4850b3d217857c22e36fa77288e9b175c5930f3dafe06a5951d420f1",
+      "CloudGaming/telegramServerless/tgcloud/endpoints/gtaRuntimeCapabilities.js": "25e08bc9daa6cf1474a0c050d3c1701d94daff9cb6508f7dab3668c5eeb629e9",
+      "CloudGaming/telegramServerless/tgcloud/lib/runtimeProbe.js": "1be2963abac8bf5869d96267b6ab23a47a497759837e33882e9112365553ccec",
+      "CloudGaming/telegramServerless/tests/runtime.test.mjs": "78215905e9bf5f0f8368a0e4e77887f53e4efa45f3714f9c99a1700eb436d0f6"
+    }
+  },
+  "localValidation": {
+    "testsPassed": 5,
+    "testLogSHA256": "7294102ec1d96ba0d353a7ceac1d6bf9c22b7e62986b6d01c26fe0e5082f9edd",
+    "independentPythonChecksumMatches": 1955155221,
+    "scope": "Local Node/Response/restricted-VM controls; not Telegram execution. No hardware GPU test."
+  },
+  "actualAttempt": {
+    "schema": "hallow.telegram-serverless-attempt/1",
+    "atUTC": "2026-10-24T08:53:20.252Z",
+    "status": "SERVERLESS_ACCESS_NOT_LINKED",
+    "sourceSHA256": {
+      "run-probe.mjs": "fdc66f6aa842bd7a12ff675dce275077cceae3dbd7821eedad64536deae96ac3",
+      "tgcloud/endpoints/gtaRuntimeCapabilities.js": "25e08bc9daa6cf1474a0c050d3c1701d94daff9cb6508f7dab3668c5eeb629e9",
+      "tgcloud/lib/runtimeProbe.js": "1be2963abac8bf5869d96267b6ab23a47a497759837e33882e9112365553ccec"
+    },
+    "officialOrigin": "https://cloud.telegram.org",
+    "remoteExecutionAttempted": false,
+    "telegramExecutionObserved": false,
+    "physicalGPUExecutionVerified": false,
+    "gtaGameplay": false,
+    "paymentMethodsInvoked": false,
+    "noCostServiceAccessVerified": false,
+    "deploymentChanged": false,
+    "webhookChanged": false,
+    "messagesSent": false,
+    "gtaTargetSHA256": "4c96e823f13168a873c85cdead7d990766ac90b2fd29747c3aca19e6f8b706f8",
+    "officialCapabilitiesReachable": true
+  },
+  "botFatherInspection": {
+    "userRequestedCodexToInspect": true,
+    "officialWebTabOpened": true,
+    "desktopTelegramAvailable": false,
+    "screenCapturePermissionAvailable": false,
+    "chromeAppleScriptJSAllowed": false,
+    "serverlessMenuPresenceVerified": false,
+    "nativeSingleFileExportReadable": true,
+    "profileOpenAppControlObserved": true,
+    "settingsPageObserved": false,
+    "accessibilityBrowserWindowCount": 0,
+    "mainMiniAppDeepLinkAttempted": true,
+    "mainMiniAppIframeObserved": false,
+    "screenRecordingNeededForReadOnlyInspection": false,
+    "temporaryAccessibilityFlagsRestored": true,
+    "userActionPending": "Click Open App in the existing BotFather tab and leave its settings page open",
+    "privateSnapshotsExcludedFromDelivery": true,
+    "hiddenDOMTemplatesNotTreatedAsAccountState": true
+  },
+  "unverified": [
+    "Serverless feature/account access",
+    "No-cost service entitlement",
+    "Actual authenticated Telegram CPU invocation",
+    "Wasm and GPU exposure on the remote runtime",
+    "Physical GPU/Direct3D/Windows-x64 execution and hardware encoder",
+    "Full Telegram GTA storage access, compatibility, >60FPS and iPhone stream"
+  ],
+  "telegramExecutionObserved": false,
+  "physicalGPUExecutionVerified": false,
+  "gtaGameplay": false,
+  "fundsSpent": false,
+  "phoneAppChanged": false,
+  "externalMessagesSent": false,
+  "delivery": {
+    "archiveName": "HALLOW-TELEGRAM-SERVERLESS-TEST.tar.gz",
+    "bytes": 26862,
+    "sha256": "8aed6dce507007ab9cf397c1197847437330a323a972de7b294bc2f6556b6c16",
+    "sourceAndLicenseFiles": 11,
+    "includesManifest": true,
+    "freshExtractionHashesVerified": true,
+    "freshExtractionLocalTestsPassed": 5,
+    "containsCredentials": false,
+    "containsGameAssets": false,
+    "containsInstalledDependencies": false,
+    "game2CopyHashMatches": true
+  }
+}
