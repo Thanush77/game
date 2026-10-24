@@ -14,8 +14,11 @@ platform documents V8 JavaScript execution on Telegram infrastructure. Earlier
 platform-wide statements that no server-side code execution existed were too
 broad. See CloudGaming/telegramServerless/README.md for the bounded GTA runtime
 capability test. Public platform access is verified, but this project's test
-has not executed there because a separate BotFather Serverless token is not
-linked. GPU/Windows/x64/encoding capability and actual GTA remain unqualified.
+has not executed there: the actual BotFather Mini App shows Serverless beta
+and "You're on the waitlist"; the user confirms this state. Telegram must
+grant beta access before a separate Serverless CLI token can be linked. A bot
+API token does not substitute for this access. GPU/Windows/x64/encoding
+capability and actual GTA remain unqualified.
 Do not silently move game execution to the iPhone or invent successful tests.
 The earlier architecture notes below remain history where they conflict.
 

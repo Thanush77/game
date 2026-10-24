@@ -1,7 +1,7 @@
 {
   "date": "2026-10-24",
-  "atUTC": "2026-10-24T09:16:39.611242+00:00",
-  "status": "TELEGRAM_SERVERLESS_ROUTE_IDENTIFIED_PRIVATE_RUNTIME_ACCESS_NOT_LINKED",
+  "atUTC": "2026-10-24T09:39:16.072718+00:00",
+  "status": "TELEGRAM_SERVERLESS_BETA_WAITLIST_NO_PRIVATE_EXECUTION_ACCESS",
   "correction": "Earlier blanket denial of Telegram server-side code execution was too broad. The ordinary file API is storage; a separate official Serverless V8 runtime executes code on Telegram infrastructure.",
   "constraints": [
     "Telegram execution/storage research",
@@ -82,21 +82,33 @@
     "desktopTelegramAvailable": false,
     "screenCapturePermissionAvailable": false,
     "chromeAppleScriptJSAllowed": false,
-    "serverlessMenuPresenceVerified": false,
+    "serverlessMenuPresenceVerified": true,
     "nativeSingleFileExportReadable": true,
     "profileOpenAppControlObserved": true,
-    "settingsPageObserved": false,
-    "accessibilityBrowserWindowCount": 0,
+    "settingsPageObserved": true,
+    "accessibilityBrowserWindowCount": 3,
     "mainMiniAppDeepLinkAttempted": true,
-    "mainMiniAppIframeObserved": false,
+    "mainMiniAppIframeObserved": true,
     "screenRecordingNeededForReadOnlyInspection": false,
     "temporaryAccessibilityFlagsRestored": true,
-    "userActionPending": "Click Open App in the existing BotFather tab and leave its settings page open",
+    "userActionPending": null,
     "privateSnapshotsExcludedFromDelivery": true,
-    "hiddenDOMTemplatesNotTreatedAsAccountState": true
+    "hiddenDOMTemplatesNotTreatedAsAccountState": true,
+    "nativeAccessibleControlsAvailable": true,
+    "serverlessMenuLabel": "Serverless NEW",
+    "serverlessHeading": "Serverless beta",
+    "accessStatus": "WAITLIST",
+    "accessStatusLabel": "You're on the waitlist",
+    "serverlessCLITokenAvailable": false,
+    "accessRequestDispatchedByAgent": false,
+    "waitlistEnrollmentActor": "UNVERIFIED",
+    "sanitizedAccessReceiptSHA256": "3e9a760ca7dc9a4623a9d491eddb9cbeb4092f75f70f5643bea65c75c6c9edc3",
+    "sensitiveCredentialExcluded": true,
+    "userConfirmedWaitlist": true,
+    "userScreenshotConfirmsWaitlist": true
   },
   "unverified": [
-    "Serverless feature/account access",
+    "Telegram granting Serverless beta access and issuing a CLI credential",
     "No-cost service entitlement",
     "Actual authenticated Telegram CPU invocation",
     "Wasm and GPU exposure on the remote runtime",
@@ -121,5 +133,8 @@
     "containsGameAssets": false,
     "containsInstalledDependencies": false,
     "game2CopyHashMatches": true
-  }
+  },
+  "nextRequiredExternalChange": "Telegram grants Serverless beta access; then link official CLI locally and qualify the actual runtime within the no-paid-resources constraint.",
+  "workStatus": "PAUSED_AT_USERS_REQUEST",
+  "backgroundPolling": false
 }

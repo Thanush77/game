@@ -45,6 +45,39 @@ the pipeline log and live processes before starting a build.
 
 ## Codex section
 
+**2026-10-24 — BotFather Serverless beta inspected; account waitlist confirmed.**
+
+User confirms the Mini App is open on the Mac. Native Chrome activation exposes
+accessibility windows; direct, already-authorized AX inspection then reaches
+the actual BotFather Mini App. Screen Recording and Chrome JavaScript security
+settings remain unchanged. Earlier native page exports missed the panel.
+Bounded native navigation/scrolling reveals Settings → Serverless NEW and the
+Serverless beta page. It first offers Get access to Serverless, then shows
+"You're on the waitlist" / "Access is granted gradually. We'll notify you as
+soon as you're in." The user independently confirms the waitlist. A later
+Get access click guard finds no matching control and dispatches nothing; do
+not claim Codex enrolled the account or sent an access request. Enrollment
+actor is unverified. Current CLI access remains unavailable.
+
+User also shares a bot API credential. It is not a Serverless app token and
+has not been copied into source, reports, bundles, CLI credentials or a remote
+request. No bot API calls, token revocation, webhook change, bot creation or
+deployment performed. Rotation advised because the credential was posted;
+do not automatically revoke a potentially existing bot integration.
+
+The sanitized account-access receipt contains only whitelisted public UI
+labels; SHA256 3e9a760ca7dc9a4623a9d491eddb9cbeb4092f75f70f5643bea65c75c6c9edc3.
+Reports/telegram-serverless-discovery-20261024.json now records WAITLIST,
+observed Mini App/menu, no linked CLI token and no runtime submission.
+The source package and five passing local checks remain unchanged. No actual
+Telegram CPU invocation, Wasm capability result, GPU execution, GTA gameplay,
+>60FPS, phone build/install or spend. Next external dependency is Telegram
+granting beta access, then local official CLI linking and one private bounded
+runtime check within the no-paid-resources limit. No background polling.
+User supplies a matching waitlist screenshot, then explicitly chooses to wait
+and continue later. Checkpoint saved; engineering work paused at that request.
+Resume after the user returns, checking beta access before any invocation.
+
 **2026-10-24 — New Telegram Serverless route identified; bounded runtime test prepared.**
 
 User directs Codex to find another way within Telegram-only/no-Cocoon/no-paid
