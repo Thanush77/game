@@ -1,5 +1,11 @@
 # HALLOW: resolve Cocoon execution before further client integration
 
+Historical plan, superseded on2026-10-24: the user explicitly retires Cocoon
+and authorizes no paid resources. Do not keep polling issue79 or present its
+approval as the active next step. Latest scope and the unresolved Telegram-only
+execution requirement are recorded in HALLOW-PRODUCT-FLOW.md and the newest
+Codex coordination entry. The following preserves earlier investigation.
+
 User priority, 2026-10-24: first establish that game CPU/GPU execution can run
 on Telegram/Cocoon infrastructure; only then apply the streaming architecture.
 Codex is the sole engineer. Client/audio integration is parked at its existing

@@ -45,6 +45,26 @@ the pipeline log and live processes before starting a build.
 
 ## Codex section
 
+**2026-10-24 — Latest scope correction: Telegram execution, no Cocoon or paid resources.**
+
+User retires Cocoon, selects no paid resources, then corrects the discussion:
+engine and games must be stored in Telegram, with game CPU/GPU execution there;
+iPhone only displays/plays media and sends controls. The intervening answer
+allowing a HALLOW-owned worker must not silently replace this latest explicit
+requirement. Stop repeated provider/budget questions, Cocoon polling and rental
+planning. No further engine upload is execution proof.
+
+Read-only source/API review: HallowArenaTelegram.swift uploads/restores an
+original macOS worker as data. Existing nativeArena/tls_server.py executes it
+on the Mac. Telegram's documented file API exposes upload/download, not a
+general game-process CPU/GPU execution service. Mini Apps do not establish
+off-phone compute. No supported Telegram-only execution path was identified;
+actual Telegram GPU/CPU execution and GTA gameplay remain unachieved. Do not
+promise a working Telegram engine or relabel the Mac as Telegram hardware.
+No code/build/phone/account/save change, external message or spend in this
+scope correction. Older Cocoon plans and worker bundles remain historical
+evidence, not active prerequisites or proof that this requirement is solved.
+
 **2026-10-24 — Unified Telegram-to-GTA worker job; local64controls and source delivery pass.**
 
 User requests finishing the full mission. Scripts/run_hallow_telegram_gta.py

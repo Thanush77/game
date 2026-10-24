@@ -1,5 +1,19 @@
 # HALLOW product flow
 
+Latest user clarification, 2026-10-24: engine/game storage and game CPU/GPU
+execution must be in Telegram; iPhone receives video/audio and sends controls.
+Cocoon is retired and no paid resources are authorized. Do not substitute a
+rented worker, ask repeated budget/provider questions or advertise engine
+upload as execution. The preceding standalone-worker discussion was corrected
+by this latest instruction. Preserve all existing game/account/save data.
+
+Current evidence boundary: Telegram engine-file storage/restore and original
+Mac-to-iPhone streaming were tested separately. The Mac performed execution.
+No supported Telegram-only game-execution interface has been identified and
+no GTA gameplay on Telegram has occurred. This is the unresolved requirement;
+do not silently move game execution to the iPhone or invent successful tests.
+The earlier architecture notes below remain history where they conflict.
+
 2026-10-23 clarification: the consumer iPhone is a thin client. It presents
 video/audio, sends touch/controller input, and handles UI/networking. Game
 simulation, physics, graphics rendering and PC instruction execution belong
