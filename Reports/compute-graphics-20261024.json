@@ -1,0 +1,293 @@
+{
+  "date": "2026-10-24",
+  "status": "LOCAL_COMPUTE_CONTROL_PASS_PROVIDER_QUALIFICATION_PENDING",
+  "scope": "Original two-triangle integer rasterization on Intel Mac Metal compute, required hardware H264 and subsequent hardware decode. Synthetic input only.",
+  "sourceSHA256": {
+    "CloudGaming/computeProbe/ProbeRaster.h": "18ee64a3efe5e0557706100b8c45030f7922b7b43ee0b1e415510331f729c793",
+    "CloudGaming/computeProbe/ComputeProbeHost.swift": "f3e80b693aae9d64a044bc15d1d86bddda3e8874d1a66bcc1d90439f4f3581a2",
+    "CloudGaming/computeProbe/probe_raster_cpu_control.cpp": "63544667d1ed948ebe7ab51229ef9f672602d5857cddbbba68fe81217de2aed4",
+    "CloudGaming/computeProbe/ComputeProbeCUDA.cu": "4f5c12bddb6fd9199d72f440ea0bf3caaa2cdcc4bcb3b05892f62b96789261a1",
+    "PCGameRuntime/Core/Streaming/HallowStreamProtocol.swift": "f930a1d5376b27f6e6caeda0dacdc21721d28cff521a638b3f513d8c3fbfc8c5",
+    "Scripts/test_hallow_compute_probe.py": "3fb7f9a7056f54084fb8adfa17189d021f9e2e97b3a9668e4ae18204eb17d144",
+    "Scripts/run_hallow_cuda_probe.py": "112d7c92eaa36eeaf3ed63ca6b4edf6bbd4c993f501a8310397b9265ddbb28a6",
+    "Scripts/build_hallow_gamestream.py": "6df8b15b7a1519514fc02b131cc0400c10b1b747c195279c67d8c3e7a61cc94b"
+  },
+  "host": {
+    "cocoonExecution": false,
+    "computeDispatchWallMs": {
+      "max": 12.44388398481533,
+      "p50": 1.4953140052966774,
+      "p95": 2.6193850208073854,
+      "p99": 4.721057979622856
+    },
+    "cudaExecution": false,
+    "distinctSampledImages": 17,
+    "elapsedSeconds": 29.982399511005497,
+    "encodeCallbackMs": {
+      "max": 95.28094998677261,
+      "p50": 6.1470509972423315,
+      "p95": 7.049224979709834,
+      "p99": 12.200707016745582
+    },
+    "frames": 900,
+    "frameServiceMs": {
+      "max": 98.6970950034447,
+      "p50": 9.514088014839217,
+      "p95": 10.618438012897968,
+      "p99": 18.262166995555162
+    },
+    "framesOverServiceBudget": 2,
+    "frameStartIntervalMs": {
+      "max": 141.4557340031024,
+      "p50": 33.33092702087015,
+      "p95": 36.34898999007419,
+      "p99": 37.38974002772011
+    },
+    "gpu": "Intel(R) UHD Graphics 617",
+    "gpuExecutionMs": {
+      "max": 2.887083013774827,
+      "p50": 0.4779169976245612,
+      "p95": 0.5073340144008398,
+      "p99": 1.1324160150252283
+    },
+    "gtaGameplay": false,
+    "hardwareEncoder": true,
+    "height": 360,
+    "maxFramesInFlight": 1,
+    "measuredFramesAfterWarmup": 890,
+    "phoneUsed": false,
+    "pixelCopyMs": {
+      "max": 9.78232198394835,
+      "p50": 1.581819000421092,
+      "p95": 2.5583340029697865,
+      "p99": 3.354212996782735
+    },
+    "pixelOracleCases": 6,
+    "requestedSeconds": 30,
+    "scope": "Actual Intel Mac Metal compute and required hardware H264; not CUDA/Cocoon/GTA",
+    "syntheticInput": true,
+    "targetFPS": 30,
+    "thermalRawStates": [
+      "0"
+    ],
+    "width": 640
+  },
+  "gpuPixelOracle": {
+    "cases": [
+      {
+        "file": "pixels--16-0.raw",
+        "sha256": "bec1f8b1c74adb3f1590745978068ede5b73893bc464bb81ace9fceab1af87af",
+        "pixels": 2304
+      },
+      {
+        "file": "pixels--16-1.raw",
+        "sha256": "bec1f8b1c74adb3f1590745978068ede5b73893bc464bb81ace9fceab1af87af",
+        "pixels": 2304
+      },
+      {
+        "file": "pixels-0-0.raw",
+        "sha256": "de6d81811765af7e15dc8a575b5f2ad91aa795d2ffd88b4e31cade6c0c00184b",
+        "pixels": 2304
+      },
+      {
+        "file": "pixels-0-1.raw",
+        "sha256": "de6d81811765af7e15dc8a575b5f2ad91aa795d2ffd88b4e31cade6c0c00184b",
+        "pixels": 2304
+      },
+      {
+        "file": "pixels-16-0.raw",
+        "sha256": "586a4b692fe06dcaa20a587046ea81f90ee6c2b2e1da58159261514459ab0c5a",
+        "pixels": 2304
+      },
+      {
+        "file": "pixels-16-1.raw",
+        "sha256": "586a4b692fe06dcaa20a587046ea81f90ee6c2b2e1da58159261514459ab0c5a",
+        "pixels": 2304
+      }
+    ],
+    "totalPixelDepthComparisons": 13824,
+    "drawOrderInvariant": true,
+    "knownOcclusionAndTextureControls": true,
+    "singleByteCorruptionRejected": true
+  },
+  "cpuSanitizerOracle": {
+    "cases": [
+      {
+        "file": "pixels--16-0.raw",
+        "sha256": "bec1f8b1c74adb3f1590745978068ede5b73893bc464bb81ace9fceab1af87af",
+        "pixels": 2304
+      },
+      {
+        "file": "pixels--16-1.raw",
+        "sha256": "bec1f8b1c74adb3f1590745978068ede5b73893bc464bb81ace9fceab1af87af",
+        "pixels": 2304
+      },
+      {
+        "file": "pixels-0-0.raw",
+        "sha256": "de6d81811765af7e15dc8a575b5f2ad91aa795d2ffd88b4e31cade6c0c00184b",
+        "pixels": 2304
+      },
+      {
+        "file": "pixels-0-1.raw",
+        "sha256": "de6d81811765af7e15dc8a575b5f2ad91aa795d2ffd88b4e31cade6c0c00184b",
+        "pixels": 2304
+      },
+      {
+        "file": "pixels-16-0.raw",
+        "sha256": "586a4b692fe06dcaa20a587046ea81f90ee6c2b2e1da58159261514459ab0c5a",
+        "pixels": 2304
+      },
+      {
+        "file": "pixels-16-1.raw",
+        "sha256": "586a4b692fe06dcaa20a587046ea81f90ee6c2b2e1da58159261514459ab0c5a",
+        "pixels": 2304
+      }
+    ],
+    "totalPixelDepthComparisons": 13824,
+    "drawOrderInvariant": true,
+    "knownOcclusionAndTextureControls": true,
+    "singleByteCorruptionRejected": true
+  },
+  "hardwareDecode": {
+    "batches": [
+      {
+        "decodeErrors": 0,
+        "executionHardware": "Intel development Mac hardware decoder",
+        "framesConvertedExactly": 240,
+        "gameStreamSession": false,
+        "gtaGameplay": false,
+        "hardwareDecodedFrames": 240,
+        "hardwareDecoderConfirmed": true,
+        "keyframes": 240,
+        "phoneUsed": false
+      },
+      {
+        "decodeErrors": 0,
+        "executionHardware": "Intel development Mac hardware decoder",
+        "framesConvertedExactly": 240,
+        "gameStreamSession": false,
+        "gtaGameplay": false,
+        "hardwareDecodedFrames": 240,
+        "hardwareDecoderConfirmed": true,
+        "keyframes": 240,
+        "phoneUsed": false
+      },
+      {
+        "decodeErrors": 0,
+        "executionHardware": "Intel development Mac hardware decoder",
+        "framesConvertedExactly": 240,
+        "gameStreamSession": false,
+        "gtaGameplay": false,
+        "hardwareDecodedFrames": 240,
+        "hardwareDecoderConfirmed": true,
+        "keyframes": 240,
+        "phoneUsed": false
+      },
+      {
+        "decodeErrors": 0,
+        "executionHardware": "Intel development Mac hardware decoder",
+        "framesConvertedExactly": 180,
+        "gameStreamSession": false,
+        "gtaGameplay": false,
+        "hardwareDecodedFrames": 180,
+        "hardwareDecoderConfirmed": true,
+        "keyframes": 180,
+        "phoneUsed": false
+      }
+    ],
+    "hardwareDecodedFrames": 900,
+    "decodeErrors": 0,
+    "hardwareDecoderConfirmed": true,
+    "fixtureFrameBoundPreserved": 240,
+    "keyframeAligned": true
+  },
+  "localFrameServiceP95BudgetMet": true,
+  "artifactSHA256": {
+    "compute-probe-host": "23d90c34fd8086e7d20f3f182f2b69b133c5338551b9061a9643ff44f7c5c332",
+    "RasterSource.swift": "d02d51b174c055a98b02bdc0b3c13cb9e1b516fbec7a25205aa5406a0d3aabe2",
+    "frames.json": "00475d5ef52ff445f707e882ad06fd504c59f85c9925921817381701d94cf1bd",
+    "cpu-raster-control": "3364d7735d12055dc12dd929c6ccb0524ced535616bdeb6cb9f67262d32d2b20",
+    "run/host.json": "3fa67fd816093a3f39a15279b3a1ba2eedbfbe58e176691aea1f234a756b1bc3",
+    "hardware-decode-0.json": "4a80027a6320ffa0deaf1db0c8544a8b2f9a6feafd109d20a4e1cd0ad3b471ab",
+    "hardware-decode-1.json": "4a80027a6320ffa0deaf1db0c8544a8b2f9a6feafd109d20a4e1cd0ad3b471ab",
+    "hardware-decode-2.json": "4a80027a6320ffa0deaf1db0c8544a8b2f9a6feafd109d20a4e1cd0ad3b471ab",
+    "hardware-decode-3.json": "f26f3d7e526765e1f9695208b7fc4486b5b49b4f34a22cf4e12994d57ed12962",
+    "decode-batch-0.json": "6d38103f0ce47d1cdb7ca3f879ac5a0039e6fcf9fe14e5470226754a05b07252",
+    "decode-batch-1.json": "0f3f9cfc90fc9f202c03893d5c804d052e7da2cda3c8b1de9773b4e1ba5318c4",
+    "decode-batch-2.json": "d1ceebfb346a318014a529a8c80c0713698a1c73d412c8b1c6213cb2b2d76b49",
+    "decode-batch-3.json": "e95a376842fb7a6e2b26b3970d3be48a9df0f6b34916d73e9ba64e80b4e6842e"
+  },
+  "sourceBundle": {
+    "status": "SOURCE_BUNDLE_VERIFIED_CUDA_NOT_RUN",
+    "sourceSHA256": {
+      "CloudGaming/computeProbe/ProbeRaster.h": "18ee64a3efe5e0557706100b8c45030f7922b7b43ee0b1e415510331f729c793",
+      "CloudGaming/computeProbe/ComputeProbeCUDA.cu": "4f5c12bddb6fd9199d72f440ea0bf3caaa2cdcc4bcb3b05892f62b96789261a1",
+      "CloudGaming/computeProbe/ComputeProbeHost.swift": "f3e80b693aae9d64a044bc15d1d86bddda3e8874d1a66bcc1d90439f4f3581a2",
+      "CloudGaming/computeProbe/probe_raster_cpu_control.cpp": "63544667d1ed948ebe7ab51229ef9f672602d5857cddbbba68fe81217de2aed4",
+      "CloudGaming/computeProbe/README.md": "085d0521ca8b076a19a77dad53afbac525865afa6de2ad3e0d089d833bc6f86d",
+      "CloudGaming/computeProbe/LICENSE.txt": "91dce0f5e08fded79f0eaecd83d8eef8611ed82dfdac4a0eedcbcdcb5f5eb3c8",
+      "Scripts/run_hallow_cuda_probe.py": "112d7c92eaa36eeaf3ed63ca6b4edf6bbd4c993f501a8310397b9265ddbb28a6",
+      "Scripts/test_hallow_compute_probe.py": "3fb7f9a7056f54084fb8adfa17189d021f9e2e97b3a9668e4ae18204eb17d144",
+      "Scripts/build_hallow_gamestream.py": "6df8b15b7a1519514fc02b131cc0400c10b1b747c195279c67d8c3e7a61cc94b",
+      "PCGameRuntime/Core/Streaming/HallowStreamProtocol.swift": "f930a1d5376b27f6e6caeda0dacdc21721d28cff521a638b3f513d8c3fbfc8c5"
+    },
+    "packageScriptSHA256": "59d88bf7f9a678a3b616938f6ea4a8792eee7777a713dfac5cd10a6ff464c5b4",
+    "archiveSHA256": "ec9a23fb715bc0a63b72e23a4167f8a915683d1b6034d183fde1d59b0e5577fa",
+    "archiveBytes": 33311,
+    "archiveMembers": 11,
+    "freshExtractionHashesMatch": true,
+    "sourceCorruptionRejected": true,
+    "extractedPreflightExitCode": 2,
+    "extractedPreflightStatus": "NOT_RUN_CUDA_TOOLCHAIN_OR_GPU_UNAVAILABLE",
+    "cudaCompilationTested": false,
+    "cudaExecution": false,
+    "cocoonExecutionVerified": false,
+    "phoneUsed": false,
+    "gtaGameplay": false,
+    "qualifiedLocalReceiptSHA256": "77367cf6eb38aab6abbe7daef5c72c2476b75a448ef2d5d3612549a0f0b30e06"
+  },
+  "rawLocalReceiptSHA256": "77367cf6eb38aab6abbe7daef5c72c2476b75a448ef2d5d3612549a0f0b30e06",
+  "rawBundleReceiptSHA256": "b8afd3b22845f4b18a9a42fcc2827bbf85461e0930496f3f692ae9ca29fd8300",
+  "preview": {
+    "description": "Actual64x36GPU fixture pixels enlarged10x using nearest-neighbor replication; no additional rendering.",
+    "sha256": "eb9d516b4909780ce15511493e8e133f103e377bb486210d18e295f914671056"
+  },
+  "earlierRuns": [
+    {
+      "run": "v1",
+      "status": "FAILED_DECODER_FIXTURE_BOUND",
+      "note": "900frames exceeded existing240frame decoder fixture bound; native pixels and encoding passed, but full run was not qualified."
+    },
+    {
+      "run": "v2",
+      "status": "LOCAL_FUNCTIONAL_PASS",
+      "note": "Keyframe-aligned240/240/240/180 batches preserve decoder bounds. v3 freezes final source set and includes the CUDA argument-bounds fix."
+    }
+  ],
+  "provider": {
+    "gpuAllocationAvailable": false,
+    "cocoonExecutionVerified": false,
+    "cudaCompilationTested": false,
+    "cudaExecutionTested": false,
+    "preflight": "NOT_RUN_CUDA_TOOLCHAIN_OR_GPU_UNAVAILABLE",
+    "issue": "https://github.com/TelegramMessenger/cocoon/issues/79",
+    "operatorReplyAtLastCheck": false
+  },
+  "phone": {
+    "used": false,
+    "usbRequested": false,
+    "installedAppChanged": false
+  },
+  "gtaGameplay": false,
+  "fundsSpent": false,
+  "limitations": [
+    "Original two-triangle compute scene; no Direct3D or GTA",
+    "Metal on Intel Mac, not CUDA or Cocoon",
+    "Synthetic controls; no live phone/network test",
+    "Hardware decode is a subsequent phase, not concurrent end-to-end streaming",
+    "No provider identity/attestation, AAA, thermal endurance or five-hour qualification",
+    "Two service-time over-budget frames and a141ms maximum frame interval in the final run; no smoothness/latency guarantee.",
+    "Native graphics/encoding coexistence in NVIDIA confidential mode remains untested."
+  ],
+  "nextAction": "Obtain approved Cocoon game-worker allocation, qualify native graphics or this CUDA probe and actual off-phone encoding, then implement/verify live session controls and request USB for a prepared phone candidate."
+}

@@ -1,5 +1,14 @@
 # Next implementation actions
 
+Compute test preparation now has a real local control and a portable operator
+probe: [instructions](CloudGaming/computeProbe/README.md),
+[evidence](Reports/compute-graphics-20261024.json).900Mac compute/HW-encoded frames
+and900subsequent HW decodes pass; CUDA/provider execution remains NOT RUN.
+The verified source bundle is in game2 as HALLOW-COMPUTE-WORKER-PROBE.tar.gz.
+Run it only on an authorized approved worker; qualify native graphics or CUDA
+and the selected off-phone encoder. Add/verify live controls/session teardown
+before preparing a phone candidate and asking for USB. No USB is needed now.
+
 **User priority, 2026-10-24: provider compute first.** The approved request is
 now public as [Cocoon #79](https://github.com/TelegramMessenger/cocoon/issues/79).
 Obtain the supported game-worker decision and actual authorized allocation,

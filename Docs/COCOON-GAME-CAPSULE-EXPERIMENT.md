@@ -4,6 +4,13 @@
 proposal, not a deployed Cocoon feature, a novelty guarantee or GTA success.
 Client integration stays parked; this work addresses provider execution.
 
+User subsequently authorized testing now and iPhone USB later. The original
+local Metal compute control now passes900hardware-encoded frames and900hardware
+decodes, with independent pixel/depth and sanitizer checks. CUDA/provider
+execution is still NOT RUN. The portable source bundle is prepared and its
+no-CUDA refusal tested. See [instructions](../CloudGaming/computeProbe/README.md)
+and [evidence](../Reports/compute-graphics-20261024.json). No USB request yet.
+
 ## The idea
 
 Add a provider-approved game-worker class to Cocoon. It loads a verified

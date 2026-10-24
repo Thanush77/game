@@ -1,5 +1,17 @@
 # HALLOW — current engineering status (updated 2026-10-24)
 
+Latest user-authorized compute research: actual Intel Mac Metal compute renders
+and hardware-encodes900frames at640x360 in a30second control; all900frames pass
+subsequent hardware decoding. Independent GPU and sanitizer CPU controls each
+check13,824pixel/depth values. Final service p95=10.62ms; scheduling outliers
+remain (maxframe interval141ms). This is original test geometry, not GTA/CUDA/
+Cocoon. See [evidence](Reports/compute-graphics-20261024.json) and
+[reproducible worker path](CloudGaming/computeProbe/README.md).
+The portable source bundle and verified Game2 copy are ready; CUDA compilation
+and execution remain NOT RUN. Real no-CUDA preflight refuses CPU fallback.
+No iPhone action/USB request or installed-app change. The user wants USB later,
+after a real provider worker and interactive stream candidate are ready.
+
 **Active priority: establish actual Telegram/Cocoon game CPU/GPU execution
 before further client integration.** The approved operator request is published
 and independently verified as [Cocoon #79](https://github.com/TelegramMessenger/cocoon/issues/79)

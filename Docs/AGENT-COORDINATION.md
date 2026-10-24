@@ -45,6 +45,43 @@ the pipeline log and live processes before starting a build.
 
 ## Codex section
 
+**2026-10-24 — User authorizes tests now and USB later; actual local compute path and portable probe packaged.**
+
+No iPhone operation, USB request, app change, provider allocation or spending.
+New CloudGaming/computeProbe contains an original shared integer rasterizer,
+actual Metal compute/HW-H264 worker, independent Python oracle, sanitizer CPU
+control and CUDA worker source. Original Arena worker/app sources untouched.
+Final frozen compute-graphics-v3 passes900compute-rendered/encoded frames over
+a30second640x360 run and900subsequent hardware decodes in240/240/240/180 batches.
+SixGPU and sixCPU cases each check13,824pixel/depth values, opposite draw order,
+occlusion/checker texture, offsets and actual corruption rejection. ASan/UBSan
+controls pass.17sampled image states from synthetic inputs, one producer frame
+in flight, thermal raw0(nominal). Service p95=10.618ms, max98.697ms,2over-budget
+frames; maxframe interval141.456ms. No smoothness/AAA/latency inference.
+
+v1 was FAILED: the existing decoder fixture cap240 rejected900frames. This
+was a harness bound, not a hardware decode success. v2/v3 preserve the bound
+using keyframe-aligned batches and verify everyframe. v3 has final CUDA argument
+bounds and source seals; CUDA source itself has NOT been compiled/executed.
+
+Scripts/run_hallow_cuda_probe.py explicitly refuses absent CUDA/GPU without CPU
+fallback. Real Mac preflight and fresh source-bundle extraction both exit2
+NOT_RUN_CUDA_TOOLCHAIN_OR_GPU_UNAVAILABLE. GPU/CC/Cocoon identity remains false;
+a device name or allocation label cannot attest provider origin. Optional NVENC
+and worker-CPU encoding routes are prepared, NOT run. No auto-install or remote
+connection. Explicit10source files+manifest form33311byte source bundle,
+SHA256ec9a23fb715bc0a63b72e23a4167f8a915683d1b6034d183fde1d59b0e5577fa.
+Extraction/hashes and a source-corruption negative control pass. Copy plus
+COMPUTE-TEST-RESULT.md saved in game2. GPLv3 text included; no games/credentials.
+
+Public evidence:Reports/compute-graphics-20261024.json. Raw receipts in
+Reports/local/hallow-worker-20261024/{compute-graphics-v3,compute-worker-bundle-v1}.
+Provider issue79 still0comments at last read. Next is actual approved worker,
+native graphics or CUDA/encoder qualification, then real live controls/stream
+and a prepared signed client before asking the user to connect iPhone USB.
+Prior uncommitted GameStream/control/audio work remains parked and preserved.
+All new build/probe processes have finished; sole build/device lanes idle.
+
 **2026-10-24 — User requests an inventive compute route; bounded research proposal saved.**
 
 Docs/COCOON-GAME-CAPSULE-EXPERIMENT.md separates an approved native graphics

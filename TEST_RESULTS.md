@@ -33,6 +33,9 @@ Evidence: `Reports/hallow-worker-20261024/`.
 | Cocoon game-worker request publication | VERIFIED | Public issue79 under andrewroshan42-hash; exact approved body SHA matches authenticated read. Zero comments at verification; no operator approval/allocation. |
 | Cocoon compute-first source recheck | VERIFIED for inspected interface | Official HEAD9060ce5b, exact validator hash matches; three inference request paths and SGLang worker init. No qualified game-session API. See compute-priority report. |
 | Live Cocoon | NOT TESTED | Published operator request and pinned source audit; no allocated game worker or remote game execution |
+| Compute raster correctness | PASS on Intel Mac GPU and CPU control | Six cases each,13,824GPU pixel/depth comparisons and13,824ASan/UBSan CPU comparisons; opposite draw orders, texture/depth/offset controls and corruption rejection |
+| Compute graphics → hardware video | PASS for local original geometry | Final30second640x360 run:900GPU-compute/HW-encoded frames and900subsequent HW decodes; service p95=10.62ms,2budget overruns/maxinterval141ms; synthetic input, no live stream/AAA claim |
+| Portable CUDA worker probe | PREPARED; GPU NOT RUN | Source bundle extraction/hashes/corruption controls pass; actual extracted no-CUDA preflight exits2 without CPU fallback. No CUDA compilation, NVIDIA CC or provider qualification |
 | GTA V gameplay | NOT TESTED this session | Historical native loading/fault reports remain unresolved; no GTA gameplay success |
 | Battery, 10% CPU, Internet latency, production capacity | NOT TESTED | No extrapolation from desktop or callback timing |
 | App Store distribution | NOT TESTED | Development signing only |
