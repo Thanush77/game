@@ -1,0 +1,159 @@
+{
+  "architecture": "arm64",
+  "availableMemoryBytesAfterRun": 6171506368,
+  "availableMemoryBytesAtLaunch": 6419052776,
+  "debuggerAttachedAtWineStart": 0,
+  "diagnosticAttachedRun": false,
+  "events": [
+    {
+      "errorNumber": 0,
+      "stage": "placementPrepared",
+      "time": "2026-10-01T17:01:48Z",
+      "value": 1
+    },
+    {
+      "errorNumber": 0,
+      "stage": "prefixPending",
+      "time": "2026-10-01T17:03:13Z",
+      "value": 0
+    },
+    {
+      "errorNumber": 0,
+      "stage": "prefixReady",
+      "time": "2026-10-01T17:03:13Z",
+      "value": 140
+    },
+    {
+      "errorNumber": 0,
+      "stage": "fixtureImageWindowReleased",
+      "time": "2026-10-01T17:03:13Z",
+      "value": 5368709120
+    },
+    {
+      "errorNumber": 0,
+      "stage": "wineserverPending",
+      "time": "2026-10-01T17:03:13Z",
+      "value": 0
+    },
+    {
+      "errorNumber": 0,
+      "stage": "wineMainPending",
+      "time": "2026-10-01T17:03:13Z",
+      "value": 0
+    },
+    {
+      "errorNumber": 0,
+      "stage": "wineReturned",
+      "time": "2026-10-01T17:03:17Z",
+      "value": 0
+    },
+    {
+      "errorNumber": 0,
+      "stage": "wineserverReturned",
+      "time": "2026-10-01T17:03:17Z",
+      "value": 0
+    }
+  ],
+  "executableWindow": "0x140000000",
+  "expectedExitCode": 0,
+  "expectedStdout": "network",
+  "expectedStdoutExact": false,
+  "fixture": "network",
+  "freeRangesBeforePlacement": [
+    {
+      "base": "0x1133d8000",
+      "mebibytes": 553
+    },
+    {
+      "base": "0x137800000",
+      "mebibytes": 136
+    },
+    {
+      "base": "0x16da88000",
+      "mebibytes": 293
+    }
+  ],
+  "guestPath": "C:\\pcg\\pcg-network.exe",
+  "hardwareModel": "iPhone18,2",
+  "holesPluggedForPool": [
+    {
+      "base": "0x114030000",
+      "bytes": 567083008
+    },
+    {
+      "base": "0x137800000",
+      "bytes": 142606336
+    }
+  ],
+  "method": "Debugger allocates the requested RX pool (poolRequestedBytes) after the app shapes its address space, then detaches. The app creates a public RW alias, starts the pinned wineserver as a thread and runs the selected Windows executable through __wine_main with the vendored ARM64EC Windows modules, FEX xtajit64.dll and DXMT. Game mode has no expected-output verdict.",
+  "osVersion": "Version 27.0 (Build 24A437)",
+  "placeholderReleasedByDebugger": true,
+  "pool": {
+    "bytes": 134217728,
+    "rx": "0x148000000"
+  },
+  "poolAlias": {
+    "coherent": true,
+    "rw": "0x114030000"
+  },
+  "poolPlaceholder": {
+    "base": "0x148000000",
+    "bytes": 620756992
+  },
+  "poolRequestedBytes": 134217728,
+  "result": {
+    "completedWithinTimeout": true,
+    "exitCode": 0,
+    "guestStdout": "{\"workload\":\"network\",\"adapterError\":0,\"adapters\":30,\"activeAdapters\":14,\"gateways\":2,\"connected\":true,\"connectionFlags\":18,\"internetError\":0,\"httpStatus\":200,\"bodyBytes\":512,\"httpsVerified\":true,\"badHostError\":12038,\"untrustedRootError\":12045,\"certificateRejectionVerified\":true,\"passed\":true}\r\n",
+    "guestStdoutMatched": true,
+    "invokeStatus": 0,
+    "poolRetainedForProcessLifetime": true,
+    "returnedNormally": 0,
+    "wineEntered": 1,
+    "wineserverInvokeStatus": 0,
+    "wineserverReturnedNormally": 1,
+    "wineserverStatus": 0,
+    "wineserverStopped": true
+  },
+  "runID": "02AB0E0C-01D0-459C-8F6B-6C7A2D0D91A5",
+  "runtimeDiagnostics": {
+    "serviceTraceEnabled": false,
+    "suspendingSamplersEnabled": false,
+    "wineDebugChannels": "-all"
+  },
+  "schemaVersion": 1,
+  "scope": "PHYSICAL IPHONE TEST",
+  "status": "PASS \u2014 original x86-64 network fixture ran through Wine and FEX on this device",
+  "tlsTrustBundle": {
+    "bytes": 189462,
+    "resource": "cacert.pem"
+  },
+  "wineserverLogTail": " 4) errno=35\n[22:33:14.821] [wineserver-fd] add_poll_user: user=55 unix_fd=-1 active_users=60\n[22:33:14.823] [wineserver] send_client_fd: fd=85 handle=0xb4 msg_fd_unix=3 proc=0020 tid=0024\n[22:33:14.823] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[22:33:14.823] [wineserver-fd] add_poll_user: user=60 unix_fd=-1 active_users=61\n[22:33:14.823] [wineserver] send_client_fd: fd=90 handle=0xb8 msg_fd_unix=3 proc=0020 tid=0024\n[22:33:14.823] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[22:33:14.864] [wineserver-fd] add_poll_user: user=55 unix_fd=-1 active_users=61\n[22:33:14.865] [wineserver] send_client_fd: fd=85 handle=0xb8 msg_fd_unix=3 proc=0020 tid=0024\n[22:33:14.865] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[22:33:14.865] [wineserver-fd] add_poll_user: user=61 unix_fd=-1 active_users=62\n[22:33:14.865] [wineserver] send_client_fd: fd=92 handle=0xf8 msg_fd_unix=3 proc=0020 tid=0024\n[22:33:14.865] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[22:33:14.870] [wineserver-fd] add_poll_user: user=55 unix_fd=-1 active_users=62\n[22:33:14.871] [wineserver] send_client_fd: fd=86 handle=0xb8 msg_fd_unix=3 proc=0020 tid=0024\n[22:33:14.871] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[22:33:14.871] [wineserver-fd] add_poll_user: user=62 unix_fd=-1 active_users=63\n[22:33:14.871] [wineserver] send_client_fd: fd=94 handle=0xfc msg_fd_unix=3 proc=0020 tid=0024\n[22:33:14.871] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[22:33:14.877] [wineserver-fd] add_poll_user: user=55 unix_fd=-1 active_users=63\n[22:33:14.878] [wineserver] send_client_fd: fd=93 handle=0xb8 msg_fd_unix=3 proc=0020 tid=0024\n[22:33:14.878] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[22:33:14.878] [wineserver-fd] add_poll_user: user=63 unix_fd=-1 active_users=64\n[22:33:14.878] [wineserver] send_client_fd: fd=96 handle=0x100 msg_fd_unix=3 proc=0020 tid=0024\n[22:33:14.878] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[22:33:14.882] [wineserver-fd] add_poll_user: user=55 unix_fd=-1 active_users=64\n[22:33:14.883] [wineserver] send_client_fd: fd=95 handle=0xb8 msg_fd_unix=3 proc=0020 tid=0024\n[22:33:14.883] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[22:33:14.883] [wineserver-fd] add_poll_user: user=64 unix_fd=-1 active_users=65\n[22:33:14.883] [wineserver] send_client_fd: fd=98 handle=0x104 msg_fd_unix=3 proc=0020 tid=0024\n[22:33:14.883] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[22:33:14.888] [wineserver-fd] add_poll_user: user=55 unix_fd=-1 active_users=65\n[22:33:14.889] [wineserver] send_client_fd: fd=93 handle=0xb8 msg_fd_unix=3 proc=0020 tid=0024\n[22:33:14.889] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[22:33:14.889] [wineserver-fd] add_poll_user: user=65 unix_fd=-1 active_users=66\n[22:33:14.889] [wineserver] send_client_fd: fd=97 handle=0x100 msg_fd_unix=3 proc=0020 tid=0024\n[22:33:14.889] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[22:33:15.477] [wineserver-fd] add_poll_user: user=51 unix_fd=-1 active_users=65\n[22:33:15.751] [wineserver] send_client_fd: fd=83 handle=0xa8 msg_fd_unix=3 proc=0020 tid=0024\n[22:33:15.751] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[22:33:16.440] [wineserver-fd] add_poll_user: user=51 unix_fd=-1 active_users=65\n[22:33:16.710] [wineserver] send_client_fd: fd=83 handle=0xa8 msg_fd_unix=3 proc=0020 tid=0024\n[22:33:16.710] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[22:33:17.328] [wineserver] BLOCKED kill(self, 0) \u2014 same process on iOS\n[22:33:17.359] [wineserver] BLOCKED kill(self, 0) \u2014 same process on iOS\n[22:33:17.397] [wineserver-fd] LOOP EXIT: stop requested at iter=8740\n[22:33:17.397] [wineserver-fd] main_loop EXITED! active_users=14\n[22:33:17.397] [wineserver] main_loop returned\n",
+  "wineStderrTail": " PE 0x71fcc63582 -- redirecting to PE VA and re-entering the dispatcher\n[jit-pool] image 0x71fca80000+0x130000 (crypt32.dll) \u2192 pool 0x14a29c000 used=0x23d4000/0x8000000 tramp+0x8000\n[x18-patch] ml1005 text=0x14a2ac000+0x5da15 (rw=0x1162dc000) patched=666 skipped=0 tramp=0x14a3cc000+0x8000 used=18624\nE 24 [iOS-xins] tracker=0x14851dff0 crypt32.dll sec=0x71fca90000-0x71fcaeda15\nE 24 [iOS-xins] tracker=0x14851dff0 crypt32.dll sec=0x71fcaf0000-0x71fcaf0f50\nD 24 Load module crypt32.dll (crypt32.dll-6b697b9bfcd69537): 71FCA80000\n[jit-pool] image 0x71fc9f0000+0x90000 (bcrypt.dll) \u2192 pool 0x14a3d4000 used=0x2468000/0x8000000 tramp+0x4000\n[x18-patch] ml1005 text=0x14a3e4000+0xf236 (rw=0x116414000) patched=19 skipped=0 tramp=0x14a464000+0x4000 used=532\nE 24 [iOS-xins] tracker=0x14851dff0 bcrypt.dll sec=0x71fca00000-0x71fca0f236\nE 24 [iOS-xins] tracker=0x14851dff0 bcrypt.dll sec=0x71fca10000-0x71fca103f0\nD 24 Load module bcrypt.dll (bcrypt.dll-5a6e36eeb1a98b0b): 71FC9F0000\nE 24 [iOS-xins] tracker=0x14851dff0 bcrypt.dll sec=0x71fca00000-0x71fca0f236\nE 24 [iOS-xins] tracker=0x14851dff0 bcrypt.dll sec=0x71fca10000-0x71fca103f0\nE 24 [img-map] ml710 #20 intervals-only bcrypt.dll base=0x71fc9f0000\nE 24 [iOS-xins] tracker=0x14851dff0 crypt32.dll sec=0x71fca90000-0x71fcaeda15\nE 24 [iOS-xins] tracker=0x14851dff0 crypt32.dll sec=0x71fcaf0000-0x71fcaf0f50\nE 24 [img-map] ml710 #21 intervals-only crypt32.dll base=0x71fca80000\n[unixlib] module 0x71fc9f0000 (bcrypt.dll) -> bcrypt_unix_call_funcs (0x1033a6e08)\n[unixlib] module 0x71fca80000 (crypt32.dll) -> crypt32_unix_call_funcs (0x1033a70b0)\n[jit-pool] image 0x71fc930000+0xc0000 (rsaenh.dll) \u2192 pool 0x14a468000 used=0x252c000/0x8000000 tramp+0x4000\n[x18-patch] ml1005 text=0x14a478000+0x283e6 (rw=0x1164a8000) patched=141 skipped=0 tramp=0x14a528000+0x4000 used=3924\nE 24 [iOS-xins] tracker=0x14851dff0 rsaenh.dll sec=0x71fc940000-0x71fc9683e6\nE 24 [iOS-xins] tracker=0x14851dff0 rsaenh.dll sec=0x71fc970000-0x71fc9701c0\nD 24 Load module rsaenh.dll (rsaenh.dll-6cd5b371ff05d55f): 71FC930000\nE 24 [iOS-xins] tracker=0x14851dff0 rsaenh.dll sec=0x71fc940000-0x71fc9683e6\nE 24 [iOS-xins] tracker=0x14851dff0 rsaenh.dll sec=0x71fc970000-0x71fc9701c0\nE 24 [img-map] ml710 #22 intervals-only rsaenh.dll base=0x71fc930000\n[commit-zero] #8 GUEST OK base=0x70090c0000 size=0x10000 protect=0x4 (zero) checked=8/60 stale=0/0 recommit=0 rev=ml546\n[crypt32-ios] load_root_certs: MADEIRA_CA_BUNDLE=/private/var/containers/Bundle/Application/269FFF97-7C18-47D4-B7CB-8D3C9F01F598/RuntimeDeviceProbe.app/cacert.pem\n[crypt32-ios] load_root_certs: 121 root certs imported\nE 24 [pool-rip-fix] #3 guest RIP 0x14a309986 is a module POOL-COPY alias of PE 0x71fcaed986 -- redirecting to PE VA and re-entering the dispatcher\n[jit-pool] image 0x71fc850000+0xe0000 (cryptnet.dll) \u2192 pool 0x14a52c000 used=0x2610000/0x8000000 tramp+0x4000\n[x18-patch] ml1005 text=0x14a53c000+0x8879 (rw=0x11656c000) patched=70 skipped=0 tramp=0x14a60c000+0x4000 used=1960\nE 24 [iOS-xins] tracker=0x14851dff0 cryptnet.dll sec=0x71fc860000-0x71fc868879\nE 24 [iOS-xins] tracker=0x14851dff0 cryptnet.dll sec=0x71fc870000-0x71fc870130\nD 24 Load module cryptnet.dll (cryptnet.dll-c70a2270b30e54e3): 71FC850000\n[jit-pool] image 0x71fc730000+0x120000 (ole32.dll) \u2192 pool 0x14a610000 used=0x2734000/0x8000000 tramp+0x4000\n[x18-patch] ml1005 text=0x14a620000+0x5b3e9 (rw=0x116650000) patched=275 skipped=0 tramp=0x14a730000+0x4000 used=7700\nE 24 [iOS-xins] tracker=0x14851dff0 ole32.dll sec=0x71fc740000-0x71fc79b3e9\nE 24 [iOS-xins] tracker=0x14851dff0 ole32.dll sec=0x71fc7a0000-0x71fc7a09b0\nD 24 Load module ole32.dll (ole32.dll-424c26e02d7b7d0d): 71FC730000\n[jit-pool] image 0x71fc680000+0xb0000 (combase.dll) \u2192 pool 0x14a734000 used=0x27e8000/0x8000000 tramp+0x4000\n[x18-patch] ml1005 text=0x14a744000+0x2896d (rw=0x116774000) patched=106 skipped=0 tramp=0x14a7e4000+0x4000 used=2968\nE 24 [iOS-xins] tracker=0x14851dff0 combase.dll sec=0x71fc690000-0x71fc6b896d\nE 24 [iOS-xins] tracker=0x14851dff0 combase.dll sec=0x71fc6c0000-0x71fc6c1640\nD 24 Load module combase.dll (combase.dll-87add9b7d0a5b955): 71FC680000\n[jit-pool] bump-probe off=0x27e8000 size=0xf4000 cur=0x5 max=0x7 execable=1 (VIRGIN control)\n[jit-pool] image 0x71fc590000+0xf0000 (rpcrt4.dll) \u2192 pool 0x14a7e8000 used=0x28dc000/0x8000000 tramp+0x4000\n[x18-patch] ml1005 text=0x14a7f8000+0x4b27f (rw=0x116828000) patched=72 skipped=0 tramp=0x14a8d8000+0x4000 used=2016\nE 24 [iOS-xins] tracker=0x14851dff0 rpcrt4.dll sec=0x71fc5a0000-0x71fc5eb27f\nE 24 [iOS-xins] tracker=0x14851dff0 rpcrt4.dll sec=0x71fc5f0000-0x71fc5f2140\nD 24 Load module rpcrt4.dll (rpcrt4.dll-5ef8bc180117faf4): 71FC590000\nE 24 [iOS-xins] tracker=0x14851dff0 rpcrt4.dll sec=0x71fc5a0000-0x71fc5eb27f\nE 24 [iOS-xins] tracker=0x14851dff0 rpcrt4.dll sec=0x71fc5f0000-0x71fc5f2140\nE 24 [img-map] ml710 #23 intervals-only rpcrt4.dll base=0x71fc590000\nE 24 [iOS-xins] tracker=0x14851dff0 combase.dll sec=0x71fc690000-0x71fc6b896d\nE 24 [iOS-xins] tracker=0x14851dff0 combase.dll sec=0x71fc6c0000-0x71fc6c1640\nE 24 [img-map] ml710 #24 intervals-only combase.dll base=0x71fc680000\n[jit-pool] image 0x71fc500000+0x90000 (coml2.dll) \u2192 pool 0x14a8dc000 used=0x2970000/0x8000000 tramp+0x4000\n[x18-patch] ml1005 text=0x14a8ec000+0x3216 (rw=0x11691c000) patched=21 skipped=0 tramp=0x14a96c000+0x4000 used=588\nE 24 [iOS-xins] tracker=0x14851dff0 coml2.dll sec=0x71fc510000-0x71fc513216\nE 24 [iOS-xins] tracker=0x14851dff0 coml2.dll sec=0x71fc520000-0x71fc520220\nD 24 Load module coml2.dll (coml2.dll-735614df14a136bf): 71FC500000\nE 24 [iOS-xins] tracker=0x14851dff0 coml2.dll sec=0x71fc510000-0x71fc513216\nE 24 [iOS-xins] tracker=0x14851dff0 coml2.dll sec=0x71fc520000-0x71fc520220\nE 24 [img-map] ml710 #25 intervals-only coml2.dll base=0x71fc500000\nE 24 [iOS-xins] tracker=0x14851dff0 ole32.dll sec=0x71fc740000-0x71fc79b3e9\nE 24 [iOS-xins] tracker=0x14851dff0 ole32.dll sec=0x71fc7a0000-0x71fc7a09b0\nE 24 [img-map] ml710 #26 intervals-only ole32.dll base=0x71fc730000\nE 24 [iOS-xins] tracker=0x14851dff0 cryptnet.dll sec=0x71fc860000-0x71fc868879\nE 24 [iOS-xins] tracker=0x14851dff0 cryptnet.dll sec=0x71fc870000-0x71fc870130\nE 24 [img-map] ml710 #27 intervals-only cryptnet.dll base=0x71fc850000\nE 24 [iOS-xrem] via=section tracker=0x14851dff0 0x7009480000-0x7009488000\nE 24 [iOS-xrem] via=section tracker=0x14851dff0 0x7009480000-0x7009488000\nE 24 [iOS-xrem] via=section tracker=0x14851dff0 0x7009480000-0x7009488000\n[srv-conn] owner=32 wsfam=2 ufam=2 lport=58404 dport=443 nb=0 ret=-1 plen=16 rev=ml478\n[srv-conn-done] dport=443 event=OUT err=0 fd=83 peer=YES path=REAL-kernel-completion rev=ml576\n[sock-tl] fd=84 gen=2 port=443 open->CH=0.0 CH->flight=50.7 flight->fin=-1.0 fin->tail=-1.0 tail->post=-1.0 total=223.4ms tx=2/196B rx=2/1308B alerts=0 post=NONE fate=abandoned rev=ml591\n[sock-tl] fd=84 gen=3 port=443 open->CH=0.0 CH->flight=312.0 flight->fin=-1.0 fin->tail=-1.0 tail->post=-1.0 total=313.3ms tx=1/232B rx=4/4496B alerts=0 post=NONE fate=abandoned rev=ml591\n[schannel-ios] gnutls_handshake COMPLETED\n[x18-emul3] #1 pc=0x1487ca8a4 insn=3ce86a40 teb+0x1258 rt=0\n[x18-emul3] #2 pc=0x1487ca8a4 insn=3ce86a40 teb+0x1258 rt=0\n[x18-emul3] #3 pc=0x1487ca8a4 insn=3ce86a40 teb+0x1258 rt=0\nE 24 [iOS-xrem] via=section tracker=0x14851dff0 0x7009480000-0x7009488000\nE 24 [iOS-xrem] via=section tracker=0x14851dff0 0x7009480000-0x7009488000\n[srv-conn] owner=32 wsfam=2 ufam=2 lport=58405 dport=443 nb=0 ret=-1 plen=16 rev=ml478\n[srv-conn-done] dport=443 event=OUT err=0 fd=83 peer=YES path=REAL-kernel-completion rev=ml576\n[sock-tl] fd=84 gen=4 port=443 open->CH=0.0 CH->flight=287.9 flight->fin=-1.0 fin->tail=-1.0 tail->post=-1.0 total=287.9ms tx=1/126B rx=1/274B alerts=0 post=NONE fate=abandoned rev=ml591\n[sock-tl] fd=84 gen=5 port=443 open->CH=0.0 CH->flight=303.6 flight->fin=-1.0 fin->tail=-1.0 tail->post=-1.0 total=303.6ms tx=1/233B rx=1/1325B alerts=0 post=NONE fate=abandoned rev=ml591\n[schannel-ios] gnutls_handshake COMPLETED\n[x18-emul3] #4 pc=0x1487ca8a4 insn=3ce86a40 teb+0x1258 rt=0\n[term-stack] rip=71fe838840 stack=[71fe380000..71fe3c0000]\n[term-stack] g0-7: 14865b000 0 0 1400060a8 700880fdb8 700880fde0 7008849ed0 17\n[term-stack] g8-15: 18 148659b88 1f000 1485edc00 700884f4f0 1486091bc 700884f4f0 148659000\n[std-handles] ml662 at-terminate peb=0x71ffff0000 console=0xfffffffffffffffc\n[std-handles] ml662 at-terminate   stdin  handle=0x8 -> ok fd=83\n[std-handles] ml662 at-terminate   stdout handle=0xc -> ok fd=83\n[std-handles] ml662 at-terminate   stderr handle=0x10 -> ok fd=83\n[unwind] term ml661 begin rip=71fe838840 rsp=700880fdb8 window=[700880fdb8..700900fdb8) max=32\n[unwind] term ml661 #00 pc=71fe838840 rsp=700880fdb8  ucrtbase.dll+0xa8840\n[unwind] term ml662 #00 nv: rbx=1400060a8 rbp=700880fde0 rsi=7008849ed0 rdi=17 r12=700884f4f0 r13=1486091bc r14=700884f4f0 r15=148659000\n[unwind] term ml662   rbx=1400060a8: 00000000 00000000 00000000 00000000 00000000 00000000 01000000 00000000\n[unwind] term ml662   rbp=700880fde0: a0600040 01000000 01000000 00000000 009a0548 01000000 f4990548 01000000\n[unwind] term ml661 #01 pc=148658000 rsp=700880fdc0  <no module \u2014 STOP>\n[unwind] term ml661 end\n[term-stack] ml660 sp+028:   ? 1400060a0  (exe)+0x60a0\n[term-stack] ml660 sp+140: CALL 1400013ba  (exe)+0x13ba\n[term-stack] ml660 sp+160:   ? 1400060a8  (exe)+0x60a8\n[term-stack] ml660 sp+1c0: CALL 1400013e6  (exe)+0x13e6\n[term-stack] used greg=0x700880fdb8, scanned 512 qwords, 4 code-like\n[bigfree] #2 addr=0x7c00a30000 size=0x0 type=0x8000 view=0x7c00a30000 viewsize=0x4000\nE 24 [iOS-xrem] via=aligned #1 tracker=0x14851dff0 0x7c00a30000-0x7c00a34000\n[bigfree] #3 addr=0x7c00a40000 size=0x0 type=0x8000 view=0x7c00a40000 viewsize=0xa000\nE 24 [iOS-xrem] via=aligned #2 tracker=0x14851dff0 0x7c00a40000-0x7c00a4a000\n[bigfree] #4 addr=0x7c00a50000 size=0x0 type=0x8000 view=0x7c00a50000 viewsize=0xd000\nE 24 [iOS-xrem] via=aligned #3 tracker=0x14851dff0 0x7c00a50000-0x7c00a5d000\n[bigfree] #5 addr=0x7c00230000 size=0x0 type=0x8000 view=0x7c00230000 viewsize=0x800000\nE 24 [iOS-xrem] via=aligned #4 tracker=0x14851dff0 0x7c00230000-0x7c00a30000\n[bigfree] #6 addr=0x7c04010000 size=0x0 type=0x8000 view=0x7c04010000 viewsize=0x1000000\nE 24 [iOS-xrem] via=aligned #5 tracker=0x14851dff0 0x7c04010000-0x7c05010000\n[jit-pool] tail FREE rx=0x14fffc000 size=0x4000 -> free-list rev=ml438\nE 24 [iOS-xrem] via=aligned #6 tracker=0x14851dff0 0x14fffc000-0x150000000\n[term-stack] rip=71fe838840 stack=[71fe380000..71fe3c0000]\n[term-stack] g0-7: 14865b000 0 0 1400060a8 700880fdb8 700880fde0 7008849ed0 17\n[term-stack] g8-15: 18 148659b88 1f000 1485edc00 700884f4f0 1486091bc 700884f4f0 148659000\n[std-handles] ml662 at-terminate peb=0x71ffff0000 console=0xfffffffffffffffc\n[std-handles] ml662 at-terminate   stdin  handle=0x8 -> ok fd=83\n[std-handles] ml662 at-terminate   stdout handle=0xc -> ok fd=83\n[std-handles] ml662 at-terminate   stderr handle=0x10 -> ok fd=83\n[unwind] term ml661 begin rip=71fe838840 rsp=700880fdb8 window=[700880fdb8..700900fdb8) max=32\n[unwind] term ml661 #00 pc=71fe838840 rsp=700880fdb8  ucrtbase.dll+0xa8840\n[unwind] term ml662 #00 nv: rbx=1400060a8 rbp=700880fde0 rsi=7008849ed0 rdi=17 r12=700884f4f0 r13=1486091bc r14=700884f4f0 r15=148659000\n[unwind] term ml662   rbx=1400060a8: 00000000 00000000 00000000 00000000 00000000 00000000 01000000 00000000\n[unwind] term ml662   rbp=700880fde0: a0600040 01000000 01000000 00000000 109a0548 01000000 049a0548 01000000\n[unwind] term ml661 #01 pc=1 rsp=700880fdc0  <no module \u2014 STOP>\n[unwind] term ml661 end\n[term-stack] ml660 sp+028:   ? 1400060a0  (exe)+0x60a0\n[term-stack] ml660 sp+140: CALL 1400013ba  (exe)+0x13ba\n[term-stack] ml660 sp+160:   ? 1400060a8  (exe)+0x60a8\n[term-stack] ml660 sp+1c0: CALL 1400013e6  (exe)+0x13e6\n[term-stack] used greg=0x700880fdb8, scanned 512 qwords, 4 code-like\n[Wine ntdll/server] process_exit_wrapper(0)\n[srv-kill] kill_process pid=0020 violent=0 threads: 0024 rev=ml586\n[srv-kill] kill_thread tid=0024 pid=0020 violent=0 rev=ml586\n",
+  "hostRecord": {
+    "launchedAtUTC": "2026-10-01T17:01:48.255730+00:00",
+    "pid": 9958,
+    "device": "BAF81B3E-0311-477E-A0E2-057C31D013BA",
+    "preparation": {
+      "scope": "Compiled physical iPhone probe preparation",
+      "checkedAtUTC": "2026-10-01T17:02:40.688060+00:00",
+      "pageBytes": 16384,
+      "allocationBytes": 134217728,
+      "debuggerInitialZeroWrite": true,
+      "status": "PREPARED_NOT_EXECUTED",
+      "executedCodeSuppliedBy": "compiled app",
+      "wineRequestedPoolBytes": 134217728,
+      "legacyWine128MiBContract": false,
+      "processIdentifier": 9958,
+      "phase": "readyToDetach",
+      "updatedAtUTC": "2026-10-01T17:03:13.325438+00:00",
+      "warmupRetries": 0,
+      "placeholderReleaseRetries": 0,
+      "placeholderReleaseResult": 2,
+      "rxAddress": "0x148000000",
+      "rangeValidatedBeforeZeroing": true,
+      "primedBytes": 134217728
+    },
+    "lldbLog": "Reports/local/wine-probe-lldb.log"
+  }
+}

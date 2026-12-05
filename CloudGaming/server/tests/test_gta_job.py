@@ -164,6 +164,52 @@ class GTAJobTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(self.gateway.stopped)
         self.assertEqual(self.store.host_game(self.host.id, 123, "GTA5").state, "failed")
 
+    async def test_startup_deadline_and_process_observation_survive_worker_handoff(self):
+        # Receipt transport only: no fixture executable or Windows API is run.
+        self.args.startup_timeout = 7
+        captured = []
+        metrics = {"status": "GTA_PRESENTATION_METRICS_ONLY", "processID": 42, "gameplayVerified": False}
+        async def child(*command, **unused):
+            captured.extend(command)
+            output = self.args.output / "launch"
+            output.mkdir()
+            (output / "receipt.json").write_text(json.dumps({
+                "status": "GTA_CAPTURE_COMPLETED_GAMEPLAY_UNVERIFIED", "gameLaunchAttempted": True,
+                "gameProcessObserved": True, "gameProcess": {"processID": 42},
+                "startupWaitSeconds": 3, "gameLeftRunning": True, "launcherLeftRunning": False,
+                "presentationMetrics": metrics, "blockers": []}))
+            process = mock.Mock()
+            process.wait = mock.AsyncMock(return_value=0)
+            return process
+        with mock.patch.object(job.asyncio, "create_subprocess_exec", side_effect=child):
+            self.assertEqual(await self.execute(), 0)
+        self.assertEqual(captured[captured.index("--startup-timeout") + 1], "7")
+        self.assertTrue(self.report["gameProcessObserved"])
+        self.assertEqual(self.report["presentationMetrics"], metrics)
+        self.assertTrue(self.report["gameLeftRunning"])
+        self.assertFalse(self.report["launcherLeftRunning"])
+        self.assertFalse(self.report["gtaGameplay"])
+
+    async def test_launcher_without_game_process_is_not_a_successful_worker_run(self):
+        async def child(*unused, **kwargs):
+            output = self.args.output / "launch"
+            output.mkdir()
+            (output / "receipt.json").write_text(json.dumps({
+                "status": "GTA_PROCESS_NOT_OBSERVED", "gameLaunchAttempted": True,
+                "gameProcessObserved": False, "gameLeftRunning": None, "launcherLeftRunning": False,
+                "blockers": ["PREPARED_GTA_PROCESS_STARTUP_TIMEOUT"]}))
+            process = mock.Mock()
+            process.wait = mock.AsyncMock(return_value=2)
+            return process
+        with mock.patch.object(job.asyncio, "create_subprocess_exec", side_effect=child):
+            self.assertEqual(await self.execute(), 2)
+        self.assertTrue(self.report["gameLaunchAttempted"])
+        self.assertFalse(self.report["gameProcessObserved"])
+        self.assertIsNone(self.report["gameLeftRunning"])
+        self.assertEqual(self.report["status"], "GTA_WORKER_ACCEPTANCE_DID_NOT_PASS")
+        self.assertIn("PREPARED_GTA_PROCESS_STARTUP_TIMEOUT", self.report["blockers"])
+        self.assertFalse(self.report["gtaGameplay"])
+
 
 class WorkerLockTests(unittest.TestCase):
     def test_another_process_is_excluded_and_lock_releases_after_exit(self):

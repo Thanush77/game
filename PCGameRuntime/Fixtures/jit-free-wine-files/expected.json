@@ -1,0 +1,18 @@
+{
+  "sha256": {
+    "file-main.exe": "3a34f7bb6a01059b161ff7bf78856cc11d6d7be384364beafe7d18c2512025ee",
+    "assets/image.dll": "8dad6ec811fc8771d0ef7272a38e8667eb218d66b7dc111c3a6163f65bb094af",
+    "assets/旅行🎮.bin": "15e2b0d3c33891ebb0f1ef609ec419420c20e320ce94c65fbc8c3312448eb225",
+    "assets/sample.bin": "15e2b0d3c33891ebb0f1ef609ec419420c20e320ce94c65fbc8c3312448eb225"
+  },
+  "expectedFileChecks": 63,
+  "expectedSectionChecks": 255,
+  "expectedImageChecks": 511,
+  "gtaVTested": false,
+  "wineInternalInitialization": {
+    "version_init": {
+      "rva": 432736,
+      "ntdllSHA256": "2d80f89a1847ec0e12a5af63ba1129ead52e873c236d9f4c76259ec99a341e9b"
+    }
+  }
+}

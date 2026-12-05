@@ -1,0 +1,11 @@
+{
+  "sha256": {
+    "threads-main.exe": "0353039c82dfdb806d5943b75829feeade76788d77f028eeb28cea006a1128ea",
+    "assets/image.dll": "9d067d70bc965b29bc8af585ee890688080352a3d5784d923cb91aa3b8ae80d4",
+    "assets/thread-tls.dll": "c7ded6ed1975c650f326a492465248cd0acbcc5baaca53a91ee90e4c2e247f17"
+  },
+  "ntdllSHA256": "2d80f89a1847ec0e12a5af63ba1129ead52e873c236d9f4c76259ec99a341e9b",
+  "threadChecks": 63,
+  "scope": "Original Wine dynamic loader, worker threads and synchronization",
+  "gtaVTested": false
+}

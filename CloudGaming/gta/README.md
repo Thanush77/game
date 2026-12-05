@@ -1,6 +1,42 @@
 # GTA-first worker acceptance path
 
-Current scope, 24 October 2026: Cocoon is retired; no paid resources. The
+**Current direction, 29 October 2026:** No paid resources, no further provider/
+third-party-host searches. Owner asks to create HALLOW's own execution engine.
+Preserve the customer flow, Telegram originals and the installed app/data.
+Existing worker instructions are historical preparation; no real GTA120 or
+phone-budget result exists. Continue first-party jsnow code; see
+`Docs/HALLOW-PRODUCT-FLOW.md`. No account/quote/allocation action is pending.
+
+**Historical direction, 29 October 2026:** HALLOW → connect Telegram once → upload
+→ game icon → Play. The owner now delegates CPU/GPU execution location. Telegram
+stores originals/engine/saves; HALLOW online worker executes/encodes; iPhone
+handles media/audio/UI/network/controls. Targets remain actualAAA120/max settings,
+at most10% phoneCPU/GPU and low four-hour heat. Serverless/Cocoon excluded;
+installedHALLOW/accounts/games/saves protected. No game-capable worker is
+configured and noAAA120 result exists. Paid-option quoting permission requested;
+earlier no-paid-resources instruction stays active until explicitly changed.
+Use actual launch/stream path next; no further synthetic sweeps in its place.
+
+Both worker CLIs accept `--target-fps 30|60|90|120` (default 120). PresentMon
+results now report target interval, average-target comparison and intervals
+over budget, while keeping legacy `above60FPS` for old report consumers. An
+average meeting 120 does not prove consistent pacing, genuine gameplay, distinct
+frames shown, stream latency or phone thermals; `gameplayVerified` stays false.
+Actual per-title gameplay and full stream qualification are still required.
+
+The Windows launch path now waits for the prepared `GTA5.exe` before starting
+its observation/capture interval. `--startup-timeout` is 1–900 seconds (default
+180), separate from `--seconds`. A read-only process handle binds the executable
+path and creation time; launcher exit does not end observation of the game.
+PresentMon targets that PID and uses a unique trace-session name. A startup
+timeout, failed capture or CSV without that game's presentations cannot return
+a successful capture. Game and launcher processes are preserved. Linux/Wine
+remains launch-only, with game liveness unknown rather than inferred from the
+launcher. Local handoff/job controls: 34 PASS; native Windows API and actual
+GTA execution remain untested. See
+`Reports/local/hallow-gta-handoff-20261029/RESULTS.md` from the repository root.
+
+Historical scope, 24 October 2026: Cocoon is retired; no paid resources. The
 required execution environment is inside Telegram. These Windows/Linux worker
 scripts remain prepared engineering components; they do not grant that
 environment or supply a Windows/x64 virtual machine inside Serverless. The

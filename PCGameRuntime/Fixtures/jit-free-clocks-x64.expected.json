@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "sha256": "8f7c897706c68ce346df02bfa82450cb428b68fcab30a56925214c597d450ed0",
+  "scope": "Original NT clock calls only; no full Windows runtime or game",
+  "imageBase": 5368709120,
+  "entryRVA": 4096,
+  "imports": {
+    "NtQueryPerformanceCounter": 12384,
+    "NtQuerySystemTime": 12392
+  },
+  "resultRVA": 8192,
+  "resultBytes": 40,
+  "counterCalls": 2,
+  "systemTimeCalls": 2
+}

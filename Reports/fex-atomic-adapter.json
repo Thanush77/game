@@ -1,0 +1,11 @@
+{
+  "scope": "Original FEX atomic adapter tests, not guest execution",
+  "macExecutionPassed": true,
+  "macOutput": "PASS: 8/16/32/64/128-bit atomic operations, failed/successful CAS, contention and release/acquire publication.",
+  "iosCrossCompilePassed": true,
+  "iosArchitecture": "arm64",
+  "unresolvedAtomicLibraryCalls": false,
+  "physicalIPhoneExecuted": false,
+  "adapterSHA256": "38619d330f73503c8e194eb1464d6a64e10f6394b7f027cf25d3763b882ba131",
+  "testSourceSHA256": "6a7b98d437cd9cb12bd249ab4314e6b48057e6ddad3d715ec289a3695859604a"
+}

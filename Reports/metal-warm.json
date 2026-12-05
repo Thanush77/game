@@ -1,0 +1,23 @@
+{
+  "centerRGBA" : [
+    255,
+    0,
+    0,
+    255
+  ],
+  "cornerRGBA" : [
+    0,
+    0,
+    0,
+    255
+  ],
+  "device" : "Intel(R) UHD Graphics 617",
+  "gpuMilliseconds" : 0.08333300138474442,
+  "height" : 64,
+  "passed" : true,
+  "pipelineArchiveHit" : true,
+  "pipelineMilliseconds" : 0.8358980012417305,
+  "scope" : "Native Metal offscreen triangle; no Windows or Direct3D execution",
+  "shaderCompilationMilliseconds" : 1.2163950013928115,
+  "width" : 64
+}

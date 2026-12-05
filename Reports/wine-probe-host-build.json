@@ -1,0 +1,60 @@
+{
+  "checkedAtUTC": "2026-10-01T12:20:57.778945+00:00",
+  "status": "COMPILED_NOT_LINKED_OR_EXECUTED",
+  "scope": "Optional Wine probe host compilation for physical iPhone ARM64",
+  "candidateCommit": "8c050d03f4d89096e1e2e2c8bb44479fffd86619",
+  "sdkVersion": "18.1",
+  "target": "arm64-apple-ios18.0",
+  "compilerVersion": "Apple clang version 16.0.0 (clang-1600.0.26.4)",
+  "warningsAreErrors": true,
+  "linked": false,
+  "installed": false,
+  "executed": false,
+  "requiredRuntimeReport": "Reports/wine-ios-native-link.json",
+  "requiredBundleReport": "Reports/wine-probe-bundle.json",
+  "headers": [
+    {
+      "path": "RuntimeDeviceProbe/WineProbe.h",
+      "sha256": "36c934b79f4d0ecb5bc1a3a59fa322e355a1ccdbfc4c137cde4738c18fdd1682"
+    },
+    {
+      "path": "RuntimeDeviceProbe/ExecutionProbe.h",
+      "sha256": "999dde7e124c510069fa30570784f3dff500312175732132484c9382e5049582"
+    },
+    {
+      "path": "ThirdParty/Compat/WineIOSLifecycle.h",
+      "sha256": "8081b8d1c4c2ae2380028b68f842ed9386d0a4a86a65e2fa6c63a34594cfe23e"
+    },
+    {
+      "path": "ThirdParty/downloads/madeira/app/Madeira/PrefixExtractor.h",
+      "sha256": "5d2be2a6637d3ab28f96bf4d7002a0e8ac6481b4e4ce9bbda5ee718051e589ed"
+    }
+  ],
+  "objects": [
+    {
+      "source": "RuntimeDeviceProbe/WineProbe.m",
+      "sourceSHA256": "886d80e5022828ec69081891d3d303d947ca88373b72a02b2b5188f1283699b2",
+      "object": "ThirdParty/build/wine-probe-host/WineProbe.o",
+      "exitCode": 0,
+      "log": "Reports/local/WineProbe-iphone-compile.log",
+      "objectSHA256": "6852e6f696091fedce95d9d98b4467c93df39d888ed11733baa657c079268132"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/app/Madeira/PrefixExtractor.c",
+      "sourceSHA256": "9b8cf5ce0c11a84acc65b00eee801df6786b09c3644e19024b46835f3f258ce1",
+      "object": "ThirdParty/build/wine-probe-host/PrefixExtractor.o",
+      "exitCode": 0,
+      "log": "Reports/local/PrefixExtractor-iphone-compile.log",
+      "objectSHA256": "7ab833c7beda29b67b0305a923f2ff5de0246465313ee0a6b4611ccde30b034e"
+    }
+  ],
+  "runtimeEntry": "__wine_main",
+  "fixture": "PCGameRuntime/Fixtures/hello-x64.exe",
+  "fixtureSHA256": "b00f9cf21cfeb646000ad55e0e912a80f48bc615315b9f867942c10309403d1e",
+  "launchArguments": [
+    "--run-wine-probe",
+    "--wine-fixture=console"
+  ],
+  "debuggerPreparationBytes": 134217728,
+  "debuggerMustDetachBeforeStart": true
+}

@@ -1,0 +1,88 @@
+Take over the complete HALLOW / JSNOW project, subject to your actual acceptance
+and applicable boundaries. The user has authorized full engineering, repository,
+build and iPhone ownership to transfer from Codex. This is not only a storage/UI
+review. Codex has released its lanes. Historical Codex-only ownership is superseded
+in the current AGENTS.md and coordination document.
+
+Repository root: /Users/syedkhaja/game
+The IDE may open a nested "game 2" reports folder; use the actual root above.
+
+READ IN FULL BEFORE IMPLEMENTATION:
+1. AGENTS.md and CLAUDE.md.
+2. Docs/AGENT-COORDINATION.md, current header and Claude section.
+3. Docs/CLAUDE-HANDOFF-20261124.md -- expanded mission, completed work, exact latest
+   evidence, current limitations, task checklist, source-provenance gap and first
+   session instructions. Do not read only its headings.
+4. Experiments/JSNOW Engine — Invention Plan.pdf -- all ten pages.
+5. Docs/JSNOW-GTA-PREPARATION.md -- current checkpoint and full-pipeline checklist.
+6. Relevant component reports linked from the handover, before changing them.
+
+THE RESULT TO PRESERVE:
+Keep the existing Swift/SwiftUI + native TDLib HALLOW app. User installs it,
+connects Telegram once by phone/code, uploads an owned PC game, gets preparation
+automatically during upload, then taps Play. The real game must be interactive,
+with original rules, physics, controls/audio and persistent saves in Telegram.
+Later sessions should be just Play. GTA V is the current first AAA delivery
+priority; wider modern PC/AAA support is the longer-term scope.
+
+The accepted PDF architecture permits one-time Mac baking, private permanent
+Telegram storage and prepared native JSNOW inside HALLOW on the physical iPhone.
+The Mac is not a live gaming server. Minimize local storage to the signed app/
+runtime and necessary bounded working data. Current caches do not meet app-only
+storage; keep that open instead of claiming it achieved.
+
+Keep the final targets unchanged: maximum-setting PC visual equivalence, 120 FPS,
+at most 10% iPhone CPU/GPU work and sustained comfortable play after five hours.
+These are not measured results yet. All work done by JSNOW counts toward device
+load. Distinguish rendered/generated/presented frames and simulation updates.
+No paid resources, external gaming host, helper app, fake scripted game or
+prerecorded footage may silently replace the goal.
+
+WHERE WE ACTUALLY ARE:
+An existing small-title LibreQuake package has made the private Telegram-to-HALLOW
+native gameplay and cloud-save/restore trip. Short roughly 119.9 presentations/s
+is not AAA/locked-120/10%/five-hour qualification. The current small-title adapter
+uses about 195 MB of local game data plus possible TDLib cache; zero game storage
+is not achieved. General automatic complete-title baking/publication is unfinished.
+
+The latest completed original-GTA startup investigation is:
+Reports/local/jsnow-gta-intake-20261109/gta-observed-field-clear-startup-v1/receipt.json
+It reports 14,504,398,604 native-budget units, zero interpreted units, 33,424 API
+dispatches and CODE_CHANGED at 0x1413a8d70. It gained 11,554 units and 15 dispatches
+against the preceding completed observation. The fifteen new records and final
+transition still need independent review. No complete GTA initialization,
+original GTA frame, iPhone GTA or requested performance/thermal result exists.
+
+THE NEXT WORK:
+First inspect that saved result, its actual code/register/memory/API state and
+existing supported coverage. Do not restart the old incomplete qword replay.
+Implement only the next understood, justified compatibility improvement; use
+source-built owned fixtures with success and rejection cases. Preserve original
+input bytes, explicit unsupported failures, permissions and stale-code guards.
+Then advance the checklist toward actual file-provider/archive integration,
+original resources/shaders/indexed graphics, the first original Mac scene,
+interactive gameplay, correct signed package delivery, HALLOW integration and
+measured iPhone qualification. Reuse unchanged tested components and objects.
+
+The GTA archive's authenticity and identity with today's Telegram upload remain
+unverified. Do not certify it or bypass DRM, anti-cheat, iOS security or remote
+service permissions. Identify specific missing evidence separately from our own
+independent runtime/fixture implementation. This briefing does not override your
+safeguards or hide the overall project goal.
+
+WORK DISCIPLINE:
+Check live processes and Reports/local/wine-pipeline.log before one heavy build
+or iPhone operation; there is only one lane of each on this 2-core/8 GB Mac.
+Preserve unrelated edits, original game/account/save data and failed receipts.
+Every task must name the gameplay/delivery gate it advances and its acceptance
+evidence. A component check or increasing instruction count is not gameplay.
+Keep the current checklist updated and recheck relevant PDF pages at milestones.
+Request USB only when a real device step requires it. Do not repeat long tests
+or change the execution architecture just to appear to make progress.
+
+START BY REPLYING:
+1. Whether you accept the full scope, or the precise scope you cannot accept.
+2. Your understanding of the unchanged result and actual present limitations.
+3. Your next concrete task, how it leads toward GTA gameplay, and its completion
+   evidence. If accepting, record acceptance and proceed without asking the user
+   to repeat the mission. Do not promise a completion date unsupported by evidence.

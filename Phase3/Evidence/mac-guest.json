@@ -1,0 +1,23 @@
+{
+  "baselinePackets" : 1800,
+  "capsuleBytes" : 420,
+  "capsuleSHA256" : "f73e4a4c3b42745063a22efb0512bb83fd199c946a712e447cc7b5d0cee8ecac",
+  "coalescedPackets" : 120,
+  "energyReductionMeasured" : false,
+  "executionHost" : "Mac CPU (this process); not Telegram",
+  "gtaGameplay" : false,
+  "guest" : "original halo-tiny-vm ISA; not Windows\/x64\/AAA",
+  "guestFrames" : 3000,
+  "guestInstructions" : 36000,
+  "guestSoftwareFrameMeanMs" : 0.073623877998519077,
+  "inputChangesPreserved" : true,
+  "inputTraceClass" : "synthetic 60-second idle\/hold\/release at 30Hz",
+  "jitRequired" : false,
+  "maxHeartbeatGapSeconds" : 0.5,
+  "packetReductionFraction" : 0.93333333333333335,
+  "physicalVideoFramesMeasured" : false,
+  "pixelSHA256" : "791e3f0204435c390a21472b5fe136ecfe4408d1432f6608a7a8ebbceca11c24",
+  "schema" : "halo.phase3.benchmark\/1",
+  "suppressedPackets" : 1680,
+  "wallSeconds" : 0.2208716339955572
+}

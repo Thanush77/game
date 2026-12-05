@@ -1,0 +1,11 @@
+{
+  "scope": "Original Windows process/NLS/heap workload only",
+  "sha256": {
+    "kernel32.dll": "9945c365c703447cc283dc35afe9ae16bec80d67862f1368c984282e664519b5",
+    "kernelbase.dll": "acb4bdc3f3c66c1649499d266aab0999feb90c19bc0b828287815d5bceebc129",
+    "process-main.exe": "cb7f625faebcedbd04b1294d44bd80c9a18b27b602a788e490a137baaeb61d92",
+    "ntdll.dll": "2d80f89a1847ec0e12a5af63ba1129ead52e873c236d9f4c76259ec99a341e9b"
+  },
+  "expectedProcessChecks": 31,
+  "gtaVTested": false
+}

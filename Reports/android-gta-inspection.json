@@ -1,0 +1,113 @@
+{
+  "date": "2026-09-27",
+  "scope": "Read-only USB MTP inspection of GTA matches in Android Download",
+  "deviceModified": false,
+  "gameExecuted": false,
+  "fullArchiveIntegrityVerified": false,
+  "matches": [
+    {
+      "path": "Download/Grand Theft Auto V [DODI Repack]",
+      "type": "folder",
+      "visibleChildren": [
+        {
+          "name": "data1.doi",
+          "bytes": 30534330031
+        }
+      ],
+      "installedGameRoot": false
+    },
+    {
+      "path": "Download/GTA-V-SteamRIP.com.rar",
+      "type": "RAR5 archive",
+      "bytes": 127267058000,
+      "cachedHeaders": 219,
+      "indexMayBePartial": true,
+      "indexedUnpackedBytes": 127894624532
+    }
+  ],
+  "executable": {
+    "entry": "Grand Theft Auto V/GTA5.exe",
+    "bytes": 49183352,
+    "sha256": "17e47c790251572a4a19fe4130bb656b8c34d8eb597556193eb2e4aac9246727",
+    "archiveOffset": 58313618,
+    "actualHeaderMatchesQuickOpen": true,
+    "crc32Verified": true,
+    "executed": false,
+    "extractor": "bsdtar 3.8.1 - libarchive 3.8.1 zlib/1.2.12 liblzma/5.8.1 bz2lib/1.0.8 liblz4/1.10.0 libzstd/1.5.7 expat/expat_2.7.3 CommonCrypto/system libb2/system",
+    "embeddedVersion": "1.0.3751.0",
+    "architecture": "x86-64",
+    "format": "PE32+",
+    "subsystem": 2,
+    "hasTLS": true,
+    "hasRelocations": true,
+    "imageBytes": 67086336,
+    "sectionCount": 11,
+    "staticImportCount": 447,
+    "libraryCounts": {
+      "advapi32.dll": 6,
+      "bcrypt.dll": 20,
+      "bink2w64.dll": 23,
+      "crypt32.dll": 4,
+      "d3d9.dll": 2,
+      "d3dcompiler_43.dll": 1,
+      "dinput8.dll": 1,
+      "dsound.dll": 5,
+      "gdi32.dll": 5,
+      "gfsdk_shadowlib.win64.dll": 10,
+      "gfsdk_txaa_alpharesolve.win64.dll": 2,
+      "imm32.dll": 7,
+      "iphlpapi.dll": 4,
+      "kernel32.dll": 188,
+      "mf.dll": 7,
+      "mfplat.dll": 10,
+      "mfreadwrite.dll": 2,
+      "msdmo.dll": 1,
+      "ole32.dll": 9,
+      "oleaut32.dll": 6,
+      "propsys.dll": 6,
+      "psapi.dll": 3,
+      "rpcrt4.dll": 1,
+      "shell32.dll": 6,
+      "shlwapi.dll": 1,
+      "user32.dll": 58,
+      "version.dll": 6,
+      "wininet.dll": 11,
+      "winmm.dll": 3,
+      "wintrust.dll": 4,
+      "ws2_32.dll": 31,
+      "wtsapi32.dll": 2,
+      "xinput1_4.dll": 2
+    },
+    "authenticityVerified": false
+  },
+  "archiveEvidence": {
+    "common.rpf": true,
+    "updateEntries": 97,
+    "x64Entries": 57
+  },
+  "graphicsAndInputStringHints": [
+    "CreateDXGIFactory",
+    "D3D10_1.DLL",
+    "D3D11.DLL",
+    "D3D11CreateDevice",
+    "D3D11CreateDeviceAndSwapChain",
+    "D3D9.DLL",
+    "D3DCOMPILER_43.dll",
+    "XINPUT1_4.dll",
+    "d3d12.dll",
+    "d3d9.dll",
+    "dxgi.dll"
+  ],
+  "hintCaveat": "Embedded strings and imported library names do not prove which renderer is selected at runtime.",
+  "runtimeReady": false,
+  "requiredWork": [
+    "x86-64 execution integrated and validated on ARM64 iPhone",
+    "Windows compatibility, DLL loading, TLS, threads and exception handling",
+    "Windows graphics translation into Metal",
+    "Windows audio and Media Foundation",
+    "DirectInput/XInput integration and supported launcher/authentication",
+    "Physical-device performance and complete game-data validation"
+  ],
+  "transferBytes": 43855533,
+  "transferCaveat": "Raw bytes requested from the archive; excludes USB protocol and directory metadata overhead."
+}

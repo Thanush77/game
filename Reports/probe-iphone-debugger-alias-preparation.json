@@ -1,0 +1,10 @@
+{
+  "scope": "Compiled physical iPhone alias probe preparation",
+  "checkedAtUTC": "2026-09-28T17:04:13.600582+00:00",
+  "pageBytes": 16384,
+  "debuggerInitialZeroWrite": true,
+  "status": "PREPARED_NOT_EXECUTED",
+  "executedCodeSuppliedBy": "compiled app",
+  "releasedByDebuggerAfterResult": true,
+  "releaseEvidence": "Reports/local/compiled-alias-session.log"
+}

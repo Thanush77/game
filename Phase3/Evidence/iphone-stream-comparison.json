@@ -1,0 +1,15 @@
+{
+  "environment": "physical iPhone, Wi-Fi LAN, development Mac worker, original Arena",
+  "baselinePackets": 1196,
+  "adaptivePackets": 80,
+  "packetReductionFraction": 0.9331103678929766,
+  "baselineDecodedFrames": 2286,
+  "adaptiveDecodedFrames": 1955,
+  "baselineSampleDecodeCadenceHz": 57.737883425812704,
+  "adaptiveSampleDecodeCadenceHz": 50.56822595247468,
+  "totalPixelWitnessVerifiedFrames": 4241,
+  "allWitnessesMatched": true,
+  "physicalDisplayFPSMeasured": false,
+  "phoneEnergySavingsMeasured": false,
+  "gtaGameplay": false
+}

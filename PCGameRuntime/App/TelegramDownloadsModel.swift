@@ -17,7 +17,10 @@ import RuntimeCore
         var file: TelegramFileState
         var localURL: URL?
     }
-    @Published private(set) var authorization: Authorization = .disconnected
+    @Published private(set) var authorization: Authorization = .disconnected {
+        didSet { if authorization != oldValue { accountEpoch &+= 1 } }
+    }
+    private(set) var accountEpoch: UInt64 = 0
     @Published private(set) var documents: [Document] = []
     @Published private(set) var error: String?
     @Published private(set) var requestPending = false
@@ -40,6 +43,7 @@ import RuntimeCore
     private var key: Data?
     private var parametersSent = false
     private var rangeFile: Int32?
+    private var rangeDownloadStarted = false
     private var connectionPhase = "unknown"
     private var failedRequest: String?
     private var failedRequestCode: Int?
@@ -206,28 +210,32 @@ import RuntimeCore
         send(authenticated ? "logOut" : "close", tag: authenticated ? "logout" : "close")
     }
 
-    func downloadRange(fileID: Int32, offset: Int64, length: Int64) async throws {
-        guard authorization == .ready, fileID > 0, length > 0,
-              length <= TelegramRangeReader.maximumReadBytes, offset >= 0,
-              offset <= 9_007_199_254_740_991 - length,
+    func beginRange(fileID: Int32) async throws {
+        guard authorization == .ready, fileID > 0,
               !pendingDownloads.contains(fileID),
               documents.first(where: { $0.id == fileID })?.file.downloadActive != true,
               rangeFile == nil else { throw RangeError.unavailable }
         rangeFile = fileID
-        do {
-            _ = try await request("downloadFile", ["file_id": fileID, "priority": 32,
-                "offset": offset, "limit": length, "synchronous": true])
-        } catch { rangeFile = nil; throw error }
+        rangeDownloadStarted = false
+    }
+
+    func downloadRange(fileID: Int32, offset: Int64, length: Int64) async throws {
+        guard authorization == .ready, rangeFile == fileID, length > 0,
+              length <= TelegramRangeReader.maximumReadBytes, offset >= 0,
+              offset <= 9_007_199_254_740_991 - length else { throw RangeError.unavailable }
+        // Retain the lease until finishRange, including when this request fails
+        // or is cancelled: cleanup still needs to stop the started transfer.
+        rangeDownloadStarted = true
+        _ = try await request("downloadFile", ["file_id": fileID, "priority": 32,
+            "offset": offset, "limit": length, "synchronous": true])
     }
 
     func downloadedPrefix(fileID: Int32, offset: Int64) async throws -> Int64 {
-        do {
-            guard authorization == .ready, rangeFile == fileID else { throw RangeError.unavailable }
-            let reply = try await request("getFileDownloadedPrefixSize", ["file_id": fileID, "offset": offset])
-            guard reply["@type"] as? String == "fileDownloadedPrefixSize",
-                  let size = TelegramFileState.integer(reply["size"]), size >= 0 else { throw RangeError.invalidResponse }
-            return size
-        } catch { rangeFile = nil; throw error }
+        guard authorization == .ready, rangeFile == fileID else { throw RangeError.unavailable }
+        let reply = try await request("getFileDownloadedPrefixSize", ["file_id": fileID, "offset": offset])
+        guard reply["@type"] as? String == "fileDownloadedPrefixSize",
+              let size = TelegramFileState.integer(reply["size"]), size >= 0 else { throw RangeError.invalidResponse }
+        return size
     }
 
     func readDownloadedRange(fileID: Int32, offset: Int64, length: Int64) async throws -> Data {
@@ -242,8 +250,10 @@ import RuntimeCore
 
     func finishRange(fileID: Int32) async {
         guard rangeFile == fileID else { return }
+        let cancelTransfer = rangeDownloadStarted
         rangeFile = nil
-        if client > 0, authorization == .ready {
+        rangeDownloadStarted = false
+        if cancelTransfer, client > 0, authorization == .ready {
             send("cancelDownloadFile", ["file_id": fileID, "only_if_pending": false], tag: "range-release")
         }
     }
@@ -273,7 +283,6 @@ import RuntimeCore
             Task { @MainActor [weak self] in
                 guard let pending = self?.requests.removeValue(forKey: token) else { return }
                 pending.timeout.cancel(); pending.completion?(.failure(CancellationError()))
-                self?.rangeFile = nil
             }
         }
     }
@@ -288,7 +297,7 @@ import RuntimeCore
             do { try await Task.sleep(for: .seconds(60)) } catch { return }
             guard let self, let request = self.requests.removeValue(forKey: token) else { return }
             if let completion = request.completion {
-                self.rangeFile = nil; completion(.failure(RangeError.unavailable)); return
+                completion(.failure(RangeError.unavailable)); return
             }
             if request.tag == "auth" { self.requestPending = false }
             if request.tag == "history" { self.loadingFiles = false }
@@ -319,7 +328,6 @@ import RuntimeCore
         if tag == "range-release" { return }
         if let completion = request?.completion {
             if type == "error" {
-                rangeFile = nil
                 completion(.failure(TelegramRequestError(code: Int(TelegramFileState.integer(object["code"]) ?? 0),
                                                          message: object["message"] as? String ?? "")))
             }
@@ -401,6 +409,7 @@ import RuntimeCore
                 request.timeout.cancel(); request.completion?(.failure(RangeError.unavailable))
             }
             rangeFile = nil
+            rangeDownloadStarted = false
             client = 0; parametersSent = false; key = nil; requests = [:]; documents = []; pendingDownloads = []
             me = 0; savedChat = 0; lastMessage = 0; accountName = ""; loadingFiles = false; hasMore = false
             authorization = .disconnected

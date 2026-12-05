@@ -1,0 +1,360 @@
+#!/usr/bin/env python3
+"""Replay original entry with the prepared insertion routines; keep live byte guards.
+
+Optional local diagnostics run after the final guest stop, never as a game
+command channel. The original global execution/deadline bounds are retained.
+"""
+import argparse
+from datetime import datetime, timezone
+import json
+import os
+from pathlib import Path
+import signal
+import struct
+import subprocess
+import time
+
+import check_jsnow_constructor_batch_model as core
+from replay_jsnow_initializer_followup import compare_prefix
+from check_jsnow_initializer_followup_api_tail import records as compare_tail
+
+ROOT, BASE, read, sha = core.ROOT, core.BASE, core.read, core.sha
+PRIOR = BASE/'gta-conditional-lock-startup-v2'
+RUN_SOURCE = PRIOR
+FOLDER = BASE/'gta-hash-insert-code-v3'
+BUILD = BASE/'gta-object-reset-startup-v1'
+
+
+def stamp():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', type=Path, required=True)
+    args = parser.parse_args()
+    before = read(PRIOR/'receipt.json')
+    core.verify_files(PRIOR, before)
+    assert before['status'] == 'ORIGINAL_GTA_CONDITIONAL_LOCK_CONTINUATION_OBSERVED_NOT_GAMEPLAY'
+    assert before['stage']=='complete' and before['comparison']['all31864PriorAPIRecordsCompared']
+    assert before['previousStartupReceiptSHA256']==sha(BASE/'gta-empty-format-startup-v1/receipt.json')
+    assert before['result']['status'] == 10 and before['result']['resumeAddress'] == '0x1405e797c'
+    assert (before['instructionCeiling'], before['nativeWallSeconds'], before['processDeadlineSeconds'],
+            before['targetFollowupInstructions']) == (18000000000, 1485, 1500, 4000000)
+    recipe = read(FOLDER/'receipt.json')
+    core.verify_files(FOLDER, recipe)
+    assert recipe['status'] == 'REACHED_CURRENT_INSERTION_HELPERS_WITH_CHECKED_DIV32_PREPARED_NOT_EXECUTED'
+    qp = BASE/'hash-insert-qualified-v1/receipt.json'
+    qualification = read(qp)
+    core.verify_files(qp.parent, qualification)
+    assert qualification['preparationReceiptSHA256'] == sha(FOLDER/'receipt.json')
+    assert qualification['status'] == 'CURRENT_INSERTION_GUARDS_ROUTING_ORIGINAL_SELECTOR_AND_ARM64_COMPILE_QUALIFIED_NOT_GAMEPLAY'
+    hp = BASE/'post-stop-host-qualified-v2/receipt.json'
+    host_proof = read(hp)
+    core.verify_files(hp.parent, host_proof)
+    assert host_proof['status'] == 'OPTIONAL_ACTUAL_HOST_WITH_OWNED_PE_DEFAULT_ARGV_READ_EOF_AND_PUBLIC_STATE_QUALIFIED_NOT_GAMEPLAY'
+    tail_path = BASE/'header-initializer-api-tail-qualified-v1.json'
+    tail = read(tail_path)
+    core.verify_files(tail_path.parent, tail)
+    assert tail['captureReceiptSHA256'] == sha(BASE/'gta-header-initializer-startup-v1/receipt.json')
+    known_path = BASE/'settings-tail-api-tail-qualified-v1.json'
+    known_tail = read(known_path)
+    core.verify_files(BASE, known_tail)
+    assert known_tail['status'] == 'ACTUAL_NEW_KNOWN_API_CONTRACTS_AND_IMPORT_TARGETS_AUDITED_NOT_GAMEPLAY'
+    assert known_tail['captureReceiptSHA256'] == sha(BASE/'gta-settings-tail-startup-v1/receipt.json')
+    assert known_tail['records'] == 390
+    current_known_path = BASE/'word-initializer-api-tail-qualified-v1.json'
+    current_known_tail = read(current_known_path)
+    core.verify_files(BASE, current_known_tail)
+    assert current_known_tail['status'] == 'ACTUAL_NEW_KNOWN_API_CONTRACTS_AND_IMPORT_TARGETS_AUDITED_NOT_GAMEPLAY'
+    assert current_known_tail['captureReceiptSHA256'] == sha(BASE/'gta-word-initializer-startup-v1/receipt.json')
+    assert current_known_tail['records'] == 417
+    extended_tail_path=BASE/'empty-format-api-tail-qualified-v2.json'
+    extended_tail=read(extended_tail_path)
+    core.verify_files(BASE,extended_tail)
+    assert extended_tail['captureReceiptSHA256']==sha(BASE/'gta-empty-format-startup-v1/receipt.json')
+    assert before['extended180TailQualificationSHA256']==sha(extended_tail_path)
+    assert extended_tail['status']=='EMPTY_FORMAT_180_ACTUAL_API_RECORDS_FLS_LIFETIME_AND_LAST_ERROR_AUDITED_NOT_GAMEPLAY'
+    assert extended_tail['proof']['records']==180
+    from check_jsnow_empty_format_api_tail import records as compare180
+    lock_tail_path=BASE/'conditional-lock-api-tail-qualified-v1.json'
+    lock_tail=read(lock_tail_path);core.verify_files(BASE,lock_tail)
+    assert lock_tail['captureReceiptSHA256']==sha(PRIOR/'receipt.json') and lock_tail['records']==3
+    assert lock_tail['status']=='ACTUAL_NEW_KNOWN_API_CONTRACTS_AND_IMPORT_TARGETS_AUDITED_NOT_GAMEPLAY'
+    from jsnow_post_stop_host import harness, original_harness, REQUIRED_HEADERS, FLAG
+    from jsnow_post_stop_requests import validate_requests, TITLE_IMAGE_BASE, TITLE_IMAGE_BYTES
+    from jsnow_startup_input_requests import plan
+    requests_proof_path = BASE/'startup-input-request-plan-qualified-v1.json'
+    requests_proof = read(requests_proof_path)
+    assert requests_proof['status'] == 'RETAINED_BOUNDED_PLANNER_PLUS_ORIGINAL_RIP_INPUT_CANDIDATES_QUALIFIED_NOT_GAMEPLAY'
+    assert requests_proof['captureReceiptSHA256'] == sha(BASE/'gta-record-array-startup-v1/receipt.json')
+    for name, digest in requests_proof['sourceSHA256'].items():
+        assert sha(ROOT/name) == digest
+    candidate = harness(original_harness())
+    assert candidate == (RUN_SOURCE/'OwnedStartupConsumer.c').read_text()
+    # The integration qualification must bind these exact source bytes.
+    import hashlib
+    assert hashlib.sha256(candidate.encode()).hexdigest() == host_proof['derivedHarnessSHA256']
+    manifest = read(FOLDER/'prepared/manifest.json')
+    prior_manifest = read(BASE/'gta-conditional-lock-code-v1/prepared/manifest.json')
+    assert sha(FOLDER/'prepared/manifest.json') == recipe['manifestSHA256']
+    assert manifest['imageBytes'] == TITLE_IMAGE_BYTES
+    original_path = Path(before['localInputBinding']['files'][0]['localPreparationFile'])
+    with original_path.open('rb') as source:
+        source.seek(0x3c)
+        pe_offset = struct.unpack('<I', source.read(4))[0]
+        source.seek(pe_offset+24)
+        assert source.read(2) == b'\x0b\x02'
+        source.seek(pe_offset+48)
+        assert struct.unpack('<Q', source.read(8))[0] == TITLE_IMAGE_BASE
+    busy = {'clang', 'clang++', 'ld', 'make', 'cmake', 'xcodebuild', 'swiftc', 'swift-frontend', 'owned-startup'}
+    assert not any(Path(name.strip()).name in busy for name in subprocess.check_output(['ps', '-Ao', 'comm='], text=True).splitlines())
+    out = args.output.resolve()
+    out.relative_to(BASE)
+    out.mkdir(exist_ok=False)
+    excluded = {'result', 'comparison', 'artifactSHA256', 'failure', 'additionalBackendRecords',
+                'builtTranslationObjectsSHA256', 'reusedTranslationObjectsSHA256', 'commands',
+                'nativeBudgetDelta', 'apiDispatchDelta', 'priorTwoMillionCPUCheckpointCompared',
+                'interruptedReceiptPath','interruptedReceiptSHA256','interruptedReceiptPreserved',
+                'interruptedArtifactsSHA256','originalProcessExitStatusKnown','originalObserverElapsedSecondsKnown',
+                'originalObserverFinalizationCompleted','recordedChildClosureValidated','reconciledUTC',
+                'knownTailProof','knownTailRejectedControls'}
+    report = {key:value for key, value in before.items() if key not in excluded and not key.endswith('ElapsedSeconds')}
+    sources = ('Scripts/replay_jsnow_hash_insert.py', 'Scripts/jsnow_startup_input_requests.py', 'Scripts/jsnow_post_stop_host.py',
+               'Scripts/jsnow_post_stop_requests.py', 'Scripts/check_jsnow_initializer_followup_api_tail.py', 'Scripts/check_jsnow_field_reset_api_tail.py','Scripts/check_jsnow_record_array_api_tail.py','Scripts/audit_jsnow_known_api_tail.py','Scripts/check_jsnow_empty_format_api_tail.py')
+    report.update(status='BUILDING_ORIGINAL_GTA_INSERTION_CONTINUATION', startedUTC=stamp(), finishedUTC=None,
+        previousStartupReceiptSHA256=sha(PRIOR/'receipt.json'), preparedReceiptSHA256=sha(FOLDER/'receipt.json'),
+        manifestSHA256=sha(FOLDER/'prepared/manifest.json'), insertionQualificationSHA256=sha(qp),
+        optionalPostStopHostQualificationSHA256=sha(hp), apiTailQualificationSHA256=sha(tail_path),
+        postStopRequestPlanQualificationSHA256=sha(requests_proof_path), known390TailQualificationSHA256=sha(known_path), known417TailQualificationSHA256=sha(current_known_path), extended180TailQualificationSHA256=sha(extended_tail_path),
+        sourceSHA256={**before['sourceSHA256'], **{name:sha(ROOT/name) for name in sources}},
+        commands=[], executedCommands=[], reusedCommandProvenance=before['commands'],
+        builtTranslationObjectsSHA256={}, reusedTranslationObjectsSHA256={},
+        harnessUnchanged=True, harnessUnchangedFromPrevious=True, harnessChange=None,
+        guestExecutionCoverageChanged=True, preparedCodeChanged=True, originalEntryRestarted=True,
+        originalGuestInstructionsSkipped=0, guestCheckpointRestored=False, compiledRuntimeChanged=False,
+        activeRuntimeChanged=False, originalGamePatched=False, liveByteGuardsRequired=True,
+        actualCompiledSourceRoot=str(BUILD/'sources'), optionalPostStopReads=True,
+        startupComplete=False, graphicsInitialized=False, gameFrameProduced=False, gameplayQualified=False,
+        phoneUsed=False, fps120Qualified=False, phone10PercentQualified=False, fiveHourHeatQualified=False,
+        additionalNativeExecutionObserved=False, newExecutionProgress=False,
+        sameStopEvidenceAcquisitionOnly=False,
+        observationLimitsUnchangedFromPrevious=True,
+        hostNativeBoundsUnchanged=True, nativeCeilingAndDeadlinesUnchanged=True,
+        unknownDirectCalleesImplemented=False, ownedResultsNotSubstitutedIntoGame=True,
+        actualCriticalSectionBackendUnchanged=True, importModelsLinkedIntoGame=False, calleeModelsLinkedIntoGame=False)
+    lane = ROOT/'Reports/local/wine-pipeline.log'
+    awake = None
+    process = None
+    def store():
+        (out/'receipt.json').write_text(json.dumps(report, indent=2)+'\n')
+    def run(command, label, timeout):
+        command = list(map(str, command))
+        report['commands'].append(command)
+        report['executedCommands'].append(command)
+        report['stage'] = label
+        store()
+        started = time.monotonic()
+        with (out/(label+'.stdout')).open('w') as stdout, (out/(label+'.stderr')).open('w') as stderr:
+            subprocess.run(command, cwd=ROOT, stdout=stdout, stderr=stderr, check=True, timeout=timeout)
+        report[label+'ElapsedSeconds'] = time.monotonic()-started
+    with lane.open('a') as stream:
+        stream.write('\nJSNOW INSERTION sole build/run lane '+out.name+'\n')
+    try:
+        power = subprocess.check_output(['pmset', '-g', 'batt'], text=True)
+        report['hostPowerSourceObservation'] = power
+        hold = ['/usr/bin/caffeinate', '-d', '-i', *(['-s'] if 'AC Power' in power else []), '-w', str(os.getpid())]
+        awake = subprocess.Popen(hold, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        report['hostPowerAssertionCommand'] = hold
+        host = out/'OwnedStartupConsumer.c'
+        host.write_text(candidate)
+        report['harnessSHA256'] = sha(host)
+        for name in REQUIRED_HEADERS:
+            target = out/'sources'/name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes((ROOT/name).read_bytes())
+        # Retain the already qualified four-million diagnostic policy verbatim.
+        stage_header = 'Tests/PreparedStartupRngWindow.h'
+        stage = out/'sources'/stage_header
+        stage.write_bytes((RUN_SOURCE/'sources'/stage_header).read_bytes())
+        cache = {Path(name).stem:(Path(name), digest) for name, digest in
+                 {**before['builtTranslationObjectsSHA256'], **before['reusedTranslationObjectsSHA256']}.items()}
+        objects = []
+        flags = ['-std=c11', '-O3', '-flto=thin', '-Wall', '-Wextra', '-Werror',
+                 '-I', BUILD/'sources/jsnow/Windows', '-I', BUILD/'sources/Tests']
+        for name, digest in manifest['translationUnits'].items():
+            source = FOLDER/'prepared'/name
+            assert sha(source) == digest
+            cached = cache.get(source.stem)
+            if cached and prior_manifest['translationUnits'].get(name) == digest:
+                path, expected = cached
+                assert sha(path) == expected
+                report['reusedTranslationObjectsSHA256'][str(path)] = expected
+            else:
+                path = out/(source.stem+'.o')
+                options = flags if name == 'PreparedEntry.c' else [arg for arg in flags if arg != '-flto=thin']
+                run(['xcrun', 'clang', *options, '-Djn_prepared_budget=jn_startup_observed_budget',
+                     '-c', source, '-o', path], source.stem+'-build', 180)
+                report['builtTranslationObjectsSHA256'][str(path)] = sha(path)
+            objects.append(path)
+        old_command = next(c for c in before['commands'] if '-o' in c and Path(c[c.index('-o')+1]).name=='owned-startup')
+        old_objects = {str(value[0]) for value in cache.values()}
+        link_cache=ROOT/'Reports/local/jsnow-thinlto-cache'
+        link_cache.mkdir(mode=0o700,exist_ok=True)
+        report['incrementalLinkCache']={'path':str(link_cache),'previousLinkSeconds':before['host-buildElapsedSeconds'],'gameBehaviorChanged':False}
+        command, inserted = [], False
+        for arg in old_command:
+            if arg in old_objects:
+                if not inserted:
+                    command.extend(map(str, objects))
+                    inserted = True
+                continue
+            if arg == str(RUN_SOURCE/'OwnedStartupConsumer.c'):
+                arg = str(host)
+            if arg == str(RUN_SOURCE/'sources/Tests'):
+                arg = str(out/'sources/Tests')
+            command.append(arg)
+        assert inserted
+        command[2:2] = ['-I', str(out)]
+        command[2:2] = ['-Wl,-cache_path_lto,'+str(link_cache),'-Wl,-max_relative_cache_size_lto,10']
+        command[command.index('-o')+1] = str(out/'owned-startup')
+        assert sha(before['backendObjectPath']) == before['backendObjectSHA256']
+        run(command, 'host-build', report['hostBuildDeadlineSeconds'])
+        report['hostSHA256'] = sha(out/'owned-startup')
+        command = list(before['commands'][-1])
+        assert Path(command[0]).name == 'caffeinate'
+        command[2] = str(out/'owned-startup')
+        assert command[-1] == FLAG
+        report['commands'].append(command)
+        report['executedCommands'].append(command)
+        report['status'] = 'RUNNING_ORIGINAL_GTA_INSERTION_CONTINUATION'
+        report['stage'] = 'reentry'
+        store()
+        started = time.monotonic()
+        # Keep stdout a regular file: the child flushes its main JSON before
+        # the bounded read window. Parent sends only locally justified READs.
+        host_output = out/'host.stdout'
+        with host_output.open('wb') as stdout, (out/'reentry.stderr').open('wb') as stderr:
+            process = subprocess.Popen(command, cwd=ROOT, stdin=subprocess.PIPE, stdout=stdout, stderr=stderr,
+                                       start_new_session=True)
+            buffer = bytearray()
+            main_line = None
+            sent = False
+            with host_output.open('rb') as published:
+                while True:
+                    if time.monotonic()-started > report['processDeadlineSeconds']:
+                        raise subprocess.TimeoutExpired(command, report['processDeadlineSeconds'])
+                    block = published.read(1048576)
+                    if block:
+                        buffer.extend(block)
+                        if len(buffer) > 67108864:
+                            raise ValueError('Bounded main observation exceeds64MiB')
+                        if not sent and b'\n' in buffer:
+                            boundary = buffer.index(b'\n')+1
+                            main_line = bytes(buffer[:boundary])
+                            raw = json.loads(main_line)
+                            # Preserve the actual stop even if acquisition
+                            # planning rejects a boundary outside its profile.
+                            (out/'reentry.stdout').write_bytes(main_line)
+                            report['result'] = raw
+                            report['stage'] = 'guest-stopped-post-stop-diagnostics'
+                            store()
+                            try:
+                                acquisition = plan(raw)
+                            except ValueError as error:
+                                acquisition = dict(status='POST_STOP_REQUEST_PLAN_REJECTED_NO_READS_SENT',
+                                                   requests=[], error=str(error))
+                            validate_requests(acquisition['requests'])
+                            (out/'post-stop-request-plan.json').write_text(json.dumps(acquisition, indent=2)+'\n')
+                            lines = ''.join('READ '+hex(item['address'])+' '+str(item['bytes'])+'\n'
+                                            for item in acquisition['requests'])
+                            process.stdin.write(lines.encode())
+                            process.stdin.close()
+                            sent = True
+                    elif process.poll() is not None:
+                        break
+                    else:
+                        time.sleep(0.1)
+            assert process.wait(timeout=5) == 0
+        report['reentryElapsedSeconds'] = time.monotonic()-started
+        assert sent and main_line is not None
+        (out/'reentry.stdout').write_bytes(main_line)
+        raw = json.loads(main_line)
+        trailing = bytes(buffer[len(main_line):])
+        (out/'post-stop-responses.jsonl').write_bytes(trailing)
+        responses = [json.loads(line) for line in trailing.splitlines()]
+        assert responses and responses[-1]['postStopReadsClosure']
+        closure = responses[-1]
+        assert closure['closed'] and closure['pumpStatus'] == 0
+        assert closure['cpuResultAndSnapshotUnchanged'] and not closure['guestExecutionResumed']
+        requests = acquisition['requests']
+        reads = [record for record in responses if record.get('accepted')]
+        assert len(reads) == len(requests) == closure['requests']
+        for sequence, (request, response) in enumerate(zip(requests, reads, strict=True), 1):
+            assert response['sequence'] == sequence
+            for name in ('first', 'second'):
+                assert response[name]['address'] == hex(request['address'])
+                assert response[name]['bytes'] == request['bytes']
+        report['postStopReads'] = dict(planSHA256=sha(out/'post-stop-request-plan.json'), closure=closure,
+            matchedReadableRanges=sum(record['matchedReadableCopies'] for record in reads),
+            responseSHA256=sha(out/'post-stop-responses.jsonl'), actualGuestStateResumed=False)
+        report['result'] = raw
+        assert not raw['interpreterInstructions'] and not raw['apiTraceTruncated']
+        assert raw['followupInstructionLimit'] == 4000000 and raw['instructionCeiling'] == 18000000000
+        assert not raw['observationWallLimitReached']
+        from check_jsnow_record_array_api_tail import records as compare593
+        from check_jsnow_field_reset_api_tail import records as compare56
+        from audit_jsnow_known_api_tail import model
+        _,compare7=model(30556,tail['functionCounts'])
+        _,compare314=model(30563,read(BASE/'gta-extended-header-reconciled-v1/receipt.json')['knownTailProof']['functionCounts'])
+        _,compare390=model(30877,known_tail['functionCounts'])
+        _,compare417=model(31267,current_known_tail['functionCounts'])
+        _,compare3=model(31864,lock_tail['functionCounts'])
+        before_raw=before['result']
+        prefix=lambda value,count:dict(value,apiTrace=value['apiTrace'][:count])
+        report['comparison'] = dict(earlier29654=compare_prefix(before_raw, raw, manifest),
+            next253=compare_tail(prefix(before_raw,29907),prefix(raw,29907),manifest),
+            next56=compare56(prefix(before_raw,29963),prefix(raw,29963),manifest),
+            next593=compare593(prefix(before_raw,30556),prefix(raw,30556),manifest),
+            next7=compare7(prefix(before_raw,30563),prefix(raw,30563),manifest),
+            next314=compare314(prefix(before_raw,30877),prefix(raw,30877),manifest),
+            next390=compare390(prefix(before_raw,31267),prefix(raw,31267),manifest),
+            next417=compare417(prefix(before_raw,31684),prefix(raw,31684),manifest),
+            all30877PriorAPIRecordsCompared=True,all31267PriorAPIRecordsCompared=True,next180=compare180(prefix(before_raw,31864),prefix(raw,31864),manifest),
+            all31684PriorAPIRecordsCompared=True,all31864PriorAPIRecordsCompared=True,
+            next3=compare3(prefix(before_raw,31867),prefix(raw,31867),manifest),all31867PriorAPIRecordsCompared=True)
+        report.update(status='ORIGINAL_GTA_INSERTION_CONTINUATION_OBSERVED_NOT_GAMEPLAY',
+            nativeBudgetDelta=raw['nativeInstructions']-before_raw['nativeInstructions'],
+            apiDispatchDelta=raw['apiCalls']-before_raw['apiCalls'], additionalBackendRecords=raw['apiTrace'][31867:])
+        report['additionalNativeExecutionObserved'] = report['nativeBudgetDelta'] > 0
+        report['newExecutionProgress'] = report['additionalNativeExecutionObserved']
+        assert report['nativeBudgetDelta'] >= 0 and report['apiDispatchDelta'] >= 0
+        original = Path(report['localInputBinding']['files'][0]['localPreparationFile'])
+        assert sha(original) == report['gameSHA256']
+        for name, digest in report['compiledRuntimeSourceSHA256'].items():
+            assert sha(BUILD/'sources'/name) == digest
+        for name, digest in report['sourceSHA256'].items():
+            assert sha(ROOT/name) == digest
+        report['stage'] = 'complete'
+    except BaseException as error:
+        report['status'] = 'INCOMPLETE'
+        report['failure'] = type(error).__name__+': '+str(error)
+        raise
+    finally:
+        if process is not None and process.poll() is None:
+            os.killpg(process.pid, signal.SIGKILL)
+            process.wait(timeout=10)
+        if awake is not None and awake.poll() is None:
+            awake.terminate()
+            awake.wait(timeout=10)
+        report['finishedUTC'] = stamp()
+        report['artifactSHA256'] = {str(path.relative_to(out)):sha(path) for path in out.rglob('*')
+                                   if path.is_file() and path.name != 'receipt.json'}
+        store()
+        with lane.open('a') as stream:
+            stream.write('JSNOW INSERTION DONE '+report['status']+' lane released\n')
+    print(json.dumps({key:report.get(key) for key in ('status', 'nativeBudgetDelta', 'apiDispatchDelta', 'reentryElapsedSeconds')}), flush=True)
+
+
+if __name__ == '__main__':
+    main()

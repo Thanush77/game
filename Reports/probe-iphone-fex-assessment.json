@@ -1,0 +1,29 @@
+{
+  "result": "PASS",
+  "scope": "Physical iPhone FEX dynamic x86-64 to ARM64 translation, two original arithmetic blocks",
+  "runID": "B90FF6A5-3A99-475F-B25E-826E3ACD7141",
+  "observedRAX": [
+    42,
+    43
+  ],
+  "poolAllocatedBytes": 33554432,
+  "poolUsedBytes": 16793600,
+  "debuggerRequiredForTest": true,
+  "originalGuestPrograms": [
+    "mov eax,40; add eax,2; hlt",
+    "mov eax,41; add eax,2; hlt"
+  ],
+  "fixesSinceFailedFirstAttempt": [
+    "Initialize x86 long-mode CS/GDT and flags",
+    "Provide guarded FEX call/return prediction stack"
+  ],
+  "earlierFailedAttempt": "Reports/probe-iphone-fex-initial-assessment.json",
+  "notEstablished": [
+    "Windows PE/DLL execution through FEX",
+    "Wine process/thread/API integration",
+    "Direct3D graphics",
+    "Standalone execution without debugger preparation",
+    "Game performance or GTA V gameplay"
+  ],
+  "gameFilesModified": false
+}

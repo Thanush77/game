@@ -1,0 +1,63 @@
+{
+  "checkedAtUTC": "2026-09-27T17:40:11.377926+00:00",
+  "result": "HOST_TESTS_AND_ARM64EC_COMPILE_PASSED",
+  "helperSHA256": "5bc37c3ef4c38c1efc0b8ce889c509f6b7439f3d7d1362716ca8e0abd6b9ffd3",
+  "testSourceSHA256": "2b088b4acd7afb6b0bb3a384578624fd33864fcaf775f90dbd22085b1d4648be",
+  "sanitizers": [
+    "address",
+    "undefined"
+  ],
+  "conformance": "PASS: 4120 assertions, 4096 byte mutations",
+  "staticDLLChecks": [
+    {
+      "file": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/kernel32.dll",
+      "sha256": "91ff5ec8cf5b72ef081f93ee7f16069be15101c9f39b6c3d65b5445e10f5c69b",
+      "machine": "0x8664",
+      "exports": 1358,
+      "importSlotsChecked": 930,
+      "x64ExportSlotsSelected": 791,
+      "otherSlotsNotSelected": 139,
+      "exportedIndirectPointersOutsideIAT": 0,
+      "codeMapRanges": 2,
+      "executed": false
+    },
+    {
+      "file": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/advapi32.dll",
+      "sha256": "32e159efd039c92c7463623f0c44b5a219c875ba4bbee4ff087445bbcbc771a5",
+      "machine": "0x8664",
+      "exports": 587,
+      "importSlotsChecked": 288,
+      "x64ExportSlotsSelected": 198,
+      "otherSlotsNotSelected": 90,
+      "exportedIndirectPointersOutsideIAT": 1,
+      "codeMapRanges": 2,
+      "executed": false
+    },
+    {
+      "file": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/user32.dll",
+      "sha256": "a5d21cb52c40c093d35f096573dde0f46672613e4c922874ce8b826ad485a367",
+      "machine": "0x8664",
+      "exports": 1303,
+      "importSlotsChecked": 562,
+      "x64ExportSlotsSelected": 208,
+      "otherSlotsNotSelected": 354,
+      "exportedIndirectPointersOutsideIAT": 0,
+      "codeMapRanges": 2,
+      "executed": false
+    },
+    {
+      "file": "ThirdParty/downloads/madeira/wine/build-arm64ec/dlls/kernel32/arm64ec-windows/kernel32.dll",
+      "sha256": "c2559de56660109b732a1921f82a4735b1e381b85515fbffab113d4821379142",
+      "machine": "0x8664",
+      "exports": 1358,
+      "importSlotsChecked": 930,
+      "x64ExportSlotsSelected": 791,
+      "otherSlotsNotSelected": 139,
+      "exportedIndirectPointersOutsideIAT": 0,
+      "codeMapRanges": 2,
+      "executed": false
+    }
+  ],
+  "windowsDLLsExecuted": false,
+  "physicalIPhoneTested": false
+}

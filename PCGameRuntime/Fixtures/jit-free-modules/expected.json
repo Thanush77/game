@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "scope": "Original three-module x64 interpreter workload only",
+  "sha256": {
+    "module-main.exe": "03e62f66e859d01a59691bfb1facc03c9b91d64d28fa2d43168d660f0b40c73e",
+    "forward.dll": "5bbac5644e8c512a419b1d15c67f9485e0fc7ddef37c744f123e76238844ba65",
+    "math.dll": "c648fb0aa944787a7c2b05790789b41bdce3adba3cd64347bd0ee8e52e45adc5"
+  },
+  "moduleOrder": [
+    "math.dll",
+    "forward.dll",
+    "module-main.exe"
+  ],
+  "counterCalls": 2,
+  "dllAttachCalls": 1,
+  "dllDetachCalls": 1,
+  "mainReturnValue": 0,
+  "gtaVTested": false
+}

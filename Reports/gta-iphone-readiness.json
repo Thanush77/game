@@ -1,0 +1,1122 @@
+{
+  "schemaVersion": 1,
+  "checkedAtUTC": "2026-09-30T12:37:02.809704+00:00",
+  "status": "GTA_LITE_WELCOME_DIALOG_INPUT_WAKE_FIX_PENDING",
+  "gameExecuted": false,
+  "gamePlayableVerified": false,
+  "performanceMeasured": false,
+  "evidence": {
+    "measuredReport": "Reports/local/gta-readiness/measured.json",
+    "measuredReportSHA256": "3505f1cdf8dc2d950666a8d7a77f1aeb0f321fe3aa061ce483fcfe838dc375ce",
+    "analysisScript": "Reports/local/gta-readiness/analyze.py",
+    "analysisScriptSHA256": "f1c4a90ce558f3a2f642f96a930d03367f1d843ff3bc24683f68cefb7b183dfe",
+    "independentPEInspection": "Reports/local/gta-readiness/llvm-pe-verification.txt",
+    "verifiedExtractedFileCount": 9,
+    "verifiedRuntimeModuleHashCount": 140,
+    "hashOrCRCFailures": []
+  },
+  "game": {
+    "name": "GTA5.exe",
+    "bytes": 46263280,
+    "sha256": "e5db0e8a1f8f6d743c09fcf95973197b9b49645dfd95b4ed15d8c7a7ba9de3f7",
+    "machine": "0x8664",
+    "format": "PE32+",
+    "imageBase": "0x140000000",
+    "sizeOfImage": 63526912,
+    "imageAligned16KiBBytes": 63537152,
+    "entryPointRva": 25132812,
+    "characteristics": "0x22",
+    "relocsStripped": false,
+    "dynamicBase": true,
+    "sectionAlignment": 4096,
+    "relocationDirectory": {
+      "rva": 63138176,
+      "size": 388304,
+      "blockCount": 2353,
+      "entryTypes": {
+        "10": 183566,
+        "0": 1174
+      }
+    },
+    "tls": {
+      "present": true,
+      "rva": 30086496,
+      "size": 40,
+      "startAddressOfRawData": "0x143095000",
+      "endAddressOfRawData": "0x143095892",
+      "templateBytes": 2194,
+      "addressOfIndex": "0x142f75b60",
+      "addressOfCallbacks": "0x1419c0b10",
+      "sizeOfZeroFill": 0,
+      "characteristics": "0x0",
+      "callbacks": []
+    },
+    "executableSectionVirtualBytes": 38797824,
+    "importSymbolCount": 445,
+    "delayImportSymbolCount": 0
+  },
+  "directImports": {
+    "libraryCount": 33,
+    "dllMapping": [
+      {
+        "dll": "advapi32.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/advapi32.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 6
+          }
+        ]
+      },
+      {
+        "dll": "bcrypt.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/bcrypt.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 20
+          }
+        ]
+      },
+      {
+        "dll": "bink2w64.dll",
+        "status": "game_package",
+        "bundlePath": null,
+        "gameRootPath": "GTA V LITE V13.2 OptiJuegos/gta_data/bink2w64.dll",
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 23
+          }
+        ]
+      },
+      {
+        "dll": "crypt32.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/crypt32.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 4
+          }
+        ]
+      },
+      {
+        "dll": "d3d9.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/d3d9.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 2
+          }
+        ]
+      },
+      {
+        "dll": "d3dcompiler_43.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/d3dcompiler_43.dll",
+        "gameRootPath": "GTA V LITE V13.2 OptiJuegos/gta_data/D3DCompiler_43.dll",
+        "otherPackagePaths": [
+          "GTA V LITE V13.2 OptiJuegos/gta_data/dxvk/D3DCompiler_43.dll"
+        ],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 1
+          }
+        ]
+      },
+      {
+        "dll": "dinput8.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/dinput8.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 1
+          }
+        ]
+      },
+      {
+        "dll": "dsound.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/dsound.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 5
+          }
+        ]
+      },
+      {
+        "dll": "gdi32.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/gdi32.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 5
+          }
+        ]
+      },
+      {
+        "dll": "gfsdk_shadowlib.win64.dll",
+        "status": "game_package",
+        "bundlePath": null,
+        "gameRootPath": "GTA V LITE V13.2 OptiJuegos/gta_data/GFSDK_ShadowLib.win64.dll",
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 10
+          }
+        ]
+      },
+      {
+        "dll": "gfsdk_txaa_alpharesolve.win64.dll",
+        "status": "game_package",
+        "bundlePath": null,
+        "gameRootPath": "GTA V LITE V13.2 OptiJuegos/gta_data/GFSDK_TXAA_AlphaResolve.win64.dll",
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 2
+          }
+        ]
+      },
+      {
+        "dll": "imm32.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/imm32.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 7
+          }
+        ]
+      },
+      {
+        "dll": "iphlpapi.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/iphlpapi.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 4
+          }
+        ]
+      },
+      {
+        "dll": "kernel32.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/kernel32.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 184
+          },
+          {
+            "executable": "PlayGTAV.exe",
+            "kind": "imports",
+            "symbolCount": 70
+          }
+        ]
+      },
+      {
+        "dll": "mf.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/mf.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 7
+          }
+        ]
+      },
+      {
+        "dll": "mfplat.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/mfplat.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 10
+          }
+        ]
+      },
+      {
+        "dll": "mfreadwrite.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/mfreadwrite.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 2
+          }
+        ]
+      },
+      {
+        "dll": "msdmo.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/msdmo.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 1
+          }
+        ]
+      },
+      {
+        "dll": "ole32.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/ole32.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 9
+          }
+        ]
+      },
+      {
+        "dll": "oleaut32.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/oleaut32.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 6
+          }
+        ]
+      },
+      {
+        "dll": "propsys.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/propsys.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 6
+          }
+        ]
+      },
+      {
+        "dll": "psapi.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/psapi.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 3
+          }
+        ]
+      },
+      {
+        "dll": "rpcrt4.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/rpcrt4.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 1
+          }
+        ]
+      },
+      {
+        "dll": "shell32.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/shell32.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 6
+          }
+        ]
+      },
+      {
+        "dll": "shlwapi.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/shlwapi.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 1
+          }
+        ]
+      },
+      {
+        "dll": "user32.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/user32.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 60
+          }
+        ]
+      },
+      {
+        "dll": "version.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/version.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 6
+          }
+        ]
+      },
+      {
+        "dll": "wininet.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/wininet.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 11
+          }
+        ]
+      },
+      {
+        "dll": "winmm.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/winmm.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 3
+          }
+        ]
+      },
+      {
+        "dll": "wintrust.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/wintrust.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 4
+          }
+        ]
+      },
+      {
+        "dll": "ws2_32.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/ws2_32.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 31
+          }
+        ]
+      },
+      {
+        "dll": "wtsapi32.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/wtsapi32.dll",
+        "gameRootPath": null,
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 2
+          }
+        ]
+      },
+      {
+        "dll": "xinput1_3.dll",
+        "status": "bundle",
+        "bundlePath": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/xinput1_3.dll",
+        "gameRootPath": "GTA V LITE V13.2 OptiJuegos/gta_data/xinput1_3.dll",
+        "otherPackagePaths": [],
+        "apiSetTargets": [],
+        "importedBy": [
+          {
+            "executable": "GTA5.exe",
+            "kind": "imports",
+            "symbolCount": 2
+          }
+        ]
+      }
+    ],
+    "missingFilesByName": [],
+    "presenceProvesImplementation": false
+  },
+  "dependencyClosures": {
+    "gtaStatic": {
+      "modules": [
+        "advapi32.dll",
+        "bcrypt.dll",
+        "bink2w64.dll",
+        "cfgmgr32.dll",
+        "combase.dll",
+        "comctl32.dll",
+        "coml2.dll",
+        "crypt32.dll",
+        "cryptbase.dll",
+        "d3d9.dll",
+        "d3dcompiler_43.dll",
+        "d3dx9_43.dll",
+        "d3dxof.dll",
+        "dinput8.dll",
+        "dnsapi.dll",
+        "dsound.dll",
+        "gdi32.dll",
+        "gfsdk_shadowlib.win64.dll",
+        "gfsdk_txaa_alpharesolve.win64.dll",
+        "gta5.exe",
+        "hid.dll",
+        "imm32.dll",
+        "iphlpapi.dll",
+        "kernel32.dll",
+        "kernelbase.dll",
+        "mf.dll",
+        "mfplat.dll",
+        "mfreadwrite.dll",
+        "mpr.dll",
+        "msacm32.dll",
+        "msdmo.dll",
+        "msvcrt.dll",
+        "nsi.dll",
+        "ntdll.dll",
+        "ole32.dll",
+        "oleaut32.dll",
+        "opengl32.dll",
+        "propsys.dll",
+        "psapi.dll",
+        "rpcrt4.dll",
+        "rtworkq.dll",
+        "sechost.dll",
+        "setupapi.dll",
+        "shcore.dll",
+        "shell32.dll",
+        "shlwapi.dll",
+        "ucrtbase.dll",
+        "user32.dll",
+        "version.dll",
+        "win32u.dll",
+        "wined3d.dll",
+        "wininet.dll",
+        "winmm.dll",
+        "wintrust.dll",
+        "ws2_32.dll",
+        "wtsapi32.dll",
+        "xinput1_3.dll",
+        "xtajit64.dll"
+      ],
+      "unavailableToAnalysis": [
+        {
+          "dll": "asiloader.dll",
+          "importedBy": [
+            "bink2w64.dll"
+          ],
+          "availability": {
+            "dll": "asiloader.dll",
+            "status": "game_package",
+            "bundlePath": null,
+            "gameRootPath": "GTA V LITE V13.2 OptiJuegos/gta_data/asiloader.dll",
+            "otherPackagePaths": [],
+            "apiSetTargets": []
+          }
+        },
+        {
+          "dll": "launc.dll",
+          "importedBy": [
+            "bink2w64.dll"
+          ],
+          "availability": {
+            "dll": "launc.dll",
+            "status": "game_package",
+            "bundlePath": null,
+            "gameRootPath": "GTA V LITE V13.2 OptiJuegos/gta_data/launc.dll",
+            "otherPackagePaths": [],
+            "apiSetTargets": []
+          }
+        }
+      ],
+      "missingExports": [],
+      "sums": {
+        "executableSectionVirtualBytes": 53476350,
+        "alignedImageBytes": 131530752,
+        "bundleAlignedImageBytes": 63307776,
+        "gameAlignedImageBytes": 68222976
+      },
+      "moduleCount": 58,
+      "alignedImagesMiB": 125.4375,
+      "residentMemoryMeasured": false
+    },
+    "gtaWithDelayAndGraphicsCandidates": {
+      "modules": [
+        "advapi32.dll",
+        "bcrypt.dll",
+        "bink2w64.dll",
+        "cfgmgr32.dll",
+        "combase.dll",
+        "comctl32.dll",
+        "comdlg32.dll",
+        "coml2.dll",
+        "compstui.dll",
+        "crypt32.dll",
+        "cryptbase.dll",
+        "cryptnet.dll",
+        "cryptui.dll",
+        "d3d11.dll",
+        "d3d9.dll",
+        "d3dcompiler_43.dll",
+        "d3dcompiler_46.dll",
+        "d3dcsx_46.dll",
+        "d3dx9_43.dll",
+        "d3dxof.dll",
+        "dbghelp.dll",
+        "dhcpcsvc.dll",
+        "dinput8.dll",
+        "dnsapi.dll",
+        "dsound.dll",
+        "dxgi.dll",
+        "gdi32.dll",
+        "gfsdk_shadowlib.win64.dll",
+        "gfsdk_txaa.win64.dll",
+        "gfsdk_txaa_alpharesolve.win64.dll",
+        "gta5.exe",
+        "hid.dll",
+        "imagehlp.dll",
+        "imm32.dll",
+        "iphlpapi.dll",
+        "kernel32.dll",
+        "kernelbase.dll",
+        "mf.dll",
+        "mfplat.dll",
+        "mfreadwrite.dll",
+        "mpr.dll",
+        "msacm32.dll",
+        "msdmo.dll",
+        "msvcrt.dll",
+        "netapi32.dll",
+        "netutils.dll",
+        "nsi.dll",
+        "ntdll.dll",
+        "ole32.dll",
+        "oleaut32.dll",
+        "opengl32.dll",
+        "propsys.dll",
+        "psapi.dll",
+        "rpcrt4.dll",
+        "rtworkq.dll",
+        "sechost.dll",
+        "secur32.dll",
+        "setupapi.dll",
+        "shcore.dll",
+        "shell32.dll",
+        "shlwapi.dll",
+        "ucrtbase.dll",
+        "urlmon.dll",
+        "user32.dll",
+        "userenv.dll",
+        "version.dll",
+        "win32u.dll",
+        "windowscodecs.dll",
+        "wined3d.dll",
+        "wineios.drv",
+        "winemetal.dll",
+        "wininet.dll",
+        "winmm.dll",
+        "winspool.drv",
+        "wintrust.dll",
+        "ws2_32.dll",
+        "wtsapi32.dll",
+        "xinput1_3.dll",
+        "xtajit64.dll"
+      ],
+      "unavailableToAnalysis": [
+        {
+          "dll": "advpack.dll",
+          "importedBy": [
+            "urlmon.dll"
+          ],
+          "availability": {
+            "dll": "advpack.dll",
+            "status": "missing",
+            "bundlePath": null,
+            "gameRootPath": null,
+            "otherPackagePaths": [],
+            "apiSetTargets": []
+          }
+        },
+        {
+          "dll": "asiloader.dll",
+          "importedBy": [
+            "bink2w64.dll"
+          ],
+          "availability": {
+            "dll": "asiloader.dll",
+            "status": "game_package",
+            "bundlePath": null,
+            "gameRootPath": "GTA V LITE V13.2 OptiJuegos/gta_data/asiloader.dll",
+            "otherPackagePaths": [],
+            "apiSetTargets": []
+          }
+        },
+        {
+          "dll": "cabinet.dll",
+          "importedBy": [
+            "setupapi.dll"
+          ],
+          "availability": {
+            "dll": "cabinet.dll",
+            "status": "missing",
+            "bundlePath": null,
+            "gameRootPath": null,
+            "otherPackagePaths": [],
+            "apiSetTargets": []
+          }
+        },
+        {
+          "dll": "cryptsp.dll",
+          "importedBy": [
+            "advapi32.dll"
+          ],
+          "availability": {
+            "dll": "cryptsp.dll",
+            "status": "missing",
+            "bundlePath": null,
+            "gameRootPath": null,
+            "otherPackagePaths": [],
+            "apiSetTargets": []
+          }
+        },
+        {
+          "dll": "evr.dll",
+          "importedBy": [
+            "mf.dll"
+          ],
+          "availability": {
+            "dll": "evr.dll",
+            "status": "missing",
+            "bundlePath": null,
+            "gameRootPath": null,
+            "otherPackagePaths": [],
+            "apiSetTargets": []
+          }
+        },
+        {
+          "dll": "gdiplus.dll",
+          "importedBy": [
+            "shell32.dll"
+          ],
+          "availability": {
+            "dll": "gdiplus.dll",
+            "status": "missing",
+            "bundlePath": null,
+            "gameRootPath": null,
+            "otherPackagePaths": [],
+            "apiSetTargets": []
+          }
+        },
+        {
+          "dll": "glu32.dll",
+          "importedBy": [
+            "opengl32.dll"
+          ],
+          "availability": {
+            "dll": "glu32.dll",
+            "status": "missing",
+            "bundlePath": null,
+            "gameRootPath": null,
+            "otherPackagePaths": [],
+            "apiSetTargets": []
+          }
+        },
+        {
+          "dll": "launc.dll",
+          "importedBy": [
+            "bink2w64.dll"
+          ],
+          "availability": {
+            "dll": "launc.dll",
+            "status": "game_package",
+            "bundlePath": null,
+            "gameRootPath": "GTA V LITE V13.2 OptiJuegos/gta_data/launc.dll",
+            "otherPackagePaths": [],
+            "apiSetTargets": []
+          }
+        },
+        {
+          "dll": "mlang.dll",
+          "importedBy": [
+            "shlwapi.dll"
+          ],
+          "availability": {
+            "dll": "mlang.dll",
+            "status": "missing",
+            "bundlePath": null,
+            "gameRootPath": null,
+            "otherPackagePaths": [],
+            "apiSetTargets": []
+          }
+        },
+        {
+          "dll": "mss64.dll",
+          "importedBy": [
+            "bink2w64.dll"
+          ],
+          "availability": {
+            "dll": "mss64.dll",
+            "status": "missing",
+            "bundlePath": null,
+            "gameRootPath": null,
+            "otherPackagePaths": [],
+            "apiSetTargets": []
+          }
+        },
+        {
+          "dll": "shdocvw.dll",
+          "importedBy": [
+            "shell32.dll"
+          ],
+          "availability": {
+            "dll": "shdocvw.dll",
+            "status": "missing",
+            "bundlePath": null,
+            "gameRootPath": null,
+            "otherPackagePaths": [],
+            "apiSetTargets": []
+          }
+        }
+      ],
+      "missingExports": [],
+      "sums": {
+        "executableSectionVirtualBytes": 63186020,
+        "alignedImageBytes": 162349056,
+        "bundleAlignedImageBytes": 88178688,
+        "gameAlignedImageBytes": 74170368
+      },
+      "moduleCount": 79,
+      "alignedImagesMiB": 154.828125,
+      "residentMemoryMeasured": false
+    },
+    "launcherStatic": {
+      "modules": [
+        "kernel32.dll",
+        "kernelbase.dll",
+        "ntdll.dll",
+        "playgtav.exe",
+        "ucrtbase.dll",
+        "xtajit64.dll"
+      ],
+      "unavailableToAnalysis": [],
+      "missingExports": [],
+      "sums": {
+        "executableSectionVirtualBytes": 3905199,
+        "alignedImageBytes": 10928128,
+        "bundleAlignedImageBytes": 10616832,
+        "gameAlignedImageBytes": 311296
+      },
+      "moduleCount": 6,
+      "alignedImagesMiB": 10.421875,
+      "residentMemoryMeasured": false
+    }
+  },
+  "memory": {
+    "poolBytesCurrently": 536870912,
+    "staticImageBytes": 131530752,
+    "bytesRemainingBeforeUninspectedModulesAndOverhead": 405340160,
+    "imagesCopiedWhole": true,
+    "additionalCosts": [
+      "x18 trampolines",
+      "16 KiB section alignment padding",
+      "FEX translated code buffers",
+      "dynamically loaded modules",
+      "uninspected package dependencies",
+      "additional guest process images"
+    ],
+    "experimentalPoolMiB": [
+      128,
+      256,
+      512
+    ],
+    "recommendedNextExperiment": "Verify real keyboard input wakes GTA Lite welcome dialog and observe subsequent game initialization.",
+    "sufficientPoolForGTAEstablished": false,
+    "debuggerHelper": {
+      "path": "Scripts/lldb_allocation_probe.py",
+      "sha256": "d10a896e7451cb8929dfc53897f72c4c8ced014eea44727e3e1009c6ffc9cf98",
+      "testReport": "Reports/local/lldb-pool-contract-test.json",
+      "hostCasesPassed": 23,
+      "largerPoolPhoneTested": true,
+      "largerPoolHostSettingIntegrated": true
+    }
+  },
+  "executableWindow": {
+    "base": "0x140000000",
+    "bytes": 134217728,
+    "upstreamClaimMinimumBytes": 67108864,
+    "gameBelowClaimMinimum": true,
+    "resolution": "Release temporary placement reservation before entering Wine, or implement an exact target-image handoff instead of the upstream 64 MiB heuristic."
+  },
+  "runtimeSnapshot": {
+    "nativeLinkStatus": "LINKED_NOT_EXECUTED",
+    "nativeLinkReportSHA256": "480194c236c80f5ace44b97f762a759d834ca3048848d81d190de21e017fc0cc",
+    "signedProbeBuildSucceeded": true,
+    "gameApplicationBackendIntegrated": true,
+    "firstConsoleFailure": {
+      "report": "Reports/local/wine-first-console-failure/probe-iphone-wine-console.json",
+      "runID": "0A721802-D2F0-41CE-93A3-F7383A5862E0",
+      "status": "FAILED \u2014 fixture output or exit code did not match",
+      "wineEntered": 1,
+      "exitCode": -1073741795,
+      "exitCodeHex": "0xc000001d",
+      "guestStdoutMatched": false,
+      "debuggerDetachedBeforeWine": null
+    },
+    "consolePhysicalResult": {
+      "report": "Reports/probe-iphone-wine-console.json",
+      "reportSHA256": "4b6e42c0076f4b147247f52261df0f821b4d8025cbd2e540b168e8b8cbc6fa74",
+      "runID": "F4E02A18-0FF3-4108-BB20-AA5BCF2DC7AB",
+      "status": "PASS \u2014 original x86-64 console fixture ran through Wine and FEX on this device",
+      "result": {
+        "completedWithinTimeout": true,
+        "exitCode": 0,
+        "guestStdout": "PCGameRuntime x64 guest: 42\n",
+        "guestStdoutMatched": true,
+        "invokeStatus": 0,
+        "poolRetainedForProcessLifetime": true,
+        "returnedNormally": 0,
+        "wineEntered": 1,
+        "wineserverInvokeStatus": 0,
+        "wineserverReturnedNormally": 1,
+        "wineserverStatus": 0,
+        "wineserverStopped": true
+      }
+    },
+    "d3d11PhysicalResult": {
+      "report": "Reports/probe-iphone-wine-d3d11.json",
+      "reportSHA256": "9ad9d7ef80999fc9f634d846975c05b06e8f0200eea0075760820412328f7f23",
+      "runID": "E2031711-99EF-41B8-B45D-56D2570F22B0",
+      "status": "PASS \u2014 original x86-64 d3d11 fixture ran through Wine and FEX on this device",
+      "result": {
+        "completedWithinTimeout": true,
+        "exitCode": 0,
+        "guestStdout": "{\"workload\":\"d3d11-triangle\",\"featureLevel\":45056,\"pixelsVerified\":true}\r\n",
+        "guestStdoutMatched": true,
+        "invokeStatus": 0,
+        "poolRetainedForProcessLifetime": true,
+        "returnedNormally": 0,
+        "wineEntered": 1,
+        "wineserverInvokeStatus": 0,
+        "wineserverReturnedNormally": 1,
+        "wineserverStatus": 0,
+        "wineserverStopped": true
+      }
+    },
+    "presentPhysicalResult": {
+      "report": "Reports/probe-iphone-wine-present.json",
+      "reportSHA256": "6f491272b07a00298be3b305ae89732c9e9bc8149c5bfc79a631989040cce924",
+      "runID": "0DE4D2F4-CAB3-4106-BCEB-CB4377B24102",
+      "status": "PASS \u2014 original x86-64 present fixture ran through Wine and FEX on this device",
+      "result": {
+        "completedWithinTimeout": true,
+        "exitCode": 0,
+        "guestStdout": "{\"workload\":\"d3d11-present\",\"featureLevel\":45056,\"frames\":300,\"presentFailures\":0,\"pixelsVerified\":true,\"averageFrameMs\":15.424,\"width\":1280,\"height\":720}\r\n",
+        "guestStdoutMatched": true,
+        "invokeStatus": 0,
+        "poolRetainedForProcessLifetime": true,
+        "returnedNormally": 0,
+        "wineEntered": 1,
+        "wineserverInvokeStatus": 0,
+        "wineserverReturnedNormally": 1,
+        "wineserverStatus": 0,
+        "wineserverStopped": true
+      }
+    },
+    "firstGameLaunch": {
+      "report": "Reports/local/gta-launch-20260930T060110Z/wine-report.json",
+      "runID": "A77E9A4B-4F05-4429-B30A-BA26384C4001",
+      "finding": "Initial GTA process spawned PlayGTAV then exited; host prematurely stopped wineserver. Session-lifetime fix pending physical retry."
+    },
+    "latestGameLaunch": {
+      "report": "Reports/local/gta-launch-20260930T112423Z/result.json",
+      "runID": "B09AF109-F5F7-4A17-B6A3-2D21DD80A4D0",
+      "finding": "Passed formerly aborting 16MiB decommit four times; GTA child loaded welcome dialog. Blocked in GetMessage; queued native Enter does not wake Wine."
+    },
+    "pageRangeFix": {
+      "hostRegression": "Reports/local/page-range-regression.json",
+      "signedBuildSucceeded": true,
+      "installed": true,
+      "physicalRegressionVerified": true
+    }
+  },
+  "limitations": [
+    "Static import closure follows parsed normal/delay imports and export forwarders; it cannot discover every LoadLibrary or GetProcAddress target.",
+    "Closure selects vendored Wine modules when both bundle and archive have the same filename; actual override/load order must be measured.",
+    "Two ordinary static dependencies reached through the packaged bink2w64.dll were inventoried but not extracted or executed; closure is incomplete.",
+    "Missing optional/delay-import modules are not proof of a startup failure unless the relevant code path executes.",
+    "Export names do not prove working API behavior; most Windows calls have not been exercised on this phone.",
+    "GTA startup attempted; no GTA graphical presentation, sustained GTA frame rate, authenticity or standalone JIT validation. Original console/D3D11 workloads passed."
+  ],
+  "acceptanceGates": [
+    {
+      "gate": "Original Windows console",
+      "pass": "Fresh physical report with expected exact stdout, exit 0, completed Wine invocation and debugger detached before Wine."
+    },
+    {
+      "gate": "Original D3D11 rendering",
+      "pass": "Hardware D3D11 device, real shaders and draw, pixel readback verified, exit 0 and fresh physical report."
+    },
+    {
+      "gate": "GTA first frame",
+      "pass": "Actual GTA execution with module-load/pool telemetry and rendered menu or free-roam frame."
+    },
+    {
+      "gate": "Usable free roam",
+      "pass": "Live controls, driving/exploring, presentation and audio checked over a sustained session; frame times and memory/thermal pressure measured."
+    },
+    {
+      "gate": "User install-and-play flow",
+      "pass": "File import, launch, error reporting, repeated launch, and required debugger setup exposed truthfully in the main app."
+    }
+  ],
+  "transfer": {
+    "files": 838,
+    "expandedBytes": 48944475157,
+    "largestFileBytes": 2994292736,
+    "status": "PHONE_HASHES_VERIFIED_AND_IMPORTED",
+    "phoneIntegrityVerified": true,
+    "availableBytesBeforeTransfer": 80562637554,
+    "rawFreeBytesBeforeTransfer": 68403200000,
+    "appBuildLog": "Reports/local/usb-storage-app-build.log",
+    "completedBytesAtLastCheckpoint": 48944475157,
+    "filesAtLastCheckpoint": 838,
+    "supervisorStatus": "Reports/local/usb-unattended-status.json"
+  },
+  "gameLaunchAttempted": true,
+  "gameMainEntryReached": null,
+  "completedSave": {
+    "report": "Reports/local/gta-completed-save/report.json",
+    "installed": true,
+    "phoneHashesVerified": true,
+    "labelCompletionPercent": 100.0,
+    "loadVerified": false,
+    "freeRoamVerified": false
+  }
+}

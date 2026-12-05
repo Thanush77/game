@@ -1,0 +1,92 @@
+{
+  "architecture" : "arm64",
+  "debuggerAttached" : false,
+  "events" : [
+    {
+      "errorNumber" : 0,
+      "stage" : "fexAliasPending",
+      "time" : "2026-09-29T05:49:33Z",
+      "value" : 0
+    },
+    {
+      "errorNumber" : 0,
+      "stage" : "fexContextPending",
+      "time" : "2026-09-29T05:49:33Z",
+      "value" : 0
+    },
+    {
+      "errorNumber" : 0,
+      "stage" : "fexInitPending",
+      "time" : "2026-09-29T05:49:33Z",
+      "value" : 0
+    },
+    {
+      "errorNumber" : 0,
+      "stage" : "fexThreadPending",
+      "time" : "2026-09-29T05:49:33Z",
+      "value" : 0
+    },
+    {
+      "errorNumber" : 0,
+      "stage" : "fexExecutionPending",
+      "time" : "2026-09-29T05:49:33Z",
+      "value" : 42
+    },
+    {
+      "errorNumber" : 0,
+      "stage" : "fexDebuggerDetached",
+      "time" : "2026-09-29T05:49:33Z",
+      "value" : 0
+    },
+    {
+      "errorNumber" : 0,
+      "stage" : "fexGuestReturned",
+      "time" : "2026-09-29T05:49:33Z",
+      "value" : 42
+    },
+    {
+      "errorNumber" : 0,
+      "stage" : "fexThreadPending",
+      "time" : "2026-09-29T05:49:33Z",
+      "value" : 1
+    },
+    {
+      "errorNumber" : 0,
+      "stage" : "fexExecutionPending",
+      "time" : "2026-09-29T05:49:33Z",
+      "value" : 43
+    },
+    {
+      "errorNumber" : 0,
+      "stage" : "fexDebuggerDetached",
+      "time" : "2026-09-29T05:49:33Z",
+      "value" : 0
+    },
+    {
+      "errorNumber" : 0,
+      "stage" : "fexGuestReturned",
+      "time" : "2026-09-29T05:49:33Z",
+      "value" : 43
+    },
+    {
+      "errorNumber" : 0,
+      "stage" : "fexAliasReleased",
+      "time" : "2026-09-29T05:49:33Z",
+      "value" : 16793600
+    },
+    {
+      "errorNumber" : 0,
+      "stage" : "fexRXReleased",
+      "time" : "2026-09-29T05:49:33Z",
+      "value" : 33554432
+    }
+  ],
+  "hardwareModel" : "iPhone18,2",
+  "method" : "Public debugger prepares 32 MiB RX and detaches before the app creates its RW alias, initializes FEX, translates and executes original x86-64 mov\/add\/hlt blocks. Expected RAX 42 and 43. App releases both mappings. Initial debugger preparation still required; no Windows APIs, graphics or game code.",
+  "osVersion" : "Version 27.0 (Build 24A437)",
+  "pageBytes" : 16384,
+  "runID" : "23BF61EE-56CE-4F00-B00B-72F290E83C5E",
+  "schemaVersion" : 1,
+  "scope" : "PHYSICAL IPHONE TEST",
+  "status" : "PASS — FEX arithmetic after debugger detach; preparation still required"
+}

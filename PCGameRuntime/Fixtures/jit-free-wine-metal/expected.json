@@ -1,0 +1,41 @@
+{
+  "status": "BUILT_NOT_EXECUTED",
+  "scope": "Original Wine/DXMT device enumeration only",
+  "gtaVTested": false,
+  "physicalIPhoneTested": false,
+  "gameplayBuildChanged": false,
+  "entryPoint": "Original DXMT C-only DllMain",
+  "wineCommit": "723d1bf5132768276cea9bc35ab59c83557bb5fb",
+  "dxmtCommit": "ca8a2516d819e7e1f366981825ad1f0d26f80fdd",
+  "originalSources": {
+    "ThirdParty/downloads/madeira/research/dxmt/src/winemetal/main.c": "17eaef01c3fa5a220a7bcb64a7b15cf79afbc66e28ab3715f1477dd2b206236a",
+    "ThirdParty/downloads/madeira/research/dxmt/src/winemetal/winemetal_thunks.c": "1c81b362bafa96e913095e8b391857f1612156c267e519d91a3ff545e0c007fd",
+    "ThirdParty/downloads/madeira/research/dxmt/src/winemetal/wmt_api_census.c": "57a16a0abadb532f9966a51adbc3425eadd6840aca4a789d07da3ee6f39f5a5a"
+  },
+  "abiHeaders": {
+    "ThirdParty/downloads/madeira/research/dxmt/src/winemetal/winemetal_thunks.h": "968ae8c635d833b38067120b3774368ecfb1aa8d743f502027ee4c27ba39d7c5",
+    "ThirdParty/downloads/madeira/research/dxmt/src/winemetal/winemetal.h": "f10559cd246901a31f86265594d1e7f2e4e694b69f7519a524762d8d9ad99ffb",
+    "ThirdParty/downloads/madeira/research/dxmt/src/winemetal/wineunixlib.h": "a2a7403b0347dc7ad329ef6cea08e4c6f52d02dddc8939079904e5ea1eda6a9c",
+    "ThirdParty/downloads/madeira/research/dxmt/src/winemetal/wmt_api_names.h": "f9bcdbc0a9c1c09e2f90f2a8d496e5a4b81a3c6d7da06b6412c2178500626c2d"
+  },
+  "clientSourceSHA256": "e05ff3014600c072e4c77cd32c4ebb41add5ad1b41de8dc03ea25900770ab459",
+  "buildScriptSHA256": "a401d289098b7fde9eed40c86817a7b4e2bb3163c0978bb448c4476dec29a270",
+  "compilerSHA256": "c9b86311ade81d53235c93fafabdf98328d094de344ea9a9038e0dab6695ee9f",
+  "ntdllPrivateSymbolRVAs": {
+    "version_init": 432736,
+    "alloc_module": 220960,
+    "hash_table": 648224,
+    "node_kernel32": 648744,
+    "node_ntdll": 648768,
+    "__wine_unix_call_dispatcher": 641920
+  },
+  "binaries": {
+    "ntdll.dll": "2d80f89a1847ec0e12a5af63ba1129ead52e873c236d9f4c76259ec99a341e9b",
+    "kernelbase.dll": "acb4bdc3f3c66c1649499d266aab0999feb90c19bc0b828287815d5bceebc129",
+    "kernel32.dll": "9945c365c703447cc283dc35afe9ae16bec80d67862f1368c984282e664519b5",
+    "ucrtbase.dll": "045b3fb34e8293e40b9dc7dcd48c39cfebfb52345c0bb98239085fa97598aa52",
+    "winemetal.dll": "57ad153bddba19a7afbcafb3ae0771db6266876fa72e9182c35d2873036cf2f1",
+    "metal-main.exe": "28ad6f978197034926bde6412534994c369a95cf1634f7a9dfbb8c79625cb7a4",
+    "metal-queue.exe": "e584bfbcd9e769fd9a59384eba05580acaef9b5e5fe43ddd9960b2a8dd72b24e"
+  }
+}

@@ -1,0 +1,980 @@
+{
+  "status": "AUDITED_NOT_EXECUTED",
+  "checkedAtUTC": "2026-10-01T11:02:25.518144+00:00",
+  "scope": "Vendored Madeira ARM64EC Windows modules, NLS tables and prefix template for the Wine probe",
+  "candidateCommit": "8c050d03f4d89096e1e2e2c8bb44479fffd86619",
+  "locallyBuilt": false,
+  "matchesPinnedGitBlobs": true,
+  "arm64ecModuleCount": 140,
+  "nlsFileCount": 12,
+  "totalBytes": 145937920,
+  "requiredModules": [
+    "ntdll.dll",
+    "kernelbase.dll",
+    "kernel32.dll",
+    "xtajit64.dll",
+    "ucrtbase.dll"
+  ],
+  "fixture": {
+    "path": "PCGameRuntime/Fixtures/hello-x64.exe",
+    "sha256": "b00f9cf21cfeb646000ad55e0e912a80f48bc615315b9f867942c10309403d1e",
+    "expectedStdout": "PCGameRuntime x64 guest: 42\n",
+    "expectedExitCode": 0
+  },
+  "d3d11Fixture": {
+    "path": "Reports/local/windows-fixtures/d3d11-triangle.exe",
+    "sha256": "fb23f9025d161aecbe6cf369c330208da840e41c0a38b03e6dc0e54d2cdf358b",
+    "expectedStdoutContains": "\"pixelsVerified\":true",
+    "expectedExitCode": 0,
+    "apiSetImportsResolvedByWine": [
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll"
+    ]
+  },
+  "presentFixture": {
+    "path": "Reports/local/windows-fixtures/d3d11-present.exe",
+    "sha256": "909c7bdf7bdb68f37fb5b812bcbf82938126eddc05ac1ac4e0665e041e7aee2b",
+    "expectedWorkload": "d3d11-present",
+    "expectedFrames": 300,
+    "expectedPresentFailures": 0,
+    "expectedExitCode": 0,
+    "apiSetImportsResolvedByWine": [
+      "api-ms-win-crt-convert-l1-1-0.dll",
+      "api-ms-win-crt-environment-l1-1-0.dll",
+      "api-ms-win-crt-filesystem-l1-1-0.dll",
+      "api-ms-win-crt-heap-l1-1-0.dll",
+      "api-ms-win-crt-locale-l1-1-0.dll",
+      "api-ms-win-crt-math-l1-1-0.dll",
+      "api-ms-win-crt-private-l1-1-0.dll",
+      "api-ms-win-crt-runtime-l1-1-0.dll",
+      "api-ms-win-crt-stdio-l1-1-0.dll",
+      "api-ms-win-crt-string-l1-1-0.dll"
+    ]
+  },
+  "files": [
+    {
+      "path": "app/Madeira/PrefixExtractor.c",
+      "sha256": "9b8cf5ce0c11a84acc65b00eee801df6786b09c3644e19024b46835f3f258ce1",
+      "bytes": 5303
+    },
+    {
+      "path": "app/Madeira/PrefixExtractor.h",
+      "sha256": "5d2be2a6637d3ab28f96bf4d7002a0e8ac6481b4e4ce9bbda5ee718051e589ed",
+      "bytes": 407
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/Normaliz.dll",
+      "sha256": "69c9822a6a3d9a9b56ae7cdc099096c967970da90d82d855448e4608e0be9c2e",
+      "bytes": 196608,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/WLDAP32.dll",
+      "sha256": "e7c828dd6311f40cec350be98ef03d7ef9f600fc7bdd52444f5e46eb597631a8",
+      "bytes": 983040,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/X3DAudio1_7.dll",
+      "sha256": "5ad443f73df42f4ccdc9478ebcb0f838b69efa067ba6c64e2dcfc9093923bc57",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/XAPOFX1_5.dll",
+      "sha256": "5e37c4ea9d1a6860eb0e7fce3de00d17d05413c1c5656f9c36e4427e4f0a7483",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/advapi32.dll",
+      "sha256": "32e159efd039c92c7463623f0c44b5a219c875ba4bbee4ff087445bbcbc771a5",
+      "bytes": 851968,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/apisetschema.dll",
+      "sha256": "515f37514dd996b39deb86393ea5fd0c93bcf411e7d591351cc448d6221334b4",
+      "bytes": 196608,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/authz.dll",
+      "sha256": "df31c347f529db644a339945110c08e482b75a09989d0033d235633548e303df",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/avrt.dll",
+      "sha256": "86a1b52e109792d10b5612ebbc8a1f3a8c2a194122acdeedd4b245ba20489fa5",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/bcrypt.dll",
+      "sha256": "c6e31f73b0b72003b9354f66717300a7f9775fbdb988fa28ce5030abdd0acfd6",
+      "bytes": 655360,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/bcryptprimitives.dll",
+      "sha256": "297145c00faac915bef0e4a4a20883d95d29cdf72bd49fed4c50dc67af4ad6df",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/bthprops.cpl",
+      "sha256": "5c0765a0974c88534658b14e756de61b3d088d168bb20a84740fcd25c9203551",
+      "bytes": 917504,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/calltest-x64.exe",
+      "sha256": "e13479da89a56f5b1de8c78ead1ad4248454d233284b9d9e2def717080592d1c",
+      "bytes": 114176,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/cfgmgr32.dll",
+      "sha256": "b8fb19f9a2d18dae28b6d7ec5c01114de83d36e54ff94b94bcd55ff1afc5937c",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/child-test-x64.exe",
+      "sha256": "c991f7fcebac95403464cce111d8cb6a86b79f4263fc6eb0eb963030c5bdbc45",
+      "bytes": 24064,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/clocktest-x64.exe",
+      "sha256": "1a3e20a534b90aab9022340d001a15ac66aa0804f07647f62d4ef2db49498707",
+      "bytes": 95232,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/combase.dll",
+      "sha256": "72049d5466ce937e497fa2211dd2c4fbba3059c6d4867a0b6e0ccc738e9f3dfd",
+      "bytes": 983040,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/comctl32.dll",
+      "sha256": "75144256725cf5a0d4113bd163c293509acfa00cdabb918d002c23a6246058d6",
+      "bytes": 1966080,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/comdlg32.dll",
+      "sha256": "3ea952a5c012feb8fc81858b428605c2160a84ee5d7184d639e3cdac7b4697be",
+      "bytes": 1703936,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/coml2.dll",
+      "sha256": "1a749e7b68ab686c5dfa66910fe8505b3604136ee94bda8441a9bbdf01958588",
+      "bytes": 720896,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/compstui.dll",
+      "sha256": "bf75adf4226fe7312f5e7a4614445a4b00cac43680b11f93e6942bce19212200",
+      "bytes": 655360,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/concrt140.dll",
+      "sha256": "8d387264ed267b1ff7fdf3c8c6aa5208794c33eb614de99d0554f56ce5f1c3ff",
+      "bytes": 655360,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/credui.dll",
+      "sha256": "25b935a9d6bdebb38f4195de60f9f3c1221b0fe227ae1b65a4031b9f2e8b8fcc",
+      "bytes": 720896,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/crypt32.dll",
+      "sha256": "19e197ac0f8099b5cbed47767e83051e42662c9382406dc73ad18933887fa56e",
+      "bytes": 1441792,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/cryptbase.dll",
+      "sha256": "03136f29944e4eb3ec5f971e4a77ded6bb0d6acbff42be314e1240476b5ed0b2",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/cryptnet.dll",
+      "sha256": "84efb8ad970f58ff55887a55c7746f114a51e4edbb913bd08e4de90db0ea39aa",
+      "bytes": 983040,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/cryptui.dll",
+      "sha256": "3aa2ee08944667da04ce8ca14ac6cac2f3d2e7ee95a98cfb6abdb9865bb1c0cf",
+      "bytes": 1769472,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/cube-x64.exe",
+      "sha256": "9baa939624cfcbf4c0ba1b977090ebe5447389d90cc4c9ce1e8b0fe1e694788f",
+      "bytes": 399360,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/d3d10core.dll",
+      "sha256": "8d8b2a24462506c84efb18cdbc526bd0a1429c1a5d3a8915803898a9300b8393",
+      "bytes": 1413120,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/d3d11.dll",
+      "sha256": "65f332b205f2d855702a9d899c0647a56f4bf0cc68142d634e3410fe681b2d0c",
+      "bytes": 5410816,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/d3d12-cube-x64.exe",
+      "sha256": "21d007206f5fade953a4bfb157bc2a80a4cc9ef8beefdd8fc706e5af7217974c",
+      "bytes": 141824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/d3d12-m2-x64.exe",
+      "sha256": "56c151249e5464b6ccdd4685e4b67b03c7f7309dd968598b196182835f456e47",
+      "bytes": 171008,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/d3d12-vfetch-x64.exe",
+      "sha256": "abb56293753ed07610efc97d926fbf8a3e47f39b6ee3454ab3b4e76ae509de31",
+      "bytes": 174080,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/d3d12.dll",
+      "sha256": "ad2eaff33a9ad68b88cff67d28b2b03e13f9e2a7efdde26073277d342172ffb0",
+      "bytes": 402944,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/d3d9.dll",
+      "sha256": "d68baea13ee751c15de02131c173a17ac4a865bec0e562230d46e23498eebe56",
+      "bytes": 786432,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/d3dcompiler_43.dll",
+      "sha256": "7eb0c94e27750b9e7d48cb3ed288c35bae2195bbe6816c850e38f086b100d6ec",
+      "bytes": 786432,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/d3dcompiler_47.dll",
+      "sha256": "c39bf49c65db2e906c0c36c0117241259a852da803e4fb5f20125b59a58959ee",
+      "bytes": 786432,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/d3dx9_43.dll",
+      "sha256": "ce820aef3fb115af69b34bbb1034f27bfc5bcbf675fd5240dc798caca6a74ea9",
+      "bytes": 1179648,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/d3dxof.dll",
+      "sha256": "bbfcd48df654834047523c632c7082a9b6cf21c9f77fc6572dcfd6407b490fbe",
+      "bytes": 720896,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/dbghelp.dll",
+      "sha256": "118452e378af9d2cd2d39a8ed42f7987ca074eab1454a1838f06b4689291b2f2",
+      "bytes": 1179648,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/dhcpcsvc.dll",
+      "sha256": "855768474a1d9a38870ae69f29f0791a7d3cd0119f42b6b7a708da65468038f0",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/dinput8.dll",
+      "sha256": "2f81825d4833a1555cd11846a8645290ec6666bf54abeb7f3a7ab4ebd7039b94",
+      "bytes": 983040,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/dnsapi.dll",
+      "sha256": "30113e2019c5c89984980eadbf36f76ff3923300a46384d4394bd6beda10e74a",
+      "bytes": 655360,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/dsound.dll",
+      "sha256": "bb8563b8394a60c1421a292e8db084b8d9b49f9311f99bc50bd712f629dc8288",
+      "bytes": 1048576,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/dwmapi.dll",
+      "sha256": "16bac20e5a72f3ca1c33af2beccfc2a685ac9bed16c833a76be11febabd1fbd5",
+      "bytes": 655360,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/dwrite.dll",
+      "sha256": "694ae12d5ae3047c371e0a4d03b3cc49bbfa68667910d2988183f37cf0bce9e9",
+      "bytes": 1114112,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/dxchkmsaa-x64.exe",
+      "sha256": "8468a0c112d44cad40d9d8167e9bdab9b48e071644efca9bac89c5e3a7b14ed3",
+      "bytes": 23552,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/dxgi.dll",
+      "sha256": "43ca3de8761ec6e4bfa7d2e3084c748d93314d6e35427261ea631f56d4d82613",
+      "bytes": 1736704,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/esent.dll",
+      "sha256": "de304dcf78d959b885b0810b45b1acc196f237b5d44d810d31f93a4e57ff08ca",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/fib-x64.exe",
+      "sha256": "9da6dec6cae7091b7e522964f8334ac33b69c93e12fd7bca6d17665caab480dd",
+      "bytes": 22528,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/fib2-x64.exe",
+      "sha256": "60f4dba490101a59c023ad84dbafb92c888fa1ef016bd78d0cb1ded27a08fd84",
+      "bytes": 24064,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/fib3-x64.exe",
+      "sha256": "8f49f7127bb4f6d23b03bd7502846bc698bd8242bc7bb0ebe84fc27c36eb1dbb",
+      "bytes": 24064,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/fileio-x64.exe",
+      "sha256": "53ef1a9b4b4df0f220ea0f02ad811fc1b8829d38de43b78182702a12b8857fd5",
+      "bytes": 24576,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/fontsub.dll",
+      "sha256": "0535a2c1f686e8a28f9be1d76c30949a1f3a8e15cfee0383280decf068f92e3b",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/fpconf-x64.exe",
+      "sha256": "72a38beb22c53fc7b4e4edf12511c972465a15a507063cae2ae2ab09b41f654f",
+      "bytes": 108032,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/gdi32.dll",
+      "sha256": "65323fac4aa40df2887b8b6a8b86612798625283ece437b4e30391274f406b44",
+      "bytes": 1179648,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/heap-x64.exe",
+      "sha256": "cb920e91164adf68bec2a15335599096997606c648c3d577b2c3e56c2e52d66b",
+      "bytes": 24576,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/hello-x64.exe",
+      "sha256": "138e0add7216a28d27137da2b8a743d56fade24a92ad1c68f358f67b72e710ef",
+      "bytes": 21504,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/hid.dll",
+      "sha256": "244bc1642d59cb959b68d955c3f7d4bb70d250f43920d4ea4d47463df09bfba5",
+      "bytes": 655360,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/imagehlp.dll",
+      "sha256": "be6bd23768c0666837dfa2b2ec14a77cbb2cf8ce7d9682ef1387ca524b210b0c",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/imm32.dll",
+      "sha256": "00504479205a7a5ffacf7ca748e7433e754e3d6d6ccf077b46fa92328fc18c92",
+      "bytes": 720896,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/iphlpapi.dll",
+      "sha256": "62c28717ac0af2a32b3e31c6d1f48fe5a1b2689b248ac1c72f310322992d6168",
+      "bytes": 851968,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/jsproxy.dll",
+      "sha256": "92ff891d45ad0affe8e42fdb24043efbe27aa3f09d6dfc76ed15c4d0135158e0",
+      "bytes": 786432,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/kernel32.dll",
+      "sha256": "91ff5ec8cf5b72ef081f93ee7f16069be15101c9f39b6c3d65b5445e10f5c69b",
+      "bytes": 917504,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/kernelbase.dll",
+      "sha256": "ee8bf461cf881b0b04a22696fa8f6397f1eb877dfb52944c2cbec4d25987f718",
+      "bytes": 3473408,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/madeira_d3d12.dll",
+      "sha256": "ad2eaff33a9ad68b88cff67d28b2b03e13f9e2a7efdde26073277d342172ffb0",
+      "bytes": 402944,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/mf.dll",
+      "sha256": "0111cf91c927ddb02b675a9a83f4fbfd189f1bf286175222ee74faa490ef6e6f",
+      "bytes": 1245184,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/mfplat.dll",
+      "sha256": "f7d50d39c7d18981a833d1afbc5189a5c13d5e207584a169f73d155ee8ec593b",
+      "bytes": 1114112,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/mfreadwrite.dll",
+      "sha256": "ffb135568399ae9139901a44496eff33f8fa3b3b3487cc601c4bd060fd20446a",
+      "bytes": 851968,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/mmdevapi.dll",
+      "sha256": "ae618e1440aea62e534088e16364be833c44c8b3430f595a8b23ec64383e492e",
+      "bytes": 786432,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/mpr.dll",
+      "sha256": "3b73f5dd421d6e5b9da87cc9254bb6805e0e547287179747d651a87a5e9abe7f",
+      "bytes": 655360,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/msacm32.dll",
+      "sha256": "91c356bdba74a855f8d0c1b91bfb584fbcd6e049dfa49a237ed3fde7ff7d6b86",
+      "bytes": 655360,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/mscoree.dll",
+      "sha256": "5f8015931f86faf98d911abd9e0e5d89cc6ac529a36699a40ce29dac31b5aede",
+      "bytes": 786432,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/msdmo.dll",
+      "sha256": "b26fd261b29582cf4fe1efcc3691cc550d6e04586238aab8e0c98b7755053184",
+      "bytes": 720896,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/msimg32.dll",
+      "sha256": "9ca133a9dad7307f8109ff703cae6eb671e74ffea1252aff4149c43cb4dd74e9",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/msvcp140.dll",
+      "sha256": "397a52a8d1a43dac87528bb58ff7670e5352ce87946997efe3f536f9120f76fb",
+      "bytes": 1638400,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/msvcp140_1.dll",
+      "sha256": "bf5298079ca2cb814892122af85ea129da1e398453d9da139042baede24f05f7",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/msvcp140_2.dll",
+      "sha256": "c71724c22058be9108e38b257449c27b38279a02d5771b293eea3e05b4ce4bfe",
+      "bytes": 655360,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/msvcp140_atomic_wait.dll",
+      "sha256": "d7804d55678b8406bc5d1042d557a4d5cd735b60c9fd1a58770f10fb633b3383",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/msvcp140_codecvt_ids.dll",
+      "sha256": "8c2c7d2dbe384b9fc14cff0514118ca4de944f81396f398c24c85747695b3e4c",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/msvcr120.dll",
+      "sha256": "174abb8745390b0c9a8dc0bd8f0b08928893b4d0c588b25f7418b27d5d7b2c9c",
+      "bytes": 1507328,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/msvcrt.dll",
+      "sha256": "9ce3cced117bbfe0ef09d3286311beaa90f0d1cb4ba02c5f3eedd78a94a4ea6c",
+      "bytes": 1310720,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/mswsock.dll",
+      "sha256": "7d71de1a1241a515816bd7fac3959fb0f3a9ff2a466afb2a3ff64c4db7790397",
+      "bytes": 655360,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/ncrypt.dll",
+      "sha256": "0076ea96be6afc8e3858d4166956e3f67370428d48ef3461b0903d974b77b3a9",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/netapi32.dll",
+      "sha256": "80273a7a95a16e6afbfcd3cf489857d8d0d4e7c881c67b9ffbf07f971a736008",
+      "bytes": 655360,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/netutils.dll",
+      "sha256": "091fd65f4efa7be8ed9bca346fb0e3dfab9499229a4a2b0327bf67126461c3eb",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/nsi.dll",
+      "sha256": "c560f843f87f0d944edba3099cae560452b11a07b0f1c8226eaaa81d65b3ed08",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/ntdll.dll",
+      "sha256": "ae36381409b020286228dd262600f740fef792ff0059012cd38bce83989b0a92",
+      "bytes": 1572864,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/ole32.dll",
+      "sha256": "fdd3d63d6d372184f3a28f772ec5750905af5dde18e90f719cf9a2d4a653db41",
+      "bytes": 1572864,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/oleacc.dll",
+      "sha256": "f54fc7254b69dde26d93db5d9cadf13695df31c4830501d43c06f40488444cda",
+      "bytes": 720896,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/oleaut32.dll",
+      "sha256": "3788c68276059ec643dd737a049018766636b94be3928309cc7103bb6f12bd7e",
+      "bytes": 1441792,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/opengl32.dll",
+      "sha256": "2f27e0deb7095edbf22f03f54d9b29350dadf27e71f7e6bb6936a94a1effd1f1",
+      "bytes": 2162688,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/pdh.dll",
+      "sha256": "b53f74d376ede510060e2cbd4626ddbb5916e092d0f3ae44b2ccf67fb99d3954",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/powrprof.dll",
+      "sha256": "9c436d75c7915ab054f6d500e86e8f345faffef921689a3329cc90553965b1e0",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/proc-test-x64.exe",
+      "sha256": "608efb5194b36e92ba1843db34ef13fbb17ab2431e393f9241df65ac95fb9264",
+      "bytes": 23552,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/propsys.dll",
+      "sha256": "38c13ec792211bb6d0e1b0a51711394c2f4fcb0706771c1ebfa67b76290fdfaa",
+      "bytes": 851968,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/psapi.dll",
+      "sha256": "218c29a62c19b6303c2cbd73864b9f4750bd19fb624352ff8d6a3f9dc1f15f07",
+      "bytes": 655360,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/rpcrt4.dll",
+      "sha256": "61e6c00c55ab2db22ad6b21cdd6f8f451be7fd331503a00fccbfb0ef204a7f51",
+      "bytes": 1376256,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/rsaenh.dll",
+      "sha256": "e4287b29e820545ffe1992a03241a42a9a4aef25989eeada2ff4054563e086f9",
+      "bytes": 851968,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/rtworkq.dll",
+      "sha256": "86a01c8f9256820bb28bbcc50e4307bb42d9e78efd0ffa5feb376a4a088be0d5",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/schannel.dll",
+      "sha256": "2c9adaa9ee2e66cc1ddc45aad648ec5402947df2cf34c9240dfdfb0076b40d56",
+      "bytes": 655360,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/sechost.dll",
+      "sha256": "f59eb33942ec8c1ed7789f5e6b033253a7f26b9082e09af4d5d0b9c53a04c101",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/secur32.dll",
+      "sha256": "100ad928c020bde3e035f40098ba723ab27996ed5312353029f052d5d2709ffe",
+      "bytes": 655360,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/setupapi.dll",
+      "sha256": "29b16e61ac1f05b64c8a418a49f90ce3e41ba378d349f0e5b153998aa5b5cc5a",
+      "bytes": 1179648,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/shcore.dll",
+      "sha256": "5e3bf4c0849511404724298859f307ffa0563698cb3e43be543995ed0c55bfb0",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/shell32.dll",
+      "sha256": "e276b6a0b3385d539de5774d23b0bc5ff291b6b08f74688831d03a8befcc6d56",
+      "bytes": 10485760,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/shlwapi.dll",
+      "sha256": "6adccab4629eea00f14fb56867ab84323549f9349b393ca23af73dcb4b5e7e57",
+      "bytes": 917504,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/tftrace-x64.dll",
+      "sha256": "2f5b818d150df9655ae9d02960bf0232db3e088fe8c15f3337e4e88d32c3331c",
+      "bytes": 8704,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/ucrtbase.dll",
+      "sha256": "f43f7110434978853c83ba4d66a6d8d718b8ecd544eae2b4063767675eb83e59",
+      "bytes": 1507328,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/uiautomationcore.dll",
+      "sha256": "d11acf821ad544ec0febee96eba5da7cef8ec55deb9755d8d94a46be9d14db4c",
+      "bytes": 1179648,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/urlmon.dll",
+      "sha256": "38bf751167a307c13b1018dd58af3f0d34d8e6572d83551af57adfd0063f3691",
+      "bytes": 1310720,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/user32.dll",
+      "sha256": "a5d21cb52c40c093d35f096573dde0f46672613e4c922874ce8b826ad485a367",
+      "bytes": 2621440,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/userenv.dll",
+      "sha256": "ec2532257d223548cb5c24e1b3b77ecbae5d7eafbe9d6f06ecadc79b073f5ba3",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/uxtheme.dll",
+      "sha256": "43c46712fb244699b78963499e50a1278e2d6f844e897706a44e9fdd5e0bc80e",
+      "bytes": 786432,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/vcruntime140.dll",
+      "sha256": "d82ce214480316ad43837ab69cf9ffff9b7b198f099155fce8c4a45eea8f5061",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/vcruntime140_1.dll",
+      "sha256": "6820da2f875d256d8c54f5210a08a970c99988241bc1717a0f8e53dc702e135b",
+      "bytes": 655360,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/version.dll",
+      "sha256": "ac4fea715649d4bd30e72f2010d70c5d1f537adb5d1732d62bbaa2ba6aed0135",
+      "bytes": 655360,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/wevtapi.dll",
+      "sha256": "f19d9e6fd5dedd98e3cbb082ad7a93611a48a1df4e2e639fea100fe7293ed6b2",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/win32u.dll",
+      "sha256": "6b353c0fa44e0ae62b86e5f191b27af6b5babdbc35bc789d4971ebc25bab02fe",
+      "bytes": 983040,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/windows.gaming.input.dll",
+      "sha256": "89254a786ed05f19e8db49459cca40a84ab7cb4f1a3b2249811d06edb8abfcc4",
+      "bytes": 786432,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/windows.ui.dll",
+      "sha256": "0e94738e37c64f9d3cc63569efd6711170b6bd8bc8b679630613aec75eb53834",
+      "bytes": 720896,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/windowscodecs.dll",
+      "sha256": "71b0957794a33833b0583d368f72731f18dbee9542f39be1cf235e1339f81029",
+      "bytes": 7536640,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/wined3d.dll",
+      "sha256": "ae50a4aec37e19759d0a719e18621ac4e75a689979bf0a985bb3049ea90edba6",
+      "bytes": 3670016,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/wineios.drv",
+      "sha256": "e6d18018579f0fc0631dc1af464744908bc3430f0a26a4ffd338183dc435a83e",
+      "bytes": 917504,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/winemetal.dll",
+      "sha256": "fba7cef23e7c5397c742fdac1445f92b0b8cfdb605410c64a6f3a774a3de18a3",
+      "bytes": 188416,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/winhttp.dll",
+      "sha256": "286f0c3dd9c5af07369d4c65ea86fb1791248e06253c34809bc2928c242acae2",
+      "bytes": 917504,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/wininet.dll",
+      "sha256": "51a2a9641e68d0b1d957e2799e5aaf66fd3f9ebd68557f73aa3b8671babdfff0",
+      "bytes": 2359296,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/winmm.dll",
+      "sha256": "7df6bb3f17f930e644bb83db38caf859fc8ea0b50564fe00ca5635edca13a7e5",
+      "bytes": 1310720,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/winspool.drv",
+      "sha256": "049b6e4338b7ad9f4c0bb4f449854fc9ae45ea43946ed383803abc710b4b902f",
+      "bytes": 1310720,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/wintrust.dll",
+      "sha256": "4c2968297ceea45ec8f2942ef4047856ca8e0b8302be79431fdfc2a69952a4f4",
+      "bytes": 720896,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/winusb.dll",
+      "sha256": "92978c4add4d73e4ecaa8e4b936d4e2ce900e58ebcd70e910ad8e27b8b473ff0",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/wlanapi.dll",
+      "sha256": "321e8fc6c23cce47c1b7c9c1e86106bbfec89d7615505ddb72c802f1e4b07513",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/ws2_32.dll",
+      "sha256": "0d92b310a2c9726fc56aedc506c049ab43280bd7ec3e2a44dc8b023707858590",
+      "bytes": 720896,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/wsock32.dll",
+      "sha256": "cf02b612750d423a37c956144742dc821a28833eaa6af6865244053a496ca9d6",
+      "bytes": 655360,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/wtsapi32.dll",
+      "sha256": "72d899ac274e47f5cda2005cf00a2d90ad84914173429a911fda64520a6b65b6",
+      "bytes": 589824,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/xinput1_1.dll",
+      "sha256": "7bbae3fa9fb5a6e35d50f9fddb7b8c1601121969ea2881bd05174cff39fe9e45",
+      "bytes": 655360,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/xinput1_2.dll",
+      "sha256": "ef13ea0f9347dac29b170bf3a1882f97fb05f9e685001d19839d8a43f885b024",
+      "bytes": 655360,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/xinput1_3.dll",
+      "sha256": "99277bc130a1977cea216a59bf2171d3b733b2f2445d44695edf69a1367ae00a",
+      "bytes": 655360,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/xinput1_4.dll",
+      "sha256": "e52c2c6c6e9cb54808400c9006125adc4d8bfdc44c27bf1a0ea1d32939b0e2c6",
+      "bytes": 655360,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/xinput9_1_0.dll",
+      "sha256": "1d2342de650f7b422d3e1d94ceca23dc0195e74c06efc60f28f906c6a43a5700",
+      "bytes": 655360,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/arm64ec-windows/xtajit64.dll",
+      "sha256": "977b1ab3986ad108623d3506463022e3d9ec183f67ac71062fb32c055198c731",
+      "bytes": 5431296,
+      "peMachine": "0x8664"
+    },
+    {
+      "path": "app/Madeira/nls/c_1252.nls",
+      "sha256": "e2634ee32da7977d762d2d45be2053309ee718572a7d8bb0034180dc1b0b6b76",
+      "bytes": 66082
+    },
+    {
+      "path": "app/Madeira/nls/c_20127.nls",
+      "sha256": "951a19ce0d3c785d12ea94cb28ce5c2c096d302e35b3fb3e8b35248a006435ba",
+      "bytes": 66082
+    },
+    {
+      "path": "app/Madeira/nls/c_28591.nls",
+      "sha256": "aa52cf173808f65b117f0d7af574c11dde85133cccde306ccc57b5de50961b5c",
+      "bytes": 66082
+    },
+    {
+      "path": "app/Madeira/nls/c_437.nls",
+      "sha256": "04d741575060dfcd57d8650f70e65db154944bae95e8dfbe058fadee639e21d0",
+      "bytes": 66594
+    },
+    {
+      "path": "app/Madeira/nls/l_intl.nls",
+      "sha256": "ad190cb85aa387d3d92a9d97ff254e20bf982a2ea9c11c2cad651ba0f8d20584",
+      "bytes": 5564
+    },
+    {
+      "path": "app/Madeira/nls/locale.nls",
+      "sha256": "868e5d3a3f115c2649706f566f9741aa3e2c6927c10b3f07d5e4c76b0e403115",
+      "bytes": 794914
+    },
+    {
+      "path": "app/Madeira/nls/normidna.nls",
+      "sha256": "20f509da75ef30a8d63c2552f53db72e54755b957c8f7d3482a0700a9594b2d8",
+      "bytes": 86468
+    },
+    {
+      "path": "app/Madeira/nls/normnfc.nls",
+      "sha256": "d89888aee9e19d046d3d13aa5d385b81e86655285ce04cb7d4e6cb27132b7c0a",
+      "bytes": 60194
+    },
+    {
+      "path": "app/Madeira/nls/normnfd.nls",
+      "sha256": "8ce157d53161fc977214c1789797b752d67032e0c6d5072a8b3a1922829d8796",
+      "bytes": 53246
+    },
+    {
+      "path": "app/Madeira/nls/normnfkc.nls",
+      "sha256": "5c98603c5a571a12e024bfaaff5526775026aac6b829c5a5f3fbff89f8e13a2a",
+      "bytes": 82910
+    },
+    {
+      "path": "app/Madeira/nls/normnfkd.nls",
+      "sha256": "da1a3cd3b79d995a0ea0298d842e7e49be71bb88b068bc5408bcf35b000a5d85",
+      "bytes": 76294
+    },
+    {
+      "path": "app/Madeira/nls/sortdefault.nls",
+      "sha256": "2e58e6165d423c8764af40ebd30a9567e4ca710e230f93817e36df7bed3fd433",
+      "bytes": 3380468
+    },
+    {
+      "path": "app/Madeira/prefix-template.tar.gz",
+      "sha256": "7fe642c4e07910d5956e43bac243e01fd079c271391f22283dd1e377e876cc9f",
+      "bytes": 787600
+    }
+  ],
+  "executed": false
+}

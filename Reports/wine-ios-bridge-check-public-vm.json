@@ -1,0 +1,111 @@
+{
+  "checkedAtUTC": "2026-09-29T06:22:05.303168+00:00",
+  "scope": "Compile-only native iOS Wine bridge source check",
+  "reusedConfig": "Existing generated Darwin config; not a validated iOS configuration",
+  "configSHA256": "00250399ca6db3c2cd1b023a824c1765a73b9834f318506e662b4b13eb1393e5",
+  "result": "COMPILED_NOT_LINKED",
+  "deployed": false,
+  "executed": false,
+  "compilerErrorsSuppressed": false,
+  "sources": [
+    {
+      "source": "ThirdParty/downloads/madeira/build/ntdll-unix/loader_ios.c",
+      "sourceSHA256": "3dc68854817554177e8c8043eb928c358e6f2f0395317286f7ec1adfe5ae420d",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": false,
+      "publicVMSymbols": [],
+      "objectSHA256": "79c5109750900fddf61bfb363208c39b12ec680e8cadcc4cce40627a38222634",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/loader_ios.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/ntdll-unix/virtual_ios.c",
+      "sourceSHA256": "a8897ef6b4a1428e004172ab6fe1479a6140703818daf2007a783c2949f2ef03",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": true,
+      "publicVMSymbols": [
+        "_vm_allocate",
+        "_vm_deallocate",
+        "_vm_map",
+        "_vm_page_mask",
+        "_vm_protect",
+        "_vm_purgable_control",
+        "_vm_read_overwrite",
+        "_vm_region_64",
+        "_vm_region_recurse_64",
+        "_vm_remap"
+      ],
+      "objectSHA256": "e65a66a1d60e21fb46bf1448622fabd801fd5173caac4c8ed2b92bc2d94bb30e",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/virtual_ios.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/ntdll-unix/thread_ios.c",
+      "sourceSHA256": "cce191b8854eca11e08a040d1423e892c364589fd62361dc5a05821dfe5500b0",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": true,
+      "publicVMSymbols": [
+        "_vm_read_overwrite"
+      ],
+      "objectSHA256": "9bd7acf513a75d23610eb365e3f9165bee8536bded9df2e4b168e7b0f844d4bf",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/thread_ios.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/ntdll-unix/signal_arm64_ios.c",
+      "sourceSHA256": "698c6d74ee05ef5b7accd79da9e57008f9df6a30f9e58eaa25d75575190eb11f",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": true,
+      "publicVMSymbols": [
+        "_vm_allocate",
+        "_vm_deallocate",
+        "_vm_map",
+        "_vm_protect",
+        "_vm_purgable_control",
+        "_vm_read_overwrite",
+        "_vm_region_64",
+        "_vm_region_recurse_64",
+        "_vm_remap",
+        "_vm_write"
+      ],
+      "objectSHA256": "297d286b065406e6730536ac27f018342e9c93a7284ded6d438759c38d596df6",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/signal_arm64_ios.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/ntdll-unix/server_ios.c",
+      "sourceSHA256": "003658767ef08d4b03bbab45a4ec07d4c3711c573decb297795d0e8075ebd940",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": true,
+      "publicVMSymbols": [
+        "_vm_deallocate",
+        "_vm_read_overwrite"
+      ],
+      "objectSHA256": "02af2c49f116b83a39eb8fe3c00248047aa55e218e96791c0706a253f0587288",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/server_ios.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/ntdll-unix/process_ios.c",
+      "sourceSHA256": "b8767c54f0ddfe0b7abb09342ff98fa2caf02c25dea25ab7351c4d0e8252777d",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": true,
+      "publicVMSymbols": [
+        "_vm_read_overwrite"
+      ],
+      "objectSHA256": "fe50bad246feff46719b9d96acbdfb132f4fd1337ad713be530315b0b6b41393",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/process_ios.log"
+    }
+  ],
+  "publicMemoryReadAdapter": true,
+  "publicVirtualMemoryAdapter": true,
+  "patchSHA256": "00ace8358a49a5c0e7797b9ca4e4dba1aca2398cd7df8449be7d52349118810a",
+  "adapterSHA256": "a20a5d693e9d72a538d0a686c98c859f17726a2a78efbfb60b9375c4a81f40ad"
+}

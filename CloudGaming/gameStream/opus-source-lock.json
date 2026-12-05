@@ -1,0 +1,8 @@
+{
+  "version": "1.6.1",
+  "source": "https://downloads.xiph.org/releases/opus/opus-1.6.1.tar.gz",
+  "archiveSHA256": "6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1",
+  "checksumSource": "https://opus-codec.org/downloads/",
+  "licenseFile": "COPYING",
+  "configuration": "Static libopus, float API, hardening, no tools/tests, no optional DRED/OSCE/deep-PLC models"
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "halo.phase3.tests/1",
+  "swiftReleaseTests": 7,
+  "swiftFailures": 0,
+  "storageServiceTests": 55,
+  "storageServiceFailures": 0,
+  "storageTransport": "local fake gateway; not a live Telegram service",
+  "swiftLogSHA256": "347a7c9ee159a0116c9e3d8bc4bdd16eee552fc03b4128e990c70d7c7aa55cab",
+  "storageLogSHA256": "2a2caedac5834b273109da5ae0ecd66d9987d06a59b94f836ae58350a9f2465a",
+  "tlsSecurityTests": 3,
+  "tlsFailures": 0,
+  "hardwareHostRegressionTests": 3,
+  "hardwareHostFailures": 0,
+  "inputLeaseBlackBoxControlPassed": true
+}

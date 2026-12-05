@@ -1,0 +1,12 @@
+{
+  "result": "FAILED",
+  "scope": "First physical native FEX arithmetic attempt",
+  "runID": "A70A845F-0C4A-47CE-9BFB-FEFC4BF0E9D5",
+  "lastRecordedStage": "fexExecutionPending",
+  "actualGuestResults": [],
+  "stop": "EXC_BAD_ACCESS code 1 at address 0x4 in FEX Frontend Decoder::DecodeInstructionsAtEntry",
+  "cause": "Test host omitted x86 GDT/CS initialization; decoder read a null segment table",
+  "correction": "Initialize valid 64-bit user CS descriptor and guest flags; provide guarded FEX call/return prediction stack",
+  "privateBacktrace": "Reports/local/fex-probe-session.log",
+  "cleanup": "Stopped process terminated; OS reclaims all mappings"
+}

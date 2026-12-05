@@ -1,0 +1,9 @@
+{
+  "scope": "MAC test of the app shared PE image loader against the exact inspected GTA V Lite executable",
+  "exeSHA256": "e5db0e8a1f8f6d743c09fcf95973197b9b49645dfd95b4ed15d8c7a7ba9de3f7",
+  "attempted": "PEImageLoader.load; data mapping only, no guest instructions executed",
+  "exitCode": 1,
+  "stderr": "[PE] LOAD_UNSUPPORTED at load: Loader requires an x86-64 PE32+ entry point and no TLS callbacks.",
+  "gameCodeExecuted": false,
+  "physicalIPhoneTested": false
+}

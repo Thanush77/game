@@ -1,0 +1,10 @@
+{
+  "width": 640,
+  "height": 360,
+  "sampleDecodeCadenceHz": 59.72072825870386,
+  "decodedFrames": 2371,
+  "inputToDecodeP95Ms": 49.514875005115755,
+  "allPixelWitnessesMatched": true,
+  "notA720pAcceptance": true,
+  "physicalDisplayFPSMeasured": false
+}

@@ -1,0 +1,44 @@
+{
+  "architecture": "arm64",
+  "debuggerAttached": true,
+  "events": [
+    {
+      "errorNumber": 0,
+      "stage": "fexAliasPending",
+      "time": "2026-09-28T17:14:42Z",
+      "value": 0
+    },
+    {
+      "errorNumber": 0,
+      "stage": "fexContextPending",
+      "time": "2026-09-28T17:14:42Z",
+      "value": 0
+    },
+    {
+      "errorNumber": 0,
+      "stage": "fexInitPending",
+      "time": "2026-09-28T17:14:42Z",
+      "value": 0
+    },
+    {
+      "errorNumber": 0,
+      "stage": "fexThreadPending",
+      "time": "2026-09-28T17:14:42Z",
+      "value": 0
+    },
+    {
+      "errorNumber": 0,
+      "stage": "fexExecutionPending",
+      "time": "2026-09-28T17:14:42Z",
+      "value": 42
+    }
+  ],
+  "hardwareModel": "iPhone18,2",
+  "method": "Pinned native FEX translates two original x86-64 arithmetic blocks into a debugger-prepared 32 MiB RX pool with public RW alias. mov/add/hlt; expected RAX 42 and 43. No Windows APIs, graphics or game code.",
+  "osVersion": "Version 27.0 (Build 24A437)",
+  "pageBytes": 16384,
+  "runID": "A70A845F-0C4A-47CE-9BFB-FEFC4BF0E9D5",
+  "schemaVersion": 1,
+  "scope": "PHYSICAL IPHONE TEST",
+  "status": "RUNNING"
+}

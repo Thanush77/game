@@ -1,0 +1,5 @@
+EXPORTS
+    LeafEntry @1
+    LeafCompute @2
+    LeafRecord @3 DATA
+    Forwarded=KERNEL32.GetCurrentProcessId @4

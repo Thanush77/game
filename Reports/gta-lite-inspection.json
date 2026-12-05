@@ -1,0 +1,95 @@
+{
+  "date": "2026-09-27",
+  "scope": "MAC static inspection of user-supplied local ZIP",
+  "archive": {
+    "archiveName": "GTA V LITE V13.2 OptiJuegos.zip",
+    "archiveBytes": 47154931278,
+    "entryCount": 921,
+    "unpackedBytes": 48989524547,
+    "entrySafetyFindings": []
+  },
+  "fullArchiveCRCVerified": false,
+  "archiveAuthenticityVerified": false,
+  "gameExecuted": false,
+  "phoneTested": false,
+  "exe": {
+    "entry": "GTA V LITE V13.2 OptiJuegos/gta_data/GTA5.exe",
+    "bytes": 46263280,
+    "sha256": "e5db0e8a1f8f6d743c09fcf95973197b9b49645dfd95b4ed15d8c7a7ba9de3f7",
+    "versionString": "1.0.2845.0",
+    "fixedVersionCandidates": [
+      "1.0.2845.0"
+    ],
+    "zipCRCVerified": true,
+    "architecture": "x86-64",
+    "format": "PE32+",
+    "hasTLS": true,
+    "hasRelocations": true,
+    "imageBytes": 63526912,
+    "importCount": 445,
+    "libraries": {
+      "kernel32.dll": 184,
+      "user32.dll": 60,
+      "gfsdk_shadowlib.win64.dll": 10,
+      "version.dll": 6,
+      "dsound.dll": 5,
+      "bink2w64.dll": 23,
+      "wininet.dll": 11,
+      "winmm.dll": 3,
+      "psapi.dll": 3,
+      "mf.dll": 7,
+      "mfplat.dll": 10,
+      "msdmo.dll": 1,
+      "mfreadwrite.dll": 2,
+      "propsys.dll": 6,
+      "ws2_32.dll": 31,
+      "crypt32.dll": 4,
+      "wintrust.dll": 4,
+      "wtsapi32.dll": 2,
+      "d3d9.dll": 2,
+      "d3dcompiler_43.dll": 1,
+      "gfsdk_txaa_alpharesolve.win64.dll": 2,
+      "imm32.dll": 7,
+      "dinput8.dll": 1,
+      "xinput1_3.dll": 2,
+      "bcrypt.dll": 20,
+      "rpcrt4.dll": 1,
+      "iphlpapi.dll": 4,
+      "shlwapi.dll": 1,
+      "gdi32.dll": 5,
+      "advapi32.dll": 6,
+      "shell32.dll": 6,
+      "ole32.dll": 9,
+      "oleaut32.dll": 6
+    }
+  },
+  "saveCandidates": [
+    {
+      "entry": "GTA V LITE V13.2 OptiJuegos/extra/Partidas guardas y Completas/Partida Completa/SGTA50015",
+      "bytes": 536184,
+      "sha256": "6aee744f549aaa14fff0743d411d225b751c21dfaee6be1535d0978555857419",
+      "zipCRCVerified": true,
+      "gameCompatibilityVerified": false
+    },
+    {
+      "entry": "GTA V LITE V13.2 OptiJuegos/extra/Partidas guardas y Completas/Partida Completa/SGTA50015.bak",
+      "bytes": 536184,
+      "sha256": "6aee744f549aaa14fff0743d411d225b751c21dfaee6be1535d0978555857419",
+      "zipCRCVerified": true,
+      "gameCompatibilityVerified": false
+    }
+  ],
+  "packageFindings": [
+    "Readme describes removed/downscaled content and dependence on a crack.",
+    "Crack tools and Windows batch files present; neither executed nor integrated.",
+    "Bundled graphics presets request 800x600 and aggressive quality reductions; these are not measured iPhone profiles."
+  ],
+  "storage": {
+    "freeMacBytesAtInspection": 55750938624,
+    "extractedBytes": 48989524547,
+    "remainingAfterFullExtractionBytes": 6761414077,
+    "chosenOperatingReserveBytes": 20000000000,
+    "additionalFreeBytesNeeded": 13238585923
+  },
+  "runtimeReady": false
+}

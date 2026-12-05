@@ -99,6 +99,92 @@ class ServiceTests(unittest.IsolatedAsyncioTestCase):
         await until(ready)
         return session
 
+    async def test_native_library_is_authenticated_and_keeps_users_separate(self):
+        self.assertEqual((await self.client.get("/v1/library")).status, 401)
+        alice = await self.link(ALICE)
+        bob = await self.link(BOB)
+        raw, documents = upload(self.telegram, ALICE, game_files(b"native-library"))
+        await self.call("PUT", "/v1/games/GTA5/manifest", alice, raw)
+        before = await self.call("GET", "/v1/library", alice)
+        self.assertEqual(before["user"], ALICE)
+        self.assertEqual(before["configured_workers"], 1)
+        self.assertEqual(before["games"][0]["title"], "Grand Theft Auto V")
+        self.assertEqual(before["games"][0]["parts_missing"], len(documents))
+        self.assertTrue(before["games"][0]["supported"])
+        self.assertFalse(before["games"][0]["ready"])
+        self.assertEqual((await self.call("GET", "/v1/library", bob))["games"], [])
+        await forward(self.bot, self.telegram, ALICE, documents)
+        after = await self.call("GET", "/v1/library", alice)
+        self.assertEqual(after["games"][0]["parts_missing"], 0)
+        self.assertFalse(after["games"][0]["ready"])  # forwarding is not a prepared game
+        self.assertFalse((self.config.hosts[0].cache_root / str(ALICE)).exists())
+
+    async def test_existing_upload_handoff_binds_one_inventory_and_resumes(self):
+        alice, bob = await self.link(ALICE), await self.link(BOB)
+        raw, documents = upload(self.telegram, ALICE, game_files(b"existing upload"))
+        body = {"manifest": raw, "source_sha256": "a" * 64}
+        first = await self.call("POST", "/v1/games/GTA5/handoff", alice, body)
+        self.assertEqual(first["source_sha256"], "a" * 64)
+        self.assertEqual(len(first["parts_missing"]), len(documents))
+        await forward(self.bot, self.telegram, ALICE, documents[:1])
+        retry = await self.call("POST", "/v1/games/GTA5/handoff", alice, body)
+        self.assertEqual(len(retry["parts_missing"]), len(documents) - 1)
+        self.assertEqual(retry["digest"], first["digest"])
+        self.assertEqual((await self.call("GET", "/v1/library", bob))["games"], [])
+        conflict = await self.call("POST", "/v1/games/GTA5/handoff", alice,
+                                   {**body, "source_sha256": "b" * 64}, status=409)
+        self.assertEqual(conflict["error"]["code"], "upload_conflict")
+        self.assertEqual(self.store.upload_source(ALICE, "GTA5"), "a" * 64)
+        self.assertFalse((self.config.hosts[0].cache_root / str(ALICE)).exists())
+        changed = {**raw, "files": raw["files"][:-1]}
+        await self.call("PUT", "/v1/games/GTA5/manifest", alice, changed, status=409)
+        self.assertEqual(self.store.manifest(ALICE, "GTA5").digest, first["digest"])
+        await self.call("POST", "/v1/games/GTA5/handoff", alice,
+                        {"manifest": changed, "source_sha256": "a" * 64}, status=409)
+
+    async def test_handoff_does_not_adopt_parts_from_an_unregistered_inventory(self):
+        auth = await self.link(ALICE)
+        raw, documents = upload(self.telegram, ALICE, game_files(b"unbound"))
+        await forward(self.bot, self.telegram, ALICE, documents[:1])
+        before = self.store.telegram_parts(ALICE, "GTA5")
+        await self.call("POST", "/v1/games/GTA5/handoff", auth,
+                        {"manifest": raw, "source_sha256": "a" * 64}, status=409)
+        self.assertEqual(self.store.telegram_parts(ALICE, "GTA5"), before)
+        self.assertIsNone(self.store.manifest(ALICE, "GTA5"))
+        self.assertIsNone(self.store.upload_source(ALICE, "GTA5"))
+
+    async def test_handoff_rejects_invalid_fingerprints_without_registration(self):
+        auth = await self.link(ALICE)
+        raw, _ = upload(self.telegram, ALICE, game_files())
+        for fingerprint in (True, "a" * 63, "a" * 64 + "\n"):
+            await self.call("POST", "/v1/games/GTA5/handoff", auth,
+                            {"manifest": raw, "source_sha256": fingerprint}, status=400)
+        self.assertIsNone(self.store.manifest(ALICE, "GTA5"))
+
+    async def test_handoff_refuses_ambiguous_legacy_registration_without_changes(self):
+        auth = await self.link(ALICE)
+        raw, _ = upload(self.telegram, ALICE, game_files(b"legacy"))
+        original = await self.call("PUT", "/v1/games/GTA5/manifest", auth, raw)
+        await self.call("POST", "/v1/games/GTA5/handoff", auth,
+                        {"manifest": raw, "source_sha256": "a" * 64}, status=409)
+        self.assertEqual(self.store.manifest(ALICE, "GTA5").digest, original["digest"])
+        self.assertIsNone(self.store.upload_source(ALICE, "GTA5"))
+        self.assertEqual(self.store.telegram_parts(ALICE, "GTA5"), {})
+
+    async def test_manifest_cannot_change_during_play_or_preparation(self):
+        auth = await self.link(ALICE)
+        await self.upload_game(ALICE, auth)
+        original = await self.call("GET", "/v1/games/GTA5", auth)
+        raw, _ = upload(self.telegram, ALICE, game_files(b"changed"))
+        session = await self.play(auth)
+        denied = await self.call("PUT", "/v1/games/GTA5/manifest", auth, raw, status=409)
+        self.assertEqual(denied["error"]["code"], "game_busy")
+        self.assertEqual(self.store.manifest(ALICE, "GTA5").digest, original["digest"])
+        await self.call("POST", f"/v1/sessions/{session['id']}/end", auth, {})
+        self.preparer.running = lambda host, user, game: True
+        denied = await self.call("PUT", "/v1/games/GTA5/manifest", auth, raw, status=409)
+        self.assertEqual(denied["error"]["code"], "game_busy")
+
     async def test_login_upload_prepare_play(self):
         self.assertEqual((await self.client.get("/v1/me")).status, 401)
         auth = await self.link(ALICE)

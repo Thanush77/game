@@ -1,0 +1,110 @@
+{
+  "checkedAtUTC": "2026-09-27T13:08:55.862629+00:00",
+  "scope": "MAC cross-compilation of candidate FEX CPU libraries for iOS ARM64",
+  "sourceCommit": "0f8edf8f6383ae8085e0ffac511c789cdae97514",
+  "dependencyCommits": {
+    "External/fmt": "407c905e45ad75fc29bf0f9bb7c5c2fd3475976f",
+    "External/xxhash": "e626a72bc2321cd320e953a0ccf1584cad60f363",
+    "External/range-v3": "ca1388fb9da8e69314dda222dc7b139ca84e092f",
+    "External/unordered_dense": "3234af2c03549bc85656bfd3a86993bf1cd8aef1"
+  },
+  "result": "COMPILED_NOT_EXECUTED",
+  "linkedIntoApp": false,
+  "guestInstructionsExecuted": false,
+  "physicalIPhoneTested": false,
+  "patch": {
+    "path": "ThirdParty/patches/fex-ios-build-fixes.patch",
+    "sha256": "c73c96d13050f1d9e682954a9b0a7c00c8553d6d28b2820596bcdd1ab8d2e173"
+  },
+  "atomicAdapterSHA256": "38619d330f73503c8e194eb1464d6a64e10f6394b7f027cf25d3763b882ba131",
+  "xcode": "Xcode 16.1\nBuild version 16B40",
+  "commands": [
+    [
+      ".venv/bin/cmake",
+      "-S",
+      "ThirdParty/downloads/madeira/FEX",
+      "-B",
+      "ThirdParty/downloads/madeira/FEX/build-ios",
+      "-G",
+      "Unix Makefiles",
+      "-DCMAKE_SYSTEM_NAME=iOS",
+      "-DCMAKE_SYSTEM_PROCESSOR=arm64",
+      "-DCMAKE_OSX_ARCHITECTURES=arm64",
+      "-DCMAKE_OSX_SYSROOT=iphoneos",
+      "-DCMAKE_OSX_DEPLOYMENT_TARGET=17.0",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY",
+      "-DCMAKE_CXX_FLAGS=-I/Users/syedkhaja/game/ThirdParty/Compat",
+      "-DBUILD_TESTING=OFF",
+      "-DBUILD_THUNKS=OFF",
+      "-DBUILD_FEXCONFIG=OFF",
+      "-DBUILD_FEX_LINUX_TESTS=OFF",
+      "-DENABLE_FEX_ALLOCATOR=OFF",
+      "-DENABLE_ASSERTIONS=OFF",
+      "-DENABLE_CCACHE=OFF",
+      "-DENABLE_LTO=OFF",
+      "-DENABLE_OFFLINE_TELEMETRY=OFF",
+      "-DTUNE_CPU=none",
+      "-DCMAKE_DISABLE_FIND_PACKAGE_fmt=TRUE",
+      "-DCMAKE_DISABLE_FIND_PACKAGE_range-v3=TRUE",
+      "-DCMAKE_DISABLE_FIND_PACKAGE_unordered_dense=TRUE"
+    ],
+    [
+      ".venv/bin/cmake",
+      "--build",
+      "ThirdParty/downloads/madeira/FEX/build-ios",
+      "--target",
+      "FEXCore",
+      "FEXCore_Base",
+      "JemallocLibs",
+      "--parallel",
+      "2"
+    ]
+  ],
+  "stage": "compile",
+  "libraries": [
+    {
+      "path": "ThirdParty/downloads/madeira/FEX/build-ios/FEXCore/Source/libFEXCore.a",
+      "bytes": 4026080,
+      "architecture": "arm64",
+      "sha256": "26cc66e160178505559ba74490d0e8e3e68f59d621587baf1cd4386d43db72cf"
+    },
+    {
+      "path": "ThirdParty/downloads/madeira/FEX/build-ios/FEXCore/Source/libFEXCore_Base.a",
+      "bytes": 127688,
+      "architecture": "arm64",
+      "sha256": "7dd81d284d0b7accc2b0d4c656dda675883446ece0f9f94688493543f1a38c63"
+    },
+    {
+      "path": "ThirdParty/downloads/madeira/FEX/build-ios/FEXCore/Source/libJemallocLibs.a",
+      "bytes": 2320,
+      "architecture": "arm64",
+      "sha256": "def10a10642299e6558807a8830d2260953c231bf10a1afdd287a7bd0d3b2aa9"
+    },
+    {
+      "path": "ThirdParty/downloads/madeira/FEX/build-ios/External/fmt/libfmt.a",
+      "bytes": 189760,
+      "architecture": "arm64",
+      "sha256": "7cb61d7edad81251e999e9ca753dc04db94c88a21b031f310df201c930c383bb"
+    },
+    {
+      "path": "ThirdParty/downloads/madeira/FEX/build-ios/External/cephes/libcephes_128bit.a",
+      "bytes": 24048,
+      "architecture": "arm64",
+      "sha256": "193f6350fe9de4bf753ec5f3f3be8bd9a12224fc5a9cf04cfb5e92981fd19208"
+    },
+    {
+      "path": "ThirdParty/downloads/madeira/FEX/build-ios/External/xxhash/cmake_unofficial/libxxhash.a",
+      "bytes": 42360,
+      "architecture": "arm64",
+      "sha256": "3e981408337c1b1227f5e20c5fa22ec556247884a8d4cf70bedae0f5f962fe41"
+    },
+    {
+      "path": "ThirdParty/downloads/madeira/FEX/build-ios/External/SoftFloat-3e/libsoftfloat_3e.a",
+      "bytes": 77448,
+      "architecture": "arm64",
+      "sha256": "93b22c2415905652cbb7ed723e98539721e844096918c0d6005188d717c63f0b"
+    }
+  ],
+  "log": "Reports/local/fex-ios-build.log"
+}

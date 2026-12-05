@@ -1,0 +1,16 @@
+{
+  "date": "2026-09-27",
+  "source": "Previously inspected Android RAR5 quick-open index",
+  "indexMayBePartial": true,
+  "requestedGameplay": "offline free roam, driving and exploring",
+  "indexedUnpackedBytes": 127894624532,
+  "dlcDirectoryBytes": 67651328000,
+  "outsideDlcDirectoryBytes": 60243296532,
+  "outsideDlcDirectoryGB": 60.243,
+  "outsideDlcDirectoryGiB": 56.106,
+  "subsetStatus": "ARITHMETIC_ONLY_NOT_A_VALIDATED_INSTALLATION",
+  "requiredDlcSetKnown": false,
+  "filesRemoved": false,
+  "newGameDownloaded": false,
+  "iPhoneGameplayTested": false
+}

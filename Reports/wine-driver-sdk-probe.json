@@ -1,0 +1,23 @@
+{
+  "scope": "MAC cross-compilation dependency probe, not a Wine build",
+  "upstreamHeader": "dlls/winemac.drv/cocoa_app.h",
+  "prerequisite": "AppKit/AppKit.h",
+  "wineRevision": "4e819f054dd2d9ee855ee3f1e30d8c1bb8f80fcf",
+  "results": [
+    {
+      "sdk": "macosx",
+      "target": "x86_64-apple-macos13",
+      "exitCode": 0,
+      "errors": []
+    },
+    {
+      "sdk": "iphoneos",
+      "target": "arm64-apple-ios17",
+      "exitCode": 1,
+      "errors": [
+        "'AppKit/AppKit.h' file not found"
+      ]
+    }
+  ],
+  "implication": "The existing desktop window driver requires a UIKit/iOS port; no iOS execution claim."
+}

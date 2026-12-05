@@ -1,0 +1,17 @@
+{
+  "scope": "Physical iPhone standalone MAP_JIT allocation permission; no generated instructions written or executed",
+  "runID": "27A8E903-A9BA-4C41-BC24-6BCFFF022227",
+  "result": "DENIED: mmap MAP_JIT returned MAP_FAILED with EPERM (Operation not permitted)",
+  "errno": 1,
+  "debuggerAttached": false,
+  "perThreadProtectionSupported": 1,
+  "entitlementKeys": [
+    "application-identifier",
+    "com.apple.developer.team-identifier",
+    "get-task-allow"
+  ],
+  "getTaskAllow": true,
+  "callbackInvoked": false,
+  "generatedCodeExecuted": false,
+  "limits": "One-page public MAP_JIT allocation under existing development signature. Hardware support does not grant JIT authorization. No result for callback execution, alternate allocators or interpreters."
+}

@@ -1,0 +1,17 @@
+test,environment,metric,value,unit,scope
+guest,Mac CPU,software_frame_mean,0.07362387799851908,ms,original160x90; unpaced
+guest,physical iPhone,computation_cadence,59.93601221336406,Hz,not physical displayFPS
+guest,physical iPhone,guest_frame_p95,0.1046250035869889,ms,guest step only
+guest,physical iPhone,process_cpu_one_core,7.821124606875718,percent,whole-process CPU; small guest
+telegram,physical iPhone TDLib,download_bytes,420,bytes,actual original guest transfer
+telegram,physical iPhone TDLib,download_time,0.36628183333959896,seconds,cache absent beforehand
+loopback,Mac HWcodec TLS,baseline_decode_cadence,58.76663642651022,Hz,not physical displayFPS
+loopback,Mac HWcodec TLS,adaptive_decode_cadence,60.12543947258731,Hz,not physical displayFPS
+baseline,physical iPhone Wi-Fi720p,input_packets,1196,packets,40s research session
+baseline,physical iPhone Wi-Fi720p,sample_decode_cadence,57.737883425812704,Hz,periodic decode sample deltas; not displayFPS
+baseline,physical iPhone Wi-Fi720p,input_to_decode_p95,84.87920833431417,ms,no photons
+adaptive,physical iPhone Wi-Fi720p,input_packets,80,packets,40s research session
+adaptive,physical iPhone Wi-Fi720p,sample_decode_cadence,50.56822595247468,Hz,periodic decode sample deltas; not displayFPS
+adaptive,physical iPhone Wi-Fi720p,input_to_decode_p95,170.75354166445322,ms,no photons
+fallback,physical iPhone Wi-Fi640x360,sample_decode_cadence,59.72072825870386,Hz,separate quality profile; not displayFPS
+fallback,physical iPhone Wi-Fi640x360,input_to_decode_p95,49.514875005115755,ms,not a720p test

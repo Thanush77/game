@@ -1,0 +1,12 @@
+{
+  "repository": "https://github.com/Eepl-software/cems",
+  "revision": "f3785ae366bc0bf8c19d21824a8ae30789013c9c",
+  "scope": "Selected shader generator and type/SIMD headers only; no CEMS app or Vulkan ICD",
+  "filesSHA256": {
+    "icd/jit.cpp": "411822c28bd146ddc4b2c5e3aaddbecab84b5c8cd6454eeea9558f87442d5aaa",
+    "icd/jit.hpp": "46201f4eb37038f7f52f5da64c93f4f43c6f7e525ab4ef1017aa87cab73c59ea",
+    "icd/jit_rt.hpp": "3c3b15bb76d7d75450b8920ecdf9ef57ac828d7ff909175a7e96d756a3f821aa",
+    "icd/spirv.hpp": "221129d0aa78c950855caa625e2dafa308b01d2a26af323586fc1218b043bd24",
+    "src/simd.hpp": "2f87ad7b09ee9b7c30b60c0ae37bccfb94936196257ec9afabc75003078d1944"
+  }
+}

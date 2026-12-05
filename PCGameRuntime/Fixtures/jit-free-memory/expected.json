@@ -1,0 +1,21 @@
+{
+  "scope": "Original PRIVATE memory interpreter workload only",
+  "sha256": "f19746d7ce99e1e4bd80f3e906f26071dee79eeedaa075ecd5252056bc74c74e",
+  "guestFunctionsReturned": [
+    42,
+    43
+  ],
+  "recommitZeroValidated": true,
+  "lastError": 87,
+  "imports": [
+    "VirtualAlloc",
+    "VirtualProtect",
+    "VirtualFree",
+    "FlushInstructionCache",
+    "GetLastError",
+    "SetLastError",
+    "GetCurrentProcess"
+  ],
+  "gtaVTested": false,
+  "hostExecutableAllocationRequested": false
+}

@@ -1,0 +1,16 @@
+{
+  "scope": "Public Darwin memory-read adapter validation",
+  "result": "HOST_TESTS_AND_IOS_COMPILE_PASS",
+  "hostArchitecture": "x86_64",
+  "sanitizers": [
+    "AddressSanitizer",
+    "UndefinedBehaviorSanitizer"
+  ],
+  "hostOutput": "PASS: public memory read, exact bytes/count, overflow, task, null-output and unreadable-page checks",
+  "iOSObjectArchitecture": "arm64",
+  "physicalIPhoneExecuted": false,
+  "sourceSHA256": {
+    "ThirdParty/Compat/WineIOSMemoryRead.h": "72c10c68eef826c9602b5128b6e5fdae49207e66866c6b35e5236af007f65724",
+    "Scripts/test_wine_ios_memory_read.c": "4a204b6ec168e2250b762ba0767ddbc588ba70e41ab60cd9b70137109948b17d"
+  }
+}

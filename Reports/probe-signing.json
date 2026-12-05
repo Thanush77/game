@@ -1,0 +1,13 @@
+{
+  "signatureVerificationExit": 0,
+  "bundleIdentifier": "local.RuntimeDeviceProbe",
+  "getTaskAllow": true,
+  "entitlementKeys": [
+    "application-identifier",
+    "com.apple.developer.team-identifier",
+    "get-task-allow"
+  ],
+  "targetDeviceIncluded": true,
+  "profileExpiration": "2026-10-05T06:09:40",
+  "scope": "Signature verification only; not installed or executed"
+}

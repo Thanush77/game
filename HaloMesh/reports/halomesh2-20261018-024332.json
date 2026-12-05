@@ -1,0 +1,1057 @@
+{
+  "machine": {
+    "cpu": "i386",
+    "logical_cpus": 4,
+    "python": "3.13.0",
+    "single_frame_ms": 21.7
+  },
+  "reports": [
+    {
+      "frames_shown": 85,
+      "frames_dropped": 5,
+      "aborted": false,
+      "fps_target": 30.0,
+      "fps_achieved": 27.69,
+      "stutters": 7,
+      "frame_interval_ms": {
+        "p50": 33.3,
+        "p95": 33.3,
+        "p99": 166.7,
+        "max": 166.7,
+        "stdev": 15.61
+      },
+      "frame_latency_ms": {
+        "p50": 25.5,
+        "p95": 30.9,
+        "p99": 133.0,
+        "max": 133.0,
+        "stdev": 11.88
+      },
+      "input_to_display_ms": {
+        "p50": 33.3,
+        "p95": 33.3,
+        "p99": 133.3,
+        "max": 133.3,
+        "stdev": 10.78
+      },
+      "tile_latency_ms": {
+        "p50": 22.1,
+        "p95": 31.3,
+        "p99": 126.6,
+        "max": 144.0,
+        "stdev": 17.01
+      },
+      "kib_per_frame": 168.8,
+      "mbps": 40.13,
+      "node_busy": {
+        "n1": 0.76
+      },
+      "decode_ms_per_frame": 0.0,
+      "hedges_sent": 0,
+      "hedges_won": 0,
+      "wasted_kib": 0.0,
+      "verified": "4/4",
+      "scenario": "local, 1 node",
+      "nodes": 1,
+      "network": {},
+      "config": {
+        "width": 320,
+        "height": 180,
+        "fps": 30.0,
+        "frames": 90,
+        "tiles": 4,
+        "depth": 2,
+        "layers": 0,
+        "compress": false,
+        "hedge_ms": 0.0,
+        "downlink_mbps": 0.0,
+        "verify_every": 30,
+        "stall_timeout": 10.0
+      },
+      "fps_range": "27.67\u201328.98",
+      "runs": [
+        {
+          "fps_achieved": 27.67,
+          "stutters": 7,
+          "frames_dropped": 6,
+          "verified": "4/4"
+        },
+        {
+          "fps_achieved": 27.69,
+          "stutters": 7,
+          "frames_dropped": 5,
+          "verified": "4/4"
+        },
+        {
+          "fps_achieved": 28.98,
+          "stutters": 3,
+          "frames_dropped": 4,
+          "verified": "4/4"
+        }
+      ]
+    },
+    {
+      "frames_shown": 89,
+      "frames_dropped": 1,
+      "aborted": false,
+      "fps_target": 30.0,
+      "fps_achieved": 29.66,
+      "stutters": 1,
+      "frame_interval_ms": {
+        "p50": 33.3,
+        "p95": 33.3,
+        "p99": 66.7,
+        "max": 66.7,
+        "stdev": 3.53
+      },
+      "frame_latency_ms": {
+        "p50": 18.6,
+        "p95": 22.8,
+        "p99": 60.8,
+        "max": 60.8,
+        "stdev": 5.04
+      },
+      "input_to_display_ms": {
+        "p50": 33.3,
+        "p95": 33.3,
+        "p99": 66.7,
+        "max": 66.7,
+        "stdev": 3.51
+      },
+      "tile_latency_ms": {
+        "p50": 18.2,
+        "p95": 22.4,
+        "p99": 45.6,
+        "max": 60.8,
+        "stdev": 5.54
+      },
+      "kib_per_frame": 168.8,
+      "mbps": 41.47,
+      "node_busy": {
+        "n2": 0.54,
+        "n1": 0.53
+      },
+      "decode_ms_per_frame": 0.0,
+      "hedges_sent": 0,
+      "hedges_won": 0,
+      "wasted_kib": 0.0,
+      "verified": "4/4",
+      "scenario": "local, 2 nodes",
+      "nodes": 2,
+      "network": {},
+      "config": {
+        "width": 320,
+        "height": 180,
+        "fps": 30.0,
+        "frames": 90,
+        "tiles": 4,
+        "depth": 2,
+        "layers": 0,
+        "compress": false,
+        "hedge_ms": 0.0,
+        "downlink_mbps": 0.0,
+        "verify_every": 30,
+        "stall_timeout": 10.0
+      },
+      "fps_range": "26.56\u201330.0",
+      "runs": [
+        {
+          "fps_achieved": 26.56,
+          "stutters": 11,
+          "frames_dropped": 4,
+          "verified": "4/4"
+        },
+        {
+          "fps_achieved": 29.66,
+          "stutters": 1,
+          "frames_dropped": 1,
+          "verified": "4/4"
+        },
+        {
+          "fps_achieved": 30.0,
+          "stutters": 0,
+          "frames_dropped": 0,
+          "verified": "4/4"
+        }
+      ]
+    },
+    {
+      "frames_shown": 90,
+      "frames_dropped": 0,
+      "aborted": false,
+      "fps_target": 30.0,
+      "fps_achieved": 30.0,
+      "stutters": 0,
+      "frame_interval_ms": {
+        "p50": 33.3,
+        "p95": 33.3,
+        "p99": 33.3,
+        "max": 33.3,
+        "stdev": 0.0
+      },
+      "frame_latency_ms": {
+        "p50": 20.6,
+        "p95": 24.0,
+        "p99": 25.6,
+        "max": 25.6,
+        "stdev": 2.01
+      },
+      "input_to_display_ms": {
+        "p50": 33.3,
+        "p95": 33.3,
+        "p99": 33.3,
+        "max": 33.3,
+        "stdev": 0.0
+      },
+      "tile_latency_ms": {
+        "p50": 16.9,
+        "p95": 22.8,
+        "p99": 25.0,
+        "max": 25.6,
+        "stdev": 3.69
+      },
+      "kib_per_frame": 168.8,
+      "mbps": 41.47,
+      "node_busy": {
+        "n1": 0.58,
+        "n2": 0.39,
+        "n3": 0.4
+      },
+      "decode_ms_per_frame": 0.0,
+      "hedges_sent": 0,
+      "hedges_won": 0,
+      "wasted_kib": 0.0,
+      "verified": "4/4",
+      "scenario": "local, 3 nodes (2 physical cores)",
+      "nodes": 3,
+      "network": {},
+      "config": {
+        "width": 320,
+        "height": 180,
+        "fps": 30.0,
+        "frames": 90,
+        "tiles": 4,
+        "depth": 2,
+        "layers": 0,
+        "compress": false,
+        "hedge_ms": 0.0,
+        "downlink_mbps": 0.0,
+        "verify_every": 30,
+        "stall_timeout": 10.0
+      },
+      "fps_range": "30.0\u201330.0",
+      "runs": [
+        {
+          "fps_achieved": 30.0,
+          "stutters": 0,
+          "frames_dropped": 0,
+          "verified": "4/4"
+        },
+        {
+          "fps_achieved": 30.0,
+          "stutters": 0,
+          "frames_dropped": 0,
+          "verified": "4/4"
+        },
+        {
+          "fps_achieved": 30.0,
+          "stutters": 0,
+          "frames_dropped": 0,
+          "verified": "4/4"
+        }
+      ]
+    },
+    {
+      "frames_shown": 90,
+      "frames_dropped": 0,
+      "aborted": false,
+      "fps_target": 30.0,
+      "fps_achieved": 30.0,
+      "stutters": 0,
+      "frame_interval_ms": {
+        "p50": 33.3,
+        "p95": 33.3,
+        "p99": 33.3,
+        "max": 33.3,
+        "stdev": 0.0
+      },
+      "frame_latency_ms": {
+        "p50": 23.2,
+        "p95": 26.4,
+        "p99": 33.2,
+        "max": 33.2,
+        "stdev": 1.99
+      },
+      "input_to_display_ms": {
+        "p50": 33.3,
+        "p95": 33.3,
+        "p99": 33.3,
+        "max": 33.3,
+        "stdev": 0.0
+      },
+      "tile_latency_ms": {
+        "p50": 21.4,
+        "p95": 25.0,
+        "p99": 29.2,
+        "max": 33.2,
+        "stdev": 2.34
+      },
+      "kib_per_frame": 168.8,
+      "mbps": 41.47,
+      "node_busy": {
+        "n1": 0.52,
+        "n2": 0.5
+      },
+      "decode_ms_per_frame": 0.0,
+      "hedges_sent": 0,
+      "hedges_won": 0,
+      "wasted_kib": 0.0,
+      "verified": "4/4",
+      "scenario": "LAN 2 ms RTT, 2 nodes",
+      "nodes": 2,
+      "network": {
+        "delay_ms": 1,
+        "jitter_ms": 0.3
+      },
+      "config": {
+        "width": 320,
+        "height": 180,
+        "fps": 30.0,
+        "frames": 90,
+        "tiles": 4,
+        "depth": 2,
+        "layers": 0,
+        "compress": false,
+        "hedge_ms": 0.0,
+        "downlink_mbps": 300,
+        "verify_every": 30,
+        "stall_timeout": 10.0
+      },
+      "fps_range": "30.0\u201330.0",
+      "runs": [
+        {
+          "fps_achieved": 30.0,
+          "stutters": 0,
+          "frames_dropped": 0,
+          "verified": "4/4"
+        },
+        {
+          "fps_achieved": 30.0,
+          "stutters": 0,
+          "frames_dropped": 0,
+          "verified": "4/4"
+        },
+        {
+          "fps_achieved": 30.0,
+          "stutters": 0,
+          "frames_dropped": 0,
+          "verified": "4/4"
+        }
+      ]
+    },
+    {
+      "frames_shown": 90,
+      "frames_dropped": 0,
+      "aborted": false,
+      "fps_target": 30.0,
+      "fps_achieved": 30.0,
+      "stutters": 0,
+      "frame_interval_ms": {
+        "p50": 33.3,
+        "p95": 33.3,
+        "p99": 33.3,
+        "max": 33.3,
+        "stdev": 0.0
+      },
+      "frame_latency_ms": {
+        "p50": 47.4,
+        "p95": 55.9,
+        "p99": 60.5,
+        "max": 60.5,
+        "stdev": 4.1
+      },
+      "input_to_display_ms": {
+        "p50": 66.7,
+        "p95": 66.7,
+        "p99": 66.7,
+        "max": 66.7,
+        "stdev": 0.0
+      },
+      "tile_latency_ms": {
+        "p50": 41.1,
+        "p95": 49.8,
+        "p99": 56.1,
+        "max": 60.5,
+        "stdev": 5.58
+      },
+      "kib_per_frame": 168.8,
+      "mbps": 41.02,
+      "node_busy": {
+        "n1": 0.51,
+        "n2": 0.47
+      },
+      "decode_ms_per_frame": 0.0,
+      "hedges_sent": 0,
+      "hedges_won": 0,
+      "wasted_kib": 0.0,
+      "verified": "4/4",
+      "scenario": "metro 20 ms RTT, 2 nodes",
+      "nodes": 2,
+      "network": {
+        "delay_ms": 10,
+        "jitter_ms": 2
+      },
+      "config": {
+        "width": 320,
+        "height": 180,
+        "fps": 30.0,
+        "frames": 90,
+        "tiles": 4,
+        "depth": 2,
+        "layers": 0,
+        "compress": false,
+        "hedge_ms": 0.0,
+        "downlink_mbps": 100,
+        "verify_every": 30,
+        "stall_timeout": 10.0
+      },
+      "fps_range": "28.71\u201330.0",
+      "runs": [
+        {
+          "fps_achieved": 28.71,
+          "stutters": 4,
+          "frames_dropped": 0,
+          "verified": "4/4"
+        },
+        {
+          "fps_achieved": 30.0,
+          "stutters": 0,
+          "frames_dropped": 0,
+          "verified": "4/4"
+        },
+        {
+          "fps_achieved": 30.0,
+          "stutters": 0,
+          "frames_dropped": 0,
+          "verified": "4/4"
+        }
+      ]
+    },
+    {
+      "frames_shown": 90,
+      "frames_dropped": 0,
+      "aborted": false,
+      "fps_target": 30.0,
+      "fps_achieved": 30.0,
+      "stutters": 0,
+      "frame_interval_ms": {
+        "p50": 33.3,
+        "p95": 33.3,
+        "p99": 33.3,
+        "max": 33.3,
+        "stdev": 0.0
+      },
+      "frame_latency_ms": {
+        "p50": 46.5,
+        "p95": 54.0,
+        "p99": 61.2,
+        "max": 61.2,
+        "stdev": 3.34
+      },
+      "input_to_display_ms": {
+        "p50": 66.7,
+        "p95": 66.7,
+        "p99": 66.7,
+        "max": 66.7,
+        "stdev": 0.0
+      },
+      "tile_latency_ms": {
+        "p50": 40.8,
+        "p95": 49.0,
+        "p99": 55.3,
+        "max": 61.2,
+        "stdev": 5.42
+      },
+      "kib_per_frame": 168.8,
+      "mbps": 41.02,
+      "node_busy": {
+        "n1": 0.5,
+        "n2": 0.47
+      },
+      "decode_ms_per_frame": 0.0,
+      "hedges_sent": 0,
+      "hedges_won": 0,
+      "wasted_kib": 0.0,
+      "verified": "4/4",
+      "scenario": "metro 20 ms RTT, depth 3",
+      "nodes": 2,
+      "network": {
+        "delay_ms": 10,
+        "jitter_ms": 2
+      },
+      "config": {
+        "width": 320,
+        "height": 180,
+        "fps": 30.0,
+        "frames": 90,
+        "tiles": 4,
+        "depth": 3,
+        "layers": 0,
+        "compress": false,
+        "hedge_ms": 0.0,
+        "downlink_mbps": 100,
+        "verify_every": 30,
+        "stall_timeout": 10.0
+      },
+      "fps_range": "29.01\u201330.0",
+      "runs": [
+        {
+          "fps_achieved": 29.01,
+          "stutters": 3,
+          "frames_dropped": 1,
+          "verified": "4/4"
+        },
+        {
+          "fps_achieved": 30.0,
+          "stutters": 0,
+          "frames_dropped": 0,
+          "verified": "4/4"
+        },
+        {
+          "fps_achieved": 30.0,
+          "stutters": 0,
+          "frames_dropped": 0,
+          "verified": "4/4"
+        }
+      ]
+    },
+    {
+      "frames_shown": 90,
+      "frames_dropped": 0,
+      "aborted": false,
+      "fps_target": 30.0,
+      "fps_achieved": 14.83,
+      "stutters": 91,
+      "frame_interval_ms": {
+        "p50": 66.7,
+        "p95": 100.0,
+        "p99": 133.3,
+        "max": 133.3,
+        "stdev": 27.81
+      },
+      "frame_latency_ms": {
+        "p50": 120.6,
+        "p95": 133.1,
+        "p99": 209.9,
+        "max": 209.9,
+        "stdev": 12.12
+      },
+      "input_to_display_ms": {
+        "p50": 133.3,
+        "p95": 133.3,
+        "p99": 233.3,
+        "max": 233.3,
+        "stdev": 11.97
+      },
+      "tile_latency_ms": {
+        "p50": 113.3,
+        "p95": 130.0,
+        "p99": 161.7,
+        "max": 209.9,
+        "stdev": 10.84
+      },
+      "kib_per_frame": 168.8,
+      "mbps": 20.29,
+      "node_busy": {
+        "n1": 0.25,
+        "n2": 0.24
+      },
+      "decode_ms_per_frame": 0.0,
+      "hedges_sent": 0,
+      "hedges_won": 0,
+      "wasted_kib": 0.0,
+      "verified": "4/4",
+      "scenario": "90 ms RTT, depth 2",
+      "nodes": 2,
+      "network": {
+        "delay_ms": 45,
+        "jitter_ms": 5
+      },
+      "config": {
+        "width": 320,
+        "height": 180,
+        "fps": 30.0,
+        "frames": 90,
+        "tiles": 4,
+        "depth": 2,
+        "layers": 0,
+        "compress": false,
+        "hedge_ms": 0.0,
+        "downlink_mbps": 100,
+        "verify_every": 30,
+        "stall_timeout": 10.0
+      },
+      "fps_range": "14.58\u201315.08",
+      "runs": [
+        {
+          "fps_achieved": 14.58,
+          "stutters": 92,
+          "frames_dropped": 2,
+          "verified": "4/4"
+        },
+        {
+          "fps_achieved": 14.83,
+          "stutters": 91,
+          "frames_dropped": 0,
+          "verified": "4/4"
+        },
+        {
+          "fps_achieved": 15.08,
+          "stutters": 88,
+          "frames_dropped": 0,
+          "verified": "4/4"
+        }
+      ]
+    },
+    {
+      "frames_shown": 87,
+      "frames_dropped": 3,
+      "aborted": false,
+      "fps_target": 30.0,
+      "fps_achieved": 28.99,
+      "stutters": 3,
+      "frame_interval_ms": {
+        "p50": 33.3,
+        "p95": 33.3,
+        "p99": 66.7,
+        "max": 66.7,
+        "stdev": 6.12
+      },
+      "frame_latency_ms": {
+        "p50": 119.3,
+        "p95": 127.1,
+        "p99": 131.9,
+        "max": 131.9,
+        "stdev": 5.08
+      },
+      "input_to_display_ms": {
+        "p50": 133.3,
+        "p95": 133.3,
+        "p99": 133.3,
+        "max": 133.3,
+        "stdev": 0.0
+      },
+      "tile_latency_ms": {
+        "p50": 110.8,
+        "p95": 125.1,
+        "p99": 134.4,
+        "max": 156.2,
+        "stdev": 8.39
+      },
+      "kib_per_frame": 168.8,
+      "mbps": 40.13,
+      "node_busy": {
+        "n1": 0.45,
+        "n2": 0.43
+      },
+      "decode_ms_per_frame": 0.0,
+      "hedges_sent": 0,
+      "hedges_won": 0,
+      "wasted_kib": 0.0,
+      "verified": "4/4",
+      "scenario": "90 ms RTT, depth 6",
+      "nodes": 2,
+      "network": {
+        "delay_ms": 45,
+        "jitter_ms": 5
+      },
+      "config": {
+        "width": 320,
+        "height": 180,
+        "fps": 30.0,
+        "frames": 90,
+        "tiles": 4,
+        "depth": 6,
+        "layers": 0,
+        "compress": false,
+        "hedge_ms": 0.0,
+        "downlink_mbps": 100,
+        "verify_every": 30,
+        "stall_timeout": 10.0
+      },
+      "fps_range": "28.31\u201330.0",
+      "runs": [
+        {
+          "fps_achieved": 28.31,
+          "stutters": 5,
+          "frames_dropped": 5,
+          "verified": "4/4"
+        },
+        {
+          "fps_achieved": 28.99,
+          "stutters": 3,
+          "frames_dropped": 3,
+          "verified": "4/4"
+        },
+        {
+          "fps_achieved": 30.0,
+          "stutters": 0,
+          "frames_dropped": 0,
+          "verified": "4/4"
+        }
+      ]
+    },
+    {
+      "frames_shown": 90,
+      "frames_dropped": 0,
+      "aborted": false,
+      "fps_target": 30.0,
+      "fps_achieved": 18.04,
+      "stutters": 59,
+      "frame_interval_ms": {
+        "p50": 66.7,
+        "p95": 66.7,
+        "p99": 66.7,
+        "max": 66.7,
+        "stdev": 15.76
+      },
+      "frame_latency_ms": {
+        "p50": 148.6,
+        "p95": 164.3,
+        "p99": 165.8,
+        "max": 165.8,
+        "stdev": 11.96
+      },
+      "input_to_display_ms": {
+        "p50": 166.7,
+        "p95": 166.7,
+        "p99": 166.7,
+        "max": 166.7,
+        "stdev": 9.11
+      },
+      "tile_latency_ms": {
+        "p50": 127.7,
+        "p95": 158.8,
+        "p99": 164.6,
+        "max": 165.8,
+        "stdev": 19.54
+      },
+      "kib_per_frame": 168.8,
+      "mbps": 24.72,
+      "node_busy": {
+        "n2": 0.31,
+        "n1": 0.3
+      },
+      "decode_ms_per_frame": 0.0,
+      "hedges_sent": 0,
+      "hedges_won": 0,
+      "wasted_kib": 0.0,
+      "verified": "4/4",
+      "scenario": "25 Mbps downlink, raw pixels",
+      "nodes": 2,
+      "network": {
+        "delay_ms": 10,
+        "jitter_ms": 2
+      },
+      "config": {
+        "width": 320,
+        "height": 180,
+        "fps": 30.0,
+        "frames": 90,
+        "tiles": 4,
+        "depth": 3,
+        "layers": 0,
+        "compress": false,
+        "hedge_ms": 0.0,
+        "downlink_mbps": 25,
+        "verify_every": 30,
+        "stall_timeout": 10.0
+      },
+      "fps_range": "18.04\u201318.04",
+      "runs": [
+        {
+          "fps_achieved": 18.04,
+          "stutters": 59,
+          "frames_dropped": 0,
+          "verified": "4/4"
+        },
+        {
+          "fps_achieved": 18.04,
+          "stutters": 59,
+          "frames_dropped": 0,
+          "verified": "4/4"
+        },
+        {
+          "fps_achieved": 18.04,
+          "stutters": 59,
+          "frames_dropped": 0,
+          "verified": "4/4"
+        }
+      ]
+    },
+    {
+      "frames_shown": 90,
+      "frames_dropped": 0,
+      "aborted": false,
+      "fps_target": 30.0,
+      "fps_achieved": 30.0,
+      "stutters": 0,
+      "frame_interval_ms": {
+        "p50": 33.3,
+        "p95": 33.3,
+        "p99": 33.3,
+        "max": 33.3,
+        "stdev": 0.0
+      },
+      "frame_latency_ms": {
+        "p50": 53.3,
+        "p95": 59.2,
+        "p99": 62.9,
+        "max": 62.9,
+        "stdev": 3.11
+      },
+      "input_to_display_ms": {
+        "p50": 66.7,
+        "p95": 66.7,
+        "p99": 66.7,
+        "max": 66.7,
+        "stdev": 0.0
+      },
+      "tile_latency_ms": {
+        "p50": 45.5,
+        "p95": 55.9,
+        "p99": 59.5,
+        "max": 62.9,
+        "stdev": 6.53
+      },
+      "kib_per_frame": 61.9,
+      "mbps": 15.05,
+      "node_busy": {
+        "n1": 0.52,
+        "n2": 0.5
+      },
+      "decode_ms_per_frame": 0.96,
+      "hedges_sent": 0,
+      "hedges_won": 0,
+      "wasted_kib": 0.0,
+      "verified": "4/4",
+      "scenario": "25 Mbps downlink, zlib pixels",
+      "nodes": 2,
+      "network": {
+        "delay_ms": 10,
+        "jitter_ms": 2
+      },
+      "config": {
+        "width": 320,
+        "height": 180,
+        "fps": 30.0,
+        "frames": 90,
+        "tiles": 4,
+        "depth": 3,
+        "layers": 0,
+        "compress": true,
+        "hedge_ms": 0.0,
+        "downlink_mbps": 25,
+        "verify_every": 30,
+        "stall_timeout": 10.0
+      },
+      "fps_range": "29.66\u201330.0",
+      "runs": [
+        {
+          "fps_achieved": 29.66,
+          "stutters": 1,
+          "frames_dropped": 1,
+          "verified": "4/4"
+        },
+        {
+          "fps_achieved": 30.0,
+          "stutters": 0,
+          "frames_dropped": 0,
+          "verified": "4/4"
+        },
+        {
+          "fps_achieved": 30.0,
+          "stutters": 0,
+          "frames_dropped": 0,
+          "verified": "4/4"
+        }
+      ]
+    },
+    {
+      "frames_shown": 83,
+      "frames_dropped": 7,
+      "aborted": false,
+      "fps_target": 30.0,
+      "fps_achieved": 20.85,
+      "stutters": 36,
+      "frame_interval_ms": {
+        "p50": 33.3,
+        "p95": 166.7,
+        "p99": 266.7,
+        "max": 266.7,
+        "stdev": 44.2
+      },
+      "frame_latency_ms": {
+        "p50": 21.8,
+        "p95": 184.9,
+        "p99": 312.0,
+        "max": 312.0,
+        "stdev": 62.15
+      },
+      "input_to_display_ms": {
+        "p50": 33.3,
+        "p95": 200.0,
+        "p99": 333.3,
+        "max": 333.3,
+        "stdev": 62.68
+      },
+      "tile_latency_ms": {
+        "p50": 20.4,
+        "p95": 170.6,
+        "p99": 266.2,
+        "max": 312.0,
+        "stdev": 51.96
+      },
+      "kib_per_frame": 168.8,
+      "mbps": 31.37,
+      "node_busy": {
+        "n2": 0.73,
+        "n1": 0.7
+      },
+      "decode_ms_per_frame": 0.0,
+      "hedges_sent": 0,
+      "hedges_won": 0,
+      "wasted_kib": 0.0,
+      "verified": "4/4",
+      "scenario": "hiccups 150 ms, no hedging",
+      "nodes": 2,
+      "network": {
+        "stall_every": 40,
+        "stall_ms": 150
+      },
+      "config": {
+        "width": 320,
+        "height": 180,
+        "fps": 30.0,
+        "frames": 90,
+        "tiles": 4,
+        "depth": 2,
+        "layers": 0,
+        "compress": false,
+        "hedge_ms": 0.0,
+        "downlink_mbps": 0.0,
+        "verify_every": 30,
+        "stall_timeout": 10.0
+      },
+      "fps_range": "19.35\u201324.29",
+      "runs": [
+        {
+          "fps_achieved": 19.35,
+          "stutters": 44,
+          "frames_dropped": 9,
+          "verified": "4/4"
+        },
+        {
+          "fps_achieved": 20.85,
+          "stutters": 36,
+          "frames_dropped": 7,
+          "verified": "4/4"
+        },
+        {
+          "fps_achieved": 24.29,
+          "stutters": 20,
+          "frames_dropped": 4,
+          "verified": "4/4"
+        }
+      ]
+    },
+    {
+      "frames_shown": 86,
+      "frames_dropped": 4,
+      "aborted": false,
+      "fps_target": 30.0,
+      "fps_achieved": 24.29,
+      "stutters": 20,
+      "frame_interval_ms": {
+        "p50": 33.3,
+        "p95": 100.0,
+        "p99": 200.0,
+        "max": 200.0,
+        "stdev": 30.53
+      },
+      "frame_latency_ms": {
+        "p50": 20.7,
+        "p95": 126.7,
+        "p99": 163.8,
+        "max": 163.8,
+        "stdev": 31.68
+      },
+      "input_to_display_ms": {
+        "p50": 33.3,
+        "p95": 133.3,
+        "p99": 166.7,
+        "max": 166.7,
+        "stdev": 30.19
+      },
+      "tile_latency_ms": {
+        "p50": 19.0,
+        "p95": 131.1,
+        "p99": 174.8,
+        "max": 185.1,
+        "stdev": 34.92
+      },
+      "kib_per_frame": 168.8,
+      "mbps": 35.21,
+      "node_busy": {
+        "n1": 0.66,
+        "n2": 0.66
+      },
+      "decode_ms_per_frame": 0.0,
+      "hedges_sent": 38,
+      "hedges_won": 17,
+      "wasted_kib": 1434.4,
+      "verified": "4/4",
+      "scenario": "hiccups 150 ms, hedging",
+      "nodes": 2,
+      "network": {
+        "stall_every": 40,
+        "stall_ms": 150
+      },
+      "config": {
+        "width": 320,
+        "height": 180,
+        "fps": 30.0,
+        "frames": 90,
+        "tiles": 4,
+        "depth": 2,
+        "layers": 0,
+        "compress": false,
+        "hedge_ms": 20,
+        "downlink_mbps": 0.0,
+        "verify_every": 30,
+        "stall_timeout": 10.0
+      },
+      "fps_range": "20.87\u201324.41",
+      "runs": [
+        {
+          "fps_achieved": 20.87,
+          "stutters": 35,
+          "frames_dropped": 9,
+          "verified": "4/4"
+        },
+        {
+          "fps_achieved": 24.29,
+          "stutters": 20,
+          "frames_dropped": 4,
+          "verified": "4/4"
+        },
+        {
+          "fps_achieved": 24.41,
+          "stutters": 19,
+          "frames_dropped": 6,
+          "verified": "4/4"
+        }
+      ]
+    }
+  ]
+}

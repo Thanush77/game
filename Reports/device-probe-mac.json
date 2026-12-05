@@ -1,0 +1,1 @@
+{"scope":"MAC TEST","architecture":"x86_64","probeExitCode":0,"observedReturns":[42,43],"returnCount":2,"nativeRewritePassed":true,"physicalIPhoneTested":false}

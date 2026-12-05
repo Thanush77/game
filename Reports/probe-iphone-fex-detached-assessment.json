@@ -1,0 +1,31 @@
+{
+  "checkedAtUTC": "2026-09-29T05:50:58.060964+00:00",
+  "result": "PASS",
+  "scope": "FEX original x86-64 arithmetic on physical iPhone after debugger detach",
+  "runID": "23BF61EE-56CE-4F00-B00B-72F290E83C5E",
+  "debuggerPreparationRequired": true,
+  "debuggerAttachedDuringTranslationAndExecution": false,
+  "observedReturns": [
+    42,
+    43
+  ],
+  "rxBytes": 33554432,
+  "fexArenaBytesUsed": 16793600,
+  "appReleasedRWAlias": true,
+  "appReleasedRXArena": true,
+  "macPerformedGuestExecution": false,
+  "stikDebugInstalledOrTested": false,
+  "windowsAPIsTested": false,
+  "graphicsTranslationTested": false,
+  "gtaExecuted": false,
+  "limitations": [
+    "Mac debugger still prepared the memory at launch; no phone-only startup demonstrated.",
+    "No cold-launch/reboot persistence, sustained performance, large guest or runtime growth tested.",
+    "On-device StikDebug integration remains a candidate, not a proven app capability."
+  ],
+  "evidence": [
+    "Reports/probe-iphone-fex-detached.json",
+    "Reports/probe-iphone-fex-detached-preparation.json",
+    "Reports/fex-detached-probe-build.json"
+  ]
+}

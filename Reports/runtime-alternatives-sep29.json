@@ -1,0 +1,72 @@
+{
+  "checkedAtUTC": "2026-09-29T05:48:39.977723+00:00",
+  "scope": "Local iPhone Windows runtime alternatives; primary-source inspection, not gameplay validation",
+  "decision": "Retain FEX/Wine/DXMT; evaluate StikDebug for on-device startup memory preparation; validate detach before integration",
+  "candidates": [
+    {
+      "name": "StikDebug / StikJIT",
+      "source": "https://github.com/StikDebug/StikJIT/blob/32287268fa5824f9edce4cb359f5833ce0cf7b00/INTEGRATION.md",
+      "commit": "32287268fa5824f9edce4cb359f5833ce0cf7b00",
+      "role": "On-device debugger startup, not Windows/graphics implementation",
+      "observed": "Universal protocol requests RX allocation, debugger memory writes, then detach. Writable alias remains host responsibility. Initial pairing and loopback VPN needed.",
+      "status": "Source reviewed; no StikDebug installation or end-to-end iOS 27 test performed",
+      "physicalFoundation": "FEX execution after Mac debugger detach passed; StikDebug itself untested"
+    },
+    {
+      "name": "Madeira",
+      "source": "https://github.com/willfaust/Madeira",
+      "reviewedHead": "fbae8a0cf55405ef967e651e714ce2b95431cb90",
+      "localPinnedCommit": "8c050d03f4d89096e1e2e2c8bb44479fffd86619",
+      "role": "Reuse existing Wine/FEX/DXMT port",
+      "observed": "Current upstream still requires an existing base wineserver library. PR 14 supplies a bootstrap and full build orchestration; same PR head as previous review.",
+      "buildProposal": "https://github.com/willfaust/Madeira/pull/14",
+      "buildProposalHead": "ef496822ca427b4b000eaf7c78d3a570e23182e1",
+      "status": "Source candidate; no full runtime build or GTA proof"
+    },
+    {
+      "name": "WiniOS",
+      "source": "https://github.com/yanyantukebo1224/WiniOS",
+      "reviewedHead": "7be78cf3b6ad9fefbe5a98bb037785236e7dd36c",
+      "role": "Madeira-derived alternative",
+      "observed": "Recent Actions history includes success, but inspected workflow ignores component build failures, mixes host LLVM libraries and modifies Mach-O output. No releases or artifacts returned for latest queried run.",
+      "workflow": "https://github.com/yanyantukebo1224/WiniOS/blob/7be78cf3b6ad9fefbe5a98bb037785236e7dd36c/.github/workflows/build.yml",
+      "status": "No verified ready-to-run shortcut; not installed"
+    },
+    {
+      "name": "Juice",
+      "source": "https://github.com/ExoCore-Kernel/Juice",
+      "role": "Alternative Wine/FEX iOS runtime",
+      "observed": "Author documents verified smaller applications and Chocolate Doom, but targets rootless jailbreak/TrollStore and private entitlements on iPadOS 16.6.",
+      "status": "Deployment conflicts with this project; not installed"
+    }
+  ],
+  "gtaPlayable": false,
+  "newComponentInstalled": false,
+  "sourceSnapshots": [
+    {
+      "privatePath": "Reports/local/stik-universal.js",
+      "sha256": "753e7bba37913cd6c4e68b399735a8c9a7b8d475ba04d8b36ce1afd6678c9fbc"
+    },
+    {
+      "privatePath": "Reports/local/stik-script-runner.swift",
+      "sha256": "51c2df9dcc0ea7919a6215e4007fc93709997e5f6c2e93966c572493272b0d19"
+    },
+    {
+      "privatePath": "Reports/local/madeira-wineserver-bootstrap.sh",
+      "sha256": "c2781a05e37c779cd71b396cedbdb7a444d4f91d9c3b47c88af29712a036fd3e"
+    },
+    {
+      "privatePath": "Reports/local/madeira-latest-wineserver.sh",
+      "sha256": "6ba193ce8f6c3aa5a1bd75769f26e6e8c9bd83cd67e719f82a04b3c9d394d327"
+    },
+    {
+      "privatePath": "Reports/local/winios-build.yml",
+      "sha256": "c82cf9c3b5a66e56e5e3a586d876d52406977c6a03aac79601e5b670b552dcfc"
+    }
+  ],
+  "physicalFollowup": [
+    "Reports/probe-iphone-fex-detached.json",
+    "Reports/probe-iphone-fex-detached-preparation.json",
+    "Reports/fex-detached-probe-build.json"
+  ]
+}

@@ -1,0 +1,25 @@
+PCGameRuntime diagnostics
+SIMULATOR TEST
+Device: iPhone
+CPU: x86-64
+OS: Version 18.1 (Build 22B81)
+Metal: Apple iOS simulator GPU
+Status: NOT INSTALLED
+Stage: runtime backend unavailable
+Container: not imported
+Thermal: nominal
+Memory bytes: 17395712
+Controller: No extended gamepad connected
+PE loader: IMPLEMENTED — Inspection and bounded preferred-base guest image mapping; TLS and relocations not implemented.
+Windows compatibility: NOT READY — No iOS Wine backend is integrated.
+x86-64 engine: NOT READY — Host conformance harness is separate; no CPU engine is linked into this app.
+ARM64 backend: NOT TESTED — Requires physical ARM64 validation.
+JIT: NOT TESTED — No executable-memory permission is inferred from development signing.
+Graphics translator: NOT READY — Direct3D translation is not integrated.
+Audio: NOT READY — Windows audio backend is not integrated.
+Registry: NOT READY — Container directory exists; Windows registry semantics require Wine.
+Networking / authentication: NOT TESTED — Legitimate launcher and authentication paths are unvalidated.
+GTA V boot / menu / gameplay: NOT READY — No game execution has been observed.
+Native Metal triangle: PASS (SIMULATOR TEST)
+[APP] STARTED initialization: Native application started.
+[METAL] PASS native-conformance: Offscreen triangle pixels verified; no Direct3D path exercised.

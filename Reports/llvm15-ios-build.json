@@ -1,0 +1,289 @@
+{
+  "status": "BUILT_NOT_LINKED",
+  "checkedAtUTC": "2026-09-29T08:22:41.645423+00:00",
+  "scope": "LLVM 15.0.7 iOS ARM64 static libraries for DXMT airconv; no tools, no app deployment",
+  "jobs": 2,
+  "deploymentTarget": "17.0",
+  "sourceModified": false,
+  "deployed": false,
+  "executed": false,
+  "sourceArchives": {
+    "llvm-15.0.7.src.tar.xz": "4ad8b2cc8003c86d0078d15d987d84e3a739f24aae9033865c027abae93ee7a4",
+    "cmake-15.0.7.src.tar.xz": "8986f29b634fdaa9862eedda78513969fe9788301c9f2d938f4c10a3e7a3e7ea"
+  },
+  "cmakeVersion": "cmake version 3.31.6",
+  "hostBuild": {
+    "command": [
+      ".venv/bin/cmake",
+      "--build",
+      "ThirdParty/build/llvm15-host",
+      "--target",
+      "llvm-tblgen",
+      "--",
+      "-j2"
+    ],
+    "exitCode": 0,
+    "log": "Reports/local/llvm15-host-build.log"
+  },
+  "hostTblgenVersion": "15.0.7",
+  "hostTblgenSHA256": "2a731ebe5d173791f727f67f6adfee604d38e9833beba673d4c6a939920d453a",
+  "sdkVersion": "18.1",
+  "iosConfigure": {
+    "command": [
+      ".venv/bin/cmake",
+      "-S",
+      "ThirdParty/downloads/llvm-15.0.7.src",
+      "-B",
+      "ThirdParty/build/llvm15-ios",
+      "-DCMAKE_BUILD_TYPE=Release",
+      "-DLLVM_TARGETS_TO_BUILD=",
+      "-DLLVM_ENABLE_PROJECTS=",
+      "-DLLVM_INCLUDE_TESTS=OFF",
+      "-DLLVM_INCLUDE_BENCHMARKS=OFF",
+      "-DLLVM_INCLUDE_EXAMPLES=OFF",
+      "-DCMAKE_SYSTEM_NAME=iOS",
+      "-DCMAKE_OSX_SYSROOT=/Applications/Xcode.app/Contents/Developer/Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.1.sdk",
+      "-DCMAKE_OSX_ARCHITECTURES=arm64",
+      "-DCMAKE_OSX_DEPLOYMENT_TARGET=17.0",
+      "-DLLVM_HOST_TRIPLE=arm64-apple-ios17.0",
+      "-DLLVM_TABLEGEN=ThirdParty/build/llvm15-host/bin/llvm-tblgen",
+      "-DLLVM_BUILD_UTILS=OFF",
+      "-DLLVM_BUILD_TOOLS=OFF",
+      "-DLLVM_INCLUDE_TOOLS=OFF",
+      "-DLLVM_INCLUDE_UTILS=OFF",
+      "-DLLVM_INCLUDE_RUNTIMES=OFF",
+      "-DLLVM_INCLUDE_DOCS=OFF",
+      "-DLLVM_ENABLE_ZLIB=OFF",
+      "-DLLVM_ENABLE_ZSTD=OFF",
+      "-DLLVM_ENABLE_TERMINFO=OFF",
+      "-DLLVM_ENABLE_LIBXML2=OFF",
+      "-DLLVM_ENABLE_LIBEDIT=OFF",
+      "-DLLVM_ENABLE_LIBPFM=OFF",
+      "-DLLVM_ENABLE_PLUGINS=OFF"
+    ],
+    "exitCode": 0,
+    "log": "Reports/local/llvm15-ios-configure.log"
+  },
+  "iosBuild": {
+    "command": [
+      ".venv/bin/cmake",
+      "--build",
+      "ThirdParty/build/llvm15-ios",
+      "--target",
+      "LLVMPasses",
+      "LLVMTarget",
+      "LLVMObjCARCOpts",
+      "LLVMCoroutines",
+      "LLVMipo",
+      "LLVMInstrumentation",
+      "LLVMVectorize",
+      "LLVMLinker",
+      "LLVMIRReader",
+      "LLVMAsmParser",
+      "LLVMFrontendOpenMP",
+      "LLVMScalarOpts",
+      "LLVMInstCombine",
+      "LLVMAggressiveInstCombine",
+      "LLVMTransformUtils",
+      "LLVMBitWriter",
+      "LLVMAnalysis",
+      "LLVMProfileData",
+      "LLVMSymbolize",
+      "LLVMDebugInfoPDB",
+      "LLVMDebugInfoMSF",
+      "LLVMDebugInfoDWARF",
+      "LLVMObject",
+      "LLVMTextAPI",
+      "LLVMMCParser",
+      "LLVMMC",
+      "LLVMDebugInfoCodeView",
+      "LLVMBitReader",
+      "LLVMCore",
+      "LLVMRemarks",
+      "LLVMBitstreamReader",
+      "LLVMBinaryFormat",
+      "LLVMSupport",
+      "LLVMDemangle",
+      "--",
+      "-j2"
+    ],
+    "exitCode": 0,
+    "log": "Reports/local/llvm15-ios-build.log"
+  },
+  "platform": "iOS (2)",
+  "architecture": "arm64",
+  "archives": [
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMPasses.a",
+      "sha256": "bec6ee2431d46af431ff7fde5761a642ada19cf9c039be7ec76eee6fd9d50c44",
+      "bytes": 3611592
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMTarget.a",
+      "sha256": "e84c0c54c90194be4de9aee1e0d2fcd9477110a958ae29a32098bda107850fc2",
+      "bytes": 56232
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMObjCARCOpts.a",
+      "sha256": "f309d159b815050a61524660a47c7727d258526366ff1726bfe40bfca927834d",
+      "bytes": 191048
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMCoroutines.a",
+      "sha256": "538bacc51d5fb9338e5746809633917d03046017727679b7140c60a08b566924",
+      "bytes": 296312
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMipo.a",
+      "sha256": "caac6ba97a7d131d50feebe22be91f0cbbe4e9a0d7fbd295a53a0e4ed623b7ed",
+      "bytes": 4486848
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMInstrumentation.a",
+      "sha256": "babee0c317bd945f52eed6e0df65a8c2ca43e28975615fa1bb474185cb4ce99d",
+      "bytes": 1652552
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMVectorize.a",
+      "sha256": "8de985f47517d3674a899e45faa131b6733c27c154fe615c71ac79d41eff3e55",
+      "bytes": 1988912
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMLinker.a",
+      "sha256": "68bb65fdf7ea1fabbf79e5a537c6d90c9566c06654a53cf5b110f32eec283faf",
+      "bytes": 127344
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMIRReader.a",
+      "sha256": "b70ea6928d4014a59c1c14ab0383d9fdfb7caa6e462c06b358309b72eed978ec",
+      "bytes": 17888
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMAsmParser.a",
+      "sha256": "a442b3706e2eeb89545f9a620f182bade7df2606aa0ee400c087afde2a487640",
+      "bytes": 589848
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMFrontendOpenMP.a",
+      "sha256": "e7b0a93b2d33f21ff053b1bb367247bb7e39bc241887fe0d7d15b0757b874715",
+      "bytes": 411912
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMScalarOpts.a",
+      "sha256": "7f5873c673fc16c4c6f447a8effa9f4b28bd20950d11077ed061c2682fa6123b",
+      "bytes": 5082128
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMInstCombine.a",
+      "sha256": "076f27b45ca2720e7ef0399f342bca78f7c31c46cca6e300211db7938006e7bb",
+      "bytes": 2015776
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMAggressiveInstCombine.a",
+      "sha256": "dcf2d1fc32c66d22d368c67f6c9a6c7378b08c435c2914c66b54e9f03bfa54d7",
+      "bytes": 83504
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMTransformUtils.a",
+      "sha256": "5206768428e339699d72a6af90046c567e11a4f127ca28935dbe7bebb0cec0b3",
+      "bytes": 3321968
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMBitWriter.a",
+      "sha256": "8e81ab505442b8b96698b7191457f5486f9f3e3b65fe77dc4ea57282e028e4ac",
+      "bytes": 334096
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMAnalysis.a",
+      "sha256": "2a403802cc7cc494065bb99e0c7fd94bfcc328dfe4b2ce081aba87802bbcd189",
+      "bytes": 6461952
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMProfileData.a",
+      "sha256": "7deccef8d3b7c27a730b5c9e0bcec59a9a29411646d3bcd385657d8bde9c0f00",
+      "bytes": 932440
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMSymbolize.a",
+      "sha256": "ccb6d28f0b145dfd09d4667e02212015b6337f70c3bd7633c4243de75342cd4b",
+      "bytes": 238088
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMDebugInfoPDB.a",
+      "sha256": "6f5a83081d6f39938f62438f009278692f34cc3d1951d0c5c486c62f275c50db",
+      "bytes": 1635552
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMDebugInfoMSF.a",
+      "sha256": "d6d7069939ed34384edb2fa7d84d2d2c044226588d1f75ef6e1af881bab7b894",
+      "bytes": 78888
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMDebugInfoDWARF.a",
+      "sha256": "96b87df33693f3ebad07874deae84d30b3b5a976469eec922f5eb40e0f3e2250",
+      "bytes": 1069336
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMObject.a",
+      "sha256": "6c5c5b265c1d85e138f28825695bd5ad3fd0ef657c37f092bf88822c3d67b580",
+      "bytes": 1873648
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMTextAPI.a",
+      "sha256": "40b8e095e1f963dea1caf6454e738267a379e16aeedc1a85d0de3af72c7ca4a3",
+      "bytes": 218176
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMMCParser.a",
+      "sha256": "b807088ffb2d6ca897049107df7d17aacdc496324b38f17aeedc4bbcd53cea4a",
+      "bytes": 763688
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMMC.a",
+      "sha256": "cb77b6d6e622245a1094d2996898ac560011666e38fbb38ac233504d00c67e93",
+      "bytes": 1413312
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMDebugInfoCodeView.a",
+      "sha256": "85d077ea6a3ff45ae7641076d0b32a08705151a379ad93b5fa1df210ec3bf72a",
+      "bytes": 1057712
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMBitReader.a",
+      "sha256": "6b14826259f4f66eb5e7a3348dfff2cf1917226b885201b361fb9984b12504f8",
+      "bytes": 646608
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMCore.a",
+      "sha256": "80f443ff696b9bf15251def37950962d3015ebd8f90f3160a6a80def4f50039e",
+      "bytes": 5374688
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMRemarks.a",
+      "sha256": "8cad7355d1e9da9573f9933c0b439e7d74b91e7d33853294ac3c80250f52fe52",
+      "bytes": 235640
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMBitstreamReader.a",
+      "sha256": "c1b4b0ac860224af09dfb5966c121c4a3ce4ecdcc88166f0d2b67de6d2edf175",
+      "bytes": 42120
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMBinaryFormat.a",
+      "sha256": "184c8f47d39df7cba8acb899ad357247cb1fc1ec147a0a19d6345ef2d8303625",
+      "bytes": 253352
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMSupport.a",
+      "sha256": "22453079be81394747403c385f12dc42a49b56cbc25175a87dd4a6bad1389a08",
+      "bytes": 3344640
+    },
+    {
+      "path": "ThirdParty/build/llvm15-ios/lib/libLLVMDemangle.a",
+      "sha256": "e30b3656ab7cad9d8c40710dd3243a05320dcd2a98c87e0dfbd685f4ae5cff02",
+      "bytes": 367248
+    }
+  ],
+  "generatedIncludeDir": "ThirdParty/build/llvm15-ios/include",
+  "sourceIncludeDir": "ThirdParty/downloads/llvm-15.0.7.src/include"
+}

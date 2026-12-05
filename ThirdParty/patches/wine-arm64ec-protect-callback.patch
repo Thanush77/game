@@ -1,0 +1,37 @@
+diff --git a/dlls/ntdll/signal_arm64ec.c b/dlls/ntdll/signal_arm64ec.c
+index 9b4ceac2..19f9c085 100644
+--- a/dlls/ntdll/signal_arm64ec.c
++++ b/dlls/ntdll/signal_arm64ec.c
+@@ -1971,6 +1971,7 @@ static void notify_map_view_of_section( HANDLE handle, void *addr, SIZE_T size,
+ void arm64ec_notify_image_map( void *base )
+ {
+     static unsigned int n_map;
++    BOOL entered;
+ 
+     /* ml710: must be the intervals-only entry point, NEVER NotifyMapViewOfSection.
+      * The latter also drives ImageTracker, which takes FEX's CodeInvalidationMutex
+@@ -1980,10 +1981,16 @@ void arm64ec_notify_image_map( void *base )
+      * loader lock held. If pNotifyImageMap is absent, do nothing: the syscall path is
+      * still authoritative, and a wedge is far worse than a missed registration. */
+     if (!base || !pNotifyImageMap) return;
++    /* This loader fallback still runs when an outer callback is active.
++     * Mark an ordinary call as a callback too: FEX's image registration
++     * can allocate/free logging buffers while holding its interval lock.
++     * Nested memory syscalls must not notify that same tracker again. */
++    entered = enter_syscall_callback();
+     n_map++;
+     if (n_map <= 64)
+         ERR( "[ldr-image] ml710 MAP #%u base=%p peb=%p\n", n_map, base, RtlGetCurrentPeb() );
+     pNotifyImageMap( base );
++    if (entered) leave_syscall_callback();
+ }
+ 
+ /* ml709b: UNUSED, deliberately. The loader must not call this -- see the long comment
+@@ -2190,6 +2197,7 @@ NTSTATUS SYSCALL_API NtProtectVirtualMemory( HANDLE process, PVOID *addr_ptr, SI
+             else if (pNotifyMemoryProtect
+                      && !ios_bulk_protect_suppressed( "cur-post", *addr_ptr, *size_ptr, new_prot ))
+                 pNotifyMemoryProtect( *addr_ptr, *size_ptr, new_prot, TRUE, st );
++            leave_syscall_callback();
+             return st;
+         }
+     }

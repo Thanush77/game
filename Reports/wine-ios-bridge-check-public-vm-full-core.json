@@ -1,0 +1,295 @@
+{
+  "checkedAtUTC": "2026-10-02T11:17:50.688408+00:00",
+  "scope": "All 22 NTDLL native core sources; optional crypto/font/audio/NSI and app/server linkage not included",
+  "reusedConfig": "Existing generated Darwin config; not a validated iOS configuration",
+  "configSHA256": "00250399ca6db3c2cd1b023a824c1765a73b9834f318506e662b4b13eb1393e5",
+  "iosConfigOverrideSHA256": "5ad47cb0a8f75c1ec103b37ba8db560eb38df437b5432d2b32caafb4a1cbd935",
+  "result": "COMPILED_NOT_LINKED",
+  "deployed": false,
+  "executed": false,
+  "compilerErrorsSuppressed": false,
+  "sources": [
+    {
+      "source": "ThirdParty/downloads/madeira/build/ntdll-unix/cdrom_stub.c",
+      "sourceSHA256": "dc026b53c36bf64042c0f79488b2932537c035a423e02c11cdba1ef95311e539",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": false,
+      "publicVMSymbols": [],
+      "objectSHA256": "10f2b3aa6fb46533da84901de5a9e6415c65de8aa92fa5baab9540f2ecb77e85",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/full-core/cdrom_stub.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/dlls/ntdll/unix/debug.c",
+      "sourceSHA256": "fe11fb5845bb64becc01aea75591b416babb650d06c64ee42e36ad79c002f4fc",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": false,
+      "publicVMSymbols": [],
+      "objectSHA256": "951aa7a63a679f3258ce55aa65471995334a49c4c7d5f50064a75b844067439c",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/full-core/debug.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/ntdll-unix/env_ios.c",
+      "sourceSHA256": "5cc417ae0328c5ada58a4948115b3050aaec8f6dd112812de35efcc71919b202",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": false,
+      "publicVMSymbols": [],
+      "objectSHA256": "36f7c510fe19c91473d15db6c203167eaecd73dbd04cfca432a3d86df575a2d8",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/full-core/env_ios.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/dlls/ntdll/unix/file.c",
+      "sourceSHA256": "11cdf28f04bba1c3c3dc6f3c1ac852e04b26fa4b023042036b1b7172e6b738f6",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": false,
+      "publicVMSymbols": [],
+      "objectSHA256": "1169729d3a62365603242cb447544707696c9978b72cad3b9ceb62b88cabcd1d",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/full-core/file.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/ntdll-unix/loader_ios.c",
+      "sourceSHA256": "3dc68854817554177e8c8043eb928c358e6f2f0395317286f7ec1adfe5ae420d",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": false,
+      "publicVMSymbols": [],
+      "objectSHA256": "79c5109750900fddf61bfb363208c39b12ec680e8cadcc4cce40627a38222634",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/full-core/loader_ios.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/dlls/ntdll/unix/loadorder.c",
+      "sourceSHA256": "75dc5279b59d9c96a9054bf3371c51b2bf6634e55c75d7644eb8216f9006b418",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": false,
+      "publicVMSymbols": [],
+      "objectSHA256": "0e57d3c1d3b434c6539153a57474fbc31263674d02aa12280432d747d5b12bb2",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/full-core/loadorder.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/ntdll-unix/process_ios.c",
+      "sourceSHA256": "b8767c54f0ddfe0b7abb09342ff98fa2caf02c25dea25ab7351c4d0e8252777d",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": true,
+      "publicVMSymbols": [
+        "_vm_read_overwrite"
+      ],
+      "objectSHA256": "fe50bad246feff46719b9d96acbdfb132f4fd1337ad713be530315b0b6b41393",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/full-core/process_ios.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/dlls/ntdll/unix/registry.c",
+      "sourceSHA256": "6797cfc179294953af31ffa57b4b8d86a590937743295404d67f8ae62e87acbc",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": false,
+      "publicVMSymbols": [],
+      "objectSHA256": "be2a31a37ec7c925c97bab7318f8280ac45ec4d5f6e215102a133ff576dd34b4",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/full-core/registry.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/dlls/ntdll/unix/security.c",
+      "sourceSHA256": "f662a315794c632fc2926fe7b9d037b0f3e1492317295bf72f03098c01731d5f",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": false,
+      "publicVMSymbols": [],
+      "objectSHA256": "fe107863c7db70f91e54d8101b667823e433fbe81725905f30b155eb693cb994",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/full-core/security.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/dlls/ntdll/unix/serial.c",
+      "sourceSHA256": "8dc0fe0a62c427f2a33669a85af675e5cb262d0404228c9789c145c933630266",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": false,
+      "publicVMSymbols": [],
+      "objectSHA256": "d5baece0a525cc3f691a1ec5da73afb2d72fc33e4f8c730ee6e69b84ebb775a2",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/full-core/serial.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/ntdll-unix/server_ios.c",
+      "sourceSHA256": "0291cde77e31b7875a3ac630869e3e6a66861e13cd89a4187ba4896250c2a7ee",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": true,
+      "publicVMSymbols": [
+        "_vm_deallocate",
+        "_vm_read_overwrite"
+      ],
+      "objectSHA256": "d857b3d6b30fda0dc7214a75f7610bda5b29b0aa34cdee148cabd80f83c5ee31",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/full-core/server_ios.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/dlls/ntdll/unix/signal_arm.c",
+      "sourceSHA256": "eb122431d57a930060f020422db745a6eb6554e4626394ffaa0ab6bc8e1a8607",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": false,
+      "publicVMSymbols": [],
+      "objectSHA256": "f3a02019396db4713c08a2890ce1faf93e2c48da6680f92b51a6b23394e8fd5a",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/full-core/signal_arm.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/ntdll-unix/signal_arm64_ios.c",
+      "sourceSHA256": "c8b2270e05d5d65506bcb78a221b49c751f6863d70a96ef86875ad0ab86e1973",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": true,
+      "publicVMSymbols": [
+        "_vm_allocate",
+        "_vm_deallocate",
+        "_vm_map",
+        "_vm_protect",
+        "_vm_purgable_control",
+        "_vm_read_overwrite",
+        "_vm_region_64",
+        "_vm_region_recurse_64",
+        "_vm_remap",
+        "_vm_write"
+      ],
+      "objectSHA256": "6339f7b6be43c579b017b31567c9930795e095072e9953dae1640339358acbf1",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/full-core/signal_arm64_ios.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/dlls/ntdll/unix/signal_i386.c",
+      "sourceSHA256": "244b7a16929634c864f9f67b1a55aa3cca44e300e4c2a31f201db49bb47b41c5",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": false,
+      "publicVMSymbols": [],
+      "objectSHA256": "f3a02019396db4713c08a2890ce1faf93e2c48da6680f92b51a6b23394e8fd5a",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/full-core/signal_i386.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/dlls/ntdll/unix/signal_x86_64.c",
+      "sourceSHA256": "8b9d03107bd551486c49771f32be1edf3024ee3c2ba40d3585d7e617dc59cd13",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": false,
+      "publicVMSymbols": [],
+      "objectSHA256": "f3a02019396db4713c08a2890ce1faf93e2c48da6680f92b51a6b23394e8fd5a",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/full-core/signal_x86_64.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/dlls/ntdll/unix/socket.c",
+      "sourceSHA256": "a407892195473cbb0580251827a0dc28030950e58525c52ac7d8e9220780d1fd",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": false,
+      "publicVMSymbols": [],
+      "objectSHA256": "41860516c4be0426d102306c59166ec570b325fe9278b3b88c4d2668e54c3341",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/full-core/socket.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/dlls/ntdll/unix/sync.c",
+      "sourceSHA256": "12512c61bcc5bed17a047b243e462aa94dfe492ca756e1e552a8b7643625b1a1",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": false,
+      "publicVMSymbols": [],
+      "objectSHA256": "c86315e22290d0f4e7789873cb7bbfd320ded3cd473ed1b767d58b2eca53fd09",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/full-core/sync.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/dlls/ntdll/unix/syscall.c",
+      "sourceSHA256": "154c0f826e5ce851e721ec9bfe45d7c8ba7a8e5a152ff21db4278d548c2f2154",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": false,
+      "publicVMSymbols": [],
+      "objectSHA256": "5c0eda7c626c4b416410f263158b3323c77bf5904456ab0ca170ea6edcfbbd35",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/full-core/syscall.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/dlls/ntdll/unix/system.c",
+      "sourceSHA256": "3d6834c48a27aafad71a4da4a5ff36d18ef83a1e5cd07758531c4d70d834f664",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": false,
+      "publicVMSymbols": [
+        "_vm_deallocate"
+      ],
+      "objectSHA256": "7fd8bcfcbfc1be3f8379d68fba7c77645d0b4b221e10d73fa146e65f5147b304",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/full-core/system.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/dlls/ntdll/unix/tape.c",
+      "sourceSHA256": "8e6d40122946fa6e45c017fc5a43237f6145e3b97628212f71f6116ea593749d",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": false,
+      "publicVMSymbols": [],
+      "objectSHA256": "dbf9b3b41609654616c776584d6332f370e3c62f85a5d194d4d32d776c994136",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/full-core/tape.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/ntdll-unix/thread_ios.c",
+      "sourceSHA256": "cce191b8854eca11e08a040d1423e892c364589fd62361dc5a05821dfe5500b0",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": true,
+      "publicVMSymbols": [
+        "_vm_read_overwrite"
+      ],
+      "objectSHA256": "9bd7acf513a75d23610eb365e3f9165bee8536bded9df2e4b168e7b0f844d4bf",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/full-core/thread_ios.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/ntdll-unix/virtual_ios.c",
+      "sourceSHA256": "c0827223c16f32e1a510c97801ad47de026091222bf59a8f0f67d008a8d32860",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": true,
+      "publicVMSymbols": [
+        "_vm_allocate",
+        "_vm_deallocate",
+        "_vm_map",
+        "_vm_page_mask",
+        "_vm_protect",
+        "_vm_purgable_control",
+        "_vm_read_overwrite",
+        "_vm_region_64",
+        "_vm_region_recurse_64",
+        "_vm_remap"
+      ],
+      "objectSHA256": "c0189764355764b07120be5cf8d1292823630315c0aa9c06f2cc20dc3d67ff5f",
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-vm/full-core/virtual_ios.log"
+    }
+  ],
+  "publicMemoryReadAdapter": true,
+  "publicVirtualMemoryAdapter": true,
+  "patchSHA256": "6732597627b853d681f55a5301e0e63ed56d72aa257f5261ae82448cc481e702",
+  "pageRangeAdapterSHA256": "2d3d13204d60273a47e3b8fae5117fd98aa4758536b28f34097c4d782fd882f9",
+  "gtaNullWriteExperimentSHA256": "b34c9cbeefac8c1d9ddddd2981ccf85cf9cd27be7a998be00780d17de1914bf3",
+  "contextAddressAdapterSHA256": "080793ee1fc70082b2d5cc3394c24bba4ac6aaa1a3359f6f4ea7b7bd6dab1c0b",
+  "adapterSHA256": "a20a5d693e9d72a538d0a686c98c859f17726a2a78efbfb60b9375c4a81f40ad",
+  "systemPlatformPatchSHA256": "a6fb03e431d7e29f99755d0875dd3b0e9b28e6a50dd61f7d706158d06255e15d",
+  "systemPlatformCaveat": "iOS uses existing generic Wine firmware tables; battery query returns STATUS_NOT_IMPLEMENTED, no physical battery/firmware data promised"
+}

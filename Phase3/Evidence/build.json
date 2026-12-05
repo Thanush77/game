@@ -1,0 +1,36 @@
+{
+  "schema": "halo.phase3.build/1",
+  "buildSucceeded": true,
+  "bundleID": "local.PCGameRuntime",
+  "buildID": "20261024180101",
+  "developmentSigned": true,
+  "phase3RequiresJIT": false,
+  "appStoreDistributionVerified": false,
+  "sourceSHA256": {
+    "Phase3/Sources/HaloBench/main.swift": "0f6f9e3c59c8622880f7add5788e8c11d9ae58f362fc63b575bae8b2ec496d16",
+    "Phase3/Sources/HaloExperiments/InputPacer.swift": "9cbe69c2db2256848c98da9b312b331e8e941334343d9bcf5351ad32eb4fb675",
+    "Phase3/Sources/HaloExperiments/Capsule.swift": "4364c77ed9a6039f93e1a7dac5aad869f7414ad185f3069054e47f05129ec4ef",
+    "Phase3/Sources/HaloExperiments/TinyMachine.swift": "361f967b75dd9fcbc77df018f8e9a93b8871092f47bf7f834b2ac3f323498aea",
+    "Phase3/Sources/HaloExperiments/PixelWitness.swift": "7adc027d53a4cc9a641a7ed84adbdfc9c041ec9ac1036e292fa8d2b5504a3a4d",
+    "PCGameRuntime/App/HaloPhase3View.swift": "0a6d9e624c3e2818b3402cbbaa48c7b61dd7a5bec082c954ca9618cf3ab3159f",
+    "PCGameRuntime/App/PCGameRuntimeApp.swift": "79e009fa824a76b6cdaedc98c504f8f913785b919d1dea78181c0f6c0c135e4e",
+    "PCGameRuntime/App/HallowArenaTelegram.swift": "bde9e1c1ff098079133b0c6c5d71e7168860ab3b33c248ad758316824f5ed5ca",
+    "PCGameRuntime/App/HallowArenaStream.swift": "ab921578e932ea12564d0b99ceef64ef711cd382634e6e581cc688721e3344bc",
+    "CloudGaming/nativeArena/ArenaVideoHost.swift": "811e2074bc56dcc499a4304d2bde189dcb7b25fda4be0846037f94f4781654af",
+    "Scripts/build_hallow_video_host.py": "857f32539fb78b30ddaa476e5ca24d8a5715e1847337682313d741b49503a1c2"
+  },
+  "appExecutableSHA256": "866dd30891b429a2e505a542f5ef8efee4315da313dde84c46e70257dfc0d99e",
+  "hardwareHostBuild": {
+    "buildSucceeded": true,
+    "exitCode": 0,
+    "sourceSHA256": {
+      "CloudGaming/nativeArena/ArenaVideoHost.swift": "811e2074bc56dcc499a4304d2bde189dcb7b25fda4be0846037f94f4781654af",
+      "PCGameRuntime/Core/Arena/ArenaSimulation.swift": "e513950423aece7800d82a3062ca44ba917f4b222c4926561e2313f8536829bc",
+      "Phase3/Sources/HaloExperiments/PixelWitness.swift": "7adc027d53a4cc9a641a7ed84adbdfc9c041ec9ac1036e292fa8d2b5504a3a4d",
+      "PCGameRuntime/Core/Streaming/HallowStreamProtocol.swift": "f930a1d5376b27f6e6caeda0dacdc21721d28cff521a638b3f513d8c3fbfc8c5",
+      "PCGameRuntime/Core/Performance/HostMetrics.swift": "404aa4de78ff5a6c29cdaa5d1eb3fe3fdbf0870ffbb7e7d7b372c04b7ef1e634"
+    },
+    "changedInputs": [],
+    "binarySHA256": "150213907b8530f7f1f2646ca56e59866efe43b5cf49d5e77da6a6c9b2ec1285"
+  }
+}

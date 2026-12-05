@@ -1,0 +1,32 @@
+{
+  "status": "COMPILED_NOT_EXECUTED",
+  "sourceCommit": "723d1bf5132768276cea9bc35ab59c83557bb5fb",
+  "binary": {
+    "path": "ThirdParty/build/wine-network-runtime/arm64ec-windows/nsi.dll",
+    "bytes": 589824,
+    "sha256": "df29948050122996d7cb5fe79f75a3f51cde06bd917b32732a41b22df0a4968f",
+    "machine": "0x8664",
+    "imageBytes": 524288,
+    "namedExports": 26,
+    "requiredExports": [
+      "NsiEnumerateObjectsAllParametersEx",
+      "NsiGetAllParametersEx",
+      "NsiGetParameterEx"
+    ],
+    "hybridMetadataVersion": 2,
+    "codeMapRanges": 2,
+    "codeRangeTypes": [
+      1,
+      2
+    ]
+  },
+  "patchSHA256": "dbb50ecb7009e64b8628f347d0484598da2d95355ac543e0de876fefb9b704dc",
+  "sourceSHA256": "6a23d1504ec597eefab01163ac5650a54796dc384cc2f907e5afea92e00081da",
+  "ntdllSHA256": "64c80c4027615d140c1ec78c77ebe08318807850a9b541c59980627741ed0b5f",
+  "command": [
+    "make",
+    "-j2",
+    "dlls/nsi/arm64ec-windows/nsi.dll"
+  ],
+  "gameplayVerified": false
+}

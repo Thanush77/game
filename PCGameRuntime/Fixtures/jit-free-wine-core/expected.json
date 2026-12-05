@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "scope": "Original x64 workload for genuine Wine NTDLL exports only",
+  "sha256": {
+    "wine-core-main.exe": "faa90d62c314236454ccd141e53ead2f9e37bb550cd5f92ea137a51744379e38"
+  },
+  "expectedCRC32": 3421780262,
+  "expectedMatchingBytes": 4,
+  "expectedUnicodeLength": 14,
+  "expectedUnicodeMaximumLength": 16,
+  "returnValue": 0,
+  "fullWineProcessTested": false,
+  "gtaVTested": false
+}

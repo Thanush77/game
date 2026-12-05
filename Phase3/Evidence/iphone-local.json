@@ -1,0 +1,52 @@
+{
+  "batteryEnergyMeasured": false,
+  "buildID": "20261024180101",
+  "computeCadenceHz": 59.93601221336406,
+  "executionHardware": "iPhone CPU: interpreted original guest and software rasterizer; system display compositor",
+  "finalPosition": [
+    79,
+    0
+  ],
+  "footprintBytes": 23693080,
+  "framesComputed": 959,
+  "gpuUtilizationMeasured": false,
+  "gtaGameplay": false,
+  "guestFrameMaxMs": 0.2569999996921979,
+  "guestFrameMedianMs": 0.06437500269385055,
+  "guestFrameP95Ms": 0.1046250035869889,
+  "guestISA": "halo-tiny-vm (not Windows/x64/AAA)",
+  "initialPosition": [
+    20,
+    20
+  ],
+  "jitRequired": false,
+  "logicalProcessors": 6,
+  "physicalDisplayFPSMeasured": false,
+  "processCPUPercentOneCore": 7.821124606875718,
+  "processCPUSeconds": 1.251411,
+  "reason": "validation-complete",
+  "schema": "halo.phase3.ios/1",
+  "scriptedControls": true,
+  "sessionID": "0734537C-D246-470B-815B-6B9125305235",
+  "telegramTransfer": {
+    "artifact": "original-bounded-guest-capsule",
+    "attemptID": "C48F3A12-54AA-45D9-9116-DDF3859AD5A2",
+    "buildID": "20261024180101",
+    "bytes": 420,
+    "downloadCompleted": true,
+    "downloadSeconds": 0.36628183333959896,
+    "executionHardware": "This operation verifies data only; game execution is a separate stage",
+    "integrityVerified": true,
+    "localCopyAbsentBeforeDownload": true,
+    "roundTripSeconds": 1.4339167083307984,
+    "sha256": "f73e4a4c3b42745063a22efb0512bb83fd199c946a712e447cc7b5d0cee8ecac",
+    "status": "PASS",
+    "tdlibCompletedBeforeDownload": true,
+    "tdlibPathExistedBeforeDownload": false,
+    "transport": "Official TDLib / user Saved Messages",
+    "uploadedThisRun": true
+  },
+  "thermalAtEnd": "nominal",
+  "touchEvents": 0,
+  "wallSeconds": 16.000397166666517
+}

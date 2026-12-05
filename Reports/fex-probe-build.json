@@ -1,0 +1,26 @@
+{
+  "scope": "Optional FEX arithmetic probe only, main app unchanged",
+  "result": "SIGNED_BUILT_INSTALLED",
+  "physicalExecution": "PASS: two x86-64 arithmetic blocks returned 42 and 43",
+  "fexCommit": "0f8edf8f6383ae8085e0ffac511c789cdae97514",
+  "dependencyArchiveHashesMatchVerifiedBuild": true,
+  "files": [
+    {
+      "path": "RuntimeDeviceProbe/FEXProbe.cpp",
+      "bytes": 9689,
+      "sha256": "83ad358f3403381b6ebd0ba97cc8da12a2f37adc02f1f5307f7ba60c7950ade6"
+    },
+    {
+      "path": "ThirdParty/build/fex-probe-ios/libFEXProbe.a",
+      "bytes": 4500104,
+      "sha256": "38a3a4c40b54c727cd5339d790ce6768c771c2392ebc47fbcc33e859f9f60123"
+    },
+    {
+      "path": "DerivedData/Build/Products/Debug-iphoneos/RuntimeDeviceProbe.app/RuntimeDeviceProbe.debug.dylib",
+      "bytes": 5306752,
+      "sha256": "ad5f14ba6d17341687c34161b0bdec87af0413ede75b93f8109785c510050e2d"
+    }
+  ],
+  "initialAttemptAssessment": "Reports/probe-iphone-fex-initial-assessment.json",
+  "physicalReport": "Reports/probe-iphone-fex.json"
+}

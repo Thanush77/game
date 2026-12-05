@@ -1,0 +1,32 @@
+{
+  "architecture": "arm64",
+  "debuggerAttached": true,
+  "events": [
+    {
+      "errorNumber": 0,
+      "stage": "allocationPending",
+      "time": "2026-09-28T15:49:30Z",
+      "value": 0
+    },
+    {
+      "errorNumber": 0,
+      "stage": "executeProtectionPending",
+      "time": "2026-09-28T15:49:30Z",
+      "value": 42
+    },
+    {
+      "errorNumber": 0,
+      "stage": "executionPending",
+      "time": "2026-09-28T15:49:30Z",
+      "value": 42
+    }
+  ],
+  "hardwareModel": "iPhone18,2",
+  "method": "mmap RW; write original native instructions; mprotect RX; execute 42; mprotect RW; rewrite; execute 43. No MAP_JIT, private API or custom entitlement.",
+  "osVersion": "Version 27.0 (Build 24A437)",
+  "pageBytes": 16384,
+  "runID": "D20EE91E-6F9E-43A6-9481-20094D40F34D",
+  "schemaVersion": 1,
+  "scope": "PHYSICAL IPHONE TEST",
+  "status": "RUNNING"
+}

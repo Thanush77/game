@@ -1,0 +1,27 @@
+{
+  "checkedAtUTC": "2026-09-28T16:31:57.610118+00:00",
+  "scope": "Actual supplied executable loader check and existing runtime source review; no game execution",
+  "gameArchiveBytes": 47154931278,
+  "gameExecutableSHA256": "e5db0e8a1f8f6d743c09fcf95973197b9b49645dfd95b4ed15d8c7a7ba9de3f7",
+  "loaderResult": "LOAD_UNSUPPORTED: TLS unsupported",
+  "runtimeMissing": [
+    "Windows API and process/thread/TLS/exception integration",
+    "Direct3D-to-Metal guest graphics integration",
+    "Validated game CPU throughput and memory behavior",
+    "Audio and legitimate launcher/authentication compatibility"
+  ],
+  "interpreterResult": "Only original fixture with 3 console API handlers passed; no Wine integration",
+  "madeiraSourceFinding": "Existing ARM64EC Wine bridge is coupled to FEX and debugger-prepared code memory; not a drop-in backend for Unicorn TCI",
+  "madeiraGTAClaim": "20-40 FPS appears in Game Tier Predictions; not a measured GTA result",
+  "gameTransferredToPhone": false,
+  "gameFilesModified": false,
+  "gtaPlayable": false,
+  "fexResult": "PASS physical iPhone: FEX translated and executed two original x86-64 arithmetic blocks after debugger detach, returning 42 and 43. Initial public debugger preparation still required. No Windows API or game execution.",
+  "wineNativeBridgeResult": "All 22 native NTDLL, 46 wineserver and 4 sync/network/audio objects compile and combine. Desktop IOKit paths excluded on iOS; battery query explicitly unsupported. Strict final link blocked by 15 imports, down from 30; no Wine execution.",
+  "fexDetachedEvidence": "Reports/probe-iphone-fex-detached-assessment.json",
+  "runtimeAlternatives": "Docs/RUNTIME-ALTERNATIVES.md",
+  "wineNativeLinkEvidence": "Reports/wine-ios-native-link.json",
+  "winePublicVMAdapterChecks": 52,
+  "wineNativeSupportEvidence": "Reports/wine-ios-support-build.json",
+  "wineNativeBridgeCheckedAtUTC": "2026-09-29T06:54:59.591430+00:00"
+}

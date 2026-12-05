@@ -3,6 +3,9 @@ import Foundation
 /// TDLib owns its file cache. Range availability must come from a prefix query,
 /// never from downloaded_size (an aggregate progress counter).
 public protocol TelegramRangeTransport: Sendable {
+    /// Claims the file-read lease without starting a download. A failed claim
+    /// must leave any other owner's lease intact.
+    func beginRange(fileID: Int32) async throws
     func downloadRange(fileID: Int32, offset: Int64, length: Int64) async throws
     func downloadedPrefix(fileID: Int32, offset: Int64) async throws -> Int64
     func readDownloadedRange(fileID: Int32, offset: Int64, length: Int64) async throws -> Data
@@ -30,10 +33,18 @@ public actor TelegramRangeReader {
         guard !reading else { throw Failure.busy }
         reading = true
         defer { reading = false }
+        var leased = false
         do {
-            try await transport.downloadRange(fileID: fileID, offset: offset, length: length)
+            try await transport.beginRange(fileID: fileID)
+            leased = true
             try Task.checkCancellation()
-            let available = try await transport.downloadedPrefix(fileID: fileID, offset: offset)
+            var available = try await transport.downloadedPrefix(fileID: fileID, offset: offset)
+            if available < length {
+                try Task.checkCancellation()
+                try await transport.downloadRange(fileID: fileID, offset: offset, length: length)
+                try Task.checkCancellation()
+                available = try await transport.downloadedPrefix(fileID: fileID, offset: offset)
+            }
             guard available >= length else { throw Failure.unavailable }
             let bytes = try await transport.readDownloadedRange(fileID: fileID, offset: offset, length: length)
             try Task.checkCancellation()
@@ -41,7 +52,7 @@ public actor TelegramRangeReader {
             await transport.finishRange(fileID: fileID)
             return bytes
         } catch {
-            await transport.finishRange(fileID: fileID)
+            if leased { await transport.finishRange(fileID: fileID) }
             throw error
         }
     }

@@ -1,0 +1,7 @@
+{
+  "signatureVerificationExit": 0,
+  "bundleIdentifier": "local.PCGameRuntime",
+  "targetDeviceIncluded": true,
+  "profileExpiration": "2026-10-05T09:13:28",
+  "scope": "Native app signing only; Windows backend unavailable"
+}

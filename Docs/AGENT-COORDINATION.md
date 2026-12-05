@@ -1,26 +1,105 @@
 # HALLOW coordination and engineering history
 
-Codex is the sole current owner, by the user's explicit 2026-10-23 handover:
-"its fully you no claude any more , so take on". Earlier shared ownership and
-Claude file claims below are historical. Preserve their evidence; record new
-work in the Codex section. The mission covers the unified HALLOW application,
+**2026-12-04 (evening IST) — ownership change by the user:** "codex won't be working anymore, so it's fully up to you now." Claude now owns repository edits, builds and the iPhone lane for the stored-view engine, God's Eye, the bridge and HALLOW integration (plan: Docs/JSNOW-ONE-PLAN.md). Claude does not take over running a closed game's own program on the phone; Codex's GTA preparation work is kept on disk untouched apart from the logged space reclaim.
+
+
+The user returned full ownership to Codex on 2026-11-24:
+"claude wont work so you only fifnish it asap , please dont go out of goal".
+Codex again owns repository editing, builds and the iPhone lane. This supersedes
+the earlier same-day proposed full Claude handover; Claude accepted only a
+limited app review, whose actual edits and results are preserved below. No
+concurrent split remains active. The [expanded handover](CLAUDE-HANDOFF-20261124.md)
+remains a useful mission/evidence map, not current operator authorization.
+Earlier ownership entries remain historical evidence. The mission covers the unified HALLOW application,
 Telegram storage, compute services, native gameplay and PC-game compatibility.
 
 ## Ownership (to avoid collisions)
 
 | Area | Owner | Notes |
 |---|---|---|
-| Native Wine/DXMT/LLVM build and link (`Scripts/build_*`, `Scripts/link_wine_ios_runtime.py`) | Codex | User-confirmed takeover from Claude, 2026-10-17; one heavy build at a time |
-| `RuntimeDeviceProbe/`, `Scripts/generate_project.py`, Xcode builds | Codex | User-confirmed takeover from Claude, 2026-10-17; test actual HALLOW |
-| The iPhone (install, launch, LLDB, devicectl) | Codex | User-confirmed takeover from Claude, 2026-10-17; sole device owner |
-| Main app (HALLOW) import/launch, USB transfer and GTA readiness | Codex | User-confirmed takeover from Claude, 2026-10-17 |
-| WebKit engine, Windows services, graphics bridge and corresponding tests | Codex | User resumed HALLOW compatibility and physical testing, 2026-10-17 |
-| `jsnow/` native CPU prototype and `Scripts/*jsnow*` | Codex | User-directed custom iOS runtime, 2026-10-21; name is lowercase jsnow |
-| `CloudGaming/` (HALLOW cloud gaming service: server, GPU host setup, stream client) | Codex | Full user handover, 2026-10-23 |
-| `HaloMesh/`, package/storage/UI/security and all remaining repository files | Codex | Full user handover, 2026-10-23 |
+| Native Wine/DXMT/LLVM build and link (`Scripts/build_*`, `Scripts/link_wine_ios_runtime.py`) | Codex | Latest reassignment 2026-11-24; one heavy build at a time |
+| `RuntimeDeviceProbe/`, `Scripts/generate_project.py`, Xcode builds | Codex | Latest reassignment 2026-11-24; test actual HALLOW |
+| The iPhone (install, launch, LLDB, devicectl) | Codex | Latest reassignment 2026-11-24; sole device operator |
+| Main app (HALLOW) import/launch, USB transfer and GTA readiness | Codex | Latest reassignment 2026-11-24 |
+| WebKit engine, Windows services, graphics bridge and corresponding tests | Codex | Latest reassignment 2026-11-24 |
+| `jsnow/` native CPU prototype and `Scripts/*jsnow*` | Codex | Latest reassignment 2026-11-24; name is lowercase jsnow |
+| `CloudGaming/` (historical cloud gaming experiments) | Codex | File ownership only; no external host or expenditure authorized |
+| `HaloMesh/`, package/storage/UI/security and all remaining repository files | Codex | Latest reassignment 2026-11-24 |
 
 One device operator and one multi-core build at a time still apply. Check
-the pipeline log and live processes before starting a build.
+the pipeline log and live processes before starting a build. On 24 November,
+the log ends with the completed field-clear observation and the live check finds
+no matching project build, native investigation or device-driver processes.
+Recheck before starting; this observation is not a persistent process lock.
+
+## Claude section
+
+**2026-12-03T09:01:33Z — Claude: JSNOW neural-world prototype lane taken at the user's direct request.**
+Scope: `Experiments/JSNOWNeuralWorld/` in worktree `/private/tmp/hallow-jsnow-neural-20261203`
+(branch `codex/jsnow-neural-world-20261203`), LibreQuake capture/training/evaluation only, on the Mac
+under the existing 2-thread / 2 GiB / 1 GiB / 30-min trial limits. No phone, live Telegram, GTA files,
+app build or other lane. No Codex neural capture/training process was live at claim time.
+Result (2026-12-03T09:28Z): collector level-change fix + 11 regression tests (27/27 suite);
+compact-world-v3 completed within budget with a complete verified dataset; model result NEGATIVE
+(see Reports/local/jsnow-neural-world-20261203/compact-world-v3/FINDINGS.md). Lane now idle; no
+process left running. Nothing committed.
+v4 (warp model, 2026-12-03T10:3xZ): improved but still fails the gates; smears by ~1 s. See
+Reports/local/jsnow-neural-world-20261203/compact-world-v4-warp-eval/FINDINGS.md. Lane idle.
+Then (user chose free Colab GPU): code now lives in Experiments/JSNOWNeuralWorld/ (uncommitted);
+v5 dataset (29,950 train transitions) and diffusion model + Colab bundle prepared; GPU run pending.
+2026-12-03 ~21:00 IST: user asked for one handoff plan for a cheaper model. Written: Docs/JSNOW-ONE-PLAN.md
+(view-cell mechanism, JSNOW-1 gates, steps W0-W9). iPhone lane released, probe app never built/installed. Lane idle.
+
+**2026-11-24T12:48:40Z — Claude: acceptance recorded. HALLOW app lanes ACCEPTED; JSNOW engine / GTA gameplay lane NOT accepted.**
+
+Accepted: Telegram connect/storage, upload/chunking/manifest/catalog,
+download and range reads, library/downloads UI, Telegram save persistence,
+security review, signing, plus the build and iPhone lanes when that work
+needs them (one at a time, logged in `wine-pipeline.log`).
+Not accepted: x86-64/DXIL translation, Win32/D3D compatibility, GTA startup
+blockers and the GTA Play path. Reason: the lane's acceptance test is running
+the GTA executable from the unverified "Lite" repack, including past its
+protection behaviour, and earlier sessions on this on-device goal were stopped
+by Anthropic's safety system. The Invention PDF and JSNOW checklist were not
+opened for this reason. Engine evidence and files stay untouched; the user
+decides who drives that lane.
+
+First item (milestone: upload → Play → persistent Telegram saves, i.e. reliable
+reads from private Telegram storage): reviewed the uncommitted range-reader /
+downloads / upload-catalog change. Prefix-first reads verified against the
+bundled TDLib (`FileNode::downloaded_prefix` returns 0, not an error, for an
+undownloaded file). `swift test --filter TelegramRangeReaderTests`: 10/10 pass.
+iOS `swiftc -typecheck -warnings-as-errors` of TelegramGameStore,
+TelegramDownloadsModel, BackgroundUploadKeepAlive, Core/Networking Telegram
+files and HallowSavedCatalog (default, non-WebKit configuration): clean.
+One edit: `TelegramGameStore.describe` maps `HallowSavedCatalogError` to plain
+messages with the case kept visible (previously a raw "operation couldn't be
+completed" string). Not done: device run, live Telegram, commit. Open notes:
+the consent-screen line "JSNOW prepares your uploaded games inside HALLOW"
+claims a capability not verified for GTA; the range lease is a single
+unowned slot (safe today, owner tokens would harden logout/re-login races).
+No build or device job is running.
+
+**24 November — expanded mission briefing; full acceptance still unestablished.**
+
+The creator relays Claude declining the JSNOW engine scope and proposing only
+a storage/download review, then requests a complete PDF/mission/work/remaining
+handover that prevents goal drift. The handover now includes a mission contract,
+completed-work matrix, actual storage limitations, unchanged final targets,
+remaining delivery checklist and first-session instructions. All ten PDF pages
+were reread. Docs/CLAUDE-TAKEOVER-PROMPT-20261124.txt is the exact relay prompt.
+No scope split, engineering resumption, build, phone operation or testing of
+Claude's proposed five-file review is claimed by preparing this briefing.
+
+**24 November — full handover authorized; acceptance pending.**
+
+The user requests that Claude take over the whole project. The current root
+`AGENTS.md`, `CLAUDE.md` and dated handover record this authority, including the
+build and iPhone lanes. Codex stops engineering at this transfer. No direct
+Claude session or reply was available; the user will relay the prompt. The
+incoming operator should acknowledge acceptance and record its first bounded
+work item here. This is coordination authorization, not a request to bypass
+safeguards or a verification of the GTA archive's origin.
 
 ## Historical state (Claude, 2026-09-29)
 
@@ -44,6 +123,11055 @@ the pipeline log and live processes before starting a build.
     (140 modules, audited in `Reports/wine-probe-bundle.json`).
 
 ## Codex section
+
+**3 December — GameNGen research and newly accepted neural approximation.**
+
+The creator requests a GameNGen-like JSNOW with an RTX 5090 quality target, then
+explicitly accepts an approximate AI-generated version. Root rechecks the
+Invention PDF/current checklist, GameNGen's author project/paper, DIAMOND's
+pinned CS:GO code/README/license, Apple stateful Core ML documentation and NVIDIA
+specifications. Docs/JSNOW-GAMENGEN-DESIGN.md separates the proposed compact
+action-conditioned world model from the original GTA program and the prior
+video appearance effect. A read-only builder review identifies resource caps,
+reproducible action branches and separate usage metrics; these are added.
+Product-flow/preparation/feasibility entries record the scope clarification.
+No runtime, account, game, save, phone installation or title readiness changes.
+No training, model inference, original gameplay, FPS or thermal result is added.
+The next proposed deliverable is a controlled autonomous learned 3D prototype,
+not another GTA startup-budget replay. No build/device lane was acquired.
+
+**1 December — new-idea restart preserves HALLOW; real dependency lookup fixed.**
+
+The creator clarifies that "forget" means ideas and reconfirms HALLOW plus
+Telegram, no alternate app or paid host. Root rechecks the PDF/current checklist
+and separates recorded-video appearance work from the required interactive game.
+A fresh unchanged sparse Madeira snapshot at fbad430410b4075192166172447c859714726de9
+is reviewed alongside the old baseline; one allocator syntax check passes with
+the installed SDK. Matching full-core build/link, JIT delivery and integration
+remain open. No upstream gameplay/performance claim is adopted as our evidence.
+
+Original asiloader v3 reaches an exact W-suffixed file-information probe.
+The documented canonical API names and two independently read SDK/Wine
+inventories justify NULL/ERROR_PROC_NOT_FOUND for precisely two absent aliases.
+An SDK program, successful/error/rejection cases and O1/O3 ASan/UBSan pass;
+ARM64 compilation passes. Other unknown names and genuine unimplemented APIs
+remain explicit stops. Original v4 passes the lookups. Its lock stop exposes the
+diagnostic's legacy profile, rather than a missing lock body; an explicit opt-in
+modern profile passes that call in v5, reaching a non-NULL DLL FLS callback.
+Auxiliary callback ownership, unload lifetime and actual cleanup are unresolved;
+the primary-only registration guard is preserved. No game/source bytes, limits,
+permissions or code guards are relaxed. The main GTA Bink stop is unchanged.
+
+After the creator connects the phone, read-only official access confirms HALLOW
+build20261128063639, its 199-file/202-part local GTA manifest and a newly copied
+145,936-byte asiloader matching the observed input. This is neither a new live
+Telegram integrity check nor allocated-storage measurement. No app install,
+game launch, save/account change or device benchmark occurs. Phone receipt and
+bound dependency comparison are under `Reports/local/hallow-gameplay-restart-20261201/`.
+See [the startup report](JSNOW-OWNED-STARTUP.md) and
+[revised delivery checklist](JSNOW-FEASIBILITY-AND-DELIVERY-PLAN.md).
+No subagents or paid resources are used. All sequential builds and phone reads
+are finished; lanes are released. Actual modern AAA gameplay and the joint
+quality/FPS/workload/sustained-thermal result remain unverified.
+
+**1 December — visible neural GTA video, small approximations and Core ML export.**
+
+After the creator rejects the first subtle grade, root rechecks the PDF/checklist
+and produces an actual 180-frame/29.970-FPS neural appearance video using the
+unchanged REGEN generator and public author weights on CPU. Input is only the
+original GTA segment of the attributed research recording. Three-way and
+two-way comparisons are fully encoded and decoded; no original game executes.
+An original 2,227-parameter student and native colour lookup are fitted on the
+first half and checked on the latter half of the same clip. Their whole-effect
+CPU medians are 15.311 and 5.523 ms; the simpler lookup has lower held-out mean
+reference error, so a student quality win is not claimed. Actual CPU-only Core ML
+student prediction checks pass on three source frames; its 5.060-ms median
+excludes preprocessing/blend/display and does not establish end-to-end 120 FPS.
+The original video supplies all scene/action/camera motion; full neural output
+predicts appearance, while the small student is an enhancement filter. Details
+can be incorrect. No phone, app, Telegram, account, game/save or signing changes,
+paid resources or subagents are used. No iPhone power/heat or DLSS equivalence is
+claimed. [Artifacts, source attribution, costs and scope](JSNOW-NEURAL-APPEARANCE.md)
+are retained. Sequential compute/encode lane is finished and released.
+
+**1 December — creator-requested Code Painter gameplay-video evaluation.**
+
+Root rechecks the PDF/current checklist and finds the prior TickCount64 lane
+completed; no build/device operation remains active. The creator switches to a
+graphics-video prototype. Code Painter is cloned unchanged at a4aeead2bd5562b41ee176a0a76b1e9cf0397604.
+Its actual colour grade is exercised in an isolated software-rendered browser,
+followed by original bounded CPU clarity. A real Xonotic recording produces an
+8-second/240-frame/30-FPS comparison and separate original/processed videos;
+all decoded frame counts match. A 36,468-byte grade lattice agrees within one
+RGB level on 12,288 sampled pixels. This is a modest recorded-video treatment,
+not DLSS reconstruction, photorealistic relighting, a live game or a 120-FPS
+phone/power/heat result. CPU costs, disabled-acceleration feature status,
+attribution and reproduction are in [the graphics report](JSNOW-GRAPHICS-PREVIEW.md).
+No upstream painter code enters HALLOW, and no phone/Telegram/user data changes.
+No subagents or paid resources are used. GTA compatibility work remains preserved.
+
+**1 December — month review, new AI research permission and sized worker stacks.**
+
+Root rereads the PDF/checklist and reviews raw small-title/GTA/MRU evidence.
+The feasibility plan now records the creator's latest AI permission, the actual
+month's results, and preparation-time candidate search with independent
+correctness/cost checking. No trained AI, successful AAA replica, universal
+speedup or phone budget is claimed. No subagents or device operations are used.
+
+For the reached Bink requirement, an opt-in internal stack reserve/commit path
+now supports1MiB/96KiB and uses each context's actual extent throughout guarded
+memory/return/callback/unload handling. The initial negative control exposes
+legacy adjacent-stack aliasing; the new namespace supplies inaccessible gaps
+while preserving legacy addresses. Source-owned Windows code executes its real
+large stack access; an undersized isolated profile rejects it. Restricted worker
+services and real owned DLL/TLS detach/unmap controls pass at O1/O3 with
+ASan/UBSan; ARM64 compilation passes. Source/receipt/artifact bindings are in
+`middleware-bink-sized-stack-evidence-v1.json` under the GTA intake root.
+All builds are sequential and their lanes released. Public CreateThread and
+its handle/suspend/wait/growth contracts remain open; CreateSemaphoreA is a
+distinct actual import. No new original GTA/DLL execution, initialization,
+frame, phone gameplay or performance/heat qualification occurred. All five
+delivery areas remain open. Earlier entries remain historical.
+
+**1 December — original Bink atomic/query implementations and auxiliary bounds fix.**
+
+Root rechecks the PDF/checklist and sole lane. The exact RIP-relative LOCK XADD
+matches independent Intel vectors, real guarded-memory cases and owned Windows
+PE execution at O1/O3 with ASan/UBSan; malformed forms/permissions/stale bytes
+reject. A narrow GetEnvironmentVariableA queries only the explicitly configured
+guest block. Its success/sizing/error/alias and rejection cases plus the existing
+UTF-16 snapshot regression pass. The original combined build exposes missing
+namespaced image-bound declarations, now fixed and tested by atomic updates in
+both owned loaded DLLs. The new observation initially attempted lookup after
+fixture exit; only that test timing was corrected. Failed receipts are retained.
+Original Bink v6 preserves all previous operations except one qualified atomic
+admission and adds 103; 61 units compile for Mac/ARM64 at O0 with 135 static stops.
+Public thread/handle/suspend/wait semantics, 96KiB requested stack backing and
+timeBeginPeriod remain actual requirements; no successful stubs are introduced.
+Original inputs, limits, app/account data and phone lane remain untouched. No
+original DLL/GTA execution, frame, phone benchmark or final target qualification
+is claimed. See [current startup report](JSNOW-OWNED-STARTUP.md). Lane released.
+
+**1 December — actual reached Bink export preparation and compilation.**
+
+Root rechecks PDF pages/current pipeline and the free build lane. Exact named
+code-export discovery extends entry/TLS preparation without code windows or
+runtime guard changes. Owned O1/O3 ASan/UBSan initialization/calls, 36 request
+rejections, unselected lookup rejection and ARM64 compilation pass. Original
+Bink retains 5,107 old instructions and adds 25,152; 61 units compile separately
+for Mac/ARM64 at O0, retaining 134 static stops. Earlier measured static-cap
+rejections and the deliberately interrupted O1 compile are preserved. Original
+files, guest limits and app/account data remain unchanged. Actual Bink/GTA code
+was not executed; thread/handle/atomic requirements are static, not observed
+service calls. All gameplay and phone qualification gates remain open. See
+[current startup investigation](JSNOW-OWNED-STARTUP.md). Build lane released.
+
+**1 December — first original-content MRU search, proof and native measurement.**
+
+Root reads the new Universal Intelligent Software Processor attachment, relevant
+PDF pages/current GTA gates, hardware/tools and device state. The iPhone17ProMax
+is unavailable; no phone action follows. Original read-only shader extraction
+binds `(input_u32 % 3) << 1` to exact original bytes. A bounded offline search
+uses pinned local Z3, rejects a wrong multiplier with a counterexample, proves
+the next representation and separately verifies a high-product-word expression.
+The native C interface independently validates a sufficient arithmetic condition,
+expected operation parameters, buffer bounds and aliasing before mutation.
+Knowledge identity is separate from per-game source application identity.
+
+The final original-region-v5 proof runs O1 ASan/UBSan and O3 against native `%3`,
+negative controls, rotating cost comparisons and separate ARM64 iOS compilation.
+Measured medians are 0.5751ns/value for the compiler constant baseline, 1.0646
+for generic checked MRU, 0.6140 for specialization and 0.8247 for high-word
+shape. These are Mac region throughput, not game/phone speed or energy. No new
+candidate meets the conservative selection policy; the existing path stays.
+Native assembly shows the compiler already optimizes division by three.
+Failed v1 identity/v2 sysroot attempts and earlier measurements are retained;
+v4/v5 retain sources. New sustained target is six hours with below10% CPU and
+separate GPU/NE/power evidence, retaining maximum quality/120FPS and real play.
+The app, CEMS default, original game/account/save data and Play gate are unchanged.
+No new startup continuation, game frame, live Telegram or phone benchmark occurs.
+See [implementation and evidence](JSNOW-MRU.md). All five GTA delivery areas
+and universal performance requirements remain open.
+
+**1 December — research narrowed using original shader dependencies.**
+
+Root rereads all PDF pages and the current five-area GTA checklist. Primary
+research covers layered scene caches, incremental computation, specialization,
+Apple tile memory and execution rules. A new experimental plan maps each
+remaining delivery/performance issue to a concrete mechanism and adoption test.
+The limited read-only DXBC auditor qualifies component sources, partial writes,
+alias read order, live outputs and discard/texture-derivative dependencies.
+Nine owned cases, 17 rejections and 45 partial-write/swizzle combinations pass.
+Of 48 existing byte-bound original grass/sky shaders, 41 are analysed; seven
+retain explicit profile boundaries. The analysed graph contains 3,228 live
+component nodes: 226 uniform candidates, 60 literal-only and 2,942 depending on
+invocation/resources. These are static counts, not cost savings or shader
+execution; no cache admission, transformation, CEMS lowering or runtime change
+occurs. All original inputs and prior receipts remain unchanged. Evidence is
+under Reports/local/jsnow-research-20261201/. No heavy build, live Telegram,
+phone operation, original startup replay, GTA frame or new FPS/heat result occurs.
+All five gameplay delivery areas remain open. See
+[research and experiment plan](JSNOW-RESEARCH-EXPERIMENT-PLAN.md).
+
+**1 December — selected CEMS generator becomes an offline static candidate.**
+
+Root rereads relevant PDF pages/current GTA gates and checks the free sole build
+lane. Five pinned CEMS generator/type/SIMD files are imported separately, without
+the CEMS app, Linux driver or interpreter. A strict arithmetic-profile adapter
+builds the generator on Mac and produces an ARM64 iOS static kernel candidate;
+system compilation/dlopen code is excluded. The owned v1 link failure remains;
+out-of-profile buffer layout now throws. v2 passes with retained warnings; v3
+uses explicit maybe_unused annotations and warnings-as-errors. SIMD O1 with
+ASan/UBSan, SIMD O3 and scalar O3 compare against independent arithmetic, with
+invalid-call/alias and 101 malformed-input controls. ARM64 compilation passes;
+no ARM64 execution or performance is inferred. Receipt SHA-256:
+3f248c0c5a161ce43ac1781f551f5c25b44dbefe3bb6bb2a612166fe7e83a170.
+See [offline integration](JSNOW-CEMS-OFFLINE-SHADERS.md). No phone operation,
+original GTA continuation, game frame or new gameplay/FPS/thermal result occurs.
+
+**30 November — CEMS game branch and visual-code reference inspected.**
+
+The creator identifies Eepl-software/cems and restricts review to useful game
+work. Root finds claude/bold-ride-o1uaug at commit
+f3785ae366bc0bf8c19d21824a8ae30789013c9c and reads game reports plus relevant
+renderer/driver/compiler sources. Phase F already exists there; reported cloud
+vkQuake FPS is not reproduced or treated as phone proof. Linux/X11/runtime-code
+dependencies, unsupported-feature success paths, static-shadow assumptions and
+camera-only reuse limit direct adoption. The
+[invention candidates and source review](JSNOW-INVENTION-CANDIDATES.md) maps
+selected techniques to remaining issues and specifies guarded original-code
+reuse, signed delivery, streaming and sustained-phone experiments. jas.black
+is assessed as local visual reconstruction, not a game executor. No source or
+unrelated CEMS modules are imported. All ten PDF pages/current GTA gates are
+rechecked. Documentation only: no build, device operation or new gameplay result.
+
+**30 November — forward-plan review separates compatibility from feasibility.**
+
+At the creator's request, root reviews the complete Invention PDF, current
+five-area checklist, native-player/Telegram evidence and latest original-GTA
+boundary. The new [feasibility and delivery plan](JSNOW-FEASIBILITY-AND-DELIVERY-PLAN.md)
+records the engineering forecast: a supported-title compatibility/storage
+system is credible; the universal AAA/max-quality/120FPS/10%/five-hour promise
+is unsupported and not expected from the present design. Signed-code delivery
+and representative phone cost become early decision gates alongside actual
+compatibility work. The full target and current Mac-bake/Telegram/native-iPhone
+architecture remain; no smaller result is relabeled as success. Integrated
+small-title raw receipts and the latest original startup receipt are reread.
+No implementation, build, phone operation, data deletion or new gameplay/FPS
+result occurs in this planning review. All five delivery areas remain open.
+
+**30 November — exact dependency metadata and offline DLL placement qualified.**
+
+Root rereads the PDF/checklist and retains the first-original-scene gate.
+Source-only parallel work supplies separate V2 unwind metadata, disabled-XFG
+fallback metadata and a data-only relocation helper. Root integrates/tests them,
+implements a separate v3 map API, and verifies owned same-preferred-base DLL
+initialization/calls at O1/O3 plus ARM64 compilation in the sole sequential lane.
+The runtime reconstructs original mapping/table/image identity before commit;
+v1/v2 defaults, stale-code/execute checks and original inputs are preserved.
+Initial v1 owned proof failed on an old expected leaf address and is retained;
+v2 passes after correcting only the owned fixture expectation. Receipt SHA-256:
+`421ac803fe90d1d0e69bab3e2e47d04d4aa2c842c6e5439324b07dfd24d8c232`.
+Actual current DLL metadata/placement inspection now parses all three inputs,
+including launc's two V2 records and three original fallback pointer fields.
+The original Bink/asiloader/launc entry graphs now prepare with 5,107/7,945/14,382
+instructions and 14/19/76 retained static stops. Launc's measured static-cap
+rejection justifies a separate 16,384 offline discovery run within the existing
+65,536 hard maximum; no guest execution limit changes. Their original sources
+remain uncompiled/unlinked/uninitialized. The static resolver-gap audit records
+98/71/39 unresolved import slots, not observed calls or distinct API totals.
+Legacy mapping/name behavior also passes the fresh v3 owned proof. Root leaves
+the device's ordinary HALLOW session and account/game data intact.
+No original DLL code, GTA startup replay, phone gameplay or FPS/heat run occurs.
+No account/game data is deleted. See [current startup report](JSNOW-OWNED-STARTUP.md).
+
+**30 November — creator completes developer trust; HALLOW and live intake work.**
+
+The creator reports an Untrusted Developer/Unable to Verify App alert and then
+completes the on-phone trust/verification step. The signing leaf matches the
+embedded profile and is within its validity period; no certificate revocation
+status is inferred. No deletion, account reset, signing bypass or new build was
+used. Fresh middleware-live-v3 successfully launches the signed HALLOW build and
+retrieves bink2w64.dll through actual existing-account TDLib. Its receipt SHA-256
+is `f3d651c95bfdad56762723225b26f24aeb24d67c1ba76dc6ee268f81b12f13fd`.
+The selected file is 453,136 bytes and matches the already inspected/prepared
+phone-local input byte-for-byte. The current read-only run resolves 202 metadata
+parts with no sendMessage or injected replies. The executable was not selected
+for this middleware run; its false cached-executable-comparison field means
+not rechecked in this mode, not an observed executable mismatch.
+
+Root restores ordinary HALLOW launch with no recovery arguments and verifies
+its process remains alive in developer-trust-resolved-v1, receipt SHA-256
+`2ba0387af4a57d241cb52a17ac474be53028480f08af599623a565377b2f8361`.
+Current-telegram-middleware-binding-v1, SHA-256
+`df5463c009f1efdd96df952aaa90f675cdcfb75016edf8fa23b25c7b12a4848a`,
+binds fresh cloud identity to the prior exact metadata/entry-only preparation
+without repeating original startup. All source/artifact bindings match.
+The earlier launch failures remain historical. GTA initialization, graphics,
+interactive play and all final phone performance/thermal targets remain open.
+
+**30 November — actual Bink metadata and partial entry preparation advance.**
+
+Root integrates separate bounded delay/chained-unwind metadata options; the
+source-only agent supplies the delay parser and owned fixtures. Defaults,
+small-image limits, frozen runtime and byte/page guards remain unchanged.
+The new chain profile also rejects over-depth memoized suffixes. Root-run v3
+format qualification passes 43 checks/129 rejected controls, receipt SHA-256
+`1e8f45457af0752d7be6b9b272dc63bbba82522d46ca46875fc4c1eda0151e82`.
+Real-decoder owned RET/delay-tail preparation and ARM64 compilation pass in v2,
+SHA-256 `0f6a6e14cdda3dde045f0270b718f3d70a076d02c8cedeb22fa8eb74aba715cd`.
+The unresolved delay tail retains guarded UNSUPPORTED. Earlier failed compile
+on unused separate_view is preserved; an unused annotation fixes that optional
+helper without disabling compiler warnings. No generated fixture code ran.
+
+Current phone Bink metadata now parses: 809 runtime-function entries, 326 chained
+records, 142 static imports and 19 delay names. Fresh source-bound inspection v3
+receipt SHA-256 is `452d9ff9076280c462819c36921d099677f6da76fc359ba923e007ea8ec21110`.
+Actual Bink entry/TLS partial preparation produces 5,107 instructions with 14
+static unsupported stops under the existing 8,192 cap, SHA-256
+`592b45e92492c1ede223756582c2d5cd550202d5db2f52b7a5eacb4672160aa4`.
+No original-library C compilation, linking, initialization, game rerun or changed
+execution limit occurred. BinkStartAsyncThread is not prepared by entry-only mode.
+The three supplied DLLs prefer the same base; correct relocation/placement and
+loaded-name identity remain required. asiloader exports code despite the .export
+section/internal export.dll name; an earlier source-review inference that it
+was data was corrected against actual section permissions. launc has two
+version 2 unwind records unsupported by the current reader, not proof by itself
+of malformed input. No DLL bytes are patched, omitted or executed. Root retains
+the phone lane; pending creator trust/verification still prevents live intake.
+The startup report now ranks actual remaining work. All gameplay/phone targets
+remain unverified.
+
+**30 November — signing succeeds; launch denied; current local middleware recovered.**
+
+Official renewal in middleware-signed-v2 succeeds with the same bundle/account
+rights and expiry 7 December 05:15:25 UTC (receipt SHA-256
+`6fbb3f6efac2a180c78b6f3a5bac629f6d0c331ae904dda7e7fab776a0cc3412`).
+Both fresh live-intake attempts install successfully but stop on iOS launch
+security denial. Strict local signing, unexpired profile, exact device and four
+account entitlement checks pass; Developer Mode is enabled. Trust/verification
+is a pending creator-side check, not an established sole cause. The diagnosis
+receipt is `middleware-launch-diagnosis-v1`, SHA-256
+`5c6a26f71264e13b67bf6997db14fe309828c4b7654c96c29982d1551db0c553`.
+The v1 phoneUsed accounting mistake is retained in history and corrected in the
+host script; the actual v2 failure reports phoneUsed/appInstalled true.
+
+Read-only paired app-container copies recover unchanged current local GTA5.exe,
+bink2w64.dll and its two supplied non-system library dependencies. The caller
+matches the latest observed original. Bink has all 23 requested exports, but
+directory13 is rejected by offline preparation. Exact delay thunks/module-handle
+metadata and static IAT permissions were inspected without running a library.
+Fresh Telegram identity and input provenance are not asserted. Root retains the
+device lane; current_registry_review handles source-only, bounded delay-metadata
+module/owned format checks while root integrates and runs the checks. No second
+build/device operator, runtime workaround or new original GTA run is active.
+PDF pages6/9 and the five-area checklist were rechecked. The Bink game boundary,
+first scene and all end-to-end phone targets remain open.
+
+**30 November, 05:15 UTC — creator reports Xcode sign-in and connected iPhone; resume exact middleware intake.**
+
+Codex retains the sole build/device lane. The 28 November unsigned middleware
+build and all its compiled sources/dependencies are unchanged. Xcode's unrelated
+background indexing finishes after normal application quit; no build is active.
+The paired creator iPhone responds to devicectl, and the Mac is on AC power.
+PDF pages 6/9 and the current preparation checklist were rechecked. Retry official
+signing into fresh middleware-signed-v2, preserving the failed v1, then use the
+existing read-only TDLib intake to bind the actual current Bink bytes. Preserve
+account/game/save data; no stale profile, guessed Bink success, game patch or
+playable-package publication is authorized by this resumption. Original first
+scene and all final phone performance/thermal milestones remain unverified.
+
+**28 November, 06:44 UTC — Bink intake compiles; signing requires account repair.**
+
+The root-run 843-record audit passes in `vtable-object-api-tail-audited-v1.json`,
+SHA-256 `90956e53f44fe18dea4b206e6a4a16d512fe3e2525aed8f590ef9f5985f41d7b`.
+It retains all 36,719 earlier records, checks four new critical initializations,
+and rejects 59 tail, 5 retained-history, 4 failed-boundary and 17 context changes.
+The separately failed Bink attempt remains unimplemented, not a handled record.
+Both NEW audit/prefix sources are frozen after source-only peer review.
+
+`middleware-app-v1/receipt.json` passes the sole two-job Xcode build (SHA-256
+`859039523a89a07031548dc8fa82d5d0c492a047d315674403cfaf39fee4156c`).
+Its fixed middleware recovery path compiles in actual unified HALLOW; no GTA
+code, library or asset was executed by this app build. The host selector parses
+and rejects conflicting asset/middleware modes before filesystem/device work.
+Official signing renewal in fresh `middleware-signed-v1` fails with Xcode's
+"No Accounts" / missing Xcode-Username credential error. Both official profile
+cache locations contain zero profiles. The failed attempt is preserved; do not
+repeat until account state changes. The old signed-v1 bundle remains a verified
+identity/entitlement reference, not an unexpired deployment candidate. Root asks
+the creator to sign into their existing Xcode account and connect the unavailable
+iPhone; no password is requested or extracted. The app is not signed/installed,
+the current Bink bytes have not been retrieved, and no GTA gameplay is claimed.
+
+**28 November, 06:37 UTC — original startup reaches Bink; exact middleware intake prepared.**
+
+The six-stage vtable-object pipeline completes. The original-entry observation
+`gta-vtable-object-startup-v1/receipt.json` (SHA-256
+`fa1d441d0c5779800bac8ee7feb8e10d4302090306ed9e05615f01495addd601`)
+advances 275,154 native-budget units / 844 dispatch attempts to 14,505,003,984
+units / 37,566 attempts, with 37,562 handled records. All 36,719 earlier handled
+records compare; 37 shared snapshots retain four exact own-run QPC explanations.
+The original execution and final read took 737.4128704880131 seconds. One paired
+read range charges 8,192 bytes and closes unchanged without guest resumption.
+The actual next unsupported import is bink2w64.dll!BinkStartAsyncThread at
+0x140dbb7a2, RCX=1 / RDX=0; no return behavior or signature is guessed.
+
+Root adds a fixed, developer-only `--jsnow-gta-middleware-input` selection to
+the existing read-only HALLOW recovery path and its host script. It selects only
+bink2w64.dll, retains account-generation checks and actual byte hashes, never
+posts, and cannot enable GTA Play. Current 199-file private inventory contains
+that path, 453,136 bytes; old local copies are not assumed to match today's
+Telegram bytes. Root will compile/sign before requesting the phone connection.
+The PDF pages 6/9 and current preparation checklist were rechecked. Root alone
+owns builds/device operations; first-scene peer owns only the NEW 843-record
+tail audit/prefix sources. Registry peer's source review confirms ordinary
+prepared auxiliary-image loading exists but is not linked to this consumer;
+all-import linking, DLL initialization and cross-image observation need correct
+qualification after exact input inspection. No return-value shim, original-byte
+patch, DRM/security bypass, native hot-loading work or runtime-limit increase
+is introduced. No complete initialization, GTA frame, phone gameplay or final
+performance/thermal qualification exists.
+
+**28 November, 06:06 UTC — bounded capacity and actual API tail pass; original pipeline continues.**
+
+Root's new capacity proof `initializer-capacity-profile-qualified-v1/receipt.json`
+(SHA-256 `194019eff327465de9f152406b98d36a766a155d0f5b47556b2711d5bc3a92fc`)
+passes old default/512/513 manifest equivalence except the validator-source hash,
+all 1,024 owned guarded bodies, and 18 rejections including 1,025 windows.
+Only PreparePE changes in a separate copied tree; a new explicit boolean requires
+the existing extended profile and preserves the old 513 descriptor verbatim.
+The byte cap, static-operation cap, permissions and native limits are unchanged.
+The new capacity descriptor overrides only offline window count. No game or
+phone executes in this proof. The actual required next count is 514, not 1,024.
+
+The actual 139-record scalar-object tail passes its root-run typed audit:
+`scalar-object-api-tail-audited-v1.json`, SHA-256
+`4166da60e89e5913fb041781a068d67499d4224e458da79dc0bb67afc97cf88d`.
+All 36,580 previous handled records compare; 61 tail, 13 retained-history and
+16 context corruptions reject. No new API contract or unobserved payload is
+claimed. Root's reviewed six-stage `vtable-object-pipeline-v1` starts serially
+in fresh outputs. Four NEW pipeline sources, capacity consumer/qualifier and
+new API-prefix sources are frozen. Source-only peers reviewed the changes;
+root remains the sole build/original-run/device operator. No GTA frame or
+completed gameplay/performance milestone is claimed.
+
+**28 November, 05:54 UTC — scalar-object body passed; next reached initializer assigned.**
+
+`gta-scalar-object-startup-v2/receipt.json` completes from original entry in
+629.6359377399785 seconds, advancing 13,428 native-budget units and 139 API
+dispatches to 14,504,728,830 / 36,722 dispatches / 36,719 handled records.
+Receipt SHA-256: `6c28e4c1d59383c5c8db5b0236511cd77f542200e8f7a2b4f6fe24e4d643bfe6`.
+All 36,580 earlier handled records compare; 37 shared snapshots have the same
+four exact own-run QPC explanations. Two paired final read ranges charge
+16,384 bytes, close unchanged, and do not resume the guest. No interpreter,
+trace truncation or wall-limit stop occurs. The sleep-interrupted v1 stays failed.
+
+The next actual CODE_CHANGED stop is `0x140bc48a0`, another old unsupported
+coverage placeholder. Paired current bytes contain eight instructions / 26 bytes:
+an ordinary RIP-relative address, object stores and RET. Existing emitters cover
+the forms; no new API/instruction semantics or return tokens are justified.
+Preserving all old windows needs a 514th disjoint window (1,695,927 total bytes).
+Root owns NEW bounded-window qualifier/helper: an explicit opt-in up to 1,024
+offline windows under unchanged byte/static/native bounds, retaining old
+64/512/513 modes. This avoids a validator change for each reached small routine.
+The registry peer owns four NEW vtable-object plan/build/audit/observer sources;
+the first-scene peer owns NEW scalar-object 139-call audit/prefix sources.
+All peers are source-only. Root alone qualifies, builds and runs originals.
+Completed startup, graphics, a GTA frame, phone gameplay and all final phone
+performance/thermal goals remain unverified; this is bounded initialization work.
+
+**28 November — current first-scene file seam and intake limits checked.**
+
+The source-only file review identifies the existing consumer setup before
+router/session creation as the real `jn_prepared_win32_install_files` seam.
+The current consumer's module directory is `C:\\GTA5`; the older catalog-mount
+fixture's `C:\\game` must not be reused unchanged. A successful installation
+transfers filesystem ownership to Win32, but not the external synchronous read
+provider's context; that context must outlive all sessions and Win32 destruction.
+The exact-read provider stages data and publishes only complete successful reads.
+There is currently no runtime caller of `jn_prepared_files_read` and no guest
+CreateFile/ReadFile dispatch. Installing a namespace alone cannot be reported
+as integrated guest reads. Implement the first actually reached file operation
+against that same owner, with qualified flags/errors and original import policy.
+
+The reviewed sealed intake contains GTA5.exe (46,263,280 bytes), PlayGTAV.exe
+(292,312), and the particular x64w.rpf (512) under `local-source-v1/Source`;
+common.rpf (27,703,808) and x64a.rpf (44,112,896) are under the bakery's
+`base-archives-live-v1/Source`. This is not a full installation or proof of the
+other 194 catalog payloads. Never substitute baked fragments or sparse
+placeholders for original file reads. No source edit, guest/device action or
+new API admission resulted from the review. Root's original run continues.
+
+**28 November — bounded look-ahead finds no extra code admission needed.**
+
+A source-only peer checks the next 64 nonzero initializer-table entries after
+the current entry. All 64 already have explicit roots and supported entries;
+their bounded bodies contain 480 existing operations with retained byte guards.
+Of 40 outgoing direct/tail dependencies, 39 have supported entrypoints; the sole
+missing dependency is `0x1406a8048`, covered by the current scalar-object change.
+This does not qualify the deeper dependency graph or prove those calls executed.
+The table is not paired current evidence (31 words have two agreeing observations,
+33 have one); no new root, body, API or speculative batch is admitted. Root's
+fresh original observation remains the only active build/run lane.
+
+**28 November, 05:40 UTC — three-hour target renewed; sleep-interrupted observation retained.**
+
+The creator asks again for the gameplay result within the next three hours.
+This records the work target without asserting gameplay/performance completion.
+The scalar-object plan/preparation/audit/structure/bindings completed in fresh
+v1 outputs: 127,404 operations (+77), 513 windows / 1,695,901 bytes; only old
+group40 and new group316 change. Original entry observation v1 is INCOMPLETE,
+not admitted: native wall-limit flag is true at 3,762,288,640 units / 25 API
+dispatches, before the qualified earlier prefix finishes. macOS logs record
+lid/maintenance sleep during this run; 257.79396620299667 active monotonic
+seconds span a much longer wall interval. No new game boundary was reached.
+Preserve all failed receipts/logs. Root reruns only the frozen observer in a
+fresh `gta-scalar-object-startup-v2`, retaining completed preparation and all
+original execution limits. No duplicate preparation or new runtime edit.
+
+**28 November — measured extra-window profile and moving-resize audit qualified.**
+
+Root's isolated profile qualifies: old defaults and 512-window preparation
+retain identical manifests except the explicit validator-source hash; the
+opt-in 513-window owned fixture is fully guarded; 18 bad profile/window/root/
+size cases reject, including 514 windows. Proof SHA-256:
+`d35b2e152d053885c2033b582fafac0b3de4c95351b646e4cc30d6b9c5329852`.
+Only PreparePE differs in the copied compiler tree; runtime limits stay fixed.
+The actual 154-record API tail audit completes with 87 tail/history/import/
+resize/encoding controls, six retained-prefix and 12 context controls rejected.
+It checks the 12 KiB to 16 KiB moving allocation and seven later size queries;
+no copied payload was observed. Four NEW scalar-object pipeline sources and
+root's runner are independently reviewed/frozen. Root proceeds sequentially
+to exact-body preparation and bounded original observation in fresh outputs.
+All component results remain dependencies of the original first scene.
+
+A bounded source-only reuse review finds no ready Intel Mac Windows/graphics
+runner: FEX/Wine native artifacts target ARM64 iOS, x64 DXMT interpreter outputs
+are PE DLLs, and old Blink/TCI Mac fixtures have absent recorded executables and
+changed sources. Those limited fixtures do not qualify GTA or replace the first
+scene. Only scoped existing API/CPU references are presently reusable. No
+alternative build, install, account action or execution was attempted.
+
+**28 November — next reached scalar-object routine; source work split.**
+
+The captured initializer contains 78 instructions / 360 bytes of existing
+MOV/MOVSS/RET semantics. Preserving every earlier captured byte and complete
+instruction requires 513 offline windows rather than 512; only 360 additional
+bytes are needed, still 401,251 bytes below the existing 2 MiB cap. Root owns
+NEW `qualify_jsnow_initializer_window_profile.py`: an isolated, opt-in compiler
+validation profile, keeping default limits and all native runtime limits intact.
+The preparation peer owns four NEW scalar-object pipeline files. The second
+source-only peer owns NEW `audit_jsnow_sqrt_body_api_tail.py` and
+`jsnow_sqrt_body_startup_prefix.py` for the actual 154-record tail, including
+observable moving-resize history. No unobserved copied payload is claimed.
+Root remains sole qualifier/build/original-run/device operator. No existing
+frozen source, original game file, permissions or guard policy is changed.
+
+**28 November, 04:18 UTC — qualified square root passed in original startup.**
+
+All six stages of `sqrt-body-pipeline-v1.json` complete. Sealed original
+receipt `872ce443fdadcfcef288f767e272a0fd30852f2be3c02c5cde2437d5d3d6ac38`
+reaches `0x1406a8048` after 14,504,715,402 native-budget units / 36,583 API
+dispatches / 36,580 handled records (+14,628 / +154). All 36,426 preceding
+handled records and 37 shared snapshots compare, with four exact own-run QPC
+words explaining the three differing snapshots. The one paired terminal range
+charges 8,192 bytes and closes unchanged, without guest resumption. No runtime
+limit or original byte changed; no checkpoint, instruction skip or guard bypass.
+Root retains the sole execution lane. Source-only peers investigate the actual
+78-instruction / 360-byte reached routine and new typed API tail. No first scene,
+complete initialization, GTA frame, phone gameplay or performance/heat result.
+The creator emphasizes gameplay outcomes; optional checkpoint instrumentation
+is held unless the next actual blocker needs it.
+
+**28 November, 03:54 UTC — qualified square-root candidate pipeline started.**
+
+Independent source review catches and fixes a draft admission check that only
+recognized missing-coverage stops. The final new builder admits only the exact
+proof-bound SQRTPS semantic stop, classifies it separately, and preserves every
+other old unsupported row. The audit independently compares full metadata and
+generated bodies for all earlier rows outside that one site. Eight inherited
+extensions, ten deliberate stops, all windows, roots, return tokens and runtime/
+execution limits stay unchanged. The four sources and root's new serial runner
+are peer-reviewed/frozen; hashes are recorded in
+`sqrt-body-frozen-sources-v1.json` and `sqrt-body-pipeline-v1.json`.
+Root starts fresh plan/preparation/body audit/routing/binding/original observation
+stages sequentially. None of the in-progress stages is a gameplay claim.
+
+Read-only caller analysis finds the recorded return already prepared and
+ordinary-declared; the next captured table callback has an existing guarded
+wrapper/constructor. This predicts possible continuation, not actual execution
+or a known later stop. Source peers perform no tests/builds/guest/device actions.
+The retained signed HALLOW archives inspected so far contain an expired
+16 November development profile; this read-only archive observation does not
+establish the currently installed app's state. Signing must be rechecked for a
+future playable build, without requesting the phone prematurely.
+
+
+**28 November, 03:48 UTC — exact captured SQRTPS independently qualified.**
+
+After read-only peer review and strengthened protected-output/decoder/compiler
+bindings, root executes the frozen qualifier. `packed-sqrt-qualified-v1` passes
+O1/O3: each 262,144 bitwise Intel vectors, 3,584 unsupported input/control
+rejections, all 64 prior sticky combinations and ten actual-core guard/budget/
+state cases. ARM64 helper/generated units compile only. Qualification SHA-256:
+`485947fb1c18076da34c1048003498c8b6d63ae3623de02d0605290e16c13b22`.
+New helper `4b3a547230efd91cf5a0348d90aecc4a279a6b7dd5d19ccbca0d11ac2dfd4e71`;
+qualifier `da7e20c9e829aaec6d7232fe5e516154cfec9fe7989a3b80489c2d2cca0c2b05`.
+The integer implementation admits only exact register form `0f51c8`, positive
+finite normal inputs or signed zero, checked default masked nearest controls.
+All four output lanes and precision-sticky updates commit together; negative,
+subnormal, NaN/Inf and unsupported controls stop without partial publication.
+No old compiler/runtime edit or original execution occurs in this qualification.
+The four new sqrt-body pipeline sources remain with the registry peer, source
+only; first-scene peer will review them. Root remains sole executor. No complete
+initialization, GTA frame, phone GTA or performance/thermal result exists.
+
+
+**28 November — sealed cross-window observation; square-root requirement isolated.**
+
+The corrected six-stage `cross-window-body-pipeline-v2.json` completes. Actual
+original-entry startup reaches SQRTPS at `0x14196c448` after 14,504,700,774
+native-budget units / 36,429 dispatches / 36,426 handled records (+21,379 / +27).
+All 36,399 retained handled records compare; 37 shared snapshots retain the
+same four exact own-run QPC explanations. The paired terminal reader closes
+unchanged after three ranges / 24,576 charged bytes, without guest resumption.
+Receipt `4b66a7b1610443b65dbe9afd5cb1a66a34c21ff9c64cddbd4b6be3a58ca565eb`.
+The new preparation keeps 512 windows and all earlier supported bodies/guards;
+ordinary CALLs add two legitimate continuations, separately from the historical
+local RET extension. No original/runtime patch, checkpoint or limit change.
+
+The independent 27-record typed-tail audit completes: 54 tail/history/import/
+guard, six retained-prefix and 11 context corruptions reject. Receipt SHA-256
+`ec4caa97a223cadd3ac2839838916449ceaa6a1fafd0c0ed25f113c10c30afa3`.
+No new API contract or original game execution is added by the audit.
+
+Root owns five new exact SQRTPS implementation/qualification sources. The
+first-scene peer reviews them without execution. The registry peer owns only
+four new sqrt-body pipeline sources; all tests, decoding, compilation, guest
+execution and device operations remain root-only. The independently reviewed
+27-record API-tail auditor and prefix helper are frozen; root audit is complete.
+Actual SQRTPS XMM0 is 58.86000061035156 and three positive zeros; actual MXCSR
+is unobserved and must be checked, not guessed. The 20-byte suffix already fits
+existing windows. No GTA frame or final phone result is claimed. AC power was
+confirmed following the creator's charger response; no phone is needed yet.
+
+
+**28 November, 02:50 UTC — five-hour work session; full-span preparation first.**
+
+The creator requests the unchanged gameplay result within five hours. This is
+a work target, not established feasibility or a completed performance claim.
+Root rechecks the Invention PDF, current checklist and free build/device lanes.
+Root owns NEW `jsnow_instruction_span_windows.py` and its independent qualifier.
+The preparation peer owns only four NEW cross-window body plan/prepare/audit/
+observe sources; the registry peer reviews sources without execution. All
+compilation, qualification, original execution and device actions remain with
+root. Existing sources, evidence, game files and account data stay preserved.
+First scope: protect the complete paired seven-byte LEA, retain old source and
+guard spans within existing caps, and admit only ordinary discovered CALL
+continuations. The inherited source-local RET extension stays unchanged.
+
+Root's independently reviewed instruction-span packer qualifies in
+`instruction-span-windows-qualified-v1`: 240 owned geometry cases and 28 rejected
+inputs; all 24 captured instruction spans fit complete windows. Actual packing
+uses 512 windows / 1,695,541 bytes, retaining the entire earlier source union,
+125,592 expected guards and 124,760 supported intersections without cuts or
+invented gaps. Receipt SHA-256:
+`802328f477bc3051b59f9ea358fcc88f080bb7e37dc005b54f7dde38bde9fcab`.
+This is offline preparation geometry, not game execution or performance evidence.
+
+The four cross-window pipeline sources are independently reviewed and frozen.
+Root's first orchestration attempt referenced the earlier parent's structural
+proof and was rejected before creating a preparation output; its logs remain
+in `cross-window-body-pipeline-v1.json`. The corrected, explicit commands run
+sequentially in fresh `*-v2` outputs under
+`cross-window-body-pipeline-v2.json`. No engineering source changed to fix the
+invocation. The planner completes; preparation/qualification/observation remain
+in progress and are not yet successful execution claims. A read-only peer also
+investigates the concrete verified-Telegram-file/native-filesystem bridge;
+all testing, native builds and device actions remain root-only.
+No GTA frame, complete initialization, phone run or performance result is
+implied by starting this session.
+
+**27 November, 16:27 UTC — 804-call tail audit completed; next packing trap isolated.**
+
+After independent source review, root executes the frozen new tail auditor.
+All 804 actual records pass their existing contracts; 54 tail/history/import/
+guard corruptions and six retained-prefix corruptions reject. Actual order is
+104 seven-call cycles, three Enter/Leave pairs on the lock initialized at
+record 224, then ten cycles. No new API behavior or original rerun is added.
+Audit SHA-256: `08afae6175e8647c400f92375c4e796f2f6b6e96f18926263e7ab5d074db6ee5`.
+Auditor source `8671e7daf75d7d0fecda9bc8b77b4d302687b64e6e04ddb0d9e22c11c64e85be`;
+prefix helper `91606790e69a1526741cbbe9f9907ab3a019db03ffcbfbb062a83d241bba626d`.
+Root then executes the new public prefix wrapper on the complete actual saved
+trace: all 36,399 retained records compare, the raw evidence stays unchanged,
+and later tails remain explicitly unaudited. Integration receipt SHA-256:
+`46b170d0dfbf78b4f0f4c40fd82ee6940ec003d9db7a140a4b17613af5062c40`.
+This data-only check adds no original game execution or Windows behavior oracle.
+
+Root's paired boundary investigation seals the complete seven-byte LEA, the
+recorded 24-instruction/86-byte suffix and two genuine new CALL continuations.
+Its receipt SHA-256 is `5ed103fbba1c6374dcf66c5f59a91ec5335d24e1523c02544fed979408f6cd2d`.
+Peer source review identifies that packing against only the old five-byte
+fragment reproduces the same decoder stop. With the other 508 windows fixed,
+the adjacent three-page span requires at least four windows to protect the
+full instruction: 512 total. This is analysis, not executed packing/admission.
+New CALL return addresses must be added through ordinary captured CALL discovery,
+while preserving the earlier catalog and separately qualified exact RET edge.
+The conditional cleanup callee remains a normal missing-window stop; the existing
+fill helper's large-size MOVNTI path remains unsupported/unobserved. No GTA
+frame, complete initialization, phone run or final performance/heat result exists.
+
+**27 November, 16:19 UTC — original stack-transfer observation completed.**
+
+Root's sequential `stack-transfer-pipeline-v1.json` completes all six stages.
+`gta-stack-transfer-startup-v1` advances 16,790 native-budget units and 804
+dispatches, reaching 14,504,679,395 units / 36,402 dispatches / 36,399 handled
+records in 639.355578363 seconds of execution/diagnostic reads. All 35,595
+earlier handled records and 37 shared snapshots compare; four own-run QPC
+words explain three differing snapshots. Runtime, original entry/bytes, guards
+and limits stay unchanged. The actual next stop is UNSUPPORTED9 at
+`0x140aa2ffb`, a five-byte captured-window boundary fragment of a seven-byte LEA.
+The terminal reader closes after four paired ranges, 32,768 charged bytes, with
+CPU/result/snapshot unchanged and no guest resume. Receipt SHA-256:
+`61e9efc716bde9da15ecd0ecd3246cf2d641d424105581f8a97d2f4da20666c7`.
+
+Root delegates only NEW `audit_jsnow_stack_transfer_api_tail.py` and
+`jsnow_stack_transfer_startup_prefix.py` source work to the registry peer; the
+other peer reviews the next captured layout and these sources without executing
+them. The actual 804-call tail remains unaudited until root qualification.
+No completed initialization, graphics, GTA frame, phone deployment or final
+performance/heat result exists; all five delivery areas remain incomplete.
+
+**27 November — follow-up offline transfer recognition reviewed; not implemented.**
+
+While root alone runs the frozen stack-transfer observation, the registry peer
+reviews a scalable annotation path in source only. Existing RIP-relative LEA
+metadata, direct JMP successors and guarded stub/target bytes can identify exact
+RET-edge candidates. The partial graph cannot prove global domination because
+indirect transfers and missing code leave unknown incoming paths. A recognizer
+must retain source/target-specific annotations, actual stack-target equality,
+ordinary fallback and all existing guards; incomplete or ambiguous chains stay
+unadmitted. General reuse requires its own relocated owned fixtures, bad-chain
+rejection controls and independent emitted-body audit. No recognizer, runtime
+change, additional admission, execution or speedup is claimed by this review.
+
+**27 November, 15:58 UTC — exact stack-transfer fix independently qualified.**
+
+Root runs `check_jsnow_declared_ret_transfer.py` after independent source review.
+`declared-ret-transfer-qualified-v1` passes O1/O3, each with ordinary and extended
+owned programs: 54 core cases and 4,096 Intel comparisons per variant, plus
+33 binding rejections. Intel observes RBP, stack/RSP delta, arithmetic flags and
+an owned landing; full CPU/XMM/stack preservation is a core-fixture comparison,
+not an independent full-register hardware snapshot. ARM64 output only compiles.
+Receipt SHA-256: `0e7ff94c94cba30e495284b82ef7aebea9c62238230998a46e688d7cbbdda29c`.
+
+The new offline adapter permits only source `0x140cf50c0` to return to the
+existing prepared target `0x1417f80e0`, using the actual readable stack value.
+It preserves ordinary return/gate behavior, global return sites, source and
+target guards, and commit-before-target-guard ordering. The frozen core is
+unchanged. This qualifies the owned requirement, not original GTA execution.
+Root starts `stack-transfer-pipeline-v1.json` in fresh outputs for admission,
+source audit, routing/ARM compilation, binding checks and original observation.
+That pipeline is in progress; no game frame or phone result is claimed.
+
+**27 November — exact stack-transfer pipeline source claim (no execution).**
+
+Root delegates four NEW source-only files: `plan_jsnow_stopped_stack_transfer.py`,
+`prepare_jsnow_stack_transfer_batch.py`, `audit_jsnow_stack_transfer_batch.py`
+and `observe_jsnow_stack_transfer_candidate.py`. They bind the completed
+constructor observation and its 35,595 retained handled records to the paired
+`0x140cf50bc` XCHG/RET stub. Admission requires a separate root-qualified exact
+source-local return-transfer proof; global return catalogs, seven inherited
+extensions, ten stops, original bytes, roots, runtime and limits stay unchanged.
+The four prior original-guard descriptions must survive before C emission.
+No agent imports helpers, prepares a candidate, compiles, tests or executes a
+guest/device. This is a dependency toward the PDF's original first-scene gate,
+not completed startup, game frames, package delivery or phone performance.
+
+**27 November, 15:46 UTC — 136-call constructor tail independently audited.**
+
+Root executes the frozen new data-only auditor after source peer review:
+all 136 records pass, 60 tail/history/import/guard corruptions and six retained
+prefix corruptions reject. The actual sequence is seven existing seven-call
+cycles, two DWORD multimedia ticks, four cycles, one lock initializer, then eight
+cycles. No new API contract or runtime behavior is added. The new comparator's
+root self-comparison retains all 35,595 handled records and explicitly leaves
+any later tail unqualified. Audit receipt SHA-256:
+`19760bfaf4914a842a0c68be15acc79b7d33a099564c539096064529d7bf435a`.
+No game rerun, phone use, game frame or gameplay/performance qualification is
+implied. A separate new source-only exact-RET extension/owned proof is being
+written; root retains the sole execution lane and all old sources stay frozen.
+
+**27 November — exact declared RET-transfer source work (source-only agent).**
+
+Codex/root owns all builds, qualification, original execution and device work.
+The delegated Mac preparation agent owns NEW `Scripts/jsnow_declared_ret_transfer.py`,
+`Scripts/check_jsnow_declared_ret_transfer.py`,
+`Tests/PreparedDeclaredRetTransferSessionChecks.c`,
+`Tests/Fixtures/JsnowDeclaredRetTransfer.S` and
+`Tests/PreparedDeclaredRetTransferIntel.S`. These implement/qualify the exact
+captured XCHG/RET transfer requirement, with source-specific extra-edge policy;
+frozen sources/runtime and global CALL-return catalogs remain untouched.
+Actual execution of the captured stub remains unverified. No agent builds,
+tests, guest instructions or phone actions are authorized by this source claim.
+
+**27 November, 15:34 UTC — constructor original run completed; next stack transfer remains unadmitted.**
+
+Root's sole pipeline V4 completes the actual original-entry constructor run:
++3,664 native-budget units / +136 API dispatches; totals 14,504,662,605 units /
+35,598 dispatches / 35,595 handled records; 694.8851443859749 seconds for execution
+and diagnostic reads. All 35,459 prior handled records compare, with 37 shared
+snapshots (34 identical; four exact own-run QPC words explain the other three).
+No runtime, original game bytes, bounds or guard checks changed. V4 audit,
+routing, two ARM64 group compilations and 440-input bindings passed before this
+run. Earlier failed planner/generator/auditor attempts remain preserved.
+
+Actual next CODE_CHANGED stop `0x140cf50bc` is another original-byte coverage
+placeholder. Its paired current page contains `48872c24c3`, XCHG [RSP],RBP; RET.
+The captured RBP is `0x1417f80e0`, an already prepared target outside the current
+CALL-continuation return catalog. A source-only peer found the guarded LEA/JMP
+producer chain; neither the stub nor its predicted return has executed in this
+run. Preserve ordinary return policy and qualify a separate exact edge before
+admission; never guess a stack value or globally accept every prepared address.
+Root's bound investigation is `post-constructor-stack-transfer-investigation-v1`.
+The 136-call typed tail audit is being prepared separately in new source files.
+
+Independent source reviews also find no production GTA native session owner or
+installed verified Telegram file provider in HALLOW. The legacy game catalog
+lacks the integrity metadata required by the verified range source. Mac live
+preparation V2 remains owned-fixture-only: frontier/span identity, live pause
+capture, ordinary fault semantics and artifact admission are unresolved.
+No phone or live Telegram operation occurred. All five delivery areas remain
+unfinished, no GTA frame exists, and the two-hour completion target was missed.
+
+**27 November — object-constructor API tail: source-only audit claim.**
+
+The completed `gta-object-constructor-startup-v4` observation adds 136 handled
+records, retaining all 35,459 earlier records. New versioned sources
+`audit_jsnow_object_constructor_api_tail.py` and
+`jsnow_object_constructor_startup_prefix.py` check the saved 19 lock/pointer/heap
+cycles, two DWORD clocks and one lock initialization through record 35,595.
+They reuse unchanged typed contracts and preserve historical sources/evidence.
+Corrupted history/import/guard controls and owned clock-wrap vectors are source
+only pending peer review and root qualification; no audit/test/build/guest or
+device execution is performed by this work stream. This supports the PDF's
+first-original-scene dependency, not gameplay, package admission or phone goals.
+
+**27 November, 15:16 UTC — constructor V3 prepared; branch-auditor correction pending.**
+
+V3 generation passes: 127,300 operations (+68), 509 windows, changed prior
+group49, four exact original guard descriptions retained before emission.
+Its 207.98-second preparation uses planV2 and preserves runtime/scopes/roots/bounds.
+The actual V3 auditor rejects its own successor assumption at `0x140a53241`
+(`eb02`): candidate correctly has one unconditional jump target; the checker
+incorrectly expects an additional fallthrough. A bound diagnostic retains all
+branch rows and the failed auditor/source/candidate hashes. V4 corrects the
+checker according to frozen compiler behavior; candidateV3 remains unchanged.
+The 29 guard-seam controls ran before this failure, but the full candidate audit
+has not completed and no new original execution is admitted. No phone/gameplay
+or final performance result. Source-only review continues; root owns execution.
+
+
+**27 November, 15:04 UTC — constructor preparation rejected two tooling issues; no new guest run.**
+
+The frozen V1 planner rejects valid byte MOV read/store forms omitted by its
+memory classifier. Root retains its source and exact decoded diagnostic.
+Reviewed V2 correctly classifies all 29 object accesses (7 reads / 19 writes /
+3 read-modify-writes), and its root planning run passes, retaining 35,459 records.
+V2 generation then rejects four old supported instructions at `0x140a538d5`,
+`0x140a538d9`, `0x140a538dc`, `0x140a538e1`: new captured pages caused their
+implicit original-byte guards to be represented explicitly. Byte/decoded
+semantics are identical, but preserving prior guards/bodies requires a narrow
+pre-emission restoration. The builder did not admit this incomplete result.
+`gta-observed-object-constructor-code-v2/receipt.json`, the pipeline failure and
+`object-constructor-guard-diagnosis-v2.json` remain preserved. No guard or
+assertion is weakened; V3 source work is being independently reviewed. No new
+native original execution, phone or gameplay result follows from these failures.
+
+
+**27 November, 14:51 UTC — array compactor observation completed; next constructor captured.**
+
+`gta-array-compactor-startup-v1` completes with +1,862 native-budget units /
+seven dispatches, totals 14,504,658,941 / 35,462 / 35,459 handled. All 35,452
+prior handled records and 37 snapshots compare, with four exact own-run QPC
+words. Execution/reader takes 814.115457838052 seconds. The next
+`0x140a52450` stop is a missing-window placeholder. Its paired 30/104-byte
+constructor and 38/137-byte helper at `0x140a53224` are source-only planning
+work; conditional deeper targets remain unobserved. The seven-tail audit passes seven records, 40 tail/history/import/guard
+rejections and six retained-prefix rejections on the root lane. All prior supported semantics/guards/scopes/limits stay fixed.
+
+The compactor audit rejects 116 damaged bodies; routing, two ARM64 groups and
+423-input bindings pass. A separately sealed early-host sample is diagnostic
+only. Exact-baseline cache qualification passes 43 owned controls (42 rejects)
+and six public-proof rejects; it remains unintegrated, and full new-run API and
+snapshot comparison is still required. Codex alone executes; source-only
+agents prepare and peer-review the next bounded admission. Mac now reports AC
+and charging. No phone/live Telegram action, GTA frame or completed major area.
+All five remain incomplete and the two-hour deadline was missed.
+
+
+**27 November, 14:16 UTC — scalar initializer observation completed.**
+
+`gta-scalar-initializer-startup-v1` completes with +40,242 native-budget units /
+32 API dispatches: totals 14,504,657,079 / 35,455 / 35,452 handled, 626.036196641
+seconds. Every previous 35,420 handled record and 37 shared snapshots compare,
+with four exact own-run QPC words. New stop `0x140a5cccc` is a missing-window
+placeholder; its paired 17-instruction/59-byte scalar array compactor and actual
+zero count are being investigated. The 32 typed contracts pass with 42 tail/history/import/guard and six retained
+prefix rejection controls. Exact compactor preparation remains pending. No original/runtime/guard/budget changes, guest checkpoint or skips.
+Source-only agents own new planner/builder/audit files; Codex alone executes.
+All five major delivery areas remain incomplete, and the two-hour target was
+not met. No GTA frame, phone or live Telegram result is claimed.
+
+
+27 November, 13:58 UTC: scalar candidate/audit/routing/ARM64/bindings pass;
+original-entry scalar observation is running after the Mac lid-open wake.
+All 127,216 operations retain prior supported bodies/guards and seven scopes;
+157 damaged new-body controls reject. New result and every final phone goal
+remain pending. This note records no phone operation or full GTA initialization.
+
+**27 November, 12:44 UTC — original signed-division continuation completed.**
+
+`gta-signed-div-memory-startup-v1` reports +30,400 native-budget units / 443
+API dispatches, totals 14,504,616,837 / 35,423 / 35,420 handled. All 34,977
+retained records and 37 shared snapshots compare, with four exact own-run QPC
+words. Next CODE_CHANGED `0x140a4aea0` is a missing-window placeholder; its
+paired 23-instruction / 81-byte scalar body is being planned without changing
+roots, guards, runtime semantics or bounds. The 443-event typed audit passes
+75 tail/history and six retained-prefix rejection controls. Its one-page plan
+passes with +4,096 paired bytes, all 35,420 retained records and seven scopes.
+
+Strict cadence V2 passes 21 owned groups under ASan and optimization in
+`hallow-gameplay-evidence-20261127/strict-v2`. It requires at least 99% of
+actual distinct intervals within 1/120 second; the uneven-average counterexample
+rejects. V1/sealed sources and the 142-source unsigned app proof remain intact.
+V2 remains unintegrated, with no game/phone/FPS/workload/thermal result.
+
+Agents remain source-only on bounded new planner/builder/audit/observer files.
+Codex alone owns execution. All five major end-to-end areas remain incomplete.
+
+**27 November — reached memory-unpack passed; production read/save checks complete.**
+
+`gta-unpack-memory-startup-v1` completes with +16,839 native-budget units /
+80 dispatches in 634.912338895 seconds: totals 14,504,586,437 / 34,980 /
+34,977 handled. All earlier 34,897 contracts and 37 shared snapshots compare;
+four exact own-run QPC words explain the differing stack words. The actual
+80-record tail passes its typed audit with 59 tail and six retained-prefix
+corrupt controls. The next actual stop is `0x14096240f`, signed memory division
+`f77b24`; its divisor value was not captured. A bounded 31-instruction / 112-byte
+plan retains all 34,977 records, unchanged roots/bytes/bounds and explicit stops.
+New signed division and later captured conversion proofs precede admission.
+
+`hallow-catalog-download-lease-20261127/checked-v1` passes 41 owned cases and
+ARM64 iOS compilation. Catalog clients share a bounded monotonic FIFO;
+cancellation/account changes remove only their own waiter/owner. Manual and
+legacy model paths are excluded from this guarantee (unified file-download
+buttons are disabled). `hallow-save-continuation-20261127/checked-v1` passes
+18 positive / 14 rejected cases plus iOS compilation. Held-player continuation
+validates cloud ancestry without requiring a checkpoint, preserves config, and
+persists acknowledged pending-parent A before rejecting unsynced local B.
+The full unified unsigned app now builds with the actual UIKit hook in
+`hallow-read-save-app-20261127/unsigned-v1`; no signing/install/device is claimed.
+
+Parallel agents remain source-only. Codex alone performed all qualifications
+and original runs. No iPhone/live Telegram work or completed GTA/gameplay/
+performance/thermal milestone is claimed. Mac preparation V2 passes owned v3;
+it is not admitted original-GTA artifact reuse. Its failed import-mode/compile
+attempts remain separate. Exact signed division passes O1/O3 Intel and 21-case
+actual-core checks in `signed-div-memory32-qualified-v4`; exceptions stay explicit
+stops. Its original-game operand is still unobserved. The read-only operand
+request planner passes 23 owned controls and preserves the prior request prefix
+and caps; two captured conversion sites are qualifying before joint admission.
+
+**27 November — four-site memory-unpack preparation and independent body audit complete.**
+
+`gta-observed-unpack-memory-code-v2` adds 265 operations, for 127,164 total,
+without new captured bytes, roots, runtime behavior or execution limits. It
+admits four captured RIP-relative UNPCKLPS sites for XMM2/XMM3; only the first
+was previously reached. The independent audit compares 125,501 old supported
+bodies and 89,225 scalar functions, retains ten scope stops, and rejects forty
+damaged generated bodies. Whole new caller behavior remains unqualified.
+The first preparation is retained as INCOMPLETE: an overlapping agent edit to
+the builder's source list was correctly rejected by the final hash check.
+The fresh v2 uses frozen sources; routing/ARM64 checks precede original restart.
+
+Parallel agents have narrow source-only assignments for shared TDLib range
+ownership and held-player cloud-save reconciliation. Codex remains the sole
+build/run/device operator. These are actual storage/save dependencies, not a
+playable GTA admission. No game frame, phone result or final target is complete.
+
+**27 November — paired conversions passed; three captured memory-unpack sites batched.**
+
+`gta-double-conversion-startup-v1` completes with +56 native-budget units /
+zero APIs in 801.870685147 seconds. Totals: 14,504,569,598 / 34,900 dispatches /
+34,897 handled. All prior records and 37 shared snapshots compare with four
+exact own-run QPC words. Two conversions are passed; the next actual stop is
+`0x14196aa2f`, a RIP-relative UNPCKLPS memory form. Its actual 134-instruction /
+581-byte caller contains three such sites using the same operand. Only the
+first was reached. Main qualifies the effect/core; agents update the bounded
+planner and independent builder/audit in parallel. Qualification fixture failures
+are preserved; no failed result admits a title. Codex remains sole builder and
+runner, with no phone/live Telegram work. Final gameplay/phone goals stay open.
+
+**27 November — two reached/captured double conversions qualified; original observation started.**
+
+`packed-double-int-qualified-v1` checks exact CVTTPD2DQ `660fe6c2` and
+CVTDQ2PD `f30fe6d0` against Intel at O1/O3: 262,144 double-to-integer and
+65,536 integer-to-double cases, 1,024 rejected control modes, all sticky flags,
+and ten actual-core guard/budget/control cases per level. ARM64 source compiles.
+The helper is admitted only at `0x1417fa18b` and `0x1417fa197`; only the first
+was actually reached. Original MXCSR remains unobserved. This implements the
+masked default-control subset, not a whole math routine or new runtime.
+
+`gta-observed-double-conversion-code-v1` adds 49 operations, no captured bytes
+or roots, preserves old supported bodies and ten scope stops, and keeps all
+execution limits. Its body audit rejects 12 damaged conversions. Structural
+checks cover 126,914 routes / 308 groups at each level and two ARM64 groups;
+the separate binding proof checks 399 inputs and rejects 12 corrupt bindings.
+`gta-double-conversion-startup-v1` is the sole original-entry build/run; its
+result is pending. Parallel agents perform source-only review and a separate
+Mac preparation-admission design. No phone or live Telegram operation occurred.
+No GTA initialization, frame, gameplay or final phone target is completed.
+
+**27 November — combined conversion continuation completes; new two-form math boundary.**
+
+`gta-packed-sites-startup-v1` completes in 615.379400 seconds, +86,900 units /
+102 dispatches, totals 14,504,569,542 / 34,900 / 34,897 handled. All 34,795 prior
+records and shared snapshots compare with exact own-run clock exceptions. The
+new stop `0x1417fa18b` requires CVTTPD2DQ; following captured CVTDQ2PD also lacks
+emission. Parallel source work targets exactly those semantics, a bounded
+capture planner and typed 102-event audit (39 corrupt controls rejected).
+No whole math, startup, scene, phone or final performance milestone is completed.
+
+Separately, `mac-preparation-owned-checked-v1` passes O1/O3 ASan/UBSan with
+29 admission checks/23 rejections and three protected-path controls. It retains
+full state across two owned static module admissions, checks cancellation,
+guards and controlled monotonic deadline expiry. Both peer findings were fixed
+before the first build. This is not generated-artifact/receipt admission,
+dynamic loading or a GTA/phone mechanism; those gates remain open. Codex alone
+performed all builds/runs, with no iPhone action or live Telegram operation.
+
+**27 November — remaining exact conversion sites qualified; combined original run started.**
+
+`gta-observed-packed-sites-code-v1` adds 18 operations and admits the two
+remaining captured `0f5bc0` sites, with no new bytes, roots, runtime semantics
+or bounds. Independent checks bind all four admitted generated bodies, compare
+32,768 Intel states/eight control rejections per site at O1/O3, reject 76 other
+encodings/17 outside PCs/14 generated-body corruptions, and preserve ten scope
+stops. Structural checks cover 126,865 routes/307 groups per level and three
+ARM64 groups; separate binding proof checks 397 hashes/12 corrupt controls.
+The new three-record API tail passes its typed audit/36 rejected controls;
+four retained-reader regressions pass through all 34,795 handled records.
+
+`gta-packed-sites-startup-v1` is now the sole original-entry build/run, with
+unchanged frozen runtime and safety limits. Its result is pending. Parallel
+read-only review found cancellation could be masked at a proposed Mac-only
+preparation pause; the source-only owned fixture is being corrected before
+qualification. That draft is not used by this GTA run or the phone. Final
+original scene/publication/gameplay/FPS/phone-work/five-hour heat gates stay open.
+
+**27 November — first conversion passed; remaining identical captured sites batched.**
+
+`gta-packed-site-startup-v1` completes in 639.911127 seconds, +59 native-budget
+units / three API dispatches, totals 14,504,482,642 / 34,798 / 34,795 handled.
+All 34,792 earlier records and 37 common snapshots compare, with four exact
+own-run clock words. The new actual stop is the identical CVTDQ2PS at
+`0x14196a0a1`. Preparation will admit it and one remaining discovered guarded
+site together using unchanged qualified semantics. The latter is not proven
+executed. Agents separately audit the three API events, check exact scope
+admission and draft a Mac-only owned-static-fixture preparation reuse seam;
+Codex remains sole builder/runner/device driver. Reuse draft is not GTA-ready.
+PDF pp.1/6/9 and checklist rechecked; no playable or phone target is achieved.
+
+**27 November — reached packed-conversion admission checked; original observation started.**
+
+The existing exact CVTDQ2PS implementation is admitted only at the newly reached
+`0x14196a14d`, preserving its earlier site and all prior supported behavior.
+The candidate adds six tail instructions and no captured bytes, roots or limits.
+Intel checks pass 32,768 states / eight control rejections per O1/O3, including
+64 actual-input sticky combinations. Other encodings/addresses stay outside
+scope. Routing, two ARM64 groups and a separate 393-hash/12-rejection binding
+proof pass. These do not independently qualify the whole math tail.
+
+`gta-packed-site-startup-v1` now owns the sole build/run lane with unchanged
+frozen runtime, original entry and existing bounds. Its result is pending;
+all 34,792 earlier handled records must compare. PDF pp.1/6/9 and current
+checklist were rechecked. No iPhone or live Telegram operation is needed for
+this preparation dependency. Final GTA/gameplay/FPS/work/heat gates stay open.
+
+**27 November — original allocation continuation passes; next exact conversion isolated.**
+
+`gta-allocation-caller-startup-v1` completes: +36,153 native-budget units /
+749 dispatches, totals 14,504,482,583 / 34,795, with 34,792 handled records.
+All 34,043 earlier records and shared snapshots compare, with only checked
+own-run QPC output differences. The next actual stop is UNSUPPORTED at
+`0x14196a14d`, exact CVTDQ2PS XMM0,XMM0. Existing qualified emitter semantics
+cover it; only one additional address is justified. The current seven-
+instruction tail and four data references are captured. Parallel work checks
+that scoped admission and the 749-record tail; no new allocator or guessed
+result is introduced. Existing guards, inputs and safety limits remain.
+No GTA scene, complete initialization/graphics, publication, phone gameplay,
+120 FPS, <=10% work or long-session heat qualification is established.
+
+**27 November — allocation caller qualified; next unchanged-runtime observation started.**
+
+The exact captured 24-instruction caller is prepared with existing emitters:
+46 additions, two repaired coverage stops, unchanged prior supported behavior,
+roots, guards and limits. Intel checks pass 4,097 prefix / 8,193 separately
+declared suffix cases and 95 rejections at each O1/O3; the original allocator
+never executes in those fixtures. Both null cases preserve the address-8
+access stop. Routing checks and two ARM64 groups pass. A peer-found audit-input
+binding omission is closed by a separate required proof of 392 hashes / 12
+rejected controls, preserving old sealed scripts/evidence.
+
+`gta-allocation-caller-startup-v1` is now the sole build/observation, using the
+qualified unchanged frozen runtime, original entry and existing bounds. Its
+result is pending. The retained reader covers all 34,043 earlier handled records
+and passes four regressions. Agents performed only disjoint source/checker or
+read-only tasks; Codex alone built/ran. No first GTA frame, complete startup or
+graphics, playable publication, phone GTA or requested FPS/work/heat result is
+established. See `JSNOW-STACK-HANDOFF.md` for exact receipts.
+
+**27 November — floating continuation completes; exact allocation caller is next.**
+
+`gta-float-prefix-startup-v1` completes at 14,504,446,430 native-budget units /
+34,046 dispatches / 34,043 handled records: +15,200 units and 273 dispatches.
+All 33,770 earlier handled records and 37 shared snapshots compare, with only
+specifically checked own-run clock-output differences. The new actual boundary
+is `CODE_CHANGED` at `0x140954514`: 24 current instructions / 83 bytes leading
+to the original private allocator. Existing emitters suffice. No substituted
+allocator or unobserved return is authorized. The caller will be checked with
+gated original calls and declared owned allocation outcomes, preserving failure
+behavior. The generic API-tail audit rejects CreateSemaphoreA; its failed v1 is
+retained. The separate v2 audit checks all 273 records from qualified semantics
+and actual semaphore creation history, rejecting 28 altered/incomplete controls.
+
+Two agents perform disjoint read-only/audit and owned-fixture work under the
+creator's parallel-work request. Codex alone runs builds/observations. The Mac's
+temporary wallpaper pause is closed and restored automatically; unchanged guest
+limits remain in force. PDF pp. 1/6/9 and the current preparation checklist were
+rechecked. No GTA frame, complete initialization/graphics, signed playable
+publication, phone GTA, 120 FPS, <=10% work or five-hour heat result is established.
+
+**27 November — captured floating prefix checked; next original-entry observation started.**
+
+The current `0x1417fa0c0` prefix has 25 instructions / 115 captured bytes and
+three exits. Existing emitters are sufficient. The new candidate adds 102
+operations from 976 additional paired captured bytes, preserving the same 504
+windows, roots, runtime, guards, explicit stops and limits. Its independent
+candidate audit, 10,233 Intel cases / 109 rejections per O1/O3, routing checks
+and two changed/new ARM64 groups pass. Unknown tails and whole math behavior
+remain unqualified. Default masked MXCSR is declared for the owned fixture;
+the original trace does not capture that control word. A failed descriptor
+preflight is preserved; only the checker expectation was corrected.
+
+`gta-float-prefix-startup-v1` is the next sole original-entry build/observation.
+It retains the qualified frozen runtime and existing limits, reuses unchanged
+objects, and requires comparison of all 33,770 prior handled API records.
+Its result is pending. No iPhone operation or live Telegram fetch is needed for
+this bounded preparation work. All product/performance qualification gates
+remain as listed in the current checklist.
+
+**27 November — stack handoff passes in original startup; tested runtime changes reach root.**
+
+`gta-stack-handoff-startup-v1` completes with +21,049 native-budget units and
+324 API dispatches (14,504,431,230 / 33,773 total). All 33,446 earlier handled
+records compare; all 324 new handled records pass the independent known-API
+audit. The next actual stop is `CODE_CHANGED` at `0x1417fa0c0`, a floating
+calculation prefix. Exact captured-code/data preparation and independent Intel
+prefix checking are the next bounded work, with no original patch, guessed
+function result, root expansion, checkpoint skip or limit increase.
+
+Parallel work brings four already qualified frozen Win32 changes into the root
+source and corrects its obsolete fixed-capacity test expectations. The root
+registry component-bound correction passes 418 cases per O1/O3; its fresh
+Windows-call bridge checks pass. `win32-root-feature-integration-v1` compiles
+actual staged root sources, reuses only sealed owned fixture inputs and passes
+20 O1/O3 executions plus ARM64 compilation. No old evidence is overwritten.
+All builds/observations ran sequentially under Codex; agents made disjoint
+source/test edits or read-only investigations. See `JSNOW-STACK-HANDOFF.md` for
+exact receipts. Original first scene, complete initialization/graphics, Telegram
+playable publication and requested phone/FPS/heat gates remain open.
+
+**27 November — completed registry result audited; original stack handoff prepared and checked.**
+
+The latest registry observation completed on 24 November: +11,557 native-budget
+units / +24 dispatches / 25 newly handled API records, stopping at `0x140a61df8`.
+The retained 33,421 records and shared snapshots compare; a new independent
+25-record audit rejects eight corrupted controls. The next eight-instruction
+handoff is prepared from paired captured bytes, using existing emitters. Intel
+checks pass 4,097 cases and 29 rejections at each O1/O3; structural checks and
+three changed/new ARM64 groups pass. Failed fixture attempts remain preserved.
+
+`gta-stack-handoff-startup-v1` is building/running with unchanged qualified
+registry runtime, original input, guards and execution bounds. Its result is
+pending. Codex alone owns this build/run lane; two explicitly requested parallel
+agents perform a root-registry correctness review/fix and read-only next-helper
+inspection, with no concurrent builds or device operations. PDF pp. 1/6/9 and
+the current checklist were rechecked. See `Docs/JSNOW-STACK-HANDOFF.md`.
+No GTA frame, full startup/graphics, playable Telegram publication, phone GTA or
+requested performance/long-session heat result is established.
+
+**24 November — captured initializer prepared; original continuation running.**
+
+Codex reviewed the completed field-clear result and independently checked all
+fifteen new API events plus the retained snapshots. The next stopped initializer
+is nineteen instructions / 65 original bytes. Its first direct callee contains
+an imported `advapi32!RegOpenKeyExW` call; this is a likely dependency, not an
+assumed executed call. The existing word-MOV emitter already supports the body.
+
+`gta-observed-initializer-code-v1` preserves prior instruction semantics and
+adds 225 operations, replacing two coverage placeholders. It uses two code pages
+already paired in the previous post-stop capture: no new roots or limits.
+`observed-initializer-prefixes-checked-v1` compares two prefixes (20 instructions)
+against Intel at O1/O3: 8,193 cases and 72 rejections per build, including object,
+stack, guards and defined machine state. Unknown callee/API returns are not
+invented. `observed-initializer-structure-v1` checks 126,684 routing cases per
+level and compiles the two changed/new groups for ARM64. These are bounded
+prefix and structural checks, not whole-function or title qualification.
+
+`gta-observed-initializer-startup-v1` is the sole original-entry observation,
+using unchanged cached runtime objects, exact live-byte guards and the existing
+18-billion / 1,485-native-second / 1,500-process-second bounds. No instruction
+ceiling increase or checkpoint skip is used. Its result is pending. The new
+retained-prefix reader includes the independently audited fifteen-event tail;
+its four unit checks reject six corrupted-tail controls and missing/truncated
+history. Earlier failed fixture preflight is preserved.
+
+A separate opt-in, immutable virtual registry snapshot is being prepared while
+that observation runs. It has no guessed publisher/license keys, host-registry
+access or Win32 installation yet. Do not claim that draft as passing a GTA
+registry call. Complete startup, actual file/graphics binding, first original
+scene, Telegram playable publication and phone/FPS/heat goals remain open.
+
+**24 November — full ownership returned to Codex; next actual captured stop under investigation.**
+
+The user ends the attempted Claude handover and assigns Codex the entire
+mission again. Preserve Claude's completed range-reader review, tests and plain
+catalog-error descriptions; do not redo or revert them. Read PDF pages 1/6/9,
+the current preparation checklist and latest completed observation before
+implementation. The live process check shows no project build/native/device
+operator running; the pipeline ends with Claude's released typecheck lane.
+Next inspect the saved fifteen-event tail, state and current bytes at
+`0x1413a8d70`, not another old-prefix replay. The product direction and all
+unqualified AAA/120FPS/10%/five-hour goals remain unchanged.
+
+**24 November — mission-complete handover packet, documentation only.**
+
+Expanded the current handover and added a copyable takeover prompt after the
+creator asks for the mission, PDF, completed work, remaining work and result.
+The packet explicitly distinguishes the creator's later GTA-first priority from
+the PDF's earlier example title order, measured small-title evidence from AAA
+claims, and temporary phone content from the app-only storage preference. It
+retains the private one-time Mac/Telegram/native-phone direction and no-paid-
+resource rule. Codex remains released from runtime/build/device operations;
+preparing the briefing does not establish Claude's full acceptance or gameplay.
+
+`Reports/local/hallow-jsnow-handover-20261124.zip` contains the exact relay
+prompt, expanded briefing, original PDF and current operator-entry documents,
+with a README and per-file SHA-256 manifest. It is a documentation packet, not
+a source/game backup. Its 179,911 bytes have SHA-256
+`c27061e195e169065d8b2058805df22365bacbdcacb9bd06be7e91bd826ceb4b`.
+Archive CRCs, each included document hash and the original PDF digest verify.
+Document whitespace checks pass. No runtime build, game execution or phone
+operation was started for this packet.
+
+**24 November — lanes released; latest completed result included in Claude handover.**
+
+Read PDF pages 6/9 and the current preparation checklist. No build, original
+game execution, phone operation, Telegram access or runtime change was started
+for this transfer. The previously pending `gta-observed-field-clear-startup-v1`
+receipt actually finished on 21 November at 10:14:42 UTC. It reports
+14,504,398,604 native-budget units, zero interpreted units and 33,424 API
+dispatches: +11,554 units / +15 dispatches, stopping at CODE_CHANGED
+`0x1413a8d70`. Its prior 33,406-record comparison is retained; a new independent
+review of the fifteen added events and final transition was not performed in
+this handover. All startup/graphics/gameplay/phone/performance/thermal completion
+flags remain false. The handover identifies the exact artifacts, reuse rules,
+game-input provenance gap and missing delivery gates. Existing unrelated edits
+and historical receipts are preserved; no process needed termination.
+
+**21 November — repaired batch regenerated; grouped ARM64 checks and exact split instructions checked.**
+
+After byte-preserving workspace compression, candidate v3 regenerates with
+126,423 operations: 1,153 additions and 52 replaced old coverage stops. Its
+501 windows retain the same 1,649,515 captured bytes and all 8,093 roots. The
+separate audit retains all prior supported instruction descriptions and ten
+explicit scope stops. No runtime/API/emitter semantics or original file changes.
+
+`current-captured-frontier-structure-v3` checks 126,438 routes at O1/O3 and
+reuses 36 exact ARM64 objects; 16 changed groups compile separately. The fourteen
+repaired MOV/LEA boundaries pass 57,344 Intel state/memory cases and 63 rejection
+cases per O1/O3 build in `current-captured-frontier-splits-checked-v4`.
+Earlier v1–v3 fixture attempts retain failures from treating the generated
+`completed` accounting field as an architectural register / assuming all
+instructions use projected helpers; no generated instruction was changed to
+make those checks pass. The final check compares this field explicitly against
+the selected generated accounting mode. The guard/memory scaffold is owned test
+code, not whole-core or whole-function equivalence.
+
+`gta-captured-frontier-startup-v1` now completes its original-entry observation
+in 866.711283 seconds. It executes the qword clear and return, MOV RCX,RBX and
+the original next CALL: +4 native-budget units, zero new API dispatches. All
+33,406 prior API records compare; 37 common snapshots retain 34 byte-identical
+observations and four individually checked QPC words in the other observations.
+The new CODE_CHANGED boundary is `0x1407e196c`, not completed startup. Other
+batch bodies are not thereby proven executed. The closed paired reader leaves
+CPU/result/snapshot unchanged and does not resume the guest.
+
+The newly captured body is XOR EAX,EAX, twenty qword field stores and RET:
+22 instructions / 143 bytes, returning to `0x1407da519`. Its actual input and
+caller bytes are captured. The existing conservative layout decoder rejects a
+later 16-bit caller instruction, but the prepared compiler already supports its
+exact current bytes; do not invent a new blocker or implement it again.
+`gta-observed-caller-code-v1` adds 21 operations and replaces this one placeholder,
+retaining all earlier support and ten explicit scope stops. Routing/ARM64 checks
+pass for its two changed/new groups. `observed-field-clear-checked-v1` passes
+8,193 Intel cases and 92 rejected cases per O1/O3, using owned storage/guards.
+The next bounded observation reuses all unchanged native objects. Whole other
+new routine behavior remains unqualified; no playable-title admission, original
+GTA frame, completed initialization, phone GTA or performance/heat result follows.
+
+**20 November — offline split repair complete; failed regeneration preserved; workspace recovery in progress.**
+
+`current-captured-frontier-plan-v2` realigns 14 split instructions using only
+already captured contiguous bytes: 501 windows, the same 1,649,515 data bytes
+and no invented bytes/roots. Its decoder runs only to establish layout lengths.
+The candidate v2 regeneration runs out of disk space during generated C source
+rewriting. It remains INCOMPLETE, with a zero-byte monolithic output; it is never
+substituted for the valid candidate v1. `frontier-v2-space-failure-v1` preserves
+the exact failed driver/source hash and receipt binding before the driver fix.
+
+The parameterized builder now reserves 3 GB before regeneration, clones exact
+immutable generated images early, skips unchanged C files, replaces changed
+regions atomically with bounded memory, and streams replacement JSON metadata.
+Six focused file-writer checks pass, including injected ENOSPC retaining the
+original, stale/overlapping-source rejection and preservation of an existing
+temporary file. `atomic-source-rewrite-checked-v1` snapshots the tested sources
+and records the already observed test output; no guest is rerun for that receipt.
+
+Older generated sources are transparently compressed; that first inventory
+reclaims only about 325 MB because most historical monoliths are already
+compressed. The archived-build compactor now targets old sealed diagnostic
+receipts/objects and regenerable ThirdParty `.o`/`.a` products, preserving bytes,
+hashes, modes, ownership, timestamps and paths. Target is 4 GB free before the
+fresh offline retry. Do not start it below the 3 GB guard. No game, account,
+save, signed app, phone state or old successful receipt is deleted or promoted.
+
+**20 November — captured batch generated and structurally checked; no new original run.**
+
+`gta-current-captured-frontiers-code-v1` adds 1,035 operations and replaces 39
+old coverage stops, reaching 126,305 operations without changing the 131,072 cap.
+The separate candidate audit retains prior supported instruction descriptions,
+all ten explicit scope stops and all 8,093 roots, and checks exact guarded bytes.
+All seven captured frontiers now have generated coverage. The sanitized O1/O3
+routing fixture checks 126,320 addresses/boundaries across 300 groups; all 39
+changed/new groups compile for ARM64. Routing uses owned stubs; compilation
+does not qualify routine behavior or original GTA execution. Both lanes release.
+
+Twenty new explicit stops remain, including one instruction split between
+contiguous captured windows at `0x14080bfff`. Fix that offline cut before
+replaying; do not run another old-prefix attempt for each small placeholder.
+The new generic continuation reader is checked solely against existing saved
+type-factory/owner-setter receipts, with the existing exact clock/address rules.
+No original GTA frame, game/graphics initialization, playable publication,
+iPhone GTA or requested FPS/workload/thermal target is established. Current
+evidence and next gates remain in `Docs/JSNOW-GTA-PREPARATION.md`.
+
+**20 November, 03:30 UTC — redundant original prefix interrupted; existing batch rebased onto current preparation.**
+
+The creator asks to review prior work and stop repeating it. The active qword
+replay is still in the known prefix: all 21 common stderr progress rows match,
+latest 7,312,494,592 units / 25 dispatches / anchor not reached. It is interrupted
+and sealed INCOMPLETE; no main native result or new qword execution is claimed.
+Its exact binary remains available. `qword-clear-active-prefix-log-audit-v1.json`
+retains the bounded log read, including the active-file growth caveat. This is
+not a register/memory comparison. Both own processes exit and the lane releases.
+
+After rereading PDF pages 6/9, the existing seven-frontier plan is rebased with
+the current qword parent, all 8,093 roots, 495 windows / 1,649,515 bytes, exact
+old guards and unchanged caps. The new versioned offline generator preserves
+the ten inherited unqualified stops; generation/independent qualification must
+finish before another original replay. No runtime, original asset, API, phone
+or Telegram operation is changed, and no playable title/performance is claimed.
+
+**20 November — owner setter completed; prior code audited before another implementation.**
+
+The sealed owner-setter retry compares all 33,105 prior records and advances
+94,792 native-budget units / 301 dispatches to CODE_CHANGED `0x1413a8e68`.
+The independent 301-record audit and 37-observation comparison are complete.
+An inventory of 177 manifests / 135 code-window sets finds the exact next body
+only in the new qword preparation; its instruction implementations already
+exist. Completed unchanged checks are reused. One original-entry coverage
+replay remains active, with no second heavy lane or phone operation. Current
+receipts, reuse decisions and remaining first-scene/package/phone gates are at
+the top of [GTA preparation](JSNOW-GTA-PREPARATION.md). No original GTA frame or
+requested gameplay/performance/thermal milestone is complete.
+
+During that active replay, free disk space falls to about 100 MiB. Only older
+finished, hash-sealed diagnostic stdout files are transparently compressed;
+the active run and all original/account/save data are excluded. The first
+scanner is interrupted while materializing old large receipts, with no files
+compressed. The retained v2 reads only bounded receipt metadata and completes
+32 files: 834,629,632 fewer allocated bytes, with identical logical bytes,
+hashes, permissions and paths. Free-space observations are 175,378,432 →
+1,005,096,960 bytes; concurrent writes can affect the delta. See
+`observation-compaction-20261120-v1/receipt.json` and `-v2/receipt.json`.
+Only the active native process has its macOS background-policy request cleared;
+`qword-clear-host-scheduling-20261120-v1.json` records exit 0. No other process,
+guest state or safety bound is changed; no speed benefit is inferred.
+
+**20 November, 02:33 UTC — charger verified; sealed original-entry owner-setter retry running without a build.**
+
+The Mac is on AC. Transparent compression of 23 older diagnostic executables
+preserves their paths, SHA-256 hashes and permissions; the current owner-link
+and type-factory binaries are excluded. Free-space observations improve from
+219,246,592 to 1,552,171,008 bytes (other filesystem writes can affect this delta).
+See `diagnostic-compaction-20261120-v1/receipt.json` in the GTA intake reports.
+
+`gta-owner-link-startup-retry-v1` runs the exact sealed first-attempt binary.
+No compiler/linker runs, no checkpoint or guest instruction is skipped, and the
+execution/reader/comparison/finalization code is unchanged. It must pass the
+same 33,105-record comparison and original bounds before continuation is claimed.
+The current result is pending; no GTA scene, phone gameplay or requested
+performance/thermal target has been verified.
+
+**19 November, 16:37 UTC — owner-setter replay stopped at the existing wall bound; no new original continuation verified.**
+
+`gta-owner-link-startup-v1` preserves an INCOMPLETE attempt. The original-entry
+run stops at `0x1431ff65b` with 10,298,315,776 native-budget units, 25 API records,
+and its 1,485-second wall bound reached before the established startup anchor.
+Parent execution/reader closure takes 1,493.035627 seconds; host linking took
+670.280799 seconds. No interpreter or API trace truncation occurs. The bounded
+reader closes unchanged with zero requests and no guest resumption.
+
+The retained prefix has 25 byte-identical API records and 26 byte-identical
+shared snapshots against the completed type-factory run. This is prefix-only
+repeatability: the new owner setter was not reached, all 33,105 prior records
+were not compared, and its effect in original startup remains unverified.
+The independently qualified setter and sealed binary remain available; no old
+receipt, guard, runtime behavior, original bytes or safety limit was changed.
+
+Host observations record battery power, low charge and swap use; they do not
+prove a sole causal bottleneck. macOS subsequently reports 2% and still
+discharging. Another heavy run needs charger power and available host resources,
+then an original-entry retry of the sealed binary under the same limits.
+The main delivery checklist is reconciled with completed receipts. Original
+initialization, graphics, GTA scene, playable package, phone GTA and requested
+FPS/workload/five-hour thermal qualification remain open. See
+[the scoped owner-setter report](JSNOW-OWNER-LINK.md).
+
+**19 November, 16:01 UTC — real type-zero object initialized; observed virtual owner setter qualified and replaying.**
+
+The type-factory original run completes with +402 native-budget units / two API
+dispatches and all 33,103 earlier records compared. The retained real allocator
+returns `0x3000003900`; the original chain returns to a vtable call. Its two new
+lock records pass the retained audit with five altered controls rejected.
+All 37 shared checkpoints agree outside specifically checked QPC stack outputs;
+eight altered snapshot controls reject. No interpreter, truncation or wall stop
+occurs. The next CONTROL is caller `0x1407d30e8` → `0x1407d575c`.
+
+The observed seven-byte target stores the owner and sets only AL. Preparation
+adds one bound indirect entry / three operations, preserving every old group and
+ten inherited scope stops. Sanitized O1/O3 pass 16,385 raw Intel cases and 34
+rejections; 125,284 routes / 296 groups and ARM64 compilation also pass.
+`gta-owner-link-startup-v1` is the fresh original-entry build/run, comparing all
+33,105 prior records with unchanged bounds. Its outcome is pending.
+
+No initialized title, graphics, GTA frame, playable package, phone GTA or requested
+FPS/workload/thermal result is established. See
+[the scoped owner-setter evidence](JSNOW-OWNER-LINK.md).
+
+**19 November, 15:35 UTC — selected type-zero compound chain independently qualified; fresh original replay launched.**
+
+`type-factory-qualified-v4` passes sanitized O1/O3: 2,049 original Intel compound
+cases, 128 fixture allocation failures, 576 allocation handoffs, 256 invalid
+selector returns and 504 isolated rejections per build. Routing covers 125,281
+cases / 295 groups; changed groups compile for ARM64. Allocation is an explicit
+fixture contract only. The original run uses the retained real allocator.
+
+The failed copied-path preflight, invalid-path 27→26 inventory correction and
+shared-page teardown failure are retained with their exact sources. The final
+fixes affect the tests/recording only. Game, runtime and instruction semantics
+remain unchanged. `gta-type-factory-startup-v1` is the sole fresh build/run,
+with original entry, all 33,103 earlier records and unchanged limits. Its outcome
+is pending. No initialized game, GTA frame, playable package, phone GTA or requested
+performance/thermal result exists. See [scope, checks and remaining gates](JSNOW-TYPE-FACTORY.md).
+
+**19 November, 15:29 UTC — original nullable-slot continuation completed; type-zero factory chain being qualified.**
+
+`gta-nullable-slot-reset-startup-v2` completes at CODE_CHANGED `0x1407d5bdc`,
+adding 410 native-budget units / zero API calls. It compares all 33,103 prior
+handled records. Original entry, limits and guards remain unchanged; no interpreter,
+truncation or wall stop occurs. Host link takes 476.816228 seconds and original
+execution 958.236458 seconds. All 37 shared snapshots have matching registers,
+flags, vectors and image probes. Four changed stack words across three samples
+match the exact recorded QPC outputs at their own addresses; eight altered
+controls reject. The raw comparison and original observations are retained.
+
+The reached selector is zero. Its paired factory/constructor/argument-wrapper/
+scalar initializer span 591 bytes and 163 instructions. Five scalar literals
+remain uncaptured dynamic reads; no values are invented. The initializer clears
+eight records fitting the 232-byte request. Other type constructors and conditional
+callbacks remain unqualified. Existing floating-point restrictions remain stops.
+
+Preparation v1 rejected an already captured constructor window before generation;
+the overlap is byte-identical. v2 reuses it, adds three windows / 508 bytes, and
+retains only the old graph, selected chain and ten explicit unprepared-callee stops
+after normal production discovery. The 224 pruned new operations are outside this
+scope. No prior supported body, runtime or emitter semantics change. The preparation
+has 125,266 operations, 467 windows and 1,514,471 captured bytes; only old group 43
+changes, with new group 294. Independent compound Intel/rejection/routing checks
+are pending. A copied checker-parent path error was caught before native compilation
+and retained; the corrected checker is running.
+
+No complete initialization, graphics, GTA frame, playable package, phone GTA or
+requested FPS/workload/thermal result is established. See
+[the completed continuation](JSNOW-NULLABLE-SLOT-RESET.md).
+
+**19 November, 14:36 UTC — nullable-slot original code prepared and independently qualified; corrected replay started.**
+
+The 77-byte body uses existing emitters: 125,094 operations / 464 windows /
+1,513,963 captured bytes, only old group 43 changed and new group 293 added.
+Sanitized O1/O3 checks pass 8,193 raw Intel NULL-path returns, 64 nonnull Intel
+handoffs, 99 rejected controls, one isolated post-call store and 125,109 routing
+cases. Changed groups compile for ARM64; no unknown helper result is supplied.
+The corrected NULL path has 19 instructions, with earlier count evidence retained.
+
+An inherited build-reuse metadata error was caught before guest execution. The
+first build and an overlapping preflight were interrupted and retained; only one
+compiler had started. Fresh `gta-nullable-slot-reset-startup-v2` uses the corrected
+recording driver, original entry, unchanged limits and all 33,103 earlier API
+records. Its outcome is pending. There is no completed initialization, GTA frame,
+playable package, phone GTA or requested FPS/workload/thermal result. See
+[the scoped investigation and checks](JSNOW-NULLABLE-SLOT-RESET.md).
+
+**19 November, 14:31 UTC — owner-buffer original replay completed; next nullable-slot boundary inspected.**
+
+The sealed-binary retry completes at CODE_CHANGED `0x1407d5080`, with
+14,504,291,442 native-budget units, 33,106 API dispatches and 33,103 handled
+records. All 32,919 earlier records compare; its additional 184 records pass the
+existing typed-contract audit with 24 altered controls rejected. No interpreter,
+trace truncation or wall-limit stop occurs. Native observation takes 677.789482
+seconds. The interrupted first attempt remains preserved.
+
+The next paired routine is 77 bytes / 23 instructions. The captured pointer at
+object + 8 is NULL. Its actual branch path has 19 instructions, skips the unknown
+callee and the post-call pointer store, then clears the object's leading word.
+The earlier forensic count of 20 is retained and explicitly corrected by
+`nullable-slot-path-inventory-v2.json`; no code or evidence is rewritten to hide
+that inventory error. Existing emitters can prepare the exact body. Independent
+Intel/rejection/routing checks and a fresh original-entry comparison are next.
+
+This is original startup progress only. No complete initialization, graphics,
+GTA frame, playable package, phone GTA, requested FPS/workload or five-hour
+thermal result exists. See [the scoped owner-buffer evidence](JSNOW-OWNER-BUFFERS-RESET.md).
+
+**19 November, 14:05 UTC — lid-close sleep interrupted owner-buffer replay; sealed-binary retry launched.**
+
+The first owner-buffer replay remains INCOMPLETE: wall observation stops after
+7,313,153,024 native-budget units / 25 API dispatches, before the prior completed
+startup anchor or any new prepared routine. It is no new compatibility or game
+progress. The native binary and independent qualification remain intact.
+
+`owner-buffers-host-sleep-v1.json` retains the power-log evidence: clamshell sleep
+at 18:24:32 IST, later maintenance sleep and lid-open wake at 19:27:58 IST.
+The 327.767379-second recorded monotonic interval is not CPU time or the entire
+UTC elapsed interval. No limit or stop result is revised to hide the interruption.
+
+`gta-owner-buffers-reset-startup-retry-v1` restarts original entry with the exact
+SHA-verified existing binary, compiled sources and inputs. No compilation,
+checkpoint restoration, skipped instructions, new API behavior or increased
+limits occur. Its outcome is pending. No GTA frame, playable package, phone GTA,
+requested FPS/workload or long-session thermal result is established.
+See [the scoped checks and remaining gates](JSNOW-OWNER-BUFFERS-RESET.md).
+
+**19 November, 12:44 UTC — owner-buffer caller/helpers prepared and independently checked; original replay launched.**
+
+Paired current code covers the 176-byte caller and two 70-byte helpers. Existing
+emitters prepare 54 selected instructions / 53 additions; all prior supported
+bodies, roots, byte/permission guards, API behavior and runtime remain intact.
+The uncaptured MOVSS literal stays a dynamic guest-memory read. The old fill
+retains its unsupported MOVNTI instruction.
+
+Native qualification v2 passes at sanitized O1/O3, including the two raw helper
+Intel checks, explicitly scoped caller-contract checks, rejection controls,
+routing and partial ARM64 compilation. The initial test-wrapper failure and exact
+sources remain preserved; only same-group fixture interception was corrected.
+No test callee replacement is linked into GTA. `gta-owner-buffers-reset-startup-v1`
+is the new original-entry replay; its outcome is pending. No game frame,
+initialization completion, playable package, phone GTA or requested performance/
+thermal result exists. See [scope, evidence and remaining gates](JSNOW-OWNER-BUFFERS-RESET.md).
+
+**19 November, 12:19 UTC — original pointer-array reset passed; owner-buffer initialization boundary reached.**
+
+`gta-pointer-array-reset-startup-v1` completes at CODE_CHANGED `0x140777bd4`:
+14,504,281,489 native-budget units, 32,922 dispatches and 32,919 retained handled
+API records. All prior records compare; the new continuation adds 26 units and
+no API calls. There is no interpreter, trace truncation or wall-limit stop.
+Native observation takes 842.140179 seconds. Ten read-only requests close
+without changing the result/snapshot or resuming the guest. Original inputs,
+byte/permission guards and limits remain intact.
+
+The next paired 176-byte routine clears owner fields and invokes original
+buffer/helper operations. Those helpers and the exact subsystem are not inferred
+from the local stores. A scoped investigation is in progress before any new
+preparation. The separate [preparation-speed design](JSNOW-LIVE-PREPARATION-DESIGN.md)
+is proposed only; no live module loading or batch execution is implemented.
+No completed initialization, graphics, GTA frame, playable package, phone GTA or
+requested FPS/workload/thermal result exists. The gameplay deadline was missed.
+See [the scoped continuation evidence](JSNOW-POINTER-ARRAY-RESET.md).
+
+**19 November, 12:04 UTC — complete Object16 trace audited; pointer-array continuation qualified and running.**
+
+The 40,960-slot retry completes at the same actual startup stop with all 32,919
+handled API records retained and all 32,506 earlier records compared. Its 413 new
+records pass the retained contract/import/state audit with 28 rejected controls;
+all recorded locks are unheld at the stop. This repairs the evidence gap and does
+not add execution beyond the truncated v1 boundary. v1 remains INCOMPLETE.
+
+The reached 108-byte / 28-op pointer-array reset is prepared with existing emitters.
+Only old group 42 changes; 27 new operations occupy new group 291. Intel/null-path,
+word-CMP flags, 122 rejections, routing and ARM64 compilation pass at sanitized
+O1/O3. The nonnull allocator/TLS path and real-core scaffolding remain separate.
+`gta-pointer-array-reset-startup-v1` is the fresh original-entry run, with all
+32,919 prior records to compare and original limits unchanged. Its result is pending.
+
+The initial pointer preparation failed ENOSPC. Its failed generated monolithic
+C output was retired with a SHA/reproduction notice; the failed receipt/source
+remain. Compression preserves 32 evidence-file hashes and reclaims 1,302,081,536
+physical-file-block bytes; the fresh code-v2 preparation succeeds. No original
+game/account/save data is removed. No initialized GTA, game frame, playable
+package, phone GTA, 120 FPS, 10% usage or five-hour thermal result is verified.
+See [the scoped investigation and completion gates](JSNOW-POINTER-ARRAY-RESET.md).
+
+
+**19 November, 11:26 UTC — earlier prefix compared; larger recorder qualified; fresh retry launched.**
+
+`object16-prefix-reconciliation-v1.json` compares all 32,506 retained earlier
+records and rejects ten altered controls. It does not repair the missing tail.
+`object16-trace-capacity-qualified-v1` checks 40,960 real recording slots at
+sanitized O1/O3, including exhaustion/rejection behavior. The larger recorder
+occupies 62,259,264 bytes; the 64 MiB main JSON limit stays fail-closed.
+
+`gta-object16-startup-v2` replays the same qualified game coverage from original
+entry, with all guest limits unchanged. Review corrected header precedence before
+launch and verifies the actual recorder/staging headers. The result is pending.
+The older truncated run remains INCOMPLETE. No GTA frame, initialized game,
+phone gameplay or requested FPS/workload/thermal result exists. See
+[the scoped evidence and remaining scene gates](JSNOW-OBJECT16.md).
+
+
+**19 November, 11:14 UTC — original initializer continuation captured; trace-capacity gap retained.**
+
+`gta-object16-startup-v1` reaches CODE_CHANGED at `0x140746c34` after
+14,504,281,463 native-budget units and 32,922 dispatches. It adds 171,311 units
+and 413 dispatches; no interpreter or wall stop occurs. The run takes
+1,112.984460 seconds after a 442.383377-second link. These are startup figures.
+Its recorder saturates at 32,768 records, so the strict driver remains INCOMPLETE.
+All earlier 32,506 records are present for a separately scoped comparison; the
+missing tail is not reconstructed. A bounded recorder expansion is being qualified.
+
+The new captured routine walks a pointer array and resets globals; its actual
+array pointer/count/flag are zero. Its exact subsystem is unknown. The separate
+485-window captured-frontier plan is sealed but has not decoded/generated or
+executed expanded game code. The versioned preparer has been written/reviewed;
+it is not yet run, and its two active layout helpers are now explicitly bound.
+No initialization, graphics, GTA frame, playable package, phone GTA or requested
+performance/thermal milestone is complete. See [the scope and evidence](JSNOW-OBJECT16.md).
+
+
+**19 November, 10:37 UTC — object initializer qualified; original-entry replay started.**
+
+The current 26-byte/seven-instruction initializer matches Intel in 8,193 cases
+per sanitized O1/O3 build, with 52 rejection cases and 125,007 routing cases.
+Changed groups 44/290 compile for ARM64; fixture scaffolding is not a new
+full-runtime or phone qualification. `gta-object16-startup-v1` is the sole
+build/run, retaining original entry and execution limits and comparing all
+32,506 prior handled records. Its result is pending. See [the investigation,
+checks and remaining original-scene gates](JSNOW-OBJECT16.md). No playable GTA,
+phone performance or long-session thermal result is established.
+
+
+**19 November, 10:25 UTC — calendar integration completed; next object initializer reached.**
+
+The completed `gta-leap-year-startup-v2` compares all 31,921 earlier handled
+records and advances by 18,971 native-budget units and 585 API dispatches.
+Final count: 14,504,110,152 units, 32,509 dispatches and 32,506 handled records.
+No interpreter, trace truncation or wall-limit stop occurs. The native run takes
+1,131.807925 seconds under concurrent host load; this is not gameplay FPS.
+The next actual stop is CODE_CHANGED at `0x140813d5c`.
+
+The initial generic API audit correctly remains INCOMPLETE because its closed
+model omitted HeapReAlloc. The separate `leap-year-api-tail-qualified-v2.json`
+checks all 585 new records, rejects sixteen altered controls and admits unused
+register/tick variation. Its one resize grows a known live block from 8 KiB to
+12 KiB; arguments, lifetime, alignment, subsequent sizes and LastError compare.
+No resize payload was captured: this audit does not qualify copied contents,
+failure behavior or zero-extension in the actual game call.
+
+`object16-investigation-v1.json` binds 26 paired captured bytes, seven decoded
+instructions, the actual zero-filled 16-byte object, stack return and retained
+guarded caller. The code writes a pointer, zero and eight into that object and
+returns it. No new instruction semantics or API shim is needed. Preparation and
+qualification are underway; the new initializer is not yet verified in startup.
+No GTA frame, complete initialization, playable delivery, phone GTA or requested
+performance/thermal result exists. See [the current report](JSNOW-LEAP-YEAR.md).
+
+
+**19 November, 10:02 UTC — retry linked; original-entry execution active.**
+
+`gta-leap-year-startup-v2` completes its host link in 400.668323 seconds and
+starts original-entry guest execution. The prior attempt timed out at 900 seconds
+before guest execution. Host conditions and build reuse changed, so this is not a
+controlled speed comparison or an FPS result. Three units were built and 289
+verified units reused. The link sample shows LLVM code generation, with a sampled
+peak physical footprint of about 203 MB. The calendar integration result and
+comparison of all 31,921 previous handled records remain pending. Original scene,
+playable package, phone GTA and the requested performance/thermal outcomes are
+still unverified. See [the current report](JSNOW-LEAP-YEAR.md).
+
+
+**19 November, 09:53 UTC — corrected cache qualified; fresh calendar attempt launched.**
+
+`immediate-parent-cache-qualified-v5` checks all 291 retained object owners and
+requires only Entry/group40/new group289 to rebuild; 289 current units reuse
+matching objects. It catches a real source-revert error in the older distant-
+baseline policy and rejects 21 altered ancestry/options/header/ownership/input
+controls. Historical O3 ThinLTO/non-LTO modes and assembly assets are checked;
+historical compiler/SDK binary identities remain unknown. Large operation metadata
+is deferred until result comparison; this has no measured speed result yet.
+
+`gta-leap-year-startup-v2` is the fresh attempt under the same execution and build
+limits, comparing all 31,921 prior handled records. Its result is pending; v1's
+900-second link timeout remains recorded as INCOMPLETE with no guest execution.
+No game frame, complete initialization, playable package or phone performance/
+thermal result is verified. Transparent compression now preserves the hashes of
+38 generated text files while reclaiming 3,615,096,832 physical bytes in total.
+See [the active investigation and remaining scene gates](JSNOW-LEAP-YEAR.md).
+
+
+**19 November, 09:39 UTC — calendar replay build timed out; no guest result.**
+
+`gta-leap-year-startup-v1` hit the unchanged 900-second host-link deadline.
+It remains INCOMPLETE with its sources, objects, logs and failure receipt retained;
+no original-entry guest execution occurred in this attempt. The previous completed
+lookup run remains the actual startup boundary. A versioned immediate-parent cache
+fix is being qualified before retry: it corrects distant-baseline object selection
+and defers the large comparison manifest until after execution. Review found an assembly-unit omission; cache checks then rejected a historical
+compile-option mismatch and older receipt-schema differences. Those failed checks
+are retained, not reported as passes. Phone/gameplay/FPS/heat
+milestones remain unverified. No iPhone connection is needed for this build work.
+
+
+**19 November, 09:22 UTC — lookup passed; original calendar leaf prepared and replay building.**
+
+The completed lookup continuation compares all 31,873 prior handled records,
+adds 2,000 native-budget units/48 dispatches and reaches CODE_CHANGED at
+`0x14062ed04`. The new API tail passes the retained-contract/import audit.
+The reached 93-byte, 32-instruction leaf tests leap years; actual input is 2000.
+Its original instructions are prepared with existing emitters. Full Intel and
+independent arithmetic comparisons pass for 69,651 inputs at each O1/O3, together
+with all defined arithmetic flags, six rejection cases, real routing and ARM64
+compilation. `gta-leap-year-startup-v1` is the sole original-entry build/run,
+comparing all 31,921 earlier handled records under unchanged limits. Its result
+is pending. Transparent compression recovers about 1.5 GB while preserving hashes.
+The two-hour gameplay deadline was missed; no game frame, complete initialization,
+playable package or requested phone FPS/workload/heat result is verified. See
+[the current boundary and scope](JSNOW-LEAP-YEAR.md).
+
+**19 November, 08:50 UTC — release passed; reached lookup division admitted, next original run building.**
+
+The release continuation compares all 31,871 prior handled API records and adds
+116 native-budget units/two dispatches. The two new lock calls pass the independent
+contract/import audit. The next actual stop is UNSUPPORTED at `0x141303b04`:
+a captured bare DIV ECX not yet admitted at that address. The existing checked
+emitter is admitted there without new instruction semantics, code windows, APIs
+or weakened guards. Its Intel/rejection/routing and ARM64 checks pass.
+`gta-hash-lookup-startup-v1` is the sole original-entry build/run, with all 31,873
+prior record comparisons and unchanged limits. Source-manifest include gaps were
+fixed and independently checked. Disk-full preparation v1 is retained; only old
+incomplete generated executables were retired with hashes/notices. The two-hour
+attempt has not delivered playable GTA. No frame, initialization, playable upload,
+phone run or requested FPS/workload/thermal outcome is established. See
+[the current evidence and remaining gates](JSNOW-HASH-LOOKUP.md).
+
+**19 November, 08:28 UTC — insertion passed; reached release wrapper is in the sole replay.**
+
+The completed indexed original-entry continuation compares all 31,867 earlier
+handled records and adds 333 native-budget units/four actual backend calls.
+It stops at `0x1412e7f98`, the outer-lock release wrapper; the four new records
+pass the independent retained-contract audit. Observed native time is 641.898s
+versus 927.584s previously, under different host conditions; this is not FPS.
+The exact six-instruction wrapper, actual object/import/held-lock state and
+retained guarded caller are investigated. Its Intel caller/rejection/routing
+proof and ARM64 compilation pass. `gta-conditional-unlock-startup-v1` is the sole
+fresh original-entry build/run, retaining the real backend, indexed core,
+31,871 prior record comparisons and unchanged bounds. First scene, playable
+delivery and all requested phone outcomes remain unverified. See
+[the release-wrapper report](JSNOW-CONDITIONAL-UNLOCK.md).
+
+**19 November, 08:05 UTC — original-entry replay with qualified target-lookup optimization.**
+
+A profile of the actual startup identifies linear return-site membership as a
+hotspot. The immutable-table lookup now uses binary search after a once-per-owner
+ordering check, retaining linear membership for unordered legacy tables.
+Sanitized O1/O3 real-root control/permission checks, membership-oracle comparisons,
+actual GTA table checks, memory regressions and ARM64 compilation pass. The change
+is an exact reversible derivation of the frozen core. Library lifecycle is not
+newly qualified by the root fixtures. The slow insertion v1 was deliberately
+interrupted, recorded as incomplete and retained. The fresh
+`gta-hash-insert-indexed-startup-v1` is building; it must reproduce all 31,867 prior
+handled records with original entry and unchanged limits. It is the sole heavy
+build/run lane. No GTA frame or phone/FPS/workload/heat result is established.
+See [the investigation](JSNOW-HASH-INSERT.md).
+
+**19 November — conditional wrapper passed; reached insertion code prepared and replay building.**
+
+The completed `gta-conditional-lock-startup-v2` passes the wrapper using the
+retained actual backend, compares all 31,864 earlier handled records and reaches
+`CODE_CHANGED` at `0x1405e797c`. It adds 163 native-budget units and three API
+calls, independently checked with five altered controls. Captured current
+insertion/table helpers need two unsigned DWORD division forms; the new offline
+extension passes Intel quotient/remainder/state checks and explicit fault stops.
+The full original selector compares for all 65,536 WORD inputs at O1/O3, routing
+checks pass and affected groups compile for ARM64 iOS. Entire insertion/rehash
+behavior is not independently oracled. No model callee is linked into the game.
+
+`gta-hash-insert-code-v3` retains source/image/backend/entry-root guards, adds 491
+current code bytes and reuses an identical selector page. Earlier preparation
+failures are retained. `gta-hash-insert-startup-v1` now owns the sole build/run
+lane; it compares all 31,867 earlier handled records under unchanged execution
+bounds. See [the current investigation](JSNOW-HASH-INSERT.md). Original GTA
+initialization, a frame, playable delivery, phone performance and five-hour heat
+remain unverified. The creator's two-hour session began at about 06:51 UTC.
+
+**19 November, 06:51 UTC — two-hour gameplay delivery attempt; sole build lane active.**
+
+The creator requested a focused two-hour push toward actual GTA gameplay.
+Rechecked PDF pages 6/9, the full pipeline and current source/receipts. Started
+`gta-conditional-lock-startup-v2` from original entry with the qualified current
+wrapper, retained real backend and unchanged observation limits. The older v1
+interrupted receipt remains untouched. This run must compare all 31,864 prior
+handled records. It is currently linking; no new game result is claimed.
+Mac AC attachment is confirmed after the creator connected its charger.
+Codex owns the sole build/device lane. Prioritize reached runtime requirements
+and actual original-scene integration; never substitute an asset viewer or
+fixture result for GTA gameplay.
+
+**19 November — requested BCD source reviewed; two relevant improvements implemented.**
+
+Pinned `thebcd69/bcd-games` at `41e972b4bada9f3ea26fb8c3c17f097559b51a7f`
+in `ThirdParty/references/bcd-games`; the adjacent lock records dependencies and
+24 reviewed source hashes. Submodules remain unfetched; no upstream script or
+BCD app was executed. Production upload preparation now inspects RVA-based
+delay imports as well as static imports, with bounded reads, explicit errors
+and backwards-compatible source-bound resume. ASan checks pass 54 parser and
+70 uploader controls; actual unified app sources type-check for ARM64 iOS.
+The archived GTA executable still has the same 445 static imports and no delay
+directory, so this change does not advance its startup by itself.
+
+The review also found the upstream GS/TS draw-batch loop defects in our older
+DXMT source. Backported task advancement and the empty-draw guard into that exact
+source and `ThirdParty/patches/dxmt-ios-local-d3d11.patch`, retaining the earlier
+source/patch. The actual bodies pass 12,330 ASan/UBSan host checks/2,060 scenarios,
+both negative controls expose the old defects, and the full corrected shader
+compiles/links for iOS Metal. This is not GPU execution or a rebuilt/installed
+graphics runtime. Details, scope, licences, evidence and ordered next uses are in
+[the BCD integration report](JSNOW-BCD-INTEGRATION.md).
+
+PDF pages 6/9 and the full delivery checklist were rechecked. No live phone or
+Telegram operation occurred. The earlier conditional-lock startup receipt is
+still incomplete with no live build observed; it is not a newly completed run.
+Original GTA initialization, a first interactive scene, playable delivery and
+the FPS/workload/five-hour heat targets remain unverified.
+
+**16 November — empty-format path passed; conditional lock is the next actual boundary.**
+
+The completed original-entry run reaches `0x1412e5608` after passing the new
+formatter path with real game helpers. All 31,684 prior handled records compare;
+it adds 5,609 native-budget units and 180 API dispatches. The next six-instruction
+wrapper conditionally enters a captured, earlier-initialized critical section.
+Its 21 current bytes, actual caller/input/import binding are inspected and
+qualified using existing emitters (256 Intel returns / 24 rejections at O1/O3).
+The independent 180-record FLS/last-error audit passes with 23 corrupt controls
+rejected. `gta-conditional-lock-startup-v1` is the new original-entry run,
+comparing all 31,864 earlier handled records; its actual result is pending. See [the current report](JSNOW-CONDITIONAL-LOCK.md) and
+[the completed formatter run](JSNOW-EMPTY-FORMAT.md). No GTA scene, playable
+package, iPhone GTA, FPS/workload or five-hour thermal outcome is verified.
+
+
+**16 November — word initializer passed in original startup; empty-format path reached.**
+
+The fresh original-entry run completed: 14,504,082,960 native-budget units,
+31,687 API dispatches and 31,684 handled trace records. All 31,267 earlier
+handled records compare. The 417 new records pass the retained-contract/import
+audit; raw checkpoint stack differences remain retained. The next actual
+changed-code guard is `0x14180e830`, reached with an empty format string.
+Its 246-byte, 65-instruction caller path is prepared; the existing real game
+locale/errno/cookie callees stay unchanged, with explicit stops for other paths.
+See [word-initializer evidence](JSNOW-WORD-INITIALIZER.md) and
+[the current empty-format investigation](JSNOW-EMPTY-FORMAT.md).
+This is additional startup compatibility coverage, without a GTA frame,
+playable private package, iPhone GTA or FPS/workload/five-hour heat result.
+
+
+**16 November — settings-tail original-entry run completed; changed-code boundary.**
+
+`gta-settings-tail-startup-v1` passed the repaired tail under unchanged limits
+and stopped at the changed-code guard `0x141636304`. All 30,877 prior handled API
+records compare; a separate retained-contract audit covers the 390 new records
+and rejects five corrupt controls. Common checkpoint general state matches;
+the four available vector views match and raw stack differences remain saved.
+The current 15-byte/five-instruction initializer is now bound to paired stopped
+code, unchanged original image and its actual guarded caller, then independently
+qualified against Intel. No loader write overlaps it. Its exact mutation writer
+remains unknown; constant expected bytes and permission checks remain mandatory.
+`gta-word-initializer-startup-v1` owns the sole build/run lane with unchanged
+limits and all 31,267 earlier handled records to compare. See
+[the word-initializer report](JSNOW-WORD-INITIALIZER.md).
+See [the current report](JSNOW-SETTINGS-TAIL.md). No game frame, playable private
+package, iPhone GTA, FPS/workload/battery/long-session heat milestone is complete.
+
+**16 November — numeric routine passed in original startup; split instruction repaired.**
+
+The original-entry numeric continuation completed and reached a new preparation
+stop at `0x140505fff`. Its seven-byte instruction had been split after one byte
+by a saved window boundary. Matching current bytes now extend that window through
+the original 95-instruction tail; the full tail is independently qualified.
+All 30,877 earlier API records compare in the completed run. The next fresh run
+is `gta-settings-tail-startup-v1`, with unchanged limits. See
+[the settings-tail report](JSNOW-SETTINGS-TAIL.md) for evidence and the current
+boundary. Original graphics, an interactive GTA scene, playable delivery and
+phone/FPS/workload/thermal milestones remain unverified.
+
+
+**16 November — reached packed conversion implemented; original continuation running.**
+
+The saved extended-constructor run was recovered without altering its interrupted
+receipt or inventing an exit status/run time. It reached a new unsupported packed
+conversion at `0x141959042`; all 30,563 earlier API records compare. The exact
+conversion and byte shifts are now independently qualified, together with the
+whole 721-byte original continuation and its captured inputs. The fresh original
+entry run is `gta-numeric-fields-startup-v1`, with unchanged safety limits. Its
+result is pending. Details and raw evidence are in
+[the numeric-field report](JSNOW-NUMERIC-FIELDS.md). No GTA frame, playable package,
+iPhone GTA, 120 FPS, <=10% usage or sustained-heat outcome is verified.
+
+
+**15 November — header continuation completed; extended constructor qualified and building.**
+
+`gta-header-initializer-startup-v1` advances the original entry by18,759
+native-budget units and seven dispatches to14,503,889,323 /30,566 dispatches /
+30,563 handled records. Link/run times are224.566615/789.091006 seconds. All
+30,556 previous handled records compare. The next actual explicit coverage stop
+is`0x1404f27d8`; no interpreter, truncated API trace or wall-limit stop occurred.
+`header-initializer-api-tail-qualified-v1.json` checks the seven actual new calls
+(one balanced lock pair, two each encode/decode and one heap size) against real
+allocation/opaque-pointer history and import targets; five altered controls
+reject. Common checkpoint IP/counts/registers/flags compare; vectors are captured
+at four of37 common checkpoints and compare there. Raw stack differences remain
+visible, not automatically declared equal. This is not a whole-Windows oracle.
+
+The new read plan acquired six matched image pages, including the next caller's
+RIP-relative literal page, without another input-only replay. Its final closure
+records49,152 bytes charged, unchanged public state and no guest resumption.
+`extended-header-investigation-v1.json` identifies a211-byte constructor that
+calls the previously qualified header, three exact zero-count string paths,
+a58-byte vector eraser and an8-byte helper's zero-input path. Its full2,912-byte
+object is captured; its vector pointer/count are zero, and the literal source
+is a captured NUL byte. Prior header literals are retained as labelled fixture
+inputs, not passed off as current same-stop observations or future game values.
+
+`gta-extended-header-code-v1` adds only277 original bytes:124,373 operations,
+448 windows and1,511,968 admitted code bytes. Earlier helper semantics, roots,
+runtime, guards and game/assets remain unchanged. The nonzero branch at
+`0x1412f43b4` remains an explicit unqualified coverage stop. No successful game
+callee response is supplied. Initial preflight incorrectly omitted the saved
+post-stop spans; it rejected before creating output. Its source/diagnostic are
+retained, and the corrected preflight uses those validated paired captures.
+
+`extended-header-qualified-v2` passes O1/O3 ASan/UBSan Intel comparisons:
+1,310 complete returns,168 bounded nonreturning handoffs and33 rejected checked
+cases per optimization. The full owned object/gaps/registers/vectors/stack/
+MXCSR/defined-flag observations compare; vector erasure includes empty and
+varied populated ranges. All124,388 routing probes pass and affected groups
+compile for ARM64 iOS. The v1 owned stale-code case used START+3, inside the
+new five-byte first instruction; the test was corrected to START+5 without a
+runtime change. Its failed receipt/source remain. Owned guard scaffolding is
+not additional real-core lifecycle evidence.
+
+`gta-extended-header-startup-v1` now owns the sole build/run lane. It restarts
+original entry with no checkpoint restore/skipped original work, retains the
+same four-million post-anchor /18-billion /1,485/1,500-second limits, and must
+compare all30,563 established API records. The new result is pending. No complete
+title initialization, graphics, GTA scene, playable package, iPhone GTA,120 FPS,
+<=10% phone work or five-hour thermal outcome is verified. PDF pages6/9 and the
+first-original-scene-before-playable-delivery gate remain active.
+
+
+**15 November — header inputs acquired; original caller qualified; continuation building.**
+
+The exact existing host completed `gta-header-dependencies-startup-v1` in
+748.991785 seconds with no relink, coverage change, checkpoint restore or
+skipped original work. All30,556 handled API records and final general/vector
+registers/flags compare. Five paired read-only image pages match and the final
+branch closes with public CPU/result/snapshot unchanged and no guest resumption.
+This is same-stop evidence acquisition, not more startup progress. The saved
+checkpoint comparison retains38 common observations; vectors are present at
+five, including the final stop, and compare there. Stack differences remain
+raw evidence rather than automatically excused equality.
+
+`header-initializer-investigation-v2.json` captures the actual2,768-byte object,
+DWORD0, two terminated strings of lengths11/8, and feature DWORD2. It corrects
+an earlier implication: both original fill/copy helpers already have exact
+prepared coverage. Only their403-byte /80-instruction caller at`0x14013c00c`
+is missing. The new preparation adds79 operations and one window, preserving
+all helper operations, prior supported semantics, execution roots, runtime and
+guards:124,308 operations /445 windows /1,511,691 captured code bytes. No input
+or successful helper response is invented.
+
+`header-initializer-qualified-v1` passes sanitized O1/O3 checks against the
+original Intel caller and existing helper paths:1,117 complete returns
+(including the captured input object/strings),104 nonreturning handoffs and
+30 checked rejection cases at each optimization. Full8KiB owned objects,
+untouched gaps, registers, vectors, stack, MXCSR and defined flags compare;
+undefined Intel flags use explicit path-specific masks. R9's exact source/
+destination pointer difference is normalized for the relocated owned Intel
+image. Owned guard scaffolding is not a new real-core lifecycle qualification.
+All124,323 routing probes pass at each optimization; affected groups compile
+for ARM64 iOS, without phone deployment.
+
+`gta-header-initializer-startup-v1` owns the sole build/run lane. It adds only
+the qualified original caller, reuses the existing helpers/backend and restarts
+original entry under the unchanged four-million post-anchor and global
+18-billion /1,485/1,500-second bounds. It must compare all30,556 established API
+records. An extended local request planner now includes RIP-relative literal
+inputs and direct tail targets from captured stopped code, retaining the same
+image/byte/request limits and checked reader. The prior header example verifies
+both formerly missing input pages are requested; seven corrupt range controls
+and a mismatched code-pair control reject. These are acquisition candidates,
+not proven executed references; the guest never resumes after diagnostics.
+
+The new original-entry result is pending. Complete initialization, graphics,
+interactive GTA scene, private playable Telegram delivery, iPhone GTA,120 FPS,
+<=10% phone work and five-hour thermal qualification remain unverified. PDF
+pages6/9 and the first-original-scene-before-delivery gate remain active.
+
+
+**15 November — acquiring the next header inputs with the existing host.**
+
+`gta-header-dependencies-startup-v1` owns the sole original-entry run lane. It
+reuses the exact `gta-record-array-startup-v1` binary with unchanged limits and
+requests five bounded paired image pages only after the final guest stop. The
+new Python request plan rejects17 altered stop/plan controls; the existing
+qualified real-core reader/host are reused without relinking. This acquisition
+is not more startup execution. The next403-byte caller will be checked together
+with its already prepared fill/copy helpers; only missing caller coverage is
+planned. No helper response, game frame or phone/FPS/thermal outcome is supplied
+or inferred. PDF pages6/9 and the first-original-scene delivery gate remain.
+
+
+**15 November — original record-array continuation passed; next header initializer reached.**
+
+`gta-record-array-startup-v1` completed its original-entry run in801.072610 seconds after a287.416979-second host link. With the same four-million post-anchor allowance and global18-billion/1,485/1,500-second limits, it advanced94,161 native-budget units and593 API dispatches:14,503,870,564 units /30,559 dispatches /30,556 handled records. The next explicit live-code coverage stop is `0x14013c00c`. No interpreter, truncated trace, wall-limit stop or game exit occurred. All29,963 prior handled records compare. This advances guarded original startup coverage; it does not complete initialization or show a game frame.
+
+`record-array-api-tail-qualified-v1.json` checks the593 new records against actual allocation/lock/pointer history:85 balanced lock pairs,168 encode and168 decode events,84 heap-size results and three spin-count initializations with their real arguments and captured40-byte outputs. Six altered-record controls reject. `record-array-checkpoint-comparison-v1.json` compares37 common checkpoints: IP/API counts/general registers/flags agree at all37; vectors were captured at only four and agree at all four, including the required14,503,283,610-unit checkpoint. Three captured stack views differ; those bytes remain raw evidence and are not automatically excused or claimed equal. This is a comparison between JSNOW runs, not an independent whole-program Windows oracle.
+
+The final read-only branch acquired three matched title-image pages, charging24,576 bytes. It closed with the public CPU/result/snapshot unchanged and no guest resumption. `header-initializer-investigation-v1.json` records the next403-byte /80-instruction original caller. It sets literal header fields, fills six buffers through original helper `0x1417fa3d0`, and calls/tail-transfers to original bounded-copy helper `0x1417fa8d8`. Their code is captured, but the new caller/helper paths have not been admitted or qualified. No structure name, successful helper response or default input value is invented.
+
+The current object's full2,768-byte extent is available in a matched same-stop page. The DWORD at `0x141f25b28` and bounded source strings at `0x1419c5720` / `0x1419c5730` remain unobserved. The current four-byte feature cell at `0x142f7660c` is2 in a single checked capture; it is not labelled a paired read or proof of subsequent helper execution. Continue actual input acquisition and exact caller/helper qualification before new coverage; the two missing data pages and ranked requirements are recorded in the investigation. The caller/string/error paths cannot be declared verified from the captured code alone.
+
+All original game/asset hashes and frozen runtime semantics/guards remain unchanged. No new phone operation, GTA initialization, graphics, interactive scene, playable Telegram publication,120 FPS, <=10% phone work or five-hour thermal qualification occurred. PDF pages6/9 and the first-original-scene-before-playable-delivery gate remain active. The sole build/run lane is released; no iPhone connection is needed for this next Mac dependency investigation.
+
+
+**15 November — original record-array routines qualified; fresh continuation building.**
+
+`record-array-qualified-v1` passes sanitized O1/O3 comparisons against the exact original Intel bodies:512 complete-return cases and20 rejected checked cases per optimization. Full8KiB owned objects, untouched gaps, registers, vectors, defined flags, MXCSR and stack compare. The original first routine executes293 instructions; its wrapper including that routine executes311. All124,244 dispatch probes pass at both optimizations; the affected groups compile for ARM64 iOS. These are bounded compatibility checks, not game/phone results.
+
+`gta-record-array-startup-v1` owns the sole build/run lane. It uses the identical qualified optional host/reader as the preceding successful run, adds only the two original bodies, restarts original entry and retains all runtime guards and native limits. The earlier29,963 handled API records must compare. There is no guessed helper return, new API behavior, altered executable/asset, restored checkpoint or skipped original instruction. The actual next result is pending. Initialization, graphics, original scene, playable Telegram delivery, iPhone gameplay and all FPS/workload/thermal gates remain unqualified. PDF pages6/9 still govern delivery.
+
+
+**15 November — field-reset continuation passed; original32-record initializer reached.**
+
+`gta-field-reset-startup-v1` completed in772.569937 seconds after a235.523966-second host link. It advanced63,224 native-budget units and56 API dispatches to14,503,776,403 units /29,966 dispatches /29,963 handled records. All29,907 prior handled records compare. The current explicit coverage stop is `0x14049e7d0`; there is no interpreter, API truncation, wall-limit stop or game exit. The read-only final branch captured two matched title-image pages, charged16,384 bytes, then closed with CPU/result/snapshot unchanged and no guest resumption.
+
+`field-reset-api-tail-qualified-v1.json` independently checks the new56 records (eight balanced lock pairs,32 pointer events and eight heap-size results against allocation history); four corrupted-record controls reject. `record-array-investigation-v1.json` decodes the next56-byte /14-instruction routine and its79-byte /18-instruction direct wrapper. The first performs32 iterations at156-byte stride; both bodies use existing instruction lowerings and have no external helper/API call. Its maximum required object extent is5,001 bytes; the wrapper extends it to5,088. Only256 initial object bytes were captured: unobserved bytes are not assumed zero, and every runtime read/write must remain checked. The wrapper is captured/referenced but has not been shown to execute.
+
+`gta-record-array-code-v1` adds only these two exact original bodies, replacing their two coverage placeholders and adding30 operations. The new snapshot has124,229 prepared operations and444 windows; old roots and runtime semantics remain unchanged. Independent Intel/state/gap/bounds qualification is underway; no original-entry run with this new coverage has happened yet. Duplicate generated C files were consolidated as byte-identical APFS clones to recover working space while retaining all paths/content. That bounded cleanup was stopped before its inventory target to prioritize the runtime build; its partial receipt and stop record are preserved. All initialization/graphics/scene/package/phone/performance/thermal milestones remain unqualified. PDF pages6/9 and the first-original-scene delivery gate remain active.
+
+
+**15 November — reached field reset qualified; original-entry continuation running.**
+
+`gta-field-reset-code-v1` admits only the matched original 252-byte / 65-instruction body at `0x14035d0c4`. The prior stale-byte coverage placeholder is replaced; 64 instructions are added. All other earlier operation semantics and 276 prior groups are preserved, one prior group changes and one new group is appended. No new execution root, emitter, API or runtime behavior is added. Both conditional unknown callees remain explicit coverage stops.
+
+The actual input object has 256 zero bytes. Its six pointer conditions therefore predict skipped cleanup calls. The routine also copies a real stack dependency: bits `0x00000001` at entry-RSP minus44, not an invented zero or1.0. `field-reset-qualified-v1` passes original Intel comparisons at sanitized O1/O3: 256 full returns (83 instructions each), 1,536 bounded nonreturning helper handoffs,10 owned guard/access/budget rejection cases and all124,214 routing probes per optimization. The affected groups compile for ARM64; that is compilation, not a phone run. The initial preflight's incorrect assumption about cross-group call syntax was corrected in the test only; its diagnostic is preserved.
+
+`initializer-followup-api-tail-qualified-v1` checks all253 new handled records and20 corrupted controls. `post-stop-reads-qualified-v1` checks119 real-core cases per optimization, including six real pipe/pump integrations; `post-stop-host-qualified-v2` additionally runs the actual optional host branch on the sealed small owned PE, preserves exact default output and verifies explicit read/EOF/state closure. Its reused Win32 backend is uninstrumented; rebuilt core/host/observer/owned code use ASan/UBSan. The v1 owned-host attempt correctly rejected a program/module-name mismatch before guest execution; that failed receipt is retained.
+
+`gta-field-reset-startup-v1` now owns the sole build/run lane. It restarts original GTA entry without a checkpoint or skipped guest work, retaining the four-million post-anchor allowance and global18-billion/1,485/1,500-second bounds. Only the qualified field-reset coverage and optional read-only post-stop diagnostic branch are new. After the final stop, at most32 checked paired title-image reads may be requested within30 seconds; no guest execution resumes afterward. Read candidates are labelled, not claimed to have executed. The next original-entry result is pending. Complete initialization, graphics, first original GTA scene, playable Telegram delivery, iPhone gameplay and all phone/performance/thermal targets remain unqualified. PDF pages6/9 and the original-scene-before-delivery gate still apply.
+
+
+**15 November — fixed iterator passed; next original routine reached.**
+
+`gta-initializer-followup-v1` completed from original entry in 790.243248 seconds after a 236.076995-second diagnostic relink. It passed the prior fixed-loop budget boundary and stopped at an explicit live-code coverage guard, `JN_PREPARED_CODE_CHANGED` at `0x14035d0c4`: 14,503,713,179 native-budget units, 29,910 API dispatches and 29,907 handled records. This adds 429,569 units and 253 dispatches. All 29,654 prior handled records and the retained two-million CPU/register/flags/XMM checkpoint compare. Raw clock-derived stack equality is not claimed. No interpreter, truncated API trace, global-budget stop or wall-limit stop occurred.
+
+The next original routine has readable matching paired code bytes in the terminal capture. Its arguments, caller, dependencies and the 253-record API tail are under independent investigation before admitting more original code. The frozen runtime, game/assets, stale-byte/permission guards, original-entry execution and global 18-billion/1,485/1,500-second limits remain unchanged. The sole build/run lane is released. This is startup compatibility progress; initialization, graphics, GTA gameplay, playable package delivery, phone execution and the 120 FPS / <=10% / five-hour thermal targets remain unqualified. PDF pages 6/9 and the first-original-scene delivery gate remain active.
+
+
+**15 November — measured follow-up allowance qualified; diagnostic-only relink running.**
+
+`initializer-iterator-budget-v1/analysis.json` independently derives the actual outer/inner loop state and 415,131 remaining instructions through its registration handoff; 21 corrupted-state controls reject. `initializer-followup-policy-qualified-v1` qualifies a four-million-unit post-anchor allowance with the real frozen core at sanitized O1/O3: old one/two-million checkpoints, exact new end, invalid-policy rejection and owned PE slice/register/memory comparison all pass. The original binary cannot accept this allowance: both its argv parser and host-stage policy cap it at two million. Only those diagnostic gates and retention of the old boundary as a checkpoint change; no frozen generic runtime, game instruction/object or asset changes.
+
+`gta-initializer-followup-v1` owns the sole diagnostic relink/run lane. It reuses all translated objects and the backend, retains the 18-billion global ceiling and 1,485/1,500-second wall/process bounds, and restarts original entry without a restored checkpoint or skipped guest work. The new allowance includes bounded observation beyond the known loop; it does not promise initialization or gameplay. The prior two-million CPU checkpoint and all 29,654 established API records must compare. Raw clock-derived stack cells remain explicit evidence, not blanket equality. No phone operation or gameplay/FPS/thermal milestone is qualified.
+
+**15 November — original initializer passed; fixed-loop observation budget diagnosed.**
+
+`gta-initializer-startup-v1` completed from original entry in 890.373024 seconds after a 244.302183-second link. It advanced 369,389 native-budget units and 69 API dispatches: 14,503,283,610 units, 29,657 dispatches and 29,654 handled records. All earlier 29,585 records compare. No interpreter, truncated trace or wall stop occurred. The actual next stop is `JN_PREPARED_BUDGET` at supported `AND DWORD [RCX],0` (`83 21 00`), `0x1400fc480`; it is neither missing code nor an unimplemented API. Exactly 2,000,000 units have run after the recorded anchor.
+
+The paired constructor capture matches the independent prediction throughout its written-field union and the first 144 captured bytes. Differences begin at offset +0x90, outside that union; no full-256-byte unchanged-object or historical write-order claim is made. Later CPU/XMM state is not compared directly with the transient constructor-return prediction. `initializer-api-tail-qualified-v1` independently checks all 69 new records: locks, encoded pointers, heap-size history and distinct monotonic/RAW clock contracts; 18 changed-record controls reject. Clock values are not a latency or FPS measurement.
+
+The current loop counters establish 40,780 remaining five-instruction callbacks within a fixed iterator. A measured post-anchor observation extension is under review, retaining the same binary, original game, runtime, guards, 18-billion global ceiling and 1,485/1,500-second wall/process limits. This is bounded startup investigation, not completed initialization or gameplay. The next-64 static coverage plan includes conditional paths; a proven zero-store branch skips one apparent gap, so those gaps are not treated as actual reached blockers. No phone or first-scene/package/performance milestone has been qualified.
+
+**15 November — original initializer qualified; original-entry continuation running.**
+
+The five paired decision/dependency ranges now match in `gta-initializer-decision-startup-v1`. Its decision QWORD is zero at the saved `0x140d9f92c` stop; the actual initializer input object was captured too. The previous 29,585 handled API records and terminal state compare. This same-stop acquisition took 925.206008 seconds after a 254.895031-second link; it adds evidence, not execution progress.
+
+`gta-initializer-code-v1` adds four matched original bodies (330 bytes / 85 instructions) and the qualified exact packed conversion. Only the prior coverage stop at `0x140d9f92c` changes among existing operations; 275 prior groups are byte-identical, one prior group changes, and one new group is added. No execution entry root is added. `initializer-qualified-v1` passes sanitized O1/O3 Intel comparisons: 256 complete returns, 256 nonreturning unknown-callee handoffs, 1,536 explicitly owned supplied-return continuations and 16 rejection cases per optimization. These synthetic supplied returns are never put into GTA. All 124,150 routing probes pass; the two affected groups compile for ARM64 iOS.
+
+`gta-initializer-startup-v1` now owns the sole build/run lane. It restarts original entry with unchanged runtime, assets, guards and native limits. The captured zero value predicts a skipped nested call only if it is unchanged when GTA reads it; the run must confirm the actual path. The unknown callee remains an explicit stop. No GTA frame, playable package, phone run, 120 FPS, <=10% phone-workload or five-hour thermal result is claimed. PDF pages 6/9 and the first-original-scene delivery gate remain active.
+
+**15 November — acquiring initializer decision state; original-code integration underway.**
+
+The next five paired reads cover two pages around nested callee `0x1413772a8`,
+the eight-byte decision cell `0x142c53a78`, the input object `0x141fcf800`, and
+the actual stopped constructor object `0x142038b80`. The 17,936-byte request plan
+passes `initializer-decision-qualified-v1` at sanitized O1/O3, including unchanged
+internal core quota/result as well as CPU/snapshot checks and corrupted-copy
+rejection. `gta-initializer-decision-startup-v1` owns the sole build/run lane;
+it changes only checked observations after the original game stops.
+
+The next preparation is limited to four matched original function bodies
+(330 bytes) and the previously qualified exact packed conversion. It must keep
+unknown nested behavior explicit, preserve prior instruction semantics/groups
+outside the reached coverage stop, and pass bounded Intel/guard checks before
+another original-entry continuation. No callback result, game frame, FPS, phone
+workload or thermal result is inferred from these component tasks. PDF pages 6/9
+and the first-original-scene delivery gate remain active; no phone operation is
+needed for this current Mac dependency work.
+
+**14 November — paired initializer capture completed; missing conversion qualified.**
+
+`gta-initializer-dependencies-startup-v1` completed its original-entry capture:
+all five paired ranges match. The same stop, 14,502,914,221 native-budget units,
+29,588 API dispatches, 29,585 handled records and terminal registers/flags/XMM
+compare. Host link/run times were 183.155960/720.559405 seconds. This adds live
+evidence, not additional startup progress.
+
+`packed-int-float-qualified-v2` qualifies exact `0f5bc0`: sanitized O1/O3 Intel
+comparisons, preserved host/guest state, rejected control/encoding cases, five
+real generated-core success/guard/budget cases per optimization and ARM64
+compilation. It is not yet admitted to original GTA preparation or deployed.
+The earlier tiny-owned-PE import-directory failure is preserved, not hidden.
+
+`initializer-dependency-investigation-v1.json` records the now-readable 39-byte
+shared helper and actual three scalar values. The next live dependencies are
+the eight-byte decision cell `0x142c53a78`, conditional callee `0x1413772a8`
+and input object `0x141fcf800`. Their current values/behavior are not known;
+no guessed Boolean or successful stub was supplied. Continue their acquisition
+and bounded qualification before enabling original helper coverage.
+
+The sole build/run lane is released. Original game/assets, native limits and
+the frozen runtime remain unchanged. No original GTA frame, game initialization,
+phone gameplay, playable Telegram package, 120 FPS, <=10% phone-use or five-hour
+thermal proof exists. PDF pages 6/9 and the first-original-scene gate remain.
+Details and current checklist: [initializer report](JSNOW-STARTUP-INITIALIZER.md).
+
+**14 November — next initializer dependencies identified; checked capture running.**
+
+`range-next-initializer-investigation-v1.json` records the reached 137-byte /
+34-instruction initializer at `0x140d9f92c`, and two paired original helper
+bodies. Only the initializer was actually reached. The first helper needs
+unsupported `CVTDQ2PS XMM0,XMM0` at `0x140da65bf`. Both helpers call
+`0x14024dee0` with `RCX=0x141fcf800`; its bytes/behavior and three scalar inputs
+were not captured. No unknown return is assumed.
+
+`initializer-dependency-qualified-v2` qualifies ten checked post-stop reads
+(16,408 bytes), unchanged core state and nine corrupt-record rejections at
+sanitized O1/O3. The v1 test-only unused-function build failure is preserved.
+`gta-initializer-dependencies-startup-v1` now owns the sole build/run lane,
+restarting original entry with unchanged prepared objects/runtime/native limits.
+It adds only paired read-only observations, so same-stop evidence is not claimed
+as more execution. The exact packed-conversion implementation is written but
+has not yet been qualified or admitted to original GTA preparation.
+
+The next gates, source addresses and honest milestone checklist are in
+[the initializer report](JSNOW-STARTUP-INITIALIZER.md). PDF pages 6/9 still govern
+the first-original-scene and private playable-delivery gates. No GTA scene,
+phone gameplay, 120 FPS, <=10% phone-use or five-hour thermal result is verified.
+No iPhone connection is needed for this Mac investigation.
+
+**14 November — range continuation completed; next original initializer reached.**
+
+`gta-virtual-range-startup-v1` completed in 728.214063 seconds after a
+201.116444-second host link. It passed the previous range/delegation frontier
+and reached `JN_PREPARED_CODE_CHANGED` at `0x140d9f92c`. It recorded
+14,502,914,221 native-budget units and 29,588 API dispatches: 18,593 additional
+units and 341 calls. All 29,244 previous handled records compare; the trace now
+contains 29,585 handled records. No interpreter, truncation or wall stop occurred.
+
+The independent `virtual-range-api-tail-qualified-v1` checks the new tail:
+55 balanced lock pairs, 92 encode/decode pairs, 46 heap-size results against
+actual allocation history, and one critical-section initialization with its
+real arguments/output. Nine altered-record controls reject. These validate the
+API tail, not the entire allocator callback's unobserved page/header state or
+whole-game Windows equivalence. No new API was implemented or faked.
+
+The next initializer's live bytes are readable and match both copies of page
+`0x140d9f000`. Its old prepared graph has an explicit coverage stop there.
+Its data writes and two direct helpers are being investigated before another
+preparation; merely increasing the execution limit would not fix this boundary.
+Original game/assets, the frozen runtime and native limits remain unchanged.
+The sole build/run lane is released. No first original scene, playable Telegram
+package, iPhone GTA, 120 FPS, <=10% phone-use or five-hour thermal proof exists.
+The next work still follows PDF pages 6/9 and the first-scene delivery gate.
+Details: [virtual dispatch and actual continuation](JSNOW-VIRTUAL-DISPATCH.md).
+
+**14 November — actual child-call state verified; range query qualified; continuation running.**
+
+`gta-virtual-method-startup-v1` passed the earlier caller stop and entered
+`0x1412e1978` through its first child call. In 802.573816 seconds it added
+exactly 17 native-budget units and no API calls, reaching `0x1412e19ab` ->
+`0x1412e5508`. All 29,244 prior handled API records compare. The separate
+`virtual-method-transition-qualified-v1` checks all 16 registers, unchanged XMM,
+five exact stack writes, unchanged overlapping other stack bytes and a matching
+1,024-byte child-object capture; nine altered states reject. The parent's count
+and child-pointer cells were not separately captured, and their reads are not
+claimed independently verified. This is an entered method, not completed startup.
+
+Additional `virtual-method-return-qualified-v1` covers 672 strict defined-flag
+Intel cases, 256 owned post-callback full-return continuations and 224 full
+owned TLS-state cases at O1/O3. These close the earlier return/AF/TLS-width test
+coverage gaps without changing the runtime or inventing actual callback results.
+
+The actual child target is a 12-instruction, 37-byte unsigned range predicate.
+Its terminal bytes match both paired code-page copies. Current captured base,
+extent and request predict true; only the next original run can establish its
+actual result. `virtual-range-qualified-v1` compares 4,096 original Intel/model
+cases and 11 rejected cases at O1/O3, all 124,065 routing probes and the new ARM64
+group compile. `gta-virtual-range-code-v1` adds 37 matched bytes and two exact
+roots: the reached predicate and the captured conditional `+0x50` callback.
+The latter's original guarded body is prepared; it has no whole-function oracle.
+All 275 earlier groups and runtime semantics remain unchanged.
+
+`gta-virtual-range-startup-v1` now owns the sole build/run lane. It restarts the
+original entry with unchanged native limits, no skipped instructions/checkpoint,
+and the same frozen runtime. Its result is pending. No GTA frame, interactive
+phone game, playable Telegram package, max-settings 120 FPS, <=10% phone use or
+five-hour heat result has been produced. PDF pages 6/9 and the first-original-
+scene-before-playable-delivery gate remain. Details and next requirements:
+[original virtual-method investigation](JSNOW-VIRTUAL-DISPATCH.md).
+
+**14 November — original virtual method qualified; original-entry replay running.**
+
+`gta-virtual-method-code-v1` adds the exact reached `0x1412e1978` entry using
+already admitted bytes. Its 46 instructions/162 bytes are now prepared; all
+274 earlier groups, runtime semantics and captured-byte union remain unchanged.
+The new graph has 123,805 operations and 275 stable groups. The complete terminal
+capture also verifies the caller's eight-byte method pointer; the earlier note
+about the smaller probe missing it is corrected below.
+
+`virtual-method-qualified-v1` checks 1,184 bounded original Intel cases, 64 owned
+guest-TLS cases and 18 rejection controls at sanitized O1 and O3. All 123,820
+routing probes and the new ARM64 group compilation pass. The original method
+bytes are unchanged. Owned observation gates stop at calls and never invent
+unknown GTA callback/helper results. Post-callback states used by the tests are
+owned inputs, not evidence of actual game responses or a complete game oracle.
+
+`gta-virtual-method-startup-v1` now owns the sole build/run lane. It restarts the
+original entry using the frozen runtime, unchanged harness and existing native
+limits. Only the new entry/group and dispatch entry need compilation; previous
+objects are reused with hashes checked. It will compare all 29,244 previous
+handled API records. Its actual result is pending. No GTA frame, phone package,
+120 FPS, <=10% phone-use or five-hour heat result is being claimed. PDF pages 6/9
+and the first-original-scene-before-playable-Telegram-delivery gate still apply.
+Details: [original virtual-method investigation](JSNOW-VIRTUAL-DISPATCH.md).
+
+**14 November — reached routine passed; actual virtual-dispatch boundary investigated.**
+
+`gta-object-page-startup-v1` completed original-entry continuation in
+834.053386 seconds after a 246.280249-second host link. It passed the prior
+`0x140333fd0` routine and recorded 14,502,895,611 native-budget units and
+29,247 API dispatches: 18,322 additional units and 476 additional calls.
+All 28,768 previous handled API records compare. The new tail is independently
+checked against actual allocation/lock/pointer history: 77 balanced lock pairs,
+128 pointer encode/decode pairs, 64 heap-size queries and two multimedia-clock
+reads. Nine corrupted-record controls reject. Native bounds and the frozen
+runtime are unchanged; no original game/asset was modified or checkpoint used.
+
+The new status is `JN_PREPARED_CONTROL` (6), at caller `0x140001346`, targeting
+`0x1412e1978`; this is not another stale-byte stop. The original `FF 50 50`
+reads an eight-byte method pointer from `[RAX+0x50]`. Its emitted body uses an
+eight-byte checked read. The runtime rejects a target absent from the prepared
+entry graph before pushing a call frame. No import is missing and the trace is
+not truncated; the process did not reach its wall limit.
+
+`virtual-dispatch-target-investigation-v1.json` records the actual boundary.
+The target's first 1,096 current terminal bytes match a previously admitted
+capture window beginning at RVA `0x12e0dc0`. The target itself is absent from
+prepared operations and roots. Bounded decoding finds 46 reachable instructions,
+including a direct helper at `0x1412fecb4` and virtual calls through slots
+`+0x100` and `+0x50`. It appears to walk/delegate requests to game objects; no
+symbolic game-world purpose or callback result is inferred from that structure.
+The current terminal target capture is one copy, compared with existing admitted
+bytes; it is not described as a new paired capture. Correction after inspecting
+the complete terminal capture: although the small final vtable probe has only
+32 bytes, `terminalImageObservation.windows` also contains a 512-byte window at
+`0x141b4b9f0`. Its `+0x50` cell at `0x141b4ba40` contains
+`78 19 2e 41 01 00 00 00`, independently confirming target `0x1412e1978`.
+
+Next requirements, in order:
+
+1. Independently qualify this original method's branches, stack discipline and
+   bounded callback handoffs, then admit its exact matched target as a new root.
+   Keep unknown callees as explicit stops; never allow arbitrary guest targets.
+2. Establish the direct helper's live bytes/prepared coverage and actual virtual
+   callback targets/inputs as reached. The current evidence does not establish
+   those callback results. Do not invent responses to make initialization pass.
+3. Continue actual reached compatibility needs before the separate file/module/
+   graphics integration and first-original-scene gate. The seven nearby RVA
+   `0x338000` coverage candidates were not this run's actual next boundary.
+
+A three-second, read-only Mac startup sample is saved separately. It identifies
+code guards, stack handling and guest-memory lookup as optimization candidates;
+no checks were removed and it is not a phone/FPS/power measurement.
+
+This is genuine bounded startup compatibility progress, not completed game
+initialization, graphics, interactive GTA, a playable Telegram package or iPhone
+deployment. Max-settings 120 FPS, <=10% phone use and five-hour heat remain
+unqualified. The cleanup is documented in `Docs/HALLOW-CLEANUP-20261114.md`.
+PDF pages 6/9 still require the first original Mac scene before playable delivery.
+
+**14 November — disk recovered; reached field routine qualified and original-entry replay started.**
+
+The authorized cleanup raised available space from 0.38 GB to 2.85 GB during
+new preparation/build work. It removed 2,249 unbound Python bytecode caches and
+consolidated/compressed 705 generated files. Twenty-one bytecode files bound
+into historical receipts were restored exactly and hash-checked. The overlapping
+pass free-space totals are not additive. Games, assets, saves, Telegram sessions,
+source, raw receipts and signed products remain. Details and receipts:
+`Docs/HALLOW-CLEANUP-20261114.md`. The 60 GB request is a cleanup ceiling.
+
+Fresh `gta-object-page-code-v2` succeeds: 123,759 operations, 436 windows and
+274 stable groups. It replaces two original coverage stops within the matched
+page and adds eight operations without new roots or changed original bytes.
+`object-page-qualified-v1` checks the reached three-instruction/seven-byte routine
+against Intel and an independent model (4,096 cases and 13 rejected cases at
+sanitized O1/O3), all 123,774 dispatch probes and two separate ARM64 group compiles.
+That scope does not independently qualify every newly admitted instruction body.
+
+`gta-object-page-startup-v1` now owns the sole build/run lane. Three objects are
+newly compiled; 273 are reused with content bindings. The original entry,
+frozen runtime, permissions/byte guards and 18-billion/1,485-second/1,500-second/
+two-million-follow-up bounds are unchanged. No checkpoint is restored. Its
+actual execution outcome is pending. No GTA scene or playable phone package,
+120 FPS, <=10% phone-use or sustained-heat result has been produced. PDF pages
+6/9 and the original-scene-before-Telegram-publication gate remain in force.
+
+**14 November — combined original-entry continuation finished; next original page under preparation.**
+
+`gta-root-repaired-startup-v1` passed the qualified constructor/initializer repairs
+and stopped at the next live-byte coverage boundary, `0x140333fd0`. It recorded
+14,502,877,289 native-budget units and 28,771 API dispatches in 782.484229 seconds:
+5,340 additional units and 185 additional calls. All 28,583 previous handled API
+records compare. The new 185 records pass a separate allocation, pointer and lock
+history audit in `root-repaired-api-tail-qualified-v2`; 13 corrupted records reject.
+This is bounded startup progress, with no completed initialization or game frame.
+
+The next original routine clears one four-byte object field and returns its
+pointer (seven bytes, three instructions). The complete surrounding original
+4 KiB page at `0x140333000` matches both copies in the latest capture and both in
+the preceding byte-flags capture. Preparing that matched page should reduce
+repeated single-entry coverage stops while retaining explicit unsupported paths.
+Only the reached routine receives the independent Intel/owned-model comparison;
+page admission alone is not Windows-equivalence qualification of every new body.
+
+The first preparation attempt, `gta-object-page-code-v1`, ran out of disk while
+writing its manifest. It remains failed evidence and must not be used. The
+creator authorized cleanup of unwanted project material up to 60 GB. Regenerable
+Python caches are removed and duplicate generated artifacts consolidated or
+transparently compressed with hashes preserved. Game, account, save, source and
+raw evidence contents are retained. A fresh v2 preparation follows space recovery.
+
+Runtime semantics, original executable/assets, native execution bounds, original
+entry and access/stale-code guards remain unchanged. PDF pages 6/9 and the full
+pipeline checklist were rechecked. The first original Mac scene still precedes
+playable Telegram delivery. GTA graphics/gameplay, iPhone execution, max-settings
+120 FPS, <=10% device use and five-hour heat remain unverified; no USB GTA run is
+ready. Substantial file/module/graphics integration remains after startup.
+
+**14 November — parallel review found and prepared concrete startup/graphics dependencies.**
+
+Three scoped agents reviewed the continuation, original constructor table and
+first-scene path. Their work is now integrated under Codex's sole build/device
+ownership. No new original-entry replay has completed since the byte-flag run.
+
+- `captured-startup-qualified-v1` validates the broader candidate's source/capture
+  provenance, both sanitized dispatch routes and 127 ARM64 group compiles. It
+  retains 1,449 explicit unsupported operations and is not a whole-game oracle.
+- The caller of the reached constructor invokes an additional original 153-byte
+  companion at `0x140333f10`. Its 29 instructions plus the existing guarded
+  32-byte helper pass 512 Intel/independent-model cases and 19 rejections at
+  O1/O3 in `companion-object-qualified-v2`. The first fixture incorrectly expected
+  its internal `completed` accounting field to stay zero; the final scalar block
+  publishes one. The model now checks that actual contract without dropping
+  the full CPU-state comparison. Original game/runtime code was unchanged.
+- A supposedly uncaptured initializer at `0x1419ae000` is already present as an
+  admitted 3,072-byte section-tail fragment in three retained captures. Three
+  entry instructions were truncated by artificial preparation-window cuts.
+  `gta-captured-root-repairs-code-v2` admits that one matched root and repairs
+  exactly those three cuts: 123,751 operations, 437 windows, 273 groups. Its byte
+  union is unchanged. A first global rewindow also changed unrelated boundary
+  stops; that attempt is retained as failed and excluded. v2 isolates only the
+  three complete instructions and preserves other boundaries. Independent
+  Intel/model/routing checks are in progress before native replay.
+- `original-indexed-input-qualified-v1` validates descriptors for 987 original
+  bindings across 161 meshes, with 405 indexed decode cases and 36 rejection
+  controls. All original bytes stay intact; actual index ordering is compared.
+  It creates no GPU draw. Live ranges, instance state, shaders, constants,
+  resource bindings and the native Metal consumer remain unresolved.
+
+The independent first-scene review confirms substantial integration remains:
+this GTA startup harness has no graphics/file-provider composition, and the
+working Pong D3D path does not yet support GTA's indexed layouts/resources.
+These component results do not make GTA gameplay ready or establish its FPS,
+power or thermal behavior. PDF pages 6/9 and the original-scene gate remain.
+
+**14 November — reached constructor checked; broader captured startup intake in qualification.**
+
+The completed `gta-byte-flags-startup-v1` original-entry run passed the flag
+setter and reached `0x140333e70` in 834.309075 seconds. It records
+14,502,871,949 native-budget units, 28,586 API dispatches and 28,583 handled
+records: 21,063 more units and 462 more calls. All 28,121 prior records compare.
+The separate tail audit checks 66 balanced lock pairs, 132 pointer encode/decode
+pairs and 66 heap-size results against actual allocation history; nine altered
+records reject. No original GTA scene or graphics initialization was produced.
+
+The reached address contains an original 159-byte object constructor. Its two
+existing guarded helper bodies add 44 bytes; none is replaced with a stub.
+`large-object-qualified-v1` compares 512 complete original Intel/owned-model
+cases at sanitized O1/O3, including every object/stack byte, relative-address
+handling, registers and flags; 19 access/code/budget cases reject. Routing and
+partial ARM64 compilation pass. The first broad qualification preflight assumed
+all old image instructions use captured-byte guards; original-image guards are
+also valid. That checker assumption was corrected before any native continuation.
+No runtime guard or original instruction was changed by that correction.
+
+`gta-all-captured-initializers-code-v2` prepares 3,836 additional entries from
+matching retained constructor-table/code captures. One uncaptured target remains
+deferred, and three new entry decodes remain explicit unsupported stops. A first
+preparer attempt retained an insufficient four-byte provenance prefix for four
+cross-page instructions; v2 verifies the full instruction prefix across both
+captured pages. The original bytes and decoder were not changed. The isolated
+opt-in static preparation cap is 131,072; default and native bounds stay intact.
+
+`gta-captured-startup-code-v1` combines those entries with the checked reached
+constructor: 123,697 operations, 433 windows and 271 groups. Existing supported
+semantics and source bodies stay intact; it retains explicit unsupported paths.
+Its provenance/routing/ARM64 compilation checks are running in the sole build
+lane. This preparation is not an execution result, a Windows-equivalence proof,
+a completed GTA bake or a playable package. It is intended to reduce serial
+single-entry preparation without inventing game behavior.
+
+PDF pages 6/9 and the current pipeline checklist were rechecked. The first
+original scene still precedes private playable Telegram delivery; GTA iPhone
+play, 120 FPS, <=10% device use and five-hour heat remain unqualified. No phone
+operation is ready. Completed generated sources were shared/compressed with
+content hashes preserved to reclaim space; game/account data were untouched.
+
+The creator explicitly requested parallel agents for faster progress. After
+three read-only reviews, Codex assigned isolated source work: companion-object
+inspection/preparation/qualification sources; a parameterized captured-root/window
+repair preparer; and an original indexed vertex-input Python adapter/checker.
+Each agent may edit only its named new files and evidence, without shared runtime
+changes. Only the small indexed-input Python check may run independently; no
+agent may compile, run the game or operate the iPhone. Codex retains integration
+and the sole build/iPhone lanes. These tasks are dependencies, not gameplay.
+
+**14 November — object-reset wrapper passed; low-byte setter qualified.**
+
+`gta-object-clear-startup-v1` reached `0x1412a94c0` in 716.613343 seconds with
+14,502,850,886 native-budget units, 28,124 dispatches and 28,121 handled records.
+It passed the checked object reset and advanced 9,903 units/266 calls. All
+27,855 prior records compare. Its 38 lock enter/leave pairs, 76 pointer encode/
+decode pairs and 38 heap-size queries pass the separate tail audit; nine
+corrupted-evidence controls reject. No actual game frame was produced.
+
+The next original routine contains seven instructions/25 bytes: clear/set
+object flags, modify only R8B and store the original XMM1 low float bits. All
+upper R8 bits and other XMM state remain intact. `byte-flags-qualified-v1`
+compares 65,536 original Intel/owned-model cases at sanitized O1/O3, 14 rejected
+access/code/budget cases, all 60,077 routes and a separate ARM64 group compile.
+The logical operation's undefined AF is excluded from its flag assertion;
+defined arithmetic flags and preserved control bits remain checked.
+
+`gta-byte-flags-startup-v1` owns the sole build/run lane with unchanged original
+entry, runtime, harness and native bounds. No guest checkpoint or skipped
+original instruction is used. Its actual next stop is pending. First original
+scene, playable Telegram package, GTA on iPhone, 120 FPS, <=10% device use and
+five-hour heat remain unqualified. Pages 6/9 and the current checklist govern.
+
+The read-only constructor coverage assessment finds 8,062 table slots (one
+NULL), 4,224 prepared entry instructions and 3,837 missing entries. Of those,
+3,836 target pages match two retained captures; one target page is missing.
+These are code-coverage counts, not an overall game completion percentage.
+No additional roots or compiler/native limits were changed by this inspection.
+
+**14 November — six-record initializer passed; checked pointer cleanup qualified.**
+
+`gta-six-record-startup-v1` passed the original six-record initializer and reached
+`0x140396ef8` in 735.496468 seconds. It recorded 14,502,840,983 native-budget
+units, 27,858 dispatches and 27,855 handled API records: 10,825 more units and
+189 more calls, with all 27,666 earlier records compared. The new calls are 27
+balanced lock enter/leave pairs, 54 pointer encode/decode pairs and 27 heap-size
+queries. Their separate audit passes and rejects nine corrupted-evidence cases.
+
+The reached wrapper and connected helper (107 bytes/33 instructions) inspect
+object pointers, optionally mark a referenced object, and clear fields. Actual
+pointer inputs are not all captured, so NULL is not assumed. The remaining
+external cleanup callee retains a real explicit stop. `object-clear-qualified-v1`
+checks 256 full original Intel/owned-model cases including pointer aliases,
+32 bounded external handoffs, 16 rejected access/alignment/code/budget cases,
+all 60,071 routes and separate ARM64 compilation at sanitized O1/O3. The final
+aligned SIMD write still rejects unaligned destinations. No API result is faked.
+
+`gta-object-clear-startup-v1` now owns the sole build/run lane. It reuses the
+unchanged runtime/harness and original entry, bytes, access/code guards and native
+limits, without a guest checkpoint. Actual continuation remains pending. This
+is startup compatibility, not completed initialization, GTA graphics, a playable
+Telegram package, GTA on iPhone or performance/thermal qualification. The PDF's
+first original Mac scene is still required before prepared package publication.
+
+**14 November — nine-record reset passed; next six-record routine qualified.**
+
+The completed `gta-array-reset-startup-v1` original-entry run reached
+14,502,830,158 native-budget units, 27,669 API dispatches and 27,666 handled
+records in 759.057332 seconds. It passed the connected reset and continued by
+737 units/14 calls. All 27,652 earlier records compare. The 14 new calls are
+separately checked against real lock/pointer/allocation history; nine corrupted
+evidence controls reject. No original executable, asset, runtime semantics,
+permissions, stale-code guard or native execution bound was changed.
+
+The next actual coverage stop is `0x14046d668`: a 64-byte/17-instruction routine
+that initializes six records from a four-byte inherited stack value and clears
+other fields. The value is read from the game's actual stack, never substituted
+with zero or an invented default. `six-record-qualified-v1` compares 256 complete
+cases against both original Intel instructions and an independent memory model
+at sanitized O1/O3, including unusual float bit patterns, adjacent bytes,
+register/XMM state and unchanged stack contents. Fourteen denied-access/code/
+budget cases reject; all 60,039 routes and partial ARM64 compilation pass.
+
+`gta-six-record-startup-v1` now owns the sole build/run lane and restarts original
+entry using unchanged runtime, harness and native limits. It restores no guest
+checkpoint and skips no original instruction. This remains startup work. Game
+initialization, first original scene, private playable Telegram delivery, GTA on
+iPhone, max-settings 120 FPS, <=10% whole-phone usage and five-hour heat are not
+qualified. The user reconfirmed correctness and the complete experience take
+priority over shortcuts. PDF pages 6/9 and the first-scene gate remain in force.
+
+**14 November — connected nine-record reset prepared; original-entry run active.**
+
+Rechecked the PDF's native-runtime and first-scene gates (pages 6/9) and the
+current full-pipeline checklist. `gta-array-reset-code-v1` batches the actual
+reached routine at `0x14046d460`, its per-record helper and the original shared
+helper at `0x14019f234`: 352 bytes/101 instructions. The shared helper's paired
+bytes come from an earlier capture of the same unchanged executable; they are
+not evidence of its current live version. All instruction-byte/access/budget
+checks remain. Input-dependent cleanup/allocation calls retain real handoffs;
+no callee result is invented.
+
+`array-reset-qualified-v2` matches 128 full nine-record closed cases against both
+original Intel code and an independent memory model at sanitized O1/O3. It also
+checks 64 external handoffs, 15 rejected cases, all 60,023 routes and separate
+partial ARM64 compilation. v1 retains a fixture-only inline-assembly constraint
+error; the constraint was corrected without suppressing diagnostics. Runtime
+semantics and original assets remain unchanged.
+
+`word-mask-api-tail-qualified-v1` qualifies all 178 retained new calls, including
+four real critical-section initializations and four multimedia ticks; 16 altered
+evidence controls reject. `gta-array-reset-startup-v1` now owns the sole build/run
+lane, using original entry and unchanged native bounds with no checkpoint. The
+next actual startup boundary is pending. No game-ready GTA package, GTA graphics,
+iPhone gameplay or requested performance/thermal result follows.
+
+**Current readiness — GTA gameplay has not been delivered.**
+
+The latest completed original-entry run is `gta-byte-flags-startup-v1`. It
+passes the flag setter, compares all 28,121 earlier API records and adds 462
+separately audited calls. It stops at `0x140333e70`. The reached and companion
+constructors, captured initializer batch and narrow boundary repairs are now
+qualified within their stated scopes. `gta-root-repaired-startup-v1` is building
+and will restart original entry at unchanged native bounds; its result is pending.
+
+This remains an unfinished compatibility prototype. Complete initialization,
+GTA graphics, original interactive gameplay, a playable Telegram package and
+GTA on iPhone remain unverified. Max-settings 120 FPS, <=10% whole-phone usage
+and five-hour thermal stability have no supporting GTA result. Startup checks
+establish neither an imminent release nor a delivery date. No USB GTA gameplay
+test is ready. Older dated entries below are historical observations, not
+current lane status.
+
+**14 November — actual TLS routine passes; original flag helper qualified and replaying.**
+
+`gta-tls-slot-startup-v1` finished in 702.459690 seconds with 14,502,798,197
+native-budget units, 27,477 API dispatches and 27,474 handled records. It
+advanced 33,334 units and 174 calls. All 27,300 earlier API records compare.
+The real thread-local reads passed using existing guest state; no replacement
+TLS value or new runtime API was supplied. Original entry, bytes, permissions,
+stale-code checks and native bounds remain intact. This is startup progress,
+not a scene, graphics initialization or GTA phone run.
+
+`tls-slot-api-tail-qualified-v1` checks all 174 new calls: 36 balanced lock
+enters/leaves, 40 pointer encodes/decodes, 20 heap-size results matching actual
+allocation history, and two `timeGetTime` calls. The retained clock returns a
+zero-extended DWORD, has no arguments/output buffer, and preserves the service's
+last-error state. Six retained multimedia ticks are ordered with 32-bit wrap
+allowed; equal ticks are valid. Thirteen corrupted-evidence cases reject, and
+owned changed-secret/unused-input/valid-wrap cases pass. No new API is implemented.
+
+The next actual coverage stop is `0x140efa30c`. Its complete ten original bytes
+are three instructions: set EAX to `0x0000ff7e`, AND the word at object+98 with
+AX, and return. Bits 0/7 are cleared; the rest of that 16-bit field is preserved.
+The actual field is zero, so an unchanged field on this input would not itself
+be an independent write witness. `gta-word-mask-code-v1` admits only those ten
+paired bytes, retaining old supported bodies, assets, roots and runtime.
+
+`word-mask-qualified-v3` passes at O1/O3 with ASan/UBSan: 256 complete original
+Intel comparisons cover mask values, flags, unaligned fields, neighboring bytes,
+registers and stack return; 12 invalid access/code/budget cases reject. All
+59,924 routing checks and the separate partial ARM64 group compile pass.
+The first two attempts retain fixture-only extraction/denial-model failures:
+a tiny inline group had no helper-body marker, and the denial callback allowed
+a writable pointer despite denied reads. Both fixture issues were corrected;
+no runtime behavior or compiler warning was suppressed.
+
+`gta-word-mask-startup-v1` now owns the sole lane and restarts original entry.
+The combined comparator passes preflight against all 27,474 established records.
+Native 18-billion-unit/1,485-second/1,500-second/two-million-follow-up bounds
+remain unchanged. The 900-second allowance is compilation/linking only.
+Its actual next stop is pending. No phone connection is needed for this stage.
+
+Startup completion, first original scene, private playable Telegram package,
+iPhone GTA, 120 FPS, <=10% whole-phone use and five-hour heat remain unqualified.
+PDF pages 6/9 and the first-scene-before-upload gate still govern the work.
+
+**14 November — original cleanup passes; TLS-slot routine qualified and replaying.**
+
+`gta-cleanup-wrapper-startup-v1` finished in 1,409.056997 seconds, within the
+unchanged native bounds. It reached 14,502,764,863 native-budget units, 27,303
+API dispatches and 27,300 handled records: an increase of 4,769 units and 266
+calls. All 27,034 earlier records compare. Original entry, executable/assets,
+runtime, live-byte checks and safety limits remained intact. No interpreter,
+checkpoint, skipped guest instruction or game frame was used/produced.
+
+`cleanup-wrapper-api-tail-qualified-v1` checks all 266 new records: 40 balanced
+lock enters/leaves, 74 pointer encodes/decodes, 37 heap-size queries matching the
+actual allocation history, and one lock initialization with spin count 1,000.
+Twelve altered-evidence cases reject, including lock bytes/result, pointer
+encoding, heap size/flags and stack-slot addresses. No new API was implemented.
+
+The next actual stop is `0x1402bad58`. Its paired 129 bytes contain 35
+instructions: read the module TLS index at `0x142f75b60`, get the guest TLS
+array through `GS:[0x58]`, read the module block's offset `0x190`, and process
+three object slots. A NULL context clears a slot; a non-NULL context and slot
+call the real `0x1412eb86c` fixup and add its result. The actual three slots at
+`0x141fdc1b8` are zero, so successful TLS reads cannot reach that external call
+on these inputs. Actual TLS index/array/block values were not captured; do not
+assume them, inject replacements or suppress an access failure. The optional
+fixup's live code is missing, so its explicit coverage stop remains intact.
+
+`gta-tls-slot-code-v1` adds only the 129 paired bytes, preserving earlier
+supported code/assets/runtime: 59,907 operations, 425 windows and 1,505,880
+captured bytes. `tls-slot-qualified-v2` passes at O1/O3 with ASan/UBSan: 128
+complete owned-model loop cases, 128 original Intel iteration-slice cases,
+96 bounded non-NULL fixup handoffs and 15 access/code/budget rejection cases.
+All 59,922 routing checks and the separate ARM64 group compilation pass.
+The Intel oracle covers only the original 34-byte unsegmented iteration slice,
+with a fixture return at its boundary; it is not a full-routine Intel/Windows
+oracle. No host GS base or original game byte is changed. The v1 fixture's
+unused dispatch label was removed with warnings still fatal; its failure remains.
+
+`gta-tls-slot-startup-v1` owns the sole build/run lane and restarts original
+entry using the same native bounds. Its comparison composes the established
+27,034-record checks and the new 266-record audit. The cache selector now uses
+the actual cleanup parent manifest. Only the compile/link timeout is 900 seconds,
+justified by the prior 527.905455-second link and recorded active ThinLTO work;
+the 18-billion-unit, 1,485-second native, 1,500-second process and two-million
+follow-up limits are unchanged. The next actual result is pending.
+
+Startup completion, first original scene, private playable Telegram delivery,
+iPhone GTA, 120 FPS, <=10% whole-phone use and five-hour thermals remain open.
+PDF pages 6/9 and first-scene-before-upload remain the path. USB is not needed yet.
+
+**14 November — original reset verified; cleanup wrapper qualified, replay in progress.**
+
+`gta-inactive-reset-startup-v1` finished in 632.221449 seconds with
+14,502,760,094 native-budget units, 27,037 API dispatches and 27,034 handled
+records. It advanced 45 units and no API calls. All 27,034 earlier API records
+compare. Original entry, byte guards, runtime and execution limits stayed intact.
+The next coverage stop is `0x14019f314`; no game frame was produced.
+
+`inactive-reset-path-audit-v1.json` checks the exact 45-instruction path through
+the reset, tail and retained callers against actual registers, flags, XMM state,
+selected stack writes and 108 observed object bytes. Retained stack return tokens
+establish both caller continuations. The observed NULL pointer and inactive tag
+establish the two selected branches. The instruction count equals the measured
+increase; the caller's two `0.5` values also match. Nine audit regressions pass,
+including rejection of altered counts, state, code and return tokens. This is a
+bounded consistency check, not a complete Windows oracle.
+
+The reached 93-byte cleanup wrapper clears object and home-space fields,
+conditionally calls `0x14056a3fc`, invokes the qualified reset and calls the
+existing free routine. Its observed object has NULL pointers at offsets 0/80,
+a zero optional index at 68 and tag `0xffffffff` at 52. Its precise game-specific
+purpose remains unknown. The optional nonzero-index callee lacks a live code
+capture; it retains an explicit stop, with no invented return.
+
+`gta-cleanup-wrapper-code-v1` admits only those 93 matched original bytes:
+59,873 operations, 424 windows and 1,505,751 captured bytes. Earlier supported
+bodies, assets, runtime and entry roots remain intact. At each of O1/O3 with
+ASan/UBSan, `cleanup-wrapper-qualified-v1` passes 128 complete NULL-branch cases
+against original Intel instructions, 128 bounded handoff cases and 15 rejected
+access/code/budget cases. The complete fixture includes the inherited reset/tail
+and original NULL-free path. All 59,888 routing checks and the separate partial
+ARM64 group compilation pass. Unknown callees are neither executed nor given
+synthetic results. This qualification is not the actual GTA continuation.
+
+`gta-cleanup-wrapper-startup-v1` owns the sole run lane. Its host link finished
+in 527.905455 seconds, and original entry is running without a guest checkpoint
+or changed native bounds. The next actual stop is pending. The separate
+`cleanup-wrapper-cache-binding-v1.json` checks all 137 reused object inputs
+against the actual parent sources/assets and object hashes. The inherited cache
+selector rebuilt one unchanged group conservatively; no reused input mismatch
+was found. Cache modes are mixed: 27 bitcode and 114 native objects in this link.
+The recorded link sample shows ThinLTO optimization/code generation. Do not
+change the sealed active script during this run.
+
+Startup completion, the first original scene, private playable GTA delivery
+through Telegram, iPhone GTA, 120 FPS, <=10% whole-phone usage and five-hour
+thermal qualification remain open. PDF pages 6/9 and first-scene-before-upload
+continue to govern this work. No iPhone connection is needed for this stage.
+
+**14 November — inactive reset and tail qualified; original-entry replay building.**
+
+`gta-inactive-reset-code-v1` has59,845operations/424windows/1,505,658captured
+bytes, adding only the two paired spans(157bytes) at0x14019f374and0x14019f6e0.
+Forty-three selected instructions cover the observed NULL/inactive path;
+three new external placeholders remain explicit code-window stops. Existing
+supported operations, scalar bodies, assets, entry roots and runtime stay intact.
+
+`inactive-reset-qualified-v2` passes O1/O3 ASan/UBSan:128complete closed reset/
+tail cases match exact original Intel instructions,48external handoffs keep real
+arguments/return tokens without executing or returning from unknown callees,
+and12invalid access/code/budget cases reject. All59,860dispatch checks and the
+partial ARM64group compile pass. The earlier v1 fixture had a duplicate stack
+callback and one unused handoff label; both were corrected with warnings still
+fatal. Frozen runtime header identities match the qualification's headers.
+
+`gta-inactive-reset-startup-v1` owns the sole build/run lane. Its comparison uses
+the established27,027-record checks plus the separately qualified seven-call
+registration tail, covering27,034records without loading the recursive history.
+It restarts original entry, restores no guest checkpoint, reuses the qualified
+backend and retains every native bound. An initial preflight caught the older
+read-only capture proof's27,027-record scope being mislabeled27,034; that check
+was corrected before creating output or compiling/running the game. The actual
+next boundary is pending. No scene, playable GTA package, phone gameplay,120FPS,
+10%phone-usage or sustained-heat milestone is complete.
+
+**14 November — actual scalar routines pass; next original object reset identified.**
+
+`gta-scalar-setting-startup-v1` completes in702.265477seconds with
+14,502,760,049native-budget units/27,037dispatches/27,034handled records.
+This advances165units/7dispatches from the previous original stop, with all
+27,027earlier API records compared. `scalar-setting-api-tail-qualified-v1`
+audits the seven new calls: one balanced lock enter/leave, two pointer decodes,
+two encodes and one HeapSize matching the actual4KiB allocation history.
+No new Windows API implementation, skipped instruction, restored checkpoint,
+original-file patch or execution-limit change was used. The sole lane is released.
+
+`scalar-setting-stop-inspection-v1.json` retains the next CODE_CHANGED boundary
+at0x14019f374. Its paired code shows a97-byte reset that tail-jumps into a
+60-byte helper at0x14019f6e0(43instructions across both). The current object at
+0x141fde370has aNULLfirst pointer and tag0xffffffffat+52. On these actual inputs,
+the code skips its external cleanup/conditional calls, fills sentinel fields
+(including-10.0and-1.0bit patterns), sets the tag to-1and returns. Non-NULL/tag1
+paths have real external callees; their return behavior is not established and
+must remain bounded handoffs until qualified. This makes exact reset/tail
+coverage the next justified implementation, with an independent Intel oracle
+for closed paths and guard/access/unknown-target rejection checks.
+
+The earlier read-only capture also has a separate full snapshot comparison:
+37representative register/flag/XMM/IPstates compare;509readable windows match
+exactly. Remaining changed words are tied to actual recorded clock outputs or
+the original clock/ID/stack-derived cookie; no raw data was rewritten. This is
+not a whole-Windows oracle or a game/performance result.
+
+Original GTA startup is still incomplete. No original scene/frame, playable
+GTA Telegram package, iPhone GTA,120FPS,<=10% phone usage or five-hour heat
+qualification has been produced. PDF pages6/9 and the original first-scene
+before private playable upload gate remain the selected path.
+
+**14 November, 12:16 IST — original scalar-setting wrapper qualified; fresh continuation building.**
+
+`gta-scalar-setting-code-v1` contains59,800operations/422windows/1,505,501captured
+bytes. Only184newly selected live bytes are added: the112-byte wrapper and
+72-byte scalar helper. Its conditional dispatch discovers41instructions from
+an already admitted page; every byte also matches the new paired capture.
+All previous supported operations/scalar bodies remain preserved; only the
+reached guard at0x14019f2a4is replaced. No original file, runtime or entry root
+changes. This preparation is not completed game initialization.
+
+`scalar-setting-qualified-v3` covers87original instructions. O1/O3 ASan/UBSan
+runs each pass64complete wrapper cases against exact original instruction
+bytes in a relocated private Intel test image,8bounded indirect handoffs and
+10explicit rejected cases. All59,815dispatch checks pass; ARM64group compilation
+also passes. Ordinary tag-zero returns execute the actual conditional routine;
+other targets remain handoffs and receive no invented return. The first two
+qualification attempts retain their fixture-only missing-stack-callback and
+pointer-arithmetic sanitizer failures. Those fixture errors were corrected;
+compiler warnings and sanitizers remain enabled. The two included runtime
+headers match the frozen replay runtime in a separate binding receipt.
+
+`gta-scalar-setting-startup-v1` now owns the sole lane:3translation objects
+rebuild,136reuse; the qualified non-LTO backend object is reused. The replay
+starts original entry, restores no guest checkpoint and retains18billion-unit/
+1485-second native/1500-second process/2million post-anchor limits. Its actual
+next boundary is pending. PDF first-scene-before-private-upload and all later
+GTA phone/120FPS/10%/five-hour-heat gates remain open.
+
+**14 November — next dependency capture validated; scalar-setting coverage in preparation.**
+
+`gta-object-dependencies-startup-v1` completed its original-entry execution in
+693.252516seconds at the unchanged14,502,759,884-unit stop. All five ranges
+have matching readable copies. `object-dependency-capture-validation-v1.json`
+compares all27,027API records, with final registers/flags/XMM unchanged. This
+adds observations, not execution coverage. The original raw receipt retains a
+reporting `StopIteration`: its older recursive checker expected the reused
+backend's historical compile command. That historical comparison attempt also
+exceeded a sensible memory footprint on this8GB Mac and was stopped. The new
+bounded comparator validates each actual record directly, allowing only checked
+process pointer encodings, clocks and explicitly unused ABI fields;11regression
+cases pass. No raw trace or old receipt was rewritten and no game replay was
+needed to correct the reporting step.
+
+The paired inputs are1.0and0.1and five zero-valued64-bit template words.
+`object-dependency-investigation-v1.json` decodes the19-instruction first callee
+and41-instruction conditional callee. The first compares/updates a scalar and
+selects a shared minimum; the second may dispatch indirectly according to its
+object tag. Their game-specific purpose is not established. The old decoder's
+`allowed` flag is separate from current native-emitter support, so it cannot
+by itself prove an unsupported instruction. Nine inspector regressions cover
+calls, branches, loops, missing bytes and that distinction.
+
+Next admit only the actual112-byte wrapper and72-byte scalar helper, qualify
+finite-value calculations and original guard/access failures, then restart
+original entry at the same bounds. NaN/denormal/nondefault-MXCSR cases retain
+the existing explicit floating-point stops. No speculative API or callee return
+is supplied. Original startup, first scene, playable Telegram delivery, iPhone
+GTA,120FPS,<=10% phone usage and five-hour heat remain unqualified. PDF pages6/9
+remain the selected native baked-package path; no USB connection is needed yet.
+
+**14 November, 11:33 IST — paired dependency reader qualified; original-entry capture building.**
+
+The five-range plan is implemented by `Scripts/jsnow_object_dependencies.py`.
+`object-dependencies-qualified-v1/receipt.json` records O1/O3 ASan/UBSan checks
+of the exact ten-read block, the existing reader's readable/denied cases and
+six rejected altered-copy records. The frozen runtime, permissions, original
+code and native limits are retained. All139 reused translation/backend object
+hashes were checked. `gta-object-dependencies-startup-v1` is rebuilding only the
+host capture consumer; its new original-entry capture and comparison are pending.
+No new game execution coverage or gameplay result is claimed from this reader.
+PDF pages6/9 and the first-original-scene-before-private-upload gate were rechecked.
+
+**14 November, 11:19 IST — real object-prefix handoff verified; next constructor dependencies remain unknown.**
+
+`gta-object-reset-startup-v2-awake-retry` is sealed: **14,502,759,884native-budget
+units /27,030API dispatches /27,027handled trace records**, with **all27,027prior
+records compared**. It advances **12units /0dispatches** beyond the vector run,
+in **890.105488seconds** of uninterrupted execution. It reuses the exact sealed
+host binary; no rebuild, guest checkpoint, skipped instruction, original-file
+patch or limit increase occurred. The earlier sleep-interrupted attempt remains
+a separate wall-bound receipt and supplies no new-coverage claim.
+
+Original GTA executes the109-byte routine's **first12instructions**, then reaches
+its real nested call at **`0x14019f2a4`**. RCX=`0x141fe5cc8`(object+24),RDX=0,
+RSP=`0x7000fed8`; nested return=`0x140433138`,saved RBX=`0x141fe5cb0`,outer return=
+`0x14042e738`. These match the independent bounded-handoff test. The observed
+256-byte object window is unchanged: the zeroed fields were already zero. That
+is consistent with the prefix, not an independent write witness or completed
+constructor. Its remaining17instructions have not run on this actual path.
+
+The next paired112-byte wrapper decodes to27instructions. It loads one of two
+scalar constants, calls`0x1401d45ac`, conditionally calls`0x1413047d0`according to
+returned AL, and copies five64-bit template values into the object. Neither
+callee is prepared. Only one live capture exists for the second; the first,
+both scalar inputs and40-byte template are absent from the retained views.
+No correct callee return or object behavior is established yet. No new Windows
+API implementation is justified by this stop.
+
+`object-reset-progress-boundary-investigation-v1.json` records the handoff,
+matched bytes, decoded references, snapshot limits and ranked requirements.
+`object-reset-next-dependency-plan-v1.json` specifies **five live ranges /two
+copies each /16,480bytes**, with unchanged-CPU and matching-copy checks. This
+capture plan is prepared; its collector is not yet implemented. Implementation
+of unknown game behavior stops here until that evidence is obtained.
+
+The read-only inspection commands pass on sealed results. Generated research
+files were transparently compressed across382files, reducing their recorded
+allocated blocks by549,634,048bytes; content SHA-256,modes and timestamps remain
+unchanged. Observed free space afterward is3,414,233,088bytes(affected also by
+system allocations). Original game and account files were not selected.
+
+This is narrow, genuine original-startup coverage progress. Startup is incomplete;
+complete initialization, graphics, original GTA frames, interactive or extended
+play, playable Telegram delivery, iPhone deployment,120FPS,<=10% phone usage and
+five-hour heat qualification remain open. PDF pages6/9 remain the governing
+first-scene-before-upload path. No iPhone connection is needed for the next
+read-only Mac dependency capture.
+
+
+**14 November, 10:51 IST — host sleep interrupts replay; reuse the sealed build.**
+
+`gta-object-reset-startup-v1` did not reach the new routine. It stopped at its
+unchanged wall limit during the earlier unpacking prefix:5,116,027,904budget units,
+25handled API records, resume`0x1431ff6a2`. Those25records are literally equal to
+the verified run's prefix. The Mac power log records sleep on battery, including
+a1,224-second maintenance-sleep interval and a later LidOpen wake. The401.197260
+Python-monotonic elapsed value is not a comparable uninterrupted startup timing.
+`object-reset-host-sleep-v1.json` retains the power rows and prefix comparison.
+No new object-reset execution or regression is claimed from this interrupted run.
+
+`retry_jsnow_object_reset.py` verifies and reuses the sealed host binary, source,
+backend object, prepared manifest and existing qualifications. The fresh retry
+restarts original entry and restores no guest state, with no recompilation or
+execution-limit changes. Its raw command list contains only the fresh execution;
+a separate bound build-provenance file and disclosed comparison view retain the
+previous compile commands as provenance, never as newly executed work.
+`gta-object-reset-startup-v2-awake-retry` is pending. Keep the Mac lid open during
+this run; an iPhone connection is still not required. No gameplay,120FPS,<=10%
+phone-usage or long-session heat milestone has been achieved.
+
+
+**14 November, 10:09 IST — object-reset coverage qualified; original-entry replay.**
+
+`gta-object-reset-code-v2` adds only the paired109-byte routine, with29new
+operation records,420windows/1,505,317captured bytes and136dispatch groups.
+Original assets, earlier scalar bodies, roots, runtime and instruction semantics
+stay unchanged. v1preserves a rejected old guard assertion; it is not a usable
+preparation. `object-reset-qualified-v2` checks59,729routes and128closed-branch
+Intel cases,32bounded real-callee handoffs and12rejected behavior cases at each
+ofO1/O3 with ASan/UBSan. Ten altered-preparation controls are rejected, and ARM64
+compilation passes. The first qualifier retained an explicit scope assertion
+failure: its isolated wrapper needed an entry-stop label for the newly grouped
+callee. The v2fixture supplies only that bounded stop. Actual prepared code still
+retains its live guard/unsupported boundary; no callee is replaced or returned from.
+
+`object-reset-api-tail-qualified-v1` checks the45new recorded calls and12altered
+controls, retaining actual heap history, pointer encoding and ordered counters.
+`gta-object-reset-startup-v1` now restarts original entry with this coverage. Its
+comparison requires all27,027earlier recorded calls; that original replay is
+still pending. The same18-billion/1485-second/1500-second limits, observer,
+registry backend, separateO3backend object mode and byte permissions remain.
+PDF pages6/9 were rechecked directly. This remains first-scene preparation,
+with no original GTA frame, playable Telegram package, phone/FPS/thermal result.
+
+
+**14 November, 09:59 IST — original GTA passes the vector stop; next object routine identified.**
+
+`gta-unpack-high-startup-v1` is sealed: **14,502,759,872 native-budget units,
+27,030 API dispatches and 27,027 handled trace records**, in **669.326685 seconds**
+of native execution. Its comparison retains **all 26,982 prior API records**.
+It advances 6,493 units and 45 dispatches beyond the prior registry run, with the
+same runtime, original entry, observer, memory permissions, byte guards and
+18-billion/1485-second/1500-second limits. The host link took 224.891434 seconds;
+three translation objects were built and 134 reused. No new import failure,
+truncated trace or execution-wall stop is reported.
+
+The actual next stop is CODE_CHANGED10 at **`0x140433110`**. The old preparation
+explicitly required a live code window there; original execution reaches paired,
+identical captured bytes beginning `40534883ec20`, rather than its old placeholder.
+The existing guarded call at `0x14042e733` targets this address, and the retained
+stack return is exactly `0x14042e738`. This is a real next coverage requirement,
+not a reason to disable stale-byte checks or patch the executable.
+
+The exact 109-byte routine decodes to 29 instructions. It clears object fields
+and sets sentinel values; the full object type is unknown. With observed DL=1,
+it takes a conditional nested call from `0x140433133` to `0x14019f2a4`, passing
+object+24 and zero as its first two arguments. That callee is not prepared and
+its live bytes have not been independently captured. No implementation or
+successful return will be invented for it. The new 45-call tail comprises six
+each of lock-enter/leave/HeapSize, twelve each of EncodePointer/DecodePointer,
+and three performance-counter calls; all are handled. Its independent signature
+check precedes the next replay.
+
+Next: admit only the paired routine bytes, preserve all earlier operation bodies
+and original guards, qualify the closed DL=0 path against Intel and the actual
+DL!=0 handoff, then restart original entry. Investigate the callee when actually
+reached. The static matrix-store interpretation remains an inference, not a
+rendering result. This is genuine narrow startup compatibility progress; complete
+initialization, graphics, original GTA frames, playable Telegram delivery, phone
+play, 120 FPS, <=10% phone usage and long-session heat remain unqualified.
+No iPhone connection is needed for these preparation steps.
+
+
+**14 November, 09:35 IST — reached vector instruction qualified; fresh GTA replay.**
+
+The `UNPCKHPS xmm1,xmm3` stop now has an original offline implementation in
+`Scripts/jsnow_unpack_high.py`. It interleaves the two high 32-bit lanes from
+both registers through a temporary, including source/destination aliasing.
+`unpack-high-qualified-v1` passes 5,120 state cases and 640 alias cases at each
+of O1/O3 against Intel instructions, with ASan/UBSan, flag/MXCSR and unrelated
+state preservation. All 64 unprefixed low-register forms qualify; memory,
+extended-register and unsupported prefixes remain rejected or retain their
+previous behavior. ARM64 compilation passes; this is not a phone run.
+
+`gta-unpack-high-code-v2` replaces exactly one previously unsupported original
+instruction and adds 38 captured successor instructions. It preserves 59,646
+other operation records, 44,621 scalar bodies, 133 prior groups, original assets,
+419 captured windows and all entry roots. The preparation qualifier checks
+59,700 routes at O1/O3, retained core guards and ten altered-evidence rejections.
+`unpack-high-api-tail-qualified-v1` checks the next 317 successful API records,
+including the observed HeapReAlloc signature, returned range and allocation
+history, with 13 altered-record rejections. It does not establish unobserved
+copied memory contents or whole-Windows equivalence.
+
+The first preparation attempt hit insufficient disk space and remains an
+INCOMPLETE receipt. Only its zero-byte incomplete image was removed. Transparent
+APFS compression then reclaimed 3,834,814,464 allocated bytes from generated code,
+receipts, observations and binaries, with unchanged logical SHA-256 and modes;
+original game/account data were preserved. Ledgers are in
+`Reports/local/jsnow-storage-compression-20261113/unpack-high-space-recovery-v*.json`.
+The fresh preparation completed without changing the implementation.
+
+`gta-unpack-high-startup-v1` restarts original entry, retaining the qualified
+registry backend and its separate O3 object mode. Only changed translation units
+are rebuilt. The existing 18-billion budget, 1485-second native/1500-second
+process limits, byte guards, guest permissions and observer remain unchanged.
+Its comparison must retain all 26,982 earlier API records; its outcome is still
+pending. PDF pages 6/9 and the full-pipeline checklist were rechecked.
+
+This repairs an actual startup dependency toward the PDF's original first-scene
+smoke gate. Game initialization, graphics, gameplay, private playable Telegram
+package, iPhone deployment, 120 FPS, <=10% usage and five-hour heat qualification
+remain unverified. No USB connection is required for this replay.
+
+
+**14 November, 01:37 IST — GTA passes65thlock; next actual boundary is UNPCKHPS.**
+
+`gta-critical-registry-startup-v2-separate-object` is sealed with the growable
+registry: **14,502,753,379native-budget units /26,985API dispatches /26,982handled
+records**, in **764.456443seconds**. All **26,665earlier successful records** compare,
+and call26,666(the former65thlock failure) now returns1 with the actual40-byte
+initialized object. It advances8,522units /316dispatches. This verifies the resource
+repair against original GTA startup, beyond the standalone fixtures. The private
+backend object compiled in14.985679seconds; the revised link completed in356.048604
+seconds. All136prepared translation objects were reused. Original files, memory
+permissions, stale-code checks, native limits and the read-only observer stay intact.
+
+The next actual stop is **UNSUPPORTED9 at`0x141364ebb`**, original bytes`0f15cb`:
+legacy `UNPCKHPS xmm1,xmm3`. The prepared manifest explicitly marks that instruction
+unsupported, with the matching byte guard. No missing import/library or execution
+wall/trace limit is reported; every recorded API before this stop is handled.
+This instruction interleaves the high32-bit lanes of two vector registers; the
+expected result uses original destination/source lanes2and3. It does not calculate
+a frame or establish graphics initialization. Its semantics were checked against
+[Intel's instruction reference](https://www.intel.com/content/dam/www/public/us/en/documents/manuals/64-ia-32-architectures-software-developer-vol-2b-manual.pdf).
+
+The next narrow offline-emitter addition preserves all earlier instructions and
+supports only unprefixed low-bank register forms. Memory/extended/prefixed forms
+retain prior behavior or an explicit stop. Independent Intel bit-pattern/alias,
+register/flag/MXCSR preservation, prefix rejection and ARM64 checks are running.
+Only the actually reached address will be admitted in the next preparation.
+The live code window is already captured; no guest byte or runtime API is patched.
+PDF pages6/9 were rechecked before this change.
+
+Startup remains incomplete. No original GTA frame, playable package, prepared
+Telegram delivery, iPhone gameplay,120FPS,<=10% phone usage or five-hour thermal
+qualification has been demonstrated. This remains work toward the first-scene
+smoke gate; no iPhone connection is required for this instruction implementation.
+
+
+**14 November, 01:08 IST — host ThinLTO timeout retained; qualified separate-object retry.**
+
+The v1registry continuation did **not** execute GTA: the host link exceeded its
+600-second build deadline. Its receipt remains INCOMPLETE, and its orphaned owned
+linker was stopped. The Mac reported CPU speed limits22–38percent during this
+period, while AC power stayed connected; it reported no thermal-warning level.
+This is a host-build problem, not a GTA startup or phone thermal result. The brief
+parent hold/resume is recorded separately; no native game process ran during it,
+and neither the build deadline nor native limits were extended.
+
+`critical-registry-object-qualified-v1` checks the unchanged candidate as a
+separate O3 non-LTO backend object, with public interfaces and actual SDK-built
+code. Its193-lock initialization/recursion/ownership/deletion lifecycle completes;
+the default profile still rejects the unconfigured spin API, with zero interpreted
+instructions. ASan/UBSan pass. The earlier O1/O3 growth/OOM/cleanup proof and ARM64
+compilation remain valid; the new check specifically verifies separate-object ABI
+and linkage. No runtime source or game behavior was changed for this build repair.
+
+`gta-critical-registry-startup-v2-separate-object` is the fresh retry. It reuses
+all136prepared objects, compiles only the changed backend separately atO3without
+ThinLTO, and links the remaining inherited inputs normally. Exact backend object,
+source and qualification hashes are bound. The existing600-second host-link,
+18-billion native-budget /1485-second native /1500-second process bounds remain.
+A disclosed earlier-runtime source-metadata view preserves the old comparison;
+actual new guest state, API records and observations remain untouched.
+
+The65thGTA initialization and all26,665earlier successful records still require
+this actual replay/comparison. First GTA scene, private playable Telegram upload,
+iPhone gameplay,120FPS,<=10% phone usage and five-hour qualification remain open.
+PDF pages6/9 were rechecked before the retry; no phone connection is needed yet.
+
+
+**14 November, 00:48 IST — registry growth qualifies; original GTA replay starting.**
+
+`critical-registry-growth-design-v2` stages only the private critical-section
+registry change on the exact frozen backend used by the previous GTA run.
+The active repository backend is an earlier variant; the v1 preflight correctly
+rejected that mismatch. v2 preserves the frozen timer, semaphore and modern-lock
+extensions instead of silently dropping them. Active sources remain unchanged.
+Its modern registry starts with64inline records, doubles checked host metadata
+on demand, preserves records on allocation failure, reuses deleted entries and
+frees expanded storage at destruction. Default32-slot behavior stays unchanged.
+
+`critical-registry-growth-qualified-v1` passes O1/O3 ASan/UBSan with real
+Windows-SDK-built imported/resolved fixtures. Each optimization reproduces the
+old20-case/three-worker behavior, then passes24SDK cases through193initializations,
+three growth/reuse/cleanup cases, three injected allocation/access-failure atomicity
+cases, the unchanged32-slot default and two-session isolation. Ownership,
+recursion, real read-only memory errors and unsupported contention remain checked.
+The builtin export image is byte-identical. ARM64 backend compilation passes;
+no actual Windows OS or iPhone was run for this proof.
+
+`registry-capacity-api-tail-qualified-v1` validates the277additional successful
+API records, including36heap sizes against actual allocation history, with eleven
+altered-record rejections. The final65thinitialization remains explicitly failed
+in the old receipt; it is not relabeled. The next comparison requires all26,665
+successful earlier records to agree and requires that specific former failure to
+produce its real initialized40-byte object and nonzero result.
+
+`gta-critical-registry-startup-v1` restarts original entry with the qualified
+candidate and unchanged prepared code, observer, guards and native bounds. The
+compiled backend change is explicit. Earlier comparators receive a disclosed
+source-metadata view only; actual guest state/API records are never rewritten.
+The private growth source and its qualification are independently bound first.
+Execution and the next real startup boundary remain pending. No GTA frame,
+playable delivery, phone120FPS/<=10% usage or five-hour thermal result is claimed.
+
+
+**14 November, 00:37 IST — helper passes; real64-entry lock-registry limit reached.**
+
+`gta-indirect-helper-startup-v1` is sealed at14,502,744,857native-budget units /
+26,669API dispatches /26,666trace records, in794.547495seconds. It advances7,172units
+and278dispatches, comparing all26,388established records. The actual wrapper and
+its byte-string-hash callee are passed by original execution. This is additional
+startup progress, not graphics or completed initialization. The separate83-operation
+callee graph/byte-hash analysis is static evidence, not an independent whole-function
+Windows oracle; the256-byte lookup contents were not separately captured.
+
+The next boundary is **MEMORY2 at`0x1412ddda5`**, target`0x141fcc138`, during
+`InitializeCriticalSectionAndSpinCount`. The first64critical sections initialize;
+the65thlive object is readable/writable, distinct, and remains unchanged when the
+backend refuses it. Its final trace record is explicitly unhandled; no successful
+API call or game completion is claimed for that failure. The backend has a fixed
+64-entry modern registry. This is JSNOW's resource limit, not missing GTA code or
+a Windows64-lock rule. Microsoft's API contract was checked directly:
+[InitializeCriticalSectionAndSpinCount](https://learn.microsoft.com/en-us/windows/win32/api/synchapi/nf-synchapi-initializecriticalsectionandspincount).
+
+The smallest general repair being prepared is a growable per-session metadata
+registry with64inline entries, checked doubling when full, preserved live records,
+deleted-slot reuse, and explicit allocation-failure stopping. The legacy32-entry
+profile, single-virtual-processor spin behavior, ownership/recursion, guest40-byte
+records and unsupported contention remain unchanged. The candidate is staged
+separately; original game files and active runtime sources are untouched. It must
+pass real backend/SDK regression, failure-atomicity, cleanup and ARM64 checks before
+another original replay. Existing instruction/time bounds will remain unchanged.
+
+No GTA first scene, playable upload, iPhone gameplay,120FPS,<=10% phone usage or
+five-hour thermal result exists. The PDF and complete first-scene/package/phone
+checklist remain in force. This next requirement needs no iPhone connection.
+
+
+**14 November, 00:11 IST — exact indirect helper qualified; original replay starting.**
+
+`gta-indirect-helper-code-v1` adds only the reached23-byte wrapper:
+59,647 operations /134groups /419windows /1,505,208 captured bytes.
+Seven new operations are appended; the existing1302154coverage placeholder is
+replaced. No additional roots or speculative pages, runtime/API changes,
+permission relaxations or game patches are introduced. Prior supported scalar
+bodies and all other original group bodies are preserved.
+
+`indirect-helper-qualified-v3` passes O1/O3 ASan/UBSan: each checks59,662
+routes,64 original-Intel NULL-branch cases,32 bounded non-NULL handoffs and nine
+access/stale/budget/unsupported rejections. Ten altered-model controls reject;
+ARM64 compilation passes separately. The non-NULL checks stop at the real callee;
+they do not replace or qualify that callee. The first qualifier exposed a missing
+width assertion in its own mutation control. The second exposed an oracle setup
+error: ADD RSP's parity flag depends on the stack address. v3 maps the owned guest
+stack to the captured Intel entry address and retains the complete flag comparison;
+no runtime behavior or flags were weakened. Failed attempts remain recorded.
+
+`indirect-helper-api-tail-qualified-v1` audits all590new records:82heap-size
+results match the actual earlier allocation/resize history, pointer encoding
+relationships hold, critical-section events balance and both counters follow the
+prior trace. Thirteen altered-record controls reject; independent owned secret,
+clock-output and unused-register/stack variations remain acceptable. This checks
+retained API models and signatures; it is not a whole-Windows/game oracle.
+
+`gta-indirect-helper-startup-v1` restarts original entry, reuses the unchanged
+post-stop observer and existing native bounds, and compares all26,388earlier
+records. Its native execution and next boundary are pending. No GTA scene,
+playable prepared-package upload, iPhone result,120FPS,<=10% usage or five-hour
+thermal qualification has been achieved. PDF pages6/9 and the first-scene delivery
+gate remain in force.
+
+
+**14 November, 00:01 IST — next pool passes; indirect helper reached.**
+
+`gta-next-pool-init-startup-v1` is sealed at **14,502,737,685 native-budget
+units / 26,391 API dispatches / 26,388 handled records**, in **839.812091 seconds**.
+It advances **67,919 units and 590 calls** beyond the preceding constructor run;
+all **25,798** established records compare. The additional records comprise six
+critical-section initializations, 86 enters, 86 leaves, 164 pointer decodes,
+164 pointer encodes, 82 heap-size queries and two performance-counter reads.
+These new records are being audited before the next replay; handled calls alone
+are not an independent Windows oracle. Three translation objects were rebuilt
+and132 reused; native limits, original bytes and runtime/API semantics stay exact.
+
+The actual stop is **CODE_CHANGED10 at `0x141302154`**: a discovered target
+still lacks its matching live code window. Two post-stop views agree on the
+23-byte, eight-instruction null-checking wrapper. Its non-null branch zeros EDX
+and calls already-prepared `0x1412f167c`; its null branch returns zero.
+`next-pool-progress-boundary-investigation-v1.json` records the exact state.
+The stack return is `0x14194ef81`, but the preceding direct CALL targets the
+existing dispatcher `0x141304adc`, not this wrapper. The final registers agree
+with that dispatcher's indexed jump at`0x141304aed`. Its selected table slot
+`0x142c52950` was not independently captured; do not claim a full handoff oracle
+or invent a direct CALL. Preparing the already observed stop needs no new root
+or guessed target. Only the exact matched wrapper bytes are being admitted.
+
+This is genuine additional startup coverage, **not completed GTA initialization,
+a GTA frame, a playable package or an iPhone run**. The two-hour session window
+elapsed without achieving delivery/gameplay. PDF pages6/9 and the current full
+checklist were rechecked: the first original Mac scene is required before private
+prepared-package upload.120FPS,<=10% phone usage and five-hour thermal targets
+remain unverified. No phone connection is needed for this current code step.
+
+
+**13 November, 23:27 IST — next reached pool prepared/qualified; original replay linking.**
+
+`gta-next-pool-init-code-v1` contains59,640 operations /133 groups /418windows /
+1,505,185 captured bytes:116 additional discovered instructions, with only the
+actual old coverage stop at`0x1400deac8` replaced. No entry roots, original
+bytes, runtime/API semantics or observation limits change. Earlier supported
+scalar bodies and the remaining group ownership are preserved.
+
+`next-pool-init-qualified-v1` passes O1/O3 ASan/UBSan: each runs59,655 route
+cases,64 unchanged-Intel comparisons for the nine-instruction index loop,
+nine rejected memory/execute/stale-code/budget cases and ten altered-model
+controls. This is a closed-loop oracle with an owned Intel RET, not a whole
+TLS/constructor/Windows oracle. Separate ARM64 compilation passes. The three
+new critical-section records are qualified by the retained actual backend model
+and ten altered-record controls in`next-pool-api-tail-qualified-v1`.
+
+`gta-next-pool-init-startup-v1` is linking with three rebuilt and132reused
+translation objects. It restarts original entry, preserves the qualified read-only
+observer and runs the full inherited25,795-record comparison plus the three
+new signature comparisons. All execution, original-game/graphics initialization,
+playable delivery, iPhone and performance/thermal results remain pending this
+run and their separate actual evidence. No first-scene smoke or prepared GTA
+upload has happened. Mac charger/AC power remain observed; no phone work yet.
+
+
+**13 November, 23:22 IST — captured constructor chain passes; next pool reached.**
+
+`gta-code-band-startup-v1` reaches **14,502,669,766 native-budget units /
+25,801 API dispatches / 25,798 handled records** in **823.933830 seconds**:
+**+168,989 units / +3 calls** over the compact-pool boundary. All 25,795
+previous records compare. The original constructor/callback coverage is passed,
+not merely re-observed at the same stop. No instruction ceiling, deadline,
+runtime API, guest byte, memory permission or stale-code check was relaxed.
+Five translation objects were built and129 reused; link time275.751900seconds.
+The isolated Intel oracle still covers the four-instruction callback, not the
+whole constructor or a whole-Windows execution reference.
+
+The three new calls25796–25798 are `InitializeCriticalSectionAndSpinCount`
+at `0x1412ddda5`, with required arguments `(0x141f9a248,1000)`,
+`(0x141fa6ec0,1000)` and `(0x141fb3b38,1000)`. Each returns1 and writes the
+retained single-virtual-processor40-byte CS representation. Extra register/stack
+captures are not arguments to this two-argument API. `next-pool-api-tail-qualified-v1`
+checks those signatures, inputs/output bytes/error state and rejects ten changes;
+this audit introduces no API implementation or success-only stub.
+
+The next real stop is **CODE_CHANGED10 at `0x1400deac8`**, from original CALL
+`0x1400fb54c` (`e87735feff`), with return `0x1400fb551`. Final RCX is
+`0x141fb4380`, RSP `0x7000fee8`. Matching4KiB views contain a TLS-aware pool
+initializer, an existing callback/record-helper call and a nine-instruction
+256-entry index loop at`0x1400deb1c..0x1400deb41`. Its table starts at object+0xb022.
+The static anticipation matched the actual reached boundary; it was not forced.
+`code-band-progress-boundary-investigation-v1.json` retains exact state/calls.
+Preparation of this matched band is running; subsequent code must pass independent
+loop/guard checks and another original-entry replay before further progress claims.
+
+**GTA initialization and the first original scene remain incomplete.** This is
+Mac startup compatibility work, not a delivered GTA package or iPhone run.
+Graphics/gameplay, Telegram prepared delivery,120FPS,<=10% phone hardware usage
+and five-hour thermal qualification remain separate open milestones. The PDF's
+first-scene smoke gate, original game behavior and product flow are preserved.
+
+
+**13 November, 22:56 IST — paired constructor/dependency band prepared and qualified; fresh replay starting.**
+
+`gta-code-band-capture-v1` reproduces exactly 14,502,500,777 native-budget
+units / 25,798 API dispatches, stops again at `0x1400fa564`, and compares all
+25,795 earlier handled records. Native elapsed time is 747.025559 seconds.
+The read-only observer supplies 32 paired code pages and two paired dependency
+pages, with full CPU/result/session state unchanged. This is explicitly an
+observation-only result, with zero execution advance.
+
+`gta-code-band-code-v1` admits the matched 24 forward pages, the two referenced
+pages and one literal callback root at `0x4198`. The original reached routine
+passes that callback in R9 to the already-prepared iterator at `0x1778`;
+it also calls the original initializer at `0x14ea10`. Preparation now has
+59,524 operations / 132 groups / 396 windows / 1,411,505 captured bytes.
+All 44,396 earlier scalar bodies remain exact; only five old coverage stops
+and groups 27, 28 and 130 change, with one appended group. Runtime/API/instruction
+semantics and original bytes are unchanged. New code stays guarded normally.
+
+`code-band-qualified-v2` passes O1/O3 ASan/UBSan: each runs 59,539 routing
+cases, 64 unchanged-Intel comparisons for the complete four-instruction,
+11-byte callback, and nine memory/execute/stale-code/budget rejection cases.
+Ten altered-preparation controls reject; ARM64 compilation is separate evidence.
+The callback clears its second dword, sets its first dword to -1, returns its
+object pointer, and preserves the compared registers and defined flags.
+The full nested constructor and its other callee are **not** a whole-function
+Windows oracle. The v1 fixture's missing dispatch label is retained as a failed
+attempt; v2 corrects that test-wrapper label without changing runtime or game code.
+`gta-code-band-startup-v1` starts original entry under the existing bounds.
+Its execution result is pending; no constructor-completion claim is made yet.
+
+To avoid a disk-space failure, transparent filesystem compression reclaimed
+1,969,516,544 physical bytes across older generated binaries, receipts/logs and
+C sources. Every affected file retains its exact SHA-256, logical bytes and mode;
+no game/account data or sealed evidence contents were deleted. Per-file proofs:
+`Reports/local/jsnow-storage-compression-20261113/`.
+
+The original Mac scene, private playable package, signed GTA adapter and iPhone
+run remain required. No GTA gameplay, 120 FPS, <=10% phone usage or five-hour
+thermal milestone has been reached. PDF pages 6/9 and the product flow remain
+in force; this work uses the Mac for preparation/startup investigation.
+
+
+**13 November, 22:35 IST — compact-pool entry passes; next constructor dependencies being captured.**
+
+`gta-compact-pool-init-startup-v1` reaches 14,502,500,777 native-budget units,
+25,798 API dispatches / 25,795 handled records in 706.448239 seconds. The
+33-unit advance passes the compact-pool entry to its nested initializer at
+`0x1400fa564`; it does not complete the whole constructor. All 25,795 earlier
+API records compare. The actual CALL at `0x1400dec18` is `e847b90100`, with
+return `0x1400dec1d`. Final RCX is `0x141f8de38`, RSP `0x7000feb8`.
+
+The reached routine references the prepared iterator at `0x140001778`, a
+literal callback at `0x140004198`, and another initializer at `0x14014ea10`.
+A new bounded **post-stop, read-only** observation captures 32 paired pages
+around the stop and two explicitly referenced dependency pages. Its O1/O3
+ASan/UBSan proof checks 13 plan boundaries, 15 real-core observation cases,
+eight altered-harness rejections and unchanged full CPU/result/session state.
+It adds no guest code, API, skip, checkpoint restoration or relaxed limit.
+`gta-code-band-capture-v1` is running; it must reproduce the same execution
+boundary before the captured pages can be admitted together. This capture is
+observation only, not execution progress or gameplay.
+
+PDF pages 6/9 rechecked: original first-scene smoke precedes private prepared
+upload. The creator's requested packaging/delivery/phone result remains pending
+that original scene. No GTA scene, graphics initialization, phone deployment,
+120 FPS, <=10% phone usage or five-hour thermal result is claimed. Mac AC charging
+is verified. The iPhone is not needed for the present native preparation boundary.
+
+
+**13 November, 22:05 IST — reached compact-pool code qualified; original replay running.**
+
+The two identical 4 KiB captures at0x1400debd0 admit the reached helper and its
+already-discovered adjacent coverage stop. New preparation contains59,351ops /
+131groups /372windows /1,314,593captured bytes, preserving old scalar bodies,
+runtime, original assets and guards. The new driver separately verifies that
+all3,568overlapping earlier captured bytes remain identical.
+
+`compact-pool-init-qualified-v1` passes at O1/O3 with ASan/UBSan:64 unchanged
+Intel comparisons for the exact nine-instruction index loop, nine rejection
+cases,59,366dispatch cases and ten altered-preparation controls. Its owned
+Intel RET is only fixture plumbing; the whole TLS/constructor path is not a
+Windows oracle. Two-API-tail qualification checks both earlier critical-section
+creations, their two required arguments and40output bytes; ten corruptions
+reject while unused registers/stack values may differ. No new API/emitter.
+
+`gta-compact-pool-init-startup-v1` reuses130objects, builds three, and links in
+232.436612seconds. Fresh original-entry native execution is running with the
+same bounds and observer. GTA remains unqualified for Play or prepared upload.
+Device discovery reports the iPhone unavailable; the creator reconnected the
+Mac charger and AC charging is verified. No physical-phone result is claimed.
+
+
+**2026-11-13 21:54 IST — New two-hour GTA packaging/gameplay work session.**
+
+User requests package/delivery/phone testing and progress toward120FPS/≤10%/5h
+thermals. Session starts16:24UTC, report by18:24UTC. Rechecked PDF pages6/9:
+Mac original first-scene smoke remains required before private package upload.
+Current GTA startup is incomplete at1400debd0; it is not a playable package.
+No physical iPhone is available to devicectl at session start. Build lane free.
+Work begins with exact reached compact-pool code coverage, preserving original
+bytes/runtime/limits and the full established API comparison chain. No substitute
+game, startup-only package or short thermal test will be labeled GTA qualification.
+
+
+**13 November, 21:42 IST — original record initializer passes; next pool helper reached.**
+
+`gta-record-init-startup-v1` completes its native run in **682.242932 seconds**
+at **14,502,500,744 native-budget units / 25,798 API dispatches / 25,795 handled
+records**: **+91,211 units / +2 calls** over the preceding pool run. All **25,793**
+earlier API records pass the retained comparison chain and its earlier checkpoint
+checks. There is no interpreted execution, truncated trace or wall-limit stop.
+The same original executable, compiled runtime, observer, guest permissions,
+stale-code checks and 18b/1485s/1500s bounds remain in force. No guest checkpoint
+was restored and no original instruction was skipped.
+
+This is genuine passage beyond the original record initializer, followed by two
+`InitializeCriticalSectionAndSpinCount` calls at `0x1412ddda5`. Their actual
+required arguments are `(0x141f7f158, 1000)` and `(0x141f8d5d0, 1000)`; both return
+1 and write the retained 40-byte critical-section representation. Extra captured
+registers/stack slots are diagnostics, not additional inputs to this two-argument
+API. No new API implementation or instruction semantic was introduced in this
+record step. The isolated Intel oracle still covers the five-instruction slot
+loop, not the entire game or a whole-Windows behavioral oracle.
+
+The next actual stop is **CODE_CHANGED 10 at `0x1400debd0`**. The checked original
+CALL at `0x1400fb528` (`e8a336feff`) targets that address and saves the observed
+return `0x1400fb52d`. Final RCX is `0x141f8de18`, RSP `0x7000fee8`, flags514.
+Two captured 4 KiB views agree, beginning `48895c2408488974241048897c24184156`.
+The existing entry is an unprepared one-byte coverage stop; its guard prevents
+using the old preparation. The captured function appears to be another pool
+initializer with guest-TLS access, table writes and existing helper calls. That
+interpretation is not a full independent oracle of its behavior.
+
+Ranked next requirement: prepare and independently qualify this exact reached
+helper while preserving overlapping captured bytes and earlier operations;
+then replay original entry with unchanged limits. No new missing import or
+unsupported instruction semantic is established by this stop. Additional
+requirements must be determined from its actual continuation rather than guessed.
+`record-boundary-investigation-v1.json` seals the final registers, stack, code
+observations, call totals and receipts. The preparation, O1/O3 sanitizer/Intel
+checks and original-entry run are under the existing GTA intake directory.
+
+**Startup remains incomplete.** No complete game/graphics initialization,
+original GTA frame, interactive GTA scene, phone deployment, 120 FPS,
+≤10% whole-phone work or five-hour thermal qualification has been demonstrated.
+The iPhone is not needed for this next code-preparation boundary. The PDF's
+original-scene → private prepared delivery → real phone gameplay → measured
+performance/thermals sequence and install/connect/upload/Play/save flow remain.
+
+
+**13 November, 21:23 IST — reached record preparation qualified; original replay started.**
+
+`record-init-qualified-v1` passes at O1 and O3 with ASan/UBSan: each runs
+64 unchanged-Intel comparisons for the original five-instruction slot loop,
+nine explicit rejection cases, all 59,252 dispatch cases across 130 groups,
+and ten altered-preparation rejection controls. It covers slot counts 1/2/9/10,
+unaligned objects, neighboring-byte preservation, exact registers/defined flags,
+and rejected memory/code/execute/budget states. The Intel harness alone appends
+an owned RET after the unchanged loop. It is not a whole-constructor/Windows
+oracle; ARM64 compilation is separate evidence. No runtime semantics changed.
+`gta-record-init-startup-v1` passes its sealed prerequisites, reuses 129
+translation objects, builds three and links in 231.700750 seconds. Its fresh
+original-entry execution is running. Earlier API comparisons, instruction ceilings,
+wall limits, original bytes and stale-code/permission guards stay in force.
+Startup continuation is pending, not a gameplay or phone-performance result.
+
+
+**13 November, 21:20 IST — pool entry advances to its nested record initializer.**
+
+The fresh original-entry pool replay ends in 947.704293 seconds at
+14,502,409,533 native-budget units / 25,796 API dispatches: +123 units and
+no new API calls. All 25,793 earlier handled records compare. It reaches
+CODE_CHANGED 10 at `0x14014ea90`, called from `0x1400df1bf` with return
+`0x1400df1c4` and object `0x141f71548`. This proves passage into the pool
+constructor, not completion of its 256-record loop or the whole constructor.
+The next actual requirement is preparation of the original nested initializer;
+no missing API or new instruction semantics have yet been demonstrated here.
+
+`pool-boundary-investigation-v1.json` binds the exact final registers, stack,
+caller and two matching captured code views. `gta-record-init-code-v1` prepares
+that matched 4 KiB page: 59,237 operations / 130 groups / 371 windows /
+1,314,065 captured bytes. All 44,289 previous scalar bodies and 128 old groups
+stay exact; only the reached placeholder and its containing group change.
+The 158-byte routine clears fields and initializes ten eight-byte slots. Its
+closed five-instruction slot loop is undergoing an independent unchanged-Intel
+comparison with memory/permission/code/budget rejection checks. This is not
+qualification of the whole constructor or a new game frame.
+
+The Mac briefly reported 5% battery / 22% CPU speed during the preceding run;
+AC power and full CPU speed are now observed. Raw receipt and host observations
+are preserved in `pool-host-power-investigation-v1`. No execution deadline,
+instruction ceiling, game asset or runtime guard was relaxed. No iPhone is
+needed at this boundary. Original game/graphics initialization, an interactive
+GTA scene, private prepared delivery, physical-phone gameplay, 120 FPS,
+≤10% phone work and five-hour heat qualification all remain open.
+
+
+**2026-11-13 20:45 IST — Field initializer passes; next pool continuation prepared.**
+
+Field replay completes 697.578700 s at 14,502,409,410 units / 25,796 dispatches,
++2,579/+39; all 25,754 prior API records compare. Next CODE_CHANGED10 at1400dede0,
+caller1400fb510/return1400fb515. Matched pool page reads guest TLS, initializes
+256 records and word/index tables, and calls existing helpers/critical sections.
+59,203 ops/129 groups; old scalars and unchanged groups retained. Pool qualification
+v2 passes64 Intel cases for its closed nine-instruction index loop, nine rejects,
+all routes and ten corruption cases at each O1/O3 sanitizer level. Separate owned
+Intel RET is disclosed; no full-constructor/TLS/callee oracle. Initial unused-label
+diagnostic retained; corrected without warning suppression. Tail39 API proof
+rejects ten changes, including heap reallocation inputs/results. Original-entry
+pool replay v1 is building under identical runtime/observer/native bounds. Its
+inherited deadline-reason text says eight instructions; stale prose is explicitly
+annotated in the report, not used as qualification. No phone or game frame.
+This user-requested two-hour push began around14:07 UTC; report by16:07 UTC.
+
+**2026-11-13 20:15 IST — Original semaphore passes; next field initializer qualified.**
+
+Semaphore replay completes 726.726347 s at 14,502,406,831 units / 25,757 API
+dispatches (+346/+16); all 25,737 earlier records compare. Actual call25738
+creates NULL/0/32767/NULL semaphore handle 0x6200000000010001. Later startup
+reaches CODE_CHANGED10 at 0x14025d298, original caller14194e91a/return14194e91f.
+Matched 4 KiB page contains an eight-instruction, 30-byte field initializer.
+Preparation has 59,101 ops /128 groups /369 windows, old scalars and126 groups
+byte-identical. O1/O3 sanitizer checks each pass64 Intel cases, nine rejected
+cases, all routes and ten corruption checks; ARM64 compilation only. API-tail
+proof checks17 calls with correct output-only QPC buffers and ten rejections.
+Fresh original replay gta-field-init-startup-v1 is building under unchanged
+runtime/observer/native bounds. No phone needed; no GTA scene/gameplay/FPS/heat result.
+
+**2026-11-13 19:50 IST — Object initializer passes; reached semaphore candidate qualifies.**
+
+Sealed replay v2 completes in 677.654003 s at 14,502,406,485 units / 25,741
+API dispatches, +218/+15 beyond selector. Actual next stop is CreateSemaphoreA
+at 0x1412e93bd, arguments NULL/0/32767/NULL. Separate object-binary-reconciliation-v1
+preserves raw StopIteration while binding exact reused binary to original link
+command; all 25,723 prior records compare and ten corruptions reject.
+Private semaphore-a-runtime-v2 derives from the actual compiled snapshot, not
+the older root backend. Adds stable export80 and four-argument unnamed creation
+sharing existing count/access/lifecycle. Qualification-v3 passes 21 new cases,
+legacy suite and three Windows fixtures at O1/O3 ASan/UBSan; ARM64 compile only.
+Initial builder mismatch and fixture compile/read-only-memory failures preserved.
+Replay gta-semaphore-a-startup-v1 is building; all verified translation objects,
+original bytes, observers and native limits retained. No phone needed yet.
+PDF p6/p9 rechecked. No frame/gameplay/phone/FPS/power/heat milestone reached.
+
+**2026-11-13 19:20 IST — Host clamshell sleep interrupts replay; exact binary restarted.**
+
+Objectv1ends WALL_BOUND beforeoldanchor at8495405056units/25API, no newcodepassage.
+RawPythonelapsed459.213826s versus wall interval; no budget/clock reassignment.
+Maclog recordsClamshellSleep18:38:33,maintenancecycles,lidopenWake19:16:30onbattery.
+object-host-sleep-investigation-v1 sealsselectedevents/receiptbindings.
+Sealedbinary/harness/runtime/nativebounds stay unchanged. Newreplayv2PID52154,
+nativePID52177parentcaffeinate/ownedchild, startsoriginalentry without rebuild,
+skippedguestinstructions or restoredcheckpoint. Display/idle-sleepassertionsactive;
+Maclid muststayopen. Comparisonancestry loads after execution to avoid holding
+itslargegraphduringnativephase; allcomparisonchecks retained. Driver's Python
+numeric-literal spacing warning is preserved; no native compilation diagnostic.
+Latestverifiedgameprefix remainsselectorresult; noobject/graphics/gameplay/phone/
+FPS/power/heat milestone. No iPhone required yet.
+
+**2026-11-13 (IST) — Original selector passes; checkpoint scope reconciled; object initializer qualifies.**
+
+Selector original-entry replay completes699.950296s at14,502,406,267units /
+25,726dispatches /25,723handled records (+6378/+139). Rawcomparison staysINCOMPLETE:
+oldchecker required onlyoneQPCinallfuturetrace; actualsecondQPCcall25694follows
+frequency25693. prefix-checkpoint-clock-qualified-v1 restricts earliercheckpoint
+proof to its18,098records, retaining actual8bytecell/allotherstate;10badcasesreject.
+selector-semantic-reconciliation-v1 reusesallchecks, compares25,584priorrecords and
+rejects10corruptions; no game rerun/rawrepair. NextCODE_CHANGED10at1412b2d18.
+
+Actual caller140463df5/return140463dfa, RCX141f6f940 and two matched4KiBviews bind
+30byte/8instructionoriginalobjectinitializer. Existingemitters support it; writes
+vtable141b48f30 and FFFFwords+8/+10, returnsobject. Matchedpagepreparation58988→59058ops,
+127groups,368windows/1301777bytes;44134priorfunctions/125oldgroups exact. Twooriginal
+placeholders inpage replaced; adjacentmethod not claimed reached. O1/O3ASanUBSan
+64Intelconstructorcases,9memory/code/budgetrejects,AFundefinedexcluded;59073routes
+and10corruptioncases each; ARM64compile only. Fixturememory/stack/guardsowned.
+object-api-tail-qualified-v1 additionally rejects13altered API/clock/pointer cases;
+unusedstackslots remainraw and are explicitly outside <=3argument signatures.
+Nextoriginal-entry replayPID49806 reuses126objects, builds three and links
+342.258672seconds. NativePID50846 is running fromoriginalentry underexistinglimits.
+Allgameplay/phone/FPS/power/heat flags remainfalse.
+
+**2026-11-13 (IST) — Original vector initializer passes; captured selector qualifies.**
+
+Original run `gta-unpack-low-startup-v1` succeeds in755.159659s at14,502,399,889units /
+25,587dispatches /25,584handled records (+384/+10). All25,574prior calls and old1M
+checkpoint compare. The two vector operations pass; subsequent lock/callback and
+CutSceneStore setup reach CODE_CHANGED10at1416223dc. Actual CALL1400032ed,
+return1400032f2, argument20 and capturedname bind this to the original selector.
+Two4KiBviews match; guard expected oldplaceholder26, realbytes40534883ec20.
+
+`gta-cutscene-selector-code-v1` retains44,020scalars,124oldgroups byteexact,
+oldextension/assets/runtime/roots/bounds. Only reachedplaceholder replaced;
+143newops,58,988total/126groups. `cutscene-selector-qualified-v1`: literal144-op
+routine matches unchangedIntelbytes in132cases perO1/O3ASanUBSan,33types/twoflags/
+highbits. Four unknowninputs retain outboundcall/stop,8guard/memory/budget rejects.
+Ownedfixturestack/guards are explicit, not production or fullWindows equivalence.
+59,003routes perbuild and10corruptioncases pass; ARM64compileonly.
+First replay preflightPID46446 stops before build/game execution to correct the
+inherited capturedCodeWindowsUnchanged flag. Saved sources/receipt remain in
+cutscene-selector-preflight-reporting-v1. Correctedv2PID46637 loads evidence then
+reuses125objects and builds three; link226.820670seconds, original entry running.
+No original game rerun was spent on the reporting repair;
+no phone/frame/gameplay/FPS/power/heat evidence. First originalMacscene remains
+PDF gate before private preparation upload and phone gameplay.
+
+**2026-11-13 (IST) — Vector preparation qualifies; fresh original replay launched.**
+
+unpack-preparation-qualified-v1 verifies58,830oldops unchanged,44,018oldscalar
+bodies,121oldgroups byteexact and allnewguards; ten altered preparations reject.
+O1/O3sanitizer builds each exercise58,860routes/125groups plus existing core
+memory/changed-code guardbinary. New compiledscope remains threeUNPCKLPSstops
+and12capturedsuccessors; no newroot/window/runtime/globalbound.
+replay_jsnow_unpack_low.py PID43922 loads existing evidence then reuses unchanged
+translation objects, builds changed groups/entry and executes from original entry.
+No guest checkpoint/skipped instruction or stale-code bypass is introduced.
+Its build reuses122objects and compiles five changed groups/entry objects.
+Linking completes227.885000seconds; original entry is running.
+Source/runtime/harness/native limits remain bound.
+Its current lane is Mac-only; no phone/frame/gameplay/FPS/power/heat result.
+
+**2026-11-13 (IST) — Original table returns; report interval reconciled; reached vector fix qualifies.**
+
+Actual2M continuation completes1027.333970s at14,502,399,505units/25,577dispatches/
+25,574trace records, +115,895/+7,476; actual nextstop9at14194e19fUNPCKLPS.
+Rawreceipt staysINCOMPLETE: oldmetadata view used previous dates for new API clocks.
+Separate rng-window-semantic-reconciliation-v1 compares all18,098oldrecords and
+old1Mcheckpoint with its qualified8-byteclockwitness; ten corruptions reject.
+No native rerun for report repair. Actual stackreturn141804ff4 and nextinitializer
+prove table control returned; fulltable/finalTLS are not sampled.
+
+New isolated jsnow_unpack_low.py supports only reached unprefixed low-bank register
+forms; temporary preserves aliased lowlanes. O1/O3ASanUBSan each5120Intel/statecases,
+640aliases,13badforms; oldLPD/vector forms retained. ARM64compile only.
+gta-unpack-low-code-v1 keeps oldscalarbodies, windows, roots, assets and runtime;
+threevectorstops and12successors admitted,58845ops/125groups. Route/guard qualification
+and fresh original-entry replay next. No phone/frame/gameplay/FPS/power/heat result.
+
+**2026-11-13 (IST) — Corrected window comparison passes; original continuation runs.**
+
+`rng-window-prefix-qualified-v2` passes the policy/18098-record adapter and eight
+changed-state/binding rejections. It preserves individual records/counters, compares
+17109late calls literally and checks the savedQPCcell against each run's own output.
+Historical validators see only their needed989-record prefix; raw trace remains full.
+`gta-rng-window-startup-v2` reuses all126translation objects and builds zero game
+objects. Its changed diagnostic harness links358.923869s; the fresh original-entry
+native replay is running under2Mfollowup, retained1Mcheckpoint and unchanged
+18b/1485s/1500sglobal limits. No actual new boundary or phone/gameplay/FPS/heat result.
+
+
+**2026-11-13 (IST) — Original seeded-table arithmetic observed; justified continuation qualifies.**
+
+ActualRNG replay completes824.453640s at14,502,283,610units /18,101dispatches /
+18,098handled records, +265,194units/+17,109calls, all989prior records compared.
+It reaches BUDGET5at1418087aa exactly1Mafter the old anchor. RDI2851/4096,
+RAX2b946195/RBX2b940000/RCX6195 match independent seed1LCG arithmetic. Actual
+first32table bytes also match eight expected words; fulltable/finalTLS unobserved.
+The new5703triples areGetLastError/FlsGetValue/SetLastError, all handled; the
+original namedFls lookup/index1/pointer72001000 and error states remain bound.
+
+Private2Mwindow with exact retained1Mcheckpoint qualifies under O1/O3sanitizers:
+10ownedPEcases+10boundary cases each;12corruptions reject. Game/AOT/runtime and
+18b/1485s/1500sglobal bounds stay. A narrow QPC checkpoint proof verifies saved
+call29bytes at7000ffc0against each run's own output; nine bad states reject.
+Windowv1preflight is stopped before build/game execution, preserving its sources.
+Correctedv2prefix projection avoids copying already-compared late API records
+through historical validators; no measured speed-gain claim. Combined jobPID39048
+runs prefix qualification then freshoriginalgta-rng-window-startup-v2.
+
+A separate table witness disambiguates stale saved pointers and leadingnull:
+rawloop8062slots, priorpreparedrange8061afterfirstnull; currentmatchingcursor
+676/675respectively, not completed-game/initializer counts. Failedinference
+sources retained. No iPhone operation/frame/gameplay/FPS/power/long-heat result.
+
+
+**2026-11-13 (IST) — Registration batch passes; original table arithmetic qualifies.**
+
+The original-entry page replay completes776.842608s at14,502,018,416units /
+992dispatches /989handled records, +5,791units/+140dispatches. All849prior API
+records compare; runtime/observer/native limits remain. Next actual guard
+1412eede8 is a116-byte4096-word seeded-table initializer, with matching two
+4KiBviews and original CALL/return. An independent sealed inspector records it.
+
+Exact4KiB intake adds39addresses, preserves43,993scalar bodies, changesgroup55
+and appends123:58,833ops/124groups/366windows/1,293,585bytes. O1/O3 full generated
+initializer/original CRT arithmetic checks each pass12positive/14rejection cases;
+only the TLS getter is owned. Twelve changed evidence cases reject and58,848
+routes pass each; ARM64 compilation only. Failedv1's missing harness label and
+v2's low-half-only EAX expectation remain preserved; no runtime/game code fix.
+
+Private diagnostic capacity32768qualifies with four baseline/candidate comparisons,
+including overflow, forwarding, CPU/memory and admission barriers. Its49,807,424Mac
+bytes address the actual989of1024prefix plus repeated CRT calls; original header/C
+and native bounds stay. Combined989-record qualification/original replay PID33458
+is running; actual table result pending. No phone/frame/gameplay/FPS/power/heat
+claim. No iPhone connection, paid host or original asset mutation is introduced.
+
+
+**2026-11-13 (IST) — Original list registration passes; matched 4 KiB batch qualifies.**
+
+The sealed original-entry list replay completes1,191.031681s at14,502,012,625units /
+852dispatches /849handled records, +114units/+7dispatches. All842prior records
+compare, runtime/observer/native bounds remain. Next actual guard141307b14;
+original CALL/return and object probe are captured. A separate sealed witness
+checks the observed ten-byte name against original alphabet/default-seed math
+and3,972matching code-overlap bytes; no live seed/global or full-game oracle.
+
+The larger4KiB capture adds121addresses, preserves43,908old scalar bodies,
+changes2oldgroups and appends122:58,794ops/123groups/365windows/1,289,489bytes.
+Reached23-byte insertion passes72state/10rejection cases at each sanitizer level;
+12metadata corruptions reject and58,809routes pass each. ARM64 compilation only.
+The849-record adapter passes six corruption cases. Original-entry larger-batch
+replay is running with unchanged limits. Lossless proof parking exceeds its1GiB
+bound and is explicitly skipped; full inputs retained, no speed-gain claim.
+No phone/frame/gameplay/120FPS/10%phone-work/power/long-heat result is claimed.
+
+
+**2026-11-13 (IST) — Full list helper qualifies; combined proof/replay starts.**
+
+Exact 121-byte preparation upgrades group55 and appends29addresses in121:
+58,673ops/122groups/364windows/1,285,393bytes. All43,882old scalar bodies,
+120old groups, roots, emitters, runtime and native bounds remain. O1/O3 sanitizer
+checks each pass36state cases and9rejections, including the actual guarded
+entry read through a literal extracted entry wrapper. All object/global bytes,
+flag preservation and count wrap are checked against independent expected
+state. Twelve corrupted-evidence cases fail,58,688routes pass each and the new
+group compiles for ARM64. Owned memory is not original GTA execution.
+
+Root starts a combined receipt-adapter qualification/original replay driver;
+both stages share frozen inputs to avoid a second full evidence load. Replay
+still verifies qualification/source hashes and uses no guest checkpoint or
+changed limits. Actual helper result and all scene/phone/FPS/power/long-heat
+milestones remain pending. No iPhone operation or paid resource is introduced.
+
+**2026-11-13 (IST) — Name helper passes in original GTA; next list helper captured.**
+
+Fresh original-entry replay completes in 701.780124s at 14,502,012,511 units /
+845 dispatches / 842 handled records, adding 338 units and no dispatch. All
+runtime sources, observer and native bounds remain. The qualified prior
+529-record proof and next313 signature comparison pass; 179 raw records'
+volatile/unused differences remain recorded, with no whole-program Windows
+oracle claim. Three objects rebuild,120reuse; link242.617325s. The separate
+investigator verifies sealed inputs/runtime, actual final stack and captures.
+
+Next actual stop141307a98 has two matching4KiBviews. Its first121bytes are an
+intrusive-list registration helper using supported operations and no callees.
+Original CALL141303386/return14130338b and RCX141ff3388 are observed. Exact
+coverage and owned-state/permission/wrap checks are next; actual name output
+and final seed globals were not sampled and are not claimed byte-verified.
+Full initialization, graphics/scene, gameplay, phone,120FPS,10%phone-work/power
+and long-session low heat remain unqualified. No device connection is needed.
+
+**2026-11-13 (IST) — Actual timer passed; captured name helper qualifies.**
+
+The original-entry timer run completes in 775.291127s at 14,502,012,173 units /
+845 dispatches / 842 handled records, adding 6,375 units / 313 dispatches and
+four real timer calls. Raw INCOMPLETE receipt is preserved: a historical
+layout-flag adapter was missing from comparison, not game execution. Separate
+`timer-semantic-reconciliation-v1` verifies all 529 prior records with the
+existing semantic proofs and rejects eight corruptions. The independent
+investigator seals actual runtime, unchanged limits and final state.
+
+Next stop 1413055b4 contains a 215-byte ten-character generator, with two
+matching captures and an exact original CALL/stack return. Exact preparation
+adds 54 addresses, upgrades group55 and appends120; 119 prior groups and all
+43,849 scalar bodies remain. O1/O3 sanitizer fixtures pass 16 positive and
+seven rejection cases; routing passes 58,659 each, with 12 corrupted evidence
+cases rejected and ARM64 compilation only. The first RBX push is pre-established
+and seed initialization is an explicit owned model. No new ISA/API/runtime or
+original-game mutation. The 842-call signature comparator also qualifies: eight corruptions fail,
+required inputs/results and own-run pointer math remain strict, and an unused
+timer register difference is explicitly retained. Root starts fresh original
+`gta-name-generator-startup-v1` with unchanged runtime/observer/native bounds.
+All GTA scene/phone/performance/power/long-heat milestones remain false.
+
+**2026-11-13 (IST) — Timer intake and service qualify; original replay builds.**
+
+`multimedia-clock-qualified-v1` passes two SDK-imported sessions per O1/O3
+sanitizer level, real-clock brackets, seven conversion/wrap cases, three invalid
+timespec cases and nonreturn-register/flag/LastError checks. It also compiles
+for ARM64. Only the exact WinMM timer import is newly accepted in the private
+candidate; unsupported multimedia functions remain stops. Current HALLOW/root
+runtime and original game bytes are unchanged.
+
+`gta-timer-thunk-code-v1` upgrades exactly seven captured bytes in group54;
+58,590addresses/120groups/4,251roots and literal global-entry source remain.
+`timer-thunk-qualified-v2` rejects seven code/import/group/entry/pointer/heap
+corruptions and compiles that group for ARM64. Failed v1's extra-blank-line
+expectation and the earlier preflight proof-parent path error remain preserved.
+No generated instruction or runtime behavior is changed to satisfy those checks.
+Root starts `gta-timer-startup-v1`: one game-code object compiles,121reuse,
+runtime candidate links, original entry/observer/native limits stay. Actual
+timer execution and the next GTA boundary are pending, with no game frame,
+phone/FPS/power/long-session-heat qualification.
+
+**2026-11-13 (IST) — Array helper passes; timer requirement identified.**
+
+The original-entry array replay completes739.763220s at14,502,005,798units /
+532dispatches /529records, all529handled, adding12,879units /178dispatches.
+Its raw receipt remains INCOMPLETE: the new flat comparator wrongly required
+raw clocks and clock/secret-derived values to equal across separate launches.
+`pointer-array-semantic-reconciliation-v1` independently reuses the existing
+clock/cookie/encoded-pointer proofs, compares all351prior records semantically
+and rejects8corruptions. It changes no raw receipt, runtime or observation.
+There is no trace truncation, interpreter or wall limit. An initial commentary
+misidentified the failure as a512-record cap; raw data disproves that and the
+correction was communicated. No trace/observer-cap change is made.
+
+Next actual guard1412e3ad8 is a7-byte import-tail jump to the existing
+winmm!timeGetTime IAT slot1418d4a54. Two captures agree. Exact intake changes
+one placeholder/group54, adds no operation addresses or roots, and preserves
+the global dispatcher literally. A separate timer candidate adds only this
+static import service, using the real continuous clock in DWORD milliseconds.
+SDK-imported O1/O3 sanitizer tests cover real-clock brackets, wrap conversion,
+invalid conversion inputs and register/flag/LastError preservation; ARM64
+compilation passes. This does not yet prove the API ran in GTA. Active runtime
+and original assets remain unchanged; no scene/phone/FPS/heat milestone passes.
+
+**2026-11-13 (IST) — Copier replay completes; next actual array helper captured.**
+
+The sealed v2 retry completes in769.746730seconds, at14,501,992,919units /
+354dispatches /351handled records. All351prior records compare, adding30units
+without a new API dispatch. Execution passes the copier stop and reaches the
+next missing-code guard at14061ffe4. Actual stack top14089e945 matches the
+existing original CALL. Direct allocated-payload samples remain unavailable;
+the report does not claim a byte-for-byte live string observation.
+
+Two identical4KiBviews contain a120-byte pointer-array append/growth helper.
+Its exact preparation changes only the old missing-code placeholder, adds34
+addresses and preserves all43,831old scalar bodies and118of119old groups.
+The same4,251roots, decoder, ISA emitters, runtime and native bounds remain.
+Qualification now exercises the captured tail with owned memory/callees and
+checks routing/rejections; its first unchanged stack save is pre-established
+in that fixture, not claimed executed there. No full game initialization,
+graphics, game frame, phone run,120FPS,10%phone-work or long-heat result.
+
+**2026-11-12 (IST) — Interrupted copier replay preserved; sealed binary retry.**
+
+The first copier replay no longer has a live process or available exec session.
+Its stdout is empty and the last progress log reports 6,187,495,424 units and
+25 API calls. There is no final guest result or known exit code. The unchanged
+receipt and surviving artifacts are sealed separately in
+`small-copy-interruption-v1`; the termination cause is not established.
+The linked binary matches its recorded SHA-256. The new sealed retry reuses
+that binary and exact runtime/observer, starts from the original entry, and
+keeps the 18b / 1485s / 1500s / 1m limits. It runs independently of the chat
+command session; no recompilation or guest checkpoint is introduced. Its fresh
+output is `gta-small-copy-startup-v2`. This is a pending startup investigation,
+not completed copying, gameplay, phone execution or performance evidence.
+
+**2026-11-12 (IST) — Actual string allocation passes; bounded copier family qualifies.**
+
+The string replay completes889.033185s at14,501,992,889units/354dispatches/
+351handled records, +6,957units/+2dispatches, all349prior records compared.
+Actual allocation request13/alignment1 returns300000c040. New CONTROL at
+1417f81e1→1417f8300 is the13-byte copy case; no copied destination bytes are
+claimed yet. Current captured unsigned0–16branch/table establishes17targets.
+Preparation adds17roots/100ops (58,556total), with old58,456ops/118groups/
+43,782scalar bodies exact and no new code bytes, ISA/runtime or native limit.
+
+Actual generated cases pass817positive/561overlap/131rejection cases per
+O1/O3 sanitizer level with an owned bounds/return backend. The initial XMM0
+fixture expectation failure is preserved; correction matches the captured
+case16load, no engine change. The formal qualifier reuses/seals those artifacts,
+rejects14altered source/table/prefix cases, passes58,571native routes each and
+compiles the group for ARM64 (not phone evidence). Root starts original-entry
+`gta-small-copy-startup-v1`, same observer/runtime/bounds, power-aware. Full
+copy result/init/graphics/gameplay/phone/FPS/power/long-heat remain unqualified.
+
+
+**2026-11-12 (IST) — Power-aware string-continuation retry builds.**
+
+The first driver stops before compilation at its self-imposed AC assertion;
+`pmset` reports98%battery. No game instructions execute in that failed attempt.
+Its source/receipt remain intact. The separate v2 driver records the power
+source, uses an idle-sleep assertion on battery and adds system-sleep prevention
+on AC. Same code/runtime/native limits. Three changed objects compile,117reuse;
+link/original-entry replay outcome pending. No additional phone work is needed.
+
+
+**2026-11-12 (IST) — Exact string routine qualifies; original-entry replay starts.**
+
+`string-duplicate-qualified-v1` rejects16altered capture/guard/root/body/limit/
+record346–349cases. Actual O1/O3 sanitizer routing checks pass58,471cases each
+across118groups with owned stubs; game instruction bodies are not executed by
+those route tests. The prior345-record comparison is reused by exact receipt/
+source hashes. Root starts `gta-string-duplicate-startup-v1` using the exact
+94-byte continuation and the same runtime, observer, original entry and native
+limits. Source group29, new117 and entry recompile; all other objects can reuse
+sealed cache, and entry ThinLTO stays. No actual string-copy result yet; no
+phone needed, game frame, phone/FPS/power/heat qualification or source-game patch.
+
+
+**2026-11-12 (IST) — Actual batch passes; reached94-byte string routine prepared.**
+
+V3 completes943.685211s at14,501,985,932units/352dispatches/349handled records,
++7,301units/+4dispatches, with all345prior records compared. The four new
+Enter/LeaveCriticalSection calls accompany24/32-byte original pool requests and
+actual return pointers3000008040/8060. The new CODE_CHANGED at1402b7d18 is an
+old missing-live-code placeholder; two current4KiBreads agree. Current RCX
+points to “Riots Tuning”. Exact sequential decoding identifies94bytes/29ops
+with two already-prepared direct callees. Actual stack returns/current saved
+cursor support initializer387 in progress, not a game frame or Windows oracle.
+The independent investigator seals raw data/runtime/prefix. Native limits stay.
+
+Fresh preparation v2 adds28addresses and upgrades only this missing target:
+58,456ops/360windows/1,284,930bytes, same4,234roots. All43,761prior scalar bodies
+and116prior groups are exact; group29 changes at the target, new group117 appends.
+The initial preparer's metadata-list reset is caught in preflight, interrupted,
+frozen and corrected before output. Parent proof is reused by exact hashes;
+qualification of this continuation is active. No phone needed, no GTA frame,
+phone/FPS/power/long-session heat result; source game/runtime/ISA unchanged.
+
+
+**2026-11-12 (IST) — Entry-only speed hypothesis rejected; sealed full replay.**
+
+V2 links in352.466599s with one newly compiled entry object and118reused objects
+(117groups plus image). Its exact-state original prefix takes56.334587s,
+only1.047507times v1 speed; the1.2gate rejects it, receipt INCOMPLETE. No full
+replay occurred in v2. Separate hot-range preparation/routing qualifies165,159
+cases per optimization level but concerns only159tail targets, so it is unused.
+Root starts v3 using the exact sealed v2 binary, the qualified unchanged batch
+and identical guest/API/memory prefix. Its build command provenance is explicit;
+only the new full native invocation and power assertion execute. No rebuild,
+checkpoint, permission relaxation or increased18b/1485s/1500s/1mfollow-up limit.
+The lack of material build-speed recovery remains reported. Actual new original
+startup boundary pending; no phone/frame/gameplay/FPS/power/heat qualification.
+
+
+**2026-11-12 (IST) — Batch build regression measured; entry optimization retry.**
+
+The batch builds 91 objects, reuses 28 (27 groups plus image) and links in339.059290s. Root deliberately
+SIGTERM-stops its first replay at the logged2,249,998,336-unit/25-API prefix to
+investigate speed. That receipt stays INCOMPLETE, with no new startup-boundary
+claim. `entry-build-prefix-v1` runs both sealed builds sequentially at the same
+562,499,584-unit diagnostic ceiling: entire guest/API/register/memory result
+equal, old41.346778s vs new59.010871s (1.427218ratio). Root starts v2 restoring
+ThinLTO for the entry/metadata object, reusing117group objects. An exact-state
+prefix diagnostic must show material recovery before full original-entry replay.
+Primary18b/1485s/1500s/1mfollow-up limits remain unchanged. No phone/game frame,
+FPS/power/long-heat result. All failed/interrupted evidence and sources retained.
+
+
+**2026-11-12 (IST) — Ordered initializer batch qualifies; original replay starts.**
+
+`remaining-initializers-qualified-v1` rejects 21 altered source, guard, root,
+API and native-limit cases. Actual O1/O3 sanitizer execution of the generated
+global dispatcher passes 58,443 route/gate/return/denial cases each over 117
+groups, using owned stubs rather than game instructions. All 27 previous group
+files remain exact. Root starts `gta-remaining-initializers-startup-v1` from
+original entry with the same runtime candidate, observer and native bounds;
+new cold groups use O3 native objects without ThinLTO, old objects are reused.
+The 600-second link cap stays unchanged. Actual outcome pending; no phone needed
+and no scene/gameplay/performance/power/long-session heat qualification.
+
+
+**2026-11-12 (IST) — Ordered 4,096-entry initializer batch prepared.**
+
+All 7,933 roots exceed the existing static 65,536-operation ceiling; the failed
+attempt and source remain. The bounded 4,096-entry plan fits58,428 operations,
+4,234 roots /359 windows /1,284,836 captured bytes after 33 split-instruction cuts
+are repaired from the unchanged captured union. Preparation preserves all
+12,690 prior instruction meanings,9,292 scalar bodies and27 old group files.
+663 window-hash metadata fields change from realignment;877 explicit static
+unsupported stops remain. New 117-group dispatcher is being qualified against
+every target and rejected evidence. Native runtime/ISA/execution bounds remain;
+no phone needed or game scene/performance claim. The subsequent build plans to
+reuse old objects and compile new cold groups as O3 native objects without
+ThinLTO, limiting host linking resource cost while retaining existing hot code.
+
+
+**2026-11-12 (IST) — Actual indexed accessor passes; remaining initializers inspected.**
+
+`gta-pool-accessor-startup-v1` completes in 623.401660 seconds:
+14,501,978,631 units / 348 dispatches / 345 handled records. The previous338
+records compare, with the identical runtime closure and existing native bounds.
+The seven new calls manage the on-exit callback table, including HeapSize256;
+no graphics call is claimed. `pool-accessor-progress-investigation-v1.json`
+checks the raw result and next CONTROL141804ff2→14195b8b4. The actual table
+cursor1419b12e0 leaves7,933unique non-null entries; existing intake/dependency
+captures cover all entry bytes, including the exact readable BINK section tail.
+Root investigates batch preparation within the existing8,192-root/65,536-op
+profile, preserving original table order, byte guards and unknown stops. No
+phone is needed; no complete init, GTA frame/gameplay or phone/FPS/power/heat
+qualification. No active compiler/runtime change.
+
+
+**2026-11-12 (IST) — Exact indexed accessor qualifies; original-entry replay.**
+
+`gta-pool-accessor-code-v1` adds the proven root and exactly9captured bytes /
+3operations:12,690operations /350windows /1,284,836 bytes. All prior operations
+and26group files remain byte-identical. New group26 is appended; no instruction
+emitter, API, original asset or native limit changes. Twenty altered-input cases
+reject; O1/O3 sanitizer global routing passes12,705cases each using owned stubs,
+not game instruction bodies. Root starts `gta-pool-accessor-startup-v1`, using
+bound unchanged objects and the prior sealed build's component-check binary.
+The actual runtime/observer and original entry stay unchanged. Temporary AC
+sleep assertion applies only during this job. Actual outcome pending; no phone,
+GTA frame or performance/heat qualification.
+
+**2026-11-12 (IST) — Actual free-list helper passes; live object accessor reached.**
+
+The exact-binary retry completes in 715.922314s: 14,501,976,876 units / 341
+dispatches / 338 handled records, +1,242 units / one dispatch. Prior 337 records
+compare; new LeaveCriticalSection uses the same object, with RAX3000004040.
+Actual descriptor/root snapshots record the aligned3000004000 backing block,
+changed free-list heads and capacity decreasing by4010. The inspector verifies
+raw data, runtime closure and reused-binary provenance. Sleep assertion released;
+all native limits retained. Next CONTROL:14130621a→1412e1efc. Live slot141b4ba58
+matches its nine captured bytes (indexed object load/return); owner+28 value
+remains unsampled. Root prepares exact target admission, no new ISA/API/value
+stub. No complete init, GTA frame, phone, FPS/power/long-heat qualification.
+
+**2026-11-12 (IST) — Lid sleep ends helper replay; sealed-binary retry.**
+
+The first helper replay hits its original wall guard at 8,946,980,864 units /
+25 dispatches, before the target. Linking completed in 286.171687 seconds.
+`pool-unlink-wall-investigation-v2` binds two selected OS power events: a
+5,809-second clamshell sleep at 08:03:57 IST and wake at 09:40:46. The receipt
+UTC span is 6,569.554847s vs its reported process timer 445.073886s. This supports
+a sleep-related stop, not a reached helper error. Twenty-three shared sparse
+progress samples match; final registers/memory and the full API prefix are not
+compared for the stopped attempt. The initial diagnostic's broad timestamp
+filter failure is retained. `retry_jsnow_pool_unlink.py` starts v2 using the
+exact sealed binary and existing native limits, no rebuild or checkpoint.
+It explicitly distinguishes reused build-command provenance from executed
+commands and holds a temporary AC system-sleep assertion; lid-close still
+suspends the Mac. Root owns the run lane. No phone or GTA gameplay claim.
+
+**2026-11-12 (IST) — Free-list coverage qualifies; original GTA replay starts.**
+
+`pool-unlink-qualified-v2` rejects twenty corrupted source/coverage/API/limit
+cases. Actual O1/O3 sanitizer global-dispatch probes pass 12,702 routing cases
+each using owned stubs, not game instruction bodies. Every previous 8,979 scalar
+body is exact. Whole executor comparison admits only the exact added group25
+case after checking all target rows; its gate/search/stop/return behavior stays
+identical. The v1 missing-new-case expectation and source are retained.
+`gta-pool-unlink-startup-v1` starts from original entry with unchanged runtime,
+observer and native limits. 23 translation objects can be reused, five built;
+600s compile cap is retained. Actual outcome pending; no phone needed.
+
+**2026-11-12 (IST) — Actual allocator entry passes; free-list helper prepared.**
+
+`gta-allocator-continuation-startup-v1` completes in 626.818987 seconds:
+14,501,975,634 units / 340 dispatches / 337 handled records, +576 units and
+no API delta. The independent inspector checks raw output, all previous records
+and the identical runtime closure. New CODE_CHANGED at 1412e62c8 is a missing
+prepared body. Its captured 48-byte unlink routine, node/class/head/header and
+saved call return are inspected; link contents/result remain unobserved.
+`gta-pool-unlink-code-v2` prepares 12,687 operations / 349 windows / 1,284,827
+bytes with no new roots/API/ISA change. v1's overly narrow single-stop assertion
+and source remain preserved; two existing direct dependencies share that page.
+Root qualifies coverage and unchanged gates before original-entry replay.
+Same native limits; no phone needed. No GTA frame/FPS/power/heat result.
+
+**2026-11-12 (IST) — Allocator coverage qualifies; original-entry run starting.**
+
+Fresh v3 prepares 12,261 operations / 348 windows / 1,282,023 captured bytes.
+All 7,458 previous scalar bodies are exact. Two explicit coverage stops upgrade:
+12e0dc0 and the prior-captured dependency at 12e0254. Only base group 1 changes
+for that upgrade; 19 base groups and hot groups 17–19 remain byte-identical.
+Native O1/O3 ASan/UBSan global-routing checks pass 12,276 cases each with owned
+stubs; seventeen corrupt coverage/source/prefix cases reject. All 337 prior
+records have a strict comparator. The v2 failed all-group-equality expectation
+and the preflight prefix-length source are preserved; no native/original data
+changed. Root starts `gta-allocator-continuation-startup-v1` with the qualified
+lookup formula, same actual runtime candidate, original entry and observer.
+Only the compile deadline becomes 600s: the preceding link took 270.967s near
+its 300s cap, and this batch adds 2,012 operations. Native instruction, wall,
+process and follow-up limits are unchanged. Actual outcome pending; no phone
+needed and no GTA scene/gameplay/FPS/power/long-heat result established.
+
+**2026-11-12 (IST) — Actual forwarding passes; allocator capture and dependency.**
+
+`gta-stable-indexed-startup-v1` completes in 919.426994 seconds: +56 units /
++1 dispatch, 14,501,975,058 units / 340 dispatches / 337 handled records. All
+336 earlier records compare. Actual EnterCriticalSection at 1412df81d uses
+141f1b498. The new CODE_CHANGED at 1412e0dc0 rejects a missing-code placeholder;
+two checked 4 KiB reads agree. Actual state requests 3ff0 bytes at 4000 alignment
+from descriptor 141f19190; stack return 1412df944 supports the original pool path.
+The independent inspector verifies raw results, prefix and compiled runtime.
+Old native speed is not recovered (919s vs 618s baseline), despite object reuse.
+A separate lookup-only candidate passes actual O1/O3 sanitizer routing checks;
+its full-game speed is unmeasured. Root prepares the captured allocator plus
+prior checked direct-callee bytes at 1412e0028, retaining guards and original
+files. No extra capture-only run is needed for that callee. New preparation
+pending; all native jobs complete. No GTA scene/phone/FPS/power/heat claim.
+
+**2026-11-12 (IST) — Stable dispatch qualifies; original GTA retry starting.**
+
+O1/O3 ASan/UBSan execute the actual new global dispatcher with owned group
+stubs:10,264route/gate/return/denial cases each. They test routing, not game
+instructions. All20old C groups and all7,458scalar bodies remain identical;
+10,249instruction sections compare modulo checked same-state group transfers.
+The fifteen corrupt source/metadata/API cases reject. v3 reuses the sealed
+native routing evidence only with identical prepared code, owned fixture and
+header; it explicitly labels the isolated compiler-layout change and unchanged
+active compiler/ISA/runtime. Root starts `gta-stable-indexed-startup-v1`, using
+the same original entry, isolated lock runtime, observer and safety limits.
+The previous slow attempt remains INCOMPLETE and is no startup progress claim.
+Actual native recovery/continuation pending; no phone/scene/FPS/power/heat claim.
+
+**2026-11-12 (IST) — Interrupted indexed run retained; stable layout prepared.**
+
+`gta-indexed-vtable-startup-v1` is INCOMPLETE, intentionally SIGTERM-stopped
+at its original prefix after a measured slowdown (5,624,995,840last logged
+units;25APIdispatches; target not reached). The receipt, progress log and
+operator-stop note are preserved. This is no new GTA boundary or gameplay.
+Fresh isolated preparation keeps all20old generated groups byte-identical,
+all10,249operation records/7,458scalar bodies unchanged and appends only one
+153-entry group. The global search/gate/return executor changes only its exact
+target-to-group map. Active compiler/runtime, instruction guards, original
+files and execution bounds remain unchanged. Regrouping is a performance
+hypothesis until actual rerun; it is not yet a measured recovery. The v1
+layout check found an omitted compiled-section equality assertion; that failed
+check/source is preserved and v2 adds it before native routing qualification.
+Root retains sole lane; no phone needed, no new GTA scene/FPS/power/heat claim.
+
+**2026-11-11 (IST) — Reached indexed vtable entry prepared; original replay starting.**
+
+The actual CONTROL target1412df684 is bound to live slot141b4ba30 and the
+captured15-byte forwarding body. One additional root1412df7f0 is explicitly
+an original-image static dependency, not a currently observed owner-selected
+call. Fresh preparation adds153operations (10,249total), retaining all10,096
+prior operations/7,342scalar bodies,347windows/1,274,918bytes and byte guards.
+Independent preparation/336-record comparison rejects24corrupt inputs. v1's
+immutable-image guard expectation failure/source and the preparer's fixed-length
+preflight error/source remain preserved; no original or native evidence changed.
+Root starts `gta-indexed-vtable-startup-v1` with the same isolated qualified
+runtime candidate, original entry, observer and safety limits. New execution
+result pending. PDF pages6/9 and pipeline rechecked; no phone needed. Complete
+initialization/scene/gameplay/phone/FPS/10%-work/power/extended-heat remain open.
+
+**2026-11-11 (IST) — Actual zero-flags locks pass; next virtual target captured.**
+
+`gta-critical-default-startup-v2` completes618.745069s,+374units/+24dispatches:
+14,501,975,002units/339dispatches/336records,all336handled. The first311records
+compare; actual calls312–315 initialize four40-byte objects with unlocked
+state/zero effective spin. Three further original callbacks register. The
+actual inspector verifies all compiled runtime source hashes and the exact
+qualified one-file candidate delta; active runtime/compiler stay unchanged.
+The new CONTROL is14000130c→1412df684. Its live slot141b4ba30 and captured
+bytes agree; entry admission and the owner-selected secondary vtable remain
+the next investigation. v1's legacy source-verifier preflight failure/source
+is preserved; v2 validates original dependencies/candidate artifacts separately.
+All runs complete, sole lane released, no phone needed. No complete startup,
+GTA scene/gameplay/phone/120FPS/10%-work/power/extended-heat claim.
+
+**2026-11-11 (IST) — Captured helper passes; actual zero-flags lock mode.**
+
+Original-entry helper replay completes643.225292s,+8units/+1dispatch:
+14,501,974,628units/315dispatches/312records,311handled. Strict311-record
+prefix holds. The actual unhandled call312 is InitializeCriticalSectionEx,
+object142f8bc60/spin4000/flags0; all40object bytes, RAX and LastError remain.
+Microsoft's contract permits0; the isolated candidate adds it only for the
+existing explicit modern single-vCPU profile, retaining real lock lifecycle
+and all default/unknown-mode/permission rejections. O1/O3ASan/UBSan SDK tests
+and ARM64 C compile qualify; ten corrupt prefix/outcome cases reject. The
+initial fixture linker and synthetic-counter failures/sources remain. Active
+runtime/compiler files stay unchanged. Root starts `gta-critical-default-startup-v2`
+with a hash-bound candidate source copy, unchanged prepared objects/observer/
+original entry/limits. New API outcome still pending. See JSNOW-CRITICAL-DEFAULT.
+No phone needed; no GTA scene/gameplay/phone/120FPS/10%-work/power/heat claim.
+
+**2026-11-11 (IST) — Constructor batch advances; exact live helper replay.**
+
+Original-entry batch completes636.937113s,+454units/+28APIs:
+14,501,974,620units/314dispatches/311handled records. Strict old283-record
+prefix and full live8061-pointer table compare; actual nested returns and
+saved table cursor support entry7 (five corrupt stack controls reject).
+The next CODE_CHANGED at1418a0070 is an explicit missing-live-code placeholder,
+not a reason to relax guards. Two checked4096-byte reads agree. Fresh guarded
+preparation adds12operations (10,096/347windows/1,274,918bytes), preserving
+all7,332scalar bodies and runtime/ISA/default limits. Independent helper model
+and311-record comparison reject14corrupt cases. Two diagnostic assertion/source
+failures are preserved; no original/runtime/native evidence was changed.
+Root alone starts `gta-constructor-lock-helper-startup-v1`, same observer and
+native limits. No phone needed; no scene/gameplay/phone/FPS/power/heat claim.
+
+**2026-11-11 (IST) — Captured constructor batch qualifies; original-entry replay.**
+
+Dependency capture completes661.368390s at the same14,501,974,166-unit/
+286-dispatch/283-record boundary; all191reads/776,800bytes are available.
+First128table entries now prepare10,084partial operations/346windows/
+1,270,822bytes. v3 recuts the same captured union around five full x64
+instructions, preserves all7,301parent scalar bodies, and corrects an ambiguous
+v2 reporting label without editing v2. Independent alignment14-controls and
+strict283-record comparison18-controls qualify. Root alone starts
+`gta-constructor-batch-startup-v1`, retaining original entry, identical observer,
+all old76+116+191reads, runtime C and native bounds. Only the isolated offline
+validation profile differs; active compiler/decoder/emitters stay unchanged.
+PDF pages6/9 and pipeline rechecked. New run pending; no phone needed yet.
+No GTA scene/gameplay/phone/120FPS/10%-work/power/extended-heat claim.
+
+**2026-11-11 (IST) — Full constructor table verified; direct dependencies capture.**
+
+The 646.684623-second intake retains the exact 14,501,974,166-unit/286-dispatch/
+283-record boundary and reads 113/116 requests (462,848 bytes). Its raw receipt
+preserves a post-native `finishedUTC` reporting failure; independent validation
+uses the saved finally timestamp, verifies all records/final state and never
+edits or repeats the native evidence. Eleven altered intake cases reject; all
+8,061 live table entries match the original, 8,060 target entry bytes are
+available, and 809 first direct dependencies span 188 uncaptured pages.
+Shorter original section extents explain the three denied full-page reads.
+Three live-table roots prepare 9,164 partial operations, not executed. An
+isolated validation-only profile qualifies 8,192 owned roots/128 windows,
+preserving default preparation and the 65,536-instruction ceiling. Active
+compiler/runtime remain unchanged. Root owns the sole dependency capture lane,
+two existing-policy batches/191 requests/776,800 bytes, preserving old76+116
+reads. Its exact block qualifies O1/O3 plus19 altered comparison rejections;
+v1's owned-image admission/readability assertion failure and source are frozen,
+v2 corrects only that expectation. No phone, scene/gameplay/FPS/power/heat claim.
+
+**2026-11-11 (IST) — Batch reader qualifies; original-entry capture active.**
+
+The bounded constructor reader qualifies against the real core at O1/O3 with
+ASan/UBSan, including full CPU/result/snapshot preservation, protected reads,
+116/128-request batches and rejected policies. The comparison qualifies with
+two explicitly synthetic batch cases and 36 corrupt-evidence rejections.
+The initial observer include-marker dry-run failure and source are preserved;
+its correction adds only post-stop reads inside the existing state checks.
+Root owns `gta-constructor-intake-startup-v1` on the sole build/run lane.
+All twenty translation objects are reused unchanged; no new instruction/root,
+runtime change or larger execution allowance is introduced. It is an intake
+run expected to retain the same stop, not further startup execution. PDF pages
+6/9 and the current pipeline were rechecked. No phone needed yet; no GTA scene,
+gameplay, phone, FPS, 10%-work/power or extended-heat qualification is claimed.
+
+**2026-11-11 (IST) — Original first initializer returns; bulk intake planned.**
+
+The two-root replay completes642.829780s,+102units/sevenAPIs:14,501,974,166units/
+286dispatches/283records. Actual full descriptor matches exactly two original
+dword stores; nineteen corrupt inspection cases reject. Original callback
+0x141998b60 registers through actual APIs277–283, with own-run encoding and
+allocation-size relationships checked. The next strict CONTROL at0x141804ff2
+targets initializer0x14194dfc0. Its actual table window exposes the next slots.
+Read-only planning inventories8,061original-image constructor targets from
+observed loop bounds, one prepared/167with current captured code. It proposes
+116post-stop reads/475,136bytes; no new code/table bytes are yet captured or
+admitted. Initial planner parser-argument failure/source are frozen; explicit
+large-image keyword corrects that diagnostic. Next qualify batch intake before
+more original-entry work, retaining prior captures/guards/bounds. Sole lane
+released; no phone/scene/gameplay/FPS/power/extended-heat qualification.
+
+**2026-11-11 (IST) — Original BTR/unlock verified; two guarded entries replay.**
+
+The original-entry run passes BTR and LeaveCriticalSection in 766.319334 s,
++30 units/one API: 14,501,974,064 units/279 dispatches/276 records. Frozen
+prediction and independent 27-control actual inspection agree on CONTROL at
+0x14194df7c, target0x1412dfc20. The actual vtable slot and1,087target bytes are
+captured; the post-BTR stream/complete CS output are not independently sampled.
+New preparation admits that original function plus static descriptor dependency
+0x1412dfc30, adding eight operations with all old operations/functions/guards/
+2,825 projections/assets and64windows/122,221bytes preserved. No compiler or
+runtime changes. Prefix qualification v2 rejects53altered cases; v1's unchanged-
+zero stack control failure and exact source remain. The completed actual
+inspector separately records its source-binding repair, without native changes.
+Root starts gta-stream-vtable-startup-v1 on sole lane, unchanged profile/observer/
+bounds. Two agent sessions subsequently lost application network permission;
+root completed the remaining local comparator checker and continues local work.
+No external service is needed for this step. All sources used by the active
+replay are fixed. No phone/scene/gameplay/FPS/power/extended-heat claim.
+
+**2026-11-11 (IST) — Original graphics dependencies collected in parallel.**
+
+New CPU-only collector/checker qualify the exact 1,974-plan, 161-material,
+three-YDD/three-FXC, 50-program/100-library dependency graph, with four owned
+positives and 34 corrupt-evidence rejections. All 7,076 live-constant occurrences
+and 2,168 unbound resources remain explicit. Four names lack textures within
+the recovered two-archive subset; missing full-game content is not inferred
+absent. v1's negative-control selection failure remains preserved; v2 changes
+the control only. No draw/Play readiness is enabled. See material-inputs report.
+Root's original BTR replay remains active. A separate agent validates its actual
+result against a frozen prediction; another prepares the next root-only prefix
+comparison in new files. All sealed active sources remain fixed; one build/
+device lane remains root-owned. No phone needed yet.
+
+**2026-11-11 (IST) — Parallel review frozen; original BTR replay active.**
+
+The independent actual BTS investigation is complete with 25 corrupt-evidence
+rejections; the strict BTR preparation/prefix comparison is complete with 55.
+Root starts `gta-memory-btr-startup-v1` on the sole build/run lane with the
+same original entry, observer, VM profile and safety limits. One CPU-only agent
+predicts the next path from frozen prior state without reading active output;
+another works on exact original graphics cross-file dependencies. They edit
+new files only, preserving the active replay's sealed sources. PDF pages 6/9
+and the pipeline checklist were rechecked. No phone needed yet; no startup-
+complete, GTA scene/gameplay/phone/FPS/power/extended-heat result is claimed.
+
+
+**2026-11-11 (IST) — Original BTS passes; matching reached BTR qualifies.**
+
+The original-entry BTS run completes in 701.284861 s, +60 units/no API:
+14,501,974,034 units/278 dispatches/275 records. Actual full stream capture
+contains flags0x8502 and matches the frozen next-path prediction. The next
+actual unsupported BTR0x1417f8778 targets0x141e7cca8, expected clear0x502/CF1.
+Before changing the compiler again, its BTS-qualified version is sealed in
+memory-btr-before-v1. BTR qualifies through Intel vectors, actual guest-memory
+O1/O3 ASan/UBSan checks, five owned PE cases, guards and ARM64 compile. Root
+prepares9,053operations/unchanged64windows/122,221bytes, preserving all earlier
+supported operations/projections/assets/roots. Parallel agents complete actual
+BTS state inspection and BTR prefix comparison; root owns the next build/run.
+No phone needed yet. Complete startup/scene/gameplay/phone/120FPS/10%-work/power/
+extended heat remain unqualified.
+
+
+**2026-11-11 (IST) — Expanded original code reaches BTS; smallest ISA fix qualifies.**
+
+The captured-batch run completes in 704.968599 s, +74 units/one dispatch:
+14,501,973,974 units/278 dispatches/275 records. Its actual path and real lock
+selection match independent inspection; 21 corrupt controls reject. The reached
+unlocked BTS dword [RBX+24],15 targets 0x141e7cca8, word2. The old compiler is
+frozen before adding checked immediate-memory BTS; runtime C/guards remain.
+Intel comparisons, whole-state/permission cases at O1/O3 ASan/UBSan, five owned
+PE cases, core guards and ARM64 compile qualify the operation. An owned-full-PE
+metadata assertion error remains preserved in qualification v1/checker snapshot;
+v2 changes no emitter. New preparation v2 preserves all old supported semantics,
+2,825 projected bodies/assets/roots/windows, changing only reached BTS and
+adding three continuations (9,044 ops). Its initial missing-normal-control-key
+checker failure is separately frozen. The strict comparator retains 275 prior records, verifies old operations/
+guards/projections and rejects 53 altered cases. Root now owns the sole
+gta-memory-bts-startup-v1 original-entry build/run, same observer/profile/limits. No phone
+needed yet, no completed GTA startup/scene/gameplay/phone/FPS/power/heat result.
+
+
+**2026-11-11 (IST) — Original flag returns; captured-code batch prepared in parallel.**
+
+The original-entry flag run completes in 751.283925 s, +30 units/no API:
+14,501,973,900 units, 277 dispatches, 274 records. Independent third-pool
+inspection checks 738 bytes/one flag bit, CS output, two prior pools and seven
+VM states; 19 altered cases reject. Actual next CODE_CHANGED 0x140001268 is
+an uncovered placeholder. Six evidence records are sealed. Concurrent packing
+work admits 52,121 more captured bytes in the unchanged 64-window limit, retains
+every old byte/whole guard, and explicitly omits 53,026 union bytes. Its owned
+checks include two positives/eleven rejections. Actual preparation yields
+9,041 partial instructions: 7,036 old supported semantics, 2,825 projected
+bodies, original roots/assets retained; 24 uncovered/three boundary stops gain
+coverage. Fifty-four explicit unsupported stops remain. Runtime and limits
+are unchanged. The separate exact-30-op/caller checker verifies the full 256-byte small
+object transition and rejects 22 altered cases, with terminal TLS-store limits
+explicit. The batch comparator independently verifies both aggregate and
+compiled-unit projected bodies; 38 altered cases reject. Root now owns the
+active gta-captured-batch-startup-v1 build/run; other lanes are released. No phone needed yet. Startup-complete,
+GTA scene/gameplay/phone/120 FPS/10%-usage/power/extended heat remain false.
+
+**2026-11-11 (IST) — Real allocation passes; exact uncovered flag routine replay active.**
+
+gta-vm-profile-startup-v2 completes in655.837039s: +117units/eightdispatches,
+14,501,973,870units/277dispatches/274records. ActualVA265 maps0xac01000 at
+0x303db20000,VP266 protects tail0x3048720000. Earlier264records/twofullpool
+objects/tables/sixVMstates remain checked. Independent progress inspection
+checks original headerbytes, nextconstructorreturn/callback, CS267output and
+knownfinalstate;16corrupt controls reject. Wholethirdobject/completeWindows
+semantics remain unproved. Next CODE_CHANGED0x1412e6dbc is a codeWindowRequired
+placeholder with no admitted livewindow, not proven mutation of admittedcode.
+
+Exact33-byte/nineexisting-op preparation now has64windows/70,100bytes/7,098ops;
+alloldops/assets/roots/2,825projectedbodies remain. New274-prefix comparator has
+13altered-evidence rejections. gta-pool-flag-startup-v1 owns sole Macbuild/run
+lane, same2GiBMacprofile/CPU/environment/18b/1485s/1500s/1m bounds, adding checked
+third-object16KiBpoststop reads. Initialrecipe-key mismatch fixed before output/
+build. Ten records/eighthistoricalreferences sealed in profile-and-constant-
+table-evidence-v1.json; subsequent progress/flag receipts independent. Original
+scene/startup-complete/gameplay/phone/120FPS/10%-usage/power/heat remain false.
+
+**2026-11-11 (IST) — Parallel completed pool and constant-pointer recipes; Mac profile replay active.**
+
+Independent second-pool-completion-investigation-v1 compares all425,971bytes,
+fifteen partitions, full16KiB model/2,552explicitwrittenbytes, first-pool state,
+sixVMguards, callback258–264, actual quota cause, CS266's40-byteoutput, eight
+terminal registers/nine stack words/definedflags/XMM-anchor equality. Thirty
+altered controls reject; initial broad empty-output assertion is preserved with
+its exact checker snapshot. No full instruction trace/Windows oracle is claimed.
+The exact qualified Mac-only profile header is applied, retaining default1GiB
+and rejecting enlarged iOS use. gta-vm-profile-startup-v1 fails before execution
+because its flag was placed before clang; frozen failed receipt retained.
+The corrected v2 comparator validates flag placement and19corrupt cases; its
+initial missing-flag negative-control exception is preserved before repair.
+gta-vm-profile-startup-v2 owns the sole Mac link/run lane, unchanged original
+entry/code/profile environment and18b/1485s/1500s/1m bounds. Results pending.
+
+Concurrent CPU-only graphics work completes original-constant-tables-v2:
+1,974plans/3,948target recipes/50programs,4,842pointerentries per target and all
+9,534knownspans/40livefields retained;2positive/49rejections. No GPU addresses,
+live values, resources or draws are invented. Its initial control mistake and
+failed v1 remain. See JSNOW-GTA-MATERIAL-INPUTS.md. The original GTA scene,
+complete startup/gameplay/phone/120FPS/10%-usage/power/long-session heat gates
+remain unqualified. Root retains sole device/build lanes; no phone needed yet.
+
+**2026-11-11 (IST) — Two-stage observer exposes actual allocation allowance boundary.**
+
+Original-entry gta-second-pool-startup-v1 completes in756.548949s: +414,259
+units/nine dispatches, 14,501,973,753units/269dispatches/266records. All257 prior
+records and34 established samples remain checked; first-pool-return anchor
+0x140001108 is reached at14,501,283,610units. Same1m follow-up and18b/1485s/1500s
+bounds. Actual VA265 requests0xac01000 after0x3dad6000 outstanding; default1GiB
+allowance returnsnull/error8, followed by checked ACCESS0x1412e51ea.
+
+Owned two-stage PE checks pass8scenarios atO1/O3; differing process/thread IDs
+are independently validated before conditioning only those16bytes for memory
+comparison. First harness's raw-identity mismatch remains frozen.22 corrupted
+prefix-policy/record cases reject. The Mac-only2GiB candidate retains default
+1GiB and rejects iOS use;10core/owned-PE checks,5code-guard cases and default
+ARM64 compile complete. Its v1final provenance assertion exposed preparation
+metadata overwriting the candidate native-header binding. v1remains INCOMPLETE;
+v2separately verifies exact native includes/headers/binaries/results, without
+rerunning or relabeling raw evidence.18 VM-profile comparator controls reject.
+Full second-pool independent inspection is being completed; no phone needed.
+Concurrent agents are authorized by the creator's latest parallel-work request:
+one CPU-only second-pool inspector and one additive material-constant-table
+recipe task. Root alone owns the build/run lane and runtime-header profile.
+No GTA startup-complete/frame/gameplay/phone/FPS/power/thermal gate is complete.
+
+**2026-11-11 (IST) — First pool returns; second allocation/loop observed under exact budget.**
+
+The metadata-list run completes in 714.866616 s: +276,435 units / eighteen calls,
+14,501,559,494 total units / 260 dispatches / 257 handled records. First-pool
+inspection checks all 425,971 metadata bytes, fifteen partitions, whole 16 KiB
+object and original return stores, with eight corrupt controls. Second-pool
+inspection checks two callback-registration paths and both real allocation /
+NOACCESS-protection pairs, eleven known final registers, defined flags, returns
+and shared flag45; thirteen corrupt controls. Its first failed byte assertion
+reversed equivalent base/index SIB roles; exact checker/failure frozen, corrected
+without engine/native changes. Full second table and all boundary registers /
+XMM are not independently verified.
+
+Actual stop: BUDGET at0x1412e40ad, exactly1m follow-up units; next instruction is
+already supported. No missing API/ISA or execution error reached. The larger
+pool uses256MiB pieces; actual allocation/protection calls succeed, so the
+potential quota concern is not a measured blocker and no quota is raised.
+Twelve records sealed in pool-initialization-evidence-v1.json. Native lanes
+released; no phone needed. Next focused observer should preserve the old prefix
+snapshot and anchor later, capture second-pool data and expose the next actual
+requirement, retaining overall bounds. No repeated budget inflation or gameplay
+claim. See JSNOW-ALLOCATION-METADATA.md. All scene/gameplay/phone/120FPS/10%/
+long-session heat gates remain unqualified.
+
+**2026-11-11 (IST) — Original metadata writes verified; full list continuation active.**
+
+The original-entry metadata v2 run completes in 700.373134 s, advancing 688,392
+units to 14,501,283,059 / 242 dispatches / 239 handled records. Independent
+inspection compares every 425,971 metadata byte across 32,767 records, the whole
+16 KiB object, all registers/defined flags/XMM, fifteen stack words, overlap and
+VM/NOACCESS state; fourteen altered-evidence controls reject. Actual UNSUPPORTED
+0x1412df05f is the captured one-byte REX boundary. Its complete observed CMP /
+list-counter-store / RET continuation uses already supported operations.
+
+New preparation: 63 windows / 70,067 bytes / 7,090 partial instructions. Original
+assets/roots/prior semantics/2,825 projected bodies remain. One shared boundary
+byte moves between nonoverlapping windows; only its truncated stop gains
+coverage. Eight records are sealed in allocation-metadata-evidence-v1.json,
+including the failed writer source. Relative-path normalization corrected the
+initial aggregate command; native evidence unchanged. gta-metadata-list-startup-v1
+owns the sole next Mac lane, original entry and unchanged runtime/profile/guards/
+18b/1485s/1500s/1m-follow-up. No phone needed. See JSNOW-ALLOCATION-METADATA.md;
+complete startup/scene/gameplay/phone/FPS/10%-usage/power/heat remain unqualified.
+
+**2026-11-11 (IST) — Full helper observed; two original metadata routines prepared.**
+
+The completed helper replay adds four units, no API, in 984.308627 s:
+14,500,594,667 units / 242 dispatches / 239 handled records. Exact next-call
+arguments, all prior records, whole 16 KiB object/VM and 64 readable frontiers
+are verified with twelve corrupt controls. Next actual guard: 0x1412dde88.
+Two captured routines prepare together without runtime/compiler semantics changes:
+62 windows / 65,972 bytes / 7,081 partial instructions, original roots/assets
+and 2,825 projected bodies retained. The original 32,767-record loop needs at
+least 688,107 instructions. Fourteen rejection controls qualify an explicit
+100k-to-1m follow-up observation change; global 18b/1485s/1500s bounds remain.
+All 239 earlier API records remain strict apart from already proved opaque seeds.
+The comparison adapts only the validated follow-up label for older checkers.
+
+The first writer's escaped-C-marker assertion failed before build/execution;
+its receipt/source snapshot remain. Corrected gta-allocation-metadata-startup-v2
+owns the sole Mac lane and adds a full checked 425,971-byte post-stop table read,
+with earlier observation requests and state invariance preserved. No phone is
+needed. See JSNOW-ALLOCATION-METADATA.md. All original scene/gameplay/phone/
+120FPS/10%-usage/power/5–6-hour heat gates remain unqualified.
+
+**2026-11-11 (IST) — Actual memory DIV/allocations pass; complete captured helper replay active.**
+
+gta-memory-divide-startup-v1 adds exactly 108 units/four calls in 728.268721 s:
+14,500,594,663 units/242 dispatches/239 handled records. Its separate inspector
+checks all earlier records, actual 0x69000/0x10001000 allocation sizes, pointers,
+NOACCESS tails, complete 16 KiB object comparison, registers/defined flags/XMM
+and stack; twelve corrupt cases reject. TLS-counter bytes are not independently
+sampled. The actual next guard 0x1412e3e26 is the known capture boundary.
+
+The measured 49-byte preparation extension has eleven rejection controls and
+unchanged execution/default capture limits; applied PreparePE.py exactly equals
+its frozen qualified candidate. Earlier compiler frozen. Full helper v2 retains
+all roots/assets/2,825 bodies (60 windows/65,585 bytes/6,957 instructions); its
+first writer's JSON-key reporting failure is retained. The active sole Mac lane
+is gta-allocation-helper-startup-v1: same original entry/profile/execution limits,
+post-stop observation expanded to 64 known unsupported-code frontiers, preserving
+all earlier twelve requests and CPU/result/session invariance. No unobserved
+code is executed or patched; this reduces serial capture dependencies. No phone
+is needed. See JSNOW-MEMORY-DIVIDE.md; all scene/gameplay/phone/FPS/10%/heat gates
+remain unqualified.
+
+**2026-11-11 (IST) — Constructor state verified; memory-DIV qualified; original replay active.**
+
+The completed constructor run adds 501 units with 235 earlier records intact.
+The separate inspector checks all 2,120 explicit object-write bytes, registers,
+defined flags, XMM, returns, shared flag 5 and unchanged VM; twelve corrupt cases
+reject. Next actual helper 0x1412e3ce4 is captured. Its DIV qword [RBX+disp32] now
+has narrow checked-read emission: Intel 2,560 vectors at O1/O3, twelve core cases
+each, three owned PE scenarios, 65 encoding rejections and partial ARM64 compile.
+All old operation emissions remain exact; prior compiler is frozen. Failed
+checker/preparation-schema assumptions remain retained; no engine workaround.
+
+gta-memory-divide-code-v2 adds 322 original bytes (60 windows/65,536 bytes/6,948
+instructions), preserving roots/assets/2,825 proven bodies. The 371-byte helper
+is only partly covered; success-edge 0x1412e3e26 remains a guard. No bound change.
+gta-memory-divide-startup-v1 owns the sole sequential Mac build/run lane, original
+entry and unchanged limits/profile/harness. No phone needed. See
+JSNOW-MEMORY-DIVIDE.md. No scene/gameplay/phone/FPS/10%-usage/long-session heat gate.
+
+**2026-11-11 (IST) — Full qualified three-family material/pass join prepared.**
+
+While the original constructor replay owns the native lane, CPU-only
+all-material-pass-bindings-v1 joins all qualified default/grass/sky passes to
+the exact preserved original material records. 1,974 stage/pass plans and
+9,534 scalar/vector spans have no rejected/missing binding in this subset;
+all 128 earlier default-only plans compare exactly. Existing material parser,
+binding module and qualified sources remain unchanged; eight existing owned
+checks are explicitly reused, not claimed as fresh tests. Forty distinct
+live-state fields remain unbound. No guessed values, zero-filled missing
+buffers, resource resolution, runtime technique/state selection or original
+GPU draw is introduced. See JSNOW-GTA-MATERIAL-INPUTS.md. Native run pending.
+
+**2026-11-11 (IST) — Creator continues; two-constructor original replay starting.**
+
+Rechecked PDF pages 6 and 9 and the current pipeline checklist. The next
+gta-adjacent-constructors-startup-v1 run uses prepared v2 and restarts the
+original entry under the same profile/18b/1485s/1500s bounds and byte/page guards.
+The qualified VM 235-record anchor is explicit, preserving its provenance
+instead of passing a newer receipt to a helper with an older-anchor contract.
+Five additional post-stop read requests capture the shared four-byte flag and
+the 16 KiB constructor object, with CPU/result/session invariance required.
+
+Runtime/compiler/prior admitted bodies are unchanged. The earlier sealed
+component-check executable is reused and rerun; it is explicitly NOT a check
+of the newly compiled dispatch. The new startup host is built and its original
+execution must establish the new constructor state. No checkpoint, skipped
+instruction, original patch, new API stub, phone action or performance claim.
+This run owns the sole Mac build/run lane; results pending.
+
+**2026-11-11 (IST) — Original three-word initializer passes; original mesh fetch verified.**
+
+gta-zero-initializer-startup-v1 completes in 775.825162 s at 14,500,594,054
+native-budget units/238 dispatches/235 handled records. The predicted 17-unit
+path passes with no new API, interpreter, wall bound or trace truncation. All
+235 prior records compare. zero-initializer-investigation-v2 checks all final
+general registers, defined flags, XMM preservation, the new stack return,
+unchanged VM observations and actual object words [0x301d210000,0,0]. Twelve
+corrupt controls reject. The first inspector incorrectly assumed the shared
+constructor flag was zero; original 0x14000107c/0x140001091 sets flag mask 1.
+Final EAX 5 and even parity agree with preserving it and setting mask 4. That
+inspector/source failure is frozen; no engine/native result was changed. The
+prior flag word was not independently sampled; this remains bounded dataflow
+consistency, not a Windows whole-program oracle.
+
+Actual new guard: 0x1412ddf9c. Its 176-byte constructor and an adjacent 18-byte
+constructor with a known original caller are prepared together in
+gta-adjacent-constructors-code-v2: 59 windows/65,214 bytes/6,872 instructions,
+unchanged roots/assets/proven bodies/compiler/runtime/limits. They are NOT
+executed. v1 generated the same code but copied stale prior-helper reporting
+totals/labels; it remains unqualified, with the old writer frozen. v2 derives
+totals from the actual manifest. The next direct callee 0x1412e3ce4 has no live
+bytes yet; do not guess its behavior or fabricate a return.
+
+vertex-fetch-readback-v1 now executes an owned vertex-only diagnostic on the
+actual original meshes: 405 buffer/layout cases, 484,996 components, 12 pipeline
+layouts. Float/default/normalized-colour comparisons pass and two corrupted
+expectations reject. This issues no original GTA shader, indexed game draw or
+game pixels. It follows the separate 40 original-stage pipeline acceptance
+checks. constructor-and-vertex-evidence-v1.json seals eleven current records,
+including retained reporting failures and exact historical source resolutions.
+All lanes are released; no phone is needed yet. First original scene, complete
+startup, gameplay, iPhone GTA, 120FPS, 10%-usage/power and 5–6-hour heat targets
+remain unqualified. See JSNOW-CONSUMER-ARITHMETIC.md and JSNOW-GTA-VERTEX-INPUTS.md.
+
+**2026-11-11 (IST) — Second original VM allocation passes; real mesh layouts accepted.**
+
+gta-vm-forwarder-startup-v1 finishes native execution in 748.525750 s:
+14,500,594,037 units/238 dispatches/235 handled records, +37 units/two calls.
+Actual VirtualAlloc receives guest 0x301d210000 for 0x801000 bytes; the final
+4 KiB becomes NOACCESS with actual old-protection output 4. The earlier 233
+records, object/table/header state and first allocation remain checked.
+vm-forwarder-investigation-v1 independently verifies those results and ten
+altered-evidence rejections. The raw post-execution timestamp KeyError remains
+unchanged; its exact historical driver is frozen, and the reporting timestamp
+is corrected before the next replay. Runtime/compiler/game/profile/limits are
+unchanged. vm-prefix-comparison-v1 checks all 235 records and 14 corrupt controls.
+
+The next actual 17-byte routine at 0x1407d7380 zeros three words through RCX
+and returns that pointer. gta-zero-initializer-code-v1 retains original roots,
+assets and 2,825 proven projected bodies: 58 windows/65,020 bytes/6,827 partial
+instructions. gta-zero-initializer-startup-v1 now owns the sole build/run lane,
+from original entry and the same 18b/1485s/1500s bounds. Its only harness change
+is a checked, post-stop 24-byte read of the original initializer object; guest
+state is not injected. Results pending. No phone action is required.
+
+vertex-input-pipelines-v1 separately completed before that replay: Metal
+accepts all 40 distinct original-stage layouts representing 987 mesh/pass
+recipes across all 161 extracted meshes. The absent unread tangent is confirmed
+inactive; missing consumed input and impossible stride controls reject. This
+connects actual original vertex offsets/formats/strides to original shaders,
+but does not issue a draw or supply unknown runtime resources. See
+JSNOW-GTA-VERTEX-INPUTS.md. No original scene, gameplay, phone, FPS, 10%-usage
+or long-session-heat milestone is complete.
+
+**2026-11-11 (IST) — Qualified 233-record comparison; VM-forwarder replay active.**
+
+consumer-prefix-comparison-v1 checks the correct 223-record CPUID anchor plus
+all records 224–233, independently establishing the later per-process pointer
+relationships before conditioning only five opaque fields. All other fields
+remain strict. 50 altered-evidence cases reject; five derived seed fixtures
+check the late helper and are explicitly not new original-game runs. The
+historical raw post-run assertion remains untouched.
+
+gta-vm-forwarder-startup-v1 owns the sole Mac build/run lane, original entry,
+same profile/18b-unit/1485-native/1500-process limits, unchanged C runtime/compiler/
+harness and prepared-byte guards. Results pending. No phone action.
+
+Alongside the native replay, new CPU-only original vertex recipes cover 987
+mesh/pass combinations for all 161 extracted static meshes. They use actual
+28/36/40-byte strides and original buffers, with fifteen owned checks. The
+unread missing tangent stays absent and requires inactive Metal reflection;
+consumed missing attributes reject. Earlier partial recipes and frozen tool
+sources are retained. A separate original-stage Metal layout check is prepared
+but waits for the native lane. See JSNOW-GTA-VERTEX-INPUTS.md. No scene/gameplay/
+phone/FPS/10%-usage/long-session-heat milestone is complete.
+
+**2026-11-11 (IST) — Actual arithmetic consumer passes; next seven-byte forwarder prepared.**
+
+gta-consumer-arithmetic-startup-v1 completes native execution in 663.287390 s at
+14,500,594,000 units/236 dispatches/233 handled records: +345 units/+7 calls.
+The raw receipt retains a reporting assertion: a helper qualified for the
+223-record CPUID baseline was incorrectly passed the 226-record latest capture.
+No native error or wall bound occurred. consumer-state-investigation-v1.json
+uses the correct anchor and verifies the last three records separately, 67
+object fields, eight IDIV table rows, BSR bucket 28, the actual allocation header
+and unchanged protected tail. All twelve altered-evidence controls reject.
+Original bytes/runtime/profile/bounds remain unchanged. The extra seven calls
+are critical-section, pointer-codec and heap-size work, not game initialization.
+
+The next CODE_CHANGED is 0x1412e9a1c: captured XOR EDX,EDX then JMP to the existing
+0x1412e9c30 wrapper, live RCX 0x800000. gta-vm-forwarder-code-v2 prepares only
+seven bytes, preserving previous operations/roots/assets/projected bodies:
+57 windows/65,003 bytes/6,822 instructions, no ceiling change. v1 rejected its
+wrong window-address/provenance schema before generation and is retained.
+The forwarder and possible next allocation are NOT executed. The next driver
+must qualify the seven new pointer-bearing calls and use the proper prefix
+anchor rather than repeating the raw reporting mistake. See
+JSNOW-CONSUMER-ARITHMETIC.md. All lanes released; no phone action or scene/
+gameplay/FPS/power/long-session-heat milestone. No USB connection needed yet.
+
+**2026-11-11 (IST) — Authorized project cleanup complete; arithmetic continuation prepared.**
+
+The creator requested deleting unwanted HALLOW duplicates/caches up to 60 GB,
+then continuing GTA. Two audited passes recover about 10.0 GB of filesystem free
+space (220,651,520 to 10,242,691,072 bytes across observations). 21 Xcode rebuild
+cache directories are deleted; 86 + 385 identical generated files use independent
+APFS clones with paths/content/SHA-256 preserved. No original/game/account/save,
+source, raw evidence, product or toolchain deletion. See HALLOW-CLEANUP-20261111.md
+and both linked receipts. No device/Telegram action. 60 GB is a cap, not a target
+that justifies deleting necessary files.
+
+consumer-arithmetic-v3 qualifies bare BSR r64/IDIV r32 against Intel at O1/O3,
+including actual divide faults, aliases and only architecturally defined output.
+Nine owned PE scenarios pass, 3,006 unsupported encodings reject and emitted forms
+compile for ARM64 iOS. v1/v2 checker failures remain preserved. Guest divide-error
+delivery is unimplemented: faults stop explicitly without changing registers.
+gta-consumer-arithmetic-code-v1 keeps 56 windows/64,996 bytes, all prior supported
+operations, original assets and 2,825 proven projected bodies; only the two
+qualified arithmetic stops change (6,821 discovered instructions). This is
+preparation, not proof those instructions have run in GTA. The original-entry
+continuation uses unchanged profile/bounds and additional read-only object/
+memory-clear-branch capture. No game/frame/phone/FPS/power/heat milestone.
+
+**2026-11-10 (IST) — VM/heap/query baseline comparison complete; lanes released.**
+
+vm-regressions-v2 rebuilds seven old service/query consumers against the frozen
+pre-VM and current runtimes. Every before/after result matches. The direct
+heap fixture also matches across two sessions and 1,103 backend calls, with
+bounds, zero extension, failure/LastError preservation, exhaustion and isolation.
+One broad services fixture already stops at GetProcAddress in BOTH versions
+(44 calls versus its historical 71-call successful run). This historical mismatch
+remains explicit; vm-regressions-v1 preserves its discovery. The other six
+historical rejection cases are unchanged. No memory-runtime fix was needed.
+
+The next original consumer is prepared but NOT replayed past its explicit
+IDIV r32/BSR r64 candidate stops. JSNOW-VIRTUAL-MEMORY.md ranks those requirements,
+ties them to the captured path and specifies Intel/owned-PE/fault-state tests.
+Do not claim either instruction executed merely because it occurs in a captured
+function. Game/phone/FPS/power/heat flags remain false. All lanes are free.
+
+virtual-memory-evidence-v1.json seals all six completed records after checking
+their artifact and current-source digests. Latest actual boundary remains
+0x1412e5118. No runtime/compiler file was changed after the sealed qualification.
+
+**2026-11-10 (IST) — Original GTA allocation and NOACCESS tail pass.**
+
+gta-vm-wrapper-startup-v1 completes in676.253454seconds at14,500,593,655units/
+229dispatches/226handled records,35units/two calls beyond initializer-v2.
+Actual record225receives0x3000000000for0x1d201000MEM_RESERVE|COMMIT/RW; record226
+successfully makes0x301d200000/4096bytes NOACCESS and copies old protection4to
+the actual stack output. LastError0is preserved. Post-stop common map/first-last
+legal bytes/tail rejection agree; initial-content Windows oracle is not claimed.
+All223prior records/34states and critical-section record224compare. The sealed
+vm-startup-investigation-v1 binds sources/raw output/calls/page state with eight
+negative controls. Actual stop is CODE_CHANGED0x1412e5118, not a memory failure.
+
+gta-vm-consumer-code-v1 admits only512of its captured4096bytes, keeping the
+unchanged budget (56windows/64,996bytes/6,790instructions). Original files,
+earlier admitted operations/roots and2,825projected bodies remain exact. BSRr64
+and IDIVr32are explicit candidate stops, not yet actual original-execution
+stops. Prepare/qualify their semantics and reached caller context before another
+claim of progress. The preparer initially expected a duplicated manifest field;
+it stopped before output and now checks the bound capture's manifest directly.
+All completed lanes are released. No phone/frame/gameplay/FPS/power/heat claim.
+
+**2026-11-10 (IST) — GTA's data-VM dependency qualified; actual wrapper replay active.**
+
+virtual-memory-v4 qualifies process-owned anonymous backing and shared 4KiB
+guest page state for data reserve/commit/same-protection recommit/query/protect/
+whole release. Six source-built Windows fixtures include the exact488,640,512-
+byte candidate; success exits0after27calls, protected/reserved accesses and
+unsupported write-watch/decommit stop explicitly.42core checks pass atO1/O3
+under ASan/UBSan, five earlier code guards pass, and core/backend/fixture compile
+for ARM64iOS. No phone result or Windows execution oracle. Four runtime files
+were frozen before editing; publicCPUlayout stays unchanged. Decommit, changed-
+protection recommit, executable VM and other flags remain unsupported.
+
+Failed checker-only attempts v1–v3 are preserved; v4 admits two byte-identical
+cached fixture binaries only with sealed source/PE/generated/binary hashes.
+No runtime change between attempts. Docs/JSNOW-VIRTUAL-MEMORY.md states the
+bounded namespace/capacity and incomplete subset, not extra physical power.
+
+gta-vm-wrapper-code-v1 retains55windows/64,484bytes/6,739instructions and2,825
+exact proven projected bodies, adding the actual captured wrapper without
+patching originals or changing earlier admitted operations. New dedicated
+preparation/replay scripts bind historical runtime hashes to the frozen sources
+and current hashes to the new qualification; earlier receipts remain untouched.
+gta-vm-wrapper-startup-v1 owns the sole Mac build/run lane, original entry and
+same18b/1485-second limits. Results pending. No USB/device lane used or needed.
+Initialization/frame/gameplay/phone/FPS/power/thermal milestones remain false.
+
+**2026-11-10 (IST) — Actual object/critical-section initialization passes; VM wrapper identified.**
+
+gta-live-initializer-startup-v2 completes in861.959seconds at14,500,593,620units/
+227dispatches/224records, unchanged original entry/runtime/profile/bounds.
+This is93units/one API beyond v1,109units beyond the driver's CPUID baseline.
+The actual InitializeCriticalSectionAndSpinCount call at0x1412de0f3returns1and
+initializes its40-byte output with LastError0. initializer-memory-boundary-v1
+binds the prior223records/34states, actual call/output, all final general regs/
+defined flags/eight stack words/installed original image pointer, with eight
+negative controls. Full object typing/state and Windows execution oracle remain
+unqualified. Microsoft's single-processor spin rule was checked directly.
+
+Actual next CODE_CHANGED0x1412e9c30has4KiB live code. Its captured instructions/
+actual inputs derive a candidate488,640,512-byte MEM_RESERVE|COMMIT/RW request,
+followed on success by a trailing4KiB NOACCESS page. Neither API has executed;
+do not call it an actual failed allocation. JSNOW-VIRTUAL-MEMORY.md records the
+concrete process-shared map/zeroing/query/protection/lifetime/4KiB-vs-host-page
+contract and independent tests. Do not substitute the4MiB heap or fake a result.
+All lanes are released. No phone action, initialization/frame/play/FPS/power/
+long-session-heat milestone is qualified.
+
+**2026-11-10 (IST) — Actual initializer path explained; next original callee replay active.**
+
+gta-live-initializer-startup-v1 completes in651.346seconds at14,500,593,527units/
+226dispatches/223records, CODE_CHANGED0x1412de060. All223earlier API records/
+34states compare. live-initializer-transition-v1 binds the16original instructions,
+all final general registers/defined flags/five stack return-save words, with nine
+altered-evidence rejections. Undefined XOR AF, an uncaptured global read/write
+and independent Windows execution remain explicitly unqualified. The actual
+arguments0x141f19190/0x1d200000/0/1do not establish allocator behavior.
+
+The next4KiB live code is prepared in gta-live-initializer-code-v2, retaining
+54windows/60,388bytes/6,713instructions/2,825exact projected bodies. Only three
+previously uncovered stop operations change; old translations/original assets/
+roots/runtime/profile remain exact. Its recipe separately seals the added
+capture/analysis and retains the original indirect-root baseline for the sealed
+replay driver. Deltas from that driver remain relative to the CPUID baseline.
+gta-live-initializer-startup-v2 owns the sole build/run lane. Freeze its closure.
+No phone action or original initialization/frame/play/FPS/power/heat claim.
+
+**2026-11-10 (IST) — Original initializer images established; guarded continuation active.**
+
+gta-initializer-image-observation-v1 completes in670.944seconds at the exact
+prior14,500,593,511unit/226dispatch/223record boundary. Full terminal state,
+223records/34prior states and independently checked clock/cookie/pointer
+relations match. Post-stop reads retain4,928bytes with unchanged CPU/result/
+snapshot. No execution advance is claimed by observation. The investigation
+binds target/callee/caller/table with seven corruption rejections. Original
+TLS-index/GS-pointer references agree with PE metadata; the existing special
+emitter handles the GS load despite generic decoder allowed=false. No new
+instruction/API response is required by that prefix.
+
+gta-live-initializer-code-v1 adds only two captured code windows/one reached
+root, preserving every prior operation/original binary asset/2,825projected
+bodies:6,593partial instructions/53windows/56,292bytes. Uncovered static callee
+edges remain explicit; unknown behavior is not manufactured. initializer-
+prefix-comparison-v1 qualifies223record/34state comparison plus12rejections.
+gta-live-initializer-startup-v1 owns the sole next Mac build/run lane. Freeze
+its closure; original entry/runtime/CPU profile/limits unchanged. No phone
+action, initialization, GTA frame/play/FPS/power or long-session-heat claim.
+
+**2026-11-10 (IST) — Qualified terminal image observation; original replay active.**
+
+Rechecked the PDF pp3–7/9 and full original-scene/delivery checklist. Correction:
+the completed CPUID replay already contains32live target bytes at0x14194df54
+in imageProbes[0] of both terminal observations; the prior summary overlooked
+that RAX-selected probe. Its prefix calls0x140001068. No unknown routine behavior
+is inferred from that prefix. Read-only terminal-image-observer-v3 qualifies
+15current-core cases each at sanitized O1/O3; v1/v2 missing-include failures are
+preserved with sources. terminal-comparison-v1 verifies223actual self-records,
+the final state and12corruption rejections with explicit clock/cookie/pointer
+relationships. No runtime, profile, prepared code or original data changed.
+
+gta-initializer-image-observation-v1 owns the sole Mac build/run lane. It adds
+only post-stop target4KiB/callee512/caller64/table256byte reads with CPU/result/
+snapshot equality checks, the original entry and unchanged existing bounds.
+Freeze its source closure until completion. No phone action; no initialization,
+GTA frame/gameplay,120FPS/10%chip or long-session-heat qualification follows.
+
+**2026-11-10 (IST) — Original CPUID boundary passed; later initializer target unobserved.**
+
+gta-cpuid-startup-v1 completes native execution in734.239seconds, unchanged
+original limits:14,500,593,511native-budget units/226dispatches/223handled
+records. Eight more API calls run after the old CPU-query stop. The next actual
+CONTROL6 is CALL RAX at0x141804ff2to0x14194df54, at original table slot
+0x1419b0ee0. That target is outside all prepared windows; the table pointer
+matches the unchanged original file, but its live target body is not captured.
+Observe that bounded body before implementing unknown constructor behavior.
+
+The raw receipt retains KeyError:'finishedUTC' after native execution: the
+builder did not set that reporting field before its clock comparator. Its
+finally block preserves the finish time and failure. No raw rewriting/native
+reporting rerun occurs. Eight complete SYSTEM_INFO snapshots and two later
+exact48-byte variants with their architecture word zero in both runs require
+explicit declared-identity conditioning. The first read-only rejection/source
+is kept in cpuid-progress-attempt-v1. cpuid-startup-transition-v1.json verifies
+215prior records/34states and nine changed-evidence rejections. It checks all
+bytes of those exact observed variants, without claiming an intact structure
+lifetime, the zero-word writer or an independent Windows behavior oracle.
+
+All lanes are released. No initialization, game frame, GTA phone/gameplay,
+120FPS/10%chip usage or five-to-six-hour heat milestone is qualified.
+
+**2026-11-10 (IST) — Qualified CPUID subset; explicit Mac reference replay.**
+
+The creator reconfirms maximum graphics/120FPS/at-most10% phone-chip work and
+five-to-six-hour low heat as targets. All JSNOW device work counts toward that
+budget; none of these phone targets is established by startup work.
+
+PreparedPE now admits explicit root-only immutable CPU profiles before steps or
+worker creation, shared by process workers. Only bare CPUID and queries0/1
+(ECX ignored),7/0 are supported; missing/unlisted queries remain stops. Ordinary
+CPU state, budget and live guards remain checked. GetSystemInfo identity derives
+from the installed model; the disabled default retains its earlier record.
+The Mac reference's instruction feature bits are measured by Intel CPUID; only
+single-CPU topology/query limits are adjusted. This is an intended reference
+machine configuration, not complete compiler ISA coverage or an iPhone profile.
+
+cpuid-v2 qualifies320Intel cases, O1/O3 each324accepted whole-state/seven rejected/
+14configuration cases,133encoding forms, five rebuilt core guards and ARM64
+fixture/runtime compilation. v1's invalid active-worker release attempt stays
+failed with sources; the fixture now completes/cancels, without guard weakening.
+Four prior implementation files are sealed in cpuid-before-v1.
+
+gta-cpuid-code-v1 retains original assets/windows/roots and2,825proven scalar
+functions, with6,456partial instructions and only the reached old CPUID operation
+changed. Newly discovered functions keep full state copying. A separately
+qualified10-control comparison handles the declared GetSystemInfo identity
+change only after checking both complete outputs; other evidence remains strict.
+gta-cpuid-startup-v1 owns the sole original-entry build/run lane with its frozen
+closure and unchanged original safety limits. Do not edit that closure or claim
+original CPUID progress before its actual result. No iPhone action yet.
+
+**2026-11-10 (IST) — Actual initializer reaches CPUID; all 68 material interfaces accepted.**
+
+gta-initializer-register-startup-v1 finishes native execution in 653.295 seconds:
+14,500,593,318 native-budget units / 218 dispatches / 215 handled records.
+The earlier register call passes. New calls are two HeapAlloc requests and one
+EncodePointer; the next actual unsupported instruction is CPUID at0x141809c9f,
+leaf1/subleaf0. Runtime/profile/guards/limits/original input remain unchanged.
+The old post-run comparator fails at opaque call203; the raw INCOMPLETE receipt
+and failure remain. initializer-register-transition-v1.json independently binds
+the retained output and verifies212prior records/34states,315unit/3dispatch
+advancement and six changed-evidence rejections without another native replay.
+
+inspect_jsnow_cpuid_boundary.py binds the current query to actual registers,
+32live bytes, sealed window/manifest/decoder and unchanged source hashes.
+The decoder recognizes it but no emitter implements it. Following captured
+bytes test SSE4.2; further candidate code contains leaf7, leaf0 and a conditional
+vendor-path query, not established live execution. No guessed CPU feature
+response or runtime change is made. A qualified guest CPU capability contract
+and correct CPUID lowering are the next requirement; ranked implementation and
+independent qualification details are in JSNOW-OWNED-STARTUP.md.
+
+material-draw-pipelines-v1 creates all68original grass/sky paired interfaces
+on the Mac driver using declared typed32-bit targets/abstract vertex descriptors.
+No original draw is issued, no game render state or pixels are qualified.
+Both native and driver lanes are released. No initialization, GTA frame,
+interactive gameplay, phone deployment,120FPS/10%power/five-hour heat claim.
+Rechecked the PDF's page9 and full first-scene/delivery checklist this turn.
+
+**2026-11-10 (IST) — Original CRT encoding loop passes; grass/sky compiler gap fixed.**
+
+gta-crt-init-startup-v1 completes in664.085seconds at14,500,593,003native-budget
+units/215dispatches/212records. Ten actual EncodePointer calls pass; the next
+CONTROL6 is register caller0x1418050e3to0x1417f7f90. crt-init-transition-v1.json
+checks202prior records/34states,113unit/10dispatch advancement and six controls.
+
+gta-initializer-register-code-v4 retains the first observed indirect root and
+batches five original file-table initializer entries anchored to the actual
+caller bounds/first target. The other file entries are static candidates, not
+new live guest captures or injected values. Six altered table/caller controls
+reject. One old tail-stop4c8b becomes guarded4c8bd2within a4KiB extension;
+all other instruction semantics/2,825projected functions are retained.
+v2's old-stop equality rejection and v3's overbroad tail handling failure remain
+with sources. v4 has6,399partial instructions/51windows/51,684bytes; two static
+PREFETCH stops remain explicit. gta-initializer-register-startup-v1 owns the
+sole original-entry build/run lane. Freeze its closure. No runtimeC/profile/
+limit/game-byte/permission change. No iPhone action or game-frame qualification.
+
+The old frozen replay comparator will reject differing late opaque pointer
+outputs across processes. pointer-output-comparison-v1 qualifies a separate
+comparison of all12EncodePointer relationships against each captured null
+encoding, conditioning only ten late RAX results while keeping other fields
+strict. Ten controls pass/reject as documented; no raw/runtime changes. The
+dedicated initializer inspector is prepared; retain any raw reporting failure.
+
+The48original grass/sky programs first produce94successful libraries and two
+retained ps_perlin_main framing stops. Its valid immediate-constant data uses
+the special second-token length. Separate ShaderImmediateResourceBake.cpp now
+supports only one bounded class3table with1–4,096float4entries, retaining data;
+other custom classes/extended tokens/models still stop. Production and older
+candidate compilers/converter code stay unchanged. The new compiler builder
+reproduces both old binaries byte-exactly before object reuse.
+material-draw-resource-candidates-v2 compiles all48for iOS/Mac (96outputs), checks
+RDEF/reflection, retains94prior libraries byte-exactly and105controls.
+immediate-constants-v1 adds36compiler checks plus two owned Mac GPU literal-load
+oracles with exact center/corner bits. Microsoft primary docs/format blob are
+sealed. These owned oracles do not execute original game shaders, produce a
+GTA scene, use the phone or qualify visual equivalence/performance/thermals.
+
+**2026-11-10 (IST) — Original indirect target passes; static meshes/materials retained.**
+
+Later asset qualification: original-static-meshes-v3 adds a4,096-output bound
+against valid aliased geometry expansion (45checks). original-static-materials-v2
+adds16,384-parameter/64MiB-vector output bounds per group, valid4,096aliases and
+over-limit rejection (17checks); all161actual bindings/3,470values are unchanged.
+Exact earlier source snapshots remain in their private proof directories.
+original-material-bindings-v2 matches original default/grass/sky_system names
+and original grass/sky presets. It emits128known original UV spans over128
+default-stage plans, leaving34unique runtime fields/2,368occurrences and actual
+texture/sampler resolution explicit. It never assembles a zero-filled draw
+buffer. Eight controls qualify this partial planner; v2 closes a missing
+name-hash-helper source binding from v1, whose sources are retained.
+
+material-draw-inputs-v2 retains48unique original grass/sky programs from68paired
+passes, with the grass vertex-only dummy explicit. The v1 generic draw-name
+assumption fails on sky_system and is preserved. No actual runtime technique
+choice is inferred. material-draw-layout-v2 verifies413used constant associations
+and100controls, including a truly empty RDEF fixture: three actual shaders have
+no constant buffers. The old nonempty-buffer assertion's failed v1 remains.
+No reader/compiler semantics were relaxed; a separate driver supports valid
+empty tables. The48-program conversion is prepared but not started while
+gta-crt-init-startup-v1 owns the sole build/run lane. No game frame/phone claim.
+
+gta-observed-indirect-startup-v1 completes in683.501seconds at
+14,500,592,890native-budget units/205dispatches/202handled records. The prepared
+actual target0x1417f90f0passes; next actual CODE_CHANGED is0x14180c4a8.
+observed-indirect-transition-v1.json checks202prior records/34states,23unit
+advance and six changed controls, same runtimeC/profile/limits. No new API.
+The first original GTA scene remains the connected pipeline gate.
+
+gta-crt-init-model-v1's0x180b8004KiB candidate cannot merge with the previous
+0x180b790window within4KiB; preparation rejects before output/run. The attempt
+is retained. Model v2 starts at0x180b790, retains the same maximum and matches
+the newly stopped32bytes at offset3352. gta-crt-init-code-v1 retains the qualified
+explicit root,2,825exact projected functions and original assets, with6,161
+partial instructions/51windows/48,537bytes. One static CC stop is retained,
+not yet established as executed. gta-crt-init-startup-v1 owns the sole next
+original-entry build/run lane; freeze its closure. No device action.
+
+Separate original asset work adds independent legacy static YDD165 geometry
+and material readers. original-static-meshes-v2 verifies161meshes from farlods,
+plantsmgr and skydome,22,400vertices/25,413triangles/904,052distinct buffer bytes,
+with44checks. v1's tail control rejected earlier at aliases; v2 fixes the test
+to reach the intended range check. original-static-materials-v1 binds all161
+geometry/material associations and3,470exact parameter values with15checks.
+Primary layout blobs are sealed; no external reference code executed/copied,
+no NG material used, no original archive edit, publication, GPU draw or Play
+change. Shader binding, dynamic scene state and original draw calls remain.
+No initialization/phone/performance/thermal milestone completed.
+
+**2026-11-10 (IST) — Explicit observed indirect preparation root qualifies.**
+
+PreparePE.py adds optional provenance-bound execution roots, limited to64inside
+existing bounded executable windows. Default discovery matches the frozen old
+compiler; live byte/execute checks, runtimeC and original data are unchanged.
+indirect-entry-roots-v4 qualifies an owned SDK-built indirect-call fixture under
+ASan/UBSan atO1/O3: missing-root CONTROL, correct return/exit, NX ACCESS, stale
+CODE_CHANGED and unchanged-write success (10runs), nine invalid-root rejections,
+five core guards and ARM64 emission compilation. Failed v1 integer-key check,
+v2 missing staged legacy-emitter dependency and v3 signed test comparison are
+preserved with sources/logs. No warning suppressed or runtime condition weakened.
+
+gta-observed-indirect-code-v1 adds the actual rejected0x1417f90f0target as one
+preparation root; all prior operation semantics/2,825projected functions remain
+exact,5,361partial instructions result. Target bytes are inherited guarded
+model candidates, not a new actual capture. The caller32bytes and reported
+target/slot remain bound to the last completed original execution.
+gta-observed-indirect-startup-v1 owns the sole next build/run lane; freeze its
+source closure. Same original entry/no checkpoint/no skipped instruction/limits.
+The first original scene, live resources, phone gameplay and performance goals
+remain. No USB action or prepared publication is requested.
+
+**2026-11-10 (IST) — Original default/normal draw stages compile; driver accepts interfaces.**
+
+resource-shader-compiler-v2 first reproduces both old sealed compiler binaries
+byte-exactly with unchanged output basenames, then builds the separate SM4 VS/PS
+resource-aware candidate from those verified objects. The v1 basename-dependent
+UUID mismatch remains failed/preserved. original-draw-resource-candidates-v1
+compiles the four exact original default/normal draw programs for iOS and Mac
+(eight outputs). Independent RDEF and converter constant/sampler/texture
+registers/masks agree;17 malformed/changed-binding controls reject. The restricted
+production shader recipe stays unchanged.
+
+original-draw-pipelines-v2 creates both paired original-stage pipelines on the
+Intel UHD617 Mac driver, using their original vertex signatures and a declared
+RGBA32Float/no-blend/no-multisample descriptor. The v1 deprecated reflection API
+build errors remain; v2 uses supported binding APIs without warning suppression.
+No draw, original material/geometry/resource values, scene, phone, FPS or power
+claim follows. Original first-scene gate remains; no prepared publication.
+
+gta-crt-lock-startup-v1 also completes in632.217seconds at14,500,592,867native
+budget units/205dispatches/202records. crt-image-transition-v1 checks202prior
+records/34states and91unit advancement. It reaches CONTROL6 at0x141804fac,
+an original indirect call through0x141b9fa08 to0x1417f90f0. The target is inside
+an existing guarded candidate window but absent from the static discovery graph.
+Explicit bounded preparation roots are being qualified against an owned SDKPE;
+runtime C, game bytes, memory/code guards and execution limits remain unchanged.
+
+**2026-11-10 (IST) — Original draw constant layouts checked during frozen startup.**
+
+original-draw-inputs-v1 retains the exact four original default/normal draw-stage
+programs, bound to the already verified effects/intake. The independent bounded
+SM4 RDEF/signature reader qualifies their register/buffer/variable layouts in
+original-draw-layout-v2:83used constant associations,34with offsets above255,
+17controls and every truncated independent fixture length. Per checked variable,
+FXC Offset/Variant agrees with RDEF when read as little-endian16bits. The v1
+failed low-byte-only assumption and inspector are preserved. Other FXC layout
+semantics, dynamic data, textures and sampler states remain unqualified.
+
+The separate resource-aware candidate compiler, original-program reflection
+checks and Mac pipeline interface probe are written but not yet built: the
+gta-crt-lock-startup-v1 lane remains frozen. No production recipe, live runtime
+source, account, input or Play gate changes. First original scene remains pending.
+
+**2026-11-10 (IST) — Actual heap release passes; original image inspection next.**
+
+gta-memory-crt-startup-v1 completes in609.505seconds at14,500,592,776
+native-budget units/205dispatches/202handled records. Actual HeapFree releases
+0x72001fe0 and returns1. memory-crt-transition-v1.json checks201prior records,
+34states, +35units/+1dispatch and six changed controls, unchanged profile/limits.
+Next CODE_CHANGED0x141816e70 has RCX0x141b9fa08. Its candidate literal code checks
+MZ/PE32+ headers and image-section properties; the new directory label "crt-lock"
+does not establish a lock requirement. The bounded4KiB model atRVA0x1816000
+matches the32actual bytes atoffset3696; other bytes remain guarded candidates.
+gta-crt-lock-code-v1 has5,040partial instructions,2,825inherited exact projected
+functions and no new static unsupported stop. gta-crt-lock-startup-v1 owns the
+sole next build/run lane; freeze sources. No game patch, checkpoint, instruction
+skip or limit increase. The PDF first-scene gate remains unmet; no USB action.
+
+**2026-11-10 (IST) — Copy context passes; batch the adjacent reached CRT code.**
+
+gta-environment-copy-startup-v1 completes in1085.563seconds at14,500,592,741
+native-budget units/204dispatches/201handled records. It passes the copy context
+and reaches CODE_CHANGED0x141802ab8, with RCX0x72001fe0. The original next bytes
+test the pointer and arrange a process-heap release. environment-copy-transition-
+v1.json checks all201prior records/34states,165unit advance and six altered
+controls. No additional API was called in that extension.
+
+The first standalone context analysis incorrectly required an unchanged
+preparation manifest after adding translated code. environment-copy-analysis-
+attempt-v1 preserves that inspector/failure; raw native receipt/output are
+unchanged. The corrected analysis instead binds the new recipe/hash to the
+previous preparation, unchanged original image/outside-window semantics and
+actual guarded old capture. No native rerun or report-status rewriting.
+A pre-existing historical script-name collision was rejected without overwrite.
+
+gta-memory-crt-model-v1 supplies a bounded4KiB view atRVA0x1802800; the actual
+32bytes at0x1802ab8 match at offset696. Other4064bytes remain guarded candidates.
+gta-memory-crt-code-v1 prepares this nearby CRT region,4935partial instructions,
+2825exact projected functions and no static stop in the new view. This batches
+related reached code, with unchanged64KiB/64window/65536instruction preparation
+bounds and the same original-entry runtime safety limits. No game byte is patched.
+gta-memory-crt-startup-v1 owns the sole build/run lane; freeze its sources.
+The one-time Mac bake/private Telegram/native HALLOW path and first-scene gate
+remain. No USB, full initialization, gameplay or phone/performance qualification.
+
+Read-only startup-host-profile-v2 samples the prior completed copy run's Mac
+process for two seconds. Dispatch/memory/code guards remain hot; no cause or
+optimization gain is established for its longer elapsed time. No phone/FPS or
+thermal claim follows. No guard or safety limit was weakened to change speed.
+
+**2026-11-10 (IST) — Actual GTA passes the reached heap word read.**
+
+gta-heap-word-startup-v1 completes in694.458seconds at14,500,592,576native-budget
+units/204dispatches/201handled records. The original fault passes, followed by
+two real zero-initialized allocations (16and20bytes). Next actual CODE_CHANGED
+0x1417fa8d8 has32captured bytes. heap-word-transition-v1.json verifies all199old
+records/34states, the explicit read-policy change, unchanged original code/limits
+and204unit/two-dispatch progress, with six altered controls.
+
+The bounded256byte model matches this actual capture; other224bytes are guarded
+candidates. gta-environment-copy-code-v1 retains2,825exact projected functions,
+4,880partial instructions and outside-window semantics. Its new window has no
+static unsupported stop, without implying full coverage or actual execution.
+gta-environment-copy-startup-v1 owns the sole next build/run lane. Freeze its
+source closure; same original entry/profile/read policy/files/limits. No USB
+action needed; first original GTA scene and phone/performance gates remain.
+
+**2026-11-10 (IST) — Actual original graphics techniques linked structurally.**
+
+While the frozen original GTA heap-read continuation owns the build/run lane,
+the independent bounded effect-record reader consumes the four already recovered
+original wrappers. fxc-effects-v1 binds180techniques/199passes to exact original
+program slots/names/ranges, preserving raw constant/variable bits and unknown
+state/layout semantics. Nine controls plus784truncated fixture lengths reject
+unsupported/malformed input. No heavy build, new phone read or frozen source edit.
+
+original-effect-program-binding-v1.json binds the two existing compiled programs
+to four slots and actual techniques, with five altered-association rejections.
+No pass has every nonzero stage compiled. Actual default draw requires original
+VS_Transform and PS_Textured_Eight, exposing concrete connected compiler/resource
+work rather than inferring a pipeline from isolated programs. No original GPU
+draw, resource-layout/state equivalence or scene is claimed. Private educational
+NG/reference limits remain; no publication, key log or app bundle change.
+
+**2026-11-10 (IST) — Actual live environment buffer identifies bounded word-read requirement.**
+
+gta-heap-observation-v1 reproduces the exact original fault/count/calls in
+657.702seconds and captures unchanged owner/heap/guestCPU. Its actual live
+process allocation at0x72001fe0 has21requested/32backing bytes, matching the
+declared converted environment with NULat19. The original aligned eight-byte
+load at0x72001ff0includes three backing-padding bytes. Prior-word arithmetic and
+final registers match. heap-fault-analysis-v1.json binds actual data/provenance,
+all199records and six altered controls; no blanket Windows equivalence claim.
+
+heap-word-reads-v3 qualifies an explicit pre-API opt-in in PreparedWin32.c/.h:
+only aligned8byte reads starting inside a live process object and ending in its
+own rounded backing. Default requested bounds, writes, HeapSize, free/shrink,
+CRT/environment and execute/code checks remain. No synthetic zero read or
+game-address special case. Each sanitizedO1/O3checks126allocation cases,
+505Intelword comparisons,2,409rejections, seven configuration cases and strict
+two-process/1,103call regressions. Twenty translated SDKPEruns distinguish the
+valid read from rejected modes; partialARM64compilation passes. Failed initial
+fixture-assumption attempts stay raw, with corrections documented.
+
+gta-heap-word-startup-v1 owns the sole build/run lane. Freeze its source closure.
+Same original entry/code/owner inputs/limits; the new read policy is explicit.
+Compare all199old records/states before claiming progress. First original GTA
+scene and phone targets remain unmet. No USB action is currently needed.
+
+**2026-11-10 (IST) — Argument path passes; actual string-read fault under investigation.**
+
+gta-argument-cleanup-startup-v1 completes in 644.955 seconds with
+14,500,592,372 native-budget units / 202 dispatches / 199 backend records.
+The next actual result is JN_PREPARED_ACCESS at 0x1418081f1: original
+MOV RDX,[RAX] requests eight bytes at 0x72001ff0. RBX is 0x72001fe0.
+argument-cleanup-transition-v1.json verifies 171 prior records / 34 states,
+1,206 additional units and 28 handled calls, plus six altered-evidence controls.
+This establishes a checked read failure, not its cause or completed startup.
+
+heap-observer-v1 qualifies bounded post-stop metadata/byte observation against
+the unchanged runtime, retaining requested-size bounds and process-heap/core
+regressions at sanitized O1/O3. The observer compares the entire native owner,
+backing heap and guest CPU around capture; raw native padding is explicitly
+separate from guest access. It is offline diagnostic code, not a shipping API.
+gta-heap-observation-v1 owns the sole build/run lane; freeze its source closure.
+It restarts the identical original entry/profile/limits, then captures actual
+allocation identity and string bytes after execution stops. No object-bound or
+permission relaxation, guest-state injection, original patch or USB step.
+The first original GTA scene remains the next product gate; no gameplay,
+phone,120FPS/~10%power/five-hour heat qualification follows.
+
+**2026-11-10 (IST) — More original startup and original graphics programs.**
+
+The primary-argument native run completes in 595.091 seconds at 14,500,591,166
+budget units / 174 dispatches / 171 records, then CODE_CHANGED at 0x141809277.
+Its raw receipt stays INCOMPLETE: the historical comparer assumes a returned
+metadata frame retains a cookie; that cell now holds 4, agreeing with a later
+actual API shadow-space capture. Native output/raw receipt are not rewritten.
+primary-argument-transition-v2.json checks the real global, independent cookie
+arithmetic, literal prologue, 144 prior records/states and six altered controls,
+plus a retired-outer-slot condition fixture. It does not ignore RAX/parameters.
+
+gta-argument-cleanup-code-v1 adds the next captured 32 / candidate 1,024-byte
+window, keeps 2,825 exact projected functions and 4,847 partial instructions.
+Static INT3 remains. gta-argument-cleanup-startup-v1 owns the sole build/run lane;
+freeze its sources, including the new qualified global-cookie comparer. Same
+original entry, path/locale/environment/files, byte guards and safety limits.
+No phone action is needed for the current Mac preparation.
+
+fxc-prefix-v1 identifies 144 actual programs in four common.rpf effects, with
+names/slots/buffer references and bounded DXBC ranges. Technique/global-variable
+trailers remain opaque. Two distinct SM4 vertex programs (four bindings) compile
+with the sealed offline compiler into 3,362 / 3,196-byte iOS Metal libraries.
+No pipelines/pixels/full shader coverage or game follows. This explicit private
+educational NG path keeps plaintext material in memory; two decoded program
+inputs are saved privately. No package publication, app bundle or commercial
+research-data permission is inferred. See Docs/JSNOW-GTA-FXC.md and the actual
+original-shader-candidates-v1 receipt. First-scene and phone targets remain.
+
+**2026-11-10 (IST) — Module-path call passes in original GTA; next helper prepared.**
+
+gta-module-filename-startup-v1 completes in620.637seconds,14,500,590,169budget
+units/147dispatches/144backend records. Actualcall144returns16/error0 for the
+selected virtual path. module-filename-transition-v1.json verifies143prior
+records/representative states and five altered controls; newdelta42units and
+one backend record. NextactualCODE_CHANGED0x1418133b0 has32captured bytes.
+The containing512byte view starts0x141813330; current capture matches at128,
+the remaining480bytes stay model candidates with per-instruction byte guards.
+gta-primary-argument-code-v1 preserves prior operations outside this one window
+and2,825exact projected functions,4,743partial instructions. Its static INT29
+stop remains; no execution/skip is inferred. gta-primary-argument-startup-v1
+owns the sole build/run lane; freeze sources until complete. Same original entry,
+owner path/environment/locale/files/limits. No original frame or phone targets.
+
+The normal HALLOW library is reopened after asset intake. The creator may use
+the phone normally. original-asset-evidence-v3.json seals actual live recovery,
+402supported texture inputs/five actual image conversions, source-pixel checks,
+all candidate hashes and the normal-library reopen. Earlier evidence stays.
+
+**2026-11-10 (IST) — Live Telegram base content recovered and original textures baked.**
+
+Creator confirmed USB connected/unlocked. base-archives-live-v1 installs the
+signed existing HALLOW identity, preserves account rights, resolves202original
+document metadata records, and recovers common.rpf/x64a.rpf (71,816,704bytes).
+Each whole-file hash matches the live receipt and subsequent private Mac input.
+Both directory tables are OPEN. base-assets-v1 inventories1,421/658entries,
+decodes58YTD dictionaries (15empty) with402supported textures, and retains six
+unprepared texture-resource reasons. Five original rope/cable/water images
+become26mips/52ASTC candidates,437,696bytes. No NG research material, fake remote
+jobs, publication, game frame or Play qualification. base-asset-binding-v1.json
+checks actual live input plus five rejection cases and seals all output hashes.
+Phone reading is complete; no foreground/device action is currently needed.
+
+The locked-add original run completes in710.551seconds,14,500,590,127budget
+units/147dispatches/143backend records. locked-xadd-transition-v1.json verifies
+the retained prefix and five altered controls. Next real missing import is
+GetModuleFileNameA(NULL,0x142f764f0,260) at0x14180901e.
+
+module-filename-v1 qualifies explicit pre-launch virtual primary identity,
+checked copying/truncation/error state and unsupported modes with real SDK
+import/resolved calls, O1/O3ASan/UBSan, existing command-line/core regressions
+and partial ARM64 compilation. gta-module-filename-startup-v1 owns the sole
+build/run lane. Freeze its sources; same original entry/code/limits, with the
+new explicitly declared virtual path C:\GTA5\GTA5.exe. No initialization,
+scene, signed GTA delivery,120FPS/~10%power/five-hour heat claim.
+
+**2026-11-10 (IST) — Actual conversion passed; locked-add instruction qualified.**
+
+gta-bestfit0191-startup-v1 completes in 604.512 seconds at 14,500,590,097
+native-budget units / 145 dispatches / 142 backend records. Call 141 now returns
+256 / error 0, then EnterCriticalSection succeeds. The exact next instruction
+is F0 0F C1 01 at 0x1418104c7. Transition analysis checks 140 earlier records /
+34 states, 6,896-unit and one-dispatch advance, and five altered controls.
+
+locked-xadd-v1 qualifies only this encoding against 512 Intel cases and the real
+PreparedPE memory core at O1/O3 ASan/UBSan (1,536 full-state/memory cases plus
+ten rejected addresses each), four source-built PEs, 18 rejected encodings and
+partial ARM64 compilation. It uses aligned native sequentially consistent
+atomics; unknown/shared/unaligned forms stay stops. Original code/protections stay.
+gta-locked-xadd-code-v1 retains 55 windows / 2,825 exact projected functions,
+with 11 newly discovered instructions (4,629 partial total). The initial wrong
+freeze-directory preflight rejects before output/game execution and is corrected.
+
+gta-locked-xadd-startup-v1 is the sole build/run lane. Freeze its sources until
+completion. The same original entry/profile/limits remain; no first scene or
+phone/quality/FPS/power/heat claim. Docs/JSNOW-LOCKED-XADD.md records the details.
+
+The next base-archive recovery mode is implemented in the existing HALLOW app:
+common.rpf and x64a.rpf, 71,816,704 declared bytes, authenticated original messages
+and newly computed hashes. base-archive-recovery-v1 passes 24 Swift ASan controls
+and ARM64 compilation; base-archive-app-v1 is a successful unsigned unified app
+build. No install, live asset download, account change or Play qualification.
+base-archive-signed-v1 now signs that build using the matching existing official
+profile, preserving native sections/resources and every original account right.
+No renewal build, install or live operation occurred. The creator has been asked
+to connect/unlock the phone for the concrete two-archive intake while the Mac
+original-entry replay continues. Device operations wait for that confirmation.
+
+**2026-11-10 (IST) — Original NG resources decoded and YTD enters the baker.**
+
+PDF stage 1/4/5 work now reads the original nine-entry NG DLC directory, both
+encrypted XML files, two embedded archives and all 102 resource envelopes
+(1,204,224 decoded bytes). The 45 original YTD entries contain one identical
+4x4 white BC1 blank texture, not a world texture set. Its actual blocks become
+ASTC candidates. Normal archive dispatch now derives supported legacy YTD DDS
+inputs with resource/name/index/hash binding, mip preservation, cache recovery
+and explicit unsupported siblings. ng-archive-v3 has 323 controls, separate
+O1/O3 ASan/UBSan C cipher/name/key-selection comparisons and original hashes;
+rpf-archive-v5 retains 65 archive/ASTC/Metal controls. Earlier hashes stay history.
+
+The NG experiment explicitly supplies externally downloaded encrypted format
+data and the owned executable's AES/lookup. It does not derive absent NG tables
+from AES alone. All 374 public slots match; plaintext material is memory/pipe
+only, never saved/logged/bundled. External educational data commercial terms
+remain unqualified and normal NG upload dispatch stays gated. See
+Docs/JSNOW-GTA-ASSET-DECODE.md. Prior initialized inventory's reporting-clock
+error remains raw; its separate analysis verifies 141 records/34 states without
+another run or changed game data. No original game/protection is modified.
+
+**2026-11-10 (IST) — Exact later conversion input captured; smallest fix qualified.**
+
+gta-reverse-input-v1 preserves original entry/runtime/limits and the same
+14,500,583,201 budget units / 144 dispatches / 141 backend records. Read-only
+terminal inspection captures all 256 UTF16 words and both NULL optional args;
+the only non-direct word is index 131 U+0191. Primary Microsoft Windows1252
+best-fit data defines byte 0x83. bestfit0191-v1 qualifies that single new pair:
+each ASan/UBSan O1/O3 has 26 SDK / seven configuration / 56 direct/rejection
+cases, all 256 retained direct entries, actual captured input, other unsupported
+best-fit/default modes and page/thread/stack guards. Partial ARM64 compile passes.
+
+gta-bestfit0191-startup-v1 owns the sole build/run lane. Freeze its runtime,
+observer/compiler and comparison sources until completion. The next replay
+keeps the original entry, code windows and existing limits; no budget increase,
+original patch, first scene, full bake, publication, USB or FPS/heat claim follows.
+
+**2026-11-10 (IST) — Original archive path implemented against PDF asset stages.**
+
+Rechecked PDF page 9 and the current full-pipeline gate before implementation.
+Fixed the real upload-inspection endian bug: original RPF7 bytes are 7FPR, not
+the label RPF7. Added bounded plain archive indexing/extraction and automatic
+derived-input dispatch into existing ASTC/iOS Metal recipes, without invented
+Telegram acknowledgements. Root AGENTS.md now records the creator's request
+to recheck the PDF/checklist at every JSNOW task start.
+
+rpf-upload-v1 has 67 Swift ASan controls. rpf-archive-v4 has 65 controls and a
+connected actual ASTC/Metal candidate preparation from owned fixture payloads.
+Original x64w.rpf indexes an empty root; original DLC still requires NG table
+decoding. Both originals stay byte-identical. Read-only rpf-material-v1 finds
+one lookup fingerprint but no referenced expanded-key/decode-table fingerprints
+in aligned windows of the original executable; this is not absence proof for
+other versions/initialized memory and does not implement decryption. No game
+key bytes are saved/downloaded. Read Docs/JSNOW-RPF-BAKER.md for exact bounds.
+No GTA frame, full bake, new Telegram publication, phone or performance result.
+
+**2026-11-10 (IST) — Creator-requested PDF and scope review.**
+
+Re-read all ten invention-PDF pages, confirmed digest 0598dd66f781f1b92eedcb5be2dc94d857c2420173752d5bd69559d53658946e,
+and compared current startup, automatic baker, graphics and delivery evidence.
+The chosen one-time Mac bake / Telegram store / native HALLOW phone runtime
+remains unchanged. Serial startup fixes address real stages 2–3 requirements,
+but do not complete the remaining title bake, renderer or power/FPS/heat plan.
+Docs/JSNOW-GTA-PREPARATION.md now records the PDF comparison and complete
+first-scene/package/phone/optimization checklist. The PDF's 40 rendered plus 80
+generated frames, local working storage and ~10% chip-power target remain
+explicit; no result is inferred from them. No build or device action for review.
+
+The previously pending reverse1252 run actually completed: 638.007 seconds,
+14,500,583,201 native-budget units / 144 dispatches / 141 backend records.
+Call 133 and later uppercase mapping pass; a later reverse call 141 rejects at
+the same caller. Transition analysis matches 132 old records / 34 states and
+rejects five altered controls. No GTA initialization/frame or full bake follows.
+No best-fit code was added. All build/run lanes are idle; USB is not needed yet.
+
+**2026-11-10 (IST) — Default-locale setup passes; actual reverse conversion.**
+
+gta-default-locale-startup-v1 completes in 607.169 seconds at 14,500,581,308
+units / 136 dispatches and 133 complete backend records. Both actual LCMapStringEx
+query/output calls return 256 / error 0. default-locale-transition-v1 compares
+130 earlier records / 34 states and five altered controls, separately checking
+the controlled formerly declined call. Next actual WideCharToMultiByte at
+0x141812b38 requests 1252 / flags 0 / 256 words / 256-byte output.
+
+reverse1252-before-v1 seals the old source. reverse1252-call-v1 records six
+observed arguments plus an explicitly conditional literal/dominator proof for
+two optional NULL words; those words and the full source were not separately
+sampled. The minimal direct-only inverse reuses existing forward mapping facts.
+reverse1252-v1 passes each sanitized O1/O3: 22 SDK, seven configuration and 40
+direct/rejection cases, all 256 mappings, prior guards and partial ARM64 compile.
+Best-fit/replacement modes remain stops; no original asset/guard is changed.
+gta-reverse1252-startup-v1 owns the sole run lane; freeze its sources. The en-US
+test input, original entry and limits remain. No first scene, initialization,
+complete bake/upload, USB or performance milestone follows. See
+Docs/JSNOW-REVERSE1252.md.
+
+**2026-11-10 (IST) — Full mapping trace; explicit missing owner locale setup.**
+
+gta-case-map-startup-v1 completes in 557.813 seconds at 14,500,581,208 units /
+134 dispatches with 131 backend records, no truncation. It directly records
+conversion calls 129/130 and then the actual resolved LCMapStringEx query at
+0x14181b87d. case-map-transition-v1 compares 128 available old records / 34
+states and five altered controls. The old truncated raw receipt remains intact.
+
+The actual NULL-locale query stops in the existing mapper's unconfigured owner
+profile branch. default-locale-profile-v1 passes current sanitized O1/O3 mapping
+regressions: 113 SDK / 51 rejected / six direct cases each, plus explicit 256-word
+default query/output and owner/rejection cases. No runtime C changes. The next
+harness declares en-US user/system locales as a controlled test input before
+execution; it does not infer a Windows/Mac/phone locale from code page 1252.
+Comparison separately checks the formerly declined call's exact identity/result
+and all 130 earlier handled records. gta-default-locale-startup-v1 owns the sole
+build/run lane. Freeze its sources. Original entry/image/limits remain unchanged;
+no initialization/frame, bake/upload, USB or performance claim follows. See
+Docs/JSNOW-DEFAULT-LOCALE-PROFILE.md.
+
+**2026-11-10 (IST) — Return passes; next actual window and a diagnostic trace gap.**
+
+gta-repeat-return-startup-v1 completes in 611.931 seconds at 14,500,581,189
+native-budget units / 133 dispatches. The exact F3 C3 return passes; next actual
+CODE_CHANGED is 0x14181b830. The raw receipt remains INCOMPLETE because its
+128-record observer filled and the complete-trace assertion rejected the report.
+repeat-return-transition-v1 compares 125 old records / 34 states and five altered
+controls, explicitly leaving full trace coverage false. Three new records are
+captured; unrecorded backend invocations/results are not guessed from counters.
+
+expanded-observer-v1 passes old-versus-expanded forwarding, rejection, read-only,
+native lookup/stack-slot, overflow and barrier checks at sanitized O1/O3. New
+versioned files change only capacity to 1,024 and the included header name; old
+files and raw receipt stay intact. gta-case-map-model-v1 matches the actual next
+32-byte capture with its requested 1KiB candidate. Remaining bytes retain guards.
+The next preparation/replay retains original entry/image/limits and the exact
+projection proof; it is needed to capture the missing calls directly. No USB,
+GTA initialization/frame, complete bake/upload or performance claim follows.
+See Docs/JSNOW-CASE-MAP.md.
+
+**2026-11-10 (IST) — Classification passes; exact prefixed return qualified.**
+
+gta-character-type-startup-v1 completes in 618.628 seconds at 14,500,579,433
+native-budget units / 128 dispatches. The actual GetStringTypeW request returns
+1 / error 0. character-type-transition-v1 compares 124 earlier records and 34
+states; five altered controls reject. Original cookie comparisons pass before
+the actual F3 C3 stop at 0x14180b864. No cookie branch or original byte is patched.
+
+repeat-return-v4 qualifies the exact two-byte return: each sanitized O1/O3 has
+one complete source-built PE, 64 full CPU cases and seven rejected cases; 128
+Intel cases, five prior core guards and partial ARM64 compilation pass. v1-v3
+retain incorrect new-test scratch/error-code expectations, corrected without
+runtime changes. PreparePE.py alone changes. The next preparation preserves all
+execution windows and 2,825 exact inherited projections; the original-entry run
+keeps its current bounds. Keep frozen sources unchanged while a job is active.
+No GTA frame, initialization, complete bake/upload, iPhone or performance result
+is established; no USB action is needed. See Docs/JSNOW-REPEAT-RETURN.md.
+
+**2026-11-10 (IST) — Character-type qualification complete; next original run.**
+
+character-type-v1 passes at each sanitized O1/O3level:8PE/4direct/23rejected/
+2parameter cases, all256selected Unicode words, prior conversion/error/page/
+metadata regressions, five core guards and partial ARM64 compilation. Data/source
+provenance and original game/permissions remain intact. gta-character-type-startup-v1
+is the sole build/run continuation. Keep its frozen sources unchanged until
+completion; no USB or GTA frame/performance milestone follows.
+
+A read-only primary reference separately parses698Microsoft reverse1252mapping
+facts, including256direct round trips, from the already sealed mapping text.
+It does not expand the ASCII-only reverse runtime or claim another reached API
+mode. Future implementation still depends on an actual observed request.
+
+**2026-11-10 (IST) — Stack helper and output conversion pass; actual classification.**
+
+gta-stack-probe-startup-v1 finishes572.155s at14,500,579,419units/128dispatches.
+The helper returns and actual output conversion returns256/error0. Next actual
+GetStringTypeW(1,0x7000f640,256,0x7000fc60)needs Unicode character classes.
+stack-probe-transition-v1 compares123prior records/34states/five altered controls.
+Fixed stack sampling captures32converted trailing words, not the whole buffer;
+its source tail is not separately sampled. The initial moving-sample assumption
+was rejected/corrected with its diagnostic retained, without changing native data.
+
+character-type-before-v1 seals the old Win32 source. The smallest CT_CTYPE1subset
+uses256pinned Unicode words, checked reads/writes, bounded termination and real
+parameter errors; other modes/characters/overlap remain explicit stops. Data
+provenance, generator, independent inspector and notice are retained. The sole
+qualification is character-type-v1; keep its frozen source intact. No phone,
+first scene, complete GTA bake/upload or performance milestone follows. See
+Docs/JSNOW-CHARACTER-TYPE.md. No USB step is needed yet.
+
+**2026-11-10 (IST) — Actual size query passes; original stack helper prepared.**
+
+gta-multibyte-startup-v1 completes948.298s at14,500,579,260units/126dispatches.
+Its actual MultiByteToWideChar size query returns256/error0, then original code
+calls0x1417f90a0with RAX528. Changed-code guards stop before the helper executes.
+Raw receipt's post-run file-hash error is retained: the launcher accidentally
+shadowed its original-path variable with harness text. Separate verified receipt
+checks all original/raw/frozen/harness bindings and nine altered controls, with
+no native rerun. v2 launcher fixes the variable; immutable v1 is historical.
+multibyte-transition-v1 compares122prior records/34states and five more negatives.
+
+gta-stack-probe-code-v1 prepares256candidate bytes matching the actual32byte
+anchor and independent model. It retains4582nodes/2825exact projections and
+no new-view unsupported instruction. The helper reads real allocated stack
+limits already initialized in main/worker NT_TIBs; runtime C is unchanged.
+gta-stack-probe-startup-v1 owns the sole continuation lane. A supplementary
+comparator source seal was saved before native execution; keep all frozen
+sources intact. No USB, frame, initialization or performance milestone follows.
+
+**2026-11-10 (IST) — Qualified text conversion; fresh original-entry replay running.**
+
+multibyte-v1 completes at both sanitizer optimization levels. text-observation-v1
+checks the added post-stop read-only observations on actual owned PE memory,
+including unchanged CPU/512stack bytes, correct bytes, unmapped/NULL outputs
+and partial ARM64 compilation. gta-multibyte-startup-v1 retains the exact old
+execution loop; only a diagnostic include/post-stop call is added. It passes
+phase/core checks, links in274.916s and is now the sole original-entry run.
+Do not modify its frozen sources until completion. No phone action is needed.
+The existing18b/1485s/1500s limits, original bytes and guarded execution remain.
+
+While this run is frozen, character-type-reference-v1.json independently reads
+pinned existing Wine NLS facts via two bounded traversals, agreeing on65536BMP
+entries and preserving the256Windows1252words. Three changed inputs reject.
+This prepares possible next analysis only: GetStringTypeW is not implemented or
+claimed reached, and no additional game execution/build ran concurrently.
+
+**2026-11-10 (IST) — Connected replay reaches actual Windows1252 conversion.**
+
+The connected native run completed730.107s at14,500,579,244units/126dispatches.
+Raw comparison failure is retained; verified-receipt.json uses an exact captured
+nested-cookie/return-token witness because its final sample no longer contains
+the old outer word. Ten altered controls reject. connected-transition-v1 compares
+118backend records/34states. No raw evidence, original byte or native execution
+was modified/repeated for report recovery. The actual next request is
+MultiByteToWideChar(1252,1,source,256,NULL,0), a size query.
+
+multibyte-before-v1 freezes the old Win32 source. multibyte-v1 qualifies all256
+mapping entries, query/output/terminator/count/error/permission behavior at
+ASan/UBSan O1/O3:28PE,5direct,27rejected,4parameter cases each, plus prior
+conversion/error/page/CPINFO regressions and partial ARM64 compilation. Unknown
+pages/flags, short-buffer publication and partial overlap remain explicit stops.
+No GTA frame/initialization/phone/performance qualification follows. The next
+original-entry replay retains18b/1485s/1500s limits. USB is not needed.
+
+**2026-11-10 (IST) — Bounded connected preparation; original replay running.**
+
+The enclosing view extends from 2 to 4 KiB with exact old overlap and the
+actual capture at offset 2226. One bounded level of statically named callees,
+then their two workers, produces gta-codepage-connected-code-v2: 4564 partial
+nodes / 53 views / 37457 bytes, within unchanged 4KiB/64/64KiB data bounds.
+All 2825 inherited projections remain byte-identical; newly discovered bodies
+stay full-copy. REP RET and LOCK XADD remain explicit static stops. The B850
+cookie comparison is preserved, with no claimed successful bypass/return.
+
+gta-codepage-connected-startup-v1 passes its phase/core checks and is the sole
+active original-entry replay. Keep its frozen sources intact. No game byte,
+execution ceiling, profile, iPhone app or Play readiness was changed. See
+Docs/JSNOW-CONNECTED-STARTUP.md. The public Microsoft1252 reference is retained
+for possible reached text conversion; no new conversion API is implemented
+before this replay establishes the actual requirement. USB is not needed yet.
+
+**2026-11-10 (IST) — Original memory-fill helper returns; reached caller window.**
+
+gta-memory-fill-startup-v1 completes in 1332.207 s with 14,500,577,821
+native-budget units / 121 dispatches. The helper returns to its original
+caller; the next CODE_CHANGED stop is 0x1418107ba with RSP 0x7000fe80.
+memory-fill-transition-v1 compares 118 prior backend records / 34 states and
+rejects five altered-evidence controls. No new API, first frame or phone
+milestone follows. The full post-fill heap range was not separately sampled.
+
+The actual next 32 bytes name direct callee 0x141810040. A versioned enclosing
+window preparer will extend the existing 2 KiB view from 0x180ff08 to 4 KiB,
+check the actual capture at its interior offset and preserve every old overlap.
+The callee is inside that same bounded view; its bytes are guarded candidates,
+not a separate actual capture. This reduces repeated window-edge stops without
+raising execution limits, changing the original image or inventing API success.
+
+**2026-11-10 (IST) — Exact captured path into the memory-fill helper explained.**
+
+While the sole original-entry replay runs, the read-only
+`check_jsnow_memory_fill_entry.py` explains the previous seven-instruction
+advance from actual captured encodings: all 16 registers, unchanged XMM state,
+defined flags and all 384 shared stack bytes. The 18-byte metadata write and
+new return token are explicit; eight cookie bytes are conditioned by the exact
+existing clock/stack proof. The range lies inside the actual 552-byte HeapAlloc
+record. Eight altered-evidence controls reject. No game is executed by this
+analysis, no active frozen source is changed and no new gameplay claim follows.
+Evidence: memory-fill-entry-analysis-v1.json in the current GTA intake root.
+
+**2026-11-10 (IST) — Reached memory BT qualified; guarded memory-fill replay.**
+
+The actual 32-byte helper capture and count 257 establish a straight-line path
+to immediate memory BT at 0x1417fa3dc. The minimal compiler addition reads an
+operand-sized word through existing permissions, masks the immediate and changes
+only CF. It does not create a host memset shortcut or a generic memory-bit
+mutation implementation. `memory-bt-v4` qualifies Intel vectors, checked memory,
+four source-built PE success/access cases, unsupported prefixes and ARM64
+compilation. Earlier harness-status and fixture-warning attempts are retained.
+
+`gta-memory-fill-code-v2` retains original assets, 3,994 partial nodes, only the
+2,825 byte-identical inherited projections and explicit static MOVNTI rejection.
+The versioned preparation/replay tools admit only the qualified compiler-source
+change. Runtime C, original entry, byte/execute guards and 18b/1485s/1500s bounds
+remain unchanged. `gta-memory-fill-startup-v1` is the sole build/run continuation;
+its sources must stay frozen until completion. No USB or gameplay claim follows.
+See Docs/JSNOW-MEMORY-FILL.md for evidence scope and the private first-scene gate.
+
+**2026-11-10 (IST) — GTA consumes CPINFO; next reached memory-fill code.**
+
+`gta-cpinfo-startup-v1/receipt.json` completes in 945.786 seconds at
+14,500,577,734 native-budget units / 121 dispatches. The actual GetCPInfo call
+returns 1; all 18 Windows1252 field bytes are captured at 0x7000fea0 and the
+error remains 0. `cpinfo-transition-v1.json` compares 117 prior backend records,
+34 prior states and rejects six changed call/profile/output/skip controls.
+GTA next calls 0x1417fa3d0 with RCX=0x72002018, EDX=0, R8=257; its stale-byte
+guard stops before execution. The actual 32-byte capture anchors the next
+bounded preparation. Original entry/image/guards/limits remain unchanged.
+
+The versioned `replay_jsnow_text_window.py` retains the original replay tool
+and uses the separately qualified call114 cookie comparator for this text path.
+No original guest instruction is skipped or guest checkpoint restored. There
+is still no GTA initialization/frame, full bake/upload, phone or performance
+qualification. USB is not needed for this continuation.
+
+**2026-11-10 (IST) — Actual code-page validation passes; precise report recovery.**
+
+The native gta-code-page-startup-v2 finishes1360.261s on battery, within the
+unchanged1485s/1500s bounds. Original IsValidCodePage(1252)returns1; next actual
+GetCPInfo(1252,0x7000fea0)at0x1418105cbis unaccepted. Native count is
+14,500,577,727/121dispatches. No initialization/frame/phone milestone follows.
+
+The original launcher receipt remains INCOMPLETE: its strict prefix comparison
+did not yet account for call114's changing security-cookie residual in RAX
+before GetLastError, a no-argument API. compare_jsnow_text_startup proves both
+values as captured-clock-derived cookie XOR0x7000fe80, checks the literal nested
+prologues and both saved words at0x7000feb8, then normalizes only that field in
+comparison copies. All116prior backend records/34prior states match; altered
+residual/stack/clock/result/guard controls reject. No raw output or source is
+rewritten and no native run is repeated for report recovery.
+
+gta-code-page-startup-v2/verified-receipt.json plus its sealed report-recovery-v1
+and code-page-transition-v2.json are the next authority. The latter also rejects
+changed availability handling/result/profile/argument/skip evidence. Do not
+overwrite or misreport the raw failed receipt as a successful builder result.
+
+cpinfo-before-v1 seals the old Win32 source and this exact derived/raw binding.
+The minimal reached service supplies Windows1252/CP_ACP metadata through checked
+memory, preserves ABI padding and reports87for NULL output. Other pages and bad
+memory remain stops. The independent18field bytes derive from a pinned Wine
+NLS header, interpreted with its primary generator; no Wine runtime is added.
+Initial qualification's symbol-macro mismatch is retained in cpinfo-v1; v2uses
+the corrected fixture names. No game bytes, guards or iPhone app are modified.
+
+**2026-11-10 (IST) — Availability qualification complete; fresh replay running.**
+
+code-page-v1 passes1PE/4direct/10rejected cases at each sanitized O1/O3,
+prior conversion/error regressions, five core guards and partial ARM64 build.
+gta-code-page-startup-v1 failed in launcher bookkeeping before native execution;
+its retained receipt records the missing built-object key and rejected output
+collision. The corrected launcher follows sealed all-reused object and original
+phase-proof paths. gta-code-page-startup-v2 is the sole actual pending replay.
+Keep its sources frozen and original entry/byte guards/limits unchanged.
+
+The separate context-path-model-v2 explains66completed instructions plus the
+uncompleted rejected import's actual frame push. All16registers/final flags,
+unchanged vectors and384known stack bytes match, with8conditioned QPCbytes and
+explicit unsampled thread/image/pointer-read conditions. Five altered controls
+reject. The initial67-versus66accounting assumption is retained in a diagnostic;
+no runtime or raw receipt was changed to make the model match. This conditional
+analysis is not an independent Windows oracle, graphics or gameplay evidence.
+
+**2026-11-10 (IST) — GetACP passes; reached IsValidCodePage(1252).**
+
+The creator requests continuous Mac work until a concrete iPhone step is ready.
+gta-ansi-query-startup-v1 completes772.384s at14,500,577,722budget units/
+120dispatches. GetACP returns the explicit1252profile, actual HeapAlloc(552)
+returns0x72002000and thread-data getter/error restoration pass. Next actual
+IsValidCodePage(1252)at0x1418105b6is not accepted. No trace is invented for
+that route. ansi-query-transition-v1.json verifies111prior backend records/
+34states, the actual result/context/profile and five altered-evidence controls.
+Original entry/image/guards/limits remain, no gameplay or phone claim.
+
+code-page-before-v1 seals the current old Win32 source and observed boundary.
+The minimal availability service admits only the established explicit1252
+profile and UINT argument1252; unknown pages stop rather than fabricate false
+and select another game branch. Imported/resolved PE, width/preservation,
+worker/configuration/session and rejected cases are being qualified sequentially
+with prior conversion/error regressions before another original-entry replay.
+
+**2026-11-09 (IST) — Context helper passes; actual GetACP requirement.**
+
+gta-context-helper-startup-v1 completes715.270s,14,500,577,417native-budget
+units/115API dispatches, zero interpretation. The helper returns to its caller;
+the actual next rejection is GetACP at0x14180ff71, not the speculative locale
+update helper. The observed stack context contains0x141e7df80/0x141e7da80/
+0x72001000and flag1. Initial image data was not a valid live-branch oracle.
+context-helper-transition-v1.json checks108prior backend records/34states,
+three real getter/FLS/restore calls and five changed-evidence controls.
+The66-unit/four-dispatch delta includes the unaccepted query without an invented
+backend record. Original bytes/entry/guards/limits remain unchanged.
+
+ansi-query-before-v1 seals the exact previous Win32 source and boundary before
+the minimal query addition. The new GetACP uses the existing explicit process
+ANSI profile also used by CP_ACP conversion; an unknown profile stops instead
+of inheriting the Mac locale. Export72is appended, existing ordinals preserved.
+Imported/resolved PE, CPU/error preservation, worker, unknown/foreign/profile
+rejection and conversion/error regressions are being qualified on the sole lane.
+No USB, first GTA frame, phone/performance/long-session result is claimed.
+
+**2026-11-09 (IST) — Preparing the reached context helper.**
+
+Resumed from the sealed gta-last-error-startup-v1 and its verified transition.
+Next work captures a bounded candidate around actual CODE_CHANGED0x1417fa93c,
+requires the recorded32bytes to match, and retains original image bytes, live
+guards, original-entry replay and existing limits. Only byte-identical previously
+qualified generated functions may inherit their projection proof; new functions
+keep the original full-state copy. No phone lane or gameplay claim is involved.
+Re-read the invention PDF's storage/native execution and first-scene upload gates.
+
+**2026-11-09 (IST) — Actual GTA error restoration passes; next context-helper window.**
+
+gta-last-error-startup-v1 completes753.397s at14,500,577,351native-budget
+units/111API dispatches, zero interpreted instructions. Both original
+SetLastError(0)calls at0x14180883a handle real checked TEB writes and preserve
+RAX0x72001000. A repeated FlsGetValue retrieves the original stored pointer;
+matched critical enter/leave at0x142f76778pass. last-error-transition-v1.json
+verifies102prior backend records/34prior states, original allocation/FLS store/
+lookup36/getter identity and five changed handled/value/error/VOID-result/skip
+controls. The97-unit/five-dispatch advance has six new backend records because
+the former unaccepted setter had counted as a dispatch without an invocation.
+Zero-valued actual restores alone do not prove nonzero writes; separate fixtures
+do. No full Windows-state equivalence or completed initialization is claimed.
+
+Next CODE_CHANGED0x1417fa93c expects staleAA, actual40starts pushRBX. Caller
+0x14180ff3fhas return token0x14180ff44atRSP0x7000fe98. RCX0x7000fec0is a
+stack context, RDX0selects the default path; the full helper/type/branch contract
+needs the next bounded checked view. Do not add stale AAinstruction support,
+guess object semantics, bypass guards or claim static GetACP/graphics execution.
+Original input/guards/harness/owner profile/limits stay unchanged. All sources
+and artifacts seal correctly. The lane is free, no phone connection is needed.
+First scene/full bake/private upload, iPhone GTA/120FPS/max-quality/10%and
+five-hour thermal milestones remain unqualified. Reports/checklist updated.
+
+**2026-11-09 (IST) — Thread-data pointer retrieved; SetLastError implemented and qualified.**
+
+gta-thread-thunk-startup-v1 completes739.962s,14,500,577,254native-budget
+units/106API dispatches. The actual observedGetProcAddress binding from lookup36
+dispatches FlsGetValue(1)at0x1418169a8and returns the real stored0x72001000.
+The next SetLastError(0)at0x14180883a is rejected by routing before a backend
+invocation, so there is deliberately no invented API trace record for it.
+thread-thunk-transition-v1.json checks101prior backend records and34
+representative states, source/artifact bindings and five altered controls.
+The static IAT/call target independently identifies the unaccepted import.
+The original call has8more completed native-budget units/two dispatches.
+
+last-error-before-v1 seals the exact old PreparedWin32.c and observed boundary.
+The minimal new service appends export71, writes the low DWORD into the calling
+thread's checked GS+0x68 cell, rejects overflow/inaccessible/read-only ranges,
+and preserves the entire CPU for this VOID service. Restricted worker dispatch
+also admits it. No fake return or host error state is used. GetLastError's
+existing checked TEB source is retained; unrelated core-result error-channel
+coherence is not claimed fixed.
+
+last-error-v1 qualifies7source-built Windows PE,9direct/isolation and5rejection
+cases at each ASan/UBSan O1/O3. Imported/resolved setter paths and actual parent/
+worker isolation pass; prior14PE/7configuration/31direct conversion cases match.
+Core guards match and the partial ARM64 archive compiles. This is not a phone
+app or GTA success. gta-last-error-startup-v1 now owns the sole build/run lane,
+retaining original entry/bytes/generated objects/harness/guards and limits.
+Its sealed unchanged native-function proof is reused; frozen sources must stay
+unchanged through completion. No USB task or gameplay/performance result yet.
+
+**2026-11-09 (IST) — Original GTA passes the prepared routine; next exact stub replay.**
+
+gta-post-environment-startup-v1 completes674.142s at14,500,577,246native-budget
+units/104API dispatches. It passes0x141809000, enters0x14180ff08and0x1418102e0,
+then calls the existing helper0x1418087a8. The original GetLastError call at
+0x1418087d6returns0/preserves LastError0. Next actual CODE_CHANGED0x141816998
+has32captured bytes beginning488B0511567701483305DA6C6600. No GetACP,
+GetModuleFileNameA, LOCK XADD or graphics passage is claimed from static edges.
+
+post-environment-transition-v1.json verifies100prior backend records and34prior
+representative states with recorded clock/cookie/QPC conditioning. Five changed
+skip/guard/prior-result/limit/delta controls reject. The delta is26native-budget
+units/one API dispatch. This is actual startup-code coverage, not full Windows
+state equivalence, initialization or a frame. Original image/guards/limits stay.
+
+gta-reached-thread-thunk-v1 prepares only this32-byte actual capture, adding
+four nodes/three ordinary full-state-copy functions. Its2825prior projected
+function bodies are byte-identical to the independently qualified originals;
+the old differential proof is explicitly reused, not rerun or relabelled as new
+testing. No new state-copy optimization is applied. Fresh rebuilt function/core
+checks remain required by the next original-entry replay.
+
+gta-thread-thunk-startup-v1 now owns the sole lane via the generic replay tool.
+Freeze all runtime/compiler/generated/tool inputs until completion. No USB is
+needed. Complete bake/private upload, graphics/GTA frame, physical phone and all
+requested120FPS/max-quality/10%/five-hour milestones remain unqualified.
+
+**2026-11-09 (IST) — Reached startup windows qualified; original-entry replay running.**
+
+gta-post-environment-code-v4 retains the original loaded image and reconstructs
+all prior sealed window metadata. Its512-byte reached window matches all32
+actually captured bytes at0x141809000; the2048-byte direct-callee view also
+covers its referenced nested helper. Uncaptured bytes remain arithmetic-model
+candidates requiring live guards. All prior instruction semantics outside the
+new views remain identical. The old manifest's preparation-time core differs
+from the current qualified runtime; the new tool explicitly binds those later
+runtime changes to the completed wide-conversion receipt instead of claiming
+the old runtime still matches. Its sole header difference is the qualified
+stdout capability constant, checked exactly against the earlier snapshot.
+
+gta-post-environment-compact-v2 passes180,800state comparisons per sanitized/O3
+mode,61,712memory calls and18,416rejection cases.3889partial instructions are
+prepared; two unsupported static sites remain real stops, not ignored code.
+The first preparation attempt's integer/string dictionary-key assertion is
+preserved in gta-post-environment-code-v1; v2/v4 normalize keys and pass the
+outside-window comparison. No original executable/runtime behavior was patched.
+
+gta-post-environment-startup-v1 owns the sequential build/run lane. It copies
+the qualified harness unchanged, rebuilds changed objects/function checks and
+replays original entry with unchanged18b/1485s/1500s bounds. Freeze its inputs.
+No state restore or skipped guest instruction is used. USB remains unnecessary.
+Actual startup passage requires the completed run receipt. First scene, full
+bake/private upload, phone GTA/120FPS/max-quality/10%and five-hour gates remain.
+
+**2026-11-09 (IST) — Preparing the reached post-environment startup window.**
+
+The next work is bound to the completed wide-conversion run and its independent
+transition analysis. Reconstruct and verify every previous decoding window,
+then add a bounded candidate at the actual CODE_CHANGED0x141809000 and its
+direct callee0x14180ff08. Match the actual32captured bytes before preparation;
+uncaptured arithmetic-model bytes remain candidates checked by live instruction
+guards. Preserve original assets, runtime semantics, entry restart and existing
+18b/1485s/1500s limits. Requalify any changed generated code before replay.
+No iPhone access is needed and no bake/publication/gameplay claim follows.
+
+**2026-11-09 (IST) — Original GTA completes environment conversion and release.**
+
+gta-local-wide-conversion-startup-v1 completes655.377s,
+14,500,577,220native-budget units/103API dispatches, zero interpreted instructions.
+The reached query returns21, original HeapAlloc requests21bytes and returns
+0x72001fe0, the second WideCharToMultiByte writes21bytes, and the original
+FreeEnvironmentStringsW(0x72001fb0) returns1. All four new backend records
+preserve LastError0. The checked post-stop snapshot at0x72001fe0 matches the
+entire narrow JSNOW_RUNTIME=JSNOW block including both zeros. The old42-byte
+wide range is no longer readable. A raw numerical address can be reused later;
+this observation is not a universal stale-pointer detector.
+
+wide-conversion-transition-v1.json verifies source/artifact/input seals,
+96prior backend records with checked clock/cookie/QPC-slot conditioning,
+34prior representative states, query/output arguments/results, actual text
+and release. Five altered result/count/skip/byte/pointer controls reject. This
+is89native-budget units/three dispatches past the preceding boundary, not
+complete Windows-state equivalence. The shorter elapsed time is not an
+isolated speed benchmark. The original caller has made genuine progress.
+
+Next actual stop is CODE_CHANGED0x141809000 inside the initialization routine
+called at0x1417f7e4c, target0x141808fe8. The old one-byte preparation expects
+D4and requires a new window; actual captured bytes start E8036F0000 (a call
+to0x14180ff08). The stale-code guard correctly stops before using the old
+translation. New API guessing or bypassing the guard is not a remedy; prepare
+and qualify the reached captured window/callee before another original replay.
+The lane is free; iPhone remains unnecessary. No game frame, full GTA bake/
+private publication, phone GTA/120FPS/max-quality/10%or five-hour result yet.
+
+**Earlier9November — Bounded text conversion qualified; original GTA replay started.**
+
+wide-conversion-v1 passes14PE/7configuration/31direct cases at each sanitized
+O1/O3. It performs real ASCII1252sizing/writes with all eight ABI arguments,
+positive embedded-zero or -1input, bounded output and CPU/LastError preservation.
+Unknown ACP, other pages/characters/modes/defaults, short/overlap/inaccessible
+buffers and invalid stack remain explicit stops. Known parameter errors use the
+checked TEB. Existing environment tests/core guards match; partial ARM64 compiles.
+See Docs/JSNOW-WIDE-CONVERSION.md for exact subset and independent references.
+
+gta-local-wide-conversion-startup-v1 owns the sole build/run lane. It adds an
+explicit pre-API ACP1252declaration and read-only post-stop output capture only;
+original entry/image/generated objects/guards and18b/1485s/1500s limits remain.
+The sealed unchanged20-case/377-call function proof binary is reused rather
+than rebuilt; no guest instruction/state shortcut is introduced. Freeze its
+source files through completion. Actual GTA passage must come from its completed
+receipt. Reread PDF1,3,9; first-scene/private-publication and physical-phone
+120FPS/10%/five-hour gates remain unmet. The iPhone may stay disconnected.
+
+**2026-11-09 (IST) — Reached wide-text conversion under implementation.**
+
+wide-conversion-before-v1 seals the environment-startup boundary and both
+Win32 sources. Implement the smallest known subset of WideCharToMultiByte:
+an explicitly selected virtual ACP1252, zero flags/default pointers, ASCII
+input, positive exact lengths (including embedded zeros) or -1terminated text,
+size query and sufficiently sized non-overlapping writable output. Bound scans
+to4096units. Unknown profile, non-ASCII input, other pages/flags/defaults,
+inaccessible memory and insufficient-capacity/partial-write modes stay explicit
+unsupported stops; do not guess Windows fallback or partial-buffer behavior.
+Documented zero/invalid length and equal non-query pointers get checked parameter
+errors. All eight ABI parameters must be read correctly. Qualify source-built
+Windows fixtures, actual output bytes, CPU/LastError preservation and rejected
+behavior before original-entry replay; retain all original bytes/guards/limits.
+The phone remains disconnected. No game frame or performance claim is made.
+
+**2026-11-09 (IST) — Original GTA scans its real environment; conversion is reached.**
+
+gta-local-environment-startup-v1 completes690.504s,
+14,500,577,131native-budget units/100API dispatches, zero interpreted instructions.
+The actual GetEnvironmentStringsW returns0x72001fb0; a checked post-stop read
+captures all42bytes of JSNOW_RUNTIME=JSNOW with two UTF-16 terminators. The
+original code scans the nonempty block and reaches WideCharToMultiByte at
+0x1418095ac (target0x7fff000010a5), still explicitly unsupported. This is78
+budget units/one dispatch beyond the prior result, not complete initialization.
+FreeEnvironmentStringsW is independently qualified, not yet called by this GTA
+prefix. No original game byte, guard, scan or existing limit changed.
+
+environment-transition-v1.json checks source/artifact/input identity,95prior
+backend records with derived clock/cookie/actual QPC-slot conditioning,
+34representative states, final GPR/XMM/defined flags and248shared stack bytes.
+Its trace-conditioned19-character loop explains all78new budget units. Five
+altered byte/pointer/count/return/skip controls reject. The actual next query
+has CP_ACP0, flags0, source0x72001fb0,21units, NULL output/zero capacity and
+both default-character pointers NULL. All eight arguments are accounted for
+by final registers and checked stack slots; the unsupported service was not
+invoked. No independent Windows oracle or full Windows-state equivalence.
+
+Next establish the virtual ANSI-code-page profile and bounded correct conversion
+semantics before adding WideCharToMultiByte. Keep unknown encodings/fallbacks
+explicit rather than treating the Mac's encoding as Windows. The lane is free;
+the phone may stay disconnected. No GTA frame, complete bake/private upload,
+iPhone GTA,120FPS/max-quality/10%or five-hour heat result exists.
+
+**Earlier9November — Explicit environment qualified; original GTA replay started.**
+
+environment-v1 qualifies five real PE/22configuration/16direct cases at each
+O1/O3 with ASan/UBSan. Returned copies have real allocation-kind ownership,
+checked read-only exact bounds and matching release. Unknown/invalid/late
+configuration, wrong/stale release and capacity/error-slot failures reject or
+report actual exhaustion. Empty state is explicit; no host settings are copied.
+Current name subset is ASCII sorted/unique with full valid UTF-16 values,
+including surrogate pairs. Existing command-line cases and five unchanged-core
+guards match. A partial ARM64iOS archive compiles; no phone app is deployed.
+See Docs/JSNOW-PROCESS-ENVIRONMENT.md for scope and exact API references.
+
+gta-local-environment-startup-v1 owns the sole build/run lane. Its only harness
+changes are an owner-selected JSNOW_RUNTIME=JSNOW block and post-stop checked
+read-only capture; original generated objects, scan, guards and18b/1485s/1500s
+bounds remain. Freeze all its source files until completion. Phone disconnected
+by the creator; no USB step yet. Actual GTA environment passage must be read
+from the completed receipt; no scene/bake/upload/phone/FPS/heat proof is claimed.
+
+Reread Invention Plan PDF pages1,3,9 through the Mac's native PDFKit during the
+run. Its120FPS/10%/five-hour target and real-phone proof remain acceptance gates;
+page9requires the baked first scene before private package publication. This
+work follows the creator's later explicit GTA-first priority and does not mark
+the intervening PDF title/performance phases complete. No extra resource or
+execution-location decision was made.
+
+**2026-11-09 (IST) — Reached environment handling under implementation.**
+
+Owner-preserved environment-before-v1 binds the completed command-line startup
+and transition analysis to both current Win32 source files before edits. Add
+only a pre-launch explicit environment snapshot, GetEnvironmentStringsW and its
+matching FreeEnvironmentStringsW lifetime. Bound input to4096UTF-16 units;
+ASCII names only, case-insensitive sorted/unique, valid UTF-16 values, exact
+double termination. Non-ASCII names/drive aliases remain unsupported rather
+than guessing Windows Unicode ordering. Unknown state is not empty state.
+Keep returned-copy allocations distinct from ordinary heap/CRT memory, reject
+wrong/interior/foreign/freed pointer release and test exhaustion/read-only
+error-slot atomicity. A reused numerical address cannot identify stale pointers.
+The planned GTA profile contains only JSNOW_RUNTIME=JSNOW; it declares this
+virtual process, not host settings or a fictitious installed Windows directory.
+Qualify real PE import/resolved calls and rejection cases before another original
+replay. No phone step, changed original assets, gameplay or FPS claim follows.
+
+**2026-11-09 (IST) — Original GTA passes its command-line query; environment is reached.**
+
+gta-local-command-line-startup-v1 completes688.741s,
+14,500,577,053native-budget units/99API dispatches, zero interpreted instructions.
+The actual GetCommandLineA returns the configured process pointer0x72000800;
+the original caller proceeds to GetEnvironmentStringsW at0x141809555, currently
+an explicit unsupported import. This is ten budget units/one dispatch beyond
+the previous completed result, not completed initialization or a game frame.
+
+command-line-transition-v1.json verifies the raw result and all sealed source/
+artifact/input bindings,94clock-conditioned backend prefix records and34prior
+representative states. The original ten-instruction transition explains the
+final GPR/XMM/flags and seven eight-byte stack writes, including both actual
+return tokens. All168shared final stack bytes match after those exact writes
+and conditioning only the surviving eight-byte recorded QPC output. Earlier
+clock locals have been overwritten; they are not normalized away. Five
+altered-evidence controls reject. The command-line string/global store was not
+directly sampled in GTA; its contents/copying are independently fixture-qualified
+and bound to this run's exact owner declaration and frozen runtime sources.
+This is not complete Windows equivalence or an independent Windows game oracle.
+
+The next requirement is explicit virtual-process environment state, correct
+UTF-16 block encoding, returned-copy ownership and matching release semantics.
+Do not copy private host environment data or substitute a guessed empty success.
+Unknown and deliberately configured empty state must stay distinct. No next
+environment API has been added. The sole build/run lane is free. Creator's
+iPhone may stay disconnected; there is no device step yet. Original game/account/
+save data are intact; complete bake/private publication/phone GTA/120FPS/10%/
+five-hour milestones remain unqualified.
+
+**Earlier9November — Explicit command line qualified; original-entry replay started.**
+
+The actual GetCommandLineA boundary at0x1417f7e33 is the next target. Added an
+owner-selected raw launch-line snapshot before the first guest API. It admits
+up to1023 ASCII bytes plus NUL (tab allowed); preserves all quotes/spacing/
+arguments; uses separate stable process-owned guest storage; rejects missing
+configuration, late changes, non-ASCII/control/over-limit input and foreign
+backend use. It does not guess the host command line, parse/requote input,
+borrow mutable CRT argv cells, or add the unreached wide-string API.
+
+command-line-v1 checks six source-built Windows PE cases, eleven configuration
+cases and five direct/rejection cases at each O1/O3 ASan/UBSan. It covers empty,
+quoted/spaced/tabbed/max-length lines, snapshot/alias lifetime, stable imported/
+resolved pointers, unchanged registers/flags/LastError, separate CRT cells,
+rejected HeapFree and two isolated processes. Existing file-type cases are
+recompiled against the new runtime and still match at both levels; the unchanged
+core's five guard cases pass. A partial ARM64 archive compiles, not a signed app.
+Only PreparedWin32.c/.h change runtime behavior; previous reporting-only timestamp
+fix is admitted as its exact sealed non-runtime delta. No original game changes.
+
+gta-local-command-line-startup-v1 owns the sole build/run lane. The owner declares
+the actual raw GTA5.exe launch line with no added arguments before guest APIs.
+The only harness change is that declaration; all original generated objects,
+image bytes, entry, guards and18b/1485s/1500s bounds remain. Freeze its sources
+through completion. Phone disconnected by the creator; no USB needed. No GTA
+scene/complete bake/upload/phone/120FPS/10%/five-hour milestone is qualified.
+
+**2026-11-09 (IST) — GetFileType passed in original GTA; command line is next.**
+
+gta-local-file-type-startup-v1's native child completes662.961s,
+14,500,577,043native-budget units/98API dispatches. The actual GetFileType call
+returns2for the core output capability with LastError unchanged. The CRT then
+initializes the descriptor's real critical object and releases the IO lock.
+Next explicit unsupported import is kernel32!GetCommandLineA at0x1417f7e33,
+return token0x1417f7e39. No graphics or game initialization completed.
+
+The Python report checker requested finishedUTC before its finally block set
+that field. Its raw receipt remains INCOMPLETE/KeyError with unmodified stdout,
+frozen sources and artifacts. file-type-transition-v1.json independently checks
+that completed child result, actual final timestamps, all sources/artifacts,
+the91-record clock-conditioned prefix,34representative pre-final states and
+actual handled GetFileType. Four changed-evidence controls reject. No GTA replay
+or game state was substituted to fix the report. Only after that independent
+analysis was sealed, the runner was corrected to record an actual analysis-time
+upper timestamp before invoking the clock checker. No new native run is claimed
+for that Python ordering fix. The sole build/run lane is now free.
+
+Current next work is the guest launch-command-line contract, not USB deployment.
+The existing CRT storage/program-name setter needs inspection for command-line
+ownership, quoting, arguments, lifetime and process isolation before exposing it
+as GetCommandLineA. The bounded legacy GetStdHandle/WriteFile path also stores
+errors in the result channel rather than the Win32 TEB; do not silently treat
+the new type query as complete standard-IO support. No original/account/save
+data changed, no prepared GTA publication or phone GTA/120FPS/10%/five-hour proof.
+The creator may keep the phone disconnected and the Mac charging.
+
+**2026-11-09 (IST) — Allocation/stdio reached; qualified GetFileType replay active.**
+
+Compact-inner-allocation-startup-v1 completes662.200s with14,500,576,968native
+budget units/94API dispatches. It passes the inner allocator, allocates40bytes
+for a real lazy critical section, initializes/enters that object and allocates
+2816bytes for the CRT IO table. The next actual rejection is GetFileType at
+0x141808f4d, argument0xfedc0001, the existing core output capability. There
+are91backend trace records: two core GetStdHandle calls and the pre-invocation
+GetFileType rejection account for the three untraced dispatches. The84prior
+backend records match after checked clock/cookie conditioning; actual allocation
+alignment, critical-object bytes and final output/descriptor/return pointers
+are checked in allocation-transition-v1.json. This is not full Windows-state
+equivalence or a game frame. Mac power changed during the run;662.200s versus
+the preceding903.219s is not an isolated optimization benchmark.
+
+GetFileType now recognizes only that existing bounded virtual character-output
+device, preserving LastError on success. Other values return UNKNOWN with
+ERROR_INVALID_HANDLE through the checked TEB error slot. No disk/pipe handle
+implementation is claimed. Shared capability definition replaces an identical
+core literal; no core IO/guard behavior changes. file-type-v3 qualifies eight
+source-built PE cases and twelve direct/rejection cases at O1/O3 ASan/UBSan,
+including imported and resolved calls, actual output bytes, CPU preservation,
+foreign backend and read-only error-output rejection. Five core memory/code
+guards match at both levels; a partial ARM64 archive compiles, not a signed app.
+v1/v2 qualification attempts stopped on pruned-cache/source-path preflight
+errors before these checks; retained as history.
+
+gta-local-file-type-startup-v1 owns the sole build/run lane. Three exact source
+changes are sealed against the completed prior run. Original generated objects,
+image, entry, guards and18b/1485s/1500s limits remain. Freeze all its source
+files through completion, including check_jsnow_file_type.py and its fixtures.
+Creator disconnected the iPhone and connected AC power; USB is not needed for
+this Mac preparation. No prepared GTA upload, game frame, phone GTA or requested
+120FPS/10%/five-hour result exists yet.
+
+**2026-11-09 (IST) — Inner allocation reached; checked scalar-copy replay active.**
+
+Process-allocation-startup-v1 completes903.219s,
+14,500,576,207units/84calls; next CODE_CHANGED0x141802af8,size40,return token
+0x141809b24. No new heap API call yet. A1024byte candidate matches that actual
+32byte capture; original images/guards retained.
+
+Prepared a separate scalar-copy layout optimization from the measured Mac
+sample: only a closed generated ordinary-function shape changes its initial
+state copy. Exact statements/guards/metadata/budgets/publication remain.
+Unqualified candidate-v1 is preserved. Candidate-v2 checks all2429changed
+scalar functions:155,456cases per O1ASan/UBSan and O3,56,144memory calls,
+16,672access rejections, whole CPU/memory effects agree. Fixture-context
+identities normalize only after unchanged-pointer checks. This is differential
+layout evidence, not a game/Windows ISA/phone/power/performance oracle.
+
+Builder rejects unqualified projection status or mismatched source/function/
+case counts. The actual20original-function cases/377calls and five core guards
+pass before gta-compact-inner-allocation-startup-v1. That run owns the sole
+build/run lane; preserve all its frozen sources including the new optimizer
+and Tests/PreparedCompactStateChecks.c until completion. No scan skip, restored
+checkpoint, instruction/API addition, original patch or limit increase. Mac
+reported19%battery at launch. The creator is connecting the charger and
+disconnecting the iPhone; this Mac-only preparation needs no USB connection.
+Verify actual power before reporting charging, keep the Mac lid open, and ask
+for the phone only when a concrete device step requires it. No prepared GTA
+publication, game frame, phone GTA or120FPS/10%/five-hour proof yet.
+
+**2026-11-09 (IST) — Reference helper returns; lazy-lock allocation extension active.**
+
+Locale-reference-startup-v1 completes840.459s,
+14,500,576,199native-budget units/84calls. Actual LeaveCriticalSection(lock12)
+and GetCurrentThreadId(return2) pass. Next status9at0x141809b07is an old code
+window ending at prefix41; captured4156is the existing supported PUSH R14.
+Original stack return0x141809f50and request40identify reached lazy-lock
+allocation. No new heap/API failure or unsupported complete opcode established.
+
+A1024byte candidate at reached entry0x141809af4matches original shared bytes
+and actual32byte stop capture. Process-allocation-code-v1 merges overlapping
+views into45windows/3275nodes with no unsupported node inside the new range.
+No runtime/API/instruction semantics change, original mutation, scan skip or
+limit increase. gta-local-process-allocation-startup-v1 owns the sole build/run
+lane. Preserve its frozen sources until completion. No complete bake/private
+GTA publication, game frame, phone GTA or requested performance/thermal proof.
+
+**2026-11-09 (IST) — Actual GTA lock transition passes; reference-helper replay active.**
+
+Sealed lock-startup-v3 completes878.930s without a wall stop:
+14,500,576,054native-budget units/82calls. Actual lock13 enter/leave and lock12
+enter pass; next CODE_CHANGED0x14180fb64 receives the default-locale pointer
+0x141e7df80. Its first LOCK INC instruction remains unexecuted at the stop.
+lock-transition-v1 explains79prior calls with validated clock conditioning,
+lock objects from the original36-entry table and14initializations, all final
+registers/defined flags/XMM/default-locale bytes and normalized shared stack.
+It rejects three altered-evidence cases. The earlier caller counter's final
+value was not separately captured; do not claim a direct readback/full oracle.
+
+Actual32bytes match a512byte bounded candidate. Locale-reference-code-v1 has
+3208nodes/46windows and retains original assets/old instruction semantics;
+adjacent incomplete edge0x14180fd61 remains explicit. Existing LOCK INC is
+supported, so no runtime/instruction/API addition was needed. Builder now uses
+child-scoped caffeinate -i during reentry, without changing limits or lid/
+thermal policy. gta-local-locale-reference-startup-v1 owns the sole build/run
+lane. Preserve its frozen source inputs until it completes. No GTA package
+upload, first scene, phone GTA or120FPS/10%/five-hour result yet.
+
+**2026-11-09 (IST) — Lock replay interrupted by clamshell sleep; sealed replay active.**
+
+Lock-startup-v2 ends at its existing wall limit with7,906,665,472units/25calls,
+resume0x1431ff693,22matching representative prefix samples. pmset records Mac
+Clamshell Sleep at18:21:51IST for988seconds. Python's526.527second monotonic
+elapsed value and the native deadline use differing sleep accounting; do not
+report this as a lock-helper compatibility failure or new forward progress.
+Its3second sample identifies native guard/memory/state-copy costs, not a full
+Windows oracle or justification to weaken checks.
+
+Added replay_jsnow_local_gta_startup.py: verifies old artifacts/source snapshots,
+current source hashes, original local files and sealed host, then reuses that
+host with a child-scoped caffeinate -i assertion. No game/runtime/compiler
+change, rebuild, checkpoint restore, scan skip or limit increase. It cannot
+override lid closure/thermal sleep. gta-local-lock-startup-v3 owns the sole run
+lane; preserve all frozen source inputs until completion. The Mac must remain
+open. No prepared GTA publication, first scene, phone GTA or performance/thermal
+qualification yet. Current report: Docs/JSNOW-GTA-PREPARATION.md.
+
+**2026-11-09 (IST) — Original GTA stores thread state; reached lock-helper replay pending.**
+
+Storage-startup-v1 completes1061.497s under unchanged limits despite renewed
+Mac CPU speed capping:14,500,576,008native-budget units,79calls. Actual
+FlsSetValue(1,0x72001000) returns1. Next real CODE_CHANGED at0x141809e2c,
+lock identifier13, return token0x1418088b6. Its32captured bytes match a bounded
+512byte independent-model candidate. Prepared lock-code-v1 retains old assets
+and instruction semantics. Existing LOCK INC is already supported by a scoped
+special emitter; do not infer failure from decoder allowed:false alone.
+
+The code set grows to3082nodes/new PreparedGroup-6. Lock-startup-v1 stops during
+incremental compilation on a missing predecessor-object key; no original GTA
+process starts. Fixed the builder to compile new groups instead of assuming a
+cache entry. Lock-startup-v2 owns the sole build/run lane; do not mutate its
+frozen source set or start another heavy job until it completes. All previous
+failure/qualification receipts remain. No API/runtime/asset/DRM/memory-guard
+change for this extension and no prepared GTA package publication. Gameplay,
+first scene, iPhone GTA and120FPS/10%/five-hour targets remain unqualified.
+
+**2026-11-09 (IST) — Original GTA performs HeapAlloc; return-window replay active.**
+
+gta-local-allocator-startup-v1 completes714.186s from original entry under
+unchanged bounds:14,500,575,971native-budget units,78APIcalls. Actual HeapAlloc
+call78(heap0x600000000010,flags8,size1144) returns0x72001000 through unchanged
+heap services. Next explicit stop0x141809ae8 is a truncated prepared MOV at an
+old128byte code-window edge. It is not a new allocator error or a game frame.
+
+Extended the window from actual32captured bytes with exact overlap checks;
+also prepared a128byte arithmetic-model next-call candidate at0x1418169b4,
+which remains unexecuted until live guards accept it. Source-v1 proof correctly
+rejected changed provenance metadata under its over-strict dictionary equality.
+Source-v2 now permits only window digest changes for otherwise identical prior
+instructions(34nodes); all opcodes/operands/expected bytes/edges remain checked.
+Overlapping conflicting bytes reject without modifying the decoding view.
+No new instruction/Win32/runtime C change beyond the qualified DIV addition.
+
+gta-local-storage-startup-v1 owns the sole build/run lane. It passed existing
+original function/memory guards and is replaying original entry. Keep its
+frozen source set unchanged until completion. No GTA package uploaded or Play
+enabled; original copies/account/saves preserved. Current reports:
+JSNOW-GTA-PREPARATION.md and JSNOW-PROCESS-HEAP.md. Full initialization,
+graphics, interactive GTA, signed phone adapter and all requested performance/
+thermal goals remain open. Do not reinterpret current preparation as gameplay.
+
+**2026-11-09 (IST) — Local GTA passes actual FLS registration; reached DIV instruction implemented.**
+
+Mac charging/full CPU speed restored. Local v3 continuation completes692.264s
+from original entry:14,500,575,935native-budget units,77APIcalls, actual
+FlsAlloc(callback0x141808674) returns1, then CODE_CHANGED at0x141815e94. No
+callback execution, game scene or phone performance. fls-transition-v1.json
+checks76prior API records with explicit validated clock/cookie conditioning,
+all final registers/defined flags, return tokens and expected stack saves.
+An initial analysis hypothesis wrongly set EBX to1; the original outer helper
+actually zeroes EBX. Corrected the analysis, not the guest/runtime behavior.
+
+Captured allocation-helper bytes contain DIV RCX at0x141815eaf. Added only
+register64 unsigned division in PrepareInstructions.py; all native runtime
+C and Win32 sources unchanged. division-before-v1 preserves the old compiler.
+division-v1 qualifies actual Intel results at O1/O3,1024vectors each(720valid,
+304hardware divide faults), all16register operands,182rejected forms, real
+PE valid/zero/overflow dispatch and ARM64 emitter compilation. Guest #DE
+delivery remains explicitly unsupported; faults preserve state, and no
+hardware-undefined arithmetic flag bits are claimed as an oracle.
+
+47pruned reference model tools restored byte-identically before source
+generation. The first new source generator attempt failed on address-key type
+normalization; incomplete v1 preserved. v2 fixed normalization and retained an
+explicit DIV stop. Qualified v3 prepares a256byte helper window:32actual
+captured bytes plus224unexecuted model candidates under per-instruction live
+guards. Original assets/all prior outside-window operations remain identical.
+
+gta-local-allocator-startup-v1 owns the sole build/run lane: four original
+objects reused/four affected objects rebuilt,20original-function cases/377calls
+and5memory guards retained, fresh original-entry replay in progress under
+unchanged18b/1485s/1500s limits. Do not edit its frozen compiler/runtime/test
+sources or start another heavy job before its receipt completes. No GTA bake
+has been published and no GTA scene, iPhone gameplay,120FPS/10%/five-hour proof
+exists. Current details/receipts: Docs/JSNOW-GTA-PREPARATION.md.
+
+**2026-11-09 (IST) — Creator selects the existing iPhone local GTA copy for baking.**
+
+Read-only main-app inventory finds Incoming/GTA5 with all199legacy manifest
+paths, separate from the sparse CloudPlay/GTA5 folder. Whole local GTA5.exe
+and PlayGTAV.exe copied over official USB access match the current Telegram
+original hashes exactly. Selected512-byte x64w.rpf has a real RPF7header;
+larger asset integrity is not inferred. No original/account/save/cache deletion,
+game mutation, Telegram write or complete-folder copy. Approximately21GiBfree
+on Mac is less than48.86GBdeclared game data; retain originals and select needed
+inputs. local-source-v1/receipt.json binds actual device copies and inventory.
+
+Stopped continuation-v2 while still waiting for power, confirming no child GTA
+command had started. Added optional strict Incoming source/copy-receipt/whole
+hash binding to the continuation driver; correct local original accepted and
+a different original rejected without guest execution. Local v3 now owns the
+charger wait and can reuse the identical already compiled original image and
+qualified prefix evidence. No native C/runtime change or build-budget increase.
+Its receipt must complete before claiming registration/next-boundary progress.
+Mac reports2%battery/22%CPU speed; existing charger request remains necessary.
+Complete GTA baking, prepared Telegram publication, original interactive game,
+120FPS/max-setting/10%/five-hour qualification remain open. Do not upload this
+partial startup translation as a playable GTA package. See JSNOW-GTA-PREPARATION.md.
+
+**2026-11-09 (IST) — Creator prioritizes real Telegram GTA V preparation next.**
+
+Creator asks to start GTA V and reconnects USB, preserving the low-power,
+120FPS/max-quality/five-hour target. This explicitly reprioritizes GTA ahead of
+the PDF's intermediate-title order and supersedes waiting for the previous
+LibreQuake manual check before using the device. It does not confirm those
+manual controls or any GTA performance result. Reread PDF1,2,3,8,9; retained
+one-time Mac baking/private Telegram/native HALLOW, no remote paid game host.
+
+Read-only existing main-app legacy manifest copied without account/key export:
+199files,202parts,48,861,697,255declaredbytes. This is a local inventory snapshot,
+not fresh remote availability/content proof. Added bounded legacy baker input
+using the existing authenticated document/stream reader, actual current hashes,
+atomic private publication, no manufactured historical checksum or Play permit.
+The current device intake selects only GTA5.exe and PlayGTAV.exe; large game
+archives stay in Telegram. Read-only metadata verification now checks actual
+sender and absence of forwarding. Local21input controls and ARM64 compilation
+pass;63storage/41save regressions retain the existing path. Actual device intake
+live-v1 completed: all202current metadata records authenticated;46,263,280-byte
+GTA5.exe and292,312-byte PlayGTAV.exe recovered through existing TDLib and
+privately copied for Mac preparation. GTA5.exe's whole SHAe5db0e8a… matches the
+earlier original exactly. No large asset download, Telegram message mutation,
+game execution or Play qualification occurred. Evidence is under
+Reports/local/jsnow-gta-intake-20261109/. Existing account/game/save originals
+and LibreQuake remain.
+
+Native GTA startup remains incomplete, last completed boundary actual FlsAlloc
+callback registration; the earlier primary-only FLS replay was canceled. Its
+173qualified runtime sources currently match. A new optional current-Telegram
+input binding can admit the old original translation only after complete current
+executable bytes are exported and match exactly. No repeated cached-only prefix
+run or loading-frame count is a GTA gameplay/performance milestone.
+
+Restored four pruned generated translation objects byte-identically from their
+recorded sources/commands. Current-input startup-v1 reproduces every recorded
+64m and first-write state;20function cases/377calls and5guards retain behavior.
+The first-write prefix took217.613s; existing timing admission rejected its
+2765.194s projection before full continuation. The Mac is discharging and
+macOS subsequently reports CPU speed limits down to22%; no instantaneous speed
+reading is treated as a duration model. continuation-v2 owns a bounded charger
+wait and automatically starts the same hash-bound host only on AC/100%reported
+CPU speed. No duplicate build/runner while this monitor is active. It restarts
+original entry with no saved guest state and unchanged18b/1485s/1500s bounds.
+The creator was asked to connect the Mac charger as well as the iPhone. Read
+the actual continuation receipt before claiming FLS progress or a new boundary.
+See Docs/JSNOW-GTA-PREPARATION.md for resume command and completion checklist.
+
+
+**2026-11-09 (IST) — Live private Telegram/native gameplay, cloud save and exact fresh-home continuation.**
+
+Creator asks to finish. Reread Invention Plan1,3,9; retained Mac-once/private
+Telegram/native-HALLOW execution, not earlier hardware-free/Telegram-compute
+claims. Installed same main local.PCGameRuntime identity with preserved account
+rights/data. unified-v3 actual uploader publishes195,454,966bytes. Two original
+PAKs and notices were absent before actual TDLib downloads, then verified and
+used by the native game. live-v1-game-evidence retains actual35s gameplay,
+119.920presentations/s and Exit; the first save payload remained pending. Its
+interrupted observer receipt stays incomplete. A read-only debugger attempt
+never captured a stopped process/useful backtrace; initial stall cause unknown.
+
+Added pending-save resume before Play, finite official background save lease,
+actual request/stage/app-state logging and a finite observer completion lease.
+No fake acknowledgements or game/DRM/iOS protection changes. v4 resumes the exact
+94,354-byte pending original save, plays and acknowledges new progress; fresh
+cloud-restore-v1 uses the exact prior Exit save, same map/health/position0.0.
+
+Normal reopen-v1 then exposes a real clean-old-home conflict after newer cloud
+continuation. Fixed bounded whole-profile byte comparison/reconciliation:
+unchanged older homes restore the unique newer cloud state into a NEW home,
+retain the original, and persist account/package-bound selected-home/base data.
+Identical already-acknowledged bytes recover stale metadata. Dirty/pending
+conflicts and incomplete/multiple-head histories still stop without overwrite.
+save-regression-v3 has63storage and41save controls under ASan plus ARM64iOS
+compilation. Earlier receipts remain immutable and date-scoped.
+
+unified-v5/signed-v5 build20261109094947, same linked native game, installed no
+PAKs. reopen-v2 passes the exact failed normal reopening and acknowledges its
+real Exit save. Separate actual home copies prove the old bytes still equal
+live-v2 Exit, selected-home bytes equal reopen-v2 Exit, and its cloud parent is
+persisted. cloud-restore-v2 restores that exact Exit save into an empty home,
+starts at the same map/health/position0.0, then acknowledges subsequent progress.
+No manual reactivation needed for either v5 observation to finish.
+
+Corrected runs:119.885516and119.920005presentations/s, both p99interval8.334167ms,
+one interval>12.5ms/window, CPU23.412and25.215%ofonecore, displayGPU medians
+0.502500and0.498875ms, nominal thermal0over35s. These are CPU-software320x200
+native small-title game/rendering plus Metal presentation/audio, not physical
+10%power, locked120, max-quality AAA or five-hour qualification. Static views
+repeat buffers; do not label every presentation visually unique. Private local
+PAK working set/source/TDLib cache still use phone storage. Telegram is storage.
+
+Current docs: JSNOW-PREPARED-TELEGRAM.md, JSNOW-PHASE0-PLAYER.md, JSNOW-MAC-BAKERY.md,
+COMPUTE_REPORT.md. live-title-evidence-v1.json binds current sources, signing,
+regressions and raw corrected-build phone observations. Human touch/audio/
+Pause/Resume/Exit check requested once for the corrected main app, left open in
+its library with resident paused player. Do not interrupt this pending check
+with installs/relaunches. No manual result inferred from "finish" or elapsed
+time. Complete Phase0 and all later PDF gates remain open; initial ownership,
+account/game/save preservation and sole build/device rules remain unchanged.
+Build/automatic device lanes released for the human check.
+
+
+**2026-11-09 (IST) — Existing-account Telegram intake connected to the actual native player; unified candidate signed.**
+
+Creator's "ok" acknowledges the prior work; it is not manual control evidence.
+Reread Invention Plan pages1,3,9, retaining the Mac-once/Telegram-storage/
+physical-HALLOW-runtime direction. Existing HALLOW Test remains installed and
+paused for the human check. One read-only session-file copy still shows no
+manual-input/Exit confirmation; no install/relaunch interrupted the user.
+
+Added a pinned data-only LibreQuake package/ABI registry, exact catalog/index/
+account binding and native-file intake. TDLib downloads each actual part once;
+bounded local buffers verify every immutable part and whole file before an
+atomic working-directory publication. Handles system path aliases, rejects
+escaped/symlink/changed/short data, and preserves account/game/save originals.
+This engine still requires195,366,232PAKbytes locally, plus notices/metadata/
+saves and TDLib cache; it is not app-size-only or Telegram computation.
+
+The existing native player accepts this working set, retains its singleton
+between library visits, exits even after a startup error and stops on account
+change. Opt-in HallowPreparedLibrary connects qualified Play, cloud save restore
+and immutable Exit backup using the same TDLib session; no bot, external host,
+new login or downloaded executable. Added the actual-session cloud parent so
+older gameplay cannot silently overwrite another device's newer progress;
+acknowledged pending versions still recover after a retry.
+
+Reports/local/jsnow-phase0-telegram-20261109/: intake-v3 has28ASan controls,
+ARM64iOS compilation, and actual native title input/audio/save/restore using
+the verified working files on Mac (188,538native statements/eightcaptures).
+save-regression-v2 has63storage/preparation and34save controls on current
+sources, plus iOS compilation. These use local protocol fixtures, not Telegram
+servers. Failed first closure-lifetime/unified session-declaration attempts
+are retained; corrected unified-v2 builds the full app with no game PAK.
+
+signed-v2 renews the existing main-app official profile to2026-11-16
+08:51:20UTC, preserving35native sections, resources and exact prior account
+rights. The unsigned Info had lost AppIdentifierPrefix; the initial preflight
+correctly rejected it. Signing now restores only that exact known substitution
+from the verified prior signed main app, without changing source Info or the
+unsigned original. Signed candidate48,664,238bytes, build20261109084550,
+local.PCGameRuntime. No installation, account database/key export or reset.
+
+Docs/JSNOW-PREPARED-TELEGRAM.md and prepared-title-evidence-v1.json record the
+current checkpoint. Human controls, live private upload/retrieval/cloud-save
+continuation, full Phase0 and later AAA/120/10%/five-hour qualification remain
+open. Asked once more for the actual human result before switching away from
+their current game; do not infer a successful manual check from elapsed time. Build
+and automatic device lanes are released. Proceed with the signed candidate
+and existing native uploader when the user finishes the pending check.
+
+**2026-11-09 (IST) — Actual native 3D game on iPhone; approximately120presentations/s and real save/load.**
+
+Creator reconnects paired iPhone. Reread PDF1,3,9, keep original phase order and
+one-time Mac preparation/Telegram storage/physical HALLOW runtime. Installed
+only existing local.HaloCubeNode test identity, preserving main HALLOW TDLib/
+game/account/save data. phone-v1 runs actual native LibreQuake, authentic game
+audio and A19Pro GPU pixels, but the unattended character dies before its late
+scheduled save. Original engine refuses dead-player saves. Observer rejects
+missing native-program reload/file evidence; failed receipt/data retained.
+
+Small player-only v5 update saves at1.5s while alive, requires original save
+bytes/hash, verifies live restored health, original program reload and rewound
+game time. Adds Restart and avoids reporting a new save while dead. Existing
+native engine/gameplay archive/assets unchanged; no god-mode/rule/DRM/security
+patch. Signed with renewed existing profile, installed and actually observed.
+
+phone-v2 retains matching build/run identifiers, original content verification,
+actual A19Pro GPU image (max difference0), actual94,277-byte save
+e749b38281b22528329ab0d4eac8c2c6ff6a8ed1cf4fc94283bee1a6c66fe535,
+and raw drawable/GPU/state/audio/CPU/thermal logs. Restoring increases program
+loads1to2, rewinds game time10.300to2.975s and restores health80to100; final
+third load leaves live character for manual testing.1,050,087native statements.
+
+Active seconds5–34:3478positive presentations/28.994328s =119.920005FPS,
+p99interval8.334167ms; one25.002208ms interval at actual reload near9s.
+Actual changed image buffers≈119.989/s in6–8and14–16look windows. Whole window
+has1431changed successive buffers, including a static view26–33s; never call
+all3478presentations different images. No interpolation/prerecorded frames.
+MedianCPU24.969%ofonecore, displayGPU0.501750ms, nominalthermalstate0through
+35s. No conversion to10%chip power, no Celsius, no five-hour heat result; USB
+connected battery80%is not a drain/energy measurement. Audio has0overflow and
+1713cumulative underrun frames in final sample; audible quality needs human.
+
+Requested human Play/left-move/right-look/FIRE/Pause→Play/Exit check via async
+prompt. Do not disrupt the user with a relaunch while this is pending. Source/
+raw/binary bindings and latest status are in phone-evidence-v1.json; see
+Docs/JSNOW-PHASE0-PLAYER.md. The complete free title is still bundled for this
+runtime experiment; not live Telegram delivery/cloud saves/app-size-only storage.
+Phase0 stays open, as do production integration, locked120/AAA/max-settings/
+10%/five-hour qualification. All build/automatic device-operation lanes released.
+
+**2026-11-09 (IST) — Existing Xcode sign-in restored; prepared 3D player signed.**
+
+Creator supplies Xcode Personal Team screenshot and resumes work. Reread PDF
+pages1,3,9; direction/digest remain unchanged. Xcode's automatic indexing briefly
+occupies the sole build lane; waited for it to finish, without killing user
+processes. Sign-in removed the expired profile from Xcode's cache. Signing-only
+resume now identifies the exact prior test team/device from the retained signed
+shader proof when the cache is empty; that expired profile is only an identity
+reference, never used to claim installability. Official Xcode provisioning then
+succeeds for local.HaloCubeNode, same Personal Team and registered iPhone.
+
+Reports/local/jsnow-phase0-player-20261109/player-signed-v1/receipt.json records
+the renewed profile (expires2026-11-16 08:05:05UTC), APFS-cloned compiled bundle,
+actual codesign/strict verification and original game hash checks. Independent
+signing-audit.json compares30Mach-O native sections against ios-player-v4: all
+unchanged. No gameplay/engine/UI rebuild or new account/key export. Main HALLOW
+identity, TDLib session, game files and saves untouched.
+
+CoreDevice currently reports the paired iPhone unavailable. Requested USB
+reconnection/unlock in an async prompt; no installation/launch/gameplay has
+occurred. Resume run_jsnow_phase0_player_device.py with --build pointing to
+player-signed-v1 and a fresh observation output once available. No need to
+rebuild/re-sign while this renewed profile is valid. Phase0, actual phone
+presentation/manual controls, Telegram title/save intake and later AAA/120FPS/
+10%/five-hour qualification remain open. All native/build/device lanes released.
+
+**2026-11-09 (IST) — PDF reread; native 3D player compiled, full game pixels verified on Mac GPU.**
+
+Read all ten invention PDF pages; selected one-time Mac bake/Telegram storage/
+physical iPhone execution remains. Digest0598dd66f781f1b92eedcb5be2dc94d857c2420173752d5bd69559d53658946e.
+Creator permits useful improvements beyond the PDF starter. Added reusable
+native UIKit player plus existing HALLOW Test identity entry point: offline
+Metal RGB565 display, real game touch/gamepad input, original audio via bounded
+single-producer/consumer AVAudioSourceNode ring, pause/background lifecycle,
+local save/load/continuation and a real library overlay for Exit. Existing
+TitleHost/native engine/gameplay bake sources and archives stay unchanged.
+
+Presentation/real simulation rates, original frame hashes, GPU command timing,
+actual one-core process CPU time, memory footprint, audio under/overflow,
+battery and categorical thermal state are separate. Zero-time/skipped drawable
+callbacks do not become presented FPS. Incremental telemetry serialization/I/O
+is off the frame thread, with explicit bounded logs/truncation. No frame
+generation, fabricated temperature/power or 10% whole-chip claim.
+
+Reports/local/jsnow-phase0-player-20261109/: audio-checks-v1 verifies bounds,
+wrap, pause/silence and254,000concurrent sample frames under ASan/UBSan (not TSan
+or whole-app qualification). mac-display-v1 uses actual Intel UHD617 GPU and
+the original native game's turned.rgb565:64,000pixels, max channel difference0.
+Final ios-player-v4 compiles/links the prepared native engine, player and offline
+display library for ARM64iOS with no compiler diagnostics. Draft v1 type-check
+expression and v2 SDK-context warning are corrected and retained as history.
+
+Official Xcode provisioning in v2 returns No Accounts and expired HALLOW Test
+profile (2026-11-09 06:25:06UTC). Requested existing Apple account sign-in through
+the asynchronous user prompt; no password or new account requested. Added
+signing-only resume and exact-build/run device observer. The connected paired
+iPhone is available, but this title has NOT been installed/launched. Only
+device-list discovery occurred. Do not sign/claim installation using the expired
+profile, switch to main HALLOW identity, or repeat game compilation after login.
+
+The202,322,981-byte diagnostic bundle includes unchanged complete free title
+PAKs through APFS clones. It is not live authenticated Telegram intake or an
+app-size-only storage result. Source/licenses/game/account/save data preserved;
+main HALLOW unchanged. No external host/purchase/message, phone game/FPS or
+long-session heat qualification. See Docs/JSNOW-PHASE0-PLAYER.md and
+player-evidence-v1.json. Phase0 remains open; resume signing/device observation
+after required Xcode sign-in, then manual interaction and production Telegram
+title/save integration. All build/device lanes released at checkpoint.
+
+**2026-11-09 (IST) — PDF reread; complete free 3D title baked offline and observed running.**
+
+Read all ten PDF pages at intake and revisited 1,3,6,9 before checkpoint;
+digest0598dd66f781f1b92eedcb5be2dc94d857c2420173752d5bd69559d53658946e.
+Creator permits improvements beyond the PDF's suggested path. Preserve one-time
+Mac preparation, private Telegram storage and physical HALLOW/iPhone runtime.
+Selected full LibreQuake v0.09-beta with engine source pinned to libretro/tyrquake
+67db338ff4d27fdbcead61d4e54938d758ae62cb. Published ZIP digest, archives, all450
+extracted input hashes and supplied GPL/BSD/dependency notices are retained.
+No proprietary Quake content or original-game patch. No helper frontend app.
+
+Built the actual146-unit source engine for Mac and ARM64iOS. Real levels exposed
+missing optional colormap metadata, sky/water extent routing, empty item-model
+visibility and spaced save-comment parsing. Bounded overlays fix those cases
+while retaining ordinary surface/PVS bounds and explicit errors. Original host
+serializes calls, obtains actual memory availability and stops/poisons at an
+ERROR boundary. Overlay stages reuse verified archive objects instead of large
+rebuilds; generated native gameplay is compiled offline, not on the phone.
+
+All22,216QuakeC statements in unchanged progs.dat become174native blocks from
+the pinned original operation bodies, retaining calls/local stacks, mutable
+state and error guards. The compiled loader binds to the full original program
+hash and rejects changed/truncated/extended/null input. This is title-specific
+QuakeC source adaptation, not Windows/x86/DirectX or universal AAA support.
+
+Actual Mac native start and lq_e0m1 combat maps produce real frames/audio and
+respond to movement/turn/fire inputs; local save, further movement and restore
+work.188,538native gameplay statements and3verified program loads are observed.
+Against the original interpreter, all8captured raw framebuffers, compared
+state/audio counters and the entire save match exactly. Both runs use the same
+save-path string because the game visibly prints it; earlier different-path
+notification pixels remain historical diagnostics, without masking/alteration.
+Baseline renderer is CPU software at320x200.709unpaced steps/710video callbacks
+are not displayed120FPS or a controlled speedup measurement.
+
+Evidence: Reports/local/jsnow-phase0-20261109/native-comparison-v1;
+compatibility-checks-v1 (37ASan/UBSan helper controls, not a full-engine run);
+bake-checks-v1 (32input/rejection/cross-target-source controls); save-checks-v2
+(actual legacy-spaced restore and two explicit malformed-comment rejections).
+The first extra save harness assumed stderr; upstream Sys_Printf is empty, so
+v2 retains actual bounded in-game console diagnostics without runtime changes.
+Both native archives and the original host fully compile/link for ARM64iOS;
+ThirdParty/build/jsnow-phase0-native-ios-v1 and jsnow-phase0-host-ios-v1 retain
+commands/sources/binaries. No signed title app, installation or phone use here.
+Aggregate bindings and frozen project sources: native-game-evidence-v1.json.
+See Docs/JSNOW-PHASE0-NATIVE-GAME.md and updated bakery checklist.
+
+Next: native title display/audio/input/session integration in the existing
+HALLOW test lane, legitimate signed code delivery, authenticated private Telegram
+title/saves and physical presentation measurements. Phase0 remains open. No
+live Telegram write/account operation, main HALLOW data change, GTA/Wukong frame,
+120FPS/10%/max-graphics/five-hour qualification. All build/process lanes released.
+
+**2026-11-09 (IST) — PDF reread; offline DXBC baking and actual iPhone/Mac GPU pixels.**
+
+Read all10PDF pages at intake and revisited3,6,9 before checkpoint; unchanged
+digest0598dd66f781f1b92eedcb5be2dc94d857c2420173752d5bd69559d53658946e.
+Retain one-time Mac baking, Telegram storage, physical iPhone runtime and the
+PDF phase/actual-title gates. Added optional Mac shader stage to the automatic
+worker, using pinned existing DXMT and private checksum-pinned Intel LLVM15.0.7
+libraries. No conda environment/scripts or large LLVM rebuild. Initial bounded
+MOV/declaration vertex/pixel profile only; other shaders stay explicit.
+
+Actual production Swift intake exports unchanged fixture DXBC files. Offline
+conversion creates real iOS Metal libraries, with owner/content/recipe/binary/
+platform validation, source-free reuse and preserved corrupt/failure evidence.
+Installed only existing HALLOW Test lane local.HaloCubeNode with those baked
+libraries. Real Apple A19 Pro GPU readbacks match expected red/green/black
+pixels; no application DXBC translator/LLVM linked into the phone app. Main
+HALLOW login/game/save data unchanged. Public AppKit launch context resolves
+initial bare-CLI Metal-device absence on Mac; Intel UHD617 then returns the
+same expected pixels. These are dependency checks, not a complete game frame.
+
+Evidence under Reports/local/jsnow-bakery-20261109/: automatic-upload-shader-v1
+(64Swift ASan controls), shader-worker-v2 (29), png-regression-shader-v2 (21),
+dds-regression-shader-v2 (105including existing decoder sanitizer checks),
+shader-ios-v3 (signed build), shader-phone-v1 (actual installation/readback),
+shader-mac-context-v2 (actual GPU readback with inputs bound). Source/receipt/
+dependency/library bindings and frozen project sources are sealed in
+shader-bake-evidence-v1.json. See Docs/JSNOW-SHADER-BAKER.md. Earlier preflight,
+FFI draft and no-device diagnostics remain historical; no claimed success was
+manufactured from them. The shader converter itself was not sanitizer-tested.
+
+No live Telegram/account operation, whole-game publication, complete3Dtitle,
+signed arbitrary game-code delivery, Phase0, GTA/Wukong frame,120FPS/10%load/
+max-graphics/five-hour heat qualification. Normal Metal pipeline creation and
+physical phone GPU use remain. Full original-title first-scene Mac smoke is
+still required. All build/device lanes released after this milestone.
+
+**2026-11-09 (IST) — PDF reread; automatic DDS color-texture preparation.**
+
+Creator requests revisiting the invention PDF while working to retain the
+selected path. Read all10pages at intake and revisited pages1,3,9,10 before
+checkpoint; PDF digest remains0598dd66f781f1b92eedcb5be2dc94d857c2420173752d5bd69559d53658946e.
+Keep one-time Mac baking, private Telegram storage, iPhone HALLOW execution,
+phase order and original first-scene/phone qualification gates. No live host.
+
+Extended auto_baker with actual bounded2D DDS BC1/BC2/BC3/BC7 conversion, all
+supplied mips, color/alpha declarations, output validation and source-free reuse.
+Mac decoder wraps pinned unmodified MIT bcdec; no iOS dependency is added.
+Initial reserved-BC7 rejection was corrected to Microsoft's documented zero
+output. Unsupported layouts/formats stay explicit. No original game is patched.
+Actual uploader probe now exports owned DDS alongside PNG through existing
+production inspection/acknowledgement. The watched CLI accepts incoming DDS.
+
+Evidence: Reports/local/jsnow-bakery-20261109/automatic-upload-dds-v1 (64Swift
+ASan controls), dds-worker-v3 (105controls including native ASan/UBSan, all BC7
+modes, actual ASTC conversions, mips/reuse/corruption and watched CLI), and
+png-regression-dds-v1 (21controls). Current decoder build is ThirdParty/build/
+jsnow-bc-decoder-v2. dds-bake-evidence-v1.json binds current sources, frozen
+copies, licenses, actual binaries, receipts and PDF. See Docs/JSNOW-DDS-BAKER.md.
+
+This is a baker component, not a completed title or Phase0. No phone or live
+Telegram/account operation, prepared-game publication, complete native game,
+120FPS/10%/max-settings/five-hour qualification. Code/shaders/title recipes,
+signed delivery, live dispatch and whole-package qualification remain next.
+All build/worker lanes released. No large legacy/gameplay replay was started.
+
+**2026-11-09 (IST) — Creator-authorized project storage cleanup.**
+
+Removed obsolete compiled app/test binaries, objects/archives, build caches,
+debug symbols, old UTM/Winlator installers and temporary npm cache. Project
+directory usage falls from about69.4GB to23.8GB; actual available disk space
+increases by about32.8GB to35.6GB. APFS sharing means removed directory totals
+are larger than the actual freed-space increase. No tracked file was deleted.
+Current source, dependencies/toolchains, latest signed HALLOW app, bakery proofs,
+game originals, preparation sources/manifests, receipts/logs, account/session/
+save data and container backups remain. Ten critical-file hashes match before/
+after. Three old game-bearing app copies were pruned only after SHA-256 matches
+to retained originals, which were rechecked after deletion. No phone operation.
+
+Audit: Reports/local/project-cleanup-20261109/README.md and summary.json, with
+per-path deletion inventories and retained-input proofs. Historical receipts
+remain unchanged; their deliberately pruned compiled outputs require rebuilding
+before replay. Cleanup is not new gameplay/FPS/thermal evidence. The selected
+automatic-bakery work remains the current engineering direction.
+
+**2026-11-09 (IST) — Automatic upload bake requests and real Mac ASTC stage.**
+
+Creator requests automatic preparation of every new game while upload proceeds.
+Actual checksum intake now embeds HallowBakeRequest in the first published
+Telegram integrity index. Exact content/pipeline/target keys are independent
+of upload nonce/messages/part size/order. availableBakeWork exposes only fully
+acknowledged file inputs, including actual part hashes/references and owner/
+upload/index bindings, while later files continue uploading. Old immutable
+indexes derive requests without retransferring confirmed originals. No false Play.
+
+New jsnow/Bakery/auto_baker.py implements a watched Mac inbox and actual PNG-to-
+ASTC4x4 linear/sRGB candidate preparation using ARM's pinned5.7.1encoder. Recipe/
+binary/content keys, output hash/header checks, source bounds, rejection and
+corrupt-cache rebuild/preservation are explicit. Unknown types/code/shaders/
+archives need actual recipes; no current result claims wholeGamePrepared/canPlay.
+ARM release/license/provenance retained. Initial Python CA-store failure was
+preserved; macOS curl HTTPS plus release checksum resolved it without disabling
+verification or installing a system tool. No active build/device lane remains.
+
+Evidence under Reports/local/jsnow-bakery-20261109/: automatic-upload-v2 passes
+64actual Swift uploader/catalog ASan controls and exports owned PNG input/work;
+texture-worker-v3 passes21actual worker/decode/reuse/corruption/owner/watch controls;
+automatic-ios-v1 type-checks unified production iOS sources with existingSDK18.1.
+Each16x16fixture ASTC variant is272bytes; no AAA quality or speedup inference.
+See Docs/JSNOW-AUTO-BAKER.md. No phone, real account operation, live Mac TDLib
+dispatch, prepared-output Telegram upload, complete native game/Phase0 or
+120FPS/10%/five-hour qualification. No full GTA startup replay or new agent.
+GitHub/Reddit research used as documented; no external message was posted.
+
+**2026-11-08 (IST) — Invention PDF read; creator clarifies one-time Mac baking.**
+
+Read all10pages of Experiments/JSNOW Engine — Invention Plan.pdf, SHA256
+0598dd66f781f1b92eedcb5be2dc94d857c2420173752d5bd69559d53658946e.
+Creator clarified the Mac bakes once, then the ready game is uploaded and played.
+Recorded this as the selected practical workflow: Mac preparation, Telegram
+storage and subsequent execution inside HALLOW on the iPhone, as PDFsection7
+specifies. The Mac is not a live host. No processor-free claim; previous small
+machine evidence and intentionally stopped FLS receipt remain unchanged.
+
+Docs/JSNOW-MAC-BAKERY.md maps current components and the ordered phone-qualified
+phases. It separates40real+80generated display targets, actual simulation/input
+rates, signed iOS code delivery, API/device support, storage and whole-device
+power/thermal evidence. Apple's documented interpolation inserts one frame;
+the PDF's3x/Neural-Engine-only claims are not measured implementation facts.
+Current local SDK18.1 was inspected, not upgraded. No native/GTA replay, build,
+phone, upload/account/save operation or external resource was started. No baker,
+gameplay,120FPS/10%/five-hour milestone completed by this intake.
+
+**2026-11-08 (IST) — Creator redirects to a small whole-software-machine experiment.**
+
+The creator explicitly corrects the native compatibility direction, then asks
+to start small and try implementing the complete hardware system in software.
+Stopped only the verified gta-primary-fls-startup-v1 child (SIGTERM); its parent
+preserved an INCOMPLETE receipt. Its64m/first-write comparisons completed, but
+no final FLS continuation result exists. No further native GTA replay started.
+The earlier running/pending descriptions below are historical, not live status.
+
+New isolated jsnow/SoftwareMachine implements SM14: a complete bounded custom
+computer with CPU instructions, registers, two RAM cells, four display pixels,
+halt latch and clock phase. Preparation enumerates all65,536state/input pairs
+for a fixed program; runtime uses one whole-state lookup per host-driven edge.
+The131,239byte demonstration package is data, not a self-executing processor.
+An independent arithmetic/array oracle matches262,144pairs across four programs
+covering all eight opcodes. Eight checks and fresh post-preparation controls,
+real memory/display changes and save/restore continuation pass. With driver
+calls withheld, pending data does not advance this machine. All preparation
+and lookup operations use the Mac's physical CPU; no hardware-free claim.
+
+Evidence: Reports/local/jsnow-software-machine-20261108/whole-machine-v1/.
+Read Docs/JSNOW-SOFTWARE-MACHINE.md. No phone/build/account/Telegram/game-data
+operation, external resource or change to HALLOW readiness. The experiment does
+not solve AAA/10%/120FPS/max-settings/five-hour heat or establish novel computing
+principles. Compatibility branch is parked after the creator's correction.
+
+**2026-11-08 (IST) — Phone deferred by creator; actual prepared GTA case-mapping requirement.**
+
+Continued the actual LCMapStringEx lookup requirement while the creator will
+connect the phone later. No phone/account/Telegram write, install, activation,
+purchase or data cleanup. Isolated source/review work was delegated under the
+existing user authorization; Codex alone owned the sequential build lane.
+
+Added bounded Unicode upper/lower mapping with optional linguistic casing and
+byte reversal. Six pinned raw NLS maps, including supplementary characters,
+select through the existing qualified sort identity. No host Unicode shortcut,
+TITLECASE-as-invalid mistake, fake unimplemented result, game patch or guard
+relaxation. The checked nine-argument guest adapter preserves explicit access/
+unsupported errors, source snapshots, atomic publication and LastError policy.
+
+lcmap-core-v2 O1/O3 ASan/UBSan/Werror independently matches6,684,672raw scalar
+and2,700GUID-selector cases perbuild. lcmap-sdk-v1 passes109actual imported/
+resolved SDK cases,49stops and six direct stack checks perO1/O3, three affected
+SDK regressions, stable63prior exports and real ARM64 archive compilation.
+LCMapStringEx adds ordinal64/RVA0x13f0. First Python oracle-rejection run failed
+on mutable bytearray input to UUID; preserve it in lcmap-data-tests-v1. Fixed
+reader snapshots immutable bytes; all20malformed-data/UTF-16 checks now pass.
+Runtime case data did not change. Original data/provenance/licences retained.
+
+Fresh gta-lcmap-startup-v1 completed with the unchanged18b/1500s/1485s-wall/
+100kfollowup limits and sealed translation objects. It resolves LCMapStringEx
+and reaches GetCurrentPackageId0x141816db0:14,500,575,594native-budget units,
+62API attempts and16,100post-rewrite. No mapping body ran. Its full64m/first-
+write and pre-final states match. Separate transition arithmetic checks60API
+prefix records, the clock/cookie, defined flags and actual return-stack token;
+three controlled clock/flag/stack corruptions reject. The input remains a historical cached original executable,
+not a full current Telegram game installation. No prepared GTA gameplay,
+10%CPU/GPU,120FPS/max-settings or five-hour heat result. The selected product
+requirement is unchanged; stale7November parked-native notices in the active
+heap/checklist/milestone entry points now explicitly defer to that requirement.
+See JSNOW-CASE-MAPPING.md and JSNOW-OWNED-STARTUP.md.
+
+Continued the reached package requirement: explicit owner-declared unpackaged
+guest, zero-length/NULL query only, direct APPMODEL_ERROR_NO_PACKAGE result,
+unknown identity/other modes explicit stops.24SDK cases perO1/O3 sanitizer,
+stable64prior exports, unchanged109/49/six mapping regression and ARM64 archive
+pass in package-sdk-v1. No host identity inferred. Fresh gta-package-startup-v1
+resolves the package lookup, then reaches actual InitCriticalSectionAndSpinCount
+at0x141809ff1 with object0x142f76610/spin4000:14,500,575,617native-budget,
+63attempts/62observer records; final import rejected before observer invocation.
+No package body ran. Prior checkpoints match. package-transition-v1 checks the
+61API prefix, captured clock/cookie,23guarded original instructions and defined
+flags/stack; five controlled corruptions reject. No initial lock bytes invented.
+
+Reached lock implementation now has actual owner/recursion state, single-
+virtual-CPU zero spinning and explicit pre-API modern no-debug profile.64bounded
+slots support the actual36-entry setup; legacy unconfigured32-slot mode remains.
+Capacity/access/contention stop explicitly; no fake successful ownership.
+spin-sdk-v4 O1/O3 sanitizers/Werror pass20SDK cases and three restricted-worker
+cases each, seven legacy regressions,65stable prior exports plusordinal66 and
+ARM64 archive. Earlier v1/v2/v3 harness failures remain archived. Observer now
+captures actual40byte lock initialization output; diagnostic reads stay read-only.
+Fresh gta-spin-startup-v1 completes14actual lock initializations with captured
+40byte outputs, then the helper returns TRUE and the caller reaches CODE_CHANGED
+at0x141816960:14,500,575,910native-budget,76actual API calls,16,416post-rewrite.
+The guard rejects original expected34 vs live48; it is not disabled. Same
+limits/original/checkpoints; spin-transition-v1 checks62API prefix records,
+all14outputs, actual return/flags and the captured32byte code window.
+
+gta-captured-thunk-version-v2 prepares precisely that observed window, retaining
+all42prior window metadata, every outside operation and original loaded assets.
+Earlier scalar-digest/int-key schema failures remain preserved. No source/core/
+permission changes or runtime JIT. New partial edge stays explicit. A separate
+fresh gta-captured-thunk-startup-v1 replay completed with unchanged limits:
+14,500,575,913native-budget units/77API calls; three further original thunk
+instructions reach actual FlsAlloc(callback0x141808674), rejected explicitly.
+captured-thunk-transition-v1 checks76API prefix records, conditioned clock/
+cookie, defined flags, remaining registers, stack and actual return/native binding.
+
+Bounded primary-thread FLS registration now retains real slots/callbacks/values.
+Required nonzero callback cleanup/free/exit stops before mutation or data loss;
+normal exit is guarded before detach and before commit. Callback bodies are not
+implemented. Workers are rejected in this explicitly selected profile; default
+behavior is unchanged. fls-registration-sdk-v1 qualifies22SDK/four core-guard
+cases perO1/O3 sanitizer build, unchanged51native-entry and20lock/three-worker
+observations and ARM64 compilation. Four intended source changes are archived
+against the preceding completed trace. Separate original gta-primary-fls-startup-v1
+is still running with original limits and full prior-state comparisons.
+
+Creator questions the value of repeated compatibility work. Explicitly corrected
+the status: all JSNOW computation counts as physical iPhone work; translation
+has no demonstrated mechanism for arbitrary AAA max-settings/120FPS within10%.
+Narrow startup progress cannot be presented as that missing performance solution.
+Finish the running comparison; do not start another full replay merely to repeat
+an established prefix. No phone operation; all complete-initialization/graphics/
+gameplay/10%/120FPS/five-hour qualification flags remain false.
+See JSNOW-PACKAGE-IDENTITY.md and JSNOW-CRITICAL-SPIN.md.
+
+**2026-11-08 (IST) — Foreground GTA graphics investigation; real OS query and resource ownership.**
+
+Creator confirmed HALLOW foreground readiness after the BGMI interruption.
+Fresh session8448C67A-99CF-42AF-AE5D-14EEC7EC8FB0 completed240.830579seconds
+with all retained app-state observations active,5,172UI presentation callbacks
+and5,175child Metal presents. Thermal state rose from nominal to fair; no
+temperature, playable-world,120FPS or extended-heat qualification. Exact buffer
+failure was4KiB requested/16KiB charged with13,824bytes left in the256MiB budget.
+No native allocator failure or resource leak is proved by that rejection.
+
+Isolated parallel source work added the real native OS-version operation111,
+bounded ownership/descriptor diagnostics and whole-app CPU accounting; Codex
+alone ran every sequential build/device operation. Selected the pinned DXMT
+driver's supported guest DXMT_SHADER_CACHE=0 fallback while native persistence
+is unimplemented. No fabricated cache/API success, game patch, rendering-quality
+change or memory-cap increase. All JSNOW/app threads count toward the10%target;
+CPU accounting is measurement, not a budget limiter. GPU remains unmeasured.
+
+Focused ASan/UBSan/Werror proof in graphics-continuation-v1 covers43OS-version
+cases,28buffer observations, bounded public render rejection/recovery,20store/
+22extent cases and254retained checks. Full unsigned ARM64 Release candidate
+graphics-continuation-app-v1 succeeded with42matching frozen inputs. Existing
+official profile signed build20261108122844; original code/account rights remain
+preserved. Installed the update in place without launching it. Await current foreground readiness
+before the next bounded physical run; do not activate over the creator's game.
+This is original-title reference investigation, not activation of a qualified
+prepared GTA adapter. See JSNOW-OWNED-STARTUP.md and the fresh receipts under
+Reports/local/hallow-real-game-20261108/. All gameplay/10%/120FPS/five-hour flags
+remain false.
+
+**2026-11-08 (IST) — Creator reconfirms all-JSNOW10%budget; corrected original graphics-reference bridge.**
+
+All JSNOW translation, physics, simulation, rendering and data movement count
+toward the iPhone budget. Updated the current product requirement explicitly;
+no exemption for engine work and no10%/120FPS/five-hour result claimed. No paid
+resource, external executor, bot, security/game patch or product-runtime switch.
+User-authorized isolated parallel source/test work continued; Codex alone ran
+all sequential builds and phone operations.
+
+Reviewed the original physical GTA intro/loading trace rather than calling
+another prepared-startup lookup a gameplay milestone. Fixed actual renderer
+contract errors: valid store-and-resolve3 was rejected;4was misclassified;
+attachment/explicit render-target dimensions were wrongly required equal.
+Corrected per-color resolve dimensions, attachment minima and scissor bounds
+without weakening ownership, memory permissions or sample checks.20store and
+22extent ASan/UBSan/Werror cases, an independent native sink/ownership ledger,
+254retained checks and Apple SDK enum ARM64 compile qualify the change. Preserved
+old-source observations show5/12contract differences. No GPU/gameplay inferred.
+
+Added bounded per-stage buffer allocation diagnostics and existing child buffer
+counters;25public-call observations preserve error/output/ownership behavior.
+No allocation cap increase. Expanded actual build-input freeze to all JitFree
+includes. First app build failed on a missing compatibility-resource folder;
+restored93archived files byte-identically, with no GTA payload. A fresh full
+build and existing official-profile signature succeeded. Installed investigation
+build20261108114611 in place; account/game data preserved. Sole phone owner used
+the already paired connection; no USB/account/sign-in request was needed.
+
+The existing reference run remains separate from the selected prepared native
+product path. Its new240second observation became background/inactive with
+zero reported presents and then stopped updating. Same-process activation
+remained inactive; asked creator to unlock and leave HALLOW open. No comparable
+new GTA loading boundary, gameplay or10%CPU/GPU/FPS/thermal result yet. Original
+limits/guards and all historical failed attempts remain. Evidence under
+Reports/local/hallow-real-game-20261108/; see JSNOW-OWNED-STARTUP.md.
+
+Creator subsequently confirmed that playing BGMI had put HALLOW in the
+background. This explains the interrupted foreground observation; it is not
+evidence that the renderer corrections failed. The installed build remains
+ready for a fresh bounded investigation. Await foreground readiness before
+restarting; do not keep activating HALLOW over another game.
+
+**2026-11-08 (IST) — Original GTA locale lookup advanced; checked service-return core corrected.**
+
+Continued user-authorized parallel work with isolated read-only review/new test
+sources; Codex alone held all sequential build/execution lanes. Existing iPhone
+10%CPU/GPU allowance remains a target, with all JSNOW processing counted. No
+external host, paid resource, bot, Serverless or device/account operation.
+
+Qualified actual IsValidLocaleName membership against the existing pinned raw
+NLS pack:1,127names,6,806SDK result cases/eight SDK access stops perO1/O3, direct
+access checks,14prior regressions, stable62exports plus ordinal63 and ARM64 archive.
+The original archived GTA executable then passes that lookup and reaches the
+actual LCMapStringEx lookup0x141816d92:14,500,575,589native-budget/0interpreted,
+61API attempts/60handled,16,095post-rewrite,854.004s diagnostic cost. Neither new
+body invoked. Same original/limits/guards, no checkpoint/skip/game patch. All140
+run-frozen sources and34pre-final samples match; captured-clock/cookie and27
+lookup encodings explain differences. Corrupted clock/defined-flags/stack reject.
+
+Independently established and fixed native/import return bugs: preserve exact
+terminal status+target includingzero, require exact entryRSP/readable return
+slot/token, reject backend-created resumable BUDGET, and prevent queued callbacks
+after rejection/error/actual/deferred exit. BOOLfalse guest results stay handled.
+Both O1/O3 pass51 owned core observations;33 differ from the sealed old core.
+ARM64 core archive and16current SDK regression builds pass. v1 qualifier's schema
+error (integerzero vsbool) is preserved; v2 fixes the schema and passes. A review
+also tightened the optional full-run checker so early snapshots alone cannot
+claim the prior boundary was reached. That optional mode was not run.
+
+Current-core original64m and first-write1,416,551,981native-budget states match
+the full prior observations;20independent-function cases/377calls and five guards
+pass. Full14.5b trace predates this separate core correction and is not falsely
+rebound to the current hash. native-continuation-final-v1.json seals144matching
+current source hashes, all receipts and four intentional differences from that
+full trace. Diagnostic timings are not FPS. Original/cache provenance remains
+explicit: historical cached executable, not a live current Telegram full game.
+
+Next actual requirement is LCMapStringEx; body modes/arguments have not run.
+Reviewed raw casing/key data and specified correct UTF16/byte/SDK/default/bounds
+qualification; no fabricated export/body or speculative API batch. Current title
+identity/content, complete initialization, graphics, interactive/extended GTA,
+phone deployment and10%/120FPS/max-settings/five-hour thermals remain unachieved.
+See JSNOW-OWNED-STARTUP.md, JSNOW-VALID-LOCALE-NAME.md and
+JSNOW-NATIVE-ENTRY-RESULTS.md. All build/device lanes released; user data preserved.
+
+**2026-11-08 (IST) — User-authorized parallel work: verified remote source intake and actual gameplay boundary.**
+
+User explicitly requested multiple works at a time and actual game testing within
+the10%phone target. Delegated isolated source-reader, runtime-boundary and session-
+evidence work; Codex retained the sole phone/build lane. No other operator or
+multi-core build ran concurrently. All delegated work is complete.
+
+Actual unified library now starts bounded existing-upload executable inspection
+through the current authenticated catalog/range client. Part and concatenated
+file hashes bind the actual selected bytes before PE parsing; metadata caches
+cannot enable Play. At most64MiB executable RAM, two attempts per library lifetime,
+and eight/2MiB rebuildable metadata entries. TDLib's separate file cache remains;
+these are not total RAM/storage/CPU/GPU limits. Old hashless catalogs remain pending.
+
+Independent review found and fixed stale Preparing status after another upload
+and unbounded persistent inspection metadata. Added exact interruption, stale-
+completion, quota and unrelated-file-preservation regressions. ASan/Werror proof:
+24source cases+18session-contract groups in remote-path-v3;14updated preparation/
+cache cases in remote-path-v6. Actual library/model checks pass in remote-library-v3,
+including automatic recovery and cached reuse without payload repetition.
+Earlier failed attempts and system-Python harness dependency failure are retained.
+
+Runtime review confirms no original GTA title/world/script/graphics implementation
+exists to activate. The new session-evidence contract is a supplied-evidence gate,
+not a real-game renderer or phone utilization observation. No current Telegram
+GTA identity, gameplay,10%/120FPS/max-settings or five-hour heat result. No account,
+original-game/save modification, signing/install, engine publication, cleanup of
+user data, external host or purchase. Read-only phone discovery found paired
+device metadata but no USB device; CoreDevice app listing could not connect.
+Final updated unsigned Release ARM64 iOS app builds in unified-remote-v2, with
+current source/dependency hashes and original project/account-configuration
+preservation verified. No installation. remote-final-evidence.json seals the
+final receipts/current core hashes; all actual title/phone/10%/FPS/heat flags
+remain false. All build/device lanes released. See JSNOW-UPLOAD-PREPARATION.md.
+
+**2026-11-08 (IST) — Automatic upload intake now collects bounded static Windows requirements.**
+
+Extended HallowGamePreparation/HallowNativeUpload using the existing validated
+source/checksum flow. Recognized PE32/PE32+ inputs get original-SHA-bound DLL,
+named/ordinal import metadata with explicit partial/unresolved stops and bounded
+reads/storage. Older header-only jobs merge only identical original facts and
+retain deeper metadata; confirmed remote parts/index/catalog ownership stays
+unchanged. This is before payload transfer, not an implemented concurrent game-
+rule/shader compiler. Metadata version identifies its format, not engine readiness.
+
+Fresh sole-lane native proof import-intake-v3:29parser/binding/limit checks and
+60actual-uploader fixture controls pass under ASan/warnings-as-errors, with empty
+compiler/test stderr. New checks cover pending headers, absent-versus-unknown
+fields, string bounds, migration and original checksums. v1's narrower pass and
+v2's failed unknown-field validation check are preserved. A shadowed-parameter
+comparison introduced during that refinement was corrected and independently
+covered. No failed proof is promoted to the final result.
+
+Read-only archived GTA5.exe inspection matches all445imports/33libraries against
+the prior independent preparation inventory at the same original SHA. It uses
+35,010returned metadata bytes/1,373logical reads, in addition to the verifier's
+full46,263,280byte hash pass. These are data counts, not performance results.
+No current Telegram identity, full game install or game execution is inferred.
+
+Actual production unified iOS sources then type-check for ARM64 iOS17 with the
+real C bridge and empty diagnostic log; no mocks in that target check. Evidence:
+Reports/local/jsnow-preparation-20261108/import-intake-v3/ and unified-ios-v1/.
+Updated JSNOW-UPLOAD-PREPARATION.md and existing product/A–Z/checklist status.
+All sequential build lanes released. No app signing/install, phone/account
+operation, engine publication, original modification, data cleanup or purchase.
+Current remote-content binding, original rule/asset/physics/shader preparation,
+gameplay and10%/120FPS/max-settings/five-hour thermal qualification remain open.
+
+**2026-11-08 (IST) — Creator restores10%phone allowance; implemented exact pure-work reuse.**
+
+Creator now permits physical iPhone CPU/GPU for JSNOW calculations and requests
+the engine be versioned in Telegram before upload, with game preparation during
+upload. Updated product flow, A–Z/research and game2 entry points: this supersedes
+the prior zero-execution gate, not the AAA/120FPS/extended-heat acceptance targets.
+All JSNOW work counts as device processing;10%is a target rather than a hard
+cap, energy fraction or guarantee of graphics/frame rate/thermal behavior.
+
+SharedWorld now supports explicit trusted pure kernels with declared state and
+control inputs, exact-value reuse, per-world bounded RAM/LRU and implementation/
+control-bound checkpoint plans. Ordinary modules/events remain live. Budget,
+input-order, output validation and atomic commit remain enforced. Hidden mutable
+captures/I/O are prohibited by the trusted-kernel contract, not sandboxed away.
+No title is automatically converted or enabled by this source component.
+
+Sole sequential -j1 lane:14new ASan reuse checks plus20existing coordinator and
+16worker/actual-input checks pass; build/sanitizer stderr empty. Controlled7input
+comparison:3kernel calls versus7direct, identical full state/receipts/checkpoints,
+7fresh effects. These are correctness/call-count results, not timing or phone
+utilization. Legacy ordinary checkpoint bytes match the prior sealed-source
+build. Updated actual controller/touch integration compiles for ARM64 iOS17.
+Sources, commands, logs, binaries and receipt are preserved in
+Reports/local/jsnow-world-20261108/pure-reuse-v1/. Sequential lane released.
+
+No full updated app build, phone/signing/account operation, engine publication,
+game file modification, data cleanup, external host or purchase. Actual title
+content/profile/rule/physics/graphics/preparation integration remains missing;
+no GTA frame, measured10%phone load,120FPS/max-settings or five-hour cooling.
+
+**2026-11-08 (IST) — Investigated the proposed internet executor; no execution target established.**
+
+Reviewed IP, P4 and P4Runtime primary specifications, Telegram file APIs and the
+existing finite-media evidence. Added the findings to the existing construction
+research report. Programmable network devices can perform supported computations,
+but require a concrete target/configuration interface and physical resources;
+internet transport and stored result libraries do not supply those themselves.
+No controllable target identified in reviewed project evidence. The historical
+Telegram preview result remains finite/replay-based, not a game executor, and its
+creator-rejected route stays parked. No universal/AAA/120FPS or hardware-free
+result. Research only; no engine edit, test/build, phone/account operation,
+resource purchase or execution-location change.
+
+**2026-11-08 (IST) — Focus research on the three requested runtime workloads; zero-hardware gate unmet.**
+
+Creator requests JSNOW alone handle collision/skeleton/NPC changes, live lighting/
+rays/shading and texture/geometry movement, with zero hardware use before testing
+gameplay. Added a focused section to Docs/JSNOW-CONSTRUCTION-RESEARCH.md instead
+of another independent checklist. Derived a conditional separation-time bound;
+specified complete local-pose and NPC event dependencies; examined linear prepared
+light transport and dynamic invalidation; specified immutable page leases and
+copy/lifetime accounting. Primary kinetic-collision, PRT, animation-sharing/
+budget and Apple mapping references distinguish exact conditions from tradeoffs.
+
+These are proposed reductions in physical work, not a hardware-free processor,
+GTA implementation or10%/120FPS/thermal result. The latest zero-work gate remains
+explicitly unmet, rather than silently reverting to the prior10%target. No new
+engine code, test/build, game execution, phone/account operation, data deletion,
+external GPU/server or purchase. Existing sources and archived evidence retained.
+
+**2026-11-08 (IST) — Research specification for the creator's construct-as-you-play idea.**
+
+Creator requests research/problem solving and a complete plan before runtime
+work. Consulted primary engine-reimplementation, GTA content-format, compiler/
+binary-lifting, self-adjusting-computation, surface-shading, layered-view/light-
+field, Telegram range/cache, iOS delivery/display and power/thermal sources.
+Selected title-specific original behavior/state plus prepared object-space work
+and live dependency-driven construction. Layered views remain a separately
+qualified branch, with explicit disocclusion/dynamic-material/cost limitations.
+No first-ever novelty, hardware-free processing or automatic faithful AAA claim.
+
+Docs/JSNOW-CONSTRUCTION-RESEARCH.md gives20known/foreseeable blocker classes,
+proposed remedies, source links, representation contracts, accounting formulas
+and R1–R7 gates mapped to the same A–Z checklist. Actual repo inspection finds
+2,048entry upload/catalog/preparation bounds,2MiB catalog/8MiB report bounds,
+8MiB serialized range reads and trusted callbacks rather than a game sandbox.
+These become explicit scaling/runtime work instead of assumed solved wiring.
+Next implementation is actual title/profile/rule evidence and an original GTA
+interaction, followed by the surface-reuse experiment on real title content.
+Final live120FPS/max-settings/10%phone/five-hour comfort/battery remain unproved.
+
+Updated product flow and game2 entry points. Research/planning only: no engine
+code edit, runtime test, game execution, source/game modification, live account,
+phone deployment, signing, cache cleanup, new GPU/server or payment. Primary
+source inventory and current local-source bindings are under
+Reports/local/jsnow-design-20261108/construction-research-v1/. All lanes free.
+
+**2026-11-08 (IST) — Creator steers to one complete custom JSNOW path before further API expansion.**
+
+Reviewed NVIDIA's official RTX5090 specifications/architecture and mapped its
+programmable shader, texture/raster, ray, memory and display work to actual
+JSNOW capabilities/gaps. No equivalent software performance or RTX benchmark.
+Creator then prioritizes an original A–Z method over isolated compatibility
+steps. Wrote Docs/JSNOW-A-TO-Z.md: proposed fixed-work specialization and complete
+live dependency reuse; explicit physical phone-CPU experiment/Telegram storage;
+typed program/state/effect/render contracts; source/title fidelity; ordered
+26-step checklist through real GTA and separate five-hour phone acceptance.
+Existing product-flow and game2 entry points link this one active work order.
+Title compiler, original rule/format/shader adapters and full graphics remain
+missing; no generic reconstruction, arbitrary AAA or120FPS/10%/heat claim.
+
+Read-only archived GTA contract inventory binds original SHA/prepared/trace:
+445import entries/33libraries;2,920partial prepared instructions;47static stops,
+not47executed failures. Actual boundary still IsValidLocaleName lookup; lookup
+is not body execution. Current Telegram content identity/full game unverified.
+Retained initial inventory mapping-shape error then corrected enumeration in
+Reports/local/jsnow-design-20261108/a-to-z-v1/. No game execution or live account.
+
+Before creator steering, drafted an IsValidLocaleName candidate/SDK fixture/checks.
+No build or verification ran. Preserved them as explicitly untested in
+Reports/local/jsnow-m6-20261108/valid-locale-paused-v1/ and exactly restored the
+published backend to its archived preimage. No unsupported export is published.
+No phone install/launch, signing, game alteration, resource purchase, new GPU/
+server, data cleanup or new gameplay/performance result. All build lanes free.
+
+**2026-11-08 (IST) — User-supplied numerical/software-renderer brief implemented as scoped native prototype.**
+
+Read all seven pages of JS_Snow_Coding_Agent_Instructions_and_Test_Plan.pdf;
+repository and Downloads copies match4169217308e345ea5c937e4f3652846aaea7457569b492b6e5981569b00afb00.
+PDF explicitly permits local CPU world simulation/software rendering, with
+Telegram optional storage/transport and no external/approval-only compute.
+Creator reaffirms maximum-settings/high-FPS AAA as the research destination.
+Recorded the new experiment scope in product flow and game2 active/checklist.
+Physical processors still execute the software; no zero-hardware or RTX power claim.
+
+Added native Swift numerical entities, fixed-step prototype AABB vehicle response,
+input, save/load/replay, checked owned-format ingestion, narrow adapters and an
+opaque CPU triangle renderer: camera, six clip planes, fixed-point top-left
+coverage, depth, perspective nearest texture sampling and flat directional light.
+Original two-car/eight-building scene is live in a Mac developer window, not GTA
+or commercial-game behavior. Halo/default Play and account/upload/save data stay
+unchanged. The same core compiles for ARM64 iOS17; no phone deployment/run.
+
+Profile placed most sampled CPU work in drawing. Added exact content/shade-bound
+small-texture preparation, bounded FIFO reuse and buffered pixel-array access.
+Final21 ASan/warnings-as-errors checks pass, including rejection, replay, clipping,
+reference image and cache/direct equivalence. Reference1024pixels have0channel
+errors/MSE0. All four final cached/direct PNGs match the initial v2 baseline byte
+for byte. Same-binary sequential A/B shows about10–23% lower combined medians
+with caching; slow tails do not consistently improve. No randomized confidence,
+energy or general AAA inference. All modes/resolutions/raw timing/RSS/CPU retained.
+Every tested resolution still exceeds the8.33ms median/p99 budget on this Mac.
+
+Retained v1 object-output build failure; v2 first baseline and unsuccessful
+application-queue injection; v3 corrected window-responder check and ARM64 build;
+profile-v1 native samples; v4 final exact sources/checks/A-B/interactive results.
+Final responder test receives4constructed key events, state/pixels change, save
+restores exactly. This is not human input confirmation or measured shown FPS.
+Reports/local/jsnow-numerical-20261108/ and Docs/JSNOW-NUMERICAL.md hold evidence.
+Sole sequential build/profile lanes used; no signing, phone/account operation,
+game payload, preview retry, extra server/GPU, paid resource or third-party app.
+Actual named-title adapters, phone integration, performance and endurance remain
+unfinished; the first numerical prototype is not the requested AAA end result.
+
+**2026-11-08 (IST) — Bounded native input worker included in a complete unsigned HALLOW build.**
+
+Continued the creator-authorized small on-phone JSNOW coordination component.
+Actual ControllerMonitor/TouchControllerOverlay now expose an opt-in native route
+through HallowWorldInputBridge using real RuntimeCore XInputState/key data. Added
+a serial worker with bounded FIFO, preserved press/release events through CPU
+deferral, one outstanding commit, exact acknowledgment and visible stopped-state
+recovery. Overflow/delivery/module failure stops rather than selecting Wine.
+An active-session meter samples CPU twice per second without advancing world
+state, avoiding repeated idle-window warm-up. Initial/missing/stale accounting
+still defers work. Sampling is not a hard cap or GPU/power measurement. Session
+ownership, durable effects/recovery and actual game-rule/render modules stay open.
+
+All20 coordinator regressions and16 worker/input checks pass on Mac under ASan
+and warnings-as-errors, with empty compiler/sanitizer logs. Controlled CPU fixtures
+are not utilization measurements. Actual world/bridge/controller/overlay compile
+optimized for ARM64 iOS17; actual controller/overlay also compile feature-disabled.
+Complete unified unsigned HALLOW then builds with --jsnow-shared-world, with
+source/dependency/original-project/Info/database-group preservation verified.
+No title constructs a fixture world or gains Play; component included but not
+activated. Build/phone lanes remain sole-owner; the sequential build is complete.
+
+Evidence: Reports/local/jsnow-world-20261108/input-worker-v2/; v1 retains the
+initial idle warm-up version and a failed Git-preimage lookup (untracked sources).
+Current report Docs/JSNOW-SHARED-WORLD.md and game2 checklist updated. No signing,
+install/launch/phone run, live Telegram/account request, game asset execution,
+preview experiment, paid resource or external host. No GTA/gameplay/phone10%/
+120FPS/five-hour heat qualification. Heavy game update/render mechanism remains
+unresolved under current resource constraints; this component does not solve it.
+
+**2026-11-08 (IST) — Native shared-world coordinator and sampled CPU admission implemented.**
+
+Creator authorizes the particular small JSNOW calculation on iPhone hardware
+within the10% target and reaffirms sustained120FPS/five-hour comfortable AAA play
+as final acceptance. Added native Swift shared-world code, public process CPU
+sampling/policy and owned checks. Declarative module dependencies reject hazards;
+atomic transitions roll back invalid/failed/budget-deferred updates. Typed state,
+bounded duplicate suppression/outbox, canonical bound checkpoints and explicit
+unsupported cases implemented. Sampling distinguishes aggregate logical CPU time
+from one-core percentages; it is not preemption, a hard process/GPU cap or a power
+measurement. No game renderer, content/rule extractor or remote executor supplied.
+
+All20 owned Mac checks pass under AddressSanitizer/warnings-as-errors with empty
+compiler/sanitizer logs. The same sources compile optimized for ARM64 iOS17 with
+the installed iOS18.1 SDK; object architecture verified. Sole sequential Swift
+lane used. Sources, commands, binaries and scope retained in
+Reports/local/jsnow-world-20261108/shared-world-v1/. Current report:
+Docs/JSNOW-SHARED-WORLD.md. No app integration, signing/install/phone execution,
+account/network request or game payload. No measured phone10%, GTA gameplay,
+120FPS or five-hour heat qualification. Existing original data/evidence retained;
+no preview experiment or new paid/host resource. Next is real input-worker
+integration and actual phone profiling, with heavy rendering still unresolved.
+
+**2026-11-08 (IST) — Creator rejects preview route; record reconstructed-world direction.**
+
+Creator explicitly rejects media-preview processing and describes JSNOW building
+the story-mode environment, actions and frames from game content/rules rather
+than launching the original runtime. Retired G1/checkpoint as active work and
+marked prior plan/checklist sections historical; preserved every result and
+source. Current direction is at the top of game2/JSNOW-EXECUTION-BLUEPRINT.md.
+Clarified that offline simulation/rendering still require physical computation.
+No hardware-free engine or permitted execution location is established; no
+host/phone/resource switch or gameplay/performance success inferred. Existing
+120FPS/max-settings/10% phone CPU/GPU/five-hour targets stay unqualified.
+Documentation only: no runtime edit, test/build/phone/account/Telegram action,
+game payload access or automatic retry.
+
+**2026-11-08 (IST) — Concrete message-carried JSNOW computation proposal.**
+
+Creator asks for one idea after accepting physical computation and a low phone
+load budget. Refined the existing blueprint with a concrete media-operation job:
+opaque state picture, fixed codec operation sequence and fresh controls carried
+through ordinary authorized media requests. Telegram's media processor is the
+proposed evaluator; the network/messages do not calculate independently. NPC,
+vehicle, weather and character modules would share state and compose bulk work
+within a job with explicit dependency/write ordering. No new compiler, runtime,
+checkpoint, rendering or performance capability is claimed.
+
+Reviewed existing finite execution/state-replay receipts and official media and
+request-ordering interfaces. Ordering wrappers do not supply a general runtime
+or arbitrary result substitution. G1/G2 remain first; a state-driven visible
+result follows proven arithmetic/selection. Existing dependent preview timings
+do not support a serial120FPS path. Research/documentation only; no live account
+request, credential/game access, runtime edit, decoder/test/build/phone operation.
+No paid allocation, architecture-boundary change or automatic retry.
+
+**2026-11-08 (IST) — Record the creator's 10% iPhone CPU/GPU acceptance budget.**
+
+Creator accepts physical calculation and reaffirms the performance goal: at most
+10% iPhone CPU and GPU use, requested maximum graphics/120 FPS and comfortable
+handling without thermal frame-rate decline after more than five hours. Updated
+the current blueprint, G7 criteria and product-flow requirement. Percentages are
+separate CPU/GPU targets with counters/denominators/sampling to be established
+on the actual phone; preserve peaks and threshold crossings rather than passing
+from a session mean. Account for media/power/temperature separately. No target
+is marked achieved, and no new execution location or paid resource is selected.
+Documentation-only clarification; no runtime change, game payload/account access,
+live Telegram experiment, phone action, build, test or new performance result.
+
+**2026-11-08 (IST) — Research blueprint for fixed-work specialization and exact reuse.**
+
+Creator requests research and a reproducible blueprint before further execution,
+building on the idea that game behavior is already programmed. Added current
+game2/JSNOW-EXECUTION-BLUEPRINT.md and linked it from the master gate plan, active
+decision and delivery checklist. Primary literature supports partial evaluation,
+dependency-aware reuse and limited rendering precomputation, while retaining a
+runtime evaluator for changing inputs. Proposed executor remains Telegram's
+existing physical media processing; stored engine files do not execute themselves.
+No phone game computation, external host, paid resource or security bypass added.
+
+Blueprint specifies simulation/presentation state, exact hit/miss semantics,
+operation ownership, missing cross-document data access and a conditional sparse
+two-entry/eight-case remote selector experiment. G3R follows G2 and the required
+G3 primitives; reuse is retained only if whole-workload cost improves. G1 remains
+the first open gate. Existing finite/replay evidence and all unqualified AAA/FPS/
+thermal flags are preserved. No new gameplay or discovery success claimed.
+
+Research/documentation only: no runtime change, game payload, live Telegram or
+account operation, credential access, phone action, build or experimental test.
+Preimages retained in Reports/local/jsnow-telegram-compute-20261107/reuse-blueprint-v1/.
+No automatic retry scheduled. Current gate policy and original data unchanged.
+
+Read-only peer review corrected three possible false positives: checkpoint
+dependencies cannot disguise history replay; the selector fixture table must
+reside within the same candidate's proven capacity; correct next-state/hit bits
+alone do not prove table selection or avoided work. Require explicit emitted
+dataflow and a separate distinguishable-payload diagnostic; count fallback work
+even on hits when the fixed circuit evaluates it. These are future experiment
+requirements, not newly passed checks.
+
+**2026-11-07 — Start authorized; prepare G1 returned-picture evidence while account gate remains closed.**
+
+Added an independent offline returned-video oracle and bound the collector to
+the frozen candidate manifest/controls with separate collection timestamps.
+Rejects copied source VCL even when regrouped/reprioritized, unsupported geometry/timing,
+changed provenance and offline receipts before decoding. Exact native luma
+matches are distinct from tolerant bands; prior JPEG RGB measurements are not
+AVC sample bounds. Automatic decode requires all-IDR/I pictures and oneSPS/PPS;
+inter-coded returns need actual-format review. Upload/comparison share one frozen
+hash-checked buffer. Decoder/output resource limits and source/account separation
+retained. No sender import of the oracle or local game-state execution added.
+
+Four local literal fixtures verify stage discrimination, not remote computation;
+malformed media is rejected.24 picture,12 provenance and7 collector scope cases
+pass. Initial regrouped-source-NAL failure retained and corrected. Updated
+collector offline receipt rejected by oracle before decoder as intended. No
+live Telegram/account request, credentials, game payload, phone, paid resource
+or multi-core build. Frozen emitters/candidates preserved. G1, reusable state,
+general processor and every gameplay/performance/thermal gate remain open.
+Evidence: Reports/local/jsnow-telegram-compute-20261107/checkpoint-oracle-v1/.
+Current local earliest trial remains8November15:48UTC/21:18IST,not a known server
+expiry; no scheduled retry. Continue from actual returned output once admitted.
+
+**2026-11-07 — Creator requests a complete Telegram-only execution plan before further experiments.**
+
+Saved the current plan/checklist in game2/JSNOW-TELEGRAM-MASTER-PLAN.md and linked
+it from the active decision/delivery tracker. Proposed architecture is a fixed
+JSNOW processor circuit expressed through verified Telegram media operations,
+with original game code/state as data and opaque state feedback. The processor,
+addressed memory, branch selection, graphics/audio and AAA execution remain
+unimplemented hypotheses. The phone must not become an implicit state decoder,
+branch selector or per-game compiler. Planning gates require actual computed
+coded output, causal exact reuse, a stored program, service-rate/latency viability,
+original PC behavior, product flow and per-title/five-hour acceptance in order.
+
+Clarified that the byte inspector detects source identity and format, not correct
+computed state. Existing finite eight-bit/replay evidence retained at its scope;
+no new experiment or performance result claimed. Current known-backoff policy
+retained; no scheduled/automatic retry. Planning and read-only evidence review
+only: no runtime edit, live Telegram/account request, credential access, device
+operation, build or gameplay test. No execution-location or funding change.
+
+**2026-11-07 — Coded checkpoint byte inspection connected; no live/account/phone action.**
+
+Added bounded MP4/AVC sample inspection and an offline comparison command. The
+own-media collector now inspects any future returned coded preview automatically,
+preserving explicit unsupported-format stops. Container hash changes,sync flags
+and IDR NALs never qualify computed state or reuse. Exact parameter/VCL matches
+identify copied source/bootstrap samples. Independent FFmpeg stream copy matches
+all94 samples/21,346 coded bytes of the saved local candidate,with no pixel
+decode. Hand-built multi-chunk/timing/bounds/false-positive fixtures pass13 cases;
+collector scope passes5. Initial fixture-builder error and rejected mistyped
+offline output path retained alongside source preimages. Prior candidate and
+finite/continuation evidence preserved. No source program/game computation
+performed locally,account credentials read,live request,phone or multi-core build.
+Known FloodWait quiet gate remains active; no expiry probe or automatic retry.
+E3,actual checkpoint import/reuse and all game/FPS/thermal milestones remain open.
+Current report Docs/JSNOW-TELEGRAM-CHECKPOINT-PLAN.md; evidence under
+Reports/local/jsnow-telegram-compute-20261107/checkpoint-inspection-v1/.
+
+**2026-11-07 — File-based checkpoint candidate prepared; no new live requests.**
+
+Creator asks to retain earlier messages/files idea and improve the approach.
+Primary Telegram files docs describe server-generated MPEG4 v previews in
+document.video_thumbs; prior finite probes inspected JPEG thumbs but omitted
+that field,so absence/presence was not measured. Prepared bounded opaque-state
+hold/mux support,three candidate files,total58683bytes,and an offline-default
+single-own-media coded-output collector. It makes no calculation on the sender
+and cannot qualify a checkpoint from metadata alone. Actual returned codec
+format and computed-state reuse remain required before an import/compiler.
+Known rate limit retained; unknown duration causes a conservative local24h quiet
+policy,not a claimed server expiry. No automatic retry or account/endpoint
+evasion; no account credentials read or live account requests in this turn.
+
+Corrected RTMP onMetaData's AMF object to the documented ECMA array; independent
+wire fixture checks it,without claiming causation of the earlier empty output.
+All91 literal hold-control pictures match through an independent local decoder;
+no calculation candidate/game decoded. Conditional66-value normalization algebra
+is verified as math only,not emitted/executed on Telegram. E3 and all full-game/
+FPS/thermal qualifications remain open; native-phone expansion remains parked.
+Current Docs/JSNOW-TELEGRAM-CHECKPOINT-PLAN.md and checkpoint-approach-v1/ evidence
+under Reports/local/jsnow-telegram-compute-20261107/. No phone,game payload,
+existing account/game/save/cache change,external host,bot,Serverless,Cocoon,
+paid resource or multi-core build. Previous evidence/source snapshots preserved.
+
+**2026-11-07 — Continuous-state investigation: publishing access, no execution qualification.**
+
+Built original bounded RTMP/AMF0/AVC transport, owner-only continuation probe,
+conventional literal-video control and offline scope/wire checks. Five isolated
+new private channels/calls were created; every call stopped and every new
+channel removed,with no other members invited or existing-channel changes.
+Publishing-first and private listener access completed; no playback chunk was
+retrieved. Tiny candidate reached its1MiB sender cap; ordinary controls also had
+empty channel responses. Corrected a valid ADTS-header rejection and moved its
+preflight before account/network action; all failed attempts/source snapshots
+are retained. Final conventional control hit FloodWait; no retry or continuing
+live experiment. No limit-expiry time was recorded; do not invent one or probe
+alternate accounts/endpoints. Remaining transport requirement must be diagnosed
+before another live attempt. No resident-state/game/AAA/FPS/thermal claim.
+Current Docs/JSNOW-TELEGRAM-CONTINUATION.md and continuation-investigation-v1/
+under Reports/local/jsnow-telegram-compute-20261107/ retain the complete result.
+No phone,game payload,external server,bot,Serverless,Cocoon,paid resource or
+multi-core build. Existing authorization/configuration/inventory verified
+unchanged in each run; native-phone expansion remains parked and E3 stays open.
+
+**2026-11-07 — Creator reaffirms HALLOW/JSNOW/Telegram-only execution scope.**
+
+Latest update excludes every extra GPU, rendering host and external server.
+Game simulation and rendering must run on Telegram through JSNOW; iPhone only
+necessary media/audio/network/controls. Original freely interactive AAA games
+are required, not prerecorded/scripted/generated substitutes. Modern-title
+coverage,120FPS,max settings,minimal local storage and long-session thermal
+qualification remain unfinished acceptance targets. Recorded in product flow
+and active execution decision; no execution-location substitution is selected.
+Next dependency stays E3 authorized incremental state, not further phone runtime
+expansion. This turn changes requirements documentation only; no game, account,
+phone, build or live Telegram operation occurred. Exact pre-edit copies of these
+three documents are retained under
+Reports/local/jsnow-telegram-compute-20261107/requirements-reaffirmation-v1/before/;
+verified-v1's documentation hashes refer to that earlier version. Experiment
+sources,media,receipts and their measured qualification limits are unchanged.
+
+**2026-11-07 — Actual finite Telegram logic and state replay verified.**
+
+7 November2026: actual Telegram media processing now evaluates a fixed two-stage
+logic circuit and four finite state prefixes. Both fresh input layouts match
+all64 computed blocks; all four8-lane state prefixes match24blocks each. No
+answer thumbnail was supplied and no original video was decoded locally. The
+state prefixes replay encoded history; resident state across requests and a
+general game CPU/GPU remain unestablished. Native-phone expansion stays parked.
+Current result and E0–E7 execution checklist: ROOT/Docs/JSNOW-TELEGRAM-EXECUTION.md.
+
+preview-v1's two fresh layouts share sealed original prediction NALs; returned
+server JPEGs match128blocks/8,192 interior pixels,not literal inputs/intermediate.
+state-v1's four fresh-control prefixes match96blocks/6,144 pixels,hold/set/reset/
+reset-wins. No sender next-state evaluation or uploaded answer thumbnail.
+Independent ImageIO JPEG-only inspection and three corrupt evidence cases check.
+The initial minimal FFmpeg lacked image2pipe; retained that failed analyzer,
+changed only JPEG-inspection backend with pixel bands unchanged. No video decode
+on receiver/phone. No server hardware/GPU/AAA/FPS/thermal claim.
+
+Six synthetic unattached own-cache uploads,total204,410bytes; no message,channel,
+profile,call,bot,Serverless,Cocoon,paid host,game or phone operation. Existing
+session/config/inventory bytes unchanged. Source/receipt/artifact aggregate
+Reports/local/jsnow-telegram-compute-20261107/verified-v1/receipt.json binds the
+result. First selected unmet dependency E3: authorized incremental state without
+full history replay. Do not call the finite decoder a full CPU/GPU or resume
+native-phone expansion. All experiment processes completed; no build/device lane
+used. Original game/account/save/cache/evidence data preserved.
+
+
+**2026-11-07 — Finite Telegram logic confirmed; bounded state replay next.**
+
+preview-analysis-v2 independently verifies all64 blocks/4096 interior pixels
+for both fresh layouts: real server JPEGs exactly match final two-stage circuit,
+not literal inputs/intermediate. Only ImageIO JPEG decoding/verification ran
+locally; no original video decoding or answer-thumbnail upload. v1 classifier
+could not use stripped FFmpeg build's absent image2pipe; retained failure,used
+Apple ImageIO/sips for JPEG-only verification without changing pixel bands.
+This establishes finite remote media logic,not a general CPU/GPU/game runtime.
+
+Next bounded experiment emits four state-program prefixes using the existing
+incremental emitter. Fresh literal controls chosen after prior server return;
+previous encoded history is replayed,not evaluated locally or replaced with
+computed state. Four unattached own-cache uploads,each<=64KiB,no messages or
+channel/profile/call action. This does not establish resident state across
+requests,interactive game execution,latency/FPS or phone thermal performance.
+
+
+**2026-11-07 — Actual own-media uploads returned server JPEGs; analyze before claiming.**
+
+preview-v1 completed two fresh-input valid circuit uploads using only
+messages.uploadMedia(InputPeerSelf). Both returned new JPEG thumbnails at the
+requested final-picture timestamp. No thumbnail/cover was supplied; original
+video was not decoded locally or fetched back. No message/channel/profile/call
+or game action. Visual inspection appears consistent with final circuit values;
+perform independent full-block JPEG analysis before any remote-logic claim.
+No full CPU/GPU, reusable session, game/FPS/heat capability is established.
+Do not treat this as a reason to resume native-phone execution development.
+
+
+**2026-11-07 — Narrow own-media preview experiment prepared.**
+
+Read-only live audit matched the existing owner;one owned broadcast channel,
+one member,no active call. No supported conversion entitlement established.
+Fresh primary documentAttributeVideo defines preview-frame selection. Prepare
+exactly two <=64KiB valid circuit MP4s from sealed existing generator, fresh
+literal input permutations and fixed known prediction NALs. Request only
+messages.uploadMedia(InputPeerSelf),no thumbnail/cover supplied; no message,
+channel/profile change,call or publication. Retrieve only bounded server JPEG
+previews if returned; no local H.264 decoder. A preview must be independently
+classified before a remote logic claim; no state/game/AAA/FPS claim follows.
+This changes the earlier read-only phase only by tiny unattached synthetic
+uploads to the owner's media cache,not a public/third-party message or game read.
+No Serverless/Cocoon/bot/paid host or native-phone development.
+
+
+**2026-11-07 — Telegram execution capability/access investigation resumed.**
+
+User says continue after restoring Telegram-side heavy execution. Native-phone
+expansion remains parked. Re-read prior conditional/media experiments and fresh
+primary Telegram docs. Existing local codec proof is not remote execution.
+Investigate only actual server-side evaluation and resident state. Excluded
+Serverless/Cocoon/bots/paid hosts stay excluded. Prepare bounded read-only access
+inspection through the existing owner-bound Telethon session; no login, channel
+creation, upload/message edit/send, call join/publish or credential rotation.
+No game payload or phone action. Record source findings and concrete access
+limits rather than generating further native Windows API fixtures.
+
+
+**2026-11-07 — Final Mac diagnostic archived; Telegram execution gate remains.**
+
+Archived final Mac compatibility diagnostic,7November: the original executable
+passes GetProcAddress(GetUserDefaultLocaleName),return0x760013d0 at0x141816d56,
+and stops at the actual IsValidLocaleName lookup0x141816d74.14,500,575,584native-
+budget/0interpreted,60attempts/59handled,16,090post-rewrite. Neither body ran.
+808.640618390seconds is diagnostic cost,notFPS. Same original/18b/1500s/1485s-
+native-wall/100k followup/guards; no skipped instructions/checkpoint/game patch.
+All136 frozen sources match. Fresh20 function cases/377 calls and five guards
+pass; full64m/first-write and34pre-final snapshots match. Captured clock/cookie,
+26lookup encodings,all other first58API fields,defined flags/registers and real
+return0x141816d7a check. Three corrupted clock/flags/return-stack copies reject.
+This is trace consistency,not an independent whole-Windows oracle or game frame.
+
+Component user-locale-name-v6:987profiles/1,990 SDKcalls/20 stops plus20 direct
+checks perO1/O3 sanitizers;12 regressions/ARM64 compile/old61 exports stable.
+Native expansion parked by explicit creator correction. No authorized Telegram
+executor is established; that is selected next gate. No additional phone or
+native-runtime feature work. All lanes released and sources thawed. Current
+Docs/HALLOW-PRODUCT-FLOW.md and Docs/JSNOW-MILESTONES.md supersede earlier native
+selection. Preserve account/game/save/cache/evidence. Aggregate
+user-locale-name-startup-evidence-v1.json will bind this archived research.
+
+
+**2026-11-07 — Creator restored Telegram execution; native product path parked.**
+
+Creator explicitly objects to continuing on-device computation and reconfirms
+heavy game execution must be on Telegram, with minimal phone media/control work.
+This supersedes the selected November5 native-phone direction. Codex acknowledged
+the mismatch and apologized. Corrected HALLOW-PRODUCT-FLOW.md and milestone0.
+Do not expand native iPhone execution as the selected solution. Existing Mac/
+Pong/Windows evidence stays compatibility research,not an offloaded-game result.
+No authorized working Telegram executor is established; that is the first gate.
+No paid host/helper app/security/DRM bypass is selected. Preserve data/evidence.
+The in-flight original Mac diagnostic is archival only; no further native
+runtime feature or phone deployment will follow it under the restored direction.
+
+
+**2026-11-07 — User locale-name qualified; original replay active.**
+
+user-locale-name-v6 passes987 profiles/1,990 actual imported/resolved SDK calls
+and20 stops plus20 precise direct-adapter stops perO1/O3 sanitizers/Werror.
+All12 current-core regressions and actual ARM64 archive compilation pass.
+Earlier61 exports stable;104 source hashes match. Canonical underscore bug and
+fixture diagnostics/warning corrected; all failed attempts retained. Existing
+core's resolved rejected-entry ABI4 classification is explicitly recorded,not
+presented as the adapter's precise ACCESS/UNSUPPORTED result.
+
+Fresh gta-user-locale-name-startup-v1 owns sole lane99880, same original entry/
+18b/1500s/1485s-native-wall/100k followup/guards. Runtime/compiler/proof/test
+sources frozen until completion; no new completed original result yet. Full
+milestone summary Docs/JSNOW-MILESTONES.md; component Docs/JSNOW-USER-LOCALE-NAME.md.
+No phone/live Telegram/paid/data action. All title initialization/graphics/
+gameplay/phone/FPS/thermal stages remain open.
+
+**2026-11-07 — User-default locale-name compatibility started.**
+
+Actual time-startup receipt reaches GetProcAddress(GetUserDefaultLocaleName).
+Archived user-locale-name-before-v1 binds current runtime/configuration/observer
+to that original result. Implement only canonical owner-selected locale names,
+checked positive-size output and explicit stops for unestablished edge modes.
+Preserve all old exports, game bytes, page/code guards and startup bounds.
+Sole lane checked free; no device/live Telegram/account/game/save/cache action.
+Track product milestones separately from this startup lookup.
+
+**2026-11-07 — Original time lookup passed; user-locale-name stop confirmed.**
+
+Completed gta-time-startup-v1 from unchanged original entry under the same18b
+ceiling/1500s process deadline/1485s native wall/100k followup and all guards.
+14,500,575,579 native-budget units/0interpreted,59API attempts/58handled,
+16,085post-rewrite. GetProcAddress(GetTimeFormatEx) returns0x760013c0 at
+0x141816d38; next GetUserDefaultLocaleName stops at0x141816d56. Neither body ran.
+One actual lookup passed,not completed initialization or a game frame.
+740.347471047seconds is diagnostic cost,notFPS. All132 frozen sources match.
+Fresh20function cases/377original calls and five memory/code guards pass;
+complete64m/first-write and34pre-final snapshots match the predecessor. Captured
+clock/cookie,25lookup encodings,all other first57API fields,defined flags/
+registers and real return0x141816d5c check. Three corrupted clock/flags/return-
+stack copies reject. This is regression/trace consistency,not a Windows oracle.
+
+Time-core-v1 qualifies O1/O3 ASan/UBSan/Werror:174,807 format checks perbuild,
+24 retained reference cases,all86,400seconds and987locale AM/PM rows; exact/
+short/zero buffers,quote/suppression behavior,ignored dates,invalid time members,
+long discarded prefixes at tiny final capacity and unchanged error outputs.
+Time-adapter-v1 qualifies63 actual six-argument SDK calls/13 explicit stops per
+build,two allocation failures,real clock/profile/default handling,guarded atomic
+output and guest overlap. Ten current-core locale-info/date/comparison/locale/
+semaphore regressions and actual ARM64 archive compilation pass. Earlier60
+exports stable;61st is GetTimeFormatEx0x760013c0. No time failure was hidden or
+stubbed. Independent immutable time profile and real local-clock owner interface
+are implemented; production owner wiring remains open.
+
+Next actual requirement: GetUserDefaultLocaleName with explicit canonical user
+profile,two-argument SDK/output qualification and evidence for edge semantics.
+Existing rows supply real names; never guess English or use a shared sort ID.
+Docs/JSNOW-DEFAULT-LOCALE-NAME-PLAN.md records the contract,current data and
+zero/negative/null distinctions that must not be assumed from a different API.
+No speculative getter/validator export. Actual getter/time body arguments remain
+unobserved. Report Docs/JSNOW-TIME-FORMAT.md; aggregate time-startup-evidence-v1.json.
+All lanes released,sources thawed; no USB needed. No phone/live Telegram/paid/
+account/game/save/cache action. Original input is the cached executable,not a
+full PC installation or live cloud gameplay. Live storage/Play/saves,signed code
+delivery,full initialization/graphics/gameplay/phone/120FPS/maxsettings/battery/
+extended heat remain open. Telegram permanence/minimal necessary local state kept.
+
+**2026-11-07 — Time formatter qualified; fresh original replay active.**
+
+Native time-core-v1 passes O1/O3 sanitizers/Werror:174,807 format checks perbuild,
+24 retained Windows-reference cases,all86,400 seconds against independent Python
+expectations and all987 AM/PM rows. The long discarded prefix stays safe at final
+exact capacity; invalid time ranges/ignored dates and unchanged error outputs
+qualify. Time-adapter-v1 passes63 actual six-argument SDK calls/13 explicit stops
+perO1/O3,two allocation failures,clock/provider/default failures,protected ranges
+and overlapping guest inputs/outputs. Ten current-core locale-info/date/comparison/
+locale/semaphore regressions and actual ARM64 archive compile pass. All100 SDK
+qualification sources match. Earlier60 export addresses stable;61st is
+GetTimeFormatEx0x760013c0. This is not an observed GTA formatter body.
+
+Fresh gta-time-startup-v1 now on sole lane30100, same original entry/18b/1500s/
+1485s-native-wall/100kfollowup/guards. Runtime/compiler/proof/test sources frozen
+until completion. No new completed original boundary yet; previous actual is
+GetTimeFormatEx0x141816d38. Report Docs/JSNOW-TIME-FORMAT.md. No phone/live Telegram/
+paid/account/game/save/cache actions. Production clock/preferences owner and all
+game initialization/graphics/gameplay/phone/FPS/heat qualification remain open.
+
+**2026-11-07 — GetTimeFormatEx implementation started.**
+
+Read actual locale-info replay and primary time-format contract/reference cases.
+time-before-v1 seals the actual runtime/header/observer/analyzer predecessors.
+Implement bounded numeric/marker/quote/suppression formatting with pinned locale
+rows, an independent trusted time environment, and six-argument SDK adaptation.
+No speculative later export, game patch, bypass or limit increase. Sole lane
+checked free. No phone/live Telegram/account/game/save/cache actions.
+
+**2026-11-07 — Original locale-info lookup passed; time-format stop confirmed.**
+
+Completed gta-locale-info-startup-v1 from unchanged original entry with the same
+18b ceiling/1500s deadline/1485s native wall/100k followup and all guards.
+14,500,575,574 native-budget units/0 interpreted,58 API attempts/57 handled,
+16,080 post-rewrite. GetProcAddress(GetLocaleInfoEx) now returns0x760013b0;
+next GetTimeFormatEx stops at0x141816d38. Neither query/time body ran. This is
+one real lookup passed, not complete game initialization or a game frame.
+779.758488688seconds is diagnostic cost, notFPS. All120 frozen sources match.
+Fresh20 function cases/377 original calls and five memory/code guards pass;
+complete64m/first-write records and34 pre-final snapshots match the predecessor.
+Captured clock/cookie,24 lookup encodings,every other first56 API field,final
+registers/defined flags and actual return0x141816d3e check. Three corrupt clock/
+flag/return-stack evidence copies reject; no Windows whole-program oracle.
+
+locale-info-v2 qualifies37 selectors:19 text,17 numeric and one binary font
+record.36,536 independent raw-field payload cases,68 actual four-argument SDK
+calls and12 explicit stops perO1/O3 ASan/UBSan/Werror; eight current-core date/
+comparison/locale/semaphore regressions and actual ARM64 archive compilation.
+Neutral/default language,Unicode-only code pages,weekday numbering and correct
+NUL/DWORD/font counts are implemented. Earlier59 export addresses remain stable.
+Missing generic preferences/UI resources and named alias/sort semantics remain
+explicit stops. v1 ASan fixture expected-DWORD buffer error retained; corrected
+v2 fixture qualifies. Fresh inspector rechecks all987 oracle records unchanged.
+
+Next actual requirement: GetTimeFormatEx with a real bounded formatter,locale
+markers,time-preference/local-clock profile and six-argument SDK qualification.
+Docs/JSNOW-TIME-FORMAT-PLAN.md and pinned987-row time inventory provide the next
+implementation plan; no speculative time export. Actual time arguments and
+locale query selectors remain unknown. Reports Docs/JSNOW-LOCALE-INFO.md;
+aggregate locale-info-startup-evidence-v1.json. All lanes released,sources thawed;
+no USB needed and no phone/live Telegram/paid/data cleanup. Live storage/Play/
+saves,production NLS/clock owner and signed new-code delivery remain open.
+Initialization/graphics/gameplay/phone/120FPS/maxsettings/battery/extended heat
+remain unqualified. Telegram permanence/minimal necessary local state retained.
+
+**2026-11-07 — Typed locale query qualified; original replay active.**
+
+locale-info-v2 passes O1/O3 sanitizers/Werror:36,536 independent pinned payload
+cases,68 actual SDK calls and12 explicit stops perbuild.37 admitted selectors,
+text/DWORD/font sizes, neutral/weekday/Unicode-only code-page transformations,
+real defaults and exact guarded output qualify; no guessed preference/UI/alias
+success. Eight current-core date/comparison/locale/semaphore regressions and an
+actual ARM64 archive compile pass. Earlier59 export entries stable;60th is
+GetLocaleInfoEx/0x760013b0. v1 retained ASan fixture expected-DWORD buffer error;
+corrected fixture supplies two WCHARs. All88 qualification sources matched.
+
+Fresh gta-locale-info-startup-v1 now on sole lane61482, unchanged18b/1500s/
+1485s-native-wall/100k followup/original entry/guards. Runtime/compiler/proof/test
+sources frozen until result; no phone/live Telegram/paid/data cleanup. Actual
+last completed boundary still GetLocaleInfoEx; body/LCType unobserved. Report
+Docs/JSNOW-LOCALE-INFO.md. All gameplay/phone/performance/thermal flags remain false.
+
+**2026-11-07 — GetLocaleInfoEx typed-query implementation started.**
+
+Confirmed actual date-startup lookup boundary. Snapshot locale-info-before-v1
+preserves runtime/observer/analyzer predecessors. Implement a bounded pinned
+text/DWORD/font-signature query with explicit unsupported user overrides and
+UI localization, guarded four-argument SDK adaptation and independent tests.
+No new original result yet. Same original bytes and startup limits retained;
+no device/live Telegram/data cleanup. Sole build lane currently free.
+
+**2026-11-07 — Original date lookup passed; locale-info boundary confirmed.**
+
+Completed gta-date-startup-v1, unchanged18b/1500s/original/guards;
+767.655569910seconds diagnostic, notFPS.14,500,575,569native-budget/0interp,
+57attempts/56handled,16,075post-rewrite. Actual GetProcAddress(GetDateFormatEx)
+returns0x760013a0; next GetLocaleInfoEx at0x141816d1a. Neither body ran. Fresh
+20function cases/377calls and five guards pass; full64m/first-write and34pre-final
+snapshots match. Captured clock/cookie,23lookup encodings, every other first55
+API field, final flags/registers and real return0x141816d20 check. Three corrupt
+clock/flag/return evidence copies reject. One passed lookup, no complete init/frame.
+
+Date-core-v4 qualifies original bounded Gregorian/date formatting:2059independent
+calendar cases,2042format cases perO1/O3 sanitizers/Werror, ARM64 compile. Date-
+adapter-v2 qualifies37SDK cases/14explicit stops perO1/O3, actual SDK flag mask,
+all1127locale mappings, explicit immutable preferences and configured date source,
+allocation/guard failures, six current-core comparison/locale/semaphore regressions
+and ARM64 archive compilation. Earlier58exports stable; date is59th. Wrong initial
+weekday labels and numeric flags were caught and corrected; failed/superseded
+receipts retained. Valid unqualified calendars/layout/era/single-y or missing
+policy remain explicit stops. Production locale/date-owner wiring remains open.
+
+Next actual GetLocaleInfoEx plan has raw987row inventory:16numeric/20text fields,
+32byte binary font signatures,175neutral/default language differences. No query
+export or fake English/number result. Selector/body arguments are unobserved;
+need typed payload/size, data/default/preferences/UI policy and4argument SDK checks.
+Reports Docs/JSNOW-DATE-FORMAT.md and JSNOW-LOCALE-INFO-PLAN.md. Aggregate date-
+startup-evidence-v1.json seals current evidence. All lanes free, sources thawed;
+no phone/live Telegram/paid/data cleanup or USB request. Title init/graphics/
+gameplay/phone/120FPS/maxsettings/battery/extended heat remain unqualified.
+
+**2026-11-07 — Real bounded date adapter qualified; original replay active.**
+
+Original Gregorian formatting with actual locale rows, checked7argument SDK
+adaptation and an explicit immutable-preference/local-date-provider environment
+qualifies. Date-core-v4 passes O1/O3 sanitizers/Werror,2059 independent Gregorian
+cases,2042 formatting cases perbuild, actual ARM64 compile. Data generator fixes
+the historical inspector's wrong Monday-first weekday labels by normalizing
+actual Sunday-first pack arrays. Earlier v1/v2 expose that mismatch; v3's native
+flag model was superseded after the SDK caught wrong bits. SDK assertions now
+bind all eight date flags and mask directly to installed definitions.
+
+Date-adapter-v2 passes37 SDK cases and14 explicit stops perO1/O3, all1127 locale
+mappings and distinct US/UK identities, real configured clock snapshot, forced
+allocation failure/guarded outputs, six current-core comparison/locale/semaphore
+regression runs, and ARM64 archive compilation.59th export GetDateFormatEx is
+0x760013a0; earlier58stable. Non-Gregorian/alternate/layout/era/single-y and
+missing preference/default/clock policy remain explicit stops, not fake success.
+v1 SDK definition/alignment failure preserved. No date body observed in GTA.
+
+Fresh gta-date-startup-v1 now on sole lane42137, same18b/1500s original bytes/
+guards, no checkpoint/skip/limit change. Qualified runtime/compiler/proof/test
+sources frozen until result. No completed new original boundary yet. Last actual
+remains GetDateFormatEx lookup at0x141816cfc. No phone/live Telegram/paid/data
+cleanup or USB needed. See Docs/JSNOW-DATE-FORMAT.md. No game frame/FPS/heat claim.
+
+**2026-11-07 — Confirmed date-format implementation started.**
+
+Preserved date-before-v1 source snapshots of the actual comparison predecessor.
+Implement bounded Gregorian formatting and pinned actual locale identity, then
+checked7argument guest adaptation with explicit preference/current-date policy.
+Unqualified calendars/layout/version edge behavior must stop explicitly. No
+new export until meaningful behavior qualifies; original bytes/guards/limits
+remain. No iPhone/live Telegram/paid/data cleanup; sole Codex build/device lanes.
+
+**2026-11-07 — Original comparison lookup passed; date boundary confirmed.**
+
+Completed gta-comparison-startup-v1, same18b/1500s/original/guards;879.974211138s
+startup diagnostic, notFPS.14,500,575,564native-budget/0interpreted,56attempts/
+55handled,16,070post-rewrite. Actual GetProcAddress(CompareStringEx) returns
+0x76001390; next GetDateFormatEx lookup at0x141816cfc. Neither body ran. Full64m
+and first-write records and34pre-final snapshots match. Fresh20function cases/
+377calls and five guards pass. Clock/cookie,22lookup encodings, every other
+first54API field, final flags/registers and actual return0x141816d02 checked;
+three corrupted evidence copies reject. One passed lookup, no complete init/frame.
+
+collation-v3 and comparison-v1 qualify actual pinned weighted behavior, nine
+arguments,86SDK cases perO1/O3,12forced allocations percorebuild, four affected
+current-core regressions and ARM64 compilation. Earlier57 exports stable;
+CompareStringEx is58th. Non-NULL NLS versions/unconfigured defaults remain
+explicit stops. LGPL/data provenance and failed-attempt evidence retained.
+Next actual requirement is GetDateFormatEx. Read-only metadata inventory and
+Docs/JSNOW-DATE-FORMAT-PLAN.md rank real locale identity, calendar/preferences/
+clock policy, bounded formatting and7argument SDK checks; no speculative date
+export. Single-y primary picture descriptions conflict and remain unresolved.
+Actual date-body arguments are unobserved. Docs/JSNOW-COMPARISON.md records scope.
+All lanes free, sources thawed; no phone/live Telegram/paid/data cleanup/USB
+request. Title init/graphics/gameplay/phone/120FPS/extended heat remain unqualified.
+
+**2026-11-07 — Real weighted comparison qualified; original replay active.**
+
+CompareStringEx now has a bounded pinned weighted implementation, checked nine-
+argument Windows ABI, explicit owner-selected defaults and actual UTF-16/flag/
+LastError behavior. Non-NULL NLS versions and unconfigured defaults remain
+explicit stops. Existing57 kernel32 exports retain addresses; the58th is real
+CompareStringEx at0x76001390. LGPL Wine adaptation and data provenance retained.
+collation-v3 passes O1/O3 sanitizer/Werror checks:36 primary Turkish vectors,
+1000 mixed-script property cases and12 forced allocation failures per build.
+comparison-v1 passes86 actual SDK imported/resolved cases per O1/O3, rejected
+reads/default/version cases, four current-core locale/semaphore regressions
+and ARM64 archive compilation. These are component checks, not a Windows oracle.
+
+Fresh gta-comparison-startup-v1 is active on sole lane1318 with unchanged18b/
+1500s/original input/guards. No checkpoint, skipped guest code or budget increase.
+Qualified runtime/compiler/proof/fixture sources frozen until completion. No
+new original boundary result yet; latest completed title stop remains comparison
+lookup, not its body. No phone/live Telegram/paid/data cleanup or USB request.
+See Docs/JSNOW-COMPARISON.md. Gameplay/120FPS/extended heat remain unqualified.
+
+**2026-11-07 — Comparison implementation started; previous original sealed.**
+
+Continuing the confirmed CompareStringEx lookup. Preserve comparison-before-v1
+snapshots of actual locale predecessor. First establish a bounded native weighted
+collation component against pinned existing data and licensed Wine reference;
+then checked nine-argument guest adaptation. No comparison export until real
+behavior qualifies. Actual title flags/strings/version remain unobserved.
+Single Codex build/device lanes, no iPhone/live Telegram/paid/data cleanup.
+
+
+**2026-11-07 — Original locale lookup passed; comparison boundary verified.**
+
+Sole lane6494 completed gta-locale-startup-v1, same18b/1500s and original bytes/
+guards,1146.624670444s diagnostic.14,500,575,559native/0interpreted,55attempts/
+54handled,16,065post-rewrite. Actual GetProcAddress(EnumSystemLocalesEx) returns
+0x76001380; next CompareStringEx lookup at0x141816cde. Neither function body ran.
+No original initialization/frame/gameplay result or new instruction-budget claim.
+
+Two O1/O3 locale sanitizer groups,37flag/stop cases each,32legacy regression runs
+and ARM64 compilation qualify the real1001-name callback component. Verified reuse
+lineage and runner/admission failures remain preserved. Fresh20function cases/
+377calls and five guards pass; full64m/first-write and34pre-final samples agree.
+Transition analysis checks captured clocks/cookie, first53API fields, flags,
+registers and actual pushed return; three corrupt evidence variants reject.
+Current76source/14receipt aggregate is locale-startup-evidence-v1.json.
+
+Next comparison plan has checked existing3,380,468byte sort-data inventory,
+official producer-pinned21,156,033byte sorting reference and261explicit name
+mappings. These are data/reference evidence, not a comparison implementation.
+No speculative export was added; actual comparison body arguments/defaults/
+version remain unobserved. Checked9-argument marshalling and consistent weighted
+NLS model/independent qualification remain next. Reports JSNOW-LOCALE-ENUMERATION.md
+and JSNOW-LOCALE-COMPARISON-PLAN.md. All build/execution/device lanes free;
+sources thawed. No iPhone/live Telegram/paid/game/account/upload/save/cache
+cleanup or USB request. Actual Play/provider/save/title120FPS/heat remain open.
+
+
+**2026-11-07 — Locale qualification complete; fresh original replay starting.**
+
+locales-v2 verifies the real1001-name BOOL callback iterator at O1/O3 with
+ASan/UBSan/Werror,37 SDK flag/stop cases per build,32 existing regression runs,
+and actual ARM64 archive compilation. locales-v1 retains its runner path error
+after two new and30 legacy successes. v2 validates every sealed artifact and
+unchanged runtime/test source before reusing those results; it runs the remaining
+two symbolic-link regressions and ARM64 compilation. No repeated old binary
+is represented as a fresh current-core build. Earlier56 exports are unchanged.
+
+Starting gta-locale-startup-v1 on the sole lane, with --locale-checks admission
+and unchanged18b/1500s limits/original bytes/guards. Runtime/compiler/proof/fixture
+sources frozen during replay. Latest actual title boundary is still the locale
+lookup until this fresh run finishes. No phone/live Telegram/paid/data cleanup;
+no USB needed. See Docs/JSNOW-LOCALE-ENUMERATION.md.
+
+
+**2026-11-07 — Real locale iterator implemented; component/regression lane active.**
+
+PreparedBoolEnumeration.inc/PreparedPE add a one-pending-call typed BOOL iterator
+with low-DWORD FALSE stopping and native state disposal on completion/abort.
+Ordinary64-call queue/depth8 and instruction/permission/code guards remain.
+PreparedLocales.inc exposes actual57th entry EnumSystemLocalesEx0x76001380 using
+pinned1001-name/flag data, per-call writable170byte guest buffers and isolated
+native cursor lifetime. Licenses/provenance retained. Full Windows NLS not claimed.
+
+locales-v1 tool49540 is active on sole lane. New owned SDK O1/O3 ASan/UBSan/Werror
+cases pass37 flag/stop combinations, full independent digest, imported/resolved,
+nested buffer, BOOL width, producer/cancel/depth/exit/changed/NX/foreign checks.
+Existing callback/TLS/loader/namespace/unload/search regressions and ARM64 build
+are still running; no completed qualification yet. All listed source dependencies
+frozen until finish. Original admission extension is prepared but no new original
+run has started. Last actual title boundary remains EnumSystemLocalesEx lookup,
+not a body call. No phone/live Telegram/assets/account/cache/paid actions.
+Docs/JSNOW-LOCALE-ENUMERATION.md records scope. No USB request.
+
+
+**2026-11-07 — Original DLL-search lookup passed; locale boundary established.**
+
+gta-dll-search-startup-v1 finished on sole lane18873, unchanged18b/1500s,
+775.219304125s diagnostic.14,500,575,554native/0interp,54attempted/53handled,
+16,060post-rewrite. Actual GetProcAddress(SetDefaultDllDirectories) returns
+0x76001370; next EnumSystemLocalesEx at0x141816cc0. No setter body/actual search
+flags or title locale callback arguments observed. No init/frame/gameplay result.
+
+Fresh20function cases/377calls and five optimized permission/stale-code cases
+pass. Complete64m/first-write records and34pre-final deep samples match.
+dll-search-original-transition-v2 checks captured clock/cookie arithmetic, every
+other first52 API field, independent defined XOR flags, final registers and actual
+pushed return. Three corrupt evidence variants reject. Prior analyzer source is
+preserved under matching hash. No asset patch/checkpoint/skip/raised limits.
+
+Current-source dll-search-v4 independently qualifies6O1/O3 ASan/UBSan/Werror
+check groups plus ARM64 compilation. Actual selected SDK DLL exports11/22 run;
+general LoadLibrary/API-set/SxS remains unfinished. Existing locale.nls inventory
+finds1001non-alias entries,651specific/335neutral/15alternate; existing callback
+queue64/no locale early-FALSE mode is insufficient. Data inventory is not runtime
+or Windows qualification; no locale stub/export added. Next plan and evidence
+Docs/JSNOW-LOCALE-PLAN.md and JSNOW-DLL-SEARCH.md. Fresh aggregate ledger is
+dll-search-startup-evidence-v1.json. Sources thawed; build/execution/device lanes
+free. No phone/live Telegram/paid action, account/game/upload/save/cache cleanup
+or USB request. Actual Play/provider/save/title120FPS/long-heat remain unfinished.
+
+
+**2026-11-07 — Process DLL search and real selected DLL execution qualified.**
+
+PreparedDllSearch.inc and the actual56th kernel32 export implement the reached
+SetDefaultDllDirectories policy with validation/LastError/state preservation.
+Native owner configures actual guest catalog application/System32 roots; real
+ordered candidate selection consumes this policy. USER paths are empty; standard
+search, KnownDLL/API-set/SxS and general guest LoadLibrary remain unimplemented,
+not fake fallbacks. Exact provider bytes must pass prepared-image admission.
+
+dll-search-v4 passes6 O1/O3 ASan/UBSan/Werror groups including current symlink
+regressions, LLVM earlier55 export identity and actual ARM64 archive compilation.
+Two SDK-built choice.dll candidates execute their real exports returning11/22
+under the bounded prelinked loader. Failed/corrupt/foreign bytes reject. Earlier
+fixture build/constructor failures retained in v1/v2; v3 predates final independent
+expected table and reentrancy checks. No game/frame/phone/FPS/heat qualification.
+
+Original admission now removes only the qualified DLL-search backend/header
+addition and compares every other byte to actual filesystem predecessor. Starting
+fresh gta-dll-search-startup-v1, same18b/1500s and original operations/guards.
+All listed sources frozen until it finishes. No phone/live Telegram/paid action,
+asset/account/upload/save/cache cleanup or USB request. See JSNOW-DLL-SEARCH.md.
+
+
+**2026-11-07 — Original link lookup passed; authenticated range checks complete.**
+
+Sealed original retry completed within unchanged18b/1500s:1102.40s diagnostic,
+14,500,575,549native/0interpreted,53attempts/52handled,16,055post-rewrite.
+CreateSymbolicLinkW resolves0x76001360; next GetProcAddress(SetDefaultDllDirectories)
+at0x141816ca2. No symbolic-link body, title paths/flags or DLL-search flags known.
+Complete64m/first-write and34pre-final deep snapshots agree. Independent captured
+clock/secret arithmetic and all other first51 API fields checked in filesystem-
+original-transition-v1. Prior analysis source preserved under its matching hash.
+No checkpoint/original patch/skipped instructions. Preflight failure preserved.
+
+Authenticated HallowSavedCatalog.runtimeRange passes20actual Swift ASan/Werror
+behavior checks plus ARM64 catalog compilation, native-ranges-v1. Exact cross-
+part bytes, bad references/prefix/path/current account, partial second-part failure,
+overlap, cancellation and recovery checked. No arbitrary subrange whole-part-SHA
+claim. Real C callback/native-session ownership remains unconnected, no live TDLib.
+Cached real catalog mount also qualified199files/232nodes with0payload reads.
+
+Next requires actual process DLL-search/module-candidate behavior, absent from
+general runtime loader: no fake SetDefaultDllDirectories setter was published.
+Storage/native callback/save/signed-code/title-init/graphics/device120FPS/heat
+remain unfinished. Ledger filesystem-startup-evidence-v2.json seals receipts and
+current runtime/range sources. Reports JSNOW-TELEGRAM-FILESYSTEM.md and
+JSNOW-NATIVE-READS.md. No phone/live Telegram/paid/account/game/upload/save/cache
+cleanup action. Sole build/execution lane released; no device job or USB request.
+
+
+**2026-11-07 — Sealed retry passed timing; authenticated range entry prepared.**
+
+Exact sealed host retry first-write74.40s projects945.39s for18b, inside unchanged
+1500s. Complete recorded64m/first-write states and current function/guard binary
+outputs agree. Original reentry is running on sole lane tool54365; sources frozen.
+No game result until receipt finishes. No cap, checkpoint or asset change.
+
+Outside that frozen source set, added HallowSavedCatalog.runtimeRange for the
+new native provider's index/offset/length shape. It maps across real catalog
+parts, validates current account and exact outgoing message/caption/size/sender,
+uses existing contiguous-byte/contained-file range reads, caps8MiB/64KiB subreads,
+rejects overlapping native reads and preserves cancellation/account failure.
+Arbitrary range bytes are not labeled whole-part-SHA verified. C callback and
+product Play remain unconnected. native_range_probe/check script are drafted,
+not compiled yet; queued after current run. No phone/live Telegram/app install.
+
+
+**2026-11-07 — Native cached catalog mounted; sealed same-cap startup retry.**
+
+Actual cached phone catalog metadata mounts199files/232nodes into production
+PreparedFiles; exact file indexes/sizes and GTA5.exe alias resolve under ASan/
+UBSan/Werror. No provider returns unavailable with no output mutation. No game
+payload/account/remote references printed or cloud content verified. Receipt
+gta-native-catalog-mount-v1, not game execution or current Telegram identity.
+
+gta-filesystem-startup-v1 built and passed fresh native function/optimized guards
+plus complete64m/first-write recorded-state equality, then its timing preflight
+stopped before deep replay (169.09s first-write,2148.66s projected18b versus1500s
+cap). Incomplete receipt preserved; no startup progress. No limit increased.
+New observe_jsnow_sealed_startup.py admits only this exact qualified timing stop,
+checks all artifacts/source/original hashes and repeats checks/prefix/timing gate
+using the identical host without rebuilding. Tool54365, gta-filesystem-startup-v2
+active on sole lane, original18b/1500s. Current parent-qualified sources frozen;
+do not edit Windows/Compiler/current listed fixtures/drivers. New observer too.
+No phone, paid resources, game/account/upload/save/cache cleanup or live Telegram.
+
+
+**2026-11-07 — Actual native filesystem/link adapter qualified; original replay active.**
+
+PreparedFiles.h/.inc and Win32 now own a bounded sealed catalog/provider, real
+mutable file/directory links, alias-to-provider reads/removal, read-only mount
+policy and process ownership. Default empty private guest C: has guest link
+privilege, no physical host rights. ASCII C: paths/MAX_PATH,2048nodes,8MiB max
+read staging; no host symlinks/assets/cache. Unsupported modes stop. Transient
+metadata, not complete file handles/writes/durable saves. The real55th kernel32
+export CreateSymbolicLinkW returns its actual shared-state result; prior54 stable.
+
+symbolic-links-v3 passes current O1/O3 ASan/UBSan/Werror namespace and actual
+SDK imports/native pointers, real alias/provider bytes, removal preserving
+original, bad arguments/foreign/late ownership, cancellation/limits and invalid
+actual guest-call stopping. LLVM55exports; ARM64 archive compilation only.
+Earlier bad-decoder path/protocol failures retained. Decoder is now hash-pinned.
+Static current cached GTA catalog fits232nodes/max path56,199files, not cloud
+bytes/mount proof. Metadata-only native mount checker prepared for later lane.
+
+Sole lane tool22992 running gta-filesystem-startup-v1. Exact new backend/header
+regions are removed and every other byte compared to actual54 predecessor;
+prior core/compiler/fixtures stay frozen. Fresh units/functions/guards/full64m/
+first-write, same18b/1500s. No checkpoint/patch/skipped original instructions.
+Do not edit frozen sources or start another build. No actual new title boundary
+claimed before finish. No phone/live Telegram or game/account/save cleanup.
+Report Docs/JSNOW-TELEGRAM-FILESYSTEM.md; checkpoint CURRENT-EXPERIMENT.md.
+
+
+**2026-11-07 — Continue reached symlink requirement: bounded guest filesystem.**
+
+No build/device job active at entry; sole lane checked. Implementing an owned
+serialized guest namespace with immutable file-index/size catalog, exact bounded
+provider reads and real mutable symbolic-link state; then the actual reached
+CreateSymbolicLinkW adapter with success/rejection qualification. Existing TDLib
+range fetch shape is compatible but is not yet attached to this native backend.
+First scope is bounded ASCII C: paths, not arbitrary Unicode/UNC/host files.
+Game mounts stay read-only; no host symlinks, original asset writes, phone,
+account/cache cleanup or live Telegram actions. Unsupported modes remain stops.
+No title/gameplay/FPS/heat claim follows from these component changes.
+
+
+**2026-11-07 — Topology lookup passed in original replay; next filesystem requirement.**
+
+gta-topology-startup-v1 finished from the original entry:14,500,575,544native,
+0interpreted,52attempts/51handled,16,050post-rewrite. Topology resolves real
+entry0x76001350; actual next GetProcAddress(CreateSymbolicLinkW) stops at
+0x141816c84. Neither processor-query body ran in this prefix. Same18b/1500s;
+785.67s is diagnostic cost, notFPS. Eight sealed unchanged native translation
+objects reused, no checkpoint/patch/skipped instructions. Current guards/function
+checks, full64m/first-write states and34pre-final deep samples agree. Captured
+clock/secret differences and all other first50 API fields checked separately by
+topology-original-transition-v1. Earlier analysis source preserved under matching
+receipt hash. Corrupted clock/RAX/code-guard evidence rejects in read-only checks.
+
+Next service needs an actual shared guest filesystem/link lifecycle, absent from
+this native backend. Only the name lookup is observed; actual path/flag arguments
+and volume/process policy remain unknown. No empty export or fixed invented
+success/failure was added. Docs/JSNOW-PROCESSOR-QUERIES.md ranks exact next steps.
+The cached original input is documented separately from unverified live Telegram
+contents. Native HALLOW/Telegram Play integration and all original-game init/
+graphics/gameplay/device/FPS/heat milestones remain unfinished. Evidence ledger:
+Reports/local/jsnow-m6-20261107/processor-query-startup-evidence-v1.json.
+No phone/live Telegram/account/game/upload/save/cache/paid action. Sole lane
+released, sources no longer frozen. No USB requested for another fixture.
+
+
+**2026-11-07 — Actual processor lookup passed; topology query qualified/replaying.**
+
+gta-processor-startup-v2 completed under the unchanged18b/1500s profile:
+14,500,575,539native/51attempts/50handled,16,045post-rewrite. Actual next stop
+GetLogicalProcessorInformation at0x141816c66. Prior processor-number lookup now
+returns0x76001340; its body was not invoked by GTA. The same complete64m/first-
+write states and pre-final deep snapshots match. Clock/secret-derived differences
+are separately checked in processor-original-transition-v1; not a Windows oracle.
+
+processor-topology-v1 qualifies real54th export at0x76001350. One virtual core,
+NUMA node and package;96byte size-query/copyout, all short capacities, checked
+invalid/readonly/aliased output, SDK layout, preserved state, old53 stable,
+O1/O3 sanitizers/Werror and ARM64 compilation. No physical power claim. Sole
+lane now runs gta-topology-startup-v1 (tool39434) with current backend/core and
+hash-verified unchanged native translation objects. No guest state restored or
+instructions skipped; same original-entry bounds. Sources frozen until exit.
+No phone or live Telegram needed/used. Next inspect actual final boundary.
+
+Cached phone catalog has GTA5.exe with the same46,263,280byte size as the local
+startup input, but no checksum. startup-input-provenance-v1 records historical
+local hash/byte agreement and explicitly unverified current Telegram contents.
+No account/remote IDs printed. No full game launch or title/FPS/heat milestone.
+
+
+**2026-11-07 — Creator asks where the startup input comes from.**
+
+Clarified: no full game installation is being launched on the Mac. The bounded
+native startup investigation uses the previously extracted44.12MiB GTA5.exe
+in Reports/local/gta-readiness, hash matching the September30 archive record,
+through guarded translated code/embedded initial image. This run does not read
+the creator's current Telegram game or launch gameplay through HALLOW. Equality
+with that live upload remains unverified; do not imply otherwise. Product remains
+HALLOW/Telegram content/JSNOW/save sync, not a separate PC-host workflow. Continue
+the current bounded compatibility run; no additional game download or device use.
+
+**2026-11-07 — Processor replay interrupted by clamshell sleep; same-limit retry.**
+
+gta-processor-startup-v1 hit its native wall deadline before rewrite reentry,
+6,907,260,928native/25APIs/statusBUDGET. pmset records09:03:28clamshell sleep,
+maintenance sleeps and09:39:08wake. C CLOCK_MONOTONIC includes sleep; Python's
+mach_absolute_time excludes it (installed primary manpage checked). No new
+processor lookup or compatibility progress is claimed. Its raw derived
+postEntryNativeInstructions field was incorrectly calculated from an unreached
+target=0. Immutable receipt retained; explicit partial assessment corrects the
+field to null. Driver now emits null and a separate partial wall-limit status.
+No guest/runtime/source guard changed for this diagnostic correction.
+
+gta-processor-startup-v2 is running on the sole lane under temporary caffeinate
+idle assertion with unchanged18b/1500s. User told lid must remain open; no power
+setting changed. New topology fixtures are prepared but uncompiled/unqualified;
+no corresponding production API is registered. Continue actual original replay.
+
+**2026-11-07 — Original callback lookup passed; processor query qualified.**
+
+gta-callback-startup-v1 from original entry passes GetProcAddress for the real
+FreeLibraryWhenCallbackReturns entry0x76001330. Actual next lookup is
+GetCurrentProcessorNumber at0x141816c48:14,500,575,534native/0interpreted,
+50attempts/49handled,16,040post-rewrite. Same18b/1500s. Five added instruction-
+budget counts (including the new failed call)/one new resolved lookup, not a
+callback body invocation, full initialization or frame.
+Full64m/first-write states match corrected-stack evidence;34pre-final deep
+samples match. The first48 raw API traces differ in clock/secret-derived values;
+callback-original-transition-v2 independently checks their original integer
+arithmetic and exact other fields. No blanket equivalence or Windows oracle.
+
+GetCurrentProcessorNumber implements the existing sole virtual CPU as0. Only
+three backend edits: real export53, its body and restricted worker allowlist.
+processor-number-v2 passes O1/O3 sanitizer/Werror main/three workers, real SDK
+import and named/native calls, register/flag/error preservation, foreign/invalid
+rejection, LLVM unchanged prior52 export check and ARM64 compilation. Failedv1
+fixture wrongly expected builtin ordinals; v2 preserves and negatively checks
+that rejection rather than weakening the resolver. No GPU/performance claim.
+
+gta-processor-startup-v1 is rebuilding/running on the sole lane. Its diagnostic
+admits exactly the qualified three-edit backend delta; guard core/compiler/
+fixtures remain unchanged, fresh native function/optimized guards and complete
+64m/first-write comparisons run again. The historical optimized driver remains
+unchanged. No phone/account/game/upload/save/cache/Telegram action. Native title
+initialization/graphics/gameplay/device/FPS/long-session heat remain unfinished.
+
+**2026-11-07 — Real typed callback release entry; original investigation running.**
+
+Native-dispatched SDK simple callbacks now activate a nonreused opaque instance
+only at the actual guarded entry. Real body RET leaves an idle live worker for
+lifetime completion and same-worker actual DLL detach/unmap, then explicit
+thread finish. FreeLibraryWhenCallbackReturns is the52nd real mapped kernel32
+entry; earlier51 names/ordinals/RVAs stay stable. Normal imported and dynamic
+GetProcAddress calls qualify with actual reference ownership and unload;
+wrong-instance guest call, stale/foreign/repeated requests, NX/cancel and idle
+release remain rejected. No guest queue, general scheduler or runtime loader.
+Public callback-export-v2 passes dynamic/static O1/O3 sanitizer/Werror, LLVM
+export comparison and ARM64 compilation. Earlier failed attempts are retained.
+
+Current callback-startup-prefix-v1:64m/25APIs/41identical full recorded states,
+resume0x143509914,unchanged64m/45s. Current callback-code-guards-v1 qualifies
+ten exact-byte cases/four malformed-window rejections. Fresh original prep
+retains2,920 instruction records, same code-window provenance and original
+binary assets. A separate tightly bounded investigation rebuilds current
+sources, checks native function oracles and full64m/first-write states, then
+uses the existing18b/1500s profile. Historical optimized driver admission is
+unchanged. Sole build/execution lane occupied; no phone needed or operated.
+No GTA initialization/graphics/gameplay/phone/FPS/battery/heat completion.
+Reports Docs/JSNOW-IMAGE-LIFECYCLE.md and JSNOW-PRE-DEVICE-CHECKLIST.md.
+
+**2026-11-07 — Trusted real DLL unload and checked lifetime integration.**
+
+Added a native owner/ticket interface that runs actual caller-thread TLS/DLL
+process detach before freeing one auxiliary image and all of its per-thread TLS
+blocks. Actual detach/unmap acknowledgments connect to PreparedModuleLifetime
+in the owned source-built EXE/two-DLL fixture. Dependency edges, notifications,
+live target instructions and active stack words block removal before side effects.
+Failures stop terminally without repeating guest detach or losing the pending
+ticket. Dangling root IAT targets remain rejected on subsequent actual calls.
+
+unload-v1 qualifies dynamic/static O1/O3 sanitizer/Werror: real acquired/borrowed
+accounting, dependency retention, busy/stale/stack rejection, actual memory gone
+before unmap ack, TLS cleanup, no duplicate process-exit detach, and failed ack
+phases. Fault fixture cancellation/disposal is explicitly separate from unfinished
+production registry-abort disposal. ARM64 archive compilation only. This remains
+a native interface, not guest FreeLibrary, typed TP dispatch or a published new
+kernel export. Original-prefix regression is running on the sole lane; no phone.
+Do not mark GTA/initialization/graphics/gameplay/FPS/thermal milestones complete.
+
+**2026-11-07 — Pre-device continuation: real loader notifications, static TLS and namespace.**
+
+Creator requests continuing Mac-side work until a meaningful next step needs
+the iPhone. Ordered checklist: Docs/JSNOW-PRE-DEVICE-CHECKLIST.md. No device or
+game/account/upload/save/cache data action. Product direction remains native
+JSNOW/Telegram persistence and only necessary local state; no paid/extra host.
+
+Automatic dependency-ordered DLL attach/failed-attach rollback, serialized worker
+notifications and process detach now execute actual guarded guest entries.
+Per-module/per-thread static TLS includes aligned templates/zeros, callback order,
+live-metadata validation and actual index/slot cleanup. Fixed real root return
+frame/home-area mismatch; raw primary return with a live worker explicitly stops
+instead of inventing ExitProcess. static-tls-v1 retains an actual ASan callback
+count bounds failure; v2 fixes validation before host-array access. Its16 O1/O3
+sanitizer/Werror cases pass; ARM64 compilation is separate, no signed app.
+
+namespace-v1 qualifies actual guest GetModuleHandleW/GetProcAddress, code/data/
+ordinal lookup and indirect execution for the complete supplied auxiliary set.
+Changed headers/export metadata, holes/forwarders and unqualified lookups remain
+explicit. Unknown builtin exports do not become fabricated absent-feature errors.
+No new builtin export, guest LoadLibrary/FreeLibrary or threadpool service.
+
+lifecycle-namespace-startup-prefix-v1 archived/current traces both64m native/0
+interpreted,25APIs,41identical full recorded states/results,0x143509914; current
+JSON also equals prior pre-lifecycle trace with identical observer sources.
+Unchanged64m/45s. No additional startup/deep lookup replay. These receipts retain
+their pre-unload sources. Current trusted detach/unmap changes are in qualification
+and are not yet admitted by those older receipts. Continue actual module lifetime,
+typed callback completion/release export and source-bound original startup.
+No GTA initialization/frame/gameplay/iPhone/FPS/battery/extended-heat completion.
+Reports: Docs/JSNOW-IMAGE-LIFECYCLE.md and Reports/local/jsnow-m6-20261107/.
+
+**2026-11-06 — Shared-process EXE/two-DLL execution and real import-return fix.**
+
+Implemented immutable auxiliary DLL program descriptors and namespaced native
+units; fixed preferred-base mapping and transaction-wide import binding. Three
+auxiliary image slots own separate memory/pages/dirty state/bindings until last
+context release. Real section/page/stale-byte guards, code targets, return sites
+and serialized native dispatch now select the correct admitted image. No JIT,
+relocation, arbitrary target admission or success-only Windows API was added.
+Kernel32 resolver uses existing callable entries; its51 exports stay unchanged.
+
+Owned SDK EXE plus two DLLs call across linked IATs and return through a real
+EXE callback on the caller's guest thread. Serialized workers repeat the chain;
+imported tail calls and separately compiled namespace dispatch units qualify.
+Actual attach/detach entries run through explicit fixture calls, not automatic
+loader notifications. The internal lifetime registry remains separate from this
+process-pinned image path. Custom backend owners retain range/lifetime duties.
+
+Discovered actual compiler defect: direct imported calls lacked fall-through
+return sites, hidden by prior synchronous API handling. First owned return to
+0x14000105c stopped ABI; preparation now records real IAT call returns while
+excluding tail jumps. No broad return whitelist or guard bypass. v1/v2 preserve
+that failure/diagnostic; v3 passes. v4's missing namespaced forward declarations
+fail Werror; compiler fix preserved in v5. v6 adds owned ordinal/case metadata
+probes; same production code asv5. These probes are not SDK ordinal-import PEs.
+
+multi-image-v6: O1/O3 ASan/UBSan/Werror pass cross-image calls/returns/callback/
+tails, process/thread identity, shared state/isolation, failed-link atomicity,
+missing/data/forwarder/case/ordinal rejection and NX/stale/invalid-return stops.
+Actual prepared EXE63/upper58/leaf660instructions; leaf600owned NOPs deliberately
+force2dispatch groups/3units, not a performance claim. Core/backend/actual
+translation units compile for ARM64 only. Thread regression8cases plus FLS/
+memory/fence and isolated DLL4sanitizer cases/28export checks also pass.
+
+multi-image-startup-prefix-v1 rebuilds sealedv11 preparation: archived/current
+core+backend both64,000,000native/0interpreted,25APIs,41identical recorded samples,
+resume0x143509914. Entire recorded JSON/API/register/memory traces match, no
+projection; unchanged64m/45s limits and original entry. No new DLL/body executed
+in GTA or further startup. Deep14.5b boundary remains historical/not replayed.
+
+Next: automatic caller-context loader entry/failure rollback and DLL/TLS/thread
+notifications; module namespace, dependencies/references/selective unload; typed
+threadpool queue/instance/return/finalization and genuine release-export adapter.
+Current-source title admission is required before a later deep replay. N4 open;
+no full title initialization, graphics/frame/gameplay/extended/signed iPhone
+GTA/FPS/battery/heat qualification. Native work uses Mac hardware. Telegram
+permanent storage/minimal local state target unchanged; cache migration pending.
+No phone/account/game/upload/save/cache/live Telegram/paid action. Sole build lane
+released. Report Docs/JSNOW-MULTI-IMAGE.md.
+Ledger Reports/local/jsnow-m6-20261105/multi-image-evidence-v1.json.
+
+
+**2026-11-06 — Isolated real DLL lifecycle; same-process loader remains.**
+
+Implemented explicit bounded PE export discovery and isolated DLL-image
+admission. Export metadata preserves code candidates, data, forwarders, holes,
+ordinal-only entries and aliases; default rejection remains. Core checks DLL
+role in immutable input, prevents DLL-as-EXE/EXE-as-DLL execution, and keeps the
+library owner dormant. All static TLS rejects; no guest loader export added.
+
+Owned SDK DLL actually attaches, calls named/ordinal exports, runs a waiting
+worker and returns, then detaches before backing storage is freed. Trusted test
+dispatch connects these events to PreparedModuleLifetime; no TP_CALLBACK_INSTANCE
+or FreeLibraryWhenCallbackReturns body is implemented. One isolated image, not
+multiple DLLs in GTA's process. Entry calls use internal serialized contexts,
+not qualified Windows thread/DLL notification semantics.
+
+library-image-v3: four O1/O3 ASan/UBSan/Werror lifecycle runs, failed attach,
+28export checks per DLL/LLVM agreement, wrong-role/TLS and data/forwarder/NX/
+changed-code rejections; ARM64 static compilation only. v1 LLVM-output-reader
+failure and v2 narrower proof retained. v3 corrects fixture counters that had
+double-counted the observed worker prefix: valid130native/4APIs, failed50/3.
+library-image-thread-regression-v1 passes prior8worker cases and FLS/memory/
+fence regressions. Default archived/current GTA parser compares20old attributes
+including complete mapped image/roots/imports/TLS; all match.
+
+library-image-startup-prefix-v1 rebuilds sealedv11 preparation: archived core+
+backend/current both64,000,000native/0interpreted,25APIs,41samples and budget
+resume0x143509914; all recorded JSON/state/API fields identical, no projection.
+Same64m/45s limits, original entry each time. Deep14.5b result remains historical
+and not replayed under current sources. No new original DLL/body/startup progress.
+
+Next: real same-process guarded multi-image loader/dependencies/resolution,
+caller-context attach/detach/TLS/thread notifications, then typed threadpool
+queue/instance/return/finalization and callable release-export qualification.
+N4 open; no complete GTA initialization/graphics/frame/gameplay/extended/signed
+phone-title/FPS/battery/heat qualification. Native work uses Mac hardware;
+Telegram persistence/minimal local data target unchanged, cache migration pending.
+No phone, account/game/upload/save/cache, live Telegram or paid action. Sole build
+lane released. Report Docs/JSNOW-LIBRARY-IMAGE.md.
+Ledger Reports/local/jsnow-m6-20261105/library-image-evidence-v1.json.
+
+
+**2026-11-06 — Worker TLS/FLS services qualify; original 64m prefix preserved.**
+
+Implemented a restricted worker-service descriptor and Windows TLS/FLS thread
+state. Core enforces owner-context matching, declared memory ranges/overlaps and
+failure-atomic reserve/release hooks under the process lease. The descriptor
+handles native bookkeeping, not guest DLL/TLS notifications. Existing worker
+creation retains its conservative rejection. Full GDI/CRT sharing stays blocked.
+
+Process-wide TLS128/FLS127 allocation uses four runtime-ID-owned value rows.
+TlsAlloc/TlsFree/TlsSetValue append stable native entries0x76001300/1310/1320;
+TlsGetValue now reads actual allocated data instead of constant-zero success.
+Low-DWORD index semantics, process-wide free/reuse, per-thread LastError and
+row cleanup are real. Pointer payloads are not freed. NULL FLS callbacks only;
+unallocated/freed/outside-bound indexes and non-NULL cleanup callbacks stop.
+The explicit worker backend allows exactly12 verified services. Its native
+context must directly match the parent's backend; router/observer propagation
+and non-NULL cleanup/notifications remain unfinished. Backend lifetime belongs
+to the process owner until all sessions are released.
+
+thread-services-v2 qualifies actual SDK x64 code at O1/O3 ASan/UBSan/Werror:
+three workers call imported/native services with distinct values; slot free/
+reallocation clears all rows; thread teardown/reuse scrubs old values. Eight
+fixture/build cases include callback/restricted-clock/unallocated-TLS rejection.
+Owned probes cover capacity, foreign/range rejection, provider failures and
+application payload preservation; live fixture CPUs are restored after direct
+probes. Legacy FLS541calls, five memory cases and fence26calls/two host handoffs
+pass. Core/backend/actual prepared fixture compile for ARM64 iOS only. v1's
+unused negative-fixture variable error is preserved; v2 changes test scope only.
+
+thread-services-module-v1 independently reads51 PE exports and passes13 SDK/
+backend cases. Prior48 addresses remain stable; new entries have actual callable
+state. thread-services-startup-prefix-v1 rebuilds sealed v11 preparation and
+compares prior core AND Win32 against current: both64,000,000 native-budget,
+0interpreted,25APIs,41samples,resume0x143509914. All recorded JSON/state/API fields
+match with no normalization; same64m/45s bounds. No checkpoint/patch/skip or
+further startup. Deep14.5b native-observer result remains historical; its full
+boundary was not replayed. Current-source admission proofs remain required
+before a later deep replay; old fingerprints cannot be copied into new results.
+
+Next: DLL/TLS notifications and broader thread/CRT state; actual admitted DLL
+loader/attach/detach/unmap; typed threadpool queue/instance/return/finalization;
+connect module lifetime and qualify the callback-release export. N4 open; no
+full game init/graphics/frame/gameplay/extended/signed-phone-title/FPS/battery/
+heat evidence. Native execution uses this Mac's hardware; Telegram permanent
+store/minimal necessary phone data stays the target. Cache migration pending.
+No phone/account/game/upload/save/cache/Telegram/paid action. Build lane released.
+Report Docs/JSNOW-THREAD-SERVICES.md.
+Ledger Reports/local/jsnow-m6-20261105/thread-services-evidence-v1.json.
+
+**2026-11-06 — Real serialized guest workers; original 64m prefix matches archived core.**
+
+Implemented opt-in serialized guest workers in PreparedPE.c/.h. A shared
+process image, protection/dirty state and execution lease outlive individual
+contexts. Main plus three workers use distinct CPU/stack/TEB/static TLS and
+runtime-owned nonreused thread IDs. Guarded worker return differs from process
+exit, which stops all contexts. Checked release rejects active slices and
+unfinished uncancelled workers. Existing backend state and TLS notifications
+are explicit unsupported for workers; no Win32/threadpool export was added.
+
+workers-v6: actual SDK-built owned Windows x64 code executes and updates shared
+state at O1/O3 under ASan/UBSan/Werror. Static TLS initialization is read by guest
+code; TLS-callback image creation rejects. Scope includes shared permissions,
+NX/changed-code/cancel stops, argument/local retention, process isolation,
+root-before-worker teardown, capacity/identity ceiling and four process-lease
+rejections from another host thread. The lease is explicitly held in the owned
+fixture; no concurrent guest execution is claimed. Existing five memory cases
+and two-session fence/host-handoff checks pass. Core and actual static-TLS worker
+program compile into an ARM64 iOS archive, not a signed or installed app.
+
+worker-startup-prefix-v1 rebuilds sealed v11 translation units and compares
+archived pre-worker/current cores on original GTA entry. Both:64,000,000 native
+budget/0 interpreted,25 APIs,41 samples,resume0x143509914,budget stop. All recorded
+JSON fields/registers/memory/API arguments/results match without normalization.
+Same 64m/45s bounds, no checkpoint/skip/patch. This is a regression, not further
+startup. The prior14,500,575,529 deep trace is historical and was not replayed
+with this refactor; no GTA worker or new original service body executed.
+
+Preserved attempts: v1 fixture export directory rejected; v2 required import
+missing; v3 ordinary worker qualified; v4 TLS driver's wrong index key failed;
+v5 all image variants qualified; v6 adds unfinished-release and identity-ceiling
+proof. Original game and preparer/admission guards were not changed. All prior
+sources, six canonical docs and evidence retained.
+
+Next: per-thread Windows backend/TLS/FLS and required notifications; real DLL
+admission/attach/detach/unmap; typed threadpool callback/queue/return; then connect
+PreparedModuleLifetime and qualify FreeLibraryWhenCallbackReturns before export.
+Native execution remains physical hardware, on the Mac in this continuation.
+Telegram permanent storage/minimal necessary local data remains the product
+setting; cache migration pending. No phone/account/game/upload/save/cache/live
+Telegram/paid action. Sole build lane released. N4 open; no complete title init,
+graphics/frame/gameplay/extended/signed-iPhone-title/FPS/battery/heat evidence.
+Report Docs/JSNOW-SERIALIZED-WORKERS.md.
+Ledger Reports/local/jsnow-m6-20261105/worker-evidence-v1.json.
+
+**2026-11-06 — Internal module lifetime foundation implemented; loader/worker integration remains.**
+
+6 November — Implemented PreparedModuleLifetime.c/.h as internal trusted
+loader/dispatcher bookkeeping. It tracks acquired/borrowed references, transfers
+one existing reference to callback completion without an AddRef, and issues
+ordered detach/unmap tickets on last release. Wrong/stale/foreign/worker IDs,
+reserved-reference theft, phase/capacity/identity exhaustion and repeated
+completion reject without changing state or outputs. A real owned host mapping
+remains live until its callback body returns; fixture detach precedes actual
+munmap. This is not a translated Windows DLL, DllMain or guest worker.
+
+module-lifetime-v2 passes O1/O3 ASan/UBSan/Werror checks and ARM64 iOS compilation.
+The final fixture separates actual callback body return from host dispatch;
+earlier v1 sources/results are preserved as the narrower end-marker check.
+Four allocator host threads use separate registries and verify 3,072 identities;
+this does not qualify guest parallelism. Ceiling fault injection is confined
+to the owned unit. Registration/acknowledgments require real loader/dispatcher
+events; the component does not perform or attest them. No new Win32 export,
+core/backend/guard change or original replay: the new component is not linked
+to GTA. Last original native-observer-v2 stays 14,500,575,529 native-budget,
+0 interpreted, 49 attempts/48 handled, final 0x141816c2a. No startup advancement.
+
+Next: actual process DLL admission/attach/detach/unmap and real shared-process
+worker return/finalization, then checked guest adapters and callable export
+qualification. Original GTA body arguments remain unknown. N4 stays open; no
+complete initialization, graphics/gameplay, signed iPhone title, 120 FPS or
+long-session heat evidence. Telegram persistence and only necessary local data
+remain the target; cache migration is pending. No phone/data/cache/login/save/
+upload/Telegram/paid action. Sole build lane released.
+Report Docs/JSNOW-MODULE-LIFETIME.md.
+Ledger Reports/local/jsnow-m6-20261105/module-lifetime-evidence-v1.json.
+
+**2026-11-06 — Native call/stack observation qualified; original boundary unchanged.**
+
+6 November — Native-call observation now identifies earlier observed
+GetProcAddress returns and records checked candidate stack slots5/6, without
+changing the production core or Win32 responses. Unknown/alias names remain
+explicit; raw slots are not claimed as live arguments for every function.
+Controlled direct/wrapped CPU/memory checks and actual SDK-built six-argument
+PE success/rejection cases pass (35native/5APIs success;21native/3APIs reject).
+The indirect-rejection ABI4/imported9 diagnostic distinction remains unchanged.
+
+Original gta-startup-native-observer-v2 retains14,500,575,529 native-budget /
+0interpreted,49attempts/48handled,16,035post-rewrite,652.644s; final0x141816c2a,
+GetProcAddress(FreeLibraryWhenCallbackReturns). No further startup or new body
+execution. All41 baseline states/APIs, first-write state, assets, entry, guards
+and caps preserved.98candidate stack slots readable;15handled lookup returns
+match parsed module. Expanded TSV/assessment in native-observation-result-v1.
+Fifteen final GPRs and flags match; RAX differs and is explicitly retained.
+Four original XOR/lookup pairs per run are locally consistent, not a Windows/
+whole-CPU oracle. Exact origin of inferred operand variation is not established.
+
+First test attempt's JSON-key error and original comparison's added-field-only
+failure are preserved. Only six qualified new metadata fields are projected for
+legacy comparisons; mutations of original results/state/unknown fields remain
+visible. Reused exact host/source/manifest/function/guard identity checked;
+original guest execution restarts at entry. No checkpoint, original skip or
+fake export. Next is real worker callback-instance and module-reference/detach
+lifetime. Actual GTA body arguments are still unknown; no success-only cleanup.
+
+Creator requests maximum Telegram persistence and only necessary phone storage;
+requirement recorded, large cache migration remains unfinished. Current6GiB
+reader budget remains neither a final target nor a whole-app limit. No phone
+install/launch/data/cache/login/upload/save mutation or live Telegram/paid action.
+Native runtime uses physical hardware; this observation runs on the Mac. Sole
+build lane released. N4 remains open; no complete initialization, graphics/frame,
+gameplay/extended-play/iPhone-title/FPS/battery/heat qualification.
+Current report Docs/JSNOW-NATIVE-CALL-OBSERVATION.md.
+Ledger Reports/local/jsnow-m6-20261105/owned-startup-native-observation-evidence-v1.json.
+
+**2026-11-06 — Serialized write fence qualifies; original callback-release request reached.**
+
+Current report Docs/JSNOW-WRITE-BUFFERS.md. FlushProcessWriteBuffers now uses a
+real seq_cst fence for the current single serialized guest executor; session
+acquire/release ownership orders host-thread handoff. No concurrent guest worker
+or host-wide IPI claim. Export47 is0x760012f0; previous entries remain stable.
+Core/header/compiler/preparation/observer unchanged. Driver requires current
+source/artifact-bound proof before admitting the48-entry module.
+
+write-buffer-v1 passes4 PE/backend cases in8 sessions,26 real-core calls in2
+sessions,4 rejected concurrent step/inspect attempts and2 host-thread handoffs.
+Dynamic/imported valid fixture177native/9APIs; imported-only27native/4APIs;
+identical prior-backend cases stop before success sentinels. All guest CPU,
+flags, LastError, checked data and permissions preserved; foreign/unknown calls
+reject. ASan/UBSan/Werror. Exact O1/O3 production IR each has1seq_cst fence,
+Intel assembly1mfence and ARM64 iOS assembly1dmb ish. Compilation is not a phone
+or multiprocessor Windows oracle. Current wait-v3,timer-v5,module-v8,fls-v8,
+critical-ex-v8,semaphore-v5,startup-services-v15,heap-v12,pointer-v10,
+code-versions-v16,entry-homes-v13,stack-guarantee-v5 pass; observer-v7 unchanged.
+
+Actual gta-startup-write-buffer-v1 resolves the fence export, then requests
+FreeLibraryWhenCallbackReturns at0x141816c2a/name0x141ba9b08/31bytes incl NUL.
+14,500,575,529 native-budget/0 interpreted,49 attempts/48 handled,16,035
+post-rewrite,655.732s. Delta5budget counts reaches one additional lookup, not
+five independently retired instructions or an FPS result. Same original
+rewrite entry14,500,559,494,41baseline comparisons, first-write state, original
+assets, guards and caps. write-buffer-result-v1 retains all49calls in TSV and
+checks all15handled lookup returns against independently parsed module metadata.
+No fence/wait/timer/FLS/lock-Ex/semaphore/stack-query body or worker invoked in
+GTA. Local4pointer-XOR comparisons/defined flags are consistent, not a whole-CPU
+or Windows oracle. Final264-byte stack and next-name/code probes remain readable.
+No patched original, skipped guest instruction or restored guest checkpoint.
+
+Next requires callback-instance ownership, deferred module-reference release,
+exact-once callback return and real worker/module lifetime. GTA has only looked
+up the API; actual body arguments remain unknown. Empty cleanup success is not
+allowed. Preserve observer native-name/stack-argument, process/worker state,
+positive-stack/SEH, reached imports/instructions/graphics and signed iOS-safe
+code-delivery gates. Indirect-rejection ABI4/imported9 distinction remains.
+
+Creator clarified full game is in Telegram. Device is already USB/wired/paired;
+HALLOW local.PCGameRuntime version16/build20261102092528 is installed. Existing
+private GTA catalog read only:199files/202parts/48,861,697,255declared bytes;
+paths/part coverage checked. Cloud documents/content not re-fetched; no full
+game download, app install/launch/signing, login/upload/save change or cleanup.
+Mac startup uses its saved original executable only, not a full PC install.
+Thirteen prior canonical docs/earlier ledger preserved. Unrelated Runner build
+instances were stopped only after explicit creator authorization; source/data
+untouched and logs retained. Sole build lane released. N4 open: no full init,
+graphics/frame/gameplay/extended/signed-phone-title/FPS/battery/heat qualification.
+Ledger Reports/local/jsnow-m6-20261105/owned-startup-write-buffer-evidence-v1.json.
+
+**2026-11-06 — Never-bound wait lifecycle qualifies; original wait exports resolve.**
+
+Current report Docs/JSNOW-THREADPOOL-WAIT.md. Four services retain actual callback/
+context in32 owned never-bound objects, cancel NULL/NULL, wait for zero work and
+close. Every binding/timeout/custom environment and invalid/non-executable
+callback stops. Opaque canonical guest IDs use a separate nonreused atomic DWORD
+namespace; collision/stale/interior/foreign/wrong-kind checks pass. No fake signal,
+ignored deadline, callback execution, host pointer or Windows TP_WAIT layout.
+
+threadpool-wait-v2:12 PE/backend cases/24 sessions, valid1316 native/116 APIs/0
+interpreted;227 real-core calls in2 sessions plus2 namespace-collision checks.
+A rejected signaled semaphore binding preserves count1. Four host allocator test
+threads check4096 identities, not guest workers. Counter-ceiling fault injection
+is confined to the owned test. v1 preserves the missing test call-frame assertion;
+v2 reserves/restores its own six-argument frame without relaxing runtime bounds.
+ASan/UBSan/Werror. Current47-entry module/ARM64 and timer-v4,fls-v7,critical-ex-v7,
+semaphore-v4,startup-services-v14,process-heap-v11,pointer-encoding-v9,
+code-versions-v15,entry-homes-v12,stack-guarantee-v4 pass. Core, observer,
+independent prefix and preparation unchanged; driver requires wait proof.
+
+Actual gta-startup-threadpool-wait-v1 resolves Create/Set/Close wait entries
+0x760012b0/12c0/12e0. Next actual GetProcAddress(FlushProcessWriteBuffers),
+0x141816c0c, string0x141ba9ae8/25bytes incl NUL.14,500,575,524 native-budget /
+0 interpreted,48 attempts/47 handled,16,030 post-rewrite,727.746s. Same original
+rewrite entry14,500,559,494,41 baseline comparisons, first-write state, original
+assets/guards/limits. threadpool-wait-result-v1 checks raw/source/artifact/prefix/
+module returns and captures all48 calls in TSV. No wait/timer/FLS/lock-Ex/
+semaphore/stack-query body invoked in GTA. Local pointer/flag consistency is not
+an independent x64/Windows oracle. No changed-code stop or new executed opcode
+failure in this addition. Next qualify real barrier semantics; retain future
+worker/process-wide ordering, callback, observer/native-name/stack-argument,
+positive-stack/SEH and signed-title delivery boundaries. Known indirect rejection
+ABI4/imported9 diagnostic distinction is unchanged.
+
+Twelve prior canonical docs and failed proof sources preserved. Read-only device
+discovery sees the connected paired iPhone17ProMax; no app install/launch or
+Telegram/account/game/save/upload/charge/cleanup change. Product flow and Play gate
+retained. N4 remains open; no complete init, graphics/frame, gameplay, extended
+play, signed iPhone title or max-settings/120FPS/battery/heat qualification.
+Ledger Reports/local/jsnow-m6-20261105/owned-startup-threadpool-wait-evidence-v1.json.
+
+**2026-11-06 — Never-armed timer lifecycle qualifies; original timer exports resolve.**
+
+Current report Docs/JSNOW-THREADPOOL-TIMER.md. Five coherent services retain
+actual callback/context in32 owned records, query unset state, cancel NULL/0/0,
+wait for zero pending work and close. Every deadline/custom environment and
+unmapped/non-executable callback stops. No actual worker, queued callback,
+Windows TP_TIMER memory-layout or scheduling claim. Opaque canonical guest
+identities are globally nonreused through a finite atomic DWORD allocator;
+namespace/image collisions, stale/interior/foreign/wrong-kind objects reject.
+No host pointer, fake signal, ignored deadline or lost callback is returned.
+
+threadpool-timer-v3:11 PE/backend cases /22 sessions, valid1600 native/153 APIs/0
+interpreted.193 real-core calls in2 sessions plus2 namespace-overlap calls;
+private actual-source assertions verify association/ownership/atomicity. Four
+host test threads check4096 allocator identities, not guest workers. Counter
+ceiling fault-injection is owned-unit-only; actual original game state is not
+injected. v1 preserves no-CRT fixture memset link failure; fixed fixture v2
+passes, v3 adds collision proof. ASan/UBSan/Werror. Current43-entry module/ARM64
+and fls-v6,critical-ex-v6,semaphore-v3,startup-services-v13,process-heap-v10,
+pointer-encoding-v8,code-versions-v14,entry-homes-v11,stack-guarantee-v3 pass.
+Core/observer/preparation/independent prefix unchanged; driver pins timer proof.
+
+Actual gta-startup-threadpool-timer-v1 resolves Create/Set/Wait/Close timer entries
+0x76001260/1270/1280/1290 against parsed module. Next actual GetProcAddress:
+CreateThreadpoolWait,0x141816bb2, string0x141ba9aa0/21bytes incl NUL.
+14,500,575,509 native-budget/0 interpreted,45 attempts/44 handled,
+16,015 post-rewrite,653.260s. Same original rewrite entry14,500,559,494,
+41 baseline comparisons, first-write state, original assets/guards/limits.
+threadpool-timer-result-v1 pins sources/artifacts/raw trace/returns/prefix/caps;
+all45 calls in TSV. Lookup only: no timer, FLS, lock-Ex, semaphore or stack-query
+body invoked by GTA. Pointer-XOR/flags consistency is not an independent CPU
+or Windows oracle. Deadline/worker execution, native-entry/stack-argument
+observation and actual wait-object subscription/lifecycle remain unfinished.
+The existing indirect-rejection ABI4/imported9 classification is unchanged.
+
+Eleven prior canonical documents and earlier proof attempts preserved. Product
+flow/data/Play gates retained; no phone/Telegram/account/charge/cleanup action.
+N4 open; complete init/graphics/gameplay/extended/signed-title/phone/FPS/battery/
+heat unqualified. Ledger Reports/local/jsnow-m6-20261105/owned-startup-threadpool-timer-evidence-v1.json.
+
+**2026-11-06 — Initial stack-guarantee query qualifies; actual timer lookup reached.**
+
+Current report Docs/JSNOW-STACK-GUARANTEE.md. Zero-ULONG query returns the current
+explicit reservation0, preserving LastError and checked neighbor bytes. Every
+nonzero request and invalid/read-only/partial buffer stops without a success or
+invented resource failure. Initial0 is referenced to Microsoft/Wine conformance;
+no direct Windows oracle, emergency reserve, SEH, stack growth or fiber claim.
+Original PE1MiB/4KiB stack sizes and current fixed64KiB arena recorded distinctly.
+
+stack-guarantee-v2:7 PE/backend cases /14 sessions; valid62 native/11 API/0
+interpreted. Two real-core sessions,26 calls, cover import/native dispatch,
+unaligned cross-page ULONG, permissions, bounds, unchanged stack and rejection
+atomicity. Failedv1 test preserved: core protect returns zero error on success;
+corrected assertions only. ASan/UBSan/Werror. Current38-entry builtin-module-v5
+and fls-v5,critical-ex-v5,semaphore-v2,startup-services-v12,process-heap-v9,
+pointer-encoding-v7,code-versions-v13,entry-homes-v10 pass. Core/observer/preparation
+and independent prefix unchanged; ARM64 compilation only. Driver requires query
+proof with the38-entry module; no phone access or app installation.
+
+Actual gta-startup-stack-guarantee-v1 returns0x76001250 and then reaches
+GetProcAddress(CreateThreadpoolTimer),0x141816b3a. 14,500,575,489
+native-budget/0 interpreted,41 attempts/40 handled,15,995 post-rewrite,
+680.871s. Same rewrite-entry14,500,559,494,41 baseline comparisons,
+first-write state, original assets/guards/limits. stack-guarantee-result-v1 seals
+actual names/registers/stack/raw result/source/artifact comparison and parsed
+module return; all41 attempts also in a TSV. No new body invoked in GTA. Local
+encoded-pointer/parity consistency is not independent x64/Windows execution.
+
+Next timer scheduling requires shared process memory with separate worker CPU/
+stack/TEB/thread-local identity, real callback/queue/cancel/wait/close lifecycle;
+current synchronous same-thread callbacks cannot substitute. Actual creator
+arguments remain unknown. No dummy timer/fake missing export registered. Positive
+stack reservation and native-entry/stack-argument observation remain unfinished.
+Known indirect-handler rejection classification ABI4/imported9 is retained.
+
+Ten prior docs and failed proof archived. No game/account/save/upload cleanup,
+phone/Telegram/account/paid-resource/security workaround. Product flow retained.
+N4 open; complete init/graphics/gameplay/extended/signed-title/phone/FPS/battery/
+heat unqualified. Final ledger Reports/local/jsnow-m6-20261105/owned-startup-stack-guarantee-evidence-v1.json.
+
+**2026-11-06 — Reached semaphore creator now has real bounded state/lifecycle.**
+
+Current report Docs/JSNOW-SEMAPHORE.md. CreateSemaphoreExW, ReleaseSemaphore,
+WaitForSingleObject/Ex and CloseHandle have a coherent unnamed non-inheritable
+process-owned subset. Real count/maximum/access,32 concurrent objects,65535
+nonreused lifetime identities; errors/unknown handles and required blocking/
+alertable waits stop or fail explicitly. No host pointer, dummy success, named
+namespace/security descriptor/inheritance/ACL or scheduler claim. Checked
+RSP+40/48 arguments, signed/DWORD widths, failure atomicity and process isolation.
+
+semaphore-v1:10 PE/backend cases /20 sessions, valid9082 native /114 APIs,
+0 interpreted; old missing export reproduced on identical PE. Two real-core
+sessions make262230 backend calls /130992 create-close cycles through identity
+exhaustion, retaining another live object and rejecting stale/foreign handles.
+ASan/UBSan/Werror. Module now37 entries; builtin-module-v4 validates metadata/
+dispatch/LLVM parse and ARM64 compilation. Current fls-v4,critical-ex-v4,
+startup-services-v11,process-heap-v8,pointer-encoding-v6,code-versions-v12,
+entry-homes-v9 pass. Observer-v7-module/core/reference/preparation unchanged.
+Replay driver requires source/artifact-bound semaphore proof. Original full
+replay uses existing limits and is recorded separately, not inferred from tests.
+
+Actual gta-startup-semaphore-v1 obtains creator0x76001200; next actual
+GetProcAddress(SetThreadStackGuarantee),0x141816b1c.14,500,575,484 native-budget /
+0 interpreted,40 attempts /39 handled,15,990 post-rewrite,739.853s. Same original
+rewrite-entry14,500,559,494,41baseline states/APIs, meaningful firstwrite, v11
+preparation/guards/limits. semaphore-result-v1 verifies raw/source/artifact/prefix/
+limits and actual return against parsed module. No actual semaphore/FLS/lock
+body invoked and no independent local CPU test added by this assessment. Final
+flags0x206 versus earlier0x202 fit parity of the process-dependent XOR result;
+not a whole-Windows semantics oracle. Next stack guarantee requires reference
+for default/query and genuine overflow reserve/dispatch, not a successful stub.
+Core currently fixed64KiB committed stack, no qualified overflow guarantee/SEH.
+
+Nine prior canonical docs preserved. Original bytes/data/guards/limits intact;
+no phone, Telegram/account, paid-resource or cleanup action. Product flow retained.
+Complete init/graphics/gameplay/extended/phone/FPS/battery/heat/signed-title
+delivery remain unqualified; N4 open and title Play gated.
+Final ledger: Reports/local/jsnow-m6-20261105/owned-startup-semaphore-evidence-v1.json.
+
+**2026-11-06 — Actual module/FLS/lock exports pass; semaphore lookup is next.**
+
+Current report Docs/JSNOW-BUILTIN-MODULE.md. Three original full replays this step:
+builtin-module-v1 handles GetModuleHandleW then stops at FlsAlloc lookup,
+14,500,575,454 native-budget /0 interpreted, 34 attempts /33 handled, 719.36s.
+gta-startup-fls-v1 then obtains all four actual FLS export addresses; next actual
+GetProcAddress(InitializeCriticalSectionEx), 0x141816ae0. Counter14,500,575,474,
+38 attempts /37 handled, 15,980 post-rewrite, 770.325s. fls-result-v1 seals actual
+source/artifacts/raw trace, names and returned addresses against parsed module,
+same original rewrite-entry14,500,559,494/prefix/caps. Lookup is not FLS invocation.
+builtin-module-result-v1 also qualifies four local x64 operations/GPRs/flags/
+8 stack bytes conditioned on actual module return; no full Windows oracle.
+
+Latest gta-startup-critical-ex-v1 uses current32-entry backend and obtains the
+lock export at0x760011f0. Next actual GetProcAddress(CreateSemaphoreExW),0x141816afe:
+14,500,575,479 native-budget /0 interpreted,39 attempts /38 handled,15,985 post-
+rewrite,718.343s. critical-ex-result-v1 seals the actual lookup/prefix/limits/raw/
+source/artifacts and parsed module return. It adds no independent local CPU test.
+FLS/lock function bodies remain uninvoked in GTA. Coherent semaphore object/
+handle/count/wait/release/close semantics must qualify before export registration;
+actual creator arguments/naming/security/wait patterns are not established.
+
+Owned immutable 12KiB PE/module backing provides IAT-independent native exports;
+no host pointers, module writes or false missing-feature fallback. Initial27,
+then31 entries in the FLS replay; current32 adds InitializeCriticalSectionEx
+NO_DEBUG_INFO-only subset and its lookup passes in the third replay. Real lock state/recursive guestTID
+ownership/capacity failure/delete/reuse; debug mode and misuse stop. critical-ex-v3:
+8 PE/backend cases /16 sessions, valid2076 native /81 APIs. Failedv1/v2 retain
+test status-expectation errors: indirect native rejection is ABI4, imported
+rejection UNSUPPORTED9. Core diagnostic classification remains a documented issue.
+
+FLS subset: NULL callbacks only,127 slots, reserved0, real64-bit values, exhaustion/
+free/reuse. fls-v3 refreshes7 cases /14 sessions and541 core calls; valid117322
+native /271 APIs. Initial fls-v1 preserves too-small100k owned-fixture bound; only
+that fixture moved to2m, no GTA cap increase. builtin-module-v3 checks32 entries,
+13 cases /26 sessions,24 core calls, LLVM PE parsing and ARM64 backend compilation.
+Current regressions: startup-services-v10, process-heap-v7, pointer-encoding-v5,
+code-versions-v11, entry-homes-v8; unchanged observer-v7-module. Component refresh
+is not another GTA run; the third actual replay is separate. Current Ex body has
+not executed in original startup; only its lookup has passed.
+
+Eight canonical docs preserved before edits. Original bytes/data/guards/caps intact;
+no checkpoint/skipped checks. iPhone17ProMax discovered wired/paired, official tools
+only; later discovery has no active development tunnel/DDI. No app install/launch.
+N4 open; complete init/graphics/gameplay/extended/phone/FPS/battery/heat/signed-title
+delivery unqualified. Product flow retained, no Telegram/account/charge/cleanup.
+Final ledger: Reports/local/jsnow-m6-20261105/owned-startup-builtin-module-evidence-v1.json.
+
+**2026-11-06 — Actual kernel32 argument captured; false dynamic-export outcomes corrected.**
+
+Read Docs/JSNOW-MODULE-LOOKUP.md. v11 preparation now compiles/runs from original
+GTA entry:14,500,575,450native budget count /0interpreted,15,956post-rewrite,
+33imports attempted /32services handled. Explicit diagnostic barrier captures
+kernel32.dll26UTF16bytes at0x141ba9990, call0x141816a55, without invoking the
+unqualified named-module shim. Not a newly handled API or missing-API verdict.
+669.28s replay; unchanged original rewrite-entry14,500,559,494,41baseline states,
+25prefix calls, meaningful firstwrite/actual bytes,18b/1500s andnormal64m/45s.
+Independent Unicorn verifies four local instructions,16GPRs/flags/16new stack
+write bytes. Counterdelta3: prior failed guard already charged one attempt.
+
+Observer-v7-module qualifies bounded input strings, exact JSON, readonly access,
+forwarding/errors, null/ordinal/overflow/partial/truncation and admission barrier
+even after trace exhaustion. Module-import-audit-v1 reproduces false callable
+unimplemented export, false absent export and missing default extension; module
+token has no mapped DLL image. Minimal GetProcAddress correction now rejects
+unimplemented/unestablished exports instead of inventing an address or absence.
+module-exports-v1:14old/current SDK PE/backend cases /28sessions plus core checks;
+supported call executes, rejected lookups retain RAX/LastError. This backend and
+driver change follows the actual replay; don't relabel archived execution as it.
+Current-source startup-services-v7, process-heap-v4, pointer-encoding-v2,
+code-versions-v8 and entry-homes-v5 pass; current ARM64 backend compile only.
+Final ledger:Reports/local/jsnow-m6-20261105/owned-startup-module-lookup-evidence-v1.json.
+
+Next qualify process-owned kernel32 module/export metadata independently of IAT,
+then capture actual export names; no speculative API catalogue or false fallback.
+No file/asset patch, checkpoint, skipped checks, NX/stale-code bypass or new cap.
+No phone/Telegram/account/paid resource/cleanup action. Prior7docs preserved in
+startup-module-lookup-documentation-before-v1. N4open; complete init/graphics/
+gameplay/extended/phone/FPS/battery/heat/signed-title delivery remain unqualified.
+
+**2026-11-06 — Original GTA passes real process heap and pointer initialization.**
+
+Current report Docs/JSNOW-PROCESS-HEAP.md. Full original heap-v1 replay passes
+GetProcessHeap:14,500,575,408native/0interpreted,30/30APIs,0x141805040 guard stop.
+Pointer-encoding-v1 full replay handles32/32APIs,14,500,575,447native /0interpreted,
+15,953after unchanged14,500,559,494rewrite entry. Actual EncodePointer(NULL) and
+EncodePointer(original callback0x14180b770) pass. DecodePointer fixture-qualified,
+not yet called in GTA. New CODE_CHANGED at0x141816a48 needs prepared resolver code;
+no missing import proven reached. Raw results/source/assets/binaries/limits
+verified by process-heap-startup-assessment-v1/v2; old v7 failure retained.
+
+Heap family uses actual4MiB/256record backing, requested/capacity metadata,
+checked process/family ownership, resize/zeroing and preserved allocation/error
+state on resource failure. Unsupported/stale/foreign requests stop. Pointer pair
+uses per-process random secret obfuscation, not Windows bit-format cloning or an
+authentication/encryption boundary. Current process-heap-v3 qualifies11PEcases /
+22sessions and1103direct backend calls; pointer-encoding-v1 reproduces old stop
+and same SDK PE passes in two sessions. startup-services-v6, code-versions-v7 and
+entry-homes-v4 retain identity/clock, exact-code/NX and caller-home checks.
+
+Native v9 preparation covers41windows/2768nodes,1566version-bound instruction/
+stop nodes;48static unsupported nodes are not all executed. Next resolver's32
+actual bytes match the bounded model. v10 retains the initial256-byte view;
+v11 prepares a larger view beyond its known truncated boundary, source only.
+Candidate GetModuleHandleW/GetProcAddress calls are not yet executed in GTA.
+Capture actual names/outcomes; qualify module/export behavior before extending
+services. Do not invent successes or claim loader equivalence.
+
+Latest replay1132.82s versus449.99s heap-only; firstwrite100.06s /69.83s. Short
+read-only process sample records original rewrite/dispatch/memory/guards. Hot
+native group composition changes, but timing cause not isolated. Investigate
+stable grouping with controlled source/semantic checks; no ceiling/guard bypass.
+Existing18b/1500s diagnostic, normal64m/45s unchanged. No game patches, skipped
+checks, checkpoints, dynamic code or NX/stale bypass. No phone, Telegram/account,
+paid resource, save or cleanup action. Prior docs archived before edits; N4open,
+Playgated, complete init/graphics/gameplay/extended/iPhone/FPS/heat unqualified.
+All native/device lanes released after final audit. Ledger:
+Reports/local/jsnow-m6-20261105/owned-startup-process-heap-evidence-v1.json.
+
+**2026-11-06 — Final source-bound comparison: caller homes pass, process heap is the new actual boundary.**
+
+Read Docs/JSNOW-CODE-COVERAGE.md /JSNOW-OWNED-STARTUP.md. Original GTA full replay
+with corrected32-byte caller homes reaches0x141808ca0 kernel32!GetProcessHeap:
+14,500,575,394native /0interpreted,15,900post-rewrite,30attempted /29handled APIs.
+Original rewrite entry count14,500,559,494 unchanged; identity/time calls now work
+and previous[Rsp+16] ACCESS is passed. New64m prefix/independent x86 compare41raw
+snapshots/210windows,25replayedAPIs, no blind rebasing. Absolute stack values now
+follow Win64 ABI. No game/asset patch, stale/NX bypass, checksum skip or checkpoint.
+
+Underlying native-v7 driver end validation incorrectly compared the old stack-
+layout API trace. Raw guest observation completed; failed receipt/logs unchanged.
+Fresh startup-entry-assessment-v1 checks retained raw result, new baseline, copied
+sources, source changes, host, manifest/assets, original exe and reused objects;
+seals actual reached heap import. Current driver comparison fixed. Do not relabel
+the old failed receipt. No independent Windows loader/full-game oracle is claimed.
+
+Additional source audit corrected CriticalSection owner1 to current guestTID.
+critical-identity-v1: old mismatch reproduced, same PE succeeds, invalid leave
+still rejects,3cases/6sessions under ASan/UBSan. That service is unreached in the
+actual GTA path; all other backend text unchanged. Current source qualifies
+startup-services-v4 (7cases/14sessions), code-versions-v5 (10cases/4windowrejects/
+5legacyguards), entry-homes-v2 (oldfault/fourhomes/above-stackreject), clockobserver
+-v5 and current ARM64backendcompile. Code-version source inventory now also pins
+its compiled Win32/GDI/text providers; earlier inventories/attempts retained.
+
+Actual default-heap handle/interface remains unsupported; existing4MiB/256record
+CRT allocator tracks rounded capacity. Next design/qualify process ownership,
+handle lifetime, requested versus capacity size, alloc/free/resize/flags/zeroing
+and documented error-state semantics before returning a handle. HeapAlloc/HeapSize
+failures do not set LastError; do not invent a success-only getter or false heap
+size. Later imports/instructions/environment/modules only as actually reached.
+Fresh reproduction and ranked remaining work in report. One code version/address,
+signed new-title delivery, complete init/graphics/gameplay/extended/iPhone/FPS/
+battery/thermal qualifications remain open; N4unchecked, Playgated.
+
+Limits: original normal64m/45s upper bounds intact. Copied diagnostic18b/1500s
+outer/1485internal based measured100.76s firstwrite /1280.41s cap projection; actual
+latest671.38s full replay /85.39s firstwrite. These are not FPS. No phone, Telegram,
+account, external host/charge or cleanup action; original uploads/saves intact.
+All native/device lanes released after source/receipt/whitespace checks. Final
+ledger: Reports/local/jsnow-m6-20261105/owned-startup-code-coverage-evidence-v1.json.
+
+**2026-11-06 local — Identity/time calls pass in GTA; entry-home ABI fixed and independently requalified.**
+
+Actual gta-startup-code-version-v6 reaches29handled APIs /14,500,575,367native,
+0interpreted, after the same14,500,559,494 rewrite entry. Calls27/28 return guest
+TID2/PID1; call29writes actualCLOCK_MONOTONIC output. QPF is fixture-qualified,
+not called by this GTA prefix. New ACCESS at0x1417f7d60: 48895c2410 storesRBX at
+RSP+16; RSP0x7000fff8, target0x70010008 beyond stack end0x70010000. Guard is correct;
+constructor omitted32bytes of Win64 caller homes. Counters include faulting attempt.
+
+Core now puts initial return gate/RSP at stack top-40, preserving16-byte calling
+alignment and all memory bounds. entry-homes-v1 reproduces old failure, succeeds
+on identical ownedPE with current core, and rejects writing above four homes;
+ASan/UBSan and five legacy guard checks pass. MemoryProtectionChecks expected
+initialSP updated to actualWin64 ABI, no check removed. startup-services-v3 and
+code-versions-v4 repeat current-core qualified14sessions and10version cases.
+New gta-startup-stack-v1 executes64million/25APIs to0x143509914 under original
+normal limits; builds ARM64 archive including currentCore/Win32. Independent
+startup-stack-reference-v1 matches all41 raw snapshots/210memorywindows,25replayed
+APIs, zero flag differences with corrected initialization; negative mismatch test
+rejects. Shared initial/API conditioning is explicit, not a Windows loader oracle.
+No blind stack-pointer rebasing. System python lacks Unicorn; used existing .venv.
+
+Current live native replay: gta-startup-code-version-v7 (exec session85668).
+Prepared-v7 retains identical compiled units/assets to prepared-v6; source metadata
+binds currentCore. Driver now accepts explicit entry-home/prefix proof, reuses only
+source-identical generatedIR/publicABI with successful prior object digest evidence,
+relinks currentCore/Win32, reruns optimized guards and compiles current version
+units+Core+Win32 ARM64. It compares a fresh raw corrected baseline. Firstwrite
+comparison uses same counts/PC/image bytes/API outcomes and current raw initial
+states; old absolute stack layout is not reported byte-identical. Full runtime
+still starts from entry with no checkpoint or skipped instructions. Profile18b,
+1500s outer/1485internal justified by prior measured100.76s firstwrite/1280.41s
+cap projection; v6 firstwrite62.11s/reentry570.05s records variable timings.
+Defaults64m/45s unchanged. Prior observer/timing preflight rejections are retained.
+Docs/JSNOW-CODE-COVERAGE.md records actual boundaries and has pending replay section.
+
+After replay: inspect new stop, qualify further understood requirements; fix the
+source-audited inherited CriticalSection owner literal1 to the actual guest TID
+with owned nested-lock regression (new assigned thread IDs make that inconsistency
+visible). Do not edit frozen runtime sources while current replay runs. Then seal
+current receipts and update canonicalreport/compute/tracker files; N4 stays open.
+All full-init/graphics/gameplay/extended/iPhone/FPS/battery/heat flags remain false.
+No phone/account/Telegram, newhost/charge/cleanup or Play enablement. Original files,
+uploads/saves/productflow intact. Sole native lane currently occupied by replay.
+
+**2026-11-05 — Expanded rewritten startup reaches a real thread-identity import; follow-up in progress.**
+
+Current actual receipt: ROOT/Reports/local/jsnow-m6-20261105/gta-startup-code-version-v4.
+Original startup reaches the same re-entry count14,500,559,494, then executes15,845
+rewritten instructions. Final14,500,575,339native /0interpreted /27attempted APIs;
+stop9 at0x14180945a is kernel32!GetCurrentThreadId. GetSystemTimeAsFileTime was
+handled as call26; missing call27 never invokes the observer, which records26.
+This is genuine startup/API progress beyond19 instructions, not game initialization.
+Normal defaults unchanged. Measured81.16s firstwrite and prior78.56s/998.30s cap
+projection justify the diagnostic18b /1200s outer/1185s internal profile; actual
+re-entry923.83s. All41 old states/APIs, firstwrite, function and guard checks match.
+Original game/image preserved; no checkpoint/model-state injection or skipped check.
+
+Compiler now stops explicitly at uncovered new-version edges, rather than decoding
+unrelated old bytes. Owned version checks10cases/four malformed-window rejects
+under ASan/UBSan pass (code-versions-v3 includes subsequent core changes). The
+native preparation used30windows/11,776candidate bytes/296version-bound nodes;
+only live-byte-accepted executed paths are evidence. Two address-taken destinations
+remain uncovered. Capture of finalPC and vector registers is read-only and checked
+against prior native observation; missing pre-first-API vectors are unavailable.
+Initial discovery decoder rejection and observer-validation/timing rejections remain
+in discovery-v1 /native-code-version-v2,v3; identical source-bound objects reused.
+
+Implemented follow-up guest process/thread identities (core-owned, unique DWORDs,
+coherent x64 TEB ClientId) and real CLOCK_MONOTONIC QPC/QPF pair. One serialized
+process/thread model, no invented compute power or fake timer. startup-services-v2
+qualifies7source-built owned PE cases/14sessions: stable/separate IDs, TEB coherence,
+actual host clock brackets/frequency and null/readonly/cross-bound pointer rejection.
+First fixture intrinsic used intentionally unsupported addr32 GS encoding; retained
+in startup-services-v1, corrected to explicit64-bit GS reads in the owned test only.
+Observer-v5-clock qualifies read-only8-byte time/counter/frequency output capture.
+These fixes have NOT yet been qualified by a new actual GTA re-run. Preparing a
+bounded view for observed saved return0x1417f7f15 before the next run; it is a
+candidate until byte-checked execution. Current detailed continuation in session.
+Full startup/init/graphics/gameplay/extended play/iPhone/FPS/battery/heat remain
+unqualified. No Play enablement, phone/Telegram/account/cost/cleanup action.
+
+**2026-11-05 — Whole original rewrite completes; exact code versions pass the stale-code boundary.**
+
+An O3/ThinLTO Mac diagnostic, with unchanged production sources at that first run,
+completes the original rewrite/restoration and reaches 0x14382abbb after
+14,500,559,494 native / 0 interpreted instructions and the same 25 APIs. A one-step
+continuation correctly stops CODE_CHANGED. Actual 32-byte capture matches the
+independent range/arithmetic model exactly. No original file/check/state is patched
+or injected. Bounded profile 18 billion / 900 seconds outer / 885 internal is
+justified by decoded work and optimized timings. Normal defaults unchanged; only
+a copied harness has the larger cap and 64-bit remaining-quota fix.
+
+Added generic compiler-bound code versions in PreparePE.py / PreparedPE.c,h.
+Original-byte guard ABI1 remains; ABI2 accepts immutable per-instruction expected
+bytes only after live-byte and execute-permission checks, including clean pages.
+Execution windows alter decoding only: original raw executable and loaded image
+stay identical. Windows are bounded/nonoverlapping and sealed; incomplete prefixes
+are explicit stops. No JIT, model-state injection, guest-callable host pointer,
+permission relaxation, speculative API or DRM/security bypass. One version per
+address at present; arbitrary installed-app delivery is not solved.
+
+Owned source-built Windows executables: 8 native cases under ASan/UBSan validate
+matching changed code (also RX) and reject wrong memory, unchanged clean memory,
+NX, wrong translation, legacy stale translation and incomplete window. Four bad/
+overlapping windows reject. Legacy guards retain all five core cases. New native
+optimized replay also retains 20 function cases/377calls/7 ACCESS rejections,
+all41 prior baseline states/APIs and exact actual first-write output. Wide quota
+2^32 stops correctly at entry. Versioned generated unit/core compile ARM64 iOS
+into a partial archive only, not a signed app or deployment.
+
+Actual new GTA preparation uses 64-byte code view: 32 bytes actual capture, 32
+explicit model candidates. All new prepared instructions check their live bytes.
+Original startup is fully rerun; old target count is identical. It executes19
+rewritten instructions, final14,500,559,513 /25APIs/0interpreted, then stops9 at
+0x14382abf9, the incomplete660f code-window prefix. Do not invent an opcode defect.
+Independent isolated x86 matches19 count, all16 final GPRs/flags and64 PUSH bytes;
+uncaptured vectors and vector-dependent memory are not claimed verified.
+
+Evidence ROOT/Reports/local/jsnow-m6-20261105/: gta-startup-optimized-v1,
+startup-reentry-model-v1, code-versions-v1, gta-reentry-code-version-v2,
+gta-startup-code-version-v1, code-version-reference-v1. Failed first preparation
+is retained; decoder truncation now produces a bounded stop through length probing,
+never guest padding. Independent fast CPU prefix matches three native events;
+its first time-limited attempt is retained separately. Previous docs retained in
+startup-reentry-documentation-before-v1. Docs/JSNOW-CODE-VERSIONS.md is current.
+Next expand exact code coverage and continue actual imports/modules/instructions.
+Full initialization, graphics, gameplay/extended play, phone deployment and FPS/
+battery/heat remain unqualified. New title upload/Play/signing integration remains
+open. Original product/account/upload/save data intact; no new host/cost/phone/
+Telegram operation or cleanup. Native and phone lanes released after checks.
+
+**2026-11-05 — Post-scan rewrite identified; actual first image write verified.**
+
+The original 70-instruction arithmetic function and 106-instruction scatter-writer
+explain v16's frame: descriptor 22, block 355, round 30/64, 2,840 selected bytes
+read / 2,832 written. Separate unsigned arithmetic from original constants predicts
+all three saved values exactly. Controlled original-function checks compare models,
+independent Unicorn x86 and actual native prepared units/core under ASan/UBSan:
+20 cases, 377 calls, 7 expected ACCESS failures; all final registers, defined flags,
+output memory, completed counts and PCs agree. No production correctness mismatch
+was found; no runtime/compiler behavior change, game patch or state setter added.
+
+A fresh observation using the sealed v16 host starts from original entry and stops
+at the first original writer return, 0x143761ced, after 1,416,551,981 native / 0
+interpreted instructions and the same 25 API calls. Actual first eight bytes at
+0x140001000 change 74c6393c1a68cea6 -> ba10000000e9d602, matching the separate model;
+next 24 bytes unchanged. First eight old states match excluding the changed watch.
+This is actual rewrite evidence, not execution of the new bytes or advance beyond
+later v16. Existing 1.6 billion / 600-second outer / 585 internal bounds retained.
+No post-target allowance; run took 417.47 seconds, not gameplay/frame timing.
+
+Full phase requires at least 11,032,263,360 round-body instructions alone, derived
+from selected bytes, 4,658,895 blocks, 64 rounds and 37 original instructions/round.
+Do not repeatedly increase small budgets or present count increases as gameplay.
+The static return/restore path leads to 0x14382abbb, inside rewrite ranges, with
+old unsupported bytes 49af. This target's future bytes and actual execution remain
+unknown; do not add that guessed opcode or weaken CODE_CHANGED/NX. Next profile
+and improve correct generic execution, then observe actual rewritten-code entry
+and prepare exact versions through a supported iOS delivery path.
+
+Evidence ROOT/Reports/local/jsnow-m6-20261105/: startup-phase-analysis-v1,
+startup-phase-fixtures-v1, startup-reentry-analysis-v1, gta-startup-first-rewrite-v1.
+Docs/JSNOW-STARTUP-PHASE.md contains findings, ranked work and reproduction.
+Prior canonical docs retained in startup-phase-documentation-before-v1. Native
+Windows initialization, complete startup/init, graphics, gameplay, extended play,
+iPhone deployment, FPS/battery/thermals remain separate and unqualified. No new
+phone/Telegram/account/host/charge/cleanup operation. Product/data unchanged; lanes
+released. Diagnostic preflight fixes concerned absent digest in the historical
+timeout receipt and recognizing existing prepared SSE special emitters; no runtime
+fix was needed for either.
+
+**2026-11-05 — Actual original range scan/comparison completes; startup enters new phase.**
+
+Native original-reader/reference fixtures qualify crossing/tail/sentinel/invalid
+access:10cases/16requests,6expected ACCESS failures, actual prepared units plus
+unchanged core under ASan/UBSan. No production setter, original-byte patch or
+result injection. Complete offline original-data total0x04f78656 matches comparison
+value; not used to supply guest state.
+
+The existing64million limit cannot finish decoded37,271,153-byte scan. Explicit
+work-bound profile requires exact-input stream evidence and native reader proof.
+v15 with1.6billion/420second bounds timed out; failed receipt/log retained. Measured
+same instrumented64million baseline reproduces all41 v14states/APIs in14.56seconds.
+v16 adds retained progress and an internal wall limit that preserves a final
+snapshot. Checked stop-before-first-instruction/resume1000instructions and forced
+wall-limit final-state retention. Source-bound object reuse avoids recompiling
+identical prepared Mac units; current diagnostics relink, iOS sources recompile.
+
+Actual gta-startup-v16-scan-continuation reaches original comparison at
+1,416,548,711native instructions. Stored sum0x04f78656 matches original comparison
+and independent full-data sum. Unchanged comparison executes;1million additional
+original instructions reach0x1431ff6a5. Total1,417,548,711native/0interpreted/25APIcalls.
+FinalCMP counter30/limit64 and frame30/64 in a new shift/XOR/add processing phase.
+No actually reached unsupported op/API/ACCESS/CODE_CHANGED. Two static unsupported
+addresses appear as data pointers here, not executed instruction targets; do not
+add guessed opcodes. Larger phase inputs/writes/exit remain unverified.
+
+v16 limits1.6billion,600seconds outer/585internal,1million post-comparison; followup
+allowance ends observation. Normal defaults64million/45seconds unchanged. This is
+justified original-work completion, not a count-only performance/gameplay claim.
+Original runtime/compiler source hashes, first8saved states and prior API outcomes
+match v14. No original condition, checksum or instruction is skipped/replaced.
+All guest/NX/stale-code/cancellation guards retained. Separate ARM64 archive compiles.
+
+Current evidence ROOT/Reports/local/jsnow-m6-20261105/: startup-reader-reference-v2,
+startup-reader-native-v1,startup-target-overhead-v1,startup-observer-v4-continuation,
+gta-startup-v16-scan-continuation,completed-scan-analysis-v2. Docs/JSNOW-STARTUP-STREAM.md
+and JSNOW-OWNED-STARTUP.md contain exact scope and remaining work. Continue actual
+new-phase state/exit and changed-code investigation; no invented API requirement.
+Original Windows loading/full initialization/graphics/gameplay/extended/iPhone/
+FPS/thermal qualification remain open. No phone/account/Telegram, extra host,
+spending, cleanup or changes to product/upload/save data. Sole lanes released.
+
+
+**2026-11-05 — Independent CPU and range-stream model match the real startup prefix.**
+
+Closed substantial local uncertainty without an external machine: existing local
+Unicorn2.1.4 diagnostic executes original x86 with exact recorded API replies,
+checking sites/arguments/pre-call outputs/returns. All41 saved JSNOW register/memory
+states and flags,25calls,64million instructions and finalPC match. This is a shared-
+initialization/API-conditioned CPU oracle, not native Windows admission or APIs.
+No production interpreter fallback or phone/JIT change. Negative expected-register
+fixture rejects. Reference guards stop changed code and unknown API outcomes.
+
+Decoded original81-instruction range parser and caller using sealed original bytes
+and independent LLVM disassembly.125,150 ranges /299,285encoded bytes select
+37,271,153image bytes, ending at a decoded0xffffffff sentinel. Current descriptor
+5476,consumed1486,selected bytes1,678,744,completed words419,686 match memory; reference
+has5477parser entries and419,687word requests (one in progress). JSNOW watched sum,
+independent CPU stored sum and offline original-byte prefix sum all0x4c961f18.
+Loader import/TLS-index writes and accumulator itself excluded from selected data.
+No sum/state injection, check skipping, original patch or security bypass.
+
+Only diagnostic changes: optional bounded image watch replacing eighth probe in
+startup harness/builder, invalid watch rejection, watch observer tests. Actual
+runtime/compiler source hashes unchanged. Fresh gta-startup-v14-loop-watch keeps
+all prior fields/samples/API outcomes from v13 except explicit added watch.
+64million/45second limits unchanged. Same partial1,176instructions/7static stops;
+separate ARM64 archive compiles. Whole scan needs at least195,673,548caller-only
+instructions from decoded work, so it cannot fit current ceiling. Not FPS or a
+measured full-startup count. No startup advance or game frame.
+
+Evidence ROOT/Reports/local/jsnow-m6-20261105/: startup-cpu-reference-v2-loop,
+startup-observer-v2-watch,startup-stream-analysis-v2 plus v14. Initial model
+assertion forgot post-return JMP; failed v1 retained, corrected v2 includes it.
+Historical investigation report copies retained before updating canonical docs.
+Docs/JSNOW-STARTUP-STREAM.md explains scope and next tail/exit qualification,
+then correctness-preserving native execution improvement before broader bounded
+observation. Exact original Windows loader admission/initial state still unknown.
+No phone/account/Telegram, charge, host, new demo or cleanup. Upload/data/customer
+flow intact. All seven GTA milestones remain incomplete; lanes released.
+
+
+**2026-11-05 — v11 startup investigated; final-page query corrected, no startup advance.**
+
+Read-only v12 observer adds bounded guest memory windows and complete25call
+arguments/results without changing backend semantics. Exact v11 counts/finalPC/
+all41 recorded register states reproduced. FinalPC0x143509914 is MOV EDX,[RDX];
+current operands1486/1607 imply121 after NEG/ADD. Same-frame image cursor advances
+through data, but whole-loop meaning, termination and Windows equivalence remain
+unverified. All25calls:1GetSystemInfo,12VirtualQuery,12VirtualProtect; no wait API.
+
+Confirmed actual defect: final image VirtualQuery returned a fractional page.
+PreparedPE reserves/query/protects whole final guest page, retaining original
+logical/section bounds and every NX/stale-code/loader-write guard. Original file/
+header/assets/certificate unchanged. memory-protection-v5 validates partial-page
+positive/negative behavior plus old guards; win32-query-v5 retains services/router.
+startup-arithmetic-v2 compares actual emitted five-instruction local calculation
+against Intel hardware over148vectors/3invalid loads under ASan/UBSan. Its v1
+harness pointer/IP errors are retained, corrected only in test. startup-observer-v1
+checks forwarding, rejected/unreadable outputs, truncation dispatch and read-only
+snapshots. No production arithmetic or API success policy changed.
+
+Actual gta-startup-v13-page-tail retains64million/45second safety bounds,25calls,
+0interpreted, same finalPC/all41 register/memory samples as v12. Sole recorded
+result delta: call24 RegionSize0xb52800→0xb53000. Partial1,176instructions/7static
+unsupported stops unchanged; actual generated/runtime sources compile separately
+for ARM64 iOS. Correctness fix and evidence improvement, not startup advancement.
+
+Stop behavior changes at a real evidence gap, per current user instruction:
+unaligned original SizeOfImage has no exact-hash native Windows admission/initial
+map oracle; complete image-processing loop has no independently validated state/
+exit reference. No next actually reached missing API/op can be named. Obtain that
+reference before changing the unexplained path; do not patch/skip or raise budgets.
+Docs/JSNOW-STARTUP-INVESTIGATION.md and JSNOW-OWNED-STARTUP.md explain ranked work,
+complete call ledger and all seven separate milestones. Receipts under
+ROOT/Reports/local/jsnow-m6-20261105/, startup-investigation-v2. All game/init/
+graphics/gameplay/phone/performance/thermal completion flags remain false.
+No phone/live Telegram/account action, host, charge, new demo or data cleanup.
+Automatic upload intake/customer flow preserved. Sole build/device lanes free.
+
+
+**2026-11-05 — Actual guest page protections and stale-native-code guards implemented.**
+
+Current N4 continuation implements VirtualProtect for committed core-owned
+image/stack/thread pages. Session page state now governs reads/writes, VirtualQuery
+and native instruction execution; reserved/cross-allocation failures are atomic.
+Supported basic NOACCESS/RO/RW/X/RX/RWX modes are explicit. Copy-on-write, guard/
+cache/CFG modifiers and protection of backend-owned heap ranges remain unsupported.
+Existing exact section/object bounds stay in addition to pages. Kernel-style old
+protection copy-out is checked before mutation; invalid output fails without
+changing permissions. Import return frames are rechecked after service calls.
+
+All newly emitted instructions check execution permission and original instruction
+bytes on potentially written pages. Changed bytes stop as CODE_CHANGED, not stale
+native execution; unchanged writes remain valid. Guard ABI1 requires regenerated
+program metadata and rejects old unguarded object mixing. No host executable
+mapping, iOS kernel/JIT/security change, DRM transformation or original-file patch.
+Guest-only quiescent snapshots expose addresses/registers without host pointers.
+Final review also tracks import/TLS writes made by the loader before execution.
+memory-protection-v4 explicitly rejects both bootstrap mutation fixtures. Failed
+v3 fixture compilation from a constant-condition warning is preserved; corrected
+the test condition with warnings still enabled. No original game was patched.
+
+ROOT/Reports/local/jsnow-m6-20261105/memory-protection-v4/receipt.json checks real
+core paging, span/gap atomicity, access modes, page boundaries, session isolation,
+snapshots and native-generated API fixtures. Unchanged code exits; changed/NX code
+stops before executing. Final Windows-service/router regression win32-query-v4 passes.
+Original GTA passes VirtualProtect and advances100,000instructions/11APIcalls in
+gta-startup-v7, then1million/25calls in v8 and8million/25calls in v9, all0interpreted.
+Those runs end at bounded budget, not a missing service or completed startup.
+Samples show changing guest addresses/registers; do not equate them with verified
+full Windows semantics or game completion. Each partial archive also compiles for
+ARM64 iOS. Final gta-startup-v11 uses O1 Mac native compilation with ASan/UBSan,
+executes64million/25APIcalls/0interpreted instructions and stops at the budget,
+resume0x143509914.45second process deadline remains; sources/input/hash/archive
+are sealed. All failures and intermediate observations retained; sole lane free.
+v10/v11 guest traces are identical over41 recorded snapshots before/after the
+loader-write hardening; this is not a full Windows/game behavior oracle.
+Final owned-startup-evidence-v2.json seals memory-v4/query-v4/GTA-v11 identities,
+current sources, original/generated data and ARM64 archive; qualification flags
+remain false. All1,176 emitted instructions have guards in actual native units.
+Further bounded original startup work remains; no GTA frame/phone run,
+AAA120/max settings, throughput qualification or long-session thermal result.
+No phone/account/Telegram action, repeated Pong demo, extra host, charge or cleanup.
+Upload/preparation intake and all installed/signed/account/game/save state kept.
+
+**2026-11-05 — Original GTA startup executes in checked native JSNOW on Mac.**
+
+Continue current N4 native compatibility, retaining the automatic upload intake.
+Added signed x64 PUSH imm8/imm32 emission through the real checked stack helper;
+Intel hardware/reference checks with actual PreparedPE memory in
+ROOT/Reports/local/jsnow-m6-20261105/push-immediate-v2/receipt.json. Initial harness
+byte-field omission is preserved in v1. Added GetSystemInfo for the current
+serialized virtual x64 guest and VirtualQuery for known image/stack/thread/heap
+arenas. Unknown/backend-owned ranges stop; no fabricated free map or power claim.
+Windows x64 layout/behavior and null/read-only/unknown-range checks in
+win32-query-v2/receipt.json. Guest memory permissions have not been made mutable.
+
+New Scripts/build_jsnow_owned_startup.py plus Tests/PreparedOwnedStartup.c
+observe exact owned code under ASan/UBSan, bounded instructions and process
+deadline, without a Windows host process/interpreter/phone. Actual GTA advances
+61instructions/GetSystemInfo in gta-startup-v4 to85/VirtualQuery in v5 and
+109/VirtualProtect in v6. All counts have0 interpreted instructions. v6 source
+prepares1,176 partial startup instructions with7 explicit static unsupported
+stops, then separately compiles generated code and actual runtime/services into
+an ARM64 iOS archive. No full-game translation or signed installation follows.
+Original GTA hash/bytes/certificate remain intact; no DRM/security transformation.
+
+Next N4: real guest page protection and stale-prepared-code invalidation/rejection
+before VirtualProtect can be implemented correctly; then missing runtime/modules/
+graphics. Do not return fake success or patch game paths. Full account/Telegram/
+game/save state, old signed products and all failed evidence preserved. No live
+Telegram, iPhone operation, new Pong test, spending, external host or benchmark.
+Sole build lane released. Docs/JSNOW-OWNED-STARTUP.md records scope and receipts.
+No GTA gameplay, AAA120/max settings or long-session thermal qualification exists.
+
+**2026-11-05 — Automatic JSNOW upload intake and native library readiness connected.**
+
+Read the creator's attachment89d0d7b4 and instruction that every new uploaded
+game enter JSNOW automatically, with Play after actual preparation completes.
+Retain the authorized native execution direction and original customer flow.
+Extraction/world-reconstruction ideas do not establish recovered game behavior
+or a data-only executor; do not silently replace the original game with a demo.
+
+Added CloudGaming/gameStream/HallowGamePreparation.swift. Actual uploader now
+collects bounded header facts in its existing checksum pass, retaining all file
+paths/sizes/hashes, empty/opaque files and the complete chunk plan. No second
+full game copy. New optional Job.inspections is backward compatible; old jobs
+read at most64KiB/file to migrate facts, retaining original index/confirmed parts.
+The intake journal is account/upload/index-bound and records exact confirmed
+Telegram message IDs. Final catalog binding compares references, not just totals.
+Damaged journals are preserved/rebuilt from validated upload progress; library
+refresh reconciles a crash before the local commit marker. Metadata8MiB maximum,
+in-memory cache8reports. All actual game/account/save data remain untouched.
+
+Unified HALLOW injects the same store into uploader/library. Native mode discovers
+the original account's catalog without the historical broker/worker path and
+shows preparation status; upload or JSON ready/FPS flags cannot enable Play.
+No general qualified native launch adapter exists yet: compatibility remains
+pending. This is actual intake wiring, not automatic full-game translation,
+asset/world extraction, shader compilation, gameplay or immediate universal Play.
+Legacy standalone streaming remains unchanged without explicit store injection;
+save snapshot uploads do not enter game preparation. Builders/checks include the
+new source; account copy no longer instructs the user to use a remote worker.
+
+Evidence ROOT/Reports/local/jsnow-upload-preparation-20261105/:
+upload-v6/receipt.json covers actual uploader with local TDLib fixtures/Swift ASan,
+interruption/old-job migration, journal repair, exact references, commit recovery
+and readiness/input/account guards. library-v2/receipt.json covers native
+no-broker/no-false-Play behavior plus retained legacy library/HTTP controls.
+Use ROOT/.venv/bin/python for that script; system Python lacked aiohttp in the
+first HTTP attempt. Existing venv sufficed; no dependency installation.
+unified-ios-v2/receipt.json type-checks actual production unified app/uploader/
+model/library/player/account/Core sources and real C bridge for ARM64 iOS, jobs1,
+no test substitutes. Earlier compiler/test failures retained. Save regression
+saves-v1/receipt.json passes local native save-sync and iOS-module checks; save
+snapshots remain outside game intake. Aggregate receipt.json seals the final
+source identities and all four proofs, explicitly marking full asset extraction,
+automatic translation, general runtime launch, universal immediate Play, actual
+game execution and thermal/FPS qualification false. Build lane is released.
+
+No live Telegram, phone install/launch, benchmark, purchase, bot message or host
+operation. Compiler checks serialized on sole lane. N5 is partial; N4 actual
+GTA/runtime/graphics support remains open. No new game frame or AAA120/long-session
+heat result. Contract Docs/JSNOW-UPLOAD-PREPARATION.md; single tracker game2/
+JSNOW-DELIVERY-CHECKLIST.md. Do not label recognized file signatures as gameplay.
+
+**2026-11-05 — Native execution authorized; thermal policy, larger PE input and actual GTA startup compilation.**
+
+Creator explicitly accepts Telegram will not execute games and requests smooth
+AAA gameplay with low sustained phone heat. This supersedes the Telegram-only
+gate. Native iPhone physical CPU/GPU work is authorized; Telegram remains game,
+engine and save storage. Original customer flow/legitimate game/security rules
+remain. Updated canonical product flow, execution decision and N-series checklist;
+earlier Telegram-only work is preserved as historical research, not continued.
+
+Actual PreparedMetalSurface now uses a thermal/Low Power Mode frame policy,
+immediate reductions,30-second stable recovery, requested/effective telemetry,
+inactive display-clock pause and an inactive-worker condition wait. Presenter
+compiles for ARM64 iOS; focused policy validation, not cooling qualification.
+Receipt ROOT/Reports/local/jsnow-m6-20261105/frame-budget-v1/receipt.json.
+New ceilings can reduce FPS; no120/zero-heat guarantee or source deployment.
+
+Opt-in128MiB PE profile and exact binary assembler embedding avoid huge C arrays.
+Preserves original certificate bytes, handles larger/chained unwind and relocation
+metadata, long/unaligned import names/cells and unresolved ordinal identities.
+RX-section IAT data and terminators are excluded from instruction discovery.
+Actual GTA5.exe now passes metadata admission:46,263,280file/63,526,912image bytes,
+445imports/33libraries/40ordinals,183,566relocations,89,582unwind entries.
+Canonical gta-pe-metadata-v4.json; malformed-input and actual iOS assembler checks
+large-image-v2/receipt.json. Original executable/certificate hashes retained.
+
+Added explicitly partial entry/TLS-only discovery for incremental compatibility.
+Actual GTA startup slice:40instructions and3unsupported stops, compiled to ARM64
+archive, no interpreter or runtime generation. Canonical gta-entry-v3/receipt.json
+with exact source/manifest/archive/commands. Added MOVUPD native emission after
+the actual startup stop; checked against Intel instruction behavior and bounded
+memory rejection in movupd-v1/receipt.json. Initial cached decoder mismatch and
+all earlier preparation failures preserved; corrected to source-matched decoder.
+
+All compiler work sequential on sole lane, no phone install/launch/LLDB, benchmark,
+account/Telegram operation, purchase, new host or repeated Pong game test. Main
+HALLOW/account/game/save data and all old signed products untouched. N4 CPU/API/
+module/DirectX coverage remains next; GTA gameplay/full translation/AAA120/max
+settings/long-session comfort and complete upload/Play/save integration remain open.
+
+**2026-11-04 — Native Telegram media access through existing HALLOW account; compiler check only.**
+
+Added CloudGaming/gameStream/HallowTelegramMediaAccess.swift under
+JSNOW_TELEGRAM_MEDIA_EXPERIMENT/HALLOW_GAMESTREAM/JSNOW_TDLIB. Narrow actual TDLib
+destination/member-rights inspection, existing joined managed RTMP-call/unique-ID
+checks and bounded opaque segment read. Uses accountEpoch across each operation;
+no second login/client, credential retrieval/rotation, create/join/end/publish,
+local decode or compute-admission claim. PC_HALLOW_UNIFIED_MAIN factory connects
+to the real TelegramDownloadsModel request lane. Shared storage allowlist intact.
+Builder build_hallow_unified_app.py includes the source and optional
+--telegram-media-experiment flag, default off; installed app/customer flow untouched.
+
+Actual adapter/factory/model/range-reader/file-state/export sources and real C
+bridge header type-check on arm64-apple-ios17.0, sole Swift compiler jobs1.
+Receipt ROOT/Reports/local/jsnow-telegram-compute-20261104/media-access-ios-v1/receipt.json;
+source hashes/exact command/diagnostic log retained. No functional test, benchmark,
+decoder, full app build/sign/install, phone operation or live Telegram request.
+Existing incremental state-program Python source remains unexecuted. Publisher,
+call-engine join payload, server-side transformation/state continuity and actual
+AAA game executor remain absent/unestablished; R1 is open. No further local demo
+or performance exercise. All real account/game/save data preserved.
+
+**2026-11-04 — Execution/state source work prioritized; no new tests or measurements.**
+
+Creator explicitly asks to work first on Telegram execution, reusable game state
+and AAA gameplay and stop testing/measuring. Paused local decoder/Apple reruns,
+benchmarks and phone demos. Read current official RTMP/stream interface docs and
+actual pinned TDLib GroupCallManager/td_api sources. Public createVideoChat,
+getVideoChatRtmpUrl,getGroupCallStreams,getGroupCallStreamSegment exist; management
+rights/join requirements apply. RTMP mode supplies a continuous media path without
+depending on large-channel uploaded-video conversion eligibility. It does not
+document game execution, server decoding/re-encoding versus forwarding, reference
+continuity, lossless checkpoint output or target interactive media behavior.
+
+Added original jsnow/Runtime/TelegramMediaStateProgram.py, an experimental
+incremental H.264 instruction emitter. Initial state once; P picture copies
+previous state and injects fresh SET/RESET; two B predictions encode
+S_next=(S_previous OR SET) AND NOT RESET. No sender evaluation of S_next. Fixed
+eight-lane primitive, explicit references/zero computed residual, wrapping frame
+number/POC2, epoch abandonment, Annex-B/length-prefixed access units. No decoder,
+network call, renderer, game simulation, benchmark, executable entrypoint, RTMP
+publisher, app integration or local state reconstruction. New source is unexecuted
+and unvalidated under the current user instruction; never extend the earlier
+finite local clip proof to verify this new continuous program.
+
+Updated existing research plan/single delivery checklist/compute report with
+exact source/interface/state mapping and work-order priority. Transient decoder
+state is not durable save state; authoritative exact checkpoint/commit remains
+unimplemented. R1/R2/AAA120/low phone load/long heat remain unachieved. No builds,
+tests, decoder invocation, performance measurement, phone/account/channel/call
+operation, purchase, third-party host, Serverless or Cocoon. Shared TDLib storage
+adapter allowlist/main HALLOW/account/game/save data unchanged. Next execution
+work must establish actual server processing/state residence and a suitable
+transport before a legitimate AAA runtime backend can be connected. Do not
+substitute more local demos or acknowledge game execution from source alone.
+
+**2026-11-04 — Actual file-encoded two-stage logic works in local FFmpeg; Telegram remains untested.**
+
+Continued the file-first plan with original Scripts/probe_jsnow_media_logic.py:
+minimal bounded CAVLC/SPS/PPS/reference-slice and MP4 writers. Input picture uses
+PCM operand samples only; subsequent pictures use fixed explicit weighted
+bi-prediction, zero residual, no intra/PCM answers and disabled deblocking.
+Frozen T=NOR(A,B),Y=NOR(T,C) prediction program evaluates all eight input triples
+and a different input layout. Actual FFmpeg9.0.2 software decoder on this Mac
+returns exact expected input/intermediate/final luma, zero emitted decode errors,
+for both current128x128/3-picture clips. No game, remote or performance claim.
+
+Canonical artifacts ROOT/Reports/local/jsnow-telegram-compute-20261104/media-logic-v5/:
+all-inputs.mp4=32290bytes;changed-input-layout.mp4=32291bytes;receipt.json plus
+logs/raw samples/exact generator snapshot. Current generator SHA256
+923c6dcb86b7a931466e2899c45b8f3e3cca51be527a01d9b7334c842341e1ec;
+shared prediction-program SHA256 e69e6ab808fb8c355c33e8b535aba8ea85c9a6a3b797f9e01df3577c290a4d9f.
+Nominal30FPS is playback timing, not decoder throughput or game FPS. Native
+Apple HEVC export did not validate (v2/v3/v6generic error); ordinary HEVC control
+export also failed configuration. Decoder versus export-environment cause is not
+isolated. Full independent conformance/portability remains open. Initial low-level
+SPS declarations were too restrictive for the PCM burst/reference motion; current
+candidate declares Main@3.1. Preserve earlier/failing versions, not just v5.
+
+Updated existing research plan/checklist/report/checkpoint; P0.5 is a completed
+local construction component only. R1 remains open. No Telegram contact/upload,
+channel/account action, device install/launch, compiler build, spending, host
+provisioning, parser exploit or access-control bypass. Next independent codec
+validation and normal authorized server-conversion access/provenance; do not
+repeat the unchanged local proof as new progress or adopt it as an AAA executor.
+All HALLOW/account/game/save data and prior evidence preserved.
+
+**2026-11-04 — File-triggered media-computation plan; no bypass or remote execution.**
+
+The creator reconfirms heavy execution stays on Telegram, then requests a file
+that makes Telegram execute the game and says a legitimate path will not work.
+Continue only ordinary authorized processing, not parser exploits, sandbox
+escape, quota evasion or access-control bypass. Investigated a different concrete
+hypothesis: represent Boolean operands as luma0/64 and derive NOR from H.264
+explicit bi-prediction with weights-2/-2, offsets64/64, denominator exponent0.
+Reviewed FFmpeg n7.1 at b08d7969c550a804a59511c7b83f2dd8cc0499b8: clipped
+arithmetic and signed-weight parsing support the algebra in that implementation.
+This does not identify Telegram's decoder or establish a conforming program.
+Telegram documents automatic server video conversion for large channels; access
+for this account/destination remains unknown and is not assumed in Saved Messages.
+
+Added the exact file-first proposal to the existing
+game2/TELEGRAM-CONDITIONAL-COMPUTE-PLAN.md: two dependent NOR stages, original
+inputs rather than encoded answers, reference/DPB/residual/filter constraints,
+two-decoder local conformity check, bounded normally authorized media probe,
+server-generated alternative provenance and explicit live-state/capacity gates.
+Updated the single JSNOW delivery checklist with P0.4 source-review completion,
+not R1 completion, plus compute-plan/report/checkpoint pointers. Public-source
+receipt ROOT/Reports/local/jsnow-telegram-compute-20261104/media-file-source-review-v1.json.
+No media program generated, account/channel access checked, upload performed,
+decoder benchmark, phone operation, new build or game/thermal claim. No paid
+resource, bot, Serverless, Cocoon or additional host introduced. Next compute
+task is the bounded file-construction/conformity experiment; R1 remains open.
+
+Before the file-first steering, shared storage edits were made in
+PCGameRuntime/Core/Networking/TelegramRangeReader.swift, its tests and targeted
+sections of the already-dirty App/TelegramDownloadsModel.swift: cached-prefix
+query before download, separate read lease, and cleanup after failure/cancellation
+without prematurely clearing ownership. Ten focused local Swift tests passed;
+receipt ROOT/Reports/local/jsnow-telegram-vfs-20261104/cache-first-v1/receipt.json.
+Production ARM64 adapter compilation/live TDLib validation is still pending;
+these edits are not claimed as an installed app or complete VFS. The legacy
+TelegramCloudFetchTable direct path is unchanged. Preserve pre-existing model
+accountEpoch/diagnostic edits, all product/account/game/save data and raw evidence.
+
+**2026-11-04 — Single delivery checklist and first completed transport-source task.**
+
+The creator asks for one sequential checklist toward Telegram-backed JSNOW execution, maximum-setting modern AAA120, very light phone hardware use, more than five hours of low heat, RTX5090-exceeding comparison and unchanged customer flow. Created game2/JSNOW-DELIVERY-CHECKLIST.md as the single task tracker, with explicit execution/bulk-compute/CPU/graphics/storage/gameplay/sustained-load/UX/save/comparison gates. A60–70% outcome probability is not evidence-based and is not claimed. Preparation checkboxes do not count as game delivery. R1 remote execution remains the first open gate.
+
+Completed P0.3 by inspecting the actual configured TDLib pin42e6a5259551178d1dab54a22ad96d14bd906e20. Reviewed tracked files match HEAD. Six source findings bound by SHA256 and line references at ROOT/Reports/local/jsnow-telegram-compute-20261104/transport-source-audit-v1.json: user EditMessageQuery normalizes MESSAGE_NOT_MODIFIED into success; SequenceDispatcher retries failed dependencies; Session uses actual same-session outbound RPC IDs; sendCustomRequest is bot-only; public td_api has no invokeAfterMsgs entry; shared HALLOW storage adapter lacks raw/edit entrypoints. These facts make ordinary public Swift calls unsuitable for validating the proposed failure-as-logic gate. A controlled raw observation path would be needed; none implemented/live-tested here. Bulk result composition/writeback also remains unconstructed.
+
+Only checklist/report/research pointers and the generated source-audit receipt written. No product/TDLib library source changes, builds, device/account/message operations, remote computation, resource purchase or new performance measurement. Existing signed products/raw receipts/account/game/save data untouched. Next work follows R1.1/R1.2: exact composable bulk/stateful construction and cost model before large builds. The NAND diagnostic is a bounded candidate-validation step, not an AAA engine or a reason to build millions of message gates. Preserve all prior evidence and do not resume phone-native scaling as the Telegram-only solution.
+
+**2026-11-04 — Reviewed creator's native auto-forward/filter/timer chaining proposal.**
+
+Confirmed genuine server-side channel→discussion auto-forward and pin from official docs. Checked official TDLib ChatManager.cpp3698–3765 at4c6377aa7386c39217878a9a56d581922ad37ca4 (blobf78abb085bf39521dd3cdaf191ff6c4ef3a01693) and channels.setDiscussionGroup roles/errors: source is broadcast; destination is supergroup; a supergroup cannot occupy the source role. This documented feature therefore does not supply the group→next-channel edge needed for the proposed feedback cycle. Automatic-forward filtering by ordinary-member permissions remains unverified; do not assume it works or bypasses restrictions.
+
+Confirmed native recurring schedules: Premium messages automatically re-schedule server-side; allowed production repeats begin86400seconds, Test DC additionally60/300seconds. This is real server repetition, not arbitrary data-dependent state execution or a120Hz clock. History TTL exposes lifetime, not a documented arbitrary post-on-expiry callback. Updated the existing conditional-compute plan and compute report. Public docs/source review only: no live channel/account/permission/schedule/message changes, no code/build/phone/test activity, no purchase or entitlement assumption. No full CPU/GPU/game-execution claim. Next required event-route discovery is an automatic data-dependent edge from discussion output into another stage's source.
+
+**2026-11-04 — AAA scaling assessment for the conditional-message proposal.**
+
+The creator asks for a stronger design and plan, not live implementation. Extended game2/TELEGRAM-CONDITIONAL-COMPUTE-PLAN.md with an explicitly theoretical RPC cost model and bulk-operation research priority. Three-RPC NAND applied just once per1080p pixel at120FPS would require746496000RPCs/s before setup/real shading. This is an illustration of that design, not a platform benchmark or universal renderer lower bound. Official MTProto container documentation confirms grouping does not fuse request semantics.
+
+Candidate improvement: indexed selection over many live operand-tagged records as a bulk predicate. Exact text/conjunction semantics, server-resident result composition, data-dependent bulk writeback, reuse, arithmetic and rendering remain unproved; no arbitrary kernel endpoint is invented. The reviewed API returns search results to the client and dependency wrappers do not provide general result-value substitution. Prioritize a real bulk/composition construction and cost model before expanding NAND into a large gate machine. No credible AAA120 execution architecture is established. No code, message/account action, live test, build or phone operation. All existing app/data/evidence retained; execution/resource/customer-flow constraints unchanged.
+
+**2026-11-04 — Theory-first conditional-message computation proposal.**
+
+At the creator's explicit request for an invention plan before further implementation, investigated documented MTProto conditional behavior. `messages.editMessage` can return MESSAGE_NOT_MODIFIED; `invokeAfterMsgs` suppresses its enclosed operation when a dependency fails. Proposed a fixed three-request NAND primitive over owned fixture messages, with raw remote-error provenance required to exclude TDLib local short circuits. No live execution, code, account/message operation, build or phone test. Exact proposal: game2/TELEGRAM-CONDITIONAL-COMPUTE-PLAN.md, linked from Docs/TELEGRAM-COMPUTE-PLAN.md.
+
+This is an untested inference, not a CPU/GPU replacement or a novel-prior-art claim. Destructive probes, retries, dependencies after errors, composability, reusable memory, bulk operations and rendering are explicit open gates. No credible end-to-end AAA120 solution is established. Preserve Telegram-only execution target, resource constraints, existing code/evidence and account/game/save data. Do not count a successful lookup or single gate as game execution, and do not silently use the phone as the game-state controller. The user's current request is to review the plan first; no live fixture operation was sent.
+
+**2026-11-04 — Execution-location correction; Telegram game runtime remains unestablished.**
+
+After the creator questioned whether Pong runs on phone hardware, the latest discussion restores heavy game execution outside the iPhone through Telegram; the phone supplies media/input. The earlier master permitted on-phone native execution. Preserve its real Pong/Tetris/Metal evidence, but it does not satisfy the restored location requirement. Do not continue the larger-title native iPhone plan as though it resolves that requirement.
+
+Read-only current official interface review: MTProto file transfer stores/retrieves bytes; ordinary Bot API processing uses an owner server; Mini Apps expose client WebViews; custom-method plumbing is not a native game-process launcher. Telegram-hosted Serverless exists in documentation but remains excluded, as does Cocoon. No available authorized Telegram game runtime/allocation/launch/render/encode interface has been established for this project. Review details and primary-source links: Docs/TELEGRAM-COMPUTE-PLAN.md. This is documentation/source evidence, not a new live compute or access check, and not a proof about all future platform extensions.
+
+Updated current compute report/product-flow clarification/game2 decision/checkpoint/progress/M6 plan to prevent execution-location drift. No builds, phone operations, account access, paid resources, new external messages or game execution in this continuation. All product code, signed products, raw receipts, account/game/save data preserved. AAA120/max-settings/long-session thermal/load qualification remains unfinished. The next required dependency is actual supported Telegram-side game compute access; no executable deployment step is currently available within retained constraints.
+
+**2026-11-04 — Native Metal display reaches approximately120reported presentations/s for real Pong.**
+
+Current installed diagnostic20261104132341/PID22795. Preserved native predecessor20261104131836/PID22776 is explicitly creator-confirmed: "Yes—visible, smooth, controls and Exit work". Current Swift UI/Metal presenter/game-runner source is byte-identical to that confirmed native build; the follow-up disables diagnostic PNG generation on the native path. All68prepared ARM64 units reused with exact source/compiler/header/options/object seals. Actual game PE/shaders unchanged. Native presentation uses CAMetalLayer, requested up-to120Hz, admitted sync pacing, actual MTLDrawable presented-time callbacks, GPU-only texture copy, first17GPU hash samples and bounded4096timing ring/aggregate counters.
+
+Current automatic:17992606native/0interpreted instructions,361Draw/Present,360positive shown timestamps,17distinct sampled GPU images,exit0/debugger0/zero live handles. Whole window118.99460presentations/s over3.016943625s including startup;explicit first30submission exclusion yields331shown frames/2.750252417s/119.98899persecond withp99/max8.33417ms. First drawable time0 is excluded and three16.668ms startup gaps remain in evidence; PNG removal did not eliminate them. Separate confirmed native manual run:81868497native,1643Draw/Present,1641positive timestamps/13.67208825s/119.95241persecond,normal exit;two initial unknown/zero-time records retained. Do not describe these as an external photon/latency measurement or a fully hashed sequence of every screen image.
+
+Canonical ROOT/Reports/local/jsnow-m5-20261102/native-presentation-device-receipt-v1.json binds signed products, owned-source snapshots, source/input/native/backend checks, raw automatic/manual presentation samples and human confirmation. Current checker Scripts/check_jsnow_native_presentation.py recomputes all/steady rates and intervals from complete bounded observations, never counts time0 as shown, records exact excluded/unknown sequences. All211old diagnostic file paths retained (220after);mainHALLOW/account/game/save unchanged,noTelegram operation. Earlier M5/CPU/Tetris proofs preserved. No new CPU/compiler changes in this native display step, so prior399runtime/8774FP/reference/24prepared checks retained, not rerun unnecessarily.
+
+This is a short real small-game native-presentation component near120Hz, not AAA maximum-settings/GTA/Wukong120 or long-session heat qualification. General preparation/permitted signed-code delivery/main Play/save hooks remain open. Read JSNOW-M6-STATUS.md and JSNOW-M6-PLAN.md. Next actual larger owned-title compatibility/scaling and workload performance, then sustained heat/latency/customer-flow checks. No repeated manual Pong test is pending; do not substitute the old GTA interpreter or a cloud/serverless path.
+
+**2026-11-04 — M5 real DirectX game plays on iPhone; creator confirms ball, paddle controls and Exit.**
+
+Official in-place diagnostic build20261104130210/PID22740 executes source-built GPL Trainraider/Pong input-v3 (same cbcc1209bf315991afc732b8817a60e122cd970774d4123bf00363bf755bb368 PE, original gameplay/rendering retained).33809instructions prepared as68sealed native units;66verified units reused after fixing an unused-helper compiler warning. Automatic real-game run:856838native/0interpreted instructions,10531APIs,17Draw/Present/unique GPU images,2TLS callbacks,exit0/debugger0,zero live graphics handles. Separate creator-operated run:233330957native/0interpreted,2871109APIs,4683Draw/Present and4680unique GPU hashes over27.072590333seconds,normal exit andzero live handles. Creator explicitly replies "Yes—ball, paddle controls and Exit work". The actual GPU image has been inspected. No second authored Pong game or pre-scripted footage is substituted.
+
+Implemented bounded dynamic BGRA texture mapping over shared Metal buffer memory, DXGI snapshot presentation, real reflected DXBC texture/sampler arguments and resource cleanup; held WM_KEYDOWN/KEYUP and normal close/destroy/quit. Added required native FP/integer/mask/shuffle/shift/multiply operations. Physical x86 SSE reference8774checks and35explicit unsupported stops; prepared Windows operation program24checks plus ARM64 compilation. Current17Windows variants/399sanitizer checks and ARM64 archives pass. Regression builder now compiles independent units with bounded optimization and kills process groups on timeout, after an older monolithic optimization timeout; failed evidence retained. Original Tetris retains all6prior-phone board hashes at4quotas.
+
+Canonical receipt ROOT/Reports/local/jsnow-m5-20261102/directx-game-device-receipt-v1.json; checker Scripts/check_jsnow_directx_game_device.py binds each automatic/manual run to its signed product/input/source snapshot. Human confirmation is separate directx-game-creator-confirmation-v1.json. All211old diagnostic file paths remain (218after); mainHALLOW/game/account/save data unchanged, no Telegram operation. Signed v6 and exact owned sources retained; earlier Tetris products/sources/manual evidence preserved historically, current diagnostic is Pong.
+
+This completes the bounded M5 small DX11 game demo. Current PNG/readback and synchronous GPU completion are diagnostic, Present does not yet implement display-vsync pacing, and computed frame counts are not displayed FPS. AAA maximum settings/120FPS, hours of low heat, arbitrary upload preparation/permitted signed-code delivery/main Play/save hooks remain unfinished. Continue JSNOW-M6-PLAN.md: native Metal presentation with actual displayed timestamps and bounded telemetry, then actual owned-title compatibility scaling. Do not relaunch the old GTA interpreter or change to cloud/serverless as a substitute.
+
+**2026-11-04 — Real DirectX game is now executing on iPhone; graphics initialization succeeds.**
+
+Source-built Trainraider/Pong input-v3 remains SHA256 cbcc1209bf315991afc732b8817a60e122cd970774d4123bf00363bf755bb368. Added an owned Metal swap-chain/dynamic-texture/SRV/sampler bridge and reflected DXBC argument bindings; the actual game's shaders and code are retained. Added held key/down-up and normal close message inputs. Diagnostic official in-place build20261104123448/PID22663 executes1073native/0interpreted instructions and57APIs, creates all12graphics handles, then explicitly stops at CVTSI2SS in paddle initialization. No draw or frame claimed. Updated build20261104124352/PID22674 runs1139native/0interpreted instructions and57APIs, passes the paddle conversion, then stops at TEST AL,imm in the random-device constructor. Both have debugger0before/after. Raw directx-device-auto-v1/v2.json and graphics-v1 under Reports/local/jsnow-m5-20261102. Exact owned-source snapshots retained in each signed build folder.
+
+Bounded scalar/packed arithmetic, integer/float conversions and comparisons now preserve host floating state and guest exception flags under default MXCSR. Physical x86 SSE reference:3654checks; prepared Windows SSE program:24checks and ARM64 cross-compile. Unsupported NaN/denormal/non-default modes remain explicit stops, not guessed results. Evidence directx-floating-emitter-v3/receipt.json. TEST accumulator support is being added from the real next stop. General Win32/DirectX coverage, real Pong rendering/input/exit, AAA120, long heat and general upload/Play/save integration remain unfinished. Main HALLOW/account/games/saves not modified; no Telegram operation. Continue this game, preserving prior creator-confirmed Tetris and all diagnostic documents.
+
+**2026-11-04 checkpoint — Real DirectX game reaches graphics initialization through prepared native JSNOW.**
+
+Source-built GPL-3.0-or-later Trainraider/Pong is pinned at4119c92dd971ba63dfb4035e1db34f3c25515c78. Upstream checkout is unchanged; build copies normalize six MSVC casts/resource encoding and use an original HRESULT diagnostic shim. Gameplay/render logic retained; do not call this an unchanged vendor executable. Input-v3 PE SHA256 cbcc1209bf315991afc732b8817a60e122cd970774d4123bf00363bf755bb368. Source-built real DirectX11 paddle/ball game, no external assets.
+
+Validated resource/load-configuration/TLS metadata, separate Win32/graphics guest address regions and ownership router. Replaced speculative adjacent jump-table scanning with recognized checked bounds (including register-copy TLS prefix); unresolved shapes retain checked target stops. A persistent bounded host decoder and512-instruction native groups/separate translation units keep large C++ builds within this Mac's memory. Per-unit cache verifies source/compiler/header/flags/object hashes. Added byte/word operations, checked register-to-import/backend tail calls, wide CRT startup, bounded module/export/clock services and Unicode windows including procedure replacement during creation and complete destroy callbacks.
+
+Current host result:30903prepared instructions;854native/0interpreted executed instructions,44APIs,2TLS callbacks, then explicit stop at D3D11CreateDeviceAndSwapChain. No fake GPU success, no DirectX game frame or phone run. Seventeen authored Windows variants/399ASan+UBSan checks and ARM64 archives pass; backend ownership plus Win32 memory/clock/window creation/retarget/paint/close/quit controls pass (positive program825native/57APIs). Invalid aligned allocation/realloc reject.23metadata/decoder checks pass. Original Tetris at four quotas retains27886native/423APIs/all6board hashes matching previous physical phone.
+
+Canonical receipt ROOT/Reports/local/jsnow-m5-20261102/directx-startup-receipt-v1.json; checker Scripts/check_jsnow_directx_startup.py. Exact37-file snapshot at directx-startup-verified-sources-v1 preserves this source version before further graphics edits. Raw files retain their execution-host timestamps. No iPhone install/launch or Telegram operation in this step; installed working Tetris remains20261102154240. Main HALLOW/game/account/save data untouched. Continue actual DirectX-to-Metal swap-chain/dynamic-texture/shader bindings for this game. General upload preparation/signed delivery/main Play/save hooks/AAA120/long heat remain unfinished. COMPUTE_REPORT.md is an older audit, not a change back to cloud streaming.
+
+**2026-11-02 — Tail-import return guard tightened; updated game build verified on iPhone.**
+
+Import tail calls now validate the saved return address without prematurely processing callback gates. A deliberately forged return to another prepared instruction boundary stops with ABI status 4 before any service call. All 13 Windows variants / 303 ASan+UBSan checks and ARM64 archives pass at game-runtime-regression-v2. The unchanged original game still produces the same six frames at quotas 1/7/127/8192 (original-game-startup-v9).
+
+Official diagnostic build 20261102154240 / PID 19859 is installed and passes: 27,886 translated instructions, zero interpreted, 423 APIs, exit 0, debugger 0; all six board hashes match host and prior phone. UI/control source is byte-identical to the creator-confirmed build 20261102152815 / PID 19831. Manual play confirmation belongs to that preserved earlier build; no second manual test is claimed. Historical source snapshots and signed products retained. All 209 original diagnostic document paths remain (211 after). Main HALLOW and game/account/save data not modified; no Telegram operation.
+
+Current receipt: ROOT/Reports/local/jsnow-m5-20261102/prepared-game-update-device-receipt.json. The earlier manual-play receipt remains prepared-game-device-receipt.json. Unchanged PE-validator rejection evidence is retained. Current checker: Scripts/check_jsnow_prepared_game_update.py. No AAA/FPS/long-session thermal qualification. Next remains a real DirectX game and the broader compatibility/integration work described below.
+
+**2026-11-02 — Original Windows Tetris plays through prepared native JSNOW on iPhone; creator confirms controls.**
+
+The unchanged GPL Windows Tetris PE (SHA256 6faac22cda218e967a0131c05d5729cce6bd3cd70a8fd3c97aaefe776a27e696) now prepares2010instructions and runs its own startup/game/paint/input code. Added checked PE sections/relocations/TLS, named backend imports, callback continuations across slices, GS/thread state, integer/SIMD operations, relative switch tables and bounded Win32/GDI/CRT services. A real tail-import callback exposed premature callback return processing; repaired without changing the game. Failed compiler/ABI attempts retained. Partial preparation is diagnostic-only and never substitutes interpretation; this game's discovered code has zero unsupported-instruction stops.
+
+Host ASan/UBSan runs the real game at quotas1/7/127/8192 with identical six frames/input results and exit0. Official in-place diagnostic build20261102152815/PID19831 executes27886native/0interpreted instructions,423APIs,2TLS callbacks and six rendered boards exactly matching host hashes. Separate manual session:36012native/1380APIs/11frames over4.50677seconds,exit0/debugger0. Creator explicitly confirms movement, rotation, drops and Exit. First automated run computes six frames rapidly; UIKit may coalesce display updates, so17ms is not a display-FPS claim. Short thermal state0 is not a long-session heat result.
+
+All209existing diagnostic document paths retained (211after); mainHALLOW20261102092528/game/account/save data not modified and no Telegram operation. Final current-source/signature/input/raw verification plus13malformed-PE metadata rejections and279existing runtime regression checks pass. Receipt ROOT/Reports/local/jsnow-m5-20261102/prepared-game-device-receipt.json. Actual host frame PNGs retained. Read game2/JSNOW-M5-STATUS.md and jsnow/Windows/PREPARED-WIN32.md.
+
+This completes an intermediate real GDI game demonstration; M5's planned real DX9/DX11 game, arbitrary upload preparation/permitted signed-code delivery, main-app Play/save hooks, AAA120 and hours of low heat remain unfinished. Bounded service coverage does not imply full Win32/SEH/DLL loading/CRT-TLS termination compatibility. Continue the prepared DirectX game path; preserve this working build/evidence and do not relaunch the old GTA interpreter as a substitute.
+
+**2026-11-02 — Persistent native Windows sessions pass host and physical graphics resumption; M5 in progress.**
+
+PreparedPE owns a private CPU/image/stack and copied backend callbacks in an opaque session. Generated native dispatch resumes at the saved validated instruction boundary. Session quotas replace the cumulative100000-instruction ceiling; old one-shot wrappers retain their limit. Cancellation at instruction boundaries, reentry BUSY and terminal idempotence checked. No interpreter/JIT. Twelve Windows variants/279ASan+UBSan checks and all ARM64 archives pass at ROOT/Reports/local/jsnow-m5-20261102/prepared-sessions-v1. Windows sum loop runs800021native instructions across slices and checks its result.
+
+Official same-identity diagnostic build20261102141929/PID19776 runs the unchanged M4 PE in59slices/58yields (quota127). Native7397/interpreted0/API799, exit0/debugger0, zero live guest handles. All96GPU hashes exactly match previous one-shot output (16distinct). Source/input/archive/signature/raw seals verified; all209diagnostic document paths retained. MainHALLOW20261102092528/games/saves/accounts unchanged; no Telegram operation. Receipt ROOT/Reports/local/jsnow-m5-20261102/prepared-sessions-device-receipt.json. Not120FPS/heat or a real game.
+
+Existing Boxedwine64 bundled Windows Tetris source/binary/GPL2 identified locally; originals retained. Actual input/board/collision/score game,18PEsections/69imports/11libraries; GDI rather than DirectX. Intermediate real Windows game input, not executed on JSNOW and not completion of DX9/DX11indie milestone. Next checked initialization, guest callbacks/messages/timers/input/GDI and CPU coverage. UploadAOT/signeddelivery/mainPlay/savehooks/AAA120/longheat remain unfinished. Read game2/JSNOW-M5-STATUS.md.
+
+**2026-11-02 — M4 prepared Windows D3D11 sample demonstrated on iPhone; M5 begins.**
+
+Phone reconnects. Shader build20261102104018 passes verified persistent reuse and actual GPU pixel checks in fresh PIDs19481/19491, debugger0. Prepared indirect-function build20261102105128 also passes on phone:57native/0interpreted instructions, actual WriteFile output, repeat/input-mutation controls. No obsolete CPU or shader test reruns were substituted for graphics.
+
+New owned ordinary Windows C sample uses D3D11CreateDevice and standard COM calls. PreparedPE adds bounded backend gates, validated normal unwind metadata, padding NOPs,32/64bit CMOV and import tail thunks. Ten host ASan/UBSan variants/120checks and all ARM64 archives pass at prepared-backend-v4. PreparedD3D11.mm supplies bounded real Metal resource/draw/copy/map operations. First phone run exposes unspecified upper stack-slot bits for32bit parameters; bridge now respects declared widths. Original PE remains unchanged across the repair.
+
+Official same-identity diagnostic build20261102130857, PID19582, executes7397native/0interpreted instructions and799API calls, issues96Draw calls, yields16distinct GPU images, passes the Windows program's own per-frame readback checks, exits0 and releases all11guest handles. Debugger0before/after. Signed sources/archive/input/raw seals match; all202original diagnostic document paths retained (209after). Final receipt: ROOT/Reports/local/jsnow-m4-20261102/prepared-d3d11-device-receipt.json. The sample deliberately sleeps33ms per frame;3.83seconds is not120FPS. Creator visual confirmation pending; old screenshotr service is unavailable and no screenshot was captured. MainHALLOW20261102092528/games/saves/account unchanged; no Telegram operation/GTA launch.
+
+M4 sample path is demonstrated; full D3D/Win32, arbitrary upload AOT, signed-code delivery, real-game120 and hours of low heat remain unqualified. Next M5 uses a real small Windows game to drive compatibility, not another authored graphics fixture or the old GTA interpreter. Read game2/JSNOW-M4-STATUS.md and jsnow/Graphics/PREPARED-D3D11.md.
+
+**2026-11-02 — Prepared DXBC shaders render real iPhone GPU pixels; translated function calls extended.**
+
+M4 shader component uses verified existing DXMT/LLVM compiler inputs and a new bounded, checksummed, atomic cache keyed to bytecode/variant/compiler/device/OS. Actual phone diagnostic build20261102103658 prepares VS/PS, reuses exact library bytes, rejects malformed/stage/corrupt-record controls, and renders red/green triangle centers with black corners confirmed by GPU readback. Raw: ROOT/Reports/local/jsnow-m4-20261102/shader-device-first.json. Two offscreen frames are not a prepared Windows process or FPS/gameplay evidence. Updated build20261102104018 adds resource RAII and explicit debugger before/after reporting; signed/ready, not installed. Xcode subsequently lists phone unavailable; owner asked to reconnect/unlock. Fresh-process cache verification and final document-path check remain pending.
+
+Prepared PE now handles nested direct calls, PUSH/POP/RET, and checked register/memory indirect calls to discovered code/import tokens. No guest pointer is invoked as a host function. Actual accumulator result and RBX/R12 preservation are checked; invalid targets/forged returns stop. Eight host ASan/UBSan variants and their ARM64 iOS archives pass at prepared-functions-v3 under jsnow-m3-20261102. Signed indirect-functions diagnostic20261102105128 is ready, not installed. Main HALLOW20261102092528/game/save/account data unchanged; no GTA launch or Telegram operation. M4 still needs the prepared Windows COM/graphics bridge; general upload/Play preparation and real-game120/heat are not complete. See game2/JSNOW-M4-STATUS.md and jsnow/Graphics/PREPARED-SHADERS.md. One build lane/device operator retained.
+
+**2026-11-02 — M3 bounded Windows executable prepared as native ARM64 and demonstrated on iPhone.**
+
+Following the replacement brief, new PreparePE.py consumes an unchanged owned Windows PE, validates its sections/imports and follows reachable instruction boundaries. It emits native control flow using the existing integer emitter. PreparedPE.c supplies checked memory and GetStdHandle/WriteFile/ExitProcess. Generated ARM64 code is linked before official app signing; no decoder/interpreter, runtime JIT, game patch or GTA launch. The UI displays the actual Windows WriteFile output; a stored expected string only validates that output.
+
+Host preparation covers four authored variants (different output plus handle/read-only-pointer failures), repeated fresh contexts, changed-input rejection and unsupported-program rejection under ASan/UBSan. The Mac is Intel, not Apple Silicon. Phone build 20261102102101 updates only the existing local.HaloCubeNode diagnostic in place, preserves every pre-update document path and account rights, and runs without a debugger. Actual output is "JSNOW: hello from Windows x64!" plus CRLF, exit 0, 16 translated instructions, 0 interpreted instructions, 3 Windows service calls; repeat and mutation-rejection controls pass. Source/archive/build/input/evidence hashes match. Evidence: ROOT/Reports/local/jsnow-m3-20261102/prepared-hello-device-receipt.json. Main HALLOW build 20261102092528, original games/saves and Telegram data remain unchanged in this step.
+
+This demonstrates the bounded M3 console component on iPhone. It does not finish general upload-time AOT, the Apple Silicon Mac step, shader preparation, full Win32, real gameplay, 120 FPS or sustained heat. Next extend the prepared compatibility path toward M4 DirectX 11-to-Metal, retaining explicit native/fallback accounting. Do not replace this path with the older GTA interpreter diagnostic or present hello-world as a game. See jsnow/Compiler/PREPARED-PE.md and game2/JSNOW-M3-STATUS.md.
+
+**2026-11-02 — Creator corrects execution order: return to M3 translation before further GTA launches.**
+
+The latest e6d61fbc master brief requires upload-time JSNOW code translation and shader preparation before prepared Play. Codex prematurely resumed an older checked-interpreter/Wine/Metal GTA diagnostic. The creator questions that route; further GTA runs are deferred until the preparation path reaches its game milestone. Resume M3's owned Windows executable translated to ARM64, then M4 graphics, before M6 GTA. Existing compiler blocks/regions are bounded build-time components, not a completed upload preparation pipeline. Do not relabel fallback interpretation as AOT or old game diagnostics as completion of the replacement plan.
+
+Retain actual diagnostic evidence: main build 20261102092528 installed in place; original 3,176 document paths retained. The 240-second guest observation ends by its diagnostic deadline, with 5,175 compositor callbacks, two handled UD2 exceptions and thermal states 0/1. It does not reproduce the old fatal access violation within that window, prove that fault repaired, identify controllable gameplay or qualify 120 FPS/heat. ROOT/Reports/local/jsnow-m3-20261102/startup-observer-device-v1. The trace exposes a 61-character directory mask with two invalid component characters. Corrected NAME_INVALID vs NOT_SUPPORTED in the filesystem; 408 ASan/UBSan cases pass at directory-mask-status-v1. This correction is source-only, not installed or proven to fix GTA. Original game files/protections unchanged. Further device gameplay experiments stop here while M3 preparation resumes.
+
+**2026-11-02 — Main HALLOW official profile renewed without runtime changes; M3 baseline recovered.**
+
+Returning to HALLOW exposed its expired 30 October profile. Official Xcode automatic provisioning renews the same main-app identity, account groups and increased-memory right. A cloned preserved app is re-signed, with every Mach-O section and bundle resource checked unchanged; the provisioning-only target is never installed. Main HALLOW updates in place and launches as build20261102083354, profile valid until 9 November. All 3,176 document paths remain; no game patch, uninstall or credential export. Evidence: ROOT/Reports/local/jsnow-m3-20261102/main-renewal-receipt.json.
+
+M3 continuation reuses existing Windows PE/TLS and owned Windows/Metal process evidence; all raw hashes match. No unchanged fixture was rerun. The earlier 120 presents were a frame count over about 2.025 seconds, not 120 FPS. General upload-time AOT and actual game targets remain unqualified. Read JSNOW-M3-STATUS.md; M2 live receipt remains complete at fixture scope.
+
+
+**2026-11-02 — M2 save core live-demonstrated; Xcode platform restored after cache cleanup.**
+
+Build 20261102082433 updates only the existing native TDLib diagnostic. Exact caption filtering resolves ordinary payload hits in Telegram full-text search; per-game HALLOW-SAVES catalogs prevent unrelated legacy game records from vetoing saves. Local 46 storage + 29 save controls and the arm64 module pass; full normal-scheme app and strict signing pass with current source hashes.
+
+Physical M2 recovers two linked versions of one 24-byte fixture, restores both exactly, reuses an unchanged backup and leaves the original progress unchanged. The Mac compares all three files. A new PID (18616 → 18619) recovers the same catalog digests; eight exact fixture messages are deleted and absence verified. Evidence: ROOT/Reports/local/jsnow-m2-20261102/device-live-v3/receipt.json. Main HALLOW remains 16/build20261029124519; real game saves untouched. M2 core build/test/demo completes at this tiny-fixture scope. M7 runtime hooks and branch UI remain; no gameplay/120 FPS/heat qualification.
+
+Cleanup correction: 95 regenerable caches were removed. The simulator runtime removal recorded below was reversed using official Xcode download after it disrupted scheme destination discovery. The normal-scheme v6 build now succeeds. Final cleanup summary records about 8.5 GiB free after restoration; the earlier 13.87 GiB was intermediate, not the final state. Signed products, sources, account/game/save data and evidence preserved.
+
+Next milestone is M3. Reuse qualified historical Windows work before building anything again.
+
+
+**2026-11-02 — User-requested maximum safe storage cleanup completed; M2 resumes.**
+
+Owner asks remove unwanted storage first, then continue. Inventory/applied receipts
+atReports/local/storage-cleanup-20261102:95regenerable cache directories removed
+(old Xcode intermediates/module/index caches, Chrome web/code/shader caches,
+Homebrew download archives and pip cache). Current M2 derived cache retained.
+Official simctl removes unbooted iOS18.1runtime (8.56GBasset); runtime absence and
+real-device SDK presence verified. Simulator device/app data untouched. Preserved
+source/signed-product fingerprints pass; originals/accounts/game/saves/receipts
+retained. Free space 1.90GiB→13.87GiB;
+reported increase 11.97GiB includes background writes.
+Physical iPhone stillreachable/unlocked. Active updater/unknown caches left alone.
+Continue scoped-save fix:local46storage+28save cases and arm64module PASS at
+jsnow-m2-20261102/native-save-v8; full rebuild/realphone retry next. No gameplay claim.
+
+**2026-11-02 — First physical M2 run stops safely at unrelated catalog history; scoped save namespace implemented.**
+
+Creator reconnects/unlocks; signedM2diagnostic build20261102070929 updates in place
+and launches using existing native authorization. Own test folder contains only
+result.json; error=incompleteHistory occurs during initial all-game discovery,
+before fixture save creation/upload. No actual game saves changed. Raw attempt:
+Reports/local/jsnow-m2-20261102/device-live-v1/first-result.json.
+
+Root cause in source: save versions required all general game catalog history
+without rejections/truncation/conflicts. That lets unrelated legacy entries veto
+save recovery. New save publication/discovery uses HALLOW-SAVES v1 plus per-game
+key prefix and hallow-save-catalog-v1.json; checksum envelope staysv2. Invalid
+records within the target save namespace still block recovery. Old game catalogs
+and payloads preserved; no validator weakened. Focused namespace regressions and
+rebuild in progress atnative-save-v8. Mac disk full again; removed only historical
+project ModuleCache.noindex directories; source/products/receipts/accounts/game
+files retained. No M2 success/120/heat qualification yet.
+
+**2026-11-02 — M2 diagnostic signed/ready; iPhone became unavailable before update.**
+
+Full unsigned M2 app builds atdevice-app-v2. Same internal diagnostic identity
+signed asbuild20261102070929 using Apple's existing registered-device profile;
+strict signature, preserved account groups and included phone verified. Native
+46storage+25save controls and full app source hashes match final current sources.
+Phone list nowunavailable and lock query saysdevice notfound; creator asked to
+reconnect/unlockUSB. NoM2appinstall/cloudsaveoperation yet. A generic-destination
+signing retry succeeds without requiringphoneonline; prior device-destination
+exit70 retained. M1 remains live-demonstrated. ReadyM2nonce/plan/receipts under
+Reports/local/jsnow-m2-20261102/device-live-v1 and summary.json. Resumeinstall,
+firsttest/restart/exactfixturecleanup after reconnect. Usergame/saves/mainapp
+unchanged. Runtime session hooks/realgame120/heat remain unqualified.
+
+**2026-11-02 — Native M2 save core implemented; local/arm64 checks pass, live demo pending.**
+
+New HallowNativeSaves.swift captures explicit runtime save profiles without moving
+originals, reuses verified M1 uploads, links immutable versions by parent, retries
+durable pending uploads, detects branches/missing history and stages verified
+restore to a new home. Save catalogs are excluded from playable-game UI. Local
+ASan46storage+25save cases and arm64iOS module pass at native-save-v7 under
+Reports/local/jsnow-m2-20261102. Corrected /var/private alias bug, explicit Darwin
+time conversion and engineering-check syntax; initial incomplete attempts retained.
+No M2 phone/cloud operation yet. Internal live check/full app build in progress;
+main app/GTA saves protected. Runtime save-session hooks are later integration,
+not installed. See game2/JSNOW-M2-RESULTS.md. No gameplay120/heat qualification.
+
+**2026-11-02 — M1 live native Telegram roundtrip/restart demonstrated; M2 begins.**
+
+Creator confirms developer trust and USB/unlocked phone. Same-identity diagnostic
+build20261102062449 runs with existing native TDLib authorization, no new login,
+bot or credential export. Three own fixed files (38bytes, two payloadparts) upload
+with checksum-first descriptor and v2 catalog, recover and restore byte-perfect.
+Host independently compares actual restored bytes. Fresh app PID reuses38verified
+bytes, fetches0payloadbytes, recovers same catalog; exact four test messages removed
+and absence verified. No original game payload touched or gameplay run. Small live
+fixture plus existing corruption/part-boundary/interruption local cases completes
+M1 demonstration; live100GB/active-transfer-interruption/throughput remain unqualified.
+Mac ENOSPC during report retrieval resolved by removing only regenerable Xcode
+ModuleCache.noindex. Tool copy timeouts and ENOSPC retained as history, final report
+retrieved. Evidence:Reports/local/jsnow-m1-20261102/device-live-v1/receipt.json.
+M2 starts with native versioned save snapshots, account/game binding, durable retry,
+conflict-aware restore and preserving local/newer saves. Older server/bot-based
+save implementation is historical and is not the chosen path. No120/heat claim.
+
+**2026-11-02 — Official signing renewed; diagnostic updated, iOS developer trust pending.**
+
+After the creator showed Xcode Accounts, automatic signing succeeds for the same
+internal local.HaloCubeNode identity, build20261102062449. Strict signature,
+profile/phone/team/account-group validation pass; profile expires9November.
+Existing diagnostic updated in place. MainHALLOW remains16/build20261029124519;
+no uninstall, game-payload or account/session export. First launch is denied by
+iOS with Security/profile-not-explicitly-trusted. Creator asked to Trust/Verify
+Developer App in iPhone Settings. Live native TDLib check has not started and no
+Telegram operation occurred. Resume same nonce after trust; preserve first-run
+receipt before second fresh recovery/fixture-only cleanup. Evidence:
+Reports/local/jsnow-m1-20261102/device-signed-v2 and device-live-v1. M1 remains
+in progress; M2 not started; no gameplay120 or heat qualification.
+
+**2026-11-02 — M1 full diagnostic build ready; live test awaiting official Xcode sign-in.**
+
+Extended existing internal native storage check for checksum-index readback,
+verified exact-byte restore/cache reuse and narrow own-fixture cleanup. Full
+unsigned app builds at Reports/local/jsnow-m1-20261102/device-app-v1; sources match.
+Phone reachable/unlocked; mainHALLOW16/build20261029124519 and diagnostic oldbuild
+20261029053925 inspected read-only. Diagnostic profile expired1November. Official
+same-identity Xcode automatic-signing attempt fails No Accounts/no matching profile.
+Creator asked to sign into existing Xcode Accounts; no password requested. No app
+install/uninstall/launch or Telegram operation. Continue live M1 after sign-in;
+M1 not fully qualified, M2 not started. Retain game/account data and source evidence.
+
+
+**2026-11-02 — M1 verified storage implemented and locally demonstrated.**
+
+Owner confirms existing Swift/SwiftUI + native TDLib. Native uploader now publishes
+per-part/whole-file SHA-256 descriptor before new payloads, validates staged bytes,
+retains descriptor identity across resume and binds it into a version-2 catalog.
+Native recovery verifies the descriptor; explicit verified restore uses bounded
+64 KiB reads, verified chunk reuse and whole-file reconstruction. Legacy v1 wire
+format remains compatible; no old GTA payload is retroactively certified. Pending
+metadata keeps one stable source and cleans it after acknowledgment.
+
+Local Swift ASan storage roundtrip passes, including real range/part boundaries,
+corruption and interruptions. Legacy native/Python vectors pass. Actual changed
+storage/adapter/UI compiles to unsigned arm64 iOS static library; sources match
+final receipts in Reports/local/jsnow-m1-20261102. 100 GB result is metadata only,
+not a payload transfer. Live native TDLib roundtrip remains unqualified: M1 stays
+in progress; M2 not started. No phone/account/credential/game operation or install.
+Master/progress/result documents are in game 2. No AOT/shader preparation, gameplay
+120, phone budget or heat qualification inferred.
+
+
+**2026-11-02 — New JSNOW master plan adopted; existing Swift/TDLib stack confirmed.**
+
+Owner supplies a replacement master brief and explicitly confirms extending the existing Swift/SwiftUI + native TDLib application. Current direction is an on-iPhone PC compatibility runtime with Telegram storage, AOT/shader preparation during upload, original game behavior, maximum settings, 120 FPS and low long-session heat. Earlier Telegram-only compute and remote-streaming directions are superseded by this brief. No AI/bot/neural rendering, protection bypass or iOS security bypass. Preserve app identity and existing accounts, games, saves and evidence. Start M1 by extending existing storage, not recreating completed components. Source audit finds pending-stage hashes are discarded from the final legacy catalog; first descriptor and verified resumable payload restore remain M1 work. Master and progress log: `Reports/local/webkit-memory-20261014/game 2/JSNOW-MASTER-PLAN.md` and `JSNOW-PROGRESS-LOG.md`. No gameplay/performance or preparation-time claim is established.
+
+
+**2026-10-29 — Corrected16384slot runtime passes old GTA failure; next graphics registry cap identified.**
+
+Corrected full source-sealed build signed/installed with existing identity and
+account group, build20261029123030. Actual phone confirms16384slots and5590peak
+reservations, zero shared mapping/slot failures. The4096slot failure is removed.
+Next actual GTA loading demand fills8192graphics handles:7180buffers,806textures,
+18functions,45pipelines at first capacity failure;2784capacity failures in saved
+snapshot. Child dispatches access exception after failures; no playableworld120.
+Early intro25–28compositor callbacks/s, not gameplay FPS. SamePID activation
+resumes a paused session; walltime includespause. Host stops failed loading only
+after saving raw failure/UI/trace, returns normal library; no graceful cleanup
+claim. iPhoneCPU/GPUexecution, thermalenumfair, no heat/phonebudget qualification.
+Evidence:Reports/local/jsnow-20261029/shared-buffer-device-v2/RESULTS.md.
+
+Added opt-in PC_JF_METAL_GAME_HANDLES16384graphics registry, default historical
+profiles unchanged, reference/byte/OSguardsretained. Focused actual bridge mock
+ownership/overflow/cleanup ASan/UBSan contract passes for changed profile;
+game-metal-capacity-v1. Full native app build atgame-resource-app-v1ongoing.
+This increases bounded metadata capacity, not GPU power. No paid/provider/account/
+gamepatch operations. Original signed local app, game/account/save originals
+preserved. Continue realGTA through loading, not componentPASSas120result.
+
+**2026-10-29 — Actual phone confirms shared reservation table exhaustion.**
+
+Stage-instrumented build20261029122321 safely installed/foreground GTA run:
+firstpresent31.4261seconds, ended215.3339seconds,4613UIcallbacks/4615childpresents,
+introonly, thermalmax1fair, child0xc0000005. New telemetry:peak4096reservations,
+limit4096;2048shared failures, all2048slot failures, stage1/no free metadata.
+Reserved1.61GBagainst3.22GBbudget. This confirms slots, not byte admission,
+for this run. Noexceptionbypass or paid/account/gamepatch operation.
+
+Xcode per-file4096define overrode initial global16384flag; first instrumented
+candidate therefore retained4096and is diagnostic only. Corrected native
+per-file/target defines and compiler-check script to expand all response files
+plus final per-file flags in order. Fullcorrected build ongoing at
+Reports/local/jsnow-20261029/shared-buffer-app-v2. RealCPU/direct-backed mixed
+table ASan/UBSan checks cover256/4096/16384slots, transactional overflow, slot
+reuse, bytes, LastError and cleanup; separate byte-budget case enforced.
+Proof:shared-reservations-v3. v1TCI16384timeout/v2fixturemissingdirectoptin
+retained as incomplete; no componentPASS implies gameFPS. Installed app/data
+preserved; nextGTAretry follows corrected build.
+Reports/local/jsnow-20261029/shared-buffer-device-v1/RESULTS.md.
+
+**2026-10-29 — Native candidate installed safely; actual GTA shared-buffer failure isolated.**
+
+Owner resumes real-game work and requests120first. Signed source-sealed native
+candidate with existing valid HALLOW identity/profile; matched bundle ID,
+Telegram Keychain group and memory entitlement, installed over current app
+without uninstall. Original signed local copy retained. Build20261029115356;
+before/after3176Document paths, none missing(metadata only, not byte integrity).
+No paid/provider/account/game-patch operation.
+
+First run backgrounded at39seconds, later activation returned a differentPID;
+not a continuous gameplay result or attributed crash. Freshrun-v2 stayedactive,
+first present30.3176seconds, ended212.8418seconds. Intro pixels only;4582UI
+callbacks/4585native presents, maximum thermal1fair, noOSguard stop. ChildGTA
+returned0xc0000005 after writingNULL atREP MOVSB0x1417f8149, one dispatched
+exception,968shared mapping failures. Parent/harness0meanscleanup, not game
+success.16KBshared mapping failed at1.61GBreserved against3.22GBbudget.
+Old code lacks stage telemetry; table exhaustion is hypothesis, not yet a proven
+phone cause. Implemented separate stage/slot counters and a bounded16384slot
+candidate with byte/aggregate/OSguards retained. Actual next-run work ongoing.
+See Reports/local/jsnow-20261029/native-input-device-v1/RESULTS.md.
+
+Correction: copied CPU profile is byte-identical to prior capture; this candidate
+does not enable its writer. Earlier "fresh profile" wording is unsupported.
+Retained captured loop bytes remain evidence only for that earlier capture.
+New alias-path counter0in this actualrun; no whole-game acceleration attribution.
+Installed update not playable120and no complete phone budget/heat result.
+
+**2026-10-29 — Actual GTA intro run; native copy/input changes built separately.**
+
+Existing installed HALLOW16/build20261024180101 launched with bounded native
+autoplay, no install/re-sign/debugger. PlayGTAV.exe/GTA5.exe ran for240seconds;
+first native present81.8197seconds,4122UI compositor callbacks and4123child
+native-present calls,800x600animated Rockstar intro. No verified playable world/
+menu, exception, memory guard stop or native Metal provider failure. Deadline
+ended diagnostic; worker0 is cleanup, not game completion. Thermal maximum1
+(fair), not a temperature/four-hour result. Whole-app cumulative CPU192.070498s
+lacks start baseline; no utilization% inferred. Actual work ran on the iPhone,
+not Telegram; <=10%/120/max-settings/storage/heat targets unqualified. Same main
+app relaunched normally after saving evidence. See
+Reports/local/hallow-native-resume-20261029/game-run-v1/RESULTS.md and summary.json.
+Do not repeat older CLFLUSH fixes or treat historical faults as current blockers.
+
+Fresh CPU profile selected original copy bytes at0x1432c9a76. Implemented optional
+ordered control-frame-alias iterations and active-code overlap guards, actual
+retired-instruction telemetry and differential verification. control-copy-v3
+local selected-call ratios1.036–1.084x; not whole-game speed. Actual reason each
+profile occurrence falls back is not captured. Optional flag default off.
+
+Implemented native session-owned mutex-protected async key state and USER
+GetAsyncKeyState provider, connected to native UIKit held-key controls. Session
+pause/background/cancel/end releases keys; no old Wine-slot routing. Synchronous
+queue keys, character translation, raw/relative mouse and XInput remain outside
+this change; GTA response unqualified. Focused ASan/UBSan contract plus actual
+arm64 control/bridge/probe builds pass. Updated legacy Swift config with an
+explicit null provider. See jsnow/Runtime/NATIVE-KEYBOARD.md.
+
+Full isolated unsigned iPhone Release candidate compiles/links, copy flag enabled:
+Reports/local/jsnow-20261029/native-input-app-v3/RESULTS.md. New binary SHA
+aed7fc78d79e1baec5829ba8ea34bd9a3a04fdf40314bb117fcbe8d86fd06541; no source
+changes during build. v1/v2 incomplete build receipts retained; v3 reuses isolated
+v1 DerivedData only. Preserved original local executable retains866dd308...99e.
+New candidate not installed or game-tested; original installed app/data protected.
+No provider searches, charge, account creation, external message or game patch.
+
+Owner also supplies Five Star Port reference: inspected developer technical/FAQ/
+performance pages. Described path is a specific WASM-to-C-to-ARM64 native game
+port with Metal/shaders prepared offline, phone execution and Telegram releases.
+No independent120/phone10%/heat proof; public historical repository returns404.
+No IPA/code import/install. Docs/FIVE-STAR-PORT-RESEARCH.md records sources,
+relevance and scope. This reference does not replace the owner's full target.
+
+**2026-10-29 — First-party engine resumed; paid/provider searches withdrawn.**
+
+Owner explicitly answers "Keep no paid resources", then rejects further
+provider/third-party-host searches and asks to build HALLOW's own execution
+software. No cloud account, allocation or charge occurred. Updated authoritative
+scope and withdrew host quote/setup steps. Retain the complete customer flow,
+Telegram originals, modernAAA120/max settings, at most10% phone CPU/GPU and
+low four-hour heat. Existing app/account/game/save data protected; Serverless/
+Cocoon excluded. Native research does not authorize discarding the phone budget
+or relabeling local processing as Telegram execution.
+
+Implemented first-party jsnow connected-region compiler, native ABI, opt-in
+runtime dispatcher and checked two-page read borrowing. Native code follows
+original branches with exact prefix publication and checks every actual read.
+Source-byte/permission, hook, stop, budget, deadline and lifetime guards remain;
+existing copy/search paths keep priority. No guest stores/calls/unsupported
+instructions are admitted. Experimental default stays off; no phone/app/game/
+Telegram operation. Candidate arm64 iOS18 CPU archive built, not app-linked.
+
+Final connected-regions-v4: 4,480 changed-contract differential cases and24
+guards with actual reference CPU/ASan/UBSan;56,166instructions through the new
+adapter path. Two captured runtime entry paths show local release medians
+6290.75→3788.25ns and6054.50→3538.75ns per call (1.6606×/1.7109×), six alternating
+trials with equal state reset/public-run work. This is not phone/game FPS.
+Initial tiny register-only fusion was slower and was not promoted. Initial
+memory benchmark state-reset defect fixed; incomplete receipt retained.
+
+Captured bytes match retained7October GTA-startup profiles. They do not match
+the static original GTA5.exe at those PE offsets (source SHA e5db0e8a...9de3f7);
+no cause inferred or static-image identity claimed. Live byte identity remains
+mandatory. Samples' conservative lower bounds are2/3, not hot-code time
+attribution. No complete GTA execution,120FPS,10% phone budget, zero game storage
+or four-hour heat result. See jsnow/Compiler/REGIONS.md and
+Reports/local/jsnow-20261029/connected-regions-v4/RESULTS.md. Focused verification
+covers the changed contract; no earlier component suite sweep was repeated.
+
+**2026-10-29 — Owner delegates CPU/GPU execution location; real gameplay prioritized.**
+
+After explicit online HALLOW-worker/Telegram-storage/iPhone-media proposal,
+owner replies "thats ok , whater ever you do with gpu / cpu ... i need what is
+asked for the user work flow , game results" and requests completion today,
+without further component-test sweeps. Latest execution location is delegated;
+earlier Telegram-only condition is superseded. Preserve install/connect once/
+upload/icon/Play, actualAAA120/max settings, at most10% phoneCPU/GPU and low heat
+over four-hour sessions, all currently unqualified. Preserve installedHALLOW,
+account/game/saves. Serverless/Cocoon remain excluded. No further synthetic or
+component controls run in this continuation; existing gameplay path retained.
+
+Read-only resource inventory: MacBookAir8,1, Intel1.6GHz two-core i5,8GBRAM,
+UHD617,8.3GiB free disk. No configured worker found in checked standard HALLOW
+config paths; noSSHconfig/cloudproviderCLI or CrossOver/Wine executable inPATH.
+This is not an exhaustive inventory of all external accounts. No GPU worker
+was supplied or configured. AirGPU publicly advertises L40S fromUSD1.20/hour
+plus storage/tax; public rate is not a selected regional quote or120FPS proof.
+Earlier no-paid-resources restriction remains; asked whether a paid option may
+now be quoted before any charge. No account/provisioning/funding/phone/game
+operation occurred. Updated active scope to prevent further architecture churn.
+
+**2026-10-29 — Supplied Telegram Cloud Executor tested; claims not implemented.**
+
+Read attachment90408270-caa3-461b-89b7-a69f3e5089b3. Isolated actual encoder/
+executor classes without constructing Telethon or running handlers/main. Flags
+and loaded memory changes produce identical packets. Alleged encoder copies
+first512raw pixels bytes behind a NAL header; actual unchanged HALLOW H264
+adapter ASan/UBSan probe rejects its517byte stream (no SPS/PPS, decoder not
+reached). Handler AST has0reads of generated packet/no frame transmission.
+Exact Swift snippet fails real arm64 iOS17/iPhoneOS18.1 typecheck: frame-range
+argument labels and nonexistent controller.window. Existing sources/attachment
+hashes unchanged; one sequential build lane checked/released. No game, phone,
+Telegram account/API/message, credential, cloud or payment operation.
+
+No WASM/Wine/PC execution or Telegram deployment facility is implemented in
+the attachment. Local dict/bytearray names do not change execution location.
+Retain existing native media source and Telegram-only scope; this attachment
+does not close the executor/game120/phone10%/thermal gap. Harness and exact
+source-bound receipts at ROOT/Reports/local/hallow-supplied-executor-20261029/
+RESULTS.md. No external-host approval inferred.
+
+**2026-10-29 — Supplied PC-host design is reference only; Telegram-only scope retained.**
+
+Owner supplied a Python bot/Windows host/NVENC/iOS streaming concept, then
+explicitly answered: "Reference only; keep Telegram-only execution". No
+external-host approval inferred and no deployment/phone/account operation made.
+Read-only comparison finds existing native player already requires/confirms
+hardware H264 decoding and uses AVSampleBufferDisplayLayer with bounded queues.
+Pasted HEVC output is not directly compatible with that H264 receiver. The
+proposed host executable is unspecified and NVENC code is pseudocode; it does
+not provide Telegram execution. Hardware decode does not establish zero heat,
+at most10% CPU/GPU or120distinct live gameFPS. Preserve current architecture
+decision and original app/data. This reference does not close the executor gap.
+
+**2026-10-29 — Live arithmetic-as-files experiment completed; executor still absent.**
+
+User asks to encode calculations as files/messages. Implemented a262144byte
+byte-add/carry table, exhaustive131072 independent bit-adder checks,268local
+u32 cases/10invalid controls and corruption detection. Using existing read-only
+authorization in RAM, uploaded exactly one temporary document to OWN Saved
+Messages, full-byte verified it, then measured20correct liveu32 results.
+67actual arithmetic file RPCs/274432responsebytes. Sequential median1412.06ms;
+prefetch/deduplicated median382.67ms; four feedback steps1474.94ms. Prefetch
+explicitly handles both carry alternatives, avoiding a false mandatory-serial
+claim.130independent receipt/sample/source checks PASS.
+
+Exactly one verified test message removed/confirmed absent; originalsession/
+config/inventory/source hashes unchanged,0gamebytes read/0original messages
+changed. No phone/build/provider/bot/Serverless/Cocoon operation. This proves
+finite answer retrieval only: table generation and runtime addressing/carry/
+assembly are local; Telegram returns stored bytes. No CPU/GPU executor/game120/
+phone10%/endurance result. Naive64EiB table scaling is representation-specific,
+not a universal storage lower bound. Research/source/raw evidence at
+ROOT/Reports/local/hallow-telegram-lookup-20261029/RESULTS.md. Current Telegram-only
+requirement retained; do not relabel this proof as full game execution.
+
+**2026-10-29 — Latest owner correction restores Telegram-only execution.**
+
+Owner explicitly rejects AirGPU/external game hosts and requires Telegram game
+execution/storage with at most10% iPhone hardware use for media/control. This
+revokes the earlier delegated external-host approval below. Provider account/
+quote request withdrawn; no sign-in, allocation, deployment or charge occurred.
+Serverless/Cocoon remain excluded. Updated active product/checkpoint/experiment
+and host-source instructions; retained source fixes and historical raw receipts.
+
+Re-read original evidence: engine-storage-results.json executedOnTelegram=false;
+research-target.json measuredSpeedup=null/status research target, not achieved;
+execution-results.json explicitly LOCAL GTA DXBC shader execution only. These
+do not establish a full game or Telegram GPU. Current official Bot API describes
+code on the developer's server; game API describes browser execution. No new
+authorized Telegram PC executor was identified. Telegram execution, realAAA120,
+phone10% and endurance remain unachieved. No code/build/phone/account/game
+operation was performed for this scope correction. Installed HALLOW and data
+remain protected. Do not reopen provider setup or unchanged waitlist checks.
+
+**2026-10-29 — First host sources prepared; fresh bootstrap defects fixed.**
+
+Applied the approved off-phone host architecture and kept below10% phone CPU/GPU
+as a measured target. Fresh Windows bootstrap now refuses existing install/user/
+startup-task takeover, never resets a preexisting player password, restores the
+working directory around the actual certificate CLI, writes no-BOM UTF8 TOML
+and derives the Sunshine SHA256 pin from its actual public certificate.
+16 final local PowerShell/helper controls PASS, including real relocated Python
+certificate CLI and identity preservation; Windows account/service/GPU APIs and
+the full installer NOT_RUN. Official PowerShell7.6.9 asset digest verified.
+33-file/88659byte host source ZIP passes independent readback; no credentials,
+session data, private keys, game payload or phone installer included.
+
+Candidate nearby AirGPU L40S quote/account required; opened provider dashboard.
+No matching provisioning connector in searched catalog; Chrome blocks scripted
+dashboard reads and its setting was preserved. Asked owner for operator sign-in
+and actual machine quote without funding/starting anything. No cloud account,
+allocation, charge or real GTA/phone budget/thermal result exists. No phone,
+Telegram account, original game or installed HALLOW operation in this work.
+Evidence ROOT/Reports/local/hallow-host-prep-20261029/{RESULTS.md,summary.json}.
+
+**2026-10-29 — Owner approves HALLOW-operated game execution.**
+
+After the concrete Telegram-storage/HALLOW-host/iPhone-media proposal, the owner
+agrees: "ok agreed ... iam ok with any decision", prioritizing modern AAA120,
+low long-session heat and the full install/login/upload/icon/Play workflow.
+Latest reminder emphasizes below10% iPhone CPU/GPU. Retain approved off-phone
+execution and accurately distinguish the HALLOW host from Telegram storage.
+The earlier exclusive-Telegram execution restriction is superseded; Serverless
+and Cocoon exclusions, account/game preservation and protected HALLOW remain.
+Product/active-decision/checkpoint docs updated. No cloud account/GPU allocation
+is configured; no charge or real-game/phone-budget/thermal qualification exists.
+Prepare a concrete provider/configuration/quote before a spending-cap decision;
+do not ask again whether external game execution is allowed.
+
+**2026-10-29 — GTA launcher handoff and PID-bound capture implemented.**
+
+Continued the actual game-launch path after the owner reprioritized GTA/AAA.
+The old runner began capture immediately after PlayGTAV and used launcher life
+as game life. Native Windows now waits for a new process at the prepared GTA5
+image path, binds creation FILETIME and retains a read-only process handle.
+Startup deadline is separate from the observation interval; launcher handoff
+does not end that interval. PresentMon targets the observed PID with a unique
+trace name. Timeout, capture failure and no matching presentation rows return
+non-success; cleanup only stops its own measurement child. Linux/Wine game life
+stays unknown. The Telegram job forwards the startup limit and observation data.
+
+34 local controls PASS (23 launcher/presentation + 11 job/lock); current six
+source/target hashes and two log hashes reverified after interruption. This
+does not execute native Windows APIs or GTA. Receipt and limitations at
+ROOT/Reports/local/hallow-gta-handoff-20261029/{RESULTS.md,controls-v1/receipt.json}.
+No phone/account/game operation, deployment, resource allocation or charge.
+User's full workflow and exclusive-Telegram execution requirement retained.
+E0 executor unresolved; no real GTA/AAA120, phone budget or endurance result.
+
+**2026-10-29 — Foreground folder uploader implemented and native phone/cloud proof passes.**
+
+New HallowNativeUpload replaces dependence on the legacy local-runtime uploader
+in the streaming candidate: descriptor/no-follow source reads, bounded128MiB
+part/64KiB buffer, distinct per-part paths, durable account/epoch-bound resume,
+preflight native-v1 capacity, final source scan and commit/server readback last.
+Source originals/cloud parts are not deleted by Forget; owner required for local
+progress removal, unknown stage contents retained. New HallowUploadView picker,
+confirmed-byte progress and pause/resume integrated into unified HALLOW. Library
+completion invalidates older refresh work so a new committed row survives.
+
+28Swift ASan controls PASS; full model/account/library/handoff/Play/Exit plus11
+localHTTPS PASS including stale-refresh race. Final main app-v3 unsigned Release
+PASS build20261029054229UTC; isolated phone-app-v2 PASS. Native TDLib actual phone
+check resumes first incomplete job after saved-chat initialization/stage-identity
+fixes:3fixture files/2payload documents/38bytes, catalog acknowledgement and fresh
+recovery PASS. Independently read exact38bytes+catalog (718total bytes) over own
+existing in-memory MTProto authorization; removed only3validated test messages,
+0remaining. No original GTA payload downloaded/modified or re-uploaded. Fresh
+native read-only relaunch recovers only originalGTA digest7165fef...fd21f5c,
+199files/202parts/48,861,697,255declaredbytes. Original session/config/manifest
+unchanged. All163previous diagnostic Documents paths retained, not full backup.
+
+Existing local.HaloCubeNode diagnostic updated IN PLACE as HALLOW Test,
+build20261029053925UTC, valid existing profile/session reused, no supplied login
+input or QR approval. ProtectedHALLOWv16/build20261024180101 unchanged, no main
+install/re-sign/launch/container operation. No bot contact, spend/new hardware,
+Serverless/Cocoon retry or external-compute substitution. Independent verifier
+checks98current source/dependency hashes. Old incomplete receipts preserved.
+Evidence ROOT/Reports/local/hallow-native-upload-20261029/{RESULTS.md,summary.json}.
+
+This qualifies the upload/storage component, not complete E1/shipping. Main
+candidate unsigned/not installed; physical main-account reuse/file-provider
+picker/large uploads/resource accounting remain unqualified. E0Telegram executor
+unresolved/preGameReadyfalse, no game executed/120FPS/phone10%/five-hour result.
+
+**2026-10-29 — Existing-account HALLOW streaming candidate qualified unsigned.**
+
+Resumed interrupted integration after historical-handover review. Final
+model-v5 PASS: existing request-lane/cache-root controls, rapid account-epoch
+switch/auth loss/cancellation/method guards, library/handoff/Play/Exit and11
+actual localHTTPS controls. Actual existing GTA metadata199files/202parts/
+48,861,697,255declaredbytes accepted unchanged;0game payload read. Diagnostic
+Swift typecheck passes; single-module unoptimized model build completes after
+earlier per-file compile timeouts. Failure-stage recording added; old incomplete
+receipts retained. Actual app-v3 Release independently PASS unsigned, build
+20261028191333UTC. Separate project excludes40 legacy App/Phase3 source entries;
+same native account code, shared library/media/control/ordered Exit, no isolated
+TDLibClient or local-game AppModel initialization. Requests720p120 only, not FPS
+evidence. Original project/Info/account-access-group input preserved.
+
+Independent candidate/source inspection PASS,78current source/dependency hashes;
+prior18ASan ordering controls/10000simulated completions reused only after four
+unchanged source-hash checks. Device paired/available; read-only app metadata
+confirms protectedHALLOWv16/build20261024180101. No install/re-sign/launch/container
+operation, account/cloud request, game/save mutation, spend/new hardware or
+Serverless/Cocoon retry. Current candidate unsigned/not installed; physical
+main-account reuse, new-upload UI and signing remain unqualified. E0Telegram
+executor unresolved, preGameReadyfalse; no actualgame120/phone10%/thermal claim.
+Evidence ROOT/Reports/local/hallow-unified-play-20261028/{RESULTS.md,summary.json}.
+
+**2026-10-29 — Historical Claude rendering handover reviewed before continuation.**
+
+Read all485 lines of the new a6efdab1 attachment. Recomputed600 original iPhone
+GPU sample medians and checked all6 Cube-Node MP4 hashes/sizes:125163bytes,
+101positions,160px faces. Existing Phase2 baseline agrees; no new device,
+render/network/build/account operation. Cube-Node is a prerecorded static-scene
+research asset with scripted pose/car timeline, not a Telegram PC executor or
+actual GTA120 result. Its1080p/60FPS driving bandwidth remains extrapolated;
+relative shader time does not establish whole-phone10% or zero compositor work.
+Do not repeat completed historical player phases as new progress. Review:
+game2/CLAUDE-HANDOVER-REVIEW-20261029.md; source-hashed verification receipt:
+Reports/local/hallow-handover-review-20261029/verification.json.
+
+Interrupted unified integration has historical model-v2 PASS and unsigned
+app-v2 PASS, before latest account-epoch refinements. Model-v3/model-v4 are
+INCOMPLETE; app-v3 and final verifier have not run. Corrected its draft RESULTS
+which had anticipated those final passes. No build process remained active.
+Latest sources await qualification, protected installed HALLOW untouched,
+E0 Telegram execution unresolved and preGameReady false. No spend/new hardware,
+Serverless/Cocoon retry or alternative execution substitution authorized.
+
+**2026-10-28 — Native playback ordering and decode retirement repaired.**
+
+Execution review of current public Telegram API/game/local-Bot-API interfaces
+identified no authorized persistent Telegram PC allocation; no access/waitlist
+retry or account operation. Continued with a concrete native playback defect:
+unconditional callback-arrival replacement could display an older picture,
+and independent counter decrements had no identity to prevent double retirement.
+
+New HallowStreamFrameOrder tracks two pending metadata records/one ready identity,
+orders by capture PTS with monotonic-token ties, supports host-number wrap and
+different decode/presentation order. Per-frame opaque tokens retire callbacks
+once. Decoder/stop epochs reject old output; final player rechecks keyframe
+recovery after sample creation and epoch under lock before renderer enqueue.
+No pixel copy/game asset/disk history added by the ordering helper. Metrics
+remain local decoder/enqueue observations, not game FPS or photons.
+
+18 Swift ASan controls PASS, including 10,000 simulated access-unit completions
+with zero ordering mismatch and arrival-order negative oracle. Final native
+callback/codec C ASan+UBSan, two expected RTSP503 loopback failures, and iOS player
+link PASS in session-v3; final full unsigned app-v3 PASS. Final summary checks
+matching current source/dependency hashes. All builds sequential,
+jobs/threads2. Regression link source list repaired for existing CPU/format
+helpers as well as new ordering source; isolated generator registers new helper.
+
+Evidence ROOT/Reports/local/hallow-frame-order-20261028/RESULTS.md. E5/E6 advance,
+not full qualification; E0 UNRESOLVED_EXTERNAL, preGameReady false. No game run,
+actual120/phone10%/thermal claim. No phone install/launch/account/game-data action,
+cloud write, external compute substitution/message/deployment/spend/hardware.
+Last physical catalog build remains installed separately; new player not deployed.
+
+**2026-10-28 — Live Telegram catalog and physical native recovery pass.**
+
+Published one 33,308-byte commit for the existing GTA inventory to own Saved
+Messages; exact server readback confirmed. Separate fresh MTProto recovery
+verified all 202 part references for 199 files / 48,861,697,255 declared bytes.
+Zero game-payload bytes uploaded/downloaded. Initial FloodWait receipts remain
+incomplete; successful recovery honored the retry deadline and request pacing.
+Original session/config/inventory unchanged. Shared native customer route uses
+TDLib; engineering MTProto transport does not replace onboarding.
+
+Actual iPhone 17 Pro Max native TDLib recovery PASS, then restart without second
+login PASS. Catalog digest agrees with independent phone document readback.
+Fresh own diagnostic authorization used official QR login through existing own
+Mac session, restricted by app/build/API/run nonce and short token age; verified
+returned authorization. No phone code/password/session-key export or logging.
+Ready state removed the private QR link. Ordinary customer phone login unchanged.
+
+Signed existing Cube diagnostic updated in place as HALLOW Test,
+local.HaloCubeNode build 20261028165221; no uninstall. All 162 old Documents
+paths retained, not a byte-for-byte or full-container backup. Original signed
+Cube restore bundle retained privately; CoreDevice copy timeouts preserved.
+Protected HALLOW local.PCGameRuntime v16/build20261024180101 app metadata unchanged;
+no replacement/re-sign/uninstall or account-container use. New diagnostic kept
+its own fresh Telegram session. Existing valid Cube profile resolved this test's
+free-app slot/signing constraint; no new-identity/App Store claim.
+
+98 service tests PASS, final native model/11 HTTPS controls PASS, complete iOS
+phone-app-v2 build PASS; verify_evidence.py checks 85 source/dependency hashes,
+native/live/relaunch digests and preservation metadata. Evidence:
+ROOT/Reports/local/hallow-live-catalog-20261028/{RESULTS.md,summary.json}.
+Private signed apps/profiles/session/binding/inventory/auth files stay local.
+
+E1/E7 advanced, not fully closed: clean new-identity install, unified shipping,
+real service route and resource/media/endurance remain. E0 Telegram PC executor
+still UNRESOLVED_EXTERNAL; preGameReady false, no game launch/GTA120/phone10%/
+thermal claim. No external compute substitution, spend, extra hardware,
+Serverless/Cocoon retry or external proposal. Lanes released after test.
+
+**2026-10-28 — Recoverable Saved Messages catalog implemented.**
+
+Shared Swift/Python canonical native-v1 commit codecs, account/exact-reference
+binding, complete-only publication with final server/body acknowledgement,
+idempotent retries, bounded discovery/source checks, conflict rejection and
+metadata-only reads. Fresh TDLib login initializes/validates its own Saved
+Messages private chat before searches. Original TelegramGameStore upload source
+now commits before clearing the resumable job; isolated library recovers icons
+before service linking and keeps Play gated on actual execution availability.
+Existing source fingerprint/handoff preserved; no silent v2/hash-field stripping.
+
+88service tests PASS, including15Python catalog tests;15native protocol controls,
+4cross-language byte vectors and full model/coordinator/handoff/11localHTTPS
+regressions PASS. Actual legacy GTA metadata199files/202parts/48,861,697,255bytes
+accepted offline into33308catalog bytes;0game bytes read, input80b294bd unchanged.
+Complete unsigned isolated iOSapp-v2 and original-uploader native-app-v4 PASS
+with final shared helper; no install/signing. Shared source registered in3projects
+and producer generators. Original project had omitted existing Arena/Phase3
+source references; restored them without changing signing/identity settings.
+Raw receipts and qualification bounds: ROOT/Reports/local/hallow-catalog-20261028/.
+
+No live catalog publish, phone operation/install/signing, account/game/save
+mutation, deployment, external message, spend or added hardware. Protected
+HALLOW and prior rendering evidence remain intact. Fresh physical-install E1
+qualification/unified shipping integration remain partial; E0execution access
+unresolved, no GTA120/phone10%/heat claim. Constraints unchanged. Historical
+incomplete invocations/build receipts preserved; builds sequential, jobs2.
+
+**2026-10-28 — First rendering-reuse implementation and actual GPU proof.**
+
+Owner resumes experiments with the phone connected. Confirmed the paired iPhone
+17ProMax available; protected installed HALLOW/account/game/save state unchanged.
+Implemented CloudGaming/renderReuse portable C++17 dependency/state reuse core,
+sanitizer controls, actual Mac Metal adapter and source-bound sequential runner.
+Explicit authored dependencies only: no automatic PC/D3D interception or game
+runtime claimed. Whole backing/alias invalidation, exact keys, conservative
+side-effect/alias bypass, completion validation, LRU/bounds and padded allocation
+charges. AppKit/enumerated-device initialization fixed Metal access; corrected
+a reserved shader parameter. Preserve incomplete early receipts, not success.
+
+24ASan+UBSan controls PASS. Independent2500-step mutation sequence compares
+640000bytes with0mismatches (2041hits/340misses/119bypasses). Actual IntelUHD617
+96paired changing final images:88473600bytes compared exactly,0valid-path
+mismatches. Actual missing-write negative control detects688354differentbytes;
+broad invalidation repairs exactly. Input mutations use an alias backing.
+
+Copy-restoration proof reduced means but one p95regressed; implemented resident
+binding with3preallocated textures/2cache entries and live leases. Final
+resident-v2 runs3paired480-frame-per-mode trials, alternating order. GPU service
+reduction67.09–75.75%, total synchronous wall mean57.08–68.55%; p95/p99wall lower
+in all3. Raw GPU/wall samples retained and producer summaries independently
+recomputed inPython. Final GPU pool2961408bytes, cache-entry charge1974272bytes
+at end. Timings exclude startup pool/compile, game CPU, encoding/network/phone.
+
+Evidence ROOT/Reports/local/hallow-render-reuse-20261028/{RESULTS.md,summary.json,
+resident-v2/receipt.json}; runner Scripts/test_hallow_render_reuse.py. Only one
+build at a time, lane markers released; no app install, account/network mutation,
+deployment, spend, Serverless/Cocoon retry or other message. This is restricted
+local O1-component progress, not full O1/PC coverage, Telegram execution, real
+GTA120, phone10%/heat or100xGPU qualification. E0still unresolved; requirements
+unchanged. Package source+raw evidence separately from original game archives.
+
+**2026-10-28 — Consolidated research and final pre-game experiment plan.**
+
+Owner requests another research pass combining the latest pasted handover and
+all pending issues into one plan before real-game testing/execution. Read the
+new 55ed2be0 attachment, retained source-bound implementation/bundle evidence,
+and supplemented the prior26-source review with12additional primary references
+(38unique source URLs in the combined ledger). No performance experiment run.
+
+Canonical next-experiment entry point: game2/HALLOW-FINAL-EXPERIMENT-PLAN.md.
+Maps25issues, including all historicalP0–P12, to15gates: eight pre-game readiness
+gates, optional exact-reuse correctness, then actual GTA baseline/trace, net
+savings, live120, five-hour endurance, per-title/capacity and shipping. Static
+coverage/dependency validator passes; this is not experimental qualification.
+Corrected the circular earlier ordering: the first bypassed GTA run supplies
+its trace after readiness; no preexisting GTA trace is assumed available.
+
+New inspected code gap: TelegramGameStore's upload path writes its manifest
+locally; cloud catalog commit/fresh-install recovery is not supplied by the
+service handoff hook alone. Plan specifies versioned complete commits and exact
+legacy migration/handoff, without re-uploading current202parts or exporting user
+credentials. Other focused additions: D3D discard/deferred/query invalidation,
+GPU timestamp validity, Apple renderer drop/delay metrics, correct host/client
+frame correlation, explicit resource/thermal metrics and incomplete-data states.
+
+Telegram-only execution, no added hardware/spend, Serverless/Cocoon exclusions
+and protected HALLOW identity remain unchanged. No authorized Telegram PC-game
+allocation identified: E0UNRESOLVED_EXTERNAL, preGameReadyfalse, GTA120/phone10%/
+physical heat/latency unqualified. Rendering reuse is a proposed optimization,
+not compute allocation, patent novelty or a100xGPU result. Gate experiments
+remain future work; no app/game/account/device/build/deployment/message/payment
+operation in this planning task. Receipt/source ledger/issue register/static
+validator under ROOT/Reports/local/hallow-final-plan-20261028/.
+
+**2026-10-28 — Research: automatic dependency-checked rendering reuse proposal.**
+
+Owner requests deep research across blockers and an inventive experiment.
+Reviewed26primary sources spanning Telegram/framework APIs, render caching/
+incremental computation, speculation,2026neural renderers, compatibility,
+hardware media, encryption and distribution. Inspected relevant limitations/
+evaluation in Rendering Elimination, FastAtlas and Outatime. Close prior art
+prevents a first-in-world novelty claim; no patentability claim is made.
+
+Proposal game2/HALLOW-RESEARCH-20261028.md: automatically infer conservative
+dependencies in a PC graphics layer; skip unchanged safe computations, retain
+correct live execution on misses, keep hot state on executor and immutable
+artifacts in Telegram. Optional learned cost selector never decides correctness.
+Not implemented or adopted as a replacement architecture. No available Telegram
+PC executor identified under current no-Serverless/no-added-hardware/no-spend
+scope. No available real GTA trace supplied. Candidate needs those prerequisites;
+it does not solve allocation or qualify original-game CPU/GPU execution.
+
+Six proposed gates cover provenance, continuous real-game trace, zero eligible
+output mismatches,>=25%net GPU-service-time reduction, actual live120 and phone
+endurance. Distinguish throughput8.333ms frame interval from end-to-end latency.
+Reuse speed model is explicitly hypothetical, not measured FPS/FLOPS/RTX100x.
+All blockers mapped, including exact runtime/geometry, saves/audio/control/
+security, phone budget/heat, per-title support, capacity and shipping SDK/rights.
+Source ledger/what-if model ROOT/Reports/local/hallow-research-20261028/.
+
+Public research/docs only; no app code, build, game/account/device operation,
+new waitlist/Cocoon check, message, deployment, purchase or background work.
+Requirements unchanged; novel full solution and GTA120 remain unachieved.
+
+**2026-10-28 — Exact Saved Messages release loader implemented and tested.**
+
+New hallow_cloud/saved_upload.py and Scripts/restore_hallow_saved_game.py bind
+account/native inventory/exact messages before writes and reuse shared Preparer
+for paths/offsets, bounded streaming, disk/source hashes, resume and corruption
+repair. Reject unowned workspaces, other inventories, symbolic/hard links.
+No forwarding/deletion/login or game execution. Release fetcher delegates to
+this repository entry point; default offline plan, explicit restore flag only.
+Legacy unhashed inventories explicitly use first-download anchoring. Corrected
+release HANDOVER's stale external-host direction to current Telegram-only scope.
+
+All73service tests pass in8.250s, including12new adapter/integrity/CLI controls.
+Small inert Telegram doubles plus actual Store/Preparer/filesystem; no new game
+or phone claim. Actual native GTA manifest accepted offline199files/202parts/
+48,861,697,255bytes; metadata hash80b294bd unchanged. Live adapter metadata check
+also PASS all202 exact references/captions/sizes with same authorized account,
+batched<=100 IDs. Existing session opened read-only; auth copied to MemorySession
+in RAM, no credential file/export. Original session+manifest hashes unchanged.
+No game payload, mutation/message or full restore performed. Source-bound
+receipt, tests log, actual plan and live-metadata.json under ROOT/Reports/local/
+hallow-saved-restore-20261028/. No installed app/account/game/save edits,
+build/phone lane, deployment, spend or background task.
+Original/review archives unchanged; new working-tree source has separate results.
+Telegram-only execution, no additional hardware/spend and Serverless exclusion
+remain unchanged. Execution/game120/phone10%/thermal acceptance still unresolved.
+
+**2026-10-28 — Full f333d1dd bundle adds historical benchmark evidence.**
+
+Inspected Downloads/bundle-f333d1dd-full.zip read-only: 3,454,663 bytes,
+123 entries, 16 notebooks, SHA256
+b61bff4477e250ada68a2e6867f990794a62ab6820b6abf9886aec6ca8dcd7b6.
+Latest nested release byte-identical to previously imported archive d346cca0;
+older release only changes HANDOVER.md. Keep corrected project/code/receipts.
+
+New raw notebook records substantiate historical 596/600 (99.33%) loss delivery,
+103 repaired fragments, zero decode errors, plus software runs configured120
+with360/360 delivery at720p/1080p. Printed records omit duration/observed FPS;
+this is not actual phone/game120 qualification. NVENC3.1ms budget comes from
+literal estimates, not a measured NVENC session.2.796GFLOPS source explicitly
+uses local Wasmtime/Cranelift, not Telegram execution. Earlier smaller-package
+evidence limitations are now updated; do not dismiss the supplied test history.
+
+Read-only reproducible inspection, seven selected inert notebook records,
+archive hashes and findings saved in game2/bundle-f333d1dd-review-20261028/.
+No supplied notebook/replay/code run, new build/test, account/device action,
+original/account/game/save edit, deployment, download or spend. No new Telegram
+game backend or GTA120/phone10%/thermal qualification. Telegram-only execution,
+no added hardware/spend and Serverless exclusion remain latest owner decision.
+
+**2026-10-28 — New10% phone allowance; concrete media budget code builds.**
+
+Read new246-line attachment, SHA256caeaae715286c20c365b8a24dcec5289443e7373ccf918f80f33b39776ddb792.
+It repeats prior streaming proposal/claimed figures; no new PC execution backend
+or raw NVENC/phone result. Asked once about compute location; owner explicitly
+answers Execution exclusively onTelegram. Retain that location, Serverless
+exclusion, no spend/added hardware, customer install/phone-login/icons/Play.
+New allowance at most10% phone hardware for media/control; max game graphics,
+actualAAA120/low heat remain acceptance, not measured guarantees.
+
+Implemented HallowStreamCPUUsage whole-app counter with1-second interval/peak/
+threshold accounting, explicit one-core/all-core-capacity normalization and
+unknown/invalid handling. Integrated/frozen active-session reports in native
+player; GPU, physical temp/FPS and overall qualification stay unmeasured/false.
+Added compatible display-format reuse, including color/layout matching/reset,
+without changing game graphics or stream resolution/FPS/bitrate. Generator and
+unsigned full-app build receipt include helpers.22native counter/guard/real
+CVPixelBuffer controls PASS; full iOSarm64 local.HaloPlay app PASS. Final hashes
+match. Evidence ROOT/Reports/local/hallow-budget-20261028/{RESULTS.md,summary.json}.
+
+This is phone-media implementation only; no live game, phone budget/thermal or
+Telegram CPU/GPU execution qualified. No available Telegram game runtime under
+current constraints. No signing/install/phone/account/request/message/download/
+deployment/spend or original/save changes; one build at a time/jobs2, lanes idle.
+
+**2026-10-28 — Non-Serverless execution-interface investigation completed.**
+
+User requests concrete continued work toward Telegram-only AAA120. Inspected
+fresh public official Telegram MiniApp SDK and tdesktop dev TL schema232 plus
+method/web-event/game docs.859RPC declarations indexed;30name-search candidates
+reviewed. SDK CloudStorage4remote operations are CRUD, not engine registration;
+generic custom-method bridge has no documented user-program deployment surface.
+Invocation wrappers take registered TL queries. HTML5 game code is client-side;
+fixed AI/media/dice services are not PC loaders. No game execution mechanism
+identified in inspected interfaces; this is not a universal impossibility proof.
+
+Reproducible source/hash/semantics evidence under game2/
+telegram-execution-surfaces-20261028/{inspect_sources.py,review.json,FINDINGS.md}.
+Official method docs225 versus development schema232 explicitly distinguished;
+no live feature compatibility or account access assumed. No guesses/hiddenmethod
+probes, third-party endpoint use, account/device request, game download, new
+Serverless/Cocoon check, build/deployment, paid resources or original/save change.
+No actual game/Telegram execution or120FPS/thermal result. No work left running.
+
+**2026-10-28 — Customer flow reconfirmed; Serverless excluded from active work.**
+
+Owner repeats simple install/open → Telegram phone-number login → uploaded game
+icons → Play, all game CPU/GPU and storage onTelegram, iPhone media/control.
+No customer bot/developer token/waitlist/helper/PC/USB/JIT or host/IP setup.
+Serverless is explicitly no longer part of work; stop depending on it or
+checking access. Latest public/local access check above is historical, not a
+prerequisite for future customer use. Earlier external HALLOW-host selection
+remains superseded; no added hardware/spend authorized. Codex sole operator.
+
+Read current app/library/session source: existing native cloud path requires
+an allocated off-phone GameStream host and does not supply Telegram execution.
+No code change can be promoted to game120 without an actual game execution
+source. Updated product-flow/active-decision/checkpoint only; no repeated tests,
+build, device/account action, bot message, deployment, payment or game changes.
+Requested Telegram-only AAA120/low heat product remains unfinished; no such
+available execution facility identified. Do not imply background work is running.
+
+**2026-10-28 — Owner reinstates exclusive Telegram game computation; access path checked.**
+
+Latest user explicitly requires all game CPU/GPU execution plus storage on
+Telegram, iPhone media/control, modernAAA120/low heat. This supersedes the earlier
+27October delegated external HALLOW-host selection. No external compute/spend/
+added hardware is authorized. Preserve installed HALLOW/accounts/games/saves.
+
+Checked current official public Serverless documentation and capabilities using
+verified TLS, each HTTP200. Capabilities byte-identical to27October (SHA256
+08b0fd0e8ee8f37058e5c8935ed007a0520f29bacb293069efb563261ce40c09).
+Documented service is V8 JavaScript +SDK/project modules, no filesystem/npm;
+no PC-game/GPU execution interface identified. Official CLI peekToken finds
+no linked runtimeProbe/halo-os credentials; no local TGCLOUD_TOKEN in existing
+authorized env either. This is local discovery, not new account/waitlist audit.
+Last authenticated account observation remains27October waitlisted; did not
+repeat unchanged account check, attempt deployment, message, payment or game.
+
+Receipt game2/halo-telegram-execution-20261028/receipt.json and public evidence.
+telegramExecutionObserved/gameLaunched/gameplayQualified false, FPSnull.
+A granted JavaScript endpoint alone would still need full PC runtime/graphics/
+storage/media and real performance qualification. Existing stream fixes/tests
+are retained, not promoted to Telegram game execution. No viable authorized
+execution path currently identified; requested result unachieved. No active
+build, service, device/account operation, original change or ongoing monitor.
+
+**2026-10-28 — Supplied release repairs and native component verification pass.**
+
+Reviewed all37 archive files and630-line HANDOVER, preserved Downloads originals,
+isolated work under game2/halo-release-20261028. Current entry HANDOVER.md and
+RESULTS.md supersede unverified supplied delivery/FPS/thermal claims; supplied
+brief preserved as HANDOVER.original.md, IMPORT.json binds original hashes.
+
+Fixed Python/Swift XOR repair after early parity, short tails, malformed/conflict
+guards, eight-frame/4MiB bounds and UInt32 rollover. Actual packet corpus passes
+62cases/5466datagrams under Swift AddressSanitizer, matching Python and original
+payload hashes. Final-v2:23Python/16Swift tests PASS; reused unchanged compiled
+assembler/generator evidence explicitly bound. Corrected1,204-byte parity bound.
+Bounded compressed/latest-surface decode queues, required+queried hardware
+VideoToolbox, removed empty readiness callback and cross-host uptime metric.
+ProMotion OnPhone key/helper wired; HUD distinguishes submissions from gameFPS.
+Default software encoder recovery produces real keyframes; software fallback
+refused in VideoToolbox options. Lifecycle Exit/background cleanup improved.
+
+Actual Mac hardware probe decodes12H264+12HEVC synthetic320x192 frames without
+errors (6/12 surface submissions respectively, unattached layer, no physical
+display/phoneFPS claim). Full unsigned iOS17/SDK18.1 arm64 local.HaloReleaseLab
+build PASS, blank host and no game assets. Local software720p60 loss1% regression
+594/600decoded,115repairs,0decodeErrors/blockedSends; observed59.968fps, p50
+12.43ms same-host encode/socket/decode, not motion-to-photon or GTA120.
+Authoritative verification/final-v2/receipt.json PASS_COMPONENTS, unchanged input
+hashes, gameplayQualified=false; earlier failed API/build attempts retained.
+
+Custom path still lacks OS game input injection, audio, session auth/encryption
+and real manifest reconstruction. Unsafe generic fetcher not run. Existing
+managed GameStream/service/verified preparer remains product baseline, different
+wire format. No supplied gaming host, no added hardware/spend authorized; real
+GTA120/phone load/thermal goal remains unfinished, not replaced by synthetic60.
+Telegram game/phone already verified27October; no second upload request.
+No account/device action, install/sign, download/message/deployment/spend or
+original/save/installed-HALLOW change. One build at a time/jobs2; lanes released.
+Reviewed source/evidence archive saved in game2; no environments/keys/game assets.
+
+**2026-10-28 — New Claude release received; isolated audit/FEC repair started.**
+
+User supplies Downloads/HANDOVER.md and halo_release.tar.gz, asks to inspect and
+continue the GTA120 mission. Read all630 handover lines, inspected archive and
+source without running host/account code. Archive SHA256
+d346cca01ca9449fd6eb63d536f54b2315c3705e965e59b8ce0337f2fa6b3ccf;
+37 source/docs files copied safely to game2/halo-release-20261028, IMPORT.json
+records all original hashes. Downloads originals unchanged; standalone/main
+handover hashes match. No agents/delegation or device/build conflict.
+
+Handover's delivered/GTA120/thermal claims exceed packaged evidence: supplied
+bench_results has synthetic60fps runs and one failed loss run, no live GTA,
+phone GPU/load/thermal or NVENC120 measurement. Host only records controller
+states (no OS game injection), no audio path, generic Telegram fetcher does not
+reconstruct the existing manifest's directory/part offsets. Swift drops FEC;
+Python repair is not retried when data follows early parity. ProMotion plist
+key is missing OnPhone and display helper is unused. Work first on exact Swift/
+Python FEC, bounds and cross-language controls, then isolated app compilation;
+retain distinction between component checks and real GTA120. Existing HALLOW,
+Telegram originals/account/save data and no-paid/no-added-hardware rules stand.
+
+**2026-10-27 — Correction: existing Telegram GTA and connected phone verified live.**
+
+Owner corrects focus: the game is already in Telegram and the iPhone is USB-
+connected. Missing local Mac assets are NOT a missing customer upload or a
+prerequisite for the selected Telegram-storage architecture. Do not ask for a
+second upload/Mac game copy or conflate this with the unresolved compute host.
+
+Actual device is available iPhone17ProMax; existing HALLOW v16 is installed.
+Read its exact private v1 manifest over devicectl, 199files/202parts/
+48,861,697,255declaredBytes, same SHA256 as prior saved metadata. Launched only
+the already-installed --hallow-gta-library-audit read-only path, no reinstall/
+re-sign/debugger/game runtime. New report matches installed build20261024180101
+and fresh modification time; all202refs resolve, two4096-byte PE headers pass.
+Phone reads can use TDLib cache; no full-content/cloud-origin claim from those.
+
+Then used existing local halo_dev Telegram session, requiring identity equal
+to the phone manifest owner. Fresh Telegram GetMessages RPCs resolve all202
+documents with exact sizes/captions. Two direct4096-byte header payloads match
+the phone hashes. No message sent/forwarded, no game restored, no iPhone session
+or credential export, no original or installed binary change. Reopened normal
+HALLOW. Evidence: hallow-120-20261027/phone-telegram-inventory-v1/summary.json,
+audit-after.json, cloud-documents.json (private refs protected separately).
+
+This verifies available Telegram assets and device access, not execution,
+full-file integrity, low heat or AAA120. Remaining major gap is actual off-phone
+PC-game execution/rendering/encoding on a suitable host. Do not replace it with
+more storage/demos; no paid/additional hardware authorized, no such host supplied.
+
+**2026-10-27 — Goal retained; actual Mac execution inventory checked.**
+
+Owner says "stick to the goal, and dont stop until finished". Retain genuine
+AAA120/low-phone-load target and no additional hardware/paid resources; no lower
+performance result is promoted to completion. Read-only local execution check
+finds Intel UHD Graphics 617, no desktop wine/wine64/wineserver on PATH, and
+the historical Downloads GTA ZIP absent at its recorded path. Spotlight and
+Downloads filename searches find only old executable caches. Four known game
+folders have 67/199 or 70/199 matching-size files, missing 132 or 129; none is
+a complete installation. Do not assume the old archive still exists or spend
+45 GiB on a restore before identifying usable execution resources. A clone
+cannot recover missing files; no original/cache was modified.
+
+Receipt: Reports/local/hallow-120-20261027/mac-execution-inventory-v1/inventory.json.
+Scope is inventory only, BLOCKED_BEFORE_GAME_LAUNCH, not a failed gameplay run
+or measured performance test. No restore, runtime install, game launch, FPS,
+phone operation, live Telegram action, spend or active service/build. No
+game-capable host is available under the confirmed constraints. The requested
+gameplay result is unachieved; software/storage checks cannot close that gate.
+
+**2026-10-27 — No added hardware/spend; exact-upload handoff component passes.**
+
+User explicitly answers "No additional hardware or paid resources". Retain that
+constraint; no available AAA-capable host, no real AAA120 or phone heat/load
+result. Do not purchase, fabricate an execution endpoint, or restart unchanged
+Serverless/Cocoon checks. Software receiver/metadata progress is not gameplay.
+
+Added shared HallowCloudUpload.swift plus HaloCloudLibrary's foreground uploader
+completion hook. Validates original v1 inventory/account/TDLib IDs, captions,
+document lengths and forwarding permission; forwards only missing parts with
+no paid options, then waits for service acknowledgements. No file downloads or
+original changes. New authenticated /handoff atomically binds exact source
+inventory for retry; refuses conflicting/ambiguous legacy metadata/references.
+Legacy manifest changes cannot interrupt active/preparing games. Fingerprints
+bind metadata/references, not previously unmeasured full document contents.
+
+Current receipts: hallow-120-20261027/play-v8 PASS prior coordinator/account,
+new retry/idempotence/ack/guard fixtures + eleven loopback HTTPS checks; actual
+private GTA metadata accepted read-only (199 files/202 parts/48,861,697,255 bytes;
+zero game bytes/network), original metadata hash unchanged. service-handoff-v1
+PASS 22 service/worker tests, raw log and source hashes. app-v4 PASS complete
+unsigned iOS arm64 local.HaloPlay; final app/play source/dependency hashes match.
+One build at a time, lanes idle. No phone install/run, live account/bot action,
+host/service deployment, payment, game or save modification. The upload hook
+is source integration only: isolated app cannot read protected HALLOW's private
+manifest and has no complete uploader wired to it. Live migration/gameplay
+remain unfinished. See game2/HALLOW-120-PROGRESS.md for exact scope/limits.
+
+**2026-10-27 — Native library/Play integration built; HTTPS/account controls pass.**
+
+Completed isolated HaloPlay source wiring: existing TDLib login -> foreground
+project-bot nonce link -> owner/bot-scoped device-only credentials -> authenticated
+service library -> host/upload admission -> allocation/preparation -> allocated
+pairing name/exact app -> 720p120 native receiver -> virtual touch/physical pad
+-> heartbeats/first decoded-frame event -> ordered Exit/close/save. Failed or
+still-ending close blocks new Play until confirmed/retried. Account changes clear
+library/invalidate stale responses. No baked street pack in streaming build.
+Protected installed HALLOW and its local account/game/save data remain untouched.
+Old app upload metadata/forwarded service references are NOT silently migrated.
+
+Fixed actual HTTPS failure: async byte requests now explicitly use a task
+delegate and forward task challenges to the exact-pin handler. API certificate
+trust also checks hostname/validity with a pinned anchor. Response sizes bounded,
+redirects refused, cancellation propagated. Added authenticated /v1/library;
+per-account metadata is tested without game downloads. No engineer tool sends
+bot messages; account/link tests use synthetic identities/injected storage.
+
+Current receipts under Reports/local/hallow-120-20261027: app-v3 PASS complete
+unsigned local.HaloPlay iOS arm64 (configured Telegram app identity, notices,
+source/dependency hashes); play-v7 PASS coordinator/account fixtures + 11 actual
+loopback HTTPS cases; control-v2 PASS pairing/120 launch/resume regression Mac
+run/iOS link. Final source/dependency hashes rechecked with zero mismatches.
+Eight service + nine worker-job tests pass. app-v2 is excluded because inputs
+changed during its build; app-v3 binds the final app. Earlier TLS/cancellation
+attempts retained, not acceptance. Swift 5 builds with existing legacy media/
+WebKit and SDK delegate-isolation warnings; Swift 6 is unqualified.
+
+No signing/install/phone execution, live account/service, mutual-client-cert TLS,
+Sunshine/game stream, AAA120, phone load/thermal or RTX result. No available
+game-capable host, service deployment or registered existing-upload migration.
+No phone action, real message, payment or game download. One heavy build at a
+time; lanes now idle. game2/HALLOW-120-PROGRESS.md and gameStream/README.md record
+commands/artifacts/limits. Next: actual service/host + upload references, then
+isolated phone/live-game qualification; do not rerun unchanged waitlist checks.
+
+**2026-10-27 — User resumes; native Play/service integration started.**
+
+Connect authenticated library/session allocation, exact pairing/app selection,
+120-FPS launch, native receiver, touch/gamepad input and Exit cleanup in the
+isolated game2/jsnow/ios HaloPlay build. Preserve protected installed HALLOW,
+existing Telegram/game/save data and legacy test routes. No bot message or live
+account link will be sent by engineering tools; app linking remains a normal
+foreground user action. No paid provisioning or game-capable host available.
+Build/device lanes checked idle before edits; one heavy build at a time.
+
+**2026-10-27 — Native 120-FPS streaming receiver integrated and iOS-linked.**
+
+Implemented CloudGaming/gameStream/HallowGameStreamSession.c/.h to join pinned
+Moonlight transport to existing H264/Opus adapters and launch input keys/full
+gamepad states. New HallowGameStreamPlayer.swift uses required/checked hardware
+VideoToolbox decode, IOSurface NV12, system video/audio, two outstanding decodes,
+one newest waiting surface, bounded audio and explicit display refresh requests.
+Reuses native Arena's first-frame presentation bootstrap; no pixel readback or
+game CPU/3D execution. Exit/view teardown/background/serious heat/Low Power Mode
+stop the session. Whole-app CPU normalization is explicit; GPU/displayed FPS
+are not measured. Control launch/resume defaults to 120, explicit lower modes
+remain; worker/combined CLIs now carry target-fps and pacing metrics separately.
+
+Final Reports/local/hallow-120-20261027/session-v5/receipt.json: callback/input/
+IDR/audio/ownership/failure controls pass under ASan/UBSan; two actual-core
+loopback RTSP-503 failures recover; complete player/core/codec/crypto links iOS
+arm64/min17/SDK18.1 with no final build diagnostics. control-v1 receipt: 120
+launch/resume, 1080p120, explicit lower modes and existing pairing/crypto guards
+pass in in-process fixture; Mac run/iOS link. Ten worker-acceptance and nine
+worker-job tests pass. No live successful Sunshine stream, phone run, AAA game,
+120 actual FPS, thermal/10% or RTX result. The reusable receiver is not yet wired
+to the library allocation/Play path; no game-capable host is configured. Protect
+installed HALLOW and all account/game/save data. No phone operation, deployment,
+message, spend or game download; one build at a time. game2/HALLOW-120-PROGRESS.md
+records source, commands and remaining live integration/qualification work.
+
+**2026-10-27 — Owner delegates architecture for 120 FPS and low phone heat.**
+
+Latest direction: "do what evr you want"; prioritize smooth modern AAA PC
+gameplay at 120 FPS and reduce or remove iPhone game CPU/GPU work. Immediately
+preceding direction permits local software execution using up to 10% of phone
+CPU/GPU. These supersede the earlier exclusive-Telegram execution restriction;
+do not continue waitlist work as a prerequisite. Engineering decision: Telegram
+is the authoritative game/engine/save store; identified service-side game hosts
+execute games and encode video; the iPhone uses hardware decode, system video
+presentation, audio and controls. No consumer-owned PC, USB or JIT setup.
+
+120 FPS is a target, not a measured result or universal compatibility guarantee.
+The 10% phone budget and 100x RTX ambition remain unmeasured research, not a
+reason to enable local game emulation in the streaming route. Retain no-paid-
+resources constraint; no worker is currently allocated. Work on existing real
+GameStream integration/120-FPS configuration, rather than another scene demo.
+Protect installed HALLOW and game/account/save data. Lanes checked idle before
+edits. See game2/ACTIVE-EXECUTION-DECISION.md for current scope and evidence.
+
+**2026-10-27 — Serverless excluded; owner rejects external compute replacement.**
+
+User says stop repeating small tests and replace the waitlisted Serverless
+dependency. Asked the necessary execution-location clarification while reviewing
+the existing full-game worker integration; user explicitly selects "Computation
+must remain exclusively on Telegram". Do not activate an external HALLOW/Mac/GPU
+worker as a substitute. Serverless is no longer the active deployment plan;
+preserve its source/evidence without rerunning unchanged access checks.
+
+Earlier in this continuation, a corrected read-only official BotFather Mini App
+check freshly confirmed authorized account, authenticated app, recognized HTTP
+200 access page, waitlisted=true, execution disabled/no CLI link or credential.
+Two initial HTTP-400-bootstrap handling failures are excluded. Final sanitized
+receipt/source hash is in game2/halo-telegram-execution-20261027/access-result.json.
+No secret/initData/cookie exported, no messages, deployment, payment or game run.
+Public docs/capabilities fetched; bounded research did not identify an offered
+Telegram-hosted shared execution service. No third-party code invocation/contact.
+No new shader/CPU/demo test or phone action. No usable replacement provisioned;
+the general AAA >90 FPS Telegram-only product remains unfinished. Decision in
+game2/ACTIVE-EXECUTION-DECISION.md. Build/device lanes idle; no background polling.
+
+**2026-10-27 — Scope reaffirmed: modern AAA PC games generally.**
+
+User corrects "not only gta 5, any modern AAA game entirely on Telegram".
+The deliverable is a general PC-game runtime with game/engine/save storage,
+installation, working game memory, CPU instruction execution, simulation and
+graphics rendering on Telegram infrastructure. Phone is limited to UI/network,
+media decode/presentation and input. GTA V is one test title; game-specific
+shaders or demonstrations cannot establish general AAA compatibility. Preserve
+the latest >90 distinct live gameplay FPS target. Broad compatibility and
+performance are unqualified until measured per title/settings/complete stream;
+do not promise universal support or report local tests as Telegram execution.
+Updated product flow, master prologue, execution path and checkpoint. No code,
+build, phone, account, game or package change in this clarification.
+
+**2026-10-27 — Texture/flow candidate tested locally; user challenges scope.**
+
+Continuation added isolated game2/halo-pc-runtime-20261027/texture-v1 with
+branches/loops, bounded execution, float 2D textures, gathers/comparison samplers
+and required arithmetic. Existing unmodified Wine vkd3d library builds locally
+and translates all 21 GTA embedded containers. Independent SwiftShader CPU
+reference compares 136 controlled buffers/8,704 pixel invocations/34,816 lanes:
+all bit-exact; previous 3,731 native vectors and 10 new invalid-state guards pass.
+This is an unpromoted local candidate: no independent recount/portable-realm
+extension audit yet, no full-game GPU device or draw trace. Reference uses an
+original pass-through VS fixture, controlled resources and original GTA pixel
+programs; initial unsupported DrawParameters VS attempt is excluded. Native
+builds ran sequentially; no account, phone, game or stored package changed.
+
+User asks "what i asked and what your doing?" Reaffirmed that the required
+deliverable is full GTA >90 FPS with all game execution on Telegram, not these
+local components. No deployed Telegram PC runtime or gameplay exists. Read-only
+review of existing execution path confirms the last recorded waitlist/missing
+CLI access remains historical evidence; no unchanged account/access rerun.
+Do not replace the requested execution-location problem with more shader/demo
+tests or claim that uploading software provisions processors. Lanes idle.
+
+**2026-10-27 — Original GTA DirectX shader software execution verified.**
+
+User says start and prioritize a concrete result. Isolated work in game2/
+halo-pc-runtime-20261027 consumes the existing GTA Legacy 2845 executable,
+SHA256 e5db0e8a1f8f6d743c09fcf95973197b9b49645dfd95b4ed15d8c7a7ba9de3f7,
+matching the existing Telegram target. Found 21 embedded DXBC containers/20
+unique hashes in GTA5.exe (157 containers across nine inspected binaries).
+New portable bounded SM5 vertex/pixel decoder matches the unmodified existing
+Microsoft native parser on all 21 GTA containers and 107 total; 50 remaining
+containers are outside this decoder's shader model/stage support.
+
+Limited pure-JS software interpreter executes GTA containers 0,1,18,19,20:
+five containers/four unique hashes. Original bytecode matches independent native
+arithmetic across 3,731 input cases/15,962 declared output lanes. Same cases
+pass in a separate ECMAScript realm with external APIs withheld and dynamic JS/
+WASM generation disabled. Twenty invalid-state/bounds controls and independent
+40-check source/hash/recount audit pass. Tests discovered distinct depth-range
+variants in containers 1/18; reference handles both. No commercial program bytes
+embedded in portable source; generated inspection/vector data stays local.
+
+This is a GPU shader execution component, not a complete software GPU/Windows
+CPU runtime, game draw-call connection, GTA frame/gameplay, Telegram deployment,
+90+ FPS or RTX comparison. Texture/sampler/branch-loop semantics, complete D3D/
+DXGI device and host Windows execution remain open. No further original-street
+demo optimization, account/access rerun, phone operation, paid resource, game/
+save/credential modification or stored 0.3 package change. Builds ran sequentially;
+build/device lanes idle. Report: game2/JSNOW-PC-RUNTIME-RESULTS.md.
+
+**2026-10-27 — Acceptance corrected to actual PC-game execution above 90 FPS.**
+
+User rejects further disconnected street/demo optimization as the primary work.
+Treat their HALLOW login/storage/display/control implementation as existing;
+protect it and focus on the complete PC execution boundary: x86-64 instructions,
+Windows memory/services, Direct3D/DXGI/shaders/resources/synchronization, audio,
+final-frame encoding and input delivery. All game execution must be on Telegram
+infrastructure, with no phone game installation or simulation. Target is now
+strictly more than 90 distinct gameplay frames/s, with real input, not intro
+cadence, generated/repeated frames or renderer-only local timings.
+
+No verified Telegram Windows/DirectX game runtime or qualifying GTA run exists
+in the recorded evidence. The 0.3 package is stored, not a deployed PC runtime.
+Software CPU/GPU implementations still execute on physical host processors;
+100× RTX 5090 and a 100% performance guarantee are unestablished. Do not promise
+those outcomes or present another local demo as satisfying them. No phone,
+account, game or stored-engine package was changed in this audit. No build or
+background benchmark remains active. Earlier halo-core research is retained
+as auxiliary evidence and is not the active product milestone.
+
+**2026-10-26 — User sets Serverless aside; engine research resumed.**
+
+Current priority is software CPU/GPU invention targeting 100× RTX 5090. Suspend
+access/account work; preserve Telegram storage and phone media/control product
+rules without treating platform access as a prerequisite for local research.
+Start isolated halo-core-20261026 experiments in material batching and earlier
+block rejection against immutable jsnow 0.3. No dependency installs, external
+messages, phone work or paid resources. Sole build lane checked clear.
+
+**2026-10-26 — User's grammY access proposal investigated against primary sources.**
+
+Fresh official Telegram Serverless documentation still requires enabling the
+bot's Serverless feature and a separate app<id> CLI access token. grammY's
+official serverless guide deploys to Cloudflare's infrastructure. Investigated
+HeeroML/grammy_raw_bot_tgcloud: its own deployment instructions also require
+BotFather Serverless activation and CLI login; its README explicitly replaces
+grammY with Telegram's SDK in the hosted edition. This is a useful porting
+reference, not evidence that a framework grants account execution access.
+No dependencies, engine package, webhook, bot settings or iPhone changed. No
+unchanged authenticated access rerun; last observed waitlist remains historical
+account evidence. Sources: https://core.telegram.org/bots/serverless.md,
+https://grammy.dev/hosting/cloudflare-workers and
+https://github.com/HeeroML/grammy_raw_bot_tgcloud#deploy-from-scratch.
+
+**2026-10-26 — Engine-first jsnow 0.3 experiment completed and stored.**
+
+User prioritizes software CPU/GPU invention targeting 100× RTX 5090. Implemented
+server visibility buffer, conservative 8×8 block rejection, final-surface shading,
+bounded direct scratch access and exact f64x2 SIMD, with scalar/server-JS fallback.
+Original baseline files remain SHA-identical. Local interleaved original-scene
+medians: 256×144 8.022→5.840 ms; 640×360 38.733→19.354; 1080p 359.641→155.657
+(2.310× reference), excluding encoding/DB/network/display. SIMD's 1080p p95 is
+179.617 ms, scalar visibility 174.067, reference 413.822; no RTX/AAA/60fps claim.
+451 pixel controls, 360 timed frame comparisons, 33 invalid-buffer guards,
+12 selection/endpoint controls, 7 state/replay controls and 5 capability/failure
+controls pass. Three optimized kernels have enforced 32 MiB WASM maxima and
+stable second setup sweeps; complete isolate RAM is unmeasured. Independent
+Python statistic/hash/package audit passes. Earlier negative trials retained.
+
+Versioned original 0.3 package: 45 files, 130,391 bytes, SHA256
+b0c73a5a66df9974d5d347494f07459c39eaabc6e8ebdfdebc8c28a9c85ce156.
+Uploaded to authorized Saved Messages and own project bot; both downloaded and
+hash-verified. 0.2 retained; private references ignored/0600. No secrets exported,
+commercial assets, unrelated messages, paid resource or external GPU. Serverless
+last-observed waitlist unchanged; no code executed there. No HALLOW/iPhone build,
+install or data change. Report: game 2/JSNOW-ENGINE-EXPERIMENT-RESULTS.md; raw data
+under halo-visibility-20261026. Sole build/device lanes idle; no background work.
+
+**2026-10-26 — Visibility-first software GPU experiment started.**
+
+User says start/continue on100×research programme. New isolated WASM candidate
+uses visibility buffer, conservative8x8depth rejection and original primitive
+IDs for equal-depth ties. Baseline sources/binary/rawtimings snapshotted with
+SHA256 in game2/halo-visibility-20261026 before changes. No existing HALLOW or
+iPhone operation; no new external messages or capacity purchase. Sole build
+lane clear; correctness comes before matched interleaved local timing.
+
+
+**2026-10-26 — Owner adds 100×RTX5090 software-runtime research ambition.**
+
+Recorded in game2/JSNOW-100X-RESEARCH-TARGET.md. Same Telegram-only execution
+and customer flow; no new budget, external GPU provision or success claim.
+Performance must be matched-workload/quality with actual frame, latency, total
+processor/memory/traffic accounting. No RTX5090 baseline or100× measurement is
+available. Existing local renderer/AOT/state evidence remains separate.
+
+
+**2026-10-26 — Telegram-only engine prototype, isolated app and both results delivered.**
+
+Original bake-scene export:7856vertices/11784triangles/129656bytes. Real-geometry
+WASM renderer produces final PNG frames;12kernel/tile pixel controls +12scalar
+projection views pass. Final local256x144 median10.640616ms,p9516.634176ms over
+100frames,95within16.667ms;1920x1080 median356.282010ms over12. Encoding/network/
+DB/phone excluded, original demo notAAA. WASM40,000setupcalls plateau8MiB in
+sweep;64MiB maximum enforced. Seven local SDK state/auth/replay controls pass;
+server compare-and-swap and future-gap checks added. Local wire40vectors0bad;
+lossy replay finaltick3600/hash1134660443 matches reference. Restricted66-byte
+x64 PE function AOT toWASM:8reference/native cases match;20m iterations native
+26.848ms/WASM35.549087ms medians9each (75.5237% native), not full Windows/API/GTA.
+
+Created one owned HaloPlay_2db7b239_bot, inline confirmed. Authenticated official
+BotFather MiniApp through existing authorized account without saving initData:
+recognized /cloud page200 shows waitlist;CLI token absent. No code execution
+or throughput onTelegram claimed. Curated29file98,577byte original engine package
+SHA256 aaf34265516210d5338263927d57eb29dcf7a6c3e8e54bcaabefc7b415801e93 stored in
+SavedMessages and ownbot, downloaded/hashverified;superseded own prototype docs
+removed. No commercial assets/credentials exported. Upload is not installation.
+
+Isolated local.HaloPlay links pinned TDLib+license notices,API app configuration
+from ignored0600Xcode settings;SecureField,TDLib startup ordering/request timeouts,
+private folders,Exit and embedded authenticated final-media route implemented.
+Unsigned complete Release buildpasses; signedretry still NoAccounts/noProfile.
+No protectedHALLOW modifications/install/uninstall/re-sign and no device play
+claim. No paid capacity/externalworker/rateevading pool. Both <=3page research
+resultsfiles written:HALO-SWARM-RESULTS.md andHALO-APPSTORE-RESULTS.md, plus current
+Telegram executionpath/masterprologue/checkpoint. FullAAA product remains open.
+Sole build/device lanes idle when final audits finish;no background monitor.
+
+
+**2026-10-26 — User reaffirms Telegram-only game execution after alignment pause.**
+
+Read the new ten-proposal attachment. Current acceptance is install HALLOW →
+authorize Telegram by number → prepare jsnow in Telegram → upload → game icon
+→ Play; all authoritative game memory/CPU/rendering on Telegram, phone only
+media/control/UI. External GPU workers, client-held game RAM, client-side
+upscaling and time-warp do not satisfy this stricter target. Protected HALLOW
+remains untouched; continue in isolated local.HaloPlay and halo-os. Reused
+authorized test account, unblocked verified official BotFather for its expressly
+authorized setup, created one owned HaloPlay_2db7b239_bot, inline confirmed.
+Secret stored only in owner-only ~/.halo/telegram.env. No Serverless CLI token
+yet. Signed Xcode retry still reports No Accounts/no local.HaloPlay profile;
+unsigned development source build passed earlier. Next priority is real server
+execution authorization and content-addressed server-resident geometry/frames.
+
+
+
+**2026-10-26 — New Halo-OS/jsnow swarm and isolated HaloPlay mission accepted.**
+
+Read all553 master-document lines and both full agent prompts in game2.
+Deliver HALO-SWARM-RESULTS.md and HALO-APPSTORE-RESULTS.md, each at most3pages,
+with actual measurements or explicit not-run blockers and fallbacks. The new
+hard rule protects HALLOW/local.PCGameRuntime: do not modify, replace, re-sign
+or install it. New iOS work uses local.HaloPlay. Sole Codex build/device lanes;
+no other active builds observed; paired iPhone17ProMax available. Existing
+account/game/save/credentials/previous research retained. No paid provision,
+rate-limit evasion, public commercial assets or unmeasured pass claims.
+
+Initial raw audit: supplied0.6%-core figures explicitly say local-node, not
+Telegram hardware; frame_cost.json32,417ms at60fps requires1,946 ideal worker
+equivalents, not its stored1,942. Four at15fps refers to8,000 triangles and is
+an ideal throughput bound, not measured Telegram concurrency or guaranteed
+frame latency. Serverless credential file~/.halo/telegram.env absent; inspect
+existing authorized account/official CLI access before deployment, while
+preparing the phone-side upscale test first as requested. Record exact access
+blockers and continue independent app/geometry/wire/compiler tests.
+
+
+**2026-10-24 — Browser-requested throughput and native Metal benchmark phases completed and independently verified.**
+
+All four45MiB cryptg0.6.0/Telethon1.45.0 configurations PASS with SHA256 match,
+zero actual FloodWait events and zero own test messages after explicit reread.
+Best observed8MiB/requestedparallel8 (six actual documents):3.75MBps upload,
+2.67MBps download,12.59s/17.69s, process CPU fractions0.29/0.10 of one core.
+At least30s between runs;377,487,360 application payload bytes across matrix.
+Conservative baseline+matrix interface total432,965,943bytes, below guards/
+1GB test allowance. Later bounded search also finds0 original-run synthetic
+messages. No extra bulk diagnostic required: best exceeds half the measured
+Apple networkQuality downlink. That endpoint sample is not an internet ceiling.
+
+Created HaloMetalBench Swift package/shared Metal core and isolated iOS Xcode
+target. Original scene math, seed7AO32directions, half-volume and float64 golden
+images retained and hashed. Correctness A/B/C passes on Intel UHD617 and actual
+iPhone17ProMax/AppleA19ProGPU: reference vs NumPy minimum86.177192dB; Halo PSNR
+delta magnitude below0.000232dB. Fast math off; only safe float32 upper-cell
+clamp adjustment. Both platforms measure all three resolutions,10warm-up+
+100acceptedframes/kernel/case, alternating order, actual GPU timestamps.
+Independent NumPy recomputation verifies all six image pairs and1,200timing
+samples/medians/ratios, shader hashes and unchanged original inputs.
+
+iPhone reference/Halo medians ms:320x180=3.427625/0.430542;
+1280x720=53.189250/6.195625;1920x1080=132.428417/15.091000.
+Halo fractions12.561%,11.648%,11.396%; nominal thermal0→0. Strict≤10% target
+met0/3 cases. Mac fractions12.442–13.197%, thermal fair1→1. These are original
+static-scene GPU comparisons, not whole-phone work, end-to-end Telegram loading,
+power/displayFPS or AAA gameplay evidence. Both requested measurement acceptance
+gates pass; broader HALLOW vision remains open.
+
+Sole Codex build/device lane; installed only new local.HaloMetalBench identity,
+normal launch without LLDB/JIT setup. Existing HALLOW/game/account/save data and
+Telegram session retained. Resolved CLI option ordering before successful launch;
+directory export60s timeout resolved via seven individual scientific-file copies.
+No additional login, paid resource or unrelated chat/message deletion.
+Reports/source/results: Reports/local/webkit-memory-20261014/game 2/
+PHASE1-REPORT.md, PHASE2-REPORT.md and HaloMetalBench/Results. Shared archive
+HALO-RESEARCH-RESULTS.zip:54 whitelisted files,3,712,769bytes, SHA256
+10f13b78ce46831651e81cbc8eb755a7bffbe7f832e76e69a8745ea07adc2f20.
+Archive credential-value scan and ZIP integrity pass; no session, venv, signing
+profile, private build log or executable app exported. Build/device lanes idle;
+no benchmark/observer or background monitoring remains active.
+
+**2026-10-24 — Telegram throughput/Metal task brief accepted; first 45 MiB live run completed.**
+
+Initial Mac Telethon1.45.0/pure-Python-crypto benchmark completes:47,185,920bytes,
+3chunks, upload86.33s/0.55MBps, download131.45s/0.36MBps, SHA256 match;
+3 message deletions requested successfully, absence not independently checked by
+that first runner. Existing authorized session retained privately. User now
+supplies the browser research brief for a four-configuration cryptg throughput
+matrix, bounded traffic/cooldowns and exact NumPy-scene Metal port/measurements.
+Explicitly approves reading existing local app configuration into the process
+environment after env-only input clarification. No credential values logged.
+Updated ignore patterns for sessions/venv. Matrix code now handles FloodWait,
+cancels sibling transfers before finally cleanup, verifies own deleted IDs,
+and refuses new logins. NetworkQuality completed:11.957Mbps up,3.978Mbps down;
+21,895,677 conservative interface bytes during its bounded baseline.
+Mac is Intel i5-8210Y/UHD617, not Apple silicon; paired iPhone17ProMax available,
+so prepare an isolated iOS Metal target as well. Cryptg has no matching Intel
+wheel; minimal temporary Rust toolchain installed for sole two-job native build.
+No iPhone install/launch or additional game/account/save changes at this stage.
+
+**2026-10-24 — User-requested browser-provided 45 MiB Telegram benchmark started on Mac; login pending.**
+
+User explicitly requests running Claude's browser-supplied scripts from the
+`game 2` folder. Both modules are now present; isolated Telethon1.45.0 installed.
+Supplied storage-core offline controls pass:45MiB/3chunk restoration, dedup,
+transient retries, corruption rejection and zero network gets for cache replay.
+These are local controls, not remote transfer evidence. Runner has cleanup in
+finally and checks both fresh/cached restored bytes. Launcher reads the existing
+local app configuration into its own environment without printing credentials;
+private-file umask077. Opened a dedicated Terminal tab for the user's interactive
+Telegram login. Initial national-format number was rejected before the benchmark;
+changed the callback to require explicit international format. User asks Codex to
+handle entry; resubmitted their supplied number with country code. Telegram now
+requests its login code in Terminal; user notified to enter authorization there.
+No completed live benchmark yet.
+No phone/build lane, existing account session export or unrelated message deletion.
+Results, if completed, will be `game 2/halo_telegram_results.json`.
+
+**2026-10-24 — Phase3 software engine and real-device Telegram/stream experiments verified.**
+
+Implemented independent Swift package Phase3: bounded original bytecode CPU,
+persistent memory and CPU software rasterizer, guest capsule integrity/runtime
+validation, rollback plus instruction/pixel fuel;7 release checks pass. No JIT,
+executable guest pages or extra entitlement. This ISA is not Windows/x64/GTA.
+HALLOW build20261024180101 installed over the same identity, preserving existing
+Telegram/account/game/save data. Actual TDLib Saved Messages upload/eviction/
+download restores420 original guest bytes, SHA256 f73e4a4c3b42745063a22efb0512bb83fd199c946a712e447cc7b5d0cee8ecac.
+The phone then computes959 frames/16s; independent position reference matches;
+whole-process CPU7.821% of one core, guest p95 0.105ms, nominal end thermal.
+No phone GPU percentage, battery energy or physical displayFPS measurement.
+First report export raised an Objective-C JSON exception; validation guard
+identified optional guestFrameMaxMs, now explicitly Double. Only the valid
+later build/session is acceptance evidence. Device was temporarily unavailable;
+user reconnected and sole Codex device/build lane resumed. No data reset.
+
+Implemented/ranked two of five additional integration hypotheses: control
+coalescing/0.5s heartbeat with0.8s worker lease; decoded-pixel frame/input stamp
+with CRC/magic. Mac real Metal/HWH264/TLS/HWdecode positive pair verifies4955
+frames; one wrong frame header produces exactly one mismatch. Physical iPhone
+720p pair verifies4241 frames,0 mismatches; input packets1196→80 (93.31% fewer).
+Second run is slower with higher host encode latency/skips: no performance/
+energy claim or default enablement. Separate640×360 fallback verifies2371
+frames at59.72Hz sampled decode cadence, no host busy skips,49.51ms p95 echo.
+This is not720p60 acceptance, internet gaming, physical scanout or GTA.
+
+Manual coalesced iPhone run records268 real touch events,238 movement steps,
+2257 matching frame stamps; user says movement/sound/Pause/Resume/Exit all work.
+Its timed telemetry ended by deadline and contains0 pause/resume messages;
+preserve that distinction. Existing actual hardware-worker EOF/Exit, Pause/
+Resume and live input regressions3/3 pass; TLS checks3/3 pass; existing local
+fake-gateway storage/service tests55/55 pass; stale open-pipe input control
+expires at46 movement steps versus118 baseline. No live external GPU/bot/GTA.
+
+All22 requested reports and sanitized evidence in Phase3; final verdict answers
+all20 mission questions with explicit classifications. Modern Apple submission
+requires Xcode26+/iOS26+ SDK; installed16.1/18.1 remains development-only.
+No spending, external message, account export, commercial upload/extraction,
+security bypass, phone JIT setup or Cocoon/Serverless dependency. Returned
+phone to normal library; bounded test services retired. New disposable debug
+cache removed; source/release binary/results and previous work preserved.
+Actual AAA compatibility, clean distribution target, operator compute/cost,
+WAN/power/GPU/long-session qualification remain open. No all-vision completion
+or background monitoring is claimed.
+
+**2026-10-24 — New master mission accepted; Phase3 engineering work resumes.**
+
+User supplies a23814ec-31ef-4a17-907a-bb7dd3bdf525/Pasted text.txt, titled
+PROJECT HALO MASTER ENGINEERING MISSION. It explicitly permits measured local
+execution, service-operated compute and hybrid research. Telegram is storage,
+not an unexplained GPU. These instructions supersede the earlier Telegram-only
+compute restriction. Customer still needs only the one HALLOW app, normal
+Telegram authorization and Play. No paid resource provision is authorized;
+preserve existing games/accounts/saves and the existing app identity.
+
+User further describes the engine as software replacing hardware behavior and
+storable in Telegram. Treat this as emulation research: build a bounded
+software execution/rasterization core, record its actual physical executor,
+and measure it without equating a small original guest with Windows/AAA.
+Use a clean Phase3 workspace, preserve/reuse the existing independently
+developed HALLOW app and original Arena transport/storage controls, research
+current Apple/Telegram rules, rank at least five additional ideas and implement
+two falsifiable experiments. The old Windows E: laboratory is not assumed
+available. Current iPhone17ProMax remains paired/available; Xcode16.1/iOS18.1
+SDK reported. One build and one device lane remain owned by Codex.
 
 **2026-10-24 — User resumes testing; exact GTA job and Telegram runtime check invoked.**
 
@@ -6163,3 +17291,11 @@ New files only: `HaloMesh/halomesh/*`, `HaloMesh/tests/test_mesh.py` and `HaloMe
 
 **2026-10-17T21:14:14Z — Claude: HaloMesh 2.0 added (user-requested; new files only, no build or device use).**
 New: `HaloMesh/halomesh2/` (scene, wire, node, display, bench), `HaloMesh/tests/test_mesh2.py`, `HaloMesh/README-2.0.md` and `HaloMesh/reports/halomesh2-*`. `HaloMesh/halomesh/` (1.0) is unchanged. Standard-library Python running locally on the Mac. 25 tests pass. It doesn't touch the engine, HALLOW, the probe, games or build settings.
+
+**2026-11-16 (Claude, user-requested storage cleanup; no build, phone or JSNOW work).** Removed the
+Nov 8 signed `hallow-real-game-20261108/graphics-continuation-signed-v1/HALLOW.app` (profile expired
+2026-11-09), `Phase3/.build`, and 85 small pre-2026-11-09 report folders that no code reads by exact
+name or prefix (+374 MiB physical). The removed paths and the selection rules are in
+`Reports/local/cleanup-audit-20261116/`. Left untouched: `jsnow-gta-intake-20261109`, every folder
+referenced by `Scripts/` (including all `jsnow-m5`/`jsnow-m6` and `webkit-memory`), the protected
+list in `cleanup_hallow_build_outputs.py`, saves, Telegram data, signing and `ThirdParty/`.

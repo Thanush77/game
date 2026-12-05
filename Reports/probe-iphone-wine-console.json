@@ -1,0 +1,135 @@
+{
+  "architecture": "arm64",
+  "availableMemoryBytesAfterRun": 3310729040,
+  "availableMemoryBytesAtLaunch": 3516709096,
+  "events": [
+    {
+      "errorNumber": 0,
+      "stage": "placementPrepared",
+      "time": "2026-09-29T14:32:16Z",
+      "value": 1
+    },
+    {
+      "errorNumber": 0,
+      "stage": "prefixPending",
+      "time": "2026-09-29T14:34:31Z",
+      "value": 0
+    },
+    {
+      "errorNumber": 0,
+      "stage": "prefixReady",
+      "time": "2026-09-29T14:34:31Z",
+      "value": 140
+    },
+    {
+      "errorNumber": 0,
+      "stage": "fixtureImageWindowReleased",
+      "time": "2026-09-29T14:34:31Z",
+      "value": 5368709120
+    },
+    {
+      "errorNumber": 0,
+      "stage": "wineserverPending",
+      "time": "2026-09-29T14:34:31Z",
+      "value": 0
+    },
+    {
+      "errorNumber": 0,
+      "stage": "wineMainPending",
+      "time": "2026-09-29T14:34:31Z",
+      "value": 0
+    },
+    {
+      "errorNumber": 0,
+      "stage": "wineReturned",
+      "time": "2026-09-29T14:34:33Z",
+      "value": 0
+    },
+    {
+      "errorNumber": 0,
+      "stage": "wineserverReturned",
+      "time": "2026-09-29T14:34:33Z",
+      "value": 0
+    }
+  ],
+  "executableWindow": "0x140000000",
+  "expectedExitCode": 0,
+  "expectedStdout": "PCGameRuntime x64 guest: 42\n",
+  "expectedStdoutExact": true,
+  "fixture": "console",
+  "freeRangesBeforePlacement": [
+    {
+      "base": "0x100000000",
+      "mebibytes": 78
+    },
+    {
+      "base": "0x1188fc000",
+      "mebibytes": 631
+    },
+    {
+      "base": "0x16b4bc000",
+      "mebibytes": 331
+    }
+  ],
+  "guestPath": "C:\\pcg\\pcg-console-fixture.exe",
+  "hardwareModel": "iPhone18,2",
+  "lowHolesPlugged": [
+    {
+      "base": "0x1188fc000",
+      "bytes": 661667840
+    }
+  ],
+  "method": "Debugger allocates a 128 MiB RX pool after the app shapes its address space, then detaches. The app creates a public RW alias, starts the pinned wineserver as a thread and runs the selected original PCGameRuntime x86-64 fixture through __wine_main with the vendored ARM64EC Windows modules, FEX xtajit64.dll and (for d3d11) DXMT. Expected stdout and exit code 0 below.",
+  "osVersion": "Version 27.0 (Build 24A437)",
+  "pool": {
+    "bytes": 134217728,
+    "rx": "0x1489f8000"
+  },
+  "poolAlias": {
+    "coherent": true,
+    "rw": "0x118400000"
+  },
+  "poolPlaceholder": {
+    "base": "0x148000000",
+    "bytes": 570425344
+  },
+  "result": {
+    "completedWithinTimeout": true,
+    "exitCode": 0,
+    "guestStdout": "PCGameRuntime x64 guest: 42\n",
+    "guestStdoutMatched": true,
+    "invokeStatus": 0,
+    "poolRetainedForProcessLifetime": true,
+    "returnedNormally": 0,
+    "wineEntered": 1,
+    "wineserverInvokeStatus": 0,
+    "wineserverReturnedNormally": 1,
+    "wineserverStatus": 0,
+    "wineserverStopped": true
+  },
+  "runID": "F4E02A18-0FF3-4108-BB20-AA5BCF2DC7AB",
+  "schemaVersion": 1,
+  "scope": "PHYSICAL IPHONE TEST",
+  "status": "PASS \u2014 original x86-64 console fixture ran through Wine and FEX on this device",
+  "wineserverLogTail": "sg_fd_unix=3 proc=0020 tid=0024\n[20:04:33.062] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[20:04:33.062] [wineserver-fd] add_poll_user: user=28 unix_fd=-1 active_users=29\n[20:04:33.063] [wineserver-fd] add_poll_user: user=29 unix_fd=-1 active_users=30\n[20:04:33.063] [wineserver] send_client_fd: fd=48 handle=0x24 msg_fd_unix=3 proc=0020 tid=0024\n[20:04:33.063] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[20:04:33.063] [wineserver-fd] add_poll_user: user=28 unix_fd=-1 active_users=30\n[20:04:33.064] [wineserver-fd] add_poll_user: user=30 unix_fd=-1 active_users=31\n[20:04:33.064] [wineserver] send_client_fd: fd=50 handle=0x24 msg_fd_unix=3 proc=0020 tid=0024\n[20:04:33.064] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[20:04:33.074] [wineserver-fd] add_poll_user: user=28 unix_fd=-1 active_users=31\n[20:04:33.074] [wineserver-fd] add_poll_user: user=31 unix_fd=-1 active_users=32\n[20:04:33.074] [wineserver] send_client_fd: fd=51 handle=0x38 msg_fd_unix=3 proc=0020 tid=0024\n[20:04:33.074] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[20:04:33.074] [wineserver] send_client_fd: fd=27 handle=0x8 msg_fd_unix=3 proc=0020 tid=0024\n[20:04:33.074] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[20:04:33.074] [wineserver] send_client_fd: fd=33 handle=0xc msg_fd_unix=3 proc=0020 tid=0024\n[20:04:33.074] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[20:04:33.081] [wineserver-fd] add_poll_user: user=28 unix_fd=-1 active_users=32\n[20:04:33.082] [wineserver] send_client_fd: fd=53 handle=0x34 msg_fd_unix=3 proc=0020 tid=0024\n[20:04:33.082] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[20:04:33.083] [wineserver-fd] add_poll_user: user=28 unix_fd=-1 active_users=32\n[20:04:33.084] [wineserver-fd] add_poll_user: user=32 unix_fd=-1 active_users=33\n[20:04:33.085] [wineserver] send_client_fd: fd=54 handle=0x38 msg_fd_unix=3 proc=0020 tid=0024\n[20:04:33.085] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[20:04:33.085] [wineserver-fd] add_poll_user: user=33 unix_fd=-1 active_users=34\n[20:04:33.086] [wineserver-fd] add_poll_user: user=34 unix_fd=-1 active_users=35\n[20:04:33.087] [wineserver] send_client_fd: fd=57 handle=0x40 msg_fd_unix=3 proc=0020 tid=0024\n[20:04:33.087] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[20:04:33.087] [wineserver-fd] add_poll_user: user=34 unix_fd=-1 active_users=35\n[20:04:33.089] [wineserver-fd] add_poll_user: user=34 unix_fd=-1 active_users=35\n[20:04:33.229] [wineserver-fd] add_poll_user: user=34 unix_fd=-1 active_users=35\n[20:04:33.229] [wineserver] send_client_fd: fd=57 handle=0x40 msg_fd_unix=3 proc=0020 tid=0024\n[20:04:33.230] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[20:04:33.527] [wineserver] send_client_fd: fd=20 handle=0x44 msg_fd_unix=3 proc=0020 tid=0024\n[20:04:33.527] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[20:04:33.527] [wineserver] send_client_fd: fd=40 handle=0x44 msg_fd_unix=3 proc=0020 tid=0024\n[20:04:33.527] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[20:04:33.527] [wineserver] send_client_fd: fd=41 handle=0x44 msg_fd_unix=3 proc=0020 tid=0024\n[20:04:33.527] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[20:04:33.527] [wineserver-fd] add_poll_user: user=35 unix_fd=-1 active_users=36\n[20:04:33.528] [wineserver] send_client_fd: fd=59 handle=0x44 msg_fd_unix=3 proc=0020 tid=0024\n[20:04:33.528] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[20:04:33.545] [wineserver] BLOCKED kill(self, 0) \u2014 same process on iOS\n[20:04:33.576] [wineserver] BLOCKED kill(self, 0) \u2014 same process on iOS\n[20:04:33.581] [wineserver-fd] LOOP EXIT: stop requested at iter=2326\n[20:04:33.581] [wineserver-fd] main_loop EXITED! active_users=14\n[20:04:33.581] [wineserver] main_loop returned\n",
+  "wineStderrTail": "ve (free to end of VA)\n0024:err:seh:ios_map_gate_probe [map-gate] ml709 NtMapViewOfSection handle=0000000000000040 process=FFFFFFFFFFFFFFFF status=0 ok=1 cur=1 area=0000000120A00000 insc_before=1 entered=0 base=000000717E3C0000 size=0000000000004000\n0024:err:seh:arm64ec_process_init arm64ec_process_init: create_cross_process_work_list -> 0\n[FEX-iOS] ThreadInit() entered\n\u0000[FEX-iOS] TI:lock\n[FEX-iOS] TI:crt\n[va-scan] SLOW window=0x7008000000..0x73ffff0000 size=0x40000 align=0x10000 top-down tries=163836 skips=0 | seen=0x7008000000..0x73ffff0000 views=10 maxgap=0x27fff0000 tailgap=0x0 stop=walked-all-views | firstfail=0x73fffb0000 errno=12(Cannot allocate memory) no-region-above (free to end of VA)\n[valloc] ml959 # base=0x717e380000 size=0x40000 type=0x103000 prot=0x4 tid=0024 | req_hint=0x0 zero_bits=0x0 limit=0x0\n[FEX-iOS] TI:stack\nE 24 [TI-IC] createthread-enter\n[valloc] ml959 # base=0x703a000000 size=0x400000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x703a000000 zero_bits=0x0 limit=0x0\nE 24 [TI-IC] threadstate-alloc\nE 24 [vname] FEXMem_ThreadState 0x703a001000..0x703a004000 size=0x3000\n[valloc] ml959 # base=0x70390f0000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x70390f0000 zero_bits=0x0 limit=0x0\n[x18-redir2] #7 pc=0x717fd3a624 -> jit=0x148a6e624 (x18 set via state)\nE 24 [TI-IC] lookupcache\nE 24 [vname] FEXMem_Lookup_L1 0x7038030000..0x7038230000 size=0x200000\nE 24 [lookup-cache] ml606 mode=l1-only alloc=2MB live=1 cumulative=1 fleet_live=2MB (full-layout would be 50MB/cache)\n[x18-redir2] #8 pc=0x717fd3a624 -> jit=0x148a6e624 (x18 set via state)\nE 24 [TI-IC] zero-scrub rev=ml606 l2-stale=0x0 l1-stale=0x0\nE 24 [TI-IC] decoder\n[valloc] ml959 # base=0x7039100000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x7039100000 zero_bits=0x0 limit=0x0\nE 24 [TI-IC] passmanager\n[valloc] ml959 # base=0x7039110000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x7039110000 zero_bits=0x0 limit=0x0\n[valloc] ml959 # base=0x7039120000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x7039120000 zero_bits=0x0 limit=0x0\n[valloc] ml959 # base=0x7039130000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x7039130000 zero_bits=0x0 limit=0x0\nE 24 [TI-IC] jitcore\n[valloc] ml959 # base=0x7039140000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x7039140000 zero_bits=0x0 limit=0x0\n[exec-alloc] NtAllocateVirtualMemoryEx #2 req_addr=0x0 size=0x1000000 type=0x103000 protect=0x40\n[jit-pool] tail EC_CODE rx=0x14f9f4000 size=0x1000000 tail_resv=0x1004000 head_used=0xa5c000/0x8000000\nE 24 [vname] FEXMemJIT 0x14f9f4000..0x1509f4000 size=0x1000000\nE 24 [vname] FEXMem_BlockLinks 0x7038230000..0x7038231000 size=0x1000\n[x18-redir2] #9 pc=0x717fd3a624 -> jit=0x148a6e624 (x18 set via state)\nE 24 [gen] alloc#1 size=0x1000000 prev_size=0x0 prev_use_count=0 rev=ml460\nE 24 [TI-IC] jitcore-done\n[FEX-iOS] TI:createthread\nE 24 [vname] FEXMem_CallRetStacks 0x703b000000..0x703c002000 size=0x1002000\n[valloc] ml959 # base=0x703b001000 size=0x1000000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x703b001000 zero_bits=0x0 limit=0x0\n[x18-redir2] #10 pc=0x717fd3a624 -> jit=0x148a6e624 (x18 set via state)\nE 24 [callret] zero-scrub rev=ml362 stale=0x0\nE 24 [callret-geom] base=0x703b001000 default=0x703b401000 size=0x1000000 guard-window=[base+0x200000, base+0x600000) grows-DOWN\nE 24 [state-offsets] rip=0x18 gregs=0x20 gregs[RSP]=0x40 callret_sp=0xb0 callret_sp_base=0xb8 flags=0x3f0 sizeof(CPUState)=0x5c0\n[FEX-iOS] TI:callret\n[FEX-iOS] DispatcherPatch: EnterEC=0x00000001509f4138\n[FEX-iOS]   scan-patched broken sites: count=0x0000000000000000\n[FEX-iOS]   scan-skipped already-ok pair-0 sites: count=0x000000000000000f\n[FEX-iOS] DispatcherPatch DONE.0x0000000000000000\nE 24 [cpu-area] ThreadInit-done tid=0x24 teb=0x717ffe0000 tsd275=0x717ffe0000 x18teb=0x717ffe0000 area=0x120a00000 StateFrame(ED0)=0x703a001140 ThreadState(ED1)=0x703a001000 EnterEC=0x1509f4138\n[FEX-iOS] ThreadInit() done: EmulatorData[0]=0x000000703a001140 EnterEC=0x00000001509f4138 gs_cached=0x000000717ffe0000\n0024:err:seh:arm64ec_process_init arm64ec_process_init: pThreadInit -> 0\n0024:err:module:load_arm64ec_module load_arm64ec_module: arm64ec_process_init returned cleanly, status=0\n0024:err:module:loader_init loader_init: load_arm64ec_module returned, calling update_load_config\n0024:err:module:loader_init loader_init: update_load_config done, proceeding to load kernel32\n[file-fail] ml665 #25 NtCreateFile status=0xc0000034 disp=1 access=0x80100000 options=0x00000010 unix=(none) name=\\??\\C:\\pcg\\pcg-console-fixture.exe.manifest\n[nls-getptr] type=10 id=0 peb=0x717fff0000\n[nls-getptr] type=11 id=1252 peb=0x717fff0000\n[nls-getptr] type=11 id=437 peb=0x717fff0000\n[x86-ptr] region 0x140003000+0x1000: KEPT 2 guest x86-CODE pointers (first 0x717e704440), translated 1 others\n[iat-sync] region 0x140003000+0x1000: translated 1 pointers (owner=0x717fff0000) [#58]\n0024:err:seh:ios_map_gate_probe [map-gate] ml709 NtMapViewOfSection handle=0000000000000044 process=FFFFFFFFFFFFFFFF status=0 ok=1 cur=1 area=0000000120A00000 insc_before=0 entered=1 base=0000007009080000 size=0000000000010000\n0024:err:seh:notify_map_view_of_section [map-notify] addr=0000007009080000 size=0000000000010000 alloc=0 prot=4 pfn=1 aup=0000000000000000\n0024:err:seh:notify_map_view_of_section [map-notify] SKIP (no ArbitraryUserPointer) addr=0000007009080000 size=0000000000010000\n0024:err:module:ios_sectest [sec-test] pid=0020 CREATED L\"\\\\Sessions\\\\1\\\\BaseNamedObjects\\\\__madeira_sectest\" base=0000007009080000 magic written (handle+view leaked on purpose)\n0024:err:module:alloc_thread_tls iOS-Madeira alloc_thread_tls: TEB=000000717FFE0000 TEB->TLS=0000007008849350 TLS[0]=0000007008841180 TLS[1]=0000000000000000 TLS[2]=0000000000000000 TLS[3]=0000000000000000 (count=32)\n[tls38] ml844 tid=0024 first poll at wait: tls0+0x38=0x55003d0045004d (block=0x7008841180)\n[tls38] ml844 tid=0024 SET at wait: tls0+0x38=0x55003d0045004d (not the stack top) top=0x717e3c0000 | guest Rip=0x0 Rsp=0x0\nE 24 [vname] FEXMem_OpDispatcher 0x703c010000..0x703d010000 size=0x1000000\nE 24 [vname] FEXMem_Frontend 0x7038240000..0x7038a40000 size=0x800000\nE 24 [ir-topo] ml599b ARMED: entry checks ON (dfe+ra, cheap backward walk), sweep=off min-ssa=2048\n[valloc] ml959 # base=0x7039150000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x7039150000 zero_bits=0x0 limit=0x0\n[valloc] ml959 # base=0x7039160000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x7039160000 zero_bits=0x0 limit=0x0\nE 24 Failed to mprotect last page of code buffer.\nE 24 [vname] FEXMem_CPUBackend 0x7038a40000..0x7038a43000 size=0x3000\n[valloc] ml959 # base=0x7039170000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x7039170000 zero_bits=0x0 limit=0x0\n[valloc] ml959 # base=0x7039180000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x7039180000 zero_bits=0x0 limit=0x0\n[valloc] ml959 # base=0x7039190000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x7039190000 zero_bits=0x0 limit=0x0\nE 24 [DUAL_MAP_SANITY #1] TempCodeBuffer=0x7038a40000 RXCursor=0x14f9f4000 RWCursor=0x11f3fc000 WriteOffset=0x-305f8000 TempSize=0x298\nE 24 [DUAL_MAP_SANITY #2] TempCodeBuffer=0x7038a40000 RXCursor=0x14f9f42a0 RWCursor=0x11f3fc2a0 WriteOffset=0x-305f8000 TempSize=0x84\n[valloc] ml959 # base=0x70391a0000 size=0x10000 type=0x1000 prot=0x4 tid=0024 | req_hint=0x70391a0000 zero_bits=0x0 limit=0x0\n0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0x0, exit_code=0x0) syscalls=0 unix_calls=208\n[term-stack] rip=717e710690 stack=[717e380000..717e3c0000]\n[term-stack] g0-7: 1 0 148b47338 2a 700880ff68 700880ffd0 0 0\n[term-stack] g8-15: 1c 1209ffb90 1209ffb88 1209ffb8c 0 0 0 0\n[std-handles] ml662 at-terminate peb=0x717fff0000 console=0xfffffffffffffffc\n[std-handles] ml662 at-terminate   stdin  handle=0x8 -> ok fd=61\n[std-handles] ml662 at-terminate   stdout handle=0xc -> ok fd=61\n[std-handles] ml662 at-terminate   stderr handle=0x10 -> ok fd=61\n[unwind] term ml661 begin rip=717e710690 rsp=700880ff68 window=[700880ff68..700900ff68) max=32\n[unwind] term ml661 #00 pc=717e710690 rsp=700880ff68  kernel32.dll+0x40690\n[unwind] term ml662 #00 nv: rbx=2a rbp=700880ffd0 rsi=0 rdi=0 r12=0 r13=0 r14=0 r15=0\n[unwind] term ml662   rbp=700880ffd0: 00000000 00000000 20e30a49 01000000 f06ba648 01000000 00000000 00000000\n[unwind] term ml661 #01 pc=140001057 rsp=700880ff70  (exe)+0x1057\n[unwind] term ml662 #01 nv: rbx=2a rbp=700880ffd0 rsi=0 rdi=0 r12=0 r13=0 r14=0 r15=0\n[unwind] term ml662   rbp=700880ffd0: 00000000 00000000 20e30a49 01000000 f06ba648 01000000 00000000 00000000\n[unwind] term ml661 stop: ret pc 0 repeats or is null\n[unwind] term ml661 end\n[term-stack] ml660 sp+000: call* 140001057  (exe)+0x1057\n[term-stack] used greg=0x700880ff68, scanned 512 qwords, 1 code-like\n0024:err:module:call_tls_callbacks [tls-life] ml704 RUN callbacks module=000000717E8C0000 reason=0 count=2 first=000000717EA7E338\n0024:err:sync:RtlDeleteCriticalSection [cs-life] ml672 delete crit=0000000148F05A10 sem=0000000000000000 lock=-1\n0024:err:sync:RtlDeleteCriticalSection [cs-life] ml672 delete crit=0000000148EF9F80 sem=0000000000000000 lock=-1\n[vfree] ml842 # base=0x7038a40000 size=0x0 type=0x8000 tid=0024\n[bigfree] #2 addr=0x7038a40000 size=0x0 type=0x8000 view=0x7038a40000 viewsize=0x3000\nE 24 [iOS-xrem] via=aligned #1 tracker=0x148ef9ff0 0x7038a40000-0x7038a43000\n[vfree] ml842 # base=0x7038240000 size=0x0 type=0x8000 tid=0024\n[bigfree] #3 addr=0x7038240000 size=0x0 type=0x8000 view=0x7038240000 viewsize=0x800000\nE 24 [iOS-xrem] via=aligned #2 tracker=0x148ef9ff0 0x7038240000-0x7038a40000\n[vfree] ml842 # base=0x703c010000 size=0x0 type=0x8000 tid=0024\n[bigfree] #4 addr=0x703c010000 size=0x0 type=0x8000 view=0x703c010000 viewsize=0x1000000\nE 24 [iOS-xrem] via=aligned #3 tracker=0x148ef9ff0 0x703c010000-0x703d010000\n[vfree] ml842 # base=0x1509f4000 size=0x0 type=0x8000 tid=0024\n[jit-pool] tail FREE rx=0x1509f4000 size=0x4000 -> free-list rev=ml438\nE 24 [iOS-xrem] via=aligned #4 tracker=0x148ef9ff0 0x1509f4000-0x1509f8000\n0024:err:process:NtTerminateProcess NtTerminateProcess(handle=0xffffffffffffffff, exit_code=0x0) syscalls=0 unix_calls=215\n[term-stack] rip=717e710690 stack=[717e380000..717e3c0000]\n[term-stack] g0-7: 1 0 148b47338 2a 700880ff68 700880ffd0 0 0\n[term-stack] g8-15: 1c 1209ffb90 1209ffb88 1209ffb8c 0 0 0 0\n[std-handles] ml662 at-terminate peb=0x717fff0000 console=0xfffffffffffffffc\n[std-handles] ml662 at-terminate   stdin  handle=0x8 -> ok fd=61\n[std-handles] ml662 at-terminate   stdout handle=0xc -> ok fd=61\n[std-handles] ml662 at-terminate   stderr handle=0x10 -> ok fd=61\n[unwind] term ml661 begin rip=717e710690 rsp=700880ff68 window=[700880ff68..700900ff68) max=32\n[unwind] term ml661 #00 pc=717e710690 rsp=700880ff68  kernel32.dll+0x40690\n[unwind] term ml662 #00 nv: rbx=2a rbp=700880ffd0 rsi=0 rdi=0 r12=0 r13=0 r14=0 r15=0\n[unwind] term ml662   rbp=700880ffd0: 00000000 00000000 20e30a49 01000000 f06ba648 01000000 00000000 00000000\n[unwind] term ml661 #01 pc=140001057 rsp=700880ff70  (exe)+0x1057\n[unwind] term ml662 #01 nv: rbx=2a rbp=700880ffd0 rsi=0 rdi=0 r12=0 r13=0 r14=0 r15=0\n[unwind] term ml662   rbp=700880ffd0: 00000000 00000000 20e30a49 01000000 f06ba648 01000000 00000000 00000000\n[unwind] term ml661 stop: ret pc 0 repeats or is null\n[unwind] term ml661 end\n[term-stack] ml660 sp+000: call* 140001057  (exe)+0x1057\n[term-stack] used greg=0x700880ff68, scanned 512 qwords, 1 code-like\n0024:err:process:NtTerminateProcess NtTerminateProcess: process_exiting=1, forcing exit_process(0)\n0024:err:thread:exit_process exit_process: raw_status=0x0 unix_code=0\n[Wine ntdll/server] process_exit_wrapper(0)\n[srv-kill] kill_process pid=0020 violent=0 threads: 0024 rev=ml586\n[srv-kill] kill_thread tid=0024 pid=0020 violent=0 rev=ml586\n[xp] 20:04:33.620 +1.16 dt=280 cpu=200 (thr 197) P=198 E=2 run=202 pgw=unavailable GHz P=3.77 E=1.28 Minst=3697 IPC=4.94 mJ=767 pin=2 rdKB=0 fpMB=218\n[xp-t] 20:04:33.620 -0024:187/0:3.8/0.0:3561 m1139294:7/0:3.8/0.8:91\n",
+  "hostRecord": {
+    "launchedAtUTC": "2026-09-29T14:32:15.978039+00:00",
+    "pid": 4638,
+    "device": "BAF81B3E-0311-477E-A0E2-057C31D013BA",
+    "preparation": {
+      "scope": "Compiled physical iPhone probe preparation",
+      "checkedAtUTC": "2026-09-29T14:33:53.444084+00:00",
+      "pageBytes": 16384,
+      "allocationBytes": 134217728,
+      "debuggerInitialZeroWrite": true,
+      "status": "PREPARED_NOT_EXECUTED",
+      "executedCodeSuppliedBy": "compiled app",
+      "wineRequestedPoolBytes": null,
+      "legacyWine128MiBContract": true,
+      "rxAddress": "0x1489f8000",
+      "rangeValidatedBeforeZeroing": true
+    },
+    "lldbLog": "Reports/local/wine-probe-lldb.log"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "scope": "Independent assessment of initial iPhone interpreter run; original app report remains FAILED",
+  "runID": "412D9F25-3717-4677-A336-F27AE7B7DA3A",
+  "debuggerState": 0,
+  "actualFixtureOutputMatches": true,
+  "actualResult": 42,
+  "actualExitCode": 0,
+  "reportCheckerBug": "Swift expected literal backslash-n rather than newline. Corrected for fresh signed rebuild; original failed status not rewritten."
+}

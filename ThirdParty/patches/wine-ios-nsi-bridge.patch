@@ -1,0 +1,42 @@
+diff --git a/build/ntdll-unix/nsi_unixlib_ios.c b/build/ntdll-unix/nsi_unixlib_ios.c
+index d11f148..a37b04a 100644
+--- a/build/ntdll-unix/nsi_unixlib_ios.c
++++ b/build/ntdll-unix/nsi_unixlib_ios.c
+@@ -48,6 +48,10 @@
+ #include "wine/nsi.h"
+ #include "wine/server.h"
+ 
++extern NTSTATUS pc_nsi_enumerate(void *args);
++extern NTSTATUS pc_nsi_get_all(void *args);
++extern NTSTATUS pc_nsi_get_parameter(void *args);
++
+ /* NPI_MS_TCP_MODULEID (netiodef.h declares it extern; the defining
+  * translation unit lives in nsiproxy.sys which we don't build) */
+ static const NPI_MODULEID ios_tcp_moduleid =
+@@ -175,18 +179,7 @@ static NTSTATUS ios_nsi_enumerate_all_ex( void *args )
+ 
+     if (!params || !params->module) return STATUS_INVALID_PARAMETER;
+     if (!NmrIsEqualNpiModuleId( params->module, &ios_tcp_moduleid ))
+-    {
+-        /* ml472 (#80 attribution): a hot caller retrying an unserviced table
+-         * would otherwise be invisible here. */
+-        static int non_tcp_logged;
+-        if (non_tcp_logged < 16)
+-        {
+-            non_tcp_logged++;
+-            dprintf( 2, "[nsi-ios] non-tcp module %08x table=%u -> NOT_SUPPORTED rev=ml472\n",
+-                     (UINT)params->module->Guid.Data1, (UINT)params->table );
+-        }
+-        return STATUS_NOT_SUPPORTED;
+-    }
++        return pc_nsi_enumerate(args);
+ 
+     switch ((UINT)params->table)
+     {
+@@ -222,4 +215,6 @@ static NTSTATUS ios_nsi_enumerate_all_ex( void *args )
+ const void *nsi_unix_call_funcs[] =
+ {
+     (const void *)ios_nsi_enumerate_all_ex,
++    (const void *)pc_nsi_get_all,
++    (const void *)pc_nsi_get_parameter,
+ };

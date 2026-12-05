@@ -1,0 +1,20 @@
+{
+  "scope": "Normal original Wine loader to original AMD64 DXMT wrappers; clear only",
+  "gtaVTested": false,
+  "physicalIPhoneTested": false,
+  "gameplayBuildChanged": false,
+  "sha256": {
+    "render-main.exe": "f058151e89f6f7bb870220859f313a638f38c72f329e2baa4ca241c3be8e3696",
+    "apiset.bin": "bb69d005b4f071f78fe70e218591f8682ba4ea7ee659b1d3bf69acebdaf877b9",
+    "windows/system32/ntdll.dll": "2d80f89a1847ec0e12a5af63ba1129ead52e873c236d9f4c76259ec99a341e9b",
+    "windows/system32/kernelbase.dll": "acb4bdc3f3c66c1649499d266aab0999feb90c19bc0b828287815d5bceebc129",
+    "windows/system32/kernel32.dll": "9945c365c703447cc283dc35afe9ae16bec80d67862f1368c984282e664519b5",
+    "windows/system32/ucrtbase.dll": "045b3fb34e8293e40b9dc7dcd48c39cfebfb52345c0bb98239085fa97598aa52",
+    "windows/system32/winemetal.dll": "57ad153bddba19a7afbcafb3ae0771db6266876fa72e9182c35d2873036cf2f1"
+  },
+  "sourceSHA256": {
+    "Scripts/make_jit_free_wine_render_fixture.py": "99d7bd5ee13576d547e9fb9b11b949f101f38ff48307bba5421da1dd8a00cd64",
+    "Tests/Fixtures/JitFreeWineRenderProcess.c": "efa22599875a2ec2c261fd646dc97027e72e9049a45c1ddd6db9bb9fbf6ad20a",
+    "ThirdParty/downloads/madeira/research/dxmt/src/winemetal/winemetal.h": "f10559cd246901a31f86265594d1e7f2e4e694b69f7519a524762d8d9ad99ffb"
+  }
+}

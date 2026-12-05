@@ -1,0 +1,377 @@
+diff --git a/src/airconv/airconv_context.cpp b/src/airconv/airconv_context.cpp
+index 69dfc77..24b1767 100644
+--- a/src/airconv/airconv_context.cpp
++++ b/src/airconv/airconv_context.cpp
+@@ -38,14 +38,22 @@ namespace dxmt {
+ 
+ void initializeModule(llvm::Module &M) {
+   M.setSourceFileName("airconv_generated.metal");
++#if defined(PCG_IOS_SHADER_TARGET)
++  M.setTargetTriple("air64-apple-ios18.0.0");
++#else
+   M.setTargetTriple("air64-apple-macosx14.0.0");
++#endif
+   M.setDataLayout(
+     "e-p:64:64:64-i1:8:8-i8:8:8-i16:16:16-i32:32:32-i64:64:64-f32:32:32-f64:"
+     "64:64-v16:16:16-v24:32:32-v32:32:32-v48:64:64-v64:64:64-v96:128:128-"
+     "v128:128:128-v192:256:256-v256:256:256-v512:512:512-v1024:1024:1024-n8:"
+     "16:32"
+   );
++#if defined(PCG_IOS_SHADER_TARGET)
++  M.setSDKVersion(VersionTuple(18, 1));
++#else
+   M.setSDKVersion(VersionTuple(15, 0));
++#endif
+   M.addModuleFlag(Module::ModFlagBehavior::Error, "wchar_size", 4);
+   M.addModuleFlag(Module::ModFlagBehavior::Max, "frame-pointer", 2);
+   M.addModuleFlag(Module::ModFlagBehavior::Max, "air.max_device_buffers", 31);
+@@ -198,4 +206,4 @@ linkTessellation(llvm::Module &M) {
+   linkShader(M, air_tessellation);
+ }
+ 
+-} // namespace dxmt
+\ No newline at end of file
++} // namespace dxmt
+diff --git a/src/airconv/dxbc_signature.cpp b/src/airconv/dxbc_signature.cpp
+index b7e111e..d055266 100644
+--- a/src/airconv/dxbc_signature.cpp
++++ b/src/airconv/dxbc_signature.cpp
+@@ -1043,15 +1043,12 @@ handle_signature_gs(
+     break;
+   }
+   case D3D10_SB_OPCODE_DCL_INPUT_SIV: {
+-    D3D10_SB_NAME siv = Inst.m_InputDeclSIV.Name;
+-
+-    switch (siv) {
+-    case D3D10_SB_NAME_POSITION:
+-      break;
+-    default:
+-      assert(0 && "Unexpected/unhandled geometry shader siv");
+-      break;
+-    }
++    // In a geometry shader, DCL_INPUT_SIV annotates a per-vertex register
++    // supplied by the preceding stage. The geometry converter loads the
++    // complete preceding-stage register payload into the DXBC input array;
++    // accesses use that raw register, so this declaration needs no separate
++    // Metal builtin binding. PrimitiveId uses DCL_INPUT with its own operand
++    // type and is handled independently below.
+     break;
+   }
+   case D3D10_SB_OPCODE_DCL_INPUT: {
+@@ -1185,4 +1182,4 @@ void handle_signature(
+   }
+ }
+ 
+-}; // namespace dxmt::dxbc
+\ No newline at end of file
++}; // namespace dxmt::dxbc
+diff --git a/src/airconv/metallib_writer.cpp b/src/airconv/metallib_writer.cpp
+index ec97552..7da406f 100644
+--- a/src/airconv/metallib_writer.cpp
++++ b/src/airconv/metallib_writer.cpp
+@@ -391,12 +391,20 @@ void MetallibWriter::Write(const llvm::Module &module, raw_ostream &OS) {
+   header.BitcodeSize = bitcode.size();
+ 
+   header.Type = FileType::MTLBType_Executable; // executable
++#if defined(PCG_IOS_SHADER_TARGET)
++  // Match an iOS 18.0 library emitted by the installed Apple Metal toolchain.
++  header.Platform = Platform::MTLBPlatform_iOS;
++  header.OS = OS::MTLBOS_iOS;
++  header.OSVersionMajor = 18;
++  header.OSVersionMinor = 0;
++#else
+   header.Platform = Platform::MTLBPlatform_macOS;
+-  header.VersionMajor = 2;
+-  header.VersionMinor = 7;
+   header.OS = OS::MTLBOS_macOS;
+   header.OSVersionMajor = 14;
+   header.OSVersionMinor = 4;
++#endif
++  header.VersionMajor = 2;
++  header.VersionMinor = 7;
+ 
+   // write to stream
+   OS << value(header);
+@@ -409,4 +417,4 @@ void MetallibWriter::Write(const llvm::Module &module, raw_ostream &OS) {
+   OS << bitcode;
+ }
+ 
+-} // namespace dxmt::metallib
+\ No newline at end of file
++} // namespace dxmt::metallib
+diff --git a/src/airconv/metallib_writer.hpp b/src/airconv/metallib_writer.hpp
+index e51a29d..e328064 100644
+--- a/src/airconv/metallib_writer.hpp
++++ b/src/airconv/metallib_writer.hpp
+@@ -25,7 +25,7 @@ enum class MTLBFourCC : uint32_t {
+ 
+ const uint32_t MTLB_Magic = MTLB_FOURCC('M', 'T', 'L', 'B');
+ 
+-enum class Platform : uint16_t { MTLBPlatform_macOS = 0x8001 };
++enum class Platform : uint16_t { MTLBPlatform_macOS = 0x8001, MTLBPlatform_iOS = 0x0001 };
+ 
+ enum class FileType : uint8_t {
+   MTLBType_Executable = 0x00,
+@@ -33,6 +33,7 @@ enum class FileType : uint8_t {
+ 
+ enum class OS : uint8_t {
+   MTLBOS_macOS = 0x81,
++  MTLBOS_iOS = 0x82,
+ };
+ 
+ typedef struct __attribute__((packed)) {
+@@ -120,4 +121,4 @@ public:
+   void Write(const llvm::Module &module, llvm::raw_ostream &OS);
+ };
+ 
+-} // namespace dxmt::metallib
+\ No newline at end of file
++} // namespace dxmt::metallib
+diff --git a/src/dxmt/dxmt_command.metal b/src/dxmt/dxmt_command.metal
+index 033e189..55097c1 100644
+--- a/src/dxmt/dxmt_command.metal
++++ b/src/dxmt/dxmt_command.metal
+@@ -384,7 +384,9 @@ struct DXMTTSDispatchMarshal {
+ 
+     uint patch_count_per_instance = task.draw_arguments.x / (uint)task.control_point_count;
+     uint x = (patch_count_per_instance - 1) / task.patch_per_group + 1;
+-    if (x * task.draw_arguments.y > task.max_object_threadgroups) {
++    // Upstream DXMT aadf0fb / d811847f, identified through BCD: empty draws dispatch nothing.
++    if ((task.draw_arguments.x * task.draw_arguments.y) == 0 ||
++        x * task.draw_arguments.y > task.max_object_threadgroups) {
+       output.x = 0;
+       output.y = 0;
+       output.z = 0;
+@@ -396,6 +398,7 @@ struct DXMTTSDispatchMarshal {
+ 
+     if (task.end_of_command)
+       break;
++    index++; // Advance the batch; repeating tasks[0] can hang the GPU.
+   };
+ }
+ 
+@@ -417,7 +420,9 @@ struct DXMTGSDispatchMarshal {
+     device DXMTDispatchArguments& output = task.dispatch_arguments_out;
+ 
+     uint x = (task.draw_arguments.x - 1) / task.vertex_count_per_warp + 1;
+-    if (x * task.draw_arguments.y > task.max_object_threadgroups) {
++    // Upstream DXMT aadf0fb / d811847f, identified through BCD: empty draws dispatch nothing.
++    if ((task.draw_arguments.x * task.draw_arguments.y) == 0 ||
++        x * task.draw_arguments.y > task.max_object_threadgroups) {
+       output.x = 0;
+       output.y = 0;
+       output.z = 0;
+@@ -429,6 +434,7 @@ struct DXMTGSDispatchMarshal {
+ 
+     if (task.end_of_command)
+       break;
++    index++; // Advance the batch; repeating tasks[0] can hang the GPU.
+   };
+ }
+ 
+diff --git a/src/winemetal/unix/winemetal_unix.c b/src/winemetal/unix/winemetal_unix.c
+index ea3e8ad..262f64b 100644
+--- a/src/winemetal/unix/winemetal_unix.c
++++ b/src/winemetal/unix/winemetal_unix.c
+@@ -11,6 +11,8 @@
+ #include <TargetConditionals.h>
+ #if TARGET_OS_IOS
+ #import <UIKit/UIKit.h>
++#include "WineIOSRenderGate.h"
++extern void winios_refresh_compositor(void);
+ /* iOS lacks CGDirectDisplay: provide minimal stubs for single-display use. */
+ typedef uint32_t CGDirectDisplayID;
+ #define kCGNullDirectDisplay ((CGDirectDisplayID)0)
+@@ -401,7 +403,11 @@ _MTLCommandBuffer_commit(void *obj) {
+     wmtr_call(RM_OP_COMMIT, &a, sizeof a, 0, 0, 0);
+     return STATUS_SUCCESS;
+   }
++#if TARGET_OS_IOS
++  pc_wine_render_commit((void *)params->handle);
++#else
+   [(id<MTLCommandBuffer>)params->handle commit];
++#endif
+   return STATUS_SUCCESS;
+ }
+ 
+@@ -3001,6 +3007,9 @@ _MetalDrawable_texture(void *obj) {
+ static NTSTATUS
+ _MetalLayer_nextDrawable(void *obj) {
+   struct unixcall_generic_obj_obj_ret *params = obj;
++#if TARGET_OS_IOS
++  pc_wine_render_wait_active();
++#endif
+   if (wmtr_enabled()) {
+     struct rm_ret_drawable r;
+     params->ret = 0;
+@@ -3090,17 +3099,22 @@ _MetalLayer_setProps(void *obj) {
+     return STATUS_SUCCESS;
+   }
+   CAMetalLayer *layer = (CAMetalLayer *)params->handle;
+-  const struct WMTLayerProps *props = params->arg.ptr;
++  /* execute_on_main queues this block. The Unix-call argument belongs to
++   * the guest call and can be reused as soon as this handler returns. */
++  const struct WMTLayerProps props = *(const struct WMTLayerProps *)params->arg.ptr;
+   execute_on_main(^{
+-    layer.device = (id<MTLDevice>)props->device;
+-    layer.opaque = props->opaque;
+-    layer.framebufferOnly = props->framebuffer_only;
+-    layer.contentsScale = props->contents_scale;
++    layer.device = (id<MTLDevice>)props.device;
++    layer.opaque = props.opaque;
++    layer.framebufferOnly = props.framebuffer_only;
++    layer.contentsScale = props.contents_scale;
+ #if !TARGET_OS_IOS
+-    layer.displaySyncEnabled = props->display_sync_enabled;
++    layer.displaySyncEnabled = props.display_sync_enabled;
++#endif
++    layer.drawableSize = CGSizeMake(props.drawable_width, props.drawable_height);
++    layer.pixelFormat = to_metal_pixel_format(props.pixel_format);
++#if TARGET_OS_IOS
++    winios_refresh_compositor();
+ #endif
+-    layer.drawableSize = CGSizeMake(props->drawable_width, props->drawable_height);
+-    layer.pixelFormat = to_metal_pixel_format(props->pixel_format);
+   });
+   return STATUS_SUCCESS;
+ }
+@@ -4325,15 +4339,22 @@ _DispatchData_alloc_init(void *obj) {
+   return STATUS_SUCCESS;
+ }
+ 
++#if !defined(PCG_PUBLIC_IOS_API_ONLY)
+ @interface MTLSharedTextureHandle ()
+ 
+ - (MTLSharedTextureHandle *)initWithMachPort:(mach_port_t)port;
+ - (mach_port_t)createMachPort;
+ 
+ @end
++#endif
+ 
+ static NTSTATUS
+ _MTLDevice_newSharedTexture(void *obj) {
++#if defined(PCG_PUBLIC_IOS_API_ONLY)
++  struct unixcall_mtldevice_newtexture *params = obj;
++  params->ret = 0;
++  return STATUS_NOT_IMPLEMENTED; /* cross-process Mach-port texture sharing */
++#else
+   struct unixcall_mtldevice_newtexture *params = obj;
+   if (wmtr_enabled()) {
+     /* A shared texture cannot cross machines; the host makes an ordinary one
+@@ -4376,13 +4397,20 @@ _MTLDevice_newSharedTexture(void *obj) {
+   }
+ 
+   return STATUS_SUCCESS;
++#endif
+ }
+ 
+ /* Private API to register a mach port with the bootstrap server */
++#if !defined(PCG_PUBLIC_IOS_API_ONLY)
+ extern kern_return_t bootstrap_register2(mach_port_t bp, name_t service_name, mach_port_t sp, int flags);
++#endif
+ 
+ static NTSTATUS
+ _WMTBootstrapRegister(void *obj) {
++#if defined(PCG_PUBLIC_IOS_API_ONLY)
++  (void)obj;
++  return STATUS_NOT_IMPLEMENTED;
++#else
+   struct unixcall_bootstrap *params = obj;
+   mach_port_t rp = params->mach_port;
+   mach_port_t bp;
+@@ -4392,10 +4420,15 @@ _WMTBootstrapRegister(void *obj) {
+   NTSTATUS ret = bootstrap_register2(bp, params->name, rp, 0) != KERN_SUCCESS ? STATUS_UNSUCCESSFUL : STATUS_SUCCESS;
+   mach_port_deallocate(mach_task_self(), bp);
+   return ret;
++#endif
+ }
+ 
+ static NTSTATUS
+ _WMTBootstrapLookUp(void *obj) {
++#if defined(PCG_PUBLIC_IOS_API_ONLY)
++  ((struct unixcall_bootstrap *)obj)->mach_port = 0;
++  return STATUS_NOT_IMPLEMENTED;
++#else
+   struct unixcall_bootstrap *params = obj;
+   mach_port_t rp = 0;
+   mach_port_t bp;
+@@ -4406,8 +4439,10 @@ _WMTBootstrapLookUp(void *obj) {
+   mach_port_deallocate(mach_task_self(), bp);
+   params->mach_port = rp;
+   return ret;
++#endif
+ }
+ 
++#if !defined(PCG_PUBLIC_IOS_API_ONLY)
+ @protocol MTLDeviceSPI <MTLDevice>
+ 
+ - (id<MTLSharedEvent>)newSharedEventWithMachPort:(mach_port_t)machPort;
+@@ -4419,10 +4454,15 @@ _WMTBootstrapLookUp(void *obj) {
+ - (mach_port_t)eventPort;
+ 
+ @end
++#endif
+ 
+ static NTSTATUS
+ _MTLSharedEvent_createMachPort(void *obj) {
+   struct unixcall_mtlsharedevent_createmachport *params = obj;
++#if defined(PCG_PUBLIC_IOS_API_ONLY)
++  params->ret_mach_port = 0;
++  return STATUS_NOT_IMPLEMENTED;
++#else
+   id<MTLSharedEvent> event = (id<MTLSharedEvent>)params->event;
+   MTLSharedEventHandle *handle = [event newSharedEventHandle];
+   mach_port_t port = [handle eventPort];
+@@ -4435,15 +4475,21 @@ _MTLSharedEvent_createMachPort(void *obj) {
+   params->ret_mach_port = port;
+   [handle release];
+   return STATUS_SUCCESS;
++#endif
+ }
+ 
+ static NTSTATUS
+ _MTLDevice_newSharedEventWithMachPort(void *obj) {
+   struct unixcall_mtldevice_newsharedeventwithmachport *params = obj;
++#if defined(PCG_PUBLIC_IOS_API_ONLY)
++  params->ret_event = 0;
++  return STATUS_NOT_IMPLEMENTED;
++#else
+   id<MTLDevice> device = (id<MTLDevice>)params->device;
+   id<MTLDeviceSPI> deviceSPI = (id<MTLDeviceSPI>)device;
+   params->ret_event = (obj_handle_t)[deviceSPI newSharedEventWithMachPort:params->mach_port];
+   return STATUS_SUCCESS;
++#endif
+ }
+ 
+ static NTSTATUS
+@@ -4480,8 +4526,12 @@ NTSTATUS _WMTSetMetalShaderCachePath(void *obj);
+ /* madeira-d3d12's shader-converter service: runtime DXIL -> metallib. Defined
+  * in research/madeira-d3d12/src/unix/ and compiled into the same static
+  * library as the rest of this unix side. */
++#if defined(PCG_D3D11_ONLY)
++static NTSTATUS _madeira_ir_convert(void *args) { (void)args; return STATUS_NOT_IMPLEMENTED; }
++#else
+ extern int madeira_ir_convert(void *args);
+ static NTSTATUS _madeira_ir_convert(void *args) { return (NTSTATUS)madeira_ir_convert(args); }
++#endif
+ 
+ /* The wow64 table must stay the SAME LENGTH as the native one, because the slot
+  * number is the ABI. A 32-bit guest would hand us narrowed pointers, so pointing
+diff --git a/src/winemetal/unix/wmt_remote_client.h b/src/winemetal/unix/wmt_remote_client.h
+index 223c8a2..18f4548 100644
+--- a/src/winemetal/unix/wmt_remote_client.h
++++ b/src/winemetal/unix/wmt_remote_client.h
+@@ -214,8 +214,13 @@ static void wmtr_init(void) {
+ }
+ 
+ static int wmtr_enabled(void) {
++#if defined(PCG_LOCAL_RENDERING_ONLY)
++    /* This app never renders through a remote Metal host. */
++    return 0;
++#else
+     pthread_once(&wmtr_once, wmtr_init);
+     return wmtr_mode;
++#endif
+ }
+ 
+ /* Bytes occupied by one function-constant value.

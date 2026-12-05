@@ -1,0 +1,105 @@
+{
+  "checkedAtUTC": "2026-09-29T05:34:14.187917+00:00",
+  "scope": "Compile-only native iOS Wine bridge source check",
+  "reusedConfig": "Existing generated Darwin config; not a validated iOS configuration",
+  "configSHA256": "00250399ca6db3c2cd1b023a824c1765a73b9834f318506e662b4b13eb1393e5",
+  "result": "COMPILE_BLOCKED",
+  "deployed": false,
+  "executed": false,
+  "compilerErrorsSuppressed": false,
+  "sources": [
+    {
+      "source": "ThirdParty/downloads/madeira/build/ntdll-unix/loader_ios.c",
+      "sourceSHA256": "e73de4bcb7e57e8c90ad1a222a6480bfe927c82c9bc2f881e44f3aef06097223",
+      "compiled": false,
+      "exitCode": 1,
+      "errors": [
+        "ThirdParty/downloads/madeira/build/ntdll-unix/loader_ios.c:2757:5: error: call to undeclared function 'unix_init_startup_info'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/loader_ios.c:2963:5: error: call to undeclared function 'MPTaskIsPreemptive'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/loader_ios.c:2963:24: error: call to undeclared function 'MPCurrentTaskID'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/loader_ios.c:2969:5: error: call to undeclared function 'CFNotificationCenterGetDistributedCenter'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/loader_ios.c:3281:13: error: call to undeclared function 'unix_init_startup_info'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]"
+      ],
+      "publicVMReadReferenced": false,
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-memory/loader_ios.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/ntdll-unix/virtual_ios.c",
+      "sourceSHA256": "f1973780110e16ec4f0f9a786f4a65edb0c7b7f2927031adb8ce487d541026ea",
+      "compiled": false,
+      "exitCode": 1,
+      "errors": [
+        "ThirdParty/downloads/madeira/build/ntdll-unix/virtual_ios.c:978:25: error: call to undeclared function 'mach_vm_region_recurse'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/virtual_ios.c:1969:13: error: call to undeclared function 'mach_vm_region_recurse'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/virtual_ios.c:2102:13: error: call to undeclared function 'mach_vm_region_recurse'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/virtual_ios.c:2752:5: error: call to undeclared function 'mach_vm_deallocate'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/virtual_ios.c:4869:17: error: redefinition of 'host_page_size' as different kind of symbol",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/virtual_ios.c:5554:13: error: call to undeclared function 'mach_vm_region_recurse'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/virtual_ios.c:5614:13: error: call to undeclared function 'mach_vm_region_recurse'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/virtual_ios.c:6613:25: error: call to undeclared function 'mach_vm_map'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/virtual_ios.c:6619:13: error: call to undeclared function 'mach_vm_deallocate'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/virtual_ios.c:6688:19: error: call to undeclared function 'mach_vm_map'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/virtual_ios.c:7336:36: error: invalid operands to binary expression ('kern_return_t (host_t, vm_size_t *)' (aka 'int (unsigned int, unsigned long *)') and 'const SIZE_T' (aka 'const unsigned long'))",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/virtual_ios.c:10742:34: error: invalid operands to binary expression ('size_t' (aka 'unsigned long') and 'kern_return_t (host_t, vm_size_t *)' (aka 'int (unsigned int, unsigned long *)'))",
+        "fatal error: too many errors emitted, stopping now [-ferror-limit=]"
+      ],
+      "publicVMReadReferenced": false,
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-memory/virtual_ios.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/ntdll-unix/thread_ios.c",
+      "sourceSHA256": "cce191b8854eca11e08a040d1423e892c364589fd62361dc5a05821dfe5500b0",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": true,
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-memory/thread_ios.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/ntdll-unix/signal_arm64_ios.c",
+      "sourceSHA256": "005df9688dd3953acbcde663e202d30693010d7f7fc1beee5907fd38418b6bec",
+      "compiled": false,
+      "exitCode": 1,
+      "errors": [
+        "ThirdParty/downloads/madeira/build/ntdll-unix/signal_arm64_ios.c:1353:30: error: call to undeclared function 'mach_absolute_time'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/signal_arm64_ios.c:1489:44: error: call to undeclared function 'mach_vm_allocate'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/signal_arm64_ios.c:1491:49: error: call to undeclared function 'mach_vm_deallocate'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/signal_arm64_ios.c:2590:25: error: call to undeclared function 'sys_icache_invalidate'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/signal_arm64_ios.c:2604:25: error: call to undeclared function 'sys_icache_invalidate'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/signal_arm64_ios.c:2618:25: error: call to undeclared function 'sys_icache_invalidate'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/signal_arm64_ios.c:2631:25: error: call to undeclared function 'sys_icache_invalidate'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/signal_arm64_ios.c:4040:37: error: call to undeclared function 'sys_icache_invalidate'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/signal_arm64_ios.c:7068:23: error: call to undeclared function 'ios_tail_carve_lookup_trylock'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/signal_arm64_ios.c:10920:14: error: call to undeclared function 'mach_vm_region_recurse'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/signal_arm64_ios.c:11564:48: error: call to undeclared function 'mach_vm_purgable_control'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/signal_arm64_ios.c:11933:38: error: call to undeclared function 'mach_vm_region_recurse'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]",
+        "fatal error: too many errors emitted, stopping now [-ferror-limit=]"
+      ],
+      "publicVMReadReferenced": false,
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-memory/signal_arm64_ios.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/ntdll-unix/server_ios.c",
+      "sourceSHA256": "440762362cfcf25a0483ca603e816c9c3a4ea24c3d3a396a57bcd9e3c836cae4",
+      "compiled": false,
+      "exitCode": 1,
+      "errors": [
+        "ThirdParty/downloads/madeira/build/ntdll-unix/server_ios.c:1501:90: error: no member named 'ri_page_wait_time_mach' in 'struct rusage_info_v6'",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/server_ios.c:1501:119: error: no member named 'ri_page_wait_time_mach' in 'struct rusage_info_v6'",
+        "ThirdParty/downloads/madeira/build/ntdll-unix/server_ios.c:3377:12: error: call to undeclared function 'bootstrap_look_up'; ISO C99 and later do not support implicit function declarations [-Wimplicit-function-declaration]"
+      ],
+      "publicVMReadReferenced": false,
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-memory/server_ios.log"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/ntdll-unix/process_ios.c",
+      "sourceSHA256": "b8767c54f0ddfe0b7abb09342ff98fa2caf02c25dea25ab7351c4d0e8252777d",
+      "compiled": true,
+      "exitCode": 0,
+      "errors": [],
+      "publicVMReadReferenced": true,
+      "log": "ThirdParty/build/wine-ios-bridge-check/public-memory/process_ios.log"
+    }
+  ],
+  "publicMemoryReadAdapter": true
+}

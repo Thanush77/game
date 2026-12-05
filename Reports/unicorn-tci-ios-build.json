@@ -1,0 +1,11 @@
+{
+  "scope": "iOS ARM64 library compilation only",
+  "engine": "Unicorn TCI",
+  "commit": "e3f075a62742913bb734a55a474aec65c9e5745e",
+  "passed": true,
+  "guestArchitecture": "x86-64",
+  "archiveSHA256": "bb1b0527412f4a253d03c85a14cb52f797924a20de1d5b7456ebd714ae941442",
+  "patchSHA256": "63ead7cd04803b9c2c8d6a9135412b9fa2d45d83cc92fdb44135891646e9b201",
+  "windowsCompatibility": "Not provided by CPU engine",
+  "gameExecutionTested": false
+}

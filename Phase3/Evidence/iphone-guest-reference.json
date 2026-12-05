@@ -1,0 +1,13 @@
+{
+  "reference": "independent integer position recurrence for the original scripted guest",
+  "frames": 959,
+  "expectedPosition": [
+    79,
+    0
+  ],
+  "actualPosition": [
+    79,
+    0
+  ],
+  "passed": true
+}

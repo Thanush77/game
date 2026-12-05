@@ -1,0 +1,13 @@
+{
+  "scope": "Physical iPhone, ordinary LLDB attachment before resuming a suspended launch; independent fresh-process repeat",
+  "runID": "D20EE91E-6F9E-43A6-9481-20094D40F34D",
+  "debuggerAttached": true,
+  "result": "FAILED: debugger stopped on EXC_BAD_ACCESS code 2 at generated-code entry",
+  "lastStage": "executionPending",
+  "observedReturnValues": [],
+  "instructionAtProgramCounter": "mov w0, #42; ret",
+  "memoryRegionAtFault": "r--",
+  "returnAddress": "pc_probe_run at ExecutionProbe.c:81, generated function call",
+  "processDisposition": "Killed the stopped test process after collecting report and backtrace",
+  "limits": "Tests this mmap/mprotect method and LLDB workflow only; no code-signing or memory-protection changes made through the debugger"
+}

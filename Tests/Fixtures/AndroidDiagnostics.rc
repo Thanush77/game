@@ -1,0 +1,52 @@
+# Diagnostic guest only: expose real Android error/fatal logs on its UART.
+service hallow-android-errors /system/bin/sh -c "/system/bin/logcat -b all -v threadtime *:E SystemServerTiming:D boot_progress_start:I boot_progress_preload_start:I boot_progress_preload_end:I boot_progress_system_run:I boot_progress_pms_start:I boot_progress_pms_system_scan_start:I boot_progress_pms_data_scan_start:I boot_progress_pms_scan_end:I boot_progress_pms_ready:I boot_progress_ams_ready:I boot_progress_enable_screen:I & /system/bin/sh /hallow/boot-progress.sh & exec /system/bin/sh"
+    user root
+    group root log readproc
+    console ttyAMA0
+    disabled
+
+service hallow-display-capture /system/bin/sh /hallow/frame-report.sh
+    user root
+    group root graphics
+    disabled
+    oneshot
+
+on property:init.svc.surfaceflinger=running
+    start hallow-display-capture
+
+on post-fs-data
+    # This private container-style guest has SELinux disabled and no tmpfs
+    # security-xattr backing. Use the real ext4 app-data directories instead
+    # of per-app tmpfs masks whose setfilecon aborts app specialization.
+    # Android app UIDs/DAC and the outer iOS sandbox remain in effect.
+    setprop persist.zygote.app_data_isolation false
+    # The stock debug image also starts a shell on this UART. Keep one
+    # reader; competing interactive shells split and corrupt commands.
+    stop console
+    start hallow-android-errors
+    # extra-opts is legitimately unset in default ART mode. Default expansion
+    # keeps this diagnostic command valid without changing the ART setting.
+    exec_background - root root -- /system/bin/log -p e -t HALLOW_ART_CONFIG usejit=${dalvik.vm.usejit} extra=${dalvik.vm.extra-opts:-unset} timeouts=${ro.hw_timeout_multiplier}
+    exec_background - root root -- /system/bin/log -p e -t HALLOW_ABI_CONFIG zygote=${ro.zygote} abi64=${ro.product.cpu.abilist64} abi32=${ro.product.cpu.abilist32:-empty}
+
+# Isolate the measured boot.oat/libart compiled-call crash. This affects the
+# Android Java control plane only, not Wine, Box64, or any game instructions.
+on early-init
+    # HALLOW supplies the visible loading UI. Avoid rendering a second,
+    # hidden Android boot animation through the guest's software renderer.
+    setprop debug.sf.nobootanimation 1
+    # Android's crash collector was killed by its 30-second SIGALRM before
+    # it could produce a stack under full-system interpretation. Use its
+    # supported slow-hardware timeout multiplier in this diagnostic guest.
+    setprop ro.hw_timeout_multiplier 4
+    # The image defaults to usejit=true. ART rejects -Xint together with
+    # -Xusejit:true, so select a consistent diagnostic configuration.
+    setprop dalvik.vm.usejit false
+    setprop dalvik.vm.usejitprofiles false
+    setprop dalvik.vm.extra-opts -Xint
+
+# Preserve the first failure instead of consuming CPU in a restart loop.
+# This diagnostic cannot qualify boot after either zygote has failed.
+on property:init.svc.zygote=restarting
+    stop zygote
+    stop zygote_secondary

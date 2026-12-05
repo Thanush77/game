@@ -1,0 +1,124 @@
+diff --git a/build/win32u-unix/driver_ios.c b/build/win32u-unix/driver_ios.c
+index fe85af3..7ee6ef3 100644
+--- a/build/win32u-unix/driver_ios.c
++++ b/build/win32u-unix/driver_ios.c
+@@ -53,6 +53,7 @@ static WCHAR driver_load_error[80];
+  * a missing impl resolves to NULL and SET_USER_FUNC falls back. */
+ extern BOOL winios_pCreateWindow( HWND hwnd ) __attribute__((weak));
+ extern BOOL winios_pProcessEvents( DWORD mask ) __attribute__((weak));
++extern void winios_pThreadDetach( void ) __attribute__((weak));
+ extern void winios_pSetCursor( HWND hwnd, HCURSOR cursor ) __attribute__((weak));
+ extern void winios_pDestroyCursorIcon( HCURSOR cursor ) __attribute__((weak));
+ extern void winios_pDestroyWindow( HWND hwnd ) __attribute__((weak));
+@@ -62,6 +63,46 @@ extern void winios_pWindowPosChanged( HWND hwnd, HWND insert_after, HWND owner_h
+ 
+ static struct user_driver_funcs winios_user_driver;
+ 
++/* Bind a driver event pipe to this Wine thread's server message queue.
++ * UIKit producers never call Wine APIs or need a guest TEB. */
++int winios_drv_bind_input_fd( int fd )
++{
++    HANDLE handle;
++    NTSTATUS status = wine_server_fd_to_handle( fd, GENERIC_READ | SYNCHRONIZE, 0, &handle );
++    if (status) return status;
++    SERVER_START_REQ( set_queue_fd )
++    {
++        req->handle = wine_server_obj_handle( handle );
++        status = wine_server_call( req );
++    }
++    SERVER_END_REQ;
++    NtClose( handle );
++    return status;
++}
++
++/* Explicit host controller interaction, consumed with a real Wine TEB.
++ * Match platform window activation; send the normal owner-thread messages. */
++void winios_drv_focus_game( HWND hwnd )
++{
++    HWND foreground, owner;
++    DWORD style;
++    unsigned int depth;
++    if (!hwnd || !NtUserIsWindow( hwnd )) return;
++    style = get_window_long( hwnd, GWL_STYLE );
++    if (!(style & WS_VISIBLE) || (style & WS_DISABLED)) return;
++    foreground = NtUserGetForegroundWindow();
++    if (foreground == hwnd) return;
++    /* An owned dialog keeps its existing input focus. */
++    for (owner = foreground, depth = 0; owner && depth < 32; depth++)
++    {
++        owner = get_window_relative( owner, GW_OWNER );
++        if (owner == hwnd) return;
++    }
++    BOOL activated = set_foreground_window( hwnd, FALSE, TRUE );
++    dprintf(2, "[winios] controller focus hwnd=%p previous=%p activated=%d\n",
++            hwnd, foreground, activated);
++}
++
+ /* C bridge for Winios.m to inject mouse input without pulling in Wine
+  * headers into Obj-C (where INPUT/HWND/etc. would conflict with UIKit
+  * types). Call this from pProcessEvents drain or directly from a
+@@ -1593,6 +1634,7 @@ static void load_display_driver(void)
+         if (winios_pCreateWindow)        winios_user_driver.pCreateWindow        = winios_pCreateWindow;
+         if (winios_pDestroyWindow)       winios_user_driver.pDestroyWindow       = winios_pDestroyWindow;
+         if (winios_pProcessEvents)       winios_user_driver.pProcessEvents       = winios_pProcessEvents;
++        if (winios_pThreadDetach)        winios_user_driver.pThreadDetach        = winios_pThreadDetach;
+         if (winios_desktop_mode())       winios_user_driver.pSetCursor           = winios_drv_set_cursor;
+         else if (winios_pSetCursor)      winios_user_driver.pSetCursor           = winios_pSetCursor;
+         if (winios_pDestroyCursorIcon)   winios_user_driver.pDestroyCursorIcon   = winios_pDestroyCursorIcon;
+diff --git a/build/win32u-unix/message_ios.c b/build/win32u-unix/message_ios.c
+index c03ae95..9a43fb7 100644
+--- a/build/win32u-unix/message_ios.c
++++ b/build/win32u-unix/message_ios.c
+@@ -3456,6 +3456,30 @@ static inline LARGE_INTEGER *get_nt_timeout( LARGE_INTEGER *time, DWORD timeout
+     return time;
+ }
+ 
++/* The queue object can remain signaled after its relevant messages have
++ * been drained. A signaled object wins over an expired NT timeout, so an
++ * unconditional retry can turn a finite MsgWait into an infinite spin.
++ * Check the original absolute deadline after each irrelevant queue wake. */
++static DWORD wait_message_objects( DWORD count, const HANDLE *handles, WAIT_TYPE type,
++                                   BOOL alertable, const LARGE_INTEGER *deadline,
++                                   DWORD wake_mask, DWORD changed_mask )
++{
++    LARGE_INTEGER now;
++    DWORD ret;
++
++    for (;;)
++    {
++        ret = NtWaitForMultipleObjects( count, handles, type, alertable, deadline );
++        if (!count || ret != count - 1 ||
++            process_driver_events( QS_ALLINPUT, wake_mask, changed_mask )) return ret;
++        if (deadline)
++        {
++            NtQuerySystemTime( &now );
++            if (now.QuadPart >= deadline->QuadPart) return WAIT_TIMEOUT;
++        }
++    }
++}
++
+ /* wait for message or signaled handle */
+ static DWORD wait_message( DWORD count, const HANDLE *handles, DWORD timeout, DWORD wake_mask, DWORD changed_mask, DWORD flags )
+ {
+@@ -3498,8 +3522,8 @@ static DWORD wait_message( DWORD count, const HANDLE *handles, DWORD timeout, DW
+         }
+         if (!ios_slice)
+         {
+-            do ret = NtWaitForMultipleObjects( count, handles, type, !!(flags & MWMO_ALERTABLE), abs );
+-            while (ret == count - 1 && !process_driver_events( QS_ALLINPUT, wake_mask, changed_mask ));
++            ret = wait_message_objects( count, handles, type, !!(flags & MWMO_ALERTABLE),
++                                        abs, wake_mask, changed_mask );
+         }
+         else for (;;)
+         {
+@@ -3510,8 +3534,8 @@ static DWORD wait_message( DWORD count, const HANDLE *handles, DWORD timeout, DW
+             slice->QuadPart = snow.QuadPart - slice->QuadPart;      /* absolute, 16ms out */
+             if (abs && abs->QuadPart <= slice->QuadPart) slice = abs;
+ 
+-            do ret = NtWaitForMultipleObjects( count, handles, type, !!(flags & MWMO_ALERTABLE), slice );
+-            while (ret == count - 1 && !process_driver_events( QS_ALLINPUT, wake_mask, changed_mask ));
++            ret = wait_message_objects( count, handles, type, !!(flags & MWMO_ALERTABLE),
++                                        slice, wake_mask, changed_mask );
+ 
+             if (ret != WAIT_TIMEOUT) break;
+             if (process_driver_events( QS_ALLINPUT, wake_mask, changed_mask ))

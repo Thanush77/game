@@ -1,0 +1,906 @@
+diff --git a/build/ntdll-unix/loader_ios.c b/build/ntdll-unix/loader_ios.c
+index 1c296de..f0e53d1 100644
+--- a/build/ntdll-unix/loader_ios.c
++++ b/build/ntdll-unix/loader_ios.c
+@@ -100,6 +100,8 @@
+ 
+ WINE_DEFAULT_DEBUG_CHANNEL(module);
+ 
++extern void unix_init_startup_info(void); /* env_ios.c — renamed from init_startup_info to avoid linker collision with win32u/window.c */
++
+ #if defined __i386__ || defined __x86_64__
+ #define SO_DLLS_SUPPORTED
+ #endif
+@@ -1269,7 +1271,6 @@ static NTSTATUS open_main_image_so_file( const char *name, UNICODE_STRING *nt_na
+ }
+ 
+ extern NTSTATUS unwind_builtin_dll( void *args );
+-extern void unix_init_startup_info(void); /* env_ios.c — renamed from init_startup_info to avoid linker collision with win32u/window.c */
+ 
+ #else /* SO_DLLS_SUPPORTED */
+ 
+@@ -2913,7 +2914,7 @@ jint JNI_OnLoad( JavaVM *vm, void *reserved )
+ 
+ #endif  /* __ANDROID__ */
+ 
+-#ifdef __APPLE__
++#if defined(__APPLE__) && !defined(WINE_IOS)
+ static void *apple_wine_thread( void *arg )
+ {
+     start_main_thread();
+diff --git a/build/ntdll-unix/nsi_unixlib_ios.c b/build/ntdll-unix/nsi_unixlib_ios.c
+index d11f148..a37b04a 100644
+--- a/build/ntdll-unix/nsi_unixlib_ios.c
++++ b/build/ntdll-unix/nsi_unixlib_ios.c
+@@ -48,6 +48,10 @@
+ #include "wine/nsi.h"
+ #include "wine/server.h"
+ 
++extern NTSTATUS pc_nsi_enumerate(void *args);
++extern NTSTATUS pc_nsi_get_all(void *args);
++extern NTSTATUS pc_nsi_get_parameter(void *args);
++
+ /* NPI_MS_TCP_MODULEID (netiodef.h declares it extern; the defining
+  * translation unit lives in nsiproxy.sys which we don't build) */
+ static const NPI_MODULEID ios_tcp_moduleid =
+@@ -175,18 +179,7 @@ static NTSTATUS ios_nsi_enumerate_all_ex( void *args )
+ 
+     if (!params || !params->module) return STATUS_INVALID_PARAMETER;
+     if (!NmrIsEqualNpiModuleId( params->module, &ios_tcp_moduleid ))
+-    {
+-        /* ml472 (#80 attribution): a hot caller retrying an unserviced table
+-         * would otherwise be invisible here. */
+-        static int non_tcp_logged;
+-        if (non_tcp_logged < 16)
+-        {
+-            non_tcp_logged++;
+-            dprintf( 2, "[nsi-ios] non-tcp module %08x table=%u -> NOT_SUPPORTED rev=ml472\n",
+-                     (UINT)params->module->Guid.Data1, (UINT)params->table );
+-        }
+-        return STATUS_NOT_SUPPORTED;
+-    }
++        return pc_nsi_enumerate(args);
+ 
+     switch ((UINT)params->table)
+     {
+@@ -222,4 +215,6 @@ static NTSTATUS ios_nsi_enumerate_all_ex( void *args )
+ const void *nsi_unix_call_funcs[] =
+ {
+     (const void *)ios_nsi_enumerate_all_ex,
++    (const void *)pc_nsi_get_all,
++    (const void *)pc_nsi_get_parameter,
+ };
+diff --git a/build/ntdll-unix/server_ios.c b/build/ntdll-unix/server_ios.c
+index 2aaf949..5011c1c 100644
+--- a/build/ntdll-unix/server_ios.c
++++ b/build/ntdll-unix/server_ios.c
+@@ -139,6 +139,9 @@ static void wine_log_write(const char *fmt, ...)
+ #include "wine/server.h"
+ #include "wine/debug.h"
+ #include "unix_private.h"
++#ifdef WINE_IOS
++#include "WineIOSCooperativeContext.h"
++#endif
+ #include "ddk/wdm.h"
+ 
+ WINE_DEFAULT_DEBUG_CHANNEL(server);
+@@ -1496,9 +1499,9 @@ static void ios_xprobe_main( void )
+             gettimeofday( &tv, NULL ); localtime_r( &tv.tv_sec, &tmv );
+             snprintf( wall, sizeof(wall), "%02d:%02d:%02d.%03d", tmv.tm_hour, tmv.tm_min, tmv.tm_sec, (int)(tv.tv_usec / 1000) );
+             n = snprintf( line, sizeof(line),
+-                          "[xp] %s +%.2f dt=%.0f cpu=%.0f (thr %.0f) P=%.0f E=%.0f run=%.0f pgw=%.1f GHz P=%.2f E=%.2f Minst=%.0f IPC=%.2f mJ=%.0f pin=%llu rdKB=%llu fpMB=%llu",
++                          "[xp] %s +%.2f dt=%.0f cpu=%.0f (thr %.0f) P=%.0f E=%.0f run=%.0f pgw=unavailable GHz P=%.2f E=%.2f Minst=%.0f IPC=%.2f mJ=%.0f pin=%llu rdKB=%llu fpMB=%llu",
+                           wall, XP_MS( now - t_start ) / 1000.0, dt_ms, cpu, sum_thr_ms, pms, ems,
+-                          XP_MS( ru.ri_runnable_time - pru.ri_runnable_time ), XP_MS( ru.ri_page_wait_time_mach - pru.ri_page_wait_time_mach ),
++                          XP_MS( ru.ri_runnable_time - pru.ri_runnable_time ),
+                           pms > 0 ? pcy / (pms * 1e6) : 0, ems > 0 ? (cy - pcy) / (ems * 1e6) : 0, ins / 1e6, cy > 0 ? ins / cy : 0,
+                           (double)(ru.ri_energy_nj - pru.ri_energy_nj) / 1e6,
+                           (unsigned long long)(ru.ri_pageins - pru.ri_pageins), (unsigned long long)((ru.ri_diskio_bytesread - pru.ri_diskio_bytesread) >> 10),
+@@ -2456,6 +2459,25 @@ NTSTATUS WINAPI NtContinueEx( CONTEXT *context, KCONTINUE_ARGUMENT *args )
+     BOOL alertable;
+ #ifdef WINE_IOS
+     { extern void ios_tlswatch_rearm( const char * ); ios_tlswatch_rearm( "NtContinue" ); }
++    /* Claim only after FEX has reconstructed the guest context. Routine
++     * host/JIT continuations can happen while the request is outstanding. */
++    if (pc_wine_cooperative_context_enabled())
++    {
++        TEB *teb = NtCurrentTeb();
++        CHPE_V2_CPU_AREA_INFO *area = teb->ChpeV2CpuAreaInfo;
++        if (area && !area->InSimulation && area->EmulatorData[0] &&
++            (context->ContextFlags & CONTEXT_FULL) == CONTEXT_FULL &&
++            *(const ULONG64 *)((const char *)area->EmulatorData[0] + 0x18) == context->Pc &&
++            pc_wine_context_claim( (uintptr_t)teb ))
++        {
++            fprintf( stderr, "[coop-context] parked tid=%04lx guest_pc=%p guest_sp=%p\n",
++                     (unsigned long)HandleToULong(teb->ClientId.UniqueThread),
++                     (void *)context->Pc, (void *)context->Sp );
++            wait_suspend( context );
++            fprintf( stderr, "[coop-context] resumed tid=%04lx guest_pc=%p\n",
++                     (unsigned long)HandleToULong(teb->ClientId.UniqueThread), (void *)context->Pc );
++        }
++    }
+ #endif
+ 
+     if ((UINT_PTR)args > 0xff)
+@@ -3349,7 +3371,7 @@ static int server_connect(void)
+ }
+ 
+ 
+-#ifdef __APPLE__
++#if defined(__APPLE__) && !defined(WINE_IOS)
+ #include <mach/mach.h>
+ #include <mach/mach_error.h>
+ #include <servers/bootstrap.h>
+@@ -3952,8 +3974,8 @@ void server_init_process_done(void)
+         ERR("signal_start_thread: teb=%p peb=%p TransferAddress=%p suspend=%d\n",
+             NtCurrentTeb(), peb, ios_cur_image_info()->TransferAddress, suspend);
+ 
+-        /* Watchdog: suspend thread and sample registers at 2s and 4s */
+-        {
++        /* This diagnostic pauses the guest; quiet sessions must not arm it. */
++        if (!getenv("MADEIRA_QUIET")) {
+             pthread_t wine_pthread = pthread_self();
+             mach_port_t wine_mach_thread = pthread_mach_thread_np(wine_pthread);
+             uint64_t watchdog_teb_addr = (uint64_t)(uintptr_t)NtCurrentTeb();
+@@ -4042,7 +4064,7 @@ void server_init_process_done(void)
+         /* ml875 [thread-sample]: ONE task-wide sampler (ml873 armed seven, one
+          * per pseudo-process, each suspending the others' threads). Body in
+          * ios_thread_sampler_main() above. */
+-        if (__sync_bool_compare_and_swap(&ios_ts_armed, 0, 1))
++        if (!getenv("MADEIRA_QUIET") && __sync_bool_compare_and_swap(&ios_ts_armed, 0, 1))
+         {
+             dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{ ios_thread_sampler_main(); });
+             dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{ ios_xprobe_main(); });   /* ml1128 */
+diff --git a/build/ntdll-unix/signal_arm64_ios.c b/build/ntdll-unix/signal_arm64_ios.c
+index 5d72a94..10ea0f0 100644
+--- a/build/ntdll-unix/signal_arm64_ios.c
++++ b/build/ntdll-unix/signal_arm64_ios.c
+@@ -39,6 +39,15 @@
+ #ifdef WINE_IOS
+ #include <dlfcn.h>
+ #include <mach/mach.h>
++#include <mach/mach_time.h>
++#include <libkern/OSCacheControl.h>
++#include "GTANullWriteExperiment.h"
++#include "WineIOSContextAddress.h"
++
++/* Set only by our host after explicit opt-in and exact GTA5.exe SHA-256.
++ * Each app instance permits at most one matched fault to be suppressed. */
++volatile int pc_gta_nullwrite_experiment_enabled;
++volatile int pc_gta_nullwrite_experiment_used;
+ 
+ /* iOS-Madeira ml674: XZR/WZR AS A STORE SOURCE MUST READ ZERO.
+  *
+@@ -104,6 +113,10 @@ static const char *ios_pe_module_name( uint64_t base );
+ 
+ WINE_DEFAULT_DEBUG_CHANNEL(seh);
+ 
++/* Defined in virtual_ios.c; callable from the nonblocking exception path. */
++extern int ios_tail_carve_lookup_trylock(unsigned long long rx_addr, unsigned *idx_out,
++    unsigned long long *base_out, unsigned long long *size_out, int *free_out);
++
+ /* X3 mixed-mode: user-mode entry points follow the current pseudo-process's
+  * ntdll image (cross-arch children run a private ARM64EC ntdll). Falls back
+  * to the session p* globals when the process has no private image. */
+@@ -280,6 +293,8 @@ volatile uint32_t g_wine_return_ring_idx = 0;
+ volatile int ios_total_segv_count = 0;
+ /* TEB backup for signal handler x18 restoration */
+ static __thread uintptr_t ios_teb_for_signals = 0;
++static int pc_gta_try_nullwrite_experiment(uintptr_t teb, arm_thread_state64_t *state,
++                                          uintptr_t fault_address, uint32_t esr);
+ 
+ /* TLS key for storing TEB, accessible via TPIDRRO_EL0 in patched PE code */
+ pthread_key_t ios_teb_tls_key = 0;
+@@ -1366,10 +1381,7 @@ static void *ios_mach_exception_thread( void *arg )
+         {   /* ml680: mach_timebase converts ticks to ns once. ONE handler thread
+              * serves every Wine thread, so this total is a hard serialised
+              * ceiling on the whole app, not a per-thread cost. */
+-            /* mach_timebase_info_data_t is not visible in this TU's header set;
+-             * the struct is two uint32s and the call takes it by pointer. */
+-            struct { unsigned int numer, denom; } tb = {0, 0};
+-            extern int mach_timebase_info(void *);
++            mach_timebase_info_data_t tb = {0, 0};
+             unsigned long long n = ios_store_fault_n, tk = ios_store_fault_ticks;
+             mach_timebase_info(&tb);
+             {
+@@ -1833,6 +1845,16 @@ static void *ios_mach_exception_thread( void *arg )
+         {
+             uintptr_t fault_addr = (uintptr_t)req->code[1];
+ #ifdef WINE_IOS
++            if (!handled && pc_gta_nullwrite_experiment_enabled && !fault_addr &&
++                req->exception == EXC_BAD_ACCESS)
++            {
++                arm_exception_state64_t exception_state;
++                mach_msg_type_number_t exception_count = ARM_EXCEPTION_STATE64_COUNT;
++                if (thread_get_state(thread, ARM_EXCEPTION_STATE64,
++                    (thread_state_t)&exception_state, &exception_count) == KERN_SUCCESS &&
++                    pc_gta_try_nullwrite_experiment(thread_teb, &state, fault_addr, exception_state.__esr))
++                    handled = 1;
++            }
+             /* ml939: THE SUB-FLOOR SERVICE BELONGS HERE, NOT IN segv_handler.
+              *
+              * ml938 put it in segv_handler and the emulation itself was correct --
+@@ -6288,6 +6310,14 @@ NTSTATUS WINAPI NtSetContextThread( HANDLE handle, const CONTEXT *context )
+         frame->sp    = context->Sp;
+         frame->pc    = context->Pc;
+         frame->cpsr  = context->Cpsr;
++#ifdef WINE_IOS
++        extern int ios_is_arm64ec_cur(void);
++        int native_context = !ios_is_arm64ec_cur() || is_ec_code( frame->pc );
++        frame->pc = pc_wine_restored_context_address( frame->pc,
++            native_context, NtCurrentTeb()->Peb );
++        frame->lr = pc_wine_restored_context_address( frame->lr,
++            native_context, NtCurrentTeb()->Peb );
++#endif
+     }
+     if (flags & CONTEXT_FLOATING_POINT)
+     {
+@@ -6333,6 +6363,14 @@ NTSTATUS WINAPI NtGetContextThread( HANDLE handle, CONTEXT *context )
+         context->Sp   = frame->sp;
+         context->Pc   = frame->pc;
+         context->Cpsr = frame->cpsr;
++#ifdef WINE_IOS
++        ULONG_PTR original_pc = context->Pc;
++        context->Pc = pc_wine_original_context_address( context->Pc );
++        /* FEX packs x87 state into the EC LR slot for a pure x64 context.
++         * Only normalize LR when the PC proves this is a native image copy. */
++        if (context->Pc != original_pc)
++            context->Lr = pc_wine_original_context_address( context->Lr );
++#endif
+         context->ContextFlags |= CONTEXT_CONTROL;
+     }
+     if (needed_flags & CONTEXT_FLOATING_POINT)
+@@ -8527,6 +8565,58 @@ static int ios_tlswatch_fault( const void *addr, const void *pc, const char *whi
+ static int ios_subfloor_service( ucontext_t *ctx, void *fault_addr, const char *via );
+ #endif
+ 
++#ifdef WINE_IOS
++static int pc_gta_read(uint64_t address, void *output, size_t bytes)
++{
++    mach_vm_size_t copied = 0;
++    return address && bytes <= UINT64_MAX - address &&
++        mach_vm_read_overwrite(mach_task_self(), address, bytes,
++            (mach_vm_address_t)output, &copied) == KERN_SUCCESS && copied == bytes;
++}
++
++static int pc_gta_try_nullwrite_experiment(uintptr_t teb, arm_thread_state64_t *state,
++                                          uintptr_t fault_address, uint32_t esr)
++{
++    extern void *ios_jit_rx_base_global;
++    extern size_t ios_jit_pool_size_global;
++    extern uint64_t ios_native_rip_from_hostpc(uint64_t, uint64_t, const char **);
++    PCGTANullWriteObservation o = {0};
++    uint64_t peb = 0, parameters = 0, block = 0;
++    UNICODE_STRING image_path = {0};
++    WCHAR suffix[9];
++    static const WCHAR expected[9] = {'\\','G','T','A','5','.','e','x','e'};
++    const char *why = "";
++    if (!pc_gta_nullwrite_experiment_enabled || pc_gta_nullwrite_experiment_used ||
++        fault_address || !(esr & 0x40) || !teb)
++        return 0;
++    o.enabled = true; o.write_fault = true;
++    o.native_pc = __darwin_arm_thread_state64_get_pc(*state);
++    o.pool_base = (uintptr_t)ios_jit_rx_base_global; o.pool_size = ios_jit_pool_size_global;
++    o.x6 = state->__x[6];
++    if (!pc_gta_read(teb + offsetof(TEB, Peb), &peb, sizeof(peb)) || !peb ||
++        !pc_gta_read(peb + offsetof(PEB, ImageBaseAddress), &o.image_base, sizeof(o.image_base)) ||
++        !pc_gta_read(peb + offsetof(PEB, ProcessParameters), &parameters, sizeof(parameters)) || !parameters ||
++        !pc_gta_read(parameters + offsetof(RTL_USER_PROCESS_PARAMETERS, ImagePathName), &image_path, sizeof(image_path)) ||
++        image_path.Length < sizeof(suffix) || image_path.Length % 2 ||
++        image_path.Length > image_path.MaximumLength ||
++        !pc_gta_read((uintptr_t)image_path.Buffer + image_path.Length - sizeof(suffix), suffix, sizeof(suffix)) ||
++        memcmp(suffix, expected, sizeof(suffix))) return 0;
++    o.target_process = true;
++    if (!pc_gta_read(state->__x[28], &block, sizeof(block)) || !block) return 0;
++    o.guest_pc = ios_native_rip_from_hostpc(block, o.native_pc, &why);
++    if (!pc_gta_read(o.guest_pc, o.guest_instruction, sizeof(o.guest_instruction)) ||
++        !pc_gta_read(o.native_pc, &o.native_instruction, sizeof(o.native_instruction)) ||
++        !pc_gta_null_write_matches(&o) ||
++        !__sync_bool_compare_and_swap(&pc_gta_nullwrite_experiment_used, 0, 1)) return 0;
++    dprintf(2, "[gta-nullwrite-experiment] SUPPRESSED_ONCE guest=%p image=%p rva=0x12e3ef8 native=%p opcode=889ffcdf; experimental, gameplay unverified\n",
++            (void *)o.guest_pc, (void *)o.image_base, (void *)o.native_pc);
++    /* The Mach handler restores registers directly. Do NOT use the POSIX
++     * signal trampoline: it clobbers x17, FEX's live return-stack pointer. */
++    __darwin_arm_thread_state64_set_pc_fptr(*state, (void *)(uintptr_t)(o.native_pc + 4));
++    return 1;
++}
++#endif
++
+ static void segv_handler( int signal, siginfo_t *siginfo, void *sigcontext )
+ {
+     EXCEPTION_RECORD rec = { 0 };
+diff --git a/build/ntdll-unix/virtual_ios.c b/build/ntdll-unix/virtual_ios.c
+index 5fe04d4..644388a 100644
+--- a/build/ntdll-unix/virtual_ios.c
++++ b/build/ntdll-unix/virtual_ios.c
+@@ -43,22 +43,7 @@
+ #include <pthread.h>
+ #include <sys/ioctl.h>
+ #ifdef WINE_IOS
+-/* Minimal Mach API decls to avoid <mach/mach.h>'s host_page_size symbol
+- * clash with our static var of the same name. */
+-typedef int kern_return_t;
+-typedef unsigned int mach_port_t;
+-typedef unsigned long vm_address_t;
+-typedef unsigned long vm_size_t;
+-typedef int vm_prot_t;
+-extern mach_port_t mach_task_self_;
+-#define mach_task_self() mach_task_self_
+-#define KERN_SUCCESS 0
+-#define VM_PROT_READ  ((vm_prot_t) 0x01)
+-#define VM_PROT_WRITE ((vm_prot_t) 0x02)
+-#define VM_PROT_COPY  ((vm_prot_t) 0x10)
+-extern kern_return_t vm_protect(mach_port_t target_task, vm_address_t address,
+-                                vm_size_t size, int set_maximum,
+-                                vm_prot_t new_protection);
++#include <mach/mach.h>
+ #endif
+ #ifdef HAVE_SYS_SYSINFO_H
+ # include <sys/sysinfo.h>
+@@ -90,13 +75,11 @@ extern kern_return_t vm_protect(mach_port_t target_task, vm_address_t address,
+ # include <valgrind/valgrind.h>
+ #endif
+ #if defined(__APPLE__)
+-#define host_page_size mac_host_page_size
+ # include <mach/mach_init.h>
+ # include <mach/mach_vm.h>
+ # include <mach/task.h>
+ # include <mach/thread_state.h>
+ # include <mach/vm_map.h>
+-#undef host_page_size
+ #endif
+ 
+ #if defined(HAVE_LINUX_USERFAULTFD_H) && defined(HAVE_LINUX_FS_H)
+@@ -629,11 +612,19 @@ static void ios_window_inventory( const char *why, unsigned long long lo_arg, un
+ extern unsigned long long ios_last_footprint_mb;
+ extern int ios_fast_footprint;
+ 
++int madeira_get_diag_enabled( void );
++
++static int ios_runtime_diagnostics_enabled( void )
++{
++    return !getenv( "MADEIRA_QUIET" ) || madeira_get_diag_enabled();
++}
++
+ static void *ios_pool_warmer_thread( void *arg )
+ {
+     unsigned cycle = 0;
+     for (;;)
+     {
++        const int diagnostics = ios_runtime_diagnostics_enabled();
+         /* ml1060: THE MONITOR WAS A TENTH OF THE MACHINE. Above 2400 MB this loop
+          * drops to a 250 ms cadence (ml668, written for a 4 GB device, so that the
+          * terminal footprint burst is captured) -- but everything below is gated on
+@@ -662,8 +653,9 @@ static void *ios_pool_warmer_thread( void *arg )
+                     if (mb > fast_peak + 16)      /* only say something when it actually climbs */
+                     {
+                         fast_peak = mb;
+-                        dprintf( 2, "[footprint] rev=ml1060 fast phys=%llu MB compressed=%llu MB\n", mb,
+-                                 (unsigned long long)fvmi.compressed >> 20 );
++                        if (diagnostics)
++                            dprintf( 2, "[footprint] rev=ml1060 fast phys=%llu MB compressed=%llu MB\n", mb,
++                                     (unsigned long long)fvmi.compressed >> 20 );
+                     }
+                 }
+                 usleep( 250000 );
+@@ -700,7 +692,7 @@ static void *ios_pool_warmer_thread( void *arg )
+             }
+             (void)sink;
+             cycle++;
+-            if (cycle == 1 || (cycle % 30) == 0)
++            if (diagnostics && (cycle == 1 || (cycle % 30) == 0))
+                 dprintf(2, "[pool-warmer] cycle=%u touched=%lu pages (head=0x%lx tail=0x%lx)\n",
+                         cycle, (unsigned long)touched, (unsigned long)head, (unsigned long)tail);
+             /* task #35: report the three pool slots every ~30s on this existing
+@@ -729,7 +721,7 @@ static void *ios_pool_warmer_thread( void *arg )
+              * ios_jit_mappings already records text_offset/text_size per module,
+              * so walk exactly those ranges: any .text page whose max_prot has
+              * lost EXECUTE is real corruption, with no benign explanation. */
+-            if ((cycle % 5) == 0 && rx)
++            if (diagnostics && (cycle % 5) == 0 && rx)
+             {
+                 unsigned mi;
+                 size_t bad = 0, checked = 0;
+@@ -769,7 +761,7 @@ static void *ios_pool_warmer_thread( void *arg )
+                     dprintf(2, "[pool-rot] clean: %lu .text pages sampled across %u mappings (cycle=%u)\n",
+                             (unsigned long)checked, ios_jit_mapping_count, cycle);
+             }
+-            if (cycle == 1 || (cycle % 15) == 0)
++            if (diagnostics && (cycle == 1 || (cycle % 15) == 0))
+             {
+                 /* ml469 (wall #79): one-shot proof of whether TCP loopback
+                  * works at all under this port — the webhelper's transport
+@@ -811,7 +803,7 @@ static void *ios_pool_warmer_thread( void *arg )
+              * signal_arm64_ios.c. */
+             {
+                 extern void ios_pump_sample(void);
+-                ios_pump_sample();
++                if (diagnostics) ios_pump_sample();
+             }
+             {
+                 task_vm_info_data_t vmi;
+@@ -829,6 +821,7 @@ static void *ios_pool_warmer_thread( void *arg )
+                      *   vm_allocate(task, &addr, size, 0x33000003)
+                      * = ANYWHERE | PURGABLE | VM_MAKE_TAG(51), and the tag picks
+                      * the address range. Four variants isolate tag vs purgable. */
++                    if (diagnostics)
+                     {
+                         static kern_return_t last[4] = { -1, -1, -1, -1 };
+                         static const int fl[4] = { 0x33000003, 0x33000001, 0x00000003, 0x00000001 };
+@@ -848,7 +841,7 @@ static void *ios_pool_warmer_thread( void *arg )
+                             if (kr[i] == KERN_SUCCESS) vm_deallocate( mach_task_self(), a[i], 0x19000 );
+                         }
+                     }
+-                    dprintf(2, "[footprint] rev=ml358 phys=%llu MB (peak %llu) internal=%llu MB "
++                    if (diagnostics) dprintf(2, "[footprint] rev=ml358 phys=%llu MB (peak %llu) internal=%llu MB "
+                             "compressed=%llu MB external=%llu MB reusable=%llu MB (cycle=%u)\n",
+                             fp_mb, peak_mb,
+                             (unsigned long long)vmi.internal >> 20,
+@@ -879,7 +872,7 @@ static void *ios_pool_warmer_thread( void *arg )
+             {
+                 extern boolean_t malloc_zone_check( malloc_zone_t *zone );
+                 static int zone_bad, zone_announced;
+-                if (!zone_bad)
++                if (diagnostics && !zone_bad)
+                 {
+                     struct timeval t0, t1;
+                     int ok;
+@@ -914,7 +907,7 @@ static void *ios_pool_warmer_thread( void *arg )
+              * addresses identify the owner offline (pool = RX base, FEX bands,
+              * PA pools, guest heap). Every 5th cycle plus cycle 2, because the
+              * walk is tens of thousands of kernel calls. */
+-            if (cycle == 2 || (cycle % 5) == 0)
++            if (diagnostics && (cycle == 2 || (cycle % 5) == 0))
+             {
+                 struct { unsigned long long base, size, dirty, res, swap; unsigned tag; } top[12];
+                 unsigned long long dirty_by_tag[256];
+@@ -1530,7 +1523,7 @@ static void ios_span_census( void *base, size_t size, int is_free )
+     unsigned n;
+     if (a < 0x7c00000000ULL || a >= 0x8000000000ULL || size < 0x1000000) return;
+     n = is_free ? ++ios_span_free_n : ++ios_span_alloc_n;
+-    if (n <= 40 || !(n & 15))
++    if (ios_runtime_diagnostics_enabled() && (n <= 40 || !(n & 15)))
+         dprintf(2, "[span-census] %s #%u %p+0x%lx tid=%04x live=%d rev=ml435\n",
+                 is_free ? "FREE" : "ALLOC", n, base, (unsigned long)size,
+                 NtCurrentTeb() ? (unsigned)(ULONG_PTR)NtCurrentTeb()->ClientId.UniqueThread : 0,
+@@ -4866,10 +4859,10 @@ static const UINT_PTR page_mask = 0xfff;
+ static const UINT_PTR granularity_mask = 0xffff;
+ 
+ #ifdef __aarch64__
+-static UINT_PTR host_page_size;
++static UINT_PTR wine_host_page_size;
+ static UINT_PTR host_page_mask;
+ #else
+-static const UINT_PTR host_page_size = 0x1000;
++static const UINT_PTR wine_host_page_size = 0x1000;
+ static const UINT_PTR host_page_mask = 0xfff;
+ #endif
+ 
+@@ -5941,7 +5934,7 @@ static void kernel_get_write_watches( void *base, SIZE_T size, void **buffer, UL
+     SIZE_T buffer_len = *count;
+     char *addr, *next_addr;
+     int rgn_count, i;
+-    size_t end, granularity = host_page_size / page_size;
++    size_t end, granularity = wine_host_page_size / page_size;
+ 
+     assert( !(size & page_mask) );
+ 
+@@ -7333,7 +7326,7 @@ static BYTE get_host_page_vprot( const void *addr )
+ #else
+     vprot_ptr = pages_vprot + idx;
+ #endif
+-    for (i = 0; i < host_page_size / page_size; i++) vprot |= vprot_ptr[i];
++    for (i = 0; i < wine_host_page_size / page_size; i++) vprot |= vprot_ptr[i];
+     return vprot;
+ }
+ 
+@@ -8465,6 +8458,37 @@ static void unregister_view( struct file_view *view )
+ }
+ 
+ 
++/* Retire translations when their backing image is removed, before its VA
++ * can be reused. SizeOfImage is not an identity: uxtheme, combase and
++ * advapi32 in the native bundle all occupy 0x90000 bytes. A size-only
++ * containment check routed a newly loaded combase DllMain into uxtheme's
++ * old pool copy. Called with virtual_mutex held, like image registration.
++ * Keep the pool allocation until process reclamation; this does not recycle
++ * code that a loader return address or pending exception may still use. */
++static void ios_jit_retire_image_view( void *base, size_t size )
++{
++    uintptr_t start = (uintptr_t)base;
++    int i, retired = 0;
++
++    if (!size) return;
++    for (i = 0; i < ios_jit_mapping_count; i++)
++    {
++        uintptr_t mapped = (uintptr_t)ios_jit_mappings[i].pe_base;
++        size_t mapped_size = ios_jit_mappings[i].size;
++        if (!mapped || !mapped_size) continue;
++        /* Subtractions avoid overflow at the end of either range. */
++        if (mapped >= start ? mapped - start >= size : start - mapped >= mapped_size)
++            continue;
++        ios_jit_mappings[i].size = 0;
++        __sync_synchronize();
++        ios_jit_mappings[i].pe_base = NULL;
++        retired++;
++    }
++    if (retired)
++        dprintf(2, "[jit-pool] image-unmap retired=%d pe=%p+0x%lx (pool storage retained)\n",
++                retired, base, (unsigned long)size);
++}
++
+ /***********************************************************************
+  *           delete_view
+  *
+@@ -8475,6 +8499,7 @@ static void delete_view( struct file_view *view ) /* [in] View */
+     /* ml989: entered BEFORE any field of `view` is read, so "call never
+      * entered" is distinguishable from "died reading the view". */
+     if (ios_retire_trace_armed) ios_retire_mark( "D0>\n" );
++    if (view->protect & SEC_IMAGE) ios_jit_retire_image_view( view->base, view->size );
+     ios_swap_release_range( view->base, view->size, 0 );   /* ml1077 */
+     if (!(view->protect & VPROT_SYSTEM)) unmap_area( view->base, view->size );
+     if (ios_retire_trace_armed) ios_retire_mark( "D1u\n" );   /* unmap_area done */
+@@ -10739,17 +10764,17 @@ static int mprotect_range( void *base, size_t size, BYTE set, BYTE clear )
+ 
+     vprot = get_host_page_vprot( addr );
+     prot = get_unix_prot( (vprot & ~clear) | set );
+-    for (count = i = 1; i < size / host_page_size; i++, count++)
++    for (count = i = 1; i < size / wine_host_page_size; i++, count++)
+     {
+-        vprot = get_host_page_vprot( addr + count * host_page_size );
++        vprot = get_host_page_vprot( addr + count * wine_host_page_size );
+         next = get_unix_prot( (vprot & ~clear) | set );
+         if (next == prot) continue;
+-        if (mprotect_exec( addr, count * host_page_size, prot )) return -1;
+-        addr += count * host_page_size;
++        if (mprotect_exec( addr, count * wine_host_page_size, prot )) return -1;
++        addr += count * wine_host_page_size;
+         prot = next;
+         count = 0;
+     }
+-    return mprotect_exec( addr, count * host_page_size, prot );
++    return mprotect_exec( addr, count * wine_host_page_size, prot );
+ }
+ 
+ 
+@@ -11862,6 +11887,8 @@ struct ios_dc_census
+     unsigned long long resident, dirty, swapped, span, mincore_res, footprint;
+ };
+ 
++#include "WineIOSPageRange.h"
++
+ static void ios_dc_census_take( const void *addr, size_t len, struct ios_dc_census *out )
+ {
+     mach_vm_address_t start = (mach_vm_address_t)(uintptr_t)addr;
+@@ -11890,12 +11917,14 @@ static void ios_dc_census_take( const void *addr, size_t len, struct ios_dc_cens
+     }
+ 
+     {
+-        /* Stack-local so concurrent samples cannot corrupt each other's count.
+-         * 1024 entries covers 16MB at 16KB pages — exactly the callret stack. */
+-        char vec[1024];
++        /* A 16MB range starting 4KB into a 16KB host page intersects 1025
++         * pages. Darwin rounds both endpoints before writing the vector. */
++        char vec[1025];
+         size_t ps = (size_t)host_page_mask + 1;
+-        size_t npages = ps ? len / ps : 0;
+-        if (npages && npages <= sizeof(vec) && !mincore( (void *)(uintptr_t)start, len, vec ))
++        size_t span, npages;
++        uintptr_t aligned;
++        if (pc_wine_page_span( (uintptr_t)start, len, ps, &aligned, &span, &npages ) &&
++            npages <= sizeof(vec) && !mincore( (void *)aligned, span, vec ))
+         {
+             size_t i;
+             for (i = 0; i < npages; i++)
+@@ -12523,10 +12552,10 @@ static NTSTATUS allocate_dos_memory( struct file_view **view, unsigned int vprot
+ 
+     if (mmap_is_in_reserved_area( NULL, 0x10000 ) != 1)
+     {
+-        addr = anon_mmap_tryfixed( (void *)host_page_size, 0x10000 - host_page_size, unix_prot, 0 );
++        addr = anon_mmap_tryfixed( (void *)wine_host_page_size, 0x10000 - wine_host_page_size, unix_prot, 0 );
+         if (addr != MAP_FAILED)
+         {
+-            if (!anon_mmap_fixed( NULL, host_page_size, unix_prot, 0 ))
++            if (!anon_mmap_fixed( NULL, wine_host_page_size, unix_prot, 0 ))
+             {
+                 addr = NULL;
+                 TRACE( "successfully mapped low 64K range\n" );
+@@ -12732,11 +12761,11 @@ static void *get_host_addr_space_limit(void)
+ 
+     while (addr >> 32)
+     {
+-        void *ret = mmap( (void *)addr, host_page_size, PROT_NONE, flags, -1, 0 );
++        void *ret = mmap( (void *)addr, wine_host_page_size, PROT_NONE, flags, -1, 0 );
+         if (ret != MAP_FAILED)
+         {
+-            ios_pool_va_warn( "munmap", ret, host_page_size );
+-            munmap( ret, host_page_size );
++            ios_pool_va_warn( "munmap", ret, wine_host_page_size );
++            munmap( ret, wine_host_page_size );
+             if (ret >= (void *)addr) break;
+         }
+         else if (errno == EEXIST) break;
+@@ -13997,9 +14026,9 @@ void virtual_init(void)
+     ios_log_running_image_identity();   /* ml989 */
+ 
+ #ifdef __aarch64__
+-    host_page_size = sysconf( _SC_PAGESIZE );
+-    host_page_mask = host_page_size - 1;
+-    TRACE( "host page size: %uk\n", (UINT)host_page_size / 1024 );
++    wine_host_page_size = sysconf( _SC_PAGESIZE );
++    host_page_mask = wine_host_page_size - 1;
++    TRACE( "host page size: %uk\n", (UINT)wine_host_page_size / 1024 );
+ #endif
+ 
+ #ifdef _WIN64
+@@ -14985,10 +15014,10 @@ NTSTATUS virtual_alloc_thread_stack( INITIAL_TEB *stack, ULONG_PTR limit_low, UL
+     /* setup no access guard page */
+     if (guard_page)
+     {
+-        set_page_vprot( view->base, host_page_size, 0 );
+-        set_page_vprot( (char *)view->base + host_page_size, host_page_size,
++        set_page_vprot( view->base, wine_host_page_size, 0 );
++        set_page_vprot( (char *)view->base + wine_host_page_size, wine_host_page_size,
+                         VPROT_READ | VPROT_WRITE | VPROT_COMMITTED | VPROT_GUARD );
+-        mprotect_range( view->base, 2 * host_page_size , 0, 0 );
++        mprotect_range( view->base, 2 * wine_host_page_size , 0, 0 );
+     }
+     VIRTUAL_DEBUG_DUMP_VIEW( view );
+ 
+@@ -14997,7 +15026,7 @@ NTSTATUS virtual_alloc_thread_stack( INITIAL_TEB *stack, ULONG_PTR limit_low, UL
+     stack->OldStackLimit = 0;
+     stack->DeallocationStack = view->base;
+     stack->StackBase = (char *)view->base + view->size;
+-    stack->StackLimit = (char *)view->base + (guard_page ? 2 * host_page_size : 0);
++    stack->StackLimit = (char *)view->base + (guard_page ? 2 * wine_host_page_size : 0);
+ done:
+     server_leave_uninterrupted_section( &virtual_mutex, &sigset );
+     return status;
+@@ -15103,7 +15132,7 @@ static BOOL is_inside_thread_stack( void *ptr, struct thread_stack_info *stack )
+ {
+     TEB *teb = NtCurrentTeb();
+     WOW_TEB *wow_teb = get_wow_teb( teb );
+-    size_t min_guaranteed = max( page_size * (is_win64 ? 2 : 1), host_page_size );
++    size_t min_guaranteed = max( page_size * (is_win64 ? 2 : 1), wine_host_page_size );
+ 
+     stack->start = teb->DeallocationStack;
+     stack->limit = teb->Tib.StackLimit;
+@@ -15129,16 +15158,16 @@ static NTSTATUS grow_thread_stack( char *page, struct thread_stack_info *stack_i
+ {
+     NTSTATUS ret = 0;
+ 
+-    set_page_vprot_bits( page, host_page_size, VPROT_COMMITTED, VPROT_GUARD );
+-    mprotect_range( page, host_page_size, 0, 0 );
+-    if (page >= stack_info->start + host_page_size + stack_info->guaranteed)
++    set_page_vprot_bits( page, wine_host_page_size, VPROT_COMMITTED, VPROT_GUARD );
++    mprotect_range( page, wine_host_page_size, 0, 0 );
++    if (page >= stack_info->start + wine_host_page_size + stack_info->guaranteed)
+     {
+-        set_page_vprot_bits( page - host_page_size, host_page_size, VPROT_COMMITTED | VPROT_GUARD, 0 );
+-        mprotect_range( page - host_page_size, host_page_size, 0, 0 );
++        set_page_vprot_bits( page - wine_host_page_size, wine_host_page_size, VPROT_COMMITTED | VPROT_GUARD, 0 );
++        mprotect_range( page - wine_host_page_size, wine_host_page_size, 0, 0 );
+     }
+     else  /* inside guaranteed space -> overflow exception */
+     {
+-        page = stack_info->start + host_page_size;
++        page = stack_info->start + wine_host_page_size;
+         set_page_vprot_bits( page, stack_info->guaranteed, VPROT_COMMITTED, VPROT_GUARD );
+         mprotect_range( page, stack_info->guaranteed, 0, 0 );
+         ret = STATUS_STACK_OVERFLOW;
+@@ -15181,8 +15210,8 @@ NTSTATUS virtual_handle_fault( EXCEPTION_RECORD *rec, void *stack )
+         struct thread_stack_info stack_info;
+         if (!is_inside_thread_stack( page, &stack_info ))
+         {
+-            set_page_vprot_bits( page, host_page_size, 0, VPROT_GUARD );
+-            mprotect_range( page, host_page_size, 0, 0 );
++            set_page_vprot_bits( page, wine_host_page_size, 0, VPROT_GUARD );
++            mprotect_range( page, wine_host_page_size, 0, 0 );
+             ret = STATUS_GUARD_PAGE_VIOLATION;
+         }
+         else ret = grow_thread_stack( page, &stack_info );
+@@ -15199,8 +15228,8 @@ NTSTATUS virtual_handle_fault( EXCEPTION_RECORD *rec, void *stack )
+             }
+             else
+             {
+-                set_page_vprot_bits( page, host_page_size, 0, VPROT_WRITEWATCH );
+-                mprotect_range( page, host_page_size, 0, 0 );
++                set_page_vprot_bits( page, wine_host_page_size, 0, VPROT_WRITEWATCH );
++                mprotect_range( page, wine_host_page_size, 0, 0 );
+             }
+         }
+         /* ignore fault if page is writable now */
+@@ -15285,8 +15314,8 @@ void ios_page_vprot_explain( const void *addr, const char *why )
+                  why, addr );
+     /* the two neighbours: a section-boundary or page-crossing story shows here */
+     dprintf( 2, "ml998: [%s]   neighbours prev=%#02x this=%#02x next=%#02x\n", why,
+-             get_page_vprot( page - host_page_size ), vp,
+-             get_page_vprot( page + host_page_size ) );
++             get_page_vprot( page - wine_host_page_size ), vp,
++             get_page_vprot( page + wine_host_page_size ) );
+     server_leave_uninterrupted_section( &virtual_mutex, &sigset );
+ }
+ 
+@@ -15313,9 +15342,9 @@ void ios_dump_fault_region( void *addr )
+         if (!ios_storm_gate( &fr_storm )) return;
+     }
+     mutex_lock( &virtual_mutex );
+-    vp_prev = get_host_page_vprot( page - host_page_size );
++    vp_prev = get_host_page_vprot( page - wine_host_page_size );
+     vp      = get_host_page_vprot( page );
+-    vp_next = get_host_page_vprot( page + host_page_size );
++    vp_next = get_host_page_vprot( page + wine_host_page_size );
+     view = find_view( addr, 1 );
+     if (rx && a >= rx && a < rx + sz) region = "JIT-POOL-RX (exec, RO)";
+     else if (rw && a >= rw && a < rw + sz) region = "JIT-POOL-RW (alias)";
+@@ -15409,10 +15438,10 @@ void *virtual_setup_exception( void *stack_ptr, size_t size, EXCEPTION_RECORD *r
+ 
+     stack -= size;
+ 
+-    if (stack < stack_info.start + host_page_size)
++    if (stack < stack_info.start + wine_host_page_size)
+     {
+         /* stack overflow on last page, unrecoverable */
+-        UINT diff = stack_info.start + host_page_size - stack;
++        UINT diff = stack_info.start + wine_host_page_size - stack;
+         ERR( "stack overflow %u bytes addr %p stack %p (%p-%p-%p)\n",
+              diff, rec->ExceptionAddress, stack, stack_info.start, stack_info.limit, stack_info.end );
+         abort_thread(1);
+@@ -15459,7 +15488,7 @@ void *virtual_setup_exception( void *stack_ptr, size_t size, EXCEPTION_RECORD *r
+  *     read the wrong thread. */
+ static BOOL is_inside_thread_stack_teb( void *ptr, struct thread_stack_info *stack, TEB *teb )
+ {
+-    size_t min_guaranteed = max( page_size * (is_win64 ? 2 : 1), host_page_size );
++    size_t min_guaranteed = max( page_size * (is_win64 ? 2 : 1), wine_host_page_size );
+ 
+     stack->start = teb->DeallocationStack;
+     stack->limit = teb->Tib.StackLimit;
+@@ -15473,16 +15502,16 @@ static NTSTATUS grow_thread_stack_teb( char *page, struct thread_stack_info *sta
+ {
+     NTSTATUS ret = 0;
+ 
+-    set_page_vprot_bits( page, host_page_size, VPROT_COMMITTED, VPROT_GUARD );
+-    mprotect_range( page, host_page_size, 0, 0 );
+-    if (page >= stack_info->start + host_page_size + stack_info->guaranteed)
++    set_page_vprot_bits( page, wine_host_page_size, VPROT_COMMITTED, VPROT_GUARD );
++    mprotect_range( page, wine_host_page_size, 0, 0 );
++    if (page >= stack_info->start + wine_host_page_size + stack_info->guaranteed)
+     {
+-        set_page_vprot_bits( page - host_page_size, host_page_size, VPROT_COMMITTED | VPROT_GUARD, 0 );
+-        mprotect_range( page - host_page_size, host_page_size, 0, 0 );
++        set_page_vprot_bits( page - wine_host_page_size, wine_host_page_size, VPROT_COMMITTED | VPROT_GUARD, 0 );
++        mprotect_range( page - wine_host_page_size, wine_host_page_size, 0, 0 );
+     }
+     else  /* inside guaranteed space -> overflow exception */
+     {
+-        page = stack_info->start + host_page_size;
++        page = stack_info->start + wine_host_page_size;
+         set_page_vprot_bits( page, stack_info->guaranteed, VPROT_COMMITTED, VPROT_GUARD );
+         mprotect_range( page, stack_info->guaranteed, 0, 0 );
+         ret = STATUS_STACK_OVERFLOW;
+@@ -15529,8 +15558,8 @@ NTSTATUS ios_virtual_handle_fault_for_thread( EXCEPTION_RECORD *rec, TEB *teb )
+         struct thread_stack_info stack_info;
+         if (!is_inside_thread_stack_teb( page, &stack_info, teb ))
+         {
+-            set_page_vprot_bits( page, host_page_size, 0, VPROT_GUARD );
+-            mprotect_range( page, host_page_size, 0, 0 );
++            set_page_vprot_bits( page, wine_host_page_size, 0, VPROT_GUARD );
++            mprotect_range( page, wine_host_page_size, 0, 0 );
+             ret = STATUS_GUARD_PAGE_VIOLATION;
+         }
+         else ret = grow_thread_stack_teb( page, &stack_info, teb );
+@@ -15539,8 +15568,8 @@ NTSTATUS ios_virtual_handle_fault_for_thread( EXCEPTION_RECORD *rec, TEB *teb )
+     {
+         if (vprot & VPROT_WRITEWATCH)
+         {
+-            set_page_vprot_bits( page, host_page_size, 0, VPROT_WRITEWATCH );
+-            mprotect_range( page, host_page_size, 0, 0 );
++            set_page_vprot_bits( page, wine_host_page_size, 0, VPROT_WRITEWATCH );
++            mprotect_range( page, wine_host_page_size, 0, 0 );
+         }
+         if (get_unix_prot( get_host_page_vprot( page )) & PROT_WRITE)
+         {
+@@ -15566,7 +15595,7 @@ void *ios_virtual_setup_exception_for_thread( void *stack_ptr, size_t size, EXCE
+     }
+ 
+     stack -= size;
+-    if (stack < stack_info.start + host_page_size) return NULL;  /* overflow on last page */
++    if (stack < stack_info.start + wine_host_page_size) return NULL;  /* overflow on last page */
+     if (stack < stack_info.limit)
+     {
+         char *page = ROUND_ADDR( stack, host_page_mask );
+@@ -15595,7 +15624,7 @@ static NTSTATUS check_write_access( void *base, size_t size, BOOL *has_write_wat
+     char *addr = ROUND_ADDR( base, host_page_mask );
+ 
+     size = ROUND_SIZE( base, size, host_page_mask );
+-    for (i = 0; i < size; i += host_page_size)
++    for (i = 0; i < size; i += wine_host_page_size)
+     {
+         BYTE vprot = get_host_page_vprot( addr + i );
+         if (vprot & VPROT_WRITEWATCH) *has_write_watch = TRUE;
+@@ -15748,11 +15777,11 @@ BOOL virtual_check_buffer_for_read( const void *ptr, SIZE_T size )
+         char dummy __attribute__((unused));
+         SIZE_T count = size;
+ 
+-        while (count > host_page_size)
++        while (count > wine_host_page_size)
+         {
+             dummy = *p;
+-            p += host_page_size;
+-            count -= host_page_size;
++            p += wine_host_page_size;
++            count -= wine_host_page_size;
+         }
+         dummy = p[0];
+         dummy = p[count - 1];
+@@ -15781,11 +15810,11 @@ BOOL virtual_check_buffer_for_write( void *ptr, SIZE_T size )
+         volatile char *p = ptr;
+         SIZE_T count = size;
+ 
+-        while (count > host_page_size)
++        while (count > wine_host_page_size)
+         {
+             *p |= 0;
+-            p += host_page_size;
+-            count -= host_page_size;
++            p += wine_host_page_size;
++            count -= wine_host_page_size;
+         }
+         p[0] |= 0;
+         p[count - 1] |= 0;
+@@ -15821,7 +15850,7 @@ SIZE_T virtual_uninterrupted_read_memory( const void *addr, void *buffer, SIZE_T
+         {
+             while (bytes_read < size && (get_unix_prot( get_host_page_vprot( addr )) & PROT_READ))
+             {
+-                SIZE_T block_size = min( size - bytes_read, host_page_size - ((UINT_PTR)addr & host_page_mask) );
++                SIZE_T block_size = min( size - bytes_read, wine_host_page_size - ((UINT_PTR)addr & host_page_mask) );
+                 memcpy( buffer, addr, block_size );
+ 
+                 addr   = (const void *)((const char *)addr + block_size);
+@@ -16258,6 +16287,7 @@ static void ios_vm_note_alloc( void *base, SIZE_T size, ULONG type, ULONG protec
+      * which printed only the RESULT. Always log a violating or low-limited
+      * request, regardless of the census budget. */
+     int viol = (lim && b > lim);
++    if (!ios_runtime_diagnostics_enabled() && !covers && !viol) return;
+     if (b < 0x100000000ull && !viol && !zbits) return;
+     if (covers || viol || zbits || ios_vm_alloc_logged < 3000)
+     {
+@@ -16278,6 +16308,7 @@ static void ios_vm_note_free( void *base, SIZE_T size, ULONG type )
+ {
+     UINT64 b = (UINT64)(ULONG_PTR)base, w = ios_vm_watch();
+     int hits = (w && b <= w && (size == 0 || w < b + size));
++    if (!ios_runtime_diagnostics_enabled() && !hits) return;
+     if (b < 0x100000000ull) return;
+     if (hits || ios_vm_free_logged < 3000)
+     {
+@@ -19876,7 +19907,7 @@ static void init_fill_working_set_info_data( struct fill_working_set_info_data *
+ {
+     d->buffer_start = 0;
+     d->buffer_len = 0;
+-    d->end_page = (UINT_PTR)end / host_page_size;
++    d->end_page = (UINT_PTR)end / wine_host_page_size;
+     memset( d->pm_buffer, 0, sizeof(d->pm_buffer) );
+ 
+     if (pagemap_fd != -2) return;
+@@ -19905,7 +19936,7 @@ static void fill_working_set_info( struct fill_working_set_info_data *d, struct
+ 
+     for (i = 0; i < count; ++i)
+     {
+-        page = (UINT_PTR)ref[i].addr / host_page_size;
++        page = (UINT_PTR)ref[i].addr / wine_host_page_size;
+         p = &info[ref[i].orig_index];
+ 
+         assert(page >= d->buffer_start);
+@@ -20508,7 +20539,11 @@ static NTSTATUS unmap_view_of_section( HANDLE process, PVOID addr, ULONG flags )
+     if (!status)
+     {
+         if (view->protect & SEC_IMAGE) release_builtin_module( view->base );
+-        if (flags & MEM_PRESERVE_PLACEHOLDER) free_pages_preserve_placeholder( view, view->base, view->size );
++        if (flags & MEM_PRESERVE_PLACEHOLDER)
++        {
++            if (view->protect & SEC_IMAGE) ios_jit_retire_image_view( view->base, view->size );
++            free_pages_preserve_placeholder( view, view->base, view->size );
++        }
+         else delete_view( view );
+     }
+     else FIXME( "failed to unmap %p %x\n", view->base, status );

@@ -1,0 +1,145 @@
+{
+  "schemaVersion": 1,
+  "checkedAtUTC": "2026-09-27T07:47:22.916770+00:00",
+  "scope": "MAC read-only candidate source/input audit; not a compiler or execution test",
+  "candidateCommit": "8c050d03f4d89096e1e2e2c8bb44479fffd86619",
+  "host": {
+    "architecture": "x86_64",
+    "macOS": "14.8.5",
+    "xcode": "Xcode 16.1\nBuild version 16B40",
+    "iOSSDK": "18.1"
+  },
+  "checks": [
+    {
+      "name": "reviewedCheckout",
+      "status": "PASS",
+      "expectedCommit": "8c050d03f4d89096e1e2e2c8bb44479fffd86619",
+      "observedCommit": "8c050d03f4d89096e1e2e2c8bb44479fffd86619"
+    },
+    {
+      "name": "trackedSourcesUnmodified",
+      "status": "PASS"
+    },
+    {
+      "name": "gitlink:FEX",
+      "status": "PASS",
+      "expectedCommit": "0f8edf8f6383ae8085e0ffac511c789cdae97514",
+      "observedCommit": "0f8edf8f6383ae8085e0ffac511c789cdae97514"
+    },
+    {
+      "name": "localSubmodule:FEX",
+      "status": "MISSING_OR_DIFFERENT",
+      "observedCommit": null
+    },
+    {
+      "name": "publishedCommit:FEX",
+      "status": "PASS",
+      "url": "https://api.github.com/repos/willfaust/FEX/commits/0f8edf8f6383ae8085e0ffac511c789cdae97514",
+      "httpStatus": 200,
+      "transportOK": true,
+      "sha256": "9275ef27ce791e8fa2348190a95daa092172ce600447245bb075e217efa37176"
+    },
+    {
+      "name": "gitlink:wine",
+      "status": "PASS",
+      "expectedCommit": "723d1bf5132768276cea9bc35ab59c83557bb5fb",
+      "observedCommit": "723d1bf5132768276cea9bc35ab59c83557bb5fb"
+    },
+    {
+      "name": "localSubmodule:wine",
+      "status": "MISSING_OR_DIFFERENT",
+      "observedCommit": null
+    },
+    {
+      "name": "publishedCommit:wine",
+      "status": "PASS",
+      "url": "https://api.github.com/repos/willfaust/wine/commits/723d1bf5132768276cea9bc35ab59c83557bb5fb",
+      "httpStatus": 200,
+      "transportOK": true,
+      "sha256": "648396ea38938f1822c3296fb07a7e8c080793c5681a2110c8ee17ece1ce87f9"
+    },
+    {
+      "name": "gitlink:research/dxmt",
+      "status": "PASS",
+      "expectedCommit": "ca8a2516d819e7e1f366981825ad1f0d26f80fdd",
+      "observedCommit": "ca8a2516d819e7e1f366981825ad1f0d26f80fdd"
+    },
+    {
+      "name": "localSubmodule:research/dxmt",
+      "status": "MISSING_OR_DIFFERENT",
+      "observedCommit": null
+    },
+    {
+      "name": "publishedCommit:research/dxmt",
+      "status": "PASS",
+      "url": "https://api.github.com/repos/willfaust/dxmt/commits/ca8a2516d819e7e1f366981825ad1f0d26f80fdd",
+      "httpStatus": 200,
+      "transportOK": true,
+      "sha256": "86941d19761a04fd9758f0d5ef799ff2e29e497ad8f03e065268045d5d1dbf3a"
+    },
+    {
+      "name": "wineIncludedSource",
+      "status": "BLOCKED",
+      "loaderIncludesHelper": true,
+      "loader": {
+        "url": "https://raw.githubusercontent.com/willfaust/wine/723d1bf5132768276cea9bc35ab59c83557bb5fb/dlls/ntdll/loader.c",
+        "httpStatus": 200,
+        "transportOK": true,
+        "sha256": "1dc617296bac7d74b1ce1b8a00c21e7ee94da2ba3cee48d7770192cdbe59a9c7"
+      },
+      "helper": {
+        "url": "https://raw.githubusercontent.com/willfaust/wine/723d1bf5132768276cea9bc35ab59c83557bb5fb/dlls/ntdll/arm64ec_x64_export_iat.c",
+        "httpStatus": 404,
+        "transportOK": true,
+        "sha256": null
+      },
+      "scope": "Published source presence only; no generated-source or compile success is inferred."
+    },
+    {
+      "name": "selectedBuildInputs",
+      "status": "MISSING",
+      "missing": [
+        "toolchains/llvm-mingw-20260421-ucrt-macos-universal/bin/arm64ec-w64-mingw32-clang",
+        "toolchains/llvm-host-build/bin/llvm-tblgen",
+        "toolchains/llvm-ios-build/lib/libLLVMCore.a",
+        "app/Madeira/x86_64-vcruntime/vcruntime140.dll",
+        "FEX/build-ios/FEXCore/Source/libFEXCore.a",
+        "FEX/build-ios/FEXCore/Source/libFEXCore_Base.a",
+        "FEX/build-ios/FEXCore/Source/libJemallocLibs.a",
+        "FEX/build-ios/External/fmt/libfmt.a",
+        "FEX/build-ios/External/cephes/libcephes_128bit.a",
+        "FEX/build-ios/External/xxhash/cmake_unofficial/libxxhash.a",
+        "FEX/build-ios/External/SoftFloat-3e/libsoftfloat_3e.a",
+        "app/Madeira/libntdll_unix.a",
+        "app/Madeira/libwineserver.a",
+        "app/Madeira/libwin32u_unix.a",
+        "app/Madeira/libdxmt_combined.a"
+      ],
+      "scope": "Non-exhaustive input inventory; presence does not establish architecture, provenance or linkability."
+    },
+    {
+      "name": "remoteGPUPath",
+      "status": "ADAPTATION_REQUIRED",
+      "markerFound": true,
+      "file": "app/Madeira/ContentView.swift",
+      "scope": "Targeted source marker, not a complete security/local-rendering audit."
+    },
+    {
+      "name": "memoryAccountingExemption",
+      "status": "ADAPTATION_REQUIRED",
+      "markerFound": true,
+      "file": "app/Madeira/JITAllocator.c",
+      "scope": "Targeted source marker, not a complete security/local-rendering audit."
+    },
+    {
+      "name": "physicalIPhoneExecution",
+      "status": "NOT_TESTED",
+      "reason": "This script does not access a device or execute a runtime."
+    }
+  ],
+  "runtimeReady": false,
+  "buildAttempted": false,
+  "thirdPartyCodeExecuted": false,
+  "deviceAccessed": false,
+  "result": "BLOCKED"
+}

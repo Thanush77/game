@@ -1,0 +1,7 @@
+LIBRARY jsnow-owned
+EXPORTS
+    Add=OwnedAdd @1
+    OwnedData @4 DATA
+    OwnedWork @5
+    OrdinalOnly=OwnedAdd @7 NONAME
+    Forwarded=KERNEL32.GetCurrentProcessId @8

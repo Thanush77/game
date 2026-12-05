@@ -1,0 +1,15 @@
+{
+  "schema": "halo.phase3.stream-comparison/1",
+  "environment": "Mac loopback TLS",
+  "baselineInputPackets": 1311,
+  "adaptiveInputPackets": 85,
+  "packetReductionFraction": 0.935163996948894,
+  "baselineDecodeCadenceHz": 58.76663642651022,
+  "adaptiveDecodeCadenceHz": 60.12543947258731,
+  "baselineWitnessVerifiedFrames": 2448,
+  "adaptiveWitnessVerifiedFrames": 2507,
+  "allPixelWitnessesMatched": true,
+  "energySavingsMeasured": false,
+  "internetTest": false,
+  "physicalIPhoneTest": false
+}

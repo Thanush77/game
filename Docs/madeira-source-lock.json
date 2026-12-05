@@ -1,0 +1,36 @@
+{
+  "reviewedDate": "2026-09-27",
+  "repository": "willfaust/Madeira",
+  "commit": "8c050d03f4d89096e1e2e2c8bb44479fffd86619",
+  "purpose": "Pinned candidate inputs; isolated component builds recorded separately; not integrated, signed or installed",
+  "submodules": [
+    {
+      "path": "FEX",
+      "repository": "willfaust/FEX",
+      "commit": "0f8edf8f6383ae8085e0ffac511c789cdae97514"
+    },
+    {
+      "path": "wine",
+      "repository": "willfaust/wine",
+      "commit": "723d1bf5132768276cea9bc35ab59c83557bb5fb"
+    },
+    {
+      "path": "research/dxmt",
+      "repository": "willfaust/dxmt",
+      "commit": "ca8a2516d819e7e1f366981825ad1f0d26f80fdd"
+    }
+  ],
+  "wineSourceCheck": {
+    "loader": "dlls/ntdll/loader.c",
+    "includedSource": "dlls/ntdll/arm64ec_x64_export_iat.c",
+    "issue": "https://github.com/willfaust/Madeira/issues/20",
+    "localReplacement": "ThirdParty/Compat/arm64ec_x64_export_iat.c",
+    "localValidation": "Reports/wine-export-iat.json"
+  },
+  "buildProposal": {
+    "pullRequest": "https://github.com/willfaust/Madeira/pull/14",
+    "reviewedHead": "ef496822ca427b4b000eaf7c78d3a570e23182e1",
+    "mergedWhenReviewed": false,
+    "appliedLocally": false
+  }
+}

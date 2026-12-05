@@ -1,0 +1,18 @@
+{
+  "scope": "Apple toolchain iOS metallib header baseline; not a translated shader execution test",
+  "target": "air64-apple-ios18.0",
+  "standard": "metal3.1",
+  "platform": 1,
+  "version": [
+    2,
+    7
+  ],
+  "os": 130,
+  "osVersion": [
+    18,
+    0
+  ],
+  "referenceSHA256": "74e4d478fbb58b0b851edbf4e367c8d330ebeba56a7374b8814b1ec5f37ac7a1",
+  "patchSHA256": "c7ccbbc02ecce10d03ade1cf584729751ac6d5d39dd90c31a785c3f88596f7bb",
+  "executed": false
+}

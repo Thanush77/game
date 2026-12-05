@@ -19,6 +19,8 @@ CREATE TABLE IF NOT EXISTS telegram_parts(
     PRIMARY KEY(user, game, path, offset));
 CREATE TABLE IF NOT EXISTS games(user INTEGER, game TEXT, manifest TEXT, digest TEXT, updated REAL,
     PRIMARY KEY(user, game));
+CREATE TABLE IF NOT EXISTS upload_sources(user INTEGER, game TEXT, source_sha256 TEXT,
+    PRIMARY KEY(user, game));
 CREATE TABLE IF NOT EXISTS host_games(
     host TEXT, user INTEGER, game TEXT, digest TEXT, state TEXT, detail TEXT,
     bytes_done INTEGER, bytes_total INTEGER, updated REAL, last_used REAL,
@@ -113,6 +115,40 @@ class Store:
                   "AND message_id=? AND sha256 IS NULL", (sha256, user, game, path, offset, message_id))
 
     # Manifests.
+    def upload_source(self, user: int, game: str) -> str | None:
+        rows = self._run("SELECT source_sha256 FROM upload_sources WHERE user=? AND game=?", (user, game))
+        return rows[0][0] if rows else None
+
+    def register_upload(self, user: int, manifest: Manifest, source_sha256: str) -> bool:
+        """Bind one exact Saved Messages inventory, or resume that same inventory.
+
+        Refuse ambiguous legacy entries instead of adopting same-sized documents
+        from a different upload. No original Telegram messages are changed.
+        """
+        with self._lock:
+            self._db.execute("BEGIN IMMEDIATE")
+            try:
+                previous = self._db.execute("SELECT digest FROM games WHERE user=? AND game=?",
+                                            (user, manifest.game)).fetchone()
+                source = self._db.execute("SELECT source_sha256 FROM upload_sources WHERE user=? AND game=?",
+                                          (user, manifest.game)).fetchone()
+                parts = self._db.execute("SELECT 1 FROM telegram_parts WHERE user=? AND game=? LIMIT 1",
+                                         (user, manifest.game)).fetchone()
+                if previous:
+                    accepted = previous[0] == manifest.digest and source is not None and source[0] == source_sha256
+                elif source or parts:
+                    accepted = False
+                else:
+                    self._db.execute("INSERT INTO games VALUES(?,?,?,?,?)",
+                                     (user, manifest.game, json.dumps(manifest.canonical()), manifest.digest, time.time()))
+                    self._db.execute("INSERT INTO upload_sources VALUES(?,?,?)", (user, manifest.game, source_sha256))
+                    accepted = True
+                self._db.execute("COMMIT")
+                return accepted
+            except BaseException:
+                self._db.execute("ROLLBACK")
+                raise
+
     def put_manifest(self, user: int, manifest: Manifest) -> None:
         self._run("INSERT OR REPLACE INTO games VALUES(?,?,?,?,?)",
                   (user, manifest.game, json.dumps(manifest.canonical()), manifest.digest, time.time()))

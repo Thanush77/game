@@ -1,0 +1,49 @@
+{
+  "checkedAtUTC": "2026-09-29T06:23:27.579382+00:00",
+  "status": "PASS",
+  "scope": "Host public-VM semantics and iOS compile only",
+  "phoneExecuted": false,
+  "usesExecutableMappings": false,
+  "sanitizers": [
+    "address",
+    "undefined"
+  ],
+  "hostResult": {
+    "result": "PASS",
+    "checks": 52,
+    "pageBytes": 4096,
+    "scope": "Host public VM adapter operations"
+  },
+  "iosARM64Compiled": true,
+  "unsupportedMachVMImports": false,
+  "publicVMImports": [
+    "_vm_allocate",
+    "_vm_deallocate",
+    "_vm_map",
+    "_vm_protect",
+    "_vm_purgable_control",
+    "_vm_read_overwrite",
+    "_vm_region_64",
+    "_vm_region_recurse_64",
+    "_vm_remap",
+    "_vm_write"
+  ],
+  "files": [
+    {
+      "path": "Scripts/test_wine_ios_virtual_memory.c",
+      "sha256": "14b1242c52f6e424721945a2aa35dff8b66f4f8a69b0c6becb129bc4d8169a1c"
+    },
+    {
+      "path": "ThirdParty/Compat/WineIOSVirtualMemory.h",
+      "sha256": "a20a5d693e9d72a538d0a686c98c859f17726a2a78efbfb60b9375c4a81f40ad"
+    },
+    {
+      "path": "ThirdParty/Compat/WineIOSMemoryRead.h",
+      "sha256": "72c10c68eef826c9602b5128b6e5fdae49207e66866c6b35e5236af007f65724"
+    },
+    {
+      "path": "Reports/local/wine-virtual-memory-ios.o",
+      "sha256": "ea82b19ed041d63c15b2f2f0533935b3d5b44143004cfaba23125047186f8236"
+    }
+  ]
+}

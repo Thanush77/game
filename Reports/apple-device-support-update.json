@@ -1,0 +1,10 @@
+{
+  "sourceURL": "https://devimages-cdn.apple.com/downloads/xcode/deviceSupport/Device_Support_for_Vision_Pro_(M5)_and_iPad_Pro_(M5).dmg",
+  "sourceSHA256": "147bb3063c05b76887d5c280bc219de98e2411edc34b80a734e648884525397a",
+  "packageSignature": "pkgutil: signed Apple Software (Development), trusted timestamp, Apple Root CA chain",
+  "iOSImageSHA256": "a895d0f624d9c432acfdd64c7276a8c4a0c1d250408735c7bc2188e6b683fff8",
+  "installedImageMatchesCandidate": true,
+  "systemPackageInstalled": false,
+  "DDIUpdatedUsing": "devicectl manage ddis update --source-dir <unmodified iOS candidate> --no-clean",
+  "developerServicesQueryExit": 0
+}

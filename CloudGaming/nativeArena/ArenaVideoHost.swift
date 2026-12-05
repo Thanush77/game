@@ -16,6 +16,8 @@ private struct RemoteInput {
 private final class InputMailbox {
     private let lock = NSLock()
     private var value = RemoteInput()
+    private var receivedAt = 0.0
+    private let leaseEnabled = ProcessInfo.processInfo.environment["HALO_PIXEL_WITNESS"] == "1"
     private(set) var rejected = 0
     func accept(_ message: HallowStreamMessage) {
         lock.lock(); defer { lock.unlock() }
@@ -23,9 +25,15 @@ private final class InputMailbox {
         if message.kind == .pause, !value.paused { value.paused = true; value.pauseCount += 1 }
         if message.kind == .resume, value.paused { value.paused = false; value.resumeCount += 1 }
         value.sequence = message.sequence; value.sentAt = message.sentAt
+        receivedAt = ProcessInfo.processInfo.systemUptime
         value.x = value.paused ? 0 : message.x; value.y = value.paused ? 0 : message.y
     }
-    func sample() -> RemoteInput { lock.lock(); defer { lock.unlock() }; return value }
+    func sample() -> RemoteInput {
+        lock.lock(); defer { lock.unlock() }
+        var sample = value
+        if leaseEnabled, ProcessInfo.processInfo.systemUptime - receivedAt > 0.8 { sample.x = 0; sample.y = 0 }
+        return sample
+    }
 }
 private final class FrameContext {
     let sequence: UInt64, input: RemoteInput, pts: Double, pixel: CVPixelBuffer
@@ -54,6 +62,7 @@ private final class ArenaVideoHost {
     private var start = 0.0, previous = 0.0
     private var timer: DispatchSourceTimer?
     private var lastCommand: MTLCommandBuffer?
+    private let pixelWitness = ProcessInfo.processInfo.environment["HALO_PIXEL_WITNESS"] == "1"
 
     init(width: Int, fps: Int, duration: Double, reportURL: URL) throws {
         self.width = width; height = width * 9 / 16; self.fps = fps; self.duration = duration; self.reportURL = reportURL
@@ -182,6 +191,13 @@ private final class ArenaVideoHost {
                  body.collectible ? .init(0.55, 0.95, 0.74, 1) : .init(0.95, 0.35, 0.38, 1))
         }
         quad(Float(sim.playerX) / 256 - 12, Float(sim.playerY) / 256 - 12, 24, 24, .init(0.4, 0.7, 1, 1))
+        if pixelWitness {
+            let bits = HaloPixelWitness.bits(frame: UInt64(frames + 1), input: input.sequence)
+            for i in 0..<64 {
+                let v: Float = bits & (1 << i) == 0 ? 0.04 : 0.96
+                quad(Float(16 + (i % 8) * 8), Float(16 + (i / 8) * 8), 8, 8, .init(v,v,v,1))
+            }
+        }
         guard let vertices = device.makeBuffer(bytes: quads, length: quads.count * MemoryLayout<HostQuad>.stride, options: .storageModeShared),
               let render = command.makeRenderCommandEncoder(descriptor: descriptor) else { inflight.signal(); recordFailure(); return }
         render.setRenderPipelineState(pipeline); render.setVertexBuffer(vertices, offset: 0, index: 0)
@@ -256,6 +272,7 @@ private final class ArenaVideoHost {
         statsLock.lock()
         let sorted = encodeTimes.sorted()
         let report: [String: Any] = ["scope": "Real Metal rendering and required hardware H264 encoding on the Intel Mac; no GTA compatibility claim",
+            "pixelWitnessEnabled": pixelWitness, "inputLeaseSeconds": pixelWitness ? 0.8 : 0,
             "width": width, "height": height, "targetFPS": fps, "durationSeconds": duration,
             "renderSubmissions": frames, "encodedFrames": encoded, "skippedBusyFrames": skipped, "failures": failures,
             "hardwareEncoderConfirmed": encoderHardware, "gpu": device.name, "cpu": HostMetrics.architecture,

@@ -1,0 +1,382 @@
+{
+  "scope": "Ordinary AMD64 USER lifecycle and queue conformance; original Wine owns loading and callbacks",
+  "executable": "window-main.exe",
+  "entryPoint": "WindowProcessMain",
+  "source": {
+    "path": "Tests/Fixtures/JitFreeWineWindowProcess.c",
+    "sha256": "3b8f35c14f0c2bd874b1ceb206571508a21bddaf949f99b1d82c9e998f445666"
+  },
+  "scriptSHA256": "8ca33676a123c5e8929d5faee43e8608fa1ee950ad38468374d213700e965294",
+  "compileCommand": [
+    "/Users/syedkhaja/game/ThirdParty/downloads/llvm-mingw-20260421-ucrt-macos-universal/bin/x86_64-w64-mingw32-clang",
+    "-O2",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-nostdlib",
+    "-I/Users/syedkhaja/game/ThirdParty/build/wine-interpreter-x64-src/include",
+    "-Wl,--subsystem,windows",
+    "-Wl,--entry,WindowProcessMain",
+    "-Wl,--image-base,0x140000000",
+    "-Wl,--no-insert-timestamp",
+    "/Users/syedkhaja/game/Tests/Fixtures/JitFreeWineWindowProcess.c",
+    "-lkernel32",
+    "-luser32",
+    "-lgdi32",
+    "-o",
+    "/Users/syedkhaja/game/ThirdParty/build/wine-window-fixture/window-main.exe"
+  ],
+  "compileCommands": [
+    [
+      "/Users/syedkhaja/game/ThirdParty/downloads/llvm-mingw-20260421-ucrt-macos-universal/bin/x86_64-w64-mingw32-clang",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-nostdlib",
+      "-I/Users/syedkhaja/game/ThirdParty/build/wine-interpreter-x64-src/include",
+      "-Wl,--subsystem,windows",
+      "-Wl,--entry,WindowProcessMain",
+      "-Wl,--image-base,0x140000000",
+      "-Wl,--no-insert-timestamp",
+      "/Users/syedkhaja/game/Tests/Fixtures/JitFreeWineWindowProcess.c",
+      "-lkernel32",
+      "-luser32",
+      "-lgdi32",
+      "-o",
+      "/Users/syedkhaja/game/ThirdParty/build/wine-window-fixture/window-main.exe"
+    ],
+    [
+      "/Users/syedkhaja/game/ThirdParty/downloads/llvm-mingw-20260421-ucrt-macos-universal/bin/x86_64-w64-mingw32-clang",
+      "-O2",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-nostdlib",
+      "-I/Users/syedkhaja/game/ThirdParty/build/wine-interpreter-x64-src/include",
+      "-Wl,--subsystem,windows",
+      "-Wl,--entry,WindowProcessGdiMain",
+      "-Wl,--image-base,0x140000000",
+      "-Wl,--no-insert-timestamp",
+      "/Users/syedkhaja/game/Tests/Fixtures/JitFreeWineWindowProcess.c",
+      "-lkernel32",
+      "-luser32",
+      "-lgdi32",
+      "-o",
+      "/Users/syedkhaja/game/ThirdParty/build/wine-window-fixture/window-gdi.exe"
+    ]
+  ],
+  "compiler": {
+    "path": "ThirdParty/downloads/llvm-mingw-20260421-ucrt-macos-universal/bin/x86_64-w64-mingw32-clang",
+    "sha256": "c9b86311ade81d53235c93fafabdf98328d094de344ea9a9038e0dab6695ee9f",
+    "version": "clang version 22.1.4 (https://github.com/llvm/llvm-project.git 35990504507d79e0b9deb809c8ee5e1b34ceef20)\nTarget: x86_64-w64-windows-gnu\nThread model: posix\nInstalledDir: /Users/syedkhaja/game/ThirdParty/downloads/llvm-mingw-20260421-ucrt-macos-universal/bin\nConfiguration file: /Users/syedkhaja/game/ThirdParty/downloads/llvm-mingw-20260421-ucrt-macos-universal/bin/x86_64-w64-windows-gnu.cfg"
+  },
+  "executableHeader": {
+    "machine": "0x8664",
+    "format": "PE32+",
+    "entryPointRVA": 4128,
+    "preferredBase": 5368709120,
+    "imageBytes": 28672,
+    "stackReserveBytes": 1048576,
+    "stackCommitBytes": 4096
+  },
+  "gdiExecutableHeader": {
+    "machine": "0x8664",
+    "format": "PE32+",
+    "entryPointRVA": 9984,
+    "preferredBase": 5368709120,
+    "imageBytes": 28672,
+    "stackReserveBytes": 1048576,
+    "stackCommitBytes": 4096
+  },
+  "wineBuildReports": [
+    {
+      "path": "/Users/syedkhaja/game/Reports/local/wine-interpreter-x64-20261004/build.json",
+      "sha256": "0aff5ec4ca5bef90a144368bd61c8818c0c085ce3d431c2b31b38c52c7a0f4fc",
+      "sourceCommit": "723d1bf5132768276cea9bc35ab59c83557bb5fb",
+      "sourcePatchSHA256": "d5a1bdc35c63c24b015de4a01b913034c25d2b556ffd178ad8e4999a2522797d",
+      "madeiraConfigSHA256": "6c12d541bb7883b0bc8b31f9841d01c27edfb3c96a9596cbfa31ab75da058e2f",
+      "loaderHelperSHA256": "5bc37c3ef4c38c1efc0b8ce889c509f6b7439f3d7d1362716ca8e0abd6b9ffd3"
+    },
+    {
+      "path": "/Users/syedkhaja/game/Reports/local/wine-window-core-20261005/build.json",
+      "sha256": "87c5c44ac5c48794412a7191cb49575dbb282cdaacec783e93d4257e6fb07751",
+      "sourceCommit": "723d1bf5132768276cea9bc35ab59c83557bb5fb",
+      "sourcePatchSHA256": "d5a1bdc35c63c24b015de4a01b913034c25d2b556ffd178ad8e4999a2522797d",
+      "madeiraConfigSHA256": "6c12d541bb7883b0bc8b31f9841d01c27edfb3c96a9596cbfa31ab75da058e2f",
+      "loaderHelperSHA256": "5bc37c3ef4c38c1efc0b8ce889c509f6b7439f3d7d1362716ca8e0abd6b9ffd3"
+    }
+  ],
+  "wineModules": [
+    {
+      "name": "ntdll.dll",
+      "source": "ThirdParty/build/wine-interpreter-x64/dlls/ntdll/x86_64-windows/ntdll.dll",
+      "sha256": "2d80f89a1847ec0e12a5af63ba1129ead52e873c236d9f4c76259ec99a341e9b",
+      "header": {
+        "machine": "0x8664",
+        "format": "PE32+",
+        "entryPointRVA": 470080,
+        "preferredBase": 6174015488,
+        "imageBytes": 3022848,
+        "stackReserveBytes": 1048576,
+        "stackCommitBytes": 4096
+      }
+    },
+    {
+      "name": "kernelbase.dll",
+      "source": "ThirdParty/build/wine-interpreter-x64/dlls/kernelbase/x86_64-windows/kernelbase.dll",
+      "sha256": "acb4bdc3f3c66c1649499d266aab0999feb90c19bc0b828287815d5bceebc129",
+      "header": {
+        "machine": "0x8664",
+        "format": "PE32+",
+        "entryPointRVA": 472576,
+        "preferredBase": 6241124352,
+        "imageBytes": 5009408,
+        "stackReserveBytes": 1048576,
+        "stackCommitBytes": 4096
+      }
+    },
+    {
+      "name": "kernel32.dll",
+      "source": "ThirdParty/build/wine-interpreter-x64/dlls/kernel32/x86_64-windows/kernel32.dll",
+      "sha256": "9945c365c703447cc283dc35afe9ae16bec80d67862f1368c984282e664519b5",
+      "header": {
+        "machine": "0x8664",
+        "format": "PE32+",
+        "entryPointRVA": 178928,
+        "preferredBase": 6308233216,
+        "imageBytes": 1400832,
+        "stackReserveBytes": 1048576,
+        "stackCommitBytes": 4096
+      }
+    },
+    {
+      "name": "msvcrt.dll",
+      "source": "ThirdParty/build/wine-interpreter-x64/dlls/msvcrt/x86_64-windows/msvcrt.dll",
+      "sha256": "14557cf529c85de0833df6fac048a6824ae1d07fb2108f70f34ec4c525244eae",
+      "header": {
+        "machine": "0x8664",
+        "format": "PE32+",
+        "entryPointRVA": 489264,
+        "preferredBase": 6442450944,
+        "imageBytes": 2711552,
+        "stackReserveBytes": 1048576,
+        "stackCommitBytes": 4096
+      }
+    },
+    {
+      "name": "ucrtbase.dll",
+      "source": "ThirdParty/build/wine-interpreter-x64/dlls/ucrtbase/x86_64-windows/ucrtbase.dll",
+      "sha256": "045b3fb34e8293e40b9dc7dcd48c39cfebfb52345c0bb98239085fa97598aa52",
+      "header": {
+        "machine": "0x8664",
+        "format": "PE32+",
+        "entryPointRVA": 626192,
+        "preferredBase": 6442450944,
+        "imageBytes": 3313664,
+        "stackReserveBytes": 1048576,
+        "stackCommitBytes": 4096
+      }
+    },
+    {
+      "name": "sechost.dll",
+      "source": "ThirdParty/build/wine-interpreter-x64/dlls/sechost/x86_64-windows/sechost.dll",
+      "sha256": "5375e281215f7b81cfc793e6d8f920b354f790c9b363a89e29e359b580810f05",
+      "header": {
+        "machine": "0x8664",
+        "format": "PE32+",
+        "entryPointRVA": 55200,
+        "preferredBase": 6442450944,
+        "imageBytes": 376832,
+        "stackReserveBytes": 1048576,
+        "stackCommitBytes": 4096
+      }
+    },
+    {
+      "name": "advapi32.dll",
+      "source": "ThirdParty/build/wine-interpreter-x64/dlls/advapi32/x86_64-windows/advapi32.dll",
+      "sha256": "0cf25436a55f37bd6253ab1cc6ca5df532fae462bc392024ac8fa97a1ead4045",
+      "header": {
+        "machine": "0x8664",
+        "format": "PE32+",
+        "entryPointRVA": 127632,
+        "preferredBase": 6442450944,
+        "imageBytes": 811008,
+        "stackReserveBytes": 1048576,
+        "stackCommitBytes": 4096
+      }
+    },
+    {
+      "name": "win32u.dll",
+      "source": "ThirdParty/build/wine-interpreter-x64/dlls/win32u/x86_64-windows/win32u.dll",
+      "sha256": "9bf8766f683ed0740befb9631862f6ac53fa042cd3c47c439555458351d42d6c",
+      "header": {
+        "machine": "0x8664",
+        "format": "PE32+",
+        "entryPointRVA": 97248,
+        "preferredBase": 6442450944,
+        "imageBytes": 262144,
+        "stackReserveBytes": 1048576,
+        "stackCommitBytes": 4096
+      }
+    },
+    {
+      "name": "gdi32.dll",
+      "source": "ThirdParty/build/wine-interpreter-x64/dlls/gdi32/x86_64-windows/gdi32.dll",
+      "sha256": "26ff29c6ed3481edf6d1ec4b9ed00366926dc0d716c0b262a5691607179fa26c",
+      "header": {
+        "machine": "0x8664",
+        "format": "PE32+",
+        "entryPointRVA": 316528,
+        "preferredBase": 6442450944,
+        "imageBytes": 1941504,
+        "stackReserveBytes": 1048576,
+        "stackCommitBytes": 4096
+      }
+    },
+    {
+      "name": "user32.dll",
+      "source": "ThirdParty/build/wine-interpreter-x64/dlls/user32/x86_64-windows/user32.dll",
+      "sha256": "16f4fab364480fb43575a345bc9457ba84307ddc289482241e89f26d87dd1470",
+      "header": {
+        "machine": "0x8664",
+        "format": "PE32+",
+        "entryPointRVA": 583984,
+        "preferredBase": 6442450944,
+        "imageBytes": 4861952,
+        "stackReserveBytes": 1048576,
+        "stackCommitBytes": 4096
+      }
+    },
+    {
+      "name": "imm32.dll",
+      "source": "ThirdParty/build/wine-interpreter-x64/dlls/imm32/x86_64-windows/imm32.dll",
+      "sha256": "11c42ef7026b1e4b8a3f4313d30d5237f1550c74bba5152747ebfa39b9a5c625",
+      "header": {
+        "machine": "0x8664",
+        "format": "PE32+",
+        "entryPointRVA": 59440,
+        "preferredBase": 6442450944,
+        "imageBytes": 397312,
+        "stackReserveBytes": 1048576,
+        "stackCommitBytes": 4096
+      }
+    }
+  ],
+  "sha256": {
+    "window-main.exe": "6d3445992e902cc80c0ffba18a80e163c6e7223940ecfdf1ceb07133dc101841",
+    "window-gdi.exe": "e8c48c3bcba19074bb01b5745f2179758787da97d7d9a2d327b3c9f229692905",
+    "apiset.bin": "bb69d005b4f071f78fe70e218591f8682ba4ea7ee659b1d3bf69acebdaf877b9",
+    "WINE-COPYING.LIB": "e237fa56668030e928551ddd60f05df5fe957f75eab874bbd017e085ed722e7c",
+    "windows/system32/ntdll.dll": "2d80f89a1847ec0e12a5af63ba1129ead52e873c236d9f4c76259ec99a341e9b",
+    "windows/system32/kernelbase.dll": "acb4bdc3f3c66c1649499d266aab0999feb90c19bc0b828287815d5bceebc129",
+    "windows/system32/kernel32.dll": "9945c365c703447cc283dc35afe9ae16bec80d67862f1368c984282e664519b5",
+    "windows/system32/msvcrt.dll": "14557cf529c85de0833df6fac048a6824ae1d07fb2108f70f34ec4c525244eae",
+    "windows/system32/ucrtbase.dll": "045b3fb34e8293e40b9dc7dcd48c39cfebfb52345c0bb98239085fa97598aa52",
+    "windows/system32/sechost.dll": "5375e281215f7b81cfc793e6d8f920b354f790c9b363a89e29e359b580810f05",
+    "windows/system32/advapi32.dll": "0cf25436a55f37bd6253ab1cc6ca5df532fae462bc392024ac8fa97a1ead4045",
+    "windows/system32/win32u.dll": "9bf8766f683ed0740befb9631862f6ac53fa042cd3c47c439555458351d42d6c",
+    "windows/system32/gdi32.dll": "26ff29c6ed3481edf6d1ec4b9ed00366926dc0d716c0b262a5691607179fa26c",
+    "windows/system32/user32.dll": "16f4fab364480fb43575a345bc9457ba84307ddc289482241e89f26d87dd1470",
+    "windows/system32/imm32.dll": "11c42ef7026b1e4b8a3f4313d30d5237f1550c74bba5152747ebfa39b9a5c625"
+  },
+  "apiSetDataSource": {
+    "path": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/apisetschema.dll",
+    "sha256": "515f37514dd996b39deb86393ea5fd0c93bcf411e7d591351cc448d6221334b4",
+    "dataOnly": true
+  },
+  "abi": {
+    "architecture": "AMD64",
+    "pointerBytes": 8,
+    "DWORDBytes": 4,
+    "LONGBytes": 4,
+    "LRESULTBytes": 8,
+    "entrySignature": "DWORD WINAPI WindowProcessMain(void *peb)",
+    "callbackSignature": "LRESULT CALLBACK(HWND, UINT, WPARAM, LPARAM)",
+    "usesOriginalDLLImports": true,
+    "substitutesWindowsAPIs": false
+  },
+  "success": {
+    "returnValue": 0,
+    "WindowProcessChecks": 511,
+    "WindowProcessStage": 10,
+    "WindowProcessCallbackMask": 31,
+    "WindowProcessCallbackErrors": 0,
+    "WindowProcessError": 0,
+    "WindowProcessConformanceChecks": 2047,
+    "WindowProcessConformanceStage": 12,
+    "WindowProcessLifecycleCallbackMask": 31,
+    "WindowProcessNCCreateVetoCount": 1,
+    "WindowProcessCreateVetoCount": 1,
+    "WindowProcessVetoDestroyCount": 0,
+    "WindowProcessVetoNCDestroyCount": 2,
+    "WindowProcessSelfDestroyCount": 1,
+    "WindowProcessStaleHandleChecks": 3,
+    "WindowProcessPointerChecks": 2,
+    "WindowProcessAtomicChecks": 4,
+    "WindowProcessQueueChecks": 6,
+    "WindowProcessConformanceMessages": 1,
+    "WindowProcessMessageResult": 17375808098319147845,
+    "screenDimensionsPositive": true,
+    "clientDimensionsPositive": true
+  },
+  "stages": {
+    "1": "entry and original PEB",
+    "2": "GetSystemMetrics",
+    "3": "RegisterClassW",
+    "4": "CreateWindowExW and creation callbacks",
+    "5": "SendMessageW callback",
+    "6": "GetClientRect",
+    "7": "ShowWindow, UpdateWindow and message pump",
+    "8": "DestroyWindow and destruction callbacks",
+    "9": "UnregisterClassW",
+    "10": "complete"
+  },
+  "conformanceStages": {
+    "1": "new class registration rejects the retired atom",
+    "2": "WM_NCCREATE veto sends only WM_NCDESTROY",
+    "3": "WM_CREATE veto sends only WM_NCDESTROY",
+    "4": "DestroyWindow inside WM_NCCREATE prevents further creation",
+    "5": "window handle generation and retired handle rejection",
+    "6": "64-bit nested callback result through original win32u",
+    "7": "invalid RECT destinations preserve writable boundary bytes",
+    "8": "dual GetClassInfoEx outputs commit only after complete validation",
+    "9": "invalid message dispatch destination does not invoke WNDPROC",
+    "10": "filtered queue peeks, invalid output and dispatch preserve ownership",
+    "11": "free guarded memory, destroy replacement, unregister class",
+    "12": "complete"
+  },
+  "conformanceFailureEncoding": "WindowProcessErrorStage = 100 + WindowProcessConformanceStage",
+  "geometryQualification": {
+    "headless": true,
+    "actualDisplay": false,
+    "gdiPainting": false,
+    "desktopComposition": false,
+    "input": false,
+    "crossThreadSend": false
+  },
+  "gdiDiagnostic": {
+    "executable": "window-gdi.exe",
+    "entryPoint": "WindowProcessGdiMain",
+    "diagnosticOnly": true,
+    "qualified": false,
+    "successClaim": false,
+    "calls": [
+      "GetDC",
+      "PatBlt",
+      "ReleaseDC"
+    ],
+    "stages": {
+      "1": "entry and registration",
+      "2": "create window",
+      "3": "GetDC",
+      "4": "PatBlt",
+      "5": "ReleaseDC",
+      "6": "unqualified: no displayed pixel witness"
+    },
+    "missingBackendMustRemainVisible": true
+  },
+  "physicalIPhoneTested": false,
+  "windowsExecuted": false,
+  "gtaVTested": false
+}

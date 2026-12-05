@@ -1,0 +1,64 @@
+{
+  "status": "COMPILED_NOT_LINKED",
+  "checkedAtUTC": "2026-10-03T16:31:20.379365+00:00",
+  "scope": "UIKit/Metal-layer/controller bridges; no display/input execution yet",
+  "patchSHA256": "b16f1858a4ca11a64b536edbd770c84c67d2c53994d86520b7d0bb70e5549150",
+  "compilerErrorsSuppressed": false,
+  "deployed": false,
+  "executed": false,
+  "sources": [
+    {
+      "source": "ThirdParty/downloads/madeira/app/Madeira/Winios/Winios.m",
+      "sourceSHA256": "04bad08088ba2c9f30467cc4c2ad248fa44e454171e0cc498e5555614e0e2ae2",
+      "object": "ThirdParty/build/wine-ios-uikit/Winios.o",
+      "compiled": true,
+      "objectSHA256": "991a20d85792e5f83643383716ccb7fcb8c3bda4085df7468c926aca87c9a308",
+      "dependencies": {
+        "ThirdParty/downloads/madeira/app/Madeira/Winios/Winios.m": "04bad08088ba2c9f30467cc4c2ad248fa44e454171e0cc498e5555614e0e2ae2",
+        "ThirdParty/Compat/WineIOSInputWake.h": "9b7ee58c7c56b63bf9cf92a27c9cc2935209b5541030bdf8aae823be00a92a5c",
+        "ThirdParty/Compat/WineIOSPresentation.h": "c7c1181a4f89a2d9eca5359e22181261e314abd2c5fc4a790bc537cc8304e070"
+      },
+      "log": "ThirdParty/build/wine-ios-uikit/Winios.log",
+      "errors": []
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/app/Madeira/Winios/WiniosGamepad.c",
+      "sourceSHA256": "dce042c25dfe9530f9575053c7a1d9d1fbcfe893ca84b8a76adbc0c4eda5200c",
+      "object": "ThirdParty/build/wine-ios-uikit/WiniosGamepad.o",
+      "compiled": true,
+      "objectSHA256": "5e08c72ba9abfccf4a26ca758fae9c08a5ad4016f9e56526eb049c77d14f728e",
+      "dependencies": {
+        "ThirdParty/downloads/madeira/app/Madeira/Winios/WiniosGamepad.c": "dce042c25dfe9530f9575053c7a1d9d1fbcfe893ca84b8a76adbc0c4eda5200c",
+        "ThirdParty/downloads/madeira/app/Madeira/Winios/WiniosGamepad.h": "df095974b73bd60f3b21cafea09252f8242da24f0cf374b1936c683c07184ea6"
+      },
+      "log": "ThirdParty/build/wine-ios-uikit/WiniosGamepad.log",
+      "errors": []
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/app/Madeira/IOSDisplayShim.m",
+      "sourceSHA256": "267e0501eab4ed5ab5c385076513ee697d77c6b4ce889f2eef963797ef36fbd2",
+      "object": "ThirdParty/build/wine-ios-uikit/IOSDisplayShim.o",
+      "compiled": true,
+      "objectSHA256": "389f9d344277c8b7f1789f1da0d607c01ac160017b143fa8cf7bef75121a1757",
+      "dependencies": {
+        "ThirdParty/downloads/madeira/app/Madeira/IOSDisplayShim.m": "267e0501eab4ed5ab5c385076513ee697d77c6b4ce889f2eef963797ef36fbd2",
+        "ThirdParty/downloads/madeira/app/Madeira/IOSDisplayShim.h": "bc201615f9f858f8085acae1aa48034804ce6a706896a101a1c209bc3647f1f4"
+      },
+      "log": "ThirdParty/build/wine-ios-uikit/IOSDisplayShim.log",
+      "errors": []
+    },
+    {
+      "source": "ThirdParty/Compat/WineIOSRenderGate.m",
+      "sourceSHA256": "06bbdd477e24c86eb804d47d7713d26012bf7e6cb3d37d797d6e8a6014c1aa65",
+      "object": "ThirdParty/build/wine-ios-uikit/WineIOSRenderGate.o",
+      "compiled": true,
+      "objectSHA256": "281a66fef38790ee8c0378186a163a6e75dbc25d1f3b2d32ea58c1406b4bc0e5",
+      "dependencies": {
+        "ThirdParty/Compat/WineIOSRenderGate.m": "06bbdd477e24c86eb804d47d7713d26012bf7e6cb3d37d797d6e8a6014c1aa65",
+        "ThirdParty/Compat/WineIOSRenderGate.h": "b9b7b4dbb2379d28542b39f82c063d39cb2a356b115cd1629fd45991337ba2aa"
+      },
+      "log": "ThirdParty/build/wine-ios-uikit/WineIOSRenderGate.log",
+      "errors": []
+    }
+  ]
+}

@@ -36,6 +36,10 @@ private final class DecodeContext {
     let layer = AVSampleBufferDisplayLayer()
     private let id = UUID().uuidString
     private let validation: Bool
+    private let phase3 = ProcessInfo.processInfo.arguments.contains("--halo-phase3-stream")
+    private let baselineInput = ProcessInfo.processInfo.arguments.contains("--halo-baseline-input")
+    private var pacer = HaloInputPacer(), inputPolls: UInt64 = 0
+    private var inputPackets = 0, witnessChecked = 0, witnessMismatches = 0
     private var connection: NWConnection?
     private var parser = HallowStreamFramer()
     private var queuedMessages: [HallowStreamMessage] = []
@@ -139,17 +143,24 @@ private final class DecodeContext {
     private func sendInput() {
         guard !finished else { return }
         if ProcessInfo.processInfo.thermalState.rawValue >= 2 { stop("thermal-stop"); return }
-        inputSequence += 1
+        inputPolls += 1
         var axes = input
         if paused { axes = .init() }
         else if let pad = GCController.controllers().first?.extendedGamepad {
             axes = .init(x: Int(pad.leftThumbstick.xAxis.value * 1000), y: -Int(pad.leftThumbstick.yAxis.value * 1000))
         } else if validation {
-            axes = .init(x: inputSequence % 180 < 90 ? 900 : -900, y: inputSequence % 240 < 120 ? 700 : -700)
+            if phase3 {
+                let t = ProcessInfo.processInfo.systemUptime - started
+                axes = t < 5 || (t >= 15 && t < 20) || t >= 35 ? .init() : .init(x: t < 20 ? 900 : -900, y: t < 25 ? 700 : -700)
+            } else { axes = .init(x: inputPolls % 180 < 90 ? 900 : -900, y: inputPolls % 240 < 120 ? 700 : -700) }
         }
-        var message = HallowStreamMessage(kind: .input)
-        message.sequence = inputSequence; message.sentAt = ProcessInfo.processInfo.systemUptime; message.x = axes.x; message.y = axes.y
-        send(message)
+        let now = ProcessInfo.processInfo.systemUptime
+        if !phase3 || baselineInput || pacer.shouldSend(x: axes.x, y: axes.y, now: now) {
+            inputSequence += 1; inputPackets += 1
+            var message = HallowStreamMessage(kind: .input)
+            message.sequence = inputSequence; message.sentAt = now; message.x = axes.x; message.y = axes.y
+            send(message)
+        }
         let elapsed = ProcessInfo.processInfo.systemUptime - started
         if elapsed - lastReport >= 2 {
             samples.append(["seconds": elapsed, "footprintBytes": HostMetrics.sample().physicalFootprintBytes ?? 0,
@@ -250,6 +261,22 @@ private final class DecodeContext {
         pendingDecodes = max(0, pendingDecodes - 1)
         guard status == noErr, let pixel else { rejected += 1; failureCode = status; failureStage = "hardware-decode-callback"; stop("decode-failed"); return }
         decodedFrames += 1
+        if phase3 {
+            var stamp: HaloPixelWitness.Stamp?
+            if CVPixelBufferGetPlaneCount(pixel) > 0, CVPixelBufferLockBaseAddress(pixel, .readOnly) == kCVReturnSuccess {
+                if let base = CVPixelBufferGetBaseAddressOfPlane(pixel, 0) {
+                    let stride = CVPixelBufferGetBytesPerRowOfPlane(pixel, 0)
+                    stamp = HaloPixelWitness.decode(width: CVPixelBufferGetWidthOfPlane(pixel, 0), height: CVPixelBufferGetHeightOfPlane(pixel, 0)) {
+                        x,y in base.load(fromByteOffset: y*stride+x, as: UInt8.self)
+                    }
+                }
+                CVPixelBufferUnlockBaseAddress(pixel, .readOnly)
+            }
+            witnessChecked += 1
+            if stamp?.frame != UInt16(truncatingIfNeeded: message.sequence) || stamp?.input != UInt16(truncatingIfNeeded: message.inputSequence) {
+                witnessMismatches += 1; stop("pixel-witness-mismatch"); return
+            }
+        }
         let now = ProcessInfo.processInfo.systemUptime
         if firstDecode == nil { firstDecode = now; self.status = "Receiving game video · hardware decode" }
         if message.inputSequence > lastAck, message.sentAt > 0, now >= message.sentAt, now - message.sentAt < 10 {
@@ -313,6 +340,9 @@ private final class DecodeContext {
             "decodedFrames": decodedFrames, "enqueuedDisplayFrames": enqueued, "displayLayerReady": layer.isReadyForDisplay,
             "rendererFailed": layer.sampleBufferRenderer.status == .failed, "bytesReceived": bytesReceived,
             "touchEvents": touchEvents, "scriptedInput": validation, "sentInputMessages": inputSequence, "lastAcknowledgedInput": lastAck,
+            "phase3Experiments": phase3, "inputCoalescing": phase3 && !baselineInput,
+            "inputPolls": inputPolls, "inputPackets": inputPackets, "inputSuppressed": pacer.suppressed,
+            "pixelWitnessChecked": witnessChecked, "pixelWitnessMismatches": witnessMismatches,
             "networkInterface": networkInterface, "decodeFailures": rejected,
             "networkPathStatus": networkPathStatus, "networkPathReason": networkPathReason, "connectionError": connectionError,
             "failureStage": failureStage, "failureCode": failureCode, "pendingDecodes": pendingDecodes,

@@ -1,0 +1,74 @@
+{
+  "architecture": "arm64",
+  "debuggerAttached": true,
+  "events": [
+    {
+      "errorNumber": 0,
+      "stage": "fexAliasPending",
+      "time": "2026-09-29T05:16:04Z",
+      "value": 0
+    },
+    {
+      "errorNumber": 0,
+      "stage": "fexContextPending",
+      "time": "2026-09-29T05:16:04Z",
+      "value": 0
+    },
+    {
+      "errorNumber": 0,
+      "stage": "fexInitPending",
+      "time": "2026-09-29T05:16:04Z",
+      "value": 0
+    },
+    {
+      "errorNumber": 0,
+      "stage": "fexThreadPending",
+      "time": "2026-09-29T05:16:04Z",
+      "value": 0
+    },
+    {
+      "errorNumber": 0,
+      "stage": "fexExecutionPending",
+      "time": "2026-09-29T05:16:04Z",
+      "value": 42
+    },
+    {
+      "errorNumber": 0,
+      "stage": "fexGuestReturned",
+      "time": "2026-09-29T05:16:04Z",
+      "value": 42
+    },
+    {
+      "errorNumber": 0,
+      "stage": "fexThreadPending",
+      "time": "2026-09-29T05:16:04Z",
+      "value": 1
+    },
+    {
+      "errorNumber": 0,
+      "stage": "fexExecutionPending",
+      "time": "2026-09-29T05:16:04Z",
+      "value": 43
+    },
+    {
+      "errorNumber": 0,
+      "stage": "fexGuestReturned",
+      "time": "2026-09-29T05:16:04Z",
+      "value": 43
+    },
+    {
+      "errorNumber": 0,
+      "stage": "fexAliasReleased",
+      "time": "2026-09-29T05:16:04Z",
+      "value": 16793600
+    }
+  ],
+  "hardwareModel": "iPhone18,2",
+  "method": "Pinned native FEX translates two original x86-64 arithmetic blocks into a debugger-prepared 32 MiB RX pool with public RW alias. mov/add/hlt; expected RAX 42 and 43. No Windows APIs, graphics or game code.",
+  "osVersion": "Version 27.0 (Build 24A437)",
+  "pageBytes": 16384,
+  "runID": "B90FF6A5-3A99-475F-B25E-826E3ACD7141",
+  "schemaVersion": 1,
+  "scope": "PHYSICAL IPHONE TEST",
+  "status": "PASS \u2014 FEX x86-64 arithmetic only"
+}

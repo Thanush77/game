@@ -1,0 +1,12 @@
+{
+  "scope": "MAC TEST and compile checks; physical iPhone not tested",
+  "unitTests": {
+    "count": 22,
+    "failures": 0
+  },
+  "simulatorBuildPassed": true,
+  "unsignedIOSBuildPassed": true,
+  "physicalIPhoneTested": false,
+  "gtaVBooted": false,
+  "gtaVGameplayObserved": false
+}

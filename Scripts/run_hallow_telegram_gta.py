@@ -131,7 +131,8 @@ async def execute_job(args, report, *, gateway_factory=TelethonGateway):
             command = [sys.executable, str(REPO / "Scripts" / "run_hallow_gta_worker.py"),
                        "--target", str(args.target.resolve()), "--target-sha256", args.target_sha256,
                        "--game-root", str(root.resolve()), "--output", str(args.output.resolve() / "launch"),
-                       "--run", "--seconds", str(args.seconds)]
+                       "--run", "--seconds", str(args.seconds), "--target-fps", str(args.target_fps),
+                       "--startup-timeout", str(args.startup_timeout)]
             if args.wine:
                 command.extend(["--wine", str(args.wine.resolve())])
             if args.presentmon:
@@ -149,6 +150,10 @@ async def execute_job(args, report, *, gateway_factory=TelethonGateway):
                 raise JobBlocked("WORKER_ACCEPTANCE_RECEIPT_REQUIRED")
             launch = json.loads(receipt.read_text())
             report["gameLaunchAttempted"] = launch["gameLaunchAttempted"]
+            report["gameProcessObserved"] = launch.get("gameProcessObserved", False)
+            for field in ("gameProcess", "startupWaitSeconds", "presentationMetrics", "gameLeftRunning", "launcherLeftRunning"):
+                if field in launch:
+                    report[field] = launch[field]
             report["launchStatus"] = launch["status"]
             report["status"] = ("GTA_WORKER_JOB_LAUNCH_RECORDED_GAMEPLAY_UNVERIFIED" if code == 0
                                 else "GTA_WORKER_ACCEPTANCE_DID_NOT_PASS")
@@ -170,6 +175,8 @@ def parser():
     p.add_argument("--wine", type=Path)
     p.add_argument("--presentmon", type=Path)
     p.add_argument("--seconds", type=int, choices=range(30, 121), default=60)
+    p.add_argument("--startup-timeout", type=int, choices=range(1, 901), default=180)
+    p.add_argument("--target-fps", type=int, choices=[30, 60, 90, 120], default=120)
     p.add_argument("--restore-timeout", type=int, choices=range(60, 86401), default=7200)
     return p
 
@@ -185,6 +192,7 @@ def main():
         "hostPlatform": platform.system(), "hostArchitecture": platform.machine(),
         "status": "INCOMPLETE", "blockers": [], "telegramConnectionAttempted": False,
         "preparationStarted": False, "workerPrepared": False, "gameLaunchAttempted": False,
+        "gameProcessObserved": False, "startupTimeoutSeconds": args.startup_timeout,
         "gtaGameplay": False, "telegramWorkerIdentityVerified": False,
         "cocoonWorkerIdentityVerified": False,
         "phoneGameExecution": False, "phoneGameInstallation": False, "resourceProvisioningAttempted": False,

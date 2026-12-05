@@ -1,0 +1,5 @@
+EXPORTS
+    UpperEntry @1
+    UpperCompute @2
+    UpperRecord @3 DATA
+    UpperTail @4

@@ -1,0 +1,1 @@
+{"scope":"MAC TEST","architecture":"x86-64","api":"mmap RW; mprotect RX","errno":0,"executed":true,"result":42,"iPhoneTested":false}

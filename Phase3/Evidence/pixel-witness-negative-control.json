@@ -1,0 +1,6 @@
+{
+  "expectedFault": "one incorrect frame header",
+  "injected": true,
+  "controlPassed": true,
+  "environment": "Mac loopback TLS with real H264 pixels"
+}

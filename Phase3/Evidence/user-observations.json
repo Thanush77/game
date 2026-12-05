@@ -1,0 +1,9 @@
+{
+  "source": "user reply during the fresh Phase3 manual device test",
+  "movement": true,
+  "sound": true,
+  "pauseResume": true,
+  "exit": true,
+  "verbatim": "Yes—all worked",
+  "automatedTouchInjection": false
+}

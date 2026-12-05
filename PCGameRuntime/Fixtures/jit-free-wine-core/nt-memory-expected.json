@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "sha256": {
+    "nt-memory-main.exe": "6d32e41a765f7f55c483aa93c01eaaddd6d5423da8127766f12738189dbdfcda"
+  },
+  "ntSyscalls": 7,
+  "ntUnimplementedCalls": 1,
+  "counterCalls": 1,
+  "systemTimeCalls": 1,
+  "memoryAllocations": 1,
+  "memoryReleases": 1,
+  "returnValue": 0,
+  "guestFunctionReturn": 42,
+  "peakGuestReservedBytes": 8192,
+  "scope": "Real Wine NT memory exports plus original clock/unsupported NT ABI fixtures only",
+  "fullWindowsProcessTested": false,
+  "gtaVTested": false
+}

@@ -8,7 +8,7 @@ import json
 from aiohttp import web
 
 from .hosts import HostPool
-from .manifest import ManifestError, parse
+from .manifest import ManifestError, SHA256_RE, parse
 from .preparation import Preparer, missing_parts
 from .sessions import SessionError, SessionManager
 from .store import Store
@@ -55,6 +55,7 @@ def build_app(store: Store, pool: HostPool, preparer: Preparer, sessions: Sessio
                   "detail": cached.detail, "bytes_done": cached.bytes_done, "bytes_total": cached.bytes_total}
                  for cached in store.host_games(user=user) if cached.game == game]
         return {"game": game, "digest": manifest.digest, "bytes": manifest.total,
+                "source_sha256": store.upload_source(user, game),
                 "parts_missing": missing, "hosts": hosts,
                 "ready": any(h["state"] == "ready" for h in hosts)}
 
@@ -80,12 +81,47 @@ def build_app(store: Store, pool: HostPool, preparer: Preparer, sessions: Sessio
             "profiles": sorted(sessions.profiles), "iphone_game_execution": False,
             "readiness_scope": "Configured profiles/workers only; actual title/hardware/client qualification is separate"})
 
+    @routes.get("/v1/library")
+    async def library(request: web.Request):
+        user = request[USER]
+        games = []
+        for game in store.games(user):
+            status = game_status(user, game)
+            profile = sessions.profiles.get(game)
+            games.append({"game": game, "title": profile.title if profile else game,
+                          "supported": profile is not None, "ready": status["ready"],
+                          "parts_missing": len(status["parts_missing"])})
+        # Configuration/readiness is not a per-title FPS/thermal qualification.
+        return web.json_response({"user": user, "configured_workers": len(pool.hosts), "games": games})
+
     @routes.put("/v1/games/{game}/manifest")
     async def put_manifest(request: web.Request):
         manifest = parse(await body(request))
         if manifest.game != request.match_info["game"]:
             raise ManifestError("manifest is for a different game")
-        store.put_manifest(request[USER], manifest)
+        user = request[USER]
+        previous = store.manifest(user, manifest.game)
+        if previous and previous.digest != manifest.digest:
+            active = sessions.active_for(user)
+            if (active and active.game == manifest.game) or any(
+                    preparer.running(host, user, manifest.game) for host in pool.hosts):
+                return _error(409, "game_busy", "wait for game preparation or play to finish")
+            if store.upload_source(user, manifest.game):
+                return _error(409, "upload_conflict", "this game is bound to another upload inventory")
+        store.put_manifest(user, manifest)
+        return web.json_response(game_status(user, manifest.game))
+
+    @routes.post("/v1/games/{game}/handoff")
+    async def handoff(request: web.Request):
+        data = await body(request)
+        source = data.get("source_sha256")
+        if not isinstance(source, str) or SHA256_RE.fullmatch(source) is None:
+            raise ManifestError("invalid upload source fingerprint")
+        manifest = parse(data.get("manifest"))
+        if manifest.game != request.match_info["game"]:
+            raise ManifestError("manifest is for a different game")
+        if not store.register_upload(request[USER], manifest, source):
+            return _error(409, "upload_conflict", "an existing game must keep its original upload inventory")
         return web.json_response(game_status(request[USER], manifest.game))
 
     @routes.get("/v1/games/{game}")

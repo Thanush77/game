@@ -1,0 +1,204 @@
+{
+  "scope": "Ordinary Win64 window + D3D11 swap chain presenting visible frames, plus ID3D11Fence events through the DXMT shared-event listener thread; original Wine/DXMT; no GTA",
+  "sourceSHA256": "377bb2fe2909bbadd756932013f0fe5855fcb70fbe0a79a82a2430092b12b43d",
+  "scriptSHA256": "f0e4d1e93efce07c17e32ad2e2e574c9ec5c8c2317f53672896febbbc1d60b65",
+  "compilerSHA256": "c9b86311ade81d53235c93fafabdf98328d094de344ea9a9038e0dab6695ee9f",
+  "closureFolder": "PCGameRuntime/Fixtures/jit-free-wine-d3d",
+  "closureExpectedSHA256": "ed8260823bd525b12746eb9237b2cf9598a736de8d27d5c16d0a41a691945f0c",
+  "sha256": {
+    "present-main.exe": "a6fdaf45addd67c9980637070ff4638a6142d75a5bc72a8b3bf8b441c9234fa0",
+    "apiset.bin": "bb69d005b4f071f78fe70e218591f8682ba4ea7ee659b1d3bf69acebdaf877b9",
+    "WINE-COPYING.LIB": "e237fa56668030e928551ddd60f05df5fe957f75eab874bbd017e085ed722e7c",
+    "DXMT-COPYING.GPL-3.0": "e6037104443f9a7829b2aa7c5370d0789a7bda3ca65a0b904cdc0c2e285d9195",
+    "windows/system32/advapi32.dll": "0cf25436a55f37bd6253ab1cc6ca5df532fae462bc392024ac8fa97a1ead4045",
+    "windows/system32/d3d11.dll": "9ce817e8c7a2ccb5ffc38e1682c676522c8de3681895696419ec581262430ac1",
+    "windows/system32/dxgi.dll": "0a2cb7b46f69c3c845bd0d2e84b8a48fb634b3c1010014f3b52034ddfb9b4654",
+    "windows/system32/gdi32.dll": "26ff29c6ed3481edf6d1ec4b9ed00366926dc0d716c0b262a5691607179fa26c",
+    "windows/system32/imm32.dll": "11c42ef7026b1e4b8a3f4313d30d5237f1550c74bba5152747ebfa39b9a5c625",
+    "windows/system32/kernel32.dll": "9945c365c703447cc283dc35afe9ae16bec80d67862f1368c984282e664519b5",
+    "windows/system32/kernelbase.dll": "acb4bdc3f3c66c1649499d266aab0999feb90c19bc0b828287815d5bceebc129",
+    "windows/system32/msvcrt.dll": "14557cf529c85de0833df6fac048a6824ae1d07fb2108f70f34ec4c525244eae",
+    "windows/system32/ntdll.dll": "2d80f89a1847ec0e12a5af63ba1129ead52e873c236d9f4c76259ec99a341e9b",
+    "windows/system32/sechost.dll": "5375e281215f7b81cfc793e6d8f920b354f790c9b363a89e29e359b580810f05",
+    "windows/system32/ucrtbase.dll": "045b3fb34e8293e40b9dc7dcd48c39cfebfb52345c0bb98239085fa97598aa52",
+    "windows/system32/user32.dll": "16f4fab364480fb43575a345bc9457ba84307ddc289482241e89f26d87dd1470",
+    "windows/system32/win32u.dll": "9bf8766f683ed0740befb9631862f6ac53fa042cd3c47c439555458351d42d6c",
+    "windows/system32/winemetal.dll": "9744d332044819b962391bf5d9287b433266173f68af6dedbf2b686bd1815cd4"
+  },
+  "shaderProvenance": "Wine dlls/d3d11/tests/d3d11.c (LGPL-2.1-or-later): default_vs_code, ps_color_code, test_texture ps_code; unchanged bytes, DXBC checksums valid",
+  "entryPoint": "PresentProcessMain",
+  "diagnosticOnly": true,
+  "executed": false,
+  "physicalIPhoneTested": false,
+  "gtaVTested": false,
+  "stages": {
+    "1": "RegisterClassExW",
+    "2": "CreateWindowExW 640x480 client, shown, first message pump",
+    "3": "Load original dxgi.dll + CreateDXGIFactory1 export",
+    "4": "Load original d3d11.dll + D3D11CreateDevice export",
+    "5": "CreateDXGIFactory1",
+    "6": "EnumAdapters1(0) + GetDesc1 (failure falls back to the default adapter)",
+    "7": "D3D11CreateDevice, levels 11_0/10_1/10_0",
+    "8": "IDXGIFactory1::CreateSwapChain on the HWND (640x480 RGBA8, 2 buffers, FLIP_DISCARD)",
+    "9": "GetBuffer(0) + CreateRenderTargetView",
+    "10": "Staging texture for readback",
+    "11": "Geometry: VS + input layout + immutable vertex buffer",
+    "12": "Colour: PS + dynamic constant buffer",
+    "13": "Texture: PS + immutable 4x4 texture + SRV + point/clamp sampler",
+    "14": "Rasterizer state",
+    "15": "First frame encoded (clear + both draws)",
+    "16": "First-frame readback matches all probes",
+    "17": "First Present(1,0) succeeded",
+    "18": "Every Present succeeded",
+    "19": "Last-frame readback matches all probes",
+    "20": "ID3D11Device5/ID3D11DeviceContext4 + CreateFence + 3 events (runs after device creation even if swap chain/RTV failed)",
+    "21": "Fence events set via DXMT listener thread: value already reached, signal-then-register, register-then-signal (no early set)",
+    "22": "Cleanup: device refcount 0 (command queue destroyed, listener thread joined) and DestroyWindow succeeded"
+  },
+  "exports": {
+    "progress": [
+      "PresentProcessStage",
+      "PresentProcessChecks",
+      "PresentProcessFailedStage",
+      "PresentProcessHRESULT",
+      "PresentProcessError"
+    ],
+    "perPathHRESULT": [
+      "PresentProcessGeometryHRESULT",
+      "PresentProcessColourHRESULT",
+      "PresentProcessTextureHRESULT",
+      "PresentProcessReadbackHRESULT",
+      "PresentProcessFirstPresentHRESULT",
+      "PresentProcessLastNonOkPresentHRESULT"
+    ],
+    "device": [
+      "PresentProcessAdapterFallback",
+      "PresentProcessFeatureLevel",
+      "PresentProcessAdapterVendor",
+      "PresentProcessAdapterDevice",
+      "PresentProcessAdapterVideoMemory",
+      "PresentProcessHwnd",
+      "PresentProcessClientWidth",
+      "PresentProcessClientHeight"
+    ],
+    "frames": [
+      "PresentProcessFrameTarget (input, default 120, minimum 2)",
+      "PresentProcessFramesPresented",
+      "PresentProcessPresentFailures",
+      "PresentProcessColourMapFailures",
+      "PresentProcessMessages"
+    ],
+    "pixels": [
+      "PresentProcessPixels[2][6] (DWORD R|G<<8|B<<16|A<<24; [0]=first frame, [1]=last)",
+      "PresentProcessPixelMismatch[2] (bit per probe; 0xffffffff = Map failed)"
+    ],
+    "timing": [
+      "PresentProcessStartupMicroseconds",
+      "PresentProcessLoopMicroseconds",
+      "PresentProcessMinPresentMicroseconds",
+      "PresentProcessMaxPresentMicroseconds"
+    ],
+    "fence": [
+      "PresentProcessFenceHRESULT",
+      "PresentProcessFenceWait[3] (WaitForSingleObject result; 0xfffffffe = not run)",
+      "PresentProcessFenceEarlyWait (must be 0x102 WAIT_TIMEOUT)",
+      "PresentProcessFenceWaitMicroseconds[3]",
+      "PresentProcessFenceCompletedValue (>= 2)"
+    ],
+    "cleanup": [
+      "PresentProcessDeviceReferencesLeft",
+      "PresentProcessCleanupStep (1 started, 2 children released, 3 swap chain released, 4 final device release called, 5 device released, 6 window destroyed, 7 libraries freed; stuck at 4 = queue/listener join hang)"
+    ]
+  },
+  "probes": [
+    {
+      "x": 320,
+      "y": 60,
+      "path": "clear"
+    },
+    {
+      "x": 160,
+      "y": 300,
+      "path": "colour"
+    },
+    {
+      "x": 400,
+      "y": 200,
+      "path": "texture",
+      "texel": [
+        2,
+        1
+      ]
+    },
+    {
+      "x": 400,
+      "y": 300,
+      "path": "texture",
+      "texel": [
+        2,
+        2
+      ]
+    },
+    {
+      "x": 400,
+      "y": 420,
+      "path": "texture",
+      "texel": [
+        2,
+        3
+      ]
+    },
+    {
+      "x": 600,
+      "y": 140,
+      "path": "texture",
+      "texel": [
+        3,
+        1
+      ]
+    }
+  ],
+  "expectedPixels": {
+    "firstFrame": [
+      "0xffff0000",
+      "0xff00ff00",
+      "0xff00ffff",
+      "0xffff00ff",
+      "0xffffffff",
+      "0x00000000"
+    ],
+    "lastFrame": [
+      "0xffffff00",
+      "0xff0000ff",
+      "0xff00ffff",
+      "0xffff00ff",
+      "0xffffffff",
+      "0x00000000"
+    ]
+  },
+  "isolation": {
+    "clearPresent": "Runs whenever stages 1-9 pass, even if geometry/colour/texture fail",
+    "textureVsColour": "Texture path depends only on geometry, not on the colour path",
+    "visibleMotion": "Clear band and colour quad sweep once a second between the verified frames",
+    "vsyncHint": "Average Present interval near 16.7 ms suggests real display pacing; near 0 suggests no-op presentation"
+  },
+  "success": {
+    "returnValue": 0,
+    "PresentProcessChecks": 8388606,
+    "PresentProcessStage": 22,
+    "PresentProcessFenceWait": [
+      0,
+      0,
+      0
+    ],
+    "PresentProcessFenceEarlyWait": 258,
+    "PresentProcessCleanupStep": 7,
+    "PresentProcessFailedStage": 0,
+    "PresentProcessPresentFailures": 0,
+    "PresentProcessPixelMismatch": [
+      0,
+      0
+    ],
+    "PresentProcessDeviceReferencesLeft": 0
+  }
+}

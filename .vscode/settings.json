@@ -1,0 +1,49 @@
+{
+  // This workspace is ~97 GB / ~393k files, almost all of it under Reports/local/
+  // and ThirdParty/ (both gitignored build + evidence output). Watching, searching
+  // and indexing those starves the 2-core/8 GB machine and makes the extension host
+  // unresponsive, which trips Codex's 30s webview-ready watchdog.
+  "files.watcherExclude": {
+    "**/.git/objects/**": true,
+    "**/.git/subtree-cache/**": true,
+    "**/Reports/local/**": true,
+    "**/Reports/local-*.log": true,
+    "**/ThirdParty/**": true,
+    "**/Phase3/build/**": true,
+    "**/build/**": true,
+    "**/.build/**": true,
+    "**/DerivedData/**": true,
+    "**/node_modules/**": true,
+    "**/__pycache__/**": true
+  },
+  "search.exclude": {
+    "**/Reports/local/**": true,
+    "**/ThirdParty/**": true,
+    "**/build/**": true,
+    "**/DerivedData/**": true,
+    "**/node_modules/**": true,
+    "**/__pycache__/**": true
+  },
+  "search.followSymlinks": false,
+  "search.useIgnoreFiles": true,
+
+  // Keep the C/C++ and Python language servers off the same trees.
+  "C_Cpp.files.exclude": {
+    "**/Reports/local/**": true,
+    "**/ThirdParty/**": true,
+    "**/build/**": true,
+    "**/DerivedData/**": true
+  },
+  "C_Cpp.intelliSenseEngineFallback": "enabled",
+  "python.analysis.exclude": [
+    "**/Reports/local/**",
+    "**/ThirdParty/**",
+    "**/build/**"
+  ],
+
+  // Cheaper editor on a dual-core machine.
+  "git.autorefresh": false,
+  "git.autofetch": false,
+  "typescript.disableAutomaticTypeAcquisition": true,
+  "extensions.autoUpdate": false
+}

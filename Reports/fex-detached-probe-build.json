@@ -1,0 +1,35 @@
+{
+  "checkedAtUTC": "2026-09-29T05:47:15.589423+00:00",
+  "scope": "Physical FEX arithmetic after debugger detach; research probe only",
+  "result": "SIGNED_BUILT_INSTALLED",
+  "physicalExecution": "PASS: FEX returned 42 and 43 after debugger detach",
+  "fexCommit": "0f8edf8f6383ae8085e0ffac511c789cdae97514",
+  "files": [
+    {
+      "path": "RuntimeDeviceProbe/FEXProbe.cpp",
+      "bytes": 10927,
+      "sha256": "2b5e09305366be6350c93962e0370049395cd100a9e36ff64bb05c0d1c81c5f6"
+    },
+    {
+      "path": "RuntimeDeviceProbe/RuntimeDeviceProbeApp.swift",
+      "bytes": 11209,
+      "sha256": "ae461b4aa33e62557ff956c3d29bea53ede298cecb535de888e7ecb60efa204f"
+    },
+    {
+      "path": "RuntimeDeviceProbe/ExecutionProbe.h",
+      "bytes": 1341,
+      "sha256": "4ebc5f2bd501585150e010e58766bd698a5fbdcf0340a96462149306f0e12f61"
+    },
+    {
+      "path": "ThirdParty/build/fex-probe-ios/libFEXProbe.a",
+      "bytes": 4500936,
+      "sha256": "7d9c122b73dc5a4c1998e5b53c2b7b14f339f376efc994b5378afee19d28a31f"
+    },
+    {
+      "path": "DerivedData/Build/Products/Debug-iphoneos/RuntimeDeviceProbe.app/RuntimeDeviceProbe.debug.dylib",
+      "bytes": 5306832,
+      "sha256": "45cb6b3ac6971cb2def2e9613b2f8a32effae5793cb685b505d9d81096998675"
+    }
+  ],
+  "physicalReport": "Reports/probe-iphone-fex-detached.json"
+}

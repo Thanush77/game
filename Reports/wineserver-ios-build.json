@@ -1,0 +1,451 @@
+{
+  "checkedAtUTC": "2026-10-02T11:14:04.602541+00:00",
+  "status": "ARCHIVE_BUILT_NOT_LINKED",
+  "scope": "Native iOS wineserver source build; no app linkage/execution",
+  "sourceCommit": "723d1bf5132768276cea9bc35ab59c83557bb5fb",
+  "candidateCommit": "8c050d03f4d89096e1e2e2c8bb44479fffd86619",
+  "reusedConfig": "Generated Darwin config; not a validated iOS feature configuration",
+  "configSHA256": "00250399ca6db3c2cd1b023a824c1765a73b9834f318506e662b4b13eb1393e5",
+  "usedPrebuiltBaseArchive": false,
+  "patchSHA256": "de9d805861e1026788177cd0d63caabdbcd5028e91151bc5e30cd5ec3f6aa2dc",
+  "contextAddressAdapterSHA256": "080793ee1fc70082b2d5cc3394c24bba4ac6aaa1a3359f6f4ea7b7bd6dab1c0b",
+  "compilerErrorsSuppressed": false,
+  "deployed": false,
+  "executed": false,
+  "sources": [
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/async.c",
+      "sourceSHA256": "9df6dceb7901e31ebe97beb4f4a983b3c28180e0a22b38e5700baf5b22044729",
+      "object": "ThirdParty/build/wineserver-ios/async.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/async.log",
+      "objectSHA256": "bfbbb28e446d9f2081d0c96c94e56bb8bc408c57864d1dd3fa815b63b59f0e2b"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/atom.c",
+      "sourceSHA256": "88964bde2485ca18a4427203087b01bd72bd6c6f0dbad895874e10837e4f6c86",
+      "object": "ThirdParty/build/wineserver-ios/atom.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/atom.log",
+      "objectSHA256": "199f348de3a90918fd52fbfeb064f09f54d855e06afec2e98c080094d564ff2f"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/change.c",
+      "sourceSHA256": "61c7f8854f1f20cccef4d00d49d87d237cee31d0ce46d9460dc7702d69b984ad",
+      "object": "ThirdParty/build/wineserver-ios/change.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/change.log",
+      "objectSHA256": "d8adc96a871060069cd458ba2ed35b4445bfd2bd4e2ff119f6b3d3a1b2e575ae"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/class.c",
+      "sourceSHA256": "fe18356ecd65c5542775874aa404aa2087764e715293d6c88f586c7383e5b6bf",
+      "object": "ThirdParty/build/wineserver-ios/class.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/class.log",
+      "objectSHA256": "cba06caf2c60abc9033f8dd9290c97ac56306cba99b84ef21aeb48ed1a86711c"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/clipboard.c",
+      "sourceSHA256": "0151347c83a4a9debfcc6d06d18c5846c832ee7ad0a7316f842aa324fa543b8c",
+      "object": "ThirdParty/build/wineserver-ios/clipboard.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/clipboard.log",
+      "objectSHA256": "d60415ed0ff9c65046a19027004478357a3eea8eaf44c55446ffebeb558ac9f9"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/completion.c",
+      "sourceSHA256": "43106f9518a22299aeac6fdc9d1f10bc3e5839471a456d18cc0939a34426930b",
+      "object": "ThirdParty/build/wineserver-ios/completion.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/completion.log",
+      "objectSHA256": "43d031cac00be8d856a0dd8708b65d5f26091171e74179470a3f59376daaaccf"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/console.c",
+      "sourceSHA256": "415836d828e507cf98ffd3d09796436532da21dee3491fb4dd6335f57c152718",
+      "object": "ThirdParty/build/wineserver-ios/console.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/console.log",
+      "objectSHA256": "dc7643df5da729eddd1fc28cb55daf9a7cdd858a892f7c3c2d949c16bdff4a43"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/d3dkmt.c",
+      "sourceSHA256": "8b4d2ce3d4d1c74be98fa6ff105983b4433048f3b0d487e648cdfb0fa35748f8",
+      "object": "ThirdParty/build/wineserver-ios/d3dkmt.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/d3dkmt.log",
+      "objectSHA256": "077244796e5b59873ec73b8909444597755798773557db998cfdd6301392c33d"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/debugger.c",
+      "sourceSHA256": "e216fa7bb8ae97562bfc414f721087013dab2e9ac4c26bfd53d35b72f0482f72",
+      "object": "ThirdParty/build/wineserver-ios/debugger.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/debugger.log",
+      "objectSHA256": "836fd7dc0057cc5a0d330761cbed7f85f2b94d76cb2b06148d0450e9c1b60b3a"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/device.c",
+      "sourceSHA256": "8950b1239ce08f72ecbe1ac21934aba818992c6c3d3b2a436c46471b56112d26",
+      "object": "ThirdParty/build/wineserver-ios/device.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/device.log",
+      "objectSHA256": "6eb738b5c55d6fbd4ca44bc4b113f1ddb14d82125f404e4eb60211216d26c0b9"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/directory.c",
+      "sourceSHA256": "149a6af261472197f344f398f4ad125831efad44fba4a067621881a5bc4d3b4b",
+      "object": "ThirdParty/build/wineserver-ios/directory.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/directory.log",
+      "objectSHA256": "951f9178d6b98843af924c3c1b56a1e196d54a28a66d7913b6440e8a7f77a94e"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/event.c",
+      "sourceSHA256": "0a63762c4a2e0a25eb50336e947579210bb91f6f447b5e6e7318a8ece09c36f9",
+      "object": "ThirdParty/build/wineserver-ios/event.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/event.log",
+      "objectSHA256": "f92baad2c72f93b4c6a9bf3dc58846c329b35b6d8f85c088988f6076ea4268b1"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/wineserver/fd_ios.c",
+      "sourceSHA256": "738e3648f505988ed92e0911496c119190ee9661e4eee8821f68e493b3c0f52b",
+      "object": "ThirdParty/build/wineserver-ios/fd.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/fd.log",
+      "objectSHA256": "0d50e27b746df87f34bcb9e5542753514a05f3a6f21ca207d8270d9124505a7e"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/file.c",
+      "sourceSHA256": "743ef92c4d295459b545d5d18af6ec6b0c0958a9067e37846e5ae54e33e8cf02",
+      "object": "ThirdParty/build/wineserver-ios/file.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/file.log",
+      "objectSHA256": "ce71b247a33f9dcdf54853e51a358584d3435845ae92b452bf6ade9f2c712481"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/handle.c",
+      "sourceSHA256": "97edfb65ada03f0c198d109a94a759d9b58061f6ceb7328d91fbeeb5db0d7672",
+      "object": "ThirdParty/build/wineserver-ios/handle.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/handle.log",
+      "objectSHA256": "c124bfdfa46d5abd1c3e592c1218d4bf4b6f9c131ae52a478c35b3beb6edfaae"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/hook.c",
+      "sourceSHA256": "b856b75b9475c0192af97384bd6f369ce350fb988043eb3c7eb9b069f71b5389",
+      "object": "ThirdParty/build/wineserver-ios/hook.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/hook.log",
+      "objectSHA256": "6de2095f1e3439c8e1033f7e1f99a30c983e755856f11f11dd3cb9fb31caa628"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/inproc_sync.c",
+      "sourceSHA256": "489c149a64aa4cf17b360ca6729c4980f89053a0322ea363418e17113838271b",
+      "object": "ThirdParty/build/wineserver-ios/inproc_sync.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/inproc_sync.log",
+      "objectSHA256": "d750718a53a736e6e97fa69bd2c24701d017b5716c115fd8d81fddde673159b2"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/wineserver/mach_ios.c",
+      "sourceSHA256": "cabe1654c4527e2842c98f27bbb6e5982e4b1840535eb9971a3a623d9eafdfeb",
+      "object": "ThirdParty/build/wineserver-ios/mach.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/mach.log",
+      "objectSHA256": "179051f6a46e5b5a2e95d322db1803388f0e36c20bcda57a4bc728973ab76400"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/mailslot.c",
+      "sourceSHA256": "54b6a8669fb7c6381970949ee17314e36c6a8a55567435a940fb8e2823b80110",
+      "object": "ThirdParty/build/wineserver-ios/mailslot.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/mailslot.log",
+      "objectSHA256": "de13f4a690058f5728d586e96739f5c89da6a54adf8d42c2ce122eca1474af6c"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/wineserver/main_ios.c",
+      "sourceSHA256": "f2e035eee6ee21d26281967f5cb7f8c4f7d1c8a3819a7987774ad6930481ae1b",
+      "object": "ThirdParty/build/wineserver-ios/main.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/main.log",
+      "objectSHA256": "8dec07378d7039ac69e8e6789af298c6dfb65cd56c3d6dd8bc77d3ff212cd2e0"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/wineserver/mapping_ios.c",
+      "sourceSHA256": "62c8c4921e678606e44ff97501fe92c4d6dde10a01df7ea96995925178b4ddd9",
+      "object": "ThirdParty/build/wineserver-ios/mapping.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/mapping.log",
+      "objectSHA256": "76fbf0d0862e70af943397e37d5c8e312fe24bb8b3eca81a7c4b3f576a64751d"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/mutex.c",
+      "sourceSHA256": "f8361221d871f0b4743b4feae93da376319b7255eb4a00662d4692e7aa8366e5",
+      "object": "ThirdParty/build/wineserver-ios/mutex.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/mutex.log",
+      "objectSHA256": "ff782622383ed8ea34c42b2c37a6272efacb1c62f2c2425ef8108872902498cb"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/named_pipe.c",
+      "sourceSHA256": "de87bd49a32adda0a78e2370d248550e1cd9ee7eb50dddf8d1963f9955d1aa3c",
+      "object": "ThirdParty/build/wineserver-ios/named_pipe.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/named_pipe.log",
+      "objectSHA256": "10a94b36b590823cd7ba8a5699e7dd3086df5e8dafb6e95c112d26d496bf33a9"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/object.c",
+      "sourceSHA256": "6d6646f19ab921946c934d83c1d4cbeabb92ce780a5fc5caec54f1c5077fcb55",
+      "object": "ThirdParty/build/wineserver-ios/object.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/object.log",
+      "objectSHA256": "ba36e4b07a47bfeece4df3ed00123e36bce9290db1625e2e1cab7b6119d32abb"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/process.c",
+      "sourceSHA256": "0af73afd24349320f0657b87018c92a60f07e117cdc4f9836040f59b4391012d",
+      "object": "ThirdParty/build/wineserver-ios/process.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/process.log",
+      "objectSHA256": "ba9809645401c86acdbd52448cbed5068471bf8928bb8fe6919f8f9534119a6a"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/procfs.c",
+      "sourceSHA256": "6d5f22d9f84871c71f633219c699e47d33154798949cae4a492bbf48f161a0bb",
+      "object": "ThirdParty/build/wineserver-ios/procfs.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/procfs.log",
+      "objectSHA256": "f3a02019396db4713c08a2890ce1faf93e2c48da6680f92b51a6b23394e8fd5a"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/ptrace.c",
+      "sourceSHA256": "53868e420639b9b7725aee5936b00a56f183d56b767fa865b7cb9848b8abf1f1",
+      "object": "ThirdParty/build/wineserver-ios/ptrace.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/ptrace.log",
+      "objectSHA256": "f3a02019396db4713c08a2890ce1faf93e2c48da6680f92b51a6b23394e8fd5a"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/wineserver/queue_ios.c",
+      "sourceSHA256": "b9a12b4eba08bd8a572635a69291b444a70a5a59c98676106167e906e8b3307c",
+      "object": "ThirdParty/build/wineserver-ios/queue.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/queue.log",
+      "objectSHA256": "690b3f438ff2d1a2491ea982f8e5f2a1c5bae63b675486686be7c57638a9e96b"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/region.c",
+      "sourceSHA256": "54bcd60ce1fea2f0a9d286f8bdf9db4d120f5466c22c4ebea6d3f1e5e4aa904a",
+      "object": "ThirdParty/build/wineserver-ios/region.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/region.log",
+      "objectSHA256": "8f6c2c9b60f298efab5b0a5b26d0ea6a45da026da67cf468d9141d923277ac4b"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/registry.c",
+      "sourceSHA256": "6b0d4c79a7c8e679f0091dfa7418fd3a07b653f86ff80ddeaf671c3527566818",
+      "object": "ThirdParty/build/wineserver-ios/registry.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/registry.log",
+      "objectSHA256": "49a7332b38eb8df90d25c8c5ec40514d38739448d936e7ab4ff6ffc7ef061974"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/wineserver/request_ios.c",
+      "sourceSHA256": "f32dd14ecba94652f9f46fc2582c1d73160eb6daf42a7d9284bd7da61bd2cf6d",
+      "object": "ThirdParty/build/wineserver-ios/request.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/request.log",
+      "objectSHA256": "e1c1b305256d73ae730311f2e9a5ac366a235e5bdb93e2d52b56cf545adc1c98"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/semaphore.c",
+      "sourceSHA256": "08cc57d89a73100df90de54eceb2b0dc40e602592819db50a7446be497ffd4c8",
+      "object": "ThirdParty/build/wineserver-ios/semaphore.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/semaphore.log",
+      "objectSHA256": "20e46fdfdeeb19462ef410c52662f980b5287377ccf39db7d4ec51b46701896f"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/serial.c",
+      "sourceSHA256": "a8b11616ffc62d4a15e8ca383a7f8fa1b6cc09d39295944d0d89dc79f3c660b6",
+      "object": "ThirdParty/build/wineserver-ios/serial.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/serial.log",
+      "objectSHA256": "a5a1daa876aceb92b93fe31804c8c3932aaddc6b0756613db9f1e432e4c54f3f"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/signal.c",
+      "sourceSHA256": "9b3d24f12ddc3a2db86debd0fe52eb9f27246ccfe510e42bd82b965a8ce76829",
+      "object": "ThirdParty/build/wineserver-ios/signal.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/signal.log",
+      "objectSHA256": "cdb9ebde75ec582a47be70573607575cd0f69f73b850ea8a0705faf34a1f4faa"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/sock.c",
+      "sourceSHA256": "82c2d00239ba5e09b068462c1058efc40b6630b34fc85ec0b0e9b97e01bf7987",
+      "object": "ThirdParty/build/wineserver-ios/sock.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/sock.log",
+      "objectSHA256": "13c80d45daec251c7edbfa65235e39e1aa4fe0e2cc2536dc1efd98ac5ef8a437"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/symlink.c",
+      "sourceSHA256": "e321cca7624006f8f5502729e3cc9d82df81c97f0cdd9f210b103a5b0cea87eb",
+      "object": "ThirdParty/build/wineserver-ios/symlink.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/symlink.log",
+      "objectSHA256": "12d4e893d3f3ad0914e945dd2ef2464a71f0a70c347a007ca4766577ee6710db"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/wineserver/thread_ios.c",
+      "sourceSHA256": "e4f74e775869e58af562557a8f4336e5468ccf27b0f86ca326e1b89987bfc1c0",
+      "object": "ThirdParty/build/wineserver-ios/thread.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/thread.log",
+      "objectSHA256": "c94c976c6b5c743c628cea58276396d8cff64eca0352ec49b90942bb354d3cf2"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/timer.c",
+      "sourceSHA256": "1334d66362ff932dd4072433e65f6c45f1a50524a196a946c24b517e5bd6932f",
+      "object": "ThirdParty/build/wineserver-ios/timer.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/timer.log",
+      "objectSHA256": "c2fe04aa9ab9db42204a9a52abfe6e36765ca9a1c68181ea595b666933cfd8c7"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/token.c",
+      "sourceSHA256": "b2a9d6696c7d2dfa536b2545181af8e4d70a0461f4fd19130b069daf49010c70",
+      "object": "ThirdParty/build/wineserver-ios/token.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/token.log",
+      "objectSHA256": "a4c843ebf0daa89c0f49ad8f160f84fe95e22279538b2d438bae56e77a7e088e"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/trace.c",
+      "sourceSHA256": "10126829cf6cd73158c58518d44b94c592caa030f556d7f2228864c93f1397cf",
+      "object": "ThirdParty/build/wineserver-ios/trace.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/trace.log",
+      "objectSHA256": "95b19e6dbbaa674bbc1d6ed3b39b9b57cc110ddc06475a8635ea6a331ac00ca4"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/wineserver/unicode_ios.c",
+      "sourceSHA256": "acb48570ca2dc36191dffd165c0d5fbc9d14b0b4cb0c937409d76a4a37253004",
+      "object": "ThirdParty/build/wineserver-ios/unicode.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/unicode.log",
+      "objectSHA256": "5a49fc2efcaedb6189756be37e9aadb73c4ba556318b35667db0857f1e3891fa"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/user.c",
+      "sourceSHA256": "ebd94b856487be6d33d19bffab50c7a286b67d3ebf63842fafb45aaf35c4462e",
+      "object": "ThirdParty/build/wineserver-ios/user.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/user.log",
+      "objectSHA256": "a473e962610707766383045a4ce4caef9ad55542bcf0cdfff81a1ba46a798297"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/wineserver/window_ios.c",
+      "sourceSHA256": "fd3b44af2af60783185f7f7179b411b3609cef98fdee5d06a0f2facc45a9a437",
+      "object": "ThirdParty/build/wineserver-ios/window.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/window.log",
+      "objectSHA256": "3ebdb0c2ef61c0ccf44f6541aa7290e8410216508b684fcdf6607be1d32cb3e7"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/wineserver/wine_log_ios.c",
+      "sourceSHA256": "8a9e0a0bd5ed79406d1d4dc37162eb3835f357096a8a368717c7992f86df3fcb",
+      "object": "ThirdParty/build/wineserver-ios/wine_log_ios.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/wine_log_ios.log",
+      "objectSHA256": "680eb1254257e4f2245c1b5d9d01553de05d5b9f476ac4a01195062d1ea5400a"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/build/wineserver/wineserver_ios_kill.c",
+      "sourceSHA256": "7f9a10c59b300b531b893ec6fa0da256b5f61550486fba134631ab1bd67718ea",
+      "object": "ThirdParty/build/wineserver-ios/wineserver_ios_kill.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/wineserver_ios_kill.log",
+      "objectSHA256": "218d0a15aa4dc3ab6c771c9085085c07265cd0c30f583c0301063cb4c4fb7fa8"
+    },
+    {
+      "source": "ThirdParty/downloads/madeira/wine/server/winstation.c",
+      "sourceSHA256": "6fbb2c268122b8b235a3e6a5e54508b1095b17fbab0f95139cd9b6844f9888c0",
+      "object": "ThirdParty/build/wineserver-ios/winstation.o",
+      "compiled": true,
+      "errors": [],
+      "log": "ThirdParty/build/wineserver-ios/winstation.log",
+      "objectSHA256": "9bbb88edde66c6ac69675ddec4dcbfc3d2c8ca747fac4396a9b85b0d02870123"
+    }
+  ],
+  "archive": "ThirdParty/build/wineserver-ios/libwineserver_ios.a",
+  "archiveSHA256": "490ef0f4052e8758e4a1d406c1b21df5586a31128ce883854a39985654cb0283",
+  "namespacedSymbols": [
+    "alloc_user_handle",
+    "free_user_handle",
+    "get_virtual_screen_rect",
+    "destroy_thread_windows",
+    "get_window_thread",
+    "is_desktop_class",
+    "is_message_class",
+    "is_window_visible",
+    "mirror_region",
+    "send_notify_message",
+    "shared_session",
+    "user_shared_data",
+    "supported_machines_count",
+    "native_machine",
+    "server_start_time"
+  ],
+  "objcopyToolSHA256": "107fd8c5a585243765cb78bd2ecf1d9e8a56ee4dbfd64ba1ea45652d7c83686e"
+}

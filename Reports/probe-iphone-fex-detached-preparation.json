@@ -1,0 +1,11 @@
+{
+  "scope": "Physical FEX detach test preparation; not execution evidence",
+  "checkedAtUTC": "2026-09-29T05:49:11.095297+00:00",
+  "pageBytes": 16384,
+  "allocationBytes": 33554432,
+  "debuggerInitialZeroWrite": true,
+  "status": "PREPARED_NOT_EXECUTED",
+  "executedCodeSuppliedBy": "compiled app",
+  "debuggerDetachedBeforeAppExecution": true,
+  "rxOwnership": "Transferred to app; app reported successful release"
+}

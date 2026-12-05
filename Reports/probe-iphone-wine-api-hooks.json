@@ -1,0 +1,156 @@
+{
+  "architecture": "arm64",
+  "availableMemoryBytesAfterRun": 6229899088,
+  "availableMemoryBytesAtLaunch": 6419183872,
+  "debuggerAttachedAtWineStart": 0,
+  "diagnosticAttachedRun": false,
+  "events": [
+    {
+      "errorNumber": 0,
+      "stage": "placementPrepared",
+      "time": "2026-10-02T12:53:54Z",
+      "value": 1
+    },
+    {
+      "errorNumber": 0,
+      "stage": "prefixPending",
+      "time": "2026-10-02T12:55:16Z",
+      "value": 0
+    },
+    {
+      "errorNumber": 0,
+      "stage": "prefixReady",
+      "time": "2026-10-02T12:55:16Z",
+      "value": 140
+    },
+    {
+      "errorNumber": 0,
+      "stage": "fixtureImageWindowReleased",
+      "time": "2026-10-02T12:55:16Z",
+      "value": 5368709120
+    },
+    {
+      "errorNumber": 0,
+      "stage": "wineserverPending",
+      "time": "2026-10-02T12:55:16Z",
+      "value": 0
+    },
+    {
+      "errorNumber": 0,
+      "stage": "wineMainPending",
+      "time": "2026-10-02T12:55:16Z",
+      "value": 0
+    },
+    {
+      "errorNumber": 0,
+      "stage": "wineReturned",
+      "time": "2026-10-02T12:55:16Z",
+      "value": 0
+    },
+    {
+      "errorNumber": 0,
+      "stage": "wineserverReturned",
+      "time": "2026-10-02T12:55:16Z",
+      "value": 0
+    }
+  ],
+  "executableWindow": "0x140000000",
+  "expectedExitCode": 0,
+  "expectedStdout": "api-hooks",
+  "expectedStdoutExact": false,
+  "fixture": "api-hooks",
+  "freeRangesBeforePlacement": [
+    {
+      "base": "0x1134fc000",
+      "mebibytes": 715
+    },
+    {
+      "base": "0x16f438000",
+      "mebibytes": 267
+    }
+  ],
+  "guestPath": "C:\\pcg\\pcg-api-hooks.exe",
+  "hardwareModel": "iPhone18,2",
+  "holesPluggedForPool": [
+    {
+      "base": "0x113f5c000",
+      "bytes": 738869248
+    }
+  ],
+  "method": "Debugger allocates the requested RX pool (poolRequestedBytes) after the app shapes its address space, then detaches. The app creates a public RW alias, starts the pinned wineserver as a thread and runs the selected Windows executable through __wine_main with the vendored ARM64EC Windows modules, FEX xtajit64.dll and DXMT. Game mode has no expected-output verdict.",
+  "osVersion": "Version 27.0 (Build 24A437)",
+  "placeholderReleasedByDebugger": true,
+  "pool": {
+    "bytes": 134217728,
+    "rx": "0x148000000"
+  },
+  "poolAlias": {
+    "coherent": true,
+    "rw": "0x113f5c000"
+  },
+  "poolPlaceholder": {
+    "base": "0x148000000",
+    "bytes": 637534208
+  },
+  "poolRequestedBytes": 134217728,
+  "result": {
+    "completedWithinTimeout": true,
+    "exitCode": 0,
+    "guestStdout": "{\"stage\":\"api-hook\",\"name\":\"own-x64-function\",\"target\":\"0000000140001990\",\"targetBytes\":\"50894c24046b442404078904248b0424\",\"createStatus\":0,\"createStatusName\":\"MH_OK\",\"enableStatus\":0,\"verified\":true}\r\n{\"stage\":\"api-hook\",\"name\":\"CreateFileW\",\"target\":\"00000071FE7040C0\",\"targetBytes\":\"ff25fac0010000000000000000000000\",\"createStatus\":0,\"createStatusName\":\"MH_OK\",\"enableStatus\":0,\"verified\":true}\r\n{\"stage\":\"api-hook\",\"name\":\"CreateProcessA\",\"target\":\"00000071FE7040F0\",\"targetBytes\":\"ff2522c1010000000000000000000000\",\"createStatus\":0,\"createStatusName\":\"MH_OK\",\"enableStatus\":0,\"verified\":true}\r\n{\"workload\":\"api-hooks\",\"ownHookVerified\":true,\"fileHookVerified\":true,\"processHookVerified\":true,\"cleanupStatus\":0,\"passed\":true}\r\n",
+    "guestStdoutMatched": true,
+    "invokeStatus": 0,
+    "poolRetainedForProcessLifetime": true,
+    "returnedNormally": 0,
+    "wineEntered": 1,
+    "wineserverInvokeStatus": 0,
+    "wineserverReturnedNormally": 1,
+    "wineserverStatus": 0,
+    "wineserverStopped": true
+  },
+  "runID": "C0235C3A-AD91-40E9-810F-3BE201DFEEB4",
+  "runtimeDiagnostics": {
+    "cooperativeContextEnabled": true,
+    "cooperativeSingleBlockRequested": true,
+    "cooperativeSingleInstructionRequested": true,
+    "networkTraceEnabled": false,
+    "serviceTraceEnabled": false,
+    "suspendingSamplersEnabled": false,
+    "syscallFrameContextEnabled": 1,
+    "wineDebugChannels": "-all"
+  },
+  "schemaVersion": 1,
+  "scope": "PHYSICAL IPHONE TEST",
+  "status": "PASS \u2014 original x86-64 api-hooks fixture ran through Wine and FEX on this device",
+  "tlsTrustBundle": {
+    "bytes": 189462,
+    "resource": "cacert.pem"
+  },
+  "wineserverLogTail": "20 tid=0024\n[18:25:16.311] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[18:25:16.311] [wineserver] send_client_fd: fd=40 handle=0x44 msg_fd_unix=3 proc=0020 tid=0024\n[18:25:16.311] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[18:25:16.311] [wineserver] send_client_fd: fd=41 handle=0x44 msg_fd_unix=3 proc=0020 tid=0024\n[18:25:16.311] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[18:25:16.311] [wineserver-fd] add_poll_user: user=35 unix_fd=-1 active_users=36\n[18:25:16.311] [wineserver] send_client_fd: fd=59 handle=0x44 msg_fd_unix=3 proc=0020 tid=0024\n[18:25:16.311] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[18:25:16.315] [wineserver-fd] add_poll_user: user=36 unix_fd=-1 active_users=37\n[18:25:16.315] [wineserver] send_client_fd: fd=61 handle=0x48 msg_fd_unix=3 proc=0020 tid=0024\n[18:25:16.315] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[18:25:16.316] [wineserver-fd] add_poll_user: user=36 unix_fd=-1 active_users=37\n[18:25:16.316] [wineserver] send_client_fd: fd=61 handle=0x48 msg_fd_unix=3 proc=0020 tid=0024\n[18:25:16.317] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[18:25:16.320] [wineserver-fd] add_poll_user: user=36 unix_fd=-1 active_users=37\n[18:25:16.320] [wineserver] send_client_fd: fd=61 handle=0x48 msg_fd_unix=3 proc=0020 tid=0024\n[18:25:16.320] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[18:25:16.321] [wineserver-fd] add_poll_user: user=36 unix_fd=-1 active_users=37\n[18:25:16.321] [wineserver] send_client_fd: fd=61 handle=0x48 msg_fd_unix=3 proc=0020 tid=0024\n[18:25:16.321] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[18:25:16.322] [wineserver-fd] add_poll_user: user=36 unix_fd=-1 active_users=37\n[18:25:16.322] [wineserver] send_client_fd: fd=61 handle=0x48 msg_fd_unix=3 proc=0020 tid=0024\n[18:25:16.322] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[18:25:16.322] [wineserver-fd] add_poll_user: user=36 unix_fd=-1 active_users=37\n[18:25:16.322] [wineserver] send_client_fd: fd=61 handle=0x48 msg_fd_unix=3 proc=0020 tid=0024\n[18:25:16.322] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[18:25:16.323] [wineserver-fd] add_poll_user: user=36 unix_fd=-1 active_users=37\n[18:25:16.324] [wineserver-fd] add_poll_user: user=36 unix_fd=-1 active_users=37\n[18:25:16.324] [wineserver] send_client_fd: fd=61 handle=0x48 msg_fd_unix=3 proc=0020 tid=0024\n[18:25:16.324] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[18:25:16.325] [wineserver-fd] add_poll_user: user=36 unix_fd=-1 active_users=37\n[18:25:16.325] [wineserver] send_client_fd: fd=61 handle=0x48 msg_fd_unix=3 proc=0020 tid=0024\n[18:25:16.325] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[18:25:16.325] [wineserver-fd] add_poll_user: user=36 unix_fd=-1 active_users=37\n[18:25:16.326] [wineserver] send_client_fd: fd=61 handle=0x48 msg_fd_unix=3 proc=0020 tid=0024\n[18:25:16.326] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[18:25:16.326] [wineserver-fd] add_poll_user: user=36 unix_fd=-1 active_users=37\n[18:25:16.326] [wineserver] send_client_fd: fd=61 handle=0x48 msg_fd_unix=3 proc=0020 tid=0024\n[18:25:16.326] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[18:25:16.327] [wineserver-fd] add_poll_user: user=36 unix_fd=-1 active_users=37\n[18:25:16.327] [wineserver] send_client_fd: fd=61 handle=0x48 msg_fd_unix=3 proc=0020 tid=0024\n[18:25:16.327] [wineserver] send_client_fd: sendmsg returned 4 (expected 4) errno=35\n[18:25:16.345] [wineserver] BLOCKED kill(self, 0) \u2014 same process on iOS\n[18:25:16.376] [wineserver] BLOCKED kill(self, 0) \u2014 same process on iOS\n[18:25:16.424] [wineserver-fd] LOOP EXIT: stop requested at iter=1036\n[18:25:16.424] [wineserver-fd] main_loop EXITED! active_users=14\n[18:25:16.424] [wineserver] main_loop returned\n",
+  "wineStderrTail": " preserved)\n[unalign-byte] ml624 #12 SKIP backpatch: byte access cannot be unaligned; insn=38001569 pc=0x1485decc8 addr=0x13fff0fd2 -> alias emulator (pc-4 preserved)\n[mach_exc] UNALIGNED-BACKPATCH #1 pc=0x14f01faa4 insn=0xc89ffcc2 addr=0x13fff0fd9 kind=STLR/STLUR\n[mach_exc] ml962 backpatch slot BEFORE pc-4 held 0xd503201f -- NOP (reserved, assumption holds)\n[mach_exc] UNALIGNED-BACKPATCH #2 pc=0x14f01fb30 insn=0xc89ffcc1 addr=0x13fff0fd3 kind=STLR/STLUR\n[mach_exc] ml962 backpatch slot BEFORE pc-4 held 0xd503201f -- NOP (reserved, assumption holds)\n[decommit-zero] #7 arena/pool OK base=0x7c02c01000 size=0x3ff000 branch=mmap-over (zero) checked=0/7 notzero=0/0 rev=ml547\nE 24 [iOS-xrem] via=section tracker=0x148521ff0 0x70090b0000-0x70090b1000\nE 24 [iOS-xrem] via=section tracker=0x148521ff0 0x70090b0000-0x70090b1000\nE 24 [iOS-xrem] via=section tracker=0x148521ff0 0x70090b0000-0x70090b1000\nD 24 Add SMC interval: 140001000 - 140002000\n[decommit-zero] #8 arena/pool OK base=0x7c03001000 size=0x1000000 branch=mmap-over (zero) checked=0/8 notzero=0/0 rev=ml547\n[dc-census] ml610 base=0x7c03001000 size=16384KB branch=mmap-over dirty 14176KB->48KB swapped 0KB->0KB charged 14176KB->48KB returned=14128KB | mincore_res 16400KB->48KB resident 16400KB->48KB span=16400KB(OVER-COUNTS: region exceeds range) fp 218MB->202MB decommit_us=43 census_us=506\n[alias-own] ml640 #1 0x13fff0000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x148a7c000 rw=0x1149d8000) \u2014 keeping the pool dual-map, no mprotect, no image lookup\n[mach_exc] UNALIGNED-BACKPATCH #3 pc=0x14f02b564 insn=0xf8bfc0c6 addr=0x13fff0fd9 kind=LDAR/LDAPR/LDAPUR\n[mach_exc] ml962 backpatch slot AFTER pc+4 held 0xd503201f -- NOP (reserved, assumption holds)\n[mach_exc] UNALIGNED-BACKPATCH #4 pc=0x14f02b844 insn=0xf8bfc0c6 addr=0x13fff0fcb kind=LDAR/LDAPR/LDAPUR\n[mach_exc] ml962 backpatch slot AFTER pc+4 held 0xd503201f -- NOP (reserved, assumption holds)\nE 24 [iOS-xrem] via=section tracker=0x148521ff0 0x70090b0000-0x70090b1000\nE 24 [iOS-xrem] via=section tracker=0x148521ff0 0x70090b0000-0x70090b1000\nE 24 [iOS-xrem] via=section tracker=0x148521ff0 0x70090b0000-0x70090b1000\nD 24 Add SMC interval: 140001000 - 140002000\n[dc-census] ml610 base=0x7c03001000 size=16384KB branch=mmap-over dirty 64KB->48KB swapped 0KB->0KB charged 64KB->48KB returned=16KB | mincore_res 64KB->48KB resident 64KB->48KB span=16400KB(OVER-COUNTS: region exceeds range) fp 202MB->202MB decommit_us=8 census_us=482\n[va-arena] rev=ml309 alloc 0x7c00a80000+0xc000 tid=0024 type=0x3000 -> no steer match (steer_n=0)\n[va-exit] rev=ml312 0x7c00a80000+0xc000 type=0x3000 tid=0024 steer=NONE#0 freed=0 steer_n=0\nE 24 [vname] FEXMem_BlockLinks 0x7c00a80000..0x7c00a8c000 size=0xc000\n[dc-census] ml610 base=0x7c03001000 size=16384KB branch=mmap-over dirty 64KB->48KB swapped 0KB->0KB charged 64KB->48KB returned=16KB | mincore_res 64KB->48KB resident 64KB->48KB span=16400KB(OVER-COUNTS: region exceeds range) fp 202MB->202MB decommit_us=8 census_us=482\nE 24 [iOS-xrem] via=aligned #1 tracker=0x148521ff0 0x13fff0000-0x13fff1000\n[exec-alloc] NtAllocateVirtualMemory #3 req_addr=0x71fe370000 size=0x1000 type=0x3000 protect=0x40\n[jit-copy] ml634 #3 PRE-REMAP 0x71fe370000+0x4000: 0/16384 bytes nonzero, fnv=be7fb0911be00383 \u2014 copied into pool off=0xa80000\n[jit-copy] ml634 #3 POST-REMAP rx=be7fb0911be00383 rw=be7fb0911be00383 pre=be7fb0911be00383 => PRESERVED\n[jit-alias] ml630 census live=3 used_slots=3 cap=4096 hiwater=3 tombstones=0\n[jit-pool] anon RWX 0x71fe370000 size=0x4000 \u2192 used=0xa84000/0x8000000 NEW off=0xa80000 tid=0024 peb=0x71ffff0000 rev=ml625\nD 24 Add SMC interval: 71FE370000 - 71FE371000\n[unalign-byte] ml624 #13 SKIP backpatch: byte access cannot be unaligned; insn=38001569 pc=0x1485decc8 addr=0x71fe370fc0 -> alias emulator (pc-4 preserved)\n[unalign-byte] ml624 #14 SKIP backpatch: byte access cannot be unaligned; insn=38001569 pc=0x1485decc8 addr=0x71fe370fc1 -> alias emulator (pc-4 preserved)\n[unalign-byte] ml624 #15 SKIP backpatch: byte access cannot be unaligned; insn=38001569 pc=0x1485decc8 addr=0x71fe370fc2 -> alias emulator (pc-4 preserved)\n[unalign-byte] ml624 #16 SKIP backpatch: byte access cannot be unaligned; insn=38001569 pc=0x1485decc8 addr=0x71fe370fc3 -> alias emulator (pc-4 preserved)\nE 24 [iOS-xrem] via=section tracker=0x148521ff0 0x70090b0000-0x70090b1000\nE 24 [iOS-xrem] via=section tracker=0x148521ff0 0x70090b0000-0x70090b1000\nE 24 [iOS-xrem] via=section tracker=0x148521ff0 0x70090b0000-0x70090b1000\nD 24 Add SMC interval: 71FE704000 - 71FE705000\n[dc-census] ml610 base=0x7c03001000 size=16384KB branch=mmap-over dirty 64KB->48KB swapped 0KB->0KB charged 64KB->48KB returned=16KB | mincore_res 64KB->48KB resident 64KB->48KB span=16400KB(OVER-COUNTS: region exceeds range) fp 202MB->202MB decommit_us=9 census_us=484\n[alias-own] ml640 #2 0x71fe370000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x148a80000 rw=0x1149dc000) \u2014 keeping the pool dual-map, no mprotect, no image lookup\n[mach_exc] UNALIGNED-BACKPATCH #5 pc=0x14f03ee54 insn=0xf8bfc0c6 addr=0x71fe370fcc kind=LDAR/LDAPR/LDAPUR\n[mach_exc] ml962 backpatch slot AFTER pc+4 held 0xd503201f -- NOP (reserved, assumption holds)\nE 24 [iOS-xrem] via=section tracker=0x148521ff0 0x70090b0000-0x70090b1000\nE 24 [iOS-xrem] via=section tracker=0x148521ff0 0x70090b0000-0x70090b1000\nE 24 [iOS-xrem] via=section tracker=0x148521ff0 0x70090b0000-0x70090b1000\nD 24 Add SMC interval: 71FE704000 - 71FE705000\n[dc-census] ml610 base=0x7c03001000 size=16384KB branch=mmap-over dirty 64KB->48KB swapped 0KB->0KB charged 64KB->48KB returned=16KB | mincore_res 64KB->48KB resident 64KB->48KB span=16400KB(OVER-COUNTS: region exceeds range) fp 202MB->202MB decommit_us=8 census_us=484\n[bigfree] #2 addr=0x71fe370000 size=0x0 type=0x8000 view=0x71fe370000 viewsize=0x1000\n[dc-census] ml610 base=0x7c03001000 size=16384KB branch=mmap-over dirty 64KB->48KB swapped 0KB->0KB charged 64KB->48KB returned=16KB | mincore_res 64KB->48KB resident 64KB->48KB span=16400KB(OVER-COUNTS: region exceeds range) fp 202MB->202MB decommit_us=8 census_us=494\nE 24 [iOS-xrem] via=aligned #2 tracker=0x148521ff0 0x71fe370000-0x71fe371000\n[exec-alloc] NtAllocateVirtualMemory #4 req_addr=0x71fe370000 size=0x1000 type=0x3000 protect=0x40\n[alias-own] ml640 #3 0x71fe370000+0x4000 prot=rwx OWNED by live anon JIT alias (rx=0x148a80000 rw=0x1149dc000) \u2014 keeping the pool dual-map, no mprotect, no image lookup\nD 24 Add SMC interval: 71FE370000 - 71FE371000\nE 24 [iOS-xrem] via=section tracker=0x148521ff0 0x70090b0000-0x70090b1000\nE 24 [iOS-xrem] via=section tracker=0x148521ff0 0x70090b0000-0x70090b1000\nE 24 [iOS-xrem] via=section tracker=0x148521ff0 0x70090b0000-0x70090b1000\nD 24 Add SMC interval: 71FE704000 - 71FE705000\n[dc-census] ml610 base=0x7c03001000 size=16384KB branch=mmap-over dirty 64KB->48KB swapped 0KB->0KB charged 64KB->48KB returned=16KB | mincore_res 64KB->48KB resident 64KB->48KB span=16400KB(OVER-COUNTS: region exceeds range) fp 202MB->202MB decommit_us=8 census_us=480\n[alias-own] ml640 #4 0x71fe370000+0x4000 prot=r-x OWNED by live anon JIT alias (rx=0x148a80000 rw=0x1149dc000) \u2014 keeping the pool dual-map, no mprotect, no image lookup\n[mach_exc] ml962 backpatch slot AFTER pc+4 held 0xd503201f -- NOP (reserved, assumption holds)\n[phase] spawn:L\"C:\\\\pcg\\\\pcg-intentionally-absent.exe\" t+  0.000s rev=ml526\nE 24 [iOS-xrem] via=section tracker=0x148521ff0 0x70090b0000-0x70090b1000\nE 24 [iOS-xrem] via=section tracker=0x148521ff0 0x70090b0000-0x70090b1000\nE 24 [iOS-xrem] via=section tracker=0x148521ff0 0x70090b0000-0x70090b1000\nD 24 Add SMC interval: 71FE704000 - 71FE705000\n[dc-census] ml610 base=0x7c03001000 size=16384KB branch=mmap-over dirty 64KB->48KB swapped 0KB->0KB charged 64KB->48KB returned=16KB | mincore_res 64KB->48KB resident 64KB->48KB span=16400KB(OVER-COUNTS: region exceeds range) fp 202MB->202MB decommit_us=9 census_us=483\n[bigfree] #3 addr=0x71fe370000 size=0x0 type=0x8000 view=0x71fe370000 viewsize=0x1000\nE 24 [iOS-xrem] via=aligned #3 tracker=0x148521ff0 0x71fe370000-0x71fe371000\n[bigfree] #4 addr=0x70090a0000 size=0x0 type=0x8000 view=0x70090a0000 viewsize=0xa000\nE 24 [iOS-xrem] via=aligned #4 tracker=0x148521ff0 0x70090a0000-0x70090aa000\n[bigfree] #5 addr=0x7009090000 size=0x0 type=0x8000 view=0x7009090000 viewsize=0x10000\nE 24 [iOS-xrem] via=aligned #5 tracker=0x148521ff0 0x7009090000-0x70090a0000\n[term-stack] rip=140001400 stack=[71fe380000..71fe3c0000]\n[term-stack] g0-7: 14865f000 0 0 140009308 700880fdb8 700880fde0 700884a120 19\n[term-stack] g8-15: 18 14865db88 22000 1485f1c00 7008849620 14860d1bc 7008849620 14865d000\n[std-handles] ml662 at-terminate peb=0x71ffff0000 console=0xfffffffffffffffc\n[std-handles] ml662 at-terminate   stdin  handle=0x8 -> ok fd=61\n[std-handles] ml662 at-terminate   stdout handle=0xc -> ok fd=61\n[std-handles] ml662 at-terminate   stderr handle=0x10 -> ok fd=61\n[unwind] term ml661 begin rip=140001400 rsp=700880fdb8 window=[700880fdb8..700900fdb8) max=32\n[unwind] term ml661 #00 pc=140001400 rsp=700880fdb8  (exe)+0x1400\n[unwind] term ml662 #00 nv: rbx=140009308 rbp=700880fde0 rsi=700884a120 rdi=19 r12=7008849620 r13=14860d1bc r14=7008849620 r15=14865d000\n[unwind] term ml662   rbx=140009308: 00000000 00000000 00000000 00000000 00000000 00000000 01000000 00000000\n[unwind] term ml662   rbp=700880fde0: 00930040 01000000 01000000 00000000 00da0548 01000000 f4d90548 01000000\n[unwind] term ml661 #01 pc=14865c000 rsp=700880fdc0  <no module \u2014 STOP>\n[unwind] term ml661 end\n[term-stack] ml660 sp+028:   ? 140009300  (exe)+0x9300\n[term-stack] ml660 sp+140: CALL 1400013ba  (exe)+0x13ba\n[term-stack] ml660 sp+160:   ? 140009308  (exe)+0x9308\n[term-stack] ml660 sp+1c0: CALL 1400013e6  (exe)+0x13e6\n[term-stack] used greg=0x700880fdb8, scanned 512 qwords, 4 code-like\n[bigfree] #6 addr=0x7c00a30000 size=0x0 type=0x8000 view=0x7c00a30000 viewsize=0x3000\nE 24 [iOS-xrem] via=aligned #6 tracker=0x148521ff0 0x7c00a30000-0x7c00a33000\n[bigfree] #7 addr=0x7c00230000 size=0x0 type=0x8000 view=0x7c00230000 viewsize=0x800000\nE 24 [iOS-xrem] via=aligned #7 tracker=0x148521ff0 0x7c00230000-0x7c00a30000\n[bigfree] #8 addr=0x7c04010000 size=0x0 type=0x8000 view=0x7c04010000 viewsize=0x1000000\nE 24 [iOS-xrem] via=aligned #8 tracker=0x148521ff0 0x7c04010000-0x7c05010000\n[jit-pool] tail FREE rx=0x14fffc000 size=0x4000 -> free-list rev=ml438\nE 24 [iOS-xrem] via=aligned #9 tracker=0x148521ff0 0x14fffc000-0x150000000\n[term-stack] rip=140001400 stack=[71fe380000..71fe3c0000]\n[term-stack] g0-7: 14865f000 0 0 140009308 700880fdb8 700880fde0 700884a120 19\n[term-stack] g8-15: 18 14865db88 22000 1485f1c00 7008849620 14860d1bc 7008849620 14865d000\n[std-handles] ml662 at-terminate peb=0x71ffff0000 console=0xfffffffffffffffc\n[std-handles] ml662 at-terminate   stdin  handle=0x8 -> ok fd=61\n[std-handles] ml662 at-terminate   stdout handle=0xc -> ok fd=61\n[std-handles] ml662 at-terminate   stderr handle=0x10 -> ok fd=61\n[unwind] term ml661 begin rip=140001400 rsp=700880fdb8 window=[700880fdb8..700900fdb8) max=32\n[unwind] term ml661 #00 pc=140001400 rsp=700880fdb8  (exe)+0x1400\n[unwind] term ml662 #00 nv: rbx=140009308 rbp=700880fde0 rsi=700884a120 rdi=19 r12=7008849620 r13=14860d1bc r14=7008849620 r15=14865d000\n[unwind] term ml662   rbx=140009308: 00000000 00000000 00000000 00000000 00000000 00000000 01000000 00000000\n[unwind] term ml662   rbp=700880fde0: 00930040 01000000 01000000 00000000 10da0548 01000000 04da0548 01000000\n[unwind] term ml661 #01 pc=1 rsp=700880fdc0  <no module \u2014 STOP>\n[unwind] term ml661 end\n[term-stack] ml660 sp+028:   ? 140009300  (exe)+0x9300\n[term-stack] ml660 sp+140: CALL 1400013ba  (exe)+0x13ba\n[term-stack] ml660 sp+160:   ? 140009308  (exe)+0x9308\n[term-stack] ml660 sp+1c0: CALL 1400013e6  (exe)+0x13e6\n[term-stack] used greg=0x700880fdb8, scanned 512 qwords, 4 code-like\n[Wine ntdll/server] process_exit_wrapper(0)\n[srv-kill] kill_process pid=0020 violent=0 threads: 0024 rev=ml586\n[srv-kill] kill_thread tid=0024 pid=0020 violent=0 rev=ml586\n",
+  "hostRecord": {
+    "launchedAtUTC": "2026-10-02T12:53:54.472797+00:00",
+    "pid": 11306,
+    "device": "BAF81B3E-0311-477E-A0E2-057C31D013BA",
+    "preparation": {
+      "scope": "Compiled physical iPhone probe preparation",
+      "checkedAtUTC": "2026-10-02T12:54:43.213148+00:00",
+      "pageBytes": 16384,
+      "allocationBytes": 134217728,
+      "debuggerInitialZeroWrite": true,
+      "status": "PREPARED_NOT_EXECUTED",
+      "executedCodeSuppliedBy": "compiled app",
+      "wineRequestedPoolBytes": 134217728,
+      "legacyWine128MiBContract": false,
+      "processIdentifier": 11306,
+      "phase": "readyToDetach",
+      "updatedAtUTC": "2026-10-02T12:55:16.015994+00:00",
+      "placeholderReleaseMethod": "compiledAppStopHandshake",
+      "placeholderReleaseStopRetries": 0,
+      "placeholderReleaseResult": 1,
+      "rxAddress": "0x148000000",
+      "rangeValidatedBeforeZeroing": true,
+      "primedBytes": 134217728
+    },
+    "lldbLog": "Reports/local/wine-probe-lldb.log"
+  }
+}

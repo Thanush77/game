@@ -1,0 +1,32 @@
+{
+  "architecture": "arm64",
+  "debuggerAttached": false,
+  "events": [
+    {
+      "errorNumber": 0,
+      "stage": "perThreadProtectionSupported",
+      "time": "2026-09-28T15:53:07Z",
+      "value": 1
+    },
+    {
+      "errorNumber": 0,
+      "stage": "jitAllocationPending",
+      "time": "2026-09-28T15:53:07Z",
+      "value": 0
+    },
+    {
+      "errorNumber": 1,
+      "stage": "jitAllocationFailed",
+      "time": "2026-09-28T15:53:07Z",
+      "value": 0
+    }
+  ],
+  "hardwareModel": "iPhone18,2",
+  "method": "Query public per-thread protection support; request one mmap RWX MAP_JIT page; release if granted. Allocation permission only: no instruction writes, callbacks or execution; no custom entitlement.",
+  "osVersion": "Version 27.0 (Build 24A437)",
+  "pageBytes": 16384,
+  "runID": "27A8E903-A9BA-4C41-BC24-6BCFFF022227",
+  "schemaVersion": 1,
+  "scope": "PHYSICAL IPHONE TEST",
+  "status": "FAILED \u2014 inspect recorded stage (code 1)"
+}

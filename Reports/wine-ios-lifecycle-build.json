@@ -1,0 +1,26 @@
+{
+  "status": "HOST_TESTS_AND_IOS_COMPILE_PASSED",
+  "checkedAtUTC": "2026-09-29T07:21:24.662465+00:00",
+  "scope": "Actual pinned Wine exit shim and lifecycle storage; no Windows/guest execution",
+  "hostSanitizers": [
+    "address",
+    "undefined"
+  ],
+  "concurrentThreads": 8,
+  "trappedExits": 80,
+  "normalReturns": 80,
+  "nestedInvocationRejected": true,
+  "fatalErrorPropagated": true,
+  "source": "ThirdParty/Compat/WineIOSLifecycle.c",
+  "sourceSHA256": "7b2276a36194aa7a9f33db8f51e4732def949653c598e910ea3b977dd65a138e",
+  "object": "ThirdParty/build/wine-ios-support/lifecycle.o",
+  "objectSHA256": "97fc521e21d89cb2767bede9cf04482861ed5e66e413d122a8fb2b98bc7dc1d3",
+  "dependencies": {
+    "ThirdParty/Compat/WineIOSLifecycle.c": "7b2276a36194aa7a9f33db8f51e4732def949653c598e910ea3b977dd65a138e",
+    "ThirdParty/Compat/WineIOSLifecycle.h": "8081b8d1c4c2ae2380028b68f842ed9386d0a4a86a65e2fa6c63a34594cfe23e",
+    "ThirdParty/downloads/madeira/build/ntdll-unix/shims/wine_ios_exit.h": "0b9c8762e7f849bf9cf189b1af0ff4752f76920651c6892cb9fc966abf59512c",
+    "Scripts/test_wine_ios_lifecycle.c": "b75c386c0b73108bb9c9e20dcbc539f67a835e874e349f7059e74667eb5b9de8"
+  },
+  "deployed": false,
+  "windowsExecuted": false
+}

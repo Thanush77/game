@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<permissions>
+    <!-- This VM has neither a Wi-Fi device nor a Bluetooth controller.
+         Android's supported negative feature declarations prevent starting
+         hardware-specific framework services for devices we do not expose.
+         Native iPhone radios and HALLOW's Telegram connection are unaffected. -->
+    <unavailable-feature name="android.hardware.wifi" />
+    <unavailable-feature name="android.hardware.bluetooth" />
+</permissions>

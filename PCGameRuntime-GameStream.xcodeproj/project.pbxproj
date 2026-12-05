@@ -1,0 +1,1044 @@
+// !$*UTF8*$!
+{
+"classes" = {
+
+};
+"objectVersion" = "56";
+"archiveVersion" = "1";
+"objects" = {
+"AC0659A92AEA626FFCDB1504" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "B783B0778A0FEF8AE3C572E2";
+};
+"AD936FCBED631FA67E05C3EA" = {
+"isa" = "PBXGroup";
+"sourceTree" = "<group>";
+"children" = ("4EC8A9C9C746539165B6FF0C", "FD7568F5B68192F8BF6AE671", "40AA7A793BF0F383EBBE88B6", "98F5880C8C949AA5313FDA0B", "49BA8FA5CF0CB342B13E4D34", "51DAB89941C485CBA82CEA9C", "E0FFF0A7FE733BE4A316D469", "DDBE7A7B5E8FA6BD25ABE814", "AF007CCFEC06C0F871916F8B", "1D32D7FCD298275CEE67F7AD", "DA80E1BE7BEB887F3B091343", "C6A28FBA2508482C41279900", "90D3A90116EEB73B460DC845", "D0347A38EF5D423AF47D15B2", "0491ECAE621B9229C409FE74", "C4C631BA312016AF5CFE7907", "F84C8F05BEA13FF18C431450", "F97A18091A6DE9C42B94E5F3", "B783B0778A0FEF8AE3C572E2", "6C1D0EA6A4E544564EB043AA", "43A9974641B7CF4A780381F8", "C69E21350F3525F119FDA2D8", "9E148704D05984A65CADCC4F", "0FB550622E6CC3E2D3738028", "8AA721E95DAD799E23045BE8", "79C669A51412446328EF62FB", "C89988B8D03A50C9B234494D", "429608C46EE8739A06608706", "1D124F6F7DBEEEF8BA03985C", "469A6FCA80B734FC989275EF", "569D470F8C7FD60814FDF54C", "7D88089F42BEA67E928535A9", "16E8F3E3F405B1192296751E", "E0E5BC46859681BD8CE7EBA7", "4F277AD6E38F211C56B10942", "59ACDAF952AEE160DF25D257", "0DF4B1A0A30E726CF7209981", "B29D68B33AA9E7E81B1C6E7D", "1AF1565CEEE6FC79548B0F94", "BBE7221EE6062CF1928BAD99", "FD91C361F65251FD3ECBCBCB", "3470B5EC2C04556B10D47336", "A6808DF565F6CEB4FFEC6B95", "1D4DFD9295AA9AD03446E1D3", "4826FDFB5FC34827607133B5", "D3FD8F1E4192D11F6C2118CC", "5918C3D60F5D56FF16797863", "90E4B5B1A1ECDAE1AA312739", "0E673E8516754011D169089B", "5E43E0E07FD5598E1150A464", "D90693314845DF90DF1BA7B4", "22EEBEAFE7C8DF1A3341D453", "AC805A81EF3DD901B976E37F", "EC599D8B19BF5A550E808FFE", "0A3E27B8CA818264D75C8D81", "CE5384C04077CCEE6C6EAF4D", "5799D5B2B9D890D190AA8CF1", "10B127770F65687307B65829", "71EE6AB858CA2D75E3B3038B", "A00B1489C0BFD986B5871E1B", "68F2C49059B67272E15A6376", "92C4EEB2A48B77B8EC767D3F", "0B249A98D3D5195B00AB6827", "865021B01F000421596369C4", "34D6F4389328DFCA983C2F7D", "35816F171F170C6C8324C435", "1E39EB4B378B9BDF10884D83", "B3FB04AF9877335D5917E70D", "C9A1C8AAC21100908E0E7FB3", "3FF21D4C79B17BB84F8E01F1", "867B3A71966525BBD7829AED", "6289857723937609DA8BB3CD", "222FB736513D8CB9CFC9748C", "07585D54A3DF4AF99E6A6351", "3CB985AF16BD8EEDC79C3A9D", "D96E35BB530B18DC45EE528C", "27DAC18BC07222848F588661", "FAE9E2E8B875474667BE7E8B", "94DF45B317FBF91C36F7BCA9", "CA50BF3FF8592B9B4693D75C", "0C3461DB7E6B96478EF0D874", "74D697798C2DE60D7049936F");
+};
+"51DAB89941C485CBA82CEA9C" = {
+"path" = "PCGameRuntime/App/HallowArenaGTAProbe.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"191B20440A50DD6BEB564C70" = {
+"buildConfigurationList" = "BC6C31FC8EF4B516E24A64B7";
+"productReference" = "5C93553B5030D4CA078644D4";
+"productType" = "com.apple.product-type.application";
+"packageProductDependencies" = ();
+"productName" = "RuntimeDeviceProbe";
+"isa" = "PBXNativeTarget";
+"buildPhases" = ("3CC94F42A2FDE9BECE38BE54", "4502FF31527BE83B39B266D3", "34AEBA94C3D63508679E6F3D");
+"dependencies" = ();
+"name" = "RuntimeDeviceProbe";
+"buildRules" = ();
+};
+"3470B5EC2C04556B10D47336" = {
+"path" = "Phase3/Sources/HaloExperiments/Capsule.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"E0E5BC46859681BD8CE7EBA7" = {
+"path" = "PCGameRuntime/App/OnDeviceJITScript.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"90D3A90116EEB73B460DC845" = {
+"path" = "PCGameRuntime/App/HallowIntroScene.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"5C93553B5030D4CA078644D4" = {
+"path" = "RuntimeDeviceProbe.app";
+"isa" = "PBXFileReference";
+"explicitFileType" = "wrapper.application";
+"sourceTree" = "BUILT_PRODUCTS_DIR";
+};
+"9FD2BFB2DF9625BA68624573" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "E0E5BC46859681BD8CE7EBA7";
+};
+"429608C46EE8739A06608706" = {
+"path" = "PCGameRuntime/App/JitFreeWineModuleCheck.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"1D4DFD9295AA9AD03446E1D3" = {
+"path" = "Phase3/Sources/HaloExperiments/PixelWitness.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"D90693314845DF90DF1BA7B4" = {
+"path" = "/Users/syedkhaja/game/Reports/local/Telegram-Licenses";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "folder";
+"sourceTree" = "<absolute>";
+};
+"41AE35E6925250E1C9088C78" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "59ACDAF952AEE160DF25D257";
+};
+"4426B38FD3BAADED4B110BD6" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "C89988B8D03A50C9B234494D";
+};
+"122E9331E5DE07767EF5C2FE" = {
+"isa" = "XCBuildConfiguration";
+"name" = "Release";
+"buildSettings" = {
+"TARGETED_DEVICE_FAMILY" = "1";
+"INFOPLIST_FILE" = "RuntimeDeviceProbe/Info.plist";
+"GCC_WARN_64_TO_32_BIT_CONVERSION" = "YES";
+"GENERATE_INFOPLIST_FILE" = "NO";
+"ENABLE_USER_SCRIPT_SANDBOXING" = "YES";
+"SWIFT_OBJC_BRIDGING_HEADER" = "RuntimeDeviceProbe/ExecutionProbe.h";
+"SWIFT_OPTIMIZATION_LEVEL" = "-O";
+"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
+"CODE_SIGN_STYLE" = "Automatic";
+"PRODUCT_NAME" = "$(TARGET_NAME)";
+"SWIFT_VERSION" = "5.0";
+"PRODUCT_BUNDLE_IDENTIFIER" = "local.RuntimeDeviceProbe";
+};
+};
+"90E4B5B1A1ECDAE1AA312739" = {
+"path" = "RuntimeDeviceProbe/TelegramClientBridge.c";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.c.c";
+"sourceTree" = "SOURCE_ROOT";
+};
+"99819D13F4896EE45D49FB5F" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "BBE7221EE6062CF1928BAD99";
+};
+"B667AA9D09DBF44646FD0C6C" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "0DF4B1A0A30E726CF7209981";
+};
+"1554D50E282A129CD799E5F2" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "3470B5EC2C04556B10D47336";
+};
+"16E8F3E3F405B1192296751E" = {
+"path" = "PCGameRuntime/App/LibraryView.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"43A9974641B7CF4A780381F8" = {
+"path" = "PCGameRuntime/App/JITEnableView.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"1D32D7FCD298275CEE67F7AD" = {
+"path" = "PCGameRuntime/App/HallowArenaView.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"4EC8A9C9C746539165B6FF0C" = {
+"path" = "PCGameRuntime/App/AppModel.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"2B23A31EEC75B029432F2445" = {
+"isa" = "XCBuildConfiguration";
+"name" = "Debug";
+"buildSettings" = {
+"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
+"SWIFT_VERSION" = "5.0";
+"CLANG_ENABLE_MODULES" = "YES";
+"SDKROOT" = "iphoneos";
+};
+};
+"DA3912E0400B6248634877CB" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "40AA7A793BF0F383EBBE88B6";
+};
+"7C624C0FCD902DBB649FBC7B" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "0491ECAE621B9229C409FE74";
+};
+"878A52FC5FF6A57D50B7B870" = {
+"isa" = "PBXSourcesBuildPhase";
+"buildActionMask" = "2147483647";
+"files" = ("DA3912E0400B6248634877CB", "31CE0BA64466DE1224517D88", "0571F1CD9B06D3C1D8913E40", "092AFB122005F8223B1DEAFD", "B667AA9D09DBF44646FD0C6C", "11F281F91F9A787C96A56125", "99819D13F4896EE45D49FB5F", "CD54A92A1EA83079E15F00D7", "17CEE92AB677C1D5A922E3AE", "5CC07CE9B18E7E09936C9B84", "CCC7FBA1BD2F6A5E10EEAF33", "4022B481E5B201E304A27401", "6EC97368BA20483F8176EF17", "C783D8CAB9C187C52EADEA59", "F371941A63DF799F104AEF26", "9B8190A67636B56DD2062FB8", "3CC835E57F2562A2CC0D68EA", "6AC5C39D9C2F0724E3F945B8", "AE39B40880E4D9B8A7C8EC95", "1E8FC8F503900AA47D3CFEEF", "1C90A777338E212EF7EF63F1", "42A28D27EC3E1FC48C8D4BD8", "3043E4736E2105B4BDDF5944", "784AE1A627878217AA3DC6D1", "21402F1DE49FD1A1003F0952", "0851F08023A4C1AAC552210C", "9E28229DD5F0595960878C70", "2B79EB272D0B0109B3C47E14", "23F58CF36556227A23B77708", "4A571849DA22E6F7234E3BD0", "1B622084784D78B6FBD1D4E2", "F8D558D461FD7EEA56632926", "E3F53FD17D23973BEAB29F55", "E9BF09AF37B082ADBA01B1B9", "5391EF08CEFD1D4889AD66B1");
+"runOnlyForDeploymentPostprocessing" = "0";
+};
+"A6808DF565F6CEB4FFEC6B95" = {
+"path" = "Phase3/Sources/HaloExperiments/InputPacer.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"40AA7A793BF0F383EBBE88B6" = {
+"path" = "PCGameRuntime/App/ControllerMonitor.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"D0347A38EF5D423AF47D15B2" = {
+"path" = "PCGameRuntime/App/HallowLaunchView.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"CD54A92A1EA83079E15F00D7" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "D3FD8F1E4192D11F6C2118CC";
+};
+"1AF1565CEEE6FC79548B0F94" = {
+"path" = "PCGameRuntime/App/TelegramGameStore.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"1C077E5E586AFF1215B93665" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "C69E21350F3525F119FDA2D8";
+};
+"17EF19E4F510CF02BA19B760" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "D90693314845DF90DF1BA7B4";
+};
+"31172A2A60CBD1BB6D51C5D1" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "49BA8FA5CF0CB342B13E4D34";
+};
+"14B115D7DF0AE4A23A99F843" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "79C669A51412446328EF62FB";
+};
+"9C64B4F4D57490596AF74E9C" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "98F5880C8C949AA5313FDA0B";
+};
+"E2AA269EB967A8853A258BFA" = {
+"isa" = "PBXFrameworksBuildPhase";
+"buildActionMask" = "2147483647";
+"files" = ("91596F6079D535D734C1642A");
+"runOnlyForDeploymentPostprocessing" = "0";
+};
+"4502FF31527BE83B39B266D3" = {
+"isa" = "PBXFrameworksBuildPhase";
+"buildActionMask" = "2147483647";
+"files" = ();
+"runOnlyForDeploymentPostprocessing" = "0";
+};
+"726E78FB3D52974DE0E21CEB" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "4826FDFB5FC34827607133B5";
+};
+"0DF4B1A0A30E726CF7209981" = {
+"path" = "PCGameRuntime/App/TelegramDownloadsModel.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"C6A28FBA2508482C41279900" = {
+"path" = "PCGameRuntime/App/HallowIntroHaptics.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"EC599D8B19BF5A550E808FFE" = {
+"path" = "RuntimeDeviceProbe/ExecutionProbe.h";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.c.h";
+"sourceTree" = "SOURCE_ROOT";
+};
+"C89988B8D03A50C9B234494D" = {
+"path" = "PCGameRuntime/App/JitFreeWineMetalCheck.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"C69E21350F3525F119FDA2D8" = {
+"path" = "PCGameRuntime/App/JitFreeWineBridgeCheck.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"0491ECAE621B9229C409FE74" = {
+"path" = "PCGameRuntime/App/HallowNativeGameSession.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"720F191DE66AA6C2B44ABB67" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "429608C46EE8739A06608706";
+};
+"E871451C53BAFCB67F35B530" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "D0347A38EF5D423AF47D15B2";
+};
+"AC805A81EF3DD901B976E37F" = {
+"path" = "RuntimeDeviceProbe/ExecutionProbe.c";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.c.c";
+"sourceTree" = "SOURCE_ROOT";
+};
+"34AEBA94C3D63508679E6F3D" = {
+"isa" = "PBXResourcesBuildPhase";
+"buildActionMask" = "2147483647";
+"files" = ();
+"runOnlyForDeploymentPostprocessing" = "0";
+};
+"1559EEBDC260344827D8392A" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "5E43E0E07FD5598E1150A464";
+};
+"594BCDCC96599D88EF772A08" = {
+"isa" = "XCBuildConfiguration";
+"name" = "Release";
+"buildSettings" = {
+"HEADER_SEARCH_PATHS" = ("$(SRCROOT)/ThirdParty/downloads/tdlib", "$(SRCROOT)/ThirdParty/build/tdlib-ios", "/Users/syedkhaja/game/CloudGaming/gameStream", "/Users/syedkhaja/game/ThirdParty/downloads/moonlight-common-c-421bd74/src", "/Users/syedkhaja/game/ThirdParty/downloads/opus-1.6.1/include", "/Users/syedkhaja/game/ThirdParty/build/openssl-ios-install/include");
+"TARGETED_DEVICE_FAMILY" = "1";
+"INFOPLIST_FILE" = "/Users/syedkhaja/game/Reports/local/jsnow-preparation-20261108/unified-remote-v2/Info.plist";
+"GENERATE_INFOPLIST_FILE" = "NO";
+"SWIFT_OBJC_BRIDGING_HEADER" = "CloudGaming/gameStream/HallowUnifiedBridge.h";
+"SWIFT_OPTIMIZATION_LEVEL" = "-O";
+"ENABLE_USER_SCRIPT_SANDBOXING" = "YES";
+"SUPPORTED_PLATFORMS" = "iphoneos";
+"CODE_SIGN_STYLE" = "Automatic";
+"SWIFT_EMIT_LOC_STRINGS" = "YES";
+"OTHER_LDFLAGS" = ("$(inherited)", "$(SRCROOT)/ThirdParty/build/tdlib-ios/libPCGRTelegramNamespaced.a", "-lc++", "-lz", "/Users/syedkhaja/game/Reports/local/hallow-worker-20261024/gamestream-repro-ios-v1/build/libmoonlight-common-c.a", "/Users/syedkhaja/game/Reports/local/hallow-worker-20261024/gamestream-repro-ios-v1/build/enet/libenet.a", "/Users/syedkhaja/game/Reports/local/hallow-worker-20261024/opus-ios-v1/build/libopus.a", "/Users/syedkhaja/game/ThirdParty/build/openssl-ios-install/lib/libcrypto.a");
+"GCC_PREPROCESSOR_DEFINITIONS" = ("$(inherited)", "PCGR_TELEGRAM_CLIENT=1", "TDJSON_STATIC_DEFINE=1");
+"SWIFT_VERSION" = "5.0";
+"PRODUCT_BUNDLE_IDENTIFIER" = "local.PCGameRuntime";
+"PRODUCT_NAME" = "$(TARGET_NAME)";
+"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "$(inherited) HALLOW_GAMESTREAM JSNOW_TDLIB PC_HALLOW_UNIFIED_MAIN JSNOW_SHARED_WORLD";
+};
+};
+"A172CEDCAE47474B615C54D5" = {
+"path" = "PCGameRuntime.app";
+"isa" = "PBXFileReference";
+"explicitFileType" = "wrapper.application";
+"sourceTree" = "BUILT_PRODUCTS_DIR";
+};
+"98F5880C8C949AA5313FDA0B" = {
+"path" = "PCGameRuntime/App/DiagnosticsView.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"79C669A51412446328EF62FB" = {
+"path" = "PCGameRuntime/App/JitFreeWineMemoryCheck.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"41D311A605520FC7B8B9A980" = {
+"isa" = "PBXResourcesBuildPhase";
+"buildActionMask" = "2147483647";
+"files" = ("1ADD590EF6F92D4E6D3371C5", "1559EEBDC260344827D8392A", "17EF19E4F510CF02BA19B760", "81F8521431288899E0EB379B");
+"runOnlyForDeploymentPostprocessing" = "0";
+};
+"6C1D0EA6A4E544564EB043AA" = {
+"path" = "PCGameRuntime/App/HaloPhase3View.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"CC607EE2AC9CA5FE45ACA359" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "F97A18091A6DE9C42B94E5F3";
+};
+"FD91C361F65251FD3ECBCBCB" = {
+"path" = "PCGameRuntime/App/WebAssemblyProbe.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"EC1BCB6E889895279D8C6C6A" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "DA80E1BE7BEB887F3B091343";
+};
+"4826FDFB5FC34827607133B5" = {
+"path" = "Phase3/Sources/HaloExperiments/TinyMachine.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"7D88089F42BEA67E928535A9" = {
+"path" = "PCGameRuntime/App/JitFreeWineThreadCheck.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"3CC94F42A2FDE9BECE38BE54" = {
+"isa" = "PBXSourcesBuildPhase";
+"buildActionMask" = "2147483647";
+"files" = ("C38A89CB63AF5212B2FD368F", "8512BE7A4C721A39C7F0F32E");
+"runOnlyForDeploymentPostprocessing" = "0";
+};
+"F97A18091A6DE9C42B94E5F3" = {
+"path" = "PCGameRuntime/App/HallowWebKitGameSession.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"4A178A7A9AA10CA73DA25A5C" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "1D4DFD9295AA9AD03446E1D3";
+};
+"DA80E1BE7BEB887F3B091343" = {
+"path" = "PCGameRuntime/App/HallowIntroDirector.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"8512BE7A4C721A39C7F0F32E" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "AC805A81EF3DD901B976E37F";
+};
+"31CE0BA64466DE1224517D88" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "C4C631BA312016AF5CFE7907";
+};
+"5C5B9127A48F75F002ED2573" = {
+"isa" = "XCBuildConfiguration";
+"name" = "Debug";
+"buildSettings" = {
+"TARGETED_DEVICE_FAMILY" = "1";
+"INFOPLIST_FILE" = "RuntimeDeviceProbe/Info.plist";
+"GCC_WARN_64_TO_32_BIT_CONVERSION" = "YES";
+"GENERATE_INFOPLIST_FILE" = "NO";
+"ENABLE_USER_SCRIPT_SANDBOXING" = "YES";
+"SWIFT_OBJC_BRIDGING_HEADER" = "RuntimeDeviceProbe/ExecutionProbe.h";
+"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
+"CODE_SIGN_STYLE" = "Automatic";
+"PRODUCT_NAME" = "$(TARGET_NAME)";
+"SWIFT_VERSION" = "5.0";
+"PRODUCT_BUNDLE_IDENTIFIER" = "local.RuntimeDeviceProbe";
+};
+};
+"0E673E8516754011D169089B" = {
+"path" = "RuntimeDeviceProbe/TelegramClientBridge.h";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.c.h";
+"sourceTree" = "SOURCE_ROOT";
+};
+"E2A7E393BCF491BAA1A66D3C" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "469A6FCA80B734FC989275EF";
+};
+"569D470F8C7FD60814FDF54C" = {
+"path" = "PCGameRuntime/App/JitFreeWineTLSCheck.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"C5AC4FF4A8A70212B1495523" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "51DAB89941C485CBA82CEA9C";
+};
+"AF007CCFEC06C0F871916F8B" = {
+"path" = "PCGameRuntime/App/HallowArenaTelegram.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"EEE18D88E56FCAEB6426AC32" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "569D470F8C7FD60814FDF54C";
+};
+"C3A9277B2B20C7A63D012429" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "90D3A90116EEB73B460DC845";
+};
+"34A04005BCAF206EEC990BD9" = {
+"buildConfigurationList" = "A1C421DAD96DFF096646A753";
+"productReference" = "A172CEDCAE47474B615C54D5";
+"productType" = "com.apple.product-type.application";
+"packageProductDependencies" = ("A8792157CB4F27FB949C035F");
+"productName" = "PCGameRuntime";
+"isa" = "PBXNativeTarget";
+"buildPhases" = ("878A52FC5FF6A57D50B7B870", "E2AA269EB967A8853A258BFA", "41D311A605520FC7B8B9A980");
+"dependencies" = ();
+"name" = "PCGameRuntime";
+"buildRules" = ();
+};
+"D1AED8F212923EFDA7FC1282" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "C6A28FBA2508482C41279900";
+};
+"C38A89CB63AF5212B2FD368F" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "22EEBEAFE7C8DF1A3341D453";
+};
+"BC6C31FC8EF4B516E24A64B7" = {
+"isa" = "XCConfigurationList";
+"defaultConfigurationIsVisible" = "0";
+"defaultConfigurationName" = "Debug";
+"buildConfigurations" = ("5C5B9127A48F75F002ED2573", "122E9331E5DE07767EF5C2FE");
+};
+"0FB550622E6CC3E2D3738028" = {
+"path" = "PCGameRuntime/App/JitFreeWineFileCheck.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"5E43E0E07FD5598E1150A464" = {
+"path" = "/Users/syedkhaja/game/Reports/local/telegram-ios-20261004/config/TelegramConfig.plist";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "text.plist.xml";
+"sourceTree" = "<absolute>";
+};
+"17CEE92AB677C1D5A922E3AE" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "90E4B5B1A1ECDAE1AA312739";
+};
+"22EEBEAFE7C8DF1A3341D453" = {
+"path" = "RuntimeDeviceProbe/RuntimeDeviceProbeApp.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"B904FB5497895CB27107557B" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "E0FFF0A7FE733BE4A316D469";
+};
+"3F6EB55BC789BD7F111D2BA6" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "0FB550622E6CC3E2D3738028";
+};
+"4F277AD6E38F211C56B10942" = {
+"path" = "PCGameRuntime/App/PCGameRuntimeApp.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"F96D77508C79C543B4B10FFD" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "FD7568F5B68192F8BF6AE671";
+};
+"49BA8FA5CF0CB342B13E4D34" = {
+"path" = "PCGameRuntime/App/DirectDeviceServiceProbe.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"EDDA600A3F771F810A8065C9" = {
+"isa" = "XCBuildConfiguration";
+"name" = "Debug";
+"buildSettings" = {
+"HEADER_SEARCH_PATHS" = ("$(SRCROOT)/ThirdParty/downloads/tdlib", "$(SRCROOT)/ThirdParty/build/tdlib-ios", "/Users/syedkhaja/game/CloudGaming/gameStream", "/Users/syedkhaja/game/ThirdParty/downloads/moonlight-common-c-421bd74/src", "/Users/syedkhaja/game/ThirdParty/downloads/opus-1.6.1/include", "/Users/syedkhaja/game/ThirdParty/build/openssl-ios-install/include");
+"TARGETED_DEVICE_FAMILY" = "1";
+"INFOPLIST_FILE" = "/Users/syedkhaja/game/Reports/local/jsnow-preparation-20261108/unified-remote-v2/Info.plist";
+"GENERATE_INFOPLIST_FILE" = "NO";
+"SWIFT_OBJC_BRIDGING_HEADER" = "CloudGaming/gameStream/HallowUnifiedBridge.h";
+"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+"ENABLE_USER_SCRIPT_SANDBOXING" = "YES";
+"SUPPORTED_PLATFORMS" = "iphoneos";
+"CODE_SIGN_STYLE" = "Automatic";
+"SWIFT_EMIT_LOC_STRINGS" = "YES";
+"OTHER_LDFLAGS" = ("$(inherited)", "$(SRCROOT)/ThirdParty/build/tdlib-ios/libPCGRTelegramNamespaced.a", "-lc++", "-lz", "/Users/syedkhaja/game/Reports/local/hallow-worker-20261024/gamestream-repro-ios-v1/build/libmoonlight-common-c.a", "/Users/syedkhaja/game/Reports/local/hallow-worker-20261024/gamestream-repro-ios-v1/build/enet/libenet.a", "/Users/syedkhaja/game/Reports/local/hallow-worker-20261024/opus-ios-v1/build/libopus.a", "/Users/syedkhaja/game/ThirdParty/build/openssl-ios-install/lib/libcrypto.a");
+"GCC_PREPROCESSOR_DEFINITIONS" = ("$(inherited)", "PCGR_TELEGRAM_CLIENT=1", "TDJSON_STATIC_DEFINE=1");
+"SWIFT_VERSION" = "5.0";
+"PRODUCT_BUNDLE_IDENTIFIER" = "local.PCGameRuntime";
+"PRODUCT_NAME" = "$(TARGET_NAME)";
+"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "$(inherited) HALLOW_GAMESTREAM JSNOW_TDLIB PC_HALLOW_UNIFIED_MAIN JSNOW_SHARED_WORLD";
+};
+};
+"E5859A14B49D8577267CFC73" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "FD91C361F65251FD3ECBCBCB";
+};
+"0571F1CD9B06D3C1D8913E40" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "F84C8F05BEA13FF18C431450";
+};
+"A1C421DAD96DFF096646A753" = {
+"isa" = "XCConfigurationList";
+"defaultConfigurationIsVisible" = "0";
+"defaultConfigurationName" = "Release";
+"buildConfigurations" = ("EDDA600A3F771F810A8065C9", "594BCDCC96599D88EF772A08");
+};
+"FD7568F5B68192F8BF6AE671" = {
+"path" = "PCGameRuntime/App/BackgroundUploadKeepAlive.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"DDBE7A7B5E8FA6BD25ABE814" = {
+"path" = "PCGameRuntime/App/HallowArenaStream.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"07CA1E69F6068DEA30A4DA6B" = {
+"isa" = "XCBuildConfiguration";
+"name" = "Release";
+"buildSettings" = {
+"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
+"SWIFT_VERSION" = "5.0";
+"CLANG_ENABLE_MODULES" = "YES";
+"SDKROOT" = "iphoneos";
+};
+};
+"A8792157CB4F27FB949C035F" = {
+"isa" = "XCSwiftPackageProductDependency";
+"package" = "BC4A71180870F7945155FBB0";
+"productName" = "RuntimeCore";
+};
+"0A3E27B8CA818264D75C8D81" = {
+"isa" = "PBXGroup";
+"name" = "Products";
+"children" = ("A172CEDCAE47474B615C54D5", "5C93553B5030D4CA078644D4");
+"sourceTree" = "<group>";
+};
+"1279A0ADFBA605DE638178E6" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "43A9974641B7CF4A780381F8";
+};
+"F84C8F05BEA13FF18C431450" = {
+"path" = "PCGameRuntime/App/HallowUploadView.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"8DB94D391CE73596C55524B1" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "DDBE7A7B5E8FA6BD25ABE814";
+};
+"EE22866B1211DEC6140594E8" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "7D88089F42BEA67E928535A9";
+};
+"0B5661332DA286DE80989B40" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "1D32D7FCD298275CEE67F7AD";
+};
+"092AFB122005F8223B1DEAFD" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "4F277AD6E38F211C56B10942";
+};
+"91596F6079D535D734C1642A" = {
+"isa" = "PBXBuildFile";
+"productRef" = "A8792157CB4F27FB949C035F";
+};
+"B29D68B33AA9E7E81B1C6E7D" = {
+"path" = "PCGameRuntime/App/TelegramDownloadsView.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"59ACDAF952AEE160DF25D257" = {
+"path" = "PCGameRuntime/App/SettingsView.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"1CEEA87DD6802A47A5FF489C" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "6C1D0EA6A4E544564EB043AA";
+};
+"1ADD590EF6F92D4E6D3371C5" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "5918C3D60F5D56FF16797863";
+};
+"8AA721E95DAD799E23045BE8" = {
+"path" = "PCGameRuntime/App/JitFreeWineLoaderCheck.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"A964DD4136F390AFDF0E5FBA" = {
+"isa" = "XCConfigurationList";
+"defaultConfigurationIsVisible" = "0";
+"defaultConfigurationName" = "Release";
+"buildConfigurations" = ("2B23A31EEC75B029432F2445", "07CA1E69F6068DEA30A4DA6B");
+};
+"244210E48437B6556980A702" = {
+"buildConfigurationList" = "A964DD4136F390AFDF0E5FBA";
+"packageReferences" = ("BC4A71180870F7945155FBB0");
+"targets" = ("34A04005BCAF206EEC990BD9", "191B20440A50DD6BEB564C70");
+"developmentRegion" = "en";
+"knownRegions" = ("en", "Base");
+"isa" = "PBXProject";
+"compatibilityVersion" = "Xcode 14.0";
+"productRefGroup" = "0A3E27B8CA818264D75C8D81";
+"projectDirPath" = "";
+"attributes" = {
+"LastUpgradeCheck" = "1610";
+};
+"hasScannedForEncodings" = "0";
+"projectRoot" = "";
+"mainGroup" = "AD936FCBED631FA67E05C3EA";
+};
+"11F281F91F9A787C96A56125" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "B29D68B33AA9E7E81B1C6E7D";
+};
+"9E148704D05984A65CADCC4F" = {
+"path" = "PCGameRuntime/App/JitFreeWineCoreCheck.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"1EC548E06BD1405D0116093D" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "A6808DF565F6CEB4FFEC6B95";
+};
+"364A6C5F62359E1BE4FA4F4F" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "AF007CCFEC06C0F871916F8B";
+};
+"32DB3687C9990F52F692BD60" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "8AA721E95DAD799E23045BE8";
+};
+"97BAAD870EA421AE6988CB9C" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "4EC8A9C9C746539165B6FF0C";
+};
+"279555F0EEE7C5D2DB834768" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "1D124F6F7DBEEEF8BA03985C";
+};
+"E51D067DBD0CA79B553B3E8F" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "1AF1565CEEE6FC79548B0F94";
+};
+"B783B0778A0FEF8AE3C572E2" = {
+"path" = "PCGameRuntime/App/HallowWebKitLaunch.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"E0FFF0A7FE733BE4A316D469" = {
+"path" = "PCGameRuntime/App/HallowArenaRemoteLibrary.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"3F2B9F30417153EAA7823F83" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "9E148704D05984A65CADCC4F";
+};
+"469A6FCA80B734FC989275EF" = {
+"path" = "PCGameRuntime/App/JitFreeWineProcessContext.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"1D124F6F7DBEEEF8BA03985C" = {
+"path" = "PCGameRuntime/App/JitFreeWineProcessCheck.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"BC4A71180870F7945155FBB0" = {
+"isa" = "XCLocalSwiftPackageReference";
+"relativePath" = "PCGameRuntime";
+};
+"BBE7221EE6062CF1928BAD99" = {
+"path" = "PCGameRuntime/App/TouchControllerOverlay.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"8E80003E6E4A1F1EBE9C5F80" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "16E8F3E3F405B1192296751E";
+};
+"D3FD8F1E4192D11F6C2118CC" = {
+"path" = "CloudGaming/gameStream/HallowSavedCatalog.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"5918C3D60F5D56FF16797863" = {
+"path" = "Phase3/PrivacyInfo.xcprivacy";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "text.xml";
+"sourceTree" = "SOURCE_ROOT";
+};
+"C4C631BA312016AF5CFE7907" = {
+"path" = "PCGameRuntime/App/HallowUnifiedLibrary.swift";
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"CE5384C04077CCEE6C6EAF4D" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "CloudGaming/gameStream/HallowCloudAPI.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"5CC07CE9B18E7E09936C9B84" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "CE5384C04077CCEE6C6EAF4D";
+};
+"5799D5B2B9D890D190AA8CF1" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "CloudGaming/gameStream/HallowCloudPlaySession.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"CCC7FBA1BD2F6A5E10EEAF33" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "5799D5B2B9D890D190AA8CF1";
+};
+"10B127770F65687307B65829" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "CloudGaming/gameStream/HallowCloudUpload.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"4022B481E5B201E304A27401" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "10B127770F65687307B65829";
+};
+"71EE6AB858CA2D75E3B3038B" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "CloudGaming/gameStream/HallowGameStreamPlayer.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"6EC97368BA20483F8176EF17" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "71EE6AB858CA2D75E3B3038B";
+};
+"A00B1489C0BFD986B5871E1B" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "CloudGaming/gameStream/HallowStreamFrameOrder.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"C783D8CAB9C187C52EADEA59" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "A00B1489C0BFD986B5871E1B";
+};
+"68F2C49059B67272E15A6376" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "CloudGaming/gameStream/HallowStreamCPUUsage.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"F371941A63DF799F104AEF26" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "68F2C49059B67272E15A6376";
+};
+"92C4EEB2A48B77B8EC767D3F" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "CloudGaming/gameStream/HallowStreamDisplayFormat.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"9B8190A67636B56DD2062FB8" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "92C4EEB2A48B77B8EC767D3F";
+};
+"0B249A98D3D5195B00AB6827" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "CloudGaming/gameStream/HallowGameStreamControl.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"3CC835E57F2562A2CC0D68EA" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "0B249A98D3D5195B00AB6827";
+};
+"865021B01F000421596369C4" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "CloudGaming/gameStream/HallowGameStreamHTTP.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"6AC5C39D9C2F0724E3F945B8" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "865021B01F000421596369C4";
+};
+"34D6F4389328DFCA983C2F7D" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "CloudGaming/gameStream/HallowExistingTelegram.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"AE39B40880E4D9B8A7C8EC95" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "34D6F4389328DFCA983C2F7D";
+};
+"35816F171F170C6C8324C435" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "CloudGaming/gameStream/HallowNativeUpload.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"1E8FC8F503900AA47D3CFEEF" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "35816F171F170C6C8324C435";
+};
+"1E39EB4B378B9BDF10884D83" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "CloudGaming/gameStream/HallowGamePreparation.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"1C90A777338E212EF7EF63F1" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "1E39EB4B378B9BDF10884D83";
+};
+"B3FB04AF9877335D5917E70D" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "CloudGaming/gameStream/HallowVerifiedGameSource.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"42A28D27EC3E1FC48C8D4BD8" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "B3FB04AF9877335D5917E70D";
+};
+"C9A1C8AAC21100908E0E7FB3" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "CloudGaming/gameStream/HallowRemoteGamePreparation.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"3043E4736E2105B4BDDF5944" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "C9A1C8AAC21100908E0E7FB3";
+};
+"3FF21D4C79B17BB84F8E01F1" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "CloudGaming/gameStream/HallowTelegramMediaAccess.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"784AE1A627878217AA3DC6D1" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "3FF21D4C79B17BB84F8E01F1";
+};
+"867B3A71966525BBD7829AED" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.c.c";
+"path" = "CloudGaming/gameStream/HallowGameStreamSession.c";
+"sourceTree" = "SOURCE_ROOT";
+};
+"21402F1DE49FD1A1003F0952" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "867B3A71966525BBD7829AED";
+};
+"6289857723937609DA8BB3CD" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.c.c";
+"path" = "CloudGaming/gameStream/HallowH264Adapter.c";
+"sourceTree" = "SOURCE_ROOT";
+};
+"0851F08023A4C1AAC552210C" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "6289857723937609DA8BB3CD";
+};
+"222FB736513D8CB9CFC9748C" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.c.c";
+"path" = "CloudGaming/gameStream/HallowOpusAdapter.c";
+"sourceTree" = "SOURCE_ROOT";
+};
+"9E28229DD5F0595960878C70" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "222FB736513D8CB9CFC9748C";
+};
+"07585D54A3DF4AF99E6A6351" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.c.c";
+"path" = "CloudGaming/gameStream/HallowPairCrypto.c";
+"sourceTree" = "SOURCE_ROOT";
+};
+"2B79EB272D0B0109B3C47E14" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "07585D54A3DF4AF99E6A6351";
+};
+"3CB985AF16BD8EEDC79C3A9D" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "Reports/local/webkit-memory-20261014/game 2/jsnow/ios/JsnowPlayer/HaloCloudLibrary.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"23F58CF36556227A23B77708" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "3CB985AF16BD8EEDC79C3A9D";
+};
+"D96E35BB530B18DC45EE528C" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "Reports/local/webkit-memory-20261014/game 2/jsnow/ios/JsnowPlayer/HaloCloudPlayView.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"4A571849DA22E6F7234E3BD0" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "D96E35BB530B18DC45EE528C";
+};
+"27DAC18BC07222848F588661" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "jsnow/World/SharedWorld.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"1B622084784D78B6FBD1D4E2" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "27DAC18BC07222848F588661";
+};
+"FAE9E2E8B875474667BE7E8B" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "jsnow/World/WorldCPUUsage.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"F8D558D461FD7EEA56632926" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "FAE9E2E8B875474667BE7E8B";
+};
+"94DF45B317FBF91C36F7BCA9" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "jsnow/World/WorldInputWorker.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"E3F53FD17D23973BEAB29F55" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "94DF45B317FBF91C36F7BCA9";
+};
+"CA50BF3FF8592B9B4693D75C" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "jsnow/World/WorldGameplayEvidence.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"E9BF09AF37B082ADBA01B1B9" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "CA50BF3FF8592B9B4693D75C";
+};
+"0C3461DB7E6B96478EF0D874" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "sourcecode.swift";
+"path" = "CloudGaming/gameStream/HallowWorldInputBridge.swift";
+"sourceTree" = "SOURCE_ROOT";
+};
+"5391EF08CEFD1D4889AD66B1" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "0C3461DB7E6B96478EF0D874";
+};
+"74D697798C2DE60D7049936F" = {
+"isa" = "PBXFileReference";
+"lastKnownFileType" = "folder";
+"path" = "/Users/syedkhaja/game/Reports/local/jsnow-preparation-20261108/unified-remote-v2/GameStreamLicenses";
+"sourceTree" = "<absolute>";
+};
+"81F8521431288899E0EB379B" = {
+"isa" = "PBXBuildFile";
+"fileRef" = "74D697798C2DE60D7049936F";
+};
+};
+"rootObject" = "244210E48437B6556980A702";
+}

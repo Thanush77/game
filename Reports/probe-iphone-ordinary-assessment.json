@@ -1,0 +1,20 @@
+{
+  "scope": "Actual physical iPhone ordinary launch; this allocation/execute method only",
+  "hardwareModel": "iPhone18,2",
+  "osVersion": "Version 27.0 (Build 24A437)",
+  "reportRunID": "9733F41B-D5F3-4A48-9762-BB927AFEA1F6",
+  "reportLastStage": "executionPending",
+  "debuggerAttached": false,
+  "observedReturnValues": [],
+  "result": "FAILED: process killed at generated-code execution",
+  "crash": {
+    "processName": "RuntimeDeviceProbe",
+    "captureTime": "2026-09-28 14:46:29.9141 +0530",
+    "exceptionType": "EXC_BAD_ACCESS",
+    "signal": "SIGKILL",
+    "terminationNamespace": "CODESIGNING",
+    "terminationCode": 2,
+    "terminationIndicator": "Invalid Page"
+  },
+  "limits": "Does not establish that every legitimate execution strategy fails; no Wine, FEX or game execution occurred"
+}

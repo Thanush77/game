@@ -1,0 +1,19 @@
+{
+  "scope": "Ordinary authored Win64 executable; original Wine owns startup",
+  "sha256": {
+    "fresh-main.exe": "7937c7a5f651ec3ca3160798cebb3af856b26a4bd5b43959fe8e8dd3c7c9143e",
+    "fresh-exit.exe": "c56428ceefa12f329c521b98d21559c462c2ced0c315e3e68281be45e0ee4bfc",
+    "fresh-nt-exit.exe": "262db36f3cbbf6f054404b2244b94f46abf820f3757b5d6e76ba58afbbf2e2d9",
+    "apiset.bin": "bb69d005b4f071f78fe70e218591f8682ba4ea7ee659b1d3bf69acebdaf877b9",
+    "fixture-data.txt": "1cad1f6a48f14b2b5389092be203f7b35d3ab2d24bf738ff1bf8b92e715784bf",
+    "windows/system32/ntdll.dll": "2d80f89a1847ec0e12a5af63ba1129ead52e873c236d9f4c76259ec99a341e9b",
+    "windows/system32/kernelbase.dll": "acb4bdc3f3c66c1649499d266aab0999feb90c19bc0b828287815d5bceebc129",
+    "windows/system32/kernel32.dll": "9945c365c703447cc283dc35afe9ae16bec80d67862f1368c984282e664519b5"
+  },
+  "apiSetDataSource": {
+    "path": "ThirdParty/downloads/madeira/app/Madeira/arm64ec-windows/apisetschema.dll",
+    "sha256": "515f37514dd996b39deb86393ea5fd0c93bcf411e7d591351cc448d6221334b4",
+    "dataOnly": true
+  },
+  "gtaVTested": false
+}

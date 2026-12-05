@@ -1,0 +1,1226 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 60;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		019F3B0D5E3E1895DFAFA41B /* RuntimeDeviceProbe/JitFreeModuleBridge.c in Sources */ = {isa = PBXBuildFile; fileRef = 902BE6938BFF3C9C18DEC3FC /* RuntimeDeviceProbe/JitFreeModuleBridge.c */; };
+		0254A9103D65D667677B9899 /* ThirdParty/downloads/madeira/app/Madeira/prefix-template.tar.gz in Resources */ = {isa = PBXBuildFile; fileRef = FE6CE2894BD659C6AF5930C5 /* ThirdParty/downloads/madeira/app/Madeira/prefix-template.tar.gz */; };
+		0364084ABB867491B07A4034 /* RuntimeDeviceProbe/JitFreeModuleBridge.c in Sources */ = {isa = PBXBuildFile; fileRef = 902BE6938BFF3C9C18DEC3FC /* RuntimeDeviceProbe/JitFreeModuleBridge.c */; };
+		039CCA427348430FFA9DFF95 /* PCGameRuntime/Fixtures/jit-free-tls-x64.exe in Resources */ = {isa = PBXBuildFile; fileRef = F04AFDEE948C67DFB757A544 /* PCGameRuntime/Fixtures/jit-free-tls-x64.exe */; };
+		092AFB122005F8223B1DEAFD /* PCGameRuntime/App/PCGameRuntimeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F277AD6E38F211C56B10942 /* PCGameRuntime/App/PCGameRuntimeApp.swift */; };
+		0C1BA629472C6E4E6F45D318 /* Reports/local/windows-fixtures/services-wmi.exe in Resources */ = {isa = PBXBuildFile; fileRef = 8F025FEF982AC18889CCFD0F /* Reports/local/windows-fixtures/services-wmi.exe */; };
+		11F281F91F9A787C96A56125 /* PCGameRuntime/App/TelegramDownloadsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B29D68B33AA9E7E81B1C6E7D /* PCGameRuntime/App/TelegramDownloadsView.swift */; };
+		1279A0ADFBA605DE638178E6 /* PCGameRuntime/App/JITEnableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43A9974641B7CF4A780381F8 /* PCGameRuntime/App/JITEnableView.swift */; };
+		13B3145B569CD41505ED3F10 /* PCGameRuntime/Fixtures/jit-free-wine-metal in Resources */ = {isa = PBXBuildFile; fileRef = 33150DCAA227A168BBD77110 /* PCGameRuntime/Fixtures/jit-free-wine-metal */; };
+		13F784E422E59DB7B9CBA532 /* Reports/local/windows-fixtures/wbemprox.dll in Resources */ = {isa = PBXBuildFile; fileRef = A20B1A08F9B78332CF6B2E02 /* Reports/local/windows-fixtures/wbemprox.dll */; };
+		14B115D7DF0AE4A23A99F843 /* PCGameRuntime/App/JitFreeWineMemoryCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79C669A51412446328EF62FB /* PCGameRuntime/App/JitFreeWineMemoryCheck.swift */; };
+		1559EEBDC260344827D8392A /* /Users/syedkhaja/game/Reports/local/telegram-ios-20261004/config/TelegramConfig.plist in Resources */ = {isa = PBXBuildFile; fileRef = 5E43E0E07FD5598E1150A464 /* /Users/syedkhaja/game/Reports/local/telegram-ios-20261004/config/TelegramConfig.plist */; };
+		17CEE92AB677C1D5A922E3AE /* RuntimeDeviceProbe/TelegramClientBridge.c in Sources */ = {isa = PBXBuildFile; fileRef = 90E4B5B1A1ECDAE1AA312739 /* RuntimeDeviceProbe/TelegramClientBridge.c */; };
+		17EF19E4F510CF02BA19B760 /* /Users/syedkhaja/game/Reports/local/Telegram-Licenses in Resources */ = {isa = PBXBuildFile; fileRef = D90693314845DF90DF1BA7B4 /* /Users/syedkhaja/game/Reports/local/Telegram-Licenses */; };
+		19D6919228E02A6D1F2B148C /* PCGameRuntime/Fixtures/jit-free-wine-files in Resources */ = {isa = PBXBuildFile; fileRef = 989C3A8B2E55A8EC2F7D682B /* PCGameRuntime/Fixtures/jit-free-wine-files */; };
+		1C077E5E586AFF1215B93665 /* PCGameRuntime/App/JitFreeWineBridgeCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = C69E21350F3525F119FDA2D8 /* PCGameRuntime/App/JitFreeWineBridgeCheck.swift */; };
+		21323FDDCEF279D10C4F41EF /* PCGameRuntime/Fixtures/jit-free-wine-metal in Resources */ = {isa = PBXBuildFile; fileRef = 33150DCAA227A168BBD77110 /* PCGameRuntime/Fixtures/jit-free-wine-metal */; };
+		21872FFE48267F5CD35D09F2 /* ThirdParty/downloads/madeira/app/Madeira/cacert.pem in Resources */ = {isa = PBXBuildFile; fileRef = 015598A7386AB790AB675373 /* ThirdParty/downloads/madeira/app/Madeira/cacert.pem */; };
+		279555F0EEE7C5D2DB834768 /* PCGameRuntime/App/JitFreeWineProcessCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D124F6F7DBEEEF8BA03985C /* PCGameRuntime/App/JitFreeWineProcessCheck.swift */; };
+		2CACEB9B5146DBAAB56EC5D5 /* Reports/local/windows-fixtures/runtime-bootstrap.exe in Resources */ = {isa = PBXBuildFile; fileRef = BABAF7E89F7F89529CA775AC /* Reports/local/windows-fixtures/runtime-bootstrap.exe */; };
+		2D8EEB3956B66B6D5788B663 /* PCGameRuntime/Fixtures/jit-free-wine-shader in Resources */ = {isa = PBXBuildFile; fileRef = D5834AE188508F1CBE6B7CC5 /* PCGameRuntime/Fixtures/jit-free-wine-shader */; };
+		31172A2A60CBD1BB6D51C5D1 /* PCGameRuntime/App/DirectDeviceServiceProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49BA8FA5CF0CB342B13E4D34 /* PCGameRuntime/App/DirectDeviceServiceProbe.swift */; };
+		321F974B037318FB11D6CE40 /* RuntimeDeviceProbe/JitFreeProcessEnvironment.c in Sources */ = {isa = PBXBuildFile; fileRef = 53CE8E180EC76CFE69542ABE /* RuntimeDeviceProbe/JitFreeProcessEnvironment.c */; };
+		32DB3687C9990F52F692BD60 /* PCGameRuntime/App/JitFreeWineLoaderCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AA721E95DAD799E23045BE8 /* PCGameRuntime/App/JitFreeWineLoaderCheck.swift */; };
+		33A6CB04EC62EAC847BD7575 /* RuntimeDeviceProbe/JitFreeGuestMemory.c in Sources */ = {isa = PBXBuildFile; fileRef = 7A0704AA4499E0BA4A7545B8 /* RuntimeDeviceProbe/JitFreeGuestMemory.c */; };
+		3668A533F6938676143070CB /* Reports/local/windows-fixtures/atl100.dll in Resources */ = {isa = PBXBuildFile; fileRef = C5D1EC6FB9C0DFED934EB48A /* Reports/local/windows-fixtures/atl100.dll */; };
+		391D48170B1511753C1CC934 /* RuntimeCore in Frameworks */ = {isa = PBXBuildFile; productRef = 2D9640A3120B934BCF6AAE19 /* RuntimeCore */; };
+		3E3BE92A7774694A00FA2D2F /* ThirdParty/downloads/madeira/app/Madeira/aarch64-windows in Resources */ = {isa = PBXBuildFile; fileRef = 0BAFC81EED5924A06B973895 /* ThirdParty/downloads/madeira/app/Madeira/aarch64-windows */; };
+		3F2B9F30417153EAA7823F83 /* PCGameRuntime/App/JitFreeWineCoreCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E148704D05984A65CADCC4F /* PCGameRuntime/App/JitFreeWineCoreCheck.swift */; };
+		3F6EB55BC789BD7F111D2BA6 /* PCGameRuntime/App/JitFreeWineFileCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0FB550622E6CC3E2D3738028 /* PCGameRuntime/App/JitFreeWineFileCheck.swift */; };
+		41AE35E6925250E1C9088C78 /* PCGameRuntime/App/SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59ACDAF952AEE160DF25D257 /* PCGameRuntime/App/SettingsView.swift */; };
+		41DAD9D46A06E304CEBE4F24 /* ThirdParty/downloads/madeira/wine/fonts/tahomabd.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 45C414116762B9BABF7B4F85 /* ThirdParty/downloads/madeira/wine/fonts/tahomabd.ttf */; };
+		4426B38FD3BAADED4B110BD6 /* PCGameRuntime/App/JitFreeWineMetalCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = C89988B8D03A50C9B234494D /* PCGameRuntime/App/JitFreeWineMetalCheck.swift */; };
+		47D1CFF329956D7B611769BF /* /Users/syedkhaja/game/Reports/local/independent-threads-20261004/threaded-game.exe in Resources */ = {isa = PBXBuildFile; fileRef = C6F721321D7D4C3E438D0FF5 /* /Users/syedkhaja/game/Reports/local/independent-threads-20261004/threaded-game.exe */; };
+		486CEC0A38F65AEA579BE2F0 /* Reports/local/windows-fixtures/api-hooks.exe in Resources */ = {isa = PBXBuildFile; fileRef = F6B4C1B1115151FFB5C13277 /* Reports/local/windows-fixtures/api-hooks.exe */; };
+		4C39EA6C580FD725F7D0F4C1 /* RuntimeDeviceProbe/JitFreeMetalBridge.c in Sources */ = {isa = PBXBuildFile; fileRef = B9CCBEDF87A2DC01931B8601 /* RuntimeDeviceProbe/JitFreeMetalBridge.c */; };
+		4D06C078E0F7F88570C8347F /* ThirdParty/downloads/madeira/app/Madeira/PrefixExtractor.c in Sources */ = {isa = PBXBuildFile; fileRef = E6332EAC97A2135124D7904A /* ThirdParty/downloads/madeira/app/Madeira/PrefixExtractor.c */; };
+		4F10C41DF1AA85D6047CBAC8 /* PCGameRuntime/Fixtures/jit-free-wine-loader in Resources */ = {isa = PBXBuildFile; fileRef = EC77304878868E256683E397 /* PCGameRuntime/Fixtures/jit-free-wine-loader */; };
+		5363DAA8C40826DDCA13A4D5 /* Reports/local/windows-fixtures/network.exe in Resources */ = {isa = PBXBuildFile; fileRef = 8D1478666C9B45AD6EE04428 /* Reports/local/windows-fixtures/network.exe */; };
+		599E7F195D51CBBA6D911DA1 /* ThirdParty/downloads/madeira/app/Madeira/prefix-template.tar.gz in Resources */ = {isa = PBXBuildFile; fileRef = FE6CE2894BD659C6AF5930C5 /* ThirdParty/downloads/madeira/app/Madeira/prefix-template.tar.gz */; };
+		59C9DF94B77CBB7023FFB496 /* RuntimeDeviceProbe/JitFreeMetalProvider.m in Sources */ = {isa = PBXBuildFile; fileRef = 7E3235159E0C8EEAC693BF33 /* RuntimeDeviceProbe/JitFreeMetalProvider.m */; };
+		5F5F893D419CD86CBF616D3B /* ThirdParty/downloads/madeira/app/Madeira/cacert.pem in Resources */ = {isa = PBXBuildFile; fileRef = 015598A7386AB790AB675373 /* ThirdParty/downloads/madeira/app/Madeira/cacert.pem */; };
+		610B2E599973B23DA1F8CF89 /* RuntimeDeviceProbe/JitFreePEImage.c in Sources */ = {isa = PBXBuildFile; fileRef = 1B405638D01FE1EA3DDFC11C /* RuntimeDeviceProbe/JitFreePEImage.c */; };
+		65043FC3B7CC524E79CBCC03 /* RuntimeDeviceProbe/JitFreeGuestMemory.c in Sources */ = {isa = PBXBuildFile; fileRef = 7A0704AA4499E0BA4A7545B8 /* RuntimeDeviceProbe/JitFreeGuestMemory.c */; };
+		6C2ED528BE3A19C760F6E0EC /* ThirdParty/downloads/madeira/app/Madeira/aarch64-windows in Resources */ = {isa = PBXBuildFile; fileRef = 0BAFC81EED5924A06B973895 /* ThirdParty/downloads/madeira/app/Madeira/aarch64-windows */; };
+		720F191DE66AA6C2B44ABB67 /* PCGameRuntime/App/JitFreeWineModuleCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 429608C46EE8739A06608706 /* PCGameRuntime/App/JitFreeWineModuleCheck.swift */; };
+		754B2A091F919B9B04BAD786 /* Reports/local/windows-fixtures/d3d11-geometry.exe in Resources */ = {isa = PBXBuildFile; fileRef = 3963C6B6EA95367763C0FD7B /* Reports/local/windows-fixtures/d3d11-geometry.exe */; };
+		7B2F514801B11F0B21E739C4 /* RuntimeDeviceProbe/JitFreeWineClockProvider.c in Sources */ = {isa = PBXBuildFile; fileRef = 51E5E67BAAFC908BAE9F1141 /* RuntimeDeviceProbe/JitFreeWineClockProvider.c */; };
+		7D590248B9037ABE602199F4 /* RuntimeDeviceProbe/PCIndependentWindows.c in Sources */ = {isa = PBXBuildFile; fileRef = 0F30F5C61778FEFCD9493666 /* RuntimeDeviceProbe/PCIndependentWindows.c */; };
+		7DE71B49AACD81319A146505 /* PCGameRuntime/Fixtures/jit-free-wine-process in Resources */ = {isa = PBXBuildFile; fileRef = 928BE7C71EE63E2BDD58AB87 /* PCGameRuntime/Fixtures/jit-free-wine-process */; };
+		7FF41B2B1CD6E4AAFAD686D4 /* RuntimeDeviceProbe/JitFreeProcessEnvironment.c in Sources */ = {isa = PBXBuildFile; fileRef = 53CE8E180EC76CFE69542ABE /* RuntimeDeviceProbe/JitFreeProcessEnvironment.c */; };
+		8175DE598CA37F46DBEC9418 /* RuntimeDeviceProbe/JitFreeWineBridge.c in Sources */ = {isa = PBXBuildFile; fileRef = C30A6584728172863A097831 /* RuntimeDeviceProbe/JitFreeWineBridge.c */; };
+		81BF4AA6DE35950250C12698 /* ThirdParty/downloads/madeira/app/Madeira/nls in Resources */ = {isa = PBXBuildFile; fileRef = C5DDAF420B55B60475AE013E /* ThirdParty/downloads/madeira/app/Madeira/nls */; };
+		8512BE7A4C721A39C7F0F32E /* RuntimeDeviceProbe/ExecutionProbe.c in Sources */ = {isa = PBXBuildFile; fileRef = AC805A81EF3DD901B976E37F /* RuntimeDeviceProbe/ExecutionProbe.c */; };
+		86FD243BE2464F5912AE476E /* Reports/local/windows-fixtures/thread-context.exe in Resources */ = {isa = PBXBuildFile; fileRef = D4C6D3A6FBF5C3B3631AD7A9 /* Reports/local/windows-fixtures/thread-context.exe */; };
+		89DA17D4E7792507FD559F80 /* PCGameRuntime/Fixtures/jit-free-modules in Resources */ = {isa = PBXBuildFile; fileRef = 3B7B70E5CF1D23739229669A /* PCGameRuntime/Fixtures/jit-free-modules */; };
+		8AECA5B0771C04B1C923F72D /* PCGameRuntime/App/JitFreeWineModuleCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 429608C46EE8739A06608706 /* PCGameRuntime/App/JitFreeWineModuleCheck.swift */; };
+		8C19B0733568B0DE5E84F099 /* RuntimeDeviceProbe/JitFreeWineBridge.c in Sources */ = {isa = PBXBuildFile; fileRef = C30A6584728172863A097831 /* RuntimeDeviceProbe/JitFreeWineBridge.c */; };
+		8D6BDAA2BF1FA71B34EC271B /* ThirdParty/downloads/madeira/wine/fonts/tahoma.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C17D0344C3E61176F458FF93 /* ThirdParty/downloads/madeira/wine/fonts/tahoma.ttf */; };
+		8E80003E6E4A1F1EBE9C5F80 /* PCGameRuntime/App/LibraryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16E8F3E3F405B1192296751E /* PCGameRuntime/App/LibraryView.swift */; };
+		8F391E89D6C4925D6D5D7135 /* ThirdParty/downloads/madeira/app/Madeira/nls in Resources */ = {isa = PBXBuildFile; fileRef = C5DDAF420B55B60475AE013E /* ThirdParty/downloads/madeira/app/Madeira/nls */; };
+		91596F6079D535D734C1642A /* RuntimeCore in Frameworks */ = {isa = PBXBuildFile; productRef = A8792157CB4F27FB949C035F /* RuntimeCore */; };
+		949A49F879CE9B4A77664CDD /* RuntimeDeviceProbe/JitFreeMetalProvider.m in Sources */ = {isa = PBXBuildFile; fileRef = 7E3235159E0C8EEAC693BF33 /* RuntimeDeviceProbe/JitFreeMetalProvider.m */; };
+		970BE104793E8F8A796D2CBC /* RuntimeDeviceProbe/IndependentWindowsAPI.c in Sources */ = {isa = PBXBuildFile; fileRef = B02EA181C84E253D87A2512E /* RuntimeDeviceProbe/IndependentWindowsAPI.c */; };
+		97BAAD870EA421AE6988CB9C /* PCGameRuntime/App/AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4EC8A9C9C746539165B6FF0C /* PCGameRuntime/App/AppModel.swift */; };
+		A1B2C3D4E5F60718AABB0001 /* PCGameRuntime/App/HallowLaunchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718AABB0011 /* PCGameRuntime/App/HallowLaunchView.swift */; };
+		A1B2C3D4E5F60718AABB0002 /* PCGameRuntime/App/HallowIntroHaptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718AABB0012 /* PCGameRuntime/App/HallowIntroHaptics.swift */; };
+		A1B2C3D4E5F60718AABB0003 /* PCGameRuntime/App/HallowIntroDirector.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718AABB0013 /* PCGameRuntime/App/HallowIntroDirector.swift */; };
+		A1B2C3D4E5F60718AABB0005 /* PCGameRuntime/App/HallowIntroScene.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718AABB0015 /* PCGameRuntime/App/HallowIntroScene.swift */; };
+		A1B2C3D4E5F60718AABB0006 /* PCGameRuntime/App/HallowGlass.metal in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718AABB0016 /* PCGameRuntime/App/HallowGlass.metal */; };
+		A1B2C3D4E5F60718AABB0004 /* PCGameRuntime/Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4E5F60718AABB0014 /* PCGameRuntime/Assets.xcassets */; };
+		99819D13F4896EE45D49FB5F /* PCGameRuntime/App/TouchControllerOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBE7221EE6062CF1928BAD99 /* PCGameRuntime/App/TouchControllerOverlay.swift */; };
+		9C64B4F4D57490596AF74E9C /* PCGameRuntime/App/DiagnosticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98F5880C8C949AA5313FDA0B /* PCGameRuntime/App/DiagnosticsView.swift */; };
+		9DAA51E053EA21E9EC97D756 /* ThirdParty/downloads/madeira/app/Madeira/PrefixExtractor.c in Sources */ = {isa = PBXBuildFile; fileRef = E6332EAC97A2135124D7904A /* ThirdParty/downloads/madeira/app/Madeira/PrefixExtractor.c */; };
+		9DB3643DAE1DBE644D93C1C4 /* IndependentWindowsApp/IndependentWindowsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6E2D393257F9630E77E269DE /* IndependentWindowsApp/IndependentWindowsApp.swift */; };
+		9FD2BFB2DF9625BA68624573 /* PCGameRuntime/App/OnDeviceJITScript.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0E5BC46859681BD8CE7EBA7 /* PCGameRuntime/App/OnDeviceJITScript.swift */; };
+		A80398644F1A86F7FC5D0F2E /* RuntimeDeviceProbe/JitFreeFileSystem.c in Sources */ = {isa = PBXBuildFile; fileRef = 898C1105466EE74442B95485 /* RuntimeDeviceProbe/JitFreeFileSystem.c */; };
+		AFA70013FD62CD330F8ADC49 /* PCGameRuntime/Fixtures/hello-x64.exe in Resources */ = {isa = PBXBuildFile; fileRef = 710A18C5229FF7327A87221B /* PCGameRuntime/Fixtures/hello-x64.exe */; };
+		AFDC79A8F613D9253CA4EE2D /* RuntimeDeviceProbe/JitFreeFileSystem.c in Sources */ = {isa = PBXBuildFile; fileRef = 898C1105466EE74442B95485 /* RuntimeDeviceProbe/JitFreeFileSystem.c */; };
+		B617A4EE70497F171FBDCF08 /* RuntimeDeviceProbe/JitFreeWineClockProvider.c in Sources */ = {isa = PBXBuildFile; fileRef = 51E5E67BAAFC908BAE9F1141 /* RuntimeDeviceProbe/JitFreeWineClockProvider.c */; };
+		B667AA9D09DBF44646FD0C6C /* PCGameRuntime/App/TelegramDownloadsModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DF4B1A0A30E726CF7209981 /* PCGameRuntime/App/TelegramDownloadsModel.swift */; };
+		B6B837A6972EC1E8628C4B40 /* IndependentWindowsApp/IndependentWindowsSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = C4553D640531391AB3520CE9 /* IndependentWindowsApp/IndependentWindowsSession.swift */; };
+		BB3F966EF0A5CB231658FB74 /* PCGameRuntime/Fixtures/jit-free-memory in Resources */ = {isa = PBXBuildFile; fileRef = 18C9A22657B9E7FF4ACA5FC8 /* PCGameRuntime/Fixtures/jit-free-memory */; };
+		BCD2C0F8BD6854885F2E8F2E /* ThirdParty/downloads/madeira/wine/fonts/tahoma.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C17D0344C3E61176F458FF93 /* ThirdParty/downloads/madeira/wine/fonts/tahoma.ttf */; };
+		C38A89CB63AF5212B2FD368F /* RuntimeDeviceProbe/RuntimeDeviceProbeApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22EEBEAFE7C8DF1A3341D453 /* RuntimeDeviceProbe/RuntimeDeviceProbeApp.swift */; };
+		C439B59D96FD072604BED27A /* PCGameRuntime/Fixtures/jit-free-wine-shader in Resources */ = {isa = PBXBuildFile; fileRef = D5834AE188508F1CBE6B7CC5 /* PCGameRuntime/Fixtures/jit-free-wine-shader */; };
+		C47D44F0838E3A64F264679E /* ThirdParty/downloads/madeira/wine/fonts/marlett.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E510E1BDD8AFE8D9EA8446A3 /* ThirdParty/downloads/madeira/wine/fonts/marlett.ttf */; };
+		D13A6960C123112395010C74 /* ThirdParty/downloads/madeira/wine/fonts/marlett.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E510E1BDD8AFE8D9EA8446A3 /* ThirdParty/downloads/madeira/wine/fonts/marlett.ttf */; };
+		D6A0A2B86D353A0506F0CB71 /* RuntimeDeviceProbe/WineProbe.m in Sources */ = {isa = PBXBuildFile; fileRef = 43094F13068DC5498C4AA3E9 /* RuntimeDeviceProbe/WineProbe.m */; };
+		DA3912E0400B6248634877CB /* PCGameRuntime/App/ControllerMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40AA7A793BF0F383EBBE88B6 /* PCGameRuntime/App/ControllerMonitor.swift */; };
+		DBAB501AF03DFBF8800E27B7 /* Reports/local/windows-fixtures/d3d11-present.exe in Resources */ = {isa = PBXBuildFile; fileRef = 7CE71CC01F01BB0A5E03C9AF /* Reports/local/windows-fixtures/d3d11-present.exe */; };
+		DC69456BE1E265E7E9C7C9CF /* Reports/local/windows-fixtures/wbemprox.dll in Resources */ = {isa = PBXBuildFile; fileRef = A20B1A08F9B78332CF6B2E02 /* Reports/local/windows-fixtures/wbemprox.dll */; };
+		DF69CAFE42B797E39BDCE5FC /* RuntimeDeviceProbe/WineProbe.m in Sources */ = {isa = PBXBuildFile; fileRef = 43094F13068DC5498C4AA3E9 /* RuntimeDeviceProbe/WineProbe.m */; };
+		E14676D7901AA9812090DE6F /* Reports/local/windows-fixtures/services-wmi.exe in Resources */ = {isa = PBXBuildFile; fileRef = 8F025FEF982AC18889CCFD0F /* Reports/local/windows-fixtures/services-wmi.exe */; };
+		E2A7E393BCF491BAA1A66D3C /* PCGameRuntime/App/JitFreeWineProcessContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 469A6FCA80B734FC989275EF /* PCGameRuntime/App/JitFreeWineProcessContext.swift */; };
+		E62F4E99A6D7354578B121AC /* Reports/local/windows-fixtures/runtime-bootstrap.exe in Resources */ = {isa = PBXBuildFile; fileRef = BABAF7E89F7F89529CA775AC /* Reports/local/windows-fixtures/runtime-bootstrap.exe */; };
+		E6DB49EB1E5BD19D531D3C94 /* ThirdParty/build/wine-network-runtime/arm64ec-windows in Resources */ = {isa = PBXBuildFile; fileRef = CBBD9FC6C1AA6EA4D5861734 /* ThirdParty/build/wine-network-runtime/arm64ec-windows */; };
+		E74605F8EFA0AF50D57ACA23 /* RuntimeDeviceProbe/ExecutionProbe.c in Sources */ = {isa = PBXBuildFile; fileRef = AC805A81EF3DD901B976E37F /* RuntimeDeviceProbe/ExecutionProbe.c */; };
+		E9EE2D9C955F5F006A0103BA /* Reports/local/windows-fixtures/exec-memory.exe in Resources */ = {isa = PBXBuildFile; fileRef = E61F20CC8C5F08C5A4CAC45D /* Reports/local/windows-fixtures/exec-memory.exe */; };
+		EB5F2271D7AD4D13C252AFE2 /* PCGameRuntime/Fixtures/jit-free-clocks-x64.exe in Resources */ = {isa = PBXBuildFile; fileRef = 76A91C423EA0082A3826166C /* PCGameRuntime/Fixtures/jit-free-clocks-x64.exe */; };
+		EBE8C6BB6A0E99EE841BD0D2 /* Reports/local/windows-fixtures/atl100.dll in Resources */ = {isa = PBXBuildFile; fileRef = C5D1EC6FB9C0DFED934EB48A /* Reports/local/windows-fixtures/atl100.dll */; };
+		EC8BA8F12F4B94BF1AF4803A /* PCGameRuntime/App/JitFreeWineMetalCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = C89988B8D03A50C9B234494D /* PCGameRuntime/App/JitFreeWineMetalCheck.swift */; };
+		ECCBF4CE7CAD541E330B7B55 /* PCGameRuntime/App/JitFreeWineProcessContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 469A6FCA80B734FC989275EF /* PCGameRuntime/App/JitFreeWineProcessContext.swift */; };
+		EDA797445A34B707572B28C2 /* PCGameRuntime/Fixtures/jit-free-wine-core in Resources */ = {isa = PBXBuildFile; fileRef = 33678C7F04CB11D859F5E82F /* PCGameRuntime/Fixtures/jit-free-wine-core */; };
+		EE22866B1211DEC6140594E8 /* PCGameRuntime/App/JitFreeWineThreadCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D88089F42BEA67E928535A9 /* PCGameRuntime/App/JitFreeWineThreadCheck.swift */; };
+		EEE18D88E56FCAEB6426AC32 /* PCGameRuntime/App/JitFreeWineTLSCheck.swift in Sources */ = {isa = PBXBuildFile; fileRef = 569D470F8C7FD60814FDF54C /* PCGameRuntime/App/JitFreeWineTLSCheck.swift */; };
+		F1F84CB4D9189D7FC0E76223 /* ThirdParty/downloads/madeira/wine/fonts/tahomabd.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 45C414116762B9BABF7B4F85 /* ThirdParty/downloads/madeira/wine/fonts/tahomabd.ttf */; };
+		F383209D30CEF9C7CB6781FD /* RuntimeDeviceProbe/JitFreeMetalBridge.c in Sources */ = {isa = PBXBuildFile; fileRef = B9CCBEDF87A2DC01931B8601 /* RuntimeDeviceProbe/JitFreeMetalBridge.c */; };
+		F6C731FAFF8406E04291258D /* Reports/local/windows-fixtures/d3d11-triangle.exe in Resources */ = {isa = PBXBuildFile; fileRef = 01D5273A3ED20052E9756BA5 /* Reports/local/windows-fixtures/d3d11-triangle.exe */; };
+		FDB141FBB1ADA2DB0876CFD3 /* RuntimeDeviceProbe/JitFreePEImage.c in Sources */ = {isa = PBXBuildFile; fileRef = 1B405638D01FE1EA3DDFC11C /* RuntimeDeviceProbe/JitFreePEImage.c */; };
+		FF5B323D6595FAAE243C162F /* ThirdParty/build/wine-network-runtime/arm64ec-windows in Resources */ = {isa = PBXBuildFile; fileRef = CBBD9FC6C1AA6EA4D5861734 /* ThirdParty/build/wine-network-runtime/arm64ec-windows */; };
+		11EEAD69CD94492D114858DD /* PCGameRuntime/App/HallowWebKitGameSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27EABA1DBA91C9A967E10D83; };
+		AFE79FA0669D652A0C1D0AA6 /* PCGameRuntime/App/HallowWebKitLaunch.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8AA0F6A282042E0F39B06CD; };
+		A8C8D30D6A6C3B4D68A52622 /* PCGameRuntime/App/TelegramGameStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73D790C2D0547A8E7DC5A338; };
+		2149872AB473F119D4BD3D90 /* Tests/WebKitX64HostService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C13F3BE7E1F7023F3E493775; };
+		37FC61BE1E628BE3BB7C8A0B /* PCGameRuntime/WebKitGuestEngine/NTFileHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = E520783582DD5AE94086709C; };
+		C0F092E275EA12684E981E51 /* PCGameRuntime/WebKitGuestEngine/GameFileService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F137B7C6429958B94728A72; };
+		45D551C9D919EF1694A9E0A1 /* PCGameRuntime/WebKitGuestEngine/CloudFileLease.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22021A6BCB3E27A52CF3B5FD; };
+		5B08F505C06724ACA6235797 /* PCGameRuntime/WebKitGuestEngine/MetalHost.m in Sources */ = {isa = PBXBuildFile; fileRef = 214D956D5543DA05E91E92F0; settings = {COMPILER_FLAGS = "-fno-objc-arc"; }; };
+		E49D4809A6FFDF7491750EC5 /* PCGameRuntime/WebKitGuestEngine/WebKitRenderSnapshots.c in Sources */ = {isa = PBXBuildFile; fileRef = F0AE5C01B5CA1E4479E29255; };
+		A632D841A0C559282FE5BED5 /* PCGameRuntime/WebKitGuestEngine/ShaderHost.m in Sources */ = {isa = PBXBuildFile; fileRef = 5B161BA6BF26E5C42FE133C5; settings = {COMPILER_FLAGS = "-fno-objc-arc"; }; };
+		3CC10D671CABAB4253ECE6FA /* PCGameRuntime/WebKitGuestEngine/WebKitShaderSnapshots.c in Sources */ = {isa = PBXBuildFile; fileRef = 0414F689C46B92A2378EA0EF; };
+		A98BEDDF25DBF92860EE398B /* PCGameRuntime/WebKitGuestEngine/ShaderNativeProvider.c in Sources */ = {isa = PBXBuildFile; fileRef = DD1E60C5D5BCE120D1ED3669; };
+		31CDF191C2C0FF110F505BCF /* RuntimeDeviceProbe/JitFreeShaderBridge.c in Sources */ = {isa = PBXBuildFile; fileRef = 26657AD81770AB14D5D4CA40; };
+		F7EA1F3A91DC3D3018B56EA2 /* Tests/WebKitMetalPublicProvider.m in Sources */ = {isa = PBXBuildFile; fileRef = 9F9AD5E8E8D928A2A99B55F5; settings = {COMPILER_FLAGS = "-fno-objc-arc"; }; };
+		67E76017E1BCA994BC298FD8 /* RuntimeDeviceProbe/PCGamesCloudFiles.c in Sources */ = {isa = PBXBuildFile; fileRef = 7303CF6448C5BAF4C57B3EE3; };
+		FF507D07418069FC0441A3DF /* RuntimeDeviceProbe/PCGamesCloudEngine.c in Sources */ = {isa = PBXBuildFile; fileRef = BBB7AD942E7882C9C870A24A; };
+		B67D8C0429FAA51A7056C274 /* WindowsGame in Resources */ = {isa = PBXBuildFile; fileRef = C1EA5067CDE81CA040A7BD83; };
+		161D5F50D50954B546DBA580 /* PCGameRuntime/WebKitGuestEngine/CloudPlaceholderLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 281624F32BEFA247B2DEFAF7; };
+		F26C1FE315CF337AA2FFB41E /* RuntimeDeviceProbe/JitFreeMetalSurfaceProvider.m in Sources */ = {isa = PBXBuildFile; fileRef = 674650642D72A47A0FFF4C24; settings = {COMPILER_FLAGS = "-fobjc-arc"; }; };
+		7012C4AE1EDF00F7250540E8 /* CloudGaming/gameStream/HallowSavedCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 61D5744DEAD713CAE5B7621E; };
+		56E3A5D059FBEB172BAAD9E5 /* HallowArenaGTAProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7B8E0E0EB242CD06D61E1241; };
+		596919FF28682C8000186163 /* HallowArenaRemoteLibrary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AA432210E03BA505764D7B5; };
+		C47FEF585482E875AE9D7FE0 /* HallowArenaStream.swift in Sources */ = {isa = PBXBuildFile; fileRef = 36AB210C8E639497D02C6A87; };
+		20BEB4D570ADE1E9C71D8F88 /* HallowArenaTelegram.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2347755CDEA09D9DC318693E; };
+		D198DFB9D43087C41919B798 /* HallowArenaView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 358E962280516BDE8A7C19E7; };
+		E991DE30F847263C615571D8 /* HaloPhase3View.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7CCC8C2900D4C41618C6D418; };
+		60A22E042983FD31DC069A54 /* Capsule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 276BBB75555DF82691B42427; };
+		E1E53C166A93C83BC05D7C33 /* InputPacer.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5747C36C396CC7BF9403048; };
+		5A46BEDAA966FC5D48669149 /* PixelWitness.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1DD647D80FEC99F3985F591; };
+		01E8C65CD523F49A0F7E0C2A /* TinyMachine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 277765F4769FE4BB8D6C0D4D; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		015598A7386AB790AB675373 /* ThirdParty/downloads/madeira/app/Madeira/cacert.pem */ = {isa = PBXFileReference; lastKnownFileType = text; path = ThirdParty/downloads/madeira/app/Madeira/cacert.pem; sourceTree = SOURCE_ROOT; };
+		01D5273A3ED20052E9756BA5 /* Reports/local/windows-fixtures/d3d11-triangle.exe */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Reports/local/windows-fixtures/d3d11-triangle.exe"; sourceTree = SOURCE_ROOT; };
+		0BAFC81EED5924A06B973895 /* ThirdParty/downloads/madeira/app/Madeira/aarch64-windows */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "ThirdParty/downloads/madeira/app/Madeira/aarch64-windows"; sourceTree = SOURCE_ROOT; };
+		0DF4B1A0A30E726CF7209981 /* PCGameRuntime/App/TelegramDownloadsModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/TelegramDownloadsModel.swift; sourceTree = SOURCE_ROOT; };
+		0E673E8516754011D169089B /* RuntimeDeviceProbe/TelegramClientBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RuntimeDeviceProbe/TelegramClientBridge.h; sourceTree = SOURCE_ROOT; };
+		0F30F5C61778FEFCD9493666 /* RuntimeDeviceProbe/PCIndependentWindows.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = RuntimeDeviceProbe/PCIndependentWindows.c; sourceTree = SOURCE_ROOT; };
+		0FB550622E6CC3E2D3738028 /* PCGameRuntime/App/JitFreeWineFileCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/JitFreeWineFileCheck.swift; sourceTree = SOURCE_ROOT; };
+		16E8F3E3F405B1192296751E /* PCGameRuntime/App/LibraryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/LibraryView.swift; sourceTree = SOURCE_ROOT; };
+		18C9A22657B9E7FF4ACA5FC8 /* PCGameRuntime/Fixtures/jit-free-memory */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "PCGameRuntime/Fixtures/jit-free-memory"; sourceTree = SOURCE_ROOT; };
+		1B405638D01FE1EA3DDFC11C /* RuntimeDeviceProbe/JitFreePEImage.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = RuntimeDeviceProbe/JitFreePEImage.c; sourceTree = SOURCE_ROOT; };
+		1D124F6F7DBEEEF8BA03985C /* PCGameRuntime/App/JitFreeWineProcessCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/JitFreeWineProcessCheck.swift; sourceTree = SOURCE_ROOT; };
+		22EEBEAFE7C8DF1A3341D453 /* RuntimeDeviceProbe/RuntimeDeviceProbeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RuntimeDeviceProbe/RuntimeDeviceProbeApp.swift; sourceTree = SOURCE_ROOT; };
+		243CAFD664FD0816015CA6C9 /* RuntimeDeviceProbe/JitFreeMetalBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RuntimeDeviceProbe/JitFreeMetalBridge.h; sourceTree = SOURCE_ROOT; };
+		275BD16A9B37B11708B3EB8C /* RuntimeDeviceProbe/JitFreeGuestMemory.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RuntimeDeviceProbe/JitFreeGuestMemory.h; sourceTree = SOURCE_ROOT; };
+		33150DCAA227A168BBD77110 /* PCGameRuntime/Fixtures/jit-free-wine-metal */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "PCGameRuntime/Fixtures/jit-free-wine-metal"; sourceTree = SOURCE_ROOT; };
+		33678C7F04CB11D859F5E82F /* PCGameRuntime/Fixtures/jit-free-wine-core */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "PCGameRuntime/Fixtures/jit-free-wine-core"; sourceTree = SOURCE_ROOT; };
+		3963C6B6EA95367763C0FD7B /* Reports/local/windows-fixtures/d3d11-geometry.exe */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Reports/local/windows-fixtures/d3d11-geometry.exe"; sourceTree = SOURCE_ROOT; };
+		3B7B70E5CF1D23739229669A /* PCGameRuntime/Fixtures/jit-free-modules */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "PCGameRuntime/Fixtures/jit-free-modules"; sourceTree = SOURCE_ROOT; };
+		40AA7A793BF0F383EBBE88B6 /* PCGameRuntime/App/ControllerMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/ControllerMonitor.swift; sourceTree = SOURCE_ROOT; };
+		429608C46EE8739A06608706 /* PCGameRuntime/App/JitFreeWineModuleCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/JitFreeWineModuleCheck.swift; sourceTree = SOURCE_ROOT; };
+		43094F13068DC5498C4AA3E9 /* RuntimeDeviceProbe/WineProbe.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RuntimeDeviceProbe/WineProbe.m; sourceTree = SOURCE_ROOT; };
+		43A9974641B7CF4A780381F8 /* PCGameRuntime/App/JITEnableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/JITEnableView.swift; sourceTree = SOURCE_ROOT; };
+		45C414116762B9BABF7B4F85 /* ThirdParty/downloads/madeira/wine/fonts/tahomabd.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = ThirdParty/downloads/madeira/wine/fonts/tahomabd.ttf; sourceTree = SOURCE_ROOT; };
+		469A6FCA80B734FC989275EF /* PCGameRuntime/App/JitFreeWineProcessContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/JitFreeWineProcessContext.swift; sourceTree = SOURCE_ROOT; };
+		49BA8FA5CF0CB342B13E4D34 /* PCGameRuntime/App/DirectDeviceServiceProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/DirectDeviceServiceProbe.swift; sourceTree = SOURCE_ROOT; };
+		4EC8A9C9C746539165B6FF0C /* PCGameRuntime/App/AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/AppModel.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60718AABB0011 /* PCGameRuntime/App/HallowLaunchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/HallowLaunchView.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60718AABB0012 /* PCGameRuntime/App/HallowIntroHaptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/HallowIntroHaptics.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60718AABB0013 /* PCGameRuntime/App/HallowIntroDirector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/HallowIntroDirector.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60718AABB0015 /* PCGameRuntime/App/HallowIntroScene.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/HallowIntroScene.swift; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60718AABB0016 /* PCGameRuntime/App/HallowGlass.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = PCGameRuntime/App/HallowGlass.metal; sourceTree = SOURCE_ROOT; };
+		A1B2C3D4E5F60718AABB0014 /* PCGameRuntime/Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = PCGameRuntime/Assets.xcassets; sourceTree = SOURCE_ROOT; };
+		4F277AD6E38F211C56B10942 /* PCGameRuntime/App/PCGameRuntimeApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/PCGameRuntimeApp.swift; sourceTree = SOURCE_ROOT; };
+		51E5E67BAAFC908BAE9F1141 /* RuntimeDeviceProbe/JitFreeWineClockProvider.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = RuntimeDeviceProbe/JitFreeWineClockProvider.c; sourceTree = SOURCE_ROOT; };
+		53CE8E180EC76CFE69542ABE /* RuntimeDeviceProbe/JitFreeProcessEnvironment.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = RuntimeDeviceProbe/JitFreeProcessEnvironment.c; sourceTree = SOURCE_ROOT; };
+		569D470F8C7FD60814FDF54C /* PCGameRuntime/App/JitFreeWineTLSCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/JitFreeWineTLSCheck.swift; sourceTree = SOURCE_ROOT; };
+		59ACDAF952AEE160DF25D257 /* PCGameRuntime/App/SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/SettingsView.swift; sourceTree = SOURCE_ROOT; };
+		5C93553B5030D4CA078644D4 /* RuntimeDeviceProbe.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = RuntimeDeviceProbe.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		5E43E0E07FD5598E1150A464 /* /Users/syedkhaja/game/Reports/local/telegram-ios-20261004/config/TelegramConfig.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "/Users/syedkhaja/game/Reports/local/telegram-ios-20261004/config/TelegramConfig.plist"; sourceTree = "<absolute>"; };
+		6841E60144B9ABFA7C0DCE4A /* RuntimeDeviceProbe/WineProbe.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RuntimeDeviceProbe/WineProbe.h; sourceTree = SOURCE_ROOT; };
+		6E2D393257F9630E77E269DE /* IndependentWindowsApp/IndependentWindowsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IndependentWindowsApp/IndependentWindowsApp.swift; sourceTree = SOURCE_ROOT; };
+		710A18C5229FF7327A87221B /* PCGameRuntime/Fixtures/hello-x64.exe */ = {isa = PBXFileReference; lastKnownFileType = file; path = "PCGameRuntime/Fixtures/hello-x64.exe"; sourceTree = SOURCE_ROOT; };
+		7222580D5F62EFE69E152E85 /* RuntimeDeviceProbe/JitFreePEImage.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RuntimeDeviceProbe/JitFreePEImage.h; sourceTree = SOURCE_ROOT; };
+		76A91C423EA0082A3826166C /* PCGameRuntime/Fixtures/jit-free-clocks-x64.exe */ = {isa = PBXFileReference; lastKnownFileType = file; path = "PCGameRuntime/Fixtures/jit-free-clocks-x64.exe"; sourceTree = SOURCE_ROOT; };
+		79C669A51412446328EF62FB /* PCGameRuntime/App/JitFreeWineMemoryCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/JitFreeWineMemoryCheck.swift; sourceTree = SOURCE_ROOT; };
+		7A0704AA4499E0BA4A7545B8 /* RuntimeDeviceProbe/JitFreeGuestMemory.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = RuntimeDeviceProbe/JitFreeGuestMemory.c; sourceTree = SOURCE_ROOT; };
+		7CE71CC01F01BB0A5E03C9AF /* Reports/local/windows-fixtures/d3d11-present.exe */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Reports/local/windows-fixtures/d3d11-present.exe"; sourceTree = SOURCE_ROOT; };
+		7D88089F42BEA67E928535A9 /* PCGameRuntime/App/JitFreeWineThreadCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/JitFreeWineThreadCheck.swift; sourceTree = SOURCE_ROOT; };
+		7E3235159E0C8EEAC693BF33 /* RuntimeDeviceProbe/JitFreeMetalProvider.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = RuntimeDeviceProbe/JitFreeMetalProvider.m; sourceTree = SOURCE_ROOT; };
+		898C1105466EE74442B95485 /* RuntimeDeviceProbe/JitFreeFileSystem.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = RuntimeDeviceProbe/JitFreeFileSystem.c; sourceTree = SOURCE_ROOT; };
+		8AA721E95DAD799E23045BE8 /* PCGameRuntime/App/JitFreeWineLoaderCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/JitFreeWineLoaderCheck.swift; sourceTree = SOURCE_ROOT; };
+		8D1478666C9B45AD6EE04428 /* Reports/local/windows-fixtures/network.exe */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Reports/local/windows-fixtures/network.exe"; sourceTree = SOURCE_ROOT; };
+		8F025FEF982AC18889CCFD0F /* Reports/local/windows-fixtures/services-wmi.exe */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Reports/local/windows-fixtures/services-wmi.exe"; sourceTree = SOURCE_ROOT; };
+		902BE6938BFF3C9C18DEC3FC /* RuntimeDeviceProbe/JitFreeModuleBridge.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = RuntimeDeviceProbe/JitFreeModuleBridge.c; sourceTree = SOURCE_ROOT; };
+		90E4B5B1A1ECDAE1AA312739 /* RuntimeDeviceProbe/TelegramClientBridge.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = RuntimeDeviceProbe/TelegramClientBridge.c; sourceTree = SOURCE_ROOT; };
+		928BE7C71EE63E2BDD58AB87 /* PCGameRuntime/Fixtures/jit-free-wine-process */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "PCGameRuntime/Fixtures/jit-free-wine-process"; sourceTree = SOURCE_ROOT; };
+		989C3A8B2E55A8EC2F7D682B /* PCGameRuntime/Fixtures/jit-free-wine-files */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "PCGameRuntime/Fixtures/jit-free-wine-files"; sourceTree = SOURCE_ROOT; };
+		98F5880C8C949AA5313FDA0B /* PCGameRuntime/App/DiagnosticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/DiagnosticsView.swift; sourceTree = SOURCE_ROOT; };
+		9E148704D05984A65CADCC4F /* PCGameRuntime/App/JitFreeWineCoreCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/JitFreeWineCoreCheck.swift; sourceTree = SOURCE_ROOT; };
+		A172CEDCAE47474B615C54D5 /* PCGameRuntime.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = PCGameRuntime.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A20B1A08F9B78332CF6B2E02 /* Reports/local/windows-fixtures/wbemprox.dll */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Reports/local/windows-fixtures/wbemprox.dll"; sourceTree = SOURCE_ROOT; };
+		AC805A81EF3DD901B976E37F /* RuntimeDeviceProbe/ExecutionProbe.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = RuntimeDeviceProbe/ExecutionProbe.c; sourceTree = SOURCE_ROOT; };
+		B02EA181C84E253D87A2512E /* RuntimeDeviceProbe/IndependentWindowsAPI.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = RuntimeDeviceProbe/IndependentWindowsAPI.c; sourceTree = SOURCE_ROOT; };
+		B29D68B33AA9E7E81B1C6E7D /* PCGameRuntime/App/TelegramDownloadsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/TelegramDownloadsView.swift; sourceTree = SOURCE_ROOT; };
+		B9CCBEDF87A2DC01931B8601 /* RuntimeDeviceProbe/JitFreeMetalBridge.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = RuntimeDeviceProbe/JitFreeMetalBridge.c; sourceTree = SOURCE_ROOT; };
+		BABAF7E89F7F89529CA775AC /* Reports/local/windows-fixtures/runtime-bootstrap.exe */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Reports/local/windows-fixtures/runtime-bootstrap.exe"; sourceTree = SOURCE_ROOT; };
+		BBE7221EE6062CF1928BAD99 /* PCGameRuntime/App/TouchControllerOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/TouchControllerOverlay.swift; sourceTree = SOURCE_ROOT; };
+		C17D0344C3E61176F458FF93 /* ThirdParty/downloads/madeira/wine/fonts/tahoma.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = ThirdParty/downloads/madeira/wine/fonts/tahoma.ttf; sourceTree = SOURCE_ROOT; };
+		C30A6584728172863A097831 /* RuntimeDeviceProbe/JitFreeWineBridge.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = RuntimeDeviceProbe/JitFreeWineBridge.c; sourceTree = SOURCE_ROOT; };
+		C4553D640531391AB3520CE9 /* IndependentWindowsApp/IndependentWindowsSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IndependentWindowsApp/IndependentWindowsSession.swift; sourceTree = SOURCE_ROOT; };
+		C5D1EC6FB9C0DFED934EB48A /* Reports/local/windows-fixtures/atl100.dll */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Reports/local/windows-fixtures/atl100.dll"; sourceTree = SOURCE_ROOT; };
+		C5DDAF420B55B60475AE013E /* ThirdParty/downloads/madeira/app/Madeira/nls */ = {isa = PBXFileReference; lastKnownFileType = folder; path = ThirdParty/downloads/madeira/app/Madeira/nls; sourceTree = SOURCE_ROOT; };
+		C69E21350F3525F119FDA2D8 /* PCGameRuntime/App/JitFreeWineBridgeCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/JitFreeWineBridgeCheck.swift; sourceTree = SOURCE_ROOT; };
+		C6F721321D7D4C3E438D0FF5 /* /Users/syedkhaja/game/Reports/local/independent-threads-20261004/threaded-game.exe */ = {isa = PBXFileReference; lastKnownFileType = file; path = "/Users/syedkhaja/game/Reports/local/independent-threads-20261004/threaded-game.exe"; sourceTree = "<absolute>"; };
+		C7B2A177A75090EAF095ADFE /* RuntimeDeviceProbe/IndependentWindowsAPI.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RuntimeDeviceProbe/IndependentWindowsAPI.h; sourceTree = SOURCE_ROOT; };
+		C89988B8D03A50C9B234494D /* PCGameRuntime/App/JitFreeWineMetalCheck.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/JitFreeWineMetalCheck.swift; sourceTree = SOURCE_ROOT; };
+		CBBD9FC6C1AA6EA4D5861734 /* ThirdParty/build/wine-network-runtime/arm64ec-windows */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "ThirdParty/build/wine-network-runtime/arm64ec-windows"; sourceTree = SOURCE_ROOT; };
+		CE2C54BE7317DFF650529131 /* RuntimeDeviceProbe/JitFreeFileSystem.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RuntimeDeviceProbe/JitFreeFileSystem.h; sourceTree = SOURCE_ROOT; };
+		D4C6D3A6FBF5C3B3631AD7A9 /* Reports/local/windows-fixtures/thread-context.exe */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Reports/local/windows-fixtures/thread-context.exe"; sourceTree = SOURCE_ROOT; };
+		D5834AE188508F1CBE6B7CC5 /* PCGameRuntime/Fixtures/jit-free-wine-shader */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "PCGameRuntime/Fixtures/jit-free-wine-shader"; sourceTree = SOURCE_ROOT; };
+		D90693314845DF90DF1BA7B4 /* /Users/syedkhaja/game/Reports/local/Telegram-Licenses */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "/Users/syedkhaja/game/Reports/local/Telegram-Licenses"; sourceTree = "<absolute>"; };
+		E0E5BC46859681BD8CE7EBA7 /* PCGameRuntime/App/OnDeviceJITScript.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PCGameRuntime/App/OnDeviceJITScript.swift; sourceTree = SOURCE_ROOT; };
+		E510E1BDD8AFE8D9EA8446A3 /* ThirdParty/downloads/madeira/wine/fonts/marlett.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = ThirdParty/downloads/madeira/wine/fonts/marlett.ttf; sourceTree = SOURCE_ROOT; };
+		E61F20CC8C5F08C5A4CAC45D /* Reports/local/windows-fixtures/exec-memory.exe */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Reports/local/windows-fixtures/exec-memory.exe"; sourceTree = SOURCE_ROOT; };
+		E6332EAC97A2135124D7904A /* ThirdParty/downloads/madeira/app/Madeira/PrefixExtractor.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ThirdParty/downloads/madeira/app/Madeira/PrefixExtractor.c; sourceTree = SOURCE_ROOT; };
+		EA672DB54D399F544FC97696 /* RuntimeDeviceProbe/PCIndependentWindows.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RuntimeDeviceProbe/PCIndependentWindows.h; sourceTree = SOURCE_ROOT; };
+		EC599D8B19BF5A550E808FFE /* RuntimeDeviceProbe/ExecutionProbe.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RuntimeDeviceProbe/ExecutionProbe.h; sourceTree = SOURCE_ROOT; };
+		EC77304878868E256683E397 /* PCGameRuntime/Fixtures/jit-free-wine-loader */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "PCGameRuntime/Fixtures/jit-free-wine-loader"; sourceTree = SOURCE_ROOT; };
+		F04AFDEE948C67DFB757A544 /* PCGameRuntime/Fixtures/jit-free-tls-x64.exe */ = {isa = PBXFileReference; lastKnownFileType = file; path = "PCGameRuntime/Fixtures/jit-free-tls-x64.exe"; sourceTree = SOURCE_ROOT; };
+		F35E49782C2B5321A7DC2F37 /* RuntimeDeviceProbe/JitFreeProcessEnvironment.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RuntimeDeviceProbe/JitFreeProcessEnvironment.h; sourceTree = SOURCE_ROOT; };
+		F6B4C1B1115151FFB5C13277 /* Reports/local/windows-fixtures/api-hooks.exe */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Reports/local/windows-fixtures/api-hooks.exe"; sourceTree = SOURCE_ROOT; };
+		FE6CE2894BD659C6AF5930C5 /* ThirdParty/downloads/madeira/app/Madeira/prefix-template.tar.gz */ = {isa = PBXFileReference; lastKnownFileType = archive.gzip; path = "ThirdParty/downloads/madeira/app/Madeira/prefix-template.tar.gz"; sourceTree = SOURCE_ROOT; };
+		FEE8EA616166A45809C95D28 /* RuntimeDeviceProbe/JitFreeWineBridge.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = RuntimeDeviceProbe/JitFreeWineBridge.h; sourceTree = SOURCE_ROOT; };
+		27EABA1DBA91C9A967E10D83 /* PCGameRuntime/App/HallowWebKitGameSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PCGameRuntime/App/HallowWebKitGameSession.swift"; sourceTree = SOURCE_ROOT; };
+		F8AA0F6A282042E0F39B06CD /* PCGameRuntime/App/HallowWebKitLaunch.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PCGameRuntime/App/HallowWebKitLaunch.swift"; sourceTree = SOURCE_ROOT; };
+		73D790C2D0547A8E7DC5A338 /* PCGameRuntime/App/TelegramGameStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PCGameRuntime/App/TelegramGameStore.swift"; sourceTree = SOURCE_ROOT; };
+		C13F3BE7E1F7023F3E493775 /* Tests/WebKitX64HostService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Tests/WebKitX64HostService.swift"; sourceTree = SOURCE_ROOT; };
+		E520783582DD5AE94086709C /* PCGameRuntime/WebKitGuestEngine/NTFileHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PCGameRuntime/WebKitGuestEngine/NTFileHost.swift"; sourceTree = SOURCE_ROOT; };
+		8F137B7C6429958B94728A72 /* PCGameRuntime/WebKitGuestEngine/GameFileService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PCGameRuntime/WebKitGuestEngine/GameFileService.swift"; sourceTree = SOURCE_ROOT; };
+		22021A6BCB3E27A52CF3B5FD /* PCGameRuntime/WebKitGuestEngine/CloudFileLease.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PCGameRuntime/WebKitGuestEngine/CloudFileLease.swift"; sourceTree = SOURCE_ROOT; };
+		214D956D5543DA05E91E92F0 /* PCGameRuntime/WebKitGuestEngine/MetalHost.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "PCGameRuntime/WebKitGuestEngine/MetalHost.m"; sourceTree = SOURCE_ROOT; };
+		F0AE5C01B5CA1E4479E29255 /* PCGameRuntime/WebKitGuestEngine/WebKitRenderSnapshots.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "PCGameRuntime/WebKitGuestEngine/WebKitRenderSnapshots.c"; sourceTree = SOURCE_ROOT; };
+		5B161BA6BF26E5C42FE133C5 /* PCGameRuntime/WebKitGuestEngine/ShaderHost.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "PCGameRuntime/WebKitGuestEngine/ShaderHost.m"; sourceTree = SOURCE_ROOT; };
+		0414F689C46B92A2378EA0EF /* PCGameRuntime/WebKitGuestEngine/WebKitShaderSnapshots.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "PCGameRuntime/WebKitGuestEngine/WebKitShaderSnapshots.c"; sourceTree = SOURCE_ROOT; };
+		DD1E60C5D5BCE120D1ED3669 /* PCGameRuntime/WebKitGuestEngine/ShaderNativeProvider.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "PCGameRuntime/WebKitGuestEngine/ShaderNativeProvider.c"; sourceTree = SOURCE_ROOT; };
+		26657AD81770AB14D5D4CA40 /* RuntimeDeviceProbe/JitFreeShaderBridge.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "RuntimeDeviceProbe/JitFreeShaderBridge.c"; sourceTree = SOURCE_ROOT; };
+		9F9AD5E8E8D928A2A99B55F5 /* Tests/WebKitMetalPublicProvider.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "Tests/WebKitMetalPublicProvider.m"; sourceTree = SOURCE_ROOT; };
+		7303CF6448C5BAF4C57B3EE3 /* RuntimeDeviceProbe/PCGamesCloudFiles.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "RuntimeDeviceProbe/PCGamesCloudFiles.c"; sourceTree = SOURCE_ROOT; };
+		BBB7AD942E7882C9C870A24A /* RuntimeDeviceProbe/PCGamesCloudEngine.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = "RuntimeDeviceProbe/PCGamesCloudEngine.c"; sourceTree = SOURCE_ROOT; };
+		C1EA5067CDE81CA040A7BD83 /* WindowsGame */ = {isa = PBXFileReference; lastKnownFileType = folder; path = "/Users/syedkhaja/game/Reports/local/hallow-webkit-integration-20261016/assets-v29/WindowsGame"; sourceTree = "<absolute>"; };
+		281624F32BEFA247B2DEFAF7 /* PCGameRuntime/WebKitGuestEngine/CloudPlaceholderLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PCGameRuntime/WebKitGuestEngine/CloudPlaceholderLayout.swift"; sourceTree = SOURCE_ROOT; };
+		674650642D72A47A0FFF4C24 /* RuntimeDeviceProbe/JitFreeMetalSurfaceProvider.m */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.objc; path = "RuntimeDeviceProbe/JitFreeMetalSurfaceProvider.m"; sourceTree = SOURCE_ROOT; };
+		61D5744DEAD713CAE5B7621E /* CloudGaming/gameStream/HallowSavedCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "CloudGaming/gameStream/HallowSavedCatalog.swift"; sourceTree = SOURCE_ROOT; };
+		7B8E0E0EB242CD06D61E1241 /* HallowArenaGTAProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PCGameRuntime/App/HallowArenaGTAProbe.swift"; sourceTree = SOURCE_ROOT; };
+		0AA432210E03BA505764D7B5 /* HallowArenaRemoteLibrary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PCGameRuntime/App/HallowArenaRemoteLibrary.swift"; sourceTree = SOURCE_ROOT; };
+		36AB210C8E639497D02C6A87 /* HallowArenaStream.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PCGameRuntime/App/HallowArenaStream.swift"; sourceTree = SOURCE_ROOT; };
+		2347755CDEA09D9DC318693E /* HallowArenaTelegram.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PCGameRuntime/App/HallowArenaTelegram.swift"; sourceTree = SOURCE_ROOT; };
+		358E962280516BDE8A7C19E7 /* HallowArenaView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PCGameRuntime/App/HallowArenaView.swift"; sourceTree = SOURCE_ROOT; };
+		7CCC8C2900D4C41618C6D418 /* HaloPhase3View.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PCGameRuntime/App/HaloPhase3View.swift"; sourceTree = SOURCE_ROOT; };
+		276BBB75555DF82691B42427 /* Capsule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Phase3/Sources/HaloExperiments/Capsule.swift"; sourceTree = SOURCE_ROOT; };
+		E5747C36C396CC7BF9403048 /* InputPacer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Phase3/Sources/HaloExperiments/InputPacer.swift"; sourceTree = SOURCE_ROOT; };
+		D1DD647D80FEC99F3985F591 /* PixelWitness.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Phase3/Sources/HaloExperiments/PixelWitness.swift"; sourceTree = SOURCE_ROOT; };
+		277765F4769FE4BB8D6C0D4D /* TinyMachine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Phase3/Sources/HaloExperiments/TinyMachine.swift"; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4502FF31527BE83B39B266D3 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				391D48170B1511753C1CC934 /* RuntimeCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E2AA269EB967A8853A258BFA /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				91596F6079D535D734C1642A /* RuntimeCore in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0A3E27B8CA818264D75C8D81 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A172CEDCAE47474B615C54D5 /* PCGameRuntime.app */,
+				5C93553B5030D4CA078644D4 /* RuntimeDeviceProbe.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		66336C233075476700D0D046 /* New Group */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			path = "New Group";
+			sourceTree = "<group>";
+		};
+		AD936FCBED631FA67E05C3EA = {
+			isa = PBXGroup;
+			children = (
+				277765F4769FE4BB8D6C0D4D /* TinyMachine.swift */,
+				D1DD647D80FEC99F3985F591 /* PixelWitness.swift */,
+				E5747C36C396CC7BF9403048 /* InputPacer.swift */,
+				276BBB75555DF82691B42427 /* Capsule.swift */,
+				7CCC8C2900D4C41618C6D418 /* HaloPhase3View.swift */,
+				358E962280516BDE8A7C19E7 /* HallowArenaView.swift */,
+				2347755CDEA09D9DC318693E /* HallowArenaTelegram.swift */,
+				36AB210C8E639497D02C6A87 /* HallowArenaStream.swift */,
+				0AA432210E03BA505764D7B5 /* HallowArenaRemoteLibrary.swift */,
+				7B8E0E0EB242CD06D61E1241 /* HallowArenaGTAProbe.swift */,
+				61D5744DEAD713CAE5B7621E /* CloudGaming/gameStream/HallowSavedCatalog.swift */,
+				674650642D72A47A0FFF4C24 /* RuntimeDeviceProbe/JitFreeMetalSurfaceProvider.m */,
+				281624F32BEFA247B2DEFAF7 /* PCGameRuntime/WebKitGuestEngine/CloudPlaceholderLayout.swift */,
+				C1EA5067CDE81CA040A7BD83 /* WindowsGame */,
+				BBB7AD942E7882C9C870A24A /* RuntimeDeviceProbe/PCGamesCloudEngine.c */,
+				7303CF6448C5BAF4C57B3EE3 /* RuntimeDeviceProbe/PCGamesCloudFiles.c */,
+				9F9AD5E8E8D928A2A99B55F5 /* Tests/WebKitMetalPublicProvider.m */,
+				26657AD81770AB14D5D4CA40 /* RuntimeDeviceProbe/JitFreeShaderBridge.c */,
+				DD1E60C5D5BCE120D1ED3669 /* PCGameRuntime/WebKitGuestEngine/ShaderNativeProvider.c */,
+				0414F689C46B92A2378EA0EF /* PCGameRuntime/WebKitGuestEngine/WebKitShaderSnapshots.c */,
+				5B161BA6BF26E5C42FE133C5 /* PCGameRuntime/WebKitGuestEngine/ShaderHost.m */,
+				F0AE5C01B5CA1E4479E29255 /* PCGameRuntime/WebKitGuestEngine/WebKitRenderSnapshots.c */,
+				214D956D5543DA05E91E92F0 /* PCGameRuntime/WebKitGuestEngine/MetalHost.m */,
+				22021A6BCB3E27A52CF3B5FD /* PCGameRuntime/WebKitGuestEngine/CloudFileLease.swift */,
+				8F137B7C6429958B94728A72 /* PCGameRuntime/WebKitGuestEngine/GameFileService.swift */,
+				E520783582DD5AE94086709C /* PCGameRuntime/WebKitGuestEngine/NTFileHost.swift */,
+				C13F3BE7E1F7023F3E493775 /* Tests/WebKitX64HostService.swift */,
+				73D790C2D0547A8E7DC5A338 /* PCGameRuntime/App/TelegramGameStore.swift */,
+				F8AA0F6A282042E0F39B06CD /* PCGameRuntime/App/HallowWebKitLaunch.swift */,
+				27EABA1DBA91C9A967E10D83 /* PCGameRuntime/App/HallowWebKitGameSession.swift */,
+				66336C233075476700D0D046 /* New Group */,
+				4EC8A9C9C746539165B6FF0C /* PCGameRuntime/App/AppModel.swift */,
+				40AA7A793BF0F383EBBE88B6 /* PCGameRuntime/App/ControllerMonitor.swift */,
+				98F5880C8C949AA5313FDA0B /* PCGameRuntime/App/DiagnosticsView.swift */,
+				49BA8FA5CF0CB342B13E4D34 /* PCGameRuntime/App/DirectDeviceServiceProbe.swift */,
+				A1B2C3D4E5F60718AABB0012 /* PCGameRuntime/App/HallowIntroHaptics.swift */,
+				A1B2C3D4E5F60718AABB0013 /* PCGameRuntime/App/HallowIntroDirector.swift */,
+				A1B2C3D4E5F60718AABB0015 /* PCGameRuntime/App/HallowIntroScene.swift */,
+				A1B2C3D4E5F60718AABB0016 /* PCGameRuntime/App/HallowGlass.metal */,
+				A1B2C3D4E5F60718AABB0011 /* PCGameRuntime/App/HallowLaunchView.swift */,
+				A1B2C3D4E5F60718AABB0014 /* PCGameRuntime/Assets.xcassets */,
+				43A9974641B7CF4A780381F8 /* PCGameRuntime/App/JITEnableView.swift */,
+				C69E21350F3525F119FDA2D8 /* PCGameRuntime/App/JitFreeWineBridgeCheck.swift */,
+				9E148704D05984A65CADCC4F /* PCGameRuntime/App/JitFreeWineCoreCheck.swift */,
+				0FB550622E6CC3E2D3738028 /* PCGameRuntime/App/JitFreeWineFileCheck.swift */,
+				8AA721E95DAD799E23045BE8 /* PCGameRuntime/App/JitFreeWineLoaderCheck.swift */,
+				79C669A51412446328EF62FB /* PCGameRuntime/App/JitFreeWineMemoryCheck.swift */,
+				C89988B8D03A50C9B234494D /* PCGameRuntime/App/JitFreeWineMetalCheck.swift */,
+				429608C46EE8739A06608706 /* PCGameRuntime/App/JitFreeWineModuleCheck.swift */,
+				1D124F6F7DBEEEF8BA03985C /* PCGameRuntime/App/JitFreeWineProcessCheck.swift */,
+				469A6FCA80B734FC989275EF /* PCGameRuntime/App/JitFreeWineProcessContext.swift */,
+				569D470F8C7FD60814FDF54C /* PCGameRuntime/App/JitFreeWineTLSCheck.swift */,
+				7D88089F42BEA67E928535A9 /* PCGameRuntime/App/JitFreeWineThreadCheck.swift */,
+				16E8F3E3F405B1192296751E /* PCGameRuntime/App/LibraryView.swift */,
+				E0E5BC46859681BD8CE7EBA7 /* PCGameRuntime/App/OnDeviceJITScript.swift */,
+				4F277AD6E38F211C56B10942 /* PCGameRuntime/App/PCGameRuntimeApp.swift */,
+				59ACDAF952AEE160DF25D257 /* PCGameRuntime/App/SettingsView.swift */,
+				0DF4B1A0A30E726CF7209981 /* PCGameRuntime/App/TelegramDownloadsModel.swift */,
+				B29D68B33AA9E7E81B1C6E7D /* PCGameRuntime/App/TelegramDownloadsView.swift */,
+				BBE7221EE6062CF1928BAD99 /* PCGameRuntime/App/TouchControllerOverlay.swift */,
+				0F30F5C61778FEFCD9493666 /* RuntimeDeviceProbe/PCIndependentWindows.c */,
+				B02EA181C84E253D87A2512E /* RuntimeDeviceProbe/IndependentWindowsAPI.c */,
+				EA672DB54D399F544FC97696 /* RuntimeDeviceProbe/PCIndependentWindows.h */,
+				C7B2A177A75090EAF095ADFE /* RuntimeDeviceProbe/IndependentWindowsAPI.h */,
+				C4553D640531391AB3520CE9 /* IndependentWindowsApp/IndependentWindowsSession.swift */,
+				6E2D393257F9630E77E269DE /* IndependentWindowsApp/IndependentWindowsApp.swift */,
+				C6F721321D7D4C3E438D0FF5 /* /Users/syedkhaja/game/Reports/local/independent-threads-20261004/threaded-game.exe */,
+				90E4B5B1A1ECDAE1AA312739 /* RuntimeDeviceProbe/TelegramClientBridge.c */,
+				0E673E8516754011D169089B /* RuntimeDeviceProbe/TelegramClientBridge.h */,
+				5E43E0E07FD5598E1150A464 /* /Users/syedkhaja/game/Reports/local/telegram-ios-20261004/config/TelegramConfig.plist */,
+				D90693314845DF90DF1BA7B4 /* /Users/syedkhaja/game/Reports/local/Telegram-Licenses */,
+				C30A6584728172863A097831 /* RuntimeDeviceProbe/JitFreeWineBridge.c */,
+				902BE6938BFF3C9C18DEC3FC /* RuntimeDeviceProbe/JitFreeModuleBridge.c */,
+				B9CCBEDF87A2DC01931B8601 /* RuntimeDeviceProbe/JitFreeMetalBridge.c */,
+				7E3235159E0C8EEAC693BF33 /* RuntimeDeviceProbe/JitFreeMetalProvider.m */,
+				7A0704AA4499E0BA4A7545B8 /* RuntimeDeviceProbe/JitFreeGuestMemory.c */,
+				53CE8E180EC76CFE69542ABE /* RuntimeDeviceProbe/JitFreeProcessEnvironment.c */,
+				898C1105466EE74442B95485 /* RuntimeDeviceProbe/JitFreeFileSystem.c */,
+				1B405638D01FE1EA3DDFC11C /* RuntimeDeviceProbe/JitFreePEImage.c */,
+				51E5E67BAAFC908BAE9F1141 /* RuntimeDeviceProbe/JitFreeWineClockProvider.c */,
+				FEE8EA616166A45809C95D28 /* RuntimeDeviceProbe/JitFreeWineBridge.h */,
+				243CAFD664FD0816015CA6C9 /* RuntimeDeviceProbe/JitFreeMetalBridge.h */,
+				275BD16A9B37B11708B3EB8C /* RuntimeDeviceProbe/JitFreeGuestMemory.h */,
+				F35E49782C2B5321A7DC2F37 /* RuntimeDeviceProbe/JitFreeProcessEnvironment.h */,
+				CE2C54BE7317DFF650529131 /* RuntimeDeviceProbe/JitFreeFileSystem.h */,
+				7222580D5F62EFE69E152E85 /* RuntimeDeviceProbe/JitFreePEImage.h */,
+				76A91C423EA0082A3826166C /* PCGameRuntime/Fixtures/jit-free-clocks-x64.exe */,
+				F04AFDEE948C67DFB757A544 /* PCGameRuntime/Fixtures/jit-free-tls-x64.exe */,
+				3B7B70E5CF1D23739229669A /* PCGameRuntime/Fixtures/jit-free-modules */,
+				18C9A22657B9E7FF4ACA5FC8 /* PCGameRuntime/Fixtures/jit-free-memory */,
+				33678C7F04CB11D859F5E82F /* PCGameRuntime/Fixtures/jit-free-wine-core */,
+				928BE7C71EE63E2BDD58AB87 /* PCGameRuntime/Fixtures/jit-free-wine-process */,
+				989C3A8B2E55A8EC2F7D682B /* PCGameRuntime/Fixtures/jit-free-wine-files */,
+				EC77304878868E256683E397 /* PCGameRuntime/Fixtures/jit-free-wine-loader */,
+				33150DCAA227A168BBD77110 /* PCGameRuntime/Fixtures/jit-free-wine-metal */,
+				D5834AE188508F1CBE6B7CC5 /* PCGameRuntime/Fixtures/jit-free-wine-shader */,
+				22EEBEAFE7C8DF1A3341D453 /* RuntimeDeviceProbe/RuntimeDeviceProbeApp.swift */,
+				AC805A81EF3DD901B976E37F /* RuntimeDeviceProbe/ExecutionProbe.c */,
+				EC599D8B19BF5A550E808FFE /* RuntimeDeviceProbe/ExecutionProbe.h */,
+				43094F13068DC5498C4AA3E9 /* RuntimeDeviceProbe/WineProbe.m */,
+				6841E60144B9ABFA7C0DCE4A /* RuntimeDeviceProbe/WineProbe.h */,
+				E6332EAC97A2135124D7904A /* ThirdParty/downloads/madeira/app/Madeira/PrefixExtractor.c */,
+				710A18C5229FF7327A87221B /* PCGameRuntime/Fixtures/hello-x64.exe */,
+				E61F20CC8C5F08C5A4CAC45D /* Reports/local/windows-fixtures/exec-memory.exe */,
+				F6B4C1B1115151FFB5C13277 /* Reports/local/windows-fixtures/api-hooks.exe */,
+				D4C6D3A6FBF5C3B3631AD7A9 /* Reports/local/windows-fixtures/thread-context.exe */,
+				8D1478666C9B45AD6EE04428 /* Reports/local/windows-fixtures/network.exe */,
+				01D5273A3ED20052E9756BA5 /* Reports/local/windows-fixtures/d3d11-triangle.exe */,
+				3963C6B6EA95367763C0FD7B /* Reports/local/windows-fixtures/d3d11-geometry.exe */,
+				7CE71CC01F01BB0A5E03C9AF /* Reports/local/windows-fixtures/d3d11-present.exe */,
+				8F025FEF982AC18889CCFD0F /* Reports/local/windows-fixtures/services-wmi.exe */,
+				BABAF7E89F7F89529CA775AC /* Reports/local/windows-fixtures/runtime-bootstrap.exe */,
+				A20B1A08F9B78332CF6B2E02 /* Reports/local/windows-fixtures/wbemprox.dll */,
+				C5D1EC6FB9C0DFED934EB48A /* Reports/local/windows-fixtures/atl100.dll */,
+				CBBD9FC6C1AA6EA4D5861734 /* ThirdParty/build/wine-network-runtime/arm64ec-windows */,
+				0BAFC81EED5924A06B973895 /* ThirdParty/downloads/madeira/app/Madeira/aarch64-windows */,
+				C5DDAF420B55B60475AE013E /* ThirdParty/downloads/madeira/app/Madeira/nls */,
+				015598A7386AB790AB675373 /* ThirdParty/downloads/madeira/app/Madeira/cacert.pem */,
+				FE6CE2894BD659C6AF5930C5 /* ThirdParty/downloads/madeira/app/Madeira/prefix-template.tar.gz */,
+				C17D0344C3E61176F458FF93 /* ThirdParty/downloads/madeira/wine/fonts/tahoma.ttf */,
+				45C414116762B9BABF7B4F85 /* ThirdParty/downloads/madeira/wine/fonts/tahomabd.ttf */,
+				E510E1BDD8AFE8D9EA8446A3 /* ThirdParty/downloads/madeira/wine/fonts/marlett.ttf */,
+				0A3E27B8CA818264D75C8D81 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		191B20440A50DD6BEB564C70 /* RuntimeDeviceProbe */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BC6C31FC8EF4B516E24A64B7 /* Build configuration list for PBXNativeTarget "RuntimeDeviceProbe" */;
+			buildPhases = (
+				3CC94F42A2FDE9BECE38BE54 /* Sources */,
+				4502FF31527BE83B39B266D3 /* Frameworks */,
+				34AEBA94C3D63508679E6F3D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = RuntimeDeviceProbe;
+			packageProductDependencies = (
+				2D9640A3120B934BCF6AAE19 /* RuntimeCore */,
+			);
+			productName = RuntimeDeviceProbe;
+			productReference = 5C93553B5030D4CA078644D4 /* RuntimeDeviceProbe.app */;
+			productType = "com.apple.product-type.application";
+		};
+		34A04005BCAF206EEC990BD9 /* PCGameRuntime */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A1C421DAD96DFF096646A753 /* Build configuration list for PBXNativeTarget "PCGameRuntime" */;
+			buildPhases = (
+				878A52FC5FF6A57D50B7B870 /* Sources */,
+				E2AA269EB967A8853A258BFA /* Frameworks */,
+				41D311A605520FC7B8B9A980 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PCGameRuntime;
+			packageProductDependencies = (
+				A8792157CB4F27FB949C035F /* RuntimeCore */,
+			);
+			productName = PCGameRuntime;
+			productReference = A172CEDCAE47474B615C54D5 /* PCGameRuntime.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		244210E48437B6556980A702 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastUpgradeCheck = 1610;
+			};
+			buildConfigurationList = A964DD4136F390AFDF0E5FBA /* Build configuration list for PBXProject "PCGameRuntime" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = AD936FCBED631FA67E05C3EA;
+			packageReferences = (
+				BC4A71180870F7945155FBB0 /* XCLocalSwiftPackageReference "PCGameRuntime" */,
+			);
+			productRefGroup = 0A3E27B8CA818264D75C8D81 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				34A04005BCAF206EEC990BD9 /* PCGameRuntime */,
+				191B20440A50DD6BEB564C70 /* RuntimeDeviceProbe */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		34AEBA94C3D63508679E6F3D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				21323FDDCEF279D10C4F41EF /* PCGameRuntime/Fixtures/jit-free-wine-metal in Resources */,
+				C439B59D96FD072604BED27A /* PCGameRuntime/Fixtures/jit-free-wine-shader in Resources */,
+				AFA70013FD62CD330F8ADC49 /* PCGameRuntime/Fixtures/hello-x64.exe in Resources */,
+				E9EE2D9C955F5F006A0103BA /* Reports/local/windows-fixtures/exec-memory.exe in Resources */,
+				486CEC0A38F65AEA579BE2F0 /* Reports/local/windows-fixtures/api-hooks.exe in Resources */,
+				86FD243BE2464F5912AE476E /* Reports/local/windows-fixtures/thread-context.exe in Resources */,
+				5363DAA8C40826DDCA13A4D5 /* Reports/local/windows-fixtures/network.exe in Resources */,
+				F6C731FAFF8406E04291258D /* Reports/local/windows-fixtures/d3d11-triangle.exe in Resources */,
+				754B2A091F919B9B04BAD786 /* Reports/local/windows-fixtures/d3d11-geometry.exe in Resources */,
+				DBAB501AF03DFBF8800E27B7 /* Reports/local/windows-fixtures/d3d11-present.exe in Resources */,
+				0C1BA629472C6E4E6F45D318 /* Reports/local/windows-fixtures/services-wmi.exe in Resources */,
+				2CACEB9B5146DBAAB56EC5D5 /* Reports/local/windows-fixtures/runtime-bootstrap.exe in Resources */,
+				13F784E422E59DB7B9CBA532 /* Reports/local/windows-fixtures/wbemprox.dll in Resources */,
+				EBE8C6BB6A0E99EE841BD0D2 /* Reports/local/windows-fixtures/atl100.dll in Resources */,
+				FF5B323D6595FAAE243C162F /* ThirdParty/build/wine-network-runtime/arm64ec-windows in Resources */,
+				3E3BE92A7774694A00FA2D2F /* ThirdParty/downloads/madeira/app/Madeira/aarch64-windows in Resources */,
+				81BF4AA6DE35950250C12698 /* ThirdParty/downloads/madeira/app/Madeira/nls in Resources */,
+				21872FFE48267F5CD35D09F2 /* ThirdParty/downloads/madeira/app/Madeira/cacert.pem in Resources */,
+				599E7F195D51CBBA6D911DA1 /* ThirdParty/downloads/madeira/app/Madeira/prefix-template.tar.gz in Resources */,
+				BCD2C0F8BD6854885F2E8F2E /* ThirdParty/downloads/madeira/wine/fonts/tahoma.ttf in Resources */,
+				F1F84CB4D9189D7FC0E76223 /* ThirdParty/downloads/madeira/wine/fonts/tahomabd.ttf in Resources */,
+				D13A6960C123112395010C74 /* ThirdParty/downloads/madeira/wine/fonts/marlett.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		41D311A605520FC7B8B9A980 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B67D8C0429FAA51A7056C274 /* WindowsGame */,
+				E6DB49EB1E5BD19D531D3C94 /* ThirdParty/build/wine-network-runtime/arm64ec-windows in Resources */,
+				6C2ED528BE3A19C760F6E0EC /* ThirdParty/downloads/madeira/app/Madeira/aarch64-windows in Resources */,
+				8F391E89D6C4925D6D5D7135 /* ThirdParty/downloads/madeira/app/Madeira/nls in Resources */,
+				0254A9103D65D667677B9899 /* ThirdParty/downloads/madeira/app/Madeira/prefix-template.tar.gz in Resources */,
+				5F5F893D419CD86CBF616D3B /* ThirdParty/downloads/madeira/app/Madeira/cacert.pem in Resources */,
+				8D6BDAA2BF1FA71B34EC271B /* ThirdParty/downloads/madeira/wine/fonts/tahoma.ttf in Resources */,
+				41DAD9D46A06E304CEBE4F24 /* ThirdParty/downloads/madeira/wine/fonts/tahomabd.ttf in Resources */,
+				C47D44F0838E3A64F264679E /* ThirdParty/downloads/madeira/wine/fonts/marlett.ttf in Resources */,
+				E14676D7901AA9812090DE6F /* Reports/local/windows-fixtures/services-wmi.exe in Resources */,
+				E62F4E99A6D7354578B121AC /* Reports/local/windows-fixtures/runtime-bootstrap.exe in Resources */,
+				DC69456BE1E265E7E9C7C9CF /* Reports/local/windows-fixtures/wbemprox.dll in Resources */,
+				3668A533F6938676143070CB /* Reports/local/windows-fixtures/atl100.dll in Resources */,
+				EB5F2271D7AD4D13C252AFE2 /* PCGameRuntime/Fixtures/jit-free-clocks-x64.exe in Resources */,
+				039CCA427348430FFA9DFF95 /* PCGameRuntime/Fixtures/jit-free-tls-x64.exe in Resources */,
+				89DA17D4E7792507FD559F80 /* PCGameRuntime/Fixtures/jit-free-modules in Resources */,
+				BB3F966EF0A5CB231658FB74 /* PCGameRuntime/Fixtures/jit-free-memory in Resources */,
+				EDA797445A34B707572B28C2 /* PCGameRuntime/Fixtures/jit-free-wine-core in Resources */,
+				7DE71B49AACD81319A146505 /* PCGameRuntime/Fixtures/jit-free-wine-process in Resources */,
+				19D6919228E02A6D1F2B148C /* PCGameRuntime/Fixtures/jit-free-wine-files in Resources */,
+				4F10C41DF1AA85D6047CBAC8 /* PCGameRuntime/Fixtures/jit-free-wine-loader in Resources */,
+				13B3145B569CD41505ED3F10 /* PCGameRuntime/Fixtures/jit-free-wine-metal in Resources */,
+				2D8EEB3956B66B6D5788B663 /* PCGameRuntime/Fixtures/jit-free-wine-shader in Resources */,
+				1559EEBDC260344827D8392A /* /Users/syedkhaja/game/Reports/local/telegram-ios-20261004/config/TelegramConfig.plist in Resources */,
+				17EF19E4F510CF02BA19B760 /* /Users/syedkhaja/game/Reports/local/Telegram-Licenses in Resources */,
+				47D1CFF329956D7B611769BF /* /Users/syedkhaja/game/Reports/local/independent-threads-20261004/threaded-game.exe in Resources */,
+				A1B2C3D4E5F60718AABB0004 /* PCGameRuntime/Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		3CC94F42A2FDE9BECE38BE54 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C38A89CB63AF5212B2FD368F /* RuntimeDeviceProbe/RuntimeDeviceProbeApp.swift in Sources */,
+				8512BE7A4C721A39C7F0F32E /* RuntimeDeviceProbe/ExecutionProbe.c in Sources */,
+				D6A0A2B86D353A0506F0CB71 /* RuntimeDeviceProbe/WineProbe.m in Sources */,
+				9DAA51E053EA21E9EC97D756 /* ThirdParty/downloads/madeira/app/Madeira/PrefixExtractor.c in Sources */,
+				8C19B0733568B0DE5E84F099 /* RuntimeDeviceProbe/JitFreeWineBridge.c in Sources */,
+				0364084ABB867491B07A4034 /* RuntimeDeviceProbe/JitFreeModuleBridge.c in Sources */,
+				4C39EA6C580FD725F7D0F4C1 /* RuntimeDeviceProbe/JitFreeMetalBridge.c in Sources */,
+				59C9DF94B77CBB7023FFB496 /* RuntimeDeviceProbe/JitFreeMetalProvider.m in Sources */,
+				65043FC3B7CC524E79CBCC03 /* RuntimeDeviceProbe/JitFreeGuestMemory.c in Sources */,
+				321F974B037318FB11D6CE40 /* RuntimeDeviceProbe/JitFreeProcessEnvironment.c in Sources */,
+				AFDC79A8F613D9253CA4EE2D /* RuntimeDeviceProbe/JitFreeFileSystem.c in Sources */,
+				610B2E599973B23DA1F8CF89 /* RuntimeDeviceProbe/JitFreePEImage.c in Sources */,
+				7B2F514801B11F0B21E739C4 /* RuntimeDeviceProbe/JitFreeWineClockProvider.c in Sources */,
+				8AECA5B0771C04B1C923F72D /* PCGameRuntime/App/JitFreeWineModuleCheck.swift in Sources */,
+				ECCBF4CE7CAD541E330B7B55 /* PCGameRuntime/App/JitFreeWineProcessContext.swift in Sources */,
+				EC8BA8F12F4B94BF1AF4803A /* PCGameRuntime/App/JitFreeWineMetalCheck.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		878A52FC5FF6A57D50B7B870 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				01E8C65CD523F49A0F7E0C2A /* TinyMachine.swift */,
+				5A46BEDAA966FC5D48669149 /* PixelWitness.swift */,
+				E1E53C166A93C83BC05D7C33 /* InputPacer.swift */,
+				60A22E042983FD31DC069A54 /* Capsule.swift */,
+				E991DE30F847263C615571D8 /* HaloPhase3View.swift */,
+				D198DFB9D43087C41919B798 /* HallowArenaView.swift */,
+				20BEB4D570ADE1E9C71D8F88 /* HallowArenaTelegram.swift */,
+				C47FEF585482E875AE9D7FE0 /* HallowArenaStream.swift */,
+				596919FF28682C8000186163 /* HallowArenaRemoteLibrary.swift */,
+				56E3A5D059FBEB172BAAD9E5 /* HallowArenaGTAProbe.swift */,
+				7012C4AE1EDF00F7250540E8 /* CloudGaming/gameStream/HallowSavedCatalog.swift in Sources */,
+				F26C1FE315CF337AA2FFB41E /* RuntimeDeviceProbe/JitFreeMetalSurfaceProvider.m */,
+				161D5F50D50954B546DBA580 /* PCGameRuntime/WebKitGuestEngine/CloudPlaceholderLayout.swift */,
+				FF507D07418069FC0441A3DF /* RuntimeDeviceProbe/PCGamesCloudEngine.c */,
+				67E76017E1BCA994BC298FD8 /* RuntimeDeviceProbe/PCGamesCloudFiles.c */,
+				F7EA1F3A91DC3D3018B56EA2 /* Tests/WebKitMetalPublicProvider.m */,
+				31CDF191C2C0FF110F505BCF /* RuntimeDeviceProbe/JitFreeShaderBridge.c */,
+				A98BEDDF25DBF92860EE398B /* PCGameRuntime/WebKitGuestEngine/ShaderNativeProvider.c */,
+				3CC10D671CABAB4253ECE6FA /* PCGameRuntime/WebKitGuestEngine/WebKitShaderSnapshots.c */,
+				A632D841A0C559282FE5BED5 /* PCGameRuntime/WebKitGuestEngine/ShaderHost.m */,
+				E49D4809A6FFDF7491750EC5 /* PCGameRuntime/WebKitGuestEngine/WebKitRenderSnapshots.c */,
+				5B08F505C06724ACA6235797 /* PCGameRuntime/WebKitGuestEngine/MetalHost.m */,
+				45D551C9D919EF1694A9E0A1 /* PCGameRuntime/WebKitGuestEngine/CloudFileLease.swift */,
+				C0F092E275EA12684E981E51 /* PCGameRuntime/WebKitGuestEngine/GameFileService.swift */,
+				37FC61BE1E628BE3BB7C8A0B /* PCGameRuntime/WebKitGuestEngine/NTFileHost.swift */,
+				2149872AB473F119D4BD3D90 /* Tests/WebKitX64HostService.swift */,
+				A8C8D30D6A6C3B4D68A52622 /* PCGameRuntime/App/TelegramGameStore.swift */,
+				AFE79FA0669D652A0C1D0AA6 /* PCGameRuntime/App/HallowWebKitLaunch.swift */,
+				11EEAD69CD94492D114858DD /* PCGameRuntime/App/HallowWebKitGameSession.swift */,
+				97BAAD870EA421AE6988CB9C /* PCGameRuntime/App/AppModel.swift in Sources */,
+				DA3912E0400B6248634877CB /* PCGameRuntime/App/ControllerMonitor.swift in Sources */,
+				9C64B4F4D57490596AF74E9C /* PCGameRuntime/App/DiagnosticsView.swift in Sources */,
+				31172A2A60CBD1BB6D51C5D1 /* PCGameRuntime/App/DirectDeviceServiceProbe.swift in Sources */,
+				A1B2C3D4E5F60718AABB0001 /* PCGameRuntime/App/HallowLaunchView.swift in Sources */,
+				A1B2C3D4E5F60718AABB0002 /* PCGameRuntime/App/HallowIntroHaptics.swift in Sources */,
+				A1B2C3D4E5F60718AABB0003 /* PCGameRuntime/App/HallowIntroDirector.swift in Sources */,
+				A1B2C3D4E5F60718AABB0005 /* PCGameRuntime/App/HallowIntroScene.swift in Sources */,
+				A1B2C3D4E5F60718AABB0006 /* PCGameRuntime/App/HallowGlass.metal in Sources */,
+				1279A0ADFBA605DE638178E6 /* PCGameRuntime/App/JITEnableView.swift in Sources */,
+				1C077E5E586AFF1215B93665 /* PCGameRuntime/App/JitFreeWineBridgeCheck.swift in Sources */,
+				3F2B9F30417153EAA7823F83 /* PCGameRuntime/App/JitFreeWineCoreCheck.swift in Sources */,
+				3F6EB55BC789BD7F111D2BA6 /* PCGameRuntime/App/JitFreeWineFileCheck.swift in Sources */,
+				32DB3687C9990F52F692BD60 /* PCGameRuntime/App/JitFreeWineLoaderCheck.swift in Sources */,
+				14B115D7DF0AE4A23A99F843 /* PCGameRuntime/App/JitFreeWineMemoryCheck.swift in Sources */,
+				4426B38FD3BAADED4B110BD6 /* PCGameRuntime/App/JitFreeWineMetalCheck.swift in Sources */,
+				720F191DE66AA6C2B44ABB67 /* PCGameRuntime/App/JitFreeWineModuleCheck.swift in Sources */,
+				279555F0EEE7C5D2DB834768 /* PCGameRuntime/App/JitFreeWineProcessCheck.swift in Sources */,
+				E2A7E393BCF491BAA1A66D3C /* PCGameRuntime/App/JitFreeWineProcessContext.swift in Sources */,
+				EEE18D88E56FCAEB6426AC32 /* PCGameRuntime/App/JitFreeWineTLSCheck.swift in Sources */,
+				EE22866B1211DEC6140594E8 /* PCGameRuntime/App/JitFreeWineThreadCheck.swift in Sources */,
+				8E80003E6E4A1F1EBE9C5F80 /* PCGameRuntime/App/LibraryView.swift in Sources */,
+				9FD2BFB2DF9625BA68624573 /* PCGameRuntime/App/OnDeviceJITScript.swift in Sources */,
+				092AFB122005F8223B1DEAFD /* PCGameRuntime/App/PCGameRuntimeApp.swift in Sources */,
+				41AE35E6925250E1C9088C78 /* PCGameRuntime/App/SettingsView.swift in Sources */,
+				B667AA9D09DBF44646FD0C6C /* PCGameRuntime/App/TelegramDownloadsModel.swift in Sources */,
+				11F281F91F9A787C96A56125 /* PCGameRuntime/App/TelegramDownloadsView.swift in Sources */,
+				99819D13F4896EE45D49FB5F /* PCGameRuntime/App/TouchControllerOverlay.swift in Sources */,
+				B6B837A6972EC1E8628C4B40 /* IndependentWindowsApp/IndependentWindowsSession.swift in Sources */,
+				9DB3643DAE1DBE644D93C1C4 /* IndependentWindowsApp/IndependentWindowsApp.swift in Sources */,
+				17CEE92AB677C1D5A922E3AE /* RuntimeDeviceProbe/TelegramClientBridge.c in Sources */,
+				DF69CAFE42B797E39BDCE5FC /* RuntimeDeviceProbe/WineProbe.m in Sources */,
+				E74605F8EFA0AF50D57ACA23 /* RuntimeDeviceProbe/ExecutionProbe.c in Sources */,
+				4D06C078E0F7F88570C8347F /* ThirdParty/downloads/madeira/app/Madeira/PrefixExtractor.c in Sources */,
+				8175DE598CA37F46DBEC9418 /* RuntimeDeviceProbe/JitFreeWineBridge.c in Sources */,
+				019F3B0D5E3E1895DFAFA41B /* RuntimeDeviceProbe/JitFreeModuleBridge.c in Sources */,
+				F383209D30CEF9C7CB6781FD /* RuntimeDeviceProbe/JitFreeMetalBridge.c in Sources */,
+				949A49F879CE9B4A77664CDD /* RuntimeDeviceProbe/JitFreeMetalProvider.m in Sources */,
+				33A6CB04EC62EAC847BD7575 /* RuntimeDeviceProbe/JitFreeGuestMemory.c in Sources */,
+				7FF41B2B1CD6E4AAFAD686D4 /* RuntimeDeviceProbe/JitFreeProcessEnvironment.c in Sources */,
+				A80398644F1A86F7FC5D0F2E /* RuntimeDeviceProbe/JitFreeFileSystem.c in Sources */,
+				FDB141FBB1ADA2DB0876CFD3 /* RuntimeDeviceProbe/JitFreePEImage.c in Sources */,
+				B617A4EE70497F171FBDCF08 /* RuntimeDeviceProbe/JitFreeWineClockProvider.c in Sources */,
+				7D590248B9037ABE602199F4 /* RuntimeDeviceProbe/PCIndependentWindows.c in Sources */,
+				970BE104793E8F8A796D2CBC /* RuntimeDeviceProbe/IndependentWindowsAPI.c in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		07CA1E69F6068DEA30A4DA6B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		122E9331E5DE07767EF5C2FE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_ENTITLEMENTS = RuntimeDeviceProbe/WineProbe.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"PC_WINE_PROBE=1",
+					"PC_JIT_FREE_BRIDGE=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/ThirdParty/downloads/unicorn-tci-current/unicorn-engine-sys-tci/include",
+					"$(SRCROOT)/ThirdParty/Compat",
+					"$(SRCROOT)/ThirdParty/downloads/madeira/app/Madeira",
+				);
+				INFOPLIST_FILE = RuntimeDeviceProbe/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"$(SRCROOT)/ThirdParty/build/unicorn-tci-current-ios/libunicorn.a",
+					"$(SRCROOT)/ThirdParty/build/wine-ios-native-link/native-core-and-server.o",
+					"$(SRCROOT)/ThirdParty/downloads/madeira/app/Madeira/libgnutls.a",
+					"$(SRCROOT)/ThirdParty/downloads/madeira/app/Madeira/libnettle.a",
+					"$(SRCROOT)/ThirdParty/downloads/madeira/app/Madeira/libhogweed.a",
+					"$(SRCROOT)/ThirdParty/downloads/madeira/app/Madeira/libgmp.a",
+					"$(SRCROOT)/ThirdParty/build/freetype-ios/libfreetype.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMPasses.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMTarget.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMObjCARCOpts.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMCoroutines.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMipo.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMInstrumentation.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMVectorize.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMLinker.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMIRReader.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMAsmParser.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMFrontendOpenMP.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMScalarOpts.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMInstCombine.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMAggressiveInstCombine.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMTransformUtils.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMBitWriter.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMAnalysis.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMProfileData.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMSymbolize.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMDebugInfoPDB.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMDebugInfoMSF.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMDebugInfoDWARF.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMObject.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMTextAPI.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMMCParser.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMMC.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMDebugInfoCodeView.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMBitReader.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMCore.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMRemarks.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMBitstreamReader.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMBinaryFormat.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMSupport.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMDemangle.a",
+					"-framework",
+					Foundation,
+					"-framework",
+					CoreFoundation,
+					"-framework",
+					Network,
+					"-framework",
+					Security,
+					"-framework",
+					SystemConfiguration,
+					"-lresolv",
+					"-liconv",
+					"-framework",
+					AudioToolbox,
+					"-framework",
+					CoreText,
+					"-framework",
+					CoreGraphics,
+					"-framework",
+					ImageIO,
+					"-framework",
+					QuartzCore,
+					"-framework",
+					Metal,
+					"-framework",
+					MetalFX,
+					"-framework",
+					UIKit,
+					"-framework",
+					GameController,
+					"-lsqlite3",
+					"-lc++",
+					"-lz",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.RuntimeDeviceProbe;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) PC_WINE_PROBE PC_JIT_FREE_BRIDGE";
+				SWIFT_OBJC_BRIDGING_HEADER = RuntimeDeviceProbe/ExecutionProbe.h;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		2B23A31EEC75B029432F2445 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		594BCDCC96599D88EF772A08 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_ENTITLEMENTS = PCGameRuntime/Hallow.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_PREPROCESSOR_DEFINITIONS = ("PC_JF_METAL_EXTENDED_HANDLES=1", "PC_JF_METAL_GAME_TEXTURES=1", "PC_JF_METAL_GAME_RENDER=1", "PC_WEBKIT_GAME_MAIN=1", "PC_WK_ORIGINAL_SHADERS=1",
+					"$(inherited)",
+					"PC_WINE_PROBE=1",
+					"PC_WINE_HOST_ALWAYS=1",
+					"PC_JIT_FREE_BRIDGE=1",
+					"PC_INDEPENDENT_WINDOWS_MAIN_APP=1",
+					"PCGR_TELEGRAM_CLIENT=1",
+					"TDJSON_STATIC_DEFINE=1",
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				GENERATE_INFOPLIST_FILE = NO;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/RuntimeDeviceProbe",
+					"$(SRCROOT)/ThirdParty/Compat",
+					"$(SRCROOT)/ThirdParty/downloads/madeira/app/Madeira",
+					"$(SRCROOT)/ThirdParty/downloads/unicorn-tci-current/unicorn-engine-sys-tci/include",
+					"$(SRCROOT)/ThirdParty/build/unicorn-tci-current-ios",
+					"$(SRCROOT)/ThirdParty/downloads/tdlib",
+					"$(SRCROOT)/ThirdParty/build/tdlib-ios",
+				);
+				INFOPLIST_FILE = PCGameRuntime/Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"$(SRCROOT)/ThirdParty/build/wine-ios-native-link/native-core-and-server.o",
+					"$(SRCROOT)/ThirdParty/downloads/madeira/app/Madeira/libgnutls.a",
+					"$(SRCROOT)/ThirdParty/downloads/madeira/app/Madeira/libnettle.a",
+					"$(SRCROOT)/ThirdParty/downloads/madeira/app/Madeira/libhogweed.a",
+					"$(SRCROOT)/ThirdParty/downloads/madeira/app/Madeira/libgmp.a",
+					"$(SRCROOT)/ThirdParty/build/freetype-ios/libfreetype.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMPasses.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMTarget.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMObjCARCOpts.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMCoroutines.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMipo.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMInstrumentation.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMVectorize.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMLinker.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMIRReader.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMAsmParser.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMFrontendOpenMP.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMScalarOpts.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMInstCombine.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMAggressiveInstCombine.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMTransformUtils.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMBitWriter.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMAnalysis.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMProfileData.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMSymbolize.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMDebugInfoPDB.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMDebugInfoMSF.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMDebugInfoDWARF.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMObject.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMTextAPI.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMMCParser.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMMC.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMDebugInfoCodeView.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMBitReader.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMCore.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMRemarks.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMBitstreamReader.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMBinaryFormat.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMSupport.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMDemangle.a",
+					"-framework",
+					Foundation,
+					"-framework",
+					CoreFoundation,
+					"-framework",
+					Network,
+					"-framework",
+					Security,
+					"-framework",
+					SystemConfiguration,
+					"-lresolv",
+					"-liconv",
+					"-framework",
+					AudioToolbox,
+					"-framework",
+					CoreText,
+					"-framework",
+					CoreGraphics,
+					"-framework",
+					ImageIO,
+					"-framework",
+					QuartzCore,
+					"-framework",
+					Metal,
+					"-framework",
+					MetalFX,
+					"-framework",
+					UIKit,
+					"-framework",
+					GameController,
+					"-lsqlite3",
+					"-lc++",
+					"-lz",
+					"$(SRCROOT)/ThirdParty/build/tdlib-ios/libPCGRTelegramNamespaced.a",
+					"-lc++",
+					"-lz",
+					"$(SRCROOT)/ThirdParty/build/unicorn-tci-current-ios/libunicorn.a",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.PCGameRuntime;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) PC_WINE_PROBE PC_WINE_HOST_ALWAYS PC_JIT_FREE_BRIDGE PC_INDEPENDENT_WINDOWS_MAIN_APP PC_WEBKIT_GAME_MAIN PC_WEBKIT_GAME_FILES";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = RuntimeDeviceProbe/ExecutionProbe.h;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				ENABLE_DEBUG_DYLIB = NO;
+			};
+			name = Release;
+		};
+		5C5B9127A48F75F002ED2573 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_ENTITLEMENTS = RuntimeDeviceProbe/WineProbe.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"PC_WINE_PROBE=1",
+					"PC_JIT_FREE_BRIDGE=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/ThirdParty/downloads/unicorn-tci-current/unicorn-engine-sys-tci/include",
+					"$(SRCROOT)/ThirdParty/Compat",
+					"$(SRCROOT)/ThirdParty/downloads/madeira/app/Madeira",
+				);
+				INFOPLIST_FILE = RuntimeDeviceProbe/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"$(SRCROOT)/ThirdParty/build/unicorn-tci-current-ios/libunicorn.a",
+					"$(SRCROOT)/ThirdParty/build/wine-ios-native-link/native-core-and-server.o",
+					"$(SRCROOT)/ThirdParty/downloads/madeira/app/Madeira/libgnutls.a",
+					"$(SRCROOT)/ThirdParty/downloads/madeira/app/Madeira/libnettle.a",
+					"$(SRCROOT)/ThirdParty/downloads/madeira/app/Madeira/libhogweed.a",
+					"$(SRCROOT)/ThirdParty/downloads/madeira/app/Madeira/libgmp.a",
+					"$(SRCROOT)/ThirdParty/build/freetype-ios/libfreetype.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMPasses.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMTarget.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMObjCARCOpts.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMCoroutines.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMipo.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMInstrumentation.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMVectorize.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMLinker.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMIRReader.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMAsmParser.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMFrontendOpenMP.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMScalarOpts.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMInstCombine.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMAggressiveInstCombine.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMTransformUtils.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMBitWriter.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMAnalysis.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMProfileData.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMSymbolize.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMDebugInfoPDB.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMDebugInfoMSF.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMDebugInfoDWARF.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMObject.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMTextAPI.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMMCParser.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMMC.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMDebugInfoCodeView.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMBitReader.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMCore.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMRemarks.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMBitstreamReader.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMBinaryFormat.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMSupport.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMDemangle.a",
+					"-framework",
+					Foundation,
+					"-framework",
+					CoreFoundation,
+					"-framework",
+					Network,
+					"-framework",
+					Security,
+					"-framework",
+					SystemConfiguration,
+					"-lresolv",
+					"-liconv",
+					"-framework",
+					AudioToolbox,
+					"-framework",
+					CoreText,
+					"-framework",
+					CoreGraphics,
+					"-framework",
+					ImageIO,
+					"-framework",
+					QuartzCore,
+					"-framework",
+					Metal,
+					"-framework",
+					MetalFX,
+					"-framework",
+					UIKit,
+					"-framework",
+					GameController,
+					"-lsqlite3",
+					"-lc++",
+					"-lz",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.RuntimeDeviceProbe;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) PC_WINE_PROBE PC_JIT_FREE_BRIDGE";
+				SWIFT_OBJC_BRIDGING_HEADER = RuntimeDeviceProbe/ExecutionProbe.h;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		EDDA600A3F771F810A8065C9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_ENTITLEMENTS = PCGameRuntime/Hallow.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_PREPROCESSOR_DEFINITIONS = ("PC_JF_METAL_EXTENDED_HANDLES=1", "PC_JF_METAL_GAME_TEXTURES=1", "PC_JF_METAL_GAME_RENDER=1", "PC_WEBKIT_GAME_MAIN=1", "PC_WK_ORIGINAL_SHADERS=1",
+					"$(inherited)",
+					"PC_WINE_PROBE=1",
+					"PC_WINE_HOST_ALWAYS=1",
+					"PC_JIT_FREE_BRIDGE=1",
+					"PC_INDEPENDENT_WINDOWS_MAIN_APP=1",
+					"PCGR_TELEGRAM_CLIENT=1",
+					"TDJSON_STATIC_DEFINE=1",
+				);
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				GENERATE_INFOPLIST_FILE = NO;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/RuntimeDeviceProbe",
+					"$(SRCROOT)/ThirdParty/Compat",
+					"$(SRCROOT)/ThirdParty/downloads/madeira/app/Madeira",
+					"$(SRCROOT)/ThirdParty/downloads/unicorn-tci-current/unicorn-engine-sys-tci/include",
+					"$(SRCROOT)/ThirdParty/build/unicorn-tci-current-ios",
+					"$(SRCROOT)/ThirdParty/downloads/tdlib",
+					"$(SRCROOT)/ThirdParty/build/tdlib-ios",
+				);
+				INFOPLIST_FILE = PCGameRuntime/Resources/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"$(SRCROOT)/ThirdParty/build/wine-ios-native-link/native-core-and-server.o",
+					"$(SRCROOT)/ThirdParty/downloads/madeira/app/Madeira/libgnutls.a",
+					"$(SRCROOT)/ThirdParty/downloads/madeira/app/Madeira/libnettle.a",
+					"$(SRCROOT)/ThirdParty/downloads/madeira/app/Madeira/libhogweed.a",
+					"$(SRCROOT)/ThirdParty/downloads/madeira/app/Madeira/libgmp.a",
+					"$(SRCROOT)/ThirdParty/build/freetype-ios/libfreetype.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMPasses.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMTarget.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMObjCARCOpts.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMCoroutines.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMipo.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMInstrumentation.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMVectorize.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMLinker.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMIRReader.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMAsmParser.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMFrontendOpenMP.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMScalarOpts.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMInstCombine.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMAggressiveInstCombine.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMTransformUtils.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMBitWriter.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMAnalysis.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMProfileData.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMSymbolize.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMDebugInfoPDB.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMDebugInfoMSF.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMDebugInfoDWARF.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMObject.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMTextAPI.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMMCParser.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMMC.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMDebugInfoCodeView.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMBitReader.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMCore.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMRemarks.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMBitstreamReader.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMBinaryFormat.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMSupport.a",
+					"$(SRCROOT)/ThirdParty/build/llvm15-ios/lib/libLLVMDemangle.a",
+					"-framework",
+					Foundation,
+					"-framework",
+					CoreFoundation,
+					"-framework",
+					Network,
+					"-framework",
+					Security,
+					"-framework",
+					SystemConfiguration,
+					"-lresolv",
+					"-liconv",
+					"-framework",
+					AudioToolbox,
+					"-framework",
+					CoreText,
+					"-framework",
+					CoreGraphics,
+					"-framework",
+					ImageIO,
+					"-framework",
+					QuartzCore,
+					"-framework",
+					Metal,
+					"-framework",
+					MetalFX,
+					"-framework",
+					UIKit,
+					"-framework",
+					GameController,
+					"-lsqlite3",
+					"-lc++",
+					"-lz",
+					"$(SRCROOT)/ThirdParty/build/tdlib-ios/libPCGRTelegramNamespaced.a",
+					"-lc++",
+					"-lz",
+					"$(SRCROOT)/ThirdParty/build/unicorn-tci-current-ios/libunicorn.a",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = local.PCGameRuntime;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) PC_WINE_PROBE PC_WINE_HOST_ALWAYS PC_JIT_FREE_BRIDGE PC_INDEPENDENT_WINDOWS_MAIN_APP PC_WEBKIT_GAME_MAIN PC_WEBKIT_GAME_FILES";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = RuntimeDeviceProbe/ExecutionProbe.h;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				ENABLE_DEBUG_DYLIB = NO;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A1C421DAD96DFF096646A753 /* Build configuration list for PBXNativeTarget "PCGameRuntime" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EDDA600A3F771F810A8065C9 /* Debug */,
+				594BCDCC96599D88EF772A08 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		A964DD4136F390AFDF0E5FBA /* Build configuration list for PBXProject "PCGameRuntime" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				2B23A31EEC75B029432F2445 /* Debug */,
+				07CA1E69F6068DEA30A4DA6B /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BC6C31FC8EF4B516E24A64B7 /* Build configuration list for PBXNativeTarget "RuntimeDeviceProbe" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				5C5B9127A48F75F002ED2573 /* Debug */,
+				122E9331E5DE07767EF5C2FE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		BC4A71180870F7945155FBB0 /* XCLocalSwiftPackageReference "PCGameRuntime" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = PCGameRuntime;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		2D9640A3120B934BCF6AAE19 /* RuntimeCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BC4A71180870F7945155FBB0 /* XCLocalSwiftPackageReference "PCGameRuntime" */;
+			productName = RuntimeCore;
+		};
+		A8792157CB4F27FB949C035F /* RuntimeCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BC4A71180870F7945155FBB0 /* XCLocalSwiftPackageReference "PCGameRuntime" */;
+			productName = RuntimeCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 244210E48437B6556980A702 /* Project object */;
+}

@@ -1,0 +1,11 @@
+{
+  "scope": "Actual installed interpreter probe signature and library provenance; no additional JIT permission",
+  "entitlementKeys": [
+    "application-identifier",
+    "com.apple.developer.team-identifier",
+    "get-task-allow"
+  ],
+  "getTaskAllow": true,
+  "strictSignatureVerification": "PASS",
+  "engineArchiveSHA256": "bb1b0527412f4a253d03c85a14cb52f797924a20de1d5b7456ebd714ae941442"
+}

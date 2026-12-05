@@ -2,6 +2,11 @@ import SwiftUI
 
 @main
 struct PCGameRuntimeApp: App {
+    #if PC_HALLOW_UNIFIED_MAIN
+    var body: some Scene {
+        WindowGroup { HallowUnifiedLibraryView().preferredColorScheme(.dark) }
+    }
+    #else
     @StateObject private var model = AppModel()
     @State private var libraryShown = false
     @State private var introDone = false
@@ -23,7 +28,11 @@ struct PCGameRuntimeApp: App {
     }
 
     @ViewBuilder private var mainContent: some View {
-        if ProcessInfo.processInfo.arguments.contains("--hallow-gta-library-audit") {
+        if !streamRootExited && ProcessInfo.processInfo.arguments.contains("--halo-phase3-local-validation") {
+            HaloPhase3View(telegram: false, onExit: { streamRootExited = true })
+        } else if !streamRootExited && ProcessInfo.processInfo.arguments.contains("--halo-phase3-telegram-validation") {
+            HaloPhase3View(telegram: true, onExit: { streamRootExited = true })
+        } else if ProcessInfo.processInfo.arguments.contains("--hallow-gta-library-audit") {
             HallowGTAProbeView()
         } else if !streamRootExited && (ProcessInfo.processInfo.arguments.contains("--hallow-arena-stream") || ProcessInfo.processInfo.arguments.contains("--hallow-arena-stream-validation")) {
             HallowArenaStreamView(validation: ProcessInfo.processInfo.arguments.contains("--hallow-arena-stream-validation"), onExit: { streamRootExited = true })
@@ -79,4 +88,5 @@ struct PCGameRuntimeApp: App {
 #endif
         }
     }
+    #endif
 }

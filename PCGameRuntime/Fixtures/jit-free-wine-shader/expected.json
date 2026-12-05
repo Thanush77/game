@@ -1,0 +1,25 @@
+{
+  "status": "BUILT_NOT_EXECUTED",
+  "scope": "Original AMD64 Wine/DXMT to genuine ios Metal library",
+  "gtaVTested": false,
+  "physicalIPhoneTested": false,
+  "cpuExecutableAllocationRequested": false,
+  "metalPlatform": "ios",
+  "metalTarget": "air64-apple-ios18.0",
+  "binaries": {
+    "ntdll.dll": "2d80f89a1847ec0e12a5af63ba1129ead52e873c236d9f4c76259ec99a341e9b",
+    "kernelbase.dll": "acb4bdc3f3c66c1649499d266aab0999feb90c19bc0b828287815d5bceebc129",
+    "kernel32.dll": "9945c365c703447cc283dc35afe9ae16bec80d67862f1368c984282e664519b5",
+    "ucrtbase.dll": "045b3fb34e8293e40b9dc7dcd48c39cfebfb52345c0bb98239085fa97598aa52",
+    "winemetal.dll": "57ad153bddba19a7afbcafb3ae0771db6266876fa72e9182c35d2873036cf2f1",
+    "metal-shader.exe": "b3b3e0d2deb2cd85c6641a5bf9b688d975aaec2b333933707e71a711c21d7c73"
+  },
+  "sourceSHA256": {
+    "Scripts/build_jit_free_shader_fixture.py": "e182b88750ebbfb244262dcdf50caa54b30b21fd8285d9c0821abae4c888d00a",
+    "Tests/Fixtures/JitFreeWineShader.c": "5ed135fa7cde4e0a0d88071e4eeded079a873dd50b5a9e461e906284e39edcab",
+    "Tests/Fixtures/JitFreeWineMetal.c": "e05ff3014600c072e4c77cd32c4ebb41add5ad1b41de8dc03ea25900770ab459",
+    "Reports/local/jit-free-shaders-20261005/fixtures/shader.metal": "4648a1b89f3600983adb7f582dd1068f396b49cf56d6287bc2dc4a226acdc4b2"
+  },
+  "metalLibrarySHA256": "ab6f1a14089a1718dee236093ac775882fe8eede23fc18f2e2cd7aa0a0a7219b",
+  "metalLibraryBytes": 3492
+}

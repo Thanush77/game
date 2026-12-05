@@ -1,0 +1,136 @@
+{
+  "checkedAtUTC": "2026-09-29T05:16:04Z",
+  "scope": "Physical target discovery, development signing, installation and generated-code permission tests; no Windows execution",
+  "hardwareModel": "iPhone 17 Pro Max",
+  "productType": "iPhone18,2",
+  "osVersion": "27.0",
+  "osBuild": "24A437",
+  "targetPreviouslyIdentifiedOverUSB": true,
+  "pairing": "paired",
+  "lastReportedDeveloperMode": "enabled",
+  "latestConnection": "paired, wired, tunnel connected",
+  "validSigningIdentitiesBeforeAttempt": 0,
+  "automaticDevelopmentSigning": "PASS",
+  "signingErrors": [],
+  "probeInstalled": true,
+  "probeExecuted": true,
+  "jitSupport": "FEX arithmetic PASS after public debugger preparation and detach. App created its RW alias, translated and executed 42/43 with debuggerAttached false, and released both mappings. Phone-only startup remains untested; baseline mmap/mprotect and MAP_JIT failures remain valid for those methods.",
+  "ios27DebuggerCompatibility": "Normal LLDB attachment succeeded; generated-code execution faulted with EXC_BAD_ACCESS code 2",
+  "requiredUserActions": [],
+  "privateLogs": [
+    "Reports/local/probe-device-signing-build.log",
+    "Reports/local/iphone-device-details.json",
+    "Reports/local/device-discovery.json",
+    "Reports/local/probe-signing-after-xcode-login.log",
+    "Reports/local/iphone-process-service-check.json",
+    "Reports/local/ddi-refresh.json",
+    "Reports/local/probe-signing-after-browser-passkey.log",
+    "Reports/local/iphone-after-browser-passkey.json",
+    "Reports/local/probe-signing-after-account-prompt.log",
+    "Reports/local/probe-signing-network-retry.log",
+    "Reports/local/iphone-after-account-prompt.json",
+    "Reports/local/xcode-network-error.log",
+    "Reports/local/apple-native-network-check.log",
+    "Reports/local/probe-signing-after-certificate.log",
+    "Reports/local/probe-register-after-ddi-update.log",
+    "Reports/local/ddi-apple-candidate-update.json",
+    "Reports/local/ddi-after-apple-update.json",
+    "Reports/local/iphone-processes-after-ddi-update.json",
+    "Reports/local/probe-install-after-ddi.json",
+    "Reports/local/probe-autorun-device-build.log",
+    "Reports/local/probe-autorun-install.json",
+    "Reports/local/probe-unattached-launch.json",
+    "Reports/local/main-app-device-signing.log",
+    "Reports/local/main-app-device-install.json",
+    "Reports/local/probe-ordinary-device.json",
+    "Reports/local/RuntimeDeviceProbe-2026-09-28-144631.ips",
+    "Reports/local/probe-debugger-launch.json",
+    "Reports/local/probe-debugger-session.log"
+  ],
+  "userReportedAppleAccountSignIn": true,
+  "signingRetry": "PASS; generic and iPhone-specific signed builds completed after certificate creation and Apple DDI update",
+  "pendingChecks": [
+    "Windows API/TLS/thread/exception integration",
+    "Direct3D-to-Metal integration",
+    "Interpreter throughput, memory and sustained workload tests before any GTA claim"
+  ],
+  "developerDiskImage": {
+    "installedBuild": "17B48",
+    "hostXcodeVersion": "16.1",
+    "coreDeviceVersion": "477.39",
+    "hostCoreDeviceVersion": "397.24",
+    "contentIsCompatible": true,
+    "isUsable": true,
+    "enforcingCoreDeviceVersionChecks": true,
+    "updateResult": "Apple devicectl accepted the unmodified DDI from a signature-verified Apple support package",
+    "previousFailure": "16B40 lacked the target hardware variant"
+  },
+  "userReportedBrowserPasskeySignIn": true,
+  "validSigningIdentitiesAfterBrowserSignIn": 0,
+  "networkDiagnostic": {
+    "initialErrorDomain": "NSURLErrorDomain",
+    "initialErrorCode": -1005,
+    "nativeHEADChecks": {
+      "idmsa.apple.com": 403,
+      "developerservices2.apple.com": 200
+    },
+    "scope": "Unauthenticated HTTPS reachability only; does not validate account credentials or authenticated signing requests"
+  },
+  "validSigningIdentitiesAfterCertificateCreation": 1,
+  "probeLaunch": "PASS after the on-device trust step; ordinary probe executed and iOS terminated it at the generated-code call",
+  "probeAutoRunBuild": "PASS; explicitly requested one-shot launch flag added; updated signed app installed",
+  "mainAppInstalled": true,
+  "mainAppLaunched": true,
+  "mainAppWindowsBackend": "BACKEND_UNAVAILABLE; PLAY remains disabled",
+  "generatedCodeReturnedWithoutDebugger": true,
+  "ordinaryProbeResult": "FAILED: CODESIGNING code 2, Invalid Page",
+  "debuggerProbeResult": "FAILED: debuggerAttached true, stopped at generated code; no returned values",
+  "freshProcessRepeat": "COMPLETE: two ordinary and two LLDB-attached runs; all failed at generated-code entry with no returned values",
+  "nativeMetalPhysicalResult": "PASS: Apple A19 Pro GPU, red center and black corner readback; cold pipeline archive created, no Windows/Direct3D execution",
+  "mapJitAllocation": "DENIED: EPERM (1) without debugger under actual development signature",
+  "interpreterPhysicalResult": "PASS: original Windows x64 console fixture, normal development signing, no debugger, two fresh corrected runs. No Wine, Direct3D or GTA execution.",
+  "debuggerAliasPhysicalResult": "PASS: actual 42 then 43 from compiled app, public debugger-prepared RX memory, one 16 KiB page, alias/RX released.",
+  "fexPhysicalResult": {
+    "result": "PASS",
+    "scope": "Physical iPhone FEX dynamic x86-64 to ARM64 translation, two original arithmetic blocks",
+    "runID": "B90FF6A5-3A99-475F-B25E-826E3ACD7141",
+    "observedRAX": [
+      42,
+      43
+    ],
+    "poolAllocatedBytes": 33554432,
+    "poolUsedBytes": 16793600,
+    "debuggerRequiredForTest": true,
+    "originalGuestPrograms": [
+      "mov eax,40; add eax,2; hlt",
+      "mov eax,41; add eax,2; hlt"
+    ],
+    "fixesSinceFailedFirstAttempt": [
+      "Initialize x86 long-mode CS/GDT and flags",
+      "Provide guarded FEX call/return prediction stack"
+    ],
+    "earlierFailedAttempt": "Reports/probe-iphone-fex-initial-assessment.json",
+    "notEstablished": [
+      "Windows PE/DLL execution through FEX",
+      "Wine process/thread/API integration",
+      "Direct3D graphics",
+      "Standalone execution without debugger preparation",
+      "Game performance or GTA V gameplay"
+    ],
+    "gameFilesModified": false
+  },
+  "fexDetachedPhysicalResult": {
+    "result": "PASS",
+    "runID": "23BF61EE-56CE-4F00-B00B-72F290E83C5E",
+    "observedRAX": [
+      42,
+      43
+    ],
+    "debuggerAttachedDuringExecution": false,
+    "debuggerPreparationRequired": true,
+    "report": "Reports/probe-iphone-fex-detached.json",
+    "assessment": "Reports/probe-iphone-fex-detached-assessment.json"
+  },
+  "generatedCodeReturnedWithoutPriorDebuggerPreparation": false,
+  "generatedCodeResultScope": "Latest FEX test after detach; original ordinary mmap/mprotect probe still failed."
+}

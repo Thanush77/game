@@ -1,0 +1,10 @@
+{
+  "sha256": {
+    "loader-main.exe": "eaeafcdc7dc232506070d8c2bdbdf9c2a5d02c215974ac5546763dcdfb0e4a42",
+    "assets/image.dll": "e09c7cb076bd7edf85e524fa2fd79294bb7a7b225794a252369e08fdfca093cf"
+  },
+  "ntdllSHA256": "2d80f89a1847ec0e12a5af63ba1129ead52e873c236d9f4c76259ec99a341e9b",
+  "loaderChecks": 15,
+  "scope": "Original Wine dynamic-loader component only",
+  "gtaVTested": false
+}

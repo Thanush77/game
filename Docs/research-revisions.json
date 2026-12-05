@@ -1,0 +1,42 @@
+{
+  "Wine": {
+    "source": "https://github.com/wine-mirror/wine",
+    "reviewedCommit": "4e819f054dd2d9ee855ee3f1e30d8c1bb8f80fcf",
+    "integrated": false
+  },
+  "Box64": {
+    "source": "https://github.com/ptitSeb/box64",
+    "reviewedCommit": "e3ab37bd058e70d90877fc66f85221cfee946a26",
+    "integrated": false
+  },
+  "FEX": {
+    "source": "https://github.com/FEX-Emu/FEX",
+    "reviewedCommit": "59f85d6b7df4eb053d2cc1b9d33411b4f31bfbaa",
+    "integrated": false
+  },
+  "QEMU": {
+    "source": "https://github.com/qemu/qemu",
+    "reviewedCommit": "efa3b9d5ac8024078225e1ab434411fdfe53b457",
+    "integrated": false
+  },
+  "DXMT": {
+    "source": "https://github.com/3Shain/dxmt",
+    "reviewedCommit": "7c8dee1c2d73415301ceb7d1fa810861cef4cd67",
+    "integrated": false
+  },
+  "DXVK": {
+    "source": "https://github.com/doitsujin/dxvk",
+    "reviewedCommit": "52fe923ca1496c8e44789b613fab8611dfcb5c4a",
+    "integrated": false
+  },
+  "MoltenVK": {
+    "source": "https://github.com/KhronosGroup/MoltenVK",
+    "reviewedCommit": "a63d486387651b4e077174995ffc49125db22636",
+    "integrated": false
+  },
+  "UTM": {
+    "source": "https://github.com/utmapp/UTM",
+    "reviewedCommit": "7eadb056ae0f91d979059544d0ddcd2d5a40be92",
+    "integrated": false
+  }
+}

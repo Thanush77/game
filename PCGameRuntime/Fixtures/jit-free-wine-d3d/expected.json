@@ -1,0 +1,44 @@
+{
+  "scope": "Original AMD64 Wine/DXMT DLL load and device diagnostic; no pixels/GTA qualification",
+  "sourceSHA256": "445fa7785f7f1a6504432999748d60f6c6e2d01c4a4d21c0e6bf5de647d67277",
+  "scriptSHA256": "59f19a7a1a8f62a8eedb96312ff395ea45ec541a3042b58d63e9a2d8b6853e24",
+  "compilerSHA256": "c9b86311ade81d53235c93fafabdf98328d094de344ea9a9038e0dab6695ee9f",
+  "dxmtBuildReportSHA256": "b6d73fab2beb5e785f9424be9a38ec6ee8e26283cdfba300f2a1c9123a6b4085",
+  "originalWineFixtureSHA256": "8497fd46b2711b80feb84182b89fb148548474c18ca0e030736dff6ad4567b6f",
+  "sha256": {
+    "d3d-main.exe": "7b4572c510c3d6711cc186365346043005f8dcee98dd46361c61952d86d93c0f",
+    "apiset.bin": "bb69d005b4f071f78fe70e218591f8682ba4ea7ee659b1d3bf69acebdaf877b9",
+    "WINE-COPYING.LIB": "e237fa56668030e928551ddd60f05df5fe957f75eab874bbd017e085ed722e7c",
+    "DXMT-COPYING.GPL-3.0": "e6037104443f9a7829b2aa7c5370d0789a7bda3ca65a0b904cdc0c2e285d9195",
+    "windows/system32/kernel32.dll": "9945c365c703447cc283dc35afe9ae16bec80d67862f1368c984282e664519b5",
+    "windows/system32/imm32.dll": "11c42ef7026b1e4b8a3f4313d30d5237f1550c74bba5152747ebfa39b9a5c625",
+    "windows/system32/ucrtbase.dll": "045b3fb34e8293e40b9dc7dcd48c39cfebfb52345c0bb98239085fa97598aa52",
+    "windows/system32/kernelbase.dll": "acb4bdc3f3c66c1649499d266aab0999feb90c19bc0b828287815d5bceebc129",
+    "windows/system32/gdi32.dll": "26ff29c6ed3481edf6d1ec4b9ed00366926dc0d716c0b262a5691607179fa26c",
+    "windows/system32/user32.dll": "16f4fab364480fb43575a345bc9457ba84307ddc289482241e89f26d87dd1470",
+    "windows/system32/advapi32.dll": "0cf25436a55f37bd6253ab1cc6ca5df532fae462bc392024ac8fa97a1ead4045",
+    "windows/system32/d3d11.dll": "9ce817e8c7a2ccb5ffc38e1682c676522c8de3681895696419ec581262430ac1",
+    "windows/system32/sechost.dll": "5375e281215f7b81cfc793e6d8f920b354f790c9b363a89e29e359b580810f05",
+    "windows/system32/winemetal.dll": "9744d332044819b962391bf5d9287b433266173f68af6dedbf2b686bd1815cd4",
+    "windows/system32/win32u.dll": "9bf8766f683ed0740befb9631862f6ac53fa042cd3c47c439555458351d42d6c",
+    "windows/system32/msvcrt.dll": "14557cf529c85de0833df6fac048a6824ae1d07fb2108f70f34ec4c525244eae",
+    "windows/system32/dxgi.dll": "0a2cb7b46f69c3c845bd0d2e84b8a48fb634b3c1010014f3b52034ddfb9b4654",
+    "windows/system32/ntdll.dll": "2d80f89a1847ec0e12a5af63ba1129ead52e873c236d9f4c76259ec99a341e9b"
+  },
+  "diagnosticOnly": true,
+  "fullDirect3DQualified": false,
+  "physicalIPhoneTested": false,
+  "gtaVTested": false,
+  "stages": {
+    "1": "Load original dxgi.dll/CRT",
+    "2": "Load original d3d11.dll/CRT",
+    "3": "Create real DXGI factory",
+    "4": "Create real D3D11 device at level10.0",
+    "5": "release/shutdown"
+  },
+  "success": {
+    "returnValue": 0,
+    "D3DProcessChecks": 31,
+    "D3DProcessStage": 5
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "scope": "Physical iPhone compiled native generated-code execution/rewrite",
+  "result": "PASS",
+  "runID": "09D86144-11C2-4E1D-8955-791AB073D8F2",
+  "debuggerAttached": true,
+  "observedReturns": [
+    42,
+    43
+  ],
+  "preparation": "Public SBProcess.AllocateMemory RX, then public SBProcess.WriteMemory zeroes to entire 16 KiB page; app alone writes executed instructions through public vm_remap RW alias.",
+  "freshUnprimedExpressionAttempt": "FAILED: SIGKILL during LLDB expression evaluation; exact failed instruction/cause not yet established",
+  "limitations": [
+    "One page only",
+    "No debugger-detached or standalone execution demonstrated",
+    "No FEX/Wine/Direct3D/GTA execution in this result"
+  ]
+}

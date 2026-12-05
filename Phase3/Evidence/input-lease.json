@@ -1,0 +1,9 @@
+{
+  "schema": "halo.phase3.input-lease/1",
+  "environment": "actual Mac worker; one held input, open pipe, no refresh",
+  "baselineMovementSteps": 118,
+  "leasedMovementSteps": 46,
+  "leaseSeconds": 0.8,
+  "hardwareEncoderConfirmed": true,
+  "passed": true
+}

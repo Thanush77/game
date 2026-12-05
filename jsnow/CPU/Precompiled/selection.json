@@ -1,0 +1,1645 @@
+{
+  "scope": "Build-time compiled isolated CPU block replays; not live GTA integration",
+  "generatorSHA256": "b708af0b02789912d7c255f40bf43cb0757ac56ceae89db88881fd9d6f39869f",
+  "profileSHA256": "34189daad2009ebb21942353276941c87466b77ff60ee68066cb9168b5f24c8c",
+  "generatedSourceSHA256": "5f2921e8ce148303f9320419c6fb882fb9c8b51770f82a9c72b70c5d9685ad78",
+  "selectedBlocks": [
+    {
+      "address": 5421135421,
+      "sampleEstimate": 290714,
+      "sampleError": 13,
+      "observedInstructionsSinceAdmission": 10755937,
+      "replayable": false,
+      "flags": 647,
+      "gpr": [
+        33,
+        5425977345,
+        64,
+        1879113024,
+        1879112848,
+        1879112880,
+        1879113056,
+        0,
+        8,
+        1879113024,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "code": "8b451cc1e0048b551cc1ea0533c203451c8b552083e203488b4d008b149103552033c20345188945188b45140345208945208b4518c1e0048b5518c1ea0533c20345188b5520c1ea0b83e203488b4d008b149103552033c203451c89451c834524018b45248b55103bc20f8290ffffff",
+      "dataAddress": 1879109632,
+      "data": "135aa1e82f76bd044b92d92067aef53c83ca11589fe62d74bb024990d71e65acf33a81c80f569de42b72b900478ed51c63aaf1387fc60d549be22970b7fe458cd31a61a8ef367dc40b5299e0276eb5fc438ad1185fa6ed347bc2095097de256cb3fa4188cf165da4eb3279c0074e95dc236ab1f83f86cd145ba2e93077be054c93da2168aff63d84cb1259a0e72e75bc034a91d81f66adf43b82c910579ee52c73ba01488fd61d64abf23980c70e559ce32a71b8ff468dd41b62a9f0377ec50c539ae1286fb6fd448bd21960a7ee357cc30a5198df266db4fb4289d0175ea5ec337ac1084f96dd246bb2f94087ce155ca3ea3178bf064d94db2269b0f73e85cc135aa1e82f76bd044b92d92067aef53c83ca11589fe62d74bb024990d71e65acf33a81c80f569de42b72b900478ed51c63aaf1387fc60d549be22970b7fe458cd31a61a8ef367dc40b5299e0276eb5fc438ad1185fa6ed347bc2095097de256cb3fa4188cf165da4eb3279c0074e95dc236ab1f83f86cd145ba2e93077be054c93da2168aff63d84cb1259a0e72e75bc034a91d81f66adf43b82c910579ee52c73ba01488fd61d64abf23980c70e559ce32a71b8ff468dd41b62a9f0377ec50c539ae1286fb6fd448bd21960a7ee357cc30a5198df266db4fb4289d0175ea5ec337ac1084f96dd246bb2f94087ce155ca3ea3178bf064d94db2269b0f73e85cc135aa1e82f76bd044b92d92067aef53c83ca11589fe62d74bb024990d71e65acf33a81c80f569de42b72b900478ed51c63aaf1387fc60d549be22970b7fe458cd31a61a8ef367dc40b5299e0276eb5fc438ad1185fa6ed347bc2095097de256cb3fa4188cf165da4eb3279c0074e95dc236ab1f83f86cd145ba2e93077be054c93da2168aff63d84cb1259a0e72e75bc034a91d81f66adf43b82c910579ee52c73ba01488fd61d64abf23980c70e559ce32a71b8ff468dd41b62a9f0377ec50c539ae1286fb6fd448bd21960a7ee357cc30a5198df266db4fb4289d0175ea5ec337ac1084f96dd246bb2f94087ce155ca3ea3178bf064d94db2269b0f73e85cc135aa1e82f76bd044b92d92067aef53c83ca11589fe62d74bb024990d71e65acf33a81c80f569de42b72b900478ed51c63aaf1387fc60d549be22970b7fe458cd31a61a8ef367dc40b5299e0276eb5fc438ad1185fa6ed347bc2095097de256cb3fa4188cf165da4eb3279c0074e95dc236ab1f83f86cd145ba2e93077be054c93da2168aff63d84cb1259a0e72e75bc034a91d81f66adf43b82c910579ee52c73ba01488fd61d64abf23980c70e559ce32a71b8ff468dd41b62a9f0377ec50c539ae1286fb6fd448bd21960a7ee357cc30a5198df266db4fb4289d0175ea5ec337ac1084f96dd246bb2f94087ce155ca3ea3178bf064d94db2269b0f73e85cc135aa1e82f76bd044b92d92067aef53c83ca11589fe62d74bb024990d71e65acf33a81c80f569de42b72b900478ed51c63aaf1387fc60d549be22970b7fe458cd31a61a8ef367dc40b5299e0276eb5fc438ad1185fa6ed347bc2095097de256cb3fa4188cf165da4eb3279c0074e95dc236ab1f83f86cd145ba2e93077be054c93da2168aff63d84cb1259a0e72e75bc034a91d81f66adf43b82c910579ee52c73ba01488fd61d64abf23980c70e559ce32a71b8ff468dd41b62a9f0377ec50c539ae1286fb6fd448bd21960a7ee357cc30a5198df266db4fb4289d0175ea5ec337ac1084f96dd246bb2f94087ce155ca3ea3178bf064d94db2269b0f73e85cc135aa1e82f76bd044b92d92067aef53c83ca11589fe62d74bb024990d71e65acf33a81c80f569de42b72b900478ed51c63aaf1387fc60d549be22970b7fe458cd31a61a8ef367dc40b5299e0276eb5fc438ad1185fa6ed347bc2095097de256cb3fa4188cf165da4eb3279c0074e95dc236ab1f83f86cd145ba2e93077be054c93da2168aff63d84cb1259a0e72e75bc034a91d81f66adf43b82c910579ee52c73ba01488fd61d64abf23980c70e559ce32a71b8ff468dd41b62a9f0377ec50c539ae1286fb6fd448bd21960a7ee357cc30a5198df266db4fb4289d0175ea5ec337ac1084f96dd246bb2f94087ce155ca3ea3178bf064d94db2269b0f73e85cc135aa1e82f76bd044b92d92067aef53c83ca11589fe62d74bb024990d71e65acf33a81c80f569de42b72b900478ed51c63aaf1387fc60d549be22970b7fe458cd31a61a8ef367dc40b5299e0276eb5fc438ad1185fa6ed347bc2095097de256cb3fa4188cf165da4eb3279c0074e95dc236ab1f83f86cd145ba2e93077be054c93da2168aff63d84cb1259a0e72e75bc034a91d81f66adf43b82c910579ee52c73ba01488fd61d64abf23980c70e559ce32a71b8ff468dd41b62a9f0377ec50c539ae1286fb6fd448bd21960a7ee357cc30a5198df266db4fb4289d0175ea5ec337ac1084f96dd246bb2f94087ce155ca3ea3178bf064d94db2269b0f73e85cc135aa1e82f76bd044b92d92067aef53c83ca11589fe62d74bb024990d71e65acf33a81c80f569de42b72b900478ed51c63aaf1387fc60d549be22970b7fe458cd31a61a8ef367dc40b5299e0276eb5fc438ad1185fa6ed347bc2095097de256cb3fa4188cf165da4eb3279c0074e95dc236ab1f83f86cd145ba2e93077be054c93da2168aff63d84cb1259a0e72e75bc034a91d81f66adf43b82c910579ee52c73ba01488fd61d64abf23980c70e559ce32a71b8ff468dd41b62a9f0377ec50c539ae1286fb6fd448bd21960a7ee357cc30a5198df266db4fb4289d0175ea5ec337ac1084f96dd246bb2f94087ce155ca3ea3178bf064d94db2269b0f73e85cc135aa1e82f76bd044b92d92067aef53c83ca11589fe62d74bb024990d71e65acf33a81c80f569de42b72b900478ed51c63aaf1387fc60d549be22970b7fe458cd31a61a8ef367dc40b5299e0276eb5fc438ad1185fa6ed347bc2095097de256cb3fa4188cf165da4eb3279c0074e95dc236ab1f83f86cd145ba2e93077be054c93da2168aff63d84cb1259a0e72e75bc034a91d81f66adf43b82c910579ee52c73ba01488fd61d64abf23980c70e559ce32a71b8ff468dd41b62a9f0377ec50c539ae1286fb6fd448bd21960a7ee357cc30a5198df266db4fb4289d0175ea5ec337ac1084f96dd246bb2f94087ce155ca3ea3178bf064d94db2269b0f73e85cc135aa1e82f76bd044b92d92067aef53c83ca11589fe62d74bb024990d71e65acf33a81c80f569de42b72b900478ed51c63aaf1387fc60d549be22970b7fe458cd31a61a8ef367dc40b5299e0276eb5fc438ad1185fa6ed347bc2095097de256cb3fa4188cf165da4eb3279c0074e95dc236ab1f83f86cd145ba2e93077be054c93da2168aff63d84cb1259a0e72e75bc034a91d81f66adf43b82c910579ee52c73ba01488fd61d64abf23980c70e559ce32a71b8ff468dd41b62a9f0377ec50c539ae1286fb6fd448bd21960a7ee357cc30a5198df266db4fb4289d0175ea5ec337ac1084f96dd246bb2f94087ce155ca3ea3178bf064d94db2269b0f73e85cc135aa1e82f76bd044b92d92067aef53c83ca11589fe62d74bb024990d71e65acf33a81c80f569de42b72b900478ed51c63aaf1387fc60d549be22970b7fe458cd31a61a8ef367dc40b5299e0276eb5fc438ad1185fa6ed347bc2095097de256cb3fa4188cf165da4eb3279c0074e95dc236ab1f83f86cd145ba2e93077be054c93da2168aff63d84cb1259a0e72e75bc034a91d81f66adf43b82c910579ee52c73ba01488fd61d64abf23980c70e559ce32a71b8ff468dd41b62a9f0377ec50c539ae1286fb6fd448bd21960a7ee357cc30a5198df266db4fb4289d0175ea5ec337ac1084f96dd246bb2f94087ce155ca3ea3178bf064d94db2269b0f73e85cc135aa1e82f76bd044b92d92067aef53c83ca11589fe62d74bb024990d71e65acf33a81c80f569de42b72b900478ed51c63aaf1387fc60d549be22970b7fe458cd31a61a8ef367dc40b5299e0276eb5fc438ad1185fa6ed347bc2095097de256cb3fa4188cf165da4eb3279c0074e95dc236ab1f83f86cd145ba2e93077be054c93da2168aff63d84cb1259a0e72e75bc034a91d81f66adf43b82c910579ee52c73ba01488fd61d64abf23980c70e559ce32a71b8ff468dd41b62a9f0377ec50c539ae1286fb6fd448bd21960a7ee357cc30a5198df266db4fb4289d0175ea5ec337ac1084f96dd246bb2f94087ce155ca3ea3178bf064d94db2269b0f73e85cc135aa1e82f76bd044b92d92067aef53c83ca11589fe62d74bb024990d71e65acf33a81c80f569de42b72b900478ed51c63aaf1387fc60d549be22970b7fe458cd31a61a8ef367dc40b5299e0276eb5fc438ad1185fa6ed347bc2095097de256cb3fa4188cf165da4eb3279c0074e95dc236ab1f83f86cd145ba2e93077be054c93da2168aff63d84cb1259a0e72e75bc034a91d81f66adf43b82c910579ee52c73ba01488fd61d64abf23980c70e559c01d86943010000001b62a9f0377ec50c539ae1286fb6fd448bd21960a7ee357cc30a5198df266db4fb4289d0175ea5ec337ac1084f96dd246bb2f94087ce155ca3ea3178bf064d94db2269b0f73e85cc135aa1e82f76bd044b92d92067aef53c83ca11589fe62d74bb024990d71e65acf33a81c80f569de42b72b900478ed51c63aaf1387fc60d549be22970b7fe458cd31a61a8ef367dc40b5299e0276eb5fc438ad1185fa6ed347bc2095097de256cb3fa4188cf165da4eb3279c0074e95dc236ab1f83f86cd145ba2e93077be054c93da2168aff63d84cb1259a0e72e75bc034a91d81f66adf43b82c910579ee52c73ba01488fd61d64abf23980c70e559ce32a71b8ff468dd41b62a9f0377ec50c539ae1286fb6fd448bd21960a7ee357cc30a5198df266db4fb4289d0175ea5ec337ac1084f96dd246bb2f94087ce155ca3ea3178bf064d94db2269b0f73e85cc135aa1e82f76bd044b92d92067aef53c83ca11589fe62d74bb024990d71e65acf33a81c80f569de42b72b900478ed51c63aaf1387fc60d549be22970b7fe458cd31a61a8ef367dc40b5299e0276eb5fc438ad1185fa6ed347bc2095097de256cb3fa4188cf165da4eb3279c0074e95dc236ab1f83f86cd145ba2e93077be054c93da2168aff63d84cb1259a0e72e75bc034a91d81f66adf43b82c910579ee52c73ba01488fd61d64abf23980c70e559ce32a71b8ff468dd41b62a9f0377ec50c539ae1286fb6fd448bd21960a7ee357cc30a5198df266db4fb4289d0175ea5ec337ac1084f96dd246bb2f94087ce155ca3ea3178bf064d94db2269b0f73e85cc135aa1e82f76bd044b92d92067aef53c83ca11589fe62d74bb024990d71e65acf33a81c80f569de42b72b900478ed51c63aaf1387fc60d549be22970b7fe458cd31a61a8ef367dc40b5299e0276eb5fc438ad1185fa6ed347bc2095097de256cb3fa4188cf165da4eb3279c0074e95dc236ab1f83f86cd145ba2e93077be054c93da2168aff63d84cb1259a0e72e75bc034a91d81f66adf43b82c910579ee52c73ba01488fd61d64abf23980c70e559ce32a71b8ff468dd41b62a9f0377ec50c539ae1286fb6fd448bd21960a7ee357cc30a5198df266db4fb4289d0175ea5ec337ac1084f96dd246bb2f94087ce155ca3ea3178bf064d94db2269b0f73e85cc",
+      "operations": [
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 28,
+          "immediate": 0
+        },
+        {
+          "opcode": 193,
+          "kind": 6,
+          "length": 3,
+          "width": 4,
+          "reg": 4,
+          "rm": 0,
+          "registerOperand": true,
+          "alu": 4,
+          "base": -1,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 4
+        },
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 2,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 2,
+          "base": 5,
+          "index": -1,
+          "displacement": 28,
+          "immediate": 0
+        },
+        {
+          "opcode": 193,
+          "kind": 6,
+          "length": 3,
+          "width": 4,
+          "reg": 5,
+          "rm": 2,
+          "registerOperand": true,
+          "alu": 5,
+          "base": -1,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 5
+        },
+        {
+          "opcode": 51,
+          "kind": 3,
+          "length": 2,
+          "width": 4,
+          "reg": 0,
+          "rm": 2,
+          "registerOperand": true,
+          "alu": 0,
+          "base": -1,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 0
+        },
+        {
+          "opcode": 3,
+          "kind": 3,
+          "length": 3,
+          "width": 4,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 28,
+          "immediate": 0
+        },
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 2,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 2,
+          "base": 5,
+          "index": -1,
+          "displacement": 32,
+          "immediate": 0
+        },
+        {
+          "opcode": 131,
+          "kind": 4,
+          "length": 3,
+          "width": 4,
+          "reg": 4,
+          "rm": 2,
+          "registerOperand": true,
+          "alu": 4,
+          "base": -1,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 3
+        },
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 4,
+          "width": 8,
+          "reg": 1,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 1,
+          "base": 5,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 0
+        },
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 2,
+          "rm": 4,
+          "registerOperand": false,
+          "alu": 2,
+          "base": 1,
+          "index": 2,
+          "displacement": 0,
+          "immediate": 0
+        },
+        {
+          "opcode": 3,
+          "kind": 3,
+          "length": 3,
+          "width": 4,
+          "reg": 2,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 2,
+          "base": 5,
+          "index": -1,
+          "displacement": 32,
+          "immediate": 0
+        },
+        {
+          "opcode": 51,
+          "kind": 3,
+          "length": 2,
+          "width": 4,
+          "reg": 0,
+          "rm": 2,
+          "registerOperand": true,
+          "alu": 0,
+          "base": -1,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 0
+        },
+        {
+          "opcode": 3,
+          "kind": 3,
+          "length": 3,
+          "width": 4,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 24,
+          "immediate": 0
+        },
+        {
+          "opcode": 137,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 24,
+          "immediate": 0
+        },
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 20,
+          "immediate": 0
+        },
+        {
+          "opcode": 3,
+          "kind": 3,
+          "length": 3,
+          "width": 4,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 32,
+          "immediate": 0
+        },
+        {
+          "opcode": 137,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 32,
+          "immediate": 0
+        },
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 24,
+          "immediate": 0
+        },
+        {
+          "opcode": 193,
+          "kind": 6,
+          "length": 3,
+          "width": 4,
+          "reg": 4,
+          "rm": 0,
+          "registerOperand": true,
+          "alu": 4,
+          "base": -1,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 4
+        },
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 2,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 2,
+          "base": 5,
+          "index": -1,
+          "displacement": 24,
+          "immediate": 0
+        },
+        {
+          "opcode": 193,
+          "kind": 6,
+          "length": 3,
+          "width": 4,
+          "reg": 5,
+          "rm": 2,
+          "registerOperand": true,
+          "alu": 5,
+          "base": -1,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 5
+        },
+        {
+          "opcode": 51,
+          "kind": 3,
+          "length": 2,
+          "width": 4,
+          "reg": 0,
+          "rm": 2,
+          "registerOperand": true,
+          "alu": 0,
+          "base": -1,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 0
+        },
+        {
+          "opcode": 3,
+          "kind": 3,
+          "length": 3,
+          "width": 4,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 24,
+          "immediate": 0
+        },
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 2,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 2,
+          "base": 5,
+          "index": -1,
+          "displacement": 32,
+          "immediate": 0
+        },
+        {
+          "opcode": 193,
+          "kind": 6,
+          "length": 3,
+          "width": 4,
+          "reg": 5,
+          "rm": 2,
+          "registerOperand": true,
+          "alu": 5,
+          "base": -1,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 11
+        },
+        {
+          "opcode": 131,
+          "kind": 4,
+          "length": 3,
+          "width": 4,
+          "reg": 4,
+          "rm": 2,
+          "registerOperand": true,
+          "alu": 4,
+          "base": -1,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 3
+        },
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 4,
+          "width": 8,
+          "reg": 1,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 1,
+          "base": 5,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 0
+        },
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 2,
+          "rm": 4,
+          "registerOperand": false,
+          "alu": 2,
+          "base": 1,
+          "index": 2,
+          "displacement": 0,
+          "immediate": 0
+        },
+        {
+          "opcode": 3,
+          "kind": 3,
+          "length": 3,
+          "width": 4,
+          "reg": 2,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 2,
+          "base": 5,
+          "index": -1,
+          "displacement": 32,
+          "immediate": 0
+        },
+        {
+          "opcode": 51,
+          "kind": 3,
+          "length": 2,
+          "width": 4,
+          "reg": 0,
+          "rm": 2,
+          "registerOperand": true,
+          "alu": 0,
+          "base": -1,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 0
+        },
+        {
+          "opcode": 3,
+          "kind": 3,
+          "length": 3,
+          "width": 4,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 28,
+          "immediate": 0
+        },
+        {
+          "opcode": 137,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 28,
+          "immediate": 0
+        },
+        {
+          "opcode": 131,
+          "kind": 4,
+          "length": 4,
+          "width": 4,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 36,
+          "immediate": 1
+        },
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 36,
+          "immediate": 0
+        },
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 2,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 2,
+          "base": 5,
+          "index": -1,
+          "displacement": 16,
+          "immediate": 0
+        },
+        {
+          "opcode": 59,
+          "kind": 3,
+          "length": 2,
+          "width": 4,
+          "reg": 0,
+          "rm": 2,
+          "registerOperand": true,
+          "alu": 0,
+          "base": -1,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 0
+        },
+        {
+          "opcode": 386,
+          "kind": 0,
+          "length": 6,
+          "width": 1,
+          "reg": 0,
+          "rm": 0,
+          "registerOperand": false,
+          "alu": 0,
+          "base": -1,
+          "index": -1,
+          "displacement": -112,
+          "immediate": 0
+        }
+      ],
+      "processID": 3,
+      "syntheticMemoryInputs": true,
+      "auxAddress": 5425977345,
+      "auxData": "112e4b6885a2bfdcf91633506d8aa7c4",
+      "pointerSlots": [
+        3248
+      ],
+      "pointerSources": [
+        [
+          5,
+          0
+        ]
+      ]
+    },
+    {
+      "address": 5424581842,
+      "sampleEstimate": 13724,
+      "sampleError": 12,
+      "observedInstructionsSinceAdmission": 95984,
+      "replayable": true,
+      "flags": 659,
+      "gpr": [
+        4,
+        5368709120,
+        37,
+        1879113096,
+        1879112832,
+        1879112864,
+        1879113092,
+        0,
+        1879113068,
+        1879113096,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "code": "488b4528488b55208b4d3c894d184889c18b45184189c0",
+      "dataAddress": 1879112888,
+      "data": "0400000000000000462100400100000088fd0070000000008cfd0070000000002500000004000000",
+      "operations": [
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 4,
+          "width": 8,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 40,
+          "immediate": 0
+        },
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 4,
+          "width": 8,
+          "reg": 2,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 2,
+          "base": 5,
+          "index": -1,
+          "displacement": 32,
+          "immediate": 0
+        },
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 1,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 1,
+          "base": 5,
+          "index": -1,
+          "displacement": 60,
+          "immediate": 0
+        },
+        {
+          "opcode": 137,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 1,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 1,
+          "base": 5,
+          "index": -1,
+          "displacement": 24,
+          "immediate": 0
+        },
+        {
+          "opcode": 137,
+          "kind": 1,
+          "length": 3,
+          "width": 8,
+          "reg": 0,
+          "rm": 1,
+          "registerOperand": true,
+          "alu": 0,
+          "base": -1,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 0
+        },
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 24,
+          "immediate": 0
+        },
+        {
+          "opcode": 137,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 0,
+          "rm": 8,
+          "registerOperand": true,
+          "alu": 0,
+          "base": -1,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 0
+        }
+      ],
+      "processID": 3
+    },
+    {
+      "address": 5426324382,
+      "sampleEstimate": 4552,
+      "sampleError": 13,
+      "observedInstructionsSinceAdmission": 13617,
+      "replayable": true,
+      "flags": 582,
+      "gpr": [
+        1879113032,
+        5368719031,
+        1879113032,
+        1879113060,
+        1879112944,
+        1879113008,
+        1879113056,
+        0,
+        8,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "code": "8b450083f8ff0f8505793000",
+      "dataAddress": 1879113008,
+      "data": "9c240000",
+      "operations": [
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 0
+        },
+        {
+          "opcode": 131,
+          "kind": 4,
+          "length": 3,
+          "width": 4,
+          "reg": 7,
+          "rm": 0,
+          "registerOperand": true,
+          "alu": 7,
+          "base": -1,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 18446744073709551615
+        },
+        {
+          "opcode": 389,
+          "kind": 0,
+          "length": 6,
+          "width": 4,
+          "reg": 0,
+          "rm": 0,
+          "registerOperand": false,
+          "alu": 0,
+          "base": -1,
+          "index": -1,
+          "displacement": 3176709,
+          "immediate": 0
+        }
+      ],
+      "processID": 3
+    },
+    {
+      "address": 5424243589,
+      "sampleEstimate": 198,
+      "sampleError": 13,
+      "observedInstructionsSinceAdmission": 1295,
+      "replayable": true,
+      "flags": 514,
+      "gpr": [
+        4,
+        5368709120,
+        2,
+        1879113096,
+        1879112832,
+        1879112864,
+        1879113092,
+        0,
+        1879113068,
+        1879113096,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "code": "488b4528488b55208b4d38894d104889c18b45104189c0",
+      "dataAddress": 1879112880,
+      "data": "03000000200000000400000000000000605f06400100000088fd0070000000008cfd00700000000002000000",
+      "operations": [
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 4,
+          "width": 8,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 40,
+          "immediate": 0
+        },
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 4,
+          "width": 8,
+          "reg": 2,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 2,
+          "base": 5,
+          "index": -1,
+          "displacement": 32,
+          "immediate": 0
+        },
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 1,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 1,
+          "base": 5,
+          "index": -1,
+          "displacement": 56,
+          "immediate": 0
+        },
+        {
+          "opcode": 137,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 1,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 1,
+          "base": 5,
+          "index": -1,
+          "displacement": 16,
+          "immediate": 0
+        },
+        {
+          "opcode": 137,
+          "kind": 1,
+          "length": 3,
+          "width": 8,
+          "reg": 0,
+          "rm": 1,
+          "registerOperand": true,
+          "alu": 0,
+          "base": -1,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 0
+        },
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 16,
+          "immediate": 0
+        },
+        {
+          "opcode": 137,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 0,
+          "rm": 8,
+          "registerOperand": true,
+          "alu": 0,
+          "base": -1,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 0
+        }
+      ],
+      "processID": 3
+    },
+    {
+      "address": 5382039469,
+      "sampleEstimate": 281,
+      "sampleError": 13,
+      "observedInstructionsSinceAdmission": 1072,
+      "replayable": true,
+      "flags": 514,
+      "gpr": [
+        4,
+        5368709120,
+        2,
+        1879113096,
+        1879112832,
+        1879112864,
+        1879113092,
+        0,
+        1879113068,
+        1879113096,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "code": "8b453c8b55383bc20f85cafb8302",
+      "dataAddress": 1879112920,
+      "data": "0200000004000000",
+      "operations": [
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 60,
+          "immediate": 0
+        },
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 2,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 2,
+          "base": 5,
+          "index": -1,
+          "displacement": 56,
+          "immediate": 0
+        },
+        {
+          "opcode": 59,
+          "kind": 3,
+          "length": 2,
+          "width": 4,
+          "reg": 0,
+          "rm": 2,
+          "registerOperand": true,
+          "alu": 0,
+          "base": -1,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 0
+        },
+        {
+          "opcode": 389,
+          "kind": 0,
+          "length": 6,
+          "width": 4,
+          "reg": 0,
+          "rm": 0,
+          "registerOperand": false,
+          "alu": 0,
+          "base": -1,
+          "index": -1,
+          "displacement": 42204106,
+          "immediate": 0
+        }
+      ],
+      "processID": 3
+    },
+    {
+      "address": 5390729096,
+      "sampleEstimate": 139,
+      "sampleError": 15,
+      "observedInstructionsSinceAdmission": 744,
+      "replayable": true,
+      "flags": 582,
+      "gpr": [
+        8,
+        5369070569,
+        8,
+        1879113060,
+        1879112848,
+        1879112880,
+        1879113056,
+        0,
+        8,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "code": "8b4520034528894528488b4548488b55604889c1",
+      "dataAddress": 1879112912,
+      "data": "0800000008000000000000000800000030fd007000000000ed1c764301000000000000400100000048fd00700000000040fd007000000000080000000000000038fd007000000000",
+      "operations": [
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 32,
+          "immediate": 0
+        },
+        {
+          "opcode": 3,
+          "kind": 3,
+          "length": 3,
+          "width": 4,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 40,
+          "immediate": 0
+        },
+        {
+          "opcode": 137,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 40,
+          "immediate": 0
+        },
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 4,
+          "width": 8,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 72,
+          "immediate": 0
+        },
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 4,
+          "width": 8,
+          "reg": 2,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 2,
+          "base": 5,
+          "index": -1,
+          "displacement": 96,
+          "immediate": 0
+        },
+        {
+          "opcode": 137,
+          "kind": 1,
+          "length": 3,
+          "width": 8,
+          "reg": 0,
+          "rm": 1,
+          "registerOperand": true,
+          "alu": 0,
+          "base": -1,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 0
+        }
+      ],
+      "processID": 3
+    },
+    {
+      "address": 5429441788,
+      "sampleEstimate": 384,
+      "sampleError": 13,
+      "observedInstructionsSinceAdmission": 742,
+      "replayable": true,
+      "flags": 535,
+      "gpr": [
+        193444,
+        1879113104,
+        1879113068,
+        1879113096,
+        1879112752,
+        1879112784,
+        1879113092,
+        0,
+        4,
+        1879113096,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "code": "c7450800000000e9b57298ff",
+      "dataAddress": 1879112792,
+      "data": "07000000",
+      "operations": [
+        {
+          "opcode": 199,
+          "kind": 2,
+          "length": 7,
+          "width": 4,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 8,
+          "immediate": 0
+        },
+        {
+          "opcode": 233,
+          "kind": 0,
+          "length": 5,
+          "width": 4,
+          "reg": 0,
+          "rm": 0,
+          "registerOperand": false,
+          "alu": 0,
+          "base": -1,
+          "index": -1,
+          "displacement": -6786379,
+          "immediate": 0
+        }
+      ],
+      "processID": 3
+    },
+    {
+      "address": 5421365074,
+      "sampleEstimate": 65,
+      "sampleError": 13,
+      "observedInstructionsSinceAdmission": 364,
+      "replayable": true,
+      "flags": 582,
+      "gpr": [
+        4,
+        5368709120,
+        4,
+        1879113096,
+        1879112832,
+        1879112864,
+        1879113092,
+        0,
+        1879113068,
+        1879113096,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "code": "488b4528488b55208b4d38894d084889c18b45084189c0",
+      "dataAddress": 1879112872,
+      "data": "04000000000000000100000020000000040000000000000003d709400100000088fd0070000000008cfd00700000000004000000",
+      "operations": [
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 4,
+          "width": 8,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 40,
+          "immediate": 0
+        },
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 4,
+          "width": 8,
+          "reg": 2,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 2,
+          "base": 5,
+          "index": -1,
+          "displacement": 32,
+          "immediate": 0
+        },
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 1,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 1,
+          "base": 5,
+          "index": -1,
+          "displacement": 56,
+          "immediate": 0
+        },
+        {
+          "opcode": 137,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 1,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 1,
+          "base": 5,
+          "index": -1,
+          "displacement": 8,
+          "immediate": 0
+        },
+        {
+          "opcode": 137,
+          "kind": 1,
+          "length": 3,
+          "width": 8,
+          "reg": 0,
+          "rm": 1,
+          "registerOperand": true,
+          "alu": 0,
+          "base": -1,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 0
+        },
+        {
+          "opcode": 139,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 0,
+          "rm": 5,
+          "registerOperand": false,
+          "alu": 0,
+          "base": 5,
+          "index": -1,
+          "displacement": 8,
+          "immediate": 0
+        },
+        {
+          "opcode": 137,
+          "kind": 1,
+          "length": 3,
+          "width": 4,
+          "reg": 0,
+          "rm": 8,
+          "registerOperand": true,
+          "alu": 0,
+          "base": -1,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 0
+        }
+      ],
+      "processID": 3
+    },
+    {
+      "address": 6174224978,
+      "sampleEstimate": 88,
+      "sampleError": 0,
+      "observedInstructionsSinceAdmission": 176,
+      "replayable": true,
+      "flags": 514,
+      "gpr": [
+        1,
+        6174597854,
+        6241772915,
+        77,
+        1879108880,
+        6174587540,
+        6241769240,
+        6241772912,
+        43702,
+        64,
+        0,
+        6174625280,
+        6241765776,
+        6174015488,
+        72,
+        68
+      ],
+      "code": "85c00f84f4000000",
+      "dataAddress": 0,
+      "data": "",
+      "operations": [
+        {
+          "opcode": 133,
+          "kind": 5,
+          "length": 2,
+          "width": 4,
+          "reg": 0,
+          "rm": 0,
+          "registerOperand": true,
+          "alu": 0,
+          "base": -1,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 0
+        },
+        {
+          "opcode": 388,
+          "kind": 0,
+          "length": 6,
+          "width": 1,
+          "reg": 0,
+          "rm": 0,
+          "registerOperand": false,
+          "alu": 0,
+          "base": -1,
+          "index": -1,
+          "displacement": 244,
+          "immediate": 0
+        }
+      ],
+      "processID": 3
+    },
+    {
+      "address": 6241383279,
+      "sampleEstimate": 22,
+      "sampleError": 21,
+      "observedInstructionsSinceAdmission": 2,
+      "replayable": true,
+      "flags": 582,
+      "gpr": [
+        0,
+        18446744073709551615,
+        1879113184,
+        5401343264,
+        1879113136,
+        268435456,
+        0,
+        53248,
+        0,
+        1879113192,
+        18446744073709551615,
+        180,
+        0,
+        0,
+        5401359536,
+        0
+      ],
+      "code": "85f67507",
+      "dataAddress": 0,
+      "data": "",
+      "operations": [
+        {
+          "opcode": 133,
+          "kind": 5,
+          "length": 2,
+          "width": 4,
+          "reg": 6,
+          "rm": 6,
+          "registerOperand": true,
+          "alu": 6,
+          "base": -1,
+          "index": -1,
+          "displacement": 0,
+          "immediate": 0
+        },
+        {
+          "opcode": 117,
+          "kind": 0,
+          "length": 2,
+          "width": 4,
+          "reg": 0,
+          "rm": 0,
+          "registerOperand": false,
+          "alu": 0,
+          "base": -1,
+          "index": -1,
+          "displacement": 7,
+          "immediate": 0
+        }
+      ],
+      "processID": 3
+    }
+  ],
+  "rejectedBlocks": [
+    {
+      "address": 5421963894,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5426035454,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5424322828,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5430103195,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5430201320,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5427953696,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5429651385,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5420980315,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5429501103,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5430725343,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5426781351,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5429677594,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5422947633,
+      "reason": "Unsupported synthetic dynamic pointer"
+    },
+    {
+      "address": 5423814465,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5422617312,
+      "reason": "Unsupported synthetic dynamic pointer"
+    },
+    {
+      "address": 5425737626,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5425387784,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5428195510,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5389645754,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5422655421,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5430536012,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5422324745,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5424393233,
+      "reason": "Unsupported synthetic dynamic pointer"
+    },
+    {
+      "address": 5422397799,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5431338289,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5430951369,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5430917244,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5431410633,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5423988739,
+      "reason": "Unsupported synthetic dynamic pointer"
+    },
+    {
+      "address": 5422328025,
+      "reason": "Unsupported synthetic dynamic pointer"
+    },
+    {
+      "address": 6174224955,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 6174200455,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5426215546,
+      "reason": "Unsupported synthetic dynamic pointer"
+    },
+    {
+      "address": 5427998836,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5421128973,
+      "reason": "Unsupported synthetic dynamic pointer"
+    },
+    {
+      "address": 6241371136,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 6174200479,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5379628581,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 6174211002,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5429489539,
+      "reason": "Unsupported synthetic dynamic pointer"
+    },
+    {
+      "address": 6174224944,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 6174200448,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 6174211017,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 6174454880,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 6174210992,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 6174224988,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 6174211046,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5388517498,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 6174159179,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 6174159168,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 6174366480,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 6241384257,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 6174159199,
+      "reason": "Unimplemented CPU instruction"
+    },
+    {
+      "address": 5368713635,
+      "reason": "Unimplemented CPU instruction"
+    }
+  ],
+  "runtimeCodeGeneration": false,
+  "gameFilesModified": false,
+  "standaloneGta60SecondsQualified": false,
+  "derivedFrom": {
+    "selection": "Reports/local/standalone-start-screen-20261006/aot-native-batch-generated/selection.json",
+    "generatorSHA256": "ede14c7f5cc472e5b1e6617426bc6842a0a6b6928750470da67931ce8543dd48",
+    "generatedSourceSHA256": "59a2f1c91dfb7825f0a509913bd4c7e5fb4bc984767e2be51d1e6b05b555e2e0",
+    "method": "Same selected blocks. The only generator change is always_inline on flags32/alu32/shift32 (HELPERS text); the output is the new rendered HELPERS followed by the unchanged remainder of the retained output. The original profile input is not on disk, so the generator was not re-run."
+  }
+}

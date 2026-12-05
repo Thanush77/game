@@ -1,0 +1,135 @@
+{
+  "architecture": "arm64",
+  "availableMemoryBytesAtLaunch": 6419658960,
+  "debuggerAttachedAtWineStart": 0,
+  "diagnosticAttachedRun": false,
+  "events": [
+    {
+      "errorNumber": 0,
+      "stage": "placementPrepared",
+      "time": "2026-10-03T07:27:04Z",
+      "value": 1
+    },
+    {
+      "errorNumber": 0,
+      "stage": "prefixPending",
+      "time": "2026-10-03T07:29:14Z",
+      "value": 0
+    },
+    {
+      "errorNumber": 0,
+      "stage": "prefixReady",
+      "time": "2026-10-03T07:29:14Z",
+      "value": 140
+    },
+    {
+      "errorNumber": 0,
+      "stage": "fixtureImageWindowReleased",
+      "time": "2026-10-03T07:29:14Z",
+      "value": 5368709120
+    },
+    {
+      "errorNumber": 0,
+      "stage": "wineserverPending",
+      "time": "2026-10-03T07:29:14Z",
+      "value": 0
+    },
+    {
+      "errorNumber": 0,
+      "stage": "wineMainPending",
+      "time": "2026-10-03T07:29:14Z",
+      "value": 0
+    }
+  ],
+  "executableWindow": "0x140000000",
+  "expectedExitCode": 0,
+  "expectedStdout": "exec-memory",
+  "expectedStdoutExact": false,
+  "fixture": "exec-memory",
+  "freeRangesBeforePlacement": [
+    {
+      "base": "0x112bd8000",
+      "mebibytes": 177
+    },
+    {
+      "base": "0x11f800000",
+      "mebibytes": 520
+    },
+    {
+      "base": "0x16e2d4000",
+      "mebibytes": 285
+    }
+  ],
+  "guestPath": "C:\\pcg\\pcg-exec-memory.exe",
+  "hardwareModel": "iPhone18,2",
+  "holesPluggedForPool": [
+    {
+      "base": "0x11f800000",
+      "bytes": 545259520
+    }
+  ],
+  "method": "Debugger allocates the requested RX pool (poolRequestedBytes) after the app shapes its address space, then detaches. The app creates a public RW alias, starts the pinned wineserver as a thread and runs the selected Windows executable through __wine_main with the vendored ARM64EC Windows modules, FEX xtajit64.dll and DXMT. Game mode has no expected-output verdict.",
+  "osVersion": "Version 27.0 (Build 24A437)",
+  "placeholderReleasedByDebugger": true,
+  "pool": {
+    "bytes": 536870912,
+    "rx": "0x148000000"
+  },
+  "poolAlias": {
+    "coherent": true,
+    "rw": "0x11f800000"
+  },
+  "poolPlaceholder": {
+    "base": "0x148000000",
+    "bytes": 620756992
+  },
+  "poolRequestedBytes": 536870912,
+  "runID": "65431817-2964-4384-B1F0-C025E9F46EA8",
+  "runtimeDiagnostics": {
+    "cooperativeContextEnabled": false,
+    "cooperativeSingleBlockRequested": false,
+    "cooperativeSingleInstructionRequested": false,
+    "networkTraceEnabled": false,
+    "serviceTraceEnabled": false,
+    "suspendingSamplersEnabled": false,
+    "syscallFrameContextEnabled": 0,
+    "wineDebugChannels": "-all"
+  },
+  "schemaVersion": 1,
+  "scope": "PHYSICAL IPHONE TEST",
+  "status": "RUNNING",
+  "tlsTrustBundle": {
+    "bytes": 189462,
+    "resource": "cacert.pem"
+  },
+  "hostRecord": {
+    "launchedAtUTC": "2026-10-03T07:27:04.425797+00:00",
+    "pid": 12888,
+    "device": "BAF81B3E-0311-477E-A0E2-057C31D013BA",
+    "preparation": {
+      "scope": "Compiled physical iPhone probe preparation",
+      "checkedAtUTC": "2026-10-03T07:27:39.555906+00:00",
+      "pageBytes": 16384,
+      "allocationBytes": 536870912,
+      "debuggerInitialZeroWrite": true,
+      "status": "PREPARED_NOT_EXECUTED",
+      "executedCodeSuppliedBy": "compiled app",
+      "primingMethod": "page-touch",
+      "nativePoolQualification": false,
+      "wineRequestedPoolBytes": 536870912,
+      "legacyWine128MiBContract": false,
+      "processIdentifier": 12888,
+      "phase": "readyToDetach",
+      "updatedAtUTC": "2026-10-03T07:29:14.670560+00:00",
+      "placeholderReleaseMethod": "compiledAppStopHandshake",
+      "placeholderReleaseStopRetries": 0,
+      "placeholderReleaseResult": 1,
+      "rxAddress": "0x148000000",
+      "rangeValidatedBeforeZeroing": true,
+      "primedBytes": 536870912,
+      "debuggerPayloadBytes": 32768,
+      "primingElapsedSeconds": 94.922865593
+    },
+    "lldbLog": "Reports/local/wine-probe-lldb.log"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "scope": "MAC TEST \u2014 minimal console ABI only",
+  "hostArchitecture": "x86_64",
+  "hostOS": "14.8.5",
+  "engine": "Unicorn",
+  "engineVersion": "2.1.4",
+  "guestArchitecture": "x86-64",
+  "fixtureSHA256": "b00f9cf21cfeb646000ad55e0e912a80f48bc615315b9f867942c10309403d1e",
+  "passed": true,
+  "stdout": "PCGameRuntime x64 guest: 42\n",
+  "exitCode": 0,
+  "computedResult": 42,
+  "writtenBytes": 28,
+  "importCalls": [
+    "GetStdHandle",
+    "WriteFile",
+    "ExitProcess"
+  ],
+  "instructionHookCount": 37,
+  "executionMilliseconds": 2.260639,
+  "arm64TranslationTested": false,
+  "iPhoneTested": false,
+  "wineIntegrated": false,
+  "gtaVTested": false
+}

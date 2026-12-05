@@ -1,0 +1,100 @@
+{
+  "status": "HEADERS_PREPARED_ARCHIVES_AUDITED",
+  "candidateCommit": "8c050d03f4d89096e1e2e2c8bb44479fffd86619",
+  "sourceArchiveSHA256": "69e113d802d1670c4d5ac1b99040b1f2d5c7c05daec5003813c049b5184820ed",
+  "headerSubstitutions": {
+    "VERSION": "3.8.9",
+    "MAJOR_VERSION": "3",
+    "MINOR_VERSION": "8",
+    "PATCH_VERSION": "9",
+    "NUMBER_VERSION": "0x030809",
+    "DEFINE_IOVEC_T": "typedef struct iovec giovec_t;"
+  },
+  "libraries": [
+    {
+      "path": "ThirdParty/downloads/madeira/app/Madeira/libgnutls.a",
+      "sha256": "1d514008193616c017131714e74b585d8e09753c3681875a128db93cd2abaf7b",
+      "objectCount": 396,
+      "platform": "iOS ARM64",
+      "versions": [
+        [
+          1114112,
+          0
+        ],
+        [
+          1114112,
+          1704448
+        ]
+      ],
+      "locallyBuilt": false,
+      "matchesPinnedGitBlob": true
+    },
+    {
+      "path": "ThirdParty/downloads/madeira/app/Madeira/libnettle.a",
+      "sha256": "6608d26cf9317940e90932f621536450c62218ac3c108aa0de003a1c3a9b9964",
+      "objectCount": 254,
+      "platform": "iOS ARM64",
+      "versions": [
+        [
+          1114112,
+          0
+        ],
+        [
+          1114112,
+          1704448
+        ]
+      ],
+      "locallyBuilt": false,
+      "matchesPinnedGitBlob": true
+    },
+    {
+      "path": "ThirdParty/downloads/madeira/app/Madeira/libhogweed.a",
+      "sha256": "4d9fcff6ce96b6feb72d39602b5f499fb052cfba911993fb70d3be8bc0fdfca1",
+      "objectCount": 146,
+      "platform": "iOS ARM64",
+      "versions": [
+        [
+          1114112,
+          1704448
+        ]
+      ],
+      "locallyBuilt": false,
+      "matchesPinnedGitBlob": true
+    },
+    {
+      "path": "ThirdParty/downloads/madeira/app/Madeira/libgmp.a",
+      "sha256": "f18cb8a43bc3c3d325ace81226805f93d95340ced2ddb31ce0fdae23c16d1d65",
+      "objectCount": 516,
+      "platform": "iOS ARM64",
+      "versions": [
+        [
+          1114112,
+          1704448
+        ]
+      ],
+      "locallyBuilt": false,
+      "matchesPinnedGitBlob": true
+    }
+  ],
+  "headers": {
+    "ThirdParty/build/wine-crypto-headers/include/gnutls/abstract.h": "3854e085de5fe83991173648c3d114f238d05483a4b4d38c688a1bd7fb9828c0",
+    "ThirdParty/build/wine-crypto-headers/include/gnutls/compat.h": "74514d5dcfdd40598d5c2c63c1d4afa1bfcc7acac745c0fdb493886ff709c0b1",
+    "ThirdParty/build/wine-crypto-headers/include/gnutls/crypto.h": "7ff7c90b487905003c06353dcd41953a52c1dd8d7e85b9178785ed13ce422308",
+    "ThirdParty/build/wine-crypto-headers/include/gnutls/dtls.h": "e2ce062cf599dc13d9be1907d2908294065fd75bcf819dae5ad8456da9f98758",
+    "ThirdParty/build/wine-crypto-headers/include/gnutls/gnutls.h": "ea18187cea9e1cd2b6e6953e33b56b39cd793203c489839ccf9441ebcfaedda2",
+    "ThirdParty/build/wine-crypto-headers/include/gnutls/gnutlsxx.h": "7b08b98f5c56435ffb8d164782d9b55c98af8ec909f5136cb31bebeaabddc247",
+    "ThirdParty/build/wine-crypto-headers/include/gnutls/ocsp.h": "8adaadbfd8f8482978c12ffdeda2c14220a7386e700a7ed055cd963f9e75c0c8",
+    "ThirdParty/build/wine-crypto-headers/include/gnutls/openpgp.h": "2e700674ddba6081c649de8e6c7c4a4cacd45f4afef05d8a4d0209f6b0f78de8",
+    "ThirdParty/build/wine-crypto-headers/include/gnutls/pkcs11.h": "d54259907abc1920b74c42fafb210c3eb0d72bbddbdc34b0c2eeb007dbfa2a65",
+    "ThirdParty/build/wine-crypto-headers/include/gnutls/pkcs12.h": "726d1dadab84994043bc50c792f1764a306866885952ab070a815c45e8ded0e1",
+    "ThirdParty/build/wine-crypto-headers/include/gnutls/pkcs7.h": "9cb5c52b9fa16436e07159a18666c0f0334c705ee0f9606993e77501a165b667",
+    "ThirdParty/build/wine-crypto-headers/include/gnutls/self-test.h": "52edb58a874ebb7c78f06a4fe9a358b76050604584fc459c76780102889a42b0",
+    "ThirdParty/build/wine-crypto-headers/include/gnutls/socket.h": "a511b4dbbb7d415c7a87c2740dd16098acc0bb0c2ab2c7200a0a6a3a92cb9a25",
+    "ThirdParty/build/wine-crypto-headers/include/gnutls/system-keys.h": "d958661473709961933ceb52a1ef10921f04c809cc3151a18ecf4a5e76c9f310",
+    "ThirdParty/build/wine-crypto-headers/include/gnutls/tpm.h": "c2994177ad7cc5b45d5ff6f7972e7751fe58425e37737dbafbf248e8c744bc23",
+    "ThirdParty/build/wine-crypto-headers/include/gnutls/urls.h": "5d23fc23e7582cf32872c575f25dd9579d889261dd910f939277579e648c0a24",
+    "ThirdParty/build/wine-crypto-headers/include/gnutls/x509-ext.h": "5ffeae33b6cbd6da539a470787505cc37babb82477f1d55cd31926e0a6252d3c",
+    "ThirdParty/build/wine-crypto-headers/include/gnutls/x509.h": "472bd24f5d03715bc6d52852112bcafdcee06ed1c0ffc72aa2f0da292b9dfb5a"
+  },
+  "runtimeTested": false
+}

@@ -1,0 +1,18 @@
+{
+  "artifact": "original-bounded-guest-capsule",
+  "attemptID": "C48F3A12-54AA-45D9-9116-DDF3859AD5A2",
+  "buildID": "20261024180101",
+  "bytes": 420,
+  "downloadCompleted": true,
+  "downloadSeconds": 0.36628183333959896,
+  "executionHardware": "This operation verifies data only; game execution is a separate stage",
+  "integrityVerified": true,
+  "localCopyAbsentBeforeDownload": true,
+  "roundTripSeconds": 1.4339167083307984,
+  "sha256": "f73e4a4c3b42745063a22efb0512bb83fd199c946a712e447cc7b5d0cee8ecac",
+  "status": "PASS",
+  "tdlibCompletedBeforeDownload": true,
+  "tdlibPathExistedBeforeDownload": false,
+  "transport": "Official TDLib / user Saved Messages",
+  "uploadedThisRun": true
+}

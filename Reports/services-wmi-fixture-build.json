@@ -1,0 +1,43 @@
+{
+  "status": "COMPILED_NOT_EXECUTED",
+  "checkedAtUTC": "2026-10-01T11:51:17.231148+00:00",
+  "source": "PCGameRuntime/Fixtures/services-wmi.cpp",
+  "sourceSHA256": "99f165a5ce43c45b111393ddf123d68a44f85c3d9937feb5a056766e8ae9af44",
+  "output": "Reports/local/windows-fixtures/services-wmi.exe",
+  "outputSHA256": "43185bc0cd84be9c710295bbe0a4100d4b384228bbb4687aa0c0259b7a6eede6",
+  "bytes": 157696,
+  "compilerArchiveSHA256": "bd85a3975723815cef28dbbd2ca2cb0c926f6b348a12a0453f39f7af273cb3f7",
+  "flags": [
+    "-std=c++17",
+    "-O2",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-static",
+    "-Wl,--no-insert-timestamp",
+    "-ladvapi32",
+    "-lole32",
+    "-loleaut32",
+    "-lwbemuuid",
+    "-luser32"
+  ],
+  "imports": [
+    "advapi32.dll",
+    "api-ms-win-crt-environment-l1-1-0.dll",
+    "api-ms-win-crt-heap-l1-1-0.dll",
+    "api-ms-win-crt-locale-l1-1-0.dll",
+    "api-ms-win-crt-math-l1-1-0.dll",
+    "api-ms-win-crt-private-l1-1-0.dll",
+    "api-ms-win-crt-runtime-l1-1-0.dll",
+    "api-ms-win-crt-stdio-l1-1-0.dll",
+    "api-ms-win-crt-string-l1-1-0.dll",
+    "kernel32.dll",
+    "ole32.dll",
+    "oleaut32.dll",
+    "user32.dll"
+  ],
+  "timeoutSeconds": 90,
+  "physicalIPhoneTested": false,
+  "gameCodeModified": false,
+  "gameplayVerified": false
+}

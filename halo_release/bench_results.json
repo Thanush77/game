@@ -1,0 +1,197 @@
+[
+ {
+  "config": {
+   "resolution": "960x540",
+   "fps": 60,
+   "codec": "libx264",
+   "bitrate_target_mbps": 8.0,
+   "simulated_loss_pct": 0.0,
+   "simulated_reorder_pct": 0.0,
+   "frames_sent": 600
+  },
+  "frames_decoded": 600,
+  "delivery_pct": 100.0,
+  "engine_latency_ms": {
+   "p50": 8.39,
+   "p95": 9.55,
+   "p99": 11.41,
+   "max": 44.5
+  },
+  "encode_ms": {
+   "p50": 6.53,
+   "p95": 7.48
+  },
+  "decode_ms": {
+   "p50": 1.61,
+   "p95": 1.8
+  },
+  "input_rtt_ms": {
+   "p50": 0.84,
+   "p95": 8.07,
+   "samples": 2293
+  },
+  "measured_bitrate_mbps": 8.05,
+  "mean_frame_kb": 16.4,
+  "reassembly": {
+   "frames_ok": 600,
+   "frames_lost": 0,
+   "fragments_late": 0
+  },
+  "decode_errors": 0,
+  "intra_refresh_requests": 0,
+  "link": {
+   "sent": 11115,
+   "dropped_by_sim": 0,
+   "send_blocked": 0
+  }
+ },
+ {
+  "config": {
+   "resolution": "1280x720",
+   "fps": 60,
+   "codec": "libx264",
+   "bitrate_target_mbps": 12.0,
+   "simulated_loss_pct": 0.0,
+   "simulated_reorder_pct": 0.0,
+   "frames_sent": 600
+  },
+  "frames_decoded": 600,
+  "delivery_pct": 100.0,
+  "engine_latency_ms": {
+   "p50": 11.28,
+   "p95": 15.26,
+   "p99": 18.66,
+   "max": 41.51
+  },
+  "encode_ms": {
+   "p50": 9.06,
+   "p95": 11.68
+  },
+  "decode_ms": {
+   "p50": 1.95,
+   "p95": 3.09
+  },
+  "input_rtt_ms": {
+   "p50": 3.56,
+   "p95": 10.79,
+   "samples": 2273
+  },
+  "measured_bitrate_mbps": 12.04,
+  "mean_frame_kb": 24.5,
+  "reassembly": {
+   "frames_ok": 600,
+   "frames_lost": 0,
+   "fragments_late": 0
+  },
+  "decode_errors": 0,
+  "intra_refresh_requests": 0,
+  "link": {
+   "sent": 15316,
+   "dropped_by_sim": 0,
+   "send_blocked": 0
+  }
+ },
+ {
+  "config": {
+   "resolution": "1920x1080",
+   "fps": 60,
+   "codec": "libx264",
+   "bitrate_target_mbps": 20.0,
+   "simulated_loss_pct": 0.0,
+   "simulated_reorder_pct": 0.0,
+   "frames_sent": 600
+  },
+  "frames_decoded": 600,
+  "delivery_pct": 100.0,
+  "engine_latency_ms": {
+   "p50": 21.36,
+   "p95": 25.03,
+   "p99": 63.61,
+   "max": 148.72
+  },
+  "encode_ms": {
+   "p50": 17.19,
+   "p95": 20.5
+  },
+  "decode_ms": {
+   "p50": 3.6,
+   "p95": 5.52
+  },
+  "input_rtt_ms": {
+   "p50": 12.21,
+   "p95": 19.19,
+   "samples": 2080
+  },
+  "measured_bitrate_mbps": 20.13,
+  "mean_frame_kb": 41.0,
+  "reassembly": {
+   "frames_ok": 600,
+   "frames_lost": 0,
+   "fragments_late": 0
+  },
+  "decode_errors": 0,
+  "intra_refresh_requests": 0,
+  "link": {
+   "sent": 23717,
+   "dropped_by_sim": 0,
+   "send_blocked": 0
+  }
+ },
+ {
+  "config": {
+   "w": 1280,
+   "h": 720,
+   "fps": 60,
+   "bitrate": 12000000,
+   "codec": "libx264",
+   "loss": 0.01
+  },
+  "error": "Empty()"
+ },
+ {
+  "config": {
+   "resolution": "1280x720",
+   "fps": 60,
+   "codec": "libx264",
+   "bitrate_target_mbps": 12.0,
+   "simulated_loss_pct": 0.0,
+   "simulated_reorder_pct": 2.0,
+   "frames_sent": 600
+  },
+  "frames_decoded": 600,
+  "delivery_pct": 100.0,
+  "engine_latency_ms": {
+   "p50": 12.83,
+   "p95": 20.76,
+   "p99": 41.9,
+   "max": 85.83
+  },
+  "encode_ms": {
+   "p50": 10.2,
+   "p95": 15.35
+  },
+  "decode_ms": {
+   "p50": 2.36,
+   "p95": 4.41
+  },
+  "input_rtt_ms": {
+   "p50": 5.42,
+   "p95": 13.68,
+   "samples": 2103
+  },
+  "measured_bitrate_mbps": 12.04,
+  "mean_frame_kb": 24.5,
+  "reassembly": {
+   "frames_ok": 600,
+   "frames_lost": 0,
+   "fragments_late": 0
+  },
+  "decode_errors": 0,
+  "intra_refresh_requests": 0,
+  "link": {
+   "sent": 15146,
+   "dropped_by_sim": 0,
+   "send_blocked": 0
+  }
+ }
+]

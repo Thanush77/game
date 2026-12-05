@@ -1,0 +1,10 @@
+{
+  "scope": "Public debugger RX arena preparation for physical FEX arithmetic test",
+  "checkedAtUTC": "2026-09-29T05:15:46.512517+00:00",
+  "pageBytes": 16384,
+  "allocationBytes": 33554432,
+  "debuggerInitialZeroWrite": true,
+  "status": "PREPARED_NOT_EXECUTED",
+  "executedCodeSuppliedBy": "compiled app",
+  "releasedByDebuggerAfterResult": true
+}

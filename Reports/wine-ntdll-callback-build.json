@@ -1,0 +1,39 @@
+{
+  "status": "COMPILED_NOT_EXECUTED",
+  "sourceCommit": "723d1bf5132768276cea9bc35ab59c83557bb5fb",
+  "patchSHA256": "fac4e14b7e9c642cb82cdb1753144b9794cb873e6b2b50645783544bc0dfe51d",
+  "sourceSHA256": "137e8dda668d51ec04676d9d66b336c326d8c82241b85ea0fe7ee1c15688de8f",
+  "binary": {
+    "path": "ThirdParty/build/wine-callback-runtime/arm64ec-windows/ntdll.dll",
+    "bytes": 1507328,
+    "sha256": "64c80c4027615d140c1ec78c77ebe08318807850a9b541c59980627741ed0b5f",
+    "machine": "0x8664",
+    "imageBytes": 1245184,
+    "namedExports": 1472,
+    "requiredExports": [
+      "LdrInitializeThunk",
+      "LdrLoadDll",
+      "NtCreateFile",
+      "NtProtectVirtualMemory",
+      "RtlAllocateHeap",
+      "RtlUserThreadStart",
+      "p_ios_jit_reverse_translate_addr",
+      "p_ios_jit_translate_addr"
+    ],
+    "hybridMetadataVersion": 2,
+    "codeMapRanges": 2,
+    "codeRangeTypes": [
+      1,
+      2
+    ]
+  },
+  "vendoredModuleSHA256": "ae36381409b020286228dd262600f740fef792ff0059012cd38bce83989b0a92",
+  "hostRegressionPassed": true,
+  "command": [
+    "make",
+    "-j2",
+    "dlls/ntdll/arm64ec-windows/ntdll.dll"
+  ],
+  "physicalIPhoneTested": false,
+  "gameplayVerified": false
+}

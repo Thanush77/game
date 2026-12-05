@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "sha256": "b34e1533acd883920ca5f89522cd1be6cdc5b5782335e4bad37fe4b58be34f61",
+  "scope": "Original static TLS/callback/relocation and NT-clock fixture only",
+  "imageBase": 5368709120,
+  "imageSize": 24576,
+  "entryRVA": 4096,
+  "tlsCallbackRVA": 4352,
+  "templateRVA": 16640,
+  "templateBytes": 16,
+  "zeroFillBytes": 16,
+  "indexRVA": 8256,
+  "relocationEntries": 5,
+  "tlsValueAfterCallback": 42,
+  "counterCalls": 2,
+  "systemTimeCalls": 2,
+  "entryBytes": 146,
+  "callbackBytes": 207,
+  "detachCallbacks": 1
+}

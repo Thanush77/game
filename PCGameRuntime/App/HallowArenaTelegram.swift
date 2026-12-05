@@ -32,10 +32,11 @@ import RuntimeCore
         let sha256: String
         let bytes: Int
     }
-    static func roundTrip(artifactURL: URL? = nil) async throws -> (Data, [String: Any]) {
+    static func roundTrip(artifactURL: URL? = nil, capsule: Bool = false) async throws -> (Data, [String: Any]) {
+        guard !capsule || artifactURL != nil else { throw Failure.integrity }
         let folder = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("HallowLab")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let receipt = folder.appendingPathComponent(artifactURL == nil ? "arena-telegram-transfer.json" : "engine-telegram-transfer.json")
+        let receipt = folder.appendingPathComponent(capsule ? "capsule-telegram-transfer.json" : artifactURL == nil ? "arena-telegram-transfer.json" : "engine-telegram-transfer.json")
         if FileManager.default.fileExists(atPath: receipt.path) { try FileManager.default.removeItem(at: receipt) }
         let telegram = TelegramDownloadsModel.shared
         record(stage: "connecting")
@@ -66,12 +67,13 @@ import RuntimeCore
                   (1...16_777_216).contains(size) else { throw Failure.integrity }
             original = try Data(contentsOf: artifactURL)
         } else { original = try encoder.encode(ArenaLevel()) }
+        if capsule { _ = try HaloGuestCapsule.open(original) }
         let digest = HallowDataManifest.hash(original)
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
             .appendingPathComponent("HallowArenaCloud", isDirectory: true)
         try FileManager.default.createDirectory(at: support, withIntermediateDirectories: true)
-        let referenceURL = support.appendingPathComponent(artifactURL == nil ? "reference.json" : "reference-engine.json")
-        let export = support.appendingPathComponent(artifactURL == nil ? "hallow-arena-level-v1.json" : "hallow-remote-engine-v1.bin")
+        let referenceURL = support.appendingPathComponent(capsule ? "reference-capsule.json" : artifactURL == nil ? "reference.json" : "reference-engine.json")
+        let export = support.appendingPathComponent(capsule ? "hallow-original-guest-v1.json" : artifactURL == nil ? "hallow-arena-level-v1.json" : "hallow-remote-engine-v1.bin")
         let start = ProcessInfo.processInfo.systemUptime
         var uploadedNow = false
         let reference: CloudReference
@@ -85,7 +87,9 @@ import RuntimeCore
                 "input_message_content": ["@type": "inputMessageDocument",
                     "document": ["@type": "inputDocument", "document": ["@type": "inputFileLocal", "path": export.path],
                                  "disable_content_type_detection": true],
-                    "caption": ["@type": "formattedText", "text": artifactURL == nil
+                    "caption": ["@type": "formattedText", "text": capsule
+                        ? "HALLOW original bounded guest capsule v1. Telegram stores this data; the bundled interpreter executes it on the iPhone CPU."
+                        : artifactURL == nil
                         ? "HALLOW Arena — original test-game level v1 (data only)"
                         : "HALLOW remote engine — original macOS x86-64 research worker. Stored as data; not executed on iPhone."]]])
             guard let content = sent["content"] as? [String: Any], let document = content["document"] as? [String: Any],
@@ -144,7 +148,7 @@ import RuntimeCore
         // Account IDs, remote file identifiers and local TDLib paths stay private.
         let evidence: [String: Any] = ["status": "PASS", "transport": "Official TDLib / user Saved Messages",
                        "attemptID": attemptID, "buildID": Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "unknown",
-                       "artifact": artifactURL == nil ? "original-game-level" : "remote-engine-worker-macos-x86-64",
+                       "artifact": capsule ? "original-bounded-guest-capsule" : artifactURL == nil ? "original-game-level" : "remote-engine-worker-macos-x86-64",
                        "uploadedThisRun": uploadedNow, "bytes": data.count, "sha256": reference.sha256,
                        "localCopyAbsentBeforeDownload": localCopyAbsent, "downloadCompleted": true, "integrityVerified": true,
                        "tdlibCompletedBeforeDownload": beforeLocal?["is_downloading_completed"] as? Bool ?? false,
@@ -156,7 +160,7 @@ import RuntimeCore
         if let report = try? JSONSerialization.data(withJSONObject: evidence, options: [.sortedKeys, .prettyPrinted]) {
             try? report.write(to: receipt, options: .atomic)
         }
-        if artifactURL != nil { try data.write(to: folder.appendingPathComponent("engine-restored.bin"), options: .atomic) }
+        if artifactURL != nil, !capsule { try data.write(to: folder.appendingPathComponent("engine-restored.bin"), options: .atomic) }
         return (data, evidence)
     }
 }

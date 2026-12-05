@@ -1,0 +1,69 @@
+{
+  "path": "ThirdParty/downloads/madeira/wine/build-arm64ec/dlls/wbemprox/arm64ec-windows/wbemprox.dll",
+  "bytes": 2097152,
+  "sha256": "cd2e40364a2ff3b55dc5880b0283eba3ab2bc0df4a03a9305f7614c6933462ac",
+  "machine": "0x8664",
+  "imageBytes": 1900544,
+  "namedExports": 4,
+  "requiredExports": [
+    "DllGetClassObject",
+    "DllRegisterServer",
+    "DllUnregisterServer"
+  ],
+  "hybridMetadataVersion": 2,
+  "codeMapRanges": 2,
+  "codeRangeTypes": [
+    1,
+    2
+  ],
+  "imports": [
+    "advapi32.dll",
+    "gdi32.dll",
+    "iphlpapi.dll",
+    "kernel32.dll",
+    "ntdll.dll",
+    "oleaut32.dll",
+    "setupapi.dll",
+    "ucrtbase.dll",
+    "user32.dll",
+    "version.dll",
+    "winspool.drv",
+    "ws2_32.dll"
+  ],
+  "bundledPath": "Reports/local/windows-fixtures/wbemprox.dll",
+  "status": "COMPILED_NOT_EXECUTED",
+  "sourceCommit": "723d1bf5132768276cea9bc35ab59c83557bb5fb",
+  "nativeSourceDiffSHA256": "ac7bd3c22d47ba234a34d660d7d3bbf585af7f757a66abb2080b7a22736e5d95",
+  "dynamicRegistrar": {
+    "path": "ThirdParty/downloads/madeira/wine/build-arm64ec/dlls/atl100/arm64ec-windows/atl100.dll",
+    "bytes": 1507328,
+    "sha256": "0c65b68765c102777a62785760d368031cc17ad7004dc48543d5ee82a9a3a1ef",
+    "machine": "0x8664",
+    "imageBytes": 1310720,
+    "namedExports": 52,
+    "requiredExports": [
+      "AtlCreateRegistrar"
+    ],
+    "hybridMetadataVersion": 2,
+    "codeMapRanges": 2,
+    "codeRangeTypes": [
+      1,
+      2
+    ],
+    "imports": [
+      "advapi32.dll",
+      "gdi32.dll",
+      "kernel32.dll",
+      "ntdll.dll",
+      "ole32.dll",
+      "oleaut32.dll",
+      "shlwapi.dll",
+      "ucrtbase.dll",
+      "user32.dll"
+    ],
+    "bundledPath": "Reports/local/windows-fixtures/atl100.dll"
+  },
+  "dynamicRegistrarRequiredBy": "libs/winecrt0/register.c create_registrar",
+  "registrarTypeLibrarySHA256": "9bfbbf6084bbc354d240b56fe4ea7faab0b3f916218b4cfa1c5c579c7a0f0afa",
+  "gameplayVerified": false
+}

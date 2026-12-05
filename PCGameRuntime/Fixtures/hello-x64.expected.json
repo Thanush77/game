@@ -1,0 +1,9 @@
+{
+  "stdout": "PCGameRuntime x64 guest: 42\n",
+  "exitCode": 0,
+  "resultRVA": 8320,
+  "result": 42,
+  "writtenRVA": 8324,
+  "messageBytes": 28,
+  "instructionBytes": 89
+}

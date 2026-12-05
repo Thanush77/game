@@ -297,6 +297,23 @@ private let telegramCloudFetch: @convention(c) (UnsafeMutableRawPointer?, UInt32
                     offset += count
                 }
             }
+            // Commit the recoverable cloud index only after every part has its
+            // final server ID. A failed catalog send keeps this job resumable.
+            // All part continuations have completed; catalog polling owns no
+            // update callbacks and must not accumulate unused early-send entries.
+            telegram.onUpdate = nil
+            let owner = current.chat
+            let commit = try HallowCatalogCommit(inventory: JSONEncoder().encode(current), owner: owner)
+            let catalog = HallowSavedCatalogClient(td: { [weak self] request in
+                guard let self else { throw CancellationError() }
+                var fields = request
+                guard let method = fields.removeValue(forKey: "@type") as? String else { throw HallowSavedCatalogError.invalid }
+                return try await self.telegram.call(method, fields)
+            }, requireCurrent: { [weak self] in
+                guard let self, self.telegram.authorization == .ready,
+                      self.telegram.savedChatID == owner else { throw HallowSavedCatalogError.wrongAccount }
+            }, filesRoot: telegram.cacheRoot)
+            _ = try await catalog.publish(commit)
             UserDefaults.standard.removeObject(forKey: Self.pendingUploadKey)
             phase = .idle
             finishedMessage = "Upload complete: \(Self.formatted(jobTotal)) stored in Telegram."
@@ -640,6 +657,19 @@ private let telegramCloudFetch: @convention(c) (UnsafeMutableRawPointer?, UInt32
         if let telegram = error as? TelegramDownloadsModel.TelegramRequestError {
             return telegram.code == 406 ? "Telegram could not complete the request." :
                 "Telegram error \(telegram.code): \(telegram.message)"
+        }
+        // The game index is published last; every stored part stays recorded,
+        // so retrying the upload skips them and only republishes the index.
+        if let catalog = error as? HallowSavedCatalogError {
+            let reason: String
+            switch catalog {
+            case .wrongAccount: reason = "The Telegram account changed before the upload finished. Connect the same account and upload again to finish."
+            case .incomplete: reason = "Some game parts are not fully stored yet. Upload again to finish."
+            case .conflict: reason = "Telegram returned a game index that does not match this upload. Upload again to finish."
+            case .unavailable: reason = "Telegram did not confirm the game index. Check your connection and upload again to finish."
+            case .invalid: reason = "Telegram returned an unexpected reply while saving the game index. Upload again to finish."
+            }
+            return "\(reason) (catalog: \(catalog))"
         }
         if !(error is StoreError) { return "Error: \(error.localizedDescription) (\(String(describing: error)))" }
         switch error as? StoreError {

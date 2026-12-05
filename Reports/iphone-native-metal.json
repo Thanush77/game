@@ -1,0 +1,109 @@
+{
+  "architecture": "ARM64",
+  "capabilities": [
+    {
+      "component": "PE loader",
+      "detail": "Inspection and bounded preferred-base guest image mapping; TLS and relocations not implemented.",
+      "status": "IMPLEMENTED"
+    },
+    {
+      "component": "Windows compatibility",
+      "detail": "No iOS Wine backend is integrated.",
+      "status": "NOT READY"
+    },
+    {
+      "component": "x86-64 engine",
+      "detail": "Host conformance harness is separate; no CPU engine is linked into this app.",
+      "status": "NOT READY"
+    },
+    {
+      "component": "ARM64 backend",
+      "detail": "Requires physical ARM64 validation.",
+      "status": "NOT TESTED"
+    },
+    {
+      "component": "JIT",
+      "detail": "No executable-memory permission is inferred from development signing.",
+      "status": "NOT TESTED"
+    },
+    {
+      "component": "Graphics translator",
+      "detail": "Direct3D translation is not integrated.",
+      "status": "NOT READY"
+    },
+    {
+      "component": "Audio",
+      "detail": "Windows audio backend is not integrated.",
+      "status": "NOT READY"
+    },
+    {
+      "component": "Registry",
+      "detail": "Container directory exists; Windows registry semantics require Wine.",
+      "status": "NOT READY"
+    },
+    {
+      "component": "Networking / authentication",
+      "detail": "Legitimate launcher and authentication paths are unvalidated.",
+      "status": "NOT TESTED"
+    },
+    {
+      "component": "GTA V boot / menu / gameplay",
+      "detail": "No game execution has been observed.",
+      "status": "NOT READY"
+    }
+  ],
+  "controller": "No extended gamepad connected",
+  "device": "iPhone",
+  "environment": "PHYSICAL IPHONE TEST",
+  "events": [
+    {
+      "code": "STARTED",
+      "component": "APP",
+      "message": "Native application started.",
+      "stage": "initialization",
+      "time": "2026-09-28T15:55:12Z"
+    },
+    {
+      "code": "PASS",
+      "component": "METAL",
+      "message": "Offscreen triangle pixels verified; no Direct3D path exercised.",
+      "stage": "native-conformance",
+      "time": "2026-09-28T15:55:12Z"
+    }
+  ],
+  "gameStatus": "NOT INSTALLED",
+  "generatedAt": "2026-09-28T15:55:12Z",
+  "metalDevice": "Apple A19 Pro GPU",
+  "metalTest": {
+    "centerRGBA": [
+      255,
+      0,
+      0,
+      255
+    ],
+    "cornerRGBA": [
+      0,
+      0,
+      0,
+      255
+    ],
+    "device": "Apple A19 Pro GPU",
+    "gpuMilliseconds": 0.7627083323313855,
+    "height": 64,
+    "passed": true,
+    "pipelineArchiveHit": false,
+    "pipelineMilliseconds": 42.11945833230857,
+    "scope": "Native Metal offscreen triangle; no Windows or Direct3D execution",
+    "shaderCompilationMilliseconds": 84.18820833321661,
+    "width": 64
+  },
+  "metrics": {
+    "physicalFootprintBytes": 37209928,
+    "sampledAt": "2026-09-28T15:55:12Z",
+    "thermalAction": "Configured workload",
+    "thermalState": "nominal"
+  },
+  "osVersion": "Version 27.0 (Build 24A437)",
+  "schemaVersion": 1,
+  "stage": "runtime backend unavailable"
+}

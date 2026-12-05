@@ -1,0 +1,17 @@
+{
+  "status": "COMPILED_NOT_EXECUTED",
+  "sourceSHA256": "e89fdfb6d809a237d43b64d4204a98157bacf8c77810ccc8472597ba18a4c8cf",
+  "outputSHA256": "c8f9d55c0ac9a3b00f4a7b63947222b0be5bed90257ab41f745691e13b2146cf",
+  "compilerArchiveSHA256": "bd85a3975723815cef28dbbd2ca2cb0c926f6b348a12a0453f39f7af273cb3f7",
+  "imports": [
+    "api-ms-win-crt-environment-l1-1-0.dll",
+    "api-ms-win-crt-heap-l1-1-0.dll",
+    "api-ms-win-crt-locale-l1-1-0.dll",
+    "api-ms-win-crt-math-l1-1-0.dll",
+    "api-ms-win-crt-private-l1-1-0.dll",
+    "api-ms-win-crt-runtime-l1-1-0.dll",
+    "api-ms-win-crt-stdio-l1-1-0.dll",
+    "api-ms-win-crt-string-l1-1-0.dll",
+    "kernel32.dll"
+  ]
+}

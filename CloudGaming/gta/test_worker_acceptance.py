@@ -51,6 +51,20 @@ class GTAWorkerAcceptanceTests(unittest.TestCase):
         result=self.metric([1000/75]*2251)
         self.assertTrue(result["above60FPS"]);self.assertFalse(result["gameplayVerified"])
         self.assertAlmostEqual(result["averageFPS"],75)
+        self.assertFalse(result["meetsTargetAverageFPS"])
+    def test_120_target_is_separate_from_average_and_gameplay_proof(self):
+        result=self.metric([1000/120]*3601)
+        self.assertEqual(result["targetFPS"],120)
+        self.assertTrue(result["meetsTargetAverageFPS"])
+        self.assertEqual(result["intervalsOverTargetBudget"],0)
+        self.assertFalse(result["gameplayVerified"])
+        self.assertFalse(self.metric([1000/119]*3601)["meetsTargetAverageFPS"])
+        self.assertFalse(self.metric([1000/120]*120)["meetsTargetAverageFPS"])
+        # An average above 120 cannot conceal alternating stalls/fast presents.
+        uneven=self.metric([4,12]*2000)
+        self.assertTrue(uneven["meetsTargetAverageFPS"])
+        self.assertEqual(uneven["intervalsOverTargetBudget"],2000)
+        self.assertGreater(uneven["frameTimeP95Ms"],uneven["frameBudgetMs"])
     def test_foreign_process_and_multiple_swapchains_do_not_inflate_fps(self):
         result=self.metric([20]*1501,extras=[("GTA5.exe",42,"0x2",20)]*1501+[("encoder.exe",42,"0x1",1)]*30000+[("GTA5.exe",99,"0x1",1)]*30000)
         self.assertFalse(result["above60FPS"]);self.assertAlmostEqual(result["averageFPS"],50)

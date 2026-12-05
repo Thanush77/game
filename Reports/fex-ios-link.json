@@ -1,0 +1,20 @@
+{
+  "checkedAtUTC": "2026-09-27T13:09:37.839129+00:00",
+  "scope": "iOS ARM64 link check of candidate FEX context API",
+  "executed": false,
+  "linkedIntoApp": false,
+  "result": "LINKED_NOT_EXECUTED",
+  "exitCode": 0,
+  "log": "Reports/local/fex-ios-link.log",
+  "libraries": [
+    "ThirdParty/downloads/madeira/FEX/build-ios/FEXCore/Source/libFEXCore.a",
+    "ThirdParty/downloads/madeira/FEX/build-ios/FEXCore/Source/libFEXCore_Base.a",
+    "ThirdParty/downloads/madeira/FEX/build-ios/FEXCore/Source/libJemallocLibs.a",
+    "ThirdParty/downloads/madeira/FEX/build-ios/External/fmt/libfmt.a",
+    "ThirdParty/downloads/madeira/FEX/build-ios/External/cephes/libcephes_128bit.a",
+    "ThirdParty/downloads/madeira/FEX/build-ios/External/xxhash/cmake_unofficial/libxxhash.a",
+    "ThirdParty/downloads/madeira/FEX/build-ios/External/SoftFloat-3e/libsoftfloat_3e.a"
+  ],
+  "cacheBridgeSHA256": "cff2eb5318caab88d3e39c13984286ac742d3a0c70a86e1ed840256429fbc81c",
+  "outputArchitecture": "arm64"
+}

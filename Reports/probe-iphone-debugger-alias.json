@@ -1,0 +1,62 @@
+{
+  "architecture": "arm64",
+  "debuggerAttached": true,
+  "events": [
+    {
+      "errorNumber": 0,
+      "stage": "aliasAllocationPending",
+      "time": "2026-09-28T17:04:23Z",
+      "value": 0
+    },
+    {
+      "errorNumber": 0,
+      "stage": "aliasWritePending",
+      "time": "2026-09-28T17:04:23Z",
+      "value": 42
+    },
+    {
+      "errorNumber": 0,
+      "stage": "aliasExecutionPending",
+      "time": "2026-09-28T17:04:23Z",
+      "value": 42
+    },
+    {
+      "errorNumber": 0,
+      "stage": "aliasCodeReturned",
+      "time": "2026-09-28T17:04:23Z",
+      "value": 42
+    },
+    {
+      "errorNumber": 0,
+      "stage": "aliasWritePending",
+      "time": "2026-09-28T17:04:23Z",
+      "value": 43
+    },
+    {
+      "errorNumber": 0,
+      "stage": "aliasExecutionPending",
+      "time": "2026-09-28T17:04:23Z",
+      "value": 43
+    },
+    {
+      "errorNumber": 0,
+      "stage": "aliasCodeReturned",
+      "time": "2026-09-28T17:04:23Z",
+      "value": 43
+    },
+    {
+      "errorNumber": 0,
+      "stage": "aliasReleased",
+      "time": "2026-09-28T17:04:23Z",
+      "value": 0
+    }
+  ],
+  "hardwareModel": "iPhone18,2",
+  "method": "Public LLDB supplies one RX page; compiled app uses public vm_remap and vm_protect for RW alias; writes/executes 42 and rewrites/executes 43; releases alias. RX allocation preparation is recorded separately by debugger. No custom entitlement.",
+  "osVersion": "Version 27.0 (Build 24A437)",
+  "pageBytes": 16384,
+  "runID": "09D86144-11C2-4E1D-8955-791AB073D8F2",
+  "schemaVersion": 1,
+  "scope": "PHYSICAL IPHONE TEST",
+  "status": "PASS \u2014 native execution and rewrite only"
+}

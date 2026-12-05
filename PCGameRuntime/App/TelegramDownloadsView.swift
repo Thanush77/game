@@ -18,7 +18,7 @@ struct TelegramDownloadsView: View {
                         Text("Connect your file storage").font(.title2.bold())
                         Text(allowsFileDownloads
                             ? "PC Games uses Telegram to access the files in your Saved Messages and download the files you choose. Your account session is encrypted on this iPhone. You can disconnect in Settings at any time."
-                            : "HALLOW connects to your Telegram account to manage your game library. Your account session is encrypted on this iPhone. Game installations belong on the remote worker. You can disconnect here at any time.")
+                            : "HALLOW connects to your Telegram account to manage your game library. Your account session is encrypted on this iPhone. JSNOW prepares your uploaded games inside HALLOW. You can disconnect here at any time.")
                         Text(allowsFileDownloads ? "Telegram provides the file storage. Downloads run inside PC Games." : "Telegram holds your game files and saves.")
                             .font(.caption).foregroundStyle(.secondary)
                         Button("Agree and connect Telegram") {

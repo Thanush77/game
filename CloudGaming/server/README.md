@@ -1,5 +1,22 @@
 # HALLOW worker preparation service
 
+**Current owner decision — 29 October 2026:** Owner reaffirmed no paid resources
+and rejected further provider/third-party-host searches. Work on HALLOW's own
+jsnow execution engine. This service remains prior prepared source; no provider
+setup/quote/allocation is pending. Preserve Telegram originals, the complete
+customer workflow, the installed app/data and the phone-load/AAA120 targets.
+Native code optimizations do not qualify the whole-game target. Read
+`Docs/HALLOW-PRODUCT-FLOW.md` for current scope.
+
+**Historical owner decision — 29 October 2026:** CPU/GPU execution location is
+delegated. Telegram stores originals/engine/saves; HALLOW online worker executes
+games and encodes media; native iPhone handles media/control/UI/network. Targets:
+actualAAA120/max settings, at most10% phoneCPU/GPU and low four-hour heat. Preserve
+install/login/upload/icon/Play, installedHALLOW/account/game/save data. Serverless/
+Cocoon excluded. No worker is configured. Earlier no-paid-resources instruction
+remains; paid quoting permission requested before any allocation/charge. Reuse
+existing launch/stream components for real gameplay; no new synthetic sweeps.
+
 This service prepares Telegram-backed working copies on a game worker, manages
 exclusive sessions through Sunshine, and backs up/restores game saves. Game
 data and CPU/GPU work belong off the iPhone. There is currently **no configured
@@ -14,13 +31,31 @@ python3 -m venv .venv
 PYTHONPATH=CloudGaming/server .venv/bin/python -m unittest discover -s CloudGaming/server/tests -t CloudGaming/server -v
 ```
 
-The suite has 55 tests as of 2026-10-24. Telegram and Sunshine game-session
+The suite has 73 tests as of 2026-10-28. Telegram and Sunshine game-session
 operations use explicit test doubles; file preparation, corruption repair, ZIP
 validation, save rollback and HTTP API operations use actual local files and
 sockets. Six Sunshine transport tests also use actual local TLS servers and
 certificate-pin rejection. Apple certificate policy validation executes on
 macOS and skips elsewhere. No test starts GTA, sends a live Telegram message
 or rents a GPU host.
+
+## Existing Saved Messages inventories
+
+`Scripts/restore_hallow_saved_game.py` validates the native app's exact manifest
+and defaults to an offline plan. It uses the existing preparer for explicit
+restores, preserving file paths/part offsets and hashing disk bytes. It never
+scans unrelated chat files or forwards/sends/deletes messages. A restore requires
+an already authorized user session matching the manifest and an explicitly
+selected new/owned workspace; it never prompts for login or adopts an existing
+game installation. Source checks and resumable integrity have 12 new controls.
+Version-1 inventories without upload-time hashes use first-download hash
+anchoring, not publisher authentication. The release fetcher delegates here.
+
+This is internal storage tooling, not a compute deployment or an extra customer
+setup requirement. Current owner scope delegates execution location and
+excludes Serverless/Cocoon. No actual GPU worker is connected. See
+`Reports/local/hallow-saved-restore-20261028/RESULTS.md` for tested scope,
+including the successful metadata-only live check of all202 GTA documents.
 
 For the exact GTA Legacy target, `Scripts/run_hallow_telegram_gta.py` joins
 linked-bot preparation directly to the worker launch test. See

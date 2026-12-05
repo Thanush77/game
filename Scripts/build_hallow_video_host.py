@@ -9,6 +9,7 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = ["CloudGaming/nativeArena/ArenaVideoHost.swift", "PCGameRuntime/Core/Arena/ArenaSimulation.swift",
+           "Phase3/Sources/HaloExperiments/PixelWitness.swift",
            "PCGameRuntime/Core/Streaming/HallowStreamProtocol.swift", "PCGameRuntime/Core/Performance/HostMetrics.swift"]
 
 
