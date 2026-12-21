@@ -1,0 +1,200 @@
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_island_tree_03
+19:54:06 | INFO: Extracting primitive: card_island_tree_03
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_fir_tree_01_v0
+19:54:06 | INFO: Extracting primitive: card_fir_tree_01_v0
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_fir_tree_01_v1
+19:54:06 | INFO: Extracting primitive: card_fir_tree_01_v1
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_fir_tree_01_v2
+19:54:06 | INFO: Extracting primitive: card_fir_tree_01_v2
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_shrub_01
+19:54:06 | INFO: Extracting primitive: card_shrub_01
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_fern_02_v0
+19:54:06 | INFO: Extracting primitive: card_fern_02_v0
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_fern_02_v1
+19:54:06 | INFO: Extracting primitive: card_fern_02_v1
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_fern_02_v2
+19:54:06 | INFO: Extracting primitive: card_fern_02_v2
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_fern_02_v3
+19:54:06 | INFO: Extracting primitive: card_fern_02_v3
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_shrub_04
+19:54:06 | INFO: Extracting primitive: card_shrub_04
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_shrub_02
+19:54:06 | INFO: Extracting primitive: card_shrub_02
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_boulder_01
+19:54:06 | INFO: Extracting primitive: card_boulder_01
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v0
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v0
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v1
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v1
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v2
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v2
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v3
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v3
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v4
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v4
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v5
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v5
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v6
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v6
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v7
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v7
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v8
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v8
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v9
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v9
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v10
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v10
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v11
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v11
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v12
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v12
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v13
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v13
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v14
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v14
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v15
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v15
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v16
+19:54:06 | INFO: Extracting primitive: card_grass_medium_01_v16
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: trunk
+19:54:06 | INFO: Extracting primitive: trunk
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Primitives created: 1
+19:54:06 | INFO: Extracting primitive: fronds
+19:54:06 | INFO: Extracting primitive: fronds
+19:54:06 | INFO: Primitives created: 3
+19:54:06 | INFO: Primitives created: 3
+19:54:07 | INFO: Extracting primitive: Plane.019
+19:54:07 | INFO: Extracting primitive: Plane.019
+19:54:07 | INFO: Primitives created: 1
+19:54:07 | INFO: Primitives created: 1
+19:54:08 | INFO: Finished glTF 2.0 export in 6.295260190963745 s
+19:54:08 | INFO: Finished glTF 2.0 export in 6.295260190963745 s
+Traceback (most recent call last):
+  File "/home/runner/work/game/game/Experiments/SaltlineBake/bake.py", line 64, in <module>
+    exec(compile(open(os.path.join(PARTS, _pf)).read(), _pf, 'exec'), globals())
+  File "p90_area.py", line 405, in <module>
+TypeError: 'float' object is not iterable
+
+
+Blender quit
