@@ -37,6 +37,7 @@ struct SM { int kind; int masked; int glow; int sunRed; };
 // Two pipelines from one shader: without the cut-out test, solid surfaces keep the GPU's hidden-surface removal (an Apple GPU then
 // shades each pixel once); cut-out leaves (masked) are drawn after all of them with the test.
 constant bool MASKED_PASS [[function_constant(0)]];
+constant bool A2C [[function_constant(1)]];          // multisampled: leaf edges by coverage (smooth), not a hard cut
 struct SIn { float3 pos [[attribute(0)]]; float3 nrm [[attribute(1)]]; float2 uv [[attribute(2)]]; float2 luv [[attribute(3)]]; };
 struct SV { float4 position [[position]]; float3 world; float3 nrm; float2 uv; float2 luv; };
 vertex SV s_vert(SIn in [[stage_in]], constant SU &u [[buffer(1)]], constant SM &m [[buffer(2)]]) {
@@ -59,7 +60,9 @@ static float s_noise(float2 p) {
 fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant SM &m [[buffer(2)]],
                       texture2d<half> albedo [[texture(0)]], texture2d<half> light [[texture(1)]], texture2d<half> sunTex [[texture(2)]], texture2d<half> skyTex [[texture(3)]], sampler tex [[sampler(0)]], sampler lin [[sampler(1)]]) {
     half4 a = albedo.sample(tex, in.uv);
-    if (MASKED_PASS && a.a < 0.5h) discard_fragment();
+    if (MASKED_PASS && a.a < (A2C ? 0.06h : 0.5h)) discard_fragment();
+    half outA = 1.0h;
+    if (A2C && MASKED_PASS) { half wa = max(half(fwidth(float(a.a))), 0.0001h); outA = saturate((a.a - 0.5h) / wa + 0.5h); }
     float3 v = u.eyeTime.xyz - in.world; float dist = length(v); half3 vd = half3(v / max(dist, 0.001));
     half3 n = half3(normalize(in.nrm)); if (dot(n, vd) < 0.0h) n = -n;
     half3 n0 = n; half puddle = 0.0h;
@@ -141,7 +144,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         s = mix(s, hz, fa);
     }
     half f = half(1.0 - exp(-dist * u.fog.w)); s = mix(s, half3(u.fog.rgb), f);
-    return half4(s * half3(u.tintMul.rgb) + half3(u.tintAdd.rgb), 1.0h);
+    return half4(s * half3(u.tintMul.rgb) + half3(u.tintAdd.rgb), outA);
 }
 """
 
@@ -234,8 +237,10 @@ final class SurfaceWorld {
     private func pipeline(_ format: MTLPixelFormat, masked: Bool = false) throws -> MTLRenderPipelineState {
         let key = Int(format.rawValue) * 2 + (masked ? 1 : 0); if let p = pipelines[UInt(key)] { return p }
         let cv = MTLFunctionConstantValues(); var flag = masked; cv.setConstantValue(&flag, type: .bool, index: 0)
+        var a2c = masked && RenderSamples.count > 1; cv.setConstantValue(&a2c, type: .bool, index: 1)
         let d = MTLRenderPipelineDescriptor(); d.vertexFunction = library.makeFunction(name: "s_vert"); d.fragmentFunction = try library.makeFunction(name: "s_frag", constantValues: cv)
         d.vertexDescriptor = vertexDescriptor; d.colorAttachments[0].pixelFormat = format; d.depthAttachmentPixelFormat = .depth32Float
+        d.rasterSampleCount = RenderSamples.count; d.isAlphaToCoverageEnabled = a2c
         let p = try device.makeRenderPipelineState(descriptor: d); pipelines[UInt(key)] = p; return p
     }
 
@@ -716,11 +721,21 @@ enum SaveStore {
     }
 }
 
+/// SALTLINE -msaa N: the scene drawn with N samples a pixel (edges and leaves smooth; MetalFX's spatial scaler expects an
+/// anti-aliased frame), resolved before it is sharpened up. Every pipeline that draws into that pass uses this count.
+enum RenderSamples {
+    static let count: Int = {
+        let a = LaunchArgs.all
+        guard a.contains("-drive"), !a.contains("-no-metalfx"), let i = a.lastIndex(of: "-msaa"), i + 1 < a.count, let n = Int(a[i + 1]), n == 2 || n == 4 else { return 1 }
+        return n
+    }()
+}
+
 // MARK: - MetalFX: the frame drawn at a lower resolution and sharpened up to the screen's
 
 final class Upscaler {
     let device: MTLDevice; let scale: Float
-    private var scaler: MTLFXSpatialScaler?; private var colour: MTLTexture?; private var depth: MTLTexture?; private var output: MTLTexture?
+    private var scaler: MTLFXSpatialScaler?; private var colour: MTLTexture?; private var depth: MTLTexture?; private var output: MTLTexture?; private var msaa: MTLTexture?
     private var size = (0, 0, 0, 0); private var copyPipelines: [UInt: MTLRenderPipelineState] = [:]; private let library: MTLLibrary?
     private var failed = false
     /// SALTLINE: bloom, vignette and grain in the copy to the screen (off for everything else).
@@ -777,6 +792,13 @@ final class Upscaler {
             guard let s = sd.makeSpatialScaler(device: device) else { failed = true; NSLog("CELLS METALFX unavailable"); return nil }
             let cd = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: iw, height: ih, mipmapped: false); cd.storageMode = .private; cd.usage = [s.colorTextureUsage, .renderTarget]
             let dd = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float, width: iw, height: ih, mipmapped: false); dd.storageMode = .private; dd.usage = .renderTarget
+            let n = RenderSamples.count; msaa = nil
+            if n > 1 {      // samples live only in the GPU's tile memory; only the resolved frame is written out
+                dd.textureType = .type2DMultisample; dd.sampleCount = n; dd.storageMode = .memoryless
+                let md = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: iw, height: ih, mipmapped: false)
+                md.textureType = .type2DMultisample; md.sampleCount = n; md.storageMode = .memoryless; md.usage = .renderTarget
+                msaa = device.makeTexture(descriptor: md); if msaa == nil { failed = true; return nil }
+            }
             let od = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: width, height: height, mipmapped: false); od.storageMode = .private; od.usage = [s.outputTextureUsage, .shaderRead]
             guard let c = device.makeTexture(descriptor: cd), let d = device.makeTexture(descriptor: dd), let o = device.makeTexture(descriptor: od) else { failed = true; return nil }
             s.colorTexture = c; s.outputTexture = o; s.inputContentWidth = iw; s.inputContentHeight = ih
@@ -784,7 +806,10 @@ final class Upscaler {
             NSLog("CELLS METALFX spatial %lldx%lld -> %lldx%lld", Int64(iw), Int64(ih), Int64(width), Int64(height))
         }
         let pass = MTLRenderPassDescriptor()
-        pass.colorAttachments[0].texture = colour; pass.colorAttachments[0].loadAction = .clear; pass.colorAttachments[0].storeAction = .store; pass.colorAttachments[0].clearColor = clear
+        if let m = msaa {
+            pass.colorAttachments[0].texture = m; pass.colorAttachments[0].resolveTexture = colour; pass.colorAttachments[0].loadAction = .clear
+            pass.colorAttachments[0].storeAction = .multisampleResolve; pass.colorAttachments[0].clearColor = clear
+        } else { pass.colorAttachments[0].texture = colour; pass.colorAttachments[0].loadAction = .clear; pass.colorAttachments[0].storeAction = .store; pass.colorAttachments[0].clearColor = clear }
         pass.depthAttachment.texture = depth; pass.depthAttachment.loadAction = .clear; pass.depthAttachment.clearDepth = 1; pass.depthAttachment.storeAction = .dontCare
         return pass
     }

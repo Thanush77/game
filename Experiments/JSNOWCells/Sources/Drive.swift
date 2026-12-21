@@ -353,7 +353,7 @@ final class DriveRenderer {
     private func pipe(_ name: String, _ format: MTLPixelFormat, blend: Bool = false, vertexLayout: Bool = false, additive: Bool = false, alpha: Bool = false) throws -> MTLRenderPipelineState {
         let key = "\(name)-\(format.rawValue)"; if let p = pipes[key] { return p }
         let d = MTLRenderPipelineDescriptor(); d.vertexFunction = library.makeFunction(name: name + "_vert"); d.fragmentFunction = library.makeFunction(name: name + "_frag")
-        d.colorAttachments[0].pixelFormat = format; d.depthAttachmentPixelFormat = .depth32Float
+        d.colorAttachments[0].pixelFormat = format; d.depthAttachmentPixelFormat = .depth32Float; d.rasterSampleCount = RenderSamples.count
         if vertexLayout {
             let vd = MTLVertexDescriptor()
             vd.attributes[0].format = .float3; vd.attributes[0].offset = 0; vd.attributes[0].bufferIndex = 0
