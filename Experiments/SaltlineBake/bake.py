@@ -101,14 +101,14 @@ def road_material():
     # puddles from large-scale noise: near-zero roughness, flat normal
     pn = N.new('ShaderNodeTexNoise'); pn.inputs['Scale'].default_value = 0.35; pn.inputs['Detail'].default_value = 6
     L.new(uv, pn.inputs['Vector'])
-    pud = N.new('ShaderNodeMapRange'); pud.inputs[1].default_value = 0.5; pud.inputs[2].default_value = 0.56; L.new(pn.outputs['Fac'], pud.inputs[0])
-    rr = N.new('ShaderNodeMath'); rr.operation = 'MULTIPLY'; rr.inputs[1].default_value = 0.45; L.new(a['rough'], rr.inputs[0])
+    pud = N.new('ShaderNodeMapRange'); pud.inputs[1].default_value = 0.44; pud.inputs[2].default_value = 0.5; L.new(pn.outputs['Fac'], pud.inputs[0])
+    rr = N.new('ShaderNodeMath'); rr.operation = 'MULTIPLY'; rr.inputs[1].default_value = 0.28; L.new(a['rough'], rr.inputs[0])
     rough = mix(nt, pud.outputs[0], rr.outputs[0], N.new('ShaderNodeValue').outputs[0], 'FLOAT')
     rough = mix(nt, sh.outputs[0], rough, g['rough'], 'FLOAT')
     flat = N.new('ShaderNodeNewGeometry').outputs['Normal']
     nrm = mix(nt, pud.outputs[0], a['normal'], flat, 'VECTOR')
     L.new(col, bsdf.inputs['Base Color']); L.new(rough, bsdf.inputs['Roughness']); L.new(nrm, bsdf.inputs['Normal'])
-    bsdf.inputs['Coat Weight'].default_value = 0.3; bsdf.inputs['Coat Roughness'].default_value = 0.06
+    bsdf.inputs['Coat Weight'].default_value = 0.55; bsdf.inputs['Coat Roughness'].default_value = 0.06
     return mat
 
 def metal(name, rgb, rough):
@@ -365,9 +365,77 @@ L.new(cool.outputs[2], bg.inputs['Color']); bg.inputs['Strength'].default_value 
 # the sun itself: a disc 0.6 degrees across, far away, very bright, so it glows like the real thing
 bpy.ops.mesh.primitive_uv_sphere_add(radius=26.0, location=tuple(Vector(S['cam']['pos']) + sun_dir * 2500.0)); sd_ = bpy.context.active_object
 sm = bpy.data.materials.new('sun_disc'); sm.use_nodes = True; snt = sm.node_tree; snt.nodes.clear()
-em = snt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (1.0, 0.62, 0.3, 1); em.inputs['Strength'].default_value = 60.0
+em = snt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (1.0, 0.62, 0.3, 1); em.inputs['Strength'].default_value = 28.0
 so_ = snt.nodes.new('ShaderNodeOutputMaterial'); snt.links.new(em.outputs[0], so_.inputs['Surface']); sd_.data.materials.append(sm)
 sd_.visible_shadow = False; sd_.visible_diffuse = False; sd_.visible_glossy = True
+
+# ---------------------------------------------------------------- sunset cloud deck: broken cumulus 1.6 km up, lit orange-gold toward the sun,
+# grey-violet away from it, the way low sun lights the underside of clouds over the sea
+bpy.ops.mesh.primitive_plane_add(size=60000, location=(S['cam']['pos'][0], S['cam']['pos'][1], 1600.0)); cl = bpy.context.active_object
+cm = bpy.data.materials.new('clouds'); cm.use_nodes = True; cnt = cm.node_tree; CN = cnt.nodes; CL = cnt.links; CN.clear()
+tc = CN.new('ShaderNodeTexCoord'); n1 = CN.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = 0.00035; n1.inputs['Detail'].default_value = 12; n1.inputs['Roughness'].default_value = 0.62
+CL.new(tc.outputs['Object'], n1.inputs['Vector'])
+n2 = CN.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 0.0011; n2.inputs['Detail'].default_value = 8; CL.new(tc.outputs['Object'], n2.inputs['Vector'])
+mixn = CN.new('ShaderNodeMath'); mixn.operation = 'MULTIPLY_ADD'; mixn.inputs[1].default_value = 0.6; CL.new(n2.outputs['Fac'], mixn.inputs[0]); CL.new(n1.outputs['Fac'], mixn.inputs[2])
+cov = CN.new('ShaderNodeMapRange'); cov.inputs[1].default_value = 0.78; cov.inputs[2].default_value = 0.98; CL.new(mixn.outputs[0], cov.inputs[0])
+dens = CN.new('ShaderNodeMapRange'); dens.inputs[1].default_value = 0.78; dens.inputs[2].default_value = 1.15; CL.new(mixn.outputs[0], dens.inputs[0])
+gm = CN.new('ShaderNodeNewGeometry'); inc = CN.new('ShaderNodeVectorMath'); inc.operation = 'SCALE'; inc.inputs['Scale'].default_value = -1.0; CL.new(gm.outputs['Incoming'], inc.inputs[0])
+dts = CN.new('ShaderNodeVectorMath'); dts.operation = 'DOT_PRODUCT'; CL.new(inc.outputs[0], dts.inputs[0]); dts.inputs[1].default_value = tuple(sun_dir)
+tow = CN.new('ShaderNodeMapRange'); tow.inputs[1].default_value = 0.2; tow.inputs[2].default_value = 1.0; CL.new(dts.outputs['Value'], tow.inputs[0])
+pw = CN.new('ShaderNodeMath'); pw.operation = 'POWER'; pw.inputs[1].default_value = 2.2; CL.new(tow.outputs[0], pw.inputs[0])
+lit = CN.new('ShaderNodeMix'); lit.data_type = 'RGBA'; CL.new(pw.outputs[0], lit.inputs[0]); lit.inputs[6].default_value = (0.16, 0.12, 0.17, 1); lit.inputs[7].default_value = (2.6, 1.05, 0.38, 1)
+edge = CN.new('ShaderNodeMix'); edge.data_type = 'RGBA'; CL.new(dens.outputs[0], edge.inputs[0]); CL.new(lit.outputs[2], edge.inputs[6])
+dk = CN.new('ShaderNodeMix'); dk.data_type = 'RGBA'; dk.blend_type = 'MULTIPLY'; dk.inputs[0].default_value = 1.0; CL.new(lit.outputs[2], dk.inputs[6]); dk.inputs[7].default_value = (0.45, 0.4, 0.46, 1)
+CL.new(dk.outputs[2], edge.inputs[7])
+emc = CN.new('ShaderNodeEmission'); emc.inputs['Strength'].default_value = 1.0; CL.new(edge.outputs[2], emc.inputs['Color'])
+trn = CN.new('ShaderNodeBsdfTransparent'); msh = CN.new('ShaderNodeMixShader'); CL.new(cov.outputs[0], msh.inputs[0]); CL.new(trn.outputs[0], msh.inputs[1]); CL.new(emc.outputs[0], msh.inputs[2])
+oo = CN.new('ShaderNodeOutputMaterial'); CL.new(msh.outputs[0], oo.inputs['Surface']); cl.data.materials.append(cm)
+cl.visible_shadow = False; cl.visible_diffuse = False
+
+# ---------------------------------------------------------------- the far coast: forested mountains across the bay and inland, with a town's lights along the shore
+import bmesh
+cx, cy = S['cam']['pos'][0], S['cam']['pos'][1]
+bm = bmesh.new(); nA, nR = 240, 30; R0, R1 = 3500.0, 16000.0; grid = []
+import random as _r; rr_ = _r.Random(11)
+def hn(x, y):
+    return (math.sin(x * 0.00061 + 1.3) * math.cos(y * 0.00053) + 0.5 * math.sin(x * 0.0017 + y * 0.0013) + 0.25 * math.sin(x * 0.0043 - y * 0.0037) + 0.12 * math.sin(x * 0.011 + y * 0.009))
+for j in range(nR + 1):
+    row = []
+    for i in range(nA):
+        a = i / nA * 2 * math.pi; t = j / nR; r = R0 + (R1 - R0) * t ** 1.4
+        x = cx + math.sin(a) * r; y = cy + math.cos(a) * r; deg = (math.degrees(a)) % 360
+        sd = (deg - math.degrees(math.atan2(sun_dir.x, sun_dir.y))) % 360    # bearing relative to the sun
+        sea = 0.0 if (190 < deg < 300) or (sd < 9 or sd > 348) else 1.0    # open water to the west and under the sun
+        far_hills = 1.0 if 300 <= deg and sd >= 9 and sd <= 60 else 0.0      # a lower headland across the bay, left of the sun
+        h = (500 + 700 * abs(hn(x, y)) + 260 * hn(x * 2.1, y * 2.1)) * min(1.0, t * 6) * (1 - 0.4 * t)
+        if far_hills: h = h * 0.4 * (1.0 if r > 6000 else 0.0)
+        h *= sea if not far_hills else 1.0
+        row.append(bm.verts.new((x, y, max(-25.0, h - 30))))
+    grid.append(row)
+for j in range(nR):
+    for i in range(nA):
+        bm.faces.new((grid[j][i], grid[j][(i + 1) % nA], grid[j + 1][(i + 1) % nA], grid[j + 1][i]))
+mme = bpy.data.meshes.new('far_mountains'); bm.to_mesh(mme); bm.free()
+for p in mme.polygons: p.use_smooth = True
+mo = bpy.data.objects.new('far_mountains', mme); scn.collection.objects.link(mo)
+mmat = bpy.data.materials.new('far_forest'); mmat.use_nodes = True; mnt = mmat.node_tree; mb = mnt.nodes['Principled BSDF']
+fn = mnt.nodes.new('ShaderNodeTexNoise'); fn.inputs['Scale'].default_value = 0.02; mnt.links.new(mnt.nodes.new('ShaderNodeTexCoord').outputs['Object'], fn.inputs['Vector'])
+fr_ = mnt.nodes.new('ShaderNodeValToRGB'); fr_.color_ramp.elements[0].color = (0.035, 0.05, 0.025, 1); fr_.color_ramp.elements[1].color = (0.09, 0.1, 0.05, 1)
+mnt.links.new(fn.outputs['Fac'], fr_.inputs['Fac']); mnt.links.new(fr_.outputs['Color'], mb.inputs['Base Color']); mb.inputs['Roughness'].default_value = 0.95
+mme.materials.append(mmat)
+# town lights strung along the far shore toward the sun
+lm = bpy.data.materials.new('town_light'); lm.use_nodes = True; lnt = lm.node_tree; lnt.nodes.clear(); le = lnt.nodes.new('ShaderNodeEmission'); le.inputs['Color'].default_value = (1.0, 0.7, 0.35, 1); le.inputs['Strength'].default_value = 40.0
+lo = lnt.nodes.new('ShaderNodeOutputMaterial'); lnt.links.new(le.outputs[0], lo.inputs['Surface'])
+bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=1.6); lamp_proto = bpy.context.active_object; lamp_proto.data.materials.append(lm); lamp_proto.visible_shadow = False
+lp = []
+sun_az = math.atan2(sun_dir.x, sun_dir.y)
+for k in range(700):
+    a = sun_az + math.radians(-28 + rr_.random() * 40); r = 3700 + rr_.random() * 2200
+    x = cx + math.sin(a) * r; y = cy + math.cos(a) * r; lp.append((x, y, 8 + rr_.random() ** 2 * 140, 0.0, 0.6 + rr_.random() * 0.8))
+lc = bpy.data.collections.new('town_lights_proto'); lc.objects.link(lamp_proto)
+for c_ in list(lamp_proto.users_collection):
+    if c_ is not lc: c_.objects.unlink(lamp_proto)
+scatter_points('town_lights', lc, lp)
 sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 5.0; sun.angle = math.radians(0.6); sun.color = (1.0, 0.55, 0.28)
 so = bpy.data.objects.new('sun', sun); scn.collection.objects.link(so)
 so.rotation_euler = (-sun_dir).to_track_quat('-Z', 'Y').to_euler()
