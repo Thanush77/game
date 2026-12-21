@@ -332,9 +332,9 @@ if os.environ.get('AREA') == '1':
             lo_, hi_ = bounds_of(protos[model]); Wf = max(hi_.x - lo_.x, hi_.y - lo_.y); rc = __import__('random').Random(hash(model) & 0xffff)
             per = [[] for _ in vs]
             for it in items:                     # the plants that stood in a row in the file, scattered over the same patch of ground
-                R = Wf * it['s'] * 0.5
+                rad_ = Wf * it['s'] * 0.5           # (not R: that name holds the route)
                 for k in range(len(vs)):
-                    a_ = rc.random() * 6.283; d_ = R * math.sqrt(rc.random()); x_ = it['x'] + math.cos(a_) * d_; y_ = it['y'] + math.sin(a_) * d_
+                    a_ = rc.random() * 6.283; d_ = rad_ * math.sqrt(rc.random()); x_ = it['x'] + math.cos(a_) * d_; y_ = it['y'] + math.sin(a_) * d_
                     per[k].append({'m': model, 'x': x_, 'y': y_, 'z': ground_at(x_, y_, it['z']), 's': it['s'] * (0.85 + 0.3 * rc.random()), 'r': rc.random() * 6.283})
             for k, g in enumerate(vs):
                 vc = bpy.data.collections.new('v_%s_%d' % (model, k))
