@@ -158,13 +158,40 @@ if os.environ.get('AREA') == '1':
 
     # ---------------------------------------------------------------- 3b. rocks as real scanned meshes (simplified), stones and pebbles on the shoulders
     # A card cannot show a rock from the side or from the car's mirror; these get their real shape, their scanned colours and baked light.
+    def variants_of(coll):
+        """A scanned model file often holds several plants or stones side by side (and sometimes lower-detail copies):
+        each group of meshes whose footprints overlap is one variant; of copies named _LOD1, _LOD2... only the finest stays."""
+        import re as _re
+        objs = [o for o in coll.all_objects if o.type == 'MESH']; groups = {}
+        for o in objs:
+            m_ = _re.match(r'(.*?)[_. -]?LOD(\d+)$', o.name, _re.I)
+            groups.setdefault(m_.group(1) if m_ else o.name, []).append((int(m_.group(2)) if m_ else 0, o))
+        keep = [sorted(g, key=lambda t: t[0])[0][1] for g in groups.values()]
+        boxes = []
+        for o in keep:
+            ws = [o.matrix_world @ Vector(b) for b in o.bound_box]
+            boxes.append((min(w.x for w in ws), min(w.y for w in ws), max(w.x for w in ws), max(w.y for w in ws)))
+        par = list(range(len(keep)))
+        def root(i):
+            while par[i] != i: par[i] = par[par[i]]; i = par[i]
+            return i
+        for i in range(len(keep)):
+            for j in range(i + 1, len(keep)):
+                a, b = boxes[i], boxes[j]
+                if a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]: par[root(i)] = root(j)
+        cl = {}
+        for i, o in enumerate(keep): cl.setdefault(root(i), []).append(o)
+        out = sorted(cl.values(), key=lambda g: min(o.name for o in g))
+        print('AREA variants', coll.name, len(objs), 'meshes ->', len(out), flush=True)
+        return out
+
     rock_done = set()
     try:
         from mathutils.bvhtree import BVHTree
-        def proto_copy(model, target, name):
-            """One mesh object in model space: the model's meshes joined and simplified to about `target` triangles; kept out of the scene."""
+        def proto_copy(model, target, name, objs=None):
+            """One mesh object, centred on its footprint: the meshes joined and simplified to about `target` triangles; kept out of the scene."""
             parts_ = []
-            for o in protos[model].all_objects:
+            for o in (objs if objs is not None else protos[model].all_objects):
                 if o.type != 'MESH': continue
                 c = o.copy(); c.data = o.data.copy(); W_ = o.matrix_world.copy(); c.parent = None; c.matrix_world = W_
                 scn.collection.objects.link(c); parts_.append(c)
@@ -173,6 +200,9 @@ if os.environ.get('AREA') == '1':
                 with bpy.context.temp_override(active_object=parts_[0], selected_editable_objects=parts_, selected_objects=parts_):
                     bpy.ops.object.join()
             ob = parts_[0]; ob.data.transform(ob.matrix_world); ob.matrix_world = Matrix.Identity(4)
+            if objs is not None:
+                xs = [v.co.x for v in ob.data.vertices]; ys = [v.co.y for v in ob.data.vertices]
+                ob.data.transform(Matrix.Translation((-(min(xs) + max(xs)) / 2, -(min(ys) + max(ys)) / 2, 0)))
             tris = sum(len(q.vertices) - 2 for q in ob.data.polygons)
             if tris > target:
                 md = ob.modifiers.new('dec', 'DECIMATE'); md.ratio = max(0.002, target / tris); md.use_collapse_triangulate = True
@@ -185,8 +215,12 @@ if os.environ.get('AREA') == '1':
         def place(src, M, nm):
             o = src.copy(); o.matrix_world = M; o.name = nm; scn.collection.objects.link(o); return o      # shares src's mesh
         RT = {'rock_07': 700, 'boulder_01': 900, 'coast_rocks_01': 5000, 'coast_rocks_02': 5000}
-        src_ = {m: proto_copy(m, t, 'rocksrc_' + m) for m, t in RT.items() if m in protos}
-        src_ = {m: o for m, o in src_.items() if o is not None}
+        src_ = {}
+        for m, t in RT.items():
+            if m not in protos: continue
+            vs = [proto_copy(m, t, 'rocksrc_%s_%d' % (m, k), g) for k, g in enumerate(variants_of(protos[m]))]
+            vs = [o for o in vs if o is not None]
+            if vs: src_[m] = vs
         coast = sorted([(road_dist(it['x'], it['y']), k) for k, it in enumerate(S['items']) if it['m'].startswith('coast_rocks') and it['m'] in src_])[:60]
         coast_ok = {k for d_, k in coast if d_ < 320}
         n_r = 0
@@ -195,14 +229,16 @@ if os.environ.get('AREA') == '1':
             if m not in src_: continue
             if m.startswith('coast_rocks') and k not in coast_ok: continue
             if not m.startswith('coast_rocks') and road_dist(it['x'], it['y']) > 160: continue
-            h0 = src_[m].dimensions.z; sink = 0.18 * h0 * it['s']                 # half-buried, as real stones lie
-            place(src_[m], Matrix.Translation((it['x'], it['y'], it['z'] - sink)) @ Matrix.Rotation(it['r'], 4, 'Z') @ Matrix.Scale(it['s'], 4), 'rock_%d' % k)
+            sv = src_[m][k % len(src_[m])]
+            h0 = sv.dimensions.z; sink = 0.18 * h0 * it['s']                       # half-buried, as real stones lie
+            place(sv, Matrix.Translation((it['x'], it['y'], it['z'] - sink)) @ Matrix.Rotation(it['r'], 4, 'Z') @ Matrix.Scale(it['s'], 4), 'rock_%d' % k)
             rock_done.add(k); n_r += 1
         print('AREA rocks as meshes', n_r, flush=True)
         # stones and pebbles: on the gravel shoulders and the verge, a few on the asphalt's edge; standing on the baked ground
         if 'rock_07' in protos:
-            peb = proto_copy('rock_07', 60, 'pebblesrc'); stn = proto_copy('rock_07', 180, 'stonesrc')
-            d0 = max(peb.dimensions); allv = []; allf = []
+            rv = variants_of(protos['rock_07'])
+            pebs = [proto_copy('rock_07', 60, 'pebblesrc%d' % k, g) for k, g in enumerate(rv)]; stns = [proto_copy('rock_07', 180, 'stonesrc%d' % k, g) for k, g in enumerate(rv)]
+            allv = []; allf = []
             for ob in chunks:
                 b_ = len(allv); allv += [tuple(v.co) for v in ob.data.vertices]; allf += [[b_ + i for i in q.vertices] for q in ob.data.polygons]
             tree = BVHTree.FromPolygons(allv, allf); rng2 = __import__('random').Random(11); n_p = 0
@@ -217,7 +253,7 @@ if os.environ.get('AREA') == '1':
                         hit = tree.ray_cast(Vector((x, y, r[2] + 30)), Vector((0, 0, -1)), 80)
                         if hit[0] is None: continue
                         size = 0.025 + rng2.random() ** 2.4 * (0.30 if lat > 4.6 else 0.07)
-                        src = stn if size > 0.11 else peb
+                        vi = int(rng2.random() * len(pebs)); src = stns[vi] if size > 0.11 else pebs[vi]; d0 = max(src.dimensions)
                         M = Matrix.Translation(hit[0] - Vector((0, 0, size * 0.22))) @ Matrix.Rotation(rng2.random() * 6.283, 4, 'Z') @ Matrix.Rotation((rng2.random() - 0.5) * 0.9, 4, 'X') @ Matrix.Scale(size / d0, 4)
                         place(src, M, 'pebble_%d' % n_p); n_p += 1
             print('AREA pebbles', n_p, flush=True)
@@ -271,8 +307,18 @@ if os.environ.get('AREA') == '1':
             if it['m'].startswith('coast_rocks'): continue                                    # 50 m formations: not something a card can show
             by.setdefault(it['m'], []).append(it)
         rng_ = __import__('random').Random(5)
+        jobs = []
         for model, items in by.items():
-            path, w, h, cx = card_picture(model, protos[model])
+            vs = variants_of(protos[model])
+            if len(vs) <= 1: jobs.append((model, protos[model], items, None)); continue
+            for k, g in enumerate(vs):
+                vc = bpy.data.collections.new('v_%s_%d' % (model, k))
+                for o in g: vc.objects.link(o)
+                mine = [it for j_, it in enumerate(items) if j_ % len(vs) == k]
+                if mine: jobs.append(('%s_v%d' % (model, k), vc, mine, 0.0))
+        for model, coll_, items, cx_force in jobs:
+            path, w, h, cx = card_picture(model, coll_)
+            if cx_force is not None: cx = cx_force                                  # a variant stands on its own spot, centred on the plant
             n = len(items); P = np.zeros((n * 8, 3), np.float32); UV = np.zeros((n * 8, 2), np.float32); F = []
             for k, it in enumerate(items):
                 s = it['s']; rz = it['r']; cr, sr = math.cos(rz), math.sin(rz); hw = w * s / 2; hh = h * s

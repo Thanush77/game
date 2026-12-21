@@ -1,2 +1,2 @@
 5400 6400 - export
-# run 4: rocks and boulders as real scanned meshes (simplified), coastal rock formations, stones and pebbles on the shoulders and the asphalt edge
+# run 5: every scanned model split into its own plants and stones (no rows of trees on one card, no lower-detail copies), rocks as real meshes, pebbles on the shoulders
