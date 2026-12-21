@@ -5,6 +5,7 @@
 #   ./run_saltline.sh auto    build, install, the car drives itself for 75 s; status, log and screenshots fetched to Reports/local/saltline-phone/<time>,
 #                             then the game is left open for the player
 #   ./run_saltline.sh play    open the installed game for the player
+#   ./run_saltline.sh compile only compile the app (no level needed, nothing installed)
 # The phone must be connected, unlocked and awake. Nothing in HALLOW, Telegram or any other app is touched.
 set -e
 MODE=${1:-auto}
@@ -13,16 +14,18 @@ HERE=${0:A:h}; ROOT=${HERE:h:h}; STREAM=$ROOT/Reports/local/saltline-stream/salt
 OUT=$ROOT/Reports/local/saltline-phone/$(date +%Y%m%d-%H%M%S); mkdir -p $OUT; DD=${TMPDIR:-/tmp}/jsnow-cells-dd
 ARGS=(-drive -pack saltline-streamed -only -render-scale 0.5)
 echo "output: $OUT"
-xcrun devicectl list devices 2>/dev/null | grep "$DEVICE" | grep -q "available (paired)" || { echo "the iPhone is not connected and unlocked; nothing was done"; exit 1 }
+if [[ $MODE != compile ]]; then
+  xcrun devicectl list devices 2>/dev/null | grep "$DEVICE" | grep -q "available (paired)" || { echo "the iPhone is not connected and unlocked; nothing was done"; exit 1 }
+fi
 if [[ $MODE == play ]]; then xcrun devicectl device process launch --device $DEVICE --terminate-existing $BUNDLE -- $ARGS > $OUT/launch.log 2>&1; echo "SALTLINE is open on the phone"; exit 0; fi
-[[ -f $STREAM/base.jsnw ]] || { echo "no SALTLINE level at $STREAM"; exit 1 }
+[[ $MODE == compile || -f $STREAM/base.jsnw ]] || { echo "no SALTLINE level at $STREAM"; exit 1 }
 # The app's Data folder carries only SALTLINE; the earlier test data is kept beside it (moved once, never deleted)
 cd $HERE
 if [[ -d Data && ! -f Data/.saltline ]]; then mv Data Data-before-saltline-$(date +%Y%m%d-%H%M%S); fi
 rm -rf Data; mkdir -p Data/games Data/brutal.stream; touch Data/.saltline        # brutal.stream: the Xcode project copies that folder by name (left empty)
 KEEP=$(ls -d Data-before-saltline-* 2>/dev/null | head -1)
 if [[ -n $KEEP && -f $KEEP/TelegramConfig.plist ]]; then cp $KEEP/TelegramConfig.plist Data/; else print -r -- '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict/></plist>' > Data/TelegramConfig.plist; fi
-cp -R $STREAM Data/games/saltline.stream
+[[ $MODE == compile ]] || cp -R $STREAM Data/games/saltline.stream
 print -r -- "$ARGS" > Data/launch-args.txt
 python3 $HERE/assemble_sources.py
 echo "building"
@@ -30,7 +33,8 @@ PROFILE=$(grep -l "$BUNDLE" ~/Library/Developer/Xcode/UserData/Provisioning\ Pro
 xcodebuild -project JSNOWCells.xcodeproj -scheme JSNOWCells -configuration Release -destination 'generic/platform=iOS' -derivedDataPath $DD \
   PRODUCT_BUNDLE_IDENTIFIER=$BUNDLE CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO IPHONEOS_DEPLOYMENT_TARGET=18.0 SWIFT_OBJC_BRIDGING_HEADER=$HERE/Sources/Bridge.h \
   "HEADER_SEARCH_PATHS=$ROOT/jsnow/Phase0 $ROOT/Experiments/JSNOWNeuralWorld" "OTHER_LDFLAGS=$HERE/build-ios/libjsnowbridge.a" build > $OUT/build.log 2>&1 || {
-  echo "BUILD FAILED"; grep -E "error:" $OUT/build.log | head -40; exit 2 }
+  echo "BUILD FAILED"; grep -E "error:|error :" $OUT/build.log | head -60; tail -5 $OUT/build.log; exit 2 }
+if [[ $MODE == compile ]]; then echo "COMPILED OK"; exit 0; fi
 APP=$DD/Build/Products/Release-iphoneos/JSNOWCells.app
 /usr/libexec/PlistBuddy -c "Add :CADisableMinimumFrameDurationOnPhone bool true" $APP/Info.plist 2>/dev/null || true
 security cms -D -i "$PROFILE" > $OUT/profile.plist; /usr/libexec/PlistBuddy -x -c "Print :Entitlements" $OUT/profile.plist > $OUT/entitlements.plist
