@@ -34,7 +34,8 @@ if os.environ.get('AREA') == '1':
         pc = bpy.data.objects.new('pano', cd); scn.collection.objects.link(pc)
         pc.location = (mid[0], mid[1], mid[2] + 1.0); pc.rotation_euler = (math.pi / 2, 0, 0)        # level, facing +Y (north)
         keep_cam = scn.camera; scn.camera = pc
-        hidden = [o for o in scn.objects if o.name.startswith(('pts_', 'post', 'trunk', 'fronds')) or o in (terrain, road, rail)] + list(car_objs)
+        far_names = ('far_mountains', 'pts_town', 'Sphere', 'Plane')                 # mountains, town lights, sun disc, cloud deck, sea
+        hidden = [o for o in scn.objects if o.type in ('MESH', 'CURVE', 'EMPTY') and not o.name.startswith(far_names)]
         set_render(hidden, False)
         r_ = scn.render; old = (r_.resolution_x, r_.resolution_y, scn.cycles.samples)
         r_.resolution_x, r_.resolution_y = 6144, 3072; scn.cycles.samples = int(os.environ.get('PANO_SPP', '48')); r_.resolution_percentage = 100
@@ -196,7 +197,8 @@ if os.environ.get('AREA') == '1':
         for it in S['items']:
             if it['m'] not in protos: continue
             d = road_dist(it['x'], it['y'])
-            if it['m'].startswith(('island_tree', 'fir_tree')) and d > 120: continue           # the backdrop carries the far forest
+            if it['m'].startswith(('island_tree', 'fir_tree')) and d > 230: continue           # beyond: bare hill under the backdrop's horizon
+            if it['m'].startswith('coast_rocks'): continue                                    # 50 m formations: not something a card can show
             by.setdefault(it['m'], []).append(it)
         rng_ = __import__('random').Random(5)
         for model, items in by.items():

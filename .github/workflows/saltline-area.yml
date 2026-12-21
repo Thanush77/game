@@ -1,6 +1,7 @@
 # SALTLINE for JSNOW: build the playable stretch in Blender (scanned colours, cards, palms, backdrop), then JSNOW's own surface-light
 # bake (Experiments/ProvingGround/world: scene_bake.py import, surface_bake.py tiles / light / check / stream / phone-check).
-# Trigger: push a change to Experiments/SaltlineBake/AREA (first line: "S0 S1", e.g. "5400 6400"), or run by hand.
+# Trigger: push a change to Experiments/SaltlineBake/AREA (first line: "S0 S1 [RUN_ID]", e.g. "5400 6400"), or run by hand.
+#   RUN_ID: reuse the Blender export (artifact saltline-area-gltf) of that earlier run and only redo JSNOW's bake.
 # Results: previews, checks and logs on the branch under Experiments/SaltlineBake/area-results/run<N>-<sha7>/;
 #          the phone's stream folder (saltline.stream) on the orphan branch saltline-stream, so the Mac can fetch it.
 name: SALTLINE area (JSNOW)
@@ -11,6 +12,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: read
 concurrency: { group: 'saltline-area-${{ github.run_id }}', cancel-in-progress: false }
 jobs:
   area:
@@ -25,7 +27,9 @@ jobs:
           sparse-checkout: |
             Experiments/SaltlineGame/game
             Experiments/SaltlineBake
-            Experiments/ProvingGround/world
+            Experiments/ProvingGround
+            Experiments/JSNOWScene
+            Experiments/JSNOWCells
             .github
       - name: Blender (cached)
         uses: actions/cache@v4
@@ -44,32 +48,48 @@ jobs:
           nproc; free -g | head -2
       - name: Stretch
         run: |
-          read S0 S1 < Experiments/SaltlineBake/AREA || true
-          echo "S0=${S0:-5400}" >> $GITHUB_ENV; echo "S1=${S1:-6400}" >> $GITHUB_ENV
+          read S0 S1 REUSE < Experiments/SaltlineBake/AREA || true
+          echo "S0=${S0:-5400}" >> $GITHUB_ENV; echo "S1=${S1:-6400}" >> $GITHUB_ENV; echo "REUSE=${REUSE}" >> $GITHUB_ENV
+      - name: Reuse an earlier Blender export
+        if: env.REUSE != ''
+        uses: actions/download-artifact@v4
+        with: { name: saltline-area-gltf, path: '~/area', run-id: '${{ env.REUSE }}', github-token: '${{ github.token }}' }
       - name: Export the stretch
+        if: env.REUSE == ''
         run: node Experiments/SaltlineBake/export_section.mjs $S0 $S1 ~/section
       - name: Download scans
+        if: env.REUSE == ''
         run: python3 Experiments/SaltlineBake/fetch_assets.py ~/assets
       - name: Build the area in Blender (backdrop, colours, cards, palms) and export glTF
+        if: env.REUSE == ''
         run: |
           set -o pipefail
           AREA_OUT=~/area ~/blender/blender -b --python Experiments/SaltlineBake/bake.py -- ~/section ~/assets ~/out 64 1024 2>&1 | tee ~/area.log | grep -E 'AREA|PART|Error|Traceback' | tail -n 120
           ls -la ~/area | head; du -sh ~/area
+      - name: Keep the Blender export (reused by later runs)
+        if: env.REUSE == ''
+        uses: actions/upload-artifact@v4
+        with: { name: saltline-area-gltf, path: '~/area', retention-days: 5 }
       - name: The car for the phone
-        run: python3 Experiments/SaltlineBake/car_pack.py ~/area/car/car.glb ~/area/carpack 2>&1 | tail -40 || true
+        run: |
+          [ -f ~/area/car/car.glb ] && python3 Experiments/SaltlineBake/car_pack.py ~/area/car/car.glb ~/area/carpack 2>&1 | tail -40 || true
+          [ -f ~/area/car/car.glb ] || python3 Experiments/SaltlineBake/car_pack.py Experiments/SaltlineGame/game/models/car/CarConcept.gltf ~/area/carpack 2>&1 | tail -5
       - name: JSNOW import and tiles
         run: |
           cd Experiments/ProvingGround/world
+          set -o pipefail
           python3 scene_bake.py import ~/area ~/aout 2>&1 | tail -5
           python3 surface_bake.py tiles ~/aout 2>&1 | tail -5
       - name: JSNOW surface light (64 rays)
         run: |
           cd Experiments/ProvingGround/world
+          set -o pipefail
           python3 surface_bake.py light ~/aout --rays 64 2>&1 | tail -15
       - name: JSNOW stream and checks
         run: |
           cd Experiments/ProvingGround/world
           python3 surface_bake.py check ~/aout --views 4 --spp 32 2>&1 | tail -3 > ~/check.json || true
+          set -o pipefail
           python3 surface_bake.py stream ~/aout saltline 2>&1 | tail -5
           python3 surface_bake.py phone-check ~/aout saltline --views 4 --spp 16 --width 1280 --height 720 --fov 55 --ahead --backdrop ~/area/sky.json 2>&1 | tail -3 > ~/phone-check.json || true
           cat ~/check.json ~/phone-check.json | cut -c1-600
