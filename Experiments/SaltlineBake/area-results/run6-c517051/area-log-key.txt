@@ -1,0 +1,80 @@
+Error: Please select a file
+WARNING model missing fern_01 Error: Please select a file
+AREA backdrop 1023.3
+AREA car 1023.8
+AREA far removed 1023.9
+AREA ground baked 192 1716.8
+AREA road baked 25 1824.6
+AREA variants p_rock_07 1 meshes -> 1
+AREA rock source rock_07 14844 -> 700 triangles
+AREA variants p_boulder_01 1 meshes -> 1
+AREA rock source boulder_01 could not be simplified below 26147 - left as cards
+AREA variants p_coast_rocks_01 1 meshes -> 1
+AREA rock source coast_rocks_01 679936 -> 4999 triangles
+AREA variants p_coast_rocks_02 1 meshes -> 1
+AREA rock source coast_rocks_02 1260423 -> 5000 triangles
+AREA rocks as meshes 490
+AREA variants p_rock_07 1 meshes -> 1
+AREA rock source rock_07 14844 -> 59 triangles
+AREA rock source rock_07 14844 -> 179 triangles
+AREA pebbles 4640
+AREA rocks 1836.8
+AREA variants p_shrub_03 4 meshes -> 4
+AREA variants p_grass_medium_02 5 meshes -> 3
+AREA variants p_wild_rooibos_bush 5 meshes -> 4
+AREA variants p_island_tree_01 1 meshes -> 1
+AREA variants p_island_tree_02 1 meshes -> 1
+AREA variants p_island_tree_03 1 meshes -> 1
+AREA variants p_fir_tree_01 3 meshes -> 3
+AREA variants p_shrub_01 1 meshes -> 1
+AREA variants p_fern_02 4 meshes -> 4
+AREA variants p_shrub_04 1 meshes -> 1
+AREA variants p_shrub_02 4 meshes -> 1
+AREA variants p_boulder_01 1 meshes -> 1
+AREA variants p_grass_medium_01 17 meshes -> 17
+AREA cards shrub_03_v0 326 size 0.2 0.4
+AREA cards shrub_03_v1 326 size 0.18 0.35
+AREA cards shrub_03_v2 326 size 0.11 0.3
+AREA cards shrub_03_v3 326 size 0.11 0.26
+AREA cards grass_medium_02_v0 8684 size 0.12 0.16
+AREA cards grass_medium_02_v1 8684 size 0.2 0.18
+AREA cards grass_medium_02_v2 8684 size 0.91 0.41
+AREA cards wild_rooibos_bush_v0 115 size 1.18 0.54
+AREA cards wild_rooibos_bush_v1 115 size 0.47 0.45
+AREA cards wild_rooibos_bush_v2 114 size 0.38 0.42
+AREA cards wild_rooibos_bush_v3 114 size 0.28 0.31
+AREA cards island_tree_01 2760 size 4.82 5.03
+AREA cards island_tree_02 5424 size 4.21 3.41
+AREA cards island_tree_03 2758 size 2.97 2.62
+AREA cards fir_tree_01_v0 663 size 6.53 18.93
+AREA cards fir_tree_01_v1 663 size 6.06 14.06
+AREA cards fir_tree_01_v2 663 size 6.31 14.52
+AREA cards shrub_01 817 size 2.59 0.4
+AREA cards fern_02_v0 711 size 0.61 0.29
+AREA cards fern_02_v1 711 size 0.99 0.43
+AREA cards fern_02_v2 711 size 0.87 0.35
+AREA cards fern_02_v3 711 size 0.59 0.21
+AREA cards shrub_04 1299 size 0.58 0.22
+AREA cards shrub_02 1276 size 6.57 2.55
+AREA cards boulder_01 99 size 1.83 1.0
+AREA cards grass_medium_01_v0 99 size 0.33 0.15
+AREA cards grass_medium_01_v1 99 size 0.28 0.17
+AREA cards grass_medium_01_v2 99 size 0.28 0.14
+AREA cards grass_medium_01_v3 99 size 0.22 0.22
+AREA cards grass_medium_01_v4 99 size 0.2 0.18
+AREA cards grass_medium_01_v5 99 size 0.2 0.14
+AREA cards grass_medium_01_v6 99 size 0.18 0.14
+AREA cards grass_medium_01_v7 99 size 0.19 0.1
+AREA cards grass_medium_01_v8 99 size 0.16 0.32
+AREA cards grass_medium_01_v9 99 size 0.15 0.29
+AREA cards grass_medium_01_v10 98 size 0.15 0.24
+AREA cards grass_medium_01_v11 98 size 0.07 0.11
+AREA cards grass_medium_01_v12 98 size 0.05 0.06
+AREA cards grass_medium_01_v13 98 size 0.05 0.08
+AREA cards grass_medium_01_v14 98 size 0.09 0.05
+AREA cards grass_medium_01_v15 98 size 0.09 0.05
+AREA cards grass_medium_01_v16 98 size 0.07 0.05
+AREA cards 2009.5
+AREA palms 194
+AREA palms, sea 2010.2
+AREA exported 2014.4
