@@ -1,5 +1,250 @@
 # GTA V from the creator's current Telegram upload
 
+**12 December — moving-volume collision queries added; gameplay provider still missing.**
+
+The existing authored-collision consumer now supports continuous sphere sweeps
+through all five retained primitive kinds, including rounded box/cylinder rims.
+All 3,072 retained paths match the full scan and C bridge; nearest-hit pruning
+reduces detailed shape tests by 34.1% on that dataset. Geometry/rejection checks,
+Swift Mac calls and separate ARM64 iOS compilation pass. This is a collision
+query dependency, not a character/vehicle solver, original behavior or phone
+measurement. No game Play/package/readiness changes. Actual behavior remains
+the unresolved B0/B1 dependency. See [scope and evidence](JSNOW-SPHERE-SWEEP-20261212.md).
+
+**12 December — generic filename-mode compatibility added; no game replay.**
+
+The Windows backend now maintains the documented ANSI/OEM filename selector
+and shares it with registered worker services. Owned O1/O3 sanitizer checks,
+builtin export/router regression and ARM64 compilation pass. Supported
+filenames remain ASCII only. No original-library/game execution or phone
+operation occurred, so the historical AreFileApisANSI stop is not claimed
+passed. The native recovery run remains parked, and the selected prepared-world
+GTA provider remains missing. See [exact evidence and scope](JSNOW-FILE-API-MODE-20261212.md).
+
+**12 December — prepared-world direction reconfirmed; original behavior is still missing.**
+
+The creator explicitly returns to God's Eye prepared visuals plus lightweight
+live rules. The native EXE recovery experiment is parked. A read-only source
+audit confirms that current OW/PG rules and camera walking are custom test
+behavior; no original GTA player/vehicle/NPC/combat provider is hidden behind
+the renderer. Decoded tuning is not an implementation, active update selection
+remains unresolved, and original actors/animation are not connected.
+
+The paused authored-collision dependency is now prepared from the three cached
+plain YBN43 resources: 30,622 nominal shapes in 2,797,872 binary bytes. Native
+index/full-scan/C-bridge results match on 3,072 original-data query samples.
+The new C bridge is exercised from Swift on Mac and compiles for ARM64 iOS.
+This is a geometric-query dependency; source-layer filtering and physical
+response remain unimplemented. No new phone gameplay, original-title Play,
+120-FPS/<=10%-workload or five-hour qualification. Exact findings and remaining
+behavior contract: [prepared GTA boundary](JSNOW-PREPARED-GTA-BEHAVIOR-20261212.md).
+Evidence: `Reports/local/hallow-gta-collision-20261212/qualification-v1.json`.
+
+**12 December — actual-library compatibility progresses; Play stays unqualified.**
+
+The original three-library graph maps/links and reaches GetProcAddress for
+AreFileApisANSI after 18,457 native-budget units / 153 API-counter entries in
+an owned Mac diagnostic. The trace contains 150 backend records (149 handled) plus
+three reconciled core built-ins. Real critical-section/FLS, command-line,
+code-page and classification operations execute; original files, byte checks
+and permissions remain intact. Dependency initialization is not yet complete,
+and the main GTA Bink call has not been rerun. This is a prerequisite for
+actual game execution, not GTA gameplay or a prepared playable package.
+See [the source-bound investigation](JSNOW-DEPENDENCY-STARTUP-20261212.md).
+The PDF first-scene gate still precedes upload/Play; no app installation,
+phone operation or final FPS/workload/long-session result is added.
+
+**11 December — scenery work stopped at the creator's request.**
+
+The next requested deliverable is actual GTA V gameplay inside HALLOW. Current
+prepared scenery and generic OW rules do not implement GTA's vehicle, character,
+physics and combat behavior. The separate native PC runtime has not completed
+GTA initialization; its Bink dependency/thread boundary remains open. Neither
+route currently enables an original GTA Play entry. Repeated preparation or
+inspection runs must not be reported as progress to a newly playable game.
+See the latest entry in JSNOW-OWNED-STARTUP.md for the source-bound preflight.
+
+**11 December — first verified partial-scene phone render, including empty cache.**
+
+HALLOW's isolated inspection now loads seven original-scene tiles and 104
+material records on the iPhone, using 39 textures. The corrected cold start
+fetches all 111 regions without errors. A 31-second native 2868x1320 sample
+shows 119.79 FPS, 46.85% GPU busy share and 2.03% CPU share across all cores.
+This is partial roof/walkway scenery with observer controls, no original GTA
+rules or population, and developer file delivery. It does not qualify gameplay,
+Telegram play delivery, the GPU target or five-hour heat. Phone image MAE 8.75
+still misses the unchanged 6.0 internal gate. Details and failed attempts:
+HALLOW-GTA-PHONE-SCENE-20261211.md. Actual GTA free-roam behavior remains the
+critical missing implementation; no original-title Play entry was enabled.
+
+**11 December — actual surface loading repaired; GPU image duplication removed.**
+
+The original seven-tile scene now loads all 104 material records in the Mac
+production renderer. Identical bytes share 39 GPU texture objects, with six
+frames identical to a controlled pre-sharing renderer and working eviction/
+reload. Failed assets stay explicit and halt scene progression. 22 focused
+regressions and the native rejection cases pass. Image quality still misses 6.0:
+8.86 measured with actual Metal, 8.77 after a focused 64-ray lighting bake.
+See HALLOW-GTA-RENDERER-20261211.md and the retained evidence directory.
+These improve the scene/delivery dependency; original GTA rules, world/actor
+completion, phone gameplay and 120-FPS/low-workload/long-session targets remain
+unqualified. No GTA Play entry, upload or phone installation was enabled.
+
+**10 December — persistent state added to the shared prepared-world runtime.**
+
+HALLOW now captures/restores live custom OW state with camera/time/movement data
+and validates saves before commit. Five focused execution suites pass, including
+1,200-step restored/uninterrupted continuity, queue ordering, file persistence,
+legacy reads and rejected-save/Exit behavior. See HALLOW-WORLD-SAVES-20261210.md
+and Reports/local/hallow-world-checkpoint-20261210/. This supports the eventual
+product save flow; it does not supply GTA's original rules or persistent state.
+Actual GTA provider, scene completion, phone delivery and performance remain
+unqualified. No readiness flag or GTA Play entry was enabled by this change.
+
+**10 December — one command now connects source preparation to the scenery bakery.**
+
+Optional scene input continues through import, tiles, lighting, image checks and
+stream packaging. It resumes saved settings and records failures in the same
+workspace; unsupported original gameplay remains an explicit blocking stage.
+47 focused regressions and a synthetic four-triangle scene verify orchestration,
+not GTA gameplay. The source cache resumes with the same previously measured
+counts. No GTA rebake, new app install, Telegram delivery or phone run occurred.
+Commands and scope: section 9 of Scripts/HALLOW-GAME-INTERFACE.md. Evidence:
+Reports/local/hallow-unified-preparation-20261210/. The next substantive GTA work
+is the missing free-roam state provider and its required source/reference
+behavior, followed by actors/world/visual completion and actual HALLOW delivery.
+
+**10 December — live library inspection and automatic source preparation.**
+
+Rechecked the installed new HALLOW through its existing Telegram account. Its
+copied upload manifest declares 199 files / 202 parts / 48,861,697,255 bytes;
+three selected documents were revalidated live. The copied prepared-library
+index contains six test packages and no GTA prepared package; this was not a
+complete cloud Saved Messages scan. Evidence:
+Reports/local/hallow-library-inspection-20261210/live-v1/live-receipt.json.
+
+The new Scripts/prepare_hallow_gta.py entry point automatically inspects selected
+base/update archives, decodes supported definitions, plans missing ranges,
+fetches them through installed HALLOW when requested, and resumes with verified
+source-bound decoded documents. Its live pass fetched 14 plain update ranges
+(217,109 bytes), adding 13 XML weather/lighting definitions. One original XML
+document has a malformed comment and remains rejected without alteration.
+Across the selected archives: 89 XML definitions, 50 PSO root trees without
+unsupported fields, 14 partial PSO trees, 1,117 encrypted payloads, 459 missing
+binary readers, three complexity stops and one invalid XML. Update2's protected
+directory and 253 candidate namespace conflicts remain explicit. No older
+readable tuning is silently selected over a protected update. DLC/mount order,
+deferred nested archives and other source archives remain unqualified.
+
+This automates implemented source preparation; it does not implement missing
+GTA engine operations or enable GTA Play. The original free-roam state provider,
+actors/animation/collision/world completion, rendering qualification and final
+delivery remain required. A generic simulation must be identified as custom,
+not as original GTA gameplay. Current command and evidence are in section 9 of
+Scripts/HALLOW-GAME-INTERFACE.md and
+Reports/local/hallow-auto-preparation-20261210/run-v2/.
+
+**10 December — same-account Telegram source recovery repaired on iPhone.**
+
+After two missing-cache failures, the updated HALLOW app recovered and verified
+two original scenery ranges and a texture range. Three unencrypted dictionaries
+produce eight placed objects for inspection, with16 source-matched diffuse
+groups accepted by the importer; original shaders, LOD and actual GTA rules
+remain open. This is not a GTA Play package or performance result. See
+`Docs/HALLOW-GTA-SURFACE-20261210.md` for the exact tests and receipts.
+
+**10 December — creator clarifies actual GTA rules are required.**
+
+The creator explicitly distinguishes playing GTA 5 from a GTA-like generic
+simulation. The desired path retains HALLOW, Telegram, the bridge and prepared
+visuals, with GTA's own behavior, missions and persistent state. The existing
+open-world test rules, scripted test route and partial original street do not
+supply that behavior. The provider E3 and exact-title readiness requirements in
+`Docs/JSNOW-ONE-PLAN.md` remain open; no GTA Play entitlement or performance
+claim follows from the Witcher-profile test or this scene package.
+
+**10 December — longer static inspection route, not GTA gameplay.**
+
+The existing partial street mesh now has a 20-metre candidate route, a fresh
+surface-light package with 261 poses and 111 hash-verified regions, and a
+passing shared-world load check. The limited visual diagnostic still misses its
+6.0 gate (10.30/255). Geometry, original title behavior, on-phone gameplay,
+quality, performance and thermal targets remain open. Source and limitations:
+Docs/HALLOW-GTA-SURFACE-20261210.md and its walk-diagnostic-v1 receipt.
+
+**9 December, current — original shared texture inheritance closes 31 more bindings.**
+
+HALLOW's same-account Wi-Fi source reader recovers bounded shared-directory,
+metadata and selected texture payloads. Original base-game metadata supplies
+2,983 parent links and 367 additional HD bindings. The actual parent chains
+replace further guessing. Current downtown-static-block-v8/ has 90 of 104
+diffuse material records bound; 14 remain (seven terrain shader records, five
+cable shader records and two unbound barrier images). All 113 original placed
+mesh nodes /125,858 triangles pass the actual generic importer in
+downtown-import-v3/, including 90 textured material groups. 51 focused
+regressions and source/output/material checks pass; session-result-v5.json seals
+the current receipts. Full details: Docs/HALLOW-GTA-INTERFACE-20261209.md.
+
+This closes a source/material dependency, not gameplay: original shader parity,
+five missing local HD dictionaries, 484 unmatched selected entities, live title
+behavior and the GTA Play package remain. No phone GTA frame or performance /
+thermal acceptance gate is closed. Earlier entries below are history.
+
+**9 December, earlier — original dictionary bindings and generic scene import.**
+
+All 39 block drawables are now bound to re-read original YTYP definitions.
+Eight local YMF high-detail texture bindings are decoded with bounded PSO/schema
+checks. Resource-scoped selection replaces global texture-name guessing:
+59 of104 material records have diffuse images, including 23 selected through
+original HD bindings; 45 remain unresolved (33 shared/parent lookup,12 original
+multi-layer shader logic). Current artifact: downtown-static-block-v7/. The
+actual generic importer accepts all 113 placed meshes /125,858 triangles and
+59 textured material groups in downtown-import-v2/. Its two-point inspection
+route is a diagnostic fixture, not GTA navigation or gameplay.
+
+45 focused regressions and the actual artifact/hash checks pass; receipts are
+sealed by Reports/local/hallow-gta-interface-20261209/session-result-v4.json.
+No GTA Play package, phone run or performance/thermal evidence was produced.
+Continue with shared dictionary dependencies and shader semantics, then missing
+world objects and actual interactive title state. Previous entries below are
+history; source preparation does not close the gameplay/120-FPS/<=10%/heat gates.
+
+**9 December, later — actual Downtown placement and static-block preparation.**
+
+The same-account range-reader update installs over Wi-Fi. Bounded Telegram
+reads recover the original Downtown metadata and dt1_00 block without a whole
+title download. The previously qualified private NG format loader resolves
+the reached directory format; its material remains in memory, outside the app.
+Three original maps decode 523 numeric placement records, including cross-map
+parent indices. All 39 static block drawables export as 113 placed meshes /
+125,858 triangles, with 37 decoded diffuse images. Exact source receipts,
+independent regression results and remaining gaps are in
+Docs/HALLOW-GTA-INTERFACE-20261209.md. Current output:
+Reports/local/hallow-gta-interface-20261209/downtown-static-block-v3/.
+
+This is a diagnostic static scene subset, not a GTA Play package: original
+multi-layer material semantics and dictionary dependency resolution remain;
+the other 484 selected placement entities are unmatched, and live title rules,
+collision, actors/audio/saves are not supplied. No GTA phone frame, 120-FPS /
+<=10% workload or sustained-heat gate is closed. Continue from the actual asset
+and material boundary, not the old executable-startup lane.
+
+**9 December — new stored-view HALLOW connects to the existing GTA upload.**
+
+The creator explicitly directs continuation from Scripts/HALLOW-GAME-INTERFACE.md.
+The corrected update is installed; its unchanged Telegram session verifies all
+199 files / 202 parts and recovers 71,816,704 bytes of common.rpf and x64a.rpf,
+with matching source hashes on device and after USB copying. The app-owned output
+directory fixes the first live attempt's permissions failure. Newly recovered
+bytes are bound to the 64-mesh / 22,374-triangle geometry-only glTF bridge.
+No .ymap/.ytyp placements occur in these two archives. Continue with the actual
+area/material importer and title state provider before baking, delivering and
+qualifying GTA gameplay. The exact-native historical checklist remains below;
+it is not evidence of a completed stored-view GTA title. Current continuation:
+Docs/HALLOW-GTA-INTERFACE-20261209.md. Live receipts:
+Reports/local/hallow-gta-interface-20261209/live-intake-v2/ and
+live-geometry-binding-v1/. No GTA game frame or phone performance/heat result follows.
+
 **3 December — GameNGen-inspired approximation is an authorized research path.**
 
 The creator explicitly accepts an approximate AI-generated version. Read

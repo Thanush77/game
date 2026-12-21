@@ -1,0 +1,562 @@
+// HALLOW / JSNOW: surface light (JSNOW v2), contact shadows, game controllers, saves and MetalFX upscaling.
+
+import Foundation
+import Metal
+import MetalKit
+import MetalFX
+import GameController
+import simd
+
+// MARK: - Surface light: the level's own triangles and textures, lit by light atlases baked onto their surfaces
+
+/// A game baked by surface_bake.py carries no stored views. Each tile of the level brings its triangles (position, normal,
+/// texture uv, light-atlas uv), a light atlas (rgb: indirect light, a: how much sun reaches the texel) and light probes for
+/// the live people, animals and carts. Materials are the game's own textures. The tiles and materials are regions of the
+/// streamed level: they come from Telegram into the 1 GB cache like stored-view regions, nearest first and ahead of the camera.
+struct SurfaceUniforms {
+    var vp: simd_float4x4
+    var eyeTime: SIMD4<Float>        // eye xyz, seconds
+    var sun: SIMD4<Float>            // direction the sunlight travels, w: exposure
+    var sunIrr: SIMD4<Float>         // sun irradiance x time-of-day multiplier, w: wind
+    var skyMul: SIMD4<Float>         // multiplier on the stored indirect light, w: glow at night
+    var fog: SIMD4<Float>            // fog colour as shown, w: density per inch
+    var weather: SIMD4<Float>        // wet, lightning, 1 when the atlas's sun channel is a distance to the shadow edge, 0
+    var skyColour: SIMD4<Float>      // sky radiance (linear): what wet ground and water reflect
+    var tintMul: SIMD4<Float>
+    var tintAdd: SIMD4<Float>
+}
+struct SurfaceMaterialUniforms { var kind: Int32; var masked: Int32; var glow: Int32; var sunRed: Int32 = 0 }   // sunRed: split light, the sun term is .r of its own texture
+
+let surfaceShaderSource = """
+#include <metal_stdlib>
+using namespace metal;
+struct SU { float4x4 vp; float4 eyeTime; float4 sun; float4 sunIrr; float4 skyMul; float4 fog; float4 weather; float4 skyColour; float4 tintMul; float4 tintAdd; };
+struct SM { int kind; int masked; int glow; int sunRed; };
+struct SIn { float3 pos [[attribute(0)]]; float3 nrm [[attribute(1)]]; float2 uv [[attribute(2)]]; float2 luv [[attribute(3)]]; };
+struct SV { float4 position [[position]]; float3 world; float3 nrm; float2 uv; float2 luv; };
+vertex SV s_vert(SIn in [[stage_in]], constant SU &u [[buffer(1)]], constant SM &m [[buffer(2)]]) {
+    SV o; float3 w = in.pos;
+    if (m.kind == 1) {        // foliage sways in the wind
+        float ph = u.eyeTime.w * 2.3 + dot(w.xy, float2(0.011, 0.013));
+        w.xy += float2(sin(ph) + 0.5 * sin(ph * 2.7 + 1.3), 0.6 * cos(ph * 1.7)) * (u.sunIrr.w * 1.2);
+    }
+    o.world = w; o.position = u.vp * float4(w, 1.0); o.nrm = in.nrm; o.uv = in.uv; o.luv = in.luv; return o;
+}
+static half3 tone(half3 x) {           // the bake's own curve (ow_bake.py tone): ACES fit, then sRGB (half precision: twice the rate on Apple GPUs)
+    x = clamp((x * (2.51h * x + 0.03h)) / (x * (2.43h * x + 0.59h) + 0.14h), 0.0h, 1.0h);
+    return select(1.055h * pow(max(x, half3(0.0031308h)), half3(1.0h / 2.4h)) - 0.055h, 12.92h * x, x <= half3(0.0031308h));
+}
+fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant SM &m [[buffer(2)]],
+                      texture2d<half> albedo [[texture(0)]], texture2d<half> light [[texture(1)]], texture2d<half> sunTex [[texture(2)]], sampler tex [[sampler(0)]], sampler lin [[sampler(1)]]) {
+    half4 a = albedo.sample(tex, in.uv);
+    if (m.masked != 0 && a.a < 0.5h) discard_fragment();
+    float3 v = u.eyeTime.xyz - in.world; float dist = length(v); half3 vd = half3(v / max(dist, 0.001));
+    half3 n = half3(normalize(in.nrm)); if (dot(n, vd) < 0.0h) n = -n;
+    half3 ind = light.sample(lin, in.luv).rgb;                         // indirect light: sky and every bounce
+    half4 S = sunTex.sample(lin, in.luv); half sunA = m.sunRed != 0 ? S.r : S.a;   // split light: own 8-bit texture; else the atlas's alpha
+    if (u.weather.z > 0.5) {               // distance to the shadow edge (0.5 on it): a straight, sharp edge at any texel size, eased over one pixel
+        half code = sunA; half w = half(max(fwidth(float(code)), 0.06));
+        sunA = smoothstep(0.5h - w, 0.5h + w, code);
+    }
+    half cosl = max(dot(n, half3(-u.sun.xyz)), 0.0h);
+    half open = saturate(sunA * 1.4h + 0.15h);                          // rain only wets what the sky can reach
+    half wet = half(u.weather.x) * smoothstep(0.55h, 0.9h, n.z) * open;
+    half3 alb = a.rgb * (1.0h - 0.45h * wet);
+    half3 c = alb * 0.31831h * (ind * half3(u.skyMul.rgb) + half3(u.sunIrr.rgb) * cosl * sunA);
+    if (m.glow != 0) c += a.rgb * half(u.skyMul.w) * 0.9h;            // windows and lamps at night
+    half mirror = m.kind == 2 ? 1.0h : wet;                             // water and wet ground reflect the sky
+    if (mirror > 0.0h) {
+        half fres = 0.04h + 0.96h * pow(1.0h - saturate(dot(n, vd)), 5.0h);
+        c += mirror * fres * half3(u.skyColour.rgb) * half3(u.skyMul.rgb) * (m.kind == 2 ? 1.0h : open);
+    }
+    c += a.rgb * half(u.weather.y) * 0.12h;                             // lightning
+    half3 s = tone(c * half(u.sun.w));
+    half f = half(1.0 - exp(-dist * u.fog.w)); s = mix(s, half3(u.fog.rgb), f);
+    return half4(s * half3(u.tintMul.rgb) + half3(u.tintAdd.rgb), 1.0h);
+}
+"""
+
+final class SurfaceWorld {
+    struct Material { let region: String; let masked: Bool; let kind: Int32; let glow: Bool }
+    struct Info { let name: String; let lo: SIMD3<Float>; let hi: SIMD3<Float>; let materials: [Int] }
+    /// A tile on the GPU, with its triangles kept on the CPU too (collisions for free walking) and its light probes.
+    final class Tile {
+        let info: Info; let vertices: MTLBuffer; let indices: MTLBuffer; let light: MTLTexture; let sun: MTLTexture; let sunRed: Bool
+        let draws: [(material: Int, first: Int, count: Int)]
+        let positions: [SIMD3<Float>]; let triangles: [UInt32]; let buckets: [Int: [Int32]]
+        let probePlaces: [SIMD4<Float>]; let probeSky: [Float]      // x y z sun; average indirect light (luminance)
+        let probeGrid: [Int: [Int]]; let openSky: Float              // probes by 2 m square; this tile's open-sky light (brightest tenth)
+        init(info: Info, vertices: MTLBuffer, indices: MTLBuffer, light: MTLTexture, sun: MTLTexture, sunRed: Bool, draws: [(material: Int, first: Int, count: Int)], positions: [SIMD3<Float>], triangles: [UInt32],
+             buckets: [Int: [Int32]], probePlaces: [SIMD4<Float>], probeSky: [Float]) {
+            self.info = info; self.vertices = vertices; self.indices = indices; self.light = light; self.sun = sun; self.sunRed = sunRed; self.draws = draws; self.positions = positions; self.triangles = triangles
+            self.buckets = buckets; self.probePlaces = probePlaces; self.probeSky = probeSky
+            var g: [Int: [Int]] = [:]; for (k, q) in probePlaces.enumerated() { g[Tile.square(q.x, q.y), default: []].append(k) }; probeGrid = g
+            let sorted = probeSky.sorted(); openSky = sorted.count >= 10 ? sorted[sorted.count * 9 / 10] : 0
+        }
+        static func square(_ x: Float, _ y: Float) -> Int { let i = Int((x / 80).rounded(.down)), j = Int((y / 80).rounded(.down)); return (i &* 73_856_093) ^ (j &* 19_349_663) }
+    }
+    static let cell: Float = 40                       // collision buckets: 1 m squares
+    static func bucket(_ x: Float, _ y: Float) -> Int { let i = Int((x / cell).rounded(.down)), j = Int((y / cell).rounded(.down)); return (i &* 73_856_093) ^ (j &* 19_349_663) }
+
+    let device: MTLDevice; let store: RegionStore
+    let infos: [Info]; let materials: [Material]
+    let sunTravels: SIMD3<Float>; let sunIrradiance: SIMD3<Float>; let skyRadiance: SIMD3<Float>; let exposure: Float
+    /// The light atlases' fourth channel holds a distance to the shadow edge (surface_bake.py sun_code), not plain sun reach.
+    let sunDistance: Bool
+    /// Tiles closer than this (inches, horizontally) are kept on the GPU and drawn; the next ones along the way are fetched early.
+    var reach: Float = 180 * 39.37
+    private var tiles: [String: Tile] = [:]; private var textures: [Int: MTLTexture] = [:]
+    private var loadingTiles: Set<String> = []; private var loadingMaterials: Set<Int> = []; private var badTiles: Set<String> = []
+    private let lock = NSLock(); private let loader = DispatchQueue(label: "jsnow.surface.loader", qos: .userInitiated, attributes: .concurrent)
+    private let library: MTLLibrary; private var pipelines: [UInt: MTLRenderPipelineState] = [:]
+    private let depthState: MTLDepthStencilState; private let textureSampler: MTLSamplerState; private let lightSampler: MTLSamplerState
+    private let grey: MTLTexture; private let vertexDescriptor: MTLVertexDescriptor
+    /// Reference for the probes' sky light (the open sky of this level), so that 1 means "out in the open" as the actors expect.
+    private var openSky: Float = 0
+    private(set) var lastTiles = 0, lastTriangles = 0, framesMissingTiles = 0, tileLoadErrors = 0
+
+    init(device: MTLDevice, header h: [String: Any], store: RegionStore) throws {
+        self.device = device; self.store = store
+        func floats(_ v: Any?) -> [Float] { (v as? [NSNumber] ?? []).map { $0.floatValue } }
+        func v3(_ v: Any?) -> SIMD3<Float> { let f = floats(v); return f.count >= 3 ? SIMD3(f[0], f[1], f[2]) : .zero }
+        guard let ts = h["tiles"] as? [[String: Any]], let ms = h["materials"] as? [[String: Any]] else { throw PackError(description: "surface level: no tiles or materials") }
+        var mats: [Material] = []
+        for m in ms {
+            let k = (m["kind"] as? String) ?? "plain"; let kind: Int32 = k == "foliage" ? 1 : (k == "water" ? 2 : 0)
+            mats.append(Material(region: m["region"] as? String ?? "", masked: m["masked"] as? Bool ?? false, kind: kind, glow: m["glow"] as? Bool ?? false))
+        }
+        materials = mats
+        var list: [Info] = []
+        for t in ts {
+            guard let name = t["name"] as? String, let b = t["bounds"] as? [Any], b.count == 2 else { continue }
+            list.append(Info(name: name, lo: v3(b[0]), hi: v3(b[1]), materials: (t["materials"] as? [NSNumber] ?? []).map { $0.intValue }))
+        }
+        infos = list
+        sunTravels = simd_normalize(v3(h["sunTravels"]) + SIMD3(0, 0, -1e-6)); sunIrradiance = v3(h["sunIrradiance"]); skyRadiance = v3(h["sky"])
+        exposure = (h["exposure"] as? NSNumber)?.floatValue ?? 1
+        sunDistance = (h["sunCode"] as? String) == "distance"
+        library = try device.makeLibrary(source: surfaceShaderSource, options: nil)
+        let vd = MTLVertexDescriptor()
+        let attributes: [(MTLVertexFormat, Int)] = [(.float3, 0), (.float3, 12), (.float2, 24), (.float2, 32)]
+        for (i, a) in attributes.enumerated() { vd.attributes[i].format = a.0; vd.attributes[i].offset = a.1; vd.attributes[i].bufferIndex = 0 }
+        vd.layouts[0].stride = 40; vd.layouts[0].stepFunction = .perVertex; vertexDescriptor = vd
+        let dd = MTLDepthStencilDescriptor(); dd.depthCompareFunction = .less; dd.isDepthWriteEnabled = true
+        let ts0 = MTLSamplerDescriptor(); ts0.minFilter = .linear; ts0.magFilter = .linear; ts0.mipFilter = .linear; ts0.sAddressMode = .repeat; ts0.tAddressMode = .repeat; ts0.maxAnisotropy = 4
+        let ls = MTLSamplerDescriptor(); ls.minFilter = .linear; ls.magFilter = .linear; ls.sAddressMode = .clampToEdge; ls.tAddressMode = .clampToEdge
+        let gd = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm_srgb, width: 1, height: 1, mipmapped: false)
+        guard let ds = device.makeDepthStencilState(descriptor: dd), let s0 = device.makeSamplerState(descriptor: ts0), let s1 = device.makeSamplerState(descriptor: ls),
+              let g = device.makeTexture(descriptor: gd) else { throw PackError(description: "surface level: Metal states") }
+        let mid: [UInt8] = [128, 128, 128, 255]; g.replace(region: MTLRegionMake2D(0, 0, 1, 1), mipmapLevel: 0, withBytes: mid, bytesPerRow: 4)
+        depthState = ds; textureSampler = s0; lightSampler = s1; grey = g
+        NSLog("CELLS SURFACE level tiles=%lld materials=%lld light=%@", Int64(infos.count), Int64(materials.count), (h["lightFormat"] as? String ?? "rgba16f") as NSString)
+    }
+
+    private func pipeline(_ format: MTLPixelFormat) throws -> MTLRenderPipelineState {
+        if let p = pipelines[format.rawValue] { return p }
+        let d = MTLRenderPipelineDescriptor(); d.vertexFunction = library.makeFunction(name: "s_vert"); d.fragmentFunction = library.makeFunction(name: "s_frag")
+        d.vertexDescriptor = vertexDescriptor; d.colorAttachments[0].pixelFormat = format; d.depthAttachmentPixelFormat = .depth32Float
+        let p = try device.makeRenderPipelineState(descriptor: d); pipelines[format.rawValue] = p; return p
+    }
+
+    private func distance(_ i: Info, _ p: SIMD3<Float>) -> Float {
+        let c = simd_clamp(p, i.lo, i.hi); return simd_length(SIMD2(c.x - p.x, c.y - p.y))
+    }
+
+    /// The tiles in reach and the ones the camera is heading for: asked of the region store (Telegram), and put on the GPU once here.
+    func prefetch(eye: SIMD3<Float>, ahead: SIMD3<Float>) {
+        let near = infos.filter { distance($0, eye) < reach }.sorted { distance($0, eye) < distance($1, eye) }
+        let soon = infos.filter { distance($0, ahead) < reach && distance($0, eye) >= reach }.sorted { distance($0, ahead) < distance($1, ahead) }
+        var names: [String] = []; var pinned = Set<String>()
+        for i in near { names.append(i.name); pinned.insert(i.name); for m in i.materials where m < materials.count { names.append(materials[m].region); pinned.insert(materials[m].region) } }
+        for i in soon { names.append(i.name); for m in i.materials where m < materials.count { names.append(materials[m].region) } }
+        store.want(names, pinned: pinned)
+        for i in near + soon { loadTile(i); for m in i.materials where m < materials.count { loadMaterial(m) } }
+        // tiles far behind give their GPU memory back
+        lock.lock(); let far = tiles.values.filter { distance($0.info, eye) > reach * 1.6 && distance($0.info, ahead) > reach * 1.6 }.map { $0.info.name }
+        for n in far { tiles[n] = nil }
+        if !far.isEmpty {                                   // textures that no tile kept or wanted uses give their memory back
+            var used = Set<Int>(); for t in tiles.values { used.formUnion(t.info.materials) }; for i in near + soon { used.formUnion(i.materials) }
+            for m in Array(textures.keys) where !used.contains(m) { textures[m] = nil }
+        }
+        lock.unlock()
+    }
+
+    /// Everything in reach, loaded before play starts (the loading screen's regions are already in the cache).
+    func loadAll(around eye: SIMD3<Float>, timeout: Double) {
+        prefetch(eye: eye, ahead: eye); let t0 = CACurrentMediaTime()
+        while CACurrentMediaTime() - t0 < timeout {
+            lock.lock(); let busy = !loadingTiles.isEmpty || !loadingMaterials.isEmpty; lock.unlock()
+            if !busy { break }; Thread.sleep(forTimeInterval: 0.02)
+        }
+    }
+
+    private func loadTile(_ info: Info) {
+        lock.lock()
+        if tiles[info.name] != nil || loadingTiles.contains(info.name) || badTiles.contains(info.name) || !store.has(info.name) { lock.unlock(); return }
+        loadingTiles.insert(info.name); lock.unlock()
+        loader.async { [weak self] in
+            guard let self = self else { return }
+            var made: Tile?
+            do { if let d = self.store.data(info.name) { made = try self.makeTile(info, d) } }
+            catch { NSLog("CELLS SURFACE tile %@ unusable: %@", info.name, "\(error)") }
+            self.lock.lock(); self.loadingTiles.remove(info.name)
+            if let t = made { self.tiles[info.name] = t; self.openSky = max(self.openSky, t.openSky) } else { self.badTiles.insert(info.name); self.tileLoadErrors += 1 }
+            self.lock.unlock()
+        }
+    }
+
+    private func loadMaterial(_ m: Int) {
+        lock.lock()
+        if textures[m] != nil || loadingMaterials.contains(m) || !store.has(materials[m].region) { lock.unlock(); return }
+        loadingMaterials.insert(m); lock.unlock()
+        loader.async { [weak self] in
+            guard let self = self else { return }
+            var t: MTLTexture?
+            if let d = self.store.data(self.materials[m].region) {
+                let options: [MTKTextureLoader.Option: Any] = [.SRGB: true, .generateMipmaps: true, .textureUsage: NSNumber(value: MTLTextureUsage.shaderRead.rawValue),
+                                                               .textureStorageMode: NSNumber(value: MTLStorageMode.private.rawValue)]
+                t = try? MTKTextureLoader(device: self.device).newTexture(data: d, options: options)
+                if t == nil { NSLog("CELLS SURFACE material %@ could not be decoded", self.materials[m].region) }
+            }
+            self.lock.lock(); self.loadingMaterials.remove(m); if let t = t { self.textures[m] = t } else { self.textures[m] = self.grey }; self.lock.unlock()
+        }
+    }
+
+    /// A tile's light: one RGBA16F atlas (sun term in .a), or split light (compact_light.py): RGB9E5 indirect at any size
+    /// with the same light uv, plus an 8-bit sun texture. 8 -> 5 bytes a texel on the GPU at full resolution.
+    private func lightTextures(_ l: [String: Any], _ blob: (Any?) throws -> [UInt8]) throws -> (MTLTexture, MTLTexture, Bool) {
+        func size(_ v: Any?) -> (Int, Int) { let d = v as? [String: Any]; return ((d?["width"] as? NSNumber)?.intValue ?? 0, (d?["height"] as? NSNumber)?.intValue ?? 0) }
+        func texture(_ format: MTLPixelFormat, _ w: Int, _ h: Int, _ bytes: [UInt8], _ texel: Int) throws -> MTLTexture {
+            guard w > 0, h > 0, bytes.count == w * h * texel else { throw PackError(description: "surface tile light sizes") }
+            let td = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: w, height: h, mipmapped: false); td.usage = .shaderRead
+            guard let t = device.makeTexture(descriptor: td) else { throw PackError(description: "surface tile GPU memory") }
+            bytes.withUnsafeBytes { t.replace(region: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0, withBytes: $0.baseAddress!, bytesPerRow: w * texel) }
+            return t
+        }
+        if (l["format"] as? String) == "split-rgb9e5-r8" {
+            let (iw, ih) = size(l["indirect"]); let (sw, sh) = size(l["sun"])
+            let indirect = try texture(.rgb9e5Float, iw, ih, try blob(l["indirect"]), 4), sun = try texture(.r8Unorm, sw, sh, try blob(l["sun"]), 1)
+            return (indirect, sun, true)
+        }
+        let (w, h) = size(l); let t = try texture(.rgba16Float, w, h, try blob(l), 8)
+        return (t, t, false)
+    }
+    private func makeTile(_ info: Info, _ d: Data) throws -> Tile {
+        guard d.count > 12, d.prefix(4) == Data("JSNT".utf8) else { throw PackError(description: "not a surface tile") }
+        let n = Int(d.subdata(in: 8..<12).withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }), base = 12 + n
+        guard base <= d.count, let h = try JSONSerialization.jsonObject(with: d.subdata(in: 12..<base)) as? [String: Any] else { throw PackError(description: "surface tile header") }
+        func blob(_ v: Any?) throws -> [UInt8] {
+            let r = ((v as? [String: Any])?["blob"] as? [NSNumber] ?? []).map { $0.intValue }
+            guard r.count == 3, base + r[0] + r[1] <= d.count else { throw PackError(description: "surface tile blob") }
+            return try inflateRaw(d.subdata(in: (base + r[0])..<(base + r[0] + r[1])), expected: r[2])
+        }
+        let vb = try blob(h["vertices"]), ib = try blob(h["indices"]), pb = try blob(h["probes"])
+        guard vb.count > 0, vb.count % 40 == 0, ib.count > 0, ib.count % 12 == 0 else { throw PackError(description: "surface tile sizes") }
+        guard let vbuf = vb.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: []) }),
+              let ibuf = ib.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: []) }) else { throw PackError(description: "surface tile GPU memory") }
+        let (lt, st, sunRed) = try lightTextures(h["light"] as? [String: Any] ?? [:], blob)
+        let draws = (h["draws"] as? [[String: Any]] ?? []).map { (material: ($0["material"] as? NSNumber)?.intValue ?? 0, first: ($0["first"] as? NSNumber)?.intValue ?? 0, count: ($0["count"] as? NSNumber)?.intValue ?? 0) }
+        // CPU copies for collisions: positions, triangles, and which triangles touch each 2.4 m square
+        var positions = [SIMD3<Float>](repeating: .zero, count: vb.count / 40)
+        vb.withUnsafeBytes { raw in for i in 0..<positions.count { let o = i * 40; positions[i] = SIMD3(raw.loadUnaligned(fromByteOffset: o, as: Float.self), raw.loadUnaligned(fromByteOffset: o + 4, as: Float.self), raw.loadUnaligned(fromByteOffset: o + 8, as: Float.self)) } }
+        var triangles = [UInt32](repeating: 0, count: ib.count / 4)
+        ib.withUnsafeBytes { raw in for i in 0..<triangles.count { triangles[i] = raw.loadUnaligned(fromByteOffset: i * 4, as: UInt32.self) } }
+        var buckets: [Int: [Int32]] = [:]
+        for t in 0..<(triangles.count / 3) {
+            let a = positions[Int(triangles[3 * t])], b = positions[Int(triangles[3 * t + 1])], c = positions[Int(triangles[3 * t + 2])]
+            let lo = simd_min(a, simd_min(b, c)), hi = simd_max(a, simd_max(b, c))
+            let i0 = Int((lo.x / SurfaceWorld.cell).rounded(.down)), i1 = Int((hi.x / SurfaceWorld.cell).rounded(.down)), j0 = Int((lo.y / SurfaceWorld.cell).rounded(.down)), j1 = Int((hi.y / SurfaceWorld.cell).rounded(.down))
+            if (i1 - i0 + 1) * (j1 - j0 + 1) > 16384 { continue }         // a huge triangle (sky dome, backdrop): never in the way of walking
+            for j in j0...j1 { for i in i0...i1 { buckets[(i &* 73_856_093) ^ (j &* 19_349_663), default: []].append(Int32(t)) } }
+        }
+        // probes: float16 x y z sun, then six rgb directions; kept as place + sun, and the average indirect light
+        var places: [SIMD4<Float>] = []; var glow: [Float] = []
+        let count = ((h["probes"] as? [String: Any])?["count"] as? NSNumber)?.intValue ?? 0
+        if count > 0, pb.count == count * 22 * 2 {
+            pb.withUnsafeBytes { raw in
+                for k in 0..<count {
+                    func f(_ j: Int) -> Float { Float(raw.loadUnaligned(fromByteOffset: (k * 22 + j) * 2, as: Float16.self)) }
+                    places.append(SIMD4(f(0), f(1), f(2), f(3)))
+                    var s = SIMD3<Float>(0, 0, 0); for dir in 0..<6 { s += SIMD3(f(4 + 3 * dir), f(5 + 3 * dir), f(6 + 3 * dir)) }; glow.append(simd_dot(s / 6, SIMD3(0.2126, 0.7152, 0.0722)))
+                }
+            }
+        }
+        return Tile(info: info, vertices: vbuf, indices: ibuf, light: lt, sun: st, sunRed: sunRed, draws: draws, positions: positions, triangles: triangles, buckets: buckets, probePlaces: places, probeSky: glow)
+    }
+
+    private func visible(_ i: Info, _ vp: simd_float4x4) -> Bool {
+        var out = [0, 0, 0, 0, 0]
+        for k in 0..<8 {
+            let p = SIMD3<Float>(k & 1 == 0 ? i.lo.x : i.hi.x, k & 2 == 0 ? i.lo.y : i.hi.y, k & 4 == 0 ? i.lo.z : i.hi.z); let c = vp * SIMD4(p, 1)
+            if c.x < -c.w { out[0] += 1 }; if c.x > c.w { out[1] += 1 }; if c.y < -c.w { out[2] += 1 }; if c.y > c.w { out[3] += 1 }; if c.w < 0 { out[4] += 1 }
+        }
+        return !out.contains(8)
+    }
+
+    func encode(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, format: MTLPixelFormat,
+                atmo: (SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>), tintMul: SIMD4<Float>, tintAdd: SIMD4<Float>) throws {
+        let live = atmo.4.z > 0.5                         // the open world sets the day, night and weather; otherwise midday, clear
+        let sunMul = live ? SIMD3(atmo.0.x, atmo.0.y, atmo.0.z) : SIMD3<Float>(1, 1, 1), skyMul = live ? SIMD3(atmo.1.x, atmo.1.y, atmo.1.z) : SIMD3<Float>(1, 1, 1)
+        let fogColour: SIMD3<Float> = live ? simd_max(SIMD3<Float>(atmo.2.x, atmo.2.y, atmo.2.z), SIMD3<Float>(repeating: 0)).squareRoot() : SIMD3<Float>(repeating: 0)
+        let sunCodeFlag: Float = sunDistance ? 1 : 0
+        var u = SurfaceUniforms(vp: vp, eyeTime: SIMD4(eye, live ? atmo.3.w : 0), sun: SIMD4(sunTravels, exposure), sunIrr: SIMD4(sunIrradiance * sunMul, live ? atmo.0.w : 0.35),
+                                skyMul: SIMD4(skyMul, live ? atmo.1.w : 0), fog: SIMD4(fogColour, live ? atmo.2.w : 0), weather: SIMD4(live ? atmo.4.x : 0, live ? atmo.4.y : 0, sunCodeFlag, 0),
+                                skyColour: SIMD4(skyRadiance, 0), tintMul: tintMul, tintAdd: tintAdd)
+        lock.lock(); let inReach = tiles.values.filter { distance($0.info, eye) < reach }; let tex = textures; lock.unlock()
+        let ready = inReach.filter { visible($0.info, vp) }
+        let wanted = infos.filter { distance($0, eye) < reach * 0.5 }.count; if inReach.filter({ distance($0.info, eye) < reach * 0.5 }).count < wanted { framesMissingTiles += 1 }
+        enc.setRenderPipelineState(try pipeline(format)); enc.setDepthStencilState(depthState); enc.setCullMode(.none)
+        enc.setVertexBytes(&u, length: MemoryLayout<SurfaceUniforms>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<SurfaceUniforms>.stride, index: 1)
+        enc.setFragmentSamplerState(textureSampler, index: 0); enc.setFragmentSamplerState(lightSampler, index: 1)
+        var tris = 0
+        for t in ready.sorted(by: { distance($0.info, eye) < distance($1.info, eye) }) {
+            enc.setVertexBuffer(t.vertices, offset: 0, index: 0); enc.setFragmentTexture(t.light, index: 1); enc.setFragmentTexture(t.sun, index: 2)
+            for d in t.draws where d.count > 0 && d.material < materials.count {
+                let m = materials[d.material]; var mu = SurfaceMaterialUniforms(kind: m.kind, masked: m.masked ? 1 : 0, glow: m.glow ? 1 : 0, sunRed: t.sunRed ? 1 : 0)
+                enc.setVertexBytes(&mu, length: MemoryLayout<SurfaceMaterialUniforms>.stride, index: 2); enc.setFragmentBytes(&mu, length: MemoryLayout<SurfaceMaterialUniforms>.stride, index: 2)
+                enc.setFragmentTexture(tex[d.material] ?? grey, index: 0)
+                enc.drawIndexedPrimitives(type: .triangle, indexCount: d.count, indexType: .uint32, indexBuffer: t.indices, indexBufferOffset: d.first * 4)
+                tris += d.count / 3
+            }
+        }
+        lastTiles = ready.count; lastTriangles = tris
+    }
+
+    // MARK: collisions (free walking) and light for the live characters
+
+    /// Nearest hit of the segment o + d*t (d of unit length), 0 < t < maxT, against the level's triangles in loaded tiles.
+    func cast(_ o: SIMD3<Float>, _ d: SIMD3<Float>, maxT: Float) -> Float? {
+        let e = o + d * maxT; let lo = simd_min(o, e), hi = simd_max(o, e)
+        lock.lock(); let near = tiles.values.filter { $0.info.lo.x <= hi.x + 1 && $0.info.hi.x >= lo.x - 1 && $0.info.lo.y <= hi.y + 1 && $0.info.hi.y >= lo.y - 1 }; lock.unlock()
+        var best = maxT; var hit = false
+        let i0 = Int((lo.x / SurfaceWorld.cell).rounded(.down)), i1 = Int((hi.x / SurfaceWorld.cell).rounded(.down)), j0 = Int((lo.y / SurfaceWorld.cell).rounded(.down)), j1 = Int((hi.y / SurfaceWorld.cell).rounded(.down))
+        guard (i1 - i0 + 1) * (j1 - j0 + 1) <= 400 else { return nil }
+        for t in near {
+            for j in j0...j1 { for i in i0...i1 {
+                guard let list = t.buckets[(i &* 73_856_093) ^ (j &* 19_349_663)] else { continue }
+                for k in list {
+                    let a = t.positions[Int(t.triangles[Int(k) * 3])], b = t.positions[Int(t.triangles[Int(k) * 3 + 1])], c = t.positions[Int(t.triangles[Int(k) * 3 + 2])]
+                    let e1 = b - a, e2 = c - a, p = simd_cross(d, e2), det = simd_dot(e1, p)
+                    if abs(det) < 1e-7 { continue }
+                    let inv = 1 / det, s = o - a, uu = simd_dot(s, p) * inv; if uu < 0 || uu > 1 { continue }
+                    let q = simd_cross(s, e1), vv = simd_dot(d, q) * inv; if vv < 0 || uu + vv > 1 { continue }
+                    let tt = simd_dot(e2, q) * inv; if tt > 0.01 && tt < best { best = tt; hit = true }
+                }
+            } }
+        }
+        return hit ? best : nil
+    }
+
+    /// True when every tile around p is on the GPU (walking is held still at a tile's edge until the next tile has arrived).
+    func ready(at p: SIMD3<Float>) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        let here = infos.filter { p.x >= $0.lo.x - 40 && p.x <= $0.hi.x + 40 && p.y >= $0.lo.y - 40 && p.y <= $0.hi.y + 40 }
+        return here.allSatisfy { tiles[$0.name] != nil }
+    }
+
+    /// Sun reach (x) and sky light (y, 1 = open sky) at p from the nearest light probe within 3 m; nil where there is none.
+    func light(at p: SIMD3<Float>) -> SIMD2<Float>? {
+        lock.lock(); let list = tiles.values.filter { p.x >= $0.info.lo.x - 120 && p.x <= $0.info.hi.x + 120 && p.y >= $0.info.lo.y - 120 && p.y <= $0.info.hi.y + 120 }; let sky = openSky; lock.unlock()
+        var best: Float = 120 * 120; var out: SIMD2<Float>?
+        let ci = Int((p.x / 80).rounded(.down)), cj = Int((p.y / 80).rounded(.down))
+        for t in list {
+            for j in (cj - 1)...(cj + 1) { for i in (ci - 1)...(ci + 1) {
+                for k in t.probeGrid[(i &* 73_856_093) ^ (j &* 19_349_663)] ?? [] {
+                    let q = t.probePlaces[k]; let dx = q.x - p.x, dy = q.y - p.y, dz = q.z - p.z, dd = dx * dx + dy * dy
+                    if dd < best, abs(dz) < 120 { best = dd; out = SIMD2(q.w, sky > 0 ? min(max(t.probeSky[k] / sky, 0.05), 1.2) : 1) }
+                }
+            } }
+        }
+        return out
+    }
+
+    var loadedTileCount: Int { lock.lock(); defer { lock.unlock() }; return tiles.count }
+}
+
+// MARK: - Contact shadows under the live people, animals and carts
+
+/// A soft dark patch on the ground under each live character, pushed away from the sun by its height and as dark as the sun
+/// is strong where it stands. Drawn after the level and before the characters, against the level's depth.
+final class ContactShadows {
+    struct Instance { var centre: SIMD4<Float>; var size: SIMD4<Float> }     // x y z yaw(rad); half length, half width, strength, height
+    struct Uniforms { var vp: simd_float4x4; var sun: SIMD4<Float> }
+    static let source = """
+    #include <metal_stdlib>
+    using namespace metal;
+    struct BI { float4 centre; float4 size; };
+    struct BU { float4x4 vp; float4 sun; };
+    struct BV { float4 position [[position]]; float2 q; float s; };
+    vertex BV b_vert(uint vid [[vertex_id]], uint iid [[instance_id]], const device BI *inst [[buffer(0)]], constant BU &u [[buffer(1)]]) {
+        const float2 corners[6] = { float2(-1, -1), float2(1, -1), float2(1, 1), float2(-1, -1), float2(1, 1), float2(-1, 1) };
+        BI b = inst[iid]; float2 q = corners[vid]; float c = cos(b.centre.w), s = sin(b.centre.w);
+        float2 off = float2(q.x * b.size.x * c - q.y * b.size.y * s, q.x * b.size.x * s + q.y * b.size.y * c);
+        float2 away = u.sun.xy / max(-u.sun.z, 0.35) * b.size.w;
+        BV o; o.position = u.vp * float4(b.centre.xy + off + away, b.centre.z + 1.5, 1.0); o.q = q; o.s = b.size.z; return o;
+    }
+    fragment float4 b_frag(BV in [[stage_in]]) { float r = length(in.q); return float4(0.0, 0.0, 0.0, in.s * (1.0 - smoothstep(0.45, 1.0, r))); }
+    """
+    let device: MTLDevice; private let library: MTLLibrary; private var pipelines: [UInt: MTLRenderPipelineState] = [:]; private let depthState: MTLDepthStencilState
+    private var rings: [MTLBuffer] = []; private var ring = 0; let capacity = 2048
+
+    init?(device: MTLDevice) {
+        self.device = device
+        guard let lib = try? device.makeLibrary(source: ContactShadows.source, options: nil) else { return nil }
+        let dd = MTLDepthStencilDescriptor(); dd.depthCompareFunction = .lessEqual; dd.isDepthWriteEnabled = false
+        guard let ds = device.makeDepthStencilState(descriptor: dd) else { return nil }
+        library = lib; depthState = ds
+        for _ in 0..<6 { guard let b = device.makeBuffer(length: capacity * MemoryLayout<Instance>.stride, options: .storageModeShared) else { return nil }; rings.append(b) }      // 3 frames in flight x 2 uses
+    }
+
+    private func pipeline(_ format: MTLPixelFormat) throws -> MTLRenderPipelineState {
+        if let p = pipelines[format.rawValue] { return p }
+        let d = MTLRenderPipelineDescriptor(); d.vertexFunction = library.makeFunction(name: "b_vert"); d.fragmentFunction = library.makeFunction(name: "b_frag")
+        d.colorAttachments[0].pixelFormat = format; d.depthAttachmentPixelFormat = .depth32Float
+        let a = d.colorAttachments[0]!; a.isBlendingEnabled = true
+        a.sourceRGBBlendFactor = .zero; a.destinationRGBBlendFactor = .oneMinusSourceAlpha; a.sourceAlphaBlendFactor = .zero; a.destinationAlphaBlendFactor = .one
+        let p = try device.makeRenderPipelineState(descriptor: d); pipelines[format.rawValue] = p; return p
+    }
+
+    /// sunStrength: how bright the sun is now (0 at night, in a storm low); light(p).x: how much sun reaches p.
+    func encode(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, sunTravels: SIMD3<Float>, sunStrength: Float, draws: [PGDraw], light: (SIMD3<Float>) -> SIMD2<Float>, format: MTLPixelFormat) {
+        guard sunStrength > 0.02, !draws.isEmpty, let p = try? pipeline(format) else { return }
+        ring = (ring + 1) % rings.count; let buf = rings[ring]; let out = buf.contents().bindMemory(to: Instance.self, capacity: capacity); var n = 0
+        for d in draws where n < capacity {
+            let pos = SIMD3<Float>(d.x, d.y, d.z); if simd_length(pos - eye) > 2400 { continue }
+            var half = SIMD2<Float>(15, 11), height: Float = 34
+            switch d.kind {
+            case Int32(PG_HUMAN): if d.clip == Int32(PG_CLIP_DEATH) { half = SIMD2(34, 14); height = 6 }
+            case Int32(PG_ANIMAL): half = SIMD2(26, 11); height = 18
+            case Int32(PG_CAR): half = SIMD2(95, 44); height = 30
+            default: continue
+            }
+            let strength = min(0.55, 0.55 * sunStrength * light(pos + SIMD3(0, 0, 40)).x)
+            if strength < 0.02 { continue }
+            out[n] = Instance(centre: SIMD4(pos, d.yaw * .pi / 180), size: SIMD4(half.x, half.y, strength, height)); n += 1
+        }
+        guard n > 0 else { return }
+        var u = Uniforms(vp: vp, sun: SIMD4(sunTravels, 0))
+        enc.setRenderPipelineState(p); enc.setDepthStencilState(depthState); enc.setCullMode(.none)
+        enc.setVertexBuffer(buf, offset: 0, index: 0); enc.setVertexBytes(&u, length: MemoryLayout<Uniforms>.stride, index: 1)
+        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: n)
+    }
+
+    /// Lasting marks the play leaves on the world (scorched ground where fire burned): x, y, ground z, radius; w of strength.
+    func encodeMarks(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, marks: [(place: SIMD4<Float>, strength: Float)], format: MTLPixelFormat) {
+        guard !marks.isEmpty, let p = try? pipeline(format) else { return }
+        ring = (ring + 1) % rings.count; let buf = rings[ring]; let out = buf.contents().bindMemory(to: Instance.self, capacity: capacity); var n = 0
+        for m in marks where n < capacity && simd_length(SIMD3(m.place.x, m.place.y, m.place.z) - eye) < 4000 {
+            out[n] = Instance(centre: SIMD4(m.place.x, m.place.y, m.place.z, 0), size: SIMD4(m.place.w, m.place.w, m.strength, 0)); n += 1
+        }
+        guard n > 0 else { return }
+        var u = Uniforms(vp: vp, sun: SIMD4(0, 0, -1, 0))
+        enc.setRenderPipelineState(p); enc.setDepthStencilState(depthState); enc.setCullMode(.none)
+        enc.setVertexBuffer(buf, offset: 0, index: 0); enc.setVertexBytes(&u, length: MemoryLayout<Uniforms>.stride, index: 1)
+        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: n)
+    }
+}
+
+// MARK: - Game controllers (Xbox, PlayStation, MFi): move, look, sprint, jump
+
+enum GamePad {
+    struct State { var move: SIMD2<Float>; var look: SIMD2<Float>; var sprint: Bool; var jump: Bool }
+    static func poll() -> State? {
+        guard let p = GCController.current?.extendedGamepad ?? GCController.controllers().first?.extendedGamepad else { return nil }
+        func dz(_ v: Float) -> Float { abs(v) < 0.12 ? 0 : (v - (v > 0 ? 0.12 : -0.12)) / 0.88 }
+        return State(move: SIMD2(dz(p.leftThumbstick.xAxis.value), dz(p.leftThumbstick.yAxis.value)),
+                     look: SIMD2(dz(p.rightThumbstick.xAxis.value), dz(p.rightThumbstick.yAxis.value)),
+                     sprint: (p.leftThumbstickButton?.isPressed ?? false) || p.leftTrigger.value > 0.5, jump: p.buttonA.isPressed)
+    }
+}
+
+// MARK: - Saves: on the phone and in Telegram (Saved Messages), so play goes on from another phone signed in to the same account
+
+struct SaveGame: Codable {
+    var game: String; var eye: [Float]; var yaw: Float; var pitch: Float; var playSeconds: Double; var savedAt: Double
+    var marks: [[Float]]? = nil              // lasting marks on the world: x, y, z, radius, strength
+}
+
+enum SaveStore {
+    static var folder: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("saves", isDirectory: true) }
+    static func local(_ game: String) -> SaveGame? {
+        guard let d = try? Data(contentsOf: folder.appendingPathComponent(game + ".json")) else { return nil }
+        return try? JSONDecoder().decode(SaveGame.self, from: d)
+    }
+    /// Written on the phone at once; a copy goes to Telegram as GAME.save/SECONDS.json (each save is a new message).
+    static func write(_ s: SaveGame, toTelegram: Bool) {
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        guard let d = try? JSONEncoder().encode(s) else { return }
+        let url = folder.appendingPathComponent(s.game + ".json"); try? d.write(to: url, options: .atomic)
+        if toTelegram {
+            let copy = folder.appendingPathComponent("\(s.game)-\(Int(s.savedAt)).json"); try? d.write(to: copy, options: .atomic)
+            TelegramLink.shared.uploadOne(file: copy, name: "\(s.game).save/\(Int(s.savedAt)).json") { _ in try? FileManager.default.removeItem(at: copy) }
+        }
+    }
+    /// The newest save of the game, on this phone or in Telegram.
+    static func newest(_ game: String, completion: @escaping (SaveGame?) -> Void) {
+        let mine = local(game)
+        let prefix = game + ".save/"
+        let remote = TelegramLink.shared.index.keys.filter { $0.hasPrefix(prefix) }.max { (Double($0.dropFirst(prefix.count).dropLast(5)) ?? 0) < (Double($1.dropFirst(prefix.count).dropLast(5)) ?? 0) }
+        guard let name = remote, (Double(name.dropFirst(prefix.count).dropLast(5)) ?? 0) > (mine?.savedAt ?? 0) + 1 else { completion(mine); return }
+        TelegramLink.shared.fetch(name: name) { url in
+            let s = url.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode(SaveGame.self, from: $0) }
+            DispatchQueue.main.async { completion(s ?? mine) }
+        }
+    }
+}
+
+// MARK: - MetalFX: the frame drawn at a lower resolution and sharpened up to the screen's
+
+final class Upscaler {
+    let device: MTLDevice; let scale: Float
+    private var scaler: MTLFXSpatialScaler?; private var colour: MTLTexture?; private var depth: MTLTexture?; private var output: MTLTexture?
+    private var size = (0, 0, 0, 0); private var copyPipelines: [UInt: MTLRenderPipelineState] = [:]; private let library: MTLLibrary?
+    private var failed = false
+    static let copySource = """
+    #include <metal_stdlib>
+    using namespace metal;
+    struct CV { float4 position [[position]]; float2 uv; };
+    vertex CV c_vert(uint vid [[vertex_id]]) { float2 p = float2((vid << 1) & 2, vid & 2); CV o; o.position = float4(p * 2.0 - 1.0, 0.0, 1.0); o.uv = float2(p.x, 1.0 - p.y); return o; }
+    fragment float4 c_frag(CV in [[stage_in]], texture2d<float> t [[texture(0)]]) { constexpr sampler s(filter::linear, address::clamp_to_edge); return t.sample(s, in.uv); }
+    """
+    init(device: MTLDevice, scale: Float) {
+        self.device = device; self.scale = min(max(scale, 0.4), 1); library = try? device.makeLibrary(source: Upscaler.copySource, options: nil)
+    }
+    var inputSize: (Int, Int) { (size.0, size.1) }
+    var active: Bool { scaler != nil && !failed }
+
+    /// The offscreen pass at the lower resolution for a screen of (width, height); nil if MetalFX cannot be used here.
+    func scenePass(width: Int, height: Int, format: MTLPixelFormat, clear: MTLClearColor) -> MTLRenderPassDescriptor? {
+        guard !failed, library != nil, MTLFXSpatialScalerDescriptor.supportsDevice(device) else { return nil }
+        let iw = max(16, Int(Float(width) * scale)), ih = max(16, Int(Float(height) * scale))
+        if size != (iw, ih, width, height) || scaler == nil {
+            let sd = MTLFXSpatialScalerDescriptor(); sd.inputWidth = iw; sd.inputHeight = ih; sd.outputWidth = width; sd.outputHeight = height
+            sd.colorTextureFormat = format; sd.outputTextureFormat = format; sd.colorProcessingMode = .perceptual
+            guard let s = sd.makeSpatialScaler(device: device) else { failed = true; NSLog("CELLS METALFX unavailable"); return nil }
+            let cd = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: iw, height: ih, mipmapped: false); cd.storageMode = .private; cd.usage = [s.colorTextureUsage, .renderTarget]
+            let dd = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float, width: iw, height: ih, mipmapped: false); dd.storageMode = .private; dd.usage = .renderTarget
+            let od = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: width, height: height, mipmapped: false); od.storageMode = .private; od.usage = [s.outputTextureUsage, .shaderRead]
+            guard let c = device.makeTexture(descriptor: cd), let d = device.makeTexture(descriptor: dd), let o = device.makeTexture(descriptor: od) else { failed = true; return nil }
+            s.colorTexture = c; s.outputTexture = o; s.inputContentWidth = iw; s.inputContentHeight = ih
+            scaler = s; colour = c; depth = d; output = o; size = (iw, ih, width, height)
+            NSLog("CELLS METALFX spatial %lldx%lld -> %lldx%lld", Int64(iw), Int64(ih), Int64(width), Int64(height))
+        }
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = colour; pass.colorAttachments[0].loadAction = .clear; pass.colorAttachments[0].storeAction = .store; pass.colorAttachments[0].clearColor = clear
+        pass.depthAttachment.texture = depth; pass.depthAttachment.loadAction = .clear; pass.depthAttachment.clearDepth = 1; pass.depthAttachment.storeAction = .dontCare
+        return pass
+    }
+
+    /// Sharpens the offscreen frame up to the screen's size and copies it into the drawable.
+    func finish(_ cb: MTLCommandBuffer, into drawable: MTLTexture) {
+        guard let s = scaler, let o = output, let lib = library else { return }
+        s.encode(commandBuffer: cb)
+        let pass = MTLRenderPassDescriptor(); pass.colorAttachments[0].texture = drawable; pass.colorAttachments[0].loadAction = .dontCare; pass.colorAttachments[0].storeAction = .store
+        guard let enc = cb.makeRenderCommandEncoder(descriptor: pass) else { return }
+        if copyPipelines[drawable.pixelFormat.rawValue] == nil {
+            let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: "c_vert"); d.fragmentFunction = lib.makeFunction(name: "c_frag"); d.colorAttachments[0].pixelFormat = drawable.pixelFormat
+            copyPipelines[drawable.pixelFormat.rawValue] = try? device.makeRenderPipelineState(descriptor: d)
+        }
+        if let p = copyPipelines[drawable.pixelFormat.rawValue] { enc.setRenderPipelineState(p); enc.setFragmentTexture(o, index: 0); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3) }
+        enc.endEncoding()
+    }
+}

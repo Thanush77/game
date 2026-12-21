@@ -6,6 +6,17 @@ import UIKit
 import os
 import AVFoundation
 
+/// Launch options: the command line, or else Data/launch-args.txt inside the app (options separated by spaces or lines), for
+/// runs started from Xcode without a terminal.
+enum LaunchArgs {
+    static var all: [String] = {
+        let given = CommandLine.arguments
+        guard given.count <= 1, let url = Bundle.main.url(forResource: "Data", withExtension: nil)?.appendingPathComponent("launch-args.txt"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return given }
+        return given + text.split(whereSeparator: { $0 == " " || $0 == "\n" }).map(String.init)
+    }()
+}
+
 final class RunStats {
     let name: String; let scale: Double; let cells: Int
     var presented: [Double] = []; var drawn: [Double] = []; var gpu: [Double] = []; var cellsUsed: [Int] = []; let lock = NSLock()
@@ -16,7 +27,7 @@ final class RunStats {
         return Double(u.ru_utime.tv_sec + u.ru_stime.tv_sec) + Double(u.ru_utime.tv_usec + u.ru_stime.tv_usec) / 1e6
     }
     func summary(drawable: (Int, Int)) -> [String: Any] {
-        let got = lock.try(); let shown = presented.filter { $0 > 0 }.sorted(); let calls = drawn; let g = gpu.sorted(); let used = cellsUsed; if got { lock.unlock() }
+        let got = lock.try(); if !got { lock.lock() }; let shown = presented.filter { $0 > 0 }.sorted(); let calls = drawn; let g = gpu.sorted(); let used = cellsUsed; lock.unlock()
         // Frame times as the display reports them; if this system gives none, the times at which each frame was drawn (one per display refresh).
         let fromDisplay = shown.count > calls.count / 2; let p = fromDisplay ? shown : calls
         let wall = CACurrentMediaTime() - wallStart; let span = p.count > 1 ? p.last! - p.first! : 0
@@ -158,6 +169,39 @@ final class RulesHost {
     var error: String { jn_title_error().map { String(cString: $0) } ?? "unknown" }
 }
 
+/// A thread of its own that wakes every 5 ms. Its own longest gap tells a frozen app (the debugger or the system stopping every
+/// thread) from a busy drawing thread: when the drawing thread goes quiet but this thread keeps waking, something on the main
+/// thread outside draw(in:) held it, and `inDraw` says whether the hang was inside draw(in:) or between two calls.
+final class Watchdog {
+    static let shared = Watchdog()
+    private let lock = NSLock(); private var started = false
+    private var maxGap = 0.0, mainHang = 0.0, hangInDraw = false, lastBeat = 0.0, inDraw = false
+    func start() {
+        lock.lock(); let go = !started; started = true; lock.unlock()
+        guard go else { return }
+        let t = Thread { [unowned self] in
+            var last = CACurrentMediaTime()
+            while true {
+                usleep(5_000)
+                let now = CACurrentMediaTime()
+                self.lock.lock()
+                self.maxGap = max(self.maxGap, now - last)
+                if self.lastBeat > 0, now - self.lastBeat > self.mainHang { self.mainHang = now - self.lastBeat; self.hangInDraw = self.inDraw }
+                self.lock.unlock()
+                last = now
+            }
+        }
+        t.name = "hallow.watchdog"; t.qualityOfService = .userInteractive; t.start()
+    }
+    /// The main thread entering (true) or leaving (false) draw(in:).
+    func beat(inDraw d: Bool) { lock.lock(); lastBeat = CACurrentMediaTime(); inDraw = d; lock.unlock() }
+    /// Since the last call: this thread's longest gap, the longest time the main thread went without a beat, and where it was.
+    func take() -> (gapMs: Double, mainHangMs: Double, inDraw: Bool) {
+        lock.lock(); defer { lock.unlock() }
+        let r = (maxGap * 1000, mainHang * 1000, hangInDraw); maxGap = 0; mainHang = 0; return r
+    }
+}
+
 final class Game: NSObject, MTKViewDelegate, ObservableObject {
     @Published var hud = "loading"
     let device = MTLCreateSystemDefaultDevice()!
@@ -169,6 +213,70 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     private var enginePipeline: MTLRenderPipelineState?; private var engineTexture: MTLTexture?
     private var host: RulesHost?; private(set) var gameMode = false; var fire = false; var jump = false; private var lookDelta = SIMD2<Float>(0, 0)
     private var info: [String: Any] = [:]; private var runs: [[String: Any]] = []; private var heartbeat: Timer?; private var hudMark = CACurrentMediaTime(); private var stage = "launch"; private var lastSize = (0, 0); private var playScale: CGFloat = 1
+    private var proving: ProvingGround?; private var actors: ActorRenderer?; private var skins: SkinRenderer?
+    // the Witcher-profile open world (-ow)
+    private var openWorld: OpenWorld?; private var particles: ParticleRenderer?; private var sound: OWSound?
+    /// Development mode for the shared test world; does not select a GTA rules provider.
+    let manualWorldControls = LaunchArgs.all.contains("-interactive-ow") && LaunchArgs.all.contains("-ow")
+    /// Developer-only original-scene inspection. No title rules, population, save transport or Telegram execution.
+    let inspectingSurface = LaunchArgs.all.contains("-inspect-surface")
+    private var inspectionStats: RunStats?
+    private let inspectionRunID = UUID().uuidString
+    private var inspectionFinalStats: [String: Any]?
+    var playerControlledWorld: Bool { manualWorldControls || freePlay }
+    private var owHeldActions: UInt32 = 0, owPressedActions: UInt32 = 0
+    private var owPlayStart = 0.0
+    func worldAction(_ name: String, held: Bool) {
+        guard playerControlledWorld, !paused, !failed else { return }
+        let bit: UInt32
+        switch name { case "MELEE": bit = UInt32(OW_INPUT_MELEE); case "BOLT": bit = UInt32(OW_INPUT_BOLT)
+        case "PUSH": bit = UInt32(OW_INPUT_PUSH); case "BURN": bit = UInt32(OW_INPUT_BURN); default: return }
+        if held { owHeldActions |= bit; owPressedActions |= bit } else { owHeldActions &= ~bit }
+    }
+    func worldJump(_ held: Bool) {
+        guard freePlay, !paused, !failed else { return }
+        if held && !jump { freeJump = true }
+        jump = held
+    }
+    private func clearInput() { fire = false; jump = false; move = .zero; owHeldActions = 0; owPressedActions = 0; freeJump = false; freeSprint = false; padMoving = false }
+    /// -free: walk anywhere in a surface-light level (touch or a game controller), no route; day and night run a 15-minute cycle.
+    @Published private(set) var freePlay = false
+    private var freeStart = 0.0, freeVz: Float = 0, freeOnGround = false, freeSprint = false, freeJump = false, padMoving = false
+    private var freeSafe: SIMD3<Float>?; private var lastLocalSave = 0.0, lastTelegramSave = 0.0
+    private var freeLoading = false, freeSaving = false, freeSaveTelegram = false, freeSessionClosed = false
+    private var freeNeedsReload = false
+    private var freeSaveCallbacks: [(Bool) -> Void] = []
+    private var shadows: ContactShadows?; private var upscaler: Upscaler?
+    /// Lasting marks on the world from play (scorched ground where fire burned), kept in saves: place (x, y, ground z, radius), strength.
+    private var worldMarks: [(place: SIMD4<Float>, strength: Float)] = []
+    private var owStretches: [(name: String, from: Int, to: Int)] = []; private var owFootFrom = Int.max; private var owSeconds: [[String: Any]] = []
+    private var owModes: [(from: Int, to: Int, mode: Int32)] = []
+    /// One pass of the route (s). A soak run (-soak-minutes M) rides it again and again; the day, weather and stretches follow
+    /// each pass, while the people, rules and cache carry on.
+    private var owRouteSeconds = 0.0
+    private func owMode(_ pose: Int) -> Int32 { owModes.first { pose >= $0.from && pose < $0.to }?.mode ?? (pose >= owFootFrom ? 1 : 0) }
+    private var owLastSecond = 0.0; private var owLastEye: SIMD3<Float>?; private var owSpeed: Float = 0; private var owThin = 0; private var owFrames = 0
+    private var owMark: (shown: Int, late: Int, gpu: Double, gpuFrames: Int, cpu: Double, wall: Double, spawns: Int64, sounds: Int, fetchedBytes: Int) = (0, 0, 0, 0, 0, 0, 0, 0, 0)
+    /// The drawing thread's own time per frame (ms), the worst of each part over the last second: to find what makes a frame late
+    /// when the GPU is not the cause. gap: the longest time between two frames being started (the thread busy elsewhere).
+    private struct MainTimes { var total = 0.0, gap = 0.0, advance = 0.0, particles = 0.0, sound = 0.0, prefetch = 0.0, drawable = 0.0, encode = 0.0, commit = 0.0; var slow = 0 }
+    private var mainTimes = MainTimes(); private var lastDrawCall = 0.0
+    private static func ms(_ since: Double) -> Double { (CACurrentMediaTime() - since) * 1000 }
+    /// The game whose folder (NAME.stream) holds the rules, poses, extras, skins and actors: -game NAME, else the streamed pack's
+    /// name (-pack NAME-streamed), else the two test worlds. Any folder written by scene_bake.py stream plays this way.
+    static func owGameName(_ args: [String]) -> String {
+        if let i = args.firstIndex(of: "-game"), i + 1 < args.count { return args[i + 1] }
+        if let i = args.firstIndex(of: "-pack"), i + 1 < args.count, args[i + 1].hasSuffix("-streamed") {
+            let n = String(args[i + 1].dropLast(9)); if n != "sponza" { return n }
+        }
+        return args.contains("-brutal") ? "brutal" : "openworld"
+    }
+    private var owFolder: URL? {
+        let name = Game.owGameName(LaunchArgs.all) + ".stream"
+        if LaunchArgs.all.contains("-telegram") { return TelegramLink.shared.playFolder.appendingPathComponent(name) }
+        if let own = shipped?.appendingPathComponent("games/" + name), FileManager.default.fileExists(atPath: own.path) { return own }
+        return shipped?.appendingPathComponent(name)
+    }
     private var thingRenderer: ThingRenderer?; private var frameThings: [Thing] = []; private var rulesTime = 0.0; private var rulesEpoch = 0.0; private var rulesDone = 0
     private var pathRate = 20.0; private var benchThings = 0; private var benchModels: [String] = []
     private var preparing: String?; private var prepareNote = ""; private var prepareFailed: Set<String> = []; private var benchPrepared = false
@@ -185,7 +293,10 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     private var gameFiles: PakFiles?
     init(shipped: URL? = Bundle.main.url(forResource: "Data", withExtension: nil), content: URL? = nil, work: URL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0], saves: URL? = nil) {
         self.shipped = shipped; self.content = content ?? shipped; documents = work; self.saves = saves; super.init()
-        if saves != nil { NotificationCenter.default.addObserver(self, selector: #selector(leftForeground), name: UIApplication.willResignActiveNotification, object: nil) }
+        do { try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true) }
+        catch { failed = true; fail("Runtime work folder is not writable: \(error)") }
+        NotificationCenter.default.addObserver(self, selector: #selector(leftForeground), name: UIApplication.willResignActiveNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(enteredForeground), name: UIApplication.didBecomeActiveNotification, object: nil)
     }
     /// For checks from outside: frames drawn so far, the level the rules are in, whether this session began from a save, whether the rules are loaded.
     var progress: (frame: Int, level: String, fromSave: Bool, playing: Bool) { (frame, host?.level ?? "", host?.startedFromSave ?? false, gameMode && host != nil) }
@@ -200,29 +311,53 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     /// Start a named level from its beginning.
     func startLevel(_ name: String) { if host != nil, !paused, !failed { _ = jn_title_command("map \(name)") } }
     /// The app is leaving the screen: keep the progress.
-    @objc private func leftForeground() { if gameMode, !paused, !failed { _ = host?.save() } }
+    @objc private func leftForeground() {
+        clearInput()
+        if freePlay, !paused, !failed {
+            let task = UIApplication.shared.beginBackgroundTask(withName: "HALLOW world save")
+            saveFree(toTelegram: false) { _ in if task != .invalid { UIApplication.shared.endBackgroundTask(task) } }
+        }
+        if gameMode, !paused, !failed, saves != nil { _ = host?.save() }
+        if playerControlledWorld { view?.isPaused = true; sound?.pause() }
+    }
+    @objc private func enteredForeground() {
+        guard playerControlledWorld, !paused, !failed else { return }
+        clearInput(); openWorld?.resetClock(); sound?.resume(); lastTime = CACurrentMediaTime(); view?.isPaused = false
+    }
     /// Continue after Exit (HALLOW's library calls this when the player taps the game again).
     func resume() {
         guard paused, !failed else { return }
-        host?.revive(); paused = false; rulesEpoch = 0; lastTime = CACurrentMediaTime(); view?.isPaused = false
+        freeSessionClosed = false
+        if freeNeedsReload, freePlay { freeNeedsReload = false; startFree() }
+        clearInput(); openWorld?.resetClock(); host?.revive(); paused = false; rulesEpoch = 0; lastTime = CACurrentMediaTime(); view?.isPaused = false
     }
     /// The Telegram account changed: this session must not go on.
-    func stop() { failed = true; paused = true; view?.isPaused = true; hud = "this game session is closed" }
+    func stop() { clearInput(); sound?.stop(); failed = true; paused = true; view?.isPaused = true; hud = "this game session is closed" }
     private var dataFolder: URL? { shipped }
     /// Stop the rules side so its save files are complete, then hand control back (HALLOW syncs saves after this).
     func exit() {
+        if inspectingSurface { clearInput(); paused = true; view?.isPaused = true; inspectionFinalStats = inspectionStats?.summary(drawable: lastSize); writeStatus(); onExit?(); return }
+        freeNeedsReload = freeLoading
+        freeSessionClosed = true
+        clearInput(); sound?.stop()
         if saves != nil {
             if !paused, !failed { savedOnExit = host?.save() ?? false }
             paused = true; view?.isPaused = true; fire = false; jump = false; move = .zero
         } else {
-            gameMode = false; view?.isPaused = true
+            gameMode = false; paused = true; view?.isPaused = true
             if host != nil { host = nil; _ = jn_title_close() }
         }
-        onExit?()
+        if freeLoading || failed || !freePlay { onExit?(); return }
+        saveFree(toTelegram: true) { [self] saved in
+            // A failed disk write keeps the live world paused and its error
+            // visible. The player can retry Exit without losing this session.
+            if saved { onExit?() }
+        }
     }
 
     func attach(_ v: MTKView) {
         view = v; v.device = device; v.colorPixelFormat = .bgra8Unorm; v.depthStencilPixelFormat = .depth32Float; v.clearDepth = 1
+        guard !failed else { return }
         v.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1); v.preferredFramesPerSecond = 120
         v.contentScaleFactor = UIScreen.main.nativeScale; v.isMultipleTouchEnabled = true; v.delegate = self
         // Shown again after a visit to the library: the game is already set up, only the new view is connected.
@@ -230,15 +365,28 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         attached = true
         UIApplication.shared.isIdleTimerDisabled = true; UIDevice.current.isBatteryMonitoringEnabled = true
         heartbeat = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.beat() }
-        if CommandLine.arguments.contains("-bench") { for old in ["finished.json", "error.txt", "timeline.jsonl", "status.json"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(old)) } }
+        if LaunchArgs.all.contains("-bench") { for old in ["finished.json", "error.txt", "timeline.jsonl", "status.json"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(old)) } }
         let files = (try? FileManager.default.contentsOfDirectory(atPath: dataFolder?.path ?? "")) ?? []
         let made = ((try? FileManager.default.contentsOfDirectory(atPath: prepared.path)) ?? []).filter { $0.hasSuffix(".jsnw") && !files.contains($0) }      // levels prepared on this phone earlier
         available = (files + made).filter { $0.hasSuffix(".jsnw") }.map { String($0.dropLast(5)) }.sorted { ($0 == "bighall" ? 0 : 1, $0) < ($1 == "bighall" ? 0 : 1, $1) }
-        let args = CommandLine.arguments
+        available += files.filter { $0.hasSuffix(".stream") }.map { String($0.dropLast(7)) + "-streamed" }.sorted()     // levels split by regions.py (plan milestone 6)
+        let own = (try? FileManager.default.contentsOfDirectory(atPath: dataFolder?.appendingPathComponent("games").path ?? "")) ?? []
+        available += own.filter { $0.hasSuffix(".stream") }.map { String($0.dropLast(7)) + "-streamed" }.filter { !available.contains($0) }.sorted()   // games from scene_bake.py
+        let args = LaunchArgs.all
+        if inspectingSurface {
+            for name in ["inspection.json", "inspection.rgb"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(name)) }
+            mark("surface-inspection-loading")
+        }
+        if inspectingSurface, !Set(args).isDisjoint(with: ["-telegram", "-ow", "-pg", "-bench", "-hallow2"]) {
+            failed = true; fail("Surface inspection cannot run a title, test-world simulation or Telegram session."); writeStatus(); return
+        }
+        // -telegram: the level came down from Telegram before play (TelegramLink.preparePlay), whether or not the app carries a copy
+        if args.contains("-telegram"), let i = args.firstIndex(of: "-pack"), i + 1 < args.count, args[i + 1].hasSuffix("-streamed"), !available.contains(args[i + 1]) { available.append(args[i + 1]) }
         if let i = args.firstIndex(of: "-pack"), i + 1 < args.count, available.contains(args[i + 1]) { available = [args[i + 1]] + available.filter { $0 != args[i + 1] } }
         if args.contains("-only"), let first = available.first { available = [first] }          // benchmark just the scene named by -pack
         makeThings()
         guard let first = available.first else {
+            if inspectingSurface { failed = true; fail("Surface inspection input is missing."); writeStatus(); return }
             // Nothing prepared yet (the HALLOW case: only the game's files have arrived): God's Eye prepares the first level here, then the game starts.
             guard let c = content, FileManager.default.fileExists(atPath: c.appendingPathComponent("id1/pak0.pak").path) else { fail("no game files and no prepared scenes"); return }
             hud = "preparing the first level on this phone"; let device = self.device, folder = prepared
@@ -251,7 +399,58 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             }
             return
         }
-        if args.contains("-bench") {
+        if inspectingSurface {
+            guard load(first), let shipped = shipped, let renderer = renderer, let surface = renderer.surface,
+                  let poses = poses, let firstPose = poses.path.first,
+                  poses.captureWidth == 320, poses.captureHeight == 180,
+                  poses.poses.count > 0, poses.poses.count <= 6 else {
+                failed = true; fail("Surface inspection requires a prepared surface and one to six 320x180 check views."); writeStatus(); return
+            }
+            camera = poses.camera(firstPose); freeLoading = true
+            let eye = camera.eye, folder = documents, runID = inspectionRunID
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+              do {
+                guard surface.loadAll(around: eye, timeout: 30) else {
+                    throw PackError(description: "surface assets did not finish loading")
+                }
+                // Surface readiness is synchronized internally. Capture and
+                // renderer counters stay on their owning drawing thread.
+                DispatchQueue.main.async {
+                  guard let self = self, !self.paused, !self.failed else { return }
+                  do {
+                var images = Data()
+                for pose in poses.poses { images.append(contentsOf: try poses.capture(renderer, pose)) }
+                try images.write(to: folder.appendingPathComponent("inspection.rgb"), options: .atomic)
+                let receipt: [String: Any] = ["scope": "original-scene-inspection", "gameplay": false,
+                    "runID": runID, "far": ViewCamera.farPlane,
+                    "telegramDelivery": false, "titleRules": false, "width": 320, "height": 180,
+                    "views": poses.poses.count, "baseSHA256": SHA256.hash(data: try Data(contentsOf: shipped.appendingPathComponent(Game.owGameName(args) + ".stream/base.jsnw"))).map { String(format: "%02x", $0) }.joined(),
+                    "tiles": surface.loadedTileCount, "materials": surface.loadedMaterialCount,
+                    "uniqueTextures": surface.uniqueMaterialTextureCount, "assetErrors": surface.assetLoadErrors]
+                try JSONSerialization.data(withJSONObject: receipt, options: [.prettyPrinted, .sortedKeys]).write(to: folder.appendingPathComponent("inspection.json"), options: .atomic)
+                    self.freePlay = true; self.freeStart = CACurrentMediaTime(); self.freeLoading = false
+                    self.inspectionStats = RunStats(name: "surface inspection; no title simulation", scale: 1, cells: 0)
+                    self.stage = "surface-inspection"; self.hud = "SCENE INSPECTION ONLY: left thumb moves, right thumb looks. GTA rules are not running."
+                    self.writeStatus()
+                  } catch { self.freeLoading = false; self.failed = true; self.fail("Surface inspection: \(error)"); self.writeStatus() }
+                }
+              } catch { DispatchQueue.main.async {
+                    guard let self = self, !self.paused else { return }
+                    self.freeLoading = false; self.failed = true; self.fail("Surface inspection: \(error)"); self.writeStatus()
+              } }
+            }
+        } else if manualWorldControls {
+            guard load(first), let ow = openWorld else { fail("interactive world requires its prepared rules and actors"); return }
+            if renderer?.surface != nil {
+                guard let poses = poses, !poses.path.isEmpty else { fail("interactive surface requires a starting pose"); return }
+                startFree()
+            } else if eyeAboveFloor < 256 { camera.eye.z += 64 - eyeAboveFloor; eyeAboveFloor = 64 }
+            clearInput(); ow.resetClock(); owPlayStart = CACurrentMediaTime(); owLastSecond = owPlayStart
+            let s = ow.stats()
+            owMark = (shownTotal, lateTotal, gpuTotal, gpuFrames, RunStats.cpuSeconds(), owPlayStart, s.spawns, 0, pack?.regions?.fetchedBytes ?? 0)
+            stage = "interactive-shared-world"; hud = "Shared test world: left thumb moves, right thumb aims; buttons control actions"
+            NSLog("CELLS OW manual input ready pack=%@; shared test-world rules, not GTA gameplay", packName)
+        } else if args.contains("-bench") {
             if let i = args.firstIndex(of: "-minutes"), i + 1 < args.count, let m = Double(args[i + 1]) { sustainedMinutes = m }
             benchmarking = true; queue = args.contains("-prepare-only") ? [] : available; hud = "benchmark starting"
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.beginPack() }       // let the app finish launching first
@@ -264,8 +463,9 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         writeStatus(); guard benchmarking || finished else { return }
         // One line per second, kept even if a later stage fails: enough to compute frames per second and GPU share from outside.
         liveLock.lock(); let g = live.suffix(120); liveLock.unlock()
-        let line = String(format: "{\"t\":%.3f,\"frame\":%d,\"gpuMs\":%.4f,\"heat\":%d,\"pack\":\"%@\",\"step\":\"%@\",\"stage\":\"%@\"}\n", CACurrentMediaTime(), frame,
-                          g.isEmpty ? 0 : g.reduce(0, +) / Double(g.count) * 1000, ProcessInfo.processInfo.thermalState.rawValue, packName, stats?.name ?? "", stage)
+        let gpuMs: Double = g.isEmpty ? 0 : Double(g.reduce(0, +)) / Double(g.count) * 1000
+        let line = String(format: "{\"t\":%.3f,\"frame\":%lld,\"gpuMs\":%.4f,\"heat\":%lld,\"pack\":\"%@\",\"step\":\"%@\",\"stage\":\"%@\"}\n", Double(CACurrentMediaTime()), Int(frame),
+                          gpuMs, Int(ProcessInfo.processInfo.thermalState.rawValue), packName, stats?.name ?? "", stage)
         let url = documents.appendingPathComponent("timeline.jsonl")
         if let h = try? FileHandle(forWritingTo: url) { h.seekToEndOfFile(); h.write(line.data(using: .utf8)!); h.closeFile() } else { try? line.write(to: url, atomically: true, encoding: .utf8) }
     }
@@ -274,10 +474,19 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     private func mark(_ s: String) { stage = s; writeStatus() }
 
     private func writeStatus() {
-        guard benchmarking || finished || gameMode else { return }
-        let s: [String: Any] = ["frame": frame, "gameMode": gameMode, "level": host?.level ?? "", "eye": [camera.eye.x, camera.eye.y, camera.eye.z], "stage": stage, "runsSaved": runs.count, "drawable": [lastSize.0, lastSize.1], "appState": UIApplication.shared.applicationState.rawValue, "pack": packName, "step": stats?.name ?? "",
-                                "benchmarking": benchmarking, "finished": finished, "message": hud]
-        if let d = try? JSONSerialization.data(withJSONObject: s) { try? d.write(to: documents.appendingPathComponent("status.json")) }
+        guard benchmarking || finished || gameMode || manualWorldControls || inspectingSurface else { return }
+        var s: [String: Any] = ["frame": frame, "gameMode": gameMode, "level": host?.level ?? "", "eye": [camera.eye.x, camera.eye.y, camera.eye.z], "stage": stage, "runsSaved": runs.count, "drawable": [lastSize.0, lastSize.1], "appState": UIApplication.shared.applicationState.rawValue, "pack": packName, "step": stats?.name ?? "",
+                                "benchmarking": benchmarking, "finished": finished, "message": hud,
+                                "regions": pack?.regions.map { ["here": $0.regionsHere, "bytesHere": $0.bytesHere, "fetched": $0.fetched, "fetchedBytes": $0.fetchedBytes,
+                                                                "evicted": $0.evicted, "notYetHere": $0.notYetHere, "rejected": $0.rejected] } ?? [:]]
+        if inspectingSurface {
+            s["scope"] = "original-scene-inspection"; s["gameplay"] = false; s["titleRules"] = false; s["failed"] = failed; s["runID"] = inspectionRunID; s["paused"] = paused
+            if let surface = renderer?.surface { s["surface"] = ["tiles": surface.loadedTileCount, "materials": surface.loadedMaterialCount,
+                "uniqueTextures": surface.uniqueMaterialTextureCount, "assetErrors": surface.assetLoadErrors,
+                "tilesDrawn": surface.lastTiles, "trianglesDrawn": surface.lastTriangles, "framesMissingTiles": surface.framesMissingTiles] }
+            if let stats = inspectionStats { s["inspectionTiming"] = inspectionFinalStats ?? stats.summary(drawable: lastSize) }
+        }
+        if let d = try? JSONSerialization.data(withJSONObject: s) { try? d.write(to: documents.appendingPathComponent("status.json"), options: .atomic) }
     }
 
     private func fail(_ message: String) {
@@ -289,16 +498,145 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     @discardableResult private func load(_ name: String) -> Bool {
         do {
             let own = prepared.appendingPathComponent(name + ".jsnw"), came = dataFolder?.appendingPathComponent(name + ".jsnw")
-            let p = try Pack(url: came.map { FileManager.default.fileExists(atPath: $0.path) } == true ? came! : own); let q = dataFolder.flatMap { try? EvalPoses(url: $0.appendingPathComponent(name + "-poses.json")) }
+            let p: Pack
+            if name.hasSuffix("-streamed"), let data = dataFolder { p = try openStreamed(String(name.dropLast(9)), data: data) }
+            else { p = try Pack(url: came.map { FileManager.default.fileExists(atPath: $0.path) } == true ? came! : own) }
+            var q = dataFolder.flatMap { try? EvalPoses(url: $0.appendingPathComponent((name.hasSuffix("-streamed") ? String(name.dropLast(9)) : name) + "-poses.json")) }
+            if LaunchArgs.all.contains("-ow"), let f = owFolder { q = try? EvalPoses(url: f.appendingPathComponent("openworld-poses.json")) }
             let r = try CellRenderer(device: device, pack: p); r.boxSource = { [weak self] name in self?.gameFiles?.read(name).flatMap { GodsEye.boxData($0) } }; pack = p; poses = q; renderer = r; packName = name; camera = ViewCamera(eye: p.eye, yaw: 0, pitchUp: 0); view?.clearColor = p.background
+            if let sh = p.surfaceHeader, let store = p.regions { r.surface = try SurfaceWorld(device: device, header: sh, store: store) }
             var drop: Float = 0; while drop < 256, p.isOpen(p.eye - SIMD3(0, 0, drop + 2)) { drop += 2 }; eyeAboveFloor = drop < 256 ? drop : 46
+            if LaunchArgs.all.contains("-pg") { setupTestGame(p) } else { proving = nil }
+            if LaunchArgs.all.contains("-ow") { setupOpenWorld(p) }
             return true
         } catch { fail("scene \(name): \(error)"); return false }
     }
 
+    /// The test game (Experiments/ProvingGround): its rules run on the phone and its people, animals, cars and loose objects are drawn
+    /// live over the stored views. -pg turns it on; -civilians, -soldiers (per team), -animals, -cars, -props set the crowd.
+    private func setupTestGame(_ p: Pack) {
+        let args = LaunchArgs.all
+        func count(_ flag: String, _ fallback: Int) -> Int { if let i = args.firstIndex(of: flag), i + 1 < args.count, let v = Int(args[i + 1]) { return v }; return fallback }
+        do {
+            let g = try ProvingGround(pack: p, civilians: count("-civilians", 60), soldiersPerTeam: count("-soldiers", 8), animals: count("-animals", 15),
+                                      cars: count("-cars", 3), props: count("-props", 40), seed: 7)
+            if actors == nil, let url = dataFolder?.appendingPathComponent("actors.pga") { actors = try ActorRenderer(device: device, url: url) }
+            // skins: the moving things as baked pictures (God's Eye), unless -live asks for their meshes drawn live
+            if skins == nil, !args.contains("-live"), let url = dataFolder?.appendingPathComponent("skins.pgs"), FileManager.default.fileExists(atPath: url.path) {
+                let sk = try SkinRenderer(device: device, url: url); skins = sk
+                NSLog("CELLS TESTGAME skins loaded memoryMB=%.1f", Double(sk.memoryBytes) / 1_048_576)
+            }
+            proving = g; let s = g.stats()
+            NSLog("CELLS TESTGAME ready people=%d animals=%d cars=%d props=%d", s.humans, s.animals, s.cars, s.props)
+        } catch { proving = nil; NSLog("CELLS TESTGAME error %@", "\(error)"); fail("test game: \(error)") }
+    }
+
+    /// The Witcher-profile test: open-world rules, skins, particles and sound, all from the game's folder (Telegram when -telegram).
+    private func setupOpenWorld(_ p: Pack) {
+        guard let f = owFolder else { fail("open world: no folder"); return }
+        do {
+            let ow = try OpenWorld(pack: p, rules: f.appendingPathComponent("openworld.rules"), extras: f.appendingPathComponent("openworld-extras.json"))
+            let sk = try SkinRenderer(device: device, url: f.appendingPathComponent("skins.pgs")); sk.sunDirection = ow.toSun
+            let ar = try ActorRenderer(device: device, url: f.appendingPathComponent("actors.pga")); ar.sunDirection = ow.toSun
+            openWorld = ow; skins = sk; actors = ar; particles = try ParticleRenderer(device: device); sound = OWSound(); shadows = ContactShadows(device: device)
+            renderer?.lookahead = 5; ViewCamera.farPlane = 130_000
+            if let d = try? Data(contentsOf: f.appendingPathComponent("openworld-poses.json")), let j = try JSONSerialization.jsonObject(with: d) as? [String: Any], let list = j["stretches"] as? [[String: Any]] {
+                owStretches = list.map { (name: $0["name"] as? String ?? "", from: $0["from"] as? Int ?? 0, to: $0["to"] as? Int ?? 0) }
+                owFootFrom = owStretches.first { $0.name == "dismount" }?.to ?? Int.max
+                owModes = owStretches.map { (from: $0.from, to: $0.to, mode: Int32($0.name.hasPrefix("fly") ? 2 : ($0.name.contains("foot") || $0.name.contains("dialogue") || $0.name.contains("roam")) ? 1 : 0)) }
+            }
+            let s = ow.stats()
+            NSLog("CELLS OW ready active=%d villagers=%d guards=%d bandits=%d wolves=%d deer=%d carts=%d skinsMB=%.1f fires=%lld chimneys=%lld sound=%@ %@",
+                  s.active, s.villagers, s.guards, s.bandits, s.wolves, s.deer, s.carts, Double(sk.memoryBytes) / 1_048_576, Int64(ow.fires.count), Int64(ow.chimneys.count),
+                  (sound?.running ?? false) ? "on" : "off", sound?.error ?? "")
+        } catch { openWorld = nil; NSLog("CELLS OW error %@", "\(error)"); fail("open world: \(error)") }
+    }
+
+    /// One line a second of what the phone did (and every tenth second to the console), kept in Documents/ow-seconds.json.
+    private func owSecond(now: Double, t: Double, elapsed: Double) {
+        guard let ow = openWorld, let renderer = renderer else { return }
+        owLastSecond = now
+        liveLock.lock(); let shown = shownTotal, late = lateTotal, gpu = gpuTotal, gf = gpuFrames; let recent = liveShown.filter { $0 > now - 1.05 }; liveLock.unlock()
+        var worst = 0.0; if recent.count > 1 { for k in 1..<recent.count { worst = max(worst, recent[k] - recent[k - 1]) } }
+        let cpu = RunStats.cpuSeconds(); let st = ow.stats(); let atmo = Atmosphere.at(t)
+        let frames = shown - owMark.shown, lateN = late - owMark.late, gpuMs = gf > owMark.gpuFrames ? (gpu - owMark.gpu) / Double(gf - owMark.gpuFrames) * 1000 : 0
+        let cpuShare = (cpu - owMark.cpu) / max(now - owMark.wall, 0.001) / Double(ProcessInfo.processInfo.activeProcessorCount) * 100
+        if GPUProbe.on { NSLog("%@", "CELLS PROBE mode=\(GPUProbe.name) gpuMs=\(String(format: "%.2f", gpuMs)) frames=\(frames)" as NSString) }
+        let pose = Int(max(0, t) * 20); let stretch = playerControlledWorld ? "player-controlled" : owStretches.first { pose >= $0.from && pose < $0.to }?.name ?? "end"
+        let store = renderer.pack.regions; let tg = TelegramLink.shared; let fetchedBytes = store?.fetchedBytes ?? 0
+        let rec: [String: Any] = ["t": Int(t), "stretch": stretch, "fps": frames, "late": lateN, "worstMs": worst * 1000, "gpuMs": gpuMs, "gpuBusy": gpuMs * Double(frames) / 10, "cpu": cpuShare,
+                                  "heat": ProcessInfo.processInfo.thermalState.rawValue, "memMB": appMemoryMB(), "thinFrames": owThin, "hours": atmo.hours, "weather": atmo.weather,
+                                  "active": st.active, "villagers": st.villagers, "guards": st.guards, "bandits": st.bandits, "monsters": st.monsters, "wolves": st.wolves, "deer": st.deer, "dogs": st.dogs,
+                                  "carts": st.carts, "burning": st.burning, "newThisSecond": st.spawns - owMark.spawns, "swings": st.swings, "bolts": st.bolts, "igni": st.igni, "aard": st.aard, "kills": st.kills,
+                                  "rulesMs": st.meanStepMs, "rulesMaxMs": st.maxStepMs, "bossHealth": st.bossHealth, "bossAttacks": st.bossAttacks, "skins": skins?.lastDrawn ?? 0, "liveMeshes": actors?.lastDrawn ?? 0, "particles": particles?.lastDrawn ?? 0, "sounds": (sound?.played ?? 0) - owMark.sounds,
+                                  "regionsHere": store?.regionsHere ?? 0, "cacheMB": Double(store?.bytesHere ?? 0) / 1_048_576, "fetched": store?.fetched ?? 0, "fetchedMBThisSecond": Double(fetchedBytes - owMark.fetchedBytes) / 1_048_576,
+                                  "evicted": store?.evicted ?? 0, "notYetHere": store?.notYetHere ?? 0, "telegramDownloads": tg.downloads, "telegramWaitS": tg.downloadSeconds, "standInFrames": renderer.standInFrames]
+        let mt = mainTimes; mainTimes = MainTimes(); let batch = ow.takeBatchStats(); let wd = Watchdog.shared.take()
+        var rec2 = rec
+        let mainRec: [String: Any] = ["maxMs": mt.total, "gapMs": mt.gap, "framesOver6ms": mt.slow, "advance": mt.advance, "particles": mt.particles, "sound": mt.sound, "prefetch": mt.prefetch,
+                        "drawable": mt.drawable, "encode": mt.encode, "commit": mt.commit, "rulesBatchMaxMs": batch.maxMs, "rulesDroppedSteps": batch.dropped,
+                        "watchdogGapMs": wd.gapMs, "mainHangMs": wd.mainHangMs, "hangInDraw": wd.inDraw]
+        rec2["main"] = mainRec; rec2["elapsed"] = Int(elapsed); rec2["inputMode"] = playerControlledWorld ? "manual" : "recorded-benchmark"
+        owSeconds.append(rec2)
+        if Int(elapsed) % 10 == 0 || frames < 110 || worst > 0.05 || mt.gap > 50 || wd.mainHangMs > 50 {
+            if elapsed >= owRouteSeconds, owRouteSeconds > 0 { NSLog("CELLS OW elapsed=%lld pass=%lld battery=%.2f", Int64(elapsed), Int64(elapsed / owRouteSeconds) + 1, UIDevice.current.batteryLevel) }
+            NSLog("CELLS OW t=%lld %@ fps=%lld late=%lld worstMs=%.1f gpuMs=%.2f busy=%.0f%% cpu=%.0f%% heat=%lld memMB=%.0f thin=%lld | %02lld:%02lld %@ | active=%d new=%lld swings=%lld bolts=%lld igni=%lld aard=%lld kills=%lld burning=%d | skins=%lld live=%lld particles=%lld sounds=%lld | cacheMB=%.0f fetched=%lld evicted=%lld notYet=%lld tgWait=%.1f standIn=%lld",
+                  Int64(t), stretch, Int64(frames), Int64(lateN), worst * 1000, gpuMs, gpuMs * Double(frames) / 10, cpuShare, Int64(ProcessInfo.processInfo.thermalState.rawValue), appMemoryMB(), Int64(owThin),
+                  Int64(atmo.hours), Int64((atmo.hours - floor(atmo.hours)) * 60), atmo.weather, st.active, st.spawns - owMark.spawns, st.swings, st.bolts, st.igni, st.aard, st.kills, st.burning,
+                  Int64(skins?.lastDrawn ?? 0), Int64(actors?.lastDrawn ?? 0), Int64(particles?.lastDrawn ?? 0), Int64((sound?.played ?? 0) - owMark.sounds),
+                  Double(store?.bytesHere ?? 0) / 1_048_576, Int64(store?.fetched ?? 0), Int64(store?.evicted ?? 0), Int64(store?.notYetHere ?? 0), tg.downloadSeconds, Int64(renderer.standInFrames))
+            NSLog("CELLS OW t=%lld main maxMs=%.1f gapMs=%.1f over6ms=%lld | advance=%.2f particles=%.2f sound=%.2f prefetch=%.2f drawable=%.2f encode=%.2f commit=%.2f | rulesBatchMaxMs=%.2f droppedSteps=%lld | watchdogGapMs=%.1f mainHangMs=%.1f hangIn=%@",
+                  Int64(t), mt.total, mt.gap, Int64(mt.slow), mt.advance, mt.particles, mt.sound, mt.prefetch, mt.drawable, mt.encode, mt.commit, batch.maxMs, Int64(batch.dropped),
+                  wd.gapMs, wd.mainHangMs, (wd.inDraw ? "draw" : "between-frames") as NSString)
+            if let sf = renderer.surface {
+                NSLog("CELLS SURFACE t=%lld tilesLoaded=%lld tilesDrawn=%lld triangles=%lld framesMissingTiles=%lld tileErrors=%lld drawn=%lldx%lld metalfx=%@ free=%@ eye=%.0f,%.0f,%.0f",
+                      Int64(t), Int64(sf.loadedTileCount), Int64(sf.lastTiles), Int64(sf.lastTriangles), Int64(sf.framesMissingTiles), Int64(sf.tileLoadErrors),
+                      Int64(lastSize.0), Int64(lastSize.1), ((upscaler?.active ?? false) ? "on" : "off") as NSString, (freePlay ? "yes" : "no") as NSString, camera.eye.x, camera.eye.y, camera.eye.z)
+            }
+        }
+        if Int(elapsed) % 10 == 0 { let snapshot = owSeconds, url = documents.appendingPathComponent("ow-seconds.json")      // written off the main thread
+            DispatchQueue.global(qos: .utility).async { if let d = try? JSONSerialization.data(withJSONObject: snapshot, options: []) { try? d.write(to: url) } } }
+        owMark = (shown, late, gpu, gf, cpu, now, st.spawns, sound?.played ?? 0, fetchedBytes); owThin = 0; owFrames = 0
+    }
+
+    /// Plan milestone 6 on the phone: a level split into base.jsnw + region files (regions.py). The regions are copied from the
+    /// app's own folder at a set link speed (-link MB/s, default 8), standing in for the Telegram download, into a cache of at
+    /// most -cache-mb (default 1024). -cold empties the cache first, as on the first day.
+    private func openStreamed(_ base: String, data: URL) throws -> Pack {
+        let args = LaunchArgs.all, fromTelegram = args.contains("-telegram")
+        // -telegram: the base file came down before play (TelegramLink.preparePlay) and every region comes from Telegram while playing
+        let own = data.appendingPathComponent("games/" + base + ".stream")       // a game from scene_bake.py, shipped in Data/games
+        let source = fromTelegram ? TelegramLink.shared.playFolder.appendingPathComponent(base + ".stream")
+                                  : FileManager.default.fileExists(atPath: own.path) ? own : data.appendingPathComponent(base + ".stream")
+        let cache = documents.appendingPathComponent("streamed/" + base)
+        func number(_ flag: String, _ fallback: Double) -> Double { if let i = args.firstIndex(of: flag), i + 1 < args.count, let v = Double(args[i + 1]) { return v }; return fallback }
+        if args.contains("-cold") { try? FileManager.default.removeItem(at: cache) }
+        let p = try Pack(url: source.appendingPathComponent("base.jsnw"), regionCache: cache)
+        guard let store = p.regions else { throw PackError(description: "\(base).stream/base.jsnw is not a streamed level") }
+        let link = number("-link", 8) * 1_048_576; store.budget = Int(number("-cache-mb", 1024) * 1_048_576)
+        if args.contains("-ow") { store.parallel = args.contains("brutal-streamed") || args.contains("-game") ? 6 : 3 }
+        if fromTelegram {
+            store.fetch = { name, file, done in
+                // straight into the cache, and TDLib's own copy deleted: the game takes the phone's storage once
+                TelegramLink.shared.fetchInto(name: base + ".stream/regions/" + name + ".jsnr", dest: file) { ok in done(ok) }
+            }
+            return p
+        }
+        store.fetch = { name, file, done in
+            DispatchQueue.global(qos: .utility).async {
+                do {
+                    let d = try Data(contentsOf: source.appendingPathComponent("regions/" + name + ".jsnr"))
+                    Thread.sleep(forTimeInterval: Double(d.count) / link)
+                    try d.write(to: file, options: .atomic); done(true)
+                } catch { done(false) }
+            }
+        }
+        return p
+    }
+
     /// Double-tap: switch between the real game and free walking through the other scenes.
     func nextScene() {
-        guard !benchmarking, !available.isEmpty else { return }
+        guard !benchmarking, !freePlay, !manualWorldControls, !available.isEmpty else { return }
         if gameMode { gameMode = false; renderer?.lights = []; renderer?.moverPlaces = nil; renderer?.boxes = []; frameThings = []; playScale = 0.7; if load(available[0]) { hud = "scene \(packName): free walk" }; return }
         let i = (available.firstIndex(of: packName) ?? -1) + 1
         if i >= available.count { startGame(); if gameMode { return } }
@@ -327,6 +665,8 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     /// The renderer for moving things (gun, monsters, flames), read from the game's own files.
     private func makeThings() {
         guard thingRenderer == nil, let data = content else { return }
+        // the open-world tests carry no Quake files (id1/pak0.pak); their moving things come from the game's own folder
+        guard FileManager.default.fileExists(atPath: data.appendingPathComponent("id1/pak0.pak").path) else { NSLog("CELLS no id1/pak0.pak here: the Quake test's moving things are off"); return }
         do {
             let files = try PakFiles(urls: ["pak0.pak", "pak1.pak"].map { data.appendingPathComponent("id1/" + $0) }); gameFiles = files
             let t = try ThingRenderer(device: device, files: files, normals: modelDirections); thingRenderer = t
@@ -414,6 +754,18 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         info = ["pack": name, "device": machine(), "system": UIDevice.current.systemVersion, "nativePixels": [Int(native.width), Int(native.height)],
                 "maximumFramesPerSecond": UIScreen.main.maximumFramesPerSecond, "lowPowerMode": ProcessInfo.processInfo.isLowPowerModeEnabled,
                 "batteryStart": UIDevice.current.batteryLevel, "cellsInPackage": renderer.pack.cells.count, "triangles": renderer.pack.triangles]
+        if openWorld != nil {                                 // the Witcher-profile ride: one judged run along the whole route, cold
+            runs = []; v.contentScaleFactor = UIScreen.main.nativeScale
+            NSLog("CELLS PHONE device=%@ system=%@ lowPowerMode=%@ maxFPS=%lld battery=%.2f heat=%lld", machine(), UIDevice.current.systemVersion, ProcessInfo.processInfo.isLowPowerModeEnabled ? "on" : "off",
+                  UIScreen.main.maximumFramesPerSecond, UIDevice.current.batteryLevel, ProcessInfo.processInfo.thermalState.rawValue)
+            owRouteSeconds = Double(poses.path.count - 1) / 20
+            if LaunchArgs.all.contains("-free") { startFree(); return }
+            var soak = 0.0; if let i = LaunchArgs.all.firstIndex(of: "-soak-minutes"), i + 1 < LaunchArgs.all.count, let m = Double(LaunchArgs.all[i + 1]) { soak = m * 60 }
+            steps = [BenchStep(name: soak > 0 ? "witcher-profile soak" : "witcher-profile ride", seconds: soak > 0 ? soak : owRouteSeconds, scale: 1, cells: 6)]
+            if soak > 0 { NSLog("CELLS OW soak minutes=%.0f route=%.1f s passes=%.1f", soak / 60, owRouteSeconds, soak / owRouteSeconds) }
+            owMark = (shownTotal, lateTotal, gpuTotal, gpuFrames, RunStats.cpuSeconds(), CACurrentMediaTime(), 0, 0, 0)
+            save(); nextStep(); owLastSecond = CACurrentMediaTime(); return
+        }
         mark("check-views"); let t0 = CACurrentMediaTime(); var capture = Data()
         do {
             for p in poses.poses { capture.append(contentsOf: try poses.capture(renderer, p)) }
@@ -433,18 +785,111 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             t.sort(); if !t.isEmpty { off[label + "MsMean"] = t.reduce(0, +) / Double(t.count) * 1000; off[label + "MsP95"] = t[t.count * 95 / 100] * 1000 }
         }
         info["offscreenGpu"] = off
+        NSLog("CELLS PHONE device=%@ system=%@ lowPowerMode=%@ maxFPS=%lld battery=%.2f heat=%lld", machine(), UIDevice.current.systemVersion, ProcessInfo.processInfo.isLowPowerModeEnabled ? "on" : "off",
+              UIScreen.main.maximumFramesPerSecond, UIDevice.current.batteryLevel, ProcessInfo.processInfo.thermalState.rawValue)
+        NSLog("CELLS OFFSCREEN pack=%@ %@", name, off.keys.sorted().map { String(format: "%@=%.3f", $0, (off[$0] as? Double) ?? 0) }.joined(separator: " "))
         steps = [BenchStep(name: "warm-up (not judged)", seconds: 15, scale: 1, cells: 6), BenchStep(name: "native-6cells", seconds: 20, scale: 1, cells: 6), BenchStep(name: "half-6cells", seconds: 20, scale: 0.5, cells: 6),
                  BenchStep(name: "native-fast-4x", seconds: 20, scale: 1, cells: 6, pathRate: 80)]
-        let stress = thingRenderer != nil && !benchModels.isEmpty
+        let stress = thingRenderer != nil && !benchModels.isEmpty && !LaunchArgs.all.contains("-pg")     // the test game brings its own moving things
         if stress { steps += [BenchStep(name: "native-300things", seconds: 20, scale: 1, cells: 6, things: 300), BenchStep(name: "half-300things", seconds: 20, scale: 0.5, cells: 6, things: 300)] }
         steps.append(BenchStep(name: "native-6cells-again", seconds: 20, scale: 1, cells: 6))
-        if done.isEmpty && sustainedMinutes > 0 { steps.append(BenchStep(name: stress ? "sustained-native-6cells-300things" : "sustained-native-6cells", seconds: sustainedMinutes * 60, scale: 1, cells: 6, things: stress ? 300 : 0)) }
+        // -sustain-half: the long run at half resolution per side, the setting the 20% target is measured at
+        let half = LaunchArgs.all.contains("-sustain-half"), label = half ? "half" : "native"
+        if done.isEmpty && sustainedMinutes > 0 { steps.append(BenchStep(name: stress ? "sustained-\(label)-6cells-300things" : "sustained-\(label)-6cells", seconds: sustainedMinutes * 60, scale: half ? 0.5 : 1, cells: 6, things: stress ? 300 : 0)) }
         save(); nextStep()
+    }
+
+    /// Free play: from the route's start (or the newest save, on this phone or in Telegram), walking anywhere the level's
+    /// tiles have arrived. The judged ride is not run.
+    private func startFree() {
+        guard let poses = poses, let first = poses.path.first else { return }
+        stats = nil; following = false; freePlay = true; freeStart = CACurrentMediaTime(); camera = poses.camera(first); camera.pitchUp = 0
+        freeLoading = true; freeSessionClosed = false
+        owMark = (shownTotal, lateTotal, gpuTotal, gpuFrames, RunStats.cpuSeconds(), CACurrentMediaTime(), 0, 0, 0); owLastSecond = CACurrentMediaTime()
+        renderer?.surface?.loadAll(around: camera.eye, timeout: 15)
+        let game = Game.owGameName(LaunchArgs.all)
+        SaveStore.newest(game) { [weak self] result in
+            guard let self = self else { return }
+            guard !self.freeSessionClosed, !self.failed else { self.freeLoading = false; return }
+            switch result {
+            case .failure(let error): self.freeLoading = false; self.fail("Save restore: \(error)")
+            case .success(nil): self.freeLoading = false; self.freeStart = CACurrentMediaTime(); self.openWorld?.resetClock()
+            case .success(.some(let s)):
+                let finish: (Result<Void, PackError>) -> Void = { [self] restored in
+                    self.freeLoading = false
+                    guard !self.freeSessionClosed, !self.failed else { return }
+                    if case .failure(let error) = restored { self.fail("World restore: \(error)"); return }
+                    self.camera.eye = SIMD3(s.eye[0], s.eye[1], s.eye[2]); self.camera.yaw = s.yaw; self.camera.pitchUp = s.pitch
+                    self.freeStart = CACurrentMediaTime() - s.playSeconds * 3; self.freeVz = s.verticalVelocity ?? 0; self.freeOnGround = s.onGround ?? false
+                    self.freeSafe = s.safeEye.map { SIMD3($0[0], $0[1], $0[2]) }; self.clearInput()
+                    self.worldMarks = (s.marks ?? []).map { (place: SIMD4($0[0], $0[1], $0[2], $0[3]), strength: $0[4]) }
+                    self.renderer?.surface?.loadAll(around: self.camera.eye, timeout: 15); self.openWorld?.resetClock()
+                    NSLog("CELLS FREE save restored game=%@ state=%@ playSeconds=%.0f", game, s.worldState == nil ? "legacy camera only" : "shared-world checkpoint", s.playSeconds)
+                }
+                if let data = s.worldState {
+                    guard let ow = self.openWorld else { finish(.failure(PackError(description: "save requires missing world runtime"))); return }
+                    ow.restoreCheckpoint(data, completion: finish)
+                } else { finish(.success(())) }
+            }
+        }
+        NSLog("CELLS FREE start game=%@ surface=%@ tiles=%lld controller=%@", game, (renderer?.surface != nil ? "yes" : "no") as NSString, Int64(renderer?.surface?.loadedTileCount ?? 0), (GamePad.poll() != nil ? "yes" : "no") as NSString)
+    }
+
+    private func saveFree(toTelegram: Bool, completion: @escaping (Bool) -> Void = { _ in }) {
+        guard freePlay, !inspectingSurface, !freeLoading, !failed else { completion(false); return }
+        freeSaveCallbacks.append(completion); freeSaveTelegram = freeSaveTelegram || toTelegram
+        guard !freeSaving else { return } // Exit joins an autosave already at its frozen state boundary
+        freeSaving = true; let began = CACurrentMediaTime()
+        var s = SaveGame(game: Game.owGameName(LaunchArgs.all), eye: [camera.eye.x, camera.eye.y, camera.eye.z], yaw: camera.yaw, pitch: camera.pitchUp,
+                         playSeconds: (CACurrentMediaTime() - freeStart) / 3, savedAt: Date().timeIntervalSince1970,
+                         marks: worldMarks.map { [$0.place.x, $0.place.y, $0.place.z, $0.place.w, $0.strength] },
+                         verticalVelocity: freeVz, onGround: freeOnGround, safeEye: freeSafe.map { [$0.x, $0.y, $0.z] })
+        let finish: (Result<Data?, PackError>) -> Void = { [self] result in
+            var saved = false
+            do {
+                guard !failed else { throw PackError(description: "save cancelled: game/account session closed") }
+                if let data = try result.get() { s.revision = 1; s.worldState = data; s.worldSHA256 = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined() }
+                try SaveStore.write(s, toTelegram: freeSaveTelegram && TelegramLink.shared.step == .ready)
+                saved = true
+                NSLog("CELLS FREE save local confirmed game=%@ worldBytes=%lld", s.game, Int64(s.worldState?.count ?? 0))
+            } catch { hud = "Save failed: \(error)"; NSLog("CELLS FREE save failed %@", "\(error)") }
+            freeStart += CACurrentMediaTime() - began; freeSaving = false; freeSaveTelegram = false
+            let callbacks = freeSaveCallbacks; freeSaveCallbacks = []; callbacks.forEach { $0(saved) }
+        }
+        if let ow = openWorld { ow.checkpoint { finish($0.map { Optional($0) }) } }
+        else { finish(.success(nil)) }
+    }
+
+    /// Walking in a surface-light level: the level's own triangles stop the player (knee, waist and chest height), floors carry
+    /// them (steps up to 0.45 m), gravity and jumps; nothing moves until the tiles around the player have arrived.
+    private func freeWalk(_ dt: Float) {
+        guard let s = renderer?.surface else { walk(dt); return }
+        let eyeH: Float = 64; var feet = camera.eye - SIMD3(0, 0, eyeH)
+        guard s.ready(at: feet) else { freeVz = 0; return }
+        let f = SIMD3<Float>(cos(camera.yaw), sin(camera.yaw), 0), r = SIMD3<Float>(sin(camera.yaw), -cos(camera.yaw), 0)
+        let stick = simd_length(move) > 1 ? simd_normalize(move) : move
+        let speed: Float = (freeSprint ? 7.0 : 4.2) * 39.37 * dt; let want = (f * stick.y + r * stick.x) * speed
+        func clear(_ from: SIMD3<Float>, _ delta: SIMD3<Float>) -> Bool {
+            let l = simd_length(delta); if l < 0.001 { return true }; let d = delta / l
+            for h: Float in [22, 40, 58] where s.cast(from + SIMD3(0, 0, h), d, maxT: l + 14) != nil { return false }
+            return true
+        }
+        for c in [want, SIMD3(want.x, 0, 0), SIMD3(0, want.y, 0)] where simd_length(c) > 0.001 && clear(feet, c) {
+            let next = feet + c
+            if s.cast(next + SIMD3(0, 0, 18), SIMD3(0, 0, -1), maxT: 4000) == nil { continue }      // nothing below: the level's edge
+            feet.x = next.x; feet.y = next.y; break
+        }
+        let probe = feet + SIMD3(0, 0, 18); let floor = s.cast(probe, SIMD3(0, 0, -1), maxT: 4000).map { probe.z - $0 }
+        if freeJump, freeOnGround { freeVz = 170; freeOnGround = false }; freeJump = false
+        freeVz = max(freeVz - 386 * dt, -2000); feet.z += freeVz * dt
+        if let fz = floor, feet.z <= fz { feet.z = fz; freeVz = 0; freeOnGround = true; freeSafe = feet } else { freeOnGround = false }
+        if floor == nil, freeVz < -1500, let safe = freeSafe { feet = safe; freeVz = 0 }           // fell out of the level: back to the last floor
+        camera.eye = feet + SIMD3(0, 0, eyeH)
     }
 
     private func nextStep() {
         mark("step-end")
-        if let s = stats, view != nil { var r = s.summary(drawable: lastSize); r["things"] = benchThings; r["thingsDrawn"] = benchThings > 0 ? thingRenderer?.lastDrawn ?? 0 : 0; r["thingTriangles"] = benchThings > 0 ? thingRenderer?.lastTriangles ?? 0 : 0; r["pathPosesPerSecond"] = pathRate; mark("summary-made"); runs.append(r); info["batteryEnd"] = UIDevice.current.batteryLevel; save(); mark("run-saved") }
+        if let s = stats, view != nil { var r = s.summary(drawable: lastSize); r["things"] = benchThings; r["thingsDrawn"] = benchThings > 0 ? thingRenderer?.lastDrawn ?? 0 : 0; r["thingTriangles"] = benchThings > 0 ? thingRenderer?.lastTriangles ?? 0 : 0; r["pathPosesPerSecond"] = pathRate; mark("summary-made"); runs.append(r); info["batteryEnd"] = UIDevice.current.batteryLevel; save(); mark("run-saved"); reportRun(r) }
         guard !steps.isEmpty, let v = view else { stats = nil; following = false; benchThings = 0; pathRate = 20; done.append(queue.removeFirst()); beginPack(); return }
         let step = steps.removeFirst(); v.contentScaleFactor = UIScreen.main.nativeScale * CGFloat(step.scale); renderer?.cellCount = step.cells; benchThings = step.things; pathRate = step.pathRate
         stats = RunStats(name: step.name, scale: step.scale, cells: step.cells); following = true; pathStart = CACurrentMediaTime(); stepEnd = pathStart + step.seconds
@@ -452,7 +897,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     }
 
     private func finish() {
-        if benchmarking, !benchPrepared, let data = dataFolder {
+        if benchmarking, !benchPrepared, !LaunchArgs.all.contains("-skip-prepare"), let data = dataFolder {
             benchPrepared = true; stats = nil; following = false; benchThings = 0; frameThings = []; hud = "benchmark: preparing two levels on this phone"; mark("prepare-on-phone")
             let device = self.device, documents = self.documents, folder = documents.appendingPathComponent("packages-bench")
             DispatchQueue.global(qos: .userInitiated).async { [weak self] in
@@ -472,10 +917,47 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             }
             return
         }
+        let goesOn = openWorld != nil && renderer?.surface != nil && !freePlay          // free play follows the ride: sound stays on
+        if !goesOn { sound?.stop() }
         benchmarking = false; finished = true; stats = nil; following = false; benchThings = 0; pathRate = 20; frameThings = []; view?.contentScaleFactor = UIScreen.main.nativeScale; renderer?.cellCount = 6
         let summary: [String: Any] = ["finished": true, "packs": done, "errors": (try? String(contentsOf: documents.appendingPathComponent("error.txt"))) ?? ""]
         if let d = try? JSONSerialization.data(withJSONObject: summary, options: [.prettyPrinted, .sortedKeys]) { try? d.write(to: documents.appendingPathComponent("finished.json")) }
-        hud = "benchmark finished"; print("CELLS FINISHED \(done)")
+        hud = "benchmark finished"; NSLog("CELLS FINISHED packs=%@ errors=%@", done.joined(separator: ","), ((summary["errors"] as? String) ?? "").replacingOccurrences(of: "\n", with: " | "))
+        // a surface-light open world goes on as free play after its judged ride: walk anywhere from where the ride ended
+        if goesOn {
+            freePlay = true; freeStart = CACurrentMediaTime(); camera.pitchUp = 0; owLastSecond = CACurrentMediaTime()
+            owMark = (shownTotal, lateTotal, gpuTotal, gpuFrames, RunStats.cpuSeconds(), CACurrentMediaTime(), 0, 0, 0)
+            hud = "free play: left thumb or stick moves, right thumb or stick looks"; NSLog("CELLS FREE start after the ride game=%@", Game.owGameName(LaunchArgs.all))
+        }
+    }
+
+    /// The numbers that decide the plan's targets, on one line (NSLog reaches the Xcode console and the run's log).
+    private func reportRun(_ r: [String: Any]) {
+        func d(_ k: String) -> Double { (r[k] as? Double) ?? Double((r[k] as? Int) ?? 0) }
+        var line = String(format: "CELLS RUN pack=%@ step=%@ fps=%.1f late=%.2f%% worstMs=%.1f gpuMs=%.3f p95=%.3f max=%.2f gpuBusy=%.1f%% cpu=%.1f%% cells=%.1f heat=%lld>%lld",
+                          packName, (r["name"] as? String) ?? "", d("framesPerSecond"), d("lateShare") * 100, d("worstIntervalMs"), d("gpuMsMean"), d("gpuMsP95"), d("gpuMsMax"),
+                          d("gpuBusyShare") * 100, d("cpuShareOfAllCores") * 100, d("meanCellsUsed"), (r["thermalStart"] as? Int) ?? -1, (r["thermalEnd"] as? Int) ?? -1)
+        if let g = pack?.regions { line += String(format: " regionsHere=%lld MB=%.1f fetched=%lld fetchedMB=%.1f evicted=%lld notYetHere=%lld rejected=%lld", g.regionsHere, Double(g.bytesHere) / 1_048_576, g.fetched, Double(g.fetchedBytes) / 1_048_576, g.evicted, g.notYetHere, g.rejected) }
+        if LaunchArgs.all.contains("-telegram") {
+            let t = TelegramLink.shared
+            line += String(format: " telegram downloads=%lld MB=%.1f secondsWaiting=%.1f speedLimitNotices=%lld standInFrames=%lld", Int64(t.downloads), Double(t.downloadBytes) / 1_048_576, t.downloadSeconds,
+                           Int64(t.speedLimitNotices), Int64(renderer?.standInFrames ?? 0))
+        }
+        if let ow = openWorld {
+            let s = ow.stats()
+            line += String(format: " openworld spawns=%lld swings=%lld meleeHits=%lld clashes=%lld bolts=%lld igni=%lld aard=%lld kills=%lld playerHits=%lld rulesMs=%.3f rulesMaxMs=%.2f memMB=%.0f sounds=%lld bossHealth=%.0f bossAttacks=%d brutal=%@",
+                           s.spawns, s.swings, s.meleeHits, s.clashes, s.bolts, s.igni, s.aard, s.kills, s.playerHits, s.meanStepMs, s.maxStepMs, appMemoryMB(), Int64(sound?.played ?? 0),
+                           Double(s.bossHealth), s.bossAttacks, ow.brutal ? "yes" : "no")
+            if let d = try? JSONSerialization.data(withJSONObject: owSeconds, options: []) { try? d.write(to: documents.appendingPathComponent("ow-seconds.json")) }
+        }
+        if let pg = proving {
+            let s = pg.stats()
+            line += String(format: " testgame people=%d alive=%d animals=%d cars=%d props=%d shots=%lld hits=%lld kills=%lld carHits=%lld rulesMs=%.3f rulesMaxMs=%.2f actorsDrawn=%lld actorTriangles=%lld",
+                           s.humans, s.alive, s.animals, s.cars, s.props, s.shots, s.hits, s.kills, s.carHits, s.meanStepMs, s.maxStepMs,
+                           (actors?.lastDrawn ?? 0) + (skins?.lastDrawn ?? 0), (actors?.lastTriangles ?? 0) + (skins?.lastTriangles ?? 0))
+            line += skins != nil ? " drawnAs=skins" : " drawnAs=live-meshes"
+        }
+        NSLog("%@", line)
     }
 
     private func save() {
@@ -529,19 +1011,104 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
 
     func draw(in view: MTKView) {
+        guard !paused, !failed else { return }
         let now = CACurrentMediaTime(); let dt = Float(min(now - lastTime, 0.05)); lastTime = now; frame += 1
+        if frame == 1 { Watchdog.shared.start() }
+        Watchdog.shared.beat(inDraw: true); defer { Watchdog.shared.beat(inDraw: false) }
+        // Keep the displayed frame while state is transferred. Movement,
+        // simulation steps and autosave wait for the restore/save boundary.
+        if freeLoading || freeSaving { return }
+        if lastDrawCall > 0 { mainTimes.gap = max(mainTimes.gap, (now - lastDrawCall) * 1000) }; lastDrawCall = now
         if stats != nil, now >= stepEnd { nextStep() }
         guard let renderer = renderer else { return }
+        if let surface = renderer.surface, surface.assetLoadErrors > 0 {
+            failed = true; clearInput(); view.isPaused = true; sound?.stop()
+            fail("Prepared scene: a surface tile or texture could not be loaded. Reopen after restoring the package assets."); return
+        }
         if !benchmarking, abs(view.contentScaleFactor - UIScreen.main.nativeScale * playScale) > 0.01 { view.contentScaleFactor = UIScreen.main.nativeScale * playScale }
-        if following { followPath(now) } else if gameMode { stepGame(now) } else { frameThings = []; walk(dt) }
+        if let pad = GamePad.poll() {                         // a game controller: left stick moves, right stick looks
+            if simd_length(pad.move) > 0 { move = pad.move; padMoving = true } else if padMoving { move = .zero; padMoving = false }
+            if simd_length(pad.look) > 0 { look(dx: pad.look.x * 900 * dt, dy: -pad.look.y * 600 * dt) }
+            freeSprint = pad.sprint; if pad.jump { freeJump = true }
+        }
+        if following { followPath(now) } else if gameMode { stepGame(now) } else if freePlay { freeWalk(dt) } else { frameThings = []; walk(dt) }
+        if freePlay, now - lastLocalSave > 15 { lastLocalSave = now; let tg = now - lastTelegramSave > 300; if tg { lastTelegramSave = now }; saveFree(toTelegram: tg) }
         if let tr = thingRenderer, !frameThings.isEmpty {
             tr.tintMul = renderer.tintMul; tr.tintAdd = renderer.tintAdd; let list = frameThings, clock = rulesTime
             renderer.overlay = { enc, vp, format in tr.encode(enc, vp: vp, things: list, time: clock, format: format) }
         } else { renderer.overlay = nil }
+        if let pg = proving, let ar = actors {
+            pg.advance(now: now, eye: camera.eye, yawDegrees: camera.yaw * 180 / .pi, pitchDegrees: -camera.pitchUp * 180 / .pi, firing: now.truncatingRemainder(dividingBy: 4) < 0.6)
+            let before = renderer.overlay, list = pg.draws, eye = camera.eye, forward = camera.forward
+            if let sk = skins {
+                let effects = list.filter { $0.kind == Int32(PG_TRACER) || $0.kind == Int32(PG_IMPACT) }
+                renderer.overlay = { enc, vp, format in
+                    before?(enc, vp, format)
+                    sk.encode(enc, vp: vp, eye: eye, forward: forward, draws: list, format: format, light: pg.light)
+                    ar.encode(enc, vp: vp, eye: eye, forward: forward, draws: effects, format: format, light: pg.light)
+                }
+            } else {
+                renderer.overlay = { enc, vp, format in before?(enc, vp, format); ar.encode(enc, vp: vp, eye: eye, forward: forward, draws: list, format: format, light: pg.light) }
+            }
+        }
+        if let ow = openWorld {
+            if let error = ow.inputError { clearInput(); failed = true; view.isPaused = true; sound?.stop(); fail("world input rejected: \(error)"); return }
+            let tAll = freePlay ? (now - freeStart) / 3 : manualWorldControls ? max(0, now - owPlayStart) : following ? now - pathStart : 0
+            let cycle = freePlay ? 303.0 : owRouteSeconds          // free play: the whole day, night and storm (Atmosphere.at runs 0-303 s)
+            let t = cycle > 0 ? tAll.truncatingRemainder(dividingBy: cycle) : tAll
+            let atmo = Atmosphere.at(t); let eye = camera.eye
+            if let l = owLastEye, dt > 0 { owSpeed = owSpeed * 0.9 + simd_length(SIMD2(eye.x - l.x, eye.y - l.y)) / dt * 0.1 }; owLastEye = eye
+            let mode: Int32 = (manualWorldControls || freePlay) ? 1 : owMode(Int(max(0, t) * 20))
+            let a0 = CACurrentMediaTime()
+            let input = playerControlledWorld ? OWInput(actions: owHeldActions | owPressedActions, pitchUpDeg: camera.pitchUp * 180 / .pi) : nil
+            if ow.advance(now: now, eye: eye, yawDegrees: camera.yaw * 180 / .pi, dayHours: atmo.hours, mode: mode, input: input) { owPressedActions = 0 }
+            mainTimes.advance = max(mainTimes.advance, Game.ms(a0))
+            var cu = atmo.cellUniform; cu.3 = SIMD4(eye, Float(t)); renderer.atmo = cu; view.clearColor = atmo.clearColour
+            var light = atmo.actorLight; light.eye = SIMD4(eye, 0); skins?.atmosphere = light; actors?.atmosphere = light
+            let list = ow.draws; var far: [PGDraw] = []; var near: [PGDraw] = []
+            for d in list where d.kind == Int32(PG_HUMAN) || d.kind == Int32(PG_ANIMAL) || d.kind == Int32(PG_CAR) || d.kind == Int32(PG_PROP) {
+                if d.kind == Int32(PG_HUMAN), d.variant != 6, simd_length(SIMD3(d.x, d.y, d.z) - eye) < 240 { near.append(d) } else { far.append(d) }      // close-ups: full mesh
+            }
+            let p0 = CACurrentMediaTime()
+            particles?.update(dt: dt, now: now, time: Float(t), eye: eye, atmo: atmo, draws: list, fires: ow.fires, chimneys: ow.chimneys)
+            let s0 = CACurrentMediaTime(); mainTimes.particles = max(mainTimes.particles, (s0 - p0) * 1000)
+            sound?.update(now: now, eye: eye, forward: camera.forward, atmo: atmo, speed: owSpeed, mode: mode, events: ow.newEvents, draws: list, fires: ow.fires)
+            mainTimes.sound = max(mainTimes.sound, Game.ms(s0))
+            let right = camera.right, fwd = camera.forward, up = simd_cross(camera.right, camera.forward), sk = skins, ar = actors, pr = particles, tt = Float(t), sh = shadows
+            // light for the live characters: the level's light probes where it has them (surface light), else the rules' rays
+            let surf = renderer.surface; let lightAt: (SIMD3<Float>) -> SIMD2<Float> = { p in surf?.light(at: p) ?? ow.light(p) }
+            if let sf = surf {                                  // fire leaves the ground scorched where it burned (surface-light levels: ground found by the level's triangles)
+                for e in ow.newEvents where e.type == Int32(OW_IGNI) || e.type == Int32(OW_BURN) {
+                    let top = SIMD3<Float>(e.x, e.y, e.z + 40)
+                    if let t = sf.cast(top, SIMD3(0, 0, -1), maxT: 400) { worldMarks.append((place: SIMD4(e.x, e.y, top.z - t, e.type == Int32(OW_IGNI) ? 60 : 34), strength: 0.5)) }
+                }
+                if worldMarks.count > 256 { worldMarks.removeFirst(worldMarks.count - 256) }
+            }
+            let marks = worldMarks
+            let sunTravels = -ow.toSun, sunStrength = (atmo.sunMul.x + atmo.sunMul.y + atmo.sunMul.z) / 3
+            renderer.overlay = { enc, vp, format in
+                sh?.encodeMarks(enc, vp: vp, eye: eye, marks: marks, format: format)
+                sh?.encode(enc, vp: vp, eye: eye, sunTravels: sunTravels, sunStrength: sunStrength, draws: list, light: lightAt, format: format)
+                sk?.encode(enc, vp: vp, eye: eye, forward: fwd, draws: far, format: format, light: lightAt)
+                if !near.isEmpty { ar?.encode(enc, vp: vp, eye: eye, forward: fwd, draws: near, format: format, light: lightAt) }
+                pr?.encode(enc, vp: vp, eye: eye, right: right, up: up, time: tt, atmo: atmo, format: format)
+            }
+            owFrames += 1; if renderer.surface == nil, renderer.lastCellsUsed < 4 { owThin += 1 }
+            if following || manualWorldControls || freePlay, now - owLastSecond >= 1 { owSecond(now: now, t: t, elapsed: tAll) }
+        }
+        let f0 = CACurrentMediaTime()
         if frame % 6 == 0 { renderer.prefetch(around: camera.eye) }
-        guard let drawable = view.currentDrawable, let pass = view.currentRenderPassDescriptor, let cb = renderer.queue.makeCommandBuffer(),
-              let enc = cb.makeRenderCommandEncoder(descriptor: pass) else { return }
-        lastSize = (drawable.texture.width, drawable.texture.height)            // the true size of the frame being drawn
+        let d0 = CACurrentMediaTime(); mainTimes.prefetch = max(mainTimes.prefetch, (d0 - f0) * 1000)
+        let wantFX = renderer.surface != nil && !LaunchArgs.all.contains("-no-metalfx")
+        if wantFX, upscaler == nil {
+            var scale: Float = 0.7; if let i = LaunchArgs.all.firstIndex(of: "-render-scale"), i + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[i + 1]) { scale = v }
+            upscaler = Upscaler(device: device, scale: scale)
+        }
+        guard let drawable = view.currentDrawable, let cb = renderer.queue.makeCommandBuffer() else { return }
+        let fxPass = wantFX && GPUProbe.mode != 3 ? upscaler?.scenePass(width: drawable.texture.width, height: drawable.texture.height, format: view.colorPixelFormat, clear: view.clearColor) : nil
+        guard let pass = fxPass ?? view.currentRenderPassDescriptor, let enc = cb.makeRenderCommandEncoder(descriptor: pass) else { return }
+        let e0 = CACurrentMediaTime(); mainTimes.drawable = max(mainTimes.drawable, (e0 - d0) * 1000)
+        lastSize = fxPass != nil ? (upscaler?.inputSize ?? (drawable.texture.width, drawable.texture.height)) : (drawable.texture.width, drawable.texture.height)      // the true size of the frame being drawn
         let w = Float(lastSize.0), h = Float(lastSize.1); let s = (h / 2) / tan(30 * Float.pi / 180)     // 60 degrees top to bottom
         if gameMode, let level = host?.level, !level.isEmpty, level != packName { drawEnginePicture(enc, format: view.colorPixelFormat) }
         else {
@@ -549,7 +1116,9 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             catch { if frame % 600 == 1 { fail("drawing: \(error)") } }
         }
         enc.endEncoding()
-        let run = stats; let used = renderer.lastCellsUsed
+        if fxPass != nil { upscaler?.finish(cb, into: drawable.texture) }
+        let c0 = CACurrentMediaTime(); mainTimes.encode = max(mainTimes.encode, (c0 - e0) * 1000)
+        let run = stats ?? inspectionStats; let used = renderer.lastCellsUsed
         if let r = run { r.lock.lock(); r.drawn.append(now); r.lock.unlock() }
         #if targetEnvironment(simulator)
         if let r = run { r.lock.lock(); r.presented.append(now); r.cellsUsed.append(used); r.lock.unlock() }      // the Simulator cannot report real presentation times
@@ -570,11 +1139,12 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             if let g = self { g.liveLock.lock(); g.live.append(t); if g.live.count > 240 { g.live.removeFirst(120) }; g.gpuTotal += t; g.gpuFrames += 1; g.liveLock.unlock() }
         }
         cb.present(drawable); cb.commit()
+        mainTimes.commit = max(mainTimes.commit, Game.ms(c0)); let total = Game.ms(now); mainTimes.total = max(mainTimes.total, total); if total > 6 { mainTimes.slow += 1 }
         if frame % 60 == 0, !hud.hasPrefix("ERROR") {
             liveLock.lock(); let g = live.suffix(120); let p = liveShown.suffix(120).filter { $0 > 0 }; liveLock.unlock()
             let ms = g.isEmpty ? 0 : g.reduce(0, +) / Double(g.count) * 1000; let fps = p.count > 1 ? Double(p.count - 1) / (p.last! - p.first!) : 60 / max(now - hudMark, 0.001)
             hudMark = now
-            let label = stats.map { "benchmark \(packName) \($0.name), \(Int(max(0, stepEnd - now))) s left" } ?? (gameMode ? "REAL GAME RULES, level \(host?.level ?? "")\((host?.level ?? packName) == packName ? "" : " (the game's own small picture; \(prepareNote))")  left thumb moves, right thumb looks, double-tap here to switch" : "free walk: left thumb moves, right thumb looks, double-tap here to switch")
+            let label = inspectingSurface ? "SCENE INSPECTION ONLY: move/look; GTA rules are not running" : playerControlledWorld ? "Shared test world: left thumb moves, right thumb aims; buttons control actions" : stats.map { "benchmark \(packName) \($0.name), \(Int(max(0, stepEnd - now))) s left" } ?? (gameMode ? "REAL GAME RULES, level \(host?.level ?? "")\((host?.level ?? packName) == packName ? "" : " (the game's own small picture; \(prepareNote))")  left thumb moves, right thumb looks, double-tap here to switch" : "free walk: left thumb moves, right thumb looks, double-tap here to switch")
             var line = String(format: "%@  %d x %d   %.0f frames/s   GPU %.2f ms/frame = %.1f%% busy   views %d   heat %d\n%@", packName, lastSize.0, lastSize.1, fps, ms, ms * fps / 10, used, ProcessInfo.processInfo.thermalState.rawValue, label)
             if gameMode, let h = host {
                 let each = h.steps > 0 ? h.stepSeconds / Double(h.steps) * 1000 : 0
@@ -622,10 +1192,10 @@ struct RootView: View {
             Text(game.hud).font(.system(size: 12, design: .monospaced)).foregroundColor(.green).padding(6).background(Color.black.opacity(0.45)).padding(.leading, 60).padding(.top, 8)
                 .onTapGesture(count: 2) { game.nextScene() }
             VStack { Spacer(); HStack { Spacer()
-                ForEach(["JUMP", "FIRE"], id: \.self) { name in
+                ForEach(game.inspectingSurface ? [] : game.playerControlledWorld ? (game.freePlay ? ["JUMP", "MELEE", "BOLT", "PUSH", "BURN"] : ["MELEE", "BOLT", "PUSH", "BURN"]) : ["JUMP", "FIRE"], id: \.self) { name in
                     Text(name).font(.system(size: 13, weight: .bold)).foregroundColor(.white).frame(width: 74, height: 74).background(Circle().fill(Color.white.opacity(0.18)))
-                        .gesture(DragGesture(minimumDistance: 0).onChanged { _ in if name == "FIRE" { game.fire = true } else { game.jump = true } }
-                            .onEnded { _ in if name == "FIRE" { game.fire = false } else { game.jump = false } })
+                        .gesture(DragGesture(minimumDistance: 0).onChanged { _ in if game.playerControlledWorld && name == "JUMP" { game.worldJump(true) } else if game.playerControlledWorld { game.worldAction(name, held: true) } else if name == "FIRE" { game.fire = true } else { game.jump = true } }
+                            .onEnded { _ in if game.playerControlledWorld && name == "JUMP" { game.worldJump(false) } else if game.playerControlledWorld { game.worldAction(name, held: false) } else if name == "FIRE" { game.fire = false } else { game.jump = false } })
                 }
             }.padding(.trailing, 70).padding(.bottom, 26) }
             if game.onExit != nil {

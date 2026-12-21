@@ -19,14 +19,16 @@ static void step_until(JNPreparedSession *s,unsigned state) {
     }
     assert(0);
 }
-static JNPreparedSession *setup(JNPreparedWin32 **win) {
+static JNPreparedSession *setup_mode(JNPreparedWin32 **win,int fls) {
     *win=jn_prepared_win32_create();assert(*win);JNPreparedBackend backend=jn_prepared_win32_backend(*win);int status;
+    if(fls)assert(jn_prepared_win32_configure_primary_fls(*win));
     JNPreparedSession *s=jn_prepared_session_create_for_images(jn_prepared_original,jn_prepared_original_size,&backend,&status);assert(s && !status);
     assert(!jn_prepared_image_map(s,&jn_loader_upper_program,jn_loader_upper_program.original,jn_loader_upper_program.original_bytes));
     assert(!jn_prepared_image_map(s,&jn_loader_leaf_program,jn_loader_leaf_program.original,jn_loader_leaf_program.original_bytes));
     write_value(&s->cpu,UPPER_RECORD,2,ROOT_LOG);write_value(&s->cpu,LEAF_RECORD,2,ROOT_LOG);
     assert(!jn_prepared_images_link(s,jn_prepared_win32_resolve_import,*win));assert(!jn_prepared_images_initialize(s));step_until(s,0);return s;
 }
+static JNPreparedSession *setup(JNPreparedWin32 **win) { return setup_mode(win,0); }
 typedef struct {
     JNModuleLifetime *life;JNModuleUnload action;uint64_t record;
     unsigned begin,detached,unmapped,fault;
@@ -144,8 +146,34 @@ static void failed_ack(unsigned fault) {
      * gone. This is not production disposal or a fabricated detach/unmap ack. */
     free(o.life);
 }
+static void library_fls(void) {
+    JNPreparedWin32 *win;JNPreparedSession *s=setup_mode(&win,1);
+    JNPreparedCPU *cpu=&s->cpu;uint64_t token=JN_PREPARED_KERNEL32_BASE+0x11b0;
+    /* Writable data in the DLL cannot be retained as a callback. */
+    cpu->reg[1]=UPPER_RECORD;assert(!invoke(win,cpu,token));
+    assert(!win->fls_active[1]&&!s->context.process->pending_exit);
+    cpu->reg[1]=UINT64_MAX;assert(!invoke(win,cpu,token));
+    uint32_t old=0,ignored=0;
+    assert(!jn_prepared_protect_memory(cpu,UPPER_COMPUTE,1,2,&old));
+    cpu->reg[1]=UPPER_COMPUTE;assert(!invoke(win,cpu,token));
+    assert(!win->fls_active[1]&&!s->context.process->pending_exit);
+    assert(!jn_prepared_protect_memory(cpu,UPPER_COMPUTE,1,old,&ignored));
+    /* This address belongs to a genuinely prepared and attached DLL. */
+    cpu->reg[1]=UPPER_COMPUTE;assert(invoke(win,cpu,token)&&cpu->reg[0]==1);
+    assert(win->fls_active[1]&&win->fls_callbacks[1]==UPPER_COMPUTE);
+    JNModuleKey leaf,upper;UnloadOwner o=owner(s,&leaf,&upper);
+    assert(!jn_module_release(o.life,upper,&o.action)&&o.action.ticket);o.record=UPPER_RECORD;
+    JNPreparedImageUnloadHooks h=hooks(&o);
+    assert(jn_prepared_image_unload(s,upper.base,&h)==JN_PREPARED_BUSY&&!o.begin);
+    /* Termination with a live value remains an explicit cleanup stop. */
+    cpu->reg[1]=1;cpu->reg[2]=0x1234;assert(invoke(win,cpu,JN_PREPARED_KERNEL32_BASE+0x11e0));
+    jn_prepared_exit(cpu,0);assert(s->result.status==JN_PREPARED_UNSUPPORTED&&!s->result.exited);
+    jn_prepared_session_cancel(s);assert(!jn_prepared_session_release(s));jn_prepared_win32_destroy(win);
+    free(o.life);
+}
 int main(void) {
     normal(0);normal(1);failed_ack(1);failed_ack(2);
+    library_fls();
     puts("{\"realCallerDetachThenUnmapAndLifetimeAcknowledgements\":true,\"dependencyRetainedUntilDependentUnmapped\":true,"
          "\"busyWorkerStackAndStaleTicketRejectedBeforeDetach\":true,\"staticTLSClearedWhenPresent\":true,"
          "\"danglingIATCallStopsBeforeExecution\":true,\"failedAcknowledgementNeverRepeatsGuestDetach\":true,"

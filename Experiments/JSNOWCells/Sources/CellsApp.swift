@@ -5,6 +5,7 @@ import Foundation
 import Metal
 import simd
 import Compression
+import CryptoKit
 
 struct PackError: Error, CustomStringConvertible { let description: String }
 
@@ -18,15 +19,22 @@ func inflateRaw(_ src: Data, expected: Int) throws -> [UInt8] {
 }
 
 final class Pack {
-    struct Cell { let key: SIMD3<Int32>; let pos: SIMD3<Float>; let colour: Range<Int>; let depth: Range<Int> }
+    /// colour/depth: byte ranges in the package, or, when `region` is set, in that region file of a streamed level.
+    struct Cell { let key: SIMD3<Int32>; let pos: SIMD3<Float>; let colour: Range<Int>; let depth: Range<Int>; var region: String? = nil }
     let data: Data; let face: Int; let grid: SIMD3<Float>; let eye: SIMD3<Float>; let cells: [SIMD3<Int32>: Cell]
+    /// Set for a level split by regions.py: its stored views live in region files that arrive while playing.
+    let regions: RegionStore?
     /// A level piece that moves while playing (door, lift, button): a run of corners in `moverCorners`, drawn at an offset the rules report.
     /// usualPlace: the kinds that stand where the level file puts them until something happens (doors, buttons); lifts and trains start elsewhere.
     struct Mover { let model: Int; let usualPlace: Bool; let rest: SIMD3<Float>; let first: Int; let count: Int }
     let movers: [Mover]; let moverCorners: [UInt8]; let moverFaces: [UInt8]; let moverTextures: (width: Int, height: Int, texels: [UInt8]); let moverLight: (width: Int, height: Int, values: [UInt8])
     let palette: [UInt8]; let occOrigin: SIMD3<Float>; let occDims: SIMD3<Int32>; let occ: [UInt8]; let mesh: [UInt8]; let triangles: Int; let rgba: Bool; let background: MTLClearColor; let lit: Bool; let colormap: [UInt8]
+    /// A level baked by surface_bake.py: its tiles, materials and light (no stored views). nil for stored-view levels.
+    let surfaceHeader: [String: Any]?
 
-    init(url: URL) throws {
+    /// url: a whole package, or the base.jsnw of a streamed level. regionCache: where a streamed level keeps its region files
+    /// (default: next to base.jsnw, in regions/).
+    init(url: URL, regionCache: URL? = nil) throws {
         let d = try Data(contentsOf: url, options: .mappedIfSafe)
         guard d.count > 12, d.prefix(4) == Data("JSNW".utf8) else { throw PackError(description: "not a JSNW package") }
         let b = 12 + Int(d.subdata(in: 8..<12).withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) })
@@ -38,10 +46,19 @@ final class Pack {
               let n = (h["face"] as? NSNumber)?.intValue, let tri = (m["triangles"] as? NSNumber)?.intValue else { throw PackError(description: "missing header fields") }
         let g = floats(h["grid"]), e = floats(h["eye"]), oo = floats(o["origin"]), od = ints(o["dims"]); let gv = SIMD3<Float>(g[0], g[1], g[2])
         var cs: [SIMD3<Int32>: Cell] = [:]
+        let streamed = h["streamed"] as? [String: Any]
         for c in list {
             let k = ints(c["k"]), cr = ints(c["c"]), dr = ints(c["d"]); let key = SIMD3<Int32>(Int32(k[0]), Int32(k[1]), Int32(k[2]))
-            cs[key] = Cell(key: key, pos: SIMD3<Float>(Float(k[0]), Float(k[1]), Float(k[2])) * gv, colour: (b + cr[0])..<(b + cr[0] + cr[1]), depth: (b + dr[0])..<(b + dr[0] + dr[1]))
+            let pos = SIMD3<Float>(Float(k[0]), Float(k[1]), Float(k[2])) * gv
+            if streamed != nil {
+                let rc = ints(c["rc"]), rd = ints(c["rd"])
+                guard let name = c["r"] as? String, rc.count == 2, rd.count == 2 else { throw PackError(description: "streamed level: a stored view has no region") }
+                cs[key] = Cell(key: key, pos: pos, colour: rc[0]..<(rc[0] + rc[1]), depth: rd[0]..<(rd[0] + rd[1]), region: name)
+            } else {
+                cs[key] = Cell(key: key, pos: pos, colour: (b + cr[0])..<(b + cr[0] + cr[1]), depth: (b + dr[0])..<(b + dr[0] + dr[1]))
+            }
         }
+        regions = try streamed.map { try RegionStore(folder: regionCache ?? url.deletingLastPathComponent().appendingPathComponent("regions"), streamed: $0) }
         var mv: [Mover] = []; var mc: [UInt8] = [], mf: [UInt8] = []; var mt = (width: 0, height: 0, texels: [UInt8]()), ml = (width: 0, height: 0, values: [UInt8]())
         if let sec = h["movers"] as? [String: Any], let listed = sec["list"] as? [[String: Any]], let tx = sec["textures"] as? [String: Any], let lm = sec["lightmaps"] as? [String: Any] {
             let cn = (sec["cornerCount"] as? NSNumber)?.intValue ?? 0, fc = (sec["faceCount"] as? NSNumber)?.intValue ?? 0, ts = ints(tx["size"]), ls = ints(lm["size"])
@@ -64,6 +81,24 @@ final class Pack {
         lit = (h["colour"] as? String) == "lit"; colormap = lit ? [UInt8](blob(h["colormap"])) : []
         let bg = (h["background"] as? [NSNumber] ?? []).map { $0.doubleValue }      // colour where no surface exists (sky)
         background = bg.count == 3 ? MTLClearColor(red: bg[0], green: bg[1], blue: bg[2], alpha: 1) : MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
+        surfaceHeader = h["surface"] as? [String: Any]
+    }
+
+    /// The two compressed blobs of a stored view, or nil while its region has not arrived yet.
+    func cellData(_ c: Cell) -> (colour: Data, depth: Data)? {
+        guard let name = c.region else { return (data.subdata(in: c.colour), data.subdata(in: c.depth)) }
+        guard let r = regions?.data(name), c.colour.upperBound <= r.count, c.depth.upperBound <= r.count else { return nil }
+        return (r.subdata(in: c.colour), r.subdata(in: c.depth))
+    }
+
+    /// Regions of the stored views within `reach` lattice steps of p, nearest first.
+    func regionsNear(_ p: SIMD3<Float>, reach: Int) -> [String] {
+        let b = (p / grid).rounded(.toNearestOrEven); var found: [(Float, String)] = []
+        for dx in -reach...reach { for dy in -reach...reach { for dz in -reach...reach {
+            let key = SIMD3<Int32>(Int32(b.x) + Int32(dx), Int32(b.y) + Int32(dy), Int32(b.z) + Int32(dz))
+            if let c = cells[key], let r = c.region { found.append((simd_length(c.pos - p), r)) }
+        } } }
+        var seen = Set<String>(); return found.sorted { $0.0 < $1.0 }.compactMap { seen.insert($0.1).inserted ? $0.1 : nil }
     }
 
     func isOpen(_ p: SIMD3<Float>) -> Bool {
@@ -71,6 +106,20 @@ final class Pack {
         guard x >= 0, y >= 0, z >= 0, x < Int(occDims.x), y < Int(occDims.y), z < Int(occDims.z) else { return false }
         let i = x + Int(occDims.x) * (y + Int(occDims.y) * z)
         return (occ[i >> 3] >> UInt8(i & 7)) & 1 == 1
+    }
+
+    /// While the nearest stored views have not arrived: the nearest ones within three steps that have (no line-of-sight test,
+    /// so it stays cheap). A rougher picture for a moment instead of an empty one.
+    func standIns(_ p: SIMD3<Float>, count: Int) -> [Cell] {
+        let b = (p / grid).rounded(.toNearestOrEven); var found: [(Float, Cell)] = []
+        for dx in -3...3 { for dy in -3...3 { for dz in -3...3 {
+            let key = SIMD3<Int32>(Int32(b.x) + Int32(dx), Int32(b.y) + Int32(dy), Int32(b.z) + Int32(dz))
+            guard let c = cells[key] else { continue }
+            if let r = c.region, !(regions?.has(r) ?? false) { continue }
+            found.append((simd_length(c.pos - p), c))
+        } } }
+        found.sort { $0.0 < $1.0 }
+        return found.prefix(count).map { $0.1 }
     }
 
     /// Nearest lattice cells within two steps, those with an open line to the camera first.
@@ -88,6 +137,103 @@ final class Pack {
     }
 }
 
+/// Plan milestone 6: the region files of a streamed level (made by regions.py), kept in a cache folder of at most `budget`
+/// bytes. Regions arrive through `fetch` (Telegram in HALLOW; a throttled copy in the test app) and are checked by size and
+/// sha256 before use. The least recently used regions leave when the cache is over budget, never one the view needs now.
+final class RegionStore {
+    struct Info { let bytes: Int; let sha256: String }
+    let folder: URL; let infos: [String: Info]
+    var budget = 1 << 30
+    /// Puts region `name` into `file` and calls `done` (on any thread). Unset: only regions already in the folder are used.
+    var fetch: ((_ name: String, _ file: URL, _ done: @escaping (Bool) -> Void) -> Void)?
+    private let lock = NSLock()
+    private var present: Set<String> = []; private var mapped: [String: Data] = [:]; private var lastUse: [String: UInt64] = [:]; private var clock: UInt64 = 0
+    private var fetching: Set<String> = []; private var queue: [String] = []; private var pinned: Set<String> = []
+    /// How many regions download at once (Telegram serves several files side by side faster than one after another).
+    var parallel = 1
+    private(set) var fetched = 0, fetchedBytes = 0, evicted = 0, notYetHere = 0, rejected = 0
+    var loadFailures: Int { lock.lock(); defer { lock.unlock() }; return rejected }
+
+    init(folder: URL, streamed: [String: Any]) throws {
+        guard let list = streamed["regions"] as? [String: [String: Any]] else { throw PackError(description: "streamed level: no region list") }
+        var infos: [String: Info] = [:]
+        for (name, v) in list {
+            guard !name.isEmpty, name != ".", name != "..", !name.contains("/"), !name.contains("\\"),
+                  let n = (v["bytes"] as? NSNumber)?.intValue, n >= 0,
+                  let h = v["sha256"] as? String, h.count == 64,
+                  h.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }) else { throw PackError(description: "streamed level: region \(name) incomplete or invalid") }
+            infos[name] = Info(bytes: n, sha256: h)
+        }
+        self.folder = folder; self.infos = infos
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        // Equal length alone cannot establish that a cached region is still intact.
+        for name in infos.keys where verify(name, file(name)) { present.insert(name) }
+    }
+
+    func file(_ name: String) -> URL { folder.appendingPathComponent(name + ".jsnr") }
+    var bytesHere: Int { lock.lock(); defer { lock.unlock() }; return present.reduce(0) { $0 + (infos[$1]?.bytes ?? 0) } }
+    func has(_ name: String) -> Bool { lock.lock(); defer { lock.unlock() }; return present.contains(name) }
+    var regionsHere: Int { lock.lock(); defer { lock.unlock() }; return present.count }
+
+    /// The region's bytes, mapped from the cache folder; nil while it has not arrived.
+    func data(_ name: String) -> Data? {
+        lock.lock(); defer { lock.unlock() }
+        clock += 1; lastUse[name] = clock
+        if let d = mapped[name] { return d }
+        guard present.contains(name), let d = try? Data(contentsOf: file(name), options: .alwaysMapped) else { notYetHere += 1; return nil }
+        mapped[name] = d; return d
+    }
+
+    /// Nearest first. `pinned`: the regions the current view uses; they are never evicted.
+    func want(_ names: [String], pinned now: Set<String>) {
+        lock.lock()
+        pinned = now; var seen = Set<String>()
+        queue = names.filter { infos[$0] != nil && !present.contains($0) && !fetching.contains($0) && seen.insert($0).inserted }
+        lock.unlock()
+        startNext()
+    }
+
+    private func startNext() {
+        lock.lock()
+        guard let fetch = fetch else { lock.unlock(); return }
+        var start: [String] = []
+        while fetching.count < max(parallel, 1), !queue.isEmpty { let n = queue.removeFirst(); fetching.insert(n); start.append(n) }
+        lock.unlock()
+        for name in start { begin(name, fetch) }
+    }
+
+    private func begin(_ name: String, _ fetch: (String, URL, @escaping (Bool) -> Void) -> Void) {
+        let target = file(name)
+        fetch(name, target) { [weak self] ok in
+            guard let self = self else { return }
+            let good = ok && self.verify(name, target)
+            if !good { try? FileManager.default.removeItem(at: target) }
+            self.lock.lock()
+            self.fetching.remove(name)
+            if good { self.present.insert(name); self.fetched += 1; self.fetchedBytes += self.infos[name]?.bytes ?? 0; self.clock += 1; self.lastUse[name] = self.clock } else { self.rejected += 1 }
+            self.lock.unlock()
+            if good { self.evictIfNeeded() }
+            self.startNext()
+        }
+    }
+
+    private func verify(_ name: String, _ url: URL) -> Bool {
+        guard let info = infos[name], let d = try? Data(contentsOf: url, options: .alwaysMapped), d.count == info.bytes else { return false }
+        return SHA256.hash(data: d).map { String(format: "%02x", $0) }.joined() == info.sha256
+    }
+
+    private func evictIfNeeded() {
+        lock.lock(); defer { lock.unlock() }
+        var used = present.reduce(0) { $0 + (infos[$1]?.bytes ?? 0) }
+        for name in present.sorted(by: { (lastUse[$0] ?? 0) < (lastUse[$1] ?? 0) }) {
+            if used <= budget { break }
+            if pinned.contains(name) || fetching.contains(name) { continue }
+            present.remove(name); mapped[name] = nil; try? FileManager.default.removeItem(at: file(name))
+            used -= infos[name]?.bytes ?? 0; evicted += 1
+        }
+    }
+}
+
 struct CellUniforms {
     var vp: simd_float4x4
     var cell: (SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>)
@@ -97,6 +243,9 @@ struct CellUniforms {
     var lightMin: SIMD4<Float>
     var tintMul: SIMD4<Float>         // screen tint (damage, pickups, liquids): colour*mul + add
     var tintAdd: SIMD4<Float>
+    /// Day, night and weather over the baked light (open world): sun multiplier + wind, sky multiplier + glow, fog colour +
+    /// density per inch, eye + time, (wetness, lightning, on, 0). All zero: the stored colours are drawn as baked.
+    var atmo: (SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>) = (.zero, .zero, .zero, .zero, .zero)
 }
 
 struct ViewCamera {
@@ -106,7 +255,9 @@ struct ViewCamera {
     var forward: SIMD3<Float> { SIMD3(cos(yaw) * cos(pitchUp), sin(yaw) * cos(pitchUp), sin(pitchUp)) }
     var right: SIMD3<Float> { SIMD3(sin(yaw), -cos(yaw), 0) }
     /// Pixel (x, y) = (xc + xs*right/forward, yc - ys*up/forward), pixel centres at whole numbers: the game's own convention.
-    func matrix(width: Float, height: Float, xs: Float, ys: Float, xc: Float, yc: Float, near: Float = 2, far: Float = 16384) -> simd_float4x4 {
+    /// How far the camera sees (inches). The open world raises it: from the air the valley's far side is 2-3 km away.
+    static var farPlane: Float = 16384
+    func matrix(width: Float, height: Float, xs: Float, ys: Float, xc: Float, yc: Float, near: Float = 2, far: Float = ViewCamera.farPlane) -> simd_float4x4 {
         let f = forward, r0 = right, u0 = simd_cross(r0, f); let r = r0 * cos(roll) - u0 * sin(roll), u = u0 * cos(roll) + r0 * sin(roll)
         let view = simd_float4x4(rows: [SIMD4(r, -simd_dot(r, eye)), SIMD4(u, -simd_dot(u, eye)), SIMD4(f, -simd_dot(f, eye)), SIMD4(0, 0, 0, 1)])
         let proj = simd_float4x4(rows: [SIMD4(2 * xs / width, 0, 2 * (xc + 0.5) / width - 1, 0), SIMD4(0, 2 * ys / height, 1 - 2 * (yc + 0.5) / height, 0),
@@ -118,7 +269,7 @@ struct ViewCamera {
 let shaderSource = """
 #include <metal_stdlib>
 using namespace metal;
-struct U { float4x4 vp; float4 cell[6]; float4 params; float4 extra; float4 lights[4]; float4 lightMin; float4 tintMul; float4 tintAdd; };
+struct U { float4x4 vp; float4 cell[6]; float4 params; float4 extra; float4 lights[4]; float4 lightMin; float4 tintMul; float4 tintAdd; float4 atmo[5]; };
 struct V { float4 position [[position]]; float3 world; };
 constant float3 F[6] = { float3(1,0,0), float3(0,1,0), float3(-1,0,0), float3(0,-1,0), float3(0,0,1), float3(0,0,-1) };
 constant float3 R[6] = { float3(0,-1,0), float3(1,0,0), float3(0,1,0), float3(-1,0,0), float3(0,-1,0), float3(0,-1,0) };
@@ -160,6 +311,21 @@ fragment float4 f_main(V in [[stage_in]], constant U &u [[buffer(1)]], array<tex
             }
             c = litPalette.read(uint2(ti, uint(max(float(row) * 256.0 + 128.0 - 64.0 * add, 64.0) / 256.0))).rgb;
         }
+    } else if (u.extra.x > 0.5 && u.atmo[4].z > 0.5) {
+        // Open world: alpha says what the surface is and how much of its light is direct sun (ow_bake.py encode_alpha).
+        float a = colour[pick].read(uint2(texel), uint(face)).a * 255.0; float2 uv = (pc + 0.5) / nc; float time = u.atmo[3].w;
+        int kind; float share;
+        if (a > 254.5) { kind = 3; share = 0.0; } else if (a > 191.5) { kind = 2; share = (a - 192.0) / 62.0; } else if (a > 127.5) { kind = 1; share = (a - 128.0) / 63.0; } else { kind = 0; share = a / 127.0; }
+        if (kind == 1) { float ph = time * 2.3 + dot(in.world.xy, float2(0.011, 0.013)); uv += float2(sin(ph) + 0.5 * sin(ph * 2.7 + 1.3), 0.6 * cos(ph * 1.7)) * (u.atmo[0].w * 1.4 / nc); }
+        if (kind == 2) { float ph = time * 1.6 + dot(in.world.xy, float2(0.05, 0.037)); uv += float2(sin(ph), cos(ph * 1.3 + 0.7)) * (1.3 / nc); }
+        float3 s = colour[pick].sample(lin, uv, uint(face), level(0.0)).rgb; float3 l = s * s;
+        l *= mix(u.atmo[1].rgb, u.atmo[0].rgb, share);
+        if (kind == 3) l += float3(1.0, 0.6, 0.26) * u.atmo[1].w;
+        if (kind == 2) l += u.atmo[2].rgb * 0.22 * (1.0 + 0.3 * sin(time * 3.0 + in.world.x * 0.02));
+        else l *= 1.0 - 0.22 * u.atmo[4].x;
+        l += u.atmo[4].y * 0.3;
+        float f = 1.0 - exp(-length(in.world - u.atmo[3].xyz) * u.atmo[2].w); l = mix(l, u.atmo[2].rgb, f);
+        c = sqrt(max(l, 0.0));
     } else if (u.extra.x > 0.5) c = colour[pick].sample(lin, (pc + 0.5) / nc, uint(face), level(0.0)).rgb;
     else c = palette.read(uint2(uint(colour[pick].read(uint2(texel), uint(face)).r * 255.0 + 0.5), 0u)).rgb;
     return float4(c * u.tintMul.rgb + u.tintAdd.rgb, 1.0);
@@ -224,12 +390,19 @@ final class CellRenderer {
     private let lock = NSLock(); private let loader = DispatchQueue(label: "jsnow.cells.loader", qos: .utility)
     // Up to six stored views per pixel; most pixels stop at the first.
     var cellCount = 6; var tolerance: Float = 0.02; private(set) var lastCellsUsed = 0
+    /// Frames drawn from stand-in views because the nearest ones had not arrived from Telegram yet.
+    private(set) var lastStandIn = false, standInFrames = 0
     private var target: (MTLTexture, MTLTexture)?
     private var timing: (MTLTexture, MTLTexture)?
     private var litPalette: MTLTexture?; var lights: [[Float]] = []        // flash lights for the next frame: x, y, z, radius, minimum
     var tintMul = SIMD4<Float>(1, 1, 1, 1); var tintAdd = SIMD4<Float>(0, 0, 0, 0)
+    var atmo: (SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>) = (.zero, .zero, .zero, .zero, .zero)
+    /// Seconds ahead along the camera's movement whose regions are asked for early (galloping needs more).
+    var lookahead: Float = 2
     /// Drawn in the same pass after the world, against the same depth: the gun, monsters and other moving things.
     var overlay: ((MTLRenderCommandEncoder, simd_float4x4, MTLPixelFormat) -> Void)?
+    /// Set for a level baked by surface_bake.py: it draws the level instead of stored views (Surface.swift).
+    var surface: SurfaceWorld?
     /// Where the level's moving pieces are right now: model number -> offset, as the rules report it. A piece that is not listed is not drawn.
     /// nil = nobody is reporting (check views, free walk): doors and buttons are drawn where the level file puts them.
     var moverPlaces: [Int: SIMD3<Float>]?
@@ -346,7 +519,8 @@ final class CellRenderer {
 
     private func makeTextures(_ c: Pack.Cell, reuse: (MTLTexture, MTLTexture)? = nil) throws -> (MTLTexture, MTLTexture) {
         let n = pack.face
-        let col = try inflateRaw(pack.data.subdata(in: c.colour), expected: (pack.rgba ? 24 : (pack.lit ? 12 : 6)) * n * n), dep = try inflateRaw(pack.data.subdata(in: c.depth), expected: 12 * n * n)
+        guard let blobs = pack.cellData(c) else { throw PackError(description: "stored view not downloaded yet") }
+        let col = try inflateRaw(blobs.colour, expected: (pack.rgba ? 24 : (pack.lit ? 12 : 6)) * n * n), dep = try inflateRaw(blobs.depth, expected: 12 * n * n)
         func make(_ format: MTLPixelFormat, _ bytes: [UInt8], _ size: Int, _ old: MTLTexture?) throws -> MTLTexture {
             var t = old
             if t == nil {
@@ -398,22 +572,50 @@ final class CellRenderer {
         }
     }
 
+    private var lastAsk: (eye: SIMD3<Float>, time: Double)?
     func prefetch(around eye: SIMD3<Float>) {
+        if let s = surface {
+            let now = ProcessInfo.processInfo.systemUptime; var ahead = eye
+            if let last = lastAsk, now > last.time { ahead = eye + (eye - last.eye) / Float(now - last.time) * max(lookahead, 4) }
+            lastAsk = (eye, now); s.prefetch(eye: eye, ahead: ahead); return
+        }
         lock.lock(); focus = eye; lock.unlock()
+        if let store = pack.regions {
+            // Plan milestone 6: the regions of the views in reach are needed now; then the ring around them; then the ring
+            // two seconds ahead along the way the camera is moving.
+            let now = ProcessInfo.processInfo.systemUptime; var ahead = eye
+            if let last = lastAsk, now > last.time { ahead = eye + (eye - last.eye) / Float(now - last.time) * lookahead }
+            lastAsk = (eye, now)
+            let needed = pack.regionsNear(eye, reach: 2)
+            let mid = eye + (ahead - eye) * 0.5
+            store.want(needed + pack.regionsNear(eye, reach: 3) + pack.regionsNear(mid, reach: 3) + pack.regionsNear(ahead, reach: 3), pinned: Set(needed))
+        }
         for c in pack.choose(eye, count: 24) { _ = textures(c, wait: false) }
     }
 
     func encode(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, format: MTLPixelFormat, wait: Bool) throws {
-        defer { overlay?(enc, vp, format) }
+        let probe = GPUProbe.mode
+        defer { if probe != 1 { overlay?(enc, vp, format) } }
+        if let s = surface {
+            lastCellsUsed = 0; lastStandIn = false
+            if probe != 2 { for _ in 0..<GPUProbe.copies { try s.encode(enc, vp: vp, eye: eye, format: format, atmo: atmo, tintMul: tintMul, tintAdd: tintAdd) } }
+            return
+        }
         lock.lock(); tick += 1; focus = eye; lock.unlock()
         var ready: [(Pack.Cell, MTLTexture, MTLTexture)] = []
         for c in pack.choose(eye, count: wait ? cellCount : cellCount + 4) where ready.count < cellCount {
             if let t = textures(c, wait: wait) { ready.append((c, t.0, t.1)) }
         }
-        lastCellsUsed = ready.count
+        lastCellsUsed = ready.count; lastStandIn = false
+        if ready.count < 2, pack.regions != nil {
+            for c in pack.standIns(eye, count: cellCount + 4) where ready.count < cellCount && !ready.contains(where: { $0.0.key == c.key }) {
+                if let t = textures(c, wait: false) { ready.append((c, t.0, t.1)); lastStandIn = true }
+            }
+            if lastStandIn { standInFrames += 1 }
+        }
         guard !ready.isEmpty else { return }
         var pos = [SIMD4<Float>](repeating: .zero, count: 6); for (i, r) in ready.enumerated() { pos[i] = SIMD4(r.0.pos, 1) }
-        var u = CellUniforms(vp: vp, cell: (pos[0], pos[1], pos[2], pos[3], pos[4], pos[5]), params: SIMD4(Float(ready.count), Float(pack.face), tolerance, Float(pack.face)), extra: SIMD4(pack.rgba ? 1 : (pack.lit ? 2 : 0), Float(min(lights.count, 4)), 0, 0), lights: (.zero, .zero, .zero, .zero), lightMin: .zero, tintMul: tintMul, tintAdd: tintAdd)
+        var u = CellUniforms(vp: vp, cell: (pos[0], pos[1], pos[2], pos[3], pos[4], pos[5]), params: SIMD4(Float(ready.count), Float(pack.face), tolerance, Float(pack.face)), extra: SIMD4(pack.rgba ? 1 : (pack.lit ? 2 : 0), Float(min(lights.count, 4)), 0, 0), lights: (.zero, .zero, .zero, .zero), lightMin: .zero, tintMul: tintMul, tintAdd: tintAdd, atmo: atmo)
         for (i, l) in lights.prefix(4).enumerated() where l.count >= 5 {
             let v = SIMD4<Float>(l[0], l[1], l[2], l[3]); u.lightMin[i] = l[4]
             switch i { case 0: u.lights.0 = v; case 1: u.lights.1 = v; case 2: u.lights.2 = v; default: u.lights.3 = v }
@@ -442,6 +644,7 @@ final class CellRenderer {
         let s = Float(height) / 2 / tan(verticalFOVDegrees * .pi / 360)
         try encode(enc, vp: camera.matrix(width: Float(width), height: Float(height), xs: s, ys: s, xc: Float(width) / 2 - 0.5, yc: Float(height) / 2 - 0.5), eye: camera.eye, format: .bgra8Unorm, wait: true)
         enc.endEncoding(); cb.commit(); cb.waitUntilCompleted()
+        guard cb.status == .completed else { throw PackError(description: "frame timing failed: \(cb.error?.localizedDescription ?? "GPU command did not complete")") }
         return cb.gpuEndTime - cb.gpuStartTime
     }
 
@@ -463,6 +666,7 @@ final class CellRenderer {
         if let blit = cb.makeBlitCommandEncoder() { blit.synchronize(resource: target!.0); blit.endEncoding() }
         #endif
         cb.commit(); cb.waitUntilCompleted()
+        guard cb.status == .completed else { throw PackError(description: "frame capture failed: \(cb.error?.localizedDescription ?? "GPU command did not complete")") }
         var bgra = [UInt8](repeating: 0, count: width * height * 4)
         target!.0.getBytes(&bgra, bytesPerRow: width * 4, from: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0)
         var rgb = [UInt8](repeating: 0, count: width * height * 3)
@@ -695,6 +899,21 @@ final class ThingRenderer {
             enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: m.corners); lastDrawn += 1; lastTriangles += m.corners / 3
         }
     }
+}
+
+
+/// -gpu-probe: the frame leaves out one part at a time, 10 s each (all, no live overlay, no level, no MetalFX), and
+/// App.owSecond logs a CELLS PROBE line each second, so the GPU cost of each part can be read off.
+enum GPUProbe {
+    static let on = LaunchArgs.all.contains("-gpu-probe") || LaunchArgs.all.contains("-gpu-ramp")
+    static let names = ["all", "noOverlay", "noLevel", "noMetalFX", "plainShade"]
+    static var mode: Int { on && !ramp ? Int(CACurrentMediaTime() / 10) % 5 : 0 }
+    static var name: String { ramp ? "copies=\(copies)" : names[mode] }
+    /// -gpu-ramp: the level is drawn 1, 2, 4 ... 128 times a frame, 10 s each, every copy shaded in full (lessEqual depth),
+    /// to find how much more work fits in a 120 fps frame. Apple GPUs lower their clock when work is light, so gpuMs
+    /// at one copy says little about headroom.
+    static let ramp = LaunchArgs.all.contains("-gpu-ramp")
+    static var copies: Int { ramp ? 1 << (Int(CACurrentMediaTime() / 10) % 8) : 1 }
 }
 // SPDX-License-Identifier: GPL-2.0-or-later
 // The 162 directions the game's model files refer to by number (from the open engine's anorms.h; generated, do not edit).
@@ -1372,6 +1591,17 @@ import UIKit
 import os
 import AVFoundation
 
+/// Launch options: the command line, or else Data/launch-args.txt inside the app (options separated by spaces or lines), for
+/// runs started from Xcode without a terminal.
+enum LaunchArgs {
+    static var all: [String] = {
+        let given = CommandLine.arguments
+        guard given.count <= 1, let url = Bundle.main.url(forResource: "Data", withExtension: nil)?.appendingPathComponent("launch-args.txt"),
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return given }
+        return given + text.split(whereSeparator: { $0 == " " || $0 == "\n" }).map(String.init)
+    }()
+}
+
 final class RunStats {
     let name: String; let scale: Double; let cells: Int
     var presented: [Double] = []; var drawn: [Double] = []; var gpu: [Double] = []; var cellsUsed: [Int] = []; let lock = NSLock()
@@ -1382,7 +1612,7 @@ final class RunStats {
         return Double(u.ru_utime.tv_sec + u.ru_stime.tv_sec) + Double(u.ru_utime.tv_usec + u.ru_stime.tv_usec) / 1e6
     }
     func summary(drawable: (Int, Int)) -> [String: Any] {
-        let got = lock.try(); let shown = presented.filter { $0 > 0 }.sorted(); let calls = drawn; let g = gpu.sorted(); let used = cellsUsed; if got { lock.unlock() }
+        let got = lock.try(); if !got { lock.lock() }; let shown = presented.filter { $0 > 0 }.sorted(); let calls = drawn; let g = gpu.sorted(); let used = cellsUsed; lock.unlock()
         // Frame times as the display reports them; if this system gives none, the times at which each frame was drawn (one per display refresh).
         let fromDisplay = shown.count > calls.count / 2; let p = fromDisplay ? shown : calls
         let wall = CACurrentMediaTime() - wallStart; let span = p.count > 1 ? p.last! - p.first! : 0
@@ -1524,6 +1754,39 @@ final class RulesHost {
     var error: String { jn_title_error().map { String(cString: $0) } ?? "unknown" }
 }
 
+/// A thread of its own that wakes every 5 ms. Its own longest gap tells a frozen app (the debugger or the system stopping every
+/// thread) from a busy drawing thread: when the drawing thread goes quiet but this thread keeps waking, something on the main
+/// thread outside draw(in:) held it, and `inDraw` says whether the hang was inside draw(in:) or between two calls.
+final class Watchdog {
+    static let shared = Watchdog()
+    private let lock = NSLock(); private var started = false
+    private var maxGap = 0.0, mainHang = 0.0, hangInDraw = false, lastBeat = 0.0, inDraw = false
+    func start() {
+        lock.lock(); let go = !started; started = true; lock.unlock()
+        guard go else { return }
+        let t = Thread { [unowned self] in
+            var last = CACurrentMediaTime()
+            while true {
+                usleep(5_000)
+                let now = CACurrentMediaTime()
+                self.lock.lock()
+                self.maxGap = max(self.maxGap, now - last)
+                if self.lastBeat > 0, now - self.lastBeat > self.mainHang { self.mainHang = now - self.lastBeat; self.hangInDraw = self.inDraw }
+                self.lock.unlock()
+                last = now
+            }
+        }
+        t.name = "hallow.watchdog"; t.qualityOfService = .userInteractive; t.start()
+    }
+    /// The main thread entering (true) or leaving (false) draw(in:).
+    func beat(inDraw d: Bool) { lock.lock(); lastBeat = CACurrentMediaTime(); inDraw = d; lock.unlock() }
+    /// Since the last call: this thread's longest gap, the longest time the main thread went without a beat, and where it was.
+    func take() -> (gapMs: Double, mainHangMs: Double, inDraw: Bool) {
+        lock.lock(); defer { lock.unlock() }
+        let r = (maxGap * 1000, mainHang * 1000, hangInDraw); maxGap = 0; mainHang = 0; return r
+    }
+}
+
 final class Game: NSObject, MTKViewDelegate, ObservableObject {
     @Published var hud = "loading"
     let device = MTLCreateSystemDefaultDevice()!
@@ -1535,6 +1798,70 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     private var enginePipeline: MTLRenderPipelineState?; private var engineTexture: MTLTexture?
     private var host: RulesHost?; private(set) var gameMode = false; var fire = false; var jump = false; private var lookDelta = SIMD2<Float>(0, 0)
     private var info: [String: Any] = [:]; private var runs: [[String: Any]] = []; private var heartbeat: Timer?; private var hudMark = CACurrentMediaTime(); private var stage = "launch"; private var lastSize = (0, 0); private var playScale: CGFloat = 1
+    private var proving: ProvingGround?; private var actors: ActorRenderer?; private var skins: SkinRenderer?
+    // the Witcher-profile open world (-ow)
+    private var openWorld: OpenWorld?; private var particles: ParticleRenderer?; private var sound: OWSound?
+    /// Development mode for the shared test world; does not select a GTA rules provider.
+    let manualWorldControls = LaunchArgs.all.contains("-interactive-ow") && LaunchArgs.all.contains("-ow")
+    /// Developer-only original-scene inspection. No title rules, population, save transport or Telegram execution.
+    let inspectingSurface = LaunchArgs.all.contains("-inspect-surface")
+    private var inspectionStats: RunStats?
+    private let inspectionRunID = UUID().uuidString
+    private var inspectionFinalStats: [String: Any]?
+    var playerControlledWorld: Bool { manualWorldControls || freePlay }
+    private var owHeldActions: UInt32 = 0, owPressedActions: UInt32 = 0
+    private var owPlayStart = 0.0
+    func worldAction(_ name: String, held: Bool) {
+        guard playerControlledWorld, !paused, !failed else { return }
+        let bit: UInt32
+        switch name { case "MELEE": bit = UInt32(OW_INPUT_MELEE); case "BOLT": bit = UInt32(OW_INPUT_BOLT)
+        case "PUSH": bit = UInt32(OW_INPUT_PUSH); case "BURN": bit = UInt32(OW_INPUT_BURN); default: return }
+        if held { owHeldActions |= bit; owPressedActions |= bit } else { owHeldActions &= ~bit }
+    }
+    func worldJump(_ held: Bool) {
+        guard freePlay, !paused, !failed else { return }
+        if held && !jump { freeJump = true }
+        jump = held
+    }
+    private func clearInput() { fire = false; jump = false; move = .zero; owHeldActions = 0; owPressedActions = 0; freeJump = false; freeSprint = false; padMoving = false }
+    /// -free: walk anywhere in a surface-light level (touch or a game controller), no route; day and night run a 15-minute cycle.
+    @Published private(set) var freePlay = false
+    private var freeStart = 0.0, freeVz: Float = 0, freeOnGround = false, freeSprint = false, freeJump = false, padMoving = false
+    private var freeSafe: SIMD3<Float>?; private var lastLocalSave = 0.0, lastTelegramSave = 0.0
+    private var freeLoading = false, freeSaving = false, freeSaveTelegram = false, freeSessionClosed = false
+    private var freeNeedsReload = false
+    private var freeSaveCallbacks: [(Bool) -> Void] = []
+    private var shadows: ContactShadows?; private var upscaler: Upscaler?
+    /// Lasting marks on the world from play (scorched ground where fire burned), kept in saves: place (x, y, ground z, radius), strength.
+    private var worldMarks: [(place: SIMD4<Float>, strength: Float)] = []
+    private var owStretches: [(name: String, from: Int, to: Int)] = []; private var owFootFrom = Int.max; private var owSeconds: [[String: Any]] = []
+    private var owModes: [(from: Int, to: Int, mode: Int32)] = []
+    /// One pass of the route (s). A soak run (-soak-minutes M) rides it again and again; the day, weather and stretches follow
+    /// each pass, while the people, rules and cache carry on.
+    private var owRouteSeconds = 0.0
+    private func owMode(_ pose: Int) -> Int32 { owModes.first { pose >= $0.from && pose < $0.to }?.mode ?? (pose >= owFootFrom ? 1 : 0) }
+    private var owLastSecond = 0.0; private var owLastEye: SIMD3<Float>?; private var owSpeed: Float = 0; private var owThin = 0; private var owFrames = 0
+    private var owMark: (shown: Int, late: Int, gpu: Double, gpuFrames: Int, cpu: Double, wall: Double, spawns: Int64, sounds: Int, fetchedBytes: Int) = (0, 0, 0, 0, 0, 0, 0, 0, 0)
+    /// The drawing thread's own time per frame (ms), the worst of each part over the last second: to find what makes a frame late
+    /// when the GPU is not the cause. gap: the longest time between two frames being started (the thread busy elsewhere).
+    private struct MainTimes { var total = 0.0, gap = 0.0, advance = 0.0, particles = 0.0, sound = 0.0, prefetch = 0.0, drawable = 0.0, encode = 0.0, commit = 0.0; var slow = 0 }
+    private var mainTimes = MainTimes(); private var lastDrawCall = 0.0
+    private static func ms(_ since: Double) -> Double { (CACurrentMediaTime() - since) * 1000 }
+    /// The game whose folder (NAME.stream) holds the rules, poses, extras, skins and actors: -game NAME, else the streamed pack's
+    /// name (-pack NAME-streamed), else the two test worlds. Any folder written by scene_bake.py stream plays this way.
+    static func owGameName(_ args: [String]) -> String {
+        if let i = args.firstIndex(of: "-game"), i + 1 < args.count { return args[i + 1] }
+        if let i = args.firstIndex(of: "-pack"), i + 1 < args.count, args[i + 1].hasSuffix("-streamed") {
+            let n = String(args[i + 1].dropLast(9)); if n != "sponza" { return n }
+        }
+        return args.contains("-brutal") ? "brutal" : "openworld"
+    }
+    private var owFolder: URL? {
+        let name = Game.owGameName(LaunchArgs.all) + ".stream"
+        if LaunchArgs.all.contains("-telegram") { return TelegramLink.shared.playFolder.appendingPathComponent(name) }
+        if let own = shipped?.appendingPathComponent("games/" + name), FileManager.default.fileExists(atPath: own.path) { return own }
+        return shipped?.appendingPathComponent(name)
+    }
     private var thingRenderer: ThingRenderer?; private var frameThings: [Thing] = []; private var rulesTime = 0.0; private var rulesEpoch = 0.0; private var rulesDone = 0
     private var pathRate = 20.0; private var benchThings = 0; private var benchModels: [String] = []
     private var preparing: String?; private var prepareNote = ""; private var prepareFailed: Set<String> = []; private var benchPrepared = false
@@ -1551,7 +1878,10 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     private var gameFiles: PakFiles?
     init(shipped: URL? = Bundle.main.url(forResource: "Data", withExtension: nil), content: URL? = nil, work: URL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0], saves: URL? = nil) {
         self.shipped = shipped; self.content = content ?? shipped; documents = work; self.saves = saves; super.init()
-        if saves != nil { NotificationCenter.default.addObserver(self, selector: #selector(leftForeground), name: UIApplication.willResignActiveNotification, object: nil) }
+        do { try FileManager.default.createDirectory(at: work, withIntermediateDirectories: true) }
+        catch { failed = true; fail("Runtime work folder is not writable: \(error)") }
+        NotificationCenter.default.addObserver(self, selector: #selector(leftForeground), name: UIApplication.willResignActiveNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(enteredForeground), name: UIApplication.didBecomeActiveNotification, object: nil)
     }
     /// For checks from outside: frames drawn so far, the level the rules are in, whether this session began from a save, whether the rules are loaded.
     var progress: (frame: Int, level: String, fromSave: Bool, playing: Bool) { (frame, host?.level ?? "", host?.startedFromSave ?? false, gameMode && host != nil) }
@@ -1566,29 +1896,53 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     /// Start a named level from its beginning.
     func startLevel(_ name: String) { if host != nil, !paused, !failed { _ = jn_title_command("map \(name)") } }
     /// The app is leaving the screen: keep the progress.
-    @objc private func leftForeground() { if gameMode, !paused, !failed { _ = host?.save() } }
+    @objc private func leftForeground() {
+        clearInput()
+        if freePlay, !paused, !failed {
+            let task = UIApplication.shared.beginBackgroundTask(withName: "HALLOW world save")
+            saveFree(toTelegram: false) { _ in if task != .invalid { UIApplication.shared.endBackgroundTask(task) } }
+        }
+        if gameMode, !paused, !failed, saves != nil { _ = host?.save() }
+        if playerControlledWorld { view?.isPaused = true; sound?.pause() }
+    }
+    @objc private func enteredForeground() {
+        guard playerControlledWorld, !paused, !failed else { return }
+        clearInput(); openWorld?.resetClock(); sound?.resume(); lastTime = CACurrentMediaTime(); view?.isPaused = false
+    }
     /// Continue after Exit (HALLOW's library calls this when the player taps the game again).
     func resume() {
         guard paused, !failed else { return }
-        host?.revive(); paused = false; rulesEpoch = 0; lastTime = CACurrentMediaTime(); view?.isPaused = false
+        freeSessionClosed = false
+        if freeNeedsReload, freePlay { freeNeedsReload = false; startFree() }
+        clearInput(); openWorld?.resetClock(); host?.revive(); paused = false; rulesEpoch = 0; lastTime = CACurrentMediaTime(); view?.isPaused = false
     }
     /// The Telegram account changed: this session must not go on.
-    func stop() { failed = true; paused = true; view?.isPaused = true; hud = "this game session is closed" }
+    func stop() { clearInput(); sound?.stop(); failed = true; paused = true; view?.isPaused = true; hud = "this game session is closed" }
     private var dataFolder: URL? { shipped }
     /// Stop the rules side so its save files are complete, then hand control back (HALLOW syncs saves after this).
     func exit() {
+        if inspectingSurface { clearInput(); paused = true; view?.isPaused = true; inspectionFinalStats = inspectionStats?.summary(drawable: lastSize); writeStatus(); onExit?(); return }
+        freeNeedsReload = freeLoading
+        freeSessionClosed = true
+        clearInput(); sound?.stop()
         if saves != nil {
             if !paused, !failed { savedOnExit = host?.save() ?? false }
             paused = true; view?.isPaused = true; fire = false; jump = false; move = .zero
         } else {
-            gameMode = false; view?.isPaused = true
+            gameMode = false; paused = true; view?.isPaused = true
             if host != nil { host = nil; _ = jn_title_close() }
         }
-        onExit?()
+        if freeLoading || failed || !freePlay { onExit?(); return }
+        saveFree(toTelegram: true) { [self] saved in
+            // A failed disk write keeps the live world paused and its error
+            // visible. The player can retry Exit without losing this session.
+            if saved { onExit?() }
+        }
     }
 
     func attach(_ v: MTKView) {
         view = v; v.device = device; v.colorPixelFormat = .bgra8Unorm; v.depthStencilPixelFormat = .depth32Float; v.clearDepth = 1
+        guard !failed else { return }
         v.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1); v.preferredFramesPerSecond = 120
         v.contentScaleFactor = UIScreen.main.nativeScale; v.isMultipleTouchEnabled = true; v.delegate = self
         // Shown again after a visit to the library: the game is already set up, only the new view is connected.
@@ -1596,15 +1950,28 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         attached = true
         UIApplication.shared.isIdleTimerDisabled = true; UIDevice.current.isBatteryMonitoringEnabled = true
         heartbeat = Timer.scheduledTimer(withTimeInterval: 1, repeats: true) { [weak self] _ in self?.beat() }
-        if CommandLine.arguments.contains("-bench") { for old in ["finished.json", "error.txt", "timeline.jsonl", "status.json"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(old)) } }
+        if LaunchArgs.all.contains("-bench") { for old in ["finished.json", "error.txt", "timeline.jsonl", "status.json"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(old)) } }
         let files = (try? FileManager.default.contentsOfDirectory(atPath: dataFolder?.path ?? "")) ?? []
         let made = ((try? FileManager.default.contentsOfDirectory(atPath: prepared.path)) ?? []).filter { $0.hasSuffix(".jsnw") && !files.contains($0) }      // levels prepared on this phone earlier
         available = (files + made).filter { $0.hasSuffix(".jsnw") }.map { String($0.dropLast(5)) }.sorted { ($0 == "bighall" ? 0 : 1, $0) < ($1 == "bighall" ? 0 : 1, $1) }
-        let args = CommandLine.arguments
+        available += files.filter { $0.hasSuffix(".stream") }.map { String($0.dropLast(7)) + "-streamed" }.sorted()     // levels split by regions.py (plan milestone 6)
+        let own = (try? FileManager.default.contentsOfDirectory(atPath: dataFolder?.appendingPathComponent("games").path ?? "")) ?? []
+        available += own.filter { $0.hasSuffix(".stream") }.map { String($0.dropLast(7)) + "-streamed" }.filter { !available.contains($0) }.sorted()   // games from scene_bake.py
+        let args = LaunchArgs.all
+        if inspectingSurface {
+            for name in ["inspection.json", "inspection.rgb"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(name)) }
+            mark("surface-inspection-loading")
+        }
+        if inspectingSurface, !Set(args).isDisjoint(with: ["-telegram", "-ow", "-pg", "-bench", "-hallow2"]) {
+            failed = true; fail("Surface inspection cannot run a title, test-world simulation or Telegram session."); writeStatus(); return
+        }
+        // -telegram: the level came down from Telegram before play (TelegramLink.preparePlay), whether or not the app carries a copy
+        if args.contains("-telegram"), let i = args.firstIndex(of: "-pack"), i + 1 < args.count, args[i + 1].hasSuffix("-streamed"), !available.contains(args[i + 1]) { available.append(args[i + 1]) }
         if let i = args.firstIndex(of: "-pack"), i + 1 < args.count, available.contains(args[i + 1]) { available = [args[i + 1]] + available.filter { $0 != args[i + 1] } }
         if args.contains("-only"), let first = available.first { available = [first] }          // benchmark just the scene named by -pack
         makeThings()
         guard let first = available.first else {
+            if inspectingSurface { failed = true; fail("Surface inspection input is missing."); writeStatus(); return }
             // Nothing prepared yet (the HALLOW case: only the game's files have arrived): God's Eye prepares the first level here, then the game starts.
             guard let c = content, FileManager.default.fileExists(atPath: c.appendingPathComponent("id1/pak0.pak").path) else { fail("no game files and no prepared scenes"); return }
             hud = "preparing the first level on this phone"; let device = self.device, folder = prepared
@@ -1617,7 +1984,58 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             }
             return
         }
-        if args.contains("-bench") {
+        if inspectingSurface {
+            guard load(first), let shipped = shipped, let renderer = renderer, let surface = renderer.surface,
+                  let poses = poses, let firstPose = poses.path.first,
+                  poses.captureWidth == 320, poses.captureHeight == 180,
+                  poses.poses.count > 0, poses.poses.count <= 6 else {
+                failed = true; fail("Surface inspection requires a prepared surface and one to six 320x180 check views."); writeStatus(); return
+            }
+            camera = poses.camera(firstPose); freeLoading = true
+            let eye = camera.eye, folder = documents, runID = inspectionRunID
+            DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+              do {
+                guard surface.loadAll(around: eye, timeout: 30) else {
+                    throw PackError(description: "surface assets did not finish loading")
+                }
+                // Surface readiness is synchronized internally. Capture and
+                // renderer counters stay on their owning drawing thread.
+                DispatchQueue.main.async {
+                  guard let self = self, !self.paused, !self.failed else { return }
+                  do {
+                var images = Data()
+                for pose in poses.poses { images.append(contentsOf: try poses.capture(renderer, pose)) }
+                try images.write(to: folder.appendingPathComponent("inspection.rgb"), options: .atomic)
+                let receipt: [String: Any] = ["scope": "original-scene-inspection", "gameplay": false,
+                    "runID": runID, "far": ViewCamera.farPlane,
+                    "telegramDelivery": false, "titleRules": false, "width": 320, "height": 180,
+                    "views": poses.poses.count, "baseSHA256": SHA256.hash(data: try Data(contentsOf: shipped.appendingPathComponent(Game.owGameName(args) + ".stream/base.jsnw"))).map { String(format: "%02x", $0) }.joined(),
+                    "tiles": surface.loadedTileCount, "materials": surface.loadedMaterialCount,
+                    "uniqueTextures": surface.uniqueMaterialTextureCount, "assetErrors": surface.assetLoadErrors]
+                try JSONSerialization.data(withJSONObject: receipt, options: [.prettyPrinted, .sortedKeys]).write(to: folder.appendingPathComponent("inspection.json"), options: .atomic)
+                    self.freePlay = true; self.freeStart = CACurrentMediaTime(); self.freeLoading = false
+                    self.inspectionStats = RunStats(name: "surface inspection; no title simulation", scale: 1, cells: 0)
+                    self.stage = "surface-inspection"; self.hud = "SCENE INSPECTION ONLY: left thumb moves, right thumb looks. GTA rules are not running."
+                    self.writeStatus()
+                  } catch { self.freeLoading = false; self.failed = true; self.fail("Surface inspection: \(error)"); self.writeStatus() }
+                }
+              } catch { DispatchQueue.main.async {
+                    guard let self = self, !self.paused else { return }
+                    self.freeLoading = false; self.failed = true; self.fail("Surface inspection: \(error)"); self.writeStatus()
+              } }
+            }
+        } else if manualWorldControls {
+            guard load(first), let ow = openWorld else { fail("interactive world requires its prepared rules and actors"); return }
+            if renderer?.surface != nil {
+                guard let poses = poses, !poses.path.isEmpty else { fail("interactive surface requires a starting pose"); return }
+                startFree()
+            } else if eyeAboveFloor < 256 { camera.eye.z += 64 - eyeAboveFloor; eyeAboveFloor = 64 }
+            clearInput(); ow.resetClock(); owPlayStart = CACurrentMediaTime(); owLastSecond = owPlayStart
+            let s = ow.stats()
+            owMark = (shownTotal, lateTotal, gpuTotal, gpuFrames, RunStats.cpuSeconds(), owPlayStart, s.spawns, 0, pack?.regions?.fetchedBytes ?? 0)
+            stage = "interactive-shared-world"; hud = "Shared test world: left thumb moves, right thumb aims; buttons control actions"
+            NSLog("CELLS OW manual input ready pack=%@; shared test-world rules, not GTA gameplay", packName)
+        } else if args.contains("-bench") {
             if let i = args.firstIndex(of: "-minutes"), i + 1 < args.count, let m = Double(args[i + 1]) { sustainedMinutes = m }
             benchmarking = true; queue = args.contains("-prepare-only") ? [] : available; hud = "benchmark starting"
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.beginPack() }       // let the app finish launching first
@@ -1630,8 +2048,9 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         writeStatus(); guard benchmarking || finished else { return }
         // One line per second, kept even if a later stage fails: enough to compute frames per second and GPU share from outside.
         liveLock.lock(); let g = live.suffix(120); liveLock.unlock()
-        let line = String(format: "{\"t\":%.3f,\"frame\":%d,\"gpuMs\":%.4f,\"heat\":%d,\"pack\":\"%@\",\"step\":\"%@\",\"stage\":\"%@\"}\n", CACurrentMediaTime(), frame,
-                          g.isEmpty ? 0 : g.reduce(0, +) / Double(g.count) * 1000, ProcessInfo.processInfo.thermalState.rawValue, packName, stats?.name ?? "", stage)
+        let gpuMs: Double = g.isEmpty ? 0 : Double(g.reduce(0, +)) / Double(g.count) * 1000
+        let line = String(format: "{\"t\":%.3f,\"frame\":%lld,\"gpuMs\":%.4f,\"heat\":%lld,\"pack\":\"%@\",\"step\":\"%@\",\"stage\":\"%@\"}\n", Double(CACurrentMediaTime()), Int(frame),
+                          gpuMs, Int(ProcessInfo.processInfo.thermalState.rawValue), packName, stats?.name ?? "", stage)
         let url = documents.appendingPathComponent("timeline.jsonl")
         if let h = try? FileHandle(forWritingTo: url) { h.seekToEndOfFile(); h.write(line.data(using: .utf8)!); h.closeFile() } else { try? line.write(to: url, atomically: true, encoding: .utf8) }
     }
@@ -1640,10 +2059,19 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     private func mark(_ s: String) { stage = s; writeStatus() }
 
     private func writeStatus() {
-        guard benchmarking || finished || gameMode else { return }
-        let s: [String: Any] = ["frame": frame, "gameMode": gameMode, "level": host?.level ?? "", "eye": [camera.eye.x, camera.eye.y, camera.eye.z], "stage": stage, "runsSaved": runs.count, "drawable": [lastSize.0, lastSize.1], "appState": UIApplication.shared.applicationState.rawValue, "pack": packName, "step": stats?.name ?? "",
-                                "benchmarking": benchmarking, "finished": finished, "message": hud]
-        if let d = try? JSONSerialization.data(withJSONObject: s) { try? d.write(to: documents.appendingPathComponent("status.json")) }
+        guard benchmarking || finished || gameMode || manualWorldControls || inspectingSurface else { return }
+        var s: [String: Any] = ["frame": frame, "gameMode": gameMode, "level": host?.level ?? "", "eye": [camera.eye.x, camera.eye.y, camera.eye.z], "stage": stage, "runsSaved": runs.count, "drawable": [lastSize.0, lastSize.1], "appState": UIApplication.shared.applicationState.rawValue, "pack": packName, "step": stats?.name ?? "",
+                                "benchmarking": benchmarking, "finished": finished, "message": hud,
+                                "regions": pack?.regions.map { ["here": $0.regionsHere, "bytesHere": $0.bytesHere, "fetched": $0.fetched, "fetchedBytes": $0.fetchedBytes,
+                                                                "evicted": $0.evicted, "notYetHere": $0.notYetHere, "rejected": $0.rejected] } ?? [:]]
+        if inspectingSurface {
+            s["scope"] = "original-scene-inspection"; s["gameplay"] = false; s["titleRules"] = false; s["failed"] = failed; s["runID"] = inspectionRunID; s["paused"] = paused
+            if let surface = renderer?.surface { s["surface"] = ["tiles": surface.loadedTileCount, "materials": surface.loadedMaterialCount,
+                "uniqueTextures": surface.uniqueMaterialTextureCount, "assetErrors": surface.assetLoadErrors,
+                "tilesDrawn": surface.lastTiles, "trianglesDrawn": surface.lastTriangles, "framesMissingTiles": surface.framesMissingTiles] }
+            if let stats = inspectionStats { s["inspectionTiming"] = inspectionFinalStats ?? stats.summary(drawable: lastSize) }
+        }
+        if let d = try? JSONSerialization.data(withJSONObject: s) { try? d.write(to: documents.appendingPathComponent("status.json"), options: .atomic) }
     }
 
     private func fail(_ message: String) {
@@ -1655,16 +2083,145 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     @discardableResult private func load(_ name: String) -> Bool {
         do {
             let own = prepared.appendingPathComponent(name + ".jsnw"), came = dataFolder?.appendingPathComponent(name + ".jsnw")
-            let p = try Pack(url: came.map { FileManager.default.fileExists(atPath: $0.path) } == true ? came! : own); let q = dataFolder.flatMap { try? EvalPoses(url: $0.appendingPathComponent(name + "-poses.json")) }
+            let p: Pack
+            if name.hasSuffix("-streamed"), let data = dataFolder { p = try openStreamed(String(name.dropLast(9)), data: data) }
+            else { p = try Pack(url: came.map { FileManager.default.fileExists(atPath: $0.path) } == true ? came! : own) }
+            var q = dataFolder.flatMap { try? EvalPoses(url: $0.appendingPathComponent((name.hasSuffix("-streamed") ? String(name.dropLast(9)) : name) + "-poses.json")) }
+            if LaunchArgs.all.contains("-ow"), let f = owFolder { q = try? EvalPoses(url: f.appendingPathComponent("openworld-poses.json")) }
             let r = try CellRenderer(device: device, pack: p); r.boxSource = { [weak self] name in self?.gameFiles?.read(name).flatMap { GodsEye.boxData($0) } }; pack = p; poses = q; renderer = r; packName = name; camera = ViewCamera(eye: p.eye, yaw: 0, pitchUp: 0); view?.clearColor = p.background
+            if let sh = p.surfaceHeader, let store = p.regions { r.surface = try SurfaceWorld(device: device, header: sh, store: store) }
             var drop: Float = 0; while drop < 256, p.isOpen(p.eye - SIMD3(0, 0, drop + 2)) { drop += 2 }; eyeAboveFloor = drop < 256 ? drop : 46
+            if LaunchArgs.all.contains("-pg") { setupTestGame(p) } else { proving = nil }
+            if LaunchArgs.all.contains("-ow") { setupOpenWorld(p) }
             return true
         } catch { fail("scene \(name): \(error)"); return false }
     }
 
+    /// The test game (Experiments/ProvingGround): its rules run on the phone and its people, animals, cars and loose objects are drawn
+    /// live over the stored views. -pg turns it on; -civilians, -soldiers (per team), -animals, -cars, -props set the crowd.
+    private func setupTestGame(_ p: Pack) {
+        let args = LaunchArgs.all
+        func count(_ flag: String, _ fallback: Int) -> Int { if let i = args.firstIndex(of: flag), i + 1 < args.count, let v = Int(args[i + 1]) { return v }; return fallback }
+        do {
+            let g = try ProvingGround(pack: p, civilians: count("-civilians", 60), soldiersPerTeam: count("-soldiers", 8), animals: count("-animals", 15),
+                                      cars: count("-cars", 3), props: count("-props", 40), seed: 7)
+            if actors == nil, let url = dataFolder?.appendingPathComponent("actors.pga") { actors = try ActorRenderer(device: device, url: url) }
+            // skins: the moving things as baked pictures (God's Eye), unless -live asks for their meshes drawn live
+            if skins == nil, !args.contains("-live"), let url = dataFolder?.appendingPathComponent("skins.pgs"), FileManager.default.fileExists(atPath: url.path) {
+                let sk = try SkinRenderer(device: device, url: url); skins = sk
+                NSLog("CELLS TESTGAME skins loaded memoryMB=%.1f", Double(sk.memoryBytes) / 1_048_576)
+            }
+            proving = g; let s = g.stats()
+            NSLog("CELLS TESTGAME ready people=%d animals=%d cars=%d props=%d", s.humans, s.animals, s.cars, s.props)
+        } catch { proving = nil; NSLog("CELLS TESTGAME error %@", "\(error)"); fail("test game: \(error)") }
+    }
+
+    /// The Witcher-profile test: open-world rules, skins, particles and sound, all from the game's folder (Telegram when -telegram).
+    private func setupOpenWorld(_ p: Pack) {
+        guard let f = owFolder else { fail("open world: no folder"); return }
+        do {
+            let ow = try OpenWorld(pack: p, rules: f.appendingPathComponent("openworld.rules"), extras: f.appendingPathComponent("openworld-extras.json"))
+            let sk = try SkinRenderer(device: device, url: f.appendingPathComponent("skins.pgs")); sk.sunDirection = ow.toSun
+            let ar = try ActorRenderer(device: device, url: f.appendingPathComponent("actors.pga")); ar.sunDirection = ow.toSun
+            openWorld = ow; skins = sk; actors = ar; particles = try ParticleRenderer(device: device); sound = OWSound(); shadows = ContactShadows(device: device)
+            renderer?.lookahead = 5; ViewCamera.farPlane = 130_000
+            if let d = try? Data(contentsOf: f.appendingPathComponent("openworld-poses.json")), let j = try JSONSerialization.jsonObject(with: d) as? [String: Any], let list = j["stretches"] as? [[String: Any]] {
+                owStretches = list.map { (name: $0["name"] as? String ?? "", from: $0["from"] as? Int ?? 0, to: $0["to"] as? Int ?? 0) }
+                owFootFrom = owStretches.first { $0.name == "dismount" }?.to ?? Int.max
+                owModes = owStretches.map { (from: $0.from, to: $0.to, mode: Int32($0.name.hasPrefix("fly") ? 2 : ($0.name.contains("foot") || $0.name.contains("dialogue") || $0.name.contains("roam")) ? 1 : 0)) }
+            }
+            let s = ow.stats()
+            NSLog("CELLS OW ready active=%d villagers=%d guards=%d bandits=%d wolves=%d deer=%d carts=%d skinsMB=%.1f fires=%lld chimneys=%lld sound=%@ %@",
+                  s.active, s.villagers, s.guards, s.bandits, s.wolves, s.deer, s.carts, Double(sk.memoryBytes) / 1_048_576, Int64(ow.fires.count), Int64(ow.chimneys.count),
+                  (sound?.running ?? false) ? "on" : "off", sound?.error ?? "")
+        } catch { openWorld = nil; NSLog("CELLS OW error %@", "\(error)"); fail("open world: \(error)") }
+    }
+
+    /// One line a second of what the phone did (and every tenth second to the console), kept in Documents/ow-seconds.json.
+    private func owSecond(now: Double, t: Double, elapsed: Double) {
+        guard let ow = openWorld, let renderer = renderer else { return }
+        owLastSecond = now
+        liveLock.lock(); let shown = shownTotal, late = lateTotal, gpu = gpuTotal, gf = gpuFrames; let recent = liveShown.filter { $0 > now - 1.05 }; liveLock.unlock()
+        var worst = 0.0; if recent.count > 1 { for k in 1..<recent.count { worst = max(worst, recent[k] - recent[k - 1]) } }
+        let cpu = RunStats.cpuSeconds(); let st = ow.stats(); let atmo = Atmosphere.at(t)
+        let frames = shown - owMark.shown, lateN = late - owMark.late, gpuMs = gf > owMark.gpuFrames ? (gpu - owMark.gpu) / Double(gf - owMark.gpuFrames) * 1000 : 0
+        let cpuShare = (cpu - owMark.cpu) / max(now - owMark.wall, 0.001) / Double(ProcessInfo.processInfo.activeProcessorCount) * 100
+        if GPUProbe.on { NSLog("%@", "CELLS PROBE mode=\(GPUProbe.name) gpuMs=\(String(format: "%.2f", gpuMs)) frames=\(frames)" as NSString) }
+        let pose = Int(max(0, t) * 20); let stretch = playerControlledWorld ? "player-controlled" : owStretches.first { pose >= $0.from && pose < $0.to }?.name ?? "end"
+        let store = renderer.pack.regions; let tg = TelegramLink.shared; let fetchedBytes = store?.fetchedBytes ?? 0
+        let rec: [String: Any] = ["t": Int(t), "stretch": stretch, "fps": frames, "late": lateN, "worstMs": worst * 1000, "gpuMs": gpuMs, "gpuBusy": gpuMs * Double(frames) / 10, "cpu": cpuShare,
+                                  "heat": ProcessInfo.processInfo.thermalState.rawValue, "memMB": appMemoryMB(), "thinFrames": owThin, "hours": atmo.hours, "weather": atmo.weather,
+                                  "active": st.active, "villagers": st.villagers, "guards": st.guards, "bandits": st.bandits, "monsters": st.monsters, "wolves": st.wolves, "deer": st.deer, "dogs": st.dogs,
+                                  "carts": st.carts, "burning": st.burning, "newThisSecond": st.spawns - owMark.spawns, "swings": st.swings, "bolts": st.bolts, "igni": st.igni, "aard": st.aard, "kills": st.kills,
+                                  "rulesMs": st.meanStepMs, "rulesMaxMs": st.maxStepMs, "bossHealth": st.bossHealth, "bossAttacks": st.bossAttacks, "skins": skins?.lastDrawn ?? 0, "liveMeshes": actors?.lastDrawn ?? 0, "particles": particles?.lastDrawn ?? 0, "sounds": (sound?.played ?? 0) - owMark.sounds,
+                                  "regionsHere": store?.regionsHere ?? 0, "cacheMB": Double(store?.bytesHere ?? 0) / 1_048_576, "fetched": store?.fetched ?? 0, "fetchedMBThisSecond": Double(fetchedBytes - owMark.fetchedBytes) / 1_048_576,
+                                  "evicted": store?.evicted ?? 0, "notYetHere": store?.notYetHere ?? 0, "telegramDownloads": tg.downloads, "telegramWaitS": tg.downloadSeconds, "standInFrames": renderer.standInFrames]
+        let mt = mainTimes; mainTimes = MainTimes(); let batch = ow.takeBatchStats(); let wd = Watchdog.shared.take()
+        var rec2 = rec
+        let mainRec: [String: Any] = ["maxMs": mt.total, "gapMs": mt.gap, "framesOver6ms": mt.slow, "advance": mt.advance, "particles": mt.particles, "sound": mt.sound, "prefetch": mt.prefetch,
+                        "drawable": mt.drawable, "encode": mt.encode, "commit": mt.commit, "rulesBatchMaxMs": batch.maxMs, "rulesDroppedSteps": batch.dropped,
+                        "watchdogGapMs": wd.gapMs, "mainHangMs": wd.mainHangMs, "hangInDraw": wd.inDraw]
+        rec2["main"] = mainRec; rec2["elapsed"] = Int(elapsed); rec2["inputMode"] = playerControlledWorld ? "manual" : "recorded-benchmark"
+        owSeconds.append(rec2)
+        if Int(elapsed) % 10 == 0 || frames < 110 || worst > 0.05 || mt.gap > 50 || wd.mainHangMs > 50 {
+            if elapsed >= owRouteSeconds, owRouteSeconds > 0 { NSLog("CELLS OW elapsed=%lld pass=%lld battery=%.2f", Int64(elapsed), Int64(elapsed / owRouteSeconds) + 1, UIDevice.current.batteryLevel) }
+            NSLog("CELLS OW t=%lld %@ fps=%lld late=%lld worstMs=%.1f gpuMs=%.2f busy=%.0f%% cpu=%.0f%% heat=%lld memMB=%.0f thin=%lld | %02lld:%02lld %@ | active=%d new=%lld swings=%lld bolts=%lld igni=%lld aard=%lld kills=%lld burning=%d | skins=%lld live=%lld particles=%lld sounds=%lld | cacheMB=%.0f fetched=%lld evicted=%lld notYet=%lld tgWait=%.1f standIn=%lld",
+                  Int64(t), stretch, Int64(frames), Int64(lateN), worst * 1000, gpuMs, gpuMs * Double(frames) / 10, cpuShare, Int64(ProcessInfo.processInfo.thermalState.rawValue), appMemoryMB(), Int64(owThin),
+                  Int64(atmo.hours), Int64((atmo.hours - floor(atmo.hours)) * 60), atmo.weather, st.active, st.spawns - owMark.spawns, st.swings, st.bolts, st.igni, st.aard, st.kills, st.burning,
+                  Int64(skins?.lastDrawn ?? 0), Int64(actors?.lastDrawn ?? 0), Int64(particles?.lastDrawn ?? 0), Int64((sound?.played ?? 0) - owMark.sounds),
+                  Double(store?.bytesHere ?? 0) / 1_048_576, Int64(store?.fetched ?? 0), Int64(store?.evicted ?? 0), Int64(store?.notYetHere ?? 0), tg.downloadSeconds, Int64(renderer.standInFrames))
+            NSLog("CELLS OW t=%lld main maxMs=%.1f gapMs=%.1f over6ms=%lld | advance=%.2f particles=%.2f sound=%.2f prefetch=%.2f drawable=%.2f encode=%.2f commit=%.2f | rulesBatchMaxMs=%.2f droppedSteps=%lld | watchdogGapMs=%.1f mainHangMs=%.1f hangIn=%@",
+                  Int64(t), mt.total, mt.gap, Int64(mt.slow), mt.advance, mt.particles, mt.sound, mt.prefetch, mt.drawable, mt.encode, mt.commit, batch.maxMs, Int64(batch.dropped),
+                  wd.gapMs, wd.mainHangMs, (wd.inDraw ? "draw" : "between-frames") as NSString)
+            if let sf = renderer.surface {
+                NSLog("CELLS SURFACE t=%lld tilesLoaded=%lld tilesDrawn=%lld triangles=%lld framesMissingTiles=%lld tileErrors=%lld drawn=%lldx%lld metalfx=%@ free=%@ eye=%.0f,%.0f,%.0f",
+                      Int64(t), Int64(sf.loadedTileCount), Int64(sf.lastTiles), Int64(sf.lastTriangles), Int64(sf.framesMissingTiles), Int64(sf.tileLoadErrors),
+                      Int64(lastSize.0), Int64(lastSize.1), ((upscaler?.active ?? false) ? "on" : "off") as NSString, (freePlay ? "yes" : "no") as NSString, camera.eye.x, camera.eye.y, camera.eye.z)
+            }
+        }
+        if Int(elapsed) % 10 == 0 { let snapshot = owSeconds, url = documents.appendingPathComponent("ow-seconds.json")      // written off the main thread
+            DispatchQueue.global(qos: .utility).async { if let d = try? JSONSerialization.data(withJSONObject: snapshot, options: []) { try? d.write(to: url) } } }
+        owMark = (shown, late, gpu, gf, cpu, now, st.spawns, sound?.played ?? 0, fetchedBytes); owThin = 0; owFrames = 0
+    }
+
+    /// Plan milestone 6 on the phone: a level split into base.jsnw + region files (regions.py). The regions are copied from the
+    /// app's own folder at a set link speed (-link MB/s, default 8), standing in for the Telegram download, into a cache of at
+    /// most -cache-mb (default 1024). -cold empties the cache first, as on the first day.
+    private func openStreamed(_ base: String, data: URL) throws -> Pack {
+        let args = LaunchArgs.all, fromTelegram = args.contains("-telegram")
+        // -telegram: the base file came down before play (TelegramLink.preparePlay) and every region comes from Telegram while playing
+        let own = data.appendingPathComponent("games/" + base + ".stream")       // a game from scene_bake.py, shipped in Data/games
+        let source = fromTelegram ? TelegramLink.shared.playFolder.appendingPathComponent(base + ".stream")
+                                  : FileManager.default.fileExists(atPath: own.path) ? own : data.appendingPathComponent(base + ".stream")
+        let cache = documents.appendingPathComponent("streamed/" + base)
+        func number(_ flag: String, _ fallback: Double) -> Double { if let i = args.firstIndex(of: flag), i + 1 < args.count, let v = Double(args[i + 1]) { return v }; return fallback }
+        if args.contains("-cold") { try? FileManager.default.removeItem(at: cache) }
+        let p = try Pack(url: source.appendingPathComponent("base.jsnw"), regionCache: cache)
+        guard let store = p.regions else { throw PackError(description: "\(base).stream/base.jsnw is not a streamed level") }
+        let link = number("-link", 8) * 1_048_576; store.budget = Int(number("-cache-mb", 1024) * 1_048_576)
+        if args.contains("-ow") { store.parallel = args.contains("brutal-streamed") || args.contains("-game") ? 6 : 3 }
+        if fromTelegram {
+            store.fetch = { name, file, done in
+                // straight into the cache, and TDLib's own copy deleted: the game takes the phone's storage once
+                TelegramLink.shared.fetchInto(name: base + ".stream/regions/" + name + ".jsnr", dest: file) { ok in done(ok) }
+            }
+            return p
+        }
+        store.fetch = { name, file, done in
+            DispatchQueue.global(qos: .utility).async {
+                do {
+                    let d = try Data(contentsOf: source.appendingPathComponent("regions/" + name + ".jsnr"))
+                    Thread.sleep(forTimeInterval: Double(d.count) / link)
+                    try d.write(to: file, options: .atomic); done(true)
+                } catch { done(false) }
+            }
+        }
+        return p
+    }
+
     /// Double-tap: switch between the real game and free walking through the other scenes.
     func nextScene() {
-        guard !benchmarking, !available.isEmpty else { return }
+        guard !benchmarking, !freePlay, !manualWorldControls, !available.isEmpty else { return }
         if gameMode { gameMode = false; renderer?.lights = []; renderer?.moverPlaces = nil; renderer?.boxes = []; frameThings = []; playScale = 0.7; if load(available[0]) { hud = "scene \(packName): free walk" }; return }
         let i = (available.firstIndex(of: packName) ?? -1) + 1
         if i >= available.count { startGame(); if gameMode { return } }
@@ -1693,6 +2250,8 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     /// The renderer for moving things (gun, monsters, flames), read from the game's own files.
     private func makeThings() {
         guard thingRenderer == nil, let data = content else { return }
+        // the open-world tests carry no Quake files (id1/pak0.pak); their moving things come from the game's own folder
+        guard FileManager.default.fileExists(atPath: data.appendingPathComponent("id1/pak0.pak").path) else { NSLog("CELLS no id1/pak0.pak here: the Quake test's moving things are off"); return }
         do {
             let files = try PakFiles(urls: ["pak0.pak", "pak1.pak"].map { data.appendingPathComponent("id1/" + $0) }); gameFiles = files
             let t = try ThingRenderer(device: device, files: files, normals: modelDirections); thingRenderer = t
@@ -1780,6 +2339,18 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         info = ["pack": name, "device": machine(), "system": UIDevice.current.systemVersion, "nativePixels": [Int(native.width), Int(native.height)],
                 "maximumFramesPerSecond": UIScreen.main.maximumFramesPerSecond, "lowPowerMode": ProcessInfo.processInfo.isLowPowerModeEnabled,
                 "batteryStart": UIDevice.current.batteryLevel, "cellsInPackage": renderer.pack.cells.count, "triangles": renderer.pack.triangles]
+        if openWorld != nil {                                 // the Witcher-profile ride: one judged run along the whole route, cold
+            runs = []; v.contentScaleFactor = UIScreen.main.nativeScale
+            NSLog("CELLS PHONE device=%@ system=%@ lowPowerMode=%@ maxFPS=%lld battery=%.2f heat=%lld", machine(), UIDevice.current.systemVersion, ProcessInfo.processInfo.isLowPowerModeEnabled ? "on" : "off",
+                  UIScreen.main.maximumFramesPerSecond, UIDevice.current.batteryLevel, ProcessInfo.processInfo.thermalState.rawValue)
+            owRouteSeconds = Double(poses.path.count - 1) / 20
+            if LaunchArgs.all.contains("-free") { startFree(); return }
+            var soak = 0.0; if let i = LaunchArgs.all.firstIndex(of: "-soak-minutes"), i + 1 < LaunchArgs.all.count, let m = Double(LaunchArgs.all[i + 1]) { soak = m * 60 }
+            steps = [BenchStep(name: soak > 0 ? "witcher-profile soak" : "witcher-profile ride", seconds: soak > 0 ? soak : owRouteSeconds, scale: 1, cells: 6)]
+            if soak > 0 { NSLog("CELLS OW soak minutes=%.0f route=%.1f s passes=%.1f", soak / 60, owRouteSeconds, soak / owRouteSeconds) }
+            owMark = (shownTotal, lateTotal, gpuTotal, gpuFrames, RunStats.cpuSeconds(), CACurrentMediaTime(), 0, 0, 0)
+            save(); nextStep(); owLastSecond = CACurrentMediaTime(); return
+        }
         mark("check-views"); let t0 = CACurrentMediaTime(); var capture = Data()
         do {
             for p in poses.poses { capture.append(contentsOf: try poses.capture(renderer, p)) }
@@ -1799,18 +2370,111 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             t.sort(); if !t.isEmpty { off[label + "MsMean"] = t.reduce(0, +) / Double(t.count) * 1000; off[label + "MsP95"] = t[t.count * 95 / 100] * 1000 }
         }
         info["offscreenGpu"] = off
+        NSLog("CELLS PHONE device=%@ system=%@ lowPowerMode=%@ maxFPS=%lld battery=%.2f heat=%lld", machine(), UIDevice.current.systemVersion, ProcessInfo.processInfo.isLowPowerModeEnabled ? "on" : "off",
+              UIScreen.main.maximumFramesPerSecond, UIDevice.current.batteryLevel, ProcessInfo.processInfo.thermalState.rawValue)
+        NSLog("CELLS OFFSCREEN pack=%@ %@", name, off.keys.sorted().map { String(format: "%@=%.3f", $0, (off[$0] as? Double) ?? 0) }.joined(separator: " "))
         steps = [BenchStep(name: "warm-up (not judged)", seconds: 15, scale: 1, cells: 6), BenchStep(name: "native-6cells", seconds: 20, scale: 1, cells: 6), BenchStep(name: "half-6cells", seconds: 20, scale: 0.5, cells: 6),
                  BenchStep(name: "native-fast-4x", seconds: 20, scale: 1, cells: 6, pathRate: 80)]
-        let stress = thingRenderer != nil && !benchModels.isEmpty
+        let stress = thingRenderer != nil && !benchModels.isEmpty && !LaunchArgs.all.contains("-pg")     // the test game brings its own moving things
         if stress { steps += [BenchStep(name: "native-300things", seconds: 20, scale: 1, cells: 6, things: 300), BenchStep(name: "half-300things", seconds: 20, scale: 0.5, cells: 6, things: 300)] }
         steps.append(BenchStep(name: "native-6cells-again", seconds: 20, scale: 1, cells: 6))
-        if done.isEmpty && sustainedMinutes > 0 { steps.append(BenchStep(name: stress ? "sustained-native-6cells-300things" : "sustained-native-6cells", seconds: sustainedMinutes * 60, scale: 1, cells: 6, things: stress ? 300 : 0)) }
+        // -sustain-half: the long run at half resolution per side, the setting the 20% target is measured at
+        let half = LaunchArgs.all.contains("-sustain-half"), label = half ? "half" : "native"
+        if done.isEmpty && sustainedMinutes > 0 { steps.append(BenchStep(name: stress ? "sustained-\(label)-6cells-300things" : "sustained-\(label)-6cells", seconds: sustainedMinutes * 60, scale: half ? 0.5 : 1, cells: 6, things: stress ? 300 : 0)) }
         save(); nextStep()
+    }
+
+    /// Free play: from the route's start (or the newest save, on this phone or in Telegram), walking anywhere the level's
+    /// tiles have arrived. The judged ride is not run.
+    private func startFree() {
+        guard let poses = poses, let first = poses.path.first else { return }
+        stats = nil; following = false; freePlay = true; freeStart = CACurrentMediaTime(); camera = poses.camera(first); camera.pitchUp = 0
+        freeLoading = true; freeSessionClosed = false
+        owMark = (shownTotal, lateTotal, gpuTotal, gpuFrames, RunStats.cpuSeconds(), CACurrentMediaTime(), 0, 0, 0); owLastSecond = CACurrentMediaTime()
+        renderer?.surface?.loadAll(around: camera.eye, timeout: 15)
+        let game = Game.owGameName(LaunchArgs.all)
+        SaveStore.newest(game) { [weak self] result in
+            guard let self = self else { return }
+            guard !self.freeSessionClosed, !self.failed else { self.freeLoading = false; return }
+            switch result {
+            case .failure(let error): self.freeLoading = false; self.fail("Save restore: \(error)")
+            case .success(nil): self.freeLoading = false; self.freeStart = CACurrentMediaTime(); self.openWorld?.resetClock()
+            case .success(.some(let s)):
+                let finish: (Result<Void, PackError>) -> Void = { [self] restored in
+                    self.freeLoading = false
+                    guard !self.freeSessionClosed, !self.failed else { return }
+                    if case .failure(let error) = restored { self.fail("World restore: \(error)"); return }
+                    self.camera.eye = SIMD3(s.eye[0], s.eye[1], s.eye[2]); self.camera.yaw = s.yaw; self.camera.pitchUp = s.pitch
+                    self.freeStart = CACurrentMediaTime() - s.playSeconds * 3; self.freeVz = s.verticalVelocity ?? 0; self.freeOnGround = s.onGround ?? false
+                    self.freeSafe = s.safeEye.map { SIMD3($0[0], $0[1], $0[2]) }; self.clearInput()
+                    self.worldMarks = (s.marks ?? []).map { (place: SIMD4($0[0], $0[1], $0[2], $0[3]), strength: $0[4]) }
+                    self.renderer?.surface?.loadAll(around: self.camera.eye, timeout: 15); self.openWorld?.resetClock()
+                    NSLog("CELLS FREE save restored game=%@ state=%@ playSeconds=%.0f", game, s.worldState == nil ? "legacy camera only" : "shared-world checkpoint", s.playSeconds)
+                }
+                if let data = s.worldState {
+                    guard let ow = self.openWorld else { finish(.failure(PackError(description: "save requires missing world runtime"))); return }
+                    ow.restoreCheckpoint(data, completion: finish)
+                } else { finish(.success(())) }
+            }
+        }
+        NSLog("CELLS FREE start game=%@ surface=%@ tiles=%lld controller=%@", game, (renderer?.surface != nil ? "yes" : "no") as NSString, Int64(renderer?.surface?.loadedTileCount ?? 0), (GamePad.poll() != nil ? "yes" : "no") as NSString)
+    }
+
+    private func saveFree(toTelegram: Bool, completion: @escaping (Bool) -> Void = { _ in }) {
+        guard freePlay, !inspectingSurface, !freeLoading, !failed else { completion(false); return }
+        freeSaveCallbacks.append(completion); freeSaveTelegram = freeSaveTelegram || toTelegram
+        guard !freeSaving else { return } // Exit joins an autosave already at its frozen state boundary
+        freeSaving = true; let began = CACurrentMediaTime()
+        var s = SaveGame(game: Game.owGameName(LaunchArgs.all), eye: [camera.eye.x, camera.eye.y, camera.eye.z], yaw: camera.yaw, pitch: camera.pitchUp,
+                         playSeconds: (CACurrentMediaTime() - freeStart) / 3, savedAt: Date().timeIntervalSince1970,
+                         marks: worldMarks.map { [$0.place.x, $0.place.y, $0.place.z, $0.place.w, $0.strength] },
+                         verticalVelocity: freeVz, onGround: freeOnGround, safeEye: freeSafe.map { [$0.x, $0.y, $0.z] })
+        let finish: (Result<Data?, PackError>) -> Void = { [self] result in
+            var saved = false
+            do {
+                guard !failed else { throw PackError(description: "save cancelled: game/account session closed") }
+                if let data = try result.get() { s.revision = 1; s.worldState = data; s.worldSHA256 = SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined() }
+                try SaveStore.write(s, toTelegram: freeSaveTelegram && TelegramLink.shared.step == .ready)
+                saved = true
+                NSLog("CELLS FREE save local confirmed game=%@ worldBytes=%lld", s.game, Int64(s.worldState?.count ?? 0))
+            } catch { hud = "Save failed: \(error)"; NSLog("CELLS FREE save failed %@", "\(error)") }
+            freeStart += CACurrentMediaTime() - began; freeSaving = false; freeSaveTelegram = false
+            let callbacks = freeSaveCallbacks; freeSaveCallbacks = []; callbacks.forEach { $0(saved) }
+        }
+        if let ow = openWorld { ow.checkpoint { finish($0.map { Optional($0) }) } }
+        else { finish(.success(nil)) }
+    }
+
+    /// Walking in a surface-light level: the level's own triangles stop the player (knee, waist and chest height), floors carry
+    /// them (steps up to 0.45 m), gravity and jumps; nothing moves until the tiles around the player have arrived.
+    private func freeWalk(_ dt: Float) {
+        guard let s = renderer?.surface else { walk(dt); return }
+        let eyeH: Float = 64; var feet = camera.eye - SIMD3(0, 0, eyeH)
+        guard s.ready(at: feet) else { freeVz = 0; return }
+        let f = SIMD3<Float>(cos(camera.yaw), sin(camera.yaw), 0), r = SIMD3<Float>(sin(camera.yaw), -cos(camera.yaw), 0)
+        let stick = simd_length(move) > 1 ? simd_normalize(move) : move
+        let speed: Float = (freeSprint ? 7.0 : 4.2) * 39.37 * dt; let want = (f * stick.y + r * stick.x) * speed
+        func clear(_ from: SIMD3<Float>, _ delta: SIMD3<Float>) -> Bool {
+            let l = simd_length(delta); if l < 0.001 { return true }; let d = delta / l
+            for h: Float in [22, 40, 58] where s.cast(from + SIMD3(0, 0, h), d, maxT: l + 14) != nil { return false }
+            return true
+        }
+        for c in [want, SIMD3(want.x, 0, 0), SIMD3(0, want.y, 0)] where simd_length(c) > 0.001 && clear(feet, c) {
+            let next = feet + c
+            if s.cast(next + SIMD3(0, 0, 18), SIMD3(0, 0, -1), maxT: 4000) == nil { continue }      // nothing below: the level's edge
+            feet.x = next.x; feet.y = next.y; break
+        }
+        let probe = feet + SIMD3(0, 0, 18); let floor = s.cast(probe, SIMD3(0, 0, -1), maxT: 4000).map { probe.z - $0 }
+        if freeJump, freeOnGround { freeVz = 170; freeOnGround = false }; freeJump = false
+        freeVz = max(freeVz - 386 * dt, -2000); feet.z += freeVz * dt
+        if let fz = floor, feet.z <= fz { feet.z = fz; freeVz = 0; freeOnGround = true; freeSafe = feet } else { freeOnGround = false }
+        if floor == nil, freeVz < -1500, let safe = freeSafe { feet = safe; freeVz = 0 }           // fell out of the level: back to the last floor
+        camera.eye = feet + SIMD3(0, 0, eyeH)
     }
 
     private func nextStep() {
         mark("step-end")
-        if let s = stats, view != nil { var r = s.summary(drawable: lastSize); r["things"] = benchThings; r["thingsDrawn"] = benchThings > 0 ? thingRenderer?.lastDrawn ?? 0 : 0; r["thingTriangles"] = benchThings > 0 ? thingRenderer?.lastTriangles ?? 0 : 0; r["pathPosesPerSecond"] = pathRate; mark("summary-made"); runs.append(r); info["batteryEnd"] = UIDevice.current.batteryLevel; save(); mark("run-saved") }
+        if let s = stats, view != nil { var r = s.summary(drawable: lastSize); r["things"] = benchThings; r["thingsDrawn"] = benchThings > 0 ? thingRenderer?.lastDrawn ?? 0 : 0; r["thingTriangles"] = benchThings > 0 ? thingRenderer?.lastTriangles ?? 0 : 0; r["pathPosesPerSecond"] = pathRate; mark("summary-made"); runs.append(r); info["batteryEnd"] = UIDevice.current.batteryLevel; save(); mark("run-saved"); reportRun(r) }
         guard !steps.isEmpty, let v = view else { stats = nil; following = false; benchThings = 0; pathRate = 20; done.append(queue.removeFirst()); beginPack(); return }
         let step = steps.removeFirst(); v.contentScaleFactor = UIScreen.main.nativeScale * CGFloat(step.scale); renderer?.cellCount = step.cells; benchThings = step.things; pathRate = step.pathRate
         stats = RunStats(name: step.name, scale: step.scale, cells: step.cells); following = true; pathStart = CACurrentMediaTime(); stepEnd = pathStart + step.seconds
@@ -1818,7 +2482,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     }
 
     private func finish() {
-        if benchmarking, !benchPrepared, let data = dataFolder {
+        if benchmarking, !benchPrepared, !LaunchArgs.all.contains("-skip-prepare"), let data = dataFolder {
             benchPrepared = true; stats = nil; following = false; benchThings = 0; frameThings = []; hud = "benchmark: preparing two levels on this phone"; mark("prepare-on-phone")
             let device = self.device, documents = self.documents, folder = documents.appendingPathComponent("packages-bench")
             DispatchQueue.global(qos: .userInitiated).async { [weak self] in
@@ -1838,10 +2502,47 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             }
             return
         }
+        let goesOn = openWorld != nil && renderer?.surface != nil && !freePlay          // free play follows the ride: sound stays on
+        if !goesOn { sound?.stop() }
         benchmarking = false; finished = true; stats = nil; following = false; benchThings = 0; pathRate = 20; frameThings = []; view?.contentScaleFactor = UIScreen.main.nativeScale; renderer?.cellCount = 6
         let summary: [String: Any] = ["finished": true, "packs": done, "errors": (try? String(contentsOf: documents.appendingPathComponent("error.txt"))) ?? ""]
         if let d = try? JSONSerialization.data(withJSONObject: summary, options: [.prettyPrinted, .sortedKeys]) { try? d.write(to: documents.appendingPathComponent("finished.json")) }
-        hud = "benchmark finished"; print("CELLS FINISHED \(done)")
+        hud = "benchmark finished"; NSLog("CELLS FINISHED packs=%@ errors=%@", done.joined(separator: ","), ((summary["errors"] as? String) ?? "").replacingOccurrences(of: "\n", with: " | "))
+        // a surface-light open world goes on as free play after its judged ride: walk anywhere from where the ride ended
+        if goesOn {
+            freePlay = true; freeStart = CACurrentMediaTime(); camera.pitchUp = 0; owLastSecond = CACurrentMediaTime()
+            owMark = (shownTotal, lateTotal, gpuTotal, gpuFrames, RunStats.cpuSeconds(), CACurrentMediaTime(), 0, 0, 0)
+            hud = "free play: left thumb or stick moves, right thumb or stick looks"; NSLog("CELLS FREE start after the ride game=%@", Game.owGameName(LaunchArgs.all))
+        }
+    }
+
+    /// The numbers that decide the plan's targets, on one line (NSLog reaches the Xcode console and the run's log).
+    private func reportRun(_ r: [String: Any]) {
+        func d(_ k: String) -> Double { (r[k] as? Double) ?? Double((r[k] as? Int) ?? 0) }
+        var line = String(format: "CELLS RUN pack=%@ step=%@ fps=%.1f late=%.2f%% worstMs=%.1f gpuMs=%.3f p95=%.3f max=%.2f gpuBusy=%.1f%% cpu=%.1f%% cells=%.1f heat=%lld>%lld",
+                          packName, (r["name"] as? String) ?? "", d("framesPerSecond"), d("lateShare") * 100, d("worstIntervalMs"), d("gpuMsMean"), d("gpuMsP95"), d("gpuMsMax"),
+                          d("gpuBusyShare") * 100, d("cpuShareOfAllCores") * 100, d("meanCellsUsed"), (r["thermalStart"] as? Int) ?? -1, (r["thermalEnd"] as? Int) ?? -1)
+        if let g = pack?.regions { line += String(format: " regionsHere=%lld MB=%.1f fetched=%lld fetchedMB=%.1f evicted=%lld notYetHere=%lld rejected=%lld", g.regionsHere, Double(g.bytesHere) / 1_048_576, g.fetched, Double(g.fetchedBytes) / 1_048_576, g.evicted, g.notYetHere, g.rejected) }
+        if LaunchArgs.all.contains("-telegram") {
+            let t = TelegramLink.shared
+            line += String(format: " telegram downloads=%lld MB=%.1f secondsWaiting=%.1f speedLimitNotices=%lld standInFrames=%lld", Int64(t.downloads), Double(t.downloadBytes) / 1_048_576, t.downloadSeconds,
+                           Int64(t.speedLimitNotices), Int64(renderer?.standInFrames ?? 0))
+        }
+        if let ow = openWorld {
+            let s = ow.stats()
+            line += String(format: " openworld spawns=%lld swings=%lld meleeHits=%lld clashes=%lld bolts=%lld igni=%lld aard=%lld kills=%lld playerHits=%lld rulesMs=%.3f rulesMaxMs=%.2f memMB=%.0f sounds=%lld bossHealth=%.0f bossAttacks=%d brutal=%@",
+                           s.spawns, s.swings, s.meleeHits, s.clashes, s.bolts, s.igni, s.aard, s.kills, s.playerHits, s.meanStepMs, s.maxStepMs, appMemoryMB(), Int64(sound?.played ?? 0),
+                           Double(s.bossHealth), s.bossAttacks, ow.brutal ? "yes" : "no")
+            if let d = try? JSONSerialization.data(withJSONObject: owSeconds, options: []) { try? d.write(to: documents.appendingPathComponent("ow-seconds.json")) }
+        }
+        if let pg = proving {
+            let s = pg.stats()
+            line += String(format: " testgame people=%d alive=%d animals=%d cars=%d props=%d shots=%lld hits=%lld kills=%lld carHits=%lld rulesMs=%.3f rulesMaxMs=%.2f actorsDrawn=%lld actorTriangles=%lld",
+                           s.humans, s.alive, s.animals, s.cars, s.props, s.shots, s.hits, s.kills, s.carHits, s.meanStepMs, s.maxStepMs,
+                           (actors?.lastDrawn ?? 0) + (skins?.lastDrawn ?? 0), (actors?.lastTriangles ?? 0) + (skins?.lastTriangles ?? 0))
+            line += skins != nil ? " drawnAs=skins" : " drawnAs=live-meshes"
+        }
+        NSLog("%@", line)
     }
 
     private func save() {
@@ -1895,19 +2596,104 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
 
     func draw(in view: MTKView) {
+        guard !paused, !failed else { return }
         let now = CACurrentMediaTime(); let dt = Float(min(now - lastTime, 0.05)); lastTime = now; frame += 1
+        if frame == 1 { Watchdog.shared.start() }
+        Watchdog.shared.beat(inDraw: true); defer { Watchdog.shared.beat(inDraw: false) }
+        // Keep the displayed frame while state is transferred. Movement,
+        // simulation steps and autosave wait for the restore/save boundary.
+        if freeLoading || freeSaving { return }
+        if lastDrawCall > 0 { mainTimes.gap = max(mainTimes.gap, (now - lastDrawCall) * 1000) }; lastDrawCall = now
         if stats != nil, now >= stepEnd { nextStep() }
         guard let renderer = renderer else { return }
+        if let surface = renderer.surface, surface.assetLoadErrors > 0 {
+            failed = true; clearInput(); view.isPaused = true; sound?.stop()
+            fail("Prepared scene: a surface tile or texture could not be loaded. Reopen after restoring the package assets."); return
+        }
         if !benchmarking, abs(view.contentScaleFactor - UIScreen.main.nativeScale * playScale) > 0.01 { view.contentScaleFactor = UIScreen.main.nativeScale * playScale }
-        if following { followPath(now) } else if gameMode { stepGame(now) } else { frameThings = []; walk(dt) }
+        if let pad = GamePad.poll() {                         // a game controller: left stick moves, right stick looks
+            if simd_length(pad.move) > 0 { move = pad.move; padMoving = true } else if padMoving { move = .zero; padMoving = false }
+            if simd_length(pad.look) > 0 { look(dx: pad.look.x * 900 * dt, dy: -pad.look.y * 600 * dt) }
+            freeSprint = pad.sprint; if pad.jump { freeJump = true }
+        }
+        if following { followPath(now) } else if gameMode { stepGame(now) } else if freePlay { freeWalk(dt) } else { frameThings = []; walk(dt) }
+        if freePlay, now - lastLocalSave > 15 { lastLocalSave = now; let tg = now - lastTelegramSave > 300; if tg { lastTelegramSave = now }; saveFree(toTelegram: tg) }
         if let tr = thingRenderer, !frameThings.isEmpty {
             tr.tintMul = renderer.tintMul; tr.tintAdd = renderer.tintAdd; let list = frameThings, clock = rulesTime
             renderer.overlay = { enc, vp, format in tr.encode(enc, vp: vp, things: list, time: clock, format: format) }
         } else { renderer.overlay = nil }
+        if let pg = proving, let ar = actors {
+            pg.advance(now: now, eye: camera.eye, yawDegrees: camera.yaw * 180 / .pi, pitchDegrees: -camera.pitchUp * 180 / .pi, firing: now.truncatingRemainder(dividingBy: 4) < 0.6)
+            let before = renderer.overlay, list = pg.draws, eye = camera.eye, forward = camera.forward
+            if let sk = skins {
+                let effects = list.filter { $0.kind == Int32(PG_TRACER) || $0.kind == Int32(PG_IMPACT) }
+                renderer.overlay = { enc, vp, format in
+                    before?(enc, vp, format)
+                    sk.encode(enc, vp: vp, eye: eye, forward: forward, draws: list, format: format, light: pg.light)
+                    ar.encode(enc, vp: vp, eye: eye, forward: forward, draws: effects, format: format, light: pg.light)
+                }
+            } else {
+                renderer.overlay = { enc, vp, format in before?(enc, vp, format); ar.encode(enc, vp: vp, eye: eye, forward: forward, draws: list, format: format, light: pg.light) }
+            }
+        }
+        if let ow = openWorld {
+            if let error = ow.inputError { clearInput(); failed = true; view.isPaused = true; sound?.stop(); fail("world input rejected: \(error)"); return }
+            let tAll = freePlay ? (now - freeStart) / 3 : manualWorldControls ? max(0, now - owPlayStart) : following ? now - pathStart : 0
+            let cycle = freePlay ? 303.0 : owRouteSeconds          // free play: the whole day, night and storm (Atmosphere.at runs 0-303 s)
+            let t = cycle > 0 ? tAll.truncatingRemainder(dividingBy: cycle) : tAll
+            let atmo = Atmosphere.at(t); let eye = camera.eye
+            if let l = owLastEye, dt > 0 { owSpeed = owSpeed * 0.9 + simd_length(SIMD2(eye.x - l.x, eye.y - l.y)) / dt * 0.1 }; owLastEye = eye
+            let mode: Int32 = (manualWorldControls || freePlay) ? 1 : owMode(Int(max(0, t) * 20))
+            let a0 = CACurrentMediaTime()
+            let input = playerControlledWorld ? OWInput(actions: owHeldActions | owPressedActions, pitchUpDeg: camera.pitchUp * 180 / .pi) : nil
+            if ow.advance(now: now, eye: eye, yawDegrees: camera.yaw * 180 / .pi, dayHours: atmo.hours, mode: mode, input: input) { owPressedActions = 0 }
+            mainTimes.advance = max(mainTimes.advance, Game.ms(a0))
+            var cu = atmo.cellUniform; cu.3 = SIMD4(eye, Float(t)); renderer.atmo = cu; view.clearColor = atmo.clearColour
+            var light = atmo.actorLight; light.eye = SIMD4(eye, 0); skins?.atmosphere = light; actors?.atmosphere = light
+            let list = ow.draws; var far: [PGDraw] = []; var near: [PGDraw] = []
+            for d in list where d.kind == Int32(PG_HUMAN) || d.kind == Int32(PG_ANIMAL) || d.kind == Int32(PG_CAR) || d.kind == Int32(PG_PROP) {
+                if d.kind == Int32(PG_HUMAN), d.variant != 6, simd_length(SIMD3(d.x, d.y, d.z) - eye) < 240 { near.append(d) } else { far.append(d) }      // close-ups: full mesh
+            }
+            let p0 = CACurrentMediaTime()
+            particles?.update(dt: dt, now: now, time: Float(t), eye: eye, atmo: atmo, draws: list, fires: ow.fires, chimneys: ow.chimneys)
+            let s0 = CACurrentMediaTime(); mainTimes.particles = max(mainTimes.particles, (s0 - p0) * 1000)
+            sound?.update(now: now, eye: eye, forward: camera.forward, atmo: atmo, speed: owSpeed, mode: mode, events: ow.newEvents, draws: list, fires: ow.fires)
+            mainTimes.sound = max(mainTimes.sound, Game.ms(s0))
+            let right = camera.right, fwd = camera.forward, up = simd_cross(camera.right, camera.forward), sk = skins, ar = actors, pr = particles, tt = Float(t), sh = shadows
+            // light for the live characters: the level's light probes where it has them (surface light), else the rules' rays
+            let surf = renderer.surface; let lightAt: (SIMD3<Float>) -> SIMD2<Float> = { p in surf?.light(at: p) ?? ow.light(p) }
+            if let sf = surf {                                  // fire leaves the ground scorched where it burned (surface-light levels: ground found by the level's triangles)
+                for e in ow.newEvents where e.type == Int32(OW_IGNI) || e.type == Int32(OW_BURN) {
+                    let top = SIMD3<Float>(e.x, e.y, e.z + 40)
+                    if let t = sf.cast(top, SIMD3(0, 0, -1), maxT: 400) { worldMarks.append((place: SIMD4(e.x, e.y, top.z - t, e.type == Int32(OW_IGNI) ? 60 : 34), strength: 0.5)) }
+                }
+                if worldMarks.count > 256 { worldMarks.removeFirst(worldMarks.count - 256) }
+            }
+            let marks = worldMarks
+            let sunTravels = -ow.toSun, sunStrength = (atmo.sunMul.x + atmo.sunMul.y + atmo.sunMul.z) / 3
+            renderer.overlay = { enc, vp, format in
+                sh?.encodeMarks(enc, vp: vp, eye: eye, marks: marks, format: format)
+                sh?.encode(enc, vp: vp, eye: eye, sunTravels: sunTravels, sunStrength: sunStrength, draws: list, light: lightAt, format: format)
+                sk?.encode(enc, vp: vp, eye: eye, forward: fwd, draws: far, format: format, light: lightAt)
+                if !near.isEmpty { ar?.encode(enc, vp: vp, eye: eye, forward: fwd, draws: near, format: format, light: lightAt) }
+                pr?.encode(enc, vp: vp, eye: eye, right: right, up: up, time: tt, atmo: atmo, format: format)
+            }
+            owFrames += 1; if renderer.surface == nil, renderer.lastCellsUsed < 4 { owThin += 1 }
+            if following || manualWorldControls || freePlay, now - owLastSecond >= 1 { owSecond(now: now, t: t, elapsed: tAll) }
+        }
+        let f0 = CACurrentMediaTime()
         if frame % 6 == 0 { renderer.prefetch(around: camera.eye) }
-        guard let drawable = view.currentDrawable, let pass = view.currentRenderPassDescriptor, let cb = renderer.queue.makeCommandBuffer(),
-              let enc = cb.makeRenderCommandEncoder(descriptor: pass) else { return }
-        lastSize = (drawable.texture.width, drawable.texture.height)            // the true size of the frame being drawn
+        let d0 = CACurrentMediaTime(); mainTimes.prefetch = max(mainTimes.prefetch, (d0 - f0) * 1000)
+        let wantFX = renderer.surface != nil && !LaunchArgs.all.contains("-no-metalfx")
+        if wantFX, upscaler == nil {
+            var scale: Float = 0.7; if let i = LaunchArgs.all.firstIndex(of: "-render-scale"), i + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[i + 1]) { scale = v }
+            upscaler = Upscaler(device: device, scale: scale)
+        }
+        guard let drawable = view.currentDrawable, let cb = renderer.queue.makeCommandBuffer() else { return }
+        let fxPass = wantFX && GPUProbe.mode != 3 ? upscaler?.scenePass(width: drawable.texture.width, height: drawable.texture.height, format: view.colorPixelFormat, clear: view.clearColor) : nil
+        guard let pass = fxPass ?? view.currentRenderPassDescriptor, let enc = cb.makeRenderCommandEncoder(descriptor: pass) else { return }
+        let e0 = CACurrentMediaTime(); mainTimes.drawable = max(mainTimes.drawable, (e0 - d0) * 1000)
+        lastSize = fxPass != nil ? (upscaler?.inputSize ?? (drawable.texture.width, drawable.texture.height)) : (drawable.texture.width, drawable.texture.height)      // the true size of the frame being drawn
         let w = Float(lastSize.0), h = Float(lastSize.1); let s = (h / 2) / tan(30 * Float.pi / 180)     // 60 degrees top to bottom
         if gameMode, let level = host?.level, !level.isEmpty, level != packName { drawEnginePicture(enc, format: view.colorPixelFormat) }
         else {
@@ -1915,7 +2701,9 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             catch { if frame % 600 == 1 { fail("drawing: \(error)") } }
         }
         enc.endEncoding()
-        let run = stats; let used = renderer.lastCellsUsed
+        if fxPass != nil { upscaler?.finish(cb, into: drawable.texture) }
+        let c0 = CACurrentMediaTime(); mainTimes.encode = max(mainTimes.encode, (c0 - e0) * 1000)
+        let run = stats ?? inspectionStats; let used = renderer.lastCellsUsed
         if let r = run { r.lock.lock(); r.drawn.append(now); r.lock.unlock() }
         #if targetEnvironment(simulator)
         if let r = run { r.lock.lock(); r.presented.append(now); r.cellsUsed.append(used); r.lock.unlock() }      // the Simulator cannot report real presentation times
@@ -1936,11 +2724,12 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             if let g = self { g.liveLock.lock(); g.live.append(t); if g.live.count > 240 { g.live.removeFirst(120) }; g.gpuTotal += t; g.gpuFrames += 1; g.liveLock.unlock() }
         }
         cb.present(drawable); cb.commit()
+        mainTimes.commit = max(mainTimes.commit, Game.ms(c0)); let total = Game.ms(now); mainTimes.total = max(mainTimes.total, total); if total > 6 { mainTimes.slow += 1 }
         if frame % 60 == 0, !hud.hasPrefix("ERROR") {
             liveLock.lock(); let g = live.suffix(120); let p = liveShown.suffix(120).filter { $0 > 0 }; liveLock.unlock()
             let ms = g.isEmpty ? 0 : g.reduce(0, +) / Double(g.count) * 1000; let fps = p.count > 1 ? Double(p.count - 1) / (p.last! - p.first!) : 60 / max(now - hudMark, 0.001)
             hudMark = now
-            let label = stats.map { "benchmark \(packName) \($0.name), \(Int(max(0, stepEnd - now))) s left" } ?? (gameMode ? "REAL GAME RULES, level \(host?.level ?? "")\((host?.level ?? packName) == packName ? "" : " (the game's own small picture; \(prepareNote))")  left thumb moves, right thumb looks, double-tap here to switch" : "free walk: left thumb moves, right thumb looks, double-tap here to switch")
+            let label = inspectingSurface ? "SCENE INSPECTION ONLY: move/look; GTA rules are not running" : playerControlledWorld ? "Shared test world: left thumb moves, right thumb aims; buttons control actions" : stats.map { "benchmark \(packName) \($0.name), \(Int(max(0, stepEnd - now))) s left" } ?? (gameMode ? "REAL GAME RULES, level \(host?.level ?? "")\((host?.level ?? packName) == packName ? "" : " (the game's own small picture; \(prepareNote))")  left thumb moves, right thumb looks, double-tap here to switch" : "free walk: left thumb moves, right thumb looks, double-tap here to switch")
             var line = String(format: "%@  %d x %d   %.0f frames/s   GPU %.2f ms/frame = %.1f%% busy   views %d   heat %d\n%@", packName, lastSize.0, lastSize.1, fps, ms, ms * fps / 10, used, ProcessInfo.processInfo.thermalState.rawValue, label)
             if gameMode, let h = host {
                 let each = h.steps > 0 ? h.stepSeconds / Double(h.steps) * 1000 : 0
@@ -1988,10 +2777,10 @@ struct RootView: View {
             Text(game.hud).font(.system(size: 12, design: .monospaced)).foregroundColor(.green).padding(6).background(Color.black.opacity(0.45)).padding(.leading, 60).padding(.top, 8)
                 .onTapGesture(count: 2) { game.nextScene() }
             VStack { Spacer(); HStack { Spacer()
-                ForEach(["JUMP", "FIRE"], id: \.self) { name in
+                ForEach(game.inspectingSurface ? [] : game.playerControlledWorld ? (game.freePlay ? ["JUMP", "MELEE", "BOLT", "PUSH", "BURN"] : ["MELEE", "BOLT", "PUSH", "BURN"]) : ["JUMP", "FIRE"], id: \.self) { name in
                     Text(name).font(.system(size: 13, weight: .bold)).foregroundColor(.white).frame(width: 74, height: 74).background(Circle().fill(Color.white.opacity(0.18)))
-                        .gesture(DragGesture(minimumDistance: 0).onChanged { _ in if name == "FIRE" { game.fire = true } else { game.jump = true } }
-                            .onEnded { _ in if name == "FIRE" { game.fire = false } else { game.jump = false } })
+                        .gesture(DragGesture(minimumDistance: 0).onChanged { _ in if game.playerControlledWorld && name == "JUMP" { game.worldJump(true) } else if game.playerControlledWorld { game.worldAction(name, held: true) } else if name == "FIRE" { game.fire = true } else { game.jump = true } }
+                            .onEnded { _ in if game.playerControlledWorld && name == "JUMP" { game.worldJump(false) } else if game.playerControlledWorld { game.worldAction(name, held: false) } else if name == "FIRE" { game.fire = false } else { game.jump = false } })
                 }
             }.padding(.trailing, 70).padding(.bottom, 26) }
             if game.onExit != nil {
@@ -2019,7 +2808,7 @@ struct LibraryRehearsal: View {
                         .onTapGesture { inLibrary = false; game.resume() }
                 }
             }
-        }.onAppear { if CommandLine.arguments.contains("-check") { check(started: CACurrentMediaTime()) } }
+        }.onAppear { if LaunchArgs.all.contains("-check") { check(started: CACurrentMediaTime()) } }
     }
     private func place() -> [Float] { [game.camera.eye.x, game.camera.eye.y, game.camera.eye.z] }
     private func check(started: Double) {
@@ -2055,7 +2844,7 @@ struct LibraryRehearsal: View {
         }
     }
     private func write(_ r: [String: Any]) {
-        let name = CommandLine.arguments.contains("-fresh") ? "hallow-check-1.json" : "hallow-check-2.json"
+        let name = LaunchArgs.all.contains("-fresh") ? "hallow-check-1.json" : "hallow-check-2.json"
         if let d = try? JSONSerialization.data(withJSONObject: r, options: [.prettyPrinted, .sortedKeys]) { try? d.write(to: work.appendingPathComponent(name)) }
     }
 }
@@ -2129,19 +2918,34 @@ final class LongPlay {
 /// The test app. Started with -hallow it opens the player the way HALLOW will: it gets only a folder of game files (as HALLOW downloads
 /// them from Telegram) and a work folder; nothing is prepared in advance, so God's Eye prepares each level on the phone.
 /// Started with -longplay MINUTES (and -level NAME) it plays by itself and records the phone's state every second.
+/// A private developer inbox, separate from the library, Telegram account and game saves.
+struct SurfaceInspectionView: View {
+    @State private var closed = false
+    private static var folder: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("surface-inspection") }
+    var body: some View {
+        if closed { Text("Scene inspection closed. Open HALLOW normally to return to your library.") }
+        else { RootView(game: {
+            // CoreDevice's imported inbox is readable but may not be writable by the app.
+            // Keep runtime output outside the transferred tree, in an app-created directory.
+            let work = Self.folder.deletingLastPathComponent().appendingPathComponent("surface-inspection-results")
+            return Game(shipped: Self.folder.appendingPathComponent("input"), work: work)
+        }(), onExit: { closed = true }) }
+    }
+}
+
 @main struct CellsApp: App {
     static let asHallow: (content: URL, work: URL)? = {
-        guard CommandLine.arguments.contains("-hallow"), let data = Bundle.main.url(forResource: "Data", withExtension: nil) else { return nil }
+        guard LaunchArgs.all.contains("-hallow"), let data = Bundle.main.url(forResource: "Data", withExtension: nil) else { return nil }
         let work = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("hallow-mode"), content = work.appendingPathComponent("downloaded")
         // -fresh: as on the first day. No save, no prepared level, no earlier check result; only the game's files stay.
-        if CommandLine.arguments.contains("-fresh") { for old in ["home", "packages", "hallow-check-1.json", "hallow-check-2.json"] { try? FileManager.default.removeItem(at: work.appendingPathComponent(old)) } }
+        if LaunchArgs.all.contains("-fresh") { for old in ["home", "packages", "hallow-check-1.json", "hallow-check-2.json"] { try? FileManager.default.removeItem(at: work.appendingPathComponent(old)) } }
         try? FileManager.default.createDirectory(at: content, withIntermediateDirectories: true)
         if !FileManager.default.fileExists(atPath: content.appendingPathComponent("id1/pak0.pak").path) { try? FileManager.default.copyItem(at: data.appendingPathComponent("id1"), to: content.appendingPathComponent("id1")) }
         return (content, work)
     }()
     static let hallowGame: Game? = asHallow.map { Game(shipped: nil, content: $0.content, work: $0.work, saves: $0.work.appendingPathComponent("home")) }
     static let longPlay: (game: Game, driver: LongPlay)? = {
-        let a = CommandLine.arguments
+        let a = LaunchArgs.all
         guard let i = a.firstIndex(of: "-longplay"), i + 1 < a.count, let minutes = Double(a[i + 1]), minutes > 0 else { return nil }
         var level = "lq_e3m1"; if let j = a.firstIndex(of: "-level"), j + 1 < a.count { level = a[j + 1] }
         SoundOut.quiet = !a.contains("-loud")
@@ -2149,9 +2953,2877 @@ final class LongPlay {
     }()
     var body: some Scene {
         WindowGroup {
-            if let h = CellsApp.asHallow, let g = CellsApp.hallowGame { LibraryRehearsal(game: g, work: h.work) }
+            if LaunchArgs.all.contains("-inspect-surface") { SurfaceInspectionView() }
+            else if LaunchArgs.all.contains("-hallow2") { HallowHome() }
+            else if let h = CellsApp.asHallow, let g = CellsApp.hallowGame { LibraryRehearsal(game: g, work: h.work) }
             else if let l = CellsApp.longPlay { RootView(game: l.game).onAppear { l.driver.start() } }
             else { RootView() }
         }
+    }
+}
+
+// MARK: - Proving Ground: the test game's rules (pg_sim.cpp) and its moving things, drawn live over the stored views
+
+/// The test game's rules, run on the phone at 60 steps a second. The camera is the player.
+final class ProvingGround {
+    let world: OpaquePointer
+    private(set) var draws: [PGDraw] = []
+    private var buffer = [PGDraw](repeating: PGDraw(), count: 4096)
+    private var accumulator = 0.0, last = 0.0, lastShot = 0.0
+    private(set) var stepsDone = 0
+    private let pack: Pack
+    private var lightCache: [Int: SIMD2<Float>] = [:]
+    private let toSun = simd_normalize(SIMD3<Float>(-0.25, -0.15, 1))          // the bake's sun shines along (0.25, 0.15, -1)
+    private let skyDirections: [SIMD3<Float>] = [SIMD3<Float>(0, 0, 1), simd_normalize(SIMD3<Float>(1, 0, 1)), simd_normalize(SIMD3<Float>(-1, 0, 1)), simd_normalize(SIMD3<Float>(0, 1, 1)), simd_normalize(SIMD3<Float>(0, -1, 1))]
+
+    init(pack: Pack, civilians: Int, soldiersPerTeam: Int, animals: Int, cars: Int, props: Int, seed: UInt32) throws {
+        self.pack = pack
+        var cfg = PGConfig()
+        cfg.nx = pack.occDims.x; cfg.ny = pack.occDims.y; cfg.nz = pack.occDims.z
+        cfg.originX = pack.occOrigin.x; cfg.originY = pack.occOrigin.y; cfg.originZ = pack.occOrigin.z; cfg.voxel = 16
+        cfg.spawnX = pack.eye.x; cfg.spawnY = pack.eye.y; cfg.spawnZ = pack.eye.z
+        cfg.triangleCount = Int32(pack.triangles); cfg.seed = seed
+        cfg.civilians = Int32(civilians); cfg.soldiersPerTeam = Int32(soldiersPerTeam); cfg.animals = Int32(animals); cfg.cars = Int32(cars); cfg.props = Int32(props)
+        var made: OpaquePointer?
+        pack.occ.withUnsafeBufferPointer { occ in
+            pack.mesh.withUnsafeBytes { mesh in
+                cfg.openBits = occ.baseAddress
+                cfg.triangles = mesh.baseAddress?.assumingMemoryBound(to: Float.self)
+                made = pg_create(&cfg)
+            }
+        }
+        guard let w = made else { throw PackError(description: "test game rules: " + String(cString: pg_error())) }
+        world = w
+    }
+
+    deinit { pg_destroy(world) }
+
+    /// Runs the steps due since the last call (60 a second), then collects everything that moves.
+    func advance(now: Double, eye: SIMD3<Float>, yawDegrees: Float, pitchDegrees: Float, firing: Bool) {
+        if last == 0 { last = now }
+        accumulator += min(max(now - last, 0), 0.25); last = now
+        let shoot = firing && now - lastShot >= 0.15
+        if shoot { lastShot = now }
+        var p = PGPlayer(eyeX: eye.x, eyeY: eye.y, eyeZ: eye.z, yawDeg: yawDegrees, pitchDeg: pitchDegrees, firing: shoot ? 1 : 0)
+        while accumulator >= 1.0 / 60 { pg_step(world, &p); p.firing = 0; accumulator -= 1.0 / 60; stepsDone += 1 }
+        let n = Int(pg_draws(world, &buffer, Int32(buffer.count)))
+        draws = Array(buffer[0..<n])
+    }
+
+    func stats() -> PGStats { var s = PGStats(); pg_stats(world, &s); return s }
+
+    /// Sun and sky visibility at a point, from the level's open-space grid (cached per 16-inch voxel).
+    func light(_ p: SIMD3<Float>) -> SIMD2<Float> {
+        let o = pack.occOrigin, d = pack.occDims
+        let v = ((p - o) / 16).rounded(.down)
+        let key = Int(v.x) + 4096 * (Int(v.y) + 4096 * Int(v.z))
+        if let hit = lightCache[key] { return hit }
+        func clear(_ from: SIMD3<Float>, _ dir: SIMD3<Float>) -> Bool {
+            var q = from
+            for _ in 0..<64 {
+                q += dir * 16
+                let c = (q - o) / 16
+                if c.x < 0 || c.y < 0 || c.z < 0 || c.x >= Float(d.x) || c.y >= Float(d.y) || c.z >= Float(d.z) { return true }
+                if !pack.isOpen(q) { return false }
+            }
+            return true
+        }
+        let start = p + SIMD3<Float>(0, 0, 40)
+        let sun: Float = clear(start, toSun) ? 1 : 0
+        var sky: Float = 0
+        for dir in skyDirections where clear(start, dir) { sky += 1 }
+        let r = SIMD2<Float>(sun, sky / Float(skyDirections.count)); lightCache[key] = r; return r
+    }
+}
+
+struct ActorInstance { var model: simd_float4x4; var tint: SIMD4<Float>; var shade: SIMD4<Float>; var frames: SIMD4<Float> }
+struct ActorUniforms { var vp: simd_float4x4; var sun: SIMD4<Float>; var params: SIMD4<Float>
+    var sunMul = SIMD4<Float>(1, 1, 1, 0); var skyMul = SIMD4<Float>(1, 1, 1, 0); var fog = SIMD4<Float>(0, 0, 0, 0); var eye = SIMD4<Float>(0, 0, 0, 0) }
+/// Day, night and weather for things drawn over the stored views: sun and sky multipliers, fog colour + density per inch, eye.
+struct ActorLight { var sunMul = SIMD4<Float>(1, 1, 1, 0); var skyMul = SIMD4<Float>(1, 1, 1, 0); var fog = SIMD4<Float>(0, 0, 0, 0); var eye = SIMD4<Float>(0, 0, 0, 0) }
+/// Looks per variant: 0 guard, 1 bandit, 2-4 villagers, 5 swamp monster (the Proving Ground teams use 0 and 1).
+let personTints: [SIMD4<Float>] = [SIMD4(0.62, 0.68, 0.82, 1), SIMD4(0.62, 0.36, 0.28, 1), SIMD4(0.95, 0.85, 0.75, 1), SIMD4(0.75, 0.68, 0.55, 1), SIMD4(0.8, 0.9, 0.7, 1), SIMD4(0.36, 0.5, 0.42, 1), SIMD4(0.45, 0.22, 0.18, 1)]
+/// Animal variants in the open world, all drawn from the fox: 0 wolf, 1 deer, 2 dog (scale, tint).
+let animalLooks: [(Float, SIMD4<Float>)] = [(1.45, SIMD4(0.6, 0.6, 0.64, 1)), (1.9, SIMD4(0.9, 0.62, 0.4, 1)), (1.05, SIMD4(0.7, 0.55, 0.42, 1))]
+
+final class ActorModel {
+    struct Level { let vertexFirst: Int; let indexFirst: Int; let indexCount: Int }
+    struct Clip { let frames: Int; let fps: Float; let first: Int }
+    let joints: Int; let levels: [Level]; let clips: [Clip]; let radius: Float
+    let vertices: MTLBuffer; let indices: MTLBuffer; let palettes: MTLBuffer?; let texture: MTLTexture?
+    init(joints: Int, levels: [Level], clips: [Clip], radius: Float, vertices: MTLBuffer, indices: MTLBuffer, palettes: MTLBuffer?, texture: MTLTexture?) {
+        self.joints = joints; self.levels = levels; self.clips = clips; self.radius = radius
+        self.vertices = vertices; self.indices = indices; self.palettes = palettes; self.texture = texture
+    }
+}
+
+/// Draws the test game's people, animals, cars, loose objects and bullet effects (actors.pga, see ProvingGround/assets).
+final class ActorRenderer {
+    let device: MTLDevice
+    private let library: MTLLibrary; private var pipelines: [UInt: MTLRenderPipelineState] = [:]
+    private let depthState: MTLDepthStencilState; private let sampler: MTLSamplerState; private let white: MTLTexture; private let dummyPalette: MTLBuffer
+    private var models: [String: ActorModel] = [:]
+    private var rings: [MTLBuffer] = []; private var ring = 0; private let capacity = 4096
+    private(set) var lastDrawn = 0; private(set) var lastTriangles = 0
+    private let order = ["human", "fox", "car", "barrel", "cone", "box"]
+
+    init(device: MTLDevice, url: URL) throws {
+        self.device = device
+        let raw = try Data(contentsOf: url, options: .alwaysMapped)
+        guard raw.count > 8, raw.prefix(4) == Data("PGA1".utf8) else { throw PackError(description: "\(url.lastPathComponent) is not an actors file") }
+        let headerLength = Int(raw.subdata(in: 4..<8).withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) })
+        guard let header = try JSONSerialization.jsonObject(with: raw.subdata(in: 8..<(8 + headerLength))) as? [String: Any],
+              let list = header["models"] as? [String: [String: Any]] else { throw PackError(description: "actors header") }
+        let base = 8 + headerLength
+        func blob(_ any: Any?) throws -> [UInt8]? {
+            guard let b = any as? [Int], b.count == 3 else { return nil }
+            return try inflateRaw(raw.subdata(in: (base + b[0])..<(base + b[0] + b[1])), expected: b[2])
+        }
+        func buffer(_ bytes: [UInt8]) throws -> MTLBuffer {
+            var padded = bytes; if padded.count < 16 { padded += [UInt8](repeating: 0, count: 16 - padded.count) }
+            guard let b = device.makeBuffer(bytes: padded, length: padded.count, options: .storageModeShared) else { throw PackError(description: "actor buffer") }
+            return b
+        }
+        guard let queue = device.makeCommandQueue(), let mips = queue.makeCommandBuffer(), let blit = mips.makeBlitCommandEncoder() else { throw PackError(description: "actor queue") }
+        for (name, m) in list {
+            guard let vb = try blob(m["vertices"]), let ib = try blob(m["indices"]) else { throw PackError(description: "actor \(name): missing data") }
+            let levels = (m["levels"] as? [[String: Any]] ?? []).map { ActorModel.Level(vertexFirst: $0["vertexFirst"] as? Int ?? 0, indexFirst: $0["indexFirst"] as? Int ?? 0, indexCount: $0["indexCount"] as? Int ?? 0) }
+            let clips = (m["clips"] as? [[String: Any]] ?? []).map { ActorModel.Clip(frames: max($0["frames"] as? Int ?? 1, 1), fps: Float($0["fps"] as? Double ?? 30), first: $0["first"] as? Int ?? 0) }
+            var tex: MTLTexture?
+            if let t = m["texture"] as? [String: Any], let w = t["width"] as? Int, let h = t["height"] as? Int, let px = try blob(t["blob"]), px.count >= w * h * 4 {
+                let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm_srgb, width: w, height: h, mipmapped: true)
+                if let made = device.makeTexture(descriptor: d) {
+                    made.replace(region: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0, withBytes: px, bytesPerRow: w * 4); blit.generateMipmaps(for: made); tex = made
+                }
+            }
+            let pal = try blob(m["palettes"]).map { try buffer($0) }
+            models[name] = ActorModel(joints: m["joints"] as? Int ?? 0, levels: levels, clips: clips, radius: Float(m["radius"] as? Double ?? 50),
+                                      vertices: try buffer(vb), indices: try buffer(ib), palettes: pal, texture: tex)
+        }
+        blit.endEncoding(); mips.commit(); mips.waitUntilCompleted()
+        let one = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm_srgb, width: 1, height: 1, mipmapped: false)
+        guard let w1 = device.makeTexture(descriptor: one) else { throw PackError(description: "white texture") }
+        let px: [UInt8] = [255, 255, 255, 255]; w1.replace(region: MTLRegionMake2D(0, 0, 1, 1), mipmapLevel: 0, withBytes: px, bytesPerRow: 4); white = w1
+        let sd = MTLSamplerDescriptor(); sd.minFilter = .linear; sd.magFilter = .linear; sd.mipFilter = .linear; sd.sAddressMode = .repeat; sd.tAddressMode = .repeat; sd.maxAnisotropy = 4
+        let dd = MTLDepthStencilDescriptor(); dd.depthCompareFunction = .less; dd.isDepthWriteEnabled = true
+        guard let s = device.makeSamplerState(descriptor: sd), let ds = device.makeDepthStencilState(descriptor: dd),
+              let dp = device.makeBuffer(length: 64, options: .storageModeShared) else { throw PackError(description: "actor states") }
+        sampler = s; depthState = ds; dummyPalette = dp
+        for _ in 0..<4 {
+            guard let b = device.makeBuffer(length: capacity * MemoryLayout<ActorInstance>.stride, options: .storageModeShared) else { throw PackError(description: "actor instances") }
+            rings.append(b)
+        }
+        library = try device.makeLibrary(source: actorShaderSource, options: nil)
+        for name in order where models[name] == nil { throw PackError(description: "actors file has no \(name)") }
+    }
+
+    private func pipeline(_ format: MTLPixelFormat) throws -> MTLRenderPipelineState {
+        if let p = pipelines[format.rawValue] { return p }
+        let d = MTLRenderPipelineDescriptor(); d.vertexFunction = library.makeFunction(name: "a_vertex"); d.fragmentFunction = library.makeFunction(name: "a_fragment")
+        d.colorAttachments[0].pixelFormat = format; d.depthAttachmentPixelFormat = .depth32Float
+        let p = try device.makeRenderPipelineState(descriptor: d); pipelines[format.rawValue] = p; return p
+    }
+
+    private static func placement(_ x: Float, _ y: Float, _ z: Float, yawDegrees: Float, rollDegrees: Float = 0, scale: SIMD3<Float> = SIMD3(1, 1, 1)) -> simd_float4x4 {
+        let a = yawDegrees * .pi / 180, r = rollDegrees * .pi / 180
+        let rz = simd_float4x4(columns: (SIMD4(cos(a), sin(a), 0, 0), SIMD4(-sin(a), cos(a), 0, 0), SIMD4(0, 0, 1, 0), SIMD4(x, y, z, 1)))
+        let rx = simd_float4x4(columns: (SIMD4(1, 0, 0, 0), SIMD4(0, cos(r), sin(r), 0), SIMD4(0, -sin(r), cos(r), 0), SIMD4(0, 0, 0, 1)))
+        let s = simd_float4x4(diagonal: SIMD4(scale.x, scale.y, scale.z, 1))
+        return rz * rx * s
+    }
+
+    private static func frames(_ m: ActorModel, clip: Int, time: Float, still: Bool) -> SIMD4<Float> {
+        guard !m.clips.isEmpty else { return .zero }
+        let c = m.clips[min(max(clip, 0), m.clips.count - 1)]
+        if still { return SIMD4(Float(c.first), Float(c.first), 0, 0) }
+        let f = max(time, 0) * c.fps, whole = floor(f); let a = Int(whole) % c.frames, b = (a + 1) % c.frames
+        return SIMD4(Float(c.first + a), Float(c.first + b), f - whole, 0)
+    }
+
+    /// Everything the rules report this frame, depth-tested against the stored views already drawn.
+    var atmosphere = ActorLight(); var sunDirection = simd_normalize(SIMD3<Float>(-0.25, -0.15, 1))
+    func encode(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, forward: SIMD3<Float>, draws: [PGDraw], format: MTLPixelFormat, light: (SIMD3<Float>) -> SIMD2<Float>) {
+        lastDrawn = 0; lastTriangles = 0
+        guard !draws.isEmpty, let state = try? pipeline(format) else { return }
+        var groups = [[ActorInstance]](repeating: [], count: order.count * 3)
+        let tints = personTints
+        func level(_ distance: Float, _ near: Float, _ far: Float) -> Int { distance < near ? 0 : (distance < far ? 1 : 2) }
+        for d in draws {
+            let centre = SIMD3<Float>(d.x, d.y, d.z)
+            switch d.kind {
+            case Int32(PG_HUMAN), Int32(PG_ANIMAL):
+                let human = d.kind == Int32(PG_HUMAN); guard let m = models[human ? "human" : "fox"] else { continue }
+                let v = centre - eye; let dist = simd_length(v); if simd_dot(v, forward) < -m.radius * 1.5 { continue }
+                let dead = d.clip == Int32(PG_CLIP_DEATH); let roll = dead ? min(d.time / 0.5, 1) * 90 : 0
+                let clip: Int, still: Bool
+                if human { clip = 0; still = dead || d.clip == Int32(PG_CLIP_IDLE) || d.clip == Int32(PG_CLIP_AIM) }
+                else { clip = dead ? 0 : Int(min(max(d.clip, 0), 2)); still = dead }
+                let lit = light(centre)
+                let inst = ActorInstance(model: ActorRenderer.placement(d.x, d.y, d.z, yawDegrees: d.yaw, rollDegrees: roll),
+                                         tint: human ? tints[Int(min(max(d.variant, 0), 6))] : animalLooks[Int(min(max(d.variant, 0), 2))].1,
+                                         shade: SIMD4(lit.x, lit.y, 0, 0), frames: ActorRenderer.frames(m, clip: clip, time: d.time, still: still))
+                let l = human ? level(dist, 700, 1800) : level(dist, 500, 1400)
+                groups[(human ? 0 : 1) * 3 + min(l, m.levels.count - 1)].append(inst)
+            case Int32(PG_CAR):
+                guard let m = models["car"] else { continue }
+                let v = centre - eye; if simd_dot(v, forward) < -m.radius * 1.5 { continue }
+                let lit = light(centre)
+                let inst = ActorInstance(model: ActorRenderer.placement(d.x, d.y, d.z, yawDegrees: d.yaw), tint: d.variant == 0 ? SIMD4(1, 1, 1, 1) : SIMD4(0.45, 0.6, 1.0, 1),
+                                         shade: SIMD4(lit.x, lit.y, 0, 0), frames: .zero)
+                groups[2 * 3 + min(level(simd_length(v), 900, 2400), m.levels.count - 1)].append(inst)
+            case Int32(PG_PROP):
+                let cone = d.variant == 2; let lit = light(centre)
+                let inst = ActorInstance(model: ActorRenderer.placement(d.x, d.y, d.z, yawDegrees: d.yaw), tint: cone ? SIMD4(1, 1, 1, 1) : (d.variant == 0 ? SIMD4(1, 1, 1, 1) : SIMD4(0.35, 0.45, 0.6, 1)),
+                                         shade: SIMD4(lit.x, lit.y, 0, 0), frames: .zero)
+                groups[(cone ? 4 : 3) * 3].append(inst)
+            case Int32(PG_TRACER):
+                let a = centre, b = SIMD3<Float>(d.ex, d.ey, d.ez); let seg = b - a; let length = simd_length(seg); if length < 1 { continue }
+                let f = seg / length; var side = simd_cross(f, SIMD3(0, 0, 1)); if simd_length(side) < 1e-3 { side = SIMD3(0, 1, 0) }; side = simd_normalize(side); let up = simd_cross(side, f)
+                let mid = (a + b) / 2, thick: Float = 0.7
+                let model = simd_float4x4(columns: (SIMD4(f * length, 0), SIMD4(side * thick, 0), SIMD4(up * thick, 0), SIMD4(mid, 1)))
+                groups[5 * 3].append(ActorInstance(model: model, tint: SIMD4(1.0, 0.8, 0.35, 1), shade: SIMD4(0, 0, 1, 6), frames: .zero))
+            case Int32(PG_IMPACT):
+                let age = d.extra, size = 2.5 + age * 10, fade = max(0, 1 - age / 0.6)
+                let model = ActorRenderer.placement(d.x, d.y, d.z, yawDegrees: age * 300, scale: SIMD3(size, size, size))
+                let colour: SIMD4<Float> = d.variant == 0 ? SIMD4(1.0, 0.7, 0.3, 1) : SIMD4(0.8, 0.1, 0.05, 1)
+                groups[5 * 3].append(ActorInstance(model: model, tint: colour, shade: SIMD4(0, 0, 1, 4 * fade), frames: .zero))
+            default: continue
+            }
+        }
+        let ringBuffer = rings[ring]; ring = (ring + 1) % rings.count
+        let instances = ringBuffer.contents().bindMemory(to: ActorInstance.self, capacity: capacity); var used = 0
+        enc.setRenderPipelineState(state); enc.setDepthStencilState(depthState); enc.setCullMode(.none)
+        enc.setFragmentSamplerState(sampler, index: 0); enc.setVertexBuffer(ringBuffer, offset: 0, index: 1)
+        for (g, list) in groups.enumerated() where !list.isEmpty {
+            guard let m = models[order[g / 3]], g % 3 < m.levels.count else { continue }
+            let n = min(list.count, capacity - used); if n <= 0 { break }
+            for k in 0..<n { instances[used + k] = list[k] }
+            let lv = m.levels[g % 3]
+            var u = ActorUniforms(vp: vp, sun: SIMD4(sunDirection, 5), params: SIMD4(12, 0.9, Float(m.joints), 0.025), sunMul: atmosphere.sunMul, skyMul: atmosphere.skyMul, fog: atmosphere.fog, eye: atmosphere.eye)
+            enc.setVertexBuffer(m.vertices, offset: 0, index: 0); enc.setVertexBuffer(m.palettes ?? dummyPalette, offset: 0, index: 2)
+            enc.setVertexBytes(&u, length: MemoryLayout<ActorUniforms>.stride, index: 3); enc.setFragmentBytes(&u, length: MemoryLayout<ActorUniforms>.stride, index: 3)
+            enc.setFragmentTexture(m.texture ?? white, index: 0)
+            enc.drawIndexedPrimitives(type: .triangle, indexCount: lv.indexCount, indexType: .uint32, indexBuffer: m.indices, indexBufferOffset: lv.indexFirst * 4,
+                                      instanceCount: n, baseVertex: lv.vertexFirst, baseInstance: used)
+            used += n; lastDrawn += n; lastTriangles += n * lv.indexCount / 3
+        }
+    }
+}
+
+let actorShaderSource = """
+#include <metal_stdlib>
+using namespace metal;
+struct Vert { packed_float3 p; packed_float3 n; float2 uv; uchar4 c; uchar4 j; uchar4 w; uint pad; };
+struct Inst { float4x4 model; float4 tint; float4 shade; float4 frames; };
+struct U { float4x4 vp; float4 sun; float4 params; float4 sunMul; float4 skyMul; float4 fog; float4 eye; };
+struct VOut { float4 position [[position]]; float3 n; float2 uv; float4 c; float4 tint; float4 shade; float3 world; };
+
+vertex VOut a_vertex(uint vid [[vertex_id]], uint iid [[instance_id]], const device Vert *v [[buffer(0)]], const device Inst *inst [[buffer(1)]],
+                     const device float4x4 *pal [[buffer(2)]], constant U &u [[buffer(3)]]) {
+    Vert x = v[vid]; Inst I = inst[iid];
+    float4 p = float4(float3(x.p), 1.0); float4 n = float4(float3(x.n), 0.0);
+    uint J = uint(u.params.z);
+    if (J > 0) {
+        uint fa = uint(I.frames.x) * J, fb = uint(I.frames.y) * J; float t = I.frames.z;
+        float4 w = float4(x.w) / 255.0;
+        float4 c0 = float4(0.0), c1 = float4(0.0), c2 = float4(0.0), c3 = float4(0.0);
+        for (int k = 0; k < 4; k++) {
+            if (w[k] > 0.0) {
+                uint j = uint(x.j[k]); float4x4 a = pal[fa + j], b = pal[fb + j];
+                c0 += mix(a[0], b[0], t) * w[k]; c1 += mix(a[1], b[1], t) * w[k]; c2 += mix(a[2], b[2], t) * w[k]; c3 += mix(a[3], b[3], t) * w[k];
+            }
+        }
+        float4x4 m = float4x4(c0, c1, c2, c3);
+        p = m * p; n = m * n;
+    }
+    VOut o; float4 wp = I.model * p;
+    o.position = u.vp * wp; o.n = (I.model * n).xyz; o.uv = x.uv; o.c = float4(x.c) / 255.0; o.tint = I.tint; o.shade = I.shade; o.world = wp.xyz;
+    return o;
+}
+
+static float3 toLinear(float3 c) { return select(pow((c + 0.055) / 1.055, float3(2.4)), c / 12.92, c <= 0.04045); }
+static float3 toSrgb(float3 c) { return select(1.055 * pow(c, float3(1.0 / 2.4)) - 0.055, c * 12.92, c <= 0.0031308); }
+
+fragment float4 a_fragment(VOut i [[stage_in]], texture2d<float> tex [[texture(0)]], sampler s [[sampler(0)]], constant U &u [[buffer(3)]]) {
+    float3 rad;
+    if (i.shade.z > 0.5) {
+        rad = i.tint.rgb * i.shade.w;
+    } else {
+        float3 albedo = toLinear(i.c.rgb) * tex.sample(s, i.uv).rgb * i.tint.rgb;
+        float3 n = normalize(i.n);
+        float sun = max(dot(n, u.sun.xyz), 0.0) * i.shade.x;
+        float sky = (0.55 + 0.45 * n.z) * i.shade.y;
+        rad = albedo * (u.params.x * sun / M_PI_F * u.sunMul.rgb + (u.params.y * sky + u.params.w) * u.skyMul.rgb);
+    }
+    float3 x = rad * u.sun.w;
+    x = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+    if (u.fog.w > 0.0) x = mix(x, u.fog.rgb, 1.0 - exp(-length(i.world - u.eye.xyz) * u.fog.w));
+    return float4(toSrgb(x), 1.0);
+}
+"""
+
+// MARK: - Skins: the moving things as baked pictures (God's Eye for moving things, ProvingGround/assets/bake_skins.py)
+
+struct SkinInstance { var base: SIMD4<Float>; var right: SIMD4<Float>; var toward: SIMD4<Float>; var tint: SIMD4<Float>; var shade: SIMD4<Float> }
+struct SkinUniforms { var vp: simd_float4x4; var sun: SIMD4<Float>; var params: SIMD4<Float>
+    var sunMul = SIMD4<Float>(1, 1, 1, 0); var skyMul = SIMD4<Float>(1, 1, 1, 0); var fog = SIMD4<Float>(0, 0, 0, 0); var eye = SIMD4<Float>(0, 0, 0, 0) }
+
+/// Each person, animal, car and loose object is one flat card turned to the camera. It shows the baked picture for its animation
+/// frame and the direction it is seen from, lit with the baked surface directions, and writes the baked depth so it sits in the
+/// stored world correctly. The phone draws two triangles per moving thing, whatever the model's triangle count.
+final class SkinRenderer {
+    final class Skin {
+        let views: Int, frames: Int, radius: Float, cardHeight: Float; let clips: [(first: Int, frames: Int, fps: Float)]
+        let colour: MTLTexture, shape: MTLTexture
+        init(views: Int, frames: Int, radius: Float, cardHeight: Float, clips: [(first: Int, frames: Int, fps: Float)], colour: MTLTexture, shape: MTLTexture) {
+            self.views = views; self.frames = frames; self.radius = radius; self.cardHeight = cardHeight; self.clips = clips; self.colour = colour; self.shape = shape
+        }
+    }
+    let device: MTLDevice
+    private let library: MTLLibrary; private var pipelines: [UInt: MTLRenderPipelineState] = [:]
+    private let depthState: MTLDepthStencilState; private let sampler: MTLSamplerState
+    private var skins: [String: Skin] = [:]
+    private var rings: [MTLBuffer] = []; private var ring = 0; private let capacity = 4096
+    private(set) var lastDrawn = 0; private(set) var lastTriangles = 0; private(set) var memoryBytes = 0
+    private let order = ["human", "fox", "car", "barrel", "cone"]
+
+    init(device: MTLDevice, url: URL) throws {
+        self.device = device
+        let raw = try Data(contentsOf: url, options: .alwaysMapped)
+        guard raw.count > 8, raw.prefix(4) == Data("PGS1".utf8) else { throw PackError(description: "\(url.lastPathComponent) is not a skins file") }
+        let headerLength = Int(raw.subdata(in: 4..<8).withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) })
+        guard let header = try JSONSerialization.jsonObject(with: raw.subdata(in: 8..<(8 + headerLength))) as? [String: Any],
+              let list = header["models"] as? [String: [String: Any]] else { throw PackError(description: "skins header") }
+        let base = 8 + headerLength
+        func blob(_ any: Any?) throws -> [UInt8] {
+            guard let b = any as? [Int], b.count == 3 else { throw PackError(description: "skins blob") }
+            return try inflateRaw(raw.subdata(in: (base + b[0])..<(base + b[0] + b[1])), expected: b[2])
+        }
+        guard let queue = device.makeCommandQueue(), let mips = queue.makeCommandBuffer(), let blit = mips.makeBlitCommandEncoder() else { throw PackError(description: "skins queue") }
+        var memory = 0
+        for (name, m) in list {
+            guard let views = m["views"] as? Int, let frames = m["frames"] as? Int, let w = m["width"] as? Int, let h = m["height"] as? Int else { throw PackError(description: "skin \(name)") }
+            let slices = views * frames
+            func array(_ bytes: [UInt8], _ format: MTLPixelFormat) throws -> MTLTexture {
+                guard bytes.count >= slices * w * h * 4 else { throw PackError(description: "skin \(name): short data") }
+                let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: w, height: h, mipmapped: true)
+                d.textureType = .type2DArray; d.arrayLength = slices; d.usage = [.shaderRead]
+                guard let t = device.makeTexture(descriptor: d) else { throw PackError(description: "skin \(name): texture") }
+                bytes.withUnsafeBytes { p in
+                    for s in 0..<slices { t.replace(region: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0, slice: s, withBytes: p.baseAddress! + s * w * h * 4, bytesPerRow: w * 4, bytesPerImage: w * h * 4) }
+                }
+                blit.generateMipmaps(for: t); memory += slices * w * h * 4 * 4 / 3
+                return t
+            }
+            let clips = (m["clips"] as? [[String: Any]] ?? []).map { (first: $0["first"] as? Int ?? 0, frames: max($0["frames"] as? Int ?? 1, 1), fps: Float($0["fps"] as? Double ?? 15)) }
+            skins[name] = Skin(views: views, frames: frames, radius: Float(m["radius"] as? Double ?? 20), cardHeight: Float(m["cardHeight"] as? Double ?? 40), clips: clips,
+                               colour: try array(try blob(m["colour"]), .rgba8Unorm_srgb), shape: try array(try blob(m["shape"]), .rgba8Unorm))
+        }
+        blit.endEncoding(); mips.commit(); mips.waitUntilCompleted(); memoryBytes = memory
+        let sd = MTLSamplerDescriptor(); sd.minFilter = .linear; sd.magFilter = .linear; sd.mipFilter = .linear; sd.sAddressMode = .clampToEdge; sd.tAddressMode = .clampToEdge
+        let dd = MTLDepthStencilDescriptor(); dd.depthCompareFunction = .less; dd.isDepthWriteEnabled = true
+        guard let s = device.makeSamplerState(descriptor: sd), let ds = device.makeDepthStencilState(descriptor: dd) else { throw PackError(description: "skin states") }
+        sampler = s; depthState = ds
+        for _ in 0..<4 {
+            guard let b = device.makeBuffer(length: capacity * MemoryLayout<SkinInstance>.stride, options: .storageModeShared) else { throw PackError(description: "skin instances") }
+            rings.append(b)
+        }
+        library = try device.makeLibrary(source: skinShaderSource, options: nil)
+        for name in order where skins[name] == nil { throw PackError(description: "skins file has no \(name)") }
+    }
+
+    private func pipeline(_ format: MTLPixelFormat) throws -> MTLRenderPipelineState {
+        if let p = pipelines[format.rawValue] { return p }
+        let d = MTLRenderPipelineDescriptor(); d.vertexFunction = library.makeFunction(name: "s_vertex"); d.fragmentFunction = library.makeFunction(name: "s_fragment")
+        d.colorAttachments[0].pixelFormat = format; d.depthAttachmentPixelFormat = .depth32Float
+        let p = try device.makeRenderPipelineState(descriptor: d); pipelines[format.rawValue] = p; return p
+    }
+
+    var atmosphere = ActorLight(); var sunDirection = simd_normalize(SIMD3<Float>(-0.25, -0.15, 1))
+    /// People, animals, cars and loose objects from the rules' list; bullet effects are left to the caller.
+    func encode(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, forward: SIMD3<Float>, draws: [PGDraw], format: MTLPixelFormat, light: (SIMD3<Float>) -> SIMD2<Float>) {
+        lastDrawn = 0; lastTriangles = 0
+        guard !draws.isEmpty, let state = try? pipeline(format) else { return }
+        var groups = [[SkinInstance]](repeating: [], count: order.count)
+        let tints = personTints
+        for d in draws {
+            let g: Int, tint: SIMD4<Float>; var scale: Float = 1
+            switch d.kind {
+            case Int32(PG_HUMAN): g = 0; tint = tints[Int(min(max(d.variant, 0), 6))]; if d.variant == 5 { scale = 1.06 }; if d.variant == 6 { scale = 4.5 }      // 6: the boss
+            case Int32(PG_ANIMAL): g = 1; let look = animalLooks[Int(min(max(d.variant, 0), 2))]; tint = look.1; scale = look.0
+            case Int32(PG_CAR): g = 2; tint = d.variant == 0 ? SIMD4(1, 1, 1, 1) : SIMD4(0.45, 0.6, 1.0, 1)
+            case Int32(PG_PROP): g = d.variant == 2 ? 4 : 3; tint = d.variant == 1 ? SIMD4(0.35, 0.45, 0.6, 1) : SIMD4(1, 1, 1, 1)
+            default: continue
+            }
+            guard let skin = skins[order[g]] else { continue }
+            let p = SIMD3<Float>(d.x, d.y, d.z); var flat = SIMD3<Float>(eye.x - p.x, eye.y - p.y, 0); let dist = simd_length(flat)
+            if simd_dot(p - eye, forward) < -skin.radius * scale * 1.5 { continue }
+            flat = dist > 1e-3 ? flat / dist : SIMD3(1, 0, 0)
+            // the direction it is seen from, in the model's own frame, picks the baked view
+            let yaw = d.yaw * .pi / 180, seen = atan2(flat.y, flat.x) - yaw
+            var view = Int((seen / (2 * .pi) * Float(skin.views)).rounded()) % skin.views; if view < 0 { view += skin.views }
+            var frame = 0
+            if !skin.clips.isEmpty {
+                let dead = d.clip == Int32(PG_CLIP_DEATH), still = dead || ((d.kind == Int32(PG_HUMAN)) && (d.clip == Int32(PG_CLIP_IDLE) || d.clip == Int32(PG_CLIP_AIM)))
+                let ci = d.kind == Int32(PG_ANIMAL) ? (dead ? 0 : Int(min(max(d.clip, 0), 2))) : 0
+                let c = skin.clips[min(ci, skin.clips.count - 1)]
+                frame = c.first + (still ? 0 : Int(max(d.time, 0) * c.fps) % c.frames)
+            }
+            let right = simd_normalize(simd_cross(SIMD3<Float>(-flat.x, -flat.y, 0), SIMD3<Float>(0, 0, 1)))
+            let dead = d.clip == Int32(PG_CLIP_DEATH) && (d.kind == Int32(PG_HUMAN) || d.kind == Int32(PG_ANIMAL))
+            let lit = light(p)
+            groups[g].append(SkinInstance(base: SIMD4(p, skin.radius * scale), right: SIMD4(right, dead ? 0.25 : skin.cardHeight * scale), toward: SIMD4(flat, yaw), tint: tint,
+                                          shade: SIMD4(lit.x, lit.y, 0, Float(frame * skin.views + view))))
+        }
+        let buffer = rings[ring]; ring = (ring + 1) % rings.count
+        let out = buffer.contents().bindMemory(to: SkinInstance.self, capacity: capacity); var used = 0
+        enc.setRenderPipelineState(state); enc.setDepthStencilState(depthState); enc.setCullMode(.none)
+        enc.setFragmentSamplerState(sampler, index: 0); enc.setVertexBuffer(buffer, offset: 0, index: 1)
+        for (g, list) in groups.enumerated() where !list.isEmpty {
+            guard let skin = skins[order[g]] else { continue }
+            let n = min(list.count, capacity - used); if n <= 0 { break }
+            for k in 0..<n { out[used + k] = list[k] }
+            var u = SkinUniforms(vp: vp, sun: SIMD4(sunDirection, 5), params: SIMD4(12, 0.9, 0.025, Float(used)), sunMul: atmosphere.sunMul, skyMul: atmosphere.skyMul, fog: atmosphere.fog, eye: atmosphere.eye)
+            enc.setVertexBytes(&u, length: MemoryLayout<SkinUniforms>.stride, index: 3); enc.setFragmentBytes(&u, length: MemoryLayout<SkinUniforms>.stride, index: 3)
+            enc.setFragmentTexture(skin.colour, index: 0); enc.setFragmentTexture(skin.shape, index: 1)
+            enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: n, baseInstance: used)
+            used += n; lastDrawn += n; lastTriangles += 2 * n
+        }
+    }
+}
+
+let skinShaderSource = """
+#include <metal_stdlib>
+using namespace metal;
+struct Inst { float4 base; float4 right; float4 toward; float4 tint; float4 shade; };
+struct U { float4x4 vp; float4 sun; float4 params; float4 sunMul; float4 skyMul; float4 fog; float4 eye; };
+struct VOut { float4 position [[position]]; float2 uv; float3 world; float3 toward; float radius; float yaw; float4 tint; float4 shade; };
+
+constant float2 corner[6] = { float2(-1, 0), float2(1, 0), float2(1, 1), float2(-1, 0), float2(1, 1), float2(-1, 1) };
+
+vertex VOut s_vertex(uint vid [[vertex_id]], uint iid [[instance_id]], const device Inst *inst [[buffer(1)]], constant U &u [[buffer(3)]]) {
+    Inst I = inst[iid]; float2 c = corner[vid];
+    float h = I.right.w;
+    float3 up = float3(0, 0, 1);
+    float3 w = I.base.xyz + I.right.xyz * (c.x * I.base.w) + up * (c.y * h);
+    VOut o; o.position = u.vp * float4(w, 1.0); o.uv = float2((c.x + 1.0) * 0.5, 1.0 - c.y);
+    o.world = w; o.toward = I.toward.xyz; o.radius = I.base.w; o.yaw = I.toward.w; o.tint = I.tint; o.shade = I.shade;
+    return o;
+}
+
+struct FOut { float4 colour [[color(0)]]; float depth [[depth(any)]]; };
+
+static float3 toSrgb(float3 c) { return select(1.055 * pow(c, float3(1.0 / 2.4)) - 0.055, c * 12.92, c <= 0.0031308); }
+
+fragment FOut s_fragment(VOut i [[stage_in]], texture2d_array<float> colour [[texture(0)]], texture2d_array<float> shape [[texture(1)]], sampler s [[sampler(0)]], constant U &u [[buffer(3)]]) {
+    uint slice = uint(i.shade.w + 0.5);
+    float4 a = colour.sample(s, i.uv, slice);
+    if (a.a < 0.5) discard_fragment();
+    float4 sh = shape.sample(s, i.uv, slice);
+    float3 nm = normalize(sh.xyz * 2.0 - 1.0);
+    float cy = cos(i.yaw), sy = sin(i.yaw);
+    float3 n = float3(cy * nm.x - sy * nm.y, sy * nm.x + cy * nm.y, nm.z);
+    float3 albedo = a.rgb * i.tint.rgb;
+    float sun = max(dot(n, u.sun.xyz), 0.0) * i.shade.x;
+    float sky = (0.55 + 0.45 * n.z) * i.shade.y;
+    float3 rad = albedo * (u.params.x * sun / M_PI_F * u.sunMul.rgb + (u.params.y * sky + u.params.z) * u.skyMul.rgb);
+    float3 x = rad * u.sun.w;
+    x = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
+    float3 p = i.world + i.toward * (i.radius - 2.0 * i.radius * sh.a);
+    if (u.fog.w > 0.0) x = mix(x, u.fog.rgb, 1.0 - exp(-length(p - u.eye.xyz) * u.fog.w));
+    float4 clip = u.vp * float4(p, 1.0);
+    FOut o; o.colour = float4(toSrgb(x), 1.0); o.depth = clip.z / clip.w;
+    return o;
+}
+"""
+
+// MARK: - HALLOW (lean): Telegram as the game's storage. Sign in, upload the game's files, stream them back while playing.
+import Security
+import TDLibFramework
+
+/// One Telegram account through TDLib's JSON interface. Files go to the account's Saved Messages (private to the user).
+final class TelegramLink: ObservableObject {
+    static let shared = TelegramLink()
+    enum Step { case starting, phone, code, password, ready, failed }
+    @Published var step: Step = .starting
+    @Published var status = "Connecting to Telegram…"
+    @Published var account = ""
+    @Published var uploadNote = ""
+    @Published var uploading = false
+    @Published private(set) var gtaIntakeNote = ""
+    @Published private(set) var index: [String: String] = [:]          // file name in the game package -> Telegram remote file id
+
+    private var client: Int32 = 0, started = false, counter = 0, savedChat: Int64 = 0
+    private var handlers: [String: ([String: Any]) -> Void] = [:]
+    private var pendingUploads: [Int64: String] = [:]                    // temporary message id -> file name
+    private var singleUploads: [Int64: (String, (Bool) -> Void)] = [:]    // uploadOne: temporary message id -> file name, completion
+    private var rebuiltIndex = false
+    /// Each file is sent from a temporary copy that is deleted once Telegram has it, so TDLib cannot later hand the game back from
+    /// a local file: every play downloads over the network, as on a phone that never had the game.
+    private var uploadCopies: [String: URL] = [:]
+    private var uploadQueue: [(name: String, url: URL)] = []
+    private var uploadTotal = 0, uploadDoneCount = 0, uploadBytes: Int64 = 0, uploadStarted = 0.0
+    private(set) var downloads = 0, downloadBytes: Int64 = 0, downloadSeconds = 0.0
+    /// Telegram's notices that it slowed this account's uploads or downloads (non-Premium accounts that move large amounts).
+    private(set) var speedLimitNotices = 0
+    /// Uploads that went out at once (Telegram takes several files side by side faster than one after another).
+    var uploadParallel = 4
+    private var uploadsInFlight = 0
+    private let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+    private var indexURL: URL { documents.appendingPathComponent("telegram-index.json") }
+    var playFolder: URL { documents.appendingPathComponent("telegram-play") }
+
+    func start() {
+        guard !started else { return }
+        started = true
+        if let d = try? Data(contentsOf: indexURL), let m = try? JSONSerialization.jsonObject(with: d) as? [String: String] { index = m }
+        _ = td_execute("{\"@type\":\"setLogVerbosityLevel\",\"new_verbosity_level\":1}")
+        client = td_create_client_id()
+        let id = client
+        Thread.detachNewThread { [weak self] in
+            while true {
+                guard let raw = td_receive(1.0) else { continue }
+                let text = String(cString: raw)
+                guard let data = text.data(using: .utf8), let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { continue }
+                if let c = obj["@client_id"] as? Int, c != Int(id) { continue }
+                DispatchQueue.main.async { self?.handle(obj) }
+            }
+        }
+        send(["@type": "getOption", "name": "version"])
+    }
+
+    func send(_ query: [String: Any], then: (([String: Any]) -> Void)? = nil) {
+        var q = query
+        if let then { counter += 1; let tag = "q\(counter)"; q["@extra"] = tag; handlers[tag] = then }
+        guard let data = try? JSONSerialization.data(withJSONObject: q), let text = String(data: data, encoding: .utf8) else { return }
+        td_send(client, text)
+    }
+
+    func sendPhone(_ phone: String) { status = "Sending the code…"; send(["@type": "setAuthenticationPhoneNumber", "phone_number": phone.filter { !$0.isWhitespace }], then: failNote) }
+    func sendCode(_ code: String) { status = "Checking the code…"; send(["@type": "checkAuthenticationCode", "code": code.filter { $0.isNumber }], then: failNote) }
+    func sendPassword(_ password: String) { status = "Checking the password…"; send(["@type": "checkAuthenticationPassword", "password": password], then: failNote) }
+    private func failNote(_ r: [String: Any]) { if r["@type"] as? String == "error" { status = "Telegram: " + ((r["message"] as? String) ?? "error") } }
+
+    private func handle(_ o: [String: Any]) {
+        if let tag = o["@extra"] as? String, let h = handlers.removeValue(forKey: tag) { h(o); return }
+        switch o["@type"] as? String {
+        case "updateAuthorizationState":
+            if let st = o["authorization_state"] as? [String: Any] { authorization(st) }
+        case "updateFile":
+            if let f = o["file"] as? [String: Any], let remote = f["remote"] as? [String: Any], uploading {
+                let sent = (remote["uploaded_size"] as? Int64) ?? Int64((remote["uploaded_size"] as? Int) ?? 0), size = (f["size"] as? Int64) ?? Int64((f["size"] as? Int) ?? 0)
+                if size > 0 { uploadNote = String(format: "Uploading %d of %d: %.1f of %.1f MB", uploadDoneCount + 1, uploadTotal, Double(sent) / 1_048_576, Double(size) / 1_048_576) }
+            }
+        case "updateSpeedLimitNotification":
+            speedLimitNotices += 1
+            NSLog("CELLS TELEGRAM speed limit notice upload=%@ count=%lld", (o["is_upload"] as? Bool ?? false) ? "yes" : "no", Int64(speedLimitNotices))
+        case "updateMessageSendSucceeded":
+            if let old = (o["old_message_id"] as? Int64) ?? (o["old_message_id"] as? Int).map(Int64.init), let single = singleUploads.removeValue(forKey: old) {
+                let name = single.0, done = single.1
+                if let m = o["message"] as? [String: Any], let c = m["content"] as? [String: Any], let d = c["document"] as? [String: Any], let doc = d["document"] as? [String: Any],
+                   let remote = doc["remote"] as? [String: Any], let rid = remote["id"] as? String { index[name] = rid; saveIndex(); NSLog("CELLS TELEGRAM uploaded %@", name) }
+                done(true); return
+            }
+            guard let old = (o["old_message_id"] as? Int64) ?? (o["old_message_id"] as? Int).map(Int64.init), let name = pendingUploads.removeValue(forKey: old) else { return }
+            if let m = o["message"] as? [String: Any], let c = m["content"] as? [String: Any], let d = c["document"] as? [String: Any], let doc = d["document"] as? [String: Any],
+               let remote = doc["remote"] as? [String: Any], let rid = remote["id"] as? String {
+                index[name] = rid; saveIndex(); NSLog("CELLS TELEGRAM uploaded %@", name)
+                if let c = uploadCopies.removeValue(forKey: name) { try? FileManager.default.removeItem(at: c) }
+                if let s = doc["size"] as? Int { uploadBytes += Int64(s) }
+            }
+            uploadDoneCount += 1; uploadsInFlight -= 1; uploadNext()
+        case "updateMessageSendFailed":
+            if let old = (o["old_message_id"] as? Int64) ?? (o["old_message_id"] as? Int).map(Int64.init), let single = singleUploads.removeValue(forKey: old) { single.1(false); return }
+            if let old = (o["old_message_id"] as? Int64) ?? (o["old_message_id"] as? Int).map(Int64.init), let name = pendingUploads.removeValue(forKey: old) {
+                uploadsInFlight -= 1
+                if let c = uploadCopies.removeValue(forKey: name) { try? FileManager.default.removeItem(at: c) }
+                uploadNote = "Upload of \(name) failed: \((o["error"] as? [String: Any])?["message"] as? String ?? "error")"; uploading = false; uploadQueue = []
+            }
+        default: break
+        }
+    }
+
+    private func authorization(_ st: [String: Any]) {
+        switch st["@type"] as? String {
+        case "authorizationStateWaitTdlibParameters":
+            guard let keys = credentials() else { step = .failed; status = "Telegram app keys are missing from this build"; return }
+            let id = keys.0, hash = keys.1
+            let root = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Telegram")
+            try? FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+            send(["@type": "setTdlibParameters", "use_test_dc": false, "database_directory": root.appendingPathComponent("database").path, "files_directory": root.appendingPathComponent("files").path,
+                  "database_encryption_key": databaseKey().base64EncodedString(), "use_file_database": true, "use_chat_info_database": true, "use_message_database": true,
+                  "use_secret_chats": false, "api_id": id, "api_hash": hash, "system_language_code": "en", "device_model": "iPhone",
+                  "system_version": ProcessInfo.processInfo.operatingSystemVersionString, "application_version": "1.0"], then: failNote)
+        case "authorizationStateWaitPhoneNumber": step = .phone; status = "Sign in to Telegram"
+        case "authorizationStateWaitCode": step = .code; status = "Enter the code Telegram sent you"
+        case "authorizationStateWaitPassword": step = .password; status = "Enter your two-step verification password"
+        case "authorizationStateReady":
+            step = .ready; status = "Connected to Telegram"
+            NSLog("CELLS TELEGRAM signed in")
+            openSaved { [weak self] in
+                if LaunchArgs.all.contains("-gta-intake") { self?.beginGTAIntake() }
+            }
+        case "authorizationStateClosed": step = .failed; status = "Telegram session closed"
+        default: break
+        }
+    }
+
+    /// The account's Saved Messages chat, where the game's files are kept.
+    private func openSaved(_ then: @escaping () -> Void) {
+        if savedChat != 0 { then(); return }
+        send(["@type": "getMe"]) { [weak self] me in
+            guard let self else { return }
+            guard let uid = (me["id"] as? Int64) ?? (me["id"] as? Int).map(Int64.init) ?? (me["id"] as? NSNumber)?.int64Value else {
+                self.uploadNote = "Telegram did not return the account: \(me["message"] as? String ?? "unknown")"; NSLog("CELLS TELEGRAM getMe failed %@", "\(me)"); return
+            }
+            self.account = [me["first_name"] as? String, me["last_name"] as? String].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " ")
+            self.send(["@type": "createPrivateChat", "user_id": uid, "force": false]) { chat in
+                self.savedChat = (chat["id"] as? Int64) ?? (chat["id"] as? NSNumber)?.int64Value ?? 0
+                NSLog("CELLS TELEGRAM saved messages %@", self.savedChat != 0 ? "open" : "failed: \(chat)")
+                if self.savedChat != 0 { then() } else { self.uploadNote = "Could not open Saved Messages" }
+            }
+        }
+    }
+
+    private func credentials() -> (Int32, String)? {
+        guard let url = Bundle.main.url(forResource: "Data", withExtension: nil)?.appendingPathComponent("TelegramConfig.plist"), let data = try? Data(contentsOf: url),
+              let v = try? PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any],
+              let id = v["api_id"] as? NSNumber, let hash = v["api_hash"] as? String, hash.count == 32 else { return nil }
+        return (id.int32Value, hash)
+    }
+
+    private func databaseKey() -> Data {
+        let base: [String: Any] = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: "hallow.tdlib", kSecAttrAccount as String: "database"]
+        var q = base; q[kSecReturnData as String] = true; var out: CFTypeRef?
+        if SecItemCopyMatching(q as CFDictionary, &out) == errSecSuccess, let d = out as? Data { return d }
+        var bytes = [UInt8](repeating: 0, count: 32); _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes); let d = Data(bytes)
+        var add = base; add[kSecValueData as String] = d; add[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        SecItemAdd(add as CFDictionary, nil); return d
+    }
+
+    /// Forget which files of a game were sent, so the next upload sends them all again (a re-baked game). Done once per launch.
+    private var forgotten: Set<String> = []
+    func forgetUploads(prefix: String) {
+        guard !forgotten.contains(prefix) else { return }
+        forgotten.insert(prefix); let n = index.keys.filter { $0.hasPrefix(prefix) }.count
+        index = index.filter { !$0.key.hasPrefix(prefix) }; saveIndex(); NSLog("CELLS TELEGRAM forgot %lld uploaded files of %@", Int64(n), prefix)
+    }
+
+    private func saveIndex() { if let d = try? JSONSerialization.data(withJSONObject: index, options: [.sortedKeys]) { try? d.write(to: indexURL, options: .atomic) } }
+
+    /// Developer intake only: existing GTA documents are read through this app's
+    /// own signed-in account. No upload, deletion or Play readiness is performed.
+    private var gtaIntakeStarted = false
+    private func beginGTAIntake() {
+        guard !gtaIntakeStarted else { return }; gtaIntakeStarted = true
+        Task { @MainActor in await recoverGTAInput() }
+    }
+
+    @MainActor private func intakeCall(_ query: [String: Any], timeout: Double = 30) async throws -> [String: Any] {
+        try await withCheckedThrowingContinuation { continuation in
+            counter += 1; let tag = "gta-intake-\(counter)"
+            handlers[tag] = { reply in
+                if reply["@type"] as? String == "error" {
+                    continuation.resume(throwing: GTAIntakeError.invalid("Telegram: \(reply["message"] as? String ?? "request failed")"))
+                } else { continuation.resume(returning: reply) }
+            }
+            var q = query; q["@extra"] = tag; send(q)
+            DispatchQueue.main.asyncAfter(deadline: .now() + timeout) { [weak self] in
+                guard self?.handlers.removeValue(forKey: tag) != nil else { return }
+                continuation.resume(throwing: GTAIntakeError.invalid("Telegram request timed out"))
+            }
+        }
+    }
+
+    @MainActor private func recoverGTAInput() async {
+        // Developer copy-to can create an input directory whose owner differs
+        // from the app's. Treat that directory as read-only and create all
+        // output directly beneath the app-owned Documents directory.
+        let inputRoot = documents.appendingPathComponent("GTAIntake", isDirectory: true)
+        let root = documents.appendingPathComponent("GTAIntakeOutput", isDirectory: true)
+        var result: [String: Any] = ["schema": 1, "status": "INCOMPLETE", "startedUTC": ISO8601DateFormatter().string(from: Date()),
+            "game": "GTA5", "messagesSent": 0, "gameplayQualified": false, "gameExecuted": false, "gameAssetsModified": false,
+            "scope": "Existing Telegram documents and two bounded source archives for stored-view preparation"]
+        func write() { if let data = try? JSONSerialization.data(withJSONObject: result, options: [.prettyPrinted, .sortedKeys]) { try? data.write(to: root.appendingPathComponent("result.json"), options: .atomic) } }
+        do {
+            try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+            let requestData = try Data(contentsOf: inputRoot.appendingPathComponent("request.json"))
+            let request = try JSONSerialization.jsonObject(with: requestData) as? [String: Any]
+            guard let run = request?["runID"] as? String, !run.isEmpty, run.count <= 80,
+                  run.utf8.allSatisfy({ (48...57).contains($0) || (65...90).contains($0) || (97...122).contains($0) || $0 == 45 || $0 == 95 }),
+                  let request else { throw GTAIntakeError.invalid("Invalid GTA intake request") }
+            let mode = request["mode"] as? String ?? "archives"
+            guard mode == "archives" || mode == "ranges", !uploading else { throw GTAIntakeError.invalid("Unsupported or busy GTA intake") }
+            result["runID"] = run
+            let raw = try Data(contentsOf: inputRoot.appendingPathComponent("manifest.json"))
+            let digest = SHA256.hash(data: raw).map { String(format: "%02x", $0) }.joined()
+            guard request["manifestSHA256"] as? String == digest else { throw GTAIntakeError.invalid("GTA manifest binding changed") }
+            let manifest = try GTAStoredManifest.decode(raw)
+            result["manifestSHA256"] = digest; result["declaredFiles"] = manifest.files.count
+            gtaIntakeNote = "Checking your existing GTA upload in Telegram…"; write()
+            let me = try await intakeCall(["@type": "getMe"])
+            guard me["@type"] as? String == "user", try GTAIntakeValidation.integer(me["id"]) == manifest.chat,
+                  savedChat == manifest.chat else { throw GTAIntakeError.invalid("GTA manifest belongs to a different Telegram account") }
+            result["accountMatchesManifest"] = true
+            if mode == "ranges" {
+                guard let requested = request["ranges"] else { throw GTAIntakeError.invalid("No GTA ranges supplied") }
+                let ranges = try JSONDecoder().decode([GTAReadRange].self, from: JSONSerialization.data(withJSONObject: requested))
+                try GTAReadRange.validate(ranges, manifest: manifest)
+                result["scope"] = "Bounded original archive ranges for actual world-placement and material preparation"
+                result["requestedRanges"] = ranges.count; write()
+                let output = root.appendingPathComponent(run, isDirectory: true)
+                guard !FileManager.default.fileExists(atPath: output.path) else { throw GTAIntakeError.invalid("Use a fresh GTA range run ID") }
+                try FileManager.default.createDirectory(at: output, withIntermediateDirectories: false)
+                result["recoveredRanges"] = try await recoverGTARanges(ranges, manifest: manifest, output: output)
+                result["status"] = "EXISTING_GTA_TELEGRAM_RANGES_RECOVERED_IN_NEW_HALLOW"
+                result["finishedUTC"] = ISO8601DateFormatter().string(from: Date()); write()
+                gtaIntakeNote = "GTA source ranges recovered for world preparation."
+                NSLog("CELLS GTA range intake complete ranges=%lld", Int64(ranges.count))
+                return
+            }
+            guard let hashes = request["selectedArchiveSHA256"] as? [String: String],
+                  Set(hashes.keys) == Set(["common.rpf", "x64a.rpf"]) else { throw GTAIntakeError.invalid("Invalid GTA archive request") }
+            let parts = manifest.files.flatMap { $0.parts }
+            var resolved: [Int64: [String: Any]] = [:]
+            for start in stride(from: 0, to: parts.count, by: 100) {
+                let group = Array(parts[start..<min(start + 100, parts.count)])
+                let reply = try await intakeCall(["@type": "getMessages", "chat_id": manifest.chat, "message_ids": group.map { $0.message }])
+                let checked = try GTAIntakeValidation.documents(reply, parts: group, chat: manifest.chat)
+                resolved.merge(checked) { first, _ in first }
+                result["resolvedParts"] = resolved.count; write()
+            }
+            let output = root.appendingPathComponent(run, isDirectory: true)
+            guard !FileManager.default.fileExists(atPath: output.path) else { throw GTAIntakeError.invalid("Use a fresh GTA intake run ID") }
+            try FileManager.default.createDirectory(at: output, withIntermediateDirectories: false)
+            var recovered: [[String: Any]] = []
+            for name in hashes.keys.sorted() {
+                guard let file = manifest.files.first(where: { $0.path == name }), file.size > 0, file.size <= 64 * 1_048_576,
+                      file.parts.count == 1, let part = file.parts.first, let document = resolved[part.message] else {
+                    throw GTAIntakeError.invalid("Missing bounded GTA archive: \(name)")
+                }
+                gtaIntakeNote = "Reading \(name) from your GTA upload…"
+                let id = try GTAIntakeValidation.integer(document["id"])
+                let wasCached = (document["local"] as? [String: Any])?["is_downloading_completed"] as? Bool ?? false
+                let downloaded = try await intakeCall(["@type": "downloadFile", "file_id": id, "priority": 8, "offset": 0, "limit": 0, "synchronous": true], timeout: 180)
+                guard downloaded["@type"] as? String == "file", try GTAIntakeValidation.integer(downloaded["id"]) == id,
+                      try GTAIntakeValidation.integer(downloaded["size"]) == file.size,
+                      let local = downloaded["local"] as? [String: Any], local["is_downloading_completed"] as? Bool == true,
+                      let path = local["path"] as? String, !path.isEmpty, let expected = hashes[name] else {
+                    throw GTAIntakeError.invalid("Telegram did not complete \(name)")
+                }
+                let destination = output.appendingPathComponent(name), source = URL(fileURLWithPath: path), bytes = file.size
+                let actual = try await Task.detached(priority: .utility) {
+                    try GTAIntakeValidation.copyArchive(from: source, to: destination, bytes: bytes, expectedSHA256: expected)
+                }.value
+                recovered.append(["path": name, "bytes": bytes, "sha256": actual, "tdlibAlreadyCached": wasCached])
+                result["recoveredArchives"] = recovered; write()
+            }
+            result["status"] = "EXISTING_GTA_TELEGRAM_INPUT_VERIFIED_IN_NEW_HALLOW"
+            result["finishedUTC"] = ISO8601DateFormatter().string(from: Date()); write()
+            gtaIntakeNote = "Your GTA upload is connected: \(manifest.files.count) files, \(parts.count) parts. Source archives verified. GTA scene preparation is still required."
+            NSLog("CELLS GTA intake complete files=%lld parts=%lld", Int64(manifest.files.count), Int64(parts.count))
+        } catch {
+            result["error"] = error.localizedDescription; result["finishedUTC"] = ISO8601DateFormatter().string(from: Date()); write()
+            gtaIntakeNote = "GTA preparation: \(error.localizedDescription)"; NSLog("CELLS GTA intake stopped %@", error.localizedDescription)
+        }
+    }
+
+    @MainActor private func recoverGTARanges(_ ranges: [GTAReadRange], manifest: GTAStoredManifest, output: URL) async throws -> [[String: Any]] {
+        // Resolve only messages intersecting this request. Retain the exact chat,
+        // message and size binding; file IDs alone are session-local references.
+        var selected: [Int64: GTAStoredManifest.Part] = [:]
+        for range in ranges {
+            guard let file = manifest.files.first(where: { $0.path == range.path }) else { throw GTAIntakeError.invalid("Unknown range file") }
+            for slice in try range.slices(in: file) { selected[slice.part.message] = slice.part }
+        }
+        let parts = selected.values.sorted { $0.message < $1.message }
+        var resolved: [Int64: [String: Any]] = [:]
+        for start in stride(from: 0, to: parts.count, by: 100) {
+            let group = Array(parts[start..<min(start + 100, parts.count)])
+            let reply = try await intakeCall(["@type": "getMessages", "chat_id": manifest.chat, "message_ids": group.map { $0.message }])
+            resolved.merge(try GTAIntakeValidation.documents(reply, parts: group, chat: manifest.chat)) { first, _ in first }
+        }
+        var recovered: [[String: Any]] = []
+        for range in ranges {
+            guard let file = manifest.files.first(where: { $0.path == range.path }) else { throw GTAIntakeError.invalid("Unknown range file") }
+            gtaIntakeNote = "Reading GTA world data: \(range.path)…"
+            var bytes = Data(), sources: [[String: Any]] = []
+            for slice in try range.slices(in: file) {
+                guard let document = resolved[slice.part.message] else { throw GTAIntakeError.invalid("Unresolved range source") }
+                let id = try GTAIntakeValidation.integer(document["id"])
+                func available() async throws -> Int64 {
+                    let reply = try await intakeCall(["@type": "getFileDownloadedPrefixSize", "file_id": id, "offset": slice.offset])
+                    guard reply["@type"] as? String == "fileDownloadedPrefixSize" else { throw GTAIntakeError.invalid("Invalid range availability response") }
+                    return try GTAIntakeValidation.integer(reply["size"])
+                }
+                let before = try await available()
+                if before < slice.length {
+                    let downloaded = try await intakeCall(["@type": "downloadFile", "file_id": id, "priority": 8,
+                        "offset": slice.offset, "limit": slice.length, "synchronous": true], timeout: 180)
+                    guard downloaded["@type"] as? String == "file", try GTAIntakeValidation.integer(downloaded["id"]) == id,
+                          try GTAIntakeValidation.integer(downloaded["size"]) == slice.part.size else {
+                        throw GTAIntakeError.invalid("Range download source changed")
+                    }
+                }
+                guard try await available() >= slice.length else { throw GTAIntakeError.invalid("Requested contiguous GTA range is unavailable") }
+                let current = try await intakeCall(["@type": "getFile", "file_id": id])
+                guard current["@type"] as? String == "file", try GTAIntakeValidation.integer(current["id"]) == id,
+                      try GTAIntakeValidation.integer(current["size"]) == slice.part.size,
+                      let local = current["local"] as? [String: Any], let path = local["path"] as? String, !path.isEmpty else {
+                    throw GTAIntakeError.invalid("No matching GTA range cache file")
+                }
+                let initialURL = URL(fileURLWithPath: path)
+                let block = try await GTAIntakeValidation.readRangeFollowingMove(
+                    from: URL(fileURLWithPath: path), offset: slice.offset, length: slice.length) {
+                    // A file can move after getFile; refresh both the source
+                    // identity and contiguous-range proof before retrying.
+                    let stillAvailable = try await available() >= slice.length
+                    let refreshed = try await intakeCall(["@type": "getFile", "file_id": id])
+                    guard refreshed["@type"] as? String == "file", try GTAIntakeValidation.integer(refreshed["id"]) == id,
+                          try GTAIntakeValidation.integer(refreshed["size"]) == slice.part.size,
+                          let local = refreshed["local"] as? [String: Any], let path = local["path"] as? String, !path.isEmpty else {
+                        throw GTAIntakeError.invalid("No matching GTA range cache file after move")
+                    }
+                    if !stillAvailable {
+                        guard URL(fileURLWithPath: path) == initialURL, !FileManager.default.fileExists(atPath: path) else {
+                            throw GTAIntakeError.invalid("Requested GTA range became unavailable")
+                        }
+                        return initialURL
+                    }
+                    return URL(fileURLWithPath: path)
+                } repairMissing: {
+                    // Reset TDLib's local record only when the same path is
+                    // absent and this exact message has a completed remote
+                    // copy. The file is confirmed absent immediately before
+                    // requesting TDLib's local cache reset.
+                    let fresh = try await intakeCall(["@type": "getFile", "file_id": id])
+                    guard fresh["@type"] as? String == "file", try GTAIntakeValidation.integer(fresh["id"]) == id,
+                          try GTAIntakeValidation.integer(fresh["size"]) == slice.part.size,
+                          let local = fresh["local"] as? [String: Any], let latest = local["path"] as? String,
+                          URL(fileURLWithPath: latest) == initialURL, latest.hasPrefix("/"),
+                          !FileManager.default.fileExists(atPath: latest), local["can_be_downloaded"] as? Bool == true,
+                          let remote = fresh["remote"] as? [String: Any], let remoteID = remote["id"] as? String,
+                          !remoteID.isEmpty, remote["is_uploading_completed"] as? Bool == true else {
+                        throw GTAIntakeError.invalid("Missing GTA cache cannot be safely refreshed")
+                    }
+                    let cleared = try await intakeCall(["@type": "deleteFile", "file_id": id])
+                    guard cleared["@type"] as? String == "ok" else { throw GTAIntakeError.invalid("GTA cache reset failed") }
+                    let downloaded = try await intakeCall(["@type": "downloadFile", "file_id": id, "priority": 8,
+                        "offset": slice.offset, "limit": slice.length, "synchronous": true], timeout: 180)
+                    guard downloaded["@type"] as? String == "file", try GTAIntakeValidation.integer(downloaded["id"]) == id,
+                          try GTAIntakeValidation.integer(downloaded["size"]) == slice.part.size,
+                          try await available() >= slice.length,
+                          let local = downloaded["local"] as? [String: Any], let path = local["path"] as? String, !path.isEmpty else {
+                        throw GTAIntakeError.invalid("GTA range could not be downloaded after cache reset")
+                    }
+                    return URL(fileURLWithPath: path)
+                }
+                bytes.append(block)
+                sources.append(["message": slice.part.message, "partOffset": slice.part.offset, "offset": slice.offset,
+                    "length": slice.length, "alreadyAvailable": before >= slice.length])
+            }
+            guard Int64(bytes.count) == range.length else { throw GTAIntakeError.invalid("Incomplete logical GTA range") }
+            let destination = output.appendingPathComponent(range.id + ".bin")
+            guard !FileManager.default.fileExists(atPath: destination.path) else { throw GTAIntakeError.invalid("Duplicate GTA range output") }
+            try bytes.write(to: destination, options: .atomic)
+            let hash = SHA256.hash(data: bytes).map { String(format: "%02x", $0) }.joined()
+            recovered.append(["id": range.id, "path": range.path, "offset": range.offset, "length": range.length,
+                "sha256": hash, "sources": sources])
+            NSLog("CELLS GTA source range %@ bytes=%lld", range.id, range.length)
+        }
+        return recovered
+    }
+
+    /// Every file of a game folder in the app, sent one after another to Saved Messages; names are kept relative to the folder.
+    @Published var uploadFinished = false
+
+    func upload(folder: URL, prefix: String) {
+        guard step == .ready, !uploading else { NSLog("CELLS TELEGRAM upload refused step=%@ uploading=%@", "\(step)", uploading ? "yes" : "no"); return }
+        if savedChat == 0 { uploadNote = "Opening Saved Messages…"; openSaved { [weak self] in self?.upload(folder: folder, prefix: prefix) }; return }
+        var files: [(name: String, url: URL)] = []
+        if let e = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: [.isRegularFileKey]) {
+            for case let u as URL in e where (try? u.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true {
+                files.append((name: prefix + u.standardizedFileURL.path.replacingOccurrences(of: folder.standardizedFileURL.path + "/", with: ""), url: u))
+            }
+        }
+        files.sort { $0.name < $1.name }
+        uploadQueue = files.filter { index[$0.name] == nil }; uploadTotal = uploadQueue.count; uploadDoneCount = 0; uploadBytes = 0; uploadStarted = CACurrentMediaTime()
+        NSLog("CELLS TELEGRAM upload start files=%lld new=%lld folder=%@", Int64(files.count), Int64(uploadQueue.count), folder.path)
+        if files.isEmpty, !rebuiltIndex, !index.keys.contains(where: { $0.hasPrefix(prefix) }) {
+            // another phone, or this one after a reinstall: the game may already be in Saved Messages
+            uploadNote = "Looking for \(folder.lastPathComponent) in Saved Messages…"
+            rebuildIndex { [weak self] _ in self?.upload(folder: folder, prefix: prefix) }; return
+        }
+        if files.isEmpty {
+            // the app no longer carries this game (it went to Telegram on an earlier run): play from Telegram
+            let have = index.keys.filter { $0.hasPrefix(prefix) }.count
+            if have > 0 { uploadNote = "\(have) files of \(folder.lastPathComponent) are already in Telegram"; NSLog("CELLS TELEGRAM upload none here, %lld already in Telegram", Int64(have)); uploadFinished = true; return }
+            uploadNote = "No game files found in \(folder.lastPathComponent)"; return
+        }
+        if uploadQueue.isEmpty { uploadNote = "All \(files.count) files are already in Telegram"; uploadFinished = true; return }
+        uploadNote = "Uploading 1 of \(uploadTotal)…"; uploading = true; uploadsInFlight = 0
+        for _ in 0..<max(1, uploadParallel) { uploadNext() }
+    }
+
+    private func uploadNext() {
+        guard !uploadQueue.isEmpty else {
+            if uploading, uploadsInFlight <= 0 { uploading = false; uploadFinished = true; let s = CACurrentMediaTime() - uploadStarted
+                uploadNote = String(format: "Uploaded %d files, %.1f MB in %.0f s (%.1f MB/s)", uploadDoneCount, Double(uploadBytes) / 1_048_576, s, Double(uploadBytes) / 1_048_576 / max(s, 0.001))
+                NSLog("CELLS TELEGRAM upload files=%lld MB=%.1f seconds=%.1f", Int64(uploadDoneCount), Double(uploadBytes) / 1_048_576, s) }
+            return
+        }
+        let (name, original) = uploadQueue.removeFirst()
+        let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("hallow-upload", isDirectory: true)
+        try? FileManager.default.createDirectory(at: tmp, withIntermediateDirectories: true)
+        let copy = tmp.appendingPathComponent(UUID().uuidString + "-" + original.lastPathComponent)
+        let url: URL = (try? FileManager.default.copyItem(at: original, to: copy)) != nil ? copy : original
+        if url == copy { uploadCopies[name] = copy }
+        uploadsInFlight += 1
+        send(["@type": "sendMessage", "chat_id": savedChat,
+              "input_message_content": ["@type": "inputMessageDocument",
+                                        "document": ["@type": "inputDocument", "document": ["@type": "inputFileLocal", "path": url.path], "disable_content_type_detection": true],
+                                        "caption": ["@type": "formattedText", "text": "HALLOW · " + name]]]) { [weak self] m in
+            guard let self else { return }
+            if let id = (m["id"] as? Int64) ?? (m["id"] as? Int).map(Int64.init), m["@type"] as? String == "message" { self.pendingUploads[id] = name }
+            else { self.uploadsInFlight -= 1; self.uploadNote = "Upload of \(name) refused: \(m["message"] as? String ?? "error")"; NSLog("CELLS TELEGRAM upload refused %@", "\(m)"); self.uploading = false; self.uploadQueue = [] }
+        }
+    }
+
+    /// One file sent to Saved Messages outside the game upload (saves). The index learns its name when Telegram confirms it.
+    func uploadOne(file: URL, name: String, completion: @escaping (Bool) -> Void) {
+        DispatchQueue.main.async {
+            guard self.step == .ready else { completion(false); return }
+            if self.savedChat == 0 { self.openSaved { [weak self] in self?.uploadOne(file: file, name: name, completion: completion) }; return }
+            self.send(["@type": "sendMessage", "chat_id": self.savedChat,
+                       "input_message_content": ["@type": "inputMessageDocument",
+                                                 "document": ["@type": "inputDocument", "document": ["@type": "inputFileLocal", "path": file.path], "disable_content_type_detection": true],
+                                                 "caption": ["@type": "formattedText", "text": "HALLOW · " + name]]]) { [weak self] m in
+                if let id = (m["id"] as? Int64) ?? (m["id"] as? Int).map(Int64.init), m["@type"] as? String == "message" { self?.singleUploads[id] = (name, completion) }
+                else { NSLog("CELLS TELEGRAM single upload refused %@", name); completion(false) }
+            }
+        }
+    }
+
+    /// Reads Saved Messages back for HALLOW's files (caption "HALLOW · name"), newest first, and adds the ones the index lacks:
+    /// a game uploaded from another phone, or saves made there, become playable here. Up to 20 000 messages are read.
+    func rebuildIndex(completion: @escaping (Int) -> Void) {
+        rebuiltIndex = true
+        if savedChat == 0 { openSaved { [weak self] in self?.rebuildIndex(completion: completion) }; return }
+        var found = 0, pages = 0
+        func page(from: Int64) {
+            send(["@type": "getChatHistory", "chat_id": savedChat, "from_message_id": from, "offset": 0, "limit": 100, "only_local": false]) { [weak self] r in
+                guard let self = self else { return }
+                let list = r["messages"] as? [[String: Any]] ?? []; var last: Int64 = 0
+                for m in list {
+                    last = (m["id"] as? Int64) ?? (m["id"] as? Int).map(Int64.init) ?? last
+                    guard let c = m["content"] as? [String: Any], c["@type"] as? String == "messageDocument", let cap = (c["caption"] as? [String: Any])?["text"] as? String,
+                          cap.hasPrefix("HALLOW · "), let doc = (c["document"] as? [String: Any])?["document"] as? [String: Any],
+                          let rid = (doc["remote"] as? [String: Any])?["id"] as? String else { continue }
+                    let name = String(cap.dropFirst("HALLOW · ".count))
+                    if self.index[name] == nil { self.index[name] = rid; found += 1 }
+                }
+                pages += 1
+                if list.isEmpty || last == 0 || pages >= 200 { self.saveIndex(); NSLog("CELLS TELEGRAM index rebuilt found=%lld pages=%lld", Int64(found), Int64(pages)); completion(found) }
+                else { page(from: last) }
+            }
+        }
+        page(from: 0)
+    }
+
+    /// A file of the game package, downloaded from Telegram (or already in TDLib's cache). Calls back off the main thread.
+    func fetch(name: String, completion: @escaping (URL?) -> Void) {
+        DispatchQueue.main.async {
+            guard let rid = self.index[name] else { DispatchQueue.global().async { completion(nil) }; return }
+            let t0 = CACurrentMediaTime()
+            self.send(["@type": "getRemoteFile", "remote_file_id": rid, "file_type": ["@type": "fileTypeDocument"]]) { f in
+                guard let fid = f["id"] as? Int else { DispatchQueue.global().async { completion(nil) }; return }
+                self.send(["@type": "downloadFile", "file_id": fid, "priority": 32, "offset": 0, "limit": 0, "synchronous": true]) { r in
+                    let local = r["local"] as? [String: Any]
+                    guard let path = local?["path"] as? String, local?["is_downloading_completed"] as? Bool == true else { DispatchQueue.global().async { completion(nil) }; return }
+                    self.downloads += 1; self.downloadBytes += Int64((r["size"] as? Int) ?? 0); self.downloadSeconds += CACurrentMediaTime() - t0
+                    DispatchQueue.global().async { completion(URL(fileURLWithPath: path)) }
+                }
+            }
+        }
+    }
+
+    /// A file of the game package downloaded from Telegram straight into `dest`; TDLib's own copy is then deleted, so the game
+    /// takes the phone's storage once (the cache limit counts it once). Calls back off the main thread.
+    func fetchInto(name: String, dest: URL, completion: @escaping (Bool) -> Void) {
+        DispatchQueue.main.async {
+            guard let rid = self.index[name] else { DispatchQueue.global().async { completion(false) }; return }
+            let t0 = CACurrentMediaTime()
+            self.send(["@type": "getRemoteFile", "remote_file_id": rid, "file_type": ["@type": "fileTypeDocument"]]) { f in
+                guard let fid = f["id"] as? Int else { DispatchQueue.global().async { completion(false) }; return }
+                self.send(["@type": "downloadFile", "file_id": fid, "priority": 32, "offset": 0, "limit": 0, "synchronous": true]) { r in
+                    let local = r["local"] as? [String: Any]
+                    guard let path = local?["path"] as? String, local?["is_downloading_completed"] as? Bool == true else { DispatchQueue.global().async { completion(false) }; return }
+                    self.downloads += 1; self.downloadBytes += Int64((r["size"] as? Int) ?? 0); self.downloadSeconds += CACurrentMediaTime() - t0
+                    DispatchQueue.global().async {
+                        try? FileManager.default.removeItem(at: dest)
+                        let ok = (try? FileManager.default.copyItem(at: URL(fileURLWithPath: path), to: dest)) != nil
+                        DispatchQueue.main.async { self.send(["@type": "deleteFile", "file_id": fid]) }
+                        completion(ok)
+                    }
+                }
+            }
+        }
+    }
+
+    @Published var preloadNote = ""
+    /// The loading screen of a streamed level: its regions in the order the route first needs them, into the play cache, until
+    /// `budget` bytes, `parallel` at a time. Each region is checked by size and sha256. Regions already in the cache are kept.
+    func preloadRegions(game: String, cache: URL, order: [(name: String, bytes: Int, sha256: String)], budget: Int, parallel: Int,
+                        completion: @escaping (_ regions: Int, _ bytes: Int, _ alreadyHere: Int, _ failed: Int, _ seconds: Double) -> Void) {
+        try? FileManager.default.createDirectory(at: cache, withIntermediateDirectories: true)
+        var list: [(name: String, bytes: Int, sha256: String)] = []; var total = 0
+        for r in order { if total + r.bytes > budget { break }; list.append(r); total += r.bytes }
+        let t0 = CACurrentMediaTime(); var next = 0, running = 0, got = 0, gotBytes = 0, here = 0, failed = 0, finished = false
+        NSLog("CELLS TELEGRAM preload start regions=%lld MB=%.1f parallel=%lld", Int64(list.count), Double(total) / 1_048_576, Int64(parallel))
+        func finish() {
+            guard !finished, next >= list.count, running == 0 else { return }
+            finished = true; let s = CACurrentMediaTime() - t0
+            NSLog("CELLS TELEGRAM preload regions=%lld MB=%.1f alreadyHere=%lld failed=%lld seconds=%.1f MBps=%.2f speedLimitNotices=%lld", Int64(got), Double(gotBytes) / 1_048_576,
+                  Int64(here), Int64(failed), s, Double(gotBytes) / 1_048_576 / max(s, 0.001), Int64(speedLimitNotices))
+            completion(got, gotBytes, here, failed, s)
+        }
+        func pump() {
+            while running < max(1, parallel), next < list.count {
+                let r = list[next]; next += 1
+                let dest = cache.appendingPathComponent(r.name + ".jsnr")
+                if let n = (try? FileManager.default.attributesOfItem(atPath: dest.path))?[.size] as? Int, n == r.bytes { here += 1; got += 1; gotBytes += r.bytes; continue }
+                running += 1
+                fetchInto(name: game + ".stream/regions/" + r.name + ".jsnr", dest: dest) { ok in
+                    var good = ok
+                    if good, let d = try? Data(contentsOf: dest, options: .alwaysMapped) {
+                        good = d.count == r.bytes && SHA256.hash(data: d).map { String(format: "%02x", $0) }.joined() == r.sha256
+                    } else { good = false }
+                    if !good { try? FileManager.default.removeItem(at: dest) }
+                    DispatchQueue.main.async {
+                        running -= 1; if good { got += 1; gotBytes += r.bytes } else { failed += 1 }
+                        let s = CACurrentMediaTime() - t0
+                        self.preloadNote = String(format: "Loading the level from Telegram: %.0f of %.0f MB (%.1f MB/s)", Double(gotBytes) / 1_048_576, Double(total) / 1_048_576, Double(gotBytes) / 1_048_576 / max(s, 0.001))
+                        if (got + failed) % 20 == 0 { NSLog("CELLS TELEGRAM preload %lld of %lld MB=%.1f seconds=%.1f", Int64(got + failed), Int64(list.count), Double(gotBytes) / 1_048_576, s) }
+                        pump(); finish()
+                    }
+                }
+            }
+            finish()
+        }
+        pump()
+    }
+
+    /// The phone that uploaded the files still has them, so TDLib would hand them back without the network. Dropping TDLib's
+    /// local copies first makes play download from Telegram for real, as on a phone that never had them.
+    func forgetLocalCopies(prefix: String, completion: @escaping () -> Void) {
+        let names = index.keys.filter { $0.hasPrefix(prefix) }; var left = names.count; var dropped = 0
+        if left == 0 { completion(); return }
+        for n in names {
+            guard let rid = index[n] else { continue }
+            send(["@type": "getRemoteFile", "remote_file_id": rid, "file_type": ["@type": "fileTypeDocument"]]) { f in
+                guard let fid = f["id"] as? Int else { left -= 1; if left == 0 { completion() }; return }
+                self.send(["@type": "deleteFile", "file_id": fid]) { r in
+                    if r["@type"] as? String == "ok" { dropped += 1 }
+                    left -= 1; if left == 0 { NSLog("CELLS TELEGRAM local copies dropped %lld of %lld", Int64(dropped), Int64(names.count)); completion() }
+                }
+            }
+        }
+    }
+
+    /// Before play: the level's base file and region list come down first (the loading screen); regions follow while playing.
+    func preparePlay(game: String, also: [String] = [], completion: @escaping (String?) -> Void) {
+        let folder = playFolder.appendingPathComponent(game + ".stream")
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let needed = ["base.jsnw", "manifest.json"] + also; var left = needed.count; var failed: String?
+        let t0 = CACurrentMediaTime()
+        for n in needed {
+            fetch(name: game + ".stream/" + n) { url in
+                var problem: String?
+                if let url { let dest = folder.appendingPathComponent(n); try? FileManager.default.removeItem(at: dest); do { try FileManager.default.copyItem(at: url, to: dest) } catch { problem = "\(error)" } }
+                else { problem = "\(n) is not in Telegram yet" }
+                DispatchQueue.main.async { if let problem { failed = problem }; left -= 1
+                    if left == 0 { NSLog("CELLS TELEGRAM loading screen files=%lld seconds=%.1f", Int64(needed.count), CACurrentMediaTime() - t0); completion(failed) } }
+            }
+        }
+    }
+}
+
+/// HALLOW's first screen in this build: sign in, put the test game into Telegram, play it from Telegram.
+struct HallowHome: View {
+    @ObservedObject var tg = TelegramLink.shared
+    @State private var phone = ""; @State private var code = ""; @State private var password = ""
+    @State private var playing = false; @State private var note = ""; @State private var importing = false
+    var body: some View {
+        if playing { RootView(onExit: { playing = false }) }
+        else {
+            ZStack {
+                Color.black.ignoresSafeArea()
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 14) {
+                        Text("HALLOW").font(.largeTitle.bold()).foregroundColor(.white)
+                        Button("Import a game you own (Witcher 3 from its GOG installer)") { importing = true }.buttonStyle(.bordered)
+                        Text(tg.status).foregroundColor(.gray)
+                        if !tg.gtaIntakeNote.isEmpty { Text(tg.gtaIntakeNote).foregroundColor(.white) }
+                        switch tg.step {
+                        case .phone:
+                            TextField("Phone number with country code, for example +91 98…", text: $phone).keyboardType(.phonePad).textFieldStyle(.roundedBorder)
+                            Button("Send code") { tg.sendPhone(phone) }.buttonStyle(.borderedProminent)
+                        case .code:
+                            TextField("Code", text: $code).keyboardType(.numberPad).textFieldStyle(.roundedBorder)
+                            Button("Sign in") { tg.sendCode(code) }.buttonStyle(.borderedProminent)
+                        case .password:
+                            SecureField("Two-step verification password", text: $password).textFieldStyle(.roundedBorder)
+                            Button("Continue") { tg.sendPassword(password) }.buttonStyle(.borderedProminent)
+                        case .ready:
+                            Text("Signed in as \(tg.account)").foregroundColor(.white)
+                            Text("Test game in Telegram: \(tg.index.keys.filter { $0.hasPrefix(game + ".stream/") }.count) files").foregroundColor(.gray)
+                            Button(tg.uploading ? "Uploading…" : "Put the test game into Telegram") { upload() }.buttonStyle(.borderedProminent).disabled(tg.uploading)
+                            Text(tg.uploadNote).foregroundColor(.white)
+                            Button("Play the test game from Telegram") { play() }.buttonStyle(.bordered).disabled(tg.uploading)
+                            Text(note).foregroundColor(.white)
+                            if !tg.preloadNote.isEmpty { Text(tg.preloadNote).foregroundColor(.white) }
+                        case .starting:
+                            ProgressView().tint(.white)
+                        case .failed:
+                            Text("Telegram is not available in this build.").foregroundColor(.red)
+                        }
+                    }.padding(28)
+                }
+            }
+            .sheet(isPresented: $importing) { ImportView() }
+            .onAppear { tg.start(); if auto, tg.step == .ready { upload() } }
+            .onChange(of: tg.step) { step in if auto, step == .ready { upload() } }
+            .onChange(of: tg.uploadFinished) { done in if auto, done { play() } }
+        }
+    }
+
+    private var auto: Bool { LaunchArgs.all.contains("-autoplay") }
+    /// -game NAME: any game baked by scene_bake.py (its folder Data/NAME.stream); -brutal: the brutal test; -ow: the
+    /// Witcher-profile open world; otherwise the Proving Ground in Sponza.
+    private var game: String {
+        let a = LaunchArgs.all
+        if let i = a.firstIndex(of: "-game"), i + 1 < a.count { return a[i + 1] }
+        return a.contains("-brutal") ? "brutal" : a.contains("-ow") ? "openworld" : "sponza"
+    }
+    /// A game from scene_bake.py, which always writes prefetch-order.json.
+    private var named: Bool { LaunchArgs.all.contains("-game") }
+
+    private func upload() {
+        if LaunchArgs.all.contains("-reupload") { tg.forgetUploads(prefix: game + ".stream/") }      // a new bake of the same game: send it again
+        // a game baked by scene_bake.py ships in Data/games/NAME.stream (the project copies that whole folder); the test worlds in Data/
+        if let data = Bundle.main.url(forResource: "Data", withExtension: nil) {
+            let own = data.appendingPathComponent("games/" + game + ".stream")
+            tg.upload(folder: FileManager.default.fileExists(atPath: own.path) ? own : data.appendingPathComponent(game + ".stream"), prefix: game + ".stream/")
+        }
+    }
+
+    private func play() {
+        note = "Downloading the start of the level from Telegram…"; NSLog("CELLS TELEGRAM play requested")
+        let game = self.game, ow = game != "sponza"
+        // the brutal test: a level bigger than the phone's 1 GB cache. The loading screen fills the cache with the regions the
+        // route needs first (prefetch-order.json), up to -preload-mb (default 985); the rest stream while playing.
+        let preload = game == "brutal" || named
+        var extra: [String] = []
+        if ow { extra = ["actors.pga", "skins.pgs", "openworld.rules", "openworld-extras.json", "openworld-poses.json"] }
+        if preload { extra.append("prefetch-order.json") }
+        let also = extra
+        tg.forgetLocalCopies(prefix: game + ".stream/") {
+            tg.preparePlay(game: game, also: also) { failed in
+                if let failed { note = "Cannot play yet: \(failed)"; NSLog("CELLS TELEGRAM play failed %@", failed); return }
+                let given = LaunchArgs.all
+                func number(_ flag: String, _ fallback: Double) -> Double { if let i = given.firstIndex(of: flag), i + 1 < given.count, let v = Double(given[i + 1]) { return v }; return fallback }
+                let cacheMB = preload ? number("-preload-mb", 985) : (game == "brutal" ? 300 : 150)
+                func start() {
+                    NSLog("CELLS TELEGRAM play starts")
+                    // the long step's length and resolution come from the launch options (-minutes N, -sustain-half), so a test can be chosen without a new build
+                    var minutes = "5"
+                    if let i = given.firstIndex(of: "-minutes"), i + 1 < given.count { minutes = given[i + 1] }
+                    let me: String = CommandLine.arguments.first ?? "app"
+                    if ow {
+                        var a: [String] = [me, "-pack", game + "-streamed", "-only"]
+                        a.append(given.contains("-interactive-ow") ? "-interactive-ow" : "-bench")
+                        if given.contains("-game") { a += ["-game", game] }
+                        if !preload { a.append("-cold") }
+                        a += ["-telegram", "-ow", "-minutes", "0", "-skip-prepare", "-cache-mb", String(Int(cacheMB))]
+                        if let i = given.firstIndex(of: "-soak-minutes"), i + 1 < given.count { a += ["-soak-minutes", given[i + 1]] }      // the long heat test
+                        for flag in ["-free", "-no-metalfx", "-gpu-probe", "-gpu-ramp"] where given.contains(flag) { a.append(flag) }                                  // walk anywhere; MetalFX off
+                        if let i = given.firstIndex(of: "-render-scale"), i + 1 < given.count { a += ["-render-scale", given[i + 1]] }
+                        LaunchArgs.all = a
+                    }
+                    else {
+                        var a: [String] = [me, "-bench", "-pack", "sponza-streamed", "-only", "-cold", "-telegram", "-minutes", minutes, "-skip-prepare", "-pg"]
+                        if given.contains("-sustain-half") { a.append("-sustain-half") }
+                        LaunchArgs.all = a
+                    }
+                    playing = true
+                }
+                guard preload else { start(); return }
+                let folder = tg.playFolder.appendingPathComponent(game + ".stream")
+                guard let d = try? Data(contentsOf: folder.appendingPathComponent("prefetch-order.json")), let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
+                      let list = j["order"] as? [[String: Any]] else { note = "Cannot play yet: prefetch-order.json is damaged"; NSLog("CELLS TELEGRAM play failed prefetch order"); return }
+                let order = list.compactMap { e -> (name: String, bytes: Int, sha256: String)? in
+                    guard let n = e["name"] as? String, let b = (e["bytes"] as? NSNumber)?.intValue, let h = e["sha256"] as? String else { return nil }; return (n, b, h) }
+                let cache = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("streamed/" + game)
+                if given.contains("-cold") { try? FileManager.default.removeItem(at: cache) }
+                note = "Loading the level from Telegram…"
+                tg.preloadRegions(game: game, cache: cache, order: order, budget: Int(cacheMB * 1_048_576), parallel: Int(number("-preload-parallel", 8))) { _, _, _, failed, _ in
+                    if failed > 0 { NSLog("CELLS TELEGRAM preload had %lld failed regions; they stream while playing", Int64(failed)) }
+                    start()
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Open world: the Witcher-profile test (Experiments/ProvingGround/world, sim/ow_sim.cpp)
+
+/// The open-world rules on the phone, 60 steps a second: the population that comes and goes round the player, fights, animals,
+/// carts, signs. Ground, obstacles and road come from openworld.rules; the level mesh from the package.
+/// The steps run on their own thread, never on the thread that draws: each frame takes what the last batch of steps produced
+/// (people, events, statistics, sun and sky light at their places) and, if that batch is done, starts the next one. A batch
+/// is at most 4 steps; when the rules fall behind, time is dropped (the world slows for a moment) instead of piling up.
+final class OpenWorld {
+    let world: OpaquePointer
+    private(set) var draws: [PGDraw] = []
+    private(set) var newEvents: [OWEvent] = []
+    private var accumulator = 0.0, last = 0.0
+    private var transferringState = false // drawing thread; work stays on rulesQueue
+    // owned by the rules thread
+    private let rulesQueue = DispatchQueue(label: "hallow.openworld.rules", qos: .userInteractive)
+    private var buffer = [PGDraw](repeating: PGDraw(), count: 4096)
+    private var eventBuffer = [OWEvent](repeating: OWEvent(), count: 512); private var seq: Int64 = 0
+    // handed from the rules thread to the drawing thread
+    private let shareLock = NSLock()
+    private var busy = false, sharedDraws: [PGDraw] = [], sharedEvents: [OWEvent] = [], sharedStats = OWStats(), sharedLight: [Int: SIMD2<Float>] = [:]
+    private var sharedSteps = 0, sharedBatchMaxMs = 0.0, sharedDroppedSteps = 0
+    private var sharedError: String?
+    private var statsSnapshot = OWStats(), lightSnapshot: [Int: SIMD2<Float>] = [:]
+    /// Steps done so far (as of the last finished batch).
+    var stepsDone: Int { shareLock.lock(); defer { shareLock.unlock() }; return sharedSteps }
+    var inputError: String? { shareLock.lock(); defer { shareLock.unlock() }; return sharedError }
+    /// Called on the drawing thread when resuming; time away is not simulation debt.
+    func resetClock() { last = 0; accumulator = 0 }
+    /// The longest batch of steps (ms) since the last call, and the steps dropped because the rules fell behind.
+    func takeBatchStats() -> (maxMs: Double, dropped: Int) { shareLock.lock(); defer { shareLock.unlock() }; let r = (sharedBatchMaxMs, sharedDroppedSteps); sharedBatchMaxMs = 0; return r }
+    let fires: [SIMD3<Float>]; let chimneys: [SIMD3<Float>]
+    let toSun: SIMD3<Float>
+    let brutal: Bool
+    private var lightCache: [Int: SIMD2<Float>] = [:]
+
+    init(pack: Pack, rules: URL, extras: URL) throws {
+        let r = try Data(contentsOf: rules)
+        let v2 = r.prefix(4) == Data("OWR2".utf8)          // OWR2: the brutal test, with a boss and a bigger population
+        guard r.count > 92, r.prefix(4) == Data("OWR1".utf8) || v2 else { throw PackError(description: "\(rules.lastPathComponent) is not an open-world rules file") }
+        brutal = v2
+        let x = try JSONSerialization.jsonObject(with: Data(contentsOf: extras)) as? [String: Any] ?? [:]
+        func points(_ k: String) -> [SIMD3<Float>] { (x[k] as? [[NSNumber]] ?? []).compactMap { $0.count >= 3 ? SIMD3($0[0].floatValue, $0[1].floatValue, $0[2].floatValue) : nil } }
+        fires = points("fires"); chimneys = points("smoke")
+        let s = (x["sunTravels"] as? [NSNumber] ?? [0.52, 0.42, -0.74]).map { $0.floatValue }; toSun = simd_normalize(-SIMD3(s[0], s[1], s[2]))
+        var made: OpaquePointer?
+        r.withUnsafeBytes { raw in
+            let n = raw.baseAddress!.advanced(by: 4).assumingMemoryBound(to: Int32.self); let f = raw.baseAddress!.advanced(by: 36).assumingMemoryBound(to: Float.self)
+            var c = OWConfig()
+            c.hnx = n[1]; c.hny = n[2]; c.obstacleCount = n[3]; c.boxCount = n[4]; c.roadCount = n[5]; c.townFrom = n[6]; c.townTo = n[7]
+            c.hox = f[0]; c.hoy = f[1]; c.hstep = f[2]; c.waterLevel = f[3]; c.swampX = f[4]; c.swampY = f[5]; c.swampR = f[6]; c.campX = f[7]; c.campY = f[8]
+            c.merchantX = f[9]; c.merchantY = f[10]; c.merchantYaw = f[11]; c.spawnX = f[12]; c.spawnY = f[13]
+            if v2 { c.bossX = f[14]; c.bossY = f[15] }
+            var a = f.advanced(by: (v2 ? 16 : 14) + Int(n[0]) * 9)
+            c.height = UnsafePointer(a); a = a.advanced(by: Int(n[1]) * Int(n[2])); c.obstacles = UnsafePointer(a); a = a.advanced(by: Int(n[3]) * 3)
+            c.boxes = UnsafePointer(a); a = a.advanced(by: Int(n[4]) * 6); c.road = UnsafePointer(a)
+            c.seed = 7; c.humans = v2 ? 520 : 160; c.animals = v2 ? 120 : 48; c.carts = v2 ? 12 : 6; c.props = v2 ? 60 : 36
+            c.triangleCount = Int32(pack.triangles)
+            pack.mesh.withUnsafeBytes { mesh in c.triangles = mesh.baseAddress?.assumingMemoryBound(to: Float.self); made = ow_create(&c) }
+        }
+        guard let w = made else { throw PackError(description: "open-world rules: " + String(cString: pg_error())) }
+        world = w
+        var st = OWStats(); ow_stats(w, &st); sharedStats = st; statsSnapshot = st      // before any step: the first population
+    }
+
+    deinit { ow_destroy(world) }      // a running batch holds the world, so this never runs during one
+
+    /// Queue after any in-flight batch. No later inputs may pass this boundary
+    /// until the snapshot/restore callback has returned to the drawing thread.
+    func checkpoint(completion: @escaping (Result<Data, PackError>) -> Void) {
+        guard !transferringState else { completion(.failure(PackError(description: "world save already in progress"))); return }
+        transferringState = true
+        rulesQueue.async { [self] in
+            let n = ow_checkpoint_size(world)
+            var result: Result<Data, PackError>
+            if n > 0 && n <= 2 * 1024 * 1024 {
+                var data = Data(count: Int(n))
+                let written = data.withUnsafeMutableBytes { ow_checkpoint_write(world, $0.bindMemory(to: UInt8.self).baseAddress, n) }
+                result = written == n ? .success(data) : .failure(PackError(description: String(cString: pg_error())))
+            } else { result = .failure(PackError(description: String(cString: pg_error()))) }
+            DispatchQueue.main.async { [self] in transferringState = false; resetClock(); completion(result) }
+        }
+    }
+
+    func restoreCheckpoint(_ data: Data, completion: @escaping (Result<Void, PackError>) -> Void) {
+        guard !transferringState, !data.isEmpty, data.count <= 2 * 1024 * 1024 else {
+            completion(.failure(PackError(description: "invalid world checkpoint or transfer in progress"))); return
+        }
+        transferringState = true
+        rulesQueue.async { [self] in
+            let status = data.withUnsafeBytes { ow_checkpoint_restore(world, $0.bindMemory(to: UInt8.self).baseAddress, Int32(data.count)) }
+            let result: Result<Void, PackError> = status == 0 ? .success(()) : .failure(PackError(description: String(cString: pg_error())))
+            if status == 0 {
+                // Events already played belong to the save. Do not replay old sounds.
+                seq = ow_event_sequence(world); lightCache.removeAll()
+                let n = Int(ow_draws(world, &buffer, Int32(buffer.count)))
+                var st = OWStats(); ow_stats(world, &st)
+                shareLock.lock()
+                sharedDraws = Array(buffer[0..<n]); sharedEvents = []; sharedStats = st; sharedLight = [:]
+                sharedError = nil; sharedSteps = 0; sharedDroppedSteps = 0; sharedBatchMaxMs = 0
+                shareLock.unlock()
+            }
+            DispatchQueue.main.async { [self] in
+                transferringState = false; resetClock()
+                if status == 0 { shareLock.lock(); draws = sharedDraws; newEvents = []; statsSnapshot = sharedStats; lightSnapshot = [:]; shareLock.unlock() }
+                completion(result)
+            }
+        }
+    }
+
+    /// mode: 0 riding, 1 on foot, 2 flying. Called by the drawing thread once a frame; never waits for the rules.
+    /// nil input preserves the recorded benchmark's automatic player. A value,
+    /// even with zero buttons, selects the player-controlled test-world rules.
+    /// Returns true only when a batch consumed this input snapshot.
+    @discardableResult func advance(now: Double, eye: SIMD3<Float>, yawDegrees: Float, dayHours: Float, mode: Int32, input: OWInput? = nil) -> Bool {
+        guard !transferringState else { resetClock(); newEvents = []; return false }
+        if last == 0 { last = now }
+        accumulator += min(max(now - last, 0), 0.1); last = now
+        shareLock.lock()
+        let ready = !busy, rejected = sharedError != nil
+        if ready { draws = sharedDraws; newEvents = sharedEvents; sharedEvents = []; statsSnapshot = sharedStats; lightSnapshot = sharedLight } else { newEvents = [] }
+        shareLock.unlock()
+        guard !rejected else { return false }
+        let step = 1.0 / 60
+        guard ready else { if accumulator > 4 * step { shareLock.lock(); sharedDroppedSteps += Int((accumulator - 4 * step) / step); shareLock.unlock(); accumulator = 4 * step }; return false }
+        var k = 0; while accumulator >= step && k < 4 { accumulator -= step; k += 1 }
+        if accumulator >= step { shareLock.lock(); sharedDroppedSteps += Int(accumulator / step); shareLock.unlock(); accumulator = accumulator.truncatingRemainder(dividingBy: step) }
+        guard k > 0 else { return false }
+        shareLock.lock(); busy = true; shareLock.unlock()
+        var p = OWPlayer(eyeX: eye.x, eyeY: eye.y, eyeZ: eye.z, yawDeg: yawDegrees, dayHours: dayHours, onFoot: mode)
+        rulesQueue.async { [self] in
+            let t0 = CACurrentMediaTime()
+            var completed = 0, failure: String?
+            for _ in 0..<k {
+                if var action = input {
+                    if ow_step_input(world, &p, &action) != 0 { failure = String(cString: pg_error()); break }
+                } else { ow_step(world, &p) }
+                completed += 1
+            }
+            let n = Int(ow_draws(world, &buffer, Int32(buffer.count))); let d = Array(buffer[0..<n])
+            let e = Int(ow_events(world, &eventBuffer, Int32(eventBuffer.count), &seq)); let ev = Array(eventBuffer[0..<e])
+            var st = OWStats(); ow_stats(world, &st)
+            var lights: [Int: SIMD2<Float>] = [:]; lights.reserveCapacity(n)
+            for x in d { let q = SIMD3<Float>(x.x, x.y, x.z); let key = OpenWorld.lightKey(q); if lights[key] == nil { lights[key] = computeLight(q, key) } }
+            let ms = (CACurrentMediaTime() - t0) * 1000
+            shareLock.lock()
+            sharedDraws = d; sharedEvents += ev; sharedStats = st; sharedLight = lights; sharedSteps += completed; sharedBatchMaxMs = max(sharedBatchMaxMs, ms); sharedError = failure; busy = false
+            shareLock.unlock()
+        }
+        return true
+    }
+
+    /// The statistics as of the last finished batch of steps.
+    func stats() -> OWStats { shareLock.lock(); defer { shareLock.unlock() }; return statsSnapshot.ticks > 0 ? statsSnapshot : sharedStats }
+
+    static func lightKey(_ p: SIMD3<Float>) -> Int { Int((p.x / 39.37).rounded(.down)) &+ 100_000 &* Int((p.y / 39.37).rounded(.down)) }
+
+    /// Sun visibility (a ray to the sun through the level's triangles) and open sky at a place: worked out on the rules thread
+    /// for every drawn thing (cached per metre), read here. A place not worked out yet gets full light for a frame.
+    func light(_ p: SIMD3<Float>) -> SIMD2<Float> { lightSnapshot[OpenWorld.lightKey(p)] ?? SIMD2<Float>(1, 1) }
+
+    private func computeLight(_ p: SIMD3<Float>, _ k: Int) -> SIMD2<Float> {      // rules thread only (the ray grid is not shared)
+        if let hit = lightCache[k] { return hit }
+        let o = p + SIMD3<Float>(0, 0, 50)
+        let sun: Float = ow_clear(world, o.x, o.y, o.z, toSun.x, toSun.y, toSun.z, 6000) != 0 ? 1 : 0
+        let up: Float = ow_clear(world, o.x, o.y, o.z, 0, 0, 1, 1500) != 0 ? 1 : 0.55
+        let r = SIMD2<Float>(sun, up); if lightCache.count > 200_000 { lightCache.removeAll() }; lightCache[k] = r; return r
+    }
+}
+
+/// The day and the weather over the 5-minute ride: 08:00 to 23:00, a storm with rain and lightning from 1:20 to 2:30, mist at
+/// dusk, night in the village at the end. All multipliers apply to the baked daylight (stored views and skins alike).
+struct Atmosphere {
+    var hours: Float = 12; var sunMul = SIMD3<Float>(1, 1, 1); var skyMul = SIMD3<Float>(1, 1, 1); var glow: Float = 0
+    var sky = SIMD3<Float>(0.62, 0.74, 0.88)            // horizon colour as shown on screen
+    var fogDensity: Float = 1.0 / 90_000; var rain: Float = 0; var wind: Float = 0.35; var flash: Float = 0; var wet: Float = 0; var storm: Float = 0
+    var weather: String = "clear"
+    var fogLinear: SIMD3<Float> { sky * sky }
+
+    static func mixv(_ a: SIMD3<Float>, _ b: SIMD3<Float>, _ t: Float) -> SIMD3<Float> { a + (b - a) * max(0, min(1, t)) }
+    static func ramp(_ x: Float, _ a: Float, _ b: Float) -> Float { max(0, min(1, (x - a) / (b - a))) }
+
+    static func at(_ t: Double) -> Atmosphere {
+        var a = Atmosphere(); let s = Float(t)
+        a.hours = 8 + 15 * min(max(s, 0), 303) / 300
+        let h = a.hours
+        // sun: full by day, red and low from 17:00, gone by 20:00; sky light dims to night by 21:00
+        let sunset = ramp(h, 17, 19.2), down = ramp(h, 19.2, 20.0), dusk = ramp(h, 18.8, 21.0)
+        a.sunMul = mixv(SIMD3(1, 1, 1), SIMD3(1.0, 0.58, 0.32), sunset) * (1 - down)
+        a.skyMul = mixv(mixv(SIMD3(1, 1, 1), SIMD3(0.78, 0.62, 0.72), ramp(h, 17.5, 19.5)), SIMD3(0.07, 0.09, 0.16), dusk)
+        a.glow = ramp(h, 18.6, 20.4) * 1.1
+        a.sky = mixv(mixv(mixv(SIMD3(0.62, 0.74, 0.88), SIMD3(0.92, 0.58, 0.40), ramp(h, 17.4, 19.0)), SIMD3(0.24, 0.20, 0.34), ramp(h, 19.0, 20.2)), SIMD3(0.025, 0.035, 0.07), ramp(h, 20.2, 21.2))
+        // storm: clouds come in from 1:00, rain 1:20 to 2:30, gone by 2:50
+        let storm = min(ramp(s, 60, 80), 1 - ramp(s, 150, 170)); a.storm = storm
+        a.sunMul *= 1 - 0.82 * storm; a.skyMul = mixv(a.skyMul, a.skyMul * SIMD3(0.62, 0.66, 0.72), storm)
+        a.sky = mixv(a.sky, SIMD3(0.40, 0.43, 0.48), storm)
+        a.rain = min(ramp(s, 78, 90), 1 - ramp(s, 145, 158)); a.wind = 0.35 + 1.3 * storm
+        a.wet = max(a.rain, storm > 0 ? 0 : 1 - ramp(s, 170, 215)) * (s > 80 ? 1 : 0)
+        // lightning: a strike every 5-11 s while it rains, fading in a quarter of a second
+        if a.rain > 0.3 { var k = 0.0; var strike = 82.0; while strike <= t { k = strike; strike += 5 + 6 * abs(sin(strike * 12.9898)) }; a.flash = Float(exp(-(t - k) * 9)) * (t - k < 0.6 ? 1 : 0) }
+        a.sky += SIMD3(repeating: a.flash * 0.5)
+        // fog: light haze; thick in the storm; mist at dusk; thin at night
+        var fog: Float = 1.0 / 90_000
+        fog = fog + (1.0 / 14_000 - fog) * storm
+        fog = max(fog, (1.0 / 26_000) * min(ramp(h, 18.4, 19.4), 1 - ramp(h, 21.0, 22.0)))
+        fog = max(fog, (1.0 / 45_000) * ramp(h, 21.0, 21.6))
+        a.fogDensity = fog
+        a.weather = a.rain > 0.05 ? (a.flash > 0.05 ? "storm, lightning" : "rain") : storm > 0.05 ? "clouds" : (h > 18.4 && h < 21.5 ? "mist" : (h >= 21.5 ? "night" : "clear"))
+        return a
+    }
+
+    var cellUniform: (SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>) {
+        (SIMD4(sunMul, wind), SIMD4(skyMul, glow), SIMD4(fogLinear, fogDensity), .zero, SIMD4(wet, flash, 1, 0))
+    }
+    var actorLight: ActorLight { ActorLight(sunMul: SIMD4(sunMul, 0), skyMul: SIMD4(skyMul + SIMD3(repeating: flash * 0.6), 0), fog: SIMD4(fogLinear, fogDensity), eye: .zero) }
+    var clearColour: MTLClearColor { MTLClearColor(red: Double(sky.x), green: Double(sky.y), blue: Double(sky.z), alpha: 1) }
+}
+
+// MARK: - Particles: fire, smoke, rain, sparks, blood, sword arcs, Aard blasts, bolts, birds
+
+struct ParticleGPU { var pos: SIMD4<Float>; var axis: SIMD4<Float>; var colour: SIMD4<Float>; var misc: SIMD4<Float> }
+struct ParticleUniforms { var vp: simd_float4x4; var right: SIMD4<Float>; var up: SIMD4<Float>; var eye: SIMD4<Float>; var fog: SIMD4<Float> }
+
+final class ParticleRenderer {
+    enum Kind: Int { case fire = 0, smoke = 1, streak = 2, spark = 3, blood = 4, bird = 5, dust = 6, arc = 7 }
+    struct Pt { var p: SIMD3<Float>; var v: SIMD3<Float>; var age: Float; var life: Float; var size: Float; var grow: Float; var kind: Kind; var colour: SIMD4<Float>; var seed: Float; var gravity: Float; var drag: Float; var axis = SIMD3<Float>(0, 0, 0) }
+    let device: MTLDevice
+    private let library: MTLLibrary; private var pipelines: [String: MTLRenderPipelineState] = [:]; private let depthState: MTLDepthStencilState
+    private var rings: [MTLBuffer] = []; private var ring = 0; let capacity = 8000
+    private var pts: [Pt] = []; private var rain: [SIMD3<Float>] = []; private var seen: [Int: Double] = [:]
+    private var flocks: [(anchor: SIMD3<Float>, phase: Float)] = []
+    private var rng: UInt64 = 0x9E3779B97F4A7C15
+    private var oneOff: [ParticleGPU] = []
+    private(set) var lastDrawn = 0
+    private var emitCarry: [Int: Float] = [:]
+
+    init(device: MTLDevice) throws {
+        self.device = device
+        library = try device.makeLibrary(source: particleShaderSource, options: nil)
+        let dd = MTLDepthStencilDescriptor(); dd.depthCompareFunction = .less; dd.isDepthWriteEnabled = false
+        guard let ds = device.makeDepthStencilState(descriptor: dd) else { throw PackError(description: "particle depth state") }
+        depthState = ds
+        for _ in 0..<3 { guard let b = device.makeBuffer(length: capacity * MemoryLayout<ParticleGPU>.stride, options: .storageModeShared) else { throw PackError(description: "particle buffer") }; rings.append(b) }
+    }
+
+    private func rand() -> Float { rng ^= rng << 13; rng ^= rng >> 7; rng ^= rng << 17; return Float(rng >> 40) / Float(1 << 24) }
+    private func r(_ a: Float, _ b: Float) -> Float { a + (b - a) * rand() }
+    private func spread() -> SIMD3<Float> { SIMD3(r(-1, 1), r(-1, 1), r(-1, 1)) }
+    /// Emit `rate` a second from a source, carrying the fraction over frames.
+    private func count(_ key: Int, rate: Float, dt: Float) -> Int { let c = (emitCarry[key] ?? 0) + rate * dt; let n = Int(c); emitCarry[key] = c - Float(n); return n }
+    private func once(_ kind: Int, _ d: PGDraw, now: Double) -> Bool {
+        let key = kind &+ 31 &* Int(d.x / 4) &+ 1_000_003 &* Int(d.y / 4) &+ 7919 &* Int(d.z / 4)
+        if seen[key] != nil { return false }; seen[key] = now; return true
+    }
+    private func add(_ p: Pt) { if pts.count < capacity - 600 { pts.append(p) } }
+    private func fire(_ at: SIMD3<Float>, size: Float, up: Float = 55) {
+        add(Pt(p: at + SIMD3(r(-8, 8), r(-8, 8), r(0, 6)), v: SIMD3(r(-10, 10), r(-10, 10), r(up * 0.7, up * 1.3)), age: 0, life: r(0.45, 0.85), size: size * r(0.8, 1.2), grow: -size * 0.4, kind: .fire, colour: SIMD4(1, 1, 1, 1), seed: rand(), gravity: 0, drag: 0.5))
+    }
+    private func smoke(_ at: SIMD3<Float>, size: Float, life: Float, alpha: Float, wind: SIMD3<Float>, shade: SIMD3<Float>) {
+        add(Pt(p: at + spread() * 6, v: SIMD3(0, 0, r(35, 55)) + wind, age: 0, life: life * r(0.8, 1.2), size: size, grow: size * 3.2 / life, kind: .smoke, colour: SIMD4(shade * r(0.85, 1.1), alpha), seed: rand(), gravity: 0, drag: 0.2))
+    }
+
+    /// Advance and emit for one frame. draws: the rules' list (fire, flashes, impacts, bolts); fires and chimneys: the level's own.
+    func update(dt: Float, now: Double, time: Float, eye: SIMD3<Float>, atmo: Atmosphere, draws: [PGDraw], fires: [SIMD3<Float>], chimneys: [SIMD3<Float>]) {
+        let wind = SIMD3<Float>(1, 0.4, 0) * atmo.wind * 45
+        let shade = simd_clamp(atmo.skyMul * 0.42 + atmo.sunMul * 0.12, SIMD3(repeating: 0.03), SIMD3(repeating: 0.75))
+        if seen.count > 400 { seen = seen.filter { now - $0.value < 2 } }
+        // the level's fires and chimneys near the player
+        for (i, f) in fires.enumerated() where simd_length(f - eye) < 6000 {
+            for _ in 0..<count(i, rate: 34, dt: dt) { fire(f, size: 13) }
+            for _ in 0..<count(10_000 + i, rate: 5, dt: dt) { smoke(f + SIMD3(0, 0, 40), size: 14, life: 4, alpha: 0.3, wind: wind, shade: shade) }
+        }
+        for (i, c) in chimneys.enumerated() where simd_length(c - eye) < 4800 {
+            for _ in 0..<count(20_000 + i, rate: 1.6, dt: dt) { smoke(c, size: 18, life: 6, alpha: 0.22, wind: wind, shade: shade) }
+        }
+        // burning people, animals and stores, signs, sword arcs, hits
+        oneOff.removeAll(keepingCapacity: true)
+        for d in draws {
+            let p = SIMD3<Float>(d.x, d.y, d.z)
+            switch d.kind {
+            case Int32(PG_FIRE):
+                if d.variant == 2 || d.variant == 3 {
+                    if d.time < 0.05, once(PG_FIRE, d, now: now) {
+                        let y = d.yaw * .pi / 180; let big = d.variant == 3
+                        for _ in 0..<(big ? 220 : 70) { let a = y + r(-0.32, 0.32); let s = big ? r(650, 1000) : r(380, 620)
+                            add(Pt(p: p + SIMD3(cos(y), sin(y), 0) * 30, v: SIMD3(cos(a) * s, sin(a) * s, big ? r(-260, 20) : r(-30, 60)), age: 0, life: r(0.45, big ? 1.0 : 0.75), size: big ? r(22, 34) : r(12, 18), grow: big ? 40 : 22, kind: .fire, colour: SIMD4(1, 1, 1, 1.2), seed: rand(), gravity: 0, drag: 1.6)) }
+                        if big { for _ in 0..<40 { smoke(p + SIMD3(cos(y), sin(y), 0) * r(100, 500), size: 30, life: 3, alpha: 0.35, wind: wind, shade: shade * 0.5) } }
+                    }
+                } else {
+                    let key = 30_000 + Int(d.x / 16) &* 7 &+ Int(d.y / 16) &* 13
+                    for _ in 0..<count(key, rate: 26 * max(d.extra, 0.3), dt: dt) { fire(p, size: d.variant == 1 ? 15 : 11, up: 70) }
+                    for _ in 0..<count(key + 1, rate: 4, dt: dt) { smoke(p + SIMD3(0, 0, 30), size: 12, life: 3, alpha: 0.28, wind: wind, shade: shade * 0.6) }
+                }
+            case Int32(PG_BLAST):
+                if d.time < 0.05, once(PG_BLAST, d, now: now) {
+                    let y = d.yaw * .pi / 180; let ring = d.variant == 1          // the boss's stomp: a full ring of dust and debris
+                    if ring { for _ in 0..<160 { let a = r(0, 6.283); let s = r(500, 900)
+                        add(Pt(p: p + SIMD3(cos(a), sin(a), 0) * 60, v: SIMD3(cos(a) * s, sin(a) * s, r(40, 260)), age: 0, life: r(0.8, 1.4), size: r(22, 40), grow: 80, kind: .dust, colour: SIMD4(SIMD3(0.5, 0.46, 0.4) * (shade * 1.6), 0.45), seed: rand(), gravity: 200, drag: 1.8)) }
+                        for _ in 0..<40 { add(Pt(p: p, v: spread() * 500 + SIMD3(0, 0, 500), age: 0, life: 1.2, size: r(3, 7), grow: 0, kind: .blood, colour: SIMD4(0.3, 0.28, 0.25, 1), seed: rand(), gravity: 386, drag: 0.2)) } }
+                    for _ in 0..<(ring ? 0 : 55) { let a = y + r(-0.6, 0.6); let s = r(300, 520)
+                        add(Pt(p: p + SIMD3(0, 0, r(-40, 10)), v: SIMD3(cos(a) * s, sin(a) * s, r(0, 60)), age: 0, life: r(0.6, 1.0), size: r(14, 24), grow: 60, kind: .dust, colour: SIMD4(SIMD3(0.62, 0.6, 0.57) * (shade * 1.6), 0.38), seed: rand(), gravity: 0, drag: 2.5)) }
+                    add(Pt(p: p + SIMD3(cos(y), sin(y), 0) * 60, v: SIMD3(cos(y), sin(y), 0) * 300, age: 0, life: 0.4, size: 30, grow: 500, kind: .dust, colour: SIMD4(0.8, 0.85, 1.0, 0.22), seed: rand(), gravity: 0, drag: 1))
+                }
+            case Int32(PG_SLASH):
+                if d.time < 0.05, once(PG_SLASH, d, now: now) {
+                    let y = d.yaw * .pi / 180; let side = SIMD3<Float>(-sin(y), cos(y), 0)
+                    var q = Pt(p: p + SIMD3(cos(y), sin(y), 0) * 30, v: SIMD3(cos(y), sin(y), 0) * 60, age: 0, life: 0.2, size: 3, grow: 0, kind: .arc, colour: SIMD4(0.75, 0.85, 1.0, 0.9), seed: rand(), gravity: 0, drag: 0)
+                    q.axis = side * 70 + SIMD3(0, 0, r(-30, 30)); add(q)
+                }
+            case Int32(PG_IMPACT):
+                if d.extra < 0.05, once(PG_IMPACT, d, now: now) {
+                    if d.variant == 3 { for _ in 0..<14 { add(Pt(p: p, v: spread() * 320 + SIMD3(0, 0, 120), age: 0, life: r(0.2, 0.4), size: r(1.2, 2.4), grow: 0, kind: .spark, colour: SIMD4(1, 0.8, 0.4, 1.4), seed: rand(), gravity: 386, drag: 0.5)) } }
+                    else if d.variant == 1 || d.variant == 2 { for _ in 0..<10 { add(Pt(p: p, v: spread() * 140 + SIMD3(0, 0, 80), age: 0, life: r(0.35, 0.6), size: r(1.8, 3.5), grow: 0, kind: .blood, colour: SIMD4(0.42, 0.03, 0.02, 0.9), seed: rand(), gravity: 386, drag: 0.3)) } }
+                    else { for _ in 0..<4 { add(Pt(p: p, v: spread() * 40 + SIMD3(0, 0, 30), age: 0, life: 0.6, size: 6, grow: 40, kind: .dust, colour: SIMD4(SIMD3(0.55, 0.5, 0.44) * (shade * 1.6), 0.4), seed: rand(), gravity: 0, drag: 1)) } }
+                }
+            case Int32(PG_TRACER):
+                let b = SIMD3<Float>(d.ex, d.ey, d.ez); let seg = b - p; let l = simd_length(seg); if l < 1 { continue }
+                let at = p + seg * min(d.extra / 0.12, 1)
+                oneOff.append(ParticleGPU(pos: SIMD4(at, 0.7), axis: SIMD4(seg / l * 36, Float(Kind.streak.rawValue)), colour: SIMD4(0.3, 0.22, 0.14, 1), misc: SIMD4(0, 0, 0, 0)))
+            default: continue
+            }
+        }
+        // move and age
+        var i = 0
+        while i < pts.count {
+            pts[i].age += dt
+            if pts[i].age >= pts[i].life { pts[i] = pts[pts.count - 1]; pts.removeLast(); continue }
+            pts[i].v.z -= pts[i].gravity * dt; pts[i].v *= max(0, 1 - pts[i].drag * dt); pts[i].p += pts[i].v * dt; pts[i].size = max(0.5, pts[i].size + pts[i].grow * dt)
+            i += 1
+        }
+        // rain round the camera
+        let want = Int(atmo.rain * 2600)
+        while rain.count < want { rain.append(eye + SIMD3(r(-1000, 1000), r(-1000, 1000), r(-150, 750))) }
+        if rain.count > want { rain.removeLast(rain.count - want) }
+        let fall = SIMD3<Float>(wind.x * 1.6, wind.y * 1.6, -380)
+        for k in 0..<rain.count {
+            var q = rain[k] + fall * dt
+            if q.z < eye.z - 150 || abs(q.x - eye.x) > 1000 || abs(q.y - eye.y) > 1000 { q = eye + SIMD3(r(-1000, 1000), r(-1000, 1000), r(500, 750)) }
+            rain[k] = q
+        }
+        // crows over the land by day: three flocks ahead of the player
+        if atmo.hours < 19.6 {
+            while flocks.count < 3 { flocks.append((anchor: eye + SIMD3(r(-3000, 3000), r(-3000, 3000), r(900, 1500)), phase: rand() * 6)) }
+            for k in 0..<flocks.count where simd_length(SIMD2(flocks[k].anchor.x - eye.x, flocks[k].anchor.y - eye.y)) > 5000 { flocks[k].anchor = eye + SIMD3(r(-3500, 3500), r(-3500, 3500), r(900, 1500)) }
+        } else { flocks.removeAll() }
+        _ = time
+    }
+
+    private func pipeline(_ format: MTLPixelFormat, additive: Bool) throws -> MTLRenderPipelineState {
+        let key = "\(format.rawValue)-\(additive)"; if let p = pipelines[key] { return p }
+        let d = MTLRenderPipelineDescriptor(); d.vertexFunction = library.makeFunction(name: "p_vertex"); d.fragmentFunction = library.makeFunction(name: "p_fragment")
+        d.colorAttachments[0].pixelFormat = format; d.depthAttachmentPixelFormat = .depth32Float
+        let c = d.colorAttachments[0]!; c.isBlendingEnabled = true
+        if additive { c.sourceRGBBlendFactor = .one; c.destinationRGBBlendFactor = .one; c.sourceAlphaBlendFactor = .zero; c.destinationAlphaBlendFactor = .one }
+        else { c.sourceRGBBlendFactor = .sourceAlpha; c.destinationRGBBlendFactor = .oneMinusSourceAlpha; c.sourceAlphaBlendFactor = .zero; c.destinationAlphaBlendFactor = .one }
+        let p = try device.makeRenderPipelineState(descriptor: d); pipelines[key] = p; return p
+    }
+
+    func encode(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, right: SIMD3<Float>, up: SIMD3<Float>, time: Float, atmo: Atmosphere, format: MTLPixelFormat) {
+        guard let alpha = try? pipeline(format, additive: false), let add = try? pipeline(format, additive: true) else { return }
+        let buffer = rings[ring]; ring = (ring + 1) % rings.count
+        let out = buffer.contents().bindMemory(to: ParticleGPU.self, capacity: capacity); var n = 0
+        func put(_ g: ParticleGPU) { if n < capacity { out[n] = g; n += 1 } }
+        // alpha-blended first: smoke, dust, rain, blood, bolts, birds
+        for q in pts where q.kind != .fire && q.kind != .spark && q.kind != .arc {
+            let f = q.age / q.life; var c = q.colour
+            if q.kind == .smoke || q.kind == .dust { c.w *= min(1, q.age * 4) * (1 - f) }
+            put(ParticleGPU(pos: SIMD4(q.p, q.size), axis: SIMD4(q.axis, Float(q.kind.rawValue)), colour: c, misc: SIMD4(f, q.seed, 0, 0)))
+        }
+        let rainColour = SIMD4<Float>(simd_clamp(atmo.skyMul * 0.7 + SIMD3(repeating: atmo.flash), SIMD3(repeating: 0.2), SIMD3(repeating: 1)), 0.26)
+        let fall = simd_normalize(SIMD3<Float>(atmo.wind * 72, atmo.wind * 29, -380)) * 34
+        for q in rain { put(ParticleGPU(pos: SIMD4(q, 0.32), axis: SIMD4(fall, Float(Kind.streak.rawValue)), colour: rainColour, misc: .zero)) }
+        for g in oneOff { put(g) }
+        for (k, f) in flocks.enumerated() {
+            for b in 0..<10 {
+                let a = time * (0.35 + 0.05 * Float(b % 3)) + Float(b) * 0.63 + f.phase; let rad: Float = 500 + 45 * Float(b)
+                let p = f.anchor + SIMD3(cos(a) * rad, sin(a) * rad * 0.8, 60 * sin(a * 2 + Float(b)))
+                put(ParticleGPU(pos: SIMD4(p, 11), axis: SIMD4(0, 0, 0, Float(Kind.bird.rawValue)), colour: SIMD4(0.07, 0.07, 0.08, 1), misc: SIMD4(0, Float(k * 10 + b), sin(time * 13 + Float(b) * 1.7), 0)))
+            }
+        }
+        let alphaCount = n
+        for q in pts where q.kind == .fire || q.kind == .spark || q.kind == .arc {
+            put(ParticleGPU(pos: SIMD4(q.p, q.size), axis: SIMD4(q.axis, Float(q.kind.rawValue)), colour: q.colour, misc: SIMD4(q.age / q.life, q.seed, 0, 0)))
+        }
+        lastDrawn = n; if n == 0 { return }
+        var u = ParticleUniforms(vp: vp, right: SIMD4(right, 0), up: SIMD4(up, 0), eye: SIMD4(eye, time), fog: SIMD4(atmo.sky, atmo.fogDensity))
+        enc.setDepthStencilState(depthState); enc.setCullMode(.none)
+        enc.setVertexBuffer(buffer, offset: 0, index: 0); enc.setVertexBytes(&u, length: MemoryLayout<ParticleUniforms>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<ParticleUniforms>.stride, index: 1)
+        if alphaCount > 0 { enc.setRenderPipelineState(alpha); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: alphaCount, baseInstance: 0) }
+        if n > alphaCount { enc.setRenderPipelineState(add); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: n - alphaCount, baseInstance: alphaCount) }
+    }
+}
+
+let particleShaderSource = """
+#include <metal_stdlib>
+using namespace metal;
+struct P { float4 pos; float4 axis; float4 colour; float4 misc; };
+struct U { float4x4 vp; float4 right; float4 up; float4 eye; float4 fog; };
+struct O { float4 position [[position]]; float2 uv; float4 colour; float4 misc; float kind; float fogf; };
+constant float2 C[6] = { float2(-1, -1), float2(1, -1), float2(1, 1), float2(-1, -1), float2(1, 1), float2(-1, 1) };
+vertex O p_vertex(uint vid [[vertex_id]], uint iid [[instance_id]], const device P *ps [[buffer(0)]], constant U &u [[buffer(1)]]) {
+    P p = ps[iid]; float2 c = C[vid]; float3 w; float3 ax = p.axis.xyz;
+    // Close to the camera a puff would cover the screen many times over (the boss's fire breath, the stomp's dust): its size is
+    // held to a third of the view's height at its distance, and it fades out within the last 2 m, so the GPU stays in budget.
+    float dist = length(p.pos.xyz - u.eye.xyz); float nearFade = smoothstep(30.0, 90.0, dist); float sz = min(p.pos.w, dist * 0.18) * nearFade;
+    if (length(ax) > 0.001) { float3 toEye = normalize(u.eye.xyz - p.pos.xyz); float3 side = cross(ax, toEye); float sl = length(side); side = sl > 1e-4 ? side / sl : float3(1, 0, 0); w = p.pos.xyz + ax * (c.y * 0.5) + side * (c.x * sz); }
+    else w = p.pos.xyz + (u.right.xyz * c.x + u.up.xyz * c.y) * sz;
+    O o; o.position = u.vp * float4(w, 1.0); o.uv = c; o.colour = p.colour; o.colour.a *= nearFade; o.misc = p.misc; o.kind = p.axis.w;
+    o.fogf = 1.0 - exp(-length(w - u.eye.xyz) * u.fog.w); return o;
+}
+static float hash2(float2 p) { return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+static float vnoise(float2 p) { float2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash2(i), hash2(i + float2(1, 0)), f.x), mix(hash2(i + float2(0, 1)), hash2(i + float2(1, 1)), f.x), f.y); }
+fragment float4 p_fragment(O i [[stage_in]], constant U &u [[buffer(1)]]) {
+    float2 q = i.uv; float r = length(q); int k = int(i.kind + 0.5); float age = i.misc.x, seed = i.misc.y, t = u.eye.w;
+    if (k == 0) {
+        float n = vnoise(q * 2.5 + float2(seed * 7.0, -t * 3.0 - seed * 3.0));
+        float shape = 1.0 - length(q * float2(1.2, 0.75) + float2(0.0, 0.25)) - 0.45 * n * (q.y + 1.0) * 0.5;
+        float a = smoothstep(0.0, 0.45, shape) * (1.0 - age);
+        if (a * i.colour.a < 0.003) discard_fragment();
+        float3 col = mix(float3(1.0, 0.22, 0.03), float3(1.0, 0.86, 0.48), smoothstep(0.2, 0.75, shape));
+        return float4(col * a * i.colour.a * (1.0 - i.fogf), 1.0);
+    }
+    if (k == 3 || k == 7) { float a = (k == 7 ? (1.0 - abs(q.x)) * (1.0 - q.y * q.y) : smoothstep(1.0, 0.0, r)) * i.colour.a * (1.0 - age); return float4(i.colour.rgb * a * (1.0 - i.fogf), 1.0); }
+    float a;
+    if (k == 1 || k == 6) { float n = vnoise(q * 1.7 + seed * 5.0); a = smoothstep(1.0, 0.2, r + 0.35 * n) * i.colour.a; }
+    else if (k == 2) a = (1.0 - abs(q.x)) * i.colour.a;
+    else if (k == 4) a = smoothstep(1.0, 0.6, r) * i.colour.a;
+    else { float flap = i.misc.z; float wing = abs(q.y - flap * (abs(q.x) - 0.2) * 0.9 + 0.15 * abs(q.x)); a = ((wing < 0.16 && abs(q.x) < 0.95) || r < 0.2) ? i.colour.a : 0.0; }
+    if (a < 0.003) discard_fragment();
+    return float4(mix(i.colour.rgb, u.fog.rgb, i.fogf), a);
+}
+"""
+
+// MARK: - Sound: synthesized at start, played in 3D round the listener (AVAudioEngine, HRTF)
+
+final class OWSound {
+    private let engine = AVAudioEngine(); private let env = AVAudioEnvironmentNode()
+    private let mono = AVAudioFormat(standardFormatWithSampleRate: 44100, channels: 1)!
+    private var shots: [AVAudioPlayerNode] = []; private var nextShot = 0
+    private var loops: [String: AVAudioPlayerNode] = [:]; private var buffers: [String: AVAudioPCMBuffer] = [:]
+    private(set) var played = 0; private(set) var running = false; private(set) var error = ""
+    private var seed: UInt32 = 12345
+    private var thunderAt: [Double] = []
+
+    init() {
+        do { try AVAudioSession.sharedInstance().setCategory(.playback, options: [.mixWithOthers]); try AVAudioSession.sharedInstance().setActive(true) } catch { self.error = "session: \(error)" }
+        synthesize()
+        engine.attach(env); engine.connect(env, to: engine.mainMixerNode, format: nil)
+        env.distanceAttenuationParameters.referenceDistance = 3; env.distanceAttenuationParameters.maximumDistance = 150; env.distanceAttenuationParameters.rolloffFactor = 1.1
+        for _ in 0..<16 { let n = AVAudioPlayerNode(); engine.attach(n); engine.connect(n, to: env, format: mono); n.renderingAlgorithm = .HRTF; shots.append(n) }
+        for (name, spatial) in [("wind", false), ("rain", false), ("gallop", false), ("steps", false), ("music", false), ("crowd", true), ("fire", true), ("cart", true)] {
+            let n = AVAudioPlayerNode(); engine.attach(n); engine.connect(n, to: spatial ? env : engine.mainMixerNode, format: mono)
+            if spatial { n.renderingAlgorithm = .HRTF }
+            n.volume = 0; loops[name] = n
+        }
+        do {
+            try engine.start(); running = true
+            for (name, n) in loops { if let b = buffers[name] { n.scheduleBuffer(b, at: nil, options: .loops); n.play() } }
+            for n in shots { n.play() }                 // one-shot voices keep running; a new sound interrupts the old one (no stop() on the main thread)
+        } catch { self.error = "engine: \(error)" }
+    }
+
+    // -- synthesis ---------------------------------------------------------------------------------------------------------
+    private func noise() -> Float { seed = seed &* 1664525 &+ 1013904223; return Float(seed >> 8) / Float(1 << 23) - 1 }
+    private func make(_ name: String, _ seconds: Double, _ f: (Int, Float) -> Float) {
+        let n = Int(seconds * 44100); guard let b = AVAudioPCMBuffer(pcmFormat: mono, frameCapacity: AVAudioFrameCount(n)) else { return }
+        b.frameLength = AVAudioFrameCount(n); let p = b.floatChannelData![0]
+        for i in 0..<n { p[i] = max(-1, min(1, f(i, Float(i) / 44100))) }
+        if name == "wind" || name == "rain" || name == "crowd" || name == "fire" || name == "music" {         // loops: fade the seam
+            let x = min(4410, n / 4); for i in 0..<x { let w = Float(i) / Float(x); p[i] = p[i] * w + p[n - x + i] * (1 - w) }
+            b.frameLength = AVAudioFrameCount(n - x)
+        }
+        buffers[name] = b
+    }
+    private func synthesize() {
+        let tau: Float = 2 * .pi; var lp: Float = 0, lp2: Float = 0, hp: Float = 0, last: Float = 0
+        make("swing", 0.3) { _, t in lp += (self.noise() - lp) * (0.05 + 0.5 * t); return lp * pow(sin(.pi * t / 0.3), 2) * 1.6 }
+        make("clash", 0.7) { _, t in
+            var s: Float = 0; let fs: [Float] = [1870, 2730, 3950, 5310]
+            for k in 0..<4 { s += sin(tau * fs[k] * t) * exp(-t * 6 / Float(k + 1)) }
+            let n: Float = self.noise() * exp(-t * 60) * 0.5; return s * 0.18 + n }
+        make("hit", 0.3) { _, t in lp += (self.noise() - lp) * 0.15; let a: Float = sin(tau * 85 * t) * exp(-t * 18) * 0.8; return a + lp * exp(-t * 22) * 0.9 }
+        make("bolt", 0.45) { _, t in let f: Float = 240 - 80 * t; let a: Float = sin(tau * f * t) * exp(-t * 9) * 0.45; let b: Float = self.noise() * exp(-t * 30) * 0.25; return a + b }
+        make("igni", 0.9) { _, t in lp += (self.noise() - lp) * 0.25; let pop: Float = self.noise() > 0.995 ? 0.6 : 0; let env: Float = (1 - exp(-t * 20)) * exp(-t * 2.5); return (lp * 1.4 + pop) * env }
+        make("aard", 1.0) { _, t in lp += (self.noise() - lp) * 0.04; let a: Float = sin(tau * 48 * t) * exp(-t * 4) * 0.8; return a + lp * exp(-t * 6) * 2.4 }
+        make("death", 0.45) { _, t in let f: Float = 120 - 40 * t; let saw = 2 * (f * t - floor(f * t)) - 1; lp += (saw - lp) * 0.08; return lp * sin(.pi * t / 0.45) * 0.9 }
+        make("scream", 0.9) { _, t in let f: Float = 700 + 60 * sin(tau * 6 * t); let saw = 2 * (f * t - floor(f * t)) - 1; lp += (saw - lp) * 0.2; return lp * sin(.pi * t / 0.9) * 0.5 }
+        var howlPhase: Float = 0
+        make("howl", 1.8) { _, t in
+            let f: Float = 420 + 260 * sin(Float.pi * t / 1.8) + 8 * sin(tau * 5 * t); howlPhase += tau * f / 44100
+            let env: Float = min(1, t / 0.3) * exp(-max(0, t - 1.2) * 5); return sin(howlPhase) * env * 0.4 }
+        make("bite", 0.3) { _, t in lp += (self.noise() - lp) * 0.3; return lp * (0.5 + 0.5 * sin(tau * 32 * t)) * sin(.pi * t / 0.3) * 1.2 }
+        make("bark", 0.4) { _, t in let b = t < 0.15 ? t : t - 0.2; let saw = 2 * (320 * b - floor(320 * b)) - 1; return (b >= 0 && b < 0.12) ? saw * exp(-b * 25) * 0.5 : 0 }
+        make("thunder", 4.0) { _, t in
+            lp += (self.noise() - lp) * 0.02; lp2 += (lp - lp2) * 0.05
+            let crack: Float = self.noise() * exp(-t * 14) * 0.5; let env: Float = min(1, t / 0.05) * exp(-t * 0.8) * (0.7 + 0.3 * sin(t * 7)); return (lp2 * 6 + crack) * env }
+        make("wind", 6.0) { _, t in lp += (self.noise() - lp) * 0.02; return lp * (2.2 + 1.2 * sin(tau * t / 6)) }
+        make("rain", 3.0) { _, _ in let x = self.noise(); hp = 0.85 * (hp + x - last); last = x; return hp * 0.25 + (self.noise() > 0.997 ? self.noise() * 0.4 : 0) }
+        make("gallop", 0.55) { _, t in
+            var s: Float = 0; let starts: [Float] = [0, 0.11, 0.22]
+            for o in starts where t >= o { let d: Float = t - o; s += sin(tau * 70 * d) * exp(-d * 35) }
+            lp += (self.noise() - lp) * 0.3; return s * 0.7 + lp * s * 0.4 }
+        make("steps", 0.7) { _, t in let b = t < 0.35 ? t : t - 0.35; lp += (self.noise() - lp) * 0.5; return lp * exp(-b * 30) * 0.6 }
+        make("crowd", 4.0) { _, t in lp += (self.noise() - lp) * 0.3; lp2 += (lp - lp2) * 0.3; let m: Float = 0.6 + 0.4 * sin(tau * 3.1 * t) * sin(tau * 1.7 * t + 1); return (lp - lp2) * m * 1.5 }
+        make("fire", 3.0) { _, _ in lp += (self.noise() - lp) * 0.1; return lp * 0.5 + (self.noise() > 0.996 ? self.noise() * 0.7 : 0) }
+        make("cart", 1.6) { _, t in
+            let b: Float = t.truncatingRemainder(dividingBy: 0.8), c: Float = t.truncatingRemainder(dividingBy: 0.4)
+            let creak: Float = sin(tau * 380 * b) * exp(-b * 12) * 0.12; let hoof: Float = sin(tau * 60 * t) * exp(-c * 30) * 0.4; return creak + hoof }
+        make("music", 16.0) { _, t in
+            let chord: [Float] = t.truncatingRemainder(dividingBy: 16) < 8 ? [110, 220, 261.6, 329.6] : [98, 196, 246.9, 293.7]
+            var s: Float = 0; for f in chord { s += sin(tau * f * t) * 0.18 }
+            let note: [Float] = [440, 523.3, 587.3, 659.3, 784, 659.3, 587.3, 523.3]; let k = Int(t / 2) % note.count; let nt = t.truncatingRemainder(dividingBy: 2)
+            s += sin(tau * note[k] * t) * min(1, nt * 4) * exp(-nt * 1.2) * 0.22
+            return s * (0.75 + 0.25 * sin(tau * t / 8))
+        }
+    }
+
+    // -- playing -----------------------------------------------------------------------------------------------------------
+    private func audio(_ p: SIMD3<Float>) -> AVAudio3DPoint { AVAudio3DPoint(x: p.x / 39.37, y: p.z / 39.37, z: -p.y / 39.37) }
+    func play(_ name: String, at p: SIMD3<Float>, volume: Float) {
+        guard running, let b = buffers[name] else { return }
+        let n = shots[nextShot]; nextShot = (nextShot + 1) % shots.count
+        n.position = audio(p); n.volume = volume; n.scheduleBuffer(b, at: nil, options: .interrupts, completionHandler: nil); played += 1
+    }
+
+    /// Once a frame: listener, loop volumes from what is round the player, and the events of the rules' last steps.
+    func update(now: Double, eye: SIMD3<Float>, forward: SIMD3<Float>, atmo: Atmosphere, speed: Float, mode: Int32, events: [OWEvent], draws: [PGDraw], fires: [SIMD3<Float>]) {
+        guard running else { return }
+        env.listenerPosition = audio(eye)
+        env.listenerVectorOrientation = AVAudio3DVectorOrientation(forward: AVAudio3DVector(x: forward.x, y: forward.z, z: -forward.y), up: AVAudio3DVector(x: 0, y: 1, z: 0))
+        loops["wind"]?.volume = (mode == 2 ? 0.45 : 0.05) + 0.25 * atmo.wind / 1.65
+        loops["rain"]?.volume = 0.7 * atmo.rain
+        loops["gallop"]?.volume = mode == 0 && speed > 250 ? 0.55 : 0
+        loops["steps"]?.volume = mode == 1 && speed > 30 ? 0.5 : 0
+        loops["music"]?.volume = 0.12
+        var crowd = 0; var crowdAt = SIMD3<Float>(0, 0, 0); var cart: SIMD3<Float>?; var cartD: Float = 1e9
+        for d in draws {
+            let p = SIMD3<Float>(d.x, d.y, d.z)
+            if d.kind == Int32(PG_HUMAN), d.team == 0, simd_length(p - eye) < 1200 { crowd += 1; crowdAt += p }
+            if d.kind == Int32(PG_CAR) { let l = simd_length(p - eye); if l < cartD { cartD = l; cart = p } }
+        }
+        if let c = loops["crowd"] { c.volume = min(1, Float(crowd) / 25) * 0.8; if crowd > 0 { c.position = audio(crowdAt / Float(crowd)) } }
+        if let c = loops["cart"] { c.volume = cart != nil ? 0.8 : 0; if let p = cart { c.position = audio(p) } }
+        if let f = loops["fire"] { let near = fires.min { simd_length($0 - eye) < simd_length($1 - eye) }; if let n = near, simd_length(n - eye) < 2400 { f.volume = 0.9; f.position = audio(n) } else { f.volume = 0 } }
+        // one-shots: the nearest few of this frame's events
+        let names: [Int32: (String, Float)] = [Int32(OW_SWING): ("swing", 0.6), Int32(OW_CLASH): ("clash", 0.7), Int32(OW_HIT): ("hit", 0.8), Int32(OW_BOLT): ("bolt", 0.7), Int32(OW_IGNI): ("igni", 1.0),
+                                               Int32(OW_AARD): ("aard", 1.0), Int32(OW_DEATH): ("death", 0.7), Int32(OW_HOWL): ("howl", 0.8), Int32(OW_BURN): ("igni", 0.6), Int32(OW_SCREAM): ("scream", 0.6),
+                                               Int32(OW_BITE): ("bite", 0.7), Int32(OW_BARK): ("bark", 0.6)]
+        let near = events.filter { simd_length(SIMD3($0.x, $0.y, $0.z) - eye) < 3200 }.sorted { simd_length(SIMD3($0.x, $0.y, $0.z) - eye) < simd_length(SIMD3($1.x, $1.y, $1.z) - eye) }
+        for e in near.prefix(6) { if let s = names[e.type] { play(s.0, at: SIMD3(e.x, e.y, e.z), volume: s.1) } }
+        // thunder follows the lightning by one to three seconds
+        if atmo.flash > 0.9 { if thunderAt.isEmpty || now - (thunderAt.last ?? 0) > 3 { thunderAt.append(now + 1.0 + Double(abs(noise())) * 2) } }
+        if let t = thunderAt.first, now >= t { thunderAt.removeFirst(); play("thunder", at: eye + forward * 2000 + SIMD3(0, 0, 1500), volume: 1.0) }
+    }
+
+    func pause() { engine.pause(); running = false }
+    func resume() {
+        guard !running else { return }
+        do { try AVAudioSession.sharedInstance().setActive(true); try engine.start(); running = true; error = "" }
+        catch { self.error = "resume: \(error)" }
+    }
+    func stop() { engine.stop(); running = false }
+}
+
+/// Memory the app holds right now (what iOS counts against it), in MB.
+func appMemoryMB() -> Double {
+    var info = task_vm_info_data_t(); var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<natural_t>.size)
+    let kr = withUnsafeMutablePointer(to: &info) { $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) { task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count) } }
+    return kr == KERN_SUCCESS ? Double(info.phys_footprint) / 1_048_576 : -1
+}
+// HALLOW / JSNOW: surface light (JSNOW v2), contact shadows, game controllers, saves and MetalFX upscaling.
+
+import Foundation
+import CryptoKit
+import Metal
+import MetalKit
+import MetalFX
+import GameController
+import simd
+
+// MARK: - Surface light: the level's own triangles and textures, lit by light atlases baked onto their surfaces
+
+/// A game baked by surface_bake.py carries no stored views. Each tile of the level brings its triangles (position, normal,
+/// texture uv, light-atlas uv), a light atlas (rgb: indirect light, a: how much sun reaches the texel) and light probes for
+/// the live people, animals and carts. Materials are the game's own textures. The tiles and materials are regions of the
+/// streamed level: they come from Telegram into the 1 GB cache like stored-view regions, nearest first and ahead of the camera.
+struct SurfaceUniforms {
+    var vp: simd_float4x4
+    var eyeTime: SIMD4<Float>        // eye xyz, seconds
+    var sun: SIMD4<Float>            // direction the sunlight travels, w: exposure
+    var sunIrr: SIMD4<Float>         // sun irradiance x time-of-day multiplier, w: wind
+    var skyMul: SIMD4<Float>         // multiplier on the stored indirect light, w: glow at night
+    var fog: SIMD4<Float>            // fog colour as shown, w: density per inch
+    var weather: SIMD4<Float>        // wet, lightning, 1 when the atlas's sun channel is a distance to the shadow edge, 0
+    var skyColour: SIMD4<Float>      // sky radiance (linear): what wet ground and water reflect
+    var tintMul: SIMD4<Float>
+    var tintAdd: SIMD4<Float>
+}
+struct SurfaceMaterialUniforms { var kind: Int32; var masked: Int32; var glow: Int32; var sunRed: Int32 = 0 }   // sunRed: split light, the sun term is .r of its own texture
+
+let surfaceShaderSource = """
+#include <metal_stdlib>
+using namespace metal;
+struct SU { float4x4 vp; float4 eyeTime; float4 sun; float4 sunIrr; float4 skyMul; float4 fog; float4 weather; float4 skyColour; float4 tintMul; float4 tintAdd; };
+struct SM { int kind; int masked; int glow; int sunRed; };
+struct SIn { float3 pos [[attribute(0)]]; float3 nrm [[attribute(1)]]; float2 uv [[attribute(2)]]; float2 luv [[attribute(3)]]; };
+struct SV { float4 position [[position]]; float3 world; float3 nrm; float2 uv; float2 luv; };
+vertex SV s_vert(SIn in [[stage_in]], constant SU &u [[buffer(1)]], constant SM &m [[buffer(2)]]) {
+    SV o; float3 w = in.pos;
+    if (m.kind == 1) {        // foliage sways in the wind
+        float ph = u.eyeTime.w * 2.3 + dot(w.xy, float2(0.011, 0.013));
+        w.xy += float2(sin(ph) + 0.5 * sin(ph * 2.7 + 1.3), 0.6 * cos(ph * 1.7)) * (u.sunIrr.w * 1.2);
+    }
+    o.world = w; o.position = u.vp * float4(w, 1.0); o.nrm = in.nrm; o.uv = in.uv; o.luv = in.luv; return o;
+}
+static half3 tone(half3 x) {           // the bake's own curve (ow_bake.py tone): ACES fit, then sRGB (half precision: twice the rate on Apple GPUs)
+    x = clamp((x * (2.51h * x + 0.03h)) / (x * (2.43h * x + 0.59h) + 0.14h), 0.0h, 1.0h);
+    return select(1.055h * pow(max(x, half3(0.0031308h)), half3(1.0h / 2.4h)) - 0.055h, 12.92h * x, x <= half3(0.0031308h));
+}
+fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant SM &m [[buffer(2)]],
+                      texture2d<half> albedo [[texture(0)]], texture2d<half> light [[texture(1)]], texture2d<half> sunTex [[texture(2)]], sampler tex [[sampler(0)]], sampler lin [[sampler(1)]]) {
+    half4 a = albedo.sample(tex, in.uv);
+    if (m.masked != 0 && a.a < 0.5h) discard_fragment();
+    float3 v = u.eyeTime.xyz - in.world; float dist = length(v); half3 vd = half3(v / max(dist, 0.001));
+    half3 n = half3(normalize(in.nrm)); if (dot(n, vd) < 0.0h) n = -n;
+    half3 ind = light.sample(lin, in.luv).rgb;                         // indirect light: sky and every bounce
+    if (u.weather.w > 0.5) return half4(a.rgb * ind, 1.0h);            // -gpu-probe "plainShade": two texture reads, no lighting maths
+    half4 S = sunTex.sample(lin, in.luv); half sunA = m.sunRed != 0 ? S.r : S.a;   // split light: own 8-bit texture; else the atlas's alpha
+    if (u.weather.z > 0.5) {               // distance to the shadow edge (0.5 on it): a straight, sharp edge at any texel size, eased over one pixel
+        half code = sunA; half w = half(max(fwidth(float(code)), 0.06));
+        sunA = smoothstep(0.5h - w, 0.5h + w, code);
+    }
+    half cosl = max(dot(n, half3(-u.sun.xyz)), 0.0h);
+    half open = saturate(sunA * 1.4h + 0.15h);                          // rain only wets what the sky can reach
+    half wet = half(u.weather.x) * smoothstep(0.55h, 0.9h, n.z) * open;
+    half3 alb = a.rgb * (1.0h - 0.45h * wet);
+    half3 c = alb * 0.31831h * (ind * half3(u.skyMul.rgb) + half3(u.sunIrr.rgb) * cosl * sunA);
+    if (m.glow != 0) c += a.rgb * half(u.skyMul.w) * 0.9h;            // windows and lamps at night
+    half mirror = m.kind == 2 ? 1.0h : wet;                             // water and wet ground reflect the sky
+    if (mirror > 0.0h) {
+        half fres = 0.04h + 0.96h * pow(1.0h - saturate(dot(n, vd)), 5.0h);
+        c += mirror * fres * half3(u.skyColour.rgb) * half3(u.skyMul.rgb) * (m.kind == 2 ? 1.0h : open);
+    }
+    c += a.rgb * half(u.weather.y) * 0.12h;                             // lightning
+    half3 s = tone(c * half(u.sun.w));
+    half f = half(1.0 - exp(-dist * u.fog.w)); s = mix(s, half3(u.fog.rgb), f);
+    return half4(s * half3(u.tintMul.rgb) + half3(u.tintAdd.rgb), 1.0h);
+}
+"""
+
+final class SurfaceWorld {
+    struct Material { let region: String; let masked: Bool; let kind: Int32; let glow: Bool }
+    struct Info { let name: String; let lo: SIMD3<Float>; let hi: SIMD3<Float>; let materials: [Int] }
+    /// A tile on the GPU, with its triangles kept on the CPU too (collisions for free walking) and its light probes.
+    final class Tile {
+        let info: Info; let vertices: MTLBuffer; let indices: MTLBuffer; let light: MTLTexture; let sun: MTLTexture; let sunRed: Bool
+        let draws: [(material: Int, first: Int, count: Int)]
+        let positions: [SIMD3<Float>]; let triangles: [UInt32]; let buckets: [Int: [Int32]]
+        let probePlaces: [SIMD4<Float>]; let probeSky: [Float]      // x y z sun; average indirect light (luminance)
+        let probeGrid: [Int: [Int]]; let openSky: Float              // probes by 2 m square; this tile's open-sky light (brightest tenth)
+        init(info: Info, vertices: MTLBuffer, indices: MTLBuffer, light: MTLTexture, sun: MTLTexture, sunRed: Bool, draws: [(material: Int, first: Int, count: Int)], positions: [SIMD3<Float>], triangles: [UInt32],
+             buckets: [Int: [Int32]], probePlaces: [SIMD4<Float>], probeSky: [Float]) {
+            self.info = info; self.vertices = vertices; self.indices = indices; self.light = light; self.sun = sun; self.sunRed = sunRed; self.draws = draws; self.positions = positions; self.triangles = triangles
+            self.buckets = buckets; self.probePlaces = probePlaces; self.probeSky = probeSky
+            var g: [Int: [Int]] = [:]; for (k, q) in probePlaces.enumerated() { g[Tile.square(q.x, q.y), default: []].append(k) }; probeGrid = g
+            let sorted = probeSky.sorted(); openSky = sorted.count >= 10 ? sorted[sorted.count * 9 / 10] : 0
+        }
+        static func square(_ x: Float, _ y: Float) -> Int { let i = Int((x / 80).rounded(.down)), j = Int((y / 80).rounded(.down)); return (i &* 73_856_093) ^ (j &* 19_349_663) }
+    }
+    static let cell: Float = 40                       // collision buckets: 1 m squares
+    static func bucket(_ x: Float, _ y: Float) -> Int { let i = Int((x / cell).rounded(.down)), j = Int((y / cell).rounded(.down)); return (i &* 73_856_093) ^ (j &* 19_349_663) }
+
+    let device: MTLDevice; let store: RegionStore
+    let infos: [Info]; let materials: [Material]
+    let sunTravels: SIMD3<Float>; let sunIrradiance: SIMD3<Float>; let skyRadiance: SIMD3<Float>; let exposure: Float
+    /// The light atlases' fourth channel holds a distance to the shadow edge (surface_bake.py sun_code), not plain sun reach.
+    let sunDistance: Bool
+    /// Tiles closer than this (inches, horizontally) are kept on the GPU and drawn; the next ones along the way are fetched early.
+    var reach: Float = 180 * 39.37
+    private var tiles: [String: Tile] = [:]; private var textures: [Int: MTLTexture] = [:]
+    private var loadingTiles: Set<String> = []; private var loadingMaterials: Set<Int> = []; private var badTiles: Set<String> = []
+    private var badMaterials: Set<Int> = []
+    private var materialContents: [Int: SHA256.Digest] = [:]
+    private var pendingContents: [SHA256.Digest: Set<Int>] = [:]
+    private let lock = NSLock(); private let loader = DispatchQueue(label: "jsnow.surface.loader", qos: .userInitiated, attributes: .concurrent)
+    private let library: MTLLibrary; private var pipelines: [UInt: MTLRenderPipelineState] = [:]
+    private let depthState: MTLDepthStencilState; private let textureSampler: MTLSamplerState; private let lightSampler: MTLSamplerState
+    private let grey: MTLTexture; private let vertexDescriptor: MTLVertexDescriptor
+    /// Reference for the probes' sky light (the open sky of this level), so that 1 means "out in the open" as the actors expect.
+    private var openSky: Float = 0
+    private(set) var lastTiles = 0, lastTriangles = 0, framesMissingTiles = 0, tileLoadErrors = 0
+
+    init(device: MTLDevice, header h: [String: Any], store: RegionStore) throws {
+        self.device = device; self.store = store
+        func floats(_ v: Any?) -> [Float] { (v as? [NSNumber] ?? []).map { $0.floatValue } }
+        func v3(_ v: Any?) -> SIMD3<Float> { let f = floats(v); return f.count >= 3 ? SIMD3(f[0], f[1], f[2]) : .zero }
+        guard let ts = h["tiles"] as? [[String: Any]], let ms = h["materials"] as? [[String: Any]] else { throw PackError(description: "surface level: no tiles or materials") }
+        var mats: [Material] = []
+        for m in ms {
+            let k = (m["kind"] as? String) ?? "plain"; let kind: Int32 = k == "foliage" ? 1 : (k == "water" ? 2 : 0)
+            mats.append(Material(region: m["region"] as? String ?? "", masked: m["masked"] as? Bool ?? false, kind: kind, glow: m["glow"] as? Bool ?? false))
+        }
+        materials = mats
+        var list: [Info] = []
+        for t in ts {
+            guard let name = t["name"] as? String, let b = t["bounds"] as? [Any], b.count == 2 else { continue }
+            list.append(Info(name: name, lo: v3(b[0]), hi: v3(b[1]), materials: (t["materials"] as? [NSNumber] ?? []).map { $0.intValue }))
+        }
+        infos = list
+        sunTravels = simd_normalize(v3(h["sunTravels"]) + SIMD3(0, 0, -1e-6)); sunIrradiance = v3(h["sunIrradiance"]); skyRadiance = v3(h["sky"])
+        exposure = (h["exposure"] as? NSNumber)?.floatValue ?? 1
+        sunDistance = (h["sunCode"] as? String) == "distance"
+        library = try device.makeLibrary(source: surfaceShaderSource, options: nil)
+        let vd = MTLVertexDescriptor()
+        let attributes: [(MTLVertexFormat, Int)] = [(.float3, 0), (.float3, 12), (.float2, 24), (.float2, 32)]
+        for (i, a) in attributes.enumerated() { vd.attributes[i].format = a.0; vd.attributes[i].offset = a.1; vd.attributes[i].bufferIndex = 0 }
+        vd.layouts[0].stride = 40; vd.layouts[0].stepFunction = .perVertex; vertexDescriptor = vd
+        let dd = MTLDepthStencilDescriptor(); dd.depthCompareFunction = .lessEqual; dd.isDepthWriteEnabled = true   // lessEqual: -gpu-ramp's repeated level draws are shaded in full
+        let ts0 = MTLSamplerDescriptor(); ts0.minFilter = .linear; ts0.magFilter = .linear; ts0.mipFilter = .linear; ts0.sAddressMode = .repeat; ts0.tAddressMode = .repeat; ts0.maxAnisotropy = 4
+        let ls = MTLSamplerDescriptor(); ls.minFilter = .linear; ls.magFilter = .linear; ls.sAddressMode = .clampToEdge; ls.tAddressMode = .clampToEdge
+        let gd = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm_srgb, width: 1, height: 1, mipmapped: false)
+        guard let ds = device.makeDepthStencilState(descriptor: dd), let s0 = device.makeSamplerState(descriptor: ts0), let s1 = device.makeSamplerState(descriptor: ls),
+              let g = device.makeTexture(descriptor: gd) else { throw PackError(description: "surface level: Metal states") }
+        let mid: [UInt8] = [128, 128, 128, 255]; g.replace(region: MTLRegionMake2D(0, 0, 1, 1), mipmapLevel: 0, withBytes: mid, bytesPerRow: 4)
+        depthState = ds; textureSampler = s0; lightSampler = s1; grey = g
+        NSLog("CELLS SURFACE level tiles=%lld materials=%lld light=%@", Int64(infos.count), Int64(materials.count), (h["lightFormat"] as? String ?? "rgba16f") as NSString)
+    }
+
+    private func pipeline(_ format: MTLPixelFormat) throws -> MTLRenderPipelineState {
+        if let p = pipelines[format.rawValue] { return p }
+        let d = MTLRenderPipelineDescriptor(); d.vertexFunction = library.makeFunction(name: "s_vert"); d.fragmentFunction = library.makeFunction(name: "s_frag")
+        d.vertexDescriptor = vertexDescriptor; d.colorAttachments[0].pixelFormat = format; d.depthAttachmentPixelFormat = .depth32Float
+        let p = try device.makeRenderPipelineState(descriptor: d); pipelines[format.rawValue] = p; return p
+    }
+
+    private func distance(_ i: Info, _ p: SIMD3<Float>) -> Float {
+        let c = simd_clamp(p, i.lo, i.hi); return simd_length(SIMD2(c.x - p.x, c.y - p.y))
+    }
+
+    /// The tiles in reach and the ones the camera is heading for: asked of the region store (Telegram), and put on the GPU once here.
+    func prefetch(eye: SIMD3<Float>, ahead: SIMD3<Float>) {
+        let near = infos.filter { distance($0, eye) < reach }.sorted { distance($0, eye) < distance($1, eye) }
+        let soon = infos.filter { distance($0, ahead) < reach && distance($0, eye) >= reach }.sorted { distance($0, ahead) < distance($1, ahead) }
+        var names: [String] = []; var pinned = Set<String>()
+        for i in near { names.append(i.name); pinned.insert(i.name); for m in i.materials where m < materials.count { names.append(materials[m].region); pinned.insert(materials[m].region) } }
+        for i in soon { names.append(i.name); for m in i.materials where m < materials.count { names.append(materials[m].region) } }
+        store.want(names, pinned: pinned)
+        for i in near + soon { loadTile(i); for m in i.materials where m < materials.count { loadMaterial(m) } }
+        // tiles far behind give their GPU memory back
+        lock.lock(); let far = tiles.values.filter { distance($0.info, eye) > reach * 1.6 && distance($0.info, ahead) > reach * 1.6 }.map { $0.info.name }
+        for n in far { tiles[n] = nil }
+        if !far.isEmpty {                                   // textures that no tile kept or wanted uses give their memory back
+            var used = Set<Int>(); for t in tiles.values { used.formUnion(t.info.materials) }; for i in near + soon { used.formUnion(i.materials) }
+            for m in Array(textures.keys) where !used.contains(m) { textures[m] = nil; materialContents[m] = nil }
+        }
+        lock.unlock()
+    }
+
+    /// Everything in reach, loaded before play starts (the loading screen's regions are already in the cache).
+    @discardableResult func loadAll(around eye: SIMD3<Float>, timeout: Double) -> Bool {
+        let failures = store.loadFailures
+        prefetch(eye: eye, ahead: eye); let t0 = CACurrentMediaTime()
+        while CACurrentMediaTime() - t0 < timeout {
+            lock.lock()
+            let required = infos.filter { distance($0, eye) < reach }
+            let complete = required.allSatisfy { tiles[$0.name] != nil && $0.materials.allSatisfy { textures[$0] != nil } }
+            let failed = required.contains { badTiles.contains($0.name) || !$0.materials.allSatisfy { !badMaterials.contains($0) } }
+            let busy = !loadingTiles.isEmpty || !loadingMaterials.isEmpty
+            lock.unlock()
+            if complete { return true }
+            if failed || store.loadFailures > failures { return false }
+            // A cold region cache can still be downloading even when no GPU
+            // upload has started. Try newly arrived regions before deciding.
+            if !busy, store.fetch == nil, required.contains(where: { !store.has($0.name) || $0.materials.contains { !store.has(materials[$0].region) } }) { return false }
+            prefetch(eye: eye, ahead: eye)
+            Thread.sleep(forTimeInterval: 0.02)
+        }
+        return false
+    }
+
+    private func loadTile(_ info: Info) {
+        lock.lock()
+        if tiles[info.name] != nil || loadingTiles.contains(info.name) || badTiles.contains(info.name) || !store.has(info.name) { lock.unlock(); return }
+        loadingTiles.insert(info.name); lock.unlock()
+        loader.async { [weak self] in
+            guard let self = self else { return }
+            var made: Tile?
+            do { if let d = self.store.data(info.name) { made = try self.makeTile(info, d) } }
+            catch { NSLog("CELLS SURFACE tile %@ unusable: %@", info.name, "\(error)") }
+            self.lock.lock(); self.loadingTiles.remove(info.name)
+            if let t = made { self.tiles[info.name] = t; self.openSky = max(self.openSky, t.openSky) } else { self.badTiles.insert(info.name); self.tileLoadErrors += 1 }
+            self.lock.unlock()
+        }
+    }
+
+    private func loadMaterial(_ m: Int) {
+        lock.lock()
+        if textures[m] != nil || loadingMaterials.contains(m) || badMaterials.contains(m) || !store.has(materials[m].region) { lock.unlock(); return }
+        loadingMaterials.insert(m); lock.unlock()
+        loader.async { [weak self] in
+            guard let self = self else { return }
+            guard let d = self.store.data(self.materials[m].region) else {
+                self.finishMaterial(m, texture: nil); return
+            }
+            // Source materials can contain identical image bytes. Share that
+            // immutable GPU texture, while retaining each material's own rules.
+            // No extra cache owns textures after their live materials evict.
+            let content = SHA256.hash(data: d)
+            self.lock.lock()
+            if let resident = self.materialContents.first(where: { $0.value == content && self.textures[$0.key] != nil }),
+               let texture = self.textures[resident.key] {
+                self.textures[m] = texture; self.materialContents[m] = content; self.loadingMaterials.remove(m)
+                self.lock.unlock(); return
+            }
+            if self.pendingContents[content] != nil {
+                self.pendingContents[content]!.insert(m); self.lock.unlock(); return
+            }
+            self.pendingContents[content] = [m]; self.lock.unlock()
+            let options: [MTKTextureLoader.Option: Any] = [.SRGB: true, .generateMipmaps: true, .textureUsage: NSNumber(value: MTLTextureUsage.shaderRead.rawValue),
+                                                           .textureStorageMode: NSNumber(value: MTLStorageMode.private.rawValue)]
+            // The synchronous API blocks a dispatch worker waiting for MetalKit.
+            // A large material batch can occupy the whole worker pool this way.
+            // Return the worker while MetalKit decodes/uploads and finishes below.
+            let textureLoader = MTKTextureLoader(device: self.device)
+            textureLoader.newTexture(data: d, options: options) { [weak self, textureLoader] texture, _ in
+                _ = textureLoader // retain the loader until its completion has run
+                guard let self = self else { return }
+                self.lock.lock(); let waiting = self.pendingContents.removeValue(forKey: content) ?? []
+                for id in waiting {
+                    self.loadingMaterials.remove(id)
+                    if let texture = texture { self.textures[id] = texture; self.materialContents[id] = content }
+                    else { self.badMaterials.insert(id) }
+                }
+                self.lock.unlock()
+                if texture == nil { for id in waiting { NSLog("CELLS SURFACE material %@ could not be loaded", self.materials[id].region) } }
+            }
+        }
+    }
+
+    private func finishMaterial(_ m: Int, texture: MTLTexture?) {
+        lock.lock(); loadingMaterials.remove(m)
+        if let t = texture { textures[m] = t } else { badMaterials.insert(m) }
+        lock.unlock()
+        if texture == nil { NSLog("CELLS SURFACE material %@ could not be loaded", materials[m].region) }
+        // Grey is a temporary display fallback, never a successfully loaded asset.
+    }
+
+    /// A tile's light: one RGBA16F atlas (sun term in .a), or split light (compact_light.py): RGB9E5 indirect at any size
+    /// with the same light uv, plus an 8-bit sun texture. 8 -> 5 bytes a texel on the GPU at full resolution.
+    private func lightTextures(_ l: [String: Any], _ blob: (Any?) throws -> [UInt8]) throws -> (MTLTexture, MTLTexture, Bool) {
+        func size(_ v: Any?) -> (Int, Int) { let d = v as? [String: Any]; return ((d?["width"] as? NSNumber)?.intValue ?? 0, (d?["height"] as? NSNumber)?.intValue ?? 0) }
+        func texture(_ format: MTLPixelFormat, _ w: Int, _ h: Int, _ bytes: [UInt8], _ texel: Int) throws -> MTLTexture {
+            guard w > 0, h > 0, bytes.count == w * h * texel else { throw PackError(description: "surface tile light sizes") }
+            let td = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: w, height: h, mipmapped: false); td.usage = .shaderRead
+            guard let t = device.makeTexture(descriptor: td) else { throw PackError(description: "surface tile GPU memory") }
+            bytes.withUnsafeBytes { t.replace(region: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0, withBytes: $0.baseAddress!, bytesPerRow: w * texel) }
+            return t
+        }
+        if (l["format"] as? String) == "split-rgb9e5-r8" {
+            let (iw, ih) = size(l["indirect"]); let (sw, sh) = size(l["sun"])
+            let indirect = try texture(.rgb9e5Float, iw, ih, try blob(l["indirect"]), 4), sun = try texture(.r8Unorm, sw, sh, try blob(l["sun"]), 1)
+            return (indirect, sun, true)
+        }
+        let (w, h) = size(l); let t = try texture(.rgba16Float, w, h, try blob(l), 8)
+        return (t, t, false)
+    }
+    private func makeTile(_ info: Info, _ d: Data) throws -> Tile {
+        guard d.count > 12, d.prefix(4) == Data("JSNT".utf8) else { throw PackError(description: "not a surface tile") }
+        let n = Int(d.subdata(in: 8..<12).withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }), base = 12 + n
+        guard base <= d.count, let h = try JSONSerialization.jsonObject(with: d.subdata(in: 12..<base)) as? [String: Any] else { throw PackError(description: "surface tile header") }
+        func blob(_ v: Any?) throws -> [UInt8] {
+            let r = ((v as? [String: Any])?["blob"] as? [NSNumber] ?? []).map { $0.intValue }
+            guard r.count == 3, base + r[0] + r[1] <= d.count else { throw PackError(description: "surface tile blob") }
+            return try inflateRaw(d.subdata(in: (base + r[0])..<(base + r[0] + r[1])), expected: r[2])
+        }
+        let vb = try blob(h["vertices"]), ib = try blob(h["indices"]), pb = try blob(h["probes"])
+        guard vb.count > 0, vb.count % 40 == 0, ib.count > 0, ib.count % 12 == 0 else { throw PackError(description: "surface tile sizes") }
+        guard let vbuf = vb.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: []) }),
+              let ibuf = ib.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: []) }) else { throw PackError(description: "surface tile GPU memory") }
+        let (lt, st, sunRed) = try lightTextures(h["light"] as? [String: Any] ?? [:], blob)
+        let draws = (h["draws"] as? [[String: Any]] ?? []).map { (material: ($0["material"] as? NSNumber)?.intValue ?? 0, first: ($0["first"] as? NSNumber)?.intValue ?? 0, count: ($0["count"] as? NSNumber)?.intValue ?? 0) }
+        // CPU copies for collisions: positions, triangles, and which triangles touch each 2.4 m square
+        var positions = [SIMD3<Float>](repeating: .zero, count: vb.count / 40)
+        vb.withUnsafeBytes { raw in for i in 0..<positions.count { let o = i * 40; positions[i] = SIMD3(raw.loadUnaligned(fromByteOffset: o, as: Float.self), raw.loadUnaligned(fromByteOffset: o + 4, as: Float.self), raw.loadUnaligned(fromByteOffset: o + 8, as: Float.self)) } }
+        var triangles = [UInt32](repeating: 0, count: ib.count / 4)
+        ib.withUnsafeBytes { raw in for i in 0..<triangles.count { triangles[i] = raw.loadUnaligned(fromByteOffset: i * 4, as: UInt32.self) } }
+        var buckets: [Int: [Int32]] = [:]
+        for t in 0..<(triangles.count / 3) {
+            let a = positions[Int(triangles[3 * t])], b = positions[Int(triangles[3 * t + 1])], c = positions[Int(triangles[3 * t + 2])]
+            let lo = simd_min(a, simd_min(b, c)), hi = simd_max(a, simd_max(b, c))
+            let i0 = Int((lo.x / SurfaceWorld.cell).rounded(.down)), i1 = Int((hi.x / SurfaceWorld.cell).rounded(.down)), j0 = Int((lo.y / SurfaceWorld.cell).rounded(.down)), j1 = Int((hi.y / SurfaceWorld.cell).rounded(.down))
+            if (i1 - i0 + 1) * (j1 - j0 + 1) > 16384 { continue }         // a huge triangle (sky dome, backdrop): never in the way of walking
+            for j in j0...j1 { for i in i0...i1 { buckets[(i &* 73_856_093) ^ (j &* 19_349_663), default: []].append(Int32(t)) } }
+        }
+        // probes: float16 x y z sun, then six rgb directions; kept as place + sun, and the average indirect light
+        var places: [SIMD4<Float>] = []; var glow: [Float] = []
+        let count = ((h["probes"] as? [String: Any])?["count"] as? NSNumber)?.intValue ?? 0
+        if count > 0, pb.count == count * 22 * 2 {
+            pb.withUnsafeBytes { raw in
+                for k in 0..<count {
+                    func f(_ j: Int) -> Float { Float(raw.loadUnaligned(fromByteOffset: (k * 22 + j) * 2, as: Float16.self)) }
+                    places.append(SIMD4(f(0), f(1), f(2), f(3)))
+                    var s = SIMD3<Float>(0, 0, 0); for dir in 0..<6 { s += SIMD3(f(4 + 3 * dir), f(5 + 3 * dir), f(6 + 3 * dir)) }; glow.append(simd_dot(s / 6, SIMD3(0.2126, 0.7152, 0.0722)))
+                }
+            }
+        }
+        return Tile(info: info, vertices: vbuf, indices: ibuf, light: lt, sun: st, sunRed: sunRed, draws: draws, positions: positions, triangles: triangles, buckets: buckets, probePlaces: places, probeSky: glow)
+    }
+
+    private func visible(_ i: Info, _ vp: simd_float4x4) -> Bool {
+        var out = [0, 0, 0, 0, 0]
+        for k in 0..<8 {
+            let p = SIMD3<Float>(k & 1 == 0 ? i.lo.x : i.hi.x, k & 2 == 0 ? i.lo.y : i.hi.y, k & 4 == 0 ? i.lo.z : i.hi.z); let c = vp * SIMD4(p, 1)
+            if c.x < -c.w { out[0] += 1 }; if c.x > c.w { out[1] += 1 }; if c.y < -c.w { out[2] += 1 }; if c.y > c.w { out[3] += 1 }; if c.w < 0 { out[4] += 1 }
+        }
+        return !out.contains(8)
+    }
+
+    func encode(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, format: MTLPixelFormat,
+                atmo: (SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>), tintMul: SIMD4<Float>, tintAdd: SIMD4<Float>) throws {
+        let live = atmo.4.z > 0.5                         // the open world sets the day, night and weather; otherwise midday, clear
+        let sunMul = live ? SIMD3(atmo.0.x, atmo.0.y, atmo.0.z) : SIMD3<Float>(1, 1, 1), skyMul = live ? SIMD3(atmo.1.x, atmo.1.y, atmo.1.z) : SIMD3<Float>(1, 1, 1)
+        let fogColour: SIMD3<Float> = live ? simd_max(SIMD3<Float>(atmo.2.x, atmo.2.y, atmo.2.z), SIMD3<Float>(repeating: 0)).squareRoot() : SIMD3<Float>(repeating: 0)
+        let probeFlat: Float = GPUProbe.mode == 4 ? 1 : 0
+        let sunCodeFlag: Float = sunDistance ? 1 : 0
+        var u = SurfaceUniforms(vp: vp, eyeTime: SIMD4(eye, live ? atmo.3.w : 0), sun: SIMD4(sunTravels, exposure), sunIrr: SIMD4(sunIrradiance * sunMul, live ? atmo.0.w : 0.35),
+                                skyMul: SIMD4(skyMul, live ? atmo.1.w : 0), fog: SIMD4(fogColour, live ? atmo.2.w : 0), weather: SIMD4(live ? atmo.4.x : 0, live ? atmo.4.y : 0, sunCodeFlag, probeFlat),
+                                skyColour: SIMD4(skyRadiance, 0), tintMul: tintMul, tintAdd: tintAdd)
+        lock.lock(); let inReach = tiles.values.filter { distance($0.info, eye) < reach }; let tex = textures; lock.unlock()
+        let ready = inReach.filter { visible($0.info, vp) }
+        let wanted = infos.filter { distance($0, eye) < reach * 0.5 }.count; if inReach.filter({ distance($0.info, eye) < reach * 0.5 }).count < wanted { framesMissingTiles += 1 }
+        enc.setRenderPipelineState(try pipeline(format)); enc.setDepthStencilState(depthState); enc.setCullMode(.none)
+        enc.setVertexBytes(&u, length: MemoryLayout<SurfaceUniforms>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<SurfaceUniforms>.stride, index: 1)
+        enc.setFragmentSamplerState(textureSampler, index: 0); enc.setFragmentSamplerState(lightSampler, index: 1)
+        var tris = 0
+        // Overlapping tile bounds can both contain the eye (distance zero).
+        // Keep their order stable instead of depending on async insertion/hash order.
+        for t in ready.sorted(by: {
+            let a = distance($0.info, eye), b = distance($1.info, eye)
+            return a == b ? $0.info.name < $1.info.name : a < b
+        }) {
+            enc.setVertexBuffer(t.vertices, offset: 0, index: 0); enc.setFragmentTexture(t.light, index: 1); enc.setFragmentTexture(t.sun, index: 2)
+            for d in t.draws where d.count > 0 && d.material < materials.count {
+                let m = materials[d.material]; var mu = SurfaceMaterialUniforms(kind: m.kind, masked: m.masked ? 1 : 0, glow: m.glow ? 1 : 0, sunRed: t.sunRed ? 1 : 0)
+                enc.setVertexBytes(&mu, length: MemoryLayout<SurfaceMaterialUniforms>.stride, index: 2); enc.setFragmentBytes(&mu, length: MemoryLayout<SurfaceMaterialUniforms>.stride, index: 2)
+                enc.setFragmentTexture(tex[d.material] ?? grey, index: 0)
+                enc.drawIndexedPrimitives(type: .triangle, indexCount: d.count, indexType: .uint32, indexBuffer: t.indices, indexBufferOffset: d.first * 4)
+                tris += d.count / 3
+            }
+        }
+        lastTiles = ready.count; lastTriangles = tris
+    }
+
+    // MARK: collisions (free walking) and light for the live characters
+
+    /// Nearest hit of the segment o + d*t (d of unit length), 0 < t < maxT, against the level's triangles in loaded tiles.
+    func cast(_ o: SIMD3<Float>, _ d: SIMD3<Float>, maxT: Float) -> Float? {
+        let e = o + d * maxT; let lo = simd_min(o, e), hi = simd_max(o, e)
+        lock.lock(); let near = tiles.values.filter { $0.info.lo.x <= hi.x + 1 && $0.info.hi.x >= lo.x - 1 && $0.info.lo.y <= hi.y + 1 && $0.info.hi.y >= lo.y - 1 }; lock.unlock()
+        var best = maxT; var hit = false
+        let i0 = Int((lo.x / SurfaceWorld.cell).rounded(.down)), i1 = Int((hi.x / SurfaceWorld.cell).rounded(.down)), j0 = Int((lo.y / SurfaceWorld.cell).rounded(.down)), j1 = Int((hi.y / SurfaceWorld.cell).rounded(.down))
+        guard (i1 - i0 + 1) * (j1 - j0 + 1) <= 400 else { return nil }
+        for t in near {
+            for j in j0...j1 { for i in i0...i1 {
+                guard let list = t.buckets[(i &* 73_856_093) ^ (j &* 19_349_663)] else { continue }
+                for k in list {
+                    let a = t.positions[Int(t.triangles[Int(k) * 3])], b = t.positions[Int(t.triangles[Int(k) * 3 + 1])], c = t.positions[Int(t.triangles[Int(k) * 3 + 2])]
+                    let e1 = b - a, e2 = c - a, p = simd_cross(d, e2), det = simd_dot(e1, p)
+                    if abs(det) < 1e-7 { continue }
+                    let inv = 1 / det, s = o - a, uu = simd_dot(s, p) * inv; if uu < 0 || uu > 1 { continue }
+                    let q = simd_cross(s, e1), vv = simd_dot(d, q) * inv; if vv < 0 || uu + vv > 1 { continue }
+                    let tt = simd_dot(e2, q) * inv; if tt > 0.01 && tt < best { best = tt; hit = true }
+                }
+            } }
+        }
+        return hit ? best : nil
+    }
+
+    /// True when every tile around p is on the GPU (walking is held still at a tile's edge until the next tile has arrived).
+    func ready(at p: SIMD3<Float>) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        let here = infos.filter { p.x >= $0.lo.x - 40 && p.x <= $0.hi.x + 40 && p.y >= $0.lo.y - 40 && p.y <= $0.hi.y + 40 }
+        return here.allSatisfy { tiles[$0.name] != nil }
+    }
+
+    /// Sun reach (x) and sky light (y, 1 = open sky) at p from the nearest light probe within 3 m; nil where there is none.
+    func light(at p: SIMD3<Float>) -> SIMD2<Float>? {
+        lock.lock(); let list = tiles.values.filter { p.x >= $0.info.lo.x - 120 && p.x <= $0.info.hi.x + 120 && p.y >= $0.info.lo.y - 120 && p.y <= $0.info.hi.y + 120 }; let sky = openSky; lock.unlock()
+        var best: Float = 120 * 120; var out: SIMD2<Float>?
+        let ci = Int((p.x / 80).rounded(.down)), cj = Int((p.y / 80).rounded(.down))
+        for t in list {
+            for j in (cj - 1)...(cj + 1) { for i in (ci - 1)...(ci + 1) {
+                for k in t.probeGrid[(i &* 73_856_093) ^ (j &* 19_349_663)] ?? [] {
+                    let q = t.probePlaces[k]; let dx = q.x - p.x, dy = q.y - p.y, dz = q.z - p.z, dd = dx * dx + dy * dy
+                    if dd < best, abs(dz) < 120 { best = dd; out = SIMD2(q.w, sky > 0 ? min(max(t.probeSky[k] / sky, 0.05), 1.2) : 1) }
+                }
+            } }
+        }
+        return out
+    }
+
+    var loadedTileCount: Int { lock.lock(); defer { lock.unlock() }; return tiles.count }
+    var loadedMaterialCount: Int { lock.lock(); defer { lock.unlock() }; return textures.count }
+    var uniqueMaterialTextureCount: Int { lock.lock(); defer { lock.unlock() }; return Set(textures.values.map { ObjectIdentifier($0) }).count }
+    var materialLoadErrors: Int { lock.lock(); defer { lock.unlock() }; return badMaterials.count }
+    var assetLoadErrors: Int { lock.lock(); defer { lock.unlock() }; return badTiles.count + badMaterials.count }
+}
+
+// MARK: - Contact shadows under the live people, animals and carts
+
+/// A soft dark patch on the ground under each live character, pushed away from the sun by its height and as dark as the sun
+/// is strong where it stands. Drawn after the level and before the characters, against the level's depth.
+final class ContactShadows {
+    struct Instance { var centre: SIMD4<Float>; var size: SIMD4<Float> }     // x y z yaw(rad); half length, half width, strength, height
+    struct Uniforms { var vp: simd_float4x4; var sun: SIMD4<Float> }
+    static let source = """
+    #include <metal_stdlib>
+    using namespace metal;
+    struct BI { float4 centre; float4 size; };
+    struct BU { float4x4 vp; float4 sun; };
+    struct BV { float4 position [[position]]; float2 q; float s; };
+    vertex BV b_vert(uint vid [[vertex_id]], uint iid [[instance_id]], const device BI *inst [[buffer(0)]], constant BU &u [[buffer(1)]]) {
+        const float2 corners[6] = { float2(-1, -1), float2(1, -1), float2(1, 1), float2(-1, -1), float2(1, 1), float2(-1, 1) };
+        BI b = inst[iid]; float2 q = corners[vid]; float c = cos(b.centre.w), s = sin(b.centre.w);
+        float2 off = float2(q.x * b.size.x * c - q.y * b.size.y * s, q.x * b.size.x * s + q.y * b.size.y * c);
+        float2 away = u.sun.xy / max(-u.sun.z, 0.35) * b.size.w;
+        BV o; o.position = u.vp * float4(b.centre.xy + off + away, b.centre.z + 1.5, 1.0); o.q = q; o.s = b.size.z; return o;
+    }
+    fragment float4 b_frag(BV in [[stage_in]]) { float r = length(in.q); return float4(0.0, 0.0, 0.0, in.s * (1.0 - smoothstep(0.45, 1.0, r))); }
+    """
+    let device: MTLDevice; private let library: MTLLibrary; private var pipelines: [UInt: MTLRenderPipelineState] = [:]; private let depthState: MTLDepthStencilState
+    private var rings: [MTLBuffer] = []; private var ring = 0; let capacity = 2048
+
+    init?(device: MTLDevice) {
+        self.device = device
+        guard let lib = try? device.makeLibrary(source: ContactShadows.source, options: nil) else { return nil }
+        let dd = MTLDepthStencilDescriptor(); dd.depthCompareFunction = .lessEqual; dd.isDepthWriteEnabled = false
+        guard let ds = device.makeDepthStencilState(descriptor: dd) else { return nil }
+        library = lib; depthState = ds
+        for _ in 0..<6 { guard let b = device.makeBuffer(length: capacity * MemoryLayout<Instance>.stride, options: .storageModeShared) else { return nil }; rings.append(b) }      // 3 frames in flight x 2 uses
+    }
+
+    private func pipeline(_ format: MTLPixelFormat) throws -> MTLRenderPipelineState {
+        if let p = pipelines[format.rawValue] { return p }
+        let d = MTLRenderPipelineDescriptor(); d.vertexFunction = library.makeFunction(name: "b_vert"); d.fragmentFunction = library.makeFunction(name: "b_frag")
+        d.colorAttachments[0].pixelFormat = format; d.depthAttachmentPixelFormat = .depth32Float
+        let a = d.colorAttachments[0]!; a.isBlendingEnabled = true
+        a.sourceRGBBlendFactor = .zero; a.destinationRGBBlendFactor = .oneMinusSourceAlpha; a.sourceAlphaBlendFactor = .zero; a.destinationAlphaBlendFactor = .one
+        let p = try device.makeRenderPipelineState(descriptor: d); pipelines[format.rawValue] = p; return p
+    }
+
+    /// sunStrength: how bright the sun is now (0 at night, in a storm low); light(p).x: how much sun reaches p.
+    func encode(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, sunTravels: SIMD3<Float>, sunStrength: Float, draws: [PGDraw], light: (SIMD3<Float>) -> SIMD2<Float>, format: MTLPixelFormat) {
+        guard sunStrength > 0.02, !draws.isEmpty, let p = try? pipeline(format) else { return }
+        ring = (ring + 1) % rings.count; let buf = rings[ring]; let out = buf.contents().bindMemory(to: Instance.self, capacity: capacity); var n = 0
+        for d in draws where n < capacity {
+            let pos = SIMD3<Float>(d.x, d.y, d.z); if simd_length(pos - eye) > 2400 { continue }
+            var half = SIMD2<Float>(15, 11), height: Float = 34
+            switch d.kind {
+            case Int32(PG_HUMAN): if d.clip == Int32(PG_CLIP_DEATH) { half = SIMD2(34, 14); height = 6 }
+            case Int32(PG_ANIMAL): half = SIMD2(26, 11); height = 18
+            case Int32(PG_CAR): half = SIMD2(95, 44); height = 30
+            default: continue
+            }
+            let strength = min(0.55, 0.55 * sunStrength * light(pos + SIMD3(0, 0, 40)).x)
+            if strength < 0.02 { continue }
+            out[n] = Instance(centre: SIMD4(pos, d.yaw * .pi / 180), size: SIMD4(half.x, half.y, strength, height)); n += 1
+        }
+        guard n > 0 else { return }
+        var u = Uniforms(vp: vp, sun: SIMD4(sunTravels, 0))
+        enc.setRenderPipelineState(p); enc.setDepthStencilState(depthState); enc.setCullMode(.none)
+        enc.setVertexBuffer(buf, offset: 0, index: 0); enc.setVertexBytes(&u, length: MemoryLayout<Uniforms>.stride, index: 1)
+        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: n)
+    }
+
+    /// Lasting marks the play leaves on the world (scorched ground where fire burned): x, y, ground z, radius; w of strength.
+    func encodeMarks(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, marks: [(place: SIMD4<Float>, strength: Float)], format: MTLPixelFormat) {
+        guard !marks.isEmpty, let p = try? pipeline(format) else { return }
+        ring = (ring + 1) % rings.count; let buf = rings[ring]; let out = buf.contents().bindMemory(to: Instance.self, capacity: capacity); var n = 0
+        for m in marks where n < capacity && simd_length(SIMD3(m.place.x, m.place.y, m.place.z) - eye) < 4000 {
+            out[n] = Instance(centre: SIMD4(m.place.x, m.place.y, m.place.z, 0), size: SIMD4(m.place.w, m.place.w, m.strength, 0)); n += 1
+        }
+        guard n > 0 else { return }
+        var u = Uniforms(vp: vp, sun: SIMD4(0, 0, -1, 0))
+        enc.setRenderPipelineState(p); enc.setDepthStencilState(depthState); enc.setCullMode(.none)
+        enc.setVertexBuffer(buf, offset: 0, index: 0); enc.setVertexBytes(&u, length: MemoryLayout<Uniforms>.stride, index: 1)
+        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: n)
+    }
+}
+
+// MARK: - Game controllers (Xbox, PlayStation, MFi): move, look, sprint, jump
+
+enum GamePad {
+    struct State { var move: SIMD2<Float>; var look: SIMD2<Float>; var sprint: Bool; var jump: Bool }
+    static func poll() -> State? {
+        guard let p = GCController.current?.extendedGamepad ?? GCController.controllers().first?.extendedGamepad else { return nil }
+        func dz(_ v: Float) -> Float { abs(v) < 0.12 ? 0 : (v - (v > 0 ? 0.12 : -0.12)) / 0.88 }
+        return State(move: SIMD2(dz(p.leftThumbstick.xAxis.value), dz(p.leftThumbstick.yAxis.value)),
+                     look: SIMD2(dz(p.rightThumbstick.xAxis.value), dz(p.rightThumbstick.yAxis.value)),
+                     sprint: (p.leftThumbstickButton?.isPressed ?? false) || p.leftTrigger.value > 0.5, jump: p.buttonA.isPressed)
+    }
+}
+
+// MARK: - Saves: on the phone and in Telegram (Saved Messages), so play goes on from another phone signed in to the same account
+
+struct SaveGame: Codable {
+    var game: String; var eye: [Float]; var yaw: Float; var pitch: Float; var playSeconds: Double; var savedAt: Double
+    var marks: [[Float]]? = nil
+    // Optional fields keep older camera-only saves readable. New saves carry
+    // the shared world's state, not original GTA save data.
+    var revision: Int? = nil
+    var worldState: Data? = nil
+    var worldSHA256: String? = nil
+    var verticalVelocity: Float? = nil
+    var onGround: Bool? = nil
+    var safeEye: [Float]? = nil
+
+    func validate(for expectedGame: String) throws {
+        func require(_ ok: Bool) throws { if !ok { throw PackError(description: "invalid or mismatched game save") } }
+        func point(_ p: [Float]) -> Bool { p.count == 3 && p.allSatisfy { $0.isFinite && abs($0) <= 1e7 } }
+        try require(SaveStore.validName(game) && game == expectedGame && point(eye))
+        try require(yaw.isFinite && abs(yaw) <= 1e6 && pitch.isFinite && abs(pitch) <= .pi / 2)
+        try require(playSeconds.isFinite && playSeconds >= 0 && playSeconds <= 1e9 && savedAt.isFinite && savedAt > 0 && savedAt < 1e12)
+        try require((marks?.count ?? 0) <= 4096)
+        for m in marks ?? [] { try require(m.count == 5 && m.allSatisfy { $0.isFinite && abs($0) <= 1e7 } && m[3] >= 0 && m[4] >= 0) }
+        if let p = safeEye { try require(point(p)) }
+        if let v = verticalVelocity { try require(v.isFinite && abs(v) <= 100000) }
+        if let state = worldState {
+            try require(revision == 1 && !state.isEmpty && state.count <= 2 * 1024 * 1024)
+            try require(worldSHA256 == SHA256.hash(data: state).map { String(format: "%02x", $0) }.joined())
+        } else { try require(revision == nil && worldSHA256 == nil) }
+    }
+}
+
+enum SaveStore {
+    static let maximumBytes = 4 * 1024 * 1024
+    static var folder: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("saves", isDirectory: true) }
+    static func validName(_ game: String) -> Bool {
+        !game.isEmpty && game.utf8.count <= 128 && game.utf8.allSatisfy { (48...57).contains($0) || (65...90).contains($0) || (97...122).contains($0) || $0 == 45 || $0 == 95 }
+    }
+    static func decode(_ data: Data, game: String) throws -> SaveGame {
+        guard data.count <= maximumBytes else { throw PackError(description: "save exceeds size limit") }
+        let s = try JSONDecoder().decode(SaveGame.self, from: data); try s.validate(for: game); return s
+    }
+    static func read(_ url: URL, game: String) throws -> SaveGame {
+        let f = try FileHandle(forReadingFrom: url); defer { try? f.close() }
+        return try decode(f.read(upToCount: maximumBytes + 1) ?? Data(), game: game)
+    }
+    static func local(_ game: String) -> SaveGame? {
+        guard validName(game) else { return nil }
+        return try? read(folder.appendingPathComponent(game + ".json"), game: game)
+    }
+    /// Atomic local save first; failed Telegram uploads retain their copy.
+    /// Cloud delivery is reported separately from local persistence.
+    static func write(_ s: SaveGame, toTelegram: Bool) throws {
+        try s.validate(for: s.game)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let d = try JSONEncoder().encode(s)
+        guard d.count <= maximumBytes else { throw PackError(description: "save exceeds size limit") }
+        let localURL = folder.appendingPathComponent(s.game + ".json")
+        if FileManager.default.fileExists(atPath: localURL.path) {
+            let current = try read(localURL, game: s.game)
+            if current.savedAt > s.savedAt { throw PackError(description: "refusing to replace a newer save") }
+        }
+        try d.write(to: localURL, options: .atomic)
+        if toTelegram {
+            let stamp = String(format: "%.6f", locale: Locale(identifier: "en_US_POSIX"), s.savedAt)
+            let copy = folder.appendingPathComponent("\(s.game)-\(stamp).json")
+            try d.write(to: copy, options: .atomic)
+            TelegramLink.shared.uploadOne(file: copy, name: "\(s.game).save/\(stamp).json") { ok in
+                if ok { try? FileManager.default.removeItem(at: copy) }
+                NSLog("CELLS SAVE telegram=%@ game=%@", ok ? "confirmed" : "failed; local copy retained", s.game)
+            }
+        }
+    }
+    static func newest(_ game: String, completion: @escaping (Result<SaveGame?, Error>) -> Void) {
+        guard validName(game) else { completion(.failure(PackError(description: "invalid save game name"))); return }
+        let localURL = folder.appendingPathComponent(game + ".json")
+        var mine: SaveGame?
+        do { if FileManager.default.fileExists(atPath: localURL.path) { mine = try read(localURL, game: game) } }
+        catch { completion(.failure(error)); return } // never silently overwrite damaged local progress
+        let prefix = game + ".save/"
+        func timestamp(_ name: String) -> Double? {
+            guard name.hasPrefix(prefix), name.hasSuffix(".json"), let n = Double(name.dropFirst(prefix.count).dropLast(5)), n.isFinite, n > 0, n < 1e12 else { return nil }; return n
+        }
+        let remote = TelegramLink.shared.index.keys.compactMap { n -> (String, Double)? in timestamp(n).map { (n, $0) } }.max { $0.1 < $1.1 }
+        guard let entry = remote, entry.1 > (mine?.savedAt ?? 0) + 0.000001 else { completion(.success(mine)); return }
+        TelegramLink.shared.fetch(name: entry.0) { url in
+            let result: Result<SaveGame?, Error>
+            do {
+                guard let url = url else { throw PackError(description: "newer Telegram save could not be downloaded") }
+                let s = try read(url, game: game)
+                guard abs(s.savedAt - entry.1) < 1.000001 else { throw PackError(description: "Telegram save timestamp mismatch") }
+                result = .success(s)
+            } catch { result = .failure(error) }
+            DispatchQueue.main.async { completion(result) }
+        }
+    }
+}
+
+// MARK: - MetalFX: the frame drawn at a lower resolution and sharpened up to the screen's
+
+final class Upscaler {
+    let device: MTLDevice; let scale: Float
+    private var scaler: MTLFXSpatialScaler?; private var colour: MTLTexture?; private var depth: MTLTexture?; private var output: MTLTexture?
+    private var size = (0, 0, 0, 0); private var copyPipelines: [UInt: MTLRenderPipelineState] = [:]; private let library: MTLLibrary?
+    private var failed = false
+    static let copySource = """
+    #include <metal_stdlib>
+    using namespace metal;
+    struct CV { float4 position [[position]]; float2 uv; };
+    vertex CV c_vert(uint vid [[vertex_id]]) { float2 p = float2((vid << 1) & 2, vid & 2); CV o; o.position = float4(p * 2.0 - 1.0, 0.0, 1.0); o.uv = float2(p.x, 1.0 - p.y); return o; }
+    fragment float4 c_frag(CV in [[stage_in]], texture2d<float> t [[texture(0)]]) { constexpr sampler s(filter::linear, address::clamp_to_edge); return t.sample(s, in.uv); }
+    """
+    init(device: MTLDevice, scale: Float) {
+        self.device = device; self.scale = min(max(scale, 0.4), 1); library = try? device.makeLibrary(source: Upscaler.copySource, options: nil)
+    }
+    var inputSize: (Int, Int) { (size.0, size.1) }
+    var active: Bool { scaler != nil && !failed }
+
+    /// The offscreen pass at the lower resolution for a screen of (width, height); nil if MetalFX cannot be used here.
+    func scenePass(width: Int, height: Int, format: MTLPixelFormat, clear: MTLClearColor) -> MTLRenderPassDescriptor? {
+        guard !failed, library != nil, MTLFXSpatialScalerDescriptor.supportsDevice(device) else { return nil }
+        let iw = max(16, Int(Float(width) * scale)), ih = max(16, Int(Float(height) * scale))
+        if size != (iw, ih, width, height) || scaler == nil {
+            let sd = MTLFXSpatialScalerDescriptor(); sd.inputWidth = iw; sd.inputHeight = ih; sd.outputWidth = width; sd.outputHeight = height
+            sd.colorTextureFormat = format; sd.outputTextureFormat = format; sd.colorProcessingMode = .perceptual
+            guard let s = sd.makeSpatialScaler(device: device) else { failed = true; NSLog("CELLS METALFX unavailable"); return nil }
+            let cd = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: iw, height: ih, mipmapped: false); cd.storageMode = .private; cd.usage = [s.colorTextureUsage, .renderTarget]
+            let dd = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float, width: iw, height: ih, mipmapped: false); dd.storageMode = .private; dd.usage = .renderTarget
+            let od = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: width, height: height, mipmapped: false); od.storageMode = .private; od.usage = [s.outputTextureUsage, .shaderRead]
+            guard let c = device.makeTexture(descriptor: cd), let d = device.makeTexture(descriptor: dd), let o = device.makeTexture(descriptor: od) else { failed = true; return nil }
+            s.colorTexture = c; s.outputTexture = o; s.inputContentWidth = iw; s.inputContentHeight = ih
+            scaler = s; colour = c; depth = d; output = o; size = (iw, ih, width, height)
+            NSLog("CELLS METALFX spatial %lldx%lld -> %lldx%lld", Int64(iw), Int64(ih), Int64(width), Int64(height))
+        }
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = colour; pass.colorAttachments[0].loadAction = .clear; pass.colorAttachments[0].storeAction = .store; pass.colorAttachments[0].clearColor = clear
+        pass.depthAttachment.texture = depth; pass.depthAttachment.loadAction = .clear; pass.depthAttachment.clearDepth = 1; pass.depthAttachment.storeAction = .dontCare
+        return pass
+    }
+
+    /// Sharpens the offscreen frame up to the screen's size and copies it into the drawable.
+    func finish(_ cb: MTLCommandBuffer, into drawable: MTLTexture) {
+        guard let s = scaler, let o = output, let lib = library else { return }
+        s.encode(commandBuffer: cb)
+        let pass = MTLRenderPassDescriptor(); pass.colorAttachments[0].texture = drawable; pass.colorAttachments[0].loadAction = .dontCare; pass.colorAttachments[0].storeAction = .store
+        guard let enc = cb.makeRenderCommandEncoder(descriptor: pass) else { return }
+        if copyPipelines[drawable.pixelFormat.rawValue] == nil {
+            let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: "c_vert"); d.fragmentFunction = lib.makeFunction(name: "c_frag"); d.colorAttachments[0].pixelFormat = drawable.pixelFormat
+            copyPipelines[drawable.pixelFormat.rawValue] = try? device.makeRenderPipelineState(descriptor: d)
+        }
+        if let p = copyPipelines[drawable.pixelFormat.rawValue] { enc.setRenderPipelineState(p); enc.setFragmentTexture(o, index: 0); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3) }
+        enc.endEncoding()
+    }
+}
+// MARK: - Importing a game the player owns, on the phone (Experiments/W3Import): the GOG installer is read in place, the
+// game's own archives are taken out and checked. First target: The Witcher 3 (GOG offline installer, Inno Setup).
+import UniformTypeIdentifiers
+
+/// Reads the player's GOG installer from a folder they pick in the Files app (the .exe and whichever -N.bin parts they have
+/// downloaded), lists the game's archives, and takes out the ones asked for into the app's own folder, every checksum checked.
+final class GameImport: ObservableObject {
+    struct Archive: Identifiable { let id: Int32; let path: String; let size: UInt64; let parts: [UInt32] }
+    @Published var lines: [String] = []
+    @Published var archives: [Archive] = []
+    @Published var busy = false
+    @Published var progress = ""
+    @Published var folderName = ""
+    /// The part the importer is waiting for (downloading one part at a time), or nil.
+    @Published var waitingFor: String?
+    /// Delete each installer part once everything in it has been taken out (for phones with little free space).
+    @Published var deleteAfterUse = false
+    fileprivate let partReady = DispatchSemaphore(value: 0); fileprivate var stopWaiting = false
+    private var installer: OpaquePointer?
+    private var folder: URL?
+    private let queue = DispatchQueue(label: "hallow.import", qos: .userInitiated)
+    private let bookmarkKey = "hallow.import.folder"
+    let output = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("imports/witcher3")
+
+    init() {
+        if let d = UserDefaults.standard.data(forKey: bookmarkKey) {
+            var stale = false
+            if let url = try? URL(resolvingBookmarkData: d, bookmarkDataIsStale: &stale) { open(folder: url, remember: stale) }
+        }
+    }
+
+    private func say(_ s: String) { DispatchQueue.main.async { self.lines.append(s); if self.lines.count > 60 { self.lines.removeFirst() } }; NSLog("CELLS IMPORT %@", s) }
+
+    /// The folder the player picked (security-scoped: access is asked for while it is read).
+    func open(folder url: URL, remember: Bool = true) {
+        if remember, url.startAccessingSecurityScopedResource() {
+            if let b = try? url.bookmarkData(options: [], includingResourceValuesForKeys: nil, relativeTo: nil) { UserDefaults.standard.set(b, forKey: bookmarkKey) }
+            url.stopAccessingSecurityScopedResource()
+        }
+        folder = url; DispatchQueue.main.async { self.folderName = url.lastPathComponent; self.archives = []; self.lines = [] }
+        busy = true
+        queue.async { [self] in
+            defer { DispatchQueue.main.async { self.busy = false } }
+            let scoped = url.startAccessingSecurityScopedResource(); defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            let files = (try? FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: [.fileSizeKey])) ?? []
+            guard let exe = files.filter({ $0.pathExtension.lowercased() == "exe" && $0.lastPathComponent.lowercased().hasPrefix("setup") }).sorted(by: { $0.lastPathComponent < $1.lastPathComponent }).first
+                    ?? files.first(where: { $0.pathExtension.lowercased() == "exe" }) else {
+                say("No setup_*.exe in \(url.lastPathComponent). Pick the folder holding the GOG installer files."); return
+            }
+            if let old = installer { w3_inno_close(old); installer = nil }
+            let t0 = CACurrentMediaTime()
+            guard let inst = w3_inno_open(exe.path) else { say("Cannot read \(exe.lastPathComponent): \(String(cString: w3_inno_error()))"); return }
+            installer = inst
+            let n = w3_inno_file_count(inst); var total: UInt64 = 0; var found: [Archive] = []
+            for i in 0..<n {
+                var f = W3InnoFile(); guard w3_inno_file(inst, i, &f) == 1 else { continue }
+                let path = withUnsafePointer(to: &f.path) { $0.withMemoryRebound(to: CChar.self, capacity: 1024) { String(cString: $0) } }
+                total += f.size
+                if path.lowercased().hasSuffix(".bundle") || path.lowercased().hasSuffix(".cache") || path.lowercased().hasSuffix("metadata.store") {
+                    var idx = Int32(i); var parts = [UInt32](repeating: 0, count: 64)
+                    let k = Int(w3_inno_slices_for(inst, &idx, 1, &parts, 64))
+                    found.append(Archive(id: Int32(i), path: path, size: f.size, parts: Array(parts.prefix(min(k, 64)))))
+                }
+            }
+            let slices = Int(w3_inno_slice_count(inst))
+            let have = (0..<slices).filter { s in var b = [CChar](repeating: 0, count: 512); w3_inno_slice_name(inst, UInt32(s), &b, 512); let name = String(cString: b).lowercased(); return name.isEmpty || files.contains { $0.lastPathComponent.lowercased() == name } }
+            say(String(format: "%@ (%@): %lld files, %.1f GB, read in %.2f s", String(cString: w3_inno_app_name(inst)), String(cString: w3_inno_version(inst)), Int64(n), Double(total) / 1_073_741_824, CACurrentMediaTime() - t0))
+            say("Installer parts here: \(have.count) of \(slices)" + (have.count < slices ? " (missing: " + (0..<slices).filter { !have.contains($0) }.map { "\($0 + 1)" }.joined(separator: ", ") + ")" : ""))
+            let w = String(cString: w3_inno_warnings(inst)); if !w.isEmpty { say("Notes while reading: " + w.split(separator: "\n").prefix(3).joined(separator: " | ")) }
+            say("Game archives: \(found.count)")
+            DispatchQueue.main.async { self.archives = found.sorted { $0.size < $1.size } }
+        }
+    }
+
+    /// Takes archives out of the installer and checks each by its own table of contents (Witcher 3 bundles: every entry is
+    /// decompressed once and counted).
+    func extract(_ chosen: [Archive]) {
+        guard let inst = installer, let url = folder, !busy else { return }
+        busy = true
+        queue.async { [self] in
+            defer { DispatchQueue.main.async { self.busy = false; self.progress = "" } }
+            let scoped = url.startAccessingSecurityScopedResource(); defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            try? FileManager.default.createDirectory(at: output, withIntermediateDirectories: true)
+            var ids = chosen.map { $0.id }; let t0 = CACurrentMediaTime()
+            let box = ImportProgressBox(); box.owner = self
+            w3_inno_set_slice_events(inst, { slice, event, user in
+                guard let b = Unmanaged<ImportProgressBox>.fromOpaque(user!).takeUnretainedValue().owner else { return 0 }
+                return b.sliceEvent(slice, event) ? 1 : 0
+            }, Unmanaged.passUnretained(box).toOpaque())
+            let n = w3_inno_extract(inst, &ids, Int32(ids.count), output.path, { done, total, name, user in
+                let b = Unmanaged<ImportProgressBox>.fromOpaque(user!).takeUnretainedValue(); let now = CACurrentMediaTime()
+                if now - b.last > 0.5 || done == total { b.last = now; let s = String(format: "%.0f of %.0f MB: %@", Double(done) / 1_048_576, Double(total) / 1_048_576, name.map { String(cString: $0) } ?? ""); DispatchQueue.main.async { b.owner?.progress = s } }
+                return 1
+            }, Unmanaged.passUnretained(box).toOpaque())
+            w3_inno_set_slice_events(inst, nil, nil)
+            let secs = CACurrentMediaTime() - t0; let mb = Double(chosen.reduce(0) { $0 + $1.size }) / 1_048_576
+            if n < 0 { say("Taking out failed: \(String(cString: w3_inno_error()))"); return }
+            say(String(format: "Took out %lld file(s), %.1f MB in %.1f s (%.1f MB/s), every checksum matched", Int64(n), mb, secs, mb / max(secs, 0.001)))
+            for a in chosen where a.path.lowercased().hasSuffix(".bundle") { checkBundle(output.appendingPathComponent(a.path)) }
+        }
+    }
+
+    /// Before a part is read: wait until it is in the folder. After: delete it if asked to. (On the import thread.)
+    fileprivate func sliceEvent(_ slice: UInt32, _ event: Int32) -> Bool {
+        guard let inst = installer, let url = folder else { return false }
+        var b = [CChar](repeating: 0, count: 512); w3_inno_slice_name(inst, slice, &b, 512); let name = String(cString: b)
+        func find() -> URL? { ((try? FileManager.default.contentsOfDirectory(at: url, includingPropertiesForKeys: nil)) ?? []).first { $0.lastPathComponent.lowercased() == name.lowercased() } }
+        if event == 1 {
+            if deleteAfterUse, let f = find() { do { try FileManager.default.removeItem(at: f); say("Deleted \(name) (everything needed from it is out)") } catch { say("Could not delete \(name): \(error.localizedDescription)") } }
+            return true
+        }
+        while find() == nil {
+            say("Waiting for installer part \(slice + 1): \(name). Download it into \(url.lastPathComponent), then tap Continue.")
+            stopWaiting = false; DispatchQueue.main.async { self.waitingFor = name }
+            partReady.wait()
+            DispatchQueue.main.async { self.waitingFor = nil }
+            if stopWaiting { return false }
+        }
+        return true
+    }
+    func partArrived() { partReady.signal() }
+    func stopImport() { stopWaiting = true; partReady.signal() }
+
+    private func checkBundle(_ url: URL) {
+        guard let b = w3_bundle_open(url.path) else { say("\(url.lastPathComponent): not readable: \(String(cString: w3_error()))"); return }
+        defer { w3_bundle_close(b) }
+        let count = w3_bundle_count(b); var codecs: [UInt32: Int] = [:]; var crc: [Int32: Int] = [:]; var failed = 0, bytes: UInt64 = 0; var samples: [String] = []
+        var buf = [UInt8](); let t0 = CACurrentMediaTime()
+        var cr2wFiles = 0, cr2wFailed = 0, propsRead = 0, propsFailed = 0; var classes: [String: Int] = [:]
+        for i in 0..<count {
+            var e = W3BundleEntry(); guard w3_bundle_entry(b, i, &e) == 1 else { continue }
+            codecs[e.compression, default: 0] += 1
+            if buf.count < Int(e.size) { buf = [UInt8](repeating: 0, count: Int(e.size)) }
+            let got = buf.withUnsafeMutableBytes { w3_bundle_extract(b, i, $0.baseAddress, $0.count) }
+            if got < 0 { failed += 1; if failed <= 3 { say("  entry \(i): \(String(cString: w3_error()))") } } else {
+                bytes += UInt64(got); crc[w3_bundle_last_crc_status(b), default: 0] += 1
+                // REDengine resources inside: read their structure (classes and the first object's properties)
+                if got >= 4, buf[0] == 0x43, buf[1] == 0x52, buf[2] == 0x32, buf[3] == 0x57 {
+                    cr2wFiles += 1
+                    if let c = buf.withUnsafeBytes({ w3_cr2w_open($0.baseAddress, Int(got)) }) {
+                        for k in 0..<w3_cr2w_export_count(c) { var x = W3Export(); if w3_cr2w_export(c, k, &x) == 1 { classes[String(cString: x.className), default: 0] += 1 } }
+                        var x = W3Export(); var props = [W3Property](repeating: W3Property(), count: 64); var end: UInt32 = 0
+                        if w3_cr2w_export(c, 0, &x) == 1 {
+                            let k = w3_cr2w_properties(c, x.offset, x.size, &props, 64, &end)
+                            if k >= 0 { propsRead += 1 } else { propsFailed += 1; if propsFailed <= 3 { say("  properties of \(String(cString: x.className)): \(String(cString: w3_cr2w_error()))") } }
+                        }
+                        w3_cr2w_close(c)
+                    } else { cr2wFailed += 1; if cr2wFailed <= 3 { say("  CR2W entry \(i): \(String(cString: w3_cr2w_error()))") } }
+                }
+            }
+            if samples.count < 4 { samples.append(withUnsafePointer(to: &e.name) { $0.withMemoryRebound(to: CChar.self, capacity: 257) { String(cString: $0) } }) }
+        }
+        let codecNames = codecs.sorted { $0.key < $1.key }.map { "\(["stored", "zlib", "snappy", "doboz", "lz4", "lz4hc"][min(Int($0.key), 5)])=\($0.value)" }.joined(separator: " ")
+        say(String(format: "%@: %lld entries, %lld failed, %.1f MB unpacked in %.1f s | %@ | checksum crc32=%lld crc32c=%lld none=%lld neither=%lld", url.lastPathComponent, Int64(count), Int64(failed), Double(bytes) / 1_048_576, CACurrentMediaTime() - t0,
+                   codecNames, Int64(crc[1] ?? 0), Int64(crc[2] ?? 0), Int64(crc[0] ?? 0), Int64(crc[-1] ?? 0)))
+        say("  e.g. " + samples.joined(separator: ", "))
+        say(String(format: "  REDengine files: %lld read, %lld not readable; first object's properties read in %lld, failed in %lld", Int64(cr2wFiles - cr2wFailed), Int64(cr2wFailed), Int64(propsRead), Int64(propsFailed)))
+        say("  classes: " + classes.sorted { $0.value > $1.value }.prefix(10).map { "\($0.key) \($0.value)" }.joined(separator: ", "))
+    }
+}
+
+/// Carries the importer to the C progress callback (a C function cannot capture Swift values).
+final class ImportProgressBox { var last = 0.0; weak var owner: GameImport? }
+
+/// The import screen inside HALLOW.
+struct ImportView: View {
+    @StateObject var model = GameImport()
+    @State private var picking = false
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack { Text("Import a game you own").font(.title2.bold()).foregroundColor(.white); Spacer(); Button("Close") { dismiss() } }
+                    Text("Download the GOG offline installer (Windows) in Safari, then pick the folder that holds setup_….exe and its .bin parts. Only your own copy is read; nothing is shared.").foregroundColor(.gray).font(.footnote)
+                    Button(model.folderName.isEmpty ? "Pick the installer folder" : "Folder: \(model.folderName) (pick another)") { picking = true }.buttonStyle(.borderedProminent).disabled(model.busy)
+                    Toggle("Delete each installer part once it has been read (saves space)", isOn: $model.deleteAfterUse).foregroundColor(.white).font(.footnote)
+                    if model.busy { ProgressView().tint(.white) }
+                    if let part = model.waitingFor {
+                        Text("Download \(part) into the same folder, then continue.").foregroundColor(.yellow).font(.footnote)
+                        HStack { Button("Continue") { model.partArrived() }.buttonStyle(.borderedProminent); Button("Stop") { model.stopImport() }.buttonStyle(.bordered) }
+                    }
+                    if !model.progress.isEmpty { Text(model.progress).foregroundColor(.white).font(.footnote) }
+                    ForEach(Array(model.lines.enumerated()), id: \.offset) { Text($0.element).foregroundColor(.white).font(.footnote.monospaced()) }
+                    if let small = model.archives.first(where: { $0.path.lowercased().hasSuffix(".bundle") }) {
+                        Button("Test: take out the smallest archive (\(String(format: "%.1f MB", Double(small.size) / 1_048_576)), parts \(small.parts.map { "\($0 + 1)" }.joined(separator: ", ")))") { model.extract([small]) }
+                            .buttonStyle(.bordered).disabled(model.busy)
+                    }
+                    ForEach(model.archives.prefix(200)) { a in
+                        Text(String(format: "%8.1f MB  %@  (part %@)", Double(a.size) / 1_048_576, a.path, a.parts.map { "\($0 + 1)" }.joined(separator: ","))).foregroundColor(.gray).font(.caption2.monospaced())
+                    }
+                }.padding(24)
+            }
+        }
+        .fileImporter(isPresented: $picking, allowedContentTypes: [.folder]) { result in if case .success(let url) = result { model.open(folder: url) } }
+    }
+}
+// Read-only bridge from the creator's existing GTA Telegram manifest to the new
+// stored-view HALLOW. These checks do not make a title playable.
+import Foundation
+import CoreFoundation
+import CryptoKit
+
+enum GTAIntakeError: Error, LocalizedError {
+    case invalid(String)
+    var errorDescription: String? { if case let .invalid(s) = self { return s }; return nil }
+}
+
+struct GTAStoredManifest: Codable {
+    struct Part: Codable { let offset: Int64; let size: Int64; let message: Int64 }
+    struct File: Codable { let index: UInt32; let path: String; let size: Int64; let parts: [Part] }
+    let version: Int
+    let game: String
+    let chat: Int64
+    let files: [File]
+
+    static func decode(_ data: Data) throws -> GTAStoredManifest {
+        guard data.count <= 1_048_576 else { throw GTAIntakeError.invalid("Manifest exceeds 1 MiB") }
+        let m = try JSONDecoder().decode(GTAStoredManifest.self, from: data)
+        guard m.version == 1, m.game == "GTA5", m.chat > 0,
+              !m.files.isEmpty, m.files.count <= 10_000 else { throw GTAIntakeError.invalid("Unsupported GTA manifest") }
+        var names = Set<String>(), indices = Set<UInt32>(), messages = Set<Int64>()
+        for f in m.files {
+            let pieces = f.path.split(separator: "/", omittingEmptySubsequences: false)
+            guard !f.path.isEmpty, f.path.utf8.count <= 1024, !f.path.contains("\\"), !f.path.contains(":"),
+                  !f.path.unicodeScalars.contains(where: { $0.value < 32 || $0.value == 127 }),
+                  pieces.allSatisfy({ !$0.isEmpty && $0 != "." && $0 != ".." }),
+                  names.insert(f.path.lowercased()).inserted, indices.insert(f.index).inserted,
+                  f.size >= 0, f.size <= 8 * 1_073_741_824, f.parts.count <= 10_000 else {
+                throw GTAIntakeError.invalid("Invalid or duplicated GTA file path/size/index")
+            }
+            var end: Int64 = 0
+            for p in f.parts {
+                guard p.offset == end, p.size > 0, p.size <= 2_000 * 1_048_576,
+                      p.size <= f.size - end, p.message > 0,
+                      messages.insert(p.message).inserted, messages.count <= 10_000 else {
+                    throw GTAIntakeError.invalid("Invalid, incomplete or overlapping GTA parts")
+                }
+                end += p.size
+            }
+            guard end == f.size else { throw GTAIntakeError.invalid("Incomplete GTA upload: \(f.path)") }
+        }
+        return m
+    }
+}
+
+/// A small source range, not a whole multi-gigabyte archive download. Offsets
+/// refer to the logical game file; slices resolve them to its Telegram parts.
+struct GTAReadRange: Codable {
+    let id: String
+    let path: String
+    let offset: Int64
+    let length: Int64
+
+    struct Slice {
+        let part: GTAStoredManifest.Part
+        let offset: Int64
+        let length: Int64
+    }
+
+    static func validate(_ ranges: [GTAReadRange], manifest: GTAStoredManifest) throws {
+        guard !ranges.isEmpty, ranges.count <= 128 else { throw GTAIntakeError.invalid("Range request count exceeds bound") }
+        var ids = Set<String>(), total: Int64 = 0
+        for r in ranges {
+            guard !r.id.isEmpty, r.id.utf8.count <= 64,
+                  r.id.utf8.allSatisfy({ (48...57).contains($0) || (65...90).contains($0) || (97...122).contains($0) || $0 == 45 || $0 == 95 }),
+                  ids.insert(r.id).inserted,
+                  let file = manifest.files.first(where: { $0.path == r.path }),
+                  r.offset >= 0, r.offset <= file.size, r.length > 0,
+                  r.length <= 8 * 1_048_576, r.length <= file.size - r.offset else {
+                throw GTAIntakeError.invalid("Invalid, unknown or oversized GTA source range")
+            }
+            total += r.length
+            guard total <= 32 * 1_048_576 else { throw GTAIntakeError.invalid("Range request exceeds 32 MiB") }
+        }
+    }
+
+    func slices(in file: GTAStoredManifest.File) throws -> [Slice] {
+        guard file.path == path, offset >= 0, offset <= file.size, length > 0,
+              length <= 8 * 1_048_576, length <= file.size - offset else {
+            throw GTAIntakeError.invalid("Range does not belong to file")
+        }
+        let end = offset + length
+        let result = file.parts.compactMap { part -> Slice? in
+            let low = max(offset, part.offset), high = min(end, part.offset + part.size)
+            return high > low ? Slice(part: part, offset: low - part.offset, length: high - low) : nil
+        }
+        guard result.reduce(Int64(0), { $0 + $1.length }) == length else { throw GTAIntakeError.invalid("Range has missing source parts") }
+        return result
+    }
+}
+
+enum GTAIntakeValidation {
+    static func integer(_ value: Any?) throws -> Int64 {
+        if let n = value as? NSNumber, CFGetTypeID(n) != CFBooleanGetTypeID(),
+           !["f", "d"].contains(String(cString: n.objCType)), let v = Int64(n.stringValue) { return v }
+        if let s = value as? String, let v = Int64(s), String(v) == s { return v }
+        throw GTAIntakeError.invalid("Expected an integer Telegram field")
+    }
+
+    static func documents(_ reply: [String: Any], parts: [GTAStoredManifest.Part], chat: Int64) throws -> [Int64: [String: Any]] {
+        guard !parts.isEmpty, parts.count <= 100, Set(parts.map { $0.message }).count == parts.count,
+              parts.allSatisfy({ $0.message > 0 && $0.size > 0 }),
+              reply["@type"] as? String == "messages", let list = reply["messages"] as? [Any], list.count == parts.count else {
+            throw GTAIntakeError.invalid("Telegram did not resolve the selected message set")
+        }
+        let expected = Dictionary(uniqueKeysWithValues: parts.map { ($0.message, $0.size) })
+        var result: [Int64: [String: Any]] = [:]
+        for value in list {
+            guard let message = value as? [String: Any],
+                  try integer(message["chat_id"]) == chat,
+                  let content = message["content"] as? [String: Any], content["@type"] as? String == "messageDocument",
+                  let document = content["document"] as? [String: Any], let file = document["document"] as? [String: Any] else {
+                throw GTAIntakeError.invalid("A GTA message is missing or is not the owner's document")
+            }
+            let id = try integer(message["id"])
+            guard let bytes = expected[id], result[id] == nil, try integer(file["size"]) == bytes,
+                  try integer(file["id"]) > 0 else { throw GTAIntakeError.invalid("GTA document identity or size changed") }
+            result[id] = file
+        }
+        return result
+    }
+
+    /// Only call after TDLib confirms the requested contiguous downloaded prefix.
+    /// Sparse file length and aggregate download counters are not availability.
+    static func readRange(from source: URL, offset: Int64, length: Int64) throws -> Data {
+        guard offset >= 0, length > 0, length <= 8 * 1_048_576,
+              offset <= Int64.max - length,
+              try source.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile == true,
+              try source.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink != true else {
+            throw GTAIntakeError.invalid("Invalid GTA local source range")
+        }
+        let file = try FileHandle(forReadingFrom: source)
+        defer { try? file.close() }
+        try file.seek(toOffset: UInt64(offset))
+        var result = Data()
+        while result.count < Int(length) {
+            guard let block = try file.read(upToCount: min(65_536, Int(length) - result.count)), !block.isEmpty else {
+                throw GTAIntakeError.invalid("Short GTA local source range")
+            }
+            result.append(block)
+        }
+        return result
+    }
+
+    /// A completed TDLib download can move from a temporary path between
+    /// getFile and opening it. Only retry a missing-file error, only once, and
+    /// only after the caller revalidates the file identity and available range.
+    /// If the path did not move, the caller can repair the missing cache entry.
+    /// Every other read error remains an explicit failure.
+    static func readRangeFollowingMove(from source: URL, offset: Int64, length: Int64,
+                                       refresh: () async throws -> URL,
+                                       repairMissing: () async throws -> URL) async throws -> Data {
+        do {
+            return try await Task.detached(priority: .utility) {
+                try readRange(from: source, offset: offset, length: length)
+            }.value
+        } catch {
+            let ns = error as NSError
+            guard (ns.domain == NSCocoaErrorDomain && ns.code == NSFileReadNoSuchFileError) ||
+                  (ns.domain == NSPOSIXErrorDomain && ns.code == 2) else { throw error }
+            var replacement = try await refresh()
+            if replacement == source { replacement = try await repairMissing() }
+            return try await Task.detached(priority: .utility) {
+                try readRange(from: replacement, offset: offset, length: length)
+            }.value
+        }
+    }
+
+    /// Copy to a new destination, count every byte, and hash while streaming.
+    /// Expected hashes bind the two selected archives to the earlier own-account recovery.
+    static func copyArchive(from source: URL, to destination: URL, bytes: Int64, expectedSHA256: String) throws -> String {
+        guard bytes > 0, bytes <= 64 * 1_048_576, expectedSHA256.count == 64,
+              !FileManager.default.fileExists(atPath: destination.path),
+              try source.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey]).isRegularFile == true,
+              try source.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink != true else {
+            throw GTAIntakeError.invalid("Invalid GTA recovery source, destination or bound")
+        }
+        let temporary = destination.deletingLastPathComponent().appendingPathComponent(".\(UUID().uuidString).partial")
+        defer { try? FileManager.default.removeItem(at: temporary) }
+        guard FileManager.default.createFile(atPath: temporary.path, contents: nil) else { throw GTAIntakeError.invalid("Cannot create recovery file") }
+        let input = try FileHandle(forReadingFrom: source), output = try FileHandle(forWritingTo: temporary)
+        defer { try? input.close(); try? output.close() }
+        var count: Int64 = 0, hash = SHA256()
+        while let d = try input.read(upToCount: 65_536), !d.isEmpty {
+            guard Int64(d.count) <= bytes - count else { throw GTAIntakeError.invalid("Recovered GTA archive is oversized") }
+            count += Int64(d.count); hash.update(data: d); try output.write(contentsOf: d)
+        }
+        let digest = hash.finalize().map { String(format: "%02x", $0) }.joined()
+        guard count == bytes, digest == expectedSHA256 else { throw GTAIntakeError.invalid("Recovered GTA archive differs from the bound source") }
+        try output.synchronize(); try output.close()
+        try FileManager.default.moveItem(at: temporary, to: destination)
+        return digest
     }
 }

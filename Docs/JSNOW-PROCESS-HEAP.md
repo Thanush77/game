@@ -1,5 +1,22 @@
 # GTA startup: a real, bounded Windows process heap
 
+**12 December — dependency execution now observed; no new heap milestone.**
+
+The earlier statement that original dependency code has not run is historical.
+The exact three DLLs now map/link and enter normal initialization in an owned
+Mac process. The latest observation reaches GetProcAddress for AreFileApisANSI
+at `0x19001ea60`, after 18,457 native-budget units / 153 API-counter entries
+(150 backend records, 149 handled, plus three core built-ins).
+The reached XGETBV, earlier API-set host lookup, wide command-line and exact
+inactive-MPX prefixed control paths pass their prior stops. Dependency
+initialization remains incomplete. Main GTA
+startup has not been rerun past BinkStartAsyncThread, and no game frame or
+phone/performance/thermal result is added by this AOT investigation. The
+separate historical checked-interpreter intro/loading route is being restored
+for a bounded diagnostic, not treated as a prepared gameplay result. See
+[dependency startup evidence](JSNOW-DEPENDENCY-STARTUP-20261212.md).
+No process-heap behavior was changed by these fixes; older entries follow.
+
 **30 November — dependency metadata and separate-address DLL loading advance.**
 
 The exact three DLLs now parse; separate opt-ins preserve V2 unwind and original

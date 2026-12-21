@@ -143,6 +143,10 @@ int jn_prepared_image_unload(JNPreparedSession *s,uint64_t base,const JNPrepared
     if(p->loader_owner) { status=JN_PREPARED_BUSY;goto done; }
     for(unsigned i=0;i<3;i++)if(p->libraries[i].program && p->libraries[i].program->base==base)slot=i;
     if(slot==3 || !(p->attached_mask&(1U<<slot))) { status=JN_PREPARED_INPUT;goto done; }
+    /* A retained primary-thread cleanup callback may belong to any mapped
+     * image. Until the backend can prove its callback ownership and run the
+     * cleanup, do not detach an image under that guard, even with zero values. */
+    if(p->pending_exit) { status=JN_PREPARED_BUSY;goto done; }
     const JNPreparedImageProgram *image=p->libraries[slot].program;
     /* Supplied DLL dependency edges retain their target. The reference owner
      * releases dependencies only after its dependent has actually unmapped. */

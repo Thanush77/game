@@ -1,0 +1,212 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		A10000000000000000000001 /* CellsApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000001 /* CellsApp.swift */; };
+		A10000000000000000000003 /* Data in Resources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000003 /* Data */; };
+		A10000000000000000000005 /* TDLibFramework in Frameworks */ = {isa = PBXBuildFile; productRef = A90000000000000000000002 /* TDLibFramework */; };
+		A10000000000000000000006 /* brutal.stream in Copy test game into Data */ = {isa = PBXBuildFile; fileRef = A20000000000000000000006 /* brutal.stream */; };
+		A10000000000000000000007 /* launch-args.txt in Copy test game into Data */ = {isa = PBXBuildFile; fileRef = A20000000000000000000007 /* launch-args.txt */; };
+		A10000000000000000000008 /* TelegramConfig.plist in Copy test game into Data */ = {isa = PBXBuildFile; fileRef = A20000000000000000000008 /* TelegramConfig.plist */; };
+		A10000000000000000000004 /* pg_sim.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A20000000000000000000004 /* pg_sim.cpp */; settings = {COMPILER_FLAGS = "-ffp-contract=off -std=c++17"; }; };
+		B10000000000000000000001 /* w3_inno.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* w3_inno.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000002 /* w3_bundle.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* w3_bundle.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000003 /* Decompressor.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000003 /* Decompressor.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000004 /* component.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000004 /* component.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000005 /* data.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000005 /* data.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000006 /* delete.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000006 /* delete.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000007 /* directory.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000007 /* directory.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000008 /* file.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000008 /* file.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000009 /* header.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000009 /* header.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B1000000000000000000000A /* icon.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000A /* icon.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B1000000000000000000000B /* info.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000B /* info.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B1000000000000000000000C /* ini.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000C /* ini.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B1000000000000000000000D /* item.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000D /* item.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B1000000000000000000000E /* language.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000E /* language.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B1000000000000000000000F /* message.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000000F /* message.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000010 /* permission.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000010 /* permission.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000011 /* registry.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000011 /* registry.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000012 /* run.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000012 /* run.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000013 /* task.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000013 /* task.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000014 /* type.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000014 /* type.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000015 /* version.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000015 /* version.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000016 /* windows.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000016 /* windows.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000017 /* encoding.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000017 /* encoding.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000018 /* load.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000018 /* load.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000019 /* log.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000019 /* log.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B1000000000000000000001A /* adler32.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000001A /* adler32.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B1000000000000000000001B /* checksum.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000001B /* checksum.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B1000000000000000000001C /* crc32.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000001C /* crc32.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B1000000000000000000001D /* hasher.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000001D /* hasher.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B1000000000000000000001E /* md5.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000001E /* md5.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B1000000000000000000001F /* sha1.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B2000000000000000000001F /* sha1.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000020 /* sha256.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000020 /* sha256.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000021 /* exereader.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000021 /* exereader.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000022 /* offsets.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000022 /* offsets.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000023 /* block.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000023 /* block.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000024 /* types.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000024 /* types.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000025 /* LzmaDec.c in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000025 /* LzmaDec.c */; settings = {COMPILER_FLAGS = "-w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000026 /* Lzma2Dec.c in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000026 /* Lzma2Dec.c */; settings = {COMPILER_FLAGS = "-w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+		B10000000000000000000027 /* w3_cr2w.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000027 /* w3_cr2w.cpp */; settings = {COMPILER_FLAGS = "-std=c++17 -w -I$(SRCROOT)/../W3Import/ThirdParty/innoextract -I$(SRCROOT)/../W3Import/shim -I$(SRCROOT)/../W3Import/ThirdParty/lzma"; }; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		A20000000000000000000001 /* CellsApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sources/CellsApp.swift; sourceTree = "<group>"; };
+		A20000000000000000000003 /* Data */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Data; sourceTree = "<group>"; };
+		A20000000000000000000006 /* brutal.stream */ = {isa = PBXFileReference; lastKnownFileType = folder; name = brutal.stream; path = Data/brutal.stream; sourceTree = "<group>"; };
+		A20000000000000000000007 /* launch-args.txt */ = {isa = PBXFileReference; lastKnownFileType = text; name = "launch-args.txt"; path = "Data/launch-args.txt"; sourceTree = "<group>"; };
+		A20000000000000000000008 /* TelegramConfig.plist */ = {isa = PBXFileReference; lastKnownFileType = file; name = TelegramConfig.plist; path = Data/TelegramConfig.plist; sourceTree = "<group>"; };
+		A20000000000000000000004 /* pg_sim.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Sources/pg_sim.cpp; sourceTree = "<group>"; };
+		A20000000000000000000009 /* JSNOWCells.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = JSNOWCells.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B20000000000000000000001 /* w3_inno.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = w3_inno.cpp; path = ../W3Import/w3_inno.cpp; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000002 /* w3_bundle.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = w3_bundle.cpp; path = ../W3Import/w3_bundle.cpp; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000003 /* Decompressor.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = Decompressor.cpp; path = ../W3Import/ThirdParty/doboz/Decompressor.cpp; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000004 /* component.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = component.cpp; path = ../W3Import/ThirdParty/innoextract/setup/component.cpp; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000005 /* data.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = data.cpp; path = ../W3Import/ThirdParty/innoextract/setup/data.cpp; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000006 /* delete.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = delete.cpp; path = ../W3Import/ThirdParty/innoextract/setup/delete.cpp; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000007 /* directory.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = directory.cpp; path = ../W3Import/ThirdParty/innoextract/setup/directory.cpp; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000008 /* file.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = file.cpp; path = ../W3Import/ThirdParty/innoextract/setup/file.cpp; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000009 /* header.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = header.cpp; path = ../W3Import/ThirdParty/innoextract/setup/header.cpp; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000000A /* icon.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = icon.cpp; path = ../W3Import/ThirdParty/innoextract/setup/icon.cpp; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000000B /* info.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = info.cpp; path = ../W3Import/ThirdParty/innoextract/setup/info.cpp; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000000C /* ini.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = ini.cpp; path = ../W3Import/ThirdParty/innoextract/setup/ini.cpp; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000000D /* item.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = item.cpp; path = ../W3Import/ThirdParty/innoextract/setup/item.cpp; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000000E /* language.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = language.cpp; path = ../W3Import/ThirdParty/innoextract/setup/language.cpp; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000000F /* message.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = message.cpp; path = ../W3Import/ThirdParty/innoextract/setup/message.cpp; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000010 /* permission.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = permission.cpp; path = ../W3Import/ThirdParty/innoextract/setup/permission.cpp; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000011 /* registry.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = registry.cpp; path = ../W3Import/ThirdParty/innoextract/setup/registry.cpp; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000012 /* run.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = run.cpp; path = ../W3Import/ThirdParty/innoextract/setup/run.cpp; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000013 /* task.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = task.cpp; path = ../W3Import/ThirdParty/innoextract/setup/task.cpp; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000014 /* type.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = type.cpp; path = ../W3Import/ThirdParty/innoextract/setup/type.cpp; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000015 /* version.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = version.cpp; path = ../W3Import/ThirdParty/innoextract/setup/version.cpp; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000016 /* windows.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = windows.cpp; path = ../W3Import/ThirdParty/innoextract/setup/windows.cpp; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000017 /* encoding.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = encoding.cpp; path = ../W3Import/ThirdParty/innoextract/util/encoding.cpp; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000018 /* load.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = load.cpp; path = ../W3Import/ThirdParty/innoextract/util/load.cpp; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000019 /* log.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = log.cpp; path = ../W3Import/ThirdParty/innoextract/util/log.cpp; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000001A /* adler32.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = adler32.cpp; path = ../W3Import/ThirdParty/innoextract/crypto/adler32.cpp; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000001B /* checksum.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = checksum.cpp; path = ../W3Import/ThirdParty/innoextract/crypto/checksum.cpp; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000001C /* crc32.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = crc32.cpp; path = ../W3Import/ThirdParty/innoextract/crypto/crc32.cpp; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000001D /* hasher.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = hasher.cpp; path = ../W3Import/ThirdParty/innoextract/crypto/hasher.cpp; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000001E /* md5.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = md5.cpp; path = ../W3Import/ThirdParty/innoextract/crypto/md5.cpp; sourceTree = SOURCE_ROOT; };
+		B2000000000000000000001F /* sha1.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = sha1.cpp; path = ../W3Import/ThirdParty/innoextract/crypto/sha1.cpp; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000020 /* sha256.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = sha256.cpp; path = ../W3Import/ThirdParty/innoextract/crypto/sha256.cpp; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000021 /* exereader.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = exereader.cpp; path = ../W3Import/ThirdParty/innoextract/loader/exereader.cpp; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000022 /* offsets.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = offsets.cpp; path = ../W3Import/ThirdParty/innoextract/loader/offsets.cpp; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000023 /* block.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = block.cpp; path = ../W3Import/ThirdParty/innoextract/stream/block.cpp; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000024 /* types.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = types.cpp; path = ../W3Import/ThirdParty/innoextract/stream/types.cpp; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000025 /* LzmaDec.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = LzmaDec.c; path = ../W3Import/ThirdParty/lzma/LzmaDec.c; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000026 /* Lzma2Dec.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; name = Lzma2Dec.c; path = ../W3Import/ThirdParty/lzma/Lzma2Dec.c; sourceTree = SOURCE_ROOT; };
+		B20000000000000000000027 /* w3_cr2w.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; name = w3_cr2w.cpp; path = ../W3Import/w3_cr2w.cpp; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A30000000000000000000001 /* Frameworks */ = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000005); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		B40000000000000000000000 /* W3Import */ = {isa = PBXGroup; children = (B20000000000000000000001, B20000000000000000000002, B20000000000000000000003, B20000000000000000000004, B20000000000000000000005, B20000000000000000000006, B20000000000000000000007, B20000000000000000000008, B20000000000000000000009, B2000000000000000000000A, B2000000000000000000000B, B2000000000000000000000C, B2000000000000000000000D, B2000000000000000000000E, B2000000000000000000000F, B20000000000000000000010, B20000000000000000000011, B20000000000000000000012, B20000000000000000000013, B20000000000000000000014, B20000000000000000000015, B20000000000000000000016, B20000000000000000000017, B20000000000000000000018, B20000000000000000000019, B2000000000000000000001A, B2000000000000000000001B, B2000000000000000000001C, B2000000000000000000001D, B2000000000000000000001E, B2000000000000000000001F, B20000000000000000000020, B20000000000000000000021, B20000000000000000000022, B20000000000000000000023, B20000000000000000000024, B20000000000000000000025, B20000000000000000000026, B20000000000000000000027); name = W3Import; sourceTree = "<group>"; };
+		A40000000000000000000001 = {isa = PBXGroup; children = (A20000000000000000000001, A20000000000000000000004, B40000000000000000000000, A20000000000000000000003, A20000000000000000000006, A20000000000000000000007, A20000000000000000000008, A40000000000000000000002); sourceTree = "<group>"; };
+		A40000000000000000000002 /* Products */ = {isa = PBXGroup; children = (A20000000000000000000009); name = Products; sourceTree = "<group>"; };
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		A50000000000000000000001 /* JSNOWCells */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A70000000000000000000002;
+			buildPhases = (A60000000000000000000001, A30000000000000000000001, A60000000000000000000002, A60000000000000000000003);
+			buildRules = ();
+			dependencies = ();
+			name = JSNOWCells;
+			packageProductDependencies = (A90000000000000000000002);
+			productName = JSNOWCells;
+			productReference = A20000000000000000000009;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		A00000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {BuildIndependentTargetsInParallel = 1; LastSwiftUpdateCheck = 1610; LastUpgradeCheck = 1610;};
+			buildConfigurationList = A70000000000000000000001;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base);
+			mainGroup = A40000000000000000000001;
+			productRefGroup = A40000000000000000000002;
+			projectDirPath = "";
+			projectRoot = "";
+			packageReferences = (A90000000000000000000001);
+			targets = (A50000000000000000000001);
+		};
+/* End PBXProject section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		A60000000000000000000003 /* Copy test game into Data */ = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = Data; dstSubfolderSpec = 7; files = (A10000000000000000000006, A10000000000000000000007, A10000000000000000000008); name = "Copy test game into Data"; runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXResourcesBuildPhase section */
+		A60000000000000000000002 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A60000000000000000000001 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000001, A10000000000000000000004, B10000000000000000000001, B10000000000000000000002, B10000000000000000000003, B10000000000000000000004, B10000000000000000000005, B10000000000000000000006, B10000000000000000000007, B10000000000000000000008, B10000000000000000000009, B1000000000000000000000A, B1000000000000000000000B, B1000000000000000000000C, B1000000000000000000000D, B1000000000000000000000E, B1000000000000000000000F, B10000000000000000000010, B10000000000000000000011, B10000000000000000000012, B10000000000000000000013, B10000000000000000000014, B10000000000000000000015, B10000000000000000000016, B10000000000000000000017, B10000000000000000000018, B10000000000000000000019, B1000000000000000000001A, B1000000000000000000001B, B1000000000000000000001C, B1000000000000000000001D, B1000000000000000000001E, B1000000000000000000001F, B10000000000000000000020, B10000000000000000000021, B10000000000000000000022, B10000000000000000000023, B10000000000000000000024, B10000000000000000000025, B10000000000000000000026, B10000000000000000000027); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A90000000000000000000001 /* XCRemoteSwiftPackageReference "TDLibFramework" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/Swiftgram/TDLibFramework";
+			requirement = {
+				kind = exactVersion;
+				version = "1.8.71-96f502d3";
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A90000000000000000000002 /* TDLibFramework */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A90000000000000000000001 /* XCRemoteSwiftPackageReference "TDLibFramework" */;
+			productName = TDLibFramework;
+		};
+/* End XCSwiftPackageProductDependency section */
+
+/* Begin XCBuildConfiguration section */
+		A80000000000000000000001 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {SDKROOT = iphoneos; SWIFT_VERSION = 5.0; IPHONEOS_DEPLOYMENT_TARGET = 17.0; ALWAYS_SEARCH_USER_PATHS = NO; ONLY_ACTIVE_ARCH = YES;}; name = Debug; };
+		A80000000000000000000002 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {SDKROOT = iphoneos; SWIFT_VERSION = 5.0; IPHONEOS_DEPLOYMENT_TARGET = 17.0; ALWAYS_SEARCH_USER_PATHS = NO; SWIFT_OPTIMIZATION_LEVEL = "-O"; VALIDATE_PRODUCT = YES;}; name = Release; };
+		A80000000000000000000003 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {
+			CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = 5D24ZUVL72; PRODUCT_BUNDLE_IDENTIFIER = local.drive.uitests.xctrunner; PRODUCT_NAME = "$(TARGET_NAME)";
+			GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "JSNOW Cells"; INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+			INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES; INFOPLIST_KEY_UIStatusBarHidden = YES; INFOPLIST_FILE = Sources/Info.plist; INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
+			INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+			TARGETED_DEVICE_FAMILY = 1; SWIFT_EMIT_LOC_STRINGS = NO; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0;
+			LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+			IPHONEOS_DEPLOYMENT_TARGET = 18.0; SWIFT_OBJC_BRIDGING_HEADER = "$(SRCROOT)/Sources/Bridge.h";
+			HEADER_SEARCH_PATHS = ("$(SRCROOT)/../../jsnow/Phase0", "$(SRCROOT)/../JSNOWNeuralWorld");
+			OTHER_LDFLAGS = ("$(SRCROOT)/build-ios/libjsnowbridge.a", "-lz", "-lc++");}; name = Debug; };
+		A80000000000000000000004 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {
+			CODE_SIGN_STYLE = Automatic; DEVELOPMENT_TEAM = 5D24ZUVL72; PRODUCT_BUNDLE_IDENTIFIER = local.drive.uitests.xctrunner; PRODUCT_NAME = "$(TARGET_NAME)";
+			GENERATE_INFOPLIST_FILE = YES; INFOPLIST_KEY_CFBundleDisplayName = "JSNOW Cells"; INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+			INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES; INFOPLIST_KEY_UIStatusBarHidden = YES; INFOPLIST_FILE = Sources/Info.plist; INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
+			INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+			TARGETED_DEVICE_FAMILY = 1; SWIFT_EMIT_LOC_STRINGS = NO; CURRENT_PROJECT_VERSION = 1; MARKETING_VERSION = 1.0;
+			LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks");
+			IPHONEOS_DEPLOYMENT_TARGET = 18.0; SWIFT_OBJC_BRIDGING_HEADER = "$(SRCROOT)/Sources/Bridge.h";
+			HEADER_SEARCH_PATHS = ("$(SRCROOT)/../../jsnow/Phase0", "$(SRCROOT)/../JSNOWNeuralWorld");
+			OTHER_LDFLAGS = ("$(SRCROOT)/build-ios/libjsnowbridge.a", "-lz", "-lc++");}; name = Release; };
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		A70000000000000000000001 = {isa = XCConfigurationList; buildConfigurations = (A80000000000000000000001, A80000000000000000000002); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		A70000000000000000000002 = {isa = XCConfigurationList; buildConfigurations = (A80000000000000000000003, A80000000000000000000004); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+/* End XCConfigurationList section */
+	};
+	rootObject = A00000000000000000000001 /* Project object */;
+}

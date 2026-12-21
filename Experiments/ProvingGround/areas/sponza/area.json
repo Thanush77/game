@@ -1,0 +1,2 @@
+{"name": "Sponza (glTF sample, area-import test)", "grid": [96, 96, 64], "spread": 1, "foliage": ["leaf", "plant", "vase_hanging", "chain"],
+ "sun": [0.12, 0.05, -0.99], "sunIrradiance": [6.0, 5.7, 5.1], "sky": [0.55, 0.65, 0.85], "exposure": 2.2}

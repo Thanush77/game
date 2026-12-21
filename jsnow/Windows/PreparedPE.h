@@ -145,6 +145,10 @@ uint8_t *jn_prepared_memory(JNPreparedCPU *,uint64_t,size_t,int);
 uint32_t jn_prepared_process_id(const JNPreparedCPU *);
 uint32_t jn_prepared_thread_id(const JNPreparedCPU *);
 int jn_prepared_cpuid(JNPreparedCPU *);
+int jn_prepared_xgetbv(JNPreparedCPU *);
+/* F2 JAE/JNE rel8 / F2 C3 use ordinary control semantics only in the explicitly
+ * configured x87/SSE-only OS state (XCR0=3). Unknown MPX state stops. */
+int jn_prepared_inactive_mpx_branch(JNPreparedCPU *);
 /* Returns1 for a configured profile,0 otherwise. Guest SYSTEM_INFO identity. */
 int jn_prepared_cpu_version(const JNPreparedCPU *,uint16_t *level,uint16_t *revision);
 int jn_prepared_query_memory(JNPreparedCPU *,uint64_t,JNPreparedMemoryRegion *);
@@ -203,6 +207,9 @@ void jn_prepared_exit(JNPreparedCPU *,uint32_t);
  * Checked before process detach and again before committing process exit. */
 typedef uint64_t (*JNPreparedPendingExit)(void *,const JNPreparedCPU *);
 int jn_prepared_primary_exit_guard(JNPreparedCPU *,JNPreparedPendingExit,void *);
+/* True only for an executable section of a currently mapped auxiliary image.
+ * This validates retained addresses, not executable instruction boundaries. */
+int jn_prepared_auxiliary_callback_address(JNPreparedCPU *,uint64_t);
 int jn_prepared_has_exited(JNPreparedCPU *);
 JNPreparedSession *jn_prepared_session_create(const uint8_t *,size_t,const JNPreparedBackend *,int *);
 /* Trusted root-only setup, once before any step or worker creation. Copies the
@@ -210,6 +217,13 @@ JNPreparedSession *jn_prepared_session_create(const uint8_t *,size_t,const JNPre
  * Returns a JN_PREPARED status. Version1 requires max leaf7, one logical CPU,
  * initial APIC ID0, HTT clear, and no leaf7 subleaves. Default remains disabled. */
 int jn_prepared_session_configure_cpu(JNPreparedSession *,const JNPreparedCPUProfile *);
+/* Separate immutable virtual OS xstate choice; CPU-profile ABI1 is unchanged.
+ * Configure once on the dormant primary process after its explicit CPU profile,
+ * before any step/worker. Requires XSAVE+OSXSAVE; this subset admits XCR0=3
+ * (x87+SSE) only. No host state is inferred, no AVX context state or XSAVE/
+ * XRSTOR/XSETBV is implemented. Exact XGETBV ECX=0 reads the selected value;
+ * other selectors and missing configuration stop unsupported, not fake #GP. */
+int jn_prepared_session_configure_xcr0(JNPreparedSession *,uint64_t);
 /* Defer primary-image TLS callbacks to the linked-image loader, preserving
  * their ordering after dependency initialization. Configure/map/link/init
  * before executing; stepping an uninitialized deferred process rejects. */

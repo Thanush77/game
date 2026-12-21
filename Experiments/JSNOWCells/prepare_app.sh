@@ -27,7 +27,7 @@ $PY -B $HERE/normals.py $T/common/anorms.h $HERE/Data/anorms.bin
 if [[ -f $INAPP/lq_e3m1.jsnw ]]; then
   cp $INAPP/lq_e3m1.jsnw $HERE/Data/lq_e3m1.jsnw; $PY -B $ROOT/Experiments/JSNOWNeuralWorld/tour.py $HERE/Data/lq_e3m1.jsnw $HERE/Data/lq_e3m1-poses.json
 fi
-cat $HERE/Sources/Core.swift $HERE/Sources/Normals.swift $HERE/Sources/Prepare.swift $HERE/Sources/App.swift $HERE/Sources/TestApp.swift > $HERE/Sources/CellsApp.swift
+python3 "$HERE/assemble_sources.py"
 # The rules side for the iPhone: the open engine host plus the bridge export, as one static library (the engine core was built earlier).
 mkdir -p $HERE/build-ios; SDK=$(xcrun --sdk iphoneos --show-sdk-path)
 # 30 rule steps per second: the host file itself is not changed (HALLOW's build pins its bytes); this app compiles a copy that also accepts 30.

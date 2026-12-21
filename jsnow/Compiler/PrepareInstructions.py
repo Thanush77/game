@@ -87,6 +87,8 @@ def special_instruction(operation, address):
     raw = bytes.fromhex(operation["bytes"])
     if raw == b"\x0f\xa2":
         return ["    if(!jn_prepared_cpuid(cpu))return 0;"]
+    if raw == b"\x0f\x01\xd0":
+        return ["    if(!jn_prepared_xgetbv(cpu))return 0;"]
     if opcode in (0x68,0x6a) and not operation["operand16"] and not operation["locked"] and not operation["repeat"] and not operation["segment"]:
         # Long-mode PUSH imm8/imm32 sign-extends to the64-bit stack slot.
         # Decoder width describes the immediate, not the stack write size.
@@ -119,16 +121,16 @@ def special_instruction(operation, address):
                 "    uint32_t previous=__atomic_fetch_add((uint32_t *)(void *)destination,addend,__ATOMIC_SEQ_CST);",
                 "    (void)prepared_alu(cpu,0,previous,addend,4);",
                 "    cpu->reg[3]=previous;"]
-    if (raw==b"\xf0\x0f\xc1\x01" and opcode==0x1c1 and width==4
+    if (raw in (b"\xf0\x0f\xc1\x01",b"\xf0\x0f\xc1\x02") and opcode==0x1c1 and width==4
             and operation["locked"]==1 and not operation["registerOperand"]
-            and operation["reg"]==0 and operation["base"]==1 and operation["index"]==-1
+            and operation["reg"]==0 and operation["base"] in (1,2) and raw[3]==operation["base"] and operation["index"]==-1
             and not operation["displacement"] and not operation["repeat"]
             and not operation["segment"] and not operation["operand16"] and not operation["rex"]):
-        # Exact reached LOCK XADD dword [RCX],EAX. Private image/stack/heap only;
+        # Exact reached LOCK XADD dword [RCX/RDX],EAX. Private image/stack/heap only;
         # require aligned data for native ARM64 atomic support. Other encodings,
         # unaligned x86 atomics and external/backend-shared mappings stay stops.
         # Read/write permissions and object bounds are checked before mutation.
-        return ["    uint64_t atomic_address=cpu->reg[1];",
+        return [f"    uint64_t atomic_address=cpu->reg[{operation['base']}];",
                 "    if((atomic_address&3) || !((atomic_address>=JN_PREPARED_HEAP_BASE && atomic_address<=JN_PREPARED_HEAP_BASE+JN_PREPARED_HEAP_BYTES-4) ||",
                 "       (atomic_address>=JN_PREPARED_STACK_BASE && atomic_address<=JN_PREPARED_STACK_BASE+JN_PREPARED_STACK_BYTES-4) ||",
                 "       (atomic_address>=jn_prepared_base && atomic_address<=jn_prepared_base+jn_prepared_image_size-4)))return jn_prepared_stop(cpu,JN_PREPARED_UNSUPPORTED,atomic_address);",

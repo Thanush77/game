@@ -179,3 +179,115 @@ All on LibreQuake (open game). Picture limit 6.0, unchanged.
   on battery; at 03:45 it hit 2% and slept, the phone lost USB power (charging state 2 to 1 in the last two lines) and the test ended.
   **FAILED: did not run the full time.** For the 140 minutes: 119.9 frames/s, 0.07% late, graphics chip 7.9% busy, rules 1.70 ms a
   step, heat normal in every second, free memory flat, 371 deaths and restarts by the game itself. To repeat: Mac on its charger.
+
+## 2026-12-08 — brutal test runs 1 and 2, any-game import path, hand-off document
+
+- 10:13 run: the Mac held stale sources (a stale staging copy was committed at 10:02), so the 7 Dec world played; it was the
+  first real-network Telegram run (0.7 MB/s with 3 downloads; 0.3 views per pixel drawn). Details:
+  witcher-profile-run2-2026-12-08.md.
+- 10:44 brutal run 1: 118.3 fps, 1.74% late, worst 37.5 ms, GPU 4.525 ms (53.5% busy), heat 0 to 0, loading screen
+  980.2 MB from Telegram in 158.7 s (6.17 MB/s). Drops in the city gallop (t=23-27) and the boss fight (t=180-230).
+  Details: brutal-run1-2026-12-08.md.
+- Brutal picture check: mean error 5.55 (gate 6) with the phone's bilinear colour filter in the check (6.04 with the
+  nearest texel; 6.13 against a 16-spp reference).
+- Mac disk full at 10:39; the project copies only the test's files (backup of the full project file kept). The user
+  freed space later.
+- Witcher 3 import (Experiments/W3Import): Inno Setup reader tested on a real Inno Setup 6.3.0 installer (6,408 files,
+  every SHA-1 matched); bundle reader tested on synthetic bundles of all codecs; CR2W structure reader; HALLOW import
+  screen. None of it has seen a Witcher 3 file yet.
+- 19:44 brutal run 2 (rules thread, particle clamp, per-part timing; over Wi-Fi): 118.6 fps, 0.21% late, GPU 5.053 ms
+  (max 11.13), 60.0% busy, heat 0 to 1, worst frame 2737.8 ms (one 1.8 s gap near the end of the night flight, cause not
+  found). Details: brutal-run2-2026-12-08.md.
+- Any-game path: scene_bake.py (glTF area + route.json + area.json -> stored views, rules, Telegram stream folder) ran end
+  to end on the Khronos Sponza sample: 91 views at 16 spp (about 10-13.5 s each on 2 cloud cores), package 31.8 MB, check
+  mean error 0.92 (worst 1.47, gate 6), stream folder 6 regions, 28.2 MB. The app now takes -game NAME, ships baked games
+  from Data/games, and plays a game already in Telegram without a copy in the app.
+- Next build also logs a watchdog thread's own gap and how long the main thread went quiet (to explain run 2's pause),
+  and skips the Quake test's moving things when id1/pak0.pak is absent (the end-of-run error of runs 1 and 2).
+- Hand-off document: Docs/HALLOW-GAME-INTERFACE.md (what HALLOW takes in from any game, and what is still open).
+- 20:24 any-game run on the iPhone (-game sponza-area, over Wi-Fi): upload 14 files, 60.3 MB in 18.9 s; 120.0 fps,
+  0.02% late, worst 16.7 ms, GPU 4.737 ms (p95 5.905, max 8.50), 56.8% busy, CPU 3.9%, heat 0 to 0, 833 MB, 6 of 6
+  regions here, 0 missing, 0 stand-in frames, FINISHED with no errors. The build compiled with 6 warnings (5 in the
+  19:52 build).
+
+## 2026-12-09 — surface light (free roaming), free play, controllers, saves in Telegram, MetalFX
+
+- Light now lives on the level's surfaces (Experiments/ProvingGround/world/surface_bake.py): one light atlas per tile
+  (xatlas layout, Mitsuba path tracing, Open Image Denoise lightmap filter), rgb = indirect light, a = sun reach; light
+  probes for live characters. Storage grows with surface area, not with the space the camera moves through.
+- Sponza (8,108 m2, 262,267 triangles): 4 tiles, 1,338,118 texels at 8 cm, 64 rays each, 245 s on 2 cloud cores;
+  stream 19.3 MB with the area's own textures (stored views: 91 views, 15-20 min, 28.2 MB, route only).
+  check mean 1.50 (worst 2.67); phone-check (the uploaded folder alone, drawn with the phone shader's formula) mean 1.58
+  (worst 2.68); gate 6.
+- Found and fixed: scene_bake import flipped texture v for Mitsuba, but Mitsuba reads v down the image like glTF (tested),
+  so every imported area so far was baked with upside-down textures. The 8 Dec stored-view Sponza test is affected.
+- App (built, not yet on the phone): SurfaceWorld draws tiles with the area's textures and light atlas (Surface.swift);
+  tiles and materials stream as regions (nearest first, 4 s ahead); free play (-free, and after the judged ride) with
+  collisions against the level's own triangles; Xbox/PlayStation/MFi controllers; contact shadows and probe light for
+  live characters; scorch marks kept in saves; saves every 15 s on the phone and every 5 minutes to Telegram; the file
+  index rebuilt from Saved Messages on a phone that never uploaded the game; MetalFX spatial upscaling (-render-scale).
+- Another agent changed App.swift, Telegram.swift, OpenWorld.swift, pg_sim and added GTAIntake.swift and
+  assemble_sources.py on the morning of 9 Dec. Today's work was merged on top of theirs (three-way merge, conflicts
+  resolved keeping both); the GTA intake code was not changed or used. assemble_sources.py now includes Surface.swift.
+
+## 2026-12-09 evening — sharp shadow edges at any texel size; a city-sized scale test
+
+- Surface light stored the sun's reach per texel (lit or not), so at 25 cm texels shadow edges on the ground broke into
+  25 cm stairs (seen in the scale test's phone-check pictures). The bake now stores the signed distance to the nearest
+  shadow edge, measured from up to 4 x 4 sun rays per texel, and the phone shader rebuilds the edge from it (smoothstep
+  around 0.5, eased over one pixel). Old streams without `sunCode` draw as before.
+- Synthetic 300 m city block, 25 cm texels: light 4 min 29 s -> 4 min 56 s; check 1.67 -> 1.28 (worst 2.76 -> 1.99);
+  phone-check 1.88 -> 1.45 (worst 2.98 -> 1.74); stream 18.4 -> 18.5 MB. The stairs are gone in the pictures.
+- Sponza re-baked: check 1.50 -> 1.30 (worst 2.67 -> 2.36); phone-check 1.58 -> 1.38 (worst 2.68 -> 2.34); 19.5 MB.
+  Over the four lit views (two of the six are almost black and score about 0): check 2.23 -> 1.93, phone-check
+  2.36 -> 2.06. The checks now report `meanLitMAE` beside the plain mean. This is the stream for the first phone run of
+  surface light.
+- Not yet compiled or run on the phone (the shader change is four lines in Surface.swift).
+- Found while copying tonight's game to the Mac: files holding PNG or JPEG data (even named .jsnr) change bytes when
+  sent from Claude's cloud workspace through its outputs folder. This morning's sponza-surface copy on the Mac had 25 of
+  29 files wrong (would have failed the phone's sha256 check; set aside as sponza-surface-before-sdf.stream). Tonight's
+  materials went inside a tar archive; all 29 regions now match the manifest, and brutal, openworld, start, sponza and
+  sponza-area were verified too.
+- 20:02 IST: the user handed the project to another coding agent. Hand-off: Docs/HANDOFF-20261209.md.
+
+
+## 9 Dec 2026, 21:00 IST: split light (upgrade mission, step 1)
+
+Measured on the Mac (CPU only, no phone run, no Telegram): `compact_light.py convert` of `sponza-surface` into
+`Data/games/sponza-compact.stream` took 14 s. Tile files 12,683,316 -> 10,548,198 bytes (1.20x smaller); GPU light
+memory 23,723,960 -> 14,827,475 bytes (1.60x). Atlas-level error, tone(light/pi x exposure) in 8-bit levels over covered
+texels: mean 0.019, p99 0.13, max 0.27; sun term max 0.002. 29 of 29 regions match the manifest.
+Rejected: indirect at half resolution (GPU 4.0x, tiles 1.58x) gave mean 5.8, p99 148, max 245, because xatlas padding 2
+puts neighbouring charts inside one 2x2 block. Kept in `Data/games-set-aside/sponza-compact-halfres-REJECTED.stream`.
+Phone code: `Surface.swift` reads both formats (backup in `backup-before-surface/Surface.swift.before-split-light-20261209`),
+CellsApp.swift re-assembled (md5 a88eae21ced7460bda0b8fd67d094de7). Not compiled yet. Launch options unchanged
+(`-game sponza-surface`, the baseline); run `-game sponza-compact` second, same session, to compare GPU ms and memory.
+
+9 Dec 21:20 IST: `hallow_game.py` (prepare / install / preflight) added; `surface_bake.py` gained `atlasPadding` and
+`--light split-half` (refused below padding 4). Preflight on the Mac: both shipped games 29 of 29, launch game
+sponza-surface, 13 GB free, OK; it warns about two lane claims with no RELEASE (Claude 4 Dec, Codex 9 Dec 10:49 UTC).
+`prepare` could not run here: the Mac lacks mitsuba, drjit, xatlas, pyoidn, scipy (it says so and stops).
+
+## 10 Dec 2026, 12:10-13:05 IST: surface light on the iPhone for the first time; real GPU headroom measured
+
+iPhone 17 Pro Max (iPhone18,2, iOS 27.0.1), Release build from Xcode, over the cable, Sponza (262,267 triangles, 4 tiles, 25 materials).
+- Build: one compile error fixed (`simd_sqrt` does not exist in Swift; Surface.swift fog colour now uses `.squareRoot()`).
+- First run, `-game sponza-surface` (distance-coded sun): Telegram upload 37 files, 51.5 MB in 10.7 s; preload 29 regions,
+  19.5 MB in 3.4 s (5.70 MB/s), 0 failed. Judged ride: RUN fps 119.9, late 0.05%, worst 25.0 ms, GPU 5.552 ms (p95 6.579,
+  max 12.19), 66.4% busy, CPU 6.6%, heat 0 to 0, 829 MB, 29 of 29 regions, FINISHED with no errors. Free play started after
+  the ride; the save went to Telegram (sponza-surface.save/...json). Free play: 120 fps, GPU 5.2-5.5 ms, tileErrors 0.
+  First second: one 1.29 s main-thread gap (pipeline and texture creation).
+- `-gpu-probe` (new; 10 s per mode, free play, same view): GPU ms per frame all 5.1-5.4, no live overlay 5.1-5.4, no level
+  5.1-5.4, plain shading 5.3-5.5. The number does not move with the work: the GPU lowers its clock when work is light,
+  so 5.3 ms / 65% "busy" is not the cost of the frame.
+- `-gpu-ramp` (new; the whole level drawn 1, 2, 4 ... 128 times a frame, each copy shaded in full with lessEqual depth):
+  16 copies 120 fps, GPU 5.3-5.6 ms; 32 copies 120 fps, GPU 6.3-7.0 ms (4.2 million triangles drawn, every pixel shaded
+  32 times); 128 copies 28-38 fps, GPU 24-49 ms, CPU encode 20-26 ms (12,800 draw calls a frame). So a 120 fps frame holds
+  at least 32 and fewer than 128 Sponza-sized levels (64 not read). Caveat: the copies are the same geometry and view,
+  which is kinder to caches than 32 different scenes would be.
+- `-game sponza-compact` (split light, from 9 Dec 21:00): 120 fps, GPU 5.7-5.9 ms (clocked down, as above), tileErrors 0,
+  813 MB (829 with RGBA16F light), 249 frames at the start drawn before every tile arrived (-free skips the judged preload).
+- Then: 30-minute heat run (`-game sponza-surface -soak-minutes 30`, route ridden again and again, on the cable); the user judged 30 minutes enough to show heat.
+- 13:05 IST: the 30-minute heat run started while the iPhone was locked (auto-lock during the relaunch), so the app
+  launched in the background and drew nothing (no METALFX line; audio engine error 561015905). It needs the phone
+  unlocked with HALLOW on screen, and Auto-Lock set to Never.

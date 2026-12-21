@@ -22,3 +22,7 @@ ThirdParty/REGEN/
 ThirdParty/code-painter/
 ThirdParty/madeira-refresh-20261201/
 ThirdParty/references/bcd-games/
+
+# Xcode / SwiftPM build output (regenerable)
+.modulecache/
+Experiments/SaltlineKit/build/

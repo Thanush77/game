@@ -1,8 +1,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Bounded original legacy YTD -> lossless DDS input for the Mac texture baker.
+"""Bounded legacy YTD/embedded texture dictionaries -> lossless DDS inputs.
 
 Layout references are sealed in the resource-intake receipt. This implements
-only version 13, ordinary 2D BC1/2/3 textures with canonical legacy stride.
+only version 13 or embedded YDR/YDD165 dictionaries, ordinary 2D BC1/2/3
+textures with canonical legacy stride. Explicit selected-name decoding does
+not assert support for other formats present in the same dictionary.
 It preserves compressed blocks and name hashes; it does not infer materials,
 color space, alpha use, cube/array semantics or change original game files.
 """
@@ -61,11 +63,42 @@ class Reader:
         return name
 
 
-def textures(resource):
+def textures(resource, *, names=None):
     rd = Reader(resource)
     if resource.version != 13:
         raise UnsupportedRPF("ytd-version-recipe")
-    header = rd.read(SYSTEM, 64, SYSTEM)
+    return _dictionary_textures(rd, SYSTEM, names=names)
+
+
+def embedded_textures(resource, dictionary_address, *, names=None):
+    """The same legacy TextureDictionary stored inside a YDR/YDD165 page.
+
+    The caller supplies an actual ShaderGroup texture-dictionary pointer. No
+    pointer rebasing, external lookup, material meaning or colour space is
+    inferred. Texture blocks are preserved, as for a standalone YTD.
+    """
+    rd = Reader(resource)
+    if resource.version != 165:
+        raise UnsupportedRPF("embedded-texture-resource-version")
+    return _dictionary_textures(rd, dictionary_address, names=names)
+
+
+def texture_catalog(resource, dictionary_address=None):
+    """Names/dimensions/format IDs only. This does not decode unknown formats."""
+    rd = Reader(resource)
+    if dictionary_address is None:
+        if resource.version != 13:
+            raise UnsupportedRPF("ytd-version-recipe")
+        dictionary_address = SYSTEM
+    elif resource.version != 165:
+        raise UnsupportedRPF("embedded-texture-resource-version")
+    return tuple(dict(name=name, nameHash=hash_, address=address, width=struct.unpack_from('<H', raw, 80)[0],
+        height=struct.unpack_from('<H', raw, 82)[0], formatID=struct.unpack_from('<I', raw, 88)[0],
+        mipCount=raw[93]) for name, hash_, raw, address in _dictionary_records(rd, dictionary_address))
+
+
+def _dictionary_records(rd, dictionary_address):
+    header = rd.read(dictionary_address, 64, SYSTEM)
     hashes, hash_count, hash_capacity = struct.unpack_from("<QHH", header, 32)
     pointers, count, capacity = struct.unpack_from("<QHH", header, 48)
     require(hash_count == count and count <= hash_capacity <= 4096 and count <= capacity <= 4096,
@@ -74,10 +107,30 @@ def textures(resource):
         return ()
     names = rd.read(hashes, hash_count * 4, SYSTEM)
     ptrs = rd.read(pointers, count * 8, SYSTEM)
-    result, seen, total = [], set(), 0
+    result, seen = [], set()
     for i in range(count):
         address = struct.unpack_from("<Q", ptrs, i * 8)[0]
         raw = rd.read(address, 144, SYSTEM)
+        name = rd.string(struct.unpack_from("<Q", raw, 40)[0])
+        require(name.casefold() not in seen, "ytd-duplicate-texture-name")
+        seen.add(name.casefold())
+        result.append((name, struct.unpack_from('<I', names, i * 4)[0], raw, address))
+    return tuple(result)
+
+
+def _dictionary_textures(rd, dictionary_address, *, names=None):
+    wanted = None
+    if names is not None:
+        require(isinstance(names, (list, tuple, set)) and 0 < len(names) <= 4096
+                and all(isinstance(n, str) and 0 < len(n) <= 255 for n in names), "ytd-selection-names")
+        wanted = {name.casefold() for name in names}
+    records = _dictionary_records(rd, dictionary_address)
+    result, total = [], 0
+    for name, hash_, raw, _address in records:
+        # An explicit caller selection does not assert that other formats are
+        # supported. Default whole-dictionary decoding retains strict stops.
+        if wanted is not None and name.casefold() not in wanted:
+            continue
         width, height, depth, stride, fmt = struct.unpack_from("<HHHHI", raw, 80)
         mip_count = raw[93]
         if depth != 1:
@@ -94,10 +147,8 @@ def textures(resource):
                      for m in range(mip_count))
         total += length
         require(total <= MAX_PAYLOAD, "ytd-total-texture-bound")
-        name = rd.string(struct.unpack_from("<Q", raw, 40)[0])
-        require(name.casefold() not in seen, "ytd-duplicate-texture-name")
-        seen.add(name.casefold())
         blocks = rd.read(struct.unpack_from("<Q", raw, 112)[0], length, GRAPHICS)
-        result.append(Texture(name, struct.unpack_from("<I", names, i * 4)[0], width, height,
+        result.append(Texture(name, hash_, width, height,
                               mip_count, format_name, blocks))
+    require(wanted is None or wanted.issubset({r[0].casefold() for r in records}), "ytd-selected-texture-missing")
     return tuple(result)

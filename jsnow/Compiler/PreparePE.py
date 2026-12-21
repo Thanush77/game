@@ -577,6 +577,20 @@ def _decode_program(pe, decode_one, partial,maximum_instructions,roots=None,orig
             operation["allowed"] = True
             operation["control"] = "return"
             operation["successors"] = []
+        elif is_inactive_mpx_jae(operation):
+            # Exact reached F2 JAE rel8. The ordinary condition/target lowering
+            # is valid only with explicitly configured inactive MPX state.
+            operation["allowed"] = True
+            operation["control"] = "inactive-mpx-jae"
+            operation["successors"] = [following + operation["displacement"], following]
+        elif is_inactive_mpx_return(operation):
+            operation["allowed"] = True
+            operation["control"] = "inactive-mpx-return"
+            operation["successors"] = []
+        elif is_inactive_mpx_jne(operation):
+            operation["allowed"] = True
+            operation["control"] = "inactive-mpx-jne"
+            operation["successors"] = [following + operation["displacement"], following]
         elif not operation["allowed"]:
             if not partial:
                 raise ValueError(f"Unsupported instruction prefix at RVA {address:x}: {operation['bytes']}")
@@ -591,7 +605,18 @@ def _decode_program(pe, decode_one, partial,maximum_instructions,roots=None,orig
             operation["successors"] = [following]
         elif operation["opcode"] == 0xff and operation["alu"] == 4 and operation["ripRelative"]:
             slot = following + operation["displacement"]
-            if slot not in pe.imports:
+            raw = bytes.fromhex(operation["bytes"])
+            if (slot not in pe.imports and len(raw) == 7 and raw[:3] == b"\x48\xff\x25"
+                    and operation["address64"] and not operation["registerOperand"]
+                    and not operation["operand16"] and not operation["locked"]
+                    and not operation["repeat"] and not operation["segment"]
+                    and operation["base"] == -1 and operation["index"] == -1
+                    and int.from_bytes(raw[3:], "little", signed=True) == operation["displacement"]):
+                # Exact reached JMP qword [RIP+disp32]. A runtime-populated data
+                # cell is not an IAT slot. Reuse the checked memory read and
+                # indirect-target/return-frame dispatch; do not guess its target.
+                operation["control"] = "indirect-jump"
+            elif slot not in pe.imports:
                 if not partial:
                     raise ValueError("Indirect tail JMP requires an identified import slot")
                 operation["control"] = "unsupported"
@@ -677,6 +702,39 @@ def is_repeat_near_return(operation):
         not operation.get("rexW") and operation.get("address64") is True)
 
 
+def is_inactive_mpx_jae(operation):
+    """Canonical F2 73 disp8 only; no general repeat-prefix relaxation."""
+    raw = bytes.fromhex(operation.get("bytes", ""))
+    return (len(raw) == 3 and raw[:2] == b"\xf2\x73" and
+        operation.get("length") == 3 and operation.get("opcode") == 0x73 and
+        operation.get("repeat") == 2 and not operation.get("locked") and
+        not operation.get("segment") and not operation.get("operand16") and
+        not operation.get("rex") and not operation.get("rexW") and
+        operation.get("address64") is True and
+        operation.get("displacement") == int.from_bytes(raw[2:], "little", signed=True))
+
+
+def is_inactive_mpx_return(operation):
+    """Exact reached F2 C3; the checked return still validates its real frame."""
+    return (operation.get("bytes") == "f2c3" and operation.get("length") == 2 and
+        operation.get("opcode") == 0xc3 and operation.get("repeat") == 2 and
+        not operation.get("locked") and not operation.get("segment") and
+        not operation.get("operand16") and not operation.get("rex") and
+        not operation.get("rexW") and operation.get("address64") is True)
+
+
+def is_inactive_mpx_jne(operation):
+    """Canonical reached F2 75 disp8; ordinary ZF condition, inactive MPX."""
+    raw = bytes.fromhex(operation.get("bytes", ""))
+    return (len(raw) == 3 and raw[:2] == b"\xf2\x75" and
+        operation.get("length") == 3 and operation.get("opcode") == 0x75 and
+        operation.get("repeat") == 2 and not operation.get("locked") and
+        not operation.get("segment") and not operation.get("operand16") and
+        not operation.get("rex") and not operation.get("rexW") and
+        operation.get("address64") is True and
+        operation.get("displacement") == int.from_bytes(raw[2:], "little", signed=True))
+
+
 def relocated_preparation_view(pe, load_base):
     from PEDataRelocations import relocate_data_pointers
     image, metadata = relocate_data_pointers(pe,load_base)
@@ -727,9 +785,8 @@ def prepare(source, decoder, output, backend_imports=False, partial=False,maximu
         if (type(prepared_load_base) is not int or prepared_load_base&4095 or
                 not 0x100000000<=prepared_load_base<0x1000000000):
             raise ValueError("Bounded page-aligned fixed prepared load base required")
-        if (not partial or not backend_imports or not allow_exports or program_namespace is None or large_image or
-                execution_windows is not None or execution_entry_roots is not None):
-            raise ValueError("Offline data relocation requires explicit namespaced partial DLL preparation without code windows")
+        if not partial or not backend_imports or not allow_exports or program_namespace is None or large_image:
+            raise ValueError("Offline data relocation requires explicit namespaced partial DLL preparation")
     if type(preserve_delay_import_metadata) is not bool:
         raise ValueError("Delay-import metadata option must be Boolean")
     if preserve_delay_import_metadata and (not partial or not backend_imports or not allow_exports or large_image):
@@ -781,6 +838,11 @@ def prepare(source, decoder, output, backend_imports=False, partial=False,maximu
         if not 1<=len(data)<=4096 or not isinstance(item["provenanceSHA256"],str) or not re.fullmatch(r"[0-9a-f]{64}",item["provenanceSHA256"]):
             raise ValueError("Bounded code window/provenance required")
         pe.read(rva,len(data),5)
+        # Relocation changes only validated data pointers, never executable
+        # bytes. Observed RVA roots can survive that placement, but their
+        # guarded windows must still describe the immutable original code.
+        if placement is not None and pe.read(rva,len(data),5)!=data:
+            raise ValueError("Relocated code windows must match original executable bytes")
         if any(rva<w["rva"]+len(w["data"]) and w["rva"]<rva+len(data) for w in pe.execution_windows):
             raise ValueError("Overlapping code windows")
         pe.execution_windows.append({"rva":rva,"data":data,"sha256":hashlib.sha256(data).hexdigest(),"provenanceSHA256":item["provenanceSHA256"]})
@@ -851,7 +913,9 @@ def prepare(source, decoder, output, backend_imports=False, partial=False,maximu
                          "    if(!dispatch || !jn_prepared_account(cpu,1))return 0;",
                          "    if(dispatch==3)return 1;",
                          "    if(dispatch==1)goto prepared_indirect;"]
-        elif control == "return":
+        elif control in ("return", "inactive-mpx-return"):
+            if control == "inactive-mpx-return":
+                body += ["    if(!jn_prepared_inactive_mpx_branch(cpu))return 0;"]
             body += ["    if(!jn_prepared_stack_return(cpu) || !jn_prepared_account(cpu,1))return 0;", "    goto prepared_dispatch;"]
         elif control == "import-tail":
             body += [f"    int dispatch=jn_prepared_import_tail_call(cpu,{C(pe.base + operation['importSlot'])});",
@@ -870,6 +934,8 @@ def prepare(source, decoder, output, backend_imports=False, partial=False,maximu
             else:
                 body.append("    goto prepared_dispatch;")
         else:
+            if control in ("inactive-mpx-jae", "inactive-mpx-jne"):
+                body += ["    if(!jn_prepared_inactive_mpx_branch(cpu))return 0;"]
             block = {"address": pe.base + address, "code": operation["bytes"], "operations": [operation]}
             compiled = compile_block(block, label, 1)
             compiled = compiled[:compiled.index(f"static unsigned batch_{label}(")].replace("PCAotReplayState", "JNPreparedCPU")

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- 120 Hz on iPhone: without this key iOS keeps third-party apps at 60 frames a second. Xcode's generated
+	     Info.plist has no build setting for it, so it is merged from this file. -->
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+	<!-- Results in Documents are reachable from the Mac's Finder (iPhone, Files). -->
+	<key>UIFileSharingEnabled</key>
+	<true/>
+</dict>
+</plist>

@@ -103,6 +103,8 @@ struct JNPreparedProcess {
     void *pending_exit_context;
     JNPreparedCPUProfile cpu_profile;
     unsigned cpu_profile_set,cpu_profile_locked;
+    uint64_t xcr0;
+    unsigned xcr0_set;
     unsigned root_code_sorted,root_returns_sorted;
     JNPreparedVirtualAllocation virtual_allocations[JN_PREPARED_VM_ALLOCATIONS];
     uint64_t virtual_bytes;
@@ -159,6 +161,37 @@ int jn_prepared_cpuid(JNPreparedCPU *cpu) {
         leaf==7 && !subleaf ? profile->leaf7:NULL;
     if(!words)return jn_prepared_stop(cpu,JN_PREPARED_UNSUPPORTED,0);
     cpu->reg[0]=words[0];cpu->reg[3]=words[1];cpu->reg[1]=words[2];cpu->reg[2]=words[3];
+    return 1;
+}
+int jn_prepared_session_configure_xcr0(JNPreparedSession *session,uint64_t value) {
+    if(!session)return JN_PREPARED_INPUT;
+    JNPreparedProcess *process=session->context.process;
+    if(atomic_exchange_explicit(&process->executing,true,memory_order_acq_rel))return JN_PREPARED_BUSY;
+    int status=JN_PREPARED_INPUT;const uint32_t required=(1U<<26)|(1U<<27);
+    if(session->context.worker || session->context.library_owner || session->context.slot ||
+       process->exited || !process->cpu_profile_set || process->cpu_profile_locked || process->xcr0_set ||
+       value!=3 || (process->cpu_profile.leaf1[2]&required)!=required)goto done;
+    for(unsigned i=1;i<PROCESS_THREADS;i++)if(process->threads[i])goto done;
+    process->xcr0=value;process->xcr0_set=1;status=JN_PREPARED_OK;
+done:
+    atomic_store_explicit(&process->executing,false,memory_order_release);return status;
+}
+int jn_prepared_xgetbv(JNPreparedCPU *cpu) {
+    if(!cpu || !cpu->context)return 0;
+    const JNPreparedProcess *process=cpu->context->process;
+    const uint32_t required=(1U<<26)|(1U<<27);
+    if(!process->cpu_profile_set || !process->xcr0_set || (uint32_t)cpu->reg[1] ||
+       (process->cpu_profile.leaf1[2]&required)!=required)
+        return jn_prepared_stop(cpu,JN_PREPARED_UNSUPPORTED,0);
+    cpu->reg[0]=(uint32_t)process->xcr0;cpu->reg[2]=(uint32_t)(process->xcr0>>32);return 1;
+}
+int jn_prepared_inactive_mpx_branch(JNPreparedCPU *cpu) {
+    if(!cpu || !cpu->context)return 0;
+    const JNPreparedProcess *process=cpu->context->process;
+    /* XCR0.BNDREGS/BNDCSR are both clear. The configuration API admits only
+     * x87/SSE, before dispatch; no bounds state is silently discarded. */
+    if(!process->cpu_profile_set || !process->xcr0_set || process->xcr0!=3)
+        return jn_prepared_stop(cpu,JN_PREPARED_UNSUPPORTED,0);
     return 1;
 }
 int jn_prepared_cpu_version(const JNPreparedCPU *cpu,uint16_t *level,uint16_t *revision) {
@@ -255,6 +288,22 @@ int jn_prepared_query_memory(JNPreparedCPU *cpu,uint64_t address,JNPreparedMemor
     *output=(JNPreparedMemoryRegion){base,arena.base,arena.base+end-base,v ? v->initial:arena.dirty ? 2:4,
         protection ? 0x1000:0x2000,protection,arena.dirty ? 0x1000000:0x20000};
     return 1;
+}
+int jn_prepared_auxiliary_callback_address(JNPreparedCPU *cpu,uint64_t address) {
+    if(!cpu || !cpu->context)return 0;
+    JNPreparedMappedImage *mapped=library_at(cpu,address);
+    if(!mapped || !mapped->image || !mapped->pages)return 0;
+    const JNPreparedImageProgram *program=mapped->program;
+    uint64_t offset=address-program->base;
+    for(size_t i=0;i<program->section_count;i++) {
+        const JNPreparedSection *section=program->sections+i;
+        if((section->permissions&4) && offset>=section->rva && offset-section->rva<section->size) {
+            JNPreparedMemoryRegion region;
+            return jn_prepared_query_memory(cpu,address,&region) && region.state==0x1000 &&
+                (region.protection==0x10 || region.protection==0x20 || region.protection==0x40);
+        }
+    }
+    return 0;
 }
 uint32_t jn_prepared_protect_memory(JNPreparedCPU *cpu,uint64_t address,uint64_t bytes,uint32_t protection,uint32_t *old) {
     if(!old || !bytes || address>UINT64_C(0x7ffffffeffff) || bytes-1>UINT64_C(0x7ffffffeffff)-address)return 87;

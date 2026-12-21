@@ -43,9 +43,44 @@ int jn_prepared_win32_configure_unpacked_process(JNPreparedWin32 *);
  * failure from InitializeCriticalSectionAndSpinCount. Cross-thread contention
  * still stops unsupported before granting ownership or changing the object. */
 int jn_prepared_win32_configure_modern_critical_sections(JNPreparedWin32 *);
+/* Trusted pre-dispatch OS schema, once; requires modern critical sections.
+ * Dynamic LoadLibraryExW only: exact api-ms-win-core-synch-l1-2-0 contract,
+ * case insensitive with/without .dll, NULL hFile and SYSTEM32-only flags.
+ * Returns the actual mapped builtin kernel32 host and acquires a reference.
+ * FreeLibrary releases only those acquired references, retaining the initial
+ * process host reference. GetModuleHandleW is borrowed. Other contracts,
+ * files/search flags, static API-set imports and unowned releases stay stops;
+ * this does not claim every synchronization export is implemented. */
+int jn_prepared_win32_configure_synch_api_set(JNPreparedWin32 *);
+/* Separate exact fibers-l1-1-1 mapping to the same existing host. Requires
+ * primary-only FLS and the same pre-dispatch/once restriction. Acquired host
+ * references are shared with synch loads. This changes only name routing;
+ * existing FLS callback/cleanup/worker stops remain, and no fiber switching
+ * or IsThreadAFiber implementation is claimed. */
+int jn_prepared_win32_configure_fibers_api_set(JNPreparedWin32 *);
+/* Exact localization-l1-2-1 dynamic alias to the existing kernel32 host;
+ * configure once before dispatch. Uses the same acquired-reference accounting
+ * as synch/fibers. Existing LCMapStringEx behavior is retained; unimplemented
+ * exports (including LocaleNameToLCID) remain explicit stops. No full API-set
+ * schema, new physical DLL, static import routing or NLS service is invented. */
+int jn_prepared_win32_configure_localization_api_set(JNPreparedWin32 *);
+/* Separate pre-dispatch, once-only exact LoadLibraryExW lookup of our already
+ * mapped kernel32 host: kernel32/kernel32.dll, case-insensitive, NULL hFile,
+ * flags SYSTEM32 only. Shares actual acquired references with API-set aliases;
+ * borrowed lookups acquire none. No generic DLL search, new image loading,
+ * path aliases or bypass of original image initialization. Default stays off. */
+int jn_prepared_win32_configure_kernel32_loads(JNPreparedWin32 *);
+/* Select our contemporary x64 opaque SLIST_HEADER representation before any
+ * API dispatch, once. InitializeSListHead resets exactly 16 writable, aligned
+ * bytes: empty depth/sequence/next and reserved zero. No legacy header selector
+ * or exact native Windows byte-result claim. Misaligned, unowned, read-only or
+ * short objects stop explicitly, without pretending to return a Win32 error.
+ * Subsequent push/pop/flush/depth APIs remain unsupported. */
+int jn_prepared_win32_configure_modern_slist(JNPreparedWin32 *);
 /* Explicit primary-thread-only FLS registration subset. Retains non-NULL
  * callbacks, but stops before nonzero-value cleanup/free/exit rather than
- * discarding required callbacks. No guest fibers/worker creation in this mode.
+ * discarding required callbacks. Mapped DLL callbacks are retained as well;
+ * guarded sessions conservatively reject DLL unload. No guest fibers/worker creation in this mode.
  * Configure before the first API; not general FLS callback execution. */
 int jn_prepared_win32_configure_primary_fls(JNPreparedWin32 *);
 /* Trusted owner chooses the virtual date environment before any guest API.
@@ -86,16 +121,21 @@ int jn_prepared_win32_program(JNPreparedWin32 *,const char *);
  * guest API call. At most1023 ASCII bytes plus NUL; tab is admitted, other
  * control/non-ASCII bytes reject atomically. Preserve quotes/spacing/arguments
  * verbatim; this setter does not parse/requote or alter CRT argv/cmdline cells.
- * Enables GetCommandLineA only. The returned guest string is process-owned,
- * stable until destruction and must not be freed/modified by the application.
- * No Unicode/code-page conversion or GetCommandLineW support is implied. */
+ * Enables GetCommandLineA and the exact UTF-16 view via GetCommandLineW.
+ * Both returned guest strings are process-owned and stable until destruction;
+ * applications must not free/modify them. W storage is separately allocated on
+ * its first query, read-only to the guest and independent of mutable CRT/A
+ * cells. Resource exhaustion remains an explicit unsupported stop. This does
+ * not add a Unicode input profile or non-ASCII/code-page conversion. */
 int jn_prepared_win32_configure_command_line(JNPreparedWin32 *,const char *);
 /* Declare the loaded primary image's virtual Windows path before any guest
  * API call. ASCII C:\ paths up to259 bytes, preserving spelling/case; basename
  * must match the already selected program. No host path is inferred. Enables
- * GetModuleFileNameA for NULL/the primary base only. Nonzero buffer sizes use
+ * GetModuleFileNameA/W for NULL/the primary base only. W returns the exact
+ * UTF-16 view of that selected ASCII identity; sizes/results use WCHARs.
+ * Nonzero buffer sizes use
  * modern Windows NUL-terminated truncation and ERROR_INSUFFICIENT_BUFFER.
- * Unknown/DLL handles, zero-size and Unicode/extended paths remain unsupported.
+ * Unknown/DLL handles, zero-size and non-ASCII/extended paths remain unsupported.
  * This sets loader identity, not a filesystem entry or a loaded dependency. */
 int jn_prepared_win32_configure_module_path(JNPreparedWin32 *,const char *);
 /* Explicit pre-launch environment block, including exactly two trailing UTF-16
@@ -120,6 +160,12 @@ int jn_prepared_win32_configure_environment(JNPreparedWin32 *,const uint16_t *,s
  * Other encodings/characters/flags/fallback/short-output modes stop explicitly.
  * No other conversion API or complete1252 mapping is implied. */
 int jn_prepared_win32_configure_ansi_code_page(JNPreparedWin32 *,uint32_t);
+/* File API filename-mode queries/setters have real shared process state:
+ * AreFileApisANSI defaults TRUE; SetFileApisToANSI/SetFileApisToOEM switch it
+ * for the primary and registered worker services. This selects filenames,
+ * not ACP, console encoding, command line or general conversion behavior.
+ * Current filename profiles remain ASCII-only (invariant in either mode);
+ * this does not admit extended ANSI/OEM filenames or implement an OEM page. */
 /* Trusted pre-API selection, default disabled. Enables only aligned 8-byte
  * reads that start inside a live process-heap requested object and end within
  * its actual rounded backing allocation. This is an explicit bounded memory
@@ -130,7 +176,8 @@ int jn_prepared_win32_configure_heap_word_reads(JNPreparedWin32 *,unsigned);
 void jn_prepared_win32_destroy(JNPreparedWin32 *);
 JNPreparedBackend jn_prepared_win32_backend(JNPreparedWin32 *);
 /* Opt-in worker subset: dynamic TLS, NULL-callback FLS, guest IDs, LastError
- * and serialized write fence, plus deferred module release only from a live
+ * and shared file API filename-mode state, plus serialized write fence and
+ * deferred module release only from a live
  * typed runtime callback, plus borrowed loaded-module/export lookup. No
  * graphics/CRT or guest pool scheduling is admitted.
  * The owner remains process-owned and must outlive all workers. */

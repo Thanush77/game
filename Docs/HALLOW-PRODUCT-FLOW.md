@@ -1,5 +1,18 @@
 # HALLOW product flow
 
+## New stored-view HALLOW / GTA connection — 9 December 2026
+
+The creator selects continuation from Scripts/HALLOW-GAME-INTERFACE.md. Extend
+the new stored-view app and its existing Telegram session. The installed update
+now verifies the original 199-file / 202-part GTA upload and recovers two bound
+source archives for preparation. See Docs/HALLOW-GTA-INTERFACE-20261209.md.
+Keep install/open → connect once → upload/preparation → Play → synced progress
+as the product flow. The developer's USB intake is an engineering operation.
+Original world placements, resolved materials and GTA-specific interactive state,
+input/audio/saves still require integration and actual qualification before GTA
+Play is enabled. A stored-view route, extracted meshes or upload completion alone
+cannot qualify the title. The quality/120FPS/<=10%/long-session targets remain.
+
 ## Approximate neural gameplay is now allowed — 3 December 2026
 
 The creator requests a GameNGen-like JSNOW and explicitly accepts an approximate

@@ -1,5 +1,155 @@
 # Original GTA startup through native JSNOW
 
+**12 December — filename-mode services qualified on owned inputs only.**
+
+Added real process-wide AreFileApisANSI/SetFileApisToANSI/SetFileApisToOEM state,
+shared by registered worker services. O1/O3 sanitizer and builtin-module
+regressions pass; ARM64 iOS compilation is separate evidence. ASCII-only
+filename restrictions remain. No original-game or original-library replay,
+phone operation or protection bypass occurred. The prior actual dependency
+stop is therefore unchanged as an observation; generic service qualification
+does not prove startup passed it. The original EXE recovery experiment remains
+parked. [Full scope and receipt](JSNOW-FILE-API-MODE-20261212.md).
+
+**12 December — original dependency code advances under an owned diagnostic root.**
+
+The three unchanged DLLs now map/link together and enter normal initialization
+in dependency order. Added guarded observed roots for data-only relocated
+images, the reached XGETBV query, two explicit API-set host mappings with real
+reference accounting, and the reached checked memory-indirect tail jump.
+The reached GetCommandLineW and exact inactive-MPX F2 JAE/JNE/RET encodings
+also pass independent checks. The reached localization alias, RDX atomic add,
+empty SList header, wide module path and exact mapped-kernel32 load are now
+qualified. Original-library observations advance from 173 units / 4 API
+attempts to 18,457 / 153. The latter reconciles 150 backend records (149 handled)
+plus three built-in GetStdHandle calls, without overflow. The latest stop is
+GetProcAddress for AreFileApisANSI at `0x19001ea60`; it is not a completed
+initializer or game run.
+Source-bound prefix comparisons preserve earlier defined API arguments.
+
+This is Mac execution of original libraries inside a tiny owned process,
+not a replay of GTA's main entry. The main GTA stop remains the original
+BinkStartAsyncThread call at `0x140dbb7a2`; dependency initialization is still
+incomplete. No GTA frame, phone gameplay, 120-FPS/≤10% workload or five-hour
+thermal qualification follows. Full investigation, exact receipts, retained
+failed harness attempts, API arguments and next requirements:
+[dependency startup report](JSNOW-DEPENDENCY-STARTUP-20261212.md).
+Earlier dated entries below remain history.
+
+**12 December — parallel audit finds a separate retained original-output route.**
+
+The prepared AOT renderer remains a small triangle/Pong subset, without GTA's
+general graphics, input/audio and public threading coverage. Startup fixes do
+not by themselves close that gap. A separate preserved HALLOW executable still
+contains the checked Blink interpreter, AMD64 Wine loader/session scheduler
+and DXMT/native Metal. Its predecessor's November phone run produced original
+GTA child intro/loading output; it did not establish a controllable world.
+The qualified graphics-continuation successor was installed but never run.
+This is a stronger immediate diagnostic candidate, not a newly playable game.
+The old native Wine/FEX launch entrypoints are absent; do not confuse that
+missing route with the intact checked interpreter route.
+
+The original native identity is absent from the currently installed app list,
+and its preserved development profile expired in November. Two official
+renewal attempts report No Accounts/no matching profile even after the creator
+reports sign-in. A separately signed diagnostic copy under an unused valid
+test identity is being prepared; it keeps executable sections/resources and
+the current HALLOW app intact, but lacks the old increased-memory entitlement.
+Its separate account/container may require normal Telegram sign-in. No session
+database/key is migrated. Fresh phone execution, inputs, graphics rejections
+and memory behavior remain to be observed. Evidence and exact differences:
+`Reports/local/jsnow-native-recovery-20261212/`.
+
+**11 December — actual-gameplay request; no new native execution claimed.**
+
+The creator explicitly stops scenery work. The original PC runtime still stops
+at `bink2w64.dll!BinkStartAsyncThread`, caller `0x140dbb7a2`; it has not completed
+GTA initialization or produced a game frame. The prepared-world route separately
+lacks GTA's actual behavior provider. Neither route currently supplies playable
+GTA V. A scene viewer or generic rules program does not close that gap.
+
+Rebuilt the missing Bink generated sources using the restored, hash-checked
+decoder and current compiler in a fresh private directory. All 30,362 historical
+operation descriptions match, with no additions; the same 135 static unsupported
+stops remain. These are preparation counts, not executed instructions or proof
+that every static stop is reached. No guest execution budget changed.
+
+Before compilation, the proposed existing single-library probe was found to lack
+the actual `launc.dll!launc` and `asiloader.dll!asiloader` dependency mappings and
+initialization. The normal linker resolves the complete mapped graph atomically;
+the diagnostic resolver does not supply these non-Windows libraries. Do not run
+Bink in invented initialized state or skip those dependencies. Historical
+three-library preparation does not establish successful initialization. Public
+CreateThread, suspend/resume, thread handles and blocking waits also remain
+unimplemented; internal worker stacks and CreateSemaphoreA are not substitutes.
+
+Evidence is `Reports/local/jsnow-bink-initializer-20261211/`: preparation receipt,
+preflight receipt and the failed diagnostic harness attempt before compilation.
+The initial in-memory operation comparison used integer versus serialized string
+keys; the corrected serialized comparison shows zero changed/added operations.
+The harness also initially treated the aggregate generated-source digest as a
+per-file map; it never reached compilation. Per-unit/header hashes now verify.
+No new original DLL/GTA execution, gameplay, graphics, phone installation or
+120-FPS/low-workload/five-hour result follows from this investigation.
+
+**10 December — bounded auxiliary-image FLS registration.**
+
+The prior auxiliary-library observation reached a non-null FLS cleanup
+address in a mapped DLL. The primary-only registration subset now accepts an
+address in a mapped auxiliary image only when the address belongs to one of
+its original executable sections and its current page remains executable.
+It retains that address; it does not execute the callback. The existing
+primary exit guard still stops before cleanup with a nonzero FLS value.
+For safety, while this guard is installed, unloading any auxiliary image
+returns BUSY before detach, even after the slot is freed. Worker/fiber
+creation is still excluded from this profile. These are conservative limits,
+not general Windows FLS or callback-lifetime semantics.
+
+An owned, attached DLL fixture exercises registration and rejection of data,
+unmapped and non-executable addresses, the unload guard, and the nonzero-value
+exit stop. Existing unload checks and the new case passed at O1/O3, with and
+without static TLS, under ASan/UBSan. Current PE and Win32 sources separately
+compile for ARM64 iOS. Receipt:
+`Reports/local/jsnow-library-fls-20261210/receipt.json`. The initial test
+failed at the missing registration as expected before implementation. This
+does not establish that the original DLL or GTA passes its next boundary;
+no original game, GTA frame, phone gameplay or performance run occurred.
+The broader delivery plan is [here](JSNOW-GTA-EXECUTION-PLAN-20261210.md).
+The earlier original-library build's generated `PreparedEntry.c`, decoder and
+Blink archive had been removed. The pinned Blink source was restored and a new
+decoder rebuilt. The specific library's17 generated units, instruction count
+and unsupported stops match the historical preparation exactly, although the
+decoder binary hash differs. This is not a general decoder equivalence claim.
+
+The new `Scripts/resume_jsnow_library_observation.py` checks source and generated
+hashes before making a fresh diagnostic build. With the explicit primary FLS
+profile, the unchanged library's `FlsAlloc` is handled, and execution reaches
+`GetCommandLineA` at `0x1800036db`, which stops because this owned diagnostic
+does not configure a command line. It records975 native units /64 API attempts,
+versus730 /56 at the prior stop. This shows progress in a separate library under
+an owned root, not completed loader initialization or original GTA startup.
+Reports: `Reports/local/jsnow-library-fls-20261210/decoder-restoration.json`
+and `original-observation-v1/receipt.json` in the same folder.
+
+**10 December — source-bound library continuation.** The unchanged auxiliary
+DLL was then observed in a separate owned diagnostic root with an explicitly
+selected command line, locale, module path and previously checked Mac CPUID
+profile. These choices are not GTA or iPhone environment measurements. An
+observed-target preparation tool admits original bytes only after checking the
+source, parent manifest and observation; it checks that previous prepared
+operations remain unchanged, except for a reached uncovered-code placeholder.
+For one measured static-capacity boundary the preparation limit was raised
+from 8,192 to 10,240; the runtime limit stayed one million units and ten seconds.
+Observation v13 reached another unprepared indirect target at `0x180001040`,
+with 22,122 native units and 325 API attempts, and reports loader initialization
+incomplete. `original-indirect-v10/observed-root-proof.json` and
+`original-observation-v13/receipt.json` contain the evidence under
+`Reports/local/jsnow-library-fls-20261210/`. A mismatched parent/observation was
+rejected before creating output. This is progress in a library diagnostic,
+not proof that GTA startup, graphics, gameplay or phone performance advanced.
+The next major GTA dependency remains real worker/thread and synchronization
+semantics for the observed Bink call; these are not implemented by the probe.
+
 **1 December — exact missing-export lookup correction and fresh DLL boundary.**
 
 The creator requests new ideas, keeping HALLOW and Telegram. The separate video

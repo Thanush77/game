@@ -5,6 +5,7 @@ import Foundation
 import Metal
 import simd
 import Compression
+import CryptoKit
 
 struct PackError: Error, CustomStringConvertible { let description: String }
 
@@ -18,15 +19,22 @@ func inflateRaw(_ src: Data, expected: Int) throws -> [UInt8] {
 }
 
 final class Pack {
-    struct Cell { let key: SIMD3<Int32>; let pos: SIMD3<Float>; let colour: Range<Int>; let depth: Range<Int> }
+    /// colour/depth: byte ranges in the package, or, when `region` is set, in that region file of a streamed level.
+    struct Cell { let key: SIMD3<Int32>; let pos: SIMD3<Float>; let colour: Range<Int>; let depth: Range<Int>; var region: String? = nil }
     let data: Data; let face: Int; let grid: SIMD3<Float>; let eye: SIMD3<Float>; let cells: [SIMD3<Int32>: Cell]
+    /// Set for a level split by regions.py: its stored views live in region files that arrive while playing.
+    let regions: RegionStore?
     /// A level piece that moves while playing (door, lift, button): a run of corners in `moverCorners`, drawn at an offset the rules report.
     /// usualPlace: the kinds that stand where the level file puts them until something happens (doors, buttons); lifts and trains start elsewhere.
     struct Mover { let model: Int; let usualPlace: Bool; let rest: SIMD3<Float>; let first: Int; let count: Int }
     let movers: [Mover]; let moverCorners: [UInt8]; let moverFaces: [UInt8]; let moverTextures: (width: Int, height: Int, texels: [UInt8]); let moverLight: (width: Int, height: Int, values: [UInt8])
     let palette: [UInt8]; let occOrigin: SIMD3<Float>; let occDims: SIMD3<Int32>; let occ: [UInt8]; let mesh: [UInt8]; let triangles: Int; let rgba: Bool; let background: MTLClearColor; let lit: Bool; let colormap: [UInt8]
+    /// A level baked by surface_bake.py: its tiles, materials and light (no stored views). nil for stored-view levels.
+    let surfaceHeader: [String: Any]?
 
-    init(url: URL) throws {
+    /// url: a whole package, or the base.jsnw of a streamed level. regionCache: where a streamed level keeps its region files
+    /// (default: next to base.jsnw, in regions/).
+    init(url: URL, regionCache: URL? = nil) throws {
         let d = try Data(contentsOf: url, options: .mappedIfSafe)
         guard d.count > 12, d.prefix(4) == Data("JSNW".utf8) else { throw PackError(description: "not a JSNW package") }
         let b = 12 + Int(d.subdata(in: 8..<12).withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) })
@@ -38,10 +46,19 @@ final class Pack {
               let n = (h["face"] as? NSNumber)?.intValue, let tri = (m["triangles"] as? NSNumber)?.intValue else { throw PackError(description: "missing header fields") }
         let g = floats(h["grid"]), e = floats(h["eye"]), oo = floats(o["origin"]), od = ints(o["dims"]); let gv = SIMD3<Float>(g[0], g[1], g[2])
         var cs: [SIMD3<Int32>: Cell] = [:]
+        let streamed = h["streamed"] as? [String: Any]
         for c in list {
             let k = ints(c["k"]), cr = ints(c["c"]), dr = ints(c["d"]); let key = SIMD3<Int32>(Int32(k[0]), Int32(k[1]), Int32(k[2]))
-            cs[key] = Cell(key: key, pos: SIMD3<Float>(Float(k[0]), Float(k[1]), Float(k[2])) * gv, colour: (b + cr[0])..<(b + cr[0] + cr[1]), depth: (b + dr[0])..<(b + dr[0] + dr[1]))
+            let pos = SIMD3<Float>(Float(k[0]), Float(k[1]), Float(k[2])) * gv
+            if streamed != nil {
+                let rc = ints(c["rc"]), rd = ints(c["rd"])
+                guard let name = c["r"] as? String, rc.count == 2, rd.count == 2 else { throw PackError(description: "streamed level: a stored view has no region") }
+                cs[key] = Cell(key: key, pos: pos, colour: rc[0]..<(rc[0] + rc[1]), depth: rd[0]..<(rd[0] + rd[1]), region: name)
+            } else {
+                cs[key] = Cell(key: key, pos: pos, colour: (b + cr[0])..<(b + cr[0] + cr[1]), depth: (b + dr[0])..<(b + dr[0] + dr[1]))
+            }
         }
+        regions = try streamed.map { try RegionStore(folder: regionCache ?? url.deletingLastPathComponent().appendingPathComponent("regions"), streamed: $0) }
         var mv: [Mover] = []; var mc: [UInt8] = [], mf: [UInt8] = []; var mt = (width: 0, height: 0, texels: [UInt8]()), ml = (width: 0, height: 0, values: [UInt8]())
         if let sec = h["movers"] as? [String: Any], let listed = sec["list"] as? [[String: Any]], let tx = sec["textures"] as? [String: Any], let lm = sec["lightmaps"] as? [String: Any] {
             let cn = (sec["cornerCount"] as? NSNumber)?.intValue ?? 0, fc = (sec["faceCount"] as? NSNumber)?.intValue ?? 0, ts = ints(tx["size"]), ls = ints(lm["size"])
@@ -64,6 +81,24 @@ final class Pack {
         lit = (h["colour"] as? String) == "lit"; colormap = lit ? [UInt8](blob(h["colormap"])) : []
         let bg = (h["background"] as? [NSNumber] ?? []).map { $0.doubleValue }      // colour where no surface exists (sky)
         background = bg.count == 3 ? MTLClearColor(red: bg[0], green: bg[1], blue: bg[2], alpha: 1) : MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
+        surfaceHeader = h["surface"] as? [String: Any]
+    }
+
+    /// The two compressed blobs of a stored view, or nil while its region has not arrived yet.
+    func cellData(_ c: Cell) -> (colour: Data, depth: Data)? {
+        guard let name = c.region else { return (data.subdata(in: c.colour), data.subdata(in: c.depth)) }
+        guard let r = regions?.data(name), c.colour.upperBound <= r.count, c.depth.upperBound <= r.count else { return nil }
+        return (r.subdata(in: c.colour), r.subdata(in: c.depth))
+    }
+
+    /// Regions of the stored views within `reach` lattice steps of p, nearest first.
+    func regionsNear(_ p: SIMD3<Float>, reach: Int) -> [String] {
+        let b = (p / grid).rounded(.toNearestOrEven); var found: [(Float, String)] = []
+        for dx in -reach...reach { for dy in -reach...reach { for dz in -reach...reach {
+            let key = SIMD3<Int32>(Int32(b.x) + Int32(dx), Int32(b.y) + Int32(dy), Int32(b.z) + Int32(dz))
+            if let c = cells[key], let r = c.region { found.append((simd_length(c.pos - p), r)) }
+        } } }
+        var seen = Set<String>(); return found.sorted { $0.0 < $1.0 }.compactMap { seen.insert($0.1).inserted ? $0.1 : nil }
     }
 
     func isOpen(_ p: SIMD3<Float>) -> Bool {
@@ -71,6 +106,20 @@ final class Pack {
         guard x >= 0, y >= 0, z >= 0, x < Int(occDims.x), y < Int(occDims.y), z < Int(occDims.z) else { return false }
         let i = x + Int(occDims.x) * (y + Int(occDims.y) * z)
         return (occ[i >> 3] >> UInt8(i & 7)) & 1 == 1
+    }
+
+    /// While the nearest stored views have not arrived: the nearest ones within three steps that have (no line-of-sight test,
+    /// so it stays cheap). A rougher picture for a moment instead of an empty one.
+    func standIns(_ p: SIMD3<Float>, count: Int) -> [Cell] {
+        let b = (p / grid).rounded(.toNearestOrEven); var found: [(Float, Cell)] = []
+        for dx in -3...3 { for dy in -3...3 { for dz in -3...3 {
+            let key = SIMD3<Int32>(Int32(b.x) + Int32(dx), Int32(b.y) + Int32(dy), Int32(b.z) + Int32(dz))
+            guard let c = cells[key] else { continue }
+            if let r = c.region, !(regions?.has(r) ?? false) { continue }
+            found.append((simd_length(c.pos - p), c))
+        } } }
+        found.sort { $0.0 < $1.0 }
+        return found.prefix(count).map { $0.1 }
     }
 
     /// Nearest lattice cells within two steps, those with an open line to the camera first.
@@ -88,6 +137,103 @@ final class Pack {
     }
 }
 
+/// Plan milestone 6: the region files of a streamed level (made by regions.py), kept in a cache folder of at most `budget`
+/// bytes. Regions arrive through `fetch` (Telegram in HALLOW; a throttled copy in the test app) and are checked by size and
+/// sha256 before use. The least recently used regions leave when the cache is over budget, never one the view needs now.
+final class RegionStore {
+    struct Info { let bytes: Int; let sha256: String }
+    let folder: URL; let infos: [String: Info]
+    var budget = 1 << 30
+    /// Puts region `name` into `file` and calls `done` (on any thread). Unset: only regions already in the folder are used.
+    var fetch: ((_ name: String, _ file: URL, _ done: @escaping (Bool) -> Void) -> Void)?
+    private let lock = NSLock()
+    private var present: Set<String> = []; private var mapped: [String: Data] = [:]; private var lastUse: [String: UInt64] = [:]; private var clock: UInt64 = 0
+    private var fetching: Set<String> = []; private var queue: [String] = []; private var pinned: Set<String> = []
+    /// How many regions download at once (Telegram serves several files side by side faster than one after another).
+    var parallel = 1
+    private(set) var fetched = 0, fetchedBytes = 0, evicted = 0, notYetHere = 0, rejected = 0
+    var loadFailures: Int { lock.lock(); defer { lock.unlock() }; return rejected }
+
+    init(folder: URL, streamed: [String: Any]) throws {
+        guard let list = streamed["regions"] as? [String: [String: Any]] else { throw PackError(description: "streamed level: no region list") }
+        var infos: [String: Info] = [:]
+        for (name, v) in list {
+            guard !name.isEmpty, name != ".", name != "..", !name.contains("/"), !name.contains("\\"),
+                  let n = (v["bytes"] as? NSNumber)?.intValue, n >= 0,
+                  let h = v["sha256"] as? String, h.count == 64,
+                  h.utf8.allSatisfy({ (48...57).contains($0) || (97...102).contains($0) }) else { throw PackError(description: "streamed level: region \(name) incomplete or invalid") }
+            infos[name] = Info(bytes: n, sha256: h)
+        }
+        self.folder = folder; self.infos = infos
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        // Equal length alone cannot establish that a cached region is still intact.
+        for name in infos.keys where verify(name, file(name)) { present.insert(name) }
+    }
+
+    func file(_ name: String) -> URL { folder.appendingPathComponent(name + ".jsnr") }
+    var bytesHere: Int { lock.lock(); defer { lock.unlock() }; return present.reduce(0) { $0 + (infos[$1]?.bytes ?? 0) } }
+    func has(_ name: String) -> Bool { lock.lock(); defer { lock.unlock() }; return present.contains(name) }
+    var regionsHere: Int { lock.lock(); defer { lock.unlock() }; return present.count }
+
+    /// The region's bytes, mapped from the cache folder; nil while it has not arrived.
+    func data(_ name: String) -> Data? {
+        lock.lock(); defer { lock.unlock() }
+        clock += 1; lastUse[name] = clock
+        if let d = mapped[name] { return d }
+        guard present.contains(name), let d = try? Data(contentsOf: file(name), options: .alwaysMapped) else { notYetHere += 1; return nil }
+        mapped[name] = d; return d
+    }
+
+    /// Nearest first. `pinned`: the regions the current view uses; they are never evicted.
+    func want(_ names: [String], pinned now: Set<String>) {
+        lock.lock()
+        pinned = now; var seen = Set<String>()
+        queue = names.filter { infos[$0] != nil && !present.contains($0) && !fetching.contains($0) && seen.insert($0).inserted }
+        lock.unlock()
+        startNext()
+    }
+
+    private func startNext() {
+        lock.lock()
+        guard let fetch = fetch else { lock.unlock(); return }
+        var start: [String] = []
+        while fetching.count < max(parallel, 1), !queue.isEmpty { let n = queue.removeFirst(); fetching.insert(n); start.append(n) }
+        lock.unlock()
+        for name in start { begin(name, fetch) }
+    }
+
+    private func begin(_ name: String, _ fetch: (String, URL, @escaping (Bool) -> Void) -> Void) {
+        let target = file(name)
+        fetch(name, target) { [weak self] ok in
+            guard let self = self else { return }
+            let good = ok && self.verify(name, target)
+            if !good { try? FileManager.default.removeItem(at: target) }
+            self.lock.lock()
+            self.fetching.remove(name)
+            if good { self.present.insert(name); self.fetched += 1; self.fetchedBytes += self.infos[name]?.bytes ?? 0; self.clock += 1; self.lastUse[name] = self.clock } else { self.rejected += 1 }
+            self.lock.unlock()
+            if good { self.evictIfNeeded() }
+            self.startNext()
+        }
+    }
+
+    private func verify(_ name: String, _ url: URL) -> Bool {
+        guard let info = infos[name], let d = try? Data(contentsOf: url, options: .alwaysMapped), d.count == info.bytes else { return false }
+        return SHA256.hash(data: d).map { String(format: "%02x", $0) }.joined() == info.sha256
+    }
+
+    private func evictIfNeeded() {
+        lock.lock(); defer { lock.unlock() }
+        var used = present.reduce(0) { $0 + (infos[$1]?.bytes ?? 0) }
+        for name in present.sorted(by: { (lastUse[$0] ?? 0) < (lastUse[$1] ?? 0) }) {
+            if used <= budget { break }
+            if pinned.contains(name) || fetching.contains(name) { continue }
+            present.remove(name); mapped[name] = nil; try? FileManager.default.removeItem(at: file(name))
+            used -= infos[name]?.bytes ?? 0; evicted += 1
+        }
+    }
+}
+
 struct CellUniforms {
     var vp: simd_float4x4
     var cell: (SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>)
@@ -97,6 +243,9 @@ struct CellUniforms {
     var lightMin: SIMD4<Float>
     var tintMul: SIMD4<Float>         // screen tint (damage, pickups, liquids): colour*mul + add
     var tintAdd: SIMD4<Float>
+    /// Day, night and weather over the baked light (open world): sun multiplier + wind, sky multiplier + glow, fog colour +
+    /// density per inch, eye + time, (wetness, lightning, on, 0). All zero: the stored colours are drawn as baked.
+    var atmo: (SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>) = (.zero, .zero, .zero, .zero, .zero)
 }
 
 struct ViewCamera {
@@ -106,7 +255,9 @@ struct ViewCamera {
     var forward: SIMD3<Float> { SIMD3(cos(yaw) * cos(pitchUp), sin(yaw) * cos(pitchUp), sin(pitchUp)) }
     var right: SIMD3<Float> { SIMD3(sin(yaw), -cos(yaw), 0) }
     /// Pixel (x, y) = (xc + xs*right/forward, yc - ys*up/forward), pixel centres at whole numbers: the game's own convention.
-    func matrix(width: Float, height: Float, xs: Float, ys: Float, xc: Float, yc: Float, near: Float = 2, far: Float = 16384) -> simd_float4x4 {
+    /// How far the camera sees (inches). The open world raises it: from the air the valley's far side is 2-3 km away.
+    static var farPlane: Float = 16384
+    func matrix(width: Float, height: Float, xs: Float, ys: Float, xc: Float, yc: Float, near: Float = 2, far: Float = ViewCamera.farPlane) -> simd_float4x4 {
         let f = forward, r0 = right, u0 = simd_cross(r0, f); let r = r0 * cos(roll) - u0 * sin(roll), u = u0 * cos(roll) + r0 * sin(roll)
         let view = simd_float4x4(rows: [SIMD4(r, -simd_dot(r, eye)), SIMD4(u, -simd_dot(u, eye)), SIMD4(f, -simd_dot(f, eye)), SIMD4(0, 0, 0, 1)])
         let proj = simd_float4x4(rows: [SIMD4(2 * xs / width, 0, 2 * (xc + 0.5) / width - 1, 0), SIMD4(0, 2 * ys / height, 1 - 2 * (yc + 0.5) / height, 0),
@@ -118,7 +269,7 @@ struct ViewCamera {
 let shaderSource = """
 #include <metal_stdlib>
 using namespace metal;
-struct U { float4x4 vp; float4 cell[6]; float4 params; float4 extra; float4 lights[4]; float4 lightMin; float4 tintMul; float4 tintAdd; };
+struct U { float4x4 vp; float4 cell[6]; float4 params; float4 extra; float4 lights[4]; float4 lightMin; float4 tintMul; float4 tintAdd; float4 atmo[5]; };
 struct V { float4 position [[position]]; float3 world; };
 constant float3 F[6] = { float3(1,0,0), float3(0,1,0), float3(-1,0,0), float3(0,-1,0), float3(0,0,1), float3(0,0,-1) };
 constant float3 R[6] = { float3(0,-1,0), float3(1,0,0), float3(0,1,0), float3(-1,0,0), float3(0,-1,0), float3(0,-1,0) };
@@ -160,6 +311,21 @@ fragment float4 f_main(V in [[stage_in]], constant U &u [[buffer(1)]], array<tex
             }
             c = litPalette.read(uint2(ti, uint(max(float(row) * 256.0 + 128.0 - 64.0 * add, 64.0) / 256.0))).rgb;
         }
+    } else if (u.extra.x > 0.5 && u.atmo[4].z > 0.5) {
+        // Open world: alpha says what the surface is and how much of its light is direct sun (ow_bake.py encode_alpha).
+        float a = colour[pick].read(uint2(texel), uint(face)).a * 255.0; float2 uv = (pc + 0.5) / nc; float time = u.atmo[3].w;
+        int kind; float share;
+        if (a > 254.5) { kind = 3; share = 0.0; } else if (a > 191.5) { kind = 2; share = (a - 192.0) / 62.0; } else if (a > 127.5) { kind = 1; share = (a - 128.0) / 63.0; } else { kind = 0; share = a / 127.0; }
+        if (kind == 1) { float ph = time * 2.3 + dot(in.world.xy, float2(0.011, 0.013)); uv += float2(sin(ph) + 0.5 * sin(ph * 2.7 + 1.3), 0.6 * cos(ph * 1.7)) * (u.atmo[0].w * 1.4 / nc); }
+        if (kind == 2) { float ph = time * 1.6 + dot(in.world.xy, float2(0.05, 0.037)); uv += float2(sin(ph), cos(ph * 1.3 + 0.7)) * (1.3 / nc); }
+        float3 s = colour[pick].sample(lin, uv, uint(face), level(0.0)).rgb; float3 l = s * s;
+        l *= mix(u.atmo[1].rgb, u.atmo[0].rgb, share);
+        if (kind == 3) l += float3(1.0, 0.6, 0.26) * u.atmo[1].w;
+        if (kind == 2) l += u.atmo[2].rgb * 0.22 * (1.0 + 0.3 * sin(time * 3.0 + in.world.x * 0.02));
+        else l *= 1.0 - 0.22 * u.atmo[4].x;
+        l += u.atmo[4].y * 0.3;
+        float f = 1.0 - exp(-length(in.world - u.atmo[3].xyz) * u.atmo[2].w); l = mix(l, u.atmo[2].rgb, f);
+        c = sqrt(max(l, 0.0));
     } else if (u.extra.x > 0.5) c = colour[pick].sample(lin, (pc + 0.5) / nc, uint(face), level(0.0)).rgb;
     else c = palette.read(uint2(uint(colour[pick].read(uint2(texel), uint(face)).r * 255.0 + 0.5), 0u)).rgb;
     return float4(c * u.tintMul.rgb + u.tintAdd.rgb, 1.0);
@@ -224,12 +390,19 @@ final class CellRenderer {
     private let lock = NSLock(); private let loader = DispatchQueue(label: "jsnow.cells.loader", qos: .utility)
     // Up to six stored views per pixel; most pixels stop at the first.
     var cellCount = 6; var tolerance: Float = 0.02; private(set) var lastCellsUsed = 0
+    /// Frames drawn from stand-in views because the nearest ones had not arrived from Telegram yet.
+    private(set) var lastStandIn = false, standInFrames = 0
     private var target: (MTLTexture, MTLTexture)?
     private var timing: (MTLTexture, MTLTexture)?
     private var litPalette: MTLTexture?; var lights: [[Float]] = []        // flash lights for the next frame: x, y, z, radius, minimum
     var tintMul = SIMD4<Float>(1, 1, 1, 1); var tintAdd = SIMD4<Float>(0, 0, 0, 0)
+    var atmo: (SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>) = (.zero, .zero, .zero, .zero, .zero)
+    /// Seconds ahead along the camera's movement whose regions are asked for early (galloping needs more).
+    var lookahead: Float = 2
     /// Drawn in the same pass after the world, against the same depth: the gun, monsters and other moving things.
     var overlay: ((MTLRenderCommandEncoder, simd_float4x4, MTLPixelFormat) -> Void)?
+    /// Set for a level baked by surface_bake.py: it draws the level instead of stored views (Surface.swift).
+    var surface: SurfaceWorld?
     /// Where the level's moving pieces are right now: model number -> offset, as the rules report it. A piece that is not listed is not drawn.
     /// nil = nobody is reporting (check views, free walk): doors and buttons are drawn where the level file puts them.
     var moverPlaces: [Int: SIMD3<Float>]?
@@ -346,7 +519,8 @@ final class CellRenderer {
 
     private func makeTextures(_ c: Pack.Cell, reuse: (MTLTexture, MTLTexture)? = nil) throws -> (MTLTexture, MTLTexture) {
         let n = pack.face
-        let col = try inflateRaw(pack.data.subdata(in: c.colour), expected: (pack.rgba ? 24 : (pack.lit ? 12 : 6)) * n * n), dep = try inflateRaw(pack.data.subdata(in: c.depth), expected: 12 * n * n)
+        guard let blobs = pack.cellData(c) else { throw PackError(description: "stored view not downloaded yet") }
+        let col = try inflateRaw(blobs.colour, expected: (pack.rgba ? 24 : (pack.lit ? 12 : 6)) * n * n), dep = try inflateRaw(blobs.depth, expected: 12 * n * n)
         func make(_ format: MTLPixelFormat, _ bytes: [UInt8], _ size: Int, _ old: MTLTexture?) throws -> MTLTexture {
             var t = old
             if t == nil {
@@ -398,22 +572,50 @@ final class CellRenderer {
         }
     }
 
+    private var lastAsk: (eye: SIMD3<Float>, time: Double)?
     func prefetch(around eye: SIMD3<Float>) {
+        if let s = surface {
+            let now = ProcessInfo.processInfo.systemUptime; var ahead = eye
+            if let last = lastAsk, now > last.time { ahead = eye + (eye - last.eye) / Float(now - last.time) * max(lookahead, 4) }
+            lastAsk = (eye, now); s.prefetch(eye: eye, ahead: ahead); return
+        }
         lock.lock(); focus = eye; lock.unlock()
+        if let store = pack.regions {
+            // Plan milestone 6: the regions of the views in reach are needed now; then the ring around them; then the ring
+            // two seconds ahead along the way the camera is moving.
+            let now = ProcessInfo.processInfo.systemUptime; var ahead = eye
+            if let last = lastAsk, now > last.time { ahead = eye + (eye - last.eye) / Float(now - last.time) * lookahead }
+            lastAsk = (eye, now)
+            let needed = pack.regionsNear(eye, reach: 2)
+            let mid = eye + (ahead - eye) * 0.5
+            store.want(needed + pack.regionsNear(eye, reach: 3) + pack.regionsNear(mid, reach: 3) + pack.regionsNear(ahead, reach: 3), pinned: Set(needed))
+        }
         for c in pack.choose(eye, count: 24) { _ = textures(c, wait: false) }
     }
 
     func encode(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, format: MTLPixelFormat, wait: Bool) throws {
-        defer { overlay?(enc, vp, format) }
+        let probe = GPUProbe.mode
+        defer { if probe != 1 { overlay?(enc, vp, format) } }
+        if let s = surface {
+            lastCellsUsed = 0; lastStandIn = false
+            if probe != 2 { for _ in 0..<GPUProbe.copies { try s.encode(enc, vp: vp, eye: eye, format: format, atmo: atmo, tintMul: tintMul, tintAdd: tintAdd) } }
+            return
+        }
         lock.lock(); tick += 1; focus = eye; lock.unlock()
         var ready: [(Pack.Cell, MTLTexture, MTLTexture)] = []
         for c in pack.choose(eye, count: wait ? cellCount : cellCount + 4) where ready.count < cellCount {
             if let t = textures(c, wait: wait) { ready.append((c, t.0, t.1)) }
         }
-        lastCellsUsed = ready.count
+        lastCellsUsed = ready.count; lastStandIn = false
+        if ready.count < 2, pack.regions != nil {
+            for c in pack.standIns(eye, count: cellCount + 4) where ready.count < cellCount && !ready.contains(where: { $0.0.key == c.key }) {
+                if let t = textures(c, wait: false) { ready.append((c, t.0, t.1)); lastStandIn = true }
+            }
+            if lastStandIn { standInFrames += 1 }
+        }
         guard !ready.isEmpty else { return }
         var pos = [SIMD4<Float>](repeating: .zero, count: 6); for (i, r) in ready.enumerated() { pos[i] = SIMD4(r.0.pos, 1) }
-        var u = CellUniforms(vp: vp, cell: (pos[0], pos[1], pos[2], pos[3], pos[4], pos[5]), params: SIMD4(Float(ready.count), Float(pack.face), tolerance, Float(pack.face)), extra: SIMD4(pack.rgba ? 1 : (pack.lit ? 2 : 0), Float(min(lights.count, 4)), 0, 0), lights: (.zero, .zero, .zero, .zero), lightMin: .zero, tintMul: tintMul, tintAdd: tintAdd)
+        var u = CellUniforms(vp: vp, cell: (pos[0], pos[1], pos[2], pos[3], pos[4], pos[5]), params: SIMD4(Float(ready.count), Float(pack.face), tolerance, Float(pack.face)), extra: SIMD4(pack.rgba ? 1 : (pack.lit ? 2 : 0), Float(min(lights.count, 4)), 0, 0), lights: (.zero, .zero, .zero, .zero), lightMin: .zero, tintMul: tintMul, tintAdd: tintAdd, atmo: atmo)
         for (i, l) in lights.prefix(4).enumerated() where l.count >= 5 {
             let v = SIMD4<Float>(l[0], l[1], l[2], l[3]); u.lightMin[i] = l[4]
             switch i { case 0: u.lights.0 = v; case 1: u.lights.1 = v; case 2: u.lights.2 = v; default: u.lights.3 = v }
@@ -442,6 +644,7 @@ final class CellRenderer {
         let s = Float(height) / 2 / tan(verticalFOVDegrees * .pi / 360)
         try encode(enc, vp: camera.matrix(width: Float(width), height: Float(height), xs: s, ys: s, xc: Float(width) / 2 - 0.5, yc: Float(height) / 2 - 0.5), eye: camera.eye, format: .bgra8Unorm, wait: true)
         enc.endEncoding(); cb.commit(); cb.waitUntilCompleted()
+        guard cb.status == .completed else { throw PackError(description: "frame timing failed: \(cb.error?.localizedDescription ?? "GPU command did not complete")") }
         return cb.gpuEndTime - cb.gpuStartTime
     }
 
@@ -463,6 +666,7 @@ final class CellRenderer {
         if let blit = cb.makeBlitCommandEncoder() { blit.synchronize(resource: target!.0); blit.endEncoding() }
         #endif
         cb.commit(); cb.waitUntilCompleted()
+        guard cb.status == .completed else { throw PackError(description: "frame capture failed: \(cb.error?.localizedDescription ?? "GPU command did not complete")") }
         var bgra = [UInt8](repeating: 0, count: width * height * 4)
         target!.0.getBytes(&bgra, bytesPerRow: width * 4, from: MTLRegionMake2D(0, 0, width, height), mipmapLevel: 0)
         var rgb = [UInt8](repeating: 0, count: width * height * 3)
@@ -695,4 +899,19 @@ final class ThingRenderer {
             enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: m.corners); lastDrawn += 1; lastTriangles += m.corners / 3
         }
     }
+}
+
+
+/// -gpu-probe: the frame leaves out one part at a time, 10 s each (all, no live overlay, no level, no MetalFX), and
+/// App.owSecond logs a CELLS PROBE line each second, so the GPU cost of each part can be read off.
+enum GPUProbe {
+    static let on = LaunchArgs.all.contains("-gpu-probe") || LaunchArgs.all.contains("-gpu-ramp")
+    static let names = ["all", "noOverlay", "noLevel", "noMetalFX", "plainShade"]
+    static var mode: Int { on && !ramp ? Int(CACurrentMediaTime() / 10) % 5 : 0 }
+    static var name: String { ramp ? "copies=\(copies)" : names[mode] }
+    /// -gpu-ramp: the level is drawn 1, 2, 4 ... 128 times a frame, 10 s each, every copy shaded in full (lessEqual depth),
+    /// to find how much more work fits in a 120 fps frame. Apple GPUs lower their clock when work is light, so gpuMs
+    /// at one copy says little about headroom.
+    static let ramp = LaunchArgs.all.contains("-gpu-ramp")
+    static var copies: Int { ramp ? 1 << (Int(CACurrentMediaTime() / 10) % 8) : 1 }
 }

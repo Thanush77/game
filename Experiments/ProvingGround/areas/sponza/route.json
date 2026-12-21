@@ -1,0 +1,8 @@
+{"points": [
+ {"pos": [-12, 1.6, 0], "yaw": 0, "mode": "walk"},
+ {"pos": [12, 1.6, 0], "yaw": 0, "mode": "walk"},
+ {"pos": [12, 1.6, 4.5], "yaw": -90, "mode": "walk"},
+ {"pos": [-12, 1.6, 4.5], "yaw": 180, "mode": "walk"},
+ {"pos": [-12, 1.6, -4.5], "yaw": 90, "mode": "walk"},
+ {"pos": [12, 1.6, -4.5], "yaw": 0, "mode": "walk"}
+]}

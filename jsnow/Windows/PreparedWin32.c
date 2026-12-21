@@ -27,7 +27,8 @@
 #define HEAP_BYTES JN_PREPARED_HEAP_BYTES
 #define COMMAND_LINE_OFFSET 2048U
 #define COMMAND_LINE_BYTES 1024U
-enum { ALLOCATION_CRT=1, ALLOCATION_PROCESS=2, ALLOCATION_LOCALE_ENUM=3, ALLOCATION_ENVIRONMENT=4 };
+enum { ALLOCATION_CRT=1, ALLOCATION_PROCESS=2, ALLOCATION_LOCALE_ENUM=3, ALLOCATION_ENVIRONMENT=4,
+       ALLOCATION_COMMAND_LINE=5 };
 typedef struct { uint64_t address;size_t capacity,requested;int active,kind; } Allocation;
 typedef struct { uint64_t address;unsigned recursion;int active;uint32_t owner; } CriticalSection;
 typedef struct { uint64_t handle;uint32_t count,maximum,access;int active; } Semaphore;
@@ -101,7 +102,13 @@ static const JNPreparedImport kernel_exports[]={
     KERNEL_EXPORT(78,VirtualAlloc),KERNEL_EXPORT(79,VirtualFree),
     KERNEL_EXPORT(80,CreateSemaphoreA),KERNEL_EXPORT(81,GetEnvironmentVariableA),
     KERNEL_EXPORT(82,CreateEventExW),KERNEL_EXPORT(83,SetEvent),KERNEL_EXPORT(84,ResetEvent),
-    KERNEL_EXPORT(85,GetTickCount64)
+    KERNEL_EXPORT(85,GetTickCount64),
+    KERNEL_EXPORT(86,LoadLibraryExW),KERNEL_EXPORT(87,FreeLibrary),
+    KERNEL_EXPORT(88,GetCommandLineW),
+    KERNEL_EXPORT(89,InitializeSListHead),
+    KERNEL_EXPORT(90,GetModuleFileNameW),
+    KERNEL_EXPORT(91,AreFileApisANSI),
+    KERNEL_EXPORT(92,SetFileApisToANSI),KERNEL_EXPORT(93,SetFileApisToOEM)
 };
 #undef KERNEL_EXPORT
 #define KERNEL_EXPORT_COUNT (sizeof(kernel_exports)/sizeof(kernel_exports[0]))
@@ -119,13 +126,23 @@ struct JNPreparedWin32 {
     int user_locale_name_canonical;
     int unpacked_process_configured;
     int modern_critical_sections;
+    int synch_api_set_profile;
+    int fibers_api_set_profile;
+    int localization_api_set_profile;
+    int kernel32_load_profile;
+    int modern_slist_profile;
+    uint64_t api_set_host_load_refs;
     int primary_fls;
     int command_line_configured;
+    uint16_t command_line_wide[COMMAND_LINE_BYTES];
+    size_t command_line_words;
+    uint64_t command_line_wide_address;
     int heap_word_reads;
     char primary_module_path[JN_FILES_PATH_BYTES];
     uint16_t environment[JN_PREPARED_ENVIRONMENT_UNITS];
     size_t environment_units;
     uint32_t ansi_code_page;
+    atomic_uint file_apis_ansi;
     uint64_t fls_callbacks[128];
     struct { int configured;JNPreparedLocalDateSource clock;void *context; } date;
     struct { int configured;JNPreparedLocalTimeSource clock;void *context; } time_environment;
@@ -217,7 +234,7 @@ static uint8_t *memory(void *opaque,uint64_t address,size_t bytes,int write) {
     for(size_t index=0;index<256;index++) {
         const Allocation *allocation=state->allocations+index;
         if(allocation->active && address>=allocation->address && bytes<=allocation->requested && address-allocation->address<=allocation->requested-bytes) {
-            if(write && allocation->kind==ALLOCATION_ENVIRONMENT)return NULL;
+            if(write && (allocation->kind==ALLOCATION_ENVIRONMENT || allocation->kind==ALLOCATION_COMMAND_LINE))return NULL;
             return state->heap+offset;
         }
         /* Explicit x64 word-read profile, not whole-heap/page admission.
@@ -343,6 +360,14 @@ static int same_name(const char *left,const char *right) {
         if(a!=b)return 0;if(!a)return 1;
     }
     return 0;
+}
+static int configured_api_set_name(const JNPreparedWin32 *state,const char *name) {
+    return (state->synch_api_set_profile &&
+        (same_name(name,"api-ms-win-core-synch-l1-2-0") || same_name(name,"api-ms-win-core-synch-l1-2-0.dll"))) ||
+        (state->fibers_api_set_profile &&
+        (same_name(name,"api-ms-win-core-fibers-l1-1-1") || same_name(name,"api-ms-win-core-fibers-l1-1-1.dll"))) ||
+        (state->localization_api_set_profile &&
+        (same_name(name,"api-ms-win-core-localization-l1-2-1") || same_name(name,"api-ms-win-core-localization-l1-2-1.dll")));
 }
 int jn_prepared_win32_resolve_import(void *opaque,const char *library,const char *name,uint64_t *output) {
     if(!opaque || !library || !name || !output || !same_name(library,"kernel32.dll"))return JN_PREPARED_UNSUPPORTED;
@@ -504,6 +529,26 @@ int jn_prepared_win32_configure_modern_critical_sections(JNPreparedWin32 *state)
     if(!state || state->process_id)return 0;
     state->modern_critical_sections=1;return 1;
 }
+int jn_prepared_win32_configure_synch_api_set(JNPreparedWin32 *state) {
+    if(!state || state->process_id || state->synch_api_set_profile || !state->modern_critical_sections)return 0;
+    state->synch_api_set_profile=1;return 1;
+}
+int jn_prepared_win32_configure_fibers_api_set(JNPreparedWin32 *state) {
+    if(!state || state->process_id || state->fibers_api_set_profile || !state->primary_fls)return 0;
+    state->fibers_api_set_profile=1;return 1;
+}
+int jn_prepared_win32_configure_localization_api_set(JNPreparedWin32 *state) {
+    if(!state || state->process_id || state->localization_api_set_profile)return 0;
+    state->localization_api_set_profile=1;return 1;
+}
+int jn_prepared_win32_configure_kernel32_loads(JNPreparedWin32 *state) {
+    if(!state || state->process_id || state->kernel32_load_profile)return 0;
+    state->kernel32_load_profile=1;return 1;
+}
+int jn_prepared_win32_configure_modern_slist(JNPreparedWin32 *state) {
+    if(!state || state->process_id || state->modern_slist_profile)return 0;
+    state->modern_slist_profile=1;return 1;
+}
 int jn_prepared_win32_configure_primary_fls(JNPreparedWin32 *state) {
     if(!state || state->process_id)return 0;
     state->primary_fls=1;return 1;
@@ -662,6 +707,18 @@ static int invoke(void *opaque,JNPreparedCPU *cpu,uint64_t token) {
         cpu->reg[0]=value;return 1;
     }
     const char *name=entry->name;uint64_t first=cpu->reg[1],second=cpu->reg[2],third=cpu->reg[8];
+    if(!strcmp(entry->library,"kernel32.dll") && !strcmp(name,"InitializeSListHead")) {
+        /* Explicit contemporary x64 HeaderX64 representation from winnt.h:
+         * Depth/Sequence/Reserved/NextEntry all start at zero. This is our
+         * bounded opaque-header policy, not a Windows-version byte oracle.
+         * Legacy Header8/Header16 selector encodings are not inferred. No
+         * push/pop/flush or concurrent queue operations are implemented here.
+         * A void API has no success value; keep guest registers/LastError.
+         * Validate the entire aligned object before writing any byte. */
+        if(!state->modern_slist_profile || !first || (first&15))return 0;
+        uint8_t *head=jn_prepared_memory(cpu,first,16,1);if(!head)return 0;
+        memset(head,0,16);return 1;
+    }
     if(!strcmp(entry->library,"kernel32.dll") && !strcmp(name,"GetTickCount64")) {
         struct timespec now;uint64_t value;
         if(clock_gettime(CLOCK_MONOTONIC_RAW,&now) || !boot_milliseconds64(&now,&value))
@@ -860,7 +917,8 @@ static int invoke(void *opaque,JNPreparedCPU *cpu,uint64_t token) {
     }
     if(!strcmp(name,"FlsAlloc") || !strcmp(name,"TlsAlloc")) {
         int fls=!strcmp(name,"FlsAlloc");
-        if(fls && first && (!state->primary_fls || !threadpool_callback_address(cpu,first) ||
+        if(fls && first && (!state->primary_fls ||
+           (!threadpool_callback_address(cpu,first) && !jn_prepared_auxiliary_callback_address(cpu,first)) ||
            !jn_prepared_primary_exit_guard(cpu,pending_fls_exit,state)))return 0;
         uint8_t *active=fls ? state->fls_active:state->tls_active;
         for(unsigned index=fls ? 1:0;index<128;index++)if(!active[index]) {
@@ -918,7 +976,23 @@ static int invoke(void *opaque,JNPreparedCPU *cpu,uint64_t token) {
         if(!state->command_line_configured)return 0;
         cpu->reg[0]=HEAP_BASE+COMMAND_LINE_OFFSET;return 1;
     }
-    if(!strcmp(name,"GetModuleFileNameA")) {
+    if(!strcmp(name,"GetCommandLineW")) {
+        /* Lossless UTF-16 view of the owner's existing ASCII launch profile.
+         * Keep a separate snapshot from guest-mutable ANSI/CRT cells. Allocate
+         * on first query so preexisting launch/heap addresses do not move.
+         * This system-owned object cannot be written or freed by the guest.
+         * Resource exhaustion stops explicitly; it is not a Win32 NULL result. */
+        if(!state->command_line_configured)return 0;
+        if(!state->command_line_wide_address) {
+            size_t bytes=state->command_line_words*sizeof(uint16_t);
+            uint64_t address=allocate(state,bytes,ALLOCATION_COMMAND_LINE);
+            if(!address)return 0;
+            memcpy(state->heap+(address-HEAP_BASE),state->command_line_wide,bytes);
+            state->command_line_wide_address=address;
+        }
+        cpu->reg[0]=state->command_line_wide_address;return 1;
+    }
+    if(!strcmp(name,"GetModuleFileNameA") || !strcmp(name,"GetModuleFileNameW")) {
         /* Explicit owner-selected loaded-image identity, not the Mac binary's
          * path, argv[0], a mutable CRT string, or a guessed DLL location.
          * Microsoft libloaderapi.h: length excludes NUL on success; truncation
@@ -929,13 +1003,21 @@ static int invoke(void *opaque,JNPreparedCPU *cpu,uint64_t token) {
         uint32_t capacity=(uint32_t)third;if(!capacity)return 0;
         size_t length=strlen(state->primary_module_path);
         size_t written=length<capacity ? length+1:capacity;
-        uint8_t *output=jn_prepared_memory(cpu,second,written,1);if(!output)return 0;
+        int wide=!strcmp(name,"GetModuleFileNameW");
+        size_t bytes=written*(wide ? 2U:1U);
+        uint8_t *output=jn_prepared_memory(cpu,second,bytes,1);if(!output)return 0;
         if(cpu->gs_base>UINT64_MAX-0x68)return 0;
         uint64_t error_address=cpu->gs_base+0x68;
         uint8_t *error_slot=jn_prepared_memory(cpu,error_address,4,1);if(!error_slot)return 0;
         /* A buffer aliasing LastError is outside this qualified subset. */
-        if(second<error_address+4 && error_address<second+written)return 0;
-        memcpy(output,state->primary_module_path,written-1);output[written-1]=0;
+        if(second<error_address+4 && error_address<second+bytes)return 0;
+        if(wide) {
+            /* The selected path is ASCII; this is its exact UTF-16 view,
+             * with nSize/return measured in WCHARs, not bytes. memcpy-based
+             * stores also preserve valid unaligned x64 buffer behavior. */
+            for(size_t i=0;i<written-1;i++)u16(output+i*2,(unsigned char)state->primary_module_path[i]);
+            u16(output+(written-1)*2,0);
+        } else { memcpy(output,state->primary_module_path,written-1);output[written-1]=0; }
         uint32_t error=length<capacity ? 0:122;memcpy(error_slot,&error,4);
         cpu->reg[0]=length<capacity ? length:capacity;return 1;
     }
@@ -1123,6 +1205,29 @@ static int invoke(void *opaque,JNPreparedCPU *cpu,uint64_t token) {
          * request just changed the output page's own user-mode protection. */
         memcpy(output,&previous,4);cpu->reg[0]=1;return 1;
     }
+    if(!strcmp(name,"LoadLibraryExW")) {
+        /* Explicit OS-schema contracts redirect to the real, already
+         * mapped builtin host. No file search, new DLL, initializer or missing
+         * contract result is invented. DWORD flags use their Windows width. */
+        if((!state->synch_api_set_profile && !state->fibers_api_set_profile && !state->localization_api_set_profile && !state->kernel32_load_profile) || second || (uint32_t)third!=0x800 ||
+           state->api_set_host_load_refs==UINT64_MAX)return 0;
+        char module[JN_FILES_PATH_BYTES];
+        if(!file_path_string(cpu,first,module))return 0;
+        /* Exact already-mapped host lookup: no filesystem search or original
+         * DLL initializer is skipped. Windows appends .dll to an extensionless
+         * simple name; qualify only these two case-insensitive spellings. */
+        int own_host=state->kernel32_load_profile && (same_name(module,"kernel32") || same_name(module,"kernel32.dll"));
+        if(!own_host && !configured_api_set_name(state,module))return 0;
+        state->api_set_host_load_refs++;cpu->reg[0]=JN_PREPARED_KERNEL32_BASE;return 1;
+    }
+    if(!strcmp(name,"FreeLibrary")) {
+        /* Release only acquired references from the qualified load operation.
+         * The builtin's initial process reference is retained. Borrowed-handle
+         * releases and arbitrary DLL unloads require the wider loader model. */
+        if((!state->synch_api_set_profile && !state->fibers_api_set_profile && !state->localization_api_set_profile && !state->kernel32_load_profile) || first!=JN_PREPARED_KERNEL32_BASE ||
+           !state->api_set_host_load_refs)return 0;
+        state->api_set_host_load_refs--;cpu->reg[0]=1;return 1;
+    }
     if(!strcmp(name,"GetModuleHandleW")) {
         if(!first) { cpu->reg[0]=jn_prepared_base;return 1; }
         char module[128]={0};int ended=0;
@@ -1141,6 +1246,9 @@ static int invoke(void *opaque,JNPreparedCPU *cpu,uint64_t token) {
             memcpy(module+length,".dll",5);
         }
         if(same_name(module,"kernel32.dll")) { cpu->reg[0]=JN_PREPARED_KERNEL32_BASE;return 1; }
+        if(configured_api_set_name(state,module)) {
+            cpu->reg[0]=JN_PREPARED_KERNEL32_BASE;return 1;
+        }
         uint64_t loaded;int found=jn_prepared_loaded_module(cpu,module,&loaded);
         if(found==JN_PREPARED_LOOKUP_FOUND) { cpu->reg[0]=loaded;return 1; }
         if(found==JN_PREPARED_LOOKUP_MISSING)return win32_error_result(cpu,0,126);
@@ -1210,6 +1318,17 @@ static int invoke(void *opaque,JNPreparedCPU *cpu,uint64_t token) {
         memcpy(output,&value,8);cpu->reg[0]=1;return 1;
     }
     if(!strcmp(name,"SetUnhandledExceptionFilter")) { cpu->reg[0]=state->exception_filter;state->exception_filter=first;return 1; }
+    if(!strcmp(name,"AreFileApisANSI")) {
+        cpu->reg[0]=atomic_load(&state->file_apis_ansi);return 1;
+    }
+    if(!strcmp(name,"SetFileApisToANSI") || !strcmp(name,"SetFileApisToOEM")) {
+        /* A process-wide filename selector, independent of ACP/command line.
+         * Existing filename APIs admit ASCII only, invariant in both modes.
+         * Extended filenames still stop until actual code-page conversion is
+         * implemented. These VOID functions define no guest return value. */
+        atomic_store(&state->file_apis_ansi,!strcmp(name,"SetFileApisToANSI"));
+        return 1;
+    }
     if(!strcmp(name,"GetACP")) {
         /* The same explicit process profile drives CP_ACP conversion. An
          * unknown profile cannot inherit the host's locale or invent a page. */
@@ -1372,6 +1491,7 @@ static int grow_critical_registry(JNPreparedWin32 *state) {
 
 JNPreparedWin32 *jn_prepared_win32_create(void) {
     JNPreparedWin32 *state=calloc(1,sizeof(*state));if(!state)return NULL;
+    atomic_init(&state->file_apis_ansi,1); /* Windows non-console file API default. */
     state->critical=state->critical_inline;state->critical_capacity=64;
     if(!initialize_kernel32(state)) { free(state);return NULL; }
     state->heap=calloc(1,HEAP_BYTES);if(!state->heap) { free(state);return NULL; }
@@ -1404,6 +1524,9 @@ int jn_prepared_win32_configure_command_line(JNPreparedWin32 *state,const char *
      * pre-launch buffer as its source. Failed selection changes nothing. */
     memset(state->heap+COMMAND_LINE_OFFSET,0,COMMAND_LINE_BYTES);
     memcpy(state->heap+COMMAND_LINE_OFFSET,snapshot,count);
+    memset(state->command_line_wide,0,sizeof(state->command_line_wide));
+    for(size_t i=0;i<count;i++)state->command_line_wide[i]=(unsigned char)snapshot[i];
+    state->command_line_words=count;
     state->command_line_configured=1;return 1;
 }
 int jn_prepared_win32_configure_module_path(JNPreparedWin32 *state,const char *path) {
@@ -1516,7 +1639,8 @@ static int worker_accepts(void *opaque,uint64_t token) {
     (void)opaque;const JNPreparedImport *entry=identify(token);if(!entry || strcmp(entry->library,"kernel32.dll"))return 0;
     const char *names[]={"TlsAlloc","TlsFree","TlsGetValue","TlsSetValue","FlsAlloc","FlsFree","FlsGetValue","FlsSetValue",
         "GetCurrentThreadId","GetCurrentProcessId","GetLastError","SetLastError","GetACP","IsValidCodePage","FlushProcessWriteBuffers","FreeLibraryWhenCallbackReturns",
-        "GetModuleHandleW","GetProcAddress","GetCurrentProcessorNumber",NULL};
+        "GetModuleHandleW","GetProcAddress","GetCurrentProcessorNumber",
+        "AreFileApisANSI","SetFileApisToANSI","SetFileApisToOEM",NULL};
     for(unsigned i=0;names[i];i++)if(!strcmp(entry->name,names[i]))return 1;
     return 0;
 }

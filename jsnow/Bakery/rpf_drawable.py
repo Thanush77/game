@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Bounded legacy YDD165 static meshes for the original-scene bakery.
+"""Bounded legacy YDD/YDR165 static meshes for the original-scene bakery.
 
 Independent layout reader; primary CodeWalker reference blobs are sealed by
 the invoking proof. Preserve original vertex/index bytes and shader IDs.
@@ -158,12 +158,36 @@ def meshes(resource):
         return ()
     hash_bytes = rd.read(hashes, count * 4, system=True)
     pointer_bytes = rd.read(pointers, count * 8, system=True)
-    result, seen = [], set()
+    drawables, seen = [], set()
     for index in range(count):
         name_hash, = struct.unpack_from('<I', hash_bytes, index * 4)
         require(name_hash not in seen, 'ydd-duplicate-drawable-hash')
         seen.add(name_hash)
         address, = struct.unpack_from('<Q', pointer_bytes, index * 8)
+        drawables.append((name_hash, address))
+    return _drawable_meshes(rd, drawables)
+
+
+def single_drawable_meshes(resource):
+    """YDR165 has one Drawable at the resource root, not a YDD dictionary.
+
+    The drawable hash is derived from the manifest-bound resource basename;
+    unlike YDD it is not a hash read from a source dictionary. This supplies
+    local static geometry, never world placement or collision interpretation.
+    Drawable/DrawableBase layouts: CodeWalker Drawable.cs blob
+    7014ddecbc6ae3db146862a1347135b5643c6908, 168/208-byte headers.
+    """
+    from rage_fxc_effect import name_hash
+    require(isinstance(resource, Resource) and resource.entry.name.lower().endswith('.ydr'), 'ydr-resource-name')
+    if resource.version != 165:
+        raise UnsupportedRPF('ydr-version-recipe')
+    rd = Reader(resource)
+    return _drawable_meshes(rd, [(name_hash(resource.entry.name[:-4]), SYSTEM)])
+
+
+def _drawable_meshes(rd, drawables):
+    result = []
+    for name_hash, address in drawables:
         drawable = rd.read(address, 208, system=True)
         shader_group, skeleton = struct.unpack_from('<QQ', drawable, 16)
         joints, = struct.unpack_from('<Q', drawable, 144)

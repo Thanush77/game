@@ -17,7 +17,7 @@ struct LibraryRehearsal: View {
                         .onTapGesture { inLibrary = false; game.resume() }
                 }
             }
-        }.onAppear { if CommandLine.arguments.contains("-check") { check(started: CACurrentMediaTime()) } }
+        }.onAppear { if LaunchArgs.all.contains("-check") { check(started: CACurrentMediaTime()) } }
     }
     private func place() -> [Float] { [game.camera.eye.x, game.camera.eye.y, game.camera.eye.z] }
     private func check(started: Double) {
@@ -53,7 +53,7 @@ struct LibraryRehearsal: View {
         }
     }
     private func write(_ r: [String: Any]) {
-        let name = CommandLine.arguments.contains("-fresh") ? "hallow-check-1.json" : "hallow-check-2.json"
+        let name = LaunchArgs.all.contains("-fresh") ? "hallow-check-1.json" : "hallow-check-2.json"
         if let d = try? JSONSerialization.data(withJSONObject: r, options: [.prettyPrinted, .sortedKeys]) { try? d.write(to: work.appendingPathComponent(name)) }
     }
 }
@@ -127,19 +127,34 @@ final class LongPlay {
 /// The test app. Started with -hallow it opens the player the way HALLOW will: it gets only a folder of game files (as HALLOW downloads
 /// them from Telegram) and a work folder; nothing is prepared in advance, so God's Eye prepares each level on the phone.
 /// Started with -longplay MINUTES (and -level NAME) it plays by itself and records the phone's state every second.
+/// A private developer inbox, separate from the library, Telegram account and game saves.
+struct SurfaceInspectionView: View {
+    @State private var closed = false
+    private static var folder: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("surface-inspection") }
+    var body: some View {
+        if closed { Text("Scene inspection closed. Open HALLOW normally to return to your library.") }
+        else { RootView(game: {
+            // CoreDevice's imported inbox is readable but may not be writable by the app.
+            // Keep runtime output outside the transferred tree, in an app-created directory.
+            let work = Self.folder.deletingLastPathComponent().appendingPathComponent("surface-inspection-results")
+            return Game(shipped: Self.folder.appendingPathComponent("input"), work: work)
+        }(), onExit: { closed = true }) }
+    }
+}
+
 @main struct CellsApp: App {
     static let asHallow: (content: URL, work: URL)? = {
-        guard CommandLine.arguments.contains("-hallow"), let data = Bundle.main.url(forResource: "Data", withExtension: nil) else { return nil }
+        guard LaunchArgs.all.contains("-hallow"), let data = Bundle.main.url(forResource: "Data", withExtension: nil) else { return nil }
         let work = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("hallow-mode"), content = work.appendingPathComponent("downloaded")
         // -fresh: as on the first day. No save, no prepared level, no earlier check result; only the game's files stay.
-        if CommandLine.arguments.contains("-fresh") { for old in ["home", "packages", "hallow-check-1.json", "hallow-check-2.json"] { try? FileManager.default.removeItem(at: work.appendingPathComponent(old)) } }
+        if LaunchArgs.all.contains("-fresh") { for old in ["home", "packages", "hallow-check-1.json", "hallow-check-2.json"] { try? FileManager.default.removeItem(at: work.appendingPathComponent(old)) } }
         try? FileManager.default.createDirectory(at: content, withIntermediateDirectories: true)
         if !FileManager.default.fileExists(atPath: content.appendingPathComponent("id1/pak0.pak").path) { try? FileManager.default.copyItem(at: data.appendingPathComponent("id1"), to: content.appendingPathComponent("id1")) }
         return (content, work)
     }()
     static let hallowGame: Game? = asHallow.map { Game(shipped: nil, content: $0.content, work: $0.work, saves: $0.work.appendingPathComponent("home")) }
     static let longPlay: (game: Game, driver: LongPlay)? = {
-        let a = CommandLine.arguments
+        let a = LaunchArgs.all
         guard let i = a.firstIndex(of: "-longplay"), i + 1 < a.count, let minutes = Double(a[i + 1]), minutes > 0 else { return nil }
         var level = "lq_e3m1"; if let j = a.firstIndex(of: "-level"), j + 1 < a.count { level = a[j + 1] }
         SoundOut.quiet = !a.contains("-loud")
@@ -147,7 +162,9 @@ final class LongPlay {
     }()
     var body: some Scene {
         WindowGroup {
-            if let h = CellsApp.asHallow, let g = CellsApp.hallowGame { LibraryRehearsal(game: g, work: h.work) }
+            if LaunchArgs.all.contains("-inspect-surface") { SurfaceInspectionView() }
+            else if LaunchArgs.all.contains("-hallow2") { HallowHome() }
+            else if let h = CellsApp.asHallow, let g = CellsApp.hallowGame { LibraryRehearsal(game: g, work: h.work) }
             else if let l = CellsApp.longPlay { RootView(game: l.game).onAppear { l.driver.start() } }
             else { RootView() }
         }
