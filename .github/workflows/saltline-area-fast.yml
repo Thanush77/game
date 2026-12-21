@@ -90,8 +90,6 @@ jobs:
           ls ~/aout/surface/*.light.npz | wc -l
           python3 surface_bake.py stream ~/aout saltline 2>&1 | tail -5
           du -sh ~/aout/saltline.stream
-          python3 surface_bake.py phone-check ~/aout saltline --views 4 --spp 16 --width 1280 --height 720 --fov 55 --ahead --backdrop ~/area/sky.json 2>&1 | tail -3 > ~/phone-check.json || true
-          cut -c1-600 ~/phone-check.json
       - name: Publish the stream folder (orphan branch saltline-stream)
         run: |
           set -e
@@ -104,6 +102,13 @@ jobs:
           echo "fast run ${GITHUB_RUN_NUMBER} ${GITHUB_SHA} export from run ${REUSE}" > STREAM.txt
           git add -A; git -c user.name=saltline-bake -c user.email=saltline-bake@users.noreply.github.com commit -q -m "saltline.stream fast run ${GITHUB_RUN_NUMBER}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" saltline-stream
+      - name: Views from the phone's reader (after publishing; a large level can run the runner out of memory here)
+        continue-on-error: true
+        timeout-minutes: 30
+        run: |
+          cd Experiments/ProvingGround/world
+          python3 surface_bake.py phone-check ~/aout saltline --views 4 --spp 8 --width 960 --height 540 --fov 55 --ahead --backdrop ~/area/sky.json 2>&1 | tail -3 > ~/phone-check.json || true
+          cut -c1-600 ~/phone-check.json
       - name: Save previews to the branch
         if: always()
         run: |
