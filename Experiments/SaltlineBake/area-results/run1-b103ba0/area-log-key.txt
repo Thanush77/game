@@ -1,0 +1,25 @@
+Error: Please select a file
+WARNING model missing fern_01 Error: Please select a file
+AREA backdrop 1097.3
+AREA far removed 1097.3
+AREA ground baked 192 1406.8
+AREA road baked 25 1449.6
+AREA cards shrub_03 1304 size 1.37 0.4
+AREA cards grass_medium_02 26052 size 1.31 0.41
+AREA cards wild_rooibos_bush 458 size 2.28 0.54
+AREA cards island_tree_02 4538 size 4.21 3.41
+AREA cards island_tree_03 2299 size 2.97 2.62
+AREA cards island_tree_01 2273 size 4.82 5.03
+AREA cards fir_tree_01 1562 size 18.78 18.94
+AREA cards shrub_01 817 size 2.59 0.4
+AREA cards fern_02 2844 size 1.97 0.43
+AREA cards rock_07 430 size 0.32 0.14
+AREA cards shrub_04 1299 size 0.58 0.22
+AREA cards shrub_02 1276 size 6.57 2.55
+AREA cards coast_rocks_02 70 size 49.46 3.17
+AREA cards boulder_01 99 size 1.83 1.0
+AREA cards coast_rocks_01 66 size 59.51 3.29
+AREA cards grass_medium_01 1676 size 5.6 0.34
+AREA cards 1486.7
+AREA palms, sea 1486.8
+AREA exported 1488.3
