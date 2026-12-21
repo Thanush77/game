@@ -92,5 +92,19 @@ for f in drive-status.json error.txt status.json drive-shot-0.png drive-shot-1.p
 ls -la $OUT; echo "--- processes"; cat $OUT/processes.txt; echo "--- documents"; tail -30 $OUT/documents.txt
 [[ -f $OUT/drive-status.json ]] && cat $OUT/drive-status.json
 [[ -f $OUT/error.txt ]] && { echo "APP ERROR:"; cat $OUT/error.txt }
+# Settings to compare (Reports/local/saltline-lane/VARIANTS, one line of extra launch arguments each): the same drive, measured again
+VAR=$ROOT/Reports/local/saltline-lane/VARIANTS; n=0
+if [[ -f $VAR ]]; then
+  for line in "${(@f)$(<$VAR)}"; do
+    [[ -z $line || $line == \#* ]] && continue; n=$((n + 1))
+    echo "--- variant $n: $line"
+    xcrun devicectl device process launch --device $DEVICE --terminate-existing $BUNDLE -- $ARGS ${=line} -autodrive > $OUT/launch-v$n.log 2>&1 || { echo "launch failed"; continue }
+    sleep 72
+    xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/drive-status.json --destination $OUT/drive-status-v$n.json >> $OUT/copy.log 2>&1 || true
+    xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/drive-shot-3.png --destination $OUT/drive-shot-3-v$n.png >> $OUT/copy.log 2>&1 || true
+    print -r -- "$line" > $OUT/variant-$n.txt
+    python3 -c "import json,sys;j=json.load(open(sys.argv[1]));print('  fps %.1f  gpu %.1f%%  %.2f ms  drawable %s' % (j.get('framesPerSecond',0), j.get('gpuBusyPercent',0), j.get('gpuMs',0), j.get('drawable')))" $OUT/drive-status-v$n.json 2>/dev/null || echo "  no status"
+  done
+fi
 xcrun devicectl device process launch --device $DEVICE --terminate-existing $BUNDLE -- $ARGS > $OUT/launch.log 2>&1 || true
 echo "done; SALTLINE is open on the phone for the player"

@@ -834,6 +834,9 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     /// SALTLINE: drive the level's route in a car (Drive.swift). The level's light is its own (surface light); the car, its
     /// shadow and the far world's backdrop are drawn live over it.
     private func startDrive() {
+        // -screen-scale S: the frame shown at S of the screen's own resolution (the display scales it up for free); MetalFX and the
+        // camera pass then work on S*S of the pixels
+        if let k = LaunchArgs.all.firstIndex(of: "-screen-scale"), k + 1 < LaunchArgs.all.count, let v = Double(LaunchArgs.all[k + 1]), v >= 0.4, v <= 1 { playScale = CGFloat(v) }
         guard let renderer = renderer, let surface = renderer.surface else { fail("SALTLINE needs a surface-light level: -pack NAME-streamed"); return }
         let base = packName.hasSuffix("-streamed") ? String(packName.dropLast(9)) : packName
         guard let data = shipped else { fail("SALTLINE: no Data folder"); return }
@@ -1197,7 +1200,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         let d0 = CACurrentMediaTime(); mainTimes.prefetch = max(mainTimes.prefetch, (d0 - f0) * 1000)
         let wantFX = renderer.surface != nil && !LaunchArgs.all.contains("-no-metalfx")
         if wantFX, upscaler == nil {
-            var scale: Float = 0.7; if let i = LaunchArgs.all.firstIndex(of: "-render-scale"), i + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[i + 1]) { scale = v }
+            var scale: Float = 0.7; if let i = LaunchArgs.all.lastIndex(of: "-render-scale"), i + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[i + 1]) { scale = v }
             upscaler = Upscaler(device: device, scale: scale)
         }
         guard let drawable = view.currentDrawable, let cb = renderer.queue.makeCommandBuffer() else { return }
