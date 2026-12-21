@@ -4,8 +4,12 @@ lib = bpy.data.collections.new('lib')  # kept out of the scene: its models appea
 protos = {}
 for m in sorted({it['m'] for it in S['items']}):
     before = set(bpy.data.objects)
-    bpy.ops.import_scene.gltf(filepath=os.path.join(ASSETS, 'models', m, m + '.gltf'))
+    try:
+        bpy.ops.import_scene.gltf(filepath=os.path.join(ASSETS, 'models', m, m + '.gltf'))
+    except Exception as e:
+        print('WARNING model missing', m, e); continue
     new = [o for o in bpy.data.objects if o not in before]
+    if not new: continue
     c = bpy.data.collections.new('p_' + m)
     for o in new:
         for uc in o.users_collection:

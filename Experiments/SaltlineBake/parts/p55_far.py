@@ -16,7 +16,7 @@ for j in range(nR + 1):
         sea = 0.0 if (190 < deg < 300) or (sd < 9 or sd > 348) else 1.0    # open water to the west and under the sun
         far_hills = 1.0 if 300 <= deg and sd >= 9 and sd <= 60 else 0.0      # a lower headland across the bay, left of the sun
         h = (500 + 700 * abs(hn(x, y)) + 260 * hn(x * 2.1, y * 2.1)) * min(1.0, t * 6) * (1 - 0.4 * t)
-        if far_hills: h = h * 0.4 * (1.0 if r > 6000 else 0.0)
+        if far_hills: h = (h * 1.15 + 260 * abs(hn(x * 3.3, y * 3.3))) * (1.0 if r > 4200 else 0.0)
         h *= sea if not far_hills else 1.0
         row.append(bm.verts.new((x, y, max(-25.0, h - 30))))
     grid.append(row)
@@ -30,6 +30,17 @@ mmat = bpy.data.materials.new('far_forest'); mmat.use_nodes = True; mnt = mmat.n
 fn = mnt.nodes.new('ShaderNodeTexNoise'); fn.inputs['Scale'].default_value = 0.02; mnt.links.new(mnt.nodes.new('ShaderNodeTexCoord').outputs['Object'], fn.inputs['Vector'])
 fr_ = mnt.nodes.new('ShaderNodeValToRGB'); fr_.color_ramp.elements[0].color = (0.035, 0.05, 0.025, 1); fr_.color_ramp.elements[1].color = (0.09, 0.1, 0.05, 1)
 mnt.links.new(fn.outputs['Fac'], fr_.inputs['Fac']); mnt.links.new(fr_.outputs['Color'], mb.inputs['Base Color']); mb.inputs['Roughness'].default_value = 0.95
+try:   # aerial perspective: further ranges fade into the warm-grey evening air, nearer ones keep their dark forest
+    gpos = mnt.nodes.new('ShaderNodeNewGeometry'); dd = mnt.nodes.new('ShaderNodeVectorMath'); dd.operation = 'DISTANCE'
+    mnt.links.new(gpos.outputs['Position'], dd.inputs[0]); dd.inputs[1].default_value = tuple(S['cam']['pos'])
+    ex = mnt.nodes.new('ShaderNodeMath'); ex.operation = 'MULTIPLY'; ex.inputs[1].default_value = -1.0 / 9000.0; mnt.links.new(dd.outputs['Value'], ex.inputs[0])
+    ee = mnt.nodes.new('ShaderNodeMath'); ee.operation = 'EXPONENT'; mnt.links.new(ex.outputs[0], ee.inputs[0])
+    fa = mnt.nodes.new('ShaderNodeMath'); fa.operation = 'SUBTRACT'; fa.inputs[0].default_value = 1.0; mnt.links.new(ee.outputs[0], fa.inputs[1])
+    hem = mnt.nodes.new('ShaderNodeEmission'); hem.inputs['Color'].default_value = (0.62, 0.5, 0.48, 1); hem.inputs['Strength'].default_value = 0.55
+    msx = mnt.nodes.new('ShaderNodeMixShader'); mnt.links.new(fa.outputs[0], msx.inputs[0]); mnt.links.new(mb.outputs[0], msx.inputs[1]); mnt.links.new(hem.outputs[0], msx.inputs[2])
+    mnt.links.new(msx.outputs[0], mnt.nodes['Material Output'].inputs['Surface'])
+except Exception:
+    import traceback; traceback.print_exc()
 mme.materials.append(mmat)
 # town lights strung along the far shore toward the sun
 lm = bpy.data.materials.new('town_light'); lm.use_nodes = True; lnt = lm.node_tree; lnt.nodes.clear(); le = lnt.nodes.new('ShaderNodeEmission'); le.inputs['Color'].default_value = (1.0, 0.7, 0.35, 1); le.inputs['Strength'].default_value = 40.0

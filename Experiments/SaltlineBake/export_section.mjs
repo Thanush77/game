@@ -72,7 +72,10 @@ for (let i = a; i <= b; i++) for (const side of [1, -1]) {
   if (rng() < 0.22) { const [x, y] = at(6.2 + rng() * 15); add(rng() < 0.8 ? 'rock_07' : 'boulder_01', x, y, 0.15 + rng() ** 2 * 1.2); }
   if (rng() < 0.12) { for (let o = 10; o < 110; o += 3) { const [x, y] = at(o); const dc = W.coastDist(x, y); if (dc < 9 && dc > -14) { add(rng() < 0.5 ? 'coast_rocks_01' : 'coast_rocks_02', x, y, 0.6 + rng() * 0.9); break; } } }
   // forest on the hillside above the road: firs and broadleaf trees, packed in
-  for (let k = 0; k < 6; k++) { const [x, y] = at(16 + rng() * 140); if (W.coastDist(x, y) > 90 && W.coastDist(x, y) < 1e8) { if (rng() < 0.55) add('fir_tree_01', x, y, 0.55 + rng() ** 1.5 * 1.1); else add('island_tree_02', x, y, 0.5 + rng() * 0.8); } }
+  const TREES = ['island_tree_01', 'island_tree_02', 'island_tree_03', 'island_tree_02', 'fir_tree_01'];
+  for (let k = 0; k < 12; k++) { const [x, y] = at(11 + rng() ** 1.3 * 140); const dc = W.coastDist(x, y); if (dc > 60 && dc < 1e8) { const t = dc < 85 ? TREES[Math.floor(rng() * 4)] : TREES[Math.floor(rng() * 5)]; add(t, x, y, t === 'fir_tree_01' ? 0.5 + rng() ** 1.5 * 1.0 : 0.45 + rng() * 0.75); } }
+  // undergrowth band at the forest edge
+  for (let k = 0; k < 5; k++) { const [x, y] = at(8 + rng() * 30); const dc = W.coastDist(x, y); if (dc > 54 && dc < 1e8) add(['shrub_01', 'shrub_02', 'shrub_03', 'shrub_04', 'fern_01', 'fern_02'][Math.floor(rng() * 6)], x, y, 1.0 + rng() * 1.6); }
   // more grass and scrub further out, so the land never looks bare
   for (let k = 0; k < 4; k++) { const [x, y] = at(10 + rng() * 120); if (W.coastDist(x, y) > 6 && rng() < 0.8) add(rng() < 0.7 ? 'grass_medium_02' : ['shrub_02', 'shrub_03', 'shrub_04', 'wild_rooibos_bush', 'fern_02'][Math.floor(rng() * 5)], x, y, 1.2 + rng() * 1.6); }
 }

@@ -34,14 +34,14 @@ low = N.new('ShaderNodeMapRange'); low.inputs[1].default_value = 0.45; low.input
 fac = N.new('ShaderNodeMath'); fac.operation = 'MAXIMUM'; L.new(toward.outputs[0], fac.inputs[0])
 lw = N.new('ShaderNodeMath'); lw.operation = 'MULTIPLY'; lw.inputs[1].default_value = 0.45; L.new(low.outputs[0], lw.inputs[0]); L.new(lw.outputs[0], fac.inputs[1])
 warm = N.new('ShaderNodeMix'); warm.data_type = 'RGBA'; warm.blend_type = 'MULTIPLY'; L.new(fac.outputs[0], warm.inputs[0])
-L.new(clampN.outputs[2], warm.inputs[6]); warm.inputs[7].default_value = (1.45, 0.9, 0.62, 1)
+L.new(clampN.outputs[2], warm.inputs[6]); warm.inputs[7].default_value = (1.22, 0.93, 0.74, 1)
 cool = N.new('ShaderNodeMix'); cool.data_type = 'RGBA'; cool.blend_type = 'MULTIPLY'; cool.inputs[0].default_value = 1.0
-L.new(warm.outputs[2], cool.inputs[6]); cool.inputs[7].default_value = (0.86, 0.86, 0.96, 1)
+L.new(warm.outputs[2], cool.inputs[6]); cool.inputs[7].default_value = (0.84, 0.9, 1.06, 1)
 L.new(cool.outputs[2], bg.inputs['Color']); bg.inputs['Strength'].default_value = 1.3
 # the sun itself: a disc 0.6 degrees across, far away, very bright, so it glows like the real thing
-bpy.ops.mesh.primitive_uv_sphere_add(radius=26.0, location=tuple(Vector(S['cam']['pos']) + sun_dir * 2500.0)); sd_ = bpy.context.active_object
+bpy.ops.mesh.primitive_uv_sphere_add(radius=22.0, segments=64, ring_count=32, location=tuple(Vector(S['cam']['pos']) + sun_dir * 2500.0)); sd_ = bpy.context.active_object
 sm = bpy.data.materials.new('sun_disc'); sm.use_nodes = True; snt = sm.node_tree; snt.nodes.clear()
-em = snt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (1.0, 0.62, 0.3, 1); em.inputs['Strength'].default_value = 28.0
+em = snt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (1.0, 0.66, 0.36, 1); em.inputs['Strength'].default_value = 12.0
 so_ = snt.nodes.new('ShaderNodeOutputMaterial'); snt.links.new(em.outputs[0], so_.inputs['Surface']); sd_.data.materials.append(sm)
 sd_.visible_shadow = False; sd_.visible_diffuse = False; sd_.visible_glossy = True
 

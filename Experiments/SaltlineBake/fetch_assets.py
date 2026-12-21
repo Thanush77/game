@@ -4,7 +4,7 @@ import json, os, sys, urllib.request
 
 out = sys.argv[1]
 TEX = ['aerial_grass_rock', 'bark_brown_02', 'asphalt_02', 'damp_beach_sand', 'coast_sand_rocks_02', 'forest_ground_04', 'brown_mud_02', 'gravel_road', 'coast_land_rocks_01']
-MOD = ['grass_medium_01', 'grass_medium_02', 'shrub_02', 'shrub_03', 'shrub_04', 'wild_rooibos_bush', 'fern_02', 'rock_07', 'boulder_01', 'coast_rocks_01', 'coast_rocks_02', 'island_tree_02', 'fir_tree_01']
+MOD = ['grass_medium_01', 'grass_medium_02', 'shrub_02', 'shrub_03', 'shrub_04', 'wild_rooibos_bush', 'fern_02', 'rock_07', 'boulder_01', 'coast_rocks_01', 'coast_rocks_02', 'island_tree_01', 'island_tree_02', 'island_tree_03', 'fir_tree_01', 'shrub_01', 'fern_01']
 HDR = 'belfast_sunset_puresky'
 UA = {'User-Agent': 'saltline-bake/1.0'}
 
@@ -45,6 +45,9 @@ for m in MOD:
             get(inc['url'], os.path.join(d, rel))
     except Exception as ex:
         print('WARNING model', m, 'not available:', ex)
-e = files(HDR)['hdri']['4k']['hdr']
-get(e['url'], os.path.join(out, 'sky.hdr'))
+for _h in ('the_sky_is_on_fire', HDR):
+    try:
+        e = files(_h)['hdri']['4k']['hdr']; get(e['url'], os.path.join(out, 'sky.hdr')); print('sky', _h); break
+    except Exception as ex:
+        print('WARNING sky', _h, ex)
 print('assets ready in', out)
