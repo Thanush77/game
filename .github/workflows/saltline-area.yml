@@ -1,0 +1,104 @@
+# SALTLINE for JSNOW: build the playable stretch in Blender (scanned colours, cards, palms, backdrop), then JSNOW's own surface-light
+# bake (Experiments/ProvingGround/world: scene_bake.py import, surface_bake.py tiles / light / check / stream / phone-check).
+# Trigger: push a change to Experiments/SaltlineBake/AREA (first line: "S0 S1", e.g. "5400 6400"), or run by hand.
+# Results: previews, checks and logs on the branch under Experiments/SaltlineBake/area-results/run<N>-<sha7>/;
+#          the phone's stream folder (saltline.stream) on the orphan branch saltline-stream, so the Mac can fetch it.
+name: SALTLINE area (JSNOW)
+on:
+  push:
+    branches: [saltline-bake]
+    paths: ['Experiments/SaltlineBake/AREA']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: 'saltline-area-${{ github.run_id }}', cancel-in-progress: false }
+jobs:
+  area:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env:
+      BLENDER: blender-4.2.3-linux-x64
+      AREA: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Experiments/SaltlineGame/game
+            Experiments/SaltlineBake
+            Experiments/ProvingGround/world
+            .github
+      - name: Blender (cached)
+        uses: actions/cache@v4
+        with: { path: '~/blender', key: '${{ env.BLENDER }}' }
+      - name: Scans (cached)
+        uses: actions/cache@v4
+        with: { path: '~/assets', key: 'polyhaven-v1-${{ hashFiles(''Experiments/SaltlineBake/fetch_assets.py'') }}' }
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxkbcommon0 libsm6 libxrender1 libgl1 libegl1 >/dev/null
+          if [ ! -x ~/blender/blender ]; then
+            curl -sSL "https://download.blender.org/release/Blender4.2/${BLENDER}.tar.xz" | tar xJ -C ~ && mv ~/${BLENDER} ~/blender
+          fi
+          pip install -q mitsuba drjit pyoidn xatlas scipy pillow numpy 2>&1 | tail -2
+          python3 -c "import mitsuba, drjit, xatlas; print('mitsuba', mitsuba.__version__)"
+          nproc; free -g | head -2
+      - name: Stretch
+        run: |
+          read S0 S1 < Experiments/SaltlineBake/AREA || true
+          echo "S0=${S0:-5400}" >> $GITHUB_ENV; echo "S1=${S1:-6400}" >> $GITHUB_ENV
+      - name: Export the stretch
+        run: node Experiments/SaltlineBake/export_section.mjs $S0 $S1 ~/section
+      - name: Download scans
+        run: python3 Experiments/SaltlineBake/fetch_assets.py ~/assets
+      - name: Build the area in Blender (backdrop, colours, cards, palms) and export glTF
+        run: |
+          set -o pipefail
+          AREA_OUT=~/area ~/blender/blender -b --python Experiments/SaltlineBake/bake.py -- ~/section ~/assets ~/out 64 1024 2>&1 | tee ~/area.log | grep -E 'AREA|PART|Error|Traceback' | tail -n 120
+          ls -la ~/area | head; du -sh ~/area
+      - name: JSNOW import and tiles
+        run: |
+          cd Experiments/ProvingGround/world
+          python3 scene_bake.py import ~/area ~/aout 2>&1 | tail -5
+          python3 surface_bake.py tiles ~/aout 2>&1 | tail -5
+      - name: JSNOW surface light (64 rays)
+        run: |
+          cd Experiments/ProvingGround/world
+          python3 surface_bake.py light ~/aout --rays 64 2>&1 | tail -15
+      - name: JSNOW stream and checks
+        run: |
+          cd Experiments/ProvingGround/world
+          python3 surface_bake.py check ~/aout --views 4 --spp 32 2>&1 | tail -3 > ~/check.json || true
+          python3 surface_bake.py stream ~/aout saltline 2>&1 | tail -5
+          python3 surface_bake.py phone-check ~/aout saltline --views 4 --spp 16 --width 1280 --height 720 --fov 55 --ahead --backdrop ~/area/sky.json 2>&1 | tail -3 > ~/phone-check.json || true
+          cat ~/check.json ~/phone-check.json | cut -c1-600
+          du -sh ~/aout/saltline.stream
+      - name: Save previews to the branch
+        if: always()
+        run: |
+          D=Experiments/SaltlineBake/area-results/run${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}
+          mkdir -p $D
+          cp ~/area/sky.jpg ~/area/sky.json ~/area/area.json ~/area/export-timing.json $D/ 2>/dev/null || true
+          cp ~/aout/surface/view-*.png ~/aout/surface/phone-check.png ~/aout/surface/check.png $D/ 2>/dev/null || true
+          cp ~/check.json ~/phone-check.json $D/ 2>/dev/null || true
+          for f in $D/*.png; do [ -f "$f" ] && python3 -c "import sys;from PIL import Image;im=Image.open(sys.argv[1]).convert('RGB');im.save(sys.argv[1][:-4]+'.jpg',quality=90)" "$f" && rm "$f"; done
+          [ -f $D/sky.jpg ] && python3 -c "from PIL import Image;im=Image.open('$D/sky.jpg');im.thumbnail((3072,1536));im.save('$D/sky.jpg',quality=88)"
+          tail -n 200 ~/area.log > $D/area-log-tail.txt 2>/dev/null || true
+          grep -E 'AREA|Traceback|Error' ~/area.log | head -n 200 > $D/area-log-key.txt 2>/dev/null || true
+          git config user.name "saltline-bake"; git config user.email "saltline-bake@users.noreply.github.com"
+          git add $D && git commit -q -m "SALTLINE area results ${S0}-${S1} (run ${GITHUB_RUN_NUMBER})" || exit 0
+          for t in 1 2 3 4 5 6; do git pull -q --rebase origin saltline-bake && git push -q && break; sleep $((RANDOM % 20 + 5)); done
+      - name: Publish the stream folder (orphan branch saltline-stream)
+        run: |
+          set -e
+          S=~/aout/saltline.stream; [ -d $S ] || exit 0
+          W=~/streamrepo; rm -rf $W; mkdir -p $W; cd $W; git init -q; git checkout -q -b saltline-stream
+          mkdir -p saltline.stream; cp -r $S/. saltline.stream/
+          # GitHub refuses files over 100 MB: split any big one into 90 MB parts (joined again on the Mac)
+          find saltline.stream -type f -size +90M | while read f; do split -b 90m -d -a 3 "$f" "$f.part"; rm "$f"; echo "$f" >> SPLIT.txt; done
+          echo "run ${GITHUB_RUN_NUMBER} ${GITHUB_SHA} ${S0}-${S1}" > STREAM.txt; cp ~/area/sky.jpg ~/area/sky.json . 2>/dev/null || true
+          git add -A; git -c user.name=saltline-bake -c user.email=saltline-bake@users.noreply.github.com commit -q -m "saltline.stream ${S0}-${S1} run ${GITHUB_RUN_NUMBER}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" saltline-stream
+      - name: Keep the area and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'saltline-area-${{ github.run_number }}', path: "~/area.log\n~/area/area.json\n~/area/route.json\n~/area/sky.json", retention-days: 5 }

@@ -408,7 +408,7 @@ def read_metal_result(folder, views, base):
     return result
 
 
-def phone_check(out, game, views, spp, width=320, height=180, fov=60, ss=2, metal_frames=None):
+def phone_check(out, game, views, spp, width=320, height=180, fov=60, ss=2, metal_frames=None, ahead=False, backdrop=None):
     """Reads only OUT/GAME.stream (what Telegram holds), builds the phone's picture from it - tile triangles, the game's
     textures as sent (sRGB, repeat, bilinear), light atlas, probes unused - with the phone shader's formula, and compares
     it with a direct path trace. Catches anything lost between the bake and the phone: texture orientation, materials,
@@ -454,12 +454,17 @@ def phone_check(out, game, views, spp, width=320, height=180, fov=60, ss=2, meta
         q = img if img.ndim == 3 else img[..., None]
         return ((q[Y0, X0] * (1 - fx) + q[Y0, X1] * fx) * (1 - fy) + (q[Y1, X0] * (1 - fx) + q[Y1, X1] * fx) * fy)
     path = w['route']['path']; rng = np.random.default_rng(11); res = []; pics = []; sun = np.array(sf['sunTravels']); sirr = np.array(sf['sunIrradiance']); expo = sf['exposure']
+    sky = None
+    if backdrop:                      # the far world as a 360-degree picture (sky.json beside it): filled in where no surface is hit
+        bj = json.loads(Path(backdrop).read_text()); sky = np.asarray(Image.open(Path(backdrop).parent / bj['image']).convert('RGB'))
+        SH, SW = sky.shape[:2]; su, sv = bj['sunPixel']; saz = math.radians(bj['sunAzimuthDeg'])
     def tone(x):
         x = np.clip((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0, 1)
         return np.where(x <= 0.0031308, 12.92 * x, 1.055 * np.power(np.clip(x, 0.0031308, None), 1 / 2.4) - 0.055)
     for i in range(views):
-        p = path[int(rng.integers(len(path)))]; eye = np.array(p['origin']); yaw = math.radians(p['angles'][1] + rng.uniform(-60, 60))
-        f = np.array([np.cos(yaw), np.sin(yaw), 0]); r = np.array([np.sin(yaw), -np.cos(yaw), 0]); u = np.cross(r, f)
+        if ahead: p = path[int((i + 0.5) / views * (len(path) - 1))]; eye = np.array(p['origin']); yaw = math.radians(p['angles'][1]); f = np.array([np.cos(yaw), np.sin(yaw), -0.06]); f /= np.linalg.norm(f)
+        else: p = path[int(rng.integers(len(path)))]; eye = np.array(p['origin']); yaw = math.radians(p['angles'][1] + rng.uniform(-60, 60)); f = np.array([np.cos(yaw), np.sin(yaw), 0])
+        r = np.array([np.sin(yaw), -np.cos(yaw), 0]); u = np.cross(r, f)
         sensor = mi.load_dict({'type': 'perspective', 'fov': fov, 'fov_axis': 'y', 'far_clip': 1.0e6, 'to_world': mi.ScalarTransform4f().look_at(origin=eye.tolist(), target=(eye + f).tolist(), up=u.tolist()),
                                'film': {'type': 'hdrfilm', 'width': width, 'height': height, 'rfilter': {'type': 'box'}, 'pixel_format': 'rgba'},
                                'sampler': {'type': 'independent', 'sample_count': spp}})
@@ -488,6 +493,12 @@ def phone_check(out, game, views, spp, width=320, height=180, fov=60, ss=2, meta
             col[sel] = tone(alb / np.pi * (Lt[:, :3] + sirr * cosl * sun_reach(Lt[:, 3], coded)[:, None]) * expo); cut[np.nonzero(sel)[0][alpha < 0.5]] = True
         col = col.reshape(H2, W2, 3).reshape(height, ss, width, ss, 3).mean((1, 3)); keep = (hit & ~cut).reshape(H2, W2).reshape(height, ss, width, ss).all((1, 3))
         got = (np.clip(col, 0, 1) * 255 + 0.5).astype(int)
+        if sky is not None:           # the picture as the phone shows it: surfaces, and the backdrop wherever there is none
+            dd = dirs.reshape(H2, W2, 3).reshape(height, ss, width, ss, 3).mean((1, 3)); dd /= np.linalg.norm(dd, axis=-1, keepdims=True)
+            az = np.arctan2(dd[..., 1], dd[..., 0]); el = np.arcsin(np.clip(dd[..., 2], -1, 1))
+            uu = (su - (((az - saz + np.pi) % (2 * np.pi)) - np.pi) / (2 * np.pi) * SW) % SW; vv = np.clip(SH / 2 - el / np.pi * SH, 0, SH - 1)
+            view = got.copy(); view[~keep] = sky[vv.astype(int), uu.astype(int) % SW][~keep]
+            Image.fromarray(view.astype(np.uint8)).save(out/'surface'/f'view-{i:02d}.png')
         if observed is not None:
             got = read_metal_frame(metal_frames, observed['views'][i], i, eye, yaw, width, height, fov)
         got[~keep] = truth[~keep]
@@ -516,13 +527,15 @@ def main():
     ap.add_argument('cmd', choices=['tiles', 'light', 'check', 'stream', 'phone-check']); ap.add_argument('paths', nargs='+')
     ap.add_argument('--rays', type=int, default=64); ap.add_argument('--part', default='0/1'); ap.add_argument('--views', type=int, default=6); ap.add_argument('--spp', type=int, default=64)
     ap.add_argument('--light', choices=['split', 'split-half', 'rgba16f'], default='split', help='tile light format written by stream')
+    ap.add_argument('--width', type=int, default=320); ap.add_argument('--height', type=int, default=180); ap.add_argument('--fov', type=float, default=60)
+    ap.add_argument('--ahead', action='store_true', help='phone-check: look straight down the route (a driver\'s view)'); ap.add_argument('--backdrop', help='phone-check: sky.json of a 360-degree backdrop')
     ap.add_argument('--metal-frames', help='compare actual Mac Metal smoke frames instead of the software texture-sampling approximation')
     a = ap.parse_args(); out = a.paths[0]
     if a.cmd == 'tiles': tiles(out)
     elif a.cmd == 'light': light(out, a.rays, a.part)
     elif a.cmd == 'check': print(json.dumps(check(out, a.views, a.spp)))
     elif a.cmd == 'stream': stream(out, a.paths[1], a.light)
-    elif a.cmd == 'phone-check': print(json.dumps(phone_check(out, a.paths[1], a.views, a.spp, metal_frames=a.metal_frames)))
+    elif a.cmd == 'phone-check': print(json.dumps(phone_check(out, a.paths[1], a.views, a.spp, width=a.width, height=a.height, fov=a.fov, metal_frames=a.metal_frames, ahead=a.ahead, backdrop=a.backdrop)))
 
 
 if __name__ == '__main__':

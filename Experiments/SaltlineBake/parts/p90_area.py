@@ -1,0 +1,250 @@
+# SALTLINE bake part: runs inside bake.py's namespace. Only with AREA=1 (the JSNOW area export); otherwise it does nothing.
+# Turns the built stretch into what JSNOW's scene_bake.py / surface_bake.py take (Experiments/ProvingGround/world):
+#   AREA_OUT/area.gltf (+ .bin, textures)   metres, +Y up; every material a base-colour texture (alpha MASK for foliage cards)
+#   AREA_OUT/route.json, area.json          the drive line (right-hand lane) and the light / settings
+#   AREA_OUT/sky.jpg, sky.json              the far world as a 360-degree backdrop: sunset sky, clouds, sun, mountains, town, open sea
+# Near geometry stays real geometry with its own colours baked from the scanned materials; light is baked later by surface_bake.py.
+# The car is not exported: the engine draws it live.
+if os.environ.get('AREA') == '1':
+    import json as _json, bmesh, numpy as np
+    from mathutils import kdtree as _kd
+    AO = os.environ.get('AREA_OUT', os.path.join(OUT, 'area')); os.makedirs(os.path.join(AO, 'tex'), exist_ok=True)
+    TA = {}; _t0 = time.time()
+    def _tick(k):
+        TA[k] = round(time.time() - _t0, 1); print('AREA', k, TA[k], flush=True)
+
+    # ---------------------------------------------------------------- route (map axes), and a k-d tree for "how far from the road"
+    R = S['route']; kd = _kd.KDTree(len(R))
+    for i, r in enumerate(R): kd.insert((r[0], r[1], 0.0), i)
+    kd.balance()
+    def road_dist(x, y): return kd.find((x, y, 0.0))[2]
+    mid = R[len(R) // 2]
+
+    near = [terrain, road, rail] + [o for o in scn.objects if o.name.startswith(('pts_', 'post'))]
+    def set_render(objs, on):
+        for o in objs:
+            o.hide_render = not on
+
+    # ---------------------------------------------------------------- 1. the backdrop: a 360-degree render of everything far away
+    try:
+        cd = bpy.data.cameras.new('pano'); cd.type = 'PANO'
+        try: cd.panorama_type = 'EQUIRECTANGULAR'
+        except Exception: cd.cycles.panorama_type = 'EQUIRECTANGULAR'
+        cd.clip_start = 0.1; cd.clip_end = 90000
+        pc = bpy.data.objects.new('pano', cd); scn.collection.objects.link(pc)
+        pc.location = (mid[0], mid[1], mid[2] + 1.0); pc.rotation_euler = (math.pi / 2, 0, 0)        # level, facing +Y (north)
+        keep_cam = scn.camera; scn.camera = pc
+        hidden = [o for o in scn.objects if o.name.startswith(('pts_', 'post', 'trunk', 'fronds')) or o in (terrain, road, rail)] + list(car_objs)
+        set_render(hidden, False)
+        r_ = scn.render; old = (r_.resolution_x, r_.resolution_y, scn.cycles.samples)
+        r_.resolution_x, r_.resolution_y = 6144, 3072; scn.cycles.samples = int(os.environ.get('PANO_SPP', '48')); r_.resolution_percentage = 100
+        r_.image_settings.file_format = 'JPEG'; r_.image_settings.quality = 92; r_.filepath = os.path.join(AO, 'sky.jpg')
+        bpy.ops.render.render(write_still=True)
+        r_.resolution_x, r_.resolution_y, scn.cycles.samples = old; scn.camera = keep_cam; set_render(hidden, True)
+        # where the sun landed in the picture: the phone turns its look-ups by this, whatever the camera convention
+        im = bpy.data.images.load(os.path.join(AO, 'sky.jpg')); W_, H_ = im.size; px = np.array(im.pixels[:], np.float32).reshape(H_, W_, 4)
+        lum = px[..., 0] + px[..., 1] + px[..., 2]; lum[: H_ // 3] = 0; lum[H_ * 2 // 3:] = 0                  # search near the horizon only
+        yb, xb = np.unravel_index(np.argmax(lum), lum.shape)
+        _json.dump({'image': 'sky.jpg', 'size': [W_, H_], 'sunPixel': [int(xb), int(H_ - 1 - yb)],     # from the top-left
+                    'sunAzimuthDeg': math.degrees(math.atan2(sun_dir.y, sun_dir.x)), 'sunElevationDeg': math.degrees(math.asin(sun_dir.z)),
+                    'eye': [mid[0], mid[1], mid[2] + 1.0], 'convention': 'equirect, row 0 = straight up, u decreases as map azimuth (atan2 y, x) grows'},
+                   open(os.path.join(AO, 'sky.json'), 'w'), indent=1)
+    except Exception:
+        import traceback; traceback.print_exc()
+    _tick('backdrop')
+
+    # ---------------------------------------------------------------- 2. the far world goes: it lives in the backdrop now
+    for o in list(scn.objects):
+        if o in car_objs or o.name.startswith(('far_mountains', 'pts_town', 'pts_studs', 'Sphere', 'Plane', 'pano')) or o.type in ('LIGHT', 'CAMERA'):
+            bpy.data.objects.remove(o, do_unlink=True)
+    _tick('far removed')
+
+    # ---------------------------------------------------------------- 3. ground and road: split into chunks, each with its scanned colour baked to a texture
+    scn.cycles.samples = 4; scn.render.bake.use_pass_direct = False; scn.render.bake.use_pass_indirect = False; scn.render.bake.use_pass_color = True
+    scn.render.bake.margin = 6
+
+    def mesh_arrays(o):
+        me = o.data; me.calc_loop_triangles(); nt = len(me.loop_triangles)
+        tri_v = np.zeros(nt * 3, np.int32); me.loop_triangles.foreach_get('vertices', tri_v); tri_v = tri_v.reshape(-1, 3)
+        tri_l = np.zeros(nt * 3, np.int32); me.loop_triangles.foreach_get('loops', tri_l); tri_l = tri_l.reshape(-1, 3)
+        co = np.zeros(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', co); co = co.reshape(-1, 3)
+        M = np.array(o.matrix_world); co = co @ M[:3, :3].T + M[:3, 3]
+        uv = None
+        if me.uv_layers:
+            uv = np.zeros(len(me.loops) * 2, np.float32); me.uv_layers[0].data.foreach_get('uv', uv); uv = uv.reshape(-1, 2)
+        return co, tri_v, tri_l, uv
+
+    def make_chunk(name, co, tri_v, tri_l, uv, sel, bake_uv_fn, mat):
+        tv = tri_v[sel]; tl = tri_l[sel]; used, inv = np.unique(tv, return_inverse=True)
+        me = bpy.data.meshes.new(name); verts = co[used]
+        me.from_pydata(verts.tolist(), [], inv.reshape(-1, 3).tolist()); me.update()       # loops follow the face list, 3 per face
+        l0 = me.uv_layers.new(name='UVMap')
+        if uv is not None: l0.data.foreach_set('uv', uv[tl.ravel()].ravel())
+        lb = me.uv_layers.new(name='bake'); lb.data.foreach_set('uv', bake_uv_fn(verts[inv.ravel()], uv[tl.ravel()] if uv is not None else None).astype(np.float32).ravel())
+        me.uv_layers.active = lb; l0.active_render = True
+        for p in me.polygons: p.use_smooth = True
+        ob = bpy.data.objects.new(name, me); scn.collection.objects.link(ob); me.materials.append(mat); return ob
+
+    def bake_colour(ob, w, h, fname):
+        """The object's own material, colour only, into a w x h texture; then the object gets a plain textured material."""
+        im = bpy.data.images.new(fname, w, h); mat = ob.data.materials[0]; nt = mat.node_tree
+        tn = nt.nodes.new('ShaderNodeTexImage'); tn.image = im; nt.nodes.active = tn
+        for o in scn.objects: o.select_set(False)
+        ob.select_set(True); bpy.context.view_layer.objects.active = ob
+        bpy.ops.object.bake(type='DIFFUSE', pass_filter={'COLOR'}, use_clear=True, margin=6)
+        nt.nodes.remove(tn)
+        path = os.path.join(AO, 'tex', fname + '.jpg'); im.filepath_raw = path; im.file_format = 'JPEG'; im.save()
+        m2 = bpy.data.materials.new(fname); m2.use_nodes = True; b2 = m2.node_tree.nodes['Principled BSDF']
+        t2 = m2.node_tree.nodes.new('ShaderNodeTexImage'); t2.image = bpy.data.images.load(path)
+        m2.node_tree.links.new(t2.outputs['Color'], b2.inputs['Base Color']); b2.inputs['Roughness'].default_value = 0.9
+        ob.data.materials[0] = m2
+        ob.data.uv_layers.remove(ob.data.uv_layers['UVMap'])                 # the export carries the baked layout only
+        return path
+
+    chunks = []
+    try:
+        # only the object being baked is rendered: scene sync stays small
+        everything = list(scn.objects); set_render(everything, False)
+        # the ground: 64 m squares; 1024 px near the drive line, 512 px further out
+        co, tv, tl, uv = mesh_arrays(terrain); c = co[tv].mean(1); CS = 64.0
+        key = np.floor(c[:, :2] / CS).astype(np.int64); keys = np.unique(key, axis=0)
+        tmat = terrain.data.materials[0]
+        for kx, ky in keys:
+            sel = (key[:, 0] == kx) & (key[:, 1] == ky)
+            if sel.sum() < 2: continue
+            x0_, y0_ = kx * CS, ky * CS
+            fn = lambda P, U, x0_=x0_, y0_=y0_: np.stack([(P[:, 0] - x0_) / CS, (P[:, 1] - y0_) / CS], 1)
+            ob = make_chunk(f'ground_{kx}_{ky}', co, tv, tl, uv, sel, fn, tmat)
+            res = 1024 if road_dist(x0_ + CS / 2, y0_ + CS / 2) < 70 else 512
+            ob.hide_render = False; bake_colour(ob, res, res, f'ground_{kx}_{ky}'); ob.hide_render = True; chunks.append(ob)
+        bpy.data.objects.remove(terrain, do_unlink=True)
+        _tick('ground baked %d' % len(chunks))
+        # the road: 48 m pieces along it, laid out across x along (u = metres across -5.3..5.3, v = metres along)
+        co, tv, tl, uv = mesh_arrays(road); rmat = road.data.materials[0]; vmid = uv[tl].mean(1)[:, 1]; RS = 48.0
+        rk = np.floor(vmid / RS).astype(np.int64); n0 = len(chunks)
+        for k in np.unique(rk):
+            sel = rk == k; v0_ = k * RS
+            fn = lambda P, U, v0_=v0_: np.stack([(U[:, 0] + 5.3) / 10.6, (U[:, 1] - v0_) / RS], 1)
+            ob = make_chunk(f'road_{k}', co, tv, tl, uv, sel, fn, rmat)
+            ob.hide_render = False; bake_colour(ob, 256, 1152, f'road_{k}'); ob.hide_render = True; chunks.append(ob)
+        bpy.data.objects.remove(road, do_unlink=True)
+        _tick('road baked %d' % (len(chunks) - n0))
+        set_render(scn.objects, True)
+    except Exception:
+        import traceback; traceback.print_exc(); set_render(scn.objects, True)
+
+    # metal: rails and posts get a plain galvanised colour
+    for o in scn.objects:
+        if o.type == 'MESH' and (o == rail or o.name.startswith('post')):
+            m = bpy.data.materials.new('steel'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.42, 0.44, 0.45, 1)
+            o.data.materials.clear(); o.data.materials.append(m)
+
+    # ---------------------------------------------------------------- 4. plants and rocks: each scanned model becomes a pair of crossed cards
+    # A side picture of the model's own colours (no light: the bake adds it), with its outline as an alpha mask.
+    def bounds_of(coll):
+        lo = Vector((1e9, 1e9, 1e9)); hi = Vector((-1e9, -1e9, -1e9))
+        for o in coll.all_objects:
+            if o.type != 'MESH': continue
+            for b in o.bound_box:
+                w = o.matrix_world @ Vector(b); lo = Vector(map(min, lo, w)); hi = Vector(map(max, hi, w))
+        return lo, hi
+
+    def card_picture(model, coll):
+        lo, hi = bounds_of(coll); w = max(hi.x - lo.x, hi.y - lo.y, 0.05); h = max(hi.z - lo.z, 0.05)
+        holder = bpy.data.objects.new('card_holder', None); holder.instance_type = 'COLLECTION'; holder.instance_collection = coll
+        scn.collection.objects.link(holder); holder.location = (0, 0, -20000)
+        cdat = bpy.data.cameras.new('cardcam'); cdat.type = 'ORTHO'; cdat.ortho_scale = max(w, h) * 1.02; cdat.clip_end = 1000
+        cc = bpy.data.objects.new('cardcam', cdat); scn.collection.objects.link(cc)
+        cx, cz = (lo.x + hi.x) / 2, (lo.z + hi.z) / 2
+        cc.location = (cx, lo.y - 50, -20000 + cz); cc.rotation_euler = (math.pi / 2, 0, 0)
+        prev = scn.camera; scn.camera = cc; r_ = scn.render
+        side = 512 if h > 2 else 256; r_.resolution_x = side if w >= h else max(32, int(side * w / h)); r_.resolution_y = side if h >= w else max(32, int(side * h / w))
+        r_.film_transparent = True; scn.cycles.samples = 16
+        r_.image_settings.file_format = 'PNG'; r_.image_settings.color_mode = 'RGBA'
+        path = os.path.join(AO, 'tex', f'card_{model}.png'); r_.filepath = path
+        set_render(scn.objects, False); holder.hide_render = False
+        bpy.ops.render.render(write_still=True)
+        set_render(scn.objects, True); scn.camera = prev; r_.film_transparent = False
+        bpy.data.objects.remove(holder, do_unlink=True); bpy.data.objects.remove(cc, do_unlink=True)
+        return path, w, h, cx
+
+    try:
+        # the compositor writes the colour pass (albedo) with the render's alpha, instead of the lit picture
+        keep_nodes = scn.use_nodes; ct = scn.node_tree
+        saved = [(l.from_socket, l.to_socket) for l in ct.links]
+        bpy.context.view_layer.use_pass_diffuse_color = True
+        ct.links.clear(); rl = next(n for n in ct.nodes if n.bl_idname == 'CompositorNodeRLayers'); comp = next(n for n in ct.nodes if n.bl_idname == 'CompositorNodeComposite')
+        sa = ct.nodes.new('CompositorNodeSetAlpha'); sa.mode = 'REPLACE_ALPHA'
+        ct.links.new(rl.outputs['DiffCol'], sa.inputs['Image']); ct.links.new(rl.outputs['Alpha'], sa.inputs['Alpha']); ct.links.new(sa.outputs['Image'], comp.inputs['Image'])
+        scn.view_settings.view_transform = 'Standard'; scn.view_settings.look = 'None'; scn.view_settings.exposure = 0.0
+        by = {}
+        for it in S['items']:
+            if it['m'] not in protos: continue
+            d = road_dist(it['x'], it['y'])
+            if it['m'].startswith(('island_tree', 'fir_tree')) and d > 120: continue           # the backdrop carries the far forest
+            by.setdefault(it['m'], []).append(it)
+        rng_ = __import__('random').Random(5)
+        for model, items in by.items():
+            path, w, h, cx = card_picture(model, protos[model])
+            n = len(items); P = np.zeros((n * 8, 3), np.float32); UV = np.zeros((n * 8, 2), np.float32); F = []
+            for k, it in enumerate(items):
+                s = it['s']; rz = it['r']; cr, sr = math.cos(rz), math.sin(rz); hw = w * s / 2; hh = h * s
+                for q, (ax, ay) in enumerate(((cr, sr), (-sr, cr))):               # two vertical quads, crossed
+                    b = k * 8 + q * 4
+                    for j, (u, v) in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))):
+                        o_ = (u - 0.5) * 2 * hw + cx * s * (1 if q == 0 else 0)
+                        P[b + j] = (it['x'] + ax * o_, it['y'] + ay * o_, it['z'] + v * hh); UV[b + j] = (u, v)
+                    F += [(b, b + 1, b + 2), (b, b + 2, b + 3)]
+            me = bpy.data.meshes.new('card_' + model); me.from_pydata(P.tolist(), [], F)
+            ul = me.uv_layers.new(name='UVMap'); ul.data.foreach_set('uv', UV[np.array(F).ravel()].ravel())
+            m = bpy.data.materials.new('card_' + model); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
+            ti = nt.nodes.new('ShaderNodeTexImage'); ti.image = bpy.data.images.load(path)
+            nt.links.new(ti.outputs['Color'], b.inputs['Base Color']); nt.links.new(ti.outputs['Alpha'], b.inputs['Alpha'])
+            me.materials.append(m); ob = bpy.data.objects.new('card_' + model, me); scn.collection.objects.link(ob)
+            print('AREA cards', model, n, 'size', round(w, 2), round(h, 2), flush=True)
+        for o in [o for o in scn.objects if o.name.startswith('pts_') and o.name != 'pts_palms']:
+            bpy.data.objects.remove(o, do_unlink=True)
+        ct.links.clear()
+        for a_, b_ in saved: ct.links.new(a_, b_)
+        scn.view_settings.view_transform = 'AgX'
+    except Exception:
+        import traceback; traceback.print_exc()
+    _tick('cards')
+
+    # ---------------------------------------------------------------- 5. palms become real meshes (their leaflets are geometry already)
+    try:
+        pp = scn.objects.get('pts_palms')
+        if pp:
+            for o in scn.objects: o.select_set(False)
+            pp.select_set(True); bpy.context.view_layer.objects.active = pp; bpy.ops.object.convert(target='MESH')
+    except Exception:
+        import traceback; traceback.print_exc()
+    # the sea: a plane over the area only (beyond it, the backdrop's sea)
+    try:
+        for o in [o for o in scn.objects if o.name.startswith('Plane')]: bpy.data.objects.remove(o, do_unlink=True)
+        bx = S['box']; bpy.ops.mesh.primitive_plane_add(size=1, location=((bx[0] + bx[2]) / 2, (bx[1] + bx[3]) / 2, -0.05))
+        sp = bpy.context.active_object; sp.name = 'sea_water'; sp.scale = (bx[2] - bx[0] + 600, bx[3] - bx[1] + 600, 1)
+        sm_ = bpy.data.materials.new('sea_water'); sm_.use_nodes = True; sm_.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.03, 0.07, 0.09, 1)
+        sp.data.materials.append(sm_)
+    except Exception:
+        import traceback; traceback.print_exc()
+    _tick('palms, sea')
+
+    # ---------------------------------------------------------------- 6. export, route, settings
+    for o in scn.objects: o.select_set(False)
+    bpy.ops.export_scene.gltf(filepath=os.path.join(AO, 'area.gltf'), export_format='GLTF_SEPARATE', export_texture_dir='tex',
+                              export_apply=True, export_materials='EXPORT', export_image_format='AUTO', export_cameras=False, export_lights=False, export_yup=True)
+    g = _json.load(open(os.path.join(AO, 'area.gltf')))
+    for m in g.get('materials', []):
+        nm = m.get('name', '')
+        if nm.startswith('card_') or 'leaf' in nm or 'frond' in nm: m['alphaMode'] = 'MASK'; m['alphaCutoff'] = 0.5; m['doubleSided'] = True
+    _json.dump(g, open(os.path.join(AO, 'area.gltf'), 'w'))
+    pts = [{'pos': [r[0], r[2], -r[1]], 'yaw': math.degrees(r[3]), 'mode': 'ride', 'speed': 25.0} for r in R]
+    _json.dump({'points': pts}, open(os.path.join(AO, 'route.json'), 'w'))
+    sd = -sun_dir
+    _json.dump({'name': 'SALTLINE coast, %d-%d m' % (S['S0'], S['S1']), 'sun': [sd.x, sd.y, sd.z], 'sunIrradiance': [4.6, 2.9, 1.55], 'sky': [0.34, 0.37, 0.48],
+                'exposure': 1.6, 'foliage': ['card_', 'leaf', 'frond'], 'water': ['sea_water'], 'glow': [], 'tileM': 48, 'texelCm': 25, 'textureMax': 1024},
+               open(os.path.join(AO, 'area.json'), 'w'), indent=1)
+    _json.dump(TA, open(os.path.join(AO, 'export-timing.json'), 'w'), indent=1)
+    _tick('exported')
+    sys.exit(0)

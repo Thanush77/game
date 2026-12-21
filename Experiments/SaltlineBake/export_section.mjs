@@ -9,7 +9,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const W = await import(path.join(here, '../SaltlineGame/game/world.js'));
 
 const [s0a, s1a, out] = process.argv.slice(2);
-const S0 = +s0a, S1 = +s1a, MARGIN = 80, HALF = 150, STEP = 1.0;
+const S0 = +s0a, S1 = +s1a, MARGIN = 80, HALF = 150, STEP = process.env.AREA === '1' ? 2.0 : 1.0;
 fs.mkdirSync(out, { recursive: true });
 const road = W.buildRoad(), grids = W.buildGrids(road);
 const a = Math.max(0, S0 - MARGIN), b = Math.min(road.n - 1, S1 + MARGIN);
@@ -96,15 +96,18 @@ const carYaw = Math.atan2(road.ty[ki], road.tx[ki]);
 const cam = { pos: at(ci, 1.9), look: (() => { const p = at(li, 0.95); return [p[0] - road.ty[li] * 1.6, p[1] + road.tx[li] * 1.6, p[2]]; })() };   // a touch left, toward the sun over the sea
 const car = { pos: at(ki, 0.0), yaw: carYaw };
 // a thick grass carpet where the camera looks: the first 160 m ahead, from the road edge out to 45 m
-for (let i = ci - 4; i < Math.min(b, ci + 160); i++) for (const side of [1, -1]) {
+const AREA = process.env.AREA === '1';      // the playable area for JSNOW: an even carpet along the whole stretch, not just in front of the hero camera
+for (let i = AREA ? a : ci - 4; i < (AREA ? b : Math.min(b, ci + 160)); i++) for (const side of [1, -1]) {
   const lx = -road.ty[i] * side, ly = road.tx[i] * side;
-  for (let k = 0; k < 24; k++) {
+  for (let k = 0; k < (AREA ? 10 : 24); k++) {
     const o = 5.9 + rng() ** 1.8 * 45, x = road.x[i] + lx * o + (rng() - 0.5) * 1.2, y = road.y[i] + ly * o + (rng() - 0.5) * 1.2;
     if (W.coastDist(x, y) < 3) continue;
     add(rng() < 0.85 ? 'grass_medium_02' : (rng() < 0.5 ? 'grass_medium_01' : 'fern_02'), x, y, 1.0 + rng() * 1.5);
   }
 }
 fs.writeFileSync(path.join(out, 'section.json'), JSON.stringify({ S0, S1, box: [x0, y0, x1, y1], grid: [nx, ny], posts, studs, items, palms, cam, car,
-  sun: { elev: 3.0, azim: 338 } }));
+  sun: { elev: 3.0, azim: 338 },
+  // the drive line for the engine: right-hand lane, every 5 m, eye 1.2 m up, heading in radians (map axes)
+  route: (() => { const r = []; for (let i = a; i <= b; i += 5) { const p = at(i, 1.2); r.push([+p[0].toFixed(2), +p[1].toFixed(2), +p[2].toFixed(2), +Math.atan2(road.ty[i], road.tx[i]).toFixed(4)]); } return r; })() }));
 const counts = {}; for (const it of items) counts[it.m] = (counts[it.m] || 0) + 1;
 console.log('section', S0, S1, 'terrain', nx, 'x', ny, 'scatter', JSON.stringify(counts));
