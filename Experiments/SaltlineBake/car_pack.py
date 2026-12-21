@@ -73,18 +73,40 @@ def main(src, out):
 
     # glTF (x left, y up, z forward: the car faces +Z) -> car space (x forward, y left, z up)
     def tocar(a): return np.stack([a[:, 2], a[:, 0], a[:, 1]], 1)
-    V = []; I = []; parts = []; base = 0; first = 0
-    for mi, items in sorted(groups.items()):
-        cnt = 0
+    # the wheels are their own parts, so the phone can spin them with the speed and turn the front ones with the steering;
+    # brake calipers stay with their wheel's steering but do not spin
+    WHEEL = ('tire', 'tyre', 'rim', 'disc', 'wheel', 'brake', 'hub', 'lug')
+    wheelish = {mi for mi in groups if any(k in mats[mi]['name'].lower() for k in WHEEL) and 'light' not in mats[mi]['name'].lower()}
+    allV = np.concatenate([tocar(W) for items in groups.values() for W, N, UV, F in items])
+    lo0 = allV.min(0); hi0 = allV.max(0); shift = np.array([(lo0[0] + hi0[0]) / 2, (lo0[1] + hi0[1]) / 2, lo0[2]])
+    chunks = {}                                          # (material, wheel or -1) -> list of (V, F)
+    for mi, items in groups.items():
         for W, N, UV, F in items:
-            V.append(np.concatenate([tocar(W), tocar(N), UV], 1).astype(np.float32)); I.append((F + base).astype(np.uint32)); base += len(W); cnt += F.size
-        parts.append({'first': first, 'count': cnt, 'material': mi}); first += cnt
+            P = tocar(W) - shift; Vx = np.concatenate([P, tocar(N), UV], 1).astype(np.float32)
+            if mi in wheelish:
+                c = P[F].mean(1); wk = (c[:, 0] < 0).astype(int) * 2 + (c[:, 1] < 0).astype(int)     # 0 front-left, 1 front-right, 2 rear-left, 3 rear-right
+                for w in range(4):
+                    sel = F[wk == w]
+                    if len(sel): chunks.setdefault((mi, w), []).append((Vx, sel))
+            else: chunks.setdefault((mi, -1), []).append((Vx, F))
+    wheels = []
+    for w in range(4):                                    # each wheel's centre: the middle of its tyre (or of all its parts)
+        pts = [Vx[sel.ravel(), :3] for (mi, ww), lst in chunks.items() if ww == w and any(k in mats[mi]['name'].lower() for k in ('tire', 'tyre')) for Vx, sel in lst]
+        if not pts: pts = [Vx[sel.ravel(), :3] for (mi, ww), lst in chunks.items() if ww == w for Vx, sel in lst]
+        if pts: q = np.concatenate(pts); a = q.min(0); b = q.max(0); wheels.append({'centre': ((a + b) / 2).round(4).tolist(), 'radius': round(float(max(b[0] - a[0], b[2] - a[2]) / 2), 4)})
+        else: wheels.append({'centre': [0, 0, 0.34], 'radius': 0.34})
+    V = []; I = []; parts = []; base = 0; first = 0
+    for (mi, w), lst in sorted(chunks.items()):
+        cnt = 0
+        for Vx, F in lst:
+            used, inv = np.unique(F.ravel(), return_inverse=True)
+            V.append(Vx[used]); I.append((inv + base).astype(np.uint32)); base += len(used); cnt += F.size
+        parts.append({'first': first, 'count': cnt, 'material': mi, 'wheel': w, 'spin': bool(w >= 0 and 'brake' not in mats[mi]['name'].lower())}); first += cnt
     V = np.concatenate(V); I = np.concatenate(I).ravel()
     lo = V[:, :3].min(0); hi = V[:, :3].max(0)
-    V[:, 0] -= (lo[0] + hi[0]) / 2; V[:, 1] -= (lo[1] + hi[1]) / 2; V[:, 2] -= lo[2]          # centred, standing on the ground
-    lo = V[:, :3].min(0); hi = V[:, :3].max(0)
     (out / 'car.bin').write_bytes(V.tobytes() + I.astype(np.uint32).tobytes())
-    (out / 'car.json').write_text(json.dumps({'vertexCount': int(len(V)), 'indexCount': int(len(I)), 'bounds': [lo.tolist(), hi.tolist()], 'parts': parts, 'materials': mats}, indent=1))
+    (out / 'car.json').write_text(json.dumps({'vertexCount': int(len(V)), 'indexCount': int(len(I)), 'bounds': [lo.tolist(), hi.tolist()], 'wheels': wheels, 'parts': parts, 'materials': mats}, indent=1))
+    print('wheels', wheels)
     print(f'car: {len(V)} vertices, {len(I) // 3} triangles, {len(mats)} materials, size {np.round(hi - lo, 2).tolist()} m (forward, left, up)')
     for m in mats: print('  ', m['kind'], m['name'], m['texture'] or '')
 

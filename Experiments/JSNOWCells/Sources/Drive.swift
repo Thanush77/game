@@ -88,14 +88,17 @@ final class DriveCar {
         let slip: Float = abs(atan2(v, max(abs(u), 1))) * 4; let spinUp: Float = max(0, abs(rearX) / max(fyrBase, 1) - 0.9) * 2; slide = min(1, slip + spinUp)
         let c: Float = cos(yaw), s: Float = sin(yaw); let vx: Float = c * u - s * v, vy: Float = s * u + c * v
         pos += SIMD2<Float>(vx, vy) * dt; yaw += r * dt
-        spin += u / 0.34 * dt
+        spin += u / 0.384 * dt; if spin > 1000 || spin < -1000 { spin = spin.truncatingRemainder(dividingBy: 2 * .pi) }
     }
 }
 
 /// The live car on screen: its own mesh (car_pack.py), shaded with the level's sun and sky and the backdrop's reflections,
 /// a soft shadow under it, and the backdrop itself behind the level.
 final class DriveRenderer {
-    struct Part { let first: Int; let count: Int; let material: Int }
+    struct Part { let first: Int; let count: Int; let material: Int; var wheel: Int = -1; var spin: Bool = false }
+    /// Wheel centres (car space, metres): front-left, front-right, rear-left, rear-right.
+    private(set) var wheelCentres: [SIMD3<Float>] = [SIMD3(1.25, 0.98, 0.38), SIMD3(1.25, -0.98, 0.38), SIMD3(-1.55, 0.98, 0.38), SIMD3(-1.55, -0.98, 0.38)]
+    private(set) var wheelRadius: Float = 0.38
     struct Mat { var base: SIMD4<Float>; var emit: SIMD4<Float>; var params: SIMD4<Float> }     // params: metal, rough, kind, has texture
     struct CU { var vp: simd_float4x4; var model: simd_float4x4; var eye: SIMD4<Float>; var sun: SIMD4<Float>; var sunIrr: SIMD4<Float>; var sky: SIMD4<Float>; var skyMap: SIMD4<Float>; var fog: SIMD4<Float> }
     struct SkyU { var inv: simd_float4x4; var eye: SIMD4<Float>; var skyMap: SIMD4<Float> }
@@ -172,11 +175,13 @@ final class DriveRenderer {
     }
     """
     let device: MTLDevice; private let library: MTLLibrary
-    private var vertices: MTLBuffer?; private var indices: MTLBuffer?; private var parts: [Part] = []; private var mats: [Mat] = []; private var textures: [Int: MTLTexture] = [:]
+    private var vertices: MTLBuffer?; private var indices: MTLBuffer?; private var parts: [Part] = []; private var mats: [Mat] = []; private var brakeMats: Set<Int> = []; private var textures: [Int: MTLTexture] = [:]
     private(set) var sky: MTLTexture?; private(set) var skyMap = SIMD4<Float>(0, 0, 0, 0)
     private var pipes: [String: MTLRenderPipelineState] = [:]
     private let depthOn: MTLDepthStencilState, depthTest: MTLDepthStencilState, sampler: MTLSamplerState, white: MTLTexture
     private(set) var carTriangles = 0; private(set) var hasCar = false
+    /// 0 to 1: how hard the brake is pressed; the brake lights flare with it.
+    var brakeGlow: Float = 0
     var carLength: Float = 4.4, carWidth: Float = 2.0
 
     init(device: MTLDevice, folder: URL) throws {
@@ -207,7 +212,13 @@ final class DriveRenderer {
             if nv > 0, ni > 0, bin.count == nv * 32 + ni * 4 {
                 vertices = bin.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!, length: nv * 32, options: []) }
                 indices = bin.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!.advanced(by: nv * 32), length: ni * 4, options: []) }
-                parts = (j["parts"] as? [[String: Any]] ?? []).map { Part(first: ($0["first"] as? NSNumber)?.intValue ?? 0, count: ($0["count"] as? NSNumber)?.intValue ?? 0, material: ($0["material"] as? NSNumber)?.intValue ?? 0) }
+                parts = (j["parts"] as? [[String: Any]] ?? []).map { Part(first: ($0["first"] as? NSNumber)?.intValue ?? 0, count: ($0["count"] as? NSNumber)?.intValue ?? 0, material: ($0["material"] as? NSNumber)?.intValue ?? 0,
+                                                                          wheel: ($0["wheel"] as? NSNumber)?.intValue ?? -1, spin: ($0["spin"] as? Bool) ?? false) }
+                if let ws = j["wheels"] as? [[String: Any]], ws.count == 4 {
+                    var cs: [SIMD3<Float>] = []
+                    for w in ws { let c = (w["centre"] as? [NSNumber] ?? []).map { $0.floatValue }; if c.count == 3 { cs.append(SIMD3(c[0], c[1], c[2])) } }
+                    if cs.count == 4 { wheelCentres = cs }; wheelRadius = (ws[0]["radius"] as? NSNumber)?.floatValue ?? wheelRadius
+                }
                 for (k, mj) in (j["materials"] as? [[String: Any]] ?? []).enumerated() {
                     let base = (mj["base"] as? [NSNumber] ?? []).map { $0.floatValue }, emit = (mj["emit"] as? [NSNumber] ?? []).map { $0.floatValue }
                     let kindName = mj["kind"] as? String ?? "plain"
@@ -216,9 +227,13 @@ final class DriveRenderer {
                     if let tn = mj["texture"] as? String, let t = try? loader.newTexture(URL: folder.appendingPathComponent("car/" + tn), options: [.SRGB: true, .generateMipmaps: true, .textureStorageMode: NSNumber(value: MTLStorageMode.private.rawValue)]) { textures[k] = t; hasTex = 1 }
                     var rough = (mj["rough"] as? NSNumber)?.floatValue ?? 0.5
                     if kind == 4 { rough = max(rough, 0.82) }
-                    mats.append(Mat(base: SIMD4(base.count > 0 ? base[0] : 0.5, base.count > 1 ? base[1] : 0.5, base.count > 2 ? base[2] : 0.5, 1),
+                    var bc = SIMD3<Float>(base.count > 0 ? base[0] : 0.5, base.count > 1 ? base[1] : 0.5, base.count > 2 ? base[2] : 0.5)
+                    var metal = (mj["metal"] as? NSNumber)?.floatValue ?? 0
+                    if kind == 1 { bc = SIMD3(0.006, 0.006, 0.007); metal = 0; rough = 0.35 }       // SALTLINE GT3: deep black under the clear coat, not chrome
+                    if kind == 3, ((mj["name"] as? String) ?? "").lowercased().contains("brake") { brakeMats.insert(k) }
+                    mats.append(Mat(base: SIMD4(bc, 1),
                                     emit: SIMD4(emit.count > 0 ? emit[0] : 0, emit.count > 1 ? emit[1] : 0, emit.count > 2 ? emit[2] : 0, 0),
-                                    params: SIMD4((mj["metal"] as? NSNumber)?.floatValue ?? 0, rough, kind, hasTex)))
+                                    params: SIMD4(metal, rough, kind, hasTex)))
                 }
                 if let bnd = j["bounds"] as? [[NSNumber]], bnd.count == 2, bnd[0].count == 3, bnd[1].count == 3 {
                     carLength = bnd[1][0].floatValue - bnd[0][0].floatValue; carWidth = min(2.1, bnd[1][1].floatValue - bnd[0][1].floatValue)
@@ -257,7 +272,7 @@ final class DriveRenderer {
     }
 
     /// The car's soft shadow on the road, then the car.
-    func encodeCar(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, model: simd_float4x4, eye: SIMD3<Float>, ground: SIMD3<Float>, yaw: Float,
+    func encodeCar(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, model: simd_float4x4, chassis: simd_float4x4, steer: Float, spin: Float, eye: SIMD3<Float>, ground: SIMD3<Float>, yaw: Float,
                    sunTravels: SIMD3<Float>, sunIrradiance: SIMD3<Float>, sunReach: Float, sky: SIMD3<Float>, exposure: Float, fog: SIMD4<Float>, format: MTLPixelFormat) {
         if let sp = try? pipe("shadow", format, blend: true) {
             let shift = SIMD2(sunTravels.x, sunTravels.y) / max(-sunTravels.z, 0.25) * 0.25 * inchesPerMetre        // a little away from the sun
@@ -271,8 +286,25 @@ final class DriveRenderer {
         enc.setRenderPipelineState(cp); enc.setDepthStencilState(depthOn); enc.setCullMode(.none)
         enc.setVertexBuffer(vb, offset: 0, index: 0); enc.setVertexBytes(&u, length: MemoryLayout<CU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<CU>.stride, index: 1)
         enc.setFragmentTexture(self.sky ?? white, index: 1); enc.setFragmentSamplerState(sampler, index: 0)
+        // each wheel turns about its own centre: the front ones by the steering, the rolling parts by the distance driven
+        func wheelModel(_ w: Int, _ rolls: Bool) -> simd_float4x4 {
+            let c = wheelCentres[w]; let a: Float = w < 2 ? steer : 0; let r: Float = rolls ? spin : 0
+            let ca = cos(a), sa = sin(a), cr = cos(r), sr = sin(r)
+            let turn = simd_float4x4(rows: [SIMD4<Float>(ca, -sa, 0, 0), SIMD4<Float>(sa, ca, 0, 0), SIMD4<Float>(0, 0, 1, 0), SIMD4<Float>(0, 0, 0, 1)])
+            let roll = simd_float4x4(rows: [SIMD4<Float>(cr, 0, sr, 0), SIMD4<Float>(0, 1, 0, 0), SIMD4<Float>(-sr, 0, cr, 0), SIMD4<Float>(0, 0, 0, 1)])
+            let to = simd_float4x4(rows: [SIMD4<Float>(1, 0, 0, c.x), SIMD4<Float>(0, 1, 0, c.y), SIMD4<Float>(0, 0, 1, c.z), SIMD4<Float>(0, 0, 0, 1)])
+            let back = simd_float4x4(rows: [SIMD4<Float>(1, 0, 0, -c.x), SIMD4<Float>(0, 1, 0, -c.y), SIMD4<Float>(0, 0, 1, -c.z), SIMD4<Float>(0, 0, 0, 1)])
+            return chassis * to * turn * roll * back
+        }
+        var current = -2; var currentSpin = false
         for p in parts where p.count > 0 && p.material < mats.count {
+            if p.wheel != current || p.spin != currentSpin {
+                current = p.wheel; currentSpin = p.spin
+                u.model = p.wheel >= 0 && p.wheel < 4 ? wheelModel(p.wheel, p.spin) : model
+                enc.setVertexBytes(&u, length: MemoryLayout<CU>.stride, index: 1)
+            }
             var m = mats[p.material]
+            if brakeMats.contains(p.material) { m.emit *= 1 + 4 * brakeGlow }
             enc.setFragmentBytes(&m, length: MemoryLayout<Mat>.stride, index: 2); enc.setFragmentTexture(textures[p.material] ?? white, index: 0)
             enc.drawIndexedPrimitives(type: .triangle, indexCount: p.count, indexType: .uint32, indexBuffer: ib, indexBufferOffset: p.first * 4)
         }
@@ -282,9 +314,15 @@ final class DriveRenderer {
 /// Driving: the car on the level's route, the chase camera with free look, the input.
 final class DriveMode {
     let route: DriveRoute; let car = DriveCar(); let renderer: DriveRenderer; let auto: Bool
-    var steerIn: Float = 0, gas = false, brakePedal = false
+    var steerIn: Float = 0, gas = false, brakePedal = false, leftHeld = false, rightHeld = false
+    private var arrow: Float = 0                                  // the arrows' steering, eased in like a wheel turned by hand
+    /// Self-driving test: what each part of the picture costs the GPU (a different part left out every 8 s; probeSummary holds the means).
+    weak var probing: SurfaceWorld?
+    private(set) var probe = 0; var probeSums: [Int: (ms: Double, n: Int)] = [:]
+    static let probeNames = ["everything", "no plants", "no car", "plants within 120 m", "no backdrop", "no plants beyond 60 m"]
     var lookYaw: Float = 0, lookPitch: Float = 0, lookIdle: Float = 10, looking = false
     private(set) var routeIndex = 0
+    private var bodyPitch: Float = 0, bodyPitchV: Float = 0, bodyRoll: Float = 0, bodyRollV: Float = 0, heave: Float = 0, heaveV: Float = 0, lastGround: Float = 0
     private var camHd: Float = 0, camPos = SIMD3<Float>(0, 0, 0), camLook = SIMD3<Float>(0, 0, 0), camT: Float = 0, kick: Float = 0, started = false
     var fov: Float = 52
     var lapStart = CACurrentMediaTime()
@@ -316,7 +354,11 @@ final class DriveMode {
 
     /// One frame: input, physics (4 sub-steps), the road's edges, the ground, the camera.
     func advance(dt: Float, surface: SurfaceWorld?, camera: inout ViewCamera, pad: GCExtendedGamepad?) {
-        var steer = steerIn, th: Float = gas ? 1 : 0, br: Float = brakePedal ? 1 : 0
+        let arrowWant: Float = (leftHeld ? 1 : 0) - (rightHeld ? 1 : 0)
+        arrow += max(-dt * 3.2, min(dt * 3.2, arrowWant - arrow))      // full lock in about a third of a second, back to straight as fast
+        var steer = max(-1, min(1, steerIn + arrow)), th: Float = gas ? 1 : 0, br: Float = brakePedal ? 1 : 0
+        if auto { let t = CACurrentMediaTime() - lapStart; probe = t < 10 ? 0 : (Int((t - 10) / 8) % DriveMode.probeNames.count)
+            if let s = probing { s.skipFoliage = probe == 1; s.foliageReach = probe == 3 ? 120 * inchesPerMetre : probe == 5 ? 60 * inchesPerMetre : .infinity } }
         if shotCount < shotTimes.count, !wantShot, CACurrentMediaTime() - lapStart > shotTimes[shotCount] { wantShot = true }
         if let p = pad {
             let x = p.leftThumbstick.xAxis.value; if abs(x) > 0.08 { steer = -x }
@@ -361,7 +403,14 @@ final class DriveMode {
             if let z = zc { car.z += (z - car.z) * min(1, dt * 25) } else { car.z += (c.z - 1.2 - car.z) * min(1, dt * 5) }
             if let a = zf, let b = zb { car.pitch += (atan2(a - b, 2.7) - car.pitch) * min(1, dt * 12) }
         } else { car.z += (c.z - 1.2 - car.z) * min(1, dt * 5) }
-        car.roll += (max(-0.05, min(0.05, -car.ay * 0.006)) - car.roll) * min(1, dt * 6)
+        // the body on its springs: it dives under braking, squats under power, leans out of corners, and bounces over bumps
+        let wantPitch: Float = max(-0.05, min(0.05, car.ax * 0.0042)), wantRoll: Float = max(-0.06, min(0.06, car.ay * 0.0055))
+        let bump: Float = (car.z - lastGround) / max(dt, 0.001); lastGround = car.z
+        bodyPitchV += (95 * (wantPitch - bodyPitch) - 11 * bodyPitchV) * dt; bodyPitch += bodyPitchV * dt
+        bodyRollV += (80 * (wantRoll - bodyRoll) - 10 * bodyRollV) * dt; bodyRoll += bodyRollV * dt
+        heaveV += (-140 * heave - 13 * heaveV - max(-3, min(3, bump)) * 4) * dt; heave = max(-0.05, min(0.05, heave + heaveV * dt))
+        car.roll = bodyRoll
+        renderer.brakeGlow += ((car.brake > 0.05 && car.u > 0.5 ? 1 : 0) - renderer.brakeGlow) * min(1, dt * 18)
         // the chase camera: hung on a spring behind the car, led by where the car is going; swipes swing it round the car
         let sp = simd_length(SIMD2(car.u, car.v)); var hd = car.yaw
         if sp > 4 { var dv = atan2(car.v, car.u); dv = atan2(sin(dv), cos(dv)); hd = car.yaw + dv * 0.5 }
@@ -390,10 +439,13 @@ final class DriveMode {
         fov = 50 + sp * 0.11 + kick * 3
     }
 
-    /// The car's place on screen: metres to the level's inches, the body's pitch and roll.
-    var model: simd_float4x4 {
-        let p = SIMD3(car.pos.x, car.pos.y, car.z) * inchesPerMetre
-        let cz = cos(car.yaw), sz = sin(car.yaw), cpt = cos(-car.pitch), spt = sin(-car.pitch), cr = cos(car.roll), sr = sin(car.roll)
+    /// The chassis: on the road, following its slope (the wheels are drawn with it).
+    var chassis: simd_float4x4 { place(pitch: car.pitch, roll: 0, lift: 0) }
+    /// The body: the chassis plus the springs' pitch, roll and heave.
+    var model: simd_float4x4 { place(pitch: car.pitch + bodyPitch, roll: bodyRoll, lift: heave) }
+    private func place(pitch: Float, roll: Float, lift: Float) -> simd_float4x4 {
+        let p = SIMD3(car.pos.x, car.pos.y, car.z + lift) * inchesPerMetre
+        let cz = cos(car.yaw), sz = sin(car.yaw), cpt = cos(-pitch), spt = sin(-pitch), cr = cos(roll), sr = sin(roll)
         let rz = simd_float3x3(rows: [SIMD3<Float>(cz, -sz, 0), SIMD3<Float>(sz, cz, 0), SIMD3<Float>(0, 0, 1)])
         let ry = simd_float3x3(rows: [SIMD3<Float>(cpt, 0, spt), SIMD3<Float>(0, 1, 0), SIMD3<Float>(-spt, 0, cpt)])
         let rx = simd_float3x3(rows: [SIMD3<Float>(1, 0, 0), SIMD3<Float>(0, cr, -sr), SIMD3<Float>(0, sr, cr)])

@@ -27,7 +27,8 @@ if [[ -d Data && ! -f Data/.saltline ]]; then mv Data Data-before-saltline-$(dat
 rm -rf Data; mkdir -p Data/games Data/brutal.stream; touch Data/.saltline        # brutal.stream: the Xcode project copies that folder by name (left empty)
 KEEP=$(ls -d Data-before-saltline-* 2>/dev/null | head -1)
 if [[ -n $KEEP && -f $KEEP/TelegramConfig.plist ]]; then cp $KEEP/TelegramConfig.plist Data/; else print -r -- '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict/></plist>' > Data/TelegramConfig.plist; fi
-[[ $NOLEVEL == 1 ]] || cp -R $STREAM Data/games/saltline.stream
+# The level is not built into the app: it is copied into the app's own storage on the phone after installing (Documents/games),
+# so the Mac holds it once and a new level needs no new build.
 print -r -- "$ARGS" > Data/launch-args.txt
 python3 $HERE/assemble_sources.py
 echo "building"
@@ -48,6 +49,13 @@ codesign -f -s $IDENTITY --entitlements $OUT/entitlements.plist --generate-entit
 codesign --verify --deep --strict $APP
 echo "installing"
 xcrun devicectl device install app --device $DEVICE $APP > $OUT/install.log 2>&1 || { echo "INSTALL FAILED"; tail -20 $OUT/install.log; exit 3 }
+if [[ $NOLEVEL == 0 ]]; then
+  SUM=$(cat $STREAM/manifest.json | shasum | cut -c1-12); LAST=$ROOT/Reports/local/saltline-phone/level-on-phone.txt
+  if [[ $(cat $LAST 2>/dev/null) != $SUM || -n $FORCE_LEVEL ]]; then
+    echo "copying the level onto the phone ($(du -sh $STREAM | cut -f1))"
+    xcrun devicectl device copy to --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source $STREAM --destination Documents/games/saltline.stream > $OUT/level-copy.log 2>&1 && echo $SUM > $LAST || { echo "LEVEL COPY FAILED"; tail -15 $OUT/level-copy.log; exit 4 }
+  else echo "the phone already has this level"; fi
+fi
 if [[ $MODE == build ]]; then echo "INSTALLED OK"; cat $OUT/profile-expires.txt 2>/dev/null; exit 0; fi
 echo "driving by itself for 75 s"
 xcrun devicectl device process launch --device $DEVICE --terminate-existing $BUNDLE -- $ARGS -autodrive > $OUT/launch-auto.log 2>&1

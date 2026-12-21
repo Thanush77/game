@@ -54,6 +54,16 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     if (m.masked != 0 && a.a < 0.5h) discard_fragment();
     float3 v = u.eyeTime.xyz - in.world; float dist = length(v); half3 vd = half3(v / max(dist, 0.001));
     half3 n = half3(normalize(in.nrm)); if (dot(n, vd) < 0.0h) n = -n;
+    if (m.kind >= 3) {                     // (uniform per draw, so the derivatives below stay defined)
+        // ground and road relief from their own pictures (SALTLINE): the light stones and dark cracks of the baked colour are
+        // read as height, and the surface-gradient bump (Mikkelsen 2010) tilts the normal by it; no extra texture, a few
+        // instructions, fading out by 60 m where a pixel covers more than a stone
+        float h = float(dot(a.rgb, half3(0.3h, 0.59h, 0.11h))) * (m.kind == 3 ? 0.9 : 2.2) * saturate(1.0 - dist / 2400.0);
+        float3 dpx = dfdx(in.world), dpy = dfdy(in.world); float3 nn = float3(n);
+        float3 r1 = cross(dpy, nn), r2 = cross(nn, dpx); float det = dot(dpx, r1);
+        float3 g = sign(det) * (dfdx(h) * r1 + dfdy(h) * r2);
+        n = half3(normalize(abs(det) * nn - g));
+    }
     half3 ind = light.sample(lin, in.luv).rgb;                         // indirect light: sky and every bounce
     if (u.weather.w > 0.5) return half4(a.rgb * ind, 1.0h);            // -gpu-probe "plainShade": two texture reads, no lighting maths
     half4 S = sunTex.sample(lin, in.luv); half sunA = m.sunRed != 0 ? S.r : S.a;   // split light: own 8-bit texture; else the atlas's alpha
@@ -68,6 +78,11 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     half3 alb = a.rgb * (1.0h - 0.45h * wet) * (1.0h - 0.3h * roadWet);
     half3 c = alb * 0.31831h * (ind * half3(u.skyMul.rgb) + half3(u.sunIrr.rgb) * cosl * sunA);
     if (m.glow != 0) c += a.rgb * half(u.skyMul.w) * 0.9h;            // windows and lamps at night
+    if (m.kind >= 3) {                                                   // the low sun glinting on stones, asphalt and damp mud
+        half3 hv = normalize(vd - half3(u.sun.xyz)); half nh = saturate(dot(n, hv));
+        half shine = m.kind == 3 ? 0.07h + 0.5h * roadWet : 0.035h;
+        c += half3(u.sunIrr.rgb) * sunA * cosl * shine * pow(nh, m.kind == 3 ? 90.0h : 40.0h) * 6.0h;
+    }
     half mirror = m.kind == 2 ? 1.0h : max(wet, roadWet);              // water and wet ground reflect the sky
     if (mirror > 0.0h) {
         half fres = 0.04h + 0.96h * pow(1.0h - saturate(dot(n, vd)), 5.0h);
@@ -76,7 +91,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
             float3 r = reflect(-float3(vd), float3(n)); r.z = abs(r.z);
             float az = atan2(r.y, r.x); float el = asin(clamp(r.z, -1.0, 1.0));
             float2 suv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), clamp(0.5 - el / 3.14159265, 0.001, 0.999));
-            half3 sk = skyTex.sample(tex, suv, level(m.kind == 2 ? 1.5 : 2.5)).rgb; env = pow(sk, half3(2.2h)) * 1.5h;
+            half3 sk = skyTex.sample(tex, suv, level(m.kind == 2 ? 1.5 : 1.2)).rgb; env = pow(sk, half3(2.2h)) * (m.kind == 3 ? 1.9h : 1.5h);
         }
         c += mirror * fres * env * half3(u.skyMul.rgb) * (m.kind == 2 ? 1.0h : open);
     }
@@ -131,6 +146,8 @@ final class SurfaceWorld {
     var skyTexture: MTLTexture?; var skyMap = SIMD4<Float>(0, 0, 0, 0)
     /// Rain on the ground without the open world's weather (0 dry - 1 soaked), when no open world sets it.
     var wetness: Float = 0
+    /// Plants (foliage materials) left out entirely, or drawn only in tiles nearer than this (inches): for measuring and for the GPU budget.
+    var skipFoliage = false; var foliageReach: Float = .infinity
     private(set) var lastTiles = 0, lastTriangles = 0, framesMissingTiles = 0, tileLoadErrors = 0
 
     init(device: MTLDevice, header h: [String: Any], store: RegionStore) throws {
@@ -140,8 +157,9 @@ final class SurfaceWorld {
         guard let ts = h["tiles"] as? [[String: Any]], let ms = h["materials"] as? [[String: Any]] else { throw PackError(description: "surface level: no tiles or materials") }
         var mats: [Material] = []
         for m in ms {
-            let k = (m["kind"] as? String) ?? "plain"; let road = ((m["name"] as? String) ?? "").hasPrefix("road_")
-            let kind: Int32 = k == "foliage" ? 1 : (k == "water" ? 2 : (road ? 3 : 0))          // 3: a road surface that rain can soak (SALTLINE)
+            let k = (m["kind"] as? String) ?? "plain"; let nm = (m["name"] as? String) ?? ""; let road = nm.hasPrefix("road_")
+            // 3: a road surface that rain can soak; 4: the ground (both get relief and sun glints) (SALTLINE)
+            let kind: Int32 = k == "foliage" ? 1 : (k == "water" ? 2 : (road ? 3 : (nm.hasPrefix("ground_") ? 4 : 0)))
             mats.append(Material(region: m["region"] as? String ?? "", masked: m["masked"] as? Bool ?? false, kind: kind, glow: m["glow"] as? Bool ?? false))
         }
         materials = mats
@@ -386,8 +404,11 @@ final class SurfaceWorld {
             return a == b ? $0.info.name < $1.info.name : a < b
         }) {
             enc.setVertexBuffer(t.vertices, offset: 0, index: 0); enc.setFragmentTexture(t.light, index: 1); enc.setFragmentTexture(t.sun, index: 2)
+            let far = distance(t.info, eye)
             for d in t.draws where d.count > 0 && d.material < materials.count {
-                let m = materials[d.material]; var mu = SurfaceMaterialUniforms(kind: m.kind, masked: m.masked ? 1 : 0, glow: m.glow ? 1 : 0, sunRed: t.sunRed ? 1 : 0)
+                let m = materials[d.material]
+                if m.kind == 1 && (skipFoliage || far > foliageReach) { continue }
+                var mu = SurfaceMaterialUniforms(kind: m.kind, masked: m.masked ? 1 : 0, glow: m.glow ? 1 : 0, sunRed: t.sunRed ? 1 : 0)
                 enc.setVertexBytes(&mu, length: MemoryLayout<SurfaceMaterialUniforms>.stride, index: 2); enc.setFragmentBytes(&mu, length: MemoryLayout<SurfaceMaterialUniforms>.stride, index: 2)
                 enc.setFragmentTexture(tex[d.material] ?? grey, index: 0)
                 enc.drawIndexedPrimitives(type: .triangle, indexCount: d.count, indexType: .uint32, indexBuffer: t.indices, indexBufferOffset: d.first * 4)

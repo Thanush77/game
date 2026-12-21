@@ -615,7 +615,8 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     private func openStreamed(_ base: String, data: URL) throws -> Pack {
         let args = LaunchArgs.all, fromTelegram = args.contains("-telegram")
         // -telegram: the base file came down before play (TelegramLink.preparePlay) and every region comes from Telegram while playing
-        let own = data.appendingPathComponent("games/" + base + ".stream")       // a game from scene_bake.py, shipped in Data/games
+        let placed = documents.appendingPathComponent("games/" + base + ".stream")   // copied onto the phone after the app was built (SALTLINE)
+        let own = FileManager.default.fileExists(atPath: placed.appendingPathComponent("base.jsnw").path) ? placed : data.appendingPathComponent("games/" + base + ".stream")       // a game from scene_bake.py, shipped in Data/games
         let source = fromTelegram ? TelegramLink.shared.playFolder.appendingPathComponent(base + ".stream")
                                   : FileManager.default.fileExists(atPath: own.path) ? own : data.appendingPathComponent(base + ".stream")
         let cache = documents.appendingPathComponent("streamed/" + base)
@@ -629,6 +630,23 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             store.fetch = { name, file, done in
                 // straight into the cache, and TDLib's own copy deleted: the game takes the phone's storage once
                 TelegramLink.shared.fetchInto(name: base + ".stream/regions/" + name + ".jsnr", dest: file) { ok in done(ok) }
+            }
+            return p
+        }
+        // -http URL: regions not on the phone come straight from that web folder (SALTLINE: the level's own branch on GitHub),
+        // so a level larger than the Mac's free space needs only its small files placed on the phone
+        if let i = args.firstIndex(of: "-http"), i + 1 < args.count, let root = URL(string: args[i + 1]) {
+            store.parallel = 8
+            store.fetch = { name, file, done in
+                let local = source.appendingPathComponent("regions/" + name + ".jsnr")
+                if FileManager.default.fileExists(atPath: local.path) {
+                    DispatchQueue.global(qos: .utility).async { do { try? FileManager.default.removeItem(at: file); try FileManager.default.copyItem(at: local, to: file); done(true) } catch { done(false) } }
+                    return
+                }
+                URLSession.shared.downloadTask(with: root.appendingPathComponent("regions/" + name + ".jsnr")) { tmp, response, _ in
+                    guard let tmp = tmp, (response as? HTTPURLResponse)?.statusCode == 200 else { done(false); return }
+                    do { try? FileManager.default.removeItem(at: file); try FileManager.default.moveItem(at: tmp, to: file); done(true) } catch { done(false) }
+                }.resume()
             }
             return p
         }
@@ -815,7 +833,8 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         guard let renderer = renderer, let surface = renderer.surface else { fail("SALTLINE needs a surface-light level: -pack NAME-streamed"); return }
         let base = packName.hasSuffix("-streamed") ? String(packName.dropLast(9)) : packName
         guard let data = shipped else { fail("SALTLINE: no Data folder"); return }
-        let own = data.appendingPathComponent("games/" + base + ".stream"), folder = FileManager.default.fileExists(atPath: own.path) ? own : data.appendingPathComponent(base + ".stream")
+        let placed = documents.appendingPathComponent("games/" + base + ".stream"), own = data.appendingPathComponent("games/" + base + ".stream")
+        let folder = FileManager.default.fileExists(atPath: placed.appendingPathComponent("base.jsnw").path) ? placed : FileManager.default.fileExists(atPath: own.path) ? own : data.appendingPathComponent(base + ".stream")
         do {
             let d = try DriveMode(folder: folder, device: device, auto: LaunchArgs.all.contains("-autodrive"))
             drive = d; driving = true; ViewCamera.farPlane = 400_000; renderer.lookahead = 4
@@ -833,7 +852,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     /// GAS / BRAKE (SALTLINE).
     func pedal(_ name: String, _ held: Bool) {
         guard let d = drive else { return }
-        if name == "GAS" { d.gas = held } else if name == "BRAKE" { d.brakePedal = held }
+        switch name { case "GAS": d.gas = held; case "BRAKE": d.brakePedal = held; case "LEFT": d.leftHeld = held; case "RIGHT": d.rightHeld = held; default: break }
     }
 
     /// A screenshot of the frame just drawn, as the phone showed it, into Documents (PNG).
@@ -1088,7 +1107,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             freeSprint = pad.sprint; if pad.jump { freeJump = true }
         }
         if let d = drive {
-            d.steerIn = -move.x; frameThings = []
+            d.steerIn = -move.x; frameThings = []; d.probing = renderer.surface
             d.advance(dt: dt, surface: renderer.surface, camera: &camera, pad: GCController.current?.extendedGamepad ?? GCController.controllers().first?.extendedGamepad)
         } else if following { followPath(now) } else if gameMode { stepGame(now) } else if freePlay { freeWalk(dt) } else { frameThings = []; walk(dt) }
         if freePlay, now - lastLocalSave > 15 { lastLocalSave = now; let tg = now - lastTelegramSave > 300; if tg { lastTelegramSave = now }; saveFree(toTelegram: tg) }
@@ -1097,12 +1116,13 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             renderer.overlay = { enc, vp, format in tr.encode(enc, vp: vp, things: list, time: clock, format: format) }
         } else { renderer.overlay = nil }
         if let d = drive, let sf = renderer.surface {
-            let model = d.model, eye = camera.eye, ground = d.groundPoint, yaw = d.car.yaw, dr = d.renderer
+            let model = d.model, chassis = d.chassis, steer = d.car.steer, spin = d.car.spin, eye = camera.eye, ground = d.groundPoint, yaw = d.car.yaw, dr = d.renderer
             let reach = sf.light(at: ground + SIMD3(0, 0, 40))?.x ?? 1
             let sunT = sf.sunTravels, sunI = sf.sunIrradiance, skyR = sf.skyRadiance, ex = sf.exposure
+            let showCar = d.probe != 2, showSky = d.probe != 4
             renderer.overlay = { enc, vp, format in
-                dr.encodeSky(enc, vp: vp, eye: eye, format: format)
-                dr.encodeCar(enc, vp: vp, model: model, eye: eye, ground: ground, yaw: yaw, sunTravels: sunT, sunIrradiance: sunI, sunReach: reach, sky: skyR, exposure: ex, fog: SIMD4(0, 0, 0, 0), format: format)
+                if showSky { dr.encodeSky(enc, vp: vp, eye: eye, format: format) }
+                if showCar { dr.encodeCar(enc, vp: vp, model: model, chassis: chassis, steer: steer, spin: spin, eye: eye, ground: ground, yaw: yaw, sunTravels: sunT, sunIrradiance: sunI, sunReach: reach, sky: skyR, exposure: ex, fog: SIMD4(0, 0, 0, 0), format: format) }
             }
             let kmh = d.car.speedKmh.isFinite ? Int(d.car.speedKmh.rounded()) : -1
             if kmh != lastSpeedShown, frame % 4 == 0 { lastSpeedShown = kmh; let g = d.car.gear; let gs: String = g < 0 ? "R" : (g == 0 ? "N" : String(g)); speedText = "\(kmh) km/h   \(gs)" }
@@ -1230,14 +1250,17 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             } else if let d = drive {
                 let sf = renderer.surface
                 line += String(format: "\ntiles %lld   triangles %lld   car %lld triangles   speed %.0f km/h", Int64(sf?.lastTiles ?? 0), Int64(sf?.lastTriangles ?? 0), Int64(d.renderer.carTriangles), d.car.speedKmh)
+                if d.auto, ms.isFinite, ms > 0 { let p = d.probeSums[d.probe] ?? (0, 0); d.probeSums[d.probe] = (p.ms + ms, p.n + 1) }
                 if now - lastDriveStatus > 2 {
                     lastDriveStatus = now
+                    var probes: [String: Double] = [:]
+                    for (k, v) in d.probeSums where v.n > 0 && k < DriveMode.probeNames.count { probes[DriveMode.probeNames[k]] = v.ms / Double(v.n) }
                     func fin(_ x: Double) -> Double { x.isFinite ? x : -1 }
                     let st: [String: Any] = ["t": now - d.lapStart, "framesPerSecond": fin(fps), "gpuMs": fin(ms), "gpuBusyPercent": fin(ms * fps / 10), "drawable": [lastSize.0, lastSize.1], "screen": [Int(native.width), Int(native.height)],
                                              "heat": ProcessInfo.processInfo.thermalState.rawValue, "speedKmh": fin(Double(d.car.speedKmh)), "routeIndex": d.routeIndex, "routePoints": d.route.points.count,
                                              "tilesLoaded": sf?.loadedTileCount ?? 0, "tilesDrawn": sf?.lastTiles ?? 0, "trianglesDrawn": sf?.lastTriangles ?? 0, "carTriangles": d.renderer.carTriangles,
                                              "backdrop": d.renderer.sky != nil, "car": d.renderer.hasCar, "metalfx": upscaler?.active ?? false, "assetErrors": sf?.assetLoadErrors ?? 0, "memoryMB": appMemoryMB(), "auto": d.auto,
-                                             "battery": UIDevice.current.batteryLevel, "lowPower": ProcessInfo.processInfo.isLowPowerModeEnabled]
+                                             "battery": UIDevice.current.batteryLevel, "lowPower": ProcessInfo.processInfo.isLowPowerModeEnabled, "gpuMsByPart": probes]
                     if JSONSerialization.isValidJSONObject(st), let data = try? JSONSerialization.data(withJSONObject: st, options: [.prettyPrinted, .sortedKeys]) { try? data.write(to: documents.appendingPathComponent("drive-status.json")) }
                     NSLog("CELLS DRIVE fps=%.1f gpuMs=%.2f busy=%.1f%% heat=%lld tiles=%lld tris=%lld speed=%.0f", fps, ms, ms * fps / 10, Int64(ProcessInfo.processInfo.thermalState.rawValue), Int64(sf?.lastTiles ?? 0), Int64(sf?.lastTriangles ?? 0), d.car.speedKmh)
                 }
@@ -1280,13 +1303,21 @@ struct RootView: View {
                 .onTapGesture(count: 2) { game.nextScene() }
             VStack { Spacer(); HStack { Spacer()
                 ForEach(game.driving ? ["BRAKE", "GAS"] : game.inspectingSurface ? [] : game.playerControlledWorld ? (game.freePlay ? ["JUMP", "MELEE", "BOLT", "PUSH", "BURN"] : ["MELEE", "BOLT", "PUSH", "BURN"]) : ["JUMP", "FIRE"], id: \.self) { name in
-                    Text(name).font(.system(size: 13, weight: .bold)).foregroundColor(.white).frame(width: 74, height: 74).background(Circle().fill(Color.white.opacity(0.18)))
+                    Text(name).font(.system(size: 13, weight: .bold)).foregroundColor(.white).frame(width: game.driving ? 96 : 74, height: game.driving ? 96 : 74).background(Circle().fill(Color.white.opacity(game.driving ? (name == "GAS" ? 0.26 : 0.16) : 0.18)))
                         .gesture(DragGesture(minimumDistance: 0).onChanged { _ in if game.driving { game.pedal(name, true) } else if game.playerControlledWorld && name == "JUMP" { game.worldJump(true) } else if game.playerControlledWorld { game.worldAction(name, held: true) } else if name == "FIRE" { game.fire = true } else { game.jump = true } }
                             .onEnded { _ in if game.driving { game.pedal(name, false) } else if game.playerControlledWorld && name == "JUMP" { game.worldJump(false) } else if game.playerControlledWorld { game.worldAction(name, held: false) } else if name == "FIRE" { game.fire = false } else { game.jump = false } })
                 }
             }.padding(.trailing, 70).padding(.bottom, 26) }
             if game.driving {
-                VStack { Spacer(); HStack { Text(game.speedText).font(.system(size: 34, weight: .heavy, design: .rounded)).foregroundColor(.white).shadow(radius: 4).padding(.leading, 70).padding(.bottom, 30); Spacer() } }
+                VStack { Spacer(); HStack(spacing: 18) {
+                    ForEach(["LEFT", "RIGHT"], id: \.self) { name in
+                        Image(systemName: name == "LEFT" ? "arrowtriangle.left.fill" : "arrowtriangle.right.fill").font(.system(size: 38, weight: .bold)).foregroundColor(.white)
+                            .frame(width: 96, height: 96).background(Circle().fill(Color.white.opacity(0.16)))
+                            .gesture(DragGesture(minimumDistance: 0).onChanged { _ in game.pedal(name, true) }.onEnded { _ in game.pedal(name, false) })
+                    }
+                    Spacer()
+                }.padding(.leading, 64).padding(.bottom, 22) }
+                VStack { Spacer(); Text(game.speedText).font(.system(size: 30, weight: .heavy, design: .rounded)).foregroundColor(.white).shadow(radius: 4).padding(.bottom, 24) }
             }
             if game.onExit != nil {
                 VStack { HStack { Spacer(); Text("EXIT").font(.system(size: 13, weight: .bold)).foregroundColor(.white).padding(10).background(Capsule().fill(Color.white.opacity(0.18))).onTapGesture { game.exit() } }.padding(.trailing, 70).padding(.top, 10); Spacer() }
