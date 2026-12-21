@@ -1,0 +1,15 @@
+{
+ "geometry": 0.7,
+ "scatter": 17.9,
+ "car": 0.7,
+ "sun_px": [
+  2480,
+  1046,
+  4096,
+  2048
+ ],
+ "sky": 1.7,
+ "grade": 0.0,
+ "preview_render": 1849.9,
+ "hero": true
+}
