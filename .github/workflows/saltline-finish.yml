@@ -56,6 +56,7 @@ jobs:
           echo "finish run ${GITHUB_RUN_NUMBER} (light from fast run ${FAST}) ${GITHUB_SHA} export from run ${REUSE}" > STREAM.txt
           git add -A; git -c user.name=saltline-bake -c user.email=saltline-bake@users.noreply.github.com commit -q -m "saltline.stream fast run ${GITHUB_RUN_NUMBER}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" saltline-stream
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" saltline-stream:saltline-stream-${GITHUB_RUN_ID}       # each level stays reachable by its own name
       - name: Views from the phone's reader (after publishing; a large level can run the runner out of memory here)
         continue-on-error: true
         timeout-minutes: 30

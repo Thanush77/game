@@ -185,9 +185,22 @@ if os.environ.get('AREA') == '1':
         print('AREA variants', coll.name, len(objs), 'meshes ->', len(out), flush=True)
         return out
 
+    from mathutils.bvhtree import BVHTree
+    ground_tree = None
+    try:
+        allv = []; allf = []
+        for ob in chunks:
+            b_ = len(allv); allv += [tuple(v.co) for v in ob.data.vertices]; allf += [[b_ + i for i in q.vertices] for q in ob.data.polygons]
+        ground_tree = BVHTree.FromPolygons(allv, allf); del allv, allf
+    except Exception:
+        import traceback; traceback.print_exc()
+    def ground_at(x, y, z0):
+        if ground_tree is None: return z0
+        hit = ground_tree.ray_cast(Vector((x, y, z0 + 30)), Vector((0, 0, -1)), 80)
+        return hit[0].z if hit[0] is not None else z0
+
     rock_done = set()
     try:
-        from mathutils.bvhtree import BVHTree
         def proto_copy(model, target, name, objs=None):
             """One mesh object, centred on its footprint: the meshes joined and simplified to about `target` triangles; kept out of the scene."""
             parts_ = []
@@ -246,10 +259,7 @@ if os.environ.get('AREA') == '1':
             pairs = [(proto_copy('rock_07', 60, 'pebblesrc%d' % k, g), proto_copy('rock_07', 180, 'stonesrc%d' % k, g)) for k, g in enumerate(rv)]
             pairs = [(a_, b_) for a_, b_ in pairs if a_ is not None and b_ is not None]; pebs = [a_ for a_, b_ in pairs]; stns = [b_ for a_, b_ in pairs]
             if not pebs: raise RuntimeError('no pebble source')
-            allv = []; allf = []
-            for ob in chunks:
-                b_ = len(allv); allv += [tuple(v.co) for v in ob.data.vertices]; allf += [[b_ + i for i in q.vertices] for q in ob.data.polygons]
-            tree = BVHTree.FromPolygons(allv, allf); rng2 = __import__('random').Random(11); n_p = 0
+            tree = ground_tree; rng2 = __import__('random').Random(11); n_p = 0
             for r in R[:-1]:
                 hd = r[3]; dx, dy = math.cos(hd), math.sin(hd); lx, ly = -dy, dx
                 cx0, cy0 = r[0] + 1.8 * lx, r[1] + 1.8 * ly                          # the road's centre (the route is the right-hand lane)
@@ -319,11 +329,17 @@ if os.environ.get('AREA') == '1':
         for model, items in by.items():
             vs = variants_of(protos[model])
             if len(vs) <= 1: jobs.append((model, protos[model], items, None)); continue
+            lo_, hi_ = bounds_of(protos[model]); Wf = max(hi_.x - lo_.x, hi_.y - lo_.y); rc = __import__('random').Random(hash(model) & 0xffff)
+            per = [[] for _ in vs]
+            for it in items:                     # the plants that stood in a row in the file, scattered over the same patch of ground
+                R = Wf * it['s'] * 0.5
+                for k in range(len(vs)):
+                    a_ = rc.random() * 6.283; d_ = R * math.sqrt(rc.random()); x_ = it['x'] + math.cos(a_) * d_; y_ = it['y'] + math.sin(a_) * d_
+                    per[k].append({'m': model, 'x': x_, 'y': y_, 'z': ground_at(x_, y_, it['z']), 's': it['s'] * (0.85 + 0.3 * rc.random()), 'r': rc.random() * 6.283})
             for k, g in enumerate(vs):
                 vc = bpy.data.collections.new('v_%s_%d' % (model, k))
                 for o in g: vc.objects.link(o)
-                mine = [it for j_, it in enumerate(items) if j_ % len(vs) == k]
-                if mine: jobs.append(('%s_v%d' % (model, k), vc, mine, 0.0))
+                if per[k]: jobs.append(('%s_v%d' % (model, k), vc, per[k], 0.0))
         for model, coll_, items, cx_force in jobs:
             path, w, h, cx = card_picture(model, coll_)
             if cx_force is not None: cx = cx_force                                  # a variant stands on its own spot, centred on the plant
