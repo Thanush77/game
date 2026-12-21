@@ -213,41 +213,63 @@ def palm_collection():
     me = bpy.data.meshes.new('trunk'); bm.to_mesh(me); bm.free()
     for p in me.polygons: p.use_smooth = True
     tr = bpy.data.objects.new('trunk', me); col.objects.link(tr)
-    bark = bpy.data.materials.new('palm_bark'); bark.use_nodes = True; nt = bark.node_tree; b = nt.nodes['Principled BSDF']
-    b.inputs['Base Color'].default_value = (0.16, 0.13, 0.10, 1); b.inputs['Roughness'].default_value = 0.85
-    wv = nt.nodes.new('ShaderNodeTexWave'); wv.bands_direction = 'Z'; wv.inputs['Scale'].default_value = 9.0; wv.inputs['Distortion'].default_value = 2.0
-    bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.6; nt.links.new(wv.outputs['Fac'], bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
+    bark = bpy.data.materials.new('palm_bark'); bark.use_nodes = True; nt = bark.node_tree; N = nt.nodes; L = nt.links; b = N['Principled BSDF']
+    oc = N.new('ShaderNodeTexCoord').outputs['Object']
+    bp_ = os.path.join(ASSETS, 'tex', 'bark_brown_02_diff.jpg')
+    if os.path.exists(bp_):
+        bt = N.new('ShaderNodeTexImage'); bt.image = img(bp_, True); bt.projection = 'BOX'; bt.projection_blend = 0.3
+        mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (2.2, 2.2, 0.9); L.new(oc, mp.inputs['Vector']); L.new(mp.outputs['Vector'], bt.inputs['Vector'])
+        tint = N.new('ShaderNodeMix'); tint.data_type = 'RGBA'; tint.blend_type = 'MULTIPLY'; tint.inputs[0].default_value = 1.0
+        L.new(bt.outputs['Color'], tint.inputs[6]); tint.inputs[7].default_value = (0.95, 0.88, 0.78, 1); L.new(tint.outputs[2], b.inputs['Base Color'])
+    else:
+        b.inputs['Base Color'].default_value = (0.2, 0.17, 0.13, 1)
+    b.inputs['Roughness'].default_value = 0.9
+    # leaf-base scars: offset rows of diamond-ish plates spiralling up the trunk
+    br = N.new('ShaderNodeTexBrick'); br.offset = 0.5; br.inputs['Scale'].default_value = 1.0
+    br.inputs['Brick Width'].default_value = 0.18; br.inputs['Row Height'].default_value = 0.11; br.inputs['Mortar Size'].default_value = 0.012; br.inputs['Mortar Smooth'].default_value = 0.6
+    mp2 = N.new('ShaderNodeMapping'); mp2.inputs['Rotation'].default_value = (0, 0, 0.0); L.new(oc, mp2.inputs['Vector']); L.new(mp2.outputs['Vector'], br.inputs['Vector'])
+    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.45; L.new(br.outputs['Fac'], bump.inputs['Height']); L.new(bump.outputs['Normal'], b.inputs['Normal'])
     me.materials.append(bark)
-    # fronds: arched leaf strips radiating from the crown, the older ones drooping
-    img = frond_image()
-    fm = bpy.data.materials.new('palm_frond'); fm.use_nodes = True; nt = fm.node_tree; N = nt.nodes; L = nt.links
-    pb = N['Principled BSDF']; tx = N.new('ShaderNodeTexImage'); tx.image = img
-    L.new(tx.outputs['Color'], pb.inputs['Base Color']); L.new(tx.outputs['Alpha'], pb.inputs['Alpha']); pb.inputs['Roughness'].default_value = 0.55
-    pb.inputs['Subsurface Weight'].default_value = 0.0
-    # light through the leaves: translucent mix keeps the backlit fronds glowing like real palms at sunset
-    tl = N.new('ShaderNodeBsdfTranslucent'); L.new(tx.outputs['Color'], tl.inputs['Color'])
-    mx = N.new('ShaderNodeMixShader'); mx.inputs[0].default_value = 0.35
-    L.new(pb.outputs[0], mx.inputs[1]); L.new(tl.outputs[0], mx.inputs[2])
-    tp = N.new('ShaderNodeBsdfTransparent'); mx2 = N.new('ShaderNodeMixShader'); L.new(tx.outputs['Alpha'], mx2.inputs[0]); L.new(tp.outputs[0], mx2.inputs[1]); L.new(mx.outputs[0], mx2.inputs[2])
-    L.new(mx2.outputs[0], N['Material Output'].inputs['Surface'])
-    bm = bmesh.new(); uvl = bm.loops.layers.uv.new(); rnd = __import__('random').Random(3)
-    crown = Vector((1.4, 0, 12.0))
-    for f in range(26):
-        a = f * 2.39996 + rnd.random() * 0.2; up = 1.0 if f < 6 else 0.25 + rnd.random() * 0.4; ln = 3.4 + rnd.random() * 1.6; segs = 12
+    # fronds: a curved midrib with hundreds of separate drooping leaflets, the way a real coconut palm leaf is built
+    fm = bpy.data.materials.new('palm_leaf'); fm.use_nodes = True; nt = fm.node_tree; N = nt.nodes; L = nt.links
+    pb = N['Principled BSDF']; pb.inputs['Roughness'].default_value = 0.5
+    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 3.0
+    cr = N.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color = (0.09, 0.15, 0.03, 1); cr.color_ramp.elements[1].color = (0.24, 0.27, 0.07, 1)
+    L.new(nz.outputs['Fac'], cr.inputs['Fac']); L.new(cr.outputs['Color'], pb.inputs['Base Color'])
+    tl = N.new('ShaderNodeBsdfTranslucent'); L.new(cr.outputs['Color'], tl.inputs['Color'])
+    mx = N.new('ShaderNodeMixShader'); mx.inputs[0].default_value = 0.4
+    L.new(pb.outputs[0], mx.inputs[1]); L.new(tl.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], N['Material Output'].inputs['Surface'])
+    rm = bpy.data.materials.new('palm_rib'); rm.use_nodes = True; rb = rm.node_tree.nodes['Principled BSDF']; rb.inputs['Base Color'].default_value = (0.22, 0.2, 0.1, 1); rb.inputs['Roughness'].default_value = 0.6
+    bm = bmesh.new(); rnd = __import__('random').Random(3)
+    crown = Vector((1.4, 0, 12.0)); up_z = Vector((0, 0, 1))
+    def rib_point(d, ln, up, t):
+        dist = ln * t; h = dist * up - 0.55 * dist * dist / ln
+        return crown + d * dist + Vector((0, 0, h))
+    for f in range(28):
+        a = f * 2.39996 + rnd.random() * 0.25; up = 1.15 if f < 6 else 0.2 + rnd.random() * 0.55; ln = 3.6 + rnd.random() * 1.6; segs = 30
         d = Vector((math.cos(a), math.sin(a), 0)); side = Vector((-math.sin(a), math.cos(a), 0))
-        rows = []
-        for j in range(segs + 1):
-            t = j / segs; dist = ln * t; h = dist * up - 0.28 * dist * dist / ln * 2.2
-            w = 0.48 * math.sin(math.pi * min(1, t * 1.08)) + 0.05; fold = 0.18 * w
-            c = crown + d * dist + Vector((0, 0, h))
-            rows.append([bm.verts.new(c - side * w - Vector((0, 0, fold))), bm.verts.new(c + Vector((0, 0, 0.0))), bm.verts.new(c + side * w - Vector((0, 0, fold)))])
+        dead = f > 24     # a few old brown fronds hanging low
+        pts = [rib_point(d, ln, up - (0.9 if dead else 0), j / segs) for j in range(segs + 1)]
+        # midrib: a thin ribbon
         for j in range(segs):
-            for k in range(2):
-                fc = bm.faces.new((rows[j][k], rows[j][k + 1], rows[j + 1][k + 1], rows[j + 1][k]))
-                us = [k / 2, (k + 1) / 2, (k + 1) / 2, k / 2]; vs = [j / segs, j / segs, (j + 1) / segs, (j + 1) / segs]
-                for lp, u, v in zip(fc.loops, us, vs): lp[uvl].uv = (u, v)
-    me2 = bpy.data.meshes.new('fronds'); bm.to_mesh(me2); bm.free(); me2.materials.append(fm)
-    for p in me2.polygons: p.use_smooth = True
+            w0 = 0.035 * (1 - j / segs) + 0.008; w1 = 0.035 * (1 - (j + 1) / segs) + 0.008
+            v = [bm.verts.new(pts[j] - side * w0), bm.verts.new(pts[j] + side * w0), bm.verts.new(pts[j + 1] + side * w1), bm.verts.new(pts[j + 1] - side * w1)]
+            fc = bm.faces.new(v); fc.material_index = 1
+        for j in range(3, segs):
+            t = j / segs; tang = (pts[j + 1] - pts[j]).normalized()
+            for sd in (1, -1):
+                for k in range(2):     # two leaflets per side per segment, slightly fanned
+                    ll = (0.95 * math.sin(math.pi * min(1.0, t * 1.05)) + 0.12) * (0.85 + 0.3 * rnd.random())
+                    droop = 0.55 + 0.5 * t + 0.25 * rnd.random()
+                    dirv = (side * sd * math.cos(droop) - up_z * math.sin(droop) + tang * (0.45 + 0.1 * k)).normalized()
+                    base = pts[j] + tang * (k * 0.06); wl = 0.028 + 0.012 * rnd.random()
+                    nrm = dirv.cross(tang).normalized()
+                    mid = base + dirv * ll * 0.5 - up_z * 0.06 * ll; tip = base + dirv * ll - up_z * 0.16 * ll
+                    q = [bm.verts.new(base), bm.verts.new(mid + nrm * wl), bm.verts.new(tip), bm.verts.new(mid - nrm * wl)]
+                    fc = bm.faces.new(q); fc.material_index = 2 if dead else 0
+    me2 = bpy.data.meshes.new('fronds'); bm.to_mesh(me2); bm.free(); me2.materials.append(fm); me2.materials.append(rm)
+    dm = bpy.data.materials.new('palm_dead'); dm.use_nodes = True; db = dm.node_tree.nodes['Principled BSDF']; db.inputs['Base Color'].default_value = (0.28, 0.2, 0.11, 1); db.inputs['Roughness'].default_value = 0.8
+    me2.materials.append(dm)
     fr = bpy.data.objects.new('fronds', me2); col.objects.link(fr)
     return col
 if S.get('palms'):
@@ -277,7 +299,28 @@ want_ang = math.atan2(sun_dir.y, -sun_dir.x)
 mp = N.new('ShaderNodeMapping'); tc = N.new('ShaderNodeTexCoord'); L.new(tc.outputs['Generated'], mp.inputs['Vector'])
 mp.inputs['Rotation'].default_value = (0, 0, photo_ang - want_ang)
 L.new(mp.outputs['Vector'], env.inputs['Vector'])
-bg = N['Background']; L.new(env.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = 1.25
+bg = N['Background']
+clampN = N.new('ShaderNodeMix'); clampN.data_type = 'RGBA'; clampN.blend_type = 'DARKEN'; clampN.inputs[0].default_value = 1.0
+L.new(env.outputs['Color'], clampN.inputs[6]); clampN.inputs[7].default_value = (3.0, 3.0, 3.0, 1)
+# sunset tint: warm toward the sun and along the horizon, cooler and deeper overhead (what the eye sees at a coastal sunset)
+gv = N.new('ShaderNodeTexCoord').outputs['Generated']; nv = N.new('ShaderNodeVectorMath'); nv.operation = 'NORMALIZE'; L.new(gv, nv.inputs[0])
+dt = N.new('ShaderNodeVectorMath'); dt.operation = 'DOT_PRODUCT'; L.new(nv.outputs[0], dt.inputs[0]); dt.inputs[1].default_value = tuple(sun_dir)
+sx = N.new('ShaderNodeSeparateXYZ'); L.new(nv.outputs[0], sx.inputs[0])
+toward = N.new('ShaderNodeMapRange'); toward.inputs[1].default_value = -0.2; toward.inputs[2].default_value = 1.0; L.new(dt.outputs['Value'], toward.inputs[0])
+low = N.new('ShaderNodeMapRange'); low.inputs[1].default_value = 0.45; low.inputs[2].default_value = 0.0; L.new(sx.outputs['Z'], low.inputs[0])
+fac = N.new('ShaderNodeMath'); fac.operation = 'MAXIMUM'; L.new(toward.outputs[0], fac.inputs[0])
+lw = N.new('ShaderNodeMath'); lw.operation = 'MULTIPLY'; lw.inputs[1].default_value = 0.7; L.new(low.outputs[0], lw.inputs[0]); L.new(lw.outputs[0], fac.inputs[1])
+warm = N.new('ShaderNodeMix'); warm.data_type = 'RGBA'; warm.blend_type = 'MULTIPLY'; L.new(fac.outputs[0], warm.inputs[0])
+L.new(clampN.outputs[2], warm.inputs[6]); warm.inputs[7].default_value = (1.9, 0.82, 0.38, 1)
+cool = N.new('ShaderNodeMix'); cool.data_type = 'RGBA'; cool.blend_type = 'MULTIPLY'; cool.inputs[0].default_value = 1.0
+L.new(warm.outputs[2], cool.inputs[6]); cool.inputs[7].default_value = (0.72, 0.68, 0.85, 1)
+L.new(cool.outputs[2], bg.inputs['Color']); bg.inputs['Strength'].default_value = 1.3
+# the sun itself: a disc 0.6 degrees across, far away, very bright, so it glows like the real thing
+bpy.ops.mesh.primitive_uv_sphere_add(radius=26.0, location=tuple(Vector(S['cam']['pos']) + sun_dir * 2500.0)); sd_ = bpy.context.active_object
+sm = bpy.data.materials.new('sun_disc'); sm.use_nodes = True; snt = sm.node_tree; snt.nodes.clear()
+em = snt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (1.0, 0.62, 0.3, 1); em.inputs['Strength'].default_value = 60.0
+so_ = snt.nodes.new('ShaderNodeOutputMaterial'); snt.links.new(em.outputs[0], so_.inputs['Surface']); sd_.data.materials.append(sm)
+sd_.visible_shadow = False; sd_.visible_diffuse = False; sd_.visible_glossy = True
 sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 5.0; sun.angle = math.radians(0.6); sun.color = (1.0, 0.55, 0.28)
 so = bpy.data.objects.new('sun', sun); scn.collection.objects.link(so)
 so.rotation_euler = (-sun_dir).to_track_quat('-Z', 'Y').to_euler()
@@ -286,16 +329,19 @@ mark('sky')
 
 # ---------------------------------------------------------------- colour grade (applies to the preview only; the lightmaps stay linear)
 scn.use_nodes = True; ct = scn.node_tree; ct.nodes.clear()
+bpy.context.view_layer.use_pass_mist = True; scn.world.mist_settings.start = 40; scn.world.mist_settings.depth = 2200; scn.world.mist_settings.falloff = 'QUADRATIC'
 rl = ct.nodes.new('CompositorNodeRLayers'); gl = ct.nodes.new('CompositorNodeGlare'); gl.glare_type = 'FOG_GLOW'; gl.threshold = 1.0; gl.size = 8; gl.mix = -0.55
 cb = ct.nodes.new('CompositorNodeColorBalance'); cb.correction_method = 'OFFSET_POWER_SLOPE'
 cb.slope = (1.16, 0.97, 0.82); cb.power = (1.08, 1.12, 1.2); cb.offset = (0.0, -0.006, 0.004)
 hs = ct.nodes.new('CompositorNodeHueSat'); hs.inputs['Saturation'].default_value = 1.32
 co_ = ct.nodes.new('CompositorNodeComposite')
-ct.links.new(rl.outputs['Image'], gl.inputs['Image']); ct.links.new(gl.outputs['Image'], cb.inputs['Image']); ct.links.new(cb.outputs['Image'], hs.inputs['Image']); ct.links.new(hs.outputs['Image'], co_.inputs['Image'])
+hz = ct.nodes.new('CompositorNodeMixRGB'); hz.blend_type = 'MIX'; hz.inputs[2].default_value = (1.4, 0.75, 0.48, 1)
+mm = ct.nodes.new('CompositorNodeMath'); mm.operation = 'MULTIPLY'; mm.inputs[1].default_value = 0.45; ct.links.new(rl.outputs['Mist'], mm.inputs[0]); ct.links.new(mm.outputs[0], hz.inputs[0])
+ct.links.new(rl.outputs['Image'], hz.inputs[1]); ct.links.new(hz.outputs[0], gl.inputs['Image']); ct.links.new(gl.outputs['Image'], cb.inputs['Image']); ct.links.new(cb.outputs['Image'], hs.inputs['Image']); ct.links.new(hs.outputs['Image'], co_.inputs['Image'])
 mark('grade')
 
 # ---------------------------------------------------------------- 1. preview from the driver's view
-cam = bpy.data.cameras.new('cam'); cam.lens = 22; co = bpy.data.objects.new('cam', cam); scn.collection.objects.link(co); scn.camera = co
+cam = bpy.data.cameras.new('cam'); cam.lens = 28; co = bpy.data.objects.new('cam', cam); scn.collection.objects.link(co); scn.camera = co
 co.location = Vector(S['cam']['pos']); co.rotation_euler = (Vector(S['cam']['look']) - co.location).to_track_quat('-Z', 'Y').to_euler()
 scn.render.resolution_x, scn.render.resolution_y = 1280, 720
 scn.render.image_settings.file_format = 'JPEG'; scn.render.image_settings.quality = 92
