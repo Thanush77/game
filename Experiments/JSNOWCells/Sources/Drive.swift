@@ -131,9 +131,12 @@ final class DriveRenderer {
         float3 l = -u.sun.xyz; float ndl = max(dot(n, l), 0.0); float ndv = max(dot(n, v), 0.001); float shade = u.sunIrr.w;
         float3 h = normalize(l + v); float ndh = max(dot(n, h), 0.0);
         float3 amb = mix(float3(0.05, 0.045, 0.04), u.sky.rgb, n.z * 0.5 + 0.5);
-        float3 r = reflect(-v, n); r.z = max(r.z, 0.02);
+        float3 r0 = reflect(-v, n); float3 r = r0; r.z = max(r.z, 0.02);
         bool haveSky = u.skyMap.z > 0.5;
-        float3 env = haveSky ? skyAt(sky, s, normalize(r), u.skyMap, rough * 7.0) : u.sky.rgb;
+        // below the horizon the car mirrors the road and the verge, not the sky: the dark lower half and the bright horizon line on its flanks
+        float3 groundRad = float3(0.075, 0.07, 0.062) * (u.sunIrr.rgb * shade * max(-u.sun.z, 0.1) + u.sky.rgb * 2.0) / 3.14159;
+        float below = smoothstep(0.03, -0.08, r0.z);
+        float3 env = mix(haveSky ? skyAt(sky, s, normalize(r), u.skyMap, rough * 7.0) : u.sky.rgb, groundRad, below);
         float3 f0 = mix(float3(0.04), a.rgb, metal);
         float3 F = f0 + (1.0 - f0) * pow(1.0 - ndv, 5.0);
         float al = rough * rough; float d = al * al / (3.14159 * pow(ndh * ndh * (al * al - 1.0) + 1.0, 2.0));
@@ -141,7 +144,7 @@ final class DriveRenderer {
         c += F * env * (1.0 - rough * 0.6) + F * min(d, 60.0) * u.sunIrr.rgb * ndl * shade * 0.25;
         if (kind == 1) {          // paint: a clear coat over the base, sharp reflections of the sky and sun
             float fc = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
-            float3 envc = haveSky ? skyAt(sky, s, normalize(r), u.skyMap, 0.0) : u.sky.rgb;
+            float3 envc = mix(haveSky ? skyAt(sky, s, normalize(r), u.skyMap, 0.0) : u.sky.rgb, groundRad, below);
             float ac = 0.0009; float dc = ac / (3.14159 * pow(ndh * ndh * (ac - 1.0) + 1.0, 2.0));
             c = c * (1.0 - fc) + fc * envc + fc * min(dc, 400.0) * u.sunIrr.rgb * ndl * shade * 0.25;
         } else if (kind == 2) {   // glass: dark cabin seen through, the sky in it

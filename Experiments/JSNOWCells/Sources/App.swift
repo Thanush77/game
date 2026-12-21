@@ -642,7 +642,8 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             store.parallel = 8
             store.fetch = { name, file, done in
                 let local = source.appendingPathComponent("regions/" + name + ".jsnr")
-                if FileManager.default.fileExists(atPath: local.path) {
+                let size = (try? FileManager.default.attributesOfItem(atPath: local.path)[.size] as? NSNumber)?.intValue
+                if let size = size, size == store.infos[name]?.bytes {
                     DispatchQueue.global(qos: .utility).async { do { try? FileManager.default.removeItem(at: file); try FileManager.default.copyItem(at: local, to: file); done(true) } catch { done(false) } }
                     return
                 }

@@ -13,9 +13,29 @@ MODE=${1:-auto}
 DEVICE=00008150-0011394A0E61401C; BUNDLE=local.drive.uitests.xctrunner
 HERE=${0:A:h}; ROOT=${HERE:h:h}; STREAM=$ROOT/Reports/local/saltline-stream/saltline.stream
 OUT=$ROOT/Reports/local/saltline-phone/$(date +%Y%m%d-%H%M%S); mkdir -p $OUT; DD=${TMPDIR:-/tmp}/jsnow-cells-dd
-ARGS=(-drive -pack saltline-streamed -only -render-scale 0.5 -link 400)
-echo "output: $OUT"
+ARGS=(-drive -pack saltline-streamed -only -render-scale 0.5 -link 400); LEVEL=saltline; WAIT=75
+# A level published by the cloud bake (orphan branch saltline-stream, commit named in Reports/local/saltline-lane/STREAM_SHA):
+# only its small files (about 15 MB) come to the Mac and the phone here; the phone fetches its regions itself from that commit,
+# checks each against the level's sha256 list, and keeps them (so a level larger than the Mac's free space still plays).
+SHAFILE=$ROOT/Reports/local/saltline-lane/STREAM_SHA
+if [[ -f $SHAFILE ]]; then
+  SHA=$(head -1 $SHAFILE | tr -dc '0-9a-f'); LEVEL=saltline${SHA[1,7]}; RAW=https://raw.githubusercontent.com/Thanush77/game/$SHA/saltline.stream
+  STREAM=$ROOT/Reports/local/saltline-small/$LEVEL.stream
+  if [[ ! -f $STREAM/.complete ]]; then
+    echo "fetching the small files of level $LEVEL"; mkdir -p $STREAM/car
+    for f in manifest.json base.jsnw openworld-poses.json openworld-extras.json openworld.rules prefetch-order.json sky.jpg sky.json car/car.json car/car.bin; do
+      curl -fsSL --retry 3 $RAW/$f -o $STREAM/$f || { echo "could not fetch $f"; [[ $f == openworld-extras.json || $f == prefetch-order.json ]] || exit 5 }
+    done
+    for t in $(python3 -c "import json,sys;j=json.load(open(sys.argv[1]));print(' '.join(sorted({m['texture'] for m in j['materials'] if m.get('texture')})))" $STREAM/car/car.json); do curl -fsSL --retry 3 $RAW/car/$t -o $STREAM/car/$t; done
+    python3 $ROOT/Experiments/SaltlineBake/car_wheels.py $STREAM/car || true
+    touch $STREAM/.complete
+  fi
+  ARGS=(-drive -pack $LEVEL-streamed -only -render-scale 0.5 -link 400 -cache-mb 9000 -http $RAW); WAIT=150
+fi
+echo "output: $OUT (level $LEVEL)"
 if [[ $MODE != compile ]]; then
+  # wait up to 30 minutes for the phone (asleep, charging, off the Wi-Fi for a moment)
+  for i in {1..60}; do xcrun devicectl list devices 2>/dev/null | grep "$DEVICE" | grep -q "available (paired)" && break; (( i == 1 )) && echo "waiting for the iPhone"; sleep 30; done
   xcrun devicectl list devices 2>/dev/null | grep "$DEVICE" | grep -q "available (paired)" || { echo "the iPhone is not connected and unlocked; nothing was done"; exit 1 }
 fi
 if [[ $MODE == play ]]; then xcrun devicectl device process launch --device $DEVICE --terminate-existing $BUNDLE -- $ARGS > $OUT/launch.log 2>&1; echo "SALTLINE is open on the phone"; exit 0; fi
@@ -52,16 +72,16 @@ codesign --verify --deep --strict $APP
 echo "installing"
 xcrun devicectl device install app --device $DEVICE $APP > $OUT/install.log 2>&1 || { echo "INSTALL FAILED"; tail -20 $OUT/install.log; exit 3 }
 if [[ $NOLEVEL == 0 ]]; then
-  SUM=$(cat $STREAM/manifest.json | shasum | cut -c1-12); LAST=$ROOT/Reports/local/saltline-phone/level-on-phone.txt
+  SUM=$(cat $STREAM/manifest.json $STREAM/car/car.json | shasum | cut -c1-12); LAST=$ROOT/Reports/local/saltline-phone/level-on-phone-$LEVEL.txt
   if [[ $(cat $LAST 2>/dev/null) != $SUM || -n $FORCE_LEVEL ]]; then
     echo "copying the level onto the phone ($(du -sh $STREAM | cut -f1))"
-    xcrun devicectl device copy to --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source $STREAM --destination Documents/games/saltline.stream > $OUT/level-copy.log 2>&1 && echo $SUM > $LAST || { echo "LEVEL COPY FAILED"; tail -15 $OUT/level-copy.log; exit 4 }
+    xcrun devicectl device copy to --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source $STREAM --destination Documents/games/$LEVEL.stream > $OUT/level-copy.log 2>&1 && echo $SUM > $LAST || { echo "LEVEL COPY FAILED"; tail -15 $OUT/level-copy.log; exit 4 }
   else echo "the phone already has this level"; fi
 fi
 if [[ $MODE == build ]]; then echo "INSTALLED OK"; cat $OUT/profile-expires.txt 2>/dev/null; exit 0; fi
-echo "driving by itself for 75 s"
+echo "driving by itself for $WAIT s"
 xcrun devicectl device process launch --device $DEVICE --terminate-existing $BUNDLE -- $ARGS -autodrive > $OUT/launch-auto.log 2>&1
-sleep 75
+sleep $WAIT
 xcrun devicectl device info processes --device $DEVICE 2>&1 | grep -i -E "JSNOW|xctrunner" > $OUT/processes.txt || echo "the app is not running (crashed or closed)" >> $OUT/processes.txt
 xcrun devicectl device info files --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --subdirectory Documents > $OUT/documents.txt 2>&1 || true
 xcrun devicectl device info files --device $DEVICE --domain-type systemCrashLogs > $OUT/crashes.txt 2>&1 || true

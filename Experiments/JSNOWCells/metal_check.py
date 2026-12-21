@@ -11,7 +11,7 @@ for f in sorted(src.glob('*.swift')):
         if '#include <metal_stdlib>' not in body: continue
         body = body.replace('\\\\', '\\'); n += 1
         with tempfile.NamedTemporaryFile('w', suffix='.metal', delete=False) as t: t.write(body); name = t.name
-        r = subprocess.run(['xcrun', '-sdk', 'iphoneos', 'metal', '-std=ios-metal3.0', '-c', name, '-o', '/dev/null'], capture_output=True, text=True)
+        r = subprocess.run(['xcrun', '-sdk', 'iphoneos', 'metal', '-c', name, '-o', '/dev/null'], capture_output=True, text=True)
         line0 = text[:m.start()].count('\n') + 2
         if r.returncode != 0:
             bad += 1; print(f'{f.name} shader {k} (from line {line0}): FAILED'); print(r.stderr[-4000:])
