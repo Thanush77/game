@@ -101,6 +101,13 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     half3 alb = a.rgb * (1.0h - 0.45h * wet) * (1.0h - 0.3h * roadWet) * (1.0h - 0.4h * puddle * roadWet);
     half3 c = alb * 0.31831h * (ind * half3(u.skyMul.rgb) + half3(u.sunIrr.rgb) * cosl * sunA);
     if (m.glow != 0) c += a.rgb * half(u.skyMul.w) * 0.9h;            // windows and lamps at night
+    if (m.kind == 1 && u.skyMap.z > 0.5) {
+        // leaves against the low sun glow through (thin leaves pass a warm part of the light), and no two plants are quite the same colour
+        half back = half(pow(saturate(dot(-float3(vd), -float3(u.sun.xyz))), 5.0));
+        c += alb * alb * half3(u.sunIrr.rgb) * sunA * back * 0.9h;
+        float2 cell = floor(in.world.xy / (39.37 * 3.0)); half vary = half(s_hash(cell) - 0.5);
+        c *= half3(1.0h + 0.16h * vary, 1.0h + 0.06h * vary, 1.0h - 0.1h * vary);
+    }
     if (m.kind >= 3) {                                                   // the low sun glinting on stones, asphalt and damp mud
         half3 hv = normalize(vd - half3(u.sun.xyz)); half nh = saturate(dot(n, hv));
         half shine = m.kind == 3 ? 0.07h + 0.5h * roadWet : 0.035h;
