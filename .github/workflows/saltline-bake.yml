@@ -67,4 +67,5 @@ jobs:
           cp ~/out/preview.jpg ~/out/timing.json ~/out/*_preview.png ~/out/lightmap_game.hdr ~/out/lightmap_game.json $D/ 2>/dev/null || true
           tail -n 120 ~/bake.log > $D/bake-log-tail.txt 2>/dev/null || true
           git config user.name "saltline-bake"; git config user.email "saltline-bake@users.noreply.github.com"
-          git add $D && git commit -m "SALTLINE bake results ${S0}-${S1} (run ${GITHUB_RUN_NUMBER})" && git push || echo "nothing to push"
+          git add $D && git commit -m "SALTLINE bake results ${S0}-${S1} (run ${GITHUB_RUN_NUMBER})" || exit 0
+          for t in 1 2 3 4 5 6; do git pull -q --rebase origin saltline-bake && git push -q && break; sleep $((RANDOM % 20 + 5)); done
