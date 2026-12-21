@@ -48,8 +48,9 @@ jobs:
           nproc; free -g | head -2
       - name: Stretch
         run: |
-          read S0 S1 REUSE < Experiments/SaltlineBake/AREA || true
-          echo "S0=${S0:-5400}" >> $GITHUB_ENV; echo "S1=${S1:-6400}" >> $GITHUB_ENV; echo "REUSE=${REUSE}" >> $GITHUB_ENV
+          read S0 S1 REUSE MODE < Experiments/SaltlineBake/AREA || true
+          [ "$REUSE" = "-" ] && REUSE=
+          echo "S0=${S0:-5400}" >> $GITHUB_ENV; echo "S1=${S1:-6400}" >> $GITHUB_ENV; echo "REUSE=${REUSE}" >> $GITHUB_ENV; echo "MODE=${MODE}" >> $GITHUB_ENV
       - name: Reuse an earlier Blender export
         if: env.REUSE != ''
         uses: actions/download-artifact@v4
@@ -75,17 +76,20 @@ jobs:
           [ -f ~/area/car/car.glb ] && python3 Experiments/SaltlineBake/car_pack.py ~/area/car/car.glb ~/area/carpack 2>&1 | tail -40 || true
           [ -f ~/area/car/car.glb ] || python3 Experiments/SaltlineBake/car_pack.py Experiments/SaltlineGame/game/models/car/CarConcept.gltf ~/area/carpack 2>&1 | tail -5
       - name: JSNOW import and tiles
+        if: env.MODE != 'export'
         run: |
           cd Experiments/ProvingGround/world
           set -o pipefail
           python3 scene_bake.py import ~/area ~/aout 2>&1 | tail -5
           python3 surface_bake.py tiles ~/aout 2>&1 | tail -5
       - name: JSNOW surface light (64 rays)
+        if: env.MODE != 'export'
         run: |
           cd Experiments/ProvingGround/world
           set -o pipefail
           python3 surface_bake.py light ~/aout --rays 64 2>&1 | tail -15
       - name: JSNOW stream and checks
+        if: env.MODE != 'export'
         run: |
           cd Experiments/ProvingGround/world
           python3 surface_bake.py check ~/aout --views 4 --spp 32 2>&1 | tail -3 > ~/check.json || true
@@ -110,6 +114,7 @@ jobs:
           git add $D && git commit -q -m "SALTLINE area results ${S0}-${S1} (run ${GITHUB_RUN_NUMBER})" || exit 0
           for t in 1 2 3 4 5 6; do git pull -q --rebase origin saltline-bake && git push -q && break; sleep $((RANDOM % 20 + 5)); done
       - name: Publish the stream folder (orphan branch saltline-stream)
+        if: env.MODE != 'export'
         run: |
           set -e
           S=~/aout/saltline.stream; [ -d $S ] || exit 0

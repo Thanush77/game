@@ -7,6 +7,7 @@
 # The car is not exported: the engine draws it live.
 if os.environ.get('AREA') == '1':
     import json as _json, bmesh, numpy as np
+    from mathutils import Matrix
     from mathutils import kdtree as _kd
     AO = os.environ.get('AREA_OUT', os.path.join(OUT, 'area')); os.makedirs(os.path.join(AO, 'tex'), exist_ok=True)
     TA = {}; _t0 = time.time()
@@ -131,7 +132,7 @@ if os.environ.get('AREA') == '1':
             x0_, y0_ = kx * CS, ky * CS
             fn = lambda P, U, x0_=x0_, y0_=y0_: np.stack([(P[:, 0] - x0_) / CS, (P[:, 1] - y0_) / CS], 1)
             ob = make_chunk(f'ground_{kx}_{ky}', co, tv, tl, uv, sel, fn, tmat)
-            res = 1024 if road_dist(x0_ + CS / 2, y0_ + CS / 2) < 70 else 512
+            res = int(os.environ.get('GROUND_NEAR', '2048')) if road_dist(x0_ + CS / 2, y0_ + CS / 2) < 75 else int(os.environ.get('GROUND_FAR', '1024'))
             ob.hide_render = False; bake_colour(ob, res, res, f'ground_{kx}_{ky}'); ob.hide_render = True; chunks.append(ob)
         bpy.data.objects.remove(terrain, do_unlink=True)
         _tick('ground baked %d' % len(chunks))
@@ -142,7 +143,7 @@ if os.environ.get('AREA') == '1':
             sel = rk == k; v0_ = k * RS
             fn = lambda P, U, v0_=v0_: np.stack([(U[:, 0] + 5.3) / 10.6, (U[:, 1] - v0_) / RS], 1)
             ob = make_chunk(f'road_{k}', co, tv, tl, uv, sel, fn, rmat)
-            ob.hide_render = False; bake_colour(ob, 256, 1152, f'road_{k}'); ob.hide_render = True; chunks.append(ob)
+            ob.hide_render = False; bake_colour(ob, 512, 2304, f'road_{k}'); ob.hide_render = True; chunks.append(ob)        # 2 cm a pixel
         bpy.data.objects.remove(road, do_unlink=True)
         _tick('road baked %d' % (len(chunks) - n0))
         set_render(scn.objects, True)
@@ -174,7 +175,7 @@ if os.environ.get('AREA') == '1':
         cx, cz = (lo.x + hi.x) / 2, (lo.z + hi.z) / 2
         cc.location = (cx, lo.y - 50, -20000 + cz); cc.rotation_euler = (math.pi / 2, 0, 0)
         prev = scn.camera; scn.camera = cc; r_ = scn.render
-        side = 512 if h > 2 else 256; r_.resolution_x = side if w >= h else max(32, int(side * w / h)); r_.resolution_y = side if h >= w else max(32, int(side * h / w))
+        side = 1024 if h > 2 else 512; r_.resolution_x = side if w >= h else max(32, int(side * w / h)); r_.resolution_y = side if h >= w else max(32, int(side * h / w))
         r_.film_transparent = True; scn.cycles.samples = 16
         r_.image_settings.file_format = 'PNG'; r_.image_settings.color_mode = 'RGBA'
         path = os.path.join(AO, 'tex', f'card_{model}.png'); r_.filepath = path
@@ -228,12 +229,18 @@ if os.environ.get('AREA') == '1':
         import traceback; traceback.print_exc()
     _tick('cards')
 
-    # ---------------------------------------------------------------- 5. palms become real meshes (their leaflets are geometry already)
+    # ---------------------------------------------------------------- 5. palms: one copy of the palm's trunk and fronds per palm (shared meshes: the export instances them)
     try:
+        pc_ = bpy.data.collections.get('palm'); n_ = 0
+        if pc_:
+            for p in S['palms']:
+                M = Matrix.Translation((p['x'], p['y'], p['z'] - 0.2)) @ Matrix.Rotation(p['r'], 4, 'Z') @ Matrix.Scale(p['h'] / 12.0, 4)
+                for src in pc_.objects:
+                    if src.type != 'MESH': continue
+                    W_ = src.matrix_world.copy(); o = src.copy(); o.parent = None; o.name = 'palm_' + src.name; o.matrix_world = M @ W_; scn.collection.objects.link(o); n_ += 1
         pp = scn.objects.get('pts_palms')
-        if pp:
-            for o in scn.objects: o.select_set(False)
-            pp.select_set(True); bpy.context.view_layer.objects.active = pp; bpy.ops.object.convert(target='MESH')
+        if pp: bpy.data.objects.remove(pp, do_unlink=True)
+        print('AREA palms', n_, flush=True)
     except Exception:
         import traceback; traceback.print_exc()
     # the sea: a plane over the area only (beyond it, the backdrop's sea)
@@ -260,7 +267,8 @@ if os.environ.get('AREA') == '1':
     _json.dump({'points': pts}, open(os.path.join(AO, 'route.json'), 'w'))
     sd = -sun_dir
     _json.dump({'name': 'SALTLINE coast, %d-%d m' % (S['S0'], S['S1']), 'sun': [sd.x, sd.y, sd.z], 'sunIrradiance': [4.6, 2.9, 1.55], 'sky': [0.34, 0.37, 0.48],
-                'exposure': 1.6, 'foliage': ['card_', 'leaf', 'frond'], 'water': ['sea_water'], 'glow': [], 'tileM': 48, 'texelCm': 25, 'textureMax': 1024},
+                'exposure': 1.6, 'foliage': ['card_', 'leaf', 'frond'], 'water': ['sea_water'], 'glow': [], 'tileM': 48, 'texelCm': 12, 'foliageTexelScale': 0.4,
+                'textureMax': int(os.environ.get('TEXTURE_MAX', '2560'))},
                open(os.path.join(AO, 'area.json'), 'w'), indent=1)
     _json.dump(TA, open(os.path.join(AO, 'export-timing.json'), 'w'), indent=1)
     _tick('exported')

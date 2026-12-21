@@ -18,7 +18,8 @@ def road_material():
     wet = N.new('ShaderNodeMix'); wet.data_type = 'RGBA'; wet.blend_type = 'MULTIPLY'; wet.inputs[0].default_value = 1.0
     L.new(a['diff'], wet.inputs[6]); wet.inputs[7].default_value = (0.42, 0.42, 0.42, 1)
     paint = N.new('ShaderNodeRGB'); paint.outputs[0].default_value = (0.75, 0.75, 0.72, 1)
-    col = mix(nt, line.outputs[0], wet.outputs[2], paint.outputs[0]); col = mix(nt, sh.outputs[0], col, g['diff'])
+    gd = N.new('ShaderNodeHueSaturation'); gd.inputs['Saturation'].default_value = 0.35; gd.inputs['Value'].default_value = 0.8; L.new(g['diff'], gd.inputs['Color'])   # grey roadside gravel, not orange
+    col = mix(nt, line.outputs[0], wet.outputs[2], paint.outputs[0]); col = mix(nt, sh.outputs[0], col, gd.outputs['Color'])
     # puddles from large-scale noise: near-zero roughness, flat normal
     pn = N.new('ShaderNodeTexNoise'); pn.inputs['Scale'].default_value = 0.35; pn.inputs['Detail'].default_value = 6
     L.new(uv, pn.inputs['Vector'])

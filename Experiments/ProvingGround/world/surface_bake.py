@@ -77,7 +77,9 @@ def tiles(out):
             a = xatlas.Atlas(); keep = []
             for i, sel in members:
                 p = parts[i]; f = p['f'][sel]; used, inv = np.unique(f, return_inverse=True)
-                a.add_mesh(p['v'][used], inv.reshape(-1, 3).astype(np.uint32), p['n'][used]); keep.append((i, used))
+                # foliage (cards, leaves) takes its light at a coarser texel than the ground: the atlas sees it shrunk (area.json foliageTexelScale)
+                fs = float(w.get('foliageTexelScale', 1.0)) if (p['info'].get('kind') == 'foliage' or p['info']['name'].startswith('crowns')) else 1.0
+                a.add_mesh(p['v'][used] * fs, inv.reshape(-1, 3).astype(np.uint32), p['n'][used]); keep.append((i, used))
             po = xatlas.PackOptions(); po.texels_per_unit = 1.0 / (texel / 100 * IN); po.padding = s['atlasPadding']; po.bilinear = True; po.resolution = 0; po.rotate_charts = True
             a.generate(xatlas.ChartOptions(), po)
             if a.atlas_count == 1 and max(a.width, a.height) <= 4096: break

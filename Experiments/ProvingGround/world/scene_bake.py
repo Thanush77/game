@@ -161,7 +161,8 @@ def import_area(area, out):
              'grid': cfg.get('grid', O.GRID), 'spread': int(cfg.get('spread', 1)), 'sun': cfg.get('sun', O.SUN.tolist()),
              'sunIrradiance': cfg.get('sunIrradiance', O.SUN_IRR.tolist()), 'sky': cfg.get('sky', O.SKY.tolist()), 'exposure': cfg.get('exposure', O.EXPOSURE),
              'population': cfg.get('population', 'normal'), 'route': {'path': path, 'stretches': stretches},
-             'tileM': float(cfg.get('tileM', 48)), 'texelCm': float(cfg.get('texelCm', 8)), 'textureMax': int(cfg.get('textureMax', 1024))}      # surface_bake.py
+             'tileM': float(cfg.get('tileM', 48)), 'texelCm': float(cfg.get('texelCm', 8)), 'textureMax': int(cfg.get('textureMax', 1024)),
+             'foliageTexelScale': float(cfg.get('foliageTexelScale', 1.0))}      # surface_bake.py
     (out/'world.json').write_text(json.dumps(world))
     print(f'imported {src.name}: {len(parts)} materials, {tris} triangles, bounds {np.round(lo / IN, 1).tolist()} .. {np.round(hi / IN, 1).tolist()} m;'
           f' route {len(path)} poses = {len(path) / 20:.1f} s')
