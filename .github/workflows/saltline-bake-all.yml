@@ -1,0 +1,47 @@
+# SALTLINE: the whole 3 km course (5.0 to 8.0 km), baked as 15 stretches of 200 m side by side on free CPU runners.
+# Started by hand only (Actions > SALTLINE bake, all > Run workflow), after the single-stretch test has been checked.
+name: SALTLINE bake, all
+on:
+  workflow_dispatch:
+    inputs:
+      samples: { description: 'path-tracing samples', default: '128' }
+      lightmap: { description: 'terrain lightmap size (px)', default: '2048' }
+permissions:
+  contents: write
+jobs:
+  bake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 15
+      matrix:
+        s0: [5000, 5200, 5400, 5600, 5800, 6000, 6200, 6400, 6600, 6800, 7000, 7200, 7400, 7600, 7800]
+    env:
+      SAMPLES: ${{ inputs.samples }}
+      LMPX: ${{ inputs.lightmap }}
+      BLENDER: blender-4.2.3-linux-x64
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Experiments/SaltlineGame/game
+            Experiments/SaltlineBake
+      - uses: actions/cache@v4
+        with: { path: '~/blender', key: '${{ env.BLENDER }}' }
+      - uses: actions/cache@v4
+        with: { path: '~/assets', key: 'polyhaven-v1-${{ hashFiles(''Experiments/SaltlineBake/fetch_assets.py'') }}' }
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxkbcommon0 libsm6 libxrender1 libgl1 libegl1 >/dev/null
+          if [ ! -x ~/blender/blender ]; then curl -sSL "https://download.blender.org/release/Blender4.2/${BLENDER}.tar.xz" | tar xJ -C ~ && mv ~/${BLENDER} ~/blender; fi
+      - name: Bake stretch ${{ matrix.s0 }}
+        run: |
+          set -o pipefail
+          S1=$(( ${{ matrix.s0 }} + 200 ))
+          node Experiments/SaltlineBake/export_section.mjs ${{ matrix.s0 }} $S1 ~/section
+          python3 Experiments/SaltlineBake/fetch_assets.py ~/assets
+          ~/blender/blender -b --python Experiments/SaltlineBake/bake.py -- ~/section ~/assets ~/out $SAMPLES $LMPX 2>&1 | tee ~/bake.log | grep -E 'STEP|DONE|Error|Traceback' | tail -n 60
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'saltline-${{ matrix.s0 }}', path: '~/out', retention-days: 7 }
