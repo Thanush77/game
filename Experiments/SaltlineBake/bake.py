@@ -353,14 +353,14 @@ L.new(env.outputs['Color'], clampN.inputs[6]); clampN.inputs[7].default_value = 
 gv = N.new('ShaderNodeTexCoord').outputs['Generated']; nv = N.new('ShaderNodeVectorMath'); nv.operation = 'NORMALIZE'; L.new(gv, nv.inputs[0])
 dt = N.new('ShaderNodeVectorMath'); dt.operation = 'DOT_PRODUCT'; L.new(nv.outputs[0], dt.inputs[0]); dt.inputs[1].default_value = tuple(sun_dir)
 sx = N.new('ShaderNodeSeparateXYZ'); L.new(nv.outputs[0], sx.inputs[0])
-toward = N.new('ShaderNodeMapRange'); toward.inputs[1].default_value = -0.2; toward.inputs[2].default_value = 1.0; L.new(dt.outputs['Value'], toward.inputs[0])
+toward = N.new('ShaderNodeMapRange'); toward.inputs[1].default_value = 0.35; toward.inputs[2].default_value = 1.0; L.new(dt.outputs['Value'], toward.inputs[0])
 low = N.new('ShaderNodeMapRange'); low.inputs[1].default_value = 0.45; low.inputs[2].default_value = 0.0; L.new(sx.outputs['Z'], low.inputs[0])
 fac = N.new('ShaderNodeMath'); fac.operation = 'MAXIMUM'; L.new(toward.outputs[0], fac.inputs[0])
-lw = N.new('ShaderNodeMath'); lw.operation = 'MULTIPLY'; lw.inputs[1].default_value = 0.7; L.new(low.outputs[0], lw.inputs[0]); L.new(lw.outputs[0], fac.inputs[1])
+lw = N.new('ShaderNodeMath'); lw.operation = 'MULTIPLY'; lw.inputs[1].default_value = 0.45; L.new(low.outputs[0], lw.inputs[0]); L.new(lw.outputs[0], fac.inputs[1])
 warm = N.new('ShaderNodeMix'); warm.data_type = 'RGBA'; warm.blend_type = 'MULTIPLY'; L.new(fac.outputs[0], warm.inputs[0])
-L.new(clampN.outputs[2], warm.inputs[6]); warm.inputs[7].default_value = (1.9, 0.82, 0.38, 1)
+L.new(clampN.outputs[2], warm.inputs[6]); warm.inputs[7].default_value = (1.45, 0.9, 0.62, 1)
 cool = N.new('ShaderNodeMix'); cool.data_type = 'RGBA'; cool.blend_type = 'MULTIPLY'; cool.inputs[0].default_value = 1.0
-L.new(warm.outputs[2], cool.inputs[6]); cool.inputs[7].default_value = (0.72, 0.68, 0.85, 1)
+L.new(warm.outputs[2], cool.inputs[6]); cool.inputs[7].default_value = (0.86, 0.86, 0.96, 1)
 L.new(cool.outputs[2], bg.inputs['Color']); bg.inputs['Strength'].default_value = 1.3
 # the sun itself: a disc 0.6 degrees across, far away, very bright, so it glows like the real thing
 bpy.ops.mesh.primitive_uv_sphere_add(radius=26.0, location=tuple(Vector(S['cam']['pos']) + sun_dir * 2500.0)); sd_ = bpy.context.active_object
@@ -379,8 +379,8 @@ scn.use_nodes = True; ct = scn.node_tree; ct.nodes.clear()
 bpy.context.view_layer.use_pass_mist = True; scn.world.mist_settings.start = 40; scn.world.mist_settings.depth = 2200; scn.world.mist_settings.falloff = 'QUADRATIC'
 rl = ct.nodes.new('CompositorNodeRLayers'); gl = ct.nodes.new('CompositorNodeGlare'); gl.glare_type = 'FOG_GLOW'; gl.threshold = 1.0; gl.size = 8; gl.mix = -0.55
 cb = ct.nodes.new('CompositorNodeColorBalance'); cb.correction_method = 'OFFSET_POWER_SLOPE'
-cb.slope = (1.16, 0.97, 0.82); cb.power = (1.08, 1.12, 1.2); cb.offset = (0.0, -0.006, 0.004)
-hs = ct.nodes.new('CompositorNodeHueSat'); hs.inputs['Saturation'].default_value = 1.32
+cb.slope = (1.08, 0.99, 0.9); cb.power = (1.08, 1.12, 1.2); cb.offset = (0.0, -0.006, 0.004)
+hs = ct.nodes.new('CompositorNodeHueSat'); hs.inputs['Saturation'].default_value = 1.1
 co_ = ct.nodes.new('CompositorNodeComposite')
 hz = ct.nodes.new('CompositorNodeMixRGB'); hz.blend_type = 'MIX'; hz.inputs[2].default_value = (1.4, 0.75, 0.48, 1)
 mm = ct.nodes.new('CompositorNodeMath'); mm.operation = 'MULTIPLY'; mm.inputs[1].default_value = 0.45; ct.links.new(rl.outputs['Mist'], mm.inputs[0]); ct.links.new(mm.outputs[0], hz.inputs[0])
@@ -388,7 +388,7 @@ ct.links.new(rl.outputs['Image'], hz.inputs[1]); ct.links.new(hz.outputs[0], gl.
 mark('grade')
 
 # ---------------------------------------------------------------- 1. preview from the driver's view
-cam = bpy.data.cameras.new('cam'); cam.lens = 28; co = bpy.data.objects.new('cam', cam); scn.collection.objects.link(co); scn.camera = co
+cam = bpy.data.cameras.new('cam'); cam.lens = 24; co = bpy.data.objects.new('cam', cam); scn.collection.objects.link(co); scn.camera = co
 co.location = Vector(S['cam']['pos']); co.rotation_euler = (Vector(S['cam']['look']) - co.location).to_track_quat('-Z', 'Y').to_euler()
 scn.render.resolution_x, scn.render.resolution_y = (1920, 1080) if HERO else (1280, 720)
 scn.render.image_settings.file_format = 'JPEG'; scn.render.image_settings.quality = 92

@@ -87,7 +87,7 @@ for (let i = a; i <= b; i += 9 + Math.floor(rng() * 14)) {
 const lane = -1.8, ki = S0 + 36, ci = ki - 6, li = ki + 4;
 const at = (i, up) => [road.x[i] - road.ty[i] * lane, road.y[i] + road.tx[i] * lane, road.z[i] + up];
 const carYaw = Math.atan2(road.ty[ki], road.tx[ki]);
-const cam = { pos: at(ci, 1.9), look: at(li, 0.95) };
+const cam = { pos: at(ci, 1.9), look: (() => { const p = at(li, 0.95); return [p[0] - road.ty[li] * 1.6, p[1] + road.tx[li] * 1.6, p[2]]; })() };   // a touch left, toward the sun over the sea
 const car = { pos: at(ki, 0.0), yaw: carYaw };
 // a thick grass carpet where the camera looks: the first 160 m ahead, from the road edge out to 45 m
 for (let i = ci - 4; i < Math.min(b, ci + 160); i++) for (const side of [1, -1]) {
