@@ -1,7 +1,11 @@
 # SALTLINE: the whole 3 km course (5.0 to 8.0 km), baked as 15 stretches of 200 m side by side on free CPU runners.
 # Started by hand only (Actions > SALTLINE bake, all > Run workflow), after the single-stretch test has been checked.
 name: SALTLINE bake, all
+# Also starts when Experiments/SaltlineBake/BAKE_ALL changes on the saltline-bake branch (its first line: samples lightmap_px).
 on:
+  push:
+    branches: [saltline-bake]
+    paths: ['Experiments/SaltlineBake/BAKE_ALL']
   workflow_dispatch:
     inputs:
       samples: { description: 'path-tracing samples', default: '128' }
@@ -18,8 +22,6 @@ jobs:
       matrix:
         s0: [5000, 5200, 5400, 5600, 5800, 6000, 6200, 6400, 6600, 6800, 7000, 7200, 7400, 7600, 7800]
     env:
-      SAMPLES: ${{ inputs.samples }}
-      LMPX: ${{ inputs.lightmap }}
       BLENDER: blender-4.2.3-linux-x64
     steps:
       - uses: actions/checkout@v4
@@ -38,6 +40,8 @@ jobs:
       - name: Bake stretch ${{ matrix.s0 }}
         run: |
           set -o pipefail
+          SAMPLES=${{ inputs.samples }}; LMPX=${{ inputs.lightmap }}
+          if [ -z "$SAMPLES" ]; then read SAMPLES LMPX < Experiments/SaltlineBake/BAKE_ALL; fi
           S1=$(( ${{ matrix.s0 }} + 200 ))
           node Experiments/SaltlineBake/export_section.mjs ${{ matrix.s0 }} $S1 ~/section
           python3 Experiments/SaltlineBake/fetch_assets.py ~/assets
@@ -45,3 +49,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'saltline-${{ matrix.s0 }}', path: '~/out', retention-days: 7 }
+      - name: Save the preview to the branch
+        if: always()
+        run: |
+          D=Experiments/SaltlineBake/results/all-run${GITHUB_RUN_NUMBER}/s${{ matrix.s0 }}
+          mkdir -p $D && cp ~/out/preview.jpg ~/out/timing.json $D/ 2>/dev/null || true
+          git config user.name "saltline-bake"; git config user.email "saltline-bake@users.noreply.github.com"
+          git add $D && git commit -qm "SALTLINE full bake: stretch ${{ matrix.s0 }} (run ${GITHUB_RUN_NUMBER})" || exit 0
+          for t in 1 2 3 4 5; do git pull -q --rebase origin saltline-bake && git push -q && break; sleep $((RANDOM % 20 + 5)); done

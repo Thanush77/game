@@ -29,7 +29,7 @@ scn.cycles.denoiser = 'OPENIMAGEDENOISE'
 scn.cycles.max_bounces = 6
 scn.view_settings.view_transform = 'AgX'
 scn.view_settings.look = 'AgX - Punchy'
-scn.view_settings.exposure = -0.25
+scn.view_settings.exposure = -0.1
 
 # ---------------------------------------------------------------- materials from the scans
 def img(path, colour):
@@ -60,6 +60,7 @@ def terrain_material():
     geo = N.new('ShaderNodeNewGeometry'); xyz = N.new('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Position'], xyz.inputs[0])
     pos = geo.outputs['Position']
     grass = scan_nodes(nt, 'aerial_grass_rock' if os.path.exists(os.path.join(ASSETS, 'tex', 'aerial_grass_rock_diff.jpg')) else 'coast_sand_rocks_02', pos, 0.2)
+    gt = N.new('ShaderNodeMix'); gt.data_type = 'RGBA'; gt.blend_type = 'MULTIPLY'; gt.inputs[0].default_value = 1.0; L.new(grass['diff'], gt.inputs[6]); gt.inputs[7].default_value = (0.62, 0.95, 0.45, 1); grass['diff'] = gt.outputs[2]
     forest = scan_nodes(nt, 'forest_ground_04', pos, 0.3)
     sand = scan_nodes(nt, 'damp_beach_sand', pos, 0.3)
     rock = scan_nodes(nt, 'coast_land_rocks_01', pos, 0.12)
@@ -98,14 +99,14 @@ def road_material():
     # puddles from large-scale noise: near-zero roughness, flat normal
     pn = N.new('ShaderNodeTexNoise'); pn.inputs['Scale'].default_value = 0.35; pn.inputs['Detail'].default_value = 6
     L.new(uv, pn.inputs['Vector'])
-    pud = N.new('ShaderNodeMapRange'); pud.inputs[1].default_value = 0.57; pud.inputs[2].default_value = 0.63; L.new(pn.outputs['Fac'], pud.inputs[0])
-    rr = N.new('ShaderNodeMath'); rr.operation = 'MULTIPLY'; rr.inputs[1].default_value = 0.6; L.new(a['rough'], rr.inputs[0])
+    pud = N.new('ShaderNodeMapRange'); pud.inputs[1].default_value = 0.5; pud.inputs[2].default_value = 0.56; L.new(pn.outputs['Fac'], pud.inputs[0])
+    rr = N.new('ShaderNodeMath'); rr.operation = 'MULTIPLY'; rr.inputs[1].default_value = 0.45; L.new(a['rough'], rr.inputs[0])
     rough = mix(nt, pud.outputs[0], rr.outputs[0], N.new('ShaderNodeValue').outputs[0], 'FLOAT')
     rough = mix(nt, sh.outputs[0], rough, g['rough'], 'FLOAT')
     flat = N.new('ShaderNodeNewGeometry').outputs['Normal']
     nrm = mix(nt, pud.outputs[0], a['normal'], flat, 'VECTOR')
     L.new(col, bsdf.inputs['Base Color']); L.new(rough, bsdf.inputs['Roughness']); L.new(nrm, bsdf.inputs['Normal'])
-    bsdf.inputs['Coat Weight'].default_value = 0.18; bsdf.inputs['Coat Roughness'].default_value = 0.06
+    bsdf.inputs['Coat Weight'].default_value = 0.3; bsdf.inputs['Coat Roughness'].default_value = 0.06
     return mat
 
 def metal(name, rgb, rough):
@@ -276,7 +277,7 @@ want_ang = math.atan2(sun_dir.y, -sun_dir.x)
 mp = N.new('ShaderNodeMapping'); tc = N.new('ShaderNodeTexCoord'); L.new(tc.outputs['Generated'], mp.inputs['Vector'])
 mp.inputs['Rotation'].default_value = (0, 0, photo_ang - want_ang)
 L.new(mp.outputs['Vector'], env.inputs['Vector'])
-bg = N['Background']; L.new(env.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = 1.0
+bg = N['Background']; L.new(env.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = 1.25
 sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 5.0; sun.angle = math.radians(0.6); sun.color = (1.0, 0.55, 0.28)
 so = bpy.data.objects.new('sun', sun); scn.collection.objects.link(so)
 so.rotation_euler = (-sun_dir).to_track_quat('-Z', 'Y').to_euler()
@@ -287,8 +288,8 @@ mark('sky')
 scn.use_nodes = True; ct = scn.node_tree; ct.nodes.clear()
 rl = ct.nodes.new('CompositorNodeRLayers'); gl = ct.nodes.new('CompositorNodeGlare'); gl.glare_type = 'FOG_GLOW'; gl.threshold = 1.0; gl.size = 8; gl.mix = -0.55
 cb = ct.nodes.new('CompositorNodeColorBalance'); cb.correction_method = 'OFFSET_POWER_SLOPE'
-cb.slope = (1.28, 0.98, 0.74); cb.power = (0.95, 1.0, 1.12); cb.offset = (0.0, -0.004, 0.006)
-hs = ct.nodes.new('CompositorNodeHueSat'); hs.inputs['Saturation'].default_value = 1.18
+cb.slope = (1.16, 0.97, 0.82); cb.power = (1.08, 1.12, 1.2); cb.offset = (0.0, -0.006, 0.004)
+hs = ct.nodes.new('CompositorNodeHueSat'); hs.inputs['Saturation'].default_value = 1.32
 co_ = ct.nodes.new('CompositorNodeComposite')
 ct.links.new(rl.outputs['Image'], gl.inputs['Image']); ct.links.new(gl.outputs['Image'], cb.inputs['Image']); ct.links.new(cb.outputs['Image'], hs.inputs['Image']); ct.links.new(hs.outputs['Image'], co_.inputs['Image'])
 mark('grade')

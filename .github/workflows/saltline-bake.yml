@@ -6,7 +6,7 @@ name: SALTLINE bake
 on:
   push:
     branches: [saltline-bake]
-    paths: ['Experiments/SaltlineBake/**', '.github/workflows/saltline-bake.yml']
+    paths: ['Experiments/SaltlineBake/TEST']
   workflow_dispatch:
     inputs:
       s0: { description: 'section start (m)', default: '5400' }
