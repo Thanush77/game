@@ -55,6 +55,8 @@ jobs:
           set -o pipefail
           AREA_OUT=~/area ~/blender/blender -b --python Experiments/SaltlineBake/bake.py -- ~/section ~/assets ~/out 64 1024 2>&1 | tee ~/area.log | grep -E 'AREA|PART|Error|Traceback' | tail -n 120
           ls -la ~/area | head; du -sh ~/area
+      - name: The car for the phone
+        run: python3 Experiments/SaltlineBake/car_pack.py ~/area/car/car.glb ~/area/carpack 2>&1 | tail -40 || true
       - name: JSNOW import and tiles
         run: |
           cd Experiments/ProvingGround/world
@@ -93,6 +95,9 @@ jobs:
           S=~/aout/saltline.stream; [ -d $S ] || exit 0
           W=~/streamrepo; rm -rf $W; mkdir -p $W; cd $W; git init -q; git checkout -q -b saltline-stream
           mkdir -p saltline.stream; cp -r $S/. saltline.stream/
+          # the far world's backdrop and the live car travel with the level: the app looks for them in its folder
+          cp ~/area/sky.jpg ~/area/sky.json saltline.stream/ 2>/dev/null || true
+          [ -d ~/area/carpack ] && mkdir -p saltline.stream/car && cp ~/area/carpack/* saltline.stream/car/ || true
           # GitHub refuses files over 100 MB: split any big one into 90 MB parts (joined again on the Mac)
           find saltline.stream -type f -size +90M | while read f; do split -b 90m -d -a 3 "$f" "$f.part"; rm "$f"; echo "$f" >> SPLIT.txt; done
           echo "run ${GITHUB_RUN_NUMBER} ${GITHUB_SHA} ${S0}-${S1}" > STREAM.txt; cp ~/area/sky.jpg ~/area/sky.json . 2>/dev/null || true

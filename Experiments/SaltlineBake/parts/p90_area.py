@@ -53,6 +53,21 @@ if os.environ.get('AREA') == '1':
         import traceback; traceback.print_exc()
     _tick('backdrop')
 
+    # ---------------------------------------------------------------- 1b. the car on its own (the engine draws it live): car space, materials as factors and textures
+    try:
+        if car_objs and 'rig' in globals():
+            rig.location = (0, 0, 0); rig.rotation_euler = (0, 0, 0); bpy.context.view_layer.update()
+            for o in scn.objects: o.select_set(False)
+            rig.select_set(True)
+            for o in car_objs:
+                if o.name in scn.objects: o.select_set(True)
+            os.makedirs(os.path.join(AO, 'car'), exist_ok=True)
+            bpy.ops.export_scene.gltf(filepath=os.path.join(AO, 'car', 'car.glb'), export_format='GLB', use_selection=True, export_apply=True,
+                                      export_materials='EXPORT', export_image_format='AUTO', export_cameras=False, export_lights=False, export_yup=True)
+    except Exception:
+        import traceback; traceback.print_exc()
+    _tick('car')
+
     # ---------------------------------------------------------------- 2. the far world goes: it lives in the backdrop now
     for o in list(scn.objects):
         if o in car_objs or o.name.startswith(('far_mountains', 'pts_town', 'pts_studs', 'Sphere', 'Plane', 'pano')) or o.type in ('LIGHT', 'CAMERA'):

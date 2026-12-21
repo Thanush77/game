@@ -1,0 +1,52 @@
+#!/bin/zsh
+# SALTLINE on the iPhone: build JSNOWCells with the SALTLINE level (Reports/local/saltline-stream/saltline.stream), install it in
+# place of the "UITests-Runner" helper (the same signing as ./run_phone.sh replace: no account needed), then:
+#   ./run_saltline.sh build   build and install only
+#   ./run_saltline.sh auto    build, install, the car drives itself for 75 s; status, log and screenshots fetched to Reports/local/saltline-phone/<time>,
+#                             then the game is left open for the player
+#   ./run_saltline.sh play    open the installed game for the player
+# The phone must be connected, unlocked and awake. Nothing in HALLOW, Telegram or any other app is touched.
+set -e
+MODE=${1:-auto}
+DEVICE=00008150-0011394A0E61401C; BUNDLE=local.drive.uitests.xctrunner
+HERE=${0:A:h}; ROOT=${HERE:h:h}; STREAM=$ROOT/Reports/local/saltline-stream/saltline.stream
+OUT=$ROOT/Reports/local/saltline-phone/$(date +%Y%m%d-%H%M%S); mkdir -p $OUT; DD=${TMPDIR:-/tmp}/jsnow-cells-dd
+ARGS=(-drive -pack saltline-streamed -only -render-scale 0.5)
+echo "output: $OUT"
+xcrun devicectl list devices 2>/dev/null | grep "$DEVICE" | grep -q "available (paired)" || { echo "the iPhone is not connected and unlocked; nothing was done"; exit 1 }
+if [[ $MODE == play ]]; then xcrun devicectl device process launch --device $DEVICE --terminate-existing $BUNDLE -- $ARGS > $OUT/launch.log 2>&1; echo "SALTLINE is open on the phone"; exit 0; fi
+[[ -f $STREAM/base.jsnw ]] || { echo "no SALTLINE level at $STREAM"; exit 1 }
+# The app's Data folder carries only SALTLINE; the earlier test data is kept beside it (moved once, never deleted)
+cd $HERE
+if [[ -d Data && ! -f Data/.saltline ]]; then mv Data Data-before-saltline-$(date +%Y%m%d-%H%M%S); fi
+rm -rf Data; mkdir -p Data/games; touch Data/.saltline
+cp -R $STREAM Data/games/saltline.stream
+print -r -- "$ARGS" > Data/launch-args.txt
+python3 $HERE/assemble_sources.py
+echo "building"
+PROFILE=$(grep -l "$BUNDLE" ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/*.mobileprovision | head -1)
+xcodebuild -project JSNOWCells.xcodeproj -scheme JSNOWCells -configuration Release -destination 'generic/platform=iOS' -derivedDataPath $DD \
+  PRODUCT_BUNDLE_IDENTIFIER=$BUNDLE CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO IPHONEOS_DEPLOYMENT_TARGET=18.0 SWIFT_OBJC_BRIDGING_HEADER=$HERE/Sources/Bridge.h \
+  "HEADER_SEARCH_PATHS=$ROOT/jsnow/Phase0 $ROOT/Experiments/JSNOWNeuralWorld" "OTHER_LDFLAGS=$HERE/build-ios/libjsnowbridge.a" build > $OUT/build.log 2>&1 || {
+  echo "BUILD FAILED"; grep -E "error:" $OUT/build.log | head -40; exit 2 }
+APP=$DD/Build/Products/Release-iphoneos/JSNOWCells.app
+/usr/libexec/PlistBuddy -c "Add :CADisableMinimumFrameDurationOnPhone bool true" $APP/Info.plist 2>/dev/null || true
+security cms -D -i "$PROFILE" > $OUT/profile.plist; /usr/libexec/PlistBuddy -x -c "Print :Entitlements" $OUT/profile.plist > $OUT/entitlements.plist
+/usr/libexec/PlistBuddy -c "Print :ExpirationDate" $OUT/profile.plist > $OUT/profile-expires.txt 2>/dev/null || true
+cp "$PROFILE" $APP/embedded.mobileprovision
+IDENTITY=$(security find-identity -v -p codesigning | awk '/Apple Development/{print $2; exit}')
+codesign -f -s $IDENTITY --entitlements $OUT/entitlements.plist --generate-entitlement-der $APP > $OUT/sign.log 2>&1
+codesign --verify --deep --strict $APP
+echo "installing"
+xcrun devicectl device install app --device $DEVICE $APP > $OUT/install.log 2>&1 || { echo "INSTALL FAILED"; tail -20 $OUT/install.log; exit 3 }
+if [[ $MODE == build ]]; then echo "installed"; exit 0; fi
+echo "driving by itself for 75 s"
+xcrun devicectl device process launch --device $DEVICE --terminate-existing $BUNDLE -- $ARGS -autodrive > $OUT/launch-auto.log 2>&1
+sleep 75
+copyf() { xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/$1 --destination $OUT/$1 > /dev/null 2>&1 || true }
+for f in drive-status.json error.txt drive-shot-0.png drive-shot-1.png drive-shot-2.png drive-shot-3.png drive-shot-4.png drive-shot-5.png drive-shot-6.png; do copyf $f; done
+ls -la $OUT
+[[ -f $OUT/drive-status.json ]] && cat $OUT/drive-status.json
+[[ -f $OUT/error.txt ]] && { echo "APP ERROR:"; cat $OUT/error.txt }
+xcrun devicectl device process launch --device $DEVICE --terminate-existing $BUNDLE -- $ARGS > $OUT/launch.log 2>&1 || true
+echo "done; SALTLINE is open on the phone for the player"

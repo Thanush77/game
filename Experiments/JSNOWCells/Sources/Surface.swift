@@ -25,13 +25,14 @@ struct SurfaceUniforms {
     var skyColour: SIMD4<Float>      // sky radiance (linear): what wet ground and water reflect
     var tintMul: SIMD4<Float>
     var tintAdd: SIMD4<Float>
+    var skyMap: SIMD4<Float> = .zero  // the backdrop's sun column (0-1), the sun's azimuth (rad), 1 when a backdrop is bound (SALTLINE)
 }
 struct SurfaceMaterialUniforms { var kind: Int32; var masked: Int32; var glow: Int32; var sunRed: Int32 = 0 }   // sunRed: split light, the sun term is .r of its own texture
 
 let surfaceShaderSource = """
 #include <metal_stdlib>
 using namespace metal;
-struct SU { float4x4 vp; float4 eyeTime; float4 sun; float4 sunIrr; float4 skyMul; float4 fog; float4 weather; float4 skyColour; float4 tintMul; float4 tintAdd; };
+struct SU { float4x4 vp; float4 eyeTime; float4 sun; float4 sunIrr; float4 skyMul; float4 fog; float4 weather; float4 skyColour; float4 tintMul; float4 tintAdd; float4 skyMap; };
 struct SM { int kind; int masked; int glow; int sunRed; };
 struct SIn { float3 pos [[attribute(0)]]; float3 nrm [[attribute(1)]]; float2 uv [[attribute(2)]]; float2 luv [[attribute(3)]]; };
 struct SV { float4 position [[position]]; float3 world; float3 nrm; float2 uv; float2 luv; };
@@ -48,7 +49,7 @@ static half3 tone(half3 x) {           // the bake's own curve (ow_bake.py tone)
     return select(1.055h * pow(max(x, half3(0.0031308h)), half3(1.0h / 2.4h)) - 0.055h, 12.92h * x, x <= half3(0.0031308h));
 }
 fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant SM &m [[buffer(2)]],
-                      texture2d<half> albedo [[texture(0)]], texture2d<half> light [[texture(1)]], texture2d<half> sunTex [[texture(2)]], sampler tex [[sampler(0)]], sampler lin [[sampler(1)]]) {
+                      texture2d<half> albedo [[texture(0)]], texture2d<half> light [[texture(1)]], texture2d<half> sunTex [[texture(2)]], texture2d<half> skyTex [[texture(3)]], sampler tex [[sampler(0)]], sampler lin [[sampler(1)]]) {
     half4 a = albedo.sample(tex, in.uv);
     if (m.masked != 0 && a.a < 0.5h) discard_fragment();
     float3 v = u.eyeTime.xyz - in.world; float dist = length(v); half3 vd = half3(v / max(dist, 0.001));
@@ -62,14 +63,22 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     }
     half cosl = max(dot(n, half3(-u.sun.xyz)), 0.0h);
     half open = saturate(sunA * 1.4h + 0.15h);                          // rain only wets what the sky can reach
-    half wet = half(u.weather.x) * smoothstep(0.55h, 0.9h, n.z) * open;
-    half3 alb = a.rgb * (1.0h - 0.45h * wet);
+    half wet = (u.skyMap.w > 0.5 ? 0.0h : half(u.weather.x)) * smoothstep(0.55h, 0.9h, n.z) * open;   // skyMap.w: only roads get wet (SALTLINE)
+    half roadWet = m.kind == 3 ? half(u.weather.x) * open : 0.0h;     // a wet road: darker, and a mirror for the sky (SALTLINE)
+    half3 alb = a.rgb * (1.0h - 0.45h * wet) * (1.0h - 0.3h * roadWet);
     half3 c = alb * 0.31831h * (ind * half3(u.skyMul.rgb) + half3(u.sunIrr.rgb) * cosl * sunA);
     if (m.glow != 0) c += a.rgb * half(u.skyMul.w) * 0.9h;            // windows and lamps at night
-    half mirror = m.kind == 2 ? 1.0h : wet;                             // water and wet ground reflect the sky
+    half mirror = m.kind == 2 ? 1.0h : max(wet, roadWet);              // water and wet ground reflect the sky
     if (mirror > 0.0h) {
         half fres = 0.04h + 0.96h * pow(1.0h - saturate(dot(n, vd)), 5.0h);
-        c += mirror * fres * half3(u.skyColour.rgb) * half3(u.skyMul.rgb) * (m.kind == 2 ? 1.0h : open);
+        half3 env = half3(u.skyColour.rgb);
+        if (u.skyMap.z > 0.5) {                                         // the backdrop itself, seen in the mirror direction
+            float3 r = reflect(-float3(vd), float3(n)); r.z = abs(r.z);
+            float az = atan2(r.y, r.x); float el = asin(clamp(r.z, -1.0, 1.0));
+            float2 suv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), clamp(0.5 - el / 3.14159265, 0.001, 0.999));
+            half3 sk = skyTex.sample(tex, suv, level(m.kind == 2 ? 1.5 : 2.5)).rgb; env = pow(sk, half3(2.2h)) * 1.5h;
+        }
+        c += mirror * fres * env * half3(u.skyMul.rgb) * (m.kind == 2 ? 1.0h : open);
     }
     c += a.rgb * half(u.weather.y) * 0.12h;                             // lightning
     half3 s = tone(c * half(u.sun.w));
@@ -118,6 +127,10 @@ final class SurfaceWorld {
     private let grey: MTLTexture; private let vertexDescriptor: MTLVertexDescriptor
     /// Reference for the probes' sky light (the open sky of this level), so that 1 means "out in the open" as the actors expect.
     private var openSky: Float = 0
+    /// A 360-degree picture of the world beyond the level (SALTLINE's sky.jpg), reflected by water and wet roads; skyMap as SurfaceUniforms.skyMap.
+    var skyTexture: MTLTexture?; var skyMap = SIMD4<Float>(0, 0, 0, 0)
+    /// Rain on the ground without the open world's weather (0 dry - 1 soaked), when no open world sets it.
+    var wetness: Float = 0
     private(set) var lastTiles = 0, lastTriangles = 0, framesMissingTiles = 0, tileLoadErrors = 0
 
     init(device: MTLDevice, header h: [String: Any], store: RegionStore) throws {
@@ -127,7 +140,8 @@ final class SurfaceWorld {
         guard let ts = h["tiles"] as? [[String: Any]], let ms = h["materials"] as? [[String: Any]] else { throw PackError(description: "surface level: no tiles or materials") }
         var mats: [Material] = []
         for m in ms {
-            let k = (m["kind"] as? String) ?? "plain"; let kind: Int32 = k == "foliage" ? 1 : (k == "water" ? 2 : 0)
+            let k = (m["kind"] as? String) ?? "plain"; let road = ((m["name"] as? String) ?? "").hasPrefix("road_")
+            let kind: Int32 = k == "foliage" ? 1 : (k == "water" ? 2 : (road ? 3 : 0))          // 3: a road surface that rain can soak (SALTLINE)
             mats.append(Material(region: m["region"] as? String ?? "", masked: m["masked"] as? Bool ?? false, kind: kind, glow: m["glow"] as? Bool ?? false))
         }
         materials = mats
@@ -354,14 +368,14 @@ final class SurfaceWorld {
         let probeFlat: Float = GPUProbe.mode == 4 ? 1 : 0
         let sunCodeFlag: Float = sunDistance ? 1 : 0
         var u = SurfaceUniforms(vp: vp, eyeTime: SIMD4(eye, live ? atmo.3.w : 0), sun: SIMD4(sunTravels, exposure), sunIrr: SIMD4(sunIrradiance * sunMul, live ? atmo.0.w : 0.35),
-                                skyMul: SIMD4(skyMul, live ? atmo.1.w : 0), fog: SIMD4(fogColour, live ? atmo.2.w : 0), weather: SIMD4(live ? atmo.4.x : 0, live ? atmo.4.y : 0, sunCodeFlag, probeFlat),
-                                skyColour: SIMD4(skyRadiance, 0), tintMul: tintMul, tintAdd: tintAdd)
+                                skyMul: SIMD4(skyMul, live ? atmo.1.w : 0), fog: SIMD4(fogColour, live ? atmo.2.w : 0), weather: SIMD4(live ? atmo.4.x : wetness, live ? atmo.4.y : 0, sunCodeFlag, probeFlat),
+                                skyColour: SIMD4(skyRadiance, 0), tintMul: tintMul, tintAdd: tintAdd, skyMap: skyTexture != nil ? skyMap : .zero)
         lock.lock(); let inReach = tiles.values.filter { distance($0.info, eye) < reach }; let tex = textures; lock.unlock()
         let ready = inReach.filter { visible($0.info, vp) }
         let wanted = infos.filter { distance($0, eye) < reach * 0.5 }.count; if inReach.filter({ distance($0.info, eye) < reach * 0.5 }).count < wanted { framesMissingTiles += 1 }
         enc.setRenderPipelineState(try pipeline(format)); enc.setDepthStencilState(depthState); enc.setCullMode(.none)
         enc.setVertexBytes(&u, length: MemoryLayout<SurfaceUniforms>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<SurfaceUniforms>.stride, index: 1)
-        enc.setFragmentSamplerState(textureSampler, index: 0); enc.setFragmentSamplerState(lightSampler, index: 1)
+        enc.setFragmentSamplerState(textureSampler, index: 0); enc.setFragmentSamplerState(lightSampler, index: 1); enc.setFragmentTexture(skyTexture ?? grey, index: 3)
         var tris = 0
         // Overlapping tile bounds can both contain the eye (distance zero).
         // Keep their order stable instead of depending on async insertion/hash order.

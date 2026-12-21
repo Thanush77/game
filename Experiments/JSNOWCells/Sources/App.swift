@@ -5,6 +5,7 @@ import MetalKit
 import UIKit
 import os
 import AVFoundation
+import GameController
 
 /// Launch options: the command line, or else Data/launch-args.txt inside the app (options separated by spaces or lines), for
 /// runs started from Xcode without a terminal.
@@ -247,6 +248,11 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     private var freeNeedsReload = false
     private var freeSaveCallbacks: [(Bool) -> Void] = []
     private var shadows: ContactShadows?; private var upscaler: Upscaler?
+    /// SALTLINE (-drive): the car, its camera and its drawing (Drive.swift); nil otherwise.
+    var drive: DriveMode?
+    @Published private(set) var driving = false
+    @Published var speedText = ""
+    private var lastSpeedShown = -1, lastDriveStatus = 0.0
     /// Lasting marks on the world from play (scorched ground where fire burned), kept in saves: place (x, y, ground z, radius), strength.
     private var worldMarks: [(place: SIMD4<Float>, strength: Float)] = []
     private var owStretches: [(name: String, from: Int, to: Int)] = []; private var owFootFrom = Int.max; private var owSeconds: [[String: Any]] = []
@@ -360,6 +366,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         guard !failed else { return }
         v.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1); v.preferredFramesPerSecond = 120
         v.contentScaleFactor = UIScreen.main.nativeScale; v.isMultipleTouchEnabled = true; v.delegate = self
+        if LaunchArgs.all.contains("-drive") { v.framebufferOnly = false }       // SALTLINE keeps screenshots of what the phone drew
         // Shown again after a visit to the library: the game is already set up, only the new view is connected.
         if attached { v.isPaused = paused; return }
         attached = true
@@ -454,7 +461,8 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             if let i = args.firstIndex(of: "-minutes"), i + 1 < args.count, let m = Double(args[i + 1]) { sustainedMinutes = m }
             benchmarking = true; queue = args.contains("-prepare-only") ? [] : available; hud = "benchmark starting"
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.beginPack() }       // let the app finish launching first
-        } else if load(first) { hud = "scene \(packName)"; startGame() }
+        } else if args.contains("-drive") { if load(first) { startDrive() } }
+        else if load(first) { hud = "scene \(packName)"; startGame() }
     }
 
     /// Once a second: say what the app is doing, and move the benchmark on even if the draw loop has stalled.
@@ -799,6 +807,51 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         save(); nextStep()
     }
 
+    /// SALTLINE: drive the level's route in a car (Drive.swift). The level's light is its own (surface light); the car, its
+    /// shadow and the far world's backdrop are drawn live over it.
+    private func startDrive() {
+        guard let renderer = renderer, let surface = renderer.surface else { fail("SALTLINE needs a surface-light level: -pack NAME-streamed"); return }
+        let base = packName.hasSuffix("-streamed") ? String(packName.dropLast(9)) : packName
+        guard let data = shipped else { fail("SALTLINE: no Data folder"); return }
+        let own = data.appendingPathComponent("games/" + base + ".stream"), folder = FileManager.default.fileExists(atPath: own.path) ? own : data.appendingPathComponent(base + ".stream")
+        do {
+            let d = try DriveMode(folder: folder, device: device, auto: LaunchArgs.all.contains("-autodrive"))
+            drive = d; driving = true; ViewCamera.farPlane = 400_000; renderer.lookahead = 4
+            surface.skyTexture = d.renderer.sky; surface.skyMap = SIMD4(d.renderer.skyMap.x, d.renderer.skyMap.y, d.renderer.skyMap.z, 1); surface.wetness = 0.85
+            surface.reach = 700 * 39.37                 // the whole stretch ahead: past the level there is only the backdrop
+            var cam = camera; d.advance(dt: 0.001, surface: nil, camera: &cam, pad: nil); camera = cam
+            surface.loadAll(around: camera.eye, timeout: 20)
+            for k in ["drive-status.json", "error.txt"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(k)) }
+            if let old = try? FileManager.default.contentsOfDirectory(atPath: documents.path) { for f in old where f.hasPrefix("drive-shot-") { try? FileManager.default.removeItem(at: documents.appendingPathComponent(f)) } }
+            hud = "SALTLINE"
+            NSLog("CELLS DRIVE start level=%@ route=%lld tiles=%lld auto=%@", base, Int64(d.route.points.count), Int64(surface.loadedTileCount), d.auto ? "yes" : "no")
+        } catch { fail("SALTLINE: \(error)") }
+    }
+
+    /// GAS / BRAKE (SALTLINE).
+    func pedal(_ name: String, _ held: Bool) {
+        guard let d = drive else { return }
+        if name == "GAS" { d.gas = held } else if name == "BRAKE" { d.brakePedal = held }
+    }
+
+    /// A screenshot of the frame just drawn, as the phone showed it, into Documents (PNG).
+    private func keepShot(_ cb: MTLCommandBuffer, _ t: MTLTexture, name: String) {
+        let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: t.pixelFormat, width: t.width, height: t.height, mipmapped: false); d.storageMode = .shared; d.usage = .shaderRead
+        guard let copy = device.makeTexture(descriptor: d), let blit = cb.makeBlitCommandEncoder() else { return }
+        blit.copy(from: t, sourceSlice: 0, sourceLevel: 0, sourceOrigin: MTLOrigin(x: 0, y: 0, z: 0), sourceSize: MTLSize(width: t.width, height: t.height, depth: 1), to: copy, destinationSlice: 0, destinationLevel: 0, destinationOrigin: MTLOrigin(x: 0, y: 0, z: 0))
+        blit.endEncoding()
+        let url = documents.appendingPathComponent(name)
+        cb.addCompletedHandler { _ in
+            let w = copy.width, h = copy.height; var bytes = [UInt8](repeating: 0, count: w * h * 4)
+            copy.getBytes(&bytes, bytesPerRow: w * 4, from: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0)
+            let info = CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)
+            guard let provider = CGDataProvider(data: Data(bytes) as CFData),
+                  let img = CGImage(width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: w * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: info, provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent),
+                  let png = UIImage(cgImage: img).pngData() else { return }
+            try? png.write(to: url, options: .atomic); NSLog("CELLS DRIVE screenshot %@ %lldx%lld", name, Int64(w), Int64(h))
+        }
+    }
+
     /// Free play: from the route's start (or the newest save, on this phone or in Telegram), walking anywhere the level's
     /// tiles have arrived. The judged ride is not run.
     private func startFree() {
@@ -970,6 +1023,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     }
 
     func look(dx: Float, dy: Float) {
+        if let d = drive { d.freeLook(dx: dx, dy: dy); return }
         if gameMode, let h = host { h.look.y -= dx * 0.22; h.look.x = max(-70, min(80, h.look.x + dy * 0.22)); return }      // applied to the very next picture
         camera.yaw -= dx * 0.005; camera.pitchUp = max(-1.2, min(1.2, camera.pitchUp - dy * 0.005))
     }
@@ -1031,12 +1085,26 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             if simd_length(pad.look) > 0 { look(dx: pad.look.x * 900 * dt, dy: -pad.look.y * 600 * dt) }
             freeSprint = pad.sprint; if pad.jump { freeJump = true }
         }
-        if following { followPath(now) } else if gameMode { stepGame(now) } else if freePlay { freeWalk(dt) } else { frameThings = []; walk(dt) }
+        if let d = drive {
+            d.steerIn = -move.x; frameThings = []
+            d.advance(dt: dt, surface: renderer.surface, camera: &camera, pad: GCController.current?.extendedGamepad ?? GCController.controllers().first?.extendedGamepad)
+        } else if following { followPath(now) } else if gameMode { stepGame(now) } else if freePlay { freeWalk(dt) } else { frameThings = []; walk(dt) }
         if freePlay, now - lastLocalSave > 15 { lastLocalSave = now; let tg = now - lastTelegramSave > 300; if tg { lastTelegramSave = now }; saveFree(toTelegram: tg) }
         if let tr = thingRenderer, !frameThings.isEmpty {
             tr.tintMul = renderer.tintMul; tr.tintAdd = renderer.tintAdd; let list = frameThings, clock = rulesTime
             renderer.overlay = { enc, vp, format in tr.encode(enc, vp: vp, things: list, time: clock, format: format) }
         } else { renderer.overlay = nil }
+        if let d = drive, let sf = renderer.surface {
+            let model = d.model, eye = camera.eye, ground = d.groundPoint, yaw = d.car.yaw, dr = d.renderer
+            let reach = sf.light(at: ground + SIMD3(0, 0, 40))?.x ?? 1
+            let sunT = sf.sunTravels, sunI = sf.sunIrradiance, skyR = sf.skyRadiance, ex = sf.exposure
+            renderer.overlay = { enc, vp, format in
+                dr.encodeSky(enc, vp: vp, eye: eye, format: format)
+                dr.encodeCar(enc, vp: vp, model: model, eye: eye, ground: ground, yaw: yaw, sunTravels: sunT, sunIrradiance: sunI, sunReach: reach, sky: skyR, exposure: ex, fog: SIMD4(0, 0, 0, 0), format: format)
+            }
+            let kmh = Int(d.car.speedKmh.rounded())
+            if kmh != lastSpeedShown, frame % 4 == 0 { lastSpeedShown = kmh; let g = d.car.gear; speedText = "\(kmh) km/h   \(g < 0 ? "R" : g == 0 ? "N" : String(g))" }
+        }
         if let pg = proving, let ar = actors {
             pg.advance(now: now, eye: camera.eye, yawDegrees: camera.yaw * 180 / .pi, pitchDegrees: -camera.pitchUp * 180 / .pi, firing: now.truncatingRemainder(dividingBy: 4) < 0.6)
             let before = renderer.overlay, list = pg.draws, eye = camera.eye, forward = camera.forward
@@ -1109,7 +1177,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         guard let pass = fxPass ?? view.currentRenderPassDescriptor, let enc = cb.makeRenderCommandEncoder(descriptor: pass) else { return }
         let e0 = CACurrentMediaTime(); mainTimes.drawable = max(mainTimes.drawable, (e0 - d0) * 1000)
         lastSize = fxPass != nil ? (upscaler?.inputSize ?? (drawable.texture.width, drawable.texture.height)) : (drawable.texture.width, drawable.texture.height)      // the true size of the frame being drawn
-        let w = Float(lastSize.0), h = Float(lastSize.1); let s = (h / 2) / tan(30 * Float.pi / 180)     // 60 degrees top to bottom
+        let w = Float(lastSize.0), h = Float(lastSize.1); let s = (h / 2) / tan((drive?.fov ?? 60) * 0.5 * Float.pi / 180)     // 60 degrees top to bottom (SALTLINE: its own)
         if gameMode, let level = host?.level, !level.isEmpty, level != packName { drawEnginePicture(enc, format: view.colorPixelFormat) }
         else {
             do { try renderer.encode(enc, vp: camera.matrix(width: w, height: h, xs: s, ys: s, xc: w / 2 - 0.5, yc: h / 2 - 0.5), eye: camera.eye, format: view.colorPixelFormat, wait: false) }
@@ -1117,6 +1185,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         }
         enc.endEncoding()
         if fxPass != nil { upscaler?.finish(cb, into: drawable.texture) }
+        if let d = drive, d.wantShot, !drawable.texture.isFramebufferOnly { d.wantShot = false; keepShot(cb, drawable.texture, name: "drive-shot-\(d.shotCount).png"); d.shotCount += 1 }
         let c0 = CACurrentMediaTime(); mainTimes.encode = max(mainTimes.encode, (c0 - e0) * 1000)
         let run = stats ?? inspectionStats; let used = renderer.lastCellsUsed
         if let r = run { r.lock.lock(); r.drawn.append(now); r.lock.unlock() }
@@ -1144,7 +1213,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             liveLock.lock(); let g = live.suffix(120); let p = liveShown.suffix(120).filter { $0 > 0 }; liveLock.unlock()
             let ms = g.isEmpty ? 0 : g.reduce(0, +) / Double(g.count) * 1000; let fps = p.count > 1 ? Double(p.count - 1) / (p.last! - p.first!) : 60 / max(now - hudMark, 0.001)
             hudMark = now
-            let label = inspectingSurface ? "SCENE INSPECTION ONLY: move/look; GTA rules are not running" : playerControlledWorld ? "Shared test world: left thumb moves, right thumb aims; buttons control actions" : stats.map { "benchmark \(packName) \($0.name), \(Int(max(0, stepEnd - now))) s left" } ?? (gameMode ? "REAL GAME RULES, level \(host?.level ?? "")\((host?.level ?? packName) == packName ? "" : " (the game's own small picture; \(prepareNote))")  left thumb moves, right thumb looks, double-tap here to switch" : "free walk: left thumb moves, right thumb looks, double-tap here to switch")
+            let label = drive != nil ? "SALTLINE: left thumb steers, GAS and BRAKE on the right, swipe the empty screen to look round the car" : inspectingSurface ? "SCENE INSPECTION ONLY: move/look; GTA rules are not running" : playerControlledWorld ? "Shared test world: left thumb moves, right thumb aims; buttons control actions" : stats.map { "benchmark \(packName) \($0.name), \(Int(max(0, stepEnd - now))) s left" } ?? (gameMode ? "REAL GAME RULES, level \(host?.level ?? "")\((host?.level ?? packName) == packName ? "" : " (the game's own small picture; \(prepareNote))")  left thumb moves, right thumb looks, double-tap here to switch" : "free walk: left thumb moves, right thumb looks, double-tap here to switch")
             var line = String(format: "%@  %d x %d   %.0f frames/s   GPU %.2f ms/frame = %.1f%% busy   views %d   heat %d\n%@", packName, lastSize.0, lastSize.1, fps, ms, ms * fps / 10, used, ProcessInfo.processInfo.thermalState.rawValue, label)
             if gameMode, let h = host {
                 let each = h.steps > 0 ? h.stepSeconds / Double(h.steps) * 1000 : 0
@@ -1153,6 +1222,19 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                     let s: [String: Any] = ["level": h.level, "framesPerSecond": fps, "gpuMs": ms, "gpuBusyPercent": ms * fps / 10, "drawable": [lastSize.0, lastSize.1], "rulesStepsPerSecond": RulesHost.rate, "rulesMsPerStep": each, "rulesSteps": h.steps,
                                             "movingThings": thingRenderer?.lastDrawn ?? 0, "movingTriangles": thingRenderer?.lastTriangles ?? 0, "sound": h.soundOn, "heat": ProcessInfo.processInfo.thermalState.rawValue, "storedViewsUsed": used, "frame": frame]
                     if let d = try? JSONSerialization.data(withJSONObject: s, options: [.prettyPrinted, .sortedKeys]) { try? d.write(to: documents.appendingPathComponent("play-status.json")) }
+                }
+            } else if let d = drive {
+                let sf = renderer.surface
+                line += String(format: "\ntiles %lld   triangles %lld   car %lld triangles   speed %.0f km/h", Int64(sf?.lastTiles ?? 0), Int64(sf?.lastTriangles ?? 0), Int64(d.renderer.carTriangles), d.car.speedKmh)
+                if now - lastDriveStatus > 2 {
+                    lastDriveStatus = now
+                    let st: [String: Any] = ["t": now - d.lapStart, "framesPerSecond": fps, "gpuMs": ms, "gpuBusyPercent": ms * fps / 10, "drawable": [lastSize.0, lastSize.1], "screen": [Int(native.width), Int(native.height)],
+                                             "heat": ProcessInfo.processInfo.thermalState.rawValue, "speedKmh": d.car.speedKmh, "routeIndex": d.routeIndex, "routePoints": d.route.points.count,
+                                             "tilesLoaded": sf?.loadedTileCount ?? 0, "tilesDrawn": sf?.lastTiles ?? 0, "trianglesDrawn": sf?.lastTriangles ?? 0, "carTriangles": d.renderer.carTriangles,
+                                             "backdrop": d.renderer.sky != nil, "car": d.renderer.hasCar, "metalfx": upscaler?.active ?? false, "assetErrors": sf?.assetLoadErrors ?? 0, "memoryMB": appMemoryMB(), "auto": d.auto,
+                                             "battery": UIDevice.current.batteryLevel, "lowPower": ProcessInfo.processInfo.isLowPowerModeEnabled]
+                    if let data = try? JSONSerialization.data(withJSONObject: st, options: [.prettyPrinted, .sortedKeys]) { try? data.write(to: documents.appendingPathComponent("drive-status.json")) }
+                    NSLog("CELLS DRIVE fps=%.1f gpuMs=%.2f busy=%.1f%% heat=%lld tiles=%lld tris=%lld speed=%.0f", fps, ms, ms * fps / 10, Int64(ProcessInfo.processInfo.thermalState.rawValue), Int64(sf?.lastTiles ?? 0), Int64(sf?.lastTriangles ?? 0), d.car.speedKmh)
                 }
             } else if benchThings > 0 { line += "\nstress test: \(thingRenderer?.lastDrawn ?? 0) animated objects, \(thingRenderer?.lastTriangles ?? 0) triangles" }
             hud = line
@@ -1163,7 +1245,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
 final class TouchView: MTKView {
     weak var game: Game?; private var moveTouch: UITouch?; private var lookTouch: UITouch?; private var origin = CGPoint.zero
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        for t in touches { let p = t.location(in: self); if p.x < bounds.midX, moveTouch == nil { moveTouch = t; origin = p } else if lookTouch == nil { lookTouch = t } }
+        for t in touches { let p = t.location(in: self); if p.x < bounds.midX, moveTouch == nil { moveTouch = t; origin = p } else if lookTouch == nil { lookTouch = t; game?.drive?.looking = true } }
     }
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
         for t in touches {
@@ -1172,7 +1254,7 @@ final class TouchView: MTKView {
             else if t === lookTouch { let q = t.previousLocation(in: self); game?.look(dx: Float(p.x - q.x), dy: Float(p.y - q.y)) }
         }
     }
-    private func end(_ touches: Set<UITouch>) { for t in touches { if t === moveTouch { moveTouch = nil; game?.move = .zero }; if t === lookTouch { lookTouch = nil } } }
+    private func end(_ touches: Set<UITouch>) { for t in touches { if t === moveTouch { moveTouch = nil; game?.move = .zero }; if t === lookTouch { lookTouch = nil; game?.drive?.looking = false } } }
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { end(touches) }
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { end(touches) }
 }
@@ -1192,12 +1274,15 @@ struct RootView: View {
             Text(game.hud).font(.system(size: 12, design: .monospaced)).foregroundColor(.green).padding(6).background(Color.black.opacity(0.45)).padding(.leading, 60).padding(.top, 8)
                 .onTapGesture(count: 2) { game.nextScene() }
             VStack { Spacer(); HStack { Spacer()
-                ForEach(game.inspectingSurface ? [] : game.playerControlledWorld ? (game.freePlay ? ["JUMP", "MELEE", "BOLT", "PUSH", "BURN"] : ["MELEE", "BOLT", "PUSH", "BURN"]) : ["JUMP", "FIRE"], id: \.self) { name in
+                ForEach(game.driving ? ["BRAKE", "GAS"] : game.inspectingSurface ? [] : game.playerControlledWorld ? (game.freePlay ? ["JUMP", "MELEE", "BOLT", "PUSH", "BURN"] : ["MELEE", "BOLT", "PUSH", "BURN"]) : ["JUMP", "FIRE"], id: \.self) { name in
                     Text(name).font(.system(size: 13, weight: .bold)).foregroundColor(.white).frame(width: 74, height: 74).background(Circle().fill(Color.white.opacity(0.18)))
-                        .gesture(DragGesture(minimumDistance: 0).onChanged { _ in if game.playerControlledWorld && name == "JUMP" { game.worldJump(true) } else if game.playerControlledWorld { game.worldAction(name, held: true) } else if name == "FIRE" { game.fire = true } else { game.jump = true } }
-                            .onEnded { _ in if game.playerControlledWorld && name == "JUMP" { game.worldJump(false) } else if game.playerControlledWorld { game.worldAction(name, held: false) } else if name == "FIRE" { game.fire = false } else { game.jump = false } })
+                        .gesture(DragGesture(minimumDistance: 0).onChanged { _ in if game.driving { game.pedal(name, true) } else if game.playerControlledWorld && name == "JUMP" { game.worldJump(true) } else if game.playerControlledWorld { game.worldAction(name, held: true) } else if name == "FIRE" { game.fire = true } else { game.jump = true } }
+                            .onEnded { _ in if game.driving { game.pedal(name, false) } else if game.playerControlledWorld && name == "JUMP" { game.worldJump(false) } else if game.playerControlledWorld { game.worldAction(name, held: false) } else if name == "FIRE" { game.fire = false } else { game.jump = false } })
                 }
             }.padding(.trailing, 70).padding(.bottom, 26) }
+            if game.driving {
+                VStack { Spacer(); HStack { Text(game.speedText).font(.system(size: 34, weight: .heavy, design: .rounded)).foregroundColor(.white).shadow(radius: 4).padding(.leading, 70).padding(.bottom, 30); Spacer() } }
+            }
             if game.onExit != nil {
                 VStack { HStack { Spacer(); Text("EXIT").font(.system(size: 13, weight: .bold)).foregroundColor(.white).padding(10).background(Capsule().fill(Color.white.opacity(0.18))).onTapGesture { game.exit() } }.padding(.trailing, 70).padding(.top, 10); Spacer() }
             }
