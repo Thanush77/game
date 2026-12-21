@@ -57,6 +57,9 @@ fs.writeFileSync(path.join(out, 'rail.obj'), obj.join('\n'));
 const posts = [];
 for (const side of [1, -1]) for (let i = a; i <= b; i += 4) { const lx = -road.ty[i] * side, ly = road.tx[i] * side; posts.push([road.x[i] + lx * 5.62, road.y[i] + ly * 5.62, road.z[i] - 0.1, Math.atan2(road.ty[i], road.tx[i])]); }
 
+// cat's-eye studs every 12 m on the centre line and the edge lines
+const studs = [];
+for (let i = a; i <= b; i += 12) for (const o of [0, 3.63, -3.63]) { const lx = -road.ty[i], ly = road.tx[i]; studs.push([road.x[i] + lx * o, road.y[i] + ly * o, road.z[i], Math.atan2(road.ty[i], road.tx[i])]); }
 // ---- scatter: scanned plants and rocks, the same rules as the game, denser
 let seed = 9001; const rng = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
 const items = [];
@@ -66,7 +69,7 @@ for (let i = a; i <= b; i++) for (const side of [1, -1]) {
   const at = (o) => [road.x[i] + lx * o + (rng() - 0.5), road.y[i] + ly * o + (rng() - 0.5)];
   for (let k = 0; k < 3; k++) { const [x, y] = at(6.6 + rng() ** 1.5 * 40); if (W.coastDist(x, y) > 4 && rng() < 0.7) add('grass_medium_02', x, y, 1.3 + rng() * 1.4); }
   if (rng() < 0.45) { const [x, y] = at(8 + rng() * 45); if (W.coastDist(x, y) > 5) add(['shrub_02', 'shrub_03', 'shrub_04', 'wild_rooibos_bush', 'fern_02'][Math.floor(rng() * 5)], x, y, 1.1 + rng() * 1.3); }
-  if (rng() < 0.08) { const [x, y] = at(6.5 + rng() * 15); add(rng() < 0.7 ? 'rock_07' : 'boulder_01', x, y, 0.3 + rng() ** 2 * 1.2); }
+  if (rng() < 0.22) { const [x, y] = at(6.2 + rng() * 15); add(rng() < 0.8 ? 'rock_07' : 'boulder_01', x, y, 0.15 + rng() ** 2 * 1.2); }
   if (rng() < 0.12) { for (let o = 10; o < 110; o += 3) { const [x, y] = at(o); const dc = W.coastDist(x, y); if (dc < 9 && dc > -14) { add(rng() < 0.5 ? 'coast_rocks_01' : 'coast_rocks_02', x, y, 0.6 + rng() * 0.9); break; } } }
   // forest on the hillside above the road: firs and broadleaf trees, packed in
   for (let k = 0; k < 6; k++) { const [x, y] = at(16 + rng() * 140); if (W.coastDist(x, y) > 90 && W.coastDist(x, y) < 1e8) { if (rng() < 0.55) add('fir_tree_01', x, y, 0.55 + rng() ** 1.5 * 1.1); else add('island_tree_02', x, y, 0.5 + rng() * 0.8); } }
@@ -98,7 +101,7 @@ for (let i = ci - 4; i < Math.min(b, ci + 160); i++) for (const side of [1, -1])
     add(rng() < 0.85 ? 'grass_medium_02' : (rng() < 0.5 ? 'grass_medium_01' : 'fern_02'), x, y, 1.0 + rng() * 1.5);
   }
 }
-fs.writeFileSync(path.join(out, 'section.json'), JSON.stringify({ S0, S1, box: [x0, y0, x1, y1], grid: [nx, ny], posts, items, palms, cam, car,
+fs.writeFileSync(path.join(out, 'section.json'), JSON.stringify({ S0, S1, box: [x0, y0, x1, y1], grid: [nx, ny], posts, studs, items, palms, cam, car,
   sun: { elev: 3.0, azim: 338 } }));
 const counts = {}; for (const it of items) counts[it.m] = (counts[it.m] || 0) + 1;
 console.log('section', S0, S1, 'terrain', nx, 'x', ny, 'scatter', JSON.stringify(counts));

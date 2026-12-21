@@ -106,7 +106,11 @@ def road_material():
     rough = mix(nt, pud.outputs[0], rr.outputs[0], N.new('ShaderNodeValue').outputs[0], 'FLOAT')
     rough = mix(nt, sh.outputs[0], rough, g['rough'], 'FLOAT')
     flat = N.new('ShaderNodeNewGeometry').outputs['Normal']
-    nrm = mix(nt, pud.outputs[0], a['normal'], flat, 'VECTOR')
+    rip = N.new('ShaderNodeTexVoronoi'); rip.inputs['Scale'].default_value = 9.0; L.new(uv, rip.inputs['Vector'])
+    rwv = N.new('ShaderNodeMath'); rwv.operation = 'SINE'; rm_ = N.new('ShaderNodeMath'); rm_.operation = 'MULTIPLY'; rm_.inputs[1].default_value = 60.0
+    L.new(rip.outputs['Distance'], rm_.inputs[0]); L.new(rm_.outputs[0], rwv.inputs[0])
+    rb_ = N.new('ShaderNodeBump'); rb_.inputs['Strength'].default_value = 0.06; rb_.inputs['Distance'].default_value = 0.001; L.new(rwv.outputs[0], rb_.inputs['Height'])
+    nrm = mix(nt, pud.outputs[0], a['normal'], rb_.outputs['Normal'], 'VECTOR')
     L.new(col, bsdf.inputs['Base Color']); L.new(rough, bsdf.inputs['Roughness']); L.new(nrm, bsdf.inputs['Normal'])
     bsdf.inputs['Coat Weight'].default_value = 0.55; bsdf.inputs['Coat Roughness'].default_value = 0.06
     return mat
@@ -140,6 +144,13 @@ bpy.ops.mesh.primitive_cube_add(size=1); post = bpy.context.active_object; post.
 for x, y, z, yaw in S['posts']:
     o = post.copy(); o.location = (x, y, z + 0.45); o.rotation_euler = (0, 0, yaw); scn.collection.objects.link(o)
 bpy.data.objects.remove(post)
+cat = bpy.data.materials.new('cats_eye'); cat.use_nodes = True; ctn = cat.node_tree; cb_ = ctn.nodes['Principled BSDF']
+cb_.inputs['Base Color'].default_value = (0.9, 0.9, 0.85, 1); cb_.inputs['Roughness'].default_value = 0.05; cb_.inputs['Emission Color'].default_value = (1.0, 0.85, 0.6, 1); cb_.inputs['Emission Strength'].default_value = 0.6
+bpy.ops.mesh.primitive_cube_add(size=1); stud = bpy.context.active_object; stud.scale = (0.1, 0.06, 0.02); stud.data.materials.append(cat)
+sc_ = bpy.data.collections.new('stud_proto'); sc_.objects.link(stud)
+for c_ in list(stud.users_collection):
+    if c_ is not sc_: c_.objects.unlink(stud)
+scatter_points_later = [('studs', sc_, [(x, y, z + 0.01, yaw, 1.0) for x, y, z, yaw in S.get('studs', [])])]
 mark('geometry')
 
 # scanned models, each imported once into a hidden collection and placed as instances
@@ -177,6 +188,8 @@ def scatter_points(name, coll, pts):
     ob = bpy.data.objects.new('pts_' + name, me); scn.collection.objects.link(ob)
     md = ob.modifiers.new('inst', 'NODES'); md.node_group = gn_instancer(coll)
     return ob
+for nm_, co_, pts_ in scatter_points_later:
+    if pts_: scatter_points(nm_, co_, pts_)
 by = {}
 for it in S['items']:
     if it['m'] in protos:
@@ -299,6 +312,14 @@ if S.get('car') and os.path.exists(CAR):
                 for l in list(pb.inputs['Base Color'].links): m.node_tree.links.remove(l)
                 pb.inputs['Base Color'].default_value = (0.012, 0.012, 0.014, 1); pb.inputs['Metallic'].default_value = 0.55
                 pb.inputs['Roughness'].default_value = 0.22; pb.inputs['Coat Weight'].default_value = 1.0; pb.inputs['Coat Roughness'].default_value = 0.02
+                # rain beads sitting on the clear coat
+                mn_ = m.node_tree.nodes; ml_ = m.node_tree.links
+                vo = mn_.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = 90.0
+                ml_.new(mn_.new('ShaderNodeTexCoord').outputs['Object'], vo.inputs['Vector'])
+                dr = mn_.new('ShaderNodeMapRange'); dr.inputs[1].default_value = 0.0; dr.inputs[2].default_value = 0.22; dr.inputs[3].default_value = 1.0; dr.inputs[4].default_value = 0.0
+                ml_.new(vo.outputs['Distance'], dr.inputs[0])
+                bu = mn_.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = 0.35; bu.inputs['Distance'].default_value = 0.002
+                ml_.new(dr.outputs[0], bu.inputs['Height']); ml_.new(bu.outputs['Normal'], pb.inputs['Coat Normal'])
             if m.name.startswith('Rim'):
                 pb.inputs['Base Color'].default_value = (0.05, 0.05, 0.055, 1); pb.inputs['Metallic'].default_value = 0.9; pb.inputs['Roughness'].default_value = 0.3
             if m.name == 'Brake':
@@ -320,6 +341,18 @@ if S.get('car') and os.path.exists(CAR):
     for sx in (1, -1): box('endplate', (0.012, 0.46, 0.3), (sx * span / 2, rear - 0.17, mx_.z + 0.06))
     for sx in (0.32, -0.32): box('neck', (0.016, 0.18, 0.34), (sx, rear - 0.42, mx_.z - 0.08), (math.radians(20), 0, 0))
     box('splitter', ((mx_.x - mn.x) * 0.82, 0.32, 0.025), (0, mn.y + 0.08, 0.1))
+    # full-width LED light bar across the tail, carbon diffuser with fins, twin exhausts
+    led = bpy.data.materials.new('led_bar'); led.use_nodes = True; lnt_ = led.node_tree; lnt_.nodes.clear()
+    le_ = lnt_.nodes.new('ShaderNodeEmission'); le_.inputs['Color'].default_value = (1.0, 0.04, 0.02, 1); le_.inputs['Strength'].default_value = 35.0
+    lo_ = lnt_.nodes.new('ShaderNodeOutputMaterial'); lnt_.links.new(le_.outputs[0], lo_.inputs['Surface'])
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, rear - 0.05, mn.z + (mx_.z - mn.z) * 0.62)); lb = bpy.context.active_object
+    lb.scale = ((mx_.x - mn.x) * 0.66, 0.02, 0.018); lb.data.materials.append(led); lb.parent = rig; car_objs.append(lb)
+    box('diffuser', ((mx_.x - mn.x) * 0.6, 0.45, 0.02), (0, rear - 0.3, 0.16), (math.radians(-12), 0, 0))
+    for k in range(-3, 4): box('fin', (0.008, 0.42, 0.11), (k * 0.17, rear - 0.28, 0.2))
+    ex = bpy.data.materials.new('exhaust'); ex.use_nodes = True; exb = ex.node_tree.nodes['Principled BSDF']; exb.inputs['Base Color'].default_value = (0.5, 0.45, 0.4, 1); exb.inputs['Metallic'].default_value = 1.0; exb.inputs['Roughness'].default_value = 0.35
+    for sx in (0.16, -0.16):
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.045, depth=0.18, location=(sx, rear - 0.06, 0.3), rotation=(math.radians(90), 0, 0)); ep = bpy.context.active_object
+        ep.data.materials.append(ex); ep.parent = rig; car_objs.append(ep)
     rig.scale = (0.946, 0.946, 0.946)
     rig.location = Vector(S['car']['pos']); rig.rotation_euler = (0, 0, S['car']['yaw'] + math.pi / 2)
 mark('car')
