@@ -83,9 +83,13 @@ for (let i = a; i <= b; i += 9 + Math.floor(rng() * 14)) {
   for (let k = 0; k < n; k++) { const px = x + k * (1.5 + rng() * 2.5), py = y + k * (rng() - 0.5) * 3; palms.push({ x: +px.toFixed(2), y: +py.toFixed(2), z: +W.ground(grids, px, py).toFixed(3), h: +(9 + rng() * 7).toFixed(2), r: +(rng() * 6.283).toFixed(3), lean: +(0.05 + rng() * 0.12).toFixed(3) }); }
 }
 // camera: the chase view at the start of this stretch, right-hand lane, looking down the road
-const ci = S0 + 20, ti = S0 + 90, lane = -1.8;
-const cam = { pos: [road.x[ci] - road.ty[ci] * lane, road.y[ci] + road.tx[ci] * lane, road.z[ci] + 1.75], look: [road.x[ti] - road.ty[ti] * lane, road.y[ti] + road.tx[ti] * lane, road.z[ti] + 0.6] };
-fs.writeFileSync(path.join(out, 'section.json'), JSON.stringify({ S0, S1, box: [x0, y0, x1, y1], grid: [nx, ny], posts, items, palms, cam,
+// the chase view of the game: the car in the right-hand lane, the camera 6.2 m behind it and 1.9 m up
+const lane = -1.8, ki = S0 + 36, ci = ki - 6, li = ki + 4;
+const at = (i, up) => [road.x[i] - road.ty[i] * lane, road.y[i] + road.tx[i] * lane, road.z[i] + up];
+const carYaw = Math.atan2(road.ty[ki], road.tx[ki]);
+const cam = { pos: at(ci, 1.9), look: at(li, 0.95) };
+const car = { pos: at(ki, 0.0), yaw: carYaw };
+fs.writeFileSync(path.join(out, 'section.json'), JSON.stringify({ S0, S1, box: [x0, y0, x1, y1], grid: [nx, ny], posts, items, palms, cam, car,
   sun: { elev: 3.0, azim: 338 } }));
 const counts = {}; for (const it of items) counts[it.m] = (counts[it.m] || 0) + 1;
 console.log('section', S0, S1, 'terrain', nx, 'x', ny, 'scatter', JSON.stringify(counts));
