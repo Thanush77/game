@@ -174,7 +174,11 @@ final class DriveRenderer {
         float4 w = u.inv * float4(in.ndc, 1.0, 1.0); float3 d = normalize(w.xyz / w.w - u.eye.xyz);
         float az = atan2(d.y, d.x); float el = asin(clamp(d.z, -1.0, 1.0));
         float2 uv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), clamp(0.5 - el / 3.14159265, 0.001, 0.999));
-        return half4(half3(sky.sample(s, uv, level(0.0)).rgb), 1.0h);
+        float3 c = sky.sample(s, uv, level(0.0)).rgb;
+        // the sunset's own glow, warmer and brighter round the sun low on the horizon (the backdrop's sun is at azimuth skyMap.y)
+        float da = atan2(sin(az - u.skyMap.y), cos(az - u.skyMap.y)); float glow = exp(-da * da * 2.2) * exp(-max(el, 0.0) * 3.5);
+        c = saturate(c * (1.0 + glow * float3(0.42, 0.14, -0.18)) + glow * float3(0.05, 0.02, 0.0));
+        return half4(half3(c), 1.0h);
     }
     // birds: gulls wheeling over the coast, crows on the verge (DriveBirds); 42 corners each, shaped and flapped here
     struct BI { float4 pos; float4 rot; float4 look; };          // pos: inches + scale; rot: yaw, roll, pitch, flap; look: kind (0 gull, 1 crow), fold, hand flap
