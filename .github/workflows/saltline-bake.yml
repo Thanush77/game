@@ -47,6 +47,8 @@ jobs:
           fi
           ~/blender/blender --version | head -1
           nproc; free -g | head -2
+      - name: Hero frame?
+        run: if grep -q '^hero' Experiments/SaltlineBake/TEST; then echo HERO=1 >> $GITHUB_ENV; fi
       - name: Export the stretch
         run: node Experiments/SaltlineBake/export_section.mjs $S0 $S1 ~/section
       - name: Download scans

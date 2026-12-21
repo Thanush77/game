@@ -89,6 +89,15 @@ const at = (i, up) => [road.x[i] - road.ty[i] * lane, road.y[i] + road.tx[i] * l
 const carYaw = Math.atan2(road.ty[ki], road.tx[ki]);
 const cam = { pos: at(ci, 1.9), look: at(li, 0.95) };
 const car = { pos: at(ki, 0.0), yaw: carYaw };
+// a thick grass carpet where the camera looks: the first 160 m ahead, from the road edge out to 45 m
+for (let i = ci - 4; i < Math.min(b, ci + 160); i++) for (const side of [1, -1]) {
+  const lx = -road.ty[i] * side, ly = road.tx[i] * side;
+  for (let k = 0; k < 24; k++) {
+    const o = 5.9 + rng() ** 1.8 * 45, x = road.x[i] + lx * o + (rng() - 0.5) * 1.2, y = road.y[i] + ly * o + (rng() - 0.5) * 1.2;
+    if (W.coastDist(x, y) < 3) continue;
+    add(rng() < 0.85 ? 'grass_medium_02' : (rng() < 0.5 ? 'grass_medium_01' : 'fern_02'), x, y, 1.0 + rng() * 1.5);
+  }
+}
 fs.writeFileSync(path.join(out, 'section.json'), JSON.stringify({ S0, S1, box: [x0, y0, x1, y1], grid: [nx, ny], posts, items, palms, cam, car,
   sun: { elev: 3.0, azim: 338 } }));
 const counts = {}; for (const it of items) counts[it.m] = (counts[it.m] || 0) + 1;

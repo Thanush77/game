@@ -12,6 +12,8 @@ argv = sys.argv[sys.argv.index('--') + 1:]
 SEC, ASSETS, OUT = argv[0], argv[1], argv[2]
 SAMPLES = int(argv[3]) if len(argv) > 3 else 128
 LMPX = int(argv[4]) if len(argv) > 4 else 2048
+HERO = os.environ.get('HERO') == '1'   # one full-quality frame of the finished look, no lightmap
+if HERO: SAMPLES = 320
 os.makedirs(OUT, exist_ok=True)
 T = {}; t0 = time.time()
 def mark(k):
@@ -60,7 +62,7 @@ def terrain_material():
     geo = N.new('ShaderNodeNewGeometry'); xyz = N.new('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Position'], xyz.inputs[0])
     pos = geo.outputs['Position']
     grass = scan_nodes(nt, 'aerial_grass_rock' if os.path.exists(os.path.join(ASSETS, 'tex', 'aerial_grass_rock_diff.jpg')) else 'coast_sand_rocks_02', pos, 0.2)
-    gt = N.new('ShaderNodeMix'); gt.data_type = 'RGBA'; gt.blend_type = 'MULTIPLY'; gt.inputs[0].default_value = 1.0; L.new(grass['diff'], gt.inputs[6]); gt.inputs[7].default_value = (0.62, 0.95, 0.45, 1); grass['diff'] = gt.outputs[2]
+    gt = N.new('ShaderNodeMix'); gt.data_type = 'RGBA'; gt.blend_type = 'MULTIPLY'; gt.inputs[0].default_value = 1.0; L.new(grass['diff'], gt.inputs[6]); gt.inputs[7].default_value = (0.55, 0.92, 0.36, 1); grass['diff'] = gt.outputs[2]
     forest = scan_nodes(nt, 'forest_ground_04', pos, 0.3)
     sand = scan_nodes(nt, 'damp_beach_sand', pos, 0.3)
     rock = scan_nodes(nt, 'coast_land_rocks_01', pos, 0.12)
@@ -388,12 +390,14 @@ mark('grade')
 # ---------------------------------------------------------------- 1. preview from the driver's view
 cam = bpy.data.cameras.new('cam'); cam.lens = 28; co = bpy.data.objects.new('cam', cam); scn.collection.objects.link(co); scn.camera = co
 co.location = Vector(S['cam']['pos']); co.rotation_euler = (Vector(S['cam']['look']) - co.location).to_track_quat('-Z', 'Y').to_euler()
-scn.render.resolution_x, scn.render.resolution_y = 1280, 720
+scn.render.resolution_x, scn.render.resolution_y = (1920, 1080) if HERO else (1280, 720)
 scn.render.image_settings.file_format = 'JPEG'; scn.render.image_settings.quality = 92
 scn.render.filepath = os.path.join(OUT, 'preview.jpg')
 bpy.ops.render.render(write_still=True)
 mark('preview_render')
 
+if HERO:
+    T['hero'] = True; json.dump(T, open(os.path.join(OUT, 'timing.json'), 'w'), indent=1); print('DONE hero', flush=True); sys.exit(0)
 # ---------------------------------------------------------------- 2. bake the light into lightmaps (terrain and road)
 scn.cycles.samples = max(32, SAMPLES // 2)
 scn.render.bake.use_pass_direct = True; scn.render.bake.use_pass_indirect = True; scn.render.bake.use_pass_color = False
