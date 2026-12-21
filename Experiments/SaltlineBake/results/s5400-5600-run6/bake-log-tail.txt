@@ -1,0 +1,120 @@
+Fra:1 Mem:2361.96M (Peak 7172.33M) | Time:04:59.81 | Compositing | Operation 26-35
+Fra:1 Mem:2361.96M (Peak 7172.33M) | Time:04:59.81 | Compositing | Operation 27-35
+Fra:1 Mem:2361.96M (Peak 7172.33M) | Time:04:59.81 | Compositing | Operation 28-35
+Fra:1 Mem:2361.96M (Peak 7172.33M) | Time:04:59.81 | Compositing | Operation 29-35
+Fra:1 Mem:2376.02M (Peak 7172.33M) | Time:04:59.81 | Compositing | Operation 30-35
+Fra:1 Mem:2376.02M (Peak 7172.33M) | Time:04:59.82 | Compositing | Operation 31-35
+Fra:1 Mem:2376.02M (Peak 7172.33M) | Time:04:59.82 | Compositing | Operation 32-35
+Fra:1 Mem:2376.02M (Peak 7172.33M) | Time:04:59.82 | Compositing | Operation 33-35
+Fra:1 Mem:2376.02M (Peak 7172.33M) | Time:04:59.82 | Compositing | Operation 34-35
+Fra:1 Mem:2361.96M (Peak 7172.33M) | Time:04:59.82 | Compositing | Operation 35-35
+Fra:1 Mem:2361.96M (Peak 7172.33M) | Time:04:59.82 | Compositing | Operation 36-35
+Saved: '/home/runner/out/preview.jpg'
+Time: 05:00.05 (Saving: 00:00.22)
+
+STEP preview_render 300.1
+Fra:1 Mem:2642.51M (Peak 7172.33M) | Time:05:00.15 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | terrain
+Fra:1 Mem:2642.51M (Peak 7172.33M) | Time:05:00.15 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Plane
+Fra:1 Mem:2646.45M (Peak 7172.33M) | Time:05:00.15 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Cube.001
+Fra:1 Mem:2654.33M (Peak 7172.33M) | Time:05:00.15 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | pts_shrub_03
+Fra:1 Mem:2654.33M (Peak 7172.33M) | Time:05:00.15 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | shrub_03_a
+Fra:1 Mem:2658.30M (Peak 7172.33M) | Time:05:00.15 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | shrub_03_b
+Fra:1 Mem:2662.23M (Peak 7172.33M) | Time:05:00.15 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | shrub_03_c
+Fra:1 Mem:2662.46M (Peak 7172.33M) | Time:05:00.15 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | shrub_03_d
+Fra:1 Mem:2676.27M (Peak 7172.33M) | Time:05:00.16 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | grass_medium_02_a
+Fra:1 Mem:2676.29M (Peak 7172.33M) | Time:05:00.16 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | pts_grass_medium_02
+Fra:1 Mem:2676.37M (Peak 7172.33M) | Time:05:00.16 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | grass_medium_02_b
+Fra:1 Mem:2676.61M (Peak 7172.33M) | Time:05:00.16 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | grass_medium_02_c
+Fra:1 Mem:2676.78M (Peak 7172.33M) | Time:05:00.16 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | grass_medium_02_d
+Fra:1 Mem:2677.12M (Peak 7172.33M) | Time:05:00.16 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | grass_medium_02_e
+Fra:1 Mem:2702.37M (Peak 7172.33M) | Time:05:00.20 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fir_tree_01_a_LOD0
+Fra:1 Mem:2710.76M (Peak 7172.33M) | Time:05:00.21 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | pts_fir_tree_01
+Fra:1 Mem:3390.08M (Peak 7172.33M) | Time:05:02.11 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fir_tree_01_b_LOD0
+Fra:1 Mem:3773.11M (Peak 7172.33M) | Time:05:03.14 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fir_tree_01_c_LOD0
+Fra:1 Mem:3856.22M (Peak 7172.33M) | Time:05:03.35 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | island_tree_02_LOD0
+Fra:1 Mem:3858.05M (Peak 7172.33M) | Time:05:03.35 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | pts_island_tree_02
+Fra:1 Mem:3999.47M (Peak 7172.33M) | Time:05:03.79 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | shrub_04
+Fra:1 Mem:3999.52M (Peak 7172.33M) | Time:05:03.79 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | pts_shrub_04
+Fra:1 Mem:4003.04M (Peak 7172.33M) | Time:05:03.80 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | shrub_02_a
+Fra:1 Mem:4003.12M (Peak 7172.33M) | Time:05:03.80 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | pts_shrub_02
+Fra:1 Mem:4004.01M (Peak 7172.33M) | Time:05:03.81 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | shrub_02_b
+Fra:1 Mem:4004.68M (Peak 7172.33M) | Time:05:03.81 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | shrub_02_c
+Fra:1 Mem:4005.86M (Peak 7172.33M) | Time:05:03.82 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | shrub_02_d
+Fra:1 Mem:4006.51M (Peak 7172.33M) | Time:05:03.82 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fern_02_a
+Fra:1 Mem:4006.55M (Peak 7172.33M) | Time:05:03.82 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | pts_fern_02
+Fra:1 Mem:4006.62M (Peak 7172.33M) | Time:05:03.82 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fern_02_b
+Fra:1 Mem:4006.92M (Peak 7172.33M) | Time:05:03.82 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fern_02_c
+Fra:1 Mem:4007.21M (Peak 7172.33M) | Time:05:03.82 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fern_02_d
+Fra:1 Mem:4007.36M (Peak 7172.33M) | Time:05:03.82 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | pts_wild_rooibos_bush
+Fra:1 Mem:4007.36M (Peak 7172.33M) | Time:05:03.82 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | wild_rooibos_bush_a
+Fra:1 Mem:4009.81M (Peak 7172.33M) | Time:05:03.83 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | wild_rooibos_bush_b
+Fra:1 Mem:4010.94M (Peak 7172.33M) | Time:05:03.84 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | wild_rooibos_bush_c
+Fra:1 Mem:4011.72M (Peak 7172.33M) | Time:05:03.84 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | wild_rooibos_bush_d
+Fra:1 Mem:4012.22M (Peak 7172.33M) | Time:05:03.84 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | wild_rooibos_bush_e
+Fra:1 Mem:4012.40M (Peak 7172.33M) | Time:05:03.85 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | boulder_01
+Fra:1 Mem:4012.56M (Peak 7172.33M) | Time:05:03.85 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | pts_boulder_01
+Fra:1 Mem:4021.85M (Peak 7172.33M) | Time:05:03.88 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | rock_07
+Fra:1 Mem:4021.87M (Peak 7172.33M) | Time:05:03.88 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | pts_rock_07
+Fra:1 Mem:4023.80M (Peak 7172.33M) | Time:05:03.88 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | coast_rocks_01
+Fra:1 Mem:4105.32M (Peak 7172.33M) | Time:05:04.34 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | coast_rocks_02
+Fra:1 Mem:4107.15M (Peak 7172.33M) | Time:05:04.34 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | pts_coast_rocks_02
+Fra:1 Mem:4256.41M (Peak 7172.33M) | Time:05:05.19 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | trunk
+Fra:1 Mem:4256.44M (Peak 7172.33M) | Time:05:05.19 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | pts_palms
+Fra:1 Mem:4256.44M (Peak 7172.33M) | Time:05:05.19 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | fronds
+Fra:1 Mem:4257.25M (Peak 7172.33M) | Time:05:05.19 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | Sphere
+Fra:1 Mem:4257.28M (Peak 7172.33M) | Time:05:05.19 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:4257.28M (Peak 7172.33M) | Time:05:05.19 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading coast_rocks_02_nor_gl
+Fra:1 Mem:4257.28M (Peak 7172.33M) | Time:05:05.19 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading shrub_03_rough
+Fra:1 Mem:4401.30M (Peak 7172.33M) | Time:05:05.23 | Mem:64.00M, Peak:64.00M | Scene | Updating Images | Loading shrub_03_nor_gl
+Fra:1 Mem:4385.30M (Peak 7172.33M) | Time:05:05.24 | Mem:80.00M, Peak:80.00M | Scene | Updating Images | Loading grass_medium_02_diff-grass_medium_02_alpha
+Fra:1 Mem:4401.30M (Peak 7172.33M) | Time:05:05.25 | Mem:96.00M, Peak:96.00M | Scene | Updating Images | Loading grass_medium_02_rough
+Fra:1 Mem:4449.30M (Peak 7172.33M) | Time:05:05.27 | Mem:112.00M, Peak:112.00M | Scene | Updating Images | Loading coast_rocks_02_rough
+Fra:1 Mem:4465.30M (Peak 7172.33M) | Time:05:05.27 | Mem:128.00M, Peak:128.00M | Scene | Updating Images | Loading grass_medium_02_nor_gl
+Fra:1 Mem:4449.30M (Peak 7172.33M) | Time:05:05.28 | Mem:144.00M, Peak:144.00M | Scene | Updating Images | Loading fir_tree_01_bark_diff
+Fra:1 Mem:4453.30M (Peak 7172.33M) | Time:05:05.29 | Mem:160.00M, Peak:160.00M | Scene | Updating Images | Loading fir_tree_01_bark_rough
+Fra:1 Mem:4489.30M (Peak 7172.33M) | Time:05:05.30 | Mem:164.00M, Peak:164.00M | Scene | Updating Images | Loading fir_tree_01_bark_nor_gl
+Fra:1 Mem:4461.30M (Peak 7172.33M) | Time:05:05.30 | Mem:180.00M, Peak:180.00M | Scene | Updating Images | Loading fir_tree_01_trunk_a_diff
+Fra:1 Mem:4465.30M (Peak 7172.33M) | Time:05:05.31 | Mem:184.00M, Peak:184.00M | Scene | Updating Images | Loading fir_tree_01_trunk_a_rough
+Fra:1 Mem:4469.30M (Peak 7172.33M) | Time:05:05.32 | Mem:188.00M, Peak:188.00M | Scene | Updating Images | Loading fir_tree_01_trunk_a_nor_gl
+Fra:1 Mem:4473.30M (Peak 7172.33M) | Time:05:05.32 | Mem:192.00M, Peak:192.00M | Scene | Updating Images | Loading fir_tree_01_twig_diff-fir_tree_01_twig_alpha
+Fra:1 Mem:4509.30M (Peak 7172.33M) | Time:05:05.32 | Mem:196.00M, Peak:196.00M | Scene | Updating Images | Loading fir_tree_01_twig_rough
+Fra:1 Mem:4489.30M (Peak 7172.33M) | Time:05:05.33 | Mem:212.00M, Peak:212.00M | Scene | Updating Images | Loading coast_rocks_02_diff
+Fra:1 Mem:4505.30M (Peak 7172.33M) | Time:05:05.33 | Mem:216.00M, Peak:216.00M | Scene | Updating Images | Loading fir_tree_01_twig_nor_gl
+Fra:1 Mem:4501.30M (Peak 7172.33M) | Time:05:05.33 | Mem:220.00M, Peak:220.00M | Scene | Updating Images | Loading fir_tree_01_trunk_b_diff
+Fra:1 Mem:4505.30M (Peak 7172.33M) | Time:05:05.33 | Mem:224.00M, Peak:224.00M | Scene | Updating Images | Loading fir_tree_01_trunk_b_rough
+Fra:1 Mem:4509.30M (Peak 7172.33M) | Time:05:05.34 | Mem:228.00M, Peak:228.00M | Scene | Updating Images | Loading fir_tree_01_trunk_b_nor_gl
+Fra:1 Mem:4513.30M (Peak 7172.33M) | Time:05:05.35 | Mem:232.00M, Peak:232.00M | Scene | Updating Images | Loading island_tree_02_diff
+Fra:1 Mem:4529.30M (Peak 7172.33M) | Time:05:05.35 | Mem:236.00M, Peak:236.00M | Scene | Updating Images | Loading island_tree_02_rough
+Fra:1 Mem:4545.30M (Peak 7172.33M) | Time:05:05.36 | Mem:240.00M, Peak:240.00M | Scene | Updating Images | Loading island_tree_02_nor_gl
+Fra:1 Mem:4561.30M (Peak 7172.33M) | Time:05:05.39 | Mem:256.00M, Peak:256.00M | Scene | Updating Images | Loading coast_rocks_01_nor_gl
+Fra:1 Mem:4609.30M (Peak 7172.33M) | Time:05:05.41 | Mem:272.00M, Peak:272.00M | Scene | Updating Images | Loading island_tree_02_leaves_diff-island_tree_02_leaves_alpha
+Fra:1 Mem:4593.30M (Peak 7172.33M) | Time:05:05.41 | Mem:288.00M, Peak:288.00M | Scene | Updating Images | Loading island_tree_02_leaves_rough
+Fra:1 Mem:4609.30M (Peak 7172.33M) | Time:05:05.43 | Mem:304.00M, Peak:304.00M | Scene | Updating Images | Loading island_tree_02_leaves_nor_gl
+Fra:1 Mem:4625.30M (Peak 7172.33M) | Time:05:05.44 | Mem:320.00M, Peak:320.00M | Scene | Updating Images | Loading island_tree_02_branches_diff
+Fra:1 Mem:4673.30M (Peak 7172.33M) | Time:05:05.46 | Mem:336.00M, Peak:336.00M | Scene | Updating Images | Loading island_tree_02_branches_rough
+Fra:1 Mem:4657.30M (Peak 7172.33M) | Time:05:05.46 | Mem:352.00M, Peak:352.00M | Scene | Updating Images | Loading coast_rocks_01_rough
+Fra:1 Mem:4705.30M (Peak 7172.33M) | Time:05:05.48 | Mem:368.00M, Peak:368.00M | Scene | Updating Images | Loading island_tree_02_branches_nor_gl
+Fra:1 Mem:4689.30M (Peak 7172.33M) | Time:05:05.49 | Mem:384.00M, Peak:384.00M | Scene | Updating Images | Loading shrub_04_diff
+Fra:1 Mem:4705.30M (Peak 7172.33M) | Time:05:05.51 | Mem:400.00M, Peak:400.00M | Scene | Updating Images | Loading shrub_04_rough
+Fra:1 Mem:4721.30M (Peak 7172.33M) | Time:05:05.52 | Mem:416.00M, Peak:416.00M | Scene | Updating Images | Loading coast_rocks_01_diff
+Fra:1 Mem:4769.30M (Peak 7172.33M) | Time:05:05.54 | Mem:432.00M, Peak:432.00M | Scene | Updating Images | Loading shrub_04_nor_gl
+Fra:1 Mem:4753.30M (Peak 7172.33M) | Time:05:05.54 | Mem:448.00M, Peak:448.00M | Scene | Updating Images | Loading shrub_02_diff
+Fra:1 Mem:4769.30M (Peak 7172.33M) | Time:05:05.55 | Mem:464.00M, Peak:464.00M | Scene | Updating Images | Loading shrub_02_rough
+Fra:1 Mem:4849.31M (Peak 7172.33M) | Time:05:05.58 | Mem:480.00M, Peak:480.00M | Scene | Updating Images | Loading shrub_02_nor_gl
+Fra:1 Mem:4833.30M (Peak 7172.33M) | Time:05:05.59 | Mem:496.00M, Peak:496.00M | Scene | Updating Images | Loading fern_02_diff-fern_02_alpha
+Fra:1 Mem:4817.30M (Peak 7172.33M) | Time:05:05.59 | Mem:512.00M, Peak:512.00M | Scene | Updating Images | Loading rock_07_nor_gl
+Fra:1 Mem:4833.30M (Peak 7172.33M) | Time:05:05.60 | Mem:528.00M, Peak:528.00M | Scene | Updating Images | Loading fern_02_rough
+Fra:1 Mem:4881.30M (Peak 7172.33M) | Time:05:05.63 | Mem:544.00M, Peak:544.00M | Scene | Updating Images | Loading fern_02_nor_gl
+Fra:1 Mem:4897.31M (Peak 7172.33M) | Time:05:05.63 | Mem:560.00M, Peak:560.00M | Scene | Updating Images | Loading wild_rooibos_bush_diff-wild_rooibos_bush_alpha
+Fra:1 Mem:4881.30M (Peak 7172.33M) | Time:05:05.64 | Mem:576.00M, Peak:576.00M | Scene | Updating Images | Loading wild_rooibos_bush_rough
+Fra:1 Mem:4897.30M (Peak 7172.33M) | Time:05:05.65 | Mem:592.00M, Peak:592.00M | Scene | Updating Images | Loading rock_07_rough
+Fra:1 Mem:4945.31M (Peak 7172.33M) | Time:05:05.68 | Mem:608.00M, Peak:608.00M | Scene | Updating Images | Loading wild_rooibos_bush_nor_gl
+Fra:1 Mem:4929.30M (Peak 7172.33M) | Time:05:05.68 | Mem:624.00M, Peak:624.00M | Scene | Updating Images | Loading boulder_01_diff
+Fra:1 Mem:4977.31M (Peak 7172.33M) | Time:05:05.69 | Mem:640.00M, Peak:640.00M | Scene | Updating Images | Loading boulder_01_rough
+Fra:1 Mem:4961.30M (Peak 7172.33M) | Time:05:05.69 | Mem:656.00M, Peak:656.00M | Scene | Updating Images | Loading rock_07_diff
+Fra:1 Mem:4977.30M (Peak 7172.33M) | Time:05:05.73 | Mem:672.00M, Peak:672.00M | Scene | Updating Images | Loading boulder_01_nor_gl
+Info: Baking map saved to internal image, save it externally or pack it
+STEP bake_terrain 732.4
+DONE {"geometry": 0.5, "scatter": 4112, "car": 0.6, "sun_px": [2480, 1046, 4096, 2048], "sky": 1.4, "grade": 0.0, "preview_render": 300.1, "bake_terrain": 732.4, "samples": 128, "lightmap_px": 2048, "section": [5400, 5600]}
+
+Blender quit

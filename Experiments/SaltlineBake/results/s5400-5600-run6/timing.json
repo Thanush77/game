@@ -1,0 +1,21 @@
+{
+ "geometry": 0.5,
+ "scatter": 4112,
+ "car": 0.6,
+ "sun_px": [
+  2480,
+  1046,
+  4096,
+  2048
+ ],
+ "sky": 1.4,
+ "grade": 0.0,
+ "preview_render": 300.1,
+ "bake_terrain": 732.4,
+ "samples": 128,
+ "lightmap_px": 2048,
+ "section": [
+  5400,
+  5600
+ ]
+}
