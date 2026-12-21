@@ -58,7 +58,8 @@ final class DriveCar {
         steer += max(-2.4 * dt, min(2.4 * dt, target - steer))
         let down = 0.5 * 1.225 * clA * u * u
         let dFz = m * ax * h / L
-        let fzf = max(600, m * g * b / L + down * 0.45 - dFz), fzr = max(600, m * g * a / L + down * 0.55 + dFz)
+        let fzf0: Float = m * g * b / L + down * 0.45 - dFz, fzr0: Float = m * g * a / L + down * 0.55 + dFz
+        let fzf: Float = max(600, fzf0), fzr: Float = max(600, fzr0)
         var drive: Float = 0, brakeF: Float = 0
         if brakeIn > 0.1 && u < 0.8 && throttleIn < 0.1 {            // held brake at a standstill: reverse
             drive = u > -8 ? -4_500 * brakeIn : 0
@@ -67,26 +68,26 @@ final class DriveCar {
             brakeF = brakeIn * brakeMax * (u >= 0 ? 1 : -1) * min(1, abs(u) / 0.4)
         }
         let rolling: Float = 190 * (u >= 0 ? 1 : -1) * min(1, abs(u) / 0.3)
-        let fx = drive - brakeF - 0.5 * 1.225 * cdA * u * abs(u) - rolling
+        let dragF: Float = 0.5 * 1.225 * cdA * u * abs(u); let fx: Float = drive - brakeF - dragF - rolling
         let denom = max(abs(u), 2.5)
         let dir: Float = u >= 0 ? 1 : -1
-        let af = atan2(v + a * r, denom) - steer * dir, ar = atan2(v - b * r, denom)
+        let af: Float = atan2(v + a * r, denom) - steer * dir; let ar: Float = atan2(v - b * r, denom)
         let fyfMax = mu * fzf, fyrBase = mu * fzr
         let rearX = drive + brakeF * 0.38
-        let fyrMax = max(sqrt(max(fyrBase * fyrBase - rearX * rearX, 0)), 0.25 * fyrBase)
-        let fyf = -fyfMax * tanh(cf * af / fyfMax), fyr = -fyrMax * tanh(cr * ar / fyrMax)
-        let du = (fx - fyf * sin(steer)) / m + v * r
-        let dv = (fyf * cos(steer) + fyr) / m - u * r
-        let dr = (a * fyf * cos(steer) - b * fyr) / iz
+        let left: Float = max(fyrBase * fyrBase - rearX * rearX, 0); let fyrMax: Float = max(sqrt(left), 0.25 * fyrBase)
+        let fyf: Float = -fyfMax * tanh(cf * af / fyfMax); let fyr: Float = -fyrMax * tanh(cr * ar / fyrMax)
+        let du: Float = (fx - fyf * sin(steer)) / m + v * r
+        let dv: Float = (fyf * cos(steer) + fyr) / m - u * r
+        let dr: Float = (a * fyf * cos(steer) - b * fyr) / iz
         u += du * dt; v += dv * dt; r += dr * dt
         if abs(u) < 4 {                                              // slow: the car follows its wheels (no slip maths near zero speed)
             let w = 1 - abs(u) / 4; r = r * (1 - w) + (u * tan(steer) / L) * w; v *= (1 - w * min(1, 10 * dt))
         }
         if abs(u) < 0.25 && throttleIn < 0.05 && brakeIn < 0.05 { u *= max(0, 1 - 3 * dt) }
         ax = ax + ((fx / m) - ax) * min(1, dt * 8); ay = ay + ((dv + u * r) - ay) * min(1, dt * 8)
-        slide = min(1, abs(atan2(v, max(abs(u), 1))) * 4 + max(0, abs(rearX) / max(fyrBase, 1) - 0.9) * 2)
-        let c = cos(yaw), s = sin(yaw)
-        pos += SIMD2(c * u - s * v, s * u + c * v) * dt; yaw += r * dt
+        let slip: Float = abs(atan2(v, max(abs(u), 1))) * 4; let spinUp: Float = max(0, abs(rearX) / max(fyrBase, 1) - 0.9) * 2; slide = min(1, slip + spinUp)
+        let c: Float = cos(yaw), s: Float = sin(yaw); let vx: Float = c * u - s * v, vy: Float = s * u + c * v
+        pos += SIMD2<Float>(vx, vy) * dt; yaw += r * dt
         spin += u / 0.34 * dt
     }
 }
@@ -339,7 +340,7 @@ final class DriveMode {
         let lat = simd_dot(car.pos - SIMD2(c.x, c.y), nl); let limit: Float = 4.55
         if abs(lat) > limit {
             car.pos -= nl * (lat - (lat > 0 ? limit : -limit))
-            let cy = cos(car.yaw), sy = sin(car.yaw); var vw = SIMD2(cy * car.u - sy * car.v, sy * car.u + cy * car.v)
+            let cy: Float = cos(car.yaw), sy: Float = sin(car.yaw); let wx0: Float = cy * car.u - sy * car.v, wy0: Float = sy * car.u + cy * car.v; var vw = SIMD2<Float>(wx0, wy0)
             let vn = simd_dot(vw, nl)
             if vn * (lat > 0 ? 1 : -1) > 0 {
                 vw -= nl * vn * 1.3; let k = max(0.6, 1 - abs(vn) * 0.03); vw *= k
@@ -354,7 +355,8 @@ final class DriveMode {
         // the ground under the car, its pitch and a little body roll
         let f2 = SIMD2(cos(car.yaw), sin(car.yaw))
         if let s = surface {
-            let zc = ground(s, car.pos.x, car.pos.y, car.z), zf = ground(s, car.pos.x + f2.x * 1.35, car.pos.y + f2.y * 1.35, car.z), zb = ground(s, car.pos.x - f2.x * 1.35, car.pos.y - f2.y * 1.35, car.z)
+            let fo = f2 * 1.35
+            let zc = ground(s, car.pos.x, car.pos.y, car.z), zf = ground(s, car.pos.x + fo.x, car.pos.y + fo.y, car.z), zb = ground(s, car.pos.x - fo.x, car.pos.y - fo.y, car.z)
             if let z = zc { car.z += (z - car.z) * min(1, dt * 25) } else { car.z += (c.z - 1.2 - car.z) * min(1, dt * 5) }
             if let a = zf, let b = zb { car.pitch += (atan2(a - b, 2.7) - car.pitch) * min(1, dt * 12) }
         } else { car.z += (c.z - 1.2 - car.z) * min(1, dt * 5) }
@@ -366,17 +368,21 @@ final class DriveMode {
         if !looking { lookIdle += dt
             if lookIdle > 2.2, sp > 3 { let k = 1 - exp(-dt * 1.8); lookYaw = atan2(sin(lookYaw), cos(lookYaw)) * (1 - k); lookPitch *= 1 - k }
         }
-        let pull = max(-0.9, min(0.75, car.ax * 0.09)); let back = 5.9 + pull, up: Float = 1.75 + max(-0.25, min(0.12, car.ax * 0.025))
-        let ah = camHd + lookYaw, cp = cos(lookPitch), spi = sin(lookPitch)
-        let side = max(-0.6, min(0.6, -car.ay * 0.05)) * (abs(lookYaw) < 0.05 ? 1 : 0)
-        var want = SIMD3(car.pos.x - cos(ah) * back * cp - sin(ah) * side, car.pos.y - sin(ah) * back * cp + cos(ah) * side, car.z + up + back * spi)
+        let pull: Float = max(-0.9, min(0.75, car.ax * 0.09)); let back: Float = 5.9 + pull
+        let up: Float = 1.75 + max(-0.25, min(0.12, car.ax * 0.025))
+        let ah: Float = camHd + lookYaw, cp: Float = cos(lookPitch), spi: Float = sin(lookPitch)
+        let sideOn: Float = abs(lookYaw) < 0.05 ? 1 : 0; let side: Float = max(-0.6, min(0.6, -car.ay * 0.05)) * sideOn
+        let ca: Float = cos(ah), sa: Float = sin(ah); let horiz: Float = back * cp
+        let wx: Float = car.pos.x - ca * horiz - sa * side, wy: Float = car.pos.y - sa * horiz + ca * side, wz: Float = car.z + up + back * spi
+        var want = SIMD3<Float>(wx, wy, wz)
         if let s = surface, let gz = ground(s, want.x, want.y, want.z + 2) { want.z = max(want.z, gz + 0.6) }
         if camPos == .zero || simd_length(camPos - want) > 30 { camPos = want } else { camPos.x = want.x; camPos.y = want.y; camPos.z += (want.z - camPos.z) * (1 - exp(-dt * 6)) }
-        let fw = max(0, 1 - sqrt(lookYaw * lookYaw + lookPitch * lookPitch) * 1.5)
-        let look = SIMD3(car.pos.x + cos(hd) * 3.2 * fw, car.pos.y + sin(hd) * 3.2 * fw, car.z + 0.75 + 0.25 * fw)
+        let swing: Float = sqrt(lookYaw * lookYaw + lookPitch * lookPitch); let fw: Float = max(0, 1 - swing * 1.5)
+        let lead: Float = 3.2 * fw; let look = SIMD3<Float>(car.pos.x + cos(hd) * lead, car.pos.y + sin(hd) * lead, car.z + 0.75 + 0.25 * fw)
         if camLook == .zero || simd_length(camLook - look) > 20 { camLook = look } else { camLook += (look - camLook) * (1 - exp(-dt * 12)) }
-        camT += dt; let shake = car.hit * 0.10 + pow(min(1, sp / 75), 2) * 0.025
-        var eye = camPos; eye.x += shake * (sin(camT * 17.3) * 0.6 + sin(camT * 31.7 + 1.3) * 0.4); eye.z += shake * (sin(camT * 23.1 + 0.7) * 0.6 + sin(camT * 41.9) * 0.4)
+        camT += dt; let fast: Float = min(1, sp / 75); let shake: Float = car.hit * 0.10 + fast * fast * 0.025
+        let jx: Float = sin(camT * 17.3) * 0.6 + sin(camT * 31.7 + 1.3) * 0.4, jz: Float = sin(camT * 23.1 + 0.7) * 0.6 + sin(camT * 41.9) * 0.4
+        var eye = camPos; eye.x += shake * jx; eye.z += shake * jz
         let d = simd_normalize(camLook - eye)
         camera.eye = eye * inchesPerMetre; camera.yaw = atan2(d.y, d.x); camera.pitchUp = asin(max(-1, min(1, d.z))); camera.roll = max(-0.03, min(0.03, car.ay * 0.0035))
         kick += ((th) * min(1, sp / 15) - kick) * (1 - exp(-dt * 2))
@@ -387,11 +393,11 @@ final class DriveMode {
     var model: simd_float4x4 {
         let p = SIMD3(car.pos.x, car.pos.y, car.z) * inchesPerMetre
         let cz = cos(car.yaw), sz = sin(car.yaw), cpt = cos(-car.pitch), spt = sin(-car.pitch), cr = cos(car.roll), sr = sin(car.roll)
-        let rz = simd_float3x3(rows: [SIMD3(cz, -sz, 0), SIMD3(sz, cz, 0), SIMD3(0, 0, 1)])
-        let ry = simd_float3x3(rows: [SIMD3(cpt, 0, spt), SIMD3(0, 1, 0), SIMD3(-spt, 0, cpt)])
-        let rx = simd_float3x3(rows: [SIMD3(1, 0, 0), SIMD3(0, cr, -sr), SIMD3(0, sr, cr)])
-        let r = rz * ry * rx * inchesPerMetre
-        return simd_float4x4(columns: (SIMD4(r.columns.0, 0), SIMD4(r.columns.1, 0), SIMD4(r.columns.2, 0), SIMD4(p, 1)))
+        let rz = simd_float3x3(rows: [SIMD3<Float>(cz, -sz, 0), SIMD3<Float>(sz, cz, 0), SIMD3<Float>(0, 0, 1)])
+        let ry = simd_float3x3(rows: [SIMD3<Float>(cpt, 0, spt), SIMD3<Float>(0, 1, 0), SIMD3<Float>(-spt, 0, cpt)])
+        let rx = simd_float3x3(rows: [SIMD3<Float>(1, 0, 0), SIMD3<Float>(0, cr, -sr), SIMD3<Float>(0, sr, cr)])
+        let r = rz * ry * rx; let k = inchesPerMetre
+        return simd_float4x4(columns: (SIMD4<Float>(r.columns.0 * k, 0), SIMD4<Float>(r.columns.1 * k, 0), SIMD4<Float>(r.columns.2 * k, 0), SIMD4<Float>(p, 1)))
     }
     var groundPoint: SIMD3<Float> { SIMD3(car.pos.x, car.pos.y, car.z) * inchesPerMetre }
 }
