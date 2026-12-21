@@ -15,7 +15,7 @@ on:
       lightmap: { description: 'terrain lightmap size (px)', default: '2048' }
 permissions:
   contents: write
-concurrency: { group: saltline-bake, cancel-in-progress: false }
+concurrency: { group: 'saltline-bake-${{ github.run_id }}', cancel-in-progress: false }
 jobs:
   bake:
     runs-on: ubuntu-latest
