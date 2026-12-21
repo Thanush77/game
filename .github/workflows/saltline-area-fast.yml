@@ -1,0 +1,119 @@
+# SALTLINE for JSNOW, the fast way: JSNOW's surface-light bake split over many runners at once.
+# Takes the Blender export (artifact saltline-area-gltf) of an earlier "SALTLINE area (JSNOW)" run.
+# Trigger: push a change to Experiments/SaltlineBake/AREA_FAST (first line: "RUN_ID", the run that holds the export).
+# Results as in saltline-area.yml: previews under Experiments/SaltlineBake/area-results/fast<N>-<sha7>/, the stream on branch saltline-stream.
+name: SALTLINE area fast (JSNOW)
+on:
+  push:
+    branches: [saltline-bake]
+    paths: ['Experiments/SaltlineBake/AREA_FAST']
+permissions:
+  contents: write
+  actions: read
+concurrency: { group: 'saltline-area-fast-${{ github.run_id }}', cancel-in-progress: false }
+env:
+  SPARSE: |
+    Experiments/SaltlineGame/game
+    Experiments/SaltlineBake
+    Experiments/ProvingGround
+    Experiments/JSNOWScene
+    Experiments/JSNOWCells
+    .github
+jobs:
+  prep:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      reuse: ${{ steps.r.outputs.reuse }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "${{ env.SPARSE }}" }
+      - id: r
+        run: read REUSE REST < Experiments/SaltlineBake/AREA_FAST; echo "reuse=$REUSE" >> $GITHUB_OUTPUT; echo "REUSE=$REUSE" >> $GITHUB_ENV
+      - uses: actions/download-artifact@v4
+        with: { name: saltline-area-gltf, path: '~/area', run-id: '${{ env.REUSE }}', github-token: '${{ github.token }}' }
+      - name: Install
+        run: pip install -q mitsuba drjit pyoidn xatlas scipy pillow numpy 2>&1 | tail -2
+      - name: JSNOW import and tiles
+        run: |
+          set -o pipefail; cd Experiments/ProvingGround/world
+          python3 scene_bake.py import ~/area ~/aout 2>&1 | tail -5
+          python3 surface_bake.py tiles ~/aout 2>&1 | tail -5
+          python3 -c "import json;L=json.load(open('$HOME/aout/surface/tiles.json'))['tiles'];print(len(L),'tiles',sum(t['width']*t['height'] for t in L)/1e6,'M texels')"
+      - uses: actions/upload-artifact@v4
+        with: { name: aout-prep, path: '~/aout', retention-days: 2 }
+  light:
+    needs: prep
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix: { part: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "${{ env.SPARSE }}" }
+      - uses: actions/download-artifact@v4
+        with: { name: aout-prep, path: '~/aout' }
+      - name: Install
+        run: pip install -q mitsuba drjit pyoidn xatlas scipy pillow numpy 2>&1 | tail -2
+      - name: Surface light, part ${{ matrix.part }} of 16
+        run: |
+          set -o pipefail; cd Experiments/ProvingGround/world
+          python3 surface_bake.py light ~/aout --rays 64 --part ${{ matrix.part }}/16 2>&1 | tail -8
+          mkdir -p ~/lightpart && cp ~/aout/surface/*.light.npz ~/lightpart/ && ls ~/lightpart | wc -l
+      - uses: actions/upload-artifact@v4
+        with: { name: 'light-${{ matrix.part }}', path: '~/lightpart', retention-days: 2 }
+  finish:
+    needs: [prep, light]
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      REUSE: ${{ needs.prep.outputs.reuse }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "${{ env.SPARSE }}" }
+      - uses: actions/download-artifact@v4
+        with: { name: aout-prep, path: '~/aout' }
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'light-*', path: '~/aout/surface', merge-multiple: true }
+      - uses: actions/download-artifact@v4
+        with: { name: saltline-area-gltf, path: '~/area', run-id: '${{ env.REUSE }}', github-token: '${{ github.token }}' }
+      - name: Install
+        run: pip install -q mitsuba drjit pyoidn xatlas scipy pillow numpy 2>&1 | tail -2
+      - name: The car for the phone
+        run: |
+          [ -f ~/area/car/car.glb ] && python3 Experiments/SaltlineBake/car_pack.py ~/area/car/car.glb ~/area/carpack 2>&1 | tail -40 || true
+          [ -f ~/area/car/car.glb ] || python3 Experiments/SaltlineBake/car_pack.py Experiments/SaltlineGame/game/models/car/CarConcept.gltf ~/area/carpack 2>&1 | tail -5
+      - name: JSNOW stream and checks
+        run: |
+          set -o pipefail; cd Experiments/ProvingGround/world
+          ls ~/aout/surface/*.light.npz | wc -l
+          python3 surface_bake.py stream ~/aout saltline 2>&1 | tail -5
+          du -sh ~/aout/saltline.stream
+          python3 surface_bake.py phone-check ~/aout saltline --views 4 --spp 16 --width 1280 --height 720 --fov 55 --ahead --backdrop ~/area/sky.json 2>&1 | tail -3 > ~/phone-check.json || true
+          cut -c1-600 ~/phone-check.json
+      - name: Publish the stream folder (orphan branch saltline-stream)
+        run: |
+          set -e
+          S=~/aout/saltline.stream; [ -d $S ] || exit 0
+          W=~/streamrepo; rm -rf $W; mkdir -p $W; cd $W; git init -q; git checkout -q -b saltline-stream
+          mkdir -p saltline.stream; cp -r $S/. saltline.stream/
+          cp ~/area/sky.jpg ~/area/sky.json saltline.stream/ 2>/dev/null || true
+          [ -d ~/area/carpack ] && mkdir -p saltline.stream/car && cp ~/area/carpack/* saltline.stream/car/ || true
+          find saltline.stream -type f -size +90M | while read f; do split -b 90m -d -a 3 "$f" "$f.part"; rm "$f"; echo "$f" >> SPLIT.txt; done
+          echo "fast run ${GITHUB_RUN_NUMBER} ${GITHUB_SHA} export from run ${REUSE}" > STREAM.txt
+          git add -A; git -c user.name=saltline-bake -c user.email=saltline-bake@users.noreply.github.com commit -q -m "saltline.stream fast run ${GITHUB_RUN_NUMBER}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" saltline-stream
+      - name: Save previews to the branch
+        if: always()
+        run: |
+          D=Experiments/SaltlineBake/area-results/fast${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}
+          mkdir -p $D
+          cp ~/area/sky.jpg ~/area/sky.json ~/area/area.json $D/ 2>/dev/null || true
+          cp ~/aout/surface/view-*.png ~/aout/surface/phone-check.png $D/ 2>/dev/null || true
+          cp ~/phone-check.json $D/ 2>/dev/null || true
+          for f in $D/*.png; do [ -f "$f" ] && python3 -c "import sys;from PIL import Image;im=Image.open(sys.argv[1]).convert('RGB');im.save(sys.argv[1][:-4]+'.jpg',quality=90)" "$f" && rm "$f"; done
+          [ -f $D/sky.jpg ] && python3 -c "from PIL import Image;im=Image.open('$D/sky.jpg');im.thumbnail((3072,1536));im.save('$D/sky.jpg',quality=88)"
+          git config user.name "saltline-bake"; git config user.email "saltline-bake@users.noreply.github.com"
+          git add $D && git commit -q -m "SALTLINE area results (fast run ${GITHUB_RUN_NUMBER})" || exit 0
+          for t in 1 2 3 4 5 6; do git pull -q --rebase origin saltline-bake && git push -q && break; sleep $((RANDOM % 20 + 5)); done

@@ -6,6 +6,7 @@
 #                             then the game is left open for the player
 #   ./run_saltline.sh play    open the installed game for the player
 #   ./run_saltline.sh compile only compile the app (no level needed, nothing installed)
+#   (build with no level yet: builds and installs without it, to check signing and the connection to the phone)
 # The phone must be connected, unlocked and awake. Nothing in HALLOW, Telegram or any other app is touched.
 set -e
 MODE=${1:-auto}
@@ -18,14 +19,15 @@ if [[ $MODE != compile ]]; then
   xcrun devicectl list devices 2>/dev/null | grep "$DEVICE" | grep -q "available (paired)" || { echo "the iPhone is not connected and unlocked; nothing was done"; exit 1 }
 fi
 if [[ $MODE == play ]]; then xcrun devicectl device process launch --device $DEVICE --terminate-existing $BUNDLE -- $ARGS > $OUT/launch.log 2>&1; echo "SALTLINE is open on the phone"; exit 0; fi
-[[ $MODE == compile || -f $STREAM/base.jsnw ]] || { echo "no SALTLINE level at $STREAM"; exit 1 }
+NOLEVEL=0; [[ -f $STREAM/base.jsnw ]] || NOLEVEL=1
+[[ $MODE == compile || $MODE == build || $NOLEVEL == 0 ]] || { echo "no SALTLINE level at $STREAM"; exit 1 }
 # The app's Data folder carries only SALTLINE; the earlier test data is kept beside it (moved once, never deleted)
 cd $HERE
 if [[ -d Data && ! -f Data/.saltline ]]; then mv Data Data-before-saltline-$(date +%Y%m%d-%H%M%S); fi
 rm -rf Data; mkdir -p Data/games Data/brutal.stream; touch Data/.saltline        # brutal.stream: the Xcode project copies that folder by name (left empty)
 KEEP=$(ls -d Data-before-saltline-* 2>/dev/null | head -1)
 if [[ -n $KEEP && -f $KEEP/TelegramConfig.plist ]]; then cp $KEEP/TelegramConfig.plist Data/; else print -r -- '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict/></plist>' > Data/TelegramConfig.plist; fi
-[[ $MODE == compile ]] || cp -R $STREAM Data/games/saltline.stream
+[[ $NOLEVEL == 1 ]] || cp -R $STREAM Data/games/saltline.stream
 print -r -- "$ARGS" > Data/launch-args.txt
 python3 $HERE/assemble_sources.py
 echo "building"
@@ -41,11 +43,12 @@ security cms -D -i "$PROFILE" > $OUT/profile.plist; /usr/libexec/PlistBuddy -x -
 /usr/libexec/PlistBuddy -c "Print :ExpirationDate" $OUT/profile.plist > $OUT/profile-expires.txt 2>/dev/null || true
 cp "$PROFILE" $APP/embedded.mobileprovision
 IDENTITY=$(security find-identity -v -p codesigning | awk '/Apple Development/{print $2; exit}')
-codesign -f -s $IDENTITY --entitlements $OUT/entitlements.plist --generate-entitlement-der $APP > $OUT/sign.log 2>&1
+for fw in $APP/Frameworks/*.framework(N) $APP/Frameworks/*.dylib(N); do codesign -f -s $IDENTITY $fw >> $OUT/sign.log 2>&1; done     # embedded frameworks first (TDLib)
+codesign -f -s $IDENTITY --entitlements $OUT/entitlements.plist --generate-entitlement-der $APP >> $OUT/sign.log 2>&1
 codesign --verify --deep --strict $APP
 echo "installing"
 xcrun devicectl device install app --device $DEVICE $APP > $OUT/install.log 2>&1 || { echo "INSTALL FAILED"; tail -20 $OUT/install.log; exit 3 }
-if [[ $MODE == build ]]; then echo "installed"; exit 0; fi
+if [[ $MODE == build ]]; then echo "INSTALLED OK"; cat $OUT/profile-expires.txt 2>/dev/null; exit 0; fi
 echo "driving by itself for 75 s"
 xcrun devicectl device process launch --device $DEVICE --terminate-existing $BUNDLE -- $ARGS -autodrive > $OUT/launch-auto.log 2>&1
 sleep 75
