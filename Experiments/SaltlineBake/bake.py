@@ -29,6 +29,7 @@ scn.cycles.denoiser = 'OPENIMAGEDENOISE'
 scn.cycles.max_bounces = 6
 scn.view_settings.view_transform = 'AgX'
 scn.view_settings.look = 'AgX - Punchy'
+scn.view_settings.exposure = -0.25
 
 # ---------------------------------------------------------------- materials from the scans
 def img(path, colour):
@@ -58,7 +59,7 @@ def terrain_material():
     bsdf = N['Principled BSDF']
     geo = N.new('ShaderNodeNewGeometry'); xyz = N.new('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Position'], xyz.inputs[0])
     pos = geo.outputs['Position']
-    grass = scan_nodes(nt, 'coast_sand_rocks_02', pos, 0.25)
+    grass = scan_nodes(nt, 'aerial_grass_rock' if os.path.exists(os.path.join(ASSETS, 'tex', 'aerial_grass_rock_diff.jpg')) else 'coast_sand_rocks_02', pos, 0.2)
     forest = scan_nodes(nt, 'forest_ground_04', pos, 0.3)
     sand = scan_nodes(nt, 'damp_beach_sand', pos, 0.3)
     rock = scan_nodes(nt, 'coast_land_rocks_01', pos, 0.12)
@@ -68,7 +69,7 @@ def terrain_material():
     hillF = N.new('ShaderNodeMapRange'); hillF.inputs[1].default_value = 30.0; hillF.inputs[2].default_value = 55.0; L.new(xyz.outputs['Z'], hillF.inputs[0])
     slope = N.new('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Normal'], slope.inputs[0])
     rockF = N.new('ShaderNodeMapRange'); rockF.inputs[1].default_value = 0.8; rockF.inputs[2].default_value = 0.6; L.new(slope.outputs['Z'], rockF.inputs[0])
-    c = mix(nt, noise.outputs['Fac'], grass['diff'], forest['diff']); c = mix(nt, hillF.outputs[0], c, forest['diff'])
+    c = mix(nt, noise.outputs['Fac'], grass['diff'], forest['diff']); c = mix(nt, hillF.outputs[0], c, mix(nt, noise.outputs['Fac'], forest['diff'], grass['diff']))
     c = mix(nt, rockF.outputs[0], c, rock['diff']); c = mix(nt, sandF.outputs[0], c, sand['diff'])
     r = mix(nt, rockF.outputs[0], grass['rough'], rock['rough']); r = mix(nt, sandF.outputs[0], r, sand['rough'])
     n = mix(nt, rockF.outputs[0], grass['normal'], rock['normal'], 'VECTOR'); n = mix(nt, sandF.outputs[0], n, sand['normal'], 'VECTOR')
@@ -97,14 +98,14 @@ def road_material():
     # puddles from large-scale noise: near-zero roughness, flat normal
     pn = N.new('ShaderNodeTexNoise'); pn.inputs['Scale'].default_value = 0.35; pn.inputs['Detail'].default_value = 6
     L.new(uv, pn.inputs['Vector'])
-    pud = N.new('ShaderNodeMapRange'); pud.inputs[1].default_value = 0.52; pud.inputs[2].default_value = 0.6; L.new(pn.outputs['Fac'], pud.inputs[0])
-    rr = N.new('ShaderNodeMath'); rr.operation = 'MULTIPLY'; rr.inputs[1].default_value = 0.35; L.new(a['rough'], rr.inputs[0])
+    pud = N.new('ShaderNodeMapRange'); pud.inputs[1].default_value = 0.57; pud.inputs[2].default_value = 0.63; L.new(pn.outputs['Fac'], pud.inputs[0])
+    rr = N.new('ShaderNodeMath'); rr.operation = 'MULTIPLY'; rr.inputs[1].default_value = 0.6; L.new(a['rough'], rr.inputs[0])
     rough = mix(nt, pud.outputs[0], rr.outputs[0], N.new('ShaderNodeValue').outputs[0], 'FLOAT')
     rough = mix(nt, sh.outputs[0], rough, g['rough'], 'FLOAT')
     flat = N.new('ShaderNodeNewGeometry').outputs['Normal']
     nrm = mix(nt, pud.outputs[0], a['normal'], flat, 'VECTOR')
     L.new(col, bsdf.inputs['Base Color']); L.new(rough, bsdf.inputs['Roughness']); L.new(nrm, bsdf.inputs['Normal'])
-    bsdf.inputs['Coat Weight'].default_value = 0.6; bsdf.inputs['Coat Roughness'].default_value = 0.04
+    bsdf.inputs['Coat Weight'].default_value = 0.18; bsdf.inputs['Coat Roughness'].default_value = 0.06
     return mat
 
 def metal(name, rgb, rough):
@@ -139,7 +140,7 @@ bpy.data.objects.remove(post)
 mark('geometry')
 
 # scanned models, each imported once into a hidden collection and placed as instances
-lib = bpy.data.collections.new('lib'); scn.collection.children.link(lib); lib.hide_render = True; lib.hide_viewport = True
+lib = bpy.data.collections.new('lib')  # kept out of the scene: its models appear only through the instancers
 protos = {}
 for m in sorted({it['m'] for it in S['items']}):
     before = set(bpy.data.objects)
@@ -151,11 +152,106 @@ for m in sorted({it['m'] for it in S['items']}):
             uc.objects.unlink(o)
         c.objects.link(o)
     lib.children.link(c); protos[m] = c
-inst = bpy.data.collections.new('scatter'); scn.collection.children.link(inst)
+def gn_instancer(coll):
+    ng = bpy.data.node_groups.new('inst_' + coll.name, 'GeometryNodeTree')
+    ng.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry')
+    ng.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')
+    N = ng.nodes; L = ng.links
+    gi = N.new('NodeGroupInput'); go = N.new('NodeGroupOutput'); iop = N.new('GeometryNodeInstanceOnPoints')
+    ci = N.new('GeometryNodeCollectionInfo'); ci.inputs['Collection'].default_value = coll
+    rot = N.new('GeometryNodeInputNamedAttribute'); rot.data_type = 'FLOAT'; rot.inputs['Name'].default_value = 'rot'
+    scl = N.new('GeometryNodeInputNamedAttribute'); scl.data_type = 'FLOAT'; scl.inputs['Name'].default_value = 'scl'
+    cx = N.new('ShaderNodeCombineXYZ'); L.new(rot.outputs['Attribute'], cx.inputs['Z'])
+    L.new(gi.outputs[0], iop.inputs['Points']); L.new(ci.outputs[0], iop.inputs['Instance'])
+    L.new(cx.outputs[0], iop.inputs['Rotation']); L.new(scl.outputs['Attribute'], iop.inputs['Scale'])
+    L.new(iop.outputs[0], go.inputs[0])
+    return ng
+def scatter_points(name, coll, pts):
+    me = bpy.data.meshes.new('pts_' + name); me.from_pydata([(p[0], p[1], p[2]) for p in pts], [], [])
+    a1 = me.attributes.new('rot', 'FLOAT', 'POINT'); a2 = me.attributes.new('scl', 'FLOAT', 'POINT')
+    for k, p in enumerate(pts):
+        a1.data[k].value = p[3]; a2.data[k].value = p[4]
+    ob = bpy.data.objects.new('pts_' + name, me); scn.collection.objects.link(ob)
+    md = ob.modifiers.new('inst', 'NODES'); md.node_group = gn_instancer(coll)
+    return ob
+by = {}
 for it in S['items']:
-    e = bpy.data.objects.new('i', None); e.instance_type = 'COLLECTION'; e.instance_collection = protos[it['m']]
-    e.location = (it['x'], it['y'], it['z']); e.rotation_euler = (0, 0, it['r']); e.scale = (it['s'],) * 3
-    inst.objects.link(e)
+    if it['m'] in protos:
+        by.setdefault(it['m'], []).append((it['x'], it['y'], it['z'], it['r'], it['s']))
+for m, pts in by.items():
+    scatter_points(m, protos[m], pts)
+
+# ---------------------------------------------------------------- palms: no free scanned palm exists, so they are modelled here
+def frond_image():
+    W, H = 128, 512; im = bpy.data.images.new('frond', W, H, alpha=True); px = [0.0] * (W * H * 4)
+    import random; rnd = random.Random(7)
+    for y in range(H):
+        t = y / H; half = 0.5 * W * (0.10 + 0.9 * math.sin(math.pi * min(1, t * 1.1)))
+        for x in range(W):
+            dx = abs(x - W / 2)
+            # leaflets: thin bands angled back from the midrib
+            band = ((y + dx * 0.9) % 6) < 3.4
+            inside = dx < half and (band or dx < 2.2)
+            if inside:
+                g = 0.18 + 0.12 * rnd.random() + 0.1 * (1 - t); r = g * 0.62 + 0.03 * rnd.random(); b = g * 0.22
+                if dx < 2.2: r, g, b = 0.35, 0.33, 0.18
+                i = (y * W + x) * 4; px[i:i + 4] = [r, g, b, 1.0]
+    im.pixels = px; im.pack(); return im
+def palm_collection():
+    import bmesh
+    col = bpy.data.collections.new('palm'); lib.children.link(col)
+    # trunk: 12 m, tapering, curving gently, ring scars from a wave bump
+    bm = bmesh.new(); rings = 28; sides = 12; prev = None
+    for i in range(rings + 1):
+        t = i / rings; z = 12.0 * t; xo = 1.4 * t * t; r = 0.24 - 0.09 * t + 0.03 * math.exp(-((t - 0.02) / 0.04) ** 2)
+        ring = [bm.verts.new((xo + r * math.cos(a * 2 * math.pi / sides), r * math.sin(a * 2 * math.pi / sides), z)) for a in range(sides)]
+        if prev:
+            for a in range(sides):
+                bm.faces.new((prev[a], prev[(a + 1) % sides], ring[(a + 1) % sides], ring[a]))
+        prev = ring
+    me = bpy.data.meshes.new('trunk'); bm.to_mesh(me); bm.free()
+    for p in me.polygons: p.use_smooth = True
+    tr = bpy.data.objects.new('trunk', me); col.objects.link(tr)
+    bark = bpy.data.materials.new('palm_bark'); bark.use_nodes = True; nt = bark.node_tree; b = nt.nodes['Principled BSDF']
+    b.inputs['Base Color'].default_value = (0.16, 0.13, 0.10, 1); b.inputs['Roughness'].default_value = 0.85
+    wv = nt.nodes.new('ShaderNodeTexWave'); wv.bands_direction = 'Z'; wv.inputs['Scale'].default_value = 9.0; wv.inputs['Distortion'].default_value = 2.0
+    bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.6; nt.links.new(wv.outputs['Fac'], bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
+    me.materials.append(bark)
+    # fronds: arched leaf strips radiating from the crown, the older ones drooping
+    img = frond_image()
+    fm = bpy.data.materials.new('palm_frond'); fm.use_nodes = True; nt = fm.node_tree; N = nt.nodes; L = nt.links
+    pb = N['Principled BSDF']; tx = N.new('ShaderNodeTexImage'); tx.image = img
+    L.new(tx.outputs['Color'], pb.inputs['Base Color']); L.new(tx.outputs['Alpha'], pb.inputs['Alpha']); pb.inputs['Roughness'].default_value = 0.55
+    pb.inputs['Subsurface Weight'].default_value = 0.0
+    # light through the leaves: translucent mix keeps the backlit fronds glowing like real palms at sunset
+    tl = N.new('ShaderNodeBsdfTranslucent'); L.new(tx.outputs['Color'], tl.inputs['Color'])
+    mx = N.new('ShaderNodeMixShader'); mx.inputs[0].default_value = 0.35
+    L.new(pb.outputs[0], mx.inputs[1]); L.new(tl.outputs[0], mx.inputs[2])
+    tp = N.new('ShaderNodeBsdfTransparent'); mx2 = N.new('ShaderNodeMixShader'); L.new(tx.outputs['Alpha'], mx2.inputs[0]); L.new(tp.outputs[0], mx2.inputs[1]); L.new(mx.outputs[0], mx2.inputs[2])
+    L.new(mx2.outputs[0], N['Material Output'].inputs['Surface'])
+    bm = bmesh.new(); uvl = bm.loops.layers.uv.new(); rnd = __import__('random').Random(3)
+    crown = Vector((1.4, 0, 12.0))
+    for f in range(26):
+        a = f * 2.39996 + rnd.random() * 0.2; up = 1.0 if f < 6 else 0.25 + rnd.random() * 0.4; ln = 3.4 + rnd.random() * 1.6; segs = 12
+        d = Vector((math.cos(a), math.sin(a), 0)); side = Vector((-math.sin(a), math.cos(a), 0))
+        rows = []
+        for j in range(segs + 1):
+            t = j / segs; dist = ln * t; h = dist * up - 0.28 * dist * dist / ln * 2.2
+            w = 0.48 * math.sin(math.pi * min(1, t * 1.08)) + 0.05; fold = 0.18 * w
+            c = crown + d * dist + Vector((0, 0, h))
+            rows.append([bm.verts.new(c - side * w - Vector((0, 0, fold))), bm.verts.new(c + Vector((0, 0, 0.0))), bm.verts.new(c + side * w - Vector((0, 0, fold)))])
+        for j in range(segs):
+            for k in range(2):
+                fc = bm.faces.new((rows[j][k], rows[j][k + 1], rows[j + 1][k + 1], rows[j + 1][k]))
+                us = [k / 2, (k + 1) / 2, (k + 1) / 2, k / 2]; vs = [j / segs, j / segs, (j + 1) / segs, (j + 1) / segs]
+                for lp, u, v in zip(fc.loops, us, vs): lp[uvl].uv = (u, v)
+    me2 = bpy.data.meshes.new('fronds'); bm.to_mesh(me2); bm.free(); me2.materials.append(fm)
+    for p in me2.polygons: p.use_smooth = True
+    fr = bpy.data.objects.new('fronds', me2); col.objects.link(fr)
+    return col
+if S.get('palms'):
+    pc = palm_collection()
+    scatter_points('palms', pc, [(p['x'], p['y'], p['z'] - 0.2, p['r'], p['h'] / 12.0) for p in S['palms']])
 mark('scatter')
 
 # ---------------------------------------------------------------- sky and sun
@@ -181,11 +277,21 @@ mp = N.new('ShaderNodeMapping'); tc = N.new('ShaderNodeTexCoord'); L.new(tc.outp
 mp.inputs['Rotation'].default_value = (0, 0, photo_ang - want_ang)
 L.new(mp.outputs['Vector'], env.inputs['Vector'])
 bg = N['Background']; L.new(env.outputs['Color'], bg.inputs['Color']); bg.inputs['Strength'].default_value = 1.0
-sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 4.5; sun.angle = math.radians(0.6); sun.color = (1.0, 0.62, 0.36)
+sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 5.0; sun.angle = math.radians(0.6); sun.color = (1.0, 0.55, 0.28)
 so = bpy.data.objects.new('sun', sun); scn.collection.objects.link(so)
 so.rotation_euler = (-sun_dir).to_track_quat('-Z', 'Y').to_euler()
 T['sun_px'] = [bu, bv, W, H]
 mark('sky')
+
+# ---------------------------------------------------------------- colour grade (applies to the preview only; the lightmaps stay linear)
+scn.use_nodes = True; ct = scn.node_tree; ct.nodes.clear()
+rl = ct.nodes.new('CompositorNodeRLayers'); gl = ct.nodes.new('CompositorNodeGlare'); gl.glare_type = 'FOG_GLOW'; gl.threshold = 1.0; gl.size = 8; gl.mix = -0.55
+cb = ct.nodes.new('CompositorNodeColorBalance'); cb.correction_method = 'OFFSET_POWER_SLOPE'
+cb.slope = (1.28, 0.98, 0.74); cb.power = (0.95, 1.0, 1.12); cb.offset = (0.0, -0.004, 0.006)
+hs = ct.nodes.new('CompositorNodeHueSat'); hs.inputs['Saturation'].default_value = 1.18
+co_ = ct.nodes.new('CompositorNodeComposite')
+ct.links.new(rl.outputs['Image'], gl.inputs['Image']); ct.links.new(gl.outputs['Image'], cb.inputs['Image']); ct.links.new(cb.outputs['Image'], hs.inputs['Image']); ct.links.new(hs.outputs['Image'], co_.inputs['Image'])
+mark('grade')
 
 # ---------------------------------------------------------------- 1. preview from the driver's view
 cam = bpy.data.cameras.new('cam'); cam.lens = 22; co = bpy.data.objects.new('cam', cam); scn.collection.objects.link(co); scn.camera = co

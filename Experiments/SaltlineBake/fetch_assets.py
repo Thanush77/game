@@ -3,9 +3,9 @@
 import json, os, sys, urllib.request
 
 out = sys.argv[1]
-TEX = ['asphalt_02', 'damp_beach_sand', 'coast_sand_rocks_02', 'forest_ground_04', 'brown_mud_02', 'gravel_road', 'coast_land_rocks_01']
-MOD = ['grass_medium_02', 'shrub_02', 'shrub_03', 'shrub_04', 'wild_rooibos_bush', 'fern_02', 'rock_07', 'boulder_01', 'coast_rocks_01', 'coast_rocks_02', 'island_tree_02']
-HDR = 'kloppenheim_06_puresky'
+TEX = ['aerial_grass_rock', 'bark_brown_02', 'asphalt_02', 'damp_beach_sand', 'coast_sand_rocks_02', 'forest_ground_04', 'brown_mud_02', 'gravel_road', 'coast_land_rocks_01']
+MOD = ['grass_medium_02', 'shrub_02', 'shrub_03', 'shrub_04', 'wild_rooibos_bush', 'fern_02', 'rock_07', 'boulder_01', 'coast_rocks_01', 'coast_rocks_02', 'island_tree_02', 'fir_tree_01']
+HDR = 'belfast_sunset_puresky'
 UA = {'User-Agent': 'saltline-bake/1.0'}
 
 
@@ -29,16 +29,22 @@ def files(asset):
 
 
 for t in TEX:
-    f = files(t)
-    for key, name in (('Diffuse', 'diff'), ('nor_gl', 'nor'), ('Rough', 'rough')):
-        e = f[key]['2k']['jpg']
-        get(e['url'], os.path.join(out, 'tex', f'{t}_{name}.jpg'))
+    try:
+        f = files(t)
+        for key, name in (('Diffuse', 'diff'), ('nor_gl', 'nor'), ('Rough', 'rough')):
+            e = f[key]['2k']['jpg']
+            get(e['url'], os.path.join(out, 'tex', f'{t}_{name}.jpg'))
+    except Exception as ex:
+        print('WARNING texture', t, 'not available:', ex)
 for m in MOD:
-    g = files(m)['gltf']['2k']['gltf']
-    d = os.path.join(out, 'models', m)
-    get(g['url'], os.path.join(d, m + '.gltf'))
-    for rel, inc in g.get('include', {}).items():
-        get(inc['url'], os.path.join(d, rel))
+    try:
+        fm = files(m)['gltf']; g = (fm.get('1k') if m in ('fir_tree_01',) else fm['2k'])['gltf']
+        d = os.path.join(out, 'models', m)
+        get(g['url'], os.path.join(d, m + '.gltf'))
+        for rel, inc in g.get('include', {}).items():
+            get(inc['url'], os.path.join(d, rel))
+    except Exception as ex:
+        print('WARNING model', m, 'not available:', ex)
 e = files(HDR)['hdri']['4k']['hdr']
 get(e['url'], os.path.join(out, 'sky.hdr'))
 print('assets ready in', out)

@@ -68,12 +68,24 @@ for (let i = a; i <= b; i++) for (const side of [1, -1]) {
   if (rng() < 0.45) { const [x, y] = at(8 + rng() * 45); if (W.coastDist(x, y) > 5) add(['shrub_02', 'shrub_03', 'shrub_04', 'wild_rooibos_bush', 'fern_02'][Math.floor(rng() * 5)], x, y, 1.1 + rng() * 1.3); }
   if (rng() < 0.08) { const [x, y] = at(6.5 + rng() * 15); add(rng() < 0.7 ? 'rock_07' : 'boulder_01', x, y, 0.3 + rng() ** 2 * 1.2); }
   if (rng() < 0.12) { for (let o = 10; o < 110; o += 3) { const [x, y] = at(o); const dc = W.coastDist(x, y); if (dc < 9 && dc > -14) { add(rng() < 0.5 ? 'coast_rocks_01' : 'coast_rocks_02', x, y, 0.6 + rng() * 0.9); break; } } }
-  if (rng() < 0.02) { const [x, y] = at(25 + rng() * 80); if (W.coastDist(x, y) > 40) add('island_tree_02', x, y, 0.8 + rng() * 0.5); }
+  // forest on the hillside above the road: firs and broadleaf trees, packed in
+  for (let k = 0; k < 3; k++) { const [x, y] = at(16 + rng() * 140); if (W.coastDist(x, y) > 90 && W.coastDist(x, y) < 1e8) { if (rng() < 0.75) add('fir_tree_01', x, y, 0.8 + rng() * 0.7); else add('island_tree_02', x, y, 0.7 + rng() * 0.5); } }
+  // more grass and scrub further out, so the land never looks bare
+  for (let k = 0; k < 4; k++) { const [x, y] = at(10 + rng() * 120); if (W.coastDist(x, y) > 6 && rng() < 0.8) add(rng() < 0.7 ? 'grass_medium_02' : ['shrub_02', 'shrub_03', 'shrub_04', 'wild_rooibos_bush', 'fern_02'][Math.floor(rng() * 5)], x, y, 1.2 + rng() * 1.6); }
+}
+// palms along the sea side of the road: singles and pairs, 9 to 25 m out
+const palms = [];
+for (let i = a; i <= b; i += 9 + Math.floor(rng() * 14)) {
+  let side = 1; { const lx = -road.ty[i], ly = road.tx[i]; side = W.coastDist(road.x[i] + lx * 30, road.y[i] + ly * 30) < W.coastDist(road.x[i] - lx * 30, road.y[i] - ly * 30) ? 1 : -1; }
+  const lx = -road.ty[i] * side, ly = road.tx[i] * side, o = 8.5 + rng() * 15;
+  const x = road.x[i] + lx * o, y = road.y[i] + ly * o; if (W.coastDist(x, y) < 2) continue;
+  const n = rng() < 0.4 ? 2 : 1;
+  for (let k = 0; k < n; k++) { const px = x + k * (1.5 + rng() * 2.5), py = y + k * (rng() - 0.5) * 3; palms.push({ x: +px.toFixed(2), y: +py.toFixed(2), z: +W.ground(grids, px, py).toFixed(3), h: +(9 + rng() * 7).toFixed(2), r: +(rng() * 6.283).toFixed(3), lean: +(0.05 + rng() * 0.12).toFixed(3) }); }
 }
 // camera: the chase view at the start of this stretch, right-hand lane, looking down the road
 const ci = S0 + 20, ti = S0 + 90, lane = -1.8;
 const cam = { pos: [road.x[ci] - road.ty[ci] * lane, road.y[ci] + road.tx[ci] * lane, road.z[ci] + 1.75], look: [road.x[ti] - road.ty[ti] * lane, road.y[ti] + road.tx[ti] * lane, road.z[ti] + 0.6] };
-fs.writeFileSync(path.join(out, 'section.json'), JSON.stringify({ S0, S1, box: [x0, y0, x1, y1], grid: [nx, ny], posts, items, cam,
+fs.writeFileSync(path.join(out, 'section.json'), JSON.stringify({ S0, S1, box: [x0, y0, x1, y1], grid: [nx, ny], posts, items, palms, cam,
   sun: { elev: 3.0, azim: 338 } }));
 const counts = {}; for (const it of items) counts[it.m] = (counts[it.m] || 0) + 1;
 console.log('section', S0, S1, 'terrain', nx, 'x', ny, 'scatter', JSON.stringify(counts));
