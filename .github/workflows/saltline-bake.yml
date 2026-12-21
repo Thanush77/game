@@ -6,7 +6,7 @@ name: SALTLINE bake
 on:
   push:
     branches: [saltline-bake]
-    paths: ['Experiments/SaltlineBake/TEST']
+    paths: ['Experiments/SaltlineBake/TEST*']
   workflow_dispatch:
     inputs:
       s0: { description: 'section start (m)', default: '5400' }
@@ -47,8 +47,8 @@ jobs:
           fi
           ~/blender/blender --version | head -1
           nproc; free -g | head -2
-      - name: Hero frame?
-        run: if grep -q '^hero' Experiments/SaltlineBake/TEST; then echo HERO=1 >> $GITHUB_ENV; fi
+      - name: Hero frame
+        run: echo HERO=1 >> $GITHUB_ENV
       - name: Export the stretch
         run: node Experiments/SaltlineBake/export_section.mjs $S0 $S1 ~/section
       - name: Download scans
@@ -64,7 +64,7 @@ jobs:
       - name: Save preview and timings to the branch
         if: always()
         run: |
-          D=Experiments/SaltlineBake/results/s${S0}-${S1}-run${GITHUB_RUN_NUMBER}
+          D=Experiments/SaltlineBake/results/run${GITHUB_RUN_NUMBER}-${GITHUB_SHA::7}
           mkdir -p $D
           cp ~/out/preview.jpg ~/out/timing.json ~/out/*_preview.png ~/out/lightmap_game.hdr ~/out/lightmap_game.json $D/ 2>/dev/null || true
           tail -n 120 ~/bake.log > $D/bake-log-tail.txt 2>/dev/null || true

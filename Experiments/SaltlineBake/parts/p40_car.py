@@ -1,0 +1,67 @@
+# SALTLINE bake part: runs inside bake.py's namespace (scn, S, SEC, ASSETS, OUT, HERO, img, scan_nodes, mix, mark, Vector, math ...).
+# Owner: car. Edit only this file for this part.
+# ---------------------------------------------------------------- the player's car: the SALTLINE GT3 (black, carbon wing), placed where the game's chase view sees it
+car_objs = []
+CAR = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'SaltlineGame', 'game', 'models', 'car', 'CarConcept.gltf')
+if S.get('car') and os.path.exists(CAR):
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=CAR)
+    car_objs = [o for o in bpy.data.objects if o not in before]
+    rig = bpy.data.objects.new('car_rig', None); scn.collection.objects.link(rig)
+    for o in car_objs:
+        if o.parent is None: o.parent = rig
+    for o in car_objs:
+        if o.type != 'MESH': continue
+        for m in o.data.materials:
+            if not m or not m.use_nodes: continue
+            pb = m.node_tree.nodes.get('Principled BSDF')
+            if not pb: continue
+            if 'Paint' in m.name:
+                for l in list(pb.inputs['Base Color'].links): m.node_tree.links.remove(l)
+                pb.inputs['Base Color'].default_value = (0.012, 0.012, 0.014, 1); pb.inputs['Metallic'].default_value = 0.55
+                pb.inputs['Roughness'].default_value = 0.22; pb.inputs['Coat Weight'].default_value = 1.0; pb.inputs['Coat Roughness'].default_value = 0.02
+                # rain beads sitting on the clear coat
+                mn_ = m.node_tree.nodes; ml_ = m.node_tree.links
+                vo = mn_.new('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value = 90.0
+                ml_.new(mn_.new('ShaderNodeTexCoord').outputs['Object'], vo.inputs['Vector'])
+                dr = mn_.new('ShaderNodeMapRange'); dr.inputs[1].default_value = 0.0; dr.inputs[2].default_value = 0.22; dr.inputs[3].default_value = 1.0; dr.inputs[4].default_value = 0.0
+                ml_.new(vo.outputs['Distance'], dr.inputs[0])
+                bu = mn_.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = 0.35; bu.inputs['Distance'].default_value = 0.002
+                ml_.new(dr.outputs[0], bu.inputs['Height']); ml_.new(bu.outputs['Normal'], pb.inputs['Coat Normal'])
+            if m.name.startswith('Rim'):
+                pb.inputs['Base Color'].default_value = (0.05, 0.05, 0.055, 1); pb.inputs['Metallic'].default_value = 0.9; pb.inputs['Roughness'].default_value = 0.3
+            if m.name == 'Brake':
+                pb.inputs['Base Color'].default_value = (0.75, 0.04, 0.03, 1)
+            if m.name == 'Brakelight':
+                pb.inputs['Emission Strength'].default_value = max(pb.inputs['Emission Strength'].default_value, 1.0) * 8
+    # carbon swan-neck wing and splitter, like the game's build
+    bpy.context.view_layer.update()
+    pts = [o.matrix_world @ Vector(c) for o in car_objs if o.type == 'MESH' for c in o.bound_box]
+    mn = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts))); mx_ = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+    carb = bpy.data.materials.new('carbon'); carb.use_nodes = True; cbn = carb.node_tree.nodes['Principled BSDF']
+    cbn.inputs['Base Color'].default_value = (0.012, 0.013, 0.015, 1); cbn.inputs['Roughness'].default_value = 0.3; cbn.inputs['Coat Weight'].default_value = 1.0
+    def box(name, size, loc, rot=(0, 0, 0)):
+        bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=rot); o = bpy.context.active_object; o.name = name
+        o.scale = size; o.data.materials.append(carb); o.parent = rig; car_objs.append(o); return o
+    span = min(1.9, (mx_.x - mn.x) * 0.78); rear = mn.y   # glTF +Z (front) becomes Blender -Y, so the rear is max y
+    rear = mx_.y
+    box('wing', (span, 0.36, 0.035), (0, rear - 0.32, mx_.z + 0.1), (math.radians(-8), 0, 0))
+    for sx in (1, -1): box('endplate', (0.012, 0.46, 0.3), (sx * span / 2, rear - 0.17, mx_.z + 0.06))
+    for sx in (0.32, -0.32): box('neck', (0.016, 0.18, 0.34), (sx, rear - 0.42, mx_.z - 0.08), (math.radians(20), 0, 0))
+    box('splitter', ((mx_.x - mn.x) * 0.82, 0.32, 0.025), (0, mn.y + 0.08, 0.1))
+    # full-width LED light bar across the tail, carbon diffuser with fins, twin exhausts
+    led = bpy.data.materials.new('led_bar'); led.use_nodes = True; lnt_ = led.node_tree; lnt_.nodes.clear()
+    le_ = lnt_.nodes.new('ShaderNodeEmission'); le_.inputs['Color'].default_value = (1.0, 0.04, 0.02, 1); le_.inputs['Strength'].default_value = 35.0
+    lo_ = lnt_.nodes.new('ShaderNodeOutputMaterial'); lnt_.links.new(le_.outputs[0], lo_.inputs['Surface'])
+    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, rear - 0.05, mn.z + (mx_.z - mn.z) * 0.62)); lb = bpy.context.active_object
+    lb.scale = ((mx_.x - mn.x) * 0.66, 0.02, 0.018); lb.data.materials.append(led); lb.parent = rig; car_objs.append(lb)
+    box('diffuser', ((mx_.x - mn.x) * 0.6, 0.45, 0.02), (0, rear - 0.3, 0.16), (math.radians(-12), 0, 0))
+    for k in range(-3, 4): box('fin', (0.008, 0.42, 0.11), (k * 0.17, rear - 0.28, 0.2))
+    ex = bpy.data.materials.new('exhaust'); ex.use_nodes = True; exb = ex.node_tree.nodes['Principled BSDF']; exb.inputs['Base Color'].default_value = (0.5, 0.45, 0.4, 1); exb.inputs['Metallic'].default_value = 1.0; exb.inputs['Roughness'].default_value = 0.35
+    for sx in (0.16, -0.16):
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.045, depth=0.18, location=(sx, rear - 0.06, 0.3), rotation=(math.radians(90), 0, 0)); ep = bpy.context.active_object
+        ep.data.materials.append(ex); ep.parent = rig; car_objs.append(ep)
+    rig.scale = (0.946, 0.946, 0.946)
+    rig.location = Vector(S['car']['pos']); rig.rotation_euler = (0, 0, S['car']['yaw'] + math.pi / 2)
+mark('car')
+

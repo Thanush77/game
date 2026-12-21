@@ -1,0 +1,70 @@
+# SALTLINE bake part: runs inside bake.py's namespace (scn, S, SEC, ASSETS, OUT, HERO, img, scan_nodes, mix, mark, Vector, math ...).
+# Owner: sky, clouds, sun. Edit only this file for this part.
+# ---------------------------------------------------------------- sky and sun
+world = bpy.data.worlds.new('sky'); scn.world = world; world.use_nodes = True; wn = world.node_tree; N = wn.nodes; L = wn.links
+env = N.new('ShaderNodeTexEnvironment'); env.image = bpy.data.images.load(os.path.join(ASSETS, 'sky.hdr'))
+# find the sun in the photo and turn the photo so its sun sits where the game's sun is
+px = env.image.pixels; W, H = env.image.size; best, bu, bv = -1, 0, 0
+step = 4
+arr = list(px[:])  # RGBA floats
+for y in range(H // 2 - 2, H - 1, step):
+    row = y * W * 4
+    for x in range(0, W, step):
+        i = row + x * 4; l = arr[i] + arr[i + 1] + arr[i + 2]
+        if l > best:
+            best, bu, bv = l, x, y
+del arr
+el, az = math.radians(S['sun']['elev']), math.radians(S['sun']['azim'])
+sun_dir = Vector((math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el)))
+u = (bu + 0.5) / W
+photo_ang = (u - 0.5) * 2 * math.pi                        # Blender equirect: u = atan2(d.y, -d.x)/2pi + 0.5
+want_ang = math.atan2(sun_dir.y, -sun_dir.x)
+mp = N.new('ShaderNodeMapping'); tc = N.new('ShaderNodeTexCoord'); L.new(tc.outputs['Generated'], mp.inputs['Vector'])
+mp.inputs['Rotation'].default_value = (0, 0, photo_ang - want_ang)
+L.new(mp.outputs['Vector'], env.inputs['Vector'])
+bg = N['Background']
+clampN = N.new('ShaderNodeMix'); clampN.data_type = 'RGBA'; clampN.blend_type = 'DARKEN'; clampN.inputs[0].default_value = 1.0
+L.new(env.outputs['Color'], clampN.inputs[6]); clampN.inputs[7].default_value = (3.0, 3.0, 3.0, 1)
+# sunset tint: warm toward the sun and along the horizon, cooler and deeper overhead (what the eye sees at a coastal sunset)
+gv = N.new('ShaderNodeTexCoord').outputs['Generated']; nv = N.new('ShaderNodeVectorMath'); nv.operation = 'NORMALIZE'; L.new(gv, nv.inputs[0])
+dt = N.new('ShaderNodeVectorMath'); dt.operation = 'DOT_PRODUCT'; L.new(nv.outputs[0], dt.inputs[0]); dt.inputs[1].default_value = tuple(sun_dir)
+sx = N.new('ShaderNodeSeparateXYZ'); L.new(nv.outputs[0], sx.inputs[0])
+toward = N.new('ShaderNodeMapRange'); toward.inputs[1].default_value = 0.35; toward.inputs[2].default_value = 1.0; L.new(dt.outputs['Value'], toward.inputs[0])
+low = N.new('ShaderNodeMapRange'); low.inputs[1].default_value = 0.45; low.inputs[2].default_value = 0.0; L.new(sx.outputs['Z'], low.inputs[0])
+fac = N.new('ShaderNodeMath'); fac.operation = 'MAXIMUM'; L.new(toward.outputs[0], fac.inputs[0])
+lw = N.new('ShaderNodeMath'); lw.operation = 'MULTIPLY'; lw.inputs[1].default_value = 0.45; L.new(low.outputs[0], lw.inputs[0]); L.new(lw.outputs[0], fac.inputs[1])
+warm = N.new('ShaderNodeMix'); warm.data_type = 'RGBA'; warm.blend_type = 'MULTIPLY'; L.new(fac.outputs[0], warm.inputs[0])
+L.new(clampN.outputs[2], warm.inputs[6]); warm.inputs[7].default_value = (1.45, 0.9, 0.62, 1)
+cool = N.new('ShaderNodeMix'); cool.data_type = 'RGBA'; cool.blend_type = 'MULTIPLY'; cool.inputs[0].default_value = 1.0
+L.new(warm.outputs[2], cool.inputs[6]); cool.inputs[7].default_value = (0.86, 0.86, 0.96, 1)
+L.new(cool.outputs[2], bg.inputs['Color']); bg.inputs['Strength'].default_value = 1.3
+# the sun itself: a disc 0.6 degrees across, far away, very bright, so it glows like the real thing
+bpy.ops.mesh.primitive_uv_sphere_add(radius=26.0, location=tuple(Vector(S['cam']['pos']) + sun_dir * 2500.0)); sd_ = bpy.context.active_object
+sm = bpy.data.materials.new('sun_disc'); sm.use_nodes = True; snt = sm.node_tree; snt.nodes.clear()
+em = snt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (1.0, 0.62, 0.3, 1); em.inputs['Strength'].default_value = 28.0
+so_ = snt.nodes.new('ShaderNodeOutputMaterial'); snt.links.new(em.outputs[0], so_.inputs['Surface']); sd_.data.materials.append(sm)
+sd_.visible_shadow = False; sd_.visible_diffuse = False; sd_.visible_glossy = True
+
+# ---------------------------------------------------------------- sunset cloud deck: broken cumulus 1.6 km up, lit orange-gold toward the sun,
+# grey-violet away from it, the way low sun lights the underside of clouds over the sea
+bpy.ops.mesh.primitive_plane_add(size=60000, location=(S['cam']['pos'][0], S['cam']['pos'][1], 1600.0)); cl = bpy.context.active_object
+cm = bpy.data.materials.new('clouds'); cm.use_nodes = True; cnt = cm.node_tree; CN = cnt.nodes; CL = cnt.links; CN.clear()
+tc = CN.new('ShaderNodeTexCoord'); n1 = CN.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = 0.00035; n1.inputs['Detail'].default_value = 12; n1.inputs['Roughness'].default_value = 0.62
+CL.new(tc.outputs['Object'], n1.inputs['Vector'])
+n2 = CN.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 0.0011; n2.inputs['Detail'].default_value = 8; CL.new(tc.outputs['Object'], n2.inputs['Vector'])
+mixn = CN.new('ShaderNodeMath'); mixn.operation = 'MULTIPLY_ADD'; mixn.inputs[1].default_value = 0.6; CL.new(n2.outputs['Fac'], mixn.inputs[0]); CL.new(n1.outputs['Fac'], mixn.inputs[2])
+cov = CN.new('ShaderNodeMapRange'); cov.inputs[1].default_value = 0.78; cov.inputs[2].default_value = 0.98; CL.new(mixn.outputs[0], cov.inputs[0])
+dens = CN.new('ShaderNodeMapRange'); dens.inputs[1].default_value = 0.78; dens.inputs[2].default_value = 1.15; CL.new(mixn.outputs[0], dens.inputs[0])
+gm = CN.new('ShaderNodeNewGeometry'); inc = CN.new('ShaderNodeVectorMath'); inc.operation = 'SCALE'; inc.inputs['Scale'].default_value = -1.0; CL.new(gm.outputs['Incoming'], inc.inputs[0])
+dts = CN.new('ShaderNodeVectorMath'); dts.operation = 'DOT_PRODUCT'; CL.new(inc.outputs[0], dts.inputs[0]); dts.inputs[1].default_value = tuple(sun_dir)
+tow = CN.new('ShaderNodeMapRange'); tow.inputs[1].default_value = 0.2; tow.inputs[2].default_value = 1.0; CL.new(dts.outputs['Value'], tow.inputs[0])
+pw = CN.new('ShaderNodeMath'); pw.operation = 'POWER'; pw.inputs[1].default_value = 2.2; CL.new(tow.outputs[0], pw.inputs[0])
+lit = CN.new('ShaderNodeMix'); lit.data_type = 'RGBA'; CL.new(pw.outputs[0], lit.inputs[0]); lit.inputs[6].default_value = (0.16, 0.12, 0.17, 1); lit.inputs[7].default_value = (2.6, 1.05, 0.38, 1)
+edge = CN.new('ShaderNodeMix'); edge.data_type = 'RGBA'; CL.new(dens.outputs[0], edge.inputs[0]); CL.new(lit.outputs[2], edge.inputs[6])
+dk = CN.new('ShaderNodeMix'); dk.data_type = 'RGBA'; dk.blend_type = 'MULTIPLY'; dk.inputs[0].default_value = 1.0; CL.new(lit.outputs[2], dk.inputs[6]); dk.inputs[7].default_value = (0.45, 0.4, 0.46, 1)
+CL.new(dk.outputs[2], edge.inputs[7])
+emc = CN.new('ShaderNodeEmission'); emc.inputs['Strength'].default_value = 1.0; CL.new(edge.outputs[2], emc.inputs['Color'])
+trn = CN.new('ShaderNodeBsdfTransparent'); msh = CN.new('ShaderNodeMixShader'); CL.new(cov.outputs[0], msh.inputs[0]); CL.new(trn.outputs[0], msh.inputs[1]); CL.new(emc.outputs[0], msh.inputs[2])
+oo = CN.new('ShaderNodeOutputMaterial'); CL.new(msh.outputs[0], oo.inputs['Surface']); cl.data.materials.append(cm)
+cl.visible_shadow = False; cl.visible_diffuse = False
+

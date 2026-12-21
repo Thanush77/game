@@ -1,0 +1,97 @@
+# SALTLINE bake part: runs inside bake.py's namespace (scn, S, SEC, ASSETS, OUT, HERO, img, scan_nodes, mix, mark, Vector, math ...).
+# Owner: palm trees. Edit only this file for this part.
+# ---------------------------------------------------------------- palms: no free scanned palm exists, so they are modelled here
+def frond_image():
+    W, H = 128, 512; im = bpy.data.images.new('frond', W, H, alpha=True); px = [0.0] * (W * H * 4)
+    import random; rnd = random.Random(7)
+    for y in range(H):
+        t = y / H; half = 0.5 * W * (0.10 + 0.9 * math.sin(math.pi * min(1, t * 1.1)))
+        for x in range(W):
+            dx = abs(x - W / 2)
+            # leaflets: thin bands angled back from the midrib
+            band = ((y + dx * 0.9) % 6) < 3.4
+            inside = dx < half and (band or dx < 2.2)
+            if inside:
+                g = 0.18 + 0.12 * rnd.random() + 0.1 * (1 - t); r = g * 0.62 + 0.03 * rnd.random(); b = g * 0.22
+                if dx < 2.2: r, g, b = 0.35, 0.33, 0.18
+                i = (y * W + x) * 4; px[i:i + 4] = [r, g, b, 1.0]
+    im.pixels = px; im.pack(); return im
+def palm_collection():
+    import bmesh
+    col = bpy.data.collections.new('palm'); lib.children.link(col)
+    # trunk: 12 m, tapering, curving gently, ring scars from a wave bump
+    bm = bmesh.new(); rings = 28; sides = 12; prev = None
+    for i in range(rings + 1):
+        t = i / rings; z = 12.0 * t; xo = 1.4 * t * t; r = 0.24 - 0.09 * t + 0.03 * math.exp(-((t - 0.02) / 0.04) ** 2)
+        ring = [bm.verts.new((xo + r * math.cos(a * 2 * math.pi / sides), r * math.sin(a * 2 * math.pi / sides), z)) for a in range(sides)]
+        if prev:
+            for a in range(sides):
+                bm.faces.new((prev[a], prev[(a + 1) % sides], ring[(a + 1) % sides], ring[a]))
+        prev = ring
+    me = bpy.data.meshes.new('trunk'); bm.to_mesh(me); bm.free()
+    for p in me.polygons: p.use_smooth = True
+    tr = bpy.data.objects.new('trunk', me); col.objects.link(tr)
+    bark = bpy.data.materials.new('palm_bark'); bark.use_nodes = True; nt = bark.node_tree; N = nt.nodes; L = nt.links; b = N['Principled BSDF']
+    oc = N.new('ShaderNodeTexCoord').outputs['Object']
+    bp_ = os.path.join(ASSETS, 'tex', 'bark_brown_02_diff.jpg')
+    if os.path.exists(bp_):
+        bt = N.new('ShaderNodeTexImage'); bt.image = img(bp_, True); bt.projection = 'BOX'; bt.projection_blend = 0.3
+        mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (2.2, 2.2, 0.9); L.new(oc, mp.inputs['Vector']); L.new(mp.outputs['Vector'], bt.inputs['Vector'])
+        tint = N.new('ShaderNodeMix'); tint.data_type = 'RGBA'; tint.blend_type = 'MULTIPLY'; tint.inputs[0].default_value = 1.0
+        L.new(bt.outputs['Color'], tint.inputs[6]); tint.inputs[7].default_value = (0.95, 0.88, 0.78, 1); L.new(tint.outputs[2], b.inputs['Base Color'])
+    else:
+        b.inputs['Base Color'].default_value = (0.2, 0.17, 0.13, 1)
+    b.inputs['Roughness'].default_value = 0.9
+    # leaf-base scars: offset rows of diamond-ish plates spiralling up the trunk
+    br = N.new('ShaderNodeTexBrick'); br.offset = 0.5; br.inputs['Scale'].default_value = 1.0
+    br.inputs['Brick Width'].default_value = 0.18; br.inputs['Row Height'].default_value = 0.11; br.inputs['Mortar Size'].default_value = 0.012; br.inputs['Mortar Smooth'].default_value = 0.6
+    mp2 = N.new('ShaderNodeMapping'); mp2.inputs['Rotation'].default_value = (0, 0, 0.0); L.new(oc, mp2.inputs['Vector']); L.new(mp2.outputs['Vector'], br.inputs['Vector'])
+    bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.45; L.new(br.outputs['Fac'], bump.inputs['Height']); L.new(bump.outputs['Normal'], b.inputs['Normal'])
+    me.materials.append(bark)
+    # fronds: a curved midrib with hundreds of separate drooping leaflets, the way a real coconut palm leaf is built
+    fm = bpy.data.materials.new('palm_leaf'); fm.use_nodes = True; nt = fm.node_tree; N = nt.nodes; L = nt.links
+    pb = N['Principled BSDF']; pb.inputs['Roughness'].default_value = 0.5
+    nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 3.0
+    cr = N.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color = (0.09, 0.15, 0.03, 1); cr.color_ramp.elements[1].color = (0.24, 0.27, 0.07, 1)
+    L.new(nz.outputs['Fac'], cr.inputs['Fac']); L.new(cr.outputs['Color'], pb.inputs['Base Color'])
+    tl = N.new('ShaderNodeBsdfTranslucent'); L.new(cr.outputs['Color'], tl.inputs['Color'])
+    mx = N.new('ShaderNodeMixShader'); mx.inputs[0].default_value = 0.4
+    L.new(pb.outputs[0], mx.inputs[1]); L.new(tl.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], N['Material Output'].inputs['Surface'])
+    rm = bpy.data.materials.new('palm_rib'); rm.use_nodes = True; rb = rm.node_tree.nodes['Principled BSDF']; rb.inputs['Base Color'].default_value = (0.22, 0.2, 0.1, 1); rb.inputs['Roughness'].default_value = 0.6
+    bm = bmesh.new(); rnd = __import__('random').Random(3)
+    crown = Vector((1.4, 0, 12.0)); up_z = Vector((0, 0, 1))
+    def rib_point(d, ln, up, t):
+        dist = ln * t; h = dist * up - 0.55 * dist * dist / ln
+        return crown + d * dist + Vector((0, 0, h))
+    for f in range(28):
+        a = f * 2.39996 + rnd.random() * 0.25; up = 1.15 if f < 6 else 0.2 + rnd.random() * 0.55; ln = 3.6 + rnd.random() * 1.6; segs = 30
+        d = Vector((math.cos(a), math.sin(a), 0)); side = Vector((-math.sin(a), math.cos(a), 0))
+        dead = f > 24     # a few old brown fronds hanging low
+        pts = [rib_point(d, ln, up - (0.9 if dead else 0), j / segs) for j in range(segs + 1)]
+        # midrib: a thin ribbon
+        for j in range(segs):
+            w0 = 0.035 * (1 - j / segs) + 0.008; w1 = 0.035 * (1 - (j + 1) / segs) + 0.008
+            v = [bm.verts.new(pts[j] - side * w0), bm.verts.new(pts[j] + side * w0), bm.verts.new(pts[j + 1] + side * w1), bm.verts.new(pts[j + 1] - side * w1)]
+            fc = bm.faces.new(v); fc.material_index = 1
+        for j in range(3, segs):
+            t = j / segs; tang = (pts[j + 1] - pts[j]).normalized()
+            for sd in (1, -1):
+                for k in range(2):     # two leaflets per side per segment, slightly fanned
+                    ll = (0.95 * math.sin(math.pi * min(1.0, t * 1.05)) + 0.12) * (0.85 + 0.3 * rnd.random())
+                    droop = 0.55 + 0.5 * t + 0.25 * rnd.random()
+                    dirv = (side * sd * math.cos(droop) - up_z * math.sin(droop) + tang * (0.45 + 0.1 * k)).normalized()
+                    base = pts[j] + tang * (k * 0.06); wl = 0.028 + 0.012 * rnd.random()
+                    nrm = dirv.cross(tang).normalized()
+                    mid = base + dirv * ll * 0.5 - up_z * 0.06 * ll; tip = base + dirv * ll - up_z * 0.16 * ll
+                    q = [bm.verts.new(base), bm.verts.new(mid + nrm * wl), bm.verts.new(tip), bm.verts.new(mid - nrm * wl)]
+                    fc = bm.faces.new(q); fc.material_index = 2 if dead else 0
+    me2 = bpy.data.meshes.new('fronds'); bm.to_mesh(me2); bm.free(); me2.materials.append(fm); me2.materials.append(rm)
+    dm = bpy.data.materials.new('palm_dead'); dm.use_nodes = True; db = dm.node_tree.nodes['Principled BSDF']; db.inputs['Base Color'].default_value = (0.28, 0.2, 0.11, 1); db.inputs['Roughness'].default_value = 0.8
+    me2.materials.append(dm)
+    fr = bpy.data.objects.new('fronds', me2); col.objects.link(fr)
+    return col
+if S.get('palms'):
+    pc = palm_collection()
+    scatter_points('palms', pc, [(p['x'], p['y'], p['z'] - 0.2, p['r'], p['h'] / 12.0) for p in S['palms']])
+mark('scatter')
+
