@@ -1123,12 +1123,12 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             let model = d.model, chassis = d.chassis, steer = d.car.steer, spin = d.car.spin, eye = camera.eye, ground = d.groundPoint, yaw = d.car.yaw, dr = d.renderer
             let reach = sf.light(at: ground + SIMD3(0, 0, 40))?.x ?? 1
             let sunT = sf.sunTravels, sunI = sf.sunIrradiance, skyR = sf.skyRadiance, ex = sf.exposure
-            let showCar = d.probe != 2, showSky = d.probe != 4, birds = d.birds.instances
+            let showCar = d.probe != 2, showSky = d.probe != 4, showLife = d.probe != 7, birds = d.birds.instances
             renderer.overlay = { enc, vp, format in
                 if showSky { dr.encodeSky(enc, vp: vp, eye: eye, format: format) }
-                dr.encodeBirds(enc, vp: vp, eye: eye, birds: birds, sunTravels: sunT, sunIrradiance: sunI, sky: skyR, exposure: ex, format: format)
+                if showLife { dr.encodeBirds(enc, vp: vp, eye: eye, birds: birds, sunTravels: sunT, sunIrradiance: sunI, sky: skyR, exposure: ex, format: format) }
                 if showCar { dr.encodeCar(enc, vp: vp, model: model, chassis: chassis, steer: steer, spin: spin, eye: eye, ground: ground, yaw: yaw, sunTravels: sunT, sunIrradiance: sunI, sunReach: reach, sky: skyR, exposure: ex, fog: SIMD4(0, 0, 0, 0), format: format)
-                    dr.encodeGlows(enc, vp: vp, model: model, eye: eye, format: format) }
+                    if showLife { dr.encodeGlows(enc, vp: vp, model: model, eye: eye, format: format) } }
             }
             let kmh = d.car.speedKmh.isFinite ? Int(d.car.speedKmh.rounded()) : -1
             if kmh != lastSpeedShown, frame % 4 == 0 { lastSpeedShown = kmh; let g = d.car.gear; let gs: String = g < 0 ? "R" : (g == 0 ? "N" : String(g)); speedText = "\(kmh) km/h   \(gs)" }
@@ -1212,7 +1212,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             catch { if frame % 600 == 1 { fail("drawing: \(error)") } }
         }
         enc.endEncoding()
-        if fxPass != nil { upscaler?.finish(cb, into: drawable.texture) }
+        if fxPass != nil { upscaler?.post = drive != nil && drive?.probe != 6 && !LaunchArgs.all.contains("-no-post"); upscaler?.finish(cb, into: drawable.texture) }
         if let d = drive, d.wantShot, !drawable.texture.isFramebufferOnly { d.wantShot = false; keepShot(cb, drawable.texture, name: "drive-shot-\(d.shotCount).png"); d.shotCount += 1 }
         let c0 = CACurrentMediaTime(); mainTimes.encode = max(mainTimes.encode, (c0 - e0) * 1000)
         let run = stats ?? inspectionStats; let used = renderer.lastCellsUsed

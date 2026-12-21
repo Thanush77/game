@@ -429,7 +429,7 @@ final class DriveMode {
     /// Self-driving test: what each part of the picture costs the GPU (a different part left out every 8 s; probeSummary holds the means).
     weak var probing: SurfaceWorld?
     private(set) var probe = 0; var probeSums: [Int: (ms: Double, n: Int)] = [:]
-    static let probeNames = ["everything", "no plants", "no car", "plants within 120 m", "no backdrop", "no plants beyond 60 m"]
+    static let probeNames = ["everything", "no plants", "no car", "plants within 120 m", "no backdrop", "no plants beyond 60 m", "no bloom", "no birds or lamp halos"]
     var lookYaw: Float = 0, lookPitch: Float = 0, lookIdle: Float = 10, looking = false
     private(set) var routeIndex = 0
     private var bodyPitch: Float = 0, bodyPitchV: Float = 0, bodyRoll: Float = 0, bodyRollV: Float = 0, heave: Float = 0, heaveV: Float = 0, lastGround: Float = 0
@@ -468,7 +468,7 @@ final class DriveMode {
         let arrowWant: Float = (leftHeld ? 1 : 0) - (rightHeld ? 1 : 0)
         arrow += max(-dt * 3.2, min(dt * 3.2, arrowWant - arrow))      // full lock in about a third of a second, back to straight as fast
         var steer = max(-1, min(1, steerIn + arrow)), th: Float = gas ? 1 : 0, br: Float = brakePedal ? 1 : 0
-        if auto { let t = CACurrentMediaTime() - lapStart; probe = t < 10 ? 0 : (Int((t - 10) / 8) % DriveMode.probeNames.count)
+        if auto { let t = CACurrentMediaTime() - lapStart; probe = t < 10 ? 0 : (Int((t - 10) / 7) % DriveMode.probeNames.count)
             if let s = probing { s.skipFoliage = probe == 1; s.foliageReach = probe == 3 ? 120 * inchesPerMetre : probe == 5 ? 60 * inchesPerMetre : .infinity } }
         if shotCount < shotTimes.count, !wantShot, CACurrentMediaTime() - lapStart > shotTimes[shotCount] { wantShot = true }
         if let p = pad {

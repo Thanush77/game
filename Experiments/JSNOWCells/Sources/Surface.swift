@@ -703,12 +703,38 @@ final class Upscaler {
     private var scaler: MTLFXSpatialScaler?; private var colour: MTLTexture?; private var depth: MTLTexture?; private var output: MTLTexture?
     private var size = (0, 0, 0, 0); private var copyPipelines: [UInt: MTLRenderPipelineState] = [:]; private let library: MTLLibrary?
     private var failed = false
+    /// SALTLINE: bloom, vignette and grain in the copy to the screen (off for everything else).
+    var post = false
+    private var bloom: [MTLTexture] = []; private var postPipes: [String: MTLRenderPipelineState] = [:]; private var frameNo: Float = 0
     static let copySource = """
     #include <metal_stdlib>
     using namespace metal;
     struct CV { float4 position [[position]]; float2 uv; };
     vertex CV c_vert(uint vid [[vertex_id]]) { float2 p = float2((vid << 1) & 2, vid & 2); CV o; o.position = float4(p * 2.0 - 1.0, 0.0, 1.0); o.uv = float2(p.x, 1.0 - p.y); return o; }
     fragment float4 c_frag(CV in [[stage_in]], texture2d<float> t [[texture(0)]]) { constexpr sampler s(filter::linear, address::clamp_to_edge); return t.sample(s, in.uv); }
+    // SALTLINE's camera: the light that spills round bright things (sun, glitter on the sea, lamps), a soft vignette, fine grain
+    fragment float4 bd_frag(CV in [[stage_in]], texture2d<float> t [[texture(0)]], constant float4 &k [[buffer(0)]]) {
+        constexpr sampler s(filter::linear, address::clamp_to_edge); float2 o = k.xy;
+        float3 c = (t.sample(s, in.uv + float2(-o.x, -o.y)).rgb + t.sample(s, in.uv + float2(o.x, -o.y)).rgb + t.sample(s, in.uv + float2(-o.x, o.y)).rgb + t.sample(s, in.uv + float2(o.x, o.y)).rgb) * 0.25;
+        if (k.z > 0.5) { float l = max(c.r, max(c.g, c.b)); float w = saturate((l - 0.66) / 0.34); c *= w * w; }
+        return float4(c, 1.0);
+    }
+    fragment float4 bb_frag(CV in [[stage_in]], texture2d<float> t [[texture(0)]], constant float4 &k [[buffer(0)]]) {
+        constexpr sampler s(filter::linear, address::clamp_to_edge); float2 d = k.xy;
+        float3 c = t.sample(s, in.uv).rgb * 0.2270270270;
+        c += (t.sample(s, in.uv + d * 1.3846153846).rgb + t.sample(s, in.uv - d * 1.3846153846).rgb) * 0.3162162162;
+        c += (t.sample(s, in.uv + d * 3.2307692308).rgb + t.sample(s, in.uv - d * 3.2307692308).rgb) * 0.0702702703;
+        return float4(c, 1.0);
+    }
+    fragment float4 p_frag(CV in [[stage_in]], texture2d<float> t [[texture(0)]], texture2d<float> b1 [[texture(1)]], texture2d<float> b2 [[texture(2)]], constant float4 &k [[buffer(0)]]) {
+        constexpr sampler s(filter::linear, address::clamp_to_edge);
+        float3 c = t.sample(s, in.uv).rgb;
+        float3 g = b1.sample(s, in.uv).rgb * 0.5 + b2.sample(s, in.uv).rgb * 0.65;
+        c = 1.0 - (1.0 - c) * (1.0 - saturate(g * 0.85));                        // screen blend: the glow never clips
+        float2 q = in.uv - 0.5; c *= 1.0 - dot(q, q) * 0.5;
+        float n = fract(sin(dot(in.position.xy + k.x, float2(12.9898, 78.233))) * 43758.5453) - 0.5; c += n * (1.6 / 255.0);
+        return float4(c, 1.0);
+    }
     """
     init(device: MTLDevice, scale: Float) {
         self.device = device; self.scale = min(max(scale, 0.4), 1); library = try? device.makeLibrary(source: Upscaler.copySource, options: nil)
@@ -742,6 +768,7 @@ final class Upscaler {
     func finish(_ cb: MTLCommandBuffer, into drawable: MTLTexture) {
         guard let s = scaler, let o = output, let lib = library else { return }
         s.encode(commandBuffer: cb)
+        if post, let src = colour, postFinish(cb, src: src, upscaled: o, into: drawable, lib: lib) { return }
         let pass = MTLRenderPassDescriptor(); pass.colorAttachments[0].texture = drawable; pass.colorAttachments[0].loadAction = .dontCare; pass.colorAttachments[0].storeAction = .store
         guard let enc = cb.makeRenderCommandEncoder(descriptor: pass) else { return }
         if copyPipelines[drawable.pixelFormat.rawValue] == nil {
@@ -750,5 +777,39 @@ final class Upscaler {
         }
         if let p = copyPipelines[drawable.pixelFormat.rawValue] { enc.setRenderPipelineState(p); enc.setFragmentTexture(o, index: 0); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3) }
         enc.endEncoding()
+    }
+
+    private func postPipe(_ frag: String, _ format: MTLPixelFormat, _ lib: MTLLibrary) -> MTLRenderPipelineState? {
+        let key = frag + "\(format.rawValue)"; if let p = postPipes[key] { return p }
+        let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: "c_vert"); d.fragmentFunction = lib.makeFunction(name: frag); d.colorAttachments[0].pixelFormat = format
+        let p = try? device.makeRenderPipelineState(descriptor: d); postPipes[key] = p; return p
+    }
+    /// Bright parts of the small frame, blurred at a quarter and an eighth of its size, laid over the sharpened frame.
+    private func postFinish(_ cb: MTLCommandBuffer, src: MTLTexture, upscaled: MTLTexture, into drawable: MTLTexture, lib: MTLLibrary) -> Bool {
+        let w1 = max(8, src.width / 4), h1 = max(8, src.height / 4), w2 = max(4, src.width / 8), h2 = max(4, src.height / 8)
+        if bloom.count != 4 || bloom[0].width != w1 || bloom[0].height != h1 {
+            bloom = []
+            for (w, h) in [(w1, h1), (w1, h1), (w2, h2), (w2, h2)] {
+                let td = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba16Float, width: w, height: h, mipmapped: false); td.storageMode = .private; td.usage = [.renderTarget, .shaderRead]
+                guard let t = device.makeTexture(descriptor: td) else { return false }; bloom.append(t)
+            }
+        }
+        guard let down = postPipe("bd_frag", .rgba16Float, lib), let blur = postPipe("bb_frag", .rgba16Float, lib), let fin = postPipe("p_frag", drawable.pixelFormat, lib) else { return false }
+        func pass(_ target: MTLTexture, _ pipe: MTLRenderPipelineState, _ input: MTLTexture, _ k: SIMD4<Float>) {
+            let pd = MTLRenderPassDescriptor(); pd.colorAttachments[0].texture = target; pd.colorAttachments[0].loadAction = .dontCare; pd.colorAttachments[0].storeAction = .store
+            guard let e = cb.makeRenderCommandEncoder(descriptor: pd) else { return }
+            var kk = k; e.setRenderPipelineState(pipe); e.setFragmentTexture(input, index: 0); e.setFragmentBytes(&kk, length: 16, index: 0)
+            e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); e.endEncoding()
+        }
+        pass(bloom[0], down, src, SIMD4(1 / Float(src.width), 1 / Float(src.height), 1, 0))
+        pass(bloom[1], blur, bloom[0], SIMD4(1 / Float(w1), 0, 0, 0)); pass(bloom[0], blur, bloom[1], SIMD4(0, 1 / Float(h1), 0, 0))
+        pass(bloom[2], down, bloom[0], SIMD4(1 / Float(w1), 1 / Float(h1), 0, 0))
+        pass(bloom[3], blur, bloom[2], SIMD4(1 / Float(w2), 0, 0, 0)); pass(bloom[2], blur, bloom[3], SIMD4(0, 1 / Float(h2), 0, 0))
+        let pd = MTLRenderPassDescriptor(); pd.colorAttachments[0].texture = drawable; pd.colorAttachments[0].loadAction = .dontCare; pd.colorAttachments[0].storeAction = .store
+        guard let e = cb.makeRenderCommandEncoder(descriptor: pd) else { return false }
+        frameNo = (frameNo + 1).truncatingRemainder(dividingBy: 997); var k = SIMD4<Float>(frameNo * 7.31, 0, 0, 0)
+        e.setRenderPipelineState(fin); e.setFragmentTexture(upscaled, index: 0); e.setFragmentTexture(bloom[0], index: 1); e.setFragmentTexture(bloom[2], index: 2)
+        e.setFragmentBytes(&k, length: 16, index: 0); e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); e.endEncoding()
+        return true
     }
 }
