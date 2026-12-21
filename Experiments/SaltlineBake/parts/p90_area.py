@@ -204,10 +204,16 @@ if os.environ.get('AREA') == '1':
                 xs = [v.co.x for v in ob.data.vertices]; ys = [v.co.y for v in ob.data.vertices]
                 ob.data.transform(Matrix.Translation((-(min(xs) + max(xs)) / 2, -(min(ys) + max(ys)) / 2, 0)))
             tris = sum(len(q.vertices) - 2 for q in ob.data.polygons)
-            if tris > target:
-                md = ob.modifiers.new('dec', 'DECIMATE'); md.ratio = max(0.002, target / tris); md.use_collapse_triangulate = True
+            for _pass in range(4):                       # collapse can stop short (loose pieces, seams): again on what is left
+                now = sum(len(q.vertices) - 2 for q in ob.data.polygons)
+                if now <= target * 1.3: break
+                md = ob.modifiers.new('dec', 'DECIMATE'); md.ratio = max(0.002, target / now); md.use_collapse_triangulate = True
+                bpy.context.view_layer.update()
                 me2 = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get())); ob.modifiers.clear()
                 old = ob.data; ob.data = me2; bpy.data.meshes.remove(old)
+            if sum(len(q.vertices) - 2 for q in ob.data.polygons) > target * 4:
+                print('AREA rock source', model, 'could not be simplified below', sum(len(q.vertices) - 2 for q in ob.data.polygons), '- left as cards', flush=True)
+                bpy.data.objects.remove(ob, do_unlink=True); return None
             for q in ob.data.polygons: q.use_smooth = True
             ob.name = name; scn.collection.objects.unlink(ob)
             print('AREA rock source', model, tris, '->', sum(len(q.vertices) - 2 for q in ob.data.polygons), 'triangles', flush=True)
@@ -237,7 +243,9 @@ if os.environ.get('AREA') == '1':
         # stones and pebbles: on the gravel shoulders and the verge, a few on the asphalt's edge; standing on the baked ground
         if 'rock_07' in protos:
             rv = variants_of(protos['rock_07'])
-            pebs = [proto_copy('rock_07', 60, 'pebblesrc%d' % k, g) for k, g in enumerate(rv)]; stns = [proto_copy('rock_07', 180, 'stonesrc%d' % k, g) for k, g in enumerate(rv)]
+            pairs = [(proto_copy('rock_07', 60, 'pebblesrc%d' % k, g), proto_copy('rock_07', 180, 'stonesrc%d' % k, g)) for k, g in enumerate(rv)]
+            pairs = [(a_, b_) for a_, b_ in pairs if a_ is not None and b_ is not None]; pebs = [a_ for a_, b_ in pairs]; stns = [b_ for a_, b_ in pairs]
+            if not pebs: raise RuntimeError('no pebble source')
             allv = []; allf = []
             for ob in chunks:
                 b_ = len(allv); allv += [tuple(v.co) for v in ob.data.vertices]; allf += [[b_ + i for i in q.vertices] for q in ob.data.polygons]
