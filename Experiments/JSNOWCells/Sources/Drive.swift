@@ -100,19 +100,25 @@ final class DriveRenderer {
     private(set) var wheelCentres: [SIMD3<Float>] = [SIMD3(1.25, 0.98, 0.38), SIMD3(1.25, -0.98, 0.38), SIMD3(-1.55, 0.98, 0.38), SIMD3(-1.55, -0.98, 0.38)]
     private(set) var wheelRadius: Float = 0.38
     struct Mat { var base: SIMD4<Float>; var emit: SIMD4<Float>; var params: SIMD4<Float> }     // params: metal, rough, kind, has texture
-    struct CU { var vp: simd_float4x4; var model: simd_float4x4; var eye: SIMD4<Float>; var sun: SIMD4<Float>; var sunIrr: SIMD4<Float>; var sky: SIMD4<Float>; var skyMap: SIMD4<Float>; var fog: SIMD4<Float> }
+    struct CU { var vp: simd_float4x4; var model: simd_float4x4; var eye: SIMD4<Float>; var sun: SIMD4<Float>; var sunIrr: SIMD4<Float>; var sky: SIMD4<Float>; var skyMap: SIMD4<Float>; var fog: SIMD4<Float>; var extra = SIMD4<Float>(0, 0, 0, 0) }
     struct SkyU { var inv: simd_float4x4; var eye: SIMD4<Float>; var skyMap: SIMD4<Float> }
     struct ShadowU { var vp: simd_float4x4; var centre: SIMD4<Float>; var size: SIMD4<Float> }
     static let source = """
     #include <metal_stdlib>
     using namespace metal;
-    struct CU { float4x4 vp; float4x4 model; float4 eye; float4 sun; float4 sunIrr; float4 sky; float4 skyMap; float4 fog; };
+    struct CU { float4x4 vp; float4x4 model; float4 eye; float4 sun; float4 sunIrr; float4 sky; float4 skyMap; float4 fog; float4 extra; };   // extra: road height (inches), mirror strength
     struct CM { float4 base; float4 emit; float4 params; };
     struct CIn { float3 pos [[attribute(0)]]; float3 nrm [[attribute(1)]]; float2 uv [[attribute(2)]]; };
-    struct CV { float4 position [[position]]; float3 world; float3 nrm; float2 uv; };
+    struct CV { float4 position [[position]]; float3 world; float3 nrm; float2 uv; float hgt; };
     vertex CV car_vert(CIn in [[stage_in]], constant CU &u [[buffer(1)]]) {
         CV o; float4 w = u.model * float4(in.pos, 1.0); o.world = w.xyz; o.position = u.vp * w;
-        o.nrm = normalize((u.model * float4(in.nrm, 0.0)).xyz); o.uv = in.uv; return o;
+        o.nrm = normalize((u.model * float4(in.nrm, 0.0)).xyz); o.uv = in.uv; o.hgt = 0.0; return o;
+    }
+    // the car in the wet road: drawn upside down under the road (stretched a little, as wet asphalt smears it), shaded as seen from the mirrored eye
+    vertex CV carm_vert(CIn in [[stage_in]], constant CU &u [[buffer(1)]]) {
+        CV o; float4 w = u.model * float4(in.pos, 1.0); o.world = w.xyz; float h = w.z - u.extra.x;
+        o.position = u.vp * float4(w.x, w.y, u.extra.x - h * 1.35, 1.0);
+        o.nrm = normalize((u.model * float4(in.nrm, 0.0)).xyz); o.uv = in.uv; o.hgt = h; return o;
     }
     static float3 tone(float3 x) {
         x = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
@@ -123,8 +129,14 @@ final class DriveRenderer {
         float2 uv = float2(fract(map.x - (az - map.y) / 6.2831853), clamp(0.5 - el / 3.14159265, 0.001, 0.999));
         float3 c = sky.sample(s, uv, level(lod)).rgb; return pow(c, float3(2.2)) * 1.5;
     }
+    static half4 car_shade(CV in, constant CU &u, constant CM &m, texture2d<float> tex, texture2d<float> sky, sampler s);
     fragment half4 car_frag(CV in [[stage_in]], constant CU &u [[buffer(1)]], constant CM &m [[buffer(2)]],
-                            texture2d<float> tex [[texture(0)]], texture2d<float> sky [[texture(1)]], sampler s [[sampler(0)]]) {
+                            texture2d<float> tex [[texture(0)]], texture2d<float> sky [[texture(1)]], sampler s [[sampler(0)]]) { return car_shade(in, u, m, tex, sky, s); }
+    fragment half4 carm_frag(CV in [[stage_in]], constant CU &u [[buffer(1)]], constant CM &m [[buffer(2)]],
+                             texture2d<float> tex [[texture(0)]], texture2d<float> sky [[texture(1)]], sampler s [[sampler(0)]]) {
+        half4 c = car_shade(in, u, m, tex, sky, s); c.a = half(u.extra.y * saturate(1.0 - in.hgt / (1.4 * 39.37))); return c;
+    }
+    static half4 car_shade(CV in, constant CU &u, constant CM &m, texture2d<float> tex, texture2d<float> sky, sampler s) {
         float4 a = m.base; if (m.params.w > 0.5) a *= tex.sample(s, in.uv);
         float metal = m.params.x, rough = clamp(m.params.y, 0.03, 1.0); int kind = int(m.params.z + 0.5);
         float3 n = normalize(in.nrm); float3 v = normalize(u.eye.xyz - in.world); if (dot(n, v) < 0.0) n = -n;
@@ -246,6 +258,9 @@ final class DriveRenderer {
     private(set) var sky: MTLTexture?; private(set) var skyMap = SIMD4<Float>(0, 0, 0, 0)
     private var pipes: [String: MTLRenderPipelineState] = [:]
     private let depthOn: MTLDepthStencilState, depthTest: MTLDepthStencilState, sampler: MTLSamplerState, white: MTLTexture
+    private var behindRoad: MTLDepthStencilState?
+    /// How strongly the wet road mirrors the car (0: dry).
+    var roadMirror: Float = 0.34
     private(set) var carTriangles = 0; private(set) var hasCar = false
     /// 0 to 1: how hard the brake is pressed; the brake lights flare with it.
     var brakeGlow: Float = 0
@@ -255,6 +270,7 @@ final class DriveRenderer {
         self.device = device; library = try device.makeLibrary(source: DriveRenderer.source, options: nil)
         let d1 = MTLDepthStencilDescriptor(); d1.depthCompareFunction = .lessEqual; d1.isDepthWriteEnabled = true
         let d2 = MTLDepthStencilDescriptor(); d2.depthCompareFunction = .lessEqual; d2.isDepthWriteEnabled = false
+        let d3 = MTLDepthStencilDescriptor(); d3.depthCompareFunction = .greater; d3.isDepthWriteEnabled = false; behindRoad = device.makeDepthStencilState(descriptor: d3)
         let sd = MTLSamplerDescriptor(); sd.minFilter = .linear; sd.magFilter = .linear; sd.mipFilter = .linear; sd.sAddressMode = .repeat; sd.tAddressMode = .clampToEdge; sd.maxAnisotropy = 4
         let wd = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: 1, height: 1, mipmapped: false)
         guard let a = device.makeDepthStencilState(descriptor: d1), let b = device.makeDepthStencilState(descriptor: d2), let s = device.makeSamplerState(descriptor: sd), let w = device.makeTexture(descriptor: wd) else { throw PackError(description: "drive: Metal states") }
@@ -330,7 +346,7 @@ final class DriveRenderer {
         NSLog("CELLS DRIVE car=%@ triangles=%lld materials=%lld", hasCar ? "yes" : "no", Int64(carTriangles), Int64(mats.count))
     }
 
-    private func pipe(_ name: String, _ format: MTLPixelFormat, blend: Bool = false, vertexLayout: Bool = false, additive: Bool = false) throws -> MTLRenderPipelineState {
+    private func pipe(_ name: String, _ format: MTLPixelFormat, blend: Bool = false, vertexLayout: Bool = false, additive: Bool = false, alpha: Bool = false) throws -> MTLRenderPipelineState {
         let key = "\(name)-\(format.rawValue)"; if let p = pipes[key] { return p }
         let d = MTLRenderPipelineDescriptor(); d.vertexFunction = library.makeFunction(name: name + "_vert"); d.fragmentFunction = library.makeFunction(name: name + "_frag")
         d.colorAttachments[0].pixelFormat = format; d.depthAttachmentPixelFormat = .depth32Float
@@ -340,6 +356,10 @@ final class DriveRenderer {
             vd.attributes[1].format = .float3; vd.attributes[1].offset = 12; vd.attributes[1].bufferIndex = 0
             vd.attributes[2].format = .float2; vd.attributes[2].offset = 24; vd.attributes[2].bufferIndex = 0
             vd.layouts[0].stride = 32; vd.layouts[0].stepFunction = .perVertex; d.vertexDescriptor = vd
+        }
+        if alpha {
+            let a = d.colorAttachments[0]!; a.isBlendingEnabled = true
+            a.sourceRGBBlendFactor = .sourceAlpha; a.destinationRGBBlendFactor = .oneMinusSourceAlpha; a.sourceAlphaBlendFactor = .zero; a.destinationAlphaBlendFactor = .one
         }
         if additive {
             let a = d.colorAttachments[0]!; a.isBlendingEnabled = true
@@ -392,6 +412,20 @@ final class DriveRenderer {
             enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)
         }
         guard hasCar, let vb = vertices, let ib = indices, let cp = try? pipe("car", format, vertexLayout: true) else { return }
+        if roadMirror > 0, let mp = try? pipe("carm", format, vertexLayout: true, alpha: true), let br = behindRoad {
+            // the paint, the glass, the lamps and the tyres only: the small parts would not show in a smeared reflection
+            var mu = CU(vp: vp, model: model, eye: SIMD4(eye.x, eye.y, 2 * ground.z - eye.z, 1), sun: SIMD4(sunTravels, exposure), sunIrr: SIMD4(sunIrradiance, sunReach), sky: SIMD4(sky, 1), skyMap: skyMap, fog: fog,
+                        extra: SIMD4(ground.z, roadMirror, 0, 0))
+            enc.setRenderPipelineState(mp); enc.setDepthStencilState(br); enc.setCullMode(.none)
+            enc.setVertexBuffer(vb, offset: 0, index: 0); enc.setVertexBytes(&mu, length: MemoryLayout<CU>.stride, index: 1); enc.setFragmentBytes(&mu, length: MemoryLayout<CU>.stride, index: 1)
+            enc.setFragmentTexture(self.sky ?? white, index: 1); enc.setFragmentSamplerState(sampler, index: 0)
+            for p in parts where p.count > 0 && p.material < mats.count && mats[p.material].params.z > 0.5 {
+                var m = mats[p.material]
+                if brakeMats.contains(p.material) { m.emit *= 1 + 4 * brakeGlow }
+                enc.setFragmentBytes(&m, length: MemoryLayout<Mat>.stride, index: 2); enc.setFragmentTexture(textures[p.material] ?? white, index: 0)
+                enc.drawIndexedPrimitives(type: .triangle, indexCount: p.count, indexType: .uint32, indexBuffer: ib, indexBufferOffset: p.first * 4)
+            }
+        }
         var u = CU(vp: vp, model: model, eye: SIMD4(eye, 1), sun: SIMD4(sunTravels, exposure), sunIrr: SIMD4(sunIrradiance, sunReach), sky: SIMD4(sky, 1), skyMap: skyMap, fog: fog)
         enc.setRenderPipelineState(cp); enc.setDepthStencilState(depthOn); enc.setCullMode(.none)
         enc.setVertexBuffer(vb, offset: 0, index: 0); enc.setVertexBytes(&u, length: MemoryLayout<CU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<CU>.stride, index: 1)

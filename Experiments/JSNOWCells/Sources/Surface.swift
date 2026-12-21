@@ -51,12 +51,18 @@ static half3 tone(half3 x) {           // the bake's own curve (ow_bake.py tone)
     x = clamp((x * (2.51h * x + 0.03h)) / (x * (2.43h * x + 0.59h) + 0.14h), 0.0h, 1.0h);
     return select(1.055h * pow(max(x, half3(0.0031308h)), half3(1.0h / 2.4h)) - 0.055h, 12.92h * x, x <= half3(0.0031308h));
 }
+static float s_hash(float2 p) { return fract(sin(dot(p, float2(127.1, 311.7))) * 43758.5453); }
+static float s_noise(float2 p) {
+    float2 i = floor(p), f = fract(p); float2 w = f * f * (3.0 - 2.0 * f);
+    return mix(mix(s_hash(i), s_hash(i + float2(1, 0)), w.x), mix(s_hash(i + float2(0, 1)), s_hash(i + float2(1, 1)), w.x), w.y);
+}
 fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant SM &m [[buffer(2)]],
                       texture2d<half> albedo [[texture(0)]], texture2d<half> light [[texture(1)]], texture2d<half> sunTex [[texture(2)]], texture2d<half> skyTex [[texture(3)]], sampler tex [[sampler(0)]], sampler lin [[sampler(1)]]) {
     half4 a = albedo.sample(tex, in.uv);
     if (MASKED_PASS && a.a < 0.5h) discard_fragment();
     float3 v = u.eyeTime.xyz - in.world; float dist = length(v); half3 vd = half3(v / max(dist, 0.001));
     half3 n = half3(normalize(in.nrm)); if (dot(n, vd) < 0.0h) n = -n;
+    half3 n0 = n; half puddle = 0.0h;
     if (m.kind >= 3) {                     // (uniform per draw, so the derivatives below stay defined)
         // ground and road relief from their own pictures (SALTLINE): the light stones and dark cracks of the baked colour are
         // read as height, and the surface-gradient bump (Mikkelsen 2010) tilts the normal by it; no extra texture, a few
@@ -66,6 +72,11 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         float3 r1 = cross(dpy, nn), r2 = cross(nn, dpx); float det = dot(dpx, r1);
         float3 g = sign(det) * (dfdx(h) * r1 + dfdy(h) * r2);
         n = half3(normalize(abs(det) * nn - g));
+    }
+    if (m.kind == 3) {                     // standing water in the road's dips: flat and black, a sharp mirror
+        float2 pp = in.world.xy / 39.37;
+        float nz = s_noise(pp * 0.42) * 0.62 + s_noise(pp * 1.9 + 13.1) * 0.38;
+        puddle = half(smoothstep(0.5, 0.64, nz)); n = normalize(mix(n, n0, puddle));
     }
     if (m.kind == 2 && u.skyMap.z > 0.5) {
         // the sea (SALTLINE): long swells and short chop (sums of travelling waves, deep-water speeds), calmer to the eye far off
@@ -87,23 +98,25 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     half open = saturate(sunA * 1.4h + 0.15h);                          // rain only wets what the sky can reach
     half wet = (u.skyMap.w > 0.5 ? 0.0h : half(u.weather.x)) * smoothstep(0.55h, 0.9h, n.z) * open;   // skyMap.w: only roads get wet (SALTLINE)
     half roadWet = m.kind == 3 ? half(u.weather.x) * open : 0.0h;     // a wet road: darker, and a mirror for the sky (SALTLINE)
-    half3 alb = a.rgb * (1.0h - 0.45h * wet) * (1.0h - 0.3h * roadWet);
+    half3 alb = a.rgb * (1.0h - 0.45h * wet) * (1.0h - 0.3h * roadWet) * (1.0h - 0.4h * puddle * roadWet);
     half3 c = alb * 0.31831h * (ind * half3(u.skyMul.rgb) + half3(u.sunIrr.rgb) * cosl * sunA);
     if (m.glow != 0) c += a.rgb * half(u.skyMul.w) * 0.9h;            // windows and lamps at night
     if (m.kind >= 3) {                                                   // the low sun glinting on stones, asphalt and damp mud
         half3 hv = normalize(vd - half3(u.sun.xyz)); half nh = saturate(dot(n, hv));
         half shine = m.kind == 3 ? 0.07h + 0.5h * roadWet : 0.035h;
         c += half3(u.sunIrr.rgb) * sunA * cosl * shine * pow(nh, m.kind == 3 ? 90.0h : 40.0h) * 6.0h;
+        if (m.kind == 3) c += half3(u.sunIrr.rgb) * sunA * roadWet * (pow(nh, 600.0h) * (4.0h + 30.0h * puddle) + pow(nh, 40.0h) * 0.25h);   // the sun's streak on the wet road
     }
     half mirror = m.kind == 2 ? 1.0h : max(wet, roadWet);              // water and wet ground reflect the sky
     if (mirror > 0.0h) {
         half fres = 0.04h + 0.96h * pow(1.0h - saturate(dot(n, vd)), 5.0h);
+        if (m.kind == 3) fres = mix(fres * 0.75h, min(fres * 1.6h + 0.03h, 1.0h), puddle);
         half3 env = half3(u.skyColour.rgb);
         if (u.skyMap.z > 0.5) {                                         // the backdrop itself, seen in the mirror direction
             float3 r = reflect(-float3(vd), float3(n)); r.z = abs(r.z);
             float az = atan2(r.y, r.x); float el = asin(clamp(r.z, -1.0, 1.0));
             float2 suv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), clamp(0.5 - el / 3.14159265, 0.001, 0.999));
-            half3 sk = skyTex.sample(tex, suv, level(m.kind == 2 ? 1.5 : 1.2)).rgb; env = pow(sk, half3(2.2h)) * (m.kind == 3 ? 1.9h : 1.5h);
+            half3 sk = skyTex.sample(tex, suv, level(m.kind == 2 ? 1.5 : 1.2 - float(puddle))).rgb; env = pow(sk, half3(2.2h)) * (m.kind == 3 ? 1.9h : 1.5h);
         }
         c += mirror * fres * env * half3(u.skyMul.rgb) * (m.kind == 2 ? 1.0h : open);
         if (m.kind == 2) {                                               // the sun's glitter on the water
@@ -731,6 +744,11 @@ final class Upscaler {
         float3 c = t.sample(s, in.uv).rgb;
         float3 g = b1.sample(s, in.uv).rgb * 0.5 + b2.sample(s, in.uv).rgb * 0.65;
         c = 1.0 - (1.0 - c) * (1.0 - saturate(g * 0.85));                        // screen blend: the glow never clips
+        // a film-like grade: a gentle S-curve, warm highlights and cool shadows (golden hour), a touch more colour
+        float L = dot(c, float3(0.2126, 0.7152, 0.0722));
+        c = mix(c, c * c * (3.0 - 2.0 * c), 0.28);
+        c *= mix(float3(0.94, 0.99, 1.07), float3(1.06, 1.0, 0.92), smoothstep(0.15, 0.75, L));
+        c = mix(float3(dot(c, float3(0.2126, 0.7152, 0.0722))), c, 1.1);
         float2 q = in.uv - 0.5; c *= 1.0 - dot(q, q) * 0.5;
         float n = fract(sin(dot(in.position.xy + k.x, float2(12.9898, 78.233))) * 43758.5453) - 0.5; c += n * (1.6 / 255.0);
         return float4(c, 1.0);
