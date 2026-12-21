@@ -1,0 +1,21 @@
+{
+ "geometry": 0.9,
+ "scatter": 6359,
+ "sun_px": [
+  2480,
+  1046,
+  4096,
+  2048
+ ],
+ "sky": 1.6,
+ "grade": 0.0,
+ "preview_render": 604.0,
+ "bake_terrain": 1081.6,
+ "bake_road": 6.8,
+ "samples": 128,
+ "lightmap_px": 2048,
+ "section": [
+  6800,
+  7000
+ ]
+}
