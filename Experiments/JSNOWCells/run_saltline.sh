@@ -31,6 +31,8 @@ if [[ -n $KEEP && -f $KEEP/TelegramConfig.plist ]]; then cp $KEEP/TelegramConfig
 # so the Mac holds it once and a new level needs no new build.
 print -r -- "$ARGS" > Data/launch-args.txt
 python3 $HERE/assemble_sources.py
+echo "checking the Metal shaders (built on the phone at run time, so Xcode does not see them)"
+python3 $HERE/metal_check.py $HERE/Sources > $OUT/metal.log 2>&1 || { grep -v ": ok" $OUT/metal.log | head -60; echo "A METAL SHADER DOES NOT COMPILE; nothing was installed"; exit 3 }
 echo "building"
 PROFILE=$(grep -l "$BUNDLE" ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/*.mobileprovision | head -1)
 xcodebuild -project JSNOWCells.xcodeproj -scheme JSNOWCells -configuration Release -destination 'generic/platform=iOS' -derivedDataPath $DD \

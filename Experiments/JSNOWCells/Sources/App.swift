@@ -379,6 +379,9 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         available += files.filter { $0.hasSuffix(".stream") }.map { String($0.dropLast(7)) + "-streamed" }.sorted()     // levels split by regions.py (plan milestone 6)
         let own = (try? FileManager.default.contentsOfDirectory(atPath: dataFolder?.appendingPathComponent("games").path ?? "")) ?? []
         available += own.filter { $0.hasSuffix(".stream") }.map { String($0.dropLast(7)) + "-streamed" }.filter { !available.contains($0) }.sorted()   // games from scene_bake.py
+        let placedGames = (try? FileManager.default.contentsOfDirectory(atPath: documents.appendingPathComponent("games").path)) ?? []
+        available += placedGames.filter { $0.hasSuffix(".stream") && FileManager.default.fileExists(atPath: documents.appendingPathComponent("games/" + $0 + "/base.jsnw").path) }
+            .map { String($0.dropLast(7)) + "-streamed" }.filter { !available.contains($0) }.sorted()         // levels copied onto the phone after the build (SALTLINE)
         let args = LaunchArgs.all
         if inspectingSurface {
             for name in ["inspection.json", "inspection.rgb"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(name)) }
@@ -1119,10 +1122,12 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             let model = d.model, chassis = d.chassis, steer = d.car.steer, spin = d.car.spin, eye = camera.eye, ground = d.groundPoint, yaw = d.car.yaw, dr = d.renderer
             let reach = sf.light(at: ground + SIMD3(0, 0, 40))?.x ?? 1
             let sunT = sf.sunTravels, sunI = sf.sunIrradiance, skyR = sf.skyRadiance, ex = sf.exposure
-            let showCar = d.probe != 2, showSky = d.probe != 4
+            let showCar = d.probe != 2, showSky = d.probe != 4, birds = d.birds.instances
             renderer.overlay = { enc, vp, format in
                 if showSky { dr.encodeSky(enc, vp: vp, eye: eye, format: format) }
-                if showCar { dr.encodeCar(enc, vp: vp, model: model, chassis: chassis, steer: steer, spin: spin, eye: eye, ground: ground, yaw: yaw, sunTravels: sunT, sunIrradiance: sunI, sunReach: reach, sky: skyR, exposure: ex, fog: SIMD4(0, 0, 0, 0), format: format) }
+                dr.encodeBirds(enc, vp: vp, eye: eye, birds: birds, sunTravels: sunT, sunIrradiance: sunI, sky: skyR, exposure: ex, format: format)
+                if showCar { dr.encodeCar(enc, vp: vp, model: model, chassis: chassis, steer: steer, spin: spin, eye: eye, ground: ground, yaw: yaw, sunTravels: sunT, sunIrradiance: sunI, sunReach: reach, sky: skyR, exposure: ex, fog: SIMD4(0, 0, 0, 0), format: format)
+                    dr.encodeGlows(enc, vp: vp, model: model, eye: eye, format: format) }
             }
             let kmh = d.car.speedKmh.isFinite ? Int(d.car.speedKmh.rounded()) : -1
             if kmh != lastSpeedShown, frame % 4 == 0 { lastSpeedShown = kmh; let g = d.car.gear; let gs: String = g < 0 ? "R" : (g == 0 ? "N" : String(g)); speedText = "\(kmh) km/h   \(gs)" }

@@ -34,6 +34,9 @@ let surfaceShaderSource = """
 using namespace metal;
 struct SU { float4x4 vp; float4 eyeTime; float4 sun; float4 sunIrr; float4 skyMul; float4 fog; float4 weather; float4 skyColour; float4 tintMul; float4 tintAdd; float4 skyMap; };
 struct SM { int kind; int masked; int glow; int sunRed; };
+// Two pipelines from one shader: without the cut-out test, solid surfaces keep the GPU's hidden-surface removal (an Apple GPU then
+// shades each pixel once); cut-out leaves (masked) are drawn after all of them with the test.
+constant bool MASKED_PASS [[function_constant(0)]];
 struct SIn { float3 pos [[attribute(0)]]; float3 nrm [[attribute(1)]]; float2 uv [[attribute(2)]]; float2 luv [[attribute(3)]]; };
 struct SV { float4 position [[position]]; float3 world; float3 nrm; float2 uv; float2 luv; };
 vertex SV s_vert(SIn in [[stage_in]], constant SU &u [[buffer(1)]], constant SM &m [[buffer(2)]]) {
@@ -51,7 +54,7 @@ static half3 tone(half3 x) {           // the bake's own curve (ow_bake.py tone)
 fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant SM &m [[buffer(2)]],
                       texture2d<half> albedo [[texture(0)]], texture2d<half> light [[texture(1)]], texture2d<half> sunTex [[texture(2)]], texture2d<half> skyTex [[texture(3)]], sampler tex [[sampler(0)]], sampler lin [[sampler(1)]]) {
     half4 a = albedo.sample(tex, in.uv);
-    if (m.masked != 0 && a.a < 0.5h) discard_fragment();
+    if (MASKED_PASS && a.a < 0.5h) discard_fragment();
     float3 v = u.eyeTime.xyz - in.world; float dist = length(v); half3 vd = half3(v / max(dist, 0.001));
     half3 n = half3(normalize(in.nrm)); if (dot(n, vd) < 0.0h) n = -n;
     if (m.kind >= 3) {                     // (uniform per draw, so the derivatives below stay defined)
@@ -63,6 +66,15 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         float3 r1 = cross(dpy, nn), r2 = cross(nn, dpx); float det = dot(dpx, r1);
         float3 g = sign(det) * (dfdx(h) * r1 + dfdy(h) * r2);
         n = half3(normalize(abs(det) * nn - g));
+    }
+    if (m.kind == 2 && u.skyMap.z > 0.5) {
+        // the sea (SALTLINE): long swells and short chop (sums of travelling waves, deep-water speeds), calmer to the eye far off
+        float2 p = in.world.xy / 39.37; float tt = u.eyeTime.w; float2 g = float2(0.0);
+        const float4 WV[6] = { float4(0.82, 0.57, 0.11, 0.030), float4(0.55, 0.83, 0.19, 0.016), float4(0.97, -0.24, 0.37, 0.007),
+                               float4(-0.3, 0.95, 0.71, 0.0035), float4(0.7, -0.71, 1.37, 0.0018), float4(-0.86, -0.5, 2.6, 0.0009) };
+        for (int i = 0; i < 6; i++) { float k = WV[i].z; float ph = k * dot(WV[i].xy, p) - sqrt(9.81 * k) * tt + float(i) * 1.7; g += WV[i].xy * (WV[i].w * k * cos(ph)); }
+        g *= 3.0 * saturate(1.0 - dist / (1400.0 * 39.37)) + 0.25;
+        n = half3(normalize(float3(-g.x, -g.y, 1.0)));
     }
     half3 ind = light.sample(lin, in.luv).rgb;                         // indirect light: sky and every bounce
     if (u.weather.w > 0.5) return half4(a.rgb * ind, 1.0h);            // -gpu-probe "plainShade": two texture reads, no lighting maths
@@ -94,9 +106,20 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
             half3 sk = skyTex.sample(tex, suv, level(m.kind == 2 ? 1.5 : 1.2)).rgb; env = pow(sk, half3(2.2h)) * (m.kind == 3 ? 1.9h : 1.5h);
         }
         c += mirror * fres * env * half3(u.skyMul.rgb) * (m.kind == 2 ? 1.0h : open);
+        if (m.kind == 2) {                                               // the sun's glitter on the water
+            half nh = saturate(dot(n, normalize(vd - half3(u.sun.xyz))));
+            c += half3(u.sunIrr.rgb) * sunA * (pow(nh, 500.0h) * 30.0h + pow(nh, 70.0h) * 0.8h);
+        }
     }
     c += a.rgb * half(u.weather.y) * 0.12h;                             // lightning
     half3 s = tone(c * half(u.sun.w));
+    if (u.skyMap.z > 0.5) {
+        float3 dv = -float3(vd); float az = atan2(dv.y, dv.x);
+        float2 huv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), 0.5 - 0.035);
+        half3 hz = skyTex.sample(tex, huv, level(5.0)).rgb;
+        half fa = half(1.0 - exp(-dist / (2400.0 * 39.37))) * 0.9h;
+        s = mix(s, hz, fa);
+    }
     half f = half(1.0 - exp(-dist * u.fog.w)); s = mix(s, half3(u.fog.rgb), f);
     return half4(s * half3(u.tintMul.rgb) + half3(u.tintAdd.rgb), 1.0h);
 }
@@ -188,11 +211,12 @@ final class SurfaceWorld {
         NSLog("CELLS SURFACE level tiles=%lld materials=%lld light=%@", Int64(infos.count), Int64(materials.count), (h["lightFormat"] as? String ?? "rgba16f") as NSString)
     }
 
-    private func pipeline(_ format: MTLPixelFormat) throws -> MTLRenderPipelineState {
-        if let p = pipelines[format.rawValue] { return p }
-        let d = MTLRenderPipelineDescriptor(); d.vertexFunction = library.makeFunction(name: "s_vert"); d.fragmentFunction = library.makeFunction(name: "s_frag")
+    private func pipeline(_ format: MTLPixelFormat, masked: Bool = false) throws -> MTLRenderPipelineState {
+        let key = Int(format.rawValue) * 2 + (masked ? 1 : 0); if let p = pipelines[UInt(key)] { return p }
+        let cv = MTLFunctionConstantValues(); var flag = masked; cv.setConstantValue(&flag, type: .bool, index: 0)
+        let d = MTLRenderPipelineDescriptor(); d.vertexFunction = library.makeFunction(name: "s_vert"); d.fragmentFunction = try library.makeFunction(name: "s_frag", constantValues: cv)
         d.vertexDescriptor = vertexDescriptor; d.colorAttachments[0].pixelFormat = format; d.depthAttachmentPixelFormat = .depth32Float
-        let p = try device.makeRenderPipelineState(descriptor: d); pipelines[format.rawValue] = p; return p
+        let p = try device.makeRenderPipelineState(descriptor: d); pipelines[UInt(key)] = p; return p
     }
 
     private func distance(_ i: Info, _ p: SIMD3<Float>) -> Float {
@@ -387,7 +411,7 @@ final class SurfaceWorld {
         let fogColour: SIMD3<Float> = live ? simd_max(SIMD3<Float>(atmo.2.x, atmo.2.y, atmo.2.z), SIMD3<Float>(repeating: 0)).squareRoot() : SIMD3<Float>(repeating: 0)
         let probeFlat: Float = GPUProbe.mode == 4 ? 1 : 0
         let sunCodeFlag: Float = sunDistance ? 1 : 0
-        var u = SurfaceUniforms(vp: vp, eyeTime: SIMD4(eye, live ? atmo.3.w : 0), sun: SIMD4(sunTravels, exposure), sunIrr: SIMD4(sunIrradiance * sunMul, live ? atmo.0.w : 0.35),
+        var u = SurfaceUniforms(vp: vp, eyeTime: SIMD4(eye, live ? atmo.3.w : (skyTexture != nil ? Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 900)) : 0)), sun: SIMD4(sunTravels, exposure), sunIrr: SIMD4(sunIrradiance * sunMul, live ? atmo.0.w : 0.35),
                                 skyMul: SIMD4(skyMul, live ? atmo.1.w : 0), fog: SIMD4(fogColour, live ? atmo.2.w : 0), weather: SIMD4(live ? atmo.4.x : wetness, live ? atmo.4.y : 0, sunCodeFlag, probeFlat),
                                 skyColour: SIMD4(skyRadiance, 0), tintMul: tintMul, tintAdd: tintAdd, skyMap: skyTexture != nil ? skyMap : .zero)
         lock.lock(); let inReach = tiles.values.filter { distance($0.info, eye) < reach }; let tex = textures; lock.unlock()
@@ -399,21 +423,28 @@ final class SurfaceWorld {
         var tris = 0
         // Overlapping tile bounds can both contain the eye (distance zero).
         // Keep their order stable instead of depending on async insertion/hash order.
-        for t in ready.sorted(by: {
+        let order = ready.sorted(by: {
             let a = distance($0.info, eye), b = distance($1.info, eye)
             return a == b ? $0.info.name < $1.info.name : a < b
-        }) {
-            enc.setVertexBuffer(t.vertices, offset: 0, index: 0); enc.setFragmentTexture(t.light, index: 1); enc.setFragmentTexture(t.sun, index: 2)
+        })
+        // solid surfaces first, near to far, then the cut-out leaves (the GPU's hidden-surface removal stays on for the first pass)
+        for pass in 0..<2 {
+          if pass == 1 { enc.setRenderPipelineState(try pipeline(format, masked: true)) }
+          for t in order {
             let far = distance(t.info, eye)
+            var bound = false
             for d in t.draws where d.count > 0 && d.material < materials.count {
                 let m = materials[d.material]
+                if m.masked != (pass == 1) { continue }
                 if m.kind == 1 && (skipFoliage || far > foliageReach) { continue }
+                if !bound { bound = true; enc.setVertexBuffer(t.vertices, offset: 0, index: 0); enc.setFragmentTexture(t.light, index: 1); enc.setFragmentTexture(t.sun, index: 2) }
                 var mu = SurfaceMaterialUniforms(kind: m.kind, masked: m.masked ? 1 : 0, glow: m.glow ? 1 : 0, sunRed: t.sunRed ? 1 : 0)
                 enc.setVertexBytes(&mu, length: MemoryLayout<SurfaceMaterialUniforms>.stride, index: 2); enc.setFragmentBytes(&mu, length: MemoryLayout<SurfaceMaterialUniforms>.stride, index: 2)
                 enc.setFragmentTexture(tex[d.material] ?? grey, index: 0)
                 enc.drawIndexedPrimitives(type: .triangle, indexCount: d.count, indexType: .uint32, indexBuffer: t.indices, indexBufferOffset: d.first * 4)
                 tris += d.count / 3
             }
+          }
         }
         lastTiles = ready.count; lastTriangles = tris
     }

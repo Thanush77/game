@@ -161,6 +161,67 @@ final class DriveRenderer {
         float2 uv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), clamp(0.5 - el / 3.14159265, 0.001, 0.999));
         return half4(half3(sky.sample(s, uv, level(0.0)).rgb), 1.0h);
     }
+    // birds: gulls wheeling over the coast, crows on the verge (DriveBirds); 42 corners each, shaped and flapped here
+    struct BI { float4 pos; float4 rot; float4 look; };          // pos: inches + scale; rot: yaw, roll, pitch, flap; look: kind (0 gull, 1 crow), fold, hand flap
+    struct BU { float4x4 vp; float4 eye; float4 sun; float4 sunIrr; float4 sky; };
+    struct BV { float4 position [[position]]; float3 world; float3 alb; };
+    constant float3 BIRD[42] = {
+        float3(0.26, 0.0, 0), float3(0.0, 0.055, 0), float3(-0.2, 0.0, 0),   float3(0.26, 0.0, 0), float3(-0.2, 0.0, 0), float3(0.0, -0.055, 0),
+        float3(-0.16, 0.045, 0), float3(-0.30, 0.05, 0), float3(-0.30, -0.05, 0),   float3(-0.16, 0.045, 0), float3(-0.30, -0.05, 0), float3(-0.16, -0.045, 0),
+        float3(0.07, 0.04, 1), float3(-0.07, 0.04, 1), float3(-0.06, 0.34, 1),   float3(0.07, 0.04, 1), float3(-0.06, 0.34, 1), float3(0.05, 0.34, 1),
+        float3(0.05, 0.34, 1), float3(-0.06, 0.34, 1), float3(-0.09, 0.52, 1),   float3(0.05, 0.34, 1), float3(-0.09, 0.52, 1), float3(0.0, 0.54, 1),
+        float3(0.0, 0.54, 1), float3(-0.09, 0.52, 1), float3(-0.13, 0.67, 1),
+        float3(0.07, -0.04, 1), float3(-0.07, -0.04, 1), float3(-0.06, -0.34, 1),   float3(0.07, -0.04, 1), float3(-0.06, -0.34, 1), float3(0.05, -0.34, 1),
+        float3(0.05, -0.34, 1), float3(-0.06, -0.34, 1), float3(-0.09, -0.52, 1),   float3(0.05, -0.34, 1), float3(-0.09, -0.52, 1), float3(0.0, -0.54, 1),
+        float3(0.0, -0.54, 1), float3(-0.09, -0.52, 1), float3(-0.13, -0.67, 1) };
+    vertex BV bird_vert(uint vid [[vertex_id]], uint iid [[instance_id]], constant BU &u [[buffer(1)]], constant BI *b [[buffer(2)]]) {
+        BI q = b[iid]; float3 c = BIRD[vid]; float3 p = float3(c.x, c.y, 0.0); float ay = abs(c.y), sd = c.y < 0.0 ? -1.0 : 1.0;
+        float fold = q.look.y;
+        if (c.z > 0.5) {                                         // a wing: the arm lifts by the flap at the shoulder, the hand bends at the wrist
+            const float r0 = 0.04, e = 0.34; float a1 = q.rot.w, a2 = q.rot.w * q.look.z;
+            float yr = min(ay, e) - r0, zr = 0.0;
+            if (ay > e) { float d = ay - e; yr += d * cos(a2); zr = d * sin(a2); }
+            yr *= 1.0 - 0.8 * fold; p.x -= fold * (ay - r0) * 0.35;
+            p.y = sd * (r0 + yr * cos(a1) - zr * sin(a1)); p.z = yr * sin(a1) + zr * cos(a1) + fold * 0.02;
+        }
+        if (q.look.x > 0.5 && c.z < 0.5) p.z += 0.03 * (1.0 - abs(c.y) * 12.0);   // a crow's body has some depth
+        float cy = cos(q.rot.x), sy = sin(q.rot.x), cr = cos(q.rot.y), sr = sin(q.rot.y), cp = cos(q.rot.z), sp = sin(q.rot.z);
+        p = float3(p.x, p.y * cr - p.z * sr, p.y * sr + p.z * cr);                 // roll (about forward)
+        p = float3(p.x * cp - p.z * sp, p.y, p.x * sp + p.z * cp);                 // pitch (nose up positive)
+        p = float3(p.x * cy - p.y * sy, p.x * sy + p.y * cy, p.z);                 // heading
+        float3 w = q.pos.xyz + p * (q.pos.w * 39.37);
+        BV o; o.world = w; o.position = u.vp * float4(w, 1.0);
+        if (q.look.x > 0.5) o.alb = float3(0.022, 0.022, 0.026);                  // crow
+        else o.alb = c.z < 0.5 ? float3(0.82, 0.82, 0.8) : (ay > 0.52 ? float3(0.04, 0.04, 0.045) : float3(0.44, 0.47, 0.5));   // gull: white body, grey wings, black tips
+        return o;
+    }
+    fragment half4 bird_frag(BV in [[stage_in]], constant BU &u [[buffer(1)]]) {
+        float3 n = normalize(cross(dfdx(in.world), dfdy(in.world))); float3 v = normalize(u.eye.xyz - in.world); if (dot(n, v) < 0.0) n = -n;
+        float3 l = -u.sun.xyz; float ndl = dot(n, l);
+        float3 amb = mix(float3(0.05, 0.045, 0.04), u.sky.rgb, n.z * 0.5 + 0.5);
+        float3 c = in.alb * (amb + u.sunIrr.rgb * (max(ndl, 0.0) + 0.25 * max(-ndl, 0.0)) / 3.14159);   // thin feathers let some sun through
+        return half4(half3(tone(c * u.sun.w)), 1.0h);
+    }
+    // the lamps' glow: a soft halo in front of each headlight and tail light, brightest seen head-on; the tail lights flare under braking
+    struct GU { float4x4 vp; float4x4 model; float4 eye; float4 params; };
+    struct GI { float4 pos; float4 colour; float4 dir; };
+    struct GV { float4 position [[position]]; float2 q; float3 colour; };
+    vertex GV glow_vert(uint vid [[vertex_id]], uint iid [[instance_id]], constant GU &u [[buffer(1)]], constant GI *g [[buffer(2)]]) {
+        const float2 corners[6] = { float2(-1, -1), float2(1, -1), float2(1, 1), float2(-1, -1), float2(1, 1), float2(-1, 1) };
+        GI q = g[iid]; float3 c = (u.model * float4(q.pos.xyz, 1.0)).xyz;
+        float3 fdir = normalize((u.model * float4(q.dir.xyz, 0.0)).xyz); float3 v = normalize(u.eye.xyz - c);
+        float facing = saturate(dot(fdir, v) * 1.4 + 0.1);
+        float brake = q.colour.w > 0.5 && q.colour.w < 1.5 ? u.params.x : 0.0;
+        float strength = q.colour.w < 0.5 ? 0.9 : (q.colour.w < 1.5 ? 0.3 + 1.5 * brake : 0.5);
+        float size = q.pos.w * 39.37 * (1.6 + 2.2 * facing) * (1.0 + 0.7 * brake);
+        float3 right = normalize(float3(u.vp[0][0], u.vp[1][0], u.vp[2][0])), up = normalize(float3(u.vp[0][1], u.vp[1][1], u.vp[2][1]));
+        float2 k = corners[vid]; float3 w = c + v * 4.0 + (right * k.x + up * k.y) * size;
+        GV o; o.position = u.vp * float4(w, 1.0); o.q = k; o.colour = q.colour.rgb * strength * facing * u.params.y; return o;
+    }
+    fragment half4 glow_frag(GV in [[stage_in]]) {
+        float r2 = dot(in.q, in.q); float a = exp(-r2 * 6.0) * 0.55 + exp(-r2 * 45.0) * 1.1;
+        return half4(half3(in.colour * a), 0.0h);
+    }
     struct ShU { float4x4 vp; float4 centre; float4 size; };
     struct ShV { float4 position [[position]]; float2 q; };
     vertex ShV shadow_vert(uint vid [[vertex_id]], constant ShU &u [[buffer(1)]]) {
@@ -175,7 +236,10 @@ final class DriveRenderer {
     }
     """
     let device: MTLDevice; private let library: MTLLibrary
-    private var vertices: MTLBuffer?; private var indices: MTLBuffer?; private var parts: [Part] = []; private var mats: [Mat] = []; private var brakeMats: Set<Int> = []; private var textures: [Int: MTLTexture] = [:]
+    private var vertices: MTLBuffer?; private var indices: MTLBuffer?; private var parts: [Part] = []; private var mats: [Mat] = []; private var brakeMats: Set<Int> = []; private var matNames: [String] = []
+    struct GI { var pos: SIMD4<Float>; var colour: SIMD4<Float>; var dir: SIMD4<Float> }
+    struct GU { var vp: simd_float4x4; var model: simd_float4x4; var eye: SIMD4<Float>; var params: SIMD4<Float> }
+    private var glows: [GI] = []; private var textures: [Int: MTLTexture] = [:]
     private(set) var sky: MTLTexture?; private(set) var skyMap = SIMD4<Float>(0, 0, 0, 0)
     private var pipes: [String: MTLRenderPipelineState] = [:]
     private let depthOn: MTLDepthStencilState, depthTest: MTLDepthStencilState, sampler: MTLSamplerState, white: MTLTexture
@@ -231,6 +295,7 @@ final class DriveRenderer {
                     var metal = (mj["metal"] as? NSNumber)?.floatValue ?? 0
                     if kind == 1 { bc = SIMD3(0.006, 0.006, 0.007); metal = 0; rough = 0.35 }       // SALTLINE GT3: deep black under the clear coat, not chrome
                     if kind == 3, ((mj["name"] as? String) ?? "").lowercased().contains("brake") { brakeMats.insert(k) }
+                    matNames.append((mj["name"] as? String) ?? "")
                     mats.append(Mat(base: SIMD4(bc, 1),
                                     emit: SIMD4(emit.count > 0 ? emit[0] : 0, emit.count > 1 ? emit[1] : 0, emit.count > 2 ? emit[2] : 0, 0),
                                     params: SIMD4(metal, rough, kind, hasTex)))
@@ -239,12 +304,30 @@ final class DriveRenderer {
                     carLength = bnd[1][0].floatValue - bnd[0][0].floatValue; carWidth = min(2.1, bnd[1][1].floatValue - bnd[0][1].floatValue)
                 }
                 hasCar = vertices != nil && indices != nil && !mats.isEmpty; carTriangles = ni / 3
+                // where the lamps are: the middle of each lamp's lens, left and right, and its size
+                bin.withUnsafeBytes { raw in
+                    for p in parts where p.material < matNames.count && p.count > 0 {
+                        let nm = matNames[p.material].lowercased()
+                        let kind: Float = nm.contains("headlight") ? 0 : (nm.contains("brakelight") ? 1 : (nm.contains("led") ? 2 : -1)); if kind < 0 { continue }
+                        var lo = [SIMD3<Float>](repeating: SIMD3(repeating: 1e9), count: 2), hi = [SIMD3<Float>](repeating: SIMD3(repeating: -1e9), count: 2), n: [Int] = [0, 0]
+                        for k in p.first..<min(ni, p.first + p.count) {
+                            let vi = Int(raw.loadUnaligned(fromByteOffset: nv * 32 + k * 4, as: UInt32.self)); if vi >= nv { continue }
+                            let q = SIMD3<Float>(raw.loadUnaligned(fromByteOffset: vi * 32, as: Float.self), raw.loadUnaligned(fromByteOffset: vi * 32 + 4, as: Float.self), raw.loadUnaligned(fromByteOffset: vi * 32 + 8, as: Float.self))
+                            let side = q.y >= 0 ? 0 : 1; lo[side] = simd_min(lo[side], q); hi[side] = simd_max(hi[side], q); n[side] += 1
+                        }
+                        for side in 0..<2 where n[side] > 0 {
+                            let c = (lo[side] + hi[side]) / 2, e = hi[side] - lo[side]; let size = max(0.05, min(0.35, max(e.y, e.z) * 0.5))
+                            let col: SIMD3<Float> = kind == 0 ? SIMD3(1.0, 0.9, 0.78) : (kind == 1 ? SIMD3(1.0, 0.06, 0.03) : SIMD3(0.85, 0.92, 1.0))
+                            glows.append(GI(pos: SIMD4(c, size), colour: SIMD4(col, kind), dir: SIMD4<Float>(c.x >= 0 ? 1 : -1, 0, 0, 0)))
+                        }
+                    }
+                }
             }
         }
         NSLog("CELLS DRIVE car=%@ triangles=%lld materials=%lld", hasCar ? "yes" : "no", Int64(carTriangles), Int64(mats.count))
     }
 
-    private func pipe(_ name: String, _ format: MTLPixelFormat, blend: Bool = false, vertexLayout: Bool = false) throws -> MTLRenderPipelineState {
+    private func pipe(_ name: String, _ format: MTLPixelFormat, blend: Bool = false, vertexLayout: Bool = false, additive: Bool = false) throws -> MTLRenderPipelineState {
         let key = "\(name)-\(format.rawValue)"; if let p = pipes[key] { return p }
         let d = MTLRenderPipelineDescriptor(); d.vertexFunction = library.makeFunction(name: name + "_vert"); d.fragmentFunction = library.makeFunction(name: name + "_frag")
         d.colorAttachments[0].pixelFormat = format; d.depthAttachmentPixelFormat = .depth32Float
@@ -254,6 +337,10 @@ final class DriveRenderer {
             vd.attributes[1].format = .float3; vd.attributes[1].offset = 12; vd.attributes[1].bufferIndex = 0
             vd.attributes[2].format = .float2; vd.attributes[2].offset = 24; vd.attributes[2].bufferIndex = 0
             vd.layouts[0].stride = 32; vd.layouts[0].stepFunction = .perVertex; d.vertexDescriptor = vd
+        }
+        if additive {
+            let a = d.colorAttachments[0]!; a.isBlendingEnabled = true
+            a.sourceRGBBlendFactor = .one; a.destinationRGBBlendFactor = .one; a.sourceAlphaBlendFactor = .zero; a.destinationAlphaBlendFactor = .one
         }
         if blend {
             let a = d.colorAttachments[0]!; a.isBlendingEnabled = true
@@ -269,6 +356,26 @@ final class DriveRenderer {
         enc.setRenderPipelineState(p); enc.setDepthStencilState(depthTest); enc.setCullMode(.none)
         enc.setFragmentBytes(&u, length: MemoryLayout<SkyU>.stride, index: 1); enc.setFragmentTexture(sky, index: 0); enc.setFragmentSamplerState(sampler, index: 0)
         enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+    }
+
+    struct BI { var pos: SIMD4<Float>; var rot: SIMD4<Float>; var look: SIMD4<Float> }
+    struct BU { var vp: simd_float4x4; var eye: SIMD4<Float>; var sun: SIMD4<Float>; var sunIrr: SIMD4<Float>; var sky: SIMD4<Float> }
+    func encodeBirds(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, birds: [BI], sunTravels: SIMD3<Float>, sunIrradiance: SIMD3<Float>, sky: SIMD3<Float>, exposure: Float, format: MTLPixelFormat) {
+        guard !birds.isEmpty, let p = try? pipe("bird", format) else { return }
+        var u = BU(vp: vp, eye: SIMD4(eye, 1), sun: SIMD4(sunTravels, exposure), sunIrr: SIMD4(sunIrradiance, 1), sky: SIMD4(sky, 1)); var list = Array(birds.prefix(80))
+        enc.setRenderPipelineState(p); enc.setDepthStencilState(depthOn); enc.setCullMode(.none)
+        enc.setVertexBytes(&u, length: MemoryLayout<BU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<BU>.stride, index: 1)
+        enc.setVertexBytes(&list, length: MemoryLayout<BI>.stride * list.count, index: 2)
+        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 42, instanceCount: list.count)
+    }
+
+    /// The lamps' halos (after the car; they add light, so their order does not matter).
+    func encodeGlows(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, model: simd_float4x4, eye: SIMD3<Float>, format: MTLPixelFormat) {
+        guard hasCar, !glows.isEmpty, let p = try? pipe("glow", format, additive: true) else { return }
+        var u = GU(vp: vp, model: model, eye: SIMD4(eye, 1), params: SIMD4(brakeGlow, 1, 0, 0)); var list = Array(glows.prefix(16))
+        enc.setRenderPipelineState(p); enc.setDepthStencilState(depthTest); enc.setCullMode(.none)
+        enc.setVertexBytes(&u, length: MemoryLayout<GU>.stride, index: 1); enc.setVertexBytes(&list, length: MemoryLayout<GI>.stride * list.count, index: 2)
+        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: list.count)
     }
 
     /// The car's soft shadow on the road, then the car.
@@ -313,7 +420,7 @@ final class DriveRenderer {
 
 /// Driving: the car on the level's route, the chase camera with free look, the input.
 final class DriveMode {
-    let route: DriveRoute; let car = DriveCar(); let renderer: DriveRenderer; let auto: Bool
+    let route: DriveRoute; let car = DriveCar(); let renderer: DriveRenderer; let auto: Bool; let birds: DriveBirds
     var steerIn: Float = 0, gas = false, brakePedal = false, leftHeld = false, rightHeld = false
     private var arrow: Float = 0                                  // the arrows' steering, eased in like a wheel turned by hand
     /// Self-driving test: what each part of the picture costs the GPU (a different part left out every 8 s; probeSummary holds the means).
@@ -332,6 +439,7 @@ final class DriveMode {
 
     init(folder: URL, device: MTLDevice, auto: Bool) throws {
         route = try DriveRoute(url: folder.appendingPathComponent("openworld-poses.json")); renderer = try DriveRenderer(device: device, folder: folder); self.auto = auto
+        birds = DriveBirds(route: route)
         reset(at: 8)
     }
 
@@ -411,6 +519,8 @@ final class DriveMode {
         heaveV += (-140 * heave - 13 * heaveV - max(-3, min(3, bump)) * 4) * dt; heave = max(-0.05, min(0.05, heave + heaveV * dt))
         car.roll = bodyRoll
         renderer.brakeGlow += ((car.brake > 0.05 && car.u > 0.5 ? 1 : 0) - renderer.brakeGlow) * min(1, dt * 18)
+        birds.step(dt: dt, route: route, car: SIMD3(car.pos.x, car.pos.y, car.z), index: routeIndex) { [weak self] x, y, z in
+            guard let self = self, let s = surface else { return nil }; return self.ground(s, x, y, z + 3) }
         // the chase camera: hung on a spring behind the car, led by where the car is going; swipes swing it round the car
         let sp = simd_length(SIMD2(car.u, car.v)); var hd = car.yaw
         if sp > 4 { var dv = atan2(car.v, car.u); dv = atan2(sin(dv), cos(dv)); hd = car.yaw + dv * 0.5 }
@@ -453,4 +563,79 @@ final class DriveMode {
         return simd_float4x4(columns: (SIMD4<Float>(r.columns.0 * k, 0), SIMD4<Float>(r.columns.1 * k, 0), SIMD4<Float>(r.columns.2 * k, 0), SIMD4<Float>(p, 1)))
     }
     var groundPoint: SIMD3<Float> { SIMD3(car.pos.x, car.pos.y, car.z) * inchesPerMetre }
+}
+
+
+/// Life on the coast: gulls wheeling in small groups over the sea side, flapping and gliding; crows on the verge ahead of the car
+/// that hop about and take off, away from the road, as it comes near. Positions in metres; drawn by DriveRenderer.encodeBirds.
+final class DriveBirds {
+    struct Gull { var c: SIMD3<Float>; var r: Float; var w: Float; var th: Float; var ph: Float; var s: Float }
+    struct Crow { var p = SIMD3<Float>(0, 0, 0); var v = SIMD3<Float>(0, 0, 0); var yaw: Float = 0; var flying = false; var t: Float = 0; var hopT: Float = 1; var hop: Float = 0; var s: Float = 0.68; var ready = false }
+    private var gulls: [Gull] = []; private var crows: [Crow] = []; private var seed: UInt32 = 12345; private var t: Float = 0
+    private func rnd() -> Float { seed = seed &* 1_664_525 &+ 1_013_904_223; return Float(seed >> 8) / Float(1 << 24) }
+    init(route: DriveRoute) {
+        let n = route.points.count; guard n > 10 else { return }
+        for f in 0..<7 {                                            // groups along the stretch, most of them on the sea side (left)
+            let i = min(n - 2, Int(rnd() * Float(n - 2))); let d = simd_normalize(SIMD2(route.points[i + 1].x - route.points[i].x, route.points[i + 1].y - route.points[i].y) + 1e-6)
+            let side: Float = f < 5 ? 1 : -1; let off = 50 + rnd() * 170; let l = SIMD2(-d.y, d.x) * side * off
+            let base = SIMD3(route.points[i].x + l.x, route.points[i].y + l.y, route.points[i].z + 12 + rnd() * 36)
+            let dir: Float = rnd() < 0.5 ? 1 : -1
+            for _ in 0..<(4 + Int(rnd() * 6)) {
+                let r = 22 + rnd() * 50, sp = 8 + rnd() * 4
+                gulls.append(Gull(c: base + SIMD3((rnd() - 0.5) * 30, (rnd() - 0.5) * 30, (rnd() - 0.5) * 10), r: r, w: dir * sp / r, th: rnd() * 6.283, ph: rnd(), s: 0.9 + rnd() * 0.25))
+            }
+        }
+        crows = Array(repeating: Crow(), count: 9)
+    }
+    /// One frame. `car`: the car (metres); `index`: its place on the route; `ground`: the level's height under a point, if known.
+    func step(dt: Float, route: DriveRoute, car: SIMD3<Float>, index: Int, ground: (Float, Float, Float) -> Float?) {
+        t += dt; let n = route.points.count; guard n > 10 else { return }
+        for k in gulls.indices { gulls[k].th += gulls[k].w * dt }
+        for k in crows.indices {
+            var c = crows[k]
+            if !c.ready || (!c.flying && simd_dot(SIMD2(c.p.x - car.x, c.p.y - car.y), SIMD2(cos(route.yaws[min(n - 1, index)]), sin(route.yaws[min(n - 1, index)]))) < -40) || (c.flying && c.t > 9) {
+                // a new crow somewhere 150 to 400 m ahead, on one of the verges (the route is the right-hand lane; the road's centre is 1.8 m left of it)
+                let i = min(n - 2, index + 120 + Int(rnd() * 200)); let q = route.points[i]; let y = route.yaws[i]
+                let l = SIMD2<Float>(-sin(y), cos(y)); let lat: Float = rnd() < 0.5 ? -(3.1 + rnd() * 1.6) : (6.7 + rnd() * 1.8)
+                let x = q.x + l.x * lat + (rnd() - 0.5) * 3, yy = q.y + l.y * lat + (rnd() - 0.5) * 3
+                guard let gz = ground(x, yy, q.z) else { c.ready = false; crows[k] = c; continue }
+                c = Crow(p: SIMD3(x, yy, gz), v: .zero, yaw: rnd() * 6.283, flying: false, t: 0, hopT: rnd() * 2, hop: 0, s: 0.62 + rnd() * 0.12, ready: true)
+            }
+            c.t += dt
+            if !c.flying {
+                c.hopT -= dt
+                if c.hopT < 0 { c.hopT = 0.5 + rnd() * 2.2; c.hop = 0.28; c.yaw += (rnd() - 0.5) * 1.6 }
+                if c.hop > 0 { c.hop -= dt; c.p.x += cos(c.yaw) * 0.6 * dt; c.p.y += sin(c.yaw) * 0.6 * dt }
+                let d = simd_length(SIMD2(c.p.x - car.x, c.p.y - car.y))
+                if d < 24 + rnd() * 6 {                                  // the car is close: up and away from the road
+                    let y = route.yaws[min(n - 1, index)]; let l = SIMD2<Float>(-sin(y), cos(y))
+                    let away: Float = simd_dot(SIMD2(c.p.x - car.x, c.p.y - car.y), l) >= 0 ? 1 : -1
+                    c.flying = true; c.t = 0; c.v = SIMD3(l.x * away * 7 + cos(y) * (2 + rnd() * 3), l.y * away * 7 + sin(y) * (2 + rnd() * 3), 3.2 + rnd())
+                }
+            } else {
+                c.v.z += (0.8 - c.v.z) * min(1, dt * 0.6); c.p += c.v * dt; c.yaw = atan2(c.v.y, c.v.x)
+            }
+            crows[k] = c
+        }
+    }
+    var instances: [DriveRenderer.BI] {
+        var out: [DriveRenderer.BI] = []; let k = inchesPerMetre; out.reserveCapacity(gulls.count + crows.count)
+        for g in gulls {
+            let p = g.c + SIMD3(g.r * cos(g.th), g.r * sin(g.th), 1.5 * sin(t * 0.4 + g.ph * 6))
+            let sp = abs(g.w) * g.r; let bank = atan(sp * sp / (g.r * 9.81)) * (g.w > 0 ? -1 : 1)
+            let cyc = (t * 0.16 + g.ph).truncatingRemainder(dividingBy: 1); let flapping: Float = cyc < 0.35 ? 1 : 0
+            let flap = flapping * sin(t * 2 * .pi * 3.1 + g.ph * 20) * 0.55 + (1 - flapping) * (0.1 + 0.04 * sin(t * 0.9 + g.ph * 9))
+            out.append(.init(pos: SIMD4(p * k, g.s), rot: SIMD4(g.th + (g.w > 0 ? .pi / 2 : -.pi / 2), bank, 0.04, flap), look: SIMD4(0, 0, flapping > 0 ? 0.6 : -0.5, 0)))
+        }
+        for c in crows where c.ready {
+            if c.flying {
+                let flap = sin(c.t * 2 * .pi * 6.5) * 0.75; let climb = atan2(c.v.z, max(1, simd_length(SIMD2(c.v.x, c.v.y))))
+                out.append(.init(pos: SIMD4(c.p * k, c.s), rot: SIMD4(c.yaw, 0, climb, flap), look: SIMD4(1, max(0, 1 - c.t * 4), 0.5, 0)))
+            } else {
+                let lift: Float = c.hop > 0 ? sin(min(1, (0.28 - c.hop) / 0.28) * .pi) * 0.09 : 0
+                out.append(.init(pos: SIMD4((c.p + SIMD3(0, 0, 0.13 * c.s + lift)) * k, c.s), rot: SIMD4(c.yaw, 0, 0.35, 0.15), look: SIMD4(1, 1, 0, 0)))
+            }
+        }
+        return out
+    }
 }
