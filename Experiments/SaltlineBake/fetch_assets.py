@@ -1,0 +1,44 @@
+# SALTLINE bake, step 2: download the scanned materials, models and sky from Poly Haven (CC0) into ASSETS_DIR.
+# python3 fetch_assets.py ASSETS_DIR
+import json, os, sys, urllib.request
+
+out = sys.argv[1]
+TEX = ['asphalt_02', 'damp_beach_sand', 'coast_sand_rocks_02', 'forest_ground_04', 'brown_mud_02', 'gravel_road', 'coast_land_rocks_01']
+MOD = ['grass_medium_02', 'shrub_02', 'shrub_03', 'shrub_04', 'wild_rooibos_bush', 'fern_02', 'rock_07', 'boulder_01', 'coast_rocks_01', 'coast_rocks_02', 'island_tree_02']
+HDR = 'kloppenheim_06_puresky'
+UA = {'User-Agent': 'saltline-bake/1.0'}
+
+
+def get(url, path):
+    if os.path.exists(path) and os.path.getsize(path) > 0:
+        return
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    req = urllib.request.Request(url, headers=UA)
+    with urllib.request.urlopen(req, timeout=300) as r, open(path + '.part', 'wb') as f:
+        while True:
+            b = r.read(1 << 20)
+            if not b:
+                break
+            f.write(b)
+    os.replace(path + '.part', path)
+
+
+def files(asset):
+    req = urllib.request.Request('https://api.polyhaven.com/files/' + asset, headers=UA)
+    return json.load(urllib.request.urlopen(req, timeout=60))
+
+
+for t in TEX:
+    f = files(t)
+    for key, name in (('Diffuse', 'diff'), ('nor_gl', 'nor'), ('Rough', 'rough')):
+        e = f[key]['2k']['jpg']
+        get(e['url'], os.path.join(out, 'tex', f'{t}_{name}.jpg'))
+for m in MOD:
+    g = files(m)['gltf']['2k']['gltf']
+    d = os.path.join(out, 'models', m)
+    get(g['url'], os.path.join(d, m + '.gltf'))
+    for rel, inc in g.get('include', {}).items():
+        get(inc['url'], os.path.join(d, rel))
+e = files(HDR)['hdri']['4k']['hdr']
+get(e['url'], os.path.join(out, 'sky.hdr'))
+print('assets ready in', out)

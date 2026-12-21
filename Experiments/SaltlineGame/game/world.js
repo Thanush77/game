@@ -37,8 +37,16 @@ export function noise(x, y, scale, seed, oct = 6) {
   return s / tot;
 }
 
+// the coast road hugs the sea: along it the shoreline comes in to about 45 m left of the road
+function coastRoadX(y) {
+  const P = CTRL.coast; if (y <= P[0][1]) return P[0][0];
+  for (let i = 1; i < P.length; i++) if (y <= P[i][1]) { const t = (y - P[i - 1][1]) / (P[i][1] - P[i - 1][1]); return P[i - 1][0] + (P[i][0] - P[i - 1][0]) * t; }
+  return P.at(-1)[0];
+}
 export function coastDist(x, y) {
-  const xw = -95 + 45 * Math.sin(y / 640) + 25 * Math.sin(y / 230 + 1.3);
+  let xw = -95 + 45 * Math.sin(y / 640) + 25 * Math.sin(y / 230 + 1.3);
+  const hug = sst(-1900, -1600, y) * (1 - sst(4350, 4750, y));
+  if (hug > 0) xw = Math.max(xw, xw + (coastRoadX(y) - 46 - 6 * Math.sin(y / 97) - xw) * hug);
   const yn = 7930 + 110 * Math.sin(x / 520) + 50 * Math.sin(x / 170);
   return Math.min(x - xw, yn - y);
 }
@@ -51,6 +59,8 @@ export function natural(x, y) {
   const high = 14 + 14 * sst(40, 400, dc) + 10 * noise(x, y, 900, 4, 3) + Math.max(hills, 0) * inland;
   const low = 4 + dc * 0.085 + 3 * noise(x, y, 300, 6, 3);
   let n = low + (high - low) * sst(140, 560, dc) + 1.6 * noise(x, y, 45, 5, 3);
+  // along the coast road the land climbs steeply inland: a wooded hillside above the road
+  n += (70 + 50 * noise(x, y, 800, 11, 3)) * sst(70, 300, dc) * sst(-1900, -1500, y) * (1 - sst(4300, 4800, y));
   const cliff = sst(-5, 16, dc);
   return n * cliff + (1 - cliff) * (dc * 0.5);
 }
@@ -158,7 +168,8 @@ export function ground(grids, x, y) {
 export function townMask(x, y) { return Math.exp(-(((x - 3300) / 300) ** 2 + ((y - 6050) / 700) ** 2)); }
 export function forestCover(x, y, h, d) {
   const dc = coastDist(x, y);
-  const f = sst(330, 450, dc) * (1 - sst(0.25, 0.4, townMask(x, y))) * sst(-0.32, -0.18, noise(x, y, 700, 9, 3)) * sst(30, 40, h) * sst(8, 14, d);
+  const hill = sst(-1900, -1500, y) * (1 - sst(4300, 4800, y));
+  const f = Math.max(sst(330, 450, dc), sst(95, 170, dc) * hill) * (1 - sst(0.25, 0.4, townMask(x, y))) * sst(-0.32, -0.18, noise(x, y, 700, 9, 3)) * sst(30, 40, h) * sst(8, 14, d);
   return f;
 }
 

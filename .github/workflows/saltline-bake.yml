@@ -1,0 +1,70 @@
+# SALTLINE: path-traced light bake of one stretch of the course, on a free CPU runner (no GPU).
+# Runs when Experiments/SaltlineBake changes on this branch, or by hand (Actions > SALTLINE bake > Run workflow).
+# Writes the preview, timings and small lightmap previews back to Experiments/SaltlineBake/results/;
+# the full-size lightmaps are kept for 3 days as the run's artifact.
+name: SALTLINE bake
+on:
+  push:
+    branches: [saltline-bake]
+    paths: ['Experiments/SaltlineBake/**', '.github/workflows/saltline-bake.yml']
+  workflow_dispatch:
+    inputs:
+      s0: { description: 'section start (m)', default: '5400' }
+      s1: { description: 'section end (m)', default: '5600' }
+      samples: { description: 'path-tracing samples', default: '128' }
+      lightmap: { description: 'terrain lightmap size (px)', default: '2048' }
+permissions:
+  contents: write
+concurrency: { group: saltline-bake, cancel-in-progress: false }
+jobs:
+  bake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      S0: ${{ inputs.s0 || '5400' }}
+      S1: ${{ inputs.s1 || '5600' }}
+      SAMPLES: ${{ inputs.samples || '128' }}
+      LMPX: ${{ inputs.lightmap || '2048' }}
+      BLENDER: blender-4.2.3-linux-x64
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Experiments/SaltlineGame/game
+            Experiments/SaltlineBake
+            .github
+      - name: Blender (cached)
+        uses: actions/cache@v4
+        with: { path: '~/blender', key: '${{ env.BLENDER }}' }
+      - name: Scans (cached)
+        uses: actions/cache@v4
+        with: { path: '~/assets', key: 'polyhaven-v1-${{ hashFiles(''Experiments/SaltlineBake/fetch_assets.py'') }}' }
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxkbcommon0 libsm6 libxrender1 libgl1 libegl1 >/dev/null
+          if [ ! -x ~/blender/blender ]; then
+            curl -sSL "https://download.blender.org/release/Blender4.2/${BLENDER}.tar.xz" | tar xJ -C ~ && mv ~/${BLENDER} ~/blender
+          fi
+          ~/blender/blender --version | head -1
+          nproc; free -g | head -2
+      - name: Export the stretch
+        run: node Experiments/SaltlineBake/export_section.mjs $S0 $S1 ~/section
+      - name: Download scans
+        run: python3 Experiments/SaltlineBake/fetch_assets.py ~/assets
+      - name: Path-trace and bake (CPU)
+        run: |
+          set -o pipefail
+          ~/blender/blender -b --python Experiments/SaltlineBake/bake.py -- ~/section ~/assets ~/out $SAMPLES $LMPX 2>&1 | tee ~/bake.log | grep -E 'STEP|DONE|Error|Traceback|Fra:' | tail -n 80
+      - name: Keep full lightmaps
+        if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: 'saltline-bake-${{ env.S0 }}-${{ env.S1 }}', path: '~/out', retention-days: 3 }
+      - name: Save preview and timings to the branch
+        if: always()
+        run: |
+          D=Experiments/SaltlineBake/results/s${S0}-${S1}-run${GITHUB_RUN_NUMBER}
+          mkdir -p $D
+          cp ~/out/preview.jpg ~/out/timing.json ~/out/*_preview.png $D/ 2>/dev/null || true
+          tail -n 120 ~/bake.log > $D/bake-log-tail.txt 2>/dev/null || true
+          git config user.name "saltline-bake"; git config user.email "saltline-bake@users.noreply.github.com"
+          git add $D && git commit -m "SALTLINE bake results ${S0}-${S1} (run ${GITHUB_RUN_NUMBER})" && git push || echo "nothing to push"

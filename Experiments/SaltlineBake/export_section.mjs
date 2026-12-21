@@ -1,0 +1,79 @@
+// SALTLINE bake, step 1: export one stretch of the course as plain geometry for the path tracer.
+// node export_section.mjs S0 S1 OUT_DIR
+// Uses the game's own world (Experiments/SaltlineGame/game/world.js), so the baked world lines up with what HALLOW drives on.
+// Map axes: x east, y north, z up (metres). Blender uses the same axes.
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+const here = path.dirname(fileURLToPath(import.meta.url));
+const W = await import(path.join(here, '../SaltlineGame/game/world.js'));
+
+const [s0a, s1a, out] = process.argv.slice(2);
+const S0 = +s0a, S1 = +s1a, MARGIN = 80, HALF = 150, STEP = 1.0;
+fs.mkdirSync(out, { recursive: true });
+const road = W.buildRoad(), grids = W.buildGrids(road);
+const a = Math.max(0, S0 - MARGIN), b = Math.min(road.n - 1, S1 + MARGIN);
+
+// ---- terrain: a grid over the box around this stretch, road corridor included
+let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+for (let i = a; i <= b; i++) { x0 = Math.min(x0, road.x[i]); x1 = Math.max(x1, road.x[i]); y0 = Math.min(y0, road.y[i]); y1 = Math.max(y1, road.y[i]); }
+x0 = Math.floor(x0 - HALF); x1 = Math.ceil(x1 + HALF); y0 = Math.floor(y0 - HALF); y1 = Math.ceil(y1 + HALF);
+const nx = Math.round((x1 - x0) / STEP) + 1, ny = Math.round((y1 - y0) / STEP) + 1;
+let obj = ['o terrain'];
+for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = x0 + i * STEP, y = y0 + j * STEP; obj.push(`v ${x.toFixed(2)} ${y.toFixed(2)} ${W.ground(grids, x, y).toFixed(3)}`); }
+for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) obj.push(`vt ${(i / (nx - 1)).toFixed(5)} ${(j / (ny - 1)).toFixed(5)}`);
+for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+  const p = j * nx + i + 1, q = p + 1, r = p + nx, t = r + 1;
+  obj.push(`f ${p}/${p} ${q}/${q} ${t}/${t}`, `f ${p}/${p} ${t}/${t} ${r}/${r}`);
+}
+fs.writeFileSync(path.join(out, 'terrain.obj'), obj.join('\n'));
+
+// ---- road: asphalt to 4.0 m each side, gravel shoulder to 5.3 m; uv u = metres across, v = metres along
+obj = ['o road']; const prof = [-5.3, -4.0, -3.6, 0, 3.6, 4.0, 5.3]; let nv = 0;
+for (let i = a; i <= b; i++) {
+  const lx = -road.ty[i], ly = road.tx[i];   // left of travel
+  for (const o of prof) { obj.push(`v ${(road.x[i] + lx * o).toFixed(3)} ${(road.y[i] + ly * o).toFixed(3)} ${(road.z[i] - (Math.abs(o) > 4.05 ? 0.06 : 0)).toFixed(3)}`); obj.push(`vt ${o.toFixed(2)} ${i.toFixed(1)}`); nv++; }
+}
+const P = prof.length;
+for (let k = 0; k < b - a; k++) for (let c = 0; c < P - 1; c++) {
+  const p = k * P + c + 1, q = p + 1, r = p + P, t = r + 1;
+  obj.push(`f ${p}/${p} ${t}/${t} ${q}/${q}`, `f ${p}/${p} ${r}/${r} ${t}/${t}`);
+}
+fs.writeFileSync(path.join(out, 'road.obj'), obj.join('\n'));
+
+// ---- guardrails (coast road, both sides): a W-beam strip and a post every 4 m
+obj = ['o rail']; let vi = 0;
+const beam = [[0, 0.52], [0.06, 0.6], [0.02, 0.68], [0.06, 0.76], [0, 0.84]];
+for (const side of [1, -1]) {
+  const start = vi;
+  for (let i = a; i <= b; i++) {
+    const lx = -road.ty[i] * side, ly = road.tx[i] * side;
+    for (const [o, h] of beam) { obj.push(`v ${(road.x[i] + lx * (5.5 + o)).toFixed(3)} ${(road.y[i] + ly * (5.5 + o)).toFixed(3)} ${(road.z[i] - 0.1 + h).toFixed(3)}`); vi++; }
+  }
+  const B = beam.length;
+  for (let k = 0; k < b - a; k++) for (let c = 0; c < B - 1; c++) { const p = start + k * B + c + 1, q = p + 1, r = p + B, t = r + 1; obj.push(`f ${p} ${r} ${q}`, `f ${q} ${r} ${t}`); }
+}
+fs.writeFileSync(path.join(out, 'rail.obj'), obj.join('\n'));
+const posts = [];
+for (const side of [1, -1]) for (let i = a; i <= b; i += 4) { const lx = -road.ty[i] * side, ly = road.tx[i] * side; posts.push([road.x[i] + lx * 5.62, road.y[i] + ly * 5.62, road.z[i] - 0.1, Math.atan2(road.ty[i], road.tx[i])]); }
+
+// ---- scatter: scanned plants and rocks, the same rules as the game, denser
+let seed = 9001; const rng = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+const items = [];
+const add = (m, x, y, s) => items.push({ m, x: +x.toFixed(2), y: +y.toFixed(2), z: +(W.ground(grids, x, y) - 0.05 * s).toFixed(3), s: +s.toFixed(3), r: +(rng() * 6.283).toFixed(3) });
+for (let i = a; i <= b; i++) for (const side of [1, -1]) {
+  const lx = -road.ty[i] * side, ly = road.tx[i] * side;
+  const at = (o) => [road.x[i] + lx * o + (rng() - 0.5), road.y[i] + ly * o + (rng() - 0.5)];
+  for (let k = 0; k < 3; k++) { const [x, y] = at(6.6 + rng() ** 1.5 * 40); if (W.coastDist(x, y) > 4 && rng() < 0.7) add('grass_medium_02', x, y, 1.3 + rng() * 1.4); }
+  if (rng() < 0.45) { const [x, y] = at(8 + rng() * 45); if (W.coastDist(x, y) > 5) add(['shrub_02', 'shrub_03', 'shrub_04', 'wild_rooibos_bush', 'fern_02'][Math.floor(rng() * 5)], x, y, 1.1 + rng() * 1.3); }
+  if (rng() < 0.08) { const [x, y] = at(6.5 + rng() * 15); add(rng() < 0.7 ? 'rock_07' : 'boulder_01', x, y, 0.3 + rng() ** 2 * 1.2); }
+  if (rng() < 0.12) { for (let o = 10; o < 110; o += 3) { const [x, y] = at(o); const dc = W.coastDist(x, y); if (dc < 9 && dc > -14) { add(rng() < 0.5 ? 'coast_rocks_01' : 'coast_rocks_02', x, y, 0.6 + rng() * 0.9); break; } } }
+  if (rng() < 0.02) { const [x, y] = at(25 + rng() * 80); if (W.coastDist(x, y) > 40) add('island_tree_02', x, y, 0.8 + rng() * 0.5); }
+}
+// camera: the chase view at the start of this stretch, right-hand lane, looking down the road
+const ci = S0 + 20, ti = S0 + 90, lane = -1.8;
+const cam = { pos: [road.x[ci] - road.ty[ci] * lane, road.y[ci] + road.tx[ci] * lane, road.z[ci] + 1.75], look: [road.x[ti] - road.ty[ti] * lane, road.y[ti] + road.tx[ti] * lane, road.z[ti] + 0.6] };
+fs.writeFileSync(path.join(out, 'section.json'), JSON.stringify({ S0, S1, box: [x0, y0, x1, y1], grid: [nx, ny], posts, items, cam,
+  sun: { elev: 3.0, azim: 338 } }));
+const counts = {}; for (const it of items) counts[it.m] = (counts[it.m] || 0) + 1;
+console.log('section', S0, S1, 'terrain', nx, 'x', ny, 'scatter', JSON.stringify(counts));
