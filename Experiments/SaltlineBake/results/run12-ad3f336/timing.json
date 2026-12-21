@@ -1,0 +1,24 @@
+{
+ "p10_ground": 0.7,
+ "p15_ocean": 0.0,
+ "geometry": 0.0,
+ "p20_road": 0.0,
+ "p30_scatter": 21.8,
+ "scatter": 0.0,
+ "p35_palms": 0.0,
+ "car": 0.9,
+ "p40_car": 0.0,
+ "p50_sky": 1.7,
+ "sun_px": [
+  2480,
+  1046,
+  4096,
+  2048
+ ],
+ "sky": 0.1,
+ "p55_far": 0.0,
+ "grade": 0.0,
+ "p60_grade": 0.0,
+ "preview_render": 2261.3,
+ "hero": true
+}
