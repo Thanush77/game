@@ -343,8 +343,10 @@ final class SurfaceWorld {
             pb.withUnsafeBytes { raw in
                 for k in 0..<count {
                     func f(_ j: Int) -> Float { Float(raw.loadUnaligned(fromByteOffset: (k * 22 + j) * 2, as: Float16.self)) }
-                    places.append(SIMD4(f(0), f(1), f(2), f(3)))
-                    var s = SIMD3<Float>(0, 0, 0); for dir in 0..<6 { s += SIMD3(f(4 + 3 * dir), f(5 + 3 * dir), f(6 + 3 * dir)) }; glow.append(simd_dot(s / 6, SIMD3(0.2126, 0.7152, 0.0722)))
+                    // float16 places: a level larger than 65504 inches (1.66 km) from its origin cannot store them (SALTLINE); such probes are skipped
+                    let place = SIMD4(f(0), f(1), f(2), f(3)); guard place.x.isFinite, place.y.isFinite, place.z.isFinite, place.w.isFinite else { continue }
+                    places.append(place)
+                    var s = SIMD3<Float>(0, 0, 0); for dir in 0..<6 { s += SIMD3(f(4 + 3 * dir), f(5 + 3 * dir), f(6 + 3 * dir)) }; let lum = simd_dot(s / 6, SIMD3<Float>(0.2126, 0.7152, 0.0722)); glow.append(lum.isFinite ? lum : 0)
                 }
             }
         }

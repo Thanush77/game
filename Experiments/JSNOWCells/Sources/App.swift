@@ -461,7 +461,9 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             if let i = args.firstIndex(of: "-minutes"), i + 1 < args.count, let m = Double(args[i + 1]) { sustainedMinutes = m }
             benchmarking = true; queue = args.contains("-prepare-only") ? [] : available; hud = "benchmark starting"
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in self?.beginPack() }       // let the app finish launching first
-        } else if args.contains("-drive") { if load(first) { startDrive() } }
+        } else if args.contains("-drive") {      // after launch has finished: the level's first tiles are waited for, and iOS stops an app that hangs while launching
+            if load(first) { DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in self?.startDrive() } }
+        }
         else if load(first) { hud = "scene \(packName)"; startGame() }
     }
 
@@ -818,9 +820,9 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             let d = try DriveMode(folder: folder, device: device, auto: LaunchArgs.all.contains("-autodrive"))
             drive = d; driving = true; ViewCamera.farPlane = 400_000; renderer.lookahead = 4
             surface.skyTexture = d.renderer.sky; surface.skyMap = SIMD4(d.renderer.skyMap.x, d.renderer.skyMap.y, d.renderer.skyMap.z, 1); surface.wetness = 0.85
-            surface.reach = 700 * 39.37                 // the whole stretch ahead: past the level there is only the backdrop
             var cam = camera; d.advance(dt: 0.001, surface: nil, camera: &cam, pad: nil); camera = cam
-            surface.loadAll(around: camera.eye, timeout: 20)
+            surface.reach = 120 * 39.37; surface.loadAll(around: camera.eye, timeout: 6)      // just around the start: the rest streams in while driving
+            surface.reach = 700 * 39.37                 // the whole stretch ahead: past the level there is only the backdrop
             for k in ["drive-status.json", "error.txt"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(k)) }
             if let old = try? FileManager.default.contentsOfDirectory(atPath: documents.path) { for f in old where f.hasPrefix("drive-shot-") { try? FileManager.default.removeItem(at: documents.appendingPathComponent(f)) } }
             hud = "SALTLINE"
@@ -1102,7 +1104,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                 dr.encodeSky(enc, vp: vp, eye: eye, format: format)
                 dr.encodeCar(enc, vp: vp, model: model, eye: eye, ground: ground, yaw: yaw, sunTravels: sunT, sunIrradiance: sunI, sunReach: reach, sky: skyR, exposure: ex, fog: SIMD4(0, 0, 0, 0), format: format)
             }
-            let kmh = Int(d.car.speedKmh.rounded())
+            let kmh = d.car.speedKmh.isFinite ? Int(d.car.speedKmh.rounded()) : -1
             if kmh != lastSpeedShown, frame % 4 == 0 { lastSpeedShown = kmh; let g = d.car.gear; let gs: String = g < 0 ? "R" : (g == 0 ? "N" : String(g)); speedText = "\(kmh) km/h   \(gs)" }
         }
         if let pg = proving, let ar = actors {
@@ -1230,12 +1232,13 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                 line += String(format: "\ntiles %lld   triangles %lld   car %lld triangles   speed %.0f km/h", Int64(sf?.lastTiles ?? 0), Int64(sf?.lastTriangles ?? 0), Int64(d.renderer.carTriangles), d.car.speedKmh)
                 if now - lastDriveStatus > 2 {
                     lastDriveStatus = now
-                    let st: [String: Any] = ["t": now - d.lapStart, "framesPerSecond": fps, "gpuMs": ms, "gpuBusyPercent": ms * fps / 10, "drawable": [lastSize.0, lastSize.1], "screen": [Int(native.width), Int(native.height)],
-                                             "heat": ProcessInfo.processInfo.thermalState.rawValue, "speedKmh": d.car.speedKmh, "routeIndex": d.routeIndex, "routePoints": d.route.points.count,
+                    func fin(_ x: Double) -> Double { x.isFinite ? x : -1 }
+                    let st: [String: Any] = ["t": now - d.lapStart, "framesPerSecond": fin(fps), "gpuMs": fin(ms), "gpuBusyPercent": fin(ms * fps / 10), "drawable": [lastSize.0, lastSize.1], "screen": [Int(native.width), Int(native.height)],
+                                             "heat": ProcessInfo.processInfo.thermalState.rawValue, "speedKmh": fin(Double(d.car.speedKmh)), "routeIndex": d.routeIndex, "routePoints": d.route.points.count,
                                              "tilesLoaded": sf?.loadedTileCount ?? 0, "tilesDrawn": sf?.lastTiles ?? 0, "trianglesDrawn": sf?.lastTriangles ?? 0, "carTriangles": d.renderer.carTriangles,
                                              "backdrop": d.renderer.sky != nil, "car": d.renderer.hasCar, "metalfx": upscaler?.active ?? false, "assetErrors": sf?.assetLoadErrors ?? 0, "memoryMB": appMemoryMB(), "auto": d.auto,
                                              "battery": UIDevice.current.batteryLevel, "lowPower": ProcessInfo.processInfo.isLowPowerModeEnabled]
-                    if let data = try? JSONSerialization.data(withJSONObject: st, options: [.prettyPrinted, .sortedKeys]) { try? data.write(to: documents.appendingPathComponent("drive-status.json")) }
+                    if JSONSerialization.isValidJSONObject(st), let data = try? JSONSerialization.data(withJSONObject: st, options: [.prettyPrinted, .sortedKeys]) { try? data.write(to: documents.appendingPathComponent("drive-status.json")) }
                     NSLog("CELLS DRIVE fps=%.1f gpuMs=%.2f busy=%.1f%% heat=%lld tiles=%lld tris=%lld speed=%.0f", fps, ms, ms * fps / 10, Int64(ProcessInfo.processInfo.thermalState.rawValue), Int64(sf?.lastTiles ?? 0), Int64(sf?.lastTriangles ?? 0), d.car.speedKmh)
                 }
             } else if benchThings > 0 { line += "\nstress test: \(thingRenderer?.lastDrawn ?? 0) animated objects, \(thingRenderer?.lastTriangles ?? 0) triangles" }

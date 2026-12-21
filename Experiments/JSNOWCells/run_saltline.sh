@@ -13,7 +13,7 @@ MODE=${1:-auto}
 DEVICE=00008150-0011394A0E61401C; BUNDLE=local.drive.uitests.xctrunner
 HERE=${0:A:h}; ROOT=${HERE:h:h}; STREAM=$ROOT/Reports/local/saltline-stream/saltline.stream
 OUT=$ROOT/Reports/local/saltline-phone/$(date +%Y%m%d-%H%M%S); mkdir -p $OUT; DD=${TMPDIR:-/tmp}/jsnow-cells-dd
-ARGS=(-drive -pack saltline-streamed -only -render-scale 0.5)
+ARGS=(-drive -pack saltline-streamed -only -render-scale 0.5 -link 400)
 echo "output: $OUT"
 if [[ $MODE != compile ]]; then
   xcrun devicectl list devices 2>/dev/null | grep "$DEVICE" | grep -q "available (paired)" || { echo "the iPhone is not connected and unlocked; nothing was done"; exit 1 }
@@ -52,9 +52,14 @@ if [[ $MODE == build ]]; then echo "INSTALLED OK"; cat $OUT/profile-expires.txt 
 echo "driving by itself for 75 s"
 xcrun devicectl device process launch --device $DEVICE --terminate-existing $BUNDLE -- $ARGS -autodrive > $OUT/launch-auto.log 2>&1
 sleep 75
-copyf() { xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/$1 --destination $OUT/$1 > /dev/null 2>&1 || true }
-for f in drive-status.json error.txt drive-shot-0.png drive-shot-1.png drive-shot-2.png drive-shot-3.png drive-shot-4.png drive-shot-5.png drive-shot-6.png; do copyf $f; done
-ls -la $OUT
+xcrun devicectl device info processes --device $DEVICE 2>&1 | grep -i -E "JSNOW|xctrunner" > $OUT/processes.txt || echo "the app is not running (crashed or closed)" >> $OUT/processes.txt
+xcrun devicectl device info files --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --subdirectory Documents > $OUT/documents.txt 2>&1 || true
+xcrun devicectl device info files --device $DEVICE --domain-type systemCrashLogs > $OUT/crashes.txt 2>&1 || true
+CRASH=$(grep -o -E 'JSNOWCells[^ ]*\.ips' $OUT/crashes.txt | sort | tail -1)
+if [[ -n $CRASH ]]; then xcrun devicectl device copy from --device $DEVICE --domain-type systemCrashLogs --source "$CRASH" --destination $OUT/crash.ips >> $OUT/copy.log 2>&1 || true; echo "crash report: $CRASH"; fi
+copyf() { xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/$1 --destination $OUT/$1 >> $OUT/copy.log 2>&1 || true }
+for f in drive-status.json error.txt status.json drive-shot-0.png drive-shot-1.png drive-shot-2.png drive-shot-3.png drive-shot-4.png drive-shot-5.png drive-shot-6.png; do copyf $f; done
+ls -la $OUT; echo "--- processes"; cat $OUT/processes.txt; echo "--- documents"; tail -30 $OUT/documents.txt
 [[ -f $OUT/drive-status.json ]] && cat $OUT/drive-status.json
 [[ -f $OUT/error.txt ]] && { echo "APP ERROR:"; cat $OUT/error.txt }
 xcrun devicectl device process launch --device $DEVICE --terminate-existing $BUNDLE -- $ARGS > $OUT/launch.log 2>&1 || true

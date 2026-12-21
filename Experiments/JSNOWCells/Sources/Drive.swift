@@ -334,6 +334,7 @@ final class DriveMode {
         if !started, abs(car.u) < 0.01 { started = th > 0 || auto }
         let n = 4; let h = dt / Float(n)
         for _ in 0..<n { car.step(h, throttleIn: th, brakeIn: br, steerIn: steer) }
+        if !(car.u.isFinite && car.v.isFinite && car.r.isFinite && car.pos.x.isFinite && car.pos.y.isFinite && car.yaw.isFinite) { let shots = shotCount; reset(at: routeIndex); shotCount = shots }
         // the road's edges: guard rails a little beyond the shoulders; the route's ends are closed
         routeIndex = route.nearest(car.pos, near: routeIndex)
         let c = route.points[routeIndex], ry = route.yaws[routeIndex]; let t = SIMD2(cos(ry), sin(ry)), nl = SIMD2(-t.y, t.x)
