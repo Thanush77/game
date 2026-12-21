@@ -53,7 +53,7 @@ jobs:
         if: always()
         run: |
           D=Experiments/SaltlineBake/results/all-run${GITHUB_RUN_NUMBER}/s${{ matrix.s0 }}
-          mkdir -p $D && cp ~/out/preview.jpg ~/out/timing.json $D/ 2>/dev/null || true
+          mkdir -p $D && cp ~/out/preview.jpg ~/out/timing.json ~/out/lightmap_game.hdr ~/out/lightmap_game.json $D/ 2>/dev/null || true
           git config user.name "saltline-bake"; git config user.email "saltline-bake@users.noreply.github.com"
           git add $D && git commit -qm "SALTLINE full bake: stretch ${{ matrix.s0 }} (run ${GITHUB_RUN_NUMBER})" || exit 0
           for t in 1 2 3 4 5; do git pull -q --rebase origin saltline-bake && git push -q && break; sleep $((RANDOM % 20 + 5)); done

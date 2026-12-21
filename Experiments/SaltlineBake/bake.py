@@ -353,17 +353,22 @@ mark('preview_render')
 scn.cycles.samples = max(32, SAMPLES // 2)
 scn.render.bake.use_pass_direct = True; scn.render.bake.use_pass_indirect = True; scn.render.bake.use_pass_color = False
 scn.render.bake.margin = 4
-for obj, px_w, px_h in ((terrain, LMPX, LMPX), (road, max(256, LMPX // 8), LMPX)):
-    im = bpy.data.images.new('lm_' + obj.name, px_w, px_h, float_buffer=True)
-    for mat in obj.data.materials:
-        n = mat.node_tree.nodes.new('ShaderNodeTexImage'); n.image = im; mat.node_tree.nodes.active = n
-    bpy.ops.object.select_all(action='DESELECT'); obj.select_set(True); bpy.context.view_layer.objects.active = obj
-    bpy.ops.object.bake(type='DIFFUSE')
-    im.filepath_raw = os.path.join(OUT, f'lightmap_{obj.name}.exr'); im.file_format = 'OPEN_EXR'; im.save()
-    # small preview for checking
-    pv = im.copy(); pv.scale(min(px_w, 1024), min(px_h, 1024) if px_h <= px_w else 1024)
-    pv.filepath_raw = os.path.join(OUT, f'lightmap_{obj.name}_preview.png'); pv.file_format = 'PNG'; pv.save()
-    mark('bake_' + obj.name)
+# the ground is baked with the road taken away, so the light under the road is the light on the road
+# (rails, palms and the car's surroundings still cast their shadows there); the game uses it for both
+road.hide_render = True
+im = bpy.data.images.new('lm_terrain', LMPX, LMPX, float_buffer=True)
+for mat in terrain.data.materials:
+    n = mat.node_tree.nodes.new('ShaderNodeTexImage'); n.image = im; mat.node_tree.nodes.active = n
+bpy.ops.object.select_all(action='DESELECT'); terrain.select_set(True); bpy.context.view_layer.objects.active = terrain
+bpy.ops.object.bake(type='DIFFUSE')
+road.hide_render = False
+im.filepath_raw = os.path.join(OUT, 'lightmap_terrain.exr'); im.file_format = 'OPEN_EXR'; im.save()
+# for the game: 1024 px Radiance HDR (three.js reads it with RGBELoader) and a PNG preview
+gm = im.copy(); gm.scale(1024, 1024)
+gm.filepath_raw = os.path.join(OUT, 'lightmap_game.hdr'); gm.file_format = 'HDR'; gm.save()
+pv = im.copy(); pv.scale(1024, 1024); pv.filepath_raw = os.path.join(OUT, 'lightmap_terrain_preview.png'); pv.file_format = 'PNG'; pv.save()
+json.dump({'box': S['box'], 'section': [S['S0'], S['S1']], 'uv': 'u=(x-x0)/(x1-x0), v=(y-y0)/(y1-y0), map metres'}, open(os.path.join(OUT, 'lightmap_game.json'), 'w'))
+mark('bake_terrain')
 
 T['samples'] = SAMPLES; T['lightmap_px'] = LMPX; T['section'] = [S['S0'], S['S1']]; T['scatter'] = len(S['items'])
 json.dump(T, open(os.path.join(OUT, 'timing.json'), 'w'), indent=1)
