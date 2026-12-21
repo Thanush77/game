@@ -19,7 +19,9 @@ if [[ $MODE == play ]]; then xcrun devicectl device process launch --device $DEV
 # The app's Data folder carries only SALTLINE; the earlier test data is kept beside it (moved once, never deleted)
 cd $HERE
 if [[ -d Data && ! -f Data/.saltline ]]; then mv Data Data-before-saltline-$(date +%Y%m%d-%H%M%S); fi
-rm -rf Data; mkdir -p Data/games; touch Data/.saltline
+rm -rf Data; mkdir -p Data/games Data/brutal.stream; touch Data/.saltline        # brutal.stream: the Xcode project copies that folder by name (left empty)
+KEEP=$(ls -d Data-before-saltline-* 2>/dev/null | head -1)
+if [[ -n $KEEP && -f $KEEP/TelegramConfig.plist ]]; then cp $KEEP/TelegramConfig.plist Data/; else print -r -- '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict/></plist>' > Data/TelegramConfig.plist; fi
 cp -R $STREAM Data/games/saltline.stream
 print -r -- "$ARGS" > Data/launch-args.txt
 python3 $HERE/assemble_sources.py
