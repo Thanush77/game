@@ -156,6 +156,75 @@ if os.environ.get('AREA') == '1':
             m = bpy.data.materials.new('steel'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.42, 0.44, 0.45, 1)
             o.data.materials.clear(); o.data.materials.append(m)
 
+    # ---------------------------------------------------------------- 3b. rocks as real scanned meshes (simplified), stones and pebbles on the shoulders
+    # A card cannot show a rock from the side or from the car's mirror; these get their real shape, their scanned colours and baked light.
+    rock_done = set()
+    try:
+        from mathutils.bvhtree import BVHTree
+        def proto_copy(model, target, name):
+            """One mesh object in model space: the model's meshes joined and simplified to about `target` triangles; kept out of the scene."""
+            parts_ = []
+            for o in protos[model].all_objects:
+                if o.type != 'MESH': continue
+                c = o.copy(); c.data = o.data.copy(); W_ = o.matrix_world.copy(); c.parent = None; c.matrix_world = W_
+                scn.collection.objects.link(c); parts_.append(c)
+            if not parts_: return None
+            if len(parts_) > 1:
+                with bpy.context.temp_override(active_object=parts_[0], selected_editable_objects=parts_, selected_objects=parts_):
+                    bpy.ops.object.join()
+            ob = parts_[0]; ob.data.transform(ob.matrix_world); ob.matrix_world = Matrix.Identity(4)
+            tris = sum(len(q.vertices) - 2 for q in ob.data.polygons)
+            if tris > target:
+                md = ob.modifiers.new('dec', 'DECIMATE'); md.ratio = max(0.002, target / tris); md.use_collapse_triangulate = True
+                me2 = bpy.data.meshes.new_from_object(ob.evaluated_get(bpy.context.evaluated_depsgraph_get())); ob.modifiers.clear()
+                old = ob.data; ob.data = me2; bpy.data.meshes.remove(old)
+            for q in ob.data.polygons: q.use_smooth = True
+            ob.name = name; scn.collection.objects.unlink(ob)
+            print('AREA rock source', model, tris, '->', sum(len(q.vertices) - 2 for q in ob.data.polygons), 'triangles', flush=True)
+            return ob
+        def place(src, M, nm):
+            o = src.copy(); o.matrix_world = M; o.name = nm; scn.collection.objects.link(o); return o      # shares src's mesh
+        RT = {'rock_07': 700, 'boulder_01': 900, 'coast_rocks_01': 5000, 'coast_rocks_02': 5000}
+        src_ = {m: proto_copy(m, t, 'rocksrc_' + m) for m, t in RT.items() if m in protos}
+        src_ = {m: o for m, o in src_.items() if o is not None}
+        coast = sorted([(road_dist(it['x'], it['y']), k) for k, it in enumerate(S['items']) if it['m'].startswith('coast_rocks') and it['m'] in src_])[:60]
+        coast_ok = {k for d_, k in coast if d_ < 320}
+        n_r = 0
+        for k, it in enumerate(S['items']):
+            m = it['m']
+            if m not in src_: continue
+            if m.startswith('coast_rocks') and k not in coast_ok: continue
+            if not m.startswith('coast_rocks') and road_dist(it['x'], it['y']) > 160: continue
+            h0 = src_[m].dimensions.z; sink = 0.18 * h0 * it['s']                 # half-buried, as real stones lie
+            place(src_[m], Matrix.Translation((it['x'], it['y'], it['z'] - sink)) @ Matrix.Rotation(it['r'], 4, 'Z') @ Matrix.Scale(it['s'], 4), 'rock_%d' % k)
+            rock_done.add(k); n_r += 1
+        print('AREA rocks as meshes', n_r, flush=True)
+        # stones and pebbles: on the gravel shoulders and the verge, a few on the asphalt's edge; standing on the baked ground
+        if 'rock_07' in protos:
+            peb = proto_copy('rock_07', 60, 'pebblesrc'); stn = proto_copy('rock_07', 180, 'stonesrc')
+            d0 = max(peb.dimensions); allv = []; allf = []
+            for ob in chunks:
+                b_ = len(allv); allv += [tuple(v.co) for v in ob.data.vertices]; allf += [[b_ + i for i in q.vertices] for q in ob.data.polygons]
+            tree = BVHTree.FromPolygons(allv, allf); rng2 = __import__('random').Random(11); n_p = 0
+            for r in R[:-1]:
+                hd = r[3]; dx, dy = math.cos(hd), math.sin(hd); lx, ly = -dy, dx
+                cx0, cy0 = r[0] + 1.8 * lx, r[1] + 1.8 * ly                          # the road's centre (the route is the right-hand lane)
+                for side in (-1, 1):
+                    for j in range(10):
+                        a_ = rng2.random() * 5.0; lat = 4.6 + rng2.random() ** 1.6 * 3.6
+                        if rng2.random() < 0.12: lat = 3.7 + rng2.random() * 0.9            # a few stones swept onto the asphalt's edge
+                        x = cx0 + dx * a_ + side * lx * lat; y = cy0 + dy * a_ + side * ly * lat
+                        hit = tree.ray_cast(Vector((x, y, r[2] + 30)), Vector((0, 0, -1)), 80)
+                        if hit[0] is None: continue
+                        size = 0.025 + rng2.random() ** 2.4 * (0.30 if lat > 4.6 else 0.07)
+                        src = stn if size > 0.11 else peb
+                        M = Matrix.Translation(hit[0] - Vector((0, 0, size * 0.22))) @ Matrix.Rotation(rng2.random() * 6.283, 4, 'Z') @ Matrix.Rotation((rng2.random() - 0.5) * 0.9, 4, 'X') @ Matrix.Scale(size / d0, 4)
+                        place(src, M, 'pebble_%d' % n_p); n_p += 1
+            print('AREA pebbles', n_p, flush=True)
+    except Exception:
+        import traceback; traceback.print_exc()
+    _tick('rocks')
+
     # ---------------------------------------------------------------- 4. plants and rocks: each scanned model becomes a pair of crossed cards
     # A side picture of the model's own colours (no light: the bake adds it), with its outline as an alpha mask.
     def bounds_of(coll):
@@ -195,8 +264,8 @@ if os.environ.get('AREA') == '1':
         ct.links.new(rl.outputs['DiffCol'], sa.inputs['Image']); ct.links.new(rl.outputs['Alpha'], sa.inputs['Alpha']); ct.links.new(sa.outputs['Image'], comp.inputs['Image'])
         scn.view_settings.view_transform = 'Standard'; scn.view_settings.look = 'None'; scn.view_settings.exposure = 0.0
         by = {}
-        for it in S['items']:
-            if it['m'] not in protos: continue
+        for k_, it in enumerate(S['items']):
+            if it['m'] not in protos or k_ in rock_done: continue
             d = road_dist(it['x'], it['y'])
             if it['m'].startswith(('island_tree', 'fir_tree')) and d > 230: continue           # beyond: bare hill under the backdrop's horizon
             if it['m'].startswith('coast_rocks'): continue                                    # 50 m formations: not something a card can show
