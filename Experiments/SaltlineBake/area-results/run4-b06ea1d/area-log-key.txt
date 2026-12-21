@@ -1,0 +1,32 @@
+Error: Please select a file
+WARNING model missing fern_01 Error: Please select a file
+AREA backdrop 1984.0
+AREA car 1984.8
+AREA far removed 1984.8
+AREA ground baked 192 3222.1
+AREA road baked 25 3414.7
+AREA rock source rock_07 14844 -> 700 triangles
+AREA rock source boulder_01 66122 -> 26614 triangles
+AREA rock source coast_rocks_01 679936 -> 5000 triangles
+AREA rock source coast_rocks_02 1260423 -> 5000 triangles
+AREA rocks as meshes 589
+AREA rock source rock_07 14844 -> 59 triangles
+AREA rock source rock_07 14844 -> 179 triangles
+AREA pebbles 4640
+AREA rocks 3430.7
+AREA cards shrub_03 1304 size 1.37 0.4
+AREA cards grass_medium_02 26052 size 1.31 0.41
+AREA cards wild_rooibos_bush 458 size 2.28 0.54
+AREA cards island_tree_01 2760 size 4.82 5.03
+AREA cards island_tree_02 5424 size 4.21 3.41
+AREA cards island_tree_03 2758 size 2.97 2.62
+AREA cards fir_tree_01 1989 size 18.78 18.94
+AREA cards shrub_01 817 size 2.59 0.4
+AREA cards fern_02 2844 size 1.97 0.43
+AREA cards shrub_04 1299 size 0.58 0.22
+AREA cards shrub_02 1276 size 6.57 2.55
+AREA cards grass_medium_01 1676 size 5.6 0.34
+AREA cards 3582.1
+AREA palms 194
+AREA palms, sea 3582.9
+AREA exported 3591.0
