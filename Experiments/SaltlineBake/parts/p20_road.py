@@ -44,7 +44,7 @@ def metal(name, rgb, rough):
 
 
 road = import_obj('road'); road.data.materials.append(road_material())
-rail = import_obj('rail'); rail.data.materials.append(metal('rail', (0.52, 0.54, 0.55), 0.48))
+rail = import_obj('rail'); rail.data.materials.append(metal('rail', (0.42, 0.44, 0.45), 0.55))
 for o in (road, rail):
     for p in o.data.polygons: p.use_smooth = True
 post_mat = metal('post', (0.42, 0.43, 0.45), 0.5)

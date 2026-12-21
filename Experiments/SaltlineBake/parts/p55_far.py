@@ -16,7 +16,7 @@ for j in range(nR + 1):
         sea = 0.0 if (190 < deg < 300) or (sd < 9 or sd > 348) else 1.0    # open water to the west and under the sun
         far_hills = 1.0 if 300 <= deg and sd >= 9 and sd <= 60 else 0.0      # a lower headland across the bay, left of the sun
         h = (500 + 700 * abs(hn(x, y)) + 260 * hn(x * 2.1, y * 2.1)) * min(1.0, t * 6) * (1 - 0.4 * t)
-        if far_hills: h = (h * 1.15 + 260 * abs(hn(x * 3.3, y * 3.3))) * (1.0 if r > 4200 else 0.0)
+        if far_hills: h = (h * 0.6 + 160 * abs(hn(x * 3.3, y * 3.3))) * min(1.0, max(0.0, (r - 4200) / 1500))
         h *= sea if not far_hills else 1.0
         row.append(bm.verts.new((x, y, max(-25.0, h - 30))))
     grid.append(row)

@@ -45,7 +45,7 @@ for m in MOD:
             get(inc['url'], os.path.join(d, rel))
     except Exception as ex:
         print('WARNING model', m, 'not available:', ex)
-for _h in ('the_sky_is_on_fire', HDR):
+for _h in (HDR,):   # pure sky only: a photo sky with ground in it shows that ground on the horizon
     try:
         e = files(_h)['hdri']['4k']['hdr']; get(e['url'], os.path.join(out, 'sky.hdr')); print('sky', _h); break
     except Exception as ex:

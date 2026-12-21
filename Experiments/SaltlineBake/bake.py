@@ -66,7 +66,8 @@ for _pf in sorted(f for f in os.listdir(PARTS) if f.endswith('.py')):
 
 
 # ---------------------------------------------------------------- 1. preview from the driver's view
-cam = bpy.data.cameras.new('cam'); cam.lens = 24; co = bpy.data.objects.new('cam', cam); scn.collection.objects.link(co); scn.camera = co
+cam = bpy.data.cameras.new('cam'); cam.lens = 24; cam.clip_start = 0.05; cam.clip_end = 80000.0;   # far clip was 1 km: it cut off the sun, clouds, mountains, town and open sea
+co = bpy.data.objects.new('cam', cam); scn.collection.objects.link(co); scn.camera = co
 co.location = Vector(S['cam']['pos']); co.rotation_euler = (Vector(S['cam']['look']) - co.location).to_track_quat('-Z', 'Y').to_euler()
 scn.render.resolution_x, scn.render.resolution_y = (1920, 1080) if HERO else (1280, 720)
 scn.render.image_settings.file_format = 'JPEG'; scn.render.image_settings.quality = 92
