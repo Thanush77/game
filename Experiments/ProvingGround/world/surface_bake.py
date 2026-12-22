@@ -218,7 +218,7 @@ def probe_points(lighter, t, w):
 
 
 def light(out, rays, part):
-    import pyoidn
+    import pyoidn, os
     out = Path(out); w, s = area_settings(out); parts = load_parts(out); L = json.loads((out/'surface'/'tiles.json').read_text())['tiles']
     me, n = map(int, part.split('/')); todo = [t for k, t in enumerate(L) if k % n == me]
     lighter = Lighter(out); rng = np.random.default_rng(5 + me)
@@ -229,6 +229,16 @@ def light(out, rays, part):
         P, N, m = rasterise(pos, nrm, luv, faces, W, H); Pm = P[m]; Nm = N[m]
         vis = lighter.sun(Pm, Nm); E = lighter.irradiance(Pm, Nm, rays, rng)
         img = np.zeros((H, W, 4), np.float32); col = np.zeros((H, W, 3), np.float32); col[m] = E
+        # A leaf is thin: the light that falls on its far side comes through it. Without this the shaded side of every plant
+        # (most of a jungle wall seen from the road) is lit by a sliver of sky only and goes black beside a sunlit road.
+        try:
+            through = float(os.environ.get('LEAF_THROUGH', '0.55'))
+            fol = np.array([parts[int(i)]['info'].get('kind') == 'foliage' or str(parts[int(i)]['info'].get('name', '')).startswith('crowns') for i in mat])
+            if through > 0 and fol.any():
+                Pf, Nf, mf = rasterise(pos, nrm, luv, faces[fol], W, H)
+                if mf.any(): col[mf] += through * lighter.irradiance(Pf[mf], -Nf[mf], max(8, rays // 2), rng)
+        except Exception:
+            import traceback; traceback.print_exc()
         img[..., :3] = np.where(m[..., None], np.maximum(pyoidn.denoise(np.ascontiguousarray(col), filter_type='RTLightmap'), 0), 0)
         code, cm = sun_code(lighter, pos, nrm, luv, faces, W, H, m, vis); img[..., 3] = np.where(cm, code, 0)
         img[..., :3] = dilate(img[..., :3], m, 4); img[..., 3:] = dilate(img[..., 3:], cm, 4)
