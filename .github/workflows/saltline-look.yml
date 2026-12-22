@@ -47,8 +47,10 @@ jobs:
           echo "S0=$S0" >> $GITHUB_ENV; echo "SPP=${SPP:-96}" >> $GITHUB_ENV
           # a line "TURNS=0 65 -65 180" in LOOK turns the camera of each of the four frames (degrees to the left of the road)
           TURN=$(grep -E '^TURNS=' Experiments/SaltlineBake/LOOK | head -1 | cut -d= -f2 | cut -d' ' -f${{ matrix.view }}); echo "LOOK_TURN=${TURN:-0}" >> $GITHUB_ENV
+          # a line "ORBITS=0 90 180 270" carries each frame's camera round the car by that angle, looking at the car (LOOK_DIST=0.8 nearer)
+          ORB=$(grep -E '^ORBITS=' Experiments/SaltlineBake/LOOK | head -1 | cut -d= -f2 | cut -d' ' -f${{ matrix.view }}); echo "LOOK_ORBIT=${ORB:-0}" >> $GITHUB_ENV
           # variables for the look (LOOK_EV, LOOK_CURVE, SKY_NAME ...) can follow on later lines of LOOK as NAME=value
-          grep -E '^[A-Z_]+=' Experiments/SaltlineBake/LOOK | grep -v '^TURNS=' >> $GITHUB_ENV || true
+          grep -E '^[A-Z_]+=' Experiments/SaltlineBake/LOOK | grep -v -E '^(TURNS|ORBITS)=' >> $GITHUB_ENV || true
           AREA=1 node Experiments/SaltlineBake/export_section.mjs $S0 $((S0 + 300)) ~/section
           python3 Experiments/SaltlineBake/fetch_assets.py ~/assets 2>&1 | tail -3
       - name: Path-trace the frame (CPU)

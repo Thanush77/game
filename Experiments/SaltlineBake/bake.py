@@ -77,6 +77,13 @@ if LOOK and float(os.environ.get('LOOK_TURN', '0') or 0) != 0:
     from mathutils import Matrix as _Mx
     _d = Vector(S['cam']['look']) - co.location; _d.z = -0.04 * _d.length; _d = _Mx.Rotation(math.radians(float(os.environ['LOOK_TURN'])), 3, 'Z') @ _d
     co.rotation_euler = _d.to_track_quat('-Z', 'Y').to_euler()
+if LOOK and float(os.environ.get('LOOK_ORBIT', '0') or 0) != 0:
+    # the camera carried round the car (degrees, anticlockwise seen from above; 180 is from the front), looking at the car:
+    # how the car itself looks from its side and its nose, which the chase view never shows. LOOK_DIST scales the distance.
+    from mathutils import Matrix as _Mx2
+    _t = Vector(S['car']['pos']) + Vector((0, 0, 0.55)); _o = co.location - _t
+    _o = _Mx2.Rotation(math.radians(float(os.environ['LOOK_ORBIT'])), 3, 'Z') @ _o; _k = float(os.environ.get('LOOK_DIST', '1') or 1)
+    co.location = _t + Vector((_o.x * _k, _o.y * _k, max(_o.z * (0.5 + 0.5 * _k), 0.5))); co.rotation_euler = (_t - co.location).to_track_quat('-Z', 'Y').to_euler()
 scn.render.resolution_x, scn.render.resolution_y = (1920, 1080) if HERO else (1280, 720)
 if LOOK: scn.render.resolution_x, scn.render.resolution_y = int(os.environ.get('LOOK_W', '1434')), int(os.environ.get('LOOK_H', '660'))
 scn.render.image_settings.file_format = 'JPEG'; scn.render.image_settings.quality = 92
