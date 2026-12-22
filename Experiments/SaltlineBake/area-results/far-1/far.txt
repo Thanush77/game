@@ -1,0 +1,6 @@
+FAR sky kloppenheim_06_puresky 66 MB
+SKY sun found at column 4968 of 8192 elevation 8.09 deg
+FAR mountains 369360 points, crest 1917 m
+FAR round 3600 x 300 33 s
+FAR sunward 2600 x 661 52 s
+FAR behind 2000 x 509 35 s
