@@ -73,7 +73,7 @@ for (let i = a; i <= b; i++) for (const side of [1, -1]) {
   if (rng() < 0.12) { for (let o = 10; o < 110; o += 3) { const [x, y] = at(o); const dc = W.coastDist(x, y); if (dc < 9 && dc > -14) { add(rng() < 0.5 ? 'coast_rocks_01' : 'coast_rocks_02', x, y, 0.6 + rng() * 0.9); break; } } }
   // forest on the hillside above the road: firs and broadleaf trees, packed in
   const TREES = ['island_tree_01', 'island_tree_02', 'island_tree_03', 'island_tree_02', 'fir_tree_01'];
-  for (let k = 0; k < 12; k++) { const [x, y] = at(11 + rng() ** 1.3 * 140); const dc = W.coastDist(x, y); if (dc > 60 && dc < 1e8) { const t = dc < 85 ? TREES[Math.floor(rng() * 4)] : TREES[Math.floor(rng() * 5)]; add(t, x, y, t === 'fir_tree_01' ? 0.5 + rng() ** 1.5 * 1.0 : 0.45 + rng() * 0.75); } }
+  for (let k = 0; k < 12; k++) { const [x, y] = at(11 + rng() ** 1.3 * 140); const dc = W.coastDist(x, y); if (dc > 60 && dc < 1e8) { const t = TREES[Math.floor(rng() * 4)]; /* no firs on a tropical coast */ add(t, x, y, t === 'fir_tree_01' ? 0.5 + rng() ** 1.5 * 1.0 : 0.45 + rng() * 0.75); } }
   // jungle on the hillside side: big-leaved tropical plants crowding the verge, rock faces breaking through the slope above
   { const [x0, y0] = at(20); if (W.coastDist(x0, y0) > 30 && W.coastDist(x0, y0) < 1e8) {
       for (let k = 0; k < 2; k++) if (rng() < 0.55) { const [x, y] = at(6.4 + rng() ** 1.4 * 26); const m = ['calathea_orbifolia_01', 'anthurium_botany_01', 'pachira_aquatica_01', 'calathea_orbifolia_01'][Math.floor(rng() * 4)];
