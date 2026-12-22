@@ -1229,7 +1229,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             catch { if frame % 600 == 1 { fail("drawing: \(error)") } }
         }
         enc.endEncoding()
-        if fxPass != nil { upscaler?.post = drive != nil && drive?.probe != 2 && drive?.probe != 9 && !LaunchArgs.all.contains("-no-post"); upscaler?.blur = min(1, max(0, (abs(drive?.car.u ?? 0) - 12) / 30)); upscaler?.finish(cb, into: drawable.texture) }
+        if fxPass != nil { upscaler?.post = drive != nil && drive?.probe != 2 && drive?.probe != 9 && !LaunchArgs.all.contains("-no-post"); upscaler?.motionBlur = min(1, max(0, (abs(drive?.car.u ?? 0) - 12) / 30)); upscaler?.finish(cb, into: drawable.texture) }
         if let d = drive, d.wantShot, !drawable.texture.isFramebufferOnly { d.wantShot = false; keepShot(cb, drawable.texture, name: "drive-shot-\(d.shotCount).png"); d.shotCount += 1 }
         let c0 = CACurrentMediaTime(); mainTimes.encode = max(mainTimes.encode, (c0 - e0) * 1000)
         let run = stats ?? inspectionStats; let used = renderer.lastCellsUsed

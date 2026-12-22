@@ -780,7 +780,7 @@ final class Upscaler {
     /// SALTLINE: bloom, vignette and grain in the copy to the screen (off for everything else).
     var post = false
     /// 0 to 1: motion blur at the picture's edges (speed).
-    var blur: Float = 0
+    var motionBlur: Float = 0
     private var bloom: [MTLTexture] = []; private var postPipes: [String: MTLRenderPipelineState] = [:]; private var frameNo: Float = 0
     static let copySource = """
     #include <metal_stdlib>
@@ -901,7 +901,7 @@ final class Upscaler {
         pass(bloom[3], blur, bloom[2], SIMD4(1 / Float(w2), 0, 0, 0)); pass(bloom[2], blur, bloom[3], SIMD4(0, 1 / Float(h2), 0, 0))
         let pd = MTLRenderPassDescriptor(); pd.colorAttachments[0].texture = drawable; pd.colorAttachments[0].loadAction = .dontCare; pd.colorAttachments[0].storeAction = .store
         guard let e = cb.makeRenderCommandEncoder(descriptor: pd) else { return false }
-        frameNo = (frameNo + 1).truncatingRemainder(dividingBy: 997); var k = SIMD4<Float>(frameNo * 7.31, blur, 0, 0)
+        frameNo = (frameNo + 1).truncatingRemainder(dividingBy: 997); var k = SIMD4<Float>(frameNo * 7.31, motionBlur, 0, 0)
         e.setRenderPipelineState(fin); e.setFragmentTexture(upscaled, index: 0); e.setFragmentTexture(bloom[0], index: 1); e.setFragmentTexture(bloom[2], index: 2)
         e.setFragmentBytes(&k, length: 16, index: 0); e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); e.endEncoding()
         return true
