@@ -144,7 +144,7 @@ final class DriveRenderer {
         if (kind == 1 && u.extra.z > 0.5) {    // rain on the paint: beads of water, each a little dome that catches the sky and the sun
             float3 lp = in.local * 55.0; float3 cell = floor(lp); float3 f = fract(lp) - 0.5;
             float h1 = fract(sin(dot(cell, float3(12.9898, 78.233, 37.719))) * 43758.5453);
-            if (h1 > 0.78 && n.z > 0.2) {          // beads sit on the upward faces (the sides shed the water)
+            if (h1 > 0.82 && n.z > 0.45) {          // beads sit on the upward faces (the sides shed the water)
                 float3 off = float3(fract(h1 * 7.1), fract(h1 * 13.7), fract(h1 * 29.3)) - 0.5;
                 float3 d = f - off * 0.35; float rad = 0.12 + 0.2 * fract(h1 * 3.3); float dd = length(d);
                 if (dd < rad) { bn = normalize(n + (d / rad) * 1.4); bead = 1.0 - smoothstep(rad * 0.7, rad, dd); }
@@ -168,7 +168,7 @@ final class DriveRenderer {
             float fc = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
             float3 envc = mix(haveSky ? skyAt(sky, s, normalize(r), u.skyMap, 0.0) : u.sky.rgb, groundRad, below);
             float ac = 0.0009; float dc = ac / (3.14159 * pow(ndh * ndh * (ac - 1.0) + 1.0, 2.0));
-            c = c * (1.0 - fc) + fc * envc + fc * min(dc, 400.0) * u.sunIrr.rgb * ndl * shade * 0.25;
+            c = c * (1.0 - fc) + fc * envc * 0.8 + fc * min(dc, 400.0) * u.sunIrr.rgb * ndl * shade * 0.25;
         } else if (kind == 2) {   // glass: dark cabin seen through, the sky in it
             c = float3(0.012, 0.012, 0.014) * (1.0 - F.x) + max(F.x, 0.06) * env;
         }
@@ -176,7 +176,7 @@ final class DriveRenderer {
             float3 rb = reflect(-v, bn); rb.z = max(rb.z, 0.02);
             float3 eb = haveSky ? skyAt(sky, s, normalize(rb), u.skyMap, 0.0) : u.sky.rgb;
             float sb = pow(max(dot(bn, h), 0.0), 900.0);
-            c += bead * (eb * 0.12 * smoothstep(-0.05, 0.25, rb.z) + sb * u.sunIrr.rgb * shade * 1.5);
+            c += bead * (eb * 0.07 * smoothstep(-0.05, 0.25, rb.z) + sb * u.sunIrr.rgb * shade * 0.8);
         }
         if (kind == 3) c += m.emit.rgb * 9.0;                      // lights
         float3 t = tone(c * u.sun.w);
@@ -200,7 +200,7 @@ final class DriveRenderer {
         float3 hcol = mix(float3(0.42, 0.44, 0.58), float3(1.0, 0.62, 0.36), saturate(glow * 1.6));
         c = mix(c, hcol, hz * 0.38 * saturate(1.0 - lum0 * 1.4));      // dark land near the horizon takes the air's colour (distance), the bright sky does not
         c = saturate(mix(c, c * c * (3.0 - 2.0 * c), 0.45));
-        float sl = dot(c, float3(0.2126, 0.7152, 0.0722)); c = saturate(mix(float3(sl), c, 1.3));
+        float sl = dot(c, float3(0.2126, 0.7152, 0.0722)); c = saturate(mix(float3(sl), c, 1.08)) * 0.9;
         return half4(half3(c), 1.0h);
     }
     // birds: gulls wheeling over the coast, crows on the verge (DriveBirds); 42 corners each, shaped and flapped here
@@ -554,12 +554,14 @@ final class DriveMode {
     var wantShot = false, shotCount = 0
     let shotTimes: [Double] = [5, 9, 14, 20, 28, 38, 50]
     /// -crawl KMH: the self-driving speed (90 by default); 0 parks the car at the start (one scene, perfected frame by frame).
+    /// Where the car starts on the route (points 5 m apart); parked, it stands 70 m in, so the road behind the camera is there too.
+    static let startIndex: Int = { if let k = LaunchArgs.all.lastIndex(of: "-start"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]) { return max(0, v) }; return crawlKmh < 0.5 ? 14 : 8 }()
     static let crawlKmh: Float = { if let k = LaunchArgs.all.lastIndex(of: "-crawl"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { return max(0, v) }; return 90 }()
 
     init(folder: URL, device: MTLDevice, auto: Bool) throws {
         route = try DriveRoute(url: folder.appendingPathComponent("openworld-poses.json")); renderer = try DriveRenderer(device: device, folder: folder); self.auto = auto
         birds = DriveBirds(route: route)
-        reset(at: 8)
+        reset(at: DriveMode.startIndex)
     }
 
     func reset(at i: Int) {

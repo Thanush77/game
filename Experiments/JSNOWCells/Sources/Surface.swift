@@ -145,7 +145,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
             float3 r = reflect(-float3(vd), float3(n)); r.z = abs(r.z);
             float az = atan2(r.y, r.x); float el = asin(clamp(r.z, -1.0, 1.0));
             float2 suv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), clamp(0.5 - el / 3.14159265, 0.001, 0.999));
-            half3 sk = skyTex.sample(tex, suv, level(m.kind == 2 ? 1.5 : (m.kind == 5 ? 3.5 : 1.2 - float(puddle)))).rgb; env = pow(sk, half3(2.2h)) * (m.kind == 3 ? half3(1.35h, 1.08h, 0.86h) : half3(1.5h));
+            half3 sk = skyTex.sample(tex, suv, level(m.kind == 2 ? 1.5 : (m.kind == 5 ? 3.5 : 1.2 - float(puddle)))).rgb; env = pow(sk, half3(2.2h)) * (m.kind == 3 ? half3(1.75h, 1.5h, 1.3h) : half3(1.5h));
         }
         half seen = m.kind == 3 ? 0.3h + 0.7h * saturate(sunA * 1.2h) : (m.kind == 4 ? open : 1.0h);
         c += mirror * fres * env * half3(u.skyMul.rgb) * seen * (m.kind == 5 ? half3(0.42h, 0.44h, 0.47h) : (m.kind == 2 ? half3(0.5h, 0.56h, 0.6h) : half3(1.0h)));
@@ -822,7 +822,7 @@ final class Upscaler {
         float L = dot(c, float3(0.2126, 0.7152, 0.0722));
         c = mix(c, c * c * (3.0 - 2.0 * c), 0.42);
         c *= mix(float3(0.95, 0.98, 1.04), float3(1.14, 1.0, 0.8), smoothstep(0.04, 0.5, L));
-        c = mix(float3(dot(c, float3(0.2126, 0.7152, 0.0722))), c, 1.3);
+        c = mix(float3(dot(c, float3(0.2126, 0.7152, 0.0722))), c, 1.15);
         float2 q = in.uv - 0.5; c *= 1.0 - dot(q, q) * 0.5;
         float n = fract(sin(dot(in.position.xy + k.x, float2(12.9898, 78.233))) * 43758.5453) - 0.5; c += n * (1.6 / 255.0);
         return float4(c, 1.0);
