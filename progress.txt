@@ -1,12 +1,4 @@
-14:46:21
-AREA rock source coast_line_01 539491 -> 8000 triangles
-AREA rocks as meshes 305
-AREA variants p_rock_07 1 meshes -> 1
-AREA rock source rock_07 14844 -> 59 triangles
-AREA rock source rock_07 14844 -> 179 triangles
-AREA pebbles 612
-AREA rocks 1570.7
-AREA plants as real geometry 8902 trees 1502097 triangles, others 2200539 triangles {'grass_medium_02': 4842, 'grass_medium_01': 710, 'fern_02': 1924, 'calathea_orbifolia_01': 420, 'anthurium_botany_01': 400, 'shrub_04': 80, 'shrub_03': 256, 'shrub_02': 71, 'shrub_01': 53, 'island_tree_02': 45, 'pac
+14:50:22
 AREA plants as meshes 1624.6
 AREA cards carry ambient occlusion
 AREA variants p_shrub_03 4 meshes -> 4
@@ -29,9 +21,17 @@ AREA variants p_boulder_01 1 meshes -> 1
 AREA variants p_tree_small_02 1 meshes -> 1
 AREA variants p_grass_medium_01 17 meshes -> 17
 AREA cards shrub_03_v0 507 x3 size 0.23 0.4
+AREA cards shrub_03_v1 507 x3 size 0.2 0.35
+AREA cards shrub_03_v2 507 x3 size 0.15 0.3
+AREA cards shrub_03_v3 507 x3 size 0.13 0.26
+AREA cards grass_medium_02_v0 11890 x3 size 0.16 0.16
+AREA cards grass_medium_02_v1 11890 x3 size 0.26 0.18
+AREA cards grass_medium_02_v2 11890 x3 size 0.68 0.41
+AREA cards fern_02_v0 1317 x3 size 0.81 0.29
+AREA cards fern_02_v1 1317 x3 size 1.27 0.43
 ---
-Fra:1 Mem:2223.74M (Peak 4146.42M) | Time:00:05.12 | Compositing | Operation 12-12
-Fra:1 Mem:2223.74M (Peak 4146.42M) | Time:00:05.12 | Compositing | Operation 13-12
-Saved: '/home/runner/area/tex/card_shrub_03_v1_a0.png'
-Time: 00:05.13 (Saving: 00:00.01)
-
+Fra:1 Mem:3021.83M (Peak 4173.76M) | Time:00:03.44 | Mem:780.58M, Peak:1420.51M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:3021.83M (Peak 4173.76M) | Time:00:03.44 | Mem:780.58M, Peak:1420.51M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:3021.83M (Peak 4173.76M) | Time:00:03.44 | Mem:780.58M, Peak:1420.51M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:3021.83M (Peak 4173.76M) | Time:00:03.44 | Mem:780.58M, Peak:1420.51M | Scene, ViewLayer | Sample 0/16
+Fra:1 Mem:3032.21M (Peak 4173.76M) | Time:00:03.53 | Remaining:00:01.24 | Mem:790.94M, Peak:1420.51M | Scene, ViewLayer | Sample 1/16
