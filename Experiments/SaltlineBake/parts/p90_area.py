@@ -54,7 +54,10 @@ if os.environ.get('AREA') == '1':
         r_ = scn.render; old = (r_.resolution_x, r_.resolution_y, scn.cycles.samples)
         r_.resolution_x, r_.resolution_y = (8192, 2048) if BAND else (6144, 3072); scn.cycles.samples = int(os.environ.get('PANO_SPP', '48')); r_.resolution_percentage = 100
         r_.image_settings.file_format = 'JPEG'; r_.image_settings.quality = 92; r_.filepath = os.path.join(AO, 'sky.jpg')
-        bpy.ops.render.render(write_still=True)
+        # exposed for the sky, as a camera pointed at a sunset is: the clouds keep their shapes and colour right up to the sun
+        # (at the scene's own exposure the photographed sky washed out to white round the sun)
+        keep_exp = scn.view_settings.exposure; scn.view_settings.exposure = float(os.environ.get('PANO_EXPOSURE', '-1.3'))
+        bpy.ops.render.render(write_still=True); scn.view_settings.exposure = keep_exp
         # the same far world once more, small and in linear light, the whole sphere: the level's sky light for the light bake
         # (scene_bake.py sky_emitter). A wall facing the sunset is then lit by the sunset, not by one flat sky colour.
         try:

@@ -17,7 +17,7 @@ if not os.path.exists(hdr):
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scn = bpy.context.scene; scn.render.engine = 'CYCLES'; scn.cycles.device = 'CPU'; scn.cycles.samples = int(os.environ.get('FAR_SPP', '32'))
 scn.cycles.use_denoising = True; scn.cycles.max_bounces = 4
-scn.view_settings.view_transform = 'AgX'; scn.view_settings.look = 'AgX - Punchy'; scn.view_settings.exposure = -0.1
+scn.view_settings.view_transform = 'AgX'; scn.view_settings.look = 'AgX - Punchy'; scn.view_settings.exposure = float(os.environ.get('PANO_EXPOSURE', '-1.3'))      # as parts/p90_area.py renders the backdrop
 def scatter_points(*a, **k): pass
 for part in ('p15_ocean.py', 'p50_sky.py', 'p55_far.py'):
     exec(compile(open(os.path.join(HERE, 'parts', part)).read(), part, 'exec'), globals())
