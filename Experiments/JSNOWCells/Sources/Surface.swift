@@ -114,7 +114,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         float2 pp = in.world.xy / 39.37;
         float ax = abs(in.uv.x - 0.5) * 10.6, d1 = (ax - 1.0) / 0.4, d2 = (ax - 2.6) / 0.4;
         float rut = max(exp(-d1 * d1), exp(-d2 * d2));
-        float nz = s_noise(pp * 0.2) * 0.55 + s_noise(pp * 1.1 + 13.1) * 0.3 + s_noise(pp * 4.3 + 5.2) * 0.15 + rut * 0.13 + smoothstep(3.2, 3.9, ax) * 0.1;
+        float nz = s_noise(pp * 0.2) * 0.6 + s_noise(pp * 1.3 + 13.1) * 0.4 + rut * 0.13 + smoothstep(3.2, 3.9, ax) * 0.1;
         puddle = half(smoothstep(0.6, 0.68, nz)); n = normalize(mix(n, n0, puddle));
         shoulder = half(smoothstep(3.9, 4.1, ax));
     }
@@ -161,12 +161,8 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         // wet leaves after the rain: each mirrors a little of what faces it (the bright evening sky, or the dark hill), most where
         // its face lies along the line of sight; the light parts of its own picture are the faces turned outward
         half nv = abs(dot(n, vd)); half fl = 0.05h + 0.55h * pow(1.0h - nv, 3.0h);
-        half3 mir = half3(u.skyColour.rgb);
-        if (u.skyColour.w > 0.5) {
-            float3 rl = reflect(-float3(vd), float3(n)); rl.z = abs(rl.z) * 0.7 + 0.15;
-            half3 lsc = surround.sample(tex, rl, level(4.0)).rgb; half3 lshown = pow(max(lsc, half3(0.0h)), half3(2.2h));
-            mir = lshown / max(half3(1.25h) - lshown, half3(0.2h)) * (0.8h / max(half(u.sun.w), 0.2h));
-        }
+        half3 rl = reflect(-vd, n); half toGlow = saturate(dot(normalize(half3(rl.x, rl.y, 0.25h)), normalize(half3(half(-u.sun.x), half(-u.sun.y), 0.0h))) * 0.5h + 0.5h);
+        half3 mir = half3(u.skyColour.rgb) * (0.35h + 2.4h * toGlow * toGlow) * mix(half3(0.8h, 0.9h, 1.15h), half3(1.5h, 1.0h, 0.62h), toGlow);
         half faceOut = saturate(dot(a.rgb, half3(0.3h, 0.59h, 0.11h)) * 5.0h);
         c += mir * fl * (0.35h + 0.65h * faceOut) * 0.9h;
         half3 hvl = normalize(vd - half3(u.sun.xyz)); c += half3(u.sunIrr.rgb) * sunA * pow(saturate(abs(dot(n, hvl))), 24.0h) * faceOut * 0.12h;     // and points of the sun where it reaches them

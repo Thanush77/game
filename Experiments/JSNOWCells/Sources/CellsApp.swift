@@ -2883,7 +2883,8 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         // SALTLINE: the car's surroundings for its reflections, one face of a small cube each frame, before the frame's own pass
         if let d = drive, let sf = renderer.surface, RenderSamples.count == 1, !d.waiting, !LaunchArgs.all.contains("-no-mirror-cube") {
             let c = SIMD3<Float>(d.car.pos.x, d.car.pos.y, d.car.z + 0.9) * inchesPerMetre
-            d.renderer.encodeEnvironment(cb, surface: sf, centre: c, format: view.colorPixelFormat, atmo: renderer.atmo, tintMul: renderer.tintMul, tintAdd: renderer.tintAdd)
+            // one side every other frame once the cube is whole (the surroundings change slowly; a tenth of a second for all six)
+            if !d.renderer.envReady || frame % 2 == 0 { d.renderer.encodeEnvironment(cb, surface: sf, centre: c, format: view.colorPixelFormat, atmo: renderer.atmo, tintMul: renderer.tintMul, tintAdd: renderer.tintAdd) }
             sf.surroundCube = LaunchArgs.all.contains("-no-road-cube") ? nil : d.renderer.surroundings      // the wet road mirrors the same picture
         } else if let sf = renderer.surface, drive != nil { sf.surroundCube = nil }
         guard let pass = fxPass ?? view.currentRenderPassDescriptor, let enc = cb.makeRenderCommandEncoder(descriptor: pass) else { return }
@@ -5478,7 +5479,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         float2 pp = in.world.xy / 39.37;
         float ax = abs(in.uv.x - 0.5) * 10.6, d1 = (ax - 1.0) / 0.4, d2 = (ax - 2.6) / 0.4;
         float rut = max(exp(-d1 * d1), exp(-d2 * d2));
-        float nz = s_noise(pp * 0.2) * 0.55 + s_noise(pp * 1.1 + 13.1) * 0.3 + s_noise(pp * 4.3 + 5.2) * 0.15 + rut * 0.13 + smoothstep(3.2, 3.9, ax) * 0.1;
+        float nz = s_noise(pp * 0.2) * 0.6 + s_noise(pp * 1.3 + 13.1) * 0.4 + rut * 0.13 + smoothstep(3.2, 3.9, ax) * 0.1;
         puddle = half(smoothstep(0.6, 0.68, nz)); n = normalize(mix(n, n0, puddle));
         shoulder = half(smoothstep(3.9, 4.1, ax));
     }
@@ -5525,12 +5526,8 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         // wet leaves after the rain: each mirrors a little of what faces it (the bright evening sky, or the dark hill), most where
         // its face lies along the line of sight; the light parts of its own picture are the faces turned outward
         half nv = abs(dot(n, vd)); half fl = 0.05h + 0.55h * pow(1.0h - nv, 3.0h);
-        half3 mir = half3(u.skyColour.rgb);
-        if (u.skyColour.w > 0.5) {
-            float3 rl = reflect(-float3(vd), float3(n)); rl.z = abs(rl.z) * 0.7 + 0.15;
-            half3 lsc = surround.sample(tex, rl, level(4.0)).rgb; half3 lshown = pow(max(lsc, half3(0.0h)), half3(2.2h));
-            mir = lshown / max(half3(1.25h) - lshown, half3(0.2h)) * (0.8h / max(half(u.sun.w), 0.2h));
-        }
+        half3 rl = reflect(-vd, n); half toGlow = saturate(dot(normalize(half3(rl.x, rl.y, 0.25h)), normalize(half3(half(-u.sun.x), half(-u.sun.y), 0.0h))) * 0.5h + 0.5h);
+        half3 mir = half3(u.skyColour.rgb) * (0.35h + 2.4h * toGlow * toGlow) * mix(half3(0.8h, 0.9h, 1.15h), half3(1.5h, 1.0h, 0.62h), toGlow);
         half faceOut = saturate(dot(a.rgb, half3(0.3h, 0.59h, 0.11h)) * 5.0h);
         c += mir * fl * (0.35h + 0.65h * faceOut) * 0.9h;
         half3 hvl = normalize(vd - half3(u.sun.xyz)); c += half3(u.sunIrr.rgb) * sunA * pow(saturate(abs(dot(n, hvl))), 24.0h) * faceOut * 0.12h;     // and points of the sun where it reaches them
@@ -7186,7 +7183,7 @@ final class DriveRenderer {
     vertex PV spray_vert(uint vid [[vertex_id]], uint iid [[instance_id]], constant PU &u [[buffer(1)]]) {
         const float2 corners[6] = { float2(-1, -1), float2(1, -1), float2(1, 1), float2(-1, -1), float2(1, 1), float2(-1, 1) };
         uint side = iid & 1u; float seed = float(iid) * 0.6180339;
-        float sp = u.params.y; bool bead = iid >= 112u;                          // the last of them are beads of water, the rest mist
+        float sp = u.params.y; bool bead = iid >= 72u;                           // the last of them are beads of water, the rest mist
         float age = fract(u.params.x * (bead ? 3.4 : 2.4) + fract(seed * 7.13));
         float3 w = u.wheels[side].xyz; float sideSign = side == 0 ? 1.0 : -1.0; float fast = saturate((sp - 6.0) / 30.0);
         float3 p = float3(w.x - w.z * 0.9 - age * (0.6 + sp * 0.09), w.y + sideSign * (0.1 + 0.5 * age) + (fract(seed * 3.7) - 0.5) * 0.5 * age,
@@ -7472,7 +7469,7 @@ final class DriveRenderer {
                    sunIrr: SIMD4(sunIrradiance, 0), sky: SIMD4(sky, towardSun), w0: SIMD4(a.x, a.y, r, 0), w1: SIMD4(b.x, b.y, r, 0))
         enc.setRenderPipelineState(p); enc.setDepthStencilState(depthTest); enc.setCullMode(.none)
         enc.setVertexBytes(&u, length: MemoryLayout<PU>.stride, index: 1)
-        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: 176)      // 112 puffs of mist, 64 beads
+        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: 112)      // 72 puffs of mist, 40 beads
     }
 
     /// The lamps' halos (after the car; they add light, so their order does not matter).

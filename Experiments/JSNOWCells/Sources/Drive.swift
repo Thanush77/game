@@ -326,7 +326,7 @@ final class DriveRenderer {
     vertex PV spray_vert(uint vid [[vertex_id]], uint iid [[instance_id]], constant PU &u [[buffer(1)]]) {
         const float2 corners[6] = { float2(-1, -1), float2(1, -1), float2(1, 1), float2(-1, -1), float2(1, 1), float2(-1, 1) };
         uint side = iid & 1u; float seed = float(iid) * 0.6180339;
-        float sp = u.params.y; bool bead = iid >= 112u;                          // the last of them are beads of water, the rest mist
+        float sp = u.params.y; bool bead = iid >= 72u;                           // the last of them are beads of water, the rest mist
         float age = fract(u.params.x * (bead ? 3.4 : 2.4) + fract(seed * 7.13));
         float3 w = u.wheels[side].xyz; float sideSign = side == 0 ? 1.0 : -1.0; float fast = saturate((sp - 6.0) / 30.0);
         float3 p = float3(w.x - w.z * 0.9 - age * (0.6 + sp * 0.09), w.y + sideSign * (0.1 + 0.5 * age) + (fract(seed * 3.7) - 0.5) * 0.5 * age,
@@ -612,7 +612,7 @@ final class DriveRenderer {
                    sunIrr: SIMD4(sunIrradiance, 0), sky: SIMD4(sky, towardSun), w0: SIMD4(a.x, a.y, r, 0), w1: SIMD4(b.x, b.y, r, 0))
         enc.setRenderPipelineState(p); enc.setDepthStencilState(depthTest); enc.setCullMode(.none)
         enc.setVertexBytes(&u, length: MemoryLayout<PU>.stride, index: 1)
-        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: 176)      // 112 puffs of mist, 64 beads
+        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: 112)      // 72 puffs of mist, 40 beads
     }
 
     /// The lamps' halos (after the car; they add light, so their order does not matter).
