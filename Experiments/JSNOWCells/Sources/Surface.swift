@@ -198,7 +198,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     if (u.weather.w > 0.5) return half4(a.rgb * ind, 1.0h);            // -gpu-probe "plainShade": two texture reads, no lighting maths
     half4 S = sunTex.sample(lin, in.luv); half sunA = m.sunRed != 0 ? S.r : S.a;   // split light: own 8-bit texture; else the atlas's alpha
     if (u.weather.z > 0.5) {               // distance to the shadow edge (0.5 on it): a straight, sharp edge at any texel size, eased over one pixel
-        half code = sunA; half w = half(max(fwidth(float(code)), m.kind == 5 ? 0.24 : 0.06));
+        half code = sunA; half w = half(max(fwidth(float(code)), m.kind == 5 ? 0.24 : ((m.kind == 3 || m.kind == 4) && u.skyMap.z > 2.5 ? 0.16 : 0.06)));     // (mid-day road and ground: the shade of palm crowns as soft dapples, not hard blots the size of the light's texels)
         sunA = smoothstep(0.5h - w, 0.5h + w, code);
     }
     half cosl = max(dot(nd, half3(-u.sun.xyz)), 0.0h) * mix(1.0h, min(dopen, 1.0h), 0.5h);    // (nd: the scanned detail's normal; its hollows are half in their own shade)
@@ -250,7 +250,8 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         c += half3(u.sunIrr.rgb) * sunA * cosl * pow(saturate(dot(nd, hv)), 28.0h * gloss) * (0.05h * gloss * gloss * dfade);
         c += ind * half3(u.skyMul.rgb) * (pow(1.0h - saturate(dot(nd, vd)), 4.0h) * 0.06h * gloss * dfade);
     }
-    if (m.kind == 5) c *= 0.28h;                                         // steel: little diffuse light, mostly reflection (below)
+    half dayRail = u.skyMap.z > 2.5 ? 1.0h : 0.0h;                       // mid-day: the rail is weathered zinc (the level's daylight picture of it): mostly matt, a dull mirror
+    if (m.kind == 5) c *= mix(0.28h, 0.7h, dayRail);                     // steel: little diffuse light, mostly reflection (below)
     half mirror = m.kind == 2 || m.kind == 5 ? 1.0h : max(wet, roadWet);    // water, steel and wet ground reflect the sky
     if (mirror > 0.0h) {
         half fres = 0.04h + 0.96h * pow(1.0h - saturate(dot(n, vd)), 5.0h);
@@ -309,10 +310,10 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         half seen = m.kind == 3 ? (around ? 1.0h : 0.62h + 0.38h * saturate(sunA * 1.2h)) : (m.kind == 4 ? open : 1.0h);
         // steel shows its own picture in what it mirrors (dirt, bolts, rust and seams are duller than clean zinc)
         half3 zinc = m.kind == 5 ? saturate(a.rgb / 0.44h) : half3(1.0h);
-        c += mirror * fres * env * half3(u.skyMul.rgb) * seen * (m.kind == 5 ? half3(0.4h, 0.42h, 0.45h) * zinc : (m.kind == 2 ? half3(0.86h, 0.76h, 0.7h) : half3(1.0h)));
+        c += mirror * fres * env * half3(u.skyMul.rgb) * seen * (m.kind == 5 ? half3(0.4h, 0.42h, 0.45h) * zinc * mix(1.0h, 0.45h, dayRail) : (m.kind == 2 ? half3(0.86h, 0.76h, 0.7h) : half3(1.0h)));
         if (m.kind == 5) {                                               // the low sun running along the rail
             half nh = saturate(dot(n, normalize(vd - half3(u.sun.xyz))));
-            c += half3(u.sunIrr.rgb) * sunA * pow(nh, 140.0h) * 0.55h * zinc;
+            c += half3(u.sunIrr.rgb) * sunA * (dayRail > 0.5h ? pow(nh, 40.0h) * 0.08h : pow(nh, 140.0h) * 0.55h) * zinc;
         }
         if (m.kind == 2) {                                               // the sun's glitter on the water
             half nh = saturate(dot(n, normalize(vd - half3(u.sun.xyz))));

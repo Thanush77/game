@@ -81,9 +81,9 @@ def bil(img, u, v, wrap):
     else: X0, X1, Y0, Y1 = np.clip(x0, 0, W - 1), np.clip(x0 + 1, 0, W - 1), np.clip(y0, 0, H - 1), np.clip(y0 + 1, 0, H - 1)
     q = img if img.ndim == 3 else img[..., None]
     return (q[Y0, X0] * (1 - fx) + q[Y0, X1] * fx) * (1 - fy) + (q[Y1, X0] * (1 - fx) + q[Y1, X1] * fx) * fy
-def reach(x):
+def reach(x, w=0.06):
     if not coded: return x
-    t = np.clip((x - 0.44) / 0.12, 0, 1); return t * t * (3 - 2 * t)
+    t = np.clip((x - 0.5 + w) / (2 * w), 0, 1); return t * t * (3 - 2 * t)
 
 W, H = a.width * a.ss, a.height * a.ss; focal = H / 2 / math.tan(math.radians(a.fov) / 2); NM = len(sf['materials'])
 for vi, frac in enumerate(float(x) for x in a.views.split(',')):
@@ -124,6 +124,10 @@ for vi, frac in enumerate(float(x) for x in a.views.split(',')):
             q = om[ix] == mi; pc = picture(int(mi)); s = bil(pc[..., :3].astype(np.float32) / 255, oa[ix[q], 0], oa[ix[q], 1], True)
             alb[q] = np.where(s <= 0.04045, s / 12.92, ((s + 0.055) / 1.055) ** 2.4)
         cosl = np.maximum(nn[ix] @ (-sun), 0)[:, None]; ind = Lt[:, :3].copy(); sunf = np.ones((len(ix), 1), np.float32)
+        # the shadow's edge: sharp on most things; on the road and the ground at mid-day a hand's width soft (Surface.swift's w), so the
+        # shade of palm crowns falls as soft dapples, not as hard blots the size of the light's texels
+        soft = np.array([sf['materials'][int(mi)]['name'].startswith(('road_', 'ground_')) for mi in om[ix]]) & (DAY and not a.old_shade)
+        rch = reach(Lt[:, 3], np.where(soft, 0.16, 0.06).astype(np.float32))
         # leaves, as the phone's surface shader treats them: a floor of sky light in deep shade, lit from either side, their own green
         leaf = np.array([sf['materials'][int(mi)].get('kind') == 'foliage' for mi in om[ix]])
         if leaf.any():
@@ -131,10 +135,10 @@ for vi, frac in enumerate(float(x) for x in a.views.split(',')):
             if not DAY: g = (alb[leaf] @ np.array([0.3, 0.59, 0.11], np.float32))[:, None]; alb[leaf] = np.maximum(g + (alb[leaf] - g) * 1.15, 0) * 0.85
         if DAY and not a.old_shade:          # daylight shade drawn up toward the open sky's light (Surface.swift does the same)
             e0 = skyrad * np.pi; ind = np.where(ind < e0, e0 * np.power(np.maximum(ind, 1e-4) / e0, 0.6), ind)
-        lin = alb / np.pi * (ind + sirr * cosl * sunf * reach(Lt[:, 3])[:, None])
+        lin = alb / np.pi * (ind + sirr * cosl * sunf * rch[:, None])
         if leaf.any():
             vs = np.clip(-(dirs[ix][leaf] @ (-sun)) * -1.0, 0, 1)            # looking toward the sun
-            lin[leaf] = lin[leaf] * (1 - 0.25 * np.clip(vs * 1.15, 0, 1)[:, None] ** 2) + alb[leaf] ** 2 * sirr * reach(Lt[leaf, 3])[:, None] * (vs[:, None] ** 5) * 0.22
+            lin[leaf] = lin[leaf] * (1 - 0.25 * np.clip(vs * 1.15, 0, 1)[:, None] ** 2) + alb[leaf] ** 2 * sirr * rch[leaf][:, None] * (vs[:, None] ** 5) * 0.22
         if leaf.any() and DAY and not a.old_shade:          # the sky's sheen on a leaf's waxy face at mid-day
             nvl = np.abs((nn[ix][leaf] * dirs[ix][leaf]).sum(1))[:, None]; face = np.clip((alb[leaf] @ np.array([0.3, 0.59, 0.11], np.float32))[:, None] * 5, 0, 1)
             lin[leaf] += ind[leaf] / np.pi * 1.6 * (0.05 + 0.3 * (1 - nvl) ** 4) * (0.35 + 0.65 * face) * 0.9
@@ -144,7 +148,7 @@ for vi, frac in enumerate(float(x) for x in a.views.split(',')):
             lin[road] += sky_lin(rr) * (0.03 + 0.3 * (1 - nvr) ** 4)
         col[ix] = tone(lin * expo)
         if a.dump:
-            D['lin'][ix] = lin; D['alb'][ix] = alb; D['ind'][ix] = ind; D['leaf'][ix] = leaf; D['nz'][ix] = nn[ix, 2]; D['nv'][ix] = np.abs((nn[ix] * dirs[ix]).sum(1)); D['sunlit'][ix] = (reach(Lt[:, 3]) * cosl[:, 0]); D['mat'][ix] = om[ix]
+            D['lin'][ix] = lin; D['alb'][ix] = alb; D['ind'][ix] = ind; D['leaf'][ix] = leaf; D['nz'][ix] = nn[ix, 2]; D['nv'][ix] = np.abs((nn[ix] * dirs[ix]).sum(1)); D['sunlit'][ix] = (rch * cosl[:, 0]); D['mat'][ix] = om[ix]
     az = np.arctan2(dirs[:, 1], dirs[:, 0]); el = np.arcsin(np.clip(dirs[:, 2], -1, 1))
     uu = (su - (((az - saz + np.pi) % (2 * np.pi)) - np.pi) / (2 * np.pi) * SW) % SW
     vv = np.clip((math.radians(band[1]) - el) / math.radians(band[1] - band[0]) * SH, 0, SH - 1) if band else np.clip(SH / 2 - el / np.pi * SH, 0, SH - 1)
