@@ -151,3 +151,18 @@ Running unattended in GitHub Actions:
 Next: check those four runs; put the newest published level on the phone (its commit id into `Reports/local/saltline-lane/STREAM_SHA`, then `auto`).
 Read the lane run `saltline-phone/20261222-141709`: first look at the raised tail (rear tyres should now show).
 Then compare with the target: road mirror too pale, pale trunk cards, far-shore dots, car paint.
+
+## Resume here (written 22 December, 21:20 IST): daylight
+
+- Andrew asked for realistic daylight, no dramatic orange. Done in the bake (mid-day sky photograph `kloofendal_48d_partly_cloudy_puresky`,
+  sun at the photograph's own 47.9 degrees, neutral sun and sky, no tint) and in the engine (sky.json `day`; no sunset glow or grade,
+  lamps and headlight pool off, clear air, launch flag `-exposure-scale X`). Compiles; not yet seen on the phone.
+- Daylight test piece, 350 m (5400-5750): export run 51079777211, level `saltline-stream-51079873068`, commit
+  `503ec3e928bc04359c84018cd907a5a3c59405dd`. Its backdrop was saved too dark (PANO_EXPOSURE -1.6); the engine lifts it (skyMap third value 3).
+  The next export saves it at -0.2 and marks sky.json `exposed` (third value 4).
+- Level 18 (1 km, sunset, `saltline-stream-51015001698`) ran on the phone: real plants and photographed sky look right, but memory is
+  tight (3.35 GB) and the road tiles stop loading part-way (the car drives over the sea). Pictures are 1120 MB decoded: the ASTC path
+  (applied to surface_bake.py and the fast workflow, not yet run) is the fix to try before any 1 km level.
+- The Mac went off the bridge at 21:17 IST before the daylight level could be put on the phone. Next: STREAM_SHA to the commit above,
+  VARIANTS `-loud -no-traffic -rt -exposure-scale 1.5`, then `auto`; judge exposure, sky, road wetness (0.55 in daylight).
+- Export timings (350 m): backdrop 8.5 min, ground 14 min, cards 28 min of 55. The cards do not depend on the stretch: cache them.
