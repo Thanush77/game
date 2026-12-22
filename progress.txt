@@ -1,30 +1,37 @@
-22:51:54
-PART p10_ground.py
-PART p15_ocean.py
-PART p20_road.py
-PART p30_scatter.py
-Error: Please select a file
-WARNING model missing fern_01 Error: Please select a file
-PART p35_palms.py
-PART p36_plants.py
-PART plants3d [('banana_0', 370), ('banana_1', 346), ('banana_2', 394), ('banana_3', 288), ('taro_0', 297), ('taro_1', 351), ('taro_2', 243)]
-PART p37_plantmesh.py
-PART p38_place.py
-PART p40_car.py
-PART p50_sky.py
-PART p55_far.py
-PART p60_grade.py
-PART p90_area.py
-AREA sky light written 5993610 bytes
-AREA backdrop sun column: brightest 3694 from its bearing 3322
-AREA backdrop 359.4
-AREA car 360.0
-AREA far removed 360.1
-AREA road_d carried 1.2026546001434326 292.5137939453125
-AREA ground baked 192 1906.4
+22:55:55
+AREA rocks 2178.1
+AREA plants as real geometry 14465 trees 1504723 triangles, others 2200371 triangles {'grass_medium_02': 7317, 'fern_02': 252, 'grass_medium_01': 6790, 'shrub_04': 6, 'island_tree_03': 22, 'island_tree_02': 41, 'tree_small_02': 15, 'island_tree_01': 22}
+AREA plants as meshes 2217.0
+AREA cards carry ambient occlusion
+AREA variants p_grass_medium_02 5 meshes -> 3
+AREA variants p_grass_medium_01 17 meshes -> 17
+AREA variants p_fern_02 4 meshes -> 4
+AREA variants p_shrub_04 1 meshes -> 1
+AREA variants p_shrub_03 4 meshes -> 4
+AREA variants p_island_tree_03 1 meshes -> 1
+AREA variants p_island_tree_02 1 meshes -> 1
+AREA variants p_calathea_orbifolia_01 5 meshes -> 5
+AREA variants p_island_tree_01 1 meshes -> 1
+AREA variants p_shrub_01 1 meshes -> 1
+AREA variants p_tree_small_02 1 meshes -> 1
+AREA variants p_shrub_02 4 meshes -> 1
+AREA variants p_anthurium_botany_01 6 meshes -> 6
+AREA variants p_pachira_aquatica_01 8 meshes -> 4
+AREA variants p_island_tree_02 1 meshes -> 1
+AREA variants p_island_tree_03 1 meshes -> 1
+AREA variants p_boulder_01 1 meshes -> 1
+AREA variants p_tree_small_02 1 meshes -> 1
+AREA variants p_island_tree_01 1 meshes -> 1
+AREA grass_medium_02_v0 moved back from the road 2687
+AREA cards grass_medium_02_v0 60264 x3 size 0.16 0.16
+AREA grass_medium_02_v1 moved back from the road 2733
+AREA cards grass_medium_02_v1 60264 x3 size 0.26 0.18
+AREA grass_medium_02_v2 moved back from the road 2684
+AREA cards grass_medium_02_v2 60264 x3 size 0.68 0.41
+AREA grass_medium_01_v0 moved back from the road 4755
 ---
-Fra:1 Mem:1814.94M (Peak 4047.17M) | Time:29:56.05 | Mem:0.00M, Peak:0.00M | Scene | Initializing
-Fra:1 Mem:1814.94M (Peak 4047.17M) | Time:29:56.05 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_132
-Fra:1 Mem:1815.04M (Peak 4047.17M) | Time:30:06.49 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | road_133
-Fra:1 Mem:1815.14M (Peak 4047.17M) | Time:30:06.49 | Mem:0.00M, Peak:0.00M | Scene | Initializing
-Fra:1 Mem:1815.13M (Peak 4047.17M) | Time:30:06.49 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_133
+Saved: '/home/runner/area/tex/card_grass_medium_02_v2_a2.png'
+Time: 00:03.56 (Saving: 00:00.01)
+
+AREA cards grass_medium_02_v2 60264 x3 size 0.68 0.41
+AREA grass_medium_01_v0 moved back from the road 4755
