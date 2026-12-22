@@ -3,67 +3,101 @@
 # ---------------------------------------------------------------- the far coast: forested mountains across the bay and inland, with a town's lights along the shore
 import bmesh
 cx, cy = S['cam']['pos'][0], S['cam']['pos'][1]
-bm = bmesh.new(); nA, nR = 1440, 110; R0, R1 = 3500.0, 16000.0; grid = []
+# Seen from the road the far coast is a few degrees tall: ranges one behind another, each paler and nearer the sky's own colour
+# than the one in front (the air between), never a wall. Foothills rise slowly from an uneven shore; the high ground stands far
+# back, so its crests clear the nearer ridges by a degree or two and no more.
+bm = bmesh.new(); nA, nR = 2160, 170; R0, R1 = 2600.0, 30000.0; grid = []
 import random as _r; rr_ = _r.Random(11)
 from mathutils import noise as _mn
-def hn(x, y):
-    return (math.sin(x * 0.00061 + 1.3) * math.cos(y * 0.00053) + 0.5 * math.sin(x * 0.0017 + y * 0.0013) + 0.25 * math.sin(x * 0.0043 - y * 0.0037) + 0.12 * math.sin(x * 0.011 + y * 0.009))
 def _sst(a, b, x):
     t = min(1.0, max(0.0, (x - a) / (b - a))); return t * t * (3 - 2 * t)
 sun_deg = math.degrees(math.atan2(sun_dir.x, sun_dir.y))
+# islets in the bay toward the sun (dark shapes on the bright water give the distance its scale): bearing from the sun, range, height, radius
+ISLETS = [(-17.0, 3100.0, 95.0, 260.0), (-11.5, 4300.0, 60.0, 180.0), (12.5, 3600.0, 120.0, 330.0), (21.0, 5200.0, 70.0, 420.0), (-27.0, 6100.0, 150.0, 520.0)]
+isl = [(cx + math.sin(math.radians(sun_deg + b_)) * r_, cy + math.cos(math.radians(sun_deg + b_)) * r_, h_, w_) for b_, r_, h_, w_ in ISLETS]
 raw = []
 for j in range(nR + 1):
     row = []
     for i in range(nA):
-        a = i / nA * 2 * math.pi; t = j / nR; r = R0 + (R1 - R0) * t ** 1.5
-        x = cx + math.sin(a) * r; y = cy + math.cos(a) * r; deg = math.degrees(a) % 360
+        a = i / nA * 2 * math.pi; t = j / nR; deg = math.degrees(a) % 360
+        shore = R0 * (1.0 + 0.3 * _mn.noise(Vector((math.sin(a) * 1.7, math.cos(a) * 1.7, 4.2))))          # bays and points
+        r = shore + (R1 - shore) * t ** 1.7
+        x = cx + math.sin(a) * r; y = cy + math.cos(a) * r
         sd = (deg - sun_deg + 180) % 360 - 180                                  # bearing from the sun, -180..180
         # eroded ridges: a ridged multifractal for the crests and gullies, a broad fractal for the massifs
-        ridge = _mn.ridged_multi_fractal(Vector((x * 0.00021, y * 0.00021, 0.37)), 0.9, 2.05, 8, 1.0, 2.2, noise_basis='PERLIN_ORIGINAL')
-        mass = _mn.fractal(Vector((x * 0.00007, y * 0.00007, 1.9)), 0.75, 2.0, 4, noise_basis='PERLIN_ORIGINAL')
-        h = (0.55 + 0.45 * mass) * ridge
-        # open water to the west and a gap under the sun; a lower headland across the bay left of the sun (edges eased, no cliffs)
+        ridge = _mn.ridged_multi_fractal(Vector((x * 0.00019, y * 0.00019, 0.37)), 0.9, 2.05, 8, 1.0, 2.2, noise_basis='PERLIN_ORIGINAL')
+        mass = _mn.fractal(Vector((x * 0.00006, y * 0.00006, 1.9)), 0.75, 2.0, 4, noise_basis='PERLIN_ORIGINAL')
+        fine = _mn.fractal(Vector((x * 0.0013, y * 0.0013, 7.1)), 0.6, 2.1, 4, noise_basis='PERLIN_ORIGINAL')
+        h = max(0.0, (0.6 + 0.4 * mass) * ridge + 0.06 * fine)
+        # open water to the west and a gap under the sun; lower ground across the bay beside the sun (all eased: no cliffs)
         west = _sst(185, 200, deg) * (1 - _sst(290, 305, deg))
-        gap = 1 - _sst(5, 14, abs(sd))
+        gap = 1 - _sst(6, 17, abs(sd))
         land = (1 - west) * (1 - gap)
-        head = _sst(8, 16, sd) * (1 - _sst(55, 70, sd)) * (1 if deg >= 290 or deg < 60 else 0)
-        rise = _sst(0.0, 0.12, t) * (1 - 0.35 * t)
-        row.append((x, y, h * land * rise * (0.55 if head > 0.5 else 1.0)))
+        head = _sst(8, 18, sd) * (1 - _sst(50, 72, sd))
+        dist_ = (r - shore) / 1000.0                                             # km inland
+        env_ = _sst(0.0, 1.6, dist_) * (0.16 + 0.34 * _sst(1.0, 5.0, dist_) + 0.5 * _sst(5.0, 17.0, dist_)) * (1.0 - 0.5 * _sst(20.0, 27.4, dist_))
+        z = h * land * env_ * (1.0 - 0.4 * head)
+        zi = 0.0
+        for ix, iy, ih, iw in isl:
+            q = ((x - ix) ** 2 + (y - iy) ** 2) / (iw * iw)
+            if q < 6.0: zi = max(zi, ih * math.exp(-q * 1.6) * (0.75 + 0.5 * ridge))
+        row.append((x, y, z, zi))
     raw.append(row)
 vals = sorted(v[2] for row in raw for v in row if v[2] > 0.001)
-top = vals[int(len(vals) * 0.97)] if vals else 1.0
+top = vals[int(len(vals) * 0.985)] if vals else 1.0
 for row in raw:
-    grid.append([bm.verts.new((x, y, max(-25.0, h / top * 1150.0 - 30.0))) for x, y, h in row])
+    grid.append([bm.verts.new((x, y, max(-25.0, max(z / top * float(os.environ.get('FAR_CREST_M', '1250')), zi) - 22.0))) for x, y, z, zi in row])
 for j in range(nR):
     for i in range(nA):
         bm.faces.new((grid[j][i], grid[j][(i + 1) % nA], grid[j + 1][(i + 1) % nA], grid[j + 1][i]))
 mme = bpy.data.meshes.new('far_mountains'); bm.to_mesh(mme); bm.free()
 for p in mme.polygons: p.use_smooth = True
 mo = bpy.data.objects.new('far_mountains', mme); scn.collection.objects.link(mo)
-mmat = bpy.data.materials.new('far_forest'); mmat.use_nodes = True; mnt = mmat.node_tree; mb = mnt.nodes['Principled BSDF']
-fn = mnt.nodes.new('ShaderNodeTexNoise'); fn.inputs['Scale'].default_value = 0.02; mnt.links.new(mnt.nodes.new('ShaderNodeTexCoord').outputs['Object'], fn.inputs['Vector'])
-fr_ = mnt.nodes.new('ShaderNodeValToRGB'); fr_.color_ramp.elements[0].color = (0.035, 0.05, 0.025, 1); fr_.color_ramp.elements[1].color = (0.09, 0.1, 0.05, 1)
-mnt.links.new(fn.outputs['Fac'], fr_.inputs['Fac']); mb.inputs['Roughness'].default_value = 0.95
-try:   # forest where the slope allows, bare rock on the steep faces and crests
-    gN = mnt.nodes.new('ShaderNodeNewGeometry'); sz = mnt.nodes.new('ShaderNodeSeparateXYZ'); mnt.links.new(gN.outputs['Normal'], sz.inputs[0])
-    st = mnt.nodes.new('ShaderNodeMapRange'); st.inputs[1].default_value = 0.72; st.inputs[2].default_value = 0.55; mnt.links.new(sz.outputs['Z'], st.inputs[0])
-    hz_ = mnt.nodes.new('ShaderNodeSeparateXYZ'); mnt.links.new(gN.outputs['Position'], hz_.inputs[0])
-    crest = mnt.nodes.new('ShaderNodeMapRange'); crest.inputs[1].default_value = 750; crest.inputs[2].default_value = 1100; mnt.links.new(hz_.outputs['Z'], crest.inputs[0])
-    rk = mnt.nodes.new('ShaderNodeMath'); rk.operation = 'MAXIMUM'; mnt.links.new(st.outputs[0], rk.inputs[0]); mnt.links.new(crest.outputs[0], rk.inputs[1])
-    rockc = mnt.nodes.new('ShaderNodeMix'); rockc.data_type = 'RGBA'; mnt.links.new(rk.outputs[0], rockc.inputs[0]); mnt.links.new(fr_.outputs['Color'], rockc.inputs[6])
-    rockc.inputs[7].default_value = (0.16, 0.13, 0.1, 1); mnt.links.new(rockc.outputs[2], mb.inputs['Base Color'])
-    fr_.color_ramp.elements[0].color = (0.018, 0.04, 0.016, 1); fr_.color_ramp.elements[1].color = (0.06, 0.085, 0.03, 1)
+print('FAR mountains', len(mme.vertices), 'points, crest', round(max(v.co.z for v in mme.vertices)), 'm', flush=True)
+mmat = bpy.data.materials.new('far_forest'); mmat.use_nodes = True; mnt = mmat.node_tree; mb = mnt.nodes['Principled BSDF']; MN = mnt.nodes; ML = mnt.links
+oc = MN.new('ShaderNodeTexCoord')
+fn = MN.new('ShaderNodeTexNoise'); fn.inputs['Scale'].default_value = 0.02; fn.inputs['Detail'].default_value = 6; ML.new(oc.outputs['Object'], fn.inputs['Vector'])
+fn2 = MN.new('ShaderNodeTexNoise'); fn2.inputs['Scale'].default_value = 0.0016; fn2.inputs['Detail'].default_value = 5; ML.new(oc.outputs['Object'], fn2.inputs['Vector'])
+fmix = MN.new('ShaderNodeMath'); fmix.operation = 'MULTIPLY_ADD'; fmix.inputs[1].default_value = 0.55; ML.new(fn.outputs['Fac'], fmix.inputs[0]); ML.new(fn2.outputs['Fac'], fmix.inputs[2])
+fnm = MN.new('ShaderNodeMapRange'); fnm.inputs[1].default_value = 0.45; fnm.inputs[2].default_value = 1.05; ML.new(fmix.outputs[0], fnm.inputs[0])
+fr_ = MN.new('ShaderNodeValToRGB'); fr_.color_ramp.elements[0].color = (0.014, 0.032, 0.014, 1); fr_.color_ramp.elements[1].color = (0.07, 0.095, 0.03, 1)
+ML.new(fnm.outputs[0], fr_.inputs['Fac']); mb.inputs['Roughness'].default_value = 0.92
+try:   # forest where the slope allows, bare rock on the steep faces and the highest crests; a canopy is rough: a little bump
+    gN = MN.new('ShaderNodeNewGeometry'); sz = MN.new('ShaderNodeSeparateXYZ'); ML.new(gN.outputs['Normal'], sz.inputs[0])
+    st = MN.new('ShaderNodeMapRange'); st.inputs[1].default_value = 0.7; st.inputs[2].default_value = 0.5; ML.new(sz.outputs['Z'], st.inputs[0])
+    hz_ = MN.new('ShaderNodeSeparateXYZ'); ML.new(gN.outputs['Position'], hz_.inputs[0])
+    crest = MN.new('ShaderNodeMapRange'); crest.inputs[1].default_value = 1050; crest.inputs[2].default_value = 1450; ML.new(hz_.outputs['Z'], crest.inputs[0])
+    rk = MN.new('ShaderNodeMath'); rk.operation = 'MAXIMUM'; ML.new(st.outputs[0], rk.inputs[0]); ML.new(crest.outputs[0], rk.inputs[1])
+    rockc = MN.new('ShaderNodeMix'); rockc.data_type = 'RGBA'; ML.new(rk.outputs[0], rockc.inputs[0]); ML.new(fr_.outputs['Color'], rockc.inputs[6])
+    rockc.inputs[7].default_value = (0.15, 0.125, 0.1, 1); ML.new(rockc.outputs[2], mb.inputs['Base Color'])
+    bp_ = MN.new('ShaderNodeBump'); bp_.inputs['Strength'].default_value = 0.6; bp_.inputs['Distance'].default_value = 14.0; ML.new(fn.outputs['Fac'], bp_.inputs['Height']); ML.new(bp_.outputs['Normal'], mb.inputs['Normal'])
 except Exception:
-    import traceback; traceback.print_exc(); mnt.links.new(fr_.outputs['Color'], mb.inputs['Base Color'])
-try:   # aerial perspective: further ranges fade into the warm-grey evening air, nearer ones keep their dark forest
-    gpos = mnt.nodes.new('ShaderNodeNewGeometry'); dd = mnt.nodes.new('ShaderNodeVectorMath'); dd.operation = 'DISTANCE'
-    mnt.links.new(gpos.outputs['Position'], dd.inputs[0]); dd.inputs[1].default_value = tuple(S['cam']['pos'])
-    ex = mnt.nodes.new('ShaderNodeMath'); ex.operation = 'MULTIPLY'; ex.inputs[1].default_value = -1.0 / 15000.0; mnt.links.new(dd.outputs['Value'], ex.inputs[0])
-    ee = mnt.nodes.new('ShaderNodeMath'); ee.operation = 'EXPONENT'; mnt.links.new(ex.outputs[0], ee.inputs[0])
-    fa = mnt.nodes.new('ShaderNodeMath'); fa.operation = 'SUBTRACT'; fa.inputs[0].default_value = 1.0; mnt.links.new(ee.outputs[0], fa.inputs[1])
-    hem = mnt.nodes.new('ShaderNodeEmission'); hem.inputs['Color'].default_value = (0.62, 0.5, 0.48, 1); hem.inputs['Strength'].default_value = 0.55
-    msx = mnt.nodes.new('ShaderNodeMixShader'); mnt.links.new(fa.outputs[0], msx.inputs[0]); mnt.links.new(mb.outputs[0], msx.inputs[1]); mnt.links.new(hem.outputs[0], msx.inputs[2])
-    mnt.links.new(msx.outputs[0], mnt.nodes['Material Output'].inputs['Surface'])
+    import traceback; traceback.print_exc(); ML.new(fr_.outputs['Color'], mb.inputs['Base Color'])
+try:
+    # the air between: each point is mixed toward the sky's own colour low on the horizon in its direction (what the air scatters
+    # into the line of sight), more with distance and more in the valleys than on the crests. So ranges fade into the sky behind
+    # them, warm toward the sun and blue-grey away from it, with no colour chosen by hand.
+    gpos = MN.new('ShaderNodeNewGeometry'); camv = tuple(S['cam']['pos'])
+    vv = MN.new('ShaderNodeVectorMath'); vv.operation = 'SUBTRACT'; ML.new(gpos.outputs['Position'], vv.inputs[0]); vv.inputs[1].default_value = camv
+    vs_ = MN.new('ShaderNodeSeparateXYZ'); ML.new(vv.outputs['Vector'], vs_.inputs[0])
+    flat = MN.new('ShaderNodeCombineXYZ'); ML.new(vs_.outputs['X'], flat.inputs['X']); ML.new(vs_.outputs['Y'], flat.inputs['Y'])
+    fl_ = MN.new('ShaderNodeVectorMath'); fl_.operation = 'LENGTH'; ML.new(flat.outputs[0], fl_.inputs[0])
+    up_ = MN.new('ShaderNodeMath'); up_.operation = 'MULTIPLY'; up_.inputs[1].default_value = 0.05; ML.new(fl_.outputs['Value'], up_.inputs[0])       # 3 degrees up
+    hd_ = MN.new('ShaderNodeCombineXYZ'); ML.new(vs_.outputs['X'], hd_.inputs['X']); ML.new(vs_.outputs['Y'], hd_.inputs['Y']); ML.new(up_.outputs[0], hd_.inputs['Z'])
+    hmp = MN.new('ShaderNodeMapping'); hmp.inputs['Rotation'].default_value = tuple(mp.inputs['Rotation'].default_value); ML.new(hd_.outputs[0], hmp.inputs['Vector'])
+    henv = MN.new('ShaderNodeTexEnvironment'); henv.image = env.image; ML.new(hmp.outputs['Vector'], henv.inputs['Vector'])
+    hcl = MN.new('ShaderNodeMix'); hcl.data_type = 'RGBA'; hcl.blend_type = 'DARKEN'; hcl.inputs[0].default_value = 1.0; ML.new(henv.outputs['Color'], hcl.inputs[6]); hcl.inputs[7].default_value = (1.6, 1.6, 1.6, 1)
+    dd = MN.new('ShaderNodeVectorMath'); dd.operation = 'LENGTH'; ML.new(vv.outputs['Vector'], dd.inputs[0])
+    lowz = MN.new('ShaderNodeMath'); lowz.operation = 'MULTIPLY'; lowz.inputs[1].default_value = -1.0 / 220.0; ML.new(vs_.outputs['Z'], lowz.inputs[0])
+    lowe = MN.new('ShaderNodeMath'); lowe.operation = 'EXPONENT'; ML.new(lowz.outputs[0], lowe.inputs[0])
+    thick = MN.new('ShaderNodeMath'); thick.operation = 'MULTIPLY_ADD'; thick.inputs[1].default_value = 1.1; thick.inputs[2].default_value = 1.0; ML.new(lowe.outputs[0], thick.inputs[0])
+    ex0 = MN.new('ShaderNodeMath'); ex0.operation = 'MULTIPLY'; ML.new(dd.outputs['Value'], ex0.inputs[0]); ML.new(thick.outputs[0], ex0.inputs[1])
+    ex = MN.new('ShaderNodeMath'); ex.operation = 'MULTIPLY'; ex.inputs[1].default_value = -1.0 / float(os.environ.get('FAR_AIR_M', '21000')); ML.new(ex0.outputs[0], ex.inputs[0])
+    ee = MN.new('ShaderNodeMath'); ee.operation = 'EXPONENT'; ML.new(ex.outputs[0], ee.inputs[0])
+    fa = MN.new('ShaderNodeMath'); fa.operation = 'SUBTRACT'; fa.inputs[0].default_value = 1.0; ML.new(ee.outputs[0], fa.inputs[1])
+    hem = MN.new('ShaderNodeEmission'); ML.new(hcl.outputs[2], hem.inputs['Color']); hem.inputs['Strength'].default_value = float(bg.inputs['Strength'].default_value) * 0.8
+    msx = MN.new('ShaderNodeMixShader'); ML.new(fa.outputs[0], msx.inputs[0]); ML.new(mb.outputs[0], msx.inputs[1]); ML.new(hem.outputs[0], msx.inputs[2])
+    ML.new(msx.outputs[0], MN['Material Output'].inputs['Surface'])
 except Exception:
     import traceback; traceback.print_exc()
 mme.materials.append(mmat)
@@ -79,7 +113,7 @@ for k in range(700):
 lc = bpy.data.collections.new('town_lights_proto'); lc.objects.link(lamp_proto)
 for c_ in list(lamp_proto.users_collection):
     if c_ is not lc: c_.objects.unlink(lamp_proto)
-scatter_points('town_lights', lc, lp)
+if os.environ.get('FAR_TOWN') == '1': scatter_points('town_lights', lc, lp)      # off: with the sun still up, lamps over the far water read as glitter, not as a town
 sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 5.0; sun.angle = math.radians(0.6); sun.color = (1.0, 0.55, 0.28)
 so = bpy.data.objects.new('sun', sun); scn.collection.objects.link(so)
 so.rotation_euler = (-sun_dir).to_track_quat('-Z', 'Y').to_euler()

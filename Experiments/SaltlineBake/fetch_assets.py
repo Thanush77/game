@@ -47,7 +47,7 @@ for m in MOD:
         print('WARNING model', m, 'not available:', ex)
 for _h in (HDR,):   # pure sky only: a photo sky with ground in it shows that ground on the horizon
     try:
-        e = files(_h)['hdri']['4k']['hdr']; get(e['url'], os.path.join(out, 'sky.hdr')); print('sky', _h); break
+        e = files(_h)['hdri'][os.environ.get('SKY_RES', '8k')]['hdr']; get(e['url'], os.path.join(out, 'sky.hdr')); print('sky', _h); break
     except Exception as ex:
         print('WARNING sky', _h, ex)
 print('assets ready in', out)

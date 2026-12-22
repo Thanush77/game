@@ -4,16 +4,14 @@
 world = bpy.data.worlds.new('sky'); scn.world = world; world.use_nodes = True; wn = world.node_tree; N = wn.nodes; L = wn.links
 env = N.new('ShaderNodeTexEnvironment'); env.image = bpy.data.images.load(os.path.join(ASSETS, 'sky.hdr'))
 # find the sun in the photo and turn the photo so its sun sits where the game's sun is
-px = env.image.pixels; W, H = env.image.size; best, bu, bv = -1, 0, 0
-step = 4
-arr = list(px[:])  # RGBA floats
-for y in range(H // 2 - 2, H - 1, step):
-    row = y * W * 4
-    for x in range(0, W, step):
-        i = row + x * 4; l = arr[i] + arr[i + 1] + arr[i + 2]
-        if l > best:
-            best, bu, bv = l, x, y
-del arr
+import numpy as _np
+W, H = env.image.size; _a = _np.empty(W * H * 4, _np.float32); env.image.pixels.foreach_get(_a); _a = _a.reshape(H, W, 4)
+_l = _a[..., 0] + _a[..., 1] + _a[..., 2]; _l[: H // 2 - 2] = 0          # (row 0 is the bottom: the upper half only)
+# the sun is the brightest patch, not the brightest single pixel (a bright cloud edge can beat one pixel of a sun behind haze)
+_k = max(1, W // 512); _s = _l[: H // _k * _k, : W // _k * _k].reshape(H // _k, _k, W // _k, _k).sum((1, 3))
+bv, bu = _np.unravel_index(int(_np.argmax(_s)), _s.shape); bu = int(bu * _k + _k // 2); bv = int(bv * _k + _k // 2); best = float(_s.max())
+print('SKY sun found at column', bu, 'of', W, 'elevation', round((bv / H - 0.5) * 180, 2), 'deg', flush=True)
+del _a, _l, _s
 el, az = math.radians(S['sun']['elev']), math.radians(S['sun']['azim'])
 sun_dir = Vector((math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el)))
 u = (bu + 0.5) / W

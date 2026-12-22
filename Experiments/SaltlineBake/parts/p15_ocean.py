@@ -11,5 +11,5 @@ def water():
     return m
 
 
-bpy.ops.mesh.primitive_plane_add(size=20000, location=(0, 0, 0.0)); sea = bpy.context.active_object; sea.data.materials.append(water())
+bpy.ops.mesh.primitive_plane_add(size=90000, location=(S['cam']['pos'][0], S['cam']['pos'][1], 0.0))      # past the farthest range, so no edge of it shows; sea = bpy.context.active_object; sea.data.materials.append(water())
 
