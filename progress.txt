@@ -1,6 +1,4 @@
-19:40:50
-AREA calathea_orbifolia_01_v4 moved back from the road 19
-AREA cards calathea_orbifolia_01_v4 331 x3 size 0.32 0.15
+19:44:51
 AREA shrub_02 moved back from the road 42
 AREA cards shrub_02 820 x3 size 4.63 2.55
 AREA shrub_01 moved back from the road 2
@@ -29,9 +27,11 @@ AREA cards pachira_aquatica_01_v2 137 x3 size 1.29 1.15
 AREA pachira_aquatica_01_v3 moved back from the road 2
 AREA cards pachira_aquatica_01_v3 137 x3 size 1.39 1.9
 AREA cards island_tree_03_lod 25 x3 size 4.01 2.62
+AREA cards island_tree_02_lod 43 x3 size 5.63 3.41
+AREA cards island_tree_01_lod 14 x3 size 6.55 5.03
 ---
-Fra:1 Mem:3971.88M (Peak 5123.81M) | Time:00:03.88 | Mem:1033.47M, Peak:1673.41M | Scene, ViewLayer | Updating Baking
-Fra:1 Mem:3971.88M (Peak 5123.81M) | Time:00:03.88 | Mem:1033.47M, Peak:1673.41M | Scene, ViewLayer | Updating Device | Writing constant memory
-Fra:1 Mem:3971.88M (Peak 5123.81M) | Time:00:03.88 | Mem:1033.47M, Peak:1673.41M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
-Fra:1 Mem:3971.88M (Peak 5123.81M) | Time:00:03.88 | Mem:1033.47M, Peak:1673.41M | Scene, ViewLayer | Sample 0/16
-Fra:1 Mem:4056.09M (Peak 5123.81M) | Time:00:04.72 | Remaining:00:12.64 | Mem:1117.67M, Peak:1673.41M | Scene, ViewLayer | Sample 1/16
+Fra:1 Mem:3772.68M (Peak 3772.68M) | Time:00:02.30 | Mem:484.78M, Peak:547.72M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:3772.68M (Peak 3772.68M) | Time:00:02.30 | Mem:581.55M, Peak:581.55M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:3772.68M (Peak 3772.68M) | Time:00:02.30 | Mem:581.55M, Peak:581.55M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:3772.68M (Peak 3772.68M) | Time:00:02.30 | Mem:581.55M, Peak:581.55M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:3772.68M (Peak 3772.68M) | Time:00:02.30 | Mem:581.55M, Peak:581.55M | Scene, ViewLayer | Updating Images | Loading sky.hdr
