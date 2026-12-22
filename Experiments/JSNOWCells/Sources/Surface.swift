@@ -110,11 +110,11 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         sunA = smoothstep(0.5h - w, 0.5h + w, code);
     }
     half cosl = max(dot(n, half3(-u.sun.xyz)), 0.0h);
-    if (m.kind == 1) cosl = 0.45h + 0.55h * abs(dot(n, half3(-u.sun.xyz)));   // a leaf is lit from either side (thin, it passes and scatters the light)
+    if (m.kind == 1) cosl = 0.3h + 0.7h * abs(dot(n, half3(-u.sun.xyz)));   // a leaf is lit from either side (thin, it passes and scatters the light)
     half open = saturate(sunA * 1.4h + 0.15h);                          // rain only wets what the sky can reach
     half wet = (u.skyMap.w > 0.5 ? 0.0h : half(u.weather.x)) * smoothstep(0.55h, 0.9h, n.z) * open;   // skyMap.w: only roads get wet (SALTLINE)
     half roadWet = m.kind == 3 ? half(u.weather.x) : 0.0h;            // rain wets the road in shade as in sun     // a wet road: darker, and a mirror for the sky (SALTLINE)
-    if (m.kind == 1) { half la = dot(a.rgb, half3(0.3h, 0.59h, 0.11h)); a.rgb = max(mix(half3(la), a.rgb, 1.35h), half3(0.0h)) * 0.88h; }   // leaves: their own green, not silver
+    if (m.kind == 1) { half la = dot(a.rgb, half3(0.3h, 0.59h, 0.11h)); a.rgb = max(mix(half3(la), a.rgb, 1.15h), half3(0.0h)) * 0.85h; }   // leaves: their own green, not silver
     half3 alb = a.rgb * (1.0h - 0.45h * wet) * (1.0h - 0.3h * roadWet) * (1.0h - 0.4h * puddle * roadWet);
     half3 c = alb * 0.31831h * (ind * half3(u.skyMul.rgb) + half3(u.sunIrr.rgb) * cosl * sunA);
     if (m.glow != 0) c += a.rgb * half(u.skyMul.w) * 0.9h;            // windows and lamps at night
@@ -145,12 +145,13 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
             float3 r = reflect(-float3(vd), float3(n)); r.z = abs(r.z);
             float az = atan2(r.y, r.x); float el = asin(clamp(r.z, -1.0, 1.0));
             float2 suv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), clamp(0.5 - el / 3.14159265, 0.001, 0.999));
-            half3 sk = skyTex.sample(tex, suv, level(m.kind == 2 ? 1.5 : (m.kind == 5 ? 3.5 : 1.2 - float(puddle)))).rgb; env = pow(sk, half3(2.2h)) * (m.kind == 3 ? half3(2.2h, 1.8h, 1.45h) : half3(1.5h));
+            half3 sk = skyTex.sample(tex, suv, level(m.kind == 2 ? 1.5 : (m.kind == 5 ? 3.5 : 1.2 - float(puddle)))).rgb; env = pow(sk, half3(2.2h)) * (m.kind == 3 ? half3(1.35h, 1.08h, 0.86h) : half3(1.5h));
         }
-        c += mirror * fres * env * half3(u.skyMul.rgb) * (m.kind >= 2 && m.kind != 4 ? 1.0h : open) * (m.kind == 5 ? half3(0.5h, 0.52h, 0.55h) : (m.kind == 2 ? half3(0.62h, 0.7h, 0.74h) : half3(1.0h)));
+        half seen = m.kind == 3 ? 0.3h + 0.7h * saturate(sunA * 1.2h) : (m.kind == 4 ? open : 1.0h);
+        c += mirror * fres * env * half3(u.skyMul.rgb) * seen * (m.kind == 5 ? half3(0.42h, 0.44h, 0.47h) : (m.kind == 2 ? half3(0.5h, 0.56h, 0.6h) : half3(1.0h)));
         if (m.kind == 5) {                                               // the low sun running along the rail
             half nh = saturate(dot(n, normalize(vd - half3(u.sun.xyz))));
-            c += half3(u.sunIrr.rgb) * sunA * pow(nh, 60.0h) * 2.5h;
+            c += half3(u.sunIrr.rgb) * sunA * pow(nh, 140.0h) * 0.8h;
         }
         if (m.kind == 2) {                                               // the sun's glitter on the water
             half nh = saturate(dot(n, normalize(vd - half3(u.sun.xyz))));
@@ -772,7 +773,7 @@ enum SaveStore {
 enum RenderSamples {
     static let count: Int = {
         let a = LaunchArgs.all
-        guard a.contains("-drive"), !a.contains("-no-metalfx"), let i = a.lastIndex(of: "-msaa"), i + 1 < a.count, let n = Int(a[i + 1]), n == 2 || n == 4 else { return 1 }
+        guard a.contains("-drive"), let i = a.lastIndex(of: "-msaa"), i + 1 < a.count, let n = Int(a[i + 1]), n == 2 || n == 4 else { return 1 }
         return n
     }()
 }
@@ -843,8 +844,15 @@ final class Upscaler {
         if direct, size != (iw, ih, width, height) || colour == nil {
             let cd = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: iw, height: ih, mipmapped: false); cd.storageMode = .private; cd.usage = [.renderTarget, .shaderRead]
             let dd = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float, width: iw, height: ih, mipmapped: false); dd.storageMode = .memoryless; dd.usage = .renderTarget
+            let n = RenderSamples.count; msaa = nil
+            if n > 1 {      // smooth edges at full resolution: the samples stay in tile memory, the resolved frame is written out
+                dd.textureType = .type2DMultisample; dd.sampleCount = n
+                let md = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: iw, height: ih, mipmapped: false)
+                md.textureType = .type2DMultisample; md.sampleCount = n; md.storageMode = .memoryless; md.usage = .renderTarget
+                msaa = device.makeTexture(descriptor: md); if msaa == nil { failed = true; return nil }
+            }
             guard let c = device.makeTexture(descriptor: cd), let d = device.makeTexture(descriptor: dd) else { failed = true; return nil }
-            colour = c; depth = d; output = c; msaa = nil; size = (iw, ih, width, height)
+            colour = c; depth = d; output = c; size = (iw, ih, width, height)
             NSLog("CELLS DIRECT frame %lldx%lld (no MetalFX)", Int64(iw), Int64(ih))
         }
         if !direct, size != (iw, ih, width, height) || scaler == nil {

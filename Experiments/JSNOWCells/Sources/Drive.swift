@@ -144,7 +144,7 @@ final class DriveRenderer {
         if (kind == 1 && u.extra.z > 0.5) {    // rain on the paint: beads of water, each a little dome that catches the sky and the sun
             float3 lp = in.local * 55.0; float3 cell = floor(lp); float3 f = fract(lp) - 0.5;
             float h1 = fract(sin(dot(cell, float3(12.9898, 78.233, 37.719))) * 43758.5453);
-            if (h1 > 0.6) {
+            if (h1 > 0.78 && n.z > 0.2) {          // beads sit on the upward faces (the sides shed the water)
                 float3 off = float3(fract(h1 * 7.1), fract(h1 * 13.7), fract(h1 * 29.3)) - 0.5;
                 float3 d = f - off * 0.35; float rad = 0.12 + 0.2 * fract(h1 * 3.3); float dd = length(d);
                 if (dd < rad) { bn = normalize(n + (d / rad) * 1.4); bead = 1.0 - smoothstep(rad * 0.7, rad, dd); }
@@ -176,7 +176,7 @@ final class DriveRenderer {
             float3 rb = reflect(-v, bn); rb.z = max(rb.z, 0.02);
             float3 eb = haveSky ? skyAt(sky, s, normalize(rb), u.skyMap, 0.0) : u.sky.rgb;
             float sb = pow(max(dot(bn, h), 0.0), 900.0);
-            c += bead * (eb * 0.22 * smoothstep(-0.05, 0.25, rb.z) + sb * u.sunIrr.rgb * shade * 3.0);
+            c += bead * (eb * 0.12 * smoothstep(-0.05, 0.25, rb.z) + sb * u.sunIrr.rgb * shade * 1.5);
         }
         if (kind == 3) c += m.emit.rgb * 9.0;                      // lights
         float3 t = tone(c * u.sun.w);

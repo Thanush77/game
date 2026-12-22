@@ -837,6 +837,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     private func startDrive() {
         // -screen-scale S: the frame shown at S of the screen's own resolution (the display scales it up for free); MetalFX and the
         // camera pass then work on S*S of the pixels
+        playScale = 1                                       // the screen's full resolution (graphics first)
         if let k = LaunchArgs.all.firstIndex(of: "-screen-scale"), k + 1 < LaunchArgs.all.count, let v = Double(LaunchArgs.all[k + 1]), v >= 0.4, v <= 1 { playScale = CGFloat(v) }
         guard let renderer = renderer, let surface = renderer.surface else { fail("SALTLINE needs a surface-light level: -pack NAME-streamed"); return }
         let base = packName.hasSuffix("-streamed") ? String(packName.dropLast(9)) : packName
@@ -1212,7 +1213,9 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         let f0 = CACurrentMediaTime()
         if frame % 6 == 0 { renderer.prefetch(around: camera.eye) }
         let d0 = CACurrentMediaTime(); mainTimes.prefetch = max(mainTimes.prefetch, (d0 - f0) * 1000)
-        let directFrame = LaunchArgs.all.contains("-no-metalfx") && LaunchArgs.all.contains("-drive")      // SALTLINE: no MetalFX, still the camera pass
+        // SALTLINE: every pixel drawn at the screen's own resolution (no MetalFX upscaling: measured 6.2 ms a frame on the phone);
+        // -metalfx for the upscaled frame
+        let directFrame = !LaunchArgs.all.contains("-metalfx") && LaunchArgs.all.contains("-drive")
         let wantFX = renderer.surface != nil && (!LaunchArgs.all.contains("-no-metalfx") || directFrame)
         if wantFX, upscaler == nil {
             var scale: Float = 0.7; if let i = LaunchArgs.all.lastIndex(of: "-render-scale"), i + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[i + 1]) { scale = v }
@@ -1220,7 +1223,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         }
         // SALTLINE (drive): the scene goes in one command buffer, committed before the drawable is asked for; the last pass into the
         // drawable goes in a second one. The GPU then never stands waiting for the screen inside the frame's own work.
-        let splitFrame = drive != nil && wantFX && !LaunchArgs.all.contains("-no-split")
+        let splitFrame = drive != nil && wantFX && LaunchArgs.all.contains("-split")      // measured slower (6.75 ms against 5.52): off unless asked
         guard let cb = renderer.queue.makeCommandBuffer() else { return }
         var drawableNow: CAMetalDrawable? = splitFrame ? nil : view.currentDrawable
         if !splitFrame, drawableNow == nil { return }
