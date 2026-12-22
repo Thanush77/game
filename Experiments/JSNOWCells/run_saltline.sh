@@ -94,7 +94,7 @@ xcrun devicectl device process launch --device $DEVICE --terminate-existing $BUN
 fi
 if [[ -n $TG ]]; then
   # until the car drives: the level may first have to be fetched, packed and uploaded (a new level, once), then loaded from Telegram
-  echo "the level comes from Telegram"; LASTNOTE=""; GONE=0; DRIVING=""
+  echo "the level comes from Telegram"; LASTNOTE=""; GONE=0; DRIVING=""; T0=$SECONDS
   for i in {1..240}; do
     [[ -n $WATCHONLY && $i == 1 ]] || sleep 15
     rm -f $OUT/tg-status.json $OUT/drive-status.json
@@ -105,7 +105,9 @@ if [[ -n $TG ]]; then
     # the game must still be running: six looks in a row without it end the wait (a crash or a closed app is reported, not waited out)
     if xcrun devicectl device info processes --device $DEVICE 2>/dev/null | grep -q -i -E "JSNOW|xctrunner"; then GONE=0; else GONE=$((GONE + 1)); fi
     if (( GONE >= 6 )); then echo "THE GAME IS NOT RUNNING ON THE PHONE ANY MORE (crashed, closed, or the phone is locked); the wait ends here"; break; fi
-    (( i % 20 == 0 )) && echo "  still waiting, $((i / 4)) min"
+    # Reports/local/saltline-lane/STOP ends the wait (the game is left as it is)
+    if [[ -f $ROOT/Reports/local/saltline-lane/STOP ]]; then mv -f $ROOT/Reports/local/saltline-lane/STOP $OUT/STOP 2>/dev/null; echo "the wait was stopped"; break; fi
+    (( i % 12 == 0 )) && echo "  still waiting, $(( (SECONDS - T0) / 60 )) min"
     NOTE=$(python3 -c "import json,sys;j=json.load(open(sys.argv[1]));print(j.get('step'),'|',j.get('note'),'|',j.get('upload'),'|',j.get('preload'),'| files in Telegram',j.get('filesInTelegram'))" $OUT/tg-status.json 2>/dev/null) || true
     [[ -n "$NOTE" && "$NOTE" != "$LASTNOTE" ]] && { echo "  telegram: $NOTE"; LASTNOTE="$NOTE" }
   done

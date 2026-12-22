@@ -7295,6 +7295,7 @@ final class DriveMode {
     /// then the car is put back at the start. The best time is kept on the phone.
     private(set) var timing = false, lapClock: Double = 0, lastTime: Double? = nil, best: Double? = nil
     private var finishedFor: Double = -1; private var finishIndex = 0; private let bestKey: String
+    private var standing: Float = 0
     var timerText: String {
         func show(_ t: Double, _ places: Int) -> String { let m = Int(t) / 60; let sec = t - Double(m * 60); return places == 1 ? String(format: "%d:%04.1f", m, sec) : String(format: "%d:%05.2f", m, sec) }
         if timing { return show(lapClock, 1) }
@@ -7478,7 +7479,9 @@ final class DriveMode {
             let lowSpeed: Float = max(0, 1 - spNow / 22); let spinNoise: Float = min(1, car.wheelSlip) * lowSpeed
             let lockNoise: Float = car.brake > 0.9 && spNow > 4 ? 0.5 : 0
             let slideNoise: Float = max(car.slide, max(spinNoise, lockNoise))
-            snd.set(rpm: car.rpm, load: load, speed: spNow, slide: slideNoise, wet: wetNow, volume: 1)
+            // standing with no foot on a pedal for a quarter of a minute, the engine stops (as a modern car's does) and starts again with the throttle
+            if spNow < 0.3, car.throttle < 0.02 { standing += dt } else { standing = 0 }
+            snd.set(rpm: car.rpm, load: load, speed: spNow, slide: slideNoise, wet: wetNow, volume: standing > 14 ? 0 : 1)
         }
         birds.step(dt: dt, route: route, car: SIMD3(car.pos.x, car.pos.y, car.z), index: routeIndex) { [weak self] x, y, z in
             guard let self = self, let s = surface else { return nil }; return self.ground(s, x, y, z + 3) }
