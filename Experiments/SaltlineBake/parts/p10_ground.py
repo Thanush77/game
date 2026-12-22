@@ -8,6 +8,11 @@ def terrain_material():
     grass = scan_nodes(nt, 'aerial_grass_rock' if os.path.exists(os.path.join(ASSETS, 'tex', 'aerial_grass_rock_diff.jpg')) else 'coast_sand_rocks_02', pos, 0.2)
     gt = N.new('ShaderNodeMix'); gt.data_type = 'RGBA'; gt.blend_type = 'MULTIPLY'; gt.inputs[0].default_value = 1.0; L.new(grass['diff'], gt.inputs[6]); gt.inputs[7].default_value = (0.36, 0.7, 0.2, 1); grass['diff'] = gt.outputs[2]
     forest = scan_nodes(nt, 'forest_ground_04', pos, 0.3)
+    if DAY:
+        # The hill above the road in plain daylight: this scan is orange leaf litter, and a whole slope of it reads as a desert
+        # dune behind a jungle. Brown earth with the green of ground cover in it, darker, so the trees stand on shade.
+        fd_ = N.new('ShaderNodeHueSaturation'); fd_.inputs['Saturation'].default_value = 0.4; fd_.inputs['Value'].default_value = 0.55; L.new(forest['diff'], fd_.inputs['Color'])
+        fg_ = N.new('ShaderNodeMix'); fg_.data_type = 'RGBA'; fg_.blend_type = 'MULTIPLY'; fg_.inputs[0].default_value = 1.0; L.new(fd_.outputs['Color'], fg_.inputs[6]); fg_.inputs[7].default_value = (0.78, 0.95, 0.6, 1); forest['diff'] = fg_.outputs[2]
     sand = scan_nodes(nt, 'damp_beach_sand', pos, 0.3)
     rock = scan_nodes(nt, 'coast_land_rocks_01', pos, 0.12)
     noise = N.new('ShaderNodeTexNoise'); noise.inputs['Scale'].default_value = 0.02; L.new(pos, noise.inputs['Vector'])
