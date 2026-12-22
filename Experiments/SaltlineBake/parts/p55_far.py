@@ -42,7 +42,7 @@ for j in range(nR + 1):
             q = ((x - ix) ** 2 + (y - iy) ** 2) / (iw * iw)
             if q < 7.0:      # a rocky islet: an uneven outline, a broken crest, steep sides
                 rough = _mn.fractal(Vector((x * 0.006, y * 0.006, ih)), 0.7, 2.1, 5, noise_basis='PERLIN_ORIGINAL')
-                zi = max(zi, ih * max(0.0, math.exp(-q * (1.5 + 0.9 * rough)) * (0.6 + 0.8 * ridge) + 0.22 * rough - 0.06))
+                zi = max(zi, ih * max(0.0, 1.0 - math.sqrt(q) / 1.7 + 0.55 * rough) ** 1.25 * (0.55 + 0.9 * ridge))
         row.append((x, y, z, zi))
     raw.append(row)
 vals = sorted(v[2] for row in raw for v in row if v[2] > 0.001)
@@ -90,7 +90,8 @@ try:
     # (a small, soft copy of the sky: the air's colour changes slowly round the horizon; the full picture's rays and cloud edges
     #  would draw themselves on the hills as upright streaks)
     soft = env.image.copy(); soft.name = 'sky_soft'; soft.scale(192, 96)
-    henv = MN.new('ShaderNodeTexEnvironment'); henv.image = soft; ML.new(hmp.outputs['Vector'], henv.inputs['Vector'])
+    soft.filepath_raw = os.path.join(ASSETS, 'sky_soft.hdr'); soft.file_format = 'HDR'; soft.save()      # (the renderer reads files, not a copy changed in memory)
+    henv = MN.new('ShaderNodeTexEnvironment'); henv.image = bpy.data.images.load(os.path.join(ASSETS, 'sky_soft.hdr')); ML.new(hmp.outputs['Vector'], henv.inputs['Vector'])
     hcl = MN.new('ShaderNodeMix'); hcl.data_type = 'RGBA'; hcl.blend_type = 'DARKEN'; hcl.inputs[0].default_value = 1.0; ML.new(henv.outputs['Color'], hcl.inputs[6]); hcl.inputs[7].default_value = (1.6, 1.6, 1.6, 1)
     dd = MN.new('ShaderNodeVectorMath'); dd.operation = 'LENGTH'; ML.new(vv.outputs['Vector'], dd.inputs[0])
     lowz = MN.new('ShaderNodeMath'); lowz.operation = 'MULTIPLY'; lowz.inputs[1].default_value = -1.0 / 220.0; ML.new(vs_.outputs['Z'], lowz.inputs[0])

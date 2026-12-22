@@ -20,7 +20,10 @@ u = (bu + 0.5) / W
 photo_ang = (u - 0.5) * 2 * math.pi                        # Blender equirect: u = atan2(d.y, -d.x)/2pi + 0.5
 want_ang = math.atan2(sun_dir.y, -sun_dir.x)
 mp = N.new('ShaderNodeMapping'); tc = N.new('ShaderNodeTexCoord'); L.new(tc.outputs['Generated'], mp.inputs['Vector'])
-mp.inputs['Rotation'].default_value = (0, 0, photo_ang - want_ang)
+# Cycles reads this picture at u = 0.5 - atan2(y, x) / 2pi, and the Mapping node turns the look-up direction forward by its angle:
+# the sun's own direction must land on the photo's sun. (Until 22 December this was (photo_ang - want_ang), which put the photo's
+# sun elsewhere; nobody saw it while a painted disc and a lamp stood in for the sun.)
+mp.inputs['Rotation'].default_value = (0, 0, (0.5 - u) * 2 * math.pi - math.atan2(sun_dir.y, sun_dir.x))
 L.new(mp.outputs['Vector'], env.inputs['Vector'])
 bg = N['Background']
 clampN = N.new('ShaderNodeMix'); clampN.data_type = 'RGBA'; clampN.blend_type = 'DARKEN'; clampN.inputs[0].default_value = 1.0
