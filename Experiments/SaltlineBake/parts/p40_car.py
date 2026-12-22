@@ -78,7 +78,29 @@ if S.get('car') and os.path.exists(CAR):
         o.scale = size; o.data.materials.append(carb); o.parent = rig; car_objs.append(o); return o
     span = min(1.9, (mx_.x - mn.x) * 0.78); rear = mn.y   # glTF +Z (front) becomes Blender -Y, so the rear is max y
     rear = mx_.y
-    box('wing', (span, 0.36, 0.035), (0, rear - 0.32, mx_.z + 0.1), (math.radians(-8), 0, 0))
+    def foil(name, span_, chord, loc, tilt):
+        # a wing's own section (rounded nose, thin tail kicked up, as a car's wing is: it pushes down), not a plank
+        import bmesh as _bmf
+        bm_ = _bmf.new(); N_ = 14; rings = []
+        for xs in (-span_ / 2, span_ / 2):
+            ring = []
+            for side in (1, -1):
+                for k in (range(N_ + 1) if side == 1 else range(N_ - 1, 0, -1)):
+                    t = (k / N_) ** 1.6; th = 0.6 * 0.09 * chord * (2.969 * math.sqrt(t) - 1.26 * t - 3.516 * t * t + 2.843 * t ** 3 - 1.015 * t ** 4)
+                    ring.append(bm_.verts.new((xs, (t - 0.5) * chord, 0.07 * chord * t * t + side * th)))
+            rings.append(ring)
+        M_ = len(rings[0])
+        for k in range(M_): bm_.faces.new((rings[0][k], rings[0][(k + 1) % M_], rings[1][(k + 1) % M_], rings[1][k]))
+        bm_.faces.new(rings[0][::-1]); bm_.faces.new(rings[1])
+        _bmf.ops.recalc_face_normals(bm_, faces=bm_.faces[:])
+        me_ = bpy.data.meshes.new(name); bm_.to_mesh(me_); bm_.free()
+        for pl in me_.polygons: pl.use_smooth = len(pl.vertices) == 4
+        o = bpy.data.objects.new(name, me_); scn.collection.objects.link(o); o.location = loc; o.rotation_euler = (tilt, 0, 0)
+        o.data.materials.append(carb); o.parent = rig; car_objs.append(o); return o
+    try:
+        foil('wing', span, 0.38, (0, rear - 0.32, mx_.z + 0.1), math.radians(-6))
+    except Exception:
+        import traceback; traceback.print_exc(); box('wing', (span, 0.36, 0.035), (0, rear - 0.32, mx_.z + 0.1), (math.radians(-8), 0, 0))
     for sx in (1, -1): box('endplate', (0.012, 0.46, 0.3), (sx * span / 2, rear - 0.17, mx_.z + 0.06))
     for sx in (0.32, -0.32): box('neck', (0.016, 0.18, 0.34), (sx, rear - 0.42, mx_.z - 0.08), (math.radians(20), 0, 0))
     box('splitter', ((mx_.x - mn.x) * 0.82, 0.32, 0.025), (0, mn.y + 0.08, 0.1))
