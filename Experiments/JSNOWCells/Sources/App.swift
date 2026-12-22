@@ -872,7 +872,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             let d = try DriveMode(folder: folder, device: device, auto: LaunchArgs.all.contains("-autodrive"))
             drive = d; driving = true; ViewCamera.farPlane = 400_000; renderer.lookahead = 4
             surface.skyTexture = d.renderer.sky; surface.skyMap = SIMD4(d.renderer.skyMap.x, d.renderer.skyMap.y, d.renderer.skyMap.z, 1); surface.wetness = 0.85; surface.glowLevel = 1.6
-            if d.renderer.skyMap.z > 2.5 { surface.glowLevel = 0.15; surface.wetness = 0.55; d.renderer.beam = 0 }        // daylight: lamps off, no headlight pool, the road drying
+            if d.renderer.skyMap.z > 2.5 { surface.glowLevel = 0.15; surface.wetness = 0.8; d.renderer.beam = 0 }        // daylight: lamps off, no headlight pool, the road drying
             var cam = camera; d.advance(dt: 0.001, surface: nil, camera: &cam, pad: nil); camera = cam
             surface.reach = 120 * 39.37; surface.loadAll(around: camera.eye, timeout: 6)      // just around the start: the rest streams in while driving
             var far: Float = 350; if let k = LaunchArgs.all.lastIndex(of: "-reach"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]), v > 50 { far = v }
@@ -1207,7 +1207,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                 }
                 if showCar { dr.encodeCar(enc, vp: vp, model: model, chassis: chassis, steer: steer, spins: spins, blur: blur, eye: eye, ground: ground, yaw: yaw, sunTravels: sunT, sunIrradiance: sunI, sunReach: reach, sky: skyR, exposure: ex, fog: SIMD4(0, 0, 0, 0), format: format)
                     if showLife { dr.encodeGlows(enc, vp: vp, model: model, eye: eye, groundZ: ground.z, wetRoad: wetRoad, format: format) }
-                    dr.encodeSpray(enc, vp: vp, model: chassis, speed: spd, wetness: wetRoad, sunIrradiance: sunI * reach, sky: skyR, exposure: ex, towardSun: sunAhead, format: format) }
+                    dr.encodeSpray(enc, vp: vp, model: chassis, speed: spd, wetness: dr.skyMap.z > 2.5 ? wetRoad * 0.08 : wetRoad,       /* a drying road throws almost no spray */ sunIrradiance: sunI * reach, sky: skyR, exposure: ex, towardSun: sunAhead, format: format) }
             }
             if frame % 12 == 0 {                                         // the instruments: one value, ten times a second
                 let kmh = d.car.speedKmh.isFinite ? Int(d.car.speedKmh.rounded()) : 0
