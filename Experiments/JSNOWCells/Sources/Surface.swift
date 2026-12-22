@@ -110,6 +110,9 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     if (m.kind == 1 && u.skyMap.z > 0.5) {
         // leaves against the low sun glow through (thin leaves pass a warm part of the light), and no two plants are quite the same colour
         half back = half(pow(saturate(dot(-float3(vd), -float3(u.sun.xyz))), 5.0));
+        // looking toward the sun we see the shaded side of the leaves (a card's light is baked for its lit side): dark silhouettes
+        half toward = half(pow(saturate(dot(-float3(vd), -float3(u.sun.xyz)) * 1.15), 2.0));
+        c *= 1.0h - 0.7h * toward;
         c += alb * alb * half3(u.sunIrr.rgb) * sunA * back * 0.22h;
         float2 cell = floor(in.world.xy / (39.37 * 3.0)); half vary = half(s_hash(cell) - 0.5);
         c *= half3(1.0h + 0.16h * vary, 1.0h + 0.06h * vary, 1.0h - 0.1h * vary);
