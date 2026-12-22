@@ -345,7 +345,7 @@ if os.environ.get('AREA') == '1':
     try:
         TREES_ = ('island_tree_01', 'island_tree_02', 'island_tree_03', 'tree_small_02')
         reach_t = float(os.environ.get('PLANT_TREES_M', '34')); reach_p = float(os.environ.get('PLANT_SMALL_M', '18')); reach_g = float(os.environ.get('PLANT_GRASS_M', '7.6'))
-        cap_t = int(os.environ.get('PLANT_TREE_TRIANGLES', '1000000')); cap_p = int(os.environ.get('PLANT_SMALL_TRIANGLES', '1700000'))
+        cap_t = int(os.environ.get('PLANT_TREE_TRIANGLES', '1250000')); cap_p = int(os.environ.get('PLANT_SMALL_TRIANGLES', '1500000'))
         cand = []
         for k_, it in enumerate(S['items']):
             m_ = it['m']
@@ -382,7 +382,7 @@ if os.environ.get('AREA') == '1':
                 need_ = (7.6 + 0.1 * wide_ * s_) if tree else max(6.3, 4.9 + wide_ * s_ * 0.5)      # a trunk behind the rail; small plants clear of the lane
                 if abs(lat_) < need_:
                     sh_ = (need_ - abs(lat_)) * (1.0 if lat_ >= 0 else -1.0); x_ += lx_ * sh_; y_ += ly_ * sh_
-                z_ = ground_at(x_, y_, it['z']) - (0.12 if tree else 0.03) * s_
+                z_ = ground_at(x_, y_, it['z']) - max(0.03, PLANT_SINK.get(m_, 0.0) * src_o.dimensions.z) * s_
                 place(src_o, Matrix.Translation((x_, y_, z_)) @ Matrix.Rotation(rz_, 4, 'Z') @ Matrix.Scale(s_, 4), 'plant_%s_%d_%d' % (m_, k_, j_))
                 if tree: used_t += tris_
                 else: used_p += tris_

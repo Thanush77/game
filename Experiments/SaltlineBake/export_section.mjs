@@ -69,7 +69,7 @@ for (let i = a; i <= b; i++) for (const side of [1, -1]) {
   const lx = -road.ty[i] * side, ly = road.tx[i] * side;
   const at = (o) => [road.x[i] + lx * o + (rng() - 0.5), road.y[i] + ly * o + (rng() - 0.5)];
   for (let k = 0; k < 3; k++) { const [x, y] = at(6.6 + rng() ** 1.5 * 40); if (W.coastDist(x, y) > 4 && rng() < 0.7) add('grass_medium_02', x, y, 1.3 + rng() * 1.4); }
-  if (rng() < 0.45) { const [x, y] = at(8 + rng() * 45); if (W.coastDist(x, y) > 5) add(['shrub_02', 'shrub_03', 'shrub_04', 'wild_rooibos_bush', 'fern_02'][Math.floor(rng() * 5)], x, y, 1.1 + rng() * 1.3); }
+  if (rng() < 0.45) { const [x, y] = at(8 + rng() * 45); if (W.coastDist(x, y) > 5) add(['fern_02', 'shrub_03', 'shrub_04', 'calathea_orbifolia_01', 'fern_02'][Math.floor(rng() * 5)], x, y, 1.1 + rng() * 1.3); }      // (lush kinds by the road: the dry twig shrub and the dark bush read as dead)
   if (rng() < 0.22) { const [x, y] = at(6.2 + rng() * 15); add(rng() < 0.8 ? 'rock_07' : 'boulder_01', x, y, 0.15 + rng() ** 2 * 1.2); }
   if (rng() < 0.12) { for (let o = 10; o < 110; o += 3) { const [x, y] = at(o); const dc = W.coastDist(x, y); if (dc < 9 && dc > -14) { add(rng() < 0.5 ? 'coast_rocks_01' : 'coast_rocks_02', x, y, 0.6 + rng() * 0.9); break; } } }
   // which side of the road this is: the hillside (inland) or the sea
@@ -88,7 +88,7 @@ for (let i = a; i <= b; i++) for (const side of [1, -1]) {
     if (rng() < 0.13) { const [x, y] = at(7.8 + rng() ** 1.3 * 11); plants.push({ k: 'banana', x: +x.toFixed(2), y: +y.toFixed(2), z: +W.ground(grids, x, y).toFixed(3), s: +(0.8 + rng() * 0.5).toFixed(2), r: +(rng() * 6.283).toFixed(3) }); }
     if (rng() < 0.3) { const [x, y] = at(6.9 + rng() ** 1.6 * 7); plants.push({ k: 'taro', x: +x.toFixed(2), y: +y.toFixed(2), z: +W.ground(grids, x, y).toFixed(3), s: +(0.8 + rng() * 0.6).toFixed(2), r: +(rng() * 6.283).toFixed(3) }); }
     if (rng() < 0.3) { const [x, y] = at(6.5 + rng() ** 1.4 * 12); add('fern_02', x, y, 1.5 + rng() * 1.6); }
-    if (rng() < 0.22) { const [x, y] = at(7.5 + rng() * 14); add('shrub_02', x, y, 0.8 + rng() * 0.9); }
+    if (rng() < 0.22) { const [x, y] = at(7.5 + rng() * 14); add('anthurium_botany_01', x, y, 1.6 + rng() * 1.8); }
     if (rng() < 0.12) { const [x, y] = at(9 + rng() * 22); add('pachira_aquatica_01', x, y, 1.6 + rng() * 1.6); }
     for (let k = 0; k < 2; k++) if (rng() < 0.3) { const [x, y] = at(9.5 + rng() ** 1.2 * 36); const t = TREES[Math.floor(rng() * 5)]; add(t, x, y, treeScale(t)); }
     if (rng() < 0.09) { const [x, y] = at(11 + rng() * 30); add(rng() < 0.5 ? 'rock_face_01' : 'rock_face_02', x, y, 1.8 + rng() * 2.8); }      /* rock breaking through the jungle, as in the target frame */
@@ -103,7 +103,7 @@ for (let i = a; i <= b; i++) for (const side of [1, -1]) {
   // undergrowth band at the forest edge
   for (let k = 0; k < 5; k++) { const [x, y] = at(8 + rng() * 30); const dc = W.coastDist(x, y); if (dc > 54 && dc < 1e8) add(['shrub_01', 'shrub_02', 'shrub_03', 'shrub_04', 'fern_01', 'fern_02'][Math.floor(rng() * 6)], x, y, 1.0 + rng() * 1.6); }
   // more grass and scrub further out, so the land never looks bare
-  for (let k = 0; k < 4; k++) { const [x, y] = at(10 + rng() * 120); if (W.coastDist(x, y) > 6 && rng() < 0.8) add(rng() < 0.7 ? 'grass_medium_02' : ['shrub_02', 'shrub_03', 'shrub_04', 'wild_rooibos_bush', 'fern_02'][Math.floor(rng() * 5)], x, y, 1.2 + rng() * 1.6); }
+  for (let k = 0; k < 4; k++) { const [x, y] = at(10 + rng() * 120); if (W.coastDist(x, y) > 6 && rng() < 0.8) add(rng() < 0.7 ? 'grass_medium_02' : ['shrub_04', 'shrub_03', 'shrub_04', 'fern_02', 'fern_02'][Math.floor(rng() * 5)], x, y, 1.2 + rng() * 1.6); }
 }
 // palms along the sea side of the road: singles and pairs, 9 to 25 m out
 const palms = [];
@@ -153,7 +153,7 @@ for (let i = AREA ? a : ci - 4; i < (AREA ? b : Math.min(b, ci + 160)); i++) for
   }
 }
 fs.writeFileSync(path.join(out, 'section.json'), JSON.stringify({ S0, S1, box: [x0, y0, x1, y1], grid: [nx, ny], posts, studs, items, plants, palms, boats, poles, cam, car,
-  sun: { elev: 5.0, azim: 338 },        // just above the far hills, as in the target frame (3 put it behind them)
+  sun: { elev: 5.0, azim: 326 },        // just above the far hills, as in the target frame (3 put it behind them)
   // the drive line for the engine: right-hand lane, every 5 m, eye 1.2 m up, heading in radians (map axes)
   route: (() => { const r = []; for (let i = a; i <= b; i += 5) { const p = at(i, 1.2); r.push([+p[0].toFixed(2), +p[1].toFixed(2), +p[2].toFixed(2), +Math.atan2(road.ty[i], road.tx[i]).toFixed(4)]); } return r; })() }));
 const counts = {}; for (const it of items) counts[it.m] = (counts[it.m] || 0) + 1;

@@ -241,7 +241,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
 """
 
 final class SurfaceWorld {
-    struct Material { let region: String; let masked: Bool; let kind: Int32; let glow: Bool; var small = false; var stones = false; var tint: Int32 = 0; var card = false; var sign = false }
+    struct Material { let region: String; let masked: Bool; let kind: Int32; let glow: Bool; var small = false; var stones = false; var tint: Int32 = 0; var card = false; var sign = false; var lod: Int8 = 0 }      // lod: 1 a tree as real geometry (drawn near), 2 its card (drawn far)
     struct Info { let name: String; let lo: SIMD3<Float>; let hi: SIMD3<Float>; let materials: [Int] }
     /// A tile on the GPU, with its triangles kept on the CPU too (collisions for free walking) and its light probes.
     final class Tile {
@@ -292,6 +292,8 @@ final class SurfaceWorld {
     var skipFoliage = false; var foliageReach: Float = .infinity
     /// How far grass, ferns and low shrubs are drawn (inches); .infinity: everywhere.
     var smallPlantReach: Float = .infinity
+    /// Trees as real geometry are drawn in tiles nearer than this (inches); beyond it, and in the car's mirror picture, their cards.
+    var treeReach: Float = 110 * 39.37
     /// Parts of the shading left out (self-driving test): 1 haze, 2 relief and puddles.
     var featureMask = 0
     /// Lamps and lit windows when the world is not live (SALTLINE at dusk: the streetlights are on).
@@ -312,10 +314,14 @@ final class SurfaceWorld {
             let steel = nm.contains("steel") || nm.hasSuffix("post")             // 5: galvanised steel (guardrails and their posts)
             let kind: Int32 = k == "foliage" ? 1 : (k == "water" ? 2 : (road ? 3 : (nm.hasPrefix("ground_") ? 4 : (steel ? 5 : 0))))
             // small plants (grass, ferns, low shrubs): a few pixels each beyond a short distance, so not drawn there (SALTLINE)
-            let small = kind == 1 && ["grass", "fern", "shrub_03", "shrub_04", "rooibos"].contains { nm.contains($0) }
+            let small = kind == 1 && (["grass", "fern", "shrub_03", "shrub_04", "rooibos"].contains { nm.contains($0) }
+                                      || (nm.hasPrefix("leaf_") && ["calathea", "anthurium", "shrub_01", "shrub_02"].contains { nm.contains($0) }))
+            // a tree carried as real geometry (trunk, limbs, every twig of leaves) is drawn near the camera; its card stands in further off
+            let tree = ["island_tree", "tree_small"].contains { nm.contains($0) }
+            let lod: Int8 = nm.hasPrefix("card_") ? (nm.contains("_lod_") ? 2 : 0) : (tree ? 1 : 0)
             let stones = nm.contains("rock_07")            // the roadside stones and pebbles (one scanned stone, many sizes)
             let tint: Int32 = nm.contains("palm_leaf") ? 1 : 0
-            mats.append(Material(region: m["region"] as? String ?? "", masked: m["masked"] as? Bool ?? false, kind: kind, glow: m["glow"] as? Bool ?? false, small: small, stones: stones, tint: tint, card: nm.hasPrefix("card_"), sign: nm.contains("chevron") || nm.contains("reflector") || nm.hasPrefix("sign_")))
+            mats.append(Material(region: m["region"] as? String ?? "", masked: m["masked"] as? Bool ?? false, kind: kind, glow: m["glow"] as? Bool ?? false, small: small, stones: stones, tint: tint, card: nm.hasPrefix("card_"), sign: nm.contains("chevron") || nm.contains("reflector") || nm.hasPrefix("sign_"), lod: lod))
         }
         materials = mats
         var list: [Info] = []
@@ -596,6 +602,8 @@ final class SurfaceWorld {
                 if m.masked && tex[d.material] == nil { continue }        // a leaf card whose picture has not arrived: nothing, not a grey board
                 if m.kind == 1 && (skipFoliage || far > foliageReach || (m.small && (mirror || far > smallPlantReach))) { continue }
                 if m.stones && (mirror || far > stoneReach) { continue }
+                if m.lod == 1 && (mirror || far > treeReach) { continue }
+                if m.lod == 2 && !mirror && far <= treeReach { continue }
                 if !bound { bound = true; enc.setVertexBuffer(t.vertices, offset: 0, index: 0); enc.setFragmentTexture(t.light, index: 1); enc.setFragmentTexture(t.sun, index: 2) }
                 var mu = SurfaceMaterialUniforms(kind: m.kind, masked: m.masked ? 1 : 0, glow: m.sign ? 2 : (m.glow ? 1 : 0), sunRed: t.sunRed ? 1 : 0, tint: m.tint, card: m.card && m.kind == 1 ? 1 : 0)
                 enc.setVertexBytes(&mu, length: MemoryLayout<SurfaceMaterialUniforms>.stride, index: 2); enc.setFragmentBytes(&mu, length: MemoryLayout<SurfaceMaterialUniforms>.stride, index: 2)
