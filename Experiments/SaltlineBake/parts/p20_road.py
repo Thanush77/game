@@ -120,6 +120,16 @@ if DAY:
     # shaded face mirrored the dark road and went black)
     _rb = rail.data.materials[0].node_tree.nodes['Principled BSDF']
     _rb.inputs['Base Color'].default_value = (0.52, 0.54, 0.55, 1); _rb.inputs['Metallic'].default_value = 0.15; _rb.inputs['Roughness'].default_value = 0.7
+    # weathered zinc: patches a little darker and duller, dirt run down from the top edge and thrown up from the road along the foot
+    _rn = rail.data.materials[0].node_tree; _tc = _rn.nodes.new('ShaderNodeTexCoord')
+    _n1 = _rn.nodes.new('ShaderNodeTexNoise'); _n1.inputs['Scale'].default_value = 1.7; _n1.inputs['Detail'].default_value = 6; _rn.links.new(_tc.outputs['Object'], _n1.inputs['Vector'])
+    _mp = _rn.nodes.new('ShaderNodeMapping'); _mp.inputs['Scale'].default_value = (9.0, 9.0, 0.7); _rn.links.new(_tc.outputs['Object'], _mp.inputs['Vector'])
+    _n2 = _rn.nodes.new('ShaderNodeTexNoise'); _n2.inputs['Scale'].default_value = 3.0; _n2.inputs['Detail'].default_value = 3; _rn.links.new(_mp.outputs['Vector'], _n2.inputs['Vector'])        # streaks: stretched down the beam
+    _ad = _rn.nodes.new('ShaderNodeMath'); _ad.operation = 'ADD'; _rn.links.new(_n1.outputs['Fac'], _ad.inputs[0]); _rn.links.new(_n2.outputs['Fac'], _ad.inputs[1])
+    _mr = _rn.nodes.new('ShaderNodeMapRange'); _mr.inputs[1].default_value = 0.75; _mr.inputs[2].default_value = 1.3; _rn.links.new(_ad.outputs[0], _mr.inputs[0])
+    _cm = _rn.nodes.new('ShaderNodeMix'); _cm.data_type = 'RGBA'; _rn.links.new(_mr.outputs[0], _cm.inputs[0]); _cm.inputs[6].default_value = (0.47, 0.49, 0.5, 1); _cm.inputs[7].default_value = (0.25, 0.25, 0.24, 1)
+    _rn.links.new(_cm.outputs[2], _rb.inputs['Base Color'])
+    _rr = _rn.nodes.new('ShaderNodeMapRange'); _rr.inputs[3].default_value = 0.55; _rr.inputs[4].default_value = 0.85; _rn.links.new(_mr.outputs[0], _rr.inputs[0]); _rn.links.new(_rr.outputs[0], _rb.inputs['Roughness'])
 for o in (road, rail):
     for p in o.data.polygons: p.use_smooth = True
 post_mat = metal('post', (0.42, 0.43, 0.45), 0.5)
