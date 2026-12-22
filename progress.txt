@@ -1,11 +1,4 @@
-20:44:34
-AREA cards shrub_03_v3 1232 x3 size 0.13 0.26
-AREA cards island_tree_03 833 x3 size 4.01 2.62
-AREA cards island_tree_02 1594 x3 size 5.63 3.41
-AREA calathea_orbifolia_01_v0 moved back from the road 23
-AREA cards calathea_orbifolia_01_v0 365 x3 size 0.76 0.42
-AREA calathea_orbifolia_01_v1 moved back from the road 18
-AREA cards calathea_orbifolia_01_v1 365 x3 size 0.56 0.3
+20:48:35
 AREA calathea_orbifolia_01_v2 moved back from the road 27
 AREA cards calathea_orbifolia_01_v2 365 x3 size 0.52 0.28
 AREA calathea_orbifolia_01_v3 moved back from the road 20
@@ -29,9 +22,16 @@ AREA cards anthurium_botany_01_v3 389 x3 size 0.54 0.3
 AREA anthurium_botany_01_v4 moved back from the road 14
 AREA cards anthurium_botany_01_v4 389 x3 size 0.41 0.16
 AREA pachira_aquatica_01_v0 moved back from the road 7
+AREA cards pachira_aquatica_01_v0 136 x3 size 0.93 1.3
+AREA pachira_aquatica_01_v1 moved back from the road 3
+AREA cards pachira_aquatica_01_v1 136 x3 size 0.78 0.74
+AREA pachira_aquatica_01_v2 moved back from the road 3
+AREA cards pachira_aquatica_01_v2 136 x3 size 1.29 1.15
+AREA pachira_aquatica_01_v3 moved back from the road 3
+AREA cards pachira_aquatica_01_v3 136 x3 size 1.39 1.9
 ---
-Fra:1 Mem:2907.99M (Peak 4919.03M) | Time:00:05.12 | Compositing | Operation 12-12
-Fra:1 Mem:2907.99M (Peak 4919.03M) | Time:00:05.12 | Compositing | Operation 13-12
-Saved: '/home/runner/area/tex/card_pachira_aquatica_01_v0_a0.png'
-Time: 00:05.13 (Saving: 00:00.01)
-
+Fra:1 Mem:4021.31M (Peak 5173.24M) | Time:00:03.21 | Mem:1033.47M, Peak:1673.41M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:4021.31M (Peak 5173.24M) | Time:00:03.21 | Mem:1033.47M, Peak:1673.41M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:4021.31M (Peak 5173.24M) | Time:00:03.21 | Mem:1033.47M, Peak:1673.41M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:4021.31M (Peak 5173.24M) | Time:00:03.21 | Mem:1033.47M, Peak:1673.41M | Scene, ViewLayer | Sample 0/16
+Fra:1 Mem:4105.52M (Peak 5173.24M) | Time:00:03.92 | Remaining:00:10.59 | Mem:1117.67M, Peak:1673.41M | Scene, ViewLayer | Sample 1/16
