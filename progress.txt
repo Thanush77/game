@@ -1,4 +1,4 @@
-19:32:09
+19:36:11
 PART p10_ground.py
 PART p15_ocean.py
 PART p20_road.py
@@ -16,8 +16,8 @@ PART p55_far.py
 PART p60_grade.py
 PART p90_area.py
 ---
-Fra:1 Mem:2926.78M (Peak 3620.17M) | Time:02:38.06 | Remaining:01:45.31 | Mem:1302.54M, Peak:1483.95M | Scene, ViewLayer | Rendered 2/4 Tiles, Sample 9/24
-Fra:1 Mem:2926.78M (Peak 3620.17M) | Time:03:04.98 | Remaining:01:26.24 | Mem:1302.54M, Peak:1483.95M | Scene, ViewLayer | Rendered 2/4 Tiles, Sample 17/24
-Fra:1 Mem:2926.78M (Peak 3620.17M) | Time:03:29.28 | Remaining:01:08.38 | Mem:1302.54M, Peak:1483.95M | Scene, ViewLayer | Rendered 2/4 Tiles, Sample 24/24
-Fra:1 Mem:2926.78M (Peak 3620.17M) | Time:03:29.28 | Remaining:01:08.38 | Mem:1302.54M, Peak:1483.95M | Scene, ViewLayer | Rendered 3/4 Tiles, Sample 24/24
-Fra:1 Mem:2926.16M (Peak 3620.17M) | Time:03:32.67 | Remaining:01:05.70 | Mem:1301.92M, Peak:1483.95M | Scene, ViewLayer | Rendered 3/4 Tiles, Sample 1/24
+Fra:1 Mem:2605.53M (Peak 3620.18M) | Time:00:04.18 | Mem:981.29M, Peak:1483.95M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:2605.53M (Peak 3620.18M) | Time:00:04.18 | Mem:981.29M, Peak:1483.95M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:2605.53M (Peak 3620.18M) | Time:00:04.18 | Mem:981.29M, Peak:1483.95M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:2605.53M (Peak 3620.18M) | Time:00:04.18 | Mem:981.29M, Peak:1483.95M | Scene, ViewLayer | Sample 0/24
+Fra:1 Mem:2645.54M (Peak 3620.18M) | Time:00:04.86 | Remaining:00:15.66 | Mem:1021.29M, Peak:1483.95M | Scene, ViewLayer | Sample 1/24
