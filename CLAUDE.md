@@ -1,5 +1,13 @@
 # HALLOW / JSNOW: current operator entry point
 
+## Latest hand-off — 22 December 2026, 09:15 IST (read first)
+
+Everything from 5 to 22 December (LibreQuake, Sponza, the JSNOW engine, HALLOW, the SALTLINE car game, the cloud bake,
+the Mac lane, exact state and next steps) is explained from zero in **`HANDOVER.md`** at the top of the repository.
+The boundaries below still apply.
+
+---
+
 ## Latest hand-off — 9 December 2026, 20:10 IST (read first)
 
 At 20:02 IST on 9 December the user planned to hand the project to another coding agent; at 21:46 IST he said
