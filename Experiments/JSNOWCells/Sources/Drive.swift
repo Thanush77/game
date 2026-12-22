@@ -508,7 +508,8 @@ final class DriveMode {
     weak var probing: SurfaceWorld?
     private(set) var probe = -1; var probeSums: [Int: (ms: Double, n: Int)] = [:]; private var baseSmall: Float?
     /// From 60 s of a self-driving test, each part left out in turn for 1.5 s, round and round (heat drifts out of the comparison).
-    static let probeNames = ["everything", "no haze", "no camera pass", "no small plants", "no relief or puddles", "no car mirror", "no car", "no leaves at all"]
+    static let probeNames = ["everything", "no haze", "no camera pass", "no small plants", "no relief or puddles", "no car mirror", "no car", "no leaves at all",
+                             "nothing drawn (sky colour only)", "nothing drawn, no camera pass"]
     var lookYaw: Float = 0, lookPitch: Float = 0, lookIdle: Float = 10, looking = false
     private(set) var routeIndex = 0
     private var bodyPitch: Float = 0, bodyPitchV: Float = 0, bodyRoll: Float = 0, bodyRollV: Float = 0, heave: Float = 0, heaveV: Float = 0, lastGround: Float = 0

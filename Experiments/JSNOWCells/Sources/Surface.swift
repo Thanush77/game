@@ -27,13 +27,13 @@ struct SurfaceUniforms {
     var tintAdd: SIMD4<Float>
     var skyMap: SIMD4<Float> = .zero  // the backdrop's sun column (0-1), the sun's azimuth (rad), 1 when a backdrop is bound (SALTLINE)
 }
-struct SurfaceMaterialUniforms { var kind: Int32; var masked: Int32; var glow: Int32; var sunRed: Int32 = 0 }   // sunRed: split light, the sun term is .r of its own texture
+struct SurfaceMaterialUniforms { var kind: Int32; var masked: Int32; var glow: Int32; var sunRed: Int32 = 0; var tint: Int32 = 0; var pad0: Int32 = 0, pad1: Int32 = 0, pad2: Int32 = 0 }   // sunRed: split light, the sun term is .r of its own texture
 
 let surfaceShaderSource = """
 #include <metal_stdlib>
 using namespace metal;
 struct SU { float4x4 vp; float4 eyeTime; float4 sun; float4 sunIrr; float4 skyMul; float4 fog; float4 weather; float4 skyColour; float4 tintMul; float4 tintAdd; float4 skyMap; };
-struct SM { int kind; int masked; int glow; int sunRed; };
+struct SM { int kind; int masked; int glow; int sunRed; int tint; int pad0; int pad1; int pad2; };   // tint 1: palm leaves (their colour was a Blender node graph, so they arrived white)
 // Two pipelines from one shader: without the cut-out test, solid surfaces keep the GPU's hidden-surface removal (an Apple GPU then
 // shades each pixel once); cut-out leaves (masked) are drawn after all of them with the test.
 constant bool MASKED_PASS [[function_constant(0)]];
@@ -61,6 +61,10 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
                       texture2d<half> albedo [[texture(0)]], texture2d<half> light [[texture(1)]], texture2d<half> sunTex [[texture(2)]], texture2d<half> skyTex [[texture(3)]], sampler tex [[sampler(0)]], sampler lin [[sampler(1)]]) {
     half4 a = albedo.sample(tex, in.uv);
     if (MASKED_PASS && a.a < (A2C ? 0.06h : 0.5h)) discard_fragment();
+    if (m.tint != 0) {                     // the palm's own colours, as its Blender material made them (green leaflets, grey-brown bark)
+        float nz = s_noise(in.world.xy / 39.37 * 1.7 + in.world.z / 39.37 * 0.9);
+        a.rgb = m.tint == 1 ? half3(mix(float3(0.09, 0.15, 0.03), float3(0.24, 0.27, 0.07), nz)) : half3(mix(float3(0.2, 0.17, 0.12), float3(0.34, 0.3, 0.22), nz)) * a.rgb;
+    }
     half outA = 1.0h;
     if (A2C && MASKED_PASS) { half wa = max(half(fwidth(float(a.a))), 0.0001h); outA = saturate((a.a - 0.5h) / wa + 0.5h); }
     // a leaf's see-through texels carry no real colour (often white): where a filtered texel is half see-through, it is mostly
@@ -162,7 +166,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
 """
 
 final class SurfaceWorld {
-    struct Material { let region: String; let masked: Bool; let kind: Int32; let glow: Bool; var small = false; var stones = false }
+    struct Material { let region: String; let masked: Bool; let kind: Int32; let glow: Bool; var small = false; var stones = false; var tint: Int32 = 0 }
     struct Info { let name: String; let lo: SIMD3<Float>; let hi: SIMD3<Float>; let materials: [Int] }
     /// A tile on the GPU, with its triangles kept on the CPU too (collisions for free walking) and its light probes.
     final class Tile {
@@ -211,6 +215,8 @@ final class SurfaceWorld {
     var smallPlantReach: Float = .infinity
     /// Parts of the shading left out (self-driving test): 1 haze, 2 relief and puddles.
     var featureMask = 0
+    /// Lamps and lit windows when the world is not live (SALTLINE at dusk: the streetlights are on).
+    var glowLevel: Float = 0
     /// How far the roadside stones and pebbles are drawn (inches).
     var stoneReach: Float = .infinity
     private(set) var lastTiles = 0, lastTriangles = 0, framesMissingTiles = 0, tileLoadErrors = 0
@@ -229,7 +235,8 @@ final class SurfaceWorld {
             // small plants (grass, ferns, low shrubs): a few pixels each beyond a short distance, so not drawn there (SALTLINE)
             let small = kind == 1 && ["grass", "fern", "shrub_03", "shrub_04", "rooibos"].contains { nm.contains($0) }
             let stones = nm.contains("rock_07")            // the roadside stones and pebbles (one scanned stone, many sizes)
-            mats.append(Material(region: m["region"] as? String ?? "", masked: m["masked"] as? Bool ?? false, kind: kind, glow: m["glow"] as? Bool ?? false, small: small, stones: stones))
+            let tint: Int32 = nm.contains("palm_leaf") ? 1 : 0
+            mats.append(Material(region: m["region"] as? String ?? "", masked: m["masked"] as? Bool ?? false, kind: kind, glow: m["glow"] as? Bool ?? false, small: small, stones: stones, tint: tint))
         }
         materials = mats
         var list: [Info] = []
@@ -467,7 +474,7 @@ final class SurfaceWorld {
         let probeFlat: Float = GPUProbe.mode == 4 ? 1 : 0
         let sunCodeFlag: Float = sunDistance ? 1 : 0
         var u = SurfaceUniforms(vp: vp, eyeTime: SIMD4(eye, live ? atmo.3.w : (skyTexture != nil ? Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 900)) : 0)), sun: SIMD4(sunTravels, exposure), sunIrr: SIMD4(sunIrradiance * sunMul, live ? atmo.0.w : 0.35),
-                                skyMul: SIMD4(skyMul, live ? atmo.1.w : 0), fog: SIMD4(fogColour, live ? atmo.2.w : 0), weather: SIMD4(live ? atmo.4.x : wetness, live ? atmo.4.y : 0, sunCodeFlag, probeFlat),
+                                skyMul: SIMD4(skyMul, live ? atmo.1.w : glowLevel), fog: SIMD4(fogColour, live ? atmo.2.w : 0), weather: SIMD4(live ? atmo.4.x : wetness, live ? atmo.4.y : 0, sunCodeFlag, probeFlat),
                                 skyColour: SIMD4(skyRadiance, 0), tintMul: tintMul, tintAdd: SIMD4(tintAdd.x, tintAdd.y, tintAdd.z, Float(featureMask)), skyMap: skyTexture != nil ? skyMap : .zero)
         lock.lock(); let inReach = tiles.values.filter { distance($0.info, eye) < reach }; let tex = textures; lock.unlock()
         let ready = inReach.filter { visible($0.info, vp) }
@@ -495,7 +502,7 @@ final class SurfaceWorld {
                 if m.kind == 1 && (skipFoliage || far > foliageReach || (m.small && far > smallPlantReach)) { continue }
                 if m.stones && far > stoneReach { continue }
                 if !bound { bound = true; enc.setVertexBuffer(t.vertices, offset: 0, index: 0); enc.setFragmentTexture(t.light, index: 1); enc.setFragmentTexture(t.sun, index: 2) }
-                var mu = SurfaceMaterialUniforms(kind: m.kind, masked: m.masked ? 1 : 0, glow: m.glow ? 1 : 0, sunRed: t.sunRed ? 1 : 0)
+                var mu = SurfaceMaterialUniforms(kind: m.kind, masked: m.masked ? 1 : 0, glow: m.glow ? 1 : 0, sunRed: t.sunRed ? 1 : 0, tint: m.tint)
                 enc.setVertexBytes(&mu, length: MemoryLayout<SurfaceMaterialUniforms>.stride, index: 2); enc.setFragmentBytes(&mu, length: MemoryLayout<SurfaceMaterialUniforms>.stride, index: 2)
                 enc.setFragmentTexture(tex[d.material] ?? grey, index: 0)
                 enc.drawIndexedPrimitives(type: .triangle, indexCount: d.count, indexType: .uint32, indexBuffer: t.indices, indexBufferOffset: d.first * 4)

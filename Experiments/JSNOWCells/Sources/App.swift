@@ -846,7 +846,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         do {
             let d = try DriveMode(folder: folder, device: device, auto: LaunchArgs.all.contains("-autodrive"))
             drive = d; driving = true; ViewCamera.farPlane = 400_000; renderer.lookahead = 4
-            surface.skyTexture = d.renderer.sky; surface.skyMap = SIMD4(d.renderer.skyMap.x, d.renderer.skyMap.y, d.renderer.skyMap.z, 1); surface.wetness = 0.85
+            surface.skyTexture = d.renderer.sky; surface.skyMap = SIMD4(d.renderer.skyMap.x, d.renderer.skyMap.y, d.renderer.skyMap.z, 1); surface.wetness = 0.85; surface.glowLevel = 1.6
             var cam = camera; d.advance(dt: 0.001, surface: nil, camera: &cam, pad: nil); camera = cam
             surface.reach = 120 * 39.37; surface.loadAll(around: camera.eye, timeout: 6)      // just around the start: the rest streams in while driving
             var far: Float = 350; if let k = LaunchArgs.all.lastIndex(of: "-reach"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]), v > 50 { far = v }
@@ -1222,13 +1222,14 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         let e0 = CACurrentMediaTime(); mainTimes.drawable = max(mainTimes.drawable, (e0 - d0) * 1000)
         lastSize = fxPass != nil ? (upscaler?.inputSize ?? (drawable.texture.width, drawable.texture.height)) : (drawable.texture.width, drawable.texture.height)      // the true size of the frame being drawn
         let w = Float(lastSize.0), h = Float(lastSize.1); let s = (h / 2) / tan((drive?.fov ?? 60) * 0.5 * Float.pi / 180)     // 60 degrees top to bottom (SALTLINE: its own)
-        if gameMode, let level = host?.level, !level.isEmpty, level != packName { drawEnginePicture(enc, format: view.colorPixelFormat) }
+        if let d = drive, d.probe == 8 || d.probe == 9 { }                 // self-driving test: the frame's fixed cost alone (clear, scale, present)
+        else if gameMode, let level = host?.level, !level.isEmpty, level != packName { drawEnginePicture(enc, format: view.colorPixelFormat) }
         else {
             do { try renderer.encode(enc, vp: camera.matrix(width: w, height: h, xs: s, ys: s, xc: w / 2 - 0.5, yc: h / 2 - 0.5), eye: camera.eye, format: view.colorPixelFormat, wait: false) }
             catch { if frame % 600 == 1 { fail("drawing: \(error)") } }
         }
         enc.endEncoding()
-        if fxPass != nil { upscaler?.post = drive != nil && drive?.probe != 2 && !LaunchArgs.all.contains("-no-post"); upscaler?.blur = min(1, max(0, (abs(drive?.car.u ?? 0) - 12) / 30)); upscaler?.finish(cb, into: drawable.texture) }
+        if fxPass != nil { upscaler?.post = drive != nil && drive?.probe != 2 && drive?.probe != 9 && !LaunchArgs.all.contains("-no-post"); upscaler?.blur = min(1, max(0, (abs(drive?.car.u ?? 0) - 12) / 30)); upscaler?.finish(cb, into: drawable.texture) }
         if let d = drive, d.wantShot, !drawable.texture.isFramebufferOnly { d.wantShot = false; keepShot(cb, drawable.texture, name: "drive-shot-\(d.shotCount).png"); d.shotCount += 1 }
         let c0 = CACurrentMediaTime(); mainTimes.encode = max(mainTimes.encode, (c0 - e0) * 1000)
         let run = stats ?? inspectionStats; let used = renderer.lastCellsUsed

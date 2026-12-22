@@ -281,18 +281,19 @@ if os.environ.get('AREA') == '1':
 
     # ---------------------------------------------------------------- 4. plants and rocks: each scanned model becomes a pair of crossed cards
     # A side picture of the model's own colours (no light: the bake adds it), with its outline as an alpha mask.
-    def bounds_of(coll):
-        lo = Vector((1e9, 1e9, 1e9)); hi = Vector((-1e9, -1e9, -1e9))
+    def bounds_of(coll, angle=0.0):
+        lo = Vector((1e9, 1e9, 1e9)); hi = Vector((-1e9, -1e9, -1e9)); Rz = Matrix.Rotation(angle, 3, 'Z')
         for o in coll.all_objects:
             if o.type != 'MESH': continue
             for b in o.bound_box:
-                w = o.matrix_world @ Vector(b); lo = Vector(map(min, lo, w)); hi = Vector(map(max, hi, w))
+                w = Rz @ (o.matrix_world @ Vector(b)); lo = Vector(map(min, lo, w)); hi = Vector(map(max, hi, w))
         return lo, hi
 
-    def card_picture(model, coll):
-        lo, hi = bounds_of(coll); w = max(hi.x - lo.x, hi.y - lo.y, 0.05); h = max(hi.z - lo.z, 0.05)
+    def card_picture(model, coll, angle=0.0):
+        """The plant turned by `angle` about its upright axis, seen side-on: one of the pictures of a three-card (60 degree) star."""
+        lo, hi = bounds_of(coll, angle); w = max(hi.x - lo.x, 0.05); h = max(hi.z - lo.z, 0.05)
         holder = bpy.data.objects.new('card_holder', None); holder.instance_type = 'COLLECTION'; holder.instance_collection = coll
-        scn.collection.objects.link(holder); holder.location = (0, 0, -20000)
+        scn.collection.objects.link(holder); holder.location = (0, 0, -20000); holder.rotation_euler = (0, 0, angle)
         cdat = bpy.data.cameras.new('cardcam'); cdat.type = 'ORTHO'; cdat.ortho_scale = max(w, h) * 1.02; cdat.clip_end = 1000
         cc = bpy.data.objects.new('cardcam', cdat); scn.collection.objects.link(cc)
         cx, cz = (lo.x + hi.x) / 2, (lo.z + hi.z) / 2
@@ -340,25 +341,31 @@ if os.environ.get('AREA') == '1':
                 vc = bpy.data.collections.new('v_%s_%d' % (model, k))
                 for o in g: vc.objects.link(o)
                 if per[k]: jobs.append(('%s_v%d' % (model, k), vc, per[k], 0.0))
+        # each plant: three upright cards 60 degrees apart, each showing the plant as seen from its own side (a star: it keeps
+        # its volume from every direction, where two crossed copies of one picture look flat), centred on the plant itself
+        STAR = (0.0, math.pi / 3, 2 * math.pi / 3)
         for model, coll_, items, cx_force in jobs:
-            path, w, h, cx = card_picture(model, coll_)
-            if cx_force is not None: cx = cx_force                                  # a variant stands on its own spot, centred on the plant
-            n = len(items); P = np.zeros((n * 8, 3), np.float32); UV = np.zeros((n * 8, 2), np.float32); F = []
-            for k, it in enumerate(items):
-                s = it['s']; rz = it['r']; cr, sr = math.cos(rz), math.sin(rz); hw = w * s / 2; hh = h * s
-                for q, (ax, ay) in enumerate(((cr, sr), (-sr, cr))):               # two vertical quads, crossed
-                    b = k * 8 + q * 4
+            lo0, hi0 = bounds_of(coll_); C0x, C0y = ((lo0.x + hi0.x) / 2, (lo0.y + hi0.y) / 2) if cx_force is None else (0.0, 0.0)
+            n = len(items)
+            for kq, ang in enumerate(STAR):
+                path, w, h, cx = card_picture('%s_a%d' % (model, kq), coll_, ang)
+                P = np.zeros((n * 4, 3), np.float32); UV = np.zeros((n * 4, 2), np.float32); F = []
+                for k, it in enumerate(items):
+                    s = it['s']; rz = it['r']; cr, sr = math.cos(rz), math.sin(rz); hw = w * s / 2; hh = h * s
+                    px = it['x'] + s * (cr * C0x - sr * C0y); py = it['y'] + s * (sr * C0x + cr * C0y)
+                    ax, ay = math.cos(rz - ang), math.sin(rz - ang); b = k * 4
                     for j, (u, v) in enumerate(((0, 0), (1, 0), (1, 1), (0, 1))):
-                        o_ = (u - 0.5) * 2 * hw + cx * s * (1 if q == 0 else 0)
-                        P[b + j] = (it['x'] + ax * o_, it['y'] + ay * o_, it['z'] + v * hh); UV[b + j] = (u, v)
+                        o_ = (u - 0.5) * 2 * hw
+                        P[b + j] = (px + ax * o_, py + ay * o_, it['z'] + v * hh); UV[b + j] = (u, v)
                     F += [(b, b + 1, b + 2), (b, b + 2, b + 3)]
-            me = bpy.data.meshes.new('card_' + model); me.from_pydata(P.tolist(), [], F)
-            ul = me.uv_layers.new(name='UVMap'); ul.data.foreach_set('uv', UV[np.array(F).ravel()].ravel())
-            m = bpy.data.materials.new('card_' + model); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
-            ti = nt.nodes.new('ShaderNodeTexImage'); ti.image = bpy.data.images.load(path)
-            nt.links.new(ti.outputs['Color'], b.inputs['Base Color']); nt.links.new(ti.outputs['Alpha'], b.inputs['Alpha'])
-            me.materials.append(m); ob = bpy.data.objects.new('card_' + model, me); scn.collection.objects.link(ob)
-            print('AREA cards', model, n, 'size', round(w, 2), round(h, 2), flush=True)
+                nm_ = 'card_%s_a%d' % (model, kq)
+                me = bpy.data.meshes.new(nm_); me.from_pydata(P.tolist(), [], F)
+                ul = me.uv_layers.new(name='UVMap'); ul.data.foreach_set('uv', UV[np.array(F).ravel()].ravel())
+                m = bpy.data.materials.new(nm_); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
+                ti = nt.nodes.new('ShaderNodeTexImage'); ti.image = bpy.data.images.load(path)
+                nt.links.new(ti.outputs['Color'], b.inputs['Base Color']); nt.links.new(ti.outputs['Alpha'], b.inputs['Alpha'])
+                me.materials.append(m); ob = bpy.data.objects.new(nm_, me); scn.collection.objects.link(ob)
+            print('AREA cards', model, n, 'x3 size', round(w, 2), round(h, 2), flush=True)
         for o in [o for o in scn.objects if o.name.startswith('pts_') and o.name != 'pts_palms']:
             bpy.data.objects.remove(o, do_unlink=True)
         ct.links.clear()
@@ -393,6 +400,44 @@ if os.environ.get('AREA') == '1':
         import traceback; traceback.print_exc()
     _tick('palms, sea')
 
+    # ---------------------------------------------------------------- 5b. streetlights: a galvanised pole every 40 m on the sea side, the lamp lit (dusk)
+    try:
+        st = bpy.data.materials.get('steel')
+        if st is None:
+            st = bpy.data.materials.new('steel'); st.use_nodes = True; st.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.42, 0.44, 0.45, 1)
+        lg = bpy.data.materials.new('lamp_glow'); lg.use_nodes = True; lg.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (1.0, 0.8, 0.5, 1)
+        bm = bmesh.new(); n_l = 0
+        for i in range(4, len(R) - 1, 8):                                   # the route has a point every 5 m
+            r = R[i]; hd = r[3]; lx, ly = -math.sin(hd), math.cos(hd)
+            x = r[0] + 1.8 * lx + 6.3 * lx; y = r[1] + 1.8 * ly + 6.3 * ly; z = ground_at(x, y, r[2] - 1.2)
+            M = Matrix.Translation((x, y, z)); toward = Matrix.Rotation(hd - math.pi / 2, 4, 'Z')       # the arm reaches over the road
+            g0 = len(bm.faces)
+            bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=12, radius1=0.11, radius2=0.07, depth=8.8, matrix=M @ Matrix.Translation((0, 0, 4.4)))
+            bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=8, radius1=0.055, radius2=0.045, depth=2.2,
+                                  matrix=M @ Matrix.Translation((0, 0, 8.65)) @ toward @ Matrix.Rotation(math.pi / 2, 4, 'Y') @ Matrix.Translation((0, 0, 1.1)))
+            bm.faces.ensure_lookup_table(); g1 = len(bm.faces)
+            bmesh.ops.create_cube(bm, size=1.0, matrix=M @ toward @ Matrix.Translation((2.15, 0, 8.6)) @ Matrix.Diagonal((0.75, 0.32, 0.13, 1)))
+            bm.faces.ensure_lookup_table()
+            for f in bm.faces[g1:]:
+                f.material_index = 1 if f.normal.z < -0.5 else 0
+            n_l += 1
+        me = bpy.data.meshes.new('streetlights'); bm.to_mesh(me); bm.free()
+        me.materials.append(st); me.materials.append(lg)
+        uv = me.uv_layers.new(name='UVMap')
+        ob = bpy.data.objects.new('streetlights', me); scn.collection.objects.link(ob)
+        print('AREA streetlights', n_l, flush=True)
+    except Exception:
+        import traceback; traceback.print_exc()
+    # the palm's leaflets were coloured by a node graph, which the export cannot carry: give them their mean colour
+    try:
+        pl = bpy.data.materials.get('palm_leaf')
+        if pl:
+            pb = pl.node_tree.nodes.get('Principled BSDF')
+            for l in list(pb.inputs['Base Color'].links): pl.node_tree.links.remove(l)
+            pb.inputs['Base Color'].default_value = (0.15, 0.2, 0.05, 1)
+    except Exception:
+        import traceback; traceback.print_exc()
+
     # ---------------------------------------------------------------- 6. export, route, settings
     for o in scn.objects: o.select_set(False)
     bpy.ops.export_scene.gltf(filepath=os.path.join(AO, 'area.gltf'), export_format='GLTF_SEPARATE', export_texture_dir='tex',
@@ -406,7 +451,7 @@ if os.environ.get('AREA') == '1':
     _json.dump({'points': pts}, open(os.path.join(AO, 'route.json'), 'w'))
     sd = -sun_dir
     _json.dump({'name': 'SALTLINE coast, %d-%d m' % (S['S0'], S['S1']), 'sun': [sd.x, sd.y, sd.z], 'sunIrradiance': [4.6, 2.9, 1.55], 'sky': [0.34, 0.37, 0.48],
-                'exposure': 1.6, 'foliage': ['card_', 'leaf', 'frond'], 'water': ['sea_water'], 'glow': [], 'tileM': 48, 'texelCm': 12, 'foliageTexelScale': 0.4,
+                'exposure': 1.6, 'foliage': ['card_', 'leaf', 'frond'], 'water': ['sea_water'], 'glow': ['lamp_glow'], 'tileM': 48, 'texelCm': 12, 'foliageTexelScale': 0.4,
                 'textureMax': int(os.environ.get('TEXTURE_MAX', '2560'))},
                open(os.path.join(AO, 'area.json'), 'w'), indent=1)
     _json.dump(TA, open(os.path.join(AO, 'export-timing.json'), 'w'), indent=1)
