@@ -109,9 +109,30 @@ This file records what was built and what was measured. It records nothing that 
 - The lane waits up to 30 minutes for the phone.
 - After the main auto run, the lane measures each line of `Reports/local/saltline-lane/VARIANTS` as its own 72 s drive.
 
+## Measured on the phone, morning of 22 December (iPhone 17 Pro Max, Wi-Fi, charging, thermal state 2 "serious" throughout)
+
+Level: export run 8, published as `saltline-stream-50898204359`, commit 0122f5d. It is 530 MB, with 562 files. The phone fetched its regions from GitHub with `-http`. A phone capture is 1434×660, scaled by MetalFX to 2868×1320.
+
+| Setting | fps | GPU ms | GPU busy | Triangles drawn |
+|---|---|---|---|---|
+| Whole level, 700 m drawn, all plants (06:22) | 72.9 | 14.8 | 108% | 1.68 M |
+| 450 m, small plants to 90 m (06:31) | 82.1 | 14.1 | 116% | 1.10 M |
+| 350 m, small plants to 60 m, stones to 100 m (06:43, lean default) | 120.0 | 5.4 | 64% | 0.29 M |
+| Lean + 4x multisampling (06:43) | 105.8 | 11.3 | 120% | 0.62 M |
+| Lean, 06:54 (phone hotter, battery 60%) | 120.0 | 8.4 | 101% | 0.28 M |
+| Lean + 2x multisampling (06:54) | 103.8 | 11.3 | 118% | — |
+
+Before the whole level was on the phone, five settings (half the pixels, render scale 0.4–0.67, bloom off, 4x multisampling) all read 62–69% busy. That reading tracked triangles and tiles, not pixels. On a hot phone the GPU's clock is lowered, so the same frame reads busier.
+
+Under 20% GPU at 120 fps was **not** reached. The lean default holds 120 fps on a phone at thermal state 2. Its busy reading was 64% at 06:43 and 101% at 06:54, the second with the phone hotter and draining.
+
 ## What stopped the work
 
-At 23:02 IST the phone, at 5% battery, dropped off the network. It did not come back while this file was written. From then on nothing could be measured on it. Every build after that was compiled and checked on the Mac but not run.
+At 23:02 IST the phone, at 5% battery, dropped off the network, and it was not reached again until the morning.
+
+The Mac switched off at about 03:00 IST and came back at about 05:55. Its disk was down to 196 MB free; deleting Claude's own copies of the old level (about 475 MB) left 12 GB free.
+
+The lane was restarted at 05:59, and the measurements above followed.
 
 ## Not done
 
