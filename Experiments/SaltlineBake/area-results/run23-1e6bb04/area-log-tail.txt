@@ -1,0 +1,200 @@
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: card_island_tree_01_lod_a2
+09:55:48 | INFO: Extracting primitive: card_island_tree_01_lod_a2
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: card_boulder_01_a0
+09:55:48 | INFO: Extracting primitive: card_boulder_01_a0
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: card_boulder_01_a1
+09:55:48 | INFO: Extracting primitive: card_boulder_01_a1
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: card_boulder_01_a2
+09:55:48 | INFO: Extracting primitive: card_boulder_01_a2
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: card_tree_small_02_lod_a0
+09:55:48 | INFO: Extracting primitive: card_tree_small_02_lod_a0
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: card_tree_small_02_lod_a1
+09:55:48 | INFO: Extracting primitive: card_tree_small_02_lod_a1
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: card_tree_small_02_lod_a2
+09:55:48 | INFO: Extracting primitive: card_tree_small_02_lod_a2
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v0_a0
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v0_a0
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v0_a1
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v0_a1
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v0_a2
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v0_a2
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v1_a0
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v1_a0
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v1_a1
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v1_a1
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v1_a2
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v1_a2
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v2_a0
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v2_a0
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v2_a1
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v2_a1
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v2_a2
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v2_a2
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v3_a0
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v3_a0
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v3_a1
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v3_a1
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v3_a2
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v3_a2
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v4_a0
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v4_a0
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v4_a1
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v4_a1
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v4_a2
+09:55:48 | INFO: Extracting primitive: card_grass_medium_01_v4_a2
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: trunk
+09:55:48 | INFO: Extracting primitive: trunk
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: fronds
+09:55:48 | INFO: Extracting primitive: fronds
+09:55:48 | INFO: Primitives created: 3
+09:55:48 | INFO: Primitives created: 3
+09:55:48 | INFO: Extracting primitive: Plane.023
+09:55:48 | INFO: Extracting primitive: Plane.023
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: banana_0
+09:55:48 | INFO: Extracting primitive: banana_0
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: banana_1
+09:55:48 | INFO: Extracting primitive: banana_1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: taro_2
+09:55:48 | INFO: Extracting primitive: taro_2
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | WARNING: More than one shader node tex image used for a texture. The resulting glTF sampler will behave like the first shader node tex image.
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: taro_0
+09:55:48 | INFO: Extracting primitive: taro_0
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: taro_1
+09:55:48 | INFO: Extracting primitive: taro_1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: banana_3
+09:55:48 | INFO: Extracting primitive: banana_3
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: banana_2
+09:55:48 | INFO: Extracting primitive: banana_2
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Primitives created: 1
+09:55:48 | INFO: Extracting primitive: chevrons
+09:55:48 | INFO: Extracting primitive: chevrons
+09:55:48 | INFO: Primitives created: 2
+09:55:48 | INFO: Primitives created: 2
+09:55:48 | INFO: Extracting primitive: roadside
+09:55:48 | INFO: Extracting primitive: roadside
+09:55:48 | INFO: Primitives created: 7
+09:55:48 | INFO: Primitives created: 7
+09:55:48 | INFO: Extracting primitive: boats
+09:55:48 | INFO: Extracting primitive: boats
+09:55:48 | INFO: Primitives created: 3
+09:55:48 | INFO: Primitives created: 3
+09:55:48 | INFO: Extracting primitive: power_poles
+09:55:48 | INFO: Extracting primitive: power_poles
+09:55:48 | INFO: Primitives created: 3
+09:55:48 | INFO: Primitives created: 3
+09:55:53 | INFO: Finished glTF 2.0 export in 20.831233501434326 s
+09:55:53 | INFO: Finished glTF 2.0 export in 20.831233501434326 s
+
+AREA exported 6536.8
