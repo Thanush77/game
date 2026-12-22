@@ -7,6 +7,55 @@ wet road, chevron signs, galvanised rails, gloss black car with droplets, spray,
 
 Nothing in this file is a result until a line says "measured on the phone".
 
+## Update: 22 December, 11:45 IST (what is measured, what is only built)
+
+Andrew's direction since 11:20: better than his target picture, every tiny detail, and the level of realism of the
+dash-camera clip he sent (a camera inside the car, power lines, signs, patched road, traffic, big clouds), on our own
+coast, not that highway. The atlas PDF (36 workstreams, 406 tasks) is the checklist.
+
+**Measured on the iPhone (build of 11:28, level run 12, 2868 x 1320, HTTP test path):**
+
+| region | target mean / p95 | ours at 8 s | note |
+|---|---|---|---|
+| sky | 0.37 / 0.79 | 0.46 / 0.59 | still too bright and too flat: no bright cloud edges (run 15 brings a photographed cumulus sky) |
+| jungle, right | 0.085 / 0.24 | 0.084 / 0.24 | tone matches; the detail does not yet (real leaves come with run 14) |
+| road, near | 0.19 / 0.49 | 0.23 / 0.83 | in range (a puddle carrying the sun's path is in this frame) |
+| road, far | 0.31 / 0.67 | 0.35 / 0.61 | in range |
+| sea | 0.46 / 0.81 | 0.51 / 0.87 | in range (was 0.33) |
+| left verge | 0.30 | 0.27 | in range |
+| rail, right | 0.25 | 0.18 | a little dark |
+
+- The wet road mirrors the palms, the jungle and the sky's glow (the cube of the car's surroundings); water stands in the
+  wheel ruts and at the edges, not in sheets. Seen in frames.
+- Instruments as in a finished game (map with the car on it, clock and metres to go, real frame rate, camera button,
+  glass controls with icons): seen in `hud-shot.jpg` (the frame with the instruments drawn over it, written once a run).
+- Sound, tyre tracks, the timed sprint: compiled and running without a crash; the sound has not been heard by me, the
+  tracks are not visible in the frames taken so far, the sprint needs a hand on the phone.
+- Frame rate 118 to 120; GPU time 7.7 ms a frame at 11:08 and 10.5 ms in one reading at 11:33 (denser level, more
+  shading, spray). **The 20% box is not met** (this is 90% and more by our meter). `-copies 2` reads 14.9 ms, so the
+  level's own drawing is roughly 5 to 7 ms of it. Cost work comes after the picture.
+- Lap means of GPU time (`gpuMsLaps`) are not in yet: every run since they were added ended early.
+
+**Why runs end early:** the iPhone is also the phone Andrew chats from. When he opens another app the game stops (its
+status clock stops with it, no crash report is written). Frames at odd side angles are his finger on the screen. A run
+is only a measurement if `laps` reaches 2.
+
+**Built, not yet seen on the phone:** the dash camera inside the car and its lens look (`-cam 4`), the nose camera's
+lens, power lines (need run 15's poles), speed and gear moved under the steering arrows.
+
+**Levels:** run 12 is on the phone (jungle wall, palms both sides, chevrons, clean asphalt). Run 14 (worn and mended
+road, rail reflectors, speed and bend signs, kilometre stones, four boats, banana and taro as real leaves) is exported
+and in its light bake. Run 15 (photographed cumulus sky `kloppenheim_06_puresky` with no painted cloud or second sun,
+power-line poles, mended squares, oil stains, blown leaves, more rock) is started. Run 13 was cancelled (run 14 holds
+all of it).
+
+**Storage:** Telegram-only storage is written and compiles; the test app has never been signed in to Telegram, and
+Andrew signs in himself. Until a level is worth keeping, tests use the HTTP path (`NO_TELEGRAM` in the lane folder).
+
+**Open, in order:** dash-camera frame; lap means with a quiet phone; run 14 on the phone; run 15 on the phone (sky,
+wires); other cars on the road; guardrail bolts and weathering; a town on the far shore that is more than dots;
+GPU cost.
+
 ## Where the last real frame stood (iPhone, 09:03 build, level run 8; region means 0-1)
 
 | region | target mean / saturation | ours | what is wrong |
