@@ -199,6 +199,12 @@ final class DriveRenderer {
         float hz = smoothstep(0.16, 0.0, abs(el - 0.01)); float lum0 = dot(c, float3(0.2126, 0.7152, 0.0722));
         float3 hcol = mix(float3(0.42, 0.44, 0.58), float3(1.0, 0.62, 0.36), saturate(glow * 1.6));
         c = mix(c, hcol, hz * 0.38 * saturate(1.0 - lum0 * 1.4));      // dark land near the horizon takes the air's colour (distance), the bright sky does not
+        // the far shore at dusk: a scatter of warm house and street lights on the dark hills just above the horizon
+        float2 tg = float2(az * 1400.0, el * 1400.0); float2 tc = floor(tg); float th = fract(sin(dot(tc, float2(12.9898, 78.233))) * 43758.5453);
+        if (el > -0.004 && el < 0.03 && lum0 < 0.22 && th > 0.965) {
+            float2 tf = fract(tg) - 0.5; float pt = exp(-dot(tf, tf) * 40.0) * (0.5 + 0.5 * fract(th * 91.7));
+            c += pt * float3(1.0, 0.72, 0.4) * 0.55 * (1.0 - glow * 0.7);
+        }
         c = saturate(mix(c, c * c * (3.0 - 2.0 * c), 0.45));
         float sl = dot(c, float3(0.2126, 0.7152, 0.0722)); c = saturate(mix(float3(sl), c, 1.08)) * 0.9;
         return half4(half3(c), 1.0h);
