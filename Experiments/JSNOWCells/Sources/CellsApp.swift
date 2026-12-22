@@ -2892,6 +2892,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                 let cl = camera.matrix(width: w, height: h, xs: s, ys: s, xc: w / 2 - 0.5, yc: h / 2 - 0.5) * SIMD4<Float>(far.x, far.y, far.z, 1)
                 upscaler?.sunUV = cl.w > 1 ? SIMD2<Float>(cl.x / cl.w * 0.5 + 0.5, 0.5 - cl.y / cl.w * 0.5) : SIMD2<Float>(-10, -10)
             }
+            upscaler?.lens = drive?.lensLook ?? 0
             upscaler?.post = drive != nil && drive?.probe != 2 && drive?.probe != 9 && !LaunchArgs.all.contains("-no-post"); upscaler?.motionBlur = 0.4 * min(1, max(0, (abs(drive?.car.u ?? 0) - 14) / 30))   // a hint of speed at the edges, not a smear
             if splitFrame {
                 upscaler?.prepare(cb)
@@ -4721,7 +4722,7 @@ struct HallowHome: View {
                     if driving {
                         var a: [String] = [me, "-drive", "-pack", game + "-streamed", "-only", "-telegram", "-cache-mb", String(Int(cacheMB))]
                         for flag in ["-autodrive", "-no-mirror-cube", "-metalfx", "-no-post", "-split", "-loud", "-silent", "-no-road-cube"] where given.contains(flag) { a.append(flag) }
-                        for flag in ["-crawl", "-start", "-start-m", "-copies", "-stone-reach", "-plant-reach", "-reach", "-msaa", "-screen-scale", "-render-scale"] {
+                        for flag in ["-crawl", "-start", "-start-m", "-copies", "-cam", "-stone-reach", "-plant-reach", "-reach", "-msaa", "-screen-scale", "-render-scale"] {
                             if let i = given.lastIndex(of: flag), i + 1 < given.count { a += [flag, given[i + 1]] }
                         }
                         LaunchArgs.all = a
@@ -6193,6 +6194,8 @@ final class Upscaler {
     var motionBlur: Float = 0
     /// Where the sun is on the screen (0-1 across and down); far off the screen when it is behind the camera. Shafts of light spread from it.
     var sunUV = SIMD2<Float>(-10, -10)
+    /// How much of a small camera's lens the picture shows (0 none, 1 the dash camera): bent lines, colour fringes, a darker rim, more bloom and grain.
+    var lens: Float = 0
     private var bloom: [MTLTexture] = []; private var postPipes: [String: MTLRenderPipelineState] = [:]; private var frameNo: Float = 0
     static let copySource = """
     #include <metal_stdlib>
@@ -6214,20 +6217,26 @@ final class Upscaler {
         c += (t.sample(s, in.uv + d * 3.2307692308).rgb + t.sample(s, in.uv - d * 3.2307692308).rgb) * 0.0702702703;
         return float4(c, 1.0);
     }
-    fragment float4 p_frag(CV in [[stage_in]], texture2d<float> t [[texture(0)]], texture2d<float> b1 [[texture(1)]], texture2d<float> b2 [[texture(2)]], constant float4 &k [[buffer(0)]]) {
+    struct PK { float4 a; float4 b; };                 // a: frame, speed blur, the sun on the screen; b: how much of a small camera's lens (the dash camera)
+    fragment float4 p_frag(CV in [[stage_in]], texture2d<float> t [[texture(0)]], texture2d<float> b1 [[texture(1)]], texture2d<float> b2 [[texture(2)]], constant PK &kk [[buffer(0)]]) {
         constexpr sampler s(filter::linear, address::clamp_to_edge);
-        float3 c = t.sample(s, in.uv).rgb;
+        float4 k = kk.a; float lens = kk.b.x; float2 uv = in.uv;
+        // a small wide lens bends straight lines outward toward the corners, and splits colours a little at the edges
+        float2 d0 = in.uv - 0.5; float2 da0 = d0 * float2(1.0, 0.46); float r2 = dot(da0, da0) * 3.3;       // about 1 in the corners
+        if (lens > 0.0) uv = 0.5 + d0 * (1.0 + 0.15 * lens * r2) / (1.0 + 0.15 * lens);
+        float3 c = t.sample(s, uv).rgb;
+        if (lens > 0.0) { float2 fr = (uv - 0.5) * (0.004 * lens * r2); c.r = t.sample(s, uv + fr).r; c.b = t.sample(s, uv - fr).b; }
         // speed: the edges of the picture streak toward the point the car is heading for (the middle stays sharp)
-        float2 dir = in.uv - float2(0.5, 0.47); float amt = k.y * smoothstep(0.3, 0.72, length(dir)) * 0.022;
-        if (amt > 0.0006) { float3 acc = c; for (int i = 1; i <= 4; i++) acc += t.sample(s, in.uv - dir * amt * float(i)).rgb; c = acc * 0.2; }
-        float3 g = b1.sample(s, in.uv).rgb * 0.5 + b2.sample(s, in.uv).rgb * 0.65;
+        float2 dir = uv - float2(0.5, 0.47); float amt = k.y * smoothstep(0.3, 0.72, length(dir)) * 0.022;
+        if (amt > 0.0006) { float3 acc = c; for (int i = 1; i <= 4; i++) acc += t.sample(s, uv - dir * amt * float(i)).rgb; c = acc * 0.2; }
+        float3 g = (b1.sample(s, uv).rgb * 0.5 + b2.sample(s, uv).rgb * 0.65) * (1.0 + 0.35 * lens);          // (a small sensor blooms more round the bright sky)
         c = saturate(c);                                                          // (above 1 the S-curve below folds colours over: cyan sparks)
         c = 1.0 - (1.0 - c) * (1.0 - saturate(g * 0.85));                        // screen blend: the glow never clips
         if (k.z > -1.0) {       // shafts from the low sun, through the palms and the damp air: the glow smeared along lines from the sun
-            float2 dv = in.uv - k.zw; float2 da = dv * float2(2.17, 1.0); float fall = exp(-dot(da, da) * 2.4);
+            float2 dv = uv - k.zw; float2 da = dv * float2(2.17, 1.0); float fall = exp(-dot(da, da) * 2.4);
             if (fall > 0.03) {
                 float3 ray = float3(0.0);
-                for (int i = 1; i <= 8; i++) ray += b1.sample(s, in.uv - dv * (float(i) * 0.09), level(0.0)).rgb * (1.0 - float(i) * 0.1);
+                for (int i = 1; i <= 8; i++) ray += b1.sample(s, uv - dv * (float(i) * 0.09), level(0.0)).rgb * (1.0 - float(i) * 0.1);
                 c = min(c + ray * (0.07 * fall) * float3(1.0, 0.8, 0.55), float3(1.0));
             }
         }
@@ -6236,8 +6245,8 @@ final class Upscaler {
         c = mix(c, c * c * (3.0 - 2.0 * c), 0.42);
         c *= mix(float3(0.93, 0.98, 1.07), float3(1.1, 1.0, 0.84), smoothstep(0.04, 0.5, L));
         c = mix(float3(dot(c, float3(0.2126, 0.7152, 0.0722))), c, 1.06);
-        float2 q = in.uv - 0.5; c *= 1.0 - dot(q, q) * 0.5;
-        float n = fract(sin(dot(in.position.xy + k.x, float2(12.9898, 78.233))) * 43758.5453) - 0.5; c += n * (1.6 / 255.0);
+        float2 q = in.uv - 0.5; c *= 1.0 - dot(q, q) * (0.5 + 0.45 * lens);
+        float n = fract(sin(dot(in.position.xy + k.x, float2(12.9898, 78.233))) * 43758.5453) - 0.5; c += n * ((1.6 + 2.2 * lens) / 255.0);
         return float4(c, 1.0);
     }
     """
@@ -6359,9 +6368,9 @@ final class Upscaler {
         guard bloom.count == 4, let fin = postPipe("p_frag", drawable.pixelFormat, lib) else { return false }
         let pd = MTLRenderPassDescriptor(); pd.colorAttachments[0].texture = drawable; pd.colorAttachments[0].loadAction = .dontCare; pd.colorAttachments[0].storeAction = .store
         guard let e = cb.makeRenderCommandEncoder(descriptor: pd) else { return false }
-        frameNo = (frameNo + 1).truncatingRemainder(dividingBy: 997); var k = SIMD4<Float>(frameNo * 7.31, motionBlur, sunUV.x, sunUV.y)
+        frameNo = (frameNo + 1).truncatingRemainder(dividingBy: 997); var k = [SIMD4<Float>(frameNo * 7.31, motionBlur, sunUV.x, sunUV.y), SIMD4<Float>(lens, 0, 0, 0)]
         e.setRenderPipelineState(fin); e.setFragmentTexture(upscaled, index: 0); e.setFragmentTexture(bloom[0], index: 1); e.setFragmentTexture(bloom[2], index: 2)
-        e.setFragmentBytes(&k, length: 16, index: 0); e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); e.endEncoding()
+        e.setFragmentBytes(&k, length: 32, index: 0); e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); e.endEncoding()
         return true
     }
 }
@@ -7163,6 +7172,8 @@ final class DriveRenderer {
     // frame (all six in a twentieth of a second), blurred down its mip levels for the duller surfaces.
     private var envCube: MTLTexture?, envDepth: MTLTexture?, noCube: MTLTexture?; private var envFace = 0, envFilled = 0
     private(set) var envReady = false
+    /// The camera is inside the car: its glass is left out (seen from inside it is clear).
+    var seenFromInside = false
     /// The finished cube of the car's surroundings (nil until all six sides were drawn once).
     var surroundings: MTLTexture? { envReady ? envCube : nil }
     /// How much sun reaches the car's nose and its tail (0 to 1): tree shadows pass along the body.
@@ -7225,6 +7236,11 @@ final class DriveRenderer {
                     var bc = SIMD3<Float>(base.count > 0 ? base[0] : 0.5, base.count > 1 ? base[1] : 0.5, base.count > 2 ? base[2] : 0.5)
                     var metal = (mj["metal"] as? NSNumber)?.floatValue ?? 0
                     if kind == 1 { bc = SIMD3(0.006, 0.006, 0.007); metal = 0; rough = 0.35 }       // SALTLINE GT3: deep black under the clear coat, not chrome
+                    // the cabin's trim arrived pure black (it would be a hole in the picture from the dash camera): dark leather and carpet
+                    let trim = ((mj["name"] as? String) ?? "").lowercased()
+                    if kind == 0, simd_reduce_max(bc) < 0.02, trim.contains("interior") || trim.contains("dashboard") || trim.contains("panel") || trim.contains("floormat") {
+                        bc = SIMD3(0.032, 0.029, 0.027); metal = 0; rough = 0.78
+                    }
                     if kind == 3, ((mj["name"] as? String) ?? "").lowercased().contains("brake") { brakeMats.insert(k) }
                     matNames.append((mj["name"] as? String) ?? "")
                     mats.append(Mat(base: SIMD4(bc, 1),
@@ -7431,6 +7447,7 @@ final class DriveRenderer {
                 enc.setVertexBytes(&u, length: MemoryLayout<CU>.stride, index: 1)
             }
             var m = mats[p.material]
+            if seenFromInside, m.params.z == 2 { continue }
             if brakeMats.contains(p.material) { m.emit *= 1 + 4 * brakeGlow }
             enc.setFragmentBytes(&m, length: MemoryLayout<Mat>.stride, index: 2); enc.setFragmentTexture(textures[p.material] ?? white, index: 0)
             enc.drawIndexedPrimitives(type: .triangle, indexCount: p.count, indexType: .uint32, indexBuffer: ib, indexBufferOffset: p.first * 4)
@@ -7468,8 +7485,11 @@ final class DriveMode {
         return (max(0, min(1, done / total)), max(0, total - done))
     }
     /// The views the camera button steps through: behind the car, further back and higher, low and close, and from the nose (no car in the picture).
-    static let cameraNames = ["CHASE", "FAR", "LOW", "NOSE"]
-    var camMode = 0
+    /// DASH: a camera inside the car, behind the screen, as a dash camera sees the road (the glass is not drawn from inside).
+    static let cameraNames = ["CHASE", "FAR", "LOW", "NOSE", "DASH"]
+    var camMode: Int = { if let k = LaunchArgs.all.lastIndex(of: "-cam"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]), v >= 0, v < 5 { return v }; return 0 }()
+    /// How much of a small camera's lens the picture should show (0 none; the dash camera 1): set for the camera pass.
+    var lensLook: Float { camMode == 4 ? 1 : (camMode == 3 ? 0.35 : 0) }
     var timerText: String {
         func show(_ t: Double, _ places: Int) -> String { let m = Int(t) / 60; let sec = t - Double(m * 60); return places == 1 ? String(format: "%d:%04.1f", m, sec) : String(format: "%d:%05.2f", m, sec) }
         if timing { return show(lapClock, 1) }
@@ -7670,7 +7690,7 @@ final class DriveMode {
         if !looking { lookIdle += dt
             if lookIdle > 2.2, sp > 3 { let k = 1 - exp(-dt * 1.8); lookYaw = atan2(sin(lookYaw), cos(lookYaw)) * (1 - k); lookPitch *= 1 - k }
         }
-        let backs: [Float] = [5.9, 8.4, 4.7, 5.9], ups: [Float] = [1.75, 2.6, 1.08, 1.75]
+        let backs: [Float] = [5.9, 8.4, 4.7, 5.9, 5.9], ups: [Float] = [1.75, 2.6, 1.08, 1.75, 1.75]
         let pull: Float = max(-0.9, min(0.75, car.ax * 0.09)); let back: Float = backs[camMode] + pull
         let up: Float = ups[camMode] + max(-0.25, min(0.12, car.ax * 0.025))
         let ah: Float = camHd + lookYaw, cp: Float = cos(lookPitch), spi: Float = sin(lookPitch)
@@ -7698,6 +7718,15 @@ final class DriveMode {
             let nose = SIMD3<Float>(car.pos.x + f2.x * 2.5, car.pos.y + f2.y * 2.5, car.z + 0.62 + heave)
             camera.eye = nose * inchesPerMetre; camera.yaw = car.yaw + lookYaw; camera.pitchUp = car.pitch + bodyPitch * 0.6 + lookPitch
             camera.roll = bodyRoll * 0.7; fov = 58 + sp * 0.12
+        }
+        renderer.seenFromInside = camMode == 4
+        if camMode == 4 {                                                // inside, on the middle of the screen's lower edge, looking over the dash
+            let m = model; let e = m * SIMD4<Float>(0.45, 0, 0.93, 1)
+            camera.eye = SIMD3<Float>(e.x, e.y, e.z); camera.yaw = car.yaw + max(-1.2, min(1.2, lookYaw))
+            camera.pitchUp = car.pitch + bodyPitch - 0.035 + max(-0.3, min(0.3, lookPitch)); camera.roll = bodyRoll
+            // the car's own shake reaches a camera fixed to it
+            camera.pitchUp += (sin(tt * 43.0) * sin(tt * 19.3) * 0.0016 + max(-0.006, min(0.006, heaveV * 0.014))) * sf
+            fov = 62
         }
     }
 

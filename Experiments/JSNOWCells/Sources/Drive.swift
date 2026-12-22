@@ -400,6 +400,8 @@ final class DriveRenderer {
     // frame (all six in a twentieth of a second), blurred down its mip levels for the duller surfaces.
     private var envCube: MTLTexture?, envDepth: MTLTexture?, noCube: MTLTexture?; private var envFace = 0, envFilled = 0
     private(set) var envReady = false
+    /// The camera is inside the car: its glass is left out (seen from inside it is clear).
+    var seenFromInside = false
     /// The finished cube of the car's surroundings (nil until all six sides were drawn once).
     var surroundings: MTLTexture? { envReady ? envCube : nil }
     /// How much sun reaches the car's nose and its tail (0 to 1): tree shadows pass along the body.
@@ -462,6 +464,11 @@ final class DriveRenderer {
                     var bc = SIMD3<Float>(base.count > 0 ? base[0] : 0.5, base.count > 1 ? base[1] : 0.5, base.count > 2 ? base[2] : 0.5)
                     var metal = (mj["metal"] as? NSNumber)?.floatValue ?? 0
                     if kind == 1 { bc = SIMD3(0.006, 0.006, 0.007); metal = 0; rough = 0.35 }       // SALTLINE GT3: deep black under the clear coat, not chrome
+                    // the cabin's trim arrived pure black (it would be a hole in the picture from the dash camera): dark leather and carpet
+                    let trim = ((mj["name"] as? String) ?? "").lowercased()
+                    if kind == 0, simd_reduce_max(bc) < 0.02, trim.contains("interior") || trim.contains("dashboard") || trim.contains("panel") || trim.contains("floormat") {
+                        bc = SIMD3(0.032, 0.029, 0.027); metal = 0; rough = 0.78
+                    }
                     if kind == 3, ((mj["name"] as? String) ?? "").lowercased().contains("brake") { brakeMats.insert(k) }
                     matNames.append((mj["name"] as? String) ?? "")
                     mats.append(Mat(base: SIMD4(bc, 1),
@@ -668,6 +675,7 @@ final class DriveRenderer {
                 enc.setVertexBytes(&u, length: MemoryLayout<CU>.stride, index: 1)
             }
             var m = mats[p.material]
+            if seenFromInside, m.params.z == 2 { continue }
             if brakeMats.contains(p.material) { m.emit *= 1 + 4 * brakeGlow }
             enc.setFragmentBytes(&m, length: MemoryLayout<Mat>.stride, index: 2); enc.setFragmentTexture(textures[p.material] ?? white, index: 0)
             enc.drawIndexedPrimitives(type: .triangle, indexCount: p.count, indexType: .uint32, indexBuffer: ib, indexBufferOffset: p.first * 4)
@@ -705,8 +713,11 @@ final class DriveMode {
         return (max(0, min(1, done / total)), max(0, total - done))
     }
     /// The views the camera button steps through: behind the car, further back and higher, low and close, and from the nose (no car in the picture).
-    static let cameraNames = ["CHASE", "FAR", "LOW", "NOSE"]
-    var camMode = 0
+    /// DASH: a camera inside the car, behind the screen, as a dash camera sees the road (the glass is not drawn from inside).
+    static let cameraNames = ["CHASE", "FAR", "LOW", "NOSE", "DASH"]
+    var camMode: Int = { if let k = LaunchArgs.all.lastIndex(of: "-cam"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]), v >= 0, v < 5 { return v }; return 0 }()
+    /// How much of a small camera's lens the picture should show (0 none; the dash camera 1): set for the camera pass.
+    var lensLook: Float { camMode == 4 ? 1 : (camMode == 3 ? 0.35 : 0) }
     var timerText: String {
         func show(_ t: Double, _ places: Int) -> String { let m = Int(t) / 60; let sec = t - Double(m * 60); return places == 1 ? String(format: "%d:%04.1f", m, sec) : String(format: "%d:%05.2f", m, sec) }
         if timing { return show(lapClock, 1) }
@@ -907,7 +918,7 @@ final class DriveMode {
         if !looking { lookIdle += dt
             if lookIdle > 2.2, sp > 3 { let k = 1 - exp(-dt * 1.8); lookYaw = atan2(sin(lookYaw), cos(lookYaw)) * (1 - k); lookPitch *= 1 - k }
         }
-        let backs: [Float] = [5.9, 8.4, 4.7, 5.9], ups: [Float] = [1.75, 2.6, 1.08, 1.75]
+        let backs: [Float] = [5.9, 8.4, 4.7, 5.9, 5.9], ups: [Float] = [1.75, 2.6, 1.08, 1.75, 1.75]
         let pull: Float = max(-0.9, min(0.75, car.ax * 0.09)); let back: Float = backs[camMode] + pull
         let up: Float = ups[camMode] + max(-0.25, min(0.12, car.ax * 0.025))
         let ah: Float = camHd + lookYaw, cp: Float = cos(lookPitch), spi: Float = sin(lookPitch)
@@ -935,6 +946,15 @@ final class DriveMode {
             let nose = SIMD3<Float>(car.pos.x + f2.x * 2.5, car.pos.y + f2.y * 2.5, car.z + 0.62 + heave)
             camera.eye = nose * inchesPerMetre; camera.yaw = car.yaw + lookYaw; camera.pitchUp = car.pitch + bodyPitch * 0.6 + lookPitch
             camera.roll = bodyRoll * 0.7; fov = 58 + sp * 0.12
+        }
+        renderer.seenFromInside = camMode == 4
+        if camMode == 4 {                                                // inside, on the middle of the screen's lower edge, looking over the dash
+            let m = model; let e = m * SIMD4<Float>(0.45, 0, 0.93, 1)
+            camera.eye = SIMD3<Float>(e.x, e.y, e.z); camera.yaw = car.yaw + max(-1.2, min(1.2, lookYaw))
+            camera.pitchUp = car.pitch + bodyPitch - 0.035 + max(-0.3, min(0.3, lookPitch)); camera.roll = bodyRoll
+            // the car's own shake reaches a camera fixed to it
+            camera.pitchUp += (sin(tt * 43.0) * sin(tt * 19.3) * 0.0016 + max(-0.006, min(0.006, heaveV * 0.014))) * sf
+            fov = 62
         }
     }
 

@@ -928,7 +928,7 @@ struct HallowHome: View {
                     if driving {
                         var a: [String] = [me, "-drive", "-pack", game + "-streamed", "-only", "-telegram", "-cache-mb", String(Int(cacheMB))]
                         for flag in ["-autodrive", "-no-mirror-cube", "-metalfx", "-no-post", "-split", "-loud", "-silent", "-no-road-cube"] where given.contains(flag) { a.append(flag) }
-                        for flag in ["-crawl", "-start", "-start-m", "-copies", "-stone-reach", "-plant-reach", "-reach", "-msaa", "-screen-scale", "-render-scale"] {
+                        for flag in ["-crawl", "-start", "-start-m", "-copies", "-cam", "-stone-reach", "-plant-reach", "-reach", "-msaa", "-screen-scale", "-render-scale"] {
                             if let i = given.lastIndex(of: flag), i + 1 < given.count { a += [flag, given[i + 1]] }
                         }
                         LaunchArgs.all = a

@@ -848,6 +848,8 @@ final class Upscaler {
     var motionBlur: Float = 0
     /// Where the sun is on the screen (0-1 across and down); far off the screen when it is behind the camera. Shafts of light spread from it.
     var sunUV = SIMD2<Float>(-10, -10)
+    /// How much of a small camera's lens the picture shows (0 none, 1 the dash camera): bent lines, colour fringes, a darker rim, more bloom and grain.
+    var lens: Float = 0
     private var bloom: [MTLTexture] = []; private var postPipes: [String: MTLRenderPipelineState] = [:]; private var frameNo: Float = 0
     static let copySource = """
     #include <metal_stdlib>
@@ -869,20 +871,26 @@ final class Upscaler {
         c += (t.sample(s, in.uv + d * 3.2307692308).rgb + t.sample(s, in.uv - d * 3.2307692308).rgb) * 0.0702702703;
         return float4(c, 1.0);
     }
-    fragment float4 p_frag(CV in [[stage_in]], texture2d<float> t [[texture(0)]], texture2d<float> b1 [[texture(1)]], texture2d<float> b2 [[texture(2)]], constant float4 &k [[buffer(0)]]) {
+    struct PK { float4 a; float4 b; };                 // a: frame, speed blur, the sun on the screen; b: how much of a small camera's lens (the dash camera)
+    fragment float4 p_frag(CV in [[stage_in]], texture2d<float> t [[texture(0)]], texture2d<float> b1 [[texture(1)]], texture2d<float> b2 [[texture(2)]], constant PK &kk [[buffer(0)]]) {
         constexpr sampler s(filter::linear, address::clamp_to_edge);
-        float3 c = t.sample(s, in.uv).rgb;
+        float4 k = kk.a; float lens = kk.b.x; float2 uv = in.uv;
+        // a small wide lens bends straight lines outward toward the corners, and splits colours a little at the edges
+        float2 d0 = in.uv - 0.5; float2 da0 = d0 * float2(1.0, 0.46); float r2 = dot(da0, da0) * 3.3;       // about 1 in the corners
+        if (lens > 0.0) uv = 0.5 + d0 * (1.0 + 0.15 * lens * r2) / (1.0 + 0.15 * lens);
+        float3 c = t.sample(s, uv).rgb;
+        if (lens > 0.0) { float2 fr = (uv - 0.5) * (0.004 * lens * r2); c.r = t.sample(s, uv + fr).r; c.b = t.sample(s, uv - fr).b; }
         // speed: the edges of the picture streak toward the point the car is heading for (the middle stays sharp)
-        float2 dir = in.uv - float2(0.5, 0.47); float amt = k.y * smoothstep(0.3, 0.72, length(dir)) * 0.022;
-        if (amt > 0.0006) { float3 acc = c; for (int i = 1; i <= 4; i++) acc += t.sample(s, in.uv - dir * amt * float(i)).rgb; c = acc * 0.2; }
-        float3 g = b1.sample(s, in.uv).rgb * 0.5 + b2.sample(s, in.uv).rgb * 0.65;
+        float2 dir = uv - float2(0.5, 0.47); float amt = k.y * smoothstep(0.3, 0.72, length(dir)) * 0.022;
+        if (amt > 0.0006) { float3 acc = c; for (int i = 1; i <= 4; i++) acc += t.sample(s, uv - dir * amt * float(i)).rgb; c = acc * 0.2; }
+        float3 g = (b1.sample(s, uv).rgb * 0.5 + b2.sample(s, uv).rgb * 0.65) * (1.0 + 0.35 * lens);          // (a small sensor blooms more round the bright sky)
         c = saturate(c);                                                          // (above 1 the S-curve below folds colours over: cyan sparks)
         c = 1.0 - (1.0 - c) * (1.0 - saturate(g * 0.85));                        // screen blend: the glow never clips
         if (k.z > -1.0) {       // shafts from the low sun, through the palms and the damp air: the glow smeared along lines from the sun
-            float2 dv = in.uv - k.zw; float2 da = dv * float2(2.17, 1.0); float fall = exp(-dot(da, da) * 2.4);
+            float2 dv = uv - k.zw; float2 da = dv * float2(2.17, 1.0); float fall = exp(-dot(da, da) * 2.4);
             if (fall > 0.03) {
                 float3 ray = float3(0.0);
-                for (int i = 1; i <= 8; i++) ray += b1.sample(s, in.uv - dv * (float(i) * 0.09), level(0.0)).rgb * (1.0 - float(i) * 0.1);
+                for (int i = 1; i <= 8; i++) ray += b1.sample(s, uv - dv * (float(i) * 0.09), level(0.0)).rgb * (1.0 - float(i) * 0.1);
                 c = min(c + ray * (0.07 * fall) * float3(1.0, 0.8, 0.55), float3(1.0));
             }
         }
@@ -891,8 +899,8 @@ final class Upscaler {
         c = mix(c, c * c * (3.0 - 2.0 * c), 0.42);
         c *= mix(float3(0.93, 0.98, 1.07), float3(1.1, 1.0, 0.84), smoothstep(0.04, 0.5, L));
         c = mix(float3(dot(c, float3(0.2126, 0.7152, 0.0722))), c, 1.06);
-        float2 q = in.uv - 0.5; c *= 1.0 - dot(q, q) * 0.5;
-        float n = fract(sin(dot(in.position.xy + k.x, float2(12.9898, 78.233))) * 43758.5453) - 0.5; c += n * (1.6 / 255.0);
+        float2 q = in.uv - 0.5; c *= 1.0 - dot(q, q) * (0.5 + 0.45 * lens);
+        float n = fract(sin(dot(in.position.xy + k.x, float2(12.9898, 78.233))) * 43758.5453) - 0.5; c += n * ((1.6 + 2.2 * lens) / 255.0);
         return float4(c, 1.0);
     }
     """
@@ -1014,9 +1022,9 @@ final class Upscaler {
         guard bloom.count == 4, let fin = postPipe("p_frag", drawable.pixelFormat, lib) else { return false }
         let pd = MTLRenderPassDescriptor(); pd.colorAttachments[0].texture = drawable; pd.colorAttachments[0].loadAction = .dontCare; pd.colorAttachments[0].storeAction = .store
         guard let e = cb.makeRenderCommandEncoder(descriptor: pd) else { return false }
-        frameNo = (frameNo + 1).truncatingRemainder(dividingBy: 997); var k = SIMD4<Float>(frameNo * 7.31, motionBlur, sunUV.x, sunUV.y)
+        frameNo = (frameNo + 1).truncatingRemainder(dividingBy: 997); var k = [SIMD4<Float>(frameNo * 7.31, motionBlur, sunUV.x, sunUV.y), SIMD4<Float>(lens, 0, 0, 0)]
         e.setRenderPipelineState(fin); e.setFragmentTexture(upscaled, index: 0); e.setFragmentTexture(bloom[0], index: 1); e.setFragmentTexture(bloom[2], index: 2)
-        e.setFragmentBytes(&k, length: 16, index: 0); e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); e.endEncoding()
+        e.setFragmentBytes(&k, length: 32, index: 0); e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); e.endEncoding()
         return true
     }
 }
