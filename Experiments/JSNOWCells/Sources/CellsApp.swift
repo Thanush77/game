@@ -5480,7 +5480,7 @@ final class SurfaceWorld {
             let small = kind == 1 && ["grass", "fern", "shrub_03", "shrub_04", "rooibos"].contains { nm.contains($0) }
             let stones = nm.contains("rock_07")            // the roadside stones and pebbles (one scanned stone, many sizes)
             let tint: Int32 = nm.contains("palm_leaf") ? 1 : 0
-            mats.append(Material(region: m["region"] as? String ?? "", masked: m["masked"] as? Bool ?? false, kind: kind, glow: m["glow"] as? Bool ?? false, small: small, stones: stones, tint: tint, card: nm.hasPrefix("card_"), sign: nm.contains("chevron")))
+            mats.append(Material(region: m["region"] as? String ?? "", masked: m["masked"] as? Bool ?? false, kind: kind, glow: m["glow"] as? Bool ?? false, small: small, stones: stones, tint: tint, card: nm.hasPrefix("card_"), sign: nm.contains("chevron") || nm.contains("reflector") || nm.hasPrefix("sign_")))
         }
         materials = mats
         var list: [Info] = []

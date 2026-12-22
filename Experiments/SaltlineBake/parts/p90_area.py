@@ -512,6 +512,157 @@ if os.environ.get('AREA') == '1':
         print('AREA chevron signs: none (%s)' % _e, flush=True)
     except Exception:
         import traceback; traceback.print_exc()
+    # ---------------------------------------------------------------- 5c. what a real road carries besides its rails: reflectors on the rail posts,
+    # a speed sign, a warning before each bend, a kilometre stone every 100 m; and fishing boats lying off the shore, a lamp lit on each
+    try:
+        FONT = {'0': '01110100011001110101110011000101110', '1': '00100011000010000100001000010001110', '2': '01110100010000100010001000100011111',
+                '3': '11110000010000101110000010000111110', '4': '00010001100101010010111110001000010', '5': '11111100001111000001000011000101110',
+                '6': '00110010001000011110100011000101110', '7': '11111000010001000100010000100001000', '8': '01110100011000101110100011000101110',
+                '9': '01110100011000101111000010001001100', '.': '00000000000000000000000000110001100'}
+        def write(px, text, x0, y0, cell, colour):
+            # 5 x 7 figures, `cell` pixels a dot, top-left at (x0, y0) (rows count down from the top)
+            for ch in text:
+                g_ = FONT.get(ch)
+                if g_:
+                    for k_ in range(35):
+                        if g_[k_] == '1':
+                            r_, c_ = divmod(k_, 5); px[y0 + r_ * cell:y0 + (r_ + 1) * cell, x0 + c_ * cell:x0 + (c_ + 1) * cell, :3] = colour
+                x0 += 6 * cell
+        def picture(name, px):
+            im = bpy.data.images.new(name, px.shape[1], px.shape[0], alpha=True); im.pixels[:] = px[::-1].ravel()
+            fp = os.path.join(AO, 'tex', name + '.png'); im.filepath_raw = fp; im.file_format = 'PNG'; im.save()
+            m_ = bpy.data.materials.new(name); m_.use_nodes = True; b_ = m_.node_tree.nodes['Principled BSDF']
+            t_ = m_.node_tree.nodes.new('ShaderNodeTexImage'); t_.image = bpy.data.images.load(fp); m_.node_tree.links.new(t_.outputs['Color'], b_.inputs['Base Color'])
+            b_.inputs['Roughness'].default_value = 0.5; return m_
+        def plain(name, rgb_, rough=0.6):
+            m_ = bpy.data.materials.new(name); m_.use_nodes = True; b_ = m_.node_tree.nodes['Principled BSDF']
+            b_.inputs['Base Color'].default_value = (*rgb_, 1); b_.inputs['Roughness'].default_value = rough; return m_
+        st = bpy.data.materials.get('steel') or plain('steel', (0.42, 0.44, 0.45))
+        # -- pictures: a round speed sign (white, red ring, 80), a warning triangle with a bending arrow, the stones' figures (5.4 ... one strip)
+        Q = 160; yy, xx = np.mgrid[0:Q, 0:Q]; rr_ = np.hypot(xx - Q / 2 + 0.5, yy - Q / 2 + 0.5) / (Q / 2)
+        sp_ = np.ones((Q, Q, 4), np.float32); sp_[..., :3] = 0.9; sp_[(rr_ > 0.74), :3] = (0.62, 0.03, 0.03); sp_[(rr_ > 0.97), :3] = 0.85
+        write(sp_, '80', Q // 2 - 44, Q // 2 - 28, 8, (0.02, 0.02, 0.02)); m_speed = picture('sign_speed', sp_)
+        tw = np.ones((Q, Q, 4), np.float32); tw[..., :3] = (0.62, 0.03, 0.03)
+        u_ = (xx + 0.5) / Q; v_ = 1.0 - (yy + 0.5) / Q                                      # v_: 0 at the foot, 1 at the tip
+        inner = (v_ > 0.12) & (np.abs(u_ - 0.5) < 0.5 * (1.0 - v_) - 0.085) ; tw[inner, :3] = 0.9
+        # the arrow: up the middle, then leaning to the right (the mesh mirrors it for a left bend)
+        cx_ = 0.5 + np.clip(v_ - 0.34, 0, 1) ** 1.6 * 0.75 - 0.03; shaft = (np.abs(u_ - cx_) < 0.035) & (v_ > 0.2) & (v_ < 0.58)
+        head = (v_ > 0.52) & (v_ < 0.68) & (np.abs(u_ - (0.5 + (0.6 - 0.34) ** 1.6 * 0.75 - 0.03)) < (0.68 - v_) * 0.6)
+        tw[(shaft | head) & inner, :3] = 0.02; m_bend = picture('sign_bend', tw)
+        km0 = S['S0'] / 1000.0; labels = ['%.1f' % (km0 + 0.1 * k_) for k_ in range(0, int((S['S1'] - S['S0']) / 100) + 1)]
+        CW, CH = 64, 96; strip = np.ones((CH, CW * len(labels), 4), np.float32); strip[..., :3] = (0.78, 0.77, 0.72)
+        strip[:14, :, :3] = (0.55, 0.06, 0.05)                                                                       # a red cap, as on a kilometre stone
+        for k_, t_ in enumerate(labels): write(strip, t_, k_ * CW + (CW - (len(t_) * 6 - 1) * 3) // 2, 34, 3, (0.03, 0.03, 0.03))
+        m_km = picture('km_stone', strip)
+        m_rw = plain('reflector_white', (0.92, 0.92, 0.9), 0.3); m_ra = plain('reflector_amber', (0.95, 0.5, 0.04), 0.3)
+        m_cc = plain('stone_concrete', (0.5, 0.49, 0.46), 0.85)
+        bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap'); MATS = [st, m_speed, m_bend, m_km, m_rw, m_ra, m_cc]
+        def quad(pts, mi, uvs=((0, 0), (1, 0), (1, 1), (0, 1))):
+            f_ = bm.faces.new([bm.verts.new(p_) for p_ in pts]); f_.material_index = mi
+            for lp, uv_ in zip(f_.loops, uvs): lp[uvl].uv = uv_
+            return f_
+        def at_side(i, metres_right):
+            # a place beside the road at route point i: metres to the right of the centre line; its ground, the travel direction and its left
+            r = R[i]; hd = r[3]; fx, fy = math.cos(hd), math.sin(hd); lx, ly = -fy, fx; lat = 1.8 - metres_right
+            x = r[0] + lx * lat; y = r[1] + ly * lat; return x, y, ground_at(x, y, r[2] - 1.2), fx, fy, lx, ly
+        def post(x, y, z, h, rad=0.035):
+            g0 = len(bm.faces)
+            bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=8, radius1=rad, radius2=rad, depth=h, matrix=Matrix.Translation((x, y, z + h / 2)))
+            bm.faces.ensure_lookup_table()
+            for f_ in bm.faces[g0:]: f_.material_index = 0
+        n_r = n_sg = n_k = 0
+        # reflectors: a small tab on every fourth rail post, white on the driver's right, amber on his left, facing him
+        for k_, (x, y, z, yaw) in enumerate(S['posts']):
+            if k_ % 4: continue
+            lat, lx, ly = road_side(x, y); fx, fy = ly, -lx
+            sg_ = 1.0 if lat >= 0 else -1.0; x -= sg_ * lx * 0.1; y -= sg_ * ly * 0.1          # on the beam's top edge (the beam stands 0.1 m nearer the road than its posts)
+            zc = z + 0.885; w_, h_ = 0.045, 0.05
+            quad([(x + lx * w_, y + ly * w_, zc - h_), (x - lx * w_, y - ly * w_, zc - h_), (x - lx * w_, y - ly * w_, zc + h_), (x + lx * w_, y + ly * w_, zc + h_)], 4 if lat < 0 else 5)
+            n_r += 1
+        # the speed sign, 45 m into the stretch; a round plate 0.6 m across, its middle 2.0 m up, facing the driver
+        def plate(i, metres_right, zc, radius, mi, sides, flip=False):
+            x, y, z, fx, fy, lx, ly = at_side(i, metres_right); post(x, y, z, zc + radius * 0.2)
+            cx, cy = x - fx * 0.05, y - fy * 0.05; vs = []; uvs = []
+            for k_ in range(sides):
+                a_ = math.pi / 2 + 2 * math.pi * k_ / sides if sides == 3 else 2 * math.pi * (k_ + 0.5) / sides
+                s_, t_ = math.cos(a_), math.sin(a_)                                                     # s_: + to the driver's right
+                vs.append((cx - lx * s_ * radius, cy - ly * s_ * radius, z + zc + t_ * radius))
+                if sides == 3: uq = (0.5, 1.0) if k_ == 0 else ((0.0, 0.0) if s_ < 0 else (1.0, 0.0))
+                else: uq = (0.5 + 0.5 * s_, 0.5 + 0.5 * t_)
+                uvs.append(((1.0 - uq[0]) if flip else uq[0], uq[1]))
+            quad(vs, mi, uvs)
+        if len(R) > 30: plate(9, 6.2, 2.0, 0.3, 1, 20); n_sg += 1
+        # a warning triangle 70 m before each bend begins (the arrow leans the way the road goes)
+        bends = []; inside = False
+        for i in range(2, len(R) - 3):
+            h0, h1 = R[i - 2][3], R[i + 2][3]; turn = math.atan2(math.sin(h1 - h0), math.cos(h1 - h0)) / 20.0
+            if abs(turn) >= 0.0013 and not inside: bends.append((i, turn)); inside = True
+            elif abs(turn) < 0.0009: inside = False
+        for i, turn in bends:
+            j = i - 14
+            if j < 3: continue
+            x, y, z, fx, fy, lx, ly = at_side(j, 6.2); post(x, y, z, 1.75)
+            cx, cy = x - fx * 0.05, y - fy * 0.05; zc = z + 1.75; hw = 0.4; left_bend = turn > 0
+            pts = [(cx + lx * hw, cy + ly * hw, zc - 0.25), (cx - lx * hw, cy - ly * hw, zc - 0.25), (cx, cy, zc + 0.45)]       # driver's left, right, tip
+            quad(pts, 2, ((1.0, 0.0), (0.0, 0.0), (0.5, 1.0)) if left_bend else ((0.0, 0.0), (1.0, 0.0), (0.5, 1.0))); n_sg += 1
+        # kilometre stones: every 100 m on the right, a painted concrete stone 0.55 m tall with its figure toward the driver
+        for k_, t_ in enumerate(labels):
+            i = min(len(R) - 2, k_ * 20 + 1); x, y, z, fx, fy, lx, ly = at_side(i, 6.35)
+            w_, d_, h_ = 0.16, 0.07, 0.55; g0 = len(bm.faces)
+            bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation((x, y, z + h_ / 2 - 0.04)) @ Matrix.Rotation(R[i][3], 4, 'Z') @ Matrix.Diagonal((d_ * 2, w_ * 2, h_, 1)))
+            bm.faces.ensure_lookup_table()
+            for f_ in bm.faces[g0:]: f_.material_index = 6
+            bx, by = x - fx * (d_ + 0.004), y - fy * (d_ + 0.004); u0, u1 = k_ / len(labels), (k_ + 1) / len(labels)
+            quad([(bx + lx * w_, by + ly * w_, z - 0.04), (bx - lx * w_, by - ly * w_, z - 0.04), (bx - lx * w_, by - ly * w_, z + h_ - 0.04), (bx + lx * w_, by + ly * w_, z + h_ - 0.04)], 3,
+                 ((u0, 0.0), (u1, 0.0), (u1, 1.0), (u0, 1.0))); n_k += 1
+        me = bpy.data.meshes.new('roadside'); bm.to_mesh(me); bm.free()
+        for m_ in MATS: me.materials.append(m_)
+        ob = bpy.data.objects.new('roadside', me); scn.collection.objects.link(ob)
+        print('AREA roadside: reflectors %d, signs %d, kilometre stones %d' % (n_r, n_sg, n_k), flush=True)
+    except Exception:
+        import traceback; traceback.print_exc()
+    try:
+        hullm = bpy.data.materials.new('boat_hull'); hullm.use_nodes = True; hullm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.1, 0.16, 0.2, 1)
+        deckm = bpy.data.materials.new('boat_deck'); deckm.use_nodes = True; deckm.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.5, 0.47, 0.4, 1)
+        lampm = bpy.data.materials.new('lamp_glow_boat'); lampm.use_nodes = True; lb_ = lampm.node_tree.nodes['Principled BSDF']
+        lb_.inputs['Base Color'].default_value = (1.0, 0.82, 0.5, 1); lb_.inputs['Emission Color'].default_value = (1.0, 0.75, 0.4, 1); lb_.inputs['Emission Strength'].default_value = 6.0
+        bm = bmesh.new(); n_b = 0
+        for b_ in S.get('boats', []):
+            Mb = Matrix.Translation((b_['x'], b_['y'], 0.0)) @ Matrix.Rotation(b_['r'], 4, 'Z') @ Matrix.Scale(b_['s'], 4)
+            # the hull: sections from stern to bow, each a rounded V; beam 2.3 m, 7.5 m long, a sheer rising to the bow
+            NS, NP = 11, 9; rings = []
+            for i in range(NS):
+                t = i / (NS - 1); xh = -3.4 + 7.5 * t; beam = 1.15 * (math.sin(math.pi * min(1.0, 0.22 + t * 0.9)) ** 0.6) * (1.0 if t < 0.75 else max(0.0, 1.0 - ((t - 0.75) / 0.25) ** 2.2))
+                sheer = 0.75 + 0.55 * t ** 2.4; keel = -0.45 + 0.5 * max(0.0, t - 0.8) / 0.2 * 0.9
+                ring = []
+                for k_ in range(NP):
+                    a_ = -1.0 + 2.0 * k_ / (NP - 1); yb = a_ * beam; zb = keel + (sheer - keel) * abs(a_) ** 1.7
+                    ring.append(bm.verts.new(Mb @ Vector((xh, yb, zb))))
+                rings.append(ring)
+            g0 = len(bm.faces)
+            for i in range(NS - 1):
+                for k_ in range(NP - 1): bm.faces.new([rings[i][k_], rings[i + 1][k_], rings[i + 1][k_ + 1], rings[i][k_ + 1]])
+            bm.faces.new(rings[0])                                                           # the transom
+            bm.faces.ensure_lookup_table()
+            for f_ in bm.faces[g0:]: f_.material_index = 0; f_.smooth = True
+            g1 = len(bm.faces)
+            for i in range(NS - 1): bm.faces.new([rings[i][0], rings[i][NP - 1], rings[i + 1][NP - 1], rings[i + 1][0]])     # the deck
+            bmesh.ops.create_cube(bm, size=1.0, matrix=Mb @ Matrix.Translation((-1.5, 0, 1.55)) @ Matrix.Diagonal((1.9, 1.5, 1.5, 1)))          # the wheelhouse
+            bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=6, radius1=0.05, radius2=0.035, depth=3.4, matrix=Mb @ Matrix.Translation((0.9, 0, 2.5)))   # the mast
+            bm.faces.ensure_lookup_table()
+            for f_ in bm.faces[g1:]: f_.material_index = 1
+            g2 = len(bm.faces)
+            bmesh.ops.create_icosphere(bm, subdivisions=1, radius=0.13, matrix=Mb @ Matrix.Translation((0.9, 0, 4.25)))                         # the masthead lamp
+            bmesh.ops.create_cube(bm, size=1.0, matrix=Mb @ Matrix.Translation((-0.52, 0, 1.75)) @ Matrix.Diagonal((0.04, 1.1, 0.5, 1)))       # the lit window
+            bm.faces.ensure_lookup_table()
+            for f_ in bm.faces[g2:]: f_.material_index = 2
+            n_b += 1
+        if n_b:
+            me = bpy.data.meshes.new('boats'); bm.to_mesh(me); me.materials.append(hullm); me.materials.append(deckm); me.materials.append(lampm)
+            ob = bpy.data.objects.new('boats', me); scn.collection.objects.link(ob)
+        bm.free(); print('AREA boats', n_b, flush=True)
+    except Exception:
+        import traceback; traceback.print_exc()
     # the palm's leaflets were coloured by a node graph, which the export cannot carry: give them their mean colour
     try:
         pl = bpy.data.materials.get('palm_leaf')
@@ -535,7 +686,7 @@ if os.environ.get('AREA') == '1':
     _json.dump({'points': pts}, open(os.path.join(AO, 'route.json'), 'w'))
     sd = -sun_dir
     _json.dump({'name': 'SALTLINE coast, %d-%d m' % (S['S0'], S['S1']), 'sun': [sd.x, sd.y, sd.z], 'sunIrradiance': [4.6, 2.9, 1.55], 'sky': [0.34, 0.37, 0.48],
-                'exposure': 1.6, 'foliage': ['card_', 'leaf', 'frond'], 'water': ['sea_water'], 'glow': ['lamp_glow'], 'signs': ['chevron_sign'], 'tileM': 48, 'texelCm': 12, 'foliageTexelScale': 0.3,
+                'exposure': 1.6, 'foliage': ['card_', 'leaf', 'frond'], 'water': ['sea_water'], 'glow': ['lamp_glow'], 'signs': ['chevron_sign', 'sign_', 'reflector'], 'tileM': 48, 'texelCm': 12, 'foliageTexelScale': 0.3,
                 'textureMax': int(os.environ.get('TEXTURE_MAX', '2560'))},
                open(os.path.join(AO, 'area.json'), 'w'), indent=1)
     _json.dump(TA, open(os.path.join(AO, 'export-timing.json'), 'w'), indent=1)

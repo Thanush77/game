@@ -114,6 +114,17 @@ for (let i = a; i <= b; i += 9 + Math.floor(rng() * 14)) {
   const n = rng() < 0.4 ? 2 : 1;
   for (let k = 0; k < n; k++) { const al = k * (1.5 + rng() * 2.5), ac = k * (rng() - 0.5) * 2.4, px = x + road.tx[i] * al + lx * ac, py = y + road.ty[i] * al + ly * ac;      /* the second palm of a pair stands along the road, not toward it */ palms.push({ x: +px.toFixed(2), y: +py.toFixed(2), z: +W.ground(grids, px, py).toFixed(3), h: +(9 + rng() * 7).toFixed(2), r: +(rng() * 6.283).toFixed(3), lean: +(0.05 + rng() * 0.12).toFixed(3) }); }
 }
+// fishing boats lying off the shore (a lamp lit on each): three or four along the stretch, 90 to 160 m from the road, in open water
+const boats = [];
+for (let i = a + 120; i < b - 60; i += 230 + Math.floor(rng() * 90)) {
+  let side = 1; { const lx = -road.ty[i], ly = road.tx[i]; side = W.coastDist(road.x[i] + lx * 30, road.y[i] + ly * 30) < W.coastDist(road.x[i] - lx * 30, road.y[i] - ly * 30) ? 1 : -1; }
+  const lx = -road.ty[i] * side, ly = road.tx[i] * side;
+  for (let tries = 0; tries < 8; tries++) {
+    const o = 90 + rng() * 70, al = (rng() - 0.5) * 80, x = road.x[i] + lx * o + road.tx[i] * al, y = road.y[i] + ly * o + road.ty[i] * al;
+    if (x < x0 + 10 || x > x1 - 10 || y < y0 + 10 || y > y1 - 10) continue;                  /* on the level's own water, not out in the backdrop */
+    if (W.coastDist(x, y) < -30) { boats.push({ x: +x.toFixed(1), y: +y.toFixed(1), r: +(rng() * 6.283).toFixed(3), s: +(0.85 + rng() * 0.3).toFixed(2) }); break; }
+  }
+}
 // camera: the chase view at the start of this stretch, right-hand lane, looking down the road
 // the chase view of the game: the car in the right-hand lane, the camera 6.2 m behind it and 1.9 m up
 const lane = -1.8, ki = S0 + 36, ci = ki - 6, li = ki + 4;
@@ -131,7 +142,7 @@ for (let i = AREA ? a : ci - 4; i < (AREA ? b : Math.min(b, ci + 160)); i++) for
     add(rng() < 0.85 ? 'grass_medium_02' : (rng() < 0.5 ? 'grass_medium_01' : 'fern_02'), x, y, 1.0 + rng() * 1.5);
   }
 }
-fs.writeFileSync(path.join(out, 'section.json'), JSON.stringify({ S0, S1, box: [x0, y0, x1, y1], grid: [nx, ny], posts, studs, items, plants, palms, cam, car,
+fs.writeFileSync(path.join(out, 'section.json'), JSON.stringify({ S0, S1, box: [x0, y0, x1, y1], grid: [nx, ny], posts, studs, items, plants, palms, boats, cam, car,
   sun: { elev: 5.0, azim: 338 },        // just above the far hills, as in the target frame (3 put it behind them)
   // the drive line for the engine: right-hand lane, every 5 m, eye 1.2 m up, heading in radians (map axes)
   route: (() => { const r = []; for (let i = a; i <= b; i += 5) { const p = at(i, 1.2); r.push([+p[0].toFixed(2), +p[1].toFixed(2), +p[2].toFixed(2), +Math.atan2(road.ty[i], road.tx[i]).toFixed(4)]); } return r; })() }));

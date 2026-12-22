@@ -19,7 +19,47 @@ def road_material():
     L.new(a['diff'], wet.inputs[6]); wet.inputs[7].default_value = (0.42, 0.42, 0.42, 1)
     paint = N.new('ShaderNodeRGB'); paint.outputs[0].default_value = (0.75, 0.75, 0.72, 1)
     gd = N.new('ShaderNodeHueSaturation'); gd.inputs['Saturation'].default_value = 0.35; gd.inputs['Value'].default_value = 0.8; L.new(g['diff'], gd.inputs['Color'])   # grey roadside gravel, not orange
-    col = mix(nt, line.outputs[0], wet.outputs[2], paint.outputs[0]); col = mix(nt, sh.outputs[0], col, gd.outputs['Color'])
+    # ---- a road that has been driven on and mended (all of it colour, so it reaches the game in the baked texture; 2 cm a pixel)
+    def mth(op, a=None, b=None, c=None):                       # a maths node: numbers are set, sockets are linked
+        n = N.new('ShaderNodeMath'); n.operation = op
+        for k_, v_ in enumerate((a, b, c)):
+            if v_ is None: continue
+            if isinstance(v_, (int, float)): n.inputs[k_].default_value = float(v_)
+            else: L.new(v_, n.inputs[k_])
+        return n.outputs[0]
+    def rgb(r, g_, b):
+        n = N.new('ShaderNodeRGB'); n.outputs[0].default_value = (r, g_, b, 1); return n.outputs[0]
+    def noise(scale, detail=2.0, vec=None):
+        n = N.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = scale; n.inputs['Detail'].default_value = detail
+        L.new(vec if vec is not None else uv, n.inputs['Vector']); return n
+    def ramp(v, lo, hi):
+        n = N.new('ShaderNodeMapRange'); n.inputs[1].default_value = lo; n.inputs[2].default_value = hi; L.new(v, n.inputs[0]); return n.outputs[0]
+    across = au.outputs[0]; along = xyz.outputs['Y']; col = wet.outputs[2]
+    # laid in lengths: each a shade of its own, a sealed joint between them
+    yd = mth('DIVIDE', along, 31.7); wn = N.new('ShaderNodeTexWhiteNoise'); wn.noise_dimensions = '1D'; L.new(mth('FLOOR', yd), wn.inputs['W'])
+    col = mix(nt, mth('MULTIPLY', wn.outputs['Value'], 0.16), col, rgb(0.012, 0.012, 0.013))
+    # where the wheels run (1.0 and 2.6 m from the middle, both lanes) the stone is polished darker, in uneven stretches
+    def band(at): return mth('SUBTRACT', 1.0, mth('DIVIDE', mth('ABSOLUTE', mth('SUBTRACT', across, at)), 0.34))
+    tracks = mth('MAXIMUM', mth('MAXIMUM', band(1.0), band(2.6)), 0.0)
+    worn = mth('MULTIPLY', mth('MULTIPLY', tracks, ramp(noise(0.07).outputs['Fac'], 0.3, 0.7)), 0.2)
+    col = mix(nt, worn, col, rgb(0.012, 0.012, 0.013))
+    # between the wheel tracks a paler strip (dust, oil), faint
+    strip = mth('MULTIPLY', mth('MAXIMUM', mth('SUBTRACT', 1.0, mth('DIVIDE', mth('ABSOLUTE', mth('SUBTRACT', across, 1.8)), 0.3)), 0.0), 0.07)
+    col = mix(nt, strip, col, rgb(0.2, 0.19, 0.17))
+    # earth washed in from the verge along both edges
+    edge = mth('MULTIPLY', mth('MULTIPLY', ramp(across, 3.1, 4.0), ramp(noise(0.8, 4.0).outputs['Fac'], 0.4, 0.68)), 0.5)
+    col = mix(nt, edge, col, rgb(0.085, 0.07, 0.052))
+    # sealed cracks: black lines that wander over the lanes, in some stretches and not in others
+    wv = N.new('ShaderNodeVectorMath'); wv.operation = 'SCALE'; wv.inputs[3].default_value = 1.4; L.new(noise(0.45, 3.0).outputs['Color'], wv.inputs[0])
+    wa = N.new('ShaderNodeVectorMath'); wa.operation = 'ADD'; L.new(uv, wa.inputs[0]); L.new(wv.outputs[0], wa.inputs[1])
+    vor = N.new('ShaderNodeTexVoronoi'); vor.feature = 'DISTANCE_TO_EDGE'; vor.inputs['Scale'].default_value = 0.17; L.new(wa.outputs[0], vor.inputs['Vector'])
+    crack = mth('MULTIPLY', mth('LESS_THAN', vor.outputs['Distance'], 0.0027), mth('GREATER_THAN', noise(0.09).outputs['Fac'], 0.53))
+    joint = mth('LESS_THAN', mth('FRACT', yd), 0.0011)
+    col = mix(nt, mth('MAXIMUM', crack, joint), col, rgb(0.01, 0.01, 0.011))
+    # the paint is worn: thin where traffic crosses it, chipped everywhere
+    wear = mth('MULTIPLY', ramp(noise(2.2, 6.0).outputs['Fac'], 0.3, 0.62), mth('GREATER_THAN', noise(55.0, 2.0).outputs['Fac'], 0.36))
+    painted = mth('MULTIPLY', line.outputs[0], mth('ADD', mth('MULTIPLY', wear, 0.62), 0.3))
+    col = mix(nt, painted, col, paint.outputs[0]); col = mix(nt, sh.outputs[0], col, gd.outputs['Color'])
     # puddles from large-scale noise: near-zero roughness, flat normal
     pn = N.new('ShaderNodeTexNoise'); pn.inputs['Scale'].default_value = 0.35; pn.inputs['Detail'].default_value = 6
     L.new(uv, pn.inputs['Vector'])

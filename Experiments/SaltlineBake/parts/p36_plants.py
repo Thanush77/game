@@ -5,8 +5,8 @@
 def _leaf_pictures():
     import numpy as np
     out = {}
-    # ---- banana: two leaves side by side in one picture (a fresh one, and an older one, torn and dry at the rim)
-    H, W = 1024, 512; px = np.zeros((H, W, 4), np.float32); rng = np.random.RandomState(11)
+    # ---- banana: three leaves side by side in one picture (a fresh one; an older one, torn and dry at the rim; a dead one, brown and shrivelled)
+    H, W = 1024, 768; px = np.zeros((H, W, 4), np.float32); rng = np.random.RandomState(11)
     v = (np.arange(H) + 0.5) / H; u = (np.arange(256) + 0.5) / 256 * 2 - 1; U, V = np.meshgrid(u, v)
     t = np.clip((V - 0.1) / 0.9, 0, 1)
     half = np.where(V < 0.1, 0.06, 0.06 + 0.94 * np.sin(np.pi * t) ** 0.55) * (V < 0.992)                      # stalk, long oval blade rounded at its base, pointed tip
@@ -14,21 +14,27 @@ def _leaf_pictures():
     vein = 0.5 + 0.5 * np.sin((V * 150 - a * 22) * 2 * np.pi)                                                    # fine side veins, slanting to the tip
     broad = 0.5 + 0.5 * np.sin(V * 9.0 + 1.3) * np.sin(a * 3.1 + V * 4.0)
     mid = np.exp(-(U / 0.04) ** 2)
-    for k in range(2):
+    for k in range(3):
         g = 0.33 + 0.07 * vein + 0.05 * broad - 0.05 * k
         col = np.stack([g * 0.46 + 0.02, g, g * 0.2 + 0.015], -1)
         col = col * (1 - mid[..., None]) + np.array([0.58, 0.66, 0.3], np.float32) * mid[..., None]
         dry = (0.25 + 0.45 * k) * rim
         col = col * (1 - dry[..., None]) + np.array([0.5, 0.4, 0.14], np.float32) * dry[..., None]
-        alpha = (a < half).astype(np.float32)
+        hk = half
+        if k == 2:                                                                                               # dead: brown, its veins darker, curled narrow
+            b_ = 0.2 + 0.07 * vein + 0.06 * broad; col = np.stack([b_ * 1.25, b_ * 0.9, b_ * 0.42], -1)
+            col = col * (1 - mid[..., None] * 0.6) + np.array([0.3, 0.24, 0.12], np.float32) * mid[..., None] * 0.6
+            hk = half * (0.62 + 0.12 * np.sin(V * 23.0))
+        alpha = (a < hk).astype(np.float32)
         for _ in range(4 + 9 * k):                                                                               # tears run along the veins from the rim
             v0 = 0.22 + 0.7 * rng.rand(); side = 1.0 if rng.rand() < 0.5 else -1.0; depth = 0.3 + 0.6 * rng.rand(); wd = 0.003 + 0.009 * rng.rand()
             d = np.abs(V - (v0 + a * 0.1467))
             cut = (d < wd * (a / np.maximum(half, 1e-3)) * 1.6 + 0.0012) & (a > half * (1 - depth)) & (np.sign(U) == side)
             alpha[cut] = 0
         px[:, k * 256:(k + 1) * 256, :3] = col; px[:, k * 256:(k + 1) * 256, 3] = alpha
-    foot = int(H * 0.05); sv = 0.9 + 0.2 * np.sin(np.arange(W) * 0.9)[None, :, None]
-    px[:foot, :, :3] = np.array([0.3, 0.34, 0.15], np.float32) * sv; px[:foot, :, 3] = 1          # the stem's colour (leaves start above it, at v 0.07)
+    foot = int(H * 0.05); run = (np.arange(W) / (W - 1.0))[None, :, None]; sv = 0.92 + 0.16 * np.sin(np.arange(W) * 0.37)[None, :, None]
+    # the stem's colours (leaves start above this strip, at v 0.07): dry brown sheaths at the left, fresh green at the right
+    px[:foot, :, :3] = (np.array([0.2, 0.15, 0.08], np.float32) * (1 - run) + np.array([0.3, 0.36, 0.15], np.float32) * run) * sv; px[:foot, :, 3] = 1
     out['banana'] = px
     # ---- taro (elephant ear): a heart, its veins fanning from where the stalk joins, a third of the way down from the notch
     H, W = 512, 512; px = np.zeros((H, W, 4), np.float32)
@@ -82,9 +88,9 @@ def _blade(bm, uvl, base, heading, rise, length, width, droop, fold, twist, u0, 
     return p
 
 
-def _tube(bm, uvl, pts, r0, r1, sides, mat):
-    """A stalk or trunk through `pts`, tapering from r0 to r1."""
-    prev = None
+def _tube(bm, uvl, pts, r0, r1, sides, mat, shade=(0.8, 0.8)):
+    """A stalk or trunk through `pts`, tapering from r0 to r1; `shade`: where in the strip of stem colours its foot and its top lie."""
+    prev = None; tp = 0.0
     for i, c in enumerate(pts):
         t = i / max(1, len(pts) - 1); r = r0 + (r1 - r0) * t
         d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]); d = d.normalized() if d.length > 1e-6 else Vector((0, 0, 1))
@@ -93,8 +99,9 @@ def _tube(bm, uvl, pts, r0, r1, sides, mat):
         if prev:
             for k in range(sides):
                 fc = bm.faces.new((prev[k], prev[(k + 1) % sides], ring[(k + 1) % sides], ring[k])); fc.material_index = mat; fc.smooth = True
-                for lp in fc.loops: lp[uvl].uv = (0.25, 0.02)             # the strip of stem colour at the picture's foot
-        prev = ring
+                # the strip of stem colours at the picture's foot: across it from old and brown (a trunk's base) to fresh green (its top)
+                for lp, tt in zip(fc.loops, (tp, tp, t, t)): lp[uvl].uv = (shade[0] + (shade[1] - shade[0]) * tt, 0.02)
+        prev = ring; tp = t
 
 
 def _plant_object(name, build, mats, leaf):
@@ -114,7 +121,7 @@ def plants3d_collection():
         def build(bm, uvl):
             rnd = random.Random(seed); lean = Vector((rnd.uniform(-0.07, 0.07), rnd.uniform(-0.07, 0.07), 0))
             pts = [Vector((0, 0, -0.15)) + (lean * (k / 5) ** 2 + Vector((0, 0, k / 5))) * height for k in range(6)]
-            _tube(bm, uvl, pts, 0.105 + 0.025 * height, 0.06, 8, 0)
+            _tube(bm, uvl, pts, 0.105 + 0.025 * height, 0.06, 8, 0, shade=(0.08, 0.95))
             top = pts[-1]
             for k in range(n):
                 age = k / max(1, n - 1)                                 # 0: the newest leaf, upright in the middle; 1: the oldest, hanging
@@ -122,7 +129,12 @@ def plants3d_collection():
                 rise = math.radians(80 - 52 * age + rnd.uniform(-7, 7)); droop = math.radians(30 + 105 * age + rnd.uniform(-12, 12))
                 length = height * rnd.uniform(0.72, 0.98) * (1.0 - 0.15 * (age > 0.85)); width = length * rnd.uniform(0.21, 0.27)
                 _blade(bm, uvl, top - Vector((0, 0, 0.3 * age * height * 0.3)), heading, rise, length, width, droop, math.radians(rnd.uniform(12, 24)), rnd.uniform(-0.6, 0.6),
-                       0.5 if age > 0.5 else 0.0, 0.5, 0)
+                       1.0 / 3 if age > 0.5 else 0.0, 1.0 / 3, 0)
+            # last season's leaves: dead, brown, hanging down the trunk
+            for k in range(2 + int(rnd.random() * 3)):
+                heading = rnd.uniform(0, 6.283); length = height * rnd.uniform(0.42, 0.7)
+                _blade(bm, uvl, top - Vector((0, 0, height * rnd.uniform(0.06, 0.16))), heading, math.radians(rnd.uniform(-80, -62)), length, length * rnd.uniform(0.13, 0.18),
+                       math.radians(rnd.uniform(8, 22)), math.radians(rnd.uniform(28, 50)), rnd.uniform(-0.9, 0.9), 2.0 / 3, 1.0 / 3, 0, segs=7)
         return build
 
     def taro(size, n, seed):
