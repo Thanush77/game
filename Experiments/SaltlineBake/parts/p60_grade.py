@@ -22,4 +22,4 @@ if DAY:
     hz.inputs[2].default_value = (0.74, 0.82, 0.93, 1); zr.inputs['To Max'].default_value = 0.05; zr.inputs['From Min'].default_value = 250
     gl.mix = -0.8
     scn.view_settings.view_transform = 'AgX'; scn.view_settings.look = os.environ.get('LOOK_CURVE', 'AgX - Medium High Contrast')
-    scn.view_settings.exposure = float(os.environ.get('LOOK_EV', '-1.25'))
+    scn.view_settings.exposure = float(os.environ.get('LOOK_EV', '-1.1'))

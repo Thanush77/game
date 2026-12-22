@@ -31,7 +31,13 @@ def leafy(mat):
     tl = nt.nodes.new('ShaderNodeBsdfTranslucent'); nt.links.new(tint.outputs[2], tl.inputs['Color'])
     tr = nt.nodes.new('ShaderNodeBsdfTransparent')
     cut = nt.nodes.new('ShaderNodeMixShader'); nt.links.new(alp, cut.inputs[0]); nt.links.new(tr.outputs[0], cut.inputs[1]); nt.links.new(tl.outputs[0], cut.inputs[2])
-    both = nt.nodes.new('ShaderNodeMixShader'); both.inputs[0].default_value = 0.38
+    both = nt.nodes.new('ShaderNodeMixShader'); both.inputs[0].default_value = 0.45
+    # a leaf's skin is waxy but not a mirror: scans that arrive nearly smooth made every leaf a black blade with a white streak
+    rl = pb.inputs['Roughness']
+    if rl.is_linked:
+        src = rl.links[0].from_socket; mx = nt.nodes.new('ShaderNodeMath'); mx.operation = 'MAXIMUM'; mx.inputs[1].default_value = 0.42
+        nt.links.new(src, mx.inputs[0]); nt.links.new(mx.outputs[0], rl)
+    else: rl.default_value = max(rl.default_value, 0.42)
     nt.links.new(pb.outputs[0], both.inputs[1]); nt.links.new(cut.outputs[0], both.inputs[2]); nt.links.new(both.outputs[0], out.inputs['Surface'])
     mat['leafy'] = 1
 if not AREA_RUN:
@@ -68,6 +74,8 @@ by = {}
 for it in S['items']:
     if it['m'] in protos:
         by.setdefault(it['m'], []).append((it['x'], it['y'], it['z'], it['r'], it['s']))
-for m, pts in by.items():
-    scatter_points(m, protos[m], pts)
+if AREA_RUN:
+    for m, pts in by.items():
+        scatter_points(m, protos[m], pts)
+# (for the frames rendered here the scanned models are set out by p38_place.py: one plant of a file at each place, not the whole file)
 
