@@ -132,6 +132,16 @@ for (let i = a; i <= b; i += 9 + Math.floor(rng() * 14)) {
   const roadDist = (x, y) => { let m = 1e18; for (let i = i0; i <= i1; i++) { const dx = x - road.x[i], dy = y - road.y[i], d = dx * dx + dy * dy; if (d < m) m = d; } return Math.sqrt(m); };
   const clear = (m) => /tree|pachira|rock_face|coast_rocks|coast_line/.test(m) ? 9.5 : /boulder|rock_07/.test(m) ? 5.7 : 5.9;       // small things may lie at the rail's foot (5.6 m), nothing on the shoulder or the lanes
   let cut = 0;
+  // A rock face is as wide as a house: set out by its middle it can hang over the lane (23 December: at 5470 m a slab stood over the
+  // right lane in the rendered frames; the game's own build already moves them). It is moved straight out from the road until
+  // its near side is behind the rail, not taken away.
+  let moved = 0;
+  for (const it of items) if (/rock_face/.test(it.m)) {
+    let m = 1e18, j = i0; for (let i = i0; i <= i1; i++) { const dx = it.x - road.x[i], dy = it.y - road.y[i], d = dx * dx + dy * dy; if (d < m) { m = d; j = i; } }
+    const d = Math.sqrt(m), need = 9.5 + 3.5 * (it.s || 1);
+    if (d < need && d > 0.01) { const ux = (it.x - road.x[j]) / d, uy = (it.y - road.y[j]) / d; it.x = +(road.x[j] + ux * need).toFixed(2); it.y = +(road.y[j] + uy * need).toFixed(2); if (it.z !== undefined) it.z = +(W.ground(grids, it.x, it.y) - 0.05 * (it.s || 1)).toFixed(3); moved++; }
+  }
+  console.log('rock faces moved back from the road:', moved);
   for (let k = items.length - 1; k >= 0; k--) if (roadDist(items[k].x, items[k].y) < clear(items[k].m)) { items.splice(k, 1); cut++; }
   for (let k = plants.length - 1; k >= 0; k--) if (roadDist(plants[k].x, plants[k].y) < 6.6) { plants.splice(k, 1); cut++; }
   for (let k = palms.length - 1; k >= 0; k--) if (roadDist(palms[k].x, palms[k].y) < 8.5) { palms.splice(k, 1); cut++; }

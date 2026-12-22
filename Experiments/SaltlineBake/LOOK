@@ -1,4 +1,2 @@
-5750 5750 6050 6050 160
-ORBITS=70 150 -110 180
-LOOK_DIST=0.8
-# look 17: the car from its side, its front quarter and its nose (the chase view never shows them)
+5450 5750 6050 6250 128
+# look 18: rock faces moved back from the road (a slab hung over the right lane at 5470 m in the rendered frames)
