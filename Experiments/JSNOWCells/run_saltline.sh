@@ -44,7 +44,11 @@ if [[ $MODE != compile ]]; then
   for i in {1..60}; do xcrun devicectl list devices 2>/dev/null | grep "$DEVICE" | grep -q "available (paired)" && break; (( i == 1 )) && echo "waiting for the iPhone"; sleep 30; done
   xcrun devicectl list devices 2>/dev/null | grep "$DEVICE" | grep -q "available (paired)" || { echo "the iPhone is not connected and unlocked; nothing was done"; exit 1 }
 fi
-if [[ $MODE == play ]]; then xcrun devicectl device process launch --device $DEVICE --terminate-existing $BUNDLE -- $ARGS > $OUT/launch.log 2>&1; echo "SALTLINE is open on the phone"; exit 0; fi
+# play with Reports/local/saltline-lane/WATCH present: nothing is built, installed or launched; the game that is already open on
+# the phone is only watched (its Telegram steps, then its drive) and its status and pictures are fetched
+WATCHONLY=""; if [[ $MODE == play && -f $ROOT/Reports/local/saltline-lane/WATCH ]]; then WATCHONLY=1; echo "watching the game that is already open on the phone (nothing is launched)"; fi
+if [[ $MODE == play && -z $WATCHONLY ]]; then xcrun devicectl device process launch --device $DEVICE --terminate-existing $BUNDLE -- $ARGS > $OUT/launch.log 2>&1; echo "SALTLINE is open on the phone"; exit 0; fi
+if [[ -z $WATCHONLY ]]; then
 NOLEVEL=0; [[ -f $STREAM/base.jsnw ]] || NOLEVEL=1
 [[ $MODE == compile || $MODE == build || $NOLEVEL == 0 ]] || { echo "no SALTLINE level at $STREAM"; exit 1 }
 # The app's Data folder carries only SALTLINE; the earlier test data is kept beside it (moved once, never deleted)
@@ -87,19 +91,27 @@ fi
 if [[ $MODE == build ]]; then echo "INSTALLED OK"; cat $OUT/profile-expires.txt 2>/dev/null; exit 0; fi
 echo "driving by itself for $WAIT s"
 xcrun devicectl device process launch --device $DEVICE --terminate-existing $BUNDLE -- $ARGS -autodrive > $OUT/launch-auto.log 2>&1
+fi
 if [[ -n $TG ]]; then
   # until the car drives: the level may first have to be fetched, packed and uploaded (a new level, once), then loaded from Telegram
-  echo "the level comes from Telegram"; LASTNOTE=""
-  for i in {1..200}; do
-    sleep 15; rm -f $OUT/tg-status.json $OUT/drive-status.json
-    xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/drive-status.json --destination $OUT/drive-status.json > /dev/null 2>&1
-    [[ -s $OUT/drive-status.json ]] && { echo "driving, $((i * 15)) s after the launch"; break }
-    xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/tg-status.json --destination $OUT/tg-status.json > /dev/null 2>&1
-    NOTE=$(python3 -c "import json,sys;j=json.load(open(sys.argv[1]));print(j.get('step'),'|',j.get('note'),'|',j.get('upload'),'|',j.get('preload'),'| files in Telegram',j.get('filesInTelegram'))" $OUT/tg-status.json 2>/dev/null)
+  echo "the level comes from Telegram"; LASTNOTE=""; GONE=0; DRIVING=""
+  for i in {1..240}; do
+    [[ -n $WATCHONLY && $i == 1 ]] || sleep 15
+    rm -f $OUT/tg-status.json $OUT/drive-status.json
+    # (a file that is not there yet makes the copy fail: that is expected, never an error of this script)
+    xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/drive-status.json --destination $OUT/drive-status.json > /dev/null 2>&1 || true
+    [[ -s $OUT/drive-status.json ]] && { echo "driving, $((i * 15)) s after the start of this watch"; DRIVING=1; break }
+    xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/tg-status.json --destination $OUT/tg-status.json > /dev/null 2>&1 || true
+    # the game must still be running: six looks in a row without it end the wait (a crash or a closed app is reported, not waited out)
+    if xcrun devicectl device info processes --device $DEVICE 2>/dev/null | grep -q -i -E "JSNOW|xctrunner"; then GONE=0; else GONE=$((GONE + 1)); fi
+    if (( GONE >= 6 )); then echo "THE GAME IS NOT RUNNING ON THE PHONE ANY MORE (crashed, closed, or the phone is locked); the wait ends here"; break; fi
+    (( i % 20 == 0 )) && echo "  still waiting, $((i / 4)) min"
+    NOTE=$(python3 -c "import json,sys;j=json.load(open(sys.argv[1]));print(j.get('step'),'|',j.get('note'),'|',j.get('upload'),'|',j.get('preload'),'| files in Telegram',j.get('filesInTelegram'))" $OUT/tg-status.json 2>/dev/null) || true
     [[ -n "$NOTE" && "$NOTE" != "$LASTNOTE" ]] && { echo "  telegram: $NOTE"; LASTNOTE="$NOTE" }
   done
 fi
-sleep $WAIT
+if [[ -n $TG && -z $DRIVING ]]; then sleep 5; elif [[ -n $WATCHONLY ]]; then sleep 60; else sleep $WAIT; fi
+[[ -f $OUT/tg-status.json ]] && { echo "--- last Telegram status"; cat $OUT/tg-status.json; echo }
 xcrun devicectl device info processes --device $DEVICE 2>&1 | grep -i -E "JSNOW|xctrunner" > $OUT/processes.txt || echo "the app is not running (crashed or closed)" >> $OUT/processes.txt
 xcrun devicectl device info files --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --subdirectory Documents > $OUT/documents.txt 2>&1 || true
 xcrun devicectl device info files --device $DEVICE --domain-type systemCrashLogs > $OUT/crashes.txt 2>&1 || true
@@ -112,6 +124,7 @@ ls -la $OUT; echo "--- processes"; cat $OUT/processes.txt; echo "--- documents";
 [[ -f $OUT/error.txt ]] && { echo "APP ERROR:"; cat $OUT/error.txt }
 # Settings to compare (Reports/local/saltline-lane/VARIANTS, one line of extra launch arguments each): the same drive, measured again
 VAR=$ROOT/Reports/local/saltline-lane/VARIANTS; n=0
+if [[ -n $WATCHONLY || ( -n $TG && -z $DRIVING ) ]]; then echo "done (the game was left as it is)"; exit 0; fi
 if [[ -f $VAR ]]; then
   for line in "${(@f)$(<$VAR)}"; do
     [[ -z $line || $line == \#* ]] && continue; n=$((n + 1))
