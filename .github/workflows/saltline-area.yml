@@ -65,7 +65,15 @@ jobs:
         if: env.REUSE == ''
         run: |
           set -o pipefail
+          # a running job's log cannot be read, so the last lines go to their own branch every four minutes
+          ( W=/tmp/progress; mkdir -p $W; cd $W; git init -q; git checkout -q -b p
+            while sleep 240; do
+              { date -u +%H:%M:%S; grep -E 'AREA|PART|Error|Traceback' ~/area.log | tail -n 30; echo ---; tail -n 5 ~/area.log; } | cut -c1-300 > progress.txt
+              git add progress.txt; git -c user.name=saltline-bake -c user.email=saltline-bake@users.noreply.github.com commit -q -m progress
+              git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" p:saltline-progress-${GITHUB_RUN_ID} || true
+            done ) & HB=$!
           AREA_OUT=~/area ~/blender/blender -b --python Experiments/SaltlineBake/bake.py -- ~/section ~/assets ~/out 64 1024 2>&1 | tee ~/area.log | grep -E 'AREA|PART|Error|Traceback' | tail -n 120
+          kill $HB || true
           ls -la ~/area | head; du -sh ~/area
       - name: Keep the Blender export (reused by later runs)
         if: env.REUSE == ''

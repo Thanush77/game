@@ -154,8 +154,9 @@ PLANT_MODES = {
     # (grass blades share one strip of picture: a four-cornered face a blade shows its neighbours as dark shards. Edges collapsed instead.)
     'grass_medium_01': ('collapse', 150, 0, 1.0), 'grass_medium_02': ('collapse', 150, 0, 1.0),
     'calathea_orbifolia_01': ('collapse', 450, 0, 1.0), 'anthurium_botany_01': ('collapse', 520, 0, 1.0), 'pachira_aquatica_01': ('collapse', 1800, 0, 1.0),
-    'island_tree_01': ('quads', 7500, 6000, 2.3), 'island_tree_02': ('quads', 7500, 6000, 2.3), 'island_tree_03': ('quads', 7500, 6000, 2.3),
-    'tree_small_02': ('quads', 6500, 5000, 2.2),
+    # (trees from level build 18: lighter each, so that every tree a driver passes close to is real geometry, not a card)
+    'island_tree_01': ('quads', 5200, 4200, 2.6), 'island_tree_02': ('quads', 5200, 4200, 2.6), 'island_tree_03': ('quads', 5200, 4200, 2.6),
+    'tree_small_02': ('quads', 4600, 3600, 2.5),
 }
 # how deep each stands in the ground, as a part of its height (the scans of the island trees stand on a slab of their own rock)
 PLANT_SINK = {'island_tree_01': 0.045, 'island_tree_02': 0.04, 'island_tree_03': 0.13, 'tree_small_02': 0.02, 'pachira_aquatica_01': 0.03}

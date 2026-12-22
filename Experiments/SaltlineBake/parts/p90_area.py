@@ -52,7 +52,7 @@ if os.environ.get('AREA') == '1':
         hidden = [o for o in scn.objects if o.type in ('MESH', 'CURVE', 'EMPTY') and not o.name.startswith(far_names)]
         set_render(hidden, False)
         r_ = scn.render; old = (r_.resolution_x, r_.resolution_y, scn.cycles.samples)
-        r_.resolution_x, r_.resolution_y = (8192, 2048) if BAND else (6144, 3072); scn.cycles.samples = int(os.environ.get('PANO_SPP', '48')); r_.resolution_percentage = 100
+        r_.resolution_x, r_.resolution_y = (8192, 2048) if BAND else (6144, 3072); scn.cycles.samples = int(os.environ.get('PANO_SPP', '24')); r_.resolution_percentage = 100
         r_.image_settings.file_format = 'JPEG'; r_.image_settings.quality = 92; r_.filepath = os.path.join(AO, 'sky.jpg')
         # exposed for the sky, as a camera pointed at a sunset is: the clouds keep their shapes and colour right up to the sun
         # (at the scene's own exposure the photographed sky washed out to white round the sun)
@@ -362,7 +362,7 @@ if os.environ.get('AREA') == '1':
     # every leaf a surface with its own baked light, trunks round, crowns with depth. Cards stay for what is further back.
     try:
         TREES_ = ('island_tree_01', 'island_tree_02', 'island_tree_03', 'tree_small_02')
-        reach_t = float(os.environ.get('PLANT_TREES_M', '34')); reach_p = float(os.environ.get('PLANT_SMALL_M', '18')); reach_g = float(os.environ.get('PLANT_GRASS_M', '7.6'))
+        reach_t = float(os.environ.get('PLANT_TREES_M', '30')); reach_p = float(os.environ.get('PLANT_SMALL_M', '18')); reach_g = float(os.environ.get('PLANT_GRASS_M', '7.6'))
         cap_t = int(os.environ.get('PLANT_TREE_TRIANGLES', '1500000')); cap_p = int(os.environ.get('PLANT_SMALL_TRIANGLES', '2200000'))
         cand = []
         for k_, it in enumerate(S['items']):
