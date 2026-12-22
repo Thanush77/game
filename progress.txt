@@ -1,7 +1,4 @@
-22:06:44
-AREA variants p_island_tree_01 1 meshes -> 1
-AREA grass_medium_02_v0 moved back from the road 2746
-AREA cards grass_medium_02_v0 60264 x3 size 0.16 0.16
+22:10:45
 AREA grass_medium_02_v1 moved back from the road 2627
 AREA cards grass_medium_02_v1 60264 x3 size 0.26 0.18
 AREA grass_medium_02_v2 moved back from the road 2757
@@ -29,9 +26,12 @@ AREA cards shrub_04 1815 x3 size 0.42 0.22
 AREA cards shrub_03_v0 1232 x3 size 0.23 0.4
 AREA shrub_03_v1 moved back from the road 1
 AREA cards shrub_03_v1 1232 x3 size 0.2 0.35
+AREA cards shrub_03_v2 1232 x3 size 0.15 0.3
+AREA cards shrub_03_v3 1232 x3 size 0.13 0.26
+AREA cards island_tree_03 833 x3 size 4.01 2.62
 ---
-Fra:1 Mem:2552.65M (Peak 4515.18M) | Time:00:03.36 | Compositing | Operation 12-12
-Fra:1 Mem:2552.66M (Peak 4515.18M) | Time:00:03.36 | Compositing | Operation 13-12
-Saved: '/home/runner/area/tex/card_shrub_03_v2_a0.png'
-Time: 00:03.37 (Saving: 00:00.00)
-
+Fra:1 Mem:3850.05M (Peak 5001.98M) | Time:00:02.96 | Mem:1033.47M, Peak:1673.41M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:3850.05M (Peak 5001.98M) | Time:00:02.96 | Mem:1033.47M, Peak:1673.41M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:3850.05M (Peak 5001.98M) | Time:00:02.96 | Mem:1033.47M, Peak:1673.41M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:3850.05M (Peak 5001.98M) | Time:00:02.96 | Mem:1033.47M, Peak:1673.41M | Scene, ViewLayer | Sample 0/16
+Fra:1 Mem:3912.93M (Peak 5001.98M) | Time:00:03.35 | Remaining:00:05.84 | Mem:1096.34M, Peak:1673.41M | Scene, ViewLayer | Sample 1/16
