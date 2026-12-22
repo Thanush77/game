@@ -1,8 +1,4 @@
-23:32:07
-AREA cards calathea_orbifolia_01_v2 365 x3 size 0.52 0.28
-AREA calathea_orbifolia_01_v3 moved back from the road 16
-AREA cards calathea_orbifolia_01_v3 365 x3 size 0.25 0.13
-AREA calathea_orbifolia_01_v4 moved back from the road 27
+23:36:09
 AREA cards calathea_orbifolia_01_v4 365 x3 size 0.32 0.15
 AREA cards island_tree_01 848 x3 size 6.55 5.03
 AREA shrub_01 moved back from the road 2
@@ -29,9 +25,13 @@ AREA cards pachira_aquatica_01_v2 136 x3 size 1.29 1.15
 AREA pachira_aquatica_01_v3 moved back from the road 4
 AREA cards pachira_aquatica_01_v3 136 x3 size 1.39 1.9
 AREA cards island_tree_02_lod 41 x3 size 5.63 3.41
+AREA cards island_tree_03_lod 22 x3 size 4.01 2.62
+AREA boulder_01 moved back from the road 1
+AREA cards boulder_01 90 x3 size 2.22 1.0
+AREA cards tree_small_02_lod 15 x3 size 5.18 4.56
 ---
-Fra:1 Mem:3552.84M (Peak 3552.84M) | Time:00:01.08 | Mem:482.38M, Peak:482.38M | Scene, ViewLayer | Updating Images | Loading sky.hdr
-Fra:1 Mem:4064.84M (Peak 4064.84M) | Time:00:01.59 | Mem:994.38M, Peak:994.38M | Scene, ViewLayer | Updating Camera Volume
-Fra:1 Mem:4064.84M (Peak 4064.84M) | Time:00:01.59 | Mem:994.38M, Peak:994.38M | Scene, ViewLayer | Updating Lookup Tables
-Fra:1 Mem:4064.84M (Peak 4064.84M) | Time:00:01.59 | Mem:994.46M, Peak:994.46M | Scene, ViewLayer | Updating Lights
-Fra:1 Mem:4064.84M (Peak 4064.84M) | Time:00:01.59 | Mem:994.46M, Peak:994.46M | Scene, ViewLayer | Updating Lights | Importance map
+Fra:1 Mem:3414.64M (Peak 3414.64M) | Time:00:00.83 | Mem:377.65M, Peak:377.65M | Scene, ViewLayer | Updating Images | Loading sky.hdr
+Fra:1 Mem:3926.64M (Peak 3926.64M) | Time:00:01.34 | Mem:889.65M, Peak:889.65M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:3926.64M (Peak 3926.64M) | Time:00:01.34 | Mem:889.65M, Peak:889.65M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:3926.64M (Peak 3926.64M) | Time:00:01.34 | Mem:889.74M, Peak:889.74M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:3926.64M (Peak 3926.64M) | Time:00:01.34 | Mem:889.74M, Peak:889.74M | Scene, ViewLayer | Updating Lights | Importance map
