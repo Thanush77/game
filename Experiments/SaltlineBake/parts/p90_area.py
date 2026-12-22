@@ -264,13 +264,12 @@ if os.environ.get('AREA') == '1':
                 hd = r[3]; dx, dy = math.cos(hd), math.sin(hd); lx, ly = -dy, dx
                 cx0, cy0 = r[0] + 1.8 * lx, r[1] + 1.8 * ly                          # the road's centre (the route is the right-hand lane)
                 for side in (-1, 1):
-                    for j in range(10):
-                        a_ = rng2.random() * 5.0; lat = 4.6 + rng2.random() ** 1.6 * 3.6
-                        if rng2.random() < 0.12: lat = 3.7 + rng2.random() * 0.9            # a few stones swept onto the asphalt's edge
+                    for j in range(3):                                            # a few small stones on the gravel shoulder only (none on the asphalt)
+                        a_ = rng2.random() * 5.0; lat = 4.75 + rng2.random() * 0.8
                         x = cx0 + dx * a_ + side * lx * lat; y = cy0 + dy * a_ + side * ly * lat
                         hit = tree.ray_cast(Vector((x, y, r[2] + 30)), Vector((0, 0, -1)), 80)
                         if hit[0] is None: continue
-                        size = 0.025 + rng2.random() ** 2.4 * (0.30 if lat > 4.6 else 0.07)
+                        size = 0.02 + rng2.random() ** 2.6 * 0.09
                         vi = int(rng2.random() * len(pebs)); src = stns[vi] if size > 0.11 else pebs[vi]; d0 = max(src.dimensions)
                         M = Matrix.Translation(hit[0] - Vector((0, 0, size * 0.22))) @ Matrix.Rotation(rng2.random() * 6.283, 4, 'Z') @ Matrix.Rotation((rng2.random() - 0.5) * 0.9, 4, 'X') @ Matrix.Scale(size / d0, 4)
                         place(src, M, 'pebble_%d' % n_p); n_p += 1
@@ -426,6 +425,44 @@ if os.environ.get('AREA') == '1':
         uv = me.uv_layers.new(name='UVMap')
         ob = bpy.data.objects.new('streetlights', me); scn.collection.objects.link(ob)
         print('AREA streetlights', n_l, flush=True)
+    except Exception:
+        import traceback; traceback.print_exc()
+    # chevron signs on the outside of the bends: black arrows on yellow, on a steel post, facing the oncoming driver
+    try:
+        W_, H_ = 128, 160; px = np.zeros((H_, W_, 4), np.float32); px[..., 0] = 0.92; px[..., 1] = 0.68; px[..., 2] = 0.04; px[..., 3] = 1
+        yy, xx = np.mgrid[0:H_, 0:W_]; u_ = xx / W_; v_ = yy / H_
+        arrow = (np.abs((u_ - 0.62) + np.abs(v_ - 0.5) * 0.9) < 0.12) & (u_ > 0.2) & (u_ < 0.85)       # a '<' pointing into the bend
+        px[arrow, :3] = 0.03
+        border = (u_ < 0.04) | (u_ > 0.96) | (v_ < 0.03) | (v_ > 0.97); px[border, :3] = 0.03
+        im = bpy.data.images.new('chevron', W_, H_, alpha=True); im.pixels[:] = px[::-1].ravel()
+        cp_ = os.path.join(AO, 'tex', 'chevron.png'); im.filepath_raw = cp_; im.file_format = 'PNG'; im.save()
+        cm = bpy.data.materials.new('chevron_sign'); cm.use_nodes = True; cb_ = cm.node_tree.nodes['Principled BSDF']
+        ti = cm.node_tree.nodes.new('ShaderNodeTexImage'); ti.image = bpy.data.images.load(cp_); cm.node_tree.links.new(ti.outputs['Color'], cb_.inputs['Base Color'])
+        st = bpy.data.materials.get('steel')
+        bm = bmesh.new(); uvs = []; n_s = 0
+        for i in range(2, len(R) - 3):
+            h0, h1 = R[i - 2][3], R[i + 2][3]; turn = math.atan2(math.sin(h1 - h0), math.cos(h1 - h0)) / 20.0       # radians a metre
+            if abs(turn) < 0.006 or i % 4: continue                                                    # bends only, one sign every 20 m
+            r = R[i]; hd = r[3]; lx, ly = -math.sin(hd), math.cos(hd); out = -1 if turn > 0 else 1      # outside of the bend
+            lat = 1.8 + out * 6.4; x = r[0] + lx * lat; y = r[1] + ly * lat; z = ground_at(x, y, r[2] - 1.2)
+            face = Matrix.Translation((x, y, z)) @ Matrix.Rotation(hd + math.pi / 2, 4, 'Z')              # the panel's face toward the oncoming car
+            bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=8, radius1=0.04, radius2=0.04, depth=1.6, matrix=Matrix.Translation((x, y, z + 0.8)))
+            g1 = len(bm.faces)
+            ret = bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=0.5, matrix=face @ Matrix.Translation((0, -0.05, 1.55)) @ Matrix.Rotation(math.pi / 2, 4, "X") @ Matrix.Diagonal((0.6 * (1 if turn > 0 else -1), 0.75, 1, 1)))
+            bm.faces.ensure_lookup_table()
+            for f in bm.faces[g1:]: f.material_index = 1
+            n_s += 1
+        me = bpy.data.meshes.new('chevrons'); bm.to_mesh(me); bm.free()
+        me.materials.append(st); me.materials.append(cm)
+        ul = me.uv_layers.new(name='UVMap')
+        for poly in me.polygons:                         # the panel's corners take the picture's corners
+            if poly.material_index != 1: continue
+            for li in poly.loop_indices:
+                co = me.vertices[me.loops[li].vertex_index].co; ul.data[li].uv = (0, 0)
+            ids = list(poly.loop_indices)
+            for q, li in enumerate(ids): ul.data[li].uv = [(0, 0), (1, 0), (1, 1), (0, 1)][q % 4]
+        ob = bpy.data.objects.new('chevrons', me); scn.collection.objects.link(ob)
+        print('AREA chevron signs', n_s, flush=True)
     except Exception:
         import traceback; traceback.print_exc()
     # the palm's leaflets were coloured by a node graph, which the export cannot carry: give them their mean colour

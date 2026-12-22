@@ -853,7 +853,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             surface.reach = far * 39.37                 // the stretch ahead (450 m; -reach M): beyond it the haze has met the backdrop
             var plants: Float = 60; if let k = LaunchArgs.all.lastIndex(of: "-plant-reach"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { plants = v }
             surface.smallPlantReach = plants > 0 ? plants * 39.37 : .infinity      // grass, ferns, low shrubs drawn to 90 m (0: everywhere)
-            var stones: Float = 100; if let k = LaunchArgs.all.lastIndex(of: "-stone-reach"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { stones = v }
+            var stones: Float = 0.5;                       // the scattered pebbles read as litter; off until the bake places them properly if let k = LaunchArgs.all.lastIndex(of: "-stone-reach"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { stones = v }
             surface.stoneReach = stones > 0 ? stones * 39.37 : .infinity           // stones and pebbles drawn to 110 m
             for k in ["drive-status.json", "error.txt"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(k)) }
             if let old = try? FileManager.default.contentsOfDirectory(atPath: documents.path) { for f in old where f.hasPrefix("drive-shot-") { try? FileManager.default.removeItem(at: documents.appendingPathComponent(f)) } }

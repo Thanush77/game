@@ -189,7 +189,8 @@ final class DriveRenderer {
         c = saturate(c * (1.0 + glow * float3(0.42, 0.14, -0.18)) + glow * float3(0.05, 0.02, 0.0));
         float up = smoothstep(0.08, 0.7, el) * (1.0 - glow * 0.6);                       // higher up: cooler, blue-grey
         c = mix(c, c * float3(0.8, 0.9, 1.12), up);
-        c = saturate(mix(c, c * c * (3.0 - 2.0 * c), 0.2));
+        c = saturate(mix(c, c * c * (3.0 - 2.0 * c), 0.45));
+        float sl = dot(c, float3(0.2126, 0.7152, 0.0722)); c = saturate(mix(float3(sl), c, 1.3));
         return half4(half3(c), 1.0h);
     }
     // birds: gulls wheeling over the coast, crows on the verge (DriveBirds); 42 corners each, shaped and flapped here

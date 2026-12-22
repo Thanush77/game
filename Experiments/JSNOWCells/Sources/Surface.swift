@@ -105,6 +105,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         sunA = smoothstep(0.5h - w, 0.5h + w, code);
     }
     half cosl = max(dot(n, half3(-u.sun.xyz)), 0.0h);
+    if (m.kind == 1) cosl = 0.45h + 0.55h * abs(dot(n, half3(-u.sun.xyz)));   // a leaf is lit from either side (thin, it passes and scatters the light)
     half open = saturate(sunA * 1.4h + 0.15h);                          // rain only wets what the sky can reach
     half wet = (u.skyMap.w > 0.5 ? 0.0h : half(u.weather.x)) * smoothstep(0.55h, 0.9h, n.z) * open;   // skyMap.w: only roads get wet (SALTLINE)
     half roadWet = m.kind == 3 ? half(u.weather.x) * open : 0.0h;     // a wet road: darker, and a mirror for the sky (SALTLINE)
@@ -117,7 +118,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         half back = half(pow(saturate(dot(-float3(vd), -float3(u.sun.xyz))), 5.0));
         // looking toward the sun we see the shaded side of the leaves (a card's light is baked for its lit side): dark silhouettes
         half toward = half(pow(saturate(dot(-float3(vd), -float3(u.sun.xyz)) * 1.15), 2.0));
-        c *= 1.0h - 0.45h * toward;
+        c *= 1.0h - 0.25h * toward;
         c += alb * alb * half3(u.sunIrr.rgb) * sunA * back * 0.22h;
         float2 cell = floor(in.world.xy / (39.37 * 3.0)); half vary = half(s_hash(cell) - 0.5);
         c *= half3(1.0h + 0.16h * vary, 1.0h + 0.06h * vary, 1.0h - 0.1h * vary);
@@ -812,9 +813,9 @@ final class Upscaler {
         c = 1.0 - (1.0 - c) * (1.0 - saturate(g * 0.85));                        // screen blend: the glow never clips
         // a film-like grade: a gentle S-curve, warm highlights and cool shadows (golden hour), a touch more colour
         float L = dot(c, float3(0.2126, 0.7152, 0.0722));
-        c = mix(c, c * c * (3.0 - 2.0 * c), 0.28);
-        c *= mix(float3(0.94, 0.99, 1.07), float3(1.06, 1.0, 0.92), smoothstep(0.15, 0.75, L));
-        c = mix(float3(dot(c, float3(0.2126, 0.7152, 0.0722))), c, 1.1);
+        c = mix(c, c * c * (3.0 - 2.0 * c), 0.42);
+        c *= mix(float3(0.92, 0.98, 1.08), float3(1.1, 1.0, 0.86), smoothstep(0.12, 0.7, L));
+        c = mix(float3(dot(c, float3(0.2126, 0.7152, 0.0722))), c, 1.22);
         float2 q = in.uv - 0.5; c *= 1.0 - dot(q, q) * 0.5;
         float n = fract(sin(dot(in.position.xy + k.x, float2(12.9898, 78.233))) * 43758.5453) - 0.5; c += n * (1.6 / 255.0);
         return float4(c, 1.0);
