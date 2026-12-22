@@ -1,0 +1,154 @@
+# SALTLINE bake part: runs inside bake.py's namespace (bpy, math, os, ASSETS, lib, Vector ...).
+# Owner: the big-leaved plants of the jungle verge, as real geometry (every leaf its own curved, folded blade).
+# A flat picture of a plant looks flat from a moving car; these do not. A leaf is a strip of 12 short pieces with a fold
+# along its midrib, its outline, veins and tears in a picture made here; a plant is 40 to 600 triangles.
+def _leaf_pictures():
+    import numpy as np
+    out = {}
+    # ---- banana: two leaves side by side in one picture (a fresh one, and an older one, torn and dry at the rim)
+    H, W = 1024, 512; px = np.zeros((H, W, 4), np.float32); rng = np.random.RandomState(11)
+    v = (np.arange(H) + 0.5) / H; u = (np.arange(256) + 0.5) / 256 * 2 - 1; U, V = np.meshgrid(u, v)
+    t = np.clip((V - 0.1) / 0.9, 0, 1)
+    half = np.where(V < 0.1, 0.06, 0.06 + 0.94 * np.sin(np.pi * t) ** 0.55) * (V < 0.992)                      # stalk, long oval blade rounded at its base, pointed tip
+    a = np.abs(U); rim = np.clip((a / np.maximum(half, 1e-3) - 0.78) / 0.22, 0, 1)
+    vein = 0.5 + 0.5 * np.sin((V * 150 - a * 22) * 2 * np.pi)                                                    # fine side veins, slanting to the tip
+    broad = 0.5 + 0.5 * np.sin(V * 9.0 + 1.3) * np.sin(a * 3.1 + V * 4.0)
+    mid = np.exp(-(U / 0.04) ** 2)
+    for k in range(2):
+        g = 0.33 + 0.07 * vein + 0.05 * broad - 0.05 * k
+        col = np.stack([g * 0.46 + 0.02, g, g * 0.2 + 0.015], -1)
+        col = col * (1 - mid[..., None]) + np.array([0.58, 0.66, 0.3], np.float32) * mid[..., None]
+        dry = (0.25 + 0.45 * k) * rim
+        col = col * (1 - dry[..., None]) + np.array([0.5, 0.4, 0.14], np.float32) * dry[..., None]
+        alpha = (a < half).astype(np.float32)
+        for _ in range(4 + 9 * k):                                                                               # tears run along the veins from the rim
+            v0 = 0.22 + 0.7 * rng.rand(); side = 1.0 if rng.rand() < 0.5 else -1.0; depth = 0.3 + 0.6 * rng.rand(); wd = 0.003 + 0.009 * rng.rand()
+            d = np.abs(V - (v0 + a * 0.1467))
+            cut = (d < wd * (a / np.maximum(half, 1e-3)) * 1.6 + 0.0012) & (a > half * (1 - depth)) & (np.sign(U) == side)
+            alpha[cut] = 0
+        px[:, k * 256:(k + 1) * 256, :3] = col; px[:, k * 256:(k + 1) * 256, 3] = alpha
+    out['banana'] = px
+    # ---- taro (elephant ear): a heart, its veins fanning from where the stalk joins, a third of the way down from the notch
+    H, W = 512, 512; px = np.zeros((H, W, 4), np.float32)
+    v = (np.arange(H) + 0.5) / H; u = (np.arange(W) + 0.5) / W * 2 - 1; U, V = np.meshgrid(u, v); a = np.abs(U)
+    half = 0.97 * np.sin(np.pi * np.clip(V, 0, 1) ** 0.62) ** 0.75 * (1 - 0.25 * V)                                # wide shoulders, long pointed tip
+    notch = (V < 0.24) & (a < 0.2 * (1 - V / 0.24))                                                               # the sinus between the two lobes
+    ang = np.arctan2(U, V - 0.27); r = np.hypot(U, V - 0.27)
+    ray = np.exp(-(np.sin(ang * 4.5) / (0.05 + 0.03 / np.maximum(r, 0.05))) ** 2) * np.clip(r * 3.0, 0, 1)
+    midv = np.exp(-(U / 0.03) ** 2) * (V > 0.2)
+    vn = np.clip(ray * 0.8 + midv, 0, 1)
+    g = 0.3 + 0.06 * np.sin(V * 7 + a * 5) - 0.05 * r
+    col = np.stack([g * 0.4 + 0.01, g, g * 0.28 + 0.02], -1)
+    col = col * (1 - vn[..., None]) + np.array([0.5, 0.62, 0.36], np.float32) * vn[..., None]
+    px[..., :3] = col; px[..., 3] = ((a < half) & ~notch).astype(np.float32)
+    out['taro'] = px
+    mats = {}
+    for name, p in out.items():
+        os.makedirs(os.path.join(ASSETS, 'tex'), exist_ok=True)
+        path = os.path.join(ASSETS, 'tex', 'plant_%s_leaf.png' % name)
+        im = bpy.data.images.new('plant_%s_leaf_src' % name, p.shape[1], p.shape[0], alpha=True); im.pixels.foreach_set(p.ravel()); im.filepath_raw = path; im.file_format = 'PNG'; im.save()
+        m = bpy.data.materials.new('%s_leaf' % name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
+        ti = nt.nodes.new('ShaderNodeTexImage'); ti.image = bpy.data.images.load(path)
+        nt.links.new(ti.outputs['Color'], b.inputs['Base Color']); nt.links.new(ti.outputs['Alpha'], b.inputs['Alpha']); b.inputs['Roughness'].default_value = 0.42
+        try: m.blend_method = 'CLIP'; m.alpha_threshold = 0.5
+        except Exception: pass
+        mats[name] = m
+    st = bpy.data.materials.new('plant_stem'); st.use_nodes = True; sb = st.node_tree.nodes['Principled BSDF']
+    sb.inputs['Base Color'].default_value = (0.2, 0.24, 0.07, 1); sb.inputs['Roughness'].default_value = 0.55
+    mats['stem'] = st
+    return mats
+
+
+def _blade(bm, uvl, base, heading, rise, length, width, droop, fold, twist, u0, du, mat, segs=12, v0=0.0):
+    """One leaf: a strip from `base`, leaving at `rise` above the horizon toward `heading`, bending down by `droop` along
+    its length, folded up by `fold` each side of the midrib, turning by `twist` to its tip. Its picture's u runs across
+    (u0 to u0 + du), v along (v0 to 1)."""
+    side = Vector((-math.sin(heading), math.cos(heading), 0.0)); p = Vector(base); prev = None
+    for i in range(segs + 1):
+        t = i / segs; th = rise - droop * (t ** 1.5)
+        d = Vector((math.cos(th) * math.cos(heading), math.cos(th) * math.sin(heading), math.sin(th)))
+        if i: p = p + d * (length / segs)
+        nrm = d.cross(side); tw = twist * t
+        s2 = side * math.cos(tw) + nrm * math.sin(tw); n2 = nrm * math.cos(tw) - side * math.sin(tw)
+        f = fold * (1.0 - 0.6 * t) - 0.35 * t * t                      # the fold opens toward the tip, where the two halves hang
+        hw = width / 2
+        row = [bm.verts.new(p + (s2 * math.cos(f) + n2 * math.sin(f)) * hw), bm.verts.new(p), bm.verts.new(p + (-s2 * math.cos(f) + n2 * math.sin(f)) * hw)]
+        vv = v0 + (1.0 - v0) * t
+        if prev:
+            for a_, (ua, ub) in ((0, (u0, u0 + du / 2)), (1, (u0 + du / 2, u0 + du))):
+                fc = bm.faces.new((prev[0][a_], prev[0][a_ + 1], row[a_ + 1], row[a_])); fc.material_index = mat; fc.smooth = True
+                for lp, uv in zip(fc.loops, ((ua, prev[1]), (ub, prev[1]), (ub, vv), (ua, vv))): lp[uvl].uv = uv
+        prev = (row, vv)
+    return p
+
+
+def _tube(bm, uvl, pts, r0, r1, sides, mat):
+    """A stalk or trunk through `pts`, tapering from r0 to r1."""
+    prev = None
+    for i, c in enumerate(pts):
+        t = i / max(1, len(pts) - 1); r = r0 + (r1 - r0) * t
+        d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]); d = d.normalized() if d.length > 1e-6 else Vector((0, 0, 1))
+        x = d.cross(Vector((0, 1, 0))); x = x.normalized() if x.length > 1e-3 else Vector((1, 0, 0)); y = d.cross(x)
+        ring = [bm.verts.new(c + (x * math.cos(k * 2 * math.pi / sides) + y * math.sin(k * 2 * math.pi / sides)) * r) for k in range(sides)]
+        if prev:
+            for k in range(sides):
+                fc = bm.faces.new((prev[k], prev[(k + 1) % sides], ring[(k + 1) % sides], ring[k])); fc.material_index = mat; fc.smooth = True
+                for lp in fc.loops: lp[uvl].uv = (0.5, 0.5)
+        prev = ring
+
+
+def _plant_object(name, build, mats, leaf):
+    import bmesh
+    bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap'); build(bm, uvl)
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
+    me.materials.append(mats['stem']); me.materials.append(mats[leaf])
+    return bpy.data.objects.new(name, me)
+
+
+def plants3d_collection():
+    import random
+    mats = _leaf_pictures()
+    col = bpy.data.collections.new('plants3d'); lib.children.link(col)
+
+    def banana(height, n, seed):
+        def build(bm, uvl):
+            rnd = random.Random(seed); lean = Vector((rnd.uniform(-0.07, 0.07), rnd.uniform(-0.07, 0.07), 0))
+            pts = [Vector((0, 0, -0.15)) + (lean * (k / 5) ** 2 + Vector((0, 0, k / 5))) * height for k in range(6)]
+            _tube(bm, uvl, pts, 0.105 + 0.025 * height, 0.06, 8, 0)
+            top = pts[-1]
+            for k in range(n):
+                age = k / max(1, n - 1)                                 # 0: the newest leaf, upright in the middle; 1: the oldest, hanging
+                heading = k * 2.39996 + rnd.uniform(-0.35, 0.35)
+                rise = math.radians(80 - 52 * age + rnd.uniform(-7, 7)); droop = math.radians(30 + 105 * age + rnd.uniform(-12, 12))
+                length = height * rnd.uniform(0.72, 0.98) * (1.0 - 0.15 * (age > 0.85)); width = length * rnd.uniform(0.21, 0.27)
+                _blade(bm, uvl, top - Vector((0, 0, 0.3 * age * height * 0.3)), heading, rise, length, width, droop, math.radians(rnd.uniform(12, 24)), rnd.uniform(-0.6, 0.6),
+                       0.5 if age > 0.5 else 0.0, 0.5, 1)
+        return build
+
+    def taro(size, n, seed):
+        def build(bm, uvl):
+            rnd = random.Random(seed)
+            for k in range(n):
+                heading = k * 2.39996 + rnd.uniform(-0.4, 0.4); out = rnd.uniform(0.25, 0.75); h = size * rnd.uniform(0.75, 1.35)
+                # the stalk: up and outward in a curve
+                pts = [Vector((math.cos(heading), math.sin(heading), 0)) * (0.05 + out * h * (j / 5) ** 1.7) + Vector((0, 0, h * (1 - (1 - j / 5) ** 1.6))) for j in range(6)]
+                _tube(bm, uvl, pts, 0.022 * size + 0.006, 0.01, 5, 0)
+                ln = size * rnd.uniform(0.55, 0.95); tip = pts[-1]; d = Vector((math.cos(heading), math.sin(heading), 0))
+                # the blade hangs from the stalk's end, joined a quarter of the way along
+                rise = math.radians(rnd.uniform(-5, 30))
+                start = tip - Vector((math.cos(rise) * d.x, math.cos(rise) * d.y, math.sin(rise))) * (ln * 0.27)
+                _blade(bm, uvl, start, heading, rise, ln, ln * rnd.uniform(0.68, 0.8), math.radians(rnd.uniform(45, 85)), math.radians(rnd.uniform(6, 14)), rnd.uniform(-0.25, 0.25), 0.0, 1.0, 1, segs=6)
+        return build
+
+    for i, (hh, n) in enumerate(((3.4, 9), (2.6, 8), (4.2, 10), (1.7, 6))):
+        col.objects.link(_plant_object('banana_%d' % i, banana(hh, n, 40 + i), mats, 'banana'))
+    for i, (sz, n) in enumerate(((1.0, 8), (1.3, 10), (0.75, 7))):
+        col.objects.link(_plant_object('taro_%d' % i, taro(sz, n, 70 + i), mats, 'taro'))
+    return col
+
+
+try:
+    _pc3 = plants3d_collection()
+    print('PART plants3d', [(o.name, len(o.data.polygons)) for o in _pc3.objects], flush=True)
+except Exception:
+    import traceback; traceback.print_exc()
