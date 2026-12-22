@@ -68,7 +68,9 @@ PROFILE=$(grep -l "$BUNDLE" ~/Library/Developer/Xcode/UserData/Provisioning\ Pro
 # A quick build (Reports/local/saltline-lane/FASTBUILD present): the Swift is not optimised, so it compiles in a fraction of the
 # time (the optimised build of the one large source file had grown to 13 minutes). For checking that the code compiles and for
 # looking at the picture; frame rates measured with it mean nothing.
-QUICK=(); [[ -f $ROOT/Reports/local/saltline-lane/FASTBUILD ]] && { QUICK=(SWIFT_OPTIMIZATION_LEVEL=-Onone ENABLE_DEBUG_DYLIB=NO)      # (no separate debug library: this script signs the app itself and would leave that one unsigned; the phone then refuses to start the app); echo "quick build: Swift not optimised (frame rates from this build mean nothing)"; }
+# (ENABLE_DEBUG_DYLIB=NO: no separate debug library; this script signs the app itself and would leave that one unsigned, and the
+# phone then refuses to start the app)
+QUICK=(); [[ -f $ROOT/Reports/local/saltline-lane/FASTBUILD ]] && { QUICK=(SWIFT_OPTIMIZATION_LEVEL=-Onone ENABLE_DEBUG_DYLIB=NO); echo "quick build: Swift not optimised (frame rates from this build mean nothing)"; }
 xcodebuild -project JSNOWCells.xcodeproj -scheme JSNOWCells -configuration Release -destination 'generic/platform=iOS' -derivedDataPath $DD $QUICK \
   PRODUCT_BUNDLE_IDENTIFIER=$BUNDLE CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO IPHONEOS_DEPLOYMENT_TARGET=18.0 SWIFT_OBJC_BRIDGING_HEADER=$HERE/Sources/Bridge.h \
   "HEADER_SEARCH_PATHS=$ROOT/jsnow/Phase0 $ROOT/Experiments/JSNOWNeuralWorld" "OTHER_LDFLAGS=$HERE/build-ios/libjsnowbridge.a" build > $OUT/build.log 2>&1 || {
