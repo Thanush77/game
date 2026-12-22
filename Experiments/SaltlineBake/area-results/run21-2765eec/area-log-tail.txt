@@ -1,0 +1,200 @@
+07:17:40 | INFO: Blender create Mesh node InteriorSteeringHandleR
+07:17:40 | INFO: Blender create Mesh node License Plate
+07:17:40 | INFO: Blender create Mesh node License Plate
+07:17:40 | INFO: Blender create Mesh node BodyRoofPanel
+07:17:40 | INFO: Blender create Mesh node BodyRoofPanel
+07:17:40 | INFO: Blender create Mesh node BodyRearPanelsColor1
+07:17:40 | INFO: Blender create Mesh node BodyRearPanelsColor1
+07:17:40 | INFO: Blender create Mesh node InteriorRearHatch
+07:17:40 | INFO: Blender create Mesh node InteriorRearHatch
+07:17:40 | INFO: Blender create Mesh node 86
+07:17:40 | INFO: Blender create Mesh node 86
+07:17:40 | INFO: Blender create Mesh node BodyWindowsRearSides
+07:17:40 | INFO: Blender create Mesh node BodyWindowsRearSides
+07:17:40 | INFO: Blender create Mesh node BodyTurnsignalsRear
+07:17:40 | INFO: Blender create Mesh node BodyTurnsignalsRear
+07:17:40 | INFO: Blender create Mesh node BodyTaillightsPanels
+07:17:40 | INFO: Blender create Mesh node BodyTaillightsPanels
+07:17:40 | INFO: Blender create Mesh node BodyTaillights
+07:17:40 | INFO: Blender create Mesh node BodyTaillights
+07:17:40 | INFO: Blender create Mesh node BodyRearwindow
+07:17:40 | INFO: Blender create Mesh node BodyRearwindow
+07:17:40 | INFO: Blender create Mesh node BodyPillars
+07:17:40 | INFO: Blender create Mesh node BodyPillars
+07:17:40 | INFO: Blender create Mesh node BodyPanelsColor2
+07:17:40 | INFO: Blender create Mesh node BodyPanelsColor2
+07:17:40 | INFO: Blender create Mesh node BodyHood
+07:17:40 | INFO: Blender create Mesh node BodyHood
+07:17:40 | INFO: Blender create Mesh node BodyHoodInterior01
+07:17:40 | INFO: Blender create Mesh node BodyHoodInterior01
+07:17:40 | INFO: Blender create Mesh node BodyHoodInterior02
+07:17:40 | INFO: Blender create Mesh node BodyHoodInterior02
+07:17:40 | INFO: Blender create Mesh node BodyHoodTopgrill
+07:17:40 | INFO: Blender create Mesh node BodyHoodTopgrill
+07:17:40 | INFO: Blender create Mesh node BodyHoodUnder
+07:17:40 | INFO: Blender create Mesh node BodyHoodUnder
+07:17:40 | INFO: Blender create Mesh node BodyHeadlights
+07:17:40 | INFO: Blender create Mesh node BodyHeadlights
+07:17:40 | INFO: Blender create Mesh node BodyDoorRColor1
+07:17:40 | INFO: Blender create Mesh node BodyDoorRColor1
+07:17:40 | INFO: Blender create Mesh node BodyDoorRColor2
+07:17:40 | INFO: Blender create Mesh node BodyDoorRColor2
+07:17:40 | INFO: Blender create Mesh node BodyDoorRHandle01
+07:17:40 | INFO: Blender create Mesh node BodyDoorRHandle01
+07:17:40 | INFO: Blender create Mesh node BodyDoorRHandle02
+07:17:40 | INFO: Blender create Mesh node BodyDoorRHandle02
+07:17:40 | INFO: Blender create Mesh node BodyDoorRMirror
+07:17:40 | INFO: Blender create Mesh node BodyDoorRMirror
+07:17:40 | INFO: Blender create Mesh node BodyDoorRMirrorColor1
+07:17:40 | INFO: Blender create Mesh node BodyDoorRMirrorColor1
+07:17:40 | INFO: Blender create Mesh node BodyDoorRMirrorColor2
+07:17:40 | INFO: Blender create Mesh node BodyDoorRMirrorColor2
+07:17:40 | INFO: Blender create Mesh node BodyDoorRWindow
+07:17:40 | INFO: Blender create Mesh node BodyDoorRWindow
+07:17:40 | INFO: Blender create Mesh node BodyDoorRWindowGasket
+07:17:40 | INFO: Blender create Mesh node BodyDoorRWindowGasket
+07:17:40 | INFO: Blender create Mesh node 87
+07:17:40 | INFO: Blender create Mesh node 87
+07:17:40 | INFO: Blender create Mesh node InteriorDoorR02
+07:17:40 | INFO: Blender create Mesh node InteriorDoorR02
+07:17:40 | INFO: Blender create Mesh node InteriorDoorR03
+07:17:40 | INFO: Blender create Mesh node InteriorDoorR03
+07:17:40 | INFO: Blender create Mesh node InteriorDoorR04
+07:17:40 | INFO: Blender create Mesh node InteriorDoorR04
+07:17:40 | INFO: Blender create Mesh node InteriorDoorR05
+07:17:40 | INFO: Blender create Mesh node InteriorDoorR05
+07:17:40 | INFO: Blender create Mesh node InteriorDoorR06
+07:17:40 | INFO: Blender create Mesh node InteriorDoorR06
+07:17:40 | INFO: Blender create Mesh node BodyDoorLColor1
+07:17:40 | INFO: Blender create Mesh node BodyDoorLColor1
+07:17:40 | INFO: Blender create Mesh node InteriorDoorL04
+07:17:40 | INFO: Blender create Mesh node InteriorDoorL04
+07:17:40 | INFO: Blender create Mesh node 88
+07:17:40 | INFO: Blender create Mesh node 88
+07:17:40 | INFO: Blender create Mesh node InteriorDoorL02
+07:17:40 | INFO: Blender create Mesh node InteriorDoorL02
+07:17:40 | INFO: Blender create Mesh node InteriorDoorL03
+07:17:40 | INFO: Blender create Mesh node InteriorDoorL03
+07:17:40 | INFO: Blender create Mesh node InteriorDoorL05
+07:17:40 | INFO: Blender create Mesh node InteriorDoorL05
+07:17:40 | INFO: Blender create Mesh node InteriorDoorL06
+07:17:40 | INFO: Blender create Mesh node InteriorDoorL06
+07:17:40 | INFO: Blender create Mesh node BodyDoorLColor2
+07:17:40 | INFO: Blender create Mesh node BodyDoorLColor2
+07:17:40 | INFO: Blender create Mesh node BodyDoorLHandle01
+07:17:40 | INFO: Blender create Mesh node BodyDoorLHandle01
+07:17:40 | INFO: Blender create Mesh node BodyDoorLHandle02
+07:17:40 | INFO: Blender create Mesh node BodyDoorLHandle02
+07:17:40 | INFO: Blender create Mesh node BodyDoorLMirror
+07:17:40 | INFO: Blender create Mesh node BodyDoorLMirror
+07:17:40 | INFO: Blender create Mesh node BodyDoorLMirrorColor1
+07:17:40 | INFO: Blender create Mesh node BodyDoorLMirrorColor1
+07:17:40 | INFO: Blender create Mesh node BodyDoorLWindowGasket
+07:17:40 | INFO: Blender create Mesh node BodyDoorLWindowGasket
+07:17:40 | INFO: Blender create Mesh node BodyDoorLWindow
+07:17:40 | INFO: Blender create Mesh node BodyDoorLWindow
+07:17:40 | INFO: Blender create Mesh node BodyDoorLMirrorColor2
+07:17:40 | INFO: Blender create Mesh node BodyDoorLMirrorColor2
+07:17:40 | INFO: Blender create Mesh node 90
+07:17:40 | INFO: Blender create Mesh node 90
+07:17:40 | INFO: Blender create Mesh node WheelFrontLBrakePad
+07:17:40 | INFO: Blender create Mesh node WheelFrontLBrakePad
+07:17:40 | INFO: Blender create Mesh node WheelFrontLBrakeDisc
+07:17:40 | INFO: Blender create Mesh node WheelFrontLBrakeDisc
+07:17:40 | INFO: Blender create Mesh node 89
+07:17:40 | INFO: Blender create Mesh node 89
+07:17:40 | INFO: Blender create Mesh node 92
+07:17:40 | INFO: Blender create Mesh node 92
+07:17:40 | INFO: Blender create Mesh node WheelFrontRBrakePad
+07:17:40 | INFO: Blender create Mesh node WheelFrontRBrakePad
+07:17:40 | INFO: Blender create Mesh node WheelFrontRBrakeDisc
+07:17:40 | INFO: Blender create Mesh node WheelFrontRBrakeDisc
+07:17:40 | INFO: Blender create Mesh node 91
+07:17:40 | INFO: Blender create Mesh node 91
+07:17:40 | INFO: Blender create Mesh node WheelRearLBrakeDisc
+07:17:40 | INFO: Blender create Mesh node WheelRearLBrakeDisc
+07:17:40 | INFO: Blender create Mesh node WheelRearLBrakePad
+07:17:40 | INFO: Blender create Mesh node WheelRearLBrakePad
+07:17:40 | INFO: Blender create Mesh node 94
+07:17:40 | INFO: Blender create Mesh node 94
+07:17:40 | INFO: Blender create Mesh node 93
+07:17:40 | INFO: Blender create Mesh node 93
+07:17:40 | INFO: Blender create Mesh node WheelRearRBrakeDisc
+07:17:40 | INFO: Blender create Mesh node WheelRearRBrakeDisc
+07:17:40 | INFO: Blender create Mesh node WheelRearRBrakePad
+07:17:40 | INFO: Blender create Mesh node WheelRearRBrakePad
+07:17:40 | INFO: Blender create Mesh node 96
+07:17:40 | INFO: Blender create Mesh node 96
+07:17:41 | INFO: Blender create Mesh node 95
+07:17:41 | INFO: Blender create Mesh node 95
+07:17:41 | INFO: Blender create Mesh node Axles
+07:17:41 | INFO: Blender create Mesh node Axles
+07:17:41 | INFO: glTF import finished in 0.38s
+07:17:41 | INFO: glTF import finished in 0.38s
+STEP car 1.1
+STEP p40_car 0.0
+PART p50_sky.py
+SKY sun found at column 5022 of 8192 elevation 4.66 deg
+STEP p50_sky 1.7
+PART p55_far.py
+FAR mountains 369360 points, crest 2009 m
+STEP sky 4.7
+STEP p55_far 0.0
+PART p60_grade.py
+STEP grade 0.0
+STEP p60_grade 0.0
+PART p90_area.py
+Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-14 23:31:34)
+OBJ import of 'terrain.obj' took 103.21 ms
+OBJ import of 'road.obj' took 4.20 ms
+OBJ import of 'rail.obj' took 6.28 ms
+Fra:1 Mem:1596.30M (Peak 2112.18M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | Plane
+Fra:1 Mem:1596.41M (Peak 2112.18M) | Time:00:00.00 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | far_mountains
+Fra:1 Mem:1651.87M (Peak 2112.18M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Initializing
+Fra:1 Mem:1651.08M (Peak 2112.18M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Waiting for render to start
+Fra:1 Mem:1651.08M (Peak 2112.18M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Loading render kernels (may take a few minutes the first time)
+Fra:1 Mem:1651.08M (Peak 2112.18M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Scene
+Fra:1 Mem:1651.08M (Peak 2112.18M) | Time:00:00.04 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Updating Shaders
+Fra:1 Mem:1651.17M (Peak 2112.18M) | Time:00:00.04 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Procedurals
+Fra:1 Mem:1651.17M (Peak 2112.18M) | Time:00:00.04 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Background
+Fra:1 Mem:1651.17M (Peak 2112.18M) | Time:00:00.04 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Camera
+Fra:1 Mem:1651.17M (Peak 2112.18M) | Time:00:00.04 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Meshes Flags
+Fra:1 Mem:1651.17M (Peak 2112.18M) | Time:00:00.04 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Objects
+Fra:1 Mem:1651.17M (Peak 2112.18M) | Time:00:00.04 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Objects | Copying Transformations to device
+Fra:1 Mem:1651.17M (Peak 2112.18M) | Time:00:00.04 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Objects | Applying Static Transformations
+Fra:1 Mem:1651.17M (Peak 2112.18M) | Time:00:00.04 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Particle Systems
+Fra:1 Mem:1651.17M (Peak 2112.18M) | Time:00:00.04 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Particle Systems | Copying Particles to device
+Fra:1 Mem:1651.17M (Peak 2112.18M) | Time:00:00.04 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Meshes
+Fra:1 Mem:1662.40M (Peak 2112.18M) | Time:00:00.05 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Mesh | Computing attributes
+Fra:1 Mem:1666.63M (Peak 2112.18M) | Time:00:00.05 | Mem:0.01M, Peak:0.01M | Scene, ViewLayer | Updating Mesh | Copying Attributes to device
+Fra:1 Mem:1666.63M (Peak 2112.18M) | Time:00:00.05 | Mem:4.25M, Peak:4.25M | Scene, ViewLayer | Updating Scene BVH | Building
+Fra:1 Mem:1666.63M (Peak 2112.18M) | Time:00:00.05 | Mem:4.25M, Peak:4.25M | Scene, ViewLayer | Updating Scene BVH | Building BVH
+Fra:1 Mem:1666.63M (Peak 2112.18M) | Time:00:00.05 | Mem:26.70M, Peak:26.70M | Scene, ViewLayer | Updating Scene BVH | Building BVH 0%
+Fra:1 Mem:1666.63M (Peak 2112.18M) | Time:00:00.12 | Mem:50.25M, Peak:72.70M | Scene, ViewLayer | Updating Scene BVH | Copying BVH to device
+Fra:1 Mem:1666.63M (Peak 2112.18M) | Time:00:00.12 | Mem:50.25M, Peak:72.70M | Scene, ViewLayer | Updating Mesh | Computing normals
+Fra:1 Mem:1691.96M (Peak 2112.18M) | Time:00:00.12 | Mem:50.25M, Peak:72.70M | Scene, ViewLayer | Updating Mesh | Copying Mesh to device
+Fra:1 Mem:1691.96M (Peak 2112.18M) | Time:00:00.12 | Mem:75.58M, Peak:75.58M | Scene, ViewLayer | Updating Objects Flags
+Fra:1 Mem:1691.96M (Peak 2112.18M) | Time:00:00.12 | Mem:75.58M, Peak:75.58M | Scene, ViewLayer | Updating Primitive Offsets
+Fra:1 Mem:1691.96M (Peak 2112.18M) | Time:00:00.12 | Mem:75.58M, Peak:75.58M | Scene, ViewLayer | Updating Images
+Fra:1 Mem:1691.96M (Peak 2112.18M) | Time:00:00.12 | Mem:75.58M, Peak:75.58M | Scene, ViewLayer | Updating Images | Loading sky.hdr
+Fra:1 Mem:1691.96M (Peak 2112.18M) | Time:00:00.12 | Mem:75.58M, Peak:75.58M | Scene, ViewLayer | Updating Images | Loading sky_soft.hdr
+Fra:1 Mem:2204.26M (Peak 2204.26M) | Time:00:00.66 | Mem:587.86M, Peak:587.86M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:2204.26M (Peak 2204.26M) | Time:00:00.66 | Mem:587.86M, Peak:587.86M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:2204.26M (Peak 2204.26M) | Time:00:00.66 | Mem:587.94M, Peak:587.94M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:2204.26M (Peak 2204.26M) | Time:00:00.66 | Mem:587.94M, Peak:587.94M | Scene, ViewLayer | Updating Lights | Importance map
+Fra:1 Mem:2460.32M (Peak 3612.26M) | Time:00:03.22 | Mem:844.01M, Peak:1483.95M | Scene, ViewLayer | Updating Lights | Computing tree
+Fra:1 Mem:2597.59M (Peak 3612.26M) | Time:00:04.51 | Mem:981.29M, Peak:1483.95M | Scene, ViewLayer | Updating Integrator
+Fra:1 Mem:2597.59M (Peak 3612.26M) | Time:00:04.51 | Mem:981.29M, Peak:1483.95M | Scene, ViewLayer | Updating Film
+Fra:1 Mem:2597.60M (Peak 3612.26M) | Time:00:04.51 | Mem:981.21M, Peak:1483.95M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:2597.60M (Peak 3612.26M) | Time:00:04.51 | Mem:981.29M, Peak:1483.95M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:2597.60M (Peak 3612.26M) | Time:00:04.51 | Mem:981.29M, Peak:1483.95M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:2597.60M (Peak 3612.26M) | Time:00:04.51 | Mem:981.29M, Peak:1483.95M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:2597.60M (Peak 3612.26M) | Time:00:04.51 | Mem:981.29M, Peak:1483.95M | Scene, ViewLayer | Rendered 0/4 Tiles, Sample 0/48
+Fra:1 Mem:2918.24M (Peak 3612.26M) | Time:00:06.65 | Remaining:06:48.61 | Mem:1301.92M, Peak:1483.95M | Scene, ViewLayer | Rendered 0/4 Tiles, Sample 1/48
+Fra:1 Mem:2918.24M (Peak 3612.26M) | Time:00:40.14 | Remaining:06:06.82 | Mem:1301.92M, Peak:1483.95M | Scene, ViewLayer | Rendered 0/4 Tiles, Sample 17/48
+Fra:1 Mem:2918.24M (Peak 3612.26M) | Time:01:14.37 | Remaining:05:36.59 | Mem:1301.92M, Peak:1483.95M | Scene, ViewLayer | Rendered 0/4 Tiles, Sample 33/48
+Fra:1 Mem:2918.24M (Peak 3612.26M) | Time:01:47.04 | Remaining:05:07.59 | Mem:1301.92M, Peak:1483.95M | Scene, ViewLayer | Rendered 0/4 Tiles, Sample 48/48
+Fra:1 Mem:2918.24M (Peak 3612.26M) | Time:01:47.04 | Remaining:05:07.59 | Mem:1301.92M, Peak:1483.95M | Scene, ViewLayer | Rendered 1/4 Tiles, Sample 48/48
+Fra:1 Mem:2918.86M (Peak 3612.26M) | Time:01:49.46 | Remaining:05:06.27 | Mem:1302.54M, Peak:1483.95M | Scene, ViewLayer | Rendered 1/4 Tiles, Sample 1/48
+Fra:1 Mem:2918.86M (Peak 3612.26M) | Time:02:27.75 | Remaining:04:39.87 | Mem:1302.54M, Peak:1483.95M | Scene, ViewLayer | Rendered 1/4 Tiles, Sample 17/48
+Fra:1 Mem:2918.86M (Peak 3612.26M) | Time:03:06.01 | Remaining:04:08.72 | Mem:1302.54M, Peak:1483.95M | Scene, ViewLayer | Rendered 1/4 Tiles, Sample 33/48
