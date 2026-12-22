@@ -553,6 +553,8 @@ final class DriveMode {
     /// Screenshots of what the phone drew (Documents/drive-shot-N.png), a few seconds apart from the start.
     var wantShot = false, shotCount = 0
     let shotTimes: [Double] = [5, 9, 14, 20, 28, 38, 50]
+    /// -crawl KMH: the self-driving speed (90 by default); 0 parks the car at the start (one scene, perfected frame by frame).
+    static let crawlKmh: Float = { if let k = LaunchArgs.all.lastIndex(of: "-crawl"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { return max(0, v) }; return 90 }()
 
     init(folder: URL, device: MTLDevice, auto: Bool) throws {
         route = try DriveRoute(url: folder.appendingPathComponent("openworld-poses.json")); renderer = try DriveRenderer(device: device, folder: folder); self.auto = auto
@@ -599,8 +601,9 @@ final class DriveMode {
         if auto {                                                       // pure pursuit along the route at a steady 90 km/h
             let ahead = route.points[min(route.points.count - 1, routeIndex + 14)]
             let to = SIMD2(ahead.x, ahead.y) - car.pos; let want = atan2(to.y, to.x); var d = want - car.yaw; d = atan2(sin(d), cos(d))
-            steer = max(-1, min(1, d * 2.2)); let target: Float = 25
-            th = car.u < target ? min(1, (target - car.u) * 0.4) : 0; br = car.u > target + 3 ? 0.3 : 0
+            steer = max(-1, min(1, d * 2.2)); let target: Float = DriveMode.crawlKmh / 3.6
+            if DriveMode.crawlKmh < 0.5 { th = 0; br = 1; steer = 0 } else {
+            th = car.u < target ? min(1, (target - car.u) * 0.4) : 0; br = car.u > target + 3 ? 0.3 : 0 }
             if routeIndex >= route.points.count - 20 { let shots = shotCount; reset(at: 8); shotCount = shots; lapStart = CACurrentMediaTime() - 60 }
         }
         if waiting { th = 0; br = 1 }

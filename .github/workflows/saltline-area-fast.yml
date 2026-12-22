@@ -59,7 +59,8 @@ jobs:
       - name: Surface light, part ${{ matrix.part }} of 16
         run: |
           set -o pipefail; cd Experiments/ProvingGround/world
-          python3 surface_bake.py light ~/aout --rays 64 --part ${{ matrix.part }}/16 2>&1 | tail -8
+          RAYS=$(awk 'NR==1{print ($2+0>0)?$2:64}' ../../SaltlineBake/AREA_FAST)        # second field of AREA_FAST: rays a texel (64 by default)
+          python3 surface_bake.py light ~/aout --rays $RAYS --part ${{ matrix.part }}/16 2>&1 | tail -8
           mkdir -p ~/lightpart && cp ~/aout/surface/*.light.npz ~/lightpart/ && ls ~/lightpart | wc -l
       - uses: actions/upload-artifact@v4
         with: { name: 'light-${{ matrix.part }}', path: '~/lightpart', retention-days: 2 }
