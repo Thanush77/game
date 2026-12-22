@@ -27,13 +27,18 @@ if S.get('car') and os.path.exists(CAR):
                 dr = mn_.new('ShaderNodeMapRange'); dr.inputs[1].default_value = 0.0; dr.inputs[2].default_value = 0.22; dr.inputs[3].default_value = 1.0; dr.inputs[4].default_value = 0.0
                 ml_.new(vo.outputs['Distance'], dr.inputs[0])
                 bu = mn_.new('ShaderNodeBump'); bu.inputs['Strength'].default_value = 0.35; bu.inputs['Distance'].default_value = 0.002
-                ml_.new(dr.outputs[0], bu.inputs['Height']); ml_.new(bu.outputs['Normal'], pb.inputs['Coat Normal'])
+                if not DAY: ml_.new(dr.outputs[0], bu.inputs['Height']); ml_.new(bu.outputs['Normal'], pb.inputs['Coat Normal'])
+                if DAY:
+                    # a dry car in daylight: solid black under a deep clear coat, so the sky, the palms and the road draw sharp
+                    # lines along its shape (rain beads on the coat blurred all of that into a dull grey)
+                    pb.inputs['Base Color'].default_value = (0.008, 0.008, 0.009, 1); pb.inputs['Metallic'].default_value = 0.0
+                    pb.inputs['Roughness'].default_value = 0.4; pb.inputs['Coat Weight'].default_value = 1.0; pb.inputs['Coat Roughness'].default_value = 0.025
             if m.name.startswith('Rim'):
                 pb.inputs['Base Color'].default_value = (0.05, 0.05, 0.055, 1); pb.inputs['Metallic'].default_value = 0.9; pb.inputs['Roughness'].default_value = 0.3
             if m.name == 'Brake':
                 pb.inputs['Base Color'].default_value = (0.75, 0.04, 0.03, 1)
             if m.name == 'Brakelight':
-                pb.inputs['Emission Strength'].default_value = max(pb.inputs['Emission Strength'].default_value, 1.0) * 8
+                pb.inputs['Emission Strength'].default_value = max(pb.inputs['Emission Strength'].default_value, 1.0) * (1.6 if DAY else 8)      # daylight: the lamps are on, not glowing
     bpy.context.view_layer.update()
     if not AREA_RUN:
         # The model's tail reaches almost to the road and hides the rear tyres from the chase camera: its outer corners are
@@ -60,6 +65,12 @@ if S.get('car') and os.path.exists(CAR):
     mn = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts))); mx_ = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
     carb = bpy.data.materials.new('carbon'); carb.use_nodes = True; cbn = carb.node_tree.nodes['Principled BSDF']
     cbn.inputs['Base Color'].default_value = (0.012, 0.013, 0.015, 1); cbn.inputs['Roughness'].default_value = 0.3; cbn.inputs['Coat Weight'].default_value = 1.0
+    if DAY:
+        # bare carbon: a twill weave seen as fine diagonal bands of a little more and a little less shine, satin, not a mirror
+        cbn.inputs['Roughness'].default_value = 0.42; cbn.inputs['Coat Weight'].default_value = 0.35; cbn.inputs['Coat Roughness'].default_value = 0.12
+        _cn = carb.node_tree; _tc = _cn.nodes.new('ShaderNodeTexCoord'); _wv = _cn.nodes.new('ShaderNodeTexWave'); _wv.inputs['Scale'].default_value = 160.0; _wv.wave_type = 'BANDS'; _wv.bands_direction = 'DIAGONAL'
+        _cn.links.new(_tc.outputs['Object'], _wv.inputs['Vector'])
+        _mr = _cn.nodes.new('ShaderNodeMapRange'); _mr.inputs[3].default_value = 0.34; _mr.inputs[4].default_value = 0.5; _cn.links.new(_wv.outputs['Fac'], _mr.inputs[0]); _cn.links.new(_mr.outputs[0], cbn.inputs['Roughness'])
     def box(name, size, loc, rot=(0, 0, 0)):
         bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=rot); o = bpy.context.active_object; o.name = name
         o.scale = size; o.data.materials.append(carb); o.parent = rig; car_objs.append(o); return o
@@ -71,7 +82,7 @@ if S.get('car') and os.path.exists(CAR):
     box('splitter', ((mx_.x - mn.x) * 0.82, 0.32, 0.025), (0, mn.y + 0.08, 0.1))
     # full-width LED light bar across the tail, carbon diffuser with fins, twin exhausts
     led = bpy.data.materials.new('led_bar'); led.use_nodes = True; lnt_ = led.node_tree; lnt_.nodes.clear()
-    le_ = lnt_.nodes.new('ShaderNodeEmission'); le_.inputs['Color'].default_value = (1.0, 0.04, 0.02, 1); le_.inputs['Strength'].default_value = 35.0
+    le_ = lnt_.nodes.new('ShaderNodeEmission'); le_.inputs['Color'].default_value = (1.0, 0.04, 0.02, 1); le_.inputs['Strength'].default_value = 3.0 if DAY else 35.0
     lo_ = lnt_.nodes.new('ShaderNodeOutputMaterial'); lnt_.links.new(le_.outputs[0], lo_.inputs['Surface'])
     bpy.ops.mesh.primitive_cube_add(size=1, location=(0, rear - 0.05, mn.z + (mx_.z - mn.z) * 0.62)); lb = bpy.context.active_object
     lb.scale = ((mx_.x - mn.x) * 0.66, 0.02, 0.018); lb.data.materials.append(led); lb.parent = rig; car_objs.append(lb)
