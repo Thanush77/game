@@ -882,6 +882,8 @@ final class Upscaler {
     var sunUV = SIMD2<Float>(-10, -10)
     /// How much of a small camera's lens the picture shows (0 none, 1 the dash camera): bent lines, colour fringes, a darker rim, more bloom and grain.
     var lens: Float = 0
+    /// Edges smoothed in the finished picture (-no-aa turns it off).
+    var smoothEdges = !LaunchArgs.all.contains("-no-aa")
     private var bloom: [MTLTexture] = []; private var postPipes: [String: MTLRenderPipelineState] = [:]; private var frameNo: Float = 0
     static let copySource = """
     #include <metal_stdlib>
@@ -903,14 +905,32 @@ final class Upscaler {
         c += (t.sample(s, in.uv + d * 3.2307692308).rgb + t.sample(s, in.uv - d * 3.2307692308).rgb) * 0.0702702703;
         return float4(c, 1.0);
     }
-    struct PK { float4 a; float4 b; };                 // a: frame, speed blur, the sun on the screen; b: how much of a small camera's lens (the dash camera)
+    struct PK { float4 a; float4 b; };                 // a: frame, speed blur, the sun on the screen; b: how much of a small camera's lens (the dash camera), 1 to smooth edges
+    // Edges smoothed in the finished picture (after Lottes' FXAA, the short form): where a pixel and its diagonal neighbours differ
+    // enough to be an edge, the colour is taken along the edge's own direction. Stair-steps on rails, lines, trunks and leaves go;
+    // flat areas and fine texture are left as they are.
+    static float3 smoothEdges(texture2d<float> t, sampler s, float2 uv) {
+        float2 px = 1.0 / float2(t.get_width(), t.get_height()); const float3 W = float3(0.299, 0.587, 0.114);
+        float3 m = t.sample(s, uv).rgb;
+        float3 nw = t.sample(s, uv + float2(-0.5, -0.5) * px).rgb, ne = t.sample(s, uv + float2(0.5, -0.5) * px).rgb;
+        float3 sw = t.sample(s, uv + float2(-0.5, 0.5) * px).rgb, se = t.sample(s, uv + float2(0.5, 0.5) * px).rgb;
+        float lm = dot(m, W), lnw = dot(nw, W), lne = dot(ne, W), lsw = dot(sw, W), lse = dot(se, W);
+        float lo = min(lm, min(min(lnw, lne), min(lsw, lse))), hi = max(lm, max(max(lnw, lne), max(lsw, lse)));
+        if (hi - lo < max(0.03, hi * 0.11)) return m;
+        float2 dir = float2(-((lnw + lne) - (lsw + lse)), (lnw + lsw) - (lne + lse));
+        float shrink = 1.0 / (min(abs(dir.x), abs(dir.y)) + max((lnw + lne + lsw + lse) * 0.03, 0.0078));
+        dir = clamp(dir * shrink, float2(-8.0), float2(8.0)) * px;
+        float3 a = 0.5 * (t.sample(s, uv + dir * (1.0 / 3.0 - 0.5)).rgb + t.sample(s, uv + dir * (2.0 / 3.0 - 0.5)).rgb);
+        float3 b = a * 0.5 + 0.25 * (t.sample(s, uv - dir * 0.5).rgb + t.sample(s, uv + dir * 0.5).rgb);
+        float lb = dot(b, W); return (lb < lo || lb > hi) ? a : b;
+    }
     fragment float4 p_frag(CV in [[stage_in]], texture2d<float> t [[texture(0)]], texture2d<float> b1 [[texture(1)]], texture2d<float> b2 [[texture(2)]], constant PK &kk [[buffer(0)]]) {
         constexpr sampler s(filter::linear, address::clamp_to_edge);
         float4 k = kk.a; float lens = kk.b.x; float2 uv = in.uv;
         // a small wide lens bends straight lines outward toward the corners, and splits colours a little at the edges
         float2 d0 = in.uv - 0.5; float2 da0 = d0 * float2(1.0, 0.46); float r2 = dot(da0, da0) * 3.3;       // about 1 in the corners
         if (lens > 0.0) uv = 0.5 + d0 * (1.0 + 0.15 * lens * r2) / (1.0 + 0.15 * lens);
-        float3 c = t.sample(s, uv).rgb;
+        float3 c = kk.b.y > 0.5 ? smoothEdges(t, s, uv) : t.sample(s, uv).rgb;
         if (lens > 0.0) { float2 fr = (uv - 0.5) * (0.004 * lens * r2); c.r = t.sample(s, uv + fr).r; c.b = t.sample(s, uv - fr).b; }
         // speed: the edges of the picture streak toward the point the car is heading for (the middle stays sharp)
         float2 dir = uv - float2(0.5, 0.47); float amt = k.y * smoothstep(0.3, 0.72, length(dir)) * 0.022;
@@ -925,6 +945,10 @@ final class Upscaler {
                 for (int i = 1; i <= 8; i++) ray += b1.sample(s, uv - dv * (float(i) * 0.09), level(0.0)).rgb * (1.0 - float(i) * 0.1);
                 c = min(c + ray * (0.07 * fall) * float3(1.0, 0.8, 0.55), float3(1.0));
             }
+            // the lens itself: a soft glare round the sun and a faint streak across it, as much as the sun shows (none when a palm hides it)
+            float shows = saturate(dot(b2.sample(s, k.zw).rgb, float3(0.5)));
+            float glare = exp(-dot(da, da) * 38.0) * 0.1 + exp(-abs(dv.y) * 150.0) * exp(-abs(dv.x) * 2.8) * 0.13;
+            c = min(c + glare * shows * float3(1.0, 0.74, 0.44), float3(1.0));
         }
         // a film-like grade: a gentle S-curve, warm highlights and cool shadows (golden hour), a touch more colour
         float L = dot(c, float3(0.2126, 0.7152, 0.0722));
@@ -1054,7 +1078,7 @@ final class Upscaler {
         guard bloom.count == 4, let fin = postPipe("p_frag", drawable.pixelFormat, lib) else { return false }
         let pd = MTLRenderPassDescriptor(); pd.colorAttachments[0].texture = drawable; pd.colorAttachments[0].loadAction = .dontCare; pd.colorAttachments[0].storeAction = .store
         guard let e = cb.makeRenderCommandEncoder(descriptor: pd) else { return false }
-        frameNo = (frameNo + 1).truncatingRemainder(dividingBy: 997); var k = [SIMD4<Float>(frameNo * 7.31, motionBlur, sunUV.x, sunUV.y), SIMD4<Float>(lens, 0, 0, 0)]
+        frameNo = (frameNo + 1).truncatingRemainder(dividingBy: 997); var k = [SIMD4<Float>(frameNo * 7.31, motionBlur, sunUV.x, sunUV.y), SIMD4<Float>(lens, smoothEdges ? 1 : 0, 0, 0)]
         e.setRenderPipelineState(fin); e.setFragmentTexture(upscaled, index: 0); e.setFragmentTexture(bloom[0], index: 1); e.setFragmentTexture(bloom[2], index: 2)
         e.setFragmentBytes(&k, length: 32, index: 0); e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); e.endEncoding()
         return true
