@@ -1845,6 +1845,11 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     /// The engine's revs, 0 to 1 of the limiter (the bar under the speed).
     @Published var revBar: Double = 0
     @Published var timeText = ""
+    /// The driver's instruments (SALTLINE): their own small model, so a change redraws them and nothing else.
+    let driveHUD = DriveHUDModel(); private var shownFps: Double = 120
+    /// The debug line over the picture (frame rate, GPU time, tiles): off while driving unless -debug-hud.
+    let debugText = LaunchArgs.all.contains("-debug-hud")
+    func nextCamera() { if let d = drive { d.camMode = (d.camMode + 1) % DriveMode.cameraNames.count } }
     private var lastSpeedShown = -1, lastDriveStatus = 0.0
     /// Lasting marks on the world from play (scorched ground where fire burned), kept in saves: place (x, y, ground z, radius), strength.
     private var worldMarks: [(place: SIMD4<Float>, strength: Float)] = []
@@ -2457,7 +2462,8 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             surface.stoneReach = stones > 0 ? stones * 39.37 : .infinity           // stones and pebbles drawn to 110 m
             for k in ["drive-status.json", "error.txt"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(k)) }
             if let old = try? FileManager.default.contentsOfDirectory(atPath: documents.path) { for f in old where f.hasPrefix("drive-shot-") { try? FileManager.default.removeItem(at: documents.appendingPathComponent(f)) } }
-            hud = "SALTLINE"
+            hud = debugText ? "SALTLINE" : ""
+            driveHUD.setRoute(d.route.points.map { SIMD2($0.x, $0.y) })
             NSLog("CELLS DRIVE start level=%@ route=%lld tiles=%lld auto=%@", base, Int64(d.route.points.count), Int64(surface.loadedTileCount), d.auto ? "yes" : "no")
         } catch { fail("SALTLINE: \(error)") }
     }
@@ -2725,7 +2731,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             if d.waiting || driveWaitingSince == now {        // until the level round the car is on the GPU (or 90 s), the car waits
                 let ok = frame % 10 == 0 ? (renderer.surface?.ready(around: d.groundPoint, radius: 100 * 39.37) ?? true) : false
                 d.waiting = !(ok || now - driveWaitingSince > 90)
-                if d.waiting, frame % 30 == 0 { speedText = "loading the road…"; lastSpeedShown = -999 }
+
             }
             d.advance(dt: dt, surface: renderer.surface, camera: &camera, pad: GCController.current?.extendedGamepad ?? GCController.controllers().first?.extendedGamepad)
         } else if following { followPath(now) } else if gameMode { stepGame(now) } else if freePlay { freeWalk(dt) } else { frameThings = []; walk(dt) }
@@ -2743,18 +2749,29 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             let was = dr.shadeEnds ?? SIMD2<Float>(sunNose, sunTail); dr.shadeEnds = was + (SIMD2<Float>(sunNose, sunTail) - was) * 0.14
             let sunT = sf.sunTravels, sunI = sf.sunIrradiance, skyR = sf.skyRadiance, ex = sf.exposure
             let showCar = d.probe != 6, showSky = true, showLife = true, birds = d.birds.instances, spd = abs(d.car.u), wetRoad = sf.wetness, marks = d.marks
+            // how much the camera looks toward the sun (the spray glows with the sun behind it)
+            let camF = camera.forward; let sunAhead: Float = pow(max(0, -(camF.x * sunT.x + camF.y * sunT.y + camF.z * sunT.z)), 3)
             renderer.overlay = { enc, vp, format in
                 if showSky { dr.encodeSky(enc, vp: vp, eye: eye, format: format) }
                 if showLife { dr.encodeBirds(enc, vp: vp, eye: eye, birds: birds, sunTravels: sunT, sunIrradiance: sunI, sky: skyR, exposure: ex, format: format) }
                 if showCar { dr.encodeMarks(enc, vp: vp, eye: eye, marks: marks, format: format) }
                 if showCar { dr.encodeCar(enc, vp: vp, model: model, chassis: chassis, steer: steer, spins: spins, blur: blur, eye: eye, ground: ground, yaw: yaw, sunTravels: sunT, sunIrradiance: sunI, sunReach: reach, sky: skyR, exposure: ex, fog: SIMD4(0, 0, 0, 0), format: format)
                     if showLife { dr.encodeGlows(enc, vp: vp, model: model, eye: eye, groundZ: ground.z, wetRoad: wetRoad, format: format) }
-                    dr.encodeSpray(enc, vp: vp, model: chassis, speed: spd, wetness: wetRoad, sunIrradiance: sunI, sky: skyR, exposure: ex, format: format) }
+                    dr.encodeSpray(enc, vp: vp, model: chassis, speed: spd, wetness: wetRoad, sunIrradiance: sunI * reach, sky: skyR, exposure: ex, towardSun: sunAhead, format: format) }
             }
-            let kmh = d.car.speedKmh.isFinite ? Int(d.car.speedKmh.rounded()) : -1
-            if kmh != lastSpeedShown, frame % 4 == 0 { lastSpeedShown = kmh; let g = d.car.gear; let gs: String = g < 0 ? "R" : (g == 0 ? "N" : String(g)); speedText = "\(kmh) km/h   \(gs)" }
-            if frame % 6 == 0 { let rv = Double(min(1, max(0, d.car.rpm / 8200))); if abs(rv - revBar) > 0.015 { revBar = rv } }
-            if frame % 12 == 0 { let tt = d.auto ? "" : d.timerText; if tt != timeText { timeText = tt } }
+            if frame % 12 == 0 {                                         // the instruments: one value, ten times a second
+                let kmh = d.car.speedKmh.isFinite ? Int(d.car.speedKmh.rounded()) : 0
+                let g = d.car.gear; let gs: String = g < 0 ? "R" : (g == 0 ? "N" : String(g))
+                var st = DriveHUDState()
+                st.speed = kmh; st.gear = gs; st.rev = (Double(min(1, max(0, d.car.rpm / 8200))) * 50).rounded() / 50
+                st.time = d.waiting ? "loading the road…" : (d.auto ? "SELF-DRIVING TEST" : d.timerText)
+                let (done, left) = d.sprintProgress; st.progress = (Double(done) * 100).rounded() / 100; st.remaining = Int((left / 10).rounded()) * 10
+                st.fps = Int(shownFps.rounded()); st.cam = DriveMode.cameraNames[d.camMode]
+                let m = driveHUD.mapFrame
+                if m.z > 0 { st.x = Double((d.car.pos.x - m.x) / m.z + m.w); st.y = Double(1 - ((d.car.pos.y - m.y) / m.z + driveHUD.mapOffsetY)); st.x = (st.x * 200).rounded() / 200; st.y = (st.y * 200).rounded() / 200 }
+                st.place = String(format: "SALTLINE COAST  ·  km %.1f", driveHUD.kmAtStart + Double(d.routeIndex) / 1000)
+                if st != driveHUD.s { driveHUD.s = st }
+            }
         }
         if let pg = proving, let ar = actors {
             pg.advance(now: now, eye: camera.eye, yawDegrees: camera.yaw * 180 / .pi, pitchDegrees: -camera.pitchUp * 180 / .pi, firing: now.truncatingRemainder(dividingBy: 4) < 0.6)
@@ -2937,7 +2954,8 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                     NSLog("CELLS DRIVE fps=%.1f gpuMs=%.2f busy=%.1f%% heat=%lld tiles=%lld tris=%lld speed=%.0f", fps, ms, ms * fps / 10, Int64(ProcessInfo.processInfo.thermalState.rawValue), Int64(sf?.lastTiles ?? 0), Int64(sf?.lastTriangles ?? 0), d.car.speedKmh)
                 }
             } else if benchThings > 0 { line += "\nstress test: \(thingRenderer?.lastDrawn ?? 0) animated objects, \(thingRenderer?.lastTriangles ?? 0) triangles" }
-            hud = line
+            shownFps = fps
+            if drive == nil || debugText { hud = line }                  // (SALTLINE's own instruments show what a driver needs)
         }
     }
 }
@@ -2965,39 +2983,145 @@ struct GameView: UIViewRepresentable {
     func updateUIView(_ uiView: TouchView, context: Context) {}
 }
 
+/// What the driver reads on the screen, refreshed in one piece.
+struct DriveHUDState: Equatable {
+    var speed = 0, gear = "N", rev = 0.0, time = "", progress = 0.0, remaining = 0, fps = 120, x = 0.5, y = 0.5, cam = "CHASE", place = ""
+}
+final class DriveHUDModel: ObservableObject {
+    @Published var s = DriveHUDState()
+    /// The road as a line in a unit square (north up), for the small map; mapFrame: least x, least y, the span, the x offset that centres it.
+    private(set) var route: [CGPoint] = []; private(set) var mapFrame = SIMD4<Float>(0, 0, 0, 0); private(set) var mapOffsetY: Float = 0
+    var kmAtStart = 5.4
+    func setRoute(_ pts: [SIMD2<Float>]) {
+        guard pts.count > 2 else { return }
+        var lo = pts[0], hi = pts[0]; for p in pts { lo = simd_min(lo, p); hi = simd_max(hi, p) }
+        let span = max(hi.x - lo.x, hi.y - lo.y, 1); let ox = (1 - (hi.x - lo.x) / span) / 2, oy = (1 - (hi.y - lo.y) / span) / 2
+        mapFrame = SIMD4(lo.x, lo.y, span, ox); mapOffsetY = oy
+        var out: [CGPoint] = []; let step = max(1, pts.count / 160)
+        for k in stride(from: 0, to: pts.count, by: step) { let p = pts[k]; out.append(CGPoint(x: CGFloat((p.x - lo.x) / span + ox), y: CGFloat(1 - ((p.y - lo.y) / span + oy)))) }
+        route = out
+    }
+}
+struct RouteShape: Shape {
+    let points: [CGPoint]
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        for (i, q) in points.enumerated() { let at = CGPoint(x: r.minX + q.x * r.width, y: r.minY + q.y * r.height); if i == 0 { p.move(to: at) } else { p.addLine(to: at) } }
+        return p
+    }
+}
+/// SALTLINE's instruments and controls: a small map of the road with the car on it, the sprint's clock and how far is left, the
+/// real frame rate, the camera button; the speed inside a ring of revs with the gear under it; steering arrows, brake and throttle.
+struct DriveHUDView: View {
+    @ObservedObject var model: DriveHUDModel
+    let game: Game
+    private func glass<V: View>(_ size: CGFloat, @ViewBuilder _ label: () -> V) -> some View {
+        label().foregroundColor(.white).frame(width: size, height: size)
+            .background(Circle().fill(LinearGradient(colors: [Color.white.opacity(0.3), Color.white.opacity(0.08)], startPoint: .top, endPoint: .bottom)))
+            .overlay(Circle().stroke(LinearGradient(colors: [Color.white.opacity(0.65), Color.white.opacity(0.15)], startPoint: .top, endPoint: .bottom), lineWidth: 1.2))
+            .shadow(color: Color.black.opacity(0.35), radius: 5, y: 2)
+    }
+    private func held(_ name: String) -> some Gesture { DragGesture(minimumDistance: 0).onChanged { _ in game.pedal(name, true) }.onEnded { _ in game.pedal(name, false) } }
+    private func label(_ text: String, _ size: CGFloat, _ weight: Font.Weight = .bold, dim: Double = 1) -> some View {
+        Text(text).font(.system(size: size, weight: weight, design: .rounded)).monospacedDigit().foregroundColor(Color.white.opacity(dim)).shadow(radius: 3)
+    }
+    /// The road on a small map, the car a dot on it; under it, where this is.
+    private func map(_ s: DriveHUDState) -> some View {
+        let dot = Color(red: 1, green: 0.42, blue: 0.16)
+        return VStack(alignment: .leading, spacing: 5) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 16).fill(Color.black.opacity(0.3))
+                RoundedRectangle(cornerRadius: 16).stroke(Color.white.opacity(0.25), lineWidth: 1)
+                RouteShape(points: model.route).stroke(Color.white.opacity(0.9), style: StrokeStyle(lineWidth: 2.4, lineCap: .round, lineJoin: .round)).padding(13)
+                GeometryReader { g in
+                    let px: CGFloat = 13 + CGFloat(s.x) * (g.size.width - 26)
+                    let py: CGFloat = 13 + CGFloat(s.y) * (g.size.height - 26)
+                    Circle().fill(dot).frame(width: 10, height: 10).overlay(Circle().stroke(Color.white, lineWidth: 1.6)).position(x: px, y: py)
+                }
+            }.frame(width: 112, height: 112)
+            label(s.place, 10, .bold, dim: 0.85)
+        }
+    }
+    /// The sprint's clock, the line of the kilometre filling as it is driven, the metres left.
+    private func clock(_ s: DriveHUDState) -> some View {
+        let title: String = s.time.isEmpty ? "1 KM SPRINT" : s.time
+        let size: CGFloat = title.count > 12 ? 17 : 26
+        let filled: CGFloat = max(4, 230 * CGFloat(s.progress))
+        return VStack(spacing: 5) {
+            label(title, size, .heavy)
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.white.opacity(0.22)).frame(width: 230, height: 4)
+                Capsule().fill(Color.white).frame(width: filled, height: 4)
+            }
+            label("\(s.remaining) m to go", 11, .semibold, dim: 0.85)
+        }
+    }
+    /// The real frame rate and the camera button.
+    private func corner(_ s: DriveHUDState) -> some View {
+        VStack(alignment: .trailing, spacing: 8) {
+            label("\(s.fps) fps", 11, .bold, dim: 0.8)
+            glass(50) { VStack(spacing: 1) { Image(systemName: "video.fill").font(.system(size: 15, weight: .semibold)); Text(s.cam).font(.system(size: 7, weight: .heavy)) } }
+                .onTapGesture { game.nextCamera() }
+        }
+    }
+    /// The speed inside a ring of revs, the gear under it.
+    private func speedo(_ s: DriveHUDState) -> some View {
+        let ringColour: Color = s.rev > 0.92 ? Color.red : Color(red: 0.35, green: 0.92, blue: 0.58)
+        let sweep: CGFloat = 0.75 * CGFloat(max(0.01, s.rev))
+        let line = StrokeStyle(lineWidth: 7, lineCap: .round)
+        return ZStack {
+            Circle().fill(Color.black.opacity(0.22))
+            Circle().trim(from: 0, to: 0.75).stroke(Color.white.opacity(0.2), style: line).rotationEffect(.degrees(135))
+            Circle().trim(from: 0, to: sweep).stroke(ringColour, style: line).rotationEffect(.degrees(135))
+            VStack(spacing: -3) { label("\(s.speed)", 42, .heavy); label("km/h", 11, .semibold, dim: 0.8) }.offset(y: -4)
+            Text(s.gear).font(.system(size: 17, weight: .heavy, design: .rounded)).foregroundColor(.white).frame(width: 30, height: 24)
+                .background(RoundedRectangle(cornerRadius: 7).fill(Color.white.opacity(0.2))).offset(y: 46)
+        }.frame(width: 128, height: 128)
+    }
+    private func arrow(_ name: String, _ icon: String) -> some View {
+        glass(94) { Image(systemName: icon).font(.system(size: 34, weight: .bold)) }.gesture(held(name))
+    }
+    private func pedal(_ name: String, _ icon: String) -> some View {
+        glass(98) { VStack(spacing: 3) { Image(systemName: icon).font(.system(size: 27, weight: .semibold)); Text(name).font(.system(size: 11, weight: .heavy, design: .rounded)) } }.gesture(held(name))
+    }
+    var body: some View {
+        let s = model.s
+        let trailing: CGFloat = game.onExit != nil ? 140 : 66
+        return ZStack {
+            VStack {
+                HStack(alignment: .top) { map(s); Spacer(); clock(s); Spacer(); corner(s) }.padding(.leading, 62).padding(.trailing, trailing).padding(.top, 12)
+                Spacer()
+            }
+            VStack {
+                Spacer()
+                HStack(alignment: .bottom, spacing: 16) {
+                    arrow("LEFT", "arrowtriangle.left.fill"); arrow("RIGHT", "arrowtriangle.right.fill")
+                    Spacer(); speedo(s); Spacer()
+                    pedal("BRAKE", "pedal.brake.fill"); pedal("GAS", "pedal.accelerator.fill")
+                }.padding(.leading, 62).padding(.trailing, 66).padding(.bottom, 20)
+            }
+        }
+    }
+}
+
 struct RootView: View {
     @StateObject private var game: Game
     init(game: @autoclosure @escaping () -> Game = Game(), onExit: (() -> Void)? = nil) { let make = game; _game = StateObject(wrappedValue: { let g = make(); g.onExit = onExit; return g }()) }
     var body: some View {
         ZStack(alignment: .topLeading) {
             GameView(game: game).ignoresSafeArea()
-            Text(game.hud).font(.system(size: 12, design: .monospaced)).foregroundColor(.green).padding(6).background(Color.black.opacity(0.45)).padding(.leading, 60).padding(.top, 8)
-                .onTapGesture(count: 2) { game.nextScene() }
+            if !game.hud.isEmpty {
+                Text(game.hud).font(.system(size: 12, design: .monospaced)).foregroundColor(.green).padding(6).background(Color.black.opacity(0.45)).padding(.leading, 60).padding(.top, game.driving ? 150 : 8)
+                    .onTapGesture(count: 2) { game.nextScene() }
+            }
             VStack { Spacer(); HStack { Spacer()
-                ForEach(game.driving ? ["BRAKE", "GAS"] : game.inspectingSurface ? [] : game.playerControlledWorld ? (game.freePlay ? ["JUMP", "MELEE", "BOLT", "PUSH", "BURN"] : ["MELEE", "BOLT", "PUSH", "BURN"]) : ["JUMP", "FIRE"], id: \.self) { name in
+                ForEach(game.driving ? [] : game.inspectingSurface ? [] : game.playerControlledWorld ? (game.freePlay ? ["JUMP", "MELEE", "BOLT", "PUSH", "BURN"] : ["MELEE", "BOLT", "PUSH", "BURN"]) : ["JUMP", "FIRE"], id: \.self) { name in
                     Text(name).font(.system(size: 13, weight: .bold)).foregroundColor(.white).frame(width: game.driving ? 96 : 74, height: game.driving ? 96 : 74).background(Circle().fill(Color.white.opacity(game.driving ? (name == "GAS" ? 0.26 : 0.16) : 0.18)))
                         .gesture(DragGesture(minimumDistance: 0).onChanged { _ in if game.driving { game.pedal(name, true) } else if game.playerControlledWorld && name == "JUMP" { game.worldJump(true) } else if game.playerControlledWorld { game.worldAction(name, held: true) } else if name == "FIRE" { game.fire = true } else { game.jump = true } }
                             .onEnded { _ in if game.driving { game.pedal(name, false) } else if game.playerControlledWorld && name == "JUMP" { game.worldJump(false) } else if game.playerControlledWorld { game.worldAction(name, held: false) } else if name == "FIRE" { game.fire = false } else { game.jump = false } })
                 }
             }.padding(.trailing, 70).padding(.bottom, 26) }
-            if game.driving {
-                VStack { Spacer(); HStack(spacing: 18) {
-                    ForEach(["LEFT", "RIGHT"], id: \.self) { name in
-                        Image(systemName: name == "LEFT" ? "arrowtriangle.left.fill" : "arrowtriangle.right.fill").font(.system(size: 38, weight: .bold)).foregroundColor(.white)
-                            .frame(width: 96, height: 96).background(Circle().fill(Color.white.opacity(0.16)))
-                            .gesture(DragGesture(minimumDistance: 0).onChanged { _ in game.pedal(name, true) }.onEnded { _ in game.pedal(name, false) })
-                    }
-                    Spacer()
-                }.padding(.leading, 64).padding(.bottom, 22) }
-                if !game.timeText.isEmpty {
-                    VStack { HStack { Spacer(); Text(game.timeText).font(.system(size: 22, weight: .heavy, design: .rounded)).monospacedDigit().foregroundColor(.white).shadow(radius: 4); Spacer() }.padding(.top, 14); Spacer() }
-                }
-                VStack(spacing: 5) { Spacer(); Text(game.speedText).font(.system(size: 30, weight: .heavy, design: .rounded)).foregroundColor(.white).shadow(radius: 4)
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(Color.white.opacity(0.2)).frame(width: 190, height: 6)
-                        Capsule().fill(game.revBar > 0.92 ? Color.red : Color(red: 0.35, green: 0.9, blue: 0.55)).frame(width: max(6, 190 * game.revBar), height: 6)
-                    }.padding(.bottom, 18) }
-            }
+            if game.driving { DriveHUDView(model: game.driveHUD, game: game) }
             if game.onExit != nil {
                 VStack { HStack { Spacer(); Text("EXIT").font(.system(size: 13, weight: .bold)).foregroundColor(.white).padding(10).background(Capsule().fill(Color.white.opacity(0.18))).onTapGesture { game.exit() } }.padding(.trailing, 70).padding(.top, 10); Spacer() }
             }
@@ -5350,7 +5474,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     half wet = (u.skyMap.w > 0.5 ? 0.0h : half(u.weather.x)) * smoothstep(0.55h, 0.9h, n.z) * open;   // skyMap.w: only roads get wet (SALTLINE)
     half roadWet = m.kind == 3 ? half(u.weather.x) : 0.0h;            // rain wets the road in shade as in sun     // a wet road: darker, and a mirror for the sky (SALTLINE)
     if (m.kind == 1) { half la = dot(a.rgb, half3(0.3h, 0.59h, 0.11h)); a.rgb = max(mix(half3(la), a.rgb, 1.15h), half3(0.0h)) * 0.85h; }   // leaves: their own green, not silver
-    half3 alb = a.rgb * (1.0h - 0.45h * wet) * (1.0h - 0.62h * roadWet) * (1.0h - 0.5h * puddle * roadWet);
+    half3 alb = a.rgb * (1.0h - 0.45h * wet) * (1.0h - 0.48h * roadWet) * (1.0h - 0.5h * puddle * roadWet);
     half3 c = alb * 0.31831h * (ind * half3(u.skyMul.rgb) + half3(u.sunIrr.rgb) * cosl * sunA * (m.kind == 1 ? 0.6h : 1.0h));
     if (m.glow == 1) c += a.rgb * half(u.skyMul.w) * 0.9h;            // windows and lamps at night
     if (m.glow == 2) c += a.rgb * 0.5h;                               // a road sign's reflective sheeting: bright toward the driver in any light
@@ -5375,7 +5499,8 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     if (mirror > 0.0h) {
         half fres = 0.04h + 0.96h * pow(1.0h - saturate(dot(n, vd)), 5.0h);
         // wet asphalt: a soft sheen broken up by its stones where the film is thin, a sharp mirror where water stands
-        if (m.kind == 3) fres = mix(fres * (0.4h + 0.5h * mix(1.0h, grain * 1.7h, fine)), min(fres * 1.3h + 0.02h, 1.0h), puddle);
+        // (rough wet stone throws light back over a wider angle than a smooth film: a floor under the film's own reflectance)
+        if (m.kind == 3) fres = mix((fres * 0.8h + 0.07h) * (0.5h + 0.6h * mix(1.0h, grain * 1.7h, fine)), min(fres * 1.3h + 0.02h, 1.0h), puddle);
         if (m.kind == 5) fres = 0.35h + 0.65h * pow(1.0h - saturate(dot(n, vd)), 5.0h);           // zinc: a metal's reflectance
         half3 env = half3(u.skyColour.rgb);
         bool around = m.kind == 3 && u.skyColour.w > 0.5;
@@ -5391,18 +5516,22 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
             half3 sc = surround.sample(tex, r, level(3.2 - 1.9 * float(puddle))).rgb;        // never the sharpest level: a 256 cube would show its squares
             // that picture is as the screen shows it (after the camera's curve); back to light, so a mirror is never brighter than what it mirrors
             half3 shown = pow(max(sc, half3(0.0h)), half3(2.2h));
-            half3 ev = shown / max(half3(1.25h) - shown, half3(0.2h)) * (0.56h / max(half(u.sun.w), 0.2h)) * half3(1.1h, 1.0h, 0.92h);
+            half3 ev = shown / max(half3(1.25h) - shown, half3(0.2h)) * (0.8h / max(half(u.sun.w), 0.2h)) * half3(1.08h, 1.0h, 0.94h);
+            // beads of water on the stones near the eye, each a point of that light (they pass under the car, they do not swim)
+            // (only where a bead covers more than a pixel, so nothing glitters or crawls: the nearest few metres)
+            half nearB = saturate(1.0h - 2.9h * (1.0h - fine));
+            if (nearB > 0.0h) { half bead = half(s_noise(in.world.xy / 39.37 * 60.0)); ev *= 1.0h + nearB * smoothstep(0.8h, 0.97h, bead) * 2.5h * (1.0h - puddle); }
             half el3 = dot(ev, half3(0.3h, 0.59h, 0.11h)); env = mix(half3(el3), ev, 0.85h);
         }
         half seen = m.kind == 3 ? (around ? 1.0h : 0.62h + 0.38h * saturate(sunA * 1.2h)) : (m.kind == 4 ? open : 1.0h);
-        c += mirror * fres * env * half3(u.skyMul.rgb) * seen * (m.kind == 5 ? half3(0.42h, 0.44h, 0.47h) : (m.kind == 2 ? half3(0.5h, 0.56h, 0.6h) : half3(1.0h)));
+        c += mirror * fres * env * half3(u.skyMul.rgb) * seen * (m.kind == 5 ? half3(0.5h, 0.52h, 0.55h) : (m.kind == 2 ? half3(0.86h, 0.76h, 0.7h) : half3(1.0h)));
         if (m.kind == 5) {                                               // the low sun running along the rail
             half nh = saturate(dot(n, normalize(vd - half3(u.sun.xyz))));
             c += half3(u.sunIrr.rgb) * sunA * pow(nh, 140.0h) * 0.8h;
         }
         if (m.kind == 2) {                                               // the sun's glitter on the water
             half nh = saturate(dot(n, normalize(vd - half3(u.sun.xyz))));
-            c += half3(u.sunIrr.rgb) * sunA * (pow(nh, 500.0h) * 30.0h + pow(nh, 70.0h) * 0.8h);
+            c += half3(u.sunIrr.rgb) * sunA * (pow(nh, 500.0h) * 30.0h + pow(nh, 70.0h) * 0.8h + pow(nh, 14.0h) * 0.09h);    // glitter, its bright core, the wide golden path
         }
     }
     if (foam > 0.0h) c = mix(c, half3(0.75h) * 0.31831h * (ind * half3(u.skyMul.rgb) + half3(u.sunIrr.rgb) * max(cosl, 0.35h) * sunA), foam * 0.85h);
@@ -6868,7 +6997,7 @@ final class DriveRenderer {
             c += pt * float3(1.0, 0.72, 0.4) * 0.55 * (1.0 - glow * 0.7);
         }
         c = saturate(mix(c, c * c * (3.0 - 2.0 * c), 0.45));
-        float sl = dot(c, float3(0.2126, 0.7152, 0.0722)); c = saturate(mix(float3(sl), c, 0.96)) * 0.9;
+        float sl = dot(c, float3(0.2126, 0.7152, 0.0722)); c = saturate(mix(float3(sl), c, 0.8 + 0.14 * glow)) * (0.84 + 0.08 * glow);     // away from the sun the cloud is grey-blue, not orange
         return half4(half3(c), 1.0h);
     }
     // birds: gulls wheeling over the coast, crows on the verge (DriveBirds); 42 corners each, shaped and flapped here
@@ -6922,8 +7051,8 @@ final class DriveRenderer {
         float3 fdir = normalize((u.model * float4(q.dir.xyz, 0.0)).xyz); float3 v = normalize(u.eye.xyz - c);
         float facing = saturate(dot(fdir, v) * 1.4 + 0.1);
         float brake = q.colour.w > 0.5 && q.colour.w < 1.5 ? u.params.x : 0.0;
-        float strength = q.colour.w < 0.5 ? 0.9 : (q.colour.w < 1.5 ? 0.3 + 1.5 * brake : 0.5);
-        float size = q.pos.w * 39.37 * (1.6 + 2.2 * facing) * (1.0 + 0.7 * brake);
+        float strength = q.colour.w < 0.5 ? 0.9 : (q.colour.w < 1.5 ? 0.26 + 0.8 * brake : 0.5);
+        float size = q.pos.w * 39.37 * (1.3 + 1.5 * facing) * (1.0 + 0.3 * brake);
         float3 right = normalize(float3(u.vp[0][0], u.vp[1][0], u.vp[2][0])), up = normalize(float3(u.vp[0][1], u.vp[1][1], u.vp[2][1]));
         float2 k = corners[vid];
         if (u.params.z > 0.5) {               // the lamp mirrored in the wet road: below the road, drawn out long toward the viewer, dimmer
@@ -6944,21 +7073,30 @@ final class DriveRenderer {
     vertex PV spray_vert(uint vid [[vertex_id]], uint iid [[instance_id]], constant PU &u [[buffer(1)]]) {
         const float2 corners[6] = { float2(-1, -1), float2(1, -1), float2(1, 1), float2(-1, -1), float2(1, 1), float2(-1, 1) };
         uint side = iid & 1u; float seed = float(iid) * 0.6180339;
-        float age = fract(u.params.x * 2.4 + fract(seed * 7.13)); float sp = u.params.y;
-        float3 w = u.wheels[side].xyz; float sideSign = side == 0 ? 1.0 : -1.0;
-        float3 p = float3(w.x - w.z * 0.9 - age * (0.6 + sp * 0.07), w.y + sideSign * (0.1 + 0.5 * age) + (fract(seed * 3.7) - 0.5) * 0.5 * age,
-                          0.08 + age * (0.3 + 0.35 * fract(seed * 5.1)) - age * age * 0.2);
-        float size = (0.08 + age * (0.32 + sp * 0.012)) * 39.37;
+        float sp = u.params.y; bool bead = iid >= 112u;                          // the last of them are beads of water, the rest mist
+        float age = fract(u.params.x * (bead ? 3.4 : 2.4) + fract(seed * 7.13));
+        float3 w = u.wheels[side].xyz; float sideSign = side == 0 ? 1.0 : -1.0; float fast = saturate((sp - 6.0) / 30.0);
+        float3 p = float3(w.x - w.z * 0.9 - age * (0.6 + sp * 0.09), w.y + sideSign * (0.1 + 0.5 * age) + (fract(seed * 3.7) - 0.5) * 0.5 * age,
+                          0.08 + age * (0.3 + 0.35 * fract(seed * 5.1) + 0.5 * fast) - age * age * 0.25);
+        float size = (0.08 + age * (0.32 + sp * 0.016)) * 39.37;
+        if (bead) {                                                             // thrown up and back off the tread, falling again
+            float up0 = 1.6 + 2.6 * fract(seed * 5.1), t = age * 0.5;
+            p = float3(w.x - w.z * 0.6 - t * (1.5 + sp * 0.22) * (0.6 + 0.4 * fract(seed * 9.7)), w.y + sideSign * 0.05 + (fract(seed * 3.7) - 0.5) * (0.3 + 1.2 * t), 0.05 + up0 * t - 4.9 * t * t);
+            size = (0.012 + 0.012 * fract(seed * 2.3)) * 39.37; if (p.z < 0.0) size = 0.0;
+        }
         float3 c = (u.model * float4(p, 1.0)).xyz;
         float3 right = normalize(float3(u.vp[0][0], u.vp[1][0], u.vp[2][0])), up = normalize(float3(u.vp[0][1], u.vp[1][1], u.vp[2][1]));
         float2 k = corners[vid];
         PV o; o.position = u.vp * float4(c + (right * k.x + up * k.y) * size, 1.0); o.q = k;
-        o.a = (1.0 - age) * (1.0 - age) * saturate((sp - 6.0) / 14.0) * u.params.z * 0.11;
-        o.col = tone((u.sky.rgb * 0.75 + u.sunIrr.rgb * 0.04) * u.params.w);
+        // the low sun shining through the water from behind it: bright when the eye looks toward the sun (sky.w, set by the game)
+        float lit = u.sky.w;
+        o.a = bead ? (1.0 - age) * saturate((sp - 4.0) / 10.0) * u.params.z * 0.8
+                   : (1.0 - age) * (1.0 - age) * saturate((sp - 6.0) / 14.0) * u.params.z * (0.13 + 0.08 * fast);
+        o.col = tone((u.sky.rgb * (bead ? 1.6 : 0.75) + u.sunIrr.rgb * (0.04 + (bead ? 0.5 : 0.16) * lit)) * u.params.w);
         return o;
     }
     fragment half4 spray_frag(PV in [[stage_in]]) {
-        float r2 = dot(in.q, in.q); float a = in.a * exp(-r2 * 4.0) * step(r2, 1.0) * (0.6 + 0.4 * fract(sin(dot(floor(in.q * 6.0), float2(12.9, 78.2))) * 43758.5));
+        float r2 = dot(in.q, in.q); float a = in.a * exp(-r2 * 4.0) * step(r2, 1.0) * (0.75 + 0.25 * fract(sin(dot(floor(in.q * 6.0), float2(12.9, 78.2))) * 43758.5));
         return half4(half3(in.col), half(a));
     }
     // a fast wheel's blur: the turning parts drawn again, fainter, a little behind in their turn
@@ -7183,14 +7321,14 @@ final class DriveRenderer {
 
     struct PU { var vp: simd_float4x4; var model: simd_float4x4; var params: SIMD4<Float>; var sunIrr: SIMD4<Float>; var sky: SIMD4<Float>; var w0: SIMD4<Float>; var w1: SIMD4<Float> }
     /// Spray from the rear tyres on the wet road (time, speed m/s, wetness 0-1, exposure).
-    func encodeSpray(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, model: simd_float4x4, speed: Float, wetness: Float, sunIrradiance: SIMD3<Float>, sky: SIMD3<Float>, exposure: Float, format: MTLPixelFormat) {
-        guard hasCar, speed > 6, wetness > 0.05, let p = try? pipe("spray", format, alpha: true) else { return }
+    func encodeSpray(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, model: simd_float4x4, speed: Float, wetness: Float, sunIrradiance: SIMD3<Float>, sky: SIMD3<Float>, exposure: Float, towardSun: Float = 0, format: MTLPixelFormat) {
+        guard hasCar, speed > 4, wetness > 0.05, let p = try? pipe("spray", format, alpha: true) else { return }
         let r = wheelRadius, a = wheelCentres[2], b = wheelCentres[3]
         var u = PU(vp: vp, model: model, params: SIMD4(Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 1000)), speed, wetness, exposure),
-                   sunIrr: SIMD4(sunIrradiance, 0), sky: SIMD4(sky, 0), w0: SIMD4(a.x, a.y, r, 0), w1: SIMD4(b.x, b.y, r, 0))
+                   sunIrr: SIMD4(sunIrradiance, 0), sky: SIMD4(sky, towardSun), w0: SIMD4(a.x, a.y, r, 0), w1: SIMD4(b.x, b.y, r, 0))
         enc.setRenderPipelineState(p); enc.setDepthStencilState(depthTest); enc.setCullMode(.none)
         enc.setVertexBytes(&u, length: MemoryLayout<PU>.stride, index: 1)
-        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: 96)
+        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: 176)      // 112 puffs of mist, 64 beads
     }
 
     /// The lamps' halos (after the car; they add light, so their order does not matter).
@@ -7308,6 +7446,14 @@ final class DriveMode {
     private(set) var timing = false, lapClock: Double = 0, lastTime: Double? = nil, best: Double? = nil
     private var finishedFor: Double = -1; private var finishIndex = 0; private let bestKey: String
     private var standing: Float = 0
+    /// How far along the sprint the car is (0 to 1) and the metres left to its line.
+    var sprintProgress: (Float, Float) {
+        let start = startPoint(); let total = Float(max(1, finishIndex - start)); let done = Float(routeIndex - start)
+        return (max(0, min(1, done / total)), max(0, total - done))
+    }
+    /// The views the camera button steps through: behind the car, further back and higher, low and close, and from the nose (no car in the picture).
+    static let cameraNames = ["CHASE", "FAR", "LOW", "NOSE"]
+    var camMode = 0
     var timerText: String {
         func show(_ t: Double, _ places: Int) -> String { let m = Int(t) / 60; let sec = t - Double(m * 60); return places == 1 ? String(format: "%d:%04.1f", m, sec) : String(format: "%d:%05.2f", m, sec) }
         if timing { return show(lapClock, 1) }
@@ -7508,8 +7654,9 @@ final class DriveMode {
         if !looking { lookIdle += dt
             if lookIdle > 2.2, sp > 3 { let k = 1 - exp(-dt * 1.8); lookYaw = atan2(sin(lookYaw), cos(lookYaw)) * (1 - k); lookPitch *= 1 - k }
         }
-        let pull: Float = max(-0.9, min(0.75, car.ax * 0.09)); let back: Float = 5.9 + pull
-        let up: Float = 1.75 + max(-0.25, min(0.12, car.ax * 0.025))
+        let backs: [Float] = [5.9, 8.4, 4.7, 5.9], ups: [Float] = [1.75, 2.6, 1.08, 1.75]
+        let pull: Float = max(-0.9, min(0.75, car.ax * 0.09)); let back: Float = backs[camMode] + pull
+        let up: Float = ups[camMode] + max(-0.25, min(0.12, car.ax * 0.025))
         let ah: Float = camHd + lookYaw, cp: Float = cos(lookPitch), spi: Float = sin(lookPitch)
         let sideOn: Float = abs(lookYaw) < 0.05 ? 1 : 0; let side: Float = max(-0.6, min(0.6, -car.ay * 0.05)) * sideOn
         let ca: Float = cos(ah), sa: Float = sin(ah); let horiz: Float = back * cp
@@ -7531,6 +7678,11 @@ final class DriveMode {
         camera.roll += sin(tt * 27.1) * sin(tt * 11.7) * 0.0016 * sf
         kick += ((th) * min(1, sp / 15) - kick) * (1 - exp(-dt * 2))
         fov = 50 + sp * 0.11 + kick * 3
+        if camMode == 3 {                                                // from the nose: the road alone, low and fast
+            let nose = SIMD3<Float>(car.pos.x + f2.x * 2.5, car.pos.y + f2.y * 2.5, car.z + 0.62 + heave)
+            camera.eye = nose * inchesPerMetre; camera.yaw = car.yaw + lookYaw; camera.pitchUp = car.pitch + bodyPitch * 0.6 + lookPitch
+            camera.roll = bodyRoll * 0.7; fov = 58 + sp * 0.12
+        }
     }
 
     /// The chassis: on the road, following its slope (the wheels are drawn with it).

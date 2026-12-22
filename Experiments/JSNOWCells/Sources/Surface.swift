@@ -145,7 +145,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     half wet = (u.skyMap.w > 0.5 ? 0.0h : half(u.weather.x)) * smoothstep(0.55h, 0.9h, n.z) * open;   // skyMap.w: only roads get wet (SALTLINE)
     half roadWet = m.kind == 3 ? half(u.weather.x) : 0.0h;            // rain wets the road in shade as in sun     // a wet road: darker, and a mirror for the sky (SALTLINE)
     if (m.kind == 1) { half la = dot(a.rgb, half3(0.3h, 0.59h, 0.11h)); a.rgb = max(mix(half3(la), a.rgb, 1.15h), half3(0.0h)) * 0.85h; }   // leaves: their own green, not silver
-    half3 alb = a.rgb * (1.0h - 0.45h * wet) * (1.0h - 0.62h * roadWet) * (1.0h - 0.5h * puddle * roadWet);
+    half3 alb = a.rgb * (1.0h - 0.45h * wet) * (1.0h - 0.48h * roadWet) * (1.0h - 0.5h * puddle * roadWet);
     half3 c = alb * 0.31831h * (ind * half3(u.skyMul.rgb) + half3(u.sunIrr.rgb) * cosl * sunA * (m.kind == 1 ? 0.6h : 1.0h));
     if (m.glow == 1) c += a.rgb * half(u.skyMul.w) * 0.9h;            // windows and lamps at night
     if (m.glow == 2) c += a.rgb * 0.5h;                               // a road sign's reflective sheeting: bright toward the driver in any light
@@ -170,7 +170,8 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     if (mirror > 0.0h) {
         half fres = 0.04h + 0.96h * pow(1.0h - saturate(dot(n, vd)), 5.0h);
         // wet asphalt: a soft sheen broken up by its stones where the film is thin, a sharp mirror where water stands
-        if (m.kind == 3) fres = mix(fres * (0.4h + 0.5h * mix(1.0h, grain * 1.7h, fine)), min(fres * 1.3h + 0.02h, 1.0h), puddle);
+        // (rough wet stone throws light back over a wider angle than a smooth film: a floor under the film's own reflectance)
+        if (m.kind == 3) fres = mix((fres * 0.8h + 0.07h) * (0.5h + 0.6h * mix(1.0h, grain * 1.7h, fine)), min(fres * 1.3h + 0.02h, 1.0h), puddle);
         if (m.kind == 5) fres = 0.35h + 0.65h * pow(1.0h - saturate(dot(n, vd)), 5.0h);           // zinc: a metal's reflectance
         half3 env = half3(u.skyColour.rgb);
         bool around = m.kind == 3 && u.skyColour.w > 0.5;
@@ -186,18 +187,22 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
             half3 sc = surround.sample(tex, r, level(3.2 - 1.9 * float(puddle))).rgb;        // never the sharpest level: a 256 cube would show its squares
             // that picture is as the screen shows it (after the camera's curve); back to light, so a mirror is never brighter than what it mirrors
             half3 shown = pow(max(sc, half3(0.0h)), half3(2.2h));
-            half3 ev = shown / max(half3(1.25h) - shown, half3(0.2h)) * (0.56h / max(half(u.sun.w), 0.2h)) * half3(1.1h, 1.0h, 0.92h);
+            half3 ev = shown / max(half3(1.25h) - shown, half3(0.2h)) * (0.8h / max(half(u.sun.w), 0.2h)) * half3(1.08h, 1.0h, 0.94h);
+            // beads of water on the stones near the eye, each a point of that light (they pass under the car, they do not swim)
+            // (only where a bead covers more than a pixel, so nothing glitters or crawls: the nearest few metres)
+            half nearB = saturate(1.0h - 2.9h * (1.0h - fine));
+            if (nearB > 0.0h) { half bead = half(s_noise(in.world.xy / 39.37 * 60.0)); ev *= 1.0h + nearB * smoothstep(0.8h, 0.97h, bead) * 2.5h * (1.0h - puddle); }
             half el3 = dot(ev, half3(0.3h, 0.59h, 0.11h)); env = mix(half3(el3), ev, 0.85h);
         }
         half seen = m.kind == 3 ? (around ? 1.0h : 0.62h + 0.38h * saturate(sunA * 1.2h)) : (m.kind == 4 ? open : 1.0h);
-        c += mirror * fres * env * half3(u.skyMul.rgb) * seen * (m.kind == 5 ? half3(0.42h, 0.44h, 0.47h) : (m.kind == 2 ? half3(0.5h, 0.56h, 0.6h) : half3(1.0h)));
+        c += mirror * fres * env * half3(u.skyMul.rgb) * seen * (m.kind == 5 ? half3(0.5h, 0.52h, 0.55h) : (m.kind == 2 ? half3(0.86h, 0.76h, 0.7h) : half3(1.0h)));
         if (m.kind == 5) {                                               // the low sun running along the rail
             half nh = saturate(dot(n, normalize(vd - half3(u.sun.xyz))));
             c += half3(u.sunIrr.rgb) * sunA * pow(nh, 140.0h) * 0.8h;
         }
         if (m.kind == 2) {                                               // the sun's glitter on the water
             half nh = saturate(dot(n, normalize(vd - half3(u.sun.xyz))));
-            c += half3(u.sunIrr.rgb) * sunA * (pow(nh, 500.0h) * 30.0h + pow(nh, 70.0h) * 0.8h);
+            c += half3(u.sunIrr.rgb) * sunA * (pow(nh, 500.0h) * 30.0h + pow(nh, 70.0h) * 0.8h + pow(nh, 14.0h) * 0.09h);    // glitter, its bright core, the wide golden path
         }
     }
     if (foam > 0.0h) c = mix(c, half3(0.75h) * 0.31831h * (ind * half3(u.skyMul.rgb) + half3(u.sunIrr.rgb) * max(cosl, 0.35h) * sunA), foam * 0.85h);

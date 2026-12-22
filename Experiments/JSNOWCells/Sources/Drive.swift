@@ -250,7 +250,7 @@ final class DriveRenderer {
             c += pt * float3(1.0, 0.72, 0.4) * 0.55 * (1.0 - glow * 0.7);
         }
         c = saturate(mix(c, c * c * (3.0 - 2.0 * c), 0.45));
-        float sl = dot(c, float3(0.2126, 0.7152, 0.0722)); c = saturate(mix(float3(sl), c, 0.96)) * 0.9;
+        float sl = dot(c, float3(0.2126, 0.7152, 0.0722)); c = saturate(mix(float3(sl), c, 0.8 + 0.14 * glow)) * (0.84 + 0.08 * glow);     // away from the sun the cloud is grey-blue, not orange
         return half4(half3(c), 1.0h);
     }
     // birds: gulls wheeling over the coast, crows on the verge (DriveBirds); 42 corners each, shaped and flapped here
@@ -304,8 +304,8 @@ final class DriveRenderer {
         float3 fdir = normalize((u.model * float4(q.dir.xyz, 0.0)).xyz); float3 v = normalize(u.eye.xyz - c);
         float facing = saturate(dot(fdir, v) * 1.4 + 0.1);
         float brake = q.colour.w > 0.5 && q.colour.w < 1.5 ? u.params.x : 0.0;
-        float strength = q.colour.w < 0.5 ? 0.9 : (q.colour.w < 1.5 ? 0.3 + 1.5 * brake : 0.5);
-        float size = q.pos.w * 39.37 * (1.6 + 2.2 * facing) * (1.0 + 0.7 * brake);
+        float strength = q.colour.w < 0.5 ? 0.9 : (q.colour.w < 1.5 ? 0.26 + 0.8 * brake : 0.5);
+        float size = q.pos.w * 39.37 * (1.3 + 1.5 * facing) * (1.0 + 0.3 * brake);
         float3 right = normalize(float3(u.vp[0][0], u.vp[1][0], u.vp[2][0])), up = normalize(float3(u.vp[0][1], u.vp[1][1], u.vp[2][1]));
         float2 k = corners[vid];
         if (u.params.z > 0.5) {               // the lamp mirrored in the wet road: below the road, drawn out long toward the viewer, dimmer
@@ -326,21 +326,30 @@ final class DriveRenderer {
     vertex PV spray_vert(uint vid [[vertex_id]], uint iid [[instance_id]], constant PU &u [[buffer(1)]]) {
         const float2 corners[6] = { float2(-1, -1), float2(1, -1), float2(1, 1), float2(-1, -1), float2(1, 1), float2(-1, 1) };
         uint side = iid & 1u; float seed = float(iid) * 0.6180339;
-        float age = fract(u.params.x * 2.4 + fract(seed * 7.13)); float sp = u.params.y;
-        float3 w = u.wheels[side].xyz; float sideSign = side == 0 ? 1.0 : -1.0;
-        float3 p = float3(w.x - w.z * 0.9 - age * (0.6 + sp * 0.07), w.y + sideSign * (0.1 + 0.5 * age) + (fract(seed * 3.7) - 0.5) * 0.5 * age,
-                          0.08 + age * (0.3 + 0.35 * fract(seed * 5.1)) - age * age * 0.2);
-        float size = (0.08 + age * (0.32 + sp * 0.012)) * 39.37;
+        float sp = u.params.y; bool bead = iid >= 112u;                          // the last of them are beads of water, the rest mist
+        float age = fract(u.params.x * (bead ? 3.4 : 2.4) + fract(seed * 7.13));
+        float3 w = u.wheels[side].xyz; float sideSign = side == 0 ? 1.0 : -1.0; float fast = saturate((sp - 6.0) / 30.0);
+        float3 p = float3(w.x - w.z * 0.9 - age * (0.6 + sp * 0.09), w.y + sideSign * (0.1 + 0.5 * age) + (fract(seed * 3.7) - 0.5) * 0.5 * age,
+                          0.08 + age * (0.3 + 0.35 * fract(seed * 5.1) + 0.5 * fast) - age * age * 0.25);
+        float size = (0.08 + age * (0.32 + sp * 0.016)) * 39.37;
+        if (bead) {                                                             // thrown up and back off the tread, falling again
+            float up0 = 1.6 + 2.6 * fract(seed * 5.1), t = age * 0.5;
+            p = float3(w.x - w.z * 0.6 - t * (1.5 + sp * 0.22) * (0.6 + 0.4 * fract(seed * 9.7)), w.y + sideSign * 0.05 + (fract(seed * 3.7) - 0.5) * (0.3 + 1.2 * t), 0.05 + up0 * t - 4.9 * t * t);
+            size = (0.012 + 0.012 * fract(seed * 2.3)) * 39.37; if (p.z < 0.0) size = 0.0;
+        }
         float3 c = (u.model * float4(p, 1.0)).xyz;
         float3 right = normalize(float3(u.vp[0][0], u.vp[1][0], u.vp[2][0])), up = normalize(float3(u.vp[0][1], u.vp[1][1], u.vp[2][1]));
         float2 k = corners[vid];
         PV o; o.position = u.vp * float4(c + (right * k.x + up * k.y) * size, 1.0); o.q = k;
-        o.a = (1.0 - age) * (1.0 - age) * saturate((sp - 6.0) / 14.0) * u.params.z * 0.11;
-        o.col = tone((u.sky.rgb * 0.75 + u.sunIrr.rgb * 0.04) * u.params.w);
+        // the low sun shining through the water from behind it: bright when the eye looks toward the sun (sky.w, set by the game)
+        float lit = u.sky.w;
+        o.a = bead ? (1.0 - age) * saturate((sp - 4.0) / 10.0) * u.params.z * 0.8
+                   : (1.0 - age) * (1.0 - age) * saturate((sp - 6.0) / 14.0) * u.params.z * (0.13 + 0.08 * fast);
+        o.col = tone((u.sky.rgb * (bead ? 1.6 : 0.75) + u.sunIrr.rgb * (0.04 + (bead ? 0.5 : 0.16) * lit)) * u.params.w);
         return o;
     }
     fragment half4 spray_frag(PV in [[stage_in]]) {
-        float r2 = dot(in.q, in.q); float a = in.a * exp(-r2 * 4.0) * step(r2, 1.0) * (0.6 + 0.4 * fract(sin(dot(floor(in.q * 6.0), float2(12.9, 78.2))) * 43758.5));
+        float r2 = dot(in.q, in.q); float a = in.a * exp(-r2 * 4.0) * step(r2, 1.0) * (0.75 + 0.25 * fract(sin(dot(floor(in.q * 6.0), float2(12.9, 78.2))) * 43758.5));
         return half4(half3(in.col), half(a));
     }
     // a fast wheel's blur: the turning parts drawn again, fainter, a little behind in their turn
@@ -565,14 +574,14 @@ final class DriveRenderer {
 
     struct PU { var vp: simd_float4x4; var model: simd_float4x4; var params: SIMD4<Float>; var sunIrr: SIMD4<Float>; var sky: SIMD4<Float>; var w0: SIMD4<Float>; var w1: SIMD4<Float> }
     /// Spray from the rear tyres on the wet road (time, speed m/s, wetness 0-1, exposure).
-    func encodeSpray(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, model: simd_float4x4, speed: Float, wetness: Float, sunIrradiance: SIMD3<Float>, sky: SIMD3<Float>, exposure: Float, format: MTLPixelFormat) {
-        guard hasCar, speed > 6, wetness > 0.05, let p = try? pipe("spray", format, alpha: true) else { return }
+    func encodeSpray(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, model: simd_float4x4, speed: Float, wetness: Float, sunIrradiance: SIMD3<Float>, sky: SIMD3<Float>, exposure: Float, towardSun: Float = 0, format: MTLPixelFormat) {
+        guard hasCar, speed > 4, wetness > 0.05, let p = try? pipe("spray", format, alpha: true) else { return }
         let r = wheelRadius, a = wheelCentres[2], b = wheelCentres[3]
         var u = PU(vp: vp, model: model, params: SIMD4(Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 1000)), speed, wetness, exposure),
-                   sunIrr: SIMD4(sunIrradiance, 0), sky: SIMD4(sky, 0), w0: SIMD4(a.x, a.y, r, 0), w1: SIMD4(b.x, b.y, r, 0))
+                   sunIrr: SIMD4(sunIrradiance, 0), sky: SIMD4(sky, towardSun), w0: SIMD4(a.x, a.y, r, 0), w1: SIMD4(b.x, b.y, r, 0))
         enc.setRenderPipelineState(p); enc.setDepthStencilState(depthTest); enc.setCullMode(.none)
         enc.setVertexBytes(&u, length: MemoryLayout<PU>.stride, index: 1)
-        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: 96)
+        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: 176)      // 112 puffs of mist, 64 beads
     }
 
     /// The lamps' halos (after the car; they add light, so their order does not matter).
@@ -690,6 +699,14 @@ final class DriveMode {
     private(set) var timing = false, lapClock: Double = 0, lastTime: Double? = nil, best: Double? = nil
     private var finishedFor: Double = -1; private var finishIndex = 0; private let bestKey: String
     private var standing: Float = 0
+    /// How far along the sprint the car is (0 to 1) and the metres left to its line.
+    var sprintProgress: (Float, Float) {
+        let start = startPoint(); let total = Float(max(1, finishIndex - start)); let done = Float(routeIndex - start)
+        return (max(0, min(1, done / total)), max(0, total - done))
+    }
+    /// The views the camera button steps through: behind the car, further back and higher, low and close, and from the nose (no car in the picture).
+    static let cameraNames = ["CHASE", "FAR", "LOW", "NOSE"]
+    var camMode = 0
     var timerText: String {
         func show(_ t: Double, _ places: Int) -> String { let m = Int(t) / 60; let sec = t - Double(m * 60); return places == 1 ? String(format: "%d:%04.1f", m, sec) : String(format: "%d:%05.2f", m, sec) }
         if timing { return show(lapClock, 1) }
@@ -890,8 +907,9 @@ final class DriveMode {
         if !looking { lookIdle += dt
             if lookIdle > 2.2, sp > 3 { let k = 1 - exp(-dt * 1.8); lookYaw = atan2(sin(lookYaw), cos(lookYaw)) * (1 - k); lookPitch *= 1 - k }
         }
-        let pull: Float = max(-0.9, min(0.75, car.ax * 0.09)); let back: Float = 5.9 + pull
-        let up: Float = 1.75 + max(-0.25, min(0.12, car.ax * 0.025))
+        let backs: [Float] = [5.9, 8.4, 4.7, 5.9], ups: [Float] = [1.75, 2.6, 1.08, 1.75]
+        let pull: Float = max(-0.9, min(0.75, car.ax * 0.09)); let back: Float = backs[camMode] + pull
+        let up: Float = ups[camMode] + max(-0.25, min(0.12, car.ax * 0.025))
         let ah: Float = camHd + lookYaw, cp: Float = cos(lookPitch), spi: Float = sin(lookPitch)
         let sideOn: Float = abs(lookYaw) < 0.05 ? 1 : 0; let side: Float = max(-0.6, min(0.6, -car.ay * 0.05)) * sideOn
         let ca: Float = cos(ah), sa: Float = sin(ah); let horiz: Float = back * cp
@@ -913,6 +931,11 @@ final class DriveMode {
         camera.roll += sin(tt * 27.1) * sin(tt * 11.7) * 0.0016 * sf
         kick += ((th) * min(1, sp / 15) - kick) * (1 - exp(-dt * 2))
         fov = 50 + sp * 0.11 + kick * 3
+        if camMode == 3 {                                                // from the nose: the road alone, low and fast
+            let nose = SIMD3<Float>(car.pos.x + f2.x * 2.5, car.pos.y + f2.y * 2.5, car.z + 0.62 + heave)
+            camera.eye = nose * inchesPerMetre; camera.yaw = car.yaw + lookYaw; camera.pitchUp = car.pitch + bodyPitch * 0.6 + lookPitch
+            camera.roll = bodyRoll * 0.7; fov = 58 + sp * 0.12
+        }
     }
 
     /// The chassis: on the road, following its slope (the wheels are drawn with it).
