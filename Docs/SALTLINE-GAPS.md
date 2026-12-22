@@ -245,3 +245,30 @@ game's trees and plants are cards and quads, the rendered ones full models; the 
 AgX (whites match; the frames hold shade and colour more gently); the sea, reflections and the camera's glow are not in the
 phone view at all and have only been reasoned about; memory on the phone with a 1.5 GB level is untested since level 18
 ran out (pictures are ASTC now).
+
+### Measured on the iPhone, 22 December 22:15 to 22:19 IST (the run started just before "stop everything"; read on the 23rd)
+
+Level 19 (350 m, daylight, pictures still JPEG), copied whole over the cable (`FULL_COPY`; it worked: the level's folder is on
+the phone). Two status snapshots, both in the first second of the run (no frames were saved; the run was stopped):
+
+| | run | variant `-exposure-scale 1.5` |
+|---|---|---|
+| tiles loaded / drawn | 76 / 43 | 62 / 29 |
+| triangles drawn | 1.77 million, 1287 draw calls | 1.56 million, 1080 |
+| app memory | 2989 MB, 524 MB of room, `memoryTight` 1 | 2729 MB, 1519 MB of room, 0.42 |
+| of which the level | pictures 983 MB (224, none compressed), tiles on the GPU 584 MB | 753 MB, 461 MB |
+| GPU time a frame | 8.7 ms | 10.2 ms |
+
+So a 350 m level already filled the app's memory (the limit is about 3.5 GB; some 1.4 GB is not the level at all), and the
+pictures were the largest part. From level 20 on the pictures are ASTC (about a sixth of that). **Not yet seen on the phone.**
+The iPhone's crash list shows a memory kill (`JetsamEvent`) at 19:56 on the 22nd: the level-18 run.
+
+### Next for memory and download (found 23 December, not done)
+
+A road tile's light atlas is 2400 to 2800 texels a side (17 to 29 MB on the GPU) and **nine tenths of it is empty**: each of
+the tile's thousands of leaf cards is its own chart a texel or two across, and the padding between charts is most of the
+atlas (measured on level 21: foliage 4% of the texels, everything else 4%). A leaf card needs one texel of light, not a
+chart: give every small foliage chart a single texel (all its corners read the same texel centre, so no padding is needed)
+and light it at the card's middle. That should bring a road tile's light under 4 MB and cut the tiles' download (825 MB of
+the level's 1.5 GB) by a large part. It needs `surface_bake.py tiles` and `light` changed together and a bake to try it on.
+The grass itself (22 tufts a metre each side) is also most of a road tile's 250,000 to 350,000 triangles.
