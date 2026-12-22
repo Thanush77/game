@@ -1,12 +1,4 @@
-19:16:42
-AREA cards grass_medium_02_v2 45736 x3 size 0.68 0.41
-AREA grass_medium_01_v0 moved back from the road 1707
-AREA cards grass_medium_01_v0 8705 x3 size 0.44 0.15
-AREA grass_medium_01_v1 moved back from the road 1703
-AREA cards grass_medium_01_v1 8705 x3 size 0.38 0.17
-AREA grass_medium_01_v2 moved back from the road 1734
-AREA cards grass_medium_01_v2 8705 x3 size 0.36 0.14
-AREA grass_medium_01_v3 moved back from the road 1676
+19:20:43
 AREA cards grass_medium_01_v3 8705 x3 size 0.3 0.22
 AREA grass_medium_01_v4 moved back from the road 1683
 AREA cards grass_medium_01_v4 8705 x3 size 0.27 0.18
@@ -29,9 +21,17 @@ AREA cards calathea_orbifolia_01_v0 331 x3 size 0.76 0.42
 AREA calathea_orbifolia_01_v1 moved back from the road 20
 AREA cards calathea_orbifolia_01_v1 331 x3 size 0.56 0.3
 AREA calathea_orbifolia_01_v2 moved back from the road 23
+AREA cards calathea_orbifolia_01_v2 331 x3 size 0.52 0.28
+AREA calathea_orbifolia_01_v3 moved back from the road 19
+AREA cards calathea_orbifolia_01_v3 331 x3 size 0.25 0.13
+AREA calathea_orbifolia_01_v4 moved back from the road 19
+AREA cards calathea_orbifolia_01_v4 331 x3 size 0.32 0.15
+AREA shrub_02 moved back from the road 42
+AREA cards shrub_02 820 x3 size 4.63 2.55
+AREA shrub_01 moved back from the road 2
 ---
-Fra:1 Mem:2827.11M (Peak 4785.67M) | Time:00:05.42 | Compositing | Operation 12-12
-Fra:1 Mem:2827.11M (Peak 4785.67M) | Time:00:05.42 | Compositing | Operation 13-12
-Saved: '/home/runner/area/tex/card_calathea_orbifolia_01_v2_a2.png'
-Time: 00:05.44 (Saving: 00:00.01)
+Saved: '/home/runner/area/tex/card_shrub_02_a2.png'
+Time: 00:11.03 (Saving: 00:00.05)
 
+AREA cards shrub_02 820 x3 size 4.63 2.55
+AREA shrub_01 moved back from the road 2
