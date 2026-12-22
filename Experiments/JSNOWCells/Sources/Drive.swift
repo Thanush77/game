@@ -164,9 +164,12 @@ final class DriveRenderer {
         x = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
         return select(1.055 * pow(max(x, float3(0.0031308)), float3(1.0 / 2.4)) - 0.055, 12.92 * x, x <= float3(0.0031308));
     }
+    // the backdrop's row for a height above the horizon: the whole sphere (map.z = 1), or only the band a driver sees, from 15
+    // degrees below the horizon to 75 above (map.z = 2: more pixels a degree for the same memory)
+    static float skyRow(float el, float kind) { return clamp(kind > 1.5 ? (1.3089969 - el) / 1.5707963 : 0.5 - el / 3.14159265, 0.001, 0.999); }
     static float3 skyAt(texture2d<float> sky, sampler s, float3 d, float4 map, float lod) {
         float az = atan2(d.y, d.x); float el = asin(clamp(d.z, -1.0, 1.0));
-        float2 uv = float2(fract(map.x - (az - map.y) / 6.2831853), clamp(0.5 - el / 3.14159265, 0.001, 0.999));
+        float2 uv = float2(fract(map.x - (az - map.y) / 6.2831853), skyRow(el, map.z));
         float3 c = sky.sample(s, uv, level(lod)).rgb; return pow(c, float3(2.2)) * 1.5;
     }
     static half4 car_shade(CV in, constant CU &u, constant CM &m, texture2d<float> tex, texture2d<float> sky, texturecube<float> cube, sampler s);
@@ -233,7 +236,7 @@ final class DriveRenderer {
     fragment half4 sky_frag(SV in [[stage_in]], constant SkyU &u [[buffer(1)]], texture2d<float> sky [[texture(0)]], sampler s [[sampler(0)]]) {
         float4 w = u.inv * float4(in.ndc, 1.0, 1.0); float3 d = normalize(w.xyz / w.w - u.eye.xyz);
         float az = atan2(d.y, d.x); float el = asin(clamp(d.z, -1.0, 1.0));
-        float2 uv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), clamp(0.5 - el / 3.14159265, 0.001, 0.999));
+        float2 uv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), skyRow(el, u.skyMap.z));
         float3 c = sky.sample(s, uv, level(0.0)).rgb;
         // the sunset's own glow, warmer and brighter round the sun low on the horizon (the backdrop's sun is at azimuth skyMap.y)
         float da = atan2(sin(az - u.skyMap.y), cos(az - u.skyMap.y)); float glow = exp(-da * da * 2.2) * exp(-max(el, 0.0) * 3.5);
@@ -453,7 +456,8 @@ final class DriveRenderer {
             let az = ((j["sunAzimuthDeg"] as? NSNumber)?.floatValue ?? 0) * .pi / 180
             if size.count == 2, px.count == 2, size[0] > 0 {
                 sky = try? loader.newTexture(URL: skyURL, options: [.SRGB: false, .generateMipmaps: true, .textureStorageMode: NSNumber(value: MTLStorageMode.private.rawValue)])
-                if sky != nil { skyMap = SIMD4((px[0] + 0.5) / size[0], az, 1, 0) }
+                let band = (j["band"] as? [NSNumber] ?? []).map { $0.floatValue }                  // [-15, 75]: a band round the horizon; absent: the whole sphere
+                if sky != nil { skyMap = SIMD4((px[0] + 0.5) / size[0], az, band.count == 2 && band[1] - band[0] < 179 ? 2 : 1, 0) }
             }
             if let poles = j["poles"] as? [[NSNumber]] { buildWires(poles.map { $0.map { $0.floatValue } }) }
         }

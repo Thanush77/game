@@ -36,6 +36,15 @@ if os.environ.get('AREA') == '1':
         try: cd.panorama_type = 'EQUIRECTANGULAR'
         except Exception: cd.cycles.panorama_type = 'EQUIRECTANGULAR'
         cd.clip_start = 0.1; cd.clip_end = 90000
+        # only the band of the sky a driver ever sees (15 degrees below the horizon to 75 above), at 22.8 pixels a degree: the
+        # same memory as the whole sphere at 17, and the clouds and ranges sharper on the phone's screen
+        BAND = (-15.0, 75.0)
+        try:
+            for nm_, v_ in (('latitude_min', math.radians(BAND[0])), ('latitude_max', math.radians(BAND[1]))):
+                try: setattr(cd, nm_, v_)
+                except Exception: setattr(cd.cycles, nm_, v_)
+        except Exception:
+            import traceback; traceback.print_exc(); BAND = None
         pc = bpy.data.objects.new('pano', cd); scn.collection.objects.link(pc)
         pc.location = (mid[0], mid[1], mid[2] + 1.0); pc.rotation_euler = (math.pi / 2, 0, 0)        # level, facing +Y (north)
         keep_cam = scn.camera; scn.camera = pc
@@ -43,13 +52,14 @@ if os.environ.get('AREA') == '1':
         hidden = [o for o in scn.objects if o.type in ('MESH', 'CURVE', 'EMPTY') and not o.name.startswith(far_names)]
         set_render(hidden, False)
         r_ = scn.render; old = (r_.resolution_x, r_.resolution_y, scn.cycles.samples)
-        r_.resolution_x, r_.resolution_y = 6144, 3072; scn.cycles.samples = int(os.environ.get('PANO_SPP', '48')); r_.resolution_percentage = 100
+        r_.resolution_x, r_.resolution_y = (8192, 2048) if BAND else (6144, 3072); scn.cycles.samples = int(os.environ.get('PANO_SPP', '48')); r_.resolution_percentage = 100
         r_.image_settings.file_format = 'JPEG'; r_.image_settings.quality = 92; r_.filepath = os.path.join(AO, 'sky.jpg')
         bpy.ops.render.render(write_still=True)
         r_.resolution_x, r_.resolution_y, scn.cycles.samples = old; scn.camera = keep_cam; set_render(hidden, True)
         # where the sun landed in the picture: the phone turns its look-ups by this, whatever the camera convention
         im = bpy.data.images.load(os.path.join(AO, 'sky.jpg')); W_, H_ = im.size; px = np.array(im.pixels[:], np.float32).reshape(H_, W_, 4)
-        lum = px[..., 0] + px[..., 1] + px[..., 2]; lum[: H_ // 3] = 0; lum[H_ * 2 // 3:] = 0                  # search near the horizon only
+        lum = px[..., 0] + px[..., 1] + px[..., 2]
+        if not BAND: lum[: H_ // 3] = 0; lum[H_ * 2 // 3:] = 0                                                # search near the horizon only
         yb, xb = np.unravel_index(np.argmax(lum), lum.shape)
         # the camera faces north and the picture runs once round: the sun's column follows from its bearing (the brightest pixel
         # was the sun's disc while one was drawn; a photographed sun behind cloud has no single brightest point)
@@ -57,7 +67,7 @@ if os.environ.get('AREA') == '1':
         print('AREA backdrop sun column: brightest', int(xb), 'from its bearing', xa, flush=True); xb = xa
         _json.dump({'image': 'sky.jpg', 'size': [W_, H_], 'sunPixel': [int(xb), int(H_ - 1 - yb)],     # from the top-left
                     'sunAzimuthDeg': math.degrees(math.atan2(sun_dir.y, sun_dir.x)), 'sunElevationDeg': math.degrees(math.asin(sun_dir.z)),
-                    'eye': [mid[0], mid[1], mid[2] + 1.0], 'convention': 'equirect, row 0 = straight up, u decreases as map azimuth (atan2 y, x) grows'},
+                    'eye': [mid[0], mid[1], mid[2] + 1.0], 'band': list(BAND) if BAND else [-90.0, 90.0], 'convention': 'equirect, row 0 = straight up, u decreases as map azimuth (atan2 y, x) grows'},
                    open(os.path.join(AO, 'sky.json'), 'w'), indent=1)
     except Exception:
         import traceback; traceback.print_exc()
@@ -321,8 +331,6 @@ if os.environ.get('AREA') == '1':
         import traceback; traceback.print_exc()
     _tick('rocks')
 
-    # ---------------------------------------------------------------- 4. plants and rocks: each scanned model becomes a pair of crossed cards
-    # A side picture of the model's own colours (no light: the bake adds it), with its outline as an alpha mask.
     def bounds_of(coll, angle=0.0):
         lo = Vector((1e9, 1e9, 1e9)); hi = Vector((-1e9, -1e9, -1e9)); Rz = Matrix.Rotation(angle, 3, 'Z')
         for o in coll.all_objects:
@@ -331,6 +339,62 @@ if os.environ.get('AREA') == '1':
                 w = Rz @ (o.matrix_world @ Vector(b)); lo = Vector(map(min, lo, w)); hi = Vector(map(max, hi, w))
         return lo, hi
 
+    # ---------------------------------------------------------------- 3c. the plants nearest the road as real geometry (parts/p37_plantmesh.py)
+    # A picture of a plant on flat cards reads as flat from a moving car. Within reach of the road each plant is its own mesh:
+    # every leaf a surface with its own baked light, trunks round, crowns with depth. Cards stay for what is further back.
+    try:
+        TREES_ = ('island_tree_01', 'island_tree_02', 'island_tree_03', 'tree_small_02')
+        reach_t = float(os.environ.get('PLANT_TREES_M', '34')); reach_p = float(os.environ.get('PLANT_SMALL_M', '18')); reach_g = float(os.environ.get('PLANT_GRASS_M', '7.6'))
+        cap_t = int(os.environ.get('PLANT_TREE_TRIANGLES', '1000000')); cap_p = int(os.environ.get('PLANT_SMALL_TRIANGLES', '1700000'))
+        cand = []
+        for k_, it in enumerate(S['items']):
+            m_ = it['m']
+            if m_ not in PLANT_MODES or m_ not in protos or k_ in rock_done: continue
+            lat_, lx_, ly_ = road_side(it['x'], it['y']); d_ = abs(lat_)
+            reach = reach_t if m_ in TREES_ else (reach_g if m_.startswith('grass') else reach_p)
+            if d_ > reach or road_dist(it['x'], it['y']) > reach + 4: continue
+            cand.append((d_, k_))
+        cand.sort(); psrc = {}
+        def plant_sources(m_):
+            if m_ not in psrc:
+                mode, target, wood, grow = PLANT_MODES[m_]; outs = []
+                for j_, g_ in enumerate(plant_variants(list(protos[m_].all_objects))[:5]):
+                    try: o_ = plant_mesh(g_, 'plantsrc_%s_%d' % (m_, j_), mode=mode, target=target, wood=wood, grow=grow)
+                    except Exception:
+                        import traceback; traceback.print_exc(); o_ = None
+                    if o_ is not None: outs.append((o_, sum(len(q.vertices) - 2 for q in o_.data.polygons), max(o_.dimensions.x, o_.dimensions.y)))
+                psrc[m_] = outs
+            return psrc[m_]
+        used_t = used_p = 0; count_ = {}; rcp = __import__('random').Random(23)
+        for d_, k_ in cand:
+            it = S['items'][k_]; m_ = it['m']; tree = m_ in TREES_
+            if (tree and used_t >= cap_t) or (not tree and used_p >= cap_p): continue
+            vs_ = plant_sources(m_)
+            if not vs_: continue
+            lo_, hi_ = bounds_of(protos[m_]); Wf_ = max(hi_.x - lo_.x, hi_.y - lo_.y)
+            for j_, (src_o, tris_, wide_) in enumerate(vs_):
+                if len(vs_) > 1:            # the plants that stood in a row in the file, scattered over the same patch of ground
+                    a_ = rcp.random() * 6.283; r_ = Wf_ * it['s'] * 0.5 * math.sqrt(rcp.random()); x_ = it['x'] + math.cos(a_) * r_; y_ = it['y'] + math.sin(a_) * r_
+                    s_ = it['s'] * (0.85 + 0.3 * rcp.random()); rz_ = rcp.random() * 6.283
+                else:
+                    x_, y_, s_, rz_ = it['x'], it['y'], it['s'], it['r']
+                lat_, lx_, ly_ = road_side(x_, y_)
+                need_ = (7.6 + 0.1 * wide_ * s_) if tree else max(6.3, 4.9 + wide_ * s_ * 0.5)      # a trunk behind the rail; small plants clear of the lane
+                if abs(lat_) < need_:
+                    sh_ = (need_ - abs(lat_)) * (1.0 if lat_ >= 0 else -1.0); x_ += lx_ * sh_; y_ += ly_ * sh_
+                z_ = ground_at(x_, y_, it['z']) - (0.12 if tree else 0.03) * s_
+                place(src_o, Matrix.Translation((x_, y_, z_)) @ Matrix.Rotation(rz_, 4, 'Z') @ Matrix.Scale(s_, 4), 'plant_%s_%d_%d' % (m_, k_, j_))
+                if tree: used_t += tris_
+                else: used_p += tris_
+                count_[m_] = count_.get(m_, 0) + 1
+            rock_done.add(k_)
+        print('AREA plants as real geometry', sum(count_.values()), 'trees', used_t, 'triangles, others', used_p, 'triangles', count_, flush=True)
+    except Exception:
+        import traceback; traceback.print_exc()
+    _tick('plants as meshes')
+
+    # ---------------------------------------------------------------- 4. plants and rocks: each scanned model becomes a pair of crossed cards
+    # A side picture of the model's own colours (no light: the bake adds it), with its outline as an alpha mask.
     def card_picture(model, coll, angle=0.0):
         """The plant turned by `angle` about its upright axis, seen side-on: one of the pictures of a three-card (60 degree) star."""
         lo, hi = bounds_of(coll, angle); w = max(hi.x - lo.x, 0.05); h = max(hi.z - lo.z, 0.05)

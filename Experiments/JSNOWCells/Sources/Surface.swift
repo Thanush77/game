@@ -190,7 +190,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         if (u.skyMap.z > 0.5 && !around) {                              // the backdrop itself, seen in the mirror direction
             float3 r = reflect(-float3(vd), float3(n)); r.z = abs(r.z);
             float az = atan2(r.y, r.x); float el = asin(clamp(r.z, -1.0, 1.0));
-            float2 suv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), clamp(0.5 - el / 3.14159265, 0.001, 0.999));
+            float2 suv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), clamp(u.skyMap.z > 1.5 ? (1.3089969 - el) / 1.5707963 : 0.5 - el / 3.14159265, 0.001, 0.999));
             half3 sk = skyTex.sample(tex, suv, level(m.kind == 2 ? 1.5 : (m.kind == 5 ? 3.5 : 3.0 - 2.7 * float(puddle)))).rgb; env = pow(sk, half3(2.2h)) * (m.kind == 3 ? half3(1.75h, 1.5h, 1.3h) : half3(1.5h));
             if (m.kind == 3) { half el2 = dot(env, half3(0.3h, 0.59h, 0.11h)); env = mix(half3(el2), env, 0.78h); }
         }
@@ -228,7 +228,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     half3 s = tone(c * half(u.sun.w));
     if (u.skyMap.z > 0.5 && (fm & 1) == 0) {
         float3 dv = -float3(vd); float az = atan2(dv.y, dv.x);
-        float2 huv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), 0.5 - 0.035);
+        float2 huv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), u.skyMap.z > 1.5 ? (1.3089969 - 0.11) / 1.5707963 : 0.5 - 0.035);
         half3 hz = skyTex.sample(tex, huv, level(5.0)).rgb;
         // the air between: thicker to the eye toward the low sun, where the damp air glows (palms and hills fade into gold)
         float toSun = saturate(dot(dv, -u.sun.xyz)); toSun = toSun * toSun * toSun;
