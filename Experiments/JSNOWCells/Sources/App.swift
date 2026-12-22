@@ -1141,6 +1141,10 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         if let d = drive, let sf = renderer.surface {
             let model = d.model, chassis = d.chassis, steer = d.car.steer, spins = d.car.wheelAngle, blur = d.wheelBlur, eye = camera.eye, ground = d.groundPoint, yaw = d.car.yaw, dr = d.renderer
             let reach = sf.light(at: ground + SIMD3(0, 0, 40))?.x ?? 1
+            // the sun on the car's nose and on its tail: the shade of the palms passes along the body as it drives through
+            let along = SIMD3<Float>(cos(yaw), sin(yaw), 0) * (1.9 * inchesPerMetre)
+            let sunNose = sf.light(at: ground + along + SIMD3(0, 0, 40))?.x ?? reach, sunTail = sf.light(at: ground - along + SIMD3(0, 0, 40))?.x ?? reach
+            let was = dr.shadeEnds ?? SIMD2<Float>(sunNose, sunTail); dr.shadeEnds = was + (SIMD2<Float>(sunNose, sunTail) - was) * 0.14
             let sunT = sf.sunTravels, sunI = sf.sunIrradiance, skyR = sf.skyRadiance, ex = sf.exposure
             let showCar = d.probe != 6, showSky = true, showLife = true, birds = d.birds.instances, spd = abs(d.car.u), wetRoad = sf.wetness
             renderer.overlay = { enc, vp, format in
@@ -1233,6 +1237,11 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         let dsz = view.drawableSize; let dw = drawableNow?.texture.width ?? Int(dsz.width), dh = drawableNow?.texture.height ?? Int(dsz.height)
         let fxPass = wantFX && GPUProbe.mode != 3 ? upscaler?.scenePass(width: dw, height: dh, format: view.colorPixelFormat, clear: view.clearColor) : nil
         if fxPass == nil, drawableNow == nil { drawableNow = view.currentDrawable; if drawableNow == nil { return } }
+        // SALTLINE: the car's surroundings for its reflections, one face of a small cube each frame, before the frame's own pass
+        if let d = drive, let sf = renderer.surface, RenderSamples.count == 1, !d.waiting, !LaunchArgs.all.contains("-no-mirror-cube") {
+            let c = SIMD3<Float>(d.car.pos.x, d.car.pos.y, d.car.z + 0.9) * inchesPerMetre
+            d.renderer.encodeEnvironment(cb, surface: sf, centre: c, format: view.colorPixelFormat, atmo: renderer.atmo, tintMul: renderer.tintMul, tintAdd: renderer.tintAdd)
+        }
         guard let pass = fxPass ?? view.currentRenderPassDescriptor, let enc = cb.makeRenderCommandEncoder(descriptor: pass) else { return }
         let e0 = CACurrentMediaTime(); mainTimes.drawable = max(mainTimes.drawable, (e0 - d0) * 1000)
         lastSize = fxPass != nil ? (upscaler?.inputSize ?? (dw, dh)) : (dw, dh)      // the true size of the frame being drawn

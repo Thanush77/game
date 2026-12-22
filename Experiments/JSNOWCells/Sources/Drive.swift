@@ -140,13 +140,13 @@ final class DriveRenderer {
     private(set) var wheelCentres: [SIMD3<Float>] = [SIMD3(1.25, 0.98, 0.38), SIMD3(1.25, -0.98, 0.38), SIMD3(-1.55, 0.98, 0.38), SIMD3(-1.55, -0.98, 0.38)]
     private(set) var wheelRadius: Float = 0.38
     struct Mat { var base: SIMD4<Float>; var emit: SIMD4<Float>; var params: SIMD4<Float> }     // params: metal, rough, kind, has texture
-    struct CU { var vp: simd_float4x4; var model: simd_float4x4; var eye: SIMD4<Float>; var sun: SIMD4<Float>; var sunIrr: SIMD4<Float>; var sky: SIMD4<Float>; var skyMap: SIMD4<Float>; var fog: SIMD4<Float>; var extra = SIMD4<Float>(0, 0, 0, 0) }
+    struct CU { var vp: simd_float4x4; var model: simd_float4x4; var eye: SIMD4<Float>; var sun: SIMD4<Float>; var sunIrr: SIMD4<Float>; var sky: SIMD4<Float>; var skyMap: SIMD4<Float>; var fog: SIMD4<Float>; var extra = SIMD4<Float>(0, 0, 0, 0); var more = SIMD4<Float>(0, 0, 0, 0) }
     struct SkyU { var inv: simd_float4x4; var eye: SIMD4<Float>; var skyMap: SIMD4<Float> }
     struct ShadowU { var vp: simd_float4x4; var centre: SIMD4<Float>; var size: SIMD4<Float> }
     static let source = """
     #include <metal_stdlib>
     using namespace metal;
-    struct CU { float4x4 vp; float4x4 model; float4 eye; float4 sun; float4 sunIrr; float4 sky; float4 skyMap; float4 fog; float4 extra; };   // extra: road height (inches), mirror strength
+    struct CU { float4x4 vp; float4x4 model; float4 eye; float4 sun; float4 sunIrr; float4 sky; float4 skyMap; float4 fog; float4 extra; float4 more; };   // extra: road height (inches), mirror strength, wet, a blurred copy's opacity; more: 1 with the surroundings' cube, sun reaching the nose, the tail, 1 when those two are given
     struct CM { float4 base; float4 emit; float4 params; };
     struct CIn { float3 pos [[attribute(0)]]; float3 nrm [[attribute(1)]]; float2 uv [[attribute(2)]]; };
     struct CV { float4 position [[position]]; float3 world; float3 nrm; float2 uv; float hgt; float3 local; };
@@ -169,14 +169,14 @@ final class DriveRenderer {
         float2 uv = float2(fract(map.x - (az - map.y) / 6.2831853), clamp(0.5 - el / 3.14159265, 0.001, 0.999));
         float3 c = sky.sample(s, uv, level(lod)).rgb; return pow(c, float3(2.2)) * 1.5;
     }
-    static half4 car_shade(CV in, constant CU &u, constant CM &m, texture2d<float> tex, texture2d<float> sky, sampler s);
+    static half4 car_shade(CV in, constant CU &u, constant CM &m, texture2d<float> tex, texture2d<float> sky, texturecube<float> cube, sampler s);
     fragment half4 car_frag(CV in [[stage_in]], constant CU &u [[buffer(1)]], constant CM &m [[buffer(2)]],
-                            texture2d<float> tex [[texture(0)]], texture2d<float> sky [[texture(1)]], sampler s [[sampler(0)]]) { return car_shade(in, u, m, tex, sky, s); }
+                            texture2d<float> tex [[texture(0)]], texture2d<float> sky [[texture(1)]], texturecube<float> cube [[texture(2)]], sampler s [[sampler(0)]]) { return car_shade(in, u, m, tex, sky, cube, s); }
     fragment half4 carm_frag(CV in [[stage_in]], constant CU &u [[buffer(1)]], constant CM &m [[buffer(2)]],
-                             texture2d<float> tex [[texture(0)]], texture2d<float> sky [[texture(1)]], sampler s [[sampler(0)]]) {
-        half4 c = car_shade(in, u, m, tex, sky, s); c.a = half(u.extra.y * saturate(1.0 - in.hgt / (1.4 * 39.37))); return c;
+                             texture2d<float> tex [[texture(0)]], texture2d<float> sky [[texture(1)]], texturecube<float> cube [[texture(2)]], sampler s [[sampler(0)]]) {
+        half4 c = car_shade(in, u, m, tex, sky, cube, s); c.a = half(u.extra.y * saturate(1.0 - in.hgt / (1.4 * 39.37))); return c;
     }
-    static half4 car_shade(CV in, constant CU &u, constant CM &m, texture2d<float> tex, texture2d<float> sky, sampler s) {
+    static half4 car_shade(CV in, constant CU &u, constant CM &m, texture2d<float> tex, texture2d<float> sky, texturecube<float> cube, sampler s) {
         float4 a = m.base; if (m.params.w > 0.5) a *= tex.sample(s, in.uv);
         float metal = m.params.x, rough = clamp(m.params.y, 0.03, 1.0); int kind = int(m.params.z + 0.5);
         float3 n = normalize(in.nrm); float3 v = normalize(u.eye.xyz - in.world); if (dot(n, v) < 0.0) n = -n;
@@ -190,7 +190,8 @@ final class DriveRenderer {
                 if (dd < rad) { bn = normalize(n + (d / rad) * 1.4); bead = 1.0 - smoothstep(rad * 0.7, rad, dd); }
             }
         }
-        float3 l = -u.sun.xyz; float ndl = max(dot(n, l), 0.0); float ndv = max(dot(n, v), 0.001); float shade = u.sunIrr.w;
+        float3 l = -u.sun.xyz; float ndl = max(dot(n, l), 0.0); float ndv = max(dot(n, v), 0.001);
+        float shade = u.more.w > 0.5 ? mix(u.more.z, u.more.y, smoothstep(0.1, 0.9, in.local.x / 4.2 + 0.5)) : u.sunIrr.w;      // the shade of trees passes along the car, nose to tail
         float3 h = normalize(l + v); float ndh = max(dot(n, h), 0.0);
         float3 amb = mix(float3(0.05, 0.045, 0.04), u.sky.rgb, n.z * 0.5 + 0.5);
         float3 r0 = reflect(-v, n); float3 r = r0; r.z = max(r.z, 0.02);
@@ -198,7 +199,9 @@ final class DriveRenderer {
         // below the horizon the car mirrors the road and the verge, not the sky: the dark lower half and the bright horizon line on its flanks
         float3 groundRad = float3(0.075, 0.07, 0.062) * (u.sunIrr.rgb * shade * max(-u.sun.z, 0.1) + u.sky.rgb * 2.0) / 3.14159;
         float below = smoothstep(0.03, -0.08, r0.z);
+        bool haveCube = u.more.x > 0.5;
         float3 env = mix(haveSky ? skyAt(sky, s, normalize(r), u.skyMap, rough * 7.0) : u.sky.rgb, groundRad, below);
+        if (haveCube) env = pow(cube.sample(s, r0, level(rough * 6.0)).rgb, float3(2.2)) * 1.5;
         float3 f0 = mix(float3(0.04), a.rgb, metal);
         float3 F = f0 + (1.0 - f0) * pow(1.0 - ndv, 5.0);
         float al = rough * rough; float d = al * al / (3.14159 * pow(ndh * ndh * (al * al - 1.0) + 1.0, 2.0));
@@ -207,6 +210,7 @@ final class DriveRenderer {
         if (kind == 1) {          // paint: a clear coat over the base, sharp reflections of the sky and sun
             float fc = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
             float3 envc = mix(haveSky ? skyAt(sky, s, normalize(r), u.skyMap, 0.0) : u.sky.rgb, groundRad, below);
+            if (haveCube) envc = pow(cube.sample(s, r0, level(0.0)).rgb, float3(2.2)) * 1.5;
             float ac = 0.0009; float dc = ac / (3.14159 * pow(ndh * ndh * (ac - 1.0) + 1.0, 2.0));
             c = c * (1.0 - fc) + fc * envc * 0.62 + fc * min(dc, 400.0) * u.sunIrr.rgb * ndl * shade * 0.25;
         } else if (kind == 2) {   // glass: dark cabin seen through, the sky in it
@@ -345,8 +349,8 @@ final class DriveRenderer {
         o.nrm = normalize((u.model * float4(in.nrm, 0.0)).xyz); o.uv = in.uv; o.hgt = 0.0; o.local = in.pos; return o;
     }
     fragment half4 carg_frag(CV in [[stage_in]], constant CU &u [[buffer(1)]], constant CM &m [[buffer(2)]],
-                             texture2d<float> tex [[texture(0)]], texture2d<float> sky [[texture(1)]], sampler s [[sampler(0)]]) {
-        half4 c = car_shade(in, u, m, tex, sky, s); c.a = half(u.extra.w); return c;
+                             texture2d<float> tex [[texture(0)]], texture2d<float> sky [[texture(1)]], texturecube<float> cube [[texture(2)]], sampler s [[sampler(0)]]) {
+        half4 c = car_shade(in, u, m, tex, sky, cube, s); c.a = half(u.extra.w); return c;
     }
     struct ShU { float4x4 vp; float4 centre; float4 size; };
     struct ShV { float4 position [[position]]; float2 q; };
@@ -369,6 +373,12 @@ final class DriveRenderer {
     private(set) var sky: MTLTexture?; private(set) var skyMap = SIMD4<Float>(0, 0, 0, 0)
     private var pipes: [String: MTLRenderPipelineState] = [:]
     private let depthOn: MTLDepthStencilState, depthTest: MTLDepthStencilState, sampler: MTLSamplerState, white: MTLTexture
+    // The car's surroundings for its reflections: a small cube of the level and the sky round the car, one face redrawn each
+    // frame (all six in a twentieth of a second), blurred down its mip levels for the duller surfaces.
+    private var envCube: MTLTexture?, envDepth: MTLTexture?, noCube: MTLTexture?; private var envFace = 0, envFilled = 0
+    private(set) var envReady = false
+    /// How much sun reaches the car's nose and its tail (0 to 1): tree shadows pass along the body.
+    var shadeEnds: SIMD2<Float>?
     private var behindRoad: MTLDepthStencilState?
     /// How strongly the wet road mirrors the car (0: dry).
     var roadMirror: Float = 0.14
@@ -389,6 +399,7 @@ final class DriveRenderer {
         guard let a = device.makeDepthStencilState(descriptor: d1), let b = device.makeDepthStencilState(descriptor: d2), let s = device.makeSamplerState(descriptor: sd), let w = device.makeTexture(descriptor: wd) else { throw PackError(description: "drive: Metal states") }
         let one: [UInt8] = [255, 255, 255, 255]; w.replace(region: MTLRegionMake2D(0, 0, 1, 1), mipmapLevel: 0, withBytes: one, bytesPerRow: 4)
         depthOn = a; depthTest = b; sampler = s; white = w
+        noCube = device.makeTexture(descriptor: MTLTextureDescriptor.textureCubeDescriptor(pixelFormat: .rgba8Unorm, size: 1, mipmapped: false))     // bound until the real cube is drawn (never read)
         let loader = MTKTextureLoader(device: device)
         // the backdrop: kept as it was saved (sRGB values), so the sky shader writes it straight to the screen
         let skyURL = folder.appendingPathComponent("sky.jpg"), skyJSON = folder.appendingPathComponent("sky.json")
@@ -494,6 +505,37 @@ final class DriveRenderer {
         enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
     }
 
+    /// One face of the cube of the car's surroundings (the level near the car and the backdrop), in its own small pass before
+    /// the frame's main pass. `centre`: the middle of the car, inches. Six calls fill the cube; its blurred levels follow.
+    func encodeEnvironment(_ cb: MTLCommandBuffer, surface: SurfaceWorld, centre: SIMD3<Float>, format: MTLPixelFormat,
+                           atmo: (SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>), tintMul: SIMD4<Float>, tintAdd: SIMD4<Float>) {
+        if envCube == nil || envCube?.pixelFormat != format {
+            let cd = MTLTextureDescriptor.textureCubeDescriptor(pixelFormat: format, size: 256, mipmapped: true); cd.usage = [.renderTarget, .shaderRead]; cd.storageMode = .private
+            let dd = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float, width: 256, height: 256, mipmapped: false); dd.usage = .renderTarget; dd.storageMode = .private
+            envCube = device.makeTexture(descriptor: cd); envDepth = device.makeTexture(descriptor: dd); envFace = 0; envFilled = 0; envReady = false
+        }
+        guard let cube = envCube, let depth = envDepth else { return }
+        // forward, up, right of each face, as Metal lays a cube out (+x, -x, +y, -y, +z, -z)
+        let fwd: [SIMD3<Float>] = [SIMD3<Float>(1, 0, 0), SIMD3<Float>(-1, 0, 0), SIMD3<Float>(0, 1, 0), SIMD3<Float>(0, -1, 0), SIMD3<Float>(0, 0, 1), SIMD3<Float>(0, 0, -1)]
+        let ups: [SIMD3<Float>] = [SIMD3<Float>(0, 1, 0), SIMD3<Float>(0, 1, 0), SIMD3<Float>(0, 0, -1), SIMD3<Float>(0, 0, 1), SIMD3<Float>(0, 1, 0), SIMD3<Float>(0, 1, 0)]
+        let rgt: [SIMD3<Float>] = [SIMD3<Float>(0, 0, -1), SIMD3<Float>(0, 0, 1), SIMD3<Float>(1, 0, 0), SIMD3<Float>(1, 0, 0), SIMD3<Float>(1, 0, 0), SIMD3<Float>(-1, 0, 0)]
+        let f = fwd[envFace], up = ups[envFace], r = rgt[envFace]
+        let near: Float = 8, far: Float = ViewCamera.farPlane
+        let view = simd_float4x4(rows: [SIMD4<Float>(r, -simd_dot(r, centre)), SIMD4<Float>(up, -simd_dot(up, centre)), SIMD4<Float>(f, -simd_dot(f, centre)), SIMD4<Float>(0, 0, 0, 1)])
+        let proj = simd_float4x4(rows: [SIMD4<Float>(1, 0, 0, 0), SIMD4<Float>(0, 1, 0, 0), SIMD4<Float>(0, 0, far / (far - near), -far * near / (far - near)), SIMD4<Float>(0, 0, 1, 0)])
+        let vp = proj * view
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = cube; pass.colorAttachments[0].slice = envFace; pass.colorAttachments[0].level = 0
+        pass.colorAttachments[0].loadAction = .clear; pass.colorAttachments[0].storeAction = .store; pass.colorAttachments[0].clearColor = MTLClearColor(red: 0.2, green: 0.17, blue: 0.16, alpha: 1)
+        pass.depthAttachment.texture = depth; pass.depthAttachment.loadAction = .clear; pass.depthAttachment.clearDepth = 1; pass.depthAttachment.storeAction = .dontCare
+        guard let enc = cb.makeRenderCommandEncoder(descriptor: pass) else { return }
+        do { try surface.encode(enc, vp: vp, eye: centre, format: format, atmo: atmo, tintMul: tintMul, tintAdd: tintAdd, mirrorReach: 90 * inchesPerMetre) } catch { }
+        encodeSky(enc, vp: vp, eye: centre, format: format)
+        enc.endEncoding()
+        envFace = (envFace + 1) % 6; envFilled += 1
+        if envFace == 0, let blit = cb.makeBlitCommandEncoder() { blit.generateMipmaps(for: cube); blit.endEncoding(); if envFilled >= 6 { envReady = true } }
+    }
+
     struct BI { var pos: SIMD4<Float>; var rot: SIMD4<Float>; var look: SIMD4<Float> }
     struct BU { var vp: simd_float4x4; var eye: SIMD4<Float>; var sun: SIMD4<Float>; var sunIrr: SIMD4<Float>; var sky: SIMD4<Float> }
     func encodeBirds(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, birds: [BI], sunTravels: SIMD3<Float>, sunIrradiance: SIMD3<Float>, sky: SIMD3<Float>, exposure: Float, format: MTLPixelFormat) {
@@ -540,6 +582,18 @@ final class DriveRenderer {
             enc.setRenderPipelineState(sp); enc.setDepthStencilState(depthTest); enc.setCullMode(.none)
             enc.setVertexBytes(&su, length: MemoryLayout<ShadowU>.stride, index: 1); enc.setFragmentBytes(&su, length: MemoryLayout<ShadowU>.stride, index: 1)
             enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)
+            // the low sun's long shadow of the car, lying away from the sun and softening along its length (faint where trees
+            // already shade the road)
+            let flat: Float = simd_length(SIMD2<Float>(sunTravels.x, sunTravels.y)); let lit: Float = shadeEnds.map { ($0.x + $0.y) * 0.5 } ?? sunReach
+            if flat > 0.2, lit > 0.15 {
+                let dir = SIMD2<Float>(sunTravels.x, sunTravels.y) / flat; let len: Float = min(7.5, 1.15 * flat / max(-sunTravels.z, 0.05)) * inchesPerMetre
+                let ys: Float = atan2(dir.y, dir.x); let rel: Float = ys - yaw
+                let halfW: Float = (abs(cos(rel)) * carWidth + abs(sin(rel)) * carLength) * 0.45 * inchesPerMetre
+                var lu = ShadowU(vp: vp, centre: SIMD4(ground.x + dir.x * len * 0.5, ground.y + dir.y * len * 0.5, ground.z + 1.0, ys),
+                                 size: SIMD4(len * 0.5 + carLength * 0.3 * inchesPerMetre, halfW, 0.5 * min(1, lit), 0))
+                enc.setVertexBytes(&lu, length: MemoryLayout<ShadowU>.stride, index: 1); enc.setFragmentBytes(&lu, length: MemoryLayout<ShadowU>.stride, index: 1)
+                enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)
+            }
         }
         guard hasCar, let vb = vertices, let ib = indices, let cp = try? pipe("car", format, vertexLayout: true) else { return }
         if roadMirror > 0, let mp = try? pipe("carm", format, vertexLayout: true, alpha: true), let br = behindRoad {
@@ -548,7 +602,7 @@ final class DriveRenderer {
                         extra: SIMD4(ground.z, roadMirror, 0, 0))
             enc.setRenderPipelineState(mp); enc.setDepthStencilState(br); enc.setCullMode(.none)
             enc.setVertexBuffer(vb, offset: 0, index: 0); enc.setVertexBytes(&mu, length: MemoryLayout<CU>.stride, index: 1); enc.setFragmentBytes(&mu, length: MemoryLayout<CU>.stride, index: 1)
-            enc.setFragmentTexture(self.sky ?? white, index: 1); enc.setFragmentSamplerState(sampler, index: 0)
+            enc.setFragmentTexture(self.sky ?? white, index: 1); enc.setFragmentTexture(envReady ? envCube : noCube, index: 2); enc.setFragmentSamplerState(sampler, index: 0)
             for p in parts where p.count > 0 && p.material < mats.count && (mats[p.material].params.z == 1 || mats[p.material].params.z == 3) {
                 var m = mats[p.material]
                 if brakeMats.contains(p.material) { m.emit *= 1 + 4 * brakeGlow }
@@ -557,10 +611,10 @@ final class DriveRenderer {
             }
         }
         var u = CU(vp: vp, model: model, eye: SIMD4(eye, 1), sun: SIMD4(sunTravels, exposure), sunIrr: SIMD4(sunIrradiance, sunReach), sky: SIMD4(sky, 1), skyMap: skyMap, fog: fog,
-                   extra: SIMD4(0, 0, carWet ? 1 : 0, 0))
+                   extra: SIMD4(0, 0, carWet ? 1 : 0, 0), more: SIMD4(envReady ? 1 : 0, shadeEnds?.x ?? 1, shadeEnds?.y ?? 1, shadeEnds == nil ? 0 : 1))
         enc.setRenderPipelineState(cp); enc.setDepthStencilState(depthOn); enc.setCullMode(.none)
         enc.setVertexBuffer(vb, offset: 0, index: 0); enc.setVertexBytes(&u, length: MemoryLayout<CU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<CU>.stride, index: 1)
-        enc.setFragmentTexture(self.sky ?? white, index: 1); enc.setFragmentSamplerState(sampler, index: 0)
+        enc.setFragmentTexture(self.sky ?? white, index: 1); enc.setFragmentTexture(envReady ? envCube : noCube, index: 2); enc.setFragmentSamplerState(sampler, index: 0)
         // each wheel turns about its own centre: the front ones by the steering, the rolling parts by the distance driven
         func wheelModel(_ w: Int, _ rolls: Bool, behind: Float = 0) -> simd_float4x4 {
             let c = wheelCentres[w]; let a: Float = w < 2 ? steer : 0; let r: Float = rolls ? (w < spins.count ? spins[w] : 0) - behind : 0
