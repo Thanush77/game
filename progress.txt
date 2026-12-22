@@ -1,12 +1,4 @@
-22:22:49
-AREA fern_02_v2 moved back from the road 96
-AREA cards fern_02_v2 4486 x3 size 1.1 0.35
-AREA fern_02_v3 moved back from the road 116
-AREA cards fern_02_v3 4486 x3 size 0.8 0.21
-AREA shrub_04 moved back from the road 1
-AREA cards shrub_04 1815 x3 size 0.42 0.22
-AREA cards shrub_03_v0 1232 x3 size 0.23 0.4
-AREA shrub_03_v1 moved back from the road 1
+22:26:50
 AREA cards shrub_03_v1 1232 x3 size 0.2 0.35
 AREA cards shrub_03_v2 1232 x3 size 0.15 0.3
 AREA cards shrub_03_v3 1232 x3 size 0.13 0.26
@@ -29,9 +21,17 @@ AREA cards tree_small_02 799 x3 size 5.18 4.56
 AREA shrub_02 moved back from the road 46
 AREA cards shrub_02 838 x3 size 4.63 2.55
 AREA anthurium_botany_01_v0 moved back from the road 22
+AREA cards anthurium_botany_01_v0 389 x3 size 1.44 0.5
+AREA anthurium_botany_01_v1 moved back from the road 15
+AREA cards anthurium_botany_01_v1 389 x3 size 0.87 0.47
+AREA anthurium_botany_01_v2 moved back from the road 19
+AREA cards anthurium_botany_01_v2 389 x3 size 0.87 0.36
+AREA anthurium_botany_01_v3 moved back from the road 18
+AREA cards anthurium_botany_01_v3 389 x3 size 0.54 0.3
+AREA anthurium_botany_01_v4 moved back from the road 15
 ---
-Fra:1 Mem:2897.16M (Peak 4862.59M) | Time:00:03.42 | Compositing | Operation 12-12
-Fra:1 Mem:2897.16M (Peak 4862.59M) | Time:00:03.43 | Compositing | Operation 13-12
-Saved: '/home/runner/area/tex/card_anthurium_botany_01_v0_a2.png'
-Time: 00:03.43 (Saving: 00:00.00)
-
+Fra:1 Mem:3713.62M (Peak 4865.56M) | Time:00:02.50 | Mem:817.55M, Peak:1457.49M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:3713.62M (Peak 4865.56M) | Time:00:02.50 | Mem:817.55M, Peak:1457.49M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:3713.63M (Peak 4865.56M) | Time:00:02.50 | Mem:817.55M, Peak:1457.49M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:3713.63M (Peak 4865.56M) | Time:00:02.50 | Mem:817.55M, Peak:1457.49M | Scene, ViewLayer | Sample 0/16
+Fra:1 Mem:3723.65M (Peak 4865.56M) | Time:00:02.54 | Remaining:00:00.48 | Mem:827.56M, Peak:1457.49M | Scene, ViewLayer | Sample 1/16
