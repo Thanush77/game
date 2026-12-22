@@ -194,3 +194,54 @@ should follow with the W-beam rail, leaf greens and no damp patches baked into t
 Known gaps: the game's trees (quads mode) look like dry shards beside the rendered ones; banana and taro pictures are made
 here, not scanned; the car is the Khronos CarConcept with box-made wing and lamps; the 1 km level ran the phone out of memory
 at build 18 (ASTC not yet seen on a phone).
+
+## 23 December, 02:30 to 04:00 IST: the published kilometre looked at through its own phone data
+
+Levels 20 and 21 (the first two daylight kilometres) were published at 02:35 and 03:28 and drawn here with
+`phone_view.py` (the level's own tiles, pictures and baked light; no phone). Nothing below has been seen on the iPhone.
+
+| level | stream branch | commit | what it is |
+|---|---|---|---|
+| 20 | `saltline-stream-51130634573` | `e1aebb89d366e698361bfb04664b36771efa0797` | daylight km, state of look 7 (old flat rail, damp patches baked into the road); 1463 MB, 1014 files |
+| 21 | `saltline-stream-51148996180` | `37f00c62412c410e7c0001b04dd144e559878c37` | look 12: W-beam rail, thick verge, leaf greens; 1521 MB |
+| 22 | `saltline-stream-51183095595` (when its bake ends) | | 21 plus the rail's light fixed, the wing, paint |
+| 23 | `saltline-stream-51183945118` (when its bake ends) | | 22 plus the ground fixed (below), grey-brown gravel, mottled shoulder |
+
+**Found by looking, with the cause of each:**
+
+1. *Shade was black beside a sunlit road* (jungle wall, trunks, rock under overhangs). The baked light there is a fifth of the
+   open sky's and less; the phone's curve took that to black. Engine (daylight only): light below the open sky's own is drawn up
+   toward it (`e0 * pow(ind / e0, 0.6)`), as a camera with shadow recovery records shade.
+2. *Leaves were one flat saturated green.* The evening shader pushed their colour up; at mid-day a leaf's waxy face mirrors the
+   sky. Engine: in daylight the picture's own colour, plus a sheen as bright as the light that reaches the leaf.
+3. *The dry road was one dark grey from bonnet to horizon* while the rendered road pales toward the distance. Dry asphalt
+   mirrors the sky at a glancing angle; the phone only mirrored where the road was wet. Engine: a sky sheen on the dry road
+   (`0.03 + 0.3 * (1 - n.v)^4` of the blurred backdrop). In the phone view the road now reads as in the look frames.
+4. *Palm shade on the road was hard blots* the size of the light's texels. Engine: on road and ground in daylight the
+   shadow's edge is 0.16 of the sun code wide instead of 0.06 (soft dapples).
+5. *The W-beam rail of level 21 was black.* The atlas gives each fold of the beam its own chart, half a texel wide; the light
+   bake only lit texels whose centre a triangle holds, so those charts got no light at all. `surface_bake.py rasterise`: a
+   triangle under 1.5 texels across now gives the texels it touches the light of its nearest point. In level 22 onward.
+6. *The ground was one flat orange from the rail to the hill top* (levels 19 to 21, so every daylight level so far).
+   `p90_area.py` cuts the land into 64 m squares as new meshes; the corners' distance from the road (`road_d`, which the
+   ground's material lays soil and gravel by) was not carried over, so every square was baked as "at the rail's foot": pure
+   gravel, whose stones average to its mean colour (orange) at 3 cm a texel. All the work on the ground beside the road never
+   reached a level. Carried over now; gravel grey-brown; earth in patches a stride wide (what survives 3 cm a texel). Level 23.
+7. *The shoulder was a smooth pink-beige band*: same averaging. Mottled now (level 23, and in look 14).
+8. The sky backdrop got extra contrast and colour from the evening code, the sea and wet road a warm tint, the camera a
+   strong S-curve, heavy bloom and vignette: all neutral or lighter in daylight now.
+9. Rail in daylight: weathered zinc (mostly matt, a dull mirror) instead of a bright evening mirror.
+
+All engine changes compile on the Mac (lane `compile`, last 03:57). `phone_view.py` draws 1, 2, 3 and 4 the same way
+(`--old-shade` for the earlier drawing; `--dump` saves a view before the tone curve).
+
+**The Mac lane broke at 03:46 and is mended.** macOS's nightly clean-up removes temporary files unread for three days; it took
+the TDLib package's Info.plist out of the lane's build folder (`$TMPDIR/jsnow-cells-dd`) and builds failed with "There is no
+Info.plist found". `run_saltline.sh` now throws the build folder away when that file is missing and builds afresh (packages
+fetched again; needs the network). Compiled again at 03:57.
+
+**Still short of the rendered frames, in order of how much of the screen it is:** the car (last, by Andrew's order); the
+game's trees and plants are cards and quads, the rendered ones full models; the phone's curve is ACES where the frames are
+AgX (whites match; the frames hold shade and colour more gently); the sea, reflections and the camera's glow are not in the
+phone view at all and have only been reasoned about; memory on the phone with a 1.5 GB level is untested since level 18
+ran out (pictures are ASTC now).
