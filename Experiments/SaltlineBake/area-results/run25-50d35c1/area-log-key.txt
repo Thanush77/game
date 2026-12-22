@@ -1,0 +1,111 @@
+Error: Please select a file
+WARNING model missing fern_01 Error: Please select a file
+AREA sky light written 5969874 bytes
+AREA backdrop sun column: brightest 3491 from its bearing 3322
+AREA backdrop 512.3
+AREA car 513.1
+AREA far removed 513.2
+AREA ground baked 98 1363.8
+AREA road baked 12 1550.8
+AREA variants p_rock_07 1 meshes -> 1
+AREA rock source rock_07 14844 -> 700 triangles
+AREA variants p_boulder_01 1 meshes -> 1
+AREA rock source boulder_01 could not be simplified below 26147 - left as cards
+AREA variants p_coast_rocks_01 1 meshes -> 1
+AREA rock source coast_rocks_01 679936 -> 4999 triangles
+AREA variants p_coast_rocks_02 1 meshes -> 1
+AREA rock source coast_rocks_02 1260423 -> 5000 triangles
+AREA variants p_rock_face_01 1 meshes -> 1
+AREA rock source rock_face_01 20174 -> 3999 triangles
+AREA variants p_rock_face_02 1 meshes -> 1
+AREA rock source rock_face_02 29566 -> 4000 triangles
+AREA variants p_coast_line_01 1 meshes -> 1
+AREA rock source coast_line_01 539491 -> 8000 triangles
+AREA rocks as meshes 305
+AREA variants p_rock_07 1 meshes -> 1
+AREA rock source rock_07 14844 -> 59 triangles
+AREA rock source rock_07 14844 -> 179 triangles
+AREA pebbles 612
+AREA rocks 1570.7
+AREA plants as real geometry 8902 trees 1502097 triangles, others 2200539 triangles {'grass_medium_02': 4842, 'grass_medium_01': 710, 'fern_02': 1924, 'calathea_orbifolia_01': 420, 'anthurium_botany_01': 400, 'shrub_04': 80, 'shrub_03': 256, 'shrub_02': 71, 'shrub_01': 53, 'island_tree_02': 45, 'pachira_aquatica_01': 44, 'island_tree_03': 18, 'tree_small_02': 24, 'island_tree_01': 15}
+AREA plants as meshes 1624.6
+AREA cards carry ambient occlusion
+AREA variants p_shrub_03 4 meshes -> 4
+AREA variants p_grass_medium_02 5 meshes -> 3
+AREA variants p_fern_02 4 meshes -> 4
+AREA variants p_island_tree_02 1 meshes -> 1
+AREA variants p_island_tree_03 1 meshes -> 1
+AREA variants p_shrub_01 1 meshes -> 1
+AREA variants p_shrub_02 4 meshes -> 1
+AREA variants p_island_tree_01 1 meshes -> 1
+AREA variants p_tree_small_02 1 meshes -> 1
+AREA variants p_shrub_04 1 meshes -> 1
+AREA variants p_island_tree_02 1 meshes -> 1
+AREA variants p_anthurium_botany_01 6 meshes -> 6
+AREA variants p_pachira_aquatica_01 8 meshes -> 4
+AREA variants p_island_tree_03 1 meshes -> 1
+AREA variants p_calathea_orbifolia_01 5 meshes -> 5
+AREA variants p_island_tree_01 1 meshes -> 1
+AREA variants p_boulder_01 1 meshes -> 1
+AREA variants p_tree_small_02 1 meshes -> 1
+AREA variants p_grass_medium_01 17 meshes -> 17
+AREA cards shrub_03_v0 507 x3 size 0.23 0.4
+AREA cards shrub_03_v1 507 x3 size 0.2 0.35
+AREA cards shrub_03_v2 507 x3 size 0.15 0.3
+AREA cards shrub_03_v3 507 x3 size 0.13 0.26
+AREA cards grass_medium_02_v0 11890 x3 size 0.16 0.16
+AREA cards grass_medium_02_v1 11890 x3 size 0.26 0.18
+AREA cards grass_medium_02_v2 11890 x3 size 0.68 0.41
+AREA cards fern_02_v0 1317 x3 size 0.81 0.29
+AREA cards fern_02_v1 1317 x3 size 1.27 0.43
+AREA cards fern_02_v2 1317 x3 size 1.1 0.35
+AREA cards fern_02_v3 1317 x3 size 0.8 0.21
+AREA cards island_tree_02 711 x3 size 5.63 3.41
+AREA cards island_tree_03 354 x3 size 4.01 2.62
+AREA cards shrub_01 360 x3 size 1.48 0.4
+AREA shrub_02 moved back from the road 2
+AREA cards shrub_02 320 x3 size 4.63 2.55
+AREA cards island_tree_01 335 x3 size 6.55 5.03
+AREA cards tree_small_02 357 x3 size 5.18 4.56
+AREA cards shrub_04 641 x3 size 0.42 0.22
+AREA cards island_tree_02_lod 45 x3 size 5.63 3.41
+AREA cards anthurium_botany_01_v0 89 x3 size 1.44 0.5
+AREA cards anthurium_botany_01_v1 89 x3 size 0.87 0.47
+AREA cards anthurium_botany_01_v2 89 x3 size 0.87 0.36
+AREA cards anthurium_botany_01_v3 89 x3 size 0.54 0.3
+AREA cards anthurium_botany_01_v4 89 x3 size 0.41 0.16
+AREA pachira_aquatica_01_v0 moved back from the road 1
+AREA cards pachira_aquatica_01_v0 40 x3 size 0.93 1.3
+AREA cards pachira_aquatica_01_v1 40 x3 size 0.78 0.74
+AREA pachira_aquatica_01_v2 moved back from the road 1
+AREA cards pachira_aquatica_01_v2 40 x3 size 1.29 1.15
+AREA cards pachira_aquatica_01_v3 40 x3 size 1.39 1.9
+AREA cards island_tree_03_lod 18 x3 size 4.01 2.62
+AREA cards calathea_orbifolia_01_v0 66 x3 size 0.76 0.42
+AREA cards calathea_orbifolia_01_v1 66 x3 size 0.56 0.3
+AREA cards calathea_orbifolia_01_v2 66 x3 size 0.52 0.28
+AREA cards calathea_orbifolia_01_v3 66 x3 size 0.25 0.13
+AREA cards calathea_orbifolia_01_v4 66 x3 size 0.32 0.15
+AREA cards island_tree_01_lod 15 x3 size 6.55 5.03
+AREA cards boulder_01 45 x3 size 2.22 1.0
+AREA cards tree_small_02_lod 24 x3 size 5.18 4.56
+AREA grass_medium_01_v0 moved back from the road 20
+AREA cards grass_medium_01_v0 758 x3 size 0.44 0.15
+AREA grass_medium_01_v1 moved back from the road 12
+AREA cards grass_medium_01_v1 758 x3 size 0.38 0.17
+AREA grass_medium_01_v2 moved back from the road 16
+AREA cards grass_medium_01_v2 758 x3 size 0.36 0.14
+AREA grass_medium_01_v3 moved back from the road 23
+AREA cards grass_medium_01_v3 758 x3 size 0.3 0.22
+AREA grass_medium_01_v4 moved back from the road 22
+AREA cards grass_medium_01_v4 758 x3 size 0.27 0.18
+AREA cards 3313.4
+AREA palms 100
+AREA palms, sea 3314.6
+AREA modelled plants 389
+AREA streetlights: 'off: the target frame has none'
+AREA chevron signs 6
+AREA roadside: reflectors 64, signs 2, kilometre stones 4
+AREA boats 2
+AREA power-line poles 13
+AREA exported 3335.2
