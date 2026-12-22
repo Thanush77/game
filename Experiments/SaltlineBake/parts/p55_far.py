@@ -120,7 +120,7 @@ lc = bpy.data.collections.new('town_lights_proto'); lc.objects.link(lamp_proto)
 for c_ in list(lamp_proto.users_collection):
     if c_ is not lc: c_.objects.unlink(lamp_proto)
 if os.environ.get('FAR_TOWN') == '1': scatter_points('town_lights', lc, lp)      # off: with the sun still up, lamps over the far water read as glitter, not as a town
-sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 5.0; sun.angle = math.radians(0.6); sun.color = (1.0, 0.55, 0.28)
+sun = bpy.data.lights.new('sun', 'SUN'); sun.energy = 5.0; sun.angle = math.radians(0.6); sun.color = (1.0, 0.96, 0.9) if DAY else (1.0, 0.55, 0.28)
 so = bpy.data.objects.new('sun', sun); scn.collection.objects.link(so)
 so.rotation_euler = (-sun_dir).to_track_quat('-Z', 'Y').to_euler()
 T['sun_px'] = [bu, bv, W, H]

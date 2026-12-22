@@ -24,7 +24,13 @@ if [[ -f $SHAFILE ]]; then
   if [[ ! -f $STREAM/.complete ]]; then
     echo "fetching the small files of level $LEVEL"; mkdir -p $STREAM/car
     for f in manifest.json base.jsnw openworld-poses.json openworld-extras.json openworld.rules prefetch-order.json sky.jpg sky.json car/car.json car/car.bin; do
-      curl -fsSL --retry 3 $RAW/$f -o $STREAM/$f || { echo "could not fetch $f"; [[ $f == openworld-extras.json || $f == prefetch-order.json ]] || exit 5 }
+      curl -fsSL --retry 3 $RAW/$f -o $STREAM/$f || {
+        # a file over 90 MB is kept in the level's commit in parts (<name>.part000, .part001, ...): fetch and join them
+        rm -f $STREAM/$f; k=0
+        while curl -fsSL --retry 3 $RAW/$f.part$(printf %03d $k) -o $STREAM/$f.part 2>/dev/null; do cat $STREAM/$f.part >> $STREAM/$f; k=$((k+1)); done
+        rm -f $STREAM/$f.part
+        [[ -s $STREAM/$f ]] || { echo "could not fetch $f"; [[ $f == openworld-extras.json || $f == prefetch-order.json ]] || exit 5 }
+      }
     done
     for t in $(python3 -c "import json,sys;j=json.load(open(sys.argv[1]));print(' '.join(sorted({m['texture'] for m in j['materials'] if m.get('texture')})))" $STREAM/car/car.json); do curl -fsSL --retry 3 $RAW/car/$t -o $STREAM/car/$t; done
     python3 $ROOT/Experiments/SaltlineBake/car_wheels.py $STREAM/car || true

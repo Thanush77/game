@@ -153,7 +153,7 @@ for (let i = AREA ? a : ci - 4; i < (AREA ? b : Math.min(b, ci + 160)); i++) for
   }
 }
 fs.writeFileSync(path.join(out, 'section.json'), JSON.stringify({ S0, S1, box: [x0, y0, x1, y1], grid: [nx, ny], posts, studs, items, plants, palms, boats, poles, cam, car,
-  sun: { elev: 5.0, azim: 326 },        // just above the far hills, as in the target frame (3 put it behind them)
+  sun: { elev: process.env.SUNSET === '1' ? 5.0 : 45.0, azim: 326 },   // daylight: above 20 the bake takes the sky photograph's own sun height        // just above the far hills, as in the target frame (3 put it behind them)
   // the drive line for the engine: right-hand lane, every 5 m, eye 1.2 m up, heading in radians (map axes)
   route: (() => { const r = []; for (let i = a; i <= b; i += 5) { const p = at(i, 1.2); r.push([+p[0].toFixed(2), +p[1].toFixed(2), +p[2].toFixed(2), +Math.atan2(road.ty[i], road.tx[i]).toFixed(4)]); } return r; })() }));
 const counts = {}; for (const it of items) counts[it.m] = (counts[it.m] || 0) + 1;

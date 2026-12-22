@@ -9,11 +9,16 @@ W, H = env.image.size; _a = _np.empty(W * H * 4, _np.float32); env.image.pixels.
 _l = _a[..., 0] + _a[..., 1] + _a[..., 2]
 # the sun is low in this picture (a sunset sky) and may stand behind a cloud: the brightest small patch within a few degrees
 # of the horizon is where it is; higher up, a sunlit cloud top can be brighter than a hidden sun (row 0 is the bottom)
-_r0 = int((0.5 + 0.5 / 180.0) * H); _r1 = int((0.5 + 13.0 / 180.0) * H); _l[:_r0] = 0; _l[_r1:] = 0
+# A daylight sky (the game's sun set above 20 degrees): the sun is far brighter than anything else in the photograph, wherever it
+# stands; the game's sun then takes the photograph's own height, so shadows fall the way the sky says they should.
+DAY = S['sun']['elev'] > 20
+if DAY: _l[: H // 2] = 0
+else: _r0 = int((0.5 + 0.5 / 180.0) * H); _r1 = int((0.5 + 13.0 / 180.0) * H); _l[:_r0] = 0; _l[_r1:] = 0
 _k = max(1, W // 2048); _s = _l[: H // _k * _k, : W // _k * _k].reshape(H // _k, _k, W // _k, _k).sum((1, 3))
 bv, bu = _np.unravel_index(int(_np.argmax(_s)), _s.shape); bu = int(bu * _k + _k // 2); bv = int(bv * _k + _k // 2); best = float(_s.max())
 print('SKY sun found at column', bu, 'of', W, 'elevation', round((bv / H - 0.5) * 180, 2), 'deg', flush=True)
 del _a, _l, _s
+if DAY: S['sun']['elev'] = max(22.0, min(70.0, (bv / H - 0.5) * 180))
 el, az = math.radians(S['sun']['elev']), math.radians(S['sun']['azim'])
 sun_dir = Vector((math.sin(az) * math.cos(el), math.cos(az) * math.cos(el), math.sin(el)))
 u = (bu + 0.5) / W
@@ -37,10 +42,10 @@ low = N.new('ShaderNodeMapRange'); low.inputs[1].default_value = 0.45; low.input
 fac = N.new('ShaderNodeMath'); fac.operation = 'MAXIMUM'; L.new(toward.outputs[0], fac.inputs[0])
 lw = N.new('ShaderNodeMath'); lw.operation = 'MULTIPLY'; lw.inputs[1].default_value = 0.45; L.new(low.outputs[0], lw.inputs[0]); L.new(lw.outputs[0], fac.inputs[1])
 warm = N.new('ShaderNodeMix'); warm.data_type = 'RGBA'; warm.blend_type = 'MULTIPLY'; L.new(fac.outputs[0], warm.inputs[0])
-L.new(clampN.outputs[2], warm.inputs[6]); warm.inputs[7].default_value = (1.3, 0.92, 0.68, 1)
+L.new(clampN.outputs[2], warm.inputs[6]); warm.inputs[7].default_value = (1.0, 1.0, 1.0, 1) if DAY else (1.3, 0.92, 0.68, 1)      # daylight: the photograph's own colours, untinted
 cool = N.new('ShaderNodeMix'); cool.data_type = 'RGBA'; cool.blend_type = 'MULTIPLY'; cool.inputs[0].default_value = 1.0
-L.new(warm.outputs[2], cool.inputs[6]); cool.inputs[7].default_value = (0.84, 0.9, 1.06, 1)
-L.new(cool.outputs[2], bg.inputs['Color']); bg.inputs['Strength'].default_value = 1.3
+L.new(warm.outputs[2], cool.inputs[6]); cool.inputs[7].default_value = (1.0, 1.0, 1.0, 1) if DAY else (0.84, 0.9, 1.06, 1)
+L.new(cool.outputs[2], bg.inputs['Color']); bg.inputs['Strength'].default_value = 1.0 if DAY else 1.3
 # the sun itself: a disc 0.6 degrees across, far away, very bright, so it glows like the real thing
 bpy.ops.mesh.primitive_uv_sphere_add(radius=22.0, segments=64, ring_count=32, location=tuple(Vector(S['cam']['pos']) + sun_dir * 2500.0)); sd_ = bpy.context.active_object
 sm = bpy.data.materials.new('sun_disc'); sm.use_nodes = True; snt = sm.node_tree; snt.nodes.clear()

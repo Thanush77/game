@@ -45,9 +45,12 @@ for m in MOD:
             get(inc['url'], os.path.join(d, rel))
     except Exception as ex:
         print('WARNING model', m, 'not available:', ex)
-for _h in (HDR,):   # pure sky only: a photo sky with ground in it shows that ground on the horizon
+# Daylight (from 22 December): a real mid-day sky with the sun high and broken cumulus; the sunset sky is kept as the last fallback.
+# SKY_NAME picks another Poly Haven pure sky by name.
+DAY_SKIES = ('kloofendal_48d_partly_cloudy_puresky', 'sunflowers_puresky', 'autumn_field_puresky')
+for _h in ((os.environ['SKY_NAME'],) if os.environ.get('SKY_NAME') else ()) + DAY_SKIES + (HDR,):   # pure sky only: a photo sky with ground in it shows that ground on the horizon
     try:
-        e = files(_h)['hdri'][os.environ.get('SKY_RES', '8k')]['hdr']; get(e['url'], os.path.join(out, 'sky.hdr')); print('sky', _h); break
+        e = files(_h)['hdri'][os.environ.get('SKY_RES', '8k')]['hdr']; get(e['url'], os.path.join(out, 'sky.hdr')); open(os.path.join(out, 'sky.txt'), 'w').write(_h); print('sky', _h); break
     except Exception as ex:
         print('WARNING sky', _h, ex)
 print('assets ready in', out)
