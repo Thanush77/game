@@ -1,10 +1,4 @@
-19:24:44
-AREA cards tree_small_02 820 x3 size 5.18 4.56
-AREA boulder_01 moved back from the road 2
-AREA cards boulder_01 99 x3 size 2.22 1.0
-AREA fern_02_v0 moved back from the road 83
-AREA cards fern_02_v0 4292 x3 size 0.81 0.29
-AREA fern_02_v1 moved back from the road 71
+19:28:46
 AREA cards fern_02_v1 4292 x3 size 1.27 0.43
 AREA fern_02_v2 moved back from the road 75
 AREA cards fern_02_v2 4292 x3 size 1.1 0.35
@@ -29,9 +23,15 @@ AREA cards shrub_04 1885 x3 size 0.42 0.22
 AREA anthurium_botany_01_v0 moved back from the road 20
 AREA cards anthurium_botany_01_v0 376 x3 size 1.44 0.5
 AREA anthurium_botany_01_v1 moved back from the road 17
+AREA cards anthurium_botany_01_v1 376 x3 size 0.87 0.47
+AREA anthurium_botany_01_v2 moved back from the road 18
+AREA cards anthurium_botany_01_v2 376 x3 size 0.87 0.36
+AREA anthurium_botany_01_v3 moved back from the road 17
+AREA cards anthurium_botany_01_v3 376 x3 size 0.54 0.3
+AREA anthurium_botany_01_v4 moved back from the road 21
 ---
-Fra:1 Mem:3657.07M (Peak 4809.01M) | Time:00:03.30 | Mem:818.97M, Peak:1458.90M | Scene, ViewLayer | Updating Baking
-Fra:1 Mem:3657.07M (Peak 4809.01M) | Time:00:03.30 | Mem:818.97M, Peak:1458.90M | Scene, ViewLayer | Updating Device | Writing constant memory
-Fra:1 Mem:3657.07M (Peak 4809.01M) | Time:00:03.30 | Mem:818.97M, Peak:1458.90M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
-Fra:1 Mem:3657.07M (Peak 4809.01M) | Time:00:03.30 | Mem:818.97M, Peak:1458.90M | Scene, ViewLayer | Sample 0/16
-Fra:1 Mem:3671.11M (Peak 4809.01M) | Time:00:03.37 | Remaining:00:01.06 | Mem:832.99M, Peak:1458.90M | Scene, ViewLayer | Sample 1/16
+Fra:1 Mem:2848.03M (Peak 4810.70M) | Time:00:05.06 | Compositing | Operation 12-12
+Fra:1 Mem:2848.03M (Peak 4810.70M) | Time:00:05.06 | Compositing | Operation 13-12
+Saved: '/home/runner/area/tex/card_anthurium_botany_01_v4_a2.png'
+Time: 00:05.07 (Saving: 00:00.01)
+
