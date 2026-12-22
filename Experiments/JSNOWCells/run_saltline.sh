@@ -91,6 +91,12 @@ PROFILE=$(grep -l "$BUNDLE" ~/Library/Developer/Xcode/UserData/Provisioning\ Pro
 # looking at the picture; frame rates measured with it mean nothing.
 # (ENABLE_DEBUG_DYLIB=NO: no separate debug library; this script signs the app itself and would leave that one unsigned, and the
 # phone then refuses to start the app)
+# macOS clears temporary files that nobody has read for three days (a nightly job, about 03:15). On 23 December it took the
+# TDLib package's Info.plist out of this build folder and every build failed with "There is no Info.plist found at ...
+# TDLibFramework.xcframework". When that has happened the folder is thrown away and built afresh (Xcode fetches the packages
+# again: a few minutes and a network connection).
+XCF=$DD/SourcePackages/artifacts/tdlibframework/TDLibFramework/TDLibFramework.xcframework
+if [[ -d $DD/SourcePackages && ! -f $XCF/Info.plist ]]; then echo "the system cleared part of the build folder (temporary files unread for three days): building it afresh, packages fetched again"; rm -rf $DD; fi
 QUICK=(); [[ -f $ROOT/Reports/local/saltline-lane/FASTBUILD ]] && { QUICK=(SWIFT_OPTIMIZATION_LEVEL=-Onone ENABLE_DEBUG_DYLIB=NO); echo "quick build: Swift not optimised (frame rates from this build mean nothing)"; }
 xcodebuild -project JSNOWCells.xcodeproj -scheme JSNOWCells -configuration Release -destination 'generic/platform=iOS' -derivedDataPath $DD $QUICK \
   PRODUCT_BUNDLE_IDENTIFIER=$BUNDLE CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO IPHONEOS_DEPLOYMENT_TARGET=18.0 SWIFT_OBJC_BRIDGING_HEADER=$HERE/Sources/Bridge.h \

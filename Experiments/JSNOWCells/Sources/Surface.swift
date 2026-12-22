@@ -1450,7 +1450,7 @@ final class Upscaler {
         // speed: the edges of the picture streak toward the point the car is heading for (the middle stays sharp)
         float2 dir = uv - float2(0.5, 0.47); float amt = k.y * smoothstep(0.3, 0.72, length(dir)) * 0.022;
         if (amt > 0.0006) { float3 acc = c; for (int i = 1; i <= 4; i++) acc += t.sample(s, uv - dir * amt * float(i)).rgb; c = acc * 0.2; }
-        float3 g = (b1.sample(s, uv).rgb * 0.5 + b2.sample(s, uv).rgb * 0.65) * (1.0 + 0.35 * lens);          // (a small sensor blooms more round the bright sky)
+        float3 g = (b1.sample(s, uv).rgb * 0.5 + b2.sample(s, uv).rgb * 0.65) * (1.0 + 0.35 * lens) * mix(1.0, 0.4, day);          // (a small sensor blooms more round the bright sky; at mid-day the whole sky is bright: less of it, or the clouds wash out and a haze lies over the palms)
         c = saturate(c);                                                          // (above 1 the S-curve below folds colours over: cyan sparks)
         c = 1.0 - (1.0 - c) * (1.0 - saturate(g * 0.85));                        // screen blend: the glow never clips
         if (k.z > -1.0) {       // shafts from the low sun, through the palms and the damp air: the glow smeared along lines from the sun
@@ -1471,7 +1471,7 @@ final class Upscaler {
         c = mix(c, c * c * (3.0 - 2.0 * c), mix(0.42, 0.1, day));          // (mid-day: shade must keep its detail; the level's own curve has contrast enough)
         c *= mix(mix(float3(0.93, 0.98, 1.07), float3(1.1, 1.0, 0.84), smoothstep(0.04, 0.5, L)), float3(1.0), day);
         c = mix(float3(dot(c, float3(0.2126, 0.7152, 0.0722))), c, mix(1.06, 1.0, day));
-        float2 q = in.uv - 0.5; c *= 1.0 - dot(q, q) * (0.5 + 0.45 * lens);
+        float2 q = in.uv - 0.5; c *= 1.0 - dot(q, q) * (mix(0.5, 0.3, day) + 0.45 * lens);
         float n = fract(sin(dot(in.position.xy + k.x, float2(12.9898, 78.233))) * 43758.5453) - 0.5; c += n * ((1.6 + 2.2 * lens) / 255.0);
         return float4(c, 1.0);
     }
