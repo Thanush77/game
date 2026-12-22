@@ -817,6 +817,7 @@ final class Upscaler {
         float2 dir = in.uv - float2(0.5, 0.47); float amt = k.y * smoothstep(0.18, 0.62, length(dir)) * 0.03;
         if (amt > 0.0006) { float3 acc = c; for (int i = 1; i <= 4; i++) acc += t.sample(s, in.uv - dir * amt * float(i)).rgb; c = acc * 0.2; }
         float3 g = b1.sample(s, in.uv).rgb * 0.5 + b2.sample(s, in.uv).rgb * 0.65;
+        c = saturate(c);                                                          // (above 1 the S-curve below folds colours over: cyan sparks)
         c = 1.0 - (1.0 - c) * (1.0 - saturate(g * 0.85));                        // screen blend: the glow never clips
         // a film-like grade: a gentle S-curve, warm highlights and cool shadows (golden hour), a touch more colour
         float L = dot(c, float3(0.2126, 0.7152, 0.0722));

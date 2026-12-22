@@ -168,7 +168,7 @@ final class DriveRenderer {
             float fc = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
             float3 envc = mix(haveSky ? skyAt(sky, s, normalize(r), u.skyMap, 0.0) : u.sky.rgb, groundRad, below);
             float ac = 0.0009; float dc = ac / (3.14159 * pow(ndh * ndh * (ac - 1.0) + 1.0, 2.0));
-            c = c * (1.0 - fc) + fc * envc * 0.8 + fc * min(dc, 400.0) * u.sunIrr.rgb * ndl * shade * 0.25;
+            c = c * (1.0 - fc) + fc * envc * 0.62 + fc * min(dc, 400.0) * u.sunIrr.rgb * ndl * shade * 0.25;
         } else if (kind == 2) {   // glass: dark cabin seen through, the sky in it
             c = float3(0.012, 0.012, 0.014) * (1.0 - F.x) + max(F.x, 0.06) * env;
         }
@@ -560,14 +560,22 @@ final class DriveMode {
     var wantShot = false, shotCount = 0
     let shotTimes: [Double] = [5, 9, 14, 20, 28, 38, 50]
     /// -crawl KMH: the self-driving speed (90 by default); 0 parks the car at the start (one scene, perfected frame by frame).
-    /// Where the car starts on the route (points 5 m apart); parked, it stands 70 m in, so the road behind the camera is there too.
-    static let startIndex: Int = { if let k = LaunchArgs.all.lastIndex(of: "-start"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]) { return max(0, v) }; return crawlKmh < 0.5 ? 14 : 8 }()
+    /// Where the car starts: -start N (a route point), else -start-m METRES along the route; parked, 70 m in, so the road
+    /// behind the camera is there too (the route's points are about 1 m apart).
+    static let startIndex: Int? = { if let k = LaunchArgs.all.lastIndex(of: "-start"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]) { return max(0, v) }; return nil }()
+    static let startMetres: Float = { if let k = LaunchArgs.all.lastIndex(of: "-start-m"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { return max(0, v) }; return crawlKmh < 0.5 ? 70 : 8 }()
+    func startPoint() -> Int {
+        if let i = DriveMode.startIndex { return i }
+        var d: Float = 0
+        for k in 1..<route.points.count { d += simd_length(SIMD2(route.points[k].x - route.points[k - 1].x, route.points[k].y - route.points[k - 1].y)); if d >= DriveMode.startMetres { return k } }
+        return 0
+    }
     static let crawlKmh: Float = { if let k = LaunchArgs.all.lastIndex(of: "-crawl"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { return max(0, v) }; return 90 }()
 
     init(folder: URL, device: MTLDevice, auto: Bool) throws {
         route = try DriveRoute(url: folder.appendingPathComponent("openworld-poses.json")); renderer = try DriveRenderer(device: device, folder: folder); self.auto = auto
         birds = DriveBirds(route: route)
-        reset(at: DriveMode.startIndex)
+        reset(at: startPoint())
     }
 
     func reset(at i: Int) {
