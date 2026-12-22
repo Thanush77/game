@@ -1,12 +1,4 @@
-14:58:25
-AREA variants p_tree_small_02 1 meshes -> 1
-AREA variants p_shrub_04 1 meshes -> 1
-AREA variants p_island_tree_02 1 meshes -> 1
-AREA variants p_anthurium_botany_01 6 meshes -> 6
-AREA variants p_pachira_aquatica_01 8 meshes -> 4
-AREA variants p_island_tree_03 1 meshes -> 1
-AREA variants p_calathea_orbifolia_01 5 meshes -> 5
-AREA variants p_island_tree_01 1 meshes -> 1
+15:02:27
 AREA variants p_boulder_01 1 meshes -> 1
 AREA variants p_tree_small_02 1 meshes -> 1
 AREA variants p_grass_medium_01 17 meshes -> 17
@@ -29,9 +21,17 @@ AREA cards shrub_02 320 x3 size 4.63 2.55
 AREA cards island_tree_01 335 x3 size 6.55 5.03
 AREA cards tree_small_02 357 x3 size 5.18 4.56
 AREA cards shrub_04 641 x3 size 0.42 0.22
+AREA cards island_tree_02_lod 45 x3 size 5.63 3.41
+AREA cards anthurium_botany_01_v0 89 x3 size 1.44 0.5
+AREA cards anthurium_botany_01_v1 89 x3 size 0.87 0.47
+AREA cards anthurium_botany_01_v2 89 x3 size 0.87 0.36
+AREA cards anthurium_botany_01_v3 89 x3 size 0.54 0.3
+AREA cards anthurium_botany_01_v4 89 x3 size 0.41 0.16
+AREA pachira_aquatica_01_v0 moved back from the road 1
+AREA cards pachira_aquatica_01_v0 40 x3 size 0.93 1.3
 ---
-Fra:1 Mem:2641.09M (Peak 4850.57M) | Time:00:22.05 | Compositing | Operation 12-12
-Fra:1 Mem:2641.09M (Peak 4850.57M) | Time:00:22.05 | Compositing | Operation 13-12
-Saved: '/home/runner/area/tex/card_island_tree_02_lod_a0.png'
-Time: 00:22.16 (Saving: 00:00.11)
+Fra:1 Mem:2600.98M (Peak 4533.33M) | Time:00:06.04 | Compositing | Operation 12-12
+Fra:1 Mem:2600.98M (Peak 4533.33M) | Time:00:06.04 | Compositing | Operation 13-12
+Saved: '/home/runner/area/tex/card_pachira_aquatica_01_v1_a0.png'
+Time: 00:06.06 (Saving: 00:00.01)
 
