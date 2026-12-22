@@ -62,7 +62,7 @@ const studs = [];
 for (let i = a; i <= b; i += 12) for (const o of [0, 3.63, -3.63]) { const lx = -road.ty[i], ly = road.tx[i]; studs.push([road.x[i] + lx * o, road.y[i] + ly * o, road.z[i], Math.atan2(road.ty[i], road.tx[i])]); }
 // ---- scatter: scanned plants and rocks, the same rules as the game, denser
 let seed = 9001; const rng = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
-const items = [];
+const items = [], plants = [];
 const add = (m, x, y, s) => items.push({ m, x: +x.toFixed(2), y: +y.toFixed(2), z: +(W.ground(grids, x, y) - 0.05 * s).toFixed(3), s: +s.toFixed(3), r: +(rng() * 6.283).toFixed(3) });
 for (let i = a; i <= b; i++) for (const side of [1, -1]) {
   const lx = -road.ty[i] * side, ly = road.tx[i] * side;
@@ -81,13 +81,21 @@ for (let i = a; i <= b; i++) for (const side of [1, -1]) {
   // the jungle wall on the hillside: from just behind the rail up the slope, in layers (as in the target frame):
   // big-leaved plants and ferns at the rail, shrubs and young trees behind them, tall trees above, rock breaking through
   if (inland) {
-    if (rng() < 0.26) { const [x, y] = at(6.6 + rng() ** 1.5 * 8); add('calathea_orbifolia_01', x, y, 2.2 + rng() * 1.8); }
-    if (rng() < 0.2) { const [x, y] = at(6.6 + rng() ** 1.5 * 9); add('anthurium_botany_01', x, y, 2.0 + rng() * 1.6); }
+    if (rng() < 0.14) { const [x, y] = at(6.6 + rng() ** 1.5 * 8); add('calathea_orbifolia_01', x, y, 2.2 + rng() * 1.8); }
+    if (rng() < 0.1) { const [x, y] = at(6.6 + rng() ** 1.5 * 9); add('anthurium_botany_01', x, y, 2.0 + rng() * 1.6); }
+    // real geometry (parts/p36_plants.py): banana plants standing over the rail, clumps of taro at its foot
+    if (rng() < 0.13) { const [x, y] = at(7.8 + rng() ** 1.3 * 11); plants.push({ k: 'banana', x: +x.toFixed(2), y: +y.toFixed(2), z: +W.ground(grids, x, y).toFixed(3), s: +(0.8 + rng() * 0.5).toFixed(2), r: +(rng() * 6.283).toFixed(3) }); }
+    if (rng() < 0.3) { const [x, y] = at(6.9 + rng() ** 1.6 * 7); plants.push({ k: 'taro', x: +x.toFixed(2), y: +y.toFixed(2), z: +W.ground(grids, x, y).toFixed(3), s: +(0.8 + rng() * 0.6).toFixed(2), r: +(rng() * 6.283).toFixed(3) }); }
     if (rng() < 0.3) { const [x, y] = at(6.5 + rng() ** 1.4 * 12); add('fern_02', x, y, 1.5 + rng() * 1.6); }
     if (rng() < 0.22) { const [x, y] = at(7.5 + rng() * 14); add('shrub_02', x, y, 0.8 + rng() * 0.9); }
     if (rng() < 0.12) { const [x, y] = at(9 + rng() * 22); add('pachira_aquatica_01', x, y, 1.6 + rng() * 1.6); }
     for (let k = 0; k < 2; k++) if (rng() < 0.3) { const [x, y] = at(9.5 + rng() ** 1.2 * 36); const t = TREES[Math.floor(rng() * 5)]; add(t, x, y, treeScale(t)); }
     if (rng() < 0.05) { const [x, y] = at(13 + rng() * 34); add(rng() < 0.5 ? 'rock_face_01' : 'rock_face_02', x, y, 1.6 + rng() * 2.6); }
+  }
+  // a few of them on the sea side too, where there is ground for them
+  if (!inland && dcS > 9) {
+    if (rng() < 0.03) { const [x, y] = at(7.8 + rng() * 6); if (W.coastDist(x, y) > 5) plants.push({ k: 'banana', x: +x.toFixed(2), y: +y.toFixed(2), z: +W.ground(grids, x, y).toFixed(3), s: +(0.7 + rng() * 0.4).toFixed(2), r: +(rng() * 6.283).toFixed(3) }); }
+    if (rng() < 0.07) { const [x, y] = at(6.9 + rng() * 5); if (W.coastDist(x, y) > 4) plants.push({ k: 'taro', x: +x.toFixed(2), y: +y.toFixed(2), z: +W.ground(grids, x, y).toFixed(3), s: +(0.7 + rng() * 0.5).toFixed(2), r: +(rng() * 6.283).toFixed(3) }); }
   }
   // rocks along the waterline: the sea breaks on them
   if (rng() < 0.03) { for (let o = 6; o < 120; o += 2) { const [x, y] = at(o); const dc = W.coastDist(x, y); if (dc < 2 && dc > -6) { add('coast_line_01', x, y, 0.7 + rng() * 0.6); break; } } }
@@ -123,7 +131,7 @@ for (let i = AREA ? a : ci - 4; i < (AREA ? b : Math.min(b, ci + 160)); i++) for
     add(rng() < 0.85 ? 'grass_medium_02' : (rng() < 0.5 ? 'grass_medium_01' : 'fern_02'), x, y, 1.0 + rng() * 1.5);
   }
 }
-fs.writeFileSync(path.join(out, 'section.json'), JSON.stringify({ S0, S1, box: [x0, y0, x1, y1], grid: [nx, ny], posts, studs, items, palms, cam, car,
+fs.writeFileSync(path.join(out, 'section.json'), JSON.stringify({ S0, S1, box: [x0, y0, x1, y1], grid: [nx, ny], posts, studs, items, plants, palms, cam, car,
   sun: { elev: 5.0, azim: 338 },        // just above the far hills, as in the target frame (3 put it behind them)
   // the drive line for the engine: right-hand lane, every 5 m, eye 1.2 m up, heading in radians (map axes)
   route: (() => { const r = []; for (let i = a; i <= b; i += 5) { const p = at(i, 1.2); r.push([+p[0].toFixed(2), +p[1].toFixed(2), +p[2].toFixed(2), +Math.atan2(road.ty[i], road.tx[i]).toFixed(4)]); } return r; })() }));

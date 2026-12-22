@@ -422,6 +422,25 @@ if os.environ.get('AREA') == '1':
         import traceback; traceback.print_exc()
     _tick('palms, sea')
 
+    # ---------------------------------------------------------------- 5a. the modelled plants (p36_plants.py): one copy of a plant's mesh for each place
+    try:
+        pcol = bpy.data.collections.get('plants3d'); n_ = 0
+        if pcol and S.get('plants'):
+            kinds_ = {}
+            for o_ in pcol.objects: kinds_.setdefault(o_.name.rsplit('_', 1)[0], []).append(o_)
+            for k_, p in enumerate(S['plants']):
+                vs_ = kinds_.get(p['k'])
+                if not vs_: continue
+                lat_, lx_, ly_ = road_side(p['x'], p['y']); need_ = 7.4 if p['k'] == 'banana' else 6.6        # leaves may lean over the rail, never over the lane
+                x_, y_ = p['x'], p['y']
+                if abs(lat_) < need_: sh_ = (need_ - abs(lat_)) * (1.0 if lat_ >= 0 else -1.0); x_ += lx_ * sh_; y_ += ly_ * sh_
+                src = vs_[k_ % len(vs_)]; o = src.copy(); o.name = 'plant3d_%d' % k_
+                o.matrix_world = Matrix.Translation((x_, y_, ground_at(x_, y_, p['z']) - 0.03)) @ Matrix.Rotation(p['r'], 4, 'Z') @ Matrix.Scale(p['s'], 4)
+                scn.collection.objects.link(o); n_ += 1
+        print('AREA modelled plants', n_, flush=True)
+    except Exception:
+        import traceback; traceback.print_exc()
+
     # ---------------------------------------------------------------- 5b. streetlights: a galvanised pole every 40 m on the sea side, the lamp lit (dusk)
     try:
         if not S.get('streetlights'): raise KeyError('off: the target frame has none')

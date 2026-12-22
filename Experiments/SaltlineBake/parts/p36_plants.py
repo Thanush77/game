@@ -27,6 +27,8 @@ def _leaf_pictures():
             cut = (d < wd * (a / np.maximum(half, 1e-3)) * 1.6 + 0.0012) & (a > half * (1 - depth)) & (np.sign(U) == side)
             alpha[cut] = 0
         px[:, k * 256:(k + 1) * 256, :3] = col; px[:, k * 256:(k + 1) * 256, 3] = alpha
+    foot = int(H * 0.05); sv = 0.9 + 0.2 * np.sin(np.arange(W) * 0.9)[None, :, None]
+    px[:foot, :, :3] = np.array([0.3, 0.34, 0.15], np.float32) * sv; px[:foot, :, 3] = 1          # the stem's colour (leaves start above it, at v 0.07)
     out['banana'] = px
     # ---- taro (elephant ear): a heart, its veins fanning from where the stalk joins, a third of the way down from the notch
     H, W = 512, 512; px = np.zeros((H, W, 4), np.float32)
@@ -41,6 +43,7 @@ def _leaf_pictures():
     col = np.stack([g * 0.4 + 0.01, g, g * 0.28 + 0.02], -1)
     col = col * (1 - vn[..., None]) + np.array([0.5, 0.62, 0.36], np.float32) * vn[..., None]
     px[..., :3] = col; px[..., 3] = ((a < half) & ~notch).astype(np.float32)
+    foot = int(H * 0.05); px[:foot, :, :3] = np.array([0.24, 0.3, 0.13], np.float32); px[:foot, :, 3] = 1
     out['taro'] = px
     mats = {}
     for name, p in out.items():
@@ -53,13 +56,10 @@ def _leaf_pictures():
         try: m.blend_method = 'CLIP'; m.alpha_threshold = 0.5
         except Exception: pass
         mats[name] = m
-    st = bpy.data.materials.new('plant_stem'); st.use_nodes = True; sb = st.node_tree.nodes['Principled BSDF']
-    sb.inputs['Base Color'].default_value = (0.2, 0.24, 0.07, 1); sb.inputs['Roughness'].default_value = 0.55
-    mats['stem'] = st
     return mats
 
 
-def _blade(bm, uvl, base, heading, rise, length, width, droop, fold, twist, u0, du, mat, segs=12, v0=0.0):
+def _blade(bm, uvl, base, heading, rise, length, width, droop, fold, twist, u0, du, mat, segs=12, v0=0.07):
     """One leaf: a strip from `base`, leaving at `rise` above the horizon toward `heading`, bending down by `droop` along
     its length, folded up by `fold` each side of the midrib, turning by `twist` to its tip. Its picture's u runs across
     (u0 to u0 + du), v along (v0 to 1)."""
@@ -93,7 +93,7 @@ def _tube(bm, uvl, pts, r0, r1, sides, mat):
         if prev:
             for k in range(sides):
                 fc = bm.faces.new((prev[k], prev[(k + 1) % sides], ring[(k + 1) % sides], ring[k])); fc.material_index = mat; fc.smooth = True
-                for lp in fc.loops: lp[uvl].uv = (0.5, 0.5)
+                for lp in fc.loops: lp[uvl].uv = (0.25, 0.02)             # the strip of stem colour at the picture's foot
         prev = ring
 
 
@@ -101,7 +101,7 @@ def _plant_object(name, build, mats, leaf):
     import bmesh
     bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap'); build(bm, uvl)
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
-    me.materials.append(mats['stem']); me.materials.append(mats[leaf])
+    me.materials.append(mats[leaf])
     return bpy.data.objects.new(name, me)
 
 
@@ -122,7 +122,7 @@ def plants3d_collection():
                 rise = math.radians(80 - 52 * age + rnd.uniform(-7, 7)); droop = math.radians(30 + 105 * age + rnd.uniform(-12, 12))
                 length = height * rnd.uniform(0.72, 0.98) * (1.0 - 0.15 * (age > 0.85)); width = length * rnd.uniform(0.21, 0.27)
                 _blade(bm, uvl, top - Vector((0, 0, 0.3 * age * height * 0.3)), heading, rise, length, width, droop, math.radians(rnd.uniform(12, 24)), rnd.uniform(-0.6, 0.6),
-                       0.5 if age > 0.5 else 0.0, 0.5, 1)
+                       0.5 if age > 0.5 else 0.0, 0.5, 0)
         return build
 
     def taro(size, n, seed):
@@ -132,17 +132,17 @@ def plants3d_collection():
                 heading = k * 2.39996 + rnd.uniform(-0.4, 0.4); out = rnd.uniform(0.25, 0.75); h = size * rnd.uniform(0.75, 1.35)
                 # the stalk: up and outward in a curve
                 pts = [Vector((math.cos(heading), math.sin(heading), 0)) * (0.05 + out * h * (j / 5) ** 1.7) + Vector((0, 0, h * (1 - (1 - j / 5) ** 1.6))) for j in range(6)]
-                _tube(bm, uvl, pts, 0.022 * size + 0.006, 0.01, 5, 0)
-                ln = size * rnd.uniform(0.55, 0.95); tip = pts[-1]; d = Vector((math.cos(heading), math.sin(heading), 0))
+                _tube(bm, uvl, pts, 0.022 * size + 0.006, 0.01, 3, 0)
+                ln = size * rnd.uniform(0.7, 1.05); tip = pts[-1]; d = Vector((math.cos(heading), math.sin(heading), 0))
                 # the blade hangs from the stalk's end, joined a quarter of the way along
-                rise = math.radians(rnd.uniform(-5, 30))
+                rise = math.radians(rnd.uniform(-30, 10))                 # an elephant ear hangs from its stalk, its face turned outward
                 start = tip - Vector((math.cos(rise) * d.x, math.cos(rise) * d.y, math.sin(rise))) * (ln * 0.27)
-                _blade(bm, uvl, start, heading, rise, ln, ln * rnd.uniform(0.68, 0.8), math.radians(rnd.uniform(45, 85)), math.radians(rnd.uniform(6, 14)), rnd.uniform(-0.25, 0.25), 0.0, 1.0, 1, segs=6)
+                _blade(bm, uvl, start, heading, rise, ln, ln * rnd.uniform(0.74, 0.86), math.radians(rnd.uniform(15, 45)), math.radians(rnd.uniform(5, 12)), rnd.uniform(-0.25, 0.25), 0.0, 1.0, 0, segs=6)
         return build
 
-    for i, (hh, n) in enumerate(((3.4, 9), (2.6, 8), (4.2, 10), (1.7, 6))):
+    for i, (hh, n) in enumerate(((3.2, 12), (2.5, 11), (3.9, 13), (1.7, 8))):
         col.objects.link(_plant_object('banana_%d' % i, banana(hh, n, 40 + i), mats, 'banana'))
-    for i, (sz, n) in enumerate(((1.0, 8), (1.3, 10), (0.75, 7))):
+    for i, (sz, n) in enumerate(((1.25, 11), (1.6, 13), (0.95, 9))):
         col.objects.link(_plant_object('taro_%d' % i, taro(sz, n, 70 + i), mats, 'taro'))
     return col
 
