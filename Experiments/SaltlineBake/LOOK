@@ -1,2 +1,3 @@
-5400 5700 6000 6300 128
-# look 8: the car in daylight (solid black under a deep clear coat, satin carbon, lamps on but not glowing)
+5500 5500 6100 6100 96
+TURNS=70 -70 180 -35
+# look 9: the camera swung round (left to the sea, right into the jungle, behind, half right); banana and taro in a real leaf green

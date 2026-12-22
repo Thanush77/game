@@ -20,7 +20,7 @@ import compact_light as CL
 ap = argparse.ArgumentParser(); ap.add_argument('sha'); ap.add_argument('--views', default='0.08,0.35,0.62,0.9'); ap.add_argument('--width', type=int, default=1434)
 ap.add_argument('--height', type=int, default=660); ap.add_argument('--out', default='.'); ap.add_argument('--cache', default='/tmp/phoneview-cache')
 ap.add_argument('--reach', type=float, default=260.0); ap.add_argument('--fov', type=float, default=58.0); ap.add_argument('--ss', type=int, default=2)
-ap.add_argument('--repo', default='Thanush77/game'); ap.add_argument('--back', type=float, default=5.9); ap.add_argument('--up', type=float, default=1.75)
+ap.add_argument('--repo', default='Thanush77/game'); ap.add_argument('--turn', type=float, default=0.0, help='degrees to look left of the road'); ap.add_argument('--back', type=float, default=5.9); ap.add_argument('--up', type=float, default=1.75)
 a = ap.parse_args()
 cache = Path(a.cache) / a.sha[:12]; (cache / 'regions').mkdir(parents=True, exist_ok=True); (cache / 'viewer').mkdir(exist_ok=True); out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
 so = Path('/tmp/phoneview-raster.so')
@@ -41,7 +41,7 @@ def fetch(rel):
     os.replace(str(f) + '.tmp', f); return f
 
 raw = fetch('base.jsnw').read_bytes(); n = struct.unpack('<I', raw[8:12])[0]; sf = json.loads(raw[12:12 + n])['surface']; del raw
-sun = np.array(sf['sunTravels'], np.float32); sirr = np.array(sf['sunIrradiance'], np.float32); expo = float(sf['exposure']); coded = sf.get('sunCode') == 'distance'
+skyrad = np.array(sf.get('sky', [0.3, 0.35, 0.5]), np.float32); sun = np.array(sf['sunTravels'], np.float32); sirr = np.array(sf['sunIrradiance'], np.float32); expo = float(sf['exposure']); coded = sf.get('sunCode') == 'distance'
 poses = json.loads(fetch('openworld-poses.json').read_text()); path = poses.get('path') or poses['poses']
 sj = json.loads(fetch('sky.json').read_text()); sky = np.asarray(Image.open(fetch('sky.jpg')).convert('RGB')); SH, SW = sky.shape[:2]
 su = sj['sunPixel'][0]; saz = math.radians(sj['sunAzimuthDeg']); band = sj.get('band'); lift = bool(sj.get('day')) and not sj.get('exposed')
@@ -75,7 +75,7 @@ for vi, frac in enumerate(float(x) for x in a.views.split(',')):
     # the game's chase camera: behind the car and above the road (the pose's own height is the driver's eye; the road is below it)
     road_z = p['origin'][2] / IN - float(poses.get('eyeHeight', 1.2 * IN)) / IN if poses.get('eyeHeight', 0) > 3 else p['origin'][2] / IN - 1.2
     eye = np.array([p['origin'][0] / IN, p['origin'][1] / IN, road_z + a.up]) - f * a.back
-    fw = f + np.array([0, 0, -0.10]); fw /= np.linalg.norm(fw); rt = np.cross(fw, [0, 0, 1.0]); rt /= np.linalg.norm(rt); up = np.cross(rt, fw)
+    yt = yaw + math.radians(a.turn); fw = np.array([math.cos(yt), math.sin(yt), 0.0]) + np.array([0, 0, -0.10 if a.turn == 0 else 0.12]); fw /= np.linalg.norm(fw); rt = np.cross(fw, [0, 0, 1.0]); rt /= np.linalg.norm(rt); up = np.cross(rt, fw)
     R = np.stack([rt, up, fw]).astype(np.float32)
     zb = np.full(W * H, 1e30, np.float32); om = np.full(W * H, -1, np.int32); ot = np.full(W * H, -1, np.int32); oa = np.zeros((W * H, 7), np.float32)
     tiles = {}
@@ -106,8 +106,17 @@ for vi, frac in enumerate(float(x) for x in a.views.split(',')):
         for mi in np.unique(om[ix]):
             q = om[ix] == mi; pc = picture(int(mi)); s = bil(pc[..., :3].astype(np.float32) / 255, oa[ix[q], 0], oa[ix[q], 1], True)
             alb[q] = np.where(s <= 0.04045, s / 12.92, ((s + 0.055) / 1.055) ** 2.4)
-        cosl = np.maximum(nn[ix] @ (-sun), 0)[:, None]
-        col[ix] = tone(alb / np.pi * (Lt[:, :3] + sirr * cosl * reach(Lt[:, 3])[:, None]) * expo)
+        cosl = np.maximum(nn[ix] @ (-sun), 0)[:, None]; ind = Lt[:, :3].copy(); sunf = np.ones((len(ix), 1), np.float32)
+        # leaves, as the phone's surface shader treats them: a floor of sky light in deep shade, lit from either side, their own green
+        leaf = np.array([sf['materials'][int(mi)].get('kind') == 'foliage' for mi in om[ix]])
+        if leaf.any():
+            ind[leaf] = np.maximum(ind[leaf] * 1.35, skyrad * 0.2); cosl[leaf] = 0.3 + 0.7 * np.abs(nn[ix][leaf] @ (-sun))[:, None]; sunf[leaf] = 0.6
+            g = (alb[leaf] @ np.array([0.3, 0.59, 0.11], np.float32))[:, None]; alb[leaf] = np.maximum(g + (alb[leaf] - g) * 1.15, 0) * 0.85
+        lin = alb / np.pi * (ind + sirr * cosl * sunf * reach(Lt[:, 3])[:, None])
+        if leaf.any():
+            vs = np.clip(-(dirs[ix][leaf] @ (-sun)) * -1.0, 0, 1)            # looking toward the sun
+            lin[leaf] = lin[leaf] * (1 - 0.25 * np.clip(vs * 1.15, 0, 1)[:, None] ** 2) + alb[leaf] ** 2 * sirr * reach(Lt[leaf, 3])[:, None] * (vs[:, None] ** 5) * 0.22
+        col[ix] = tone(lin * expo)
     az = np.arctan2(dirs[:, 1], dirs[:, 0]); el = np.arcsin(np.clip(dirs[:, 2], -1, 1))
     uu = (su - (((az - saz + np.pi) % (2 * np.pi)) - np.pi) / (2 * np.pi) * SW) % SW
     vv = np.clip((math.radians(band[1]) - el) / math.radians(band[1] - band[0]) * SH, 0, SH - 1) if band else np.clip(SH / 2 - el / np.pi * SH, 0, SH - 1)

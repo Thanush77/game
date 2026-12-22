@@ -822,7 +822,7 @@ if os.environ.get('AREA') == '1' or LOOK_SCENE:
         if tops:
             me = bpy.data.meshes.new('power_poles'); bm.to_mesh(me); me.materials.append(wood); me.materials.append(can); me.materials.append(ins)
             ob = bpy.data.objects.new('power_poles', me); scn.collection.objects.link(ob)
-            sj = _json.load(open(os.path.join(AO, 'sky.json'))); sj['poles'] = tops; _json.dump(sj, open(os.path.join(AO, 'sky.json'), 'w'), indent=1)
+            sj = _json.load(open(os.path.join(AO, 'sky.json'))) if os.path.exists(os.path.join(AO, 'sky.json')) else {}; sj['poles'] = tops; _json.dump(sj, open(os.path.join(AO, 'sky.json'), 'w'), indent=1)
         bm.free(); print('AREA power-line poles', len(tops), flush=True)
     except Exception:
         import traceback; traceback.print_exc()

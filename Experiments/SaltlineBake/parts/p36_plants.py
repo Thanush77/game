@@ -16,7 +16,7 @@ def _leaf_pictures():
     mid = np.exp(-(U / 0.04) ** 2)
     for k in range(3):
         g = 0.33 + 0.07 * vein + 0.05 * broad - 0.05 * k
-        col = np.stack([g * 0.46 + 0.02, g, g * 0.2 + 0.015], -1)
+        col = np.stack([g * 0.5 + 0.02, g * 0.8, g * 0.17 + 0.012], -1)          # a banana leaf's green: deep and a little yellow, not signal green
         col = col * (1 - mid[..., None]) + np.array([0.58, 0.66, 0.3], np.float32) * mid[..., None]
         dry = (0.25 + 0.45 * k) * rim
         col = col * (1 - dry[..., None]) + np.array([0.5, 0.4, 0.14], np.float32) * dry[..., None]
@@ -46,7 +46,7 @@ def _leaf_pictures():
     midv = np.exp(-(U / 0.03) ** 2) * (V > 0.2)
     vn = np.clip(ray * 0.8 + midv, 0, 1)
     g = 0.3 + 0.06 * np.sin(V * 7 + a * 5) - 0.05 * r
-    col = np.stack([g * 0.4 + 0.01, g, g * 0.28 + 0.02], -1)
+    col = np.stack([g * 0.42 + 0.01, g * 0.78, g * 0.2 + 0.015], -1)          # taro: darker and bluer than banana, still a real leaf's green
     col = col * (1 - vn[..., None]) + np.array([0.5, 0.62, 0.36], np.float32) * vn[..., None]
     px[..., :3] = col; px[..., 3] = ((a < half) & ~notch).astype(np.float32)
     foot = int(H * 0.05); px[:foot, :, :3] = np.array([0.24, 0.3, 0.13], np.float32); px[:foot, :, 3] = 1

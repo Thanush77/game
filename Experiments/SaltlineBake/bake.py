@@ -72,6 +72,11 @@ for _pf in sorted(f for f in os.listdir(PARTS) if f.endswith('.py')):
 cam = bpy.data.cameras.new('cam'); cam.lens = 24; cam.clip_start = 0.05; cam.clip_end = 80000.0;   # far clip was 1 km: it cut off the sun, clouds, mountains, town and open sea
 co = bpy.data.objects.new('cam', cam); scn.collection.objects.link(co); scn.camera = co
 co.location = Vector(S['cam']['pos']); co.rotation_euler = (Vector(S['cam']['look']) - co.location).to_track_quat('-Z', 'Y').to_euler()
+if LOOK and float(os.environ.get('LOOK_TURN', '0') or 0) != 0:
+    # the player can swing the camera all the way round the car: frames to the side and behind show what the chase view hides
+    from mathutils import Matrix as _Mx
+    _d = Vector(S['cam']['look']) - co.location; _d.z = -0.04 * _d.length; _d = _Mx.Rotation(math.radians(float(os.environ['LOOK_TURN'])), 3, 'Z') @ _d
+    co.rotation_euler = _d.to_track_quat('-Z', 'Y').to_euler()
 scn.render.resolution_x, scn.render.resolution_y = (1920, 1080) if HERO else (1280, 720)
 if LOOK: scn.render.resolution_x, scn.render.resolution_y = int(os.environ.get('LOOK_W', '1434')), int(os.environ.get('LOOK_H', '660'))
 scn.render.image_settings.file_format = 'JPEG'; scn.render.image_settings.quality = 92
