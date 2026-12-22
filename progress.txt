@@ -1,4 +1,4 @@
-14:22:10
+14:26:12
 PART p10_ground.py
 PART p15_ocean.py
 PART p20_road.py
@@ -15,8 +15,8 @@ PART p55_far.py
 PART p60_grade.py
 PART p90_area.py
 ---
-Fra:1 Mem:2898.99M (Peak 3592.38M) | Time:02:15.03 | Remaining:02:53.87 | Mem:1302.54M, Peak:1483.95M | Scene, ViewLayer | Rendered 1/4 Tiles, Sample 17/24
-Fra:1 Mem:2898.99M (Peak 3592.38M) | Time:02:39.22 | Remaining:02:33.80 | Mem:1302.54M, Peak:1483.95M | Scene, ViewLayer | Rendered 1/4 Tiles, Sample 24/24
-Fra:1 Mem:2898.99M (Peak 3592.38M) | Time:02:39.22 | Remaining:02:33.80 | Mem:1302.54M, Peak:1483.95M | Scene, ViewLayer | Rendered 2/4 Tiles, Sample 24/24
-Fra:1 Mem:2898.99M (Peak 3592.38M) | Time:02:43.26 | Remaining:02:31.40 | Mem:1302.54M, Peak:1483.95M | Scene, ViewLayer | Rendered 2/4 Tiles, Sample 1/24
-Fra:1 Mem:2898.99M (Peak 3592.38M) | Time:03:16.00 | Remaining:02:10.40 | Mem:1302.54M, Peak:1483.95M | Scene, ViewLayer | Rendered 2/4 Tiles, Sample 9/24
+Fra:1 Mem:2898.36M (Peak 3592.38M) | Time:05:55.19 | Mem:1301.92M, Peak:1483.95M | Scene, ViewLayer | Rendered 3/4 Tiles, Sample 24/24
+Fra:1 Mem:2898.36M (Peak 3592.38M) | Time:05:55.19 | Mem:1301.92M, Peak:1483.95M | Scene, ViewLayer | Rendered 3/4 Tiles, Sample 0/24
+Fra:1 Mem:2898.36M (Peak 3592.38M) | Time:05:55.19 | Mem:1301.92M, Peak:1483.95M | Scene, ViewLayer | Finished
+Fra:1 Mem:2114.63M (Peak 3592.38M) | Time:05:55.19 | Mem:512.29M, Peak:1483.95M | Scene | Reading full buffer from disk
+Fra:1 Mem:3394.63M (Peak 3592.38M) | Time:05:57.53 | Mem:512.29M, Peak:1483.95M | Scene | ViewLayer | Denoising
