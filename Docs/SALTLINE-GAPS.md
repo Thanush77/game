@@ -140,3 +140,14 @@ not held. The game no longer dies at 20 seconds (memory governor).
 In progress at 13:00: level build 16 exporting; three parallel lanes (car and physics; scanned normal and roughness detail on
 surfaces; engine speed and memory); a ray-traced road reflection test (`-rt`, class `RoadRays`) on the phone to measure
 rather than assume its cost.
+
+## Resume here (written 22 December, 14:25 IST)
+
+Running unattended in GitHub Actions:
+- Export, level 17: run 51006614482. Its bake chain: run 51014945844, publishes `saltline-stream-51014945844`.
+- Export, level 18: run 51013547704 (progress on `saltline-progress-51013547704`). Its bake chain: run 51015001698, publishes `saltline-stream-51015001698`.
+- Level 16's export (50999204656) was cancelled after 78 minutes; the cause of the slowness is not known.
+
+Next: check those four runs; put the newest published level on the phone (its commit id into `Reports/local/saltline-lane/STREAM_SHA`, then `auto`).
+Read the lane run `saltline-phone/20261222-141709`: first look at the raised tail (rear tyres should now show).
+Then compare with the target: road mirror too pale, pale trunk cards, far-shore dots, car paint.
