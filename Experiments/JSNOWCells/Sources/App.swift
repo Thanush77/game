@@ -1295,6 +1295,8 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         // SALTLINE: the car's surroundings for its reflections, one face of a small cube each frame, before the frame's own pass
         if let d = drive, let sf = renderer.surface, RenderSamples.count == 1, !d.waiting, !LaunchArgs.all.contains("-no-mirror-cube") {
             let c = SIMD3<Float>(d.car.pos.x, d.car.pos.y, d.car.z + 0.9) * inchesPerMetre
+            sf.cubeCentre = c
+            if sf.roadRays == nil, LaunchArgs.all.contains("-rt") { sf.roadRays = RoadRays(device: device) }      // ray-traced mirror rays on the wet road
             // one side every other frame once the cube is whole (the surroundings change slowly; a tenth of a second for all six)
             if !d.renderer.envReady || frame % 2 == 0 { d.renderer.encodeEnvironment(cb, surface: sf, centre: c, format: view.colorPixelFormat, atmo: renderer.atmo, tintMul: renderer.tintMul, tintAdd: renderer.tintAdd) }
             sf.surroundCube = LaunchArgs.all.contains("-no-road-cube") ? nil : d.renderer.surroundings      // the wet road mirrors the same picture
@@ -1390,7 +1392,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                     let st: [String: Any] = ["t": now - d.lapStart, "framesPerSecond": fin(fps), "gpuMs": fin(ms), "gpuBusyPercent": fin(ms * fps / 10), "drawable": [lastSize.0, lastSize.1], "screen": [Int(native.width), Int(native.height)],
                                              "heat": ProcessInfo.processInfo.thermalState.rawValue, "speedKmh": fin(Double(d.car.speedKmh)), "routeIndex": d.routeIndex, "routePoints": d.route.points.count,
                                              "tilesLoaded": sf?.loadedTileCount ?? 0, "tilesDrawn": sf?.lastTiles ?? 0, "trianglesDrawn": sf?.lastTriangles ?? 0, "carTriangles": d.renderer.carTriangles,
-                                             "backdrop": d.renderer.sky != nil, "car": d.renderer.hasCar, "metalfx": upscaler?.active ?? false, "assetErrors": sf?.assetLoadErrors ?? 0, "memoryMB": appMemoryMB(), "auto": d.auto,
+                                             "backdrop": d.renderer.sky != nil, "car": d.renderer.hasCar, "metalfx": upscaler?.active ?? false, "rayTracing": sf?.raysTraced ?? false, "rayTiles": sf?.roadRays?.tileCount ?? 0, "rayTriangles": sf?.roadRays?.triangleCount ?? 0, "assetErrors": sf?.assetLoadErrors ?? 0, "memoryMB": appMemoryMB(), "auto": d.auto,
                                              "battery": UIDevice.current.batteryLevel, "lowPower": ProcessInfo.processInfo.isLowPowerModeEnabled, "gpuMsByPart": probes,
                                              "memoryRoomMB": MemoryGauge.read().roomMB.rounded(), "memoryTight": Double(sf?.memoryTight ?? 0), "levelCopies": GPUProbe.copies, "laps": d.laps, "gpuMsLaps": lapMeans, "gear": d.car.gear, "rpm": fin(Double(d.car.rpm)), "mirrorCube": d.renderer.envReady]
                     if JSONSerialization.isValidJSONObject(st), let data = try? JSONSerialization.data(withJSONObject: st, options: [.prettyPrinted, .sortedKeys]) { try? data.write(to: documents.appendingPathComponent("drive-status.json")) }

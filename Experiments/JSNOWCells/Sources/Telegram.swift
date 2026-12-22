@@ -927,7 +927,7 @@ struct HallowHome: View {
                     let me: String = CommandLine.arguments.first ?? "app"
                     if driving {
                         var a: [String] = [me, "-drive", "-pack", game + "-streamed", "-only", "-telegram", "-cache-mb", String(Int(cacheMB))]
-                        for flag in ["-autodrive", "-no-mirror-cube", "-metalfx", "-no-post", "-split", "-loud", "-silent", "-no-road-cube", "-no-traffic", "-debug-hud", "-no-aa"] where given.contains(flag) { a.append(flag) }
+                        for flag in ["-autodrive", "-no-mirror-cube", "-metalfx", "-no-post", "-split", "-loud", "-silent", "-no-road-cube", "-no-traffic", "-debug-hud", "-no-aa", "-rt"] where given.contains(flag) { a.append(flag) }
                         for flag in ["-crawl", "-start", "-start-m", "-copies", "-cam", "-stone-reach", "-plant-reach", "-reach", "-msaa", "-screen-scale", "-render-scale"] {
                             if let i = given.lastIndex(of: flag), i + 1 < given.count { a += [flag, given[i + 1]] }
                         }

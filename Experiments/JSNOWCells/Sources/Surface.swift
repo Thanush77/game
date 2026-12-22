@@ -26,18 +26,20 @@ struct SurfaceUniforms {
     var tintMul: SIMD4<Float>
     var tintAdd: SIMD4<Float>
     var skyMap: SIMD4<Float> = .zero  // the backdrop's sun column (0-1), the sun's azimuth (rad), 1 when a backdrop is bound (SALTLINE)
+    var cubeAt: SIMD4<Float> = .zero  // where the surroundings picture was taken from (inches); w: 1 when the road's mirror rays are traced
 }
 struct SurfaceMaterialUniforms { var kind: Int32; var masked: Int32; var glow: Int32; var sunRed: Int32 = 0; var tint: Int32 = 0; var card: Int32 = 0, pad1: Int32 = 0, pad2: Int32 = 0 }   // sunRed: split light, the sun term is .r of its own texture
 
 let surfaceShaderSource = """
 #include <metal_stdlib>
 using namespace metal;
-struct SU { float4x4 vp; float4 eyeTime; float4 sun; float4 sunIrr; float4 skyMul; float4 fog; float4 weather; float4 skyColour; float4 tintMul; float4 tintAdd; float4 skyMap; };
+struct SU { float4x4 vp; float4 eyeTime; float4 sun; float4 sunIrr; float4 skyMul; float4 fog; float4 weather; float4 skyColour; float4 tintMul; float4 tintAdd; float4 skyMap; float4 cubeAt; };
 struct SM { int kind; int masked; int glow; int sunRed; int tint; int card; int pad1; int pad2; };   // card: a plant drawn on flat cards; glow 2: a road sign's reflective face   // tint 1: palm leaves (their colour was a Blender node graph, so they arrived white)
 // Two pipelines from one shader: without the cut-out test, solid surfaces keep the GPU's hidden-surface removal (an Apple GPU then
 // shades each pixel once); cut-out leaves (masked) are drawn after all of them with the test.
 constant bool MASKED_PASS [[function_constant(0)]];
 constant bool A2C [[function_constant(1)]];          // multisampled: leaf edges by coverage (smooth), not a hard cut
+constant bool RT_ON [[function_constant(2)]];        // the wet road's mirror rays are traced against the level's own triangles (launch flag -rt)
 struct SIn { float3 pos [[attribute(0)]]; float3 nrm [[attribute(1)]]; float2 uv [[attribute(2)]]; float2 luv [[attribute(3)]]; };
 struct SV { float4 position [[position]]; float3 world; float3 nrm; float2 uv; float2 luv; };
 vertex SV s_vert(SIn in [[stage_in]], constant SU &u [[buffer(1)]], constant SM &m [[buffer(2)]]) {
@@ -59,7 +61,8 @@ static float s_noise(float2 p) {
     return mix(mix(s_hash(i), s_hash(i + float2(1, 0)), w.x), mix(s_hash(i + float2(0, 1)), s_hash(i + float2(1, 1)), w.x), w.y);
 }
 fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant SM &m [[buffer(2)]],
-                      texture2d<half> albedo [[texture(0)]], texture2d<half> light [[texture(1)]], texture2d<half> sunTex [[texture(2)]], texture2d<half> skyTex [[texture(3)]], texturecube<half> surround [[texture(4)]], sampler tex [[sampler(0)]], sampler lin [[sampler(1)]]) {
+                      texture2d<half> albedo [[texture(0)]], texture2d<half> light [[texture(1)]], texture2d<half> sunTex [[texture(2)]], texture2d<half> skyTex [[texture(3)]], texturecube<half> surround [[texture(4)]], sampler tex [[sampler(0)]], sampler lin [[sampler(1)]],
+                      raytracing::instance_acceleration_structure accel [[buffer(5), function_constant(RT_ON)]]) {
     float3 wdx = dfdx(in.world), wdy = dfdy(in.world); float2 udx = dfdx(in.uv), udy = dfdy(in.uv);    // (taken before the cut-out test)
     half4 a = albedo.sample(tex, in.uv);
     if (MASKED_PASS && a.a < (A2C ? 0.06h : 0.5h)) discard_fragment();
@@ -197,9 +200,30 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         if (around) {                 // what stands beside the road, seen in the wet: the palms and the hillside as dark shapes against the sky's glow
             float3 r = reflect(-float3(vd), float3(n)); r.z = abs(r.z) + 0.02;      // (the picture of the car's surroundings, drawn one side a frame)
             half3 sc = surround.sample(tex, r, level(3.2 - 1.9 * float(puddle))).rgb;        // never the sharpest level: a 256 cube would show its squares
+            // Ray tracing (-rt): the mirror ray is followed through the level's own triangles. Where it lands on something, the
+            // surroundings picture is read toward that very point (so a post's reflection stands under the post, a trunk's under the
+            // trunk); where it lands on nothing, the far world itself is mirrored at its own detail, not through a small cube.
+            bool open_sky = false;
+            if (RT_ON && u.cubeAt.w > 0.5 && dist < 2600.0) {
+                raytracing::ray rr; rr.origin = in.world + float3(n0) * 1.5; rr.direction = normalize(r); rr.min_distance = 2.0; rr.max_distance = 9000.0;
+                raytracing::intersector<raytracing::triangle_data, raytracing::instancing> isect;
+                isect.force_opacity(raytracing::forced_opacity::opaque);
+                auto hit = isect.intersect(rr, accel, 0xFF);
+                // (only tiles within 150 m are in the structures: a low ray that finds nothing may still meet far trees, so it keeps the picture)
+                if (hit.type == raytracing::intersection_type::none) open_sky = u.skyMap.z > 0.5 && rr.direction.z > 0.07;
+                else {
+                    float3 hp = rr.origin + rr.direction * hit.distance; float3 toward = normalize(hp - u.cubeAt.xyz);
+                    sc = surround.sample(tex, toward, level(2.2 - 1.6 * float(puddle))).rgb;
+                }
+            }
             // that picture is as the screen shows it (after the camera's curve); back to light, so a mirror is never brighter than what it mirrors
             half3 shown = pow(max(sc, half3(0.0h)), half3(2.2h));
             half3 ev = shown / max(half3(1.25h) - shown, half3(0.2h)) * (0.8h / max(half(u.sun.w), 0.2h)) * half3(1.08h, 1.0h, 0.94h);
+            if (open_sky) {
+                float3 rn = normalize(r); float az = atan2(rn.y, rn.x); float el = asin(clamp(rn.z, -1.0, 1.0));
+                float2 suv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), clamp(u.skyMap.z > 1.5 ? (1.3089969 - el) / 1.5707963 : 0.5 - el / 3.14159265, 0.001, 0.999));
+                half3 sk = skyTex.sample(tex, suv, level(2.4 - 2.2 * float(puddle))).rgb; ev = pow(sk, half3(2.2h)) * half3(1.75h, 1.5h, 1.3h);
+            }
             // beads of water on the stones near the eye, each a point of that light (they pass under the car, they do not swim)
             // (only where a bead covers more than a pixel, so nothing glitters or crawls: the nearest few metres)
             half nearB = saturate(1.0h - 2.9h * (1.0h - fine));
@@ -285,6 +309,8 @@ final class SurfaceWorld {
     /// A cube picture of what stands round the player's car (SALTLINE draws it one side a frame): the wet road mirrors it, so the
     /// trees beside the road lie dark in it and the sky's glow bright between them. nil: the road mirrors the backdrop alone.
     var surroundCube: MTLTexture?
+    /// Ray tracing (launch flag -rt): the level's triangles near the car in the GPU's own structures, for the wet road's mirror rays.
+    var roadRays: RoadRays?; var cubeCentre = SIMD3<Float>(0, 0, 0); private(set) var raysTraced = false
     private lazy var noCube: MTLTexture? = device.makeTexture(descriptor: MTLTextureDescriptor.textureCubeDescriptor(pixelFormat: .rgba8Unorm, size: 1, mipmapped: false))
     /// Rain on the ground without the open world's weather (0 dry - 1 soaked), when no open world sets it.
     var wetness: Float = 0
@@ -349,10 +375,11 @@ final class SurfaceWorld {
         NSLog("CELLS SURFACE level tiles=%lld materials=%lld light=%@", Int64(infos.count), Int64(materials.count), (h["lightFormat"] as? String ?? "rgba16f") as NSString)
     }
 
-    private func pipeline(_ format: MTLPixelFormat, masked: Bool = false) throws -> MTLRenderPipelineState {
-        let key = Int(format.rawValue) * 2 + (masked ? 1 : 0); if let p = pipelines[UInt(key)] { return p }
+    private func pipeline(_ format: MTLPixelFormat, masked: Bool = false, rays: Bool = false) throws -> MTLRenderPipelineState {
+        let key = Int(format.rawValue) * 2 + (masked ? 1 : 0) + (rays ? 1_000_000 : 0); if let p = pipelines[UInt(key)] { return p }
         let cv = MTLFunctionConstantValues(); var flag = masked; cv.setConstantValue(&flag, type: .bool, index: 0)
         var a2c = masked && RenderSamples.count > 1; cv.setConstantValue(&a2c, type: .bool, index: 1)
+        var rt = rays; cv.setConstantValue(&rt, type: .bool, index: 2)
         let d = MTLRenderPipelineDescriptor(); d.vertexFunction = library.makeFunction(name: "s_vert"); d.fragmentFunction = try library.makeFunction(name: "s_frag", constantValues: cv)
         d.vertexDescriptor = vertexDescriptor; d.colorAttachments[0].pixelFormat = format; d.depthAttachmentPixelFormat = .depth32Float
         d.rasterSampleCount = RenderSamples.count; d.isAlphaToCoverageEnabled = a2c
@@ -576,10 +603,21 @@ final class SurfaceWorld {
         var u = SurfaceUniforms(vp: vp, eyeTime: SIMD4(eye, live ? atmo.3.w : (skyTexture != nil ? Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 900)) : 0)), sun: SIMD4(sunTravels, exposure), sunIrr: SIMD4(sunIrradiance * sunMul, live ? atmo.0.w : 0.35),
                                 skyMul: SIMD4(skyMul, live ? atmo.1.w : glowLevel), fog: SIMD4(fogColour, live ? atmo.2.w : 0), weather: SIMD4(live ? atmo.4.x : wetness, live ? atmo.4.y : 0, sunCodeFlag, probeFlat),
                                 skyColour: SIMD4(skyRadiance, !mirror && surroundCube != nil ? 1 : 0), tintMul: tintMul, tintAdd: SIMD4(tintAdd.x, tintAdd.y, tintAdd.z, Float(featureMask)), skyMap: skyTexture != nil ? skyMap : .zero)
+        u.cubeAt = SIMD4(cubeCentre, !mirror && roadRays != nil ? 1 : 0)
         lock.lock(); let inReach = tiles.values.filter { distance($0.info, eye) < reach }; let tex = textures; lock.unlock()
         let ready = inReach.filter { visible($0.info, vp) }
+        var rayStructure: MTLAccelerationStructure? = nil; var rayParts: [MTLAccelerationStructure] = []
+        if !mirror, let rr = roadRays {
+            let rayReach = rr.reach; rr.update(inReach.filter { distance($0.info, eye) < rayReach })
+            let now = rr.current(); rayStructure = now.0; rayParts = now.1
+        }
+        let rt = rayStructure != nil; if !mirror { raysTraced = rt }
         if !mirror { let wanted = infos.filter { distance($0, eye) < reach * 0.5 }.count; if inReach.filter({ distance($0.info, eye) < reach * 0.5 }).count < wanted { framesMissingTiles += 1 } }
-        enc.setRenderPipelineState(try pipeline(format)); enc.setDepthStencilState(depthState); enc.setCullMode(.none)
+        enc.setRenderPipelineState(try pipeline(format, masked: false, rays: rt)); enc.setDepthStencilState(depthState); enc.setCullMode(.none)
+        if rt, let acc = rayStructure {
+            enc.setFragmentAccelerationStructure(acc, bufferIndex: 5)
+            for part in rayParts { enc.useResource(part, usage: .read, stages: .fragment) }
+        }
         enc.setVertexBytes(&u, length: MemoryLayout<SurfaceUniforms>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<SurfaceUniforms>.stride, index: 1)
         enc.setFragmentSamplerState(textureSampler, index: 0); enc.setFragmentSamplerState(lightSampler, index: 1); enc.setFragmentTexture(skyTexture ?? grey, index: 3)
         enc.setFragmentTexture(mirror ? noCube : (surroundCube ?? noCube), index: 4)
@@ -592,7 +630,7 @@ final class SurfaceWorld {
         })
         // solid surfaces first, near to far, then the cut-out leaves (the GPU's hidden-surface removal stays on for the first pass)
         for pass in 0..<2 {
-          if pass == 1 { enc.setRenderPipelineState(try pipeline(format, masked: true)) }
+          if pass == 1 { enc.setRenderPipelineState(try pipeline(format, masked: true, rays: rt)) }
           for t in order {
             let far = distance(t.info, eye)
             var bound = false
@@ -1102,5 +1140,90 @@ enum MemoryGauge {
         let now = CACurrentMediaTime()
         if now - at > 1 { at = now; used = appMemoryMB(); let r = os_proc_available_memory(); room = r > 0 ? Double(r) / 1_048_576 : 8192 }
         return (used, room)
+    }
+}
+
+
+/// Ray tracing on the phone's GPU (launch flag -rt). The level's triangles near the car are kept in Metal's own ray-tracing
+/// structures: one for each tile, built once when the tile arrives (on the GPU, off the frame's own queue), joined into one
+/// structure whenever the set of tiles changes. The surface shader then follows the wet road's mirror ray through them.
+/// Every triangle counts as solid (a leaf card's cut-out is settled by the surroundings picture the shader reads at the hit).
+final class RoadRays {
+    let device: MTLDevice; private let queue: MTLCommandQueue; private let lock = NSLock()
+    private var built: [String: MTLAccelerationStructure] = [:]; private var building: Set<String> = []; private var sizes: [String: Int] = [:]
+    private var whole: MTLAccelerationStructure?; private var wholeParts: [MTLAccelerationStructure] = []; private var wholeNames: [String] = []; private var joining = false
+    /// Tiles nearer than this (inches) are traced; further off the road mirrors the surroundings picture as before.
+    var reach: Float = 150 * 39.37
+    private(set) var tileCount = 0; private(set) var triangleCount = 0
+
+    init?(device: MTLDevice) {
+        guard device.supportsRaytracing, device.supportsRaytracingFromRender, let q = device.makeCommandQueue() else { return nil }
+        self.device = device; queue = q
+    }
+
+    /// The joined structure and the tile structures it stands on (to be marked as used by the pass that reads it).
+    func current() -> (MTLAccelerationStructure?, [MTLAccelerationStructure]) { lock.lock(); defer { lock.unlock() }; return (whole, wholeParts) }
+
+    /// Once a frame, with the tiles within reach: starts one missing tile, forgets the far ones, joins them when the set has changed.
+    func update(_ tiles: [SurfaceWorld.Tile]) {
+        lock.lock()
+        var names = Set<String>(); for t in tiles { names.insert(t.info.name) }
+        for n in Array(built.keys) where !names.contains(n) { built[n] = nil; sizes[n] = nil }
+        var next: SurfaceWorld.Tile? = nil
+        for t in tiles where built[t.info.name] == nil && !building.contains(t.info.name) { next = t; break }
+        if let t = next { building.insert(t.info.name) }
+        var have: [String] = []; for t in tiles where built[t.info.name] != nil { have.append(t.info.name) }
+        have.sort()
+        var parts: [MTLAccelerationStructure] = []; var tris = 0
+        let mustJoin = !joining && !have.isEmpty && have != wholeNames
+        if mustJoin { joining = true; for n in have { if let a = built[n] { parts.append(a); tris += sizes[n] ?? 0 } } }
+        lock.unlock()
+        if let t = next { start(t) }
+        if mustJoin { join(have, parts, tris) }
+    }
+
+    private func start(_ t: SurfaceWorld.Tile) {
+        let name = t.info.name; var last = 0
+        for d in t.draws { last = max(last, d.first + d.count) }
+        let count = last / 3
+        let g = MTLAccelerationStructureTriangleGeometryDescriptor()
+        g.vertexBuffer = t.vertices; g.vertexStride = 40; g.indexBuffer = t.indices; g.indexType = .uint32; g.triangleCount = count
+        let d = MTLPrimitiveAccelerationStructureDescriptor(); d.geometryDescriptors = [g]
+        let need = device.accelerationStructureSizes(descriptor: d)
+        guard count > 0, let acc = device.makeAccelerationStructure(size: need.accelerationStructureSize),
+              let scratch = device.makeBuffer(length: max(need.buildScratchBufferSize, 16), options: .storageModePrivate),
+              let cb = queue.makeCommandBuffer(), let enc = cb.makeAccelerationStructureCommandEncoder() else {
+            lock.lock(); building.remove(name); lock.unlock(); return
+        }
+        enc.build(accelerationStructure: acc, descriptor: d, scratchBuffer: scratch, scratchBufferOffset: 0); enc.endEncoding()
+        cb.addCompletedHandler { [weak self] _ in
+            guard let s = self else { return }
+            s.lock.lock(); s.building.remove(name); s.built[name] = acc; s.sizes[name] = count; s.lock.unlock()
+        }
+        cb.commit()
+    }
+
+    private func join(_ names: [String], _ parts: [MTLAccelerationStructure], _ tris: Int) {
+        let stride = MemoryLayout<MTLAccelerationStructureInstanceDescriptor>.stride
+        guard !parts.isEmpty, let ib = device.makeBuffer(length: stride * parts.count, options: .storageModeShared) else { lock.lock(); joining = false; lock.unlock(); return }
+        let p = ib.contents().bindMemory(to: MTLAccelerationStructureInstanceDescriptor.self, capacity: parts.count)
+        for i in 0..<parts.count {
+            var one = MTLAccelerationStructureInstanceDescriptor()
+            one.transformationMatrix = MTLPackedFloat4x3(columns: (MTLPackedFloat3Make(1, 0, 0), MTLPackedFloat3Make(0, 1, 0), MTLPackedFloat3Make(0, 0, 1), MTLPackedFloat3Make(0, 0, 0)))
+            one.options = .opaque; one.mask = 0xFF; one.intersectionFunctionTableOffset = 0; one.accelerationStructureIndex = UInt32(i)
+            p[i] = one
+        }
+        let d = MTLInstanceAccelerationStructureDescriptor(); d.instancedAccelerationStructures = parts; d.instanceCount = parts.count; d.instanceDescriptorBuffer = ib
+        let need = device.accelerationStructureSizes(descriptor: d)
+        guard let acc = device.makeAccelerationStructure(size: need.accelerationStructureSize),
+              let scratch = device.makeBuffer(length: max(need.buildScratchBufferSize, 16), options: .storageModePrivate),
+              let cb = queue.makeCommandBuffer(), let enc = cb.makeAccelerationStructureCommandEncoder() else { lock.lock(); joining = false; lock.unlock(); return }
+        enc.build(accelerationStructure: acc, descriptor: d, scratchBuffer: scratch, scratchBufferOffset: 0); enc.endEncoding()
+        cb.addCompletedHandler { [weak self] _ in
+            guard let s = self else { return }
+            s.lock.lock(); s.whole = acc; s.wholeParts = parts; s.wholeNames = names; s.joining = false; s.tileCount = parts.count; s.triangleCount = tris; s.lock.unlock()
+            _ = ib
+        }
+        cb.commit()
     }
 }
