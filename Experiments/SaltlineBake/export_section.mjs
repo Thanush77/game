@@ -43,7 +43,9 @@ fs.writeFileSync(path.join(out, 'road.obj'), obj.join('\n'));
 
 // ---- guardrails (coast road, both sides): a W-beam strip and a post every 4 m
 obj = ['o rail']; let vi = 0;
-const beam = [[0, 0.52], [0.06, 0.6], [0.02, 0.68], [0.06, 0.76], [0, 0.84]];
+// A real W-beam's section: two rounded ridges toward the road with a valley between, 31 cm tall, 8 cm deep (the earlier five-point
+// strip bulged away from the road and read as a flat board from the side).
+const beam = [[0, 0.53], [-0.035, 0.552], [-0.08, 0.588], [-0.08, 0.626], [-0.022, 0.67], [0, 0.685], [-0.022, 0.7], [-0.08, 0.744], [-0.08, 0.782], [-0.035, 0.818], [0, 0.84]];
 for (const side of [1, -1]) {
   const start = vi;
   for (let i = a; i <= b; i++) {
