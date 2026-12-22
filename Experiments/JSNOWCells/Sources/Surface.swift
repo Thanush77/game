@@ -323,6 +323,18 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
             c += half3(u.sunIrr.rgb) * sunA * pow(saturate(dot(n2, normalize(vd - half3(u.sun.xyz)))), 260.0h) * 7.0h * half(saturate(1.0 - dist / (140.0 * 39.37)));
         }
     }
+    if (m.kind == 3 && u.skyMap.z > 2.5 && roadWet < 0.999h) {
+        // Dry asphalt at mid-day, seen along its length: the tops of its stones mirror the sky, faintly underfoot and more and more
+        // toward the distance, so a real road pales to a grey-white ribbon far ahead and a shadow lying on it is never black
+        // (the sun is shaded there, the sky is not). Without this the dry road was one flat dark grey from bonnet to horizon.
+        half graze = pow(1.0h - saturate(dot(n, vd)), 4.0h);
+        float3 r = reflect(-float3(vd), float3(n)); r.z = abs(r.z);
+        float az = atan2(r.y, r.x); float el = asin(clamp(r.z, -1.0, 1.0));
+        float2 suv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), clamp((1.3089969 - el) / 1.5707963, 0.001, 0.999));
+        half3 sk = skyTex.sample(tex, suv, level(5.0)).rgb; if (u.skyMap.z < 3.5) sk = 1.0h - pow(1.0h - saturate(sk), half3(2.2h));
+        half3 envd = pow(sk, half3(2.2h)) * 1.5h; envd = mix(half3(dot(envd, half3(0.3h, 0.59h, 0.11h))), envd, 0.6h);
+        c += envd * half3(u.skyMul.rgb) * (0.03h + 0.3h * graze) * (1.0h - roadWet) * mix(1.0h, 0.55h + grain * 0.9h, fine);
+    }
     if (foam > 0.0h) c = mix(c, half3(0.75h) * 0.31831h * (ind * half3(u.skyMul.rgb) + half3(u.sunIrr.rgb) * max(cosl, 0.35h) * sunA), foam * 0.85h);
     c += a.rgb * half(u.weather.y) * 0.12h;                             // lightning
     half3 s = tone(c * half(u.sun.w));
