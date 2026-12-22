@@ -364,6 +364,20 @@ final class DriveRenderer {
         float2 e = max(abs(in.q) - float2(0.55, 0.35), 0.0) / float2(0.45, 0.65); float k = 1.0 - smoothstep(0.0, 1.0, length(e));
         return float4(0.0, 0.0, 0.0, u.size.z * k);
     }
+    // tyre tracks: the two lines the wheels part in the water on the road (they close again in seconds), and the rubber a locked,
+    // spinning or sliding wheel leaves. Each vertex: place (inches) and strength; when it was laid (s), across the track (-1..1), how long it lasts (s)
+    struct MkU { float4x4 vp; float4 params; };                   // params: now (s), eye x, eye y (inches)
+    struct MkV { float4 position [[position]]; float a; float across; };
+    vertex MkV mark_vert(uint vid [[vertex_id]], constant MkU &u [[buffer(1)]], const device float4 *v [[buffer(0)]]) {
+        float4 p = v[vid * 2], q = v[vid * 2 + 1];
+        MkV o; o.position = u.vp * float4(p.xyz, 1.0);
+        float age = saturate((u.params.x - q.x) / max(q.z, 0.1)), away = length(p.xy - u.params.yz) / (120.0 * 39.37);
+        o.a = p.w * (1.0 - age) * (1.0 - age) * saturate(1.5 - away * 1.5); o.across = q.y; return o;
+    }
+    fragment float4 mark_frag(MkV in [[stage_in]]) {
+        float e = abs(in.across), tread = 0.82 + 0.18 * cos(in.across * 15.7);
+        return float4(0.0, 0.0, 0.0, in.a * (1.0 - smoothstep(0.5, 1.0, e)) * tread);
+    }
     """
     let device: MTLDevice; private let library: MTLLibrary
     private var vertices: MTLBuffer?; private var indices: MTLBuffer?; private var parts: [Part] = []; private var mats: [Mat] = []; private var brakeMats: Set<Int> = []; private var matNames: [String] = []
@@ -377,6 +391,8 @@ final class DriveRenderer {
     // frame (all six in a twentieth of a second), blurred down its mip levels for the duller surfaces.
     private var envCube: MTLTexture?, envDepth: MTLTexture?, noCube: MTLTexture?; private var envFace = 0, envFilled = 0
     private(set) var envReady = false
+    /// The finished cube of the car's surroundings (nil until all six sides were drawn once).
+    var surroundings: MTLTexture? { envReady ? envCube : nil }
     /// How much sun reaches the car's nose and its tail (0 to 1): tree shadows pass along the body.
     var shadeEnds: SIMD2<Float>?
     private var behindRoad: MTLDepthStencilState?
@@ -573,6 +589,16 @@ final class DriveRenderer {
         }
     }
 
+    struct MkU { var vp: simd_float4x4; var params: SIMD4<Float> }
+    /// Tyre tracks on the road (DriveMarks): after the level, before the car and its shadow.
+    func encodeMarks(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, marks: DriveMarks, format: MTLPixelFormat) {
+        guard let buf = marks.buffer, marks.laid > 0, let p = try? pipe("mark", format, blend: true) else { return }
+        var u = MkU(vp: vp, params: SIMD4(marks.clock, eye.x, eye.y, 0))
+        enc.setRenderPipelineState(p); enc.setDepthStencilState(depthTest); enc.setCullMode(.none)
+        enc.setVertexBuffer(buf, offset: 0, index: 0); enc.setVertexBytes(&u, length: MemoryLayout<MkU>.stride, index: 1)
+        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: min(marks.laid, DriveMarks.capacity) * 6)
+    }
+
     /// The car's soft shadow on the road, then the car.
     func encodeCar(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, model: simd_float4x4, chassis: simd_float4x4, steer: Float, spins: [Float], blur: [Float], eye: SIMD3<Float>, ground: SIMD3<Float>, yaw: Float,
                    sunTravels: SIMD3<Float>, sunIrradiance: SIMD3<Float>, sunReach: Float, sky: SIMD3<Float>, exposure: Float, fog: SIMD4<Float>, format: MTLPixelFormat) {
@@ -657,6 +683,8 @@ final class DriveRenderer {
 /// Driving: the car on the level's route, the chase camera with free look, the input.
 final class DriveMode {
     let route: DriveRoute; let car = DriveCar(); let renderer: DriveRenderer; let auto: Bool; let birds: DriveBirds
+    /// The car's sound (made as it plays) and the tracks its tyres leave. The self-driving test is silent unless -loud; -silent turns sound off.
+    let sound: DriveSound?; let marks: DriveMarks
     var steerIn: Float = 0, gas = false, brakePedal = false, leftHeld = false, rightHeld = false
     /// The level around the start is still arriving: the car waits (the self-driving test and its clock too).
     var waiting = false
@@ -695,7 +723,9 @@ final class DriveMode {
 
     init(folder: URL, device: MTLDevice, auto: Bool) throws {
         route = try DriveRoute(url: folder.appendingPathComponent("openworld-poses.json")); renderer = try DriveRenderer(device: device, folder: folder); self.auto = auto
-        birds = DriveBirds(route: route)
+        birds = DriveBirds(route: route); marks = DriveMarks(device: device)
+        let silent = LaunchArgs.all.contains("-silent") || (auto && !LaunchArgs.all.contains("-loud"))
+        sound = silent ? nil : DriveSound()
         car.wheelR = renderer.wheelRadius
         reset(at: startPoint())
     }
@@ -703,7 +733,7 @@ final class DriveMode {
     func reset(at i: Int) {
         let k = max(0, min(route.points.count - 2, i)); let p = route.points[k]
         car.pos = SIMD2(p.x, p.y); car.z = p.z - 1.2; car.yaw = route.yaws[k]; car.u = 0; car.v = 0; car.r = 0; car.steer = 0
-        routeIndex = k; camHd = car.yaw; started = false; lapStart = CACurrentMediaTime()
+        routeIndex = k; camHd = car.yaw; started = false; lapStart = CACurrentMediaTime(); marks.lift()
     }
 
     /// Ground height (metres) under a point, from the level's own triangles; nil while that tile is not on the GPU yet.
@@ -794,6 +824,30 @@ final class DriveMode {
         heaveV += (-140 * heave - 13 * heaveV - max(-3, min(3, bump)) * 4) * dt; heave = max(-0.05, min(0.05, heave + heaveV * dt))
         car.roll = bodyRoll
         renderer.brakeGlow += ((car.brake > 0.05 && car.u > 0.5 ? 1 : 0) - renderer.brakeGlow) * min(1, dt * 18)
+        // what the tyres leave on the road, and what the car sounds like
+        let wetNow: Float = surface?.wetness ?? 0.85, spNow: Float = simd_length(SIMD2(car.u, car.v))
+        do {
+            let left = SIMD2<Float>(-f2.y, f2.x); var contact: [SIMD3<Float>] = [], strength: [Float] = [], life: [Float] = []
+            let locked: Float = car.brake > 0.9 && spNow > 4 ? 0.34 : 0, sliding: Float = max(0, car.slide - 0.45) * 1.6
+            let spinning: Float = min(1, car.wheelSlip * 1.2) * max(0, 1 - spNow / 22)
+            for i in 0..<4 {
+                let c = renderer.wheelCentres[i]; let xy = car.pos + f2 * c.x + left * c.y
+                contact.append(SIMD3(xy.x, xy.y, car.z + tan(car.pitch) * c.x))
+                let rear = i >= 2; var mostRubber: Float = max(locked, sliding); if rear { mostRubber = max(mostRubber, spinning) }
+                let dryness: Float = 1 - 0.45 * wetNow; let rubber: Float = min(0.6, mostRubber) * dryness
+                let rolling: Float = min(1, spNow / 6); let water: Float = rear ? wetNow * 0.2 * rolling : 0
+                if rubber > water { strength.append(rubber); life.append(50) } else { strength.append(water); life.append(4.5) }
+            }
+            marks.step(dt: dt, contact: contact, left: left, strength: strength, life: life) { [weak self] x, y, z in
+                guard let self = self, let s = surface else { return nil }; return self.ground(s, x, y, z) }
+        }
+        if let snd = sound {
+            let cut: Float = car.shiftT > 0 ? 0.12 : 1; let load: Float = waiting ? 0 : car.throttle * cut
+            let lowSpeed: Float = max(0, 1 - spNow / 22); let spinNoise: Float = min(1, car.wheelSlip) * lowSpeed
+            let lockNoise: Float = car.brake > 0.9 && spNow > 4 ? 0.5 : 0
+            let slideNoise: Float = max(car.slide, max(spinNoise, lockNoise))
+            snd.set(rpm: car.rpm, load: load, speed: spNow, slide: slideNoise, wet: wetNow, volume: 1)
+        }
         birds.step(dt: dt, route: route, car: SIMD3(car.pos.x, car.pos.y, car.z), index: routeIndex) { [weak self] x, y, z in
             guard let self = self, let s = surface else { return nil }; return self.ground(s, x, y, z + 3) }
         // the chase camera: hung on a spring behind the car, led by where the car is going; swipes swing it round the car
@@ -916,5 +970,142 @@ final class DriveBirds {
             }
         }
         return out
+    }
+}
+
+
+/// Tyre tracks on the road: the two lines a car parts in the water lying on it (they close again in a few seconds), and the
+/// darker rubber of a wheel that locked, spun or slid (that stays most of a minute). A ring of short strips; one draw.
+final class DriveMarks {
+    static let capacity = 1536                                    // strips, two triangles each
+    let buffer: MTLBuffer?; private var next = 0; private(set) var laid = 0; private(set) var clock: Float = 0
+    private struct End { var l = SIMD3<Float>(0, 0, 0); var r = SIMD3<Float>(0, 0, 0); var a: Float = 0; var born: Float = 0; var life: Float = 1; var at = SIMD2<Float>(0, 0); var on = false }
+    private var ends = [End](repeating: End(), count: 4)
+    init(device: MTLDevice) {
+        buffer = device.makeBuffer(length: DriveMarks.capacity * 12 * MemoryLayout<SIMD4<Float>>.stride, options: .storageModeShared)
+        if let b = buffer { memset(b.contents(), 0, b.length) }
+    }
+    /// The car was moved by hand (a restart): the tracks do not follow it across the map.
+    func lift() { for i in 0..<4 { ends[i].on = false } }
+    /// One frame. `contact`: where each wheel meets the road (metres; front left, front right, rear left, rear right); `left`: the
+    /// car's left; `strength` 0 to 1 and `life` (s) for each wheel; `ground`: the road's height under a point, if known.
+    func step(dt: Float, contact: [SIMD3<Float>], left: SIMD2<Float>, strength: [Float], life: [Float], ground: (Float, Float, Float) -> Float?) {
+        clock += dt; guard let b = buffer, contact.count == 4 else { return }
+        let v = b.contents().bindMemory(to: SIMD4<Float>.self, capacity: DriveMarks.capacity * 12); let k = inchesPerMetre, half: Float = 0.15
+        for i in 0..<4 {
+            let a = strength[i], p = contact[i]; let here = SIMD2<Float>(p.x, p.y)
+            if a < 0.02 { ends[i].on = false; continue }
+            let moved = simd_length(here - ends[i].at)
+            if ends[i].on, moved < 0.5 { continue }
+            let z = (ground(p.x, p.y, p.z + 1.5) ?? p.z) + 0.02
+            let l = SIMD3<Float>(p.x + left.x * half, p.y + left.y * half, z) * k, r = SIMD3<Float>(p.x - left.x * half, p.y - left.y * half, z) * k
+            if ends[i].on, moved < 3 {
+                let e = ends[i]; let o = next * 12
+                let pts: [(SIMD3<Float>, Float, Float, Float, Float)] = [(e.l, e.a, e.born, 1, e.life), (e.r, e.a, e.born, -1, e.life), (l, a, clock, 1, life[i]),
+                                                                           (e.r, e.a, e.born, -1, e.life), (r, a, clock, -1, life[i]), (l, a, clock, 1, life[i])]
+                for (n, q) in pts.enumerated() { v[o + n * 2] = SIMD4(q.0, q.1); v[o + n * 2 + 1] = SIMD4(q.2, q.3, q.4, 0) }
+                next = (next + 1) % DriveMarks.capacity; laid = min(DriveMarks.capacity, laid + 1)
+            }
+            ends[i] = End(l: l, r: r, a: a, born: clock, life: life[i], at: here, on: true)
+        }
+    }
+}
+
+/// The car's sound, made as it plays (no recordings): the flat-six by the orders of its crank, harsher and louder with the
+/// throttle, popping on the overrun; the tyres on the wet road, the wind, the squeal of a tyre that slides, the sea beside the
+/// road. One small callback on the sound thread; nothing here touches the GPU.
+final class DriveSound {
+    private let engine = AVAudioEngine()
+    /// What the game sets once a frame: 0 revs a minute, 1 load 0-1, 2 speed m/s, 3 slide 0-1, 4 wet 0-1, 5 volume 0-1
+    private let want = UnsafeMutablePointer<Float>.allocate(capacity: 8)
+    /// The callback's own state (smoothed values, phases, filters)
+    private let st = UnsafeMutablePointer<Float>.allocate(capacity: 32)
+    private let seed = UnsafeMutablePointer<UInt32>.allocate(capacity: 1)
+    private var watchers: [NSObjectProtocol] = []
+    init?() {
+        want.initialize(repeating: 0, count: 8); st.initialize(repeating: 0, count: 32); seed.initialize(to: 0x2545_F491); want[0] = 900; st[0] = 900
+        try? AVAudioSession.sharedInstance().setCategory(.ambient); try? AVAudioSession.sharedInstance().setActive(true)
+        let hw = engine.outputNode.outputFormat(forBus: 0).sampleRate; let rate: Double = hw >= 8000 ? hw : 48000
+        guard let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: rate, channels: 2, interleaved: false) else { return nil }
+        let want = self.want, st = self.st, seed = self.seed, sr = Float(rate)
+        let node = AVAudioSourceNode(format: format) { _, _, frames, list in
+            let b = UnsafeMutableAudioBufferListPointer(list)
+            guard b.count >= 2, let l = b[0].mData?.assumingMemoryBound(to: Float.self), let r = b[1].mData?.assumingMemoryBound(to: Float.self) else { return noErr }
+            let ease: Float = 1 - exp(-1 / (0.035 * sr)), tau: Float = 2 * .pi
+            // this block's filter settings, from where the smoothed values stand
+            let load0 = st[1], rpm0 = st[0], speed0 = st[2]
+            func pole(_ hz: Float) -> Float { return 1 - exp(-tau * hz / sr) }           // a one-pole low-pass at hz
+            let engineHz: Float = 650 + 4300 * load0 + rpm0 * 0.24, windHz: Float = 240 + speed0 * 4
+            let kEngine: Float = pole(engineHz), kTyreHi: Float = pole(950), kTyreLo: Float = pole(110), kWind: Float = pole(windHz)
+            let kHiss: Float = pole(2600), kSurf: Float = pole(1100), kEx: Float = pole(2400)
+            var x = seed.pointee
+            for i in 0..<Int(frames) {
+                st[0] += (want[0] - st[0]) * ease; st[1] += (want[1] - st[1]) * ease; st[2] += (want[2] - st[2]) * ease
+                st[3] += (want[3] - st[3]) * ease; st[4] += (want[4] - st[4]) * ease; st[5] += (want[5] - st[5]) * ease * 0.2
+                let rpm = st[0], load = st[1], speed = st[2], slide = st[3], wet = st[4]
+                x ^= x << 13; x ^= x >> 17; x ^= x << 5; let n1 = Float(Int32(bitPattern: x)) * (1.0 / 2_147_483_648.0)
+                x ^= x << 13; x ^= x >> 17; x ^= x << 5; let n2 = Float(Int32(bitPattern: x)) * (1.0 / 2_147_483_648.0)
+                // the engine: one turn of the crank is one cycle; a flat-six fires three times a turn
+                var ph = st[6] + rpm / 60 / sr; if ph >= 2 { ph -= 2 }; st[6] = ph
+                let a = tau * ph; let bite: Float = 0.3 + 0.7 * load
+                let fire: Float = sin(3 * a)
+                var e: Float = 0.50 * fire
+                e += 0.10 * sin(0.5 * a); e += 0.20 * sin(a); e += 0.12 * sin(1.5 * a + 0.6); e += 0.16 * sin(2 * a + 1.1)
+                var high: Float = 0.14 * sin(4.5 * a + 0.4)
+                high += 0.30 * sin(6 * a + 0.9); high += 0.14 * sin(9 * a + 2.0); high += 0.08 * sin(12 * a + 0.3)
+                e += high * bite
+                let pulse: Float = max(0, fire); let p2: Float = pulse * pulse; let p4: Float = p2 * p2
+                st[19] += (n1 - st[19]) * kEx
+                let thump: Float = 0.22 + 0.5 * load, breath: Float = 0.10 + 0.5 * load
+                e += (p4 - 0.27) * thump; e += st[19] * p4 * breath
+                let push: Float = 1.1 + 2.3 * load; e = tanh(e * push) / tanh(push)
+                // the overrun: off the throttle at high revs, unburnt fuel pops in the exhaust (up to a dozen a second)
+                if load < 0.06, rpm > 4300 { let chance: Float = (rpm - 4300) / 3900 * 12 / sr; if abs(n2) > 1 - chance { st[20] = 1 } }
+                st[20] *= 0.9990; e += n1 * st[20] * 0.3
+                st[7] += (e - st[7]) * kEngine
+                let revs: Float = 0.5 + 0.5 * min(1, rpm / 7000); let eng: Float = st[7] * (0.15 + 0.5 * load) * revs
+                // tyres: a band of rushing noise that grows with speed; on a wet road, the hiss of the water as well
+                let roll: Float = min(1, speed / 55); let tyreGain: Float = roll * sqrt(roll) * 0.2
+                let splash: Float = min(1, speed / 38); let hissGain: Float = wet * splash * splash * 0.085
+                st[8] += (n1 - st[8]) * kTyreHi; st[9] += (st[8] - st[9]) * kTyreLo; st[10] += (n2 - st[10]) * kTyreHi; st[11] += (st[10] - st[11]) * kTyreLo
+                st[21] += (n1 - st[21]) * kHiss; st[22] += (n2 - st[22]) * kHiss
+                var outL: Float = (st[8] - st[9]) * tyreGain + (n1 - st[21]) * hissGain, outR: Float = (st[10] - st[11]) * tyreGain + (n2 - st[22]) * hissGain
+                // wind round the car
+                let blow: Float = min(1.3, speed / 75); let windGain: Float = blow * blow * 0.22
+                st[12] += (n2 - st[12]) * kWind; st[13] += (n1 - st[13]) * kWind; outL += st[12] * windGain; outR += st[13] * windGain
+                // a sliding tyre: two close notes that wander, a scrubbing rush under them (duller on a wet road)
+                if slide > 0.3 {
+                    let sg: Float = (slide - 0.3) / 0.7 * min(1, speed / 10)
+                    st[16] += (n1 - st[16]) * 0.002
+                    var s1 = st[14] + (820 + 240 * slide + 900 * st[16]) / sr; if s1 >= 1 { s1 -= 1 }; st[14] = s1
+                    var s2 = st[15] + (1130 + 310 * slide - 700 * st[16]) / sr; if s2 >= 1 { s2 -= 1 }; st[15] = s2
+                    var note: Float = sin(tau * s1); note += 0.3 * sin(2 * tau * s1); note += 0.7 * sin(tau * s2)
+                    let dry: Float = 1 - 0.7 * wet; let scrub: Float = (st[8] - st[9]) * sg * 0.5
+                    let squeal: Float = note * sg * 0.075 * dry + scrub
+                    outL += squeal; outR += squeal
+                }
+                // the sea beside the road: slow surf, more on the left, lost under the car's own noise at speed
+                var sp = st[18] + 0.105 / sr; if sp >= 1 { sp -= 1 }; st[18] = sp
+                st[17] += (n2 - st[17]) * kSurf; let swell: Float = 0.5 + 0.5 * sin(tau * sp)
+                let masked: Float = 1 - 0.7 * min(1, speed / 40); let surf: Float = st[17] * swell * swell * 0.05 * masked
+                outL += eng + surf; outR += eng + surf * 0.5
+                let vol: Float = st[5] * 0.85
+                l[i] = tanh(outL * 1.15) * vol; r[i] = tanh(outR * 1.15) * vol
+            }
+            seed.pointee = x
+            return noErr
+        }
+        engine.attach(node); engine.connect(node, to: engine.mainMixerNode, format: format)
+        do { try engine.start() } catch { return nil }
+        // a call, a plugged headset, or the app coming back: the sound starts again
+        let c = NotificationCenter.default
+        watchers.append(c.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in try? self?.engine.start() })
+        watchers.append(c.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            guard let self = self, !self.engine.isRunning else { return }; try? AVAudioSession.sharedInstance().setActive(true); try? self.engine.start() })
+    }
+    deinit { for w in watchers { NotificationCenter.default.removeObserver(w) }; engine.stop(); want.deallocate(); st.deallocate(); seed.deallocate() }
+    func set(rpm: Float, load: Float, speed: Float, slide: Float, wet: Float, volume: Float) {
+        want[0] = max(600, min(9000, rpm.isFinite ? rpm : 900)); want[1] = max(0, min(1, load)); want[2] = max(0, min(120, speed.isFinite ? speed : 0))
+        want[3] = max(0, min(1, slide)); want[4] = max(0, min(1, wet)); want[5] = max(0, min(1, volume))
     }
 }

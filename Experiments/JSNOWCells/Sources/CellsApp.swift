@@ -913,7 +913,10 @@ enum GPUProbe {
     /// to find how much more work fits in a 120 fps frame. Apple GPUs lower their clock when work is light, so gpuMs
     /// at one copy says little about headroom.
     static let ramp = LaunchArgs.all.contains("-gpu-ramp")
-    static var copies: Int { ramp ? 1 << (Int(CACurrentMediaTime() / 10) % 8) : 1 }
+    /// -copies N: the level drawn N times every frame, each copy shaded in full: if the frame rate holds, the level alone takes
+    /// at most 1/N of what the GPU can do in a frame (SALTLINE's headroom test).
+    static let fixedCopies: Int = { if let i = LaunchArgs.all.lastIndex(of: "-copies"), i + 1 < LaunchArgs.all.count, let n = Int(LaunchArgs.all[i + 1]), n >= 1, n <= 64 { return n }; return 1 }()
+    static var copies: Int { ramp ? 1 << (Int(CACurrentMediaTime() / 10) % 8) : fixedCopies }
 }
 // SPDX-License-Identifier: GPL-2.0-or-later
 // The 162 directions the game's model files refer to by number (from the open engine's anorms.h; generated, do not edit).
@@ -1838,6 +1841,8 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     var drive: DriveMode?
     @Published private(set) var driving = false
     @Published var speedText = ""
+    /// The engine's revs, 0 to 1 of the limiter (the bar under the speed).
+    @Published var revBar: Double = 0
     private var lastSpeedShown = -1, lastDriveStatus = 0.0
     /// Lasting marks on the world from play (scorched ground where fire burned), kept in saves: place (x, y, ground z, radius), strength.
     private var worldMarks: [(place: SIMD4<Float>, strength: Float)] = []
@@ -2216,7 +2221,11 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         let link = number("-link", 8) * 1_048_576; store.budget = Int(number("-cache-mb", 1024) * 1_048_576)
         if args.contains("-ow") { store.parallel = args.contains("brutal-streamed") || args.contains("-game") ? 6 : 3 }
         if fromTelegram {
+            // SALTLINE keeps its regions in a few packs (LevelPacks); other games one Telegram file a region
+            let packed = LevelPacks.index(source.appendingPathComponent("packs.json"))
+            if packed != nil { store.parallel = 4 }
             store.fetch = { name, file, done in
+                if let e = packed?.regions[name] { LevelPacks.one(tg: TelegramLink.shared, game: base, name: name, entry: e, dest: file) { ok in done(ok) }; return }
                 // straight into the cache, and TDLib's own copy deleted: the game takes the phone's storage once
                 TelegramLink.shared.fetchInto(name: base + ".stream/regions/" + name + ".jsnr", dest: file) { ok in done(ok) }
             }
@@ -2428,7 +2437,9 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         let base = packName.hasSuffix("-streamed") ? String(packName.dropLast(9)) : packName
         guard let data = shipped else { fail("SALTLINE: no Data folder"); return }
         let placed = documents.appendingPathComponent("games/" + base + ".stream"), own = data.appendingPathComponent("games/" + base + ".stream")
-        let folder = FileManager.default.fileExists(atPath: placed.appendingPathComponent("base.jsnw").path) ? placed : FileManager.default.fileExists(atPath: own.path) ? own : data.appendingPathComponent(base + ".stream")
+        let local = FileManager.default.fileExists(atPath: placed.appendingPathComponent("base.jsnw").path) ? placed : FileManager.default.fileExists(atPath: own.path) ? own : data.appendingPathComponent(base + ".stream")
+        // -telegram: the route, the backdrop and the car came down from Telegram with the level (TelegramLink.preparePlay)
+        let folder = LaunchArgs.all.contains("-telegram") ? TelegramLink.shared.playFolder.appendingPathComponent(base + ".stream") : local
         do {
             let d = try DriveMode(folder: folder, device: device, auto: LaunchArgs.all.contains("-autodrive"))
             drive = d; driving = true; ViewCamera.farPlane = 400_000; renderer.lookahead = 4
@@ -2439,7 +2450,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             surface.reach = far * 39.37                 // the stretch ahead (450 m; -reach M): beyond it the haze has met the backdrop
             var plants: Float = 110; if let k = LaunchArgs.all.lastIndex(of: "-plant-reach"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { plants = v }
             surface.smallPlantReach = plants > 0 ? plants * 39.37 : .infinity      // grass, ferns, low shrubs drawn to 90 m (0: everywhere)
-            var stones: Float = 0.5                        // the scattered pebbles read as litter: off until the bake places them properly
+            var stones: Float = 90                         // roadside rocks, and the small stones on the gravel shoulder
             if let k = LaunchArgs.all.lastIndex(of: "-stone-reach"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { stones = v }
             surface.stoneReach = stones > 0 ? stones * 39.37 : .infinity           // stones and pebbles drawn to 110 m
             for k in ["drive-status.json", "error.txt"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(k)) }
@@ -2708,7 +2719,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         }
         if let d = drive {
             d.steerIn = -move.x; frameThings = []; d.probing = renderer.surface
-            if driveWaitingSince == 0 { driveWaitingSince = now }
+            if driveWaitingSince == 0 || d.needsGround { driveWaitingSince = now; d.needsGround = false; d.waiting = true }
             if d.waiting || driveWaitingSince == now {        // until the level round the car is on the GPU (or 90 s), the car waits
                 let ok = frame % 10 == 0 ? (renderer.surface?.ready(around: d.groundPoint, radius: 100 * 39.37) ?? true) : false
                 d.waiting = !(ok || now - driveWaitingSince > 90)
@@ -2722,19 +2733,25 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             renderer.overlay = { enc, vp, format in tr.encode(enc, vp: vp, things: list, time: clock, format: format) }
         } else { renderer.overlay = nil }
         if let d = drive, let sf = renderer.surface {
-            let model = d.model, chassis = d.chassis, steer = d.car.steer, spin = d.car.spin, eye = camera.eye, ground = d.groundPoint, yaw = d.car.yaw, dr = d.renderer
+            let model = d.model, chassis = d.chassis, steer = d.car.steer, spins = d.car.wheelAngle, blur = d.wheelBlur, eye = camera.eye, ground = d.groundPoint, yaw = d.car.yaw, dr = d.renderer
             let reach = sf.light(at: ground + SIMD3(0, 0, 40))?.x ?? 1
+            // the sun on the car's nose and on its tail: the shade of the palms passes along the body as it drives through
+            let along = SIMD3<Float>(cos(yaw), sin(yaw), 0) * (1.9 * inchesPerMetre)
+            let sunNose = sf.light(at: ground + along + SIMD3(0, 0, 40))?.x ?? reach, sunTail = sf.light(at: ground - along + SIMD3(0, 0, 40))?.x ?? reach
+            let was = dr.shadeEnds ?? SIMD2<Float>(sunNose, sunTail); dr.shadeEnds = was + (SIMD2<Float>(sunNose, sunTail) - was) * 0.14
             let sunT = sf.sunTravels, sunI = sf.sunIrradiance, skyR = sf.skyRadiance, ex = sf.exposure
-            let showCar = d.probe != 6, showSky = true, showLife = true, birds = d.birds.instances, spd = abs(d.car.u), wetRoad = sf.wetness
+            let showCar = d.probe != 6, showSky = true, showLife = true, birds = d.birds.instances, spd = abs(d.car.u), wetRoad = sf.wetness, marks = d.marks
             renderer.overlay = { enc, vp, format in
                 if showSky { dr.encodeSky(enc, vp: vp, eye: eye, format: format) }
                 if showLife { dr.encodeBirds(enc, vp: vp, eye: eye, birds: birds, sunTravels: sunT, sunIrradiance: sunI, sky: skyR, exposure: ex, format: format) }
-                if showCar { dr.encodeCar(enc, vp: vp, model: model, chassis: chassis, steer: steer, spin: spin, eye: eye, ground: ground, yaw: yaw, sunTravels: sunT, sunIrradiance: sunI, sunReach: reach, sky: skyR, exposure: ex, fog: SIMD4(0, 0, 0, 0), format: format)
+                if showCar { dr.encodeMarks(enc, vp: vp, eye: eye, marks: marks, format: format) }
+                if showCar { dr.encodeCar(enc, vp: vp, model: model, chassis: chassis, steer: steer, spins: spins, blur: blur, eye: eye, ground: ground, yaw: yaw, sunTravels: sunT, sunIrradiance: sunI, sunReach: reach, sky: skyR, exposure: ex, fog: SIMD4(0, 0, 0, 0), format: format)
                     if showLife { dr.encodeGlows(enc, vp: vp, model: model, eye: eye, groundZ: ground.z, wetRoad: wetRoad, format: format) }
                     dr.encodeSpray(enc, vp: vp, model: chassis, speed: spd, wetness: wetRoad, sunIrradiance: sunI, sky: skyR, exposure: ex, format: format) }
             }
             let kmh = d.car.speedKmh.isFinite ? Int(d.car.speedKmh.rounded()) : -1
             if kmh != lastSpeedShown, frame % 4 == 0 { lastSpeedShown = kmh; let g = d.car.gear; let gs: String = g < 0 ? "R" : (g == 0 ? "N" : String(g)); speedText = "\(kmh) km/h   \(gs)" }
+            if frame % 6 == 0 { let rv = Double(min(1, max(0, d.car.rpm / 8200))); if abs(rv - revBar) > 0.015 { revBar = rv } }
         }
         if let pg = proving, let ar = actors {
             pg.advance(now: now, eye: camera.eye, yawDegrees: camera.yaw * 180 / .pi, pitchDegrees: -camera.pitchUp * 180 / .pi, firing: now.truncatingRemainder(dividingBy: 4) < 0.6)
@@ -2815,6 +2832,12 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         let dsz = view.drawableSize; let dw = drawableNow?.texture.width ?? Int(dsz.width), dh = drawableNow?.texture.height ?? Int(dsz.height)
         let fxPass = wantFX && GPUProbe.mode != 3 ? upscaler?.scenePass(width: dw, height: dh, format: view.colorPixelFormat, clear: view.clearColor) : nil
         if fxPass == nil, drawableNow == nil { drawableNow = view.currentDrawable; if drawableNow == nil { return } }
+        // SALTLINE: the car's surroundings for its reflections, one face of a small cube each frame, before the frame's own pass
+        if let d = drive, let sf = renderer.surface, RenderSamples.count == 1, !d.waiting, !LaunchArgs.all.contains("-no-mirror-cube") {
+            let c = SIMD3<Float>(d.car.pos.x, d.car.pos.y, d.car.z + 0.9) * inchesPerMetre
+            d.renderer.encodeEnvironment(cb, surface: sf, centre: c, format: view.colorPixelFormat, atmo: renderer.atmo, tintMul: renderer.tintMul, tintAdd: renderer.tintAdd)
+            sf.surroundCube = LaunchArgs.all.contains("-no-road-cube") ? nil : d.renderer.surroundings      // the wet road mirrors the same picture
+        } else if let sf = renderer.surface, drive != nil { sf.surroundCube = nil }
         guard let pass = fxPass ?? view.currentRenderPassDescriptor, let enc = cb.makeRenderCommandEncoder(descriptor: pass) else { return }
         let e0 = CACurrentMediaTime(); mainTimes.drawable = max(mainTimes.drawable, (e0 - d0) * 1000)
         lastSize = fxPass != nil ? (upscaler?.inputSize ?? (dw, dh)) : (dw, dh)      // the true size of the frame being drawn
@@ -2828,6 +2851,11 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         enc.endEncoding()
         var outCB = cb
         if fxPass != nil {
+            if let sf = renderer.surface, drive != nil {      // where the sun stands on the screen (the camera pass draws its shafts of light from there)
+                let far = camera.eye + (-sf.sunTravels) * 4.0e6
+                let cl = camera.matrix(width: w, height: h, xs: s, ys: s, xc: w / 2 - 0.5, yc: h / 2 - 0.5) * SIMD4<Float>(far.x, far.y, far.z, 1)
+                upscaler?.sunUV = cl.w > 1 ? SIMD2<Float>(cl.x / cl.w * 0.5 + 0.5, 0.5 - cl.y / cl.w * 0.5) : SIMD2<Float>(-10, -10)
+            }
             upscaler?.post = drive != nil && drive?.probe != 2 && drive?.probe != 9 && !LaunchArgs.all.contains("-no-post"); upscaler?.motionBlur = 0.4 * min(1, max(0, (abs(drive?.car.u ?? 0) - 14) / 30))   // a hint of speed at the edges, not a smear
             if splitFrame {
                 upscaler?.prepare(cb)
@@ -2895,7 +2923,8 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                                              "heat": ProcessInfo.processInfo.thermalState.rawValue, "speedKmh": fin(Double(d.car.speedKmh)), "routeIndex": d.routeIndex, "routePoints": d.route.points.count,
                                              "tilesLoaded": sf?.loadedTileCount ?? 0, "tilesDrawn": sf?.lastTiles ?? 0, "trianglesDrawn": sf?.lastTriangles ?? 0, "carTriangles": d.renderer.carTriangles,
                                              "backdrop": d.renderer.sky != nil, "car": d.renderer.hasCar, "metalfx": upscaler?.active ?? false, "assetErrors": sf?.assetLoadErrors ?? 0, "memoryMB": appMemoryMB(), "auto": d.auto,
-                                             "battery": UIDevice.current.batteryLevel, "lowPower": ProcessInfo.processInfo.isLowPowerModeEnabled, "gpuMsByPart": probes]
+                                             "battery": UIDevice.current.batteryLevel, "lowPower": ProcessInfo.processInfo.isLowPowerModeEnabled, "gpuMsByPart": probes,
+                                             "levelCopies": GPUProbe.copies, "gear": d.car.gear, "rpm": fin(Double(d.car.rpm)), "mirrorCube": d.renderer.envReady]
                     if JSONSerialization.isValidJSONObject(st), let data = try? JSONSerialization.data(withJSONObject: st, options: [.prettyPrinted, .sortedKeys]) { try? data.write(to: documents.appendingPathComponent("drive-status.json")) }
                     NSLog("CELLS DRIVE fps=%.1f gpuMs=%.2f busy=%.1f%% heat=%lld tiles=%lld tris=%lld speed=%.0f", fps, ms, ms * fps / 10, Int64(ProcessInfo.processInfo.thermalState.rawValue), Int64(sf?.lastTiles ?? 0), Int64(sf?.lastTriangles ?? 0), d.car.speedKmh)
                 }
@@ -2952,7 +2981,11 @@ struct RootView: View {
                     }
                     Spacer()
                 }.padding(.leading, 64).padding(.bottom, 22) }
-                VStack { Spacer(); Text(game.speedText).font(.system(size: 30, weight: .heavy, design: .rounded)).foregroundColor(.white).shadow(radius: 4).padding(.bottom, 24) }
+                VStack(spacing: 5) { Spacer(); Text(game.speedText).font(.system(size: 30, weight: .heavy, design: .rounded)).foregroundColor(.white).shadow(radius: 4)
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Color.white.opacity(0.2)).frame(width: 190, height: 6)
+                        Capsule().fill(game.revBar > 0.92 ? Color.red : Color(red: 0.35, green: 0.9, blue: 0.55)).frame(width: max(6, 190 * game.revBar), height: 6)
+                    }.padding(.bottom, 18) }
             }
             if game.onExit != nil {
                 VStack { HStack { Spacer(); Text("EXIT").font(.system(size: 13, weight: .bold)).foregroundColor(.white).padding(10).background(Capsule().fill(Color.white.opacity(0.18))).onTapGesture { game.exit() } }.padding(.trailing, 70).padding(.top, 10); Spacer() }
@@ -4210,11 +4243,172 @@ final class TelegramLink: ObservableObject {
         for n in needed {
             fetch(name: game + ".stream/" + n) { url in
                 var problem: String?
-                if let url { let dest = folder.appendingPathComponent(n); try? FileManager.default.removeItem(at: dest); do { try FileManager.default.copyItem(at: url, to: dest) } catch { problem = "\(error)" } }
+                if let url { let dest = folder.appendingPathComponent(n); try? FileManager.default.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
+                    try? FileManager.default.removeItem(at: dest); do { try FileManager.default.copyItem(at: url, to: dest) } catch { problem = "\(error)" } }
                 else { problem = "\(n) is not in Telegram yet" }
                 DispatchQueue.main.async { if let problem { failed = problem }; left -= 1
                     if left == 0 { NSLog("CELLS TELEGRAM loading screen files=%lld seconds=%.1f", Int64(needed.count), CACurrentMediaTime() - t0); completion(failed) } }
             }
+        }
+    }
+}
+
+/// SALTLINE's level in Telegram: a few large pack files (the level's regions joined end to end, about 40 MB each) beside its
+/// small files, instead of one message for each of 500 regions. packs.json says where each region lies in which pack.
+enum LevelPacks {
+    struct Entry { let pack: String; let offset: Int; let bytes: Int; let sha256: String }
+    static func hex(_ d: Data) -> String { SHA256.hash(data: d).map { String(format: "%02x", $0) }.joined() }
+
+    /// packs.json: the packs in order, and where each region lies.
+    static func index(_ url: URL) -> (packs: [String], regions: [String: Entry])? {
+        guard let d = try? Data(contentsOf: url), let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any], let list = j["packs"] as? [[String: Any]] else { return nil }
+        var packs: [String] = []; var regions: [String: Entry] = [:]
+        for p in list {
+            guard let name = p["name"] as? String, let rs = p["regions"] as? [[String: Any]] else { return nil }
+            packs.append(name)
+            for r in rs {
+                guard let n = r["name"] as? String, let o = (r["offset"] as? NSNumber)?.intValue, let b = (r["bytes"] as? NSNumber)?.intValue, let h = r["sha256"] as? String else { return nil }
+                regions[n] = Entry(pack: name, offset: o, bytes: b, sha256: h)
+            }
+        }
+        return (packs, regions)
+    }
+
+    /// A new level, once: every file of the level at `root` (the bake's output on the web) comes to the phone, each region
+    /// checked by size and sha256 against the level's manifest; the regions are joined into packs in `folder`, which then
+    /// holds exactly what goes to Telegram. Calls back off the main thread with nil, or with what went wrong.
+    static func intake(root: URL, folder: URL, progress: @escaping (String) -> Void, completion: @escaping (String?) -> Void) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            let fm = FileManager.default, tmp = fm.temporaryDirectory.appendingPathComponent("saltline-intake", isDirectory: true)
+            try? fm.removeItem(at: folder); try? fm.removeItem(at: tmp)
+            do {
+                try fm.createDirectory(at: folder.appendingPathComponent("car"), withIntermediateDirectories: true)
+                try fm.createDirectory(at: folder.appendingPathComponent("packs"), withIntermediateDirectories: true)
+                try fm.createDirectory(at: tmp, withIntermediateDirectories: true)
+            } catch { completion("no room for the level: \(error.localizedDescription)"); return }
+            func get(_ rel: String, to dest: URL) -> Bool {
+                let sem = DispatchSemaphore(value: 0); var ok = false
+                URLSession.shared.downloadTask(with: root.appendingPathComponent(rel)) { t, resp, _ in
+                    if let t, (resp as? HTTPURLResponse)?.statusCode == 200 { try? fm.removeItem(at: dest); ok = (try? fm.moveItem(at: t, to: dest)) != nil }
+                    sem.signal()
+                }.resume()
+                sem.wait(); return ok
+            }
+            let small: [(String, Bool)] = [("manifest.json", true), ("base.jsnw", true), ("prefetch-order.json", true), ("openworld-poses.json", true), ("sky.jpg", true), ("sky.json", true),
+                                           ("car/car.json", true), ("car/car.bin", true), ("openworld-extras.json", false), ("openworld.rules", false)]
+            for (rel, must) in small {
+                progress("Fetching the new level: \(rel)")
+                if !get(rel, to: folder.appendingPathComponent(rel)), must { completion("\(rel) did not arrive"); return }
+            }
+            // the car's pictures, named in car.json
+            if let text = try? String(contentsOf: folder.appendingPathComponent("car/car.json"), encoding: .utf8), let rx = try? NSRegularExpression(pattern: "\"([A-Za-z0-9_.-]+\\.(?:jpg|png))\"") {
+                var seen: Set<String> = []
+                for m in rx.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+                    if let r = Range(m.range(at: 1), in: text) { let n = String(text[r]); if seen.insert(n).inserted { _ = get("car/" + n, to: folder.appendingPathComponent("car/" + n)) } }
+                }
+            }
+            guard let md = try? Data(contentsOf: folder.appendingPathComponent("manifest.json")), let mj = try? JSONSerialization.jsonObject(with: md) as? [String: Any],
+                  let regs = mj["regions"] as? [String: [String: Any]], !regs.isEmpty,
+                  let od = try? Data(contentsOf: folder.appendingPathComponent("prefetch-order.json")), let oj = try? JSONSerialization.jsonObject(with: od) as? [String: Any],
+                  let order = oj["order"] as? [[String: Any]] else { completion("the level's manifest cannot be read"); return }
+            // in the order the route first needs them, then any that order leaves out
+            var names: [String] = order.compactMap { $0["name"] as? String }.filter { regs[$0] != nil }
+            let listed = Set(names); names += regs.keys.filter { !listed.contains($0) }.sorted()
+            func size(_ n: String) -> Int { (regs[n]?["bytes"] as? NSNumber)?.intValue ?? -1 }
+            let total = names.reduce(0) { $0 + max(0, size($1)) }
+            let lock = NSLock(); var done = 0, doneBytes = 0; var bad: String?
+            let gate = DispatchSemaphore(value: 8), group = DispatchGroup()
+            for n in names {
+                gate.wait()
+                lock.lock(); let stop = bad != nil; lock.unlock()
+                if stop { gate.signal(); break }
+                group.enter()
+                DispatchQueue.global(qos: .userInitiated).async {
+                    let want = size(n), sha = regs[n]?["sha256"] as? String ?? "", dest = tmp.appendingPathComponent(n + ".jsnr")
+                    var good = false, tries = 0
+                    while !good, tries < 3 {
+                        tries += 1
+                        if get("regions/" + n + ".jsnr", to: dest), let d = try? Data(contentsOf: dest, options: .alwaysMapped) { good = d.count == want && hex(d) == sha }
+                    }
+                    lock.lock(); if good { done += 1; doneBytes += want } else if bad == nil { bad = n }; let a = done, b = doneBytes; lock.unlock()
+                    if a % 10 == 0 { progress(String(format: "Fetching the new level: %d of %d files, %.0f of %.0f MB", a, names.count, Double(b) / 1_048_576, Double(total) / 1_048_576)) }
+                    gate.signal(); group.leave()
+                }
+            }
+            group.wait()
+            if let bad { completion("region \(bad) did not arrive intact"); return }
+            progress("Packing the level for Telegram…")
+            var packs: [[String: Any]] = []; var current = Data(); var entries: [[String: Any]] = []; let limit = 40 * 1_048_576
+            func flush() -> Bool {
+                if entries.isEmpty { return true }
+                let name = String(format: "pack%03d.bin", packs.count)
+                do { try current.write(to: folder.appendingPathComponent("packs/" + name)) } catch { return false }
+                packs.append(["name": name, "bytes": current.count, "regions": entries]); current = Data(); entries = []; return true
+            }
+            for n in names {
+                guard let d = try? Data(contentsOf: tmp.appendingPathComponent(n + ".jsnr")) else { completion("region \(n) was lost while packing"); return }
+                if current.count > 0, current.count + d.count > limit, !flush() { completion("no room to pack the level"); return }
+                entries.append(["name": n, "offset": current.count, "bytes": d.count, "sha256": regs[n]?["sha256"] as? String ?? ""]); current.append(d)
+            }
+            if !flush() { completion("no room to pack the level"); return }
+            guard let pj = try? JSONSerialization.data(withJSONObject: ["packs": packs], options: [.sortedKeys]), (try? pj.write(to: folder.appendingPathComponent("packs.json"))) != nil else { completion("packs.json could not be written"); return }
+            try? fm.removeItem(at: tmp)
+            NSLog("CELLS TELEGRAM intake regions=%lld MB=%.1f packs=%lld", Int64(names.count), Double(total) / 1_048_576, Int64(packs.count))
+            completion(nil)
+        }
+    }
+
+    /// The level's regions out of Telegram into the play cache: each pack whose regions are not all in the cache is downloaded,
+    /// cut into its regions (each checked by size and sha256) and deleted again. Calls back on the main thread.
+    static func unpack(tg: TelegramLink, game: String, index url: URL, cache: URL, note: @escaping (String) -> Void,
+                       completion: @escaping (_ failed: Int, _ megabytes: Double, _ seconds: Double) -> Void) {
+        guard let ix = index(url) else { completion(-1, 0, 0); return }
+        try? FileManager.default.createDirectory(at: cache, withIntermediateDirectories: true)
+        let t0 = CACurrentMediaTime()
+        DispatchQueue.global(qos: .userInitiated).async {
+            let fm = FileManager.default, lock = NSLock(); var failed = 0, bytes = 0, packsDone = 0
+            let byPack = Dictionary(grouping: ix.regions, by: { $0.value.pack })
+            let gate = DispatchSemaphore(value: 4), group = DispatchGroup()
+            for pack in ix.packs {
+                let missing = (byPack[pack] ?? []).filter { r in ((try? fm.attributesOfItem(atPath: cache.appendingPathComponent(r.key + ".jsnr").path))?[.size] as? Int) != r.value.bytes }
+                if missing.isEmpty { lock.lock(); packsDone += 1; lock.unlock(); continue }
+                gate.wait(); group.enter()
+                let tmp = fm.temporaryDirectory.appendingPathComponent("saltline-" + UUID().uuidString + "-" + pack)
+                tg.fetchInto(name: game + ".stream/packs/" + pack, dest: tmp) { ok in
+                    var lost = 0, got = 0
+                    if ok, let d = try? Data(contentsOf: tmp, options: .alwaysMapped) {
+                        for r in missing {
+                            let e = r.value
+                            if e.offset >= 0, e.offset + e.bytes <= d.count {
+                                let part = d.subdata(in: e.offset..<(e.offset + e.bytes))
+                                if hex(part) == e.sha256, (try? part.write(to: cache.appendingPathComponent(r.key + ".jsnr"))) != nil { got += e.bytes } else { lost += 1 }
+                            } else { lost += 1 }
+                        }
+                    } else { lost = missing.count }
+                    try? fm.removeItem(at: tmp)
+                    lock.lock(); failed += lost; bytes += got; packsDone += 1; let k = packsDone, b = bytes; lock.unlock()
+                    let s = CACurrentMediaTime() - t0
+                    DispatchQueue.main.async { note(String(format: "Loading the level from Telegram: pack %d of %d, %.0f MB (%.1f MB/s)", k, ix.packs.count, Double(b) / 1_048_576, Double(b) / 1_048_576 / max(s, 0.001))) }
+                    gate.signal(); group.leave()
+                }
+            }
+            group.wait()
+            let s = CACurrentMediaTime() - t0
+            NSLog("CELLS TELEGRAM packs MB=%.1f failed=%lld seconds=%.1f", Double(bytes) / 1_048_576, Int64(failed), s)
+            DispatchQueue.main.async { completion(failed, Double(bytes) / 1_048_576, s) }
+        }
+    }
+
+    /// One region for the play cache while playing (it was pushed out of the cache, or its pack failed on the loading screen).
+    static func one(tg: TelegramLink, game: String, name: String, entry e: Entry, dest: URL, done: @escaping (Bool) -> Void) {
+        let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("saltline-" + UUID().uuidString + "-" + e.pack)
+        tg.fetchInto(name: game + ".stream/packs/" + e.pack, dest: tmp) { ok in
+            var good = false
+            if ok, let d = try? Data(contentsOf: tmp, options: .alwaysMapped), e.offset >= 0, e.offset + e.bytes <= d.count {
+                let part = d.subdata(in: e.offset..<(e.offset + e.bytes))
+                try? FileManager.default.removeItem(at: dest); good = hex(part) == e.sha256 && (try? part.write(to: dest)) != nil
+            }
+            try? FileManager.default.removeItem(at: tmp); done(good)
         }
     }
 }
@@ -4224,6 +4418,8 @@ struct HallowHome: View {
     @ObservedObject var tg = TelegramLink.shared
     @State private var phone = ""; @State private var code = ""; @State private var password = ""
     @State private var playing = false; @State private var note = ""; @State private var importing = false
+    @State private var lookedInSaved = false
+    private let statusTick = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
     var body: some View {
         if playing { RootView(onExit: { playing = false }) }
         else {
@@ -4262,7 +4458,8 @@ struct HallowHome: View {
                 }
             }
             .sheet(isPresented: $importing) { ImportView() }
-            .onAppear { tg.start(); if auto, tg.step == .ready { upload() } }
+            .onAppear { if driving { try? FileManager.default.removeItem(at: documentsFolder.appendingPathComponent("drive-status.json")) }; tg.start(); if auto, tg.step == .ready { upload() } }
+            .onReceive(statusTick) { _ in if driving { writeStatus() } }
             .onChange(of: tg.step) { step in if auto, step == .ready { upload() } }
             .onChange(of: tg.uploadFinished) { done in if auto, done { play() } }
         }
@@ -4279,7 +4476,53 @@ struct HallowHome: View {
     /// A game from scene_bake.py, which always writes prefetch-order.json.
     private var named: Bool { LaunchArgs.all.contains("-game") }
 
+    /// SALTLINE (-drive): the level is kept in Telegram and nowhere else.
+    private var driving: Bool { LaunchArgs.all.contains("-drive") }
+    private var documentsFolder: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0] }
+    private var intakeFolder: URL { documentsFolder.appendingPathComponent("telegram-intake/" + game + ".stream") }
+    /// Where things stand, for whoever started the app from the Mac (Documents/tg-status.json, every 2 s until play starts).
+    private func writeStatus() {
+        let prefix = game + ".stream/"
+        let st: [String: Any] = ["step": "\(tg.step)", "status": tg.status, "note": note, "upload": tg.uploadNote, "preload": tg.preloadNote, "uploading": tg.uploading,
+                                 "filesInTelegram": tg.index.keys.filter { $0.hasPrefix(prefix) }.count, "game": game, "playing": playing]
+        if let d = try? JSONSerialization.data(withJSONObject: st, options: [.prettyPrinted, .sortedKeys]) { try? d.write(to: documentsFolder.appendingPathComponent("tg-status.json")) }
+    }
+    /// If Saved Messages does not hold all of this level yet, it is brought once from the bake's output (-intake URL), checked,
+    /// packed and uploaded; play() then deletes the phone's own copy. Otherwise nothing is fetched from anywhere but Telegram.
+    private func saltlineStore() {
+        let prefix = game + ".stream/", a = LaunchArgs.all, folder = intakeFolder
+        let inTelegram = Set(tg.index.keys.filter { $0.hasPrefix(prefix) }.map { String($0.dropFirst(prefix.count)) })
+        if inTelegram.isEmpty, !lookedInSaved { lookedInSaved = true; note = "Looking for this level in Saved Messages…"; tg.rebuildIndex { _ in DispatchQueue.main.async { saltlineStore() } }; return }
+        func send() { note = "Putting the level into Telegram…"; tg.upload(folder: folder, prefix: prefix) }
+        func bring() {
+            if FileManager.default.fileExists(atPath: folder.appendingPathComponent("packs.json").path) { send(); return }     // packed on an earlier run; its upload was cut short
+            guard let i = a.firstIndex(of: "-intake"), i + 1 < a.count, let root = URL(string: a[i + 1]) else { note = "This level is not in Telegram yet, and no -intake address was given"; return }
+            note = "Fetching the new level…"
+            LevelPacks.intake(root: root, folder: folder, progress: { s in DispatchQueue.main.async { note = s } }) { problem in
+                DispatchQueue.main.async {
+                    if let problem { note = "The level could not be fetched: \(problem)"; NSLog("CELLS TELEGRAM intake failed %@", problem); return }
+                    send()
+                }
+            }
+        }
+        // all there already? The list of packs is read from Telegram's own packs.json
+        if inTelegram.contains("packs.json"), inTelegram.contains("base.jsnw"), inTelegram.contains("manifest.json") {
+            tg.fetch(name: prefix + "packs.json") { url in
+                let packs = url.flatMap { LevelPacks.index($0) }?.packs ?? []
+                DispatchQueue.main.async {
+                    if !packs.isEmpty, packs.allSatisfy({ inTelegram.contains("packs/" + $0) }) {
+                        note = "This level is in Telegram (\(inTelegram.count) files)"; NSLog("CELLS TELEGRAM level already stored files=%lld", Int64(inTelegram.count))
+                        if tg.uploadFinished { play() } else { tg.uploadFinished = true }
+                    } else { bring() }
+                }
+            }
+            return
+        }
+        bring()
+    }
+
     private func upload() {
+        if driving { saltlineStore(); return }
         if LaunchArgs.all.contains("-reupload") { tg.forgetUploads(prefix: game + ".stream/") }      // a new bake of the same game: send it again
         // a game baked by scene_bake.py ships in Data/games/NAME.stream (the project copies that whole folder); the test worlds in Data/
         if let data = Bundle.main.url(forResource: "Data", withExtension: nil) {
@@ -4295,8 +4538,22 @@ struct HallowHome: View {
         // route needs first (prefetch-order.json), up to -preload-mb (default 985); the rest stream while playing.
         let preload = game == "brutal" || named
         var extra: [String] = []
-        if ow { extra = ["actors.pga", "skins.pgs", "openworld.rules", "openworld-extras.json", "openworld-poses.json"] }
-        if preload { extra.append("prefetch-order.json") }
+        if driving {
+            let prefix = game + ".stream/", fm = FileManager.default
+            // just uploaded: every file must be in Telegram before the phone's own copy goes
+            if let e = fm.enumerator(at: intakeFolder, includingPropertiesForKeys: [.isRegularFileKey]) {
+                var missing: [String] = []
+                for case let u as URL in e where (try? u.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true {
+                    let n = u.standardizedFileURL.path.replacingOccurrences(of: intakeFolder.standardizedFileURL.path + "/", with: ""); if tg.index[prefix + n] == nil { missing.append(n) }
+                }
+                if !missing.isEmpty { note = "\(missing.count) files did not reach Telegram (\(missing[0])…); open the game again to send them"; NSLog("CELLS TELEGRAM upload incomplete missing=%lld", Int64(missing.count)); return }
+                try? fm.removeItem(at: intakeFolder)
+            }
+            extra = tg.index.keys.filter { $0.hasPrefix(prefix) && !$0.contains("/packs/") && !$0.contains("/regions/") }.map { String($0.dropFirst(prefix.count)) }.filter { $0 != "base.jsnw" && $0 != "manifest.json" }
+        } else {
+            if ow { extra = ["actors.pga", "skins.pgs", "openworld.rules", "openworld-extras.json", "openworld-poses.json"] }
+            if preload { extra.append("prefetch-order.json") }
+        }
         let also = extra
         tg.forgetLocalCopies(prefix: game + ".stream/") {
             tg.preparePlay(game: game, also: also) { failed in
@@ -4310,7 +4567,15 @@ struct HallowHome: View {
                     var minutes = "5"
                     if let i = given.firstIndex(of: "-minutes"), i + 1 < given.count { minutes = given[i + 1] }
                     let me: String = CommandLine.arguments.first ?? "app"
-                    if ow {
+                    if driving {
+                        var a: [String] = [me, "-drive", "-pack", game + "-streamed", "-only", "-telegram", "-cache-mb", String(Int(cacheMB))]
+                        for flag in ["-autodrive", "-no-mirror-cube", "-metalfx", "-no-post", "-split", "-loud", "-silent", "-no-road-cube"] where given.contains(flag) { a.append(flag) }
+                        for flag in ["-crawl", "-start", "-start-m", "-copies", "-stone-reach", "-plant-reach", "-reach", "-msaa", "-screen-scale", "-render-scale"] {
+                            if let i = given.lastIndex(of: flag), i + 1 < given.count { a += [flag, given[i + 1]] }
+                        }
+                        LaunchArgs.all = a
+                    }
+                    else if ow {
                         var a: [String] = [me, "-pack", game + "-streamed", "-only"]
                         a.append(given.contains("-interactive-ow") ? "-interactive-ow" : "-bench")
                         if given.contains("-game") { a += ["-game", game] }
@@ -4329,6 +4594,17 @@ struct HallowHome: View {
                     playing = true
                 }
                 guard preload else { start(); return }
+                if driving {       // the whole level out of its packs into the play cache (what is there already stays), then drive
+                    let cache = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("streamed/" + game)
+                    if given.contains("-cold") { try? FileManager.default.removeItem(at: cache) }
+                    note = "Loading the level from Telegram…"
+                    LevelPacks.unpack(tg: tg, game: game, index: tg.playFolder.appendingPathComponent(game + ".stream/packs.json"), cache: cache, note: { s in tg.preloadNote = s }) { failed, mb, s in
+                        if failed != 0 { note = failed < 0 ? "The level's pack list is missing in Telegram" : "\(failed) parts of the level did not arrive; they are fetched while driving"
+                            NSLog("CELLS TELEGRAM packs incomplete failed=%lld", Int64(failed)); if failed < 0 { return } }
+                        start()
+                    }
+                    return
+                }
                 let folder = tg.playFolder.appendingPathComponent(game + ".stream")
                 guard let d = try? Data(contentsOf: folder.appendingPathComponent("prefetch-order.json")), let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
                       let list = j["order"] as? [[String: Any]] else { note = "Cannot play yet: prefetch-order.json is damaged"; NSLog("CELLS TELEGRAM play failed prefetch order"); return }
@@ -4945,13 +5221,13 @@ struct SurfaceUniforms {
     var tintAdd: SIMD4<Float>
     var skyMap: SIMD4<Float> = .zero  // the backdrop's sun column (0-1), the sun's azimuth (rad), 1 when a backdrop is bound (SALTLINE)
 }
-struct SurfaceMaterialUniforms { var kind: Int32; var masked: Int32; var glow: Int32; var sunRed: Int32 = 0; var tint: Int32 = 0; var pad0: Int32 = 0, pad1: Int32 = 0, pad2: Int32 = 0 }   // sunRed: split light, the sun term is .r of its own texture
+struct SurfaceMaterialUniforms { var kind: Int32; var masked: Int32; var glow: Int32; var sunRed: Int32 = 0; var tint: Int32 = 0; var card: Int32 = 0, pad1: Int32 = 0, pad2: Int32 = 0 }   // sunRed: split light, the sun term is .r of its own texture
 
 let surfaceShaderSource = """
 #include <metal_stdlib>
 using namespace metal;
 struct SU { float4x4 vp; float4 eyeTime; float4 sun; float4 sunIrr; float4 skyMul; float4 fog; float4 weather; float4 skyColour; float4 tintMul; float4 tintAdd; float4 skyMap; };
-struct SM { int kind; int masked; int glow; int sunRed; int tint; int pad0; int pad1; int pad2; };   // tint 1: palm leaves (their colour was a Blender node graph, so they arrived white)
+struct SM { int kind; int masked; int glow; int sunRed; int tint; int card; int pad1; int pad2; };   // card: a plant drawn on flat cards; glow 2: a road sign's reflective face   // tint 1: palm leaves (their colour was a Blender node graph, so they arrived white)
 // Two pipelines from one shader: without the cut-out test, solid surfaces keep the GPU's hidden-surface removal (an Apple GPU then
 // shades each pixel once); cut-out leaves (masked) are drawn after all of them with the test.
 constant bool MASKED_PASS [[function_constant(0)]];
@@ -4967,6 +5243,7 @@ vertex SV s_vert(SIn in [[stage_in]], constant SU &u [[buffer(1)]], constant SM 
     o.world = w; o.position = u.vp * float4(w, 1.0); o.nrm = in.nrm; o.uv = in.uv; o.luv = in.luv; return o;
 }
 static half3 tone(half3 x) {           // the bake's own curve (ow_bake.py tone): ACES fit, then sRGB (half precision: twice the rate on Apple GPUs)
+    x = min(x, half3(48.0h));         // (half precision overflows in the curve above about 160: the sun's glint on water lost its red and showed cyan)
     x = clamp((x * (2.51h * x + 0.03h)) / (x * (2.43h * x + 0.59h) + 0.14h), 0.0h, 1.0h);
     return select(1.055h * pow(max(x, half3(0.0031308h)), half3(1.0h / 2.4h)) - 0.055h, 12.92h * x, x <= half3(0.0031308h));
 }
@@ -4976,7 +5253,8 @@ static float s_noise(float2 p) {
     return mix(mix(s_hash(i), s_hash(i + float2(1, 0)), w.x), mix(s_hash(i + float2(0, 1)), s_hash(i + float2(1, 1)), w.x), w.y);
 }
 fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant SM &m [[buffer(2)]],
-                      texture2d<half> albedo [[texture(0)]], texture2d<half> light [[texture(1)]], texture2d<half> sunTex [[texture(2)]], texture2d<half> skyTex [[texture(3)]], sampler tex [[sampler(0)]], sampler lin [[sampler(1)]]) {
+                      texture2d<half> albedo [[texture(0)]], texture2d<half> light [[texture(1)]], texture2d<half> sunTex [[texture(2)]], texture2d<half> skyTex [[texture(3)]], texturecube<half> surround [[texture(4)]], sampler tex [[sampler(0)]], sampler lin [[sampler(1)]]) {
+    float3 wdx = dfdx(in.world), wdy = dfdy(in.world); float2 udx = dfdx(in.uv), udy = dfdy(in.uv);    // (taken before the cut-out test)
     half4 a = albedo.sample(tex, in.uv);
     if (MASKED_PASS && a.a < (A2C ? 0.06h : 0.5h)) discard_fragment();
     if (m.tint != 0) {                     // the palm's own colours, as its Blender material made them (green leaflets, grey-brown bark)
@@ -4991,6 +5269,29 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     float3 v = u.eyeTime.xyz - in.world; float dist = length(v); half3 vd = half3(v / max(dist, 0.001));
     half3 n = half3(normalize(in.nrm)); if (dot(n, vd) < 0.0h) n = -n;
     half3 n0 = n; half puddle = 0.0h; half foam = 0.0h; int fm = int(u.tintAdd.w + 0.5);
+    // A plant drawn on a flat card is lit as the rounded thing it stands for (SALTLINE): its normal swings round from one edge
+    // of the card to the other and leans up toward the top, so each crown has a sunlit side and a side in its own shade.
+    half crown = 0.0h;
+    if (m.card != 0) {
+        float det = udx.x * udy.y - udx.y * udy.x; float sg = det < 0.0 ? -1.0 : 1.0;
+        float3 T = (wdx * udy.y - wdy * udx.y) * sg; float3 B = (wdy * udx.x - wdx * udy.x) * sg; float tl = length(T);
+        if (tl > 1e-7) {
+            float su = in.uv.x * 2.0 - 1.0; float up = B.z >= 0.0 ? in.uv.y : 1.0 - in.uv.y;
+            float3 nf = float3(n) * sqrt(max(1.0 - 0.85 * su * su, 0.05)) + (T / tl) * (0.92 * su) + float3(0.0, 0.0, clamp(up * 1.1 - 0.25, -0.2, 0.9));
+            n = half3(normalize(nf)); crown = 1.0h;
+        }
+    }
+    // the grain of asphalt and soil close to the eye (the baked colour is one texel every few centimetres): fades out where a
+    // pixel covers more than the grain, a few metres from the camera
+    half grain = 0.5h; half fine = 0.0h;
+    if (m.kind == 3 || m.kind == 4) {
+        float2 gp = in.world.xy / 39.37; float pix = max(length(wdx.xy), length(wdy.xy)) / 39.37;
+        fine = half(saturate(1.0 - pix / 0.035));
+        if (fine > 0.0h) {
+            grain = half(s_noise(gp * 90.0) * 0.6 + s_noise(gp * 31.0 + 7.7) * 0.4);
+            a.rgb *= 1.0h + fine * (grain - 0.5h) * (m.kind == 3 ? 0.5h : 0.7h);
+        }
+    }
     if (m.kind >= 3 && (fm & 2) == 0) {                     // (uniform per draw, so the derivatives below stay defined)
         // ground and road relief from their own pictures (SALTLINE): the light stones and dark cracks of the baked colour are
         // read as height, and the surface-gradient bump (Mikkelsen 2010) tilts the normal by it; no extra texture, a few
@@ -5004,7 +5305,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     if (m.kind == 3 && (fm & 2) == 0) {    // standing water in the road's dips: flat and black, a sharp mirror
         float2 pp = in.world.xy / 39.37;
         float nz = s_noise(pp * 0.42) * 0.62 + s_noise(pp * 1.9 + 13.1) * 0.38;
-        puddle = half(smoothstep(0.5, 0.64, nz)); n = normalize(mix(n, n0, puddle));
+        puddle = half(smoothstep(0.45, 0.58, nz)); n = normalize(mix(n, n0, puddle));
     }
     if (m.kind == 2 && u.skyMap.z > 0.5) {
         // the sea (SALTLINE): long swells and short chop (sums of travelling waves, deep-water speeds), calmer to the eye far off
@@ -5028,14 +5329,16 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         sunA = smoothstep(0.5h - w, 0.5h + w, code);
     }
     half cosl = max(dot(n, half3(-u.sun.xyz)), 0.0h);
-    if (m.kind == 1) cosl = 0.3h + 0.7h * abs(dot(n, half3(-u.sun.xyz)));   // a leaf is lit from either side (thin, it passes and scatters the light)
+    if (m.kind == 1) cosl = crown > 0.5h ? saturate((dot(n, half3(-u.sun.xyz)) + 0.3h) / 1.3h)        // a crown: its sunward side lit, the light wrapping a little way round
+                                         : 0.3h + 0.7h * abs(dot(n, half3(-u.sun.xyz)));              // a leaf is lit from either side (thin, it passes and scatters the light)
     half open = saturate(sunA * 1.4h + 0.15h);                          // rain only wets what the sky can reach
     half wet = (u.skyMap.w > 0.5 ? 0.0h : half(u.weather.x)) * smoothstep(0.55h, 0.9h, n.z) * open;   // skyMap.w: only roads get wet (SALTLINE)
     half roadWet = m.kind == 3 ? half(u.weather.x) : 0.0h;            // rain wets the road in shade as in sun     // a wet road: darker, and a mirror for the sky (SALTLINE)
     if (m.kind == 1) { half la = dot(a.rgb, half3(0.3h, 0.59h, 0.11h)); a.rgb = max(mix(half3(la), a.rgb, 1.15h), half3(0.0h)) * 0.85h; }   // leaves: their own green, not silver
-    half3 alb = a.rgb * (1.0h - 0.45h * wet) * (1.0h - 0.3h * roadWet) * (1.0h - 0.4h * puddle * roadWet);
-    half3 c = alb * 0.31831h * (ind * half3(u.skyMul.rgb) + half3(u.sunIrr.rgb) * cosl * sunA);
-    if (m.glow != 0) c += a.rgb * half(u.skyMul.w) * 0.9h;            // windows and lamps at night
+    half3 alb = a.rgb * (1.0h - 0.45h * wet) * (1.0h - 0.62h * roadWet) * (1.0h - 0.5h * puddle * roadWet);
+    half3 c = alb * 0.31831h * (ind * half3(u.skyMul.rgb) + half3(u.sunIrr.rgb) * cosl * sunA * (m.kind == 1 ? 0.6h : 1.0h));
+    if (m.glow == 1) c += a.rgb * half(u.skyMul.w) * 0.9h;            // windows and lamps at night
+    if (m.glow == 2) c += a.rgb * 0.5h;                               // a road sign's reflective sheeting: bright toward the driver in any light
     if (m.kind == 1 && u.skyMap.z > 0.5) {
         // leaves against the low sun glow through (thin leaves pass a warm part of the light), and no two plants are quite the same colour
         half back = half(pow(saturate(dot(-float3(vd), -float3(u.sun.xyz))), 5.0));
@@ -5056,16 +5359,25 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     half mirror = m.kind == 2 || m.kind == 5 ? 1.0h : max(wet, roadWet);    // water, steel and wet ground reflect the sky
     if (mirror > 0.0h) {
         half fres = 0.04h + 0.96h * pow(1.0h - saturate(dot(n, vd)), 5.0h);
-        if (m.kind == 3) fres = mix(fres * 0.75h, min(fres * 1.6h + 0.03h, 1.0h), puddle);
+        // wet asphalt: a soft sheen broken up by its stones where the film is thin, a sharp mirror where water stands
+        if (m.kind == 3) fres = mix(fres * (0.4h + 0.5h * mix(1.0h, grain * 1.7h, fine)), min(fres * 1.9h + 0.04h, 1.0h), puddle);
         if (m.kind == 5) fres = 0.35h + 0.65h * pow(1.0h - saturate(dot(n, vd)), 5.0h);           // zinc: a metal's reflectance
         half3 env = half3(u.skyColour.rgb);
         if (u.skyMap.z > 0.5) {                                         // the backdrop itself, seen in the mirror direction
             float3 r = reflect(-float3(vd), float3(n)); r.z = abs(r.z);
             float az = atan2(r.y, r.x); float el = asin(clamp(r.z, -1.0, 1.0));
             float2 suv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), clamp(0.5 - el / 3.14159265, 0.001, 0.999));
-            half3 sk = skyTex.sample(tex, suv, level(m.kind == 2 ? 1.5 : (m.kind == 5 ? 3.5 : 1.2 - float(puddle)))).rgb; env = pow(sk, half3(2.2h)) * (m.kind == 3 ? half3(1.75h, 1.5h, 1.3h) : half3(1.5h));
+            half3 sk = skyTex.sample(tex, suv, level(m.kind == 2 ? 1.5 : (m.kind == 5 ? 3.5 : 3.0 - 2.7 * float(puddle)))).rgb; env = pow(sk, half3(2.2h)) * (m.kind == 3 ? half3(1.75h, 1.5h, 1.3h) : half3(1.5h));
+            if (m.kind == 3) { half el2 = dot(env, half3(0.3h, 0.59h, 0.11h)); env = mix(half3(el2), env, 0.78h); }
         }
-        half seen = m.kind == 3 ? 0.3h + 0.7h * saturate(sunA * 1.2h) : (m.kind == 4 ? open : 1.0h);
+        bool around = m.kind == 3 && u.skyColour.w > 0.5;
+        if (around) {                 // what stands beside the road, seen in the wet: the palms and the hillside as dark shapes against the sky's glow
+            float3 r = reflect(-float3(vd), float3(n)); r.z = abs(r.z) + 0.02;      // (the picture of the car's surroundings, drawn one side a frame)
+            half3 sc = surround.sample(tex, r, level(3.0 - 2.7 * float(puddle))).rgb;
+            half3 ev = pow(max(sc, half3(0.0h)), half3(2.2h)) * half3(1.75h, 1.5h, 1.3h);
+            half el3 = dot(ev, half3(0.3h, 0.59h, 0.11h)); env = mix(half3(el3), ev, 0.78h);
+        }
+        half seen = m.kind == 3 ? (around ? 1.0h : 0.62h + 0.38h * saturate(sunA * 1.2h)) : (m.kind == 4 ? open : 1.0h);
         c += mirror * fres * env * half3(u.skyMul.rgb) * seen * (m.kind == 5 ? half3(0.42h, 0.44h, 0.47h) : (m.kind == 2 ? half3(0.5h, 0.56h, 0.6h) : half3(1.0h)));
         if (m.kind == 5) {                                               // the low sun running along the rail
             half nh = saturate(dot(n, normalize(vd - half3(u.sun.xyz))));
@@ -5083,7 +5395,9 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         float3 dv = -float3(vd); float az = atan2(dv.y, dv.x);
         float2 huv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), 0.5 - 0.035);
         half3 hz = skyTex.sample(tex, huv, level(5.0)).rgb;
-        half fa = half(1.0 - exp(-dist / (2400.0 * 39.37))) * 0.9h;
+        // the air between: thicker to the eye toward the low sun, where the damp air glows (palms and hills fade into gold)
+        float toSun = saturate(dot(dv, -u.sun.xyz)); toSun = toSun * toSun * toSun;
+        half fa = half(1.0 - exp(-dist * (1.0 + 1.8 * toSun) / (1700.0 * 39.37))) * 0.92h;
         s = mix(s, hz, fa);
     }
     half f = half(1.0 - exp(-dist * u.fog.w)); s = mix(s, half3(u.fog.rgb), f);
@@ -5092,7 +5406,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
 """
 
 final class SurfaceWorld {
-    struct Material { let region: String; let masked: Bool; let kind: Int32; let glow: Bool; var small = false; var stones = false; var tint: Int32 = 0 }
+    struct Material { let region: String; let masked: Bool; let kind: Int32; let glow: Bool; var small = false; var stones = false; var tint: Int32 = 0; var card = false; var sign = false }
     struct Info { let name: String; let lo: SIMD3<Float>; let hi: SIMD3<Float>; let materials: [Int] }
     /// A tile on the GPU, with its triangles kept on the CPU too (collisions for free walking) and its light probes.
     final class Tile {
@@ -5133,6 +5447,10 @@ final class SurfaceWorld {
     private var openSky: Float = 0
     /// A 360-degree picture of the world beyond the level (SALTLINE's sky.jpg), reflected by water and wet roads; skyMap as SurfaceUniforms.skyMap.
     var skyTexture: MTLTexture?; var skyMap = SIMD4<Float>(0, 0, 0, 0)
+    /// A cube picture of what stands round the player's car (SALTLINE draws it one side a frame): the wet road mirrors it, so the
+    /// trees beside the road lie dark in it and the sky's glow bright between them. nil: the road mirrors the backdrop alone.
+    var surroundCube: MTLTexture?
+    private lazy var noCube: MTLTexture? = device.makeTexture(descriptor: MTLTextureDescriptor.textureCubeDescriptor(pixelFormat: .rgba8Unorm, size: 1, mipmapped: false))
     /// Rain on the ground without the open world's weather (0 dry - 1 soaked), when no open world sets it.
     var wetness: Float = 0
     /// Plants (foliage materials) left out entirely, or drawn only in tiles nearer than this (inches): for measuring and for the GPU budget.
@@ -5162,7 +5480,7 @@ final class SurfaceWorld {
             let small = kind == 1 && ["grass", "fern", "shrub_03", "shrub_04", "rooibos"].contains { nm.contains($0) }
             let stones = nm.contains("rock_07")            // the roadside stones and pebbles (one scanned stone, many sizes)
             let tint: Int32 = nm.contains("palm_leaf") ? 1 : 0
-            mats.append(Material(region: m["region"] as? String ?? "", masked: m["masked"] as? Bool ?? false, kind: kind, glow: m["glow"] as? Bool ?? false, small: small, stones: stones, tint: tint))
+            mats.append(Material(region: m["region"] as? String ?? "", masked: m["masked"] as? Bool ?? false, kind: kind, glow: m["glow"] as? Bool ?? false, small: small, stones: stones, tint: tint, card: nm.hasPrefix("card_"), sign: nm.contains("chevron")))
         }
         materials = mats
         var list: [Info] = []
@@ -5393,7 +5711,10 @@ final class SurfaceWorld {
     }
 
     func encode(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, format: MTLPixelFormat,
-                atmo: (SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>), tintMul: SIMD4<Float>, tintAdd: SIMD4<Float>) throws {
+                atmo: (SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>), tintMul: SIMD4<Float>, tintAdd: SIMD4<Float>, mirrorReach: Float? = nil) throws {
+        // mirrorReach: a side view for something's reflections (the car's surroundings): only that far, no small plants or stones, and
+        // the frame's own counts are left alone
+        let mirror = mirrorReach != nil, reach = mirrorReach ?? self.reach
         let live = atmo.4.z > 0.5                         // the open world sets the day, night and weather; otherwise midday, clear
         let sunMul = live ? SIMD3(atmo.0.x, atmo.0.y, atmo.0.z) : SIMD3<Float>(1, 1, 1), skyMul = live ? SIMD3(atmo.1.x, atmo.1.y, atmo.1.z) : SIMD3<Float>(1, 1, 1)
         let fogColour: SIMD3<Float> = live ? simd_max(SIMD3<Float>(atmo.2.x, atmo.2.y, atmo.2.z), SIMD3<Float>(repeating: 0)).squareRoot() : SIMD3<Float>(repeating: 0)
@@ -5401,13 +5722,14 @@ final class SurfaceWorld {
         let sunCodeFlag: Float = sunDistance ? 1 : 0
         var u = SurfaceUniforms(vp: vp, eyeTime: SIMD4(eye, live ? atmo.3.w : (skyTexture != nil ? Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 900)) : 0)), sun: SIMD4(sunTravels, exposure), sunIrr: SIMD4(sunIrradiance * sunMul, live ? atmo.0.w : 0.35),
                                 skyMul: SIMD4(skyMul, live ? atmo.1.w : glowLevel), fog: SIMD4(fogColour, live ? atmo.2.w : 0), weather: SIMD4(live ? atmo.4.x : wetness, live ? atmo.4.y : 0, sunCodeFlag, probeFlat),
-                                skyColour: SIMD4(skyRadiance, 0), tintMul: tintMul, tintAdd: SIMD4(tintAdd.x, tintAdd.y, tintAdd.z, Float(featureMask)), skyMap: skyTexture != nil ? skyMap : .zero)
+                                skyColour: SIMD4(skyRadiance, !mirror && surroundCube != nil ? 1 : 0), tintMul: tintMul, tintAdd: SIMD4(tintAdd.x, tintAdd.y, tintAdd.z, Float(featureMask)), skyMap: skyTexture != nil ? skyMap : .zero)
         lock.lock(); let inReach = tiles.values.filter { distance($0.info, eye) < reach }; let tex = textures; lock.unlock()
         let ready = inReach.filter { visible($0.info, vp) }
-        let wanted = infos.filter { distance($0, eye) < reach * 0.5 }.count; if inReach.filter({ distance($0.info, eye) < reach * 0.5 }).count < wanted { framesMissingTiles += 1 }
+        if !mirror { let wanted = infos.filter { distance($0, eye) < reach * 0.5 }.count; if inReach.filter({ distance($0.info, eye) < reach * 0.5 }).count < wanted { framesMissingTiles += 1 } }
         enc.setRenderPipelineState(try pipeline(format)); enc.setDepthStencilState(depthState); enc.setCullMode(.none)
         enc.setVertexBytes(&u, length: MemoryLayout<SurfaceUniforms>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<SurfaceUniforms>.stride, index: 1)
         enc.setFragmentSamplerState(textureSampler, index: 0); enc.setFragmentSamplerState(lightSampler, index: 1); enc.setFragmentTexture(skyTexture ?? grey, index: 3)
+        enc.setFragmentTexture(mirror ? noCube : (surroundCube ?? noCube), index: 4)
         var tris = 0
         // Overlapping tile bounds can both contain the eye (distance zero).
         // Keep their order stable instead of depending on async insertion/hash order.
@@ -5425,10 +5747,10 @@ final class SurfaceWorld {
                 let m = materials[d.material]
                 if m.masked != (pass == 1) { continue }
                 if m.masked && tex[d.material] == nil { continue }        // a leaf card whose picture has not arrived: nothing, not a grey board
-                if m.kind == 1 && (skipFoliage || far > foliageReach || (m.small && far > smallPlantReach)) { continue }
-                if m.stones && far > stoneReach { continue }
+                if m.kind == 1 && (skipFoliage || far > foliageReach || (m.small && (mirror || far > smallPlantReach))) { continue }
+                if m.stones && (mirror || far > stoneReach) { continue }
                 if !bound { bound = true; enc.setVertexBuffer(t.vertices, offset: 0, index: 0); enc.setFragmentTexture(t.light, index: 1); enc.setFragmentTexture(t.sun, index: 2) }
-                var mu = SurfaceMaterialUniforms(kind: m.kind, masked: m.masked ? 1 : 0, glow: m.glow ? 1 : 0, sunRed: t.sunRed ? 1 : 0, tint: m.tint)
+                var mu = SurfaceMaterialUniforms(kind: m.kind, masked: m.masked ? 1 : 0, glow: m.sign ? 2 : (m.glow ? 1 : 0), sunRed: t.sunRed ? 1 : 0, tint: m.tint, card: m.card && m.kind == 1 ? 1 : 0)
                 enc.setVertexBytes(&mu, length: MemoryLayout<SurfaceMaterialUniforms>.stride, index: 2); enc.setFragmentBytes(&mu, length: MemoryLayout<SurfaceMaterialUniforms>.stride, index: 2)
                 enc.setFragmentTexture(tex[d.material] ?? grey, index: 0)
                 enc.drawIndexedPrimitives(type: .triangle, indexCount: d.count, indexType: .uint32, indexBuffer: t.indices, indexBufferOffset: d.first * 4)
@@ -5436,7 +5758,7 @@ final class SurfaceWorld {
             }
           }
         }
-        lastTiles = ready.count; lastTriangles = tris
+        if !mirror { lastTiles = ready.count; lastTriangles = tris }
     }
 
     // MARK: collisions (free walking) and light for the live characters
@@ -5707,6 +6029,8 @@ final class Upscaler {
     var post = false
     /// 0 to 1: motion blur at the picture's edges (speed).
     var motionBlur: Float = 0
+    /// Where the sun is on the screen (0-1 across and down); far off the screen when it is behind the camera. Shafts of light spread from it.
+    var sunUV = SIMD2<Float>(-10, -10)
     private var bloom: [MTLTexture] = []; private var postPipes: [String: MTLRenderPipelineState] = [:]; private var frameNo: Float = 0
     static let copySource = """
     #include <metal_stdlib>
@@ -5732,15 +6056,24 @@ final class Upscaler {
         constexpr sampler s(filter::linear, address::clamp_to_edge);
         float3 c = t.sample(s, in.uv).rgb;
         // speed: the edges of the picture streak toward the point the car is heading for (the middle stays sharp)
-        float2 dir = in.uv - float2(0.5, 0.47); float amt = k.y * smoothstep(0.18, 0.62, length(dir)) * 0.03;
+        float2 dir = in.uv - float2(0.5, 0.47); float amt = k.y * smoothstep(0.3, 0.72, length(dir)) * 0.022;
         if (amt > 0.0006) { float3 acc = c; for (int i = 1; i <= 4; i++) acc += t.sample(s, in.uv - dir * amt * float(i)).rgb; c = acc * 0.2; }
         float3 g = b1.sample(s, in.uv).rgb * 0.5 + b2.sample(s, in.uv).rgb * 0.65;
+        c = saturate(c);                                                          // (above 1 the S-curve below folds colours over: cyan sparks)
         c = 1.0 - (1.0 - c) * (1.0 - saturate(g * 0.85));                        // screen blend: the glow never clips
+        if (k.z > -1.0) {       // shafts from the low sun, through the palms and the damp air: the glow smeared along lines from the sun
+            float2 dv = in.uv - k.zw; float2 da = dv * float2(2.17, 1.0); float fall = exp(-dot(da, da) * 2.4);
+            if (fall > 0.03) {
+                float3 ray = float3(0.0);
+                for (int i = 1; i <= 8; i++) ray += b1.sample(s, in.uv - dv * (float(i) * 0.09), level(0.0)).rgb * (1.0 - float(i) * 0.1);
+                c = min(c + ray * (0.07 * fall) * float3(1.0, 0.8, 0.55), float3(1.0));
+            }
+        }
         // a film-like grade: a gentle S-curve, warm highlights and cool shadows (golden hour), a touch more colour
         float L = dot(c, float3(0.2126, 0.7152, 0.0722));
         c = mix(c, c * c * (3.0 - 2.0 * c), 0.42);
-        c *= mix(float3(0.95, 0.98, 1.04), float3(1.14, 1.0, 0.8), smoothstep(0.04, 0.5, L));
-        c = mix(float3(dot(c, float3(0.2126, 0.7152, 0.0722))), c, 1.15);
+        c *= mix(float3(0.93, 0.98, 1.07), float3(1.1, 1.0, 0.84), smoothstep(0.04, 0.5, L));
+        c = mix(float3(dot(c, float3(0.2126, 0.7152, 0.0722))), c, 1.06);
         float2 q = in.uv - 0.5; c *= 1.0 - dot(q, q) * 0.5;
         float n = fract(sin(dot(in.position.xy + k.x, float2(12.9898, 78.233))) * 43758.5453) - 0.5; c += n * (1.6 / 255.0);
         return float4(c, 1.0);
@@ -5864,7 +6197,7 @@ final class Upscaler {
         guard bloom.count == 4, let fin = postPipe("p_frag", drawable.pixelFormat, lib) else { return false }
         let pd = MTLRenderPassDescriptor(); pd.colorAttachments[0].texture = drawable; pd.colorAttachments[0].loadAction = .dontCare; pd.colorAttachments[0].storeAction = .store
         guard let e = cb.makeRenderCommandEncoder(descriptor: pd) else { return false }
-        frameNo = (frameNo + 1).truncatingRemainder(dividingBy: 997); var k = SIMD4<Float>(frameNo * 7.31, motionBlur, 0, 0)
+        frameNo = (frameNo + 1).truncatingRemainder(dividingBy: 997); var k = SIMD4<Float>(frameNo * 7.31, motionBlur, sunUV.x, sunUV.y)
         e.setRenderPipelineState(fin); e.setFragmentTexture(upscaled, index: 0); e.setFragmentTexture(bloom[0], index: 1); e.setFragmentTexture(bloom[2], index: 2)
         e.setFragmentBytes(&k, length: 16, index: 0); e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); e.endEncoding()
         return true
@@ -6316,7 +6649,15 @@ final class DriveCar {
     let mu: Float = 1.02, cf: Float = 95_000, cr: Float = 112_000, power: Float = 410_000, driveMax: Float = 9_200, brakeMax: Float = 13_500
     let cdA: Float = 0.55, clA: Float = 1.9
     var speedKmh: Float { abs(u) * 3.6 }
-    var gear: Int { let s = abs(u); return u < -0.3 ? -1 : s < 0.5 ? 0 : min(6, 1 + Int(s / 13)) }
+    // The drivetrain: six gears and a final drive, a flat-topped torque curve (570 N m, about 410 kW at 7500 rpm), a paddle
+    // gearbox that changes up at 7700 rpm and down as the revs fall (sooner under braking), traction control at the tyres' limit.
+    static let ratios: [Float] = [3.15, 2.25, 1.72, 1.36, 1.12, 0.94]; static let finalDrive: Float = 3.65
+    var wheelR: Float = 0.345
+    private(set) var gearNow = 1; private(set) var rpm: Float = 900; private(set) var shiftT: Float = 0
+    private var absT: Float = 0
+    /// Each wheel's own speed (rad/s; front left, front right, rear left, rear right) and the angle it is drawn at.
+    var wheelW = [Float](repeating: 0, count: 4); var wheelAngle = [Float](repeating: 0, count: 4)
+    var gear: Int { u < -0.3 ? -1 : (abs(u) < 0.5 && throttle < 0.05 ? 0 : gearNow) }
 
     func step(_ dt: Float, throttleIn: Float, brakeIn: Float, steerIn: Float) {
         throttle = throttleIn; brake = brakeIn
@@ -6330,9 +6671,26 @@ final class DriveCar {
         let fzf: Float = max(600, fzf0), fzr: Float = max(600, fzr0)
         var drive: Float = 0, brakeF: Float = 0
         if brakeIn > 0.1 && u < 0.8 && throttleIn < 0.1 {            // held brake at a standstill: reverse
-            drive = u > -8 ? -4_500 * brakeIn : 0
+            drive = u > -8 ? -4_500 * brakeIn : 0; wheelSlip = 0; gearNow = 1; rpm += (1800 - rpm) * min(1, dt * 6)
         } else {
-            drive = throttleIn * min(driveMax, power / max(abs(u), 3))
+            let wheelRpm: Float = abs(u) / wheelR * 9.5493
+            shiftT = max(0, shiftT - dt)
+            if shiftT == 0 {
+                if gearNow < 6, wheelRpm * DriveCar.ratios[gearNow - 1] * DriveCar.finalDrive > 7700 { gearNow += 1; shiftT = 0.09 }
+                else if gearNow > 1, wheelRpm * DriveCar.ratios[gearNow - 2] * DriveCar.finalDrive < (brakeIn > 0.1 ? 6200 : 4300) { gearNow -= 1; shiftT = 0.07 }
+                else if gearNow < 6, throttleIn < 0.4, brakeIn < 0.1, wheelRpm * DriveCar.ratios[gearNow - 1] * DriveCar.finalDrive > 5200,
+                        wheelRpm * DriveCar.ratios[gearNow] * DriveCar.finalDrive > 3000 { gearNow += 1; shiftT = 0.09 }                // cruising: a higher gear
+                else if gearNow > 1, throttleIn > 0.85, wheelRpm * DriveCar.ratios[gearNow - 2] * DriveCar.finalDrive < 6800 { gearNow -= 1; shiftT = 0.07 }   // foot down: kick-down
+            }
+            let ratio: Float = DriveCar.ratios[gearNow - 1] * DriveCar.finalDrive
+            let slipRpm: Float = 900 + 2600 * throttleIn * max(0, 1 - abs(u) / 9)          // pulling away, the clutch slips
+            let rpmWant: Float = max(slipRpm, wheelRpm * ratio); rpm += (rpmWant - rpm) * min(1, dt * 14)
+            let x: Float = (rpm - 5900) / 5900; let torque: Float = rpm > 8200 ? 0 : 570 * max(0.4, 1 - 0.55 * x * x)
+            let asked: Float = throttleIn * torque * ratio * 0.9 / wheelR * (shiftT > 0 ? 0.1 : 1)
+            let grip: Float = 1.18 * mu * fzr                                               // traction control: what the rear tyres can carry (0-100 km/h in about 4 s)
+            wheelSlip = max(0, asked / max(grip, 1) - 1)
+            drive = min(asked, grip)
+            if u > 1 { drive -= (25 + 0.011 * rpm) * ratio / wheelR * max(0, 1 - throttleIn / 0.15) }     // engine braking, easing in as the throttle closes
             brakeF = brakeIn * brakeMax * (u >= 0 ? 1 : -1) * min(1, abs(u) / 0.4)
         }
         let rolling: Float = 190 * (u >= 0 ? 1 : -1) * min(1, abs(u) / 0.3)
@@ -6356,8 +6714,23 @@ final class DriveCar {
         let slip: Float = abs(atan2(v, max(abs(u), 1))) * 4; let spinUp: Float = max(0, abs(rearX) / max(fyrBase, 1) - 0.9) * 2; slide = min(1, slip + spinUp)
         let c: Float = cos(yaw), s: Float = sin(yaw); let vx: Float = c * u - s * v, vy: Float = s * u + c * v
         pos += SIMD2<Float>(vx, vy) * dt; yaw += r * dt
-        spin += u / 0.384 * dt; if spin > 1000 || spin < -1000 { spin = spin.truncatingRemainder(dividingBy: 2 * .pi) }
+        spin += u / wheelR * dt; if spin > 1000 || spin < -1000 { spin = spin.truncatingRemainder(dividingBy: 2 * .pi) }
+        // Each wheel's own speed. Braking at the tyres' limit, the anti-lock lets the wheels slow, lets go, and bites again; with
+        // more throttle than the rear tyres carry (a standing start), the rear wheels run ahead of the road before the
+        // electronics catch them.
+        let rollW: Float = u / wheelR
+        let brakeAsk: Float = brakeF != 0 ? abs(brakeF) / max(mu * (fzf + fzr), 1) : 0
+        absT += dt; if absT > 400 { absT -= 400 }
+        let lock: Float = brakeAsk > 0.9 ? 0.10 + 0.07 * sin(absT * 75) : 0.04 * brakeAsk
+        let low: Float = max(0, 1 - abs(u) / 14)
+        let over: Float = min(0.6, wheelSlip * 0.5) * (0.25 + 0.75 * low)
+        let wf: Float = rollW * (1 - lock)
+        let wr: Float = rollW * (1 - 0.5 * lock) + (u >= -0.5 ? 1 : -1) * over * max(abs(rollW), 14)
+        let ease: Float = min(1, dt * 30)
+        wheelW[0] += (wf - wheelW[0]) * ease; wheelW[1] += (wf - wheelW[1]) * ease
+        wheelW[2] += (wr - wheelW[2]) * ease; wheelW[3] += (wr - wheelW[3]) * ease
     }
+    private(set) var wheelSlip: Float = 0
 }
 
 /// The live car on screen: its own mesh (car_pack.py), shaded with the level's sun and sky and the backdrop's reflections,
@@ -6368,13 +6741,13 @@ final class DriveRenderer {
     private(set) var wheelCentres: [SIMD3<Float>] = [SIMD3(1.25, 0.98, 0.38), SIMD3(1.25, -0.98, 0.38), SIMD3(-1.55, 0.98, 0.38), SIMD3(-1.55, -0.98, 0.38)]
     private(set) var wheelRadius: Float = 0.38
     struct Mat { var base: SIMD4<Float>; var emit: SIMD4<Float>; var params: SIMD4<Float> }     // params: metal, rough, kind, has texture
-    struct CU { var vp: simd_float4x4; var model: simd_float4x4; var eye: SIMD4<Float>; var sun: SIMD4<Float>; var sunIrr: SIMD4<Float>; var sky: SIMD4<Float>; var skyMap: SIMD4<Float>; var fog: SIMD4<Float>; var extra = SIMD4<Float>(0, 0, 0, 0) }
+    struct CU { var vp: simd_float4x4; var model: simd_float4x4; var eye: SIMD4<Float>; var sun: SIMD4<Float>; var sunIrr: SIMD4<Float>; var sky: SIMD4<Float>; var skyMap: SIMD4<Float>; var fog: SIMD4<Float>; var extra = SIMD4<Float>(0, 0, 0, 0); var more = SIMD4<Float>(0, 0, 0, 0) }
     struct SkyU { var inv: simd_float4x4; var eye: SIMD4<Float>; var skyMap: SIMD4<Float> }
     struct ShadowU { var vp: simd_float4x4; var centre: SIMD4<Float>; var size: SIMD4<Float> }
     static let source = """
     #include <metal_stdlib>
     using namespace metal;
-    struct CU { float4x4 vp; float4x4 model; float4 eye; float4 sun; float4 sunIrr; float4 sky; float4 skyMap; float4 fog; float4 extra; };   // extra: road height (inches), mirror strength
+    struct CU { float4x4 vp; float4x4 model; float4 eye; float4 sun; float4 sunIrr; float4 sky; float4 skyMap; float4 fog; float4 extra; float4 more; };   // extra: road height (inches), mirror strength, wet, a blurred copy's opacity; more: 1 with the surroundings' cube, sun reaching the nose, the tail, 1 when those two are given
     struct CM { float4 base; float4 emit; float4 params; };
     struct CIn { float3 pos [[attribute(0)]]; float3 nrm [[attribute(1)]]; float2 uv [[attribute(2)]]; };
     struct CV { float4 position [[position]]; float3 world; float3 nrm; float2 uv; float hgt; float3 local; };
@@ -6397,14 +6770,14 @@ final class DriveRenderer {
         float2 uv = float2(fract(map.x - (az - map.y) / 6.2831853), clamp(0.5 - el / 3.14159265, 0.001, 0.999));
         float3 c = sky.sample(s, uv, level(lod)).rgb; return pow(c, float3(2.2)) * 1.5;
     }
-    static half4 car_shade(CV in, constant CU &u, constant CM &m, texture2d<float> tex, texture2d<float> sky, sampler s);
+    static half4 car_shade(CV in, constant CU &u, constant CM &m, texture2d<float> tex, texture2d<float> sky, texturecube<float> cube, sampler s);
     fragment half4 car_frag(CV in [[stage_in]], constant CU &u [[buffer(1)]], constant CM &m [[buffer(2)]],
-                            texture2d<float> tex [[texture(0)]], texture2d<float> sky [[texture(1)]], sampler s [[sampler(0)]]) { return car_shade(in, u, m, tex, sky, s); }
+                            texture2d<float> tex [[texture(0)]], texture2d<float> sky [[texture(1)]], texturecube<float> cube [[texture(2)]], sampler s [[sampler(0)]]) { return car_shade(in, u, m, tex, sky, cube, s); }
     fragment half4 carm_frag(CV in [[stage_in]], constant CU &u [[buffer(1)]], constant CM &m [[buffer(2)]],
-                             texture2d<float> tex [[texture(0)]], texture2d<float> sky [[texture(1)]], sampler s [[sampler(0)]]) {
-        half4 c = car_shade(in, u, m, tex, sky, s); c.a = half(u.extra.y * saturate(1.0 - in.hgt / (1.4 * 39.37))); return c;
+                             texture2d<float> tex [[texture(0)]], texture2d<float> sky [[texture(1)]], texturecube<float> cube [[texture(2)]], sampler s [[sampler(0)]]) {
+        half4 c = car_shade(in, u, m, tex, sky, cube, s); c.a = half(u.extra.y * saturate(1.0 - in.hgt / (1.4 * 39.37))); return c;
     }
-    static half4 car_shade(CV in, constant CU &u, constant CM &m, texture2d<float> tex, texture2d<float> sky, sampler s) {
+    static half4 car_shade(CV in, constant CU &u, constant CM &m, texture2d<float> tex, texture2d<float> sky, texturecube<float> cube, sampler s) {
         float4 a = m.base; if (m.params.w > 0.5) a *= tex.sample(s, in.uv);
         float metal = m.params.x, rough = clamp(m.params.y, 0.03, 1.0); int kind = int(m.params.z + 0.5);
         float3 n = normalize(in.nrm); float3 v = normalize(u.eye.xyz - in.world); if (dot(n, v) < 0.0) n = -n;
@@ -6418,7 +6791,8 @@ final class DriveRenderer {
                 if (dd < rad) { bn = normalize(n + (d / rad) * 1.4); bead = 1.0 - smoothstep(rad * 0.7, rad, dd); }
             }
         }
-        float3 l = -u.sun.xyz; float ndl = max(dot(n, l), 0.0); float ndv = max(dot(n, v), 0.001); float shade = u.sunIrr.w;
+        float3 l = -u.sun.xyz; float ndl = max(dot(n, l), 0.0); float ndv = max(dot(n, v), 0.001);
+        float shade = u.more.w > 0.5 ? mix(u.more.z, u.more.y, smoothstep(0.1, 0.9, in.local.x / 4.2 + 0.5)) : u.sunIrr.w;      // the shade of trees passes along the car, nose to tail
         float3 h = normalize(l + v); float ndh = max(dot(n, h), 0.0);
         float3 amb = mix(float3(0.05, 0.045, 0.04), u.sky.rgb, n.z * 0.5 + 0.5);
         float3 r0 = reflect(-v, n); float3 r = r0; r.z = max(r.z, 0.02);
@@ -6426,7 +6800,9 @@ final class DriveRenderer {
         // below the horizon the car mirrors the road and the verge, not the sky: the dark lower half and the bright horizon line on its flanks
         float3 groundRad = float3(0.075, 0.07, 0.062) * (u.sunIrr.rgb * shade * max(-u.sun.z, 0.1) + u.sky.rgb * 2.0) / 3.14159;
         float below = smoothstep(0.03, -0.08, r0.z);
+        bool haveCube = u.more.x > 0.5;
         float3 env = mix(haveSky ? skyAt(sky, s, normalize(r), u.skyMap, rough * 7.0) : u.sky.rgb, groundRad, below);
+        if (haveCube) env = pow(cube.sample(s, r0, level(rough * 6.0)).rgb, float3(2.2)) * 1.5;
         float3 f0 = mix(float3(0.04), a.rgb, metal);
         float3 F = f0 + (1.0 - f0) * pow(1.0 - ndv, 5.0);
         float al = rough * rough; float d = al * al / (3.14159 * pow(ndh * ndh * (al * al - 1.0) + 1.0, 2.0));
@@ -6435,8 +6811,9 @@ final class DriveRenderer {
         if (kind == 1) {          // paint: a clear coat over the base, sharp reflections of the sky and sun
             float fc = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
             float3 envc = mix(haveSky ? skyAt(sky, s, normalize(r), u.skyMap, 0.0) : u.sky.rgb, groundRad, below);
+            if (haveCube) envc = pow(cube.sample(s, r0, level(0.0)).rgb, float3(2.2)) * 1.5;
             float ac = 0.0009; float dc = ac / (3.14159 * pow(ndh * ndh * (ac - 1.0) + 1.0, 2.0));
-            c = c * (1.0 - fc) + fc * envc * 0.8 + fc * min(dc, 400.0) * u.sunIrr.rgb * ndl * shade * 0.25;
+            c = c * (1.0 - fc) + fc * envc * 0.62 + fc * min(dc, 400.0) * u.sunIrr.rgb * ndl * shade * 0.25;
         } else if (kind == 2) {   // glass: dark cabin seen through, the sky in it
             c = float3(0.012, 0.012, 0.014) * (1.0 - F.x) + max(F.x, 0.06) * env;
         }
@@ -6463,7 +6840,7 @@ final class DriveRenderer {
         float da = atan2(sin(az - u.skyMap.y), cos(az - u.skyMap.y)); float glow = exp(-da * da * 2.2) * exp(-max(el, 0.0) * 3.5);
         c = saturate(c * (1.0 + glow * float3(0.42, 0.14, -0.18)) + glow * float3(0.05, 0.02, 0.0));
         float up = smoothstep(0.08, 0.7, el) * (1.0 - glow * 0.6);                       // higher up: cooler, blue-grey
-        c = mix(c, c * float3(0.8, 0.9, 1.12), up);
+        c = mix(c, c * float3(0.74, 0.88, 1.16), up);
         float hz = smoothstep(0.16, 0.0, abs(el - 0.01)); float lum0 = dot(c, float3(0.2126, 0.7152, 0.0722));
         float3 hcol = mix(float3(0.42, 0.44, 0.58), float3(1.0, 0.62, 0.36), saturate(glow * 1.6));
         c = mix(c, hcol, hz * 0.38 * saturate(1.0 - lum0 * 1.4));      // dark land near the horizon takes the air's colour (distance), the bright sky does not
@@ -6474,7 +6851,7 @@ final class DriveRenderer {
             c += pt * float3(1.0, 0.72, 0.4) * 0.55 * (1.0 - glow * 0.7);
         }
         c = saturate(mix(c, c * c * (3.0 - 2.0 * c), 0.45));
-        float sl = dot(c, float3(0.2126, 0.7152, 0.0722)); c = saturate(mix(float3(sl), c, 1.08)) * 0.9;
+        float sl = dot(c, float3(0.2126, 0.7152, 0.0722)); c = saturate(mix(float3(sl), c, 0.96)) * 0.9;
         return half4(half3(c), 1.0h);
     }
     // birds: gulls wheeling over the coast, crows on the verge (DriveBirds); 42 corners each, shaped and flapped here
@@ -6567,6 +6944,15 @@ final class DriveRenderer {
         float r2 = dot(in.q, in.q); float a = in.a * exp(-r2 * 4.0) * step(r2, 1.0) * (0.6 + 0.4 * fract(sin(dot(floor(in.q * 6.0), float2(12.9, 78.2))) * 43758.5));
         return half4(half3(in.col), half(a));
     }
+    // a fast wheel's blur: the turning parts drawn again, fainter, a little behind in their turn
+    vertex CV carg_vert(CIn in [[stage_in]], constant CU &u [[buffer(1)]]) {
+        CV o; float4 w = u.model * float4(in.pos, 1.0); o.world = w.xyz; o.position = u.vp * w;
+        o.nrm = normalize((u.model * float4(in.nrm, 0.0)).xyz); o.uv = in.uv; o.hgt = 0.0; o.local = in.pos; return o;
+    }
+    fragment half4 carg_frag(CV in [[stage_in]], constant CU &u [[buffer(1)]], constant CM &m [[buffer(2)]],
+                             texture2d<float> tex [[texture(0)]], texture2d<float> sky [[texture(1)]], texturecube<float> cube [[texture(2)]], sampler s [[sampler(0)]]) {
+        half4 c = car_shade(in, u, m, tex, sky, cube, s); c.a = half(u.extra.w); return c;
+    }
     struct ShU { float4x4 vp; float4 centre; float4 size; };
     struct ShV { float4 position [[position]]; float2 q; };
     vertex ShV shadow_vert(uint vid [[vertex_id]], constant ShU &u [[buffer(1)]]) {
@@ -6579,6 +6965,20 @@ final class DriveRenderer {
         float2 e = max(abs(in.q) - float2(0.55, 0.35), 0.0) / float2(0.45, 0.65); float k = 1.0 - smoothstep(0.0, 1.0, length(e));
         return float4(0.0, 0.0, 0.0, u.size.z * k);
     }
+    // tyre tracks: the two lines the wheels part in the water on the road (they close again in seconds), and the rubber a locked,
+    // spinning or sliding wheel leaves. Each vertex: place (inches) and strength; when it was laid (s), across the track (-1..1), how long it lasts (s)
+    struct MkU { float4x4 vp; float4 params; };                   // params: now (s), eye x, eye y (inches)
+    struct MkV { float4 position [[position]]; float a; float across; };
+    vertex MkV mark_vert(uint vid [[vertex_id]], constant MkU &u [[buffer(1)]], const device float4 *v [[buffer(0)]]) {
+        float4 p = v[vid * 2], q = v[vid * 2 + 1];
+        MkV o; o.position = u.vp * float4(p.xyz, 1.0);
+        float age = saturate((u.params.x - q.x) / max(q.z, 0.1)), away = length(p.xy - u.params.yz) / (120.0 * 39.37);
+        o.a = p.w * (1.0 - age) * (1.0 - age) * saturate(1.5 - away * 1.5); o.across = q.y; return o;
+    }
+    fragment float4 mark_frag(MkV in [[stage_in]]) {
+        float e = abs(in.across), tread = 0.82 + 0.18 * cos(in.across * 15.7);
+        return float4(0.0, 0.0, 0.0, in.a * (1.0 - smoothstep(0.5, 1.0, e)) * tread);
+    }
     """
     let device: MTLDevice; private let library: MTLLibrary
     private var vertices: MTLBuffer?; private var indices: MTLBuffer?; private var parts: [Part] = []; private var mats: [Mat] = []; private var brakeMats: Set<Int> = []; private var matNames: [String] = []
@@ -6588,6 +6988,14 @@ final class DriveRenderer {
     private(set) var sky: MTLTexture?; private(set) var skyMap = SIMD4<Float>(0, 0, 0, 0)
     private var pipes: [String: MTLRenderPipelineState] = [:]
     private let depthOn: MTLDepthStencilState, depthTest: MTLDepthStencilState, sampler: MTLSamplerState, white: MTLTexture
+    // The car's surroundings for its reflections: a small cube of the level and the sky round the car, one face redrawn each
+    // frame (all six in a twentieth of a second), blurred down its mip levels for the duller surfaces.
+    private var envCube: MTLTexture?, envDepth: MTLTexture?, noCube: MTLTexture?; private var envFace = 0, envFilled = 0
+    private(set) var envReady = false
+    /// The finished cube of the car's surroundings (nil until all six sides were drawn once).
+    var surroundings: MTLTexture? { envReady ? envCube : nil }
+    /// How much sun reaches the car's nose and its tail (0 to 1): tree shadows pass along the body.
+    var shadeEnds: SIMD2<Float>?
     private var behindRoad: MTLDepthStencilState?
     /// How strongly the wet road mirrors the car (0: dry).
     var roadMirror: Float = 0.14
@@ -6608,6 +7016,7 @@ final class DriveRenderer {
         guard let a = device.makeDepthStencilState(descriptor: d1), let b = device.makeDepthStencilState(descriptor: d2), let s = device.makeSamplerState(descriptor: sd), let w = device.makeTexture(descriptor: wd) else { throw PackError(description: "drive: Metal states") }
         let one: [UInt8] = [255, 255, 255, 255]; w.replace(region: MTLRegionMake2D(0, 0, 1, 1), mipmapLevel: 0, withBytes: one, bytesPerRow: 4)
         depthOn = a; depthTest = b; sampler = s; white = w
+        noCube = device.makeTexture(descriptor: MTLTextureDescriptor.textureCubeDescriptor(pixelFormat: .rgba8Unorm, size: 1, mipmapped: false))     // bound until the real cube is drawn (never read)
         let loader = MTKTextureLoader(device: device)
         // the backdrop: kept as it was saved (sRGB values), so the sky shader writes it straight to the screen
         let skyURL = folder.appendingPathComponent("sky.jpg"), skyJSON = folder.appendingPathComponent("sky.json")
@@ -6713,6 +7122,37 @@ final class DriveRenderer {
         enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
     }
 
+    /// One face of the cube of the car's surroundings (the level near the car and the backdrop), in its own small pass before
+    /// the frame's main pass. `centre`: the middle of the car, inches. Six calls fill the cube; its blurred levels follow.
+    func encodeEnvironment(_ cb: MTLCommandBuffer, surface: SurfaceWorld, centre: SIMD3<Float>, format: MTLPixelFormat,
+                           atmo: (SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>), tintMul: SIMD4<Float>, tintAdd: SIMD4<Float>) {
+        if envCube == nil || envCube?.pixelFormat != format {
+            let cd = MTLTextureDescriptor.textureCubeDescriptor(pixelFormat: format, size: 256, mipmapped: true); cd.usage = [.renderTarget, .shaderRead]; cd.storageMode = .private
+            let dd = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float, width: 256, height: 256, mipmapped: false); dd.usage = .renderTarget; dd.storageMode = .private
+            envCube = device.makeTexture(descriptor: cd); envDepth = device.makeTexture(descriptor: dd); envFace = 0; envFilled = 0; envReady = false
+        }
+        guard let cube = envCube, let depth = envDepth else { return }
+        // forward, up, right of each face, as Metal lays a cube out (+x, -x, +y, -y, +z, -z)
+        let fwd: [SIMD3<Float>] = [SIMD3<Float>(1, 0, 0), SIMD3<Float>(-1, 0, 0), SIMD3<Float>(0, 1, 0), SIMD3<Float>(0, -1, 0), SIMD3<Float>(0, 0, 1), SIMD3<Float>(0, 0, -1)]
+        let ups: [SIMD3<Float>] = [SIMD3<Float>(0, 1, 0), SIMD3<Float>(0, 1, 0), SIMD3<Float>(0, 0, -1), SIMD3<Float>(0, 0, 1), SIMD3<Float>(0, 1, 0), SIMD3<Float>(0, 1, 0)]
+        let rgt: [SIMD3<Float>] = [SIMD3<Float>(0, 0, -1), SIMD3<Float>(0, 0, 1), SIMD3<Float>(1, 0, 0), SIMD3<Float>(1, 0, 0), SIMD3<Float>(1, 0, 0), SIMD3<Float>(-1, 0, 0)]
+        let f = fwd[envFace], up = ups[envFace], r = rgt[envFace]
+        let near: Float = 8, far: Float = ViewCamera.farPlane
+        let view = simd_float4x4(rows: [SIMD4<Float>(r, -simd_dot(r, centre)), SIMD4<Float>(up, -simd_dot(up, centre)), SIMD4<Float>(f, -simd_dot(f, centre)), SIMD4<Float>(0, 0, 0, 1)])
+        let proj = simd_float4x4(rows: [SIMD4<Float>(1, 0, 0, 0), SIMD4<Float>(0, 1, 0, 0), SIMD4<Float>(0, 0, far / (far - near), -far * near / (far - near)), SIMD4<Float>(0, 0, 1, 0)])
+        let vp = proj * view
+        let pass = MTLRenderPassDescriptor()
+        pass.colorAttachments[0].texture = cube; pass.colorAttachments[0].slice = envFace; pass.colorAttachments[0].level = 0
+        pass.colorAttachments[0].loadAction = .clear; pass.colorAttachments[0].storeAction = .store; pass.colorAttachments[0].clearColor = MTLClearColor(red: 0.2, green: 0.17, blue: 0.16, alpha: 1)
+        pass.depthAttachment.texture = depth; pass.depthAttachment.loadAction = .clear; pass.depthAttachment.clearDepth = 1; pass.depthAttachment.storeAction = .dontCare
+        guard let enc = cb.makeRenderCommandEncoder(descriptor: pass) else { return }
+        do { try surface.encode(enc, vp: vp, eye: centre, format: format, atmo: atmo, tintMul: tintMul, tintAdd: tintAdd, mirrorReach: 90 * inchesPerMetre) } catch { }
+        encodeSky(enc, vp: vp, eye: centre, format: format)
+        enc.endEncoding()
+        envFace = (envFace + 1) % 6; envFilled += 1
+        if envFace == 0, let blit = cb.makeBlitCommandEncoder() { blit.generateMipmaps(for: cube); blit.endEncoding(); if envFilled >= 6 { envReady = true } }
+    }
+
     struct BI { var pos: SIMD4<Float>; var rot: SIMD4<Float>; var look: SIMD4<Float> }
     struct BU { var vp: simd_float4x4; var eye: SIMD4<Float>; var sun: SIMD4<Float>; var sunIrr: SIMD4<Float>; var sky: SIMD4<Float> }
     func encodeBirds(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, birds: [BI], sunTravels: SIMD3<Float>, sunIrradiance: SIMD3<Float>, sky: SIMD3<Float>, exposure: Float, format: MTLPixelFormat) {
@@ -6750,8 +7190,18 @@ final class DriveRenderer {
         }
     }
 
+    struct MkU { var vp: simd_float4x4; var params: SIMD4<Float> }
+    /// Tyre tracks on the road (DriveMarks): after the level, before the car and its shadow.
+    func encodeMarks(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, marks: DriveMarks, format: MTLPixelFormat) {
+        guard let buf = marks.buffer, marks.laid > 0, let p = try? pipe("mark", format, blend: true) else { return }
+        var u = MkU(vp: vp, params: SIMD4(marks.clock, eye.x, eye.y, 0))
+        enc.setRenderPipelineState(p); enc.setDepthStencilState(depthTest); enc.setCullMode(.none)
+        enc.setVertexBuffer(buf, offset: 0, index: 0); enc.setVertexBytes(&u, length: MemoryLayout<MkU>.stride, index: 1)
+        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: min(marks.laid, DriveMarks.capacity) * 6)
+    }
+
     /// The car's soft shadow on the road, then the car.
-    func encodeCar(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, model: simd_float4x4, chassis: simd_float4x4, steer: Float, spin: Float, eye: SIMD3<Float>, ground: SIMD3<Float>, yaw: Float,
+    func encodeCar(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, model: simd_float4x4, chassis: simd_float4x4, steer: Float, spins: [Float], blur: [Float], eye: SIMD3<Float>, ground: SIMD3<Float>, yaw: Float,
                    sunTravels: SIMD3<Float>, sunIrradiance: SIMD3<Float>, sunReach: Float, sky: SIMD3<Float>, exposure: Float, fog: SIMD4<Float>, format: MTLPixelFormat) {
         if let sp = try? pipe("shadow", format, blend: true) {
             let shift = SIMD2(sunTravels.x, sunTravels.y) / max(-sunTravels.z, 0.25) * 0.25 * inchesPerMetre        // a little away from the sun
@@ -6759,6 +7209,18 @@ final class DriveRenderer {
             enc.setRenderPipelineState(sp); enc.setDepthStencilState(depthTest); enc.setCullMode(.none)
             enc.setVertexBytes(&su, length: MemoryLayout<ShadowU>.stride, index: 1); enc.setFragmentBytes(&su, length: MemoryLayout<ShadowU>.stride, index: 1)
             enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)
+            // the low sun's long shadow of the car, lying away from the sun and softening along its length (faint where trees
+            // already shade the road)
+            let flat: Float = simd_length(SIMD2<Float>(sunTravels.x, sunTravels.y)); let lit: Float = shadeEnds.map { ($0.x + $0.y) * 0.5 } ?? sunReach
+            if flat > 0.2, lit > 0.15 {
+                let dir = SIMD2<Float>(sunTravels.x, sunTravels.y) / flat; let len: Float = min(7.5, 1.15 * flat / max(-sunTravels.z, 0.05)) * inchesPerMetre
+                let ys: Float = atan2(dir.y, dir.x); let rel: Float = ys - yaw
+                let halfW: Float = (abs(cos(rel)) * carWidth + abs(sin(rel)) * carLength) * 0.45 * inchesPerMetre
+                var lu = ShadowU(vp: vp, centre: SIMD4(ground.x + dir.x * len * 0.5, ground.y + dir.y * len * 0.5, ground.z + 1.0, ys),
+                                 size: SIMD4(len * 0.5 + carLength * 0.3 * inchesPerMetre, halfW, 0.5 * min(1, lit), 0))
+                enc.setVertexBytes(&lu, length: MemoryLayout<ShadowU>.stride, index: 1); enc.setFragmentBytes(&lu, length: MemoryLayout<ShadowU>.stride, index: 1)
+                enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)
+            }
         }
         guard hasCar, let vb = vertices, let ib = indices, let cp = try? pipe("car", format, vertexLayout: true) else { return }
         if roadMirror > 0, let mp = try? pipe("carm", format, vertexLayout: true, alpha: true), let br = behindRoad {
@@ -6767,7 +7229,7 @@ final class DriveRenderer {
                         extra: SIMD4(ground.z, roadMirror, 0, 0))
             enc.setRenderPipelineState(mp); enc.setDepthStencilState(br); enc.setCullMode(.none)
             enc.setVertexBuffer(vb, offset: 0, index: 0); enc.setVertexBytes(&mu, length: MemoryLayout<CU>.stride, index: 1); enc.setFragmentBytes(&mu, length: MemoryLayout<CU>.stride, index: 1)
-            enc.setFragmentTexture(self.sky ?? white, index: 1); enc.setFragmentSamplerState(sampler, index: 0)
+            enc.setFragmentTexture(self.sky ?? white, index: 1); enc.setFragmentTexture(envReady ? envCube : noCube, index: 2); enc.setFragmentSamplerState(sampler, index: 0)
             for p in parts where p.count > 0 && p.material < mats.count && (mats[p.material].params.z == 1 || mats[p.material].params.z == 3) {
                 var m = mats[p.material]
                 if brakeMats.contains(p.material) { m.emit *= 1 + 4 * brakeGlow }
@@ -6776,13 +7238,13 @@ final class DriveRenderer {
             }
         }
         var u = CU(vp: vp, model: model, eye: SIMD4(eye, 1), sun: SIMD4(sunTravels, exposure), sunIrr: SIMD4(sunIrradiance, sunReach), sky: SIMD4(sky, 1), skyMap: skyMap, fog: fog,
-                   extra: SIMD4(0, 0, carWet ? 1 : 0, 0))
+                   extra: SIMD4(0, 0, carWet ? 1 : 0, 0), more: SIMD4(envReady ? 1 : 0, shadeEnds?.x ?? 1, shadeEnds?.y ?? 1, shadeEnds == nil ? 0 : 1))
         enc.setRenderPipelineState(cp); enc.setDepthStencilState(depthOn); enc.setCullMode(.none)
         enc.setVertexBuffer(vb, offset: 0, index: 0); enc.setVertexBytes(&u, length: MemoryLayout<CU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<CU>.stride, index: 1)
-        enc.setFragmentTexture(self.sky ?? white, index: 1); enc.setFragmentSamplerState(sampler, index: 0)
+        enc.setFragmentTexture(self.sky ?? white, index: 1); enc.setFragmentTexture(envReady ? envCube : noCube, index: 2); enc.setFragmentSamplerState(sampler, index: 0)
         // each wheel turns about its own centre: the front ones by the steering, the rolling parts by the distance driven
-        func wheelModel(_ w: Int, _ rolls: Bool) -> simd_float4x4 {
-            let c = wheelCentres[w]; let a: Float = w < 2 ? steer : 0; let r: Float = rolls ? spin : 0
+        func wheelModel(_ w: Int, _ rolls: Bool, behind: Float = 0) -> simd_float4x4 {
+            let c = wheelCentres[w]; let a: Float = w < 2 ? steer : 0; let r: Float = rolls ? (w < spins.count ? spins[w] : 0) - behind : 0
             let ca = cos(a), sa = sin(a), cr = cos(r), sr = sin(r)
             let turn = simd_float4x4(rows: [SIMD4<Float>(ca, -sa, 0, 0), SIMD4<Float>(sa, ca, 0, 0), SIMD4<Float>(0, 0, 1, 0), SIMD4<Float>(0, 0, 0, 1)])
             let roll = simd_float4x4(rows: [SIMD4<Float>(cr, 0, sr, 0), SIMD4<Float>(0, 1, 0, 0), SIMD4<Float>(-sr, 0, cr, 0), SIMD4<Float>(0, 0, 0, 1)])
@@ -6802,15 +7264,33 @@ final class DriveRenderer {
             enc.setFragmentBytes(&m, length: MemoryLayout<Mat>.stride, index: 2); enc.setFragmentTexture(textures[p.material] ?? white, index: 0)
             enc.drawIndexedPrimitives(type: .triangle, indexCount: p.count, indexType: .uint32, indexBuffer: ib, indexBufferOffset: p.first * 4)
         }
+        // spokes at speed: two fainter copies of each wheel's turning parts, a little behind in their turn (what the eye and a
+        // camera see of a fast wheel); nothing extra is drawn while the wheels turn slowly
+        if blur.contains(where: { abs($0) > 0.02 }), let gp = try? pipe("carg", format, vertexLayout: true, alpha: true) {
+            enc.setRenderPipelineState(gp); enc.setDepthStencilState(depthTest)
+            for (back, alpha) in [(Float(0.5), Float(0.5)), (Float(1.0), Float(0.3))] {
+                for p in parts where p.count > 0 && p.material < mats.count && p.spin && p.wheel >= 0 && p.wheel < 4 && p.wheel < blur.count && abs(blur[p.wheel]) > 0.02 {
+                    u.model = wheelModel(p.wheel, true, behind: blur[p.wheel] * back); u.extra.w = alpha
+                    enc.setVertexBytes(&u, length: MemoryLayout<CU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<CU>.stride, index: 1)
+                    var m = mats[p.material]
+                    enc.setFragmentBytes(&m, length: MemoryLayout<Mat>.stride, index: 2); enc.setFragmentTexture(textures[p.material] ?? white, index: 0)
+                    enc.drawIndexedPrimitives(type: .triangle, indexCount: p.count, indexType: .uint32, indexBuffer: ib, indexBufferOffset: p.first * 4)
+                }
+            }
+        }
     }
 }
 
 /// Driving: the car on the level's route, the chase camera with free look, the input.
 final class DriveMode {
     let route: DriveRoute; let car = DriveCar(); let renderer: DriveRenderer; let auto: Bool; let birds: DriveBirds
+    /// The car's sound (made as it plays) and the tracks its tyres leave. The self-driving test is silent unless -loud; -silent turns sound off.
+    let sound: DriveSound?; let marks: DriveMarks
     var steerIn: Float = 0, gas = false, brakePedal = false, leftHeld = false, rightHeld = false
     /// The level around the start is still arriving: the car waits (the self-driving test and its clock too).
     var waiting = false
+    /// The car was put back at the start (the self-driving test's next lap): it waits there until that part of the level is drawn again.
+    var needsGround = false
     private var arrow: Float = 0                                  // the arrows' steering, eased in like a wheel turned by hand
     /// Self-driving test: what each part of the picture costs the GPU (a different part left out every 8 s; probeSummary holds the means).
     weak var probing: SurfaceWorld?
@@ -6822,26 +7302,39 @@ final class DriveMode {
     private(set) var routeIndex = 0
     private var bodyPitch: Float = 0, bodyPitchV: Float = 0, bodyRoll: Float = 0, bodyRollV: Float = 0, heave: Float = 0, heaveV: Float = 0, lastGround: Float = 0
     private var camHd: Float = 0, camPos = SIMD3<Float>(0, 0, 0), camLook = SIMD3<Float>(0, 0, 0), camT: Float = 0, kick: Float = 0, started = false
+    /// How far behind (radians) each wheel's blurred copies trail: 0 while it turns slowly enough to be seen sharp.
+    private(set) var wheelBlur = [Float](repeating: 0, count: 4); private var lastGear = 1
     var fov: Float = 52
     var lapStart = CACurrentMediaTime()
     /// Screenshots of what the phone drew (Documents/drive-shot-N.png), a few seconds apart from the start.
     var wantShot = false, shotCount = 0
     let shotTimes: [Double] = [5, 9, 14, 20, 28, 38, 50]
     /// -crawl KMH: the self-driving speed (90 by default); 0 parks the car at the start (one scene, perfected frame by frame).
-    /// Where the car starts on the route (points 5 m apart); parked, it stands 70 m in, so the road behind the camera is there too.
-    static let startIndex: Int = { if let k = LaunchArgs.all.lastIndex(of: "-start"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]) { return max(0, v) }; return crawlKmh < 0.5 ? 14 : 8 }()
+    /// Where the car starts: -start N (a route point), else -start-m METRES along the route; parked, 70 m in, so the road
+    /// behind the camera is there too (the route's points are about 1 m apart).
+    static let startIndex: Int? = { if let k = LaunchArgs.all.lastIndex(of: "-start"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]) { return max(0, v) }; return nil }()
+    static let startMetres: Float = { if let k = LaunchArgs.all.lastIndex(of: "-start-m"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { return max(0, v) }; return crawlKmh < 0.5 ? 70 : 8 }()
+    func startPoint() -> Int {
+        if let i = DriveMode.startIndex { return i }
+        var d: Float = 0
+        for k in 1..<route.points.count { d += simd_length(SIMD2(route.points[k].x - route.points[k - 1].x, route.points[k].y - route.points[k - 1].y)); if d >= DriveMode.startMetres { return k } }
+        return 0
+    }
     static let crawlKmh: Float = { if let k = LaunchArgs.all.lastIndex(of: "-crawl"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { return max(0, v) }; return 90 }()
 
     init(folder: URL, device: MTLDevice, auto: Bool) throws {
         route = try DriveRoute(url: folder.appendingPathComponent("openworld-poses.json")); renderer = try DriveRenderer(device: device, folder: folder); self.auto = auto
-        birds = DriveBirds(route: route)
-        reset(at: DriveMode.startIndex)
+        birds = DriveBirds(route: route); marks = DriveMarks(device: device)
+        let silent = LaunchArgs.all.contains("-silent") || (auto && !LaunchArgs.all.contains("-loud"))
+        sound = silent ? nil : DriveSound()
+        car.wheelR = renderer.wheelRadius
+        reset(at: startPoint())
     }
 
     func reset(at i: Int) {
         let k = max(0, min(route.points.count - 2, i)); let p = route.points[k]
         car.pos = SIMD2(p.x, p.y); car.z = p.z - 1.2; car.yaw = route.yaws[k]; car.u = 0; car.v = 0; car.r = 0; car.steer = 0
-        routeIndex = k; camHd = car.yaw; started = false; lapStart = CACurrentMediaTime()
+        routeIndex = k; camHd = car.yaw; started = false; lapStart = CACurrentMediaTime(); marks.lift()
     }
 
     /// Ground height (metres) under a point, from the level's own triangles; nil while that tile is not on the GPU yet.
@@ -6880,7 +7373,7 @@ final class DriveMode {
             steer = max(-1, min(1, d * 2.2)); let target: Float = DriveMode.crawlKmh / 3.6
             if DriveMode.crawlKmh < 0.5 { th = 0; br = 1; steer = 0 } else {
             th = car.u < target ? min(1, (target - car.u) * 0.4) : 0; br = car.u > target + 3 ? 0.3 : 0 }
-            if routeIndex >= route.points.count - 20 { let shots = shotCount; reset(at: 8); shotCount = shots; lapStart = CACurrentMediaTime() - 60 }
+            if routeIndex >= route.points.count - 20 { let shots = shotCount; reset(at: startPoint()); shotCount = shots; lapStart = CACurrentMediaTime() - 60; needsGround = true }
         }
         if waiting { th = 0; br = 1 }
         if !started, abs(car.u) < 0.01 { started = th > 0 || auto }
@@ -6916,11 +7409,46 @@ final class DriveMode {
         // the body on its springs: it dives under braking, squats under power, leans out of corners, and bounces over bumps
         let wantPitch: Float = max(-0.05, min(0.05, car.ax * 0.0042)), wantRoll: Float = max(-0.06, min(0.06, car.ay * 0.0055))
         let bump: Float = (car.z - lastGround) / max(dt, 0.001); lastGround = car.z
+        if car.gearNow != lastGear { bodyPitchV += car.gearNow > lastGear ? 0.14 : -0.09; lastGear = car.gearNow }     // a gear change nods the nose
         bodyPitchV += (95 * (wantPitch - bodyPitch) - 11 * bodyPitchV) * dt; bodyPitch += bodyPitchV * dt
+        // The wheels as drawn. A 120 Hz screen shows a wheel 120 times a second: turning faster than about a fifth of a radian a
+        // frame, its spokes seem to stand still or run backwards. So the drawn turn per frame eases off toward that limit
+        // (always forward, always moving), and the spokes blur by how much faster the wheel really turns.
+        let capW: Float = 0.2 / max(dt, 1.0 / 240)
+        for i in 0..<4 {
+            let w = car.wheelW[i]; var a = car.wheelAngle[i] + capW * tanh(w / capW) * dt
+            if abs(a) > 500 { a = a.truncatingRemainder(dividingBy: 2 * .pi) }
+            car.wheelAngle[i] = a
+            let real = abs(w) * dt; wheelBlur[i] = real > 0.1 ? min(0.42, (real - 0.1) * 0.9) * (w >= 0 ? 1 : -1) : 0
+        }
         bodyRollV += (80 * (wantRoll - bodyRoll) - 10 * bodyRollV) * dt; bodyRoll += bodyRollV * dt
         heaveV += (-140 * heave - 13 * heaveV - max(-3, min(3, bump)) * 4) * dt; heave = max(-0.05, min(0.05, heave + heaveV * dt))
         car.roll = bodyRoll
         renderer.brakeGlow += ((car.brake > 0.05 && car.u > 0.5 ? 1 : 0) - renderer.brakeGlow) * min(1, dt * 18)
+        // what the tyres leave on the road, and what the car sounds like
+        let wetNow: Float = surface?.wetness ?? 0.85, spNow: Float = simd_length(SIMD2(car.u, car.v))
+        do {
+            let left = SIMD2<Float>(-f2.y, f2.x); var contact: [SIMD3<Float>] = [], strength: [Float] = [], life: [Float] = []
+            let locked: Float = car.brake > 0.9 && spNow > 4 ? 0.34 : 0, sliding: Float = max(0, car.slide - 0.45) * 1.6
+            let spinning: Float = min(1, car.wheelSlip * 1.2) * max(0, 1 - spNow / 22)
+            for i in 0..<4 {
+                let c = renderer.wheelCentres[i]; let xy = car.pos + f2 * c.x + left * c.y
+                contact.append(SIMD3(xy.x, xy.y, car.z + tan(car.pitch) * c.x))
+                let rear = i >= 2; var mostRubber: Float = max(locked, sliding); if rear { mostRubber = max(mostRubber, spinning) }
+                let dryness: Float = 1 - 0.45 * wetNow; let rubber: Float = min(0.6, mostRubber) * dryness
+                let rolling: Float = min(1, spNow / 6); let water: Float = rear ? wetNow * 0.2 * rolling : 0
+                if rubber > water { strength.append(rubber); life.append(50) } else { strength.append(water); life.append(4.5) }
+            }
+            marks.step(dt: dt, contact: contact, left: left, strength: strength, life: life) { [weak self] x, y, z in
+                guard let self = self, let s = surface else { return nil }; return self.ground(s, x, y, z) }
+        }
+        if let snd = sound {
+            let cut: Float = car.shiftT > 0 ? 0.12 : 1; let load: Float = waiting ? 0 : car.throttle * cut
+            let lowSpeed: Float = max(0, 1 - spNow / 22); let spinNoise: Float = min(1, car.wheelSlip) * lowSpeed
+            let lockNoise: Float = car.brake > 0.9 && spNow > 4 ? 0.5 : 0
+            let slideNoise: Float = max(car.slide, max(spinNoise, lockNoise))
+            snd.set(rpm: car.rpm, load: load, speed: spNow, slide: slideNoise, wet: wetNow, volume: 1)
+        }
         birds.step(dt: dt, route: route, car: SIMD3(car.pos.x, car.pos.y, car.z), index: routeIndex) { [weak self] x, y, z in
             guard let self = self, let s = surface else { return nil }; return self.ground(s, x, y, z + 3) }
         // the chase camera: hung on a spring behind the car, led by where the car is going; swipes swing it round the car
@@ -7043,5 +7571,142 @@ final class DriveBirds {
             }
         }
         return out
+    }
+}
+
+
+/// Tyre tracks on the road: the two lines a car parts in the water lying on it (they close again in a few seconds), and the
+/// darker rubber of a wheel that locked, spun or slid (that stays most of a minute). A ring of short strips; one draw.
+final class DriveMarks {
+    static let capacity = 1536                                    // strips, two triangles each
+    let buffer: MTLBuffer?; private var next = 0; private(set) var laid = 0; private(set) var clock: Float = 0
+    private struct End { var l = SIMD3<Float>(0, 0, 0); var r = SIMD3<Float>(0, 0, 0); var a: Float = 0; var born: Float = 0; var life: Float = 1; var at = SIMD2<Float>(0, 0); var on = false }
+    private var ends = [End](repeating: End(), count: 4)
+    init(device: MTLDevice) {
+        buffer = device.makeBuffer(length: DriveMarks.capacity * 12 * MemoryLayout<SIMD4<Float>>.stride, options: .storageModeShared)
+        if let b = buffer { memset(b.contents(), 0, b.length) }
+    }
+    /// The car was moved by hand (a restart): the tracks do not follow it across the map.
+    func lift() { for i in 0..<4 { ends[i].on = false } }
+    /// One frame. `contact`: where each wheel meets the road (metres; front left, front right, rear left, rear right); `left`: the
+    /// car's left; `strength` 0 to 1 and `life` (s) for each wheel; `ground`: the road's height under a point, if known.
+    func step(dt: Float, contact: [SIMD3<Float>], left: SIMD2<Float>, strength: [Float], life: [Float], ground: (Float, Float, Float) -> Float?) {
+        clock += dt; guard let b = buffer, contact.count == 4 else { return }
+        let v = b.contents().bindMemory(to: SIMD4<Float>.self, capacity: DriveMarks.capacity * 12); let k = inchesPerMetre, half: Float = 0.15
+        for i in 0..<4 {
+            let a = strength[i], p = contact[i]; let here = SIMD2<Float>(p.x, p.y)
+            if a < 0.02 { ends[i].on = false; continue }
+            let moved = simd_length(here - ends[i].at)
+            if ends[i].on, moved < 0.5 { continue }
+            let z = (ground(p.x, p.y, p.z + 1.5) ?? p.z) + 0.02
+            let l = SIMD3<Float>(p.x + left.x * half, p.y + left.y * half, z) * k, r = SIMD3<Float>(p.x - left.x * half, p.y - left.y * half, z) * k
+            if ends[i].on, moved < 3 {
+                let e = ends[i]; let o = next * 12
+                let pts: [(SIMD3<Float>, Float, Float, Float, Float)] = [(e.l, e.a, e.born, 1, e.life), (e.r, e.a, e.born, -1, e.life), (l, a, clock, 1, life[i]),
+                                                                           (e.r, e.a, e.born, -1, e.life), (r, a, clock, -1, life[i]), (l, a, clock, 1, life[i])]
+                for (n, q) in pts.enumerated() { v[o + n * 2] = SIMD4(q.0, q.1); v[o + n * 2 + 1] = SIMD4(q.2, q.3, q.4, 0) }
+                next = (next + 1) % DriveMarks.capacity; laid = min(DriveMarks.capacity, laid + 1)
+            }
+            ends[i] = End(l: l, r: r, a: a, born: clock, life: life[i], at: here, on: true)
+        }
+    }
+}
+
+/// The car's sound, made as it plays (no recordings): the flat-six by the orders of its crank, harsher and louder with the
+/// throttle, popping on the overrun; the tyres on the wet road, the wind, the squeal of a tyre that slides, the sea beside the
+/// road. One small callback on the sound thread; nothing here touches the GPU.
+final class DriveSound {
+    private let engine = AVAudioEngine()
+    /// What the game sets once a frame: 0 revs a minute, 1 load 0-1, 2 speed m/s, 3 slide 0-1, 4 wet 0-1, 5 volume 0-1
+    private let want = UnsafeMutablePointer<Float>.allocate(capacity: 8)
+    /// The callback's own state (smoothed values, phases, filters)
+    private let st = UnsafeMutablePointer<Float>.allocate(capacity: 32)
+    private let seed = UnsafeMutablePointer<UInt32>.allocate(capacity: 1)
+    private var watchers: [NSObjectProtocol] = []
+    init?() {
+        want.initialize(repeating: 0, count: 8); st.initialize(repeating: 0, count: 32); seed.initialize(to: 0x2545_F491); want[0] = 900; st[0] = 900
+        try? AVAudioSession.sharedInstance().setCategory(.ambient); try? AVAudioSession.sharedInstance().setActive(true)
+        let hw = engine.outputNode.outputFormat(forBus: 0).sampleRate; let rate: Double = hw >= 8000 ? hw : 48000
+        guard let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: rate, channels: 2, interleaved: false) else { return nil }
+        let want = self.want, st = self.st, seed = self.seed, sr = Float(rate)
+        let node = AVAudioSourceNode(format: format) { _, _, frames, list in
+            let b = UnsafeMutableAudioBufferListPointer(list)
+            guard b.count >= 2, let l = b[0].mData?.assumingMemoryBound(to: Float.self), let r = b[1].mData?.assumingMemoryBound(to: Float.self) else { return noErr }
+            let ease: Float = 1 - exp(-1 / (0.035 * sr)), tau: Float = 2 * .pi
+            // this block's filter settings, from where the smoothed values stand
+            let load0 = st[1], rpm0 = st[0], speed0 = st[2]
+            func pole(_ hz: Float) -> Float { return 1 - exp(-tau * hz / sr) }           // a one-pole low-pass at hz
+            let engineHz: Float = 650 + 4300 * load0 + rpm0 * 0.24, windHz: Float = 240 + speed0 * 4
+            let kEngine: Float = pole(engineHz), kTyreHi: Float = pole(950), kTyreLo: Float = pole(110), kWind: Float = pole(windHz)
+            let kHiss: Float = pole(2600), kSurf: Float = pole(1100), kEx: Float = pole(2400)
+            var x = seed.pointee
+            for i in 0..<Int(frames) {
+                st[0] += (want[0] - st[0]) * ease; st[1] += (want[1] - st[1]) * ease; st[2] += (want[2] - st[2]) * ease
+                st[3] += (want[3] - st[3]) * ease; st[4] += (want[4] - st[4]) * ease; st[5] += (want[5] - st[5]) * ease * 0.2
+                let rpm = st[0], load = st[1], speed = st[2], slide = st[3], wet = st[4]
+                x ^= x << 13; x ^= x >> 17; x ^= x << 5; let n1 = Float(Int32(bitPattern: x)) * (1.0 / 2_147_483_648.0)
+                x ^= x << 13; x ^= x >> 17; x ^= x << 5; let n2 = Float(Int32(bitPattern: x)) * (1.0 / 2_147_483_648.0)
+                // the engine: one turn of the crank is one cycle; a flat-six fires three times a turn
+                var ph = st[6] + rpm / 60 / sr; if ph >= 2 { ph -= 2 }; st[6] = ph
+                let a = tau * ph; let bite: Float = 0.3 + 0.7 * load
+                let fire: Float = sin(3 * a)
+                var e: Float = 0.50 * fire
+                e += 0.10 * sin(0.5 * a); e += 0.20 * sin(a); e += 0.12 * sin(1.5 * a + 0.6); e += 0.16 * sin(2 * a + 1.1)
+                var high: Float = 0.14 * sin(4.5 * a + 0.4)
+                high += 0.30 * sin(6 * a + 0.9); high += 0.14 * sin(9 * a + 2.0); high += 0.08 * sin(12 * a + 0.3)
+                e += high * bite
+                let pulse: Float = max(0, fire); let p2: Float = pulse * pulse; let p4: Float = p2 * p2
+                st[19] += (n1 - st[19]) * kEx
+                let thump: Float = 0.22 + 0.5 * load, breath: Float = 0.10 + 0.5 * load
+                e += (p4 - 0.27) * thump; e += st[19] * p4 * breath
+                let push: Float = 1.1 + 2.3 * load; e = tanh(e * push) / tanh(push)
+                // the overrun: off the throttle at high revs, unburnt fuel pops in the exhaust (up to a dozen a second)
+                if load < 0.06, rpm > 4300 { let chance: Float = (rpm - 4300) / 3900 * 12 / sr; if abs(n2) > 1 - chance { st[20] = 1 } }
+                st[20] *= 0.9990; e += n1 * st[20] * 0.3
+                st[7] += (e - st[7]) * kEngine
+                let revs: Float = 0.5 + 0.5 * min(1, rpm / 7000); let eng: Float = st[7] * (0.15 + 0.5 * load) * revs
+                // tyres: a band of rushing noise that grows with speed; on a wet road, the hiss of the water as well
+                let roll: Float = min(1, speed / 55); let tyreGain: Float = roll * sqrt(roll) * 0.2
+                let splash: Float = min(1, speed / 38); let hissGain: Float = wet * splash * splash * 0.085
+                st[8] += (n1 - st[8]) * kTyreHi; st[9] += (st[8] - st[9]) * kTyreLo; st[10] += (n2 - st[10]) * kTyreHi; st[11] += (st[10] - st[11]) * kTyreLo
+                st[21] += (n1 - st[21]) * kHiss; st[22] += (n2 - st[22]) * kHiss
+                var outL: Float = (st[8] - st[9]) * tyreGain + (n1 - st[21]) * hissGain, outR: Float = (st[10] - st[11]) * tyreGain + (n2 - st[22]) * hissGain
+                // wind round the car
+                let blow: Float = min(1.3, speed / 75); let windGain: Float = blow * blow * 0.22
+                st[12] += (n2 - st[12]) * kWind; st[13] += (n1 - st[13]) * kWind; outL += st[12] * windGain; outR += st[13] * windGain
+                // a sliding tyre: two close notes that wander, a scrubbing rush under them (duller on a wet road)
+                if slide > 0.3 {
+                    let sg: Float = (slide - 0.3) / 0.7 * min(1, speed / 10)
+                    st[16] += (n1 - st[16]) * 0.002
+                    var s1 = st[14] + (820 + 240 * slide + 900 * st[16]) / sr; if s1 >= 1 { s1 -= 1 }; st[14] = s1
+                    var s2 = st[15] + (1130 + 310 * slide - 700 * st[16]) / sr; if s2 >= 1 { s2 -= 1 }; st[15] = s2
+                    var note: Float = sin(tau * s1); note += 0.3 * sin(2 * tau * s1); note += 0.7 * sin(tau * s2)
+                    let dry: Float = 1 - 0.7 * wet; let scrub: Float = (st[8] - st[9]) * sg * 0.5
+                    let squeal: Float = note * sg * 0.075 * dry + scrub
+                    outL += squeal; outR += squeal
+                }
+                // the sea beside the road: slow surf, more on the left, lost under the car's own noise at speed
+                var sp = st[18] + 0.105 / sr; if sp >= 1 { sp -= 1 }; st[18] = sp
+                st[17] += (n2 - st[17]) * kSurf; let swell: Float = 0.5 + 0.5 * sin(tau * sp)
+                let masked: Float = 1 - 0.7 * min(1, speed / 40); let surf: Float = st[17] * swell * swell * 0.05 * masked
+                outL += eng + surf; outR += eng + surf * 0.5
+                let vol: Float = st[5] * 0.85
+                l[i] = tanh(outL * 1.15) * vol; r[i] = tanh(outR * 1.15) * vol
+            }
+            seed.pointee = x
+            return noErr
+        }
+        engine.attach(node); engine.connect(node, to: engine.mainMixerNode, format: format)
+        do { try engine.start() } catch { return nil }
+        // a call, a plugged headset, or the app coming back: the sound starts again
+        let c = NotificationCenter.default
+        watchers.append(c.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in try? self?.engine.start() })
+        watchers.append(c.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
+            guard let self = self, !self.engine.isRunning else { return }; try? AVAudioSession.sharedInstance().setActive(true); try? self.engine.start() })
+    }
+    deinit { for w in watchers { NotificationCenter.default.removeObserver(w) }; engine.stop(); want.deallocate(); st.deallocate(); seed.deallocate() }
+    func set(rpm: Float, load: Float, speed: Float, slide: Float, wet: Float, volume: Float) {
+        want[0] = max(600, min(9000, rpm.isFinite ? rpm : 900)); want[1] = max(0, min(1, load)); want[2] = max(0, min(120, speed.isFinite ? speed : 0))
+        want[3] = max(0, min(1, slide)); want[4] = max(0, min(1, wet)); want[5] = max(0, min(1, volume))
     }
 }

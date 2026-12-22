@@ -59,7 +59,7 @@ static float s_noise(float2 p) {
     return mix(mix(s_hash(i), s_hash(i + float2(1, 0)), w.x), mix(s_hash(i + float2(0, 1)), s_hash(i + float2(1, 1)), w.x), w.y);
 }
 fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant SM &m [[buffer(2)]],
-                      texture2d<half> albedo [[texture(0)]], texture2d<half> light [[texture(1)]], texture2d<half> sunTex [[texture(2)]], texture2d<half> skyTex [[texture(3)]], sampler tex [[sampler(0)]], sampler lin [[sampler(1)]]) {
+                      texture2d<half> albedo [[texture(0)]], texture2d<half> light [[texture(1)]], texture2d<half> sunTex [[texture(2)]], texture2d<half> skyTex [[texture(3)]], texturecube<half> surround [[texture(4)]], sampler tex [[sampler(0)]], sampler lin [[sampler(1)]]) {
     float3 wdx = dfdx(in.world), wdy = dfdy(in.world); float2 udx = dfdx(in.uv), udy = dfdy(in.uv);    // (taken before the cut-out test)
     half4 a = albedo.sample(tex, in.uv);
     if (MASKED_PASS && a.a < (A2C ? 0.06h : 0.5h)) discard_fragment();
@@ -176,7 +176,14 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
             half3 sk = skyTex.sample(tex, suv, level(m.kind == 2 ? 1.5 : (m.kind == 5 ? 3.5 : 3.0 - 2.7 * float(puddle)))).rgb; env = pow(sk, half3(2.2h)) * (m.kind == 3 ? half3(1.75h, 1.5h, 1.3h) : half3(1.5h));
             if (m.kind == 3) { half el2 = dot(env, half3(0.3h, 0.59h, 0.11h)); env = mix(half3(el2), env, 0.78h); }
         }
-        half seen = m.kind == 3 ? 0.62h + 0.38h * saturate(sunA * 1.2h) : (m.kind == 4 ? open : 1.0h);
+        bool around = m.kind == 3 && u.skyColour.w > 0.5;
+        if (around) {                 // what stands beside the road, seen in the wet: the palms and the hillside as dark shapes against the sky's glow
+            float3 r = reflect(-float3(vd), float3(n)); r.z = abs(r.z) + 0.02;      // (the picture of the car's surroundings, drawn one side a frame)
+            half3 sc = surround.sample(tex, r, level(3.0 - 2.7 * float(puddle))).rgb;
+            half3 ev = pow(max(sc, half3(0.0h)), half3(2.2h)) * half3(1.75h, 1.5h, 1.3h);
+            half el3 = dot(ev, half3(0.3h, 0.59h, 0.11h)); env = mix(half3(el3), ev, 0.78h);
+        }
+        half seen = m.kind == 3 ? (around ? 1.0h : 0.62h + 0.38h * saturate(sunA * 1.2h)) : (m.kind == 4 ? open : 1.0h);
         c += mirror * fres * env * half3(u.skyMul.rgb) * seen * (m.kind == 5 ? half3(0.42h, 0.44h, 0.47h) : (m.kind == 2 ? half3(0.5h, 0.56h, 0.6h) : half3(1.0h)));
         if (m.kind == 5) {                                               // the low sun running along the rail
             half nh = saturate(dot(n, normalize(vd - half3(u.sun.xyz))));
@@ -246,6 +253,10 @@ final class SurfaceWorld {
     private var openSky: Float = 0
     /// A 360-degree picture of the world beyond the level (SALTLINE's sky.jpg), reflected by water and wet roads; skyMap as SurfaceUniforms.skyMap.
     var skyTexture: MTLTexture?; var skyMap = SIMD4<Float>(0, 0, 0, 0)
+    /// A cube picture of what stands round the player's car (SALTLINE draws it one side a frame): the wet road mirrors it, so the
+    /// trees beside the road lie dark in it and the sky's glow bright between them. nil: the road mirrors the backdrop alone.
+    var surroundCube: MTLTexture?
+    private lazy var noCube: MTLTexture? = device.makeTexture(descriptor: MTLTextureDescriptor.textureCubeDescriptor(pixelFormat: .rgba8Unorm, size: 1, mipmapped: false))
     /// Rain on the ground without the open world's weather (0 dry - 1 soaked), when no open world sets it.
     var wetness: Float = 0
     /// Plants (foliage materials) left out entirely, or drawn only in tiles nearer than this (inches): for measuring and for the GPU budget.
@@ -517,13 +528,14 @@ final class SurfaceWorld {
         let sunCodeFlag: Float = sunDistance ? 1 : 0
         var u = SurfaceUniforms(vp: vp, eyeTime: SIMD4(eye, live ? atmo.3.w : (skyTexture != nil ? Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 900)) : 0)), sun: SIMD4(sunTravels, exposure), sunIrr: SIMD4(sunIrradiance * sunMul, live ? atmo.0.w : 0.35),
                                 skyMul: SIMD4(skyMul, live ? atmo.1.w : glowLevel), fog: SIMD4(fogColour, live ? atmo.2.w : 0), weather: SIMD4(live ? atmo.4.x : wetness, live ? atmo.4.y : 0, sunCodeFlag, probeFlat),
-                                skyColour: SIMD4(skyRadiance, 0), tintMul: tintMul, tintAdd: SIMD4(tintAdd.x, tintAdd.y, tintAdd.z, Float(featureMask)), skyMap: skyTexture != nil ? skyMap : .zero)
+                                skyColour: SIMD4(skyRadiance, !mirror && surroundCube != nil ? 1 : 0), tintMul: tintMul, tintAdd: SIMD4(tintAdd.x, tintAdd.y, tintAdd.z, Float(featureMask)), skyMap: skyTexture != nil ? skyMap : .zero)
         lock.lock(); let inReach = tiles.values.filter { distance($0.info, eye) < reach }; let tex = textures; lock.unlock()
         let ready = inReach.filter { visible($0.info, vp) }
         if !mirror { let wanted = infos.filter { distance($0, eye) < reach * 0.5 }.count; if inReach.filter({ distance($0.info, eye) < reach * 0.5 }).count < wanted { framesMissingTiles += 1 } }
         enc.setRenderPipelineState(try pipeline(format)); enc.setDepthStencilState(depthState); enc.setCullMode(.none)
         enc.setVertexBytes(&u, length: MemoryLayout<SurfaceUniforms>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<SurfaceUniforms>.stride, index: 1)
         enc.setFragmentSamplerState(textureSampler, index: 0); enc.setFragmentSamplerState(lightSampler, index: 1); enc.setFragmentTexture(skyTexture ?? grey, index: 3)
+        enc.setFragmentTexture(mirror ? noCube : (surroundCube ?? noCube), index: 4)
         var tris = 0
         // Overlapping tile bounds can both contain the eye (distance zero).
         // Keep their order stable instead of depending on async insertion/hash order.
