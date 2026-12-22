@@ -1,4 +1,4 @@
-20:00:19
+20:04:21
 PART p10_ground.py
 PART p15_ocean.py
 PART p20_road.py
@@ -20,9 +20,10 @@ AREA backdrop sun column: brightest 3694 from its bearing 3322
 AREA backdrop 483.5
 AREA car 484.2
 AREA far removed 484.3
+AREA ground baked 192 2126.8
 ---
-Fra:1 Mem:1798.51M (Peak 4045.70M) | Time:24:01.94 | Mem:0.00M, Peak:0.00M | Scene | Initializing
-Fra:1 Mem:1798.50M (Peak 4045.70M) | Time:24:01.94 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_4_51
-Fra:1 Mem:1798.59M (Peak 4045.70M) | Time:24:08.74 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_4_52
-Fra:1 Mem:1798.88M (Peak 4045.70M) | Time:24:08.75 | Mem:0.00M, Peak:0.00M | Scene | Initializing
-Fra:1 Mem:1798.87M (Peak 4045.70M) | Time:24:08.75 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_4_52
+Fra:1 Mem:1809.78M (Peak 4045.70M) | Time:27:55.97 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:1809.78M (Peak 4045.70M) | Time:27:55.97 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_111
+Fra:1 Mem:1809.88M (Peak 4045.70M) | Time:28:07.95 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | road_112
+Fra:1 Mem:1809.98M (Peak 4045.70M) | Time:28:07.95 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:1809.97M (Peak 4045.70M) | Time:28:07.95 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_112
