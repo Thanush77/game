@@ -1,0 +1,39 @@
+{
+ "name": "SALTLINE coast, 5400-6400 m",
+ "sun": [
+  0.37489497661590576,
+  -0.5558046698570251,
+  -0.7419804334640503
+ ],
+ "sunIrradiance": [
+  6.4,
+  6.0,
+  5.4
+ ],
+ "sky": [
+  0.27,
+  0.35,
+  0.5
+ ],
+ "exposure": 0.62,
+ "foliage": [
+  "card_",
+  "leaf",
+  "frond"
+ ],
+ "water": [
+  "sea_water"
+ ],
+ "glow": [
+  "lamp_glow"
+ ],
+ "signs": [
+  "chevron_sign",
+  "sign_",
+  "reflector"
+ ],
+ "tileM": 48,
+ "texelCm": 12,
+ "foliageTexelScale": 0.3,
+ "textureMax": 2560
+}
