@@ -59,6 +59,14 @@ def _leaf_pictures():
         m = bpy.data.materials.new('%s_leaf' % name); m.use_nodes = True; nt = m.node_tree; b = nt.nodes['Principled BSDF']
         ti = nt.nodes.new('ShaderNodeTexImage'); ti.image = bpy.data.images.load(path)
         nt.links.new(ti.outputs['Color'], b.inputs['Base Color']); nt.links.new(ti.outputs['Alpha'], b.inputs['Alpha']); b.inputs['Roughness'].default_value = 0.42
+        if DAY:
+            # a big leaf is ribbed, not a sheet of plastic: its veins break the sky's reflection into streaks, and its skin is matt
+            b.inputs['Roughness'].default_value = 0.6
+            try: b.inputs['Specular IOR Level'].default_value = 0.3
+            except Exception: pass
+            bw = nt.nodes.new('ShaderNodeRGBToBW'); nt.links.new(ti.outputs['Color'], bw.inputs[0])
+            bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.55; bp.inputs['Distance'].default_value = 0.012
+            nt.links.new(bw.outputs[0], bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
         try: m.blend_method = 'CLIP'; m.alpha_threshold = 0.5
         except Exception: pass
         mats[name] = m

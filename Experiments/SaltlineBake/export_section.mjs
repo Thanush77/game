@@ -69,6 +69,13 @@ for (let i = a; i <= b; i++) for (const side of [1, -1]) {
   const lx = -road.ty[i] * side, ly = road.tx[i] * side;
   const at = (o) => [road.x[i] + lx * o + (rng() - 0.5), road.y[i] + ly * o + (rng() - 0.5)];
   for (let k = 0; k < 3; k++) { const [x, y] = at(6.6 + rng() ** 1.5 * 40); if (W.coastDist(x, y) > 4 && rng() < 0.7) add('grass_medium_02', x, y, 1.3 + rng() * 1.4); }
+  // The verge itself, from the rail's foot out (one plant of a model file stands at each place, so it takes many places to cover
+  // the ground as a real verge is covered): grass thick along the rail, thinning outward, small stones lying at the rail's foot.
+  if (process.env.SPARSE_VERGE !== '1') {
+    for (let k = 0; k < 5; k++) { const [x, y] = at(6.0 + rng() ** 1.8 * 7); if (W.coastDist(x, y) > 3 && rng() < 0.9) add(rng() < 0.75 ? 'grass_medium_02' : 'grass_medium_01', x, y, 0.8 + rng() * 1.3); }
+    for (let k = 0; k < 4; k++) { const [x, y] = at(12 + rng() ** 1.3 * 30); if (W.coastDist(x, y) > 4 && rng() < 0.8) add('grass_medium_02', x, y, 1.2 + rng() * 1.5); }
+    if (rng() < 0.5) { const [x, y] = at(5.75 + rng() * 2.2); add('rock_07', x, y, 0.03 + rng() ** 2 * 0.09); }
+  }
   if (rng() < 0.45) { const [x, y] = at(8 + rng() * 45); if (W.coastDist(x, y) > 5) add(['fern_02', 'shrub_03', 'shrub_04', 'calathea_orbifolia_01', 'fern_02'][Math.floor(rng() * 5)], x, y, 1.1 + rng() * 1.3); }      // (lush kinds by the road: the dry twig shrub and the dark bush read as dead)
   if (rng() < 0.22) { const [x, y] = at(6.2 + rng() * 15); add(rng() < 0.8 ? 'rock_07' : 'boulder_01', x, y, 0.15 + rng() ** 2 * 1.2); }
   if (rng() < 0.12) { for (let o = 10; o < 110; o += 3) { const [x, y] = at(o); const dc = W.coastDist(x, y); if (dc < 9 && dc > -14) { add(rng() < 0.5 ? 'coast_rocks_01' : 'coast_rocks_02', x, y, 0.6 + rng() * 0.9); break; } } }
@@ -120,7 +127,7 @@ for (let i = a; i <= b; i += 9 + Math.floor(rng() * 14)) {
 {
   const i0 = Math.max(0, a - 200), i1 = Math.min(road.n - 1, b + 200);
   const roadDist = (x, y) => { let m = 1e18; for (let i = i0; i <= i1; i++) { const dx = x - road.x[i], dy = y - road.y[i], d = dx * dx + dy * dy; if (d < m) m = d; } return Math.sqrt(m); };
-  const clear = (m) => /tree|pachira|rock_face|coast_rocks|coast_line/.test(m) ? 9.5 : /boulder|rock_07/.test(m) ? 6.1 : 6.0;
+  const clear = (m) => /tree|pachira|rock_face|coast_rocks|coast_line/.test(m) ? 9.5 : /boulder|rock_07/.test(m) ? 5.7 : 5.9;       // small things may lie at the rail's foot (5.6 m), nothing on the shoulder or the lanes
   let cut = 0;
   for (let k = items.length - 1; k >= 0; k--) if (roadDist(items[k].x, items[k].y) < clear(items[k].m)) { items.splice(k, 1); cut++; }
   for (let k = plants.length - 1; k >= 0; k--) if (roadDist(plants[k].x, plants[k].y) < 6.6) { plants.splice(k, 1); cut++; }

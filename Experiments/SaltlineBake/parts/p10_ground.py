@@ -17,9 +17,24 @@ def terrain_material():
     slope = N.new('ShaderNodeSeparateXYZ'); L.new(geo.outputs['Normal'], slope.inputs[0])
     rockF = N.new('ShaderNodeMapRange'); rockF.inputs[1].default_value = 0.8; rockF.inputs[2].default_value = 0.6; L.new(slope.outputs['Z'], rockF.inputs[0])
     c = mix(nt, noise.outputs['Fac'], grass['diff'], forest['diff']); c = mix(nt, hillF.outputs[0], c, mix(nt, noise.outputs['Fac'], forest['diff'], grass['diff']))
-    c = mix(nt, rockF.outputs[0], c, rock['diff']); c = mix(nt, sandF.outputs[0], c, sand['diff'])
-    r = mix(nt, rockF.outputs[0], grass['rough'], rock['rough']); r = mix(nt, sandF.outputs[0], r, sand['rough'])
-    n = mix(nt, rockF.outputs[0], grass['normal'], rock['normal'], 'VECTOR'); n = mix(nt, sandF.outputs[0], n, sand['normal'], 'VECTOR')
+    c = mix(nt, rockF.outputs[0], c, rock['diff'])
+    r = None
+    if DAY:
+        # The ground beside the road, seen from a car's height: soil, leaf litter and stones at their real size (the wide scans
+        # above repeat every five metres and read as a blur this close). 'road_d' is each corner's distance from the road.
+        at = N.new('ShaderNodeAttribute'); at.attribute_name = 'road_d'
+        nearF = N.new('ShaderNodeMapRange'); nearF.inputs[1].default_value = 16.0; nearF.inputs[2].default_value = 7.0; L.new(at.outputs['Fac'], nearF.inputs[0])
+        soil = scan_nodes(nt, 'forest_ground_04', pos, 0.55); grav = scan_nodes(nt, 'gravel_road', pos, 0.7)
+        gn = N.new('ShaderNodeTexNoise'); gn.inputs['Scale'].default_value = 0.35; gn.inputs['Detail'].default_value = 5; L.new(pos, gn.inputs['Vector'])
+        gF = N.new('ShaderNodeMapRange'); gF.inputs[1].default_value = 0.52; gF.inputs[2].default_value = 0.62; L.new(gn.outputs['Fac'], gF.inputs[0])
+        edgeF = N.new('ShaderNodeMapRange'); edgeF.inputs[1].default_value = 7.0; edgeF.inputs[2].default_value = 5.2; L.new(at.outputs['Fac'], edgeF.inputs[0])       # gravel thrown off the shoulder, thick at the rail
+        gm = N.new('ShaderNodeMath'); gm.operation = 'MAXIMUM'; L.new(gF.outputs[0], gm.inputs[0]); L.new(edgeF.outputs[0], gm.inputs[1])
+        ncol = mix(nt, gm.outputs[0], soil['diff'], grav['diff']); nnor = mix(nt, gm.outputs[0], soil['normal'], grav['normal'], 'VECTOR'); nrou = mix(nt, gm.outputs[0], soil['rough'], grav['rough'], 'FLOAT')
+        c = mix(nt, nearF.outputs[0], c, ncol); near_n = (nearF.outputs[0], nnor, nrou)
+    c = mix(nt, sandF.outputs[0], c, sand['diff'])
+    r = mix(nt, rockF.outputs[0], grass['rough'], rock['rough'], 'FLOAT'); n = mix(nt, rockF.outputs[0], grass['normal'], rock['normal'], 'VECTOR')
+    if DAY: r = mix(nt, near_n[0], r, near_n[2], 'FLOAT'); n = mix(nt, near_n[0], n, near_n[1], 'VECTOR')
+    r = mix(nt, sandF.outputs[0], r, sand['rough'], 'FLOAT'); n = mix(nt, sandF.outputs[0], n, sand['normal'], 'VECTOR')
     L.new(c, bsdf.inputs['Base Color']); L.new(r, bsdf.inputs['Roughness']); L.new(n, bsdf.inputs['Normal'])
     return mat
 
@@ -30,5 +45,18 @@ def import_obj(name):
     return bpy.context.selected_objects[0]
 
 terrain = import_obj('terrain'); terrain.data.materials.append(terrain_material())
+# each corner of the ground knows how far it is from the road (the material lays soil and gravel by it)
+try:
+    import numpy as _np
+    _v = _np.empty(len(terrain.data.vertices) * 3, _np.float32); terrain.data.vertices.foreach_get('co', _v); _v = _v.reshape(-1, 3)
+    _mw = _np.array(terrain.matrix_world, _np.float32); _w = _v @ _mw[:3, :3].T + _mw[:3, 3]
+    _rt = _np.array([p[:2] for p in S['route']], _np.float32); _d = _np.full(len(_w), 1e9, _np.float32)
+    for _k in range(len(_rt) - 1):
+        _a = _rt[_k]; _b = _rt[_k + 1]; _ab = _b - _a; _t = _np.clip(((_w[:, :2] - _a) @ _ab) / max(float(_ab @ _ab), 1e-6), 0, 1)
+        _d = _np.minimum(_d, _np.linalg.norm(_w[:, :2] - (_a + _t[:, None] * _ab), axis=1))
+    _at = terrain.data.attributes.new('road_d', 'FLOAT', 'POINT'); _at.data.foreach_set('value', (_d + 1.2).astype(_np.float32))      # (the route runs 1.2 m right of the middle: near enough)
+    print('GROUND road_d', float(_d.min()), float(_d.max()), flush=True)
+except Exception:
+    import traceback; traceback.print_exc()
 for p in terrain.data.polygons: p.use_smooth = True
 
