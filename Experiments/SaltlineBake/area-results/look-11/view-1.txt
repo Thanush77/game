@@ -1,0 +1,23 @@
+view 1 at 5500 m, 96 samples
+STEP p10_ground 0.5
+STEP p15_ocean 0.0
+STEP geometry 0.1
+STEP p20_road 0.0
+Error: Please select a file
+WARNING model missing fern_01 Error: Please select a file
+STEP p30_scatter 9.8
+STEP scatter 0.0
+STEP p35_palms 0.0
+STEP p36_plants 0.2
+STEP p37_plantmesh 0.0
+STEP place 0.1
+STEP p38_place 0.0
+STEP car 1.9
+STEP p40_car 0.0
+STEP p50_sky 1.6
+STEP sky 5.0
+STEP p55_far 0.0
+STEP grade 0.0
+STEP p60_grade 0.0
+STEP p90_area 0.3
+STEP preview_render 220.2
