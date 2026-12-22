@@ -466,9 +466,10 @@ final class SurfaceWorld {
         }
         infos = list
         sunTravels = simd_normalize(v3(h["sunTravels"]) + SIMD3(0, 0, -1e-6)); sunIrradiance = v3(h["sunIrradiance"]); skyRadiance = v3(h["sky"])
-        exposure = (h["exposure"] as? NSNumber)?.floatValue ?? 1
+        var levelExposure = (h["exposure"] as? NSNumber)?.floatValue ?? 1
         // -exposure-scale X: the level's exposure times X (to find the right exposure on the phone without baking the level again)
-        if let i = LaunchArgs.all.lastIndex(of: "-exposure-scale"), i + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[i + 1]), v > 0 { exposure *= v }
+        if let i = LaunchArgs.all.lastIndex(of: "-exposure-scale"), i + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[i + 1]), v > 0 { levelExposure *= v }
+        exposure = levelExposure
         sunDistance = (h["sunCode"] as? String) == "distance"
         library = try device.makeLibrary(source: surfaceShaderSource, options: nil)
         let vd = MTLVertexDescriptor()
