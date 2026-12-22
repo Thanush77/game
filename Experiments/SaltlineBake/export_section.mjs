@@ -108,14 +108,14 @@ const car = { pos: at(ki, 0.0), yaw: carYaw };
 const AREA = process.env.AREA === '1';      // the playable area for JSNOW: an even carpet along the whole stretch, not just in front of the hero camera
 for (let i = AREA ? a : ci - 4; i < (AREA ? b : Math.min(b, ci + 160)); i++) for (const side of [1, -1]) {
   const lx = -road.ty[i] * side, ly = road.tx[i] * side;
-  for (let k = 0; k < (AREA ? 10 : 24); k++) {
+  for (let k = 0; k < (AREA ? 16 : 24); k++) {          // a fuller verge: grass up to the rail
     const o = 5.9 + rng() ** 1.8 * 45, x = road.x[i] + lx * o + (rng() - 0.5) * 1.2, y = road.y[i] + ly * o + (rng() - 0.5) * 1.2;
     if (W.coastDist(x, y) < 3) continue;
     add(rng() < 0.85 ? 'grass_medium_02' : (rng() < 0.5 ? 'grass_medium_01' : 'fern_02'), x, y, 1.0 + rng() * 1.5);
   }
 }
 fs.writeFileSync(path.join(out, 'section.json'), JSON.stringify({ S0, S1, box: [x0, y0, x1, y1], grid: [nx, ny], posts, studs, items, palms, cam, car,
-  sun: { elev: 3.0, azim: 338 },
+  sun: { elev: 5.0, azim: 338 },        // just above the far hills, as in the target frame (3 put it behind them)
   // the drive line for the engine: right-hand lane, every 5 m, eye 1.2 m up, heading in radians (map axes)
   route: (() => { const r = []; for (let i = a; i <= b; i += 5) { const p = at(i, 1.2); r.push([+p[0].toFixed(2), +p[1].toFixed(2), +p[2].toFixed(2), +Math.atan2(road.ty[i], road.tx[i]).toFixed(4)]); } return r; })() }));
 const counts = {}; for (const it of items) counts[it.m] = (counts[it.m] || 0) + 1;
