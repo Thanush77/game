@@ -719,7 +719,9 @@ final class DriveMode {
     var lapStart = CACurrentMediaTime()
     /// Screenshots of what the phone drew (Documents/drive-shot-N.png), a few seconds apart from the start.
     var wantShot = false, shotCount = 0
-    let shotTimes: [Double] = [5, 9, 14, 20, 28, 38, 50]
+    let shotTimes: [Double] = [4, 8, 12, 17, 23, 29, 35]             // all within the first lap (a kilometre at 90 km/h takes about 40 s)
+    /// Laps the self-driving test has finished.
+    private(set) var laps = 0; private var probeClock: Float = 0
     /// -crawl KMH: the self-driving speed (90 by default); 0 parks the car at the start (one scene, perfected frame by frame).
     /// Where the car starts: -start N (a route point), else -start-m METRES along the route; parked, 70 m in, so the road
     /// behind the camera is there too (the route's points are about 1 m apart).
@@ -766,7 +768,9 @@ final class DriveMode {
         let arrowWant: Float = (leftHeld ? 1 : 0) - (rightHeld ? 1 : 0)
         arrow += max(-dt * 3.2, min(dt * 3.2, arrowWant - arrow))      // full lock in about a third of a second, back to straight as fast
         var steer = max(-1, min(1, steerIn + arrow)), th: Float = gas ? 1 : 0, br: Float = brakePedal ? 1 : 0
-        if auto { let t = CACurrentMediaTime() - lapStart; probe = t < 60 || waiting ? -1 : (Int((t - 60) / 1.5) % DriveMode.probeNames.count)     // after the screenshots (5 to 50 s)
+        if auto {                                                       // two clean laps (pictures in the first; each lap's mean GPU time), then a part left out every 1.5 s
+            if laps >= 2, !waiting { probeClock += dt }
+            probe = laps < 2 || waiting ? -1 : (Int(probeClock / 1.5) % DriveMode.probeNames.count)
             if let s = probing {
                 if baseSmall == nil { baseSmall = s.smallPlantReach }
                 s.skipFoliage = probe == 7; s.featureMask = (probe == 1 ? 1 : 0) | (probe == 4 ? 2 : 0); s.smallPlantReach = probe == 3 ? -1 : (baseSmall ?? .infinity)
@@ -786,7 +790,7 @@ final class DriveMode {
             steer = max(-1, min(1, d * 2.2)); let target: Float = DriveMode.crawlKmh / 3.6
             if DriveMode.crawlKmh < 0.5 { th = 0; br = 1; steer = 0 } else {
             th = car.u < target ? min(1, (target - car.u) * 0.4) : 0; br = car.u > target + 3 ? 0.3 : 0 }
-            if routeIndex >= route.points.count - 20 { let shots = shotCount; reset(at: startPoint()); shotCount = shots; lapStart = CACurrentMediaTime() - 60; needsGround = true }
+            if routeIndex >= route.points.count - 20 { let shots = shotCount; reset(at: startPoint()); shotCount = shots; laps += 1; needsGround = true }
         }
         if waiting { th = 0; br = 1 }
         if !auto {                                                       // the sprint's clock

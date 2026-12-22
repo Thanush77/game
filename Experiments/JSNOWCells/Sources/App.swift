@@ -214,6 +214,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     private var enginePipeline: MTLRenderPipelineState?; private var engineTexture: MTLTexture?
     private var host: RulesHost?; private(set) var gameMode = false; var fire = false; var jump = false; private var lookDelta = SIMD2<Float>(0, 0)
     private var driveWaitingSince: Double = 0; private var probeGpu: [Int: (Double, Int)] = [:]; private var pendingSceneGpu: Double = 0
+    private var lapSeen = -1, lapMarkFrames = 0; private var lapMarkTotal: Double = 0; private var lapMeans: [Double] = []
     private var info: [String: Any] = [:]; private var runs: [[String: Any]] = []; private var heartbeat: Timer?; private var hudMark = CACurrentMediaTime(); private var stage = "launch"; private var lastSize = (0, 0); private var playScale: CGFloat = 1
     private var proving: ProvingGround?; private var actors: ActorRenderer?; private var skins: SkinRenderer?
     // the Witcher-profile open world (-ow)
@@ -1328,6 +1329,11 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                 let sf = renderer.surface
                 line += String(format: "\ntiles %lld   triangles %lld   car %lld triangles   speed %.0f km/h", Int64(sf?.lastTiles ?? 0), Int64(sf?.lastTriangles ?? 0), Int64(d.renderer.carTriangles), d.car.speedKmh)
                 if d.auto { liveLock.lock(); for (k, v) in probeGpu { d.probeSums[k] = (v.0, v.1) }; liveLock.unlock() }
+                if d.laps != lapSeen {                                   // a lap ended: its mean GPU time a frame (the same road every lap, so laps and builds compare)
+                    liveLock.lock(); let tot = Double(gpuTotal), n = Int(gpuFrames); liveLock.unlock()
+                    if lapSeen >= 0, n > lapMarkFrames { lapMeans.append(((tot - lapMarkTotal) / Double(n - lapMarkFrames) * 100_000).rounded() / 100) }
+                    lapMarkTotal = tot; lapMarkFrames = n; lapSeen = d.laps
+                }
                 if now - lastDriveStatus > 2 {
                     lastDriveStatus = now
                     var probes: [String: Double] = [:]
@@ -1338,7 +1344,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                                              "tilesLoaded": sf?.loadedTileCount ?? 0, "tilesDrawn": sf?.lastTiles ?? 0, "trianglesDrawn": sf?.lastTriangles ?? 0, "carTriangles": d.renderer.carTriangles,
                                              "backdrop": d.renderer.sky != nil, "car": d.renderer.hasCar, "metalfx": upscaler?.active ?? false, "assetErrors": sf?.assetLoadErrors ?? 0, "memoryMB": appMemoryMB(), "auto": d.auto,
                                              "battery": UIDevice.current.batteryLevel, "lowPower": ProcessInfo.processInfo.isLowPowerModeEnabled, "gpuMsByPart": probes,
-                                             "levelCopies": GPUProbe.copies, "gear": d.car.gear, "rpm": fin(Double(d.car.rpm)), "mirrorCube": d.renderer.envReady]
+                                             "levelCopies": GPUProbe.copies, "laps": d.laps, "gpuMsLaps": lapMeans, "gear": d.car.gear, "rpm": fin(Double(d.car.rpm)), "mirrorCube": d.renderer.envReady]
                     if JSONSerialization.isValidJSONObject(st), let data = try? JSONSerialization.data(withJSONObject: st, options: [.prettyPrinted, .sortedKeys]) { try? data.write(to: documents.appendingPathComponent("drive-status.json")) }
                     NSLog("CELLS DRIVE fps=%.1f gpuMs=%.2f busy=%.1f%% heat=%lld tiles=%lld tris=%lld speed=%.0f", fps, ms, ms * fps / 10, Int64(ProcessInfo.processInfo.thermalState.rawValue), Int64(sf?.lastTiles ?? 0), Int64(sf?.lastTriangles ?? 0), d.car.speedKmh)
                 }

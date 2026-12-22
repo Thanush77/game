@@ -109,9 +109,13 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         n = half3(normalize(abs(det) * nn - g));
     }
     if (m.kind == 3 && (fm & 2) == 0) {    // standing water in the road's dips: flat and black, a sharp mirror
+        // Water stands where a road holds it: in the ruts the wheels have pressed (1.0 and 2.6 m from the middle, both lanes) and
+        // along the edges, in long strips; elsewhere only in the odd dip. (The road's own picture is laid across it: u is the way across.)
         float2 pp = in.world.xy / 39.37;
-        float nz = s_noise(pp * 0.42) * 0.62 + s_noise(pp * 1.9 + 13.1) * 0.38;
-        puddle = half(smoothstep(0.45, 0.58, nz)); n = normalize(mix(n, n0, puddle));
+        float ax = abs(in.uv.x - 0.5) * 10.6, d1 = (ax - 1.0) / 0.4, d2 = (ax - 2.6) / 0.4;
+        float rut = max(exp(-d1 * d1), exp(-d2 * d2));
+        float nz = s_noise(pp * 0.2) * 0.55 + s_noise(pp * 1.1 + 13.1) * 0.3 + s_noise(pp * 4.3 + 5.2) * 0.15 + rut * 0.13 + smoothstep(3.2, 3.9, ax) * 0.1;
+        puddle = half(smoothstep(0.6, 0.68, nz)); n = normalize(mix(n, n0, puddle));
     }
     if (m.kind == 2 && u.skyMap.z > 0.5) {
         // the sea (SALTLINE): long swells and short chop (sums of travelling waves, deep-water speeds), calmer to the eye far off
@@ -166,22 +170,24 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     if (mirror > 0.0h) {
         half fres = 0.04h + 0.96h * pow(1.0h - saturate(dot(n, vd)), 5.0h);
         // wet asphalt: a soft sheen broken up by its stones where the film is thin, a sharp mirror where water stands
-        if (m.kind == 3) fres = mix(fres * (0.4h + 0.5h * mix(1.0h, grain * 1.7h, fine)), min(fres * 1.9h + 0.04h, 1.0h), puddle);
+        if (m.kind == 3) fres = mix(fres * (0.4h + 0.5h * mix(1.0h, grain * 1.7h, fine)), min(fres * 1.3h + 0.02h, 1.0h), puddle);
         if (m.kind == 5) fres = 0.35h + 0.65h * pow(1.0h - saturate(dot(n, vd)), 5.0h);           // zinc: a metal's reflectance
         half3 env = half3(u.skyColour.rgb);
-        if (u.skyMap.z > 0.5) {                                         // the backdrop itself, seen in the mirror direction
+        bool around = m.kind == 3 && u.skyColour.w > 0.5;
+        if (u.skyMap.z > 0.5 && !around) {                              // the backdrop itself, seen in the mirror direction
             float3 r = reflect(-float3(vd), float3(n)); r.z = abs(r.z);
             float az = atan2(r.y, r.x); float el = asin(clamp(r.z, -1.0, 1.0));
             float2 suv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), clamp(0.5 - el / 3.14159265, 0.001, 0.999));
             half3 sk = skyTex.sample(tex, suv, level(m.kind == 2 ? 1.5 : (m.kind == 5 ? 3.5 : 3.0 - 2.7 * float(puddle)))).rgb; env = pow(sk, half3(2.2h)) * (m.kind == 3 ? half3(1.75h, 1.5h, 1.3h) : half3(1.5h));
             if (m.kind == 3) { half el2 = dot(env, half3(0.3h, 0.59h, 0.11h)); env = mix(half3(el2), env, 0.78h); }
         }
-        bool around = m.kind == 3 && u.skyColour.w > 0.5;
         if (around) {                 // what stands beside the road, seen in the wet: the palms and the hillside as dark shapes against the sky's glow
             float3 r = reflect(-float3(vd), float3(n)); r.z = abs(r.z) + 0.02;      // (the picture of the car's surroundings, drawn one side a frame)
-            half3 sc = surround.sample(tex, r, level(3.0 - 2.7 * float(puddle))).rgb;
-            half3 ev = pow(max(sc, half3(0.0h)), half3(2.2h)) * half3(1.75h, 1.5h, 1.3h);
-            half el3 = dot(ev, half3(0.3h, 0.59h, 0.11h)); env = mix(half3(el3), ev, 0.78h);
+            half3 sc = surround.sample(tex, r, level(3.2 - 1.9 * float(puddle))).rgb;        // never the sharpest level: a 256 cube would show its squares
+            // that picture is as the screen shows it (after the camera's curve); back to light, so a mirror is never brighter than what it mirrors
+            half3 shown = pow(max(sc, half3(0.0h)), half3(2.2h));
+            half3 ev = shown / max(half3(1.25h) - shown, half3(0.2h)) * (0.56h / max(half(u.sun.w), 0.2h)) * half3(1.1h, 1.0h, 0.92h);
+            half el3 = dot(ev, half3(0.3h, 0.59h, 0.11h)); env = mix(half3(el3), ev, 0.85h);
         }
         half seen = m.kind == 3 ? (around ? 1.0h : 0.62h + 0.38h * saturate(sunA * 1.2h)) : (m.kind == 4 ? open : 1.0h);
         c += mirror * fres * env * half3(u.skyMul.rgb) * seen * (m.kind == 5 ? half3(0.42h, 0.44h, 0.47h) : (m.kind == 2 ? half3(0.5h, 0.56h, 0.6h) : half3(1.0h)));

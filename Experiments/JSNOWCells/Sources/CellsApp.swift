@@ -1802,6 +1802,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     private var enginePipeline: MTLRenderPipelineState?; private var engineTexture: MTLTexture?
     private var host: RulesHost?; private(set) var gameMode = false; var fire = false; var jump = false; private var lookDelta = SIMD2<Float>(0, 0)
     private var driveWaitingSince: Double = 0; private var probeGpu: [Int: (Double, Int)] = [:]; private var pendingSceneGpu: Double = 0
+    private var lapSeen = -1, lapMarkFrames = 0; private var lapMarkTotal: Double = 0; private var lapMeans: [Double] = []
     private var info: [String: Any] = [:]; private var runs: [[String: Any]] = []; private var heartbeat: Timer?; private var hudMark = CACurrentMediaTime(); private var stage = "launch"; private var lastSize = (0, 0); private var playScale: CGFloat = 1
     private var proving: ProvingGround?; private var actors: ActorRenderer?; private var skins: SkinRenderer?
     // the Witcher-profile open world (-ow)
@@ -2916,6 +2917,11 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                 let sf = renderer.surface
                 line += String(format: "\ntiles %lld   triangles %lld   car %lld triangles   speed %.0f km/h", Int64(sf?.lastTiles ?? 0), Int64(sf?.lastTriangles ?? 0), Int64(d.renderer.carTriangles), d.car.speedKmh)
                 if d.auto { liveLock.lock(); for (k, v) in probeGpu { d.probeSums[k] = (v.0, v.1) }; liveLock.unlock() }
+                if d.laps != lapSeen {                                   // a lap ended: its mean GPU time a frame (the same road every lap, so laps and builds compare)
+                    liveLock.lock(); let tot = Double(gpuTotal), n = Int(gpuFrames); liveLock.unlock()
+                    if lapSeen >= 0, n > lapMarkFrames { lapMeans.append(((tot - lapMarkTotal) / Double(n - lapMarkFrames) * 100_000).rounded() / 100) }
+                    lapMarkTotal = tot; lapMarkFrames = n; lapSeen = d.laps
+                }
                 if now - lastDriveStatus > 2 {
                     lastDriveStatus = now
                     var probes: [String: Double] = [:]
@@ -2926,7 +2932,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                                              "tilesLoaded": sf?.loadedTileCount ?? 0, "tilesDrawn": sf?.lastTiles ?? 0, "trianglesDrawn": sf?.lastTriangles ?? 0, "carTriangles": d.renderer.carTriangles,
                                              "backdrop": d.renderer.sky != nil, "car": d.renderer.hasCar, "metalfx": upscaler?.active ?? false, "assetErrors": sf?.assetLoadErrors ?? 0, "memoryMB": appMemoryMB(), "auto": d.auto,
                                              "battery": UIDevice.current.batteryLevel, "lowPower": ProcessInfo.processInfo.isLowPowerModeEnabled, "gpuMsByPart": probes,
-                                             "levelCopies": GPUProbe.copies, "gear": d.car.gear, "rpm": fin(Double(d.car.rpm)), "mirrorCube": d.renderer.envReady]
+                                             "levelCopies": GPUProbe.copies, "laps": d.laps, "gpuMsLaps": lapMeans, "gear": d.car.gear, "rpm": fin(Double(d.car.rpm)), "mirrorCube": d.renderer.envReady]
                     if JSONSerialization.isValidJSONObject(st), let data = try? JSONSerialization.data(withJSONObject: st, options: [.prettyPrinted, .sortedKeys]) { try? data.write(to: documents.appendingPathComponent("drive-status.json")) }
                     NSLog("CELLS DRIVE fps=%.1f gpuMs=%.2f busy=%.1f%% heat=%lld tiles=%lld tris=%lld speed=%.0f", fps, ms, ms * fps / 10, Int64(ProcessInfo.processInfo.thermalState.rawValue), Int64(sf?.lastTiles ?? 0), Int64(sf?.lastTriangles ?? 0), d.car.speedKmh)
                 }
@@ -5308,9 +5314,13 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         n = half3(normalize(abs(det) * nn - g));
     }
     if (m.kind == 3 && (fm & 2) == 0) {    // standing water in the road's dips: flat and black, a sharp mirror
+        // Water stands where a road holds it: in the ruts the wheels have pressed (1.0 and 2.6 m from the middle, both lanes) and
+        // along the edges, in long strips; elsewhere only in the odd dip. (The road's own picture is laid across it: u is the way across.)
         float2 pp = in.world.xy / 39.37;
-        float nz = s_noise(pp * 0.42) * 0.62 + s_noise(pp * 1.9 + 13.1) * 0.38;
-        puddle = half(smoothstep(0.45, 0.58, nz)); n = normalize(mix(n, n0, puddle));
+        float ax = abs(in.uv.x - 0.5) * 10.6, d1 = (ax - 1.0) / 0.4, d2 = (ax - 2.6) / 0.4;
+        float rut = max(exp(-d1 * d1), exp(-d2 * d2));
+        float nz = s_noise(pp * 0.2) * 0.55 + s_noise(pp * 1.1 + 13.1) * 0.3 + s_noise(pp * 4.3 + 5.2) * 0.15 + rut * 0.13 + smoothstep(3.2, 3.9, ax) * 0.1;
+        puddle = half(smoothstep(0.6, 0.68, nz)); n = normalize(mix(n, n0, puddle));
     }
     if (m.kind == 2 && u.skyMap.z > 0.5) {
         // the sea (SALTLINE): long swells and short chop (sums of travelling waves, deep-water speeds), calmer to the eye far off
@@ -5365,22 +5375,24 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     if (mirror > 0.0h) {
         half fres = 0.04h + 0.96h * pow(1.0h - saturate(dot(n, vd)), 5.0h);
         // wet asphalt: a soft sheen broken up by its stones where the film is thin, a sharp mirror where water stands
-        if (m.kind == 3) fres = mix(fres * (0.4h + 0.5h * mix(1.0h, grain * 1.7h, fine)), min(fres * 1.9h + 0.04h, 1.0h), puddle);
+        if (m.kind == 3) fres = mix(fres * (0.4h + 0.5h * mix(1.0h, grain * 1.7h, fine)), min(fres * 1.3h + 0.02h, 1.0h), puddle);
         if (m.kind == 5) fres = 0.35h + 0.65h * pow(1.0h - saturate(dot(n, vd)), 5.0h);           // zinc: a metal's reflectance
         half3 env = half3(u.skyColour.rgb);
-        if (u.skyMap.z > 0.5) {                                         // the backdrop itself, seen in the mirror direction
+        bool around = m.kind == 3 && u.skyColour.w > 0.5;
+        if (u.skyMap.z > 0.5 && !around) {                              // the backdrop itself, seen in the mirror direction
             float3 r = reflect(-float3(vd), float3(n)); r.z = abs(r.z);
             float az = atan2(r.y, r.x); float el = asin(clamp(r.z, -1.0, 1.0));
             float2 suv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), clamp(0.5 - el / 3.14159265, 0.001, 0.999));
             half3 sk = skyTex.sample(tex, suv, level(m.kind == 2 ? 1.5 : (m.kind == 5 ? 3.5 : 3.0 - 2.7 * float(puddle)))).rgb; env = pow(sk, half3(2.2h)) * (m.kind == 3 ? half3(1.75h, 1.5h, 1.3h) : half3(1.5h));
             if (m.kind == 3) { half el2 = dot(env, half3(0.3h, 0.59h, 0.11h)); env = mix(half3(el2), env, 0.78h); }
         }
-        bool around = m.kind == 3 && u.skyColour.w > 0.5;
         if (around) {                 // what stands beside the road, seen in the wet: the palms and the hillside as dark shapes against the sky's glow
             float3 r = reflect(-float3(vd), float3(n)); r.z = abs(r.z) + 0.02;      // (the picture of the car's surroundings, drawn one side a frame)
-            half3 sc = surround.sample(tex, r, level(3.0 - 2.7 * float(puddle))).rgb;
-            half3 ev = pow(max(sc, half3(0.0h)), half3(2.2h)) * half3(1.75h, 1.5h, 1.3h);
-            half el3 = dot(ev, half3(0.3h, 0.59h, 0.11h)); env = mix(half3(el3), ev, 0.78h);
+            half3 sc = surround.sample(tex, r, level(3.2 - 1.9 * float(puddle))).rgb;        // never the sharpest level: a 256 cube would show its squares
+            // that picture is as the screen shows it (after the camera's curve); back to light, so a mirror is never brighter than what it mirrors
+            half3 shown = pow(max(sc, half3(0.0h)), half3(2.2h));
+            half3 ev = shown / max(half3(1.25h) - shown, half3(0.2h)) * (0.56h / max(half(u.sun.w), 0.2h)) * half3(1.1h, 1.0h, 0.92h);
+            half el3 = dot(ev, half3(0.3h, 0.59h, 0.11h)); env = mix(half3(el3), ev, 0.85h);
         }
         half seen = m.kind == 3 ? (around ? 1.0h : 0.62h + 0.38h * saturate(sunA * 1.2h)) : (m.kind == 4 ? open : 1.0h);
         c += mirror * fres * env * half3(u.skyMul.rgb) * seen * (m.kind == 5 ? half3(0.42h, 0.44h, 0.47h) : (m.kind == 2 ? half3(0.5h, 0.56h, 0.6h) : half3(1.0h)));
@@ -7325,7 +7337,9 @@ final class DriveMode {
     var lapStart = CACurrentMediaTime()
     /// Screenshots of what the phone drew (Documents/drive-shot-N.png), a few seconds apart from the start.
     var wantShot = false, shotCount = 0
-    let shotTimes: [Double] = [5, 9, 14, 20, 28, 38, 50]
+    let shotTimes: [Double] = [4, 8, 12, 17, 23, 29, 35]             // all within the first lap (a kilometre at 90 km/h takes about 40 s)
+    /// Laps the self-driving test has finished.
+    private(set) var laps = 0; private var probeClock: Float = 0
     /// -crawl KMH: the self-driving speed (90 by default); 0 parks the car at the start (one scene, perfected frame by frame).
     /// Where the car starts: -start N (a route point), else -start-m METRES along the route; parked, 70 m in, so the road
     /// behind the camera is there too (the route's points are about 1 m apart).
@@ -7372,7 +7386,9 @@ final class DriveMode {
         let arrowWant: Float = (leftHeld ? 1 : 0) - (rightHeld ? 1 : 0)
         arrow += max(-dt * 3.2, min(dt * 3.2, arrowWant - arrow))      // full lock in about a third of a second, back to straight as fast
         var steer = max(-1, min(1, steerIn + arrow)), th: Float = gas ? 1 : 0, br: Float = brakePedal ? 1 : 0
-        if auto { let t = CACurrentMediaTime() - lapStart; probe = t < 60 || waiting ? -1 : (Int((t - 60) / 1.5) % DriveMode.probeNames.count)     // after the screenshots (5 to 50 s)
+        if auto {                                                       // two clean laps (pictures in the first; each lap's mean GPU time), then a part left out every 1.5 s
+            if laps >= 2, !waiting { probeClock += dt }
+            probe = laps < 2 || waiting ? -1 : (Int(probeClock / 1.5) % DriveMode.probeNames.count)
             if let s = probing {
                 if baseSmall == nil { baseSmall = s.smallPlantReach }
                 s.skipFoliage = probe == 7; s.featureMask = (probe == 1 ? 1 : 0) | (probe == 4 ? 2 : 0); s.smallPlantReach = probe == 3 ? -1 : (baseSmall ?? .infinity)
@@ -7392,7 +7408,7 @@ final class DriveMode {
             steer = max(-1, min(1, d * 2.2)); let target: Float = DriveMode.crawlKmh / 3.6
             if DriveMode.crawlKmh < 0.5 { th = 0; br = 1; steer = 0 } else {
             th = car.u < target ? min(1, (target - car.u) * 0.4) : 0; br = car.u > target + 3 ? 0.3 : 0 }
-            if routeIndex >= route.points.count - 20 { let shots = shotCount; reset(at: startPoint()); shotCount = shots; lapStart = CACurrentMediaTime() - 60; needsGround = true }
+            if routeIndex >= route.points.count - 20 { let shots = shotCount; reset(at: startPoint()); shotCount = shots; laps += 1; needsGround = true }
         }
         if waiting { th = 0; br = 1 }
         if !auto {                                                       // the sprint's clock
