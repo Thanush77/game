@@ -166,3 +166,31 @@ Then compare with the target: road mirror too pale, pale trunk cards, far-shore 
 - The Mac went off the bridge at 21:17 IST before the daylight level could be put on the phone. Next: STREAM_SHA to the commit above,
   VARIANTS `-loud -no-traffic -rt -exposure-scale 1.5`, then `auto`; judge exposure, sky, road wetness (0.55 in daylight).
 - Export timings (350 m): backdrop 8.5 min, ground 14 min, cards 28 min of 55. The cards do not depend on the stretch: cache them.
+
+## Night of 22 to 23 December: look first, phone later (written 00:20 IST)
+
+Andrew's order (22:15 to 22:45 IST): make the kilometre look right first, judged in rendered frames, no phone until he says;
+keep the lighting; improve everything else; the car last; graphics only until 06:30, then he says what is next. He liked the
+dry road ("this road looks really nice"). Storage: his Mac has a signed-in Telegram session from October (checked with lane
+file TG_CHECK: signed in); nothing has been uploaded.
+
+Two ways of looking without a phone, both new tonight:
+- **Look frames** (`.github/workflows/saltline-look.yml`, trigger `Experiments/SaltlineBake/LOOK`: four start metres, samples,
+  optional `TURNS=` line): Blender path-traces the scene from the chase camera, about 10 minutes a round. Frames in
+  `Experiments/SaltlineBake/area-results/look-<n>/`. The scene is the ideal one (full scanned models, light through leaves).
+- **Phone view** (`Experiments/SaltlineBake/phoneview/phone_view.py STREAM_COMMIT`): draws a PUBLISHED level's own files (tiles,
+  pictures, baked light, backdrop) with the phone shader's diffuse formula, here in the cloud workspace. No car, reflections or
+  camera grade. This is the check that the exported level is right.
+
+Done in the scene tonight (looks 1 to 10): daylight; dry road with a few puddles; one plant of a model file at each place (the
+whole file was set out at every place: a shrub stood in the road); nothing set out on the road; light through leaves; ground
+beside the road at real size (soil, gravel by distance from the road); thick grass verge; waterline; road furniture and wires
+in the frames; daylight car materials; W-beam section for the rail.
+Done for the level's data: light comes through leaves in the light bake (LEAF_THROUGH); ASTC pictures with plain copies for
+the phone view; engine: drying road in daylight.
+
+Running: export 51128979606 (1 km, daylight, state of look 7) and its bake chain (workflow saltline-auto); level build 21
+should follow with the W-beam rail, leaf greens and no damp patches baked into the road.
+Known gaps: the game's trees (quads mode) look like dry shards beside the rendered ones; banana and taro pictures are made
+here, not scanned; the car is the Khronos CarConcept with box-made wing and lamps; the 1 km level ran the phone out of memory
+at build 18 (ASTC not yet seen on a phone).
