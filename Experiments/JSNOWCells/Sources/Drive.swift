@@ -685,6 +685,17 @@ final class DriveMode {
     let route: DriveRoute; let car = DriveCar(); let renderer: DriveRenderer; let auto: Bool; let birds: DriveBirds
     /// The car's sound (made as it plays) and the tracks its tyres leave. The self-driving test is silent unless -loud; -silent turns sound off.
     let sound: DriveSound?; let marks: DriveMarks
+    /// The sprint: the clock starts with the car's first metre and stops one kilometre on (or near the road's end, if it is shorter);
+    /// then the car is put back at the start. The best time is kept on the phone.
+    private(set) var timing = false, lapClock: Double = 0, lastTime: Double? = nil, best: Double? = nil
+    private var finishedFor: Double = -1; private var finishIndex = 0; private let bestKey: String
+    var timerText: String {
+        func show(_ t: Double, _ places: Int) -> String { let m = Int(t) / 60; let sec = t - Double(m * 60); return places == 1 ? String(format: "%d:%04.1f", m, sec) : String(format: "%d:%05.2f", m, sec) }
+        if timing { return show(lapClock, 1) }
+        if let l = lastTime { var out = "FINISH  " + show(l, 2); if let b = best { out += "    BEST  " + show(b, 2) }; return out }
+        if let b = best { return "BEST  " + show(b, 2) }
+        return ""
+    }
     var steerIn: Float = 0, gas = false, brakePedal = false, leftHeld = false, rightHeld = false
     /// The level around the start is still arriving: the car waits (the self-driving test and its clock too).
     var waiting = false
@@ -724,6 +735,7 @@ final class DriveMode {
     init(folder: URL, device: MTLDevice, auto: Bool) throws {
         route = try DriveRoute(url: folder.appendingPathComponent("openworld-poses.json")); renderer = try DriveRenderer(device: device, folder: folder); self.auto = auto
         birds = DriveBirds(route: route); marks = DriveMarks(device: device)
+        bestKey = "saltline-best-\(route.points.count)"; let kept = UserDefaults.standard.double(forKey: bestKey); best = kept > 1 ? kept : nil
         let silent = LaunchArgs.all.contains("-silent") || (auto && !LaunchArgs.all.contains("-loud"))
         sound = silent ? nil : DriveSound()
         car.wheelR = renderer.wheelRadius
@@ -734,6 +746,7 @@ final class DriveMode {
         let k = max(0, min(route.points.count - 2, i)); let p = route.points[k]
         car.pos = SIMD2(p.x, p.y); car.z = p.z - 1.2; car.yaw = route.yaws[k]; car.u = 0; car.v = 0; car.r = 0; car.steer = 0
         routeIndex = k; camHd = car.yaw; started = false; lapStart = CACurrentMediaTime(); marks.lift()
+        timing = false; lapClock = 0; finishedFor = -1; finishIndex = min(route.points.count - 130, k + 1000)
     }
 
     /// Ground height (metres) under a point, from the level's own triangles; nil while that tile is not on the GPU yet.
@@ -775,6 +788,19 @@ final class DriveMode {
             if routeIndex >= route.points.count - 20 { let shots = shotCount; reset(at: startPoint()); shotCount = shots; lapStart = CACurrentMediaTime() - 60; needsGround = true }
         }
         if waiting { th = 0; br = 1 }
+        if !auto {                                                       // the sprint's clock
+            let moving = abs(car.u) > 0.5
+            if finishedFor >= 0 {                                        // over the line: hard on the brakes, then back to the start
+                th = 0; br = 1; finishedFor += Double(dt)
+                if finishedFor > 2.2 { let keep = lastTime; reset(at: startPoint()); lastTime = keep; needsGround = true }
+            } else if timing {
+                lapClock += Double(dt)
+                if routeIndex >= finishIndex {
+                    timing = false; lastTime = lapClock; finishedFor = 0
+                    if best == nil || lapClock < (best ?? 0) { best = lapClock; UserDefaults.standard.set(lapClock, forKey: bestKey) }
+                }
+            } else if !waiting, moving, finishIndex > routeIndex + 200 { timing = true; lapClock = 0; lastTime = nil }
+        }
         if !started, abs(car.u) < 0.01 { started = th > 0 || auto }
         let n = 4; let h = dt / Float(n)
         for _ in 0..<n { car.step(h, throttleIn: th, brakeIn: br, steerIn: steer) }

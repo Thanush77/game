@@ -255,6 +255,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     @Published var speedText = ""
     /// The engine's revs, 0 to 1 of the limiter (the bar under the speed).
     @Published var revBar: Double = 0
+    @Published var timeText = ""
     private var lastSpeedShown = -1, lastDriveStatus = 0.0
     /// Lasting marks on the world from play (scorched ground where fire burned), kept in saves: place (x, y, ground z, radius), strength.
     private var worldMarks: [(place: SIMD4<Float>, strength: Float)] = []
@@ -1164,6 +1165,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             let kmh = d.car.speedKmh.isFinite ? Int(d.car.speedKmh.rounded()) : -1
             if kmh != lastSpeedShown, frame % 4 == 0 { lastSpeedShown = kmh; let g = d.car.gear; let gs: String = g < 0 ? "R" : (g == 0 ? "N" : String(g)); speedText = "\(kmh) km/h   \(gs)" }
             if frame % 6 == 0 { let rv = Double(min(1, max(0, d.car.rpm / 8200))); if abs(rv - revBar) > 0.015 { revBar = rv } }
+            if frame % 12 == 0 { let tt = d.auto ? "" : d.timerText; if tt != timeText { timeText = tt } }
         }
         if let pg = proving, let ar = actors {
             pg.advance(now: now, eye: camera.eye, yawDegrees: camera.yaw * 180 / .pi, pitchDegrees: -camera.pitchUp * 180 / .pi, firing: now.truncatingRemainder(dividingBy: 4) < 0.6)
@@ -1393,6 +1395,9 @@ struct RootView: View {
                     }
                     Spacer()
                 }.padding(.leading, 64).padding(.bottom, 22) }
+                if !game.timeText.isEmpty {
+                    VStack { HStack { Spacer(); Text(game.timeText).font(.system(size: 22, weight: .heavy, design: .rounded)).monospacedDigit().foregroundColor(.white).shadow(radius: 4); Spacer() }.padding(.top, 14); Spacer() }
+                }
                 VStack(spacing: 5) { Spacer(); Text(game.speedText).font(.system(size: 30, weight: .heavy, design: .rounded)).foregroundColor(.white).shadow(radius: 4)
                     ZStack(alignment: .leading) {
                         Capsule().fill(Color.white.opacity(0.2)).frame(width: 190, height: 6)
