@@ -1,17 +1,4 @@
-18:44:31
-PART p10_ground.py
-PART p15_ocean.py
-PART p20_road.py
-PART p30_scatter.py
-Error: Please select a file
-WARNING model missing fern_01 Error: Please select a file
-PART p35_palms.py
-PART p36_plants.py
-PART plants3d [('banana_0', 370), ('banana_1', 346), ('banana_2', 394), ('banana_3', 288), ('taro_0', 297), ('taro_1', 351), ('taro_2', 243)]
-PART p37_plantmesh.py
-PART p38_place.py
-PART p40_car.py
-PART p50_sky.py
+18:48:32
 PART p55_far.py
 PART p60_grade.py
 PART p90_area.py
@@ -21,9 +8,30 @@ AREA backdrop 586.6
 AREA car 587.5
 AREA far removed 587.5
 AREA ground baked 192 2693.9
+AREA road baked 25 3088.0
+AREA variants p_rock_07 1 meshes -> 1
+AREA rock source rock_07 14844 -> 700 triangles
+AREA variants p_boulder_01 1 meshes -> 1
+AREA rock source boulder_01 could not be simplified below 26147 - left as cards
+AREA variants p_coast_rocks_01 1 meshes -> 1
+AREA rock source coast_rocks_01 679936 -> 4999 triangles
+AREA variants p_coast_rocks_02 1 meshes -> 1
+AREA rock source coast_rocks_02 1260423 -> 5000 triangles
+AREA variants p_rock_face_01 1 meshes -> 1
+AREA rock source rock_face_01 20174 -> 3999 triangles
+AREA variants p_rock_face_02 1 meshes -> 1
+AREA rock source rock_face_02 29566 -> 4000 triangles
+AREA variants p_coast_line_01 1 meshes -> 1
+AREA rock source coast_line_01 539491 -> 8000 triangles
+AREA rocks as meshes 1703
+AREA variants p_rock_07 1 meshes -> 1
+AREA rock source rock_07 14844 -> 59 triangles
+AREA rock source rock_07 14844 -> 179 triangles
+AREA pebbles 1392
+AREA rocks 3108.4
 ---
-Fra:1 Mem:1813.86M (Peak 4047.98M) | Time:38:13.56 | Mem:0.00M, Peak:0.00M | Scene | Initializing
-Fra:1 Mem:1813.86M (Peak 4047.98M) | Time:38:13.56 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_120
-Fra:1 Mem:1813.96M (Peak 4047.98M) | Time:38:29.99 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | road_121
-Fra:1 Mem:1814.06M (Peak 4047.98M) | Time:38:29.99 | Mem:0.00M, Peak:0.00M | Scene | Initializing
-Fra:1 Mem:1814.06M (Peak 4047.98M) | Time:38:29.99 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_121
+PLANT plantsrc_grass_medium_02_0 triangles 714 -> 150 | collapse | size [0.12, 0.12, 0.16] | ['leaf_grass_medium_02']
+PLANT plantsrc_grass_medium_02_1 triangles 1760 -> 150 | collapse | size [0.18, 0.2, 0.18] | ['leaf_grass_medium_02']
+PLANT plantsrc_grass_medium_02_2 triangles 5368 -> 149 | collapse | size [0.91, 0.43, 0.4] | ['leaf_grass_medium_02']
+PLANT plantsrc_fern_02_0 triangles 784 -> 320 | collapse | size [0.55, 0.61, 0.29] | ['leaf_fern_02']
+PLANT plantsrc_fern_02_1 triangles 2384 -> 320 | collapse | size [0.99, 0.88, 0.44] | ['leaf_fern_02']
