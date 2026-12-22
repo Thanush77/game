@@ -1,9 +1,4 @@
-15:06:28
-AREA cards grass_medium_02_v0 11890 x3 size 0.16 0.16
-AREA cards grass_medium_02_v1 11890 x3 size 0.26 0.18
-AREA cards grass_medium_02_v2 11890 x3 size 0.68 0.41
-AREA cards fern_02_v0 1317 x3 size 0.81 0.29
-AREA cards fern_02_v1 1317 x3 size 1.27 0.43
+15:10:30
 AREA cards fern_02_v2 1317 x3 size 1.1 0.35
 AREA cards fern_02_v3 1317 x3 size 0.8 0.21
 AREA cards island_tree_02 711 x3 size 5.63 3.41
@@ -29,9 +24,14 @@ AREA cards pachira_aquatica_01_v3 40 x3 size 1.39 1.9
 AREA cards island_tree_03_lod 18 x3 size 4.01 2.62
 AREA cards calathea_orbifolia_01_v0 66 x3 size 0.76 0.42
 AREA cards calathea_orbifolia_01_v1 66 x3 size 0.56 0.3
+AREA cards calathea_orbifolia_01_v2 66 x3 size 0.52 0.28
+AREA cards calathea_orbifolia_01_v3 66 x3 size 0.25 0.13
+AREA cards calathea_orbifolia_01_v4 66 x3 size 0.32 0.15
+AREA cards island_tree_01_lod 15 x3 size 6.55 5.03
+AREA cards boulder_01 45 x3 size 2.22 1.0
 ---
-Fra:1 Mem:2608.57M (Peak 4527.13M) | Time:00:06.09 | Compositing | Operation 12-12
-Fra:1 Mem:2608.57M (Peak 4527.13M) | Time:00:06.09 | Compositing | Operation 13-12
-Saved: '/home/runner/area/tex/card_calathea_orbifolia_01_v2_a0.png'
-Time: 00:06.11 (Saving: 00:00.01)
-
+Fra:1 Mem:4287.82M (Peak 5439.76M) | Time:00:06.15 | Mem:1349.71M, Peak:1989.64M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:4287.82M (Peak 5439.76M) | Time:00:06.15 | Mem:1349.71M, Peak:1989.64M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:4287.83M (Peak 5439.76M) | Time:00:06.15 | Mem:1349.71M, Peak:1989.64M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:4287.83M (Peak 5439.76M) | Time:00:06.15 | Mem:1349.71M, Peak:1989.64M | Scene, ViewLayer | Sample 0/16
+Fra:1 Mem:4379.35M (Peak 5439.76M) | Time:00:06.85 | Remaining:00:10.58 | Mem:1441.22M, Peak:1989.64M | Scene, ViewLayer | Sample 1/16
