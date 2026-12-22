@@ -72,7 +72,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     if (MASKED_PASS && !A2C) a.rgb *= half(saturate((float(a.a) - 0.45) * 2.5));
     float3 v = u.eyeTime.xyz - in.world; float dist = length(v); half3 vd = half3(v / max(dist, 0.001));
     half3 n = half3(normalize(in.nrm)); if (dot(n, vd) < 0.0h) n = -n;
-    half3 n0 = n; half puddle = 0.0h; int fm = int(u.tintAdd.w + 0.5);
+    half3 n0 = n; half puddle = 0.0h; half foam = 0.0h; int fm = int(u.tintAdd.w + 0.5);
     if (m.kind >= 3 && (fm & 2) == 0) {                     // (uniform per draw, so the derivatives below stay defined)
         // ground and road relief from their own pictures (SALTLINE): the light stones and dark cracks of the baked colour are
         // read as height, and the surface-gradient bump (Mikkelsen 2010) tilts the normal by it; no extra texture, a few
@@ -93,11 +93,16 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         float2 p = in.world.xy / 39.37; float tt = u.eyeTime.w; float2 g = float2(0.0);
         const float4 WV[6] = { float4(0.82, 0.57, 0.11, 0.030), float4(0.55, 0.83, 0.19, 0.016), float4(0.97, -0.24, 0.37, 0.007),
                                float4(-0.3, 0.95, 0.71, 0.0035), float4(0.7, -0.71, 1.37, 0.0018), float4(-0.86, -0.5, 2.6, 0.0009) };
-        for (int i = 0; i < 6; i++) { float k = WV[i].z; float ph = k * dot(WV[i].xy, p) - sqrt(9.81 * k) * tt + float(i) * 1.7; g += WV[i].xy * (WV[i].w * k * cos(ph)); }
+        float hw = 0.0;
+        for (int i = 0; i < 6; i++) { float k = WV[i].z; float ph = k * dot(WV[i].xy, p) - sqrt(9.81 * k) * tt + float(i) * 1.7; g += WV[i].xy * (WV[i].w * k * cos(ph)); hw += WV[i].w * sin(ph); }
+        // white water: crests that break (the tallest summed swells, torn by noise into streaks), thinning out with distance
+        float fz = s_noise(p * 0.9 + float2(tt * 0.3, 0.0)) * 0.6 + s_noise(p * 3.7 - float2(0.0, tt * 0.5)) * 0.4;
+        foam = half(smoothstep(0.028, 0.05, hw + (fz - 0.5) * 0.03) * saturate(1.0 - dist / (900.0 * 39.37)));
         g *= 3.0 * saturate(1.0 - dist / (1400.0 * 39.37)) + 0.25;
         n = half3(normalize(float3(-g.x, -g.y, 1.0)));
     }
     half3 ind = light.sample(lin, in.luv).rgb;                         // indirect light: sky and every bounce
+    if (m.kind == 1) ind = max(ind, half3(u.skyColour.rgb) * 0.3h);    // a leaf in deep shade still sees a patch of sky
     if (u.weather.w > 0.5) return half4(a.rgb * ind, 1.0h);            // -gpu-probe "plainShade": two texture reads, no lighting maths
     half4 S = sunTex.sample(lin, in.luv); half sunA = m.sunRed != 0 ? S.r : S.a;   // split light: own 8-bit texture; else the atlas's alpha
     if (u.weather.z > 0.5) {               // distance to the shadow edge (0.5 on it): a straight, sharp edge at any texel size, eased over one pixel
@@ -108,7 +113,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     if (m.kind == 1) cosl = 0.45h + 0.55h * abs(dot(n, half3(-u.sun.xyz)));   // a leaf is lit from either side (thin, it passes and scatters the light)
     half open = saturate(sunA * 1.4h + 0.15h);                          // rain only wets what the sky can reach
     half wet = (u.skyMap.w > 0.5 ? 0.0h : half(u.weather.x)) * smoothstep(0.55h, 0.9h, n.z) * open;   // skyMap.w: only roads get wet (SALTLINE)
-    half roadWet = m.kind == 3 ? half(u.weather.x) * open : 0.0h;     // a wet road: darker, and a mirror for the sky (SALTLINE)
+    half roadWet = m.kind == 3 ? half(u.weather.x) : 0.0h;            // rain wets the road in shade as in sun     // a wet road: darker, and a mirror for the sky (SALTLINE)
     if (m.kind == 1) { half la = dot(a.rgb, half3(0.3h, 0.59h, 0.11h)); a.rgb = max(mix(half3(la), a.rgb, 1.35h), half3(0.0h)) * 0.88h; }   // leaves: their own green, not silver
     half3 alb = a.rgb * (1.0h - 0.45h * wet) * (1.0h - 0.3h * roadWet) * (1.0h - 0.4h * puddle * roadWet);
     half3 c = alb * 0.31831h * (ind * half3(u.skyMul.rgb) + half3(u.sunIrr.rgb) * cosl * sunA);
@@ -134,15 +139,15 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     if (mirror > 0.0h) {
         half fres = 0.04h + 0.96h * pow(1.0h - saturate(dot(n, vd)), 5.0h);
         if (m.kind == 3) fres = mix(fres * 0.75h, min(fres * 1.6h + 0.03h, 1.0h), puddle);
-        if (m.kind == 5) fres = 0.45h + 0.55h * pow(1.0h - saturate(dot(n, vd)), 5.0h);           // zinc: a metal's reflectance
+        if (m.kind == 5) fres = 0.35h + 0.65h * pow(1.0h - saturate(dot(n, vd)), 5.0h);           // zinc: a metal's reflectance
         half3 env = half3(u.skyColour.rgb);
         if (u.skyMap.z > 0.5) {                                         // the backdrop itself, seen in the mirror direction
             float3 r = reflect(-float3(vd), float3(n)); r.z = abs(r.z);
             float az = atan2(r.y, r.x); float el = asin(clamp(r.z, -1.0, 1.0));
             float2 suv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), clamp(0.5 - el / 3.14159265, 0.001, 0.999));
-            half3 sk = skyTex.sample(tex, suv, level(m.kind == 2 ? 1.5 : (m.kind == 5 ? 3.5 : 1.2 - float(puddle)))).rgb; env = pow(sk, half3(2.2h)) * (m.kind == 3 ? 1.9h : 1.5h);
+            half3 sk = skyTex.sample(tex, suv, level(m.kind == 2 ? 1.5 : (m.kind == 5 ? 3.5 : 1.2 - float(puddle)))).rgb; env = pow(sk, half3(2.2h)) * (m.kind == 3 ? half3(2.2h, 1.8h, 1.45h) : half3(1.5h));
         }
-        c += mirror * fres * env * half3(u.skyMul.rgb) * (m.kind == 2 || m.kind == 5 ? 1.0h : open) * (m.kind == 5 ? half3(0.9h, 0.93h, 0.97h) : half3(1.0h));
+        c += mirror * fres * env * half3(u.skyMul.rgb) * (m.kind >= 2 && m.kind != 4 ? 1.0h : open) * (m.kind == 5 ? half3(0.5h, 0.52h, 0.55h) : (m.kind == 2 ? half3(0.62h, 0.7h, 0.74h) : half3(1.0h)));
         if (m.kind == 5) {                                               // the low sun running along the rail
             half nh = saturate(dot(n, normalize(vd - half3(u.sun.xyz))));
             c += half3(u.sunIrr.rgb) * sunA * pow(nh, 60.0h) * 2.5h;
@@ -152,6 +157,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
             c += half3(u.sunIrr.rgb) * sunA * (pow(nh, 500.0h) * 30.0h + pow(nh, 70.0h) * 0.8h);
         }
     }
+    if (foam > 0.0h) c = mix(c, half3(0.75h) * 0.31831h * (ind * half3(u.skyMul.rgb) + half3(u.sunIrr.rgb) * max(cosl, 0.35h) * sunA), foam * 0.85h);
     c += a.rgb * half(u.weather.y) * 0.12h;                             // lightning
     half3 s = tone(c * half(u.sun.w));
     if (u.skyMap.z > 0.5 && (fm & 1) == 0) {
@@ -814,8 +820,8 @@ final class Upscaler {
         // a film-like grade: a gentle S-curve, warm highlights and cool shadows (golden hour), a touch more colour
         float L = dot(c, float3(0.2126, 0.7152, 0.0722));
         c = mix(c, c * c * (3.0 - 2.0 * c), 0.42);
-        c *= mix(float3(0.92, 0.98, 1.08), float3(1.1, 1.0, 0.86), smoothstep(0.12, 0.7, L));
-        c = mix(float3(dot(c, float3(0.2126, 0.7152, 0.0722))), c, 1.22);
+        c *= mix(float3(0.95, 0.98, 1.04), float3(1.14, 1.0, 0.8), smoothstep(0.04, 0.5, L));
+        c = mix(float3(dot(c, float3(0.2126, 0.7152, 0.0722))), c, 1.3);
         float2 q = in.uv - 0.5; c *= 1.0 - dot(q, q) * 0.5;
         float n = fract(sin(dot(in.position.xy + k.x, float2(12.9898, 78.233))) * 43758.5453) - 0.5; c += n * (1.6 / 255.0);
         return float4(c, 1.0);

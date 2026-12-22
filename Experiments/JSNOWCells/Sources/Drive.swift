@@ -140,13 +140,14 @@ final class DriveRenderer {
         float4 a = m.base; if (m.params.w > 0.5) a *= tex.sample(s, in.uv);
         float metal = m.params.x, rough = clamp(m.params.y, 0.03, 1.0); int kind = int(m.params.z + 0.5);
         float3 n = normalize(in.nrm); float3 v = normalize(u.eye.xyz - in.world); if (dot(n, v) < 0.0) n = -n;
+        float3 bn = n; float bead = 0.0;
         if (kind == 1 && u.extra.z > 0.5) {    // rain on the paint: beads of water, each a little dome that catches the sky and the sun
-            float3 lp = in.local * 40.0; float3 cell = floor(lp); float3 f = fract(lp) - 0.5;
+            float3 lp = in.local * 55.0; float3 cell = floor(lp); float3 f = fract(lp) - 0.5;
             float h1 = fract(sin(dot(cell, float3(12.9898, 78.233, 37.719))) * 43758.5453);
-            if (h1 > 0.72) {
+            if (h1 > 0.6) {
                 float3 off = float3(fract(h1 * 7.1), fract(h1 * 13.7), fract(h1 * 29.3)) - 0.5;
-                float3 d = f - off * 0.35; float rad = 0.18 + 0.22 * fract(h1 * 3.3); float dd = length(d);
-                if (dd < rad) n = normalize(n + (d / rad) * 1.1 * (1.0 - dd / rad * 0.3));
+                float3 d = f - off * 0.35; float rad = 0.12 + 0.2 * fract(h1 * 3.3); float dd = length(d);
+                if (dd < rad) { bn = normalize(n + (d / rad) * 1.4); bead = 1.0 - smoothstep(rad * 0.7, rad, dd); }
             }
         }
         float3 l = -u.sun.xyz; float ndl = max(dot(n, l), 0.0); float ndv = max(dot(n, v), 0.001); float shade = u.sunIrr.w;
@@ -171,6 +172,12 @@ final class DriveRenderer {
         } else if (kind == 2) {   // glass: dark cabin seen through, the sky in it
             c = float3(0.012, 0.012, 0.014) * (1.0 - F.x) + max(F.x, 0.06) * env;
         }
+        if (bead > 0.0) {                                           // each bead: a bright point of sky and a hot point of sun on the black paint
+            float3 rb = reflect(-v, bn); rb.z = max(rb.z, 0.02);
+            float3 eb = haveSky ? skyAt(sky, s, normalize(rb), u.skyMap, 0.0) : u.sky.rgb;
+            float sb = pow(max(dot(bn, h), 0.0), 900.0);
+            c += bead * (eb * 0.22 * smoothstep(-0.05, 0.25, rb.z) + sb * u.sunIrr.rgb * shade * 3.0);
+        }
         if (kind == 3) c += m.emit.rgb * 9.0;                      // lights
         float3 t = tone(c * u.sun.w);
         float dist = length(u.eye.xyz - in.world); float f = 1.0 - exp(-dist * u.fog.w); t = mix(t, u.fog.rgb, f);
@@ -189,6 +196,9 @@ final class DriveRenderer {
         c = saturate(c * (1.0 + glow * float3(0.42, 0.14, -0.18)) + glow * float3(0.05, 0.02, 0.0));
         float up = smoothstep(0.08, 0.7, el) * (1.0 - glow * 0.6);                       // higher up: cooler, blue-grey
         c = mix(c, c * float3(0.8, 0.9, 1.12), up);
+        float hz = smoothstep(0.16, 0.0, abs(el - 0.01)); float lum0 = dot(c, float3(0.2126, 0.7152, 0.0722));
+        float3 hcol = mix(float3(0.42, 0.44, 0.58), float3(1.0, 0.62, 0.36), saturate(glow * 1.6));
+        c = mix(c, hcol, hz * 0.38 * saturate(1.0 - lum0 * 1.4));      // dark land near the horizon takes the air's colour (distance), the bright sky does not
         c = saturate(mix(c, c * c * (3.0 - 2.0 * c), 0.45));
         float sl = dot(c, float3(0.2126, 0.7152, 0.0722)); c = saturate(mix(float3(sl), c, 1.3));
         return half4(half3(c), 1.0h);
@@ -270,17 +280,17 @@ final class DriveRenderer {
         float3 w = u.wheels[side].xyz; float sideSign = side == 0 ? 1.0 : -1.0;
         float3 p = float3(w.x - w.z * 0.9 - age * (0.6 + sp * 0.07), w.y + sideSign * (0.1 + 0.5 * age) + (fract(seed * 3.7) - 0.5) * 0.5 * age,
                           0.08 + age * (0.3 + 0.35 * fract(seed * 5.1)) - age * age * 0.2);
-        float size = (0.1 + age * (0.45 + sp * 0.02)) * 39.37;
+        float size = (0.08 + age * (0.32 + sp * 0.012)) * 39.37;
         float3 c = (u.model * float4(p, 1.0)).xyz;
         float3 right = normalize(float3(u.vp[0][0], u.vp[1][0], u.vp[2][0])), up = normalize(float3(u.vp[0][1], u.vp[1][1], u.vp[2][1]));
         float2 k = corners[vid];
         PV o; o.position = u.vp * float4(c + (right * k.x + up * k.y) * size, 1.0); o.q = k;
-        o.a = (1.0 - age) * (1.0 - age) * saturate((sp - 6.0) / 14.0) * u.params.z * 0.33;
-        o.col = tone((u.sky.rgb * 1.2 + u.sunIrr.rgb * 0.18) * u.params.w);
+        o.a = (1.0 - age) * (1.0 - age) * saturate((sp - 6.0) / 14.0) * u.params.z * 0.11;
+        o.col = tone((u.sky.rgb * 0.75 + u.sunIrr.rgb * 0.04) * u.params.w);
         return o;
     }
     fragment half4 spray_frag(PV in [[stage_in]]) {
-        float r2 = dot(in.q, in.q); float a = in.a * exp(-r2 * 3.0) * step(r2, 1.0);
+        float r2 = dot(in.q, in.q); float a = in.a * exp(-r2 * 4.0) * step(r2, 1.0) * (0.6 + 0.4 * fract(sin(dot(floor(in.q * 6.0), float2(12.9, 78.2))) * 43758.5));
         return half4(half3(in.col), half(a));
     }
     struct ShU { float4x4 vp; float4 centre; float4 size; };
@@ -471,7 +481,7 @@ final class DriveRenderer {
                    sunTravels: SIMD3<Float>, sunIrradiance: SIMD3<Float>, sunReach: Float, sky: SIMD3<Float>, exposure: Float, fog: SIMD4<Float>, format: MTLPixelFormat) {
         if let sp = try? pipe("shadow", format, blend: true) {
             let shift = SIMD2(sunTravels.x, sunTravels.y) / max(-sunTravels.z, 0.25) * 0.25 * inchesPerMetre        // a little away from the sun
-            var su = ShadowU(vp: vp, centre: SIMD4(ground.x + shift.x, ground.y + shift.y, ground.z + 1.2, yaw), size: SIMD4(carLength * 0.56 * inchesPerMetre, carWidth * 0.6 * inchesPerMetre, 0.72, 0))
+            var su = ShadowU(vp: vp, centre: SIMD4(ground.x + shift.x, ground.y + shift.y, ground.z + 1.2, yaw), size: SIMD4(carLength * 0.56 * inchesPerMetre, carWidth * 0.62 * inchesPerMetre, 0.88, 0))
             enc.setRenderPipelineState(sp); enc.setDepthStencilState(depthTest); enc.setCullMode(.none)
             enc.setVertexBytes(&su, length: MemoryLayout<ShadowU>.stride, index: 1); enc.setFragmentBytes(&su, length: MemoryLayout<ShadowU>.stride, index: 1)
             enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)

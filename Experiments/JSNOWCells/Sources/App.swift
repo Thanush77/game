@@ -851,9 +851,10 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             surface.reach = 120 * 39.37; surface.loadAll(around: camera.eye, timeout: 6)      // just around the start: the rest streams in while driving
             var far: Float = 350; if let k = LaunchArgs.all.lastIndex(of: "-reach"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]), v > 50 { far = v }
             surface.reach = far * 39.37                 // the stretch ahead (450 m; -reach M): beyond it the haze has met the backdrop
-            var plants: Float = 60; if let k = LaunchArgs.all.lastIndex(of: "-plant-reach"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { plants = v }
+            var plants: Float = 110; if let k = LaunchArgs.all.lastIndex(of: "-plant-reach"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { plants = v }
             surface.smallPlantReach = plants > 0 ? plants * 39.37 : .infinity      // grass, ferns, low shrubs drawn to 90 m (0: everywhere)
-            var stones: Float = 0.5;                       // the scattered pebbles read as litter; off until the bake places them properly if let k = LaunchArgs.all.lastIndex(of: "-stone-reach"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { stones = v }
+            var stones: Float = 0.5                        // the scattered pebbles read as litter: off until the bake places them properly
+            if let k = LaunchArgs.all.lastIndex(of: "-stone-reach"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { stones = v }
             surface.stoneReach = stones > 0 ? stones * 39.37 : .infinity           // stones and pebbles drawn to 110 m
             for k in ["drive-status.json", "error.txt"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(k)) }
             if let old = try? FileManager.default.contentsOfDirectory(atPath: documents.path) { for f in old where f.hasPrefix("drive-shot-") { try? FileManager.default.removeItem(at: documents.appendingPathComponent(f)) } }
@@ -1219,7 +1220,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         }
         // SALTLINE (drive): the scene goes in one command buffer, committed before the drawable is asked for; the last pass into the
         // drawable goes in a second one. The GPU then never stands waiting for the screen inside the frame's own work.
-        let splitFrame = drive != nil && wantFX
+        let splitFrame = drive != nil && wantFX && !LaunchArgs.all.contains("-no-split")
         guard let cb = renderer.queue.makeCommandBuffer() else { return }
         var drawableNow: CAMetalDrawable? = splitFrame ? nil : view.currentDrawable
         if !splitFrame, drawableNow == nil { return }
@@ -1239,7 +1240,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         enc.endEncoding()
         var outCB = cb
         if fxPass != nil {
-            upscaler?.post = drive != nil && drive?.probe != 2 && drive?.probe != 9 && !LaunchArgs.all.contains("-no-post"); upscaler?.motionBlur = min(1, max(0, (abs(drive?.car.u ?? 0) - 12) / 30))
+            upscaler?.post = drive != nil && drive?.probe != 2 && drive?.probe != 9 && !LaunchArgs.all.contains("-no-post"); upscaler?.motionBlur = 0.4 * min(1, max(0, (abs(drive?.car.u ?? 0) - 14) / 30))   // a hint of speed at the edges, not a smear
             if splitFrame {
                 upscaler?.prepare(cb)
                 cb.addCompletedHandler { [weak self] c in let t = c.gpuEndTime - c.gpuStartTime; if t > 0, t < 0.1, let g = self { g.liveLock.lock(); g.pendingSceneGpu += t; g.liveLock.unlock() } }
