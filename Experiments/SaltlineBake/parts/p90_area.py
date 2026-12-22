@@ -55,6 +55,21 @@ if os.environ.get('AREA') == '1':
         r_.resolution_x, r_.resolution_y = (8192, 2048) if BAND else (6144, 3072); scn.cycles.samples = int(os.environ.get('PANO_SPP', '48')); r_.resolution_percentage = 100
         r_.image_settings.file_format = 'JPEG'; r_.image_settings.quality = 92; r_.filepath = os.path.join(AO, 'sky.jpg')
         bpy.ops.render.render(write_still=True)
+        # the same far world once more, small and in linear light, the whole sphere: the level's sky light for the light bake
+        # (scene_bake.py sky_emitter). A wall facing the sunset is then lit by the sunset, not by one flat sky colour.
+        try:
+            cd2 = bpy.data.cameras.new('pano_light'); cd2.type = 'PANO'
+            try: cd2.panorama_type = 'EQUIRECTANGULAR'
+            except Exception: cd2.cycles.panorama_type = 'EQUIRECTANGULAR'
+            cd2.clip_start = 0.1; cd2.clip_end = 90000
+            pc2 = bpy.data.objects.new('pano_light', cd2); scn.collection.objects.link(pc2); pc2.location = pc.location; pc2.rotation_euler = (math.pi / 2, 0, 0); scn.camera = pc2
+            r_.resolution_x, r_.resolution_y = 1024, 512; scn.cycles.samples = 24
+            r_.image_settings.file_format = 'OPEN_EXR'; r_.image_settings.color_mode = 'RGB'; r_.image_settings.color_depth = '32'; r_.filepath = os.path.join(AO, 'sky_light.exr')
+            bpy.ops.render.render(write_still=True); bpy.data.objects.remove(pc2, do_unlink=True)
+            print('AREA sky light written', os.path.getsize(os.path.join(AO, 'sky_light.exr')), 'bytes', flush=True)
+        except Exception:
+            import traceback; traceback.print_exc()
+        r_.image_settings.file_format = 'JPEG'; r_.image_settings.color_mode = 'RGB'
         r_.resolution_x, r_.resolution_y, scn.cycles.samples = old; scn.camera = keep_cam; set_render(hidden, True)
         # where the sun landed in the picture: the phone turns its look-ups by this, whatever the camera convention
         im = bpy.data.images.load(os.path.join(AO, 'sky.jpg')); W_, H_ = im.size; px = np.array(im.pixels[:], np.float32).reshape(H_, W_, 4)
@@ -248,7 +263,7 @@ if os.environ.get('AREA') == '1':
         hit = ground_tree.ray_cast(Vector((x, y, z0 + 30)), Vector((0, 0, -1)), 80)
         return hit[0].z if hit[0] is not None else z0
 
-    rock_done = set()
+    rock_done = set(); tree_lod = set()
     try:
         def proto_copy(model, target, name, objs=None):
             """One mesh object, centred on its footprint: the meshes joined and simplified to about `target` triangles; kept out of the scene."""
@@ -345,7 +360,7 @@ if os.environ.get('AREA') == '1':
     try:
         TREES_ = ('island_tree_01', 'island_tree_02', 'island_tree_03', 'tree_small_02')
         reach_t = float(os.environ.get('PLANT_TREES_M', '34')); reach_p = float(os.environ.get('PLANT_SMALL_M', '18')); reach_g = float(os.environ.get('PLANT_GRASS_M', '7.6'))
-        cap_t = int(os.environ.get('PLANT_TREE_TRIANGLES', '1250000')); cap_p = int(os.environ.get('PLANT_SMALL_TRIANGLES', '1500000'))
+        cap_t = int(os.environ.get('PLANT_TREE_TRIANGLES', '1500000')); cap_p = int(os.environ.get('PLANT_SMALL_TRIANGLES', '2200000'))
         cand = []
         for k_, it in enumerate(S['items']):
             m_ = it['m']
@@ -374,20 +389,24 @@ if os.environ.get('AREA') == '1':
             lo_, hi_ = bounds_of(protos[m_]); Wf_ = max(hi_.x - lo_.x, hi_.y - lo_.y)
             for j_, (src_o, tris_, wide_) in enumerate(vs_):
                 if len(vs_) > 1:            # the plants that stood in a row in the file, scattered over the same patch of ground
-                    a_ = rcp.random() * 6.283; r_ = Wf_ * it['s'] * 0.5 * math.sqrt(rcp.random()); x_ = it['x'] + math.cos(a_) * r_; y_ = it['y'] + math.sin(a_) * r_
-                    s_ = it['s'] * (0.85 + 0.3 * rcp.random()); rz_ = rcp.random() * 6.283
-                else:
-                    x_, y_, s_, rz_ = it['x'], it['y'], it['s'], it['r']
+                    a_ = rcp.random() * 6.283; rad_ = Wf_ * it['s'] * 0.5 * math.sqrt(rcp.random()); x_ = it['x'] + math.cos(a_) * rad_; y_ = it['y'] + math.sin(a_) * rad_
+                    s_ = it['s'] * (0.85 + 0.3 * rcp.random()); rz_ = rcp.random() * 6.283; ox_ = oy_ = 0.0
+                else:           # one plant in the file: where its card would stand (the plant's middle, not the file's origin)
+                    s_, rz_ = it['s'], it['r']; cr_, sr_ = math.cos(rz_), math.sin(rz_); C0x_, C0y_ = (lo_.x + hi_.x) / 2, (lo_.y + hi_.y) / 2
+                    ox_, oy_ = s_ * (cr_ * C0x_ - sr_ * C0y_), s_ * (sr_ * C0x_ + cr_ * C0y_); x_, y_ = it['x'] + ox_, it['y'] + oy_
                 lat_, lx_, ly_ = road_side(x_, y_)
-                need_ = (7.6 + 0.1 * wide_ * s_) if tree else max(6.3, 4.9 + wide_ * s_ * 0.5)      # a trunk behind the rail; small plants clear of the lane
+                need_ = max(7.6, 4.7 + Wf_ * s_ * 0.5) if tree else max(6.3, 4.9 + wide_ * s_ * 0.5)     # a tree wholly behind the rail; small plants clear of the lane
                 if abs(lat_) < need_:
                     sh_ = (need_ - abs(lat_)) * (1.0 if lat_ >= 0 else -1.0); x_ += lx_ * sh_; y_ += ly_ * sh_
+                if tree:        # its card stays as the far stand-in, in the same place
+                    it['x'], it['y'] = x_ - ox_, y_ - oy_; it['z'] = ground_at(x_, y_, it['z']) - 0.05 * s_
                 z_ = ground_at(x_, y_, it['z']) - max(0.03, PLANT_SINK.get(m_, 0.0) * src_o.dimensions.z) * s_
                 place(src_o, Matrix.Translation((x_, y_, z_)) @ Matrix.Rotation(rz_, 4, 'Z') @ Matrix.Scale(s_, 4), 'plant_%s_%d_%d' % (m_, k_, j_))
                 if tree: used_t += tris_
                 else: used_p += tris_
                 count_[m_] = count_.get(m_, 0) + 1
-            rock_done.add(k_)
+            if tree: tree_lod.add(k_)
+            else: rock_done.add(k_)
         print('AREA plants as real geometry', sum(count_.values()), 'trees', used_t, 'triangles, others', used_p, 'triangles', count_, flush=True)
     except Exception:
         import traceback; traceback.print_exc()
@@ -438,13 +457,14 @@ if os.environ.get('AREA') == '1':
             d = road_dist(it['x'], it['y'])
             if it['m'].startswith(('island_tree', 'fir_tree')) and d > 230: continue           # beyond: bare hill under the backdrop's horizon
             if it['m'].startswith(('coast_rocks', 'coast_line')): continue                    # 50 m formations: not something a card can show
-            by.setdefault(it['m'], []).append(it)
+            by.setdefault(it['m'] + ('_lod' if k_ in tree_lod else ''), []).append(it)      # (_lod: the far stand-in of a tree that is real geometry near the camera)
         rng_ = __import__('random').Random(5)
         jobs = []
         for model, items in by.items():
-            vs = variants_of(protos[model])[:5]
-            if len(vs) <= 1: jobs.append((model, protos[model], items, None)); continue
-            lo_, hi_ = bounds_of(protos[model]); Wf = max(hi_.x - lo_.x, hi_.y - lo_.y); rc = __import__('random').Random(hash(model) & 0xffff)
+            base_ = model[:-4] if model.endswith('_lod') else model
+            vs = variants_of(protos[base_])[:5]
+            if len(vs) <= 1: jobs.append((model, protos[base_], items, None)); continue
+            lo_, hi_ = bounds_of(protos[base_]); Wf = max(hi_.x - lo_.x, hi_.y - lo_.y); rc = __import__('random').Random(hash(model) & 0xffff)
             per = [[] for _ in vs]
             for it in items:                     # the plants that stood in a row in the file, scattered over the same patch of ground
                 rad_ = Wf * it['s'] * 0.5           # (not R: that name holds the route)

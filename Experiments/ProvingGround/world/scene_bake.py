@@ -18,7 +18,7 @@ so the phone plays it with no change. Whatever reads a game's own files only has
   python3 scene_bake.py check   OUT [--views N]   package against a direct path trace (gate 6)
   python3 scene_bake.py stream  OUT GAME          OUT/GAME.stream: base, regions, manifest, rules, poses, prefetch order (+ actors/skins)
 """
-import argparse, base64, hashlib, json, math, shutil, struct, sys, time
+import argparse, base64, hashlib, json, math, os, shutil, struct, sys, time
 from pathlib import Path
 import numpy as np
 
@@ -164,6 +164,7 @@ def import_area(area, out):
              'tileM': float(cfg.get('tileM', 48)), 'texelCm': float(cfg.get('texelCm', 8)), 'textureMax': int(cfg.get('textureMax', 1024)),
              'foliageTexelScale': float(cfg.get('foliageTexelScale', 1.0))}      # surface_bake.py
     (out/'world.json').write_text(json.dumps(world))
+    if (area/'sky_light.exr').exists(): shutil.copy(area/'sky_light.exr', out/'sky_light.exr')      # the far world as light (AreaBaker)
     print(f'imported {src.name}: {len(parts)} materials, {tris} triangles, bounds {np.round(lo / IN, 1).tolist()} .. {np.round(hi / IN, 1).tolist()} m;'
           f' route {len(path)} poses = {len(path) / 20:.1f} s')
 
@@ -176,6 +177,48 @@ def configure(out):
     O.SUN_IRR = np.array(w['sunIrradiance'], float); O.SKY = np.array(w['sky'], float); O.EXPOSURE = float(w['exposure']); O.BRUTAL = False
     O.ride = lambda _out: (w['route']['path'], w['route']['stretches'], {})
     return w
+
+
+def sky_emitter(mi, path, sky_mean):
+    """The far world as the level's sky light: a small 360-degree picture in linear light (the level's own backdrop: photographed
+    sky, sun glow, far hills, sea), instead of one flat sky colour. So a wall facing the sunset is lit warm and bright, one
+    facing away from it dim and blue, and the light under a canopy has the colour of the patch of sky it can see.
+    The picture's layout is the Blender camera's (looking north, level: the middle column is +Y, three quarters across is +X,
+    the top row straight up). Which turn of Mitsuba's own frame that is, is settled here by trial: each quarter turn (and the
+    mirrored picture) is asked for the light from a few thousand directions and compared with the picture itself.
+    The whole is scaled so the open ground gets as much sky light as the flat sky gave (the game's exposure stays right)."""
+    a = np.array(mi.Bitmap(str(path)).convert(mi.Bitmap.PixelFormat.RGB, mi.Struct.Type.Float32, False), np.float32)[..., :3]
+    a = np.nan_to_num(a, nan=0.0, posinf=0.0, neginf=0.0); H, W = a.shape[:2]
+    def lookup(img, d):
+        az = np.arctan2(d[:, 1], d[:, 0]); el = np.arcsin(np.clip(d[:, 2], -1, 1))
+        u = (0.5 - (az - np.pi / 2) / (2 * np.pi)) % 1.0; v = 0.5 - el / np.pi
+        return img[np.clip((v * H).astype(int), 0, H - 1), np.clip((u * W).astype(int), 0, W - 1)]
+    rng = np.random.default_rng(3); n = 6000
+    z = rng.uniform(0.03, 0.98, n); ph = rng.uniform(0, 2 * np.pi, n); r = np.sqrt(1 - z * z); dirs = np.stack([r * np.cos(ph), r * np.sin(ph), z], 1).astype(np.float32)
+    want = lookup(a, dirs).mean(1)
+    # sky light on open level ground from the picture: the integral of radiance x cosine over the upper half (uniform in z: weight z x 2 pi)
+    E = float((want * z).mean() * 2 * np.pi * (0.98 - 0.03) / 1.0); scale = float(np.pi * np.mean(sky_mean) / max(E, 1e-6))
+    integ = mi.load_dict({'type': 'path', 'max_depth': 2}); sampler = mi.load_dict({'type': 'independent'}); best = None
+    for flip in (False, True):
+        f = path if not flip else str(path) + '.flip.exr'
+        if flip: mi.Bitmap(np.ascontiguousarray(a[:, ::-1])).write(f)
+        for k in range(4):
+            c, s_ = [(1, 0), (0, 1), (-1, 0), (0, -1)][k]
+            rz = np.array([[c, -s_, 0, 0], [s_, c, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]], float)
+            M = rz @ np.array([[-1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0], [0, 0, 0, 1]], float)           # Mitsuba's up (+y) to the world's up (+z)
+            try: T = mi.ScalarTransform4f(M.tolist())
+            except Exception: T = mi.ScalarTransform4f(mi.ScalarMatrix4f(M.tolist()))
+            e = {'type': 'envmap', 'filename': str(f), 'scale': scale, 'to_world': T}
+            sc = mi.load_dict({'type': 'scene', 'sky': e}); sampler.seed(1, n)
+            spec, _, _ = integ.sample(sc, sampler, mi.Ray3f(mi.Point3f(0, 0, 0), mi.Vector3f(dirs[:, 0], dirs[:, 1], dirs[:, 2])))
+            got = (np.array(spec[0]) + np.array(spec[1]) + np.array(spec[2])) / 3 / scale
+            cc = float(np.corrcoef(np.nan_to_num(got), want)[0, 1])
+            print('sky light: mirrored' if flip else 'sky light: as rendered', 'turn', k * 90, 'matches the picture', round(cc, 3), flush=True)
+            if best is None or cc > best[0]: best = (cc, e)
+    if best[0] < 0.8: raise RuntimeError(f'no turn of the sky picture matches it (best {best[0]:.2f})')
+    sun_way = -np.array(O.SUN, float); toward = lookup(a, (sun_way / np.linalg.norm(sun_way))[None].astype(np.float32))[0]; away = lookup(a, (sun_way * [-1, -1, 1] / np.linalg.norm(sun_way))[None].astype(np.float32))[0]
+    print('sky light from', Path(path).name, W, 'x', H, 'scale', round(scale, 3), 'radiance toward the sun', (toward * scale).round(2).tolist(), 'opposite', (away * scale).round(2).tolist(), 'match', round(best[0], 3), flush=True)
+    return best[1]
 
 
 class AreaBaker(O.Baker):
@@ -198,12 +241,20 @@ class AreaBaker(O.Baker):
             else: base = {'type': 'diffuse', 'reflectance': {'type': 'rgb', 'value': O.srgb_lin(m['rgb']).tolist()}}
             bsdf = {'type': 'twosided', 'bsdf': base}
             if m.get('mask'): bsdf = {'type': 'mask', 'opacity': {'type': 'bitmap', 'filename': m['mask'], 'raw': True, 'filter_type': 'nearest'}, 'material': bsdf}
-            mesh.set_bsdf(mi.load_dict(bsdf)); key = f'm{i:03d}'; d[key] = mesh
+            mesh.set_bsdf(mi.load_dict(bsdf)); key = f'm{i:03d}'
+            # a tree's far stand-in card stands inside the tree's own real geometry: it takes light but must not shade the leaves round it
+            if '_lod_' in info['name']: continue
+            d[key] = mesh
             if info['emissive']: self.emissive.append(key)
             if info['name'].startswith('crowns'): self.foliage.append(key)
             if info['name'].startswith('lake'): self.water.append(key)
         d['sun'] = {'type': 'directional', 'direction': O.SUN.tolist(), 'irradiance': {'type': 'rgb', 'value': O.SUN_IRR.tolist()}}
         d['sky'] = {'type': 'constant', 'radiance': {'type': 'rgb', 'value': O.SKY.tolist()}}
+        sky_file = Path(out)/'sky_light.exr'
+        if sky_file.exists() and os.environ.get('FLAT_SKY') != '1':
+            try: d['sky'] = sky_emitter(mi, sky_file, O.SKY)
+            except Exception:
+                import traceback; traceback.print_exc(); print('sky light: the flat sky colour is used instead', flush=True)
         self.scene = mi.load_dict(d)
         import drjit as dr
         reg = {s.id(): int(dr.reinterpret_array(mi.UInt32, mi.ShapePtr(s))[0]) for s in self.scene.shapes()}

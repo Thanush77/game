@@ -11,5 +11,14 @@ def water():
     return m
 
 
-bpy.ops.mesh.primitive_plane_add(size=90000, location=(S['cam']['pos'][0], S['cam']['pos'][1], 0.0))      # past the farthest range, so no edge of it shows; sea = bpy.context.active_object; sea.data.materials.append(water())
+# a ring of faces out past the farthest range (one 90 km face did not draw in the far preview: only the sky photo's blank lower half showed)
+import bmesh as _bm
+_b = _bm.new(); _n = 96; _rs = [0.0, 60.0, 200.0, 600.0, 1500.0, 4000.0, 9000.0, 20000.0, 45000.0]; _cx, _cy = S['cam']['pos'][0], S['cam']['pos'][1]
+_ring = [[_b.verts.new((_cx + math.cos(k * 2 * math.pi / _n) * r_, _cy + math.sin(k * 2 * math.pi / _n) * r_, 0.0)) for k in range(_n)] for r_ in _rs[1:]]
+_c = _b.verts.new((_cx, _cy, 0.0))
+for k in range(_n): _b.faces.new((_c, _ring[0][k], _ring[0][(k + 1) % _n]))
+for j in range(len(_ring) - 1):
+    for k in range(_n): _b.faces.new((_ring[j][k], _ring[j + 1][k], _ring[j + 1][(k + 1) % _n], _ring[j][(k + 1) % _n]))
+_m = bpy.data.meshes.new('Plane'); _b.to_mesh(_m); _b.free()
+sea = bpy.data.objects.new('Plane', _m); scn.collection.objects.link(sea); sea.data.materials.append(water())
 

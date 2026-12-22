@@ -147,13 +147,15 @@ def plant_mesh(objs, name, mode='collapse', target=3000, wood=6000, grow=2.0, pi
 
 # how each scanned model is carried as real geometry: (mode, target, wood triangles, grow)
 PLANT_MODES = {
-    'fern_02': ('full', 0, 0, 1.0), 'shrub_03': ('full', 0, 0, 1.0),
+    # (budgets from the close preview of 22 December and from how many stand within reach of the road: a file's four ferns or
+    #  five calatheas go down together at every place, so each must be cheap)
+    'fern_02': ('collapse', 320, 0, 1.0), 'shrub_03': ('collapse', 260, 0, 1.0),
     'shrub_01': ('quads', 600, 1500, 1.5), 'shrub_02': ('quads', 700, 2500, 1.5), 'shrub_04': ('quads', 600, 1500, 1.5),
     # (grass blades share one strip of picture: a four-cornered face a blade shows its neighbours as dark shards. Edges collapsed instead.)
     'grass_medium_01': ('collapse', 150, 0, 1.0), 'grass_medium_02': ('collapse', 150, 0, 1.0),
-    'calathea_orbifolia_01': ('collapse', 900, 0, 1.0), 'anthurium_botany_01': ('collapse', 1200, 0, 1.0), 'pachira_aquatica_01': ('collapse', 3500, 0, 1.0),
-    'island_tree_01': ('quads', 11000, 9000, 2.0), 'island_tree_02': ('quads', 11000, 9000, 2.0), 'island_tree_03': ('quads', 11000, 9000, 2.0),
-    'tree_small_02': ('quads', 9000, 7000, 2.0),
+    'calathea_orbifolia_01': ('collapse', 450, 0, 1.0), 'anthurium_botany_01': ('collapse', 520, 0, 1.0), 'pachira_aquatica_01': ('collapse', 1800, 0, 1.0),
+    'island_tree_01': ('quads', 7500, 6000, 2.3), 'island_tree_02': ('quads', 7500, 6000, 2.3), 'island_tree_03': ('quads', 7500, 6000, 2.3),
+    'tree_small_02': ('quads', 6500, 5000, 2.2),
 }
 # how deep each stands in the ground, as a part of its height (the scans of the island trees stand on a slab of their own rock)
 PLANT_SINK = {'island_tree_01': 0.045, 'island_tree_02': 0.04, 'island_tree_03': 0.13, 'tree_small_02': 0.02, 'pachira_aquatica_01': 0.03}
