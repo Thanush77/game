@@ -19,6 +19,10 @@ if os.environ.get('AREA') == '1':
     for i, r in enumerate(R): kd.insert((r[0], r[1], 0.0), i)
     kd.balance()
     def road_dist(x, y): return kd.find((x, y, 0.0))[2]
+    def road_side(x, y):
+        """Signed metres from the road's centre line, + to the left of travel (the rails stand at 5.6), and the left direction there."""
+        r_ = R[kd.find((x, y, 0.0))[1]]; lx_, ly_ = -math.sin(r_[3]), math.cos(r_[3])        # the route is the right-hand lane, 1.8 m right of the centre
+        return (x - r_[0]) * lx_ + (y - r_[1]) * ly_ - 1.8, lx_, ly_
     mid = R[len(R) // 2]
 
     near = [terrain, road, rail] + [o for o in scn.objects if o.name.startswith(('pts_', 'post'))]
@@ -249,6 +253,10 @@ if os.environ.get('AREA') == '1':
             if m.startswith('coast_rocks') and k not in coast_ok: continue
             if not m.startswith(('coast_rocks', 'coast_line', 'rock_face')) and road_dist(it['x'], it['y']) > 160: continue
             sv = src_[m][k % len(src_[m])]
+            if m.startswith('rock_face'):                                          # a rock face stands clear of the road: behind the rail by its own half-width
+                lat_, lx_, ly_ = road_side(it['x'], it['y']); need_ = 6.6 + max(sv.dimensions.x, sv.dimensions.y) * it['s'] * 0.5
+                if abs(lat_) < need_:
+                    sh_ = (need_ - abs(lat_)) * (1.0 if lat_ >= 0 else -1.0); it['x'] += lx_ * sh_; it['y'] += ly_ * sh_; it['z'] = ground_at(it['x'], it['y'], it['z'])
             h0 = sv.dimensions.z; sink = 0.18 * h0 * it['s']                       # half-buried, as real stones lie
             place(sv, Matrix.Translation((it['x'], it['y'], it['z'] - sink)) @ Matrix.Rotation(it['r'], 4, 'Z') @ Matrix.Scale(it['s'], 4), 'rock_%d' % k)
             rock_done.add(k); n_r += 1
@@ -335,7 +343,7 @@ if os.environ.get('AREA') == '1':
         rng_ = __import__('random').Random(5)
         jobs = []
         for model, items in by.items():
-            vs = variants_of(protos[model])
+            vs = variants_of(protos[model])[:5]
             if len(vs) <= 1: jobs.append((model, protos[model], items, None)); continue
             lo_, hi_ = bounds_of(protos[model]); Wf = max(hi_.x - lo_.x, hi_.y - lo_.y); rc = __import__('random').Random(hash(model) & 0xffff)
             per = [[] for _ in vs]
@@ -353,7 +361,14 @@ if os.environ.get('AREA') == '1':
         STAR = (0.0, math.pi / 3, 2 * math.pi / 3)
         for model, coll_, items, cx_force in jobs:
             lo0, hi0 = bounds_of(coll_); C0x, C0y = ((lo0.x + hi0.x) / 2, (lo0.y + hi0.y) / 2) if cx_force is None else (0.0, 0.0)
-            n = len(items)
+            n = len(items); wmax_ = max(hi0.x - lo0.x, hi0.y - lo0.y); moved_ = 0
+            for it in items:
+                cr_, sr_ = math.cos(it['r']), math.sin(it['r'])                    # (the plant's middle, not the file's origin)
+                lat_, lx_, ly_ = road_side(it['x'] + it['s'] * (cr_ * C0x - sr_ * C0y), it['y'] + it['s'] * (sr_ * C0x + cr_ * C0y)); need_ = max(6.1, 4.6 + wmax_ * it['s'] / 2)
+                if abs(lat_) < need_ and road_dist(it['x'], it['y']) < 60:
+                    sh_ = (need_ - abs(lat_)) * (1.0 if lat_ >= 0 else -1.0)
+                    it['x'] += lx_ * sh_; it['y'] += ly_ * sh_; it['z'] = ground_at(it['x'], it['y'], it['z']) - 0.05 * it['s']; moved_ += 1
+            if moved_: print('AREA', model, 'moved back from the road', moved_, flush=True)
             for kq, ang in enumerate(STAR):
                 path, w, h, cx = card_picture('%s_a%d' % (model, kq), coll_, ang)
                 P = np.zeros((n * 4, 3), np.float32); UV = np.zeros((n * 4, 2), np.float32); F = []
@@ -409,6 +424,7 @@ if os.environ.get('AREA') == '1':
 
     # ---------------------------------------------------------------- 5b. streetlights: a galvanised pole every 40 m on the sea side, the lamp lit (dusk)
     try:
+        if not S.get('streetlights'): raise KeyError('off: the target frame has none')
         st = bpy.data.materials.get('steel')
         if st is None:
             st = bpy.data.materials.new('steel'); st.use_nodes = True; st.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.42, 0.44, 0.45, 1)
@@ -433,6 +449,8 @@ if os.environ.get('AREA') == '1':
         uv = me.uv_layers.new(name='UVMap')
         ob = bpy.data.objects.new('streetlights', me); scn.collection.objects.link(ob)
         print('AREA streetlights', n_l, flush=True)
+    except KeyError as _e:
+        print('AREA streetlights: %s' % _e, flush=True)
     except Exception:
         import traceback; traceback.print_exc()
     # chevron signs on the outside of the bends: black arrows on yellow, on a steel post, facing the oncoming driver
@@ -447,30 +465,32 @@ if os.environ.get('AREA') == '1':
         cm = bpy.data.materials.new('chevron_sign'); cm.use_nodes = True; cb_ = cm.node_tree.nodes['Principled BSDF']
         ti = cm.node_tree.nodes.new('ShaderNodeTexImage'); ti.image = bpy.data.images.load(cp_); cm.node_tree.links.new(ti.outputs['Color'], cb_.inputs['Base Color'])
         st = bpy.data.materials.get('steel')
-        bm = bmesh.new(); uvs = []; n_s = 0
+        if st is None:
+            st = bpy.data.materials.new('steel'); st.use_nodes = True; st.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.42, 0.44, 0.45, 1)
+        bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap'); n_s = 0
         for i in range(2, len(R) - 3):
             h0, h1 = R[i - 2][3], R[i + 2][3]; turn = math.atan2(math.sin(h1 - h0), math.cos(h1 - h0)) / 20.0       # radians a metre
-            if abs(turn) < 0.006 or i % 4: continue                                                    # bends only, one sign every 20 m
-            r = R[i]; hd = r[3]; lx, ly = -math.sin(hd), math.cos(hd); out = -1 if turn > 0 else 1      # outside of the bend
+            if abs(turn) < 0.0013 or i % 4: continue                                                   # the bends only (this road's tightest is 430 m round), one sign every 20 m
+            r = R[i]; hd = r[3]; fx, fy = math.cos(hd), math.sin(hd); lx, ly = -fy, fx                  # travel direction, and its left
+            out = -1 if turn > 0 else 1                                                                 # a left bend's signs stand on the right
             lat = 1.8 + out * 6.4; x = r[0] + lx * lat; y = r[1] + ly * lat; z = ground_at(x, y, r[2] - 1.2)
-            face = Matrix.Translation((x, y, z)) @ Matrix.Rotation(hd + math.pi / 2, 4, 'Z')              # the panel's face toward the oncoming car
-            bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=8, radius1=0.04, radius2=0.04, depth=1.6, matrix=Matrix.Translation((x, y, z + 0.8)))
-            g1 = len(bm.faces)
-            ret = bmesh.ops.create_grid(bm, x_segments=1, y_segments=1, size=0.5, matrix=face @ Matrix.Translation((0, -0.05, 1.55)) @ Matrix.Rotation(math.pi / 2, 4, "X") @ Matrix.Diagonal((0.6 * (1 if turn > 0 else -1), 0.75, 1, 1)))
-            bm.faces.ensure_lookup_table()
-            for f in bm.faces[g1:]: f.material_index = 1
+            bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=8, radius1=0.04, radius2=0.04, depth=1.9, matrix=Matrix.Translation((x, y, z + 0.95)))
+            # the panel: 0.6 m wide, 0.75 m tall, its middle 1.55 m up, 5 cm in front of the post (toward the oncoming driver)
+            px_, py_, zc = x - fx * 0.05, y - fy * 0.05, z + 1.55; quad = []
+            for s_, t_ in ((1, -1), (-1, -1), (-1, 1), (1, 1)):                                         # s_: +1 is the driver's left
+                quad.append((bm.verts.new((px_ + lx * s_ * 0.3, py_ + ly * s_ * 0.3, zc + t_ * 0.375)), s_, t_))
+            f = bm.faces.new([q[0] for q in quad]); f.material_index = 1
+            for lp, (v_q, s_, t_) in zip(f.loops, quad):
+                us = 0.5 - 0.5 * s_                                                                     # 0 at the driver's left, 1 at his right
+                lp[uvl].uv = ((1.0 - us) if turn > 0 else us, 0.5 + 0.5 * t_)                           # the picture's arrow points right: turned to point into the bend
             n_s += 1
+        if n_s == 0: raise KeyError('no bends')
         me = bpy.data.meshes.new('chevrons'); bm.to_mesh(me); bm.free()
         me.materials.append(st); me.materials.append(cm)
-        ul = me.uv_layers.new(name='UVMap')
-        for poly in me.polygons:                         # the panel's corners take the picture's corners
-            if poly.material_index != 1: continue
-            for li in poly.loop_indices:
-                co = me.vertices[me.loops[li].vertex_index].co; ul.data[li].uv = (0, 0)
-            ids = list(poly.loop_indices)
-            for q, li in enumerate(ids): ul.data[li].uv = [(0, 0), (1, 0), (1, 1), (0, 1)][q % 4]
         ob = bpy.data.objects.new('chevrons', me); scn.collection.objects.link(ob)
         print('AREA chevron signs', n_s, flush=True)
+    except KeyError as _e:
+        print('AREA chevron signs: none (%s)' % _e, flush=True)
     except Exception:
         import traceback; traceback.print_exc()
     # the palm's leaflets were coloured by a node graph, which the export cannot carry: give them their mean colour
@@ -496,7 +516,7 @@ if os.environ.get('AREA') == '1':
     _json.dump({'points': pts}, open(os.path.join(AO, 'route.json'), 'w'))
     sd = -sun_dir
     _json.dump({'name': 'SALTLINE coast, %d-%d m' % (S['S0'], S['S1']), 'sun': [sd.x, sd.y, sd.z], 'sunIrradiance': [4.6, 2.9, 1.55], 'sky': [0.34, 0.37, 0.48],
-                'exposure': 1.6, 'foliage': ['card_', 'leaf', 'frond'], 'water': ['sea_water'], 'glow': ['lamp_glow'], 'tileM': 48, 'texelCm': 12, 'foliageTexelScale': 0.4,
+                'exposure': 1.6, 'foliage': ['card_', 'leaf', 'frond'], 'water': ['sea_water'], 'glow': ['lamp_glow'], 'signs': ['chevron_sign'], 'tileM': 48, 'texelCm': 12, 'foliageTexelScale': 0.3,
                 'textureMax': int(os.environ.get('TEXTURE_MAX', '2560'))},
                open(os.path.join(AO, 'area.json'), 'w'), indent=1)
     _json.dump(TA, open(os.path.join(AO, 'export-timing.json'), 'w'), indent=1)

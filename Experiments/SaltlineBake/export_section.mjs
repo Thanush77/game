@@ -71,16 +71,24 @@ for (let i = a; i <= b; i++) for (const side of [1, -1]) {
   if (rng() < 0.45) { const [x, y] = at(8 + rng() * 45); if (W.coastDist(x, y) > 5) add(['shrub_02', 'shrub_03', 'shrub_04', 'wild_rooibos_bush', 'fern_02'][Math.floor(rng() * 5)], x, y, 1.1 + rng() * 1.3); }
   if (rng() < 0.22) { const [x, y] = at(6.2 + rng() * 15); add(rng() < 0.8 ? 'rock_07' : 'boulder_01', x, y, 0.15 + rng() ** 2 * 1.2); }
   if (rng() < 0.12) { for (let o = 10; o < 110; o += 3) { const [x, y] = at(o); const dc = W.coastDist(x, y); if (dc < 9 && dc > -14) { add(rng() < 0.5 ? 'coast_rocks_01' : 'coast_rocks_02', x, y, 0.6 + rng() * 0.9); break; } } }
-  // forest on the hillside above the road: firs and broadleaf trees, packed in
-  const TREES = ['island_tree_01', 'island_tree_02', 'island_tree_03', 'island_tree_02', 'fir_tree_01'];
-  for (let k = 0; k < 12; k++) { const [x, y] = at(11 + rng() ** 1.3 * 140); const dc = W.coastDist(x, y); if (dc > 60 && dc < 1e8) { const t = TREES[Math.floor(rng() * 4)]; /* no firs on a tropical coast */ add(t, x, y, t === 'fir_tree_01' ? 0.5 + rng() ** 1.5 * 1.0 : 0.45 + rng() * 0.75); } }
-  // jungle on the hillside side: big-leaved tropical plants crowding the verge, rock faces breaking through the slope above
-  { const [x0, y0] = at(20); if (W.coastDist(x0, y0) > 30 && W.coastDist(x0, y0) < 1e8) {
-      for (let k = 0; k < 2; k++) if (rng() < 0.55) { const [x, y] = at(6.4 + rng() ** 1.4 * 26); const m = ['calathea_orbifolia_01', 'anthurium_botany_01', 'pachira_aquatica_01', 'calathea_orbifolia_01'][Math.floor(rng() * 4)];
-        add(m, x, y, m === 'pachira_aquatica_01' ? 1.1 + rng() * 0.9 : 2.0 + rng() * 1.8); }
-      if (rng() < 0.05) { const [x, y] = at(14 + rng() * 45); add(rng() < 0.5 ? 'rock_face_01' : 'rock_face_02', x, y, 1.4 + rng() * 2.6); }
-      if (rng() < 0.08) { const [x, y] = at(12 + rng() * 60); add('tree_small_02', x, y, 0.9 + rng() * 0.8); }
-  } }
+  // which side of the road this is: the hillside (inland) or the sea
+  const dcS = W.coastDist(road.x[i] + lx * 20, road.y[i] + ly * 20), dcO = W.coastDist(road.x[i] - lx * 20, road.y[i] - ly * 20);
+  const inland = dcS > dcO && dcS > 14;
+  // forest far up the hillside: broadleaf island trees (no firs on a tropical coast)
+  const TREES = ['island_tree_01', 'island_tree_02', 'island_tree_03', 'island_tree_02', 'tree_small_02'];
+  const treeScale = (t) => t === 'island_tree_01' ? 1.1 + rng() * 0.9 : t === 'island_tree_02' ? 1.7 + rng() * 1.5 : t === 'island_tree_03' ? 2.0 + rng() * 1.5 : 1.5 + rng() * 1.7;
+  for (let k = 0; k < 3; k++) { const [x, y] = at(45 + rng() ** 1.3 * 110); const dc = W.coastDist(x, y); if (dc > 60 && dc < 1e8) { const t = TREES[Math.floor(rng() * 5)]; add(t, x, y, treeScale(t) * 0.8); } }
+  // the jungle wall on the hillside: from just behind the rail up the slope, in layers (as in the target frame):
+  // big-leaved plants and ferns at the rail, shrubs and young trees behind them, tall trees above, rock breaking through
+  if (inland) {
+    if (rng() < 0.26) { const [x, y] = at(6.6 + rng() ** 1.5 * 8); add('calathea_orbifolia_01', x, y, 2.2 + rng() * 1.8); }
+    if (rng() < 0.2) { const [x, y] = at(6.6 + rng() ** 1.5 * 9); add('anthurium_botany_01', x, y, 2.0 + rng() * 1.6); }
+    if (rng() < 0.3) { const [x, y] = at(6.5 + rng() ** 1.4 * 12); add('fern_02', x, y, 1.5 + rng() * 1.6); }
+    if (rng() < 0.22) { const [x, y] = at(7.5 + rng() * 14); add('shrub_02', x, y, 0.8 + rng() * 0.9); }
+    if (rng() < 0.12) { const [x, y] = at(9 + rng() * 22); add('pachira_aquatica_01', x, y, 1.6 + rng() * 1.6); }
+    for (let k = 0; k < 2; k++) if (rng() < 0.3) { const [x, y] = at(9.5 + rng() ** 1.2 * 36); const t = TREES[Math.floor(rng() * 5)]; add(t, x, y, treeScale(t)); }
+    if (rng() < 0.05) { const [x, y] = at(13 + rng() * 34); add(rng() < 0.5 ? 'rock_face_01' : 'rock_face_02', x, y, 1.6 + rng() * 2.6); }
+  }
   // rocks along the waterline: the sea breaks on them
   if (rng() < 0.03) { for (let o = 6; o < 120; o += 2) { const [x, y] = at(o); const dc = W.coastDist(x, y); if (dc < 2 && dc > -6) { add('coast_line_01', x, y, 0.7 + rng() * 0.6); break; } } }
   // undergrowth band at the forest edge
@@ -92,10 +100,11 @@ for (let i = a; i <= b; i++) for (const side of [1, -1]) {
 const palms = [];
 for (let i = a; i <= b; i += 9 + Math.floor(rng() * 14)) {
   let side = 1; { const lx = -road.ty[i], ly = road.tx[i]; side = W.coastDist(road.x[i] + lx * 30, road.y[i] + ly * 30) < W.coastDist(road.x[i] - lx * 30, road.y[i] - ly * 30) ? 1 : -1; }
+  if (rng() < 0.3) side = -side;                    // some palms rise out of the jungle on the hillside too
   const lx = -road.ty[i] * side, ly = road.tx[i] * side, o = 8.5 + rng() * 15;
   const x = road.x[i] + lx * o, y = road.y[i] + ly * o; if (W.coastDist(x, y) < 2) continue;
   const n = rng() < 0.4 ? 2 : 1;
-  for (let k = 0; k < n; k++) { const px = x + k * (1.5 + rng() * 2.5), py = y + k * (rng() - 0.5) * 3; palms.push({ x: +px.toFixed(2), y: +py.toFixed(2), z: +W.ground(grids, px, py).toFixed(3), h: +(9 + rng() * 7).toFixed(2), r: +(rng() * 6.283).toFixed(3), lean: +(0.05 + rng() * 0.12).toFixed(3) }); }
+  for (let k = 0; k < n; k++) { const al = k * (1.5 + rng() * 2.5), ac = k * (rng() - 0.5) * 2.4, px = x + road.tx[i] * al + lx * ac, py = y + road.ty[i] * al + ly * ac;      /* the second palm of a pair stands along the road, not toward it */ palms.push({ x: +px.toFixed(2), y: +py.toFixed(2), z: +W.ground(grids, px, py).toFixed(3), h: +(9 + rng() * 7).toFixed(2), r: +(rng() * 6.283).toFixed(3), lean: +(0.05 + rng() * 0.12).toFixed(3) }); }
 }
 // camera: the chase view at the start of this stretch, right-hand lane, looking down the road
 // the chase view of the game: the car in the right-hand lane, the camera 6.2 m behind it and 1.9 m up
@@ -108,7 +117,7 @@ const car = { pos: at(ki, 0.0), yaw: carYaw };
 const AREA = process.env.AREA === '1';      // the playable area for JSNOW: an even carpet along the whole stretch, not just in front of the hero camera
 for (let i = AREA ? a : ci - 4; i < (AREA ? b : Math.min(b, ci + 160)); i++) for (const side of [1, -1]) {
   const lx = -road.ty[i] * side, ly = road.tx[i] * side;
-  for (let k = 0; k < (AREA ? 16 : 24); k++) {          // a fuller verge: grass up to the rail
+  for (let k = 0; k < (AREA ? 12 : 24); k++) {          // a fuller verge: grass up to the rail
     const o = 6.3 + rng() ** 1.8 * 45, x = road.x[i] + lx * o + (rng() - 0.5) * 1.2, y = road.y[i] + ly * o + (rng() - 0.5) * 1.2;
     if (W.coastDist(x, y) < 3) continue;
     add(rng() < 0.85 ? 'grass_medium_02' : (rng() < 0.5 ? 'grass_medium_01' : 'fern_02'), x, y, 1.0 + rng() * 1.5);
