@@ -107,7 +107,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     if (m.kind == 1 && u.skyMap.z > 0.5) {
         // leaves against the low sun glow through (thin leaves pass a warm part of the light), and no two plants are quite the same colour
         half back = half(pow(saturate(dot(-float3(vd), -float3(u.sun.xyz))), 5.0));
-        c += alb * alb * half3(u.sunIrr.rgb) * sunA * back * 0.9h;
+        c += alb * alb * half3(u.sunIrr.rgb) * sunA * back * 0.22h;
         float2 cell = floor(in.world.xy / (39.37 * 3.0)); half vary = half(s_hash(cell) - 0.5);
         c *= half3(1.0h + 0.16h * vary, 1.0h + 0.06h * vary, 1.0h - 0.1h * vary);
     }
@@ -149,7 +149,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
 """
 
 final class SurfaceWorld {
-    struct Material { let region: String; let masked: Bool; let kind: Int32; let glow: Bool }
+    struct Material { let region: String; let masked: Bool; let kind: Int32; let glow: Bool; var small = false }
     struct Info { let name: String; let lo: SIMD3<Float>; let hi: SIMD3<Float>; let materials: [Int] }
     /// A tile on the GPU, with its triangles kept on the CPU too (collisions for free walking) and its light probes.
     final class Tile {
@@ -194,6 +194,8 @@ final class SurfaceWorld {
     var wetness: Float = 0
     /// Plants (foliage materials) left out entirely, or drawn only in tiles nearer than this (inches): for measuring and for the GPU budget.
     var skipFoliage = false; var foliageReach: Float = .infinity
+    /// How far grass, ferns and low shrubs are drawn (inches); .infinity: everywhere.
+    var smallPlantReach: Float = .infinity
     private(set) var lastTiles = 0, lastTriangles = 0, framesMissingTiles = 0, tileLoadErrors = 0
 
     init(device: MTLDevice, header h: [String: Any], store: RegionStore) throws {
@@ -206,7 +208,9 @@ final class SurfaceWorld {
             let k = (m["kind"] as? String) ?? "plain"; let nm = (m["name"] as? String) ?? ""; let road = nm.hasPrefix("road_")
             // 3: a road surface that rain can soak; 4: the ground (both get relief and sun glints) (SALTLINE)
             let kind: Int32 = k == "foliage" ? 1 : (k == "water" ? 2 : (road ? 3 : (nm.hasPrefix("ground_") ? 4 : 0)))
-            mats.append(Material(region: m["region"] as? String ?? "", masked: m["masked"] as? Bool ?? false, kind: kind, glow: m["glow"] as? Bool ?? false))
+            // small plants (grass, ferns, low shrubs): a few pixels each beyond a short distance, so not drawn there (SALTLINE)
+            let small = kind == 1 && ["grass", "fern", "shrub_03", "shrub_04", "rooibos"].contains { nm.contains($0) }
+            mats.append(Material(region: m["region"] as? String ?? "", masked: m["masked"] as? Bool ?? false, kind: kind, glow: m["glow"] as? Bool ?? false, small: small))
         }
         materials = mats
         var list: [Info] = []
@@ -268,6 +272,13 @@ final class SurfaceWorld {
     }
 
     /// Everything in reach, loaded before play starts (the loading screen's regions are already in the cache).
+    /// Everything within `radius` of eye on the GPU, tiles and their pictures (no waiting: asks for what is missing and answers).
+    func ready(around eye: SIMD3<Float>, radius: Float) -> Bool {
+        prefetch(eye: eye, ahead: eye)
+        lock.lock(); defer { lock.unlock() }
+        return infos.filter { distance($0, eye) < radius }.allSatisfy { tiles[$0.name] != nil && $0.materials.allSatisfy { textures[$0] != nil } }
+    }
+
     @discardableResult func loadAll(around eye: SIMD3<Float>, timeout: Double) -> Bool {
         let failures = store.loadFailures
         prefetch(eye: eye, ahead: eye); let t0 = CACurrentMediaTime()
@@ -461,7 +472,8 @@ final class SurfaceWorld {
             for d in t.draws where d.count > 0 && d.material < materials.count {
                 let m = materials[d.material]
                 if m.masked != (pass == 1) { continue }
-                if m.kind == 1 && (skipFoliage || far > foliageReach) { continue }
+                if m.masked && tex[d.material] == nil { continue }        // a leaf card whose picture has not arrived: nothing, not a grey board
+                if m.kind == 1 && (skipFoliage || far > foliageReach || (m.small && far > smallPlantReach)) { continue }
                 if !bound { bound = true; enc.setVertexBuffer(t.vertices, offset: 0, index: 0); enc.setFragmentTexture(t.light, index: 1); enc.setFragmentTexture(t.sun, index: 2) }
                 var mu = SurfaceMaterialUniforms(kind: m.kind, masked: m.masked ? 1 : 0, glow: m.glow ? 1 : 0, sunRed: t.sunRed ? 1 : 0)
                 enc.setVertexBytes(&mu, length: MemoryLayout<SurfaceMaterialUniforms>.stride, index: 2); enc.setFragmentBytes(&mu, length: MemoryLayout<SurfaceMaterialUniforms>.stride, index: 2)

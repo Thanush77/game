@@ -13,7 +13,7 @@ MODE=${1:-auto}
 DEVICE=00008150-0011394A0E61401C; BUNDLE=local.drive.uitests.xctrunner
 HERE=${0:A:h}; ROOT=${HERE:h:h}; STREAM=$ROOT/Reports/local/saltline-stream/saltline.stream
 OUT=$ROOT/Reports/local/saltline-phone/$(date +%Y%m%d-%H%M%S); mkdir -p $OUT; DD=${TMPDIR:-/tmp}/jsnow-cells-dd
-ARGS=(-drive -pack saltline-streamed -only -render-scale 0.5 -link 400); LEVEL=saltline; WAIT=75
+ARGS=(-drive -pack saltline-streamed -only -render-scale 0.5 -msaa 4 -link 400); LEVEL=saltline; WAIT=75
 # A level published by the cloud bake (orphan branch saltline-stream, commit named in Reports/local/saltline-lane/STREAM_SHA):
 # only its small files (about 15 MB) come to the Mac and the phone here; the phone fetches its regions itself from that commit,
 # checks each against the level's sha256 list, and keeps them (so a level larger than the Mac's free space still plays).
@@ -30,7 +30,7 @@ if [[ -f $SHAFILE ]]; then
     python3 $ROOT/Experiments/SaltlineBake/car_wheels.py $STREAM/car || true
     touch $STREAM/.complete
   fi
-  ARGS=(-drive -pack $LEVEL-streamed -only -render-scale 0.5 -link 400 -cache-mb 9000 -http $RAW); WAIT=150
+  ARGS=(-drive -pack $LEVEL-streamed -only -render-scale 0.5 -msaa 4 -link 400 -cache-mb 9000 -http $RAW); WAIT=150
 fi
 echo "output: $OUT (level $LEVEL)"
 if [[ $MODE != compile ]]; then

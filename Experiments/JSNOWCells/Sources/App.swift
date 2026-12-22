@@ -213,6 +213,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     private var steps: [BenchStep] = []; private var stats: RunStats?; private var stepEnd = 0.0; private var pathStart = 0.0; private var following = false
     private var enginePipeline: MTLRenderPipelineState?; private var engineTexture: MTLTexture?
     private var host: RulesHost?; private(set) var gameMode = false; var fire = false; var jump = false; private var lookDelta = SIMD2<Float>(0, 0)
+    private var driveWaitingSince: Double = 0
     private var info: [String: Any] = [:]; private var runs: [[String: Any]] = []; private var heartbeat: Timer?; private var hudMark = CACurrentMediaTime(); private var stage = "launch"; private var lastSize = (0, 0); private var playScale: CGFloat = 1
     private var proving: ProvingGround?; private var actors: ActorRenderer?; private var skins: SkinRenderer?
     // the Witcher-profile open world (-ow)
@@ -849,6 +850,8 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             var cam = camera; d.advance(dt: 0.001, surface: nil, camera: &cam, pad: nil); camera = cam
             surface.reach = 120 * 39.37; surface.loadAll(around: camera.eye, timeout: 6)      // just around the start: the rest streams in while driving
             surface.reach = 700 * 39.37                 // the whole stretch ahead: past the level there is only the backdrop
+            var plants: Float = 90; if let k = LaunchArgs.all.lastIndex(of: "-plant-reach"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { plants = v }
+            surface.smallPlantReach = plants > 0 ? plants * 39.37 : .infinity      // grass, ferns, low shrubs drawn to 90 m (0: everywhere)
             for k in ["drive-status.json", "error.txt"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(k)) }
             if let old = try? FileManager.default.contentsOfDirectory(atPath: documents.path) { for f in old where f.hasPrefix("drive-shot-") { try? FileManager.default.removeItem(at: documents.appendingPathComponent(f)) } }
             hud = "SALTLINE"
@@ -1115,6 +1118,12 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         }
         if let d = drive {
             d.steerIn = -move.x; frameThings = []; d.probing = renderer.surface
+            if driveWaitingSince == 0 { driveWaitingSince = now }
+            if d.waiting || driveWaitingSince == now {        // until the level round the car is on the GPU (or 90 s), the car waits
+                let ok = frame % 10 == 0 ? (renderer.surface?.ready(around: d.groundPoint, radius: 160 * 39.37) ?? true) : false
+                d.waiting = !(ok || now - driveWaitingSince > 90)
+                if d.waiting, frame % 30 == 0 { speedText = "loading the road…"; lastSpeedShown = -999 }
+            }
             d.advance(dt: dt, surface: renderer.surface, camera: &camera, pad: GCController.current?.extendedGamepad ?? GCController.controllers().first?.extendedGamepad)
         } else if following { followPath(now) } else if gameMode { stepGame(now) } else if freePlay { freeWalk(dt) } else { frameThings = []; walk(dt) }
         if freePlay, now - lastLocalSave > 15 { lastLocalSave = now; let tg = now - lastTelegramSave > 300; if tg { lastTelegramSave = now }; saveFree(toTelegram: tg) }

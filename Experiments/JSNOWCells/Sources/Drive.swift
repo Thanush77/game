@@ -153,7 +153,7 @@ final class DriveRenderer {
         float3 F = f0 + (1.0 - f0) * pow(1.0 - ndv, 5.0);
         float al = rough * rough; float d = al * al / (3.14159 * pow(ndh * ndh * (al * al - 1.0) + 1.0, 2.0));
         float3 c = a.rgb * (1.0 - metal) * (amb + u.sunIrr.rgb * ndl * shade / 3.14159);
-        c += F * env * (1.0 - rough * 0.6) + F * min(d, 60.0) * u.sunIrr.rgb * ndl * shade * 0.25;
+        c += F * env * (1.0 - rough * 0.6) * (kind == 1 ? 0.2 : 1.0) + F * min(d, 60.0) * u.sunIrr.rgb * ndl * shade * 0.25;   // paint: its reflection is the clear coat's, below
         if (kind == 1) {          // paint: a clear coat over the base, sharp reflections of the sky and sun
             float fc = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
             float3 envc = mix(haveSky ? skyAt(sky, s, normalize(r), u.skyMap, 0.0) : u.sky.rgb, groundRad, below);
@@ -264,7 +264,7 @@ final class DriveRenderer {
     private let depthOn: MTLDepthStencilState, depthTest: MTLDepthStencilState, sampler: MTLSamplerState, white: MTLTexture
     private var behindRoad: MTLDepthStencilState?
     /// How strongly the wet road mirrors the car (0: dry).
-    var roadMirror: Float = 0.34
+    var roadMirror: Float = 0.2
     private(set) var carTriangles = 0; private(set) var hasCar = false
     /// 0 to 1: how hard the brake is pressed; the brake lights flare with it.
     var brakeGlow: Float = 0
@@ -423,7 +423,7 @@ final class DriveRenderer {
             enc.setRenderPipelineState(mp); enc.setDepthStencilState(br); enc.setCullMode(.none)
             enc.setVertexBuffer(vb, offset: 0, index: 0); enc.setVertexBytes(&mu, length: MemoryLayout<CU>.stride, index: 1); enc.setFragmentBytes(&mu, length: MemoryLayout<CU>.stride, index: 1)
             enc.setFragmentTexture(self.sky ?? white, index: 1); enc.setFragmentSamplerState(sampler, index: 0)
-            for p in parts where p.count > 0 && p.material < mats.count && mats[p.material].params.z > 0.5 {
+            for p in parts where p.count > 0 && p.material < mats.count && (mats[p.material].params.z == 1 || mats[p.material].params.z == 3) {
                 var m = mats[p.material]
                 if brakeMats.contains(p.material) { m.emit *= 1 + 4 * brakeGlow }
                 enc.setFragmentBytes(&m, length: MemoryLayout<Mat>.stride, index: 2); enc.setFragmentTexture(textures[p.material] ?? white, index: 0)
@@ -463,6 +463,8 @@ final class DriveRenderer {
 final class DriveMode {
     let route: DriveRoute; let car = DriveCar(); let renderer: DriveRenderer; let auto: Bool; let birds: DriveBirds
     var steerIn: Float = 0, gas = false, brakePedal = false, leftHeld = false, rightHeld = false
+    /// The level around the start is still arriving: the car waits (the self-driving test and its clock too).
+    var waiting = false
     private var arrow: Float = 0                                  // the arrows' steering, eased in like a wheel turned by hand
     /// Self-driving test: what each part of the picture costs the GPU (a different part left out every 8 s; probeSummary holds the means).
     weak var probing: SurfaceWorld?
@@ -506,9 +508,10 @@ final class DriveMode {
         let arrowWant: Float = (leftHeld ? 1 : 0) - (rightHeld ? 1 : 0)
         arrow += max(-dt * 3.2, min(dt * 3.2, arrowWant - arrow))      // full lock in about a third of a second, back to straight as fast
         var steer = max(-1, min(1, steerIn + arrow)), th: Float = gas ? 1 : 0, br: Float = brakePedal ? 1 : 0
-        if auto { let t = CACurrentMediaTime() - lapStart; probe = t < 10 ? 0 : (Int((t - 10) / 7) % DriveMode.probeNames.count)
+        if auto { let t = CACurrentMediaTime() - lapStart; probe = t < 60 ? 0 : (Int((t - 60) / 7) % DriveMode.probeNames.count)     // after the screenshots (5 to 50 s)
             if let s = probing { s.skipFoliage = probe == 1; s.foliageReach = probe == 3 ? 120 * inchesPerMetre : probe == 5 ? 60 * inchesPerMetre : .infinity } }
-        if shotCount < shotTimes.count, !wantShot, CACurrentMediaTime() - lapStart > shotTimes[shotCount] { wantShot = true }
+        if waiting { lapStart = CACurrentMediaTime() }
+        if shotCount < shotTimes.count, !wantShot, !waiting, CACurrentMediaTime() - lapStart > shotTimes[shotCount] { wantShot = true }
         if let p = pad {
             let x = p.leftThumbstick.xAxis.value; if abs(x) > 0.08 { steer = -x }
             th = max(th, p.rightTrigger.value); br = max(br, p.leftTrigger.value)
@@ -522,6 +525,7 @@ final class DriveMode {
             th = car.u < target ? min(1, (target - car.u) * 0.4) : 0; br = car.u > target + 3 ? 0.3 : 0
             if routeIndex >= route.points.count - 20 { let shots = shotCount; reset(at: 8); shotCount = shots; lapStart = CACurrentMediaTime() - 60 }
         }
+        if waiting { th = 0; br = 1 }
         if !started, abs(car.u) < 0.01 { started = th > 0 || auto }
         let n = 4; let h = dt / Float(n)
         for _ in 0..<n { car.step(h, throttleIn: th, brakeIn: br, steerIn: steer) }
