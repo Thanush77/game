@@ -103,7 +103,7 @@ jobs:
         run: |
           set -o pipefail; cd Experiments/ProvingGround/world
           ls ~/aout/surface/*.light.npz | wc -l
-          python3 surface_bake.py stream ~/aout saltline 2>&1 | tail -5
+          VIEWER_DIR=~/viewer python3 surface_bake.py stream ~/aout saltline 2>&1 | tail -5
           du -sh ~/aout/saltline.stream
       - name: Scanned surface detail for the phone (normal, roughness, openness; one tiling layer a kind of surface)
         continue-on-error: true
@@ -120,6 +120,7 @@ jobs:
           W=~/streamrepo; rm -rf $W; mkdir -p $W; cd $W; git init -q; git checkout -q -b saltline-stream
           mkdir -p saltline.stream; cp -r $S/. saltline.stream/
           cp ~/area/sky.jpg ~/area/sky.json saltline.stream/ 2>/dev/null || true
+          [ -d ~/viewer ] && mkdir -p saltline.stream/viewer && cp ~/viewer/* saltline.stream/viewer/ || true      # plain copies of the packed pictures, for looking at the level without a phone
           [ -d ~/area/carpack ] && mkdir -p saltline.stream/car && cp ~/area/carpack/* saltline.stream/car/ || true
           find saltline.stream -type f -size +90M | while read f; do split -b 90m -d -a 3 "$f" "$f.part"; rm "$f"; echo "$f" >> SPLIT.txt; done
           echo "fast run ${GITHUB_RUN_NUMBER} ${GITHUB_SHA} export from run ${REUSE}" > STREAM.txt

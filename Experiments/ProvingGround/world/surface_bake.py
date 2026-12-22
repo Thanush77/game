@@ -356,7 +356,19 @@ def material_file(info, size_max):
         name = str(info.get('name', '')); src = im
         if m.get('mask'): src = im.convert('RGBA'); src.putalpha(Image.open(m['mask']).convert('L').resize(im.size, Image.NEAREST))
         packed = packed_picture(src, 4 if (name.startswith('road_') or max(im.size) <= 64) else (5 if m.get('mask') else 6))
-        if packed is not None: return packed, 'jstx'
+        if packed is not None:
+            # a plain copy for looking at the level without a phone (SaltlineBake/phoneview): named by the packed picture's own hash
+            vd = os.environ.get('VIEWER_DIR')
+            if vd:
+                import hashlib
+                os.makedirs(vd, exist_ok=True); pv = src.copy(); key = hashlib.sha256(packed).hexdigest()[:20]
+                if m.get('mask'):
+                    if max(pv.size) > 512: pv = pv.resize((max(1, pv.size[0] // 2), max(1, pv.size[1] // 2)), Image.NEAREST)
+                    pv.save(os.path.join(vd, key + '.png'))
+                else:
+                    if max(pv.size) > 1024: pv.thumbnail((1024, 1024), Image.LANCZOS)
+                    pv.convert('RGB').save(os.path.join(vd, key + '.jpg'), quality=86)
+            return packed, 'jstx'
     buf = io.BytesIO()
     if m.get('mask'):
         a = Image.open(m['mask']).convert('L').resize(im.size, Image.NEAREST); im = im.convert('RGBA'); im.putalpha(a); im.save(buf, 'PNG', optimize=True); return buf.getvalue(), 'png'
