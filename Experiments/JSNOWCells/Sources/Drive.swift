@@ -252,7 +252,7 @@ final class DriveRenderer {
     static float3 skyAt(texture2d<float> sky, sampler s, float3 d, float4 map, float lod) {
         float az = atan2(d.y, d.x); float el = asin(clamp(d.z, -1.0, 1.0));
         float2 uv = float2(fract(map.x - (az - map.y) / 6.2831853), skyRow(el, map.z));
-        float3 c = sky.sample(s, uv, level(lod)).rgb; return pow(c, float3(2.2)) * 1.5;
+        float3 c = sky.sample(s, uv, level(lod)).rgb; if (map.z > 2.5 && map.z < 3.5) c = 1.0 - pow(1.0 - saturate(c), float3(2.2)); return pow(c, float3(2.2)) * 1.5;
     }
     static half4 car_shade(CV in, constant CU &u, constant CM &m, texture2d<float> tex, texture2d<float> sky, texturecube<float> cube, sampler s);
     fragment half4 car_frag(CV in [[stage_in]], constant CU &u [[buffer(1)]], constant CM &m [[buffer(2)]],
@@ -351,6 +351,8 @@ final class DriveRenderer {
         float az = atan2(d.y, d.x); float el = asin(clamp(d.z, -1.0, 1.0));
         float2 uv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), skyRow(el, u.skyMap.z));
         float3 c = sky.sample(s, uv, level(0.0)).rgb;
+        // (a daylight backdrop saved too dark, third value 3: lifted here to a mid-day exposure; 4: saved at the right exposure)
+        if (u.skyMap.z > 2.5 && u.skyMap.z < 3.5) c = 1.0 - pow(1.0 - saturate(c), float3(2.2));
         // the sunset's own glow, warmer and brighter round the sun low on the horizon (the backdrop's sun is at azimuth skyMap.y)
         float da = atan2(sin(az - u.skyMap.y), cos(az - u.skyMap.y)); float glow = exp(-da * da * 2.2) * exp(-max(el, 0.0) * 3.5);
         if (u.skyMap.z > 2.5) glow = 0.0;                // daylight: no sunset glow laid over the photograph
@@ -601,7 +603,7 @@ final class DriveRenderer {
                 let band = (j["band"] as? [NSNumber] ?? []).map { $0.floatValue }                  // [-15, 75]: a band round the horizon; absent: the whole sphere
                 // (third value: 1 the whole sphere, 2 a band round the horizon, 3 a band photographed in daylight: shown and mirrored with no sunset colouring)
                 let dayLight = (j["day"] as? Bool) ?? false
-                if sky != nil { skyMap = SIMD4((px[0] + 0.5) / size[0], az, band.count == 2 && band[1] - band[0] < 179 ? (dayLight ? 3 : 2) : 1, 0) }
+                if sky != nil { skyMap = SIMD4((px[0] + 0.5) / size[0], az, band.count == 2 && band[1] - band[0] < 179 ? (dayLight ? (((j["exposed"] as? Bool) ?? false) ? 4 : 3) : 2) : 1, 0) }
             }
             if let poles = j["poles"] as? [[NSNumber]] { buildWires(poles.map { $0.map { $0.floatValue } }) }
         }

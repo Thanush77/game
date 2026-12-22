@@ -255,7 +255,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
             float3 r = reflect(-float3(vd), float3(n)); r.z = abs(r.z);
             float az = atan2(r.y, r.x); float el = asin(clamp(r.z, -1.0, 1.0));
             float2 suv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), clamp(u.skyMap.z > 1.5 ? (1.3089969 - el) / 1.5707963 : 0.5 - el / 3.14159265, 0.001, 0.999));
-            half3 sk = skyTex.sample(tex, suv, level(m.kind == 2 ? 1.5 : (m.kind == 5 ? 3.5 : 3.0 - 2.7 * float(puddle)))).rgb; env = pow(sk, half3(2.2h)) * (m.kind == 3 && u.skyMap.z < 2.5 ? half3(1.75h, 1.5h, 1.3h) : half3(1.5h));
+            half3 sk = skyTex.sample(tex, suv, level(m.kind == 2 ? 1.5 : (m.kind == 5 ? 3.5 : 3.0 - 2.7 * float(puddle)))).rgb; if (u.skyMap.z > 2.5 && u.skyMap.z < 3.5) sk = 1.0h - pow(1.0h - saturate(sk), half3(2.2h)); env = pow(sk, half3(2.2h)) * (m.kind == 3 && u.skyMap.z < 2.5 ? half3(1.75h, 1.5h, 1.3h) : half3(1.5h));
             if (m.kind == 3) { half el2 = dot(env, half3(0.3h, 0.59h, 0.11h)); env = mix(half3(el2), env, 0.78h); }
         }
         if (around) {                 // what stands beside the road, seen in the wet: the palms and the hillside as dark shapes against the sky's glow
@@ -283,7 +283,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
             if (u.skyMap.z > 0.5) {
                 float3 rn = normalize(r); float az = atan2(rn.y, rn.x); float el = asin(clamp(rn.z, -1.0, 1.0));
                 float2 suv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), clamp(u.skyMap.z > 1.5 ? (1.3089969 - el) / 1.5707963 : 0.5 - el / 3.14159265, 0.001, 0.999));
-                half3 sk = skyTex.sample(tex, suv, level(2.6 - 2.4 * float(puddle))).rgb;
+                half3 sk = skyTex.sample(tex, suv, level(2.6 - 2.4 * float(puddle))).rgb; if (u.skyMap.z > 2.5 && u.skyMap.z < 3.5) sk = 1.0h - pow(1.0h - saturate(sk), half3(2.2h));
                 ev = mix(pow(sk, half3(2.2h)) * (u.skyMap.z < 2.5 ? half3(1.75h, 1.5h, 1.3h) : half3(1.5h)), ev, struck ? 1.0h : saturate(sc4.a));
             }
             // beads of water on the stones near the eye, each a point of that light (they pass under the car, they do not swim)
@@ -315,10 +315,10 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     if (u.skyMap.z > 0.5 && (fm & 1) == 0) {
         float3 dv = -float3(vd); float az = atan2(dv.y, dv.x);
         float2 huv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), u.skyMap.z > 1.5 ? (1.3089969 - 0.11) / 1.5707963 : 0.5 - 0.035);
-        half3 hz = skyTex.sample(tex, huv, level(5.0)).rgb;
+        half3 hz = skyTex.sample(tex, huv, level(5.0)).rgb; if (u.skyMap.z > 2.5 && u.skyMap.z < 3.5) hz = 1.0h - pow(1.0h - saturate(hz), half3(2.2h));
         // the air between: thicker to the eye toward the low sun, where the damp air glows (palms and hills fade into gold)
         float toSun = saturate(dot(dv, -u.sun.xyz)); toSun = toSun * toSun * toSun;
-        half fa = half(1.0 - exp(-dist * (1.0 + 1.8 * toSun) / (1700.0 * 39.37))) * 0.92h;
+        half fa = half(1.0 - exp(-dist * (1.0 + 1.8 * toSun) / ((u.skyMap.z > 2.5 ? 7000.0 : 1700.0) * 39.37))) * 0.92h;       // (mid-day air is clear: a far hill, not the next bend, takes its colour)
         s = mix(s, hz, fa);
     }
     half f = half(1.0 - exp(-dist * u.fog.w)); s = mix(s, half3(u.fog.rgb), f);

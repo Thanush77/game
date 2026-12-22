@@ -56,7 +56,7 @@ if os.environ.get('AREA') == '1':
         r_.image_settings.file_format = 'JPEG'; r_.image_settings.quality = 92; r_.filepath = os.path.join(AO, 'sky.jpg')
         # exposed for the sky, as a camera pointed at a sunset is: the clouds keep their shapes and colour right up to the sun
         # (at the scene's own exposure the photographed sky washed out to white round the sun)
-        keep_exp = scn.view_settings.exposure; scn.view_settings.exposure = float(os.environ.get('PANO_EXPOSURE', '-1.6' if DAY else '-1.3'))
+        keep_exp = scn.view_settings.exposure; scn.view_settings.exposure = float(os.environ.get('PANO_EXPOSURE', '-0.2' if DAY else '-1.3'))
         bpy.ops.render.render(write_still=True); scn.view_settings.exposure = keep_exp
         # the same far world once more, small and in linear light, the whole sphere: the level's sky light for the light bake
         # (scene_bake.py sky_emitter). A wall facing the sunset is then lit by the sunset, not by one flat sky colour.
@@ -84,7 +84,7 @@ if os.environ.get('AREA') == '1':
         xa = int(((0.5 - (math.degrees(math.atan2(sun_dir.y, sun_dir.x)) - 90.0) / 360.0) % 1.0) * W_)
         print('AREA backdrop sun column: brightest', int(xb), 'from its bearing', xa, flush=True); xb = xa
         _json.dump({'image': 'sky.jpg', 'size': [W_, H_], 'sunPixel': [int(xb), int(H_ - 1 - yb)],     # from the top-left
-                    'sunAzimuthDeg': math.degrees(math.atan2(sun_dir.y, sun_dir.x)), 'sunElevationDeg': math.degrees(math.asin(sun_dir.z)), 'day': bool(DAY),
+                    'sunAzimuthDeg': math.degrees(math.atan2(sun_dir.y, sun_dir.x)), 'sunElevationDeg': math.degrees(math.asin(sun_dir.z)), 'day': bool(DAY), 'exposed': bool(DAY),
                     'eye': [mid[0], mid[1], mid[2] + 1.0], 'band': list(BAND) if BAND else [-90.0, 90.0], 'convention': 'equirect, row 0 = straight up, u decreases as map azimuth (atan2 y, x) grows'},
                    open(os.path.join(AO, 'sky.json'), 'w'), indent=1)
     except Exception:
