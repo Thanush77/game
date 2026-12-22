@@ -178,6 +178,9 @@ final class DriveRenderer {
         // the sunset's own glow, warmer and brighter round the sun low on the horizon (the backdrop's sun is at azimuth skyMap.y)
         float da = atan2(sin(az - u.skyMap.y), cos(az - u.skyMap.y)); float glow = exp(-da * da * 2.2) * exp(-max(el, 0.0) * 3.5);
         c = saturate(c * (1.0 + glow * float3(0.42, 0.14, -0.18)) + glow * float3(0.05, 0.02, 0.0));
+        float up = smoothstep(0.08, 0.7, el) * (1.0 - glow * 0.6);                       // higher up: cooler, blue-grey
+        c = mix(c, c * float3(0.8, 0.9, 1.12), up);
+        c = saturate(mix(c, c * c * (3.0 - 2.0 * c), 0.2));
         return half4(half3(c), 1.0h);
     }
     // birds: gulls wheeling over the coast, crows on the verge (DriveBirds); 42 corners each, shaped and flapped here
@@ -240,6 +243,29 @@ final class DriveRenderer {
     fragment half4 glow_frag(GV in [[stage_in]]) {
         float r2 = dot(in.q, in.q); float a = exp(-r2 * 6.0) * 0.55 + exp(-r2 * 45.0) * 1.1;
         return half4(half3(in.colour * a), 0.0h);
+    }
+    // water thrown up by the rear tyres on the wet road: soft puffs that leave the tyre, rise, spread and fade
+    struct PU { float4x4 vp; float4x4 model; float4 params; float4 sunIrr; float4 sky; float4 wheels[2]; };   // params: time, speed m/s, wetness, exposure
+    struct PV { float4 position [[position]]; float2 q; float a; float3 col; };
+    vertex PV spray_vert(uint vid [[vertex_id]], uint iid [[instance_id]], constant PU &u [[buffer(1)]]) {
+        const float2 corners[6] = { float2(-1, -1), float2(1, -1), float2(1, 1), float2(-1, -1), float2(1, 1), float2(-1, 1) };
+        uint side = iid & 1u; float seed = float(iid) * 0.6180339;
+        float age = fract(u.params.x * 2.4 + fract(seed * 7.13)); float sp = u.params.y;
+        float3 w = u.wheels[side].xyz; float sideSign = side == 0 ? 1.0 : -1.0;
+        float3 p = float3(w.x - w.z * 0.9 - age * (0.6 + sp * 0.07), w.y + sideSign * (0.1 + 0.5 * age) + (fract(seed * 3.7) - 0.5) * 0.5 * age,
+                          0.08 + age * (0.3 + 0.35 * fract(seed * 5.1)) - age * age * 0.2);
+        float size = (0.1 + age * (0.45 + sp * 0.02)) * 39.37;
+        float3 c = (u.model * float4(p, 1.0)).xyz;
+        float3 right = normalize(float3(u.vp[0][0], u.vp[1][0], u.vp[2][0])), up = normalize(float3(u.vp[0][1], u.vp[1][1], u.vp[2][1]));
+        float2 k = corners[vid];
+        PV o; o.position = u.vp * float4(c + (right * k.x + up * k.y) * size, 1.0); o.q = k;
+        o.a = (1.0 - age) * (1.0 - age) * saturate((sp - 6.0) / 14.0) * u.params.z * 0.33;
+        o.col = tone((u.sky.rgb * 1.2 + u.sunIrr.rgb * 0.18) * u.params.w);
+        return o;
+    }
+    fragment half4 spray_frag(PV in [[stage_in]]) {
+        float r2 = dot(in.q, in.q); float a = in.a * exp(-r2 * 3.0) * step(r2, 1.0);
+        return half4(half3(in.col), half(a));
     }
     struct ShU { float4x4 vp; float4 centre; float4 size; };
     struct ShV { float4 position [[position]]; float2 q; };
@@ -396,6 +422,18 @@ final class DriveRenderer {
         enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 42, instanceCount: list.count)
     }
 
+    struct PU { var vp: simd_float4x4; var model: simd_float4x4; var params: SIMD4<Float>; var sunIrr: SIMD4<Float>; var sky: SIMD4<Float>; var w0: SIMD4<Float>; var w1: SIMD4<Float> }
+    /// Spray from the rear tyres on the wet road (time, speed m/s, wetness 0-1, exposure).
+    func encodeSpray(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, model: simd_float4x4, speed: Float, wetness: Float, sunIrradiance: SIMD3<Float>, sky: SIMD3<Float>, exposure: Float, format: MTLPixelFormat) {
+        guard hasCar, speed > 6, wetness > 0.05, let p = try? pipe("spray", format, alpha: true) else { return }
+        let r = wheelRadius, a = wheelCentres[2], b = wheelCentres[3]
+        var u = PU(vp: vp, model: model, params: SIMD4(Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 1000)), speed, wetness, exposure),
+                   sunIrr: SIMD4(sunIrradiance, 0), sky: SIMD4(sky, 0), w0: SIMD4(a.x, a.y, r, 0), w1: SIMD4(b.x, b.y, r, 0))
+        enc.setRenderPipelineState(p); enc.setDepthStencilState(depthTest); enc.setCullMode(.none)
+        enc.setVertexBytes(&u, length: MemoryLayout<PU>.stride, index: 1)
+        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: 96)
+    }
+
     /// The lamps' halos (after the car; they add light, so their order does not matter).
     func encodeGlows(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, model: simd_float4x4, eye: SIMD3<Float>, format: MTLPixelFormat) {
         guard hasCar, !glows.isEmpty, let p = try? pipe("glow", format, additive: true) else { return }
@@ -468,8 +506,9 @@ final class DriveMode {
     private var arrow: Float = 0                                  // the arrows' steering, eased in like a wheel turned by hand
     /// Self-driving test: what each part of the picture costs the GPU (a different part left out every 8 s; probeSummary holds the means).
     weak var probing: SurfaceWorld?
-    private(set) var probe = 0; var probeSums: [Int: (ms: Double, n: Int)] = [:]
-    static let probeNames = ["everything", "no plants", "no car", "plants within 120 m", "no backdrop", "no plants beyond 60 m", "no bloom", "no birds or lamp halos"]
+    private(set) var probe = -1; var probeSums: [Int: (ms: Double, n: Int)] = [:]; private var baseSmall: Float?
+    /// From 60 s of a self-driving test, each part left out in turn for 1.5 s, round and round (heat drifts out of the comparison).
+    static let probeNames = ["everything", "no haze", "no camera pass", "no small plants", "no relief or puddles", "no car mirror", "no car", "no leaves at all"]
     var lookYaw: Float = 0, lookPitch: Float = 0, lookIdle: Float = 10, looking = false
     private(set) var routeIndex = 0
     private var bodyPitch: Float = 0, bodyPitchV: Float = 0, bodyRoll: Float = 0, bodyRollV: Float = 0, heave: Float = 0, heaveV: Float = 0, lastGround: Float = 0
@@ -508,8 +547,12 @@ final class DriveMode {
         let arrowWant: Float = (leftHeld ? 1 : 0) - (rightHeld ? 1 : 0)
         arrow += max(-dt * 3.2, min(dt * 3.2, arrowWant - arrow))      // full lock in about a third of a second, back to straight as fast
         var steer = max(-1, min(1, steerIn + arrow)), th: Float = gas ? 1 : 0, br: Float = brakePedal ? 1 : 0
-        if auto { let t = CACurrentMediaTime() - lapStart; probe = t < 60 ? 0 : (Int((t - 60) / 7) % DriveMode.probeNames.count)     // after the screenshots (5 to 50 s)
-            if let s = probing { s.skipFoliage = probe == 1; s.foliageReach = probe == 3 ? 120 * inchesPerMetre : probe == 5 ? 60 * inchesPerMetre : .infinity } }
+        if auto { let t = CACurrentMediaTime() - lapStart; probe = t < 60 || waiting ? -1 : (Int((t - 60) / 1.5) % DriveMode.probeNames.count)     // after the screenshots (5 to 50 s)
+            if let s = probing {
+                if baseSmall == nil { baseSmall = s.smallPlantReach }
+                s.skipFoliage = probe == 7; s.featureMask = (probe == 1 ? 1 : 0) | (probe == 4 ? 2 : 0); s.smallPlantReach = probe == 3 ? -1 : (baseSmall ?? .infinity)
+            }
+            renderer.roadMirror = probe == 5 ? 0 : 0.14 }
         if waiting { lapStart = CACurrentMediaTime() }
         if shotCount < shotTimes.count, !wantShot, !waiting, CACurrentMediaTime() - lapStart > shotTimes[shotCount] { wantShot = true }
         if let p = pad {
@@ -590,6 +633,10 @@ final class DriveMode {
         var eye = camPos; eye.x += shake * jx; eye.z += shake * jz
         let d = simd_normalize(camLook - eye)
         camera.eye = eye * inchesPerMetre; camera.yaw = atan2(d.y, d.x); camera.pitchUp = asin(max(-1, min(1, d.z))); camera.roll = max(-0.03, min(0.03, car.ay * 0.0035))
+        // a camera on a car shakes a little: faster, more; and the road's bumps come through
+        let tt = Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 1000)), sf = min(1, sp / 30)
+        camera.pitchUp += (sin(tt * 31.0) * sin(tt * 17.3) * 0.0022 + sin(tt * 53.0) * 0.0007) * sf + max(-0.004, min(0.004, heaveV * 0.01))
+        camera.roll += sin(tt * 27.1) * sin(tt * 11.7) * 0.0016 * sf
         kick += ((th) * min(1, sp / 15) - kick) * (1 - exp(-dt * 2))
         fov = 50 + sp * 0.11 + kick * 3
     }

@@ -68,8 +68,8 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     if (MASKED_PASS && !A2C) a.rgb *= half(saturate((float(a.a) - 0.45) * 2.5));
     float3 v = u.eyeTime.xyz - in.world; float dist = length(v); half3 vd = half3(v / max(dist, 0.001));
     half3 n = half3(normalize(in.nrm)); if (dot(n, vd) < 0.0h) n = -n;
-    half3 n0 = n; half puddle = 0.0h;
-    if (m.kind >= 3) {                     // (uniform per draw, so the derivatives below stay defined)
+    half3 n0 = n; half puddle = 0.0h; int fm = int(u.tintAdd.w + 0.5);
+    if (m.kind >= 3 && (fm & 2) == 0) {                     // (uniform per draw, so the derivatives below stay defined)
         // ground and road relief from their own pictures (SALTLINE): the light stones and dark cracks of the baked colour are
         // read as height, and the surface-gradient bump (Mikkelsen 2010) tilts the normal by it; no extra texture, a few
         // instructions, fading out by 60 m where a pixel covers more than a stone
@@ -79,7 +79,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         float3 g = sign(det) * (dfdx(h) * r1 + dfdy(h) * r2);
         n = half3(normalize(abs(det) * nn - g));
     }
-    if (m.kind == 3) {                     // standing water in the road's dips: flat and black, a sharp mirror
+    if (m.kind == 3 && (fm & 2) == 0) {    // standing water in the road's dips: flat and black, a sharp mirror
         float2 pp = in.world.xy / 39.37;
         float nz = s_noise(pp * 0.42) * 0.62 + s_noise(pp * 1.9 + 13.1) * 0.38;
         puddle = half(smoothstep(0.5, 0.64, nz)); n = normalize(mix(n, n0, puddle));
@@ -104,6 +104,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     half open = saturate(sunA * 1.4h + 0.15h);                          // rain only wets what the sky can reach
     half wet = (u.skyMap.w > 0.5 ? 0.0h : half(u.weather.x)) * smoothstep(0.55h, 0.9h, n.z) * open;   // skyMap.w: only roads get wet (SALTLINE)
     half roadWet = m.kind == 3 ? half(u.weather.x) * open : 0.0h;     // a wet road: darker, and a mirror for the sky (SALTLINE)
+    if (m.kind == 1) { half la = dot(a.rgb, half3(0.3h, 0.59h, 0.11h)); a.rgb = max(mix(half3(la), a.rgb, 1.35h), half3(0.0h)) * 0.88h; }   // leaves: their own green, not silver
     half3 alb = a.rgb * (1.0h - 0.45h * wet) * (1.0h - 0.3h * roadWet) * (1.0h - 0.4h * puddle * roadWet);
     half3 c = alb * 0.31831h * (ind * half3(u.skyMul.rgb) + half3(u.sunIrr.rgb) * cosl * sunA);
     if (m.glow != 0) c += a.rgb * half(u.skyMul.w) * 0.9h;            // windows and lamps at night
@@ -112,7 +113,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         half back = half(pow(saturate(dot(-float3(vd), -float3(u.sun.xyz))), 5.0));
         // looking toward the sun we see the shaded side of the leaves (a card's light is baked for its lit side): dark silhouettes
         half toward = half(pow(saturate(dot(-float3(vd), -float3(u.sun.xyz)) * 1.15), 2.0));
-        c *= 1.0h - 0.7h * toward;
+        c *= 1.0h - 0.45h * toward;
         c += alb * alb * half3(u.sunIrr.rgb) * sunA * back * 0.22h;
         float2 cell = floor(in.world.xy / (39.37 * 3.0)); half vary = half(s_hash(cell) - 0.5);
         c *= half3(1.0h + 0.16h * vary, 1.0h + 0.06h * vary, 1.0h - 0.1h * vary);
@@ -123,18 +124,24 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         c += half3(u.sunIrr.rgb) * sunA * cosl * shine * pow(nh, m.kind == 3 ? 90.0h : 40.0h) * 6.0h;
         if (m.kind == 3) c += half3(u.sunIrr.rgb) * sunA * roadWet * (pow(nh, 600.0h) * (4.0h + 30.0h * puddle) + pow(nh, 40.0h) * 0.25h);   // the sun's streak on the wet road
     }
-    half mirror = m.kind == 2 ? 1.0h : max(wet, roadWet);              // water and wet ground reflect the sky
+    if (m.kind == 5) c *= 0.35h;                                         // steel: little diffuse light, mostly reflection (below)
+    half mirror = m.kind == 2 || m.kind == 5 ? 1.0h : max(wet, roadWet);    // water, steel and wet ground reflect the sky
     if (mirror > 0.0h) {
         half fres = 0.04h + 0.96h * pow(1.0h - saturate(dot(n, vd)), 5.0h);
         if (m.kind == 3) fres = mix(fres * 0.75h, min(fres * 1.6h + 0.03h, 1.0h), puddle);
+        if (m.kind == 5) fres = 0.45h + 0.55h * pow(1.0h - saturate(dot(n, vd)), 5.0h);           // zinc: a metal's reflectance
         half3 env = half3(u.skyColour.rgb);
         if (u.skyMap.z > 0.5) {                                         // the backdrop itself, seen in the mirror direction
             float3 r = reflect(-float3(vd), float3(n)); r.z = abs(r.z);
             float az = atan2(r.y, r.x); float el = asin(clamp(r.z, -1.0, 1.0));
             float2 suv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), clamp(0.5 - el / 3.14159265, 0.001, 0.999));
-            half3 sk = skyTex.sample(tex, suv, level(m.kind == 2 ? 1.5 : 1.2 - float(puddle))).rgb; env = pow(sk, half3(2.2h)) * (m.kind == 3 ? 1.9h : 1.5h);
+            half3 sk = skyTex.sample(tex, suv, level(m.kind == 2 ? 1.5 : (m.kind == 5 ? 3.5 : 1.2 - float(puddle)))).rgb; env = pow(sk, half3(2.2h)) * (m.kind == 3 ? 1.9h : 1.5h);
         }
-        c += mirror * fres * env * half3(u.skyMul.rgb) * (m.kind == 2 ? 1.0h : open);
+        c += mirror * fres * env * half3(u.skyMul.rgb) * (m.kind == 2 || m.kind == 5 ? 1.0h : open) * (m.kind == 5 ? half3(0.9h, 0.93h, 0.97h) : half3(1.0h));
+        if (m.kind == 5) {                                               // the low sun running along the rail
+            half nh = saturate(dot(n, normalize(vd - half3(u.sun.xyz))));
+            c += half3(u.sunIrr.rgb) * sunA * pow(nh, 60.0h) * 2.5h;
+        }
         if (m.kind == 2) {                                               // the sun's glitter on the water
             half nh = saturate(dot(n, normalize(vd - half3(u.sun.xyz))));
             c += half3(u.sunIrr.rgb) * sunA * (pow(nh, 500.0h) * 30.0h + pow(nh, 70.0h) * 0.8h);
@@ -142,7 +149,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     }
     c += a.rgb * half(u.weather.y) * 0.12h;                             // lightning
     half3 s = tone(c * half(u.sun.w));
-    if (u.skyMap.z > 0.5) {
+    if (u.skyMap.z > 0.5 && (fm & 1) == 0) {
         float3 dv = -float3(vd); float az = atan2(dv.y, dv.x);
         float2 huv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), 0.5 - 0.035);
         half3 hz = skyTex.sample(tex, huv, level(5.0)).rgb;
@@ -202,6 +209,8 @@ final class SurfaceWorld {
     var skipFoliage = false; var foliageReach: Float = .infinity
     /// How far grass, ferns and low shrubs are drawn (inches); .infinity: everywhere.
     var smallPlantReach: Float = .infinity
+    /// Parts of the shading left out (self-driving test): 1 haze, 2 relief and puddles.
+    var featureMask = 0
     /// How far the roadside stones and pebbles are drawn (inches).
     var stoneReach: Float = .infinity
     private(set) var lastTiles = 0, lastTriangles = 0, framesMissingTiles = 0, tileLoadErrors = 0
@@ -215,7 +224,8 @@ final class SurfaceWorld {
         for m in ms {
             let k = (m["kind"] as? String) ?? "plain"; let nm = (m["name"] as? String) ?? ""; let road = nm.hasPrefix("road_")
             // 3: a road surface that rain can soak; 4: the ground (both get relief and sun glints) (SALTLINE)
-            let kind: Int32 = k == "foliage" ? 1 : (k == "water" ? 2 : (road ? 3 : (nm.hasPrefix("ground_") ? 4 : 0)))
+            let steel = nm.contains("steel") || nm.hasSuffix("post")             // 5: galvanised steel (guardrails and their posts)
+            let kind: Int32 = k == "foliage" ? 1 : (k == "water" ? 2 : (road ? 3 : (nm.hasPrefix("ground_") ? 4 : (steel ? 5 : 0))))
             // small plants (grass, ferns, low shrubs): a few pixels each beyond a short distance, so not drawn there (SALTLINE)
             let small = kind == 1 && ["grass", "fern", "shrub_03", "shrub_04", "rooibos"].contains { nm.contains($0) }
             let stones = nm.contains("rock_07")            // the roadside stones and pebbles (one scanned stone, many sizes)
@@ -458,7 +468,7 @@ final class SurfaceWorld {
         let sunCodeFlag: Float = sunDistance ? 1 : 0
         var u = SurfaceUniforms(vp: vp, eyeTime: SIMD4(eye, live ? atmo.3.w : (skyTexture != nil ? Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 900)) : 0)), sun: SIMD4(sunTravels, exposure), sunIrr: SIMD4(sunIrradiance * sunMul, live ? atmo.0.w : 0.35),
                                 skyMul: SIMD4(skyMul, live ? atmo.1.w : 0), fog: SIMD4(fogColour, live ? atmo.2.w : 0), weather: SIMD4(live ? atmo.4.x : wetness, live ? atmo.4.y : 0, sunCodeFlag, probeFlat),
-                                skyColour: SIMD4(skyRadiance, 0), tintMul: tintMul, tintAdd: tintAdd, skyMap: skyTexture != nil ? skyMap : .zero)
+                                skyColour: SIMD4(skyRadiance, 0), tintMul: tintMul, tintAdd: SIMD4(tintAdd.x, tintAdd.y, tintAdd.z, Float(featureMask)), skyMap: skyTexture != nil ? skyMap : .zero)
         lock.lock(); let inReach = tiles.values.filter { distance($0.info, eye) < reach }; let tex = textures; lock.unlock()
         let ready = inReach.filter { visible($0.info, vp) }
         let wanted = infos.filter { distance($0, eye) < reach * 0.5 }.count; if inReach.filter({ distance($0.info, eye) < reach * 0.5 }).count < wanted { framesMissingTiles += 1 }
@@ -762,6 +772,8 @@ final class Upscaler {
     private var failed = false
     /// SALTLINE: bloom, vignette and grain in the copy to the screen (off for everything else).
     var post = false
+    /// 0 to 1: motion blur at the picture's edges (speed).
+    var blur: Float = 0
     private var bloom: [MTLTexture] = []; private var postPipes: [String: MTLRenderPipelineState] = [:]; private var frameNo: Float = 0
     static let copySource = """
     #include <metal_stdlib>
@@ -786,6 +798,9 @@ final class Upscaler {
     fragment float4 p_frag(CV in [[stage_in]], texture2d<float> t [[texture(0)]], texture2d<float> b1 [[texture(1)]], texture2d<float> b2 [[texture(2)]], constant float4 &k [[buffer(0)]]) {
         constexpr sampler s(filter::linear, address::clamp_to_edge);
         float3 c = t.sample(s, in.uv).rgb;
+        // speed: the edges of the picture streak toward the point the car is heading for (the middle stays sharp)
+        float2 dir = in.uv - float2(0.5, 0.47); float amt = k.y * smoothstep(0.18, 0.62, length(dir)) * 0.03;
+        if (amt > 0.0006) { float3 acc = c; for (int i = 1; i <= 4; i++) acc += t.sample(s, in.uv - dir * amt * float(i)).rgb; c = acc * 0.2; }
         float3 g = b1.sample(s, in.uv).rgb * 0.5 + b2.sample(s, in.uv).rgb * 0.65;
         c = 1.0 - (1.0 - c) * (1.0 - saturate(g * 0.85));                        // screen blend: the glow never clips
         // a film-like grade: a gentle S-curve, warm highlights and cool shadows (golden hour), a touch more colour
@@ -879,7 +894,7 @@ final class Upscaler {
         pass(bloom[3], blur, bloom[2], SIMD4(1 / Float(w2), 0, 0, 0)); pass(bloom[2], blur, bloom[3], SIMD4(0, 1 / Float(h2), 0, 0))
         let pd = MTLRenderPassDescriptor(); pd.colorAttachments[0].texture = drawable; pd.colorAttachments[0].loadAction = .dontCare; pd.colorAttachments[0].storeAction = .store
         guard let e = cb.makeRenderCommandEncoder(descriptor: pd) else { return false }
-        frameNo = (frameNo + 1).truncatingRemainder(dividingBy: 997); var k = SIMD4<Float>(frameNo * 7.31, 0, 0, 0)
+        frameNo = (frameNo + 1).truncatingRemainder(dividingBy: 997); var k = SIMD4<Float>(frameNo * 7.31, blur, 0, 0)
         e.setRenderPipelineState(fin); e.setFragmentTexture(upscaled, index: 0); e.setFragmentTexture(bloom[0], index: 1); e.setFragmentTexture(bloom[2], index: 2)
         e.setFragmentBytes(&k, length: 16, index: 0); e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); e.endEncoding()
         return true

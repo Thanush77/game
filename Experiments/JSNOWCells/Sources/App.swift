@@ -213,7 +213,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     private var steps: [BenchStep] = []; private var stats: RunStats?; private var stepEnd = 0.0; private var pathStart = 0.0; private var following = false
     private var enginePipeline: MTLRenderPipelineState?; private var engineTexture: MTLTexture?
     private var host: RulesHost?; private(set) var gameMode = false; var fire = false; var jump = false; private var lookDelta = SIMD2<Float>(0, 0)
-    private var driveWaitingSince: Double = 0
+    private var driveWaitingSince: Double = 0; private var probeGpu: [Int: (Double, Int)] = [:]
     private var info: [String: Any] = [:]; private var runs: [[String: Any]] = []; private var heartbeat: Timer?; private var hudMark = CACurrentMediaTime(); private var stage = "launch"; private var lastSize = (0, 0); private var playScale: CGFloat = 1
     private var proving: ProvingGround?; private var actors: ActorRenderer?; private var skins: SkinRenderer?
     // the Witcher-profile open world (-ow)
@@ -1138,12 +1138,13 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             let model = d.model, chassis = d.chassis, steer = d.car.steer, spin = d.car.spin, eye = camera.eye, ground = d.groundPoint, yaw = d.car.yaw, dr = d.renderer
             let reach = sf.light(at: ground + SIMD3(0, 0, 40))?.x ?? 1
             let sunT = sf.sunTravels, sunI = sf.sunIrradiance, skyR = sf.skyRadiance, ex = sf.exposure
-            let showCar = d.probe != 2, showSky = d.probe != 4, showLife = d.probe != 7, birds = d.birds.instances
+            let showCar = d.probe != 6, showSky = true, showLife = true, birds = d.birds.instances, spd = abs(d.car.u), wetRoad = sf.wetness
             renderer.overlay = { enc, vp, format in
                 if showSky { dr.encodeSky(enc, vp: vp, eye: eye, format: format) }
                 if showLife { dr.encodeBirds(enc, vp: vp, eye: eye, birds: birds, sunTravels: sunT, sunIrradiance: sunI, sky: skyR, exposure: ex, format: format) }
                 if showCar { dr.encodeCar(enc, vp: vp, model: model, chassis: chassis, steer: steer, spin: spin, eye: eye, ground: ground, yaw: yaw, sunTravels: sunT, sunIrradiance: sunI, sunReach: reach, sky: skyR, exposure: ex, fog: SIMD4(0, 0, 0, 0), format: format)
-                    if showLife { dr.encodeGlows(enc, vp: vp, model: model, eye: eye, format: format) } }
+                    if showLife { dr.encodeGlows(enc, vp: vp, model: model, eye: eye, format: format) }
+                    dr.encodeSpray(enc, vp: vp, model: chassis, speed: spd, wetness: wetRoad, sunIrradiance: sunI, sky: skyR, exposure: ex, format: format) }
             }
             let kmh = d.car.speedKmh.isFinite ? Int(d.car.speedKmh.rounded()) : -1
             if kmh != lastSpeedShown, frame % 4 == 0 { lastSpeedShown = kmh; let g = d.car.gear; let gs: String = g < 0 ? "R" : (g == 0 ? "N" : String(g)); speedText = "\(kmh) km/h   \(gs)" }
@@ -1227,7 +1228,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             catch { if frame % 600 == 1 { fail("drawing: \(error)") } }
         }
         enc.endEncoding()
-        if fxPass != nil { upscaler?.post = drive != nil && drive?.probe != 6 && !LaunchArgs.all.contains("-no-post"); upscaler?.finish(cb, into: drawable.texture) }
+        if fxPass != nil { upscaler?.post = drive != nil && drive?.probe != 2 && !LaunchArgs.all.contains("-no-post"); upscaler?.blur = min(1, max(0, (abs(drive?.car.u ?? 0) - 12) / 30)); upscaler?.finish(cb, into: drawable.texture) }
         if let d = drive, d.wantShot, !drawable.texture.isFramebufferOnly { d.wantShot = false; keepShot(cb, drawable.texture, name: "drive-shot-\(d.shotCount).png"); d.shotCount += 1 }
         let c0 = CACurrentMediaTime(); mainTimes.encode = max(mainTimes.encode, (c0 - e0) * 1000)
         let run = stats ?? inspectionStats; let used = renderer.lastCellsUsed
@@ -1245,8 +1246,10 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             }
         }
         #endif
+        let probeNow = (drive?.auto ?? false) ? (drive?.probe ?? -1) : -1          // which part was left out in this frame (self-driving test)
         cb.addCompletedHandler { [weak self] c in
             let t = c.gpuEndTime - c.gpuStartTime
+            if probeNow >= 0, t > 0, t < 0.1, let g = self { g.liveLock.lock(); let q = g.probeGpu[probeNow] ?? (0, 0); g.probeGpu[probeNow] = (q.0 + t * 1000, q.1 + 1); g.liveLock.unlock() }
             if let r = run { r.lock.lock(); r.gpu.append(t); r.lock.unlock() }
             if let g = self { g.liveLock.lock(); g.live.append(t); if g.live.count > 240 { g.live.removeFirst(120) }; g.gpuTotal += t; g.gpuFrames += 1; g.liveLock.unlock() }
         }
@@ -1271,7 +1274,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             } else if let d = drive {
                 let sf = renderer.surface
                 line += String(format: "\ntiles %lld   triangles %lld   car %lld triangles   speed %.0f km/h", Int64(sf?.lastTiles ?? 0), Int64(sf?.lastTriangles ?? 0), Int64(d.renderer.carTriangles), d.car.speedKmh)
-                if d.auto, ms.isFinite, ms > 0 { let p = d.probeSums[d.probe] ?? (0, 0); d.probeSums[d.probe] = (p.ms + ms, p.n + 1) }
+                if d.auto { liveLock.lock(); for (k, v) in probeGpu { d.probeSums[k] = (v.0, v.1) }; liveLock.unlock() }
                 if now - lastDriveStatus > 2 {
                     lastDriveStatus = now
                     var probes: [String: Double] = [:]
