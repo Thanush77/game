@@ -6,9 +6,11 @@ env = N.new('ShaderNodeTexEnvironment'); env.image = bpy.data.images.load(os.pat
 # find the sun in the photo and turn the photo so its sun sits where the game's sun is
 import numpy as _np
 W, H = env.image.size; _a = _np.empty(W * H * 4, _np.float32); env.image.pixels.foreach_get(_a); _a = _a.reshape(H, W, 4)
-_l = _a[..., 0] + _a[..., 1] + _a[..., 2]; _l[: H // 2 - 2] = 0          # (row 0 is the bottom: the upper half only)
-# the sun is the brightest patch, not the brightest single pixel (a bright cloud edge can beat one pixel of a sun behind haze)
-_k = max(1, W // 512); _s = _l[: H // _k * _k, : W // _k * _k].reshape(H // _k, _k, W // _k, _k).sum((1, 3))
+_l = _a[..., 0] + _a[..., 1] + _a[..., 2]
+# the sun is low in this picture (a sunset sky) and may stand behind a cloud: the brightest small patch within a few degrees
+# of the horizon is where it is; higher up, a sunlit cloud top can be brighter than a hidden sun (row 0 is the bottom)
+_r0 = int((0.5 + 0.5 / 180.0) * H); _r1 = int((0.5 + 13.0 / 180.0) * H); _l[:_r0] = 0; _l[_r1:] = 0
+_k = max(1, W // 2048); _s = _l[: H // _k * _k, : W // _k * _k].reshape(H // _k, _k, W // _k, _k).sum((1, 3))
 bv, bu = _np.unravel_index(int(_np.argmax(_s)), _s.shape); bu = int(bu * _k + _k // 2); bv = int(bv * _k + _k // 2); best = float(_s.max())
 print('SKY sun found at column', bu, 'of', W, 'elevation', round((bv / H - 0.5) * 180, 2), 'deg', flush=True)
 del _a, _l, _s

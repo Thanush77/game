@@ -40,7 +40,9 @@ for j in range(nR + 1):
         zi = 0.0
         for ix, iy, ih, iw in isl:
             q = ((x - ix) ** 2 + (y - iy) ** 2) / (iw * iw)
-            if q < 6.0: zi = max(zi, ih * math.exp(-q * 1.6) * (0.75 + 0.5 * ridge))
+            if q < 7.0:      # a rocky islet: an uneven outline, a broken crest, steep sides
+                rough = _mn.fractal(Vector((x * 0.006, y * 0.006, ih)), 0.7, 2.1, 5, noise_basis='PERLIN_ORIGINAL')
+                zi = max(zi, ih * max(0.0, math.exp(-q * (1.5 + 0.9 * rough)) * (0.6 + 0.8 * ridge) + 0.22 * rough - 0.06))
         row.append((x, y, z, zi))
     raw.append(row)
 vals = sorted(v[2] for row in raw for v in row if v[2] > 0.001)
@@ -85,7 +87,10 @@ try:
     up_ = MN.new('ShaderNodeMath'); up_.operation = 'MULTIPLY'; up_.inputs[1].default_value = 0.05; ML.new(fl_.outputs['Value'], up_.inputs[0])       # 3 degrees up
     hd_ = MN.new('ShaderNodeCombineXYZ'); ML.new(vs_.outputs['X'], hd_.inputs['X']); ML.new(vs_.outputs['Y'], hd_.inputs['Y']); ML.new(up_.outputs[0], hd_.inputs['Z'])
     hmp = MN.new('ShaderNodeMapping'); hmp.inputs['Rotation'].default_value = tuple(mp.inputs['Rotation'].default_value); ML.new(hd_.outputs[0], hmp.inputs['Vector'])
-    henv = MN.new('ShaderNodeTexEnvironment'); henv.image = env.image; ML.new(hmp.outputs['Vector'], henv.inputs['Vector'])
+    # (a small, soft copy of the sky: the air's colour changes slowly round the horizon; the full picture's rays and cloud edges
+    #  would draw themselves on the hills as upright streaks)
+    soft = env.image.copy(); soft.name = 'sky_soft'; soft.scale(192, 96)
+    henv = MN.new('ShaderNodeTexEnvironment'); henv.image = soft; ML.new(hmp.outputs['Vector'], henv.inputs['Vector'])
     hcl = MN.new('ShaderNodeMix'); hcl.data_type = 'RGBA'; hcl.blend_type = 'DARKEN'; hcl.inputs[0].default_value = 1.0; ML.new(henv.outputs['Color'], hcl.inputs[6]); hcl.inputs[7].default_value = (1.6, 1.6, 1.6, 1)
     dd = MN.new('ShaderNodeVectorMath'); dd.operation = 'LENGTH'; ML.new(vv.outputs['Vector'], dd.inputs[0])
     lowz = MN.new('ShaderNodeMath'); lowz.operation = 'MULTIPLY'; lowz.inputs[1].default_value = -1.0 / 220.0; ML.new(vs_.outputs['Z'], lowz.inputs[0])

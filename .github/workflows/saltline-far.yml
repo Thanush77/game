@@ -31,7 +31,7 @@ jobs:
       - name: Render the far world
         run: |
           read S0 S1 REST < Experiments/SaltlineBake/FAR || true
-          for kv in $REST; do export "$kv"; done
+          for kv in $REST; do case "$kv" in *=*) export "$kv";; esac; done
           node Experiments/SaltlineBake/export_section.mjs ${S0:-5400} ${S1:-6400} ~/section > /dev/null
           mkdir -p ~/out
           ~/blender/blender -b --python Experiments/SaltlineBake/far_preview.py -- ~/section ~/assets ~/out 2>&1 | grep -E 'FAR|SKY|Error|Traceback|line |Exception' | tail -n 60 | tee ~/out/far.txt
