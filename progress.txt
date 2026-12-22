@@ -1,8 +1,4 @@
-20:48:35
-AREA calathea_orbifolia_01_v2 moved back from the road 27
-AREA cards calathea_orbifolia_01_v2 365 x3 size 0.52 0.28
-AREA calathea_orbifolia_01_v3 moved back from the road 20
-AREA cards calathea_orbifolia_01_v3 365 x3 size 0.25 0.13
+20:52:37
 AREA calathea_orbifolia_01_v4 moved back from the road 25
 AREA cards calathea_orbifolia_01_v4 365 x3 size 0.32 0.15
 AREA cards island_tree_01 848 x3 size 6.55 5.03
@@ -29,9 +25,13 @@ AREA pachira_aquatica_01_v2 moved back from the road 3
 AREA cards pachira_aquatica_01_v2 136 x3 size 1.29 1.15
 AREA pachira_aquatica_01_v3 moved back from the road 3
 AREA cards pachira_aquatica_01_v3 136 x3 size 1.39 1.9
+AREA cards island_tree_02_lod 41 x3 size 5.63 3.41
+AREA cards island_tree_03_lod 22 x3 size 4.01 2.62
+AREA boulder_01 moved back from the road 1
+AREA cards boulder_01 90 x3 size 2.22 1.0
 ---
-Fra:1 Mem:4021.31M (Peak 5173.24M) | Time:00:03.21 | Mem:1033.47M, Peak:1673.41M | Scene, ViewLayer | Updating Baking
-Fra:1 Mem:4021.31M (Peak 5173.24M) | Time:00:03.21 | Mem:1033.47M, Peak:1673.41M | Scene, ViewLayer | Updating Device | Writing constant memory
-Fra:1 Mem:4021.31M (Peak 5173.24M) | Time:00:03.21 | Mem:1033.47M, Peak:1673.41M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
-Fra:1 Mem:4021.31M (Peak 5173.24M) | Time:00:03.21 | Mem:1033.47M, Peak:1673.41M | Scene, ViewLayer | Sample 0/16
-Fra:1 Mem:4105.52M (Peak 5173.24M) | Time:00:03.92 | Remaining:00:10.59 | Mem:1117.67M, Peak:1673.41M | Scene, ViewLayer | Sample 1/16
+Fra:1 Mem:4594.65M (Peak 5746.58M) | Time:00:04.54 | Mem:1349.71M, Peak:1989.64M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:4594.65M (Peak 5746.58M) | Time:00:04.54 | Mem:1349.71M, Peak:1989.64M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:4594.65M (Peak 5746.58M) | Time:00:04.54 | Mem:1349.71M, Peak:1989.64M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:4594.65M (Peak 5746.58M) | Time:00:04.54 | Mem:1349.71M, Peak:1989.64M | Scene, ViewLayer | Sample 0/16
+Fra:1 Mem:4661.19M (Peak 5746.58M) | Time:00:05.10 | Remaining:00:08.40 | Mem:1416.23M, Peak:1989.64M | Scene, ViewLayer | Sample 1/16
