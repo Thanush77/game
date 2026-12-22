@@ -65,7 +65,11 @@ echo "checking the Metal shaders (built on the phone at run time, so Xcode does 
 python3 $HERE/metal_check.py $HERE/Sources > $OUT/metal.log 2>&1 || { grep -v ": ok" $OUT/metal.log | head -60; echo "A METAL SHADER DOES NOT COMPILE; nothing was installed"; exit 3 }
 echo "building"
 PROFILE=$(grep -l "$BUNDLE" ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/*.mobileprovision | head -1)
-xcodebuild -project JSNOWCells.xcodeproj -scheme JSNOWCells -configuration Release -destination 'generic/platform=iOS' -derivedDataPath $DD \
+# A quick build (Reports/local/saltline-lane/FASTBUILD present): the Swift is not optimised, so it compiles in a fraction of the
+# time (the optimised build of the one large source file had grown to 13 minutes). For checking that the code compiles and for
+# looking at the picture; frame rates measured with it mean nothing.
+QUICK=(); [[ -f $ROOT/Reports/local/saltline-lane/FASTBUILD ]] && { QUICK=(SWIFT_OPTIMIZATION_LEVEL=-Onone); echo "quick build: Swift not optimised (frame rates from this build mean nothing)"; }
+xcodebuild -project JSNOWCells.xcodeproj -scheme JSNOWCells -configuration Release -destination 'generic/platform=iOS' -derivedDataPath $DD $QUICK \
   PRODUCT_BUNDLE_IDENTIFIER=$BUNDLE CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO IPHONEOS_DEPLOYMENT_TARGET=18.0 SWIFT_OBJC_BRIDGING_HEADER=$HERE/Sources/Bridge.h \
   "HEADER_SEARCH_PATHS=$ROOT/jsnow/Phase0 $ROOT/Experiments/JSNOWNeuralWorld" "OTHER_LDFLAGS=$HERE/build-ios/libjsnowbridge.a" build > $OUT/build.log 2>&1 || {
   echo "BUILD FAILED"; grep -E "error:|error :" $OUT/build.log | head -60; tail -5 $OUT/build.log; exit 2 }

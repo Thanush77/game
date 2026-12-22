@@ -85,13 +85,13 @@ for (let i = a; i <= b; i++) for (const side of [1, -1]) {
     if (rng() < 0.14) { const [x, y] = at(6.6 + rng() ** 1.5 * 8); add('calathea_orbifolia_01', x, y, 2.2 + rng() * 1.8); }
     if (rng() < 0.1) { const [x, y] = at(6.6 + rng() ** 1.5 * 9); add('anthurium_botany_01', x, y, 2.0 + rng() * 1.6); }
     // real geometry (parts/p36_plants.py): banana plants standing over the rail, clumps of taro at its foot
-    if (rng() < 0.13) { const [x, y] = at(7.8 + rng() ** 1.3 * 11); plants.push({ k: 'banana', x: +x.toFixed(2), y: +y.toFixed(2), z: +W.ground(grids, x, y).toFixed(3), s: +(0.8 + rng() * 0.5).toFixed(2), r: +(rng() * 6.283).toFixed(3) }); }
-    if (rng() < 0.3) { const [x, y] = at(6.9 + rng() ** 1.6 * 7); plants.push({ k: 'taro', x: +x.toFixed(2), y: +y.toFixed(2), z: +W.ground(grids, x, y).toFixed(3), s: +(0.8 + rng() * 0.6).toFixed(2), r: +(rng() * 6.283).toFixed(3) }); }
+    if (rng() < 0.24) { const [x, y] = at(7.8 + rng() ** 1.3 * 11); plants.push({ k: 'banana', x: +x.toFixed(2), y: +y.toFixed(2), z: +W.ground(grids, x, y).toFixed(3), s: +(0.8 + rng() * 0.5).toFixed(2), r: +(rng() * 6.283).toFixed(3) }); }
+    if (rng() < 0.46) { const [x, y] = at(6.9 + rng() ** 1.6 * 7); plants.push({ k: 'taro', x: +x.toFixed(2), y: +y.toFixed(2), z: +W.ground(grids, x, y).toFixed(3), s: +(0.8 + rng() * 0.6).toFixed(2), r: +(rng() * 6.283).toFixed(3) }); }
     if (rng() < 0.3) { const [x, y] = at(6.5 + rng() ** 1.4 * 12); add('fern_02', x, y, 1.5 + rng() * 1.6); }
     if (rng() < 0.22) { const [x, y] = at(7.5 + rng() * 14); add('anthurium_botany_01', x, y, 1.6 + rng() * 1.8); }
     if (rng() < 0.12) { const [x, y] = at(9 + rng() * 22); add('pachira_aquatica_01', x, y, 1.6 + rng() * 1.6); }
     for (let k = 0; k < 2; k++) if (rng() < 0.3) { const [x, y] = at(9.5 + rng() ** 1.2 * 36); const t = TREES[Math.floor(rng() * 5)]; add(t, x, y, treeScale(t)); }
-    if (rng() < 0.09) { const [x, y] = at(11 + rng() * 30); add(rng() < 0.5 ? 'rock_face_01' : 'rock_face_02', x, y, 1.8 + rng() * 2.8); }      /* rock breaking through the jungle, as in the target frame */
+    if (rng() < 0.14) { const [x, y] = at(10 + rng() * 24); add(rng() < 0.5 ? 'rock_face_01' : 'rock_face_02', x, y, 1.8 + rng() * 2.8); }      /* rock breaking through the jungle, as in the target frame */
   }
   // a few of them on the sea side too, where there is ground for them
   if (!inland && dcS > 9) {
