@@ -17,7 +17,7 @@ def _leaf_pictures():
     for k in range(3):
         g = 0.33 + 0.07 * vein + 0.05 * broad - 0.05 * k
         col = np.stack([g * 0.5 + 0.02, g * 0.8, g * 0.17 + 0.012], -1)          # a banana leaf's green: deep and a little yellow, not signal green
-        col = col * (1 - mid[..., None]) + np.array([0.58, 0.66, 0.3], np.float32) * mid[..., None]
+        col = col * (1 - 0.6 * mid[..., None]) + np.array([0.5, 0.58, 0.28], np.float32) * 0.6 * mid[..., None]
         dry = (0.25 + 0.45 * k) * rim
         col = col * (1 - dry[..., None]) + np.array([0.5, 0.4, 0.14], np.float32) * dry[..., None]
         hk = half
@@ -44,7 +44,7 @@ def _leaf_pictures():
     ang = np.arctan2(U, V - 0.27); r = np.hypot(U, V - 0.27)
     ray = np.exp(-(np.sin(ang * 4.5) / (0.05 + 0.03 / np.maximum(r, 0.05))) ** 2) * np.clip(r * 3.0, 0, 1)
     midv = np.exp(-(U / 0.03) ** 2) * (V > 0.2)
-    vn = np.clip(ray * 0.8 + midv, 0, 1)
+    vn = np.clip(ray * 0.8 + midv, 0, 1) * 0.45                 # veins a shade paler than the blade, not drawn lines
     g = 0.3 + 0.06 * np.sin(V * 7 + a * 5) - 0.05 * r
     col = np.stack([g * 0.42 + 0.01, g * 0.78, g * 0.2 + 0.015], -1)          # taro: darker and bluer than banana, still a real leaf's green
     col = col * (1 - vn[..., None]) + np.array([0.5, 0.62, 0.36], np.float32) * vn[..., None]

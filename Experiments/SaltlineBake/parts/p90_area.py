@@ -115,6 +115,12 @@ if os.environ.get('AREA') == '1' or LOOK_SCENE:
                 bpy.data.objects.remove(o, do_unlink=True)
         _tick('far removed')
 
+        # The plants' instancers have done their work (the backdrop is rendered; below, every plant is set out again as its own
+        # mesh or card from the section's list). Switched off, the scene no longer re-evaluates tens of thousands of instances
+        # for each of the two hundred colour bakes (the thick verge of 22 December doubled the ground's baking time).
+        for _o in scn.objects:
+            if _o.name.startswith('pts_'):
+                for _md in _o.modifiers: _md.show_render = False; _md.show_viewport = False
         # ---------------------------------------------------------------- 3. ground and road: split into chunks, each with its scanned colour baked to a texture
         scn.cycles.samples = 4; scn.render.bake.use_pass_direct = False; scn.render.bake.use_pass_indirect = False; scn.render.bake.use_pass_color = True
         scn.render.bake.margin = 6
