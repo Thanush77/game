@@ -1,0 +1,84 @@
+Error: Please select a file
+WARNING model missing fern_01 Error: Please select a file
+AREA backdrop 1976.0
+AREA car 1976.8
+AREA far removed 1976.9
+AREA ground baked 192 3219.5
+AREA road baked 25 3411.1
+AREA variants p_rock_07 1 meshes -> 1
+AREA rock source rock_07 14844 -> 700 triangles
+AREA variants p_boulder_01 1 meshes -> 1
+AREA rock source boulder_01 could not be simplified below 26147 - left as cards
+AREA variants p_coast_rocks_01 1 meshes -> 1
+AREA rock source coast_rocks_01 679936 -> 4999 triangles
+AREA variants p_coast_rocks_02 1 meshes -> 1
+AREA rock source coast_rocks_02 1260423 -> 5000 triangles
+AREA variants p_rock_face_01 1 meshes -> 1
+AREA rock source rock_face_01 20174 -> 3999 triangles
+AREA variants p_rock_face_02 1 meshes -> 1
+AREA rock source rock_face_02 29566 -> 4000 triangles
+AREA variants p_coast_line_01 1 meshes -> 1
+AREA rock source coast_line_01 539491 -> 8000 triangles
+AREA rocks as meshes 551
+AREA variants p_rock_07 1 meshes -> 1
+AREA rock source rock_07 14844 -> 59 triangles
+AREA rock source rock_07 14844 -> 179 triangles
+AREA pebbles 1392
+AREA rocks 3433.4
+AREA cards carry ambient occlusion
+AREA variants p_shrub_03 4 meshes -> 4
+AREA variants p_grass_medium_02 5 meshes -> 3
+AREA variants p_fern_02 4 meshes -> 4
+AREA variants p_island_tree_02 1 meshes -> 1
+AREA variants p_island_tree_03 1 meshes -> 1
+AREA variants p_shrub_01 1 meshes -> 1
+AREA variants p_shrub_02 4 meshes -> 1
+AREA variants p_wild_rooibos_bush 5 meshes -> 4
+AREA variants p_island_tree_01 1 meshes -> 1
+AREA variants p_tree_small_02 1 meshes -> 1
+AREA variants p_shrub_04 1 meshes -> 1
+AREA variants p_calathea_orbifolia_01 5 meshes -> 5
+AREA variants p_anthurium_botany_01 6 meshes -> 6
+AREA variants p_boulder_01 1 meshes -> 1
+AREA variants p_pachira_aquatica_01 8 meshes -> 4
+AREA variants p_grass_medium_01 17 meshes -> 17
+AREA cards shrub_03_v0 1257 x3 size 0.23 0.4
+AREA cards shrub_03_v1 1257 x3 size 0.2 0.35
+AREA cards shrub_03_v2 1257 x3 size 0.15 0.3
+AREA cards shrub_03_v3 1257 x3 size 0.13 0.26
+AREA grass_medium_02_v0 moved back from the road 747
+AREA cards grass_medium_02_v0 29636 x3 size 0.16 0.16
+AREA grass_medium_02_v1 moved back from the road 759
+AREA cards grass_medium_02_v1 29636 x3 size 0.26 0.18
+AREA grass_medium_02_v2 moved back from the road 745
+AREA cards grass_medium_02_v2 29636 x3 size 0.68 0.41
+AREA fern_02_v0 moved back from the road 109
+AREA cards fern_02_v0 3479 x3 size 0.81 0.29
+AREA fern_02_v1 moved back from the road 104
+AREA cards fern_02_v1 3479 x3 size 1.27 0.43
+AREA fern_02_v2 moved back from the road 95
+AREA cards fern_02_v2 3479 x3 size 1.1 0.35
+AREA fern_02_v3 moved back from the road 100
+AREA cards fern_02_v3 3479 x3 size 0.8 0.21
+AREA island_tree_02 moved back from the road 12
+AREA cards island_tree_02 1727 x3 size 5.63 3.41
+AREA island_tree_03 moved back from the road 3
+AREA cards island_tree_03 804 x3 size 4.01 2.62
+AREA cards shrub_01 837 x3 size 1.48 0.4
+AREA shrub_02 moved back from the road 93
+AREA cards shrub_02 1537 x3 size 4.63 2.55
+AREA cards wild_rooibos_bush_v0 441 x3 size 1.24 0.54
+AREA cards wild_rooibos_bush_v1 441 x3 size 0.62 0.45
+AREA cards wild_rooibos_bush_v2 441 x3 size 0.5 0.42
+AREA cards wild_rooibos_bush_v3 441 x3 size 0.28 0.31
+AREA cards island_tree_01 820 x3 size 6.55 5.03
+AREA tree_small_02 moved back from the road 4
+AREA cards tree_small_02 841 x3 size 5.18 4.56
+AREA cards shrub_04 1338 x3 size 0.42 0.22
+AREA calathea_orbifolia_01_v0 moved back from the road 22
+AREA cards calathea_orbifolia_01_v0 165 x3 size 0.76 0.42
+AREA calathea_orbifolia_01_v1 moved back from the road 20
+AREA cards calathea_orbifolia_01_v1 165 x3 size 0.56 0.3
+AREA calathea_orbifolia_01_v2 moved back from the road 19
+AREA cards calathea_orbifolia_01_v2 165 x3 size 0.52 0.28
+AREA calathea_orbifolia_01_v3 moved back from the road 11
