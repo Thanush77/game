@@ -110,7 +110,7 @@ if os.environ.get('AREA') == '1':
         for p in me.polygons: p.use_smooth = True
         ob = bpy.data.objects.new(name, me); scn.collection.objects.link(ob); me.materials.append(mat); return ob
 
-    def bake_colour(ob, w, h, fname):
+    def bake_colour(ob, w, h, fname, exact=False):
         """The object's own material, colour only, into a w x h texture; then the object gets a plain textured material."""
         im = bpy.data.images.new(fname, w, h); mat = ob.data.materials[0]; nt = mat.node_tree
         tn = nt.nodes.new('ShaderNodeTexImage'); tn.image = im; nt.nodes.active = tn
@@ -118,7 +118,8 @@ if os.environ.get('AREA') == '1':
         ob.select_set(True); bpy.context.view_layer.objects.active = ob
         bpy.ops.object.bake(type='DIFFUSE', pass_filter={'COLOR'}, use_clear=True, margin=6)
         nt.nodes.remove(tn)
-        path = os.path.join(AO, 'tex', fname + '.jpg'); im.filepath_raw = path; im.file_format = 'JPEG'; im.save()
+        # exact: kept without loss (the road: its painted lines against dark asphalt come out toothed from a lossy picture)
+        path = os.path.join(AO, 'tex', fname + ('.png' if exact else '.jpg')); im.filepath_raw = path; im.file_format = 'PNG' if exact else 'JPEG'; im.save()
         m2 = bpy.data.materials.new(fname); m2.use_nodes = True; b2 = m2.node_tree.nodes['Principled BSDF']
         t2 = m2.node_tree.nodes.new('ShaderNodeTexImage'); t2.image = bpy.data.images.load(path)
         m2.node_tree.links.new(t2.outputs['Color'], b2.inputs['Base Color']); b2.inputs['Roughness'].default_value = 0.9
@@ -151,7 +152,7 @@ if os.environ.get('AREA') == '1':
             sel = rk == k; v0_ = k * RS
             fn = lambda P, U, v0_=v0_: np.stack([(U[:, 0] + 5.3) / 10.6, (U[:, 1] - v0_) / RS], 1)
             ob = make_chunk(f'road_{k}', co, tv, tl, uv, sel, fn, rmat)
-            ob.hide_render = False; bake_colour(ob, 512, 2304, f'road_{k}'); ob.hide_render = True; chunks.append(ob)        # 2 cm a pixel
+            ob.hide_render = False; bake_colour(ob, 512, 2304, f'road_{k}', exact=True); ob.hide_render = True; chunks.append(ob)        # 2 cm a pixel
         bpy.data.objects.remove(road, do_unlink=True)
         _tick('road baked %d' % (len(chunks) - n0))
         set_render(scn.objects, True)

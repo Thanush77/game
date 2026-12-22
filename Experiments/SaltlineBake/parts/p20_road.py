@@ -18,7 +18,7 @@ def road_material():
     wet = N.new('ShaderNodeMix'); wet.data_type = 'RGBA'; wet.blend_type = 'MULTIPLY'; wet.inputs[0].default_value = 1.0
     L.new(a['diff'], wet.inputs[6]); wet.inputs[7].default_value = (0.42, 0.42, 0.42, 1)
     paint = N.new('ShaderNodeRGB'); paint.outputs[0].default_value = (0.75, 0.75, 0.72, 1)
-    gd = N.new('ShaderNodeHueSaturation'); gd.inputs['Saturation'].default_value = 0.35; gd.inputs['Value'].default_value = 0.8; L.new(g['diff'], gd.inputs['Color'])   # grey roadside gravel, not orange
+    gd = N.new('ShaderNodeHueSaturation'); gd.inputs['Saturation'].default_value = 0.3; gd.inputs['Value'].default_value = 0.42; L.new(g['diff'], gd.inputs['Color'])   # grey roadside gravel, not orange
     # ---- a road that has been driven on and mended (all of it colour, so it reaches the game in the baked texture; 2 cm a pixel)
     def mth(op, a=None, b=None, c=None):                       # a maths node: numbers are set, sockets are linked
         n = N.new('ShaderNodeMath'); n.operation = op
@@ -106,9 +106,9 @@ rail = import_obj('rail'); rail.data.materials.append(metal('rail', (0.42, 0.44,
 for o in (road, rail):
     for p in o.data.polygons: p.use_smooth = True
 post_mat = metal('post', (0.42, 0.43, 0.45), 0.5)
-bpy.ops.mesh.primitive_cube_add(size=1); post = bpy.context.active_object; post.scale = (0.07, 0.05, 0.45); post.data.materials.append(post_mat)
-for x, y, z, yaw in S['posts']:
-    o = post.copy(); o.location = (x, y, z + 0.45); o.rotation_euler = (0, 0, yaw); scn.collection.objects.link(o)
+bpy.ops.mesh.primitive_cube_add(size=1); post = bpy.context.active_object; post.scale = (0.07, 0.05, 0.95); post.data.materials.append(post_mat)
+for x, y, z, yaw in S['posts']:                              # from under the verge up to behind the beam's top edge (a post stands in the ground)
+    o = post.copy(); o.location = (x, y, z + 0.345); o.rotation_euler = (0, 0, yaw); scn.collection.objects.link(o)
 bpy.data.objects.remove(post)
 cat = bpy.data.materials.new('cats_eye'); cat.use_nodes = True; ctn = cat.node_tree; cb_ = ctn.nodes['Principled BSDF']
 cb_.inputs['Base Color'].default_value = (0.9, 0.9, 0.85, 1); cb_.inputs['Roughness'].default_value = 0.05; cb_.inputs['Emission Color'].default_value = (1.0, 0.85, 0.6, 1); cb_.inputs['Emission Strength'].default_value = 0.6

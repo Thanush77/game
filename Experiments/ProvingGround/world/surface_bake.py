@@ -301,7 +301,8 @@ def material_file(info, size_max):
     buf = io.BytesIO()
     if m.get('mask'):
         a = Image.open(m['mask']).convert('L').resize(im.size, Image.NEAREST); im = im.convert('RGBA'); im.putalpha(a); im.save(buf, 'PNG', optimize=True); return buf.getvalue(), 'png'
-    im.save(buf, 'JPEG', quality=90, optimize=True); return buf.getvalue(), 'jpg'
+    # (colour kept at full resolution: halved, a painted line against asphalt or a sign's edge comes out toothed)
+    im.save(buf, 'JPEG', quality=92, optimize=True, subsampling=0); return buf.getvalue(), 'jpg'
 
 
 def tile_file(name, bounds, pos, nrm, uv, luv, faces, mat, light_img, probes, materials):
