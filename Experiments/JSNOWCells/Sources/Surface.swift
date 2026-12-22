@@ -263,15 +263,17 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
             // Ray tracing (-rt): the mirror ray is followed through the level's solid triangles (ground, rails, posts, trunks, rock,
             // signs). Where it lands, the surroundings picture is read toward that very point, so a post's reflection stands under the
             // post and a trunk's under the trunk. Without it the picture is read along the mirror direction, as from the car.
-            float3 look = r;
+            float3 look = r; bool struck = false;
             if (RT_ON && u.cubeAt.w > 0.5 && dist < 1400.0) {
                 raytracing::ray rr; rr.origin = in.world + float3(n0) * 1.5; rr.direction = normalize(r); rr.min_distance = 2.0; rr.max_distance = 6000.0;
                 raytracing::intersector<raytracing::triangle_data, raytracing::instancing> isect;
                 isect.force_opacity(raytracing::forced_opacity::opaque);
                 auto hit = isect.intersect(rr, accel, 0xFF);
-                if (hit.type != raytracing::intersection_type::none) look = rr.origin + rr.direction * hit.distance - u.cubeAt.xyz;
+                if (hit.type != raytracing::intersection_type::none) { look = rr.origin + rr.direction * hit.distance - u.cubeAt.xyz; struck = true; }
             }
-            half4 sc4 = surround.sample(tex, look, level(2.8 - 2.2 * float(puddle)));          // (a: 1 where the level itself was drawn, 0 where only the far world shows)
+            // (where a ray struck something solid the picture is read a little softer: its edge there is the ray's own, exact, and
+            //  the small picture's texels must not show through it as steps)
+            half4 sc4 = surround.sample(tex, look, level((struck ? 3.2 : 2.8) - 2.2 * float(puddle)));          // (a: 1 where the level itself was drawn, 0 where only the far world shows)
             half3 sc = sc4.rgb;
             // that picture is as the screen shows it (after the camera's curve); back to light, so a mirror is never brighter than what it mirrors
             half3 shown = pow(max(sc, half3(0.0h)), half3(2.2h));
@@ -282,7 +284,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
                 float3 rn = normalize(r); float az = atan2(rn.y, rn.x); float el = asin(clamp(rn.z, -1.0, 1.0));
                 float2 suv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), clamp(u.skyMap.z > 1.5 ? (1.3089969 - el) / 1.5707963 : 0.5 - el / 3.14159265, 0.001, 0.999));
                 half3 sk = skyTex.sample(tex, suv, level(2.6 - 2.4 * float(puddle))).rgb;
-                ev = mix(pow(sk, half3(2.2h)) * half3(1.75h, 1.5h, 1.3h), ev, saturate(sc4.a));
+                ev = mix(pow(sk, half3(2.2h)) * half3(1.75h, 1.5h, 1.3h), ev, struck ? 1.0h : saturate(sc4.a));
             }
             // beads of water on the stones near the eye, each a point of that light (they pass under the car, they do not swim)
             // (only where a bead covers more than a pixel, so nothing glitters or crawls: the nearest few metres)

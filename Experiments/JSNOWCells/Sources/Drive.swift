@@ -625,6 +625,8 @@ final class DriveRenderer {
                     if let tn = mj["texture"] as? String, let t = try? loader.newTexture(URL: folder.appendingPathComponent("car/" + tn), options: [.SRGB: true, .generateMipmaps: true, .textureStorageMode: NSNumber(value: MTLStorageMode.private.rawValue)]) { textures[k] = t; hasTex = 1 }
                     var rough = (mj["rough"] as? NSNumber)?.floatValue ?? 0.5
                     if kind == 4 { rough = max(rough, 0.82) }
+                    // carbon (the wing, the splitter): a satin weave, not a mirror: seen flat-on from the chase camera its top face showed only pale sky
+                    if kindName == "plain", ((mj["name"] as? String) ?? "").lowercased() == "carbon" { rough = 0.6 }
                     var bc = SIMD3<Float>(base.count > 0 ? base[0] : 0.5, base.count > 1 ? base[1] : 0.5, base.count > 2 ? base[2] : 0.5)
                     var metal = (mj["metal"] as? NSNumber)?.floatValue ?? 0
                     if kind == 1 { bc = SIMD3(0.006, 0.006, 0.007); metal = 0; rough = 0.35 }       // SALTLINE GT3: deep black under the clear coat, not chrome
