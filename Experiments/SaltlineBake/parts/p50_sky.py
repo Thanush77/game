@@ -44,6 +44,7 @@ sm = bpy.data.materials.new('sun_disc'); sm.use_nodes = True; snt = sm.node_tree
 em = snt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (1.0, 0.66, 0.36, 1); em.inputs['Strength'].default_value = 12.0
 so_ = snt.nodes.new('ShaderNodeOutputMaterial'); snt.links.new(em.outputs[0], so_.inputs['Surface']); sd_.data.materials.append(sm)
 sd_.visible_shadow = False; sd_.visible_diffuse = False; sd_.visible_glossy = True
+sd_.hide_render = True          # this sky's own sun, half behind its clouds and throwing rays, is the sun: no second disc over it
 
 # ---------------------------------------------------------------- sunset cloud deck: broken cumulus 1.6 km up, lit orange-gold toward the sun,
 # grey-violet away from it, the way low sun lights the underside of clouds over the sea
@@ -67,4 +68,5 @@ emc = CN.new('ShaderNodeEmission'); emc.inputs['Strength'].default_value = 1.0; 
 trn = CN.new('ShaderNodeBsdfTransparent'); msh = CN.new('ShaderNodeMixShader'); CL.new(cov.outputs[0], msh.inputs[0]); CL.new(trn.outputs[0], msh.inputs[1]); CL.new(emc.outputs[0], msh.inputs[2])
 oo = CN.new('ShaderNodeOutputMaterial'); CL.new(msh.outputs[0], oo.inputs['Surface']); cl.data.materials.append(cm)
 cl.visible_shadow = False; cl.visible_diffuse = False
+cl.hide_render = True           # the sky is a photograph with its own cumulus: no painted cloud layer in front of it
 

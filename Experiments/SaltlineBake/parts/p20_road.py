@@ -56,6 +56,23 @@ def road_material():
     crack = mth('MULTIPLY', mth('LESS_THAN', vor.outputs['Distance'], 0.0027), mth('GREATER_THAN', noise(0.09).outputs['Fac'], 0.53))
     joint = mth('LESS_THAN', mth('FRACT', yd), 0.0011)
     col = mix(nt, mth('MAXIMUM', crack, joint), col, rgb(0.01, 0.01, 0.011))
+    # mended squares: here and there a piece of the lane was cut out and laid again, darker and newer, its edges sealed
+    pu = mth('DIVIDE', mth('ADD', xyz.outputs['X'], 5.3), 1.77); pv = mth('DIVIDE', along, 3.4)
+    cell = N.new('ShaderNodeCombineXYZ'); L.new(mth('FLOOR', pu), cell.inputs[0]); L.new(mth('FLOOR', pv), cell.inputs[1])
+    pw = N.new('ShaderNodeTexWhiteNoise'); pw.noise_dimensions = '2D'; L.new(cell.outputs[0], pw.inputs['Vector'])
+    patch = mth('MULTIPLY', mth('GREATER_THAN', pw.outputs['Value'], 0.955), mth('LESS_THAN', across, 3.5))
+    fu = mth('FRACT', pu); fv = mth('FRACT', pv)
+    rim = mth('MAXIMUM', mth('MAXIMUM', mth('LESS_THAN', fu, 0.022), mth('GREATER_THAN', fu, 0.978)), mth('MAXIMUM', mth('LESS_THAN', fv, 0.012), mth('GREATER_THAN', fv, 0.988)))
+    col = mix(nt, mth('MULTIPLY', patch, 0.32), col, rgb(0.01, 0.01, 0.011))
+    col = mix(nt, mth('MULTIPLY', patch, rim), col, rgb(0.008, 0.008, 0.009))
+    # oil and rubber dropped along the middle of each lane: soft dark stains, a few every hundred metres
+    stain = mth('MULTIPLY', mth('MULTIPLY', ramp(noise(0.55, 3.0).outputs['Fac'], 0.66, 0.74), mth('MAXIMUM', mth('SUBTRACT', 1.0, mth('DIVIDE', mth('ABSOLUTE', mth('SUBTRACT', across, 1.8)), 0.55)), 0.0)), 0.5)
+    col = mix(nt, stain, col, rgb(0.012, 0.011, 0.01))
+    # leaves blown against the edges: small brown and yellow shapes lying on the wet road, thick at the kerb line, none in the lanes
+    lv = N.new('ShaderNodeTexVoronoi'); lv.inputs['Scale'].default_value = 9.0; L.new(uv, lv.inputs['Vector'])
+    leaf = mth('MULTIPLY', mth('MULTIPLY', mth('LESS_THAN', lv.outputs['Distance'], 0.3), ramp(across, 2.9, 3.9)), mth('GREATER_THAN', noise(1.3, 2.0).outputs['Fac'], 0.5))
+    lc = N.new('ShaderNodeMix'); lc.data_type = 'RGBA'; L.new(lv.outputs['Color'], lc.inputs[0]); lc.inputs[6].default_value = (0.16, 0.09, 0.03, 1); lc.inputs[7].default_value = (0.3, 0.22, 0.05, 1)
+    col = mix(nt, leaf, col, lc.outputs[2])
     # the paint is worn: thin where traffic crosses it, chipped everywhere
     wear = mth('MULTIPLY', ramp(noise(2.2, 6.0).outputs['Fac'], 0.3, 0.62), mth('GREATER_THAN', noise(55.0, 2.0).outputs['Fac'], 0.36))
     painted = mth('MULTIPLY', line.outputs[0], mth('ADD', mth('MULTIPLY', wear, 0.62), 0.3))

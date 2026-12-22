@@ -5,7 +5,7 @@ import json, os, sys, urllib.request
 out = sys.argv[1]
 TEX = ['aerial_grass_rock', 'bark_brown_02', 'asphalt_02', 'damp_beach_sand', 'coast_sand_rocks_02', 'forest_ground_04', 'brown_mud_02', 'gravel_road', 'coast_land_rocks_01']
 MOD = ['grass_medium_01', 'grass_medium_02', 'shrub_02', 'shrub_03', 'shrub_04', 'wild_rooibos_bush', 'fern_02', 'rock_07', 'boulder_01', 'coast_rocks_01', 'coast_rocks_02', 'island_tree_01', 'island_tree_02', 'island_tree_03', 'fir_tree_01', 'shrub_01', 'fern_01', 'calathea_orbifolia_01', 'anthurium_botany_01', 'pachira_aquatica_01', 'tree_small_02', 'rock_face_01', 'rock_face_02', 'coast_line_01']
-HDR = 'belfast_sunset_puresky'
+HDR = 'kloppenheim_06_puresky'      # cumulus with dark bases over a warm horizon, the sun low behind one and throwing rays (chosen from skies_preview.py's strips)
 UA = {'User-Agent': 'saltline-bake/1.0'}
 
 

@@ -51,6 +51,10 @@ if os.environ.get('AREA') == '1':
         im = bpy.data.images.load(os.path.join(AO, 'sky.jpg')); W_, H_ = im.size; px = np.array(im.pixels[:], np.float32).reshape(H_, W_, 4)
         lum = px[..., 0] + px[..., 1] + px[..., 2]; lum[: H_ // 3] = 0; lum[H_ * 2 // 3:] = 0                  # search near the horizon only
         yb, xb = np.unravel_index(np.argmax(lum), lum.shape)
+        # the camera faces north and the picture runs once round: the sun's column follows from its bearing (the brightest pixel
+        # was the sun's disc while one was drawn; a photographed sun behind cloud has no single brightest point)
+        xa = int(((0.5 - (math.degrees(math.atan2(sun_dir.y, sun_dir.x)) - 90.0) / 360.0) % 1.0) * W_)
+        print('AREA backdrop sun column: brightest', int(xb), 'from its bearing', xa, flush=True); xb = xa
         _json.dump({'image': 'sky.jpg', 'size': [W_, H_], 'sunPixel': [int(xb), int(H_ - 1 - yb)],     # from the top-left
                     'sunAzimuthDeg': math.degrees(math.atan2(sun_dir.y, sun_dir.x)), 'sunElevationDeg': math.degrees(math.asin(sun_dir.z)),
                     'eye': [mid[0], mid[1], mid[2] + 1.0], 'convention': 'equirect, row 0 = straight up, u decreases as map azimuth (atan2 y, x) grows'},

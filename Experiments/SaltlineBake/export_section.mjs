@@ -90,7 +90,7 @@ for (let i = a; i <= b; i++) for (const side of [1, -1]) {
     if (rng() < 0.22) { const [x, y] = at(7.5 + rng() * 14); add('shrub_02', x, y, 0.8 + rng() * 0.9); }
     if (rng() < 0.12) { const [x, y] = at(9 + rng() * 22); add('pachira_aquatica_01', x, y, 1.6 + rng() * 1.6); }
     for (let k = 0; k < 2; k++) if (rng() < 0.3) { const [x, y] = at(9.5 + rng() ** 1.2 * 36); const t = TREES[Math.floor(rng() * 5)]; add(t, x, y, treeScale(t)); }
-    if (rng() < 0.05) { const [x, y] = at(13 + rng() * 34); add(rng() < 0.5 ? 'rock_face_01' : 'rock_face_02', x, y, 1.6 + rng() * 2.6); }
+    if (rng() < 0.09) { const [x, y] = at(11 + rng() * 30); add(rng() < 0.5 ? 'rock_face_01' : 'rock_face_02', x, y, 1.8 + rng() * 2.8); }      /* rock breaking through the jungle, as in the target frame */
   }
   // a few of them on the sea side too, where there is ground for them
   if (!inland && dcS > 9) {
