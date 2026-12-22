@@ -292,7 +292,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
             half3 sc = sc4.rgb;
             // that picture is as the screen shows it (after the camera's curve); back to light, so a mirror is never brighter than what it mirrors
             half3 shown = pow(max(sc, half3(0.0h)), half3(2.2h));
-            half3 ev = shown / max(half3(1.25h) - shown, half3(0.2h)) * (0.8h / max(half(u.sun.w), 0.2h)) * half3(1.08h, 1.0h, 0.94h);
+            half3 ev = shown / max(half3(1.25h) - shown, half3(0.2h)) * (0.8h / max(half(u.sun.w), 0.2h)) * (u.skyMap.z > 2.5 ? half3(1.0h) : half3(1.08h, 1.0h, 0.94h));
             // what the picture shows of the far world (sky, clouds, sun, far hills) is mirrored from the far world itself, at its own
             // detail: a small cube would blur the clouds away. The level's own shapes (palms, trunks, rails) stay from the picture.
             if (u.skyMap.z > 0.5) {
@@ -310,7 +310,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         half seen = m.kind == 3 ? (around ? 1.0h : 0.62h + 0.38h * saturate(sunA * 1.2h)) : (m.kind == 4 ? open : 1.0h);
         // steel shows its own picture in what it mirrors (dirt, bolts, rust and seams are duller than clean zinc)
         half3 zinc = m.kind == 5 ? saturate(a.rgb / 0.44h) : half3(1.0h);
-        c += mirror * fres * env * half3(u.skyMul.rgb) * seen * (m.kind == 5 ? half3(0.4h, 0.42h, 0.45h) * zinc * mix(1.0h, 0.45h, dayRail) : (m.kind == 2 ? half3(0.86h, 0.76h, 0.7h) : half3(1.0h)));
+        c += mirror * fres * env * half3(u.skyMul.rgb) * seen * (m.kind == 5 ? half3(0.4h, 0.42h, 0.45h) * zinc * mix(1.0h, 0.45h, dayRail) : (m.kind == 2 ? (u.skyMap.z > 2.5 ? half3(0.9h, 0.92h, 0.94h) : half3(0.86h, 0.76h, 0.7h)) : half3(1.0h)));
         if (m.kind == 5) {                                               // the low sun running along the rail
             half nh = saturate(dot(n, normalize(vd - half3(u.sun.xyz))));
             c += half3(u.sunIrr.rgb) * sunA * (dayRail > 0.5h ? pow(nh, 40.0h) * 0.08h : pow(nh, 140.0h) * 0.55h) * zinc;
@@ -1468,7 +1468,7 @@ final class Upscaler {
         // a film-like grade: a gentle S-curve, warm highlights and cool shadows (golden hour), a touch more colour
         float L = dot(c, float3(0.2126, 0.7152, 0.0722));
         // (daylight: what a camera records at mid-day: a lighter curve, no colour cast, no added colour)
-        c = mix(c, c * c * (3.0 - 2.0 * c), mix(0.42, 0.22, day));
+        c = mix(c, c * c * (3.0 - 2.0 * c), mix(0.42, 0.1, day));          // (mid-day: shade must keep its detail; the level's own curve has contrast enough)
         c *= mix(mix(float3(0.93, 0.98, 1.07), float3(1.1, 1.0, 0.84), smoothstep(0.04, 0.5, L)), float3(1.0), day);
         c = mix(float3(dot(c, float3(0.2126, 0.7152, 0.0722))), c, mix(1.06, 1.0, day));
         float2 q = in.uv - 0.5; c *= 1.0 - dot(q, q) * (0.5 + 0.45 * lens);

@@ -361,13 +361,16 @@ final class DriveRenderer {
         float photo = u.skyMap.z > 1.5 ? 1.0 : 0.0; float g1 = 1.0 - 0.6 * photo;
         c = saturate(c * (1.0 + glow * g1 * float3(0.42, 0.14, -0.18)) + glow * g1 * float3(0.05, 0.02, 0.0));
         float up = smoothstep(0.08, 0.7, el) * (1.0 - glow * 0.6) * (1.0 - 0.75 * photo);                       // higher up: cooler, blue-grey
-        c = mix(c, c * float3(0.74, 0.88, 1.16), up);
+        if (u.skyMap.z < 2.5) c = mix(c, c * float3(0.74, 0.88, 1.16), up);
         float hz = smoothstep(0.16, 0.0, abs(el - 0.01)); float lum0 = dot(c, float3(0.2126, 0.7152, 0.0722));
         float3 hcol = mix(float3(0.42, 0.44, 0.58), float3(1.0, 0.62, 0.36), saturate(glow * 1.6));
         c = mix(c, hcol, hz * 0.38 * saturate(1.0 - lum0 * 1.4) * (1.0 - photo));      // dark land near the horizon takes the air's colour (distance), the bright sky does not
         // (no scatter of lights on the far shore: with the sun still up they read as glitter over the water, not as a town)
-        c = saturate(mix(c, c * c * (3.0 - 2.0 * c), 0.45 - 0.25 * photo));
-        float sl = dot(c, float3(0.2126, 0.7152, 0.0722)); c = saturate(mix(float3(sl), c, mix(0.8 + 0.14 * glow, 1.06 + 0.08 * glow, photo))) * mix(0.84 + 0.08 * glow, 1.0, photo);     // away from the sun the cloud is grey-blue, not orange
+        // (a daylight backdrop was rendered through the same camera curve as the frames the level is judged by: shown as saved,
+        //  no more contrast or colour laid over it)
+        bool asSaved = u.skyMap.z > 2.5;
+        if (!asSaved) c = saturate(mix(c, c * c * (3.0 - 2.0 * c), 0.45 - 0.25 * photo));
+        float sl = dot(c, float3(0.2126, 0.7152, 0.0722)); if (!asSaved) c = saturate(mix(float3(sl), c, mix(0.8 + 0.14 * glow, 1.06 + 0.08 * glow, photo))) * mix(0.84 + 0.08 * glow, 1.0, photo);     // away from the sun the cloud is grey-blue, not orange
         return half4(half3(c), half(1.0 - u.skyMap.w));
     }
     // birds: gulls wheeling over the coast, crows on the verge (DriveBirds); 42 corners each, shaped and flapped here
