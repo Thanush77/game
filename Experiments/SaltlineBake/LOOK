@@ -1,2 +1,3 @@
-5450 5750 6050 6250 128
-# look 14: the ground beside the road in patches of damp and dry earth, grey-brown gravel, a mottled shoulder
+5500 5700 5900 6200 128
+TURNS=62 -62 78 -78
+# look 15: the roadside from close by (left and right), to see stones, grass, rail and plants as a passenger would
