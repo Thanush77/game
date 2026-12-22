@@ -29,9 +29,18 @@ def terrain_material():
         gF = N.new('ShaderNodeMapRange'); gF.inputs[1].default_value = 0.52; gF.inputs[2].default_value = 0.62; L.new(gn.outputs['Fac'], gF.inputs[0])
         edgeF = N.new('ShaderNodeMapRange'); edgeF.inputs[1].default_value = 7.0; edgeF.inputs[2].default_value = 5.2; L.new(at.outputs['Fac'], edgeF.inputs[0])       # gravel thrown off the shoulder, thick at the rail
         gm = N.new('ShaderNodeMath'); gm.operation = 'MAXIMUM'; L.new(gF.outputs[0], gm.inputs[0]); L.new(edgeF.outputs[0], gm.inputs[1])
+        sd_ = N.new('ShaderNodeHueSaturation'); sd_.inputs['Saturation'].default_value = 0.7; sd_.inputs['Value'].default_value = 0.62; L.new(soil['diff'], sd_.inputs['Color']); soil['diff'] = sd_.outputs['Color']      # damp dark earth under plants, not orange clay
         ncol = mix(nt, gm.outputs[0], soil['diff'], grav['diff']); nnor = mix(nt, gm.outputs[0], soil['normal'], grav['normal'], 'VECTOR'); nrou = mix(nt, gm.outputs[0], soil['rough'], grav['rough'], 'FLOAT')
         c = mix(nt, nearF.outputs[0], c, ncol); near_n = (nearF.outputs[0], nnor, nrou)
     c = mix(nt, sandF.outputs[0], c, sand['diff'])
+    if DAY:
+        # the waterline: sand dark where the sea has just been, a broken line of foam where it is now
+        wetF = N.new('ShaderNodeMapRange'); wetF.inputs[1].default_value = 1.1; wetF.inputs[2].default_value = 0.25; L.new(xyz.outputs['Z'], wetF.inputs[0])
+        wm_ = N.new('ShaderNodeMix'); wm_.data_type = 'RGBA'; wm_.blend_type = 'MULTIPLY'; L.new(wetF.outputs[0], wm_.inputs[0]); L.new(c, wm_.inputs[6]); wm_.inputs[7].default_value = (0.45, 0.42, 0.38, 1); c = wm_.outputs[2]
+        fn = N.new('ShaderNodeTexNoise'); fn.inputs['Scale'].default_value = 1.3; fn.inputs['Detail'].default_value = 6; L.new(pos, fn.inputs['Vector'])
+        fz = N.new('ShaderNodeMath'); fz.operation = 'MULTIPLY_ADD'; fz.inputs[1].default_value = 0.5; L.new(fn.outputs['Fac'], fz.inputs[0]); L.new(xyz.outputs['Z'], fz.inputs[2])       # z + noise * 0.5
+        f1 = N.new('ShaderNodeMapRange'); f1.inputs[1].default_value = 0.62; f1.inputs[2].default_value = 0.42; L.new(fz.outputs[0], f1.inputs[0])
+        fw = N.new('ShaderNodeRGB'); fw.outputs[0].default_value = (0.85, 0.88, 0.88, 1); c = mix(nt, f1.outputs[0], c, fw.outputs[0])
     r = mix(nt, rockF.outputs[0], grass['rough'], rock['rough'], 'FLOAT'); n = mix(nt, rockF.outputs[0], grass['normal'], rock['normal'], 'VECTOR')
     if DAY: r = mix(nt, near_n[0], r, near_n[2], 'FLOAT'); n = mix(nt, near_n[0], n, near_n[1], 'VECTOR')
     r = mix(nt, sandF.outputs[0], r, sand['rough'], 'FLOAT'); n = mix(nt, sandF.outputs[0], n, sand['normal'], 'VECTOR')

@@ -72,7 +72,8 @@ for (let i = a; i <= b; i++) for (const side of [1, -1]) {
   // The verge itself, from the rail's foot out (one plant of a model file stands at each place, so it takes many places to cover
   // the ground as a real verge is covered): grass thick along the rail, thinning outward, small stones lying at the rail's foot.
   if (process.env.SPARSE_VERGE !== '1') {
-    for (let k = 0; k < 5; k++) { const [x, y] = at(6.0 + rng() ** 1.8 * 7); if (W.coastDist(x, y) > 3 && rng() < 0.9) add(rng() < 0.75 ? 'grass_medium_02' : 'grass_medium_01', x, y, 0.8 + rng() * 1.3); }
+    for (let k = 0; k < 10; k++) { const [x, y] = at(5.9 + rng() ** 1.6 * 5.5); if (W.coastDist(x, y) > 3 && rng() < 0.92) add(rng() < 0.6 ? 'grass_medium_02' : 'grass_medium_01', x, y, 1.1 + rng() * 1.6); }
+    if (rng() < 0.3) { const [x, y] = at(6.2 + rng() * 5); if (W.coastDist(x, y) > 4) add(rng() < 0.6 ? 'fern_02' : 'shrub_04', x, y, 0.7 + rng() * 0.9); }
     for (let k = 0; k < 4; k++) { const [x, y] = at(12 + rng() ** 1.3 * 30); if (W.coastDist(x, y) > 4 && rng() < 0.8) add('grass_medium_02', x, y, 1.2 + rng() * 1.5); }
     if (rng() < 0.5) { const [x, y] = at(5.75 + rng() * 2.2); add('rock_07', x, y, 0.03 + rng() ** 2 * 0.09); }
   }

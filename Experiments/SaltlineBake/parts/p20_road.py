@@ -119,7 +119,7 @@ if DAY:
     # galvanised steel a few years old: the zinc has gone matt and pale, so it reads light grey from any side (as pure metal its
     # shaded face mirrored the dark road and went black)
     _rb = rail.data.materials[0].node_tree.nodes['Principled BSDF']
-    _rb.inputs['Base Color'].default_value = (0.5, 0.52, 0.53, 1); _rb.inputs['Metallic'].default_value = 0.55; _rb.inputs['Roughness'].default_value = 0.62
+    _rb.inputs['Base Color'].default_value = (0.52, 0.54, 0.55, 1); _rb.inputs['Metallic'].default_value = 0.15; _rb.inputs['Roughness'].default_value = 0.7
 for o in (road, rail):
     for p in o.data.polygons: p.use_smooth = True
 post_mat = metal('post', (0.42, 0.43, 0.45), 0.5)

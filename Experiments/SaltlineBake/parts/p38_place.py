@@ -40,4 +40,22 @@ if not AREA_RUN:
         print('PLACE plants3d', len(S.get('plants', [])), flush=True)
     except Exception:
         import traceback; traceback.print_exc()
+    # the power line's wires (the game draws its own between the poles): three, hanging in a shallow curve from pole to pole
+    try:
+        P_ = [p for p in S.get('poles', [])]
+        if len(P_) > 1:
+            cu = bpy.data.curves.new('wires', 'CURVE'); cu.dimensions = '3D'; cu.bevel_depth = 0.009; cu.bevel_resolution = 1
+            for a_, b_ in zip(P_[:-1], P_[1:]):
+                if math.hypot(b_[0] - a_[0], b_[1] - a_[1]) > 70: continue
+                for off, top in ((-0.75, 9.15), (0.0, 9.15), (0.75, 9.15)):
+                    sp = cu.splines.new('POLY'); sp.points.add(12)
+                    for k in range(13):
+                        t = k / 12.0; ya = a_[3]; yb = b_[3]
+                        ax = a_[0] - math.sin(ya) * off; ay = a_[1] + math.cos(ya) * off; bx = b_[0] - math.sin(yb) * off; by_ = b_[1] + math.cos(yb) * off
+                        z = (a_[2] + (b_[2] - a_[2]) * t) + top - 0.9 * 4 * t * (1 - t)
+                        sp.points[k].co = (ax + (bx - ax) * t, ay + (by_ - ay) * t, z, 1)
+            wm = bpy.data.materials.new('wire'); wm.use_nodes = True; wb = wm.node_tree.nodes['Principled BSDF']; wb.inputs['Base Color'].default_value = (0.02, 0.02, 0.02, 1); wb.inputs['Roughness'].default_value = 0.6
+            wo = bpy.data.objects.new('wires', cu); wo.data.materials.append(wm); scn.collection.objects.link(wo)
+    except Exception:
+        import traceback; traceback.print_exc()
 mark('place')
