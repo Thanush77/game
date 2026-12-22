@@ -264,7 +264,7 @@ final class DriveRenderer {
     private let depthOn: MTLDepthStencilState, depthTest: MTLDepthStencilState, sampler: MTLSamplerState, white: MTLTexture
     private var behindRoad: MTLDepthStencilState?
     /// How strongly the wet road mirrors the car (0: dry).
-    var roadMirror: Float = 0.2
+    var roadMirror: Float = 0.14
     private(set) var carTriangles = 0; private(set) var hasCar = false
     /// 0 to 1: how hard the brake is pressed; the brake lights flare with it.
     var brakeGlow: Float = 0

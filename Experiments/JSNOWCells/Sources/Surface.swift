@@ -149,7 +149,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
 """
 
 final class SurfaceWorld {
-    struct Material { let region: String; let masked: Bool; let kind: Int32; let glow: Bool; var small = false }
+    struct Material { let region: String; let masked: Bool; let kind: Int32; let glow: Bool; var small = false; var stones = false }
     struct Info { let name: String; let lo: SIMD3<Float>; let hi: SIMD3<Float>; let materials: [Int] }
     /// A tile on the GPU, with its triangles kept on the CPU too (collisions for free walking) and its light probes.
     final class Tile {
@@ -196,6 +196,8 @@ final class SurfaceWorld {
     var skipFoliage = false; var foliageReach: Float = .infinity
     /// How far grass, ferns and low shrubs are drawn (inches); .infinity: everywhere.
     var smallPlantReach: Float = .infinity
+    /// How far the roadside stones and pebbles are drawn (inches).
+    var stoneReach: Float = .infinity
     private(set) var lastTiles = 0, lastTriangles = 0, framesMissingTiles = 0, tileLoadErrors = 0
 
     init(device: MTLDevice, header h: [String: Any], store: RegionStore) throws {
@@ -210,7 +212,8 @@ final class SurfaceWorld {
             let kind: Int32 = k == "foliage" ? 1 : (k == "water" ? 2 : (road ? 3 : (nm.hasPrefix("ground_") ? 4 : 0)))
             // small plants (grass, ferns, low shrubs): a few pixels each beyond a short distance, so not drawn there (SALTLINE)
             let small = kind == 1 && ["grass", "fern", "shrub_03", "shrub_04", "rooibos"].contains { nm.contains($0) }
-            mats.append(Material(region: m["region"] as? String ?? "", masked: m["masked"] as? Bool ?? false, kind: kind, glow: m["glow"] as? Bool ?? false, small: small))
+            let stones = nm.contains("rock_07")            // the roadside stones and pebbles (one scanned stone, many sizes)
+            mats.append(Material(region: m["region"] as? String ?? "", masked: m["masked"] as? Bool ?? false, kind: kind, glow: m["glow"] as? Bool ?? false, small: small, stones: stones))
         }
         materials = mats
         var list: [Info] = []
@@ -474,6 +477,7 @@ final class SurfaceWorld {
                 if m.masked != (pass == 1) { continue }
                 if m.masked && tex[d.material] == nil { continue }        // a leaf card whose picture has not arrived: nothing, not a grey board
                 if m.kind == 1 && (skipFoliage || far > foliageReach || (m.small && far > smallPlantReach)) { continue }
+                if m.stones && far > stoneReach { continue }
                 if !bound { bound = true; enc.setVertexBuffer(t.vertices, offset: 0, index: 0); enc.setFragmentTexture(t.light, index: 1); enc.setFragmentTexture(t.sun, index: 2) }
                 var mu = SurfaceMaterialUniforms(kind: m.kind, masked: m.masked ? 1 : 0, glow: m.glow ? 1 : 0, sunRed: t.sunRed ? 1 : 0)
                 enc.setVertexBytes(&mu, length: MemoryLayout<SurfaceMaterialUniforms>.stride, index: 2); enc.setFragmentBytes(&mu, length: MemoryLayout<SurfaceMaterialUniforms>.stride, index: 2)
