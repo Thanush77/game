@@ -1,0 +1,43 @@
+PLANT full_island_tree_01 triangles 1599403 -> 1599403 | full | size [4.76, 4.82, 5.03] | ['island_tree_01', 'leaf_island_tree_01_leaves', 'island_tree_01_branches']
+PLANT thin_island_tree_01 triangles 1599403 -> 30999 | quads: 44168 leaf pieces -> 11000 kept, grown x2.00; wood 539371 -> 8999 triangles | size [4.76, 4.82, 5.03] | ['island_tree_01', 'leaf_island_tree_01_leaves', 'island_tree_01_branches']
+PLANT island_tree_01 plants in the file 1
+PLANT full_tree_small_02 triangles 2062487 -> 2062487 | full | size [2.92, 4.29, 4.56] | ['tree_small_02_branches', 'leaf_tree_small_02_leaves', 'tree_small_02_trunk']
+PLANT thin_tree_small_02 triangles 2062487 -> 25000 | quads: 30250 leaf pieces -> 9000 kept, grown x1.80; wood 123107 -> 7000 triangles | size [2.92, 4.29, 4.56] | ['tree_small_02_branches', 'leaf_tree_small_02_leaves', 'tree_small_02_trunk']
+PLANT tree_small_02 plants in the file 1
+PLANT full_island_tree_02 triangles 1072212 -> 1072212 | full | size [4.21, 4.07, 3.41] | ['island_tree_02', 'leaf_island_tree_02_leaves', 'island_tree_02_branches']
+PLANT thin_island_tree_02 triangles 1072212 -> 31000 | quads: 29781 leaf pieces -> 11000 kept, grown x1.65; wood 357468 -> 9000 triangles | size [4.21, 4.07, 3.41] | ['island_tree_02', 'leaf_island_tree_02_leaves', 'island_tree_02_branches']
+PLANT island_tree_02 plants in the file 1
+PLANT full_shrub_02 triangles 27254 -> 27254 | full | size [2.18, 5.98, 2.61] | ['leaf_shrub_02']
+PLANT thin_shrub_02 triangles 27254 -> 928 | quads: 464 leaf pieces -> 464 kept, grown x1.00; wood 0 -> 0 triangles | size [2.18, 5.98, 2.61] | ['leaf_shrub_02']
+PLANT shrub_02 plants in the file 1
+PLANT full_shrub_04 triangles 27327 -> 27327 | full | size [0.58, 0.15, 0.22] | ['leaf_shrub_04']
+PLANT thin_shrub_04 triangles 27327 -> 1020 | quads: 528 leaf pieces -> 510 kept, grown x1.00; wood 0 -> 0 triangles | size [0.58, 0.15, 0.22] | ['leaf_shrub_04']
+PLANT shrub_04 plants in the file 1
+PLANT full_shrub_01 triangles 156012 -> 156012 | full | size [2.59, 0.22, 0.4] | ['leaf_shrub_01']
+PLANT thin_shrub_01 triangles 156012 -> 1200 | quads: 1736 leaf pieces -> 600 kept, grown x1.29; wood 0 -> 0 triangles | size [2.59, 0.22, 0.4] | ['leaf_shrub_01']
+PLANT shrub_01 plants in the file 1
+PLANT full_wild_rooibos_bush triangles 19438 -> 19438 | full | size [1.18, 0.84, 0.54] | ['leaf_wild_rooibos_bush_twigs', 'leaf_wild_rooibos_bush_leaves', 'wild_rooibos_bush']
+PLANT thin_wild_rooibos_bush triangles 19438 -> 3000 | quads: 2524 leaf pieces -> 900 kept, grown x1.60; wood 6740 -> 1200 triangles | size [1.18, 0.84, 0.54] | ['leaf_wild_rooibos_bush_twigs', 'leaf_wild_rooibos_bush_leaves', 'wild_rooibos_bush']
+PLANT wild_rooibos_bush plants in the file 4
+PLANT full_grass_medium_02 triangles 714 -> 714 | full | size [0.12, 0.12, 0.16] | ['leaf_grass_medium_02']
+PLANT thin_grass_medium_02 triangles 714 -> 36 | quads: 18 leaf pieces -> 18 kept, grown x1.00; wood 0 -> 0 triangles | size [0.12, 0.12, 0.16] | ['leaf_grass_medium_02']
+PLANT grass_medium_02 plants in the file 3
+PLANT full_calathea_orbifolia_01 triangles 5904 -> 5904 | full | size [0.6, 0.53, 0.42] | ['leaf_calathea_orbifolia_01']
+PLANT thin_calathea_orbifolia_01 triangles 5904 -> 900 | collapse | size [0.6, 0.53, 0.42] | ['leaf_calathea_orbifolia_01']
+PLANT calathea_orbifolia_01 plants in the file 5
+PLANT full_anthurium_botany_01 triangles 15808 -> 15808 | full | size [0.9, 1.14, 0.5] | ['leaf_anthurium_botany_01']
+PLANT thin_anthurium_botany_01 triangles 15808 -> 1200 | collapse | size [0.9, 1.14, 0.5] | ['leaf_anthurium_botany_01']
+PLANT anthurium_botany_01 plants in the file 6
+PLANT full_pachira_aquatica_01 triangles 23167 -> 23167 | full | size [0.74, 0.65, 1.3] | ['pachira_aquatica_01_bark', 'pachira_aquatica_01_leaves']
+PLANT thin_pachira_aquatica_01 triangles 23167 -> 3499 | collapse | size [0.74, 0.65, 1.3] | ['pachira_aquatica_01_bark', 'pachira_aquatica_01_leaves']
+PLANT pachira_aquatica_01 plants in the file 4
+PLANT full_fern_02 triangles 784 -> 784 | full | size [0.55, 0.61, 0.29] | ['leaf_fern_02']
+PLANT thin_fern_02 triangles 784 -> 784 | full | size [0.55, 0.61, 0.29] | ['leaf_fern_02']
+PLANT fern_02 plants in the file 4
+PLANT full_shrub_03 triangles 2385 -> 2385 | full | size [0.2, 0.15, 0.4] | ['leaf_shrub_03']
+PLANT thin_shrub_03 triangles 2385 -> 2385 | full | size [0.2, 0.15, 0.4] | ['leaf_shrub_03']
+PLANT shrub_03 plants in the file 4
+PLANT full_island_tree_03 triangles 2085320 -> 2085320 | full | size [2.97, 2.91, 2.62] | ['island_tree_03', 'leaf_island_tree_03_leaves', 'island_tree_03_branches']
+PLANT thin_island_tree_03 triangles 2085320 -> 31000 | quads: 58696 leaf pieces -> 11000 kept, grown x2.00; wood 676616 -> 9000 triangles | size [2.97, 2.91, 2.62] | ['island_tree_03', 'leaf_island_tree_03_leaves', 'island_tree_03_branches']
+PLANT island_tree_03 plants in the file 1
+PREVIEW written /home/runner/out
