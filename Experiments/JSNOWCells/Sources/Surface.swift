@@ -61,14 +61,18 @@ static float s_noise(float2 p) {
     return mix(mix(s_hash(i), s_hash(i + float2(1, 0)), w.x), mix(s_hash(i + float2(0, 1)), s_hash(i + float2(1, 1)), w.x), w.y);
 }
 fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant SM &m [[buffer(2)]],
-                      texture2d<half> albedo [[texture(0)]], texture2d<half> light [[texture(1)]], texture2d<half> sunTex [[texture(2)]], texture2d<half> skyTex [[texture(3)]], texturecube<half> surround [[texture(4)]], sampler tex [[sampler(0)]], sampler lin [[sampler(1)]],
+                      texture2d<half> albedo [[texture(0)]], texture2d<half> light [[texture(1)]], texture2d<half> sunTex [[texture(2)]], texture2d<half> skyTex [[texture(3)]], texturecube<half> surround [[texture(4)]], texture2d_array<half> detailTex [[texture(5)]], sampler tex [[sampler(0)]], sampler lin [[sampler(1)]],
                       raytracing::instance_acceleration_structure accel [[buffer(5), function_constant(RT_ON)]]) {
     float3 wdx = dfdx(in.world), wdy = dfdy(in.world); float2 udx = dfdx(in.uv), udy = dfdy(in.uv);    // (taken before the cut-out test)
     half4 a = albedo.sample(tex, in.uv);
     if (MASKED_PASS && a.a < (A2C ? 0.06h : 0.5h)) discard_fragment();
-    if (m.tint != 0) {                     // the palm's own colours, as its Blender material made them (green leaflets, grey-brown bark)
+    // m.tint carries more than the tint (SurfaceWorld.init packs it): bits 0-3 the tint itself (1: palm leaves); bit 4: rock (two
+    // layings of the detail layer are mixed where a face turns); bits 8-11: which layer of the scanned detail this kind of
+    // surface takes, plus one (0: none); bits 12-23: one repeat of that layer, centimetres; bits 24-30: its mean roughness, hundredths
+    int tintv = m.tint & 15; int dl = (m.tint >> 8) & 15;
+    if (tintv != 0) {                      // the palm's own colours, as its Blender material made them (green leaflets, grey-brown bark)
         float nz = s_noise(in.world.xy / 39.37 * 1.7 + in.world.z / 39.37 * 0.9);
-        a.rgb = m.tint == 1 ? half3(mix(float3(0.09, 0.15, 0.03), float3(0.24, 0.27, 0.07), nz)) : half3(mix(float3(0.2, 0.17, 0.12), float3(0.34, 0.3, 0.22), nz)) * a.rgb;
+        a.rgb = tintv == 1 ? half3(mix(float3(0.09, 0.15, 0.03), float3(0.24, 0.27, 0.07), nz)) : half3(mix(float3(0.2, 0.17, 0.12), float3(0.34, 0.3, 0.22), nz)) * a.rgb;
     }
     half outA = 1.0h;
     if (A2C && MASKED_PASS) { half wa = max(half(fwidth(float(a.a))), 0.0001h); outA = saturate((a.a - 0.5h) / wa + 0.5h); }
@@ -98,18 +102,60 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         fine = half(saturate(1.0 - pix / 0.035));
         if (fine > 0.0h) {
             grain = half(s_noise(gp * 90.0) * 0.6 + s_noise(gp * 31.0 + 7.7) * 0.4);
-            a.rgb *= 1.0h + fine * (grain - 0.5h) * (m.kind == 3 ? 0.5h : 0.7h);
+            a.rgb *= 1.0h + fine * (grain - 0.5h) * (m.kind == 3 ? 0.5h : 0.7h) * (dl > 0 ? 0.45h : 1.0h);    // (with a scanned detail layer, most of the grain is its work)
         }
     }
     if (m.kind >= 3 && (fm & 2) == 0) {                     // (uniform per draw, so the derivatives below stay defined)
         // ground and road relief from their own pictures (SALTLINE): the light stones and dark cracks of the baked colour are
         // read as height, and the surface-gradient bump (Mikkelsen 2010) tilts the normal by it; no extra texture, a few
         // instructions, fading out by 60 m where a pixel covers more than a stone
-        float h = float(dot(a.rgb, half3(0.3h, 0.59h, 0.11h))) * (m.kind == 3 ? 0.9 : 2.2) * saturate(1.0 - dist / 2400.0);
+        // (half as strong where a scanned detail layer gives the stones their real shape: the picture keeps the cracks and patches)
+        float h = float(dot(a.rgb, half3(0.3h, 0.59h, 0.11h))) * (m.kind == 3 ? 0.9 : 2.2) * saturate(1.0 - dist / 2400.0) * (dl > 0 ? 0.5 : 1.0);
         float3 dpx = dfdx(in.world), dpy = dfdy(in.world); float3 nn = float3(n);
         float3 r1 = cross(dpy, nn), r2 = cross(nn, dpx); float det = dot(dpx, r1);
         float3 g = sign(det) * (dfdx(h) * r1 + dfdy(h) * r2);
         n = half3(normalize(abs(det) * nn - g));
+    }
+    // The small shape and shine of this kind of surface, from its scan (Experiments/SaltlineBake/detail_pack.py: one tiling layer
+    // a kind; r g: the normal's tilt toward +u and +v, b: roughness, a: how open the point is to the sky, b and a relative to
+    // their mean so the layer never changes a surface's average look). The layer is laid along the two world directions the
+    // face looks along least (ground and road: x and y; a wall, a trunk, a rail: one level direction and straight down), read
+    // once near the eye (twice on rock, where a face turns from one laying to the next, so no seam shows), and fades out where
+    // a pixel covers more than its stones or the surface is far off: there this costs nothing.
+    // nd is the normal the sun's own light meets. On a wet road n, which the mirror below uses, keeps a third of the tilt: the
+    // film of water lies smoother than the stones under it.
+    half3 nd = n; half dfade = 0.0h; half drel = 1.0h; half dopen = 1.0h;
+    if (dl > 0 && (fm & 2) == 0) {
+        float pixm = max(length(wdx), length(wdy)) / 39.37;                 // metres a pixel covers, the longer way
+        dfade = half(saturate(2.0 - pixm / 0.06) * saturate(1.75 - dist / 1600.0));
+        if (dfade > 0.0h) {
+            float rep = max(float((m.tint >> 12) & 4095), 1.0) * 0.3937;      // one repeat of the layer, inches
+            uint layer = uint(dl - 1); float3 an = abs(float3(n0));
+            int ax1 = (m.kind == 3 || m.kind == 4 || (an.z >= an.x && an.z >= an.y)) ? 2 : (an.x >= an.y ? 0 : 1);
+            float3 Tu = ax1 == 0 ? float3(0.0, 1.0, 0.0) : float3(1.0, 0.0, 0.0);
+            float3 Tv = ax1 == 2 ? float3(0.0, 1.0, 0.0) : float3(0.0, 0.0, -1.0);
+            half4 dt = detailTex.sample(tex, float2(dot(in.world, Tu), dot(in.world, Tv)) / rep, layer,
+                                        gradient2d(float2(dot(wdx, Tu), dot(wdx, Tv)) / rep, float2(dot(wdy, Tu), dot(wdy, Tv)) / rep));
+            float3 tilt = Tu * (float(dt.r) * 2.0 - 1.0) + Tv * (float(dt.g) * 2.0 - 1.0);
+            if ((m.tint & 16) != 0) {
+                float first = max(an.x, max(an.y, an.z));
+                int ax2 = ax1 == 2 ? (an.x >= an.y ? 0 : 1) : (ax1 == 0 ? (an.y >= an.z ? 1 : 2) : (an.x >= an.z ? 0 : 2));
+                float second = ax2 == 0 ? an.x : (ax2 == 1 ? an.y : an.z);
+                float w2 = saturate((second / max(first, 0.001) - 0.6) / 0.4) * 0.5;
+                if (w2 > 0.02) {
+                    float3 Su = ax2 == 0 ? float3(0.0, 1.0, 0.0) : float3(1.0, 0.0, 0.0);
+                    float3 Sv = ax2 == 2 ? float3(0.0, 1.0, 0.0) : float3(0.0, 0.0, -1.0);
+                    half4 dt2 = detailTex.sample(tex, float2(dot(in.world, Su), dot(in.world, Sv)) / rep, layer,
+                                                 gradient2d(float2(dot(wdx, Su), dot(wdx, Sv)) / rep, float2(dot(wdy, Su), dot(wdy, Sv)) / rep));
+                    tilt = mix(tilt, Su * (float(dt2.r) * 2.0 - 1.0) + Sv * (float(dt2.g) * 2.0 - 1.0), w2); dt = mix(dt, dt2, half(w2));
+                }
+            }
+            float3 nflat = float3(n0); tilt -= nflat * dot(tilt, nflat);     // along the surface (the laying is only nearly so)
+            float lean = float(dfade) * (m.kind == 5 ? 1.0 : 0.85);
+            nd = half3(normalize(float3(n) + tilt * lean));
+            n = m.kind == 3 ? half3(normalize(float3(n) + tilt * (lean * 0.3))) : nd;
+            drel = mix(1.0h, dt.b * 2.0h, dfade); dopen = mix(1.0h, clamp(dt.a * 2.0h, 0.45h, 1.3h), dfade);
+        }
     }
     if (m.kind == 3 && (fm & 2) == 0) {    // standing water in the road's dips: flat and black, a sharp mirror
         // Water stands where a road holds it: in the ruts the wheels have pressed (1.0 and 2.6 m from the middle, both lanes) and
@@ -134,15 +180,17 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         g *= 3.0 * saturate(1.0 - dist / (1400.0 * 39.37)) + 0.25;
         n = half3(normalize(float3(-g.x, -g.y, 1.0)));
     }
+    if (dfade > 0.0h) nd = normalize(mix(nd, n0, puddle)); else nd = n;      // (standing water covers the stones; without a detail layer there is one normal, as before)
     half3 ind = light.sample(lin, in.luv).rgb;                         // indirect light: sky and every bounce
     if (m.kind == 1) ind = max(ind * 1.35h, half3(u.skyColour.rgb) * 0.2h);    // a leaf in deep shade still sees a patch of sky (and the evening sky is most of the light there is)
+    ind *= dopen;                                                      // the scanned detail: hollows between stones and in bark see less of the sky (1 without a layer)
     if (u.weather.w > 0.5) return half4(a.rgb * ind, 1.0h);            // -gpu-probe "plainShade": two texture reads, no lighting maths
     half4 S = sunTex.sample(lin, in.luv); half sunA = m.sunRed != 0 ? S.r : S.a;   // split light: own 8-bit texture; else the atlas's alpha
     if (u.weather.z > 0.5) {               // distance to the shadow edge (0.5 on it): a straight, sharp edge at any texel size, eased over one pixel
         half code = sunA; half w = half(max(fwidth(float(code)), m.kind == 5 ? 0.24 : 0.06));
         sunA = smoothstep(0.5h - w, 0.5h + w, code);
     }
-    half cosl = max(dot(n, half3(-u.sun.xyz)), 0.0h);
+    half cosl = max(dot(nd, half3(-u.sun.xyz)), 0.0h) * mix(1.0h, min(dopen, 1.0h), 0.5h);    // (nd: the scanned detail's normal; its hollows are half in their own shade)
     if (m.kind == 1) cosl = crown > 0.5h ? saturate((dot(n, half3(-u.sun.xyz)) + 0.3h) / 1.3h)        // a crown: its sunward side lit, the light wrapping a little way round
                                          : 0.3h + 0.7h * abs(dot(n, half3(-u.sun.xyz)));              // a leaf is lit from either side (thin, it passes and scatters the light)
     half open = saturate(sunA * 1.4h + 0.15h);                          // rain only wets what the sky can reach
@@ -177,8 +225,16 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     if (m.kind >= 3) {                                                   // the low sun glinting on stones, asphalt and damp mud
         half3 hv = normalize(vd - half3(u.sun.xyz)); half nh = saturate(dot(n, hv));
         half shine = m.kind == 3 ? 0.07h + 0.5h * roadWet : 0.035h;
-        c += half3(u.sunIrr.rgb) * sunA * cosl * shine * pow(nh, m.kind == 3 ? 90.0h : 40.0h) * 6.0h;
+        // (with a scanned detail layer each stone glints by its own tilt and smoothness: gloss is 1 at the layer's mean roughness,
+        //  more on its smoother points, less on its rougher; without a layer nd is n and gloss 1, as before)
+        half gloss = clamp(2.0h - drel, 0.5h, 1.6h); half nhd = saturate(dot(nd, hv));
+        c += half3(u.sunIrr.rgb) * sunA * cosl * shine * gloss * gloss * pow(nhd, (m.kind == 3 ? 90.0h : 40.0h) * gloss) * 6.0h;
         if (m.kind == 3) c += half3(u.sunIrr.rgb) * sunA * roadWet * (pow(nh, 600.0h) * (4.0h + 30.0h * puddle) + pow(nh, 40.0h) * 0.25h);   // the sun's streak on the wet road
+    }
+    if (m.kind == 0 && dfade > 0.0h) {      // rock and bark, damp after the rain: the low sun on their smoother faces, and the sky's light along their edges
+        half3 hv = normalize(vd - half3(u.sun.xyz)); half gloss = clamp(2.0h - drel, 0.5h, 1.6h);
+        c += half3(u.sunIrr.rgb) * sunA * cosl * pow(saturate(dot(nd, hv)), 28.0h * gloss) * (0.05h * gloss * gloss * dfade);
+        c += ind * half3(u.skyMul.rgb) * (pow(1.0h - saturate(dot(nd, vd)), 4.0h) * 0.06h * gloss * dfade);
     }
     if (m.kind == 5) c *= 0.28h;                                         // steel: little diffuse light, mostly reflection (below)
     half mirror = m.kind == 2 || m.kind == 5 ? 1.0h : max(wet, roadWet);    // water, steel and wet ground reflect the sky
@@ -186,8 +242,13 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         half fres = 0.04h + 0.96h * pow(1.0h - saturate(dot(n, vd)), 5.0h);
         // wet asphalt: a soft sheen broken up by its stones where the film is thin, a sharp mirror where water stands
         // (rough wet stone throws light back over a wider angle than a smooth film: a floor under the film's own reflectance)
-        if (m.kind == 3) fres = mix((fres * 0.8h + 0.07h) * (0.5h + 0.6h * mix(1.0h, grain * 1.7h, fine)), min(fres * 1.3h + 0.02h, 1.0h), puddle);
+        // (with a scanned detail layer the sheen is broken up by the stones themselves, as far as the layer reaches: its smoother
+        //  points and the hollows where the water gathers mirror more, the rough tops that stand out of the film less)
+        half grainD = grain; half fineD = fine;
+        if (dfade > 0.0h) { grainD = mix(grain, saturate(0.5h + (1.0h - drel) * 0.9h + (1.0h - dopen) * 0.35h), dfade); fineD = max(fine, dfade); }
+        if (m.kind == 3) fres = mix((fres * 0.8h + 0.07h) * (0.5h + 0.6h * mix(1.0h, grainD * 1.7h, fineD)), min(fres * 1.3h + 0.02h, 1.0h), puddle);
         if (m.kind == 5) fres = 0.35h + 0.65h * pow(1.0h - saturate(dot(n, vd)), 5.0h);           // zinc: a metal's reflectance
+        if (m.kind == 5) fres *= clamp(1.5h - 0.5h * drel, 0.6h, 1.4h);                           // each zinc crystal a little brighter or duller than the next (1 without a layer)
         half3 env = half3(u.skyColour.rgb);
         bool around = m.kind == 3 && u.skyColour.w > 0.5;
         if (u.skyMap.z > 0.5 && !around) {                              // the backdrop itself, seen in the mirror direction
@@ -199,30 +260,29 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         }
         if (around) {                 // what stands beside the road, seen in the wet: the palms and the hillside as dark shapes against the sky's glow
             float3 r = reflect(-float3(vd), float3(n)); r.z = abs(r.z) + 0.02;      // (the picture of the car's surroundings, drawn one side a frame)
-            half3 sc = surround.sample(tex, r, level(3.2 - 1.9 * float(puddle))).rgb;        // never the sharpest level: a 256 cube would show its squares
-            // Ray tracing (-rt): the mirror ray is followed through the level's own triangles. Where it lands on something, the
-            // surroundings picture is read toward that very point (so a post's reflection stands under the post, a trunk's under the
-            // trunk); where it lands on nothing, the far world itself is mirrored at its own detail, not through a small cube.
-            bool open_sky = false;
-            if (RT_ON && u.cubeAt.w > 0.5 && dist < 2600.0) {
-                raytracing::ray rr; rr.origin = in.world + float3(n0) * 1.5; rr.direction = normalize(r); rr.min_distance = 2.0; rr.max_distance = 9000.0;
+            // Ray tracing (-rt): the mirror ray is followed through the level's solid triangles (ground, rails, posts, trunks, rock,
+            // signs). Where it lands, the surroundings picture is read toward that very point, so a post's reflection stands under the
+            // post and a trunk's under the trunk. Without it the picture is read along the mirror direction, as from the car.
+            float3 look = r;
+            if (RT_ON && u.cubeAt.w > 0.5 && dist < 1400.0) {
+                raytracing::ray rr; rr.origin = in.world + float3(n0) * 1.5; rr.direction = normalize(r); rr.min_distance = 2.0; rr.max_distance = 6000.0;
                 raytracing::intersector<raytracing::triangle_data, raytracing::instancing> isect;
                 isect.force_opacity(raytracing::forced_opacity::opaque);
                 auto hit = isect.intersect(rr, accel, 0xFF);
-                // (only tiles within 150 m are in the structures: a low ray that finds nothing may still meet far trees, so it keeps the picture)
-                if (hit.type == raytracing::intersection_type::none) open_sky = u.skyMap.z > 0.5 && rr.direction.z > 0.07;
-                else {
-                    float3 hp = rr.origin + rr.direction * hit.distance; float3 toward = normalize(hp - u.cubeAt.xyz);
-                    sc = surround.sample(tex, toward, level(2.2 - 1.6 * float(puddle))).rgb;
-                }
+                if (hit.type != raytracing::intersection_type::none) look = rr.origin + rr.direction * hit.distance - u.cubeAt.xyz;
             }
+            half4 sc4 = surround.sample(tex, look, level(2.8 - 2.2 * float(puddle)));          // (a: 1 where the level itself was drawn, 0 where only the far world shows)
+            half3 sc = sc4.rgb;
             // that picture is as the screen shows it (after the camera's curve); back to light, so a mirror is never brighter than what it mirrors
             half3 shown = pow(max(sc, half3(0.0h)), half3(2.2h));
             half3 ev = shown / max(half3(1.25h) - shown, half3(0.2h)) * (0.8h / max(half(u.sun.w), 0.2h)) * half3(1.08h, 1.0h, 0.94h);
-            if (open_sky) {
+            // what the picture shows of the far world (sky, clouds, sun, far hills) is mirrored from the far world itself, at its own
+            // detail: a small cube would blur the clouds away. The level's own shapes (palms, trunks, rails) stay from the picture.
+            if (u.skyMap.z > 0.5) {
                 float3 rn = normalize(r); float az = atan2(rn.y, rn.x); float el = asin(clamp(rn.z, -1.0, 1.0));
                 float2 suv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), clamp(u.skyMap.z > 1.5 ? (1.3089969 - el) / 1.5707963 : 0.5 - el / 3.14159265, 0.001, 0.999));
-                half3 sk = skyTex.sample(tex, suv, level(2.4 - 2.2 * float(puddle))).rgb; ev = pow(sk, half3(2.2h)) * half3(1.75h, 1.5h, 1.3h);
+                half3 sk = skyTex.sample(tex, suv, level(2.6 - 2.4 * float(puddle))).rgb;
+                ev = mix(pow(sk, half3(2.2h)) * half3(1.75h, 1.5h, 1.3h), ev, saturate(sc4.a));
             }
             // beads of water on the stones near the eye, each a point of that light (they pass under the car, they do not swim)
             // (only where a bead covers more than a pixel, so nothing glitters or crawls: the nearest few metres)
@@ -274,6 +334,10 @@ final class SurfaceWorld {
         let positions: [SIMD3<Float>]; let triangles: [UInt32]; let buckets: [Int: [Int32]]
         let probePlaces: [SIMD4<Float>]; let probeSky: [Float]      // x y z sun; average indirect light (luminance)
         let probeGrid: [Int: [Int]]; let openSky: Float              // probes by 2 m square; this tile's open-sky light (brightest tenth)
+        /// Each draw's own box (30 inches wider than its corners: leaves sway), for the view test draw by draw; empty: no such test.
+        var drawLo: [SIMD3<Float>] = []; var drawHi: [SIMD3<Float>] = []
+        /// Bytes this tile holds on the GPU (corners, triangles, light) and on the CPU (what collisions need), for the status file.
+        var gpuBytes = 0; var cpuBytes = 0
         init(info: Info, vertices: MTLBuffer, indices: MTLBuffer, light: MTLTexture, sun: MTLTexture, sunRed: Bool, draws: [(material: Int, first: Int, count: Int)], positions: [SIMD3<Float>], triangles: [UInt32],
              buckets: [Int: [Int32]], probePlaces: [SIMD4<Float>], probeSky: [Float]) {
             self.info = info; self.vertices = vertices; self.indices = indices; self.light = light; self.sun = sun; self.sunRed = sunRed; self.draws = draws; self.positions = positions; self.triangles = triangles
@@ -306,11 +370,24 @@ final class SurfaceWorld {
     private var openSky: Float = 0
     /// A 360-degree picture of the world beyond the level (SALTLINE's sky.jpg), reflected by water and wet roads; skyMap as SurfaceUniforms.skyMap.
     var skyTexture: MTLTexture?; var skyMap = SIMD4<Float>(0, 0, 0, 0)
+    /// The scanned detail of surfaces (Experiments/SaltlineBake/detail_pack.py; the level header's "detail"): one tiling layer a
+    /// kind of surface (asphalt, gravel, rock, bark, steel) holding the scan's normal tilt, roughness and openness to the sky,
+    /// which the surface shader lays over the baked picture near the eye. The layers are regions of the level like tiles and
+    /// materials (fetched and checked against the level's sha256 list). Until they have arrived, and for good in a level without
+    /// them, a one-texel neutral layer is bound: no tilt, mean roughness, mean openness, so the picture is exactly as before.
+    private struct DetailLayer { let region: String; let kind: String }
+    private var detailLayers: [DetailLayer] = []; private var detailSize = 0, detailLevels = 0
+    private var detailTexture: MTLTexture?
+    /// 0: this level has no detail layers; 1: waiting for them; 2: on the GPU; 3: they could not be had (neutral layer stays).
+    private(set) var detailState = 0
+    /// What a pass binds at texture 5 of the surface shader.
+    var detailForPass: MTLTexture? { lock.lock(); defer { lock.unlock() }; return detailTexture }
     /// A cube picture of what stands round the player's car (SALTLINE draws it one side a frame): the wet road mirrors it, so the
     /// trees beside the road lie dark in it and the sky's glow bright between them. nil: the road mirrors the backdrop alone.
     var surroundCube: MTLTexture?
     /// Ray tracing (launch flag -rt): the level's triangles near the car in the GPU's own structures, for the wet road's mirror rays.
     var roadRays: RoadRays?; var cubeCentre = SIMD3<Float>(0, 0, 0); private(set) var raysTraced = false
+    private lazy var cutOutMaterials: Set<Int> = { var s = Set<Int>(); for (i, m) in materials.enumerated() where m.masked { s.insert(i) }; return s }()
     private lazy var noCube: MTLTexture? = device.makeTexture(descriptor: MTLTextureDescriptor.textureCubeDescriptor(pixelFormat: .rgba8Unorm, size: 1, mipmapped: false))
     /// Rain on the ground without the open world's weather (0 dry - 1 soaked), when no open world sets it.
     var wetness: Float = 0
@@ -333,6 +410,26 @@ final class SurfaceWorld {
         func floats(_ v: Any?) -> [Float] { (v as? [NSNumber] ?? []).map { $0.floatValue } }
         func v3(_ v: Any?) -> SIMD3<Float> { let f = floats(v); return f.count >= 3 ? SIMD3(f[0], f[1], f[2]) : .zero }
         guard let ts = h["tiles"] as? [[String: Any]], let ms = h["materials"] as? [[String: Any]] else { throw PackError(description: "surface level: no tiles or materials") }
+        // The scanned detail layers (detail_pack.py; -no-detail leaves them out): which kind of surface takes which layer, how
+        // large one repeat of it is, its mean roughness. Packed into the tint of each material of that kind (bits 8 to 30),
+        // where the surface shader reads them (see s_frag); the layers themselves are loaded after everything else is set up.
+        var layersFound: [DetailLayer] = []; var detailBits: [String: Int32] = [:]; var sizeFound = 0, levelsFound = 0
+        if let dh = h["detail"] as? [String: Any], let layerList = dh["layers"] as? [[String: Any]], !LaunchArgs.all.contains("-no-detail") {
+            let size: Int = (dh["size"] as? NSNumber)?.intValue ?? 0, levels: Int = (dh["levels"] as? NSNumber)?.intValue ?? 0
+            if size >= 64, size <= 2048, size & (size - 1) == 0, levels >= 1, levels <= 12, (size >> (levels - 1)) >= 1 {
+                for l in layerList {
+                    guard layersFound.count < 15, let region = l["region"] as? String, let cls = l["class"] as? String, store.infos[region] != nil else { continue }
+                    let mm: Int = (l["millimetres"] as? NSNumber)?.intValue ?? 2000
+                    let cm: Int = min(max(mm / 10, 5), 4095)
+                    let rough: Float = (l["roughness"] as? NSNumber)?.floatValue ?? 0.6
+                    let r100: Int = rough.isFinite ? min(max(Int((rough * 100).rounded()), 1), 100) : 60
+                    let index: Int = layersFound.count
+                    if detailBits[cls] == nil { detailBits[cls] = Int32(((index + 1) << 8) | (cm << 12) | (r100 << 24)) }
+                    layersFound.append(DetailLayer(region: region, kind: cls))
+                }
+                sizeFound = size; levelsFound = levels
+            }
+        }
         var mats: [Material] = []
         for m in ms {
             let k = (m["kind"] as? String) ?? "plain"; let nm = (m["name"] as? String) ?? ""; let road = nm.hasPrefix("road_")
@@ -346,10 +443,20 @@ final class SurfaceWorld {
             let tree = ["island_tree", "tree_small"].contains { nm.contains($0) }
             let lod: Int8 = nm.hasPrefix("card_") ? (nm.contains("_lod_") ? 2 : 0) : (tree ? 1 : 0)
             let stones = nm.contains("rock_07")            // the roadside stones and pebbles (one scanned stone, many sizes)
-            let tint: Int32 = nm.contains("palm_leaf") ? 1 : 0
+            var tint: Int32 = nm.contains("palm_leaf") ? 1 : 0
+            if !detailBits.isEmpty, !(m["masked"] as? Bool ?? false) {
+                // which scanned detail layer this kind of surface takes: the road asphalt, the ground gravel and soil, steel its
+                // zinc; of the rest, trunks, limbs and poles bark, and stones, boulders and rock faces rock (bit 4: two layings mixed)
+                let woody: Bool = kind == 0 && (tree || ["bark", "trunk", "branch", "pole_wood"].contains { nm.contains($0) })
+                let rocky: Bool = kind == 0 && !woody && ["rock", "boulder", "coast_", "cliff", "stone"].contains { nm.contains($0) }
+                var cls = ""
+                if kind == 3 { cls = "asphalt" } else if kind == 4 { cls = "gravel" } else if kind == 5 { cls = "steel" } else if woody { cls = "bark" } else if rocky { cls = "rock" }
+                if let bits = detailBits[cls] { tint |= bits; if rocky { tint |= 16 } }
+            }
             mats.append(Material(region: m["region"] as? String ?? "", masked: m["masked"] as? Bool ?? false, kind: kind, glow: m["glow"] as? Bool ?? false, small: small, stones: stones, tint: tint, card: nm.hasPrefix("card_"), sign: nm.contains("chevron") || nm.contains("reflector") || nm.hasPrefix("sign_"), lod: lod))
         }
         materials = mats
+        detailLayers = layersFound; detailSize = sizeFound; detailLevels = levelsFound
         var list: [Info] = []
         for t in ts {
             guard let name = t["name"] as? String, let b = t["bounds"] as? [Any], b.count == 2 else { continue }
@@ -373,6 +480,92 @@ final class SurfaceWorld {
         let mid: [UInt8] = [128, 128, 128, 255]; g.replace(region: MTLRegionMake2D(0, 0, 1, 1), mipmapLevel: 0, withBytes: mid, bytesPerRow: 4)
         depthState = ds; textureSampler = s0; lightSampler = s1; grey = g
         NSLog("CELLS SURFACE level tiles=%lld materials=%lld light=%@", Int64(infos.count), Int64(materials.count), (h["lightFormat"] as? String ?? "rgba16f") as NSString)
+        // the scanned detail: a neutral layer now (bound in every pass), the level's own layers as soon as they are here
+        detailTexture = SurfaceWorld.neutralDetail(device, layers: max(1, detailLayers.count))
+        if !detailLayers.isEmpty {
+            detailState = 1
+            NSLog("CELLS SURFACE detail layers named=%lld size=%lld levels=%lld", Int64(detailLayers.count), Int64(detailSize), Int64(detailLevels))
+            loader.async { [weak self] in self?.detailStep(0, lastAsked: -1000) }
+        }
+    }
+
+    // MARK: scanned detail layers (detail_pack.py)
+
+    /// A one-texel layer that changes nothing (no tilt, mean roughness, mean openness), one slice for each layer the level names.
+    private static func neutralDetail(_ device: MTLDevice, layers: Int) -> MTLTexture? {
+        let td = MTLTextureDescriptor(); td.textureType = .type2DArray; td.pixelFormat = .rgba8Unorm; td.width = 1; td.height = 1; td.arrayLength = layers
+        td.mipmapLevelCount = 1; td.usage = .shaderRead; td.storageMode = .shared
+        guard let t = device.makeTexture(descriptor: td) else { return nil }
+        let mid: [UInt8] = [128, 128, 128, 128]
+        for k in 0..<layers { t.replace(region: MTLRegionMake2D(0, 0, 1, 1), mipmapLevel: 0, slice: k, withBytes: mid, bytesPerRow: 4, bytesPerImage: 4) }
+        return t
+    }
+
+    /// A detail layer's bytes: from the level's cache if it is there, else from its file if that is whole (its length and
+    /// sha256 checked against the level's list, as the cache checks every region), else nil.
+    private func detailData(_ name: String) -> Data? {
+        if store.has(name) { return store.data(name) }
+        guard let info = store.infos[name], let d = try? Data(contentsOf: store.file(name), options: .alwaysMapped), d.count == info.bytes else { return nil }
+        let hex: String = SHA256.hash(data: d).map { String(format: "%02x", $0) }.joined()
+        return hex == info.sha256 ? d : nil
+    }
+
+    /// Waits for the detail layers, asking the level's source for those not on the phone (again every half minute, for two
+    /// minutes), then puts on the GPU what has come. Runs on the loader's queue, never on the frame's.
+    private func detailStep(_ tries: Int, lastAsked: Int) {
+        var blobs: [Data?] = []; var missing: [String] = []
+        for l in detailLayers { let d: Data? = detailData(l.region); blobs.append(d); if d == nil { missing.append(l.region) } }
+        if missing.isEmpty || tries >= 240 { buildDetail(blobs); return }
+        var asked: Int = lastAsked
+        if tries - lastAsked >= 60, let fetch = store.fetch {
+            asked = tries
+            for name in missing { fetch(name, store.file(name)) { _ in } }
+        }
+        loader.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.detailStep(tries + 1, lastAsked: asked) }
+    }
+
+    /// One detail layer's texels out of its region file (every level, largest first, four bytes a texel, rows top to bottom), or nil.
+    private static func detailPixels(_ d: Data, size: Int, levels: Int) -> [UInt8]? {
+        guard d.count > 12, d.prefix(4) == Data("JSND".utf8) else { return nil }
+        let n: Int = Int(d.subdata(in: 8..<12).withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }); let base: Int = 12 + n
+        guard n > 0, base <= d.count, let h = (try? JSONSerialization.jsonObject(with: d.subdata(in: 12..<base))) as? [String: Any] else { return nil }
+        let r: [Int] = (h["blob"] as? [NSNumber] ?? []).map { $0.intValue }
+        var want: Int = 0
+        for level in 0..<levels { let s: Int = max(1, size >> level); want += s * s * 4 }
+        guard r.count == 3, r[0] >= 0, r[1] > 0, base + r[0] + r[1] <= d.count, r[2] == want else { return nil }
+        guard (h["size"] as? NSNumber)?.intValue == size, (h["levels"] as? NSNumber)?.intValue == levels else { return nil }
+        return try? inflateRaw(d.subdata(in: (base + r[0])..<(base + r[0] + r[1])), expected: want)
+    }
+
+    private func buildDetail(_ blobs: [Data?]) {
+        let size: Int = detailSize, levels: Int = detailLevels, count: Int = detailLayers.count
+        let td = MTLTextureDescriptor(); td.textureType = .type2DArray; td.pixelFormat = .rgba8Unorm; td.width = max(size, 1); td.height = max(size, 1); td.arrayLength = max(count, 1)
+        td.mipmapLevelCount = max(levels, 1); td.usage = .shaderRead; td.storageMode = .shared
+        guard count > 0, size > 0, levels > 0, let t = device.makeTexture(descriptor: td) else { lock.lock(); detailState = 3; lock.unlock(); return }
+        var good = 0
+        for k in 0..<count {
+            var pixels: [UInt8]? = nil
+            if k < blobs.count, let d = blobs[k] { pixels = SurfaceWorld.detailPixels(d, size: size, levels: levels) }
+            if pixels != nil { good += 1 }
+            else { NSLog("CELLS SURFACE detail layer %@ (%@) is missing or damaged: that kind of surface keeps its plain look", detailLayers[k].region as NSString, detailLayers[k].kind as NSString) }
+            var at: Int = 0
+            for level in 0..<levels {
+                let s: Int = max(1, size >> level); let n: Int = s * s * 4
+                let where_ = MTLRegionMake2D(0, 0, s, s)
+                if let p = pixels {
+                    let start: Int = at
+                    p.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+                        if let b = raw.baseAddress { t.replace(region: where_, mipmapLevel: level, slice: k, withBytes: b + start, bytesPerRow: s * 4, bytesPerImage: n) }
+                    }
+                } else {
+                    let flat = [UInt8](repeating: 128, count: n)
+                    t.replace(region: where_, mipmapLevel: level, slice: k, withBytes: flat, bytesPerRow: s * 4, bytesPerImage: n)
+                }
+                at += n
+            }
+        }
+        lock.lock(); if good > 0 { detailTexture = t }; detailState = good > 0 ? 2 : 3; lock.unlock()
+        NSLog("CELLS SURFACE detail layers on the GPU=%lld of %lld, %lld x %lld", Int64(good), Int64(count), Int64(size), Int64(size))
     }
 
     private func pipeline(_ format: MTLPixelFormat, masked: Bool = false, rays: Bool = false) throws -> MTLRenderPipelineState {
@@ -395,7 +588,21 @@ final class SurfaceWorld {
     /// The tiles in reach and the ones the camera is heading for: asked of the region store (Telegram), and put on the GPU once here.
     /// A level too large to hold whole: as memory runs short, what lies behind the camera is let go first (the kept circle
     /// slides forward along the way the camera is going and shrinks), so the road ahead is always there.
+    /// (From the frame loop this only hands the planning to a queue of its own: it walks every tile of the level, and at twenty
+    ///  times a second it was a share of the frame's 8 ms. A plan still running when the next is asked for is left to finish.)
     func prefetch(eye: SIMD3<Float>, ahead: SIMD3<Float>) {
+        lock.lock(); if planning { lock.unlock(); return }; planning = true; lock.unlock()
+        planner.async { [weak self] in
+            guard let s = self else { return }
+            s.plan(eye: eye, ahead: ahead)
+            s.lock.lock(); s.planning = false; s.lock.unlock()
+        }
+    }
+    private let planner = DispatchQueue(label: "jsnow.surface.planner", qos: .userInitiated)
+    private let planLock = NSLock(); private var planning = false
+    /// The plan itself, on the caller's thread (the loading screen and the wait for the road round the car need its answer at once).
+    private func plan(eye: SIMD3<Float>, ahead: SIMD3<Float>) {
+        planLock.lock(); defer { planLock.unlock() }
         let mem = MemoryGauge.read()
         let want: Float = Float(min(1, max(0, (1500 - mem.roomMB) / 800)))          // 0 with 1.5 GB to spare, 1 with 700 MB
         memoryTight = want > memoryTight ? want : max(want, memoryTight - 0.002)     // tightens at once, eases slowly (no loading and letting go in turns)
@@ -406,11 +613,14 @@ final class SurfaceWorld {
         let centre = eye + fwd * (reach * 0.38 * tight), nearReach = reach * (1 - 0.3 * tight), keep = 1.6 - 0.55 * tight
         let near = infos.filter { distance($0, centre) < nearReach }.sorted { distance($0, eye) < distance($1, eye) }
         let soon = infos.filter { distance($0, ahead) < reach * (1 - 0.25 * tight) && distance($0, centre) >= nearReach }.sorted { distance($0, ahead) < distance($1, ahead) }
-        var names: [String] = []; var pinned = Set<String>()
-        for i in near { names.append(i.name); pinned.insert(i.name); for m in i.materials where m < materials.count { names.append(materials[m].region); pinned.insert(materials[m].region) } }
-        for i in soon { names.append(i.name); for m in i.materials where m < materials.count { names.append(materials[m].region) } }
+        // (each picture is named once, where it is first wanted: a hundred tiles share a few hundred pictures, and naming every
+        //  one for every tile was thousands of strings, set insertions and lock takings a call)
+        var names: [String] = []; var pinned = Set<String>(); var named = Set<Int>()
+        for i in near { names.append(i.name); pinned.insert(i.name); for m in i.materials where m >= 0 && m < materials.count && named.insert(m).inserted { names.append(materials[m].region); pinned.insert(materials[m].region) } }
+        for i in soon { names.append(i.name); for m in i.materials where m >= 0 && m < materials.count && named.insert(m).inserted { names.append(materials[m].region) } }
         store.want(names, pinned: pinned)
-        for i in near + soon { loadTile(i); for m in i.materials where m < materials.count { loadMaterial(m) } }
+        var asked = Set<Int>()
+        for i in near + soon { loadTile(i); for m in i.materials where m >= 0 && m < materials.count && asked.insert(m).inserted { loadMaterial(m) } }
         // tiles far behind give their GPU memory back
         lock.lock(); let far = tiles.values.filter { distance($0.info, centre) > nearReach * keep && distance($0.info, ahead) > reach * (1 - 0.25 * tight) * keep }.map { $0.info.name }
         for n in far { tiles[n] = nil }
@@ -424,14 +634,14 @@ final class SurfaceWorld {
     /// Everything in reach, loaded before play starts (the loading screen's regions are already in the cache).
     /// Everything within `radius` of eye on the GPU, tiles and their pictures (no waiting: asks for what is missing and answers).
     func ready(around eye: SIMD3<Float>, radius: Float) -> Bool {
-        prefetch(eye: eye, ahead: eye)
+        plan(eye: eye, ahead: eye)
         lock.lock(); defer { lock.unlock() }
         return infos.filter { distance($0, eye) < radius }.allSatisfy { tiles[$0.name] != nil && $0.materials.allSatisfy { textures[$0] != nil } }
     }
 
     @discardableResult func loadAll(around eye: SIMD3<Float>, timeout: Double) -> Bool {
         let failures = store.loadFailures
-        prefetch(eye: eye, ahead: eye); let t0 = CACurrentMediaTime()
+        plan(eye: eye, ahead: eye); let t0 = CACurrentMediaTime()
         while CACurrentMediaTime() - t0 < timeout {
             lock.lock()
             let required = infos.filter { distance($0, eye) < reach }
@@ -444,7 +654,7 @@ final class SurfaceWorld {
             // A cold region cache can still be downloading even when no GPU
             // upload has started. Try newly arrived regions before deciding.
             if !busy, store.fetch == nil, required.contains(where: { !store.has($0.name) || $0.materials.contains { !store.has(materials[$0].region) } }) { return false }
-            prefetch(eye: eye, ahead: eye)
+            plan(eye: eye, ahead: eye)
             Thread.sleep(forTimeInterval: 0.02)
         }
         return false
@@ -488,6 +698,9 @@ final class SurfaceWorld {
                 self.pendingContents[content]!.insert(m); self.lock.unlock(); return
             }
             self.pendingContents[content] = [m]; self.lock.unlock()
+            if SurfaceWorld.isPacked(d) {          // already in the GPU's own blocks (made by the cloud bake): nothing to decode
+                self.deliver(self.packedTexture(d), content: content); return
+            }
             let options: [MTKTextureLoader.Option: Any] = [.SRGB: true, .generateMipmaps: true, .textureUsage: NSNumber(value: MTLTextureUsage.shaderRead.rawValue),
                                                            .textureStorageMode: NSNumber(value: MTLStorageMode.private.rawValue)]
             // The synchronous API blocks a dispatch worker waiting for MetalKit.
@@ -496,17 +709,59 @@ final class SurfaceWorld {
             let textureLoader = MTKTextureLoader(device: self.device)
             textureLoader.newTexture(data: d, options: options) { [weak self, textureLoader] texture, _ in
                 _ = textureLoader // retain the loader until its completion has run
-                guard let self = self else { return }
-                self.lock.lock(); let waiting = self.pendingContents.removeValue(forKey: content) ?? []
-                for id in waiting {
-                    self.loadingMaterials.remove(id)
-                    if let texture = texture { self.textures[id] = texture; self.materialContents[id] = content }
-                    else { self.badMaterials.insert(id) }
-                }
-                self.lock.unlock()
-                if texture == nil { for id in waiting { NSLog("CELLS SURFACE material %@ could not be loaded", self.materials[id].region) } }
+                self?.deliver(texture, content: content)
             }
         }
+    }
+
+    /// A picture has arrived (or could not be made): every material waiting for those same bytes gets it.
+    private func deliver(_ texture: MTLTexture?, content: SHA256.Digest) {
+        lock.lock(); let waiting: Set<Int> = pendingContents.removeValue(forKey: content) ?? []
+        for id in waiting {
+            loadingMaterials.remove(id)
+            if let t = texture { textures[id] = t; materialContents[id] = content } else { badMaterials.insert(id) }
+        }
+        lock.unlock()
+        if texture == nil { for id in waiting { NSLog("CELLS SURFACE material %@ could not be loaded", materials[id].region) } }
+    }
+
+    /// A picture already in the GPU's own compressed blocks (ASTC, written by the cloud bake when it has the encoder:
+    /// surface_bake.py material_file): "JSTX", version 1, block width, block height, flags (1: sRGB), width, height, level count
+    /// (eight 32-bit words, low byte first), then for each level, largest first, its byte count and its blocks. A sixth to a
+    /// ninth of the memory of the same picture decoded to four bytes a pixel, its smaller levels made in the bake, and nothing
+    /// to decode on the phone. A level without such pictures loads as before (JPEG and PNG through MetalKit).
+    static func isPacked(_ d: Data) -> Bool { return d.count >= 36 && d.prefix(4) == Data("JSTX".utf8) }
+    private func packedTexture(_ d: Data) -> MTLTexture? {
+        let origin: Int = d.startIndex                    // (a piece of a larger Data keeps the larger one's numbering)
+        func word(_ at: Int) -> Int { return Int(d.subdata(in: (origin + at)..<(origin + at + 4)).withUnsafeBytes { $0.loadUnaligned(as: UInt32.self) }) }
+        let version: Int = word(4), bw: Int = word(8), bh: Int = word(12), flags: Int = word(16), w: Int = word(20), h: Int = word(24), levels: Int = word(28)
+        guard version == 1, w > 0, h > 0, w <= 16384, h <= 16384, levels >= 1, levels <= 15 else { return nil }
+        var chain: Int = 1; while (max(w, h) >> chain) > 0 { chain += 1 }      // as many levels as the picture can have, down to one texel
+        guard levels <= chain else { return nil }
+        let srgb: Bool = (flags & 1) != 0
+        var format: MTLPixelFormat = .invalid
+        if bw == 4 && bh == 4 { format = srgb ? .astc_4x4_srgb : .astc_4x4_ldr }
+        else if bw == 5 && bh == 5 { format = srgb ? .astc_5x5_srgb : .astc_5x5_ldr }
+        else if bw == 6 && bh == 6 { format = srgb ? .astc_6x6_srgb : .astc_6x6_ldr }
+        else if bw == 8 && bh == 8 { format = srgb ? .astc_8x8_srgb : .astc_8x8_ldr }
+        if format == .invalid { return nil }
+        let td = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: w, height: h, mipmapped: false)
+        td.mipmapLevelCount = levels; td.usage = .shaderRead; td.storageMode = .shared
+        guard let t = device.makeTexture(descriptor: td) else { return nil }
+        var at: Int = 32
+        for level in 0..<levels {
+            guard at + 4 <= d.count else { return nil }
+            let bytes: Int = word(at); at += 4
+            let lw: Int = max(1, w >> level), lh: Int = max(1, h >> level)
+            let across: Int = (lw + bw - 1) / bw, down: Int = (lh + bh - 1) / bh
+            guard bytes == across * down * 16, at + bytes <= d.count else { return nil }
+            let start: Int = at
+            d.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+                if let base = raw.baseAddress { t.replace(region: MTLRegionMake2D(0, 0, lw, lh), mipmapLevel: level, slice: 0, withBytes: base + start, bytesPerRow: across * 16, bytesPerImage: bytes) }
+            }
+            at += bytes
+        }
+        return t
     }
 
     private func finishMaterial(_ m: Int, texture: MTLTexture?) {
@@ -556,6 +811,39 @@ final class SurfaceWorld {
         vb.withUnsafeBytes { raw in for i in 0..<positions.count { let o = i * 40; positions[i] = SIMD3(raw.loadUnaligned(fromByteOffset: o, as: Float.self), raw.loadUnaligned(fromByteOffset: o + 4, as: Float.self), raw.loadUnaligned(fromByteOffset: o + 8, as: Float.self)) } }
         var triangles = [UInt32](repeating: 0, count: ib.count / 4)
         ib.withUnsafeBytes { raw in for i in 0..<triangles.count { triangles[i] = raw.loadUnaligned(fromByteOffset: i * 4, as: UInt32.self) } }
+        // each draw's own box, 30 inches wider than its corners (leaves sway): the view test leaves out what lies off the picture
+        var drawLo = [SIMD3<Float>](repeating: SIMD3<Float>(repeating: Float.greatestFiniteMagnitude), count: draws.count)
+        var drawHi = [SIMD3<Float>](repeating: SIMD3<Float>(repeating: -Float.greatestFiniteMagnitude), count: draws.count)
+        var boxesOK = true
+        for k in 0..<draws.count {
+            let a: Int = draws[k].first, b: Int = draws[k].first + draws[k].count
+            if draws[k].count <= 0 { continue }
+            if a < 0 || b > triangles.count { boxesOK = false; break }
+            var lo: SIMD3<Float> = drawLo[k], hi: SIMD3<Float> = drawHi[k]
+            for i in a..<b { let v = Int(triangles[i]); if v < positions.count { let q: SIMD3<Float> = positions[v]; lo = simd_min(lo, q); hi = simd_max(hi, q) } }
+            drawLo[k] = lo - SIMD3<Float>(repeating: 30); drawHi[k] = hi + SIMD3<Float>(repeating: 30)
+        }
+        if !boxesOK { drawLo = []; drawHi = [] }
+        // Collisions (the car's wheels on the ground, walking) need solid things only: leaves and plants on cards (cut-out
+        // pictures) are left out. They are most of a jungle level's triangles, and a ray down to the road must not stop on a frond.
+        if boxesOK, SurfaceWorld.solidCollisionsOnly {
+            var solid: [UInt32] = []; solid.reserveCapacity(triangles.count / 2)
+            for dr in draws where dr.count > 0 {
+                let leafy: Bool = dr.material >= 0 && dr.material < materials.count ? (materials[dr.material].masked || materials[dr.material].kind == 1) : false
+                if leafy { continue }
+                solid.append(contentsOf: triangles[dr.first..<(dr.first + dr.count)])
+            }
+            if solid.count < triangles.count {
+                var slot = [Int32](repeating: -1, count: positions.count); var kept: [SIMD3<Float>] = []; kept.reserveCapacity(solid.count / 2)
+                for i in 0..<solid.count {
+                    let v = Int(solid[i]); if v >= slot.count { solid[i] = 0; continue }
+                    if slot[v] < 0 { slot[v] = Int32(kept.count); kept.append(positions[v]) }
+                    solid[i] = UInt32(slot[v])
+                }
+                if kept.isEmpty { kept = [SIMD3<Float>(0, 0, 0)]; solid = [] }
+                positions = kept; triangles = solid
+            }
+        }
         var buckets: [Int: [Int32]] = [:]
         for t in 0..<(triangles.count / 3) {
             let a = positions[Int(triangles[3 * t])], b = positions[Int(triangles[3 * t + 1])], c = positions[Int(triangles[3 * t + 2])]
@@ -578,23 +866,65 @@ final class SurfaceWorld {
                 }
             }
         }
-        return Tile(info: info, vertices: vbuf, indices: ibuf, light: lt, sun: st, sunRed: sunRed, draws: draws, positions: positions, triangles: triangles, buckets: buckets, probePlaces: places, probeSky: glow)
+        var bucketEntries = 0; for (_, list) in buckets { bucketEntries += list.count }
+        let made = Tile(info: info, vertices: vbuf, indices: ibuf, light: lt, sun: st, sunRed: sunRed, draws: draws, positions: positions, triangles: triangles, buckets: buckets, probePlaces: places, probeSky: glow)
+        made.drawLo = drawLo; made.drawHi = drawHi
+        made.gpuBytes = vbuf.length + ibuf.length + lt.allocatedSize + (st === lt ? 0 : st.allocatedSize)
+        made.cpuBytes = positions.count * 16 + triangles.count * 4 + bucketEntries * 4 + buckets.count * 48
+        return made
     }
 
-    private func visible(_ i: Info, _ vp: simd_float4x4) -> Bool {
-        var out = [0, 0, 0, 0, 0]
-        for k in 0..<8 {
-            let p = SIMD3<Float>(k & 1 == 0 ? i.lo.x : i.hi.x, k & 2 == 0 ? i.lo.y : i.hi.y, k & 4 == 0 ? i.lo.z : i.hi.z); let c = vp * SIMD4(p, 1)
-            if c.x < -c.w { out[0] += 1 }; if c.x > c.w { out[1] += 1 }; if c.y < -c.w { out[2] += 1 }; if c.y > c.w { out[3] += 1 }; if c.w < 0 { out[4] += 1 }
+    /// -all-collisions: leaves and cards stop rays too, as before 22 December (the default keeps solid things only).
+    static let solidCollisionsOnly: Bool = !LaunchArgs.all.contains("-all-collisions")
+    /// -cull-draws 0: every draw of a tile in view is sent, as before 22 December (the default tests each draw's own box).
+    static let cullDraws: Bool = { if let i = LaunchArgs.all.lastIndex(of: "-cull-draws"), i + 1 < LaunchArgs.all.count { return LaunchArgs.all[i + 1] != "0" }; return true }()
+
+    /// What one pass sent to the GPU, and how long the CPU took to say it: the frame's own pass, and a side of the car's surroundings.
+    struct PassCount { var tiles = 0, draws = 0, triangles = 0, drawsOutOfView = 0; var cpuMs = 0.0 }
+    private(set) var lastPass = PassCount(), lastMirrorPass = PassCount()
+    /// What a draw needs to know of its material, without the material's strings (copied for every draw, they cost a retain each).
+    private struct DrawRule { var masked: Bool; var kind: Int32; var small: Bool; var stones: Bool; var lod: Int8 }
+    private var drawRules: [DrawRule] = []
+    /// Every material's uniforms, without and with the split-light flag, made once: a draw sets an offset into this buffer
+    /// instead of copying 32 bytes into the encoder twice.
+    private var materialUniforms: MTLBuffer?
+    private static let uniformStride = 256
+    private typealias SeenTile = (tile: Tile, far: Float, whole: Bool)
+
+    /// The one place a material's uniforms are made (the draw loop reads them from the buffer prepareDrawTables fills from here:
+    /// a new field of SurfaceMaterialUniforms is set here and nowhere else).
+    private func uniforms(of m: Material, sunRed: Bool) -> SurfaceMaterialUniforms {
+        return SurfaceMaterialUniforms(kind: m.kind, masked: m.masked ? 1 : 0, glow: m.sign ? 2 : (m.glow ? 1 : 0), sunRed: sunRed ? 1 : 0, tint: m.tint, card: m.card && m.kind == 1 ? 1 : 0)
+    }
+    private func prepareDrawTables() {
+        if drawRules.count == materials.count { return }
+        var rules: [DrawRule] = []; rules.reserveCapacity(materials.count)
+        let stride: Int = SurfaceWorld.uniformStride, size: Int = MemoryLayout<SurfaceMaterialUniforms>.stride
+        let buffer: MTLBuffer? = size <= stride ? device.makeBuffer(length: max(1, materials.count) * 2 * stride, options: [.storageModeShared]) : nil
+        for (i, m) in materials.enumerated() {
+            rules.append(DrawRule(masked: m.masked, kind: m.kind, small: m.small, stones: m.stones, lod: m.lod))
+            if let b = buffer {
+                var plain = uniforms(of: m, sunRed: false), split = uniforms(of: m, sunRed: true)
+                memcpy(b.contents() + (i * 2) * stride, &plain, size); memcpy(b.contents() + (i * 2 + 1) * stride, &split, size)
+            }
         }
-        return !out.contains(8)
+        materialUniforms = buffer; drawRules = rules
     }
 
-    func encode(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, format: MTLPixelFormat,
-                atmo: (SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>), tintMul: SIMD4<Float>, tintAdd: SIMD4<Float>, mirrorReach: Float? = nil) throws {
-        // mirrorReach: a side view for something's reflections (the car's surroundings): only that far, no small plants or stones, and
-        // the frame's own counts are left alone
-        let mirror = mirrorReach != nil, reach = mirrorReach ?? self.reach
+    /// A box against the view: 0 wholly outside, 1 partly inside, 2 wholly inside (its parts need no test of their own).
+    private func inView(_ lo: SIMD3<Float>, _ hi: SIMD3<Float>, _ vp: simd_float4x4) -> Int {
+        var o0 = 0, o1 = 0, o2 = 0, o3 = 0, o4 = 0
+        for k in 0..<8 {
+            let p = SIMD4<Float>(k & 1 == 0 ? lo.x : hi.x, k & 2 == 0 ? lo.y : hi.y, k & 4 == 0 ? lo.z : hi.z, 1); let c: SIMD4<Float> = vp * p
+            if c.x < -c.w { o0 += 1 }; if c.x > c.w { o1 += 1 }; if c.y < -c.w { o2 += 1 }; if c.y > c.w { o3 += 1 }; if c.w < 0 { o4 += 1 }
+        }
+        if o0 == 8 || o1 == 8 || o2 == 8 || o3 == 8 || o4 == 8 { return 0 }
+        return o0 + o1 + o2 + o3 + o4 == 0 ? 2 : 1
+    }
+
+    /// The frame's uniforms, as the surface shader takes them.
+    private func frameUniforms(vp: simd_float4x4, eye: SIMD3<Float>, atmo: (SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>),
+                               tintMul: SIMD4<Float>, tintAdd: SIMD4<Float>, mirror: Bool) -> SurfaceUniforms {
         let live = atmo.4.z > 0.5                         // the open world sets the day, night and weather; otherwise midday, clear
         let sunMul = live ? SIMD3(atmo.0.x, atmo.0.y, atmo.0.z) : SIMD3<Float>(1, 1, 1), skyMul = live ? SIMD3(atmo.1.x, atmo.1.y, atmo.1.z) : SIMD3<Float>(1, 1, 1)
         let fogColour: SIMD3<Float> = live ? simd_max(SIMD3<Float>(atmo.2.x, atmo.2.y, atmo.2.z), SIMD3<Float>(repeating: 0)).squareRoot() : SIMD3<Float>(repeating: 0)
@@ -604,54 +934,161 @@ final class SurfaceWorld {
                                 skyMul: SIMD4(skyMul, live ? atmo.1.w : glowLevel), fog: SIMD4(fogColour, live ? atmo.2.w : 0), weather: SIMD4(live ? atmo.4.x : wetness, live ? atmo.4.y : 0, sunCodeFlag, probeFlat),
                                 skyColour: SIMD4(skyRadiance, !mirror && surroundCube != nil ? 1 : 0), tintMul: tintMul, tintAdd: SIMD4(tintAdd.x, tintAdd.y, tintAdd.z, Float(featureMask)), skyMap: skyTexture != nil ? skyMap : .zero)
         u.cubeAt = SIMD4(cubeCentre, !mirror && roadRays != nil ? 1 : 0)
-        lock.lock(); let inReach = tiles.values.filter { distance($0.info, eye) < reach }; let tex = textures; lock.unlock()
-        let ready = inReach.filter { visible($0.info, vp) }
-        var rayStructure: MTLAccelerationStructure? = nil; var rayParts: [MTLAccelerationStructure] = []
-        if !mirror, let rr = roadRays {
-            let rayReach = rr.reach; rr.update(inReach.filter { distance($0.info, eye) < rayReach })
-            let now = rr.current(); rayStructure = now.0; rayParts = now.1
+        return u
+    }
+
+    /// The tiles in reach (all of them: the road's mirror rays want those behind the camera too), those of them in view, nearest
+    /// first (overlapping tile bounds can both contain the eye: their order is kept stable by name instead of depending on
+    /// loading order), and every material's picture by its number.
+    private func tilesInView(vp: simd_float4x4, eye: SIMD3<Float>, reach: Float, mirror: Bool) -> (inReach: [Tile], seen: [SeenTile], pictures: [MTLTexture?]) {
+        lock.lock(); let inReach: [Tile] = tiles.values.filter { distance($0.info, eye) < reach }; let tex: [Int: MTLTexture] = textures; lock.unlock()
+        var seen: [SeenTile] = []; seen.reserveCapacity(inReach.count)
+        var nearCount = 0
+        for t in inReach {
+            let far: Float = distance(t.info, eye); if far < reach * 0.5 { nearCount += 1 }
+            let v: Int = inView(t.info.lo, t.info.hi, vp); if v > 0 { seen.append((tile: t, far: far, whole: v == 2)) }
         }
-        let rt = rayStructure != nil; if !mirror { raysTraced = rt }
-        if !mirror { let wanted = infos.filter { distance($0, eye) < reach * 0.5 }.count; if inReach.filter({ distance($0.info, eye) < reach * 0.5 }).count < wanted { framesMissingTiles += 1 } }
-        enc.setRenderPipelineState(try pipeline(format, masked: false, rays: rt)); enc.setDepthStencilState(depthState); enc.setCullMode(.none)
-        if rt, let acc = rayStructure {
+        if !mirror { var wanted = 0; for i in infos where distance(i, eye) < reach * 0.5 { wanted += 1 }; if nearCount < wanted { framesMissingTiles += 1 } }
+        seen.sort { $0.far == $1.far ? $0.tile.info.name < $1.tile.info.name : $0.far < $1.far }
+        var pictures = [MTLTexture?](repeating: nil, count: materials.count)
+        for (k, t) in tex where k >= 0 && k < pictures.count { pictures[k] = t }
+        return (inReach, seen, pictures)
+    }
+
+    /// The road's mirror rays (launch flag -rt): the structures for the tiles near the eye, kept up to date once a frame.
+    private func rayStructures(_ inReach: [Tile], eye: SIMD3<Float>) -> (whole: MTLAccelerationStructure?, parts: [MTLAccelerationStructure]) {
+        guard let rr = roadRays else { return (nil, []) }
+        let rayReach: Float = rr.reach; rr.update(inReach.filter { distance($0.info, eye) < rayReach }, cutOut: cutOutMaterials)
+        let now = rr.current(); return (now.0, now.1)
+    }
+
+    /// What every encoder of a surface pass starts from.
+    private func beginPass(_ enc: MTLRenderCommandEncoder, pipeline p: MTLRenderPipelineState, uniforms u: inout SurfaceUniforms, mirror: Bool,
+                           rays: MTLAccelerationStructure?, rayParts: [MTLAccelerationStructure]) {
+        enc.setRenderPipelineState(p); enc.setDepthStencilState(depthState); enc.setCullMode(.none)
+        if let acc = rays {
             enc.setFragmentAccelerationStructure(acc, bufferIndex: 5)
             for part in rayParts { enc.useResource(part, usage: .read, stages: .fragment) }
         }
         enc.setVertexBytes(&u, length: MemoryLayout<SurfaceUniforms>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<SurfaceUniforms>.stride, index: 1)
         enc.setFragmentSamplerState(textureSampler, index: 0); enc.setFragmentSamplerState(lightSampler, index: 1); enc.setFragmentTexture(skyTexture ?? grey, index: 3)
         enc.setFragmentTexture(mirror ? noCube : (surroundCube ?? noCube), index: 4)
-        var tris = 0
-        // Overlapping tile bounds can both contain the eye (distance zero).
-        // Keep their order stable instead of depending on async insertion/hash order.
-        let order = ready.sorted(by: {
-            let a = distance($0.info, eye), b = distance($1.info, eye)
-            return a == b ? $0.info.name < $1.info.name : a < b
-        })
-        // solid surfaces first, near to far, then the cut-out leaves (the GPU's hidden-surface removal stays on for the first pass)
-        for pass in 0..<2 {
-          if pass == 1 { enc.setRenderPipelineState(try pipeline(format, masked: true, rays: rt)) }
-          for t in order {
-            let far = distance(t.info, eye)
+        enc.setFragmentTexture(detailForPass, index: 5)        // the scanned detail layers (a neutral one-texel layer until they arrive)
+        if let b = materialUniforms { enc.setVertexBuffer(b, offset: 0, index: 2); enc.setFragmentBuffer(b, offset: 0, index: 2) }
+    }
+
+    /// The draws of a run of tiles: the solid surfaces (masked false) or the cut-out leaves (masked true).
+    private func drawTiles(_ enc: MTLRenderCommandEncoder, _ list: ArraySlice<SeenTile>, masked: Bool, mirror: Bool, vp: simd_float4x4, pictures: [MTLTexture?], count: inout PassCount) {
+        let rules: [DrawRule] = drawRules, stride: Int = SurfaceWorld.uniformStride, haveBuffer: Bool = materialUniforms != nil, cull: Bool = SurfaceWorld.cullDraws
+        var lastPicture: MTLTexture? = nil
+        for item in list {
+            let t: Tile = item.tile, far: Float = item.far
+            let test: Bool = cull && !item.whole && t.drawLo.count == t.draws.count
             var bound = false
-            for d in t.draws where d.count > 0 && d.material < materials.count {
-                let m = materials[d.material]
-                if m.masked != (pass == 1) { continue }
-                if m.masked && tex[d.material] == nil { continue }        // a leaf card whose picture has not arrived: nothing, not a grey board
+            for k in 0..<t.draws.count {
+                let d = t.draws[k]
+                if d.count <= 0 || d.material < 0 || d.material >= rules.count { continue }
+                let m: DrawRule = rules[d.material]
+                if m.masked != masked { continue }
+                let picture: MTLTexture? = pictures[d.material]
+                if m.masked && picture == nil { continue }        // a leaf card whose picture has not arrived: nothing, not a grey board
                 if m.kind == 1 && (skipFoliage || far > foliageReach || (m.small && (mirror || far > smallPlantReach))) { continue }
                 if m.stones && (mirror || far > stoneReach) { continue }
                 if m.lod == 1 && (mirror || far > treeReach) { continue }
                 if m.lod == 2 && !mirror && far <= treeReach { continue }
+                if test && inView(t.drawLo[k], t.drawHi[k], vp) == 0 { count.drawsOutOfView += 1; continue }
                 if !bound { bound = true; enc.setVertexBuffer(t.vertices, offset: 0, index: 0); enc.setFragmentTexture(t.light, index: 1); enc.setFragmentTexture(t.sun, index: 2) }
-                var mu = SurfaceMaterialUniforms(kind: m.kind, masked: m.masked ? 1 : 0, glow: m.sign ? 2 : (m.glow ? 1 : 0), sunRed: t.sunRed ? 1 : 0, tint: m.tint, card: m.card && m.kind == 1 ? 1 : 0)
-                enc.setVertexBytes(&mu, length: MemoryLayout<SurfaceMaterialUniforms>.stride, index: 2); enc.setFragmentBytes(&mu, length: MemoryLayout<SurfaceMaterialUniforms>.stride, index: 2)
-                enc.setFragmentTexture(tex[d.material] ?? grey, index: 0)
+                if haveBuffer {
+                    let at: Int = (d.material * 2 + (t.sunRed ? 1 : 0)) * stride
+                    enc.setVertexBufferOffset(at, index: 2); enc.setFragmentBufferOffset(at, index: 2)
+                } else {
+                    var mu = uniforms(of: materials[d.material], sunRed: t.sunRed)
+                    enc.setVertexBytes(&mu, length: MemoryLayout<SurfaceMaterialUniforms>.stride, index: 2); enc.setFragmentBytes(&mu, length: MemoryLayout<SurfaceMaterialUniforms>.stride, index: 2)
+                }
+                let shown: MTLTexture = picture ?? grey
+                if lastPicture !== shown { enc.setFragmentTexture(shown, index: 0); lastPicture = shown }
                 enc.drawIndexedPrimitives(type: .triangle, indexCount: d.count, indexType: .uint32, indexBuffer: t.indices, indexBufferOffset: d.first * 4)
-                tris += d.count / 3
+                count.draws += 1; count.triangles += d.count / 3
             }
-          }
         }
-        if !mirror { lastTiles = ready.count; lastTriangles = tris }
+    }
+
+    func encode(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, format: MTLPixelFormat,
+                atmo: (SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>), tintMul: SIMD4<Float>, tintAdd: SIMD4<Float>, mirrorReach: Float? = nil) throws {
+        // mirrorReach: a side view for something's reflections (the car's surroundings): only that far, no small plants or stones, and
+        // the frame's own counts are left alone
+        let t0 = CACurrentMediaTime()
+        let mirror = mirrorReach != nil, reach = mirrorReach ?? self.reach
+        prepareDrawTables()
+        var u = frameUniforms(vp: vp, eye: eye, atmo: atmo, tintMul: tintMul, tintAdd: tintAdd, mirror: mirror)
+        let view = tilesInView(vp: vp, eye: eye, reach: reach, mirror: mirror)
+        var rays: (whole: MTLAccelerationStructure?, parts: [MTLAccelerationStructure]) = (nil, [])
+        if !mirror { rays = rayStructures(view.inReach, eye: eye) }
+        let rt: Bool = rays.whole != nil; if !mirror { raysTraced = rt }
+        let solid = try pipeline(format, masked: false, rays: rt), leaves = try pipeline(format, masked: true, rays: rt)
+        var count = PassCount(); count.tiles = view.seen.count
+        // solid surfaces first, near to far, then the cut-out leaves (the GPU's hidden-surface removal stays on for the first pass)
+        beginPass(enc, pipeline: solid, uniforms: &u, mirror: mirror, rays: rays.whole, rayParts: rays.parts)
+        drawTiles(enc, view.seen[...], masked: false, mirror: mirror, vp: vp, pictures: view.pictures, count: &count)
+        enc.setRenderPipelineState(leaves)
+        drawTiles(enc, view.seen[...], masked: true, mirror: mirror, vp: vp, pictures: view.pictures, count: &count)
+        count.cpuMs = (CACurrentMediaTime() - t0) * 1000
+        if mirror { lastMirrorPass = count } else { lastPass = count; lastTiles = count.tiles; lastTriangles = count.triangles }
+    }
+
+    /// The frame's own pass through several encoders at once (-encode-threads N): the tiles, nearest first, are cut into N runs
+    /// of about as many draws each, and each run is encoded on a thread of its own into a child of `par`. The children are made
+    /// in the order the single encoder would have drawn (the solid runs, then the leaf runs), so the picture is the same; only
+    /// the CPU's time to say it is spread over cores. The caller makes one more child after this for what is drawn over the level.
+    func encodeParallel(_ par: MTLParallelRenderCommandEncoder, threads: Int, vp: simd_float4x4, eye: SIMD3<Float>, format: MTLPixelFormat,
+                        atmo: (SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>, SIMD4<Float>), tintMul: SIMD4<Float>, tintAdd: SIMD4<Float>) throws {
+        let t0 = CACurrentMediaTime()
+        prepareDrawTables()
+        var u = frameUniforms(vp: vp, eye: eye, atmo: atmo, tintMul: tintMul, tintAdd: tintAdd, mirror: false)
+        let view = tilesInView(vp: vp, eye: eye, reach: self.reach, mirror: false)
+        let rays = rayStructures(view.inReach, eye: eye)
+        let rt: Bool = rays.whole != nil; raysTraced = rt
+        let solid = try pipeline(format, masked: false, rays: rt), leaves = try pipeline(format, masked: true, rays: rt)
+        let seen: [SeenTile] = view.seen, pictures: [MTLTexture?] = view.pictures
+        // runs of about as many draws each
+        let n: Int = max(1, min(threads, 8, max(1, seen.count)))
+        var total = 0; for s in seen { total += s.tile.draws.count }
+        var cuts: [Int] = [0]; var acc = 0
+        for (i, s) in seen.enumerated() { acc += s.tile.draws.count; if cuts.count < n && acc * n >= total * cuts.count && i + 1 < seen.count { cuts.append(i + 1) } }
+        cuts.append(seen.count)
+        let runs: Int = cuts.count - 1
+        var encoders: [MTLRenderCommandEncoder] = []
+        for pass in 0..<2 {
+            for _ in 0..<runs {
+                guard let e = par.makeRenderCommandEncoder() else { for made in encoders { made.endEncoding() }; throw PackError(description: "surface level: no encoder for a run of tiles") }
+                beginPass(e, pipeline: pass == 0 ? solid : leaves, uniforms: &u, mirror: false, rays: rays.whole, rayParts: rays.parts); encoders.append(e)
+            }
+        }
+        let counts = UnsafeMutablePointer<PassCount>.allocate(capacity: runs * 2); counts.initialize(repeating: PassCount(), count: runs * 2)
+        defer { counts.deinitialize(count: runs * 2); counts.deallocate() }
+        let list: [MTLRenderCommandEncoder] = encoders, bounds: [Int] = cuts
+        DispatchQueue.concurrentPerform(iterations: runs * 2) { j in
+            let r: Int = j % runs; var c = PassCount()
+            self.drawTiles(list[j], seen[bounds[r]..<bounds[r + 1]], masked: j >= runs, mirror: false, vp: vp, pictures: pictures, count: &c)
+            list[j].endEncoding(); counts[j] = c
+        }
+        var count = PassCount(); count.tiles = seen.count
+        for j in 0..<(runs * 2) { count.draws += counts[j].draws; count.triangles += counts[j].triangles; count.drawsOutOfView += counts[j].drawsOutOfView }
+        count.cpuMs = (CACurrentMediaTime() - t0) * 1000
+        lastPass = count; lastTiles = count.tiles; lastTriangles = count.triangles
+    }
+
+    /// Megabytes the level holds right now: its pictures and its tiles on the GPU, the tiles' copies on the CPU, and how many of
+    /// the pictures are in the GPU's own compressed blocks.
+    var memoryMB: (pictures: Double, tilesGPU: Double, tilesCPU: Double, compressedPictures: Int) {
+        lock.lock(); defer { lock.unlock() }
+        var seenPictures = Set<ObjectIdentifier>(); var pic = 0, packed = 0
+        for (_, t) in textures where seenPictures.insert(ObjectIdentifier(t)).inserted {
+            pic += t.allocatedSize
+            if t.pixelFormat != .rgba8Unorm_srgb && t.pixelFormat != .rgba8Unorm && t.pixelFormat != .bgra8Unorm_srgb && t.pixelFormat != .bgra8Unorm { packed += 1 }
+        }
+        var g = 0, c = 0; for (_, t) in tiles { g += t.gpuBytes; c += t.cpuBytes }
+        return (Double(pic) / 1_048_576, Double(g) / 1_048_576, Double(c) / 1_048_576, packed)
     }
 
     // MARK: collisions (free walking) and light for the live characters
@@ -1165,7 +1602,7 @@ final class RoadRays {
     func current() -> (MTLAccelerationStructure?, [MTLAccelerationStructure]) { lock.lock(); defer { lock.unlock() }; return (whole, wholeParts) }
 
     /// Once a frame, with the tiles within reach: starts one missing tile, forgets the far ones, joins them when the set has changed.
-    func update(_ tiles: [SurfaceWorld.Tile]) {
+    func update(_ tiles: [SurfaceWorld.Tile], cutOut: Set<Int>) {
         lock.lock()
         var names = Set<String>(); for t in tiles { names.insert(t.info.name) }
         for n in Array(built.keys) where !names.contains(n) { built[n] = nil; sizes[n] = nil }
@@ -1178,17 +1615,20 @@ final class RoadRays {
         let mustJoin = !joining && !have.isEmpty && have != wholeNames
         if mustJoin { joining = true; for n in have { if let a = built[n] { parts.append(a); tris += sizes[n] ?? 0 } } }
         lock.unlock()
-        if let t = next { start(t) }
+        if let t = next { start(t, cutOut) }
         if mustJoin { join(have, parts, tris) }
     }
 
-    private func start(_ t: SurfaceWorld.Tile) {
-        let name = t.info.name; var last = 0
-        for d in t.draws { last = max(last, d.first + d.count) }
-        let count = last / 3
-        let g = MTLAccelerationStructureTriangleGeometryDescriptor()
-        g.vertexBuffer = t.vertices; g.vertexStride = 40; g.indexBuffer = t.indices; g.indexType = .uint32; g.triangleCount = count
-        let d = MTLPrimitiveAccelerationStructureDescriptor(); d.geometryDescriptors = [g]
+    private func start(_ t: SurfaceWorld.Tile, _ cutOut: Set<Int>) {
+        // solid surfaces only: a leaf card is a large four-cornered face mostly of nothing, and thousands of them overlapping made
+        // each ray slow (27 ms a frame on the first phone run) and drew their rectangles into the mirror
+        let name = t.info.name; var count = 0; var list: [MTLAccelerationStructureGeometryDescriptor] = []
+        for dr in t.draws where dr.count >= 3 && !cutOut.contains(dr.material) {
+            let g = MTLAccelerationStructureTriangleGeometryDescriptor()
+            g.vertexBuffer = t.vertices; g.vertexStride = 40; g.indexBuffer = t.indices; g.indexBufferOffset = dr.first * 4; g.indexType = .uint32; g.triangleCount = dr.count / 3
+            list.append(g); count += dr.count / 3
+        }
+        let d = MTLPrimitiveAccelerationStructureDescriptor(); d.geometryDescriptors = list
         let need = device.accelerationStructureSizes(descriptor: d)
         guard count > 0, let acc = device.makeAccelerationStructure(size: need.accelerationStructureSize),
               let scratch = device.makeBuffer(length: max(need.buildScratchBufferSize, 16), options: .storageModePrivate),

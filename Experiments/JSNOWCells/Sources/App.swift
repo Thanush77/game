@@ -277,6 +277,15 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     /// when the GPU is not the cause. gap: the longest time between two frames being started (the thread busy elsewhere).
     private struct MainTimes { var total = 0.0, gap = 0.0, advance = 0.0, particles = 0.0, sound = 0.0, prefetch = 0.0, drawable = 0.0, encode = 0.0, commit = 0.0; var slow = 0 }
     private var mainTimes = MainTimes(); private var lastDrawCall = 0.0
+    /// Where the main thread's time goes in a SALTLINE frame (milliseconds, summed since the last status file), the worst frame
+    /// and the longest gap between two frames, and how many frames took the CPU longer than a 120 Hz frame lasts (8.33 ms).
+    private struct FrameCost { var frames = 0; var update = 0.0, prefetch = 0.0, screenWait = 0.0, cubeSide = 0.0, scene = 0.0, finish = 0.0, total = 0.0, worst = 0.0, worstGap = 0.0; var over8 = 0 }
+    private var frameCost = FrameCost()
+    /// The status file is put into words and written here, not on the thread that draws.
+    private static let statusQueue = DispatchQueue(label: "jsnow.status", qos: .utility)
+    /// -encode-threads N: the level's draws of the frame's own pass said on N threads at once (SurfaceWorld.encodeParallel);
+    /// 1 (the default): one encoder, as before.
+    private static let encodeThreads: Int = { if let i = LaunchArgs.all.lastIndex(of: "-encode-threads"), i + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[i + 1]) { return max(1, min(8, v)) }; return 1 }()
     private static func ms(_ since: Double) -> Double { (CACurrentMediaTime() - since) * 1000 }
     /// The game whose folder (NAME.stream) holds the rules, poses, extras, skins and actors: -game NAME, else the streamed pack's
     /// name (-pack NAME-streamed), else the two test worlds. Any folder written by scene_bake.py stream plays this way.
@@ -1140,7 +1149,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         // Keep the displayed frame while state is transferred. Movement,
         // simulation steps and autosave wait for the restore/save boundary.
         if freeLoading || freeSaving { return }
-        if lastDrawCall > 0 { mainTimes.gap = max(mainTimes.gap, (now - lastDrawCall) * 1000) }; lastDrawCall = now
+        if lastDrawCall > 0 { let gapMs: Double = (now - lastDrawCall) * 1000; mainTimes.gap = max(mainTimes.gap, gapMs); frameCost.worstGap = max(frameCost.worstGap, gapMs) }; lastDrawCall = now
         if stats != nil, now >= stepEnd { nextStep() }
         guard let renderer = renderer else { return }
         if let surface = renderer.surface, surface.assetLoadErrors > 0 {
@@ -1272,9 +1281,9 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             owFrames += 1; if renderer.surface == nil, renderer.lastCellsUsed < 4 { owThin += 1 }
             if following || manualWorldControls || freePlay, now - owLastSecond >= 1 { owSecond(now: now, t: t, elapsed: tAll) }
         }
-        let f0 = CACurrentMediaTime()
+        let f0 = CACurrentMediaTime(); let updateMs: Double = (f0 - now) * 1000        // the car, the camera, the instruments
         if frame % 6 == 0 { renderer.prefetch(around: camera.eye) }
-        let d0 = CACurrentMediaTime(); mainTimes.prefetch = max(mainTimes.prefetch, (d0 - f0) * 1000)
+        let d0 = CACurrentMediaTime(); let prefetchMs: Double = (d0 - f0) * 1000; mainTimes.prefetch = max(mainTimes.prefetch, prefetchMs)
         // SALTLINE: every pixel drawn at the screen's own resolution (no MetalFX upscaling: measured 6.2 ms a frame on the phone);
         // -metalfx for the upscaled frame
         let directFrame = !LaunchArgs.all.contains("-metalfx") && LaunchArgs.all.contains("-drive")
@@ -1287,12 +1296,15 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         // drawable goes in a second one. The GPU then never stands waiting for the screen inside the frame's own work.
         let splitFrame = drive != nil && wantFX && LaunchArgs.all.contains("-split")      // measured slower (6.75 ms against 5.52): off unless asked
         guard let cb = renderer.queue.makeCommandBuffer() else { return }
+        let w0 = CACurrentMediaTime()
         var drawableNow: CAMetalDrawable? = splitFrame ? nil : view.currentDrawable
+        let screenWaitMs: Double = (CACurrentMediaTime() - w0) * 1000     // asking for the screen's next picture: long when the GPU or the screen is behind
         if !splitFrame, drawableNow == nil { return }
         let dsz = view.drawableSize; let dw = drawableNow?.texture.width ?? Int(dsz.width), dh = drawableNow?.texture.height ?? Int(dsz.height)
         let fxPass = wantFX && GPUProbe.mode != 3 ? upscaler?.scenePass(width: dw, height: dh, format: view.colorPixelFormat, clear: view.clearColor) : nil
         if fxPass == nil, drawableNow == nil { drawableNow = view.currentDrawable; if drawableNow == nil { return } }
         // SALTLINE: the car's surroundings for its reflections, one face of a small cube each frame, before the frame's own pass
+        let q0 = CACurrentMediaTime()
         if let d = drive, let sf = renderer.surface, RenderSamples.count == 1, !d.waiting, !LaunchArgs.all.contains("-no-mirror-cube") {
             let c = SIMD3<Float>(d.car.pos.x, d.car.pos.y, d.car.z + 0.9) * inchesPerMetre
             sf.cubeCentre = c
@@ -1301,18 +1313,34 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             if !d.renderer.envReady || frame % 2 == 0 { d.renderer.encodeEnvironment(cb, surface: sf, centre: c, format: view.colorPixelFormat, atmo: renderer.atmo, tintMul: renderer.tintMul, tintAdd: renderer.tintAdd) }
             sf.surroundCube = LaunchArgs.all.contains("-no-road-cube") ? nil : d.renderer.surroundings      // the wet road mirrors the same picture
         } else if let sf = renderer.surface, drive != nil { sf.surroundCube = nil }
-        guard let pass = fxPass ?? view.currentRenderPassDescriptor, let enc = cb.makeRenderCommandEncoder(descriptor: pass) else { return }
+        let cubeMs: Double = (CACurrentMediaTime() - q0) * 1000
+        guard let pass = fxPass ?? view.currentRenderPassDescriptor else { return }
+        // -encode-threads N (SALTLINE): the level's draws said on N threads at once, each into a child of one parallel encoder
+        let driveProbe: Int = drive?.probe ?? -1
+        let manyEncoders: Bool = Game.encodeThreads > 1 && drive != nil && renderer.surface != nil && !GPUProbe.on && GPUProbe.copies == 1 && driveProbe != 8 && driveProbe != 9
+        let parallel: MTLParallelRenderCommandEncoder? = manyEncoders ? cb.makeParallelRenderCommandEncoder(descriptor: pass) : nil
+        let single: MTLRenderCommandEncoder? = parallel == nil ? cb.makeRenderCommandEncoder(descriptor: pass) : nil
+        if parallel == nil && single == nil { return }
         let e0 = CACurrentMediaTime(); mainTimes.drawable = max(mainTimes.drawable, (e0 - d0) * 1000)
         lastSize = fxPass != nil ? (upscaler?.inputSize ?? (dw, dh)) : (dw, dh)      // the true size of the frame being drawn
         let w = Float(lastSize.0), h = Float(lastSize.1); let s = (h / 2) / tan((drive?.fov ?? 60) * 0.5 * Float.pi / 180)     // 60 degrees top to bottom (SALTLINE: its own)
         drive?.renderer.pixelAngle = 1 / s
-        if let d = drive, d.probe == 8 || d.probe == 9 { }                 // self-driving test: the frame's fixed cost alone (clear, scale, present)
-        else if gameMode, let level = host?.level, !level.isEmpty, level != packName { drawEnginePicture(enc, format: view.colorPixelFormat) }
-        else {
-            do { try renderer.encode(enc, vp: camera.matrix(width: w, height: h, xs: s, ys: s, xc: w / 2 - 0.5, yc: h / 2 - 0.5), eye: camera.eye, format: view.colorPixelFormat, wait: false) }
+        let vpNow: simd_float4x4 = camera.matrix(width: w, height: h, xs: s, ys: s, xc: w / 2 - 0.5, yc: h / 2 - 0.5)
+        if let par = parallel, let sf = renderer.surface {
+            do { try sf.encodeParallel(par, threads: Game.encodeThreads, vp: vpNow, eye: camera.eye, format: view.colorPixelFormat, atmo: renderer.atmo, tintMul: renderer.tintMul, tintAdd: renderer.tintAdd) }
             catch { if frame % 600 == 1 { fail("drawing: \(error)") } }
+            if let over = par.makeRenderCommandEncoder() { renderer.overlay?(over, vpNow, view.colorPixelFormat); over.endEncoding() }      // the sky, the car and the rest, over the level
+            par.endEncoding()
+        } else if let enc = single {
+            if let d = drive, d.probe == 8 || d.probe == 9 { }                 // self-driving test: the frame's fixed cost alone (clear, scale, present)
+            else if gameMode, let level = host?.level, !level.isEmpty, level != packName { drawEnginePicture(enc, format: view.colorPixelFormat) }
+            else {
+                do { try renderer.encode(enc, vp: vpNow, eye: camera.eye, format: view.colorPixelFormat, wait: false) }
+                catch { if frame % 600 == 1 { fail("drawing: \(error)") } }
+            }
+            enc.endEncoding()
         }
-        enc.endEncoding()
+        let s1 = CACurrentMediaTime(); let sceneMs: Double = (s1 - e0) * 1000
         var outCB = cb
         if fxPass != nil {
             if let sf = renderer.surface, drive != nil {      // where the sun stands on the screen (the camera pass draws its shafts of light from there)
@@ -1359,6 +1387,10 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         }
         outCB.present(drawable); outCB.commit()
         mainTimes.commit = max(mainTimes.commit, Game.ms(c0)); let total = Game.ms(now); mainTimes.total = max(mainTimes.total, total); if total > 6 { mainTimes.slow += 1 }
+        if drive != nil {
+            frameCost.frames += 1; frameCost.update += updateMs; frameCost.prefetch += prefetchMs; frameCost.screenWait += screenWaitMs; frameCost.cubeSide += cubeMs; frameCost.scene += sceneMs
+            frameCost.finish += max(0, total - (s1 - now) * 1000); frameCost.total += total; frameCost.worst = max(frameCost.worst, total); if total > 8.33 { frameCost.over8 += 1 }
+        }
         if frame % 60 == 0, !hud.hasPrefix("ERROR") {
             liveLock.lock(); let g = live.suffix(120); let p = liveShown.suffix(120).filter { $0 > 0 }; liveLock.unlock()
             let ms = g.isEmpty ? 0 : g.reduce(0, +) / Double(g.count) * 1000; let fps = p.count > 1 ? Double(p.count - 1) / (p.last! - p.first!) : 60 / max(now - hudMark, 0.001)
@@ -1389,13 +1421,29 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                     var probes: [String: Double] = [:]
                     for (k, v) in d.probeSums where v.n > 0 && k < DriveMode.probeNames.count { probes[DriveMode.probeNames[k]] = v.ms / Double(v.n) }
                     func fin(_ x: Double) -> Double { x.isFinite ? x : -1 }
-                    let st: [String: Any] = ["t": now - d.lapStart, "framesPerSecond": fin(fps), "gpuMs": fin(ms), "gpuBusyPercent": fin(ms * fps / 10), "drawable": [lastSize.0, lastSize.1], "screen": [Int(native.width), Int(native.height)],
+                    var st: [String: Any] = ["t": now - d.lapStart, "framesPerSecond": fin(fps), "gpuMs": fin(ms), "gpuBusyPercent": fin(ms * fps / 10), "drawable": [lastSize.0, lastSize.1], "screen": [Int(native.width), Int(native.height)],
                                              "heat": ProcessInfo.processInfo.thermalState.rawValue, "speedKmh": fin(Double(d.car.speedKmh)), "routeIndex": d.routeIndex, "routePoints": d.route.points.count,
                                              "tilesLoaded": sf?.loadedTileCount ?? 0, "tilesDrawn": sf?.lastTiles ?? 0, "trianglesDrawn": sf?.lastTriangles ?? 0, "carTriangles": d.renderer.carTriangles,
                                              "backdrop": d.renderer.sky != nil, "car": d.renderer.hasCar, "metalfx": upscaler?.active ?? false, "rayTracing": sf?.raysTraced ?? false, "rayTiles": sf?.roadRays?.tileCount ?? 0, "rayTriangles": sf?.roadRays?.triangleCount ?? 0, "assetErrors": sf?.assetLoadErrors ?? 0, "memoryMB": appMemoryMB(), "auto": d.auto,
                                              "battery": UIDevice.current.batteryLevel, "lowPower": ProcessInfo.processInfo.isLowPowerModeEnabled, "gpuMsByPart": probes,
                                              "memoryRoomMB": MemoryGauge.read().roomMB.rounded(), "memoryTight": Double(sf?.memoryTight ?? 0), "levelCopies": GPUProbe.copies, "laps": d.laps, "gpuMsLaps": lapMeans, "gear": d.car.gear, "rpm": fin(Double(d.car.rpm)), "mirrorCube": d.renderer.envReady]
-                    if JSONSerialization.isValidJSONObject(st), let data = try? JSONSerialization.data(withJSONObject: st, options: [.prettyPrinted, .sortedKeys]) { try? data.write(to: documents.appendingPathComponent("drive-status.json")) }
+                    // where the CPU's share of a frame goes (means over the frames since the last file), and what the passes sent
+                    let fc = frameCost; frameCost = FrameCost(); let nf: Double = Double(max(fc.frames, 1))
+                    let cpu: [String: Any] = ["frames": fc.frames, "update": fin(fc.update / nf), "prefetch": fin(fc.prefetch / nf), "waitForScreen": fin(fc.screenWait / nf), "cubeSide": fin(fc.cubeSide / nf),
+                                              "scene": fin(fc.scene / nf), "finish": fin(fc.finish / nf), "total": fin(fc.total / nf), "worstFrame": fin(fc.worst), "worstGap": fin(fc.worstGap), "framesOver8ms": fc.over8]
+                    st["cpuMs"] = cpu; st["encodeThreads"] = Game.encodeThreads; st["screenHz"] = UIScreen.main.maximumFramesPerSecond
+                    let scaleNow: Double = Double(lastSize.0) / Double(max(dw, 1)); st["renderScale"] = fin(scaleNow)      // the drawn picture's width over the screen's (1: every pixel drawn at the screen's own size)
+                    if let s2 = sf {
+                        let lp = s2.lastPass, mp = s2.lastMirrorPass, lm = s2.memoryMB
+                        st["drawCalls"] = lp.draws; st["drawsOutOfView"] = lp.drawsOutOfView; st["sceneEncodeMs"] = fin(lp.cpuMs)
+                        let cubePass: [String: Any] = ["tiles": mp.tiles, "draws": mp.draws, "triangles": mp.triangles, "drawsOutOfView": mp.drawsOutOfView, "encodeMs": fin(mp.cpuMs)]
+                        let levelMemory: [String: Any] = ["pictures": fin(lm.pictures), "tilesGPU": fin(lm.tilesGPU), "tilesCPU": fin(lm.tilesCPU), "compressedPictures": lm.compressedPictures, "picturesLoaded": s2.uniqueMaterialTextureCount]
+                        st["cubeSidePass"] = cubePass; st["levelMemoryMB"] = levelMemory
+                    }
+                    if JSONSerialization.isValidJSONObject(st) {
+                        let url = documents.appendingPathComponent("drive-status.json"), snapshot = st
+                        Game.statusQueue.async { if let data = try? JSONSerialization.data(withJSONObject: snapshot, options: [.prettyPrinted, .sortedKeys]) { try? data.write(to: url, options: .atomic) } }
+                    }
                     NSLog("CELLS DRIVE fps=%.1f gpuMs=%.2f busy=%.1f%% heat=%lld tiles=%lld tris=%lld speed=%.0f", fps, ms, ms * fps / 10, Int64(ProcessInfo.processInfo.thermalState.rawValue), Int64(sf?.lastTiles ?? 0), Int64(sf?.lastTriangles ?? 0), d.car.speedKmh)
                 }
             } else if benchThings > 0 { line += "\nstress test: \(thingRenderer?.lastDrawn ?? 0) animated objects, \(thingRenderer?.lastTriangles ?? 0) triangles" }
