@@ -31,8 +31,10 @@ if S.get('car') and os.path.exists(CAR):
                 if DAY:
                     # a dry car in daylight: solid black under a deep clear coat, so the sky, the palms and the road draw sharp
                     # lines along its shape (rain beads on the coat blurred all of that into a dull grey)
-                    pb.inputs['Base Color'].default_value = (0.008, 0.008, 0.009, 1); pb.inputs['Metallic'].default_value = 0.0
-                    pb.inputs['Roughness'].default_value = 0.4; pb.inputs['Coat Weight'].default_value = 1.0; pb.inputs['Coat Roughness'].default_value = 0.025
+                    # (black with a little metal flake under the coat: in its own shade the body still carries the sky's and the road's
+                    #  light along its curves; solid black there was one flat dark shape)
+                    pb.inputs['Base Color'].default_value = (0.02, 0.021, 0.024, 1); pb.inputs['Metallic'].default_value = 0.55
+                    pb.inputs['Roughness'].default_value = 0.3; pb.inputs['Coat Weight'].default_value = 1.0; pb.inputs['Coat Roughness'].default_value = 0.02
             if m.name.startswith('Rim'):
                 pb.inputs['Base Color'].default_value = (0.05, 0.05, 0.055, 1); pb.inputs['Metallic'].default_value = 0.9; pb.inputs['Roughness'].default_value = 0.3
             if m.name == 'Brake':

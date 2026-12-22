@@ -12,7 +12,7 @@ def water():
         # mid-day tropical water: blue-green where we look down into it near the shore, the sky's blue further out (Fresnel does that),
         # a wind chop over a long low swell
         b.inputs['Base Color'].default_value = (0.01, 0.085, 0.11, 1); b.inputs['Roughness'].default_value = 0.06
-        n1.inputs['Scale'].default_value = 0.11; n2.inputs['Scale'].default_value = 1.6; bump.inputs['Strength'].default_value = 0.5; bump.inputs['Distance'].default_value = 0.25
+        n1.inputs['Scale'].default_value = 0.2; n2.inputs['Scale'].default_value = 2.2; bump.inputs['Strength'].default_value = 1.0; bump.inputs['Distance'].default_value = 0.45
     return m
 
 
