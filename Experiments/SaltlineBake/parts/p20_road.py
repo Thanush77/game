@@ -16,7 +16,7 @@ def road_material():
     cm = N.new('ShaderNodeMath'); cm.operation = 'MULTIPLY'; L.new(c1.outputs[0], cm.inputs[0]); L.new(dg.outputs[0], cm.inputs[1])
     line = N.new('ShaderNodeMath'); line.operation = 'MAXIMUM'; L.new(e1.outputs[0], line.inputs[0]); L.new(cm.outputs[0], line.inputs[1])
     wet = N.new('ShaderNodeMix'); wet.data_type = 'RGBA'; wet.blend_type = 'MULTIPLY'; wet.inputs[0].default_value = 1.0
-    L.new(a['diff'], wet.inputs[6]); wet.inputs[7].default_value = (0.86, 0.86, 0.86, 1) if DAY else (0.42, 0.42, 0.42, 1)      # daylight: dry asphalt at the scan's own grey
+    L.new(a['diff'], wet.inputs[6]); wet.inputs[7].default_value = (0.72, 0.72, 0.72, 1) if DAY else (0.42, 0.42, 0.42, 1)      # daylight: dry asphalt at the scan's own grey
     paint = N.new('ShaderNodeRGB'); paint.outputs[0].default_value = (0.75, 0.75, 0.72, 1)
     gd = N.new('ShaderNodeHueSaturation'); gd.inputs['Saturation'].default_value = 0.45 if DAY else 0.3; gd.inputs['Value'].default_value = 0.8 if DAY else 0.42; L.new(g['diff'], gd.inputs['Color'])   # grey roadside gravel, not orange
     # ---- a road that has been driven on and mended (all of it colour, so it reaches the game in the baked texture; 2 cm a pixel)
