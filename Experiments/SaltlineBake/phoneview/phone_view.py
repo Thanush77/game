@@ -49,18 +49,21 @@ sj = json.loads(fetch('sky.json').read_text()); sky = np.asarray(Image.open(fetc
 su = sj['sunPixel'][0]; saz = math.radians(sj['sunAzimuthDeg']); band = sj.get('band'); lift = bool(sj.get('day')) and not sj.get('exposed')
 IN = 39.37
 _blur = None
-def sky_lin(d):           # the backdrop as light, blurred (what a rough mirror shows of it), toward directions d
+def sky_lin(d, keep=0.6):           # the backdrop as light, blurred (what a rough mirror shows of it), toward directions d
     global _blur
     if _blur is None:
         import cv2
-        sm = cv2.resize(sky, (max(SW // 32, 8), max(SH // 32, 4)), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
-        if lift: sm = 1 - (1 - sm) ** 2.2
-        _blur = sm
-    az = np.arctan2(d[:, 1], d[:, 0]); el = np.arcsin(np.clip(d[:, 2], -1, 1)); h, w = _blur.shape[:2]
+        _blur = {}
+        for f in (32, 4):
+            sm = cv2.resize(sky, (max(SW // f, 8), max(SH // f, 4)), interpolation=cv2.INTER_AREA).astype(np.float32) / 255
+            if lift: sm = 1 - (1 - sm) ** 2.2
+            _blur[f] = sm
+    B = _blur[4 if keep >= 1.0 else 32]          # (water: a nearly sharp mirror; a road: a rough one)
+    az = np.arctan2(d[:, 1], d[:, 0]); el = np.arcsin(np.clip(d[:, 2], -1, 1)); h, w = B.shape[:2]
     uu = ((su / SW - (((az - saz + np.pi) % (2 * np.pi)) - np.pi) / (2 * np.pi)) % 1.0) * w
     vv = np.clip((math.radians(band[1]) - el) / math.radians(band[1] - band[0]), 0, 0.999) * h if band else np.clip(0.5 - el / np.pi, 0, 0.999) * h
-    e = _blur[vv.astype(int), uu.astype(int) % w] ** 2.2 * 1.5; g = (e @ np.array([0.3, 0.59, 0.11], np.float32))[:, None]
-    return g + (e - g) * 0.6
+    e = B[vv.astype(int), uu.astype(int) % w] ** 2.2 * 1.5; g = (e @ np.array([0.3, 0.59, 0.11], np.float32))[:, None]
+    return g + (e - g) * keep
 DAY = bool(sj.get('day'))
 _pic = {}
 def picture(mi):
@@ -146,6 +149,10 @@ for vi, frac in enumerate(float(x) for x in a.views.split(',')):
         if road.any() and DAY and not a.old_shade:          # dry asphalt mirrors the sky at a glancing angle (Surface.swift does the same)
             nr = nn[ix][road]; dv = dirs[ix][road]; nvr = np.abs((nr * dv).sum(1))[:, None]; rr = dv - 2 * (nr * dv).sum(1)[:, None] * nr; rr[:, 2] = np.abs(rr[:, 2]); rr /= np.linalg.norm(rr, axis=1, keepdims=True)
             lin[road] += sky_lin(rr) * (0.03 + 0.3 * (1 - nvr) ** 4)
+        water = np.array([sf['materials'][int(mi)].get('kind') == 'water' for mi in om[ix]])
+        if water.any():          # the sea mirrors the sky by its angle to the eye (flat here: the phone adds swell, chop, foam and the sun's glitter)
+            dv = dirs[ix][water]; nr = np.tile(np.array([0, 0, 1], np.float32), (len(dv), 1)); nvr = np.abs(dv[:, 2])[:, None]; rr = dv.copy(); rr[:, 2] = np.abs(rr[:, 2])
+            lin[water] += sky_lin(rr, 1.0) * (0.04 + 0.96 * (1 - nvr) ** 5) * np.array([0.9, 0.92, 0.94], np.float32)
         col[ix] = tone(lin * expo)
         if a.dump:
             D['lin'][ix] = lin; D['alb'][ix] = alb; D['ind'][ix] = ind; D['leaf'][ix] = leaf; D['nz'][ix] = nn[ix, 2]; D['nv'][ix] = np.abs((nn[ix] * dirs[ix]).sum(1)); D['sunlit'][ix] = (rch * cosl[:, 0]); D['mat'][ix] = om[ix]
