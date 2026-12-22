@@ -15,3 +15,11 @@ lt = ct.nodes.new('CompositorNodeMath'); lt.operation = 'LESS_THAN'; lt.inputs[1
 mm = ct.nodes.new('CompositorNodeMath'); mm.operation = 'MULTIPLY'; ct.links.new(zr.outputs[0], mm.inputs[0]); ct.links.new(lt.outputs[0], mm.inputs[1]); ct.links.new(mm.outputs[0], hz.inputs[0])
 ct.links.new(rl.outputs['Image'], hz.inputs[1]); ct.links.new(hz.outputs[0], gl.inputs['Image']); ct.links.new(gl.outputs['Image'], cb.inputs['Image']); ct.links.new(cb.outputs['Image'], hs.inputs['Image']); ct.links.new(hs.outputs['Image'], co_.inputs['Image'])
 mark('grade')
+
+# Daylight: what a camera records at mid-day. No warm cast, the distance takes the sky's own pale blue, a plain film curve.
+if DAY:
+    cb.slope = (1.0, 1.0, 1.0); cb.power = (1.0, 1.0, 1.0); cb.offset = (0.0, 0.0, 0.0); hs.inputs['Saturation'].default_value = 1.0
+    hz.inputs[2].default_value = (0.74, 0.82, 0.93, 1); zr.inputs['To Max'].default_value = 0.14
+    gl.mix = -0.8
+    scn.view_settings.view_transform = 'AgX'; scn.view_settings.look = os.environ.get('LOOK_CURVE', 'AgX - Medium High Contrast')
+    scn.view_settings.exposure = float(os.environ.get('LOOK_EV', '-0.6'))

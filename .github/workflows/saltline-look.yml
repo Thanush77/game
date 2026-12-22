@@ -1,0 +1,65 @@
+# SALTLINE look: path-traced frames of the scene from the chase camera, at several places along the kilometre, before anything is
+# exported or put on a phone. The look is judged here (minutes a round); the engine is then made to match the approved frames.
+# Trigger: push a change to Experiments/SaltlineBake/LOOK. First line: four start metres, then samples (default 96), e.g. "5400 5700 6000 6300 96".
+# Frames: Experiments/SaltlineBake/area-results/look-<run>/view-<k>.jpg
+name: SALTLINE look (Blender frames)
+on:
+  push:
+    branches: [saltline-bake]
+    paths: ['Experiments/SaltlineBake/LOOK']
+permissions:
+  contents: write
+concurrency: { group: 'saltline-look-${{ github.run_id }}', cancel-in-progress: false }
+jobs:
+  frame:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: { view: [1, 2, 3, 4] }
+    env:
+      BLENDER: blender-4.2.3-linux-x64
+      LOOK: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Experiments/SaltlineGame/game
+            Experiments/SaltlineBake
+            .github
+      - name: Blender (cached)
+        uses: actions/cache@v4
+        with: { path: '~/blender', key: '${{ env.BLENDER }}' }
+      - name: Scans (cached)
+        uses: actions/cache@v4
+        with: { path: '~/assets', key: 'polyhaven-v1-${{ hashFiles(''Experiments/SaltlineBake/fetch_assets.py'') }}' }
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxkbcommon0 libsm6 libxrender1 libgl1 libegl1 >/dev/null
+          if [ ! -x ~/blender/blender ]; then
+            curl -sSL "https://download.blender.org/release/Blender4.2/${BLENDER}.tar.xz" | tar xJ -C ~ && mv ~/${BLENDER} ~/blender
+          fi
+          nproc; free -g | head -2
+      - name: The stretch and the scans
+        run: |
+          read A B C D SPP REST < Experiments/SaltlineBake/LOOK || true
+          set -- $A $B $C $D; S0=${!1:-5400}; eval "S0=\${${{ matrix.view }}}"; S0=${S0:-5400}
+          echo "S0=$S0" >> $GITHUB_ENV; echo "SPP=${SPP:-96}" >> $GITHUB_ENV
+          # variables for the look (LOOK_EV, LOOK_CURVE, SKY_NAME ...) can follow on later lines of LOOK as NAME=value
+          grep -E '^[A-Z_]+=' Experiments/SaltlineBake/LOOK >> $GITHUB_ENV || true
+          AREA=1 node Experiments/SaltlineBake/export_section.mjs $S0 $((S0 + 300)) ~/section
+          python3 Experiments/SaltlineBake/fetch_assets.py ~/assets 2>&1 | tail -3
+      - name: Path-trace the frame (CPU)
+        run: |
+          set -o pipefail
+          ~/blender/blender -b --python Experiments/SaltlineBake/bake.py -- ~/section ~/assets ~/out $SPP 1024 2>&1 | tee ~/bake.log | grep -E 'STEP|DONE|Error|Traceback|SKY' | tail -n 40
+      - name: Save the frame to the branch
+        if: always()
+        run: |
+          D=Experiments/SaltlineBake/area-results/look-${GITHUB_RUN_NUMBER}
+          mkdir -p $D
+          cp ~/out/preview.jpg $D/view-${{ matrix.view }}.jpg 2>/dev/null || true
+          { echo "view ${{ matrix.view }} at $S0 m, $SPP samples"; grep -E 'STEP|Error|Traceback' ~/bake.log | tail -n 30; } > $D/view-${{ matrix.view }}.txt 2>/dev/null || true
+          git config user.name "saltline-bake"; git config user.email "saltline-bake@users.noreply.github.com"
+          git add $D && git commit -q -m "SALTLINE look ${GITHUB_RUN_NUMBER}, view ${{ matrix.view }}" || exit 0
+          for t in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin saltline-bake && git push -q && break; sleep $((RANDOM % 20 + 5)); done

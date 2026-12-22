@@ -14,6 +14,7 @@ SAMPLES = int(argv[3]) if len(argv) > 3 else 128
 LMPX = int(argv[4]) if len(argv) > 4 else 2048
 HERO = os.environ.get('HERO') == '1'   # one full-quality frame of the finished look, no lightmap
 if HERO: SAMPLES = 320
+LOOK = os.environ.get('LOOK') == '1'   # a quick frame of the look from the chase camera, at the phone's shape (the scene is judged here before anything is exported)
 os.makedirs(OUT, exist_ok=True)
 T = {}; t0 = time.time()
 def mark(k):
@@ -70,12 +71,13 @@ cam = bpy.data.cameras.new('cam'); cam.lens = 24; cam.clip_start = 0.05; cam.cli
 co = bpy.data.objects.new('cam', cam); scn.collection.objects.link(co); scn.camera = co
 co.location = Vector(S['cam']['pos']); co.rotation_euler = (Vector(S['cam']['look']) - co.location).to_track_quat('-Z', 'Y').to_euler()
 scn.render.resolution_x, scn.render.resolution_y = (1920, 1080) if HERO else (1280, 720)
+if LOOK: scn.render.resolution_x, scn.render.resolution_y = int(os.environ.get('LOOK_W', '1434')), int(os.environ.get('LOOK_H', '660'))
 scn.render.image_settings.file_format = 'JPEG'; scn.render.image_settings.quality = 92
 scn.render.filepath = os.path.join(OUT, 'preview.jpg')
 bpy.ops.render.render(write_still=True)
 mark('preview_render')
 
-if HERO:
+if HERO or LOOK:
     T['hero'] = True; json.dump(T, open(os.path.join(OUT, 'timing.json'), 'w'), indent=1); print('DONE hero', flush=True); sys.exit(0)
 # ---------------------------------------------------------------- 2. bake the light into lightmaps (terrain and road)
 scn.cycles.samples = max(32, SAMPLES // 2)

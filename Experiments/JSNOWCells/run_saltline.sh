@@ -36,6 +36,15 @@ if [[ -f $SHAFILE ]]; then
     python3 $ROOT/Experiments/SaltlineBake/car_wheels.py $STREAM/car || true
     touch $STREAM/.complete
   fi
+  # Lane file FULL_COPY: the level's regions too are fetched to the Mac and copied onto the phone with the small files, so the
+  # phone needs no internet of its own for the level (22 December: the phone fetched 16 of 428 files in four minutes and showed
+  # an empty world). The app reads a region from the level's own folder before it asks the web for it.
+  if [[ -f $ROOT/Reports/local/saltline-lane/FULL_COPY && ! -f $STREAM/.regions ]]; then
+    echo "fetching the level's regions to the Mac"; mkdir -p $STREAM/regions
+    python3 -c "import json,sys;print('\n'.join(json.load(open(sys.argv[1]))['regions'].keys()))" $STREAM/manifest.json | xargs -P 8 -I{} sh -c 'f="$1/regions/$2.jsnr"; [ -s "$f" ] || curl -fsSL --retry 3 "$0/regions/$2.jsnr" -o "$f"' $RAW $STREAM {}
+    N=$(ls $STREAM/regions | wc -l | tr -d ' '); W=$(python3 -c "import json,sys;print(len(json.load(open(sys.argv[1]))['regions']))" $STREAM/manifest.json)
+    if [[ $N == $W ]]; then touch $STREAM/.regions; echo "all $W regions are on the Mac"; else echo "only $N of $W regions were fetched; the phone fetches the rest itself"; fi
+  fi
   ARGS=(-drive -pack $LEVEL-streamed -only -link 400 -cache-mb 9000 -http $RAW); WAIT=150      # full screen resolution; the self-driving test drives the kilometre
   # Storage is Telegram only (unless Reports/local/saltline-lane/NO_TELEGRAM exists): the app takes a new level off the bake's
   # output once (-intake), packs it, puts it into Saved Messages with its own signed-in session, deletes its own copy, and from
@@ -94,7 +103,7 @@ codesign --verify --deep --strict $APP
 echo "installing"
 xcrun devicectl device install app --device $DEVICE $APP > $OUT/install.log 2>&1 || { echo "INSTALL FAILED"; tail -20 $OUT/install.log; exit 3 }
 if [[ $NOLEVEL == 0 && -z $TG ]]; then
-  SUM=$(cat $STREAM/manifest.json $STREAM/car/car.json | shasum | cut -c1-12); LAST=$ROOT/Reports/local/saltline-phone/level-on-phone-$LEVEL.txt
+  SUM=$( (cat $STREAM/manifest.json $STREAM/car/car.json; ls $STREAM/regions 2>/dev/null | wc -l) | shasum | cut -c1-12); LAST=$ROOT/Reports/local/saltline-phone/level-on-phone-$LEVEL.txt
   if [[ $(cat $LAST 2>/dev/null) != $SUM || -n $FORCE_LEVEL ]]; then
     echo "copying the level onto the phone ($(du -sh $STREAM | cut -f1))"
     xcrun devicectl device copy to --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source $STREAM --destination Documents/games/$LEVEL.stream > $OUT/level-copy.log 2>&1 && echo $SUM > $LAST || { echo "LEVEL COPY FAILED"; tail -15 $OUT/level-copy.log; exit 4 }
