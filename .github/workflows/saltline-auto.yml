@@ -1,0 +1,34 @@
+# Unattended: wait for a Blender export run to finish, then light it with the fast bake and publish the level
+# (branch saltline-stream-<this run's id>). Trigger: push a change to Experiments/SaltlineBake/AUTO (first line: the export's RUN_ID).
+name: SALTLINE auto (wait for export, then fast bake)
+on:
+  push:
+    branches: [saltline-bake]
+    paths: ['Experiments/SaltlineBake/AUTO']
+permissions:
+  contents: write
+  actions: read
+jobs:
+  wait:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    outputs:
+      reuse: ${{ steps.w.outputs.reuse }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: Experiments/SaltlineBake }
+      - id: w
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          read ID REST < Experiments/SaltlineBake/AUTO
+          while true; do
+            S=$(gh run view $ID --repo $GITHUB_REPOSITORY --json status,conclusion -q '.status + " " + .conclusion' || echo unknown)
+            echo "$(date -u +%H:%M) $S"
+            case "$S" in "completed success") break;; completed*) echo "export $ID did not succeed"; exit 1;; esac
+            sleep 120
+          done
+          echo "reuse=$ID" >> $GITHUB_OUTPUT
+  bake:
+    needs: wait
+    uses: ./.github/workflows/saltline-area-fast.yml
+    with: { reuse: '${{ needs.wait.outputs.reuse }}' }
