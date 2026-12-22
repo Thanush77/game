@@ -373,6 +373,18 @@ final class DriveRenderer {
         float2 e = max(abs(in.q) - float2(0.55, 0.35), 0.0) / float2(0.45, 0.65); float k = 1.0 - smoothstep(0.0, 1.0, length(e));
         return float4(0.0, 0.0, 0.0, u.size.z * k);
     }
+    // power lines: each wire a ribbon turned to the eye, never thinner on the screen than most of a pixel (thinner, a line breaks up
+    // and flickers as the camera moves): past that distance it keeps its width and fades instead
+    struct WU { float4x4 vp; float4 eye; float4 params; float4 colour; };       // params: what one pixel covers at one inch (inches), how far they are drawn (inches)
+    struct WV { float4 position [[position]]; float a; };
+    vertex WV wire_vert(uint vid [[vertex_id]], constant WU &u [[buffer(1)]], const device float4 *v [[buffer(0)]]) {
+        float4 p = v[vid * 2], q = v[vid * 2 + 1];                   // p: a point on the wire (inches), which edge; q: the wire's direction there, half its thickness (inches)
+        float3 toEye = u.eye.xyz - p.xyz; float dist = max(length(toEye), 1.0);
+        float3 across = normalize(cross(q.xyz, toEye)); float pixel = dist * u.params.x * 0.6;
+        WV o; o.position = u.vp * float4(p.xyz + across * (p.w * max(q.w, pixel)), 1.0);
+        o.a = saturate(q.w / pixel) * saturate(2.0 - 2.0 * dist / u.params.y); return o;
+    }
+    fragment float4 wire_frag(WV in [[stage_in]], constant WU &u [[buffer(1)]]) { return float4(u.colour.rgb, in.a * u.colour.a); }
     // tyre tracks: the two lines the wheels part in the water on the road (they close again in seconds), and the rubber a locked,
     // spinning or sliding wheel leaves. Each vertex: place (inches) and strength; when it was laid (s), across the track (-1..1), how long it lasts (s)
     struct MkU { float4x4 vp; float4 params; };                   // params: now (s), eye x, eye y (inches)
@@ -437,6 +449,7 @@ final class DriveRenderer {
                 sky = try? loader.newTexture(URL: skyURL, options: [.SRGB: false, .generateMipmaps: true, .textureStorageMode: NSNumber(value: MTLStorageMode.private.rawValue)])
                 if sky != nil { skyMap = SIMD4((px[0] + 0.5) / size[0], az, 1, 0) }
             }
+            if let poles = j["poles"] as? [[NSNumber]] { buildWires(poles.map { $0.map { $0.floatValue } }) }
         }
         NSLog("CELLS DRIVE backdrop=%@", sky != nil ? "yes" : "no")
         // the car
@@ -603,6 +616,43 @@ final class DriveRenderer {
             enc.setDepthStencilState(br); enc.setVertexBytes(&u, length: MemoryLayout<GU>.stride, index: 1)
             enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: list.count)
         }
+    }
+
+    struct WU { var vp: simd_float4x4; var eye: SIMD4<Float>; var params: SIMD4<Float>; var colour: SIMD4<Float> }
+    /// The power lines along the road, from the level's list of poles (sky.json "poles": x, y, the pole's top, the road's heading
+    /// there; metres, radians). Three wires on the crossarm and a telephone cable lower down, each sagging between its poles.
+    private func buildWires(_ poles: [[Float]]) {
+        guard poles.count > 1 else { return }
+        var v: [SIMD4<Float>] = []; let k = inchesPerMetre
+        // where a wire hangs on its pole: metres across, metres below the top, its sag as a share of the span, half its thickness (m)
+        let hang: [(Float, Float, Float, Float)] = [(-0.95, 0.06, 0.022, 0.007), (0, -0.2, 0.02, 0.007), (0.95, 0.06, 0.024, 0.007), (0.16, 2.4, 0.034, 0.013)]
+        for i in 0..<(poles.count - 1) {
+            let a = poles[i], b = poles[i + 1]; guard a.count >= 4, b.count >= 4 else { continue }
+            let span = hypot(b[0] - a[0], b[1] - a[1]); if span > 95 || span < 5 { continue }      // a gap in the line where poles are missing
+            for h in hang {
+                let pa = SIMD3<Float>(a[0] - sin(a[3]) * h.0, a[1] + cos(a[3]) * h.0, a[2] - h.1), pb = SIMD3<Float>(b[0] - sin(b[3]) * h.0, b[1] + cos(b[3]) * h.0, b[2] - h.1)
+                let n = 14; var pts: [SIMD3<Float>] = []
+                for j in 0...n { let t = Float(j) / Float(n); var q = pa + (pb - pa) * t; q.z -= 4 * h.2 * span * t * (1 - t); pts.append(q * k) }
+                for j in 0..<n {
+                    let d0 = simd_normalize(pts[min(n, j + 1)] - pts[max(0, j - 1)]), d1 = simd_normalize(pts[min(n, j + 2)] - pts[j])
+                    let corners: [(SIMD3<Float>, Float, SIMD3<Float>)] = [(pts[j], -1, d0), (pts[j], 1, d0), (pts[j + 1], 1, d1), (pts[j], -1, d0), (pts[j + 1], 1, d1), (pts[j + 1], -1, d1)]
+                    for c in corners { v.append(SIMD4<Float>(c.0, c.1)); v.append(SIMD4<Float>(c.2, h.3 * k)) }
+                }
+            }
+        }
+        guard !v.isEmpty else { return }
+        wireBuffer = device.makeBuffer(bytes: v, length: v.count * MemoryLayout<SIMD4<Float>>.stride, options: .storageModeShared); wireVertices = v.count / 2
+        NSLog("CELLS DRIVE power lines: %lld poles, %lld strips", Int64(poles.count), Int64(wireVertices / 6))
+    }
+    private var wireBuffer: MTLBuffer?; private var wireVertices = 0
+    /// What one pixel covers at a distance of one (set every frame from the view's angle and the frame's height).
+    var pixelAngle: Float = 0.0007
+    func encodeWires(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, format: MTLPixelFormat) {
+        guard let buf = wireBuffer, wireVertices > 0, let p = try? pipe("wire", format, alpha: true) else { return }
+        var u = WU(vp: vp, eye: SIMD4(eye, 1), params: SIMD4(pixelAngle, 420 * inchesPerMetre, 0, 0), colour: SIMD4(0.035, 0.032, 0.036, 0.94))
+        enc.setRenderPipelineState(p); enc.setDepthStencilState(depthTest); enc.setCullMode(.none)
+        enc.setVertexBuffer(buf, offset: 0, index: 0); enc.setVertexBytes(&u, length: MemoryLayout<WU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<WU>.stride, index: 1)
+        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: wireVertices)
     }
 
     struct MkU { var vp: simd_float4x4; var params: SIMD4<Float> }

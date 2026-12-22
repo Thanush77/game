@@ -663,6 +663,42 @@ if os.environ.get('AREA') == '1':
         bm.free(); print('AREA boats', n_b, flush=True)
     except Exception:
         import traceback; traceback.print_exc()
+    # ---------------------------------------------------------------- 5d. the power line's poles (the game draws the wires): a weathered wooden pole 9.5 m
+    # tall, a crossarm with three insulators, a pin on top, a bracket for the telephone cable; every fourth carries a transformer
+    try:
+        wood = bpy.data.materials.new('pole_wood'); wood.use_nodes = True; wb_ = wood.node_tree.nodes['Principled BSDF']
+        wb_.inputs['Base Color'].default_value = (0.115, 0.09, 0.068, 1); wb_.inputs['Roughness'].default_value = 0.9
+        can = bpy.data.materials.new('pole_can'); can.use_nodes = True; can.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.3, 0.31, 0.32, 1)
+        ins = bpy.data.materials.new('pole_insulator'); ins.use_nodes = True; ins.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.24, 0.16, 0.1, 1)
+        bm = bmesh.new(); tops = []; H_ = 9.5
+        def cyl(M_, r0, r1, depth, mi, seg=8):
+            g0 = len(bm.faces); bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=seg, radius1=r0, radius2=r1, depth=depth, matrix=M_)
+            bm.faces.ensure_lookup_table()
+            for f_ in bm.faces[g0:]: f_.material_index = mi; f_.smooth = seg > 6
+        def box(M_, sx, sy, sz, mi):
+            g0 = len(bm.faces); bmesh.ops.create_cube(bm, size=1.0, matrix=M_ @ Matrix.Diagonal((sx, sy, sz, 1)))
+            bm.faces.ensure_lookup_table()
+            for f_ in bm.faces[g0:]: f_.material_index = mi
+        for x, y, z, yaw, heavy in S.get('poles', []):
+            z = ground_at(x, y, z) - 0.25; lean = Matrix.Rotation(((hash((round(x), round(y))) % 7) - 3) * 0.006, 4, 'X')      # no two stand quite straight
+            M_ = Matrix.Translation((x, y, z)) @ Matrix.Rotation(yaw, 4, 'Z') @ lean                                              # local x: along the road, y: across it
+            cyl(M_ @ Matrix.Translation((0, 0, H_ / 2)), 0.15, 0.095, H_, 0, 10)
+            box(M_ @ Matrix.Translation((0.11, 0, H_ - 0.3)), 0.09, 2.2, 0.11, 0)
+            for off in (-0.95, 0.95): cyl(M_ @ Matrix.Translation((0.11, off, H_ - 0.15)), 0.05, 0.035, 0.2, 2)
+            cyl(M_ @ Matrix.Translation((0, 0, H_ + 0.1)), 0.05, 0.035, 0.2, 2)
+            box(M_ @ Matrix.Translation((0.06, 0.16, H_ - 2.4)), 0.2, 0.06, 0.05, 1)
+            # braces from the pole to the crossarm
+            for off in (-0.55, 0.55): box(M_ @ Matrix.Translation((0.12, off / 2, H_ - 0.6)) @ Matrix.Rotation(math.copysign(0.75, off), 4, 'X'), 0.03, 0.05, 0.85, 1)
+            if heavy:
+                cyl(M_ @ Matrix.Translation((0, -0.42, H_ - 1.9)), 0.27, 0.27, 0.85, 1, 12); box(M_ @ Matrix.Translation((0, -0.2, H_ - 1.9)), 0.08, 0.3, 0.5, 1)
+            top = M_ @ Vector((0, 0, H_)); tops.append([round(top.x, 2), round(top.y, 2), round(top.z, 2), round(yaw, 4)])
+        if tops:
+            me = bpy.data.meshes.new('power_poles'); bm.to_mesh(me); me.materials.append(wood); me.materials.append(can); me.materials.append(ins)
+            ob = bpy.data.objects.new('power_poles', me); scn.collection.objects.link(ob)
+            sj = _json.load(open(os.path.join(AO, 'sky.json'))); sj['poles'] = tops; _json.dump(sj, open(os.path.join(AO, 'sky.json'), 'w'), indent=1)
+        bm.free(); print('AREA power-line poles', len(tops), flush=True)
+    except Exception:
+        import traceback; traceback.print_exc()
     # the palm's leaflets were coloured by a node graph, which the export cannot carry: give them their mean colour
     try:
         pl = bpy.data.materials.get('palm_leaf')

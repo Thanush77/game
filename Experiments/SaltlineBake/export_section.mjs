@@ -109,7 +109,7 @@ const palms = [];
 for (let i = a; i <= b; i += 9 + Math.floor(rng() * 14)) {
   let side = 1; { const lx = -road.ty[i], ly = road.tx[i]; side = W.coastDist(road.x[i] + lx * 30, road.y[i] + ly * 30) < W.coastDist(road.x[i] - lx * 30, road.y[i] - ly * 30) ? 1 : -1; }
   if (rng() < 0.3) side = -side;                    // some palms rise out of the jungle on the hillside too
-  const lx = -road.ty[i] * side, ly = road.tx[i] * side, o = 8.5 + rng() * 15;
+  const lx = -road.ty[i] * side, ly = road.tx[i] * side, o = 10.2 + rng() * 14;       /* clear of the power line that runs 6.75 m from the middle */
   const x = road.x[i] + lx * o, y = road.y[i] + ly * o; if (W.coastDist(x, y) < 2) continue;
   const n = rng() < 0.4 ? 2 : 1;
   for (let k = 0; k < n; k++) { const al = k * (1.5 + rng() * 2.5), ac = k * (rng() - 0.5) * 2.4, px = x + road.tx[i] * al + lx * ac, py = y + road.ty[i] * al + ly * ac;      /* the second palm of a pair stands along the road, not toward it */ palms.push({ x: +px.toFixed(2), y: +py.toFixed(2), z: +W.ground(grids, px, py).toFixed(3), h: +(9 + rng() * 7).toFixed(2), r: +(rng() * 6.283).toFixed(3), lean: +(0.05 + rng() * 0.12).toFixed(3) }); }
@@ -124,6 +124,15 @@ for (let i = a + 120; i < b - 60; i += 230 + Math.floor(rng() * 90)) {
     if (x < x0 + 10 || x > x1 - 10 || y < y0 + 10 || y > y1 - 10) continue;                  /* on the level's own water, not out in the backdrop */
     if (W.coastDist(x, y) < -30) { boats.push({ x: +x.toFixed(1), y: +y.toFixed(1), r: +(rng() * 6.283).toFixed(3), s: +(0.85 + rng() * 0.3).toFixed(2) }); break; }
   }
+}
+// power-line poles along the sea side, just behind the rail, one every 40 m where there is land to stand on (the wires
+// themselves are drawn by the game, between each pole and the next)
+const poles = [];
+for (let i = a + 14; i < b - 5; i += 40) {
+  let side = 1; { const lx = -road.ty[i], ly = road.tx[i]; side = W.coastDist(road.x[i] + lx * 30, road.y[i] + ly * 30) < W.coastDist(road.x[i] - lx * 30, road.y[i] - ly * 30) ? 1 : -1; }
+  const lx = -road.ty[i] * side, ly = road.tx[i] * side, x = road.x[i] + lx * 6.75, y = road.y[i] + ly * 6.75;
+  if (W.coastDist(x, y) < 1.5) continue;
+  poles.push([+x.toFixed(2), +y.toFixed(2), +W.ground(grids, x, y).toFixed(2), +Math.atan2(road.ty[i], road.tx[i]).toFixed(4), poles.length % 4 === 1 ? 1 : 0]);
 }
 // camera: the chase view at the start of this stretch, right-hand lane, looking down the road
 // the chase view of the game: the car in the right-hand lane, the camera 6.2 m behind it and 1.9 m up
@@ -142,7 +151,7 @@ for (let i = AREA ? a : ci - 4; i < (AREA ? b : Math.min(b, ci + 160)); i++) for
     add(rng() < 0.85 ? 'grass_medium_02' : (rng() < 0.5 ? 'grass_medium_01' : 'fern_02'), x, y, 1.0 + rng() * 1.5);
   }
 }
-fs.writeFileSync(path.join(out, 'section.json'), JSON.stringify({ S0, S1, box: [x0, y0, x1, y1], grid: [nx, ny], posts, studs, items, plants, palms, boats, cam, car,
+fs.writeFileSync(path.join(out, 'section.json'), JSON.stringify({ S0, S1, box: [x0, y0, x1, y1], grid: [nx, ny], posts, studs, items, plants, palms, boats, poles, cam, car,
   sun: { elev: 5.0, azim: 338 },        // just above the far hills, as in the target frame (3 put it behind them)
   // the drive line for the engine: right-hand lane, every 5 m, eye 1.2 m up, heading in radians (map axes)
   route: (() => { const r = []; for (let i = a; i <= b; i += 5) { const p = at(i, 1.2); r.push([+p[0].toFixed(2), +p[1].toFixed(2), +p[2].toFixed(2), +Math.atan2(road.ty[i], road.tx[i]).toFixed(4)]); } return r; })() }));
