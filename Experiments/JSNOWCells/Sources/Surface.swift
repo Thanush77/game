@@ -341,17 +341,29 @@ final class SurfaceWorld {
         let c = simd_clamp(p, i.lo, i.hi); return simd_length(SIMD2(c.x - p.x, c.y - p.y))
     }
 
+    /// How short of memory the app is: 0 with room to spare, 1 when iOS is close to ending it (see MemoryGauge).
+    private(set) var memoryTight: Float = 0
     /// The tiles in reach and the ones the camera is heading for: asked of the region store (Telegram), and put on the GPU once here.
+    /// A level too large to hold whole: as memory runs short, what lies behind the camera is let go first (the kept circle
+    /// slides forward along the way the camera is going and shrinks), so the road ahead is always there.
     func prefetch(eye: SIMD3<Float>, ahead: SIMD3<Float>) {
-        let near = infos.filter { distance($0, eye) < reach }.sorted { distance($0, eye) < distance($1, eye) }
-        let soon = infos.filter { distance($0, ahead) < reach && distance($0, eye) >= reach }.sorted { distance($0, ahead) < distance($1, ahead) }
+        let mem = MemoryGauge.read()
+        let want: Float = Float(min(1, max(0, (1500 - mem.roomMB) / 800)))          // 0 with 1.5 GB to spare, 1 with 700 MB
+        memoryTight = want > memoryTight ? want : max(want, memoryTight - 0.002)     // tightens at once, eases slowly (no loading and letting go in turns)
+        let tight = memoryTight
+        // (the last resort, with under 500 MB left: less of the road ahead is held too)
+        let squeeze = Float(min(1, max(0, (500 - mem.roomMB) / 300))); let reach = self.reach * (1 - 0.25 * squeeze)
+        var way = ahead - eye; way.z = 0; let wl = simd_length(way); let fwd: SIMD3<Float> = wl > 1 ? way / wl : SIMD3<Float>(0, 0, 0)
+        let centre = eye + fwd * (reach * 0.38 * tight), nearReach = reach * (1 - 0.3 * tight), keep = 1.6 - 0.55 * tight
+        let near = infos.filter { distance($0, centre) < nearReach }.sorted { distance($0, eye) < distance($1, eye) }
+        let soon = infos.filter { distance($0, ahead) < reach * (1 - 0.25 * tight) && distance($0, centre) >= nearReach }.sorted { distance($0, ahead) < distance($1, ahead) }
         var names: [String] = []; var pinned = Set<String>()
         for i in near { names.append(i.name); pinned.insert(i.name); for m in i.materials where m < materials.count { names.append(materials[m].region); pinned.insert(materials[m].region) } }
         for i in soon { names.append(i.name); for m in i.materials where m < materials.count { names.append(materials[m].region) } }
         store.want(names, pinned: pinned)
         for i in near + soon { loadTile(i); for m in i.materials where m < materials.count { loadMaterial(m) } }
         // tiles far behind give their GPU memory back
-        lock.lock(); let far = tiles.values.filter { distance($0.info, eye) > reach * 1.6 && distance($0.info, ahead) > reach * 1.6 }.map { $0.info.name }
+        lock.lock(); let far = tiles.values.filter { distance($0.info, centre) > nearReach * keep && distance($0.info, ahead) > reach * (1 - 0.25 * tight) * keep }.map { $0.info.name }
         for n in far { tiles[n] = nil }
         if !far.isEmpty {                                   // textures that no tile kept or wanted uses give their memory back
             var used = Set<Int>(); for t in tiles.values { used.formUnion(t.info.materials) }; for i in near + soon { used.formUnion(i.materials) }
@@ -1028,5 +1040,19 @@ final class Upscaler {
         e.setRenderPipelineState(fin); e.setFragmentTexture(upscaled, index: 0); e.setFragmentTexture(bloom[0], index: 1); e.setFragmentTexture(bloom[2], index: 2)
         e.setFragmentBytes(&k, length: 32, index: 0); e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); e.endEncoding()
         return true
+    }
+}
+
+
+/// How much memory the app holds and how much more iOS will let it take before ending it (read once a second; safe to ask
+/// every frame from any thread).
+enum MemoryGauge {
+    private static var at = 0.0, used = 0.0, room = 8192.0
+    private static var lock = os_unfair_lock()
+    static func read() -> (usedMB: Double, roomMB: Double) {
+        os_unfair_lock_lock(&lock); defer { os_unfair_lock_unlock(&lock) }
+        let now = CACurrentMediaTime()
+        if now - at > 1 { at = now; used = appMemoryMB(); let r = os_proc_available_memory(); room = r > 0 ? Double(r) / 1_048_576 : 8192 }
+        return (used, room)
     }
 }
