@@ -1,14 +1,4 @@
-20:16:25
-AREA variants p_fern_02 4 meshes -> 4
-AREA variants p_shrub_04 1 meshes -> 1
-AREA variants p_shrub_03 4 meshes -> 4
-AREA variants p_island_tree_03 1 meshes -> 1
-AREA variants p_island_tree_02 1 meshes -> 1
-AREA variants p_calathea_orbifolia_01 5 meshes -> 5
-AREA variants p_island_tree_01 1 meshes -> 1
-AREA variants p_shrub_01 1 meshes -> 1
-AREA variants p_tree_small_02 1 meshes -> 1
-AREA variants p_shrub_02 4 meshes -> 1
+20:20:26
 AREA variants p_anthurium_botany_01 6 meshes -> 6
 AREA variants p_pachira_aquatica_01 8 meshes -> 4
 AREA variants p_island_tree_02 1 meshes -> 1
@@ -29,9 +19,19 @@ AREA cards grass_medium_01_v1 18214 x3 size 0.38 0.17
 AREA grass_medium_01_v2 moved back from the road 4843
 AREA cards grass_medium_01_v2 18214 x3 size 0.36 0.14
 AREA grass_medium_01_v3 moved back from the road 4882
+AREA cards grass_medium_01_v3 18214 x3 size 0.3 0.22
+AREA grass_medium_01_v4 moved back from the road 4758
+AREA cards grass_medium_01_v4 18214 x3 size 0.27 0.18
+AREA fern_02_v0 moved back from the road 89
+AREA cards fern_02_v0 4486 x3 size 0.81 0.29
+AREA fern_02_v1 moved back from the road 111
+AREA cards fern_02_v1 4486 x3 size 1.27 0.43
+AREA fern_02_v2 moved back from the road 105
+AREA cards fern_02_v2 4486 x3 size 1.1 0.35
+AREA fern_02_v3 moved back from the road 112
 ---
-Fra:1 Mem:2524.02M (Peak 4442.93M) | Time:00:05.24 | Compositing | Operation 12-12
-Fra:1 Mem:2524.02M (Peak 4442.93M) | Time:00:05.24 | Compositing | Operation 13-12
-Saved: '/home/runner/area/tex/card_grass_medium_01_v3_a1.png'
-Time: 00:05.26 (Saving: 00:00.01)
+Saved: '/home/runner/area/tex/card_fern_02_v2_a2.png'
+Time: 00:04.20 (Saving: 00:00.00)
 
+AREA cards fern_02_v2 4486 x3 size 1.1 0.35
+AREA fern_02_v3 moved back from the road 112
