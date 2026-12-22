@@ -17,6 +17,12 @@ ARGS=(-drive -pack saltline-streamed -only -render-scale 0.5 -link 400); LEVEL=s
 # A level published by the cloud bake (orphan branch saltline-stream, commit named in Reports/local/saltline-lane/STREAM_SHA):
 # only its small files (about 15 MB) come to the Mac and the phone here; the phone fetches its regions itself from that commit,
 # checks each against the level's sha256 list, and keeps them (so a level larger than the Mac's free space still plays).
+# Lane file TG_CHECK (asked for by Andrew on 22 December): nothing is built; the Mac's own Telegram session is asked whether it is
+# signed in (saltline_telegram.py: it only connects; nothing is sent or read), the answer goes to the lane folder, and the file is taken away.
+if [[ -f $ROOT/Reports/local/saltline-lane/TG_CHECK ]]; then
+  mv -f $ROOT/Reports/local/saltline-lane/TG_CHECK $ROOT/Reports/local/saltline-lane/TG_CHECK.done
+  "$ROOT/Reports/local/webkit-memory-20261014/game 2/.telegram-test-venv/bin/python" $HERE/saltline_telegram.py; exit 0
+fi
 SHAFILE=$ROOT/Reports/local/saltline-lane/STREAM_SHA
 if [[ -f $SHAFILE ]]; then
   SHA=$(head -1 $SHAFILE | tr -dc '0-9a-f'); LEVEL=saltline${SHA[1,7]}; RAW=https://raw.githubusercontent.com/Thanush77/game/$SHA/saltline.stream
