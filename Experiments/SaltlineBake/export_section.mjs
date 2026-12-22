@@ -109,7 +109,7 @@ const AREA = process.env.AREA === '1';      // the playable area for JSNOW: an e
 for (let i = AREA ? a : ci - 4; i < (AREA ? b : Math.min(b, ci + 160)); i++) for (const side of [1, -1]) {
   const lx = -road.ty[i] * side, ly = road.tx[i] * side;
   for (let k = 0; k < (AREA ? 16 : 24); k++) {          // a fuller verge: grass up to the rail
-    const o = 5.9 + rng() ** 1.8 * 45, x = road.x[i] + lx * o + (rng() - 0.5) * 1.2, y = road.y[i] + ly * o + (rng() - 0.5) * 1.2;
+    const o = 6.3 + rng() ** 1.8 * 45, x = road.x[i] + lx * o + (rng() - 0.5) * 1.2, y = road.y[i] + ly * o + (rng() - 0.5) * 1.2;
     if (W.coastDist(x, y) < 3) continue;
     add(rng() < 0.85 ? 'grass_medium_02' : (rng() < 0.5 ? 'grass_medium_01' : 'fern_02'), x, y, 1.0 + rng() * 1.5);
   }

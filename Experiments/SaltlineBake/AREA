@@ -1,2 +1,2 @@
 5400 5800 - export
-# run 11b: the opening scene only (the first 400 m), to be made fully photoreal first; plant cards carry their own ambient occlusion (depth in the crowns)
+# run 11c: the opening scene only (the first 400 m), to be made fully photoreal first; plant cards carry ambient occlusion; grass stays behind the rail (none on the shoulder)
