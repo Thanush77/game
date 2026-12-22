@@ -125,7 +125,7 @@ def rasterise(pos, nrm, luv, faces, W, H):
             yy, xx = np.nonzero(ins); l = np.stack([l0[ins], l1[ins], l2[ins]], 1)
             P[y0 + yy, x0 + xx] = l @ pos[[a, b, c]]; n = l @ nrm[[a, b, c]]
             Nn[y0 + yy, x0 + xx] = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12); m[y0 + yy, x0 + xx] = True; inside[y0 + yy, x0 + xx] = True
-        if not thin: continue
+        if not thin or abs(d) > 1.5 * math.sqrt(max((ua[0] - ub[0]) ** 2 + (ua[1] - ub[1]) ** 2, (ub[0] - uc[0]) ** 2 + (ub[1] - uc[1]) ** 2, (uc[0] - ua[0]) ** 2 + (uc[1] - ua[1]) ** 2)): continue      # (only triangles under 1.5 texels across their narrow way)
         # A triangle narrower than a texel (a guardrail's folds, a wire, a sign's edge) passes between texel centres and was left
         # unlit: black on the phone wherever the picture read those texels. Texels it touches without holding their centre take the
         # light of its nearest point (never over a texel some triangle does hold).
