@@ -100,3 +100,43 @@ In the engine (written, in git, **not yet compiled or run on the phone**: the Ma
 - Headroom inside the box: `-copies 4` and `-copies 8` (the level drawn 4 and 8 times a frame) once the build runs.
 - Real 3D trunks and branches near the road (cards stay flat close up); waves breaking on the shore rocks; more animals;
   engine sound; skid marks; Telegram as SALTLINE's storage; a five-hour heat run.
+
+## Update: 22 December, 13:00 IST (what was found and changed since 11:45)
+
+Andrew's bar, restated by him at 11:57 to 12:39: GTA 6 / Forza Horizon 6 level or better, inside the box, everything worked on
+at once (car, wheels, physics, road, trees, light, sky, sun), no excuses, engine upgraded when the phone is short of speed.
+
+Found on the phone and in the cloud previews:
+- **Two suns**: the old backdrop held a painted sun disc 5 degrees off the lighting sun (the disc stood 2.5 km from one point,
+  the picture was taken from another). Worse, the sky photograph itself was turned the wrong way (wrong sign and half a turn
+  in `p50_sky.py`): its own sun stood about 125 degrees from the game's sun. Hidden until today by the painted disc.
+  Fixed: `mp.inputs['Rotation'] = (0.5 - u) * 2pi - atan2(sun.y, sun.x)`; the sun is found within 13 degrees of the horizon.
+- **Far world**: was a flat brown wall 9 degrees tall with a cliff where two rules met, and 700 lamps over the water that read
+  as glitter. Now ranges one behind another fading into the sky's own colour (read from a soft copy of the sky at 3 degrees up),
+  islets in the bay, no lamps, the sea a ring of faces out to 45 km (one 90 km face did not draw). Preview: `far_preview.py`,
+  workflow `saltline-far.yml` (push `Experiments/SaltlineBake/FAR`), results in `area-results/far-N/`.
+- **The far world shook**: turning shake on the chase camera (0.13 degrees at 5 to 8 Hz) and the car's raw forces moving the
+  eye. Removed; forces eased; look point on the camera's own heading.
+- **Plants as paper cut-outs** (12:03 build): the wet-leaf shine used the made-up round normal of cards. Cards now get a faint
+  shine only.
+- **Plants on cards** are the main reason the verge reads as flat. `parts/p37_plantmesh.py` carries scanned plants as real
+  geometry in three ways (as scanned, edges collapsed, twig faces with the wood collapsed apart); close preview
+  `models_preview.py` / `saltline-models.yml` (push `MODELS`), results in `area-results/models-N/`. Level build 16 places them
+  (3c in `p90_area.py`): trees to 34 m, small plants to 18 m, grass to 7.6 m, 1.5 M + 2.2 M triangles; trees keep their cards
+  as far stand-ins (`_lod_` in the name; the game draws geometry within 110 m, cards beyond).
+- **Light**: the bake used one flat sky colour. Build 16 writes `sky_light.exr` (the far world in linear light) and
+  `scene_bake.py sky_emitter` uses it, its orientation settled by trial in the bake, scaled to the old sky's ground light.
+- **Backdrop**: a band (-15 to +75 degrees) at 8192 x 2048, exposed for the sky (-1.3 EV); `sky.json "band"`; the game reads
+  it (`skyRow`, `skyMap.z = 2`).
+- **Research (12:34)**: Forza's sky is photographed and lights the world; GTA 6 is lit wholly by ray-traced global
+  illumination; scanned surfaces carry normal and roughness maps (ours carried colour only); iPhone ports of large games
+  render below screen size and upscale.
+
+Measured on the iPhone 17 Pro Max today (self-driving test, level run 12 unless said): 12:03 build 109 fps, 8.6 ms, laps of
+10.97 and 12.18 ms; `-no-aa` 81.8 fps 14.76 ms; 12:17 build 117 fps 9.09 ms, lap 10.76 ms; `-metalfx -render-scale 0.7`
+108.7 fps 7.68 ms at 2007 x 924; level run 14 (12:28) 93.9 fps 11.84 ms, 2.35 GB. The 20 % box is not met and 120 fps is
+not held. The game no longer dies at 20 seconds (memory governor).
+
+In progress at 13:00: level build 16 exporting; three parallel lanes (car and physics; scanned normal and roughness detail on
+surfaces; engine speed and memory); a ray-traced road reflection test (`-rt`, class `RoadRays`) on the phone to measure
+rather than assume its cost.
