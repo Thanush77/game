@@ -34,8 +34,28 @@ if S.get('car') and os.path.exists(CAR):
                 pb.inputs['Base Color'].default_value = (0.75, 0.04, 0.03, 1)
             if m.name == 'Brakelight':
                 pb.inputs['Emission Strength'].default_value = max(pb.inputs['Emission Strength'].default_value, 1.0) * 8
-    # carbon swan-neck wing and splitter, like the game's build
     bpy.context.view_layer.update()
+    if not AREA_RUN:
+        # The model's tail reaches almost to the road and hides the rear tyres from the chase camera: its outer corners are
+        # raised over the wheels (the phone does the same when it loads the car, so the exported car is left as it is).
+        _W = ('tire', 'tyre', 'rim', 'disc', 'wheel', 'brake', 'hub', 'lug')
+        _ms = [o for o in car_objs if o.type == 'MESH']
+        _all = [o.matrix_world @ v.co for o in _ms for v in o.data.vertices]
+        _xc = (min(p.x for p in _all) + max(p.x for p in _all)) / 2; _yc = (min(p.y for p in _all) + max(p.y for p in _all)) / 2; _z0 = min(p.z for p in _all)
+        def _sm(a_, b_, x_):
+            t_ = min(1.0, max(0.0, (x_ - a_) / (b_ - a_))); return t_ * t_ * (3 - 2 * t_)
+        for o in _ms:
+            wheel_v = set()
+            for pl in o.data.polygons:
+                mt = o.data.materials[pl.material_index] if pl.material_index < len(o.data.materials) else None
+                if mt and any(k in mt.name.lower() for k in _W) and 'light' not in mt.name.lower(): wheel_v.update(pl.vertices)
+            inv = o.matrix_world.inverted()
+            for v in o.data.vertices:
+                if v.index in wheel_v: continue
+                w_ = o.matrix_world @ v.co; xf = -(w_.y - _yc); lat = abs(w_.x - _xc); zz = w_.z - _z0      # forward is -Y here
+                k_ = _sm(-1.25, -1.75, xf) * _sm(0.48, 0.64, lat)
+                if zz < 0.5 and k_ > 0: w_.z = _z0 + zz + (0.5 - (0.5 - zz) * 0.12 - zz) * k_; v.co = inv @ w_
+    # carbon swan-neck wing and splitter, like the game's build
     pts = [o.matrix_world @ Vector(c) for o in car_objs if o.type == 'MESH' for c in o.bound_box]
     mn = Vector((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts))); mx_ = Vector((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
     carb = bpy.data.materials.new('carbon'); carb.use_nodes = True; cbn = carb.node_tree.nodes['Principled BSDF']

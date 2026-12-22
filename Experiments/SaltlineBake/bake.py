@@ -22,6 +22,8 @@ def mark(k):
     T[k] = round(time.time() - t0, 1); t0 = time.time(); print('STEP', k, T[k], flush=True)
 
 S = json.load(open(os.path.join(SEC, 'section.json')))
+DAY = S['sun']['elev'] > 20          # daylight (a mid-day sky photograph) or the older sunset
+AREA_RUN = os.environ.get('AREA') == '1'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scn = bpy.context.scene
 scn.render.engine = 'CYCLES'

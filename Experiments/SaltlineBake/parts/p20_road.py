@@ -16,9 +16,9 @@ def road_material():
     cm = N.new('ShaderNodeMath'); cm.operation = 'MULTIPLY'; L.new(c1.outputs[0], cm.inputs[0]); L.new(dg.outputs[0], cm.inputs[1])
     line = N.new('ShaderNodeMath'); line.operation = 'MAXIMUM'; L.new(e1.outputs[0], line.inputs[0]); L.new(cm.outputs[0], line.inputs[1])
     wet = N.new('ShaderNodeMix'); wet.data_type = 'RGBA'; wet.blend_type = 'MULTIPLY'; wet.inputs[0].default_value = 1.0
-    L.new(a['diff'], wet.inputs[6]); wet.inputs[7].default_value = (0.42, 0.42, 0.42, 1)
+    L.new(a['diff'], wet.inputs[6]); wet.inputs[7].default_value = (0.86, 0.86, 0.86, 1) if DAY else (0.42, 0.42, 0.42, 1)      # daylight: dry asphalt at the scan's own grey
     paint = N.new('ShaderNodeRGB'); paint.outputs[0].default_value = (0.75, 0.75, 0.72, 1)
-    gd = N.new('ShaderNodeHueSaturation'); gd.inputs['Saturation'].default_value = 0.3; gd.inputs['Value'].default_value = 0.42; L.new(g['diff'], gd.inputs['Color'])   # grey roadside gravel, not orange
+    gd = N.new('ShaderNodeHueSaturation'); gd.inputs['Saturation'].default_value = 0.45 if DAY else 0.3; gd.inputs['Value'].default_value = 0.8 if DAY else 0.42; L.new(g['diff'], gd.inputs['Color'])   # grey roadside gravel, not orange
     # ---- a road that has been driven on and mended (all of it colour, so it reaches the game in the baked texture; 2 cm a pixel)
     def mth(op, a=None, b=None, c=None):                       # a maths node: numbers are set, sockets are linked
         n = N.new('ShaderNodeMath'); n.operation = op
@@ -72,7 +72,7 @@ def road_material():
     lv = N.new('ShaderNodeTexVoronoi'); lv.inputs['Scale'].default_value = 9.0; L.new(uv, lv.inputs['Vector'])
     leaf = mth('MULTIPLY', mth('MULTIPLY', mth('LESS_THAN', lv.outputs['Distance'], 0.3), ramp(across, 2.9, 3.9)), mth('GREATER_THAN', noise(1.3, 2.0).outputs['Fac'], 0.5))
     lc = N.new('ShaderNodeMix'); lc.data_type = 'RGBA'; L.new(lv.outputs['Color'], lc.inputs[0]); lc.inputs[6].default_value = (0.16, 0.09, 0.03, 1); lc.inputs[7].default_value = (0.3, 0.22, 0.05, 1)
-    col = mix(nt, leaf, col, lc.outputs[2])
+    if not DAY: col = mix(nt, leaf, col, lc.outputs[2])          # (in daylight these read as yellow dots painted on the shoulder, not as leaves)
     # the paint is worn: thin where traffic crosses it, chipped everywhere
     wear = mth('MULTIPLY', ramp(noise(2.2, 6.0).outputs['Fac'], 0.3, 0.62), mth('GREATER_THAN', noise(55.0, 2.0).outputs['Fac'], 0.36))
     painted = mth('MULTIPLY', line.outputs[0], mth('ADD', mth('MULTIPLY', wear, 0.62), 0.3))
@@ -82,6 +82,17 @@ def road_material():
     L.new(uv, pn.inputs['Vector'])
     pud = N.new('ShaderNodeMapRange'); pud.inputs[1].default_value = 0.44; pud.inputs[2].default_value = 0.5; L.new(pn.outputs['Fac'], pud.inputs[0])
     rr = N.new('ShaderNodeMath'); rr.operation = 'MULTIPLY'; rr.inputs[1].default_value = 0.28; L.new(a['rough'], rr.inputs[0])
+    damp = None
+    if DAY:
+        # A road drying in the sun after rain: most of it dry and matt, the scan's own roughness; water left only in the low places
+        # (a few shallow puddles, mostly along the edges and in the wheel tracks), each ringed by a darker damp margin.
+        low = mth('ADD', pn.outputs['Fac'], mth('ADD', mth('MULTIPLY', ramp(across, 2.2, 3.9), 0.06), mth('MULTIPLY', tracks, 0.03)))
+        pud.inputs[1].default_value = 0.66; pud.inputs[2].default_value = 0.69; L.new(low, pud.inputs[0])
+        damp = ramp(low, 0.56, 0.66)
+        col = mix(nt, mth('MULTIPLY', damp, 0.5), col, rgb(0.012, 0.012, 0.013))
+        rr.inputs[1].default_value = 0.95
+        rr = type('o', (), {'outputs': [mix(nt, damp, rr.outputs[0], mth('MULTIPLY', a['rough'], 0.4), 'FLOAT')]})()
+        L.new(col, bsdf.inputs['Base Color'])
     rough = mix(nt, pud.outputs[0], rr.outputs[0], N.new('ShaderNodeValue').outputs[0], 'FLOAT')
     rough = mix(nt, sh.outputs[0], rough, g['rough'], 'FLOAT')
     flat = N.new('ShaderNodeNewGeometry').outputs['Normal']
@@ -92,6 +103,7 @@ def road_material():
     nrm = mix(nt, pud.outputs[0], a['normal'], rb_.outputs['Normal'], 'VECTOR')
     L.new(col, bsdf.inputs['Base Color']); L.new(rough, bsdf.inputs['Roughness']); L.new(nrm, bsdf.inputs['Normal'])
     bsdf.inputs['Coat Weight'].default_value = 0.55; bsdf.inputs['Coat Roughness'].default_value = 0.06
+    if DAY: bsdf.inputs['Coat Weight'].default_value = 0.0; L.new(mth('MULTIPLY', mth('MAXIMUM', damp, pud.outputs[0]), 0.7), bsdf.inputs['Coat Weight'])      # a film of water only where it is damp
     return mat
 
 

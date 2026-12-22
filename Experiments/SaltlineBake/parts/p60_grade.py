@@ -19,7 +19,7 @@ mark('grade')
 # Daylight: what a camera records at mid-day. No warm cast, the distance takes the sky's own pale blue, a plain film curve.
 if DAY:
     cb.slope = (1.0, 1.0, 1.0); cb.power = (1.0, 1.0, 1.0); cb.offset = (0.0, 0.0, 0.0); hs.inputs['Saturation'].default_value = 1.0
-    hz.inputs[2].default_value = (0.74, 0.82, 0.93, 1); zr.inputs['To Max'].default_value = 0.14
+    hz.inputs[2].default_value = (0.74, 0.82, 0.93, 1); zr.inputs['To Max'].default_value = 0.05; zr.inputs['From Min'].default_value = 250
     gl.mix = -0.8
     scn.view_settings.view_transform = 'AgX'; scn.view_settings.look = os.environ.get('LOOK_CURVE', 'AgX - Medium High Contrast')
-    scn.view_settings.exposure = float(os.environ.get('LOOK_EV', '-0.6'))
+    scn.view_settings.exposure = float(os.environ.get('LOOK_EV', '-1.25'))

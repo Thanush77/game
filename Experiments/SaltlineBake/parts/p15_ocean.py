@@ -8,6 +8,11 @@ def water():
     n2 = N.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 0.9; n2.inputs['Detail'].default_value = 6; L.new(mpn.outputs['Vector'], n2.inputs['Vector'])
     ad = N.new('ShaderNodeMath'); ad.operation = 'MULTIPLY_ADD'; ad.inputs[1].default_value = 0.35; L.new(n2.outputs['Fac'], ad.inputs[0]); L.new(n1.outputs['Fac'], ad.inputs[2])
     bump = N.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = 0.22; bump.inputs['Distance'].default_value = 0.4; L.new(ad.outputs[0], bump.inputs['Height']); L.new(bump.outputs['Normal'], b.inputs['Normal'])
+    if DAY:
+        # mid-day tropical water: blue-green where we look down into it near the shore, the sky's blue further out (Fresnel does that),
+        # a wind chop over a long low swell
+        b.inputs['Base Color'].default_value = (0.01, 0.085, 0.11, 1); b.inputs['Roughness'].default_value = 0.06
+        n1.inputs['Scale'].default_value = 0.11; n2.inputs['Scale'].default_value = 1.6; bump.inputs['Strength'].default_value = 0.5; bump.inputs['Distance'].default_value = 0.25
     return m
 
 

@@ -16,6 +16,30 @@ for m in sorted({it['m'] for it in S['items']}):
             uc.objects.unlink(o)
         c.objects.link(o)
     lib.children.link(c); protos[m] = c
+# Leaves are thin: sunlight comes through them. A scanned plant arrives with colour, roughness and a cut-out only, and path-traced
+# so its sunlit crown is right but everything lit from behind is black. Every cut-out (leaf) material passes part of the light,
+# tinted by its own colour. Only for the frames rendered here: the exported colours are baked from the plain material.
+def leafy(mat):
+    if not mat or not mat.use_nodes or mat.get('leafy'): return
+    nt = mat.node_tree; pb = nt.nodes.get('Principled BSDF')
+    if not pb or not pb.inputs['Alpha'].is_linked or not pb.inputs['Base Color'].is_linked: return
+    out = next((n_ for n_ in nt.nodes if n_.type == 'OUTPUT_MATERIAL' and n_.is_active_output), None)
+    if not out or not out.inputs['Surface'].is_linked: return
+    col = pb.inputs['Base Color'].links[0].from_socket; alp = pb.inputs['Alpha'].links[0].from_socket
+    tint = nt.nodes.new('ShaderNodeMix'); tint.data_type = 'RGBA'; tint.blend_type = 'MULTIPLY'; tint.inputs[0].default_value = 1.0
+    nt.links.new(col, tint.inputs[6]); tint.inputs[7].default_value = (1.0, 1.25, 0.45, 1)          # light through a leaf is yellow-green
+    tl = nt.nodes.new('ShaderNodeBsdfTranslucent'); nt.links.new(tint.outputs[2], tl.inputs['Color'])
+    tr = nt.nodes.new('ShaderNodeBsdfTransparent')
+    cut = nt.nodes.new('ShaderNodeMixShader'); nt.links.new(alp, cut.inputs[0]); nt.links.new(tr.outputs[0], cut.inputs[1]); nt.links.new(tl.outputs[0], cut.inputs[2])
+    both = nt.nodes.new('ShaderNodeMixShader'); both.inputs[0].default_value = 0.38
+    nt.links.new(pb.outputs[0], both.inputs[1]); nt.links.new(cut.outputs[0], both.inputs[2]); nt.links.new(both.outputs[0], out.inputs['Surface'])
+    mat['leafy'] = 1
+if not AREA_RUN:
+    for m_, c_ in protos.items():
+        if any(k_ in m_ for k_ in ('rock', 'boulder', 'coast')): continue
+        for o_ in c_.objects:
+            if o_.type == 'MESH':
+                for mt_ in o_.data.materials: leafy(mt_)
 def gn_instancer(coll):
     ng = bpy.data.node_groups.new('inst_' + coll.name, 'GeometryNodeTree')
     ng.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry')

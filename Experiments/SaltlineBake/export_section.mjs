@@ -115,6 +115,18 @@ for (let i = a; i <= b; i += 9 + Math.floor(rng() * 14)) {
   const n = rng() < 0.4 ? 2 : 1;
   for (let k = 0; k < n; k++) { const al = k * (1.5 + rng() * 2.5), ac = k * (rng() - 0.5) * 2.4, px = x + road.tx[i] * al + lx * ac, py = y + road.ty[i] * al + ly * ac;      /* the second palm of a pair stands along the road, not toward it */ palms.push({ x: +px.toFixed(2), y: +py.toFixed(2), z: +W.ground(grids, px, py).toFixed(3), h: +(9 + rng() * 7).toFixed(2), r: +(rng() * 6.283).toFixed(3), lean: +(0.05 + rng() * 0.12).toFixed(3) }); }
 }
+// Nothing grows or lies on the road. A plant is set out along the road's normal at its own place; on the inside of a bend that
+// can land on the road further on (22 December: a shrub stood in the left lane at 6090 m). Each is tested against the whole road.
+{
+  const i0 = Math.max(0, a - 200), i1 = Math.min(road.n - 1, b + 200);
+  const roadDist = (x, y) => { let m = 1e18; for (let i = i0; i <= i1; i++) { const dx = x - road.x[i], dy = y - road.y[i], d = dx * dx + dy * dy; if (d < m) m = d; } return Math.sqrt(m); };
+  const clear = (m) => /tree|pachira|rock_face|coast_rocks|coast_line/.test(m) ? 9.5 : /boulder|rock_07/.test(m) ? 6.1 : 6.0;
+  let cut = 0;
+  for (let k = items.length - 1; k >= 0; k--) if (roadDist(items[k].x, items[k].y) < clear(items[k].m)) { items.splice(k, 1); cut++; }
+  for (let k = plants.length - 1; k >= 0; k--) if (roadDist(plants[k].x, plants[k].y) < 6.6) { plants.splice(k, 1); cut++; }
+  for (let k = palms.length - 1; k >= 0; k--) if (roadDist(palms[k].x, palms[k].y) < 8.5) { palms.splice(k, 1); cut++; }
+  console.log('taken off the road:', cut);
+}
 // fishing boats lying off the shore (a lamp lit on each): three or four along the stretch, 90 to 160 m from the road, in open water
 const boats = [];
 for (let i = a + 120; i < b - 60; i += 230 + Math.floor(rng() * 90)) {
