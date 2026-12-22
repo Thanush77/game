@@ -1,2 +1,4 @@
-5450 5750 6050 6250 128
-# look 18: rock faces moved back from the road (a slab hung over the right lane at 5470 m in the rendered frames)
+5750 5750 6050 6050 160
+ORBITS=70 150 -110 0
+LOOK_DIST=0.8
+# look 19: the car without the plank under its nose, smaller wing end plates

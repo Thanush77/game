@@ -101,9 +101,11 @@ if S.get('car') and os.path.exists(CAR):
         foil('wing', span, 0.38, (0, rear - 0.32, mx_.z + 0.1), math.radians(-6))
     except Exception:
         import traceback; traceback.print_exc(); box('wing', (span, 0.36, 0.035), (0, rear - 0.32, mx_.z + 0.1), (math.radians(-8), 0, 0))
-    for sx in (1, -1): box('endplate', (0.012, 0.46, 0.3), (sx * span / 2, rear - 0.17, mx_.z + 0.06))
+    for sx in (1, -1): box('endplate', (0.01, 0.4, 0.17), (sx * span / 2, rear - 0.31, mx_.z + 0.075))      # (a hand's height, the wing's own length: at 46 by 30 cm they were two black boards)
     for sx in (0.32, -0.32): box('neck', (0.016, 0.18, 0.34), (sx, rear - 0.42, mx_.z - 0.08), (math.radians(20), 0, 0))
-    box('splitter', ((mx_.x - mn.x) * 0.82, 0.32, 0.025), (0, mn.y + 0.08, 0.1))
+    # (the splitter: a thin lip under the nose, its front edge just behind the nose's own; as a plank 82% of the car wide and 32 cm
+    #  deep its square corners stood out past the rounded bumper like a board laid in front of the car)
+    box('splitter', ((mx_.x - mn.x) * 0.56, 0.2, 0.018), (0, mn.y + 0.14, 0.085))
     # full-width LED light bar across the tail, carbon diffuser with fins, twin exhausts
     led = bpy.data.materials.new('led_bar'); led.use_nodes = True; lnt_ = led.node_tree; lnt_.nodes.clear()
     le_ = lnt_.nodes.new('ShaderNodeEmission'); le_.inputs['Color'].default_value = (1.0, 0.04, 0.02, 1); le_.inputs['Strength'].default_value = 3.0 if DAY else 35.0
