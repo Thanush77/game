@@ -20,6 +20,8 @@ import compact_light as CL
 ap = argparse.ArgumentParser(); ap.add_argument('sha'); ap.add_argument('--views', default='0.08,0.35,0.62,0.9'); ap.add_argument('--width', type=int, default=1434)
 ap.add_argument('--height', type=int, default=660); ap.add_argument('--out', default='.'); ap.add_argument('--cache', default='/tmp/phoneview-cache')
 ap.add_argument('--reach', type=float, default=260.0); ap.add_argument('--fov', type=float, default=58.0); ap.add_argument('--ss', type=int, default=2)
+ap.add_argument('--dump', action='store_true', help='also save each view before the tone curve (light, colour, masks) for trying curves and shading without drawing again')
+ap.add_argument('--old-shade', action='store_true', help='daylight shade and leaves as the engine drew them before 23 December')
 ap.add_argument('--repo', default='Thanush77/game'); ap.add_argument('--turn', type=float, default=0.0, help='degrees to look left of the road'); ap.add_argument('--back', type=float, default=5.9); ap.add_argument('--up', type=float, default=1.75)
 a = ap.parse_args()
 cache = Path(a.cache) / a.sha[:12]; (cache / 'regions').mkdir(parents=True, exist_ok=True); (cache / 'viewer').mkdir(exist_ok=True); out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
@@ -46,6 +48,7 @@ poses = json.loads(fetch('openworld-poses.json').read_text()); path = poses.get(
 sj = json.loads(fetch('sky.json').read_text()); sky = np.asarray(Image.open(fetch('sky.jpg')).convert('RGB')); SH, SW = sky.shape[:2]
 su = sj['sunPixel'][0]; saz = math.radians(sj['sunAzimuthDeg']); band = sj.get('band'); lift = bool(sj.get('day')) and not sj.get('exposed')
 IN = 39.37
+DAY = bool(sj.get('day'))
 _pic = {}
 def picture(mi):
     if mi not in _pic:
@@ -97,6 +100,7 @@ for vi, frac in enumerate(float(x) for x in a.views.split(',')):
                    al, aw.ctypes.data_as(ctypes.c_void_p), ah.ctypes.data_as(ctypes.c_void_p), k, zb.ctypes.data_as(ctypes.c_void_p), om.ctypes.data_as(ctypes.c_void_p), ot.ctypes.data_as(ctypes.c_void_p), oa.ctypes.data_as(ctypes.c_void_p))
         del V, I, P, A, b
     hit = om >= 0; col = np.zeros((W * H, 3), np.float32)
+    if a.dump: D = {'lin': np.zeros((W * H, 3), np.float32), 'alb': np.zeros((W * H, 3), np.float32), 'ind': np.zeros((W * H, 3), np.float32), 'leaf': np.zeros(W * H, bool), 'nz': np.zeros(W * H, np.float32), 'nv': np.zeros(W * H, np.float32), 'sunlit': np.zeros(W * H, np.float32), 'mat': np.zeros(W * H, np.uint16)}
     xs, ys = np.meshgrid(np.arange(W) + .5 - W / 2, H / 2 - (np.arange(H) + .5)); dirs = (xs[..., None] * rt + ys[..., None] * up) / focal + fw; dirs /= np.linalg.norm(dirs, axis=-1, keepdims=True); dirs = dirs.reshape(-1, 3).astype(np.float32)
     nn = oa[:, 4:7]; nn = nn / np.maximum(np.linalg.norm(nn, axis=1, keepdims=True), 1e-6); nn = np.where(((nn * dirs).sum(1) > 0)[:, None], -nn, nn)
     for k, L in tiles.items():
@@ -111,18 +115,26 @@ for vi, frac in enumerate(float(x) for x in a.views.split(',')):
         leaf = np.array([sf['materials'][int(mi)].get('kind') == 'foliage' for mi in om[ix]])
         if leaf.any():
             ind[leaf] = np.maximum(ind[leaf] * 1.35, skyrad * 0.2); cosl[leaf] = 0.3 + 0.7 * np.abs(nn[ix][leaf] @ (-sun))[:, None]; sunf[leaf] = 0.6
-            g = (alb[leaf] @ np.array([0.3, 0.59, 0.11], np.float32))[:, None]; alb[leaf] = np.maximum(g + (alb[leaf] - g) * 1.15, 0) * 0.85
+            if not DAY: g = (alb[leaf] @ np.array([0.3, 0.59, 0.11], np.float32))[:, None]; alb[leaf] = np.maximum(g + (alb[leaf] - g) * 1.15, 0) * 0.85
+        if DAY and not a.old_shade:          # daylight shade drawn up toward the open sky's light (Surface.swift does the same)
+            e0 = skyrad * np.pi; ind = np.where(ind < e0, e0 * np.power(np.maximum(ind, 1e-4) / e0, 0.6), ind)
         lin = alb / np.pi * (ind + sirr * cosl * sunf * reach(Lt[:, 3])[:, None])
         if leaf.any():
             vs = np.clip(-(dirs[ix][leaf] @ (-sun)) * -1.0, 0, 1)            # looking toward the sun
             lin[leaf] = lin[leaf] * (1 - 0.25 * np.clip(vs * 1.15, 0, 1)[:, None] ** 2) + alb[leaf] ** 2 * sirr * reach(Lt[leaf, 3])[:, None] * (vs[:, None] ** 5) * 0.22
+        if leaf.any() and DAY and not a.old_shade:          # the sky's sheen on a leaf's waxy face at mid-day
+            nvl = np.abs((nn[ix][leaf] * dirs[ix][leaf]).sum(1))[:, None]; face = np.clip((alb[leaf] @ np.array([0.3, 0.59, 0.11], np.float32))[:, None] * 5, 0, 1)
+            lin[leaf] += ind[leaf] / np.pi * 1.6 * (0.05 + 0.3 * (1 - nvl) ** 4) * (0.35 + 0.65 * face) * 0.9
         col[ix] = tone(lin * expo)
+        if a.dump:
+            D['lin'][ix] = lin; D['alb'][ix] = alb; D['ind'][ix] = ind; D['leaf'][ix] = leaf; D['nz'][ix] = nn[ix, 2]; D['nv'][ix] = np.abs((nn[ix] * dirs[ix]).sum(1)); D['sunlit'][ix] = (reach(Lt[:, 3]) * cosl[:, 0]); D['mat'][ix] = om[ix]
     az = np.arctan2(dirs[:, 1], dirs[:, 0]); el = np.arcsin(np.clip(dirs[:, 2], -1, 1))
     uu = (su - (((az - saz + np.pi) % (2 * np.pi)) - np.pi) / (2 * np.pi) * SW) % SW
     vv = np.clip((math.radians(band[1]) - el) / math.radians(band[1] - band[0]) * SH, 0, SH - 1) if band else np.clip(SH / 2 - el / np.pi * SH, 0, SH - 1)
     sk = sky[vv.astype(int), uu.astype(int) % SW].astype(np.float32) / 255
     if lift: sk = 1 - (1 - sk) ** 2.2                    # (the first daylight backdrop was saved too dark; the phone lifts it the same way)
     col[~hit] = sk[~hit]
+    if a.dump: np.savez(out / f'phone-view-{vi}.npz', hit=hit, sky=sk.astype(np.float32), expo=expo, names=np.array([m['name'] for m in sf['materials']]), skyrad=skyrad, sirr=sirr, W=W, H=H, ss=a.ss, **{k: (v.astype(np.float16) if v.dtype == np.float32 else v) for k, v in D.items()})
     img = (np.clip(col, 0, 1).reshape(a.height, a.ss, a.width, a.ss, 3).mean((1, 3)) * 255 + 0.5).astype(np.uint8)
     fn = out / f'phone-view-{vi}.jpg'; Image.fromarray(img).save(fn, quality=90)
     print('view', vi, 'at', [round(float(x), 1) for x in eye], 'tiles', len(tiles), 'covered', round(float(hit.mean()), 3), '->', fn, flush=True)
