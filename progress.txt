@@ -1,28 +1,37 @@
-09:12:08
-PART p10_ground.py
-PART p15_ocean.py
-PART p20_road.py
-PART p30_scatter.py
-Error: Please select a file
-WARNING model missing fern_01 Error: Please select a file
-PART p35_palms.py
-PART p36_plants.py
-PART plants3d [('banana_0', 370), ('banana_1', 346), ('banana_2', 394), ('banana_3', 288), ('taro_0', 297), ('taro_1', 351), ('taro_2', 243)]
-PART p37_plantmesh.py
-PART p40_car.py
-PART p50_sky.py
-PART p55_far.py
-PART p60_grade.py
-PART p90_area.py
-AREA sky light written 5954026 bytes
-AREA backdrop sun column: brightest 3318 from its bearing 3322
-AREA backdrop 347.9
-AREA car 348.5
-AREA far removed 348.5
-AREA ground baked 192 1485.3
+09:16:09
+AREA variants p_rock_07 1 meshes -> 1
+AREA rock source rock_07 14844 -> 59 triangles
+AREA rock source rock_07 14844 -> 179 triangles
+AREA pebbles 1392
+AREA rocks 1759.2
+AREA plants as real geometry 12629 trees 1507919 triangles, others 2201266 triangles {'grass_medium_01': 1355, 'grass_medium_02': 9561, 'fern_02': 1276, 'anthurium_botany_01': 115, 'calathea_orbifolia_01': 220, 'island_tree_02': 47, 'island_tree_01': 19, 'island_tree_03': 16, 'tree_small_02': 20}
+AREA plants as meshes 1796.0
+AREA cards carry ambient occlusion
+AREA variants p_shrub_03 4 meshes -> 4
+AREA variants p_grass_medium_02 5 meshes -> 3
+AREA variants p_fern_02 4 meshes -> 4
+AREA variants p_island_tree_02 1 meshes -> 1
+AREA variants p_island_tree_03 1 meshes -> 1
+AREA variants p_shrub_01 1 meshes -> 1
+AREA variants p_shrub_02 4 meshes -> 1
+AREA variants p_island_tree_01 1 meshes -> 1
+AREA variants p_tree_small_02 1 meshes -> 1
+AREA variants p_shrub_04 1 meshes -> 1
+AREA variants p_calathea_orbifolia_01 5 meshes -> 5
+AREA variants p_island_tree_02 1 meshes -> 1
+AREA variants p_anthurium_botany_01 6 meshes -> 6
+AREA variants p_pachira_aquatica_01 8 meshes -> 4
+AREA variants p_island_tree_03 1 meshes -> 1
+AREA variants p_island_tree_01 1 meshes -> 1
+AREA variants p_boulder_01 1 meshes -> 1
+AREA variants p_tree_small_02 1 meshes -> 1
+AREA variants p_grass_medium_01 17 meshes -> 17
+AREA cards shrub_03_v0 1251 x3 size 0.23 0.4
+AREA cards shrub_03_v1 1251 x3 size 0.2 0.35
+AREA cards shrub_03_v2 1251 x3 size 0.15 0.3
 ---
-Fra:1 Mem:1811.72M (Peak 4020.00M) | Time:22:12.60 | Mem:0.00M, Peak:0.00M | Scene | Initializing
-Fra:1 Mem:1811.71M (Peak 4020.00M) | Time:22:12.60 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_127
-Fra:1 Mem:1811.82M (Peak 4020.00M) | Time:22:23.14 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | road_128
-Fra:1 Mem:1811.92M (Peak 4020.00M) | Time:22:23.14 | Mem:0.00M, Peak:0.00M | Scene | Initializing
-Fra:1 Mem:1811.91M (Peak 4020.00M) | Time:22:23.14 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_128
+Fra:1 Mem:2363.97M (Peak 2430.22M) | Time:00:00.04 | Mem:48.38M, Peak:48.38M | Scene, ViewLayer | Updating Images | Loading sky.hdr
+Fra:1 Mem:2875.97M (Peak 2875.97M) | Time:00:00.46 | Mem:560.38M, Peak:560.38M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:2875.97M (Peak 2875.97M) | Time:00:00.46 | Mem:560.38M, Peak:560.38M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:2875.97M (Peak 2875.97M) | Time:00:00.46 | Mem:560.46M, Peak:560.46M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:2875.98M (Peak 2875.98M) | Time:00:00.46 | Mem:560.46M, Peak:560.46M | Scene, ViewLayer | Updating Lights | Importance map
