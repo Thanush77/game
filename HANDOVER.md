@@ -1,5 +1,11 @@
 # HANDOVER: HALLOW, the JSNOW engine and the SALTLINE car game (5 to 22 December 2026)
 
+> **Read this first if you arrive after 23 December.** Sections 0 to 14 below were written on 22 December at 09:15 IST and are
+> still the right explanation of what everything is. What changed since (sunset became plain daylight; the picture is judged
+> in rendered frames and in a "phone view" of the published level before anything goes to the iPhone; several causes of a
+> fake-looking phone picture found and fixed; the iPhone's own memory numbers) is in section 15 at the end and, in full, in
+> `Docs/SALTLINE-GAPS.md` from the heading "Resume here (written 22 December, 21:20 IST): daylight" onward.
+
 Written 22 December 2026, 09:15 IST, by Claude, for whoever continues this project. It assumes you know nothing.
 Read it top to bottom once. Every number in it was measured; where something was not measured, it says so.
 
@@ -411,3 +417,46 @@ breaking on the shore rocks, more animals, Telegram as the storage for SALTLINE,
 | `Docs/SALTLINE-OPENING-FRAME.md` | the opening-frame gap list and cost measurements |
 | `Experiments/SaltlineBake/RUN.md`, `PARTS.md` | how the bake parts fit together |
 | `Experiments/SaltlineKit/README.md` | the web car game inside the installed HALLOW |
+
+---
+
+## 15. 22 December evening to 23 December 06:30 IST: daylight, and looking before the phone
+
+**What Andrew asked (22 December, 17:30 to 22:45 IST).** Real mid-day light, no dramatic orange. Use ready-made, licensed
+assets rather than making things from nothing. Make it look right first, judged in frames, and only then put it on the
+iPhone. Keep the lighting and the road as they are ("this road looks really nice"); improve everything else; the car last.
+Graphics only until 06:30 on the 23rd; then he says what comes next. No promise of "GTA 6 level" was given.
+
+**Three ways to see the picture, cheapest first.**
+1. *Look frames* (about 10 minutes): push `Experiments/SaltlineBake/LOOK`. First line: four start metres and the sample count.
+   Optional lines: `TURNS=a b c d` (camera turned left by that many degrees), `ORBITS=a b c d` (camera carried round the car,
+   `LOOK_DIST=0.8` nearer), any `NAME=value` for the scene. Blender path-traces four frames in the cloud; they land in
+   `Experiments/SaltlineBake/area-results/look-<n>/`. This is the ideal scene, not the game.
+2. *Phone view* (2 to 8 minutes, in the cloud workspace): `python3 Experiments/SaltlineBake/phoneview/phone_view.py
+   <commit of a saltline-stream-... branch> --views 0.05,0.35,0.65,0.85 [--turn 62] [--dump]`. It draws the published level's
+   own tiles, pictures and baked light with the phone shader's formulas. No car, no camera glow. This is how the faults in
+   section "23 December" of the gap list were found without a phone.
+3. *The iPhone* through the Mac lane (section 10). Slowest, and the only one that counts as a result.
+
+**A level is made in two cloud steps** (section 9), now chained: push `Experiments/SaltlineBake/AREA` (`5400 6400 - export`);
+note the run id of workflow `saltline-area`; write that id into `Experiments/SaltlineBake/AUTO` and push. Workflow
+`saltline-auto` waits for the export, runs the light bake on 16 machines and publishes branch `saltline-stream-<auto run id>`.
+Export about 90 minutes, bake about 70.
+
+**Levels** (all the 1 km route 5400 to 6400 m, daylight): see the table in `Docs/SALTLINE-GAPS.md`. Level 21 is the last one
+looked at as this is written; 22 (rail lit) and 23 (ground fixed) were baking at 04:40.
+
+**On the Mac.** The lane's files are as in section 10, plus: `FULL_COPY` (the Mac fetches every region and copies the level
+to the phone over the cable; the phone's own download was too slow), `TG_CHECK` (asks the Mac's Telegram session whether it is
+signed in: it is; nothing has been uploaded), `EXTRA_ARGS` = `-loud -no-traffic -rt`. `run_saltline.sh` rebuilds its build
+folder by itself when macOS's nightly clean-up has removed files from it (it did, at 03:15 on the 23rd).
+
+**What is true and what is not, at 04:40 on the 23rd.**
+- True, seen in rendered frames: the kilometre reads as a photographed coast road in daylight (look 16, views 2 to 4).
+- True, seen in the phone view: level 21's data draws a coherent road, verge, jungle and sea; its rail was black and its
+  ground one flat orange (causes found, fixed in levels 22 and 23).
+- True, measured on the iPhone on the 22nd at 22:15: a 350 m level with uncompressed pictures filled the app's memory
+  (2989 MB, 524 MB of room); 8.7 ms of GPU a frame with 1.77 million triangles.
+- **Not seen on the iPhone at all:** any daylight level after level 19, the ASTC pictures, and every engine change of the
+  night of the 22nd to the 23rd (shade, leaves, road sheen, soft shadows, rail, sky, camera). They compile; that is all.
+- Not met: the box (120 fps under 20% GPU, cool), storage in Telegram, the car's handling ("spinning very oddly").
