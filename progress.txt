@@ -1,4 +1,4 @@
-22:19:43
+22:23:44
 PART p10_ground.py
 PART p15_ocean.py
 PART p20_road.py
@@ -15,9 +15,15 @@ PART p50_sky.py
 PART p55_far.py
 PART p60_grade.py
 PART p90_area.py
+AREA sky light written 5993610 bytes
+AREA backdrop sun column: brightest 3694 from its bearing 3322
+AREA backdrop 359.4
+AREA car 360.0
+AREA far removed 360.1
+AREA road_d carried 1.2026546001434326 292.5137939453125
 ---
-Fra:1 Mem:2927.12M (Peak 3620.51M) | Time:02:53.13 | Remaining:00:56.35 | Mem:1302.54M, Peak:1483.95M | Scene, ViewLayer | Rendered 2/4 Tiles, Sample 24/24
-Fra:1 Mem:2927.12M (Peak 3620.51M) | Time:02:53.13 | Remaining:00:56.35 | Mem:1302.54M, Peak:1483.95M | Scene, ViewLayer | Rendered 3/4 Tiles, Sample 24/24
-Fra:1 Mem:2926.49M (Peak 3620.51M) | Time:02:56.06 | Remaining:00:54.18 | Mem:1301.92M, Peak:1483.95M | Scene, ViewLayer | Rendered 3/4 Tiles, Sample 1/24
-Fra:1 Mem:2926.49M (Peak 3620.51M) | Time:03:17.83 | Remaining:00:35.88 | Mem:1301.92M, Peak:1483.95M | Scene, ViewLayer | Rendered 3/4 Tiles, Sample 9/24
-Fra:1 Mem:2926.49M (Peak 3620.51M) | Time:03:40.36 | Remaining:00:17.01 | Mem:1301.92M, Peak:1483.95M | Scene, ViewLayer | Rendered 3/4 Tiles, Sample 17/24
+Fra:1 Mem:1757.42M (Peak 3837.35M) | Time:01:57.76 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:1757.41M (Peak 3837.35M) | Time:01:57.76 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_-1_53
+Fra:1 Mem:1757.50M (Peak 3837.73M) | Time:02:03.95 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_-1_54
+Fra:1 Mem:1757.79M (Peak 3837.73M) | Time:02:03.95 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:1757.79M (Peak 3837.73M) | Time:02:03.95 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_-1_54
