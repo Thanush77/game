@@ -1,12 +1,4 @@
-22:10:45
-AREA grass_medium_02_v1 moved back from the road 2627
-AREA cards grass_medium_02_v1 60264 x3 size 0.26 0.18
-AREA grass_medium_02_v2 moved back from the road 2757
-AREA cards grass_medium_02_v2 60264 x3 size 0.68 0.41
-AREA grass_medium_01_v0 moved back from the road 4824
-AREA cards grass_medium_01_v0 18214 x3 size 0.44 0.15
-AREA grass_medium_01_v1 moved back from the road 4777
-AREA cards grass_medium_01_v1 18214 x3 size 0.38 0.17
+22:14:47
 AREA grass_medium_01_v2 moved back from the road 4799
 AREA cards grass_medium_01_v2 18214 x3 size 0.36 0.14
 AREA grass_medium_01_v3 moved back from the road 4763
@@ -29,9 +21,17 @@ AREA cards shrub_03_v1 1232 x3 size 0.2 0.35
 AREA cards shrub_03_v2 1232 x3 size 0.15 0.3
 AREA cards shrub_03_v3 1232 x3 size 0.13 0.26
 AREA cards island_tree_03 833 x3 size 4.01 2.62
+AREA cards island_tree_02 1594 x3 size 5.63 3.41
+AREA calathea_orbifolia_01_v0 moved back from the road 30
+AREA cards calathea_orbifolia_01_v0 365 x3 size 0.76 0.42
+AREA calathea_orbifolia_01_v1 moved back from the road 29
+AREA cards calathea_orbifolia_01_v1 365 x3 size 0.56 0.3
+AREA calathea_orbifolia_01_v2 moved back from the road 24
+AREA cards calathea_orbifolia_01_v2 365 x3 size 0.52 0.28
+AREA calathea_orbifolia_01_v3 moved back from the road 26
 ---
-Fra:1 Mem:3850.05M (Peak 5001.98M) | Time:00:02.96 | Mem:1033.47M, Peak:1673.41M | Scene, ViewLayer | Updating Baking
-Fra:1 Mem:3850.05M (Peak 5001.98M) | Time:00:02.96 | Mem:1033.47M, Peak:1673.41M | Scene, ViewLayer | Updating Device | Writing constant memory
-Fra:1 Mem:3850.05M (Peak 5001.98M) | Time:00:02.96 | Mem:1033.47M, Peak:1673.41M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
-Fra:1 Mem:3850.05M (Peak 5001.98M) | Time:00:02.96 | Mem:1033.47M, Peak:1673.41M | Scene, ViewLayer | Sample 0/16
-Fra:1 Mem:3912.93M (Peak 5001.98M) | Time:00:03.35 | Remaining:00:05.84 | Mem:1096.34M, Peak:1673.41M | Scene, ViewLayer | Sample 1/16
+Fra:1 Mem:2745.43M (Peak 4703.00M) | Time:00:04.20 | Compositing | Operation 12-12
+Fra:1 Mem:2745.43M (Peak 4703.00M) | Time:00:04.20 | Compositing | Operation 13-12
+Saved: '/home/runner/area/tex/card_calathea_orbifolia_01_v3_a0.png'
+Time: 00:04.21 (Saving: 00:00.01)
+
