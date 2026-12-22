@@ -1,8 +1,4 @@
-14:54:23
-AREA variants p_island_tree_03 1 meshes -> 1
-AREA variants p_shrub_01 1 meshes -> 1
-AREA variants p_shrub_02 4 meshes -> 1
-AREA variants p_island_tree_01 1 meshes -> 1
+14:58:25
 AREA variants p_tree_small_02 1 meshes -> 1
 AREA variants p_shrub_04 1 meshes -> 1
 AREA variants p_island_tree_02 1 meshes -> 1
@@ -29,9 +25,13 @@ AREA cards island_tree_02 711 x3 size 5.63 3.41
 AREA cards island_tree_03 354 x3 size 4.01 2.62
 AREA cards shrub_01 360 x3 size 1.48 0.4
 AREA shrub_02 moved back from the road 2
+AREA cards shrub_02 320 x3 size 4.63 2.55
+AREA cards island_tree_01 335 x3 size 6.55 5.03
+AREA cards tree_small_02 357 x3 size 5.18 4.56
+AREA cards shrub_04 641 x3 size 0.42 0.22
 ---
-Fra:1 Mem:2456.06M (Peak 2466.22M) | Time:00:00.04 | Mem:16.92M, Peak:16.92M | Scene, ViewLayer | Updating Images | Loading sky.hdr
-Fra:1 Mem:2968.06M (Peak 2968.06M) | Time:00:00.73 | Mem:528.92M, Peak:528.92M | Scene, ViewLayer | Updating Camera Volume
-Fra:1 Mem:2968.06M (Peak 2968.06M) | Time:00:00.73 | Mem:528.92M, Peak:528.92M | Scene, ViewLayer | Updating Lookup Tables
-Fra:1 Mem:2968.06M (Peak 2968.06M) | Time:00:00.73 | Mem:529.00M, Peak:529.00M | Scene, ViewLayer | Updating Lights
-Fra:1 Mem:2968.06M (Peak 2968.06M) | Time:00:00.73 | Mem:529.00M, Peak:529.00M | Scene, ViewLayer | Updating Lights | Importance map
+Fra:1 Mem:2641.09M (Peak 4850.57M) | Time:00:22.05 | Compositing | Operation 12-12
+Fra:1 Mem:2641.09M (Peak 4850.57M) | Time:00:22.05 | Compositing | Operation 13-12
+Saved: '/home/runner/area/tex/card_island_tree_02_lod_a0.png'
+Time: 00:22.16 (Saving: 00:00.11)
+
