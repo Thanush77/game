@@ -1123,7 +1123,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             d.steerIn = -move.x; frameThings = []; d.probing = renderer.surface
             if driveWaitingSince == 0 { driveWaitingSince = now }
             if d.waiting || driveWaitingSince == now {        // until the level round the car is on the GPU (or 90 s), the car waits
-                let ok = frame % 10 == 0 ? (renderer.surface?.ready(around: d.groundPoint, radius: 160 * 39.37) ?? true) : false
+                let ok = frame % 10 == 0 ? (renderer.surface?.ready(around: d.groundPoint, radius: 100 * 39.37) ?? true) : false
                 d.waiting = !(ok || now - driveWaitingSince > 90)
                 if d.waiting, frame % 30 == 0 { speedText = "loading the road…"; lastSpeedShown = -999 }
             }

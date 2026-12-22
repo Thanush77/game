@@ -63,6 +63,9 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     if (MASKED_PASS && a.a < (A2C ? 0.06h : 0.5h)) discard_fragment();
     half outA = 1.0h;
     if (A2C && MASKED_PASS) { half wa = max(half(fwidth(float(a.a))), 0.0001h); outA = saturate((a.a - 0.5h) / wa + 0.5h); }
+    // a leaf's see-through texels carry no real colour (often white): where a filtered texel is half see-through, it is mostly
+    // that, so the cut edge is darkened instead of fringed white (palm fronds against the sunset)
+    if (MASKED_PASS && !A2C) a.rgb *= half(saturate((float(a.a) - 0.45) * 2.5));
     float3 v = u.eyeTime.xyz - in.world; float dist = length(v); half3 vd = half3(v / max(dist, 0.001));
     half3 n = half3(normalize(in.nrm)); if (dot(n, vd) < 0.0h) n = -n;
     half3 n0 = n; half puddle = 0.0h;
