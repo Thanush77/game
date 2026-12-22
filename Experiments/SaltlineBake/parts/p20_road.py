@@ -19,6 +19,18 @@ def road_material():
     L.new(a['diff'], wet.inputs[6]); wet.inputs[7].default_value = (0.72, 0.72, 0.72, 1) if DAY else (0.42, 0.42, 0.42, 1)      # daylight: dry asphalt at the scan's own grey
     paint = N.new('ShaderNodeRGB'); paint.outputs[0].default_value = (0.75, 0.75, 0.72, 1)
     gd = N.new('ShaderNodeHueSaturation'); gd.inputs['Saturation'].default_value = 0.45 if DAY else 0.3; gd.inputs['Value'].default_value = 0.8 if DAY else 0.42; L.new(g['diff'], gd.inputs['Color'])   # grey roadside gravel, not orange
+    gcol = gd.outputs['Color']
+    if DAY:
+        # the shoulder in the game's picture (2 cm a texel) came out as one smooth pink-beige band: its stones are smaller than a
+        # texel. What survives: patches of darker damp grit and paler dust a stride wide, and a scatter of larger stones.
+        gg_ = N.new('ShaderNodeNewGeometry')
+        sv1 = N.new('ShaderNodeTexNoise'); sv1.inputs['Scale'].default_value = 1.6; sv1.inputs['Detail'].default_value = 4; L.new(gg_.outputs['Position'], sv1.inputs['Vector'])
+        sv2 = N.new('ShaderNodeTexNoise'); sv2.inputs['Scale'].default_value = 14.0; sv2.inputs['Detail'].default_value = 2; L.new(gg_.outputs['Position'], sv2.inputs['Vector'])
+        sm1 = N.new('ShaderNodeMapRange'); sm1.inputs[1].default_value = 0.3; sm1.inputs[2].default_value = 0.7; sm1.inputs[3].default_value = 0.7; sm1.inputs[4].default_value = 1.12; L.new(sv1.outputs['Fac'], sm1.inputs[0])
+        sm2 = N.new('ShaderNodeMapRange'); sm2.inputs[1].default_value = 0.35; sm2.inputs[2].default_value = 0.68; sm2.inputs[3].default_value = 0.72; sm2.inputs[4].default_value = 1.2; L.new(sv2.outputs['Fac'], sm2.inputs[0])
+        smm = N.new('ShaderNodeMath'); smm.operation = 'MULTIPLY'; L.new(sm1.outputs[0], smm.inputs[0]); L.new(sm2.outputs[0], smm.inputs[1])
+        gds = N.new('ShaderNodeHueSaturation'); gds.inputs['Saturation'].default_value = 0.7; L.new(gd.outputs['Color'], gds.inputs['Color'])
+        svm = N.new('ShaderNodeVectorMath'); svm.operation = 'SCALE'; L.new(gds.outputs['Color'], svm.inputs[0]); L.new(smm.outputs[0], svm.inputs['Scale']); gcol = svm.outputs[0]
     # ---- a road that has been driven on and mended (all of it colour, so it reaches the game in the baked texture; 2 cm a pixel)
     def mth(op, a=None, b=None, c=None):                       # a maths node: numbers are set, sockets are linked
         n = N.new('ShaderNodeMath'); n.operation = op
@@ -76,7 +88,7 @@ def road_material():
     # the paint is worn: thin where traffic crosses it, chipped everywhere
     wear = mth('MULTIPLY', ramp(noise(2.2, 6.0).outputs['Fac'], 0.3, 0.62), mth('GREATER_THAN', noise(55.0, 2.0).outputs['Fac'], 0.36))
     painted = mth('MULTIPLY', line.outputs[0], mth('ADD', mth('MULTIPLY', wear, 0.62), 0.3))
-    col = mix(nt, painted, col, paint.outputs[0]); col = mix(nt, sh.outputs[0], col, gd.outputs['Color'])
+    col = mix(nt, painted, col, paint.outputs[0]); col = mix(nt, sh.outputs[0], col, gcol)
     # puddles from large-scale noise: near-zero roughness, flat normal
     pn = N.new('ShaderNodeTexNoise'); pn.inputs['Scale'].default_value = 0.35; pn.inputs['Detail'].default_value = 6
     L.new(uv, pn.inputs['Vector'])

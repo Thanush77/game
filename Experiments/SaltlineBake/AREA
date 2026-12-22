@@ -1,2 +1,2 @@
 5400 6400 - export
-# run 22: level 21 plus the hill above the road as brown earth and ground cover (not an orange dune), the wing with a wing section, paint flake
+# run 23: the ground in the game is the ground of the rendered frames. Until now every square of land was baked as flat orange gravel (the corners lost their distance from the road when the land was cut into squares), so soil, litter and verge never reached the phone. Also: gravel grey-brown, the shoulder mottled, earth in patches

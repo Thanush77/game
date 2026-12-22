@@ -35,7 +35,16 @@ def terrain_material():
         edgeF = N.new('ShaderNodeMapRange'); edgeF.inputs[1].default_value = 7.0; edgeF.inputs[2].default_value = 5.2; L.new(at.outputs['Fac'], edgeF.inputs[0])       # gravel thrown off the shoulder, thick at the rail
         gm = N.new('ShaderNodeMath'); gm.operation = 'MAXIMUM'; L.new(gF.outputs[0], gm.inputs[0]); L.new(edgeF.outputs[0], gm.inputs[1])
         sd_ = N.new('ShaderNodeHueSaturation'); sd_.inputs['Saturation'].default_value = 0.42; sd_.inputs['Value'].default_value = 0.5; L.new(soil['diff'], sd_.inputs['Color']); soil['diff'] = sd_.outputs['Color']      # damp dark earth under plants, not orange clay
+        gd_ = N.new('ShaderNodeHueSaturation'); gd_.inputs['Saturation'].default_value = 0.5; gd_.inputs['Value'].default_value = 0.72; L.new(grav['diff'], gd_.inputs['Color']); grav['diff'] = gd_.outputs['Color']      # roadside gravel: grey-brown stone, not orange
         ncol = mix(nt, gm.outputs[0], soil['diff'], grav['diff']); nnor = mix(nt, gm.outputs[0], soil['normal'], grav['normal'], 'VECTOR'); nrou = mix(nt, gm.outputs[0], soil['rough'], grav['rough'], 'FLOAT')
+        # (the game's picture of the ground holds 3 cm a texel: stones and litter average out to one flat colour there. Patches a
+        #  hand to a stride wide survive it: damp and dry earth, drifts of litter, so the ground is not one colour from rail to hill)
+        pv1 = N.new('ShaderNodeTexNoise'); pv1.inputs['Scale'].default_value = 0.9; pv1.inputs['Detail'].default_value = 4; L.new(pos, pv1.inputs['Vector'])
+        pv2 = N.new('ShaderNodeTexNoise'); pv2.inputs['Scale'].default_value = 6.0; pv2.inputs['Detail'].default_value = 3; L.new(pos, pv2.inputs['Vector'])
+        pm1 = N.new('ShaderNodeMapRange'); pm1.inputs[1].default_value = 0.3; pm1.inputs[2].default_value = 0.7; pm1.inputs[3].default_value = 0.62; pm1.inputs[4].default_value = 1.18; L.new(pv1.outputs['Fac'], pm1.inputs[0])
+        pm2 = N.new('ShaderNodeMapRange'); pm2.inputs[1].default_value = 0.3; pm2.inputs[2].default_value = 0.7; pm2.inputs[3].default_value = 0.8; pm2.inputs[4].default_value = 1.15; L.new(pv2.outputs['Fac'], pm2.inputs[0])
+        pmm = N.new('ShaderNodeMath'); pmm.operation = 'MULTIPLY'; L.new(pm1.outputs[0], pmm.inputs[0]); L.new(pm2.outputs[0], pmm.inputs[1])
+        pvm = N.new('ShaderNodeVectorMath'); pvm.operation = 'SCALE'; L.new(ncol, pvm.inputs[0]); L.new(pmm.outputs[0], pvm.inputs['Scale']); ncol = pvm.outputs[0]
         c = mix(nt, nearF.outputs[0], c, ncol); near_n = (nearF.outputs[0], nnor, nrou)
     c = mix(nt, sandF.outputs[0], c, sand['diff'])
     if DAY:

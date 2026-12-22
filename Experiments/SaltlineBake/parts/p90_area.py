@@ -136,10 +136,16 @@ if os.environ.get('AREA') == '1' or LOOK_SCENE:
                 uv = np.zeros(len(me.loops) * 2, np.float32); me.uv_layers[0].data.foreach_get('uv', uv); uv = uv.reshape(-1, 2)
             return co, tri_v, tri_l, uv
 
-        def make_chunk(name, co, tri_v, tri_l, uv, sel, bake_uv_fn, mat):
+        def make_chunk(name, co, tri_v, tri_l, uv, sel, bake_uv_fn, mat, vattr=None):
             tv = tri_v[sel]; tl = tri_l[sel]; used, inv = np.unique(tv, return_inverse=True)
             me = bpy.data.meshes.new(name); verts = co[used]
             me.from_pydata(verts.tolist(), [], inv.reshape(-1, 3).tolist()); me.update()       # loops follow the face list, 3 per face
+            if vattr is not None:
+                # each corner's distance from the road goes with it into the square (the ground's material lays soil and gravel by it;
+                # without it every square was baked as if it lay at the rail's foot: one flat orange gravel over the whole land)
+                try: a_ = me.attributes.new('road_d', 'FLOAT', 'POINT'); a_.data.foreach_set('value', vattr[used].astype(np.float32))
+                except Exception:
+                    import traceback; traceback.print_exc()
             l0 = me.uv_layers.new(name='UVMap')
             if uv is not None: l0.data.foreach_set('uv', uv[tl.ravel()].ravel())
             lb = me.uv_layers.new(name='bake'); lb.data.foreach_set('uv', bake_uv_fn(verts[inv.ravel()], uv[tl.ravel()] if uv is not None else None).astype(np.float32).ravel())
@@ -172,12 +178,18 @@ if os.environ.get('AREA') == '1' or LOOK_SCENE:
             co, tv, tl, uv = mesh_arrays(terrain); c = co[tv].mean(1); CS = 64.0
             key = np.floor(c[:, :2] / CS).astype(np.int64); keys = np.unique(key, axis=0)
             tmat = terrain.data.materials[0]
+            rd_all = None
+            try:
+                at_ = terrain.data.attributes.get('road_d')
+                if at_ is not None: rd_all = np.zeros(len(terrain.data.vertices), np.float32); at_.data.foreach_get('value', rd_all); print('AREA road_d carried', float(rd_all.min()), float(rd_all.max()), flush=True)
+            except Exception:
+                import traceback; traceback.print_exc(); rd_all = None
             for kx, ky in keys:
                 sel = (key[:, 0] == kx) & (key[:, 1] == ky)
                 if sel.sum() < 2: continue
                 x0_, y0_ = kx * CS, ky * CS
                 fn = lambda P, U, x0_=x0_, y0_=y0_: np.stack([(P[:, 0] - x0_) / CS, (P[:, 1] - y0_) / CS], 1)
-                ob = make_chunk(f'ground_{kx}_{ky}', co, tv, tl, uv, sel, fn, tmat)
+                ob = make_chunk(f'ground_{kx}_{ky}', co, tv, tl, uv, sel, fn, tmat, vattr=rd_all)
                 res = int(os.environ.get('GROUND_NEAR', '2048')) if road_dist(x0_ + CS / 2, y0_ + CS / 2) < 75 else int(os.environ.get('GROUND_FAR', '1024'))
                 ob.hide_render = False; bake_colour(ob, res, res, f'ground_{kx}_{ky}'); ob.hide_render = True; chunks.append(ob)
             bpy.data.objects.remove(terrain, do_unlink=True)
