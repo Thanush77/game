@@ -68,7 +68,7 @@ PROFILE=$(grep -l "$BUNDLE" ~/Library/Developer/Xcode/UserData/Provisioning\ Pro
 # A quick build (Reports/local/saltline-lane/FASTBUILD present): the Swift is not optimised, so it compiles in a fraction of the
 # time (the optimised build of the one large source file had grown to 13 minutes). For checking that the code compiles and for
 # looking at the picture; frame rates measured with it mean nothing.
-QUICK=(); [[ -f $ROOT/Reports/local/saltline-lane/FASTBUILD ]] && { QUICK=(SWIFT_OPTIMIZATION_LEVEL=-Onone); echo "quick build: Swift not optimised (frame rates from this build mean nothing)"; }
+QUICK=(); [[ -f $ROOT/Reports/local/saltline-lane/FASTBUILD ]] && { QUICK=(SWIFT_OPTIMIZATION_LEVEL=-Onone ENABLE_DEBUG_DYLIB=NO)      # (no separate debug library: this script signs the app itself and would leave that one unsigned; the phone then refuses to start the app); echo "quick build: Swift not optimised (frame rates from this build mean nothing)"; }
 xcodebuild -project JSNOWCells.xcodeproj -scheme JSNOWCells -configuration Release -destination 'generic/platform=iOS' -derivedDataPath $DD $QUICK \
   PRODUCT_BUNDLE_IDENTIFIER=$BUNDLE CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO IPHONEOS_DEPLOYMENT_TARGET=18.0 SWIFT_OBJC_BRIDGING_HEADER=$HERE/Sources/Bridge.h \
   "HEADER_SEARCH_PATHS=$ROOT/jsnow/Phase0 $ROOT/Experiments/JSNOWNeuralWorld" "OTHER_LDFLAGS=$HERE/build-ios/libjsnowbridge.a" build > $OUT/build.log 2>&1 || {
@@ -121,7 +121,7 @@ if [[ -n $TG && -z $DRIVING ]]; then sleep 5; elif [[ -n $WATCHONLY ]]; then sle
 xcrun devicectl device info processes --device $DEVICE 2>&1 | grep -i -E "JSNOW|xctrunner" > $OUT/processes.txt || echo "the app is not running (crashed or closed)" >> $OUT/processes.txt
 xcrun devicectl device info files --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --subdirectory Documents > $OUT/documents.txt 2>&1 || true
 xcrun devicectl device info files --device $DEVICE --domain-type systemCrashLogs > $OUT/crashes.txt 2>&1 || true
-CRASH=$(grep -o -E 'JSNOWCells[^ ]*\.ips' $OUT/crashes.txt | sort | tail -1)
+CRASH=$(grep -o -E 'JSNOWCells-[0-9-]+\.ips' $OUT/crashes.txt | sort | tail -1)      # the newest crash of the game itself (not its disk-write or other resource reports, which sort after it)
 if [[ -n $CRASH ]]; then xcrun devicectl device copy from --device $DEVICE --domain-type systemCrashLogs --source "$CRASH" --destination $OUT/crash.ips >> $OUT/copy.log 2>&1 || true; echo "crash report: $CRASH"; fi
 copyf() { xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/$1 --destination $OUT/$1 >> $OUT/copy.log 2>&1 || true }
 for f in drive-status.json error.txt status.json drive-shot-0.png drive-shot-1.png drive-shot-2.png drive-shot-3.png drive-shot-4.png drive-shot-5.png drive-shot-6.png hud-shot.jpg; do copyf $f; done

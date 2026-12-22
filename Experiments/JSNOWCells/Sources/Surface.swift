@@ -1587,7 +1587,7 @@ enum MemoryGauge {
 /// Every triangle counts as solid (a leaf card's cut-out is settled by the surroundings picture the shader reads at the hit).
 final class RoadRays {
     let device: MTLDevice; private let queue: MTLCommandQueue; private let lock = NSLock()
-    private var built: [String: MTLAccelerationStructure] = [:]; private var building: Set<String> = []; private var sizes: [String: Int] = [:]
+    private var built: [String: MTLAccelerationStructure] = [:]; private var building: Set<String> = []; private var sizes: [String: Int] = [:]; private var empty: Set<String> = []
     private var whole: MTLAccelerationStructure?; private var wholeParts: [MTLAccelerationStructure] = []; private var wholeNames: [String] = []; private var joining = false
     /// Tiles nearer than this (inches) are traced; further off the road mirrors the surroundings picture as before.
     var reach: Float = 150 * 39.37
@@ -1607,7 +1607,7 @@ final class RoadRays {
         var names = Set<String>(); for t in tiles { names.insert(t.info.name) }
         for n in Array(built.keys) where !names.contains(n) { built[n] = nil; sizes[n] = nil }
         var next: SurfaceWorld.Tile? = nil
-        for t in tiles where built[t.info.name] == nil && !building.contains(t.info.name) { next = t; break }
+        for t in tiles where built[t.info.name] == nil && !building.contains(t.info.name) && !empty.contains(t.info.name) { next = t; break }
         if let t = next { building.insert(t.info.name) }
         var have: [String] = []; for t in tiles where built[t.info.name] != nil { have.append(t.info.name) }
         have.sort()
@@ -1628,6 +1628,8 @@ final class RoadRays {
             g.vertexBuffer = t.vertices; g.vertexStride = 40; g.indexBuffer = t.indices; g.indexBufferOffset = dr.first * 4; g.indexType = .uint32; g.triangleCount = dr.count / 3
             list.append(g); count += dr.count / 3
         }
+        // (a tile of nothing but leaves has no solid triangle: it is remembered as empty, never asked of Metal)
+        if list.isEmpty { lock.lock(); building.remove(name); empty.insert(name); lock.unlock(); return }
         let d = MTLPrimitiveAccelerationStructureDescriptor(); d.geometryDescriptors = list
         let need = device.accelerationStructureSizes(descriptor: d)
         guard count > 0, let acc = device.makeAccelerationStructure(size: need.accelerationStructureSize),
