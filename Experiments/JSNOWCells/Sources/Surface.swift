@@ -869,15 +869,22 @@ final class Upscaler {
     }
 
     /// Sharpens the offscreen frame up to the screen's size and copies it into the drawable.
-    func finish(_ cb: MTLCommandBuffer, into drawable: MTLTexture) {
-        if direct, let c = colour, let lib = library {
-            if post, postFinish(cb, src: c, upscaled: c, into: drawable, lib: lib) { return }
-            copy(cb, c, into: drawable, lib: lib); return
-        }
-        guard let s = scaler, let o = output, let lib = library else { return }
-        s.encode(commandBuffer: cb)
-        if post, let src = colour, postFinish(cb, src: src, upscaled: o, into: drawable, lib: lib) { return }
-        copy(cb, o, into: drawable, lib: lib)
+    func finish(_ cb: MTLCommandBuffer, into drawable: MTLTexture) { prepare(cb); present(cb, into: drawable) }
+
+    /// Everything that needs no drawable: the sharpening up (MetalFX) and the bloom. It can go in a command buffer that is
+    /// committed before the drawable is asked for, so the GPU never waits for the screen inside the frame's own work.
+    private var prepared = false
+    func prepare(_ cb: MTLCommandBuffer) {
+        prepared = false
+        guard let lib = library else { return }
+        if !direct { guard let s = scaler else { return }; s.encode(commandBuffer: cb) }
+        if post, let src = colour { prepared = bloomPasses(cb, src: src, lib: lib) }
+    }
+    /// The last pass, into the drawable: the camera pass (grade, bloom, blur, grain) or a plain copy.
+    func present(_ cb: MTLCommandBuffer, into drawable: MTLTexture) {
+        guard let lib = library, let up = direct ? colour : output else { return }
+        if post, prepared, finalPass(cb, upscaled: up, into: drawable, lib: lib) { return }
+        copy(cb, up, into: drawable, lib: lib)
     }
 
     private func copy(_ cb: MTLCommandBuffer, _ o: MTLTexture, into drawable: MTLTexture, lib: MTLLibrary) {
@@ -897,7 +904,7 @@ final class Upscaler {
         let p = try? device.makeRenderPipelineState(descriptor: d); postPipes[key] = p; return p
     }
     /// Bright parts of the small frame, blurred at a quarter and an eighth of its size, laid over the sharpened frame.
-    private func postFinish(_ cb: MTLCommandBuffer, src: MTLTexture, upscaled: MTLTexture, into drawable: MTLTexture, lib: MTLLibrary) -> Bool {
+    private func bloomPasses(_ cb: MTLCommandBuffer, src: MTLTexture, lib: MTLLibrary) -> Bool {
         let w1 = max(8, src.width / 4), h1 = max(8, src.height / 4), w2 = max(4, src.width / 8), h2 = max(4, src.height / 8)
         if bloom.count != 4 || bloom[0].width != w1 || bloom[0].height != h1 {
             bloom = []
@@ -906,7 +913,7 @@ final class Upscaler {
                 guard let t = device.makeTexture(descriptor: td) else { return false }; bloom.append(t)
             }
         }
-        guard let down = postPipe("bd_frag", .rgba16Float, lib), let blur = postPipe("bb_frag", .rgba16Float, lib), let fin = postPipe("p_frag", drawable.pixelFormat, lib) else { return false }
+        guard let down = postPipe("bd_frag", .rgba16Float, lib), let blur = postPipe("bb_frag", .rgba16Float, lib) else { return false }
         func pass(_ target: MTLTexture, _ pipe: MTLRenderPipelineState, _ input: MTLTexture, _ k: SIMD4<Float>) {
             let pd = MTLRenderPassDescriptor(); pd.colorAttachments[0].texture = target; pd.colorAttachments[0].loadAction = .dontCare; pd.colorAttachments[0].storeAction = .store
             guard let e = cb.makeRenderCommandEncoder(descriptor: pd) else { return }
@@ -917,6 +924,11 @@ final class Upscaler {
         pass(bloom[1], blur, bloom[0], SIMD4(1 / Float(w1), 0, 0, 0)); pass(bloom[0], blur, bloom[1], SIMD4(0, 1 / Float(h1), 0, 0))
         pass(bloom[2], down, bloom[0], SIMD4(1 / Float(w1), 1 / Float(h1), 0, 0))
         pass(bloom[3], blur, bloom[2], SIMD4(1 / Float(w2), 0, 0, 0)); pass(bloom[2], blur, bloom[3], SIMD4(0, 1 / Float(h2), 0, 0))
+        return true
+    }
+
+    private func finalPass(_ cb: MTLCommandBuffer, upscaled: MTLTexture, into drawable: MTLTexture, lib: MTLLibrary) -> Bool {
+        guard bloom.count == 4, let fin = postPipe("p_frag", drawable.pixelFormat, lib) else { return false }
         let pd = MTLRenderPassDescriptor(); pd.colorAttachments[0].texture = drawable; pd.colorAttachments[0].loadAction = .dontCare; pd.colorAttachments[0].storeAction = .store
         guard let e = cb.makeRenderCommandEncoder(descriptor: pd) else { return false }
         frameNo = (frameNo + 1).truncatingRemainder(dividingBy: 997); var k = SIMD4<Float>(frameNo * 7.31, motionBlur, 0, 0)

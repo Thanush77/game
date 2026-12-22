@@ -213,7 +213,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     private var steps: [BenchStep] = []; private var stats: RunStats?; private var stepEnd = 0.0; private var pathStart = 0.0; private var following = false
     private var enginePipeline: MTLRenderPipelineState?; private var engineTexture: MTLTexture?
     private var host: RulesHost?; private(set) var gameMode = false; var fire = false; var jump = false; private var lookDelta = SIMD2<Float>(0, 0)
-    private var driveWaitingSince: Double = 0; private var probeGpu: [Int: (Double, Int)] = [:]
+    private var driveWaitingSince: Double = 0; private var probeGpu: [Int: (Double, Int)] = [:]; private var pendingSceneGpu: Double = 0
     private var info: [String: Any] = [:]; private var runs: [[String: Any]] = []; private var heartbeat: Timer?; private var hudMark = CACurrentMediaTime(); private var stage = "launch"; private var lastSize = (0, 0); private var playScale: CGFloat = 1
     private var proving: ProvingGround?; private var actors: ActorRenderer?; private var skins: SkinRenderer?
     // the Witcher-profile open world (-ow)
@@ -1143,7 +1143,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                 if showSky { dr.encodeSky(enc, vp: vp, eye: eye, format: format) }
                 if showLife { dr.encodeBirds(enc, vp: vp, eye: eye, birds: birds, sunTravels: sunT, sunIrradiance: sunI, sky: skyR, exposure: ex, format: format) }
                 if showCar { dr.encodeCar(enc, vp: vp, model: model, chassis: chassis, steer: steer, spin: spin, eye: eye, ground: ground, yaw: yaw, sunTravels: sunT, sunIrradiance: sunI, sunReach: reach, sky: skyR, exposure: ex, fog: SIMD4(0, 0, 0, 0), format: format)
-                    if showLife { dr.encodeGlows(enc, vp: vp, model: model, eye: eye, format: format) }
+                    if showLife { dr.encodeGlows(enc, vp: vp, model: model, eye: eye, groundZ: ground.z, wetRoad: wetRoad, format: format) }
                     dr.encodeSpray(enc, vp: vp, model: chassis, speed: spd, wetness: wetRoad, sunIrradiance: sunI, sky: skyR, exposure: ex, format: format) }
             }
             let kmh = d.car.speedKmh.isFinite ? Int(d.car.speedKmh.rounded()) : -1
@@ -1217,11 +1217,18 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             var scale: Float = 0.7; if let i = LaunchArgs.all.lastIndex(of: "-render-scale"), i + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[i + 1]) { scale = v }
             upscaler = Upscaler(device: device, scale: scale, direct: directFrame)
         }
-        guard let drawable = view.currentDrawable, let cb = renderer.queue.makeCommandBuffer() else { return }
-        let fxPass = wantFX && GPUProbe.mode != 3 ? upscaler?.scenePass(width: drawable.texture.width, height: drawable.texture.height, format: view.colorPixelFormat, clear: view.clearColor) : nil
+        // SALTLINE (drive): the scene goes in one command buffer, committed before the drawable is asked for; the last pass into the
+        // drawable goes in a second one. The GPU then never stands waiting for the screen inside the frame's own work.
+        let splitFrame = drive != nil && wantFX
+        guard let cb = renderer.queue.makeCommandBuffer() else { return }
+        var drawableNow: CAMetalDrawable? = splitFrame ? nil : view.currentDrawable
+        if !splitFrame, drawableNow == nil { return }
+        let dsz = view.drawableSize; let dw = drawableNow?.texture.width ?? Int(dsz.width), dh = drawableNow?.texture.height ?? Int(dsz.height)
+        let fxPass = wantFX && GPUProbe.mode != 3 ? upscaler?.scenePass(width: dw, height: dh, format: view.colorPixelFormat, clear: view.clearColor) : nil
+        if fxPass == nil, drawableNow == nil { drawableNow = view.currentDrawable; if drawableNow == nil { return } }
         guard let pass = fxPass ?? view.currentRenderPassDescriptor, let enc = cb.makeRenderCommandEncoder(descriptor: pass) else { return }
         let e0 = CACurrentMediaTime(); mainTimes.drawable = max(mainTimes.drawable, (e0 - d0) * 1000)
-        lastSize = fxPass != nil ? (upscaler?.inputSize ?? (drawable.texture.width, drawable.texture.height)) : (drawable.texture.width, drawable.texture.height)      // the true size of the frame being drawn
+        lastSize = fxPass != nil ? (upscaler?.inputSize ?? (dw, dh)) : (dw, dh)      // the true size of the frame being drawn
         let w = Float(lastSize.0), h = Float(lastSize.1); let s = (h / 2) / tan((drive?.fov ?? 60) * 0.5 * Float.pi / 180)     // 60 degrees top to bottom (SALTLINE: its own)
         if let d = drive, d.probe == 8 || d.probe == 9 { }                 // self-driving test: the frame's fixed cost alone (clear, scale, present)
         else if gameMode, let level = host?.level, !level.isEmpty, level != packName { drawEnginePicture(enc, format: view.colorPixelFormat) }
@@ -1230,8 +1237,20 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             catch { if frame % 600 == 1 { fail("drawing: \(error)") } }
         }
         enc.endEncoding()
-        if fxPass != nil { upscaler?.post = drive != nil && drive?.probe != 2 && drive?.probe != 9 && !LaunchArgs.all.contains("-no-post"); upscaler?.motionBlur = min(1, max(0, (abs(drive?.car.u ?? 0) - 12) / 30)); upscaler?.finish(cb, into: drawable.texture) }
-        if let d = drive, d.wantShot, !drawable.texture.isFramebufferOnly { d.wantShot = false; keepShot(cb, drawable.texture, name: "drive-shot-\(d.shotCount).png"); d.shotCount += 1 }
+        var outCB = cb
+        if fxPass != nil {
+            upscaler?.post = drive != nil && drive?.probe != 2 && drive?.probe != 9 && !LaunchArgs.all.contains("-no-post"); upscaler?.motionBlur = min(1, max(0, (abs(drive?.car.u ?? 0) - 12) / 30))
+            if splitFrame {
+                upscaler?.prepare(cb)
+                cb.addCompletedHandler { [weak self] c in let t = c.gpuEndTime - c.gpuStartTime; if t > 0, t < 0.1, let g = self { g.liveLock.lock(); g.pendingSceneGpu += t; g.liveLock.unlock() } }
+                cb.commit()
+                guard let d2 = view.currentDrawable, let cb2 = renderer.queue.makeCommandBuffer() else { return }
+                drawableNow = d2; outCB = cb2
+                upscaler?.present(cb2, into: d2.texture)
+            } else if let d = drawableNow { upscaler?.finish(cb, into: d.texture) }
+        }
+        guard let drawable = drawableNow else { return }
+        if let d = drive, d.wantShot, !drawable.texture.isFramebufferOnly { d.wantShot = false; keepShot(outCB, drawable.texture, name: "drive-shot-\(d.shotCount).png"); d.shotCount += 1 }
         let c0 = CACurrentMediaTime(); mainTimes.encode = max(mainTimes.encode, (c0 - e0) * 1000)
         let run = stats ?? inspectionStats; let used = renderer.lastCellsUsed
         if let r = run { r.lock.lock(); r.drawn.append(now); r.lock.unlock() }
@@ -1249,13 +1268,14 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         }
         #endif
         let probeNow = (drive?.auto ?? false) ? (drive?.probe ?? -1) : -1          // which part was left out in this frame (self-driving test)
-        cb.addCompletedHandler { [weak self] c in
-            let t = c.gpuEndTime - c.gpuStartTime
+        outCB.addCompletedHandler { [weak self] c in
+            var t = c.gpuEndTime - c.gpuStartTime
+            if let g = self { g.liveLock.lock(); t += g.pendingSceneGpu; g.pendingSceneGpu = 0; g.liveLock.unlock() }
             if probeNow >= 0, t > 0, t < 0.1, let g = self { g.liveLock.lock(); let q = g.probeGpu[probeNow] ?? (0, 0); g.probeGpu[probeNow] = (q.0 + t * 1000, q.1 + 1); g.liveLock.unlock() }
             if let r = run { r.lock.lock(); r.gpu.append(t); r.lock.unlock() }
             if let g = self { g.liveLock.lock(); g.live.append(t); if g.live.count > 240 { g.live.removeFirst(120) }; g.gpuTotal += t; g.gpuFrames += 1; g.liveLock.unlock() }
         }
-        cb.present(drawable); cb.commit()
+        outCB.present(drawable); outCB.commit()
         mainTimes.commit = max(mainTimes.commit, Game.ms(c0)); let total = Game.ms(now); mainTimes.total = max(mainTimes.total, total); if total > 6 { mainTimes.slow += 1 }
         if frame % 60 == 0, !hud.hasPrefix("ERROR") {
             liveLock.lock(); let g = live.suffix(120); let p = liveShown.suffix(120).filter { $0 > 0 }; liveLock.unlock()

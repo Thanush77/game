@@ -109,16 +109,16 @@ final class DriveRenderer {
     struct CU { float4x4 vp; float4x4 model; float4 eye; float4 sun; float4 sunIrr; float4 sky; float4 skyMap; float4 fog; float4 extra; };   // extra: road height (inches), mirror strength
     struct CM { float4 base; float4 emit; float4 params; };
     struct CIn { float3 pos [[attribute(0)]]; float3 nrm [[attribute(1)]]; float2 uv [[attribute(2)]]; };
-    struct CV { float4 position [[position]]; float3 world; float3 nrm; float2 uv; float hgt; };
+    struct CV { float4 position [[position]]; float3 world; float3 nrm; float2 uv; float hgt; float3 local; };
     vertex CV car_vert(CIn in [[stage_in]], constant CU &u [[buffer(1)]]) {
         CV o; float4 w = u.model * float4(in.pos, 1.0); o.world = w.xyz; o.position = u.vp * w;
-        o.nrm = normalize((u.model * float4(in.nrm, 0.0)).xyz); o.uv = in.uv; o.hgt = 0.0; return o;
+        o.nrm = normalize((u.model * float4(in.nrm, 0.0)).xyz); o.uv = in.uv; o.hgt = 0.0; o.local = in.pos; return o;
     }
     // the car in the wet road: drawn upside down under the road (stretched a little, as wet asphalt smears it), shaded as seen from the mirrored eye
     vertex CV carm_vert(CIn in [[stage_in]], constant CU &u [[buffer(1)]]) {
         CV o; float4 w = u.model * float4(in.pos, 1.0); o.world = w.xyz; float h = w.z - u.extra.x;
         o.position = u.vp * float4(w.x, w.y, u.extra.x - h * 1.35, 1.0);
-        o.nrm = normalize((u.model * float4(in.nrm, 0.0)).xyz); o.uv = in.uv; o.hgt = h; return o;
+        o.nrm = normalize((u.model * float4(in.nrm, 0.0)).xyz); o.uv = in.uv; o.hgt = h; o.local = in.pos; return o;
     }
     static float3 tone(float3 x) {
         x = clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0);
@@ -140,6 +140,15 @@ final class DriveRenderer {
         float4 a = m.base; if (m.params.w > 0.5) a *= tex.sample(s, in.uv);
         float metal = m.params.x, rough = clamp(m.params.y, 0.03, 1.0); int kind = int(m.params.z + 0.5);
         float3 n = normalize(in.nrm); float3 v = normalize(u.eye.xyz - in.world); if (dot(n, v) < 0.0) n = -n;
+        if (kind == 1 && u.extra.z > 0.5) {    // rain on the paint: beads of water, each a little dome that catches the sky and the sun
+            float3 lp = in.local * 40.0; float3 cell = floor(lp); float3 f = fract(lp) - 0.5;
+            float h1 = fract(sin(dot(cell, float3(12.9898, 78.233, 37.719))) * 43758.5453);
+            if (h1 > 0.72) {
+                float3 off = float3(fract(h1 * 7.1), fract(h1 * 13.7), fract(h1 * 29.3)) - 0.5;
+                float3 d = f - off * 0.35; float rad = 0.18 + 0.22 * fract(h1 * 3.3); float dd = length(d);
+                if (dd < rad) n = normalize(n + (d / rad) * 1.1 * (1.0 - dd / rad * 0.3));
+            }
+        }
         float3 l = -u.sun.xyz; float ndl = max(dot(n, l), 0.0); float ndv = max(dot(n, v), 0.001); float shade = u.sunIrr.w;
         float3 h = normalize(l + v); float ndh = max(dot(n, h), 0.0);
         float3 amb = mix(float3(0.05, 0.045, 0.04), u.sky.rgb, n.z * 0.5 + 0.5);
@@ -237,7 +246,13 @@ final class DriveRenderer {
         float strength = q.colour.w < 0.5 ? 0.9 : (q.colour.w < 1.5 ? 0.3 + 1.5 * brake : 0.5);
         float size = q.pos.w * 39.37 * (1.6 + 2.2 * facing) * (1.0 + 0.7 * brake);
         float3 right = normalize(float3(u.vp[0][0], u.vp[1][0], u.vp[2][0])), up = normalize(float3(u.vp[0][1], u.vp[1][1], u.vp[2][1]));
-        float2 k = corners[vid]; float3 w = c + v * 4.0 + (right * k.x + up * k.y) * size;
+        float2 k = corners[vid];
+        if (u.params.z > 0.5) {               // the lamp mirrored in the wet road: below the road, drawn out long toward the viewer, dimmer
+            c.z = 2.0 * u.params.w - c.z; size *= 0.8;
+            float3 w = c + (right * k.x * size + up * k.y * size * 4.5);
+            GV o; o.position = u.vp * float4(w, 1.0); o.q = k; o.colour = q.colour.rgb * strength * facing * u.params.y * 0.55; return o;
+        }
+        float3 w = c + v * 4.0 + (right * k.x + up * k.y) * size;
         GV o; o.position = u.vp * float4(w, 1.0); o.q = k; o.colour = q.colour.rgb * strength * facing * u.params.y; return o;
     }
     fragment half4 glow_frag(GV in [[stage_in]]) {
@@ -291,6 +306,8 @@ final class DriveRenderer {
     private var behindRoad: MTLDepthStencilState?
     /// How strongly the wet road mirrors the car (0: dry).
     var roadMirror: Float = 0.14
+    /// Rain beads on the paint.
+    var carWet = true
     private(set) var carTriangles = 0; private(set) var hasCar = false
     /// 0 to 1: how hard the brake is pressed; the brake lights flare with it.
     var brakeGlow: Float = 0
@@ -435,12 +452,17 @@ final class DriveRenderer {
     }
 
     /// The lamps' halos (after the car; they add light, so their order does not matter).
-    func encodeGlows(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, model: simd_float4x4, eye: SIMD3<Float>, format: MTLPixelFormat) {
+    func encodeGlows(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, model: simd_float4x4, eye: SIMD3<Float>, groundZ: Float = 0, wetRoad: Float = 0, format: MTLPixelFormat) {
         guard hasCar, !glows.isEmpty, let p = try? pipe("glow", format, additive: true) else { return }
-        var u = GU(vp: vp, model: model, eye: SIMD4(eye, 1), params: SIMD4(brakeGlow, 1, 0, 0)); var list = Array(glows.prefix(16))
+        var u = GU(vp: vp, model: model, eye: SIMD4(eye, 1), params: SIMD4(brakeGlow, 1, 0, groundZ)); var list = Array(glows.prefix(16))
         enc.setRenderPipelineState(p); enc.setDepthStencilState(depthTest); enc.setCullMode(.none)
         enc.setVertexBytes(&u, length: MemoryLayout<GU>.stride, index: 1); enc.setVertexBytes(&list, length: MemoryLayout<GI>.stride * list.count, index: 2)
         enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: list.count)
+        if wetRoad > 0.05, let br = behindRoad {          // the lamps' long streaks in the wet road (as in a photograph of a wet road at dusk)
+            u.params = SIMD4(brakeGlow, wetRoad, 1, groundZ)
+            enc.setDepthStencilState(br); enc.setVertexBytes(&u, length: MemoryLayout<GU>.stride, index: 1)
+            enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: list.count)
+        }
     }
 
     /// The car's soft shadow on the road, then the car.
@@ -468,7 +490,8 @@ final class DriveRenderer {
                 enc.drawIndexedPrimitives(type: .triangle, indexCount: p.count, indexType: .uint32, indexBuffer: ib, indexBufferOffset: p.first * 4)
             }
         }
-        var u = CU(vp: vp, model: model, eye: SIMD4(eye, 1), sun: SIMD4(sunTravels, exposure), sunIrr: SIMD4(sunIrradiance, sunReach), sky: SIMD4(sky, 1), skyMap: skyMap, fog: fog)
+        var u = CU(vp: vp, model: model, eye: SIMD4(eye, 1), sun: SIMD4(sunTravels, exposure), sunIrr: SIMD4(sunIrradiance, sunReach), sky: SIMD4(sky, 1), skyMap: skyMap, fog: fog,
+                   extra: SIMD4(0, 0, carWet ? 1 : 0, 0))
         enc.setRenderPipelineState(cp); enc.setDepthStencilState(depthOn); enc.setCullMode(.none)
         enc.setVertexBuffer(vb, offset: 0, index: 0); enc.setVertexBytes(&u, length: MemoryLayout<CU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<CU>.stride, index: 1)
         enc.setFragmentTexture(self.sky ?? white, index: 1); enc.setFragmentSamplerState(sampler, index: 0)

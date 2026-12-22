@@ -233,7 +233,7 @@ if os.environ.get('AREA') == '1':
             return ob
         def place(src, M, nm):
             o = src.copy(); o.matrix_world = M; o.name = nm; scn.collection.objects.link(o); return o      # shares src's mesh
-        RT = {'rock_07': 700, 'boulder_01': 900, 'coast_rocks_01': 5000, 'coast_rocks_02': 5000}
+        RT = {'rock_07': 700, 'boulder_01': 900, 'coast_rocks_01': 5000, 'coast_rocks_02': 5000, 'rock_face_01': 4000, 'rock_face_02': 4000, 'coast_line_01': 8000}
         src_ = {}
         for m, t in RT.items():
             if m not in protos: continue
@@ -247,7 +247,7 @@ if os.environ.get('AREA') == '1':
             m = it['m']
             if m not in src_: continue
             if m.startswith('coast_rocks') and k not in coast_ok: continue
-            if not m.startswith('coast_rocks') and road_dist(it['x'], it['y']) > 160: continue
+            if not m.startswith(('coast_rocks', 'coast_line', 'rock_face')) and road_dist(it['x'], it['y']) > 160: continue
             sv = src_[m][k % len(src_[m])]
             h0 = sv.dimensions.z; sink = 0.18 * h0 * it['s']                       # half-buried, as real stones lie
             place(sv, Matrix.Translation((it['x'], it['y'], it['z'] - sink)) @ Matrix.Rotation(it['r'], 4, 'Z') @ Matrix.Scale(it['s'], 4), 'rock_%d' % k)
@@ -323,7 +323,7 @@ if os.environ.get('AREA') == '1':
             if it['m'] not in protos or k_ in rock_done: continue
             d = road_dist(it['x'], it['y'])
             if it['m'].startswith(('island_tree', 'fir_tree')) and d > 230: continue           # beyond: bare hill under the backdrop's horizon
-            if it['m'].startswith('coast_rocks'): continue                                    # 50 m formations: not something a card can show
+            if it['m'].startswith(('coast_rocks', 'coast_line')): continue                    # 50 m formations: not something a card can show
             by.setdefault(it['m'], []).append(it)
         rng_ = __import__('random').Random(5)
         jobs = []
