@@ -886,6 +886,20 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         switch name { case "GAS": d.gas = held; case "BRAKE": d.brakePedal = held; case "LEFT": d.leftHeld = held; case "RIGHT": d.rightHeld = held; default: break }
     }
 
+    /// The frame with the driver's instruments drawn over it (Documents/hud-shot.jpg): the picture comes from the GPU, the
+    /// instruments are drawn again by the same SwiftUI view at the screen's size, inside the screen's safe edges.
+    @MainActor private func keepHUDShot(over picture: UIImage) {
+        guard let w = view?.window else { return }
+        let size = w.bounds.size, edge = w.safeAreaInsets
+        let overlay = DriveHUDView(model: driveHUD, game: self).padding(EdgeInsets(top: edge.top, leading: edge.left, bottom: edge.bottom, trailing: edge.right)).frame(width: size.width, height: size.height)
+        let renderer = ImageRenderer(content: overlay); renderer.scale = w.screen.scale; renderer.isOpaque = false
+        guard let hud = renderer.uiImage else { return }
+        let format = UIGraphicsImageRendererFormat(); format.scale = w.screen.scale; format.opaque = true
+        let whole = CGRect(origin: .zero, size: size)
+        let out = UIGraphicsImageRenderer(size: size, format: format).image { _ in picture.draw(in: whole); hud.draw(in: whole) }
+        try? out.jpegData(compressionQuality: 0.9)?.write(to: documents.appendingPathComponent("hud-shot.jpg"), options: .atomic)
+    }
+
     /// A screenshot of the frame just drawn, as the phone showed it, into Documents (PNG).
     private func keepShot(_ cb: MTLCommandBuffer, _ t: MTLTexture, name: String) {
         let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: t.pixelFormat, width: t.width, height: t.height, mipmapped: false); d.storageMode = .shared; d.usage = .shaderRead
@@ -901,6 +915,8 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                   let img = CGImage(width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: w * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: info, provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent),
                   let png = UIImage(cgImage: img).pngData() else { return }
             try? png.write(to: url, options: .atomic); NSLog("CELLS DRIVE screenshot %@ %lldx%lld", name, Int64(w), Int64(h))
+            // one of them also with the instruments over it, as the player sees the screen
+            if name == "drive-shot-3.png" { let picture = UIImage(cgImage: img); Task { @MainActor [weak self] in self?.keepHUDShot(over: picture) } }
         }
     }
 
