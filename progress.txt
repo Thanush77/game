@@ -1,12 +1,4 @@
-20:12:24
-AREA rock source rock_07 14844 -> 179 triangles
-AREA pebbles 1392
-AREA rocks 2437.9
-AREA plants as real geometry 14465 trees 1504723 triangles, others 2200371 triangles {'grass_medium_02': 7317, 'fern_02': 252, 'grass_medium_01': 6790, 'shrub_04': 6, 'island_tree_03': 22, 'island_tree_02': 41, 'tree_small_02': 15, 'island_tree_01': 22}
-AREA plants as meshes 2481.0
-AREA cards carry ambient occlusion
-AREA variants p_grass_medium_02 5 meshes -> 3
-AREA variants p_grass_medium_01 17 meshes -> 17
+20:16:25
 AREA variants p_fern_02 4 meshes -> 4
 AREA variants p_shrub_04 1 meshes -> 1
 AREA variants p_shrub_03 4 meshes -> 4
@@ -29,9 +21,17 @@ AREA cards grass_medium_02_v0 60264 x3 size 0.16 0.16
 AREA grass_medium_02_v1 moved back from the road 2708
 AREA cards grass_medium_02_v1 60264 x3 size 0.26 0.18
 AREA grass_medium_02_v2 moved back from the road 2765
+AREA cards grass_medium_02_v2 60264 x3 size 0.68 0.41
+AREA grass_medium_01_v0 moved back from the road 4772
+AREA cards grass_medium_01_v0 18214 x3 size 0.44 0.15
+AREA grass_medium_01_v1 moved back from the road 4793
+AREA cards grass_medium_01_v1 18214 x3 size 0.38 0.17
+AREA grass_medium_01_v2 moved back from the road 4843
+AREA cards grass_medium_01_v2 18214 x3 size 0.36 0.14
+AREA grass_medium_01_v3 moved back from the road 4882
 ---
-Fra:1 Mem:2458.39M (Peak 4382.48M) | Time:00:04.22 | Compositing | Operation 12-12
-Fra:1 Mem:2458.39M (Peak 4382.48M) | Time:00:04.22 | Compositing | Operation 13-12
-Saved: '/home/runner/area/tex/card_grass_medium_02_v2_a1.png'
-Time: 00:04.24 (Saving: 00:00.01)
+Fra:1 Mem:2524.02M (Peak 4442.93M) | Time:00:05.24 | Compositing | Operation 12-12
+Fra:1 Mem:2524.02M (Peak 4442.93M) | Time:00:05.24 | Compositing | Operation 13-12
+Saved: '/home/runner/area/tex/card_grass_medium_01_v3_a1.png'
+Time: 00:05.26 (Saving: 00:00.01)
 
