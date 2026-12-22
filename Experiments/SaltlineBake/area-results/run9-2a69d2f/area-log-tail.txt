@@ -1,0 +1,200 @@
+Fra:1 Mem:3389.88M (Peak 5450.60M) | Time:33:02.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_4_70
+Fra:1 Mem:3390.16M (Peak 5450.60M) | Time:33:02.10 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3390.16M (Peak 5450.60M) | Time:33:02.10 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_4_70
+Fra:1 Mem:3390.24M (Peak 5450.60M) | Time:33:05.27 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_4_71
+Fra:1 Mem:3390.53M (Peak 5450.60M) | Time:33:05.27 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3390.53M (Peak 5450.60M) | Time:33:05.27 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_4_71
+Fra:1 Mem:3390.61M (Peak 5450.60M) | Time:33:08.43 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_4_72
+Fra:1 Mem:3390.90M (Peak 5450.60M) | Time:33:08.43 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3390.90M (Peak 5450.60M) | Time:33:08.43 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_4_72
+Fra:1 Mem:3390.84M (Peak 5450.60M) | Time:33:11.56 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_4_73
+Fra:1 Mem:3390.92M (Peak 5450.60M) | Time:33:11.56 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3390.92M (Peak 5450.60M) | Time:33:11.56 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_4_73
+Fra:1 Mem:3390.98M (Peak 5450.60M) | Time:33:13.17 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_5_50
+Fra:1 Mem:3390.99M (Peak 5450.60M) | Time:33:13.17 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3390.98M (Peak 5450.60M) | Time:33:13.17 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_5_50
+Fra:1 Mem:3391.13M (Peak 5450.60M) | Time:33:14.20 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_5_51
+Fra:1 Mem:3391.15M (Peak 5450.60M) | Time:33:14.21 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3391.14M (Peak 5450.60M) | Time:33:14.21 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_5_51
+Fra:1 Mem:3391.32M (Peak 5450.60M) | Time:33:15.40 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_5_52
+Fra:1 Mem:3391.34M (Peak 5450.60M) | Time:33:15.40 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3391.33M (Peak 5450.60M) | Time:33:15.40 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_5_52
+Fra:1 Mem:3391.46M (Peak 5450.60M) | Time:33:16.59 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_5_53
+Fra:1 Mem:3391.48M (Peak 5450.60M) | Time:33:16.59 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3391.48M (Peak 5450.60M) | Time:33:16.59 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_5_53
+Fra:1 Mem:3391.61M (Peak 5450.60M) | Time:33:17.78 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_5_54
+Fra:1 Mem:3391.63M (Peak 5450.60M) | Time:33:17.78 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3391.62M (Peak 5450.60M) | Time:33:17.78 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_5_54
+Fra:1 Mem:3391.75M (Peak 5450.60M) | Time:33:18.97 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_5_55
+Fra:1 Mem:3391.77M (Peak 5450.60M) | Time:33:18.97 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3391.77M (Peak 5450.60M) | Time:33:18.97 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_5_55
+Fra:1 Mem:3391.90M (Peak 5450.60M) | Time:33:20.15 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_5_56
+Fra:1 Mem:3391.92M (Peak 5450.60M) | Time:33:20.15 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3391.91M (Peak 5450.60M) | Time:33:20.15 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_5_56
+Fra:1 Mem:3392.14M (Peak 5450.60M) | Time:33:21.33 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_5_57
+Fra:1 Mem:3392.16M (Peak 5450.60M) | Time:33:21.33 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3392.16M (Peak 5450.60M) | Time:33:21.33 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_5_57
+Fra:1 Mem:3392.29M (Peak 5450.60M) | Time:33:22.53 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_5_58
+Fra:1 Mem:3392.30M (Peak 5450.60M) | Time:33:22.53 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3392.30M (Peak 5450.60M) | Time:33:22.53 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_5_58
+Fra:1 Mem:3392.43M (Peak 5450.60M) | Time:33:23.72 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_5_59
+Fra:1 Mem:3392.45M (Peak 5450.60M) | Time:33:23.72 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3392.45M (Peak 5450.60M) | Time:33:23.72 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_5_59
+Fra:1 Mem:3392.58M (Peak 5450.60M) | Time:33:24.91 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_5_60
+Fra:1 Mem:3392.60M (Peak 5450.60M) | Time:33:24.91 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3392.59M (Peak 5450.60M) | Time:33:24.91 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_5_60
+Fra:1 Mem:3392.72M (Peak 5450.60M) | Time:33:26.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_5_61
+Fra:1 Mem:3392.74M (Peak 5450.60M) | Time:33:26.10 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3392.74M (Peak 5450.60M) | Time:33:26.10 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_5_61
+Fra:1 Mem:3392.87M (Peak 5450.60M) | Time:33:27.28 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_5_62
+Fra:1 Mem:3392.89M (Peak 5450.60M) | Time:33:27.28 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3392.88M (Peak 5450.60M) | Time:33:27.28 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_5_62
+Fra:1 Mem:3393.01M (Peak 5450.60M) | Time:33:28.47 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_5_63
+Fra:1 Mem:3393.03M (Peak 5450.60M) | Time:33:28.47 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3393.03M (Peak 5450.60M) | Time:33:28.47 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_5_63
+Fra:1 Mem:3393.29M (Peak 5450.60M) | Time:33:29.66 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_5_64
+Fra:1 Mem:3393.30M (Peak 5450.60M) | Time:33:29.66 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3393.30M (Peak 5450.60M) | Time:33:29.66 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_5_64
+Fra:1 Mem:3393.43M (Peak 5450.60M) | Time:33:30.86 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_5_65
+Fra:1 Mem:3393.45M (Peak 5450.60M) | Time:33:30.86 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3393.45M (Peak 5450.60M) | Time:33:30.86 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_5_65
+Fra:1 Mem:3393.58M (Peak 5450.60M) | Time:33:32.05 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_5_66
+Fra:1 Mem:3393.60M (Peak 5450.60M) | Time:33:32.05 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3393.59M (Peak 5450.60M) | Time:33:32.05 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_5_66
+Fra:1 Mem:3393.72M (Peak 5450.60M) | Time:33:33.23 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_5_67
+Fra:1 Mem:3393.74M (Peak 5450.60M) | Time:33:33.23 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3393.74M (Peak 5450.60M) | Time:33:33.23 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_5_67
+Fra:1 Mem:3393.87M (Peak 5450.60M) | Time:33:34.42 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_5_68
+Fra:1 Mem:3393.89M (Peak 5450.60M) | Time:33:34.42 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3393.88M (Peak 5450.60M) | Time:33:34.42 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_5_68
+Fra:1 Mem:3394.01M (Peak 5450.60M) | Time:33:35.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_5_69
+Fra:1 Mem:3394.03M (Peak 5450.60M) | Time:33:35.62 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3394.03M (Peak 5450.60M) | Time:33:35.62 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_5_69
+Fra:1 Mem:3394.16M (Peak 5450.60M) | Time:33:36.81 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_5_70
+Fra:1 Mem:3394.18M (Peak 5450.60M) | Time:33:36.81 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3394.17M (Peak 5450.60M) | Time:33:36.81 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_5_70
+Fra:1 Mem:3394.30M (Peak 5450.60M) | Time:33:38.00 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_5_71
+Fra:1 Mem:3394.32M (Peak 5450.60M) | Time:33:38.00 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3394.32M (Peak 5450.60M) | Time:33:38.00 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_5_71
+Fra:1 Mem:3394.45M (Peak 5450.60M) | Time:33:39.19 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_5_72
+Fra:1 Mem:3394.47M (Peak 5450.60M) | Time:33:39.19 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3394.46M (Peak 5450.60M) | Time:33:39.19 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_5_72
+Fra:1 Mem:3394.58M (Peak 5450.60M) | Time:33:40.36 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_5_73
+Fra:1 Mem:3394.59M (Peak 5450.60M) | Time:33:40.37 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3394.58M (Peak 5450.60M) | Time:33:40.37 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_5_73
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+Info: Baking map saved to internal image, save it externally or pack it
+AREA ground baked 192 2021.4
+Fra:1 Mem:3393.65M (Peak 5450.60M) | Time:33:41.43 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | road_110
+Fra:1 Mem:3393.67M (Peak 5450.60M) | Time:33:41.43 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3393.67M (Peak 5450.60M) | Time:33:41.43 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_110
+Fra:1 Mem:3393.84M (Peak 5450.60M) | Time:33:43.10 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | road_111
+Fra:1 Mem:3393.94M (Peak 5450.60M) | Time:33:43.10 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3393.93M (Peak 5450.60M) | Time:33:43.10 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_111
+Fra:1 Mem:3394.04M (Peak 5450.60M) | Time:33:48.26 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | road_112
+Fra:1 Mem:3394.14M (Peak 5450.60M) | Time:33:48.26 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3394.13M (Peak 5450.60M) | Time:33:48.26 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_112
+Fra:1 Mem:3394.24M (Peak 5450.60M) | Time:33:53.44 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | road_113
+Fra:1 Mem:3394.33M (Peak 5450.60M) | Time:33:53.44 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3394.33M (Peak 5450.60M) | Time:33:53.44 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_113
+Fra:1 Mem:3394.44M (Peak 5450.60M) | Time:33:58.61 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | road_114
+Fra:1 Mem:3394.53M (Peak 5450.60M) | Time:33:58.61 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3394.53M (Peak 5450.60M) | Time:33:58.61 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_114
+Fra:1 Mem:3394.63M (Peak 5450.60M) | Time:34:03.79 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | road_115
+Fra:1 Mem:3394.73M (Peak 5450.60M) | Time:34:03.79 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3394.73M (Peak 5450.60M) | Time:34:03.79 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_115
+Fra:1 Mem:3394.83M (Peak 5450.60M) | Time:34:08.97 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | road_116
+Fra:1 Mem:3394.93M (Peak 5450.60M) | Time:34:08.97 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3394.92M (Peak 5450.60M) | Time:34:08.97 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_116
+Fra:1 Mem:3395.03M (Peak 5450.60M) | Time:34:14.16 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | road_117
+Fra:1 Mem:3395.13M (Peak 5450.60M) | Time:34:14.16 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3395.12M (Peak 5450.60M) | Time:34:14.16 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_117
+Fra:1 Mem:3395.23M (Peak 5450.60M) | Time:34:19.32 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | road_118
+Fra:1 Mem:3395.32M (Peak 5450.60M) | Time:34:19.32 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3395.32M (Peak 5450.60M) | Time:34:19.32 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_118
+Fra:1 Mem:3395.68M (Peak 5450.60M) | Time:34:24.49 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | road_119
+Fra:1 Mem:3395.78M (Peak 5450.60M) | Time:34:24.49 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3395.78M (Peak 5450.60M) | Time:34:24.49 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_119
+Fra:1 Mem:3395.88M (Peak 5450.60M) | Time:34:29.65 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | road_120
+Fra:1 Mem:3395.98M (Peak 5450.60M) | Time:34:29.65 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3395.97M (Peak 5450.60M) | Time:34:29.65 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_120
+Fra:1 Mem:3396.08M (Peak 5450.60M) | Time:34:34.82 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | road_121
+Fra:1 Mem:3396.18M (Peak 5450.60M) | Time:34:34.82 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:3396.17M (Peak 5450.60M) | Time:34:34.82 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_121
