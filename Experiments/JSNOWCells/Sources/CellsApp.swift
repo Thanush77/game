@@ -5559,10 +5559,12 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
             half el3 = dot(ev, half3(0.3h, 0.59h, 0.11h)); env = mix(half3(el3), ev, 0.85h);
         }
         half seen = m.kind == 3 ? (around ? 1.0h : 0.62h + 0.38h * saturate(sunA * 1.2h)) : (m.kind == 4 ? open : 1.0h);
-        c += mirror * fres * env * half3(u.skyMul.rgb) * seen * (m.kind == 5 ? half3(0.5h, 0.52h, 0.55h) : (m.kind == 2 ? half3(0.86h, 0.76h, 0.7h) : half3(1.0h)));
+        // steel shows its own picture in what it mirrors (dirt, bolts, rust and seams are duller than clean zinc)
+        half3 zinc = m.kind == 5 ? saturate(a.rgb / 0.44h) : half3(1.0h);
+        c += mirror * fres * env * half3(u.skyMul.rgb) * seen * (m.kind == 5 ? half3(0.5h, 0.52h, 0.55h) * zinc : (m.kind == 2 ? half3(0.86h, 0.76h, 0.7h) : half3(1.0h)));
         if (m.kind == 5) {                                               // the low sun running along the rail
             half nh = saturate(dot(n, normalize(vd - half3(u.sun.xyz))));
-            c += half3(u.sunIrr.rgb) * sunA * pow(nh, 140.0h) * 0.8h;
+            c += half3(u.sunIrr.rgb) * sunA * pow(nh, 140.0h) * 0.8h * zinc;
         }
         if (m.kind == 2) {                                               // the sun's glitter on the water
             half nh = saturate(dot(n, normalize(vd - half3(u.sun.xyz))));

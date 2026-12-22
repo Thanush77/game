@@ -48,10 +48,11 @@ for (const side of [1, -1]) {
   const start = vi;
   for (let i = a; i <= b; i++) {
     const lx = -road.ty[i] * side, ly = road.tx[i] * side;
-    for (const [o, h] of beam) { obj.push(`v ${(road.x[i] + lx * (5.5 + o)).toFixed(3)} ${(road.y[i] + ly * (5.5 + o)).toFixed(3)} ${(road.z[i] - 0.1 + h).toFixed(3)}`); vi++; }
+    for (let c = 0; c < beam.length; c++) { const [o, h] = beam[c]; obj.push(`v ${(road.x[i] + lx * (5.5 + o)).toFixed(3)} ${(road.y[i] + ly * (5.5 + o)).toFixed(3)} ${(road.z[i] - 0.1 + h).toFixed(3)}`);
+      obj.push(`vt ${((i - a) / 4).toFixed(4)} ${(c / (beam.length - 1)).toFixed(3)}`); vi++; }      /* its picture: one length of beam (4 m, post to post) across u, the beam's height across v */
   }
   const B = beam.length;
-  for (let k = 0; k < b - a; k++) for (let c = 0; c < B - 1; c++) { const p = start + k * B + c + 1, q = p + 1, r = p + B, t = r + 1; obj.push(`f ${p} ${r} ${q}`, `f ${q} ${r} ${t}`); }
+  for (let k = 0; k < b - a; k++) for (let c = 0; c < B - 1; c++) { const p = start + k * B + c + 1, q = p + 1, r = p + B, t = r + 1; obj.push(`f ${p}/${p} ${r}/${r} ${q}/${q}`, `f ${q}/${q} ${r}/${r} ${t}/${t}`); }
 }
 fs.writeFileSync(path.join(out, 'rail.obj'), obj.join('\n'));
 const posts = [];

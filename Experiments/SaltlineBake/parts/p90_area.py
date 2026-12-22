@@ -158,8 +158,38 @@ if os.environ.get('AREA') == '1':
     except Exception:
         import traceback; traceback.print_exc(); set_render(scn.objects, True)
 
-    # metal: rails and posts get a plain galvanised colour
+    # the rail's own picture, one 4 m length of beam: zinc with its crystal pattern, the lap joint and its eight bolts at each
+    # post, rain streaks down from the top edge, rust weeping from the bolts
+    rail_mat = None
+    try:
+        RW, RH = 1024, 128; rs = np.random.RandomState(5); px = np.ones((RH, RW, 4), np.float32)
+        yy, xx = np.mgrid[0:RH, 0:RW]; u_ = xx / RW; v_ = 1.0 - (yy + 0.5) / RH
+        sp1 = rs.rand(RH // 4 + 1, RW // 4 + 1).astype(np.float32).repeat(4, 0).repeat(4, 1)[:RH, :RW]; sp2 = rs.rand(RH, RW).astype(np.float32)
+        base = 0.43 * (0.9 + 0.14 * sp1 + 0.06 * sp2)
+        col = np.stack([base * 0.98, base * 1.02, base * 1.05], -1)
+        streak = rs.rand(RW).astype(np.float32); streak = np.convolve(streak, np.ones(5) / 5, 'same') ** 3            # a few columns run dark from the top
+        col *= (1.0 - 0.45 * streak[None, :, None] * np.clip(v_ * 1.3, 0, 1)[..., None])
+        col *= (1.0 - 0.3 * np.clip(1.0 - v_ * 5.0, 0, 1))[..., None]                                                 # road dirt thrown up along the bottom edge
+        lap = (u_ < 0.045) | (u_ > 0.985); col[lap] *= 0.9                                                             # the next beam lies over this one's end
+        seam = (np.abs(u_ - 0.045) < 0.0025) | (u_ < 0.002) | (u_ > 0.998); col[seam] *= 0.35
+        bolts = [(bu, bv) for bu in (0.012, 0.034, 0.5) for bv in ((0.2, 0.4, 0.6, 0.8) if bu < 0.1 else (0.5,))]      # at the lap, and one at the post between
+        for bu, bv in bolts:                                                                                           # rust running down from each bolt
+            weep = (np.abs((u_ - bu) * RW) < 2.0) & (v_ < bv) & (v_ > bv - 0.17)
+            col[weep] = col[weep] * 0.6 + np.array([0.2, 0.09, 0.03], np.float32) * 0.4
+        for bu, bv in bolts:
+            d_ = np.hypot((u_ - bu) * RW, (v_ - bv) * RH * (0.32 / 4.0 * RW / RH)); col[(d_ >= 3.2) & (d_ < 4.6)] *= 0.6; col[d_ < 3.2] = (0.2, 0.2, 0.21)
+        px[..., :3] = np.clip(col, 0, 1)
+        im = bpy.data.images.new('steel_rail', RW, RH, alpha=True); im.pixels[:] = px[::-1].ravel()
+        rp_ = os.path.join(AO, 'tex', 'steel_rail.png'); im.filepath_raw = rp_; im.file_format = 'PNG'; im.save()
+        rail_mat = bpy.data.materials.new('steel_rail'); rail_mat.use_nodes = True
+        rt_ = rail_mat.node_tree.nodes.new('ShaderNodeTexImage'); rt_.image = bpy.data.images.load(rp_)
+        rail_mat.node_tree.links.new(rt_.outputs['Color'], rail_mat.node_tree.nodes['Principled BSDF'].inputs['Base Color'])
+        if not rail.data.uv_layers: rail_mat = None
+    except Exception:
+        import traceback; traceback.print_exc(); rail_mat = None
+    # metal: the posts get a plain galvanised colour (the rail too, should its picture have failed)
     for o in scn.objects:
+        if o == rail and rail_mat is not None: o.data.materials.clear(); o.data.materials.append(rail_mat); continue
         if o.type == 'MESH' and (o == rail or o.name.startswith('post')):
             m = bpy.data.materials.new('steel'); m.use_nodes = True; m.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.42, 0.44, 0.45, 1)
             o.data.materials.clear(); o.data.materials.append(m)
