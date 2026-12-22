@@ -601,11 +601,172 @@ final class TelegramLink: ObservableObject {
         for n in needed {
             fetch(name: game + ".stream/" + n) { url in
                 var problem: String?
-                if let url { let dest = folder.appendingPathComponent(n); try? FileManager.default.removeItem(at: dest); do { try FileManager.default.copyItem(at: url, to: dest) } catch { problem = "\(error)" } }
+                if let url { let dest = folder.appendingPathComponent(n); try? FileManager.default.createDirectory(at: dest.deletingLastPathComponent(), withIntermediateDirectories: true)
+                    try? FileManager.default.removeItem(at: dest); do { try FileManager.default.copyItem(at: url, to: dest) } catch { problem = "\(error)" } }
                 else { problem = "\(n) is not in Telegram yet" }
                 DispatchQueue.main.async { if let problem { failed = problem }; left -= 1
                     if left == 0 { NSLog("CELLS TELEGRAM loading screen files=%lld seconds=%.1f", Int64(needed.count), CACurrentMediaTime() - t0); completion(failed) } }
             }
+        }
+    }
+}
+
+/// SALTLINE's level in Telegram: a few large pack files (the level's regions joined end to end, about 40 MB each) beside its
+/// small files, instead of one message for each of 500 regions. packs.json says where each region lies in which pack.
+enum LevelPacks {
+    struct Entry { let pack: String; let offset: Int; let bytes: Int; let sha256: String }
+    static func hex(_ d: Data) -> String { SHA256.hash(data: d).map { String(format: "%02x", $0) }.joined() }
+
+    /// packs.json: the packs in order, and where each region lies.
+    static func index(_ url: URL) -> (packs: [String], regions: [String: Entry])? {
+        guard let d = try? Data(contentsOf: url), let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any], let list = j["packs"] as? [[String: Any]] else { return nil }
+        var packs: [String] = []; var regions: [String: Entry] = [:]
+        for p in list {
+            guard let name = p["name"] as? String, let rs = p["regions"] as? [[String: Any]] else { return nil }
+            packs.append(name)
+            for r in rs {
+                guard let n = r["name"] as? String, let o = (r["offset"] as? NSNumber)?.intValue, let b = (r["bytes"] as? NSNumber)?.intValue, let h = r["sha256"] as? String else { return nil }
+                regions[n] = Entry(pack: name, offset: o, bytes: b, sha256: h)
+            }
+        }
+        return (packs, regions)
+    }
+
+    /// A new level, once: every file of the level at `root` (the bake's output on the web) comes to the phone, each region
+    /// checked by size and sha256 against the level's manifest; the regions are joined into packs in `folder`, which then
+    /// holds exactly what goes to Telegram. Calls back off the main thread with nil, or with what went wrong.
+    static func intake(root: URL, folder: URL, progress: @escaping (String) -> Void, completion: @escaping (String?) -> Void) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            let fm = FileManager.default, tmp = fm.temporaryDirectory.appendingPathComponent("saltline-intake", isDirectory: true)
+            try? fm.removeItem(at: folder); try? fm.removeItem(at: tmp)
+            do {
+                try fm.createDirectory(at: folder.appendingPathComponent("car"), withIntermediateDirectories: true)
+                try fm.createDirectory(at: folder.appendingPathComponent("packs"), withIntermediateDirectories: true)
+                try fm.createDirectory(at: tmp, withIntermediateDirectories: true)
+            } catch { completion("no room for the level: \(error.localizedDescription)"); return }
+            func get(_ rel: String, to dest: URL) -> Bool {
+                let sem = DispatchSemaphore(value: 0); var ok = false
+                URLSession.shared.downloadTask(with: root.appendingPathComponent(rel)) { t, resp, _ in
+                    if let t, (resp as? HTTPURLResponse)?.statusCode == 200 { try? fm.removeItem(at: dest); ok = (try? fm.moveItem(at: t, to: dest)) != nil }
+                    sem.signal()
+                }.resume()
+                sem.wait(); return ok
+            }
+            let small: [(String, Bool)] = [("manifest.json", true), ("base.jsnw", true), ("prefetch-order.json", true), ("openworld-poses.json", true), ("sky.jpg", true), ("sky.json", true),
+                                           ("car/car.json", true), ("car/car.bin", true), ("openworld-extras.json", false), ("openworld.rules", false)]
+            for (rel, must) in small {
+                progress("Fetching the new level: \(rel)")
+                if !get(rel, to: folder.appendingPathComponent(rel)), must { completion("\(rel) did not arrive"); return }
+            }
+            // the car's pictures, named in car.json
+            if let text = try? String(contentsOf: folder.appendingPathComponent("car/car.json"), encoding: .utf8), let rx = try? NSRegularExpression(pattern: "\"([A-Za-z0-9_.-]+\\.(?:jpg|png))\"") {
+                var seen: Set<String> = []
+                for m in rx.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+                    if let r = Range(m.range(at: 1), in: text) { let n = String(text[r]); if seen.insert(n).inserted { _ = get("car/" + n, to: folder.appendingPathComponent("car/" + n)) } }
+                }
+            }
+            guard let md = try? Data(contentsOf: folder.appendingPathComponent("manifest.json")), let mj = try? JSONSerialization.jsonObject(with: md) as? [String: Any],
+                  let regs = mj["regions"] as? [String: [String: Any]], !regs.isEmpty,
+                  let od = try? Data(contentsOf: folder.appendingPathComponent("prefetch-order.json")), let oj = try? JSONSerialization.jsonObject(with: od) as? [String: Any],
+                  let order = oj["order"] as? [[String: Any]] else { completion("the level's manifest cannot be read"); return }
+            // in the order the route first needs them, then any that order leaves out
+            var names: [String] = order.compactMap { $0["name"] as? String }.filter { regs[$0] != nil }
+            let listed = Set(names); names += regs.keys.filter { !listed.contains($0) }.sorted()
+            func size(_ n: String) -> Int { (regs[n]?["bytes"] as? NSNumber)?.intValue ?? -1 }
+            let total = names.reduce(0) { $0 + max(0, size($1)) }
+            let lock = NSLock(); var done = 0, doneBytes = 0; var bad: String?
+            let gate = DispatchSemaphore(value: 8), group = DispatchGroup()
+            for n in names {
+                gate.wait()
+                lock.lock(); let stop = bad != nil; lock.unlock()
+                if stop { gate.signal(); break }
+                group.enter()
+                DispatchQueue.global(qos: .userInitiated).async {
+                    let want = size(n), sha = regs[n]?["sha256"] as? String ?? "", dest = tmp.appendingPathComponent(n + ".jsnr")
+                    var good = false, tries = 0
+                    while !good, tries < 3 {
+                        tries += 1
+                        if get("regions/" + n + ".jsnr", to: dest), let d = try? Data(contentsOf: dest, options: .alwaysMapped) { good = d.count == want && hex(d) == sha }
+                    }
+                    lock.lock(); if good { done += 1; doneBytes += want } else if bad == nil { bad = n }; let a = done, b = doneBytes; lock.unlock()
+                    if a % 10 == 0 { progress(String(format: "Fetching the new level: %d of %d files, %.0f of %.0f MB", a, names.count, Double(b) / 1_048_576, Double(total) / 1_048_576)) }
+                    gate.signal(); group.leave()
+                }
+            }
+            group.wait()
+            if let bad { completion("region \(bad) did not arrive intact"); return }
+            progress("Packing the level for Telegram…")
+            var packs: [[String: Any]] = []; var current = Data(); var entries: [[String: Any]] = []; let limit = 40 * 1_048_576
+            func flush() -> Bool {
+                if entries.isEmpty { return true }
+                let name = String(format: "pack%03d.bin", packs.count)
+                do { try current.write(to: folder.appendingPathComponent("packs/" + name)) } catch { return false }
+                packs.append(["name": name, "bytes": current.count, "regions": entries]); current = Data(); entries = []; return true
+            }
+            for n in names {
+                guard let d = try? Data(contentsOf: tmp.appendingPathComponent(n + ".jsnr")) else { completion("region \(n) was lost while packing"); return }
+                if current.count > 0, current.count + d.count > limit, !flush() { completion("no room to pack the level"); return }
+                entries.append(["name": n, "offset": current.count, "bytes": d.count, "sha256": regs[n]?["sha256"] as? String ?? ""]); current.append(d)
+            }
+            if !flush() { completion("no room to pack the level"); return }
+            guard let pj = try? JSONSerialization.data(withJSONObject: ["packs": packs], options: [.sortedKeys]), (try? pj.write(to: folder.appendingPathComponent("packs.json"))) != nil else { completion("packs.json could not be written"); return }
+            try? fm.removeItem(at: tmp)
+            NSLog("CELLS TELEGRAM intake regions=%lld MB=%.1f packs=%lld", Int64(names.count), Double(total) / 1_048_576, Int64(packs.count))
+            completion(nil)
+        }
+    }
+
+    /// The level's regions out of Telegram into the play cache: each pack whose regions are not all in the cache is downloaded,
+    /// cut into its regions (each checked by size and sha256) and deleted again. Calls back on the main thread.
+    static func unpack(tg: TelegramLink, game: String, index url: URL, cache: URL, note: @escaping (String) -> Void,
+                       completion: @escaping (_ failed: Int, _ megabytes: Double, _ seconds: Double) -> Void) {
+        guard let ix = index(url) else { completion(-1, 0, 0); return }
+        try? FileManager.default.createDirectory(at: cache, withIntermediateDirectories: true)
+        let t0 = CACurrentMediaTime()
+        DispatchQueue.global(qos: .userInitiated).async {
+            let fm = FileManager.default, lock = NSLock(); var failed = 0, bytes = 0, packsDone = 0
+            let byPack = Dictionary(grouping: ix.regions, by: { $0.value.pack })
+            let gate = DispatchSemaphore(value: 4), group = DispatchGroup()
+            for pack in ix.packs {
+                let missing = (byPack[pack] ?? []).filter { r in ((try? fm.attributesOfItem(atPath: cache.appendingPathComponent(r.key + ".jsnr").path))?[.size] as? Int) != r.value.bytes }
+                if missing.isEmpty { lock.lock(); packsDone += 1; lock.unlock(); continue }
+                gate.wait(); group.enter()
+                let tmp = fm.temporaryDirectory.appendingPathComponent("saltline-" + UUID().uuidString + "-" + pack)
+                tg.fetchInto(name: game + ".stream/packs/" + pack, dest: tmp) { ok in
+                    var lost = 0, got = 0
+                    if ok, let d = try? Data(contentsOf: tmp, options: .alwaysMapped) {
+                        for r in missing {
+                            let e = r.value
+                            if e.offset >= 0, e.offset + e.bytes <= d.count {
+                                let part = d.subdata(in: e.offset..<(e.offset + e.bytes))
+                                if hex(part) == e.sha256, (try? part.write(to: cache.appendingPathComponent(r.key + ".jsnr"))) != nil { got += e.bytes } else { lost += 1 }
+                            } else { lost += 1 }
+                        }
+                    } else { lost = missing.count }
+                    try? fm.removeItem(at: tmp)
+                    lock.lock(); failed += lost; bytes += got; packsDone += 1; let k = packsDone, b = bytes; lock.unlock()
+                    let s = CACurrentMediaTime() - t0
+                    DispatchQueue.main.async { note(String(format: "Loading the level from Telegram: pack %d of %d, %.0f MB (%.1f MB/s)", k, ix.packs.count, Double(b) / 1_048_576, Double(b) / 1_048_576 / max(s, 0.001))) }
+                    gate.signal(); group.leave()
+                }
+            }
+            group.wait()
+            let s = CACurrentMediaTime() - t0
+            NSLog("CELLS TELEGRAM packs MB=%.1f failed=%lld seconds=%.1f", Double(bytes) / 1_048_576, Int64(failed), s)
+            DispatchQueue.main.async { completion(failed, Double(bytes) / 1_048_576, s) }
+        }
+    }
+
+    /// One region for the play cache while playing (it was pushed out of the cache, or its pack failed on the loading screen).
+    static func one(tg: TelegramLink, game: String, name: String, entry e: Entry, dest: URL, done: @escaping (Bool) -> Void) {
+        let tmp = FileManager.default.temporaryDirectory.appendingPathComponent("saltline-" + UUID().uuidString + "-" + e.pack)
+        tg.fetchInto(name: game + ".stream/packs/" + e.pack, dest: tmp) { ok in
+            var good = false
+            if ok, let d = try? Data(contentsOf: tmp, options: .alwaysMapped), e.offset >= 0, e.offset + e.bytes <= d.count {
+                let part = d.subdata(in: e.offset..<(e.offset + e.bytes))
+                try? FileManager.default.removeItem(at: dest); good = hex(part) == e.sha256 && (try? part.write(to: dest)) != nil
+            }
+            try? FileManager.default.removeItem(at: tmp); done(good)
         }
     }
 }
@@ -615,6 +776,8 @@ struct HallowHome: View {
     @ObservedObject var tg = TelegramLink.shared
     @State private var phone = ""; @State private var code = ""; @State private var password = ""
     @State private var playing = false; @State private var note = ""; @State private var importing = false
+    @State private var lookedInSaved = false
+    private let statusTick = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
     var body: some View {
         if playing { RootView(onExit: { playing = false }) }
         else {
@@ -653,7 +816,8 @@ struct HallowHome: View {
                 }
             }
             .sheet(isPresented: $importing) { ImportView() }
-            .onAppear { tg.start(); if auto, tg.step == .ready { upload() } }
+            .onAppear { if driving { try? FileManager.default.removeItem(at: documentsFolder.appendingPathComponent("drive-status.json")) }; tg.start(); if auto, tg.step == .ready { upload() } }
+            .onReceive(statusTick) { _ in if driving { writeStatus() } }
             .onChange(of: tg.step) { step in if auto, step == .ready { upload() } }
             .onChange(of: tg.uploadFinished) { done in if auto, done { play() } }
         }
@@ -670,7 +834,53 @@ struct HallowHome: View {
     /// A game from scene_bake.py, which always writes prefetch-order.json.
     private var named: Bool { LaunchArgs.all.contains("-game") }
 
+    /// SALTLINE (-drive): the level is kept in Telegram and nowhere else.
+    private var driving: Bool { LaunchArgs.all.contains("-drive") }
+    private var documentsFolder: URL { FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0] }
+    private var intakeFolder: URL { documentsFolder.appendingPathComponent("telegram-intake/" + game + ".stream") }
+    /// Where things stand, for whoever started the app from the Mac (Documents/tg-status.json, every 2 s until play starts).
+    private func writeStatus() {
+        let prefix = game + ".stream/"
+        let st: [String: Any] = ["step": "\(tg.step)", "status": tg.status, "note": note, "upload": tg.uploadNote, "preload": tg.preloadNote, "uploading": tg.uploading,
+                                 "filesInTelegram": tg.index.keys.filter { $0.hasPrefix(prefix) }.count, "game": game, "playing": playing]
+        if let d = try? JSONSerialization.data(withJSONObject: st, options: [.prettyPrinted, .sortedKeys]) { try? d.write(to: documentsFolder.appendingPathComponent("tg-status.json")) }
+    }
+    /// If Saved Messages does not hold all of this level yet, it is brought once from the bake's output (-intake URL), checked,
+    /// packed and uploaded; play() then deletes the phone's own copy. Otherwise nothing is fetched from anywhere but Telegram.
+    private func saltlineStore() {
+        let prefix = game + ".stream/", a = LaunchArgs.all, folder = intakeFolder
+        let inTelegram = Set(tg.index.keys.filter { $0.hasPrefix(prefix) }.map { String($0.dropFirst(prefix.count)) })
+        if inTelegram.isEmpty, !lookedInSaved { lookedInSaved = true; note = "Looking for this level in Saved Messages…"; tg.rebuildIndex { _ in DispatchQueue.main.async { saltlineStore() } }; return }
+        func send() { note = "Putting the level into Telegram…"; tg.upload(folder: folder, prefix: prefix) }
+        func bring() {
+            if FileManager.default.fileExists(atPath: folder.appendingPathComponent("packs.json").path) { send(); return }     // packed on an earlier run; its upload was cut short
+            guard let i = a.firstIndex(of: "-intake"), i + 1 < a.count, let root = URL(string: a[i + 1]) else { note = "This level is not in Telegram yet, and no -intake address was given"; return }
+            note = "Fetching the new level…"
+            LevelPacks.intake(root: root, folder: folder, progress: { s in DispatchQueue.main.async { note = s } }) { problem in
+                DispatchQueue.main.async {
+                    if let problem { note = "The level could not be fetched: \(problem)"; NSLog("CELLS TELEGRAM intake failed %@", problem); return }
+                    send()
+                }
+            }
+        }
+        // all there already? The list of packs is read from Telegram's own packs.json
+        if inTelegram.contains("packs.json"), inTelegram.contains("base.jsnw"), inTelegram.contains("manifest.json") {
+            tg.fetch(name: prefix + "packs.json") { url in
+                let packs = url.flatMap { LevelPacks.index($0) }?.packs ?? []
+                DispatchQueue.main.async {
+                    if !packs.isEmpty, packs.allSatisfy({ inTelegram.contains("packs/" + $0) }) {
+                        note = "This level is in Telegram (\(inTelegram.count) files)"; NSLog("CELLS TELEGRAM level already stored files=%lld", Int64(inTelegram.count))
+                        if tg.uploadFinished { play() } else { tg.uploadFinished = true }
+                    } else { bring() }
+                }
+            }
+            return
+        }
+        bring()
+    }
+
     private func upload() {
+        if driving { saltlineStore(); return }
         if LaunchArgs.all.contains("-reupload") { tg.forgetUploads(prefix: game + ".stream/") }      // a new bake of the same game: send it again
         // a game baked by scene_bake.py ships in Data/games/NAME.stream (the project copies that whole folder); the test worlds in Data/
         if let data = Bundle.main.url(forResource: "Data", withExtension: nil) {
@@ -686,8 +896,22 @@ struct HallowHome: View {
         // route needs first (prefetch-order.json), up to -preload-mb (default 985); the rest stream while playing.
         let preload = game == "brutal" || named
         var extra: [String] = []
-        if ow { extra = ["actors.pga", "skins.pgs", "openworld.rules", "openworld-extras.json", "openworld-poses.json"] }
-        if preload { extra.append("prefetch-order.json") }
+        if driving {
+            let prefix = game + ".stream/", fm = FileManager.default
+            // just uploaded: every file must be in Telegram before the phone's own copy goes
+            if let e = fm.enumerator(at: intakeFolder, includingPropertiesForKeys: [.isRegularFileKey]) {
+                var missing: [String] = []
+                for case let u as URL in e where (try? u.resourceValues(forKeys: [.isRegularFileKey]).isRegularFile) == true {
+                    let n = u.standardizedFileURL.path.replacingOccurrences(of: intakeFolder.standardizedFileURL.path + "/", with: ""); if tg.index[prefix + n] == nil { missing.append(n) }
+                }
+                if !missing.isEmpty { note = "\(missing.count) files did not reach Telegram (\(missing[0])…); open the game again to send them"; NSLog("CELLS TELEGRAM upload incomplete missing=%lld", Int64(missing.count)); return }
+                try? fm.removeItem(at: intakeFolder)
+            }
+            extra = tg.index.keys.filter { $0.hasPrefix(prefix) && !$0.contains("/packs/") && !$0.contains("/regions/") }.map { String($0.dropFirst(prefix.count)) }.filter { $0 != "base.jsnw" && $0 != "manifest.json" }
+        } else {
+            if ow { extra = ["actors.pga", "skins.pgs", "openworld.rules", "openworld-extras.json", "openworld-poses.json"] }
+            if preload { extra.append("prefetch-order.json") }
+        }
         let also = extra
         tg.forgetLocalCopies(prefix: game + ".stream/") {
             tg.preparePlay(game: game, also: also) { failed in
@@ -701,7 +925,15 @@ struct HallowHome: View {
                     var minutes = "5"
                     if let i = given.firstIndex(of: "-minutes"), i + 1 < given.count { minutes = given[i + 1] }
                     let me: String = CommandLine.arguments.first ?? "app"
-                    if ow {
+                    if driving {
+                        var a: [String] = [me, "-drive", "-pack", game + "-streamed", "-only", "-telegram", "-cache-mb", String(Int(cacheMB))]
+                        for flag in ["-autodrive", "-no-mirror-cube", "-metalfx", "-no-post", "-split", "-loud"] where given.contains(flag) { a.append(flag) }
+                        for flag in ["-crawl", "-start", "-start-m", "-copies", "-stone-reach", "-plant-reach", "-reach", "-msaa", "-screen-scale", "-render-scale"] {
+                            if let i = given.lastIndex(of: flag), i + 1 < given.count { a += [flag, given[i + 1]] }
+                        }
+                        LaunchArgs.all = a
+                    }
+                    else if ow {
                         var a: [String] = [me, "-pack", game + "-streamed", "-only"]
                         a.append(given.contains("-interactive-ow") ? "-interactive-ow" : "-bench")
                         if given.contains("-game") { a += ["-game", game] }
@@ -720,6 +952,17 @@ struct HallowHome: View {
                     playing = true
                 }
                 guard preload else { start(); return }
+                if driving {       // the whole level out of its packs into the play cache (what is there already stays), then drive
+                    let cache = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("streamed/" + game)
+                    if given.contains("-cold") { try? FileManager.default.removeItem(at: cache) }
+                    note = "Loading the level from Telegram…"
+                    LevelPacks.unpack(tg: tg, game: game, index: tg.playFolder.appendingPathComponent(game + ".stream/packs.json"), cache: cache, note: { s in tg.preloadNote = s }) { failed, mb, s in
+                        if failed != 0 { note = failed < 0 ? "The level's pack list is missing in Telegram" : "\(failed) parts of the level did not arrive; they are fetched while driving"
+                            NSLog("CELLS TELEGRAM packs incomplete failed=%lld", Int64(failed)); if failed < 0 { return } }
+                        start()
+                    }
+                    return
+                }
                 let folder = tg.playFolder.appendingPathComponent(game + ".stream")
                 guard let d = try? Data(contentsOf: folder.appendingPathComponent("prefetch-order.json")), let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
                       let list = j["order"] as? [[String: Any]] else { note = "Cannot play yet: prefetch-order.json is damaged"; NSLog("CELLS TELEGRAM play failed prefetch order"); return }

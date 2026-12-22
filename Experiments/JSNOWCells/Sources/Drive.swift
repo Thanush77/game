@@ -660,6 +660,8 @@ final class DriveMode {
     var steerIn: Float = 0, gas = false, brakePedal = false, leftHeld = false, rightHeld = false
     /// The level around the start is still arriving: the car waits (the self-driving test and its clock too).
     var waiting = false
+    /// The car was put back at the start (the self-driving test's next lap): it waits there until that part of the level is drawn again.
+    var needsGround = false
     private var arrow: Float = 0                                  // the arrows' steering, eased in like a wheel turned by hand
     /// Self-driving test: what each part of the picture costs the GPU (a different part left out every 8 s; probeSummary holds the means).
     weak var probing: SurfaceWorld?
@@ -740,7 +742,7 @@ final class DriveMode {
             steer = max(-1, min(1, d * 2.2)); let target: Float = DriveMode.crawlKmh / 3.6
             if DriveMode.crawlKmh < 0.5 { th = 0; br = 1; steer = 0 } else {
             th = car.u < target ? min(1, (target - car.u) * 0.4) : 0; br = car.u > target + 3 ? 0.3 : 0 }
-            if routeIndex >= route.points.count - 20 { let shots = shotCount; reset(at: 8); shotCount = shots; lapStart = CACurrentMediaTime() - 60 }
+            if routeIndex >= route.points.count - 20 { let shots = shotCount; reset(at: startPoint()); shotCount = shots; lapStart = CACurrentMediaTime() - 60; needsGround = true }
         }
         if waiting { th = 0; br = 1 }
         if !started, abs(car.u) < 0.01 { started = th > 0 || auto }

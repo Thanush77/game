@@ -31,7 +31,13 @@ if [[ -f $SHAFILE ]]; then
     touch $STREAM/.complete
   fi
   ARGS=(-drive -pack $LEVEL-streamed -only -link 400 -cache-mb 9000 -http $RAW); WAIT=150      # full screen resolution; the self-driving test drives the kilometre
+  # Storage is Telegram only (unless Reports/local/saltline-lane/NO_TELEGRAM exists): the app takes a new level off the bake's
+  # output once (-intake), packs it, puts it into Saved Messages with its own signed-in session, deletes its own copy, and from
+  # then on loads the level from Telegram alone. Nothing of the level is copied from the Mac.
+  if [[ ! -f $ROOT/Reports/local/saltline-lane/NO_TELEGRAM ]]; then TG=1; ARGS=(-hallow2 -autoplay -ow -game $LEVEL -drive -intake $RAW -preload-mb 9000); WAIT=75; fi
 fi
+# extra launch options for every run (one line in Reports/local/saltline-lane/EXTRA_ARGS)
+[[ -f $ROOT/Reports/local/saltline-lane/EXTRA_ARGS ]] && ARGS+=(${=$(head -1 $ROOT/Reports/local/saltline-lane/EXTRA_ARGS)})
 echo "output: $OUT (level $LEVEL)"
 if [[ $MODE != compile ]]; then
   # wait up to 30 minutes for the phone (asleep, charging, off the Wi-Fi for a moment)
@@ -71,7 +77,7 @@ codesign -f -s $IDENTITY --entitlements $OUT/entitlements.plist --generate-entit
 codesign --verify --deep --strict $APP
 echo "installing"
 xcrun devicectl device install app --device $DEVICE $APP > $OUT/install.log 2>&1 || { echo "INSTALL FAILED"; tail -20 $OUT/install.log; exit 3 }
-if [[ $NOLEVEL == 0 ]]; then
+if [[ $NOLEVEL == 0 && -z $TG ]]; then
   SUM=$(cat $STREAM/manifest.json $STREAM/car/car.json | shasum | cut -c1-12); LAST=$ROOT/Reports/local/saltline-phone/level-on-phone-$LEVEL.txt
   if [[ $(cat $LAST 2>/dev/null) != $SUM || -n $FORCE_LEVEL ]]; then
     echo "copying the level onto the phone ($(du -sh $STREAM | cut -f1))"
@@ -81,6 +87,18 @@ fi
 if [[ $MODE == build ]]; then echo "INSTALLED OK"; cat $OUT/profile-expires.txt 2>/dev/null; exit 0; fi
 echo "driving by itself for $WAIT s"
 xcrun devicectl device process launch --device $DEVICE --terminate-existing $BUNDLE -- $ARGS -autodrive > $OUT/launch-auto.log 2>&1
+if [[ -n $TG ]]; then
+  # until the car drives: the level may first have to be fetched, packed and uploaded (a new level, once), then loaded from Telegram
+  echo "the level comes from Telegram"; LASTNOTE=""
+  for i in {1..200}; do
+    sleep 15; rm -f $OUT/tg-status.json $OUT/drive-status.json
+    xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/drive-status.json --destination $OUT/drive-status.json > /dev/null 2>&1
+    [[ -s $OUT/drive-status.json ]] && { echo "driving, $((i * 15)) s after the launch"; break }
+    xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/tg-status.json --destination $OUT/tg-status.json > /dev/null 2>&1
+    NOTE=$(python3 -c "import json,sys;j=json.load(open(sys.argv[1]));print(j.get('step'),'|',j.get('note'),'|',j.get('upload'),'|',j.get('preload'),'| files in Telegram',j.get('filesInTelegram'))" $OUT/tg-status.json 2>/dev/null)
+    [[ -n "$NOTE" && "$NOTE" != "$LASTNOTE" ]] && { echo "  telegram: $NOTE"; LASTNOTE="$NOTE" }
+  done
+fi
 sleep $WAIT
 xcrun devicectl device info processes --device $DEVICE 2>&1 | grep -i -E "JSNOW|xctrunner" > $OUT/processes.txt || echo "the app is not running (crashed or closed)" >> $OUT/processes.txt
 xcrun devicectl device info files --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --subdirectory Documents > $OUT/documents.txt 2>&1 || true

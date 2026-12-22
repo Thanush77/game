@@ -633,7 +633,11 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         let link = number("-link", 8) * 1_048_576; store.budget = Int(number("-cache-mb", 1024) * 1_048_576)
         if args.contains("-ow") { store.parallel = args.contains("brutal-streamed") || args.contains("-game") ? 6 : 3 }
         if fromTelegram {
+            // SALTLINE keeps its regions in a few packs (LevelPacks); other games one Telegram file a region
+            let packed = LevelPacks.index(source.appendingPathComponent("packs.json"))
+            if packed != nil { store.parallel = 4 }
             store.fetch = { name, file, done in
+                if let e = packed?.regions[name] { LevelPacks.one(tg: TelegramLink.shared, game: base, name: name, entry: e, dest: file) { ok in done(ok) }; return }
                 // straight into the cache, and TDLib's own copy deleted: the game takes the phone's storage once
                 TelegramLink.shared.fetchInto(name: base + ".stream/regions/" + name + ".jsnr", dest: file) { ok in done(ok) }
             }
@@ -845,7 +849,9 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         let base = packName.hasSuffix("-streamed") ? String(packName.dropLast(9)) : packName
         guard let data = shipped else { fail("SALTLINE: no Data folder"); return }
         let placed = documents.appendingPathComponent("games/" + base + ".stream"), own = data.appendingPathComponent("games/" + base + ".stream")
-        let folder = FileManager.default.fileExists(atPath: placed.appendingPathComponent("base.jsnw").path) ? placed : FileManager.default.fileExists(atPath: own.path) ? own : data.appendingPathComponent(base + ".stream")
+        let local = FileManager.default.fileExists(atPath: placed.appendingPathComponent("base.jsnw").path) ? placed : FileManager.default.fileExists(atPath: own.path) ? own : data.appendingPathComponent(base + ".stream")
+        // -telegram: the route, the backdrop and the car came down from Telegram with the level (TelegramLink.preparePlay)
+        let folder = LaunchArgs.all.contains("-telegram") ? TelegramLink.shared.playFolder.appendingPathComponent(base + ".stream") : local
         do {
             let d = try DriveMode(folder: folder, device: device, auto: LaunchArgs.all.contains("-autodrive"))
             drive = d; driving = true; ViewCamera.farPlane = 400_000; renderer.lookahead = 4
@@ -1125,7 +1131,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         }
         if let d = drive {
             d.steerIn = -move.x; frameThings = []; d.probing = renderer.surface
-            if driveWaitingSince == 0 { driveWaitingSince = now }
+            if driveWaitingSince == 0 || d.needsGround { driveWaitingSince = now; d.needsGround = false; d.waiting = true }
             if d.waiting || driveWaitingSince == now {        // until the level round the car is on the GPU (or 90 s), the car waits
                 let ok = frame % 10 == 0 ? (renderer.surface?.ready(around: d.groundPoint, radius: 100 * 39.37) ?? true) : false
                 d.waiting = !(ok || now - driveWaitingSince > 90)
