@@ -5497,7 +5497,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         n = half3(normalize(float3(-g.x, -g.y, 1.0)));
     }
     half3 ind = light.sample(lin, in.luv).rgb;                         // indirect light: sky and every bounce
-    if (m.kind == 1) ind = max(ind * 1.35h, half3(u.skyColour.rgb) * 0.42h);    // a leaf in deep shade still sees a patch of sky (and the evening sky is most of the light there is)
+    if (m.kind == 1) ind = max(ind * 1.35h, half3(u.skyColour.rgb) * 0.2h);    // a leaf in deep shade still sees a patch of sky (and the evening sky is most of the light there is)
     if (u.weather.w > 0.5) return half4(a.rgb * ind, 1.0h);            // -gpu-probe "plainShade": two texture reads, no lighting maths
     half4 S = sunTex.sample(lin, in.luv); half sunA = m.sunRed != 0 ? S.r : S.a;   // split light: own 8-bit texture; else the atlas's alpha
     if (u.weather.z > 0.5) {               // distance to the shadow edge (0.5 on it): a straight, sharp edge at any texel size, eased over one pixel
@@ -5525,11 +5525,13 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         c += alb * alb * half3(u.sunIrr.rgb) * sunA * back * 0.22h;
         // wet leaves after the rain: each mirrors a little of what faces it (the bright evening sky, or the dark hill), most where
         // its face lies along the line of sight; the light parts of its own picture are the faces turned outward
-        half nv = abs(dot(n, vd)); half fl = 0.05h + 0.55h * pow(1.0h - nv, 3.0h);
+        // (a plant drawn on a card has no leaf faces to mirror anything: a faint shine on the light parts of its picture and no more.
+        //  Lit by its made-up round normal, a whole card turned pale and read as a paper cut-out.)
+        half nv = abs(dot(n, vd)); half fl = crown > 0.5h ? 0.03h : 0.04h + 0.3h * pow(1.0h - nv, 4.0h);
         half3 rl = reflect(-vd, n); half toGlow = saturate(dot(normalize(half3(rl.x, rl.y, 0.25h)), normalize(half3(half(-u.sun.x), half(-u.sun.y), 0.0h))) * 0.5h + 0.5h);
         half3 mir = half3(u.skyColour.rgb) * (0.35h + 2.4h * toGlow * toGlow) * mix(half3(0.8h, 0.9h, 1.15h), half3(1.5h, 1.0h, 0.62h), toGlow);
         half faceOut = saturate(dot(a.rgb, half3(0.3h, 0.59h, 0.11h)) * 5.0h);
-        c += mir * fl * (0.35h + 0.65h * faceOut) * 0.9h;
+        c += mir * fl * (crown > 0.5h ? faceOut * faceOut : 0.35h + 0.65h * faceOut) * 0.9h;
         half3 hvl = normalize(vd - half3(u.sun.xyz)); c += half3(u.sunIrr.rgb) * sunA * pow(saturate(abs(dot(n, hvl))), 24.0h) * faceOut * 0.12h;     // and points of the sun where it reaches them
         float2 cell = floor(in.world.xy / (39.37 * 3.0)); half vary = half(s_hash(cell) - 0.5);
         c *= half3(1.0h + 0.16h * vary, 1.0h + 0.06h * vary, 1.0h - 0.1h * vary);
@@ -5579,11 +5581,11 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         }
         if (m.kind == 2) {                                               // the sun's glitter on the water
             half nh = saturate(dot(n, normalize(vd - half3(u.sun.xyz))));
-            c += half3(u.sunIrr.rgb) * sunA * (pow(nh, 500.0h) * 30.0h + pow(nh, 70.0h) * 0.8h + pow(nh, 14.0h) * 0.09h);    // glitter, its bright core, the wide golden path
+            c += half3(u.sunIrr.rgb) * sunA * (pow(nh, 500.0h) * 12.0h + pow(nh, 70.0h) * 1.1h + pow(nh, 14.0h) * 0.12h);    // glitter, its bright core, the wide golden path
             // the path is made of countless small faces that flash and go: each half-metre of water turns a little, six times a second
             float2 pc = floor(in.world.xy / 39.37 * 2.2); float tw = floor(u.eyeTime.w * 6.0);
             half3 n2 = normalize(n + half3(half(s_hash(pc + tw) - 0.5), half(s_hash(pc + tw + 17.3) - 0.5), 0.0h) * 0.22h);
-            c += half3(u.sunIrr.rgb) * sunA * pow(saturate(dot(n2, normalize(vd - half3(u.sun.xyz)))), 260.0h) * 7.0h;
+            c += half3(u.sunIrr.rgb) * sunA * pow(saturate(dot(n2, normalize(vd - half3(u.sun.xyz)))), 260.0h) * 7.0h * half(saturate(1.0 - dist / (140.0 * 39.37)));
         }
     }
     if (foam > 0.0h) c = mix(c, half3(0.75h) * 0.31831h * (ind * half3(u.skyMul.rgb) + half3(u.sunIrr.rgb) * max(cosl, 0.35h) * sunA), foam * 0.85h);
@@ -7100,12 +7102,7 @@ final class DriveRenderer {
         float hz = smoothstep(0.16, 0.0, abs(el - 0.01)); float lum0 = dot(c, float3(0.2126, 0.7152, 0.0722));
         float3 hcol = mix(float3(0.42, 0.44, 0.58), float3(1.0, 0.62, 0.36), saturate(glow * 1.6));
         c = mix(c, hcol, hz * 0.38 * saturate(1.0 - lum0 * 1.4));      // dark land near the horizon takes the air's colour (distance), the bright sky does not
-        // the far shore at dusk: a scatter of warm house and street lights on the dark hills just above the horizon
-        float2 tg = float2(az * 1400.0, el * 1400.0); float2 tc = floor(tg); float th = fract(sin(dot(tc, float2(12.9898, 78.233))) * 43758.5453);
-        if (el > -0.004 && el < 0.03 && lum0 < 0.22 && th > 0.965) {
-            float2 tf = fract(tg) - 0.5; float pt = exp(-dot(tf, tf) * 40.0) * (0.5 + 0.5 * fract(th * 91.7));
-            c += pt * float3(1.0, 0.72, 0.4) * 0.55 * (1.0 - glow * 0.7);
-        }
+        // (no scatter of lights on the far shore: with the sun still up they read as glitter over the water, not as a town)
         c = saturate(mix(c, c * c * (3.0 - 2.0 * c), 0.45));
         float sl = dot(c, float3(0.2126, 0.7152, 0.0722)); c = saturate(mix(float3(sl), c, 0.8 + 0.14 * glow)) * (0.84 + 0.08 * glow);     // away from the sun the cloud is grey-blue, not orange
         return half4(half3(c), 1.0h);
@@ -7663,6 +7660,7 @@ final class DriveMode {
     private(set) var routeIndex = 0
     private var bodyPitch: Float = 0, bodyPitchV: Float = 0, bodyRoll: Float = 0, bodyRollV: Float = 0, heave: Float = 0, heaveV: Float = 0, lastGround: Float = 0
     private var camHd: Float = 0, camPos = SIMD3<Float>(0, 0, 0), camLook = SIMD3<Float>(0, 0, 0), camT: Float = 0, kick: Float = 0, started = false
+    private var camAx: Float = 0, camAy: Float = 0        // the car's push and side force as the camera feels them: eased, so the far world never twitches
     /// How far behind (radians) each wheel's blurred copies trail: 0 while it turns slowly enough to be seen sharp.
     private(set) var wheelBlur = [Float](repeating: 0, count: 4); private var lastGear = 1
     var fov: Float = 52
@@ -7851,27 +7849,29 @@ final class DriveMode {
             if lookIdle > 2.2, sp > 3 { let k = 1 - exp(-dt * 1.8); lookYaw = atan2(sin(lookYaw), cos(lookYaw)) * (1 - k); lookPitch *= 1 - k }
         }
         let backs: [Float] = [5.9, 8.4, 4.7, 5.9, 5.9], ups: [Float] = [1.75, 2.6, 1.08, 1.75, 1.75]
-        let pull: Float = max(-0.9, min(0.75, car.ax * 0.09)); let back: Float = backs[camMode] + pull
-        let up: Float = ups[camMode] + max(-0.25, min(0.12, car.ax * 0.025))
+        let ease: Float = 1 - exp(-dt * 2.2); camAx += (car.ax - camAx) * ease; camAy += (car.ay - camAy) * ease
+        let pull: Float = max(-0.9, min(0.75, camAx * 0.09)); let back: Float = backs[camMode] + pull
+        let up: Float = ups[camMode] + max(-0.25, min(0.12, camAx * 0.025))
         let ah: Float = camHd + lookYaw, cp: Float = cos(lookPitch), spi: Float = sin(lookPitch)
-        let sideOn: Float = abs(lookYaw) < 0.05 ? 1 : 0; let side: Float = max(-0.6, min(0.6, -car.ay * 0.05)) * sideOn
+        let sideOn: Float = abs(lookYaw) < 0.05 ? 1 : 0; let side: Float = max(-0.6, min(0.6, -camAy * 0.05)) * sideOn
         let ca: Float = cos(ah), sa: Float = sin(ah); let horiz: Float = back * cp
         let wx: Float = car.pos.x - ca * horiz - sa * side, wy: Float = car.pos.y - sa * horiz + ca * side, wz: Float = car.z + up + back * spi
         var want = SIMD3<Float>(wx, wy, wz)
         if let s = surface, let gz = ground(s, want.x, want.y, want.z + 2) { want.z = max(want.z, gz + 0.6) }
-        if camPos == .zero || simd_length(camPos - want) > 30 { camPos = want } else { camPos.x = want.x; camPos.y = want.y; camPos.z += (want.z - camPos.z) * (1 - exp(-dt * 6)) }
+        if camPos == .zero || simd_length(camPos - want) > 30 { camPos = want } else { camPos.x = want.x; camPos.y = want.y; camPos.z += (want.z - camPos.z) * (1 - exp(-dt * 3)) }
         let swing: Float = sqrt(lookYaw * lookYaw + lookPitch * lookPitch); let fw: Float = max(0, 1 - swing * 1.5)
-        let lead: Float = 3.2 * fw; let look = SIMD3<Float>(car.pos.x + cos(hd) * lead, car.pos.y + sin(hd) * lead, car.z + 0.75 + 0.25 * fw)
-        if camLook == .zero || simd_length(camLook - look) > 20 { camLook = look } else { camLook += (look - camLook) * (1 - exp(-dt * 12)) }
-        camT += dt; let fast: Float = min(1, sp / 75); let shake: Float = car.hit * 0.10 + fast * fast * 0.025
+        // (the look point leads along the camera's own eased heading: the car's slip angle changes from one physics step to the next)
+        let lead: Float = 3.2 * fw; let look = SIMD3<Float>(car.pos.x + cos(camHd) * lead, car.pos.y + sin(camHd) * lead, car.z + 0.75 + 0.25 * fw)
+        if camLook == .zero || simd_length(camLook - look) > 20 { camLook = look } else {
+            camLook.x = look.x; camLook.y = look.y; camLook.z += (look.z - camLook.z) * (1 - exp(-dt * 2.5))
+        }
+        camT += dt; let shake: Float = car.hit * 0.06                 // only a knock moves the camera; speed alone does not
         let jx: Float = sin(camT * 17.3) * 0.6 + sin(camT * 31.7 + 1.3) * 0.4, jz: Float = sin(camT * 23.1 + 0.7) * 0.6 + sin(camT * 41.9) * 0.4
         var eye = camPos; eye.x += shake * jx; eye.z += shake * jz
         let d = simd_normalize(camLook - eye)
-        camera.eye = eye * inchesPerMetre; camera.yaw = atan2(d.y, d.x); camera.pitchUp = asin(max(-1, min(1, d.z))); camera.roll = max(-0.03, min(0.03, car.ay * 0.0035))
+        camera.eye = eye * inchesPerMetre; camera.yaw = atan2(d.y, d.x); camera.pitchUp = asin(max(-1, min(1, d.z))); camera.roll = max(-0.03, min(0.03, camAy * 0.0035))
         // a camera on a car shakes a little: faster, more; and the road's bumps come through
         let tt = Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 1000)), sf = min(1, sp / 30)
-        camera.pitchUp += (sin(tt * 31.0) * sin(tt * 17.3) * 0.0022 + sin(tt * 53.0) * 0.0007) * sf + max(-0.004, min(0.004, heaveV * 0.01))
-        camera.roll += sin(tt * 27.1) * sin(tt * 11.7) * 0.0016 * sf
         kick += ((th) * min(1, sp / 15) - kick) * (1 - exp(-dt * 2))
         fov = 50 + sp * 0.11 + kick * 3
         if camMode == 3 {                                                // from the nose: the road alone, low and fast
