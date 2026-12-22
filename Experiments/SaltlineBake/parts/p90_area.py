@@ -316,6 +316,14 @@ if os.environ.get('AREA') == '1':
         ct.links.clear(); rl = next(n for n in ct.nodes if n.bl_idname == 'CompositorNodeRLayers'); comp = next(n for n in ct.nodes if n.bl_idname == 'CompositorNodeComposite')
         sa = ct.nodes.new('CompositorNodeSetAlpha'); sa.mode = 'REPLACE_ALPHA'
         ct.links.new(rl.outputs['DiffCol'], sa.inputs['Image']); ct.links.new(rl.outputs['Alpha'], sa.inputs['Alpha']); ct.links.new(sa.outputs['Image'], comp.inputs['Image'])
+        try:      # the plant's own shade inside its crown (ambient occlusion): a card is flat, so the depth of a canopy is painted into it
+            bpy.context.view_layer.use_pass_ambient_occlusion = True; scn.world.light_settings.distance = 0.8
+            gm_ = ct.nodes.new('CompositorNodeGamma'); gm_.inputs[1].default_value = 0.75; ct.links.new(rl.outputs['AO'], gm_.inputs[0])
+            mu_ = ct.nodes.new('CompositorNodeMixRGB'); mu_.blend_type = 'MULTIPLY'; mu_.inputs[0].default_value = 1.0
+            ct.links.new(rl.outputs['DiffCol'], mu_.inputs[1]); ct.links.new(gm_.outputs[0], mu_.inputs[2]); ct.links.new(mu_.outputs[0], sa.inputs['Image'])
+            print('AREA cards carry ambient occlusion', flush=True)
+        except Exception:
+            import traceback; traceback.print_exc()
         scn.view_settings.view_transform = 'Standard'; scn.view_settings.look = 'None'; scn.view_settings.exposure = 0.0
         by = {}
         for k_, it in enumerate(S['items']):
