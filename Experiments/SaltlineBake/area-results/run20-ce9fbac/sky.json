@@ -1,0 +1,19 @@
+{
+ "image": "sky.jpg",
+ "size": [
+  6144,
+  3072
+ ],
+ "sunPixel": [
+  2696,
+  1711
+ ],
+ "sunAzimuthDeg": 112.00000036475011,
+ "sunElevationDeg": 5.000000096955008,
+ "eye": [
+  117.89,
+  3974.45,
+  11.43
+ ],
+ "convention": "equirect, row 0 = straight up, u decreases as map azimuth (atan2 y, x) grows"
+}
