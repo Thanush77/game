@@ -255,7 +255,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
             float3 r = reflect(-float3(vd), float3(n)); r.z = abs(r.z);
             float az = atan2(r.y, r.x); float el = asin(clamp(r.z, -1.0, 1.0));
             float2 suv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), clamp(u.skyMap.z > 1.5 ? (1.3089969 - el) / 1.5707963 : 0.5 - el / 3.14159265, 0.001, 0.999));
-            half3 sk = skyTex.sample(tex, suv, level(m.kind == 2 ? 1.5 : (m.kind == 5 ? 3.5 : 3.0 - 2.7 * float(puddle)))).rgb; env = pow(sk, half3(2.2h)) * (m.kind == 3 ? half3(1.75h, 1.5h, 1.3h) : half3(1.5h));
+            half3 sk = skyTex.sample(tex, suv, level(m.kind == 2 ? 1.5 : (m.kind == 5 ? 3.5 : 3.0 - 2.7 * float(puddle)))).rgb; env = pow(sk, half3(2.2h)) * (m.kind == 3 && u.skyMap.z < 2.5 ? half3(1.75h, 1.5h, 1.3h) : half3(1.5h));
             if (m.kind == 3) { half el2 = dot(env, half3(0.3h, 0.59h, 0.11h)); env = mix(half3(el2), env, 0.78h); }
         }
         if (around) {                 // what stands beside the road, seen in the wet: the palms and the hillside as dark shapes against the sky's glow
@@ -284,7 +284,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
                 float3 rn = normalize(r); float az = atan2(rn.y, rn.x); float el = asin(clamp(rn.z, -1.0, 1.0));
                 float2 suv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), clamp(u.skyMap.z > 1.5 ? (1.3089969 - el) / 1.5707963 : 0.5 - el / 3.14159265, 0.001, 0.999));
                 half3 sk = skyTex.sample(tex, suv, level(2.6 - 2.4 * float(puddle))).rgb;
-                ev = mix(pow(sk, half3(2.2h)) * half3(1.75h, 1.5h, 1.3h), ev, struck ? 1.0h : saturate(sc4.a));
+                ev = mix(pow(sk, half3(2.2h)) * (u.skyMap.z < 2.5 ? half3(1.75h, 1.5h, 1.3h) : half3(1.5h)), ev, struck ? 1.0h : saturate(sc4.a));
             }
             // beads of water on the stones near the eye, each a point of that light (they pass under the car, they do not swim)
             // (only where a bead covers more than a pixel, so nothing glitters or crawls: the nearest few metres)
@@ -467,6 +467,8 @@ final class SurfaceWorld {
         infos = list
         sunTravels = simd_normalize(v3(h["sunTravels"]) + SIMD3(0, 0, -1e-6)); sunIrradiance = v3(h["sunIrradiance"]); skyRadiance = v3(h["sky"])
         exposure = (h["exposure"] as? NSNumber)?.floatValue ?? 1
+        // -exposure-scale X: the level's exposure times X (to find the right exposure on the phone without baking the level again)
+        if let i = LaunchArgs.all.lastIndex(of: "-exposure-scale"), i + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[i + 1]), v > 0 { exposure *= v }
         sunDistance = (h["sunCode"] as? String) == "distance"
         library = try device.makeLibrary(source: surfaceShaderSource, options: nil)
         let vd = MTLVertexDescriptor()
@@ -1365,6 +1367,8 @@ final class Upscaler {
     var sunUV = SIMD2<Float>(-10, -10)
     /// How much of a small camera's lens the picture shows (0 none, 1 the dash camera): bent lines, colour fringes, a darker rim, more bloom and grain.
     var lens: Float = 0
+    /// The level is lit by a daylight sky: the picture is graded as a mid-day photograph (no golden-hour cast).
+    var dayLight = false
     /// Edges smoothed in the finished picture (-no-aa turns it off).
     var smoothEdges = !LaunchArgs.all.contains("-no-aa")
     private var bloom: [MTLTexture] = []; private var postPipes: [String: MTLRenderPipelineState] = [:]; private var frameNo: Float = 0
@@ -1409,7 +1413,7 @@ final class Upscaler {
     }
     fragment float4 p_frag(CV in [[stage_in]], texture2d<float> t [[texture(0)]], texture2d<float> b1 [[texture(1)]], texture2d<float> b2 [[texture(2)]], constant PK &kk [[buffer(0)]]) {
         constexpr sampler s(filter::linear, address::clamp_to_edge);
-        float4 k = kk.a; float lens = kk.b.x; float2 uv = in.uv;
+        float4 k = kk.a; float lens = kk.b.x; float day = kk.b.z; float2 uv = in.uv;
         // a small wide lens bends straight lines outward toward the corners, and splits colours a little at the edges
         float2 d0 = in.uv - 0.5; float2 da0 = d0 * float2(1.0, 0.46); float r2 = dot(da0, da0) * 3.3;       // about 1 in the corners
         if (lens > 0.0) uv = 0.5 + d0 * (1.0 + 0.15 * lens * r2) / (1.0 + 0.15 * lens);
@@ -1426,18 +1430,19 @@ final class Upscaler {
             if (fall > 0.03) {
                 float3 ray = float3(0.0);
                 for (int i = 1; i <= 8; i++) ray += b1.sample(s, uv - dv * (float(i) * 0.09), level(0.0)).rgb * (1.0 - float(i) * 0.1);
-                c = min(c + ray * (0.07 * fall) * float3(1.0, 0.8, 0.55), float3(1.0));
+                c = min(c + ray * (0.07 * fall) * mix(float3(1.0, 0.8, 0.55), float3(0.4, 0.4, 0.38), day), float3(1.0));
             }
             // the lens itself: a soft glare round the sun and a faint streak across it, as much as the sun shows (none when a palm hides it)
             float shows = saturate(dot(b2.sample(s, k.zw).rgb, float3(0.5)));
             float glare = exp(-dot(da, da) * 38.0) * 0.1 + exp(-abs(dv.y) * 150.0) * exp(-abs(dv.x) * 2.8) * 0.13;
-            c = min(c + glare * shows * float3(1.0, 0.74, 0.44), float3(1.0));
+            c = min(c + glare * shows * mix(float3(1.0, 0.74, 0.44), float3(0.5, 0.5, 0.48), day), float3(1.0));
         }
         // a film-like grade: a gentle S-curve, warm highlights and cool shadows (golden hour), a touch more colour
         float L = dot(c, float3(0.2126, 0.7152, 0.0722));
-        c = mix(c, c * c * (3.0 - 2.0 * c), 0.42);
-        c *= mix(float3(0.93, 0.98, 1.07), float3(1.1, 1.0, 0.84), smoothstep(0.04, 0.5, L));
-        c = mix(float3(dot(c, float3(0.2126, 0.7152, 0.0722))), c, 1.06);
+        // (daylight: what a camera records at mid-day: a lighter curve, no colour cast, no added colour)
+        c = mix(c, c * c * (3.0 - 2.0 * c), mix(0.42, 0.22, day));
+        c *= mix(mix(float3(0.93, 0.98, 1.07), float3(1.1, 1.0, 0.84), smoothstep(0.04, 0.5, L)), float3(1.0), day);
+        c = mix(float3(dot(c, float3(0.2126, 0.7152, 0.0722))), c, mix(1.06, 1.0, day));
         float2 q = in.uv - 0.5; c *= 1.0 - dot(q, q) * (0.5 + 0.45 * lens);
         float n = fract(sin(dot(in.position.xy + k.x, float2(12.9898, 78.233))) * 43758.5453) - 0.5; c += n * ((1.6 + 2.2 * lens) / 255.0);
         return float4(c, 1.0);
@@ -1561,7 +1566,7 @@ final class Upscaler {
         guard bloom.count == 4, let fin = postPipe("p_frag", drawable.pixelFormat, lib) else { return false }
         let pd = MTLRenderPassDescriptor(); pd.colorAttachments[0].texture = drawable; pd.colorAttachments[0].loadAction = .dontCare; pd.colorAttachments[0].storeAction = .store
         guard let e = cb.makeRenderCommandEncoder(descriptor: pd) else { return false }
-        frameNo = (frameNo + 1).truncatingRemainder(dividingBy: 997); var k = [SIMD4<Float>(frameNo * 7.31, motionBlur, sunUV.x, sunUV.y), SIMD4<Float>(lens, smoothEdges ? 1 : 0, 0, 0)]
+        frameNo = (frameNo + 1).truncatingRemainder(dividingBy: 997); var k = [SIMD4<Float>(frameNo * 7.31, motionBlur, sunUV.x, sunUV.y), SIMD4<Float>(lens, smoothEdges ? 1 : 0, dayLight ? 1 : 0, 0)]
         e.setRenderPipelineState(fin); e.setFragmentTexture(upscaled, index: 0); e.setFragmentTexture(bloom[0], index: 1); e.setFragmentTexture(bloom[2], index: 2)
         e.setFragmentBytes(&k, length: 32, index: 0); e.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); e.endEncoding()
         return true

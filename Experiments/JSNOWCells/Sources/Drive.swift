@@ -353,6 +353,7 @@ final class DriveRenderer {
         float3 c = sky.sample(s, uv, level(0.0)).rgb;
         // the sunset's own glow, warmer and brighter round the sun low on the horizon (the backdrop's sun is at azimuth skyMap.y)
         float da = atan2(sin(az - u.skyMap.y), cos(az - u.skyMap.y)); float glow = exp(-da * da * 2.2) * exp(-max(el, 0.0) * 3.5);
+        if (u.skyMap.z > 2.5) glow = 0.0;                // daylight: no sunset glow laid over the photograph
         // A photographed sky exposed for itself (the band backdrop, skyMap.z = 2) carries its own colour, its own air and its own
         // contrast: it is shown nearly as it is. The older painted backdrops are graded as before.
         float photo = u.skyMap.z > 1.5 ? 1.0 : 0.0; float g1 = 1.0 - 0.6 * photo;
@@ -598,7 +599,9 @@ final class DriveRenderer {
             if size.count == 2, px.count == 2, size[0] > 0 {
                 sky = try? loader.newTexture(URL: skyURL, options: [.SRGB: false, .generateMipmaps: true, .textureStorageMode: NSNumber(value: MTLStorageMode.private.rawValue)])
                 let band = (j["band"] as? [NSNumber] ?? []).map { $0.floatValue }                  // [-15, 75]: a band round the horizon; absent: the whole sphere
-                if sky != nil { skyMap = SIMD4((px[0] + 0.5) / size[0], az, band.count == 2 && band[1] - band[0] < 179 ? 2 : 1, 0) }
+                // (third value: 1 the whole sphere, 2 a band round the horizon, 3 a band photographed in daylight: shown and mirrored with no sunset colouring)
+                let dayLight = (j["day"] as? Bool) ?? false
+                if sky != nil { skyMap = SIMD4((px[0] + 0.5) / size[0], az, band.count == 2 && band[1] - band[0] < 179 ? (dayLight ? 3 : 2) : 1, 0) }
             }
             if let poles = j["poles"] as? [[NSNumber]] { buildWires(poles.map { $0.map { $0.floatValue } }) }
         }

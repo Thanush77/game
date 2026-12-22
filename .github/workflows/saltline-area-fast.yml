@@ -88,6 +88,17 @@ jobs:
         run: |
           [ -f ~/area/car/car.glb ] && python3 Experiments/SaltlineBake/car_pack.py ~/area/car/car.glb ~/area/carpack 2>&1 | tail -40 || true
           [ -f ~/area/car/car.glb ] || python3 Experiments/SaltlineBake/car_pack.py Experiments/SaltlineGame/game/models/car/CarConcept.gltf ~/area/carpack 2>&1 | tail -5
+      - name: The picture compressor (ASTC blocks for the phone's GPU; without it the level keeps JPEG and PNG)
+        continue-on-error: true
+        run: |
+          set -e
+          URL=$(curl -sSL -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/ARM-software/astc-encoder/releases/latest | python3 -c "import json,sys; print(next(a['browser_download_url'] for a in json.load(sys.stdin)['assets'] if 'linux-x64' in a['name']))")
+          echo "$URL"; curl -sSL -o ~/astcenc.zip "$URL"; mkdir -p ~/astcenc; unzip -q -o ~/astcenc.zip -d ~/astcenc
+          BIN=$(find ~/astcenc -type f -name 'astcenc-avx2' | head -1); [ -n "$BIN" ] || BIN=$(find ~/astcenc -type f -name 'astcenc-sse4.1' | head -1); [ -n "$BIN" ] || BIN=$(find ~/astcenc -type f -name 'astcenc*' | head -1)
+          chmod +x "$BIN"; "$BIN" -version | head -3
+          python3 -c "from PIL import Image; Image.new('RGBA', (64, 64), (200, 120, 40, 255)).save('/tmp/astc-try.png')"
+          "$BIN" -cs /tmp/astc-try.png /tmp/astc-try.astc 6x6 -medium -silent; test $(stat -c %s /tmp/astc-try.astc) -eq $((16 + 11 * 11 * 16))
+          echo "ASTC_BIN=$BIN" >> $GITHUB_ENV
       - name: JSNOW stream and checks
         run: |
           set -o pipefail; cd Experiments/ProvingGround/world

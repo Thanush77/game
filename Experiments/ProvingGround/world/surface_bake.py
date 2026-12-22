@@ -290,6 +290,57 @@ def check(out, views, spp, width=320, height=180, fov=60):
             'picture': str(out/'surface'/'check.png'), 'layout': 'each row: surface light as the phone draws it (left), direct path trace (right)'}
 
 
+# ---- pictures in the GPU's own compressed blocks (ASTC): a ninth to a quarter of the phone's memory for the same picture ----
+def packed_picture(im, block):
+    """A PIL picture (RGB or RGBA, sRGB values) as "JSTX": ASTC blocks for every level down to one pixel, the smaller levels
+    made here in linear light (a box of four pixels each time, as the phone's GPU made them from the decoded picture).
+    None when the encoder (the program named by ASTC_BIN, ARM's astcenc) is missing or fails: the caller keeps JPEG / PNG."""
+    import os, subprocess, tempfile
+    from PIL import Image
+    exe = os.environ.get('ASTC_BIN')
+    if not exe or not os.path.exists(exe): return None
+    w, h = im.size; a = np.asarray(im.convert('RGBA'), np.float32) / 255
+    cur = np.concatenate([np.where(a[..., :3] <= 0.04045, a[..., :3] / 12.92, ((a[..., :3] + 0.055) / 1.055) ** 2.4), a[..., 3:]], -1).astype(np.float32)
+    levels = []; lw, lh = w, h; k = 0
+    with tempfile.TemporaryDirectory() as td:
+        while True:
+            c = np.clip(cur[..., :3], 0, 1); shown = np.where(c <= 0.0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - 0.055)
+            px = (np.clip(np.concatenate([shown, cur[..., 3:]], -1), 0, 1) * 255 + 0.5).astype(np.uint8)
+            src = os.path.join(td, f'l{k}.png'); dst = os.path.join(td, f'l{k}.astc'); Image.fromarray(px, 'RGBA').save(src)
+            r = subprocess.run([exe, '-cs', src, dst, f'{block}x{block}', '-medium' if k < 2 else '-fast', '-silent'], capture_output=True)
+            if r.returncode != 0 or not os.path.exists(dst):
+                print('packed_picture: the encoder failed:', (r.stderr or r.stdout or b'')[-200:].decode(errors='replace'), flush=True); return None
+            blocks = open(dst, 'rb').read()[16:]                               # (the .astc file's own 16-byte header is not kept)
+            if len(blocks) != ((lw + block - 1) // block) * ((lh + block - 1) // block) * 16: return None
+            levels.append(blocks)
+            if lw == 1 and lh == 1: break
+            nw, nh = max(1, lw // 2), max(1, lh // 2)
+            cur = np.stack([np.asarray(Image.fromarray(np.ascontiguousarray(cur[..., ch]), 'F').resize((nw, nh), Image.BOX)) for ch in range(4)], -1)
+            lw, lh = nw, nh; k += 1
+    return b'JSTX' + struct.pack('<7I', 1, block, block, 1, w, h, len(levels)) + b''.join(struct.pack('<I', len(b)) + b for b in levels)
+
+
+def unpacked_picture(d):
+    """The largest level of a "JSTX" picture back as a PIL RGBA picture, through the same program's decoder (phone-check);
+    mid grey when it cannot be read."""
+    import os, subprocess, tempfile
+    from PIL import Image
+    grey = Image.new('RGBA', (4, 4), (128, 128, 128, 255))
+    try:
+        ver, bw, bh, flags, w, h, levels = struct.unpack('<7I', d[4:32]); n = struct.unpack('<I', d[32:36])[0]
+        exe = os.environ.get('ASTC_BIN')
+        if ver != 1 or not exe or not os.path.exists(exe): return grey
+        with tempfile.TemporaryDirectory() as td:
+            src = os.path.join(td, 'p.astc'); out = os.path.join(td, 'p.png')
+            head = bytes([0x13, 0xAB, 0xA1, 0x5C, bw, bh, 1]) + w.to_bytes(3, 'little') + h.to_bytes(3, 'little') + (1).to_bytes(3, 'little')
+            open(src, 'wb').write(head + d[36:36 + n])
+            r = subprocess.run([exe, '-ds', src, out, '-silent'], capture_output=True)
+            if r.returncode != 0 or not os.path.exists(out): return grey
+            return Image.open(out).convert('RGBA').copy()
+    except Exception:
+        return grey
+
+
 # ---- stream: the folder the phone uploads to Telegram -------------------------------------------------------------------
 def material_file(info, size_max):
     """A material's texture as the phone loads it: PNG with the alpha mask for masked materials, JPEG for the rest."""
@@ -298,6 +349,14 @@ def material_file(info, size_max):
     if m['type'] == 'texture': im = Image.open(m['image']).convert('RGB')
     else: im = Image.new('RGB', (4, 4), tuple(int(round(min(max(c, 0), 1) * 255)) for c in m['rgb']))
     if max(im.size) > size_max: s = size_max / max(im.size); im = im.resize((max(1, round(im.size[0] * s)), max(1, round(im.size[1] * s))), Image.LANCZOS)
+    import os
+    if os.environ.get('ASTC_BIN'):
+        # in the GPU's own blocks when the encoder is there: 4x4 for the road (painted lines) and tiny pictures, 5x5 for
+        # cut-outs (leaf edges), 6x6 for the rest
+        name = str(info.get('name', '')); src = im
+        if m.get('mask'): src = im.convert('RGBA'); src.putalpha(Image.open(m['mask']).convert('L').resize(im.size, Image.NEAREST))
+        packed = packed_picture(src, 4 if (name.startswith('road_') or max(im.size) <= 64) else (5 if m.get('mask') else 6))
+        if packed is not None: return packed, 'jstx'
     buf = io.BytesIO()
     if m.get('mask'):
         a = Image.open(m['mask']).convert('L').resize(im.size, Image.NEAREST); im = im.convert('RGBA'); im.putalpha(a); im.save(buf, 'PNG', optimize=True); return buf.getvalue(), 'png'
@@ -429,7 +488,8 @@ def phone_check(out, game, views, spp, width=320, height=180, fov=60, ss=2, meta
     coded = sf.get('sunCode') == 'distance'
     mats = []
     for m in sf['materials']:
-        im = Image.open(io.BytesIO((dst/'regions'/f"{m['region']}.jsnr").read_bytes())).convert('RGBA')
+        mb = (dst/'regions'/f"{m['region']}.jsnr").read_bytes()
+        im = unpacked_picture(mb) if mb[:4] == b'JSTX' else Image.open(io.BytesIO(mb)).convert('RGBA')
         a = np.asarray(im).astype(np.float32) / 255; rgb = a[..., :3]; lin = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
         mats.append((lin, a[..., 3], m['masked']))
     tiles = []; d0 = {'type': 'scene'}; d1 = {'type': 'scene'}
