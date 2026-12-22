@@ -820,17 +820,27 @@ final class Upscaler {
         return float4(c, 1.0);
     }
     """
-    init(device: MTLDevice, scale: Float) {
-        self.device = device; self.scale = min(max(scale, 0.4), 1); library = try? device.makeLibrary(source: Upscaler.copySource, options: nil)
+    /// direct: no MetalFX; the frame is drawn at the drawable's own size (the display scales it to the screen) and only the camera
+    /// pass (bloom, grade) runs on it: the cheapest full frame (SALTLINE -no-metalfx).
+    let direct: Bool
+    init(device: MTLDevice, scale: Float, direct: Bool = false) {
+        self.device = device; self.direct = direct; self.scale = direct ? 1 : min(max(scale, 0.4), 1); library = try? device.makeLibrary(source: Upscaler.copySource, options: nil)
     }
     var inputSize: (Int, Int) { (size.0, size.1) }
-    var active: Bool { scaler != nil && !failed }
+    var active: Bool { (scaler != nil || (direct && colour != nil)) && !failed }
 
     /// The offscreen pass at the lower resolution for a screen of (width, height); nil if MetalFX cannot be used here.
     func scenePass(width: Int, height: Int, format: MTLPixelFormat, clear: MTLClearColor) -> MTLRenderPassDescriptor? {
-        guard !failed, library != nil, MTLFXSpatialScalerDescriptor.supportsDevice(device) else { return nil }
+        guard !failed, library != nil, direct || MTLFXSpatialScalerDescriptor.supportsDevice(device) else { return nil }
         let iw = max(16, Int(Float(width) * scale)), ih = max(16, Int(Float(height) * scale))
-        if size != (iw, ih, width, height) || scaler == nil {
+        if direct, size != (iw, ih, width, height) || colour == nil {
+            let cd = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: iw, height: ih, mipmapped: false); cd.storageMode = .private; cd.usage = [.renderTarget, .shaderRead]
+            let dd = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float, width: iw, height: ih, mipmapped: false); dd.storageMode = .memoryless; dd.usage = .renderTarget
+            guard let c = device.makeTexture(descriptor: cd), let d = device.makeTexture(descriptor: dd) else { failed = true; return nil }
+            colour = c; depth = d; output = c; msaa = nil; size = (iw, ih, width, height)
+            NSLog("CELLS DIRECT frame %lldx%lld (no MetalFX)", Int64(iw), Int64(ih))
+        }
+        if !direct, size != (iw, ih, width, height) || scaler == nil {
             let sd = MTLFXSpatialScalerDescriptor(); sd.inputWidth = iw; sd.inputHeight = ih; sd.outputWidth = width; sd.outputHeight = height
             sd.colorTextureFormat = format; sd.outputTextureFormat = format; sd.colorProcessingMode = .perceptual
             guard let s = sd.makeSpatialScaler(device: device) else { failed = true; NSLog("CELLS METALFX unavailable"); return nil }
@@ -860,9 +870,17 @@ final class Upscaler {
 
     /// Sharpens the offscreen frame up to the screen's size and copies it into the drawable.
     func finish(_ cb: MTLCommandBuffer, into drawable: MTLTexture) {
+        if direct, let c = colour, let lib = library {
+            if post, postFinish(cb, src: c, upscaled: c, into: drawable, lib: lib) { return }
+            copy(cb, c, into: drawable, lib: lib); return
+        }
         guard let s = scaler, let o = output, let lib = library else { return }
         s.encode(commandBuffer: cb)
         if post, let src = colour, postFinish(cb, src: src, upscaled: o, into: drawable, lib: lib) { return }
+        copy(cb, o, into: drawable, lib: lib)
+    }
+
+    private func copy(_ cb: MTLCommandBuffer, _ o: MTLTexture, into drawable: MTLTexture, lib: MTLLibrary) {
         let pass = MTLRenderPassDescriptor(); pass.colorAttachments[0].texture = drawable; pass.colorAttachments[0].loadAction = .dontCare; pass.colorAttachments[0].storeAction = .store
         guard let enc = cb.makeRenderCommandEncoder(descriptor: pass) else { return }
         if copyPipelines[drawable.pixelFormat.rawValue] == nil {

@@ -1211,10 +1211,11 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         let f0 = CACurrentMediaTime()
         if frame % 6 == 0 { renderer.prefetch(around: camera.eye) }
         let d0 = CACurrentMediaTime(); mainTimes.prefetch = max(mainTimes.prefetch, (d0 - f0) * 1000)
-        let wantFX = renderer.surface != nil && !LaunchArgs.all.contains("-no-metalfx")
+        let directFrame = LaunchArgs.all.contains("-no-metalfx") && LaunchArgs.all.contains("-drive")      // SALTLINE: no MetalFX, still the camera pass
+        let wantFX = renderer.surface != nil && (!LaunchArgs.all.contains("-no-metalfx") || directFrame)
         if wantFX, upscaler == nil {
             var scale: Float = 0.7; if let i = LaunchArgs.all.lastIndex(of: "-render-scale"), i + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[i + 1]) { scale = v }
-            upscaler = Upscaler(device: device, scale: scale)
+            upscaler = Upscaler(device: device, scale: scale, direct: directFrame)
         }
         guard let drawable = view.currentDrawable, let cb = renderer.queue.makeCommandBuffer() else { return }
         let fxPass = wantFX && GPUProbe.mode != 3 ? upscaler?.scenePass(width: drawable.texture.width, height: drawable.texture.height, format: view.colorPixelFormat, clear: view.clearColor) : nil
