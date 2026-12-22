@@ -1,15 +1,4 @@
-09:28:13
-AREA cards shrub_03_v1 1251 x3 size 0.2 0.35
-AREA cards shrub_03_v2 1251 x3 size 0.15 0.3
-AREA cards shrub_03_v3 1251 x3 size 0.13 0.26
-AREA grass_medium_02_v0 moved back from the road 4
-AREA cards grass_medium_02_v0 26488 x3 size 0.16 0.16
-AREA grass_medium_02_v1 moved back from the road 3
-AREA cards grass_medium_02_v1 26488 x3 size 0.26 0.18
-AREA grass_medium_02_v2 moved back from the road 1
-AREA cards grass_medium_02_v2 26488 x3 size 0.68 0.41
-AREA fern_02_v0 moved back from the road 5
-AREA cards fern_02_v0 3735 x3 size 0.81 0.29
+09:32:14
 AREA fern_02_v1 moved back from the road 5
 AREA cards fern_02_v1 3735 x3 size 1.27 0.43
 AREA fern_02_v2 moved back from the road 9
@@ -29,9 +18,20 @@ AREA cards calathea_orbifolia_01_v0 300 x3 size 0.76 0.42
 AREA calathea_orbifolia_01_v1 moved back from the road 10
 AREA cards calathea_orbifolia_01_v1 300 x3 size 0.56 0.3
 AREA calathea_orbifolia_01_v2 moved back from the road 8
+AREA cards calathea_orbifolia_01_v2 300 x3 size 0.52 0.28
+AREA calathea_orbifolia_01_v3 moved back from the road 11
+AREA cards calathea_orbifolia_01_v3 300 x3 size 0.25 0.13
+AREA calathea_orbifolia_01_v4 moved back from the road 10
+AREA cards calathea_orbifolia_01_v4 300 x3 size 0.32 0.15
+AREA cards island_tree_02_lod 47 x3 size 5.63 3.41
+AREA anthurium_botany_01_v0 moved back from the road 17
+AREA cards anthurium_botany_01_v0 356 x3 size 1.44 0.5
+AREA anthurium_botany_01_v1 moved back from the road 7
+AREA cards anthurium_botany_01_v1 356 x3 size 0.87 0.47
+AREA anthurium_botany_01_v2 moved back from the road 6
 ---
-Fra:1 Mem:2726.69M (Peak 4649.25M) | Time:00:03.74 | Compositing | Operation 12-12
-Fra:1 Mem:2726.69M (Peak 4649.25M) | Time:00:03.74 | Compositing | Operation 13-12
-Saved: '/home/runner/area/tex/card_calathea_orbifolia_01_v2_a1.png'
-Time: 00:03.75 (Saving: 00:00.00)
+Fra:1 Mem:2730.36M (Peak 4656.86M) | Time:00:03.56 | Compositing | Operation 12-12
+Fra:1 Mem:2730.36M (Peak 4656.86M) | Time:00:03.56 | Compositing | Operation 13-12
+Saved: '/home/runner/area/tex/card_anthurium_botany_01_v2_a2.png'
+Time: 00:03.57 (Saving: 00:00.00)
 
