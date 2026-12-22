@@ -1,4 +1,4 @@
-22:47:52
+22:51:54
 PART p10_ground.py
 PART p15_ocean.py
 PART p20_road.py
@@ -23,8 +23,8 @@ AREA far removed 360.1
 AREA road_d carried 1.2026546001434326 292.5137939453125
 AREA ground baked 192 1906.4
 ---
-Fra:1 Mem:1810.44M (Peak 4047.17M) | Time:26:10.09 | Mem:0.00M, Peak:0.00M | Scene | Initializing
-Fra:1 Mem:1810.43M (Peak 4047.17M) | Time:26:10.09 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_110
-Fra:1 Mem:1810.61M (Peak 4047.17M) | Time:26:13.98 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | road_111
-Fra:1 Mem:1810.71M (Peak 4047.17M) | Time:26:13.98 | Mem:0.00M, Peak:0.00M | Scene | Initializing
-Fra:1 Mem:1810.70M (Peak 4047.17M) | Time:26:13.98 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_111
+Fra:1 Mem:1814.94M (Peak 4047.17M) | Time:29:56.05 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:1814.94M (Peak 4047.17M) | Time:29:56.05 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_132
+Fra:1 Mem:1815.04M (Peak 4047.17M) | Time:30:06.49 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | road_133
+Fra:1 Mem:1815.14M (Peak 4047.17M) | Time:30:06.49 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:1815.13M (Peak 4047.17M) | Time:30:06.49 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_133
