@@ -3083,19 +3083,21 @@ struct DriveHUDView: View {
                 .onTapGesture { game.nextCamera() }
         }
     }
-    /// The speed inside a ring of revs, the gear under it.
+    /// The speed, the gear, and the revs as a bar under them (bottom left, under the steering arrows: the car keeps the middle of the screen).
     private func speedo(_ s: DriveHUDState) -> some View {
-        let ringColour: Color = s.rev > 0.92 ? Color.red : Color(red: 0.35, green: 0.92, blue: 0.58)
-        let sweep: CGFloat = 0.75 * CGFloat(max(0.01, s.rev))
-        let line = StrokeStyle(lineWidth: 7, lineCap: .round)
-        return ZStack {
-            Circle().fill(Color.black.opacity(0.22))
-            Circle().trim(from: 0, to: 0.75).stroke(Color.white.opacity(0.2), style: line).rotationEffect(.degrees(135))
-            Circle().trim(from: 0, to: sweep).stroke(ringColour, style: line).rotationEffect(.degrees(135))
-            VStack(spacing: -3) { label("\(s.speed)", 42, .heavy); label("km/h", 11, .semibold, dim: 0.8) }.offset(y: -4)
-            Text(s.gear).font(.system(size: 17, weight: .heavy, design: .rounded)).foregroundColor(.white).frame(width: 30, height: 24)
-                .background(RoundedRectangle(cornerRadius: 7).fill(Color.white.opacity(0.2))).offset(y: 46)
-        }.frame(width: 128, height: 128)
+        let barColour: Color = s.rev > 0.92 ? Color.red : Color(red: 0.35, green: 0.92, blue: 0.58)
+        let filled: CGFloat = max(5, 204 * CGFloat(s.rev))
+        return VStack(alignment: .leading, spacing: 5) {
+            HStack(alignment: .firstTextBaseline, spacing: 7) {
+                label("\(s.speed)", 36, .heavy); label("km/h", 15, .heavy, dim: 0.9)
+                Rectangle().fill(Color.white.opacity(0.6)).frame(width: 1.5, height: 22).padding(.horizontal, 4)
+                label(s.gear, 26, .heavy)
+            }
+            ZStack(alignment: .leading) {
+                Capsule().fill(Color.white.opacity(0.22)).frame(width: 204, height: 5)
+                Capsule().fill(barColour).frame(width: filled, height: 5)
+            }
+        }
     }
     private func arrow(_ name: String, _ icon: String) -> some View {
         glass(94) { Image(systemName: icon).font(.system(size: 34, weight: .bold)) }.gesture(held(name))
@@ -3114,10 +3116,13 @@ struct DriveHUDView: View {
             VStack {
                 Spacer()
                 HStack(alignment: .bottom, spacing: 16) {
-                    arrow("LEFT", "arrowtriangle.left.fill"); arrow("RIGHT", "arrowtriangle.right.fill")
-                    Spacer(); speedo(s); Spacer()
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(spacing: 16) { arrow("LEFT", "arrowtriangle.left.fill"); arrow("RIGHT", "arrowtriangle.right.fill") }
+                        speedo(s)
+                    }
+                    Spacer()
                     pedal("BRAKE", "pedal.brake.fill"); pedal("GAS", "pedal.accelerator.fill")
-                }.padding(.leading, 62).padding(.trailing, 66).padding(.bottom, 20)
+                }.padding(.leading, 62).padding(.trailing, 66).padding(.bottom, 16)
             }
         }
     }
@@ -7109,7 +7114,7 @@ final class DriveRenderer {
         if (bead) {                                                             // thrown up and back off the tread, falling again
             float up0 = 1.6 + 2.6 * fract(seed * 5.1), t = age * 0.5;
             p = float3(w.x - w.z * 0.6 - t * (1.5 + sp * 0.22) * (0.6 + 0.4 * fract(seed * 9.7)), w.y + sideSign * 0.05 + (fract(seed * 3.7) - 0.5) * (0.3 + 1.2 * t), 0.05 + up0 * t - 4.9 * t * t);
-            size = (0.012 + 0.012 * fract(seed * 2.3)) * 39.37; if (p.z < 0.0) size = 0.0;
+            size = (0.008 + 0.009 * fract(seed * 2.3)) * 39.37; if (p.z < 0.0) size = 0.0;
         }
         float3 c = (u.model * float4(p, 1.0)).xyz;
         float3 right = normalize(float3(u.vp[0][0], u.vp[1][0], u.vp[2][0])), up = normalize(float3(u.vp[0][1], u.vp[1][1], u.vp[2][1]));
@@ -7117,7 +7122,7 @@ final class DriveRenderer {
         PV o; o.position = u.vp * float4(c + (right * k.x + up * k.y) * size, 1.0); o.q = k;
         // the low sun shining through the water from behind it: bright when the eye looks toward the sun (sky.w, set by the game)
         float lit = u.sky.w;
-        o.a = bead ? (1.0 - age) * saturate((sp - 4.0) / 10.0) * u.params.z * 0.8
+        o.a = bead ? (1.0 - age) * saturate((sp - 4.0) / 10.0) * u.params.z * 0.42
                    : (1.0 - age) * (1.0 - age) * saturate((sp - 6.0) / 14.0) * u.params.z * (0.13 + 0.08 * fast);
         o.col = tone((u.sky.rgb * (bead ? 1.6 : 0.75) + u.sunIrr.rgb * (0.04 + (bead ? 0.5 : 0.16) * lit)) * u.params.w);
         return o;

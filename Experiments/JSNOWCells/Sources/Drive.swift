@@ -335,7 +335,7 @@ final class DriveRenderer {
         if (bead) {                                                             // thrown up and back off the tread, falling again
             float up0 = 1.6 + 2.6 * fract(seed * 5.1), t = age * 0.5;
             p = float3(w.x - w.z * 0.6 - t * (1.5 + sp * 0.22) * (0.6 + 0.4 * fract(seed * 9.7)), w.y + sideSign * 0.05 + (fract(seed * 3.7) - 0.5) * (0.3 + 1.2 * t), 0.05 + up0 * t - 4.9 * t * t);
-            size = (0.012 + 0.012 * fract(seed * 2.3)) * 39.37; if (p.z < 0.0) size = 0.0;
+            size = (0.008 + 0.009 * fract(seed * 2.3)) * 39.37; if (p.z < 0.0) size = 0.0;
         }
         float3 c = (u.model * float4(p, 1.0)).xyz;
         float3 right = normalize(float3(u.vp[0][0], u.vp[1][0], u.vp[2][0])), up = normalize(float3(u.vp[0][1], u.vp[1][1], u.vp[2][1]));
@@ -343,7 +343,7 @@ final class DriveRenderer {
         PV o; o.position = u.vp * float4(c + (right * k.x + up * k.y) * size, 1.0); o.q = k;
         // the low sun shining through the water from behind it: bright when the eye looks toward the sun (sky.w, set by the game)
         float lit = u.sky.w;
-        o.a = bead ? (1.0 - age) * saturate((sp - 4.0) / 10.0) * u.params.z * 0.8
+        o.a = bead ? (1.0 - age) * saturate((sp - 4.0) / 10.0) * u.params.z * 0.42
                    : (1.0 - age) * (1.0 - age) * saturate((sp - 6.0) / 14.0) * u.params.z * (0.13 + 0.08 * fast);
         o.col = tone((u.sky.rgb * (bead ? 1.6 : 0.75) + u.sunIrr.rgb * (0.04 + (bead ? 0.5 : 0.16) * lit)) * u.params.w);
         return o;
