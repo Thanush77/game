@@ -357,6 +357,12 @@ by removing content; the chip lowers its clock when work is light, and part of t
 
 ## 12. Exact state at handover (22 December, about 09:15 IST)
 
+> **Update, 22 December 10:00 IST.** At 09:29 Andrew dropped the single opening frame and asked for the graphics of the
+> whole kilometre again, plus the car (wheels, physics). Bake run `50969955364` (`5400 6400 - export`, new jungle scenery)
+> is running; engine changes for the look and the car are in git but **not yet compiled**, because the Mac went offline
+> at about 09:30. Read `Docs/SALTLINE-GAPS.md` for the current list. Steps 1 to 3 of section 13 now use run `50969955364`
+> and `AREA_FAST` = `50969955364` (64 rays).
+
 - **Phone**: the JSNOWCells build from 09:03 IST is installed (full resolution, parked opening frame, all the look
   changes of 10.6). It plays the 1 km level `saltline0122f5d` (run 8 stream). The last launch attempts failed only
   because the phone was locked.
