@@ -253,6 +253,8 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     var drive: DriveMode?
     @Published private(set) var driving = false
     @Published var speedText = ""
+    /// The engine's revs, 0 to 1 of the limiter (the bar under the speed).
+    @Published var revBar: Double = 0
     private var lastSpeedShown = -1, lastDriveStatus = 0.0
     /// Lasting marks on the world from play (scorched ground where fire burned), kept in saves: place (x, y, ground z, radius), strength.
     private var worldMarks: [(place: SIMD4<Float>, strength: Float)] = []
@@ -854,7 +856,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             surface.reach = far * 39.37                 // the stretch ahead (450 m; -reach M): beyond it the haze has met the backdrop
             var plants: Float = 110; if let k = LaunchArgs.all.lastIndex(of: "-plant-reach"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { plants = v }
             surface.smallPlantReach = plants > 0 ? plants * 39.37 : .infinity      // grass, ferns, low shrubs drawn to 90 m (0: everywhere)
-            var stones: Float = 0.5                        // the scattered pebbles read as litter: off until the bake places them properly
+            var stones: Float = 90                         // roadside rocks, and the small stones on the gravel shoulder
             if let k = LaunchArgs.all.lastIndex(of: "-stone-reach"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { stones = v }
             surface.stoneReach = stones > 0 ? stones * 39.37 : .infinity           // stones and pebbles drawn to 110 m
             for k in ["drive-status.json", "error.txt"] { try? FileManager.default.removeItem(at: documents.appendingPathComponent(k)) }
@@ -1137,19 +1139,20 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             renderer.overlay = { enc, vp, format in tr.encode(enc, vp: vp, things: list, time: clock, format: format) }
         } else { renderer.overlay = nil }
         if let d = drive, let sf = renderer.surface {
-            let model = d.model, chassis = d.chassis, steer = d.car.steer, spin = d.car.spin, eye = camera.eye, ground = d.groundPoint, yaw = d.car.yaw, dr = d.renderer
+            let model = d.model, chassis = d.chassis, steer = d.car.steer, spins = d.car.wheelAngle, blur = d.wheelBlur, eye = camera.eye, ground = d.groundPoint, yaw = d.car.yaw, dr = d.renderer
             let reach = sf.light(at: ground + SIMD3(0, 0, 40))?.x ?? 1
             let sunT = sf.sunTravels, sunI = sf.sunIrradiance, skyR = sf.skyRadiance, ex = sf.exposure
             let showCar = d.probe != 6, showSky = true, showLife = true, birds = d.birds.instances, spd = abs(d.car.u), wetRoad = sf.wetness
             renderer.overlay = { enc, vp, format in
                 if showSky { dr.encodeSky(enc, vp: vp, eye: eye, format: format) }
                 if showLife { dr.encodeBirds(enc, vp: vp, eye: eye, birds: birds, sunTravels: sunT, sunIrradiance: sunI, sky: skyR, exposure: ex, format: format) }
-                if showCar { dr.encodeCar(enc, vp: vp, model: model, chassis: chassis, steer: steer, spin: spin, eye: eye, ground: ground, yaw: yaw, sunTravels: sunT, sunIrradiance: sunI, sunReach: reach, sky: skyR, exposure: ex, fog: SIMD4(0, 0, 0, 0), format: format)
+                if showCar { dr.encodeCar(enc, vp: vp, model: model, chassis: chassis, steer: steer, spins: spins, blur: blur, eye: eye, ground: ground, yaw: yaw, sunTravels: sunT, sunIrradiance: sunI, sunReach: reach, sky: skyR, exposure: ex, fog: SIMD4(0, 0, 0, 0), format: format)
                     if showLife { dr.encodeGlows(enc, vp: vp, model: model, eye: eye, groundZ: ground.z, wetRoad: wetRoad, format: format) }
                     dr.encodeSpray(enc, vp: vp, model: chassis, speed: spd, wetness: wetRoad, sunIrradiance: sunI, sky: skyR, exposure: ex, format: format) }
             }
             let kmh = d.car.speedKmh.isFinite ? Int(d.car.speedKmh.rounded()) : -1
             if kmh != lastSpeedShown, frame % 4 == 0 { lastSpeedShown = kmh; let g = d.car.gear; let gs: String = g < 0 ? "R" : (g == 0 ? "N" : String(g)); speedText = "\(kmh) km/h   \(gs)" }
+            if frame % 6 == 0 { let rv = Double(min(1, max(0, d.car.rpm / 8200))); if abs(rv - revBar) > 0.015 { revBar = rv } }
         }
         if let pg = proving, let ar = actors {
             pg.advance(now: now, eye: camera.eye, yawDegrees: camera.yaw * 180 / .pi, pitchDegrees: -camera.pitchUp * 180 / .pi, firing: now.truncatingRemainder(dividingBy: 4) < 0.6)
@@ -1243,6 +1246,11 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         enc.endEncoding()
         var outCB = cb
         if fxPass != nil {
+            if let sf = renderer.surface, drive != nil {      // where the sun stands on the screen (the camera pass draws its shafts of light from there)
+                let far = camera.eye + (-sf.sunTravels) * 4.0e6
+                let cl = camera.matrix(width: w, height: h, xs: s, ys: s, xc: w / 2 - 0.5, yc: h / 2 - 0.5) * SIMD4<Float>(far.x, far.y, far.z, 1)
+                upscaler?.sunUV = cl.w > 1 ? SIMD2<Float>(cl.x / cl.w * 0.5 + 0.5, 0.5 - cl.y / cl.w * 0.5) : SIMD2<Float>(-10, -10)
+            }
             upscaler?.post = drive != nil && drive?.probe != 2 && drive?.probe != 9 && !LaunchArgs.all.contains("-no-post"); upscaler?.motionBlur = 0.4 * min(1, max(0, (abs(drive?.car.u ?? 0) - 14) / 30))   // a hint of speed at the edges, not a smear
             if splitFrame {
                 upscaler?.prepare(cb)
@@ -1367,7 +1375,11 @@ struct RootView: View {
                     }
                     Spacer()
                 }.padding(.leading, 64).padding(.bottom, 22) }
-                VStack { Spacer(); Text(game.speedText).font(.system(size: 30, weight: .heavy, design: .rounded)).foregroundColor(.white).shadow(radius: 4).padding(.bottom, 24) }
+                VStack(spacing: 5) { Spacer(); Text(game.speedText).font(.system(size: 30, weight: .heavy, design: .rounded)).foregroundColor(.white).shadow(radius: 4)
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Color.white.opacity(0.2)).frame(width: 190, height: 6)
+                        Capsule().fill(game.revBar > 0.92 ? Color.red : Color(red: 0.35, green: 0.9, blue: 0.55)).frame(width: max(6, 190 * game.revBar), height: 6)
+                    }.padding(.bottom, 18) }
             }
             if game.onExit != nil {
                 VStack { HStack { Spacer(); Text("EXIT").font(.system(size: 13, weight: .bold)).foregroundColor(.white).padding(10).background(Capsule().fill(Color.white.opacity(0.18))).onTapGesture { game.exit() } }.padding(.trailing, 70).padding(.top, 10); Spacer() }

@@ -30,7 +30,7 @@ if [[ -f $SHAFILE ]]; then
     python3 $ROOT/Experiments/SaltlineBake/car_wheels.py $STREAM/car || true
     touch $STREAM/.complete
   fi
-  ARGS=(-drive -pack $LEVEL-streamed -only -link 400 -cache-mb 9000 -http $RAW -crawl 0); WAIT=150      # the opening frame: car parked at the start, full resolution
+  ARGS=(-drive -pack $LEVEL-streamed -only -link 400 -cache-mb 9000 -http $RAW); WAIT=150      # full screen resolution; the self-driving test drives the kilometre
 fi
 echo "output: $OUT (level $LEVEL)"
 if [[ $MODE != compile ]]; then

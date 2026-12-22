@@ -48,7 +48,15 @@ final class DriveCar {
     let mu: Float = 1.02, cf: Float = 95_000, cr: Float = 112_000, power: Float = 410_000, driveMax: Float = 9_200, brakeMax: Float = 13_500
     let cdA: Float = 0.55, clA: Float = 1.9
     var speedKmh: Float { abs(u) * 3.6 }
-    var gear: Int { let s = abs(u); return u < -0.3 ? -1 : s < 0.5 ? 0 : min(6, 1 + Int(s / 13)) }
+    // The drivetrain: six gears and a final drive, a flat-topped torque curve (570 N m, about 410 kW at 7500 rpm), a paddle
+    // gearbox that changes up at 7700 rpm and down as the revs fall (sooner under braking), traction control at the tyres' limit.
+    static let ratios: [Float] = [3.15, 2.25, 1.72, 1.36, 1.12, 0.94]; static let finalDrive: Float = 3.65
+    var wheelR: Float = 0.345
+    private(set) var gearNow = 1; private(set) var rpm: Float = 900; private(set) var shiftT: Float = 0
+    private var absT: Float = 0
+    /// Each wheel's own speed (rad/s; front left, front right, rear left, rear right) and the angle it is drawn at.
+    var wheelW = [Float](repeating: 0, count: 4); var wheelAngle = [Float](repeating: 0, count: 4)
+    var gear: Int { u < -0.3 ? -1 : (abs(u) < 0.5 && throttle < 0.05 ? 0 : gearNow) }
 
     func step(_ dt: Float, throttleIn: Float, brakeIn: Float, steerIn: Float) {
         throttle = throttleIn; brake = brakeIn
@@ -62,9 +70,26 @@ final class DriveCar {
         let fzf: Float = max(600, fzf0), fzr: Float = max(600, fzr0)
         var drive: Float = 0, brakeF: Float = 0
         if brakeIn > 0.1 && u < 0.8 && throttleIn < 0.1 {            // held brake at a standstill: reverse
-            drive = u > -8 ? -4_500 * brakeIn : 0
+            drive = u > -8 ? -4_500 * brakeIn : 0; wheelSlip = 0; gearNow = 1; rpm += (1800 - rpm) * min(1, dt * 6)
         } else {
-            drive = throttleIn * min(driveMax, power / max(abs(u), 3))
+            let wheelRpm: Float = abs(u) / wheelR * 9.5493
+            shiftT = max(0, shiftT - dt)
+            if shiftT == 0 {
+                if gearNow < 6, wheelRpm * DriveCar.ratios[gearNow - 1] * DriveCar.finalDrive > 7700 { gearNow += 1; shiftT = 0.09 }
+                else if gearNow > 1, wheelRpm * DriveCar.ratios[gearNow - 2] * DriveCar.finalDrive < (brakeIn > 0.1 ? 6200 : 4300) { gearNow -= 1; shiftT = 0.07 }
+                else if gearNow < 6, throttleIn < 0.4, brakeIn < 0.1, wheelRpm * DriveCar.ratios[gearNow - 1] * DriveCar.finalDrive > 5200,
+                        wheelRpm * DriveCar.ratios[gearNow] * DriveCar.finalDrive > 3000 { gearNow += 1; shiftT = 0.09 }                // cruising: a higher gear
+                else if gearNow > 1, throttleIn > 0.85, wheelRpm * DriveCar.ratios[gearNow - 2] * DriveCar.finalDrive < 6800 { gearNow -= 1; shiftT = 0.07 }   // foot down: kick-down
+            }
+            let ratio: Float = DriveCar.ratios[gearNow - 1] * DriveCar.finalDrive
+            let slipRpm: Float = 900 + 2600 * throttleIn * max(0, 1 - abs(u) / 9)          // pulling away, the clutch slips
+            let rpmWant: Float = max(slipRpm, wheelRpm * ratio); rpm += (rpmWant - rpm) * min(1, dt * 14)
+            let x: Float = (rpm - 5900) / 5900; let torque: Float = rpm > 8200 ? 0 : 570 * max(0.4, 1 - 0.55 * x * x)
+            let asked: Float = throttleIn * torque * ratio * 0.9 / wheelR * (shiftT > 0 ? 0.1 : 1)
+            let grip: Float = 1.18 * mu * fzr                                               // traction control: what the rear tyres can carry (0-100 km/h in about 4 s)
+            wheelSlip = max(0, asked / max(grip, 1) - 1)
+            drive = min(asked, grip)
+            if u > 1 { drive -= (25 + 0.011 * rpm) * ratio / wheelR * max(0, 1 - throttleIn / 0.15) }     // engine braking, easing in as the throttle closes
             brakeF = brakeIn * brakeMax * (u >= 0 ? 1 : -1) * min(1, abs(u) / 0.4)
         }
         let rolling: Float = 190 * (u >= 0 ? 1 : -1) * min(1, abs(u) / 0.3)
@@ -88,8 +113,23 @@ final class DriveCar {
         let slip: Float = abs(atan2(v, max(abs(u), 1))) * 4; let spinUp: Float = max(0, abs(rearX) / max(fyrBase, 1) - 0.9) * 2; slide = min(1, slip + spinUp)
         let c: Float = cos(yaw), s: Float = sin(yaw); let vx: Float = c * u - s * v, vy: Float = s * u + c * v
         pos += SIMD2<Float>(vx, vy) * dt; yaw += r * dt
-        spin += u / 0.384 * dt; if spin > 1000 || spin < -1000 { spin = spin.truncatingRemainder(dividingBy: 2 * .pi) }
+        spin += u / wheelR * dt; if spin > 1000 || spin < -1000 { spin = spin.truncatingRemainder(dividingBy: 2 * .pi) }
+        // Each wheel's own speed. Braking at the tyres' limit, the anti-lock lets the wheels slow, lets go, and bites again; with
+        // more throttle than the rear tyres carry (a standing start), the rear wheels run ahead of the road before the
+        // electronics catch them.
+        let roll: Float = u / wheelR
+        let brakeAsk: Float = brakeF != 0 ? abs(brakeF) / max(mu * (fzf + fzr), 1) : 0
+        absT += dt
+        let lock: Float = brakeAsk > 0.9 ? 0.10 + 0.07 * sin(absT * 75) : 0.04 * brakeAsk
+        let low: Float = max(0, 1 - abs(u) / 14)
+        let over: Float = min(0.6, wheelSlip * 0.5) * (0.25 + 0.75 * low)
+        let wf: Float = roll * (1 - lock)
+        let wr: Float = roll * (1 - 0.5 * lock) + (u >= -0.5 ? 1 : -1) * over * max(abs(roll), 14)
+        let ease: Float = min(1, dt * 30)
+        wheelW[0] += (wf - wheelW[0]) * ease; wheelW[1] += (wf - wheelW[1]) * ease
+        wheelW[2] += (wr - wheelW[2]) * ease; wheelW[3] += (wr - wheelW[3]) * ease
     }
+    private(set) var wheelSlip: Float = 0
 }
 
 /// The live car on screen: its own mesh (car_pack.py), shaded with the level's sun and sky and the backdrop's reflections,
@@ -195,7 +235,7 @@ final class DriveRenderer {
         float da = atan2(sin(az - u.skyMap.y), cos(az - u.skyMap.y)); float glow = exp(-da * da * 2.2) * exp(-max(el, 0.0) * 3.5);
         c = saturate(c * (1.0 + glow * float3(0.42, 0.14, -0.18)) + glow * float3(0.05, 0.02, 0.0));
         float up = smoothstep(0.08, 0.7, el) * (1.0 - glow * 0.6);                       // higher up: cooler, blue-grey
-        c = mix(c, c * float3(0.8, 0.9, 1.12), up);
+        c = mix(c, c * float3(0.74, 0.88, 1.16), up);
         float hz = smoothstep(0.16, 0.0, abs(el - 0.01)); float lum0 = dot(c, float3(0.2126, 0.7152, 0.0722));
         float3 hcol = mix(float3(0.42, 0.44, 0.58), float3(1.0, 0.62, 0.36), saturate(glow * 1.6));
         c = mix(c, hcol, hz * 0.38 * saturate(1.0 - lum0 * 1.4));      // dark land near the horizon takes the air's colour (distance), the bright sky does not
@@ -206,7 +246,7 @@ final class DriveRenderer {
             c += pt * float3(1.0, 0.72, 0.4) * 0.55 * (1.0 - glow * 0.7);
         }
         c = saturate(mix(c, c * c * (3.0 - 2.0 * c), 0.45));
-        float sl = dot(c, float3(0.2126, 0.7152, 0.0722)); c = saturate(mix(float3(sl), c, 1.08)) * 0.9;
+        float sl = dot(c, float3(0.2126, 0.7152, 0.0722)); c = saturate(mix(float3(sl), c, 0.96)) * 0.9;
         return half4(half3(c), 1.0h);
     }
     // birds: gulls wheeling over the coast, crows on the verge (DriveBirds); 42 corners each, shaped and flapped here
@@ -298,6 +338,15 @@ final class DriveRenderer {
     fragment half4 spray_frag(PV in [[stage_in]]) {
         float r2 = dot(in.q, in.q); float a = in.a * exp(-r2 * 4.0) * step(r2, 1.0) * (0.6 + 0.4 * fract(sin(dot(floor(in.q * 6.0), float2(12.9, 78.2))) * 43758.5));
         return half4(half3(in.col), half(a));
+    }
+    // a fast wheel's blur: the turning parts drawn again, fainter, a little behind in their turn
+    vertex CV carg_vert(CIn in [[stage_in]], constant CU &u [[buffer(1)]]) {
+        CV o; float4 w = u.model * float4(in.pos, 1.0); o.world = w.xyz; o.position = u.vp * w;
+        o.nrm = normalize((u.model * float4(in.nrm, 0.0)).xyz); o.uv = in.uv; o.hgt = 0.0; o.local = in.pos; return o;
+    }
+    fragment half4 carg_frag(CV in [[stage_in]], constant CU &u [[buffer(1)]], constant CM &m [[buffer(2)]],
+                             texture2d<float> tex [[texture(0)]], texture2d<float> sky [[texture(1)]], sampler s [[sampler(0)]]) {
+        half4 c = car_shade(in, u, m, tex, sky, s); c.a = half(u.extra.w); return c;
     }
     struct ShU { float4x4 vp; float4 centre; float4 size; };
     struct ShV { float4 position [[position]]; float2 q; };
@@ -483,7 +532,7 @@ final class DriveRenderer {
     }
 
     /// The car's soft shadow on the road, then the car.
-    func encodeCar(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, model: simd_float4x4, chassis: simd_float4x4, steer: Float, spin: Float, eye: SIMD3<Float>, ground: SIMD3<Float>, yaw: Float,
+    func encodeCar(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, model: simd_float4x4, chassis: simd_float4x4, steer: Float, spins: [Float], blur: [Float], eye: SIMD3<Float>, ground: SIMD3<Float>, yaw: Float,
                    sunTravels: SIMD3<Float>, sunIrradiance: SIMD3<Float>, sunReach: Float, sky: SIMD3<Float>, exposure: Float, fog: SIMD4<Float>, format: MTLPixelFormat) {
         if let sp = try? pipe("shadow", format, blend: true) {
             let shift = SIMD2(sunTravels.x, sunTravels.y) / max(-sunTravels.z, 0.25) * 0.25 * inchesPerMetre        // a little away from the sun
@@ -513,8 +562,8 @@ final class DriveRenderer {
         enc.setVertexBuffer(vb, offset: 0, index: 0); enc.setVertexBytes(&u, length: MemoryLayout<CU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<CU>.stride, index: 1)
         enc.setFragmentTexture(self.sky ?? white, index: 1); enc.setFragmentSamplerState(sampler, index: 0)
         // each wheel turns about its own centre: the front ones by the steering, the rolling parts by the distance driven
-        func wheelModel(_ w: Int, _ rolls: Bool) -> simd_float4x4 {
-            let c = wheelCentres[w]; let a: Float = w < 2 ? steer : 0; let r: Float = rolls ? spin : 0
+        func wheelModel(_ w: Int, _ rolls: Bool, behind: Float = 0) -> simd_float4x4 {
+            let c = wheelCentres[w]; let a: Float = w < 2 ? steer : 0; let r: Float = rolls ? (w < spins.count ? spins[w] : 0) - behind : 0
             let ca = cos(a), sa = sin(a), cr = cos(r), sr = sin(r)
             let turn = simd_float4x4(rows: [SIMD4<Float>(ca, -sa, 0, 0), SIMD4<Float>(sa, ca, 0, 0), SIMD4<Float>(0, 0, 1, 0), SIMD4<Float>(0, 0, 0, 1)])
             let roll = simd_float4x4(rows: [SIMD4<Float>(cr, 0, sr, 0), SIMD4<Float>(0, 1, 0, 0), SIMD4<Float>(-sr, 0, cr, 0), SIMD4<Float>(0, 0, 0, 1)])
@@ -533,6 +582,20 @@ final class DriveRenderer {
             if brakeMats.contains(p.material) { m.emit *= 1 + 4 * brakeGlow }
             enc.setFragmentBytes(&m, length: MemoryLayout<Mat>.stride, index: 2); enc.setFragmentTexture(textures[p.material] ?? white, index: 0)
             enc.drawIndexedPrimitives(type: .triangle, indexCount: p.count, indexType: .uint32, indexBuffer: ib, indexBufferOffset: p.first * 4)
+        }
+        // spokes at speed: two fainter copies of each wheel's turning parts, a little behind in their turn (what the eye and a
+        // camera see of a fast wheel); nothing extra is drawn while the wheels turn slowly
+        if blur.contains(where: { abs($0) > 0.02 }), let gp = try? pipe("carg", format, vertexLayout: true, alpha: true) {
+            enc.setRenderPipelineState(gp); enc.setDepthStencilState(depthTest)
+            for (back, alpha) in [(Float(0.5), Float(0.5)), (Float(1.0), Float(0.3))] {
+                for p in parts where p.count > 0 && p.material < mats.count && p.spin && p.wheel >= 0 && p.wheel < 4 && p.wheel < blur.count && abs(blur[p.wheel]) > 0.02 {
+                    u.model = wheelModel(p.wheel, true, behind: blur[p.wheel] * back); u.extra.w = alpha
+                    enc.setVertexBytes(&u, length: MemoryLayout<CU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<CU>.stride, index: 1)
+                    var m = mats[p.material]
+                    enc.setFragmentBytes(&m, length: MemoryLayout<Mat>.stride, index: 2); enc.setFragmentTexture(textures[p.material] ?? white, index: 0)
+                    enc.drawIndexedPrimitives(type: .triangle, indexCount: p.count, indexType: .uint32, indexBuffer: ib, indexBufferOffset: p.first * 4)
+                }
+            }
         }
     }
 }
@@ -554,6 +617,8 @@ final class DriveMode {
     private(set) var routeIndex = 0
     private var bodyPitch: Float = 0, bodyPitchV: Float = 0, bodyRoll: Float = 0, bodyRollV: Float = 0, heave: Float = 0, heaveV: Float = 0, lastGround: Float = 0
     private var camHd: Float = 0, camPos = SIMD3<Float>(0, 0, 0), camLook = SIMD3<Float>(0, 0, 0), camT: Float = 0, kick: Float = 0, started = false
+    /// How far behind (radians) each wheel's blurred copies trail: 0 while it turns slowly enough to be seen sharp.
+    private(set) var wheelBlur = [Float](repeating: 0, count: 4); private var lastGear = 1
     var fov: Float = 52
     var lapStart = CACurrentMediaTime()
     /// Screenshots of what the phone drew (Documents/drive-shot-N.png), a few seconds apart from the start.
@@ -575,6 +640,7 @@ final class DriveMode {
     init(folder: URL, device: MTLDevice, auto: Bool) throws {
         route = try DriveRoute(url: folder.appendingPathComponent("openworld-poses.json")); renderer = try DriveRenderer(device: device, folder: folder); self.auto = auto
         birds = DriveBirds(route: route)
+        car.wheelR = renderer.wheelRadius
         reset(at: startPoint())
     }
 
@@ -656,7 +722,18 @@ final class DriveMode {
         // the body on its springs: it dives under braking, squats under power, leans out of corners, and bounces over bumps
         let wantPitch: Float = max(-0.05, min(0.05, car.ax * 0.0042)), wantRoll: Float = max(-0.06, min(0.06, car.ay * 0.0055))
         let bump: Float = (car.z - lastGround) / max(dt, 0.001); lastGround = car.z
+        if car.gearNow != lastGear { bodyPitchV += car.gearNow > lastGear ? 0.14 : -0.09; lastGear = car.gearNow }     // a gear change nods the nose
         bodyPitchV += (95 * (wantPitch - bodyPitch) - 11 * bodyPitchV) * dt; bodyPitch += bodyPitchV * dt
+        // The wheels as drawn. A 120 Hz screen shows a wheel 120 times a second: turning faster than about a fifth of a radian a
+        // frame, its spokes seem to stand still or run backwards. So the drawn turn per frame eases off toward that limit
+        // (always forward, always moving), and the spokes blur by how much faster the wheel really turns.
+        let capW: Float = 0.2 / max(dt, 1.0 / 240)
+        for i in 0..<4 {
+            let w = car.wheelW[i]; var a = car.wheelAngle[i] + capW * tanh(w / capW) * dt
+            if abs(a) > 500 { a = a.truncatingRemainder(dividingBy: 2 * .pi) }
+            car.wheelAngle[i] = a
+            let real = abs(w) * dt; wheelBlur[i] = real > 0.1 ? min(0.42, (real - 0.1) * 0.9) * (w >= 0 ? 1 : -1) : 0
+        }
         bodyRollV += (80 * (wantRoll - bodyRoll) - 10 * bodyRollV) * dt; bodyRoll += bodyRollV * dt
         heaveV += (-140 * heave - 13 * heaveV - max(-3, min(3, bump)) * 4) * dt; heave = max(-0.05, min(0.05, heave + heaveV * dt))
         car.roll = bodyRoll
