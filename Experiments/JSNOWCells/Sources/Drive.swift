@@ -612,10 +612,26 @@ final class DriveRenderer {
                 indices = bin.withUnsafeBytes { device.makeBuffer(bytes: $0.baseAddress!.advanced(by: nv * 32), length: ni * 4, options: []) }
                 parts = (j["parts"] as? [[String: Any]] ?? []).map { Part(first: ($0["first"] as? NSNumber)?.intValue ?? 0, count: ($0["count"] as? NSNumber)?.intValue ?? 0, material: ($0["material"] as? NSNumber)?.intValue ?? 0,
                                                                           wheel: ($0["wheel"] as? NSNumber)?.intValue ?? -1, spin: ($0["spin"] as? Bool) ?? false) }
+                // The model's tail reaches almost to the road and, seen from the chase camera, hides the rear tyres. Raise the outer
+                // corners of the tail over the wheels (as a real GT car's are cut) and set the rear wheels a little wider.
+                if let vp = vertices?.contents().assumingMemoryBound(to: Float.self) {
+                    var isWheel = [Bool](repeating: false, count: nv)
+                    bin.withUnsafeBytes { raw in
+                        let ix = raw.baseAddress!.advanced(by: nv * 32).assumingMemoryBound(to: UInt32.self)
+                        for pt in parts where pt.wheel >= 0 && pt.first + pt.count <= ni { for t in pt.first..<(pt.first + pt.count) { isWheel[Int(ix[t])] = true } }
+                    }
+                    func smooth(_ a: Float, _ b: Float, _ x: Float) -> Float { let t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
+                    for v in 0..<nv {
+                        let x = vp[v * 8], y = vp[v * 8 + 1], z = vp[v * 8 + 2]
+                        if isWheel[v] { if x < 0 { vp[v * 8 + 1] = y + (y < 0 ? -0.04 : 0.04) }; continue }
+                        let w = smooth(-1.25, -1.75, x) * smooth(0.48, 0.64, abs(y)), floorZ: Float = 0.5
+                        if z < floorZ { vp[v * 8 + 2] = z + (floorZ - (floorZ - z) * 0.12 - z) * w }
+                    }
+                }
                 if let ws = j["wheels"] as? [[String: Any]], ws.count == 4 {
                     var cs: [SIMD3<Float>] = []
                     for w in ws { let c = (w["centre"] as? [NSNumber] ?? []).map { $0.floatValue }; if c.count == 3 { cs.append(SIMD3(c[0], c[1], c[2])) } }
-                    if cs.count == 4 { wheelCentres = cs }; wheelRadius = (ws[0]["radius"] as? NSNumber)?.floatValue ?? wheelRadius
+                    if cs.count == 4 { wheelCentres = cs; wheelCentres[2].y += 0.04; wheelCentres[3].y -= 0.04 }; wheelRadius = (ws[0]["radius"] as? NSNumber)?.floatValue ?? wheelRadius
                 }
                 for (k, mj) in (j["materials"] as? [[String: Any]] ?? []).enumerated() {
                     let base = (mj["base"] as? [NSNumber] ?? []).map { $0.floatValue }, emit = (mj["emit"] as? [NSNumber] ?? []).map { $0.floatValue }
