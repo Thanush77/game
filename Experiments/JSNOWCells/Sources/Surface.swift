@@ -193,7 +193,9 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         float3 dv = -float3(vd); float az = atan2(dv.y, dv.x);
         float2 huv = float2(fract(u.skyMap.x - (az - u.skyMap.y) / 6.2831853), 0.5 - 0.035);
         half3 hz = skyTex.sample(tex, huv, level(5.0)).rgb;
-        half fa = half(1.0 - exp(-dist / (2400.0 * 39.37))) * 0.9h;
+        // the air between: thicker to the eye toward the low sun, where the damp air glows (palms and hills fade into gold)
+        float toSun = saturate(dot(dv, -u.sun.xyz)); toSun = toSun * toSun * toSun;
+        half fa = half(1.0 - exp(-dist * (1.0 + 1.8 * toSun) / (1700.0 * 39.37))) * 0.92h;
         s = mix(s, hz, fa);
     }
     half f = half(1.0 - exp(-dist * u.fog.w)); s = mix(s, half3(u.fog.rgb), f);

@@ -117,14 +117,14 @@ final class DriveCar {
         // Each wheel's own speed. Braking at the tyres' limit, the anti-lock lets the wheels slow, lets go, and bites again; with
         // more throttle than the rear tyres carry (a standing start), the rear wheels run ahead of the road before the
         // electronics catch them.
-        let roll: Float = u / wheelR
+        let rollW: Float = u / wheelR
         let brakeAsk: Float = brakeF != 0 ? abs(brakeF) / max(mu * (fzf + fzr), 1) : 0
-        absT += dt
+        absT += dt; if absT > 400 { absT -= 400 }
         let lock: Float = brakeAsk > 0.9 ? 0.10 + 0.07 * sin(absT * 75) : 0.04 * brakeAsk
         let low: Float = max(0, 1 - abs(u) / 14)
         let over: Float = min(0.6, wheelSlip * 0.5) * (0.25 + 0.75 * low)
-        let wf: Float = roll * (1 - lock)
-        let wr: Float = roll * (1 - 0.5 * lock) + (u >= -0.5 ? 1 : -1) * over * max(abs(roll), 14)
+        let wf: Float = rollW * (1 - lock)
+        let wr: Float = rollW * (1 - 0.5 * lock) + (u >= -0.5 ? 1 : -1) * over * max(abs(rollW), 14)
         let ease: Float = min(1, dt * 30)
         wheelW[0] += (wf - wheelW[0]) * ease; wheelW[1] += (wf - wheelW[1]) * ease
         wheelW[2] += (wr - wheelW[2]) * ease; wheelW[3] += (wr - wheelW[3]) * ease

@@ -913,5 +913,8 @@ enum GPUProbe {
     /// to find how much more work fits in a 120 fps frame. Apple GPUs lower their clock when work is light, so gpuMs
     /// at one copy says little about headroom.
     static let ramp = LaunchArgs.all.contains("-gpu-ramp")
-    static var copies: Int { ramp ? 1 << (Int(CACurrentMediaTime() / 10) % 8) : 1 }
+    /// -copies N: the level drawn N times every frame, each copy shaded in full: if the frame rate holds, the level alone takes
+    /// at most 1/N of what the GPU can do in a frame (SALTLINE's headroom test).
+    static let fixedCopies: Int = { if let i = LaunchArgs.all.lastIndex(of: "-copies"), i + 1 < LaunchArgs.all.count, let n = Int(LaunchArgs.all[i + 1]), n >= 1, n <= 64 { return n }; return 1 }()
+    static var copies: Int { ramp ? 1 << (Int(CACurrentMediaTime() / 10) % 8) : fixedCopies }
 }
