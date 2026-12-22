@@ -1,12 +1,4 @@
-20:40:33
-AREA cards fern_02_v2 4486 x3 size 1.1 0.35
-AREA fern_02_v3 moved back from the road 112
-AREA cards fern_02_v3 4486 x3 size 0.8 0.21
-AREA shrub_04 moved back from the road 1
-AREA cards shrub_04 1815 x3 size 0.42 0.22
-AREA cards shrub_03_v0 1232 x3 size 0.23 0.4
-AREA cards shrub_03_v1 1232 x3 size 0.2 0.35
-AREA cards shrub_03_v2 1232 x3 size 0.15 0.3
+20:44:34
 AREA cards shrub_03_v3 1232 x3 size 0.13 0.26
 AREA cards island_tree_03 833 x3 size 4.01 2.62
 AREA cards island_tree_02 1594 x3 size 5.63 3.41
@@ -29,9 +21,17 @@ AREA cards shrub_02 838 x3 size 4.63 2.55
 AREA anthurium_botany_01_v0 moved back from the road 28
 AREA cards anthurium_botany_01_v0 389 x3 size 1.44 0.5
 AREA anthurium_botany_01_v1 moved back from the road 19
+AREA cards anthurium_botany_01_v1 389 x3 size 0.87 0.47
+AREA anthurium_botany_01_v2 moved back from the road 19
+AREA cards anthurium_botany_01_v2 389 x3 size 0.87 0.36
+AREA anthurium_botany_01_v3 moved back from the road 15
+AREA cards anthurium_botany_01_v3 389 x3 size 0.54 0.3
+AREA anthurium_botany_01_v4 moved back from the road 14
+AREA cards anthurium_botany_01_v4 389 x3 size 0.41 0.16
+AREA pachira_aquatica_01_v0 moved back from the road 7
 ---
-Fra:1 Mem:2943.64M (Peak 3040.46M) | Time:00:00.07 | Mem:50.81M, Peak:50.81M | Scene, ViewLayer | Updating Images | Loading sky.hdr
-Fra:1 Mem:3455.64M (Peak 3455.64M) | Time:00:00.49 | Mem:562.81M, Peak:562.81M | Scene, ViewLayer | Updating Camera Volume
-Fra:1 Mem:3455.64M (Peak 3455.64M) | Time:00:00.49 | Mem:562.81M, Peak:562.81M | Scene, ViewLayer | Updating Lookup Tables
-Fra:1 Mem:3455.64M (Peak 3455.64M) | Time:00:00.49 | Mem:562.89M, Peak:562.89M | Scene, ViewLayer | Updating Lights
-Fra:1 Mem:3455.64M (Peak 3455.64M) | Time:00:00.49 | Mem:562.89M, Peak:562.89M | Scene, ViewLayer | Updating Lights | Importance map
+Fra:1 Mem:2907.99M (Peak 4919.03M) | Time:00:05.12 | Compositing | Operation 12-12
+Fra:1 Mem:2907.99M (Peak 4919.03M) | Time:00:05.12 | Compositing | Operation 13-12
+Saved: '/home/runner/area/tex/card_pachira_aquatica_01_v0_a0.png'
+Time: 00:05.13 (Saving: 00:00.01)
+
