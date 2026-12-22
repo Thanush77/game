@@ -45,6 +45,9 @@ def terrain_material():
         pm2 = N.new('ShaderNodeMapRange'); pm2.inputs[1].default_value = 0.3; pm2.inputs[2].default_value = 0.7; pm2.inputs[3].default_value = 0.8; pm2.inputs[4].default_value = 1.15; L.new(pv2.outputs['Fac'], pm2.inputs[0])
         pmm = N.new('ShaderNodeMath'); pmm.operation = 'MULTIPLY'; L.new(pm1.outputs[0], pmm.inputs[0]); L.new(pm2.outputs[0], pmm.inputs[1])
         pvm = N.new('ShaderNodeVectorMath'); pvm.operation = 'SCALE'; L.new(ncol, pvm.inputs[0]); L.new(pmm.outputs[0], pvm.inputs['Scale']); ncol = pvm.outputs[0]
+        # (dry earth and grit are matt: with the scans' own smoothness the ground behind the rail mirrored the sky at a glancing
+        #  angle and lay there as a white sheet)
+        rmx = N.new('ShaderNodeMath'); rmx.operation = 'MAXIMUM'; rmx.inputs[1].default_value = 0.88; L.new(nrou, rmx.inputs[0]); nrou = rmx.outputs[0]
         c = mix(nt, nearF.outputs[0], c, ncol); near_n = (nearF.outputs[0], nnor, nrou)
     c = mix(nt, sandF.outputs[0], c, sand['diff'])
     if DAY:
