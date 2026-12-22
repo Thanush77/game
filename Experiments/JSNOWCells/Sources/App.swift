@@ -1177,6 +1177,14 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             let was = dr.shadeEnds ?? SIMD2<Float>(sunNose, sunTail); dr.shadeEnds = was + (SIMD2<Float>(sunNose, sunTail) - was) * 0.14
             let sunT = sf.sunTravels, sunI = sf.sunIrradiance, skyR = sf.skyRadiance, ex = sf.exposure
             let showCar = d.probe != 6, showSky = true, showLife = true, birds = d.birds.instances, spd = abs(d.car.u), wetRoad = sf.wetness, marks = d.marks
+            // the other cars near enough to be seen (within 330 m)
+            var nearCars: [(simd_float4x4, Float, SIMD3<Float>, SIMD3<Float>, Float, Float)] = []
+            for o in d.traffic.cars where o.on && o.pos.z != 0 {
+                let away = simd_length(SIMD2<Float>(o.pos.x - d.car.pos.x, o.pos.y - d.car.pos.y)); if away > 330 { continue }
+                let at = o.pos * inchesPerMetre; let lit: Float = sf.light(at: at + SIMD3<Float>(0, 0, 40))?.x ?? 1
+                nearCars.append((DriveTraffic.model(o), o.spin, o.paint, at, o.yaw, lit))
+            }
+            let others = nearCars
             // how much the camera looks toward the sun (the spray glows with the sun behind it)
             let camF = camera.forward; let sunAhead: Float = pow(max(0, -(camF.x * sunT.x + camF.y * sunT.y + camF.z * sunT.z)), 3)
             renderer.overlay = { enc, vp, format in
@@ -1184,6 +1192,9 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                 dr.encodeWires(enc, vp: vp, eye: eye, format: format)
                 if showLife { dr.encodeBirds(enc, vp: vp, eye: eye, birds: birds, sunTravels: sunT, sunIrradiance: sunI, sky: skyR, exposure: ex, format: format) }
                 if showCar { dr.encodeMarks(enc, vp: vp, eye: eye, marks: marks, format: format) }
+                for o in others {                                        // the other cars on the road
+                    dr.encodeOther(enc, vp: vp, model: o.0, spin: o.1, paint: o.2, eye: eye, ground: o.3, yaw: o.4, sunTravels: sunT, sunIrradiance: sunI, sunReach: o.5, sky: skyR, exposure: ex, wetRoad: wetRoad, format: format)
+                }
                 if showCar { dr.encodeCar(enc, vp: vp, model: model, chassis: chassis, steer: steer, spins: spins, blur: blur, eye: eye, ground: ground, yaw: yaw, sunTravels: sunT, sunIrradiance: sunI, sunReach: reach, sky: skyR, exposure: ex, fog: SIMD4(0, 0, 0, 0), format: format)
                     if showLife { dr.encodeGlows(enc, vp: vp, model: model, eye: eye, groundZ: ground.z, wetRoad: wetRoad, format: format) }
                     dr.encodeSpray(enc, vp: vp, model: chassis, speed: spd, wetness: wetRoad, sunIrradiance: sunI * reach, sky: skyR, exposure: ex, towardSun: sunAhead, format: format) }

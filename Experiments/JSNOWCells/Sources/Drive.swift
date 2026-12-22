@@ -414,6 +414,17 @@ final class DriveRenderer {
     private(set) var envReady = false
     /// The camera is inside the car: its glass is left out (seen from inside it is clear).
     var seenFromInside = false
+    /// While another car is drawn: its paint (the player's own is the level's black).
+    private var paintOverride: SIMD3<Float>?
+    /// Another car on the road: the same build in its own colour, lamps lit, with its shadow and its picture in the wet road.
+    func encodeOther(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, model: simd_float4x4, spin: Float, paint: SIMD3<Float>, eye: SIMD3<Float>, ground: SIMD3<Float>, yaw: Float,
+                     sunTravels: SIMD3<Float>, sunIrradiance: SIMD3<Float>, sunReach: Float, sky: SIMD3<Float>, exposure: Float, wetRoad: Float, format: MTLPixelFormat) {
+        let keep = (shadeEnds, brakeGlow, seenFromInside); shadeEnds = nil; brakeGlow = 0; seenFromInside = false; paintOverride = paint
+        encodeCar(enc, vp: vp, model: model, chassis: model, steer: 0, spins: [spin, spin, spin, spin], blur: [0, 0, 0, 0], eye: eye, ground: ground, yaw: yaw,
+                  sunTravels: sunTravels, sunIrradiance: sunIrradiance, sunReach: sunReach, sky: sky, exposure: exposure, fog: SIMD4(0, 0, 0, 0), format: format)
+        encodeGlows(enc, vp: vp, model: model, eye: eye, groundZ: ground.z, wetRoad: wetRoad, format: format)
+        paintOverride = nil; shadeEnds = keep.0; brakeGlow = keep.1; seenFromInside = keep.2
+    }
     /// The finished cube of the car's surroundings (nil until all six sides were drawn once).
     var surroundings: MTLTexture? { envReady ? envCube : nil }
     /// How much sun reaches the car's nose and its tail (0 to 1): tree shadows pass along the body.
@@ -697,6 +708,7 @@ final class DriveRenderer {
             enc.setFragmentTexture(self.sky ?? white, index: 1); enc.setFragmentTexture(envReady ? envCube : noCube, index: 2); enc.setFragmentSamplerState(sampler, index: 0)
             for p in parts where p.count > 0 && p.material < mats.count && (mats[p.material].params.z == 1 || mats[p.material].params.z == 3) {
                 var m = mats[p.material]
+                if let pc = paintOverride, m.params.z == 1 { m.base = SIMD4(pc, 1) }
                 if brakeMats.contains(p.material) { m.emit *= 1 + 4 * brakeGlow }
                 enc.setFragmentBytes(&m, length: MemoryLayout<Mat>.stride, index: 2); enc.setFragmentTexture(textures[p.material] ?? white, index: 0)
                 enc.drawIndexedPrimitives(type: .triangle, indexCount: p.count, indexType: .uint32, indexBuffer: ib, indexBufferOffset: p.first * 4)
@@ -726,6 +738,7 @@ final class DriveRenderer {
             }
             var m = mats[p.material]
             if seenFromInside, m.params.z == 2 { continue }
+            if let pc = paintOverride, m.params.z == 1 { m.base = SIMD4(pc, 1) }
             if brakeMats.contains(p.material) { m.emit *= 1 + 4 * brakeGlow }
             enc.setFragmentBytes(&m, length: MemoryLayout<Mat>.stride, index: 2); enc.setFragmentTexture(textures[p.material] ?? white, index: 0)
             enc.drawIndexedPrimitives(type: .triangle, indexCount: p.count, indexType: .uint32, indexBuffer: ib, indexBufferOffset: p.first * 4)
@@ -752,6 +765,8 @@ final class DriveMode {
     let route: DriveRoute; let car = DriveCar(); let renderer: DriveRenderer; let auto: Bool; let birds: DriveBirds
     /// The car's sound (made as it plays) and the tracks its tyres leave. The self-driving test is silent unless -loud; -silent turns sound off.
     let sound: DriveSound?; let marks: DriveMarks
+    /// Other cars on the road (-no-traffic leaves the road empty).
+    let traffic: DriveTraffic
     /// The sprint: the clock starts with the car's first metre and stops one kilometre on (or near the road's end, if it is shorter);
     /// then the car is put back at the start. The best time is kept on the phone.
     private(set) var timing = false, lapClock: Double = 0, lastTime: Double? = nil, best: Double? = nil
@@ -816,6 +831,7 @@ final class DriveMode {
     init(folder: URL, device: MTLDevice, auto: Bool) throws {
         route = try DriveRoute(url: folder.appendingPathComponent("openworld-poses.json")); renderer = try DriveRenderer(device: device, folder: folder); self.auto = auto
         birds = DriveBirds(route: route); marks = DriveMarks(device: device)
+        traffic = DriveTraffic(route: route, cars: LaunchArgs.all.contains("-no-traffic") ? 0 : 3)
         bestKey = "saltline-best-\(route.points.count)"; let kept = UserDefaults.standard.double(forKey: bestKey); best = kept > 1 ? kept : nil
         let silent = LaunchArgs.all.contains("-silent") || (auto && !LaunchArgs.all.contains("-loud"))
         sound = silent ? nil : DriveSound()
@@ -933,6 +949,15 @@ final class DriveMode {
         heaveV += (-140 * heave - 13 * heaveV - max(-3, min(3, bump)) * 4) * dt; heave = max(-0.05, min(0.05, heave + heaveV * dt))
         car.roll = bodyRoll
         renderer.brakeGlow += ((car.brake > 0.05 && car.u > 0.5 ? 1 : 0) - renderer.brakeGlow) * min(1, dt * 18)
+        // the other cars: each keeps its lane; touching one costs speed and shakes the camera
+        traffic.step(dt: dt, route: route, player: car.pos, playerIndex: routeIndex) { [weak self] x, y, z in
+            guard let self = self, let s = surface else { return nil }; return self.ground(s, x, y, z) }
+        for k in traffic.cars.indices where traffic.cars[k].on {
+            let o = traffic.cars[k]; let gap = car.pos - SIMD2<Float>(o.pos.x, o.pos.y); let dist = simd_length(gap)
+            if dist < 2.5, dist > 0.01 {
+                car.pos += gap / dist * (2.5 - dist); car.u *= 0.35; car.v *= 0.35; car.r *= 0.3; car.hit = 1; traffic.struck(k)
+            }
+        }
         // what the tyres leave on the road, and what the car sounds like
         let wetNow: Float = surface?.wetness ?? 0.85, spNow: Float = simd_length(SIMD2(car.u, car.v))
         do {
@@ -1233,5 +1258,49 @@ final class DriveSound {
     func set(rpm: Float, load: Float, speed: Float, slide: Float, wet: Float, volume: Float) {
         want[0] = max(600, min(9000, rpm.isFinite ? rpm : 900)); want[1] = max(0, min(1, load)); want[2] = max(0, min(120, speed.isFinite ? speed : 0))
         want[3] = max(0, min(1, slide)); want[4] = max(0, min(1, wet)); want[5] = max(0, min(1, volume))
+    }
+}
+
+
+/// Other cars on the road: the same GT in other colours, each holding the oncoming lane at its own steady speed with its
+/// lamps lit. They come into being far ahead, beyond what the camera draws, and are taken away once well behind the player.
+final class DriveTraffic {
+    struct Car { var s: Float = 0; var speed: Float = 24; var paint = SIMD3<Float>(0.5, 0.5, 0.5); var pos = SIMD3<Float>(0, 0, 0); var yaw: Float = 0; var spin: Float = 0; var on = false; var held: Float = 0; var wait: Float = 0 }
+    private(set) var cars: [Car] = []; private var seed: UInt32 = 77_123
+    private func rnd() -> Float { seed = seed &* 1_664_525 &+ 1_013_904_223; return Float(seed >> 8) / Float(1 << 24) }
+    /// The oncoming lane's middle lies 3.6 m to the left of the route (the route is the middle of the player's lane).
+    static let lane: Float = 3.6
+    init(route: DriveRoute, cars n: Int) {
+        let paints: [SIMD3<Float>] = [SIMD3(0.55, 0.56, 0.58), SIMD3(0.36, 0.012, 0.014), SIMD3(0.035, 0.05, 0.085), SIMD3(0.62, 0.6, 0.55)]
+        for k in 0..<max(0, n) { var c = Car(); c.paint = paints[k % paints.count]; c.speed = 21 + 5 * rnd(); c.wait = Float(k) * 4.5 + 1; cars.append(c) }
+    }
+    /// A car that was run into stands a moment, then drives on.
+    func struck(_ k: Int) { if k < cars.count { cars[k].held = 2.5 } }
+    func step(dt: Float, route: DriveRoute, player: SIMD2<Float>, playerIndex: Int, ground: (Float, Float, Float) -> Float?) {
+        let n = route.points.count; guard n > 400 else { return }
+        for k in cars.indices {
+            var c = cars[k]
+            if !c.on {
+                c.wait -= dt
+                // far ahead of the player, past what is drawn; never closer than 340 m (near the road's end no more set out)
+                let from = playerIndex + 430 + Int(rnd() * 180)
+                if c.wait <= 0, from < n - 12 { c.s = Float(from); c.on = true; c.held = 0; c.speed = 21 + 5 * rnd(); c.pos = SIMD3<Float>(0, 0, 0) } else if c.wait <= 0 { c.wait = 2 }
+                cars[k] = c; if !c.on { continue }
+            }
+            if c.held > 0 { c.held -= dt } else { c.s -= c.speed * dt; c.spin += min(c.speed / 0.36, 24) * dt }
+            if c.s < 3 || c.s < Float(playerIndex) - 130 { c.on = false; c.wait = 3 + 6 * rnd(); cars[k] = c; continue }
+            let i = max(0, min(n - 2, Int(c.s))); let f = c.s - Float(i); let a = route.points[i], b = route.points[i + 1]
+            let y = route.yaws[i]; let left = SIMD2<Float>(-sin(y), cos(y))
+            let x = a.x + (b.x - a.x) * f + left.x * DriveTraffic.lane, yy = a.y + (b.y - a.y) * f + left.y * DriveTraffic.lane
+            let flat = a.z + (b.z - a.z) * f - 1.2
+            let z = ground(x, yy, flat + 1.5) ?? flat
+            c.pos = SIMD3(x, yy, c.pos.z == 0 ? z : c.pos.z + (z - c.pos.z) * min(1, dt * 12)); c.yaw = y + .pi
+            cars[k] = c
+        }
+    }
+    /// Where a car stands, for the renderer (car space to inches).
+    static func model(_ c: Car) -> simd_float4x4 {
+        let cz = cos(c.yaw), sz = sin(c.yaw), k = inchesPerMetre
+        return simd_float4x4(columns: (SIMD4<Float>(cz * k, sz * k, 0, 0), SIMD4<Float>(-sz * k, cz * k, 0, 0), SIMD4<Float>(0, 0, k, 0), SIMD4<Float>(c.pos * k, 1)))
     }
 }
