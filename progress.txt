@@ -1,17 +1,4 @@
-09:32:14
-AREA fern_02_v1 moved back from the road 5
-AREA cards fern_02_v1 3735 x3 size 1.27 0.43
-AREA fern_02_v2 moved back from the road 9
-AREA cards fern_02_v2 3735 x3 size 1.1 0.35
-AREA fern_02_v3 moved back from the road 7
-AREA cards fern_02_v3 3735 x3 size 0.8 0.21
-AREA cards island_tree_02 1651 x3 size 5.63 3.41
-AREA cards island_tree_03 845 x3 size 4.01 2.62
-AREA cards shrub_01 835 x3 size 1.48 0.4
-AREA shrub_02 moved back from the road 44
-AREA cards shrub_02 822 x3 size 4.63 2.55
-AREA cards island_tree_01 818 x3 size 6.55 5.03
-AREA cards tree_small_02 794 x3 size 5.18 4.56
+09:36:15
 AREA cards shrub_04 1547 x3 size 0.42 0.22
 AREA calathea_orbifolia_01_v0 moved back from the road 11
 AREA cards calathea_orbifolia_01_v0 300 x3 size 0.76 0.42
@@ -29,9 +16,22 @@ AREA cards anthurium_botany_01_v0 356 x3 size 1.44 0.5
 AREA anthurium_botany_01_v1 moved back from the road 7
 AREA cards anthurium_botany_01_v1 356 x3 size 0.87 0.47
 AREA anthurium_botany_01_v2 moved back from the road 6
+AREA cards anthurium_botany_01_v2 356 x3 size 0.87 0.36
+AREA anthurium_botany_01_v3 moved back from the road 7
+AREA cards anthurium_botany_01_v3 356 x3 size 0.54 0.3
+AREA anthurium_botany_01_v4 moved back from the road 8
+AREA cards anthurium_botany_01_v4 356 x3 size 0.41 0.16
+AREA pachira_aquatica_01_v0 moved back from the road 1
+AREA cards pachira_aquatica_01_v0 118 x3 size 0.93 1.3
+AREA pachira_aquatica_01_v1 moved back from the road 3
+AREA cards pachira_aquatica_01_v1 118 x3 size 0.78 0.74
+AREA pachira_aquatica_01_v2 moved back from the road 6
+AREA cards pachira_aquatica_01_v2 118 x3 size 1.29 1.15
+AREA pachira_aquatica_01_v3 moved back from the road 6
+AREA cards pachira_aquatica_01_v3 118 x3 size 1.39 1.9
 ---
-Fra:1 Mem:2730.36M (Peak 4656.86M) | Time:00:03.56 | Compositing | Operation 12-12
-Fra:1 Mem:2730.36M (Peak 4656.86M) | Time:00:03.56 | Compositing | Operation 13-12
-Saved: '/home/runner/area/tex/card_anthurium_botany_01_v2_a2.png'
-Time: 00:03.57 (Saving: 00:00.00)
+Fra:1 Mem:2798.31M (Peak 5300.80M) | Time:00:17.12 | Compositing | Operation 12-12
+Fra:1 Mem:2798.31M (Peak 5300.80M) | Time:00:17.12 | Compositing | Operation 13-12
+Saved: '/home/runner/area/tex/card_island_tree_03_lod_a0.png'
+Time: 00:17.18 (Saving: 00:00.06)
 
