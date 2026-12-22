@@ -22,7 +22,7 @@ animals and cars the same way: indirect light from six directions and the sun's 
 area.json fields used here: tileM (tile size in metres, default 48), texelCm (light atlas texel, default 8; 20-25 for a city),
 textureMax (largest texture side sent to the phone, default 1024).
 """
-import argparse, hashlib, io, json, math, shutil, struct, sys, time, zlib
+import argparse, hashlib, io, json, math, os, shutil, struct, sys, time, zlib
 from pathlib import Path
 import numpy as np
 
@@ -109,6 +109,7 @@ def tile_mesh(out, parts, t):
 def rasterise(pos, nrm, luv, faces, W, H):
     """Every texel centre a triangle covers: its world position and normal."""
     P = np.zeros((H, W, 3), np.float32); Nn = np.zeros((H, W, 3), np.float32); m = np.zeros((H, W), bool); uv = luv * [W, H]
+    inside = np.zeros((H, W), bool); thin = os.environ.get('THIN_TEXELS', '1') != '0'
     for a, b, c in faces:
         ua, ub, uc = uv[a], uv[b], uv[c]
         x0 = max(int(np.floor(min(ua[0], ub[0], uc[0]) - .5)), 0); x1 = min(int(np.ceil(max(ua[0], ub[0], uc[0]) - .5)), W - 1)
@@ -120,8 +121,19 @@ def rasterise(pos, nrm, luv, faces, W, H):
         l0 = ((ub[1] - uc[1]) * (xs - uc[0]) + (uc[0] - ub[0]) * (ys - uc[1])) / d
         l1 = ((uc[1] - ua[1]) * (xs - uc[0]) + (ua[0] - uc[0]) * (ys - uc[1])) / d; l2 = 1 - l0 - l1
         ins = (l0 >= -1e-4) & (l1 >= -1e-4) & (l2 >= -1e-4)
-        if not ins.any(): continue
-        yy, xx = np.nonzero(ins); l = np.stack([l0[ins], l1[ins], l2[ins]], 1)
+        if ins.any():
+            yy, xx = np.nonzero(ins); l = np.stack([l0[ins], l1[ins], l2[ins]], 1)
+            P[y0 + yy, x0 + xx] = l @ pos[[a, b, c]]; n = l @ nrm[[a, b, c]]
+            Nn[y0 + yy, x0 + xx] = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12); m[y0 + yy, x0 + xx] = True; inside[y0 + yy, x0 + xx] = True
+        if not thin: continue
+        # A triangle narrower than a texel (a guardrail's folds, a wire, a sign's edge) passes between texel centres and was left
+        # unlit: black on the phone wherever the picture read those texels. Texels it touches without holding their centre take the
+        # light of its nearest point (never over a texel some triangle does hold).
+        c0 = np.maximum(l0, 0); c1 = np.maximum(l1, 0); c2 = np.maximum(l2, 0); cs = np.maximum(c0 + c1 + c2, 1e-12); c0 = c0 / cs; c1 = c1 / cs; c2 = c2 / cs
+        qx = c0 * ua[0] + c1 * ub[0] + c2 * uc[0]; qy = c0 * ua[1] + c1 * ub[1] + c2 * uc[1]
+        near = (~ins) & ((qx - xs) ** 2 + (qy - ys) ** 2 <= 0.5) & ~inside[y0:y1 + 1, x0:x1 + 1]
+        if not near.any(): continue
+        yy, xx = np.nonzero(near); l = np.stack([c0[near], c1[near], c2[near]], 1)
         P[y0 + yy, x0 + xx] = l @ pos[[a, b, c]]; n = l @ nrm[[a, b, c]]
         Nn[y0 + yy, x0 + xx] = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12); m[y0 + yy, x0 + xx] = True
     return P, Nn, m
