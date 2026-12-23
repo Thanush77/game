@@ -1,0 +1,102 @@
+view 2 at 5850 m, 64 samples, look sea
+PLACE rock_09 27 places, 1 plants in the file
+PLACE dry_branches_medium_01 7 places, 3 plants in the file
+PLACE bark_debris_01 13 places, 4 plants in the file
+PLACE coast_line_02 9 places, 1 plants in the file
+PLACE root_cluster_02 9 places, 5 plants in the file
+PLACE coast_land_rocks_02 3 places, 1 plants in the file
+PLACE dead_tree_trunk_02 4 places, 1 plants in the file
+PLACE root_cluster_01 6 places, 1 plants in the file
+PLACE tree_stump_01 8 places, 1 plants in the file
+PLACE coast_rocks_03 3 places, 1 plants in the file
+PLACE coast_rocks_05 2 places, 1 plants in the file
+PLACE dead_tree_trunk 6 places, 1 plants in the file
+PLACE coast_land_rocks_03 5 places, 1 plants in the file
+PLACE coast_land_rocks_04 4 places, 1 plants in the file
+PLACE plants3d 337
+LITTER leaves 12880 stones 2047 twigs 229
+CAR materials given their own colours: ['Material_2', 'Mirror', 'Hardware', 'plate', 'Brake', 'Rim2', 'Rim1']
+CAR wheels straight, calipers set: [('WheelFrontL', 115, 0.96), ('WheelFrontR', 25, 0.96), ('WheelRearL', 125, 0.96), ('WheelRearR', 125, 0.96)]
+CAR tow strap at [-0.45, 1.92, 0.4]
+CAR driver seated
+CAR paint: stripes and road dust on ['Paint 1 Carmine', 'Paint 2 Carmine']
+LIFE texture missing None
+LIFE prop Barrel_01 size 0.56 x 0.56 x 0.88 m, 2682 faces
+LIFE prop plastic_crate_01 size 0.30 x 0.41 x 0.26 m, 18320 faces
+LIFE prop wooden_crate_02 size 0.53 x 1.17 x 0.46 m, 5176 faces
+LIFE prop propane_tank size 0.34 x 0.34 x 0.55 m, 5238 faces
+LIFE prop wooden_bucket_01 size 0.37 x 0.34 x 0.55 m, 5116 faces
+LIFE prop metal_jerrycan size 0.35 x 0.17 x 0.46 m, 20022 faces
+LIFE prop trashbag size 0.53 x 0.46 x 0.57 m, 4482 faces
+LIFE prop old_tyre size 0.60 x 0.16 x 0.60 m, 2880 faces
+LIFE prop wooden_picnic_table size 2.24 x 3.02 x 0.75 m, 10210 faces
+LIFE prop painted_wooden_bench size 1.16 x 0.50 x 0.89 m, 630 faces
+LIFE prop metal_trash_can size 1.85 x 0.56 x 0.91 m, 13960 faces
+LIFE prop water_manhole_cover size 0.69 x 0.69 x 0.07 m, 6301 faces
+LIFE stall built at 129 3901
+LIFE prop ocean_buoy size 1.07 x 0.95 x 2.66 m, 12240 faces
+LIFE landing built: bank foot at 22 m (7.7 m down), waterline at 35 m, 46 steps
+LIFE prop concrete_road_barrier size 1.55 x 0.64 x 0.83 m, 60928 faces
+LIFE barriers built
+LIFE watch hut built
+LIFE prop utility_box_01 size 0.52 x 0.43 x 1.12 m, 4404 faces
+LIFE 25 built meshes, 47 scanned things set out
+AIR sky seen by the camera at 1.0 times the photograph
+FAR mountains 369360 points, crest 2091 m
+AIR slab: 1/e every 10000 m, its light [0.439, 0.472, 0.574] ; top 70.0 m, out to 12000.0 m
+FAR islet 0 at 3100 m: 235 x 235 points 4.0 m apart, top 75 m, 13051 faces, 1085 of surf
+FAR islet 1 at 4300 m: 163 x 163 points 4.0 m apart, top 37 m, 7791 faces, 906 of surf
+FAR islet 2 at 3600 m: 238 x 238 points 5.0 m apart, top 106 m, 10731 faces, 737 of surf
+FAR islet 3 at 5200 m: 253 x 253 points 6.0 m apart, top 61 m, 13160 faces, 586 of surf
+FAR islet 4 at 6100 m: 313 x 313 points 6.0 m apart, top 143 m, 21849 faces, 1019 of surf
+FAR built: 152 houses; lighthouse (x, y, ground, metres from the camera) (-2112, 5763, 19.9, 2874) ; masts at bearings [66, 306] heights [581, 360]
+FAR cloud shadows: sheet at 1600.0 m, clear over the camera to 500 m, sun 47.9 deg up
+FAR gulls 21
+SEA shore pieces: 814 scanned pieces stand in or by the water; they add 14628 m2 of land to the terrain's 206904
+SEA sheet: 207762 corners 205065 squares; land corners 221532 of 562520 ; water under 2 m: 69154 ; foam over 0.3: 28277 ; rocks with a collar: 3 ; swell to 0.75 m ; terrain step 1.99
+SEA material: bottom through the water, foam net
+SEA wet sand: 2012 triangles on the sand's own corners, a wash of 7.5 m
+SEA things: 24 buoys and trap markers
+SEA things: a coaster on the horizon
+DONE hero
+STEP geometry 0.1
+STEP p20_road 0.0
+STEP p30_scatter 24.2
+STEP scatter 0.0
+STEP p35_palms 0.0
+STEP p36_plants 0.3
+STEP p37_plantmesh 0.0
+STEP place 0.2
+STEP p38_place 0.0
+STEP litter 0.2
+STEP p39_litter 0.0
+STEP car 3.8
+STEP p40_car 0.0
+STEP life 2.1
+STEP p41_life 0.0
+STEP p50_sky 1.8
+STEP sky 4.7
+STEP p55_far 0.1
+STEP far_islets 1.4
+STEP far_built 0.2
+STEP far_life 0.1
+STEP p56_farlife 0.0
+STEP shallows 3.9
+STEP p57_shallows 0.0
+STEP seathings 0.3
+STEP p58_seathings 0.0
+STEP grade 0.0
+STEP p60_grade 0.0
+STEP p90_area 0.3
+STEP preview_render 247.6
+--- memory (highest, last)
+MEM 15600 MB used of 15983, disk free 84743 MB, 05:29:51
+MEM 7018 MB used of 15983, disk free 84743 MB, 05:33:31
+MEM 882 MB used of 15983, disk free 84743 MB, 05:33:41
+--- the log's last lines
+Fra:1 Mem:4371.47M (Peak 14447.31M) | Time:04:06.96 | Compositing | Operation 43-42
+Saved: '/home/runner/out/preview.jpg'
+Time: 04:07.16 (Saving: 00:00.19)
+
+STEP preview_render 247.6
+DONE hero
