@@ -1,0 +1,83 @@
+view 1 at 5750 m, 32 samples, look plants
+PLANT thinned coast_rocks_05 771724 faces to 46303
+PLANT thinned dead_tree_trunk 101802 faces to 29999
+PLANT thinned dead_tree_trunk_02 83128 faces to 29999
+PLANT thinned root_cluster_01 225261 faces to 29999
+PLANT thinned root_cluster_02_a 213939 faces to 29999
+PLANT thinned root_cluster_02_d 30754 faces to 30000
+PLANT thinned root_cluster_02_f 37478 faces to 30000
+PLANT thinned sand_rocks_small_01_LOD0 739469 faces to 44368
+PLANT thinned single_root 61027 faces to 30000
+PLANT thinned stone_01 53520 faces to 29999
+PLANT thinned tree_stump_01 41046 faces to 29999
+PLANT thinned 20 heavy rocks and trunks
+PLANT palms 42 in 4 kinds
+PLACE grass_medium_02 25741 places, 3 plants in the file
+PLACE grass_medium_01 8685 places, 17 plants in the file
+PLACE fern_02 1835 places, 4 plants in the file
+PLACE island_tree_01 350 places, 1 plants in the file
+PLACE island_tree_03 363 places, 1 plants in the file
+PLACE island_tree_02 662 places, 1 plants in the file
+PLACE anthurium_botany_01 278 places, 6 plants in the file
+PLACE pachira_aquatica_01 78 places, 4 plants in the file
+PLACE tree_small_02 325 places, 1 plants in the file
+PLACE shrub_02 285 places, 1 plants in the file
+PLACE shrub_04 763 places, 1 plants in the file
+PLACE shrub_03 550 places, 4 plants in the file
+PLACE shrub_01 312 places, 1 plants in the file
+PLACE rock_07 560 places, 1 plants in the file
+PLACE coast_rocks_02 24 places, 1 plants in the file
+PLACE boulder_01 44 places, 1 plants in the file
+PLACE rock_face_02 22 places, 1 plants in the file
+PLACE coast_rocks_01 31 places, 1 plants in the file
+PLACE calathea_orbifolia_01 169 places, 5 plants in the file
+PLACE rock_face_01 27 places, 1 plants in the file
+PLACE coast_line_01 15 places, 1 plants in the file
+PLACE weed_plant_02 331 places, 5 plants in the file
+PLACE celandine_01 144 places, 5 plants in the file
+PLACE grass_bermuda_01 295 places, 21 plants in the file
+PLACE stone_01 25 places, 1 plants in the file
+PLACE periwinkle_plant 171 places, 6 plants in the file
+PLACE dandelion_01 187 places, 5 plants in the file
+PLACE bark_debris_01 21 places, 4 plants in the file
+PLACE shrub_sorrel_01 173 places, 11 plants in the file
+PLACE nettle_plant 151 places, 6 plants in the file
+PLACE dead_tree_trunk_02 9 places, 1 plants in the file
+PLACE coast_rocks_05 3 places, 1 plants in the file
+PLACE single_root 18 places, 1 plants in the file
+PLACE root_cluster_02 20 places, 5 plants in the file
+PLACE rock_09 28 places, 1 plants in the file
+PLACE tree_stump_01 7 places, 1 plants in the file
+PLACE dry_branches_medium_01 16 places, 3 plants in the file
+PLACE root_cluster_01 14 places, 1 plants in the file
+PLACE sand_rocks_small_01 14 places, 1 plants in the file
+PLACE coast_land_rocks_02 4 places, 1 plants in the file
+PLACE coast_line_02 6 places, 1 plants in the file
+PLACE coast_rocks_03 3 places, 1 plants in the file
+PLACE dead_tree_trunk 5 places, 1 plants in the file
+PLACE coast_land_rocks_03 3 places, 1 plants in the file
+PLACE coast_land_rocks_04 2 places, 1 plants in the file
+PLACE wild_rooibos_bush 23 places, 4 plants in the file
+PLACE plants3d 845
+STEP p10_ground 0.8
+STEP p15_ocean 0.0
+STEP geometry 0.3
+STEP p20_road 0.0
+STEP p30_scatter 22.6
+STEP scatter 1.1
+STEP p35_palms 0.0
+STEP p36_plants 0.7
+STEP p37_plantmesh 0.0
+STEP place 0.3
+STEP p38_place 0.0
+--- memory (highest, last)
+MEM 4041 MB used of 15983, disk free 60155 MB, 08:58:48
+MEM 2992 MB used of 15983, disk free 60155 MB, 08:58:38
+MEM 4041 MB used of 15983, disk free 60155 MB, 08:58:48
+--- the log's last lines
+PLACE coast_land_rocks_04 2 places, 1 plants in the file
+PLACE wild_rooibos_bush 23 places, 4 plants in the file
+PLACE plants3d 845
+STEP place 0.3
+STEP p38_place 0.0
+PART p39_litter.py
