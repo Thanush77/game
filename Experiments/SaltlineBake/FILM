@@ -1,5 +1,5 @@
-5740 2 1 24
+5740 12 3 24
 LOOK_SPEED=25
-LOOK_W=864
-LOOK_H=396
-# test: two frames on one machine
+LOOK_W=956
+LOOK_H=440
+# test 2: half a second, moving sea

@@ -80,5 +80,5 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
           D=Experiments/SaltlineBake/area-results/film-${GITHUB_RUN_NUMBER}; mkdir -p $D; ls ~/f | wc -l; cp ~/f/film_0000.jpg $D/ || true
           ffmpeg -loglevel error -y -framerate 24 -pattern_type glob -i "$HOME/f/film_*.jpg" -c:v libx264 -crf 14 -preset slow -pix_fmt yuv420p -movflags +faststart $D/film.mp4; ls -la $D
-          git config user.name "saltline-bake"; git config user.email "saltline-bake@users.noreply.github.com"; git add $D; git commit -q -m "SALTLINE film ${GITHUB_RUN_NUMBER}"
+          git config user.name "saltline-bake"; git config user.email "saltline-bake@users.noreply.github.com"; cp ~/f/*0.jpg $D/ 2>/dev/null; git add --sparse $D; git commit -q -m "SALTLINE film ${GITHUB_RUN_NUMBER}"
           for t in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin saltline-bake && git push -q && break; sleep 7; done

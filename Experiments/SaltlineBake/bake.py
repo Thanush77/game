@@ -242,7 +242,7 @@ if LOOK and os.environ.get('FILM') and S.get('film'):
                 _c, _l, _p, _y = _put_at(1.0 + _v * (_t + _dt))
                 # a chase camera is not on rails: it breathes with the road
                 _j = _t + _dt; _c = _c + Vector((0, 0, 0.012 * math.sin(_j * 9.1) + 0.008 * math.sin(_j * 23.0)))
-                co.location = _c; co.rotation_euler = (_l - _c).to_track_quat('-Z', 'Y').to_euler(); co.keyframe_insert('location', frame=_fr); co.keyframe_insert('rotation_euler', frame=_fr)
+                co.location = _c; co.rotation_euler = (_l - _c).to_track_quat("-Z", "Y").to_euler("XYZ", co.rotation_euler); co.keyframe_insert('location', frame=_fr); co.keyframe_insert('rotation_euler', frame=_fr)
                 if 'rig' in globals():
                     _z0 = _wh.setdefault('z', rig.location.z - S['car']['pos'][2])
                     rig.location = _p + Vector((0, 0, _z0 + 0.004 * math.sin(_j * 13.0))); rig.rotation_euler = (0, 0, _y + math.pi / 2); rig.keyframe_insert('location', frame=_fr); rig.keyframe_insert('rotation_euler', frame=_fr)
