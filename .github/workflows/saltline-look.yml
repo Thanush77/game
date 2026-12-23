@@ -6,7 +6,7 @@ name: SALTLINE look (Blender frames)
 on:
   push:
     branches: [saltline-bake]
-    paths: ['Experiments/SaltlineBake/LOOK']
+    paths: ['Experiments/SaltlineBake/LOOK', 'Experiments/SaltlineBake/looks/*.look']
 permissions:
   contents: write
 concurrency: { group: 'saltline-look-${{ github.run_id }}', cancel-in-progress: false }
@@ -23,6 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 2
           sparse-checkout: |
             Experiments/SaltlineGame/game
             Experiments/SaltlineBake
@@ -42,6 +43,11 @@ jobs:
           nproc; free -g | head -2
       - name: The stretch and the scans
         run: |
+          # several people work on the scene at once: each pushes a file of its own, Experiments/SaltlineBake/looks/<name>.look (same
+          # lines as LOOK), changed in the LAST commit of the push; that file is this run's LOOK. A line VIEWS=2 renders only frames 1-2.
+          F=$(git diff --name-only HEAD~1 HEAD -- 'Experiments/SaltlineBake/looks/*.look' 2>/dev/null | head -1)
+          if [ -n "$F" ] && [ -f "$F" ]; then cp "$F" Experiments/SaltlineBake/LOOK; echo "LOOKNAME=$(basename "$F" .look)" >> $GITHUB_ENV; echo "look file: $F"; fi
+          NV=$(grep -E '^VIEWS=' Experiments/SaltlineBake/LOOK | head -1 | cut -d= -f2); if [ -n "$NV" ] && [ "${{ matrix.view }}" -gt "$NV" ]; then echo "SKIP=1" >> $GITHUB_ENV; echo "frame not asked for"; exit 0; fi
           read A B C D SPP REST < Experiments/SaltlineBake/LOOK || true
           set -- $A $B $C $D; S0=${!1:-5400}; eval "S0=\${${{ matrix.view }}}"; S0=${S0:-5400}
           echo "S0=$S0" >> $GITHUB_ENV; echo "SPP=${SPP:-96}" >> $GITHUB_ENV
@@ -55,15 +61,16 @@ jobs:
           # a line "PV_NAME=a b c d" gives NAME a different value in each of the four frames (to compare a setting side by side)
           grep -E '^PV_[A-Z_]+=' Experiments/SaltlineBake/LOOK | while IFS= read -r L; do N=${L%%=*}; N=${N#PV_}; V=$(echo "${L#*=}" | cut -d' ' -f${{ matrix.view }}); echo "$N=$V" >> $GITHUB_ENV; done || true
           # variables for the look (LOOK_EV, LOOK_CURVE, SKY_NAME ...) can follow on later lines of LOOK as NAME=value
-          grep -E '^[A-Z_]+=' Experiments/SaltlineBake/LOOK | grep -v -E '^(TURNS|ORBITS|CAPTURES|OFFSETS|PV_[A-Z_]+)=' >> $GITHUB_ENV || true
+          grep -E '^[A-Z_]+=' Experiments/SaltlineBake/LOOK | grep -v -E '^(TURNS|ORBITS|CAPTURES|OFFSETS|VIEWS|PV_[A-Z_]+)=' >> $GITHUB_ENV || true
           AREA=1 LOOK_RICH=1 node Experiments/SaltlineBake/export_section.mjs $S0 $((S0 + 300)) ~/section
           python3 Experiments/SaltlineBake/fetch_assets.py ~/assets 2>&1 | tail -3
       - name: Path-trace the frame (CPU)
+        if: env.SKIP != '1'
         run: |
           set -o pipefail
-          ~/blender/blender -b --python Experiments/SaltlineBake/bake.py -- ~/section ~/assets ~/out $SPP 1024 2>&1 | tee ~/bake.log | grep -E 'STEP|DONE|Error|Traceback|SKY|CAPTURE|SEA|LITTER|AIR|GROUND|SPEED' | tail -n 80
+          ~/blender/blender -b --python Experiments/SaltlineBake/bake.py -- ~/section ~/assets ~/out $SPP 1024 2>&1 | tee ~/bake.log | grep -E 'STEP|DONE|Error|Traceback|SKY|CAPTURE|SEA|LITTER|AIR|GROUND|SPEED|LIFE|SURF|PLANT|FAR|CAR|PLACE' | tail -n 120
       - name: Save the frame to the branch
-        if: always()
+        if: always() && env.SKIP != '1'
         run: |
           D=Experiments/SaltlineBake/area-results/look-${GITHUB_RUN_NUMBER}
           mkdir -p $D
@@ -74,7 +81,8 @@ jobs:
           if [ "${LIST_MODELS:-}" = "1" ] && [ "${{ matrix.view }}" = "1" ]; then
             for T in models textures; do curl -sS -A 'saltline-bake/1.0' "https://api.polyhaven.com/assets?t=$T" | python3 -c "import json,sys; d=json.load(sys.stdin); [print(k, '|', ','.join(v.get('categories', [])), '|', ','.join(v.get('tags', [])[:12])) for k, v in sorted(d.items())]" > $D/polyhaven-$T.txt || true; done
           fi
-          { echo "view ${{ matrix.view }} at $S0 m, $SPP samples"; grep -E -A6 'STEP|Error|Traceback|SEA|LITTER|AIR|GROUND|SPEED' ~/bake.log | tail -n 60; } > $D/view-${{ matrix.view }}.txt 2>/dev/null || true
+          { echo "view ${{ matrix.view }} at $S0 m, $SPP samples, look ${LOOKNAME:-LOOK}"; grep -E -A14 'Traceback' ~/bake.log | tail -n 70; grep -E 'Error|SEA|LITTER|AIR|GROUND|SPEED|LIFE|SURF|PLANT|FAR|CAR|PLACE|DONE' ~/bake.log | tail -n 60; grep -E 'STEP' ~/bake.log | tail -n 30; } > $D/view-${{ matrix.view }}.txt 2>/dev/null || true
+          git checkout -q -- Experiments/SaltlineBake/LOOK 2>/dev/null || true
           git config user.name "saltline-bake"; git config user.email "saltline-bake@users.noreply.github.com"
           git add $D && git commit -q -m "SALTLINE look ${GITHUB_RUN_NUMBER}, view ${{ matrix.view }}" || exit 0
           for t in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin saltline-bake && git push -q && break; sleep $((RANDOM % 20 + 5)); done
