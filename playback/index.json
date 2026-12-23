@@ -1,0 +1,1 @@
+{"version": 1, "unit": "metres, z up (the level's own axes; the engine multiplies by 39.37)", "depth": {"coding": "log16", "near": 0.5, "ratio": 40000.0, "sky": 0}, "views": [], "tests": []}
