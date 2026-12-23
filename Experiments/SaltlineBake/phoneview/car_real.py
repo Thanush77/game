@@ -91,7 +91,8 @@ def car_shade(P, local, n, v, uv, mi, new, wheel, pix, fwd, through=0.0, smear=0
     h = norm(L + v); ndh = np.maximum(np.sum(n * h, -1, keepdims=True), 0)
     amb = (np.array([0.05, 0.045, 0.04]) * (0.5 - n[..., 2:3] * 0.5) + SKY_RAD * (n[..., 2:3] * 0.5 + 0.5)) * openness
     r0 = -v + 2 * np.sum(n * v, -1, keepdims=True) * n; r = r0.copy(); r[..., 2] = np.maximum(r[..., 2], 0.02)
-    ground = np.array([0.075, 0.07, 0.062]) * (SUN_IRR * shade * max(L[2], 0.1) + SKY_RAD * 2.0) / 3.14159
+    ground = np.array([0.125, 0.12, 0.11] if new else [0.075, 0.07, 0.062]) * (SUN_IRR * shade * max(L[2], 0.1) + SKY_RAD * 2.0) / 3.14159
+    if new: amb = amb + ground * 3.14159 * 0.55 * (0.5 - 0.5 * n[..., 2:3]) * openness
     below = smooth(0.03, -0.08, r0[..., 2:3]); tl = np.zeros_like(below); tree = np.zeros(3)
     if new and wheel < 0:
         rl = np.maximum(np.linalg.norm(r0[..., :2], axis=-1, keepdims=True), 0.001); sd = np.abs(r0[..., 0:1] * fwd[1] - r0[..., 1:2] * fwd[0]) / rl
@@ -108,6 +109,8 @@ def car_shade(P, local, n, v, uv, mi, new, wheel, pix, fwd, through=0.0, smear=0
     alpha = np.ones_like(ndv)
     if kind == 1:
         fc = 0.055 + 0.945 * (1 - ndv) ** 5; envc = env_at(0.0)
+        if new:
+            g_ = smooth(0.35, -0.35, r0[..., 2:3]); sf = sky_at(norm(r), 5.0) * (1 - g_) + ground * g_; sf = sf * 0.35 + 0.65 * (sf @ np.array([0.2126, 0.7152, 0.0722]))[..., None]; c = c + np.array([0.052, 0.052, 0.053]) * sf * (0.45 + 0.55 * openness)
         ac = 0.0009; dc = ac / (3.14159 * (ndh * ndh * (ac - 1) + 1) ** 2); ab = 0.09; db = ab / (3.14159 * (ndh * ndh * (ab - 1) + 1) ** 2)
         c = c * (1 - fc) + fc * envc * 0.8 * (0.55 + 0.45 * openness) + fc * (np.minimum(dc, 400.0) * 0.25 + np.minimum(db, 6.0) * 0.05) * SUN_IRR * ndl * shade
     elif kind == 2:

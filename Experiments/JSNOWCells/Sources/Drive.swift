@@ -401,7 +401,11 @@ final class DriveRenderer {
         float3 r0 = reflect(-v, n); float3 r = r0; r.z = max(r.z, 0.02);
         bool haveSky = u.skyMap.z > 0.5;
         // below the horizon the car mirrors the road and the verge, not the sky: the dark lower half and the bright horizon line on its flanks
-        float3 groundRad = float3(0.075, 0.07, 0.062) * (u.sunIrr.rgb * shade * max(-u.sun.z, 0.1) + u.sky.rgb * 2.0) / 3.14159;
+        // (23 Dec, fxm 1, daylight) The noon road beside the car is a bright grey sheet: it lights the shaded flanks and tail from below
+        // and shows in them. Before, the shaded side got a fixed trace of light from below and the whole tail read as one black mass.
+        bool lit = (fxm & 1) != 0 && u.skyMap.z > 2.5;
+        float3 groundRad = (lit ? float3(0.125, 0.12, 0.11) : float3(0.075, 0.07, 0.062)) * (u.sunIrr.rgb * shade * max(-u.sun.z, 0.1) + u.sky.rgb * 2.0) / 3.14159;
+        if (lit) amb += groundRad * 3.14159 * 0.55 * (0.5 - 0.5 * n.z) * openness;
         float below = smoothstep(0.03, -0.08, r0.z);
         bool haveCube = u.more.x > 0.5;
         // (23 Dec, fxm 2) With no cube of the surroundings the car mirrored sky down to the horizon line on every side. What stands
@@ -433,6 +437,13 @@ final class DriveRenderer {
             float ac = 0.0009; float dc = ac / (3.14159 * pow(ndh * ndh * (ac - 1.0) + 1.0, 2.0));
             float ab = 0.09; float db = ab / (3.14159 * pow(ndh * ndh * (ab - 1.0) + 1.0, 2.0));
             float3 sunC = u.sunIrr.rgb * ndl * shade;
+            // the metal flakes under the coat: a soft, broad, dark grey mirror of what lies round the car (this is what draws a dark
+            // car's form in its own shade; the coat alone mirrors a twentieth and leaves it black)
+            if (lit) {
+                float3 soft = mix(haveSky ? skyAt(sky, s, normalize(r), u.skyMap, 5.0) : u.sky.rgb, groundRad, smoothstep(0.35, -0.35, r0.z));
+                soft = mix(soft, float3(dot(soft, float3(0.2126, 0.7152, 0.0722))), 0.65);      // (the flakes are grey: only a trace of the sky's blue)
+                c += float3(0.052, 0.052, 0.053) * soft * mix(0.45, 1.0, openness) * (1.0 - film);
+            }
             c = c * (1.0 - fc) + fc * envc * 0.8 * mix(0.55, 1.0, openness) + fc * (min(dc, 400.0) * 0.25 + min(db, 6.0) * 0.05) * sunC;
         } else if (kind == 2) {   // glass: dark cabin seen through, the sky in it, the sun's point on it
             float ag = 0.0016; float dg = ag / (3.14159 * pow(ndh * ndh * (ag - 1.0) + 1.0, 2.0));
