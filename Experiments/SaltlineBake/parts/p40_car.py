@@ -410,6 +410,7 @@ if S.get('car') and os.path.exists(CAR):
     # ---- (23 December, night) the tail of the frames: car/tail.py's shapes with their materials, the paint cut open where the
     # openings are, tyres with tread, and glass that lets the light into the cabin. Last here, so whatever fails leaves the older thing.
     if DAY and not AREA_RUN and globals().get('_tparts'):
+        _new = []
         def _tm(name, col, rough, metal=0.0, coat=0.0, crough=0.03, glow=0.0):
             m_ = bpy.data.materials.new('tail_' + name); m_.use_nodes = True; b_ = m_.node_tree.nodes['Principled BSDF']
             b_.inputs['Base Color'].default_value = (col[0], col[1], col[2], 1); b_.inputs['Roughness'].default_value = rough; b_.inputs['Metallic'].default_value = metal
@@ -444,7 +445,7 @@ if S.get('car') and os.path.exists(CAR):
             nt_.links.new(_nmath(nt_, 'MULTIPLY_ADD', tw_, -0.16, 0.42), pb.inputs['Roughness']); vm_ = N_.new('ShaderNodeCombineColor')
             for k_, c_ in enumerate((0.011, 0.0115, 0.0125)): nt_.links.new(_nmath(nt_, 'MULTIPLY_ADD', tw_, c_ * 2.2, c_), vm_.inputs[k_])
             nt_.links.new(vm_.outputs[0], pb.inputs['Base Color'])
-            _tg = {}; _new = []
+            _tg = {}
             for nm_, mt_, V_, F_ in _tparts:
                 g_ = _tg.setdefault(mt_, ([], [])); b0 = len(g_[0]); g_[0].extend(V_.tolist()); g_[1].extend([tuple(b0 + i for i in f) for f in F_])
             for mt_, (V_, F_) in _tg.items():
@@ -471,6 +472,9 @@ if S.get('car') and os.path.exists(CAR):
             car_objs.extend(_new); print('CAR tail:', {k: len(v[1]) for k, v in _tg.items()}, 'faces;', len(_old), 'older pieces out', flush=True)
         except Exception:
             import traceback; traceback.print_exc()
+            # (what is left behind must not stand in the pictures of the scenery: they are made with the car's own list hidden)
+            for o in globals().get('_new', []):
+                if o not in car_objs: car_objs.append(o)
         try:
             # tyres: one mesh for all wheels of a size, laid round each wheel's own axle (the narrowest way through the old tyre)
             _tread = _tm('tread', (0.030, 0.0295, 0.029), 0.72); _wall = _tm('sidewall', (0.017, 0.0168, 0.0165), 0.48); _tcache = {}; _nt = 0
