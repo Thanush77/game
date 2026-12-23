@@ -1,0 +1,37 @@
+08:09:18
+PART p41_life.py
+LIFE texture missing None
+LIFE prop Barrel_01 size 0.56 x 0.56 x 0.88 m, 2682 faces
+LIFE prop plastic_crate_01 size 0.30 x 0.41 x 0.26 m, 18320 faces
+LIFE prop wooden_crate_02 size 0.53 x 1.17 x 0.46 m, 5176 faces
+LIFE prop propane_tank size 0.34 x 0.34 x 0.55 m, 5238 faces
+LIFE prop wooden_bucket_01 size 0.37 x 0.34 x 0.55 m, 5116 faces
+LIFE prop metal_jerrycan size 0.35 x 0.17 x 0.46 m, 20022 faces
+LIFE prop trashbag size 0.53 x 0.46 x 0.57 m, 4482 faces
+LIFE prop old_tyre size 0.60 x 0.16 x 0.60 m, 2880 faces
+LIFE prop wooden_picnic_table size 2.24 x 3.02 x 0.75 m, 10210 faces
+LIFE prop painted_wooden_bench size 1.16 x 0.50 x 0.89 m, 630 faces
+LIFE prop metal_trash_can size 1.85 x 0.56 x 0.91 m, 13960 faces
+LIFE prop water_manhole_cover size 0.69 x 0.69 x 0.07 m, 6301 faces
+LIFE stall built at 129 3901
+LIFE prop ocean_buoy size 1.07 x 0.95 x 2.66 m, 12240 faces
+LIFE landing built: bank foot at 22 m (7.7 m down), waterline at 35 m, 46 steps
+LIFE house built
+LIFE prop stone_fire_pit size 1.45 x 1.43 x 0.39 m, 3887 faces
+LIFE beach built: 2 places
+LIFE birds on the wires: 14
+LIFE prop utility_box_01 size 0.52 x 0.43 x 1.12 m, 4404 faces
+LIFE 25 built meshes, 41 scanned things set out
+PART p50_sky.py
+PART p55_far.py
+PART p56_farlife.py
+PART p57_shallows.py
+PART p58_seathings.py
+PART p60_grade.py
+PART p90_area.py
+---
+Fra:1 Mem:3230.37M (Peak 3866.03M) | Time:02:44.36 | Remaining:01:16.70 | Mem:1416.76M, Peak:1540.44M | Scene, ViewLayer | Rendered 2/4 Tiles, Sample 17/24
+Fra:1 Mem:3230.37M (Peak 3866.03M) | Time:03:06.30 | Remaining:01:00.92 | Mem:1416.76M, Peak:1540.44M | Scene, ViewLayer | Rendered 2/4 Tiles, Sample 24/24
+Fra:1 Mem:3230.37M (Peak 3866.03M) | Time:03:06.30 | Remaining:01:00.92 | Mem:1416.76M, Peak:1540.44M | Scene, ViewLayer | Rendered 3/4 Tiles, Sample 24/24
+Fra:1 Mem:3229.75M (Peak 3866.03M) | Time:03:09.35 | Remaining:00:58.54 | Mem:1416.14M, Peak:1540.44M | Scene, ViewLayer | Rendered 3/4 Tiles, Sample 1/24
+Fra:1 Mem:3229.75M (Peak 3866.03M) | Time:03:33.46 | Remaining:00:38.87 | Mem:1416.14M, Peak:1540.44M | Scene, ViewLayer | Rendered 3/4 Tiles, Sample 9/24
