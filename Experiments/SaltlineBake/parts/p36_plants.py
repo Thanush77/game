@@ -51,6 +51,36 @@ def _leaf_pictures():
     px[..., :3] = col; px[..., 3] = ((a < half) & ~notch).astype(np.float32)
     foot = int(H * 0.05); px[:foot, :, :3] = np.array([0.24, 0.3, 0.13], np.float32); px[:foot, :, 3] = 1
     out['taro'] = px
+    # ---- fern (a tree fern's frond): a midrib with a row of narrow leaflets down each side, each toothed; a green one and a dead brown one
+    H, W = 1024, 512; px = np.zeros((H, W, 4), np.float32)
+    v = (np.arange(H) + 0.5) / H; u = (np.arange(256) + 0.5) / 256 * 2 - 1; U, V = np.meshgrid(u, v); a = np.abs(U)
+    half = 0.97 * np.sin(np.pi * np.clip((V - 0.06) / 0.94, 0, 1) ** 0.75) ** 0.6 * (V > 0.06)
+    ph = (V * 42.0 + a * 3.2) % 1.0                                                                                # the leaflets slant toward the tip
+    wid = 0.66 * (1 - 0.55 * (a / np.maximum(half, 1e-3)) ** 2)                                                    # each tapers to its own point
+    tooth = 0.08 * np.sin(a * 90.0)
+    leaflet = (np.abs(ph - 0.5) < (wid + tooth) * 0.5) & (a < half)
+    rib = a < 0.022 * (1.15 - V)
+    for k in range(2):
+        g = 0.27 + 0.07 * np.sin(V * 31 + a * 9) - 0.05 * a
+        col = np.stack([g * 0.45 + 0.01, g * 0.82, g * 0.16 + 0.01], -1) if k == 0 else np.stack([g * 1.15, g * 0.8, g * 0.36], -1)
+        lr = np.exp(-((ph - 0.5) / 0.07) ** 2)[..., None] * 0.35                                                   # each leaflet's own midrib, paler
+        col = col * (1 - lr) + np.array([0.42, 0.5, 0.2] if k == 0 else [0.36, 0.27, 0.13], np.float32) * lr
+        col[rib] = (0.2, 0.17, 0.08)
+        px[:, k * 256:(k + 1) * 256, :3] = col; px[:, k * 256:(k + 1) * 256, 3] = (leaflet | rib).astype(np.float32)
+    foot = int(H * 0.05); run = (np.arange(W) / (W - 1.0))[None, :, None]
+    px[:foot, :, :3] = np.array([0.1, 0.065, 0.035], np.float32) * (1 - run) + np.array([0.24, 0.2, 0.1], np.float32) * run; px[:foot, :, 3] = 1
+    out['fern'] = px
+    # ---- flower (bougainvillea): a small pointed green leaf, and beside it a bract, magenta with a paler heart
+    H, W = 256, 512; px = np.zeros((H, W, 4), np.float32)
+    v = (np.arange(H) + 0.5) / H; u = (np.arange(256) + 0.5) / 256 * 2 - 1; U, V = np.meshgrid(u, v); a = np.abs(U)
+    half = 0.95 * np.sin(np.pi * np.clip((V - 0.05) / 0.95, 0, 1) ** 0.8) ** 0.8 * (V > 0.05)
+    g = 0.26 + 0.05 * np.sin(V * 20 + a * 6); mid = np.exp(-(U / 0.05) ** 2)[..., None]
+    px[:, :256, :3] = np.stack([g * 0.4, g * 0.75, g * 0.16], -1) * (1 - 0.4 * mid) + np.array([0.35, 0.45, 0.2], np.float32) * 0.4 * mid; px[:, :256, 3] = (a < half).astype(np.float32)
+    m_ = 0.55 + 0.12 * np.sin(V * 14 + a * 9) + 0.2 * np.exp(-((V - 0.25) / 0.2) ** 2 - (U / 0.3) ** 2)
+    px[:, 256:, :3] = np.stack([m_ * 1.0, m_ * 0.06 + 0.02, m_ * 0.42], -1) * (1 - 0.3 * mid) + np.array([0.75, 0.2, 0.45], np.float32) * 0.3 * mid; px[:, 256:, 3] = (a < half * 0.98).astype(np.float32)
+    foot = int(H * 0.06); run = (np.arange(W) / (W - 1.0))[None, :, None]
+    px[:foot, :, :3] = np.array([0.14, 0.1, 0.06], np.float32) * (1 - run) + np.array([0.2, 0.26, 0.1], np.float32) * run; px[:foot, :, 3] = 1
+    out['flower'] = px
     mats = {}
     for name, p in out.items():
         os.makedirs(os.path.join(ASSETS, 'tex'), exist_ok=True)
@@ -160,6 +190,177 @@ def plants3d_collection():
                 _blade(bm, uvl, start, heading, rise, ln, ln * rnd.uniform(0.74, 0.86), math.radians(rnd.uniform(15, 45)), math.radians(rnd.uniform(5, 12)), rnd.uniform(-0.25, 0.25), 0.0, 1.0, 0, segs=6)
         return build
 
+    # ---- what else stands and lies in a coastal forest and on the shore beside it (23 December; the path-traced frames only)
+    def heliconia(size, n, seed):
+        def build(bm, uvl):
+            rnd = random.Random(seed)
+            for k in range(n):
+                ang = k * 2.39996 + rnd.uniform(-0.4, 0.4); out = rnd.uniform(0.08, 0.5) * size; h = size * rnd.uniform(1.3, 2.3)
+                d = Vector((math.cos(ang), math.sin(ang), 0)); foot = d * out + Vector((0, 0, -0.1))
+                pts = [foot + d * (0.32 * h * (j / 4) ** 2) + Vector((0, 0, h * j / 4)) for j in range(5)]
+                _tube(bm, uvl, pts, 0.028 * size + 0.008, 0.012, 5, 0, shade=(0.55, 0.98))
+                m = rnd.randint(4, 6)
+                for j in range(m):
+                    t = 0.45 + 0.55 * j / (m - 1); p = pts[0].lerp(pts[-1], t) + d * (0.32 * h * (t * t - t))
+                    hd = ang + (math.pi if j % 2 else 0.0) * 0.55 + rnd.uniform(-0.5, 0.5); ln = size * rnd.uniform(0.85, 1.35)
+                    _blade(bm, uvl, p, hd, math.radians(rnd.uniform(48, 72)), ln, ln * rnd.uniform(0.26, 0.33), math.radians(rnd.uniform(25, 60)), math.radians(rnd.uniform(10, 20)),
+                           rnd.uniform(-0.5, 0.5), 1.0 / 3 if rnd.random() < 0.25 else 0.0, 1.0 / 3, 0, segs=8)
+        return build
+
+    def treefern(height, n, seed):
+        def build(bm, uvl):
+            rnd = random.Random(seed); lean = Vector((rnd.uniform(-0.12, 0.12), rnd.uniform(-0.12, 0.12), 0))
+            pts = [Vector((0, 0, -0.2)) + (lean * (k / 6) ** 2 + Vector((0, 0, k / 6))) * height for k in range(7)]
+            _tube(bm, uvl, pts, 0.17, 0.11, 8, 0, shade=(0.02, 0.3))
+            top = pts[-1]
+            for k in range(n):
+                age = k / max(1, n - 1); hd = k * 2.39996 + rnd.uniform(-0.3, 0.3); ln = rnd.uniform(1.9, 2.7)
+                _blade(bm, uvl, top, hd, math.radians(72 - 60 * age + rnd.uniform(-6, 6)), ln, ln * rnd.uniform(0.3, 0.36), math.radians(55 + 60 * age + rnd.uniform(-10, 10)),
+                       math.radians(rnd.uniform(4, 10)), rnd.uniform(-0.3, 0.3), 0.0, 0.5, 0, segs=12)
+            for k in range(4 + int(rnd.random() * 4)):                    # last year's fronds: brown, hanging against the trunk
+                hd = rnd.uniform(0, 6.283); ln = rnd.uniform(1.2, 1.9)
+                _blade(bm, uvl, top - Vector((0, 0, rnd.uniform(0.05, 0.3))), hd, math.radians(rnd.uniform(-82, -60)), ln, ln * 0.22, math.radians(rnd.uniform(5, 18)),
+                       math.radians(rnd.uniform(20, 40)), rnd.uniform(-0.6, 0.6), 0.5, 0.5, 0, segs=6)
+        return build
+
+    def climber(height, seed):
+        def build(bm, uvl):
+            rnd = random.Random(seed); wob = [Vector((rnd.uniform(-0.25, 0.25), rnd.uniform(-0.25, 0.25), 0)) for _ in range(9)]
+            pts = [Vector((0, 0, -0.3))] + [wob[k] * (k / 8) + Vector((0, 0, height * k / 8)) for k in range(1, 9)]
+            _tube(bm, uvl, pts, 0.36, 0.2, 10, 0, shade=(0.0, 0.16))
+            for k in range(5):                                             # buttress roots running out from the foot
+                a_ = k * 1.2566 + rnd.uniform(-0.3, 0.3); d = Vector((math.cos(a_), math.sin(a_), 0)); rl = rnd.uniform(1.0, 1.9)
+                _tube(bm, uvl, [Vector((0, 0, rnd.uniform(0.8, 1.3))) + d * 0.2, d * (0.45 * rl) + Vector((0, 0, 0.32)), d * rl + Vector((0, 0, -0.15))], 0.15, 0.05, 5, 0, shade=(0.0, 0.1))
+            z = 0.5
+            while z < height:                                              # a climbing plant's leaves all the way up, each hanging out from the bark
+                t = z / height; c = pts[min(8, int(t * 8))].lerp(pts[min(8, int(t * 8) + 1)], t * 8 - int(t * 8)); a_ = rnd.uniform(0, 6.283); r_ = 0.36 - 0.16 * t
+                ln = rnd.uniform(0.32, 0.62) * (1 + 0.5 * t)
+                _blade(bm, uvl, c + Vector((math.cos(a_), math.sin(a_), 0)) * r_, a_, math.radians(rnd.uniform(-5, 40)), ln, ln * rnd.uniform(0.36, 0.48), math.radians(rnd.uniform(60, 110)),
+                       math.radians(rnd.uniform(10, 22)), rnd.uniform(-0.6, 0.6), 1.0 / 3 if rnd.random() < 0.2 else 0.0, 1.0 / 3, 0, segs=5)
+                z += rnd.uniform(0.05, 0.14)
+            top = pts[-1]
+            for k in range(14):                                            # a ragged crown of long leaves where the climber spills over the top
+                hd = k * 2.39996; ln = rnd.uniform(0.9, 1.5)
+                _blade(bm, uvl, top + Vector((0, 0, rnd.uniform(-0.6, 0.1))), hd, math.radians(rnd.uniform(5, 60)), ln, ln * 0.3, math.radians(rnd.uniform(60, 120)), math.radians(15), rnd.uniform(-0.5, 0.5), 0.0, 1.0 / 3, 0, segs=7)
+            for k in range(4 + int(rnd.random() * 3)):                     # lianas: ropes hanging from high on the trunk in a slack curve to the ground or back to the trunk
+                a_ = rnd.uniform(0, 6.283); d = Vector((math.cos(a_), math.sin(a_), 0)); z0 = height * rnd.uniform(0.6, 0.98); reach = rnd.uniform(0.8, 2.6); z1 = rnd.uniform(-0.2, height * 0.3); sag = rnd.uniform(0.2, 0.5)
+                lp = []
+                for j in range(11):
+                    u_ = j / 10; lp.append(pts[-1] * 0 + d * (0.25 + reach * math.sin(u_ * math.pi * 0.5)) + Vector((0, 0, z0 + (z1 - z0) * u_ - sag * height * 0.25 * math.sin(u_ * math.pi))) + Vector((rnd.uniform(-0.04, 0.04), rnd.uniform(-0.04, 0.04), 0)))
+                _tube(bm, uvl, lp, rnd.uniform(0.014, 0.03), 0.012, 4, 0, shade=(0.0, 0.2))
+                for j in range(2, 10):
+                    if rnd.random() < 0.6:
+                        ln = rnd.uniform(0.16, 0.3); _blade(bm, uvl, lp[j], rnd.uniform(0, 6.283), math.radians(rnd.uniform(-30, 20)), ln, ln * 0.5, math.radians(rnd.uniform(40, 90)), math.radians(15), 0.0, 0.0, 1.0 / 3, 0, segs=3)
+        return build
+
+    def creeper(reach, n, seed):
+        def build(bm, uvl):
+            rnd = random.Random(seed)
+            for k in range(n):                                             # runners over the ground from one root, a round leaf on a short stalk every hand's width
+                a_ = k * 6.283 / n + rnd.uniform(-0.35, 0.35); ln = reach * rnd.uniform(0.5, 1.0); bend = rnd.uniform(-0.6, 0.6); lp = []
+                for j in range(9):
+                    u_ = j / 8; a2 = a_ + bend * u_; lp.append(Vector((math.cos(a2), math.sin(a2), 0)) * (ln * u_) + Vector((0, 0, 0.03 + 0.012 * math.sin(j * 2.1 + k))))
+                _tube(bm, uvl, lp, 0.006, 0.004, 3, 0, shade=(0.6, 0.95))
+                d_ = 0.1
+                while d_ < ln:
+                    u_ = d_ / ln; j = min(7, int(u_ * 8)); c = lp[j].lerp(lp[j + 1], u_ * 8 - j); ll = rnd.uniform(0.07, 0.13)
+                    _blade(bm, uvl, c, a_ + bend * u_ + rnd.choice((-1, 1)) * rnd.uniform(0.8, 1.6), math.radians(rnd.uniform(25, 60)), ll, ll * rnd.uniform(0.75, 0.95), math.radians(rnd.uniform(30, 70)),
+                           math.radians(rnd.uniform(8, 20)), 0.0, 0.0, 1.0 / 3, 0, segs=3)
+                    d_ += rnd.uniform(0.07, 0.16)
+        return build
+
+    def _nut(bm, uvl, c, r, ln, yaw, shade):
+        rings = []
+        for i in range(7):
+            th = math.pi * i / 6; rr = r * math.sin(th); zz = math.cos(th) * r * ln
+            rings.append([bm.verts.new(c + Vector((zz * math.cos(yaw) - rr * math.cos(k * 0.7854) * math.sin(yaw), zz * math.sin(yaw) + rr * math.cos(k * 0.7854) * math.cos(yaw), r + rr * math.sin(k * 0.7854))) ) for k in range(8)])
+        for i in range(6):
+            for k in range(8):
+                try:
+                    fc = bm.faces.new((rings[i][k], rings[i][(k + 1) % 8], rings[i + 1][(k + 1) % 8], rings[i + 1][k])); fc.smooth = True
+                    for lp in fc.loops: lp[uvl].uv = (shade, 0.02)
+                except Exception: pass
+
+    def coconuts(n, seed):
+        def build(bm, uvl):
+            rnd = random.Random(seed)
+            for k in range(n):
+                a_ = rnd.uniform(0, 6.283); d_ = rnd.uniform(0.3, 1.6)
+                _nut(bm, uvl, Vector((math.cos(a_) * d_, math.sin(a_) * d_, -0.02)), rnd.uniform(0.1, 0.135), rnd.uniform(1.15, 1.4), rnd.uniform(0, 6.283), rnd.choice((0.03, 0.1, 0.18, 0.3, 0.75)))
+        return build
+
+    def frond(length, seed):
+        def build(bm, uvl):
+            rnd = random.Random(seed); bend = rnd.uniform(-0.25, 0.25)
+            lp = [Vector((length * (j / 10 - 0.5), bend * length * (j / 10 - 0.5) ** 2, 0.05 + 0.1 * math.sin(j / 10 * math.pi))) for j in range(11)]
+            _tube(bm, uvl, lp, 0.035, 0.008, 4, 0, shade=(0.05, 0.25))
+            x = 0.6
+            while x < length - 0.05:
+                u_ = x / length; j = min(9, int(u_ * 10)); c = lp[j].lerp(lp[j + 1], u_ * 10 - j); ll = (0.75 * math.sin(math.pi * min(1.0, u_ * 1.05)) + 0.15) * rnd.uniform(0.8, 1.1)
+                for sd in (1, -1):
+                    _blade(bm, uvl, c, sd * math.radians(rnd.uniform(55, 80)), math.radians(rnd.uniform(4, 16)), ll, 0.045, math.radians(rnd.uniform(6, 20)), math.radians(25), rnd.uniform(-0.4, 0.4), 2.0 / 3, 1.0 / 3, 0, segs=3)
+                x += 0.065
+        return build
+
+    def bamboo(height, n, seed):
+        def build(bm, uvl):
+            rnd = random.Random(seed)
+            for k in range(n):                                             # a clump: culms close together at the foot, arching apart at the top
+                a_ = rnd.uniform(0, 6.283); d = Vector((math.cos(a_), math.sin(a_), 0)); out = rnd.uniform(0.05, 0.55); h = height * rnd.uniform(0.6, 1.0); arch = rnd.uniform(0.12, 0.42) * h
+                pts = [d * (out + arch * (j / 9) ** 2.4) + Vector((0, 0, -0.1 + h * (j / 9) - 0.22 * arch * (j / 9) ** 3)) for j in range(10)]
+                _tube(bm, uvl, pts, rnd.uniform(0.028, 0.045), 0.008, 5, 0, shade=(0.7, 0.99))
+                for j in range(3, 10):                                     # leaf sprays from the upper joints
+                    for q in range(rnd.randint(2, 4)):
+                        hd = rnd.uniform(0, 6.283); tw = pts[j] + Vector((math.cos(hd), math.sin(hd), 0.1)) * rnd.uniform(0.15, 0.5)
+                        _tube(bm, uvl, [pts[j], tw], 0.006, 0.003, 3, 0, shade=(0.8, 0.95))
+                        for e in range(rnd.randint(3, 5)):
+                            ln = rnd.uniform(0.16, 0.28); _blade(bm, uvl, pts[j].lerp(tw, rnd.uniform(0.4, 1.0)), hd + rnd.uniform(-1.0, 1.0), math.radians(rnd.uniform(-25, 35)), ln, ln * 0.14, math.radians(rnd.uniform(20, 70)), math.radians(12), rnd.uniform(-0.5, 0.5), 0.0, 1.0 / 3, 0, segs=2)
+        return build
+
+    def pandanus(height, heads, seed):
+        def build(bm, uvl):
+            rnd = random.Random(seed); top = Vector((rnd.uniform(-0.3, 0.3), rnd.uniform(-0.3, 0.3), height))
+            _tube(bm, uvl, [Vector((0, 0, 0.5)), top * 0.5 + Vector((0, 0, 0.3)), top], 0.11, 0.08, 7, 0, shade=(0.02, 0.2))
+            for k in range(7):                                             # stilt roots: straight props from the trunk down into the sand
+                a_ = k * 0.8976 + rnd.uniform(-0.2, 0.2); d = Vector((math.cos(a_), math.sin(a_), 0))
+                _tube(bm, uvl, [Vector((0, 0, rnd.uniform(0.7, 1.3))) + d * 0.08, d * rnd.uniform(0.5, 0.95) + Vector((0, 0, -0.2))], 0.04, 0.03, 5, 0, shade=(0.05, 0.2))
+            for hk in range(heads):
+                a_ = hk * 2.1 + rnd.uniform(-0.4, 0.4); d = Vector((math.cos(a_), math.sin(a_), 0)); hp = top + d * rnd.uniform(0.3, 0.9) * (hk > 0) + Vector((0, 0, rnd.uniform(-0.1, 0.5) * (hk > 0)))
+                if hk: _tube(bm, uvl, [top - Vector((0, 0, 0.5)), hp], 0.07, 0.06, 6, 0, shade=(0.02, 0.2))
+                for q in range(34):                                        # a head of long sword leaves in a spiral, the old ones bent down and brown
+                    age = q / 33.0; hd = q * 2.39996; ln = rnd.uniform(0.9, 1.5)
+                    _blade(bm, uvl, hp, hd, math.radians(78 - 95 * age + rnd.uniform(-8, 8)), ln, ln * 0.075, math.radians(20 + 70 * age), math.radians(28), rnd.uniform(-0.2, 0.2), 2.0 / 3 if age > 0.86 else (1.0 / 3 if age > 0.6 else 0.0), 1.0 / 3, 0, segs=6)
+        return build
+
+    def bougain(size, seed):
+        def build(bm, uvl):
+            rnd = random.Random(seed)
+            for k in range(16):                                            # long canes arching out of a mound, green leaves along them, papery flowers thick toward their ends
+                a_ = k * 2.39996 + rnd.uniform(-0.3, 0.3); d = Vector((math.cos(a_), math.sin(a_), 0)); ln = size * rnd.uniform(0.9, 1.9); up = rnd.uniform(0.6, 1.3)
+                pts = [d * (ln * (j / 8)) + Vector((0, 0, ln * up * (j / 8) - 0.9 * ln * up * (j / 8) ** 2 + 0.05)) for j in range(9)]
+                _tube(bm, uvl, pts, 0.014, 0.004, 3, 0, shade=(0.05, 0.4))
+                for j in range(1, 9):
+                    for q in range(5):
+                        fl = rnd.random() < (j / 8.0) ** 1.2 * 0.85; ll = rnd.uniform(0.05, 0.09) if fl else rnd.uniform(0.06, 0.11)
+                        _blade(bm, uvl, pts[j - 1].lerp(pts[j], rnd.random()) + Vector((rnd.uniform(-0.05, 0.05), rnd.uniform(-0.05, 0.05), rnd.uniform(-0.03, 0.06))), rnd.uniform(0, 6.283), math.radians(rnd.uniform(-20, 70)), ll, ll * (0.9 if fl else 0.6),
+                               math.radians(rnd.uniform(10, 60)), math.radians(rnd.uniform(15, 35)), rnd.uniform(-0.6, 0.6), 0.5 if fl else 0.0, 0.5, 0, segs=2)
+        return build
+
+    if not AREA_RUN and os.environ.get('NEW_PLANTS', '0') != '0':
+        def _reg(prefix, builds, leaf):
+            try:
+                for i_, b_ in enumerate(builds): col.objects.link(_plant_object('%s_%d' % (prefix, i_), b_, mats, leaf))
+            except Exception:
+                import traceback; traceback.print_exc(); print('PLANT kind failed:', prefix, flush=True)
+        _reg('heliconia', [heliconia(sz, n, 110 + i) for i, (sz, n) in enumerate(((1.0, 7), (1.3, 9), (0.8, 6)))], 'banana')
+        _reg('treefern', [treefern(hh, n, 130 + i) for i, (hh, n) in enumerate(((2.6, 12), (3.8, 14), (1.8, 10)))], 'fern')
+        _reg('climber', [climber(hh, 150 + i) for i, hh in enumerate((8.5, 11.0, 7.0))], 'banana')
+        _reg('creeper', [creeper(rc, n, 170 + i) for i, (rc, n) in enumerate(((1.6, 8), (2.3, 10), (1.1, 6)))], 'banana')
+        _reg('coconuts', [coconuts(n, 190 + i) for i, n in enumerate((2, 4, 3))], 'banana')
+        _reg('frond', [frond(ln, 210 + i) for i, ln in enumerate((3.4, 4.2))], 'banana')
+        _reg('bamboo', [bamboo(hh, n, 230 + i) for i, (hh, n) in enumerate(((8.0, 22), (10.5, 28), (6.5, 16)))], 'banana')
+        _reg('pandanus', [pandanus(hh, hd, 250 + i) for i, (hh, hd) in enumerate(((2.4, 3), (3.2, 4), (1.8, 2)))], 'banana')
+        _reg('bougain', [bougain(sz, 270 + i) for i, sz in enumerate((1.3, 1.8, 1.0))], 'flower')
     for i, (hh, n) in enumerate(((3.2, 12), (2.5, 11), (3.9, 13), (1.7, 8))):
         col.objects.link(_plant_object('banana_%d' % i, banana(hh, n, 40 + i), mats, 'banana'))
     for i, (sz, n) in enumerate(((1.25, 11), (1.6, 13), (0.95, 9))):
