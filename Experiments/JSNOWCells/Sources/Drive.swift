@@ -423,7 +423,7 @@ final class DriveRenderer {
         float3 F = f0 + (1.0 - f0) * pow(1.0 - ndv, 5.0);
         float al = rough * rough; float d = al * al / (3.14159 * pow(ndh * ndh * (al * al - 1.0) + 1.0, 2.0));
         float3 c = a.rgb * (1.0 - metal) * (amb + u.sunIrr.rgb * ndl * shade / 3.14159);
-        c += F * env * (1.0 - rough * 0.6) * (kind == 1 ? 0.2 : 1.0) + F * min(d, 60.0) * u.sunIrr.rgb * ndl * shade * 0.25;   // paint: its reflection is the clear coat's, below
+        c += F * env * (1.0 - rough * 0.6) * (kind == 1 ? 0.2 : 1.0) + F * min(d, 60.0) * u.sunIrr.rgb * ndl * shade * (kind == 1 && (fxm & 1) != 0 ? 0.18 : 0.25);   // paint: its reflection is the clear coat's, below (23 Dec: the base's own sheen in the sun at 0.72, the share the path-traced paint mirrors of what this one did: 0.029 against 0.04; the nose stood silver-grey in the sun)
         if (kind == 1) {
             // paint: a clear coat (and the film of rain on it) over the base. A sharp mirror of the surroundings, stronger at a
             // glancing angle; the sun's own sharp point, and round it the coat's soft, broad highlight
@@ -1275,7 +1275,7 @@ final class DriveRenderer {
         if fx.shadow, paintOverride == nil, sunTravels.z < -0.15, litNow > 0.08, let dAll = depthAlways,
            let pa = try? pipe("carsh", format, vertexLayout: true, shadowStage: 1), let pb = try? pipe("carshq", format, shadowStage: 2) {
             let up = simd_normalize(SIMD3<Float>(chassis.columns.2.x, chassis.columns.2.y, chassis.columns.2.z))
-            let p0 = chassis * SIMD4<Float>(0, 0, 0.015, 1)
+            let p0 = chassis * SIMD4<Float>(0, 0, 0.025, 1)                 // (an inch over the road under the wheels, as the soft patches are)
             let strength: Float = (day ? 0.7 : 0.45) * min(1, litNow)
             let leftOver: Float = 1 - strength
             var su = CU(vp: vp, model: model, eye: SIMD4(eye, 1), sun: SIMD4(sunTravels, exposure), sunIrr: SIMD4(sunIrradiance, sunReach), sky: SIMD4(sky, 1), skyMap: skyMap, fog: fog,
