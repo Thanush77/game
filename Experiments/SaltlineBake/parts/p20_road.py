@@ -145,7 +145,7 @@ def road_material():
         low = mth('ADD', pn.outputs['Fac'], mth('ADD', mth('MULTIPLY', ramp(across, 2.2, 3.9), 0.06), mth('MULTIPLY', tracks, 0.03)))
         pud.inputs[1].default_value = 0.66; pud.inputs[2].default_value = 0.69; L.new(low, pud.inputs[0])
         damp = ramp(low, 0.56, 0.66)
-        if WEAR: pud.inputs[1].default_value = 0.7; pud.inputs[2].default_value = 0.715; damp = ramp(low, 0.655, 0.71)      # (wide half-wet margins mirrored the clouds as white smears down the lanes)
+        if WEAR: pud.inputs[1].default_value = 0.735; pud.inputs[2].default_value = 0.745; damp = mth('MULTIPLY', ramp(low, 0.69, 0.74), 0.8)      # (wide half-wet margins mirrored the clouds as white smears down the lanes)
         if not AREA_RUN: col = mix(nt, mth('MULTIPLY', damp, 0.5), col, rgb(0.012, 0.012, 0.013))      # (the phone lays its own damp patches: none baked into the road's colour)
         rr.inputs[1].default_value = 0.95
         rr = type('o', (), {'outputs': [mix(nt, damp, rr.outputs[0], mth('MULTIPLY', a['rough'], 0.4), 'FLOAT')]})()

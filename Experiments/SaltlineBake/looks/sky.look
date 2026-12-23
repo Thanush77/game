@@ -1,7 +1,6 @@
-5900 6250 5750 6050 96
-TURNS=25 12 0 0
+5750 6050 5750 6050 96
+TURNS=0 10 0 0
 VIEWS=2
 LOOK_W=1434
 LOOK_H=660
-LOOK_EV=0.15
-# sky round 8: the new grade as everybody's usual; sand in tongues with gaps, small puddles without white smears
+# sky round 9: the usual grade is exposure 0.1, shade opened 0.8; puddles only in the deepest places

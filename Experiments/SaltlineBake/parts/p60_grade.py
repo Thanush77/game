@@ -22,7 +22,7 @@ if DAY:
     hz.inputs[2].default_value = (0.74, 0.82, 0.93, 1); zr.inputs['To Max'].default_value = 0.05; zr.inputs['From Min'].default_value = 250
     gl.mix = -0.8
     scn.view_settings.view_transform = 'AgX'; scn.view_settings.look = os.environ.get('LOOK_CURVE', 'AgX - Medium High Contrast')
-    scn.view_settings.exposure = float(os.environ.get('LOOK_EV', '-1.1' if AREA_RUN else '-0.1'))
+    scn.view_settings.exposure = float(os.environ.get('LOOK_EV', '-1.1' if AREA_RUN else '0.1'))
     # (with the slab of air in the scene (p55) every sample already has its own haze: the flat veil laid on afterwards from the
     #  depth picture would count the same air twice, and its edges are not smoothed)
     if globals().get('AIR_ON'): zr.inputs['To Max'].default_value = 0.0
@@ -41,6 +41,6 @@ if DAY:
             try: scn.view_settings.look = 'None'; scn.view_settings.view_transform = 'Khronos PBR Neutral'
             except Exception:
                 import traceback; traceback.print_exc()
-        _op = float(os.environ.get('LOOK_OPEN', '0.72'))
+        _op = float(os.environ.get('LOOK_OPEN', '0.8'))
         if _op != 1.0: _sl = 0.18 ** (1 / _op - 1); cb.power = (_op,) * 3; cb.slope = (_sl,) * 3
     print('AIR grade:', scn.view_settings.view_transform, scn.view_settings.look, 'exposure', scn.view_settings.exposure, flush=True)
