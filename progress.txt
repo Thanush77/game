@@ -1,11 +1,4 @@
-11:36:59
-LIFE prop painted_wooden_bench size 1.16 x 0.50 x 0.89 m, 630 faces
-LIFE prop metal_trash_can size 1.85 x 0.56 x 0.91 m, 13960 faces
-LIFE prop water_manhole_cover size 0.69 x 0.69 x 0.07 m, 6301 faces
-LIFE stall built at 129 3901
-LIFE prop wooden_barrels_01 size 4.44 x 3.34 x 0.96 m, 33142 faces
-LIFE shed built
-LIFE prop concrete_road_barrier size 1.55 x 0.64 x 0.83 m, 60928 faces
+11:41:00
 LIFE works built
 LIFE prop ocean_buoy size 1.07 x 0.95 x 2.66 m, 12240 faces
 LIFE landing built: bank foot at 22 m (7.7 m down), waterline at 35 m, 46 steps
@@ -29,9 +22,16 @@ PART p58_seathings.py
 PART p59_wind.py
 PART p60_grade.py
 PART p90_area.py
+AREA sky light written 5976870 bytes
+AREA backdrop sun column: brightest 3694 from its bearing 3322
+AREA backdrop 515.5
+AREA car 516.2
+AREA far removed 516.3
+AREA sea_side carried
+AREA road_d carried -1.197345495223999 290.11376953125
 ---
-Fra:1 Mem:3344.52M (Peak 3980.77M) | Time:05:21.00 | Mem:1416.21M, Peak:1540.47M | Scene, ViewLayer | Rendered 3/4 Tiles, Sample 24/24
-Fra:1 Mem:3344.52M (Peak 3980.77M) | Time:05:21.00 | Mem:1416.21M, Peak:1540.47M | Scene, ViewLayer | Rendered 3/4 Tiles, Sample 0/24
-Fra:1 Mem:3344.52M (Peak 3980.77M) | Time:05:21.00 | Mem:1416.21M, Peak:1540.47M | Scene, ViewLayer | Finished
-Fra:1 Mem:2423.38M (Peak 3980.77M) | Time:05:21.01 | Mem:512.29M, Peak:1540.47M | Scene | Reading full buffer from disk
-Fra:1 Mem:3703.38M (Peak 3980.77M) | Time:05:23.21 | Mem:512.29M, Peak:1540.47M | Scene | ViewLayer | Denoising
+Fra:1 Mem:2025.72M (Peak 4169.67M) | Time:02:59.80 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:2025.71M (Peak 4169.67M) | Time:02:59.80 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_-1_52
+Fra:1 Mem:2025.80M (Peak 4170.04M) | Time:03:18.08 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_-1_53
+Fra:1 Mem:2026.09M (Peak 4170.04M) | Time:03:18.08 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:2026.09M (Peak 4170.04M) | Time:03:18.08 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_-1_53
