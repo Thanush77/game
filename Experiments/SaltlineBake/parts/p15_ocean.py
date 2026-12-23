@@ -56,8 +56,25 @@ def water():
             fd = N.new('ShaderNodeMath'); fd.operation = 'MULTIPLY_ADD'; fd.inputs[1].default_value = 0.55; L.new(fn_.outputs['Fac'], fd.inputs[0]); L.new(dm.outputs[0], fd.inputs[2])           # depth + noise * 0.55
             fm = N.new('ShaderNodeMapRange'); fm.inputs[1].default_value = 0.52; fm.inputs[2].default_value = 0.3; L.new(fd.outputs[0], fm.inputs[0])
             fw_ = N.new('ShaderNodeRGB'); fw_.outputs[0].default_value = (0.9, 0.92, 0.92, 1)
-            cm = mix(nt, fm.outputs[0], ramp.outputs['Color'], fw_.outputs[0]); L.new(cm, b.inputs['Base Color'])
-            rr_ = N.new('ShaderNodeMapRange'); rr_.inputs[3].default_value = 0.06; rr_.inputs[4].default_value = 0.6; L.new(fm.outputs[0], rr_.inputs[0]); L.new(rr_.outputs[0], b.inputs['Roughness'])
+            # small waves running in over the shelf: two broken lines of white water lying along the shore, a few metres and a
+            # dozen metres out, where the bottom trips them
+            bn_ = N.new('ShaderNodeTexNoise'); bn_.inputs['Scale'].default_value = 0.11; bn_.inputs['Detail'].default_value = 4; L.new(geo.outputs['Position'], bn_.inputs['Vector'])
+            bw_ = N.new('ShaderNodeMath'); bw_.operation = 'MULTIPLY_ADD'; bw_.inputs[1].default_value = 0.9; L.new(bn_.outputs['Fac'], bw_.inputs[0]); L.new(dm.outputs[0], bw_.inputs[2])       # depth + noise * 0.9
+            def _line(depth_, half_):
+                d1 = N.new('ShaderNodeMath'); d1.operation = 'SUBTRACT'; d1.inputs[1].default_value = depth_; L.new(bw_.outputs[0], d1.inputs[0])
+                d2 = N.new('ShaderNodeMath'); d2.operation = 'ABSOLUTE'; L.new(d1.outputs[0], d2.inputs[0])
+                d3 = N.new('ShaderNodeMapRange'); d3.inputs[1].default_value = half_; d3.inputs[2].default_value = half_ * 0.35; L.new(d2.outputs[0], d3.inputs[0]); return d3.outputs[0]
+            tn_ = N.new('ShaderNodeTexNoise'); tn_.inputs['Scale'].default_value = 1.7; tn_.inputs['Detail'].default_value = 6; L.new(geo.outputs['Position'], tn_.inputs['Vector'])
+            tm2 = N.new('ShaderNodeMapRange'); tm2.inputs[1].default_value = 0.42; tm2.inputs[2].default_value = 0.6; L.new(tn_.outputs['Fac'], tm2.inputs[0])            # torn: white water never lies in an unbroken band
+            br_ = N.new('ShaderNodeMath'); br_.operation = 'MAXIMUM'; L.new(_line(0.75, 0.11), br_.inputs[0]); L.new(_line(1.55, 0.08), br_.inputs[1])
+            bt_ = N.new('ShaderNodeMath'); bt_.operation = 'MULTIPLY'; L.new(br_.outputs[0], bt_.inputs[0]); L.new(tm2.outputs[0], bt_.inputs[1])
+            fall = N.new('ShaderNodeMath'); fall.operation = 'MAXIMUM'; L.new(fm.outputs[0], fall.inputs[0]); L.new(bt_.outputs[0], fall.inputs[1])
+            cm = mix(nt, fall.outputs[0], ramp.outputs['Color'], fw_.outputs[0]); L.new(cm, b.inputs['Base Color'])
+            rr_ = N.new('ShaderNodeMapRange'); rr_.inputs[3].default_value = 0.06; rr_.inputs[4].default_value = 0.6; L.new(fall.outputs[0], rr_.inputs[0]); L.new(rr_.outputs[0], b.inputs['Roughness'])
+            nf_ = N.new('ShaderNodeMath'); nf_.operation = 'SUBTRACT'; nf_.inputs[0].default_value = 1.0; L.new(fall.outputs[0], nf_.inputs[1])
+            tw2 = N.new('ShaderNodeMath'); tw2.operation = 'MULTIPLY'; L.new(tw.outputs[0], tw2.inputs[0]); L.new(nf_.outputs[0], tw2.inputs[1])
+            try: L.new(tw2.outputs[0], b.inputs['Transmission Weight'])
+            except Exception: L.new(tw2.outputs[0], b.inputs['Transmission'])
             print('SEA depth map', float(_dep.min()), float(_dep.max()), float((_dep < 4.5).mean()), flush=True)
         except Exception:
             import traceback; traceback.print_exc()

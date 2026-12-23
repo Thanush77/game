@@ -285,3 +285,37 @@ The grass itself (22 tufts a metre each side) is also most of a road tile's 250,
   with the next export), the rail's daylight brightness (engine).
 - The car in the phone's level 23 still carries the plank-like splitter and the large end plates.
 
+## 23 December, 07:00 to 08:20 IST: level 23 on the iPhone, and Andrew's order after it
+
+**Measured on the iPhone (level 23, full kilometre, daylight, quick build, 2868 x 1320, autodrive):**
+
+| run | fps | GPU ms a frame | triangles | memory MB / room |
+|---|---|---|---|---|
+| 07:15, `-rt` | 54 (lap mean GPU 27.7 ms) | 23.8 | 1.77 M, 1721 draws | 2680 / 874 |
+| 07:26, `-rt`, road and sea fixed | 53 | 24.6 | 1.97 M, 2099 draws | 2889 / 483 |
+| 07:30, no `-rt` (lap means) | | 20.4, 22.2 | | |
+| variant `-rt` (at 72 s) | 27 | 57.4 | 1.74 M | |
+| variant `-metalfx -render-scale 0.6` | 59 | 17.6 | 2.00 M | |
+| variant `-no-mirror-cube` | 62 | 16.1 | 1.73 M | |
+| variant `-metalfx -render-scale 0.5 -plant-reach 40 -no-mirror-cube` | 115 | 8.4 | | |
+
+(The variants were read 72 s into separate drives on a phone that was getting hot in Andrew's hand: they rank the costs, they
+are not exact.) The level loads whole with no picture errors; ASTC works (223 pictures in 164 MB, where level 19's took
+983 MB). The cost is the scenery's triangles (1.7 to 2 million on screen, mostly grass and leaf cards) and the traced road
+mirror; halving the resolution alone does not bring it under 16 ms. **The box is far off with the scenery drawn as geometry.**
+
+First frames showed the road under white sheets of sky and a white sea (the daylight damp margin made nearly the whole road a
+mirror; the sea mirrored the horizon's haze whole). Fixed and seen fixed in the 07:26 frame. Still wrong in that frame: the
+car's rear wheels stand out too wide, and it carries the plank splitter (the phone's car comes from the export).
+
+**Andrew's order (07:41 to 07:51, voice):** no more phone runs until he says. Finish the graphics fully in the cloud first,
+"bigger, massive", at a level "nobody has done on an iPhone", then find how to bring it to the phone "without losing even 1%",
+inside the box. Lane files on the Mac: `VARIANTS` removed, `EXTRA_ARGS` = `-loud -no-traffic` (no traced mirror).
+
+**The way to the phone later (first test done in the cloud, look 20):** the phone shows the cloud's own path-traced picture.
+A *capture* is the scene path-traced as a band right round a point on the road, with the place in the world of every pixel
+(`CAPTURES=`, `OFFSETS=` lines in `LOOK`; `bake.py` CAPTURE). Three captures 2.5 m apart at 2048 x 512 were turned into
+meshes and drawn from a fourth viewpoint (`Experiments/SaltlineBake/capture/reproj.py`): road, rails, palms and jungle land in the right place; against the true path-traced view the mean error on covered
+scenery is 10 to 11 of 255. Not good enough yet: 15% of the scenery is holes (cuts at leaf edges), the two captures fight
+where they overlap, and 2048 pixels round is a quarter of the sharpness the phone needs.
+
