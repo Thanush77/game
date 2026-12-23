@@ -711,7 +711,7 @@ final class Playback {
                 pass(ha, va, 1, 0, 4, 0, 0); pass(ha, va, 0.8036, 0, 4, 1, 0)
                 pass(hb, vb, 0.9, 0, 4, 2, 1); pass(hb, vb, 0.9, 5, 5, 2, 1); pass(ha, va, 0.8036, 5, 5, 2, 2)
             } else if one && w >= 0.9995 {
-                // The view ahead alone, all but its rim, first; the one behind only where that shows nothing, or something clearly farther
+                // The view ahead alone, all but its rim, first; the one behind only where that shows nothing, or where it shows something clearly nearer itself
                 pass(hb, vb, 1.12, 0, 4, 0, 1); pass(ha, va, 1, 0, 4, 2, 0)
                 pass(hb, vb, 1.12, 0, 4, 1, 1); pass(hb, vb, 1.12, 5, 5, 2, 1); pass(ha, va, 1, 5, 5, 2, 2)
             } else {
