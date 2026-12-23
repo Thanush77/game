@@ -1768,7 +1768,10 @@ final class DriveMode {
         if !looking { lookIdle += dt
             if lookIdle > 2.2, sp > 3 { let k = 1 - exp(-dt * 1.8); lookYaw = atan2(sin(lookYaw), cos(lookYaw)) * (1 - k); lookPitch *= 1 - k }
         }
-        let backs: [Float] = [5.9, 8.4, 4.7, 5.9, 5.9], ups: [Float] = [1.75, 2.6, 1.08, 1.75, 1.75]
+        // the chase camera is the one the cloud's pictures are taken with (bake.py, LOOK): 6 m behind the car, 1.9 m up, looking at a point
+        // 4 m ahead of it, 0.95 m up and 1.6 m toward the sea, 74 degrees across; -wide-camera for the wider one before 23 December
+        let filmCam = camMode == 0 && !LaunchArgs.all.contains("-wide-camera")
+        let backs: [Float] = [filmCam ? 5.98 : 5.9, 8.4, 4.7, 5.9, 5.9], ups: [Float] = [filmCam ? 1.9 : 1.75, 2.6, 1.08, 1.75, 1.75]
         let ease: Float = 1 - exp(-dt * 2.2); camAx += (car.ax - camAx) * ease; camAy += (car.ay - camAy) * ease
         let pull: Float = max(-0.9, min(0.75, camAx * 0.09)); let back: Float = backs[camMode] + pull
         let up: Float = ups[camMode] + max(-0.25, min(0.12, camAx * 0.025))
@@ -1781,7 +1784,8 @@ final class DriveMode {
         if camPos == .zero || simd_length(camPos - want) > 30 { camPos = want } else { camPos.x = want.x; camPos.y = want.y; camPos.z += (want.z - camPos.z) * (1 - exp(-dt * 3)) }
         let swing: Float = sqrt(lookYaw * lookYaw + lookPitch * lookPitch); let fw: Float = max(0, 1 - swing * 1.5)
         // (the look point leads along the camera's own eased heading: the car's slip angle changes from one physics step to the next)
-        let lead: Float = 3.2 * fw; let look = SIMD3<Float>(car.pos.x + cos(camHd) * lead, car.pos.y + sin(camHd) * lead, car.z + 0.75 + 0.25 * fw)
+        let lead: Float = (filmCam ? 4.0 : 3.2) * fw, aside: Float = filmCam ? 1.6 * fw : 0
+        let look = SIMD3<Float>(car.pos.x + cos(camHd) * lead - sin(camHd) * aside, car.pos.y + sin(camHd) * lead + cos(camHd) * aside, car.z + 0.75 + (filmCam ? 0.2 : 0.25) * fw)
         if camLook == .zero || simd_length(camLook - look) > 20 { camLook = look } else {
             camLook.x = look.x; camLook.y = look.y; camLook.z += (look.z - camLook.z) * (1 - exp(-dt * 2.5))
         }
@@ -1797,7 +1801,7 @@ final class DriveMode {
         // a camera on a car shakes a little: faster, more; and the road's bumps come through
         let tt = Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 1000)), sf = min(1, sp / 30)
         kick += ((th) * min(1, sp / 15) - kick) * (1 - exp(-dt * 2))
-        fov = 50 + sp * 0.11 + kick * 3
+        fov = filmCam ? 38.07 + min(1.6, sp * 0.02 + max(0, kick) * 0.6) : 50 + sp * 0.11 + kick * 3
         if camMode == 3 {                                                // from the nose: the road alone, low and fast
             let nose = SIMD3<Float>(car.pos.x + f2.x * 2.5, car.pos.y + f2.y * 2.5, car.z + 0.62 + heave)
             camera.eye = nose * inchesPerMetre; camera.yaw = car.yaw + lookYaw; camera.pitchUp = car.pitch + bodyPitch * 0.6 + lookPitch

@@ -1191,7 +1191,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             let sunNose = noseLit.map { $0 * past } ?? reach, sunTail = tailLit.map { $0 * past } ?? reach
             let was = dr.shadeEnds ?? SIMD2<Float>(sunNose, sunTail); dr.shadeEnds = was + (SIMD2<Float>(sunNose, sunTail) - was) * 0.14
             let sunT = sf.sunTravels, sunI = sf.sunIrradiance, skyR = sf.skyRadiance, ex = sf.exposure
-            let showCar = d.probe != 6, showSky = true, showLife = true, birds = d.birds.instances, spd = abs(d.car.u), wetRoad = sf.wetness, marks = d.marks
+            let showCar = d.probe != 6 && !Playback.carDrawn, showSky = !Playback.drawing, showLife = true, birds = d.birds.instances, spd = abs(d.car.u), wetRoad = sf.wetness, marks = d.marks
             // the other cars near enough to be seen (within 330 m)
             var nearCars: [(simd_float4x4, Float, SIMD3<Float>, SIMD3<Float>, Float, Float)] = []
             for o in d.traffic.cars where o.on && o.pos.z != 0 {
@@ -1206,7 +1206,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                 if showSky { dr.encodeSky(enc, vp: vp, eye: eye, format: format) }
                 if !Playback.drawing { dr.encodeWires(enc, vp: vp, eye: eye, format: format) }      // (a stored view has the wires in it)
                 if showLife { dr.encodeBirds(enc, vp: vp, eye: eye, birds: birds, sunTravels: sunT, sunIrradiance: sunI, sky: skyR, exposure: ex, format: format) }
-                if showCar { dr.encodeMarks(enc, vp: vp, eye: eye, marks: marks, format: format) }
+                if d.probe != 6 { dr.encodeMarks(enc, vp: vp, eye: eye, marks: marks, format: format) }
                 if showLife { alive?.encode(enc, vp: vp, eye: eye, index: routeAt, sunTravels: sunT, sunIrradiance: sunI, sky: skyR, exposure: ex, stored: Playback.drawing, format: format) }
                 for o in others {                                        // the other cars on the road
                     dr.encodeOther(enc, vp: vp, model: o.0, spin: o.1, paint: o.2, eye: eye, ground: o.3, yaw: o.4, sunTravels: sunT, sunIrradiance: sunI, sunReach: o.5, sky: skyR, exposure: ex, wetRoad: wetRoad, format: format)
@@ -1294,8 +1294,8 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         // SALTLINE: every pixel drawn at the screen's own resolution (no MetalFX upscaling: measured 6.2 ms a frame on the phone);
         // -metalfx for the upscaled frame
         // -playback: is this frame drawn from the cloud's stored views? (then no level is drawn, in the frame or in the car's cube, and
-        // the frame goes straight into the screen's own pass: no picture in between, no copy; -playback-offscreen keeps the usual way)
-        if let pb = Playback.shared { pb.choose(eye: camera.eye, forward: camera.forward, driving: drive != nil) }
+        // the frame goes straight into the screen's own picture: nothing in between, no copy)
+        if let pb = Playback.shared { pb.choose(eye: camera.eye, forward: camera.forward, fov: drive?.fov ?? 60, driving: drive != nil && (drive?.camMode ?? 9) < 3 && RenderSamples.count == 1) }
         let directFrame = !LaunchArgs.all.contains("-metalfx") && LaunchArgs.all.contains("-drive")
         let wantFX = renderer.surface != nil && (!LaunchArgs.all.contains("-no-metalfx") || directFrame)
         if wantFX, upscaler == nil {
@@ -1325,6 +1325,11 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         } else if let sf = renderer.surface, drive != nil { sf.surroundCube = nil }
         let cubeMs: Double = (CACurrentMediaTime() - q0) * 1000
         guard let pass = fxPass ?? view.currentRenderPassDescriptor else { return }
+        if Playback.drawing, let pb = Playback.shared, let d = drive, let into = pass.colorAttachments[0].texture {      // the scenery and the car from the cloud's pictures, in a pass of their own
+            let pw = Float(into.width), ph = Float(into.height); let ps: Float = (ph / 2) / tan(d.fov * 0.5 * Float.pi / 180)
+            let pvp: simd_float4x4 = camera.matrix(width: pw, height: ph, xs: ps, ys: ps, xc: pw / 2 - 0.5, yc: ph / 2 - 0.5)
+            if pb.encode(cb, into: into, vp: pvp, carNow: (SIMD3<Float>(d.car.pos.x, d.car.pos.y, d.car.z), d.car.yaw, d.car.pitch + d.car.pitchB, 0)) { pass.colorAttachments[0].loadAction = .load }
+        }
         // -encode-threads N (SALTLINE): the level's draws said on N threads at once, each into a child of one parallel encoder
         let driveProbe: Int = drive?.probe ?? -1
         let manyEncoders: Bool = Game.encodeThreads > 1 && drive != nil && renderer.surface != nil && !GPUProbe.on && GPUProbe.copies == 1 && driveProbe != 8 && driveProbe != 9 && !Playback.drawing
@@ -1343,7 +1348,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             par.endEncoding()
         } else if let enc = single {
             if Playback.drawing, let pb = Playback.shared {                    // the scenery from the cloud's views; the sky's rest, the car and the rest over it
-                pb.encode(enc, vp: vpNow, focal: s, format: view.colorPixelFormat); renderer.overlay?(enc, vpNow, view.colorPixelFormat)
+                renderer.overlay?(enc, vpNow, view.colorPixelFormat)
                 cb.addCompletedHandler { c in pb.note(gpu: c.gpuEndTime - c.gpuStartTime) }
             }
             else if let d = drive, d.probe == 8 || d.probe == 9 { }            // self-driving test: the frame's fixed cost alone (clear, scale, present)

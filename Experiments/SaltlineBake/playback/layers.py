@@ -82,6 +82,50 @@ def pack(V, k, out):
     n = os.path.join(out, m['name']); front.tofile(n + '.front'); back.tofile(n + '.back'); cv2.imwrite(n + '-back.png', b8); cv2.imwrite(n + '-known.png', known * 255)
     json.dump(dict(m, front=len(front), backn=len(back)), open(n + '.layers.json', 'w'))
     print(m['name'], 'front', len(front), 'back', len(back), 'behind %.1f%% of the picture, of it %.1f%% guessed' % (need.mean() * 100, lost.sum() / max(need.sum(), 1) * 100), flush=True)
+def cut_box(V, m):
+    c = m['crop']; x0, x1 = round(c[0] * V.W), round(c[1] * V.W); w, h = m['part']; return round(c[0] * V.W), V.H - round(c[2] * V.H) - h, w, h         # Blender's border counts from the bottom
+def pack_car(V, out):
+    """the car's own pictures (d*.png cut out, c*.png standing on the road) against the views without it"""
+    made = []
+    for f in sorted(glob.glob(os.path.join(V.d, 'd*.json'))):
+        m = json.load(open(f)); n = m['name'][1:]; k = next((i for i, v in enumerate(V.v) if v['name'] == 'v' + n), None)
+        if k is None or not os.path.exists(os.path.join(V.d, 'd' + n + '.png')): continue
+        X, Y, w, h = cut_box(V, m); alone = cv2.imread(os.path.join(V.d, 'd' + n + '.png'), cv2.IMREAD_UNCHANGED); onroad = cv2.imread(os.path.join(V.d, 'c' + n + '.png')); z = np.load(os.path.join(V.d, 'd' + n + '.z.npz'))['z']
+        bare = V.pic(k)[Y:Y + h, X:X + w]; a = alone[..., 3]; ok = (a > 250).astype(np.uint8)
+        # the colour just outside its outline carried on (else a dark thread runs round the car)
+        rgb = pushpull(np.where(ok[..., None] > 0, alone[..., :3], 0), ok); rgb = np.where(a[..., None] > 60, alone[..., :3], rgb).clip(0, 255).astype(np.uint8)
+        has = (z > 0) & (a > 128); iw = np.where(has, 1 / np.maximum(z, 0.1), 0).astype(np.float32); iw = pushpull(iw, has); use = cv2.dilate((a > 3).astype(np.uint8), np.ones((3, 3), np.uint8))
+        full = np.zeros((V.H, V.W), np.float32); fu = np.zeros((V.H, V.W), np.uint8); full[Y:Y + h, X:X + w] = iw; fu[Y:Y + h, X:X + w] = use
+        front = quads(full, fu, V.f, small=16, tol=2.0)
+        # what the car leaves of the road's light: its shadow and what its body keeps of the sky (the picture's own values, one over the other)
+        clear = cv2.erode((a < 3).astype(np.uint8), np.ones((5, 5), np.uint8)); r = (onroad.astype(np.float32) + 3) / (cv2.GaussianBlur(bare, (0, 0), 0.6).astype(np.float32) + 3)
+        r = cv2.medianBlur(r.clip(0, 1.2).astype(np.float32), 5); g = r.mean(-1, keepdims=True); r = g + (r - g) * 0.5; r = pushpull(r * clear[..., None], clear); r = np.where(clear[..., None] > 0, r, np.minimum(r, 0.6))
+        t = np.clip((1 - r) / 0.10, 0, 1); r = 1 - (1 - r) * smooth(0.25, 1, t); r = r.clip(0, 1)
+        dv = V.depth(k); su = np.zeros((V.H, V.W), np.uint8); su[Y:Y + h, X:X + w] = cv2.dilate((r.min(-1) < 0.97).astype(np.uint8), np.ones((9, 9), np.uint8))
+        back = quads(dv, su, V.f, small=16, tol=2.0)
+        o = 'k' + n; cv2.imwrite(os.path.join(out, o + '.png'), np.dstack([rgb, a])); cv2.imwrite(os.path.join(out, o + '-s.png'), (r * 255).astype(np.uint8)); np.concatenate([front, back]).tofile(os.path.join(out, o + '.q'))
+        made.append(dict(name=o, s=m['s'], pos=m['pos'], right=m['right'], up=m['upv'], forward=m['forward'], front=len(front), back=len(back), car=m['car'], yaw=m['yaw'])); crop = [X / V.W, Y / V.H, w / V.W, h / V.H]
+        print(o, 'car pieces', len(front), 'shadow pieces', len(back), flush=True)
+    return dict(crop=crop, views=made) if made else None
+def publish(V, out, pub):
+    exe = os.environ['ASTC_BIN']; os.makedirs(pub, exist_ok=True); vs = []
+    def astc(a, b, block, how='-cl', q='-medium'): subprocess.run([exe, how, a, b, block, q, '-silent'], check=True)
+    for v in V.v:
+        n = v['name']; m = json.load(open(os.path.join(out, n + '.layers.json'))); src = os.path.join(V.d, n + '.png'); tmp = None
+        if not os.path.exists(src): src = os.path.join(V.d, n + '.jpg')
+        ready = os.path.join(V.d, n + '.astc')
+        if os.path.exists(ready): open(os.path.join(pub, n + '.astc'), 'wb').write(open(ready, 'rb').read())
+        else: astc(src, os.path.join(pub, n + '.astc'), '6x6')
+        astc(os.path.join(out, n + '-back.png'), os.path.join(pub, n + '-b.astc'), '8x8')
+        open(os.path.join(pub, n + '.q'), 'wb').write(open(os.path.join(out, n + '.front'), 'rb').read() + open(os.path.join(out, n + '.back'), 'rb').read())
+        vs.append(dict(name=n, s=v['s'], pos=v['pos'], right=v['right'], up=v['upv'], forward=v['forward'], front=m['front'], back=m['backn']))
+    ix = dict(version=2, unit="metres, z up (the level's own axes)", size=[V.W, V.H], tanH=V.v[0]['tanH'], tanV=V.v[0]['tanV'], grow=0.75, views=vs)
+    if os.path.exists(os.path.join(out, 'car.json')):
+        ix['car'] = json.load(open(os.path.join(out, 'car.json')))
+        for c in ix['car']['views']:
+            astc(os.path.join(out, c['name'] + '.png'), os.path.join(pub, c['name'] + '.astc'), '4x4'); astc(os.path.join(out, c['name'] + '-s.png'), os.path.join(pub, c['name'] + '-s.astc'), '8x8')
+            open(os.path.join(pub, c['name'] + '.q'), 'wb').write(open(os.path.join(out, c['name'] + '.q'), 'rb').read())
+    json.dump(ix, open(os.path.join(pub, 'index.json'), 'w')); print(len(vs), 'views', round(sum(os.path.getsize(f) for f in glob.glob(os.path.join(pub, '*'))) / 1e6, 1), 'MB')
 def smooth(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
 class Phone:
     def __init__(s, V, out): s.V, s.out, s.c = V, out, {}
@@ -95,6 +139,24 @@ class Phone:
         c = np.where((what == 2)[..., None], sample(bp, uv, s.V.W, s.V.H), sample(pic, uv, s.V.W, s.V.H)); X, Y = uv[..., 0] / s.V.W, uv[..., 1] / s.V.H
         edge = smooth(0, 0.04, X) * smooth(0, 0.04, 1 - X) * smooth(0, 0.05, Y) * smooth(0, 0.05, 1 - Y)
         return c, z, what, np.where(what == 1, 1.0, np.where(what == 2, 0.12, 0.0)) * np.maximum(edge, 0.002)
+    def car(s, img, cam, f, W, H, place=None):
+        """the car over img, as the phone lays it: place = (position, heading), nothing for where the camera's own place puts it"""
+        if not os.path.exists(os.path.join(s.out, 'car.json')): return img
+        C = json.load(open(os.path.join(s.out, 'car.json'))); cv = C['views']; p = np.array(cam['pos']); k = 0; cx, cy, cw, ch = C['crop']
+        for n, v in enumerate(cv):
+            if np.dot(p - np.array(v['pos']), np.array(v['forward'])) >= 0: k = n
+        k = min(k, len(cv) - 2); a, b = np.array(cv[k]['pos']), np.array(cv[k + 1]['pos']); t = float(np.clip(np.dot(p - a, b - a) / np.dot(b - a, b - a), 0, 1))
+        if place is None: place = (np.array(cv[k]['car']) * (1 - t) + np.array(cv[k + 1]['car']) * t, cv[k]['yaw'] * (1 - t) + cv[k + 1]['yaw'] * t)
+        out = img.astype(np.float32); lay = []
+        for v, q in ((cv[k], 0), (cv[k + 1], 1)):
+            d = place[1] - v['yaw']; R = np.array([[math.cos(d), -math.sin(d), 0], [math.sin(d), math.cos(d), 0], [0, 0, 1]]); mv = lambda x: place[0] + R @ (np.array(x) - np.array(v['car']))
+            src = dict(pos=mv(v['pos']), right=R @ np.array(v['right']), upv=R @ np.array(v['up']), forward=R @ np.array(v['forward'])); Q = np.fromfile(os.path.join(s.out, v['name'] + '.q'), QT); fr, bk = Q[:v['front']], Q[v['front']:]
+            pic = cv2.imread(os.path.join(s.out, v['name'] + '.png'), cv2.IMREAD_UNCHANGED).astype(np.float32); sh = cv2.imread(os.path.join(s.out, v['name'] + '-s.png')).astype(np.float32) / 255
+            def look(im, uv, border): u = (uv[..., 0] / s.V.W - cx) / cw * im.shape[1] - 0.5; w = (uv[..., 1] / s.V.H - cy) / ch * im.shape[0] - 0.5; return cv2.remap(im, u.astype(np.float32), w.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=border)
+            z, uv, wh = paint([(bk, 1)], s.V.W, s.V.H, s.V.f, src, cam, f, W, H); r = np.where((wh > 0)[..., None], look(sh, uv, (1, 1, 1)), 1.0); out *= 1 + (r - 1) * (t if q else 1 - t)
+            z, uv, wh = paint([(fr, 1)], s.V.W, s.V.H, s.V.f, src, cam, f, W, H); c = look(pic, uv, (0, 0, 0, 0)); lay.append((c[..., :3], c[..., 3:] / 255 * (wh > 0)[..., None] * (t if q else 1)))
+        for c, a in lay: out = out * (1 - a) + c * a
+        return out.clip(0, 255).astype(np.uint8)
     def draw(s, cam, f, W, H, one=False):
         V = s.V.v; p = np.array(cam['pos']); k = 0
         for n, v in enumerate(V):
@@ -108,6 +170,9 @@ if __name__ == '__main__':
     if cmd == 'pack':
         V.fronts = [quads(V.depth(k), None, V.f, small=SMALL) for k in range(len(V.v))]
         for k in range(len(V.v)): pack(V, k, out)
+        c = pack_car(V, out)
+        if c: json.dump(c, open(os.path.join(out, 'car.json'), 'w'))
+    elif cmd == 'publish': publish(V, out, sys.argv[4])
     elif cmd == 'test':
         ph = Phone(V, out)
         for m in V.t:
@@ -118,4 +183,4 @@ if __name__ == '__main__':
     else:
         s, side, up = map(float, sys.argv[4:7]); ss = [v['s'] for v in V.v]; k = max(0, min(len(ss) - 2, int(np.searchsorted(ss, s)) - 1)); t = (s - ss[k]) / (ss[k + 1] - ss[k]); mix = lambda n: np.array(V.v[k][n]) * (1 - t) + np.array(V.v[k + 1][n]) * t
         fw = mix('forward'); fw /= np.linalg.norm(fw); r = np.array([fw[1], -fw[0], 0]); r /= np.linalg.norm(r); cam = dict(pos=mix('pos') - r * side + [0, 0, up], right=r, upv=np.cross(r, fw), forward=fw)
-        W, H = 2868, 1320; got, st = Phone(V, out).draw(cam, W / 2 / 0.75, W, H); cv2.imwrite(sys.argv[7], got, [1, 93]); print(st)
+        W, H = 2868, 1320; got, st = Phone(V, out).draw(cam, W / 2 / 0.75, W, H); cam_ph = Phone(V, out); got = cam_ph.car(got, cam, W / 2 / 0.75, W, H); cv2.imwrite(sys.argv[7], got, [1, 93]); print(st)
