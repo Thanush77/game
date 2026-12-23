@@ -1,4 +1,3 @@
-5750 5750 5750 5750 64
-CAPTURES=pano pano pano persp
-OFFSETS=0 2.5 5 2.5
-# look 20: captures for the baked far view (a band right round the road at three points 2.5 m apart, with the place of every pixel, and one ordinary view to check against)
+5450 6050 5500 5900 160
+TURNS=0 0 62 62
+# look 21: tropical shallows (clear turquoise over the sand near the shore, deep blue beyond, a broken line of foam)

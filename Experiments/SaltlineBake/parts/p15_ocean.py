@@ -13,6 +13,45 @@ def water():
         # a wind chop over a long low swell
         b.inputs['Base Color'].default_value = (0.01, 0.085, 0.11, 1); b.inputs['Roughness'].default_value = 0.06
         n1.inputs['Scale'].default_value = 0.2; n2.inputs['Scale'].default_value = 2.2; bump.inputs['Strength'].default_value = 1.0; bump.inputs['Distance'].default_value = 0.45
+        # Tropical shallows (23 December): the sea was one flat sheet from the beach to the horizon. Over a sandy bottom the water is
+        # clear turquoise where it is knee-deep and the sand shows through it, green-blue to a few metres, the deep's own dark blue
+        # beyond; a thin broken line of foam lies where it meets the sand. The depth comes from the land's own shape under the water.
+        if AREA_RUN: return m          # (the game's sea is drawn by the phone's own water; this is for the path-traced frames)
+        try:
+            import numpy as _np2
+            from mathutils.bvhtree import BVHTree as _BVH
+            _dg = bpy.context.evaluated_depsgraph_get(); _tr = _BVH.FromObject(terrain, _dg)
+            _G = 320; _half = 900.0; _x0 = S['cam']['pos'][0] - _half; _y0 = S['cam']['pos'][1] - _half; _dep = _np2.full((_G, _G), 30.0, _np2.float32)
+            _mwi = terrain.matrix_world.inverted()
+            for _j in range(_G):
+                for _i in range(_G):
+                    _h = _tr.ray_cast(_mwi @ Vector((_x0 + (_i + 0.5) * 2 * _half / _G, _y0 + (_j + 0.5) * 2 * _half / _G, 200.0)), Vector((0, 0, -1)), 600.0)
+                    if _h[0] is not None: _dep[_j, _i] = max(0.0, min(30.0, -(terrain.matrix_world @ _h[0]).z))
+            _di = bpy.data.images.new('sea_depth', _G, _G, float_buffer=True, is_data=True)
+            _px = _np2.zeros((_G, _G, 4), _np2.float32); _px[..., 0] = _px[..., 1] = _px[..., 2] = _dep / 30.0; _px[..., 3] = 1.0; _di.pixels.foreach_set(_px.ravel())
+            geo = N.new('ShaderNodeNewGeometry'); mp2 = N.new('ShaderNodeMapping'); mp2.vector_type = 'POINT'
+            mp2.inputs['Location'].default_value = (-_x0 / (2 * _half), -_y0 / (2 * _half), 0); mp2.inputs['Scale'].default_value = (1 / (2 * _half), 1 / (2 * _half), 1)
+            L.new(geo.outputs['Position'], mp2.inputs['Vector'])
+            dt = N.new('ShaderNodeTexImage'); dt.image = _di; dt.interpolation = 'Cubic'; dt.extension = 'EXTEND'; L.new(mp2.outputs['Vector'], dt.inputs['Vector'])
+            dm = N.new('ShaderNodeMath'); dm.operation = 'MULTIPLY'; dm.inputs[1].default_value = 30.0; L.new(dt.outputs['Color'], dm.inputs[0])            # metres of water
+            sh = N.new('ShaderNodeMapRange'); sh.interpolation_type = 'SMOOTHSTEP'; sh.inputs[1].default_value = 0.15; sh.inputs[2].default_value = 4.5; sh.inputs[3].default_value = 1.0; sh.inputs[4].default_value = 0.0; L.new(dm.outputs[0], sh.inputs[0])
+            ramp = N.new('ShaderNodeValToRGB'); ramp.color_ramp.elements[0].position = 0.0; ramp.color_ramp.elements[0].color = (0.01, 0.085, 0.11, 1)
+            ramp.color_ramp.elements[1].position = 1.0; ramp.color_ramp.elements[1].color = (0.30, 0.72, 0.62, 1)
+            e_ = ramp.color_ramp.elements.new(0.45); e_.color = (0.03, 0.30, 0.33, 1)
+            L.new(sh.outputs[0], ramp.inputs['Fac'])
+            tw = N.new('ShaderNodeMath'); tw.operation = 'MULTIPLY'; tw.inputs[1].default_value = 0.9; L.new(sh.outputs[0], tw.inputs[0])
+            try: L.new(tw.outputs[0], b.inputs['Transmission Weight'])
+            except Exception: L.new(tw.outputs[0], b.inputs['Transmission'])
+            # foam: a broken white line in the last hand's depth of water, torn by two noises
+            fn_ = N.new('ShaderNodeTexNoise'); fn_.inputs['Scale'].default_value = 0.8; fn_.inputs['Detail'].default_value = 7; L.new(geo.outputs['Position'], fn_.inputs['Vector'])
+            fd = N.new('ShaderNodeMath'); fd.operation = 'MULTIPLY_ADD'; fd.inputs[1].default_value = 0.55; L.new(fn_.outputs['Fac'], fd.inputs[0]); L.new(dm.outputs[0], fd.inputs[2])           # depth + noise * 0.55
+            fm = N.new('ShaderNodeMapRange'); fm.inputs[1].default_value = 0.52; fm.inputs[2].default_value = 0.3; L.new(fd.outputs[0], fm.inputs[0])
+            fw_ = N.new('ShaderNodeRGB'); fw_.outputs[0].default_value = (0.9, 0.92, 0.92, 1)
+            cm = mix(nt, fm.outputs[0], ramp.outputs['Color'], fw_.outputs[0]); L.new(cm, b.inputs['Base Color'])
+            rr_ = N.new('ShaderNodeMapRange'); rr_.inputs[3].default_value = 0.06; rr_.inputs[4].default_value = 0.6; L.new(fm.outputs[0], rr_.inputs[0]); L.new(rr_.outputs[0], b.inputs['Roughness'])
+            print('SEA depth map', float(_dep.min()), float(_dep.max()), float((_dep < 4.5).mean()), flush=True)
+        except Exception:
+            import traceback; traceback.print_exc()
     return m
 
 
