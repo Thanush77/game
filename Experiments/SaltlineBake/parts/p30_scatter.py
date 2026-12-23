@@ -95,6 +95,9 @@ def gn_instancer(coll):
     rot = N.new('GeometryNodeInputNamedAttribute'); rot.data_type = 'FLOAT'; rot.inputs['Name'].default_value = 'rot'
     scl = N.new('GeometryNodeInputNamedAttribute'); scl.data_type = 'FLOAT'; scl.inputs['Name'].default_value = 'scl'
     cx = N.new('ShaderNodeCombineXYZ'); L.new(rot.outputs['Attribute'], cx.inputs['Z'])
+    if not AREA_RUN:                            # (the wind's lean of each plant, p59_wind.py; without it these read 0)
+        for ax_ in 'XY':
+            wa = N.new('GeometryNodeInputNamedAttribute'); wa.data_type = 'FLOAT'; wa.inputs['Name'].default_value = 'wind' + ax_; L.new(wa.outputs['Attribute'], cx.inputs[ax_])
     L.new(gi.outputs[0], iop.inputs['Points']); L.new(ci.outputs[0], iop.inputs['Instance'])
     L.new(cx.outputs[0], iop.inputs['Rotation']); L.new(scl.outputs['Attribute'], iop.inputs['Scale'])
     L.new(iop.outputs[0], go.inputs[0])
