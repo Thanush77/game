@@ -62,8 +62,8 @@ fi
 echo "output: $OUT (level $LEVEL)"
 if [[ $MODE != compile ]]; then
   # wait up to 30 minutes for the phone (asleep, charging, off the Wi-Fi for a moment)
-  for i in {1..60}; do xcrun devicectl list devices 2>/dev/null | grep "$DEVICE" | grep -q "available (paired)" && break; (( i == 1 )) && echo "waiting for the iPhone"; sleep 30; done
-  xcrun devicectl list devices 2>/dev/null | grep "$DEVICE" | grep -q "available (paired)" || { echo "the iPhone is not connected and unlocked; nothing was done"; exit 1 }
+  for i in {1..60}; do xcrun devicectl list devices 2>/dev/null | grep "$DEVICE" | tee $OUT/device-state.txt | grep -q -E "available \(paired\)|[[:space:]]connected" && break; (( i == 1 )) && echo "waiting for the iPhone"; sleep 30; done
+  xcrun devicectl list devices 2>/dev/null | grep "$DEVICE" | tee $OUT/device-state.txt | grep -q -E "available \(paired\)|[[:space:]]connected" || { echo "the iPhone is not connected and unlocked; nothing was done"; exit 1 }
 fi
 # play with Reports/local/saltline-lane/WATCH present: nothing is built, installed or launched; the game that is already open on
 # the phone is only watched (its Telegram steps, then its drive) and its status and pictures are fetched
