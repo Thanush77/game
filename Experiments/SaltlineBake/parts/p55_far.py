@@ -15,6 +15,9 @@ sun_deg = math.degrees(math.atan2(sun_dir.x, sun_dir.y))
 # islets in the bay toward the sun (dark shapes on the bright water give the distance its scale): bearing from the sun, range, height, radius
 ISLETS = [(-17.0, 3100.0, 95.0, 260.0), (-11.5, 4300.0, 60.0, 180.0), (12.5, 3600.0, 120.0, 330.0), (21.0, 5200.0, 70.0, 420.0), (-27.0, 6100.0, 150.0, 520.0)]
 isl = [(cx + math.sin(math.radians(sun_deg + b_)) * r_, cy + math.cos(math.radians(sun_deg + b_)) * r_, h_, w_) for b_, r_, h_, w_ in ISLETS]
+# (the islets stood in this ring until 23 December: at 3 to 6 km its points lie 50 to 100 m apart, and a 250 m islet came out as a few
+#  faceted spikes. parts/p56_farlife.py now builds each islet as a mesh of its own, 4 to 6 m a point; FAR_ISLETS=0 brings the old ones back)
+NEW_ISLETS = os.environ.get('FAR_ISLETS', '1') != '0'
 raw = []
 for j in range(nR + 1):
     row = []
@@ -38,7 +41,7 @@ for j in range(nR + 1):
         env_ = _sst(0.0, 1.6, dist_) * (0.16 + 0.34 * _sst(1.0, 5.0, dist_) + 0.5 * _sst(5.0, 17.0, dist_)) * (1.0 - 0.5 * _sst(20.0, 27.4, dist_))
         z = h * land * env_ * (1.0 - 0.4 * head)
         zi = 0.0
-        for ix, iy, ih, iw in isl:
+        for ix, iy, ih, iw in (isl if not NEW_ISLETS else ()):
             q = ((x - ix) ** 2 + (y - iy) ** 2) / (iw * iw)
             if q < 7.0:      # a rocky islet: an uneven outline, a broken crest, steep sides
                 rough = _mn.fractal(Vector((x * 0.006, y * 0.006, ih)), 0.7, 2.1, 5, noise_basis='PERLIN_ORIGINAL')
@@ -56,54 +59,122 @@ mme = bpy.data.meshes.new('far_mountains'); bm.to_mesh(mme); bm.free()
 for p in mme.polygons: p.use_smooth = True
 mo = bpy.data.objects.new('far_mountains', mme); scn.collection.objects.link(mo)
 print('FAR mountains', len(mme.vertices), 'points, crest', round(max(v.co.z for v in mme.vertices)), 'm', flush=True)
+# ---------------------------------------------------------------- what far land is made of (the ring here, the islets in p56)
+# A forested coast seen across a few kilometres of water is not one green: it is tree crowns, each a little dome with a lit side
+# and a shaded side and a dark gap round it, each its own green; grey-brown rock where the ground is too steep for trees; pale
+# sand and wet dark rock at the water. All of it from the place itself (world metres), so it needs no unwrapping.
+def far_canopy(nt, crest=False):
+    N_ = nt.nodes; L_ = nt.links; pb_ = N_['Principled BSDF']
+    def M_(op, a, b=None):
+        n = N_.new('ShaderNodeMath'); n.operation = op
+        for k_, v_ in ((0, a), (1, b)):
+            if v_ is None: continue
+            if isinstance(v_, (int, float)): n.inputs[k_].default_value = v_
+            else: L_.new(v_, n.inputs[k_])
+        return n.outputs[0]
+    def MR_(v, a, b, c=0.0, d=1.0):
+        n = N_.new('ShaderNodeMapRange'); n.inputs[1].default_value = a; n.inputs[2].default_value = b; n.inputs[3].default_value = c; n.inputs[4].default_value = d; L_.new(v, n.inputs[0]); return n.outputs[0]
+    def MIX_(fac, a, b, kind='MIX'):
+        n = N_.new('ShaderNodeMix'); n.data_type = 'RGBA'; n.blend_type = kind
+        for k_, v_ in ((0, fac), (6, a), (7, b)):
+            if isinstance(v_, (int, float)): n.inputs[k_].default_value = v_
+            elif isinstance(v_, tuple): n.inputs[k_].default_value = v_
+            else: L_.new(v_, n.inputs[k_])
+        return n.outputs[2]
+    g = N_.new('ShaderNodeNewGeometry'); pos = g.outputs['Position']
+    # crowns: cells about 9 m across, pushed about so they do not stand in rows
+    wn = N_.new('ShaderNodeTexNoise'); wn.inputs['Scale'].default_value = 0.03; wn.inputs['Detail'].default_value = 2; L_.new(pos, wn.inputs['Vector'])
+    ws = N_.new('ShaderNodeVectorMath'); ws.operation = 'SUBTRACT'; L_.new(wn.outputs['Color'], ws.inputs[0]); ws.inputs[1].default_value = (0.5, 0.5, 0.5)
+    wk = N_.new('ShaderNodeVectorMath'); wk.operation = 'SCALE'; L_.new(ws.outputs[0], wk.inputs[0]); wk.inputs['Scale'].default_value = 9.0
+    wa = N_.new('ShaderNodeVectorMath'); wa.operation = 'ADD'; L_.new(pos, wa.inputs[0]); L_.new(wk.outputs[0], wa.inputs[1])
+    vor = N_.new('ShaderNodeTexVoronoi'); vor.voronoi_dimensions = '2D'; vor.feature = 'F1'; vor.inputs['Scale'].default_value = float(os.environ.get('FAR_CROWN', '0.105')); L_.new(wa.outputs[0], vor.inputs['Vector'])
+    dome = M_('POWER', MR_(vor.outputs['Distance'], 0.0, 0.62, 1.0, 0.0), 0.6)
+    cr = N_.new('ShaderNodeSeparateXYZ'); L_.new(vor.outputs['Color'], cr.inputs[0])
+    ramp = N_.new('ShaderNodeValToRGB'); e_ = ramp.color_ramp.elements
+    e_[0].position = 0.0; e_[0].color = (0.020, 0.043, 0.013, 1); e_[1].position = 1.0; e_[1].color = (0.105, 0.125, 0.034, 1)
+    e2 = e_.new(0.45); e2.color = (0.036, 0.072, 0.019, 1); e3 = e_.new(0.82); e3.color = (0.058, 0.100, 0.027, 1)
+    L_.new(cr.outputs['X'], ramp.inputs['Fac'])
+    # whole slopes a little greener or drier than their neighbours
+    bn = N_.new('ShaderNodeTexNoise'); bn.inputs['Scale'].default_value = 0.004; bn.inputs['Detail'].default_value = 3; L_.new(pos, bn.inputs['Vector'])
+    shade = M_('MULTIPLY', MR_(dome, 0.0, 1.0, 0.38, 1.0), MR_(bn.outputs['Fac'], 0.3, 0.7, 0.72, 1.18))
+    cs = N_.new('ShaderNodeVectorMath'); cs.operation = 'SCALE'; L_.new(ramp.outputs['Color'], cs.inputs[0]); L_.new(shade, cs.inputs['Scale']); col = cs.outputs[0]
+    # rock: where the ground is steep, and on the highest crests of the ranges
+    nz = N_.new('ShaderNodeSeparateXYZ'); L_.new(g.outputs['Normal'], nz.inputs[0])
+    pz = N_.new('ShaderNodeSeparateXYZ'); L_.new(pos, pz.inputs[0])
+    rock = MR_(nz.outputs['Z'], 0.8, 0.62)
+    if crest: rock = M_('MAXIMUM', rock, MR_(pz.outputs['Z'], 1050.0, 1450.0))
+    rn = N_.new('ShaderNodeTexNoise'); rn.inputs['Scale'].default_value = 0.05; rn.inputs['Detail'].default_value = 6; L_.new(pos, rn.inputs['Vector'])
+    rr = N_.new('ShaderNodeValToRGB'); rr.color_ramp.elements[0].position = 0.3; rr.color_ramp.elements[0].color = (0.13, 0.115, 0.1, 1); rr.color_ramp.elements[1].position = 0.75; rr.color_ramp.elements[1].color = (0.34, 0.31, 0.27, 1)
+    L_.new(rn.outputs['Fac'], rr.inputs['Fac'])
+    col = MIX_(rock, col, rr.outputs['Color'])
+    # the shore: pale sand and broken rock in the first metres above the water, dark where the sea wets it
+    sand = MR_(pz.outputs['Z'], 3.0, 0.9)
+    col = MIX_(sand, col, (0.44, 0.385, 0.3, 1))
+    col = MIX_(MR_(pz.outputs['Z'], 0.75, 0.1), col, (0.42, 0.42, 0.44, 1), 'MULTIPLY')
+    L_.new(col, pb_.inputs['Base Color']); pb_.inputs['Roughness'].default_value = 0.62
+    try: pb_.inputs['Specular IOR Level'].default_value = 0.35
+    except Exception: pass
+    bp = N_.new('ShaderNodeBump'); bp.inputs['Distance'].default_value = 4.5; L_.new(dome, bp.inputs['Height'])
+    L_.new(M_('MULTIPLY', M_('SUBTRACT', 1.0, rock), M_('SUBTRACT', 1.0, sand)), bp.inputs['Strength']); L_.new(bp.outputs['Normal'], pb_.inputs['Normal'])
 mmat = bpy.data.materials.new('far_forest'); mmat.use_nodes = True; mnt = mmat.node_tree; mb = mnt.nodes['Principled BSDF']; MN = mnt.nodes; ML = mnt.links
-oc = MN.new('ShaderNodeTexCoord')
-fn = MN.new('ShaderNodeTexNoise'); fn.inputs['Scale'].default_value = 0.02; fn.inputs['Detail'].default_value = 6; ML.new(oc.outputs['Object'], fn.inputs['Vector'])
-fn2 = MN.new('ShaderNodeTexNoise'); fn2.inputs['Scale'].default_value = 0.0016; fn2.inputs['Detail'].default_value = 5; ML.new(oc.outputs['Object'], fn2.inputs['Vector'])
-fmix = MN.new('ShaderNodeMath'); fmix.operation = 'MULTIPLY_ADD'; fmix.inputs[1].default_value = 0.55; ML.new(fn.outputs['Fac'], fmix.inputs[0]); ML.new(fn2.outputs['Fac'], fmix.inputs[2])
-fnm = MN.new('ShaderNodeMapRange'); fnm.inputs[1].default_value = 0.45; fnm.inputs[2].default_value = 1.05; ML.new(fmix.outputs[0], fnm.inputs[0])
-fr_ = MN.new('ShaderNodeValToRGB'); fr_.color_ramp.elements[0].color = (0.014, 0.032, 0.014, 1); fr_.color_ramp.elements[1].color = (0.07, 0.095, 0.03, 1)
-ML.new(fnm.outputs[0], fr_.inputs['Fac']); mb.inputs['Roughness'].default_value = 0.92
-try:   # forest where the slope allows, bare rock on the steep faces and the highest crests; a canopy is rough: a little bump
-    gN = MN.new('ShaderNodeNewGeometry'); sz = MN.new('ShaderNodeSeparateXYZ'); ML.new(gN.outputs['Normal'], sz.inputs[0])
-    st = MN.new('ShaderNodeMapRange'); st.inputs[1].default_value = 0.7; st.inputs[2].default_value = 0.5; ML.new(sz.outputs['Z'], st.inputs[0])
-    hz_ = MN.new('ShaderNodeSeparateXYZ'); ML.new(gN.outputs['Position'], hz_.inputs[0])
-    crest = MN.new('ShaderNodeMapRange'); crest.inputs[1].default_value = 1050; crest.inputs[2].default_value = 1450; ML.new(hz_.outputs['Z'], crest.inputs[0])
-    rk = MN.new('ShaderNodeMath'); rk.operation = 'MAXIMUM'; ML.new(st.outputs[0], rk.inputs[0]); ML.new(crest.outputs[0], rk.inputs[1])
-    rockc = MN.new('ShaderNodeMix'); rockc.data_type = 'RGBA'; ML.new(rk.outputs[0], rockc.inputs[0]); ML.new(fr_.outputs['Color'], rockc.inputs[6])
-    rockc.inputs[7].default_value = (0.15, 0.125, 0.1, 1); ML.new(rockc.outputs[2], mb.inputs['Base Color'])
-    bp_ = MN.new('ShaderNodeBump'); bp_.inputs['Strength'].default_value = 0.6; bp_.inputs['Distance'].default_value = 14.0; ML.new(fn.outputs['Fac'], bp_.inputs['Height']); ML.new(bp_.outputs['Normal'], mb.inputs['Normal'])
-except Exception:
-    import traceback; traceback.print_exc(); ML.new(fr_.outputs['Color'], mb.inputs['Base Color'])
 try:
-    # the air between: each point is mixed toward the sky's own colour low on the horizon in its direction (what the air scatters
-    # into the line of sight), more with distance and more in the valleys than on the crests. So ranges fade into the sky behind
-    # them, warm toward the sun and blue-grey away from it, with no colour chosen by hand.
-    gpos = MN.new('ShaderNodeNewGeometry'); camv = tuple(S['cam']['pos'])
-    vv = MN.new('ShaderNodeVectorMath'); vv.operation = 'SUBTRACT'; ML.new(gpos.outputs['Position'], vv.inputs[0]); vv.inputs[1].default_value = camv
-    vs_ = MN.new('ShaderNodeSeparateXYZ'); ML.new(vv.outputs['Vector'], vs_.inputs[0])
-    flat = MN.new('ShaderNodeCombineXYZ'); ML.new(vs_.outputs['X'], flat.inputs['X']); ML.new(vs_.outputs['Y'], flat.inputs['Y'])
-    fl_ = MN.new('ShaderNodeVectorMath'); fl_.operation = 'LENGTH'; ML.new(flat.outputs[0], fl_.inputs[0])
-    up_ = MN.new('ShaderNodeMath'); up_.operation = 'MULTIPLY'; up_.inputs[1].default_value = 0.05; ML.new(fl_.outputs['Value'], up_.inputs[0])       # 3 degrees up
-    hd_ = MN.new('ShaderNodeCombineXYZ'); ML.new(vs_.outputs['X'], hd_.inputs['X']); ML.new(vs_.outputs['Y'], hd_.inputs['Y']); ML.new(up_.outputs[0], hd_.inputs['Z'])
-    hmp = MN.new('ShaderNodeMapping'); hmp.inputs['Rotation'].default_value = tuple(mp.inputs['Rotation'].default_value); ML.new(hd_.outputs[0], hmp.inputs['Vector'])
+    if os.environ.get('FAR_CANOPY', '1') == '0': raise RuntimeError('FAR_CANOPY=0: the old plain forest')
+    far_canopy(mnt, crest=True)
+except Exception:
+    import traceback; traceback.print_exc()
+    mb.inputs['Base Color'].default_value = (0.04, 0.07, 0.022, 1); mb.inputs['Roughness'].default_value = 0.9
+# ---------------------------------------------------------------- the air (23 December, second attempt)
+# One haze for the whole picture: air that lets 1/e of what is behind it through every FAR_AIR_M metres (10 km: a clear humid noon
+# by the sea, visibility near 39 km). Up to AIR_TOP metres above the sea and AIR_R metres out it is a real slab of air in the scene
+# (below): every sample of the road, the beach, the palms, the sea and the islands is seen through its own length of it, and the
+# lowest degree of sky softens into it. Far land outside or above the slab adds, in its own material, the air along the part of
+# the line of sight the slab does not cover. So nothing is hazed twice and the sky photograph (which has its own air) is left alone.
+AIR_M = float(os.environ.get('FAR_AIR_M', '10000')); AIR_TOP = 70.0; AIR_R = 12000.0
+AIR_K = float(os.environ.get('LOOK_AIR', '1') or 0)
+AIR_ON = bool(DAY and not AREA_RUN and AIR_K > 0)
+SKY_SOFT = None
+try:
     # (a small, soft copy of the sky: the air's colour changes slowly round the horizon; the full picture's rays and cloud edges
     #  would draw themselves on the hills as upright streaks)
     soft = env.image.copy(); soft.name = 'sky_soft'; soft.scale(192, 96)
     soft.filepath_raw = os.path.join(ASSETS, 'sky_soft.hdr'); soft.file_format = 'HDR'; soft.save()      # (the renderer reads files, not a copy changed in memory)
-    henv = MN.new('ShaderNodeTexEnvironment'); henv.image = bpy.data.images.load(os.path.join(ASSETS, 'sky_soft.hdr')); ML.new(hmp.outputs['Vector'], henv.inputs['Vector'])
-    hcl = MN.new('ShaderNodeMix'); hcl.data_type = 'RGBA'; hcl.blend_type = 'DARKEN'; hcl.inputs[0].default_value = 1.0; ML.new(henv.outputs['Color'], hcl.inputs[6]); hcl.inputs[7].default_value = (1.6, 1.6, 1.6, 1)
-    dd = MN.new('ShaderNodeVectorMath'); dd.operation = 'LENGTH'; ML.new(vv.outputs['Vector'], dd.inputs[0])
-    lowz = MN.new('ShaderNodeMath'); lowz.operation = 'MULTIPLY'; lowz.inputs[1].default_value = -1.0 / 220.0; ML.new(vs_.outputs['Z'], lowz.inputs[0])
-    lowe = MN.new('ShaderNodeMath'); lowe.operation = 'EXPONENT'; ML.new(lowz.outputs[0], lowe.inputs[0])
-    thick = MN.new('ShaderNodeMath'); thick.operation = 'MULTIPLY_ADD'; thick.inputs[1].default_value = 1.1; thick.inputs[2].default_value = 1.0; ML.new(lowe.outputs[0], thick.inputs[0])
-    ex0 = MN.new('ShaderNodeMath'); ex0.operation = 'MULTIPLY'; ML.new(dd.outputs['Value'], ex0.inputs[0]); ML.new(thick.outputs[0], ex0.inputs[1])
-    ex = MN.new('ShaderNodeMath'); ex.operation = 'MULTIPLY'; ex.inputs[1].default_value = -1.0 / float(os.environ.get('FAR_AIR_M', '21000')); ML.new(ex0.outputs[0], ex.inputs[0])
-    ee = MN.new('ShaderNodeMath'); ee.operation = 'EXPONENT'; ML.new(ex.outputs[0], ee.inputs[0])
-    fa = MN.new('ShaderNodeMath'); fa.operation = 'SUBTRACT'; fa.inputs[0].default_value = 1.0; ML.new(ee.outputs[0], fa.inputs[1])
-    hem = MN.new('ShaderNodeEmission'); ML.new(hcl.outputs[2], hem.inputs['Color']); hem.inputs['Strength'].default_value = float(bg.inputs['Strength'].default_value) * 0.8
-    msx = MN.new('ShaderNodeMixShader'); ML.new(fa.outputs[0], msx.inputs[0]); ML.new(mb.outputs[0], msx.inputs[1]); ML.new(hem.outputs[0], msx.inputs[2])
-    ML.new(msx.outputs[0], MN['Material Output'].inputs['Surface'])
+    SKY_SOFT = bpy.data.images.load(os.path.join(ASSETS, 'sky_soft.hdr'))
+except Exception:
+    import traceback; traceback.print_exc()
+def far_air(nt, surf):
+    """mix a far surface toward the sky's own colour low on the horizon in its direction, by the air between it and the camera"""
+    N_ = nt.nodes; L_ = nt.links
+    def M_(op, a, b=None):
+        n = N_.new('ShaderNodeMath'); n.operation = op
+        for k_, v_ in ((0, a), (1, b)):
+            if v_ is None: continue
+            if isinstance(v_, (int, float)): n.inputs[k_].default_value = v_
+            else: L_.new(v_, n.inputs[k_])
+        return n.outputs[0]
+    gpos = N_.new('ShaderNodeNewGeometry'); camv = tuple(S['cam']['pos'])
+    vv = N_.new('ShaderNodeVectorMath'); vv.operation = 'SUBTRACT'; L_.new(gpos.outputs['Position'], vv.inputs[0]); vv.inputs[1].default_value = camv
+    vs_ = N_.new('ShaderNodeSeparateXYZ'); L_.new(vv.outputs['Vector'], vs_.inputs[0])
+    flat = N_.new('ShaderNodeCombineXYZ'); L_.new(vs_.outputs['X'], flat.inputs['X']); L_.new(vs_.outputs['Y'], flat.inputs['Y'])
+    fl_ = N_.new('ShaderNodeVectorMath'); fl_.operation = 'LENGTH'; L_.new(flat.outputs[0], fl_.inputs[0])
+    up_ = M_('MULTIPLY', fl_.outputs['Value'], 0.05)                                   # 3 degrees up
+    hd_ = N_.new('ShaderNodeCombineXYZ'); L_.new(vs_.outputs['X'], hd_.inputs['X']); L_.new(vs_.outputs['Y'], hd_.inputs['Y']); L_.new(up_, hd_.inputs['Z'])
+    hmp = N_.new('ShaderNodeMapping'); hmp.inputs['Rotation'].default_value = tuple(mp.inputs['Rotation'].default_value); L_.new(hd_.outputs[0], hmp.inputs['Vector'])
+    henv = N_.new('ShaderNodeTexEnvironment'); henv.image = SKY_SOFT; L_.new(hmp.outputs['Vector'], henv.inputs['Vector'])
+    hcl = N_.new('ShaderNodeMix'); hcl.data_type = 'RGBA'; hcl.blend_type = 'DARKEN'; hcl.inputs[0].default_value = 1.0; L_.new(henv.outputs['Color'], hcl.inputs[6]); hcl.inputs[7].default_value = (1.6, 1.6, 1.6, 1)
+    dd = N_.new('ShaderNodeVectorMath'); dd.operation = 'LENGTH'; L_.new(vv.outputs['Vector'], dd.inputs[0]); dist = dd.outputs['Value']
+    if AIR_ON:
+        # the length of the line of sight that lies in the slab: all of it for a point under the slab's top, else the part below the top
+        t_ = M_('MINIMUM', M_('MAXIMUM', M_('DIVIDE', AIR_TOP - camv[2], M_('MAXIMUM', vs_.outputs['Z'], 0.001)), 0.0), 1.0)
+        dist = M_('SUBTRACT', dist, M_('MINIMUM', M_('MULTIPLY', dist, t_), AIR_R))
+    pz_ = N_.new('ShaderNodeSeparateXYZ'); L_.new(gpos.outputs['Position'], pz_.inputs[0])
+    thin = M_('ADD', M_('MULTIPLY', M_('EXPONENT', M_('MULTIPLY', pz_.outputs['Z'], -1.0 / 500.0)), 0.5), 0.5)        # the haze thins with height: half of it left on the high crests
+    fa = M_('SUBTRACT', 1.0, M_('EXPONENT', M_('MULTIPLY', M_('MULTIPLY', dist, thin), -1.0 / AIR_M)))
+    hem = N_.new('ShaderNodeEmission'); L_.new(hcl.outputs[2], hem.inputs['Color']); hem.inputs['Strength'].default_value = float(bg.inputs['Strength'].default_value) * 0.8
+    msx = N_.new('ShaderNodeMixShader'); L_.new(fa, msx.inputs[0]); L_.new(surf, msx.inputs[1]); L_.new(hem.outputs[0], msx.inputs[2])
+    return msx.outputs[0]
+try:
+    if SKY_SOFT is None: raise RuntimeError('no soft sky')
+    ML.new(far_air(mnt, mb.outputs[0]), MN['Material Output'].inputs['Surface'])
 except Exception:
     import traceback; traceback.print_exc()
 mme.materials.append(mmat)
@@ -126,21 +197,32 @@ so.rotation_euler = (-sun_dir).to_track_quat('-Z', 'Y').to_euler()
 T['sun_px'] = [bu, bv, W, H]
 mark('sky')
 
-# ---------------------------------------------------------------- the air itself (23 December; LOOK_AIR = how thick, 0 leaves it out)
-# Real air between the camera and everything: the distance pales by itself, light hangs in the shade under the palms and the
-# sun's shafts stand in it. A thin even haze, scattering mostly forward (as humid sea air does).
+# ---------------------------------------------------------------- the slab of air (LOOK_AIR: how thick against the usual, 0 leaves it out)
+# This morning's box of scattering air cut the ground's light to a third at any density. The cause: it was hidden from shadow rays,
+# and Cycles carries "this ray is inside that volume" along a path; a shadow ray that never meets the box's wall never leaves it,
+# so the way to the sun ran through air without end. This slab is seen by every kind of ray, so every ray leaves it properly. It is
+# 76 m thick: light from the sun and the sky crosses about a hundred metres of it (under 1% lost), while the camera looks along it
+# for kilometres. It takes light out (absorption) and gives the horizon sky's light back in (emission) by the same measure: exactly
+# the air's veil, with no scattering to trace and no noise.
 try:
-    _air = float(os.environ.get('LOOK_AIR', '0') or 0)
-    if DAY and not AREA_RUN and _air > 0:
-        _cx, _cy = S['cam']['pos'][0], S['cam']['pos'][1]
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(_cx, _cy, 120.0)); _ab = bpy.context.active_object; _ab.name = 'air'; _ab.scale = (5000.0, 5000.0, 400.0)
+    if AIR_ON:
+        import numpy as _npa
+        _A = (0.72, 0.8, 0.9)
+        try:
+            _sp = _npa.empty(192 * 96 * 4, _npa.float32); SKY_SOFT.pixels.foreach_get(_sp); _sp = _sp.reshape(96, 192, 4)
+            _A = tuple(float(min(1.6, v)) for v in _sp[48:51, :, :3].reshape(-1, 3).mean(0))            # the sky from the horizon to 5 degrees up, all the way round
+        except Exception:
+            import traceback; traceback.print_exc()
+        _beta = AIR_K / AIR_M
+        bpy.ops.mesh.primitive_cylinder_add(vertices=128, radius=AIR_R, depth=AIR_TOP + 6.0, location=(cx, cy, (AIR_TOP - 6.0) / 2.0)); _ab = bpy.context.active_object; _ab.name = 'air'
         _am = bpy.data.materials.new('air'); _am.use_nodes = True; _an = _am.node_tree; _an.nodes.clear()
-        _ao = _an.nodes.new('ShaderNodeOutputMaterial'); _av = _an.nodes.new('ShaderNodeVolumeScatter'); _av.inputs['Density'].default_value = _air; _av.inputs['Anisotropy'].default_value = 0.72; _av.inputs['Color'].default_value = (0.93, 0.96, 1.0, 1)
-        _an.links.new(_av.outputs['Volume'], _ao.inputs['Volume']); _ab.data.materials.append(_am)
-        try: _ab.visible_shadow = False
-        except Exception: pass
-        scn.cycles.volume_bounces = 1
-        print('AIR', _air, flush=True)
+        _ao = _an.nodes.new('ShaderNodeOutputMaterial')
+        _aa = _an.nodes.new('ShaderNodeVolumeAbsorption'); _aa.inputs['Color'].default_value = (0.0, 0.0, 0.0, 1); _aa.inputs['Density'].default_value = _beta
+        _ae = _an.nodes.new('ShaderNodeEmission'); _ae.inputs['Color'].default_value = (_A[0], _A[1], _A[2], 1); _ae.inputs['Strength'].default_value = _beta * float(bg.inputs['Strength'].default_value) * 0.8
+        _as = _an.nodes.new('ShaderNodeAddShader'); _an.links.new(_aa.outputs[0], _as.inputs[0]); _an.links.new(_ae.outputs[0], _as.inputs[1])
+        _an.links.new(_as.outputs[0], _ao.inputs['Volume']); _ab.data.materials.append(_am)
+        print('AIR slab: 1/e every', round(1.0 / _beta), 'm, its light', [round(v, 3) for v in _A], '; top', AIR_TOP, 'm, out to', AIR_R, 'm', flush=True)
+    else:
+        print('AIR slab off', flush=True)
 except Exception:
     import traceback; traceback.print_exc()
-

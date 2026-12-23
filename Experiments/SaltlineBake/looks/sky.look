@@ -1,0 +1,7 @@
+5900 5900 5750 6050 64
+TURNS=62 62 0 0
+VIEWS=2
+PV_LOOK_AIR=0 1 1 1
+LOOK_W=1434
+LOOK_H=660
+# sky round 1: the islets as meshes of their own with forest by the crown, surf, hamlets, lighthouse, masts, cloud shadows, gulls; the slab of air off (frame 1) and on (frame 2)

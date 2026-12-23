@@ -23,3 +23,6 @@ if DAY:
     gl.mix = -0.8
     scn.view_settings.view_transform = 'AgX'; scn.view_settings.look = os.environ.get('LOOK_CURVE', 'AgX - Medium High Contrast')
     scn.view_settings.exposure = float(os.environ.get('LOOK_EV', '-1.1'))
+    # (with the slab of air in the scene (p55) every sample already has its own haze: the flat veil laid on afterwards from the
+    #  depth picture would count the same air twice, and its edges are not smoothed)
+    if globals().get('AIR_ON'): zr.inputs['To Max'].default_value = 0.0
