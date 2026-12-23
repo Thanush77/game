@@ -1,6 +1,6 @@
-5750 5880 5750 5750 64
-TURNS=12 0 0 0
-VIEWS=2
-LOOK_W=1434
-LOOK_H=660
-# plants round 9: the flat between the sea-side rail and the stall is trodden earth, not snow; the branch's own grade
+6060 5450 5800 6200 32
+TURNS=0 0 -12 0
+LOOK_W=2008
+LOOK_H=924
+ALIVE=0
+# upgrade round 3 (21:35): every leaf of the modelled plants a real curved, veined, torn sheet (p34_jungle.py); the tree stump scans gone

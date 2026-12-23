@@ -158,8 +158,22 @@ def _tube(bm, uvl, pts, r0, r1, sides, mat, shade=(0.8, 0.8)):
         prev = ring; tp = t
 
 
+_JG_DIMS = {'banana': (3.2, 2.5, 3.9, 1.7), 'heliconia': (1.0, 1.3, 0.8)}
 def _plant_object(name, build, mats, leaf):
     import bmesh
+    # the same plant, the same places, sizes and bends of its leaves, but every leaf a real curved, veined, torn sheet (p34_jungle.py)
+    kind_ = name.rsplit('_', 1)[0]
+    if globals().get('JG_LEAF') and kind_ in ('banana', 'heliconia', 'taro', 'treefern', 'climber', 'creeper', 'bamboo', 'pandanus', 'bougain', 'frond'):
+        g_ = globals(); keep_ = (g_['_blade'], g_['_tube']); M_ = JGMesh()
+        try:
+            g_['_blade'] = lambda bm, uvl, base, heading, rise, length, width, droop, fold, twist, u0, du, mat, segs=12, v0=0.07: jg_blade(M_, kind_, base, heading, rise, length, width, droop, fold, twist, u0, segs)
+            g_['_tube'] = lambda bm, uvl, pts, r0, r1, sides, mat, shade=(0.8, 0.8): jg_stem(M_, kind_, pts, r0, r1, sides, shade)
+            bm_ = bmesh.new(); uv_ = bm_.loops.layers.uv.new('UVMap'); build(bm_, uv_); bm_.free()
+            if kind_ in _JG_DIMS: jg_extras(M_, kind_, name, {'height': _JG_DIMS[kind_][int(name.rsplit('_', 1)[1])]})
+            ob_ = jg_object(M_, name, jg_mats()); print('PLANT leaf by leaf', name, len(ob_.data.polygons), 'faces', flush=True); return ob_
+        except Exception:
+            import traceback; traceback.print_exc(); print('PLANT the plain one instead of', name, flush=True)
+        finally: g_['_blade'], g_['_tube'] = keep_
     bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap'); build(bm, uvl)
     me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free()
     me.materials.append(mats[leaf])
