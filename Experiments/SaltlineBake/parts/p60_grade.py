@@ -26,3 +26,10 @@ if DAY:
     # (with the slab of air in the scene (p55) every sample already has its own haze: the flat veil laid on afterwards from the
     #  depth picture would count the same air twice, and its edges are not smoothed)
     if globals().get('AIR_ON'): zr.inputs['To Max'].default_value = 0.0
+    # LOOK_CONTRAST (a word without spaces, so one frame of a round can differ): base = 'AgX - Base Contrast', mh = the usual
+    _lc = {'base': 'AgX - Base Contrast', 'mh': 'AgX - Medium High Contrast', 'h': 'AgX - High Contrast', 'ml': 'AgX - Medium Low Contrast'}.get(os.environ.get('LOOK_CONTRAST', ''))
+    if _lc:
+        try: scn.view_settings.look = _lc
+        except Exception:
+            import traceback; traceback.print_exc()
+    print('AIR grade:', scn.view_settings.view_transform, scn.view_settings.look, 'exposure', scn.view_settings.exposure, flush=True)
