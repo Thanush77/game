@@ -117,7 +117,7 @@ for nm_, co_, pts_ in scatter_points_later:
 by = {}
 for it in S['items']:
     if it['m'] in protos:
-        by.setdefault(it['m'], []).append((it['x'], it['y'], it['z'], it['r'], it['s']))
+        by.setdefault(it['m'], []).append((it['x'], it['y'], it['z'], it['r'], it['s']) + ((it['j'],) if 'j' in it else ()))
 if AREA_RUN:
     for m, pts in by.items():
         scatter_points(m, protos[m], pts)
