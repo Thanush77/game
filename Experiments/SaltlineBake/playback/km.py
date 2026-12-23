@@ -1,0 +1,35 @@
+"""The kilometre's views, fetched and put together. python3 km.py list RUN  |  fetch REPO RUN JOB dir  |  join REPO RUN out
+KM names the jobs (JOB S0 FROM TO STEP); a job's views lie on branch saltline-km-RUN-JOB; its phone files go to saltline-kmp-RUN-JOB."""
+import json, os, subprocess, sys, glob, shutil
+HERE = os.path.dirname(os.path.abspath(__file__)); JOBS = [[float(q) for q in l.split()[1:5]] for l in open(os.path.join(HERE, '..', 'KM')) if l.startswith('JOB ')]
+def span(j): s0, a, b, st = JOBS[j]; return s0 + a, s0 + b, st
+def get(url, branch, to):
+    d = '/tmp/km-' + branch; shutil.rmtree(d, ignore_errors=True); r = subprocess.run(['git', 'clone', '-q', '--depth', '1', '-b', branch, url, d], capture_output=True, text=True)
+    if r.returncode: print('not there:', branch); return False
+    os.makedirs(to, exist_ok=True)
+    for f in glob.glob(d + '/playback/*'): shutil.move(f, os.path.join(to, os.path.basename(f)))
+    shutil.rmtree(d); return True
+if sys.argv[1] == 'list': print(json.dumps([dict(n=j, only='%g %g' % span(j)[:2]) for j in range(len(JOBS))]))
+elif sys.argv[1] == 'fetch':
+    url, run, j, to = sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5]; a, b, st = span(j)
+    if not get(url, 'saltline-km-%s-%d' % (run, j), to): sys.exit(3)
+    for i in range(len(JOBS)):          # the jobs on both sides: the views next to this job's own help to see behind things, and carry the nearest car picture
+        x, y, _ = span(i)
+        if i != j and (0 < x - b <= st * 1.5 or 0 < a - y <= st * 1.5): get(url, 'saltline-km-%s-%d' % (run, i), to)
+elif sys.argv[1] == 'join':
+    url, run, out = sys.argv[2:5]; ix = None; miss = []
+    for j in range(len(JOBS)):
+        t = '/tmp/kmj-%d' % j
+        if not get(url, 'saltline-kmp-%s-%d' % (run, j), t): miss.append(j); continue
+        i = json.load(open(t + '/index.json')); os.remove(t + '/index.json'); os.makedirs(out, exist_ok=True)
+        for f in glob.glob(t + '/*'): shutil.move(f, os.path.join(out, os.path.basename(f)))
+        if ix is None: ix = i
+        else:
+            ix['views'] += i['views']
+            if 'car' in i:
+                if 'car' in ix: ix['car']['views'] += i['car']['views']
+                else: ix['car'] = i['car']
+    for part in (ix, ix.get('car') or {}):
+        if 'views' in part: part['views'] = sorted({v['s']: v for v in part['views']}.values(), key=lambda v: v['s'])
+    json.dump(ix, open(os.path.join(out, 'index.json'), 'w')); s = [v['s'] for v in ix['views']]
+    print(len(s), 'views', s[0], 'to', s[-1], 'widest gap', max(b - a for a, b in zip(s, s[1:])), 'jobs missing', miss, round(sum(os.path.getsize(f) for f in glob.glob(out + '/*')) / 1e6), 'MB')

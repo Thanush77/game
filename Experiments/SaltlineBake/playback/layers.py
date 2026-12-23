@@ -18,6 +18,10 @@ def quads(w, use, f, big=64, small=8, tol=TOL, side=SIDE, near=None):
 class Views:
     def __init__(s, d):
         s.d = d; M = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(d, '[vt]*.json')))]
+        # (views of several sections: each section counts its metres from its own start, the name holds the road's own: PB_BASE is the metre that becomes 0)
+        if os.environ.get('PB_BASE'):
+            for m in M:
+                if m.get('kind') == 'view': m['s'] = int(m['name'][1:]) / 100.0 - float(os.environ['PB_BASE'])
         s.v = sorted([m for m in M if m.get('kind') == 'view'], key=lambda m: m['s']); s.t = [m for m in M if m.get('kind') == 'test']; s.c = {}
         s.W, s.H = s.v[0]['size']; s.f = s.W / 2 / s.v[0]['tanH']
     def depth(s, k):
@@ -125,7 +129,7 @@ def pack_car(V, out):
         dv = V.depth(k); su = np.zeros((V.H, V.W), np.uint8); su[Y:Y + h, X:X + w] = cv2.dilate((r.min(-1) < 0.97).astype(np.uint8), np.ones((9, 9), np.uint8))
         back = quads(dv, su, V.f, small=16, tol=2.0)
         o = 'k' + n; cv2.imwrite(os.path.join(out, o + '.png'), np.dstack([rgb, a])); cv2.imwrite(os.path.join(out, o + '-s.png'), (r * 255).astype(np.uint8)); np.concatenate([front, back]).tofile(os.path.join(out, o + '.q'))
-        made.append(dict(name=o, s=m['s'], pos=m['pos'], right=m['right'], up=m['upv'], forward=m['forward'], front=len(front), back=len(back), car=m['car'], yaw=m['yaw'])); crop = [X / V.W, Y / V.H, w / V.W, h / V.H]
+        made.append(dict(name=o, s=V.v[k]['s'], pos=m['pos'], right=m['right'], up=m['upv'], forward=m['forward'], front=len(front), back=len(back), car=m['car'], yaw=m['yaw'])); crop = [X / V.W, Y / V.H, w / V.W, h / V.H]
         print(o, 'car pieces', len(front), 'shadow pieces', len(back), flush=True)
     # places without a picture of their own: the nearest one's, carried there (the car looks the same from behind; only its light is that place's)
     if made:
@@ -136,10 +140,13 @@ def pack_car(V, out):
             made.append(dict(c, s=v['s'], pos=v['pos'], right=g(c['right']), up=g(c['up']), forward=g(c['forward']), car=[float(q) for q in np.array(v['pos']) + R @ (np.array(c['car']) - np.array(c['pos']))], yaw=c['yaw'] + a))
         made.sort(key=lambda c: c['s'])
     return dict(crop=crop, views=made) if made else None
+def mine(V):
+    """the views this machine packs: PB_ONLY='from to' (the road's metres); the others were only fetched as neighbours"""
+    o = [float(q) for q in os.environ.get('PB_ONLY', '-1e9 1e9').split()]; return [k for k, v in enumerate(V.v) if o[0] <= int(v['name'][1:]) / 100.0 <= o[1]]
 def publish(V, out, pub):
     exe = os.environ['ASTC_BIN']; os.makedirs(pub, exist_ok=True); vs = []
     def astc(a, b, block, how='-cl', q='-medium'): subprocess.run([exe, how, a, b, block, q, '-silent'], check=True)
-    for v in V.v:
+    for v in (V.v[k] for k in mine(V)):
         n = v['name']; m = json.load(open(os.path.join(out, n + '.layers.json'))); src = os.path.join(V.d, n + '.png'); tmp = None
         if not os.path.exists(src): src = os.path.join(V.d, n + '.jpg')
         rgba = os.path.join(out, n + '-rgba.png'); cv2.imwrite(rgba, np.dstack([cv2.imread(src), cv2.imread(os.path.join(out, n + '-near.png'), 0)])); astc(rgba, os.path.join(pub, n + '.astc'), os.environ.get('PB_BLOCK', '6x6'))
@@ -198,7 +205,7 @@ if __name__ == '__main__':
     if cmd == 'pack':
         V.fronts = []
         for k in range(len(V.v)): nr = np.zeros((V.H, V.W), np.uint8); q = quads(V.depth(k), None, V.f, small=SMALL, near=nr); V.fronts.append((q, nr))
-        for k in range(len(V.v)): pack(V, k, out)
+        for k in mine(V): pack(V, k, out)
         c = pack_car(V, out)
         if c: json.dump(c, open(os.path.join(out, 'car.json'), 'w'))
     elif cmd == 'publish': publish(V, out, sys.argv[4])
