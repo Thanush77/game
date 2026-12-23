@@ -120,6 +120,7 @@ if [[ $NOLEVEL == 0 && -z $TG ]]; then
     echo "copying the level onto the phone ($(du -sh $STREAM | cut -f1))"
     xcrun devicectl device copy to --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source $STREAM --destination Documents/games/$LEVEL.stream > $OUT/level-copy.log 2>&1 && echo $SUM > $LAST || { echo "LEVEL COPY FAILED"; tail -15 $OUT/level-copy.log; exit 4 }
   else echo "the phone already has this level"; fi
+  $HERE/fetch_playback.sh $STREAM 2>&1 | tee $OUT/playback-fetch.log      # (the kilometre, when Reports/local/saltline-lane/PLAYBACK_KM names a new run)
   # the cloud's own pictures for -playback (STREAM/playback): copied by themselves when they changed, without the level
   if [[ -f $STREAM/playback/index.json ]]; then
     PSUM=$( (cat $STREAM/playback/index.json; ls -l $STREAM/playback | awk '{print $5,$9}') | shasum | cut -c1-12); PLAST=$ROOT/Reports/local/saltline-phone/playback-on-phone-$LEVEL.txt
