@@ -1,0 +1,28 @@
+08:08:58
+PART p10_ground.py
+PART p15_ocean.py
+PART p20_road.py
+PART p30_scatter.py
+Error: Please select a file
+WARNING model missing fern_01 Error: Please select a file
+PART p35_palms.py
+PART p36_plants.py
+PART plants3d [('banana_0', 370), ('banana_1', 346), ('banana_2', 394), ('banana_3', 288), ('taro_0', 297), ('taro_1', 351), ('taro_2', 243)]
+PART p37_plantmesh.py
+PART p38_place.py
+PART p39_litter.py
+PART p40_car.py
+PART p41_life.py
+PART p50_sky.py
+PART p55_far.py
+PART p56_farlife.py
+PART p57_shallows.py
+PART p58_seathings.py
+PART p60_grade.py
+PART p90_area.py
+---
+Fra:1 Mem:3184.73M (Peak 3820.36M) | Time:02:44.25 | Remaining:01:16.68 | Mem:1416.83M, Peak:1540.47M | Scene, ViewLayer | Rendered 2/4 Tiles, Sample 17/24
+Fra:1 Mem:3184.73M (Peak 3820.36M) | Time:03:06.02 | Remaining:01:00.85 | Mem:1416.83M, Peak:1540.47M | Scene, ViewLayer | Rendered 2/4 Tiles, Sample 24/24
+Fra:1 Mem:3184.73M (Peak 3820.36M) | Time:03:06.02 | Remaining:01:00.85 | Mem:1416.83M, Peak:1540.47M | Scene, ViewLayer | Rendered 3/4 Tiles, Sample 24/24
+Fra:1 Mem:3184.11M (Peak 3820.36M) | Time:03:09.19 | Remaining:00:58.51 | Mem:1416.21M, Peak:1540.47M | Scene, ViewLayer | Rendered 3/4 Tiles, Sample 1/24
+Fra:1 Mem:3184.11M (Peak 3820.36M) | Time:03:34.70 | Remaining:00:39.11 | Mem:1416.21M, Peak:1540.47M | Scene, ViewLayer | Rendered 3/4 Tiles, Sample 9/24
