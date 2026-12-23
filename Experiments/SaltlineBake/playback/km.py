@@ -19,7 +19,7 @@ elif sys.argv[1] == 'fetch':
     if car: get(url, 'saltline-km-%s-%d' % (car, j), to, 'cd')
     for i in range(len(JOBS)):          # the jobs on both sides: the views next to this job's own help to see behind things, and carry the nearest car picture
         x, y, _ = span(i)
-        if i != j and (0 < x - b <= st * 1.5 or 0 < a - y <= st * 1.5): get(url, 'saltline-km-%s-%d' % (run, i), to); car and get(url, 'saltline-km-%s-%d' % (car, i), to, 'cd')
+        if i != j and (0 < x - b <= st * 1.5 or 0 < a - y <= st * 1.5): get(url, 'saltline-km-%s-%d' % (run, i), to) or sys.exit(3); car and get(url, 'saltline-km-%s-%d' % (car, i), to, 'cd')
 elif sys.argv[1] == 'join':
     # (what is there is asked of the repository, so this also works where no KM file lies: on the Mac)
     url, run, out = sys.argv[2:5]; ix = None; miss = []; there = subprocess.run(['git', 'ls-remote', url, 'refs/heads/saltline-kmp-%s-*' % run], capture_output=True, text=True, check=True).stdout.split()
