@@ -418,6 +418,9 @@ if DAY and (not AREA_RUN or os.environ.get('LIFE_AREA', '1') == '1') and S.get('
             _box(_CONC, M @ _T(0, 0.45, 0.45), 3.4, 0.45, 0.08)
             for sx in (-1.2, 0.0, 1.2): _box(_CONC, M @ _T(sx, 0.45, 0.2), 0.12, 0.4, 0.42)
             _box(_SIGNB, M @ _T(0, 0.672, 0.55), 3.52, 0.012, 1.1)                                                  # a painted band along the back wall, inside
+            _YELP = _paint('shelter_yellow', (0.74, 0.58, 0.18), 0.7, 0.4)
+            for sx in (-1.905, 1.905): _box(_YELP, M @ _T(sx, 0.0, 0.5), 0.012, 1.5, 1.2); _box(_WHITEP, M @ _T(sx, 0.0, 1.7), 0.012, 1.5, 1.2)       # outside: yellow below, white above, as road shelters are painted
+            _box(_YELP, M @ _T(0, 0.825, 0.5), 3.8, 0.012, 1.2); _box(_WHITEP, M @ _T(0, 0.825, 1.7), 3.8, 0.012, 1.2)
             for ia in range(-9, 9):
                 for io in range(0, 3):
                     a0, a1, o0, o1 = ia, ia + 1, 5.0 + io, 6.0 + io
@@ -475,6 +478,75 @@ if DAY and (not AREA_RUN or os.environ.get('LIFE_AREA', '1') == '1') and S.get('
             Mh = s.M(10.0, 4.6); _box(_CONC, Mh @ _T(0, 0, 0.95), 2.0, 1.8, 2.1); _box(_TIN, Mh @ _T(0, 0, 2.06) @ _RX(-0.14), 2.5, 2.3, 0.006); _box(_BLUE, Mh @ _T(0.3, -0.91, 0.95), 0.8, 0.03, 1.9)
             _clutter(s, 9.2, -3.6, [('Barrel_01', 0.0, 0.0, 0.0, {}), ('metal_jerrycan', 0.5, 0.6, 0.0, {})])
             print('LIFE tank built', flush=True)
+    except Exception:
+        _ltb.print_exc()
+    # ---------------------------------------------------------------- the beach is in the driver's view now: what lies and stands on a working beach
+    try:
+        _THATCH = _tmat('thatch', 'thatch_roof_angled', 0.7, flat=(0.42, 0.34, 0.2), rough=0.95)
+        _NET = _paint('net', (0.03, 0.12, 0.13), 0.9, 0.5)
+        def _shade(M, r=1.7, h=2.3):
+            """a palm-thatch sunshade on a post, a bench under it"""
+            _cyl(_PILE, M, 0.06, -0.4, h, 8); seg = 12
+            for k in range(seg):
+                a0 = 2 * math.pi * k / seg; a1 = 2 * math.pi * (k + 1) / seg
+                p0 = M @ Vector((r * math.cos(a0), r * math.sin(a0), h - 0.25 + 0.05 * math.sin(k * 2.1))); p1 = M @ Vector((r * math.cos(a1), r * math.sin(a1), h - 0.25 + 0.05 * math.sin((k + 1) * 2.1)))
+                _quad(_THATCH, [M @ Vector((0, 0, h + 0.55)), p0, p1], [(0.5, 1.2), (0, 0), (1.0, 0)])
+            _box(_PLANK, M @ _T(0.9, 0, 0.42), 0.3, 1.3, 0.04)
+            for sy in (-0.55, 0.55): _box(_PLANK, M @ _T(0.9, sy, 0.2), 0.25, 0.05, 0.42)
+        def _net(s, o, al, w, l):
+            """a net spread on the sand to dry"""
+            nx, ny = 6, 10
+            for i in range(nx):
+                for j in range(ny):
+                    q = [s.P(o + (i + di) * w / nx, al + (j + dj) * l / ny, 0.03 + 0.02 * math.sin(i * 1.7 + j)) for di, dj in ((0, 0), (0, 1), (1, 1), (1, 0))]
+                    _quad(_NET, q)
+            for k in range(7): _put('plastic_crate_01', s.P(o + _rnd.uniform(0, w), al + _rnd.uniform(0, l), 0.02), _rnd.uniform(0, 3), scale=0.5) if k < 2 else None
+        def _log(P_, rz, L_=3.2, r_=0.16):
+            Mq = _LM.Translation(P_ + Vector((0, 0, r_ * 0.8))) @ _RZ(rz) @ _LM.Rotation(math.pi / 2, 4, 'Y'); _cyl(_PILE, Mq, r_, -L_ / 2, L_ / 2, 9)
+        for d in S['life']:
+            if d['k'] != 'beach': continue
+            s = _Site(d); zt = s.P(6.5).z; ob = None; ow = None
+            for o in range(9, 110):
+                z = s.P(o).z
+                if ob is None and z < 1.6: ob = float(o)
+                if z < 0.3: ow = float(o); break
+            if ob is None or ow is None or ow - ob < 7: continue
+            mid = (ob + ow) / 2; kind = d.get('i', 0) % 6
+            if kind == 0:                                                         # two or three boats pulled up, an oar, a bucket
+                for k in range(2 + (d.get('i', 0) // 6)):
+                    _boat(s.M(ow - 5.5 + _rnd.uniform(-1, 1), -4 + k * 4.4, -math.pi / 2 + _rnd.uniform(-0.25, 0.25), dz=0.02) @ _RX(_rnd.choice((-1, 1)) * _rnd.uniform(0.1, 0.2)), _rnd.uniform(5.4, 6.8), 1.6, _HULLS[(d.get('i', 0) + k) % len(_HULLS)], motor=False)
+                _put('wooden_bucket_01', s.P(ow - 8, 1.0), 0.0); _log(s.P(ob + 2, 6.0), s.hd + 0.4)
+            elif kind == 1:                                                       # nets drying, floats and crates
+                _net(s, mid - 3, -6.0, 5.0, 9.0); _net(s, mid - 1, 5.0, 4.0, 7.0); _boat(s.M(ow - 5, 15.0, -math.pi / 2 + 0.2, dz=0.02) @ _RX(0.15), 6.0, 1.6, _HULLS[2], motor=True)
+            elif kind == 2:                                                       # a row of thatch sunshades
+                for k in range(4): _shade(s.M(mid + _rnd.uniform(-1, 1), -9 + k * 6.0, _rnd.uniform(0, 6)))
+                _put('metal_trash_can', s.P(ob + 1.5, -13.0), s.hd)
+            elif kind == 3:                                                       # the children's football pitch: two goals of driftwood poles
+                for da in (-11.0, 11.0):
+                    Mg = s.M(mid, da); _box(_WHITEP, Mg @ _T(0, -1.8, 0.95), 0.08, 0.08, 2.3); _box(_WHITEP, Mg @ _T(0, 1.8, 0.95), 0.08, 0.08, 2.3); _box(_WHITEP, Mg @ _T(0, 0, 2.08), 0.08, 3.7, 0.08)
+            elif kind == 4:                                                       # a fire ring, logs to sit on, a boat
+                _put('stone_fire_pit', s.P(mid, 0.0), 0.0); _log(s.P(mid + 1.6, 0.4), s.hd + 1.4, 2.6); _log(s.P(mid - 0.3, 1.9), s.hd + 0.2, 2.9); _log(s.P(mid - 1.2, -1.7), s.hd - 0.7, 2.4)
+                _boat(s.M(ow - 5, -9.0, -math.pi / 2 - 0.3, dz=0.02) @ _RX(-0.17), 6.4, 1.7, _HULLS[4], motor=True)
+            else:                                                                 # one shade, one boat, a net
+                _shade(s.M(mid, -5.0)); _boat(s.M(ow - 5.5, 4.0, -math.pi / 2 + 0.1, dz=0.02) @ _RX(0.14), 5.8, 1.6, _HULLS[5], motor=False); _net(s, mid - 2, 9.0, 4.0, 6.0)
+        print('LIFE beach built:', sum(1 for d in S['life'] if d['k'] == 'beach'), 'places', flush=True)
+    except Exception:
+        _ltb.print_exc()
+    # ---------------------------------------------------------------- birds sitting on the power line, a few to a span
+    try:
+        PL = S.get('poles', []); bmw, uvw = _bmof(_DARK); nb = 0
+        for k in range(len(PL) - 1):
+            a_, b_ = PL[k], PL[k + 1]
+            if math.hypot(b_[0] - a_[0], b_[1] - a_[1]) > 70 or (int(a_[0] * 7 + a_[1] * 3) % 3) == 0: continue
+            off = (-0.75, 0.0, 0.75)[int(abs(a_[0])) % 3]; t0 = 0.25 + (int(abs(a_[1])) % 5) * 0.08
+            for j in range(2 + int(abs(a_[0] * 3)) % 5):
+                t = t0 + j * 0.022 + (0.03 if j % 3 == 2 else 0)
+                ax = a_[0] - math.sin(a_[3]) * off; ay = a_[1] + math.cos(a_[3]) * off; bx = b_[0] - math.sin(b_[3]) * off; by_ = b_[1] + math.cos(b_[3]) * off
+                P_ = Vector((ax + (bx - ax) * t, ay + (by_ - ay) * t, (a_[2] + (b_[2] - a_[2]) * t) + 9.15 - 0.9 * 4 * t * (1 - t)))
+                Mb = _LM.Translation(P_ + Vector((0, 0, 0.075))) @ _RZ(a_[3] + math.pi / 2 + (0.3 if j % 2 else -0.2))
+                _lb.ops.create_icosphere(bmw, subdivisions=1, radius=0.075, matrix=Mb @ _LM.Rotation(-0.5, 4, 'Y') @ _LM.Scale(1.9, 4, (1, 0, 0)))
+                _lb.ops.create_icosphere(bmw, subdivisions=1, radius=0.04, matrix=Mb @ _T(0.1, 0, 0.1)); nb += 1
+        print('LIFE birds on the wires:', nb, flush=True)
     except Exception:
         _ltb.print_exc()
     # ---------------------------------------------------------------- where the rail stops its end is turned down into the ground

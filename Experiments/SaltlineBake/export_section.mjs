@@ -327,6 +327,7 @@ const life = [];
 {
   const site = (k, m) => { if (m < a + 6 || m > b - 6) return; life.push({ k, m, x: +road.x[m].toFixed(2), y: +road.y[m].toFixed(2), z: +road.z[m].toFixed(2), fx: +road.tx[m].toFixed(4), fy: +road.ty[m].toFixed(4) }); };
   for (const g of RAILGAP) { site('railend', g[0]); if (life.length && life[life.length - 1].m === g[0]) life[life.length - 1].d = 1; site('railend', g[1]); if (life.length && life[life.length - 1].m === g[1]) life[life.length - 1].d = -1; }
+  for (const [k, m] of [5480, 5620, 5700, 5770, 5870, 6000, 6060, 6110, 6165, 6225, 6300, 6365].entries()) { site('beach', m); if (life.length && life[life.length - 1].m === m) life[life.length - 1].i = k; }
   site('shelter', 5450); site('house', 5760); site('watch', 6190); site('tank', 6330);
   site('shed', 5560); site('works', 5690); site('stall', 5826); site('landing', 5935); site('barriers', 6133); site('viewpoint', 6262);
   // [metre, metres toward the sea (minus: toward the hill), metres along the road, radius]

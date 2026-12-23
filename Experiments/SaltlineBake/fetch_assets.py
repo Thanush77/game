@@ -43,8 +43,8 @@ for t in TEX:
         print('WARNING texture', t, 'not available:', ex)
 # man-made things along the road (parts/p41_life.py), all at 1k
 PROPS = ['ocean_buoy', 'concrete_road_barrier', 'old_tyre', 'plastic_crate_01', 'wooden_crate_02', 'Barrel_01', 'wooden_barrels_01', 'metal_jerrycan',
-         'painted_wooden_bench', 'wooden_picnic_table', 'metal_trash_can', 'utility_box_01', 'water_manhole_cover', 'wooden_bucket_01', 'propane_tank', 'trashbag']
-TEX2 = ['rusty_corrugated_iron', 'weathered_planks', 'blue_painted_planks', 'concrete_wall_008', 'weathered_brown_planks', 'wood_peeling_paint_weathered', 'distressed_painted_planks', 'green_rough_planks']
+         'painted_wooden_bench', 'wooden_picnic_table', 'metal_trash_can', 'utility_box_01', 'water_manhole_cover', 'wooden_bucket_01', 'propane_tank', 'trashbag', 'stone_fire_pit']
+TEX2 = ['rusty_corrugated_iron', 'weathered_planks', 'blue_painted_planks', 'concrete_wall_008', 'weathered_brown_planks', 'wood_peeling_paint_weathered', 'distressed_painted_planks', 'green_rough_planks', 'thatch_roof_angled']
 for t in TEX2:
     try:
         f = files(t)

@@ -1,5 +1,6 @@
-5400 5700 6140 6280 96
-TURNS=22 -22 22 22
+5560 6050 5400 5850 96
+TURNS=28 28 22 25
+VIEWS=2
 LOOK_W=1434
 LOOK_H=660
-# look: more of people along the road: a bus shelter at 5450, a house in the trees at 5760 (hill side), a coast-watch hut on stilts at 6190, a water tank and pump house at 6330
+# look: the working beach (boats pulled up, nets drying, thatch sunshades, a football pitch, fire rings), birds on the wires, the shelter painted
