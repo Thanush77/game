@@ -61,7 +61,7 @@ jobs:
       - name: Path-trace the frame (CPU)
         run: |
           set -o pipefail
-          ~/blender/blender -b --python Experiments/SaltlineBake/bake.py -- ~/section ~/assets ~/out $SPP 1024 2>&1 | tee ~/bake.log | grep -E 'STEP|DONE|Error|Traceback|SKY|CAPTURE|SEA|LITTER|AIR|GROUND|SPEED' | tail -n 60
+          ~/blender/blender -b --python Experiments/SaltlineBake/bake.py -- ~/section ~/assets ~/out $SPP 1024 2>&1 | tee ~/bake.log | grep -E 'STEP|DONE|Error|Traceback|SKY|CAPTURE|SEA|LITTER|AIR|GROUND|SPEED' | tail -n 80
       - name: Save the frame to the branch
         if: always()
         run: |

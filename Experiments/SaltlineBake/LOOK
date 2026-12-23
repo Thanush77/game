@@ -1,6 +1,6 @@
-5500 5500 5900 6250 64
+5500 5500 5900 6250 48
 TURNS=62 62 62 62
 PV_SEA_DEBUG=1 0 0 0
 LOOK_W=956
 LOOK_H=440
-# look 29: the shallows carried on the corners of a fine sheet of sea (frame 1 in plain colours, the others as the camera sees them)
+# look 30: the shallows worked out once the whole shore stands (the far land and the shore rocks are the shore, not only the road's own strip of land)

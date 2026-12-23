@@ -52,7 +52,7 @@ def water():
             _sat = N.new('ShaderNodeAttribute'); _sat.attribute_name = 'sea_shallow'
             _inv = N.new('ShaderNodeMath'); _inv.operation = 'SUBTRACT'; _inv.inputs[0].default_value = 1.0; L.new(_sat.outputs['Fac'], _inv.inputs[1])
             dm = N.new('ShaderNodeMath'); dm.operation = 'MULTIPLY'; dm.inputs[1].default_value = 30.0; L.new(_inv.outputs[0], dm.inputs[0])            # metres of water
-            globals()['_SEA_FINE'] = (_dep.copy(), _x0, _y0, _cell, _G)
+            globals()['_SEA_SHALLOWS'] = True          # (p57_shallows.py lays the fine sheet once the whole land is there)
             sh = N.new('ShaderNodeMapRange'); sh.interpolation_type = 'SMOOTHSTEP'; sh.inputs[1].default_value = 0.15; sh.inputs[2].default_value = 4.5; sh.inputs[3].default_value = 1.0; sh.inputs[4].default_value = 0.0; L.new(dm.outputs[0], sh.inputs[0])
             ramp = N.new('ShaderNodeValToRGB'); ramp.color_ramp.elements[0].position = 0.0; ramp.color_ramp.elements[0].color = (0.01, 0.085, 0.11, 1)
             ramp.color_ramp.elements[1].position = 1.0; ramp.color_ramp.elements[1].color = (0.20, 0.52, 0.46, 1)
@@ -107,25 +107,5 @@ for j in range(len(_ring) - 1):
     for k in range(_n): _b.faces.new((_ring[j][k], _ring[j + 1][k], _ring[j + 1][(k + 1) % _n], _ring[j][(k + 1) % _n]))
 _m = bpy.data.meshes.new('Plane'); _b.to_mesh(_m); _b.free()
 sea = bpy.data.objects.new('Plane', _m); scn.collection.objects.link(sea); sea.data.materials.append(water())
-# the fine sheet of sea near the land (4 m squares), each corner knowing how shallow the water is there
-try:
-    if '_SEA_FINE' in globals():
-        import numpy as _np3
-        _dep3, _fx0, _fy0, _fc, _fG = globals()['_SEA_FINE']
-        _ii, _jj = _np3.meshgrid(_np3.arange(_fG), _np3.arange(_fG))
-        _vv = _np3.stack([_fx0 + (_ii + 0.5) * _fc, _fy0 + (_jj + 0.5) * _fc, _np3.full(_ii.shape, 0.012)], -1).reshape(-1, 3).astype(_np3.float32)
-        _id = (_jj * _fG + _ii)[:-1, :-1].ravel(); _quads = _np3.stack([_id, _id + 1, _id + _fG + 1, _id + _fG], -1)
-        # only where the sea is (a square of sea, not of land: under the land it would never be seen)
-        _wet = (_dep3 > 0.0); _keep = _wet.ravel()[_quads].any(1); _quads = _quads[_keep]
-        _fm = bpy.data.meshes.new('sea_fine'); _fm.vertices.add(len(_vv)); _fm.vertices.foreach_set('co', _vv.ravel())
-        _fm.loops.add(_quads.size); _fm.loops.foreach_set('vertex_index', _quads.ravel().astype(_np3.int32))
-        _fm.polygons.add(len(_quads)); _fm.polygons.foreach_set('loop_start', _np3.arange(0, _quads.size, 4, dtype=_np3.int32)); _fm.polygons.foreach_set('loop_total', _np3.full(len(_quads), 4, _np3.int32))
-        _fm.update(); _fm.validate()
-        _fa = _fm.attributes.new('sea_shallow', 'FLOAT', 'POINT'); _fa.data.foreach_set('value', (1.0 - _np3.clip(_dep3 / 30.0, 0, 1)).ravel().astype(_np3.float32))
-        _fo = bpy.data.objects.new('sea_fine', _fm); scn.collection.objects.link(_fo); _fm.materials.append(sea.data.materials[0])
-        for _p in _fm.polygons: _p.use_smooth = True
-        print('SEA fine sheet', len(_quads), 'squares; shallow corners', int((_dep3 < 4.5).sum()), flush=True)
-except Exception:
-    import traceback; traceback.print_exc()
 
 
