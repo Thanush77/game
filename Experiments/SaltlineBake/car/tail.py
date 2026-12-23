@@ -9,7 +9,7 @@ from math import cos, sin, pi, radians, sqrt
 
 GRILLE = [(-0.60, 0.605), (0.60, 0.605), (0.66, 0.765), (-0.66, 0.765)]
 CORNER = [(0.80, 0.50), (0.955, 0.50), (0.985, 0.735), (0.775, 0.735)]
-CUTS = [(0.605, 0.765, -1.0, 0.60, -1.0, 0.66, 1.5), (0.50, 0.735, 0.80, 0.955, 0.775, 0.985, 1.5), (0.0, 0.232, -1.0, 0.455, -1.0, 0.475, 1.5)]
+CUTS = [(0.605, 0.765, -1.0, 0.60, -1.0, 0.66, 1.5), (0.50, 0.735, 0.80, 0.955, 0.775, 0.985, 1.5), (0.0, 0.232, -1.0, 0.70, -1.0, 0.70, 1.5)]
 
 class Part:
     def __init__(s): s.out = []
@@ -177,14 +177,15 @@ def build(hit, rear=1.94, wz=1.22, span=1.825, deck=None):
 
     # ================================================================ the diffuser: a floor sweeping up to the bumper's cut, fins with chamfered edges
     T = np.linspace(0, 1, 13); roof = [(1.28 + 0.585 * t, 0.092 + 0.137 * (0.35 * t + 0.65 * t * t)) for t in T]
-    for k in range(2): p.loft('diffuser_floor', 'carbon', [[(x, y, z + k * 0.004) for y, z in roof] for x in np.linspace(-0.475, 0.475, 5)], closed=False, caps=False)
+    for k in range(2): p.loft('diffuser_floor', 'carbon', [[(x, y, z + k * 0.004) for y, z in roof] for x in np.linspace(-0.50, 0.50, 5)], closed=False, caps=False)
     for x in (-0.44, -0.33, -0.22, -0.11, 0.11, 0.22, 0.33, 0.44):
         inner = abs(x) < 0.2; ye = 1.905 if inner else 1.89; O = [(y, z) for y, z in roof[2:]] + [(ye - 0.006, 0.226)]
         O += [(ye, 0.214), (ye - 0.004, 0.128), (ye - 0.03, 0.106), (ye - 0.09, 0.094), (1.42, 0.086)]; p.slab('diffuser_fin', 'carbon', O, x, 0.011, 0.0022)
         # a foot along each fin's lower edge, turned outward (it catches the light from the road)
         sg = 1 if x > 0 else -1; p.loft('diffuser_foot', 'frame', [[(x + sg * a, y, z + b) for a, b in ((-0.007, 0), (-0.006, -0.0035), (w_, -0.0035), (w_ + 0.0015, -0.001), (w_, 0.0015), (-0.006, 0.0015))] for y, z, w_ in ((1.45, 0.087, 0.012), (ye - 0.10, 0.094, 0.030), (ye - 0.045, 0.101, 0.030), (ye - 0.012, 0.118, 0.022))])
+    for x in (-0.502, 0.502): p.slab('diffuser_side', 'carbon', rounded([(1.50, 0.092), (1.80, 0.092), (1.872, 0.125), (1.878, 0.236), (1.62, 0.236)], 0.02), x, 0.014, 0.003)
     # its trailing lip under the bumper: a rounded bar across the cut, and the cut's sides
-    X = np.linspace(-0.482, 0.482, 21); sec = [(0.010 * cos(a), 0.0065 * sin(a)) for a in np.linspace(0, 2 * pi, 12, endpoint=False)]; Yl = []
+    X = np.linspace(-0.518, 0.518, 21); sec = [(0.010 * cos(a), 0.0065 * sin(a)) for a in np.linspace(0, 2 * pi, 12, endpoint=False)]; Yl = []
     for x in X: h = skin(x, 0.240); Yl.append(h[0][1] if h is not None else 1.88)
     p.loft('diffuser_lip', 'frame', [[(x, y - 0.004 + a, 0.2345 + b) for a, b in sec] for x, y in zip(X, Yl)])
     # the rain lamp in its case, hung in the middle channel
