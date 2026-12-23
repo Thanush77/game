@@ -1,6 +1,4 @@
-5750 6050 5450 5500 256
-TURNS=0 0 0 62
-PV_LOOK_SPEED=25 0 25 0
-LOOK_W=2868
-LOOK_H=1320
-# look 24: the showcase at the iPhone's own size (2868 x 1320, 256 samples): two frames at speed, one parked, one of the shore; shallows as colour (not light let through), breaking wavelets
+5500 5900 5450 6250 96
+TURNS=62 62 0 0
+LIST_MODELS=1
+# look 25: the shore (shallows as colour, breaking wavelets) from two places, and two road views; Poly Haven's list of scans written down

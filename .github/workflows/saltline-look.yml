@@ -69,6 +69,10 @@ jobs:
           mkdir -p $D
           cp ~/out/preview.jpg $D/view-${{ matrix.view }}.jpg 2>/dev/null || true
           [ -f ~/out/capture.npz ] && cp ~/out/capture.npz $D/view-${{ matrix.view }}.npz && cp ~/out/capture.json $D/view-${{ matrix.view }}.json || true
+          # with a line LIST_MODELS=1 in LOOK, frame 1 also writes down Poly Haven's whole list of models and textures (name, kinds, tags), to choose scans from
+          if [ "${LIST_MODELS:-}" = "1" ] && [ "${{ matrix.view }}" = "1" ]; then
+            for T in models textures; do curl -sS -A 'saltline-bake/1.0' "https://api.polyhaven.com/assets?t=$T" | python3 -c "import json,sys; d=json.load(sys.stdin); [print(k, '|', ','.join(v.get('categories', [])), '|', ','.join(v.get('tags', [])[:12])) for k, v in sorted(d.items())]" > $D/polyhaven-$T.txt || true; done
+          fi
           { echo "view ${{ matrix.view }} at $S0 m, $SPP samples"; grep -E -A6 'STEP|Error|Traceback|SEA|LITTER|AIR|GROUND|SPEED' ~/bake.log | tail -n 60; } > $D/view-${{ matrix.view }}.txt 2>/dev/null || true
           git config user.name "saltline-bake"; git config user.email "saltline-bake@users.noreply.github.com"
           git add $D && git commit -q -m "SALTLINE look ${GITHUB_RUN_NUMBER}, view ${{ matrix.view }}" || exit 0
