@@ -1,7 +1,6 @@
-6050 5900 6050 5500 64
-TURNS=62 62 62 62
+6050 5850 6050 5500 64
+TURNS=25 25 62 62
 VIEWS=3
-PV_SEA_DEBUG=0 0 1 0
 LOOK_W=956
 LOOK_H=440
-# sea 3b: sea 3 again (its round was killed for memory with the plants of that minute)
+# sea 4: on the reshaped shore (a beach in view from the car): wet sand with the wash line and lace, the lagoon and the bar off the shore the frame shows

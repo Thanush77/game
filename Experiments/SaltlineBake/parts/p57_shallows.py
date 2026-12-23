@@ -72,7 +72,7 @@ if DAY and not AREA_RUN and globals().get('_SEA_SHALLOWS'):
         _sea = ~_land
         _lf = _np.maximum.accumulate(_np.where(_sea, _idx, -10 ** 6), axis=1); _rt = _np.minimum.accumulate(_np.where(_sea, _idx, 10 ** 6)[:, ::-1], axis=1)[:, ::-1]
         _g = _np.minimum(_idx - _lf, _rt - _idx).clip(0, 50).astype(_np.float32); _g2 = _g * _g; _i2 = _g2.copy()
-        for _dy in range(1, 6):
+        for _dy in range(1, 16):
             _i2[_dy:, :] = _np.minimum(_i2[_dy:, :], _g2[:-_dy, :] + _dy * _dy); _i2[:-_dy, :] = _np.minimum(_i2[:-_dy, :], _g2[_dy:, :] + _dy * _dy)
         _din = _np.sqrt(_i2)
         def _blur(a_):
@@ -216,6 +216,49 @@ if DAY and not AREA_RUN and globals().get('_SEA_SHALLOWS'):
             _p8[..., 0] = _np.clip(_dep / 8.0, 0, 1); _p8[..., 1] = _np.where(_land, 0.6, _np.clip(_z * 1.5, 0, 1)); _p8[..., 2] = _F; _p8[..., 3] = 1
             _dbg.pixels.foreach_set(_p8.ravel()); _dbg.filepath_raw = os.path.join(OUT, 'sea_depth.png'); _dbg.file_format = 'PNG'; _dbg.save()
         print('SEA material: bottom through the water, foam net', flush=True)
+
+        # ---- wet sand. Where the last waves ran up, the beach is dark and shines like glass for a few strides above the water's
+        # edge, drying upward in a ragged line; the wash leaves a thin line of foam at its highest reach and lace below it. The
+        # ground's own picture belongs to another part, so this is a film laid a finger above the sand, on the sand's own corners
+        # (so it never cuts through it): dark, mirror-smooth, clear where the sand is dry. Keyed on the way from the waterline.
+        try:
+            _ny2, _nx2 = _Ht.shape if _k == 1 else (_ny, _nx)
+            _Hraw = _Ht if _k == 1 else _Ht[::_k, ::_k]
+            _dn = _din[_P:_P + _ny2 * _k:_k, _P:_P + _nx2 * _k:_k]; _lnd = _land[_P:_P + _ny2 * _k:_k, _P:_P + _nx2 * _k:_k]
+            _wetn = (_dn <= 13.0) & (_Hraw > -0.6) & (_Hraw < 1.6)
+            _wq = _wetn[:-1, :-1] | _wetn[1:, :-1] | _wetn[:-1, 1:] | _wetn[1:, 1:]
+            _jw, _iw = _np.nonzero(_wq); _pid = _jw * _nx2 + _iw
+            _tris = _np.concatenate([_np.stack([_pid, _pid + 1, _pid + _nx2 + 1], -1), _np.stack([_pid, _pid + _nx2 + 1, _pid + _nx2], -1)])       # the terrain's own two triangles a square
+            _uw, _iv = _np.unique(_tris.ravel(), return_inverse=True); _tris = _iv.reshape(-1, 3)
+            _wx = (_bx[0] + (_uw % _nx2) * _stp).astype(_np.float64); _wy = (_bx[1] + (_uw // _nx2) * _stp).astype(_np.float64); _wz = _Hraw.ravel()[_uw] + 0.015
+            _wm = bpy.data.meshes.new('sea_wetsand'); _wm.from_pydata(_np.stack([_wx, _wy, _wz], -1).tolist(), [], _tris.tolist()); _wm.update()
+            _aw = _wm.attributes.new('wet_d', 'FLOAT', 'POINT'); _aw.data.foreach_set('value', _np.where(_lnd, _dn, 0.0).ravel()[_uw].astype(_np.float32))
+            for _p in _wm.polygons: _p.use_smooth = True
+            _wmat = bpy.data.materials.new('sea_wetsand'); _wmat.use_nodes = True; _nt = _wmat.node_tree; _N = _nt.nodes; _L = _nt.links; _wb = _N['Principled BSDF']
+            _geo = _N.new('ShaderNodeNewGeometry'); _pos = _geo.outputs['Position']
+            _wa = _N.new('ShaderNodeAttribute'); _wa.attribute_name = 'wet_d'
+            _wn1 = _noise(0.35, 4.0, _pos); _wn2 = _noise(2.2, 3.0, _pos)
+            _reach = float(os.environ.get('SEA_WET', '7.5'))                         # how far up the sand the last big wash went, metres
+            _dd = _M('ADD', _wa.outputs['Fac'], _M('ADD', _M('MULTIPLY', _M('SUBTRACT', _wn1.outputs['Fac'], 0.5), 5.0), _M('MULTIPLY', _M('SUBTRACT', _wn2.outputs['Fac'], 0.5), 0.8)))
+            _wet = _M('SUBTRACT', 1.0, _MR(_dd, _reach * 0.45, _reach, 0.0, 1.0, True))                # 1 at the water, 0 where the sand is dry
+            _sheen = _M('SUBTRACT', 1.0, _MR(_dd, 0.0, _reach * 0.55, 0.0, 1.0, True))                 # the part still holding water on top
+            # the wash's own foam: a thin line at its reach, lace below it near the water
+            _vw = _N.new('ShaderNodeTexVoronoi'); _vw.feature = 'DISTANCE_TO_EDGE'; _vw.inputs['Scale'].default_value = 2.4; _L.new(_pos, _vw.inputs['Vector'])
+            _line = _M('MULTIPLY', _M('SUBTRACT', 1.0, _MR(_M('ABSOLUTE', _M('SUBTRACT', _dd, _reach * 0.36)), 0.0, 0.22, 0.0, 1.0, True)), _MR(_wn2.outputs['Fac'], 0.35, 0.6, 0.0, 1.0, True))
+            _lace2 = _M('MULTIPLY', _M('SUBTRACT', 1.0, _MR(_vw.outputs['Distance'], 0.02, 0.07, 0.0, 1.0, True)), _M('SUBTRACT', 1.0, _MR(_dd, 0.3, 2.6, 0.0, 1.0, True)))
+            _fo2 = _M('MINIMUM', _M('ADD', _line, _M('MULTIPLY', _lace2, 0.85)), 1.0)
+            _dk = _N.new('ShaderNodeRGB'); _dk.outputs[0].default_value = (0.085, 0.07, 0.052, 1)
+            _wh = _N.new('ShaderNodeRGB'); _wh.outputs[0].default_value = (0.80, 0.82, 0.82, 1)
+            _L.new(mix(_nt, _fo2, _dk.outputs[0], _wh.outputs[0]), _wb.inputs['Base Color'])
+            _L.new(_M('MAXIMUM', _M('MULTIPLY', _wet, float(os.environ.get('SEA_WET_DARK', '0.62'))), _fo2), _wb.inputs['Alpha'])
+            _L.new(_M('MAXIMUM', _MR(_sheen, 0.0, 1.0, 0.34, 0.035), _M('MULTIPLY', _fo2, 0.6)), _wb.inputs['Roughness'])
+            _wm.materials.append(_wmat)
+            _wo_ = bpy.data.objects.new('sea_wetsand', _wm); scn.collection.objects.link(_wo_)
+            try: _wo_.visible_shadow = False
+            except Exception: pass
+            print('SEA wet sand:', len(_wm.polygons), 'triangles on the sand\'s own corners, a wash of', _reach, 'm', flush=True)
+        except Exception:
+            import traceback; traceback.print_exc()
     except Exception:
         import traceback; traceback.print_exc()
     mark('shallows')
