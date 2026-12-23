@@ -1,0 +1,1256 @@
+{
+ "vertexCount": 185021,
+ "indexCount": 695205,
+ "bounds": [
+  [
+   -2.10951828956604,
+   -1.1058318614959717,
+   0.0
+  ],
+  [
+   2.10951828956604,
+   1.1058318614959717,
+   1.2292660474777222
+  ]
+ ],
+ "wheels": [
+  {
+   "centre": [
+    1.2259000539779663,
+    0.9228000044822693,
+    0.3619000017642975
+   ],
+   "radius": 0.3619
+  },
+  {
+   "centre": [
+    1.2243000268936157,
+    -0.9239000082015991,
+    0.3619000017642975
+   ],
+   "radius": 0.3619
+  },
+  {
+   "centre": [
+    -1.4226000308990479,
+    0.9294999837875366,
+    0.3619000017642975
+   ],
+   "radius": 0.3619
+  },
+  {
+   "centre": [
+    -1.4226000308990479,
+    -0.9286999702453613,
+    0.3619000017642975
+   ],
+   "radius": 0.3619
+  }
+ ],
+ "parts": [
+  {
+   "first": 0,
+   "count": 7656,
+   "material": 0,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 7656,
+   "count": 72456,
+   "material": 1,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 80112,
+   "count": 149178,
+   "material": 4,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 229290,
+   "count": 2772,
+   "material": 5,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 232062,
+   "count": 114909,
+   "material": 6,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 346971,
+   "count": 29664,
+   "material": 9,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 376635,
+   "count": 21438,
+   "material": 10,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 398073,
+   "count": 13830,
+   "material": 11,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 411903,
+   "count": 8094,
+   "material": 14,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 419997,
+   "count": 864,
+   "material": 15,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 420861,
+   "count": 672,
+   "material": 16,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 421533,
+   "count": 456,
+   "material": 17,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 421989,
+   "count": 5040,
+   "material": 18,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 427029,
+   "count": 10122,
+   "material": 19,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 437151,
+   "count": 6480,
+   "material": 20,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 443631,
+   "count": 588,
+   "material": 21,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 444219,
+   "count": 102,
+   "material": 22,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 444321,
+   "count": 864,
+   "material": 23,
+   "wheel": 0,
+   "spin": true
+  },
+  {
+   "first": 445185,
+   "count": 864,
+   "material": 23,
+   "wheel": 1,
+   "spin": true
+  },
+  {
+   "first": 446049,
+   "count": 864,
+   "material": 23,
+   "wheel": 2,
+   "spin": true
+  },
+  {
+   "first": 446913,
+   "count": 864,
+   "material": 23,
+   "wheel": 3,
+   "spin": true
+  },
+  {
+   "first": 447777,
+   "count": 648,
+   "material": 24,
+   "wheel": 0,
+   "spin": true
+  },
+  {
+   "first": 448425,
+   "count": 648,
+   "material": 24,
+   "wheel": 1,
+   "spin": true
+  },
+  {
+   "first": 449073,
+   "count": 648,
+   "material": 24,
+   "wheel": 2,
+   "spin": true
+  },
+  {
+   "first": 449721,
+   "count": 648,
+   "material": 24,
+   "wheel": 3,
+   "spin": true
+  },
+  {
+   "first": 450369,
+   "count": 1440,
+   "material": 25,
+   "wheel": 0,
+   "spin": true
+  },
+  {
+   "first": 451809,
+   "count": 1440,
+   "material": 25,
+   "wheel": 1,
+   "spin": true
+  },
+  {
+   "first": 453249,
+   "count": 1440,
+   "material": 25,
+   "wheel": 2,
+   "spin": true
+  },
+  {
+   "first": 454689,
+   "count": 1440,
+   "material": 25,
+   "wheel": 3,
+   "spin": true
+  },
+  {
+   "first": 456129,
+   "count": 9450,
+   "material": 26,
+   "wheel": 0,
+   "spin": false
+  },
+  {
+   "first": 465579,
+   "count": 9450,
+   "material": 26,
+   "wheel": 1,
+   "spin": false
+  },
+  {
+   "first": 475029,
+   "count": 9450,
+   "material": 26,
+   "wheel": 2,
+   "spin": false
+  },
+  {
+   "first": 484479,
+   "count": 9450,
+   "material": 26,
+   "wheel": 3,
+   "spin": false
+  },
+  {
+   "first": 493929,
+   "count": 6180,
+   "material": 27,
+   "wheel": 0,
+   "spin": true
+  },
+  {
+   "first": 500109,
+   "count": 6180,
+   "material": 27,
+   "wheel": 1,
+   "spin": true
+  },
+  {
+   "first": 506289,
+   "count": 6180,
+   "material": 27,
+   "wheel": 2,
+   "spin": true
+  },
+  {
+   "first": 512469,
+   "count": 6180,
+   "material": 27,
+   "wheel": 3,
+   "spin": true
+  },
+  {
+   "first": 518649,
+   "count": 30348,
+   "material": 28,
+   "wheel": 0,
+   "spin": true
+  },
+  {
+   "first": 548997,
+   "count": 30348,
+   "material": 28,
+   "wheel": 1,
+   "spin": true
+  },
+  {
+   "first": 579345,
+   "count": 30348,
+   "material": 28,
+   "wheel": 2,
+   "spin": true
+  },
+  {
+   "first": 609693,
+   "count": 30348,
+   "material": 28,
+   "wheel": 3,
+   "spin": true
+  },
+  {
+   "first": 640041,
+   "count": 876,
+   "material": 29,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 640917,
+   "count": 6864,
+   "material": 30,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 647781,
+   "count": 1584,
+   "material": 31,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 649365,
+   "count": 1584,
+   "material": 32,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 650949,
+   "count": 552,
+   "material": 33,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 651501,
+   "count": 1536,
+   "material": 34,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 653037,
+   "count": 180,
+   "material": 35,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 653217,
+   "count": 5400,
+   "material": 36,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 658617,
+   "count": 7812,
+   "material": 37,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 666429,
+   "count": 984,
+   "material": 38,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 667413,
+   "count": 198,
+   "material": 39,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 667611,
+   "count": 216,
+   "material": 40,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 667827,
+   "count": 27342,
+   "material": 41,
+   "wheel": -1,
+   "spin": false
+  },
+  {
+   "first": 695169,
+   "count": 36,
+   "material": 42,
+   "wheel": -1,
+   "spin": false
+  }
+ ],
+ "materials": [
+  {
+   "name": "Mechanical",
+   "base": [
+    0.05112205445766449,
+    0.05112205445766449,
+    0.05112205445766449,
+    1.0
+   ],
+   "metal": 1.0,
+   "rough": 1.0,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "Paint 2 Carmine",
+   "base": [
+    0.07000000029802322,
+    0.07100000232458115,
+    0.07500000298023224,
+    1.0
+   ],
+   "metal": 0.4000000059604645,
+   "rough": 0.41999998688697815,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "paint"
+  },
+  {
+   "name": "Paint 2 Pearl",
+   "base": [
+    0.4000000059604645,
+    0.4000000059604645,
+    0.4000000059604645,
+    1.0
+   ],
+   "metal": 1.0,
+   "rough": 0.25,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "paint"
+  },
+  {
+   "name": "Paint 2 Graphite",
+   "base": [
+    0.10000000149011612,
+    0.10000000149011612,
+    0.10000000149011612,
+    1.0
+   ],
+   "metal": 1.0,
+   "rough": 0.20000000298023224,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "paint"
+  },
+  {
+   "name": "Material_2",
+   "base": [
+    0.012000000104308128,
+    0.012000000104308128,
+    0.013000000268220901,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "Mirror",
+   "base": [
+    0.8999999761581421,
+    0.8999999761581421,
+    0.8999999761581421,
+    1.0
+   ],
+   "metal": 1.0,
+   "rough": 0.019999999552965164,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "Paint 1 Carmine",
+   "base": [
+    0.054999999701976776,
+    0.05649999901652336,
+    0.06199999898672104,
+    1.0
+   ],
+   "metal": 0.75,
+   "rough": 0.3400000035762787,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "paint"
+  },
+  {
+   "name": "Paint 1 Pearl",
+   "base": [
+    0.5,
+    0.5,
+    0.5,
+    1.0
+   ],
+   "metal": 1.0,
+   "rough": 0.3499999940395355,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "paint"
+  },
+  {
+   "name": "Paint 1 Graphite",
+   "base": [
+    0.15000000596046448,
+    0.15000000596046448,
+    0.15000000596046448,
+    1.0
+   ],
+   "metal": 1.0,
+   "rough": 0.30000001192092896,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "paint"
+  },
+  {
+   "name": "Glass",
+   "base": [
+    0.7799999713897705,
+    0.8600000143051147,
+    0.8199999928474426,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.0,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "glass"
+  },
+  {
+   "name": "Interior 1",
+   "base": [
+    0.003697239328175783,
+    0.003697239328175783,
+    0.003697239328175783,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.4000000059604645,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "Interior 3 Carmine",
+   "base": [
+    0.21576441824436188,
+    0.004999999888241291,
+    0.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.4000000059604645,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "Interior 3 Pearl",
+   "base": [
+    0.9800000190734863,
+    0.9800000190734863,
+    0.9800000190734863,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.4000000059604645,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "Interior 3 Graphite",
+   "base": [
+    0.019999999552965164,
+    0.05000000074505806,
+    0.10000000149011612,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.4000000059604645,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "Hardware",
+   "base": [
+    0.30000001192092896,
+    0.30000001192092896,
+    0.3100000023841858,
+    1.0
+   ],
+   "metal": 1.0,
+   "rough": 0.4000000059604645,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "Headlight",
+   "base": [
+    0.0012017396511510015,
+    0.0012017396511510015,
+    0.0012017396511510015,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "emit": [
+    5.4179847240448,
+    7.37204909324646,
+    10.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "light"
+  },
+  {
+   "name": "Brakelight",
+   "base": [
+    0.2199999988079071,
+    0.00800000037997961,
+    0.006000000052154064,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.11999999731779099,
+   "emit": [
+    0.6299999725818637,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "light"
+  },
+  {
+   "name": "Signallight",
+   "base": [
+    0.44999998807907104,
+    0.1599999964237213,
+    0.009999999776482582,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.11999999731779099,
+   "emit": [
+    0.09599999928474423,
+    0.041999998345971123,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "light"
+  },
+  {
+   "name": "Floormat",
+   "base": [
+    0.0012017396511510015,
+    0.0012017396511510015,
+    0.0012017396511510015,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "Panel Sides",
+   "base": [
+    0.003697239328175783,
+    0.003697239328175783,
+    0.003697239328175783,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.4000000059604645,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "Interior 2",
+   "base": [
+    0.003697239328175783,
+    0.003697239328175783,
+    0.003697239328175783,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.4000000059604645,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "Dashboard",
+   "base": [
+    0.0012017396511510015,
+    0.0012017396511510015,
+    0.0012017396511510015,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.5,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "License",
+   "base": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.3499999940395355,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": "car_tex32.jpg",
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "Tireside",
+   "base": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.4000000059604645,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": "car_tex35.jpg",
+   "mask": false,
+   "kind": "tyre"
+  },
+  {
+   "name": "Tiretread",
+   "base": [
+    0.035999998450279236,
+    0.03550000116229057,
+    0.03500000014901161,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.8199999928474426,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "tyre"
+  },
+  {
+   "name": "Disc",
+   "base": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+   ],
+   "metal": 1.0,
+   "rough": 0.7300000190734863,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": "car_tex40.jpg",
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "Brake",
+   "base": [
+    0.5,
+    0.014999999664723873,
+    0.012000000104308128,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.3199999928474426,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "Rim2",
+   "base": [
+    0.7400000095367432,
+    0.7400000095367432,
+    0.7599999904632568,
+    1.0
+   ],
+   "metal": 1.0,
+   "rough": 0.20000000298023224,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "Rim1",
+   "base": [
+    0.17000000178813934,
+    0.17299999296665192,
+    0.1850000023841858,
+    1.0
+   ],
+   "metal": 0.8999999761581421,
+   "rough": 0.3799999952316284,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "carbon",
+   "base": [
+    0.014000000432133675,
+    0.014999999664723873,
+    0.017000000923871994,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.30000001192092896,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "driver_suit",
+   "base": [
+    0.02199999988079071,
+    0.02199999988079071,
+    0.026000000536441803,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.75,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "driver_helmet",
+   "base": [
+    0.7200000286102295,
+    0.7200000286102295,
+    0.699999988079071,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.25,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "driver_visor",
+   "base": [
+    0.006000000052154064,
+    0.006000000052154064,
+    0.00800000037997961,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.05999999865889549,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "soot",
+   "base": [
+    0.00800000037997961,
+    0.00800000037997961,
+    0.00800000037997961,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.949999988079071,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "exhaust",
+   "base": [
+    0.6600000262260437,
+    0.6299999952316284,
+    0.5799999833106995,
+    1.0
+   ],
+   "metal": 1.0,
+   "rough": 0.20000000298023224,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "skin_amber",
+   "base": [
+    0.6000000238418579,
+    0.20000000298023224,
+    0.009999999776482582,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.20000000298023224,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "skin_edge",
+   "base": [
+    0.07000000029802322,
+    0.07100000232458115,
+    0.07599999755620956,
+    1.0
+   ],
+   "metal": 0.699999988079071,
+   "rough": 0.25,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "skin_gap",
+   "base": [
+    0.004000000189989805,
+    0.004000000189989805,
+    0.004000000189989805,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.800000011920929,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "skin_name",
+   "base": [
+    0.6200000047683716,
+    0.6200000047683716,
+    0.6299999952316284,
+    1.0
+   ],
+   "metal": 1.0,
+   "rough": 0.2800000011920929,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "skin_rain",
+   "base": [
+    0.3499999940395355,
+    0.012000000104308128,
+    0.009999999776482582,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.20000000298023224,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "skin_reflector",
+   "base": [
+    0.41999998688697815,
+    0.012000000104308128,
+    0.009999999776482582,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.18000000715255737,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "skin_frame",
+   "base": [
+    0.11999999731779099,
+    0.12099999934434891,
+    0.12600000202655792,
+    1.0
+   ],
+   "metal": 0.6499999761581421,
+   "rough": 0.3799999952316284,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  },
+  {
+   "name": "tow_strap",
+   "base": [
+    0.5,
+    0.019999999552965164,
+    0.014999999664723873,
+    1.0
+   ],
+   "metal": 0.0,
+   "rough": 0.8500000238418579,
+   "emit": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "texture": null,
+   "mask": false,
+   "kind": "plain"
+  }
+ ]
+}
