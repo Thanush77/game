@@ -337,7 +337,7 @@ final class DriveRenderer {
             else if (m.params.w > 0.5) a.rgb = mix(a.rgb, m.base.rgb * tex.sample(s, in.uv, level(6.0)).rgb, smear);
             else {
                 float ign = fract(52.9829189 * fract(dot(in.position.xy, float2(0.06711056, 0.00583715))));
-                if (ign > mix(1.0, 0.42, smear)) discard_fragment();
+                if (ign > mix(1.0, 0.25, smear)) discard_fragment();        // (what is left out is given back, evenly round the wheel, by the disc drawn over it: carw)
                 float3 ax = normalize(u.model[1].xyz); if (dot(ax, v) < 0.0) ax = -ax;
                 n = normalize(mix(n, ax, smear * 0.75));
             }
@@ -406,7 +406,7 @@ final class DriveRenderer {
         if ((fxm & 2) != 0 && !haveCube && !isWheel) {
             float3 fw = normalize(u.model[0].xyz); float rl = max(length(r0.xy), 0.001);
             float sd = abs(r0.x * fw.y - r0.y * fw.x) / rl;                 // 1: the mirror looks out sideways; 0: along the road
-            float az = atan2(r0.y, r0.x); float trav = dot(in.world.xy, fw.xy) / 39.37 * 0.3;
+            float az = abs(r0.x) + abs(r0.y) > 0.00001 ? atan2(r0.y, r0.x) : 0.0; float trav = dot(in.world.xy, fw.xy) / 39.37 * 0.3;
             float top = (0.07 + 0.2 * (0.5 + 0.5 * sin(az * 7.0 + trav)) * (0.55 + 0.45 * sin(az * 23.0 + trav * 2.3))) * smoothstep(0.2, 0.75, sd);
             tl = smoothstep(top, top * 0.7 - 0.005, r0.z) * step(0.004, top);
             treeRad = float3(0.036, 0.06, 0.022) * (u.sunIrr.rgb * shade * 0.5 + u.sky.rgb * 3.0) / 3.14159;
@@ -647,6 +647,22 @@ final class DriveRenderer {
         float r2 = dot(in.q, in.q); float k = exp(-r2 * 3.0) * step(r2, 1.0);
         return half4(half3(in.col * (in.a * k)), 0.0h);
     }
+    // (23 Dec) A fast wheel's spokes, run together: one flat disc in the rim's mouth, lit as the rim's metal, clear in the measure
+    // spokes leave gaps (thick at the hub and at the rim's lip, thin between). extra: the rim's radius (m), the disc's place across
+    // the car (m), -, how far the wheel's parts have run together (0 to 1). The brake behind it shows through, standing still.
+    vertex CV carw_vert(uint vid [[vertex_id]], constant CU &u [[buffer(1)]]) {
+        const float2 corners[6] = { float2(-1, -1), float2(1, -1), float2(1, 1), float2(-1, -1), float2(1, 1), float2(-1, 1) };
+        float2 k = corners[vid]; float3 lp = float3(u.wheelAt.x + k.x * u.extra.x, u.extra.y, u.wheelAt.z + k.y * u.extra.x);
+        CV o; float4 w = u.model * float4(lp, 1.0); o.world = w.xyz; o.position = u.vp * w;
+        o.nrm = normalize((u.model * float4(0.0, u.extra.y > u.wheelAt.y ? 1.0 : -1.0, 0.0, 0.0)).xyz); o.uv = k; o.hgt = 0.0; o.local = lp; return o;
+    }
+    fragment half4 carw_frag(CV in [[stage_in]], constant CU &u [[buffer(1)]], constant CM &m [[buffer(2)]],
+                             texture2d<float> tex [[texture(0)]], texture2d<float> sky [[texture(1)]], texturecube<float> cube [[texture(2)]], sampler s [[sampler(0)]]) {
+        float r = length(in.uv); if (r > 1.0) discard_fragment();
+        half4 c = car_shade(in, u, m, tex, sky, cube, s);
+        float hub = 1.0 - smoothstep(0.16, 0.24, r); float lip = smoothstep(0.84, 0.9, r);
+        c.a = half(min(0.38 + 0.5 * hub + 0.45 * lip, 0.9) * (1.0 - smoothstep(0.975, 1.0, r)) * u.extra.w); return c;
+    }
     // (23 Dec) the glass, drawn after the rest of the car and laid over it: tinted, more of a mirror the flatter one looks along it
     vertex CV carx_vert(CIn in [[stage_in]], constant CU &u [[buffer(1)]]) {
         CV o; float4 w = u.model * float4(in.pos, 1.0); o.world = w.xyz; o.position = u.vp * w;
@@ -742,6 +758,7 @@ final class DriveRenderer {
     }
     let fx = Fx()
     private var depthAlways: MTLDepthStencilState?
+    private var rimRadius = [Float](repeating: 0, count: 4), rimFace = [Float](repeating: 0, count: 4), rimMat = -1      // each wheel's rim: its radius, how far out across the car its outer edge lies (m), its metal
     private var day: Bool { return skyMap.z > 2.5 }
     private var discMats: Set<Int> = [], ghostMats: Set<Int> = []         // the brake discs (they glow when hot); what of a wheel smears when it turns fast (rims, discs, the tyre's lettering)
     /// Set by the game each frame for the player's car: each wheel's own steering angle (the inner front wheel of a corner turns
@@ -845,7 +862,7 @@ final class DriveRenderer {
                     func smooth(_ a: Float, _ b: Float, _ x: Float) -> Float { let t = min(1, max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
                     for v in 0..<nv {
                         let x = vp[v * 8], y = vp[v * 8 + 1], z = vp[v * 8 + 2]
-                        if isWheel[v] { if x < 0 { vp[v * 8 + 1] = y + (y < 0 ? -0.04 : 0.04) }; continue }
+                        if isWheel[v] { continue }                       // (23 Dec: the rear wheels' corners were still moved 4 cm outward here, after their centres had been put back: they stood out past the body)
                         let w = smooth(-1.25, -1.75, x) * smooth(0.48, 0.64, abs(y)), floorZ: Float = 0.5
                         if z < floorZ { vp[v * 8 + 2] = z + (floorZ - (floorZ - z) * 0.12 - z) * w }
                     }
@@ -913,6 +930,19 @@ final class DriveRenderer {
                     }
                 }
             }
+        }
+        if hasCar, let vbuf = vertices, let ibuf = indices {
+            let vp = vbuf.contents().assumingMemoryBound(to: Float.self), ix = ibuf.contents().assumingMemoryBound(to: UInt32.self)
+            let nv = vbuf.length / 32, ni = ibuf.length / 4
+            for p in parts where p.spin && p.wheel >= 0 && p.wheel < 4 && p.wheel < wheelCentres.count && p.material < matNames.count && matNames[p.material].lowercased().contains("rim") && p.first + p.count <= ni {
+                let c = wheelCentres[p.wheel]; let out: Float = c.y >= 0 ? 1 : -1; if rimMat < 0 { rimMat = p.material }
+                for t in p.first..<(p.first + p.count) {
+                    let vi = Int(ix[t]); if vi >= nv { continue }
+                    let dx: Float = vp[vi * 8] - c.x, dy: Float = (vp[vi * 8 + 1] - c.y) * out, dz: Float = vp[vi * 8 + 2] - c.z
+                    rimRadius[p.wheel] = max(rimRadius[p.wheel], (dx * dx + dz * dz).squareRoot()); rimFace[p.wheel] = max(rimFace[p.wheel], dy)
+                }
+            }
+            NSLog("CELLS DRIVE rims radius %.3f %.3f %.3f %.3f face %.3f %.3f %.3f %.3f", rimRadius[0], rimRadius[1], rimRadius[2], rimRadius[3], rimFace[0], rimFace[1], rimFace[2], rimFace[3])
         }
         NSLog("CELLS DRIVE car=%@ triangles=%lld materials=%lld", hasCar ? "yes" : "no", Int64(carTriangles), Int64(mats.count))
         NSLog("CELLS DRIVE carfx %@ cabin=%lld casters=%lld", "\(fx)", Int64(cabinMats.count), Int64(casterMats.count))
@@ -1203,6 +1233,18 @@ final class DriveRenderer {
         // spokes at speed: two fainter copies of each wheel's turning parts, a little behind in their turn (what the eye and a
         // camera see of a fast wheel); nothing extra is drawn while the wheels turn slowly
         u.heat.w = 0
+        if fx.smear, rimMat >= 0, rimMat < mats.count, paintOverride == nil, blur.contains(where: { abs($0) > 0.02 }), let wp = try? pipe("carw", format, alpha: true) {
+            enc.setRenderPipelineState(wp); enc.setDepthStencilState(depthTest); enc.setCullMode(.none)
+            var rm = mats[rimMat]; enc.setFragmentBytes(&rm, length: MemoryLayout<Mat>.stride, index: 2); enc.setFragmentTexture(white, index: 0)
+            for w in 0..<min(4, wheelCentres.count) where w < blur.count && rimRadius[w] > 0.05 {
+                let sm: Float = min(1, abs(blur[w]) / 0.3); if sm < 0.03 { continue }
+                let c = wheelCentres[w]; let face: Float = c.y + (c.y >= 0 ? 1 : -1) * max(0, rimFace[w] - 0.02)
+                u.model = wheelModel(w, false); wheelFacts(w); u.extra = SIMD4<Float>(rimRadius[w], face, u.extra.z, sm)
+                enc.setVertexBytes(&u, length: MemoryLayout<CU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<CU>.stride, index: 1)
+                enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)
+            }
+            u.extra.x = 0; u.extra.y = 0; u.extra.w = 0
+        }
         if !fx.smear, blur.contains(where: { abs($0) > 0.02 }), let gp = try? pipe("carg", format, vertexLayout: true, alpha: true) {      // (23 Dec: by default a fast wheel is smeared in its one drawing, above; -no-wheel-smear brings these copies back)
             enc.setRenderPipelineState(gp); enc.setDepthStencilState(depthTest)
             for (back, alpha) in [(Float(0.34), Float(0.5)), (Float(0.67), Float(0.36)), (Float(1.0), Float(0.24))] {
