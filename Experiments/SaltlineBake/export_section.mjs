@@ -224,13 +224,18 @@ if (process.env.LOOK_RICH === '1' && process.env.GROWTH !== '0') {
       if (hh(i, side, 350) < 0.055) grow('climber', 8.6 + hh(i, side, 351) * 8, hh(i, side, 352) - 0.5, 0.9 + hh(i, side, 353) * 0.5);
       if (hh(i, side, 360) < 0.12) grow('banana', 7.6 + hh(i, side, 361) * 7, hh(i, side, 362) - 0.5, 1.1 + hh(i, side, 363) * 0.5);
       if (hh(i, side, 370) < 0.26) grow('taro', 6.9 + hh(i, side, 371) ** 1.5 * 4, hh(i, side, 372) - 0.5, 1.0 + hh(i, side, 373) * 0.7);
-      if (hh(i, side, 385) < 0.022) grow('bamboo', 9.5 + hh(i, side, 386) * 8, hh(i, side, 387) - 0.5, 0.9 + hh(i, side, 388) * 0.4);
+      if (hh(i, side, 385) < 0.04) grow('bamboo', 9.5 + hh(i, side, 386) * 8, hh(i, side, 387) - 0.5, 0.9 + hh(i, side, 388) * 0.4);
       if (hh(i, side, 390) < 0.03) grow('bougain', 6.9 + hh(i, side, 391) * 2.5, hh(i, side, 392) - 0.5, 0.9 + hh(i, side, 393) * 0.5);
       if (hh(i, side, 380) < 0.2) put(pick(['calathea_orbifolia_01', 'anthurium_botany_01', 'fern_02', 'fern_02'], hh(i, side, 381)), 6.3 + hh(i, side, 382) ** 1.3 * 6, hh(i, side, 383) - 0.5, 1.6 + hh(i, side, 384) * 1.4);
     } else {
       // the bank between the rail and the beach: low coastal scrub and rough grass (kept low: the sea is seen over it)
       for (let k = 0; k < 2; k++) if (hh(i, side, 400 + k) < 0.75) put(hh(i, side, 402 + k) < 0.7 ? 'grass_medium_02' : 'grass_medium_01', 6.4 + hh(i, side, 404 + k) ** 1.2 * 13, hh(i, side, 406 + k) - 0.5, 1.2 + hh(i, side, 408 + k) * 1.2, 7);
-      if (hh(i, side, 410) < 0.24) put(pick(['shrub_04', 'fern_02', 'shrub_03', 'wild_rooibos_bush', 'shrub_04', 'shrub_01'], hh(i, side, 411)), 6.6 + hh(i, side, 412) ** 1.2 * 11, hh(i, side, 413) - 0.5, 0.6 + hh(i, side, 414) * 0.6, 8);
+      if (hh(i, side, 410) < 0.4) put(pick(['shrub_04', 'fern_02', 'shrub_03', 'wild_rooibos_bush', 'shrub_04', 'shrub_01'], hh(i, side, 411)), 6.9 + hh(i, side, 412) ** 1.2 * 13, hh(i, side, 413) - 0.5, 0.6 + hh(i, side, 414) * 0.7, 8);
+      // the bank (the sea side was reshaped: verge, a slope of 1 in 2, beach): tussocks holding the slope, roots and stones showing in it
+      for (let k = 0; k < 3; k++) if (hh(i, side, 460 + k) < 0.8) put(hh(i, side, 463 + k) < 0.6 ? 'grass_medium_02' : 'grass_medium_01', 7.0 + hh(i, side, 466 + k) * 15, hh(i, side, 469 + k) - 0.5, 1.1 + hh(i, side, 472 + k) * 1.3, 9);
+      if (hh(i, side, 480) < 0.1) put(pick(['root_cluster_01', 'single_root', 'rock_07', 'root_cluster_02', 'boulder_01', 'rock_07', 'bark_debris_01'], hh(i, side, 481)), 8 + hh(i, side, 482) * 13, hh(i, side, 483) - 0.5, 0.35 + hh(i, side, 484) * 0.6, 8);
+      // the beach: stones and shell grit lying on the sand in ones and twos
+      if (hh(i, side, 490) < 0.1) { const o = 14 + hh(i, side, 491) * 40; put(pick(['sand_rocks_small_01', 'rock_09', 'stone_01', 'sand_rocks_small_01'], hh(i, side, 492)), o, hh(i, side, 493) - 0.5, 0.3 + hh(i, side, 494) * 0.6, 1.5, 15); }
       if (hh(i, side, 420) < 0.2) { const o = 8 + hh(i, side, 421) * 40; grow('creeper', o, hh(i, side, 422) - 0.5, 1.0 + hh(i, side, 423) * 0.8, 7, 26); }
       if (hh(i, side, 440) < 0.03) grow('pandanus', 9 + hh(i, side, 441) * 14, hh(i, side, 442) - 0.5, 0.9 + hh(i, side, 443) * 0.5, 6);
       if (hh(i, side, 450) < 0.018) grow('bougain', 6.9 + hh(i, side, 451) * 3, hh(i, side, 452) - 0.5, 0.8 + hh(i, side, 453) * 0.4, 8);
