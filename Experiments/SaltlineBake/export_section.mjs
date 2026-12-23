@@ -290,6 +290,7 @@ for (let i = AREA ? a : ci - 4; i < (AREA ? b : Math.min(b, ci + 160)); i++) for
 const life = [];
 {
   const site = (k, m) => { if (m < a + 6 || m > b - 6) return; life.push({ k, m, x: +road.x[m].toFixed(2), y: +road.y[m].toFixed(2), z: +road.z[m].toFixed(2), fx: +road.tx[m].toFixed(4), fy: +road.ty[m].toFixed(4) }); };
+  for (const g of RAILGAP) { site('railend', g[0]); if (life.length && life[life.length - 1].m === g[0]) life[life.length - 1].d = 1; site('railend', g[1]); if (life.length && life[life.length - 1].m === g[1]) life[life.length - 1].d = -1; }
   site('shed', 5560); site('works', 5690); site('stall', 5826); site('landing', 6010); site('barriers', 6133); site('viewpoint', 6262);
   // [metre, metres toward the sea (minus: toward the hill), metres along the road, radius]
   const CLEAR = [[5560, 15.5, 0, 7.5], [5560, 11.5, 6.5, 4.5], [5690, 8.6, -1, 4.5], [5690, 8.6, 8, 4], [5826, 18, -2, 6.5], [5826, 12.2, 0, 6.5], [5826, 8.5, -7, 6], [5826, 8.5, 7, 6], [5826, 8.5, 0, 6], [6010, 11.5, 0, 5], [6010, 22, -1, 8], [6010, 27, 6, 5], [6010, 26, -7, 5], [6133, 6, 0, 6], [6262, 7.4, 0, 3.5]];

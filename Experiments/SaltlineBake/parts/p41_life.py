@@ -390,6 +390,15 @@ if DAY and not AREA_RUN and S.get('life'):
             print('LIFE viewpoint built', flush=True)
     except Exception:
         _ltb.print_exc()
+    # ---------------------------------------------------------------- where the rail stops its end is turned down into the ground
+    try:
+        for d in S['life']:
+            if d['k'] != 'railend': continue
+            s = _Site(d); dr = d.get('d', 1); Lr = 2.4; z1 = d['z'] - 0.1 + 0.685; p0 = s.c + s.n * 5.47 + Vector((0, 0, z1 - d['z'])); p1 = s.c + s.n * 5.62 + s.f * (dr * Lr); p1.z = _gz(p1.x, p1.y, d['z']) - 0.12
+            dd = p1 - p0; Mr = _LM.Translation((p0 + p1) / 2) @ _RZ(math.atan2(dd.y, dd.x)) @ _LM.Rotation(-math.asin(max(-1, min(1, dd.z / dd.length))), 4, 'Y')
+            _box(_STEEL, Mr, dd.length, 0.03, 0.3)
+    except Exception:
+        _ltb.print_exc()
     # ---------------------------------------------------------------- a steel cabinet on every third power pole
     try:
         for k, p in enumerate(S.get('poles', [])):
