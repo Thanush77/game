@@ -1,0 +1,49 @@
+{
+  "aaaGameplayQualified" : false,
+  "allSendsToSavedMessages" : true,
+  "applicationState" : 0,
+  "buildID" : "20261109094947",
+  "catalogSHA256" : "ad91a30dc92b7dce71bf9003936ebe1bb816ad5380a616e8ec68c85835c68e31",
+  "existingAccountReady" : true,
+  "externalGameHost" : false,
+  "fiveHourHeatQualified" : false,
+  "fps120Qualified" : false,
+  "injectedTelegramReplies" : false,
+  "liveTelegram" : true,
+  "manualControlsConfirmed" : false,
+  "message" : "Saving progress to Telegram…",
+  "nativeFlow" : {
+    "cloudSaveRestored" : true,
+    "cloudVersionsSeen" : 4,
+    "freshHomeBeforeRestore" : true,
+    "restoredCloudVersionSHA256" : "c03aa88a6be39109648fa0aee75f23a705454f0d8f0ea4ac850a1ebe795e937e",
+    "restoredFiles" : [
+      {
+        "bytes" : 94447,
+        "path" : "id1\/jsnow_phone_slot.sav",
+        "sha256" : "30caf43ae224a0384070ec0c8259ab57f247b8af4ee31e0b80b376a0042349a4"
+      }
+    ],
+    "stage" : "waiting-for-save-upload"
+  },
+  "packageSHA256" : "b46c286f4eb46ba8fa82e388e5009993cd168bfb0b2416a5669a92341947af06",
+  "phase0Complete" : false,
+  "requests" : {
+    "createPrivateChat" : 2,
+    "downloadFile" : 36,
+    "getFileDownloadedPrefixSize" : 9,
+    "getMe" : 84,
+    "getMessages" : 39,
+    "searchChatMessages" : 6
+  },
+  "restorePass" : true,
+  "runID" : "tg-d5e4ce3a798b47ff935959a5dade8dd6",
+  "schema" : "jsnow.prepared-telegram-device\/1",
+  "stage" : "saving",
+  "status" : "RUNNING",
+  "tenPercentQualified" : false,
+  "titleTransfers" : [
+
+  ],
+  "updatedUTC" : "2026-11-09T09:56:36Z"
+}

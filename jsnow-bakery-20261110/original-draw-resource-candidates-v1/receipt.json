@@ -1,0 +1,940 @@
+{
+  "status": "ACTUAL_ORIGINAL_GTA_DRAW_STAGES_COMPILED_AND_RESOURCE_REGISTERS_CHECKED_NOT_RENDERED",
+  "startedUTC": "2026-11-10T14:13:02.546464+00:00",
+  "sourceSHA256": {
+    "Scripts/check_jsnow_resource_shader_probe.py": "d88607137bf95a484b3f0766a3398fb1ad55d310b1e2f54aa88f157bb083db98",
+    "jsnow/Bakery/shader_baker.py": "9b38ba36e06192c72c83d2e7c74c19af060862e8ae3018707d366c2370cbd489"
+  },
+  "compilerReceiptSHA256": "de988fa848c21b73ed028cac8f9c015bfb62a787ae4b9a4f97e27316a7dc3896",
+  "inputsReceiptSHA256": "141dddf3747271eb44c5722f6040f002067df14d765cf1c6624a1d2d8804235b",
+  "layoutReceiptSHA256": "c97f23f54ca4536c9d0c738276b88a82bba335b92cd6ea9d533494ba6dc41a4f",
+  "commands": [
+    [
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/resource-shader-compiler-v2/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-inputs-v1/6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/ios/6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18.metallib",
+      "0"
+    ],
+    [
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/resource-shader-compiler-v2/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-inputs-v1/aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/ios/aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73.metallib",
+      "0"
+    ],
+    [
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/resource-shader-compiler-v2/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-inputs-v1/4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/ios/4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92.metallib",
+      "0"
+    ],
+    [
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/resource-shader-compiler-v2/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-inputs-v1/b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/ios/b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3.metallib",
+      "0"
+    ],
+    [
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/resource-shader-compiler-v2/resource-bake-macos",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-inputs-v1/6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/macos/6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18.metallib",
+      "0"
+    ],
+    [
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/resource-shader-compiler-v2/resource-bake-macos",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-inputs-v1/aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/macos/aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73.metallib",
+      "0"
+    ],
+    [
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/resource-shader-compiler-v2/resource-bake-macos",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-inputs-v1/4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/macos/4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92.metallib",
+      "0"
+    ],
+    [
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/resource-shader-compiler-v2/resource-bake-macos",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-inputs-v1/b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/macos/b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3.metallib",
+      "0"
+    ],
+    [
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/resource-shader-compiler-v2/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/wrongContainerVersion.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/wrongContainerVersion.metallib",
+      "0"
+    ],
+    [
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/resource-shader-compiler-v2/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/wrongSize.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/wrongSize.metallib",
+      "0"
+    ],
+    [
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/resource-shader-compiler-v2/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/unboundedChunks.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/unboundedChunks.metallib",
+      "0"
+    ],
+    [
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/resource-shader-compiler-v2/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/overlappingChunks.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/overlappingChunks.metallib",
+      "0"
+    ],
+    [
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/resource-shader-compiler-v2/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/differentStage.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/differentStage.metallib",
+      "0"
+    ],
+    [
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/resource-shader-compiler-v2/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/laterModel.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/laterModel.metallib",
+      "0"
+    ],
+    [
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/resource-shader-compiler-v2/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/zeroTokenLength.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/zeroTokenLength.metallib",
+      "0"
+    ],
+    [
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/resource-shader-compiler-v2/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/unknownOpcode.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/unknownOpcode.metallib",
+      "0"
+    ],
+    [
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/resource-shader-compiler-v2/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/extendedOpcode.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1/extendedOpcode.metallib",
+      "0"
+    ]
+  ],
+  "programs": [
+    {
+      "programSHA256": "6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18",
+      "stage": "vertex",
+      "target": "ios",
+      "compilerExit": 0,
+      "originalName": "VS_Transform",
+      "runtimeBindingQualified": false,
+      "visualEquivalenceQualified": false,
+      "status": "ORIGINAL_DRAW_SHADER_COMPILED_RESOURCE_REFLECTION_MATCHES_RDEF_NOT_RENDERED",
+      "reflection": {
+        "version": 1,
+        "profile": "sm40-vsps-resource-candidate-v1",
+        "target": "ios18.0-metal3.1",
+        "stage": "vertex",
+        "entry": "jsnow_baked_entry",
+        "bytes": 5606,
+        "constantTable": 29,
+        "argumentTable": 4294967295,
+        "constantSlotMask": 8207,
+        "samplerSlotMask": 0,
+        "srvSlotMaskLo": 0,
+        "srvSlotMaskHi": 0,
+        "uavSlotMask": 0,
+        "argumentTableQwords": 0,
+        "outputElements": 6,
+        "renderTargets": 0,
+        "unormMask": 0,
+        "constants": [
+          {
+            "type": 0,
+            "slot": 0,
+            "flags": 1025,
+            "qwordOffset": 0
+          },
+          {
+            "type": 0,
+            "slot": 1,
+            "flags": 1025,
+            "qwordOffset": 1
+          },
+          {
+            "type": 0,
+            "slot": 2,
+            "flags": 1025,
+            "qwordOffset": 2
+          },
+          {
+            "type": 0,
+            "slot": 3,
+            "flags": 1025,
+            "qwordOffset": 3
+          },
+          {
+            "type": 0,
+            "slot": 13,
+            "flags": 1025,
+            "qwordOffset": 4
+          }
+        ],
+        "arguments": [],
+        "runtimeBindingQualified": false,
+        "visualEquivalenceQualified": false,
+        "productionRecipeEnabled": false
+      },
+      "outputSHA256": "d198f38e0d76153b5a76943ca759e8bc31828b11ae5d2a4a7c7af880c4549adc",
+      "outputBytes": 5606
+    },
+    {
+      "programSHA256": "aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73",
+      "stage": "pixel",
+      "target": "ios",
+      "compilerExit": 0,
+      "originalName": "PS_Textured_Eight",
+      "runtimeBindingQualified": false,
+      "visualEquivalenceQualified": false,
+      "status": "ORIGINAL_DRAW_SHADER_COMPILED_RESOURCE_REFLECTION_MATCHES_RDEF_NOT_RENDERED",
+      "reflection": {
+        "version": 1,
+        "profile": "sm40-vsps-resource-candidate-v1",
+        "target": "ios18.0-metal3.1",
+        "stage": "pixel",
+        "entry": "jsnow_baked_entry",
+        "bytes": 17671,
+        "constantTable": 29,
+        "argumentTable": 30,
+        "constantSlotMask": 110,
+        "samplerSlotMask": 34817,
+        "srvSlotMaskLo": 34817,
+        "srvSlotMaskHi": 0,
+        "uavSlotMask": 0,
+        "argumentTableQwords": 15,
+        "outputElements": 1,
+        "renderTargets": 1,
+        "unormMask": 0,
+        "constants": [
+          {
+            "type": 0,
+            "slot": 1,
+            "flags": 1025,
+            "qwordOffset": 0
+          },
+          {
+            "type": 0,
+            "slot": 2,
+            "flags": 1025,
+            "qwordOffset": 1
+          },
+          {
+            "type": 0,
+            "slot": 3,
+            "flags": 1025,
+            "qwordOffset": 2
+          },
+          {
+            "type": 0,
+            "slot": 5,
+            "flags": 1025,
+            "qwordOffset": 3
+          },
+          {
+            "type": 0,
+            "slot": 6,
+            "flags": 1025,
+            "qwordOffset": 4
+          }
+        ],
+        "arguments": [
+          {
+            "type": 1,
+            "slot": 0,
+            "flags": 0,
+            "qwordOffset": 0
+          },
+          {
+            "type": 1,
+            "slot": 11,
+            "flags": 0,
+            "qwordOffset": 3
+          },
+          {
+            "type": 1,
+            "slot": 15,
+            "flags": 0,
+            "qwordOffset": 6
+          },
+          {
+            "type": 2,
+            "slot": 0,
+            "flags": 1042,
+            "qwordOffset": 9
+          },
+          {
+            "type": 2,
+            "slot": 11,
+            "flags": 1042,
+            "qwordOffset": 11
+          },
+          {
+            "type": 2,
+            "slot": 15,
+            "flags": 1042,
+            "qwordOffset": 13
+          }
+        ],
+        "runtimeBindingQualified": false,
+        "visualEquivalenceQualified": false,
+        "productionRecipeEnabled": false
+      },
+      "outputSHA256": "f976494ce436502be00bbe59e712adf69fceec7e87b8f1387865d13532106003",
+      "outputBytes": 17671
+    },
+    {
+      "programSHA256": "4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92",
+      "stage": "vertex",
+      "target": "ios",
+      "compilerExit": 0,
+      "originalName": "VS_Transform",
+      "runtimeBindingQualified": false,
+      "visualEquivalenceQualified": false,
+      "status": "ORIGINAL_DRAW_SHADER_COMPILED_RESOURCE_REFLECTION_MATCHES_RDEF_NOT_RENDERED",
+      "reflection": {
+        "version": 1,
+        "profile": "sm40-vsps-resource-candidate-v1",
+        "target": "ios18.0-metal3.1",
+        "stage": "vertex",
+        "entry": "jsnow_baked_entry",
+        "bytes": 6082,
+        "constantTable": 29,
+        "argumentTable": 4294967295,
+        "constantSlotMask": 8207,
+        "samplerSlotMask": 0,
+        "srvSlotMaskLo": 0,
+        "srvSlotMaskHi": 0,
+        "uavSlotMask": 0,
+        "argumentTableQwords": 0,
+        "outputElements": 9,
+        "renderTargets": 0,
+        "unormMask": 0,
+        "constants": [
+          {
+            "type": 0,
+            "slot": 0,
+            "flags": 1025,
+            "qwordOffset": 0
+          },
+          {
+            "type": 0,
+            "slot": 1,
+            "flags": 1025,
+            "qwordOffset": 1
+          },
+          {
+            "type": 0,
+            "slot": 2,
+            "flags": 1025,
+            "qwordOffset": 2
+          },
+          {
+            "type": 0,
+            "slot": 3,
+            "flags": 1025,
+            "qwordOffset": 3
+          },
+          {
+            "type": 0,
+            "slot": 13,
+            "flags": 1025,
+            "qwordOffset": 4
+          }
+        ],
+        "arguments": [],
+        "runtimeBindingQualified": false,
+        "visualEquivalenceQualified": false,
+        "productionRecipeEnabled": false
+      },
+      "outputSHA256": "0c12f2512315af75d491f6938e2edc51be539a5f1e663c00075f05a470b37d7c",
+      "outputBytes": 6082
+    },
+    {
+      "programSHA256": "b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3",
+      "stage": "pixel",
+      "target": "ios",
+      "compilerExit": 0,
+      "originalName": "PS_Textured_Eight",
+      "runtimeBindingQualified": false,
+      "visualEquivalenceQualified": false,
+      "status": "ORIGINAL_DRAW_SHADER_COMPILED_RESOURCE_REFLECTION_MATCHES_RDEF_NOT_RENDERED",
+      "reflection": {
+        "version": 1,
+        "profile": "sm40-vsps-resource-candidate-v1",
+        "target": "ios18.0-metal3.1",
+        "stage": "pixel",
+        "entry": "jsnow_baked_entry",
+        "bytes": 22231,
+        "constantTable": 29,
+        "argumentTable": 30,
+        "constantSlotMask": 4206,
+        "samplerSlotMask": 34823,
+        "srvSlotMaskLo": 34823,
+        "srvSlotMaskHi": 0,
+        "uavSlotMask": 0,
+        "argumentTableQwords": 25,
+        "outputElements": 1,
+        "renderTargets": 1,
+        "unormMask": 0,
+        "constants": [
+          {
+            "type": 0,
+            "slot": 1,
+            "flags": 1025,
+            "qwordOffset": 0
+          },
+          {
+            "type": 0,
+            "slot": 2,
+            "flags": 1025,
+            "qwordOffset": 1
+          },
+          {
+            "type": 0,
+            "slot": 3,
+            "flags": 1025,
+            "qwordOffset": 2
+          },
+          {
+            "type": 0,
+            "slot": 5,
+            "flags": 1025,
+            "qwordOffset": 3
+          },
+          {
+            "type": 0,
+            "slot": 6,
+            "flags": 1025,
+            "qwordOffset": 4
+          },
+          {
+            "type": 0,
+            "slot": 12,
+            "flags": 1025,
+            "qwordOffset": 5
+          }
+        ],
+        "arguments": [
+          {
+            "type": 1,
+            "slot": 0,
+            "flags": 0,
+            "qwordOffset": 0
+          },
+          {
+            "type": 1,
+            "slot": 1,
+            "flags": 0,
+            "qwordOffset": 3
+          },
+          {
+            "type": 1,
+            "slot": 2,
+            "flags": 0,
+            "qwordOffset": 6
+          },
+          {
+            "type": 1,
+            "slot": 11,
+            "flags": 0,
+            "qwordOffset": 9
+          },
+          {
+            "type": 1,
+            "slot": 15,
+            "flags": 0,
+            "qwordOffset": 12
+          },
+          {
+            "type": 2,
+            "slot": 0,
+            "flags": 1042,
+            "qwordOffset": 15
+          },
+          {
+            "type": 2,
+            "slot": 1,
+            "flags": 1042,
+            "qwordOffset": 17
+          },
+          {
+            "type": 2,
+            "slot": 2,
+            "flags": 1042,
+            "qwordOffset": 19
+          },
+          {
+            "type": 2,
+            "slot": 11,
+            "flags": 1042,
+            "qwordOffset": 21
+          },
+          {
+            "type": 2,
+            "slot": 15,
+            "flags": 1042,
+            "qwordOffset": 23
+          }
+        ],
+        "runtimeBindingQualified": false,
+        "visualEquivalenceQualified": false,
+        "productionRecipeEnabled": false
+      },
+      "outputSHA256": "6cd0c4cc8a3e30d71605ac9ba8572506934a1fad84511a9f8bfe806de23a11ce",
+      "outputBytes": 22231
+    },
+    {
+      "programSHA256": "6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18",
+      "stage": "vertex",
+      "target": "macos",
+      "compilerExit": 0,
+      "originalName": "VS_Transform",
+      "runtimeBindingQualified": false,
+      "visualEquivalenceQualified": false,
+      "status": "ORIGINAL_DRAW_SHADER_COMPILED_RESOURCE_REFLECTION_MATCHES_RDEF_NOT_RENDERED",
+      "reflection": {
+        "version": 1,
+        "profile": "sm40-vsps-resource-candidate-v1",
+        "target": "macos14.4-metal3.1",
+        "stage": "vertex",
+        "entry": "jsnow_baked_entry",
+        "bytes": 5622,
+        "constantTable": 29,
+        "argumentTable": 4294967295,
+        "constantSlotMask": 8207,
+        "samplerSlotMask": 0,
+        "srvSlotMaskLo": 0,
+        "srvSlotMaskHi": 0,
+        "uavSlotMask": 0,
+        "argumentTableQwords": 0,
+        "outputElements": 6,
+        "renderTargets": 0,
+        "unormMask": 0,
+        "constants": [
+          {
+            "type": 0,
+            "slot": 0,
+            "flags": 1025,
+            "qwordOffset": 0
+          },
+          {
+            "type": 0,
+            "slot": 1,
+            "flags": 1025,
+            "qwordOffset": 1
+          },
+          {
+            "type": 0,
+            "slot": 2,
+            "flags": 1025,
+            "qwordOffset": 2
+          },
+          {
+            "type": 0,
+            "slot": 3,
+            "flags": 1025,
+            "qwordOffset": 3
+          },
+          {
+            "type": 0,
+            "slot": 13,
+            "flags": 1025,
+            "qwordOffset": 4
+          }
+        ],
+        "arguments": [],
+        "runtimeBindingQualified": false,
+        "visualEquivalenceQualified": false,
+        "productionRecipeEnabled": false
+      },
+      "outputSHA256": "4a1ef95eb2cb4df803cbad59f364bd72914b69554faff11ede5feda1752c0c6a",
+      "outputBytes": 5622
+    },
+    {
+      "programSHA256": "aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73",
+      "stage": "pixel",
+      "target": "macos",
+      "compilerExit": 0,
+      "originalName": "PS_Textured_Eight",
+      "runtimeBindingQualified": false,
+      "visualEquivalenceQualified": false,
+      "status": "ORIGINAL_DRAW_SHADER_COMPILED_RESOURCE_REFLECTION_MATCHES_RDEF_NOT_RENDERED",
+      "reflection": {
+        "version": 1,
+        "profile": "sm40-vsps-resource-candidate-v1",
+        "target": "macos14.4-metal3.1",
+        "stage": "pixel",
+        "entry": "jsnow_baked_entry",
+        "bytes": 17687,
+        "constantTable": 29,
+        "argumentTable": 30,
+        "constantSlotMask": 110,
+        "samplerSlotMask": 34817,
+        "srvSlotMaskLo": 34817,
+        "srvSlotMaskHi": 0,
+        "uavSlotMask": 0,
+        "argumentTableQwords": 15,
+        "outputElements": 1,
+        "renderTargets": 1,
+        "unormMask": 0,
+        "constants": [
+          {
+            "type": 0,
+            "slot": 1,
+            "flags": 1025,
+            "qwordOffset": 0
+          },
+          {
+            "type": 0,
+            "slot": 2,
+            "flags": 1025,
+            "qwordOffset": 1
+          },
+          {
+            "type": 0,
+            "slot": 3,
+            "flags": 1025,
+            "qwordOffset": 2
+          },
+          {
+            "type": 0,
+            "slot": 5,
+            "flags": 1025,
+            "qwordOffset": 3
+          },
+          {
+            "type": 0,
+            "slot": 6,
+            "flags": 1025,
+            "qwordOffset": 4
+          }
+        ],
+        "arguments": [
+          {
+            "type": 1,
+            "slot": 0,
+            "flags": 0,
+            "qwordOffset": 0
+          },
+          {
+            "type": 1,
+            "slot": 11,
+            "flags": 0,
+            "qwordOffset": 3
+          },
+          {
+            "type": 1,
+            "slot": 15,
+            "flags": 0,
+            "qwordOffset": 6
+          },
+          {
+            "type": 2,
+            "slot": 0,
+            "flags": 1042,
+            "qwordOffset": 9
+          },
+          {
+            "type": 2,
+            "slot": 11,
+            "flags": 1042,
+            "qwordOffset": 11
+          },
+          {
+            "type": 2,
+            "slot": 15,
+            "flags": 1042,
+            "qwordOffset": 13
+          }
+        ],
+        "runtimeBindingQualified": false,
+        "visualEquivalenceQualified": false,
+        "productionRecipeEnabled": false
+      },
+      "outputSHA256": "29c491be0c6217c9a0cdbdd6784298d21b8ed790221b2120f4bfd9ed17838668",
+      "outputBytes": 17687
+    },
+    {
+      "programSHA256": "4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92",
+      "stage": "vertex",
+      "target": "macos",
+      "compilerExit": 0,
+      "originalName": "VS_Transform",
+      "runtimeBindingQualified": false,
+      "visualEquivalenceQualified": false,
+      "status": "ORIGINAL_DRAW_SHADER_COMPILED_RESOURCE_REFLECTION_MATCHES_RDEF_NOT_RENDERED",
+      "reflection": {
+        "version": 1,
+        "profile": "sm40-vsps-resource-candidate-v1",
+        "target": "macos14.4-metal3.1",
+        "stage": "vertex",
+        "entry": "jsnow_baked_entry",
+        "bytes": 6082,
+        "constantTable": 29,
+        "argumentTable": 4294967295,
+        "constantSlotMask": 8207,
+        "samplerSlotMask": 0,
+        "srvSlotMaskLo": 0,
+        "srvSlotMaskHi": 0,
+        "uavSlotMask": 0,
+        "argumentTableQwords": 0,
+        "outputElements": 9,
+        "renderTargets": 0,
+        "unormMask": 0,
+        "constants": [
+          {
+            "type": 0,
+            "slot": 0,
+            "flags": 1025,
+            "qwordOffset": 0
+          },
+          {
+            "type": 0,
+            "slot": 1,
+            "flags": 1025,
+            "qwordOffset": 1
+          },
+          {
+            "type": 0,
+            "slot": 2,
+            "flags": 1025,
+            "qwordOffset": 2
+          },
+          {
+            "type": 0,
+            "slot": 3,
+            "flags": 1025,
+            "qwordOffset": 3
+          },
+          {
+            "type": 0,
+            "slot": 13,
+            "flags": 1025,
+            "qwordOffset": 4
+          }
+        ],
+        "arguments": [],
+        "runtimeBindingQualified": false,
+        "visualEquivalenceQualified": false,
+        "productionRecipeEnabled": false
+      },
+      "outputSHA256": "7f8d929bf22e3436897119acd3e959f290b6a4b94b8ee9380f89ad077e23ede5",
+      "outputBytes": 6082
+    },
+    {
+      "programSHA256": "b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3",
+      "stage": "pixel",
+      "target": "macos",
+      "compilerExit": 0,
+      "originalName": "PS_Textured_Eight",
+      "runtimeBindingQualified": false,
+      "visualEquivalenceQualified": false,
+      "status": "ORIGINAL_DRAW_SHADER_COMPILED_RESOURCE_REFLECTION_MATCHES_RDEF_NOT_RENDERED",
+      "reflection": {
+        "version": 1,
+        "profile": "sm40-vsps-resource-candidate-v1",
+        "target": "macos14.4-metal3.1",
+        "stage": "pixel",
+        "entry": "jsnow_baked_entry",
+        "bytes": 22231,
+        "constantTable": 29,
+        "argumentTable": 30,
+        "constantSlotMask": 4206,
+        "samplerSlotMask": 34823,
+        "srvSlotMaskLo": 34823,
+        "srvSlotMaskHi": 0,
+        "uavSlotMask": 0,
+        "argumentTableQwords": 25,
+        "outputElements": 1,
+        "renderTargets": 1,
+        "unormMask": 0,
+        "constants": [
+          {
+            "type": 0,
+            "slot": 1,
+            "flags": 1025,
+            "qwordOffset": 0
+          },
+          {
+            "type": 0,
+            "slot": 2,
+            "flags": 1025,
+            "qwordOffset": 1
+          },
+          {
+            "type": 0,
+            "slot": 3,
+            "flags": 1025,
+            "qwordOffset": 2
+          },
+          {
+            "type": 0,
+            "slot": 5,
+            "flags": 1025,
+            "qwordOffset": 3
+          },
+          {
+            "type": 0,
+            "slot": 6,
+            "flags": 1025,
+            "qwordOffset": 4
+          },
+          {
+            "type": 0,
+            "slot": 12,
+            "flags": 1025,
+            "qwordOffset": 5
+          }
+        ],
+        "arguments": [
+          {
+            "type": 1,
+            "slot": 0,
+            "flags": 0,
+            "qwordOffset": 0
+          },
+          {
+            "type": 1,
+            "slot": 1,
+            "flags": 0,
+            "qwordOffset": 3
+          },
+          {
+            "type": 1,
+            "slot": 2,
+            "flags": 0,
+            "qwordOffset": 6
+          },
+          {
+            "type": 1,
+            "slot": 11,
+            "flags": 0,
+            "qwordOffset": 9
+          },
+          {
+            "type": 1,
+            "slot": 15,
+            "flags": 0,
+            "qwordOffset": 12
+          },
+          {
+            "type": 2,
+            "slot": 0,
+            "flags": 1042,
+            "qwordOffset": 15
+          },
+          {
+            "type": 2,
+            "slot": 1,
+            "flags": 1042,
+            "qwordOffset": 17
+          },
+          {
+            "type": 2,
+            "slot": 2,
+            "flags": 1042,
+            "qwordOffset": 19
+          },
+          {
+            "type": 2,
+            "slot": 11,
+            "flags": 1042,
+            "qwordOffset": 21
+          },
+          {
+            "type": 2,
+            "slot": 15,
+            "flags": 1042,
+            "qwordOffset": 23
+          }
+        ],
+        "runtimeBindingQualified": false,
+        "visualEquivalenceQualified": false,
+        "productionRecipeEnabled": false
+      },
+      "outputSHA256": "3c2049d08928c04fdd0752403c39415c32b0e1d5a809f8ac1c34b3b57aeccee4",
+      "outputBytes": 22231
+    }
+  ],
+  "controls": [
+    "wrongContainerVersion",
+    "wrongSize",
+    "unboundedChunks",
+    "overlappingChunks",
+    "differentStage",
+    "laterModel",
+    "zeroTokenLength",
+    "unknownOpcode",
+    "extendedOpcode",
+    "ios-6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18: changed converter register rejected",
+    "ios-aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73: changed converter register rejected",
+    "ios-4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92: changed converter register rejected",
+    "ios-b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3: changed converter register rejected",
+    "macos-6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18: changed converter register rejected",
+    "macos-aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73: changed converter register rejected",
+    "macos-4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92: changed converter register rejected",
+    "macos-b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3: changed converter register rejected"
+  ],
+  "originalGamePatched": false,
+  "shaderGpuExecuted": false,
+  "completePipelineQualified": false,
+  "gameFrameProduced": false,
+  "phoneUsed": false,
+  "productionRecipeEnabled": false,
+  "finishedUTC": "2026-11-10T14:13:04.134758+00:00",
+  "artifactSHA256": {
+    "differentStage.stderr": "a498bfb08f2028c7645a20a5c2de486e0df748e562dda3d01e272ca5a93683eb",
+    "macos-6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18.stdout": "fe67d872bf40a7ab1629aefdcb3eac0b8e8ca441a243fd117826f331f21f4463",
+    "ios-b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "macos-b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "extendedOpcode.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ios-6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18.stdout": "071c420f048549640453ebe7f4a35f28c68b30035060a515faa2ef7f047b2ff4",
+    "laterModel.stderr": "a498bfb08f2028c7645a20a5c2de486e0df748e562dda3d01e272ca5a93683eb",
+    "ios-6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "zeroTokenLength.dxbc": "5363321cbd1db7b96648d70a27205cb5a32be413b931c2a9dbf735de67f3e0d4",
+    "unboundedChunks.dxbc": "cb0b37ecf867b751e73638c119a85819abaeb70091dfbde2e059e8428c731cf1",
+    "extendedOpcode.stderr": "a498bfb08f2028c7645a20a5c2de486e0df748e562dda3d01e272ca5a93683eb",
+    "laterModel.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "macos-b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3.stdout": "be422fa74ac53f81a25e2e5b96abb1c9090adf6a16c8c7c2c13dc0cbd97f014d",
+    "unknownOpcode.dxbc": "07c4c8c6740758ae51f71d4f248b523864fd6017ec0ec78d3f1113b7d9e6a49c",
+    "ios-b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3.stdout": "c62aaf7c1760900dbb9a106410e117fdbafb185aeb44e8012ccac1fc28cc76a9",
+    "macos-6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrongContainerVersion.dxbc": "3162032d16fa9612173b11ae66c26469dc7247b92289fd97606b34902a7acbdf",
+    "differentStage.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "macos-aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73.stdout": "54e34245205b3cb000a2536c955c6f6ae6a6908e1816fb014ba7b3310d813aa6",
+    "unboundedChunks.stderr": "62cb4546891535e38434f66bd9887a613f082b6750fe3448e2d09b30724e90a3",
+    "extendedOpcode.dxbc": "531c31c1412a87da43ad2672f0c9d1e4acca1fe075a1b7f87c158559e0c99fc9",
+    "ios-4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92.stdout": "1ee3f18c26bf947e381bd4177776fe5a8ecce247bf8ea6e46ee0bc11bc6aa8fd",
+    "overlappingChunks.dxbc": "2ce43f2158bbb7762082aaae1e57f0b36525196c0640f3aae552081b70b93a4e",
+    "differentStage.dxbc": "96f0afd0d867ef3371841403f94c258fd82b48fe3ba78fed65b1a82a27589136",
+    "wrongSize.stderr": "62cb4546891535e38434f66bd9887a613f082b6750fe3448e2d09b30724e90a3",
+    "laterModel.dxbc": "8059a45cc111bf54df00362b723072e8afe51df68170d8f579407e4ec08370e3",
+    "macos-4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92.stdout": "0832a29bd6afd65820a14cc134674f31e418861edba85f9d3283b4b96e2e96fb",
+    "unknownOpcode.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "overlappingChunks.stderr": "62cb4546891535e38434f66bd9887a613f082b6750fe3448e2d09b30724e90a3",
+    "wrongSize.dxbc": "1d9dd21e48c8b4be8cc2fe66f19a782c7fce79a34f56c119220f89661b9bc8e8",
+    "zeroTokenLength.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrongContainerVersion.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ios-aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73.stdout": "514c31789906b7db45467ecc9d7f2f5f60a4cbaa881e8800a908bea360c85b84",
+    "wrongContainerVersion.stderr": "62cb4546891535e38434f66bd9887a613f082b6750fe3448e2d09b30724e90a3",
+    "ios-aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "wrongSize.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "zeroTokenLength.stderr": "62cb4546891535e38434f66bd9887a613f082b6750fe3448e2d09b30724e90a3",
+    "macos-4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "overlappingChunks.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "unknownOpcode.stderr": "a498bfb08f2028c7645a20a5c2de486e0df748e562dda3d01e272ca5a93683eb",
+    "ios-4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "macos-aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "unboundedChunks.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "macos/4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92.metallib": "7f8d929bf22e3436897119acd3e959f290b6a4b94b8ee9380f89ad077e23ede5",
+    "macos/b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3.metallib": "3c2049d08928c04fdd0752403c39415c32b0e1d5a809f8ac1c34b3b57aeccee4",
+    "macos/aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73.metallib": "29c491be0c6217c9a0cdbdd6784298d21b8ed790221b2120f4bfd9ed17838668",
+    "macos/6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18.metallib": "4a1ef95eb2cb4df803cbad59f364bd72914b69554faff11ede5feda1752c0c6a",
+    "ios/4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92.metallib": "0c12f2512315af75d491f6938e2edc51be539a5f1e663c00075f05a470b37d7c",
+    "ios/b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3.metallib": "6cd0c4cc8a3e30d71605ac9ba8572506934a1fad84511a9f8bfe806de23a11ce",
+    "ios/aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73.metallib": "f976494ce436502be00bbe59e712adf69fceec7e87b8f1387865d13532106003",
+    "ios/6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18.metallib": "d198f38e0d76153b5a76943ca759e8bc31828b11ae5d2a4a7c7af880c4549adc"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "frames" : 1082,
+  "health" : 68,
+  "label" : "auto-before-load",
+  "map" : "lq_e0m1",
+  "nativeStatements" : 286254,
+  "nonzeroAudioSamples" : 188574,
+  "origin" : [
+    1032.32568359375,
+    2239.347412109375,
+    -29.886936187744141
+  ],
+  "programLoads" : 1,
+  "serverTime" : 17.700002058409154,
+  "steps" : 1081
+}

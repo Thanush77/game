@@ -1,0 +1,68 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "--timeout",
+      "25",
+      "--json-output",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-telegram-20261109/reopen-v2/launch.json",
+      "device",
+      "process",
+      "launch",
+      "--device",
+      "IPHONE-ID-REMOVED",
+      "--terminate-existing",
+      "local.PCGameRuntime",
+      "--",
+      "--jsnow-prepared-telegram-check",
+      "--run-id",
+      "tg-e52e57117e3c449a9cc0a1f4fb009db9",
+      "--jsnow-use-existing-upload"
+    ],
+    "commandType" : "devicectl.device.process.launch",
+    "environment" : {
+      "TERM" : "dumb"
+    },
+    "jsonVersion" : 2,
+    "outcome" : "success",
+    "version" : "397.24"
+  },
+  "result" : {
+    "deviceIdentifier" : "BAF81B3E-0311-477E-A0E2-057C31D013BA",
+    "launchOptions" : {
+      "activatedWhenStarted" : true,
+      "arguments" : [
+        "--",
+        "--jsnow-prepared-telegram-check",
+        "--run-id",
+        "tg-e52e57117e3c449a9cc0a1f4fb009db9",
+        "--jsnow-use-existing-upload"
+      ],
+      "environmentVariables" : {
+        "TERM" : "dumb"
+      },
+      "platformSpecificOptions" : {
+
+      },
+      "startStopped" : false,
+      "terminateExistingInstances" : true,
+      "user" : {
+        "active" : true
+      }
+    },
+    "process" : {
+      "auditToken" : [
+        4294967295,
+        501,
+        501,
+        501,
+        501,
+        31013,
+        0,
+        79235
+      ],
+      "executable" : "file:///private/var/containers/Bundle/Application/635A9E9F-FF74-4660-8C49-86F3420CCCCF/HALLOW.app/PCGameRuntime",
+      "processIdentifier" : 31013
+    }
+  }
+}

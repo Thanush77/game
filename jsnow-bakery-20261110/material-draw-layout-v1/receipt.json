@@ -1,0 +1,5310 @@
+{
+  "status": "INCOMPLETE",
+  "startedUTC": "2026-11-10T14:51:12.114104+00:00",
+  "sourceSHA256": {
+    "Scripts/check_jsnow_draw_layout.py": "9b952ab4f93ad21e54794b0ad5820a641f172365c239e54b895c913d54760c5d",
+    "jsnow/Bakery/dxbc_layout.py": "f6c70becdd9137d9b597d0b837a680be50aad4e1297318cccbfc31c39bee9ce7",
+    "jsnow/Bakery/rage_fxc.py": "7ebe1afe4044fdb2b510dd339e34f87833226168567166c4ba3fd72f1729684a",
+    "ThirdParty/downloads/madeira/wine/dlls/d3dcompiler_43/reflection.c": "d053cffdab117b8877c89702604ef54dc10c7a3bbb7891737b5bb89f45dd31b2",
+    "ThirdParty/downloads/madeira/wine/libs/vkd3d/libs/vkd3d-shader/hlsl_codegen.c": "2a64f4b7894ec063120c560e09f555d6c60b904a3fc9a72ee15e391e32b2d815"
+  },
+  "inputsReceiptSHA256": "2d473e915017fbddc9936a259a194aafeb5ed5185e8f670ba7edbf9c14f826d4",
+  "controls": [
+    "independent buffer register, variable offset, exact default bits and signatures",
+    "variableOutsideBuffer",
+    "unknownType",
+    "wrongStage",
+    "missingName",
+    "unboundedRegisterCount",
+    "missingBufferResource",
+    "invalidDefaultRange",
+    "signatureRegister",
+    "a86cc31f9f8cc1f20c38698bff7bda58990719b7bc8818bfe2d02af59ae2009a: changed constant slot rejects",
+    "a86cc31f9f8cc1f20c38698bff7bda58990719b7bc8818bfe2d02af59ae2009a: changed used variable offset rejects",
+    "0d0f2468c6b6239d22fcaa888eb41cdafe44e5a90eae43df478a8d4f18960ab9: changed constant slot rejects",
+    "0d0f2468c6b6239d22fcaa888eb41cdafe44e5a90eae43df478a8d4f18960ab9: changed used variable offset rejects",
+    "2fe6b20251189bb89b0c92e152b502f5f3cecbcf1d4d728ec536812e14d573a4: changed constant slot rejects",
+    "2fe6b20251189bb89b0c92e152b502f5f3cecbcf1d4d728ec536812e14d573a4: changed used variable offset rejects",
+    "62daefb0274c55031dbec8d653ab1023b680c0653279477f37aaf156153536c1: changed constant slot rejects",
+    "62daefb0274c55031dbec8d653ab1023b680c0653279477f37aaf156153536c1: changed used variable offset rejects",
+    "035aa5077e4d8f90a19af27207806b43fd8561ef7f59bae9fa9b29b4eb787f32: changed constant slot rejects",
+    "035aa5077e4d8f90a19af27207806b43fd8561ef7f59bae9fa9b29b4eb787f32: changed used variable offset rejects",
+    "1b6c9686352dccf905f78b60dfae23f58e4c59df22d5ac03dc45c0b46be76c8e: changed constant slot rejects",
+    "1b6c9686352dccf905f78b60dfae23f58e4c59df22d5ac03dc45c0b46be76c8e: changed used variable offset rejects"
+  ],
+  "programs": [
+    {
+      "programSHA256": "a86cc31f9f8cc1f20c38698bff7bda58990719b7bc8818bfe2d02af59ae2009a",
+      "name": "VS_Transform_REC",
+      "layout": {
+        "stage": "vertex",
+        "model": [
+          4,
+          0
+        ],
+        "creator": "Microsoft (R) HLSL Shader Compiler 9.29.952.3111",
+        "compileFlags": 4360,
+        "resources": [
+          {
+            "name": "rage_matrices",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 1,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "grassglobals",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 4,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "grassinstances",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 5,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "grasslocals",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 10,
+            "count": 1,
+            "flags": 1
+          }
+        ],
+        "buffers": [
+          {
+            "name": "rage_matrices",
+            "slot": 1,
+            "bytes": 256,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "gWorld",
+                "startOffset": 0,
+                "bytes": 64,
+                "flags": 0,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gWorldView",
+                "startOffset": 64,
+                "bytes": 64,
+                "flags": 0,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gWorldViewProj",
+                "startOffset": 128,
+                "bytes": 64,
+                "flags": 2,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gViewInverse",
+                "startOffset": 192,
+                "bytes": 64,
+                "flags": 0,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "grassglobals",
+            "slot": 4,
+            "bytes": 32,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "bVehColl0Enabled",
+                "startOffset": 0,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 1,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "bVehColl1Enabled",
+                "startOffset": 4,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 1,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "bVehColl2Enabled",
+                "startOffset": 8,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 1,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "bVehColl3Enabled",
+                "startOffset": 12,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 1,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "depthValueBias",
+                "startOffset": 16,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "grasslocals",
+            "slot": 10,
+            "bytes": 368,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "vecCameraPos",
+                "startOffset": 0,
+                "bytes": 12,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 3,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "vecPlayerPos",
+                "startOffset": 16,
+                "bytes": 12,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 3,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_dimensionLOD2",
+                "startOffset": 32,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecCollParams",
+                "startOffset": 48,
+                "bytes": 8,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 2,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl0B",
+                "startOffset": 64,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl0M",
+                "startOffset": 80,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl0R",
+                "startOffset": 96,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl1B",
+                "startOffset": 112,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl1M",
+                "startOffset": 128,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl1R",
+                "startOffset": 144,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl2B",
+                "startOffset": 160,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl2M",
+                "startOffset": 176,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl2R",
+                "startOffset": 192,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl3B",
+                "startOffset": 208,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl3M",
+                "startOffset": 224,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl3R",
+                "startOffset": 240,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "fadeAlphaDistUmTimer",
+                "startOffset": 256,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "fadeAlphaLOD1Dist",
+                "startOffset": 272,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "fadeAlphaLOD2Dist",
+                "startOffset": 288,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "fadeAlphaLOD2DistFar0",
+                "startOffset": 304,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "uMovementParams",
+                "startOffset": 320,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_fakedGrassNormal",
+                "startOffset": 336,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "AlphaScale",
+                "startOffset": 352,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "AlphaTest",
+                "startOffset": 356,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "ShadowFalloff",
+                "startOffset": 360,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gAlphaToCoverageScale",
+                "startOffset": 364,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "grassinstances",
+            "slot": 5,
+            "bytes": 20480,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "instanceData",
+                "startOffset": 0,
+                "bytes": 20480,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 1280
+                },
+                "defaultBits": null
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "semantic": "POSITION",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 0,
+            "mask": 15,
+            "readWriteMask": 7
+          },
+          {
+            "semantic": "NORMAL",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 1,
+            "mask": 7,
+            "readWriteMask": 7
+          },
+          {
+            "semantic": "COLOR",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 2,
+            "mask": 15,
+            "readWriteMask": 7
+          },
+          {
+            "semantic": "COLOR",
+            "index": 1,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 3,
+            "mask": 15,
+            "readWriteMask": 5
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 4,
+            "mask": 3,
+            "readWriteMask": 3
+          },
+          {
+            "semantic": "SV_InstanceID",
+            "index": 0,
+            "systemValue": 8,
+            "componentType": 1,
+            "register": 5,
+            "mask": 1,
+            "readWriteMask": 1
+          }
+        ],
+        "outputs": [
+          {
+            "semantic": "SV_Position",
+            "index": 0,
+            "systemValue": 1,
+            "componentType": 3,
+            "register": 0,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 1,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 1,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 2,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 2,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 3,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 3,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 4,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 5,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 5,
+            "mask": 15,
+            "readWriteMask": 0
+          }
+        ],
+        "shaderSemanticsQualified": false,
+        "gameResourceValuesKnown": false
+      },
+      "usedConstantAssociations": [
+        {
+          "buffer": "rage_matrices",
+          "slot": 1,
+          "name": "gWorldViewProj",
+          "offset": 128,
+          "bytes": 64,
+          "type": {
+            "classCode": 2,
+            "scalarCode": 3,
+            "rows": 4,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 128,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grassglobals",
+          "slot": 4,
+          "name": "bVehColl0Enabled",
+          "offset": 0,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 1,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 0,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grassglobals",
+          "slot": 4,
+          "name": "bVehColl1Enabled",
+          "offset": 4,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 1,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 4,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grassglobals",
+          "slot": 4,
+          "name": "bVehColl2Enabled",
+          "offset": 8,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 1,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 8,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grassglobals",
+          "slot": 4,
+          "name": "bVehColl3Enabled",
+          "offset": 12,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 1,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 12,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "vecCameraPos",
+          "offset": 0,
+          "bytes": 12,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 3,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 0,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "vecPlayerPos",
+          "offset": 16,
+          "bytes": 12,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 3,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 16,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "_vecVehColl0B",
+          "offset": 64,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 64,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "_vecVehColl0M",
+          "offset": 80,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 80,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "_vecVehColl0R",
+          "offset": 96,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 96,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "_vecVehColl1B",
+          "offset": 112,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 112,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "_vecVehColl1M",
+          "offset": 128,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 128,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "_vecVehColl1R",
+          "offset": 144,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 144,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "_vecVehColl2B",
+          "offset": 160,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 160,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "_vecVehColl2M",
+          "offset": 176,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 176,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "_vecVehColl2R",
+          "offset": 192,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 192,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "_vecVehColl3B",
+          "offset": 208,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 208,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "_vecVehColl3M",
+          "offset": 224,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 224,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "_vecVehColl3R",
+          "offset": 240,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 240,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "fadeAlphaDistUmTimer",
+          "offset": 256,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 256,
+          "effectOffsetHighByte": 1
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "gAlphaToCoverageScale",
+          "offset": 364,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 364,
+          "effectOffsetHighByte": 1
+        },
+        {
+          "buffer": "grassinstances",
+          "slot": 5,
+          "name": "instanceData",
+          "offset": 0,
+          "bytes": 20480,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 1280
+          },
+          "checkedPackedEffectOffset": 0,
+          "effectOffsetHighByte": 0
+        }
+      ],
+      "textureValuesBound": false,
+      "samplerStatesBound": false
+    },
+    {
+      "programSHA256": "0d0f2468c6b6239d22fcaa888eb41cdafe44e5a90eae43df478a8d4f18960ab9",
+      "name": "PS_DeferredTexturedStd",
+      "layout": {
+        "stage": "pixel",
+        "model": [
+          4,
+          0
+        ],
+        "creator": "Microsoft (R) HLSL Shader Compiler 9.29.952.3111",
+        "compileFlags": 4360,
+        "resources": [
+          {
+            "name": "TextureGrassSampler",
+            "type": 3,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 2,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "TextureGrassSampler",
+            "type": 2,
+            "returnType": 5,
+            "dimension": 4,
+            "samples": 4294967295,
+            "slot": 2,
+            "count": 1,
+            "flags": 13
+          },
+          {
+            "name": "lighting_globals",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 3,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "grasslocals",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 10,
+            "count": 1,
+            "flags": 1
+          }
+        ],
+        "buffers": [
+          {
+            "name": "lighting_globals",
+            "slot": 3,
+            "bytes": 960,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "gDirectionalLight",
+                "startOffset": 0,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gDirectionalColour",
+                "startOffset": 16,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gNumForwardLights",
+                "startOffset": 32,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 2,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightPositionAndInvDistSqr",
+                "startOffset": 48,
+                "bytes": 128,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightDirectionAndFalloffExponent",
+                "startOffset": 176,
+                "bytes": 128,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightColourAndCapsuleExtent",
+                "startOffset": 304,
+                "bytes": 128,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightConeScale",
+                "startOffset": 432,
+                "bytes": 116,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightConeOffset",
+                "startOffset": 560,
+                "bytes": 116,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightNaturalAmbient0",
+                "startOffset": 688,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightNaturalAmbient1",
+                "startOffset": 704,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightArtificialIntAmbient0",
+                "startOffset": 720,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightArtificialIntAmbient1",
+                "startOffset": 736,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightArtificialExtAmbient0",
+                "startOffset": 752,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightArtificialExtAmbient1",
+                "startOffset": 768,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gDirectionalAmbientColour",
+                "startOffset": 784,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogParams",
+                "startOffset": 800,
+                "bytes": 80,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 5
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogColor",
+                "startOffset": 880,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogColorE",
+                "startOffset": 896,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogColorN",
+                "startOffset": 912,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogColorMoon",
+                "startOffset": 928,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gReflectionTweaks",
+                "startOffset": 944,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "grasslocals",
+            "slot": 10,
+            "bytes": 368,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "vecCameraPos",
+                "startOffset": 0,
+                "bytes": 12,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 3,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "vecPlayerPos",
+                "startOffset": 16,
+                "bytes": 12,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 3,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_dimensionLOD2",
+                "startOffset": 32,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecCollParams",
+                "startOffset": 48,
+                "bytes": 8,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 2,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl0B",
+                "startOffset": 64,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl0M",
+                "startOffset": 80,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl0R",
+                "startOffset": 96,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl1B",
+                "startOffset": 112,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl1M",
+                "startOffset": 128,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl1R",
+                "startOffset": 144,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl2B",
+                "startOffset": 160,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl2M",
+                "startOffset": 176,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl2R",
+                "startOffset": 192,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl3B",
+                "startOffset": 208,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl3M",
+                "startOffset": 224,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl3R",
+                "startOffset": 240,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "fadeAlphaDistUmTimer",
+                "startOffset": 256,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "fadeAlphaLOD1Dist",
+                "startOffset": 272,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "fadeAlphaLOD2Dist",
+                "startOffset": 288,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "fadeAlphaLOD2DistFar0",
+                "startOffset": 304,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "uMovementParams",
+                "startOffset": 320,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_fakedGrassNormal",
+                "startOffset": 336,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "AlphaScale",
+                "startOffset": 352,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "AlphaTest",
+                "startOffset": 356,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "ShadowFalloff",
+                "startOffset": 360,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gAlphaToCoverageScale",
+                "startOffset": 364,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "semantic": "SV_Position",
+            "index": 0,
+            "systemValue": 1,
+            "componentType": 3,
+            "register": 0,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 1,
+            "mask": 15,
+            "readWriteMask": 15
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 1,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 2,
+            "mask": 15,
+            "readWriteMask": 15
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 2,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 3,
+            "mask": 15,
+            "readWriteMask": 8
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 3,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 4,
+            "mask": 15,
+            "readWriteMask": 15
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 5,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 5,
+            "mask": 15,
+            "readWriteMask": 1
+          }
+        ],
+        "outputs": [
+          {
+            "semantic": "SV_Target",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 0,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "SV_Target",
+            "index": 1,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 1,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "SV_Target",
+            "index": 2,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 2,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "SV_Target",
+            "index": 3,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 3,
+            "mask": 15,
+            "readWriteMask": 0
+          }
+        ],
+        "shaderSemanticsQualified": false,
+        "gameResourceValuesKnown": false
+      },
+      "usedConstantAssociations": [
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gLightArtificialIntAmbient0",
+          "offset": 720,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 720,
+          "effectOffsetHighByte": 2
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "ShadowFalloff",
+          "offset": 360,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 360,
+          "effectOffsetHighByte": 1
+        }
+      ],
+      "textureValuesBound": false,
+      "samplerStatesBound": false
+    },
+    {
+      "programSHA256": "2fe6b20251189bb89b0c92e152b502f5f3cecbcf1d4d728ec536812e14d573a4",
+      "name": "PS_DeferredTextured",
+      "layout": {
+        "stage": "pixel",
+        "model": [
+          4,
+          0
+        ],
+        "creator": "Microsoft (R) HLSL Shader Compiler 9.29.952.3111",
+        "compileFlags": 4360,
+        "resources": [
+          {
+            "name": "TextureGrassSampler",
+            "type": 3,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 2,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "TextureGrassSampler",
+            "type": 2,
+            "returnType": 5,
+            "dimension": 4,
+            "samples": 4294967295,
+            "slot": 2,
+            "count": 1,
+            "flags": 13
+          },
+          {
+            "name": "lighting_globals",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 3,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "grasslocals",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 10,
+            "count": 1,
+            "flags": 1
+          }
+        ],
+        "buffers": [
+          {
+            "name": "lighting_globals",
+            "slot": 3,
+            "bytes": 960,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "gDirectionalLight",
+                "startOffset": 0,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gDirectionalColour",
+                "startOffset": 16,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gNumForwardLights",
+                "startOffset": 32,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 2,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightPositionAndInvDistSqr",
+                "startOffset": 48,
+                "bytes": 128,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightDirectionAndFalloffExponent",
+                "startOffset": 176,
+                "bytes": 128,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightColourAndCapsuleExtent",
+                "startOffset": 304,
+                "bytes": 128,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightConeScale",
+                "startOffset": 432,
+                "bytes": 116,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightConeOffset",
+                "startOffset": 560,
+                "bytes": 116,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightNaturalAmbient0",
+                "startOffset": 688,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightNaturalAmbient1",
+                "startOffset": 704,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightArtificialIntAmbient0",
+                "startOffset": 720,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightArtificialIntAmbient1",
+                "startOffset": 736,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightArtificialExtAmbient0",
+                "startOffset": 752,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightArtificialExtAmbient1",
+                "startOffset": 768,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gDirectionalAmbientColour",
+                "startOffset": 784,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogParams",
+                "startOffset": 800,
+                "bytes": 80,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 5
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogColor",
+                "startOffset": 880,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogColorE",
+                "startOffset": 896,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogColorN",
+                "startOffset": 912,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogColorMoon",
+                "startOffset": 928,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gReflectionTweaks",
+                "startOffset": 944,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "grasslocals",
+            "slot": 10,
+            "bytes": 368,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "vecCameraPos",
+                "startOffset": 0,
+                "bytes": 12,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 3,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "vecPlayerPos",
+                "startOffset": 16,
+                "bytes": 12,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 3,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_dimensionLOD2",
+                "startOffset": 32,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecCollParams",
+                "startOffset": 48,
+                "bytes": 8,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 2,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl0B",
+                "startOffset": 64,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl0M",
+                "startOffset": 80,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl0R",
+                "startOffset": 96,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl1B",
+                "startOffset": 112,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl1M",
+                "startOffset": 128,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl1R",
+                "startOffset": 144,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl2B",
+                "startOffset": 160,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl2M",
+                "startOffset": 176,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl2R",
+                "startOffset": 192,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl3B",
+                "startOffset": 208,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl3M",
+                "startOffset": 224,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl3R",
+                "startOffset": 240,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "fadeAlphaDistUmTimer",
+                "startOffset": 256,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "fadeAlphaLOD1Dist",
+                "startOffset": 272,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "fadeAlphaLOD2Dist",
+                "startOffset": 288,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "fadeAlphaLOD2DistFar0",
+                "startOffset": 304,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "uMovementParams",
+                "startOffset": 320,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_fakedGrassNormal",
+                "startOffset": 336,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "AlphaScale",
+                "startOffset": 352,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "AlphaTest",
+                "startOffset": 356,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "ShadowFalloff",
+                "startOffset": 360,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gAlphaToCoverageScale",
+                "startOffset": 364,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "semantic": "SV_Position",
+            "index": 0,
+            "systemValue": 1,
+            "componentType": 3,
+            "register": 0,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 1,
+            "mask": 15,
+            "readWriteMask": 15
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 1,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 2,
+            "mask": 15,
+            "readWriteMask": 15
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 2,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 3,
+            "mask": 15,
+            "readWriteMask": 8
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 3,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 4,
+            "mask": 15,
+            "readWriteMask": 15
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 5,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 5,
+            "mask": 15,
+            "readWriteMask": 1
+          }
+        ],
+        "outputs": [
+          {
+            "semantic": "SV_Target",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 0,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "SV_Target",
+            "index": 1,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 1,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "SV_Target",
+            "index": 2,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 2,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "SV_Target",
+            "index": 3,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 3,
+            "mask": 15,
+            "readWriteMask": 0
+          }
+        ],
+        "shaderSemanticsQualified": false,
+        "gameResourceValuesKnown": false
+      },
+      "usedConstantAssociations": [
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gLightArtificialIntAmbient0",
+          "offset": 720,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 720,
+          "effectOffsetHighByte": 2
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "AlphaScale",
+          "offset": 352,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 352,
+          "effectOffsetHighByte": 1
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "AlphaTest",
+          "offset": 356,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 356,
+          "effectOffsetHighByte": 1
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "ShadowFalloff",
+          "offset": 360,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 360,
+          "effectOffsetHighByte": 1
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "gAlphaToCoverageScale",
+          "offset": 364,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 364,
+          "effectOffsetHighByte": 1
+        }
+      ],
+      "textureValuesBound": false,
+      "samplerStatesBound": false
+    },
+    {
+      "programSHA256": "62daefb0274c55031dbec8d653ab1023b680c0653279477f37aaf156153536c1",
+      "name": "VS_TransformLOD1_REC",
+      "layout": {
+        "stage": "vertex",
+        "model": [
+          4,
+          0
+        ],
+        "creator": "Microsoft (R) HLSL Shader Compiler 9.29.952.3111",
+        "compileFlags": 4360,
+        "resources": [
+          {
+            "name": "rage_matrices",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 1,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "grassinstances",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 5,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "grasslocals",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 10,
+            "count": 1,
+            "flags": 1
+          }
+        ],
+        "buffers": [
+          {
+            "name": "rage_matrices",
+            "slot": 1,
+            "bytes": 256,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "gWorld",
+                "startOffset": 0,
+                "bytes": 64,
+                "flags": 0,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gWorldView",
+                "startOffset": 64,
+                "bytes": 64,
+                "flags": 0,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gWorldViewProj",
+                "startOffset": 128,
+                "bytes": 64,
+                "flags": 2,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gViewInverse",
+                "startOffset": 192,
+                "bytes": 64,
+                "flags": 0,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "grasslocals",
+            "slot": 10,
+            "bytes": 368,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "vecCameraPos",
+                "startOffset": 0,
+                "bytes": 12,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 3,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "vecPlayerPos",
+                "startOffset": 16,
+                "bytes": 12,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 3,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_dimensionLOD2",
+                "startOffset": 32,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecCollParams",
+                "startOffset": 48,
+                "bytes": 8,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 2,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl0B",
+                "startOffset": 64,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl0M",
+                "startOffset": 80,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl0R",
+                "startOffset": 96,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl1B",
+                "startOffset": 112,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl1M",
+                "startOffset": 128,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl1R",
+                "startOffset": 144,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl2B",
+                "startOffset": 160,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl2M",
+                "startOffset": 176,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl2R",
+                "startOffset": 192,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl3B",
+                "startOffset": 208,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl3M",
+                "startOffset": 224,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl3R",
+                "startOffset": 240,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "fadeAlphaDistUmTimer",
+                "startOffset": 256,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "fadeAlphaLOD1Dist",
+                "startOffset": 272,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "fadeAlphaLOD2Dist",
+                "startOffset": 288,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "fadeAlphaLOD2DistFar0",
+                "startOffset": 304,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "uMovementParams",
+                "startOffset": 320,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_fakedGrassNormal",
+                "startOffset": 336,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "AlphaScale",
+                "startOffset": 352,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "AlphaTest",
+                "startOffset": 356,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "ShadowFalloff",
+                "startOffset": 360,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gAlphaToCoverageScale",
+                "startOffset": 364,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "grassinstances",
+            "slot": 5,
+            "bytes": 20480,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "instanceData",
+                "startOffset": 0,
+                "bytes": 20480,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 1280
+                },
+                "defaultBits": null
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "semantic": "POSITION",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 0,
+            "mask": 15,
+            "readWriteMask": 7
+          },
+          {
+            "semantic": "NORMAL",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 1,
+            "mask": 7,
+            "readWriteMask": 7
+          },
+          {
+            "semantic": "COLOR",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 2,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "COLOR",
+            "index": 1,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 3,
+            "mask": 15,
+            "readWriteMask": 1
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 4,
+            "mask": 3,
+            "readWriteMask": 3
+          },
+          {
+            "semantic": "SV_InstanceID",
+            "index": 0,
+            "systemValue": 8,
+            "componentType": 1,
+            "register": 5,
+            "mask": 1,
+            "readWriteMask": 1
+          }
+        ],
+        "outputs": [
+          {
+            "semantic": "SV_Position",
+            "index": 0,
+            "systemValue": 1,
+            "componentType": 3,
+            "register": 0,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 1,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 1,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 2,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 2,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 3,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 3,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 4,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 5,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 5,
+            "mask": 15,
+            "readWriteMask": 0
+          }
+        ],
+        "shaderSemanticsQualified": false,
+        "gameResourceValuesKnown": false
+      },
+      "usedConstantAssociations": [
+        {
+          "buffer": "rage_matrices",
+          "slot": 1,
+          "name": "gWorldViewProj",
+          "offset": 128,
+          "bytes": 64,
+          "type": {
+            "classCode": 2,
+            "scalarCode": 3,
+            "rows": 4,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 128,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "vecCameraPos",
+          "offset": 0,
+          "bytes": 12,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 3,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 0,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "fadeAlphaLOD1Dist",
+          "offset": 272,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 272,
+          "effectOffsetHighByte": 1
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "gAlphaToCoverageScale",
+          "offset": 364,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 364,
+          "effectOffsetHighByte": 1
+        },
+        {
+          "buffer": "grassinstances",
+          "slot": 5,
+          "name": "instanceData",
+          "offset": 0,
+          "bytes": 20480,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 1280
+          },
+          "checkedPackedEffectOffset": 0,
+          "effectOffsetHighByte": 0
+        }
+      ],
+      "textureValuesBound": false,
+      "samplerStatesBound": false
+    },
+    {
+      "programSHA256": "035aa5077e4d8f90a19af27207806b43fd8561ef7f59bae9fa9b29b4eb787f32",
+      "name": "VS_TransformLOD2_REC",
+      "layout": {
+        "stage": "vertex",
+        "model": [
+          4,
+          0
+        ],
+        "creator": "Microsoft (R) HLSL Shader Compiler 9.29.952.3111",
+        "compileFlags": 4360,
+        "resources": [
+          {
+            "name": "rage_matrices",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 1,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "grassinstances",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 5,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "grasslocals",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 10,
+            "count": 1,
+            "flags": 1
+          }
+        ],
+        "buffers": [
+          {
+            "name": "rage_matrices",
+            "slot": 1,
+            "bytes": 256,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "gWorld",
+                "startOffset": 0,
+                "bytes": 64,
+                "flags": 0,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gWorldView",
+                "startOffset": 64,
+                "bytes": 64,
+                "flags": 0,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gWorldViewProj",
+                "startOffset": 128,
+                "bytes": 64,
+                "flags": 2,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gViewInverse",
+                "startOffset": 192,
+                "bytes": 64,
+                "flags": 2,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "grasslocals",
+            "slot": 10,
+            "bytes": 368,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "vecCameraPos",
+                "startOffset": 0,
+                "bytes": 12,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 3,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "vecPlayerPos",
+                "startOffset": 16,
+                "bytes": 12,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 3,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_dimensionLOD2",
+                "startOffset": 32,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecCollParams",
+                "startOffset": 48,
+                "bytes": 8,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 2,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl0B",
+                "startOffset": 64,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl0M",
+                "startOffset": 80,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl0R",
+                "startOffset": 96,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl1B",
+                "startOffset": 112,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl1M",
+                "startOffset": 128,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl1R",
+                "startOffset": 144,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl2B",
+                "startOffset": 160,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl2M",
+                "startOffset": 176,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl2R",
+                "startOffset": 192,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl3B",
+                "startOffset": 208,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl3M",
+                "startOffset": 224,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl3R",
+                "startOffset": 240,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "fadeAlphaDistUmTimer",
+                "startOffset": 256,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "fadeAlphaLOD1Dist",
+                "startOffset": 272,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "fadeAlphaLOD2Dist",
+                "startOffset": 288,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "fadeAlphaLOD2DistFar0",
+                "startOffset": 304,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "uMovementParams",
+                "startOffset": 320,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_fakedGrassNormal",
+                "startOffset": 336,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "AlphaScale",
+                "startOffset": 352,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "AlphaTest",
+                "startOffset": 356,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "ShadowFalloff",
+                "startOffset": 360,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gAlphaToCoverageScale",
+                "startOffset": 364,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "grassinstances",
+            "slot": 5,
+            "bytes": 20480,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "instanceData",
+                "startOffset": 0,
+                "bytes": 20480,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 1280
+                },
+                "defaultBits": null
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "semantic": "TEXCOORD",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 0,
+            "mask": 3,
+            "readWriteMask": 3
+          },
+          {
+            "semantic": "SV_InstanceID",
+            "index": 0,
+            "systemValue": 8,
+            "componentType": 1,
+            "register": 1,
+            "mask": 1,
+            "readWriteMask": 1
+          }
+        ],
+        "outputs": [
+          {
+            "semantic": "SV_Position",
+            "index": 0,
+            "systemValue": 1,
+            "componentType": 3,
+            "register": 0,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 1,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 1,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 2,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 2,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 3,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 3,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 4,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 5,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 5,
+            "mask": 15,
+            "readWriteMask": 0
+          }
+        ],
+        "shaderSemanticsQualified": false,
+        "gameResourceValuesKnown": false
+      },
+      "usedConstantAssociations": [
+        {
+          "buffer": "rage_matrices",
+          "slot": 1,
+          "name": "gWorldViewProj",
+          "offset": 128,
+          "bytes": 64,
+          "type": {
+            "classCode": 2,
+            "scalarCode": 3,
+            "rows": 4,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 128,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "rage_matrices",
+          "slot": 1,
+          "name": "gViewInverse",
+          "offset": 192,
+          "bytes": 64,
+          "type": {
+            "classCode": 2,
+            "scalarCode": 3,
+            "rows": 4,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 192,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "vecCameraPos",
+          "offset": 0,
+          "bytes": 12,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 3,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 0,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "fadeAlphaLOD2Dist",
+          "offset": 288,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 288,
+          "effectOffsetHighByte": 1
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "fadeAlphaLOD2DistFar0",
+          "offset": 304,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 304,
+          "effectOffsetHighByte": 1
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "_fakedGrassNormal",
+          "offset": 336,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 336,
+          "effectOffsetHighByte": 1
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "gAlphaToCoverageScale",
+          "offset": 364,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 364,
+          "effectOffsetHighByte": 1
+        },
+        {
+          "buffer": "grassinstances",
+          "slot": 5,
+          "name": "instanceData",
+          "offset": 0,
+          "bytes": 20480,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 1280
+          },
+          "checkedPackedEffectOffset": 0,
+          "effectOffsetHighByte": 0
+        }
+      ],
+      "textureValuesBound": false,
+      "samplerStatesBound": false
+    },
+    {
+      "programSHA256": "1b6c9686352dccf905f78b60dfae23f58e4c59df22d5ac03dc45c0b46be76c8e",
+      "name": "VS_Transform_REC_Shadow",
+      "layout": {
+        "stage": "vertex",
+        "model": [
+          4,
+          0
+        ],
+        "creator": "Microsoft (R) HLSL Shader Compiler 9.29.952.3111",
+        "compileFlags": 4360,
+        "resources": [
+          {
+            "name": "rage_matrices",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 1,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "grassglobals",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 4,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "grassinstances",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 5,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "grasslocals",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 10,
+            "count": 1,
+            "flags": 1
+          }
+        ],
+        "buffers": [
+          {
+            "name": "rage_matrices",
+            "slot": 1,
+            "bytes": 256,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "gWorld",
+                "startOffset": 0,
+                "bytes": 64,
+                "flags": 0,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gWorldView",
+                "startOffset": 64,
+                "bytes": 64,
+                "flags": 0,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gWorldViewProj",
+                "startOffset": 128,
+                "bytes": 64,
+                "flags": 2,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gViewInverse",
+                "startOffset": 192,
+                "bytes": 64,
+                "flags": 0,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "grassglobals",
+            "slot": 4,
+            "bytes": 32,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "bVehColl0Enabled",
+                "startOffset": 0,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 1,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "bVehColl1Enabled",
+                "startOffset": 4,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 1,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "bVehColl2Enabled",
+                "startOffset": 8,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 1,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "bVehColl3Enabled",
+                "startOffset": 12,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 1,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "depthValueBias",
+                "startOffset": 16,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "grasslocals",
+            "slot": 10,
+            "bytes": 368,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "vecCameraPos",
+                "startOffset": 0,
+                "bytes": 12,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 3,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "vecPlayerPos",
+                "startOffset": 16,
+                "bytes": 12,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 3,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_dimensionLOD2",
+                "startOffset": 32,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecCollParams",
+                "startOffset": 48,
+                "bytes": 8,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 2,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl0B",
+                "startOffset": 64,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl0M",
+                "startOffset": 80,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl0R",
+                "startOffset": 96,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl1B",
+                "startOffset": 112,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl1M",
+                "startOffset": 128,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl1R",
+                "startOffset": 144,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl2B",
+                "startOffset": 160,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl2M",
+                "startOffset": 176,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl2R",
+                "startOffset": 192,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl3B",
+                "startOffset": 208,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl3M",
+                "startOffset": 224,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_vecVehColl3R",
+                "startOffset": 240,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "fadeAlphaDistUmTimer",
+                "startOffset": 256,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "fadeAlphaLOD1Dist",
+                "startOffset": 272,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "fadeAlphaLOD2Dist",
+                "startOffset": 288,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "fadeAlphaLOD2DistFar0",
+                "startOffset": 304,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "uMovementParams",
+                "startOffset": 320,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "_fakedGrassNormal",
+                "startOffset": 336,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "AlphaScale",
+                "startOffset": 352,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "AlphaTest",
+                "startOffset": 356,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "ShadowFalloff",
+                "startOffset": 360,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gAlphaToCoverageScale",
+                "startOffset": 364,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "grassinstances",
+            "slot": 5,
+            "bytes": 20480,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "instanceData",
+                "startOffset": 0,
+                "bytes": 20480,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 1280
+                },
+                "defaultBits": null
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "semantic": "POSITION",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 0,
+            "mask": 15,
+            "readWriteMask": 7
+          },
+          {
+            "semantic": "NORMAL",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 1,
+            "mask": 7,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "COLOR",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 2,
+            "mask": 15,
+            "readWriteMask": 7
+          },
+          {
+            "semantic": "COLOR",
+            "index": 1,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 3,
+            "mask": 15,
+            "readWriteMask": 4
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 4,
+            "mask": 3,
+            "readWriteMask": 3
+          },
+          {
+            "semantic": "SV_InstanceID",
+            "index": 0,
+            "systemValue": 8,
+            "componentType": 1,
+            "register": 5,
+            "mask": 1,
+            "readWriteMask": 1
+          }
+        ],
+        "outputs": [
+          {
+            "semantic": "SV_Position",
+            "index": 0,
+            "systemValue": 1,
+            "componentType": 3,
+            "register": 0,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 1,
+            "mask": 3,
+            "readWriteMask": 12
+          }
+        ],
+        "shaderSemanticsQualified": false,
+        "gameResourceValuesKnown": false
+      },
+      "usedConstantAssociations": [
+        {
+          "buffer": "rage_matrices",
+          "slot": 1,
+          "name": "gWorldViewProj",
+          "offset": 128,
+          "bytes": 64,
+          "type": {
+            "classCode": 2,
+            "scalarCode": 3,
+            "rows": 4,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 128,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grassglobals",
+          "slot": 4,
+          "name": "bVehColl0Enabled",
+          "offset": 0,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 1,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 0,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grassglobals",
+          "slot": 4,
+          "name": "bVehColl1Enabled",
+          "offset": 4,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 1,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 4,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grassglobals",
+          "slot": 4,
+          "name": "bVehColl2Enabled",
+          "offset": 8,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 1,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 8,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grassglobals",
+          "slot": 4,
+          "name": "bVehColl3Enabled",
+          "offset": 12,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 1,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 12,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grassglobals",
+          "slot": 4,
+          "name": "depthValueBias",
+          "offset": 16,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 16,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "vecCameraPos",
+          "offset": 0,
+          "bytes": 12,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 3,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 0,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "_vecVehColl0B",
+          "offset": 64,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 64,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "_vecVehColl0M",
+          "offset": 80,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 80,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "_vecVehColl0R",
+          "offset": 96,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 96,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "_vecVehColl1B",
+          "offset": 112,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 112,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "_vecVehColl1M",
+          "offset": 128,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 128,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "_vecVehColl1R",
+          "offset": 144,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 144,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "_vecVehColl2B",
+          "offset": 160,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 160,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "_vecVehColl2M",
+          "offset": 176,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 176,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "_vecVehColl2R",
+          "offset": 192,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 192,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "_vecVehColl3B",
+          "offset": 208,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 208,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "_vecVehColl3M",
+          "offset": 224,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 224,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "_vecVehColl3R",
+          "offset": 240,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 240,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "grasslocals",
+          "slot": 10,
+          "name": "fadeAlphaDistUmTimer",
+          "offset": 256,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 256,
+          "effectOffsetHighByte": 1
+        },
+        {
+          "buffer": "grassinstances",
+          "slot": 5,
+          "name": "instanceData",
+          "offset": 0,
+          "bytes": 20480,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 1280
+          },
+          "checkedPackedEffectOffset": 0,
+          "effectOffsetHighByte": 0
+        }
+      ],
+      "textureValuesBound": false,
+      "samplerStatesBound": false
+    }
+  ],
+  "completePipelineQualified": false,
+  "shaderExecuted": false,
+  "gameFrameProduced": false,
+  "phoneUsed": false,
+  "allTruncatedFixtureLengthsRejected": 354,
+  "failure": "AssertionError: ",
+  "finishedUTC": "2026-11-10T14:51:12.154902+00:00"
+}

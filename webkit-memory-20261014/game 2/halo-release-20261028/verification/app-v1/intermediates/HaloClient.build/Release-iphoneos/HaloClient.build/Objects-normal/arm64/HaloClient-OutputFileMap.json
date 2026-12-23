@@ -1,0 +1,50 @@
+{
+  "" : {
+    "const-values" : "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/intermediates/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloClient-master.swiftconstvalues",
+    "dependencies" : "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/intermediates/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloClient-master.d",
+    "diagnostics" : "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/intermediates/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloClient-master.dia",
+    "emit-module-dependencies" : "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/intermediates/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloClient-master-emit-module.d",
+    "emit-module-diagnostics" : "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/intermediates/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloClient-master-emit-module.dia",
+    "swift-dependencies" : "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/intermediates/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloClient-master.swiftdeps"
+  },
+  "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/ios/AppDelegate.swift" : {
+    "index-unit-output-path" : "/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/AppDelegate.o",
+    "llvm-bc" : "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/intermediates/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/AppDelegate.bc",
+    "object" : "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/intermediates/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/AppDelegate.o"
+  },
+  "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/ios/HaloConnection.swift" : {
+    "index-unit-output-path" : "/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloConnection.o",
+    "llvm-bc" : "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/intermediates/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloConnection.bc",
+    "object" : "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/intermediates/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloConnection.o"
+  },
+  "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/ios/HaloDisplay120.swift" : {
+    "index-unit-output-path" : "/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloDisplay120.o",
+    "llvm-bc" : "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/intermediates/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloDisplay120.bc",
+    "object" : "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/intermediates/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloDisplay120.o"
+  },
+  "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/ios/HaloFrameMailbox.swift" : {
+    "index-unit-output-path" : "/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloFrameMailbox.o",
+    "llvm-bc" : "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/intermediates/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloFrameMailbox.bc",
+    "object" : "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/intermediates/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloFrameMailbox.o"
+  },
+  "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/ios/HaloProtocol.swift" : {
+    "index-unit-output-path" : "/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloProtocol.o",
+    "llvm-bc" : "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/intermediates/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloProtocol.bc",
+    "object" : "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/intermediates/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloProtocol.o"
+  },
+  "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/ios/HaloReassembler.swift" : {
+    "index-unit-output-path" : "/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloReassembler.o",
+    "llvm-bc" : "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/intermediates/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloReassembler.bc",
+    "object" : "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/intermediates/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloReassembler.o"
+  },
+  "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/ios/HaloVideoDecoder.swift" : {
+    "index-unit-output-path" : "/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloVideoDecoder.o",
+    "llvm-bc" : "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/intermediates/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloVideoDecoder.bc",
+    "object" : "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/intermediates/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloVideoDecoder.o"
+  },
+  "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/ios/HaloViewController.swift" : {
+    "index-unit-output-path" : "/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloViewController.o",
+    "llvm-bc" : "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/intermediates/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloViewController.bc",
+    "object" : "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/intermediates/HaloClient.build/Release-iphoneos/HaloClient.build/Objects-normal/arm64/HaloViewController.o"
+  }
+}

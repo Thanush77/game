@@ -1,0 +1,16 @@
+{
+  "frames" : 6,
+  "health" : 100,
+  "label" : "initial-session",
+  "map" : "lq_e0m1",
+  "nativeStatements" : 16074,
+  "nonzeroAudioSamples" : 0,
+  "origin" : [
+    512,
+    2048,
+    304.66668701171875
+  ],
+  "programLoads" : 1,
+  "serverTime" : 1.3333333350718024,
+  "steps" : 5
+}

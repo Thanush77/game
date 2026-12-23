@@ -1,0 +1,29 @@
+{
+  "status": "ARCHIVE_PREPARATION_DEPENDENCY_CURRENT_SOURCES_VERIFIED_NOT_GTA_GAMEPLAY",
+  "pdfSHA256": "0598dd66f781f1b92eedcb5be2dc94d857c2420173752d5bd69559d53658946e",
+  "receipts": {
+    "rpf-upload-v1": {
+      "sha256": "446f178096e864f6180ea015eca64b71a242abe4760bcb761712ba4cf91036e4",
+      "status": "PASS_LOCAL_NATIVE_UPLOAD_ASAN"
+    },
+    "rpf-archive-v4": {
+      "sha256": "174f5fccbd5747ea3dacef11ac27f2fc366947a07ac1a393c6c0ec4428977b8f",
+      "status": "RPF7_ARCHIVE_INTAKE_AND_SUPPORTED_BINARY_INPUTS_VERIFIED_NOT_GAMEPLAY"
+    },
+    "rpf-png-regression-v2": {
+      "sha256": "5f33a1ad92eac44fa1f3c961509fb30e640a763db09f80610fe1d6fddc4402f5",
+      "status": "ACTUAL_UPLOAD_WORK_TO_MAC_ASTC_PREPARATION_AND_REUSE_VERIFIED_NOT_GAMEPLAY"
+    },
+    "rpf-material-v1": {
+      "sha256": "977ba593654a090e77659fa5b1da7a774117ca1f4ef4be42f5d701ac3741b60e",
+      "status": "OWNED_ORIGINAL_RPF_READ_MATERIAL_FINGERPRINT_INVENTORY_NOT_DECRYPTION"
+    }
+  },
+  "actualGTAAssetPayloadDecoded": false,
+  "actualGTAFrame": false,
+  "phoneUsed": false,
+  "completeGTABake": false,
+  "fps120Qualified": false,
+  "phone10PercentQualified": false,
+  "fiveHourHeatQualified": false
+}

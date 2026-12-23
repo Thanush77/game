@@ -1,0 +1,38 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "--timeout",
+      "15",
+      "--json-output",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-telegram-20261109/live-v1/observe-38.json",
+      "device",
+      "copy",
+      "from",
+      "--device",
+      "IPHONE-ID-REMOVED",
+      "--domain-type",
+      "appDataContainer",
+      "--domain-identifier",
+      "local.PCGameRuntime",
+      "--source",
+      "Documents/HallowPreparedChecks/tg-90b75b4831334f289aaa35c033f67445/status.json",
+      "--destination",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-telegram-20261109/live-v1/observed-38.json"
+    ],
+    "commandType" : "devicectl.device.copy.from",
+    "environment" : {
+      "TERM" : "dumb"
+    },
+    "jsonVersion" : 2,
+    "outcome" : "success",
+    "version" : "397.24"
+  },
+  "result" : {
+    "destination" : "file:///Users/syedkhaja/game/Reports/local/jsnow-phase0-telegram-20261109/live-v1/observed-38.json",
+    "deviceIdentifier" : "BAF81B3E-0311-477E-A0E2-057C31D013BA",
+    "domain" : "appDataContainer",
+    "domainIdentifier" : "local.PCGameRuntime",
+    "source" : "Documents/HallowPreparedChecks/tg-90b75b4831334f289aaa35c033f67445/status.json"
+  }
+}

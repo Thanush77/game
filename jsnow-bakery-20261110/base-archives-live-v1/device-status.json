@@ -1,0 +1,75 @@
+{
+  "aaaGameplayQualified": false,
+  "allSendsToSavedMessages": true,
+  "applicationState": 0,
+  "assetFiles": [
+    {
+      "bytes": 27703808,
+      "path": "common.rpf",
+      "sha256": "211bc36d03c0039c67e63b81d523b55345678cc09d48e24f8545311b10d89453"
+    },
+    {
+      "bytes": 44112896,
+      "path": "x64a.rpf",
+      "sha256": "1738c8481fb46c31439ca112e937953de69bbd135c1a50baea04b1d1a5f3dd31"
+    }
+  ],
+  "buildID": "20261110085823",
+  "canPlay": false,
+  "catalogSHA256": "7165fef389cd1fc4b0063a1c7b47974ebecd4d095a66d64e95bc614f5fd21f5c",
+  "declaredGameBytes": 48861697255,
+  "declaredGameFiles": 199,
+  "declaredGameParts": 202,
+  "externalGameHost": false,
+  "fiveHourHeatQualified": false,
+  "fps120Qualified": false,
+  "game": "GTA5",
+  "gameExecuted": false,
+  "injectedTelegramReplies": false,
+  "liveTelegram": true,
+  "manifestSHA256": "80b294bdb7078eeb9f708847d5bd4186a643abf42f80d598fa689340f0edb241",
+  "manualControlsConfirmed": false,
+  "message": "Your GTA V assets are ready for JSNOW preparation.",
+  "metadataPartsResolved": 202,
+  "phase0Complete": false,
+  "preexistingContentChecksums": false,
+  "recoveredAssetBytes": 71816704,
+  "recoveredFileBytes": 44112896,
+  "recoveringFile": "x64a.rpf",
+  "requests": {
+    "createPrivateChat": 1,
+    "downloadFile": 8,
+    "getFileDownloadedPrefixSize": 1,
+    "getMe": 28,
+    "getMessages": 13,
+    "searchChatMessages": 2
+  },
+  "restorePass": false,
+  "runID": "gta-99da73b201a14c86a3202bd62c9219cd",
+  "schema": "jsnow.gta-asset-input-device/1",
+  "selectedOriginalPaths": [
+    "common.rpf",
+    "x64a.rpf"
+  ],
+  "sourceInventorySHA256": "c38ad66401da5c6a6dd42f0cf476f7deb10dea9885b2e079183e55ecd3c2c0da",
+  "stage": "complete",
+  "status": "ACTUAL_TELEGRAM_GTA_ASSET_INPUT_RECOVERED_NOT_GAMEPLAY",
+  "tenPercentQualified": false,
+  "titleTransfers": [
+    {
+      "bytes": 27703808,
+      "completed": true,
+      "localFileExistedBefore": false,
+      "path": "common.rpf#0",
+      "returnedFileExists": true
+    },
+    {
+      "bytes": 44112896,
+      "completed": true,
+      "localFileExistedBefore": false,
+      "path": "x64a.rpf#0",
+      "returnedFileExists": true
+    }
+  ],
+  "updatedUTC": "2026-11-10T09:15:38Z"
+}

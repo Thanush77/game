@@ -1,0 +1,18 @@
+{
+  "canPlay": false,
+  "outputs": [
+    {
+      "bytes": 638,
+      "path": "index.json",
+      "sha256": "43fff9bfba30237ff50142ca19a4481f6a927e8c1f0d51f491a89ae973421447"
+    }
+  ],
+  "owner": 42,
+  "readerSHA256": "7a910fc33d10058ef77e7ba76977b2c9e4b6ce6d94bff44827c81cb776ca717c",
+  "recipe": "rpf7-index-binary-resource-inputs-v2",
+  "sourceSHA256": "1fcd7fc07cb10f9ddf3da0ca35b5cee10f8e1605557a5dd5e5f7cc352d347ac6",
+  "taskCacheKey": "50917cbc03bef0cec094ebfe662e1abab54fc9cf556ee0f645e786eebbe5c975",
+  "textureReaderSHA256": "51d1c59cd59189e174808318e21d878189f7c463242919cd6a5a5f86545e3271",
+  "version": 1,
+  "wholeGamePrepared": false
+}

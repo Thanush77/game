@@ -1,0 +1,38 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "--timeout",
+      "120",
+      "--json-output",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-telegram-20261109/live-v1/stage.json",
+      "device",
+      "copy",
+      "to",
+      "--device",
+      "IPHONE-ID-REMOVED",
+      "--domain-type",
+      "appDataContainer",
+      "--domain-identifier",
+      "local.PCGameRuntime",
+      "--source",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-telegram-20261109/package-v2/LibreQuake",
+      "--destination",
+      "Documents/HallowPreparedIntake/LibreQuake"
+    ],
+    "commandType" : "devicectl.device.copy.to",
+    "environment" : {
+      "TERM" : "dumb"
+    },
+    "jsonVersion" : 2,
+    "outcome" : "success",
+    "version" : "397.24"
+  },
+  "result" : {
+    "destination" : "file:///private/var/mobile/Containers/Data/Application/16B123CD-9221-40C1-833E-56B3F4996DD2/Documents/HallowPreparedIntake/LibreQuake",
+    "deviceIdentifier" : "BAF81B3E-0311-477E-A0E2-057C31D013BA",
+    "domain" : "appDataContainer",
+    "domainIdentifier" : "local.PCGameRuntime",
+    "source" : "file:///Users/syedkhaja/game/Reports/local/jsnow-phase0-telegram-20261109/package-v2/LibreQuake/"
+  }
+}

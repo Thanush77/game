@@ -1,0 +1,64 @@
+[
+ {
+  "scope": "Same-host synthetic cached-scene codec/datagram fixture; not game, remote latency, or display throughput",
+  "gameplayQualified": false,
+  "distinct_source_variants": 90,
+  "observed_decode_fps": 59.968,
+  "decode_window_seconds": 9.888611461997032,
+  "config": {
+   "resolution": "1280x720",
+   "fps": 60,
+   "codec": "libx264",
+   "bitrate_target_mbps": 12.0,
+   "simulated_loss_pct": 1.0,
+   "simulated_reorder_pct": 0.0,
+   "frames_sent": 600
+  },
+  "frames_decoded": 594,
+  "delivery_pct": 99.0,
+  "engine_latency_ms": {
+   "p50": 12.43,
+   "p95": 15.02,
+   "p99": 18.58,
+   "max": 106.63
+  },
+  "encode_ms": {
+   "p50": 9.46,
+   "p95": 11.99
+  },
+  "decode_ms": {
+   "p50": 2.43,
+   "p95": 3.39
+  },
+  "input_rtt_ms": {
+   "p50": 4.85,
+   "p95": 12.27,
+   "samples": 2173
+  },
+  "frame_interval_ms": {
+   "target": 16.67,
+   "p50": 16.66,
+   "p95": 18.87,
+   "jitter_sd": 2.71
+  },
+  "measured_bitrate_mbps": 11.92,
+  "mean_frame_kb": 24.6,
+  "reassembly": {
+   "frames_ok": 594,
+   "frames_lost": 6,
+   "fragments_late": 0,
+   "fragments_repaired": 115,
+   "parity_unused": 1709,
+   "packets_invalid": 0,
+   "buffered_frames": 0,
+   "buffered_bytes": 0
+  },
+  "decode_errors": 0,
+  "intra_refresh_requests": 6,
+  "link": {
+   "sent": 17118,
+   "dropped_by_sim": 154,
+   "send_blocked": 0
+  }
+ }
+]

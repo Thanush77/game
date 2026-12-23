@@ -1,0 +1,67 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "--quiet",
+      "--timeout",
+      "25",
+      "--json-output",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-archives-live-v1/launch.json",
+      "device",
+      "process",
+      "launch",
+      "--device",
+      "IPHONE-ID-REMOVED",
+      "--terminate-existing",
+      "local.PCGameRuntime",
+      "--",
+      "--jsnow-gta-asset-input",
+      "--run-id",
+      "gta-99da73b201a14c86a3202bd62c9219cd"
+    ],
+    "commandType" : "devicectl.device.process.launch",
+    "environment" : {
+      "TERM" : "dumb"
+    },
+    "jsonVersion" : 2,
+    "outcome" : "success",
+    "version" : "397.24"
+  },
+  "result" : {
+    "deviceIdentifier" : "BAF81B3E-0311-477E-A0E2-057C31D013BA",
+    "launchOptions" : {
+      "activatedWhenStarted" : true,
+      "arguments" : [
+        "--",
+        "--jsnow-gta-asset-input",
+        "--run-id",
+        "gta-99da73b201a14c86a3202bd62c9219cd"
+      ],
+      "environmentVariables" : {
+        "TERM" : "dumb"
+      },
+      "platformSpecificOptions" : {
+
+      },
+      "startStopped" : false,
+      "terminateExistingInstances" : true,
+      "user" : {
+        "active" : true
+      }
+    },
+    "process" : {
+      "auditToken" : [
+        4294967295,
+        501,
+        501,
+        501,
+        501,
+        32580,
+        0,
+        83280
+      ],
+      "executable" : "file:///private/var/containers/Bundle/Application/A503A6B7-4A01-4E4B-9C50-D4D665C9B708/HALLOW.app/PCGameRuntime",
+      "processIdentifier" : 32580
+    }
+  }
+}

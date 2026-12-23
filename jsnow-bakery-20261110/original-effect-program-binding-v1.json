@@ -1,0 +1,226 @@
+{
+  "status": "ACTUAL_GTA_METAL_CANDIDATES_BOUND_TO_ORIGINAL_EFFECT_PASSES_NOT_RENDERED",
+  "originalEffects": 4,
+  "originalPrograms": 144,
+  "originalTechniques": 180,
+  "originalPasses": 199,
+  "compiledProgramCount": 2,
+  "compiledSlotBindings": 4,
+  "actualTechniqueBindings": [
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "technique": "deferred_drawtessellated_sm50",
+      "passIndex": 0,
+      "stage": "vertex",
+      "slot": 10,
+      "name": "VS_northVertexInputBump_PNTri",
+      "offset": 50866,
+      "bytes": 920,
+      "sha256": "ca8d0974d5d40e3bddbb989ba187f5a3edb303f72dfbb059ee1c8abb4400efc4",
+      "metalLibrarySHA256": "c381e6192ab787955edd236b2b20aed15cf64370a38ffb12894725eed793db9d"
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "technique": "deferredalphaclip_drawtessellated_sm50",
+      "passIndex": 0,
+      "stage": "vertex",
+      "slot": 10,
+      "name": "VS_northVertexInputBump_PNTri",
+      "offset": 50866,
+      "bytes": 920,
+      "sha256": "ca8d0974d5d40e3bddbb989ba187f5a3edb303f72dfbb059ee1c8abb4400efc4",
+      "metalLibrarySHA256": "c381e6192ab787955edd236b2b20aed15cf64370a38ffb12894725eed793db9d"
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "technique": "deferredsubsamplewritealpha_drawtessellated_sm50",
+      "passIndex": 0,
+      "stage": "vertex",
+      "slot": 10,
+      "name": "VS_northVertexInputBump_PNTri",
+      "offset": 50866,
+      "bytes": 920,
+      "sha256": "ca8d0974d5d40e3bddbb989ba187f5a3edb303f72dfbb059ee1c8abb4400efc4",
+      "metalLibrarySHA256": "c381e6192ab787955edd236b2b20aed15cf64370a38ffb12894725eed793db9d"
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "technique": "deferredsubsamplealpha_drawtessellated_sm50",
+      "passIndex": 0,
+      "stage": "vertex",
+      "slot": 10,
+      "name": "VS_northVertexInputBump_PNTri",
+      "offset": 50866,
+      "bytes": 920,
+      "sha256": "ca8d0974d5d40e3bddbb989ba187f5a3edb303f72dfbb059ee1c8abb4400efc4",
+      "metalLibrarySHA256": "c381e6192ab787955edd236b2b20aed15cf64370a38ffb12894725eed793db9d"
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "technique": "wdcascade_drawtessellated_sm50",
+      "passIndex": 0,
+      "stage": "vertex",
+      "slot": 19,
+      "name": "VS_CascadeShadows_draw_PNTri",
+      "offset": 78167,
+      "bytes": 660,
+      "sha256": "aa4419302e2c132156e5be363934e794c6f1f9ea0ade5ec9320e9a1b12304900",
+      "metalLibrarySHA256": "e3419ddd2cab03725bea3dc8fd4eabeaf3a9fd0eee35ff0d3b4e54b7f409b00d"
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "technique": "shadtexture_wdcascade_drawtessellated_sm50",
+      "passIndex": 0,
+      "stage": "vertex",
+      "slot": 19,
+      "name": "VS_CascadeShadows_draw_PNTri",
+      "offset": 78167,
+      "bytes": 660,
+      "sha256": "aa4419302e2c132156e5be363934e794c6f1f9ea0ade5ec9320e9a1b12304900",
+      "metalLibrarySHA256": "e3419ddd2cab03725bea3dc8fd4eabeaf3a9fd0eee35ff0d3b4e54b7f409b00d"
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "technique": "deferred_drawtessellated_sm50",
+      "passIndex": 0,
+      "stage": "vertex",
+      "slot": 10,
+      "name": "VS_northVertexInputBump_PNTri",
+      "offset": 53642,
+      "bytes": 920,
+      "sha256": "ca8d0974d5d40e3bddbb989ba187f5a3edb303f72dfbb059ee1c8abb4400efc4",
+      "metalLibrarySHA256": "c381e6192ab787955edd236b2b20aed15cf64370a38ffb12894725eed793db9d"
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "technique": "deferredalphaclip_drawtessellated_sm50",
+      "passIndex": 0,
+      "stage": "vertex",
+      "slot": 10,
+      "name": "VS_northVertexInputBump_PNTri",
+      "offset": 53642,
+      "bytes": 920,
+      "sha256": "ca8d0974d5d40e3bddbb989ba187f5a3edb303f72dfbb059ee1c8abb4400efc4",
+      "metalLibrarySHA256": "c381e6192ab787955edd236b2b20aed15cf64370a38ffb12894725eed793db9d"
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "technique": "deferredsubsamplewritealpha_drawtessellated_sm50",
+      "passIndex": 0,
+      "stage": "vertex",
+      "slot": 10,
+      "name": "VS_northVertexInputBump_PNTri",
+      "offset": 53642,
+      "bytes": 920,
+      "sha256": "ca8d0974d5d40e3bddbb989ba187f5a3edb303f72dfbb059ee1c8abb4400efc4",
+      "metalLibrarySHA256": "c381e6192ab787955edd236b2b20aed15cf64370a38ffb12894725eed793db9d"
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "technique": "deferredsubsamplealpha_drawtessellated_sm50",
+      "passIndex": 0,
+      "stage": "vertex",
+      "slot": 10,
+      "name": "VS_northVertexInputBump_PNTri",
+      "offset": 53642,
+      "bytes": 920,
+      "sha256": "ca8d0974d5d40e3bddbb989ba187f5a3edb303f72dfbb059ee1c8abb4400efc4",
+      "metalLibrarySHA256": "c381e6192ab787955edd236b2b20aed15cf64370a38ffb12894725eed793db9d"
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "technique": "wdcascade_drawtessellated_sm50",
+      "passIndex": 0,
+      "stage": "vertex",
+      "slot": 17,
+      "name": "VS_CascadeShadows_draw_PNTri",
+      "offset": 75465,
+      "bytes": 660,
+      "sha256": "aa4419302e2c132156e5be363934e794c6f1f9ea0ade5ec9320e9a1b12304900",
+      "metalLibrarySHA256": "e3419ddd2cab03725bea3dc8fd4eabeaf3a9fd0eee35ff0d3b4e54b7f409b00d"
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "technique": "shadtexture_wdcascade_drawtessellated_sm50",
+      "passIndex": 0,
+      "stage": "vertex",
+      "slot": 17,
+      "name": "VS_CascadeShadows_draw_PNTri",
+      "offset": 75465,
+      "bytes": 660,
+      "sha256": "aa4419302e2c132156e5be363934e794c6f1f9ea0ade5ec9320e9a1b12304900",
+      "metalLibrarySHA256": "e3419ddd2cab03725bea3dc8fd4eabeaf3a9fd0eee35ff0d3b4e54b7f409b00d"
+    }
+  ],
+  "passesWithAllNonzeroStagesCompiled": [],
+  "namedDrawPasses": [
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "passIndex": 0,
+      "originalPrograms": [
+        {
+          "stage": "vertex",
+          "slot": 1,
+          "name": "VS_Transform",
+          "offset": 1145,
+          "bytes": 4740,
+          "sha256": "6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18",
+          "metalCandidateAvailable": false
+        },
+        {
+          "stage": "pixel",
+          "slot": 1,
+          "name": "PS_Textured_Eight",
+          "offset": 97104,
+          "bytes": 20796,
+          "sha256": "aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73",
+          "metalCandidateAvailable": false
+        }
+      ]
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "passIndex": 0,
+      "originalPrograms": [
+        {
+          "stage": "vertex",
+          "slot": 1,
+          "name": "VS_Transform",
+          "offset": 1145,
+          "bytes": 5128,
+          "sha256": "4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92",
+          "metalCandidateAvailable": false
+        },
+        {
+          "stage": "pixel",
+          "slot": 1,
+          "name": "PS_Textured_Eight",
+          "offset": 94579,
+          "bytes": 28204,
+          "sha256": "b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3",
+          "metalCandidateAvailable": false
+        }
+      ]
+    }
+  ],
+  "completePipelineOrDrawQualified": false,
+  "resourceLayoutsValidated": false,
+  "renderStatesValidated": false,
+  "firstSceneProduced": false,
+  "gameExecuted": false,
+  "phoneUsed": false,
+  "gameplayQualified": false,
+  "effectsReceiptSHA256": "e7ccf7acd3e64b83f4e44d8d592168e5fefd2aa3891c8c7581087265c24beae4",
+  "candidatesReceiptSHA256": "5a13eff3961505949ccdd6226c1567459ab906edb8dcdf72d97ff3521b658e8d",
+  "sourceSHA256": {
+    "Scripts/inspect_jsnow_effect_program_links.py": "6840773c752005e8dc8a380a9ba9b00b187d58f4991cdb18531961f3f2da349b"
+  },
+  "changedAssociationsRejected": [
+    "wrongProgramHash",
+    "wrongProgramSlot",
+    "wrongOffset",
+    "changedParentEffect",
+    "candidateCompileFailed"
+  ],
+  "rawEvidenceModified": false
+}

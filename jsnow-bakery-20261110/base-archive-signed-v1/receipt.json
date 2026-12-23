@@ -1,0 +1,26 @@
+{
+  "status": "SIGNED_UNIFIED_NATIVE_TITLE_HALLOW_READY_NOT_INSTALLED",
+  "startedUTC": "2026-11-10T09:11:52.863967+00:00",
+  "buildReceiptSHA256": "1deb08eac5480bfaba830e9d5013c3945378ba6174e12ca78ecc4c030c9f55fe",
+  "referenceConfigurationSHA256": "79f1db636f9beb96595f6695cf395f488f9114145f53251d0adf7473a4305850",
+  "sourceSHA256": {
+    "Scripts/sign_hallow_prepared.py": "c90e175c4a7e7f69e41ce0bac7a3c5becf221d08a0d39382f4a81380b8fe2acf",
+    "Scripts/renew_hallow_development_profile.py": "8a7c5fb484578fafe744f833760f24bb6daca6657e8f2ccf8330d116a78fb5f8"
+  },
+  "bundleIdentifier": "local.PCGameRuntime",
+  "buildID": "20261110085823",
+  "installed": false,
+  "phoneUsed": false,
+  "liveTelegram": false,
+  "phase0Complete": false,
+  "aaaGameplayQualified": false,
+  "accountPrefixRestoredFromSignedReference": true,
+  "app": "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-archive-signed-v1/HALLOW.app",
+  "signedExecutableSHA256": "01ebbd386b65c677468da5320e23fab6f37e4ef13e8fd34bb384a86c919bbd30",
+  "profileExpirationUTC": "2026-11-16T08:51:20",
+  "preservedNativeSections": 35,
+  "originalAccountRightsPreserved": true,
+  "appBytes": 48936478,
+  "gamePAKsBundled": false,
+  "finishedUTC": "2026-11-10T09:11:55.283407+00:00"
+}

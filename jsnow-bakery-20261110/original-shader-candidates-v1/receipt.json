@@ -1,0 +1,174 @@
+{
+  "status": "ACTUAL_ORIGINAL_GTA_IOS_SHADER_CANDIDATES_COMPILED_NOT_GAMEPLAY",
+  "startedUTC": "2026-11-10T10:13:56.724358+00:00",
+  "sourceSHA256": {
+    "Scripts/prepare_jsnow_original_shader_candidates.py": "31c2aeb9dfd4c2981416ee7bf2f419b65ba4941a8228167132ccfd6936921675",
+    "jsnow/Bakery/ShaderBake.cpp": "045e8b70b9a3018d36a4369551a2823ca22e4f0509d9fd89d3af2e56afb652ea",
+    "jsnow/Bakery/rage_fxc.py": "7ebe1afe4044fdb2b510dd339e34f87833226168567166c4ba3fd72f1729684a",
+    "jsnow/Bakery/rpf_archive.py": "7a910fc33d10058ef77e7ba76977b2c9e4b6ce6d94bff44827c81cb776ca717c",
+    "jsnow/Bakery/rpf_ng.py": "e7598b3dea0bd3352e5bb252b17402e732c4aa9977b6fb5d16bb6bc6de3ebc8c",
+    "jsnow/Bakery/shader_baker.py": "9b38ba36e06192c72c83d2e7c74c19af060862e8ae3018707d366c2370cbd489",
+    "Scripts/prepare_jsnow_gta_base_assets.py": "86da2b6276de4d1901b92c17ac2a0693628b07497a833b5e39754910c8f0eaed"
+  },
+  "intakeReceiptSHA256": "8aec14987d782be88b123b272ad5f39950c935c4a715d1440d70aa02d149f2f2",
+  "prefixReceiptSHA256": "94ef53841f15269df9d386e7e7458c5c068278d748bb66cb25e415849ca6e363",
+  "featureAnalysisSHA256": "fd29edaedf8f1b2b9b41d1438d8d100e7fe0bad5552f40abee239d704e29085b",
+  "compilerReceiptSHA256": "368bcfb918502ab0dda084b34e6d1878a4dad4ede295cc6aa2716ba5d24d14ad",
+  "compilerSHA256": "6498b00360f93b780c227b83b5fbd39705f2005776cb0ae05418e61b680a171c",
+  "externalEncryptedResearchReferenceUsed": true,
+  "plaintextMaterialWritten": false,
+  "decryptedShaderFilesWritten": true,
+  "appBundled": false,
+  "commercialDistributionQualified": false,
+  "commands": [
+    [
+      "/Users/syedkhaja/game/ThirdParty/build/jsnow-mac-shader-v1/shader-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-shader-candidates-v1/ca8d0974d5d40e3bddbb989ba187f5a3edb303f72dfbb059ee1c8abb4400efc4/source.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-shader-candidates-v1/ca8d0974d5d40e3bddbb989ba187f5a3edb303f72dfbb059ee1c8abb4400efc4/shader.metallib"
+    ],
+    [
+      "/Users/syedkhaja/game/ThirdParty/build/jsnow-mac-shader-v1/shader-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-shader-candidates-v1/aa4419302e2c132156e5be363934e794c6f1f9ea0ade5ec9320e9a1b12304900/source.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-shader-candidates-v1/aa4419302e2c132156e5be363934e794c6f1f9ea0ade5ec9320e9a1b12304900/shader.metallib"
+    ]
+  ],
+  "candidates": [
+    {
+      "programSHA256": "ca8d0974d5d40e3bddbb989ba187f5a3edb303f72dfbb059ee1c8abb4400efc4",
+      "compilerExit": 0,
+      "originalStage": "vertex",
+      "originalModel": [
+        4,
+        0
+      ],
+      "runtimeBindingQualified": false,
+      "visualEquivalenceQualified": false,
+      "status": "ORIGINAL_PROGRAM_COMPILED_TO_IOS_METAL_NOT_RENDERED",
+      "reflection": {
+        "version": 1,
+        "target": "ios18.0-metal3.1",
+        "profile": "mov-rgba8unorm-v1",
+        "stage": "vertex",
+        "entry": "jsnow_baked_entry",
+        "bytes": 3362,
+        "constantTable": 4294967295,
+        "constantCount": 0,
+        "argumentTable": 4294967295,
+        "argumentCount": 0,
+        "sampleMask": 4294967295,
+        "unormMask": 0
+      },
+      "outputBytes": 3362,
+      "outputSHA256": "c381e6192ab787955edd236b2b20aed15cf64370a38ffb12894725eed793db9d"
+    },
+    {
+      "programSHA256": "aa4419302e2c132156e5be363934e794c6f1f9ea0ade5ec9320e9a1b12304900",
+      "compilerExit": 0,
+      "originalStage": "vertex",
+      "originalModel": [
+        4,
+        0
+      ],
+      "runtimeBindingQualified": false,
+      "visualEquivalenceQualified": false,
+      "status": "ORIGINAL_PROGRAM_COMPILED_TO_IOS_METAL_NOT_RENDERED",
+      "reflection": {
+        "version": 1,
+        "target": "ios18.0-metal3.1",
+        "profile": "mov-rgba8unorm-v1",
+        "stage": "vertex",
+        "entry": "jsnow_baked_entry",
+        "bytes": 3196,
+        "constantTable": 4294967295,
+        "constantCount": 0,
+        "argumentTable": 4294967295,
+        "argumentCount": 0,
+        "sampleMask": 4294967295,
+        "unormMask": 0
+      },
+      "outputBytes": 3196,
+      "outputSHA256": "e3419ddd2cab03725bea3dc8fd4eabeaf3a9fd0eee35ff0d3b4e54b7f409b00d"
+    }
+  ],
+  "bindings": [
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 10,
+      "name": "VS_northVertexInputBump_PNTri",
+      "bytes": 920,
+      "sha256": "ca8d0974d5d40e3bddbb989ba187f5a3edb303f72dfbb059ee1c8abb4400efc4",
+      "currentGateDeclinesReason": null,
+      "reflectionAndRuntimeBindingQualified": false,
+      "archiveSHA256": "211bc36d03c0039c67e63b81d523b55345678cc09d48e24f8545311b10d89453",
+      "fxcSHA256": "cab06283d0d5b380442860cdb82824311f299be2813204b46ae61bb5b9aefb44",
+      "parentOffset": 50866,
+      "variables": [],
+      "buffers": []
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 19,
+      "name": "VS_CascadeShadows_draw_PNTri",
+      "bytes": 660,
+      "sha256": "aa4419302e2c132156e5be363934e794c6f1f9ea0ade5ec9320e9a1b12304900",
+      "currentGateDeclinesReason": null,
+      "reflectionAndRuntimeBindingQualified": false,
+      "archiveSHA256": "211bc36d03c0039c67e63b81d523b55345678cc09d48e24f8545311b10d89453",
+      "fxcSHA256": "cab06283d0d5b380442860cdb82824311f299be2813204b46ae61bb5b9aefb44",
+      "parentOffset": 78167,
+      "variables": [],
+      "buffers": []
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 10,
+      "name": "VS_northVertexInputBump_PNTri",
+      "bytes": 920,
+      "sha256": "ca8d0974d5d40e3bddbb989ba187f5a3edb303f72dfbb059ee1c8abb4400efc4",
+      "currentGateDeclinesReason": null,
+      "reflectionAndRuntimeBindingQualified": false,
+      "archiveSHA256": "211bc36d03c0039c67e63b81d523b55345678cc09d48e24f8545311b10d89453",
+      "fxcSHA256": "c3d4f0ed1c4a7bb144f129539a610637d93f06e3b2683cbe01b61baaa1779b2f",
+      "parentOffset": 53642,
+      "variables": [],
+      "buffers": []
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 17,
+      "name": "VS_CascadeShadows_draw_PNTri",
+      "bytes": 660,
+      "sha256": "aa4419302e2c132156e5be363934e794c6f1f9ea0ade5ec9320e9a1b12304900",
+      "currentGateDeclinesReason": null,
+      "reflectionAndRuntimeBindingQualified": false,
+      "archiveSHA256": "211bc36d03c0039c67e63b81d523b55345678cc09d48e24f8545311b10d89453",
+      "fxcSHA256": "c3d4f0ed1c4a7bb144f129539a610637d93f06e3b2683cbe01b61baaa1779b2f",
+      "parentOffset": 75465,
+      "variables": [],
+      "buffers": []
+    }
+  ],
+  "actualGamePipelineLinked": false,
+  "graphicsInitialized": false,
+  "gameFrameProduced": false,
+  "gameplayQualified": false,
+  "phoneUsed": false,
+  "fps120Qualified": false,
+  "phone10PercentQualified": false,
+  "fiveHourHeatQualified": false,
+  "finishedUTC": "2026-11-10T10:13:59.070741+00:00",
+  "artifactSHA256": {
+    "ca8d0974d5d40e3bddbb989ba187f5a3edb303f72dfbb059ee1c8abb4400efc4/compiler.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ca8d0974d5d40e3bddbb989ba187f5a3edb303f72dfbb059ee1c8abb4400efc4/shader.metallib": "c381e6192ab787955edd236b2b20aed15cf64370a38ffb12894725eed793db9d",
+    "ca8d0974d5d40e3bddbb989ba187f5a3edb303f72dfbb059ee1c8abb4400efc4/source.dxbc": "ca8d0974d5d40e3bddbb989ba187f5a3edb303f72dfbb059ee1c8abb4400efc4",
+    "ca8d0974d5d40e3bddbb989ba187f5a3edb303f72dfbb059ee1c8abb4400efc4/compiler.stdout": "7d98eaf436c85d9c59c329b71335496f1b4d998ec4069495df704d09cc586f3a",
+    "aa4419302e2c132156e5be363934e794c6f1f9ea0ade5ec9320e9a1b12304900/compiler.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "aa4419302e2c132156e5be363934e794c6f1f9ea0ade5ec9320e9a1b12304900/shader.metallib": "e3419ddd2cab03725bea3dc8fd4eabeaf3a9fd0eee35ff0d3b4e54b7f409b00d",
+    "aa4419302e2c132156e5be363934e794c6f1f9ea0ade5ec9320e9a1b12304900/source.dxbc": "aa4419302e2c132156e5be363934e794c6f1f9ea0ade5ec9320e9a1b12304900",
+    "aa4419302e2c132156e5be363934e794c6f1f9ea0ade5ec9320e9a1b12304900/compiler.stdout": "b450b894b6f6d97a17e34976921b028318c39b56f351550ad7081ce67adf172c"
+  }
+}

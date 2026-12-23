@@ -1,0 +1,8 @@
+{
+  "filesSHA256": {
+    "Scripts/check_jsnow_vertex_bindings.py": "c03e6a96282ef07f6fd75f0ce67bbf3d8b5527bc98c9bac5671cfbe28413af9d",
+    "jsnow/Bakery/rpf_vertex_binding.py": "a9d71714b313176d83ec1d048a4563ec46eb473f9d2109534620fd84ce518aa6"
+  },
+  "priorReceiptSHA256": "72532f9e88a792be833f4f8c39db290c888462e74cde8b108642be1fb551da34",
+  "reason": "Represent absent but explicitly unread signature elements without inventing data; Metal validation remains required"
+}

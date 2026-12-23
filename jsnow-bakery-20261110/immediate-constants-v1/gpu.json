@@ -1,0 +1,44 @@
+{
+  "cases" : [
+    {
+      "case" : 0,
+      "centerBits" : [
+        1040187392,
+        1048576000,
+        1056964608,
+        1065353216
+      ],
+      "cornerMatchesClear" : true,
+      "expectedBits" : [
+        1040187392,
+        1048576000,
+        1056964608,
+        1065353216
+      ],
+      "passed" : true
+    },
+    {
+      "case" : 1,
+      "centerBits" : [
+        1061158912,
+        1056964608,
+        1048576000,
+        1065353216
+      ],
+      "cornerMatchesClear" : true,
+      "expectedBits" : [
+        1061158912,
+        1056964608,
+        1048576000,
+        1065353216
+      ],
+      "passed" : true
+    }
+  ],
+  "device" : "Intel(R) UHD Graphics 617",
+  "gameFrameProduced" : false,
+  "originalGameShaderDrawn" : false,
+  "passed" : true,
+  "phoneUsed" : false,
+  "scope" : "two owned SM4 immediate-constant vector loads on Mac GPU"
+}

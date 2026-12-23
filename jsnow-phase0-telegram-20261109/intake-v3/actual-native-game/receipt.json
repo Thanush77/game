@@ -1,0 +1,61 @@
+{
+  "status": "ACTUAL_OFFLINE_NATIVE_GAMEPLAY_FIRST_SCENES_INPUT_AUDIO_AND_LOCAL_SAVE_VERIFIED_NOT_PHONE_OR_FPS",
+  "startedUTC": "2026-11-09T08:43:02.321556+00:00",
+  "commands": [
+    [
+      "xcrun",
+      "clang",
+      "-target",
+      "x86_64-apple-macos14.0",
+      "-std=gnu11",
+      "-O2",
+      "-fno-strict-aliasing",
+      "-fPIC",
+      "-dynamiclib",
+      "-DHAVE_STDINT_H",
+      "-DHAVE_INTTYPES_H",
+      "-D__LIBRETRO__",
+      "-DNQ_HACK",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-I/Users/syedkhaja/game/ThirdParty/downloads/jsnow-phase0-tyrquake/tyrquake-67db338ff4d27fdbcead61d4e54938d758ae62cb/common",
+      "-I/Users/syedkhaja/game/ThirdParty/downloads/jsnow-phase0-tyrquake/tyrquake-67db338ff4d27fdbcead61d4e54938d758ae62cb/libretro-common/include",
+      "/Users/syedkhaja/game/jsnow/Phase0/TitleHost.c",
+      "/Users/syedkhaja/game/ThirdParty/build/jsnow-phase0-native-mac-v1/libjsnow_phase0.a",
+      "-framework",
+      "CoreFoundation",
+      "-o",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/libjsnow_title.dylib"
+    ],
+    [
+      "/Library/Frameworks/Python.framework/Versions/3.13/bin/python3",
+      "/Users/syedkhaja/game/Scripts/run_jsnow_phase0_mac.py",
+      "--child",
+      "--core-build",
+      "/Users/syedkhaja/game/ThirdParty/build/jsnow-phase0-native-mac-v1",
+      "--content",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-telegram-20261109/intake-v3/working-files/42-0a735fe2feda83bcf209663a1650efa560ceab572ac719b1ecc1c46890bc794c/id1",
+      "--output",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game"
+    ]
+  ],
+  "sourceSHA256": {
+    "Scripts/run_jsnow_phase0_mac.py": "8dc4005102ae44562203e771e3ffec5816bc99d1b737d62ada868e76cf7ba1e9",
+    "jsnow/Phase0/TitleHost.c": "675ac36e9585087fea65e65c5bf1f311ab717135188ec45d9c428ba49f101cd2",
+    "jsnow/Phase0/TitleHost.h": "3d869fd3a7f2a20c504d7a8db41e2872902d835262228f148c12da11a142f091"
+  },
+  "coreReceiptSHA256": "aa506986557e19dd8477bc58f36bbc3c8a3ce766dd07879c799cd315341392b3",
+  "originalAssetSHA256": {
+    "pak0.pak": "08018cb7fc66908881dbae75fbf691125d3f3524fcfddc5c579e8e8877d46382",
+    "pak1.pak": "0123a39fe034a93cc69ff033f1f707a49d1f64c91833368d38d9a0c70892fe54"
+  },
+  "phoneUsed": false,
+  "liveTelegram": false,
+  "fps120Qualified": false,
+  "phase0Complete": false,
+  "gameExecuted": true,
+  "gameplayBaselineSHA256": "5c18ade41c4ce30a5bdb5b2e1791288d8dfb41f7973808b5659562cad3512af8",
+  "librarySHA256": "7b4642ea48a1c7a0d4592cc54cfaa9e3cac1c549b6fc3c6cfc2f57ad2dfd1630",
+  "finishedUTC": "2026-11-09T08:43:08.668298+00:00"
+}

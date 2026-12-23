@@ -1,0 +1,72 @@
+{
+  "status": "INCOMPLETE",
+  "startedUTC": "2026-10-28T07:59:34.402900+00:00",
+  "sourceSHA256": {
+    "ios/HaloViewController.swift": "ca63bd97d161087007a8f14f7e72ecea2d0b93d4e2e485bb11ebbe6a4f3bb83c",
+    "ios/HaloProtocol.swift": "f313d0f15f815a6f0e491a955faefb00d0f3dabb568cec8939ad9ae28aab2173",
+    "ios/HaloConnection.swift": "25a3aec84ba8b06a62f4a47e90146363cda2b44a84f5071b1fa8eff2dce52734",
+    "ios/HaloProtocolTests.swift": "a1f3d1be4000aa49c2b992b9f1a7b2d7a3997e8457299339292c990463a3eb03",
+    "ios/HaloVideoDecoder.swift": "4687b9a275b106f56e7295c9bde55aab47aa7b9fbc9f3a783b8c6ba3f5a173e6",
+    "ios/HaloDisplay120.swift": "f996cb2018ec83deaf8b9f8263666d9aa5f0e7c463325227000d77039b089144",
+    "ios/HaloReassembler.swift": "43621dabf38ab1d70022145f6c545bd8d54f42b3ba117ccc5b68c91b0ea1bec7",
+    "ios/AppDelegate.swift": "e8cd2a16a2a55508aef9745d209a6ecaf0031a65c1757ab5d579cf9cc2fb5014",
+    "ios/HaloFrameMailbox.swift": "f2c56db3d0b13d9f723fdc41062a56476d1098ec22681ba88afcb58eea140f29",
+    "halo_stream/server.py": "af0ebebda480a90b13e3884135dee0d733654483c317081ea51a432a5ca06b78",
+    "halo_stream/transport.py": "7e6d6387f6a0d324a336b1c3216185b1554cec3cb6ded0dd1a478f9c68f0049c",
+    "halo_stream/protocol.py": "8450567e2a479911fec3cd5ebe7a58826ddb79571731d03623401ec12223718c",
+    "halo_stream/client.py": "1ef60fa2a83e4183bcf54b7f9694e015d797cb06aaa52fc15f44b2454d6fcf8c",
+    "halo_stream/__init__.py": "d654b35e5ace056c6bee173dbae38dafeb3a03aedcea40a3cafb45fa28cdb348",
+    "halo_stream/scene.py": "4433b73466101a246bfad7fe3b381202734cdab7831c167b6d606c0ed0509690",
+    "halo_stream/capture.py": "f36f60b800c2e637d072f7e08da95af5219c2b9b1355c9fb2c155d8c6b665a0b",
+    "halo_stream/codec.py": "84a1e4b21f9ab8da0260febf6f6b3772a04b21af72666fd854b85945867daf6e",
+    "halo_stream/profiles.py": "1b799288d40c7c7de96b1b855479795b7a412ac2de4496a30c8a74d72322cdb3",
+    "Tools/verify_release.py": "821ff73d66fcdde50c7aead026185c13aa140d24cbaccfff590d905f48115d3e",
+    "Tools/make_media_fixture.py": "d1aaf1d5cf20d28dbb82f70fe9bc56895ce5914eda85738f047e048c0b305240",
+    "Tools/build_ios.py": "45be0ed02c2998622579e51c7fadcc0c09857d1cb4d7f5ca8be5a976c9d5597a",
+    "Tools/make_wire_corpus.py": "bc3b5cdb0ab98fb47c7de94cf9b9d0d50be601e3a45ab8032c02325846c100be",
+    "Tools/wire_probe.swift": "3611f9addf37ee542c7756c55a708eb5feeaaf601abffb20ac0781fdc4cc953b",
+    "Tools/receiver_probe.swift": "df98bb66260a0d1ff4a2162af1355b4593810b71984074bc093403eabf0014dd",
+    "Tests/HaloWireTests.swift": "fb176cbfe7ac9c197b9a33d4af8ead0081a2651aee0d543fd6f67ecc436fcda2",
+    "Tests/protocol_vectors.json": "3ecccc12787f7e0c6ab2aa322ea2ff5ef9b090636b697b5f8636c6eebdb053c5",
+    "Package.swift": "ded26f6cf6611be9ba53b23bdd3acbc5fd5931c4afe813fb7751071f9ffb6516",
+    "ios/Info.plist": "b7f61c24e6b39c824efa13513c70c5fb4dd31ce92f72f4ec878448479c46468f",
+    "test_halo.py": "3b33d9bdccec0dad2d43671912507e0282a30051084b26899ec6ab2c5556560d",
+    "test_protocol_hardened.py": "323d24bcc4b5b4d2e6057123bda02fedd45b6b7757252b0c02606bd24bb6bac8",
+    "bench.py": "4ffa6edef97a257e673adf484debebcd2651bfa042d608bbffee12582c588729",
+    "protocol_vectors.json": "3ecccc12787f7e0c6ab2aa322ea2ff5ef9b090636b697b5f8636c6eebdb053c5"
+  },
+  "checks": {
+    "python": {
+      "status": "PASS",
+      "tests": 23
+    }
+  },
+  "signed": false,
+  "installed": false,
+  "phoneUsed": false,
+  "liveGame": false,
+  "gameplayQualified": false,
+  "commands": [
+    [
+      "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/.venv/bin/python",
+      "-m",
+      "unittest",
+      "test_halo",
+      "test_protocol_hardened",
+      "-v"
+    ],
+    [
+      "xcrun",
+      "swift",
+      "test",
+      "--package-path",
+      "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028",
+      "--scratch-path",
+      "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/swift-build",
+      "--jobs",
+      "2"
+    ]
+  ],
+  "error": "swift-tests.log failed with exit code 1",
+  "completedUTC": "2026-10-28T07:59:44.969426+00:00"
+}

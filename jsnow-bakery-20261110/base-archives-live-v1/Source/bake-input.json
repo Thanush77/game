@@ -1,0 +1,23 @@
+{
+  "canPlay" : false,
+  "catalogSHA256" : "7165fef389cd1fc4b0063a1c7b47974ebecd4d095a66d64e95bc614f5fd21f5c",
+  "files" : [
+    {
+      "bytes" : 27703808,
+      "index" : 0,
+      "path" : "common.rpf",
+      "sha256" : "211bc36d03c0039c67e63b81d523b55345678cc09d48e24f8545311b10d89453"
+    },
+    {
+      "bytes" : 44112896,
+      "index" : 1,
+      "path" : "x64a.rpf",
+      "sha256" : "1738c8481fb46c31439ca112e937953de69bbd135c1a50baea04b1d1a5f3dd31"
+    }
+  ],
+  "game" : "GTA5",
+  "gameExecuted" : false,
+  "inventorySHA256" : "c38ad66401da5c6a6dd42f0cf476f7deb10dea9885b2e079183e55ecd3c2c0da",
+  "preexistingContentChecksums" : false,
+  "schema" : "jsnow.legacy-bake-input\/1"
+}

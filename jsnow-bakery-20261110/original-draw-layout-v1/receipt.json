@@ -1,0 +1,31 @@
+{
+  "status": "INCOMPLETE",
+  "startedUTC": "2026-11-10T14:03:11.960143+00:00",
+  "sourceSHA256": {
+    "Scripts/check_jsnow_draw_layout.py": "1349b37716f93fe011125bc5f379e6df04b0550d2ff7848750ea4238dbb65a5b",
+    "jsnow/Bakery/dxbc_layout.py": "f6c70becdd9137d9b597d0b837a680be50aad4e1297318cccbfc31c39bee9ce7",
+    "jsnow/Bakery/rage_fxc.py": "7ebe1afe4044fdb2b510dd339e34f87833226168567166c4ba3fd72f1729684a",
+    "ThirdParty/downloads/madeira/wine/dlls/d3dcompiler_43/reflection.c": "d053cffdab117b8877c89702604ef54dc10c7a3bbb7891737b5bb89f45dd31b2",
+    "ThirdParty/downloads/madeira/wine/libs/vkd3d/libs/vkd3d-shader/hlsl_codegen.c": "2a64f4b7894ec063120c560e09f555d6c60b904a3fc9a72ee15e391e32b2d815"
+  },
+  "inputsReceiptSHA256": "141dddf3747271eb44c5722f6040f002067df14d765cf1c6624a1d2d8804235b",
+  "controls": [
+    "independent buffer register, variable offset, exact default bits and signatures",
+    "variableOutsideBuffer",
+    "unknownType",
+    "wrongStage",
+    "missingName",
+    "unboundedRegisterCount",
+    "missingBufferResource",
+    "invalidDefaultRange",
+    "signatureRegister"
+  ],
+  "programs": [],
+  "completePipelineQualified": false,
+  "shaderExecuted": false,
+  "gameFrameProduced": false,
+  "phoneUsed": false,
+  "allTruncatedFixtureLengthsRejected": 354,
+  "failure": "AssertionError: ('lighting_globals', 'gDirectionalAmbientColour')",
+  "finishedUTC": "2026-11-10T14:03:11.967213+00:00"
+}

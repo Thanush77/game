@@ -1,0 +1,9 @@
+{
+  "status": "PRIMARY_FORMAT_REFERENCE_RETAINED_NOT_EXECUTED",
+  "url": "https://raw.githubusercontent.com/dexyfex/CodeWalker/master/CodeWalker.Core/GameFiles/FileTypes/FxcFile.cs",
+  "sha256": "c50f1814590fc2be1859bc9232f850321df5010b8d3064304fd5f21d58e041a2",
+  "bytes": 64254,
+  "sourceExecuted": false,
+  "layoutFactsOnly": true,
+  "fullProjectDataTermsRemainSeparate": true
+}

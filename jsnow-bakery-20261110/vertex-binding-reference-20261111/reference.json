@@ -1,0 +1,11 @@
+{
+  "repository": "dexyfex/CodeWalker",
+  "commit": "485d56bec00262ed7fa472261cce7bbc6202b96e",
+  "path": "CodeWalker/Rendering/VertexTypes.cs",
+  "gitBlobSHA1": "19321365248f7837f6475486ac6c44a990f0d46d",
+  "sha256": "b0393d3e0bfda30224c46d01c3e18b4b2e6c19a47bb4ccb0a43b088696ed761c",
+  "url": "https://raw.githubusercontent.com/dexyfex/CodeWalker/485d56bec00262ed7fa472261cce7bbc6202b96e/CodeWalker/Rendering/VertexTypes.cs",
+  "referenceCodeExecuted": false,
+  "referenceCodeIncorporated": false,
+  "initialPythonFetchError": "Local Python certificate chain unavailable; system curl verified TLS on retry"
+}

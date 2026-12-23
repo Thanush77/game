@@ -1,0 +1,29 @@
+{
+  "eye_y" : 1.2000000476837158,
+  "face_px" : 160,
+  "face_shader_sha256" : "2cd4dd95fd113987d670adc967b3d97a37c85c2c26f36b173425b22bb062b870",
+  "faces" : [
+    "px",
+    "nx",
+    "pz",
+    "nz",
+    "py",
+    "ny"
+  ],
+  "gpu" : "Intel(R) UHD Graphics 617",
+  "gpu_seconds" : 0.055509247999907529,
+  "layout" : "face_<name>.rgb = positions x F x F x rgb24; mask_<name>.u8x2 = positions x F x F x (near, objects)",
+  "masks" : false,
+  "near_edge_m" : 1.5,
+  "phase2_shader_sha256" : "408e4e2ce9185f8aeb0c6aced7b435fa904040fb2aec2decea808eb60ad1e904",
+  "renderer" : "Phase 2 Shaders.metal (Halo bakedLighting path) + HaloFaceBake\/Faces.metal faceKernel",
+  "scene" : "plain",
+  "supersampling" : 1,
+  "wall_seconds" : 0.086449980735778809,
+  "x" : [
+    -4,
+    0,
+    4
+  ],
+  "z" : 4
+}

@@ -1,0 +1,38 @@
+{
+  "aaaGameplayQualified" : false,
+  "allSendsToSavedMessages" : true,
+  "applicationState" : 0,
+  "buildID" : "20261109093223",
+  "catalogSHA256" : "ad91a30dc92b7dce71bf9003936ebe1bb816ad5380a616e8ec68c85835c68e31",
+  "existingAccountReady" : true,
+  "externalGameHost" : false,
+  "fiveHourHeatQualified" : false,
+  "fps120Qualified" : false,
+  "injectedTelegramReplies" : false,
+  "liveTelegram" : true,
+  "manualControlsConfirmed" : false,
+  "message" : "Playing the real prepared game…",
+  "nativeFlow" : {
+    "stage" : "reading-cloud-save-history"
+  },
+  "packageSHA256" : "b46c286f4eb46ba8fa82e388e5009993cd168bfb0b2416a5669a92341947af06",
+  "phase0Complete" : false,
+  "requests" : {
+    "createPrivateChat" : 2,
+    "downloadFile" : 26,
+    "getFileDownloadedPrefixSize" : 7,
+    "getMe" : 65,
+    "getMessages" : 29,
+    "searchChatMessages" : 6
+  },
+  "restorePass" : true,
+  "runID" : "tg-2efcd4686ad0445f8600c8991064bd9b",
+  "schema" : "jsnow.prepared-telegram-device\/1",
+  "stage" : "native-game",
+  "status" : "RUNNING",
+  "tenPercentQualified" : false,
+  "titleTransfers" : [
+
+  ],
+  "updatedUTC" : "2026-11-09T09:43:41Z"
+}

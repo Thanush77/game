@@ -1,0 +1,71 @@
+{
+  "version": 1,
+  "owner": 42,
+  "upload": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "indexSHA256": "87e3f5ddded5c81190ed8221ee09ff36545a4b60b4e8f908e8f07933203424ea",
+  "taskCacheKey": "2f2e0acf2fd18361d137becdf7e846e105f6d74edb3940520a2ad0d130e98303",
+  "wholeGamePrepared": false,
+  "canPlay": false,
+  "status": "archive-inputs-prepared",
+  "reused": false,
+  "artifact": "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/rpf-archive-v5/connected-cache/42/d3bf6ea29c0bff95d5346e81d72480d86aa787d8452436c933357809982827ac/artifact.json",
+  "extractedInputs": 3,
+  "candidates": [
+    {
+      "version": 1,
+      "owner": 42,
+      "upload": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "indexSHA256": "87e3f5ddded5c81190ed8221ee09ff36545a4b60b4e8f908e8f07933203424ea",
+      "taskCacheKey": "7c7c6900495c756ce685a68831154b7d3543ba4e22f7b82ddd7ffc43fdd6bab5",
+      "wholeGamePrepared": false,
+      "canPlay": false,
+      "derivedFrom": {
+        "archiveSHA256": "4b4f16c162f94a9cf474da6deb7cc601e96b056754ce85c9abb2c6686f1d02a8",
+        "archiveTaskCacheKey": "2f2e0acf2fd18361d137becdf7e846e105f6d74edb3940520a2ad0d130e98303",
+        "entry": 1,
+        "path": "bad.dds",
+        "sha256": "03001d29a154d09216f4e3252151fccaec3b7ca63dfc13449ef8cbacf8d2373b"
+      },
+      "status": "derived-input-rejected",
+      "reason": "ValueError"
+    },
+    {
+      "version": 1,
+      "owner": 42,
+      "upload": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "indexSHA256": "87e3f5ddded5c81190ed8221ee09ff36545a4b60b4e8f908e8f07933203424ea",
+      "taskCacheKey": "58a494f4ffebc9a61e7bc9ed12b1b4100f8a52d4f5a6151942c0c47e826c2d6b",
+      "wholeGamePrepared": false,
+      "canPlay": false,
+      "derivedFrom": {
+        "archiveSHA256": "4b4f16c162f94a9cf474da6deb7cc601e96b056754ce85c9abb2c6686f1d02a8",
+        "archiveTaskCacheKey": "2f2e0acf2fd18361d137becdf7e846e105f6d74edb3940520a2ad0d130e98303",
+        "entry": 2,
+        "path": "valid.dds",
+        "sha256": "1e671e66b1f4b4d7865334f8866a7ad4c1551b16997ecd5708ccf9a5f7dd6dfd"
+      },
+      "status": "texture-candidates-prepared",
+      "reused": false,
+      "artifact": "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/rpf-archive-v5/connected-cache/42/539a6c798a1b96376b87cf8e8f40c087c77383b8f001faa0220b6787d942b6d5/artifact.json"
+    },
+    {
+      "version": 1,
+      "owner": 42,
+      "upload": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "indexSHA256": "87e3f5ddded5c81190ed8221ee09ff36545a4b60b4e8f908e8f07933203424ea",
+      "taskCacheKey": "884d82a6c8aefa82209b98696dc76d09c511ef28669e164b6777a3d74d64c536",
+      "wholeGamePrepared": false,
+      "canPlay": false,
+      "derivedFrom": {
+        "archiveSHA256": "4b4f16c162f94a9cf474da6deb7cc601e96b056754ce85c9abb2c6686f1d02a8",
+        "archiveTaskCacheKey": "2f2e0acf2fd18361d137becdf7e846e105f6d74edb3940520a2ad0d130e98303",
+        "entry": 3,
+        "path": "vertex.dxbc",
+        "sha256": "7ec49643a08e54028541fe1f62ea060d43d204a9788111243ef46993607f5f57"
+      },
+      "status": "shader-candidate-prepared",
+      "reused": false,
+      "artifact": "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/rpf-archive-v5/connected-cache/42/d47beed8b2aa9fe23b3218358cc12b5315f58ade7ef2ca1839ef9c6e5b239247/artifact.json"
+    }
+  ]
+}

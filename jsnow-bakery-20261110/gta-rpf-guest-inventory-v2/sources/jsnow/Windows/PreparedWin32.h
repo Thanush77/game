@@ -1,0 +1,118 @@
+#ifndef JSNOW_PREPARED_WIN32_H
+#define JSNOW_PREPARED_WIN32_H
+#include "PreparedPE.h"
+#include "PreparedGDI.h"
+#include "PreparedFiles.h"
+
+typedef struct JNPreparedWin32 JNPreparedWin32;
+/* JSNOW's own immutable builtin image, not a Microsoft DLL or host mapping. */
+#define JN_PREPARED_KERNEL32_BASE UINT64_C(0x76000000)
+#define JN_PREPARED_KERNEL32_BYTES UINT64_C(0x3000)
+/* Own one instance per guest process; destroy after all of its sessions. This
+ * backend is serialized, with a bounded 4MiB/256-record shared backing arena.
+ * CRT and process-heap allocations have separate checked ownership. Reusing
+ * an instance for another process is unsupported. */
+JNPreparedWin32 *jn_prepared_win32_create(void);
+/* Transfer a sealed catalog/provider before the first guest API call. On
+ * failure the caller retains ownership. A successful install consumes it;
+ * destroy only the Win32 owner. The borrowed accessor is for serialized native
+ * filesystem operations/observation, never a pointer exposed to the guest. */
+int jn_prepared_win32_install_files(JNPreparedWin32 *,JNPreparedFiles *);
+JNPreparedFiles *jn_prepared_win32_files(JNPreparedWin32 *);
+/* Snapshot actual owner-selected virtual Windows user/system locale defaults
+ * before the first guest API call. Names must belong to the admitted immutable
+ * NLS model. Failure preserves the prior pair. Without this configuration,
+ * default-locale comparisons stop unsupported; no host locale is guessed. */
+int jn_prepared_win32_configure_locales(JNPreparedWin32 *,const char *user,const char *system);
+/* Trusted owner declares a genuinely unpackaged virtual Windows process before
+ * any guest API call. Enables only GetCurrentPackageId's zero-length/NULL-buffer
+ * query, which returns APPMODEL_ERROR_NO_PACKAGE directly without output writes.
+ * Default identity is unknown, not silently borrowed from iOS or guessed from
+ * the executable. Packaged identity/output modes remain unsupported. */
+int jn_prepared_win32_configure_unpacked_process(JNPreparedWin32 *);
+/* Declare the bounded modern no-debug critical-section representation before
+ * any guest API. One virtual processor means zero effective spin. The profile
+ * admits64live sections; capacity stops are runtime errors, not fabricated
+ * failure from InitializeCriticalSectionAndSpinCount. Cross-thread contention
+ * still stops unsupported before granting ownership or changing the object. */
+int jn_prepared_win32_configure_modern_critical_sections(JNPreparedWin32 *);
+/* Explicit primary-thread-only FLS registration subset. Retains non-NULL
+ * callbacks, but stops before nonzero-value cleanup/free/exit rather than
+ * discarding required callbacks. No guest fibers/worker creation in this mode.
+ * Configure before the first API; not general FLS callback execution. */
+int jn_prepared_win32_configure_primary_fls(JNPreparedWin32 *);
+/* Trusted owner chooses the virtual date environment before any guest API.
+ * This profile has immutable locale calendar/pattern defaults and no date user
+ * overrides. A supplied source returns a snapshot of actual local SYSTEMTIME
+ * fields; it is a native provider, never guest code or an async callback.
+ * A NULL source permits explicit-date calls only. Missing environment or local
+ * date source stays unsupported when required; no Mac timezone/date is guessed.
+ * Configuration is atomic and rejected after the first guest API call. */
+typedef int (*JNPreparedLocalDateSource)(void *,uint16_t fields[8]);
+int jn_prepared_win32_configure_date_environment(JNPreparedWin32 *,JNPreparedLocalDateSource,void *);
+/* Independent virtual time profile: pinned immutable patterns/markers, no time
+ * user overrides. Date/NLS configuration does not enable this profile. Optional
+ * native source returns one actual local SYSTEMTIME snapshot; date members are
+ * ignored, time members must be valid. NULL source permits explicit times only.
+ * Configure under serialized ownership before any guest API; failure is atomic.
+ * No host timezone, preferences or fixed dummy clock is substituted. */
+typedef int (*JNPreparedLocalTimeSource)(void *,uint16_t fields[8]);
+int jn_prepared_win32_configure_time_environment(JNPreparedWin32 *,JNPreparedLocalTimeSource,void *);
+/* Trusted filesystem-search stage, NOT LoadLibrary/GetModuleHandle. Configure
+ * actual guest application/System32 directories before any API invocation.
+ * Only ASCII C: paths and simple .dll names are admitted. Call under serialized
+ * session ownership, after loaded modules/KnownDLLs/API sets/redirection have
+ * been handled by the owner. User directories are empty: Add/SetDllDirectory
+ * remain unsupported. A candidate is not a loaded/verified executable image.
+ * Read its exact bytes through Files and use normal prepared-image admission;
+ * never execute a path merely because this search found it. No native paths. */
+typedef struct { char path[JN_FILES_PATH_BYTES];uint32_t file;uint64_t bytes; } JNPreparedDllCandidate;
+int jn_prepared_win32_configure_dll_search(JNPreparedWin32 *,const char *application,const char *system32);
+/* flags=0 uses SetDefaultDllDirectories; before a successful setter, the
+ * standard Windows search is unimplemented and explicitly rejects. Explicit
+ * APPLICATION/USER/SYSTEM32/DEFAULT search flags override the process policy.
+ * Result is JN_FILES_OK, 126 for no candidate, or a negative unsupported/error
+ * status. Output is unchanged unless OK; no file payload is fetched here. */
+int jn_prepared_win32_dll_candidate(JNPreparedWin32 *,const char *name,uint32_t flags,JNPreparedDllCandidate *);
+int jn_prepared_win32_program(JNPreparedWin32 *,const char *);
+/* Snapshot the exact owner-selected raw process launch line before the first
+ * guest API call. At most1023 ASCII bytes plus NUL; tab is admitted, other
+ * control/non-ASCII bytes reject atomically. Preserve quotes/spacing/arguments
+ * verbatim; this setter does not parse/requote or alter CRT argv/cmdline cells.
+ * Enables GetCommandLineA only. The returned guest string is process-owned,
+ * stable until destruction and must not be freed/modified by the application.
+ * No Unicode/code-page conversion or GetCommandLineW support is implied. */
+int jn_prepared_win32_configure_command_line(JNPreparedWin32 *,const char *);
+/* Explicit pre-launch environment block, including exactly two trailing UTF-16
+ * zero units. Up to4096 units; ASCII names only, sorted uniquely by folded
+ * ASCII name; values are valid UTF-16 and may include '='. Empty is {0,0}.
+ * No hidden drive aliases, Unicode names, inherited host values or guessed
+ * default. Invalid/late configuration is atomic. GetEnvironmentStringsW returns
+ * a separate read-only guest copy with matching FreeEnvironmentStringsW lifetime;
+ * invalid releases stop explicitly. It is not a HeapFree/CRT allocation. */
+#define JN_PREPARED_ENVIRONMENT_UNITS 4096U
+int jn_prepared_win32_configure_environment(JNPreparedWin32 *,const uint16_t *,size_t);
+/* Select the virtual process ANSI code page before any API. Currently1252 only;
+ * atomic rejection of unknown pages/late changes. No host encoding is used.
+ * WideCharToMultiByte supports only ASCII input, flags/default pointers zero,
+ * bounded4096-unit exact or -1 terminated lengths, sizing and sufficient output.
+ * Other encodings/characters/flags/fallback/short-output modes stop explicitly.
+ * No other conversion API or complete1252 mapping is implied. */
+int jn_prepared_win32_configure_ansi_code_page(JNPreparedWin32 *,uint32_t);
+void jn_prepared_win32_destroy(JNPreparedWin32 *);
+JNPreparedBackend jn_prepared_win32_backend(JNPreparedWin32 *);
+/* Opt-in worker subset: dynamic TLS, NULL-callback FLS, guest IDs, LastError
+ * and serialized write fence, plus deferred module release only from a live
+ * typed runtime callback, plus borrowed loaded-module/export lookup. No
+ * graphics/CRT or guest pool scheduling is admitted.
+ * The owner remains process-owned and must outlive all workers. */
+int jn_prepared_win32_worker_services(JNPreparedWin32 *,JNPreparedWorkerServices *);
+/* Trusted linker: resolve only actually callable builtin kernel32 entries. */
+int jn_prepared_win32_resolve_import(void *,const char *,const char *,uint64_t *);
+unsigned jn_prepared_win32_critical_count(const JNPreparedWin32 *);
+void jn_prepared_win32_hooks(JNPreparedWin32 *,const JNPreparedGDIHooks *);
+int jn_prepared_win32_key(JNPreparedWin32 *,unsigned);
+int jn_prepared_win32_key_state(JNPreparedWin32 *,unsigned,int);
+int jn_prepared_win32_close(JNPreparedWin32 *);
+unsigned jn_prepared_win32_frames(const JNPreparedWin32 *);
+#endif

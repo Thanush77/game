@@ -1,0 +1,61 @@
+{
+  "window": "actual presented timestamps, active game seconds 5 through 34; warmup excluded",
+  "presentations": 3478,
+  "durationSeconds": 28.994328208384104,
+  "presentedFPS": 119.92000556145247,
+  "intervalMS": {
+    "p50": 8.334083366207778,
+    "p95": 8.334125042892992,
+    "p99": 8.334166719578207
+  },
+  "intervalsOver12_5ms": 1,
+  "changedSuccessivePixelBuffers": 1431,
+  "changedBufferTransitionsPerSecond": 49.354480287155155,
+  "distinctGameFrameIDs": 3478,
+  "callbackCPUms": {
+    "p50": 1.2249583378434181,
+    "p95": 1.7894166521728039,
+    "p99": 2.079749945551157
+  },
+  "unpresentedOrSkippedCallbackCount": 2,
+  "gpuSubmissionErrors": 0,
+  "displayGPUmsP50": 0.502458424307406,
+  "thermalStates": [
+    0
+  ],
+  "processCPUPercentOfOneCoreP50": 23.912737258797822,
+  "lastSample": {
+    "activeSeconds": 34.06143124998392,
+    "audioDroppedFrames": 0,
+    "audioQueuedFrames": 1694,
+    "audioRead": 1633106,
+    "audioUnderrunFrames": 836,
+    "audioWritten": 1634800,
+    "backpressure": 0,
+    "batteryLevel": 0.800000011920929,
+    "deferredSteps": 1,
+    "footprintBytes": 178358280,
+    "nativeStatements": 1020011,
+    "presentedPerSecond": 116.98893480539232,
+    "processCPUPercentOfOneCore": 24.578775259357492,
+    "thermalState": 0,
+    "wallTime": 886635.7746843335
+  },
+  "scope": "short original free-game runtime/display exercise; not five-hour heat, 10% chip power, max graphics, or universal PC support",
+  "nativeEndSnapshot": {
+    "frames": 4202,
+    "health": 100,
+    "label": "auto-ended",
+    "map": "lq_e0m1",
+    "nativeStatements": 1050087,
+    "nonzeroAudioSamples": 515823,
+    "origin": [
+      556.2337646484375,
+      2075.493408203125,
+      -82.55863189697266
+    ],
+    "programLoads": 3,
+    "serverTime": 3.7750003691762686,
+    "steps": 4201
+  }
+}

@@ -1,0 +1,21 @@
+{
+ "window_ns": [
+  6400000000,
+  66400000000
+ ],
+ "window_s": 60.0,
+ "window_source": "60 s window with most HaloCubeNode GPU busy time",
+ "trace_gpu_span_s": 79.692345375,
+ "processes": {
+  "backboardd (73)": {
+   "gpu_busy_percent": 0.0019170833333333334,
+   "pre_launch_first_3s_percent": 0.0009527666666666667,
+   "intervals": 26
+  },
+  "HaloCubeNode (4155)": {
+   "gpu_busy_percent": 99.815624805,
+   "pre_launch_first_3s_percent": 0.0,
+   "intervals": 3003
+  }
+ }
+}

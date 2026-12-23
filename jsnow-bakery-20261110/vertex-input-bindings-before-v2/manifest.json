@@ -1,0 +1,7 @@
+{
+  "filesSHA256": {
+    "Scripts/check_jsnow_vertex_bindings.py": "0e2a0ffb5098a56ea9fee8b854f316584fdc2789158cb52781e747f9fbf74aac"
+  },
+  "priorReceiptSHA256": "244fbe605508e85f36e677927c92bd23ce27c63da444e3b3caefb7247d895b59",
+  "reason": "Extend successful input recipes to the separately qualified original default shader family"
+}

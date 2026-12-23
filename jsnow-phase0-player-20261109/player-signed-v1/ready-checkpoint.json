@@ -1,0 +1,16 @@
+{
+  "status": "SIGNED_PLAYER_READY_FOR_CONNECTED_IPHONE",
+  "deviceTunnelState": "unavailable",
+  "paired": "paired",
+  "signedReceiptSHA256": "ec5f7680f1ab060ae47eaa8fd413eccd4c0326bb4e42d7b3fecdf5119a3c6917",
+  "signingAuditSHA256": "f57f2b7d356d5f217744d3c08982f8de729bf38d8d00385aa8455463a138b613",
+  "buildID": "20261109073407",
+  "profileExpiresUTC": "2026-11-16T08:05:05",
+  "phoneInstalled": false,
+  "sourceSHA256": {
+    "Docs/JSNOW-PHASE0-PLAYER.md": "0cbdfc8ad912f8721787ea30002328ced112e89337ed6506698768902e92255c",
+    "Docs/JSNOW-MAC-BAKERY.md": "a38378eb7e0dde1b2d718121a6b8c774c13d83aa5717aed7d64abd2c13d93fb9",
+    "Docs/AGENT-COORDINATION.md": "9fdbed5b7db555d25f67a800e188ced637719e8f3489acecb77703eb9912d2df",
+    "Scripts/sign_jsnow_phase0_player.py": "01c77e006d5342049741e7665350bfcc02099fafb3bacf5972b82bbf69142663"
+  }
+}

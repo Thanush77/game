@@ -1,0 +1,30 @@
+{
+ "failures": [
+  "Energy impact: not measured. Xcode 16.1 here has no Power Profiler/Energy instrument; the Activity Monitor template on this iPhone has no energy column; iOS 27 returns no battery current/voltage to the app (IOKit: charge state and % only, in 5 % steps).",
+  "Wi-Fi device connection: the iPhone is paired but never visible to devicectl/Instruments over the network, so traces are USB-only and run B ran app-timed while unplugged (no live connection).",
+  "Instruments: 'GPU counter profile not supported' on every trace; 7 of 11 Metal System Trace attempts stopped after <1 s with 'Device disconnected' before the app started (sessions were re-run until a full trace existed; Metal Halo needed the app started before the trace). The template does not record the app's own signposts, so each 60 s session window was located from GPU activity. The Metal reference trace started ~2.5 s after its session began (99.14 % busy over the 57.5 s captured).",
+  "App-side GPU % from command-buffer timestamps (148 % / 192 %) double-counts overlapping command buffers; discarded, trace values used.",
+  "Toolchain: Homebrew has no Intel ffmpeg/x265 bottles; a lean ffmpeg 9.0.2 (libx265 4.3, libsvtav1 4.2.0, libdav1d) was built from Homebrew-verified sources. That build lacks the fd: protocol FFmpeg 9 uses for '-', so a shim maps '-' to 'pipe:'.",
+  "Free developer profile allows 3 apps: local.HaloMetalBench was uninstalled with the user's approval (container backed up to HaloMetalBench/Results/iphone-container-backup; it held a later, unfinished re-run; the Phase 2 PASS result was already exported).",
+  "STEP 3: 1977 px is odd, so 4:2:0 encoding failed until faces were padded by one edge row/column (cropped back for PSNR). AV1 crf 30/38 never reached 35-37 dB on the 2×2-AA scenes, so crf 46/54/63 (preset 6, as aa_av1.py) were added for the textured scene.",
+  "Phase 6A AV1 player content: plain scene, 160 px faces with 2×2 AA, closed-GOP AV1 (keyint 30); quarter-res = 80 px (¼ of the pixels). A first AV1 correctness run failed with VTDecompressionSessionCreate -12913 (too many decoder sessions open at once); fixed by keeping one variant alive. First car captures pointed away from the cars; re-aimed.",
+  "Metal renderer crashed at teardown (DispatchSemaphore freed below its initial value); fixed before the reported Metal sessions.",
+  "STEP 4.1: upload concurrency is capped by the number of chunk documents (6 for 8 MiB, 12 for 4 MiB); parallel 16/32 applies to the pipelined 512-KiB GetFile download. STEP 3 extra encodes were running on the Mac during these four runs (not paused). Interface traffic for the four runs: 407.6 MB (all en* interfaces).",
+  "STEP 4.2: first attempt received 0 bytes (iOS Local Network permission); after the phone joined the Mac's Wi-Fi and allowed access, both streams ran. The phone decodes one position (6 faces) at a time, so the plain stream's stalls are decode-limited. Telegram stream traffic: 40.1 MB + 250.5 MB downloaded, 1.8 MB uploaded.",
+  "Total Telegram test traffic this run: about 0.70 GB (≤ 1 GB). All created messages deleted in finally blocks; leftover test messages 0 in every run.",
+  "STEP 5 skipped (see section 6)."
+ ],
+ "raw_files": [
+  "halo_py/runs/step1_verify.json, step1_ffmpeg_encoders.txt, validate_facebake.json, step2a_sha256.json, step2c_assets.json",
+  "halo_py/runs/device/probe1/probe.json",
+  "halo_py/runs/device/corr1/, corr3/ (correctness.json + .rgba captures); step2_correctness_hevc.json, step2_correctness_av1.json, step2c_car_truth.json",
+  "halo_py/runs/device/sessA/cube-hevc*.json, sessA2/cube-av1*.json, sessA2/metal-reference*.json, sessA4/metal-halo*.json (run A: session, _input_script, _idle)",
+  "halo_py/runs/device/sessB/{cube-hevc,cube-av1,metal-halo,metal-reference}{,_input_script,_idle}.json, probe.json (run B)",
+  "halo_py/runs/traces/sessA_cube-hevc.trace, sessA2_cube-av1.trace, sessA4_metal-halo.trace, sessA2_metal-reference.trace (+ the short failed traces)",
+  "halo_py/runs/trace_gpu_{cube-hevc,cube-av1,metal-halo,metal-reference}.json",
+  "halo_py/runs/step3_sizes.json, step3_extra.json, step3_sizes.log; encoded streams in halo_py/streams/step3/",
+  "halo_py/runs/step4_c{8,4}_p{16,32}_striped.json (+ .log), step4_telegram_status.json",
+  "halo_py/runs/step4_relay_plain_1977_av1_q38_p4_s5.json, step4_relay_textured_1977_av1_q38_p4_s5.json; device/stream2/, device/stream3/ (phone side)",
+  "Player source: HaloCubeNode/App/*.swift; face bake: HaloCubeNode/Bake; scripts: halo_py/runs/*.py"
+ ]
+}

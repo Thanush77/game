@@ -1,0 +1,1246 @@
+{
+  "device" : "Intel(R) UHD Graphics 617",
+  "gameDrawIssued" : false,
+  "gameFrameProduced" : false,
+  "gameplayQualified" : false,
+  "originalRenderStatesQualified" : false,
+  "passed" : false,
+  "phoneUsed" : false,
+  "pipelines" : [
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/default.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 3,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 0,
+      "pixelSHA256" : "aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73",
+      "recipeKey" : "470739fad858bdafbbb3bdce4e440fce54b043dcace7087656a9e1d0b3155e43",
+      "renderTargetMask" : 1,
+      "technique" : "draw",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18",
+      "vertexStride" : 36
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/grass.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 3,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 4,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 0,
+      "pixelSHA256" : "0d0f2468c6b6239d22fcaa888eb41cdafe44e5a90eae43df478a8d4f18960ab9",
+      "recipeKey" : "67793a593e64b1f557fd93516eb10bd9406190e8cfc53e6b7dcb2373bb187738",
+      "renderTargetMask" : 15,
+      "technique" : "deferred_draw",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "a86cc31f9f8cc1f20c38698bff7bda58990719b7bc8818bfe2d02af59ae2009a",
+      "vertexStride" : 40
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/grass.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 3,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 4,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 0,
+      "pixelSHA256" : "2fe6b20251189bb89b0c92e152b502f5f3cecbcf1d4d728ec536812e14d573a4",
+      "recipeKey" : "b23af3e038f43e7d72da7752ad01c5f25c79f67fd806a9cd1f34e6ffdb6bde42",
+      "renderTargetMask" : 15,
+      "technique" : "deferredLOD0_draw",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "a86cc31f9f8cc1f20c38698bff7bda58990719b7bc8818bfe2d02af59ae2009a",
+      "vertexStride" : 40
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/grass.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 3,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 4,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 0,
+      "pixelSHA256" : "2fe6b20251189bb89b0c92e152b502f5f3cecbcf1d4d728ec536812e14d573a4",
+      "recipeKey" : "a56d708afde8075ce7532350bcaef8f2d574ab6058d9b80f61dc616976de2c52",
+      "renderTargetMask" : 15,
+      "technique" : "deferredLOD1_draw",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "62daefb0274c55031dbec8d653ab1023b680c0653279477f37aaf156153536c1",
+      "vertexStride" : 40
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/grass.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 0,
+      "pixelSHA256" : "2fe6b20251189bb89b0c92e152b502f5f3cecbcf1d4d728ec536812e14d573a4",
+      "recipeKey" : "fe2f5c8f0fb397047cefa61908ebfcf6186fd3c35c10aee1bbf1834fd864f06f",
+      "renderTargetMask" : 15,
+      "technique" : "deferredLOD2_draw",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "035aa5077e4d8f90a19af27207806b43fd8561ef7f59bae9fa9b29b4eb787f32",
+      "vertexStride" : 40
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/grass.fxc",
+      "fragmentBindingCount" : 1,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 3,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 4,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 0,
+      "pixelSHA256" : "9ae530ff465609863c8e30d0206df294cd26da50629e7c8e21ba033a97a00f89",
+      "recipeKey" : "dbd3a5b761c71666344fc4d1ee5a03256729e1a6371bc8568dfed4659e8f5435",
+      "renderTargetMask" : 1,
+      "technique" : "deferredLOD0_drawshadow",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "1b6c9686352dccf905f78b60dfae23f58e4c59df22d5ac03dc45c0b46be76c8e",
+      "vertexStride" : 40
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/grass.fxc",
+      "fragmentBindingCount" : 1,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 4,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 0,
+      "pixelSHA256" : "9ae530ff465609863c8e30d0206df294cd26da50629e7c8e21ba033a97a00f89",
+      "recipeKey" : "de81503d8f482b34ed2f38ded1c1171c11575dbd67dd604b7fe377d257d7d3c5",
+      "renderTargetMask" : 1,
+      "technique" : "deferredLOD1_drawshadow",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "5ca78b72abab874b1f5801e2ee397c72ae8179a5771da8c9c2e633737707bea5",
+      "vertexStride" : 40
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/grass.fxc",
+      "fragmentBindingCount" : 1,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 0,
+      "pixelSHA256" : "9ae530ff465609863c8e30d0206df294cd26da50629e7c8e21ba033a97a00f89",
+      "recipeKey" : "b9eba38da5e5ab956826822a8f63aba876c70f20339d34c699919f82405a01bc",
+      "renderTargetMask" : 1,
+      "technique" : "deferredLOD2_drawshadow",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "3b54c182ee46085ed8e8de3881adffd6bf4790c2bc6bace42f9873a8b3f886f2",
+      "vertexStride" : 40
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/grass.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 3,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 4,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 0,
+      "pixelSHA256" : "1202df99f44dd83a012069cf244578a272f6fb73bc9f8e2867f0b816bde4dc19",
+      "recipeKey" : "1be8def97b120713522def3b9d53957e29803d2d8926baef144958b24779aea2",
+      "renderTargetMask" : 1,
+      "technique" : "draw",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "a86cc31f9f8cc1f20c38698bff7bda58990719b7bc8818bfe2d02af59ae2009a",
+      "vertexStride" : 40
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/grass.fxc",
+      "fragmentBindingCount" : 1,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 0,
+      "pixelSHA256" : "eee9093393e964dad86229572ff4ed615458e734abb0b9a5af51d573748ffc29",
+      "recipeKey" : "8b8e520809e93857e911e77be3dfbd1b08ad5a0ea6909435c47bcdb45bb1e4f1",
+      "renderTargetMask" : 15,
+      "technique" : "blitFakedGBuf",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "67e64d08341834ef64c6a0181cfc6bcf76e313458a642436bc1f21626bb56545",
+      "vertexStride" : 40
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 0,
+      "pixelSHA256" : "20af4f8995db63d25cdeb747358f76e4142dd2530ee06710359085e89b92b5d7",
+      "recipeKey" : "9daa9ce589ec1d024840c19672e6c55babd87d16752ff5f2c985346c9f1e0bc5",
+      "renderTargetMask" : 1,
+      "technique" : "sky",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "f4f94b2cedac870e3a6347c64a0398a3e91bec06520a106607f13348fbbf7170",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 1,
+      "pixelSHA256" : "f566af6e65fc8ebb468ad929ccd8f4e1c81b767bcc8958618279a78b2eb28140",
+      "recipeKey" : "c879a73dade682b8ec592c4dec741c290193c3dea40d6d26fef998337a150f7a",
+      "renderTargetMask" : 1,
+      "technique" : "sky",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "f4f94b2cedac870e3a6347c64a0398a3e91bec06520a106607f13348fbbf7170",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 2,
+      "pixelSHA256" : "209a55b0d09eabf82401f73ab0be1192de7dcbd657c0660a36604a2dcd251bbc",
+      "recipeKey" : "efd159a6f16d6d3412d93b1620121d460b4a3ff54563a2172eed022363c766e9",
+      "renderTargetMask" : 1,
+      "technique" : "sky",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "f4f94b2cedac870e3a6347c64a0398a3e91bec06520a106607f13348fbbf7170",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 3,
+      "pixelSHA256" : "ecb59147974d2618499f53dff6b93a94b061627453ef4dcb6e002c1e3aa806f1",
+      "recipeKey" : "1662d2152d5c615822ee1632da9a365343a53428d99b598537b7cee6100e346e",
+      "renderTargetMask" : 1,
+      "technique" : "sky",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "f4f94b2cedac870e3a6347c64a0398a3e91bec06520a106607f13348fbbf7170",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 6,
+      "pixelSHA256" : "d5448d9fe12a2c0ff0030e9a043f5ae01ef116d5a4083bc6cd36147b005907b9",
+      "recipeKey" : "4411004c0611661c2c4fd290f0b2f644116c81ba80911809b591ae0cc1609b92",
+      "renderTargetMask" : 1,
+      "technique" : "sky",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "f4f94b2cedac870e3a6347c64a0398a3e91bec06520a106607f13348fbbf7170",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 7,
+      "pixelSHA256" : "a07404be5baa419db98d67c528fbda16bc1f757fe7469e72fb343de0e56112aa",
+      "recipeKey" : "c026b6048bac20572ff72139c2b2e630d9a98379256b029ed32719aea0a1d18a",
+      "renderTargetMask" : 1,
+      "technique" : "sky",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "f4f94b2cedac870e3a6347c64a0398a3e91bec06520a106607f13348fbbf7170",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 10,
+      "pixelSHA256" : "250df2834809e7d1bf5c421424ec91dbe9806eaec54b11ba5f3ed9134b3983e7",
+      "recipeKey" : "721d58467e7199e2cf88927884af5a5bc9b58a527447c461f29429ffa3ce202c",
+      "renderTargetMask" : 1,
+      "technique" : "sky",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "f4f94b2cedac870e3a6347c64a0398a3e91bec06520a106607f13348fbbf7170",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 11,
+      "pixelSHA256" : "060c84463861ff7fc8f8d350b371113b1dc913898c06886c8717f9ef39a5e8cc",
+      "recipeKey" : "1060025f2e7c3526ee270185ea73fb9138173e6ecdd9765098d23fcd6f2c6609",
+      "renderTargetMask" : 1,
+      "technique" : "sky",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "f4f94b2cedac870e3a6347c64a0398a3e91bec06520a106607f13348fbbf7170",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 14,
+      "pixelSHA256" : "44c51c46d66ed4b11874f45b284b535ed88ed614dbba81fc3a4390e64561228c",
+      "recipeKey" : "cd7b01bbd0e925ee17129d9d6cc4d875332de9ef111fdd2a1c321693dac83463",
+      "renderTargetMask" : 1,
+      "technique" : "sky",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "f4f94b2cedac870e3a6347c64a0398a3e91bec06520a106607f13348fbbf7170",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 15,
+      "pixelSHA256" : "4131452222b12b0517358d69b6622f02c7d2e3fa20e6a37579e6cbfcb97cedf7",
+      "recipeKey" : "c3203935d244c70d10827ccc1f75eca78b458efb3c76f39ff70b99d1658e65bd",
+      "renderTargetMask" : 1,
+      "technique" : "sky",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "f4f94b2cedac870e3a6347c64a0398a3e91bec06520a106607f13348fbbf7170",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 0,
+      "pixelSHA256" : "4307acc7b7ff264f5fdb1f82bd13317c16fe64cc2bcec17d2eb4ac67a3f76aa8",
+      "recipeKey" : "0a597f9389cb021571507c97b60659534b590f9f484fd87b8670805c9893779d",
+      "renderTargetMask" : 1,
+      "technique" : "sky_water_reflection",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "f4f94b2cedac870e3a6347c64a0398a3e91bec06520a106607f13348fbbf7170",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 1,
+      "pixelSHA256" : "dba092e5445368d051eec7058ea91a0f3d714df2fa56ed34213c0265eeb7bf71",
+      "recipeKey" : "2f3ca281ade7539d675d67dcd702cb535df000e5551afb7d6e3ec7b84c6f2fa0",
+      "renderTargetMask" : 1,
+      "technique" : "sky_water_reflection",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "f4f94b2cedac870e3a6347c64a0398a3e91bec06520a106607f13348fbbf7170",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 2,
+      "pixelSHA256" : "e2000ef2459973b0cfbfc627006f47fb45c41f3a4609f6f62be888a289d8f926",
+      "recipeKey" : "3bb4afa5e0656d3f019cdc6281429e02dbbb475325bdfb78f4009650e991dcf1",
+      "renderTargetMask" : 1,
+      "technique" : "sky_water_reflection",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "f4f94b2cedac870e3a6347c64a0398a3e91bec06520a106607f13348fbbf7170",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 3,
+      "pixelSHA256" : "f2ace7e9705dfc7a587d90f24193f13b355bfc6d5f10b4203e46f343b53f8e9f",
+      "recipeKey" : "be0632c9d4fec521194dae214a75a457c7bfabefa76e460f20373066f7bf1d1f",
+      "renderTargetMask" : 1,
+      "technique" : "sky_water_reflection",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "f4f94b2cedac870e3a6347c64a0398a3e91bec06520a106607f13348fbbf7170",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 6,
+      "pixelSHA256" : "18c5c3c0a8ca75dd9d5b13d53f3e3da63591793897572dec96fee3b42b0c555d",
+      "recipeKey" : "4fbe2c5ee619ca5e8b7221c463dd2fd4351ddb3a2999752cd287ca9b6824fb60",
+      "renderTargetMask" : 1,
+      "technique" : "sky_water_reflection",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "f4f94b2cedac870e3a6347c64a0398a3e91bec06520a106607f13348fbbf7170",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 7,
+      "pixelSHA256" : "903809e6f595c3871772ec37f98a68db0025e9000c8acf0e1ce40eaeb23ba40f",
+      "recipeKey" : "9fa804cd42d2899e2e4d9650cc48ec8094de61b794c27926fdd465c0f58f6ffc",
+      "renderTargetMask" : 1,
+      "technique" : "sky_water_reflection",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "f4f94b2cedac870e3a6347c64a0398a3e91bec06520a106607f13348fbbf7170",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 10,
+      "pixelSHA256" : "e84a44ce03fd9f83abc6a005b6cb4fd0b0d494bd51b308173a585bef2e1d61aa",
+      "recipeKey" : "00b3a7c719380f72b06711604232f4f1ddab402c61bb3409e0500c89f6afceed",
+      "renderTargetMask" : 1,
+      "technique" : "sky_water_reflection",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "f4f94b2cedac870e3a6347c64a0398a3e91bec06520a106607f13348fbbf7170",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 11,
+      "pixelSHA256" : "282e0437c49719d26d05a052956fc1a7030526a9cfe93695aa02bc1906bf64c5",
+      "recipeKey" : "54156d579f30b3ac2ad9ec39fba82069b958e86930c1cb323af24d8b8b1bad30",
+      "renderTargetMask" : 1,
+      "technique" : "sky_water_reflection",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "f4f94b2cedac870e3a6347c64a0398a3e91bec06520a106607f13348fbbf7170",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 14,
+      "pixelSHA256" : "be50cd463658c848338a285be0f93d17bd07ad93196c32cd18f3ed212e5c3423",
+      "recipeKey" : "e4cc93b01972ad0aef77b505f440b9d00f4a566b5981b25b3350624c008e19b1",
+      "renderTargetMask" : 1,
+      "technique" : "sky_water_reflection",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "f4f94b2cedac870e3a6347c64a0398a3e91bec06520a106607f13348fbbf7170",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 15,
+      "pixelSHA256" : "65f1d6c52f2eef2cce125a47ededc6f95c83425460ca3431bff97642e64a331f",
+      "recipeKey" : "e026b37ddc6651224e6c1b41e6191829fdc21b76fa31c8c36e0112ce3196558b",
+      "renderTargetMask" : 1,
+      "technique" : "sky_water_reflection",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "f4f94b2cedac870e3a6347c64a0398a3e91bec06520a106607f13348fbbf7170",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 0,
+      "pixelSHA256" : "bfc261d43fef26a31c8e0acf6c9319bf0326445a80979a5bd80a75e5c44df3db",
+      "recipeKey" : "f2bc1b8f2f17a6b894abb3be9e9f55df5340805dcd6b866f43bf1ba93f8bf162",
+      "renderTargetMask" : 1,
+      "technique" : "moon",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "e7305e9fe0e386d5985efbc04dd6b310233ea6793e3c8d07e9f64b8aa63303fe",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 0,
+      "pixelSHA256" : "99c01591e18ce43e1e3ea3341451ae84d1443b8c8592a90b5ff37f78eb85574d",
+      "recipeKey" : "40e0c0e661bacac3424c4c0284e781af135028a82c03f8260ed219b1e5dda6b9",
+      "renderTargetMask" : 1,
+      "technique" : "moon_water_reflection",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "e7305e9fe0e386d5985efbc04dd6b310233ea6793e3c8d07e9f64b8aa63303fe",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 0,
+      "pixelSHA256" : "2a10dd18abda5d7fb4805016187d6dc7091dbd7c9235d144500d541daa73e1ec",
+      "recipeKey" : "83c3f243d72c8544564294e07f3fa5fe4ba539c47c13aae01a72dd627390b305",
+      "renderTargetMask" : 1,
+      "technique" : "moon_mirror_reflection",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "e7305e9fe0e386d5985efbc04dd6b310233ea6793e3c8d07e9f64b8aa63303fe",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 1,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 0,
+      "pixelSHA256" : "7d1dd3886d1ec87c7484cd122ac87a8a48049c8253bef1dd21293125bf2a2025",
+      "recipeKey" : "d4dc1e054b22ae532e6a995c92115a0a3125ad60ea8a804d85c7ae1ca70f6496",
+      "renderTargetMask" : 1,
+      "technique" : "sun",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "a670c9f6dbfa55767fe5fa1044e71048c87dee4471200484350e6979823cf880",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 1,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 0,
+      "pixelSHA256" : "9db19d7ff5d732c16236d2aec0f86d159b27762a552ac0273f9a77b3f149e57e",
+      "recipeKey" : "a05720df2d58fe53a665c884197f95a5d85255355c18f62b283b81fc282cf9f6",
+      "renderTargetMask" : 1,
+      "technique" : "sun_water_reflection",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "a670c9f6dbfa55767fe5fa1044e71048c87dee4471200484350e6979823cf880",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 0,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 0,
+      "pixelSHA256" : "0d21ede7130983a547054d0e3f30943dc53eb884dd1b2083df15cbc47fadc556",
+      "recipeKey" : "b52768b6ef42a09a636eade61432838496caa5aba59c425a1d62ea72fa2160bc",
+      "renderTargetMask" : 1,
+      "technique" : "sun_seethrough",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "a670c9f6dbfa55767fe5fa1044e71048c87dee4471200484350e6979823cf880",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 2,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 0,
+      "pixelSHA256" : "1d6846313effc08285128856a5675c6d8d13f2feec8342502d0dec1065a3b750",
+      "recipeKey" : "351b7bbb36ccf59bf784014781da3070061f71452c81f7c22b1eb7e84ed8168b",
+      "renderTargetMask" : 1,
+      "technique" : "draw_perlin_noise",
+      "vertexBindingCount" : 1,
+      "vertexSHA256" : "029007dfc4288af47439ac3e3bf6d0e1bda27e348a06742318f886c0ee8778a3",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 1,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 0,
+      "pixelSHA256" : "9ffc4239e5915d7132b2a43f22628c2bb142823b4f403630d4820408462212e1",
+      "recipeKey" : "209f2afc51c447d8b2f285c25446a3325c3375e0dbb3264025079ced35560e90",
+      "renderTargetMask" : 1,
+      "technique" : "sky_plane",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "2c6b55b30939c01143774c2a291fb09b8cc1c75d76d8b8dc9fcb44c96d577b93",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 1,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 1,
+      "pixelSHA256" : "7dbc180648f5c853602483fc2f12966bc2168b86e177999d6e1d982ca374f6a9",
+      "recipeKey" : "658413790c74006b30ad5dc6733f1631e48a6f1e4adf589695c875e7ee4a4b87",
+      "renderTargetMask" : 1,
+      "technique" : "sky_plane",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "2c6b55b30939c01143774c2a291fb09b8cc1c75d76d8b8dc9fcb44c96d577b93",
+      "vertexStride" : 28
+    },
+    {
+      "control" : false,
+      "effect" : "shaders\/win32_40_final\/sky_system.fxc",
+      "fragmentBindingCount" : 1,
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        }
+      ],
+      "passed" : true,
+      "passIndex" : 0,
+      "pixelSHA256" : "e855fbddcd42f35b5b29c0f829f3e8826afc82298c25746a5fc15c6d0f7c100a",
+      "recipeKey" : "a1d34ef67badcd4c48cc8f386ecd4cdf2eda918a1a22646206073d870b37516b",
+      "renderTargetMask" : 1,
+      "technique" : "sun_visibility",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "fcf560abea44cc9895ddbbd4289fbc80aab854c8279ad4a09719b76608913199",
+      "vertexStride" : 28
+    },
+    {
+      "control" : true,
+      "effect" : "shaders\/win32_40_final\/default.fxc",
+      "error" : "original-vertex-recipe-or-active-attribute-rejected",
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 3,
+          "type" : 6
+        }
+      ],
+      "passed" : false,
+      "passIndex" : 0,
+      "pixelSHA256" : "aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73",
+      "recipeKey" : "missing-consumed-position",
+      "renderTargetMask" : 1,
+      "technique" : "draw",
+      "vertexSHA256" : "6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18"
+    },
+    {
+      "control" : true,
+      "effect" : "shaders\/win32_40_final\/default.fxc",
+      "error" : "original-vertex-recipe-or-active-attribute-rejected",
+      "observedVertexAttributes" : [
+        {
+          "active" : true,
+          "index" : 0,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 1,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 2,
+          "type" : 6
+        },
+        {
+          "active" : true,
+          "index" : 3,
+          "type" : 6
+        }
+      ],
+      "passed" : false,
+      "passIndex" : 0,
+      "pixelSHA256" : "aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73",
+      "recipeKey" : "impossible-stride",
+      "renderTargetMask" : 1,
+      "technique" : "draw",
+      "vertexSHA256" : "6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18"
+    }
+  ],
+  "variant" : "Original interleaved mesh offsets\/strides; typed32-bit MRT compatibility only; no original draw state",
+  "vertexFormatConversionExecuted" : false
+}

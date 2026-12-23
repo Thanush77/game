@@ -1,0 +1,131 @@
+{
+  "dds": {
+    "alphaMode": "unspecified",
+    "declaredColorSpace": "unspecified",
+    "format": "BC1",
+    "height": 8,
+    "levels": [
+      {
+        "bytes": 32,
+        "height": 8,
+        "level": 0,
+        "offset": 128,
+        "width": 8
+      },
+      {
+        "bytes": 8,
+        "height": 4,
+        "level": 1,
+        "offset": 160,
+        "width": 4
+      },
+      {
+        "bytes": 8,
+        "height": 2,
+        "level": 2,
+        "offset": 168,
+        "width": 2
+      },
+      {
+        "bytes": 8,
+        "height": 1,
+        "level": 3,
+        "offset": 176,
+        "width": 1
+      }
+    ],
+    "mipCount": 4,
+    "width": 8
+  },
+  "decoderSHA256": "a326891e380d6da30dfe109eaa5ba7c2c08461e4183209956b93e3e09579ef4f",
+  "materialProfileBindingQualified": false,
+  "outputs": [
+    {
+      "bytes": 80,
+      "decodedRGBASHA256": "eb989e67d0e8511b1eb9627574ffe7b2d8a5d274cfcadc3322e52e229d567639",
+      "height": 8,
+      "level": 0,
+      "path": "mip-000-linear.astc",
+      "profile": "linear",
+      "sha256": "581092adfa7098e32921c2db728476568832b73cc2d9f136316c856a19ff19b0",
+      "width": 8
+    },
+    {
+      "bytes": 80,
+      "decodedRGBASHA256": "eb989e67d0e8511b1eb9627574ffe7b2d8a5d274cfcadc3322e52e229d567639",
+      "height": 8,
+      "level": 0,
+      "path": "mip-000-srgb.astc",
+      "profile": "srgb",
+      "sha256": "143b999913012c3cb64e0df4b1fc5157424ab83181aa8b203338e8b6b2179564",
+      "width": 8
+    },
+    {
+      "bytes": 32,
+      "decodedRGBASHA256": "55127b35e706257e5d30ed0e616b5353e572d1fe3a0793a67352459ed758910c",
+      "height": 4,
+      "level": 1,
+      "path": "mip-001-linear.astc",
+      "profile": "linear",
+      "sha256": "c616ef71d665ba9dd2117784b79c2344228ff063c08052bb48d78560f2c0ce7f",
+      "width": 4
+    },
+    {
+      "bytes": 32,
+      "decodedRGBASHA256": "55127b35e706257e5d30ed0e616b5353e572d1fe3a0793a67352459ed758910c",
+      "height": 4,
+      "level": 1,
+      "path": "mip-001-srgb.astc",
+      "profile": "srgb",
+      "sha256": "c616ef71d665ba9dd2117784b79c2344228ff063c08052bb48d78560f2c0ce7f",
+      "width": 4
+    },
+    {
+      "bytes": 32,
+      "decodedRGBASHA256": "2f64240aefb462ae0ed71fb736441e031bb03e3d5f1cad4479669b241d8938a5",
+      "height": 2,
+      "level": 2,
+      "path": "mip-002-linear.astc",
+      "profile": "linear",
+      "sha256": "919a982695680e681724bc201da9aa1ccb48604e502229bedba55223ef1655f2",
+      "width": 2
+    },
+    {
+      "bytes": 32,
+      "decodedRGBASHA256": "2f64240aefb462ae0ed71fb736441e031bb03e3d5f1cad4479669b241d8938a5",
+      "height": 2,
+      "level": 2,
+      "path": "mip-002-srgb.astc",
+      "profile": "srgb",
+      "sha256": "919a982695680e681724bc201da9aa1ccb48604e502229bedba55223ef1655f2",
+      "width": 2
+    },
+    {
+      "bytes": 32,
+      "decodedRGBASHA256": "ba60d892420b175c3b04c9050a3ee7ef52fa01c3ccacd3214e66e30b755c9837",
+      "height": 1,
+      "level": 3,
+      "path": "mip-003-linear.astc",
+      "profile": "linear",
+      "sha256": "3eca53851b5232855fc78e3511ff69d7b3d64c724f6124d0c527982ce8d9f7fe",
+      "width": 1
+    },
+    {
+      "bytes": 32,
+      "decodedRGBASHA256": "ba60d892420b175c3b04c9050a3ee7ef52fa01c3ccacd3214e66e30b755c9837",
+      "height": 1,
+      "level": 3,
+      "path": "mip-003-srgb.astc",
+      "profile": "srgb",
+      "sha256": "3eca53851b5232855fc78e3511ff69d7b3d64c724f6124d0c527982ce8d9f7fe",
+      "width": 1
+    }
+  ],
+  "owner": 42,
+  "recipe": "dds-bc1237-mips-astc-two-profiles-4x4-thorough-v1",
+  "sourceSHA256": "89db9ad9ba446dffe2beb5fd931dcd719639f2843f22a2e2cb2ae7747b5a761d",
+  "taskCacheKey": "ab4eff4066e66c2e59ce40c4fd3b25cf9d30cf0aed4f7d14f104ffbe9dc56650",
+  "toolSHA256": "f0dacc8e079bbfeaa5c807783e8c46269e14e3cee398096b5d4ba64229e024a0",
+  "version": 1,
+  "wholeGamePrepared": false
+}

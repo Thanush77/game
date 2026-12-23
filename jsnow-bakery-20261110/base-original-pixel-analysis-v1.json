@@ -1,0 +1,48 @@
+{
+  "status": "ACTUAL_SELECTED_GTA_SOURCE_PIXELS_RECHECKED_NOT_GAME_FRAMES",
+  "preparationReceiptSHA256": "f825a9577f6d7845c10a7fa15a72f3d24a9e086c12446ed282deb33e1bbea6d6",
+  "textures": [
+    {
+      "name": "rope",
+      "width": 256,
+      "height": 256,
+      "distinctDecodedRGBAColors": 464,
+      "decodedRGBASHA256": "d17fefb9baf3e8208b5295e9e4334aa2d4d88f20253f78895912bcc30025938c",
+      "uniformWhitePlaceholder": false
+    },
+    {
+      "name": "steel_cable",
+      "width": 128,
+      "height": 128,
+      "distinctDecodedRGBAColors": 1233,
+      "decodedRGBASHA256": "91c702ad5bcc231f220973f1439a8e91045aa8c8b8216ed1f53773ea8be6113f",
+      "uniformWhitePlaceholder": false
+    },
+    {
+      "name": "rope_n",
+      "width": 128,
+      "height": 128,
+      "distinctDecodedRGBAColors": 1365,
+      "decodedRGBASHA256": "1429e9655ebb5fa67436419163d1f6d25b8b3d6645ba29144a80f9cbb159f4ab",
+      "uniformWhitePlaceholder": false
+    },
+    {
+      "name": "steel_cable_n",
+      "width": 128,
+      "height": 128,
+      "distinctDecodedRGBAColors": 774,
+      "decodedRGBASHA256": "3e98fdd391a66e85470828f2c6350ee18e9f82baafdca953347b60d354296c82",
+      "uniformWhitePlaceholder": false
+    },
+    {
+      "name": "waterclear",
+      "width": 256,
+      "height": 256,
+      "distinctDecodedRGBAColors": 284,
+      "decodedRGBASHA256": "cd77517a04fe51d2d0218fa42e9d0b24f42ff334d0c344c3c7bbdc66a6ee38d1",
+      "uniformWhitePlaceholder": false
+    }
+  ],
+  "priorDiagnosticAttempt": "Reused output path in temporary directory rejected by decoder; corrected to unique per-texture paths. No engine/original/receipt changes.",
+  "gameFrameProduced": false
+}

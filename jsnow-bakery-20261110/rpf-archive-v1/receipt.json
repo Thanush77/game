@@ -1,0 +1,22 @@
+{
+  "status": "INCOMPLETE",
+  "startedUTC": "2026-11-10T06:53:30.007477+00:00",
+  "sourceSHA256": {
+    "jsnow/Bakery/rpf_archive.py": "2e698118c50775cd5a9c7aa1e705365cc3b9eaf886d16d2b46849aa35d3aea63",
+    "jsnow/Bakery/auto_baker.py": "6855ae65fac4fd81caa8f6bc9f450f91a9bc172dc80655120a57cd9949f36784",
+    "Scripts/check_jsnow_rpf_archive.py": "a0e11c8e4d7a272e968be50bef46a659ed9637d2745642e7515c6b233cd2233a"
+  },
+  "phoneUsed": false,
+  "liveTelegram": false,
+  "gameExecuted": false,
+  "wholeGamePrepared": false,
+  "gameplayQualified": false,
+  "fps120Qualified": false,
+  "phone10PercentQualified": false,
+  "fiveHourHeatQualified": false,
+  "failure": "AssertionError: ('payload outside rejected', 'rpf7-directory-range')",
+  "finishedUTC": "2026-11-10T06:53:30.009905+00:00",
+  "artifactSHA256": {
+    "owned.rpf": "07d3f6329d9d86c3536f78df97e7dbb46fb4d1ef45e273814113588b3c31978b"
+  }
+}

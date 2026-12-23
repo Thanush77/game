@@ -1,0 +1,1504 @@
+{
+  "status": "ORIGINAL_SHADER_FEATURE_GATE_INVENTORY_NOT_COMPILER_OR_RENDER_PROOF",
+  "fxcReceiptSHA256": "94ef53841f15269df9d386e7e7458c5c068278d748bb66cb25e415849ca6e363",
+  "currentWrapperSHA256": "045e8b70b9a3018d36a4369551a2823ca22e4f0509d9fd89d3af2e56afb652ea",
+  "externalEncryptedResearchReferenceUsed": true,
+  "eligibleForCompilerAttempt": [
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 10,
+      "name": "VS_northVertexInputBump_PNTri",
+      "bytes": 920,
+      "sha256": "ca8d0974d5d40e3bddbb989ba187f5a3edb303f72dfbb059ee1c8abb4400efc4",
+      "currentGateDeclinesReason": null,
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 19,
+      "name": "VS_CascadeShadows_draw_PNTri",
+      "bytes": 660,
+      "sha256": "aa4419302e2c132156e5be363934e794c6f1f9ea0ade5ec9320e9a1b12304900",
+      "currentGateDeclinesReason": null,
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 10,
+      "name": "VS_northVertexInputBump_PNTri",
+      "bytes": 920,
+      "sha256": "ca8d0974d5d40e3bddbb989ba187f5a3edb303f72dfbb059ee1c8abb4400efc4",
+      "currentGateDeclinesReason": null,
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 17,
+      "name": "VS_CascadeShadows_draw_PNTri",
+      "bytes": 660,
+      "sha256": "aa4419302e2c132156e5be363934e794c6f1f9ea0ade5ec9320e9a1b12304900",
+      "currentGateDeclinesReason": null,
+      "reflectionAndRuntimeBindingQualified": false
+    }
+  ],
+  "firstDeclinedFeatureCounts": {
+    "opcode-104": 41,
+    "opcode-88": 2,
+    "opcode-90": 53,
+    "opcode-54": 1,
+    "opcode-98": 5,
+    "opcode-96": 14,
+    "token-form-outside-current-wrapper": 4,
+    "stage-domain": 6,
+    "stage-geometry": 8,
+    "stage-hull": 6
+  },
+  "rows": [
+    {
+      "fxc": "shaders/win32_40_final/water.fxc",
+      "stage": "vertex",
+      "slot": 1,
+      "name": "VS_WaterFlat",
+      "bytes": 2384,
+      "sha256": "08fff5d6f7342ab7f6656ebeee24ce788232bd3771017886ad1179034873797e",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/water.fxc",
+      "stage": "vertex",
+      "slot": 2,
+      "name": "VS_WaterTess",
+      "bytes": 4156,
+      "sha256": "d81307e5c19f19df9b0790cdf908b518469294bd2969cec85543753ef16d70b2",
+      "currentGateDeclinesReason": "opcode-88",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/water.fxc",
+      "stage": "vertex",
+      "slot": 3,
+      "name": "VS_WaterVSRT",
+      "bytes": 2364,
+      "sha256": "b87d494a3c880a0b6907c8d6cbd0fcdffc359301f1855aaf06182be3bcffa5ec",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/water.fxc",
+      "stage": "vertex",
+      "slot": 4,
+      "name": "VS_Water",
+      "bytes": 2384,
+      "sha256": "08fff5d6f7342ab7f6656ebeee24ce788232bd3771017886ad1179034873797e",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/water.fxc",
+      "stage": "vertex",
+      "slot": 5,
+      "name": "VS_WaterDepth",
+      "bytes": 1208,
+      "sha256": "38f33ce6e3f764493d19cf0a2c9a48dfe5af6b4dcaa423f86d42508f5d7598b0",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/water.fxc",
+      "stage": "vertex",
+      "slot": 6,
+      "name": "VS_WaterDepthTess",
+      "bytes": 2804,
+      "sha256": "d61892f36df21fb76ddeb809f8687ee81d4a8f1c0b181cf9bab770327e6eec32",
+      "currentGateDeclinesReason": "opcode-88",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/water.fxc",
+      "stage": "vertex",
+      "slot": 7,
+      "name": "VS_WaterLOD",
+      "bytes": 1500,
+      "sha256": "ac7b7d8951d2db5da64e4719fede8ab8538289fa022b905ecf42b62bc714e083",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/water.fxc",
+      "stage": "vertex",
+      "slot": 8,
+      "name": "VS_WaterFLOD",
+      "bytes": 2352,
+      "sha256": "5243c7945522945cebd91e74f404ecbeaa4c3f17b5e116ea14f50b16e0fc685e",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/water.fxc",
+      "stage": "vertex",
+      "slot": 9,
+      "name": "VS_WaterFLODBlack",
+      "bytes": 980,
+      "sha256": "654899b2158248bcbd643b4c1421db95a1f7727af5dab4af010f87de00989b81",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/water.fxc",
+      "stage": "pixel",
+      "slot": 1,
+      "name": "PS_WaterFog",
+      "bytes": 5664,
+      "sha256": "0bd68a749836eeb1079cd70340bdafe7a61d81eb81a4264e91065bb592a6a154",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/water.fxc",
+      "stage": "pixel",
+      "slot": 2,
+      "name": "PS_WaterFogVSRT",
+      "bytes": 5660,
+      "sha256": "5189453e648a654716eac4f5d379c6680e430423f3f378241d0fbab5f2e66dcd",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/water.fxc",
+      "stage": "pixel",
+      "slot": 3,
+      "name": "PS_Water",
+      "bytes": 7720,
+      "sha256": "fd1c3a9cd46d6a4c3db745dee69cb40beb8d0867084be7ac9bd0020be4f37b42",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/water.fxc",
+      "stage": "pixel",
+      "slot": 4,
+      "name": "PS_WaterTess",
+      "bytes": 7932,
+      "sha256": "be40eec2da4bd349d420b537b127115cdde92bd7127650b430825a4a8957ec87",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/water.fxc",
+      "stage": "pixel",
+      "slot": 5,
+      "name": "PS_WaterSinglePass",
+      "bytes": 11592,
+      "sha256": "55ba203410bdaf73123c722a503117e34758f3a3160dfa5af6ff38ca83ad2b1c",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/water.fxc",
+      "stage": "pixel",
+      "slot": 6,
+      "name": "PS_UnderwaterHigh",
+      "bytes": 5952,
+      "sha256": "a91e580040994a273eb1b1c58d457832be1e174663b6ba814cfc590a68cf1a32",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/water.fxc",
+      "stage": "pixel",
+      "slot": 7,
+      "name": "PS_UnderwaterLow",
+      "bytes": 4948,
+      "sha256": "ef6332e1dd9f399f5f126229b82d73a4833d9a4217ddd82d35aee85e57b16b71",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/water.fxc",
+      "stage": "pixel",
+      "slot": 8,
+      "name": "PS_WaterDepth",
+      "bytes": 600,
+      "sha256": "fae1584c157aa819a5099154fe4d4520da345de9c6369a0e3f4e8db5e6f8e812",
+      "currentGateDeclinesReason": "opcode-54",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/water.fxc",
+      "stage": "pixel",
+      "slot": 9,
+      "name": "PS_OceanHeight",
+      "bytes": 1560,
+      "sha256": "a4178188db62c16b491a0286886f9b89523bb812047dfa1ff78b9cbf1d188b4e",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/water.fxc",
+      "stage": "pixel",
+      "slot": 10,
+      "name": "PS_WaterLOD",
+      "bytes": 3628,
+      "sha256": "b75b76e70a3617fd096a2c9968a223012e346c196fd54d490845e319b8194844",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/water.fxc",
+      "stage": "pixel",
+      "slot": 11,
+      "name": "PS_WaterUnderwaterLOD",
+      "bytes": 4380,
+      "sha256": "f91cbd7bd4ec58e885e8cb3f1b41402df14bfb1b7f9da229f78f2c9f0102ab5c",
+      "currentGateDeclinesReason": "opcode-98",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/water.fxc",
+      "stage": "pixel",
+      "slot": 12,
+      "name": "PS_WaterFLOD",
+      "bytes": 7768,
+      "sha256": "c6a226bcce8ba078b4a96fdc4de0672dc867e4a7fc336a3adf5a33526c3f3708",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/water.fxc",
+      "stage": "pixel",
+      "slot": 13,
+      "name": "PS_WaterFLODBlack",
+      "bytes": 888,
+      "sha256": "e7e547fdec95a1cf29ac018473031b6ace7144b1cfb9c4e59cf91d95f24bba39",
+      "currentGateDeclinesReason": "opcode-98",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 1,
+      "name": "VS_Transform",
+      "bytes": 4740,
+      "sha256": "6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 2,
+      "name": "VS_TransformSkin",
+      "bytes": 5608,
+      "sha256": "7ac14d02062cd0c9994baffcaa92dee17ea5774b46f120875769a63c333123e8",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 3,
+      "name": "VS_Transform_DOF",
+      "bytes": 4796,
+      "sha256": "8e816da383233fc50af0ae1b8ab1be8cc91025501a65702c4ef2fa482014302d",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 4,
+      "name": "VS_LWShadowTransformGSInst",
+      "bytes": 6352,
+      "sha256": "2444f207791d64fb0c7540a03a6333f669ee5f097eaf2b3dba4c37ff833602a9",
+      "currentGateDeclinesReason": "opcode-96",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 5,
+      "name": "VS_LW4ShadowTransformGSInst",
+      "bytes": 6352,
+      "sha256": "2444f207791d64fb0c7540a03a6333f669ee5f097eaf2b3dba4c37ff833602a9",
+      "currentGateDeclinesReason": "opcode-96",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 6,
+      "name": "VS_LW8ShadowTransformGSInst",
+      "bytes": 6352,
+      "sha256": "2444f207791d64fb0c7540a03a6333f669ee5f097eaf2b3dba4c37ff833602a9",
+      "currentGateDeclinesReason": "opcode-96",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 7,
+      "name": "VS_TransformUnlit",
+      "bytes": 1344,
+      "sha256": "0a05801838aba36c63371c3d662cd3405101642af4d7e29b2b9f5b34ea434f29",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 8,
+      "name": "VS_TransformSkinUnlit",
+      "bytes": 2320,
+      "sha256": "84084b0e1e8a4731d819ffadb92c8a9a6978ba99081bccbf2d73673871e07c73",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 9,
+      "name": "VS_TransformD",
+      "bytes": 4384,
+      "sha256": "e1557cc5fbb982ccdde232b143f8d331a083d9fc801f23788f9574510897f7bf",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 10,
+      "name": "VS_northVertexInputBump_PNTri",
+      "bytes": 920,
+      "sha256": "ca8d0974d5d40e3bddbb989ba187f5a3edb303f72dfbb059ee1c8abb4400efc4",
+      "currentGateDeclinesReason": null,
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 11,
+      "name": "VS_TransformSkinD",
+      "bytes": 5252,
+      "sha256": "2906c57d0255f4df690cfd50b6cefcc9f1d00b745ad6aea8513858cc4afea053",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 12,
+      "name": "VS_northSkinVertexInputBump_PNTri",
+      "bytes": 1940,
+      "sha256": "554705b3840536f8579df8d40d8262f6c8a64cd933b3583f66372b13bdd3ec7e",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 13,
+      "name": "VS_TransformWaterReflection",
+      "bytes": 2012,
+      "sha256": "5fffdd1b33679bafbea60cddf3182e4b14c5e5523ce48e9d634769f107719a2f",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 14,
+      "name": "VS_TransformSkinWaterReflection",
+      "bytes": 3064,
+      "sha256": "ecb0eebdc142a8e82e71cee4b2d28e6cddddabbe63536eab6fbc47ca20a5143b",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 15,
+      "name": "VS_TransformCube",
+      "bytes": 4260,
+      "sha256": "7209854c1b045577e4788d7f811ad664b02c3f9ddeb174e49125e9a44d9ccb96",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 16,
+      "name": "VS_Transform_SeeThrough",
+      "bytes": 1968,
+      "sha256": "4ee7ce5f666990f68fe803a3704551f171e7bb77a34ad6afc580abfff970e072",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 17,
+      "name": "VS_TransformSkin_SeeThrough",
+      "bytes": 2964,
+      "sha256": "b0948a1a28a2ea88044df16aefadf16ba9740dacebd6b93473fbfc86a83c12b3",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 18,
+      "name": "VS_CascadeShadows_draw",
+      "bytes": 956,
+      "sha256": "6ddf5f5a3734f643646143956a75b47d72e998cb3109c2caf273c484e1805146",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 19,
+      "name": "VS_CascadeShadows_draw_PNTri",
+      "bytes": 660,
+      "sha256": "aa4419302e2c132156e5be363934e794c6f1f9ea0ade5ec9320e9a1b12304900",
+      "currentGateDeclinesReason": null,
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 20,
+      "name": "VS_CascadeShadows_draw_instanced",
+      "bytes": 2368,
+      "sha256": "f707230afffe7ae4c72648dcde3a27134ccd67becb91fe0218fa3d1aacbbd36e",
+      "currentGateDeclinesReason": "opcode-96",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 21,
+      "name": "VS_CascadeShadows_draw_PNTri_instanced",
+      "bytes": 784,
+      "sha256": "ee4028bccd5377d07df485aaf35cb15496940f421a74d131a2284bfd95907960",
+      "currentGateDeclinesReason": "opcode-96",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 22,
+      "name": "VS_CascadeShadows_drawskinned",
+      "bytes": 1952,
+      "sha256": "e9b3e32d8db3258fd9ef28ee714924aac7e21e6c0ea96586bee762c9fc206b5d",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 23,
+      "name": "VS_CascadeShadows_drawskinned_PNTri",
+      "bytes": 1712,
+      "sha256": "861d7f746d2939401f5546708588847848ec602d8282dba1cf2249db4ff49324",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 24,
+      "name": "VS_CascadeShadows_drawskinned_instanced",
+      "bytes": 3368,
+      "sha256": "324f33755ce0c2283ce238d2252b42736229f647f4f325b1fc8f509b88ac32c6",
+      "currentGateDeclinesReason": "opcode-96",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 25,
+      "name": "VS_CascadeShadows_drawskinned_PNTri_instanced",
+      "bytes": 1836,
+      "sha256": "716f16db8e159c92312039161bcd8f7b20ee90cab876063f3e462f93477d104f",
+      "currentGateDeclinesReason": "opcode-96",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 26,
+      "name": "VS_LinearDepth",
+      "bytes": 1412,
+      "sha256": "52664fac8b35953f50e00e3be65f60e3627b3449391174f53e684ebdc83289fb",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "vertex",
+      "slot": 27,
+      "name": "VS_LinearDepthSkin",
+      "bytes": 2408,
+      "sha256": "ea654ea703171d37fbdc7d44133e3a331d1f06eacc80a52d020d7d1185fa41b4",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 1,
+      "name": "PS_Textured_Eight",
+      "bytes": 20796,
+      "sha256": "aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 2,
+      "name": "PS_Textured_Zero_DOF",
+      "bytes": 13300,
+      "sha256": "b5854cca076ca6010740e9d39f841c14392e2f07c611b9e6e67f938c1db3dec8",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 3,
+      "name": "PS_Textured_Zero_CutOut",
+      "bytes": 13144,
+      "sha256": "0b345cc12ae93ce7591ce55e7dde3afd433dc29c685a8aa5d84675dfe7cffe51",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 4,
+      "name": "PS_LWShadowTexturedGSInst",
+      "bytes": 13068,
+      "sha256": "fce42c22fbaf57da1e3769e2c66f036fff1487745de9b5d442a9c12bca6ff089",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 5,
+      "name": "PS_Textured_Zero",
+      "bytes": 13068,
+      "sha256": "fce42c22fbaf57da1e3769e2c66f036fff1487745de9b5d442a9c12bca6ff089",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 6,
+      "name": "PS_Textured_Four_DOF",
+      "bytes": 17140,
+      "sha256": "f1a353b3a1814f4d43975c8afe0af0e1ee8068f9b731b0cee77a0a3757caacee",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 7,
+      "name": "PS_Textured_Four_CutOut",
+      "bytes": 16984,
+      "sha256": "edcc3c0a0fa1296055efdfac05bbbe9003574dc6c53dd696887c937e03051f2b",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 8,
+      "name": "PS_LW4ShadowTexturedGSInst",
+      "bytes": 16908,
+      "sha256": "5277f4849d8fe2f51a7a68d36b20ebc7f8e322c7bfcef87323428e3522a0bfa9",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 9,
+      "name": "PS_Textured_Four",
+      "bytes": 16908,
+      "sha256": "5277f4849d8fe2f51a7a68d36b20ebc7f8e322c7bfcef87323428e3522a0bfa9",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 10,
+      "name": "PS_Textured_Eight_DOF",
+      "bytes": 21028,
+      "sha256": "5bda915a5972fdf1a40792003ee190b3a363706700424f77f52d11571ef3a2b8",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 11,
+      "name": "PS_Textured_Eight_CutOut",
+      "bytes": 20872,
+      "sha256": "03d003cb515b5c848f0a07623ce5b619b77b2e0dd87d3d363be75410386cb1d8",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 12,
+      "name": "PS_LW8ShadowTexturedGSInst",
+      "bytes": 20796,
+      "sha256": "aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 13,
+      "name": "PS_TexturedUnlit",
+      "bytes": 1752,
+      "sha256": "e7b66e43d544f3160353d1cd5dd82d90c4100f0cbc0ef03788934bd3677969e4",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 14,
+      "name": "PS_DeferredTextured",
+      "bytes": 4648,
+      "sha256": "b92fa8bb740f28160d0cb24b4a050acb416f813127d57b7b8b0420281fd0c199",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 15,
+      "name": "PS_DeferredTextured_AlphaClipC",
+      "bytes": 5004,
+      "sha256": "0e3e312abfc02ae6b5a3fbb8e5bceea16c18f765214a795565855c34a1d300ae",
+      "currentGateDeclinesReason": "token-form-outside-current-wrapper",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 16,
+      "name": "PS_DeferredTextured_AlphaClipNC",
+      "bytes": 5004,
+      "sha256": "0e3e312abfc02ae6b5a3fbb8e5bceea16c18f765214a795565855c34a1d300ae",
+      "currentGateDeclinesReason": "token-form-outside-current-wrapper",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 17,
+      "name": "PS_DeferredTextured_AlphaClip2",
+      "bytes": 2824,
+      "sha256": "a9ebaf7f599af41557ecbeb33fb7cdfc8aa43b6887acd9250e13a69102bf12c1",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 18,
+      "name": "PS_DeferredTextured_SubSampleAlpha",
+      "bytes": 5092,
+      "sha256": "1451206c564aea46b8c6bde4cdac154c18c0b31216609fe79c851237715a40c0",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 19,
+      "name": "PS_TexturedWaterReflection",
+      "bytes": 11164,
+      "sha256": "40a2e2306d7347aea4aba650a91d59a5b963af2878f30df4802215d1b38086f8",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 20,
+      "name": "PS_TexturedWaterReflectionAlphaTest",
+      "bytes": 11204,
+      "sha256": "158346bd90b8ae834c0e49ef6f08671cbf10a9d7c3f71b77eed35bc76f40f373",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 21,
+      "name": "PS_TexturedCube",
+      "bytes": 5908,
+      "sha256": "af33db49f6f9941b2bf52a64badb601901d02d3eaa482e5c16f963e738f19c43",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 22,
+      "name": "PS_SeeThrough",
+      "bytes": 2140,
+      "sha256": "c65b54ec3929ff06cfd83c07efbf75c261f1eca28bef8d9c062f11aaaa862668",
+      "currentGateDeclinesReason": "opcode-98",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 23,
+      "name": "PS_Textured_UI",
+      "bytes": 13116,
+      "sha256": "be95a1f6373ed546a3080cb2be42a811ff0faaa03e40557ffdd54521ca597df4",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 24,
+      "name": "PS_CascadeShadows_texture",
+      "bytes": 2300,
+      "sha256": "dfa8b764cdf8444a0082afd9d422c32904d154b1211bd242d9851c55d17e5020",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 25,
+      "name": "PS_LinearDepthOpaque",
+      "bytes": 988,
+      "sha256": "68fde691a6362b182b404c01cb1058258251a6fb35b13a6d0e4398ff8d1afc84",
+      "currentGateDeclinesReason": "opcode-98",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "pixel",
+      "slot": 26,
+      "name": "PS_LinearDepth",
+      "bytes": 2264,
+      "sha256": "c3aab7fe9deaeb5e62390d4380ec1ed858fe5caefad27edaad404599377b322b",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "domain",
+      "slot": 1,
+      "name": "DS_TransformD_PNTri",
+      "bytes": 7408,
+      "sha256": "3b859ba180da2579a201c3826b7febf9e482867fcbcf1feba1c77c88b55927ea",
+      "currentGateDeclinesReason": "stage-domain",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "domain",
+      "slot": 2,
+      "name": "DS_CascadeShadows_PNTri",
+      "bytes": 2600,
+      "sha256": "d42d3a383a47e4074bf352c4cdeda17a21b9a8aeb2fc5eca52bed5d94919bf6c",
+      "currentGateDeclinesReason": "stage-domain",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "domain",
+      "slot": 3,
+      "name": "DS_CascadeShadows_PNTri_instanced",
+      "bytes": 4092,
+      "sha256": "478e54b74d724f3612af31590f6adcf3b7c973ab03e27f34ebb5be2360724fea",
+      "currentGateDeclinesReason": "stage-domain",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "geometry",
+      "slot": 1,
+      "name": "GS_LWShadowGSInstPassThrough",
+      "bytes": 1428,
+      "sha256": "be670a3a5d5a547616f54756dbd98d61c93b2a4cf6ea1ceb8b74a35b9bb6c572",
+      "currentGateDeclinesReason": "stage-geometry",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "geometry",
+      "slot": 2,
+      "name": "GS_LW4ShadowGSInstPassThrough",
+      "bytes": 1428,
+      "sha256": "be670a3a5d5a547616f54756dbd98d61c93b2a4cf6ea1ceb8b74a35b9bb6c572",
+      "currentGateDeclinesReason": "stage-geometry",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "geometry",
+      "slot": 3,
+      "name": "GS_LW8ShadowGSInstPassThrough",
+      "bytes": 1428,
+      "sha256": "be670a3a5d5a547616f54756dbd98d61c93b2a4cf6ea1ceb8b74a35b9bb6c572",
+      "currentGateDeclinesReason": "stage-geometry",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "geometry",
+      "slot": 4,
+      "name": "GS_ShadowInstPassThrough",
+      "bytes": 936,
+      "sha256": "4c88b225cedcbfb6620149ae8fe45d6562e3d9f90095bb656c67467fa9fe82e5",
+      "currentGateDeclinesReason": "stage-geometry",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "hull",
+      "slot": 1,
+      "name": "HS_northVertexInputBump_PNTri",
+      "bytes": 11536,
+      "sha256": "92332b3e967b324fdce300f9ae1b756fe9df847a74f640368f46e078803abedc",
+      "currentGateDeclinesReason": "stage-hull",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "hull",
+      "slot": 2,
+      "name": "HS_CascadeShadows_PNTri",
+      "bytes": 10356,
+      "sha256": "861e948b7510c669a04f7231ca6b73aed2c3c8e367958c302ee992554be3ec45",
+      "currentGateDeclinesReason": "stage-hull",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "stage": "hull",
+      "slot": 3,
+      "name": "HS_CascadeShadows_PNTri_instanced",
+      "bytes": 10436,
+      "sha256": "c724ef73402ca53cccb851a38c66dc4a999e9bb60c1e9bd3c2a555bd58d97e04",
+      "currentGateDeclinesReason": "stage-hull",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 1,
+      "name": "VS_Transform",
+      "bytes": 5128,
+      "sha256": "4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 2,
+      "name": "VS_TransformSkin",
+      "bytes": 6112,
+      "sha256": "944326b231281313631e2c39d87a75fd183d4c0386afe70b60ebd13a1444218a",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 3,
+      "name": "VS_Transform_DOF",
+      "bytes": 5184,
+      "sha256": "fc4f87cb7b21c7d4af080340d0fbd39de71602db8a00da30da62c50788b249df",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 4,
+      "name": "VS_LWShadowTransformGSInst",
+      "bytes": 6740,
+      "sha256": "e168cc974e51cfd4a9079370b4b5f05fa4aec29f17c801f7eab4850750daa8e8",
+      "currentGateDeclinesReason": "opcode-96",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 5,
+      "name": "VS_LW4ShadowTransformGSInst",
+      "bytes": 6740,
+      "sha256": "e168cc974e51cfd4a9079370b4b5f05fa4aec29f17c801f7eab4850750daa8e8",
+      "currentGateDeclinesReason": "opcode-96",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 6,
+      "name": "VS_LW8ShadowTransformGSInst",
+      "bytes": 6740,
+      "sha256": "e168cc974e51cfd4a9079370b4b5f05fa4aec29f17c801f7eab4850750daa8e8",
+      "currentGateDeclinesReason": "opcode-96",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 7,
+      "name": "VS_TransformUnlit",
+      "bytes": 1344,
+      "sha256": "0a05801838aba36c63371c3d662cd3405101642af4d7e29b2b9f5b34ea434f29",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 8,
+      "name": "VS_TransformSkinUnlit",
+      "bytes": 2320,
+      "sha256": "84084b0e1e8a4731d819ffadb92c8a9a6978ba99081bccbf2d73673871e07c73",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 9,
+      "name": "VS_TransformD",
+      "bytes": 4716,
+      "sha256": "2be8df50325c0e349d93fa7fa896f9e4ee474e4a39bb6baa6990d1cf4c84dbe8",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 10,
+      "name": "VS_northVertexInputBump_PNTri",
+      "bytes": 920,
+      "sha256": "ca8d0974d5d40e3bddbb989ba187f5a3edb303f72dfbb059ee1c8abb4400efc4",
+      "currentGateDeclinesReason": null,
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 11,
+      "name": "VS_TransformSkinD",
+      "bytes": 5700,
+      "sha256": "c2a93f43d5c512b5a2b9d4238f6a865f817ea7db07cd4e20ec965562e23d097f",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 12,
+      "name": "VS_northSkinVertexInputBump_PNTri",
+      "bytes": 2056,
+      "sha256": "6cc1985ed103e393fcd65d33c0a7b8f419755ba4071de34416033634389b795f",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 13,
+      "name": "VS_TransformWaterReflection",
+      "bytes": 2012,
+      "sha256": "5fffdd1b33679bafbea60cddf3182e4b14c5e5523ce48e9d634769f107719a2f",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 14,
+      "name": "VS_TransformSkinWaterReflection",
+      "bytes": 3096,
+      "sha256": "3b3f2d0bc17e3be3a31e6aad7cc2febe9cfdc278acb3af4aac7afac75d7e90d5",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 15,
+      "name": "VS_TransformCube",
+      "bytes": 4260,
+      "sha256": "7209854c1b045577e4788d7f811ad664b02c3f9ddeb174e49125e9a44d9ccb96",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 16,
+      "name": "VS_CascadeShadows_draw",
+      "bytes": 956,
+      "sha256": "6ddf5f5a3734f643646143956a75b47d72e998cb3109c2caf273c484e1805146",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 17,
+      "name": "VS_CascadeShadows_draw_PNTri",
+      "bytes": 660,
+      "sha256": "aa4419302e2c132156e5be363934e794c6f1f9ea0ade5ec9320e9a1b12304900",
+      "currentGateDeclinesReason": null,
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 18,
+      "name": "VS_CascadeShadows_draw_instanced",
+      "bytes": 2368,
+      "sha256": "f707230afffe7ae4c72648dcde3a27134ccd67becb91fe0218fa3d1aacbbd36e",
+      "currentGateDeclinesReason": "opcode-96",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 19,
+      "name": "VS_CascadeShadows_draw_PNTri_instanced",
+      "bytes": 784,
+      "sha256": "ee4028bccd5377d07df485aaf35cb15496940f421a74d131a2284bfd95907960",
+      "currentGateDeclinesReason": "opcode-96",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 20,
+      "name": "VS_CascadeShadows_drawskinned",
+      "bytes": 1952,
+      "sha256": "e9b3e32d8db3258fd9ef28ee714924aac7e21e6c0ea96586bee762c9fc206b5d",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 21,
+      "name": "VS_CascadeShadows_drawskinned_PNTri",
+      "bytes": 1712,
+      "sha256": "861d7f746d2939401f5546708588847848ec602d8282dba1cf2249db4ff49324",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 22,
+      "name": "VS_CascadeShadows_drawskinned_instanced",
+      "bytes": 3368,
+      "sha256": "324f33755ce0c2283ce238d2252b42736229f647f4f325b1fc8f509b88ac32c6",
+      "currentGateDeclinesReason": "opcode-96",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 23,
+      "name": "VS_CascadeShadows_drawskinned_PNTri_instanced",
+      "bytes": 1836,
+      "sha256": "716f16db8e159c92312039161bcd8f7b20ee90cab876063f3e462f93477d104f",
+      "currentGateDeclinesReason": "opcode-96",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 24,
+      "name": "VS_LinearDepth",
+      "bytes": 1412,
+      "sha256": "52664fac8b35953f50e00e3be65f60e3627b3449391174f53e684ebdc83289fb",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "vertex",
+      "slot": 25,
+      "name": "VS_LinearDepthSkin",
+      "bytes": 2408,
+      "sha256": "ea654ea703171d37fbdc7d44133e3a331d1f06eacc80a52d020d7d1185fa41b4",
+      "currentGateDeclinesReason": "opcode-104",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "pixel",
+      "slot": 1,
+      "name": "PS_Textured_Eight",
+      "bytes": 28204,
+      "sha256": "b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "pixel",
+      "slot": 2,
+      "name": "PS_Textured_Zero_DOF",
+      "bytes": 16312,
+      "sha256": "2d89e1157733632e3b65100b169fb40669059b7d3edca36667e637e7c9bcb84f",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "pixel",
+      "slot": 3,
+      "name": "PS_Textured_Zero_CutOut",
+      "bytes": 16156,
+      "sha256": "d720294cd942d59ced993e5c999075573bb729681f99b0afdfed1fd828412513",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "pixel",
+      "slot": 4,
+      "name": "PS_LWShadowTexturedGSInst",
+      "bytes": 16080,
+      "sha256": "dafd6561c6db39aab7110cfb4fa37bf8d3830c651e3b23fac93bdda8bb4f4f7b",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "pixel",
+      "slot": 5,
+      "name": "PS_Textured_Zero",
+      "bytes": 16080,
+      "sha256": "dafd6561c6db39aab7110cfb4fa37bf8d3830c651e3b23fac93bdda8bb4f4f7b",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "pixel",
+      "slot": 6,
+      "name": "PS_Textured_Four_DOF",
+      "bytes": 22452,
+      "sha256": "9f576a3cb7eeaadc91a4db9f2c5ec485556211fe83fb990193f52b0fb58057ee",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "pixel",
+      "slot": 7,
+      "name": "PS_Textured_Four_CutOut",
+      "bytes": 22296,
+      "sha256": "1383dffd04393f941b697d057698d8066ca30742f60a491ccf0cf8e4326da3ad",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "pixel",
+      "slot": 8,
+      "name": "PS_LW4ShadowTexturedGSInst",
+      "bytes": 22220,
+      "sha256": "334457c00e5bf7bdf9a9959fa3b056947078c96ab6023cdc02bb74135bc419d2",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "pixel",
+      "slot": 9,
+      "name": "PS_Textured_Four",
+      "bytes": 22220,
+      "sha256": "334457c00e5bf7bdf9a9959fa3b056947078c96ab6023cdc02bb74135bc419d2",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "pixel",
+      "slot": 10,
+      "name": "PS_Textured_Eight_DOF",
+      "bytes": 28436,
+      "sha256": "39b281d25fb63032abc749bb8fe17e95f942326c0147fa78d27b8887ca0f0997",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "pixel",
+      "slot": 11,
+      "name": "PS_Textured_Eight_CutOut",
+      "bytes": 28280,
+      "sha256": "4ba5beb3e38a8800e4d1f06fc77cf2ca1de14e9b4ec40a66dcf6d2cf5034acb7",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "pixel",
+      "slot": 12,
+      "name": "PS_LW8ShadowTexturedGSInst",
+      "bytes": 28204,
+      "sha256": "b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "pixel",
+      "slot": 13,
+      "name": "PS_TexturedUnlit",
+      "bytes": 1752,
+      "sha256": "e7b66e43d544f3160353d1cd5dd82d90c4100f0cbc0ef03788934bd3677969e4",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "pixel",
+      "slot": 14,
+      "name": "PS_DeferredTextured",
+      "bytes": 5644,
+      "sha256": "147571939acdce41de4c01b4fd42b42ba6ce81471dd5af25ac51595e5007ed8d",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "pixel",
+      "slot": 15,
+      "name": "PS_DeferredTextured_AlphaClipC",
+      "bytes": 6000,
+      "sha256": "89e4ea7cfaf5bc68a3cfbccc966cf6793504328b203022ba1d74de7c8a3aa481",
+      "currentGateDeclinesReason": "token-form-outside-current-wrapper",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "pixel",
+      "slot": 16,
+      "name": "PS_DeferredTextured_AlphaClipNC",
+      "bytes": 6000,
+      "sha256": "89e4ea7cfaf5bc68a3cfbccc966cf6793504328b203022ba1d74de7c8a3aa481",
+      "currentGateDeclinesReason": "token-form-outside-current-wrapper",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "pixel",
+      "slot": 17,
+      "name": "PS_DeferredTextured_AlphaClip2",
+      "bytes": 2992,
+      "sha256": "c9a705be8e3285f3280fdb838d39fafa0abe1a7a79b5974f4f36493e4fd13cab",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "pixel",
+      "slot": 18,
+      "name": "PS_DeferredTextured_SubSampleAlpha",
+      "bytes": 6088,
+      "sha256": "db981df5ba4458d60fbecf7f6c157d32e1ff8a9aae7cdc351c8e71c4edd063cd",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "pixel",
+      "slot": 19,
+      "name": "PS_TexturedWaterReflection",
+      "bytes": 11164,
+      "sha256": "40a2e2306d7347aea4aba650a91d59a5b963af2878f30df4802215d1b38086f8",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "pixel",
+      "slot": 20,
+      "name": "PS_TexturedWaterReflectionAlphaTest",
+      "bytes": 11204,
+      "sha256": "158346bd90b8ae834c0e49ef6f08671cbf10a9d7c3f71b77eed35bc76f40f373",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "pixel",
+      "slot": 21,
+      "name": "PS_TexturedCube",
+      "bytes": 5908,
+      "sha256": "af33db49f6f9941b2bf52a64badb601901d02d3eaa482e5c16f963e738f19c43",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "pixel",
+      "slot": 22,
+      "name": "PS_CascadeShadows_texture",
+      "bytes": 2300,
+      "sha256": "dfa8b764cdf8444a0082afd9d422c32904d154b1211bd242d9851c55d17e5020",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "pixel",
+      "slot": 23,
+      "name": "PS_LinearDepthOpaque",
+      "bytes": 988,
+      "sha256": "68fde691a6362b182b404c01cb1058258251a6fb35b13a6d0e4398ff8d1afc84",
+      "currentGateDeclinesReason": "opcode-98",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "pixel",
+      "slot": 24,
+      "name": "PS_LinearDepth",
+      "bytes": 2264,
+      "sha256": "c3aab7fe9deaeb5e62390d4380ec1ed858fe5caefad27edaad404599377b322b",
+      "currentGateDeclinesReason": "opcode-90",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "domain",
+      "slot": 1,
+      "name": "DS_TransformD_PNTri",
+      "bytes": 7844,
+      "sha256": "96f19ca655993e3577bcbf6aad224113eeecc93107516fb10f1211abdb1da7c6",
+      "currentGateDeclinesReason": "stage-domain",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "domain",
+      "slot": 2,
+      "name": "DS_CascadeShadows_PNTri",
+      "bytes": 2600,
+      "sha256": "d42d3a383a47e4074bf352c4cdeda17a21b9a8aeb2fc5eca52bed5d94919bf6c",
+      "currentGateDeclinesReason": "stage-domain",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "domain",
+      "slot": 3,
+      "name": "DS_CascadeShadows_PNTri_instanced",
+      "bytes": 4092,
+      "sha256": "478e54b74d724f3612af31590f6adcf3b7c973ab03e27f34ebb5be2360724fea",
+      "currentGateDeclinesReason": "stage-domain",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "geometry",
+      "slot": 1,
+      "name": "GS_LWShadowGSInstPassThrough",
+      "bytes": 1752,
+      "sha256": "6648f046499174d7c5d438f4e612795555d6768e458157273d58f27448aac057",
+      "currentGateDeclinesReason": "stage-geometry",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "geometry",
+      "slot": 2,
+      "name": "GS_LW4ShadowGSInstPassThrough",
+      "bytes": 1752,
+      "sha256": "6648f046499174d7c5d438f4e612795555d6768e458157273d58f27448aac057",
+      "currentGateDeclinesReason": "stage-geometry",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "geometry",
+      "slot": 3,
+      "name": "GS_LW8ShadowGSInstPassThrough",
+      "bytes": 1752,
+      "sha256": "6648f046499174d7c5d438f4e612795555d6768e458157273d58f27448aac057",
+      "currentGateDeclinesReason": "stage-geometry",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "geometry",
+      "slot": 4,
+      "name": "GS_ShadowInstPassThrough",
+      "bytes": 936,
+      "sha256": "4c88b225cedcbfb6620149ae8fe45d6562e3d9f90095bb656c67467fa9fe82e5",
+      "currentGateDeclinesReason": "stage-geometry",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "hull",
+      "slot": 1,
+      "name": "HS_northVertexInputBump_PNTri",
+      "bytes": 11536,
+      "sha256": "92332b3e967b324fdce300f9ae1b756fe9df847a74f640368f46e078803abedc",
+      "currentGateDeclinesReason": "stage-hull",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "hull",
+      "slot": 2,
+      "name": "HS_CascadeShadows_PNTri",
+      "bytes": 10356,
+      "sha256": "861e948b7510c669a04f7231ca6b73aed2c3c8e367958c302ee992554be3ec45",
+      "currentGateDeclinesReason": "stage-hull",
+      "reflectionAndRuntimeBindingQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "stage": "hull",
+      "slot": 3,
+      "name": "HS_CascadeShadows_PNTri_instanced",
+      "bytes": 10436,
+      "sha256": "c724ef73402ca53cccb851a38c66dc4a999e9bb60c1e9bd3c2a555bd58d97e04",
+      "currentGateDeclinesReason": "stage-hull",
+      "reflectionAndRuntimeBindingQualified": false
+    }
+  ],
+  "shaderProgramsTranslated": false,
+  "gameFrameProduced": false
+}

@@ -1,0 +1,16 @@
+{
+  "frames" : 182,
+  "health" : 100,
+  "label" : "auto-save-request",
+  "map" : "lq_e0m1",
+  "nativeStatements" : 58464,
+  "nonzeroAudioSamples" : 5080,
+  "origin" : [
+    553.78619384765625,
+    2081.85009765625,
+    -81.763900756835938
+  ],
+  "programLoads" : 1,
+  "serverTime" : 2.8000000782310965,
+  "steps" : 181
+}

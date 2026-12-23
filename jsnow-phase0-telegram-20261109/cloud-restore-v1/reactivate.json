@@ -1,0 +1,60 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "--quiet",
+      "--timeout",
+      "20",
+      "--json-output",
+      "Reports/local/jsnow-phase0-telegram-20261109/cloud-restore-v1/reactivate.json",
+      "device",
+      "process",
+      "launch",
+      "--device",
+      "IPHONE-ID-REMOVED",
+      "--activate",
+      "local.PCGameRuntime"
+    ],
+    "commandType" : "devicectl.device.process.launch",
+    "environment" : {
+      "TERM" : "dumb"
+    },
+    "jsonVersion" : 2,
+    "outcome" : "success",
+    "version" : "397.24"
+  },
+  "result" : {
+    "deviceIdentifier" : "BAF81B3E-0311-477E-A0E2-057C31D013BA",
+    "launchOptions" : {
+      "activatedWhenStarted" : true,
+      "arguments" : [
+
+      ],
+      "environmentVariables" : {
+        "TERM" : "dumb"
+      },
+      "platformSpecificOptions" : {
+
+      },
+      "startStopped" : false,
+      "terminateExistingInstances" : false,
+      "user" : {
+        "active" : true
+      }
+    },
+    "process" : {
+      "auditToken" : [
+        4294967295,
+        501,
+        501,
+        501,
+        501,
+        31007,
+        0,
+        79219
+      ],
+      "executable" : "file:///private/var/containers/Bundle/Application/DDBA795E-5A86-4266-AF98-8B2595F92406/HALLOW.app/PCGameRuntime",
+      "processIdentifier" : 31007
+    }
+  }
+}

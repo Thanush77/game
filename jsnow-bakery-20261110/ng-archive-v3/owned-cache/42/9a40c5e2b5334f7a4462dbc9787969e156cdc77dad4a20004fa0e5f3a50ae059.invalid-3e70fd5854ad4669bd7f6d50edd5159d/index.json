@@ -1,0 +1,83 @@
+{
+  "canPlay": false,
+  "encoding": 1313165391,
+  "entries": [
+    {
+      "child_count": 2,
+      "child_index": 1,
+      "compressed": false,
+      "encrypted": false,
+      "graphics_flags": 0,
+      "index": 0,
+      "kind": "directory",
+      "name": "",
+      "offset": 0,
+      "output_bytes": 0,
+      "path": "",
+      "stored_bytes": 0,
+      "system_flags": 0
+    },
+    {
+      "child_count": 0,
+      "child_index": 0,
+      "compressed": false,
+      "encrypted": false,
+      "graphics_flags": 3489792000,
+      "index": 1,
+      "kind": "resource",
+      "name": "owned.ytd",
+      "offset": 512,
+      "output_bytes": 16384,
+      "path": "owned.ytd",
+      "stored_bytes": 187,
+      "system_flags": 131072
+    },
+    {
+      "child_count": 0,
+      "child_index": 0,
+      "compressed": false,
+      "encrypted": false,
+      "graphics_flags": 1342308352,
+      "index": 2,
+      "kind": "resource",
+      "name": "unsupported.ytd",
+      "offset": 1024,
+      "output_bytes": 16384,
+      "path": "unsupported.ytd",
+      "stored_bytes": 187,
+      "system_flags": 131072
+    }
+  ],
+  "inputs": [
+    {
+      "bytes": 184,
+      "entry": 1,
+      "format": "dds-texture",
+      "originalPath": "owned.ytd",
+      "path": "textures/000001-0000.dds",
+      "resourceSHA256": "1d4c2923eef103fac14a67b0bdaee602a47c0819cab1bbfe1dba12fa6cbf8024",
+      "sha256": "89db9ad9ba446dffe2beb5fd931dcd719639f2843f22a2e2cb2ae7747b5a761d",
+      "textureIndex": 0,
+      "textureName": "owned",
+      "textureNameHash": 305419896
+    }
+  ],
+  "metadataAndPayloadBytesRead": 438,
+  "originalPath": "owned.rpf",
+  "readCalls": 5,
+  "requirements": [
+    {
+      "entry": 1,
+      "path": "owned.ytd",
+      "reason": "rpf7-ytd-material-binding"
+    },
+    {
+      "entry": 2,
+      "path": "unsupported.ytd",
+      "reason": "ytd-version-recipe"
+    }
+  ],
+  "sourceSHA256": "fab4d3309a94d931d8b4817327fb85e36d461caaeb4fa851d5409cbc9a963f5f",
+  "version": 1,
+  "wholeGamePrepared": false
+}

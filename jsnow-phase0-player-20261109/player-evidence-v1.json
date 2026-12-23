@@ -1,0 +1,205 @@
+{
+  "aaaGameplayQualified": false,
+  "artifactSHA256": {
+    "Reports/local/jsnow-phase0-20261109/native-comparison-v1/native/turned.rgb565": "58bb4cdfcb74739588ccea72752968b192fc7dab5c4ba34947d8aa98dfed3dc8",
+    "Reports/local/jsnow-phase0-player-20261109/audio-checks-v1/checks": "dfd1dac7111bc246d1d3b1c4fa836768e72f22a0baa9603b2c6025716a9093c1",
+    "Reports/local/jsnow-phase0-player-20261109/audio-checks-v1/compile.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/audio-checks-v1/compile.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/audio-checks-v1/receipt.json": "6e02425e2298006ab636b3b2264170dc9fdcffb3d7236f08e3aaac231fab8fe3",
+    "Reports/local/jsnow-phase0-player-20261109/audio-checks-v1/run.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/audio-checks-v1/run.stdout": "f091cb5f06da89e076c3dc17d7f8f3357a08197c9291edfc3b6e430a75b69268",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v2/profile.stderr": "a456cb5a25d8bcc3d5a97d368183e08aa8a2eaf4c2d79e10ad8b6b588d0f6c3c",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v2/profile.stdout": "bd66228fa33de85598a27d732e0449db92f0008ea6d26f064515ad84ab90f1a4",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v2/receipt.json": "c6a0685cb4237a79e43d40d32a0f0a31cccff821e6c84cb5637eaba01dcbe102",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v4/AudioRing.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v4/AudioRing.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v4/NativePlayer.app/Info.plist": "6461fd33a7d4016266a116197e9dcf3b478691747ed1c7da3266f6cbb203bc29",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v4/NativePlayer.app/NativePlayer": "aa054bbd51804bdbba2a50087761910f297b3479d5580304ef1493e16c5a6c08",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v4/NativePlayer.app/display.metallib": "080bf6418af2d04e8d6a9fc6c18387cd4e08b4fc79ea415bf530927407ec9eb3",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v4/PlayerBridge.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v4/PlayerBridge.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v4/clone-pak0.pak.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v4/clone-pak0.pak.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v4/clone-pak1.pak.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v4/clone-pak1.pak.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v4/display-library.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v4/display-library.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v4/display-shader.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v4/display-shader.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v4/display.air": "2ecbd3fd2e1745ec3f8e39dd9222595028cb6fbd291dd25c691d470d86120ad4",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v4/player.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v4/player.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v4/receipt.json": "d58c55779e7aa38849300521ff34807a78e41b2e8b8aa0bdd7e42a701ecea547",
+    "Reports/local/jsnow-phase0-player-20261109/mac-display-v1/GameDisplayCheck.app/Contents/MacOS/GameDisplayCheck": "a1726495103e11e3165f43e70540cad64e089ab0f4fe4ea4d0b75be12d55b806",
+    "Reports/local/jsnow-phase0-player-20261109/mac-display-v1/actual-gpu.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/mac-display-v1/actual-gpu.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/mac-display-v1/display.air": "c4251f15d4fed5dee574b05381abae4135c828388cf7584711b2ed3a6784d01f",
+    "Reports/local/jsnow-phase0-player-20261109/mac-display-v1/display.metallib": "ebf43a00f94db48e1f16b3cc46486c01aa410c04e4d02b4a396565f23d2487df",
+    "Reports/local/jsnow-phase0-player-20261109/mac-display-v1/gpu.json": "1bb872aa490a06615a2bad2a1a56deca7f0f7e9c5ac5d53eb2f81cee4cc64965",
+    "Reports/local/jsnow-phase0-player-20261109/mac-display-v1/gpu.json.bgra8": "31db88a6ccb7269e46efd0abd4061e90e2e00fca2f994f79e9a6dbc442b208a5",
+    "Reports/local/jsnow-phase0-player-20261109/mac-display-v1/host.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/mac-display-v1/host.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/mac-display-v1/library.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/mac-display-v1/library.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/mac-display-v1/receipt.json": "5175a02e9427fc12dfe566e77443327f98abac666192d0f7cb4eb69eb542217a",
+    "Reports/local/jsnow-phase0-player-20261109/mac-display-v1/shader.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/mac-display-v1/shader.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "ThirdParty/build/jsnow-phase0-host-ios-v1/libjsnow_phase0_title.a": "0b014aac564caaccc892e6a91e0aacdb634a239da8d3060c4dbeda437b6ffaa0",
+    "ThirdParty/build/jsnow-phase0-host-ios-v1/receipt.json": "770fa99805d8cc219340f105612a857c7e669c201e3c1d982781e6266f74da13"
+  },
+  "createdUTC": "2026-11-09T07:38:25.960155+00:00",
+  "currentCompiledBundleBytes": 202322981,
+  "fiveHourHeatQualified": false,
+  "fps120Qualified": false,
+  "frozenProjectSources": {
+    "Docs/AGENT-COORDINATION.md": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/player-evidence-v1-sources/Docs/AGENT-COORDINATION.md",
+      "sha256": "4562b412d96cd5ba613ad770a68582c140f4fa428a69541954783ed9f5817d52"
+    },
+    "Docs/JSNOW-MAC-BAKERY.md": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/player-evidence-v1-sources/Docs/JSNOW-MAC-BAKERY.md",
+      "sha256": "ee7d96d4f9a0cd666d9d1e92506f7b4d174a73c93c91e5d26b9e82f6e0668232"
+    },
+    "Docs/JSNOW-PHASE0-NATIVE-GAME.md": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/player-evidence-v1-sources/Docs/JSNOW-PHASE0-NATIVE-GAME.md",
+      "sha256": "af9dcbb90460dd312a2dd9217898a9756fb7dfcdc2dd4e3aced7d1fdd306f709"
+    },
+    "Docs/JSNOW-PHASE0-PLAYER.md": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/player-evidence-v1-sources/Docs/JSNOW-PHASE0-PLAYER.md",
+      "sha256": "f6885ca42de22b5a6d3446550cc4a26e5346f87652f8c881e93154bf0d9fc6a8"
+    },
+    "Scripts/build_jsnow_phase0_player_ios.py": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/player-evidence-v1-sources/Scripts/build_jsnow_phase0_player_ios.py",
+      "sha256": "04ef8c1d73c6a7e6ec1ac235c3a5601eaf40cd9bce39b1e00d0e769726ce4f07"
+    },
+    "Scripts/check_jsnow_phase0_display_mac.py": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/player-evidence-v1-sources/Scripts/check_jsnow_phase0_display_mac.py",
+      "sha256": "07d9ca6c83034291b7a9d0eab6451d13b0e7086dad65dba638c3836c93077c06"
+    },
+    "Scripts/renew_hallow_development_profile.py": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/player-evidence-v1-sources/Scripts/renew_hallow_development_profile.py",
+      "sha256": "8a7c5fb484578fafe744f833760f24bb6daca6657e8f2ccf8330d116a78fb5f8"
+    },
+    "Scripts/run_jsnow_phase0_player_device.py": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/player-evidence-v1-sources/Scripts/run_jsnow_phase0_player_device.py",
+      "sha256": "150d6cb0416724af1823516d3e27e7c311db1e0738adb46b8e755e36376271fe"
+    },
+    "Scripts/seal_jsnow_phase0_player.py": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/player-evidence-v1-sources/Scripts/seal_jsnow_phase0_player.py",
+      "sha256": "01528da627751801a7690c3ae90b93ca2cdc6966f002e0b12d796c7cf4acf5f9"
+    },
+    "Scripts/sign_jsnow_phase0_player.py": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/player-evidence-v1-sources/Scripts/sign_jsnow_phase0_player.py",
+      "sha256": "38a5de4c00121b980dc37858d2ec66c73b43c094f844e8003f636b13ccb48f14"
+    },
+    "Tests/JSNOWPhase0AudioChecks.c": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/player-evidence-v1-sources/Tests/JSNOWPhase0AudioChecks.c",
+      "sha256": "5990fdd30139084583c3cbc5577af9befac0aedf62b21b55a55318afc1c8fdb7"
+    },
+    "ThirdParty/NOTICES.md": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/player-evidence-v1-sources/ThirdParty/NOTICES.md",
+      "sha256": "ac79458c3143171af126fc20f2d07f6c8a9b0ae1fd02692253981fa5ad7a3b49"
+    },
+    "jsnow/Phase0/AudioRing.c": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/player-evidence-v1-sources/jsnow/Phase0/AudioRing.c",
+      "sha256": "596643148881cae78f8c9fa490164d999f070df3471e1d01cd1214dc5d36d5cc"
+    },
+    "jsnow/Phase0/ColorMap.h": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/player-evidence-v1-sources/jsnow/Phase0/ColorMap.h",
+      "sha256": "849e9f97ea1293c03cb2b021ef224545efd349fdd18227abf96f43601a5b8a39"
+    },
+    "jsnow/Phase0/Display.metal": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/player-evidence-v1-sources/jsnow/Phase0/Display.metal",
+      "sha256": "cfd77c9f29c035f4a1db452353793e71d4a5e9171d7784e74fd17545a734a171"
+    },
+    "jsnow/Phase0/DisplayCheck.mm": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/player-evidence-v1-sources/jsnow/Phase0/DisplayCheck.mm",
+      "sha256": "3d7fbc8f0cd0bf79424bfca060f30ac7a652f6b0e8543c3e5eeb9b019c70c663"
+    },
+    "jsnow/Phase0/NativePlayer.swift": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/player-evidence-v1-sources/jsnow/Phase0/NativePlayer.swift",
+      "sha256": "53e668a477213365b970c91593102d4e1124a0996e907f9fb4c0496d6cb3cf27"
+    },
+    "jsnow/Phase0/NativePlayerApp.swift": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/player-evidence-v1-sources/jsnow/Phase0/NativePlayerApp.swift",
+      "sha256": "e05c068d54216930eeacbb84df4f42e0ec19bdb231a5209202cf04cb67d0a54b"
+    },
+    "jsnow/Phase0/PlayerBridge.c": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/player-evidence-v1-sources/jsnow/Phase0/PlayerBridge.c",
+      "sha256": "261eac3321212422c71a397dfb4753309cdb3d40c851a152108c55a09ab30381"
+    },
+    "jsnow/Phase0/PlayerBridge.h": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/player-evidence-v1-sources/jsnow/Phase0/PlayerBridge.h",
+      "sha256": "0d088f9e4ab344f1e23e29947827792e0b6971646dd02014d4c1363690c84def"
+    },
+    "jsnow/Phase0/SurfaceBounds.h": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/player-evidence-v1-sources/jsnow/Phase0/SurfaceBounds.h",
+      "sha256": "442acd40921025f5e4e0381db240f30c2dabb9ca5b89d74ef78182cb3d9fff55"
+    },
+    "jsnow/Phase0/TitleHost.c": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/player-evidence-v1-sources/jsnow/Phase0/TitleHost.c",
+      "sha256": "675ac36e9585087fea65e65c5bf1f311ab717135188ec45d9c428ba49f101cd2"
+    },
+    "jsnow/Phase0/TitleHost.h": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/player-evidence-v1-sources/jsnow/Phase0/TitleHost.h",
+      "sha256": "3d869fd3a7f2a20c504d7a8db41e2872902d835262228f148c12da11a142f091"
+    },
+    "jsnow/Phase0/Visibility.h": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/player-evidence-v1-sources/jsnow/Phase0/Visibility.h",
+      "sha256": "336ecda2c57fd975ec285d1ba87527ba0bf4a69698796517cb257af70fcffb87"
+    }
+  },
+  "gpuCheckedPixels": 64000,
+  "gpuDevice": "Intel(R) UHD Graphics 617",
+  "gpuMaximumChannelDifference": 0,
+  "iphoneAvailableInDiscovery": true,
+  "liveTelegram": false,
+  "nextCommands": [
+    "Scripts/sign_jsnow_phase0_player.py --build Reports/local/jsnow-phase0-player-20261109/ios-player-v4 --output FRESH_SIGNED_DIRECTORY",
+    "Scripts/run_jsnow_phase0_player_device.py --build FRESH_SIGNED_DIRECTORY --output FRESH_DEVICE_DIRECTORY"
+  ],
+  "pdfSHA256": "0598dd66f781f1b92eedcb5be2dc94d857c2420173752d5bd69559d53658946e",
+  "phase0Complete": false,
+  "phoneGameExecuted": false,
+  "phonePlayerInstalled": false,
+  "requiredUserAction": "Sign in to the existing Apple account in Xcode Settings Accounts; existing test provisioning returned No Accounts and an expired profile",
+  "sourceBindingsSHA256": {
+    "Scripts/build_jsnow_phase0_player_ios.py": "04ef8c1d73c6a7e6ec1ac235c3a5601eaf40cd9bce39b1e00d0e769726ce4f07",
+    "Scripts/check_jsnow_phase0_display_mac.py": "07d9ca6c83034291b7a9d0eab6451d13b0e7086dad65dba638c3836c93077c06",
+    "Scripts/renew_hallow_development_profile.py": "8a7c5fb484578fafe744f833760f24bb6daca6657e8f2ccf8330d116a78fb5f8",
+    "Tests/JSNOWPhase0AudioChecks.c": "5990fdd30139084583c3cbc5577af9befac0aedf62b21b55a55318afc1c8fdb7",
+    "ThirdParty/NOTICES.md": "ac79458c3143171af126fc20f2d07f6c8a9b0ae1fd02692253981fa5ad7a3b49",
+    "jsnow/Phase0/AudioRing.c": "596643148881cae78f8c9fa490164d999f070df3471e1d01cd1214dc5d36d5cc",
+    "jsnow/Phase0/ColorMap.h": "849e9f97ea1293c03cb2b021ef224545efd349fdd18227abf96f43601a5b8a39",
+    "jsnow/Phase0/Display.metal": "cfd77c9f29c035f4a1db452353793e71d4a5e9171d7784e74fd17545a734a171",
+    "jsnow/Phase0/DisplayCheck.mm": "3d7fbc8f0cd0bf79424bfca060f30ac7a652f6b0e8543c3e5eeb9b019c70c663",
+    "jsnow/Phase0/NativePlayer.swift": "53e668a477213365b970c91593102d4e1124a0996e907f9fb4c0496d6cb3cf27",
+    "jsnow/Phase0/NativePlayerApp.swift": "e05c068d54216930eeacbb84df4f42e0ec19bdb231a5209202cf04cb67d0a54b",
+    "jsnow/Phase0/PlayerBridge.c": "261eac3321212422c71a397dfb4753309cdb3d40c851a152108c55a09ab30381",
+    "jsnow/Phase0/PlayerBridge.h": "0d088f9e4ab344f1e23e29947827792e0b6971646dd02014d4c1363690c84def",
+    "jsnow/Phase0/SurfaceBounds.h": "442acd40921025f5e4e0381db240f30c2dabb9ca5b89d74ef78182cb3d9fff55",
+    "jsnow/Phase0/TitleHost.c": "675ac36e9585087fea65e65c5bf1f311ab717135188ec45d9c428ba49f101cd2",
+    "jsnow/Phase0/TitleHost.h": "3d869fd3a7f2a20c504d7a8db41e2872902d835262228f148c12da11a142f091",
+    "jsnow/Phase0/Visibility.h": "336ecda2c57fd975ec285d1ba87527ba0bf4a69698796517cb257af70fcffb87"
+  },
+  "stages": {
+    "audio": {
+      "path": "Reports/local/jsnow-phase0-player-20261109/audio-checks-v1/receipt.json",
+      "sha256": "6e02425e2298006ab636b3b2264170dc9fdcffb3d7236f08e3aaac231fab8fe3",
+      "status": "NATIVE_AUDIO_RING_BOUNDARY_WRAP_AND_CONCURRENT_SEQUENCE_VERIFIED"
+    },
+    "compiled": {
+      "path": "Reports/local/jsnow-phase0-player-20261109/ios-player-v4/receipt.json",
+      "sha256": "d58c55779e7aa38849300521ff34807a78e41b2e8b8aa0bdd7e42a701ecea547",
+      "status": "UNSIGNED_NATIVE_3D_TITLE_PLAYER_BUILT_SIGNING_REQUIRED"
+    },
+    "mac-display": {
+      "path": "Reports/local/jsnow-phase0-player-20261109/mac-display-v1/receipt.json",
+      "sha256": "5175a02e9427fc12dfe566e77443327f98abac666192d0f7cb4eb69eb542217a",
+      "status": "ACTUAL_MAC_GPU_GAME_FRAME_DISPLAY_SHADER_MATCHES_SOURCE_NOT_PHONE_OR_FPS"
+    }
+  },
+  "status": "NATIVE_PLAYER_COMPILED_AND_REAL_MAC_GPU_PIXELS_VERIFIED_IPHONE_SIGNING_BLOCKED",
+  "tenPercentChipPowerQualified": false,
+  "version": 1
+}

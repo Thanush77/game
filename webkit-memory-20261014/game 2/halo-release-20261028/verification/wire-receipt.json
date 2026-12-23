@@ -1,0 +1,47 @@
+{
+  "status": "PASS",
+  "startedUTC": "2026-10-28T06:38:09.367704+00:00",
+  "sourceSHA256": {
+    "ios/HaloViewController.swift": "e10b74a3e47a59d4f3aa14f3d7a58cab64b90dd2a1db6fb90baf909b41001737",
+    "ios/HaloProtocol.swift": "f313d0f15f815a6f0e491a955faefb00d0f3dabb568cec8939ad9ae28aab2173",
+    "ios/HaloConnection.swift": "4db90f9bfd27b789f64b246c2120cb5a8e333cde29e502a70289982ddc7bccf0",
+    "ios/HaloProtocolTests.swift": "a1f3d1be4000aa49c2b992b9f1a7b2d7a3997e8457299339292c990463a3eb03",
+    "ios/HaloVideoDecoder.swift": "6998e9d8fe365b6b2c8b152a892083175b40f88c997741b92ee4907910251d0d",
+    "ios/HaloDisplay120.swift": "cd8c35f27a56a27b62ad1678bc4676e80ab78fa12b71f64d3140cfeed5bb2dcb",
+    "ios/HaloReassembler.swift": "43621dabf38ab1d70022145f6c545bd8d54f42b3ba117ccc5b68c91b0ea1bec7",
+    "ios/AppDelegate.swift": "63be791901f28c7eb9952699477cfaf1fa14097f280210755d35bf16f8394acd",
+    "protocol_vectors.json": "3ecccc12787f7e0c6ab2aa322ea2ff5ef9b090636b697b5f8636c6eebdb053c5",
+    "Package.swift": "0d9180175eebc83b1e2fe6c8cfe63d97e0c13f3469767e73846e02874f976528",
+    "Tests/HaloWireTests.swift": "f89a0e17b3d248a79dc019aa80e9fcbbbba9c439620d9d89d14427ba1e4ab07f",
+    "Tests/protocol_vectors.json": "3ecccc12787f7e0c6ab2aa322ea2ff5ef9b090636b697b5f8636c6eebdb053c5",
+    "halo_stream/protocol.py": "8450567e2a479911fec3cd5ebe7a58826ddb79571731d03623401ec12223718c"
+  },
+  "phoneUsed": false,
+  "liveGame": false,
+  "commands": [
+    {
+      "cwd": "/Users/syedkhaja/Downloads/halo_release",
+      "args": [
+        "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/.venv/bin/python",
+        "test_halo.py"
+      ]
+    },
+    {
+      "cwd": "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028",
+      "args": [
+        "xcrun",
+        "swift",
+        "test",
+        "--package-path",
+        "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028",
+        "--scratch-path",
+        "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/swift-build",
+        "--jobs",
+        "2"
+      ]
+    }
+  ],
+  "originalTestsExitCode": 0,
+  "swiftTestsExitCode": 0,
+  "changedInputs": []
+}

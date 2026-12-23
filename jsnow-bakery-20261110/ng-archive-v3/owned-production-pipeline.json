@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "owner": 42,
+  "upload": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "indexSHA256": "88d9efe8354aedba5702f50a824426006ff902eb4591f84228b4b9307510d655",
+  "taskCacheKey": "2c26b0d7b1315d472fff4e3d05768c06bbf519f72c0aae4752156dafa5d8d43b",
+  "wholeGamePrepared": false,
+  "canPlay": false,
+  "status": "archive-inputs-prepared",
+  "reused": false,
+  "artifact": "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/ng-archive-v3/owned-cache/42/9a40c5e2b5334f7a4462dbc9787969e156cdc77dad4a20004fa0e5f3a50ae059/artifact.json",
+  "extractedInputs": 1,
+  "candidates": [
+    {
+      "version": 1,
+      "owner": 42,
+      "upload": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "indexSHA256": "88d9efe8354aedba5702f50a824426006ff902eb4591f84228b4b9307510d655",
+      "taskCacheKey": "ab4eff4066e66c2e59ce40c4fd3b25cf9d30cf0aed4f7d14f104ffbe9dc56650",
+      "wholeGamePrepared": false,
+      "canPlay": false,
+      "derivedFrom": {
+        "archiveSHA256": "fab4d3309a94d931d8b4817327fb85e36d461caaeb4fa851d5409cbc9a963f5f",
+        "archiveTaskCacheKey": "2c26b0d7b1315d472fff4e3d05768c06bbf519f72c0aae4752156dafa5d8d43b",
+        "entry": 1,
+        "path": "owned.ytd",
+        "sha256": "89db9ad9ba446dffe2beb5fd931dcd719639f2843f22a2e2cb2ae7747b5a761d",
+        "texture": {
+          "index": 0,
+          "name": "owned",
+          "nameHash": 305419896,
+          "resourceSHA256": "1d4c2923eef103fac14a67b0bdaee602a47c0819cab1bbfe1dba12fa6cbf8024"
+        }
+      },
+      "status": "texture-candidates-prepared",
+      "reused": false,
+      "artifact": "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/ng-archive-v3/owned-cache/42/f0584e77ec05446a30f332a35623c6e8e9b0902c33e11d648685a6d38d39edaa/artifact.json"
+    }
+  ]
+}

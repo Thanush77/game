@@ -1,0 +1,99 @@
+{
+  "canPlay": false,
+  "encoding": 1313165391,
+  "entries": [
+    {
+      "child_count": 3,
+      "child_index": 1,
+      "compressed": false,
+      "encrypted": false,
+      "graphics_flags": 0,
+      "index": 0,
+      "kind": "directory",
+      "name": "",
+      "offset": 0,
+      "output_bytes": 0,
+      "path": "",
+      "stored_bytes": 0,
+      "system_flags": 0
+    },
+    {
+      "child_count": 0,
+      "child_index": 0,
+      "compressed": false,
+      "encrypted": false,
+      "graphics_flags": 0,
+      "index": 1,
+      "kind": "binary",
+      "name": "bad.dds",
+      "offset": 512,
+      "output_bytes": 11,
+      "path": "bad.dds",
+      "stored_bytes": 11,
+      "system_flags": 0
+    },
+    {
+      "child_count": 0,
+      "child_index": 0,
+      "compressed": true,
+      "encrypted": false,
+      "graphics_flags": 0,
+      "index": 2,
+      "kind": "binary",
+      "name": "valid.dds",
+      "offset": 1024,
+      "output_bytes": 184,
+      "path": "valid.dds",
+      "stored_bytes": 47,
+      "system_flags": 0
+    },
+    {
+      "child_count": 0,
+      "child_index": 0,
+      "compressed": false,
+      "encrypted": false,
+      "graphics_flags": 0,
+      "index": 3,
+      "kind": "binary",
+      "name": "vertex.dxbc",
+      "offset": 1536,
+      "output_bytes": 480,
+      "path": "vertex.dxbc",
+      "stored_bytes": 480,
+      "system_flags": 0
+    }
+  ],
+  "inputs": [
+    {
+      "bytes": 11,
+      "entry": 1,
+      "format": "dds-texture",
+      "originalPath": "bad.dds",
+      "path": "files/000001.bin",
+      "sha256": "03001d29a154d09216f4e3252151fccaec3b7ca63dfc13449ef8cbacf8d2373b"
+    },
+    {
+      "bytes": 184,
+      "entry": 2,
+      "format": "dds-texture",
+      "originalPath": "valid.dds",
+      "path": "files/000002.bin",
+      "sha256": "1e671e66b1f4b4d7865334f8866a7ad4c1551b16997ecd5708ccf9a5f7dd6dfd"
+    },
+    {
+      "bytes": 480,
+      "entry": 3,
+      "format": "directx-shader-container",
+      "originalPath": "vertex.dxbc",
+      "path": "files/000003.bin",
+      "sha256": "7ec49643a08e54028541fe1f62ea060d43d204a9788111243ef46993607f5f57"
+    }
+  ],
+  "metadataAndPayloadBytesRead": 650,
+  "originalPath": "connected.rpf",
+  "readCalls": 6,
+  "requirements": [],
+  "sourceSHA256": "4b4f16c162f94a9cf474da6deb7cc601e96b056754ce85c9abb2c6686f1d02a8",
+  "version": 1,
+  "wholeGamePrepared": false
+}

@@ -1,0 +1,59 @@
+{
+  "status": "VERIFIED_NATIVE_TITLE_DATA_STAGED_NOT_UPLOADED",
+  "recordedUTC": "2026-11-09T08:28:57.050063+00:00",
+  "uploadFolder": "/Users/syedkhaja/game/Reports/local/jsnow-phase0-telegram-20261109/package-v2/LibreQuake",
+  "manifest": {
+    "schema": "jsnow.prepared-title/1",
+    "title": "librequake-full-0.09-beta",
+    "runtime": "jsnow-librequake-native-v1",
+    "target": "ios-arm64-native-v1",
+    "programSHA256": "edf885511f739ed0c7948762de4864fe9a429fe0f812dbd0082d5dcd5b4ab78b",
+    "files": [
+      {
+        "path": "id1/pak0.pak",
+        "size": 94730968,
+        "sha256": "08018cb7fc66908881dbae75fbf691125d3f3524fcfddc5c579e8e8877d46382"
+      },
+      {
+        "path": "id1/pak1.pak",
+        "size": 100635264,
+        "sha256": "0123a39fe034a93cc69ff033f1f707a49d1f64c91833368d38d9a0c70892fe54"
+      },
+      {
+        "path": "LICENSES.txt",
+        "size": 88151,
+        "sha256": "ef0a0084c73e97bc161a31cd43d250f8651d3ee6c04215cf4c05bda4308f3bcd"
+      }
+    ]
+  },
+  "filesSHA256": {
+    "jsnow-prepared-title-v1.json": "b46c286f4eb46ba8fa82e388e5009993cd168bfb0b2416a5669a92341947af06",
+    "LICENSES.txt": "ef0a0084c73e97bc161a31cd43d250f8651d3ee6c04215cf4c05bda4308f3bcd",
+    "id1/pak1.pak": "0123a39fe034a93cc69ff033f1f707a49d1f64c91833368d38d9a0c70892fe54",
+    "id1/pak0.pak": "08018cb7fc66908881dbae75fbf691125d3f3524fcfddc5c579e8e8877d46382"
+  },
+  "sourcesSHA256": {
+    "Scripts/package_jsnow_phase0_title.py": "23466108b415f832e9179c7b69ff9d8a2f21926539bb246bf285366776924b66",
+    "CloudGaming/gameStream/HallowPreparedTitle.swift": "9747f0d3066db1cf40d94c9a336692d9017ef501336e3981fb5d58efb91af96e",
+    "ThirdParty/downloads/jsnow-phase0-tyrquake/tyrquake-67db338ff4d27fdbcead61d4e54938d758ae62cb/LICENSE.txt": "70402dc11b4b91b2e2b4821592ff9cb31ff2f4c6f3dedae15efde5395c7ee170",
+    "ThirdParty/NOTICES.md": "ac79458c3143171af126fc20f2d07f6c8a9b0ae1fd02692253981fa5ad7a3b49",
+    "ThirdParty/downloads/jsnow-phase0-tyrquake/librequake-full-v0.09-beta/full/id1/docs/COPYING": "c3426ae10fd52ab1a3c3d4de4f2fae60543403e3cfd09ae5dc2ec16ae4717d28",
+    "ThirdParty/downloads/jsnow-phase0-tyrquake/librequake-full-v0.09-beta/full/id1/docs/CREDITS": "60b632851de3e5d02cb96ed158ff06700ced1c9fb6425f2d5d10509392021bd0",
+    "ThirdParty/downloads/jsnow-phase0-tyrquake/librequake-full-v0.09-beta/full/id1/docs/README-IMPORTANT-LICENCE-INFO": "121e4f2bbae888f442be76795c7e1b431bbfce9c7dd968407b4da969ccb50eae",
+    "ThirdParty/downloads/jsnow-phase0-tyrquake/librequake-full-v0.09-beta/full/id1/docs/README.md": "22d0177caf00f6fdce491b521455618a1de24326c0d238e5363950c959a87f18",
+    "ThirdParty/downloads/jsnow-phase0-tyrquake/librequake-full-v0.09-beta/full/id1/docs/deathmatch-setup-guide.txt": "5720580e118ebf1ae329e1b4c926c029ad9530a08f7dac7ce29d0cf2a6ddd402",
+    "ThirdParty/downloads/jsnow-phase0-tyrquake/librequake-full-v0.09-beta/full/id1/docs/freedoom-docs/COPYING.adoc": "07b1d04bb498dfcce23bc186bf72ae0356f67c1f90361e9d2394e54b296facc8",
+    "ThirdParty/downloads/jsnow-phase0-tyrquake/librequake-full-v0.09-beta/full/id1/docs/freedoom-docs/CREDITS": "dc39ff7086cffed47aabe8dbfff160916f8043c4aa9f6156310d5d9cf2dd69ee",
+    "ThirdParty/downloads/jsnow-phase0-tyrquake/librequake-full-v0.09-beta/full/id1/docs/freedoom-docs/README.adoc": "67a9250b25fb2313cbf4c76295df6f9483a7370fbc59e2db222ab59edbf2a75e",
+    "ThirdParty/downloads/jsnow-phase0-tyrquake/librequake-full-v0.09-beta/full/id1/docs/misc-docs/COPYING": "32b1062f7da84967e7019d01ab805935caa7ab7321a7ced0e30ebe75e5df1670",
+    "ThirdParty/downloads/jsnow-phase0-tyrquake/librequake-full-v0.09-beta/full/id1/docs/misc-docs/LibreProgsDeluxe.md": "9425d6c0c7fcfd0c5193efd6baefe285dc1e586b1dee89725821979cddb7b850",
+    "ThirdParty/downloads/jsnow-phase0-tyrquake/librequake-full-v0.09-beta/full/id1/docs/misc-docs/pop.lmp.md": "dc6f8bfc978c3f895950a4066dd0624174c0290f7492475017d7ab27cee74bb7"
+  },
+  "nativeArchiveSHA256": "0b014aac564caaccc892e6a91e0aacdb634a239da8d3060c4dbeda437b6ffaa0",
+  "nativeBuildReceiptSHA256": "770fa99805d8cc219340f105612a857c7e669c201e3c1d982781e6266f74da13",
+  "telegramContacted": false,
+  "phoneUsed": false,
+  "runtimeCodeDownloaded": false,
+  "phase0Complete": false,
+  "aaaGameplayQualified": false
+}

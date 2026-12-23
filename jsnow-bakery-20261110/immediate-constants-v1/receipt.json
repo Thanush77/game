@@ -1,0 +1,782 @@
+{
+  "status": "BOUNDED_SM4_IMMEDIATE_CONSTANT_TABLES_AND_TWO_OWNED_MAC_GPU_LOADS_QUALIFIED_NOT_GAMEPLAY",
+  "startedUTC": "2026-11-10T15:05:39.237919+00:00",
+  "compilerReceiptSHA256": "3a17b7a72121b5e632eb1b81a36350942cb4c9e9d4473d4854b6f41dbe5237e7",
+  "sourceSHA256": {
+    "Scripts/check_jsnow_immediate_constants.py": "b7867d89a2da80482ef66ddfd2ff56f8cf954d76309b29eb1b60dc19ae049817",
+    "jsnow/Bakery/ShaderImmediateResourceBake.cpp": "8f68858aac96d83959380ff3a754505a2200dcea84537a7ebd302e0264fec50d",
+    "jsnow/Bakery/ShaderImmediateProof.mm": "f33b183160d82448c0cabb335afc579861420ddffb064af604f168b53ffa4b61",
+    "Tests/Fixtures/JitFreeWinePresentProcess.c": "377bb2fe2909bbadd756932013f0fe5855fcb70fbe0a79a82a2430092b12b43d",
+    "ThirdParty/downloads/madeira/research/dxmt/src/airconv/dxbc_converter_cfg.cpp": "9ab24af3134093ece881adc32b2b1dc94a7a388aa36a3e73354b931615afdfcf",
+    "ThirdParty/downloads/madeira/research/dxmt/include/native/directx/d3d11.h": "908d60bf61b313ccf365e0a518dc55b9ce27e4de4b66d62b93f11460d826463a"
+  },
+  "commands": [
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/one.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/one-ios.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-macos",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/one.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/one-macos.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/second.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/second-ios.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-macos",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/second.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/second-macos.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/maximum.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/maximum-ios.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-macos",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/maximum.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/maximum-macos.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/length-0.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/length-0-ios.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-macos",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/length-0.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/length-0-macos.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/length-1.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/length-1-ios.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-macos",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/length-1.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/length-1-macos.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/length-2.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/length-2-ios.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-macos",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/length-2.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/length-2-macos.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/length-5.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/length-5-ios.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-macos",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/length-5.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/length-5-macos.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/length-7.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/length-7-ios.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-macos",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/length-7.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/length-7-macos.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/length-4294967295.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/length-4294967295-ios.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-macos",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/length-4294967295.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/length-4294967295-macos.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/other-class-0.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/other-class-0-ios.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-macos",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/other-class-0.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/other-class-0-macos.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/other-class-1.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/other-class-1-ios.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-macos",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/other-class-1.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/other-class-1-macos.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/other-class-2.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/other-class-2-ios.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-macos",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/other-class-2.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/other-class-2-macos.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/other-class-4.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/other-class-4-ios.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-macos",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/other-class-4.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/other-class-4-macos.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/other-class-5.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/other-class-5-ios.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-macos",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/other-class-5.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/other-class-5-macos.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/other-class-2097151.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/other-class-2097151-ios.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-macos",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/other-class-2097151.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/other-class-2097151-macos.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/missing-length.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/missing-length-ios.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-macos",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/missing-length.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/missing-length-macos.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/duplicate-buffer.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/duplicate-buffer-ios.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-macos",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/duplicate-buffer.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/duplicate-buffer-macos.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-ios",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/over-maximum.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/over-maximum-ios.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-macos",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/over-maximum.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/over-maximum-macos.metallib",
+      "0"
+    ],
+    [
+      "Reports/local/jsnow-bakery-20261110/immediate-resource-compiler-v1/resource-bake-macos",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/vertex.dxbc",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/vertex-macos.metallib",
+      "0"
+    ],
+    [
+      "xcrun",
+      "clang++",
+      "-std=c++17",
+      "-O1",
+      "-fobjc-arc",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "/Users/syedkhaja/game/jsnow/Bakery/ShaderImmediateProof.mm",
+      "-framework",
+      "AppKit",
+      "-framework",
+      "Metal",
+      "-o",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/gpu-proof"
+    ],
+    [
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/gpu-proof",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/vertex-macos.metallib",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/one-macos.metallib",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/second-macos.metallib",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/immediate-constants-v1/gpu.json"
+    ]
+  ],
+  "checks": [
+    {
+      "case": "one",
+      "target": "ios",
+      "compiled": true,
+      "reflection": {
+        "version": 1,
+        "profile": "sm40-vsps-resource-icb-candidate-v1",
+        "target": "ios18.0-metal3.1",
+        "stage": "pixel",
+        "entry": "jsnow_baked_entry",
+        "bytes": 2695,
+        "constantTable": 4294967295,
+        "argumentTable": 4294967295,
+        "constantSlotMask": 0,
+        "samplerSlotMask": 0,
+        "srvSlotMaskLo": 0,
+        "srvSlotMaskHi": 0,
+        "uavSlotMask": 0,
+        "argumentTableQwords": 0,
+        "outputElements": 1,
+        "renderTargets": 1,
+        "unormMask": 0,
+        "constants": [],
+        "arguments": [],
+        "runtimeBindingQualified": false,
+        "visualEquivalenceQualified": false,
+        "productionRecipeEnabled": false
+      }
+    },
+    {
+      "case": "one",
+      "target": "macos",
+      "compiled": true,
+      "reflection": {
+        "version": 1,
+        "profile": "sm40-vsps-resource-icb-candidate-v1",
+        "target": "macos14.4-metal3.1",
+        "stage": "pixel",
+        "entry": "jsnow_baked_entry",
+        "bytes": 2711,
+        "constantTable": 4294967295,
+        "argumentTable": 4294967295,
+        "constantSlotMask": 0,
+        "samplerSlotMask": 0,
+        "srvSlotMaskLo": 0,
+        "srvSlotMaskHi": 0,
+        "uavSlotMask": 0,
+        "argumentTableQwords": 0,
+        "outputElements": 1,
+        "renderTargets": 1,
+        "unormMask": 0,
+        "constants": [],
+        "arguments": [],
+        "runtimeBindingQualified": false,
+        "visualEquivalenceQualified": false,
+        "productionRecipeEnabled": false
+      }
+    },
+    {
+      "case": "second",
+      "target": "ios",
+      "compiled": true,
+      "reflection": {
+        "version": 1,
+        "profile": "sm40-vsps-resource-icb-candidate-v1",
+        "target": "ios18.0-metal3.1",
+        "stage": "pixel",
+        "entry": "jsnow_baked_entry",
+        "bytes": 2695,
+        "constantTable": 4294967295,
+        "argumentTable": 4294967295,
+        "constantSlotMask": 0,
+        "samplerSlotMask": 0,
+        "srvSlotMaskLo": 0,
+        "srvSlotMaskHi": 0,
+        "uavSlotMask": 0,
+        "argumentTableQwords": 0,
+        "outputElements": 1,
+        "renderTargets": 1,
+        "unormMask": 0,
+        "constants": [],
+        "arguments": [],
+        "runtimeBindingQualified": false,
+        "visualEquivalenceQualified": false,
+        "productionRecipeEnabled": false
+      }
+    },
+    {
+      "case": "second",
+      "target": "macos",
+      "compiled": true,
+      "reflection": {
+        "version": 1,
+        "profile": "sm40-vsps-resource-icb-candidate-v1",
+        "target": "macos14.4-metal3.1",
+        "stage": "pixel",
+        "entry": "jsnow_baked_entry",
+        "bytes": 2695,
+        "constantTable": 4294967295,
+        "argumentTable": 4294967295,
+        "constantSlotMask": 0,
+        "samplerSlotMask": 0,
+        "srvSlotMaskLo": 0,
+        "srvSlotMaskHi": 0,
+        "uavSlotMask": 0,
+        "argumentTableQwords": 0,
+        "outputElements": 1,
+        "renderTargets": 1,
+        "unormMask": 0,
+        "constants": [],
+        "arguments": [],
+        "runtimeBindingQualified": false,
+        "visualEquivalenceQualified": false,
+        "productionRecipeEnabled": false
+      }
+    },
+    {
+      "case": "maximum",
+      "target": "ios",
+      "compiled": true,
+      "reflection": {
+        "version": 1,
+        "profile": "sm40-vsps-resource-icb-candidate-v1",
+        "target": "ios18.0-metal3.1",
+        "stage": "pixel",
+        "entry": "jsnow_baked_entry",
+        "bytes": 2695,
+        "constantTable": 4294967295,
+        "argumentTable": 4294967295,
+        "constantSlotMask": 0,
+        "samplerSlotMask": 0,
+        "srvSlotMaskLo": 0,
+        "srvSlotMaskHi": 0,
+        "uavSlotMask": 0,
+        "argumentTableQwords": 0,
+        "outputElements": 1,
+        "renderTargets": 1,
+        "unormMask": 0,
+        "constants": [],
+        "arguments": [],
+        "runtimeBindingQualified": false,
+        "visualEquivalenceQualified": false,
+        "productionRecipeEnabled": false
+      }
+    },
+    {
+      "case": "maximum",
+      "target": "macos",
+      "compiled": true,
+      "reflection": {
+        "version": 1,
+        "profile": "sm40-vsps-resource-icb-candidate-v1",
+        "target": "macos14.4-metal3.1",
+        "stage": "pixel",
+        "entry": "jsnow_baked_entry",
+        "bytes": 2695,
+        "constantTable": 4294967295,
+        "argumentTable": 4294967295,
+        "constantSlotMask": 0,
+        "samplerSlotMask": 0,
+        "srvSlotMaskLo": 0,
+        "srvSlotMaskHi": 0,
+        "uavSlotMask": 0,
+        "argumentTableQwords": 0,
+        "outputElements": 1,
+        "renderTargets": 1,
+        "unormMask": 0,
+        "constants": [],
+        "arguments": [],
+        "runtimeBindingQualified": false,
+        "visualEquivalenceQualified": false,
+        "productionRecipeEnabled": false
+      }
+    },
+    {
+      "case": "length-0",
+      "target": "ios",
+      "rejected": true,
+      "exit": 2
+    },
+    {
+      "case": "length-0",
+      "target": "macos",
+      "rejected": true,
+      "exit": 2
+    },
+    {
+      "case": "length-1",
+      "target": "ios",
+      "rejected": true,
+      "exit": 2
+    },
+    {
+      "case": "length-1",
+      "target": "macos",
+      "rejected": true,
+      "exit": 2
+    },
+    {
+      "case": "length-2",
+      "target": "ios",
+      "rejected": true,
+      "exit": 2
+    },
+    {
+      "case": "length-2",
+      "target": "macos",
+      "rejected": true,
+      "exit": 2
+    },
+    {
+      "case": "length-5",
+      "target": "ios",
+      "rejected": true,
+      "exit": 2
+    },
+    {
+      "case": "length-5",
+      "target": "macos",
+      "rejected": true,
+      "exit": 2
+    },
+    {
+      "case": "length-7",
+      "target": "ios",
+      "rejected": true,
+      "exit": 2
+    },
+    {
+      "case": "length-7",
+      "target": "macos",
+      "rejected": true,
+      "exit": 2
+    },
+    {
+      "case": "length-4294967295",
+      "target": "ios",
+      "rejected": true,
+      "exit": 2
+    },
+    {
+      "case": "length-4294967295",
+      "target": "macos",
+      "rejected": true,
+      "exit": 2
+    },
+    {
+      "case": "other-class-0",
+      "target": "ios",
+      "rejected": true,
+      "exit": 3
+    },
+    {
+      "case": "other-class-0",
+      "target": "macos",
+      "rejected": true,
+      "exit": 3
+    },
+    {
+      "case": "other-class-1",
+      "target": "ios",
+      "rejected": true,
+      "exit": 3
+    },
+    {
+      "case": "other-class-1",
+      "target": "macos",
+      "rejected": true,
+      "exit": 3
+    },
+    {
+      "case": "other-class-2",
+      "target": "ios",
+      "rejected": true,
+      "exit": 3
+    },
+    {
+      "case": "other-class-2",
+      "target": "macos",
+      "rejected": true,
+      "exit": 3
+    },
+    {
+      "case": "other-class-4",
+      "target": "ios",
+      "rejected": true,
+      "exit": 3
+    },
+    {
+      "case": "other-class-4",
+      "target": "macos",
+      "rejected": true,
+      "exit": 3
+    },
+    {
+      "case": "other-class-5",
+      "target": "ios",
+      "rejected": true,
+      "exit": 3
+    },
+    {
+      "case": "other-class-5",
+      "target": "macos",
+      "rejected": true,
+      "exit": 3
+    },
+    {
+      "case": "other-class-2097151",
+      "target": "ios",
+      "rejected": true,
+      "exit": 3
+    },
+    {
+      "case": "other-class-2097151",
+      "target": "macos",
+      "rejected": true,
+      "exit": 3
+    },
+    {
+      "case": "missing-length",
+      "target": "ios",
+      "rejected": true,
+      "exit": 2
+    },
+    {
+      "case": "missing-length",
+      "target": "macos",
+      "rejected": true,
+      "exit": 2
+    },
+    {
+      "case": "duplicate-buffer",
+      "target": "ios",
+      "rejected": true,
+      "exit": 2
+    },
+    {
+      "case": "duplicate-buffer",
+      "target": "macos",
+      "rejected": true,
+      "exit": 2
+    },
+    {
+      "case": "over-maximum",
+      "target": "ios",
+      "rejected": true,
+      "exit": 2
+    },
+    {
+      "case": "over-maximum",
+      "target": "macos",
+      "rejected": true,
+      "exit": 2
+    }
+  ],
+  "specification": "https://learn.microsoft.com/en-us/windows/win32/direct3dhlsl/dcl-immediateconstantbuffer",
+  "originalGameShaderExecuted": false,
+  "gameFrameProduced": false,
+  "phoneUsed": false,
+  "fpsQualified": false,
+  "primaryHeader": {
+    "repository": "microsoft/DirectX-Headers",
+    "path": "include/directx/D3D12TokenizedProgramFormat.hpp",
+    "gitBlob": "b95145430ffca8aed30fe57fc9d27ae70908ee05",
+    "sha256": "5862ef7c8b819f0d02ba73563a9df4dc0e89f11fe59d8f598def39122273c626",
+    "referenceOnly": true
+  },
+  "ownedGpuResult": {
+    "cases": [
+      {
+        "case": 0,
+        "centerBits": [
+          1040187392,
+          1048576000,
+          1056964608,
+          1065353216
+        ],
+        "cornerMatchesClear": true,
+        "expectedBits": [
+          1040187392,
+          1048576000,
+          1056964608,
+          1065353216
+        ],
+        "passed": true
+      },
+      {
+        "case": 1,
+        "centerBits": [
+          1061158912,
+          1056964608,
+          1048576000,
+          1065353216
+        ],
+        "cornerMatchesClear": true,
+        "expectedBits": [
+          1061158912,
+          1056964608,
+          1048576000,
+          1065353216
+        ],
+        "passed": true
+      }
+    ],
+    "device": "Intel(R) UHD Graphics 617",
+    "gameFrameProduced": false,
+    "originalGameShaderDrawn": false,
+    "passed": true,
+    "phoneUsed": false,
+    "scope": "two owned SM4 immediate-constant vector loads on Mac GPU"
+  },
+  "finishedUTC": "2026-11-10T15:05:45.747242+00:00",
+  "artifactSHA256": {
+    "gpu.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "other-class-1-macos.stderr": "a498bfb08f2028c7645a20a5c2de486e0df748e562dda3d01e272ca5a93683eb",
+    "length-1-macos.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "other-class-1.dxbc": "cf825cb21f401526649777c4e4174163cb8a9f7746c920e72683b7434625531c",
+    "other-class-1-ios.stderr": "a498bfb08f2028c7645a20a5c2de486e0df748e562dda3d01e272ca5a93683eb",
+    "length-1.dxbc": "e34e5d0a0613036b4b0be161e342a011f39157610775dce44ca6713952001311",
+    "second-ios.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gpu-build.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "one-ios.metallib": "47f668a5e4def657aa1a7ef32b12d0efefbf707dc28a06de4b5520a692f0d2c4",
+    "length-1-ios.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "one.dxbc": "80d66f5fd3cad264715c17fe4bf80a3cc35241081ec9ed98e159ef6d6d92b3ba",
+    "one-ios.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "over-maximum-ios.stderr": "62cb4546891535e38434f66bd9887a613f082b6750fe3448e2d09b30724e90a3",
+    "missing-length-macos.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "maximum-macos.stdout": "1139d0cabc4b559c83f7fe8180e4eaf218ff1b23089a57745a6201e3ee39ec47",
+    "length-7-macos.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length-0-macos.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "other-class-0-macos.stderr": "a498bfb08f2028c7645a20a5c2de486e0df748e562dda3d01e272ca5a93683eb",
+    "other-class-4-ios.stderr": "a498bfb08f2028c7645a20a5c2de486e0df748e562dda3d01e272ca5a93683eb",
+    "length-0.dxbc": "0237b147a4735b3a2d8eaeef5943ea84e14077d5e3287d8c1eabe47cbf76803c",
+    "other-class-0.dxbc": "eb76af6816e8b17c1506697787bb0393d2a876f144ad409b86e57eb1ca68e73b",
+    "maximum-ios.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "other-class-2097151-ios.stderr": "a498bfb08f2028c7645a20a5c2de486e0df748e562dda3d01e272ca5a93683eb",
+    "second-macos.metallib": "6d6a7243a71a0186679855cdbd9e53b224ff01980aa8032f8e8ea26e8857eb56",
+    "other-class-4-ios.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "other-class-2097151-ios.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length-4294967295.dxbc": "802418d8d125b34f5b02f65a853248fbc50061ea9c3c4b3d28223f94a69fb70a",
+    "maximum-ios.stdout": "bdca17221982b7604e6d814db16a876518ecc6297ea3185322631f28f9693ea6",
+    "maximum-macos.metallib": "6d6a7243a71a0186679855cdbd9e53b224ff01980aa8032f8e8ea26e8857eb56",
+    "length-7.dxbc": "cae2a63d794fb0d7a0247e4ab23f25040ae6cc53d928c96cdbfbeca1dae59241",
+    "length-7-macos.stderr": "62cb4546891535e38434f66bd9887a613f082b6750fe3448e2d09b30724e90a3",
+    "maximum-macos.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "other-class-0-macos.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gpu-proof": "1e443e25a5dd009737debf7e0e570c3f73275859d775254fa26fb0f73c9f7678",
+    "length-0-macos.stderr": "62cb4546891535e38434f66bd9887a613f082b6750fe3448e2d09b30724e90a3",
+    "length-1-ios.stderr": "62cb4546891535e38434f66bd9887a613f082b6750fe3448e2d09b30724e90a3",
+    "missing-length-macos.stderr": "62cb4546891535e38434f66bd9887a613f082b6750fe3448e2d09b30724e90a3",
+    "second.dxbc": "7817ead9dac4bf5c345efaf70d1a5277ba5de93977b0a65f1f22eeb2f42f4a72",
+    "one-ios.stdout": "bdca17221982b7604e6d814db16a876518ecc6297ea3185322631f28f9693ea6",
+    "duplicate-buffer.dxbc": "6b7d102bf735ad0cb9eef34b651efc8e35b011adeab8a6f9ea604286d6512943",
+    "over-maximum-ios.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "missing-length.dxbc": "bc6f97d726543b76ff6634f083c25fe574bcabef12229ea724b771a85d6bb00a",
+    "other-class-1-ios.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "second-ios.metallib": "4bc6c155685ae5580869fda67d9c9be8fcd95793f19b15f0f72afdddcc755b31",
+    "length-1-macos.stderr": "62cb4546891535e38434f66bd9887a613f082b6750fe3448e2d09b30724e90a3",
+    "other-class-1-macos.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "gpu.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "over-maximum.dxbc": "f39afb20d6d3de92b9fa4c070e21c30b4670ae1c7fee5a0b66e4f81a736fc05e",
+    "gpu-build.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "second-ios.stdout": "bdca17221982b7604e6d814db16a876518ecc6297ea3185322631f28f9693ea6",
+    "over-maximum-macos.stderr": "62cb4546891535e38434f66bd9887a613f082b6750fe3448e2d09b30724e90a3",
+    "length-5-ios.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "other-class-2097151-macos.stderr": "a498bfb08f2028c7645a20a5c2de486e0df748e562dda3d01e272ca5a93683eb",
+    "one-macos.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length-4294967295-ios.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "duplicate-buffer-ios.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length-2-ios.stderr": "62cb4546891535e38434f66bd9887a613f082b6750fe3448e2d09b30724e90a3",
+    "second-macos.stdout": "1139d0cabc4b559c83f7fe8180e4eaf218ff1b23089a57745a6201e3ee39ec47",
+    "other-class-4-macos.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length-5.dxbc": "546ff9b160089e6e929fec9b3daae47b0b8a6f78f625a386e3150c44a33cc43d",
+    "other-class-5-ios.stderr": "a498bfb08f2028c7645a20a5c2de486e0df748e562dda3d01e272ca5a93683eb",
+    "maximum.dxbc": "912a1e54196309b48a50deff3563901ccd7bb35e065d96683f19162207a86973",
+    "other-class-5.dxbc": "2c1399012fb58e66e09214fdaeb7bcfe4a22cca8095e207a342b56101bc214bd",
+    "other-class-2-ios.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "vertex-macos.stdout": "cef62143f91fd8c02ea092a5551436b21edb634d040074114d0388df83eb5efa",
+    "other-class-0-ios.stderr": "a498bfb08f2028c7645a20a5c2de486e0df748e562dda3d01e272ca5a93683eb",
+    "other-class-4.dxbc": "f92b3e68487a3bdb9cc875da1b5472883c05f3401de6e3386348c4ca5c1519cd",
+    "missing-length-ios.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "vertex-macos.metallib": "9defa4149496afe52259516d153217e20cb132b04fdb867ac7cd0f6de0222f9e",
+    "length-0-ios.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length-4294967295-macos.stderr": "62cb4546891535e38434f66bd9887a613f082b6750fe3448e2d09b30724e90a3",
+    "length-2-macos.stderr": "62cb4546891535e38434f66bd9887a613f082b6750fe3448e2d09b30724e90a3",
+    "other-class-2-macos.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length-5-macos.stderr": "62cb4546891535e38434f66bd9887a613f082b6750fe3448e2d09b30724e90a3",
+    "other-class-5-macos.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "duplicate-buffer-macos.stderr": "62cb4546891535e38434f66bd9887a613f082b6750fe3448e2d09b30724e90a3",
+    "length-7-ios.stderr": "62cb4546891535e38434f66bd9887a613f082b6750fe3448e2d09b30724e90a3",
+    "length-0-ios.stderr": "62cb4546891535e38434f66bd9887a613f082b6750fe3448e2d09b30724e90a3",
+    "duplicate-buffer-macos.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length-7-ios.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "other-class-2-macos.stderr": "a498bfb08f2028c7645a20a5c2de486e0df748e562dda3d01e272ca5a93683eb",
+    "gpu.json": "e4ef47fc5a877af719964fbd4d70f6d59cbb01415808c556d501016efd525bd3",
+    "length-2-macos.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length-4294967295-macos.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "other-class-5-macos.stderr": "a498bfb08f2028c7645a20a5c2de486e0df748e562dda3d01e272ca5a93683eb",
+    "length-5-macos.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "maximum-ios.metallib": "4bc6c155685ae5580869fda67d9c9be8fcd95793f19b15f0f72afdddcc755b31",
+    "vertex.dxbc": "7ec49643a08e54028541fe1f62ea060d43d204a9788111243ef46993607f5f57",
+    "other-class-0-ios.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "vertex-macos.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "missing-length-ios.stderr": "62cb4546891535e38434f66bd9887a613f082b6750fe3448e2d09b30724e90a3",
+    "other-class-2097151.dxbc": "836411a17258dd5a8a325e38c70d226445137ae3eb6247e567061091d4759083",
+    "other-class-5-ios.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "other-class-4-macos.stderr": "a498bfb08f2028c7645a20a5c2de486e0df748e562dda3d01e272ca5a93683eb",
+    "other-class-2-ios.stderr": "a498bfb08f2028c7645a20a5c2de486e0df748e562dda3d01e272ca5a93683eb",
+    "other-class-2097151-macos.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length-4294967295-ios.stderr": "62cb4546891535e38434f66bd9887a613f082b6750fe3448e2d09b30724e90a3",
+    "one-macos.stdout": "af130f73fdf34f4bf664290817dca915f9714694fecf651c146ceae5625736d1",
+    "over-maximum-macos.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "length-5-ios.stderr": "62cb4546891535e38434f66bd9887a613f082b6750fe3448e2d09b30724e90a3",
+    "other-class-2.dxbc": "cdecf9f9e81d9c594c1a2a3de5c97dec17f7662a25257ce0c05d97ce33bc2a66",
+    "one-macos.metallib": "aa9c8f1cbd1431e946420f2d2a54cb76baf11af64f5856f9d65a8dd8655a5b6c",
+    "length-2.dxbc": "67f1b414d19a0606cfb30473fedad4d4d727ba260eb19278fc75ff2806a58b1b",
+    "second-macos.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "duplicate-buffer-ios.stderr": "62cb4546891535e38434f66bd9887a613f082b6750fe3448e2d09b30724e90a3",
+    "length-2-ios.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}

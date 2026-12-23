@@ -1,0 +1,29 @@
+{
+  "aaaGameplayQualified" : false,
+  "allSendsToSavedMessages" : true,
+  "applicationState" : 1,
+  "buildID" : "20261109094947",
+  "existingAccountReady" : true,
+  "externalGameHost" : false,
+  "fiveHourHeatQualified" : false,
+  "fps120Qualified" : false,
+  "injectedTelegramReplies" : false,
+  "liveTelegram" : true,
+  "manualControlsConfirmed" : false,
+  "message" : "Restoring your Telegram game…",
+  "packageSHA256" : "b46c286f4eb46ba8fa82e388e5009993cd168bfb0b2416a5669a92341947af06",
+  "phase0Complete" : false,
+  "requests" : {
+
+  },
+  "restorePass" : true,
+  "runID" : "tg-d5e4ce3a798b47ff935959a5dade8dd6",
+  "schema" : "jsnow.prepared-telegram-device\/1",
+  "stage" : "discovering",
+  "status" : "RUNNING",
+  "tenPercentQualified" : false,
+  "titleTransfers" : [
+
+  ],
+  "updatedUTC" : "2026-11-09T09:55:57Z"
+}

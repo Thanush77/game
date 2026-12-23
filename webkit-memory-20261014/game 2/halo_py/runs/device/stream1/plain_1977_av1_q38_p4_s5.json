@@ -1,0 +1,36 @@
+{
+  "buffer_depth_decoded_positions" : {
+    "mean" : 0,
+    "median" : 0
+  },
+  "buffer_depth_received_positions" : {
+    "mean" : 0,
+    "median" : 0,
+    "min" : 0,
+    "p5" : 0
+  },
+  "bytes_received" : 0,
+  "decode_ms_per_position_median" : 0,
+  "decode_ms_per_position_p95" : 0,
+  "display_hz" : 60,
+  "error" : "prebuffer timeout",
+  "first_byte_s" : -1,
+  "label" : "plain_1977_av1_q38_p4_s5",
+  "play_seconds" : 0,
+  "positions_per_lap" : 21,
+  "prebuffer_positions" : 30,
+  "shown_positions" : 0,
+  "stall_events" : 0,
+  "stall_frames" : 0,
+  "stall_frames_with_data_received_not_decoded" : 0,
+  "stalls_per_minute" : 0,
+  "timeline" : [
+
+  ],
+  "timeline_columns" : [
+    "t_s",
+    "bytes_received",
+    "received_depth_positions",
+    "stall_events"
+  ]
+}

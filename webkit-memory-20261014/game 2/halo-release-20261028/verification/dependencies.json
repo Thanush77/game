@@ -1,0 +1,16 @@
+[
+  {
+    "package": "av",
+    "version": "18.0.0",
+    "filename": "av-18.0.0-cp311-abi3-macosx_11_0_x86_64.whl",
+    "sha256": "149289d40e732a6e49c9530bc245b49d9964cfd1c8c9e06778703b7d5bba6b25",
+    "url": "https://files.pythonhosted.org/packages/18/4a/9e3463df030e063d757fa12f0f39be6541b45b06b5bad48c2ce361b924bf/av-18.0.0-cp311-abi3-macosx_11_0_x86_64.whl"
+  },
+  {
+    "package": "numpy",
+    "version": "2.2.6",
+    "filename": "numpy-2.2.6-cp313-cp313-macosx_14_0_x86_64.whl",
+    "sha256": "55a4d33fa519660d69614a9fad433be87e5252f4b03850642f88993f7b2ca566",
+    "url": "https://files.pythonhosted.org/packages/73/ed/63d920c23b4289fdac96ddbdd6132e9427790977d5457cd132f18e76eae0/numpy-2.2.6-cp313-cp313-macosx_14_0_x86_64.whl"
+  }
+]

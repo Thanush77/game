@@ -1,0 +1,32 @@
+{
+  "device" : "Intel(R) UHD Graphics 617",
+  "gameDrawIssued" : false,
+  "gameFrameProduced" : false,
+  "gameplayQualified" : false,
+  "originalRenderStatesQualified" : false,
+  "passed" : true,
+  "phoneUsed" : false,
+  "pipelines" : [
+    {
+      "effect" : "shaders\/win32_40_final\/default.fxc",
+      "fragmentBindingCount" : 2,
+      "passed" : true,
+      "pixelSHA256" : "aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73",
+      "technique" : "draw",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18",
+      "vertexStride" : 80
+    },
+    {
+      "effect" : "shaders\/win32_40_final\/normal.fxc",
+      "fragmentBindingCount" : 2,
+      "passed" : true,
+      "pixelSHA256" : "b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3",
+      "technique" : "draw",
+      "vertexBindingCount" : 2,
+      "vertexSHA256" : "4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92",
+      "vertexStride" : 80
+    }
+  ],
+  "variant" : "SM4 original stages, RGBA32Float, no blending, no multisampling"
+}

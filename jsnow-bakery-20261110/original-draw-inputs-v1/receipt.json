@@ -1,0 +1,4924 @@
+{
+  "status": "ACTUAL_GTA_ORIGINAL_DRAW_PROGRAM_INPUTS_BOUND_NOT_COMPILED_OR_RENDERED",
+  "startedUTC": "2026-11-10T13:59:15.186523+00:00",
+  "intakeReceiptSHA256": "8aec14987d782be88b123b272ad5f39950c935c4a715d1440d70aa02d149f2f2",
+  "effectsReceiptSHA256": "e7ccf7acd3e64b83f4e44d8d592168e5fefd2aa3891c8c7581087265c24beae4",
+  "sourceSHA256": {
+    "Scripts/check_jsnow_fxc_effects.py": "733f599c0b623d3443ccee916a811f0ef3cb1f9e1025901d0b28d1495d57f1ac",
+    "Scripts/check_jsnow_fxc_prefix.py": "5ebdd876d7d7d1338702fc882ca815c0919ec7896da79767208c6d8119cd7885",
+    "Scripts/prepare_jsnow_gta_base_assets.py": "86da2b6276de4d1901b92c17ac2a0693628b07497a833b5e39754910c8f0eaed",
+    "Scripts/prepare_jsnow_gta_draw_inputs.py": "fc2fa01481398aeaf6318ca8ea9d334ebcd93fdf3a779ad53cb58d0ef79e82cf",
+    "jsnow/Bakery/rage_fxc.py": "7ebe1afe4044fdb2b510dd339e34f87833226168567166c4ba3fd72f1729684a",
+    "jsnow/Bakery/rage_fxc_effect.py": "78ed26d56f7a3896716bb82fdff621eaa50258479abda9998a951adac8a34eac",
+    "jsnow/Bakery/rpf_archive.py": "7a910fc33d10058ef77e7ba76977b2c9e4b6ce6d94bff44827c81cb776ca717c",
+    "jsnow/Bakery/rpf_ng.py": "e7598b3dea0bd3352e5bb252b17402e732c4aa9977b6fb5d16bb6bc6de3ebc8c"
+  },
+  "externalEncryptedResearchReferenceUsed": true,
+  "plaintextMaterialWritten": false,
+  "decryptedShaderFilesWritten": true,
+  "commercialDistributionQualified": false,
+  "appBundled": false,
+  "gameFrameProduced": false,
+  "completePipelineQualified": false,
+  "phoneUsed": false,
+  "programs": [
+    {
+      "stage": "vertex",
+      "slot": 1,
+      "name": "VS_Transform",
+      "offset": 1145,
+      "bytes": 4740,
+      "sha256": "6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18",
+      "file": "6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18.dxbc",
+      "variables": [
+        "gWorld",
+        "gWorldView",
+        "gWorldViewProj",
+        "gViewInverse",
+        "ClipPlanes",
+        "globalFade",
+        "globalHeightScale",
+        "g_Rage_Tessellation_CameraPosition",
+        "g_Rage_Tessellation_CameraZAxis",
+        "g_Rage_Tessellation_ScreenSpaceErrorParams",
+        "g_Rage_Tessellation_LinearScale",
+        "g_Rage_Tessellation_Frustum",
+        "g_Rage_Tessellation_Epsilons",
+        "globalScalars",
+        "globalScalars2",
+        "globalScalars3",
+        "globalScreenSize",
+        "gTargetAAParams",
+        "colorize",
+        "gGlobalParticleShadowBias",
+        "gGlobalParticleDofAlphaScale",
+        "gGlobalFogIntensity",
+        "gPlayerLFootPos",
+        "gPlayerRFootPos",
+        "gDirectionalLight",
+        "gDirectionalColour",
+        "gNumForwardLights",
+        "gLightPositionAndInvDistSqr",
+        "gLightDirectionAndFalloffExponent",
+        "gLightColourAndCapsuleExtent",
+        "gLightConeScale",
+        "gLightConeOffset",
+        "gLightNaturalAmbient0",
+        "gLightNaturalAmbient1",
+        "gLightArtificialIntAmbient0",
+        "gLightArtificialIntAmbient1",
+        "gLightArtificialExtAmbient0",
+        "gLightArtificialExtAmbient1",
+        "gDirectionalAmbientColour",
+        "globalFogParams",
+        "globalFogColor",
+        "globalFogColorE",
+        "globalFogColorN",
+        "globalFogColorMoon",
+        "gReflectionTweaks",
+        "globalAnimUV0",
+        "globalAnimUV1"
+      ],
+      "buffers": [
+        [
+          "rage_matrices",
+          1
+        ],
+        [
+          "rage_clipplanes",
+          0
+        ],
+        [
+          "misc_globals",
+          2
+        ],
+        [
+          "lighting_globals",
+          3
+        ],
+        [
+          "common_locals",
+          13
+        ]
+      ],
+      "tokenInventory": {
+        "chunks": [
+          {
+            "kind": "RDEF",
+            "bytes": 2776,
+            "sha256": "431f6ce149efceae1d768913dea9cc69ccdac0b826ed99711e3255fc19ba01fa"
+          },
+          {
+            "kind": "ISGN",
+            "bytes": 208,
+            "sha256": "e61d6f3dbecb1967827cc1178abc90f3e10dcbc9299ecf26e1906bfb93b55cde"
+          },
+          {
+            "kind": "OSGN",
+            "bytes": 196,
+            "sha256": "34c67a663f9900192a01829ba5e6aff7f3c9058d04c012c64721d9c45ffd2266"
+          },
+          {
+            "kind": "SHDR",
+            "bytes": 1352,
+            "sha256": "d42367a0e70f87a83bba5f4e01005f07d0717ee4f56f1c6b78b6cccca70073da"
+          },
+          {
+            "kind": "STAT",
+            "bytes": 116,
+            "sha256": "ccbb49797bca89c64b018ee4b35dafe15db00d3b52f4f92cc9d69c02f6643ba9"
+          }
+        ],
+        "opcodes": {
+          "0": 6,
+          "16": 5,
+          "17": 1,
+          "49": 1,
+          "50": 7,
+          "51": 1,
+          "54": 7,
+          "55": 1,
+          "56": 6,
+          "62": 1,
+          "68": 1,
+          "89": 5,
+          "95": 4,
+          "101": 4,
+          "103": 2,
+          "104": 1
+        },
+        "declarations": [
+          {
+            "opcode": 89,
+            "tokenOffset": 2,
+            "words": [
+              67108953,
+              2133574,
+              1,
+              16
+            ]
+          },
+          {
+            "opcode": 89,
+            "tokenOffset": 6,
+            "words": [
+              67108953,
+              2133574,
+              0,
+              1
+            ]
+          },
+          {
+            "opcode": 89,
+            "tokenOffset": 10,
+            "words": [
+              67108953,
+              2133574,
+              2,
+              13
+            ]
+          },
+          {
+            "opcode": 89,
+            "tokenOffset": 14,
+            "words": [
+              67108953,
+              2133574,
+              3,
+              50
+            ]
+          },
+          {
+            "opcode": 89,
+            "tokenOffset": 18,
+            "words": [
+              67108953,
+              2133574,
+              13,
+              2
+            ]
+          },
+          {
+            "opcode": 95,
+            "tokenOffset": 22,
+            "words": [
+              50331743,
+              1052786,
+              0
+            ]
+          },
+          {
+            "opcode": 95,
+            "tokenOffset": 25,
+            "words": [
+              50331743,
+              1052914,
+              1
+            ]
+          },
+          {
+            "opcode": 95,
+            "tokenOffset": 28,
+            "words": [
+              50331743,
+              1052722,
+              2
+            ]
+          },
+          {
+            "opcode": 95,
+            "tokenOffset": 31,
+            "words": [
+              50331743,
+              1052786,
+              3
+            ]
+          },
+          {
+            "opcode": 101,
+            "tokenOffset": 34,
+            "words": [
+              50331749,
+              1057010,
+              0
+            ]
+          },
+          {
+            "opcode": 101,
+            "tokenOffset": 37,
+            "words": [
+              50331749,
+              1056818,
+              1
+            ]
+          },
+          {
+            "opcode": 101,
+            "tokenOffset": 40,
+            "words": [
+              50331749,
+              1056882,
+              2
+            ]
+          },
+          {
+            "opcode": 101,
+            "tokenOffset": 43,
+            "words": [
+              50331749,
+              1057010,
+              3
+            ]
+          },
+          {
+            "opcode": 103,
+            "tokenOffset": 46,
+            "words": [
+              67108967,
+              1057010,
+              4,
+              1
+            ]
+          },
+          {
+            "opcode": 103,
+            "tokenOffset": 50,
+            "words": [
+              67108967,
+              1057010,
+              5,
+              2
+            ]
+          },
+          {
+            "opcode": 104,
+            "tokenOffset": 54,
+            "words": [
+              33554536,
+              2
+            ]
+          }
+        ],
+        "semanticsIndependentlyQualified": false
+      }
+    },
+    {
+      "stage": "pixel",
+      "slot": 1,
+      "name": "PS_Textured_Eight",
+      "offset": 97104,
+      "bytes": 20796,
+      "sha256": "aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73",
+      "file": "aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73.dxbc",
+      "variables": [
+        "gWorld",
+        "gWorldView",
+        "gWorldViewProj",
+        "gViewInverse",
+        "globalFade",
+        "globalHeightScale",
+        "g_Rage_Tessellation_CameraPosition",
+        "g_Rage_Tessellation_CameraZAxis",
+        "g_Rage_Tessellation_ScreenSpaceErrorParams",
+        "g_Rage_Tessellation_LinearScale",
+        "g_Rage_Tessellation_Frustum",
+        "g_Rage_Tessellation_Epsilons",
+        "globalScalars",
+        "globalScalars2",
+        "globalScalars3",
+        "globalScreenSize",
+        "gTargetAAParams",
+        "colorize",
+        "gGlobalParticleShadowBias",
+        "gGlobalParticleDofAlphaScale",
+        "gGlobalFogIntensity",
+        "gPlayerLFootPos",
+        "gPlayerRFootPos",
+        "gDirectionalLight",
+        "gDirectionalColour",
+        "gNumForwardLights",
+        "gLightPositionAndInvDistSqr",
+        "gLightDirectionAndFalloffExponent",
+        "gLightColourAndCapsuleExtent",
+        "gLightConeScale",
+        "gLightConeOffset",
+        "gLightNaturalAmbient0",
+        "gLightNaturalAmbient1",
+        "gLightArtificialIntAmbient0",
+        "gLightArtificialIntAmbient1",
+        "gLightArtificialExtAmbient0",
+        "gLightArtificialExtAmbient1",
+        "gDirectionalAmbientColour",
+        "globalFogParams",
+        "globalFogColor",
+        "globalFogColorE",
+        "globalFogColorN",
+        "globalFogColorMoon",
+        "gReflectionTweaks",
+        "gEntitySelectColor",
+        "gAmbientOcclusionEffect",
+        "gDynamicBakesAndWetness",
+        "gAlphaRefVec0",
+        "gAlphaRefVec1",
+        "gAlphaTestRef",
+        "gTreesUseDiscard",
+        "gReflectionMipCount",
+        "gUseTransparencyAA",
+        "gUseFogRay",
+        "gCSMShaderVars_shared",
+        "gCSMDepthBias",
+        "gCSMDepthSlopeBias",
+        "gCSMResolution",
+        "gLocalLightShadowData",
+        "gShadowTexParam",
+        "DiffuseSampler",
+        "FogRaySampler",
+        "gCSMShadowTexture"
+      ],
+      "buffers": [
+        [
+          "rage_matrices",
+          1
+        ],
+        [
+          "misc_globals",
+          2
+        ],
+        [
+          "lighting_globals",
+          3
+        ],
+        [
+          "more_stuff",
+          5
+        ],
+        [
+          "csmshader",
+          6
+        ]
+      ],
+      "tokenInventory": {
+        "chunks": [
+          {
+            "kind": "RDEF",
+            "bytes": 3624,
+            "sha256": "4c9000de9d92ee764e81af8bafef27a6e06904a9e11eb1102ef2ff69f4cf9123"
+          },
+          {
+            "kind": "ISGN",
+            "bytes": 196,
+            "sha256": "439b371ac7fe5fd1cf4b017c399155039b7609d13f50e6de441587f7b8e80f99"
+          },
+          {
+            "kind": "OSGN",
+            "bytes": 44,
+            "sha256": "cf466b6b68fea77696a6c3adfff65fc3d1e474f7050916d1e868ad29939d16df"
+          },
+          {
+            "kind": "SHDR",
+            "bytes": 16724,
+            "sha256": "061681521e6adb0def994a9aa39d4fdd050b0a00c0252927d9537104f559b4db"
+          },
+          {
+            "kind": "STAT",
+            "bytes": 116,
+            "sha256": "b43feddd54822c55bc368186b53cee00725bcb3e9d27725d439eb05afcf73927"
+          }
+        ],
+        "opcodes": {
+          "0": 88,
+          "1": 1,
+          "11": 2,
+          "12": 2,
+          "14": 21,
+          "16": 50,
+          "17": 3,
+          "18": 8,
+          "21": 9,
+          "24": 9,
+          "25": 12,
+          "31": 9,
+          "33": 8,
+          "34": 1,
+          "43": 1,
+          "47": 4,
+          "49": 6,
+          "50": 81,
+          "51": 6,
+          "52": 10,
+          "54": 22,
+          "55": 22,
+          "56": 108,
+          "57": 1,
+          "60": 7,
+          "62": 1,
+          "68": 11,
+          "69": 2,
+          "71": 16,
+          "75": 3,
+          "88": 3,
+          "89": 5,
+          "90": 3,
+          "98": 4,
+          "100": 1,
+          "101": 1,
+          "104": 1,
+          "105": 1
+        },
+        "declarations": [
+          {
+            "opcode": 89,
+            "tokenOffset": 2,
+            "words": [
+              67108953,
+              2133574,
+              1,
+              16
+            ]
+          },
+          {
+            "opcode": 89,
+            "tokenOffset": 6,
+            "words": [
+              67108953,
+              2133574,
+              2,
+              19
+            ]
+          },
+          {
+            "opcode": 89,
+            "tokenOffset": 10,
+            "words": [
+              67108953,
+              2133574,
+              3,
+              59
+            ]
+          },
+          {
+            "opcode": 89,
+            "tokenOffset": 14,
+            "words": [
+              67108953,
+              2133574,
+              5,
+              8
+            ]
+          },
+          {
+            "opcode": 89,
+            "tokenOffset": 18,
+            "words": [
+              67108953,
+              2133574,
+              6,
+              15
+            ]
+          },
+          {
+            "opcode": 90,
+            "tokenOffset": 22,
+            "words": [
+              50331738,
+              1073152,
+              0
+            ]
+          },
+          {
+            "opcode": 90,
+            "tokenOffset": 25,
+            "words": [
+              50331738,
+              1073152,
+              11
+            ]
+          },
+          {
+            "opcode": 90,
+            "tokenOffset": 28,
+            "words": [
+              50333786,
+              1073152,
+              15
+            ]
+          },
+          {
+            "opcode": 88,
+            "tokenOffset": 31,
+            "words": [
+              67115096,
+              1077248,
+              0,
+              21845
+            ]
+          },
+          {
+            "opcode": 88,
+            "tokenOffset": 35,
+            "words": [
+              67115096,
+              1077248,
+              11,
+              21845
+            ]
+          },
+          {
+            "opcode": 88,
+            "tokenOffset": 39,
+            "words": [
+              67115096,
+              1077248,
+              15,
+              21845
+            ]
+          },
+          {
+            "opcode": 98,
+            "tokenOffset": 43,
+            "words": [
+              50335842,
+              1052850,
+              0
+            ]
+          },
+          {
+            "opcode": 98,
+            "tokenOffset": 46,
+            "words": [
+              50335842,
+              1052722,
+              1
+            ]
+          },
+          {
+            "opcode": 98,
+            "tokenOffset": 49,
+            "words": [
+              50335842,
+              1052786,
+              2
+            ]
+          },
+          {
+            "opcode": 98,
+            "tokenOffset": 52,
+            "words": [
+              50335842,
+              1052786,
+              3
+            ]
+          },
+          {
+            "opcode": 100,
+            "tokenOffset": 55,
+            "words": [
+              67117156,
+              1052722,
+              4,
+              1
+            ]
+          },
+          {
+            "opcode": 101,
+            "tokenOffset": 59,
+            "words": [
+              50331749,
+              1057010,
+              0
+            ]
+          },
+          {
+            "opcode": 104,
+            "tokenOffset": 62,
+            "words": [
+              33554536,
+              22
+            ]
+          },
+          {
+            "opcode": 105,
+            "tokenOffset": 64,
+            "words": [
+              67108969,
+              0,
+              4,
+              4
+            ]
+          }
+        ],
+        "semanticsIndependentlyQualified": false
+      }
+    },
+    {
+      "stage": "vertex",
+      "slot": 1,
+      "name": "VS_Transform",
+      "offset": 1145,
+      "bytes": 5128,
+      "sha256": "4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92",
+      "file": "4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92.dxbc",
+      "variables": [
+        "gWorld",
+        "gWorldView",
+        "gWorldViewProj",
+        "gViewInverse",
+        "ClipPlanes",
+        "globalFade",
+        "globalHeightScale",
+        "g_Rage_Tessellation_CameraPosition",
+        "g_Rage_Tessellation_CameraZAxis",
+        "g_Rage_Tessellation_ScreenSpaceErrorParams",
+        "g_Rage_Tessellation_LinearScale",
+        "g_Rage_Tessellation_Frustum",
+        "g_Rage_Tessellation_Epsilons",
+        "globalScalars",
+        "globalScalars2",
+        "globalScalars3",
+        "globalScreenSize",
+        "gTargetAAParams",
+        "colorize",
+        "gGlobalParticleShadowBias",
+        "gGlobalParticleDofAlphaScale",
+        "gGlobalFogIntensity",
+        "gPlayerLFootPos",
+        "gPlayerRFootPos",
+        "gDirectionalLight",
+        "gDirectionalColour",
+        "gNumForwardLights",
+        "gLightPositionAndInvDistSqr",
+        "gLightDirectionAndFalloffExponent",
+        "gLightColourAndCapsuleExtent",
+        "gLightConeScale",
+        "gLightConeOffset",
+        "gLightNaturalAmbient0",
+        "gLightNaturalAmbient1",
+        "gLightArtificialIntAmbient0",
+        "gLightArtificialIntAmbient1",
+        "gLightArtificialExtAmbient0",
+        "gLightArtificialExtAmbient1",
+        "gDirectionalAmbientColour",
+        "globalFogParams",
+        "globalFogColor",
+        "globalFogColorE",
+        "globalFogColorN",
+        "globalFogColorMoon",
+        "gReflectionTweaks",
+        "globalAnimUV0",
+        "globalAnimUV1"
+      ],
+      "buffers": [
+        [
+          "rage_matrices",
+          1
+        ],
+        [
+          "rage_clipplanes",
+          0
+        ],
+        [
+          "misc_globals",
+          2
+        ],
+        [
+          "lighting_globals",
+          3
+        ],
+        [
+          "common_locals",
+          13
+        ]
+      ],
+      "tokenInventory": {
+        "chunks": [
+          {
+            "kind": "RDEF",
+            "bytes": 2776,
+            "sha256": "431f6ce149efceae1d768913dea9cc69ccdac0b826ed99711e3255fc19ba01fa"
+          },
+          {
+            "kind": "ISGN",
+            "bytes": 208,
+            "sha256": "b8a04be043746c894926bee36a3b31852785a5d499b7431dfcb6b9c9d0bfc6df"
+          },
+          {
+            "kind": "OSGN",
+            "bytes": 268,
+            "sha256": "4f1e58c57b986fc5b8fa933a60cd7ca0379696cd2841c36aef3d5ea0abd01fcf"
+          },
+          {
+            "kind": "SHDR",
+            "bytes": 1668,
+            "sha256": "4be20261ce415bc2bcf546524c8fc7372c6b3213aea07bdcd23cdf1f8602acc6"
+          },
+          {
+            "kind": "STAT",
+            "bytes": 116,
+            "sha256": "44a930c2aa3370d31359e4a262a0d044552924e64c6c1323b567f6ec5268f23e"
+          }
+        ],
+        "opcodes": {
+          "0": 6,
+          "16": 5,
+          "17": 1,
+          "49": 1,
+          "50": 10,
+          "51": 1,
+          "54": 10,
+          "55": 1,
+          "56": 9,
+          "62": 1,
+          "68": 1,
+          "89": 5,
+          "95": 5,
+          "101": 7,
+          "103": 2,
+          "104": 1
+        },
+        "declarations": [
+          {
+            "opcode": 89,
+            "tokenOffset": 2,
+            "words": [
+              67108953,
+              2133574,
+              1,
+              16
+            ]
+          },
+          {
+            "opcode": 89,
+            "tokenOffset": 6,
+            "words": [
+              67108953,
+              2133574,
+              0,
+              1
+            ]
+          },
+          {
+            "opcode": 89,
+            "tokenOffset": 10,
+            "words": [
+              67108953,
+              2133574,
+              2,
+              13
+            ]
+          },
+          {
+            "opcode": 89,
+            "tokenOffset": 14,
+            "words": [
+              67108953,
+              2133574,
+              3,
+              50
+            ]
+          },
+          {
+            "opcode": 89,
+            "tokenOffset": 18,
+            "words": [
+              67108953,
+              2133574,
+              13,
+              2
+            ]
+          },
+          {
+            "opcode": 95,
+            "tokenOffset": 22,
+            "words": [
+              50331743,
+              1052786,
+              0
+            ]
+          },
+          {
+            "opcode": 95,
+            "tokenOffset": 25,
+            "words": [
+              50331743,
+              1052914,
+              1
+            ]
+          },
+          {
+            "opcode": 95,
+            "tokenOffset": 28,
+            "words": [
+              50331743,
+              1052722,
+              2
+            ]
+          },
+          {
+            "opcode": 95,
+            "tokenOffset": 31,
+            "words": [
+              50331743,
+              1052786,
+              3
+            ]
+          },
+          {
+            "opcode": 95,
+            "tokenOffset": 34,
+            "words": [
+              50331743,
+              1052914,
+              4
+            ]
+          },
+          {
+            "opcode": 101,
+            "tokenOffset": 37,
+            "words": [
+              50331749,
+              1057010,
+              0
+            ]
+          },
+          {
+            "opcode": 101,
+            "tokenOffset": 40,
+            "words": [
+              50331749,
+              1056818,
+              1
+            ]
+          },
+          {
+            "opcode": 101,
+            "tokenOffset": 43,
+            "words": [
+              50331749,
+              1056882,
+              2
+            ]
+          },
+          {
+            "opcode": 101,
+            "tokenOffset": 46,
+            "words": [
+              50331749,
+              1056882,
+              3
+            ]
+          },
+          {
+            "opcode": 101,
+            "tokenOffset": 49,
+            "words": [
+              50331749,
+              1056882,
+              4
+            ]
+          },
+          {
+            "opcode": 101,
+            "tokenOffset": 52,
+            "words": [
+              50331749,
+              1056882,
+              5
+            ]
+          },
+          {
+            "opcode": 101,
+            "tokenOffset": 55,
+            "words": [
+              50331749,
+              1057010,
+              6
+            ]
+          },
+          {
+            "opcode": 103,
+            "tokenOffset": 58,
+            "words": [
+              67108967,
+              1057010,
+              7,
+              1
+            ]
+          },
+          {
+            "opcode": 103,
+            "tokenOffset": 62,
+            "words": [
+              67108967,
+              1057010,
+              8,
+              2
+            ]
+          },
+          {
+            "opcode": 104,
+            "tokenOffset": 66,
+            "words": [
+              33554536,
+              3
+            ]
+          }
+        ],
+        "semanticsIndependentlyQualified": false
+      }
+    },
+    {
+      "stage": "pixel",
+      "slot": 1,
+      "name": "PS_Textured_Eight",
+      "offset": 94579,
+      "bytes": 28204,
+      "sha256": "b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3",
+      "file": "b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3.dxbc",
+      "variables": [
+        "gWorld",
+        "gWorldView",
+        "gWorldViewProj",
+        "gViewInverse",
+        "globalFade",
+        "globalHeightScale",
+        "g_Rage_Tessellation_CameraPosition",
+        "g_Rage_Tessellation_CameraZAxis",
+        "g_Rage_Tessellation_ScreenSpaceErrorParams",
+        "g_Rage_Tessellation_LinearScale",
+        "g_Rage_Tessellation_Frustum",
+        "g_Rage_Tessellation_Epsilons",
+        "globalScalars",
+        "globalScalars2",
+        "globalScalars3",
+        "globalScreenSize",
+        "gTargetAAParams",
+        "colorize",
+        "gGlobalParticleShadowBias",
+        "gGlobalParticleDofAlphaScale",
+        "gGlobalFogIntensity",
+        "gPlayerLFootPos",
+        "gPlayerRFootPos",
+        "gDirectionalLight",
+        "gDirectionalColour",
+        "gNumForwardLights",
+        "gLightPositionAndInvDistSqr",
+        "gLightDirectionAndFalloffExponent",
+        "gLightColourAndCapsuleExtent",
+        "gLightConeScale",
+        "gLightConeOffset",
+        "gLightNaturalAmbient0",
+        "gLightNaturalAmbient1",
+        "gLightArtificialIntAmbient0",
+        "gLightArtificialIntAmbient1",
+        "gLightArtificialExtAmbient0",
+        "gLightArtificialExtAmbient1",
+        "gDirectionalAmbientColour",
+        "globalFogParams",
+        "globalFogColor",
+        "globalFogColorE",
+        "globalFogColorN",
+        "globalFogColorMoon",
+        "gReflectionTweaks",
+        "gEntitySelectColor",
+        "gAmbientOcclusionEffect",
+        "gDynamicBakesAndWetness",
+        "gAlphaRefVec0",
+        "gAlphaRefVec1",
+        "gAlphaTestRef",
+        "gTreesUseDiscard",
+        "gReflectionMipCount",
+        "gUseTransparencyAA",
+        "gUseFogRay",
+        "specularFresnel",
+        "specularFalloffMult",
+        "specularIntensityMult",
+        "bumpiness",
+        "wetnessMultiplier",
+        "useTessellation",
+        "HardAlphaBlend",
+        "gCSMShaderVars_shared",
+        "gCSMDepthBias",
+        "gCSMDepthSlopeBias",
+        "gCSMResolution",
+        "gLocalLightShadowData",
+        "gShadowTexParam",
+        "DiffuseSampler",
+        "ReflectionSampler",
+        "BumpSampler",
+        "FogRaySampler",
+        "gCSMShadowTexture"
+      ],
+      "buffers": [
+        [
+          "rage_matrices",
+          1
+        ],
+        [
+          "misc_globals",
+          2
+        ],
+        [
+          "lighting_globals",
+          3
+        ],
+        [
+          "more_stuff",
+          5
+        ],
+        [
+          "csmshader",
+          6
+        ],
+        [
+          "megashader_locals",
+          12
+        ]
+      ],
+      "tokenInventory": {
+        "chunks": [
+          {
+            "kind": "RDEF",
+            "bytes": 4144,
+            "sha256": "2bcea27d1aae12c6db702f2614b1ada0f6e86425ccde2a0b3a424bda8a906a44"
+          },
+          {
+            "kind": "ISGN",
+            "bytes": 268,
+            "sha256": "9816062012b53271c0726f114b2198398ff757342defc12bfaa7efd7c5ab563b"
+          },
+          {
+            "kind": "OSGN",
+            "bytes": 44,
+            "sha256": "cf466b6b68fea77696a6c3adfff65fc3d1e474f7050916d1e868ad29939d16df"
+          },
+          {
+            "kind": "SHDR",
+            "bytes": 23540,
+            "sha256": "3ecb0420938d7a250910a8fcfb1411d0db7bde349a3f5176bce33ab3f9f107f0"
+          },
+          {
+            "kind": "STAT",
+            "bytes": 116,
+            "sha256": "0104e53be3f6fbc4880cb575fd7887663342d7e6a0aad049ce40bda2c4001676"
+          }
+        ],
+        "opcodes": {
+          "0": 109,
+          "1": 1,
+          "11": 2,
+          "12": 2,
+          "14": 22,
+          "15": 1,
+          "16": 80,
+          "17": 3,
+          "18": 9,
+          "21": 17,
+          "24": 9,
+          "25": 21,
+          "31": 17,
+          "33": 8,
+          "34": 1,
+          "43": 1,
+          "47": 13,
+          "49": 8,
+          "50": 118,
+          "51": 6,
+          "52": 13,
+          "54": 25,
+          "55": 17,
+          "56": 207,
+          "57": 1,
+          "60": 7,
+          "62": 1,
+          "68": 21,
+          "69": 3,
+          "71": 16,
+          "72": 1,
+          "75": 4,
+          "88": 5,
+          "89": 6,
+          "90": 5,
+          "98": 6,
+          "100": 1,
+          "101": 1,
+          "104": 1,
+          "105": 1
+        },
+        "declarations": [
+          {
+            "opcode": 89,
+            "tokenOffset": 2,
+            "words": [
+              67108953,
+              2133574,
+              1,
+              16
+            ]
+          },
+          {
+            "opcode": 89,
+            "tokenOffset": 6,
+            "words": [
+              67108953,
+              2133574,
+              2,
+              19
+            ]
+          },
+          {
+            "opcode": 89,
+            "tokenOffset": 10,
+            "words": [
+              67108953,
+              2133574,
+              3,
+              59
+            ]
+          },
+          {
+            "opcode": 89,
+            "tokenOffset": 14,
+            "words": [
+              67108953,
+              2133574,
+              5,
+              8
+            ]
+          },
+          {
+            "opcode": 89,
+            "tokenOffset": 18,
+            "words": [
+              67108953,
+              2133574,
+              12,
+              1
+            ]
+          },
+          {
+            "opcode": 89,
+            "tokenOffset": 22,
+            "words": [
+              67108953,
+              2133574,
+              6,
+              15
+            ]
+          },
+          {
+            "opcode": 90,
+            "tokenOffset": 26,
+            "words": [
+              50331738,
+              1073152,
+              0
+            ]
+          },
+          {
+            "opcode": 90,
+            "tokenOffset": 29,
+            "words": [
+              50331738,
+              1073152,
+              1
+            ]
+          },
+          {
+            "opcode": 90,
+            "tokenOffset": 32,
+            "words": [
+              50331738,
+              1073152,
+              2
+            ]
+          },
+          {
+            "opcode": 90,
+            "tokenOffset": 35,
+            "words": [
+              50331738,
+              1073152,
+              11
+            ]
+          },
+          {
+            "opcode": 90,
+            "tokenOffset": 38,
+            "words": [
+              50333786,
+              1073152,
+              15
+            ]
+          },
+          {
+            "opcode": 88,
+            "tokenOffset": 41,
+            "words": [
+              67115096,
+              1077248,
+              0,
+              21845
+            ]
+          },
+          {
+            "opcode": 88,
+            "tokenOffset": 45,
+            "words": [
+              67115096,
+              1077248,
+              1,
+              21845
+            ]
+          },
+          {
+            "opcode": 88,
+            "tokenOffset": 49,
+            "words": [
+              67115096,
+              1077248,
+              2,
+              21845
+            ]
+          },
+          {
+            "opcode": 88,
+            "tokenOffset": 53,
+            "words": [
+              67115096,
+              1077248,
+              11,
+              21845
+            ]
+          },
+          {
+            "opcode": 88,
+            "tokenOffset": 57,
+            "words": [
+              67115096,
+              1077248,
+              15,
+              21845
+            ]
+          },
+          {
+            "opcode": 98,
+            "tokenOffset": 61,
+            "words": [
+              50335842,
+              1052850,
+              0
+            ]
+          },
+          {
+            "opcode": 98,
+            "tokenOffset": 64,
+            "words": [
+              50335842,
+              1052722,
+              1
+            ]
+          },
+          {
+            "opcode": 98,
+            "tokenOffset": 67,
+            "words": [
+              50335842,
+              1052786,
+              2
+            ]
+          },
+          {
+            "opcode": 98,
+            "tokenOffset": 70,
+            "words": [
+              50335842,
+              1052786,
+              4
+            ]
+          },
+          {
+            "opcode": 98,
+            "tokenOffset": 73,
+            "words": [
+              50335842,
+              1052786,
+              5
+            ]
+          },
+          {
+            "opcode": 98,
+            "tokenOffset": 76,
+            "words": [
+              50335842,
+              1052786,
+              6
+            ]
+          },
+          {
+            "opcode": 100,
+            "tokenOffset": 79,
+            "words": [
+              67117156,
+              1052722,
+              7,
+              1
+            ]
+          },
+          {
+            "opcode": 101,
+            "tokenOffset": 83,
+            "words": [
+              50331749,
+              1057010,
+              0
+            ]
+          },
+          {
+            "opcode": 104,
+            "tokenOffset": 86,
+            "words": [
+              33554536,
+              25
+            ]
+          },
+          {
+            "opcode": 105,
+            "tokenOffset": 88,
+            "words": [
+              67108969,
+              0,
+              4,
+              4
+            ]
+          }
+        ],
+        "semanticsIndependentlyQualified": false
+      }
+    }
+  ],
+  "passes": [
+    {
+      "fxc": "shaders/win32_40_final/default.fxc",
+      "fxcSHA256": "cab06283d0d5b380442860cdb82824311f299be2813204b46ae61bb5b9aefb44",
+      "technique": "draw",
+      "passIndex": 0,
+      "bindings": [
+        {
+          "stage": "vertex",
+          "slot": 1,
+          "name": "VS_Transform",
+          "offset": 1145,
+          "bytes": 4740,
+          "sha256": "6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18"
+        },
+        {
+          "stage": "pixel",
+          "slot": 1,
+          "name": "PS_Textured_Eight",
+          "offset": 97104,
+          "bytes": 20796,
+          "sha256": "aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73"
+        }
+      ],
+      "bufferGroups": [
+        [
+          {
+            "offset": 459021,
+            "bytes": 30,
+            "name": "rage_bonemtx",
+            "name_hash": 3084860475,
+            "size": 12240,
+            "slots": [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ]
+          },
+          {
+            "offset": 459051,
+            "bytes": 31,
+            "name": "rage_matrices",
+            "name_hash": 1032736383,
+            "size": 256,
+            "slots": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "offset": 459082,
+            "bytes": 38,
+            "name": "rage_cbinst_matrices",
+            "name_hash": 3844532749,
+            "size": 768,
+            "slots": [
+              5,
+              5,
+              5,
+              5,
+              5,
+              5
+            ]
+          },
+          {
+            "offset": 459120,
+            "bytes": 36,
+            "name": "rage_cbinst_update",
+            "name_hash": 3369176576,
+            "size": 96,
+            "slots": [
+              6,
+              6,
+              6,
+              6,
+              6,
+              6
+            ]
+          },
+          {
+            "offset": 459156,
+            "bytes": 33,
+            "name": "rage_clipplanes",
+            "name_hash": 713939274,
+            "size": 16,
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "offset": 459189,
+            "bytes": 30,
+            "name": "misc_globals",
+            "name_hash": 3458315595,
+            "size": 336,
+            "slots": [
+              2,
+              2,
+              2,
+              2,
+              2,
+              2
+            ]
+          },
+          {
+            "offset": 459219,
+            "bytes": 34,
+            "name": "lighting_globals",
+            "name_hash": 2165770756,
+            "size": 960,
+            "slots": [
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ]
+          },
+          {
+            "offset": 459253,
+            "bytes": 28,
+            "name": "more_stuff",
+            "name_hash": 3779850771,
+            "size": 128,
+            "slots": [
+              5,
+              5,
+              5,
+              5,
+              5,
+              5
+            ]
+          },
+          {
+            "offset": 459281,
+            "bytes": 28,
+            "name": "warpshadow",
+            "name_hash": 3635751376,
+            "size": 96,
+            "slots": [
+              6,
+              6,
+              6,
+              6,
+              6,
+              6
+            ]
+          },
+          {
+            "offset": 459309,
+            "bytes": 27,
+            "name": "csmshader",
+            "name_hash": 2988188919,
+            "size": 768,
+            "slots": [
+              6,
+              6,
+              6,
+              6,
+              6,
+              6
+            ]
+          }
+        ],
+        [
+          {
+            "offset": 463907,
+            "bytes": 31,
+            "name": "common_locals",
+            "name_hash": 486482914,
+            "size": 32,
+            "slots": [
+              13,
+              5,
+              5,
+              13,
+              5,
+              5
+            ]
+          },
+          {
+            "offset": 463938,
+            "bytes": 35,
+            "name": "megashader_locals",
+            "name_hash": 2782027784,
+            "size": 32,
+            "slots": [
+              11,
+              12,
+              11,
+              11,
+              11,
+              11
+            ]
+          }
+        ]
+      ],
+      "variableGroups": [
+        [
+          {
+            "offset_in_file": 459337,
+            "bytes": 42,
+            "type": 8,
+            "count": 255,
+            "slot": 64,
+            "group": 1,
+            "name": "gBoneMtx",
+            "semantic": "WorldMatrixArray",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 3084860475,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "rage_bonemtx",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 459379,
+            "bytes": 29,
+            "type": 9,
+            "count": 0,
+            "slot": 0,
+            "group": 27,
+            "name": "gWorld",
+            "semantic": "World",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 1032736383,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "rage_matrices",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 459408,
+            "bytes": 51,
+            "type": 9,
+            "count": 0,
+            "slot": 8,
+            "group": 27,
+            "name": "gWorldViewProj",
+            "semantic": "WorldViewProjection",
+            "raw_offset": 128,
+            "variant": 0,
+            "buffer_hash": 1032736383,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "rage_matrices",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 459459,
+            "bytes": 41,
+            "type": 9,
+            "count": 0,
+            "slot": 12,
+            "group": 27,
+            "name": "gViewInverse",
+            "semantic": "ViewInverse",
+            "raw_offset": 192,
+            "variant": 0,
+            "buffer_hash": 1032736383,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "rage_matrices",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 459500,
+            "bytes": 53,
+            "type": 9,
+            "count": 6,
+            "slot": 160,
+            "group": 17,
+            "name": "gInstWorldViewProj",
+            "semantic": "InstWorldViewProj",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 3844532749,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "rage_cbinst_matrices",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 459553,
+            "bytes": 37,
+            "type": 9,
+            "count": 0,
+            "slot": 208,
+            "group": 17,
+            "name": "gInstWorld",
+            "semantic": "InstWorld",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 3369176576,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "rage_cbinst_update",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 459590,
+            "bytes": 38,
+            "type": 14,
+            "count": 2,
+            "slot": 212,
+            "group": 17,
+            "name": "gInstParam",
+            "semantic": "gInstParam",
+            "raw_offset": 64,
+            "variant": 0,
+            "buffer_hash": 3369176576,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "rage_cbinst_update",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 459628,
+            "bytes": 38,
+            "type": 5,
+            "count": 1,
+            "slot": 16,
+            "group": 1,
+            "name": "ClipPlanes",
+            "semantic": "ClipPlanes",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 713939274,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "rage_clipplanes",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 459666,
+            "bytes": 88,
+            "type": 6,
+            "count": 0,
+            "slot": 11,
+            "group": 2,
+            "name": "FogRaySampler",
+            "semantic": "FogRayTex",
+            "raw_offset": 11,
+            "variant": 0,
+            "buffer_hash": 0,
+            "parameters": [],
+            "raw_default_values_hex": "000000000300000001000000030000000200000003000000050000000200000004000000020000000600000002000000",
+            "buffer_name": null,
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 459754,
+            "bytes": 38,
+            "type": 5,
+            "count": 0,
+            "slot": 17,
+            "group": 27,
+            "name": "globalFade",
+            "semantic": "globalFade",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 459792,
+            "bytes": 104,
+            "type": 5,
+            "count": 0,
+            "slot": 19,
+            "group": 27,
+            "name": "g_Rage_Tessellation_CameraPosition",
+            "semantic": "g_Rage_Tessellation_CameraPosition",
+            "raw_offset": 32,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 459896,
+            "bytes": 98,
+            "type": 5,
+            "count": 0,
+            "slot": 20,
+            "group": 27,
+            "name": "g_Rage_Tessellation_CameraZAxis",
+            "semantic": "g_Rage_Tessellation_CameraZAxis",
+            "raw_offset": 48,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 459994,
+            "bytes": 120,
+            "type": 5,
+            "count": 0,
+            "slot": 21,
+            "group": 27,
+            "name": "g_Rage_Tessellation_ScreenSpaceErrorParams",
+            "semantic": "g_Rage_Tessellation_ScreenSpaceErrorParams",
+            "raw_offset": 64,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 460114,
+            "bytes": 98,
+            "type": 5,
+            "count": 0,
+            "slot": 22,
+            "group": 27,
+            "name": "g_Rage_Tessellation_LinearScale",
+            "semantic": "g_Rage_Tessellation_LinearScale",
+            "raw_offset": 80,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 460212,
+            "bytes": 72,
+            "type": 5,
+            "count": 4,
+            "slot": 23,
+            "group": 27,
+            "name": "g_Rage_Tessellation_Frustum",
+            "semantic": "g_Rage_Tessellation_Frustum",
+            "raw_offset": 96,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 460284,
+            "bytes": 92,
+            "type": 5,
+            "count": 0,
+            "slot": 27,
+            "group": 27,
+            "name": "g_Rage_Tessellation_Epsilons",
+            "semantic": "g_Rage_Tessellation_Epsilons",
+            "raw_offset": 160,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 460376,
+            "bytes": 60,
+            "type": 5,
+            "count": 0,
+            "slot": 16,
+            "group": 27,
+            "name": "globalScalars",
+            "semantic": "globalScalars",
+            "raw_offset": 176,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [],
+            "raw_default_values_hex": "0000803f0000803f0000803f0000803f",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 460436,
+            "bytes": 62,
+            "type": 5,
+            "count": 0,
+            "slot": 17,
+            "group": 27,
+            "name": "globalScalars2",
+            "semantic": "globalScalars2",
+            "raw_offset": 192,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [],
+            "raw_default_values_hex": "0000803f00000000000000000000803f",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 460498,
+            "bytes": 62,
+            "type": 5,
+            "count": 0,
+            "slot": 18,
+            "group": 27,
+            "name": "globalScalars3",
+            "semantic": "globalScalars3",
+            "raw_offset": 208,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [],
+            "raw_default_values_hex": "000080410000803d0000000000000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 460560,
+            "bytes": 66,
+            "type": 5,
+            "count": 0,
+            "slot": 19,
+            "group": 27,
+            "name": "globalScreenSize",
+            "semantic": "globalScreenSize",
+            "raw_offset": 224,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [],
+            "raw_default_values_hex": "0000803f0000803f0000803f0000803f",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 460626,
+            "bytes": 66,
+            "type": 14,
+            "count": 0,
+            "slot": 28,
+            "group": 27,
+            "name": "gTargetAAParams",
+            "semantic": "gTargetAAParams",
+            "raw_offset": 240,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 460692,
+            "bytes": 56,
+            "type": 2,
+            "count": 0,
+            "slot": 31,
+            "group": 27,
+            "name": "gGlobalFogIntensity",
+            "semantic": "gGlobalFogIntensity",
+            "raw_offset": 36,
+            "variant": 1,
+            "buffer_hash": 3458315595,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 460748,
+            "bytes": 78,
+            "type": 5,
+            "count": 0,
+            "slot": 32,
+            "group": 27,
+            "name": "gPlayerLFootPos",
+            "semantic": "gPlayerLFootPos",
+            "raw_offset": 48,
+            "variant": 1,
+            "buffer_hash": 3458315595,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000000000000000000000000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 460826,
+            "bytes": 78,
+            "type": 5,
+            "count": 0,
+            "slot": 33,
+            "group": 27,
+            "name": "gPlayerRFootPos",
+            "semantic": "gPlayerRFootPos",
+            "raw_offset": 64,
+            "variant": 1,
+            "buffer_hash": 3458315595,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000000000000000000000000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 460904,
+            "bytes": 52,
+            "type": 5,
+            "count": 0,
+            "slot": 21,
+            "group": 19,
+            "name": "gDirectionalLight",
+            "semantic": "gDirectionalLight",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 460956,
+            "bytes": 54,
+            "type": 5,
+            "count": 0,
+            "slot": 22,
+            "group": 19,
+            "name": "gDirectionalColour",
+            "semantic": "gDirectionalColour",
+            "raw_offset": 16,
+            "variant": 0,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 461010,
+            "bytes": 56,
+            "type": 11,
+            "count": 0,
+            "slot": 34,
+            "group": 19,
+            "name": "gNumForwardLights",
+            "semantic": "gNumForwardLights",
+            "raw_offset": 32,
+            "variant": 0,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "08000000",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 461066,
+            "bytes": 72,
+            "type": 5,
+            "count": 8,
+            "slot": 35,
+            "group": 19,
+            "name": "gLightPositionAndInvDistSqr",
+            "semantic": "gLightPositionAndInvDistSqr",
+            "raw_offset": 48,
+            "variant": 0,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 461138,
+            "bytes": 84,
+            "type": 5,
+            "count": 8,
+            "slot": 43,
+            "group": 19,
+            "name": "gLightDirectionAndFalloffExponent",
+            "semantic": "gLightDirectionAndFalloffExponent",
+            "raw_offset": 176,
+            "variant": 0,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 461222,
+            "bytes": 74,
+            "type": 5,
+            "count": 8,
+            "slot": 51,
+            "group": 19,
+            "name": "gLightColourAndCapsuleExtent",
+            "semantic": "gLightColourAndCapsuleExtent",
+            "raw_offset": 48,
+            "variant": 1,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 461296,
+            "bytes": 48,
+            "type": 2,
+            "count": 8,
+            "slot": 59,
+            "group": 19,
+            "name": "gLightConeScale",
+            "semantic": "gLightConeScale",
+            "raw_offset": 176,
+            "variant": 1,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 461344,
+            "bytes": 50,
+            "type": 2,
+            "count": 8,
+            "slot": 67,
+            "group": 19,
+            "name": "gLightConeOffset",
+            "semantic": "gLightConeOffset",
+            "raw_offset": 48,
+            "variant": 2,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 461394,
+            "bytes": 124,
+            "type": 5,
+            "count": 0,
+            "slot": 37,
+            "group": 19,
+            "name": "gLightNaturalAmbient0",
+            "semantic": "gLightNaturalAmbient0",
+            "raw_offset": 176,
+            "variant": 2,
+            "buffer_hash": 2165770756,
+            "parameters": [
+              [
+                "UIWidget",
+                2,
+                "Natural Ambient 0"
+              ],
+              [
+                "Space",
+                2,
+                "material"
+              ]
+            ],
+            "raw_default_values_hex": "0000000000000000000000000000803f",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 461518,
+            "bytes": 124,
+            "type": 5,
+            "count": 0,
+            "slot": 38,
+            "group": 19,
+            "name": "gLightNaturalAmbient1",
+            "semantic": "gLightNaturalAmbient1",
+            "raw_offset": 192,
+            "variant": 2,
+            "buffer_hash": 2165770756,
+            "parameters": [
+              [
+                "UIWidget",
+                2,
+                "Natural Ambient 1"
+              ],
+              [
+                "Space",
+                2,
+                "material"
+              ]
+            ],
+            "raw_default_values_hex": "0000000000000000000000000000803f",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 461642,
+            "bytes": 148,
+            "type": 5,
+            "count": 0,
+            "slot": 39,
+            "group": 19,
+            "name": "gLightArtificialIntAmbient0",
+            "semantic": "gLightArtificialIntAmbient0",
+            "raw_offset": 208,
+            "variant": 2,
+            "buffer_hash": 2165770756,
+            "parameters": [
+              [
+                "UIWidget",
+                2,
+                "Artificial Interior Ambient 0"
+              ],
+              [
+                "Space",
+                2,
+                "material"
+              ]
+            ],
+            "raw_default_values_hex": "0000000000000000000000000000803f",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 461790,
+            "bytes": 148,
+            "type": 5,
+            "count": 0,
+            "slot": 40,
+            "group": 19,
+            "name": "gLightArtificialIntAmbient1",
+            "semantic": "gLightArtificialIntAmbient1",
+            "raw_offset": 224,
+            "variant": 2,
+            "buffer_hash": 2165770756,
+            "parameters": [
+              [
+                "UIWidget",
+                2,
+                "Artificial Interior Ambient 1"
+              ],
+              [
+                "Space",
+                2,
+                "material"
+              ]
+            ],
+            "raw_default_values_hex": "0000000000000000000000000000803f",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 461938,
+            "bytes": 148,
+            "type": 5,
+            "count": 0,
+            "slot": 41,
+            "group": 19,
+            "name": "gLightArtificialExtAmbient0",
+            "semantic": "gLightArtificialExtAmbient0",
+            "raw_offset": 240,
+            "variant": 2,
+            "buffer_hash": 2165770756,
+            "parameters": [
+              [
+                "UIWidget",
+                2,
+                "Artificial Exterior Ambient 0"
+              ],
+              [
+                "Space",
+                2,
+                "material"
+              ]
+            ],
+            "raw_default_values_hex": "0000000000000000000000000000803f",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 462086,
+            "bytes": 148,
+            "type": 5,
+            "count": 0,
+            "slot": 42,
+            "group": 19,
+            "name": "gLightArtificialExtAmbient1",
+            "semantic": "gLightArtificialExtAmbient1",
+            "raw_offset": 0,
+            "variant": 3,
+            "buffer_hash": 2165770756,
+            "parameters": [
+              [
+                "UIWidget",
+                2,
+                "Artificial Exterior Ambient 1"
+              ],
+              [
+                "Space",
+                2,
+                "material"
+              ]
+            ],
+            "raw_default_values_hex": "0000000000000000000000000000803f",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 462234,
+            "bytes": 84,
+            "type": 5,
+            "count": 0,
+            "slot": 43,
+            "group": 19,
+            "name": "gDirectionalAmbientColour",
+            "semantic": "gDirectionalAmbientColour",
+            "raw_offset": 16,
+            "variant": 3,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "00000000000000000000000000000000",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 462318,
+            "bytes": 48,
+            "type": 5,
+            "count": 5,
+            "slot": 44,
+            "group": 19,
+            "name": "globalFogParams",
+            "semantic": "globalFogParams",
+            "raw_offset": 32,
+            "variant": 3,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 462366,
+            "bytes": 62,
+            "type": 5,
+            "count": 0,
+            "slot": 49,
+            "group": 19,
+            "name": "globalFogColor",
+            "semantic": "globalFogColor",
+            "raw_offset": 112,
+            "variant": 3,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "0000803f0000803f0000803f0000803f",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 462428,
+            "bytes": 64,
+            "type": 5,
+            "count": 0,
+            "slot": 50,
+            "group": 19,
+            "name": "globalFogColorE",
+            "semantic": "globalFogColorE",
+            "raw_offset": 128,
+            "variant": 3,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "0000803f0000803f0000803f0000803f",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 462492,
+            "bytes": 64,
+            "type": 5,
+            "count": 0,
+            "slot": 51,
+            "group": 19,
+            "name": "globalFogColorN",
+            "semantic": "globalFogColorN",
+            "raw_offset": 144,
+            "variant": 3,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "0000803f0000803f0000803f0000803f",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 462556,
+            "bytes": 70,
+            "type": 5,
+            "count": 0,
+            "slot": 52,
+            "group": 19,
+            "name": "globalFogColorMoon",
+            "semantic": "globalFogColorMoon",
+            "raw_offset": 160,
+            "variant": 3,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "0000803f0000803f0000803f0000803f",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 462626,
+            "bytes": 64,
+            "type": 5,
+            "count": 0,
+            "slot": 80,
+            "group": 2,
+            "name": "gDynamicBakesAndWetness",
+            "semantic": "gDynamicBakesAndWetness",
+            "raw_offset": 48,
+            "variant": 0,
+            "buffer_hash": 3779850771,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "more_stuff",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 462690,
+            "bytes": 59,
+            "type": 5,
+            "count": 0,
+            "slot": 81,
+            "group": 2,
+            "name": "gAlphaRefVec0",
+            "semantic": "alphaRefVec0",
+            "raw_offset": 64,
+            "variant": 0,
+            "buffer_hash": 3779850771,
+            "parameters": [],
+            "raw_default_values_hex": "00000000000000000000000000000000",
+            "buffer_name": "more_stuff",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 462749,
+            "bytes": 47,
+            "type": 2,
+            "count": 0,
+            "slot": 83,
+            "group": 2,
+            "name": "gAlphaTestRef",
+            "semantic": "alphaTestRef",
+            "raw_offset": 96,
+            "variant": 0,
+            "buffer_hash": 3779850771,
+            "parameters": [],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "more_stuff",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 462796,
+            "bytes": 42,
+            "type": 7,
+            "count": 0,
+            "slot": 87,
+            "group": 2,
+            "name": "gUseFogRay",
+            "semantic": "gUseFogRay",
+            "raw_offset": 112,
+            "variant": 0,
+            "buffer_hash": 3779850771,
+            "parameters": [],
+            "raw_default_values_hex": "01000000",
+            "buffer_name": "more_stuff",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 462838,
+            "bytes": 81,
+            "type": 20,
+            "count": 4,
+            "slot": 185,
+            "group": 0,
+            "name": "branchBendEtc_WindVector",
+            "semantic": "branchBendEtc_WindVector0",
+            "raw_offset": 255,
+            "variant": 255,
+            "buffer_hash": 0,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "",
+            "buffer_name": null,
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 462919,
+            "bytes": 97,
+            "type": 20,
+            "count": 0,
+            "slot": 189,
+            "group": 0,
+            "name": "branchBendEtc_WindSpeedSoftClamp",
+            "semantic": "branchBendEtc_WindSpeedSoftClamp0",
+            "raw_offset": 255,
+            "variant": 255,
+            "buffer_hash": 0,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "",
+            "buffer_name": null,
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 463016,
+            "bytes": 101,
+            "type": 20,
+            "count": 0,
+            "slot": 190,
+            "group": 0,
+            "name": "branchBendEtc_UnderWaterTransition",
+            "semantic": "branchBendEtc_UnderWaterTransition0",
+            "raw_offset": 255,
+            "variant": 255,
+            "buffer_hash": 0,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "",
+            "buffer_name": null,
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 463117,
+            "bytes": 77,
+            "type": 20,
+            "count": 2,
+            "slot": 191,
+            "group": 0,
+            "name": "branchBendEtc_AABBInfo",
+            "semantic": "branchBendEtc_AABBInfo0",
+            "raw_offset": 255,
+            "variant": 255,
+            "buffer_hash": 0,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "",
+            "buffer_name": null,
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 463194,
+            "bytes": 103,
+            "type": 20,
+            "count": 0,
+            "slot": 193,
+            "group": 0,
+            "name": "branchBendEtc_SfxWindEvalModulation",
+            "semantic": "branchBendEtc_SfxWindEvalModulation0",
+            "raw_offset": 255,
+            "variant": 255,
+            "buffer_hash": 0,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "",
+            "buffer_name": null,
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 463297,
+            "bytes": 105,
+            "type": 20,
+            "count": 0,
+            "slot": 194,
+            "group": 0,
+            "name": "branchBendEtc_SfxWindValueModulation",
+            "semantic": "branchBendEtc_SfxWindValueModulation0",
+            "raw_offset": 255,
+            "variant": 255,
+            "buffer_hash": 0,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "",
+            "buffer_name": null,
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 463402,
+            "bytes": 43,
+            "type": 5,
+            "count": 0,
+            "slot": 54,
+            "group": 3,
+            "name": "gShadowParam0",
+            "semantic": "ShadowParam0",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 3635751376,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "warpshadow",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 463445,
+            "bytes": 43,
+            "type": 5,
+            "count": 0,
+            "slot": 55,
+            "group": 3,
+            "name": "gShadowParam1",
+            "semantic": "ShadowParam1",
+            "raw_offset": 16,
+            "variant": 0,
+            "buffer_hash": 3635751376,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "warpshadow",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 463488,
+            "bytes": 43,
+            "type": 9,
+            "count": 0,
+            "slot": 56,
+            "group": 3,
+            "name": "gShadowMatrix",
+            "semantic": "ShadowMatrix",
+            "raw_offset": 32,
+            "variant": 0,
+            "buffer_hash": 3635751376,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "warpshadow",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 463531,
+            "bytes": 60,
+            "type": 5,
+            "count": 12,
+            "slot": 52,
+            "group": 2,
+            "name": "gCSMShaderVars_shared",
+            "semantic": "gCSMShaderVars_shared",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 2988188919,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "csmshader",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 463591,
+            "bytes": 44,
+            "type": 5,
+            "count": 0,
+            "slot": 220,
+            "group": 2,
+            "name": "gCSMDepthBias",
+            "semantic": "gCSMDepthBias",
+            "raw_offset": 192,
+            "variant": 0,
+            "buffer_hash": 2988188919,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "csmshader",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 463635,
+            "bytes": 54,
+            "type": 5,
+            "count": 0,
+            "slot": 221,
+            "group": 2,
+            "name": "gCSMDepthSlopeBias",
+            "semantic": "gCSMDepthSlopeBias",
+            "raw_offset": 208,
+            "variant": 0,
+            "buffer_hash": 2988188919,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "csmshader",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 463689,
+            "bytes": 46,
+            "type": 5,
+            "count": 0,
+            "slot": 222,
+            "group": 2,
+            "name": "gCSMResolution",
+            "semantic": "gCSMResolution",
+            "raw_offset": 224,
+            "variant": 0,
+            "buffer_hash": 2988188919,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "csmshader",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 463735,
+            "bytes": 112,
+            "type": 6,
+            "count": 1,
+            "slot": 15,
+            "group": 2,
+            "name": "gCSMShadowTextureSamp",
+            "semantic": "gCSMShadowTexture",
+            "raw_offset": 15,
+            "variant": 0,
+            "buffer_hash": 0,
+            "parameters": [],
+            "raw_default_values_hex": "0000000003000000010000000300000002000000030000000600000002000000050000000200000004000000020000000d00000004000000",
+            "buffer_name": null,
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 463847,
+            "bytes": 59,
+            "type": 6,
+            "count": 0,
+            "slot": 79,
+            "group": 2,
+            "name": "gCSMShadowTexture",
+            "semantic": "gCSMShadowTextureTexture",
+            "raw_offset": 15,
+            "variant": 0,
+            "buffer_hash": 0,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": null,
+            "layout_semantics_validated": false
+          }
+        ],
+        [
+          {
+            "offset_in_file": 463974,
+            "bytes": 138,
+            "type": 6,
+            "count": 0,
+            "slot": 0,
+            "group": 2,
+            "name": "DiffuseSampler",
+            "semantic": "DiffuseTex",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 0,
+            "parameters": [
+              [
+                "UIName",
+                2,
+                "Diffuse Texture"
+              ],
+              [
+                "TCPTemplate",
+                2,
+                "Diffuse"
+              ],
+              [
+                "TextureType",
+                2,
+                "Diffuse"
+              ]
+            ],
+            "raw_default_values_hex": "050000000300000004000000030000000900000004000000",
+            "buffer_name": null,
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 464112,
+            "bytes": 56,
+            "type": 4,
+            "count": 0,
+            "slot": 214,
+            "group": 17,
+            "name": "globalAnimUV0",
+            "semantic": "globalAnimUV0",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 486482914,
+            "parameters": [],
+            "raw_default_values_hex": "0000803f0000000000000000",
+            "buffer_name": "common_locals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 464168,
+            "bytes": 56,
+            "type": 4,
+            "count": 0,
+            "slot": 215,
+            "group": 17,
+            "name": "globalAnimUV1",
+            "semantic": "globalAnimUV1",
+            "raw_offset": 16,
+            "variant": 0,
+            "buffer_hash": 486482914,
+            "parameters": [],
+            "raw_default_values_hex": "000000000000803f00000000",
+            "buffer_name": "common_locals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 464224,
+            "bytes": 155,
+            "type": 2,
+            "count": 0,
+            "slot": 216,
+            "group": 2,
+            "name": "wetnessMultiplier",
+            "semantic": "WetnessMultiplier",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 2782027784,
+            "parameters": [
+              [
+                "UIWidget",
+                2,
+                "slider"
+              ],
+              [
+                "UIMin",
+                1,
+                "00000000"
+              ],
+              [
+                "UIMax",
+                1,
+                "0000803f"
+              ],
+              [
+                "UIStep",
+                1,
+                "0ad7a33b"
+              ],
+              [
+                "UIName",
+                2,
+                "Wetness multiplier"
+              ],
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "0000803f",
+            "buffer_name": "megashader_locals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 464379,
+            "bytes": 130,
+            "type": 2,
+            "count": 0,
+            "slot": 217,
+            "group": 2,
+            "name": "useTessellation",
+            "semantic": "UseTessellation",
+            "raw_offset": 4,
+            "variant": 0,
+            "buffer_hash": 2782027784,
+            "parameters": [
+              [
+                "UIName",
+                2,
+                "Use tessellation"
+              ],
+              [
+                "UIMin",
+                1,
+                "00000000"
+              ],
+              [
+                "UIMax",
+                1,
+                "0000803f"
+              ],
+              [
+                "UIStep",
+                1,
+                "0000803f"
+              ],
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "megashader_locals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 464509,
+            "bytes": 108,
+            "type": 2,
+            "count": 0,
+            "slot": 218,
+            "group": 2,
+            "name": "HardAlphaBlend",
+            "semantic": "HardAlphaBlend",
+            "raw_offset": 8,
+            "variant": 0,
+            "buffer_hash": 2782027784,
+            "parameters": [
+              [
+                "UIName",
+                2,
+                "Hard Alpha"
+              ],
+              [
+                "UIMin",
+                1,
+                "00000000"
+              ],
+              [
+                "UIMax",
+                1,
+                "0000803f"
+              ],
+              [
+                "UIStep",
+                1,
+                "0ad7233c"
+              ]
+            ],
+            "raw_default_values_hex": "0000803f",
+            "buffer_name": "megashader_locals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 464617,
+            "bytes": 73,
+            "type": 5,
+            "count": 0,
+            "slot": 219,
+            "group": 2,
+            "name": "matMaterialColorScale",
+            "semantic": "MaterialColorScale",
+            "raw_offset": 16,
+            "variant": 0,
+            "buffer_hash": 2782027784,
+            "parameters": [],
+            "raw_default_values_hex": "0000803f00000000000000000000803f",
+            "buffer_name": "megashader_locals",
+            "layout_semantics_validated": false
+          }
+        ]
+      ],
+      "rawStatePairs": [],
+      "renderStateMeaningQualified": false
+    },
+    {
+      "fxc": "shaders/win32_40_final/normal.fxc",
+      "fxcSHA256": "c3d4f0ed1c4a7bb144f129539a610637d93f06e3b2683cbe01b61baaa1779b2f",
+      "technique": "draw",
+      "passIndex": 0,
+      "bindings": [
+        {
+          "stage": "vertex",
+          "slot": 1,
+          "name": "VS_Transform",
+          "offset": 1145,
+          "bytes": 5128,
+          "sha256": "4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92"
+        },
+        {
+          "stage": "pixel",
+          "slot": 1,
+          "name": "PS_Textured_Eight",
+          "offset": 94579,
+          "bytes": 28204,
+          "sha256": "b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3"
+        }
+      ],
+      "bufferGroups": [
+        [
+          {
+            "offset": 509971,
+            "bytes": 30,
+            "name": "rage_bonemtx",
+            "name_hash": 3084860475,
+            "size": 12240,
+            "slots": [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ]
+          },
+          {
+            "offset": 510001,
+            "bytes": 31,
+            "name": "rage_matrices",
+            "name_hash": 1032736383,
+            "size": 256,
+            "slots": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "offset": 510032,
+            "bytes": 38,
+            "name": "rage_cbinst_matrices",
+            "name_hash": 3844532749,
+            "size": 768,
+            "slots": [
+              5,
+              5,
+              5,
+              5,
+              5,
+              5
+            ]
+          },
+          {
+            "offset": 510070,
+            "bytes": 36,
+            "name": "rage_cbinst_update",
+            "name_hash": 3369176576,
+            "size": 96,
+            "slots": [
+              6,
+              6,
+              6,
+              6,
+              6,
+              6
+            ]
+          },
+          {
+            "offset": 510106,
+            "bytes": 33,
+            "name": "rage_clipplanes",
+            "name_hash": 713939274,
+            "size": 16,
+            "slots": [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "offset": 510139,
+            "bytes": 30,
+            "name": "misc_globals",
+            "name_hash": 3458315595,
+            "size": 336,
+            "slots": [
+              2,
+              2,
+              2,
+              2,
+              2,
+              2
+            ]
+          },
+          {
+            "offset": 510169,
+            "bytes": 34,
+            "name": "lighting_globals",
+            "name_hash": 2165770756,
+            "size": 960,
+            "slots": [
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ]
+          },
+          {
+            "offset": 510203,
+            "bytes": 28,
+            "name": "more_stuff",
+            "name_hash": 3779850771,
+            "size": 128,
+            "slots": [
+              5,
+              5,
+              5,
+              5,
+              5,
+              5
+            ]
+          },
+          {
+            "offset": 510231,
+            "bytes": 28,
+            "name": "warpshadow",
+            "name_hash": 3635751376,
+            "size": 96,
+            "slots": [
+              6,
+              6,
+              6,
+              6,
+              6,
+              6
+            ]
+          },
+          {
+            "offset": 510259,
+            "bytes": 27,
+            "name": "csmshader",
+            "name_hash": 2988188919,
+            "size": 768,
+            "slots": [
+              6,
+              6,
+              6,
+              6,
+              6,
+              6
+            ]
+          }
+        ],
+        [
+          {
+            "offset": 515013,
+            "bytes": 31,
+            "name": "common_locals",
+            "name_hash": 486482914,
+            "size": 32,
+            "slots": [
+              13,
+              5,
+              5,
+              13,
+              5,
+              5
+            ]
+          },
+          {
+            "offset": 515044,
+            "bytes": 35,
+            "name": "megashader_locals",
+            "name_hash": 2782027784,
+            "size": 32,
+            "slots": [
+              11,
+              12,
+              11,
+              11,
+              11,
+              11
+            ]
+          }
+        ]
+      ],
+      "variableGroups": [
+        [
+          {
+            "offset_in_file": 510287,
+            "bytes": 42,
+            "type": 8,
+            "count": 255,
+            "slot": 64,
+            "group": 1,
+            "name": "gBoneMtx",
+            "semantic": "WorldMatrixArray",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 3084860475,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "rage_bonemtx",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 510329,
+            "bytes": 29,
+            "type": 9,
+            "count": 0,
+            "slot": 0,
+            "group": 27,
+            "name": "gWorld",
+            "semantic": "World",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 1032736383,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "rage_matrices",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 510358,
+            "bytes": 51,
+            "type": 9,
+            "count": 0,
+            "slot": 8,
+            "group": 27,
+            "name": "gWorldViewProj",
+            "semantic": "WorldViewProjection",
+            "raw_offset": 128,
+            "variant": 0,
+            "buffer_hash": 1032736383,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "rage_matrices",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 510409,
+            "bytes": 41,
+            "type": 9,
+            "count": 0,
+            "slot": 12,
+            "group": 27,
+            "name": "gViewInverse",
+            "semantic": "ViewInverse",
+            "raw_offset": 192,
+            "variant": 0,
+            "buffer_hash": 1032736383,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "rage_matrices",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 510450,
+            "bytes": 53,
+            "type": 9,
+            "count": 6,
+            "slot": 160,
+            "group": 17,
+            "name": "gInstWorldViewProj",
+            "semantic": "InstWorldViewProj",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 3844532749,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "rage_cbinst_matrices",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 510503,
+            "bytes": 37,
+            "type": 9,
+            "count": 0,
+            "slot": 208,
+            "group": 17,
+            "name": "gInstWorld",
+            "semantic": "InstWorld",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 3369176576,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "rage_cbinst_update",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 510540,
+            "bytes": 38,
+            "type": 14,
+            "count": 2,
+            "slot": 212,
+            "group": 17,
+            "name": "gInstParam",
+            "semantic": "gInstParam",
+            "raw_offset": 64,
+            "variant": 0,
+            "buffer_hash": 3369176576,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "rage_cbinst_update",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 510578,
+            "bytes": 38,
+            "type": 5,
+            "count": 1,
+            "slot": 16,
+            "group": 1,
+            "name": "ClipPlanes",
+            "semantic": "ClipPlanes",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 713939274,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "rage_clipplanes",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 510616,
+            "bytes": 96,
+            "type": 6,
+            "count": 0,
+            "slot": 1,
+            "group": 2,
+            "name": "ReflectionSampler",
+            "semantic": "ReflectionTex",
+            "raw_offset": 1,
+            "variant": 0,
+            "buffer_hash": 0,
+            "parameters": [],
+            "raw_default_values_hex": "000000000300000001000000030000000200000003000000050000000300000004000000020000000600000002000000",
+            "buffer_name": null,
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 510712,
+            "bytes": 88,
+            "type": 6,
+            "count": 0,
+            "slot": 11,
+            "group": 2,
+            "name": "FogRaySampler",
+            "semantic": "FogRayTex",
+            "raw_offset": 11,
+            "variant": 0,
+            "buffer_hash": 0,
+            "parameters": [],
+            "raw_default_values_hex": "000000000300000001000000030000000200000003000000050000000200000004000000020000000600000002000000",
+            "buffer_name": null,
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 510800,
+            "bytes": 38,
+            "type": 5,
+            "count": 0,
+            "slot": 17,
+            "group": 27,
+            "name": "globalFade",
+            "semantic": "globalFade",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 510838,
+            "bytes": 104,
+            "type": 5,
+            "count": 0,
+            "slot": 19,
+            "group": 27,
+            "name": "g_Rage_Tessellation_CameraPosition",
+            "semantic": "g_Rage_Tessellation_CameraPosition",
+            "raw_offset": 32,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 510942,
+            "bytes": 98,
+            "type": 5,
+            "count": 0,
+            "slot": 20,
+            "group": 27,
+            "name": "g_Rage_Tessellation_CameraZAxis",
+            "semantic": "g_Rage_Tessellation_CameraZAxis",
+            "raw_offset": 48,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 511040,
+            "bytes": 120,
+            "type": 5,
+            "count": 0,
+            "slot": 21,
+            "group": 27,
+            "name": "g_Rage_Tessellation_ScreenSpaceErrorParams",
+            "semantic": "g_Rage_Tessellation_ScreenSpaceErrorParams",
+            "raw_offset": 64,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 511160,
+            "bytes": 98,
+            "type": 5,
+            "count": 0,
+            "slot": 22,
+            "group": 27,
+            "name": "g_Rage_Tessellation_LinearScale",
+            "semantic": "g_Rage_Tessellation_LinearScale",
+            "raw_offset": 80,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 511258,
+            "bytes": 72,
+            "type": 5,
+            "count": 4,
+            "slot": 23,
+            "group": 27,
+            "name": "g_Rage_Tessellation_Frustum",
+            "semantic": "g_Rage_Tessellation_Frustum",
+            "raw_offset": 96,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 511330,
+            "bytes": 92,
+            "type": 5,
+            "count": 0,
+            "slot": 27,
+            "group": 27,
+            "name": "g_Rage_Tessellation_Epsilons",
+            "semantic": "g_Rage_Tessellation_Epsilons",
+            "raw_offset": 160,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 511422,
+            "bytes": 60,
+            "type": 5,
+            "count": 0,
+            "slot": 16,
+            "group": 27,
+            "name": "globalScalars",
+            "semantic": "globalScalars",
+            "raw_offset": 176,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [],
+            "raw_default_values_hex": "0000803f0000803f0000803f0000803f",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 511482,
+            "bytes": 62,
+            "type": 5,
+            "count": 0,
+            "slot": 17,
+            "group": 27,
+            "name": "globalScalars2",
+            "semantic": "globalScalars2",
+            "raw_offset": 192,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [],
+            "raw_default_values_hex": "0000803f00000000000000000000803f",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 511544,
+            "bytes": 62,
+            "type": 5,
+            "count": 0,
+            "slot": 18,
+            "group": 27,
+            "name": "globalScalars3",
+            "semantic": "globalScalars3",
+            "raw_offset": 208,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [],
+            "raw_default_values_hex": "000080410000803d0000000000000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 511606,
+            "bytes": 66,
+            "type": 5,
+            "count": 0,
+            "slot": 19,
+            "group": 27,
+            "name": "globalScreenSize",
+            "semantic": "globalScreenSize",
+            "raw_offset": 224,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [],
+            "raw_default_values_hex": "0000803f0000803f0000803f0000803f",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 511672,
+            "bytes": 66,
+            "type": 14,
+            "count": 0,
+            "slot": 28,
+            "group": 27,
+            "name": "gTargetAAParams",
+            "semantic": "gTargetAAParams",
+            "raw_offset": 240,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 511738,
+            "bytes": 56,
+            "type": 2,
+            "count": 0,
+            "slot": 31,
+            "group": 27,
+            "name": "gGlobalFogIntensity",
+            "semantic": "gGlobalFogIntensity",
+            "raw_offset": 36,
+            "variant": 1,
+            "buffer_hash": 3458315595,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 511794,
+            "bytes": 78,
+            "type": 5,
+            "count": 0,
+            "slot": 32,
+            "group": 27,
+            "name": "gPlayerLFootPos",
+            "semantic": "gPlayerLFootPos",
+            "raw_offset": 48,
+            "variant": 1,
+            "buffer_hash": 3458315595,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000000000000000000000000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 511872,
+            "bytes": 78,
+            "type": 5,
+            "count": 0,
+            "slot": 33,
+            "group": 27,
+            "name": "gPlayerRFootPos",
+            "semantic": "gPlayerRFootPos",
+            "raw_offset": 64,
+            "variant": 1,
+            "buffer_hash": 3458315595,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000000000000000000000000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 511950,
+            "bytes": 52,
+            "type": 5,
+            "count": 0,
+            "slot": 21,
+            "group": 19,
+            "name": "gDirectionalLight",
+            "semantic": "gDirectionalLight",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 512002,
+            "bytes": 54,
+            "type": 5,
+            "count": 0,
+            "slot": 22,
+            "group": 19,
+            "name": "gDirectionalColour",
+            "semantic": "gDirectionalColour",
+            "raw_offset": 16,
+            "variant": 0,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 512056,
+            "bytes": 56,
+            "type": 11,
+            "count": 0,
+            "slot": 34,
+            "group": 19,
+            "name": "gNumForwardLights",
+            "semantic": "gNumForwardLights",
+            "raw_offset": 32,
+            "variant": 0,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "08000000",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 512112,
+            "bytes": 72,
+            "type": 5,
+            "count": 8,
+            "slot": 35,
+            "group": 19,
+            "name": "gLightPositionAndInvDistSqr",
+            "semantic": "gLightPositionAndInvDistSqr",
+            "raw_offset": 48,
+            "variant": 0,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 512184,
+            "bytes": 84,
+            "type": 5,
+            "count": 8,
+            "slot": 43,
+            "group": 19,
+            "name": "gLightDirectionAndFalloffExponent",
+            "semantic": "gLightDirectionAndFalloffExponent",
+            "raw_offset": 176,
+            "variant": 0,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 512268,
+            "bytes": 74,
+            "type": 5,
+            "count": 8,
+            "slot": 51,
+            "group": 19,
+            "name": "gLightColourAndCapsuleExtent",
+            "semantic": "gLightColourAndCapsuleExtent",
+            "raw_offset": 48,
+            "variant": 1,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 512342,
+            "bytes": 48,
+            "type": 2,
+            "count": 8,
+            "slot": 59,
+            "group": 19,
+            "name": "gLightConeScale",
+            "semantic": "gLightConeScale",
+            "raw_offset": 176,
+            "variant": 1,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 512390,
+            "bytes": 50,
+            "type": 2,
+            "count": 8,
+            "slot": 67,
+            "group": 19,
+            "name": "gLightConeOffset",
+            "semantic": "gLightConeOffset",
+            "raw_offset": 48,
+            "variant": 2,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 512440,
+            "bytes": 124,
+            "type": 5,
+            "count": 0,
+            "slot": 37,
+            "group": 19,
+            "name": "gLightNaturalAmbient0",
+            "semantic": "gLightNaturalAmbient0",
+            "raw_offset": 176,
+            "variant": 2,
+            "buffer_hash": 2165770756,
+            "parameters": [
+              [
+                "UIWidget",
+                2,
+                "Natural Ambient 0"
+              ],
+              [
+                "Space",
+                2,
+                "material"
+              ]
+            ],
+            "raw_default_values_hex": "0000000000000000000000000000803f",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 512564,
+            "bytes": 124,
+            "type": 5,
+            "count": 0,
+            "slot": 38,
+            "group": 19,
+            "name": "gLightNaturalAmbient1",
+            "semantic": "gLightNaturalAmbient1",
+            "raw_offset": 192,
+            "variant": 2,
+            "buffer_hash": 2165770756,
+            "parameters": [
+              [
+                "UIWidget",
+                2,
+                "Natural Ambient 1"
+              ],
+              [
+                "Space",
+                2,
+                "material"
+              ]
+            ],
+            "raw_default_values_hex": "0000000000000000000000000000803f",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 512688,
+            "bytes": 148,
+            "type": 5,
+            "count": 0,
+            "slot": 39,
+            "group": 19,
+            "name": "gLightArtificialIntAmbient0",
+            "semantic": "gLightArtificialIntAmbient0",
+            "raw_offset": 208,
+            "variant": 2,
+            "buffer_hash": 2165770756,
+            "parameters": [
+              [
+                "UIWidget",
+                2,
+                "Artificial Interior Ambient 0"
+              ],
+              [
+                "Space",
+                2,
+                "material"
+              ]
+            ],
+            "raw_default_values_hex": "0000000000000000000000000000803f",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 512836,
+            "bytes": 148,
+            "type": 5,
+            "count": 0,
+            "slot": 40,
+            "group": 19,
+            "name": "gLightArtificialIntAmbient1",
+            "semantic": "gLightArtificialIntAmbient1",
+            "raw_offset": 224,
+            "variant": 2,
+            "buffer_hash": 2165770756,
+            "parameters": [
+              [
+                "UIWidget",
+                2,
+                "Artificial Interior Ambient 1"
+              ],
+              [
+                "Space",
+                2,
+                "material"
+              ]
+            ],
+            "raw_default_values_hex": "0000000000000000000000000000803f",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 512984,
+            "bytes": 148,
+            "type": 5,
+            "count": 0,
+            "slot": 41,
+            "group": 19,
+            "name": "gLightArtificialExtAmbient0",
+            "semantic": "gLightArtificialExtAmbient0",
+            "raw_offset": 240,
+            "variant": 2,
+            "buffer_hash": 2165770756,
+            "parameters": [
+              [
+                "UIWidget",
+                2,
+                "Artificial Exterior Ambient 0"
+              ],
+              [
+                "Space",
+                2,
+                "material"
+              ]
+            ],
+            "raw_default_values_hex": "0000000000000000000000000000803f",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 513132,
+            "bytes": 148,
+            "type": 5,
+            "count": 0,
+            "slot": 42,
+            "group": 19,
+            "name": "gLightArtificialExtAmbient1",
+            "semantic": "gLightArtificialExtAmbient1",
+            "raw_offset": 0,
+            "variant": 3,
+            "buffer_hash": 2165770756,
+            "parameters": [
+              [
+                "UIWidget",
+                2,
+                "Artificial Exterior Ambient 1"
+              ],
+              [
+                "Space",
+                2,
+                "material"
+              ]
+            ],
+            "raw_default_values_hex": "0000000000000000000000000000803f",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 513280,
+            "bytes": 84,
+            "type": 5,
+            "count": 0,
+            "slot": 43,
+            "group": 19,
+            "name": "gDirectionalAmbientColour",
+            "semantic": "gDirectionalAmbientColour",
+            "raw_offset": 16,
+            "variant": 3,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "00000000000000000000000000000000",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 513364,
+            "bytes": 48,
+            "type": 5,
+            "count": 5,
+            "slot": 44,
+            "group": 19,
+            "name": "globalFogParams",
+            "semantic": "globalFogParams",
+            "raw_offset": 32,
+            "variant": 3,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 513412,
+            "bytes": 62,
+            "type": 5,
+            "count": 0,
+            "slot": 49,
+            "group": 19,
+            "name": "globalFogColor",
+            "semantic": "globalFogColor",
+            "raw_offset": 112,
+            "variant": 3,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "0000803f0000803f0000803f0000803f",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 513474,
+            "bytes": 64,
+            "type": 5,
+            "count": 0,
+            "slot": 50,
+            "group": 19,
+            "name": "globalFogColorE",
+            "semantic": "globalFogColorE",
+            "raw_offset": 128,
+            "variant": 3,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "0000803f0000803f0000803f0000803f",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 513538,
+            "bytes": 64,
+            "type": 5,
+            "count": 0,
+            "slot": 51,
+            "group": 19,
+            "name": "globalFogColorN",
+            "semantic": "globalFogColorN",
+            "raw_offset": 144,
+            "variant": 3,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "0000803f0000803f0000803f0000803f",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 513602,
+            "bytes": 70,
+            "type": 5,
+            "count": 0,
+            "slot": 52,
+            "group": 19,
+            "name": "globalFogColorMoon",
+            "semantic": "globalFogColorMoon",
+            "raw_offset": 160,
+            "variant": 3,
+            "buffer_hash": 2165770756,
+            "parameters": [],
+            "raw_default_values_hex": "0000803f0000803f0000803f0000803f",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 513672,
+            "bytes": 64,
+            "type": 5,
+            "count": 0,
+            "slot": 80,
+            "group": 2,
+            "name": "gDynamicBakesAndWetness",
+            "semantic": "gDynamicBakesAndWetness",
+            "raw_offset": 48,
+            "variant": 0,
+            "buffer_hash": 3779850771,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "more_stuff",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 513736,
+            "bytes": 59,
+            "type": 5,
+            "count": 0,
+            "slot": 81,
+            "group": 2,
+            "name": "gAlphaRefVec0",
+            "semantic": "alphaRefVec0",
+            "raw_offset": 64,
+            "variant": 0,
+            "buffer_hash": 3779850771,
+            "parameters": [],
+            "raw_default_values_hex": "00000000000000000000000000000000",
+            "buffer_name": "more_stuff",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 513795,
+            "bytes": 47,
+            "type": 2,
+            "count": 0,
+            "slot": 83,
+            "group": 2,
+            "name": "gAlphaTestRef",
+            "semantic": "alphaTestRef",
+            "raw_offset": 96,
+            "variant": 0,
+            "buffer_hash": 3779850771,
+            "parameters": [],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "more_stuff",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 513842,
+            "bytes": 60,
+            "type": 2,
+            "count": 0,
+            "slot": 85,
+            "group": 2,
+            "name": "gReflectionMipCount",
+            "semantic": "gReflectionMipCount",
+            "raw_offset": 104,
+            "variant": 0,
+            "buffer_hash": 3779850771,
+            "parameters": [],
+            "raw_default_values_hex": "00008040",
+            "buffer_name": "more_stuff",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 513902,
+            "bytes": 42,
+            "type": 7,
+            "count": 0,
+            "slot": 87,
+            "group": 2,
+            "name": "gUseFogRay",
+            "semantic": "gUseFogRay",
+            "raw_offset": 112,
+            "variant": 0,
+            "buffer_hash": 3779850771,
+            "parameters": [],
+            "raw_default_values_hex": "01000000",
+            "buffer_name": "more_stuff",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 513944,
+            "bytes": 81,
+            "type": 20,
+            "count": 4,
+            "slot": 185,
+            "group": 0,
+            "name": "branchBendEtc_WindVector",
+            "semantic": "branchBendEtc_WindVector0",
+            "raw_offset": 255,
+            "variant": 255,
+            "buffer_hash": 0,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "",
+            "buffer_name": null,
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 514025,
+            "bytes": 97,
+            "type": 20,
+            "count": 0,
+            "slot": 189,
+            "group": 0,
+            "name": "branchBendEtc_WindSpeedSoftClamp",
+            "semantic": "branchBendEtc_WindSpeedSoftClamp0",
+            "raw_offset": 255,
+            "variant": 255,
+            "buffer_hash": 0,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "",
+            "buffer_name": null,
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 514122,
+            "bytes": 101,
+            "type": 20,
+            "count": 0,
+            "slot": 190,
+            "group": 0,
+            "name": "branchBendEtc_UnderWaterTransition",
+            "semantic": "branchBendEtc_UnderWaterTransition0",
+            "raw_offset": 255,
+            "variant": 255,
+            "buffer_hash": 0,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "",
+            "buffer_name": null,
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 514223,
+            "bytes": 77,
+            "type": 20,
+            "count": 2,
+            "slot": 191,
+            "group": 0,
+            "name": "branchBendEtc_AABBInfo",
+            "semantic": "branchBendEtc_AABBInfo0",
+            "raw_offset": 255,
+            "variant": 255,
+            "buffer_hash": 0,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "",
+            "buffer_name": null,
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 514300,
+            "bytes": 103,
+            "type": 20,
+            "count": 0,
+            "slot": 193,
+            "group": 0,
+            "name": "branchBendEtc_SfxWindEvalModulation",
+            "semantic": "branchBendEtc_SfxWindEvalModulation0",
+            "raw_offset": 255,
+            "variant": 255,
+            "buffer_hash": 0,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "",
+            "buffer_name": null,
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 514403,
+            "bytes": 105,
+            "type": 20,
+            "count": 0,
+            "slot": 194,
+            "group": 0,
+            "name": "branchBendEtc_SfxWindValueModulation",
+            "semantic": "branchBendEtc_SfxWindValueModulation0",
+            "raw_offset": 255,
+            "variant": 255,
+            "buffer_hash": 0,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "",
+            "buffer_name": null,
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 514508,
+            "bytes": 43,
+            "type": 5,
+            "count": 0,
+            "slot": 54,
+            "group": 3,
+            "name": "gShadowParam0",
+            "semantic": "ShadowParam0",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 3635751376,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "warpshadow",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 514551,
+            "bytes": 43,
+            "type": 5,
+            "count": 0,
+            "slot": 55,
+            "group": 3,
+            "name": "gShadowParam1",
+            "semantic": "ShadowParam1",
+            "raw_offset": 16,
+            "variant": 0,
+            "buffer_hash": 3635751376,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "warpshadow",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 514594,
+            "bytes": 43,
+            "type": 9,
+            "count": 0,
+            "slot": 56,
+            "group": 3,
+            "name": "gShadowMatrix",
+            "semantic": "ShadowMatrix",
+            "raw_offset": 32,
+            "variant": 0,
+            "buffer_hash": 3635751376,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "warpshadow",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 514637,
+            "bytes": 60,
+            "type": 5,
+            "count": 12,
+            "slot": 52,
+            "group": 2,
+            "name": "gCSMShaderVars_shared",
+            "semantic": "gCSMShaderVars_shared",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 2988188919,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "csmshader",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 514697,
+            "bytes": 44,
+            "type": 5,
+            "count": 0,
+            "slot": 223,
+            "group": 2,
+            "name": "gCSMDepthBias",
+            "semantic": "gCSMDepthBias",
+            "raw_offset": 192,
+            "variant": 0,
+            "buffer_hash": 2988188919,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "csmshader",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 514741,
+            "bytes": 54,
+            "type": 5,
+            "count": 0,
+            "slot": 224,
+            "group": 2,
+            "name": "gCSMDepthSlopeBias",
+            "semantic": "gCSMDepthSlopeBias",
+            "raw_offset": 208,
+            "variant": 0,
+            "buffer_hash": 2988188919,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "csmshader",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 514795,
+            "bytes": 46,
+            "type": 5,
+            "count": 0,
+            "slot": 225,
+            "group": 2,
+            "name": "gCSMResolution",
+            "semantic": "gCSMResolution",
+            "raw_offset": 224,
+            "variant": 0,
+            "buffer_hash": 2988188919,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "csmshader",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 514841,
+            "bytes": 112,
+            "type": 6,
+            "count": 1,
+            "slot": 15,
+            "group": 2,
+            "name": "gCSMShadowTextureSamp",
+            "semantic": "gCSMShadowTexture",
+            "raw_offset": 15,
+            "variant": 0,
+            "buffer_hash": 0,
+            "parameters": [],
+            "raw_default_values_hex": "0000000003000000010000000300000002000000030000000600000002000000050000000200000004000000020000000d00000004000000",
+            "buffer_name": null,
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 514953,
+            "bytes": 59,
+            "type": 6,
+            "count": 0,
+            "slot": 79,
+            "group": 2,
+            "name": "gCSMShadowTexture",
+            "semantic": "gCSMShadowTextureTexture",
+            "raw_offset": 15,
+            "variant": 0,
+            "buffer_hash": 0,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": null,
+            "layout_semantics_validated": false
+          }
+        ],
+        [
+          {
+            "offset_in_file": 515080,
+            "bytes": 138,
+            "type": 6,
+            "count": 0,
+            "slot": 0,
+            "group": 2,
+            "name": "DiffuseSampler",
+            "semantic": "DiffuseTex",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 0,
+            "parameters": [
+              [
+                "UIName",
+                2,
+                "Diffuse Texture"
+              ],
+              [
+                "TCPTemplate",
+                2,
+                "Diffuse"
+              ],
+              [
+                "TextureType",
+                2,
+                "Diffuse"
+              ]
+            ],
+            "raw_default_values_hex": "050000000300000004000000030000000900000004000000",
+            "buffer_name": null,
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 515218,
+            "bytes": 56,
+            "type": 4,
+            "count": 0,
+            "slot": 214,
+            "group": 17,
+            "name": "globalAnimUV0",
+            "semantic": "globalAnimUV0",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 486482914,
+            "parameters": [],
+            "raw_default_values_hex": "0000803f0000000000000000",
+            "buffer_name": "common_locals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 515274,
+            "bytes": 56,
+            "type": 4,
+            "count": 0,
+            "slot": 215,
+            "group": 17,
+            "name": "globalAnimUV1",
+            "semantic": "globalAnimUV1",
+            "raw_offset": 16,
+            "variant": 0,
+            "buffer_hash": 486482914,
+            "parameters": [],
+            "raw_default_values_hex": "000000000000803f00000000",
+            "buffer_name": "common_locals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 515330,
+            "bytes": 108,
+            "type": 2,
+            "count": 0,
+            "slot": 216,
+            "group": 2,
+            "name": "specularFresnel",
+            "semantic": "Fresnel",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 2782027784,
+            "parameters": [
+              [
+                "UIName",
+                2,
+                "Specular Fresnel"
+              ],
+              [
+                "UIMin",
+                1,
+                "00000000"
+              ],
+              [
+                "UIMax",
+                1,
+                "0000803f"
+              ],
+              [
+                "UIStep",
+                1,
+                "0ad7233c"
+              ]
+            ],
+            "raw_default_values_hex": "ec51783f",
+            "buffer_name": "megashader_locals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 515438,
+            "bytes": 113,
+            "type": 2,
+            "count": 0,
+            "slot": 217,
+            "group": 2,
+            "name": "specularFalloffMult",
+            "semantic": "Specular",
+            "raw_offset": 4,
+            "variant": 0,
+            "buffer_hash": 2782027784,
+            "parameters": [
+              [
+                "UIName",
+                2,
+                "Specular Falloff"
+              ],
+              [
+                "UIMin",
+                1,
+                "00000000"
+              ],
+              [
+                "UIMax",
+                1,
+                "00000044"
+              ],
+              [
+                "UIStep",
+                1,
+                "cdcccc3d"
+              ]
+            ],
+            "raw_default_values_hex": "0000c842",
+            "buffer_name": "megashader_locals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 515551,
+            "bytes": 122,
+            "type": 2,
+            "count": 0,
+            "slot": 218,
+            "group": 2,
+            "name": "specularIntensityMult",
+            "semantic": "SpecularColor",
+            "raw_offset": 8,
+            "variant": 0,
+            "buffer_hash": 2782027784,
+            "parameters": [
+              [
+                "UIName",
+                2,
+                "Specular Intensity"
+              ],
+              [
+                "UIMin",
+                1,
+                "00000000"
+              ],
+              [
+                "UIMax",
+                1,
+                "0000803f"
+              ],
+              [
+                "UIStep",
+                1,
+                "0ad7233c"
+              ]
+            ],
+            "raw_default_values_hex": "0000003e",
+            "buffer_name": "megashader_locals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 515673,
+            "bytes": 116,
+            "type": 2,
+            "count": 0,
+            "slot": 219,
+            "group": 2,
+            "name": "bumpiness",
+            "semantic": "Bumpiness",
+            "raw_offset": 12,
+            "variant": 0,
+            "buffer_hash": 2782027784,
+            "parameters": [
+              [
+                "UIWidget",
+                2,
+                "slider"
+              ],
+              [
+                "UIMin",
+                1,
+                "00000000"
+              ],
+              [
+                "UIMax",
+                1,
+                "00002041"
+              ],
+              [
+                "UIStep",
+                1,
+                "0ad7233c"
+              ],
+              [
+                "UIName",
+                2,
+                "Bumpiness"
+              ]
+            ],
+            "raw_default_values_hex": "0000803f",
+            "buffer_name": "megashader_locals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 515789,
+            "bytes": 155,
+            "type": 2,
+            "count": 0,
+            "slot": 220,
+            "group": 2,
+            "name": "wetnessMultiplier",
+            "semantic": "WetnessMultiplier",
+            "raw_offset": 16,
+            "variant": 0,
+            "buffer_hash": 2782027784,
+            "parameters": [
+              [
+                "UIWidget",
+                2,
+                "slider"
+              ],
+              [
+                "UIMin",
+                1,
+                "00000000"
+              ],
+              [
+                "UIMax",
+                1,
+                "0000803f"
+              ],
+              [
+                "UIStep",
+                1,
+                "0ad7a33b"
+              ],
+              [
+                "UIName",
+                2,
+                "Wetness multiplier"
+              ],
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "0000803f",
+            "buffer_name": "megashader_locals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 515944,
+            "bytes": 130,
+            "type": 2,
+            "count": 0,
+            "slot": 221,
+            "group": 2,
+            "name": "useTessellation",
+            "semantic": "UseTessellation",
+            "raw_offset": 20,
+            "variant": 0,
+            "buffer_hash": 2782027784,
+            "parameters": [
+              [
+                "UIName",
+                2,
+                "Use tessellation"
+              ],
+              [
+                "UIMin",
+                1,
+                "00000000"
+              ],
+              [
+                "UIMax",
+                1,
+                "0000803f"
+              ],
+              [
+                "UIStep",
+                1,
+                "0000803f"
+              ],
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "megashader_locals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 516074,
+            "bytes": 108,
+            "type": 2,
+            "count": 0,
+            "slot": 222,
+            "group": 2,
+            "name": "HardAlphaBlend",
+            "semantic": "HardAlphaBlend",
+            "raw_offset": 24,
+            "variant": 0,
+            "buffer_hash": 2782027784,
+            "parameters": [
+              [
+                "UIName",
+                2,
+                "Hard Alpha"
+              ],
+              [
+                "UIMin",
+                1,
+                "00000000"
+              ],
+              [
+                "UIMax",
+                1,
+                "0000803f"
+              ],
+              [
+                "UIStep",
+                1,
+                "0ad7233c"
+              ]
+            ],
+            "raw_default_values_hex": "0000803f",
+            "buffer_name": "megashader_locals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 516182,
+            "bytes": 172,
+            "type": 6,
+            "count": 0,
+            "slot": 2,
+            "group": 2,
+            "name": "BumpSampler",
+            "semantic": "BumpTex",
+            "raw_offset": 2,
+            "variant": 0,
+            "buffer_hash": 0,
+            "parameters": [
+              [
+                "UIName",
+                2,
+                "Bump Texture"
+              ],
+              [
+                "UIHint",
+                2,
+                "normalmap"
+              ],
+              [
+                "TCPTemplate",
+                2,
+                "NormalMap"
+              ],
+              [
+                "TextureType",
+                2,
+                "Bump"
+              ]
+            ],
+            "raw_default_values_hex": "000000000100000001000000010000000200000001000000050000000300000004000000020000000600000002000000",
+            "buffer_name": null,
+            "layout_semantics_validated": false
+          }
+        ]
+      ],
+      "rawStatePairs": [],
+      "renderStateMeaningQualified": false
+    }
+  ],
+  "finishedUTC": "2026-11-10T13:59:18.038540+00:00",
+  "artifactSHA256": {
+    "4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92.dxbc": "4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92",
+    "6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18.dxbc": "6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18",
+    "aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73.dxbc": "aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73",
+    "b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3.dxbc": "b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3"
+  }
+}

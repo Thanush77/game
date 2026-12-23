@@ -1,0 +1,89 @@
+[
+ {
+  "renderer": "cube-av1",
+  "trace": "traces/sessA2_cube-av1.trace",
+  "xctrace_exit": 0,
+  "trace_attempts": 1,
+  "xctrace_issues": [
+   "* [Warning] GPU Service reported error: Selected counter profile is not supported on target device"
+  ],
+  "exported": [
+   [
+    "cube-av1.json",
+    true
+   ],
+   [
+    "cube-av1_input_script.json",
+    true
+   ],
+   [
+    "cube-av1_idle.json",
+    true
+   ],
+   [
+    "probe.json",
+    true
+   ]
+  ],
+  "launch_epoch": 1792905844.2816792,
+  "connection": "USB (wired, charging)"
+ },
+ {
+  "renderer": "metal-halo",
+  "trace": "traces/sessA2_metal-halo.trace",
+  "xctrace_exit": 0,
+  "trace_attempts": 1,
+  "xctrace_issues": [
+   "* [Warning] GPU Service reported error: Selected counter profile is not supported on target device"
+  ],
+  "exported": [
+   [
+    "metal-halo.json",
+    true
+   ],
+   [
+    "metal-halo_input_script.json",
+    true
+   ],
+   [
+    "metal-halo_idle.json",
+    true
+   ],
+   [
+    "probe.json",
+    true
+   ]
+  ],
+  "launch_epoch": 1792906932.3705862,
+  "connection": "USB (wired, charging)"
+ },
+ {
+  "renderer": "metal-reference",
+  "trace": "traces/sessA2_metal-reference.trace",
+  "xctrace_exit": 0,
+  "trace_attempts": 1,
+  "xctrace_issues": [
+   "* [Warning] GPU Service reported error: Selected counter profile is not supported on target device"
+  ],
+  "exported": [
+   [
+    "metal-reference.json",
+    true
+   ],
+   [
+    "metal-reference_input_script.json",
+    true
+   ],
+   [
+    "metal-reference_idle.json",
+    true
+   ],
+   [
+    "probe.json",
+    true
+   ]
+  ],
+  "launch_epoch": 1792907050.202028,
+  "connection": "USB (wired, charging)"
+ }
+]

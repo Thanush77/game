@@ -1,0 +1,10 @@
+{
+  "status": "SIGNED_PLAYER_UNCHANGED_NATIVE_SECTIONS_AND_ORIGINAL_GAME_VERIFIED",
+  "profileExpiresUTC": "2026-11-16T08:05:05",
+  "bundleIdentifier": "local.HaloCubeNode",
+  "buildID": "20261109073407",
+  "sectionCount": 30,
+  "sameNativeSectionsAsCompiled": true,
+  "signedReceiptSHA256": "ec5f7680f1ab060ae47eaa8fd413eccd4c0326bb4e42d7b3fecdf5119a3c6917",
+  "phoneGameExecuted": false
+}

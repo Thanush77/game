@@ -1,0 +1,45 @@
+{
+  "buildCommand" : {
+    "command" : "build",
+    "skipDependencies" : false,
+    "style" : "buildAndRun"
+  },
+  "configuredTargets" : [
+    {
+      "guid" : "e8781110f2f6e95cc5f754496f65dd3db62dab8ba888f42d79f2218f1c4dd9a8"
+    }
+  ],
+  "containerPath" : "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/HaloClient.xcodeproj",
+  "continueBuildingAfterErrors" : false,
+  "dependencyScope" : "workspace",
+  "enableIndexBuildArena" : false,
+  "hideShellScriptEnvironment" : false,
+  "parameters" : {
+    "action" : "build",
+    "configurationName" : "Release",
+    "overrides" : {
+      "commandLine" : {
+        "table" : {
+          "CODE_SIGNING_ALLOWED" : "NO",
+          "CODE_SIGNING_REQUIRED" : "NO",
+          "COMPILER_INDEX_STORE_ENABLE" : "NO",
+          "OBJROOT" : "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/intermediates",
+          "SDKROOT" : "iphoneos18.1",
+          "SYMROOT" : "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/products"
+        }
+      },
+      "synthesized" : {
+        "table" : {
+          "ACTION" : "build",
+          "ENABLE_PREVIEWS" : "NO",
+          "ENABLE_XOJIT_PREVIEWS" : "NO"
+        }
+      }
+    }
+  },
+  "showNonLoggedProgress" : true,
+  "useDryRun" : false,
+  "useImplicitDependencies" : false,
+  "useLegacyBuildLocations" : false,
+  "useParallelTargets" : false
+}

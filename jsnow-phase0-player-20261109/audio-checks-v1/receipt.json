@@ -1,0 +1,26 @@
+{
+  "status": "NATIVE_AUDIO_RING_BOUNDARY_WRAP_AND_CONCURRENT_SEQUENCE_VERIFIED",
+  "concurrentFrames": 254000,
+  "command": [
+    "xcrun",
+    "clang",
+    "-std=c11",
+    "-O1",
+    "-g",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-fsanitize=address,undefined",
+    "-fno-sanitize-recover=all",
+    "-Ijsnow/Phase0",
+    "Tests/JSNOWPhase0AudioChecks.c",
+    "jsnow/Phase0/AudioRing.c",
+    "-o",
+    "Reports/local/jsnow-phase0-player-20261109/audio-checks-v1/checks"
+  ],
+  "sourceSHA256": {
+    "Tests/JSNOWPhase0AudioChecks.c": "5990fdd30139084583c3cbc5577af9befac0aedf62b21b55a55318afc1c8fdb7",
+    "jsnow/Phase0/AudioRing.c": "596643148881cae78f8c9fa490164d999f070df3471e1d01cd1214dc5d36d5cc",
+    "jsnow/Phase0/PlayerBridge.h": "0d088f9e4ab344f1e23e29947827792e0b6971646dd02014d4c1363690c84def"
+  }
+}

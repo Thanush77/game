@@ -1,0 +1,14 @@
+{
+  "state": "success",
+  "runs": [
+    "step4_c8_p16_striped.json",
+    "step4_c8_p32_striped.json",
+    "step4_c4_p16_striped.json",
+    "step4_c4_p32_striped.json"
+  ],
+  "traffic_cap_bytes": 450000000,
+  "started_utc": "2026-10-25T07:52:32.620814+00:00",
+  "current": "step4_c4_p32_striped",
+  "interface_bytes_all_en": 407607812,
+  "finished_utc": "2026-10-25T07:56:30.882771+00:00"
+}

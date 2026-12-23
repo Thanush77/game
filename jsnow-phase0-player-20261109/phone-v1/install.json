@@ -1,0 +1,39 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "--timeout",
+      "90",
+      "--json-output",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-player-20261109/phone-v1/install.json",
+      "device",
+      "install",
+      "app",
+      "--device",
+      "IPHONE-ID-REMOVED",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-player-20261109/player-signed-v1/NativePlayer.app"
+    ],
+    "commandType" : "devicectl.device.install.app",
+    "environment" : {
+      "TERM" : "dumb"
+    },
+    "jsonVersion" : 2,
+    "outcome" : "success",
+    "version" : "397.24"
+  },
+  "result" : {
+    "deviceIdentifier" : "BAF81B3E-0311-477E-A0E2-057C31D013BA",
+    "installedApplications" : [
+      {
+        "bundleID" : "local.HaloCubeNode",
+        "databaseSequenceNumber" : 6636,
+        "databaseUUID" : "5BCF49CF-0BF6-4095-8EF2-AA4C6A15DE8C",
+        "installationURL" : "file:///private/var/containers/Bundle/Application/493A5B60-8733-4553-AE27-4B5C68880F56/NativePlayer.app/",
+        "launchServicesIdentifier" : "unknown",
+        "options" : {
+
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,422 @@
+{
+  "dds": {
+    "format": "BC1",
+    "width": 256,
+    "height": 256,
+    "mipCount": 7,
+    "declaredColorSpace": "unspecified",
+    "alphaMode": "unspecified",
+    "levels": [
+      {
+        "level": 0,
+        "width": 256,
+        "height": 256,
+        "offset": 128,
+        "bytes": 32768
+      },
+      {
+        "level": 1,
+        "width": 128,
+        "height": 128,
+        "offset": 32896,
+        "bytes": 8192
+      },
+      {
+        "level": 2,
+        "width": 64,
+        "height": 64,
+        "offset": 41088,
+        "bytes": 2048
+      },
+      {
+        "level": 3,
+        "width": 32,
+        "height": 32,
+        "offset": 43136,
+        "bytes": 512
+      },
+      {
+        "level": 4,
+        "width": 16,
+        "height": 16,
+        "offset": 43648,
+        "bytes": 128
+      },
+      {
+        "level": 5,
+        "width": 8,
+        "height": 8,
+        "offset": 43776,
+        "bytes": 32
+      },
+      {
+        "level": 6,
+        "width": 4,
+        "height": 4,
+        "offset": 43808,
+        "bytes": 8
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "path": "mip-000-linear.astc",
+      "bytes": 65552,
+      "sha256": "42f3768ce86c37d232950b6be604fe616b343737e25db9756f8d451495f1e9a3",
+      "level": 0,
+      "width": 256,
+      "height": 256,
+      "profile": "linear",
+      "decodedRGBASHA256": "d17fefb9baf3e8208b5295e9e4334aa2d4d88f20253f78895912bcc30025938c"
+    },
+    {
+      "path": "mip-000-srgb.astc",
+      "bytes": 65552,
+      "sha256": "8c066a2e91210b19ce33bb9a397473995e7a739db667006800c20a7f6191f4f2",
+      "level": 0,
+      "width": 256,
+      "height": 256,
+      "profile": "srgb",
+      "decodedRGBASHA256": "d17fefb9baf3e8208b5295e9e4334aa2d4d88f20253f78895912bcc30025938c"
+    },
+    {
+      "path": "mip-001-linear.astc",
+      "bytes": 16400,
+      "sha256": "8ebd824de10132f7f55c19e4e62a3da0b1acd9cce72db44b6801cb86d1c2d952",
+      "level": 1,
+      "width": 128,
+      "height": 128,
+      "profile": "linear",
+      "decodedRGBASHA256": "43c68f64aab609e1f3a0d3bc469f73c6a06cdce4af5bba52233e69cf31542b95"
+    },
+    {
+      "path": "mip-001-srgb.astc",
+      "bytes": 16400,
+      "sha256": "2c7a186b4de6ce116f7872cc2a33de1d27f18b2260560fef16085dfb14687a9c",
+      "level": 1,
+      "width": 128,
+      "height": 128,
+      "profile": "srgb",
+      "decodedRGBASHA256": "43c68f64aab609e1f3a0d3bc469f73c6a06cdce4af5bba52233e69cf31542b95"
+    },
+    {
+      "path": "mip-002-linear.astc",
+      "bytes": 4112,
+      "sha256": "bcf4656ff184051528d88727e68adc3585e09b0b409d3439519c927be2fbfaa9",
+      "level": 2,
+      "width": 64,
+      "height": 64,
+      "profile": "linear",
+      "decodedRGBASHA256": "c8cc3b5943c1cbc85654618d85169f68bad8a7112d128177cc3a55b5fb92b507"
+    },
+    {
+      "path": "mip-002-srgb.astc",
+      "bytes": 4112,
+      "sha256": "19453cbbb146b221fb703d59b201c0e6da921d12f0525121fe9ccf4d23bd7043",
+      "level": 2,
+      "width": 64,
+      "height": 64,
+      "profile": "srgb",
+      "decodedRGBASHA256": "c8cc3b5943c1cbc85654618d85169f68bad8a7112d128177cc3a55b5fb92b507"
+    },
+    {
+      "path": "mip-003-linear.astc",
+      "bytes": 1040,
+      "sha256": "146dd1c46c8f09758413b5e6aaeeae6a89f43b012f726f629804030ab91f412c",
+      "level": 3,
+      "width": 32,
+      "height": 32,
+      "profile": "linear",
+      "decodedRGBASHA256": "e5a331c300beb43445a0d82599a975f458ef23905ee51e5c000cdbf7c9ed1a6d"
+    },
+    {
+      "path": "mip-003-srgb.astc",
+      "bytes": 1040,
+      "sha256": "dbf86d9314817eda4dceb17ad1cb2e42e2807ba49e98e3380c0a8780e4be61d7",
+      "level": 3,
+      "width": 32,
+      "height": 32,
+      "profile": "srgb",
+      "decodedRGBASHA256": "e5a331c300beb43445a0d82599a975f458ef23905ee51e5c000cdbf7c9ed1a6d"
+    },
+    {
+      "path": "mip-004-linear.astc",
+      "bytes": 272,
+      "sha256": "335d20b573b59161bba8bcade14e7cac11a28fe619c9809b7fad2fbfaaacd4a9",
+      "level": 4,
+      "width": 16,
+      "height": 16,
+      "profile": "linear",
+      "decodedRGBASHA256": "0aceae0092a8e198afc8452d0cede40adf37d8ddfbd4f75833040bbd96bea267"
+    },
+    {
+      "path": "mip-004-srgb.astc",
+      "bytes": 272,
+      "sha256": "2fa09b32126abbd4167f90f250a3958d1b5ca8c98187befa88fbcd1b4b3e856c",
+      "level": 4,
+      "width": 16,
+      "height": 16,
+      "profile": "srgb",
+      "decodedRGBASHA256": "0aceae0092a8e198afc8452d0cede40adf37d8ddfbd4f75833040bbd96bea267"
+    },
+    {
+      "path": "mip-005-linear.astc",
+      "bytes": 80,
+      "sha256": "325880cc831e1c5f9bafb95853aaffa27b92d3b882996b7f0eaa554c8e17af4d",
+      "level": 5,
+      "width": 8,
+      "height": 8,
+      "profile": "linear",
+      "decodedRGBASHA256": "8139b19bbfd337ae04c565082384a2be0bffe910eee1dfccb844cc14614702ec"
+    },
+    {
+      "path": "mip-005-srgb.astc",
+      "bytes": 80,
+      "sha256": "6c97f16d20891e62ceb2fbc45ed4a8f83affdb013340ea4652e9777e198f3311",
+      "level": 5,
+      "width": 8,
+      "height": 8,
+      "profile": "srgb",
+      "decodedRGBASHA256": "8139b19bbfd337ae04c565082384a2be0bffe910eee1dfccb844cc14614702ec"
+    },
+    {
+      "path": "mip-006-linear.astc",
+      "bytes": 32,
+      "sha256": "100e3417c1ddbac42f14fbcdb4bbe18ce5b5719dd002bd0756d946c2caea0c68",
+      "level": 6,
+      "width": 4,
+      "height": 4,
+      "profile": "linear",
+      "decodedRGBASHA256": "3ab447cae5a2f89a93c32c015fb675dc893bc9cd10a718d300f74acca6577d42"
+    },
+    {
+      "path": "mip-006-srgb.astc",
+      "bytes": 32,
+      "sha256": "100e3417c1ddbac42f14fbcdb4bbe18ce5b5719dd002bd0756d946c2caea0c68",
+      "level": 6,
+      "width": 4,
+      "height": 4,
+      "profile": "srgb",
+      "decodedRGBASHA256": "3ab447cae5a2f89a93c32c015fb675dc893bc9cd10a718d300f74acca6577d42"
+    }
+  ],
+  "commands": [
+    [
+      "/Users/syedkhaja/game/ThirdParty/build/jsnow-bc-decoder-v2/bcdecode",
+      "BC1",
+      "256",
+      "256",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.blocks",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.rgba"
+    ],
+    [
+      "/Users/syedkhaja/game/ThirdParty/downloads/astcenc-5.7.1/astcenc",
+      "-cl",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.png",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/mip-000-linear.astc",
+      "4x4",
+      "-thorough",
+      "-j",
+      "1"
+    ],
+    [
+      "/Users/syedkhaja/game/ThirdParty/downloads/astcenc-5.7.1/astcenc",
+      "-cs",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.png",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/mip-000-srgb.astc",
+      "4x4",
+      "-thorough",
+      "-j",
+      "1"
+    ],
+    [
+      "/Users/syedkhaja/game/ThirdParty/build/jsnow-bc-decoder-v2/bcdecode",
+      "BC1",
+      "128",
+      "128",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.blocks",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.rgba"
+    ],
+    [
+      "/Users/syedkhaja/game/ThirdParty/downloads/astcenc-5.7.1/astcenc",
+      "-cl",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.png",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/mip-001-linear.astc",
+      "4x4",
+      "-thorough",
+      "-j",
+      "1"
+    ],
+    [
+      "/Users/syedkhaja/game/ThirdParty/downloads/astcenc-5.7.1/astcenc",
+      "-cs",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.png",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/mip-001-srgb.astc",
+      "4x4",
+      "-thorough",
+      "-j",
+      "1"
+    ],
+    [
+      "/Users/syedkhaja/game/ThirdParty/build/jsnow-bc-decoder-v2/bcdecode",
+      "BC1",
+      "64",
+      "64",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.blocks",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.rgba"
+    ],
+    [
+      "/Users/syedkhaja/game/ThirdParty/downloads/astcenc-5.7.1/astcenc",
+      "-cl",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.png",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/mip-002-linear.astc",
+      "4x4",
+      "-thorough",
+      "-j",
+      "1"
+    ],
+    [
+      "/Users/syedkhaja/game/ThirdParty/downloads/astcenc-5.7.1/astcenc",
+      "-cs",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.png",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/mip-002-srgb.astc",
+      "4x4",
+      "-thorough",
+      "-j",
+      "1"
+    ],
+    [
+      "/Users/syedkhaja/game/ThirdParty/build/jsnow-bc-decoder-v2/bcdecode",
+      "BC1",
+      "32",
+      "32",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.blocks",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.rgba"
+    ],
+    [
+      "/Users/syedkhaja/game/ThirdParty/downloads/astcenc-5.7.1/astcenc",
+      "-cl",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.png",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/mip-003-linear.astc",
+      "4x4",
+      "-thorough",
+      "-j",
+      "1"
+    ],
+    [
+      "/Users/syedkhaja/game/ThirdParty/downloads/astcenc-5.7.1/astcenc",
+      "-cs",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.png",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/mip-003-srgb.astc",
+      "4x4",
+      "-thorough",
+      "-j",
+      "1"
+    ],
+    [
+      "/Users/syedkhaja/game/ThirdParty/build/jsnow-bc-decoder-v2/bcdecode",
+      "BC1",
+      "16",
+      "16",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.blocks",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.rgba"
+    ],
+    [
+      "/Users/syedkhaja/game/ThirdParty/downloads/astcenc-5.7.1/astcenc",
+      "-cl",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.png",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/mip-004-linear.astc",
+      "4x4",
+      "-thorough",
+      "-j",
+      "1"
+    ],
+    [
+      "/Users/syedkhaja/game/ThirdParty/downloads/astcenc-5.7.1/astcenc",
+      "-cs",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.png",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/mip-004-srgb.astc",
+      "4x4",
+      "-thorough",
+      "-j",
+      "1"
+    ],
+    [
+      "/Users/syedkhaja/game/ThirdParty/build/jsnow-bc-decoder-v2/bcdecode",
+      "BC1",
+      "8",
+      "8",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.blocks",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.rgba"
+    ],
+    [
+      "/Users/syedkhaja/game/ThirdParty/downloads/astcenc-5.7.1/astcenc",
+      "-cl",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.png",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/mip-005-linear.astc",
+      "4x4",
+      "-thorough",
+      "-j",
+      "1"
+    ],
+    [
+      "/Users/syedkhaja/game/ThirdParty/downloads/astcenc-5.7.1/astcenc",
+      "-cs",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.png",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/mip-005-srgb.astc",
+      "4x4",
+      "-thorough",
+      "-j",
+      "1"
+    ],
+    [
+      "/Users/syedkhaja/game/ThirdParty/build/jsnow-bc-decoder-v2/bcdecode",
+      "BC1",
+      "4",
+      "4",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.blocks",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.rgba"
+    ],
+    [
+      "/Users/syedkhaja/game/ThirdParty/downloads/astcenc-5.7.1/astcenc",
+      "-cl",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.png",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/mip-006-linear.astc",
+      "4x4",
+      "-thorough",
+      "-j",
+      "1"
+    ],
+    [
+      "/Users/syedkhaja/game/ThirdParty/downloads/astcenc-5.7.1/astcenc",
+      "-cs",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/source.png",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000632-0000/mip-006-srgb.astc",
+      "4x4",
+      "-thorough",
+      "-j",
+      "1"
+    ]
+  ],
+  "materialProfileBindingQualified": false,
+  "visualEquivalenceQualified": false,
+  "textureCompressionLossless": false,
+  "wholeGamePrepared": false,
+  "canPlay": false,
+  "derivedFrom": {
+    "index": 0,
+    "name": "rope",
+    "nameHash": 1100625170,
+    "format": "BC1",
+    "width": 256,
+    "height": 256,
+    "mips": 7,
+    "blocksSHA256": "a4b859a0548eaca1e2aec718db76c6d07b8fdfbe25c97b62aea13bcfee55f798",
+    "ddsSHA256": "31b1ff65c80d90972362bb01081539c3103b4f01c2dca6f9fede5bd78d984975",
+    "archive": "x64a.rpf",
+    "archiveSHA256": "1738c8481fb46c31439ca112e937953de69bbd135c1a50baea04b1d1a5f3dd31",
+    "entry": 632,
+    "originalPath": "textures/rope.ytd",
+    "resourceSHA256": "080baa79c4c0391f0332d11b3903b2290dd4b9121396ab73e9d0b4fad9aceb46"
+  }
+}

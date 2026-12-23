@@ -1,0 +1,9 @@
+{
+  "status": "ACTUAL_PHONE_RUN_EVIDENCE_AND_CURRENT_SOURCE_BINDINGS_VERIFIED",
+  "aggregateSHA256": "42fc51145eb38dc4908140ff9c1d118e8769027553878a56ae5d6b914d65ed94",
+  "frozenSources": 20,
+  "artifacts": 112,
+  "actualSmallTitlePhoneExecution": true,
+  "manualControlsConfirmed": false,
+  "phase0Complete": false
+}

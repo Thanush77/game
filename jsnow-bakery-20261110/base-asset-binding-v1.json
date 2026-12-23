@@ -1,0 +1,16 @@
+{
+  "status": "BASE_ASSET_LIVE_BINDING_REJECTIONS_AND_OUTPUT_HASHES_VERIFIED_NOT_GAMEPLAY",
+  "controls": [
+    "actual live recovery whole-file binding",
+    "symlink source rejected",
+    "wrong recovery status rejected",
+    "scope changed rejected",
+    "changed metadata digest rejected",
+    "different original identity rejected"
+  ],
+  "intakeReceiptSHA256": "8aec14987d782be88b123b272ad5f39950c935c4a715d1440d70aa02d149f2f2",
+  "preparationReceiptSHA256": "f825a9577f6d7845c10a7fa15a72f3d24a9e086c12446ed282deb33e1bbea6d6",
+  "sourceSHA256": "86da2b6276de4d1901b92c17ac2a0693628b07497a833b5e39754910c8f0eaed",
+  "unmodifiedOriginals": true,
+  "phoneGameplayQualified": false
+}

@@ -1,0 +1,23 @@
+{
+  "bytes": 47185920,
+  "chunks": 6,
+  "chunk_mib": 8,
+  "parallel": 32,
+  "effective_chunk_parallel": 6,
+  "download_mode": "striped",
+  "session_dc": 5,
+  "flood_waits": [],
+  "crypto": "cryptg",
+  "upload_s": 19.26,
+  "download_s": 11.32,
+  "upload_MBps": 2.45,
+  "download_MBps": 4.17,
+  "upload_cpu_frac": 0.25,
+  "download_cpu_frac": 0.08,
+  "sha256_match": true,
+  "created_messages": 6,
+  "leftover_test_messages": 0,
+  "cleanup_verified": true,
+  "telethon_version": "1.45.0",
+  "cleanup": "done"
+}

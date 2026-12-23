@@ -1,0 +1,80 @@
+{
+  "status": "ACTUAL_MAC_GPU_GAME_FRAME_DISPLAY_SHADER_MATCHES_SOURCE_NOT_PHONE_OR_FPS",
+  "startedUTC": "2026-11-09T07:31:45.096470+00:00",
+  "sourceSHA256": {
+    "Scripts/check_jsnow_phase0_display_mac.py": "07d9ca6c83034291b7a9d0eab6451d13b0e7086dad65dba638c3836c93077c06",
+    "jsnow/Phase0/DisplayCheck.mm": "3d7fbc8f0cd0bf79424bfca060f30ac7a652f6b0e8543c3e5eeb9b019c70c663",
+    "jsnow/Phase0/Display.metal": "cfd77c9f29c035f4a1db452353793e71d4a5e9171d7784e74fd17545a734a171"
+  },
+  "frameSHA256": "58bb4cdfcb74739588ccea72752968b192fc7dab5c4ba34947d8aa98dfed3dc8",
+  "commands": [
+    [
+      "xcrun",
+      "--sdk",
+      "macosx",
+      "metal",
+      "-std=metal3.1",
+      "--target=air64-apple-macos14.0",
+      "-c",
+      "/Users/syedkhaja/game/jsnow/Phase0/Display.metal",
+      "-o",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-player-20261109/mac-display-v1/display.air"
+    ],
+    [
+      "xcrun",
+      "--sdk",
+      "macosx",
+      "metallib",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-player-20261109/mac-display-v1/display.air",
+      "-o",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-player-20261109/mac-display-v1/display.metallib"
+    ],
+    [
+      "xcrun",
+      "--sdk",
+      "macosx",
+      "clang++",
+      "-std=c++17",
+      "-target",
+      "x86_64-apple-macos14.0",
+      "-O2",
+      "-fobjc-arc",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "/Users/syedkhaja/game/jsnow/Phase0/DisplayCheck.mm",
+      "-framework",
+      "AppKit",
+      "-framework",
+      "Metal",
+      "-o",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-player-20261109/mac-display-v1/GameDisplayCheck.app/Contents/MacOS/GameDisplayCheck"
+    ],
+    [
+      "open",
+      "-W",
+      "-n",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-player-20261109/mac-display-v1/GameDisplayCheck.app",
+      "--args",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-20261109/native-comparison-v1/native/turned.rgb565",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-player-20261109/mac-display-v1/display.metallib",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-player-20261109/mac-display-v1/gpu.json"
+    ]
+  ],
+  "phoneUsed": false,
+  "gameExecuted": false,
+  "fps120Qualified": false,
+  "result": {
+    "checkedPixels": 64000,
+    "device": "Intel(R) UHD Graphics 617",
+    "fps120Qualified": false,
+    "gpuOutputSHA256": "31db88a6ccb7269e46efd0abd4061e90e2e00fca2f994f79e9a6dbc442b208a5",
+    "inputSHA256": "58bb4cdfcb74739588ccea72752968b192fc7dab5c4ba34947d8aa98dfed3dc8",
+    "maximumChannelDifference": 0,
+    "passed": true,
+    "phoneUsed": false
+  },
+  "binarySHA256": "a1726495103e11e3165f43e70540cad64e089ab0f4fe4ea4d0b75be12d55b806",
+  "librarySHA256": "ebf43a00f94db48e1f16b3cc46486c01aa410c04e4d02b4a396565f23d2487df",
+  "finishedUTC": "2026-11-09T07:31:56.048771+00:00"
+}

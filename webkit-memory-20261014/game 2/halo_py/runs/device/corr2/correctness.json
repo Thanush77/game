@@ -1,0 +1,198 @@
+{
+  "captures" : [
+    {
+      "file" : "av1_srgb_n10_h0.3000.rgba",
+      "heading" : 0.29999999999999999,
+      "node" : 10,
+      "px" : [
+        960,
+        540
+      ],
+      "t" : 0,
+      "variant" : "av1_srgb"
+    },
+    {
+      "file" : "av1_srgb_n10_h1.5566.rgba",
+      "heading" : 1.5566370614359173,
+      "node" : 10,
+      "px" : [
+        960,
+        540
+      ],
+      "t" : 0,
+      "variant" : "av1_srgb"
+    },
+    {
+      "file" : "av1_srgb_n10_h2.8133.rgba",
+      "heading" : 2.8132741228718343,
+      "node" : 10,
+      "px" : [
+        960,
+        540
+      ],
+      "t" : 0,
+      "variant" : "av1_srgb"
+    },
+    {
+      "file" : "av1_srgb_n10_h4.0699.rgba",
+      "heading" : 4.0699111843077516,
+      "node" : 10,
+      "px" : [
+        960,
+        540
+      ],
+      "t" : 0,
+      "variant" : "av1_srgb"
+    },
+    {
+      "file" : "av1_srgb_n10_h5.3265.rgba",
+      "heading" : 5.3265482457436688,
+      "node" : 10,
+      "px" : [
+        960,
+        540
+      ],
+      "t" : 0,
+      "variant" : "av1_srgb"
+    },
+    {
+      "file" : "av1_srgb_n50_h0.3000.rgba",
+      "heading" : 0.29999999999999999,
+      "node" : 50,
+      "px" : [
+        960,
+        540
+      ],
+      "t" : 0,
+      "variant" : "av1_srgb"
+    },
+    {
+      "file" : "av1_srgb_n50_h1.5566.rgba",
+      "heading" : 1.5566370614359173,
+      "node" : 50,
+      "px" : [
+        960,
+        540
+      ],
+      "t" : 0,
+      "variant" : "av1_srgb"
+    },
+    {
+      "file" : "av1_srgb_n50_h2.8133.rgba",
+      "heading" : 2.8132741228718343,
+      "node" : 50,
+      "px" : [
+        960,
+        540
+      ],
+      "t" : 0,
+      "variant" : "av1_srgb"
+    },
+    {
+      "file" : "av1_srgb_n50_h4.0699.rgba",
+      "heading" : 4.0699111843077516,
+      "node" : 50,
+      "px" : [
+        960,
+        540
+      ],
+      "t" : 0,
+      "variant" : "av1_srgb"
+    },
+    {
+      "file" : "av1_srgb_n50_h5.3265.rgba",
+      "heading" : 5.3265482457436688,
+      "node" : 50,
+      "px" : [
+        960,
+        540
+      ],
+      "t" : 0,
+      "variant" : "av1_srgb"
+    },
+    {
+      "file" : "av1_srgb_n90_h0.3000.rgba",
+      "heading" : 0.29999999999999999,
+      "node" : 90,
+      "px" : [
+        960,
+        540
+      ],
+      "t" : 0,
+      "variant" : "av1_srgb"
+    },
+    {
+      "file" : "av1_srgb_n90_h1.5566.rgba",
+      "heading" : 1.5566370614359173,
+      "node" : 90,
+      "px" : [
+        960,
+        540
+      ],
+      "t" : 0,
+      "variant" : "av1_srgb"
+    },
+    {
+      "file" : "av1_srgb_n90_h2.8133.rgba",
+      "heading" : 2.8132741228718343,
+      "node" : 90,
+      "px" : [
+        960,
+        540
+      ],
+      "t" : 0,
+      "variant" : "av1_srgb"
+    },
+    {
+      "file" : "av1_srgb_n90_h4.0699.rgba",
+      "heading" : 4.0699111843077516,
+      "node" : 90,
+      "px" : [
+        960,
+        540
+      ],
+      "t" : 0,
+      "variant" : "av1_srgb"
+    },
+    {
+      "file" : "av1_srgb_n90_h5.3265.rgba",
+      "heading" : 5.3265482457436688,
+      "node" : 90,
+      "px" : [
+        960,
+        540
+      ],
+      "t" : 0,
+      "variant" : "av1_srgb"
+    },
+    {
+      "file" : "av1_cars_n40_h2.4708.rgba",
+      "heading" : 2.4707963267948965,
+      "node" : 40,
+      "px" : [
+        960,
+        540
+      ],
+      "t" : 10,
+      "variant" : "av1_cars"
+    },
+    {
+      "file" : "av1_cars_n64_h1.9000.rgba",
+      "heading" : 1.8999999999999999,
+      "node" : 64,
+      "px" : [
+        960,
+        540
+      ],
+      "t" : 16,
+      "variant" : "av1_cars"
+    }
+  ],
+  "fov_vertical_rad" : 1,
+  "pitch_look_y" : -0.17999999999999999,
+  "scale" : 2,
+  "view_pt" : [
+    480,
+    270
+  ]
+}

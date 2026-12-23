@@ -1,0 +1,97 @@
+{
+  "status": "ACTUAL_TELEGRAM_DELIVERED_NATIVE_PHONE_GAME_AND_EXIT_OBSERVED_SAVE_UPLOAD_PENDING",
+  "runID": "tg-90b75b4831334f289aaa35c033f67445",
+  "metrics": {
+    "window": "actual presented timestamps, active game seconds 5 through 34; warmup excluded",
+    "presentations": 3478,
+    "durationSeconds": 28.994328208384104,
+    "presentedFPS": 119.92000556145247,
+    "intervalMS": {
+      "p50": 8.334083366207778,
+      "p95": 8.334125042892992,
+      "p99": 8.334166719578207
+    },
+    "intervalsOver12_5ms": 1,
+    "changedSuccessivePixelBuffers": 1431,
+    "changedBufferTransitionsPerSecond": 49.354480287155155,
+    "distinctGameFrameIDs": 3478,
+    "callbackCPUms": {
+      "p50": 1.2249583378434181,
+      "p95": 1.7894166521728039,
+      "p99": 2.079749945551157
+    },
+    "unpresentedOrSkippedCallbackCount": 2,
+    "gpuSubmissionErrors": 0,
+    "displayGPUmsP50": 0.502458424307406,
+    "thermalStates": [
+      0
+    ],
+    "processCPUPercentOfOneCoreP50": 23.912737258797822,
+    "lastSample": {
+      "activeSeconds": 34.06143124998392,
+      "audioDroppedFrames": 0,
+      "audioQueuedFrames": 1694,
+      "audioRead": 1633106,
+      "audioUnderrunFrames": 836,
+      "audioWritten": 1634800,
+      "backpressure": 0,
+      "batteryLevel": 0.800000011920929,
+      "deferredSteps": 1,
+      "footprintBytes": 178358280,
+      "nativeStatements": 1020011,
+      "presentedPerSecond": 116.98893480539232,
+      "processCPUPercentOfOneCore": 24.578775259357492,
+      "thermalState": 0,
+      "wallTime": 886635.7746843335
+    },
+    "scope": "short original free-game runtime/display exercise; not five-hour heat, 10% chip power, max graphics, or universal PC support",
+    "nativeEndSnapshot": {
+      "frames": 4202,
+      "health": 100,
+      "label": "auto-ended",
+      "map": "lq_e0m1",
+      "nativeStatements": 1050087,
+      "nonzeroAudioSamples": 515823,
+      "origin": [
+        556.2337646484375,
+        2075.493408203125,
+        -82.55863189697266
+      ],
+      "programLoads": 3,
+      "serverTime": 3.7750003691762686,
+      "steps": 4201
+    }
+  },
+  "cloudSaveAcknowledged": false,
+  "phase0Complete": false,
+  "manualControlsConfirmed": false,
+  "aaaGameplayQualified": false,
+  "fiveHourHeatQualified": false,
+  "artifactSHA256": {
+    "metrics.json": "da4e4df3b3b20fc77b50b79170948ad22db0a9482add804a9d59b7884b84d85d",
+    "copy-3.json": "c14da3f1219ceaf8aa943267a158279346bc4d14424692d1608479cedf443556",
+    "copy-2.json": "b2f4b0fca5c57253e31e02c59f2453bbdce8575b1cdf8b44f9d46f4eca524697",
+    "copy-5.json": "295859a2db940e81e52446a5718fa2eab85a3528d79779614adc7103acaf0b5d",
+    "copy-9.json": "07934cffc54625fba6086297fcb2f21acd93518af34169d201540ecde43a76bc",
+    "copy-8.json": "eb3e4744981eaddcda0389ae8c82b745026aa6aeb7f0306ba7b69ddeae25ed6b",
+    "copy-4.json": "be60a0c6d925960f4e579085758074e75c55e39cd4b9bb7860f99dcdb3928886",
+    "copy-10.json": "43617899919d3ca30e4761e8981c0e6829a5843d11a1727ec4946bc26c642870",
+    "copy-7.json": "b08a39ab832657320f9a7223529943bcc12732a2f2741417b5e356aad34b6a27",
+    "copy-11.json": "d74416e8bb2075510ae74b61824533d5752ac8f693af94df2b5df7c229f267dc",
+    "copy-6.json": "501afb8feeb5f780f936f48b100b0cc6721b27d513fd329a2b68e91b52b032d7",
+    "copy-1.json": "e7be642c209de9308d91c05412daf6728fec97440bd5a29ecc2d2c74bf5f57c9",
+    "copy-0.json": "e3fcc3e2dbdfc798b5415c8dce9dfd76f0efab29d3b18dcfb4349cd7be22df36",
+    "device-data/exit.json": "b26bb1acd1bd6ea0fabbe4d5cf7013c096e9e683b980f78859cdf77f1cf1b715",
+    "device-data/actual-game-gpu.png": "64f0b3121ccc29ac3d545a1e2f7149ab7eccdde919961f7f8e3aacc643bfbfe5",
+    "device-data/initial-session.json": "5709039b1d937cca87b3f97ecb4a35e6d3f7f85b447097e01d863b338301986a",
+    "device-data/gpu.jsonl": "981148da000b73a90d51a91bd238d9f14a38669690b48e24717849f35b325fa9",
+    "device-data/session.json": "5b1095b37eaff893c4bed7edbda18d00fcc36267ea743d77f98040468fcfdbe0",
+    "device-data/auto-ended.json": "4b348531333488944123fa97397abd7f9d7114d42268f4203b976b893b54a3b9",
+    "device-data/auto-save-request.json": "50ce391ad685ff614ed0885d47509f78e5ad533571861df77b18d100bc7437d0",
+    "device-data/auto-before-load.json": "b8db1b5014311a7c07f86fbbfb267e4cef3141bbab962a9466dcbe0448a02d51",
+    "device-data/samples.jsonl": "033292326103eafd8ed3e0432276c29a5ccf2f9a6dc1a9530317611ac052c8c3",
+    "device-data/auto-restored.json": "56f615da648b13763c20fe72a817335948c1b5fd0e4f8eaf50df17373f4350ca",
+    "device-data/presentations.jsonl": "695c988b44cad6e6eeff2c91dfcf123ea5587f9c2c672936159888ea48501151",
+    "device-data/saves/id1/jsnow_phone_slot.sav": "e749b38281b22528329ab0d4eac8c2c6ff6a8ed1cf4fc94283bee1a6c66fe535"
+  }
+}

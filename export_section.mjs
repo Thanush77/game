@@ -1,0 +1,258 @@
+// SALTLINE bake, step 1: export one stretch of the course as plain geometry for the path tracer.
+// node export_section.mjs S0 S1 OUT_DIR
+// Uses the game's own world (Experiments/SaltlineGame/game/world.js), so the baked world lines up with what HALLOW drives on.
+// Map axes: x east, y north, z up (metres). Blender uses the same axes.
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+const here = path.dirname(fileURLToPath(import.meta.url));
+const W = await import(path.join(here, '../SaltlineGame/game/world.js'));
+
+const [s0a, s1a, out] = process.argv.slice(2);
+const S0 = +s0a, S1 = +s1a, MARGIN = 80, HALF = 150, STEP = process.env.AREA === '1' ? 2.0 : 1.0;
+fs.mkdirSync(out, { recursive: true });
+const road = W.buildRoad(), grids = W.buildGrids(road);
+const a = Math.max(0, S0 - MARGIN), b = Math.min(road.n - 1, S1 + MARGIN);
+
+// ---- terrain: a grid over the box around this stretch, road corridor included
+let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+for (let i = a; i <= b; i++) { x0 = Math.min(x0, road.x[i]); x1 = Math.max(x1, road.x[i]); y0 = Math.min(y0, road.y[i]); y1 = Math.max(y1, road.y[i]); }
+x0 = Math.floor(x0 - HALF); x1 = Math.ceil(x1 + HALF); y0 = Math.floor(y0 - HALF); y1 = Math.ceil(y1 + HALF);
+const nx = Math.round((x1 - x0) / STEP) + 1, ny = Math.round((y1 - y0) / STEP) + 1;
+let obj = ['o terrain'];
+for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const x = x0 + i * STEP, y = y0 + j * STEP; obj.push(`v ${x.toFixed(2)} ${y.toFixed(2)} ${W.ground(grids, x, y).toFixed(3)}`); }
+for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) obj.push(`vt ${(i / (nx - 1)).toFixed(5)} ${(j / (ny - 1)).toFixed(5)}`);
+for (let j = 0; j < ny - 1; j++) for (let i = 0; i < nx - 1; i++) {
+  const p = j * nx + i + 1, q = p + 1, r = p + nx, t = r + 1;
+  obj.push(`f ${p}/${p} ${q}/${q} ${t}/${t}`, `f ${p}/${p} ${t}/${t} ${r}/${r}`);
+}
+fs.writeFileSync(path.join(out, 'terrain.obj'), obj.join('\n'));
+
+// ---- road: asphalt to 4.0 m each side, gravel shoulder to 5.3 m; uv u = metres across, v = metres along
+obj = ['o road']; const prof = [-5.3, -4.0, -3.6, 0, 3.6, 4.0, 5.3]; let nv = 0;
+for (let i = a; i <= b; i++) {
+  const lx = -road.ty[i], ly = road.tx[i];   // left of travel
+  for (const o of prof) { obj.push(`v ${(road.x[i] + lx * o).toFixed(3)} ${(road.y[i] + ly * o).toFixed(3)} ${(road.z[i] - (Math.abs(o) > 4.05 ? 0.06 : 0)).toFixed(3)}`); obj.push(`vt ${o.toFixed(2)} ${i.toFixed(1)}`); nv++; }
+}
+const P = prof.length;
+for (let k = 0; k < b - a; k++) for (let c = 0; c < P - 1; c++) {
+  const p = k * P + c + 1, q = p + 1, r = p + P, t = r + 1;
+  obj.push(`f ${p}/${p} ${t}/${t} ${q}/${q}`, `f ${p}/${p} ${r}/${r} ${t}/${t}`);
+}
+fs.writeFileSync(path.join(out, 'road.obj'), obj.join('\n'));
+
+// ---- guardrails (coast road, both sides): a W-beam strip and a post every 4 m
+// (23 December) where people pull off the road the rail stops: a lay-by at the stall, and a length where concrete barriers stand in
+// for a rail that was hit (sea side). parts/p41_life.py builds what stands there.
+const RAILGAP = [[5813, 5839], [6127, 6139]];
+const inGap = (i, side) => side === 1 && RAILGAP.some(g => i >= g[0] && i < g[1]);
+obj = ['o rail']; let vi = 0;
+// A real W-beam's section: two rounded ridges toward the road with a valley between, 31 cm tall, 8 cm deep (the earlier five-point
+// strip bulged away from the road and read as a flat board from the side).
+const beam = [[0, 0.53], [-0.035, 0.552], [-0.08, 0.588], [-0.08, 0.626], [-0.022, 0.67], [0, 0.685], [-0.022, 0.7], [-0.08, 0.744], [-0.08, 0.782], [-0.035, 0.818], [0, 0.84]];
+for (const side of [1, -1]) {
+  const start = vi;
+  for (let i = a; i <= b; i++) {
+    const lx = -road.ty[i] * side, ly = road.tx[i] * side;
+    for (let c = 0; c < beam.length; c++) { const [o, h] = beam[c]; obj.push(`v ${(road.x[i] + lx * (5.5 + o)).toFixed(3)} ${(road.y[i] + ly * (5.5 + o)).toFixed(3)} ${(road.z[i] - 0.1 + h).toFixed(3)}`);
+      obj.push(`vt ${((i - a) / 4).toFixed(4)} ${(c / (beam.length - 1)).toFixed(3)}`); vi++; }      /* its picture: one length of beam (4 m, post to post) across u, the beam's height across v */
+  }
+  const B = beam.length;
+  for (let k = 0; k < b - a; k++) for (let c = 0; c < B - 1; c++) { if (inGap(a + k, side)) continue; const p = start + k * B + c + 1, q = p + 1, r = p + B, t = r + 1; obj.push(`f ${p}/${p} ${r}/${r} ${q}/${q}`, `f ${q}/${q} ${r}/${r} ${t}/${t}`); }
+}
+fs.writeFileSync(path.join(out, 'rail.obj'), obj.join('\n'));
+const posts = [];
+for (const side of [1, -1]) for (let i = a; i <= b; i += 4) { if (inGap(i, side) && i > RAILGAP.find(g => i >= g[0] && i < g[1])[0]) continue; const lx = -road.ty[i] * side, ly = road.tx[i] * side; posts.push([road.x[i] + lx * 5.62, road.y[i] + ly * 5.62, road.z[i] - 0.1, Math.atan2(road.ty[i], road.tx[i])]); }
+
+// cat's-eye studs every 12 m on the centre line and the edge lines
+const studs = [];
+for (let i = a; i <= b; i += 12) for (const o of [0, 3.63, -3.63]) { const lx = -road.ty[i], ly = road.tx[i]; studs.push([road.x[i] + lx * o, road.y[i] + ly * o, road.z[i], Math.atan2(road.ty[i], road.tx[i])]); }
+// ---- scatter: scanned plants and rocks, the same rules as the game, denser
+let seed = 9001; const rng = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+const items = [], plants = [];
+const add = (m, x, y, s) => items.push({ m, x: +x.toFixed(2), y: +y.toFixed(2), z: +(W.ground(grids, x, y) - 0.05 * s).toFixed(3), s: +s.toFixed(3), r: +(rng() * 6.283).toFixed(3) });
+for (let i = a; i <= b; i++) for (const side of [1, -1]) {
+  const lx = -road.ty[i] * side, ly = road.tx[i] * side;
+  const at = (o) => [road.x[i] + lx * o + (rng() - 0.5), road.y[i] + ly * o + (rng() - 0.5)];
+  for (let k = 0; k < 3; k++) { const [x, y] = at(6.6 + rng() ** 1.5 * 40); if (W.coastDist(x, y) > 4 && rng() < 0.7) add('grass_medium_02', x, y, 1.3 + rng() * 1.4); }
+  // The verge itself, from the rail's foot out (one plant of a model file stands at each place, so it takes many places to cover
+  // the ground as a real verge is covered): grass thick along the rail, thinning outward, small stones lying at the rail's foot.
+  if (process.env.SPARSE_VERGE !== '1') {
+    for (let k = 0; k < 22; k++) { const [x, y] = at(5.9 + rng() ** 1.6 * 5.5); if (W.coastDist(x, y) > 3 && rng() < 0.92) add(rng() < 0.6 ? 'grass_medium_02' : 'grass_medium_01', x, y, 1.4 + rng() * 1.9); }
+    if (rng() < 0.3) { const [x, y] = at(6.2 + rng() * 5); if (W.coastDist(x, y) > 4) add(rng() < 0.6 ? 'fern_02' : 'shrub_04', x, y, 0.7 + rng() * 0.9); }
+    for (let k = 0; k < 4; k++) { const [x, y] = at(12 + rng() ** 1.3 * 30); if (W.coastDist(x, y) > 4 && rng() < 0.8) add('grass_medium_02', x, y, 1.2 + rng() * 1.5); }
+    if (rng() < 0.5) { const [x, y] = at(5.75 + rng() * 2.2); add('rock_07', x, y, 0.03 + rng() ** 2 * 0.09); }
+  }
+  if (rng() < 0.45) { const [x, y] = at(8 + rng() * 45); if (W.coastDist(x, y) > 5) add(['fern_02', 'shrub_03', 'shrub_04', 'calathea_orbifolia_01', 'fern_02'][Math.floor(rng() * 5)], x, y, 1.1 + rng() * 1.3); }      // (lush kinds by the road: the dry twig shrub and the dark bush read as dead)
+  if (rng() < 0.22) { const [x, y] = at(6.2 + rng() * 15); add(rng() < 0.8 ? 'rock_07' : 'boulder_01', x, y, 0.15 + rng() ** 2 * 1.2); }
+  if (rng() < 0.12) { for (let o = 10; o < 110; o += 3) { const [x, y] = at(o); const dc = W.coastDist(x, y); if (dc < 9 && dc > -14) { add(rng() < 0.5 ? 'coast_rocks_01' : 'coast_rocks_02', x, y, 0.6 + rng() * 0.9); break; } } }
+  // which side of the road this is: the hillside (inland) or the sea
+  const dcS = W.coastDist(road.x[i] + lx * 20, road.y[i] + ly * 20), dcO = W.coastDist(road.x[i] - lx * 20, road.y[i] - ly * 20);
+  const inland = dcS > dcO && dcS > 14;
+  // forest far up the hillside: broadleaf island trees (no firs on a tropical coast)
+  const TREES = ['island_tree_01', 'island_tree_02', 'island_tree_03', 'island_tree_02', 'tree_small_02'];
+  const treeScale = (t) => t === 'island_tree_01' ? 1.1 + rng() * 0.9 : t === 'island_tree_02' ? 1.7 + rng() * 1.5 : t === 'island_tree_03' ? 2.0 + rng() * 1.5 : 1.5 + rng() * 1.7;
+  for (let k = 0; k < 3; k++) { const [x, y] = at(45 + rng() ** 1.3 * 110); const dc = W.coastDist(x, y); if (dc > 60 && dc < 1e8) { const t = TREES[Math.floor(rng() * 5)]; add(t, x, y, treeScale(t) * 0.8); } }
+  // the jungle wall on the hillside: from just behind the rail up the slope, in layers (as in the target frame):
+  // big-leaved plants and ferns at the rail, shrubs and young trees behind them, tall trees above, rock breaking through
+  if (inland) {
+    if (rng() < 0.14) { const [x, y] = at(6.6 + rng() ** 1.5 * 8); add('calathea_orbifolia_01', x, y, 2.2 + rng() * 1.8); }
+    if (rng() < 0.1) { const [x, y] = at(6.6 + rng() ** 1.5 * 9); add('anthurium_botany_01', x, y, 2.0 + rng() * 1.6); }
+    // real geometry (parts/p36_plants.py): banana plants standing over the rail, clumps of taro at its foot
+    if (rng() < 0.24) { const [x, y] = at(7.8 + rng() ** 1.3 * 11); plants.push({ k: 'banana', x: +x.toFixed(2), y: +y.toFixed(2), z: +W.ground(grids, x, y).toFixed(3), s: +(0.8 + rng() * 0.5).toFixed(2), r: +(rng() * 6.283).toFixed(3) }); }
+    if (rng() < 0.46) { const [x, y] = at(6.9 + rng() ** 1.6 * 7); plants.push({ k: 'taro', x: +x.toFixed(2), y: +y.toFixed(2), z: +W.ground(grids, x, y).toFixed(3), s: +(0.8 + rng() * 0.6).toFixed(2), r: +(rng() * 6.283).toFixed(3) }); }
+    if (rng() < 0.3) { const [x, y] = at(6.5 + rng() ** 1.4 * 12); add('fern_02', x, y, 1.5 + rng() * 1.6); }
+    if (rng() < 0.22) { const [x, y] = at(7.5 + rng() * 14); add('anthurium_botany_01', x, y, 1.6 + rng() * 1.8); }
+    if (rng() < 0.12) { const [x, y] = at(9 + rng() * 22); add('pachira_aquatica_01', x, y, 1.6 + rng() * 1.6); }
+    for (let k = 0; k < 2; k++) if (rng() < 0.3) { const [x, y] = at(9.5 + rng() ** 1.2 * 36); const t = TREES[Math.floor(rng() * 5)]; add(t, x, y, treeScale(t)); }
+    if (rng() < 0.14) { const [x, y] = at(10 + rng() * 24); add(rng() < 0.5 ? 'rock_face_01' : 'rock_face_02', x, y, 1.8 + rng() * 2.8); }      /* rock breaking through the jungle, as in the target frame */
+  }
+  // a few of them on the sea side too, where there is ground for them
+  if (!inland && dcS > 9) {
+    if (rng() < 0.03) { const [x, y] = at(7.8 + rng() * 6); if (W.coastDist(x, y) > 5) plants.push({ k: 'banana', x: +x.toFixed(2), y: +y.toFixed(2), z: +W.ground(grids, x, y).toFixed(3), s: +(0.7 + rng() * 0.4).toFixed(2), r: +(rng() * 6.283).toFixed(3) }); }
+    if (rng() < 0.07) { const [x, y] = at(6.9 + rng() * 5); if (W.coastDist(x, y) > 4) plants.push({ k: 'taro', x: +x.toFixed(2), y: +y.toFixed(2), z: +W.ground(grids, x, y).toFixed(3), s: +(0.7 + rng() * 0.5).toFixed(2), r: +(rng() * 6.283).toFixed(3) }); }
+  }
+  // rocks along the waterline: the sea breaks on them
+  if (rng() < 0.03) { for (let o = 6; o < 120; o += 2) { const [x, y] = at(o); const dc = W.coastDist(x, y); if (dc < 2 && dc > -6) { add('coast_line_01', x, y, 0.7 + rng() * 0.6); break; } } }
+  // undergrowth band at the forest edge
+  for (let k = 0; k < 5; k++) { const [x, y] = at(8 + rng() * 30); const dc = W.coastDist(x, y); if (dc > 54 && dc < 1e8) add(['shrub_01', 'shrub_02', 'shrub_03', 'shrub_04', 'fern_01', 'fern_02'][Math.floor(rng() * 6)], x, y, 1.0 + rng() * 1.6); }
+  // more grass and scrub further out, so the land never looks bare
+  for (let k = 0; k < 4; k++) { const [x, y] = at(10 + rng() * 120); if (W.coastDist(x, y) > 6 && rng() < 0.8) add(rng() < 0.7 ? 'grass_medium_02' : ['shrub_04', 'shrub_03', 'shrub_04', 'fern_02', 'fern_02'][Math.floor(rng() * 5)], x, y, 1.2 + rng() * 1.6); }
+}
+// The jungle at full height (23 December): behind the big leaves at the rail a wall of tall trees whose crowns reach out over
+// the verge, young trees and thick undergrowth between, so the hillside is closed green from the ground to the sky as a real
+// coastal forest is, not a slope with plants standing on it. Each place is worked out from the road metre itself (not from the
+// running random numbers), so nothing already set out moves.
+if (process.env.LOOK_RICH === '1' && process.env.JUNGLE !== '0') {          // (for the path-traced frames; the game's own level is built without it until the baked far view carries it)
+  const hh = (i, side, k) => { const v = Math.sin(i * 12.9898 + side * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); };
+  let nj = 0;
+  for (let i = a; i <= b; i++) for (const side of [1, -1]) {
+    const lx = -road.ty[i] * side, ly = road.tx[i] * side, px = (o, al) => [road.x[i] + lx * o + road.tx[i] * al, road.y[i] + ly * o + road.ty[i] * al];
+    const dcS = W.coastDist(road.x[i] + lx * 20, road.y[i] + ly * 20), dcO = W.coastDist(road.x[i] - lx * 20, road.y[i] - ly * 20);
+    const inland = dcS > dcO && dcS > 14;
+    const put = (m, o, al, sc) => { const [x, y] = px(o, al); if (W.coastDist(x, y) < 6) return; items.push({ m, x: +x.toFixed(2), y: +y.toFixed(2), z: +(W.ground(grids, x, y) - 0.05 * sc).toFixed(3), s: +sc.toFixed(3), r: +(hh(i, side, 91) * 6.283).toFixed(3) }); nj++; };
+    if (inland) {
+      if (hh(i, side, 1) < 0.07) put(hh(i, side, 2) < 0.5 ? 'island_tree_02' : 'island_tree_03', 10.5 + hh(i, side, 3) * 7, hh(i, side, 4) - 0.5, 2.7 + hh(i, side, 5) * 1.5);
+      if (hh(i, side, 6) < 0.05) put('island_tree_03', 18 + hh(i, side, 7) * 16, hh(i, side, 8) - 0.5, 3.2 + hh(i, side, 9) * 1.8);
+      if (hh(i, side, 10) < 0.11) put(hh(i, side, 11) < 0.55 ? 'pachira_aquatica_01' : 'tree_small_02', 8.6 + hh(i, side, 12) * 7, hh(i, side, 13) - 0.5, 1.9 + hh(i, side, 14) * 1.4);
+      for (let k = 0; k < 2; k++) if (hh(i, side, 20 + k) < 0.34) put(['calathea_orbifolia_01', 'anthurium_botany_01', 'fern_02', 'shrub_03', 'fern_02', 'anthurium_botany_01'][Math.floor(hh(i, side, 30 + k) * 6)], 6.4 + hh(i, side, 40 + k) ** 1.4 * 6, hh(i, side, 50 + k) - 0.5, 1.4 + hh(i, side, 60 + k) * 1.3);
+    } else if (dcS > 10) {
+      if (hh(i, side, 70) < 0.07) put(hh(i, side, 71) < 0.6 ? 'shrub_04' : 'fern_02', 6.5 + hh(i, side, 72) * 4, hh(i, side, 73) - 0.5, 1.0 + hh(i, side, 74) * 1.0);
+    }
+  }
+  console.log('jungle at full height: added', nj);
+}
+// The coast in full (23 December): more of the scanned world. Cliffs standing back on the hillside, shore rocks of several kinds
+// along the waterline, weeds and small flowers at the rail's foot on both sides, roots, dead wood and bark on the ground under the
+// trees, a flowering tree here and there. Placed from the road metre, like the jungle above.
+if (process.env.LOOK_RICH === '1' && process.env.RICH !== '0') {
+  const hh = (i, side, k) => { const v = Math.sin(i * 12.9898 + side * 78.233 + k * 37.719 + 5.31) * 43758.5453; return v - Math.floor(v); };
+  const pick = (list, h) => list[Math.min(list.length - 1, Math.floor(h * list.length))];
+  let nr = 0;
+  for (let i = a; i <= b; i++) for (const side of [1, -1]) {
+    const lx = -road.ty[i] * side, ly = road.tx[i] * side, px = (o, al) => [road.x[i] + lx * o + road.tx[i] * al, road.y[i] + ly * o + road.ty[i] * al];
+    const dcS = W.coastDist(road.x[i] + lx * 20, road.y[i] + ly * 20), dcO = W.coastDist(road.x[i] - lx * 20, road.y[i] - ly * 20);
+    const inland = dcS > dcO && dcS > 14;
+    const put = (m, o, al, sc, minCoast = 4) => { const [x, y] = px(o, al); if (W.coastDist(x, y) < minCoast) return; items.push({ m, x: +x.toFixed(2), y: +y.toFixed(2), z: +(W.ground(grids, x, y) - 0.03 * sc).toFixed(3), s: +sc.toFixed(3), r: +(hh(i, side, 191) * 6.283).toFixed(3) }); nr++; };
+    // weeds and small flowers at the rail's foot and in the first metres behind it, both sides
+    for (let k = 0; k < 3; k++) if (hh(i, side, 100 + k) < 0.62) put(pick(['grass_bermuda_01', 'weed_plant_02', 'grass_bermuda_01', 'nettle_plant', 'periwinkle_plant', 'shrub_sorrel_01', 'celandine_01', 'dandelion_01', 'weed_plant_02'], hh(i, side, 110 + k)), 5.85 + hh(i, side, 120 + k) ** 1.5 * 2.6, hh(i, side, 130 + k) - 0.5, 0.9 + hh(i, side, 140 + k) * 0.9);
+    if (hh(i, side, 150) < 0.06) put(pick(['rock_09', 'stone_01'], hh(i, side, 151)), 6.0 + hh(i, side, 152) * 3.5, hh(i, side, 153) - 0.5, 0.25 + hh(i, side, 154) ** 2 * 0.8);
+    if (inland) {
+      if (hh(i, side, 160) < 0.11) put(pick(['root_cluster_01', 'root_cluster_02', 'single_root', 'dry_branches_medium_01', 'bark_debris_01', 'bark_debris_01'], hh(i, side, 161)), 6.2 + hh(i, side, 162) * 5, hh(i, side, 163) - 0.5, 0.8 + hh(i, side, 164) * 0.8);
+      if (hh(i, side, 170) < 0.028) put(pick(['dead_tree_trunk', 'dead_tree_trunk_02', 'tree_stump_01'], hh(i, side, 171)), 9.8 + hh(i, side, 172) * 6, hh(i, side, 173) - 0.5, 0.9 + hh(i, side, 174) * 0.5);
+      if (hh(i, side, 180) < 0.014) put('jacaranda_tree', 11 + hh(i, side, 181) * 10, hh(i, side, 182) - 0.5, 1.0 + hh(i, side, 183) * 0.4);
+      // (Poly Haven's whole cliffs are left out for now: with them the path tracer was stopped by the runner, out of memory)
+    } else {
+      // the shore: rocks of several kinds from the top of the beach down to the water
+      if (hh(i, side, 200) < 0.05) { for (let o = 9; o < 120; o += 3) { const [x, y] = px(o, 0); const dc = W.coastDist(x, y); if (dc < 16 && dc > 1.5) { items.push({ m: pick(['coast_land_rocks_02', 'coast_land_rocks_03', 'coast_land_rocks_04', 'coast_rocks_03', 'coast_rocks_05', 'sand_rocks_small_01', 'sand_rocks_small_01'], hh(i, side, 201)), x: +x.toFixed(2), y: +y.toFixed(2), z: +(W.ground(grids, x, y) - 0.05).toFixed(3), s: +(0.7 + hh(i, side, 202) * 0.8).toFixed(3), r: +(hh(i, side, 203) * 6.283).toFixed(3) }); nr++; break; } } }
+      if (hh(i, side, 210) < 0.012) { for (let o = 9; o < 120; o += 2) { const [x, y] = px(o, 0); const dc = W.coastDist(x, y); if (dc < 2 && dc > -4) { items.push({ m: 'coast_line_02', x: +x.toFixed(2), y: +y.toFixed(2), z: +(W.ground(grids, x, y) - 0.05).toFixed(3), s: +(0.7 + hh(i, side, 212) * 0.6).toFixed(3), r: +(hh(i, side, 213) * 6.283).toFixed(3) }); nr++; break; } } }
+    }
+  }
+  console.log('the coast in full: added', nr);
+}
+// palms along the sea side of the road: singles and pairs, 9 to 25 m out
+const palms = [];
+for (let i = a; i <= b; i += 9 + Math.floor(rng() * 14)) {
+  let side = 1; { const lx = -road.ty[i], ly = road.tx[i]; side = W.coastDist(road.x[i] + lx * 30, road.y[i] + ly * 30) < W.coastDist(road.x[i] - lx * 30, road.y[i] - ly * 30) ? 1 : -1; }
+  if (rng() < 0.3) side = -side;                    // some palms rise out of the jungle on the hillside too
+  const lx = -road.ty[i] * side, ly = road.tx[i] * side, o = 10.2 + rng() * 14;       /* clear of the power line that runs 6.75 m from the middle */
+  const x = road.x[i] + lx * o, y = road.y[i] + ly * o; if (W.coastDist(x, y) < 2) continue;
+  const n = rng() < 0.4 ? 2 : 1;
+  for (let k = 0; k < n; k++) { const al = k * (1.5 + rng() * 2.5), ac = k * (rng() - 0.5) * 2.4, px = x + road.tx[i] * al + lx * ac, py = y + road.ty[i] * al + ly * ac;      /* the second palm of a pair stands along the road, not toward it */ palms.push({ x: +px.toFixed(2), y: +py.toFixed(2), z: +W.ground(grids, px, py).toFixed(3), h: +(9 + rng() * 7).toFixed(2), r: +(rng() * 6.283).toFixed(3), lean: +(0.05 + rng() * 0.12).toFixed(3) }); }
+}
+// Nothing grows or lies on the road. A plant is set out along the road's normal at its own place; on the inside of a bend that
+// can land on the road further on (22 December: a shrub stood in the left lane at 6090 m). Each is tested against the whole road.
+{
+  const i0 = Math.max(0, a - 200), i1 = Math.min(road.n - 1, b + 200);
+  const roadDist = (x, y) => { let m = 1e18; for (let i = i0; i <= i1; i++) { const dx = x - road.x[i], dy = y - road.y[i], d = dx * dx + dy * dy; if (d < m) m = d; } return Math.sqrt(m); };
+  const clear = (m) => /cliff|mountainside/.test(m) ? 38 : /tree|pachira|rock_face|coast_rocks|coast_line|coast_land|trunk|stump/.test(m) ? 9.5 : /boulder|rock_07|rock_09|stone_01/.test(m) ? 5.7 : 5.9;       // small things may lie at the rail's foot (5.6 m), nothing on the shoulder or the lanes
+  let cut = 0;
+  // A rock face is as wide as a house: set out by its middle it can hang over the lane (23 December: at 5470 m a slab stood over the
+  // right lane in the rendered frames; the game's own build already moves them). It is moved straight out from the road until
+  // its near side is behind the rail, not taken away.
+  let moved = 0;
+  for (const it of items) if (/rock_face/.test(it.m)) {
+    let m = 1e18, j = i0; for (let i = i0; i <= i1; i++) { const dx = it.x - road.x[i], dy = it.y - road.y[i], d = dx * dx + dy * dy; if (d < m) { m = d; j = i; } }
+    const d = Math.sqrt(m), need = 9.5 + 3.5 * (it.s || 1);
+    if (d < need && d > 0.01) { const ux = (it.x - road.x[j]) / d, uy = (it.y - road.y[j]) / d; it.x = +(road.x[j] + ux * need).toFixed(2); it.y = +(road.y[j] + uy * need).toFixed(2); if (it.z !== undefined) it.z = +(W.ground(grids, it.x, it.y) - 0.05 * (it.s || 1)).toFixed(3); moved++; }
+  }
+  console.log('rock faces moved back from the road:', moved);
+  for (let k = items.length - 1; k >= 0; k--) if (roadDist(items[k].x, items[k].y) < clear(items[k].m)) { items.splice(k, 1); cut++; }
+  for (let k = plants.length - 1; k >= 0; k--) if (roadDist(plants[k].x, plants[k].y) < 6.6) { plants.splice(k, 1); cut++; }
+  for (let k = palms.length - 1; k >= 0; k--) if (roadDist(palms[k].x, palms[k].y) < 8.5) { palms.splice(k, 1); cut++; }
+  console.log('taken off the road:', cut);
+}
+// fishing boats lying off the shore (a lamp lit on each): three or four along the stretch, 90 to 160 m from the road, in open water
+const boats = [];
+for (let i = a + 120; i < b - 60; i += 230 + Math.floor(rng() * 90)) {
+  let side = 1; { const lx = -road.ty[i], ly = road.tx[i]; side = W.coastDist(road.x[i] + lx * 30, road.y[i] + ly * 30) < W.coastDist(road.x[i] - lx * 30, road.y[i] - ly * 30) ? 1 : -1; }
+  const lx = -road.ty[i] * side, ly = road.tx[i] * side;
+  for (let tries = 0; tries < 8; tries++) {
+    const o = 90 + rng() * 70, al = (rng() - 0.5) * 80, x = road.x[i] + lx * o + road.tx[i] * al, y = road.y[i] + ly * o + road.ty[i] * al;
+    if (x < x0 + 10 || x > x1 - 10 || y < y0 + 10 || y > y1 - 10) continue;                  /* on the level's own water, not out in the backdrop */
+    if (W.coastDist(x, y) < -30) { boats.push({ x: +x.toFixed(1), y: +y.toFixed(1), r: +(rng() * 6.283).toFixed(3), s: +(0.85 + rng() * 0.3).toFixed(2) }); break; }
+  }
+}
+// power-line poles along the sea side, just behind the rail, one every 40 m where there is land to stand on (the wires
+// themselves are drawn by the game, between each pole and the next)
+const poles = [];
+for (let i = a + 14; i < b - 5; i += 40) {
+  let side = 1; { const lx = -road.ty[i], ly = road.tx[i]; side = W.coastDist(road.x[i] + lx * 30, road.y[i] + ly * 30) < W.coastDist(road.x[i] - lx * 30, road.y[i] - ly * 30) ? 1 : -1; }
+  const lx = -road.ty[i] * side, ly = road.tx[i] * side, x = road.x[i] + lx * 6.75, y = road.y[i] + ly * 6.75;
+  if (W.coastDist(x, y) < 1.5) continue;
+  poles.push([+x.toFixed(2), +y.toFixed(2), +W.ground(grids, x, y).toFixed(2), +Math.atan2(road.ty[i], road.tx[i]).toFixed(4), poles.length % 4 === 1 ? 1 : 0]);
+}
+// camera: the chase view at the start of this stretch, right-hand lane, looking down the road
+// the chase view of the game: the car in the right-hand lane, the camera 6.2 m behind it and 1.9 m up
+const lane = -1.8, ki = S0 + 36, ci = ki - 6, li = ki + 4;
+const at = (i, up) => [road.x[i] - road.ty[i] * lane, road.y[i] + road.tx[i] * lane, road.z[i] + up];
+const carYaw = Math.atan2(road.ty[ki], road.tx[ki]);
+const cam = { pos: at(ci, 1.9), look: (() => { const p = at(li, 0.95); return [p[0] - road.ty[li] * 1.6, p[1] + road.tx[li] * 1.6, p[2]]; })() };   // a touch left, toward the sun over the sea
+const car = { pos: at(ki, 0.0), yaw: carYaw };
+// a thick grass carpet where the camera looks: the first 160 m ahead, from the road edge out to 45 m
+const AREA = process.env.AREA === '1';      // the playable area for JSNOW: an even carpet along the whole stretch, not just in front of the hero camera
+for (let i = AREA ? a : ci - 4; i < (AREA ? b : Math.min(b, ci + 160)); i++) for (const side of [1, -1]) {
+  const lx = -road.ty[i] * side, ly = road.tx[i] * side;
+  for (let k = 0; k < (AREA ? 12 : 24); k++) {          // a fuller verge: grass up to the rail
+    const o = 6.3 + rng() ** 1.8 * 45, x = road.x[i] + lx * o + (rng() - 0.5) * 1.2, y = road.y[i] + ly * o + (rng() - 0.5) * 1.2;
+    if (W.coastDist(x, y) < 3) continue;
+    add(rng() < 0.85 ? 'grass_medium_02' : (rng() < 0.5 ? 'grass_medium_01' : 'fern_02'), x, y, 1.0 + rng() * 1.5);
+  }
+}
+// ---- what people have built and left along a coast road (23 December). Each site is a place on the road (its metre, the road's
+// middle there, the way the road runs); parts/p41_life.py builds it. Plants, palms and rocks give way where something stands.
+const life = [];
+{
+  const site = (k, m) => { if (m < a + 6 || m > b - 6) return; life.push({ k, m, x: +road.x[m].toFixed(2), y: +road.y[m].toFixed(2), z: +road.z[m].toFixed(2), fx: +road.tx[m].toFixed(4), fy: +road.ty[m].toFixed(4) }); };
+  site('shed', 5560); site('stall', 5826); site('landing', 6010); site('barriers', 6133); site('viewpoint', 6262);
+  // [metre, metres toward the sea (minus: toward the hill), metres along the road, radius]
+  const CLEAR = [[5560, 16, 0, 7.5], [5826, 12.2, 0, 6.5], [5826, 8.5, -7, 6], [5826, 8.5, 7, 6], [5826, 8.5, 0, 6], [6010, 11.5, 0, 5], [6010, 22, -1, 8], [6010, 27, 6, 5], [6010, 26, -7, 5], [6133, 6, 0, 6], [6262, 7.4, 0, 3.5]];
+  const gone = p => CLEAR.some(([m, o, al, r]) => { if (m < a || m > b) return false; const cx = road.x[m] - road.ty[m] * o + road.tx[m] * al, cy = road.y[m] + road.tx[m] * o + road.ty[m] * al; return Math.hypot(p.x - cx, p.y - cy) < r; });
+  for (const arr of [items, plants, palms]) { for (let k = arr.length - 1; k >= 0; k--) if (arr[k] && typeof arr[k].x === 'number' && gone(arr[k])) arr.splice(k, 1); }
+}
+fs.writeFileSync(path.join(out, 'section.json'), JSON.stringify({ S0, S1, box: [x0, y0, x1, y1], grid: [nx, ny], posts, studs, items, plants, palms, boats, poles, life, cam, car,
+  sun: { elev: process.env.SUNSET === '1' ? 5.0 : 45.0, azim: 326 },   // daylight: above 20 the bake takes the sky photograph's own sun height        // just above the far hills, as in the target frame (3 put it behind them)
+  // the drive line for the engine: right-hand lane, every 5 m, eye 1.2 m up, heading in radians (map axes)
+  route: (() => { const r = []; for (let i = a; i <= b; i += 5) { const p = at(i, 1.2); r.push([+p[0].toFixed(2), +p[1].toFixed(2), +p[2].toFixed(2), +Math.atan2(road.ty[i], road.tx[i]).toFixed(4)]); } return r; })() }));
+const counts = {}; for (const it of items) counts[it.m] = (counts[it.m] || 0) + 1;
+console.log('section', S0, S1, 'terrain', nx, 'x', ny, 'scatter', JSON.stringify(counts));

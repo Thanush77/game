@@ -1,0 +1,27 @@
+{
+  "aaaGameplayQualified" : false,
+  "allSendsToSavedMessages" : true,
+  "applicationState" : 1,
+  "buildID" : "20261110085823",
+  "externalGameHost" : false,
+  "fiveHourHeatQualified" : false,
+  "fps120Qualified" : false,
+  "injectedTelegramReplies" : false,
+  "liveTelegram" : true,
+  "manualControlsConfirmed" : false,
+  "message" : "Connecting your Telegram library…",
+  "phase0Complete" : false,
+  "requests" : {
+
+  },
+  "restorePass" : false,
+  "runID" : "gta-99da73b201a14c86a3202bd62c9219cd",
+  "schema" : "jsnow.prepared-telegram-device\/1",
+  "stage" : "connecting",
+  "status" : "RUNNING",
+  "tenPercentQualified" : false,
+  "titleTransfers" : [
+
+  ],
+  "updatedUTC" : "2026-11-10T09:15:27Z"
+}

@@ -1,0 +1,39 @@
+{
+  "status": "SEALED_LIVE_TELEGRAM_BASE_ARCHIVES_AND_ORIGINAL_TEXTURE_PREPARATION_NOT_GAMEPLAY",
+  "referencesSHA256": {
+    "original-asset-evidence-v2.json": "d4403ef4596f6bce2cb9faa01f46ddd0d0eee76604b0e9138226221c0405168c",
+    "base-archives-live-v1/receipt.json": "8aec14987d782be88b123b272ad5f39950c935c4a715d1440d70aa02d149f2f2",
+    "base-assets-v1/receipt.json": "f825a9577f6d7845c10a7fa15a72f3d24a9e086c12446ed282deb33e1bbea6d6",
+    "base-asset-binding-v1.json": "1bd9a904abf75df7707d69e3019b73363883a1d81292a3f0658acb3dccd37173",
+    "base-original-pixel-analysis-v1.json": "493bb7decf293fb1cbd9d9fa24c872f6af9f964752a7b8ea7e859ff073838194",
+    "base-archive-library-v1/receipt.json": "f5abccb272824979e77b175afbbaaae8ae1dbe17ab80144b1377979594ecc566"
+  },
+  "originalFiles": [
+    {
+      "path": "common.rpf",
+      "bytes": 27703808,
+      "sha256": "211bc36d03c0039c67e63b81d523b55345678cc09d48e24f8545311b10d89453"
+    },
+    {
+      "path": "x64a.rpf",
+      "bytes": 44112896,
+      "sha256": "1738c8481fb46c31439ca112e937953de69bbd135c1a50baea04b1d1a5f3dd31"
+    }
+  ],
+  "recoveredOriginalBytes": 71816704,
+  "indexedArchiveEntries": 2079,
+  "supportedTextureInputs": 402,
+  "selectedTextures": 5,
+  "astcMipProfileCandidates": 52,
+  "existingAccountPreserved": true,
+  "normalHallowLibraryReopened": true,
+  "externalResearchMaterialUsedForBasePreparation": false,
+  "sourceGamePatched": false,
+  "gameFrameProduced": false,
+  "wholeGamePrepared": false,
+  "privatePreparedPackagePublished": false,
+  "phoneGamePlayQualified": false,
+  "fps120Qualified": false,
+  "phone10PercentQualified": false,
+  "fiveHourHeatQualified": false
+}

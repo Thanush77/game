@@ -1,0 +1,10 @@
+{
+  "checkedPixels" : 64000,
+  "device" : "Intel(R) UHD Graphics 617",
+  "fps120Qualified" : false,
+  "gpuOutputSHA256" : "31db88a6ccb7269e46efd0abd4061e90e2e00fca2f994f79e9a6dbc442b208a5",
+  "inputSHA256" : "58bb4cdfcb74739588ccea72752968b192fc7dab5c4ba34947d8aa98dfed3dc8",
+  "maximumChannelDifference" : 0,
+  "passed" : true,
+  "phoneUsed" : false
+}

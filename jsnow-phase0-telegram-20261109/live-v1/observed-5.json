@@ -1,0 +1,37 @@
+{
+  "aaaGameplayQualified" : false,
+  "allSendsToSavedMessages" : true,
+  "buildID" : "20261109090826",
+  "catalogSHA256" : "ad91a30dc92b7dce71bf9003936ebe1bb816ad5380a616e8ec68c85835c68e31",
+  "confirmedUploadBytes" : 195454966,
+  "existingAccountReady" : true,
+  "externalGameHost" : false,
+  "fiveHourHeatQualified" : false,
+  "fps120Qualified" : false,
+  "injectedTelegramReplies" : false,
+  "liveTelegram" : true,
+  "manualControlsConfirmed" : false,
+  "message" : "Loading verified Telegram game files…",
+  "packageSHA256" : "b46c286f4eb46ba8fa82e388e5009993cd168bfb0b2416a5669a92341947af06",
+  "phase0Complete" : false,
+  "requests" : {
+    "createPrivateChat" : 4,
+    "downloadFile" : 7,
+    "getFileDownloadedPrefixSize" : 1,
+    "getMe" : 59,
+    "getMessages" : 8,
+    "searchChatMessages" : 34,
+    "sendMessage" : 6
+  },
+  "restorePass" : false,
+  "runID" : "tg-90b75b4831334f289aaa35c033f67445",
+  "schema" : "jsnow.prepared-telegram-device\/1",
+  "stage" : "loading-game",
+  "status" : "RUNNING",
+  "tenPercentQualified" : false,
+  "titleTransfers" : [
+
+  ],
+  "totalUploadBytes" : 195454966,
+  "updatedUTC" : "2026-11-09T09:13:19Z"
+}

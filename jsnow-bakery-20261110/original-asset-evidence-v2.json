@@ -1,0 +1,64 @@
+{
+  "status": "CURRENT_ORIGINAL_ASSET_ENGINE_AND_UNSIGNED_BASE_INTAKE_BOUND_NOT_GAMEPLAY",
+  "receipts": [
+    {
+      "path": "ng-archive-v3/receipt.json",
+      "sha256": "77586a4833209081c3c93d5a87efc2b9b9cb8bf701e2f4b45393277e91c210de",
+      "status": "ORIGINAL_GTA_NG_RESOURCES_AND_PLACEHOLDER_ASTC_VERIFIED_RESEARCH_ONLY"
+    },
+    {
+      "path": "ng-final-source-binding-v1.json",
+      "sha256": "e148a76f80e8b33caee024d340a1043ed73f69f870b94ab8d9d9345a87e87c11",
+      "status": "ORIGINAL_ASSET_ENGINE_SOURCES_UNCHANGED_TEST_COMMENT_CORRECTED"
+    },
+    {
+      "path": "rpf-archive-v5/receipt.json",
+      "sha256": "a1b6720360aed38e3d7b4ce9bd1c2dede47598ed3b89d7db724502c88fbcacf0",
+      "status": "RPF7_ARCHIVE_INTAKE_AND_SUPPORTED_BINARY_INPUTS_VERIFIED_NOT_GAMEPLAY"
+    },
+    {
+      "path": "rpf-upload-v1/receipt.json",
+      "sha256": "446f178096e864f6180ea015eca64b71a242abe4760bcb761712ba4cf91036e4",
+      "status": "PASS_LOCAL_NATIVE_UPLOAD_ASAN"
+    },
+    {
+      "path": "rpf-guest-inventory-analysis-v1.json",
+      "sha256": "dfcddd2ee3b6dc48de6cb61148eeadd296eecccfac0f394996423ebc39a21104",
+      "status": "ORIGINAL_GTA_READ_ONLY_ARCHIVE_INVENTORY_VERIFIED_NOT_DECRYPTION"
+    },
+    {
+      "path": "ng-reference-v1/receipt.json",
+      "sha256": "a013aad3303ba3cf396c78f1292b36b8dcd2e081e02689dda9e4cf5ca206c9ac",
+      "status": "EDUCATIONAL_READ_ONLY_ENCRYPTED_NG_FORMAT_REFERENCE"
+    },
+    {
+      "path": "resource-reference-v1/receipt.json",
+      "sha256": "179c41aa8a14e25eab60ed961f0b4d11c28b0160c1a6aea4d13d1f003dab7e9e",
+      "status": null
+    },
+    {
+      "path": "base-archive-recovery-v1/receipt.json",
+      "sha256": "60d93a2758439a17e63b09302fa767cb83579a59dc51e8937262bab8dafa0259",
+      "status": "LEGACY_BAKER_INPUT_BYTES_AND_REJECTIONS_VERIFIED_WITH_ARM64_IOS_COMPILATION"
+    },
+    {
+      "path": "base-archive-app-v1/receipt.json",
+      "sha256": "1deb08eac5480bfaba830e9d5013c3945378ba6174e12ca78ecc4c030c9f55fe",
+      "status": "PASS_UNSIGNED_UNIFIED_HALLOW_BUILD_ONLY"
+    }
+  ],
+  "originalResourcesDecoded": 102,
+  "originalTextureBindings": 45,
+  "uniqueTextureImages": 1,
+  "placeholderOnly": true,
+  "sourceBindingNote": "Only test-script NIST citation comment changed after ng-archive-v3; separately verified byte diff.",
+  "researchOnly": true,
+  "commercialDistributionQualified": false,
+  "newAssetModeCompiled": true,
+  "signed": false,
+  "phoneUsed": false,
+  "liveAssetRecovery": false,
+  "wholeGamePrepared": false,
+  "gameplayQualified": false,
+  "fps120Qualified": false
+}

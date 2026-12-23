@@ -1,0 +1,66 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "--timeout",
+      "20",
+      "--json-output",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-player-20261109/phone-v2/launch.json",
+      "device",
+      "process",
+      "launch",
+      "--device",
+      "IPHONE-ID-REMOVED",
+      "--terminate-existing",
+      "local.HaloCubeNode",
+      "--",
+      "--run-id",
+      "native-game-891a18300cc8430e8eab9d53968d7238",
+      "--auto-exercise"
+    ],
+    "commandType" : "devicectl.device.process.launch",
+    "environment" : {
+      "TERM" : "dumb"
+    },
+    "jsonVersion" : 2,
+    "outcome" : "success",
+    "version" : "397.24"
+  },
+  "result" : {
+    "deviceIdentifier" : "BAF81B3E-0311-477E-A0E2-057C31D013BA",
+    "launchOptions" : {
+      "activatedWhenStarted" : true,
+      "arguments" : [
+        "--",
+        "--run-id",
+        "native-game-891a18300cc8430e8eab9d53968d7238",
+        "--auto-exercise"
+      ],
+      "environmentVariables" : {
+        "TERM" : "dumb"
+      },
+      "platformSpecificOptions" : {
+
+      },
+      "startStopped" : false,
+      "terminateExistingInstances" : true,
+      "user" : {
+        "active" : true
+      }
+    },
+    "process" : {
+      "auditToken" : [
+        4294967295,
+        501,
+        501,
+        501,
+        501,
+        30902,
+        0,
+        78967
+      ],
+      "executable" : "file:///private/var/containers/Bundle/Application/47DB8F0E-1F10-4246-A7DE-5DE126D06F8A/NativePlayer.app/NativePlayer",
+      "processIdentifier" : 30902
+    }
+  }
+}

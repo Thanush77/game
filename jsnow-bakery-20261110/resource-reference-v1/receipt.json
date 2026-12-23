@@ -1,0 +1,28 @@
+{
+  "references": [
+    {
+      "path": "Texture.cs",
+      "url": "https://raw.githubusercontent.com/dexyfex/CodeWalker/master/CodeWalker.Core/GameFiles/Resources/Texture.cs",
+      "sha256": "f30292b0d18cfe598fc805c340d271041141ec7340addaeb773d3ae2ae235fd4",
+      "bytes": 51888,
+      "gitBlobSHA": "36c558ee9d2132ed5473e3b3f3801db75de78121"
+    },
+    {
+      "path": "ResourceData.cs",
+      "url": "https://raw.githubusercontent.com/dexyfex/CodeWalker/master/CodeWalker.Core/GameFiles/Resources/ResourceData.cs",
+      "sha256": "766e06370da6672b002e50153e9501314e00634d77a73c1ed159ec1402425500",
+      "bytes": 24584,
+      "gitBlobSHA": "c734cc603bd638ccbcb4a1f4dd91a997c0de3a43"
+    },
+    {
+      "path": "ResourceBaseTypes.cs",
+      "url": "https://raw.githubusercontent.com/dexyfex/CodeWalker/master/CodeWalker.Core/GameFiles/Resources/ResourceBaseTypes.cs",
+      "sha256": "f91f2cb8dd79a81872271eda22bf36cef2276ecee1234068d0613859646b5352",
+      "bytes": 52273,
+      "gitBlobSHA": "4a6171c83373e0151f5d0ca9c6e52b9904a2a8a4"
+    }
+  ],
+  "researchOnly": true,
+  "sourceExecuted": false,
+  "downloadNote": "Python default certificate chain unavailable; retried using system curl with TLS verification enabled."
+}

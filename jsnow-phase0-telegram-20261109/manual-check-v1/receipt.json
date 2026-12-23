@@ -1,0 +1,32 @@
+{
+  "status": "HUMAN_CONTROL_CONFIRMATION_PENDING",
+  "copyReturnCode": 0,
+  "commands": [
+    [
+      "xcrun",
+      "devicectl",
+      "--quiet",
+      "--timeout",
+      "20",
+      "--json-output",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-telegram-20261109/manual-check-v1/copy.json",
+      "device",
+      "copy",
+      "from",
+      "--device",
+      "IPHONE-ID-REMOVED",
+      "--domain-type",
+      "appDataContainer",
+      "--domain-identifier",
+      "local.PCGameRuntime",
+      "--source",
+      "Documents/JSNOWPhase0/tg-d5e4ce3a798b47ff935959a5dade8dd6/session.json",
+      "--destination",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-telegram-20261109/manual-check-v1/session.json"
+    ]
+  ],
+  "manualControlsConfirmed": false,
+  "manualInputEnabledObserved": false,
+  "playingObserved": false,
+  "sessionSHA256": "cef8a8ae8eaa6d8b1443961e8b31386eb24a2ff08aad3019322e8701ce12a4c4"
+}

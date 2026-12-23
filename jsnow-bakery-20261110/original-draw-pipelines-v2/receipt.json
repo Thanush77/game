@@ -1,0 +1,107 @@
+{
+  "status": "ORIGINAL_GTA_DRAW_STAGE_INTERFACES_ACCEPTED_BY_MAC_METAL_DRIVER_NOT_RENDERED",
+  "startedUTC": "2026-11-10T14:14:08.264342+00:00",
+  "sourceSHA256": {
+    "Scripts/check_jsnow_original_draw_pipelines.py": "082b6476ed2f2af86b2b0b3d71f8990b9b2d802e81d16a1c5328ac57ef09f32f",
+    "jsnow/Bakery/ShaderResourcePipelineProof.mm": "2dbe39c2faee0c6a8557a4d2d41ae266cd054ea79d6239979855d331968a67c8"
+  },
+  "librariesReceiptSHA256": "d991c9b4f200ba33d939571f77472f520f229184c1184acb159725fc1f306159",
+  "inputsReceiptSHA256": "141dddf3747271eb44c5722f6040f002067df14d765cf1c6624a1d2d8804235b",
+  "layoutsReceiptSHA256": "c97f23f54ca4536c9d0c738276b88a82bba335b92cd6ea9d533494ba6dc41a4f",
+  "commands": [
+    [
+      "xcrun",
+      "clang++",
+      "-std=c++20",
+      "-target",
+      "x86_64-apple-macos14.0",
+      "-O2",
+      "-fobjc-arc",
+      "-fblocks",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "/Users/syedkhaja/game/jsnow/Bakery/ShaderResourcePipelineProof.mm",
+      "-framework",
+      "AppKit",
+      "-framework",
+      "Metal",
+      "-framework",
+      "Foundation",
+      "-o",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-pipelines-v2/OriginalDrawPipelineProof.app/OriginalDrawPipelineProof"
+    ],
+    [
+      "codesign",
+      "--force",
+      "--sign",
+      "-",
+      "--timestamp=none",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-pipelines-v2/OriginalDrawPipelineProof.app"
+    ],
+    [
+      "open",
+      "-n",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-pipelines-v2/OriginalDrawPipelineProof.app",
+      "--args",
+      "--libraries",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-resource-candidates-v1",
+      "--inputs",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-inputs-v1/receipt.json",
+      "--layouts",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-layout-v2/receipt.json",
+      "--output",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-pipelines-v2/driver.json"
+    ]
+  ],
+  "gameDrawIssued": false,
+  "gameFrameProduced": false,
+  "originalRenderStatesQualified": false,
+  "phoneUsed": false,
+  "gameplayQualified": false,
+  "driverResult": {
+    "device": "Intel(R) UHD Graphics 617",
+    "gameDrawIssued": false,
+    "gameFrameProduced": false,
+    "gameplayQualified": false,
+    "originalRenderStatesQualified": false,
+    "passed": true,
+    "phoneUsed": false,
+    "pipelines": [
+      {
+        "effect": "shaders/win32_40_final/default.fxc",
+        "fragmentBindingCount": 2,
+        "passed": true,
+        "pixelSHA256": "aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73",
+        "technique": "draw",
+        "vertexBindingCount": 2,
+        "vertexSHA256": "6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18",
+        "vertexStride": 80
+      },
+      {
+        "effect": "shaders/win32_40_final/normal.fxc",
+        "fragmentBindingCount": 2,
+        "passed": true,
+        "pixelSHA256": "b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3",
+        "technique": "draw",
+        "vertexBindingCount": 2,
+        "vertexSHA256": "4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92",
+        "vertexStride": 80
+      }
+    ],
+    "variant": "SM4 original stages, RGBA32Float, no blending, no multisampling"
+  },
+  "finishedUTC": "2026-11-10T14:14:13.805371+00:00",
+  "artifactSHA256": {
+    "build.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "launch.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "sign.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "driver.json": "ff8e35c0b7569169db31a814361c10070284e39cce9188e15f5124b50841b428",
+    "sign.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "launch.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "OriginalDrawPipelineProof.app/OriginalDrawPipelineProof": "14472cc40172dab5c9c5961156ce433c53344869557285853872e71749e0d417",
+    "OriginalDrawPipelineProof.app/Info.plist": "f34be86300da40bdf4cbb2fb9675f28c22fbdb59d5402402d18ee67d2867e58c",
+    "OriginalDrawPipelineProof.app/_CodeSignature/CodeResources": "9e987b007b1de9c39f8920ae2ba8e9ce6c40bdf4255a3f1e3b7dcd610fc4e6c1"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "hardware_model" : "iPhone18,2",
+  "max_fps" : 120,
+  "os" : "Version 27.0.1 (Build 24A446)",
+  "power" : {
+    "AppleSmartBattery_readable" : true,
+    "AppleSmartBattery.ExternalConnected" : true,
+    "battery_level" : 0.89999997615814209,
+    "battery_state" : "charging",
+    "IOPMPowerSource_readable" : true,
+    "IOPMPowerSource.ExternalConnected" : true,
+    "IOPS.Current Capacity" : 90,
+    "IOPS.Is Charging" : true,
+    "IOPS.Max Capacity" : 100,
+    "t" : 90093.884902958351,
+    "thermal" : 1
+  },
+  "screen_native_px" : [
+    1320,
+    2868
+  ],
+  "screen_scale" : 3,
+  "VTIsHardwareDecodeSupported_AV1" : true,
+  "VTIsHardwareDecodeSupported_HEVC" : true
+}

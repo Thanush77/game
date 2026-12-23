@@ -1,0 +1,47 @@
+{
+ "all_match": true,
+ "files": [
+  {
+   "face": "px",
+   "file": "face_px.mp4",
+   "bytes": 26350,
+   "sha256": "8e2576f950058a799418e44a8e3e6bc5fc673981ad66029c242b7b14bef58f4d",
+   "match": true
+  },
+  {
+   "face": "nx",
+   "file": "face_nx.mp4",
+   "bytes": 25955,
+   "sha256": "a04d2b83db704a50209f09a96fb89bea21b2c1af46cca2bb6380f7ab912fe550",
+   "match": true
+  },
+  {
+   "face": "pz",
+   "file": "face_pz.mp4",
+   "bytes": 27573,
+   "sha256": "1e4f6b41c5afe2df4280947eae4df5c20e46945c3424f76693af744a51619dac",
+   "match": true
+  },
+  {
+   "face": "nz",
+   "file": "face_nz.mp4",
+   "bytes": 28064,
+   "sha256": "6e4ad4b793252220ab5c48f3364a98a9a9a0d277dbfa59feedd8be51b81d164e",
+   "match": true
+  },
+  {
+   "face": "py",
+   "file": "face_py.mp4",
+   "bytes": 7539,
+   "sha256": "4d552bf75c9898b8c4f1de6fd1578a3d8f410f608935b1c92d9f0734a2be24ab",
+   "match": true
+  },
+  {
+   "face": "ny",
+   "file": "face_ny.mp4",
+   "bytes": 9682,
+   "sha256": "8c8302de7d800197213579bbe99d64caf3b0bacbca9f01fa37032fc7c298fdf9",
+   "match": true
+  }
+ ]
+}

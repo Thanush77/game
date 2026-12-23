@@ -1,0 +1,909 @@
+{
+  "status": "ACTUAL_TELEGRAM_GTA_FXC_RESEARCH_INTAKE_NOT_TRANSLATION",
+  "intakeReceiptSHA256": "8aec14987d782be88b123b272ad5f39950c935c4a715d1440d70aa02d149f2f2",
+  "commonArchiveSHA256": "211bc36d03c0039c67e63b81d523b55345678cc09d48e24f8545311b10d89453",
+  "externalEncryptedResearchReferenceUsed": true,
+  "plaintextMaterialWritten": false,
+  "decryptedShaderFilesWritten": false,
+  "appBundled": false,
+  "commercialDistributionQualified": false,
+  "gameFrameProduced": false,
+  "shaderProgramsTranslated": false,
+  "rows": [
+    {
+      "path": "shaders/win32_40_final/clearcs.fxc",
+      "decodedBytes": 108,
+      "decodedSHA256": "8dcac5371ad37e6dace3f3dc9d3b426baa23ae2eac9e1f292a004e92b3232a4a",
+      "prefixHex": "72677865010000000001054e554c4c0000000000000001054e554c4c00000000",
+      "dxbcCandidates": []
+    },
+    {
+      "path": "shaders/win32_40_final/water.fxc",
+      "decodedBytes": 105502,
+      "decodedSHA256": "f52b11068115f4961efb3344744bf55b2fd51dadc4bd6098fc85a01d6450a28b",
+      "prefixHex": "7267786551000000000a054e554c4c000000000000000d56535f576174657246",
+      "dxbcCandidates": [
+        {
+          "offset": 400,
+          "declaredBytes": 2384,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 3179,
+          "declaredBytes": 4156,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 7642,
+          "declaredBytes": 2364,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 10382,
+          "declaredBytes": 2384,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 12856,
+          "declaredBytes": 1208,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 14464,
+          "declaredBytes": 2804,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 17429,
+          "declaredBytes": 1500,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 19309,
+          "declaredBytes": 2352,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 21755,
+          "declaredBytes": 980,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 23361,
+          "declaredBytes": 5664,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 29642,
+          "declaredBytes": 5660,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 36721,
+          "declaredBytes": 7720,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 45868,
+          "declaredBytes": 7932,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 55388,
+          "declaredBytes": 11592,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 67872,
+          "declaredBytes": 5952,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 74666,
+          "declaredBytes": 4948,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 79637,
+          "declaredBytes": 600,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 80418,
+          "declaredBytes": 1560,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 82513,
+          "declaredBytes": 3628,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 86959,
+          "declaredBytes": 4380,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 92741,
+          "declaredBytes": 7768,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 100603,
+          "declaredBytes": 888,
+          "chunks": 5,
+          "rangeInParent": true
+        }
+      ]
+    },
+    {
+      "path": "shaders/win32_40_final/default.fxc",
+      "decodedBytes": 469122,
+      "decodedSHA256": "cab06283d0d5b380442860cdb82824311f299be2813204b46ae61bb5b9aefb44",
+      "prefixHex": "7267786559000000001c054e554c4c000000000000000d56535f5472616e7366",
+      "dxbcCandidates": [
+        {
+          "offset": 1145,
+          "declaredBytes": 4740,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 7040,
+          "declaredBytes": 5608,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 13777,
+          "declaredBytes": 4796,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 19820,
+          "declaredBytes": 6352,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 27420,
+          "declaredBytes": 6352,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 35020,
+          "declaredBytes": 6352,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 41513,
+          "declaredBytes": 1344,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 43028,
+          "declaredBytes": 2320,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 46443,
+          "declaredBytes": 4384,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 50866,
+          "declaredBytes": 920,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 52911,
+          "declaredBytes": 5252,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 58232,
+          "declaredBytes": 1940,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 60354,
+          "declaredBytes": 2012,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 62578,
+          "declaredBytes": 3064,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 66740,
+          "declaredBytes": 4260,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 71556,
+          "declaredBytes": 1968,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 74110,
+          "declaredBytes": 2964,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 77173,
+          "declaredBytes": 956,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 78167,
+          "declaredBytes": 660,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 78977,
+          "declaredBytes": 2368,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 81393,
+          "declaredBytes": 784,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 82309,
+          "declaredBytes": 1952,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 84332,
+          "declaredBytes": 1712,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 86227,
+          "declaredBytes": 3368,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 89676,
+          "declaredBytes": 1836,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 91662,
+          "declaredBytes": 1412,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 93254,
+          "declaredBytes": 2408,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 97104,
+          "declaredBytes": 20796,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 119332,
+          "declaredBytes": 13300,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 134067,
+          "declaredBytes": 13144,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 148648,
+          "declaredBytes": 13068,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 163144,
+          "declaredBytes": 13068,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 177644,
+          "declaredBytes": 17140,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 196219,
+          "declaredBytes": 16984,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 214641,
+          "declaredBytes": 16908,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 232977,
+          "declaredBytes": 16908,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 251318,
+          "declaredBytes": 21028,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 273782,
+          "declaredBytes": 20872,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 296092,
+          "declaredBytes": 20796,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 317386,
+          "declaredBytes": 1752,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 320437,
+          "declaredBytes": 4648,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 326395,
+          "declaredBytes": 5004,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 332710,
+          "declaredBytes": 5004,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 338522,
+          "declaredBytes": 2824,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 342660,
+          "declaredBytes": 5092,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 349190,
+          "declaredBytes": 11164,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 361801,
+          "declaredBytes": 11204,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 374071,
+          "declaredBytes": 5908,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 380554,
+          "declaredBytes": 2140,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 384120,
+          "declaredBytes": 13116,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 397943,
+          "declaredBytes": 2300,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 400332,
+          "declaredBytes": 988,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 401875,
+          "declaredBytes": 2264,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 405266,
+          "declaredBytes": 7408,
+          "chunks": 6,
+          "rangeInParent": true
+        },
+        {
+          "offset": 412772,
+          "declaredBytes": 2600,
+          "chunks": 6,
+          "rangeInParent": true
+        },
+        {
+          "offset": 415521,
+          "declaredBytes": 4092,
+          "chunks": 6,
+          "rangeInParent": true
+        },
+        {
+          "offset": 419664,
+          "declaredBytes": 1428,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 421132,
+          "declaredBytes": 1428,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 422600,
+          "declaredBytes": 1428,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 424063,
+          "declaredBytes": 936,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 425574,
+          "declaredBytes": 11536,
+          "chunks": 6,
+          "rangeInParent": true
+        },
+        {
+          "offset": 437664,
+          "declaredBytes": 10356,
+          "chunks": 6,
+          "rangeInParent": true
+        },
+        {
+          "offset": 448584,
+          "declaredBytes": 10436,
+          "chunks": 6,
+          "rangeInParent": true
+        }
+      ]
+    },
+    {
+      "path": "shaders/win32_40_final/normal.fxc",
+      "decodedBytes": 520672,
+      "decodedSHA256": "c3d4f0ed1c4a7bb144f129539a610637d93f06e3b2683cbe01b61baaa1779b2f",
+      "prefixHex": "7267786559400000001a054e554c4c000000000000000d56535f5472616e7366",
+      "dxbcCandidates": [
+        {
+          "offset": 1145,
+          "declaredBytes": 5128,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 7428,
+          "declaredBytes": 6112,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 14669,
+          "declaredBytes": 5184,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 21100,
+          "declaredBytes": 6740,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 29088,
+          "declaredBytes": 6740,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 37076,
+          "declaredBytes": 6740,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 43957,
+          "declaredBytes": 1344,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 45472,
+          "declaredBytes": 2320,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 48887,
+          "declaredBytes": 4716,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 53642,
+          "declaredBytes": 920,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 55687,
+          "declaredBytes": 5700,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 61456,
+          "declaredBytes": 2056,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 63694,
+          "declaredBytes": 2012,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 65918,
+          "declaredBytes": 3096,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 70112,
+          "declaredBytes": 4260,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 74471,
+          "declaredBytes": 956,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 75465,
+          "declaredBytes": 660,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 76275,
+          "declaredBytes": 2368,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 78691,
+          "declaredBytes": 784,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 79607,
+          "declaredBytes": 1952,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 81630,
+          "declaredBytes": 1712,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 83525,
+          "declaredBytes": 3368,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 86974,
+          "declaredBytes": 1836,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 88960,
+          "declaredBytes": 1412,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 90552,
+          "declaredBytes": 2408,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 94579,
+          "declaredBytes": 28204,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 124392,
+          "declaredBytes": 16312,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 142316,
+          "declaredBytes": 16156,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 160086,
+          "declaredBytes": 16080,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 177771,
+          "declaredBytes": 16080,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 195460,
+          "declaredBytes": 22452,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 219524,
+          "declaredBytes": 22296,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 243435,
+          "declaredBytes": 22220,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 267260,
+          "declaredBytes": 22220,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 291090,
+          "declaredBytes": 28436,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 321139,
+          "declaredBytes": 28280,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 351034,
+          "declaredBytes": 28204,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 379736,
+          "declaredBytes": 1752,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 382849,
+          "declaredBytes": 5644,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 389865,
+          "declaredBytes": 6000,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 397238,
+          "declaredBytes": 6000,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 404095,
+          "declaredBytes": 2992,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 408463,
+          "declaredBytes": 6088,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 415989,
+          "declaredBytes": 11164,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 428600,
+          "declaredBytes": 11204,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 440870,
+          "declaredBytes": 5908,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 447485,
+          "declaredBytes": 2300,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 449874,
+          "declaredBytes": 988,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 451417,
+          "declaredBytes": 2264,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 454808,
+          "declaredBytes": 7844,
+          "chunks": 6,
+          "rangeInParent": true
+        },
+        {
+          "offset": 462750,
+          "declaredBytes": 2600,
+          "chunks": 6,
+          "rangeInParent": true
+        },
+        {
+          "offset": 465499,
+          "declaredBytes": 4092,
+          "chunks": 6,
+          "rangeInParent": true
+        },
+        {
+          "offset": 469642,
+          "declaredBytes": 1752,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 471434,
+          "declaredBytes": 1752,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 473226,
+          "declaredBytes": 1752,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 475013,
+          "declaredBytes": 936,
+          "chunks": 5,
+          "rangeInParent": true
+        },
+        {
+          "offset": 476524,
+          "declaredBytes": 11536,
+          "chunks": 6,
+          "rangeInParent": true
+        },
+        {
+          "offset": 488614,
+          "declaredBytes": 10356,
+          "chunks": 6,
+          "rangeInParent": true
+        },
+        {
+          "offset": 499534,
+          "declaredBytes": 10436,
+          "chunks": 6,
+          "rangeInParent": true
+        }
+      ]
+    }
+  ]
+}

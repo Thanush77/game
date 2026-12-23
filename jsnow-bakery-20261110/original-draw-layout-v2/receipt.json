@@ -1,0 +1,5503 @@
+{
+  "status": "ACTUAL_GTA_DRAW_RDEF_LAYOUTS_AND_USED_EFFECT_CONSTANT_OFFSETS_VERIFIED_NOT_RENDERED",
+  "startedUTC": "2026-11-10T14:03:48.934045+00:00",
+  "sourceSHA256": {
+    "Scripts/check_jsnow_draw_layout.py": "9b952ab4f93ad21e54794b0ad5820a641f172365c239e54b895c913d54760c5d",
+    "jsnow/Bakery/dxbc_layout.py": "f6c70becdd9137d9b597d0b837a680be50aad4e1297318cccbfc31c39bee9ce7",
+    "jsnow/Bakery/rage_fxc.py": "7ebe1afe4044fdb2b510dd339e34f87833226168567166c4ba3fd72f1729684a",
+    "ThirdParty/downloads/madeira/wine/dlls/d3dcompiler_43/reflection.c": "d053cffdab117b8877c89702604ef54dc10c7a3bbb7891737b5bb89f45dd31b2",
+    "ThirdParty/downloads/madeira/wine/libs/vkd3d/libs/vkd3d-shader/hlsl_codegen.c": "2a64f4b7894ec063120c560e09f555d6c60b904a3fc9a72ee15e391e32b2d815"
+  },
+  "inputsReceiptSHA256": "141dddf3747271eb44c5722f6040f002067df14d765cf1c6624a1d2d8804235b",
+  "controls": [
+    "independent buffer register, variable offset, exact default bits and signatures",
+    "variableOutsideBuffer",
+    "unknownType",
+    "wrongStage",
+    "missingName",
+    "unboundedRegisterCount",
+    "missingBufferResource",
+    "invalidDefaultRange",
+    "signatureRegister",
+    "6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18: changed constant slot rejects",
+    "6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18: changed used variable offset rejects",
+    "aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73: changed constant slot rejects",
+    "aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73: changed used variable offset rejects",
+    "4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92: changed constant slot rejects",
+    "4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92: changed used variable offset rejects",
+    "b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3: changed constant slot rejects",
+    "b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3: changed used variable offset rejects"
+  ],
+  "programs": [
+    {
+      "programSHA256": "6e7e41572b00594ecab09634c43f4f9e47240fcde12a48e3e0e7aac8144ede18",
+      "name": "VS_Transform",
+      "layout": {
+        "stage": "vertex",
+        "model": [
+          4,
+          0
+        ],
+        "creator": "Microsoft (R) HLSL Shader Compiler 9.29.952.3111",
+        "compileFlags": 4360,
+        "resources": [
+          {
+            "name": "rage_clipplanes",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 0,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "rage_matrices",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 1,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "misc_globals",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 2,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "lighting_globals",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 3,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "common_locals",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 13,
+            "count": 1,
+            "flags": 1
+          }
+        ],
+        "buffers": [
+          {
+            "name": "rage_matrices",
+            "slot": 1,
+            "bytes": 256,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "gWorld",
+                "startOffset": 0,
+                "bytes": 64,
+                "flags": 2,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gWorldView",
+                "startOffset": 64,
+                "bytes": 64,
+                "flags": 0,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gWorldViewProj",
+                "startOffset": 128,
+                "bytes": 64,
+                "flags": 2,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gViewInverse",
+                "startOffset": 192,
+                "bytes": 64,
+                "flags": 2,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "rage_clipplanes",
+            "slot": 0,
+            "bytes": 16,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "ClipPlanes",
+                "startOffset": 0,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 1
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "misc_globals",
+            "slot": 2,
+            "bytes": 336,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "globalFade",
+                "startOffset": 0,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalHeightScale",
+                "startOffset": 16,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "g_Rage_Tessellation_CameraPosition",
+                "startOffset": 32,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "g_Rage_Tessellation_CameraZAxis",
+                "startOffset": 48,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "g_Rage_Tessellation_ScreenSpaceErrorParams",
+                "startOffset": 64,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "g_Rage_Tessellation_LinearScale",
+                "startOffset": 80,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "g_Rage_Tessellation_Frustum",
+                "startOffset": 96,
+                "bytes": 64,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 4
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "g_Rage_Tessellation_Epsilons",
+                "startOffset": 160,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalScalars",
+                "startOffset": 176,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalScalars2",
+                "startOffset": 192,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalScalars3",
+                "startOffset": 208,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalScreenSize",
+                "startOffset": 224,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gTargetAAParams",
+                "startOffset": 240,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 19,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "colorize",
+                "startOffset": 256,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gGlobalParticleShadowBias",
+                "startOffset": 272,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gGlobalParticleDofAlphaScale",
+                "startOffset": 288,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gGlobalFogIntensity",
+                "startOffset": 292,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gPlayerLFootPos",
+                "startOffset": 304,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gPlayerRFootPos",
+                "startOffset": 320,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "lighting_globals",
+            "slot": 3,
+            "bytes": 960,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "gDirectionalLight",
+                "startOffset": 0,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gDirectionalColour",
+                "startOffset": 16,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gNumForwardLights",
+                "startOffset": 32,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 2,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightPositionAndInvDistSqr",
+                "startOffset": 48,
+                "bytes": 128,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightDirectionAndFalloffExponent",
+                "startOffset": 176,
+                "bytes": 128,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightColourAndCapsuleExtent",
+                "startOffset": 304,
+                "bytes": 128,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightConeScale",
+                "startOffset": 432,
+                "bytes": 116,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightConeOffset",
+                "startOffset": 560,
+                "bytes": 116,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightNaturalAmbient0",
+                "startOffset": 688,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightNaturalAmbient1",
+                "startOffset": 704,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightArtificialIntAmbient0",
+                "startOffset": 720,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightArtificialIntAmbient1",
+                "startOffset": 736,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightArtificialExtAmbient0",
+                "startOffset": 752,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightArtificialExtAmbient1",
+                "startOffset": 768,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gDirectionalAmbientColour",
+                "startOffset": 784,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogParams",
+                "startOffset": 800,
+                "bytes": 80,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 5
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogColor",
+                "startOffset": 880,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogColorE",
+                "startOffset": 896,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogColorN",
+                "startOffset": 912,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogColorMoon",
+                "startOffset": 928,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gReflectionTweaks",
+                "startOffset": 944,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "common_locals",
+            "slot": 13,
+            "bytes": 32,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "globalAnimUV0",
+                "startOffset": 0,
+                "bytes": 12,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 3,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalAnimUV1",
+                "startOffset": 16,
+                "bytes": 12,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 3,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "semantic": "POSITION",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 0,
+            "mask": 7,
+            "readWriteMask": 7
+          },
+          {
+            "semantic": "COLOR",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 1,
+            "mask": 15,
+            "readWriteMask": 15
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 2,
+            "mask": 3,
+            "readWriteMask": 3
+          },
+          {
+            "semantic": "NORMAL",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 3,
+            "mask": 7,
+            "readWriteMask": 7
+          },
+          {
+            "semantic": "TANGENT",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 4,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "SV_InstanceID",
+            "index": 0,
+            "systemValue": 8,
+            "componentType": 1,
+            "register": 5,
+            "mask": 1,
+            "readWriteMask": 0
+          }
+        ],
+        "outputs": [
+          {
+            "semantic": "COLOR",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 0,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 1,
+            "mask": 3,
+            "readWriteMask": 12
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 1,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 2,
+            "mask": 7,
+            "readWriteMask": 8
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 6,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 3,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "SV_Position",
+            "index": 0,
+            "systemValue": 1,
+            "componentType": 3,
+            "register": 4,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "SV_ClipDistance",
+            "index": 0,
+            "systemValue": 2,
+            "componentType": 3,
+            "register": 5,
+            "mask": 15,
+            "readWriteMask": 0
+          }
+        ],
+        "shaderSemanticsQualified": false,
+        "gameResourceValuesKnown": false
+      },
+      "usedConstantAssociations": [
+        {
+          "buffer": "rage_matrices",
+          "slot": 1,
+          "name": "gWorld",
+          "offset": 0,
+          "bytes": 64,
+          "type": {
+            "classCode": 2,
+            "scalarCode": 3,
+            "rows": 4,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 0,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "rage_matrices",
+          "slot": 1,
+          "name": "gWorldViewProj",
+          "offset": 128,
+          "bytes": 64,
+          "type": {
+            "classCode": 2,
+            "scalarCode": 3,
+            "rows": 4,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 128,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "rage_matrices",
+          "slot": 1,
+          "name": "gViewInverse",
+          "offset": 192,
+          "bytes": 64,
+          "type": {
+            "classCode": 2,
+            "scalarCode": 3,
+            "rows": 4,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 192,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "rage_clipplanes",
+          "slot": 0,
+          "name": "ClipPlanes",
+          "offset": 0,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 1
+          },
+          "checkedPackedEffectOffset": 0,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "misc_globals",
+          "slot": 2,
+          "name": "globalScalars2",
+          "offset": 192,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 192,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gDirectionalAmbientColour",
+          "offset": 784,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 784,
+          "effectOffsetHighByte": 3
+        },
+        {
+          "buffer": "common_locals",
+          "slot": 13,
+          "name": "globalAnimUV0",
+          "offset": 0,
+          "bytes": 12,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 3,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 0,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "common_locals",
+          "slot": 13,
+          "name": "globalAnimUV1",
+          "offset": 16,
+          "bytes": 12,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 3,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 16,
+          "effectOffsetHighByte": 0
+        }
+      ],
+      "textureValuesBound": false,
+      "samplerStatesBound": false
+    },
+    {
+      "programSHA256": "aa88101e93f144bf648f9dbe6af22551518d8f667953bb2909ec1975f7979b73",
+      "name": "PS_Textured_Eight",
+      "layout": {
+        "stage": "pixel",
+        "model": [
+          4,
+          0
+        ],
+        "creator": "Microsoft (R) HLSL Shader Compiler 9.29.952.3111",
+        "compileFlags": 4360,
+        "resources": [
+          {
+            "name": "DiffuseSampler",
+            "type": 3,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 0,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "FogRaySampler",
+            "type": 3,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 11,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "gCSMShadowTextureSamp",
+            "type": 3,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 15,
+            "count": 1,
+            "flags": 3
+          },
+          {
+            "name": "DiffuseSampler",
+            "type": 2,
+            "returnType": 5,
+            "dimension": 4,
+            "samples": 4294967295,
+            "slot": 0,
+            "count": 1,
+            "flags": 13
+          },
+          {
+            "name": "FogRaySampler",
+            "type": 2,
+            "returnType": 5,
+            "dimension": 4,
+            "samples": 4294967295,
+            "slot": 11,
+            "count": 1,
+            "flags": 13
+          },
+          {
+            "name": "gCSMShadowTexture",
+            "type": 2,
+            "returnType": 5,
+            "dimension": 4,
+            "samples": 4294967295,
+            "slot": 15,
+            "count": 1,
+            "flags": 13
+          },
+          {
+            "name": "rage_matrices",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 1,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "misc_globals",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 2,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "lighting_globals",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 3,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "more_stuff",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 5,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "csmshader",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 6,
+            "count": 1,
+            "flags": 1
+          }
+        ],
+        "buffers": [
+          {
+            "name": "rage_matrices",
+            "slot": 1,
+            "bytes": 256,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "gWorld",
+                "startOffset": 0,
+                "bytes": 64,
+                "flags": 0,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gWorldView",
+                "startOffset": 64,
+                "bytes": 64,
+                "flags": 0,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gWorldViewProj",
+                "startOffset": 128,
+                "bytes": 64,
+                "flags": 0,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gViewInverse",
+                "startOffset": 192,
+                "bytes": 64,
+                "flags": 2,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "misc_globals",
+            "slot": 2,
+            "bytes": 336,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "globalFade",
+                "startOffset": 0,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalHeightScale",
+                "startOffset": 16,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "g_Rage_Tessellation_CameraPosition",
+                "startOffset": 32,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "g_Rage_Tessellation_CameraZAxis",
+                "startOffset": 48,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "g_Rage_Tessellation_ScreenSpaceErrorParams",
+                "startOffset": 64,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "g_Rage_Tessellation_LinearScale",
+                "startOffset": 80,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "g_Rage_Tessellation_Frustum",
+                "startOffset": 96,
+                "bytes": 64,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 4
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "g_Rage_Tessellation_Epsilons",
+                "startOffset": 160,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalScalars",
+                "startOffset": 176,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalScalars2",
+                "startOffset": 192,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalScalars3",
+                "startOffset": 208,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalScreenSize",
+                "startOffset": 224,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gTargetAAParams",
+                "startOffset": 240,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 19,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "colorize",
+                "startOffset": 256,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gGlobalParticleShadowBias",
+                "startOffset": 272,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gGlobalParticleDofAlphaScale",
+                "startOffset": 288,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gGlobalFogIntensity",
+                "startOffset": 292,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gPlayerLFootPos",
+                "startOffset": 304,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gPlayerRFootPos",
+                "startOffset": 320,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "lighting_globals",
+            "slot": 3,
+            "bytes": 960,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "gDirectionalLight",
+                "startOffset": 0,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gDirectionalColour",
+                "startOffset": 16,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gNumForwardLights",
+                "startOffset": 32,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 2,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightPositionAndInvDistSqr",
+                "startOffset": 48,
+                "bytes": 128,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightDirectionAndFalloffExponent",
+                "startOffset": 176,
+                "bytes": 128,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightColourAndCapsuleExtent",
+                "startOffset": 304,
+                "bytes": 128,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightConeScale",
+                "startOffset": 432,
+                "bytes": 116,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightConeOffset",
+                "startOffset": 560,
+                "bytes": 116,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightNaturalAmbient0",
+                "startOffset": 688,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightNaturalAmbient1",
+                "startOffset": 704,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightArtificialIntAmbient0",
+                "startOffset": 720,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightArtificialIntAmbient1",
+                "startOffset": 736,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightArtificialExtAmbient0",
+                "startOffset": 752,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightArtificialExtAmbient1",
+                "startOffset": 768,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gDirectionalAmbientColour",
+                "startOffset": 784,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogParams",
+                "startOffset": 800,
+                "bytes": 80,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 5
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogColor",
+                "startOffset": 880,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogColorE",
+                "startOffset": 896,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogColorN",
+                "startOffset": 912,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogColorMoon",
+                "startOffset": 928,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gReflectionTweaks",
+                "startOffset": 944,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "more_stuff",
+            "slot": 5,
+            "bytes": 128,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "gEntitySelectColor",
+                "startOffset": 0,
+                "bytes": 32,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 2
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gAmbientOcclusionEffect",
+                "startOffset": 32,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gDynamicBakesAndWetness",
+                "startOffset": 48,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gAlphaRefVec0",
+                "startOffset": 64,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gAlphaRefVec1",
+                "startOffset": 80,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gAlphaTestRef",
+                "startOffset": 96,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gTreesUseDiscard",
+                "startOffset": 100,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 1,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gReflectionMipCount",
+                "startOffset": 104,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gUseTransparencyAA",
+                "startOffset": 108,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 1,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gUseFogRay",
+                "startOffset": 112,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 1,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "csmshader",
+            "slot": 6,
+            "bytes": 768,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "gCSMShaderVars_shared",
+                "startOffset": 0,
+                "bytes": 192,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 12
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gCSMDepthBias",
+                "startOffset": 192,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gCSMDepthSlopeBias",
+                "startOffset": 208,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gCSMResolution",
+                "startOffset": 224,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLocalLightShadowData",
+                "startOffset": 240,
+                "bytes": 512,
+                "flags": 0,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gShadowTexParam",
+                "startOffset": 752,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "semantic": "COLOR",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 0,
+            "mask": 15,
+            "readWriteMask": 11
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 1,
+            "mask": 3,
+            "readWriteMask": 3
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 1,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 2,
+            "mask": 7,
+            "readWriteMask": 7
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 6,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 3,
+            "mask": 15,
+            "readWriteMask": 7
+          },
+          {
+            "semantic": "SV_Position",
+            "index": 0,
+            "systemValue": 1,
+            "componentType": 3,
+            "register": 4,
+            "mask": 15,
+            "readWriteMask": 3
+          },
+          {
+            "semantic": "SV_ClipDistance",
+            "index": 0,
+            "systemValue": 2,
+            "componentType": 3,
+            "register": 5,
+            "mask": 15,
+            "readWriteMask": 0
+          }
+        ],
+        "outputs": [
+          {
+            "semantic": "SV_Target",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 0,
+            "mask": 15,
+            "readWriteMask": 0
+          }
+        ],
+        "shaderSemanticsQualified": false,
+        "gameResourceValuesKnown": false
+      },
+      "usedConstantAssociations": [
+        {
+          "buffer": "rage_matrices",
+          "slot": 1,
+          "name": "gViewInverse",
+          "offset": 192,
+          "bytes": 64,
+          "type": {
+            "classCode": 2,
+            "scalarCode": 3,
+            "rows": 4,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 192,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "misc_globals",
+          "slot": 2,
+          "name": "globalScalars",
+          "offset": 176,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 176,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "misc_globals",
+          "slot": 2,
+          "name": "globalScalars2",
+          "offset": 192,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 192,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "misc_globals",
+          "slot": 2,
+          "name": "globalScalars3",
+          "offset": 208,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 208,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "misc_globals",
+          "slot": 2,
+          "name": "globalScreenSize",
+          "offset": 224,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 224,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "misc_globals",
+          "slot": 2,
+          "name": "gGlobalFogIntensity",
+          "offset": 292,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 292,
+          "effectOffsetHighByte": 1
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gDirectionalLight",
+          "offset": 0,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 0,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gDirectionalColour",
+          "offset": 16,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 16,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gNumForwardLights",
+          "offset": 32,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 2,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 32,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gLightPositionAndInvDistSqr",
+          "offset": 48,
+          "bytes": 128,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 8
+          },
+          "checkedPackedEffectOffset": 48,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gLightDirectionAndFalloffExponent",
+          "offset": 176,
+          "bytes": 128,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 8
+          },
+          "checkedPackedEffectOffset": 176,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gLightColourAndCapsuleExtent",
+          "offset": 304,
+          "bytes": 128,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 8
+          },
+          "checkedPackedEffectOffset": 304,
+          "effectOffsetHighByte": 1
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gLightConeScale",
+          "offset": 432,
+          "bytes": 116,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 1,
+            "elements": 8
+          },
+          "checkedPackedEffectOffset": 432,
+          "effectOffsetHighByte": 1
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gLightConeOffset",
+          "offset": 560,
+          "bytes": 116,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 1,
+            "elements": 8
+          },
+          "checkedPackedEffectOffset": 560,
+          "effectOffsetHighByte": 2
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gLightNaturalAmbient0",
+          "offset": 688,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 688,
+          "effectOffsetHighByte": 2
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gLightNaturalAmbient1",
+          "offset": 704,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 704,
+          "effectOffsetHighByte": 2
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gLightArtificialIntAmbient0",
+          "offset": 720,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 720,
+          "effectOffsetHighByte": 2
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gLightArtificialIntAmbient1",
+          "offset": 736,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 736,
+          "effectOffsetHighByte": 2
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gLightArtificialExtAmbient0",
+          "offset": 752,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 752,
+          "effectOffsetHighByte": 2
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gLightArtificialExtAmbient1",
+          "offset": 768,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 768,
+          "effectOffsetHighByte": 3
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gDirectionalAmbientColour",
+          "offset": 784,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 784,
+          "effectOffsetHighByte": 3
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "globalFogParams",
+          "offset": 800,
+          "bytes": 80,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 5
+          },
+          "checkedPackedEffectOffset": 800,
+          "effectOffsetHighByte": 3
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "globalFogColor",
+          "offset": 880,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 880,
+          "effectOffsetHighByte": 3
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "globalFogColorE",
+          "offset": 896,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 896,
+          "effectOffsetHighByte": 3
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "globalFogColorN",
+          "offset": 912,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 912,
+          "effectOffsetHighByte": 3
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "globalFogColorMoon",
+          "offset": 928,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 928,
+          "effectOffsetHighByte": 3
+        },
+        {
+          "buffer": "more_stuff",
+          "slot": 5,
+          "name": "gUseFogRay",
+          "offset": 112,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 1,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 112,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "csmshader",
+          "slot": 6,
+          "name": "gCSMShaderVars_shared",
+          "offset": 0,
+          "bytes": 192,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 12
+          },
+          "checkedPackedEffectOffset": 0,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "csmshader",
+          "slot": 6,
+          "name": "gCSMDepthBias",
+          "offset": 192,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 192,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "csmshader",
+          "slot": 6,
+          "name": "gCSMDepthSlopeBias",
+          "offset": 208,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 208,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "csmshader",
+          "slot": 6,
+          "name": "gCSMResolution",
+          "offset": 224,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 224,
+          "effectOffsetHighByte": 0
+        }
+      ],
+      "textureValuesBound": false,
+      "samplerStatesBound": false
+    },
+    {
+      "programSHA256": "4dd0c199ff2075a50d975c07eea3a10c0167d5a71fcb7e60304882a71d5cad92",
+      "name": "VS_Transform",
+      "layout": {
+        "stage": "vertex",
+        "model": [
+          4,
+          0
+        ],
+        "creator": "Microsoft (R) HLSL Shader Compiler 9.29.952.3111",
+        "compileFlags": 4360,
+        "resources": [
+          {
+            "name": "rage_clipplanes",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 0,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "rage_matrices",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 1,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "misc_globals",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 2,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "lighting_globals",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 3,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "common_locals",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 13,
+            "count": 1,
+            "flags": 1
+          }
+        ],
+        "buffers": [
+          {
+            "name": "rage_matrices",
+            "slot": 1,
+            "bytes": 256,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "gWorld",
+                "startOffset": 0,
+                "bytes": 64,
+                "flags": 2,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gWorldView",
+                "startOffset": 64,
+                "bytes": 64,
+                "flags": 0,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gWorldViewProj",
+                "startOffset": 128,
+                "bytes": 64,
+                "flags": 2,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gViewInverse",
+                "startOffset": 192,
+                "bytes": 64,
+                "flags": 2,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "rage_clipplanes",
+            "slot": 0,
+            "bytes": 16,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "ClipPlanes",
+                "startOffset": 0,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 1
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "misc_globals",
+            "slot": 2,
+            "bytes": 336,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "globalFade",
+                "startOffset": 0,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalHeightScale",
+                "startOffset": 16,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "g_Rage_Tessellation_CameraPosition",
+                "startOffset": 32,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "g_Rage_Tessellation_CameraZAxis",
+                "startOffset": 48,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "g_Rage_Tessellation_ScreenSpaceErrorParams",
+                "startOffset": 64,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "g_Rage_Tessellation_LinearScale",
+                "startOffset": 80,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "g_Rage_Tessellation_Frustum",
+                "startOffset": 96,
+                "bytes": 64,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 4
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "g_Rage_Tessellation_Epsilons",
+                "startOffset": 160,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalScalars",
+                "startOffset": 176,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalScalars2",
+                "startOffset": 192,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalScalars3",
+                "startOffset": 208,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalScreenSize",
+                "startOffset": 224,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gTargetAAParams",
+                "startOffset": 240,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 19,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "colorize",
+                "startOffset": 256,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gGlobalParticleShadowBias",
+                "startOffset": 272,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gGlobalParticleDofAlphaScale",
+                "startOffset": 288,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gGlobalFogIntensity",
+                "startOffset": 292,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gPlayerLFootPos",
+                "startOffset": 304,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gPlayerRFootPos",
+                "startOffset": 320,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "lighting_globals",
+            "slot": 3,
+            "bytes": 960,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "gDirectionalLight",
+                "startOffset": 0,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gDirectionalColour",
+                "startOffset": 16,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gNumForwardLights",
+                "startOffset": 32,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 2,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightPositionAndInvDistSqr",
+                "startOffset": 48,
+                "bytes": 128,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightDirectionAndFalloffExponent",
+                "startOffset": 176,
+                "bytes": 128,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightColourAndCapsuleExtent",
+                "startOffset": 304,
+                "bytes": 128,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightConeScale",
+                "startOffset": 432,
+                "bytes": 116,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightConeOffset",
+                "startOffset": 560,
+                "bytes": 116,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightNaturalAmbient0",
+                "startOffset": 688,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightNaturalAmbient1",
+                "startOffset": 704,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightArtificialIntAmbient0",
+                "startOffset": 720,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightArtificialIntAmbient1",
+                "startOffset": 736,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightArtificialExtAmbient0",
+                "startOffset": 752,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightArtificialExtAmbient1",
+                "startOffset": 768,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gDirectionalAmbientColour",
+                "startOffset": 784,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogParams",
+                "startOffset": 800,
+                "bytes": 80,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 5
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogColor",
+                "startOffset": 880,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogColorE",
+                "startOffset": 896,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogColorN",
+                "startOffset": 912,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogColorMoon",
+                "startOffset": 928,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gReflectionTweaks",
+                "startOffset": 944,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "common_locals",
+            "slot": 13,
+            "bytes": 32,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "globalAnimUV0",
+                "startOffset": 0,
+                "bytes": 12,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 3,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalAnimUV1",
+                "startOffset": 16,
+                "bytes": 12,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 3,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "semantic": "POSITION",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 0,
+            "mask": 7,
+            "readWriteMask": 7
+          },
+          {
+            "semantic": "COLOR",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 1,
+            "mask": 15,
+            "readWriteMask": 15
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 2,
+            "mask": 3,
+            "readWriteMask": 3
+          },
+          {
+            "semantic": "NORMAL",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 3,
+            "mask": 7,
+            "readWriteMask": 7
+          },
+          {
+            "semantic": "TANGENT",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 4,
+            "mask": 15,
+            "readWriteMask": 15
+          },
+          {
+            "semantic": "SV_InstanceID",
+            "index": 0,
+            "systemValue": 8,
+            "componentType": 1,
+            "register": 5,
+            "mask": 1,
+            "readWriteMask": 0
+          }
+        ],
+        "outputs": [
+          {
+            "semantic": "COLOR",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 0,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 1,
+            "mask": 3,
+            "readWriteMask": 12
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 1,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 2,
+            "mask": 7,
+            "readWriteMask": 8
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 3,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 3,
+            "mask": 7,
+            "readWriteMask": 8
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 4,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 4,
+            "mask": 7,
+            "readWriteMask": 8
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 5,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 5,
+            "mask": 7,
+            "readWriteMask": 8
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 6,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 6,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "SV_Position",
+            "index": 0,
+            "systemValue": 1,
+            "componentType": 3,
+            "register": 7,
+            "mask": 15,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "SV_ClipDistance",
+            "index": 0,
+            "systemValue": 2,
+            "componentType": 3,
+            "register": 8,
+            "mask": 15,
+            "readWriteMask": 0
+          }
+        ],
+        "shaderSemanticsQualified": false,
+        "gameResourceValuesKnown": false
+      },
+      "usedConstantAssociations": [
+        {
+          "buffer": "rage_matrices",
+          "slot": 1,
+          "name": "gWorld",
+          "offset": 0,
+          "bytes": 64,
+          "type": {
+            "classCode": 2,
+            "scalarCode": 3,
+            "rows": 4,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 0,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "rage_matrices",
+          "slot": 1,
+          "name": "gWorldViewProj",
+          "offset": 128,
+          "bytes": 64,
+          "type": {
+            "classCode": 2,
+            "scalarCode": 3,
+            "rows": 4,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 128,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "rage_matrices",
+          "slot": 1,
+          "name": "gViewInverse",
+          "offset": 192,
+          "bytes": 64,
+          "type": {
+            "classCode": 2,
+            "scalarCode": 3,
+            "rows": 4,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 192,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "rage_clipplanes",
+          "slot": 0,
+          "name": "ClipPlanes",
+          "offset": 0,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 1
+          },
+          "checkedPackedEffectOffset": 0,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "misc_globals",
+          "slot": 2,
+          "name": "globalScalars2",
+          "offset": 192,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 192,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gDirectionalAmbientColour",
+          "offset": 784,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 784,
+          "effectOffsetHighByte": 3
+        },
+        {
+          "buffer": "common_locals",
+          "slot": 13,
+          "name": "globalAnimUV0",
+          "offset": 0,
+          "bytes": 12,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 3,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 0,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "common_locals",
+          "slot": 13,
+          "name": "globalAnimUV1",
+          "offset": 16,
+          "bytes": 12,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 3,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 16,
+          "effectOffsetHighByte": 0
+        }
+      ],
+      "textureValuesBound": false,
+      "samplerStatesBound": false
+    },
+    {
+      "programSHA256": "b25e4bf01b5109465169f98e203bf8a0f1a2bd590459480cb6745ea0516285b3",
+      "name": "PS_Textured_Eight",
+      "layout": {
+        "stage": "pixel",
+        "model": [
+          4,
+          0
+        ],
+        "creator": "Microsoft (R) HLSL Shader Compiler 9.29.952.3111",
+        "compileFlags": 4360,
+        "resources": [
+          {
+            "name": "DiffuseSampler",
+            "type": 3,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 0,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "ReflectionSampler",
+            "type": 3,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 1,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "BumpSampler",
+            "type": 3,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 2,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "FogRaySampler",
+            "type": 3,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 11,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "gCSMShadowTextureSamp",
+            "type": 3,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 15,
+            "count": 1,
+            "flags": 3
+          },
+          {
+            "name": "DiffuseSampler",
+            "type": 2,
+            "returnType": 5,
+            "dimension": 4,
+            "samples": 4294967295,
+            "slot": 0,
+            "count": 1,
+            "flags": 13
+          },
+          {
+            "name": "ReflectionSampler",
+            "type": 2,
+            "returnType": 5,
+            "dimension": 4,
+            "samples": 4294967295,
+            "slot": 1,
+            "count": 1,
+            "flags": 13
+          },
+          {
+            "name": "BumpSampler",
+            "type": 2,
+            "returnType": 5,
+            "dimension": 4,
+            "samples": 4294967295,
+            "slot": 2,
+            "count": 1,
+            "flags": 13
+          },
+          {
+            "name": "FogRaySampler",
+            "type": 2,
+            "returnType": 5,
+            "dimension": 4,
+            "samples": 4294967295,
+            "slot": 11,
+            "count": 1,
+            "flags": 13
+          },
+          {
+            "name": "gCSMShadowTexture",
+            "type": 2,
+            "returnType": 5,
+            "dimension": 4,
+            "samples": 4294967295,
+            "slot": 15,
+            "count": 1,
+            "flags": 13
+          },
+          {
+            "name": "rage_matrices",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 1,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "misc_globals",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 2,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "lighting_globals",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 3,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "more_stuff",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 5,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "csmshader",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 6,
+            "count": 1,
+            "flags": 1
+          },
+          {
+            "name": "megashader_locals",
+            "type": 0,
+            "returnType": 0,
+            "dimension": 0,
+            "samples": 0,
+            "slot": 12,
+            "count": 1,
+            "flags": 1
+          }
+        ],
+        "buffers": [
+          {
+            "name": "rage_matrices",
+            "slot": 1,
+            "bytes": 256,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "gWorld",
+                "startOffset": 0,
+                "bytes": 64,
+                "flags": 0,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gWorldView",
+                "startOffset": 64,
+                "bytes": 64,
+                "flags": 0,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gWorldViewProj",
+                "startOffset": 128,
+                "bytes": 64,
+                "flags": 0,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gViewInverse",
+                "startOffset": 192,
+                "bytes": 64,
+                "flags": 2,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "misc_globals",
+            "slot": 2,
+            "bytes": 336,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "globalFade",
+                "startOffset": 0,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalHeightScale",
+                "startOffset": 16,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "g_Rage_Tessellation_CameraPosition",
+                "startOffset": 32,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "g_Rage_Tessellation_CameraZAxis",
+                "startOffset": 48,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "g_Rage_Tessellation_ScreenSpaceErrorParams",
+                "startOffset": 64,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "g_Rage_Tessellation_LinearScale",
+                "startOffset": 80,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "g_Rage_Tessellation_Frustum",
+                "startOffset": 96,
+                "bytes": 64,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 4
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "g_Rage_Tessellation_Epsilons",
+                "startOffset": 160,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalScalars",
+                "startOffset": 176,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalScalars2",
+                "startOffset": 192,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalScalars3",
+                "startOffset": 208,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalScreenSize",
+                "startOffset": 224,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gTargetAAParams",
+                "startOffset": 240,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 19,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "colorize",
+                "startOffset": 256,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gGlobalParticleShadowBias",
+                "startOffset": 272,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gGlobalParticleDofAlphaScale",
+                "startOffset": 288,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gGlobalFogIntensity",
+                "startOffset": 292,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gPlayerLFootPos",
+                "startOffset": 304,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gPlayerRFootPos",
+                "startOffset": 320,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "lighting_globals",
+            "slot": 3,
+            "bytes": 960,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "gDirectionalLight",
+                "startOffset": 0,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gDirectionalColour",
+                "startOffset": 16,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gNumForwardLights",
+                "startOffset": 32,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 2,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightPositionAndInvDistSqr",
+                "startOffset": 48,
+                "bytes": 128,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightDirectionAndFalloffExponent",
+                "startOffset": 176,
+                "bytes": 128,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightColourAndCapsuleExtent",
+                "startOffset": 304,
+                "bytes": 128,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightConeScale",
+                "startOffset": 432,
+                "bytes": 116,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightConeOffset",
+                "startOffset": 560,
+                "bytes": 116,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightNaturalAmbient0",
+                "startOffset": 688,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightNaturalAmbient1",
+                "startOffset": 704,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightArtificialIntAmbient0",
+                "startOffset": 720,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightArtificialIntAmbient1",
+                "startOffset": 736,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightArtificialExtAmbient0",
+                "startOffset": 752,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLightArtificialExtAmbient1",
+                "startOffset": 768,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gDirectionalAmbientColour",
+                "startOffset": 784,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogParams",
+                "startOffset": 800,
+                "bytes": 80,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 5
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogColor",
+                "startOffset": 880,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogColorE",
+                "startOffset": 896,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogColorN",
+                "startOffset": 912,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "globalFogColorMoon",
+                "startOffset": 928,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gReflectionTweaks",
+                "startOffset": 944,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "more_stuff",
+            "slot": 5,
+            "bytes": 128,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "gEntitySelectColor",
+                "startOffset": 0,
+                "bytes": 32,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 2
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gAmbientOcclusionEffect",
+                "startOffset": 32,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gDynamicBakesAndWetness",
+                "startOffset": 48,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gAlphaRefVec0",
+                "startOffset": 64,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gAlphaRefVec1",
+                "startOffset": 80,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gAlphaTestRef",
+                "startOffset": 96,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gTreesUseDiscard",
+                "startOffset": 100,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 1,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gReflectionMipCount",
+                "startOffset": 104,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gUseTransparencyAA",
+                "startOffset": 108,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 1,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gUseFogRay",
+                "startOffset": 112,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 1,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "megashader_locals",
+            "slot": 12,
+            "bytes": 32,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "specularFresnel",
+                "startOffset": 0,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "specularFalloffMult",
+                "startOffset": 4,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "specularIntensityMult",
+                "startOffset": 8,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "bumpiness",
+                "startOffset": 12,
+                "bytes": 4,
+                "flags": 2,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "wetnessMultiplier",
+                "startOffset": 16,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "useTessellation",
+                "startOffset": 20,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "HardAlphaBlend",
+                "startOffset": 24,
+                "bytes": 4,
+                "flags": 0,
+                "type": {
+                  "classCode": 0,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 1,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          },
+          {
+            "name": "csmshader",
+            "slot": 6,
+            "bytes": 768,
+            "flags": 0,
+            "variables": [
+              {
+                "name": "gCSMShaderVars_shared",
+                "startOffset": 0,
+                "bytes": 192,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 12
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gCSMDepthBias",
+                "startOffset": 192,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gCSMDepthSlopeBias",
+                "startOffset": 208,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gCSMResolution",
+                "startOffset": 224,
+                "bytes": 16,
+                "flags": 2,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gLocalLightShadowData",
+                "startOffset": 240,
+                "bytes": 512,
+                "flags": 0,
+                "type": {
+                  "classCode": 2,
+                  "scalarCode": 3,
+                  "rows": 4,
+                  "columns": 4,
+                  "elements": 8
+                },
+                "defaultBits": null
+              },
+              {
+                "name": "gShadowTexParam",
+                "startOffset": 752,
+                "bytes": 16,
+                "flags": 0,
+                "type": {
+                  "classCode": 1,
+                  "scalarCode": 3,
+                  "rows": 1,
+                  "columns": 4,
+                  "elements": 0
+                },
+                "defaultBits": null
+              }
+            ]
+          }
+        ],
+        "inputs": [
+          {
+            "semantic": "COLOR",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 0,
+            "mask": 15,
+            "readWriteMask": 11
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 1,
+            "mask": 3,
+            "readWriteMask": 3
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 1,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 2,
+            "mask": 7,
+            "readWriteMask": 7
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 3,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 3,
+            "mask": 7,
+            "readWriteMask": 0
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 4,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 4,
+            "mask": 7,
+            "readWriteMask": 7
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 5,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 5,
+            "mask": 7,
+            "readWriteMask": 7
+          },
+          {
+            "semantic": "TEXCOORD",
+            "index": 6,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 6,
+            "mask": 15,
+            "readWriteMask": 7
+          },
+          {
+            "semantic": "SV_Position",
+            "index": 0,
+            "systemValue": 1,
+            "componentType": 3,
+            "register": 7,
+            "mask": 15,
+            "readWriteMask": 3
+          },
+          {
+            "semantic": "SV_ClipDistance",
+            "index": 0,
+            "systemValue": 2,
+            "componentType": 3,
+            "register": 8,
+            "mask": 15,
+            "readWriteMask": 0
+          }
+        ],
+        "outputs": [
+          {
+            "semantic": "SV_Target",
+            "index": 0,
+            "systemValue": 0,
+            "componentType": 3,
+            "register": 0,
+            "mask": 15,
+            "readWriteMask": 0
+          }
+        ],
+        "shaderSemanticsQualified": false,
+        "gameResourceValuesKnown": false
+      },
+      "usedConstantAssociations": [
+        {
+          "buffer": "rage_matrices",
+          "slot": 1,
+          "name": "gViewInverse",
+          "offset": 192,
+          "bytes": 64,
+          "type": {
+            "classCode": 2,
+            "scalarCode": 3,
+            "rows": 4,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 192,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "misc_globals",
+          "slot": 2,
+          "name": "globalScalars",
+          "offset": 176,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 176,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "misc_globals",
+          "slot": 2,
+          "name": "globalScalars2",
+          "offset": 192,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 192,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "misc_globals",
+          "slot": 2,
+          "name": "globalScalars3",
+          "offset": 208,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 208,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "misc_globals",
+          "slot": 2,
+          "name": "globalScreenSize",
+          "offset": 224,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 224,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "misc_globals",
+          "slot": 2,
+          "name": "gGlobalFogIntensity",
+          "offset": 292,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 292,
+          "effectOffsetHighByte": 1
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gDirectionalLight",
+          "offset": 0,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 0,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gDirectionalColour",
+          "offset": 16,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 16,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gNumForwardLights",
+          "offset": 32,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 2,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 32,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gLightPositionAndInvDistSqr",
+          "offset": 48,
+          "bytes": 128,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 8
+          },
+          "checkedPackedEffectOffset": 48,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gLightDirectionAndFalloffExponent",
+          "offset": 176,
+          "bytes": 128,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 8
+          },
+          "checkedPackedEffectOffset": 176,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gLightColourAndCapsuleExtent",
+          "offset": 304,
+          "bytes": 128,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 8
+          },
+          "checkedPackedEffectOffset": 304,
+          "effectOffsetHighByte": 1
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gLightConeScale",
+          "offset": 432,
+          "bytes": 116,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 1,
+            "elements": 8
+          },
+          "checkedPackedEffectOffset": 432,
+          "effectOffsetHighByte": 1
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gLightConeOffset",
+          "offset": 560,
+          "bytes": 116,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 1,
+            "elements": 8
+          },
+          "checkedPackedEffectOffset": 560,
+          "effectOffsetHighByte": 2
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gLightNaturalAmbient0",
+          "offset": 688,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 688,
+          "effectOffsetHighByte": 2
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gLightNaturalAmbient1",
+          "offset": 704,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 704,
+          "effectOffsetHighByte": 2
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gLightArtificialIntAmbient0",
+          "offset": 720,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 720,
+          "effectOffsetHighByte": 2
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gLightArtificialIntAmbient1",
+          "offset": 736,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 736,
+          "effectOffsetHighByte": 2
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gLightArtificialExtAmbient0",
+          "offset": 752,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 752,
+          "effectOffsetHighByte": 2
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gLightArtificialExtAmbient1",
+          "offset": 768,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 768,
+          "effectOffsetHighByte": 3
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "gDirectionalAmbientColour",
+          "offset": 784,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 784,
+          "effectOffsetHighByte": 3
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "globalFogParams",
+          "offset": 800,
+          "bytes": 80,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 5
+          },
+          "checkedPackedEffectOffset": 800,
+          "effectOffsetHighByte": 3
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "globalFogColor",
+          "offset": 880,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 880,
+          "effectOffsetHighByte": 3
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "globalFogColorE",
+          "offset": 896,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 896,
+          "effectOffsetHighByte": 3
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "globalFogColorN",
+          "offset": 912,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 912,
+          "effectOffsetHighByte": 3
+        },
+        {
+          "buffer": "lighting_globals",
+          "slot": 3,
+          "name": "globalFogColorMoon",
+          "offset": 928,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 928,
+          "effectOffsetHighByte": 3
+        },
+        {
+          "buffer": "more_stuff",
+          "slot": 5,
+          "name": "gReflectionMipCount",
+          "offset": 104,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 104,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "more_stuff",
+          "slot": 5,
+          "name": "gUseFogRay",
+          "offset": 112,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 1,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 112,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "megashader_locals",
+          "slot": 12,
+          "name": "specularFresnel",
+          "offset": 0,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 0,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "megashader_locals",
+          "slot": 12,
+          "name": "specularFalloffMult",
+          "offset": 4,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 4,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "megashader_locals",
+          "slot": 12,
+          "name": "specularIntensityMult",
+          "offset": 8,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 8,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "megashader_locals",
+          "slot": 12,
+          "name": "bumpiness",
+          "offset": 12,
+          "bytes": 4,
+          "type": {
+            "classCode": 0,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 1,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 12,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "csmshader",
+          "slot": 6,
+          "name": "gCSMShaderVars_shared",
+          "offset": 0,
+          "bytes": 192,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 12
+          },
+          "checkedPackedEffectOffset": 0,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "csmshader",
+          "slot": 6,
+          "name": "gCSMDepthBias",
+          "offset": 192,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 192,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "csmshader",
+          "slot": 6,
+          "name": "gCSMDepthSlopeBias",
+          "offset": 208,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 208,
+          "effectOffsetHighByte": 0
+        },
+        {
+          "buffer": "csmshader",
+          "slot": 6,
+          "name": "gCSMResolution",
+          "offset": 224,
+          "bytes": 16,
+          "type": {
+            "classCode": 1,
+            "scalarCode": 3,
+            "rows": 1,
+            "columns": 4,
+            "elements": 0
+          },
+          "checkedPackedEffectOffset": 224,
+          "effectOffsetHighByte": 0
+        }
+      ],
+      "textureValuesBound": false,
+      "samplerStatesBound": false
+    }
+  ],
+  "completePipelineQualified": false,
+  "shaderExecuted": false,
+  "gameFrameProduced": false,
+  "phoneUsed": false,
+  "allTruncatedFixtureLengthsRejected": 354,
+  "finishedUTC": "2026-11-10T14:03:48.953906+00:00"
+}

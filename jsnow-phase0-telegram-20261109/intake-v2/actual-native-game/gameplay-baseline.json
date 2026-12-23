@@ -1,0 +1,302 @@
+{
+  "status": "ACTUAL_OFFLINE_NATIVE_GAMEPLAY_FIRST_SCENES_INPUT_AUDIO_AND_LOCAL_SAVE_VERIFIED_NOT_PHONE_OR_FPS",
+  "game": "LibreQuake v0.09-beta full",
+  "runtime": "baked-native-gameplay-blocks",
+  "phoneUsed": false,
+  "liveTelegram": false,
+  "phase0Complete": false,
+  "bakedGameQualified": false,
+  "displayFPSQualified": false,
+  "phone10PercentQualified": false,
+  "fiveHourHeatQualified": false,
+  "virtualStepRate": 120,
+  "snapshots": [
+    {
+      "steps": 180,
+      "frames": 181,
+      "duplicate_frames": 0,
+      "audio_frames": 72000,
+      "nonzero_audio_samples": 0,
+      "width": 320,
+      "height": 200,
+      "active": 1,
+      "connected": 4,
+      "server_time": 2.791666744463146,
+      "origin": [
+        -1152.0,
+        -672.0,
+        8.03125
+      ],
+      "angles": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "health": 100.0,
+      "map": "start",
+      "label": "start-map",
+      "nativeGameplayStatements": 24901,
+      "verifiedBakedProgramLoads": 1,
+      "frameSHA256": "2adc86156010e7a0ed98f3e12eaf1d6540a106c10e5234d3c3210754564ee551"
+    },
+    {
+      "steps": 360,
+      "frames": 361,
+      "duplicate_frames": 0,
+      "audio_frames": 144000,
+      "nonzero_audio_samples": 5080,
+      "width": 320,
+      "height": 200,
+      "active": 1,
+      "connected": 4,
+      "server_time": 2.791666744463146,
+      "origin": [
+        553.6708374023438,
+        2081.80517578125,
+        -81.76952362060547
+      ],
+      "angles": [
+        0.0,
+        15.46875,
+        0.0
+      ],
+      "health": 100.0,
+      "map": "lq_e0m1",
+      "label": "combat-spawn",
+      "nativeGameplayStatements": 82404,
+      "verifiedBakedProgramLoads": 2,
+      "frameSHA256": "fe2a0a1c817c3be9bd0fc0af5ba6bde177d74dfab7b4af80a9f25661bc5433c8"
+    },
+    {
+      "steps": 480,
+      "frames": 481,
+      "duplicate_frames": 0,
+      "audio_frames": 192000,
+      "nonzero_audio_samples": 5080,
+      "width": 320,
+      "height": 200,
+      "active": 1,
+      "connected": 4,
+      "server_time": 3.79166679661721,
+      "origin": [
+        554.8131103515625,
+        2082.166015625,
+        -81.7292709350586
+      ],
+      "angles": [
+        0.0,
+        15.46875,
+        0.0
+      ],
+      "health": 100.0,
+      "map": "lq_e0m1",
+      "label": "moved",
+      "nativeGameplayStatements": 114299,
+      "verifiedBakedProgramLoads": 2,
+      "frameSHA256": "cc98cec7a9b7b6cda99af088f817297679bd9f29d77e405a8cf00fffb2e8e540"
+    },
+    {
+      "steps": 520,
+      "frames": 521,
+      "duplicate_frames": 0,
+      "audio_frames": 208000,
+      "nonzero_audio_samples": 5080,
+      "width": 320,
+      "height": 200,
+      "active": 1,
+      "connected": 4,
+      "server_time": 4.125000147335232,
+      "origin": [
+        554.8131103515625,
+        2082.166015625,
+        -81.7292709350586
+      ],
+      "angles": [
+        0.0,
+        338.56292724609375,
+        0.0
+      ],
+      "health": 100.0,
+      "map": "lq_e0m1",
+      "label": "turned",
+      "nativeGameplayStatements": 125094,
+      "verifiedBakedProgramLoads": 2,
+      "frameSHA256": "58bb4cdfcb74739588ccea72752968b192fc7dab5c4ba34947d8aa98dfed3dc8"
+    },
+    {
+      "steps": 580,
+      "frames": 581,
+      "duplicate_frames": 0,
+      "audio_frames": 232000,
+      "nonzero_audio_samples": 53008,
+      "width": 320,
+      "height": 200,
+      "active": 1,
+      "connected": 4,
+      "server_time": 4.625000173412264,
+      "origin": [
+        554.8131103515625,
+        2082.166015625,
+        -81.7292709350586
+      ],
+      "angles": [
+        0.0,
+        338.5601806640625,
+        0.0
+      ],
+      "health": 100.0,
+      "map": "lq_e0m1",
+      "label": "fired",
+      "nativeGameplayStatements": 141221,
+      "verifiedBakedProgramLoads": 2,
+      "frameSHA256": "523a067f40c9ebe7c6428c1f66b43370ed51484553fa4ee452f19e6922e635d7"
+    },
+    {
+      "steps": 581,
+      "frames": 582,
+      "duplicate_frames": 0,
+      "audio_frames": 232400,
+      "nonzero_audio_samples": 53808,
+      "width": 320,
+      "height": 200,
+      "active": 1,
+      "connected": 4,
+      "server_time": 4.633333507180215,
+      "origin": [
+        554.8131103515625,
+        2082.166015625,
+        -81.7292709350586
+      ],
+      "angles": [
+        0.0,
+        338.5601806640625,
+        0.0
+      ],
+      "health": 100.0,
+      "map": "lq_e0m1",
+      "label": "saved",
+      "nativeGameplayStatements": 141490,
+      "verifiedBakedProgramLoads": 2,
+      "frameSHA256": "df79a8aa8e7b8cea0c91c264aad2603f83fa92a7d86e0af98d40c3def43385da"
+    },
+    {
+      "steps": 701,
+      "frames": 702,
+      "duplicate_frames": 0,
+      "audio_frames": 280400,
+      "nonzero_audio_samples": 117060,
+      "width": 320,
+      "height": 200,
+      "active": 1,
+      "connected": 4,
+      "server_time": 5.633333559334279,
+      "origin": [
+        752.344970703125,
+        2009.93408203125,
+        -65.12307739257812
+      ],
+      "angles": [
+        0.0,
+        338.5601806640625,
+        0.0
+      ],
+      "health": 100.0,
+      "map": "lq_e0m1",
+      "label": "after-save-moved",
+      "nativeGameplayStatements": 173048,
+      "verifiedBakedProgramLoads": 2,
+      "frameSHA256": "c1a1b529f69321a524a123928cea6cbaaeaa3426efed678a119df3e38a449682"
+    },
+    {
+      "steps": 709,
+      "frames": 710,
+      "duplicate_frames": 0,
+      "audio_frames": 283600,
+      "nonzero_audio_samples": 117060,
+      "width": 320,
+      "height": 200,
+      "active": 1,
+      "connected": 4,
+      "server_time": 4.675000002607703,
+      "origin": [
+        554.8131103515625,
+        2082.166015625,
+        -81.7292709350586
+      ],
+      "angles": [
+        0.0,
+        338.90625,
+        0.0
+      ],
+      "health": 100.0,
+      "map": "lq_e0m1",
+      "label": "restored",
+      "nativeGameplayStatements": 188538,
+      "verifiedBakedProgramLoads": 3,
+      "frameSHA256": "1ab23b820cf2646a42f0e4e2a6a51cf8513c354d7e5c4d5454ebace7b3bb1b88"
+    }
+  ],
+  "stepTimings": [
+    {
+      "calls": 180,
+      "wallSeconds": 0.1283824940037448,
+      "cpuSeconds": 0.12534099999999998,
+      "unpaced": true
+    },
+    {
+      "calls": 180,
+      "wallSeconds": 0.14707791598630138,
+      "cpuSeconds": 0.14433200000000007,
+      "unpaced": true
+    },
+    {
+      "calls": 120,
+      "wallSeconds": 0.08845894600381143,
+      "cpuSeconds": 0.08613599999999999,
+      "unpaced": true
+    },
+    {
+      "calls": 40,
+      "wallSeconds": 0.031568442995194346,
+      "cpuSeconds": 0.029557999999999973,
+      "unpaced": true
+    },
+    {
+      "calls": 60,
+      "wallSeconds": 0.04225609399145469,
+      "cpuSeconds": 0.04078699999999991,
+      "unpaced": true
+    },
+    {
+      "calls": 1,
+      "wallSeconds": 0.006653418997302651,
+      "cpuSeconds": 0.006140999999999952,
+      "unpaced": true
+    },
+    {
+      "calls": 120,
+      "wallSeconds": 0.08138250702177174,
+      "cpuSeconds": 0.0781909999999999,
+      "unpaced": true
+    },
+    {
+      "calls": 8,
+      "wallSeconds": 0.031473014008952305,
+      "cpuSeconds": 0.03022500000000017,
+      "unpaced": true
+    }
+  ],
+  "programBindingControls": [
+    "exact",
+    "changed",
+    "truncated",
+    "extra",
+    "null"
+  ],
+  "saveSHA256": "c6934a99356b14fa58ec41b00ecb5c2f38fd67d8bc92a0245ceaa6557d09fe8b",
+  "savePath": "id1/jsnow_slot.sav",
+  "gameExecuted": true,
+  "inputMovementDistance": 1.1985879867778422,
+  "saveRestored": true,
+  "distinctCapturedFrames": 8
+}

@@ -1,0 +1,57 @@
+{
+  "aaaGameplayQualified" : false,
+  "allSendsToSavedMessages" : true,
+  "buildID" : "20261109090826",
+  "catalogSHA256" : "ad91a30dc92b7dce71bf9003936ebe1bb816ad5380a616e8ec68c85835c68e31",
+  "confirmedUploadBytes" : 195454966,
+  "existingAccountReady" : true,
+  "externalGameHost" : false,
+  "fiveHourHeatQualified" : false,
+  "fps120Qualified" : false,
+  "injectedTelegramReplies" : false,
+  "liveTelegram" : true,
+  "manualControlsConfirmed" : false,
+  "message" : "Playing the real prepared game…",
+  "packageSHA256" : "b46c286f4eb46ba8fa82e388e5009993cd168bfb0b2416a5669a92341947af06",
+  "phase0Complete" : false,
+  "requests" : {
+    "createPrivateChat" : 5,
+    "downloadFile" : 10,
+    "getFileDownloadedPrefixSize" : 1,
+    "getMe" : 72,
+    "getMessages" : 11,
+    "searchChatMessages" : 35,
+    "sendMessage" : 6
+  },
+  "restorePass" : false,
+  "runID" : "tg-90b75b4831334f289aaa35c033f67445",
+  "schema" : "jsnow.prepared-telegram-device\/1",
+  "stage" : "native-game",
+  "status" : "RUNNING",
+  "tenPercentQualified" : false,
+  "titleTransfers" : [
+    {
+      "bytes" : 94730968,
+      "completed" : true,
+      "localFileExistedBefore" : false,
+      "path" : "id1\/pak0.pak#0",
+      "returnedFileExists" : true
+    },
+    {
+      "bytes" : 100635264,
+      "completed" : true,
+      "localFileExistedBefore" : false,
+      "path" : "id1\/pak1.pak#0",
+      "returnedFileExists" : true
+    },
+    {
+      "bytes" : 88151,
+      "completed" : true,
+      "localFileExistedBefore" : false,
+      "path" : "LICENSES.txt#0",
+      "returnedFileExists" : true
+    }
+  ],
+  "totalUploadBytes" : 195454966,
+  "updatedUTC" : "2026-11-09T09:14:14Z"
+}

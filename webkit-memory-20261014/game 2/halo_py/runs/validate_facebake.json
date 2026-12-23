@@ -1,0 +1,32 @@
+{
+ "plain": {
+  "psnr_per_position": [
+   101.75563049316406,
+   104.76593017578125,
+   98.74533081054688
+  ],
+  "max_abs_diff": 1,
+  "fraction_pixels_differing": 1.5190972222222222e-05,
+  "fraction_pixels_diff_gt2": 0.0
+ },
+ "textured": {
+  "psnr_per_position": [
+   88.74533081054688,
+   89.20289611816406,
+   89.32524871826172
+  ],
+  "max_abs_diff": 1,
+  "fraction_pixels_differing": 0.0002365451388888889,
+  "fraction_pixels_diff_gt2": 0.0
+ },
+ "plain_aa": {
+  "psnr_per_position": [
+   104.76593017578125,
+   98.74533081054688,
+   96.31494140625
+  ],
+  "max_abs_diff": 1,
+  "fraction_pixels_differing": 2.604166666666667e-05,
+  "fraction_pixels_diff_gt2": 0.0
+ }
+}

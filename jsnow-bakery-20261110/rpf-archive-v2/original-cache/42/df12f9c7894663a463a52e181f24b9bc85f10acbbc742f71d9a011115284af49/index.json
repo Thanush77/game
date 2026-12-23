@@ -1,0 +1,29 @@
+{
+  "canPlay": false,
+  "encoding": 1313165391,
+  "entries": [
+    {
+      "child_count": 0,
+      "child_index": 1,
+      "compressed": false,
+      "encrypted": false,
+      "graphics_flags": 0,
+      "index": 0,
+      "kind": "directory",
+      "name": "",
+      "offset": 0,
+      "output_bytes": 0,
+      "path": "",
+      "stored_bytes": 0,
+      "system_flags": 0
+    }
+  ],
+  "inputs": [],
+  "metadataAndPayloadBytesRead": 48,
+  "originalPath": "x64w.rpf",
+  "readCalls": 3,
+  "requirements": [],
+  "sourceSHA256": "1fcd7fc07cb10f9ddf3da0ca35b5cee10f8e1605557a5dd5e5f7cc352d347ac6",
+  "version": 1,
+  "wholeGamePrepared": false
+}

@@ -1,0 +1,89 @@
+# SALTLINE bake part: runs inside bake.py's namespace (scn, S, SEC, ASSETS, OUT, HERO, img, scan_nodes, mix, mark, Vector, math ...).
+# Owner: vegetation, trees, rocks (instancing). Edit only this file for this part.
+# (to find what stops a runner: with PLANT_WATCH=1 a helper writes Blender's own log and its memory straight into the job's log,
+#  which otherwise shows nothing when the job is cut off)
+if os.environ.get('PLANT_WATCH') == '1':
+    try:
+        import subprocess as _spw
+        _spw.Popen(['bash', '-c', 'exec > /proc/%d/fd/1 2>&1; (tail -n +1 -f ~/bake.log | cut -c1-180) & while sleep 3; do echo "WATCH $(date +%%T) rss_kb=$(ps -o rss= -p %d) $(grep MemAvailable /proc/meminfo)"; done' % (os.getppid(), os.getpid())])
+    except Exception:
+        import traceback; traceback.print_exc()
+lib = bpy.data.collections.new('lib')  # kept out of the scene: its models appear only through the instancers
+protos = {}
+for m in sorted({it['m'] for it in S['items']}):
+    before = set(bpy.data.objects)
+    try:
+        bpy.ops.import_scene.gltf(filepath=os.path.join(ASSETS, 'models', m, m + '.gltf'))
+    except Exception as e:
+        print('WARNING model missing', m, e); continue
+    new = [o for o in bpy.data.objects if o not in before]
+    if not new: continue
+    c = bpy.data.collections.new('p_' + m)
+    for o in new:
+        for uc in o.users_collection:
+            uc.objects.unlink(o)
+        c.objects.link(o)
+    lib.children.link(c); protos[m] = c
+# Leaves are thin: sunlight comes through them. A scanned plant arrives with colour, roughness and a cut-out only, and path-traced
+# so its sunlit crown is right but everything lit from behind is black. Every cut-out (leaf) material passes part of the light,
+# tinted by its own colour. Only for the frames rendered here: the exported colours are baked from the plain material.
+def leafy(mat):
+    if not mat or not mat.use_nodes or mat.get('leafy'): return
+    nt = mat.node_tree; pb = nt.nodes.get('Principled BSDF')
+    if not pb or not pb.inputs['Alpha'].is_linked or not pb.inputs['Base Color'].is_linked: return
+    out = next((n_ for n_ in nt.nodes if n_.type == 'OUTPUT_MATERIAL' and n_.is_active_output), None)
+    if not out or not out.inputs['Surface'].is_linked: return
+    col = pb.inputs['Base Color'].links[0].from_socket; alp = pb.inputs['Alpha'].links[0].from_socket
+    tint = nt.nodes.new('ShaderNodeMix'); tint.data_type = 'RGBA'; tint.blend_type = 'MULTIPLY'; tint.inputs[0].default_value = 1.0
+    nt.links.new(col, tint.inputs[6]); tint.inputs[7].default_value = (1.0, 1.25, 0.45, 1)          # light through a leaf is yellow-green
+    tl = nt.nodes.new('ShaderNodeBsdfTranslucent'); nt.links.new(tint.outputs[2], tl.inputs['Color'])
+    tr = nt.nodes.new('ShaderNodeBsdfTransparent')
+    cut = nt.nodes.new('ShaderNodeMixShader'); nt.links.new(alp, cut.inputs[0]); nt.links.new(tr.outputs[0], cut.inputs[1]); nt.links.new(tl.outputs[0], cut.inputs[2])
+    both = nt.nodes.new('ShaderNodeMixShader'); both.inputs[0].default_value = 0.45
+    # a leaf's skin is waxy but not a mirror: scans that arrive nearly smooth made every leaf a black blade with a white streak
+    rl = pb.inputs['Roughness']
+    if rl.is_linked:
+        src = rl.links[0].from_socket; mx = nt.nodes.new('ShaderNodeMath'); mx.operation = 'MAXIMUM'; mx.inputs[1].default_value = 0.42
+        nt.links.new(src, mx.inputs[0]); nt.links.new(mx.outputs[0], rl)
+    else: rl.default_value = max(rl.default_value, 0.42)
+    nt.links.new(pb.outputs[0], both.inputs[1]); nt.links.new(cut.outputs[0], both.inputs[2]); nt.links.new(both.outputs[0], out.inputs['Surface'])
+    mat['leafy'] = 1
+if not AREA_RUN:
+    for m_, c_ in protos.items():
+        if any(k_ in m_ for k_ in ('rock', 'boulder', 'coast')): continue
+        for o_ in c_.objects:
+            if o_.type == 'MESH':
+                for mt_ in o_.data.materials: leafy(mt_)
+def gn_instancer(coll):
+    ng = bpy.data.node_groups.new('inst_' + coll.name, 'GeometryNodeTree')
+    ng.interface.new_socket('Geometry', in_out='INPUT', socket_type='NodeSocketGeometry')
+    ng.interface.new_socket('Geometry', in_out='OUTPUT', socket_type='NodeSocketGeometry')
+    N = ng.nodes; L = ng.links
+    gi = N.new('NodeGroupInput'); go = N.new('NodeGroupOutput'); iop = N.new('GeometryNodeInstanceOnPoints')
+    ci = N.new('GeometryNodeCollectionInfo'); ci.inputs['Collection'].default_value = coll
+    rot = N.new('GeometryNodeInputNamedAttribute'); rot.data_type = 'FLOAT'; rot.inputs['Name'].default_value = 'rot'
+    scl = N.new('GeometryNodeInputNamedAttribute'); scl.data_type = 'FLOAT'; scl.inputs['Name'].default_value = 'scl'
+    cx = N.new('ShaderNodeCombineXYZ'); L.new(rot.outputs['Attribute'], cx.inputs['Z'])
+    L.new(gi.outputs[0], iop.inputs['Points']); L.new(ci.outputs[0], iop.inputs['Instance'])
+    L.new(cx.outputs[0], iop.inputs['Rotation']); L.new(scl.outputs['Attribute'], iop.inputs['Scale'])
+    L.new(iop.outputs[0], go.inputs[0])
+    return ng
+def scatter_points(name, coll, pts):
+    me = bpy.data.meshes.new('pts_' + name); me.from_pydata([(p[0], p[1], p[2]) for p in pts], [], [])
+    a1 = me.attributes.new('rot', 'FLOAT', 'POINT'); a2 = me.attributes.new('scl', 'FLOAT', 'POINT')
+    for k, p in enumerate(pts):
+        a1.data[k].value = p[3]; a2.data[k].value = p[4]
+    ob = bpy.data.objects.new('pts_' + name, me); scn.collection.objects.link(ob)
+    md = ob.modifiers.new('inst', 'NODES'); md.node_group = gn_instancer(coll)
+    return ob
+for nm_, co_, pts_ in scatter_points_later:
+    if pts_: scatter_points(nm_, co_, pts_)
+by = {}
+for it in S['items']:
+    if it['m'] in protos:
+        by.setdefault(it['m'], []).append((it['x'], it['y'], it['z'], it['r'], it['s']))
+if AREA_RUN:
+    for m, pts in by.items():
+        scatter_points(m, protos[m], pts)
+# (for the frames rendered here the scanned models are set out by p38_place.py: one plant of a file at each place, not the whole file)
+

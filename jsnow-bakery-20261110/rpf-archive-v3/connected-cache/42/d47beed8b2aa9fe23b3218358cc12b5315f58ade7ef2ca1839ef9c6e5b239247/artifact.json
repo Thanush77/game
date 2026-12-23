@@ -1,0 +1,29 @@
+{
+  "output": {
+    "bytes": 3044,
+    "path": "shader.metallib",
+    "sha256": "933a2eed4f06e303feaf89066113275fae710f3fb7a2a9f9dbf5c5f159fa6cbb"
+  },
+  "owner": 42,
+  "recipe": "dxbc-mov-rgba8unorm-ios18-metal31-v1",
+  "reflection": {
+    "argumentCount": 0,
+    "argumentTable": 4294967295,
+    "bytes": 3044,
+    "constantCount": 0,
+    "constantTable": 4294967295,
+    "entry": "jsnow_baked_entry",
+    "profile": "mov-rgba8unorm-v1",
+    "sampleMask": 4294967295,
+    "stage": "vertex",
+    "target": "ios18.0-metal3.1",
+    "unormMask": 0,
+    "version": 1
+  },
+  "runtimeBindingQualified": false,
+  "sourceSHA256": "7ec49643a08e54028541fe1f62ea060d43d204a9788111243ef46993607f5f57",
+  "taskCacheKey": "884d82a6c8aefa82209b98696dc76d09c511ef28669e164b6777a3d74d64c536",
+  "toolSHA256": "6498b00360f93b780c227b83b5fbd39705f2005776cb0ae05418e61b680a171c",
+  "version": 1,
+  "wholeGamePrepared": false
+}

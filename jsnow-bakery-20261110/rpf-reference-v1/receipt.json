@@ -1,0 +1,27 @@
+{
+  "status": "PUBLIC_FORMAT_AND_ALGORITHM_REFERENCE_ONLY",
+  "references": [
+    {
+      "url": "https://raw.githubusercontent.com/dexyfex/CodeWalker/master/CodeWalker.Core/GameFiles/RpfFile.cs",
+      "file": "RpfFile.cs",
+      "bytes": 104181,
+      "sha256": "854edb2513377be21c4acdcd386b4f99a6bc5aa48b2c614822285e334a10045c",
+      "gitBlobSHA": "bed44c61f5cc160b4f6b3802b85f180c0a1efa99"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/dexyfex/CodeWalker/master/CodeWalker.Core/GameFiles/Utils/GTACrypto.cs",
+      "file": "GTACrypto.cs",
+      "bytes": 17087,
+      "sha256": "4a74b67024d77f3c69aad5cf04ac3db04674f4a319d22a844211807618b04afa",
+      "gitBlobSHA": "d6ccd471f96f657e16548cef91fea34587afec7b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/dexyfex/CodeWalker/master/CodeWalker.Core/GameFiles/Utils/GTAKeys.cs",
+      "file": "GTAKeys.cs",
+      "bytes": 91254,
+      "sha256": "0417c3efb9882d588bf1702567cec9828658d44265f691179517de4491847f6e",
+      "gitBlobSHA": "b8f8ad8623f59680e703d452a1e5def1930fe8b4"
+    }
+  ],
+  "gameKeysDownloaded": false
+}

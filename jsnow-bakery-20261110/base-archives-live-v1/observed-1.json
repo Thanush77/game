@@ -1,0 +1,45 @@
+{
+  "aaaGameplayQualified" : false,
+  "allSendsToSavedMessages" : true,
+  "applicationState" : 0,
+  "buildID" : "20261110085823",
+  "canPlay" : false,
+  "catalogSHA256" : "7165fef389cd1fc4b0063a1c7b47974ebecd4d095a66d64e95bc614f5fd21f5c",
+  "declaredGameBytes" : 48861697255,
+  "declaredGameFiles" : 199,
+  "declaredGameParts" : 202,
+  "externalGameHost" : false,
+  "fiveHourHeatQualified" : false,
+  "fps120Qualified" : false,
+  "game" : "GTA5",
+  "gameExecuted" : false,
+  "injectedTelegramReplies" : false,
+  "liveTelegram" : true,
+  "manifestSHA256" : "80b294bdb7078eeb9f708847d5bd4186a643abf42f80d598fa689340f0edb241",
+  "manualControlsConfirmed" : false,
+  "message" : "Preparing your GTA V assets…",
+  "metadataPartsResolved" : 202,
+  "phase0Complete" : false,
+  "preexistingContentChecksums" : false,
+  "requests" : {
+    "createPrivateChat" : 1,
+    "downloadFile" : 3,
+    "getMe" : 17,
+    "getMessages" : 9,
+    "searchChatMessages" : 2
+  },
+  "restorePass" : false,
+  "runID" : "gta-99da73b201a14c86a3202bd62c9219cd",
+  "schema" : "jsnow.gta-asset-input-device\/1",
+  "selectedOriginalPaths" : [
+    "common.rpf",
+    "x64a.rpf"
+  ],
+  "stage" : "recovering-gta-assets",
+  "status" : "RUNNING",
+  "tenPercentQualified" : false,
+  "titleTransfers" : [
+
+  ],
+  "updatedUTC" : "2026-11-10T09:15:28Z"
+}

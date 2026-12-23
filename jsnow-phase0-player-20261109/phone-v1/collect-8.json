@@ -1,0 +1,66 @@
+{
+  "error" : {
+    "code" : 7000,
+    "domain" : "com.apple.dt.CoreDeviceError",
+    "userInfo" : {
+      "NSLocalizedDescription" : {
+        "string" : "The specified file could not be transferred."
+      },
+      "NSUnderlyingError" : {
+        "error" : {
+          "code" : 260,
+          "domain" : "NSCocoaErrorDomain",
+          "userInfo" : {
+            "NSFilePath" : {
+              "string" : "/private/var/mobile/Containers/Data/Application/65D18A3A-2604-426B-AAEE-F472CC219FF4/Documents/JSNOWPhase0/native-game-e2f1240fe2974e6da24869b98774b49c/saves/id1/jsnow_phone_slot.sav"
+            },
+            "NSUnderlyingError" : {
+              "error" : {
+                "code" : 2,
+                "domain" : "NSPOSIXErrorDomain",
+                "userInfo" : {
+
+                }
+              }
+            },
+            "NSURL" : {
+              "url" : "file:///private/var/mobile/Containers/Data/Application/65D18A3A-2604-426B-AAEE-F472CC219FF4/Documents/JSNOWPhase0/native-game-e2f1240fe2974e6da24869b98774b49c/saves/id1/jsnow_phone_slot.sav"
+            }
+          }
+        }
+      },
+      "NSURL" : {
+        "url" : "file:///Users/syedkhaja/game/Reports/local/jsnow-phase0-player-20261109/phone-v1/device-data/saves/id1/jsnow_phone_slot.sav"
+      }
+    }
+  },
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "--timeout",
+      "12",
+      "--json-output",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-player-20261109/phone-v1/collect-8.json",
+      "device",
+      "copy",
+      "from",
+      "--device",
+      "IPHONE-ID-REMOVED",
+      "--domain-type",
+      "appDataContainer",
+      "--domain-identifier",
+      "local.HaloCubeNode",
+      "--source",
+      "Documents/JSNOWPhase0/native-game-e2f1240fe2974e6da24869b98774b49c/saves/id1/jsnow_phone_slot.sav",
+      "--destination",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-player-20261109/phone-v1/device-data/saves/id1/jsnow_phone_slot.sav"
+    ],
+    "commandType" : "devicectl.device.copy.from",
+    "environment" : {
+      "TERM" : "dumb"
+    },
+    "jsonVersion" : 2,
+    "outcome" : "failed",
+    "version" : "397.24"
+  }
+}

@@ -1,0 +1,18 @@
+[
+  {
+    "format" : "rage-rpf7",
+    "index" : 0,
+    "inspectedBytes" : 65536,
+    "path" : "common.rpf",
+    "sha256" : "211bc36d03c0039c67e63b81d523b55345678cc09d48e24f8545311b10d89453",
+    "size" : 27703808
+  },
+  {
+    "format" : "rage-rpf7",
+    "index" : 1,
+    "inspectedBytes" : 65536,
+    "path" : "x64a.rpf",
+    "sha256" : "1738c8481fb46c31439ca112e937953de69bbd135c1a50baea04b1d1a5f3dd31",
+    "size" : 44112896
+  }
+]

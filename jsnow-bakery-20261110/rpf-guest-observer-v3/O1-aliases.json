@@ -1,0 +1,1 @@
+{"schema":"jsnow.rpf-guest-fingerprints/1","base":"0x1000","imageBytes":128,"alignmentBytes":8,"elapsedSeconds":0.000024000,"timeBoundReached":false,"matchesTruncated":false,"keyBytesWritten":false,"groups":[{"width":32,"targets":2,"readableWindows":13,"deniedWindows":0,"matches":[{"index":7,"address":"0x1008"},{"index":8,"address":"0x1008"}]}]}

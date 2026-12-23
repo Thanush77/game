@@ -1,0 +1,33 @@
+{
+  "canPlay": false,
+  "outputs": [
+    {
+      "bytes": 2366,
+      "path": "index.json",
+      "sha256": "c6bb1c50a14ea1b3b81eb1be4a7b1d272f20ff77ddd046007e47dc623c765273"
+    },
+    {
+      "bytes": 11,
+      "path": "files/000001.bin",
+      "sha256": "03001d29a154d09216f4e3252151fccaec3b7ca63dfc13449ef8cbacf8d2373b"
+    },
+    {
+      "bytes": 184,
+      "path": "files/000002.bin",
+      "sha256": "1e671e66b1f4b4d7865334f8866a7ad4c1551b16997ecd5708ccf9a5f7dd6dfd"
+    },
+    {
+      "bytes": 480,
+      "path": "files/000003.bin",
+      "sha256": "7ec49643a08e54028541fe1f62ea060d43d204a9788111243ef46993607f5f57"
+    }
+  ],
+  "owner": 42,
+  "readerSHA256": "7a910fc33d10058ef77e7ba76977b2c9e4b6ce6d94bff44827c81cb776ca717c",
+  "recipe": "rpf7-index-binary-resource-inputs-v2",
+  "sourceSHA256": "4b4f16c162f94a9cf474da6deb7cc601e96b056754ce85c9abb2c6686f1d02a8",
+  "taskCacheKey": "2f2e0acf2fd18361d137becdf7e846e105f6d74edb3940520a2ad0d130e98303",
+  "textureReaderSHA256": "51d1c59cd59189e174808318e21d878189f7c463242919cd6a5a5f86545e3271",
+  "version": 1,
+  "wholeGamePrepared": false
+}

@@ -1,0 +1,26 @@
+{
+  "status": "SIGNED_UNIFIED_NATIVE_TITLE_HALLOW_READY_NOT_INSTALLED",
+  "startedUTC": "2026-11-09T09:11:47.910081+00:00",
+  "buildReceiptSHA256": "125f95882112dd2444d07dd3fe430dc1bb168771991f9378a31ab2c36ac33078",
+  "referenceConfigurationSHA256": "0eaeff1cc9a08519d0cf4c5c9888588af606a1fae156455733a641cd1e19a1a5",
+  "sourceSHA256": {
+    "Scripts/sign_hallow_prepared.py": "c90e175c4a7e7f69e41ce0bac7a3c5becf221d08a0d39382f4a81380b8fe2acf",
+    "Scripts/renew_hallow_development_profile.py": "8a7c5fb484578fafe744f833760f24bb6daca6657e8f2ccf8330d116a78fb5f8"
+  },
+  "bundleIdentifier": "local.PCGameRuntime",
+  "buildID": "20261109090826",
+  "installed": false,
+  "phoneUsed": false,
+  "liveTelegram": false,
+  "phase0Complete": false,
+  "aaaGameplayQualified": false,
+  "accountPrefixRestoredFromSignedReference": true,
+  "app": "/Users/syedkhaja/game/Reports/local/jsnow-phase0-telegram-20261109/signed-v3/HALLOW.app",
+  "signedExecutableSHA256": "e0cb43cbcc575bfb099b4fb1b5f1d2f00e7926e89af21da44e0e389be32872b6",
+  "profileExpirationUTC": "2026-11-16T08:51:20",
+  "preservedNativeSections": 35,
+  "originalAccountRightsPreserved": true,
+  "appBytes": 48785758,
+  "gamePAKsBundled": false,
+  "finishedUTC": "2026-11-09T09:11:49.818429+00:00"
+}

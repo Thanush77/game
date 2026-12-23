@@ -1,0 +1,41 @@
+{
+  "status": "INCOMPLETE",
+  "startedUTC": "2026-10-28T07:52:41.812788+00:00",
+  "jobs": 2,
+  "signed": false,
+  "installed": false,
+  "phoneUsed": false,
+  "gameplayQualified": false,
+  "bundleIdentifier": "local.HaloReleaseLab",
+  "sourceSHA256": {
+    "ios/AppDelegate.swift": "e8cd2a16a2a55508aef9745d209a6ecaf0031a65c1757ab5d579cf9cc2fb5014",
+    "ios/HaloConnection.swift": "25a3aec84ba8b06a62f4a47e90146363cda2b44a84f5071b1fa8eff2dce52734",
+    "ios/HaloDisplay120.swift": "f996cb2018ec83deaf8b9f8263666d9aa5f0e7c463325227000d77039b089144",
+    "ios/HaloFrameMailbox.swift": "f2c56db3d0b13d9f723fdc41062a56476d1098ec22681ba88afcb58eea140f29",
+    "ios/HaloProtocol.swift": "f313d0f15f815a6f0e491a955faefb00d0f3dabb568cec8939ad9ae28aab2173",
+    "ios/HaloReassembler.swift": "43621dabf38ab1d70022145f6c545bd8d54f42b3ba117ccc5b68c91b0ea1bec7",
+    "ios/HaloVideoDecoder.swift": "9d39f6d67e73ff0a76a771ef9842116202dc25202472648980e90f6dc52db446",
+    "ios/HaloViewController.swift": "ca63bd97d161087007a8f14f7e72ecea2d0b93d4e2e485bb11ebbe6a4f3bb83c",
+    "ios/Info.plist": "b7f61c24e6b39c824efa13513c70c5fb4dd31ce92f72f4ec878448479c46468f",
+    "Tools/build_ios.py": "ffaa59f1b3371b7f6b4d0f59ac490b73582c4089c214f4e2284810d509c92432"
+  },
+  "command": [
+    "xcodebuild",
+    "-project",
+    "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/HaloClient.xcodeproj",
+    "-target",
+    "HaloClient",
+    "-configuration",
+    "Release",
+    "-sdk",
+    "iphoneos",
+    "-jobs",
+    "2",
+    "CODE_SIGNING_ALLOWED=NO",
+    "CODE_SIGNING_REQUIRED=NO",
+    "COMPILER_INDEX_STORE_ENABLE=NO",
+    "SYMROOT=/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/products",
+    "OBJROOT=/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/app-v1/intermediates",
+    "build"
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "aaaGameplayQualified" : false,
+  "allSendsToSavedMessages" : true,
+  "buildID" : "20261109090826",
+  "externalGameHost" : false,
+  "fiveHourHeatQualified" : false,
+  "fps120Qualified" : false,
+  "injectedTelegramReplies" : false,
+  "liveTelegram" : true,
+  "manualControlsConfirmed" : false,
+  "message" : "Connecting your Telegram library…",
+  "phase0Complete" : false,
+  "requests" : {
+
+  },
+  "restorePass" : false,
+  "runID" : "tg-90b75b4831334f289aaa35c033f67445",
+  "schema" : "jsnow.prepared-telegram-device\/1",
+  "stage" : "connecting",
+  "status" : "RUNNING",
+  "tenPercentQualified" : false,
+  "titleTransfers" : [
+
+  ],
+  "updatedUTC" : "2026-11-09T09:12:53Z"
+}

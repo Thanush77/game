@@ -1,0 +1,326 @@
+{
+  "aaaGameplayQualified": false,
+  "actualGameGPUImageVerified": true,
+  "actualSaveBytes": 94277,
+  "actualSaveSHA256": "e749b38281b22528329ab0d4eac8c2c6ff6a8ed1cf4fc94283bee1a6c66fe535",
+  "artifactSHA256": {
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v5/AudioRing.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v5/AudioRing.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v5/NativePlayer.app/NativePlayer": "b59b6e5a9f1571831d7ad75af5c3f3163b50baed8da36ac2ab6dab5c2725a555",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v5/NativePlayer.app/display.metallib": "080bf6418af2d04e8d6a9fc6c18387cd4e08b4fc79ea415bf530927407ec9eb3",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v5/PlayerBridge.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v5/PlayerBridge.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v5/clone-pak0.pak.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v5/clone-pak0.pak.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v5/clone-pak1.pak.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v5/clone-pak1.pak.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v5/display-library.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v5/display-library.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v5/display-shader.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v5/display-shader.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v5/imports.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v5/imports.stdout": "09b5951ae6e0781afabc9a785371df07796cc257059ec68df45252c45cf728ae",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v5/player.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v5/player.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v5/receipt.json": "ae39fe371b5dd0902b9a59812eca64786e4c9ad3f05759492f3fb2a5eafe3317",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v5/sign.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v5/sign.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v5/verify.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/ios-player-v5/verify.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v1/device-data/auto-save-request.json": "62536cc2db39466c9d36225ae0bd3060ba0f1c5ae372566a67914c93d408610e",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v1/receipt.json": "3849915eaf771193cde5d52bd0fa9595f2521ce979a20f13a3e6e233040b5901",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-0.json": "73c2423d2cab5b08f3f358fda57464bc47a098e0e88c82ac57948cd337d112eb",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-0.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-0.stdout": "a6fc14706203cc5304a72673e8fc909fb11eeb926ed6fd7e9870fb4ac4b9673b",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-1.json": "ec713051de4b590b7a7c8069271fe892b85f886c4cb8e52f85649e8f58eca78c",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-1.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-1.stdout": "a6fc14706203cc5304a72673e8fc909fb11eeb926ed6fd7e9870fb4ac4b9673b",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-2.json": "090d4f3b4869d3076fd25354ad5d7468d5a71d3604e3d6cc59eed8a83d99f641",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-2.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-2.stdout": "009bb8acd9cc1730d9c168b8fcad17277a58e4ef43e8aa8bc588486ef37ddd72",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-3.json": "abb6d178d977e6253497c0124b6a2d25a9767c9c0824f6a863b2e661125e6e1f",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-3.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-3.stdout": "009bb8acd9cc1730d9c168b8fcad17277a58e4ef43e8aa8bc588486ef37ddd72",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-4.json": "b7e28c50afc5d1be3f3b14745560e723de82b68144b33b9dc2399efcd7da5512",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-4.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-4.stdout": "dbedcc93752913bf431cad4809cf0428b8c430ad1e0303eb6dec494b3dbb073e",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-5.json": "50a75674d54aa511be2d2b2147966ad799209c7c74ecb362ade6c6ccc7d083ec",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-5.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-5.stdout": "bab690585b185215f712fdab4b5d4e09048547577739e6cd3e184ef8288ad865",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-6.json": "a11a0fe5a5c750e26e40564c325a610a09b5bcc3378572ae68c691b29899deae",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-6.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-6.stdout": "bab690585b185215f712fdab4b5d4e09048547577739e6cd3e184ef8288ad865",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-7.json": "ac9a8aac33ba6a198bfd1671a535890ddabebc117c22d8b191c86da5f566cf4e",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-7.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-7.stdout": "f166c909a7d991a03f5ba49e991d00dcf1fd1a3ead862be944bc920ed9cd0002",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-8.json": "3b151a3ca86b5799a1150fa1a34930ce644daee5aa3cec052c8bab8779f405af",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-8.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-8.stdout": "f166c909a7d991a03f5ba49e991d00dcf1fd1a3ead862be944bc920ed9cd0002",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-9.json": "627ff00413a351effad197684a450ac494df72335b72756642c20a15a4e50edf",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-9.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/collect-9.stdout": "13cac30008d9f5c3d5fdd6916d95b825525050d72f616636170b175621768319",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/device-data/actual-game-gpu.png": "64f0b3121ccc29ac3d545a1e2f7149ab7eccdde919961f7f8e3aacc643bfbfe5",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/device-data/auto-before-load.json": "b8db1b5014311a7c07f86fbbfb267e4cef3141bbab962a9466dcbe0448a02d51",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/device-data/auto-ended.json": "4b348531333488944123fa97397abd7f9d7114d42268f4203b976b893b54a3b9",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/device-data/auto-restored.json": "56f615da648b13763c20fe72a817335948c1b5fd0e4f8eaf50df17373f4350ca",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/device-data/auto-save-request.json": "50ce391ad685ff614ed0885d47509f78e5ad533571861df77b18d100bc7437d0",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/device-data/gpu.jsonl": "8485f0b4da2710f3a40c13bdf98487d57ec85b773457018d3c36f03db59debbb",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/device-data/presentations.jsonl": "6288e38efa111cfd64f7f02400fca5447fd52538619448c3a69fdc64b3815165",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/device-data/samples.jsonl": "c4a4dd70ff1ebe61959d904194a2a8e90c867a63e97d354dfe5bc3914ebab834",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/device-data/saves/id1/jsnow_phone_slot.sav": "e749b38281b22528329ab0d4eac8c2c6ff6a8ed1cf4fc94283bee1a6c66fe535",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/device-data/session.json": "7df7841cebd21f46a0038ee12c0ed4a676c45048b3acfc8c17fbdd408dcb754e",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/install.json": "79bc6b37c4076019f3de7741e992e1dcfa6e306785b19a923415e562cc2903da",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/install.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/install.stdout": "93aea0a074c38ac1467a906935c36f7bd07aba2664978f4e22c2a458141c6aac",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/launch.json": "f145aeacb2c5c1bbdd01f68dfb494875e5b8320bd1fb3963e20e56054b081f9e",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/launch.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/launch.stdout": "42cded8ec6f3313e675914497d350a5ae962476b585310d1248484f4204d719b",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/lock.json": "f873490a91addc9d7048fa5a151a1dbd7d6561f6eafdc225ac40bf07912693f4",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/lock.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/lock.stdout": "094b0a30ccf422b85369fd3252dff5185f5e3f342a131fb43fc77c0f7a6f2156",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/metrics.json": "fc1ef83dc88b53d97bf6a303c4b2ff9c564973a27802b7ba5e70a66906d44c39",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-0.json": "9c0f8d25c8cedc77c286bf317b1a3aec1e4826e6a01d811e80bb34e30da3e8a7",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-0.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-0.stdout": "16c6280eba7f6001bf084d8b433b777b2f5f7eadd660c0565c942fe001433314",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-1.json": "2b113e961487fcbf8e5b7379508e1fdf7b5cf7b852024bd677297ecc87e0a0a5",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-1.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-1.stdout": "9f01b8edfc067a8ad52e2080160bec2f955889c541cbab8ea1dbb14336e0a8b6",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-2.json": "3fa1efa143c5721371d17e7b45f81d3b28dfa42ccd394b3e0886ad9360dca8f6",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-2.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-2.stdout": "6e27a997abc81cfd105c1e2d5fbc76b5a835c6bd6fc788fddb5998f000105726",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-3.json": "26273779b6d898f137e93a17046558ab11cda6d23dab5705b3b3e5e699de96b2",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-3.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-3.stdout": "b05f6e3c485a37fa6c35c386a1ced414425882069c56005d39effab1d277a9f8",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-4.json": "a6e0ef8a69fb98ffbe4df800b719f2fe80e481f6f2095c5dcddad3283b984c07",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-4.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-4.stdout": "cd2264b6fbe2183f56acab35280dbbaec3eaed98bcd8eba6e638092684ebac5d",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-5.json": "97a399ec7f2e3446a0e0da6576302e3010852c80f9aeeb137a9be6a70df1893d",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-5.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-5.stdout": "bdef6f3436d0765d24cc18cd7e0aa7eb13f5f136158bf377160f6938f6f9c24a",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-6.json": "84280f5c405c6294fb9e81f42dd3cc98ab36ac469787db0ef5dedea60a3f6f7a",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-6.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-6.stdout": "1f1fb84ede8e3c78393d163c2b4dde18bba5b9bb35e19659ec812f3d6a7de06f",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-7.json": "649e7e4cd6f7be66fda787ea4f52a49893f939b80393c775a4c4047f6b380226",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-7.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-7.stdout": "eb8a01e99a58f376224c37424beea2f1cd74ea70f21d19604822ce017b66094e",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-8.json": "2f1f58a5f97a8da2c809fe2de1aad8fc5b9dcf6071023cff5fccc2f5c9200396",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-8.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observe-8.stdout": "1aad0ddedc2731dace2c1de3c382bb2fa533ecc1e9ffbe4ea4387a0babd8b4ce",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observed-session-0.json": "d1c78e995140932081fd65cda632f46675b87b21a06417170b8570aff5dd3513",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observed-session-1.json": "f1f239f4a8c260409176d2098bbd0e365f1b8cebd59d4ad7f72fe97f852e9d8c",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observed-session-2.json": "2ddcca0ee07ff16a8cb2395c22cc330bfe4499e93b98fb14ec2727edd7add4b0",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observed-session-3.json": "a4008c0fcbd45cb9f8b1f805344b822edbb69de1d789c3ff680da08ffbee655c",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observed-session-4.json": "1a1133201d32efe6d143720ce92e1bbad5ccf372e7ffdf52d13c489c98d553a0",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observed-session-5.json": "310f80c4195738c2b6c414ca8ea0064bcbfaa7ad369663b0dac737477ad71a47",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observed-session-6.json": "696eb33a75d526212fa39ce6d42c42a9b33f3ca84baed33555893648ea0ef3a5",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observed-session-7.json": "2e5192dd10b14664b7de6adf5de59cd5574da7080ab24371a0c748df4b36b1db",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/observed-session-8.json": "7df7841cebd21f46a0038ee12c0ed4a676c45048b3acfc8c17fbdd408dcb754e",
+    "Reports/local/jsnow-phase0-player-20261109/phone-v2/receipt.json": "49ad5c6a246ce066230fa8e604dbce75d9bc36c469771bb9ac04bf32daf69bf3"
+  },
+  "buildReceiptSHA256": "ae39fe371b5dd0902b9a59812eca64786e4c9ad3f05759492f3fb2a5eafe3317",
+  "createdUTC": "2026-11-09T08:17:56.876609+00:00",
+  "fiveHourHeatQualified": false,
+  "frozenProjectSources": {
+    "Docs/AGENT-COORDINATION.md": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/phone-evidence-v1-sources/Docs/AGENT-COORDINATION.md",
+      "sha256": "4d5ea08df4d321fd95f526a4a6af5bb8069976a8113276ae9f82ae09f9e8ce74"
+    },
+    "Docs/JSNOW-MAC-BAKERY.md": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/phone-evidence-v1-sources/Docs/JSNOW-MAC-BAKERY.md",
+      "sha256": "f5d7f71047c1a3790444f29c0fb6079dad95ac48e9cdec9c05221106525390ce"
+    },
+    "Docs/JSNOW-PHASE0-NATIVE-GAME.md": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/phone-evidence-v1-sources/Docs/JSNOW-PHASE0-NATIVE-GAME.md",
+      "sha256": "af9dcbb90460dd312a2dd9217898a9756fb7dfcdc2dd4e3aced7d1fdd306f709"
+    },
+    "Docs/JSNOW-PHASE0-PLAYER.md": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/phone-evidence-v1-sources/Docs/JSNOW-PHASE0-PLAYER.md",
+      "sha256": "d3f46fc95ee1bc945cea9debdc3ecad332a5c7d33118385861121cf2bbddd3b1"
+    },
+    "Scripts/build_jsnow_phase0_player_ios.py": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/phone-evidence-v1-sources/Scripts/build_jsnow_phase0_player_ios.py",
+      "sha256": "04ef8c1d73c6a7e6ec1ac235c3a5601eaf40cd9bce39b1e00d0e769726ce4f07"
+    },
+    "Scripts/renew_hallow_development_profile.py": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/phone-evidence-v1-sources/Scripts/renew_hallow_development_profile.py",
+      "sha256": "8a7c5fb484578fafe744f833760f24bb6daca6657e8f2ccf8330d116a78fb5f8"
+    },
+    "Scripts/run_jsnow_phase0_player_device.py": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/phone-evidence-v1-sources/Scripts/run_jsnow_phase0_player_device.py",
+      "sha256": "50dd2b493a0a9bf811f0beb1ee91a698a1043bbaf494d17956e8986b156d73b1"
+    },
+    "Scripts/seal_jsnow_phase0_phone.py": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/phone-evidence-v1-sources/Scripts/seal_jsnow_phase0_phone.py",
+      "sha256": "62b79924f238f74205fb9614f882e733d243d0eed1f20317f9b75b8b21078251"
+    },
+    "ThirdParty/NOTICES.md": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/phone-evidence-v1-sources/ThirdParty/NOTICES.md",
+      "sha256": "ac79458c3143171af126fc20f2d07f6c8a9b0ae1fd02692253981fa5ad7a3b49"
+    },
+    "jsnow/Phase0/AudioRing.c": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/phone-evidence-v1-sources/jsnow/Phase0/AudioRing.c",
+      "sha256": "596643148881cae78f8c9fa490164d999f070df3471e1d01cd1214dc5d36d5cc"
+    },
+    "jsnow/Phase0/ColorMap.h": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/phone-evidence-v1-sources/jsnow/Phase0/ColorMap.h",
+      "sha256": "849e9f97ea1293c03cb2b021ef224545efd349fdd18227abf96f43601a5b8a39"
+    },
+    "jsnow/Phase0/Display.metal": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/phone-evidence-v1-sources/jsnow/Phase0/Display.metal",
+      "sha256": "cfd77c9f29c035f4a1db452353793e71d4a5e9171d7784e74fd17545a734a171"
+    },
+    "jsnow/Phase0/NativePlayer.swift": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/phone-evidence-v1-sources/jsnow/Phase0/NativePlayer.swift",
+      "sha256": "3a37ea7163947b70883aa15b5e2243b297eb69098ed289f163a46d833b1bd92e"
+    },
+    "jsnow/Phase0/NativePlayerApp.swift": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/phone-evidence-v1-sources/jsnow/Phase0/NativePlayerApp.swift",
+      "sha256": "e05c068d54216930eeacbb84df4f42e0ec19bdb231a5209202cf04cb67d0a54b"
+    },
+    "jsnow/Phase0/PlayerBridge.c": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/phone-evidence-v1-sources/jsnow/Phase0/PlayerBridge.c",
+      "sha256": "261eac3321212422c71a397dfb4753309cdb3d40c851a152108c55a09ab30381"
+    },
+    "jsnow/Phase0/PlayerBridge.h": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/phone-evidence-v1-sources/jsnow/Phase0/PlayerBridge.h",
+      "sha256": "0d088f9e4ab344f1e23e29947827792e0b6971646dd02014d4c1363690c84def"
+    },
+    "jsnow/Phase0/SurfaceBounds.h": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/phone-evidence-v1-sources/jsnow/Phase0/SurfaceBounds.h",
+      "sha256": "442acd40921025f5e4e0381db240f30c2dabb9ca5b89d74ef78182cb3d9fff55"
+    },
+    "jsnow/Phase0/TitleHost.c": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/phone-evidence-v1-sources/jsnow/Phase0/TitleHost.c",
+      "sha256": "675ac36e9585087fea65e65c5bf1f311ab717135188ec45d9c428ba49f101cd2"
+    },
+    "jsnow/Phase0/TitleHost.h": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/phone-evidence-v1-sources/jsnow/Phase0/TitleHost.h",
+      "sha256": "3d869fd3a7f2a20c504d7a8db41e2872902d835262228f148c12da11a142f091"
+    },
+    "jsnow/Phase0/Visibility.h": {
+      "frozenPath": "Reports/local/jsnow-phase0-player-20261109/phone-evidence-v1-sources/jsnow/Phase0/Visibility.h",
+      "sha256": "336ecda2c57fd975ec285d1ba87527ba0bf4a69698796517cb257af70fcffb87"
+    }
+  },
+  "knownLimits": [
+    "one25ms native-load interval",
+    "static buffers in part of the automatic run",
+    "audible quality/manual controls awaiting creator confirmation",
+    "CPU software game renderer at320x200",
+    "not live Telegram title/save flow",
+    "connected USB battery reading is not a drain measurement"
+  ],
+  "liveTelegram": false,
+  "locked120FPSQualified": false,
+  "manualConfirmationPending": true,
+  "manualControlsConfirmed": false,
+  "maxSettingsQualified": false,
+  "metrics": {
+    "callbackCPUms": {
+      "p50": 1.2948333751410246,
+      "p95": 2.138999989256263,
+      "p99": 2.38475005608052
+    },
+    "changedBufferTransitionsPerSecond": 49.35448021621262,
+    "changedSuccessivePixelBuffers": 1431,
+    "displayGPUmsP50": 0.501750037074089,
+    "distinctGameFrameIDs": 3478,
+    "durationSeconds": 28.99432825006079,
+    "gpuSubmissionErrors": 0,
+    "intervalMS": {
+      "p50": 8.334083366207778,
+      "p95": 8.334166603162885,
+      "p99": 8.334166719578207
+    },
+    "intervalsOver12_5ms": 1,
+    "lastSample": {
+      "activeSeconds": 34.061430624950056,
+      "audioDroppedFrames": 0,
+      "audioQueuedFrames": 1685,
+      "audioRead": 1631115,
+      "audioUnderrunFrames": 1713,
+      "audioWritten": 1634800,
+      "backpressure": 0,
+      "batteryLevel": 0.800000011920929,
+      "deferredSteps": 0,
+      "footprintBytes": 144623480,
+      "nativeStatements": 1020011,
+      "presentedPerSecond": 116.99145475105449,
+      "processCPUPercentOfOneCore": 28.36182840524294,
+      "thermalState": 0,
+      "wallTime": 882937.6685452919
+    },
+    "nativeEndSnapshot": {
+      "frames": 4202,
+      "health": 100,
+      "label": "auto-ended",
+      "map": "lq_e0m1",
+      "nativeStatements": 1050087,
+      "nonzeroAudioSamples": 515823,
+      "origin": [
+        556.2337646484375,
+        2075.493408203125,
+        -82.55863189697266
+      ],
+      "programLoads": 3,
+      "serverTime": 3.7750003691762686,
+      "steps": 4201
+    },
+    "presentations": 3478,
+    "presentedFPS": 119.92000538907847,
+    "processCPUPercentOfOneCoreP50": 24.969000205354924,
+    "scope": "short original free-game runtime/display exercise; not five-hour heat, 10% chip power, max graphics, or universal PC support",
+    "thermalStates": [
+      0
+    ],
+    "unpresentedOrSkippedCallbackCount": 3,
+    "window": "actual presented timestamps, active game seconds 5 through 34; warmup excluded"
+  },
+  "movingLookWindows": [
+    {
+      "changedBufferTransitionsPerSecond": 119.98898511233267,
+      "changedPixelBuffers": 239,
+      "endActiveSeconds": 8,
+      "measuredSeconds": 1.9918494999874383,
+      "presentations": 240,
+      "presentedFPS": 119.98898511233267,
+      "startActiveSeconds": 6
+    },
+    {
+      "changedBufferTransitionsPerSecond": 119.98898511233267,
+      "changedPixelBuffers": 239,
+      "endActiveSeconds": 16,
+      "measuredSeconds": 1.9918494999874383,
+      "presentations": 240,
+      "presentedFPS": 119.98898511233267,
+      "startActiveSeconds": 14
+    }
+  ],
+  "nativeRuntimeCodeGeneration": false,
+  "originalAssetsUnchanged": true,
+  "pdfSHA256": "0598dd66f781f1b92eedcb5be2dc94d857c2420173752d5bd69559d53658946e",
+  "phase0Complete": false,
+  "phoneGameExecuted": true,
+  "phoneReceiptSHA256": "49ad5c6a246ce066230fa8e604dbce75d9bc36c469771bb9ac04bf32daf69bf3",
+  "scope": "One35-second native small-title run; bundled free title, no host streaming; no universal PC/AAA performance inference",
+  "sourceBindingsSHA256": {
+    "Scripts/build_jsnow_phase0_player_ios.py": "04ef8c1d73c6a7e6ec1ac235c3a5601eaf40cd9bce39b1e00d0e769726ce4f07",
+    "Scripts/renew_hallow_development_profile.py": "8a7c5fb484578fafe744f833760f24bb6daca6657e8f2ccf8330d116a78fb5f8",
+    "Scripts/run_jsnow_phase0_player_device.py": "50dd2b493a0a9bf811f0beb1ee91a698a1043bbaf494d17956e8986b156d73b1",
+    "ThirdParty/NOTICES.md": "ac79458c3143171af126fc20f2d07f6c8a9b0ae1fd02692253981fa5ad7a3b49",
+    "jsnow/Phase0/AudioRing.c": "596643148881cae78f8c9fa490164d999f070df3471e1d01cd1214dc5d36d5cc",
+    "jsnow/Phase0/ColorMap.h": "849e9f97ea1293c03cb2b021ef224545efd349fdd18227abf96f43601a5b8a39",
+    "jsnow/Phase0/Display.metal": "cfd77c9f29c035f4a1db452353793e71d4a5e9171d7784e74fd17545a734a171",
+    "jsnow/Phase0/NativePlayer.swift": "3a37ea7163947b70883aa15b5e2243b297eb69098ed289f163a46d833b1bd92e",
+    "jsnow/Phase0/NativePlayerApp.swift": "e05c068d54216930eeacbb84df4f42e0ec19bdb231a5209202cf04cb67d0a54b",
+    "jsnow/Phase0/PlayerBridge.c": "261eac3321212422c71a397dfb4753309cdb3d40c851a152108c55a09ab30381",
+    "jsnow/Phase0/PlayerBridge.h": "0d088f9e4ab344f1e23e29947827792e0b6971646dd02014d4c1363690c84def",
+    "jsnow/Phase0/SurfaceBounds.h": "442acd40921025f5e4e0381db240f30c2dabb9ca5b89d74ef78182cb3d9fff55",
+    "jsnow/Phase0/TitleHost.c": "675ac36e9585087fea65e65c5bf1f311ab717135188ec45d9c428ba49f101cd2",
+    "jsnow/Phase0/TitleHost.h": "3d869fd3a7f2a20c504d7a8db41e2872902d835262228f148c12da11a142f091",
+    "jsnow/Phase0/Visibility.h": "336ecda2c57fd975ec285d1ba87527ba0bf4a69698796517cb257af70fcffb87"
+  },
+  "status": "ACTUAL_IPHONE_OFFLINE_NATIVE_3D_GAME_AND_SHORT_PRESENTATION_MEASUREMENTS_VERIFIED_NOT_FULL_PHASE0",
+  "tenPercentChipPowerQualified": false,
+  "version": 1
+}

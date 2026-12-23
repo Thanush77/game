@@ -1,0 +1,38 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "--timeout",
+      "15",
+      "--json-output",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-telegram-20261109/cloud-restore-v1/collect-3.json",
+      "device",
+      "copy",
+      "from",
+      "--device",
+      "IPHONE-ID-REMOVED",
+      "--domain-type",
+      "appDataContainer",
+      "--domain-identifier",
+      "local.PCGameRuntime",
+      "--source",
+      "Documents/JSNOWPhase0/tg-2efcd4686ad0445f8600c8991064bd9b/samples.jsonl",
+      "--destination",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-telegram-20261109/cloud-restore-v1/device-data/samples.jsonl"
+    ],
+    "commandType" : "devicectl.device.copy.from",
+    "environment" : {
+      "TERM" : "dumb"
+    },
+    "jsonVersion" : 2,
+    "outcome" : "success",
+    "version" : "397.24"
+  },
+  "result" : {
+    "destination" : "file:///Users/syedkhaja/game/Reports/local/jsnow-phase0-telegram-20261109/cloud-restore-v1/device-data/samples.jsonl",
+    "deviceIdentifier" : "BAF81B3E-0311-477E-A0E2-057C31D013BA",
+    "domain" : "appDataContainer",
+    "domainIdentifier" : "local.PCGameRuntime",
+    "source" : "Documents/JSNOWPhase0/tg-2efcd4686ad0445f8600c8991064bd9b/samples.jsonl"
+  }
+}

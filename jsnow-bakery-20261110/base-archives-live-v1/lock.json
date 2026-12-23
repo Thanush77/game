@@ -1,0 +1,29 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "--quiet",
+      "--timeout",
+      "20",
+      "--json-output",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-archives-live-v1/lock.json",
+      "device",
+      "info",
+      "lockState",
+      "--device",
+      "IPHONE-ID-REMOVED"
+    ],
+    "commandType" : "devicectl.device.info.lockState",
+    "environment" : {
+      "TERM" : "dumb"
+    },
+    "jsonVersion" : 2,
+    "outcome" : "success",
+    "version" : "397.24"
+  },
+  "result" : {
+    "deviceIdentifier" : "BAF81B3E-0311-477E-A0E2-057C31D013BA",
+    "passcodeRequired" : false,
+    "unlockedSinceBoot" : true
+  }
+}

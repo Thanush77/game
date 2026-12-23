@@ -1,0 +1,27 @@
+{
+  "status": "HALLOW_NORMAL_LIBRARY_REOPENED",
+  "command": [
+    "xcrun",
+    "devicectl",
+    "--quiet",
+    "--timeout",
+    "25",
+    "--json-output",
+    "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-archive-library-v1/launch.json",
+    "device",
+    "process",
+    "launch",
+    "--device",
+    "IPHONE-ID-REMOVED",
+    "--terminate-existing",
+    "local.PCGameRuntime"
+  ],
+  "gameExecuted": false,
+  "phoneUsed": true,
+  "accountDataModified": false,
+  "gameplayQualified": false,
+  "artifactsSHA256": {
+    "launch.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "launch.json": "1e73bc3d590e294c6d31ad148fe10f8b5caf3d27dcf2f8ac312b0c5c3887a070"
+  }
+}

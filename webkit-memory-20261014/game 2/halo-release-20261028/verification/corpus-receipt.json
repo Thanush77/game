@@ -1,0 +1,939 @@
+{
+  "status": "PASS",
+  "startedUTC": "2026-10-28T06:42:56.309402+00:00",
+  "sourceSHA256": {
+    "halo_stream/protocol.py": "8450567e2a479911fec3cd5ebe7a58826ddb79571731d03623401ec12223718c",
+    "test_halo.py": "3b33d9bdccec0dad2d43671912507e0282a30051084b26899ec6ab2c5556560d",
+    "test_protocol_hardened.py": "544207d89d086117bd14d6686bf90da8a39e26c595a3d4d109d00d0a220f1215",
+    "ios/HaloProtocol.swift": "f313d0f15f815a6f0e491a955faefb00d0f3dabb568cec8939ad9ae28aab2173",
+    "ios/HaloReassembler.swift": "43621dabf38ab1d70022145f6c545bd8d54f42b3ba117ccc5b68c91b0ea1bec7",
+    "Tools/wire_probe.swift": "3611f9addf37ee542c7756c55a708eb5feeaaf601abffb20ac0781fdc4cc953b",
+    "Tools/make_wire_corpus.py": "bc3b5cdb0ab98fb47c7de94cf9b9d0d50be601e3a45ab8032c02325846c100be"
+  },
+  "scope": "local real-code packet/codec controls only",
+  "phoneUsed": false,
+  "liveGame": false,
+  "commands": [
+    [
+      "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/.venv/bin/python",
+      "-m",
+      "unittest",
+      "test_halo",
+      "test_protocol_hardened",
+      "-v"
+    ],
+    [
+      "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/.venv/bin/python",
+      "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/Tools/make_wire_corpus.py",
+      "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/packet-corpus.json"
+    ],
+    [
+      "xcrun",
+      "swiftc",
+      "-parse-as-library",
+      "-swift-version",
+      "5",
+      "-O",
+      "-sanitize=address",
+      "-num-threads",
+      "2",
+      "-target",
+      "x86_64-apple-macos13.0",
+      "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/ios/HaloProtocol.swift",
+      "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/ios/HaloReassembler.swift",
+      "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/Tools/wire_probe.swift",
+      "-o",
+      "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/wire-probe-asan"
+    ],
+    [
+      "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/wire-probe-asan",
+      "/Users/syedkhaja/game/Reports/local/webkit-memory-20261014/game 2/halo-release-20261028/verification/packet-corpus.json"
+    ]
+  ],
+  "corpusGeneration": {
+    "cases": 62,
+    "packets": 5466,
+    "expectedFrames": 62
+  },
+  "nativeResult": {
+    "cases": [
+      {
+        "case": "clean-0",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 0,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 1
+        }
+      },
+      {
+        "case": "early-parity-0",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "late-parity-0",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-0-0",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-0-1",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-0-2",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-0-3",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "clean-1",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 0,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 1
+        }
+      },
+      {
+        "case": "early-parity-1",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "late-parity-1",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-1-0",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-1-1",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-1-2",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-1-3",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "clean-500",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 0,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 1
+        }
+      },
+      {
+        "case": "early-parity-500",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "late-parity-500",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-500-0",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-500-1",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-500-2",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-500-3",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "clean-1180",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 0,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 1
+        }
+      },
+      {
+        "case": "early-parity-1180",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "late-parity-1180",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-1180-0",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-1180-1",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-1180-2",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-1180-3",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "clean-1181",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 0,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 1
+        }
+      },
+      {
+        "case": "early-parity-1181",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "late-parity-1181",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-1181-0",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-1181-1",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-1181-2",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-1181-3",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "clean-5907",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 0,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 1
+        }
+      },
+      {
+        "case": "early-parity-5907",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "late-parity-5907",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-5907-0",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-5907-1",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-5907-2",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-5907-3",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 1,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "clean-11855",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 0,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 2
+        }
+      },
+      {
+        "case": "early-parity-11855",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 2,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "late-parity-11855",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 2,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-11855-0",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 2,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-11855-1",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 2,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-11855-2",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 2,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-11855-3",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 2,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "clean-24500",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 0,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 3
+        }
+      },
+      {
+        "case": "early-parity-24500",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 3,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "late-parity-24500",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 3,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-24500-0",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 3,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-24500-1",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 3,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-24500-2",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 3,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "shuffled-24500-3",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 3,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "two-losses-one-group",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 5900,
+          "buffered_frames": 1,
+          "fragments_late": 0,
+          "fragments_repaired": 0,
+          "frames_lost": 0,
+          "frames_ok": 0,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "duplicates",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 0,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 0,
+          "parity_unused": 1
+        }
+      },
+      {
+        "case": "metadata-and-payload-conflicts",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 0,
+          "frames_lost": 0,
+          "frames_ok": 1,
+          "packets_invalid": 2,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "rollover",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 1,
+          "fragments_repaired": 0,
+          "frames_lost": 0,
+          "frames_ok": 4,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "incomplete-storm",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 9440,
+          "buffered_frames": 8,
+          "fragments_late": 0,
+          "fragments_repaired": 0,
+          "frames_lost": 112,
+          "frames_ok": 0,
+          "packets_invalid": 0,
+          "parity_unused": 0
+        }
+      },
+      {
+        "case": "malformed-storm",
+        "passed": true,
+        "stats": {
+          "buffered_bytes": 0,
+          "buffered_frames": 0,
+          "fragments_late": 0,
+          "fragments_repaired": 0,
+          "frames_lost": 0,
+          "frames_ok": 0,
+          "packets_invalid": 5000,
+          "parity_unused": 0
+        }
+      }
+    ],
+    "completedFrames": 62,
+    "gameplayQualified": false,
+    "packets": 5466,
+    "phoneUsed": false,
+    "scope": "actual Swift assembler on Python packet corpus; fixture only",
+    "status": "PASS"
+  },
+  "changedInputs": [],
+  "corpusSHA256": "d54dd3e4275a675bd993b0f4ed9b16b8311e8c93c3aebedf104c2f7078be1d94",
+  "binarySHA256": "5000e8365965a732dcddbd45773fc29747ad45f53ac1d7e075fdb44fe4c04ee1"
+}

@@ -1,0 +1,16 @@
+{
+ "window_ns": [
+  4200000000,
+  64200000000
+ ],
+ "window_s": 60.0,
+ "window_source": "60 s window with most backboardd GPU busy time",
+ "trace_gpu_span_s": 64.331299541,
+ "processes": {
+  "backboardd (73)": {
+   "gpu_busy_percent": 5.727924811666667,
+   "pre_launch_first_3s_percent": 0.04899603333333334,
+   "intervals": 7286
+  }
+ }
+}

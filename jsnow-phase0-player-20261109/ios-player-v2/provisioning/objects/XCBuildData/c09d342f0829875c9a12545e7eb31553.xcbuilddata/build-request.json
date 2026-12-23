@@ -1,0 +1,46 @@
+{
+  "buildCommand" : {
+    "command" : "build",
+    "skipDependencies" : false,
+    "style" : "buildAndRun"
+  },
+  "configuredTargets" : [
+    {
+      "guid" : "1fd458c1510a3d5ccf65aad4325f73d4fc8995d7d0daac86801b7b3d8f220757"
+    }
+  ],
+  "containerPath" : "/Users/syedkhaja/game/Reports/local/jsnow-phase0-player-20261109/ios-player-v2/provisioning/Profile.xcodeproj",
+  "continueBuildingAfterErrors" : false,
+  "dependencyScope" : "workspace",
+  "enableIndexBuildArena" : false,
+  "hideShellScriptEnvironment" : false,
+  "parameters" : {
+    "action" : "build",
+    "configurationName" : "Release",
+    "overrides" : {
+      "commandLine" : {
+        "table" : {
+          "ARCHS" : "arm64",
+          "CODE_SIGN_IDENTITY" : "Apple Development",
+          "COMPILER_INDEX_STORE_ENABLE" : "NO",
+          "DEVELOPMENT_TEAM" : "5D24ZUVL72",
+          "OBJROOT" : "/Users/syedkhaja/game/Reports/local/jsnow-phase0-player-20261109/ios-player-v2/provisioning/objects",
+          "SDKROOT" : "iphoneos18.1",
+          "SYMROOT" : "/Users/syedkhaja/game/Reports/local/jsnow-phase0-player-20261109/ios-player-v2/provisioning/products"
+        }
+      },
+      "synthesized" : {
+        "table" : {
+          "ACTION" : "build",
+          "ENABLE_PREVIEWS" : "NO",
+          "ENABLE_XOJIT_PREVIEWS" : "NO"
+        }
+      }
+    }
+  },
+  "showNonLoggedProgress" : true,
+  "useDryRun" : false,
+  "useImplicitDependencies" : false,
+  "useLegacyBuildLocations" : false,
+  "useParallelTargets" : false
+}

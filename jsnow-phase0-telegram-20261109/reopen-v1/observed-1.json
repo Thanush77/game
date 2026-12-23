@@ -1,0 +1,43 @@
+{
+  "aaaGameplayQualified" : false,
+  "allSendsToSavedMessages" : true,
+  "applicationState" : 0,
+  "buildID" : "20261109093223",
+  "catalogSHA256" : "ad91a30dc92b7dce71bf9003936ebe1bb816ad5380a616e8ec68c85835c68e31",
+  "existingAccountReady" : true,
+  "externalGameHost" : false,
+  "failure" : "launch",
+  "failureType" : "PCGameRuntime.HallowPreparedTelegramCheck.(unknown context at $101a65ba0).Failure",
+  "fiveHourHeatQualified" : false,
+  "fps120Qualified" : false,
+  "injectedTelegramReplies" : false,
+  "liveTelegram" : true,
+  "loadMessage" : "Your saved progress has two versions. Both have been kept.",
+  "manualControlsConfirmed" : false,
+  "message" : "The current step needs attention; your files and progress are kept.",
+  "nativeFlow" : {
+    "cloudVersionsSeen" : 3,
+    "freshHomeBeforeRestore" : false,
+    "stage" : "reading-cloud-save-history"
+  },
+  "packageSHA256" : "b46c286f4eb46ba8fa82e388e5009993cd168bfb0b2416a5669a92341947af06",
+  "phase0Complete" : false,
+  "requests" : {
+    "createPrivateChat" : 2,
+    "downloadFile" : 24,
+    "getFileDownloadedPrefixSize" : 4,
+    "getMe" : 61,
+    "getMessages" : 28,
+    "searchChatMessages" : 5
+  },
+  "restorePass" : false,
+  "runID" : "tg-a24b877c22754a9a8c5f15a52fa28653",
+  "schema" : "jsnow.prepared-telegram-device\/1",
+  "stage" : "stopped",
+  "status" : "INCOMPLETE",
+  "tenPercentQualified" : false,
+  "titleTransfers" : [
+
+  ],
+  "updatedUTC" : "2026-11-09T09:45:55Z"
+}

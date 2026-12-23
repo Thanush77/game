@@ -1,0 +1,30 @@
+[
+ {
+  "file": "av1_cars_n40_h-0.5030.rgba",
+  "node": 40,
+  "heading": -0.503,
+  "t": 1.6667,
+  "car_region_pixels": 45986,
+  "car_region_psnr": 27.038270950317383,
+  "full_frame_psnr": 33.46403503417969,
+  "car_distances_m": [
+   2.453568829277059,
+   7.699206308300732,
+   1.849324200890693
+  ]
+ },
+ {
+  "file": "av1_cars_n64_h-1.2700.rgba",
+  "node": 64,
+  "heading": -1.27,
+  "t": 1.6667,
+  "car_region_pixels": 30707,
+  "car_region_psnr": 32.600746154785156,
+  "full_frame_psnr": 35.50510787963867,
+  "car_distances_m": [
+   1.4764823060233403,
+   6.651148605900922,
+   1.4071247279470291
+  ]
+ }
+]

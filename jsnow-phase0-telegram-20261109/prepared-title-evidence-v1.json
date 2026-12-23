@@ -1,0 +1,196 @@
+{
+  "status": "SIGNED_PREPARED_TITLE_INTEGRATION_AND_LOCAL_NATIVE_GAME_EVIDENCE_VERIFIED_NOT_DEPLOYED",
+  "recordedUTC": "2026-11-09T08:58:34.141889+00:00",
+  "sources": {
+    "CloudGaming/gameStream/HallowPreparedTitle.swift": {
+      "sha256": "2b48539a77490f70b09abf1dd4c6b967f583e5c474f215bb17e00a81a6972cae",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/CloudGaming/gameStream/HallowPreparedTitle.swift"
+    },
+    "CloudGaming/gameStream/HallowSavedCatalog.swift": {
+      "sha256": "3e59403173fa0a1584901ece2a905cfcdd35ef2f7700e64cfab406423ab9ac45",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/CloudGaming/gameStream/HallowSavedCatalog.swift"
+    },
+    "CloudGaming/gameStream/HallowNativeSaves.swift": {
+      "sha256": "34f3676b20bf931785a383860b42f074ea43799799ebf18ef4987ee0a30d8127",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/CloudGaming/gameStream/HallowNativeSaves.swift"
+    },
+    "CloudGaming/gameStream/HallowNativeUpload.swift": {
+      "sha256": "834b4a7b116d57a32ad044795ba11c902a43624c5410757428c28b2c2d8a1e4c",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/CloudGaming/gameStream/HallowNativeUpload.swift"
+    },
+    "CloudGaming/gameStream/HallowExistingTelegram.swift": {
+      "sha256": "9f5b7510c8dfc62d5738fe4d793cd3006fc035f36f733a3b079bd3b94a4ee8a0",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/CloudGaming/gameStream/HallowExistingTelegram.swift"
+    },
+    "CloudGaming/gameStream/HallowGamePreparation.swift": {
+      "sha256": "1842091b735aee05f12258da9a5f1d8865ba2a888f1e29744020d51cb761306a",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/CloudGaming/gameStream/HallowGamePreparation.swift"
+    },
+    "CloudGaming/gameStream/prepared_title_probe.swift": {
+      "sha256": "83ca01e00e5e49d916a8469a0d8a2677ae3277e5de4a4a799d2cbe086ac4f5fa",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/CloudGaming/gameStream/prepared_title_probe.swift"
+    },
+    "CloudGaming/gameStream/native_upload_probe.swift": {
+      "sha256": "412b7718d85b8fa02cf23b9b84ab66577e5a389d4ab6190749efa8ae1feea41e",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/CloudGaming/gameStream/native_upload_probe.swift"
+    },
+    "CloudGaming/gameStream/HallowUnifiedNativeBridge.h": {
+      "sha256": "bcfd06e13315e42cc2b5a2c5416be9c2be20809177cc1a719222a6662c0442ab",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/CloudGaming/gameStream/HallowUnifiedNativeBridge.h"
+    },
+    "CloudGaming/gameStream/HallowUnifiedBridge.h": {
+      "sha256": "f98374925b845da251f8305a832ededcadf3f658960c58a247f50156d33abc6a",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/CloudGaming/gameStream/HallowUnifiedBridge.h"
+    },
+    "PCGameRuntime/App/HallowPreparedLibrary.swift": {
+      "sha256": "fbfde0c01fe64ecc0e6602f6860afc46a8482b270f4b45cc3cfafa0943d1afbe",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/PCGameRuntime/App/HallowPreparedLibrary.swift"
+    },
+    "PCGameRuntime/App/HallowUnifiedLibrary.swift": {
+      "sha256": "ff5e7c36a0077e9558c8e99a8ba50ed9b39265705d1dea2e14a64091c9063d29",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/PCGameRuntime/App/HallowUnifiedLibrary.swift"
+    },
+    "jsnow/Phase0/NativePlayer.swift": {
+      "sha256": "f25049a55760ad26e19c20ed4fe8c91813c22898a804d20f856d64b4917345cb",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/jsnow/Phase0/NativePlayer.swift"
+    },
+    "jsnow/Phase0/NativePlayerApp.swift": {
+      "sha256": "e05c068d54216930eeacbb84df4f42e0ec19bdb231a5209202cf04cb67d0a54b",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/jsnow/Phase0/NativePlayerApp.swift"
+    },
+    "jsnow/Phase0/PlayerBridge.c": {
+      "sha256": "261eac3321212422c71a397dfb4753309cdb3d40c851a152108c55a09ab30381",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/jsnow/Phase0/PlayerBridge.c"
+    },
+    "jsnow/Phase0/PlayerBridge.h": {
+      "sha256": "0d088f9e4ab344f1e23e29947827792e0b6971646dd02014d4c1363690c84def",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/jsnow/Phase0/PlayerBridge.h"
+    },
+    "jsnow/Phase0/TitleHost.c": {
+      "sha256": "675ac36e9585087fea65e65c5bf1f311ab717135188ec45d9c428ba49f101cd2",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/jsnow/Phase0/TitleHost.c"
+    },
+    "jsnow/Phase0/TitleHost.h": {
+      "sha256": "3d869fd3a7f2a20c504d7a8db41e2872902d835262228f148c12da11a142f091",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/jsnow/Phase0/TitleHost.h"
+    },
+    "Scripts/package_jsnow_phase0_title.py": {
+      "sha256": "23466108b415f832e9179c7b69ff9d8a2f21926539bb246bf285366776924b66",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/Scripts/package_jsnow_phase0_title.py"
+    },
+    "Scripts/test_jsnow_prepared_title.py": {
+      "sha256": "7edcb753e2e500578e4462e15e02807cbebde1c8df95f8a3db9b1efbe5d5db1a",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/Scripts/test_jsnow_prepared_title.py"
+    },
+    "Scripts/test_hallow_native_saves.py": {
+      "sha256": "cecc36ca2738bfd4914319c57d7aa741fa258ad75628cbc660bc6a4669592d3b",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/Scripts/test_hallow_native_saves.py"
+    },
+    "Scripts/build_hallow_unified_app.py": {
+      "sha256": "391ba14a942bc7a01ea32c0b78e3a2e3ead5298e9c6cdd8ce10c396b5de3e0d9",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/Scripts/build_hallow_unified_app.py"
+    },
+    "Scripts/sign_hallow_prepared.py": {
+      "sha256": "c90e175c4a7e7f69e41ce0bac7a3c5becf221d08a0d39382f4a81380b8fe2acf",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/Scripts/sign_hallow_prepared.py"
+    },
+    "Scripts/renew_hallow_development_profile.py": {
+      "sha256": "8a7c5fb484578fafe744f833760f24bb6daca6657e8f2ccf8330d116a78fb5f8",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/Scripts/renew_hallow_development_profile.py"
+    },
+    "Scripts/seal_jsnow_prepared_title.py": {
+      "sha256": "751e6bfa04973b4dd2a381ad89ee8016edf6970feb45ed0e94d7c1ee18761067",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/Scripts/seal_jsnow_prepared_title.py"
+    },
+    "Docs/JSNOW-PREPARED-TELEGRAM.md": {
+      "sha256": "ddabb53aa8e9385c99cb4ae90dafff7b4cc8bffcfc55e7a13750994125291f2e",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/Docs/JSNOW-PREPARED-TELEGRAM.md"
+    },
+    "Docs/JSNOW-PHASE0-PLAYER.md": {
+      "sha256": "cd1af448ef57312a9c996b4a06719c53b522be7ca61552baf626274564946431",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/Docs/JSNOW-PHASE0-PLAYER.md"
+    },
+    "Docs/JSNOW-MAC-BAKERY.md": {
+      "sha256": "78d5db844bff0689c08464615039fd937ac80eddeb4d7ddfd702cd374a952f8c",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/Docs/JSNOW-MAC-BAKERY.md"
+    },
+    "Docs/AGENT-COORDINATION.md": {
+      "sha256": "c511f2d278335fd4bd2049beef61ceb6b22e1e6a6e14f6bd5bb9e33ea0aaca41",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/Docs/AGENT-COORDINATION.md"
+    },
+    "Reports/local/webkit-memory-20261014/game 2/jsnow/ios/JsnowPlayer/HaloCloudLibrary.swift": {
+      "sha256": "f6d86e14e37c4c551d0cde947703079b6bf550337becaf6a9e62017149944761",
+      "frozen": "Reports/local/jsnow-phase0-telegram-20261109/prepared-title-evidence-v1.sources/Reports/local/webkit-memory-20261014/game 2/jsnow/ios/JsnowPlayer/HaloCloudLibrary.swift"
+    }
+  },
+  "artifactsSHA256": {
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/receipt.json": "c6c8f20e088bacaad74e866f846f5294a1fec3bdeeed48859af023d93197dce3",
+    "Reports/local/jsnow-phase0-telegram-20261109/save-regression-v2/receipt.json": "28991e6191b40f6f3d032f7ef97f853528715c8791a3669196d92720c5499fd6",
+    "Reports/local/jsnow-phase0-telegram-20261109/unified-v2/receipt.json": "83c19e8e966a0a24fba3c6eddca2d1faee1ca166ff4710d40674a3eb3cd8492b",
+    "Reports/local/jsnow-phase0-telegram-20261109/signed-v2/receipt.json": "a5457a6253ff50f5ace680dbf98c07dcf770f17c7e6e77849b857afd1d202506",
+    "Reports/local/jsnow-phase0-telegram-20261109/package-v2/receipt.json": "a0de1a48f1cece44aa487a5d0a3f1c06c47fce1a70067025c911f9a088aac8b6",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/controls.json": "e5b04a29a64e0fcb4e7db6f53817cd132b7053559a1d1bb9aff1d40efc61e5d2",
+    "Reports/local/jsnow-phase0-telegram-20261109/save-regression-v2/controls.json": "078008e0c48ce2e8c7d57c1d93f895c284ab442d4b92f4d7b23f8ef36e6c631a",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/restored.png": "8acec273330c08f83d8a471f2c08e62c1f086262511ea69a4f38f25678376b5b",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/combat-spawn.png": "dac4550db62a0011c8b6fb9114d7ac092e459c1e6e3f7ca8c92f87f2270ee682",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/after-save-moved.png": "6ee4fb63b1d86feef37d3f49212ceb3b9889c7cb332b511b10895bb3d8457917",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/fired.png": "b10f2c508f7cac3bfe7ec1ec28c66f1aeb1a988ee8d1fa689178619c62227789",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/combat-spawn.rgb565": "fe2a0a1c817c3be9bd0fc0af5ba6bde177d74dfab7b4af80a9f25661bc5433c8",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/host-build.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/moved.png": "a677813d5772ab7ca043a398cf5cbbfa18e7f286005e9456621ebf19cdf5438c",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/saved.rgb565": "f7ce658293ed74a42bb96549eabe04c8f119e727956f797699d4e92ad18eeb11",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/host-build.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/start-map.png": "95a0dd831ebb20872301132a9859725aa674fb84051a4c74cb05148d61aef7e8",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/after-save-moved.rgb565": "bdf8af90034ad64f2b9c5b7040e6c3b1fbbd8bce235b8cd465e22c786d36060b",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/saved.png": "82271b606348f48d352235345056187b84740681edb758a46e371ec937d81e84",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/restored.rgb565": "fc2173db6de1428c6687b2ad36b87c92eac060727a63887bf434e690639e61c0",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/moved.rgb565": "cc98cec7a9b7b6cda99af088f817297679bd9f29d77e405a8cf00fffb2e8e540",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/original-title.stderr": "de37dedfa42f6d8791b95482ea4b5788c3a2025075c0bc725aac7a471f178ae3",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/fired.rgb565": "523a067f40c9ebe7c6428c1f66b43370ed51484553fa4ee452f19e6922e635d7",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/start-map.rgb565": "2adc86156010e7a0ed98f3e12eaf1d6540a106c10e5234d3c3210754564ee551",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/libjsnow_title.dylib": "7b4642ea48a1c7a0d4592cc54cfaa9e3cac1c549b6fc3c6cfc2f57ad2dfd1630",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/turned.rgb565": "58bb4cdfcb74739588ccea72752968b192fc7dab5c4ba34947d8aa98dfed3dc8",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/original-title.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/receipt.json": "ad38e31d933f6f56e9645ce02f7d9de54fc9ec572dd384ced89eeb1e58c33685",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/turned.png": "f523dd61fbc13c772caeef0ffec4025969641685e4f4140763bc53134fc54183",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/gameplay-baseline.json": "5c18ade41c4ce30a5bdb5b2e1791288d8dfb41f7973808b5659562cad3512af8",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/saves/id1/jsnow_slot.sav": "c6934a99356b14fa58ec41b00ecb5c2f38fd67d8bc92a0245ceaa6557d09fe8b",
+    "Reports/local/jsnow-phase0-telegram-20261109/intake-v3/actual-native-game/saves/id1/config.cfg": "557a3db6101c2d7fbe37304baa4688627fac03e0a6c5c242485c8e24163b2c5f",
+    "Reports/local/jsnow-phase0-telegram-20261109/signed-v2/HALLOW.app/display.metallib": "080bf6418af2d04e8d6a9fc6c18387cd4e08b4fc79ea415bf530927407ec9eb3",
+    "Reports/local/jsnow-phase0-telegram-20261109/signed-v2/HALLOW.app/PCGameRuntime": "00d823849235c668289485bcc76fc04dfe7536326e7958537d26a5b6cdcb8268",
+    "Reports/local/jsnow-phase0-telegram-20261109/signed-v2/HALLOW.app/TelegramConfig.plist": "ab702db3b49fda70dac2e09022c9a0f12916f2488bb38481962896093edce4ed",
+    "Reports/local/jsnow-phase0-telegram-20261109/signed-v2/HALLOW.app/LibreQuake-LICENSES.txt": "ef0a0084c73e97bc161a31cd43d250f8651d3ee6c04215cf4c05bda4308f3bcd",
+    "Reports/local/jsnow-phase0-telegram-20261109/signed-v2/HALLOW.app/PrivacyInfo.xcprivacy": "5600ffcea3f6546766e181a2a4c0676520a8ad5729d90fdf137316793a645f59",
+    "Reports/local/jsnow-phase0-telegram-20261109/signed-v2/HALLOW.app/embedded.mobileprovision": "6899b0da1d4bb14d72893d8386af07bb429b802e7781958d3960761e1a4e0c28",
+    "Reports/local/jsnow-phase0-telegram-20261109/signed-v2/HALLOW.app/Info.plist": "de4dcc48e9a607a86ae9cf3d2d0bad02c86937543ab8dff2bf82a94c50b2b9c7",
+    "Reports/local/jsnow-phase0-telegram-20261109/signed-v2/HALLOW.app/PkgInfo": "82502191c9484b04d685374f9879a0066069c49b8acae7a04b01d38d07e8eca0",
+    "Reports/local/jsnow-phase0-telegram-20261109/signed-v2/HALLOW.app/_CodeSignature/CodeResources": "8e11630a54252bf95e7f466472748fd9b39142046fa08f0bceca12ddafec26fd",
+    "Reports/local/jsnow-phase0-telegram-20261109/signed-v2/HALLOW.app/GameStreamLicenses/ENet.txt": "77f94e3be39938801163844b8bf9a4f12badcc0da136e9886e7da14a816d74d3",
+    "Reports/local/jsnow-phase0-telegram-20261109/signed-v2/HALLOW.app/GameStreamLicenses/Moonlight.txt": "91dce0f5e08fded79f0eaecd83d8eef8611ed82dfdac4a0eedcbcdcb5f5eb3c8",
+    "Reports/local/jsnow-phase0-telegram-20261109/signed-v2/HALLOW.app/GameStreamLicenses/NanoRS.txt": "3fdda5f011d8490331950398e86427d67dfae05e048681476c2c6b8c34bdd033",
+    "Reports/local/jsnow-phase0-telegram-20261109/signed-v2/HALLOW.app/GameStreamLicenses/Opus.txt": "01e1167d54a096d123cf6dfbbeb19587278845c6481d2d66d545669846079551",
+    "Reports/local/jsnow-phase0-telegram-20261109/signed-v2/HALLOW.app/Telegram-Licenses/TDLib.txt": "c9bff75738922193e67fa726fa225535870d2aa1059f91452c411736284ad566",
+    "Reports/local/jsnow-phase0-telegram-20261109/signed-v2/HALLOW.app/Telegram-Licenses/SQLite.txt": "92a681e777538e3cc012d5886505fec7704fb9c1957ef6b67807d771985d457e",
+    "Reports/local/jsnow-phase0-telegram-20261109/signed-v2/HALLOW.app/Telegram-Licenses/OpenSSL.txt": "7d5450cb2d142651b8afa315b5f238efc805dad827d91ba367d8516bc9d49e7a",
+    "Reports/local/jsnow-phase0-telegram-20261109/package-v2/LibreQuake/jsnow-prepared-title-v1.json": "b46c286f4eb46ba8fa82e388e5009993cd168bfb0b2416a5669a92341947af06",
+    "Reports/local/jsnow-phase0-telegram-20261109/package-v2/LibreQuake/LICENSES.txt": "ef0a0084c73e97bc161a31cd43d250f8651d3ee6c04215cf4c05bda4308f3bcd",
+    "Reports/local/jsnow-phase0-telegram-20261109/package-v2/LibreQuake/id1/pak1.pak": "0123a39fe034a93cc69ff033f1f707a49d1f64c91833368d38d9a0c70892fe54",
+    "Reports/local/jsnow-phase0-telegram-20261109/package-v2/LibreQuake/id1/pak0.pak": "08018cb7fc66908881dbae75fbf691125d3f3524fcfddc5c579e8e8877d46382"
+  },
+  "checks": {
+    "intake": 28,
+    "storage": 63,
+    "saves": 34
+  },
+  "actualNativeGameExecutedOn": "Mac CPU",
+  "signedAppBytes": 48664238,
+  "nativeSectionsPreserved": 35,
+  "liveTelegram": false,
+  "newPhoneInstall": false,
+  "manualControlsConfirmed": false,
+  "phase0Complete": false,
+  "aaaGameplayQualified": false,
+  "fps120Qualified": false,
+  "tenPercentQualified": false,
+  "fiveHourHeatQualified": false
+}

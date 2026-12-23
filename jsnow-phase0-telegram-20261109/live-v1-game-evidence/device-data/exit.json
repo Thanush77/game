@@ -1,0 +1,16 @@
+{
+  "frames" : 4203,
+  "health" : 100,
+  "label" : "exit",
+  "map" : "lq_e0m1",
+  "nativeStatements" : 1050293,
+  "nonzeroAudioSamples" : 515823,
+  "origin" : [
+    556.2337646484375,
+    2075.417236328125,
+    -82.568153381347656
+  ],
+  "programLoads" : 3,
+  "serverTime" : 3.7833337029442191,
+  "steps" : 4202
+}

@@ -1,0 +1,10 @@
+{
+  "status": "CURRENT_FROZEN_SOURCES_SIGNED_CANDIDATE_AND_RETAINED_EVIDENCE_MATCH",
+  "evidenceSHA256": "ac73519f12984e021b5de3a278b8b5442ba02b56007ed68ab0e13e178c54627a",
+  "sources": 30,
+  "artifacts": 52,
+  "pythonParsed": true,
+  "whitespaceCheckPassed": true,
+  "phoneInstalled": false,
+  "liveTelegram": false
+}

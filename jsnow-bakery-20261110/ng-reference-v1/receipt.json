@@ -1,0 +1,51 @@
+{
+  "status": "EDUCATIONAL_READ_ONLY_ENCRYPTED_NG_FORMAT_REFERENCE",
+  "references": [
+    {
+      "path": "magic.dat",
+      "url": "https://raw.githubusercontent.com/dexyfex/CodeWalker/master/CodeWalker.Core/Resources/magic.dat",
+      "bytes": 154069,
+      "sha256": "dc35981f822e892ced3aa81d31e7a96927d573ee28f67417592b5afeaf330832",
+      "gitBlobSHA": "d28a77de7d4371b9af6f7624fb0095e4989a8589"
+    },
+    {
+      "path": "Readme_Src.txt",
+      "url": "https://raw.githubusercontent.com/dexyfex/CodeWalker/master/Readme_Src.txt",
+      "bytes": 96,
+      "sha256": "ae010a67bb6d522cb86c2efb6f90aa6a87371811cffc688ec8db18c8e889051c",
+      "gitBlobSHA": "2aca231e454e74b723592676f80c9036115dc5e9"
+    },
+    {
+      "path": "Notice.txt",
+      "url": "https://raw.githubusercontent.com/dexyfex/CodeWalker/master/Notice.txt",
+      "bytes": 2496,
+      "sha256": "0136fef38958ae5f6dff91f42c6da0a3d6189db3e658c14d75382f4a1adf0a69",
+      "gitBlobSHA": "3bbc04baa793fbb2997d232fc1f8eb50f9cd9710"
+    },
+    {
+      "path": "keys.rs",
+      "url": "https://raw.githubusercontent.com/VIRUXE/rpf-archive-rs/main/src/crypto/keys.rs",
+      "bytes": 10434,
+      "sha256": "5cf4108ade2cbbe4670a1a97fa51fc93544fe46854c1c48d60963c0e92d42ef3",
+      "gitBlobSHA": "c44697fbf7b550e0610b2c15f312f3a2b4a0638a"
+    },
+    {
+      "path": "cipher.rs",
+      "url": "https://raw.githubusercontent.com/VIRUXE/rpf-archive-rs/main/src/crypto/cipher.rs",
+      "bytes": 5038,
+      "sha256": "a56cccda635e17d014fecd42062ecc665a9d6aab1d58737888552c8cb7082686",
+      "gitBlobSHA": "56ab53c8215b8ae8cefe3e3d5e0ae90b1a32cb4b"
+    },
+    {
+      "path": "UNLICENSE",
+      "url": "https://raw.githubusercontent.com/VIRUXE/rpf-archive-rs/main/LICENSE",
+      "bytes": 1211,
+      "sha256": "7e12e5df4bae12cb21581ba157ced20e1986a0508dd10d0e8a4ab9a4cf94e85c",
+      "gitBlobSHA": "68a49daad8ff7e35068f2b7a97d643aab440eaec"
+    }
+  ],
+  "encryptedNGReferenceDownloaded": true,
+  "plaintextGameKeysDownloaded": false,
+  "appBundled": false,
+  "commercialDistributionQualified": false
+}

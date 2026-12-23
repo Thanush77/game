@@ -1,0 +1,140 @@
+{
+  "canPlay": false,
+  "encoding": 1313165391,
+  "entries": [
+    {
+      "child_count": 5,
+      "child_index": 1,
+      "compressed": false,
+      "encrypted": false,
+      "graphics_flags": 0,
+      "index": 0,
+      "kind": "directory",
+      "name": "",
+      "offset": 0,
+      "output_bytes": 0,
+      "path": "",
+      "stored_bytes": 0,
+      "system_flags": 0
+    },
+    {
+      "child_count": 0,
+      "child_index": 0,
+      "compressed": false,
+      "encrypted": false,
+      "graphics_flags": 0,
+      "index": 1,
+      "kind": "binary",
+      "name": "texture.dds",
+      "offset": 512,
+      "output_bytes": 772,
+      "path": "texture.dds",
+      "stored_bytes": 772,
+      "system_flags": 0
+    },
+    {
+      "child_count": 0,
+      "child_index": 0,
+      "compressed": true,
+      "encrypted": false,
+      "graphics_flags": 0,
+      "index": 2,
+      "kind": "binary",
+      "name": "shader.dxbc",
+      "offset": 1536,
+      "output_bytes": 757,
+      "path": "shader.dxbc",
+      "stored_bytes": 275,
+      "system_flags": 0
+    },
+    {
+      "child_count": 0,
+      "child_index": 0,
+      "compressed": false,
+      "encrypted": false,
+      "graphics_flags": 0,
+      "index": 3,
+      "kind": "binary",
+      "name": "empty.dat",
+      "offset": 2048,
+      "output_bytes": 0,
+      "path": "empty.dat",
+      "stored_bytes": 0,
+      "system_flags": 0
+    },
+    {
+      "child_count": 0,
+      "child_index": 0,
+      "compressed": false,
+      "encrypted": true,
+      "graphics_flags": 0,
+      "index": 4,
+      "kind": "binary",
+      "name": "locked.dat",
+      "offset": 2048,
+      "output_bytes": 7,
+      "path": "locked.dat",
+      "stored_bytes": 7,
+      "system_flags": 0
+    },
+    {
+      "child_count": 0,
+      "child_index": 0,
+      "compressed": false,
+      "encrypted": false,
+      "graphics_flags": 0,
+      "index": 5,
+      "kind": "resource",
+      "name": "drawable.ydr",
+      "offset": 2560,
+      "output_bytes": 512,
+      "path": "drawable.ydr",
+      "stored_bytes": 24,
+      "system_flags": 134217728
+    }
+  ],
+  "inputs": [
+    {
+      "bytes": 772,
+      "entry": 1,
+      "format": "dds-texture",
+      "originalPath": "texture.dds",
+      "path": "files/000001.bin",
+      "sha256": "0d533d8a98a6861fee7aceeb9c56a8b8ad20e5907142fa2ac510f9e51600176d"
+    },
+    {
+      "bytes": 757,
+      "entry": 2,
+      "format": "directx-shader-container",
+      "originalPath": "shader.dxbc",
+      "path": "files/000002.bin",
+      "sha256": "e800b2424b0b46735358f877efbc4f46e5bf7122fedb75f8c597084216b82312"
+    },
+    {
+      "bytes": 0,
+      "entry": 3,
+      "format": "opaque",
+      "originalPath": "empty.dat",
+      "path": "files/000003.bin",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "metadataAndPayloadBytesRead": 1223,
+  "originalPath": "owned.rpf",
+  "readCalls": 5,
+  "requirements": [
+    {
+      "entry": 4,
+      "path": "locked.dat",
+      "reason": "rpf7-encrypted-binary"
+    },
+    {
+      "entry": 5,
+      "path": "drawable.ydr",
+      "reason": "rpf7-resource-or-directory-recipe"
+    }
+  ],
+  "sourceSHA256": "07d3f6329d9d86c3536f78df97e7dbb46fb4d1ef45e273814113588b3c31978b",
+  "version": 1,
+  "wholeGamePrepared": false
+}

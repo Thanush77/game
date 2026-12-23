@@ -1,0 +1,1665 @@
+{
+  "status": "INCOMPLETE",
+  "startedUTC": "2026-11-10T14:49:12.235636+00:00",
+  "intakeReceiptSHA256": "8aec14987d782be88b123b272ad5f39950c935c4a715d1440d70aa02d149f2f2",
+  "effectsReceiptSHA256": "e7ccf7acd3e64b83f4e44d8d592168e5fefd2aa3891c8c7581087265c24beae4",
+  "familyBindingReceiptSHA256": "3714dc97f3d939cd122660ac1db065c126601a67658e60dace6d99319f1378de",
+  "parserQualificationReusedNotRerun": true,
+  "sourceSHA256": {
+    "Scripts/check_jsnow_fxc_effects.py": "733f599c0b623d3443ccee916a811f0ef3cb1f9e1025901d0b28d1495d57f1ac",
+    "Scripts/check_jsnow_fxc_prefix.py": "5ebdd876d7d7d1338702fc882ca815c0919ec7896da79767208c6d8119cd7885",
+    "Scripts/prepare_jsnow_gta_base_assets.py": "86da2b6276de4d1901b92c17ac2a0693628b07497a833b5e39754910c8f0eaed",
+    "Scripts/prepare_jsnow_material_effect_inputs.py": "746a742df69b865fa33970d4260faaa18660682593de19e56a57b1e587ab41ba",
+    "jsnow/Bakery/rage_fxc.py": "7ebe1afe4044fdb2b510dd339e34f87833226168567166c4ba3fd72f1729684a",
+    "jsnow/Bakery/rage_fxc_effect.py": "78ed26d56f7a3896716bb82fdff621eaa50258479abda9998a951adac8a34eac",
+    "jsnow/Bakery/rpf_archive.py": "7a910fc33d10058ef77e7ba76977b2c9e4b6ce6d94bff44827c81cb776ca717c",
+    "jsnow/Bakery/rpf_ng.py": "e7598b3dea0bd3352e5bb252b17402e732c4aa9977b6fb5d16bb6bc6de3ebc8c"
+  },
+  "externalEncryptedResearchReferenceUsed": true,
+  "plaintextMaterialWritten": false,
+  "decryptedShaderFilesWritten": true,
+  "commercialDistributionQualified": false,
+  "appBundled": false,
+  "gameFrameProduced": false,
+  "completePipelineQualified": false,
+  "phoneUsed": false,
+  "programs": [
+    {
+      "stage": "vertex",
+      "slot": 1,
+      "name": "VS_Transform_REC",
+      "offset": 684,
+      "bytes": 8116,
+      "sha256": "a86cc31f9f8cc1f20c38698bff7bda58990719b7bc8818bfe2d02af59ae2009a",
+      "file": "a86cc31f9f8cc1f20c38698bff7bda58990719b7bc8818bfe2d02af59ae2009a.dxbc",
+      "variables": [
+        "gWorld",
+        "gWorldView",
+        "gWorldViewProj",
+        "gViewInverse",
+        "bVehColl0Enabled",
+        "bVehColl1Enabled",
+        "bVehColl2Enabled",
+        "bVehColl3Enabled",
+        "depthValueBias",
+        "vecCameraPos",
+        "vecPlayerPos",
+        "_dimensionLOD2",
+        "_vecCollParams",
+        "_vecVehColl0B",
+        "_vecVehColl0M",
+        "_vecVehColl0R",
+        "_vecVehColl1B",
+        "_vecVehColl1M",
+        "_vecVehColl1R",
+        "_vecVehColl2B",
+        "_vecVehColl2M",
+        "_vecVehColl2R",
+        "_vecVehColl3B",
+        "_vecVehColl3M",
+        "_vecVehColl3R",
+        "fadeAlphaDistUmTimer",
+        "fadeAlphaLOD1Dist",
+        "fadeAlphaLOD2Dist",
+        "fadeAlphaLOD2DistFar0",
+        "uMovementParams",
+        "_fakedGrassNormal",
+        "AlphaScale",
+        "AlphaTest",
+        "ShadowFalloff",
+        "gAlphaToCoverageScale",
+        "instanceData"
+      ],
+      "buffers": [
+        [
+          "rage_matrices",
+          1
+        ],
+        [
+          "grassglobals",
+          4
+        ],
+        [
+          "grassinstances",
+          5
+        ],
+        [
+          "grasslocals",
+          10
+        ]
+      ],
+      "tokenInventory": {
+        "chunks": [
+          {
+            "kind": "RDEF",
+            "bytes": 1888,
+            "sha256": "81b898ac704a50546afc282c854cbe9e2e89c2a21e73b3e427b0347d657f9d2b"
+          },
+          {
+            "kind": "ISGN",
+            "bytes": 200,
+            "sha256": "515fe134cba7f525c484cad41cf508612d948739dc197f732ab04f387a39d71f"
+          },
+          {
+            "kind": "OSGN",
+            "bytes": 176,
+            "sha256": "d6ebca65fa330029fc151280e044b99dede10e72d2ae88e815ed28a62c58e997"
+          },
+          {
+            "kind": "SHDR",
+            "bytes": 5644,
+            "sha256": "e796384c66909bc328a2719be9c6e132464d7b81927be9774faf33d2d30f46e0"
+          },
+          {
+            "kind": "STAT",
+            "bytes": 116,
+            "sha256": "82bcf427e968dbd103e2a800412dce71d13b0589430a03966bc4eb83d774bfb0"
+          }
+        ],
+        "opcodes": {
+          "0": 29,
+          "1": 4,
+          "15": 9,
+          "16": 2,
+          "17": 3,
+          "29": 4,
+          "35": 1,
+          "38": 1,
+          "49": 4,
+          "50": 20,
+          "54": 22,
+          "55": 12,
+          "56": 41,
+          "62": 1,
+          "68": 5,
+          "77": 1,
+          "85": 6,
+          "86": 5,
+          "89": 4,
+          "95": 5,
+          "96": 1,
+          "101": 5,
+          "103": 1,
+          "104": 1
+        },
+        "declarations": [
+          {
+            "opcode": 89,
+            "tokenOffset": 2,
+            "words": [
+              67108953,
+              2133574,
+              1,
+              12
+            ]
+          },
+          {
+            "opcode": 89,
+            "tokenOffset": 6,
+            "words": [
+              67108953,
+              2133574,
+              4,
+              1
+            ]
+          },
+          {
+            "opcode": 89,
+            "tokenOffset": 10,
+            "words": [
+              67108953,
+              2133574,
+              10,
+              23
+            ]
+          },
+          {
+            "opcode": 89,
+            "tokenOffset": 14,
+            "words": [
+              67111001,
+              2133574,
+              5,
+              1280
+            ]
+          },
+          {
+            "opcode": 95,
+            "tokenOffset": 18,
+            "words": [
+              50331743,
+              1052786,
+              0
+            ]
+          },
+          {
+            "opcode": 95,
+            "tokenOffset": 21,
+            "words": [
+              50331743,
+              1052786,
+              1
+            ]
+          },
+          {
+            "opcode": 95,
+            "tokenOffset": 24,
+            "words": [
+              50331743,
+              1052786,
+              2
+            ]
+          },
+          {
+            "opcode": 95,
+            "tokenOffset": 27,
+            "words": [
+              50331743,
+              1052754,
+              3
+            ]
+          },
+          {
+            "opcode": 95,
+            "tokenOffset": 30,
+            "words": [
+              50331743,
+              1052722,
+              4
+            ]
+          },
+          {
+            "opcode": 96,
+            "tokenOffset": 33,
+            "words": [
+              67108960,
+              1052690,
+              5,
+              8
+            ]
+          },
+          {
+            "opcode": 103,
+            "tokenOffset": 37,
+            "words": [
+              67108967,
+              1057010,
+              0,
+              1
+            ]
+          },
+          {
+            "opcode": 101,
+            "tokenOffset": 41,
+            "words": [
+              50331749,
+              1057010,
+              1
+            ]
+          },
+          {
+            "opcode": 101,
+            "tokenOffset": 44,
+            "words": [
+              50331749,
+              1057010,
+              2
+            ]
+          },
+          {
+            "opcode": 101,
+            "tokenOffset": 47,
+            "words": [
+              50331749,
+              1057010,
+              3
+            ]
+          },
+          {
+            "opcode": 101,
+            "tokenOffset": 50,
+            "words": [
+              50331749,
+              1057010,
+              4
+            ]
+          },
+          {
+            "opcode": 101,
+            "tokenOffset": 53,
+            "words": [
+              50331749,
+              1057010,
+              5
+            ]
+          },
+          {
+            "opcode": 104,
+            "tokenOffset": 56,
+            "words": [
+              33554536,
+              5
+            ]
+          }
+        ],
+        "semanticsIndependentlyQualified": false
+      }
+    },
+    {
+      "stage": "pixel",
+      "slot": 5,
+      "name": "PS_TexturedUnlit",
+      "offset": 55216,
+      "bytes": 1992,
+      "sha256": "1202df99f44dd83a012069cf244578a272f6fb73bc9f8e2867f0b816bde4dc19",
+      "file": "1202df99f44dd83a012069cf244578a272f6fb73bc9f8e2867f0b816bde4dc19.dxbc",
+      "variables": [
+        "globalFade",
+        "globalHeightScale",
+        "g_Rage_Tessellation_CameraPosition",
+        "g_Rage_Tessellation_CameraZAxis",
+        "g_Rage_Tessellation_ScreenSpaceErrorParams",
+        "g_Rage_Tessellation_LinearScale",
+        "g_Rage_Tessellation_Frustum",
+        "g_Rage_Tessellation_Epsilons",
+        "globalScalars",
+        "globalScalars2",
+        "globalScalars3",
+        "globalScreenSize",
+        "gTargetAAParams",
+        "colorize",
+        "gGlobalParticleShadowBias",
+        "gGlobalParticleDofAlphaScale",
+        "gGlobalFogIntensity",
+        "gPlayerLFootPos",
+        "gPlayerRFootPos",
+        "DiffuseSampler"
+      ],
+      "buffers": [
+        [
+          "misc_globals",
+          2
+        ]
+      ],
+      "tokenInventory": {
+        "chunks": [
+          {
+            "kind": "RDEF",
+            "bytes": 1176,
+            "sha256": "b783fb52a384e1f3891e81ac7da67cc0d011efa861bc220a86d3036a3b6cac4e"
+          },
+          {
+            "kind": "ISGN",
+            "bytes": 176,
+            "sha256": "093e18c7d847c1c2fd50ab004156be125bd1152ad59a1529af755b5c4ae2333d"
+          },
+          {
+            "kind": "OSGN",
+            "bytes": 44,
+            "sha256": "cf466b6b68fea77696a6c3adfff65fc3d1e474f7050916d1e868ad29939d16df"
+          },
+          {
+            "kind": "SHDR",
+            "bytes": 388,
+            "sha256": "b5639735bd3cf03cfe2288f308063ec5917b4eea3029cd651d1347ef094224c7"
+          },
+          {
+            "kind": "STAT",
+            "bytes": 116,
+            "sha256": "7cccdc2b8211a31551fbcbdca048a62051904de5123db3427926978598522366"
+          }
+        ],
+        "opcodes": {
+          "50": 2,
+          "54": 3,
+          "56": 3,
+          "62": 1,
+          "69": 1,
+          "88": 1,
+          "89": 1,
+          "90": 1,
+          "98": 4,
+          "101": 1,
+          "104": 1
+        },
+        "declarations": [
+          {
+            "opcode": 89,
+            "tokenOffset": 2,
+            "words": [
+              67108953,
+              2133574,
+              2,
+              14
+            ]
+          },
+          {
+            "opcode": 90,
+            "tokenOffset": 6,
+            "words": [
+              50331738,
+              1073152,
+              0
+            ]
+          },
+          {
+            "opcode": 88,
+            "tokenOffset": 9,
+            "words": [
+              67115096,
+              1077248,
+              0,
+              21845
+            ]
+          },
+          {
+            "opcode": 98,
+            "tokenOffset": 13,
+            "words": [
+              50335842,
+              1052914,
+              1
+            ]
+          },
+          {
+            "opcode": 98,
+            "tokenOffset": 16,
+            "words": [
+              50335842,
+              1052802,
+              2
+            ]
+          },
+          {
+            "opcode": 98,
+            "tokenOffset": 19,
+            "words": [
+              50335842,
+              1052802,
+              3
+            ]
+          },
+          {
+            "opcode": 98,
+            "tokenOffset": 22,
+            "words": [
+              50335842,
+              1052914,
+              4
+            ]
+          },
+          {
+            "opcode": 101,
+            "tokenOffset": 25,
+            "words": [
+              50331749,
+              1057010,
+              0
+            ]
+          },
+          {
+            "opcode": 104,
+            "tokenOffset": 28,
+            "words": [
+              33554536,
+              2
+            ]
+          }
+        ],
+        "semanticsIndependentlyQualified": false
+      }
+    }
+  ],
+  "passes": [
+    {
+      "fxc": "shaders/win32_40_final/grass.fxc",
+      "fxcSHA256": "31056d76f83a4bbdf71dce9ff4fe7061298d075208d9a0d56eee176d724acb7c",
+      "technique": "draw",
+      "passIndex": 0,
+      "bindings": [
+        {
+          "stage": "vertex",
+          "slot": 1,
+          "name": "VS_Transform_REC",
+          "offset": 684,
+          "bytes": 8116,
+          "sha256": "a86cc31f9f8cc1f20c38698bff7bda58990719b7bc8818bfe2d02af59ae2009a"
+        },
+        {
+          "stage": "pixel",
+          "slot": 5,
+          "name": "PS_TexturedUnlit",
+          "offset": 55216,
+          "bytes": 1992,
+          "sha256": "1202df99f44dd83a012069cf244578a272f6fb73bc9f8e2867f0b816bde4dc19"
+        }
+      ],
+      "bufferGroups": [
+        [
+          {
+            "offset": 59832,
+            "bytes": 31,
+            "name": "rage_matrices",
+            "name_hash": 1032736383,
+            "size": 256,
+            "slots": [
+              1,
+              1,
+              1,
+              1,
+              1,
+              1
+            ]
+          },
+          {
+            "offset": 59863,
+            "bytes": 30,
+            "name": "misc_globals",
+            "name_hash": 3458315595,
+            "size": 336,
+            "slots": [
+              2,
+              2,
+              2,
+              2,
+              2,
+              2
+            ]
+          },
+          {
+            "offset": 59893,
+            "bytes": 34,
+            "name": "lighting_globals",
+            "name_hash": 2165770756,
+            "size": 960,
+            "slots": [
+              3,
+              3,
+              3,
+              3,
+              3,
+              3
+            ]
+          },
+          {
+            "offset": 59927,
+            "bytes": 30,
+            "name": "grassglobals",
+            "name_hash": 1927486087,
+            "size": 32,
+            "slots": [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ]
+          },
+          {
+            "offset": 59957,
+            "bytes": 32,
+            "name": "grassinstances",
+            "name_hash": 2172777116,
+            "size": 20480,
+            "slots": [
+              5,
+              5,
+              5,
+              5,
+              5,
+              5
+            ]
+          }
+        ],
+        [
+          {
+            "offset": 61411,
+            "bytes": 37,
+            "name": "grasslocalsfrequent",
+            "name_hash": 2718810031,
+            "size": 96,
+            "slots": [
+              11,
+              4,
+              4,
+              4,
+              4,
+              4
+            ]
+          },
+          {
+            "offset": 61448,
+            "bytes": 29,
+            "name": "grasslocals",
+            "name_hash": 115655537,
+            "size": 368,
+            "slots": [
+              10,
+              10,
+              4,
+              4,
+              4,
+              4
+            ]
+          }
+        ]
+      ],
+      "variableGroups": [
+        [
+          {
+            "offset_in_file": 59990,
+            "bytes": 51,
+            "type": 9,
+            "count": 0,
+            "slot": 8,
+            "group": 1,
+            "name": "gWorldViewProj",
+            "semantic": "WorldViewProjection",
+            "raw_offset": 128,
+            "variant": 0,
+            "buffer_hash": 1032736383,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "rage_matrices",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 60041,
+            "bytes": 41,
+            "type": 9,
+            "count": 0,
+            "slot": 12,
+            "group": 1,
+            "name": "gViewInverse",
+            "semantic": "ViewInverse",
+            "raw_offset": 192,
+            "variant": 0,
+            "buffer_hash": 1032736383,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "rage_matrices",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 60082,
+            "bytes": 104,
+            "type": 5,
+            "count": 0,
+            "slot": 19,
+            "group": 2,
+            "name": "g_Rage_Tessellation_CameraPosition",
+            "semantic": "g_Rage_Tessellation_CameraPosition",
+            "raw_offset": 32,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 60186,
+            "bytes": 98,
+            "type": 5,
+            "count": 0,
+            "slot": 20,
+            "group": 2,
+            "name": "g_Rage_Tessellation_CameraZAxis",
+            "semantic": "g_Rage_Tessellation_CameraZAxis",
+            "raw_offset": 48,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 60284,
+            "bytes": 120,
+            "type": 5,
+            "count": 0,
+            "slot": 21,
+            "group": 2,
+            "name": "g_Rage_Tessellation_ScreenSpaceErrorParams",
+            "semantic": "g_Rage_Tessellation_ScreenSpaceErrorParams",
+            "raw_offset": 64,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 60404,
+            "bytes": 98,
+            "type": 5,
+            "count": 0,
+            "slot": 22,
+            "group": 2,
+            "name": "g_Rage_Tessellation_LinearScale",
+            "semantic": "g_Rage_Tessellation_LinearScale",
+            "raw_offset": 80,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 60502,
+            "bytes": 92,
+            "type": 5,
+            "count": 0,
+            "slot": 27,
+            "group": 2,
+            "name": "g_Rage_Tessellation_Epsilons",
+            "semantic": "g_Rage_Tessellation_Epsilons",
+            "raw_offset": 160,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 60594,
+            "bytes": 60,
+            "type": 5,
+            "count": 0,
+            "slot": 16,
+            "group": 2,
+            "name": "globalScalars",
+            "semantic": "globalScalars",
+            "raw_offset": 176,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [],
+            "raw_default_values_hex": "0000803f0000803f0000803f0000803f",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 60654,
+            "bytes": 62,
+            "type": 5,
+            "count": 0,
+            "slot": 18,
+            "group": 2,
+            "name": "globalScalars3",
+            "semantic": "globalScalars3",
+            "raw_offset": 208,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [],
+            "raw_default_values_hex": "000080410000803d0000000000000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 60716,
+            "bytes": 66,
+            "type": 14,
+            "count": 0,
+            "slot": 28,
+            "group": 2,
+            "name": "gTargetAAParams",
+            "semantic": "gTargetAAParams",
+            "raw_offset": 240,
+            "variant": 0,
+            "buffer_hash": 3458315595,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 60782,
+            "bytes": 78,
+            "type": 5,
+            "count": 0,
+            "slot": 32,
+            "group": 2,
+            "name": "gPlayerLFootPos",
+            "semantic": "gPlayerLFootPos",
+            "raw_offset": 48,
+            "variant": 1,
+            "buffer_hash": 3458315595,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000000000000000000000000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 60860,
+            "bytes": 78,
+            "type": 5,
+            "count": 0,
+            "slot": 33,
+            "group": 2,
+            "name": "gPlayerRFootPos",
+            "semantic": "gPlayerRFootPos",
+            "raw_offset": 64,
+            "variant": 1,
+            "buffer_hash": 3458315595,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000000000000000000000000000",
+            "buffer_name": "misc_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 60938,
+            "bytes": 148,
+            "type": 5,
+            "count": 0,
+            "slot": 39,
+            "group": 2,
+            "name": "gLightArtificialIntAmbient0",
+            "semantic": "gLightArtificialIntAmbient0",
+            "raw_offset": 208,
+            "variant": 2,
+            "buffer_hash": 2165770756,
+            "parameters": [
+              [
+                "UIWidget",
+                2,
+                "Artificial Interior Ambient 0"
+              ],
+              [
+                "Space",
+                2,
+                "material"
+              ]
+            ],
+            "raw_default_values_hex": "0000000000000000000000000000803f",
+            "buffer_name": "lighting_globals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 61086,
+            "bytes": 55,
+            "type": 7,
+            "count": 0,
+            "slot": 11,
+            "group": 1,
+            "name": "bVehColl0Enabled",
+            "semantic": "bVehColl0Enabled0",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 1927486087,
+            "parameters": [],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "grassglobals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 61141,
+            "bytes": 55,
+            "type": 7,
+            "count": 0,
+            "slot": 12,
+            "group": 1,
+            "name": "bVehColl1Enabled",
+            "semantic": "bVehColl1Enabled0",
+            "raw_offset": 4,
+            "variant": 0,
+            "buffer_hash": 1927486087,
+            "parameters": [],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "grassglobals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 61196,
+            "bytes": 55,
+            "type": 7,
+            "count": 0,
+            "slot": 13,
+            "group": 1,
+            "name": "bVehColl2Enabled",
+            "semantic": "bVehColl2Enabled0",
+            "raw_offset": 8,
+            "variant": 0,
+            "buffer_hash": 1927486087,
+            "parameters": [],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "grassglobals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 61251,
+            "bytes": 55,
+            "type": 7,
+            "count": 0,
+            "slot": 14,
+            "group": 1,
+            "name": "bVehColl3Enabled",
+            "semantic": "bVehColl3Enabled0",
+            "raw_offset": 12,
+            "variant": 0,
+            "buffer_hash": 1927486087,
+            "parameters": [],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "grassglobals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 61306,
+            "bytes": 61,
+            "type": 5,
+            "count": 0,
+            "slot": 215,
+            "group": 1,
+            "name": "depthValueBias",
+            "semantic": "depthValueBias0",
+            "raw_offset": 16,
+            "variant": 0,
+            "buffer_hash": 1927486087,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "",
+            "buffer_name": "grassglobals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 61367,
+            "bytes": 43,
+            "type": 5,
+            "count": 0,
+            "slot": 0,
+            "group": 1,
+            "name": "instanceData",
+            "semantic": "instanceData0",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 2172777116,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "grassinstances",
+            "layout_semantics_validated": false
+          }
+        ],
+        [
+          {
+            "offset_in_file": 61478,
+            "bytes": 138,
+            "type": 6,
+            "count": 0,
+            "slot": 0,
+            "group": 2,
+            "name": "DiffuseSampler",
+            "semantic": "DiffuseTex",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 0,
+            "parameters": [
+              [
+                "UIName",
+                2,
+                "Diffuse Texture"
+              ],
+              [
+                "TCPTemplate",
+                2,
+                "Diffuse"
+              ],
+              [
+                "TextureType",
+                2,
+                "Diffuse"
+              ]
+            ],
+            "raw_default_values_hex": "050000000300000004000000030000000900000004000000",
+            "buffer_name": null,
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 61616,
+            "bytes": 53,
+            "type": 9,
+            "count": 0,
+            "slot": 64,
+            "group": 1,
+            "name": "matGrassTransform",
+            "semantic": "matGrassTransform0",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 2718810031,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "grasslocalsfrequent",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 61669,
+            "bytes": 39,
+            "type": 5,
+            "count": 0,
+            "slot": 68,
+            "group": 1,
+            "name": "plantColor",
+            "semantic": "plantColor0",
+            "raw_offset": 64,
+            "variant": 0,
+            "buffer_hash": 2718810031,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "grasslocalsfrequent",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 61708,
+            "bytes": 41,
+            "type": 5,
+            "count": 0,
+            "slot": 69,
+            "group": 1,
+            "name": "groundColor",
+            "semantic": "groundColor0",
+            "raw_offset": 80,
+            "variant": 0,
+            "buffer_hash": 2718810031,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "grasslocalsfrequent",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 61749,
+            "bytes": 55,
+            "type": 4,
+            "count": 0,
+            "slot": 80,
+            "group": 3,
+            "name": "vecCameraPos",
+            "semantic": "vecCameraPos0",
+            "raw_offset": 0,
+            "variant": 0,
+            "buffer_hash": 115655537,
+            "parameters": [],
+            "raw_default_values_hex": "000000000000000000000000",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 61804,
+            "bytes": 55,
+            "type": 4,
+            "count": 0,
+            "slot": 81,
+            "group": 3,
+            "name": "vecPlayerPos",
+            "semantic": "vecPlayerPos0",
+            "raw_offset": 16,
+            "variant": 0,
+            "buffer_hash": 115655537,
+            "parameters": [],
+            "raw_default_values_hex": "000000000000000000000000",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 61859,
+            "bytes": 62,
+            "type": 5,
+            "count": 0,
+            "slot": 82,
+            "group": 3,
+            "name": "_dimensionLOD2",
+            "semantic": "dimensionLOD20",
+            "raw_offset": 32,
+            "variant": 0,
+            "buffer_hash": 115655537,
+            "parameters": [],
+            "raw_default_values_hex": "00000000000000000000000000000000",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 61921,
+            "bytes": 54,
+            "type": 3,
+            "count": 0,
+            "slot": 83,
+            "group": 3,
+            "name": "_vecCollParams",
+            "semantic": "vecCollParams0",
+            "raw_offset": 48,
+            "variant": 0,
+            "buffer_hash": 115655537,
+            "parameters": [],
+            "raw_default_values_hex": "0000103f398ee33f",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 61975,
+            "bytes": 60,
+            "type": 5,
+            "count": 0,
+            "slot": 90,
+            "group": 3,
+            "name": "_vecVehColl0B",
+            "semantic": "vecVehColl0B0",
+            "raw_offset": 64,
+            "variant": 0,
+            "buffer_hash": 115655537,
+            "parameters": [],
+            "raw_default_values_hex": "00000000000000000000000000000000",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 62035,
+            "bytes": 60,
+            "type": 5,
+            "count": 0,
+            "slot": 91,
+            "group": 3,
+            "name": "_vecVehColl0M",
+            "semantic": "vecVehColl0M0",
+            "raw_offset": 80,
+            "variant": 0,
+            "buffer_hash": 115655537,
+            "parameters": [],
+            "raw_default_values_hex": "00000000000000000000000000000000",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 62095,
+            "bytes": 60,
+            "type": 5,
+            "count": 0,
+            "slot": 92,
+            "group": 3,
+            "name": "_vecVehColl0R",
+            "semantic": "vecVehColl0R0",
+            "raw_offset": 96,
+            "variant": 0,
+            "buffer_hash": 115655537,
+            "parameters": [],
+            "raw_default_values_hex": "00000000000000000000000000000000",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 62155,
+            "bytes": 60,
+            "type": 5,
+            "count": 0,
+            "slot": 93,
+            "group": 3,
+            "name": "_vecVehColl1B",
+            "semantic": "vecVehColl1B0",
+            "raw_offset": 112,
+            "variant": 0,
+            "buffer_hash": 115655537,
+            "parameters": [],
+            "raw_default_values_hex": "00000000000000000000000000000000",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 62215,
+            "bytes": 60,
+            "type": 5,
+            "count": 0,
+            "slot": 94,
+            "group": 3,
+            "name": "_vecVehColl1M",
+            "semantic": "vecVehColl1M0",
+            "raw_offset": 128,
+            "variant": 0,
+            "buffer_hash": 115655537,
+            "parameters": [],
+            "raw_default_values_hex": "00000000000000000000000000000000",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 62275,
+            "bytes": 60,
+            "type": 5,
+            "count": 0,
+            "slot": 95,
+            "group": 3,
+            "name": "_vecVehColl1R",
+            "semantic": "vecVehColl1R0",
+            "raw_offset": 144,
+            "variant": 0,
+            "buffer_hash": 115655537,
+            "parameters": [],
+            "raw_default_values_hex": "00000000000000000000000000000000",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 62335,
+            "bytes": 60,
+            "type": 5,
+            "count": 0,
+            "slot": 96,
+            "group": 3,
+            "name": "_vecVehColl2B",
+            "semantic": "vecVehColl2B0",
+            "raw_offset": 160,
+            "variant": 0,
+            "buffer_hash": 115655537,
+            "parameters": [],
+            "raw_default_values_hex": "00000000000000000000000000000000",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 62395,
+            "bytes": 60,
+            "type": 5,
+            "count": 0,
+            "slot": 97,
+            "group": 3,
+            "name": "_vecVehColl2M",
+            "semantic": "vecVehColl2M0",
+            "raw_offset": 176,
+            "variant": 0,
+            "buffer_hash": 115655537,
+            "parameters": [],
+            "raw_default_values_hex": "00000000000000000000000000000000",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 62455,
+            "bytes": 60,
+            "type": 5,
+            "count": 0,
+            "slot": 98,
+            "group": 3,
+            "name": "_vecVehColl2R",
+            "semantic": "vecVehColl2R0",
+            "raw_offset": 192,
+            "variant": 0,
+            "buffer_hash": 115655537,
+            "parameters": [],
+            "raw_default_values_hex": "00000000000000000000000000000000",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 62515,
+            "bytes": 60,
+            "type": 5,
+            "count": 0,
+            "slot": 99,
+            "group": 3,
+            "name": "_vecVehColl3B",
+            "semantic": "vecVehColl3B0",
+            "raw_offset": 208,
+            "variant": 0,
+            "buffer_hash": 115655537,
+            "parameters": [],
+            "raw_default_values_hex": "00000000000000000000000000000000",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 62575,
+            "bytes": 60,
+            "type": 5,
+            "count": 0,
+            "slot": 100,
+            "group": 3,
+            "name": "_vecVehColl3M",
+            "semantic": "vecVehColl3M0",
+            "raw_offset": 224,
+            "variant": 0,
+            "buffer_hash": 115655537,
+            "parameters": [],
+            "raw_default_values_hex": "00000000000000000000000000000000",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 62635,
+            "bytes": 60,
+            "type": 5,
+            "count": 0,
+            "slot": 101,
+            "group": 3,
+            "name": "_vecVehColl3R",
+            "semantic": "vecVehColl3R0",
+            "raw_offset": 240,
+            "variant": 0,
+            "buffer_hash": 115655537,
+            "parameters": [],
+            "raw_default_values_hex": "00000000000000000000000000000000",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 62695,
+            "bytes": 59,
+            "type": 5,
+            "count": 0,
+            "slot": 84,
+            "group": 3,
+            "name": "fadeAlphaDistUmTimer",
+            "semantic": "fadeAlphaDistUmTimer0",
+            "raw_offset": 0,
+            "variant": 1,
+            "buffer_hash": 115655537,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 62754,
+            "bytes": 53,
+            "type": 5,
+            "count": 0,
+            "slot": 85,
+            "group": 3,
+            "name": "fadeAlphaLOD1Dist",
+            "semantic": "fadeAlphaLOD1Dist0",
+            "raw_offset": 16,
+            "variant": 1,
+            "buffer_hash": 115655537,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 62807,
+            "bytes": 53,
+            "type": 5,
+            "count": 0,
+            "slot": 86,
+            "group": 3,
+            "name": "fadeAlphaLOD2Dist",
+            "semantic": "fadeAlphaLOD2Dist0",
+            "raw_offset": 32,
+            "variant": 1,
+            "buffer_hash": 115655537,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 62860,
+            "bytes": 60,
+            "type": 5,
+            "count": 0,
+            "slot": 89,
+            "group": 3,
+            "name": "fadeAlphaLOD2DistFar0",
+            "semantic": "fadeAlphaLOD2DistFar0",
+            "raw_offset": 48,
+            "variant": 1,
+            "buffer_hash": 115655537,
+            "parameters": [],
+            "raw_default_values_hex": "",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 62920,
+            "bytes": 65,
+            "type": 5,
+            "count": 0,
+            "slot": 87,
+            "group": 3,
+            "name": "uMovementParams",
+            "semantic": "uMovementParams0",
+            "raw_offset": 64,
+            "variant": 1,
+            "buffer_hash": 115655537,
+            "parameters": [],
+            "raw_default_values_hex": "cdcc4c3dcdcc4c3d9a99593e9a99593e",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 62985,
+            "bytes": 82,
+            "type": 5,
+            "count": 0,
+            "slot": 88,
+            "group": 3,
+            "name": "_fakedGrassNormal",
+            "semantic": "fakedGrassNormal0",
+            "raw_offset": 80,
+            "variant": 1,
+            "buffer_hash": 115655537,
+            "parameters": [
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "00000000000000000000803f0000803f",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 63067,
+            "bytes": 127,
+            "type": 2,
+            "count": 0,
+            "slot": 216,
+            "group": 3,
+            "name": "AlphaScale",
+            "semantic": "AlphaScale",
+            "raw_offset": 96,
+            "variant": 1,
+            "buffer_hash": 115655537,
+            "parameters": [
+              [
+                "UIWidget",
+                2,
+                "slider"
+              ],
+              [
+                "UIMin",
+                1,
+                "00000000"
+              ],
+              [
+                "UIMax",
+                1,
+                "0000c842"
+              ],
+              [
+                "UIStep",
+                1,
+                "0ad7233c"
+              ],
+              [
+                "UIName",
+                2,
+                "Alpha Scale Factor"
+              ]
+            ],
+            "raw_default_values_hex": "0000803f",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 63194,
+            "bytes": 121,
+            "type": 2,
+            "count": 0,
+            "slot": 217,
+            "group": 3,
+            "name": "AlphaTest",
+            "semantic": "AlphaTest",
+            "raw_offset": 100,
+            "variant": 1,
+            "buffer_hash": 115655537,
+            "parameters": [
+              [
+                "UIWidget",
+                2,
+                "slider"
+              ],
+              [
+                "UIMin",
+                1,
+                "0000c8c2"
+              ],
+              [
+                "UIMax",
+                1,
+                "0000c842"
+              ],
+              [
+                "UIStep",
+                1,
+                "0ad7233c"
+              ],
+              [
+                "UIName",
+                2,
+                "Alpha Test Ref"
+              ]
+            ],
+            "raw_default_values_hex": "00000000",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 63315,
+            "bytes": 130,
+            "type": 2,
+            "count": 0,
+            "slot": 218,
+            "group": 3,
+            "name": "ShadowFalloff",
+            "semantic": "ShadowFalloff",
+            "raw_offset": 104,
+            "variant": 1,
+            "buffer_hash": 115655537,
+            "parameters": [
+              [
+                "UIWidget",
+                2,
+                "slider"
+              ],
+              [
+                "UIMin",
+                1,
+                "00000000"
+              ],
+              [
+                "UIMax",
+                1,
+                "0000803f"
+              ],
+              [
+                "UIStep",
+                1,
+                "0ad7233c"
+              ],
+              [
+                "UIName",
+                2,
+                "Shadow Fall off"
+              ]
+            ],
+            "raw_default_values_hex": "0000803f",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 63445,
+            "bytes": 160,
+            "type": 2,
+            "count": 0,
+            "slot": 219,
+            "group": 3,
+            "name": "gAlphaToCoverageScale",
+            "semantic": "gAlphaToCoverageScale",
+            "raw_offset": 108,
+            "variant": 1,
+            "buffer_hash": 115655537,
+            "parameters": [
+              [
+                "UIName",
+                2,
+                "Alpha multiplier for MSAA coverage"
+              ],
+              [
+                "UIMin",
+                1,
+                "00000000"
+              ],
+              [
+                "UIMax",
+                1,
+                "0000a040"
+              ],
+              [
+                "UIStep",
+                1,
+                "cdcccc3d"
+              ],
+              [
+                "nostrip",
+                0,
+                "01000000"
+              ]
+            ],
+            "raw_default_values_hex": "6666a63f",
+            "buffer_name": "grasslocals",
+            "layout_semantics_validated": false
+          },
+          {
+            "offset_in_file": 63605,
+            "bytes": 98,
+            "type": 6,
+            "count": 0,
+            "slot": 2,
+            "group": 2,
+            "name": "TextureGrassSampler",
+            "semantic": "grassTexture0",
+            "raw_offset": 2,
+            "variant": 0,
+            "buffer_hash": 0,
+            "parameters": [],
+            "raw_default_values_hex": "000000000100000001000000010000000200000001000000060000000300000005000000020000000400000002000000",
+            "buffer_name": null,
+            "layout_semantics_validated": false
+          }
+        ]
+      ],
+      "rawStatePairs": [],
+      "renderStateMeaningQualified": false
+    }
+  ],
+  "failure": "StopIteration: ",
+  "finishedUTC": "2026-11-10T14:49:15.465823+00:00",
+  "artifactSHA256": {
+    "1202df99f44dd83a012069cf244578a272f6fb73bc9f8e2867f0b816bde4dc19.dxbc": "1202df99f44dd83a012069cf244578a272f6fb73bc9f8e2867f0b816bde4dc19",
+    "a86cc31f9f8cc1f20c38698bff7bda58990719b7bc8818bfe2d02af59ae2009a.dxbc": "a86cc31f9f8cc1f20c38698bff7bda58990719b7bc8818bfe2d02af59ae2009a"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "status": "NATIVE_PLAYER_CHECKPOINT_BINDINGS_VERIFIED_SIGNING_REQUIRES_EXISTING_ACCOUNT",
+  "aggregateSHA256": "b5ffffeae8b3a902a66f5cab1f76b6d4499126720c27b71bc05865b9c92e097c",
+  "frozenSources": 24,
+  "artifacts": 45,
+  "savedXcodeAccountListLengths": [
+    0
+  ],
+  "phonePlayerInstalled": false,
+  "phase0Complete": false
+}

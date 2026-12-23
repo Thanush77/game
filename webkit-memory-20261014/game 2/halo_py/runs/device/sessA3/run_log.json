@@ -1,0 +1,92 @@
+[
+ {
+  "renderer": "metal-halo",
+  "trace": "traces/sessA3_metal-halo.trace",
+  "xctrace_exit": 0,
+  "trace_attempts": 1,
+  "xctrace_issues": [
+   "* [Warning] GPU Service reported error: Selected counter profile is not supported on target device"
+  ],
+  "exported": [
+   [
+    "metal-halo.json",
+    true
+   ],
+   [
+    "metal-halo_input_script.json",
+    true
+   ],
+   [
+    "metal-halo_idle.json",
+    true
+   ],
+   [
+    "probe.json",
+    true
+   ]
+  ],
+  "launch_epoch": 1792907448.1604018,
+  "connection": "USB (wired, charging)",
+  "trace_seconds": 0.815902
+ },
+ {
+  "renderer": "metal-halo",
+  "trace": "traces/sessA3_metal-halo.trace",
+  "xctrace_exit": 0,
+  "trace_attempts": 1,
+  "xctrace_issues": [
+   "* [Warning] GPU Service reported error: Selected counter profile is not supported on target device"
+  ],
+  "exported": [
+   [
+    "metal-halo.json",
+    true
+   ],
+   [
+    "metal-halo_input_script.json",
+    true
+   ],
+   [
+    "metal-halo_idle.json",
+    true
+   ],
+   [
+    "probe.json",
+    true
+   ]
+  ],
+  "launch_epoch": 1792907562.633439,
+  "connection": "USB (wired, charging)",
+  "trace_seconds": 0.783249
+ },
+ {
+  "renderer": "metal-halo",
+  "trace": "traces/sessA3_metal-halo.trace",
+  "xctrace_exit": 0,
+  "trace_attempts": 1,
+  "xctrace_issues": [
+   "* [Warning] GPU Service reported error: Selected counter profile is not supported on target device"
+  ],
+  "exported": [
+   [
+    "metal-halo.json",
+    true
+   ],
+   [
+    "metal-halo_input_script.json",
+    true
+   ],
+   [
+    "metal-halo_idle.json",
+    true
+   ],
+   [
+    "probe.json",
+    true
+   ]
+  ],
+  "launch_epoch": 1792907615.399755,
+  "connection": "USB (wired, charging)",
+  "trace_seconds": 0.777342
+ }
+]

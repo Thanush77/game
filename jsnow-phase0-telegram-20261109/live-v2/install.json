@@ -1,0 +1,39 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "--timeout",
+      "100",
+      "--json-output",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-telegram-20261109/live-v2/install.json",
+      "device",
+      "install",
+      "app",
+      "--device",
+      "IPHONE-ID-REMOVED",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-telegram-20261109/signed-v4/HALLOW.app"
+    ],
+    "commandType" : "devicectl.device.install.app",
+    "environment" : {
+      "TERM" : "dumb"
+    },
+    "jsonVersion" : 2,
+    "outcome" : "success",
+    "version" : "397.24"
+  },
+  "result" : {
+    "deviceIdentifier" : "BAF81B3E-0311-477E-A0E2-057C31D013BA",
+    "installedApplications" : [
+      {
+        "bundleID" : "local.PCGameRuntime",
+        "databaseSequenceNumber" : 6660,
+        "databaseUUID" : "5BCF49CF-0BF6-4095-8EF2-AA4C6A15DE8C",
+        "installationURL" : "file:///private/var/containers/Bundle/Application/DDBA795E-5A86-4266-AF98-8B2595F92406/HALLOW.app/",
+        "launchServicesIdentifier" : "unknown",
+        "options" : {
+
+        }
+      }
+    ]
+  }
+}

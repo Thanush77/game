@@ -1,0 +1,38 @@
+{
+  "info" : {
+    "arguments" : [
+      "devicectl",
+      "--timeout",
+      "12",
+      "--json-output",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-player-20261109/phone-v1/observe-2.json",
+      "device",
+      "copy",
+      "from",
+      "--device",
+      "IPHONE-ID-REMOVED",
+      "--domain-type",
+      "appDataContainer",
+      "--domain-identifier",
+      "local.HaloCubeNode",
+      "--source",
+      "Documents/JSNOWPhase0/native-game-e2f1240fe2974e6da24869b98774b49c/session.json",
+      "--destination",
+      "/Users/syedkhaja/game/Reports/local/jsnow-phase0-player-20261109/phone-v1/observed-session-2.json"
+    ],
+    "commandType" : "devicectl.device.copy.from",
+    "environment" : {
+      "TERM" : "dumb"
+    },
+    "jsonVersion" : 2,
+    "outcome" : "success",
+    "version" : "397.24"
+  },
+  "result" : {
+    "destination" : "file:///Users/syedkhaja/game/Reports/local/jsnow-phase0-player-20261109/phone-v1/observed-session-2.json",
+    "deviceIdentifier" : "BAF81B3E-0311-477E-A0E2-057C31D013BA",
+    "domain" : "appDataContainer",
+    "domainIdentifier" : "local.HaloCubeNode",
+    "source" : "Documents/JSNOWPhase0/native-game-e2f1240fe2974e6da24869b98774b49c/session.json"
+  }
+}

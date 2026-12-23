@@ -1,0 +1,92 @@
+{
+  "dds": {
+    "format": "BC1",
+    "width": 256,
+    "height": 256,
+    "mipCount": 1,
+    "declaredColorSpace": "unspecified",
+    "alphaMode": "unspecified",
+    "levels": [
+      {
+        "level": 0,
+        "width": 256,
+        "height": 256,
+        "offset": 128,
+        "bytes": 32768
+      }
+    ]
+  },
+  "outputs": [
+    {
+      "path": "mip-000-linear.astc",
+      "bytes": 65552,
+      "sha256": "c19c44fb13ea4a181ccd8b750596ac7663da619214fa97965f71ff89aa287671",
+      "level": 0,
+      "width": 256,
+      "height": 256,
+      "profile": "linear",
+      "decodedRGBASHA256": "cd77517a04fe51d2d0218fa42e9d0b24f42ff334d0c344c3c7bbdc66a6ee38d1"
+    },
+    {
+      "path": "mip-000-srgb.astc",
+      "bytes": 65552,
+      "sha256": "2fb694cb2c8031b4702990563af8713cdac4bade478bc1189bd6b8fa0b5c70d6",
+      "level": 0,
+      "width": 256,
+      "height": 256,
+      "profile": "srgb",
+      "decodedRGBASHA256": "cd77517a04fe51d2d0218fa42e9d0b24f42ff334d0c344c3c7bbdc66a6ee38d1"
+    }
+  ],
+  "commands": [
+    [
+      "/Users/syedkhaja/game/ThirdParty/build/jsnow-bc-decoder-v2/bcdecode",
+      "BC1",
+      "256",
+      "256",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000635-0000/source.blocks",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000635-0000/source.rgba"
+    ],
+    [
+      "/Users/syedkhaja/game/ThirdParty/downloads/astcenc-5.7.1/astcenc",
+      "-cl",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000635-0000/source.png",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000635-0000/mip-000-linear.astc",
+      "4x4",
+      "-thorough",
+      "-j",
+      "1"
+    ],
+    [
+      "/Users/syedkhaja/game/ThirdParty/downloads/astcenc-5.7.1/astcenc",
+      "-cs",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000635-0000/source.png",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/base-assets-v1/textures/000635-0000/mip-000-srgb.astc",
+      "4x4",
+      "-thorough",
+      "-j",
+      "1"
+    ]
+  ],
+  "materialProfileBindingQualified": false,
+  "visualEquivalenceQualified": false,
+  "textureCompressionLossless": false,
+  "wholeGamePrepared": false,
+  "canPlay": false,
+  "derivedFrom": {
+    "index": 0,
+    "name": "waterclear",
+    "nameHash": 185264090,
+    "format": "BC1",
+    "width": 256,
+    "height": 256,
+    "mips": 1,
+    "blocksSHA256": "9f6115eb28507505a9a403400cd5979bd86e4a35ca38ac2b96cca72a219993cc",
+    "ddsSHA256": "e56391fcd03f5689705991106df1545895ad049c53b26cbdadefe4afb2666587",
+    "archive": "x64a.rpf",
+    "archiveSHA256": "1738c8481fb46c31439ca112e937953de69bbd135c1a50baea04b1d1a5f3dd31",
+    "entry": 635,
+    "originalPath": "textures/water.ytd",
+    "resourceSHA256": "e49e41073b6a7ceb33ce28ca78d467dfdd67a488b11c53517098b3bda63ab4ca"
+  }
+}

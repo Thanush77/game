@@ -1,0 +1,46 @@
+{
+  "status": "INCOMPLETE",
+  "startedUTC": "2026-11-10T14:13:23.542093+00:00",
+  "sourceSHA256": {
+    "Scripts/check_jsnow_original_draw_pipelines.py": "082b6476ed2f2af86b2b0b3d71f8990b9b2d802e81d16a1c5328ac57ef09f32f",
+    "jsnow/Bakery/ShaderResourcePipelineProof.mm": "efa49f046016628d139a9113107d2cd67772e831d386732ebb7cfa5f83546ccd"
+  },
+  "librariesReceiptSHA256": "d991c9b4f200ba33d939571f77472f520f229184c1184acb159725fc1f306159",
+  "inputsReceiptSHA256": "141dddf3747271eb44c5722f6040f002067df14d765cf1c6624a1d2d8804235b",
+  "layoutsReceiptSHA256": "c97f23f54ca4536c9d0c738276b88a82bba335b92cd6ea9d533494ba6dc41a4f",
+  "commands": [
+    [
+      "xcrun",
+      "clang++",
+      "-std=c++20",
+      "-target",
+      "x86_64-apple-macos14.0",
+      "-O2",
+      "-fobjc-arc",
+      "-fblocks",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "/Users/syedkhaja/game/jsnow/Bakery/ShaderResourcePipelineProof.mm",
+      "-framework",
+      "AppKit",
+      "-framework",
+      "Metal",
+      "-framework",
+      "Foundation",
+      "-o",
+      "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-pipelines-v1/OriginalDrawPipelineProof.app/OriginalDrawPipelineProof"
+    ]
+  ],
+  "gameDrawIssued": false,
+  "gameFrameProduced": false,
+  "originalRenderStatesQualified": false,
+  "phoneUsed": false,
+  "gameplayQualified": false,
+  "failure": "CalledProcessError: Command '['xcrun', 'clang++', '-std=c++20', '-target', 'x86_64-apple-macos14.0', '-O2', '-fobjc-arc', '-fblocks', '-Wall', '-Wextra', '-Werror', '/Users/syedkhaja/game/jsnow/Bakery/ShaderResourcePipelineProof.mm', '-framework', 'AppKit', '-framework', 'Metal', '-framework', 'Foundation', '-o', '/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/original-draw-pipelines-v1/OriginalDrawPipelineProof.app/OriginalDrawPipelineProof']' returned non-zero exit status 1.",
+  "finishedUTC": "2026-11-10T14:13:26.633969+00:00",
+  "artifactSHA256": {
+    "build.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "build.stderr": "5315ebf9db192bb57db813e2baf1ce96ff5cd75021fc66a7552ad2a13303f220"
+  }
+}

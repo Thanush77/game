@@ -1,0 +1,69 @@
+[
+  {
+    "version": 1,
+    "owner": 42,
+    "upload": "b1813d8db2c646d285909a4da70238fb",
+    "indexSHA256": "bd654c286a6a9336b478382bc27bb483c79423e7b58d61a78d3deaa42b9e425f",
+    "taskCacheKey": "0cceff305780b1055745fd0acb48ad5b8da0d661f23d7dc15e74a25564ded2d5",
+    "wholeGamePrepared": false,
+    "canPlay": false,
+    "status": "requires-format-or-game-recipe",
+    "operation": "prepare-texture"
+  },
+  {
+    "version": 1,
+    "owner": 42,
+    "upload": "b1813d8db2c646d285909a4da70238fb",
+    "indexSHA256": "bd654c286a6a9336b478382bc27bb483c79423e7b58d61a78d3deaa42b9e425f",
+    "taskCacheKey": "3373e1ffa0cdc335e4dfabcf08aa1a5d03ff9215d6764baa4ca671582d0dbf45",
+    "wholeGamePrepared": false,
+    "canPlay": false,
+    "status": "requires-format-or-game-recipe",
+    "operation": "prepare-metal-shader"
+  },
+  {
+    "version": 1,
+    "owner": 42,
+    "upload": "b1813d8db2c646d285909a4da70238fb",
+    "indexSHA256": "bd654c286a6a9336b478382bc27bb483c79423e7b58d61a78d3deaa42b9e425f",
+    "taskCacheKey": "53415123a58ca1b86ea0eed29fc2778754f87ff80bf5a13be10196196c9add0f",
+    "wholeGamePrepared": false,
+    "canPlay": false,
+    "status": "empty-input-verified",
+    "reused": true
+  },
+  {
+    "version": 1,
+    "owner": 42,
+    "upload": "b1813d8db2c646d285909a4da70238fb",
+    "indexSHA256": "bd654c286a6a9336b478382bc27bb483c79423e7b58d61a78d3deaa42b9e425f",
+    "taskCacheKey": "5509e0632636309ca9a5133a417f27793a5a1207f00a9b78e9b3015a28399e6c",
+    "wholeGamePrepared": false,
+    "canPlay": false,
+    "status": "requires-format-or-game-recipe",
+    "operation": "identify-format"
+  },
+  {
+    "version": 1,
+    "owner": 42,
+    "upload": "b1813d8db2c646d285909a4da70238fb",
+    "indexSHA256": "bd654c286a6a9336b478382bc27bb483c79423e7b58d61a78d3deaa42b9e425f",
+    "taskCacheKey": "816f5a77115d86355cf21863f227b0f5acd7f3e28cc480dba2f0a80eeb02890a",
+    "wholeGamePrepared": false,
+    "canPlay": false,
+    "status": "texture-candidates-prepared",
+    "reused": false,
+    "artifact": "/Users/syedkhaja/game/Reports/local/jsnow-bakery-20261110/rpf-png-regression-v2/cache/42/74ffd919319166f904c6f17f7461c2d227587544dd243c9e5f0d082f66b2e4cf/artifact.json"
+  },
+  {
+    "version": 1,
+    "owner": 42,
+    "upload": "b1813d8db2c646d285909a4da70238fb",
+    "indexSHA256": "bd654c286a6a9336b478382bc27bb483c79423e7b58d61a78d3deaa42b9e425f",
+    "taskCacheKey": "fe6859b13dc943aeb5131e23a9a6064f86ef49480460aae74d40711299b6d795",
+    "wholeGamePrepared": false,
+    "canPlay": false,
+    "status": "requires-format-or-game-recipe",
+    "operation": "prepare-metal-shader"
+  }
+]

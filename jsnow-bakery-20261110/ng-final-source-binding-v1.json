@@ -1,0 +1,21 @@
+{
+  "status": "ORIGINAL_ASSET_ENGINE_SOURCES_UNCHANGED_TEST_COMMENT_CORRECTED",
+  "qualifiedReceiptSHA256": "77586a4833209081c3c93d5a87efc2b9b9cb8bf701e2f4b45393277e91c210de",
+  "sourceSHA256": {
+    "Scripts/check_jsnow_rpf_archive.py": "9247e0b154c0e125f4fc8315382efe2d490810a0159e9acc60f90f817ef9b0a0",
+    "Scripts/check_jsnow_rpf_ng.py": "1bf9d239e8a99c5240d51aaee6688ae49335b55b61bc6c2c7b1b27937092833a",
+    "Tests/RpfNGReference.c": "d9b35cdd5b575eeab3014a4227455dbb970db005e44dce8cd94e8afc1b99faa9",
+    "jsnow/Bakery/RPF-NG-NOTICE.txt": "5b03fcd0cf7a1046a9f7d3729685c38c208dc6a7dfe055b669616b41537e1dbe",
+    "jsnow/Bakery/auto_baker.py": "b13a0454f77301f0ee6dec3e6ef2e3ad50438529ef236c3a79fbb1de873590e0",
+    "jsnow/Bakery/dds_texture.py": "f52b1d53c58cd966bd364f745f5e6b7a02940667d145cf5c19a1c0c3dd5e7798",
+    "jsnow/Bakery/rpf_archive.py": "7a910fc33d10058ef77e7ba76977b2c9e4b6ce6d94bff44827c81cb776ca717c",
+    "jsnow/Bakery/rpf_ng.py": "e7598b3dea0bd3352e5bb252b17402e732c4aa9977b6fb5d16bb6bc6de3ebc8c",
+    "jsnow/Bakery/rpf_texture.py": "51d1c59cd59189e174808318e21d878189f7c463242919cd6a5a5f86545e3271"
+  },
+  "onlyChange": "Correct NIST citation comment from F.5.5 to F.1.6; runtime, data, assertions and commands unchanged.",
+  "oldScriptSHA256": "3f3edee48ce36e546db554405e25356bd3132e5976c58a598048b29d65fa2a73",
+  "currentScriptSHA256": "1bf9d239e8a99c5240d51aaee6688ae49335b55b61bc6c2c7b1b27937092833a",
+  "testsRepeated": false,
+  "qualificationScopeUnchanged": true,
+  "gameplayQualified": false
+}

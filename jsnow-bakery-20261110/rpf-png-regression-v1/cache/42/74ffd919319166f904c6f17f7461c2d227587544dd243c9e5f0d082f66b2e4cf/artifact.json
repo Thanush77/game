@@ -1,0 +1,26 @@
+{
+  "height": 16,
+  "materialProfileBindingQualified": false,
+  "outputs": [
+    {
+      "bytes": 272,
+      "path": "linear.astc",
+      "profile": "linear",
+      "sha256": "3d1538a0f49a07f9d7b809690a21890e76531f708b1c0c925e1742a75acee47b"
+    },
+    {
+      "bytes": 272,
+      "path": "srgb.astc",
+      "profile": "srgb",
+      "sha256": "3d1538a0f49a07f9d7b809690a21890e76531f708b1c0c925e1742a75acee47b"
+    }
+  ],
+  "owner": 42,
+  "recipe": "png-astc-two-profiles-4x4-thorough-v1",
+  "sourceSHA256": "de5a9ebb4f9c544ac18efaa86654f144dea5b819f401b43e6249c2bb2d34af62",
+  "taskCacheKey": "816f5a77115d86355cf21863f227b0f5acd7f3e28cc480dba2f0a80eeb02890a",
+  "toolSHA256": "f0dacc8e079bbfeaa5c807783e8c46269e14e3cee398096b5d4ba64229e024a0",
+  "version": 1,
+  "wholeGamePrepared": false,
+  "width": 16
+}
