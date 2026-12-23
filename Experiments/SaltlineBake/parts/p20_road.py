@@ -126,7 +126,7 @@ def road_material():
         painted = mth('MULTIPLY', painted, mth('MULTIPLY', mth('ADD', mth('MULTIPLY', flake, 0.75), 0.25), gone))
         paint.outputs[0].default_value = (0.66, 0.65, 0.6, 1)
         # sand blown in off the verge: tongues that reach over the edge line, thin at the tip, swept clear where wheels run
-        reach = lerp(noise(1.0, 5.0, drawn(0.5, 0.2, 55.0)).outputs['Fac'], 0.36, 0.64, 4.05, 2.2)
+        reach = lerp(noise(1.0, 5.0, drawn(0.5, 0.2, 55.0)).outputs['Fac'], 0.47, 0.68, 4.35, 2.2)
         sand = mth('MULTIPLY', ramp(mth('SUBTRACT', across, reach), 0.0, 0.55), lerp(noise(6.0, 6.0).outputs['Fac'], 0.36, 0.6, 0.15, 1.0))
         sand = mth('MULTIPLY', mth('MINIMUM', sand, 1.0), 0.85)
     col = mix(nt, painted, col, paint.outputs[0])
@@ -145,6 +145,7 @@ def road_material():
         low = mth('ADD', pn.outputs['Fac'], mth('ADD', mth('MULTIPLY', ramp(across, 2.2, 3.9), 0.06), mth('MULTIPLY', tracks, 0.03)))
         pud.inputs[1].default_value = 0.66; pud.inputs[2].default_value = 0.69; L.new(low, pud.inputs[0])
         damp = ramp(low, 0.56, 0.66)
+        if WEAR: pud.inputs[1].default_value = 0.7; pud.inputs[2].default_value = 0.715; damp = ramp(low, 0.655, 0.71)      # (wide half-wet margins mirrored the clouds as white smears down the lanes)
         if not AREA_RUN: col = mix(nt, mth('MULTIPLY', damp, 0.5), col, rgb(0.012, 0.012, 0.013))      # (the phone lays its own damp patches: none baked into the road's colour)
         rr.inputs[1].default_value = 0.95
         rr = type('o', (), {'outputs': [mix(nt, damp, rr.outputs[0], mth('MULTIPLY', a['rough'], 0.4), 'FLOAT')]})()
