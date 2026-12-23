@@ -860,6 +860,7 @@ if os.environ.get('AREA') == '1' or LOOK_SCENE:
         bpy.ops.export_scene.gltf(filepath=os.path.join(AO, 'area.gltf'), export_format='GLTF_SEPARATE', export_texture_dir='tex',
                                   export_apply=True, export_materials='EXPORT', export_image_format='AUTO', export_cameras=False, export_lights=False, export_yup=True)
         g = _json.load(open(os.path.join(AO, 'area.gltf')))
+        print('AREA exported: %d nodes, %d meshes, %d materials, %d images; people\'s things (life_): %d nodes' % (len(g.get('nodes', [])), len(g.get('meshes', [])), len(g.get('materials', [])), len(g.get('images', [])), sum(1 for n_ in g.get('nodes', []) if n_.get('name', '').startswith('life_'))), flush=True)
         for m in g.get('materials', []):
             nm = m.get('name', '')
             if nm.startswith('card_') or 'leaf' in nm or 'frond' in nm: m['alphaMode'] = 'MASK'; m['alphaCutoff'] = 0.5; m['doubleSided'] = True
