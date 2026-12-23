@@ -1,10 +1,4 @@
-08:08:55
-LIFE prop old_tyre size 0.60 x 0.16 x 0.60 m, 2880 faces
-LIFE prop wooden_picnic_table size 2.24 x 3.02 x 0.75 m, 10210 faces
-LIFE prop painted_wooden_bench size 1.16 x 0.50 x 0.89 m, 630 faces
-LIFE prop metal_trash_can size 1.85 x 0.56 x 0.91 m, 13960 faces
-LIFE prop water_manhole_cover size 0.69 x 0.69 x 0.07 m, 6301 faces
-LIFE stall built at 129 3901
+08:12:57
 LIFE prop wooden_barrels_01 size 4.44 x 3.34 x 0.96 m, 33142 faces
 LIFE shed built
 LIFE prop concrete_road_barrier size 1.55 x 0.64 x 0.83 m, 60928 faces
@@ -29,9 +23,15 @@ PART p57_shallows.py
 PART p58_seathings.py
 PART p60_grade.py
 PART p90_area.py
+AREA sky light written 5976870 bytes
+AREA backdrop sun column: brightest 3694 from its bearing 3322
+AREA backdrop 374.7
+AREA car 375.3
+AREA far removed 375.4
+AREA road_d carried 1.2026546001434326 292.5137939453125
 ---
-Fra:1 Mem:3327.01M (Peak 3962.63M) | Time:02:26.97 | Remaining:01:38.11 | Mem:1416.83M, Peak:1540.47M | Scene, ViewLayer | Rendered 2/4 Tiles, Sample 9/24
-Fra:1 Mem:3327.01M (Peak 3962.63M) | Time:02:52.66 | Remaining:01:20.64 | Mem:1416.83M, Peak:1540.47M | Scene, ViewLayer | Rendered 2/4 Tiles, Sample 17/24
-Fra:1 Mem:3327.01M (Peak 3962.63M) | Time:03:15.72 | Remaining:01:04.05 | Mem:1416.83M, Peak:1540.47M | Scene, ViewLayer | Rendered 2/4 Tiles, Sample 24/24
-Fra:1 Mem:3327.01M (Peak 3962.63M) | Time:03:15.72 | Remaining:01:04.05 | Mem:1416.83M, Peak:1540.47M | Scene, ViewLayer | Rendered 3/4 Tiles, Sample 24/24
-Fra:1 Mem:3326.38M (Peak 3962.63M) | Time:03:19.03 | Remaining:01:01.58 | Mem:1416.21M, Peak:1540.47M | Scene, ViewLayer | Rendered 3/4 Tiles, Sample 1/24
+Fra:1 Mem:2005.71M (Peak 4085.27M) | Time:01:36.01 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:2005.71M (Peak 4085.27M) | Time:01:36.01 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_-1_51
+Fra:1 Mem:2005.79M (Peak 4086.02M) | Time:01:42.26 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_-1_52
+Fra:1 Mem:2006.09M (Peak 4086.02M) | Time:01:42.26 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:2006.08M (Peak 4086.02M) | Time:01:42.26 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_-1_52
