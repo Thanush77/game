@@ -1,9 +1,4 @@
-13:25:38
-AREA cards grass_medium_02_v0 58111 x3 size 0.16 0.16
-AREA grass_medium_02_v1 moved back from the road 2554
-AREA cards grass_medium_02_v1 58111 x3 size 0.26 0.18
-AREA grass_medium_02_v2 moved back from the road 2470
-AREA cards grass_medium_02_v2 58111 x3 size 0.68 0.41
+13:29:40
 AREA grass_medium_01_v0 moved back from the road 4507
 AREA cards grass_medium_01_v0 17327 x3 size 0.44 0.15
 AREA grass_medium_01_v1 moved back from the road 4488
@@ -29,9 +24,14 @@ AREA shrub_03_v1 moved back from the road 1
 AREA cards shrub_03_v1 1217 x3 size 0.2 0.35
 AREA cards shrub_03_v2 1217 x3 size 0.15 0.3
 AREA cards shrub_03_v3 1217 x3 size 0.13 0.26
+AREA cards island_tree_03 832 x3 size 4.01 2.62
+AREA cards island_tree_02 1592 x3 size 5.63 3.41
+AREA calathea_orbifolia_01_v0 moved back from the road 23
+AREA cards calathea_orbifolia_01_v0 357 x3 size 0.76 0.42
+AREA calathea_orbifolia_01_v1 moved back from the road 23
 ---
-Fra:1 Mem:3575.75M (Peak 3575.75M) | Time:00:01.05 | Mem:482.38M, Peak:482.38M | Scene, ViewLayer | Updating Images | Loading sky.hdr
-Fra:1 Mem:4087.75M (Peak 4087.75M) | Time:00:01.47 | Mem:994.38M, Peak:994.38M | Scene, ViewLayer | Updating Camera Volume
-Fra:1 Mem:4087.75M (Peak 4087.75M) | Time:00:01.47 | Mem:994.38M, Peak:994.38M | Scene, ViewLayer | Updating Lookup Tables
-Fra:1 Mem:4087.75M (Peak 4087.75M) | Time:00:01.47 | Mem:994.46M, Peak:994.46M | Scene, ViewLayer | Updating Lights
-Fra:1 Mem:4087.75M (Peak 4087.75M) | Time:00:01.47 | Mem:994.46M, Peak:994.46M | Scene, ViewLayer | Updating Lights | Importance map
+Fra:1 Mem:3001.41M (Peak 4923.95M) | Time:00:04.59 | Compositing | Operation 12-12
+Fra:1 Mem:3001.41M (Peak 4923.95M) | Time:00:04.59 | Compositing | Operation 13-12
+Saved: '/home/runner/area/tex/card_calathea_orbifolia_01_v1_a1.png'
+Time: 00:04.60 (Saving: 00:00.01)
+
