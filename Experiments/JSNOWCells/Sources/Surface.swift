@@ -167,8 +167,10 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         float nz = s_noise(pp * 0.2) * 0.6 + s_noise(pp * 1.3 + 13.1) * 0.4 + rut * 0.13 + smoothstep(3.2, 3.9, ax) * 0.1;
         // In daylight the road is drying: most of it dry and matt, water left only in the low places, each ringed by a damp margin.
         bool drying = u.skyMap.z > 2.5;
-        puddle = half(smoothstep(drying ? 0.7 : 0.6, drying ? 0.75 : 0.68, nz)); n = normalize(mix(n, n0, puddle));
-        if (drying) dampD = half(smoothstep(0.57, 0.69, nz));
+        // (first daylight frames from the iPhone, 23 December 07:15: with the damp margin starting at 0.57 nearly the whole road was
+        //  a mirror and lay under white sheets of sky. A dry road: water only in the deepest dips, a narrow damp rim round each.)
+        puddle = half(smoothstep(drying ? 0.9 : 0.6, drying ? 0.94 : 0.68, nz)); n = normalize(mix(n, n0, puddle));
+        if (drying) dampD = half(smoothstep(0.84, 0.93, nz));
         shoulder = half(smoothstep(3.9, 4.1, ax));
     }
     if (m.kind == 2 && u.skyMap.z > 0.5) {
@@ -311,7 +313,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         half seen = m.kind == 3 ? (around ? 1.0h : 0.62h + 0.38h * saturate(sunA * 1.2h)) : (m.kind == 4 ? open : 1.0h);
         // steel shows its own picture in what it mirrors (dirt, bolts, rust and seams are duller than clean zinc)
         half3 zinc = m.kind == 5 ? saturate(a.rgb / 0.44h) : half3(1.0h);
-        c += mirror * fres * env * half3(u.skyMul.rgb) * seen * (m.kind == 5 ? half3(0.4h, 0.42h, 0.45h) * zinc * mix(1.0h, 0.45h, dayRail) : (m.kind == 2 ? (u.skyMap.z > 2.5 ? half3(0.9h, 0.92h, 0.94h) : half3(0.86h, 0.76h, 0.7h)) : half3(1.0h)));
+        c += mirror * fres * env * half3(u.skyMul.rgb) * seen * (m.kind == 5 ? half3(0.4h, 0.42h, 0.45h) * zinc * mix(1.0h, 0.45h, dayRail) : (m.kind == 2 ? (u.skyMap.z > 2.5 ? half3(0.42h, 0.5h, 0.58h) : half3(0.86h, 0.76h, 0.7h)) : half3(1.0h)));
         if (m.kind == 5) {                                               // the low sun running along the rail
             half nh = saturate(dot(n, normalize(vd - half3(u.sun.xyz))));
             c += half3(u.sunIrr.rgb) * sunA * (dayRail > 0.5h ? pow(nh, 40.0h) * 0.08h : pow(nh, 140.0h) * 0.55h) * zinc;
