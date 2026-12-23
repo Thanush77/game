@@ -81,7 +81,7 @@ def road_material():
     stain = mth('MULTIPLY', mth('MULTIPLY', ramp(noise(0.55, 3.0).outputs['Fac'], 0.66, 0.74), mth('MAXIMUM', mth('SUBTRACT', 1.0, mth('DIVIDE', mth('ABSOLUTE', mth('SUBTRACT', across, 1.8)), 0.55)), 0.0)), 0.5)
     col = mix(nt, stain, col, rgb(0.012, 0.011, 0.01))
     # ---- 23 December, frames only: thirty years of traffic, sun and sea wind (ROAD_WEAR=0 switches it off)
-    WEAR = DAY and not AREA_RUN and os.environ.get('ROAD_WEAR', '1') != '0'
+    WEAR = DAY and (not AREA_RUN or globals().get('AREA_LOOK')) and os.environ.get('ROAD_WEAR', '1') != '0'
     if WEAR:
         def gain(c_, k_):                                       # a colour times a number
             n = N.new('ShaderNodeVectorMath'); n.operation = 'SCALE'; L.new(c_, n.inputs[0]); L.new(k_, n.inputs['Scale']); return n.outputs[0]

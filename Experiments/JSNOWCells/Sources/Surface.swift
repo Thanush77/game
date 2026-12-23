@@ -201,7 +201,9 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
         // less, and the picture went black there while the road beside it was exposed for the sun. Light below the open sky's own
         // is drawn up toward it (a fifth becomes two fifths), so shade keeps its shape and its colours; open ground is unchanged.
         half3 e0 = half3(u.skyColour.rgb) * 3.14159h;
-        ind = select(ind, e0 * pow(max(ind, half3(0.0001h)) / e0, half3(0.6h)), ind < e0);
+        // (Leaves more: measured on the phone on 23 December against the path-traced frame of the same bend, the road was equal, 138
+        //  against 140 of 255, and the jungle half as bright, 29 against 58: light bounces from leaf to leaf far more than the baked light holds.)
+        ind = select(ind, e0 * pow(max(ind, half3(0.0001h)) / e0, half3(m.kind == 1 ? 0.42h : 0.6h)), ind < e0);
     }
     ind *= dopen;                                                      // the scanned detail: hollows between stones and in bark see less of the sky (1 without a layer)
     if (u.weather.w > 0.5) return half4(a.rgb * ind, 1.0h);            // -gpu-probe "plainShade": two texture reads, no lighting maths
@@ -224,7 +226,10 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     if (m.kind == 1 && u.skyMap.z < 2.5) { half la = dot(a.rgb, half3(0.3h, 0.59h, 0.11h)); a.rgb = max(mix(half3(la), a.rgb, 1.15h), half3(0.0h)) * 0.85h; }   // leaves: their own green, not silver (evening; at mid-day their picture's own colour)
     half3 alb = a.rgb * (1.0h - 0.45h * wet) * (1.0h - 0.48h * roadWet) * (1.0h - 0.5h * puddle * roadWet);
     if (shoulder > 0.0h && u.skyMap.z < 2.5) { half sl = dot(alb, half3(0.3h, 0.59h, 0.11h)); alb = mix(alb, mix(half3(sl), alb, 0.6h) * 0.5h, shoulder); }     // wet gravel: dark and grey, not a pale strip
+    bool noonLeaf = m.kind == 1 && u.skyMap.z > 2.5;
+    if (noonLeaf) { half la = dot(alb, half3(0.3h, 0.59h, 0.11h)); alb = max(mix(half3(la), alb, 1.3h), half3(0.0h)); }      // (the pictures' green came out at 0.40 saturation against 0.69 in the path-traced frame)
     half3 c = alb * 0.31831h * (ind * half3(u.skyMul.rgb) + half3(u.sunIrr.rgb) * cosl * sunA * (m.kind == 1 ? 0.6h : 1.0h));
+    if (noonLeaf) c += alb * half3(1.05h, 1.25h, 0.3h) * 0.31831h * (ind * half3(u.skyMul.rgb) * 0.45h + half3(u.sunIrr.rgb) * sunA * 0.22h);      // light that came through the leaf from its other side: yellower and greener than what it throws back
     if (m.glow == 1) c += a.rgb * half(u.skyMul.w) * 0.9h;            // windows and lamps at night
     if (m.glow == 2) c += a.rgb * 0.5h;                               // a road sign's reflective sheeting: bright toward the driver in any light
     if (m.kind == 1 && u.skyMap.z > 0.5) {

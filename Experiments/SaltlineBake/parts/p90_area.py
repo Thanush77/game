@@ -146,6 +146,10 @@ if os.environ.get('AREA') == '1' or LOOK_SCENE:
                 try: a_ = me.attributes.new('road_d', 'FLOAT', 'POINT'); a_.data.foreach_set('value', vattr[used].astype(np.float32))
                 except Exception:
                     import traceback; traceback.print_exc()
+                try:
+                    if ss_all is not None and len(ss_all) == len(vattr): b_ = me.attributes.new('sea_side', 'FLOAT', 'POINT'); b_.data.foreach_set('value', ss_all[used].astype(np.float32))
+                except Exception:
+                    import traceback; traceback.print_exc()
             l0 = me.uv_layers.new(name='UVMap')
             if uv is not None: l0.data.foreach_set('uv', uv[tl.ravel()].ravel())
             lb = me.uv_layers.new(name='bake'); lb.data.foreach_set('uv', bake_uv_fn(verts[inv.ravel()], uv[tl.ravel()] if uv is not None else None).astype(np.float32).ravel())
@@ -178,7 +182,12 @@ if os.environ.get('AREA') == '1' or LOOK_SCENE:
             co, tv, tl, uv = mesh_arrays(terrain); c = co[tv].mean(1); CS = 64.0
             key = np.floor(c[:, :2] / CS).astype(np.int64); keys = np.unique(key, axis=0)
             tmat = terrain.data.materials[0]
-            rd_all = None
+            rd_all = None; ss_all = None
+            try:
+                as_ = terrain.data.attributes.get('sea_side')
+                if as_ is not None: ss_all = np.zeros(len(terrain.data.vertices), np.float32); as_.data.foreach_get('value', ss_all); print('AREA sea_side carried', flush=True)
+            except Exception:
+                import traceback; traceback.print_exc(); ss_all = None
             try:
                 at_ = terrain.data.attributes.get('road_d')
                 if at_ is not None: rd_all = np.zeros(len(terrain.data.vertices), np.float32); at_.data.foreach_get('value', rd_all); print('AREA road_d carried', float(rd_all.min()), float(rd_all.max()), flush=True)

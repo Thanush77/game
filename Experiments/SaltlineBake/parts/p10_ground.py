@@ -4,6 +4,11 @@
 #  14.1 GB of the runner's 16 at the highest; NAME=0 in a look file turns one off. The playable level is built without them.)
 if not AREA_RUN:
     for _k in ('GROWTH', 'BEACH', 'PALM_KINDS', 'NEW_PLANTS', 'ROADD', 'THIN_ROCKS'): os.environ.setdefault(_k, '1')
+# (23 December, 17:00: AREA_LOOK=1 gives the playable level the frames' own ground colours too. They are baked into the ground's
+#  pictures, so the phone draws them for nothing.)
+AREA_LOOK = AREA_RUN and os.environ.get('AREA_LOOK', '0') == '1'
+if AREA_LOOK:
+    for _k in ('BEACH', 'ROADD'): os.environ.setdefault(_k, '1')
 def terrain_material():
     mat = bpy.data.materials.new('terrain'); mat.use_nodes = True; nt = mat.node_tree; N = nt.nodes; L = nt.links
     bsdf = N['Principled BSDF']
@@ -113,7 +118,7 @@ def terrain_material():
             print('GROUND bank: bare earth, wash-outs, rock', flush=True)
         except Exception:
             import traceback; traceback.print_exc()
-    if DAY and not AREA_RUN and os.environ.get('BEACH', '0') != '0':
+    if DAY and (not AREA_RUN or AREA_LOOK) and os.environ.get('BEACH', '0') != '0':
         try:
             # The flat ground between the rail and the bank on the sea side (23 December: in the sun it lay there like snow). People stop
             # here, walk and turn their cars: brown trodden earth with sand blown over it, green creeping in wherever nobody steps,
@@ -145,7 +150,7 @@ def terrain_material():
             c = mix(nt, fl, c, tc); flat_n = (fl, bp_.outputs['Normal']); print('GROUND trodden flat on the sea side', flush=True)
         except Exception:
             import traceback; traceback.print_exc()
-    if DAY and not AREA_RUN:
+    if DAY and (not AREA_RUN or AREA_LOOK):
         # where the road runs low the ground right behind the rail lies at the beach's own height and was laid as bare pale sand.
         # Sand by height alone is wrong there: next to a road there is soil; the sand begins some strides out, in a ragged line.
         try:
@@ -200,7 +205,7 @@ try:
     #  read 2.4 m too far: its rail stood at '8 m', outside the roadside soil, on the wide scans and the beach sand)
     _d = (_d - 1.2 * _sg) if os.environ.get('ROADD', '0') != '0' else (_d + 1.2)
     _at = terrain.data.attributes.new('road_d', 'FLOAT', 'POINT'); _at.data.foreach_set('value', _d.astype(_np.float32))
-    if not AREA_RUN:
+    if not AREA_RUN or AREA_LOOK:
         _ss_ = terrain.data.attributes.new('sea_side', 'FLOAT', 'POINT'); _ss_.data.foreach_set('value', (_sg > 0).astype(_np.float32))
     print('GROUND road_d', float(_d.min()), float(_d.max()), flush=True)
 except Exception:
