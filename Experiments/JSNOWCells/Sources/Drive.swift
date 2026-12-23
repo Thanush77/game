@@ -390,6 +390,7 @@ final class DriveRenderer {
         }
         float3 l = -u.sun.xyz; float ndl = max(dot(n, l), 0.0); float ndv = max(dot(n, v), 0.001);
         float shade = u.more.w > 0.5 ? mix(u.more.z, u.more.y, smoothstep(0.1, 0.9, in.local.x / 4.2 + 0.5)) : u.sunIrr.w;      // the shade of trees passes along the car, nose to tail
+        if (kind == 5) { shade *= 0.6; openness *= 0.5; }             // (23 Dec) the cabin: under its roof and behind tinted glass, less of the sun and much less of the sky reach it
         float3 h = normalize(l + v); float ndh = max(dot(n, h), 0.0);
         float3 amb = mix(float3(0.05, 0.045, 0.04), u.sky.rgb, n.z * 0.5 + 0.5) * openness;
         float3 r0 = reflect(-v, n); float3 r = r0; r.z = max(r.z, 0.02);
@@ -417,7 +418,7 @@ final class DriveRenderer {
         float3 F = f0 + (1.0 - f0) * pow(1.0 - ndv, 5.0);
         float al = rough * rough; float d = al * al / (3.14159 * pow(ndh * ndh * (al * al - 1.0) + 1.0, 2.0));
         float3 c = a.rgb * (1.0 - metal) * (amb + u.sunIrr.rgb * ndl * shade / 3.14159);
-        c += F * env * (1.0 - rough * 0.6) * (kind == 1 ? 0.2 : 1.0) + F * min(d, 60.0) * u.sunIrr.rgb * ndl * shade * (kind == 1 && (fxm & 1) != 0 ? 0.14 : 0.25);   // paint: its reflection is the clear coat's, below
+        c += F * env * (1.0 - rough * 0.6) * (kind == 1 ? 0.2 : 1.0) + F * min(d, 60.0) * u.sunIrr.rgb * ndl * shade * 0.25;   // paint: its reflection is the clear coat's, below
         if (kind == 1) {
             // paint: a clear coat (and the film of rain on it) over the base. A sharp mirror of the surroundings, stronger at a
             // glancing angle; the sun's own sharp point, and round it the coat's soft, broad highlight
@@ -431,6 +432,12 @@ final class DriveRenderer {
         } else if (kind == 2) {   // glass: dark cabin seen through, the sky in it, the sun's point on it
             float ag = 0.0016; float dg = ag / (3.14159 * pow(ndh * ndh * (ag - 1.0) + 1.0, 2.0));
             c = float3(0.012, 0.012, 0.014) * (1.0 - F.x) + max(F.x, 0.06) * (env + min(dg, 250.0) * 0.2 * u.sunIrr.rgb * ndl * shade);
+            // (23 Dec) glass one can see through (drawn last, laid over the cabin by its alpha, extra.w): what it mirrors must not
+            // fade with what it lets through, so the mirrored part is carried at full strength
+            if ((fxm & 4) != 0 && u.extra.w > 0.01) {
+                float through = saturate(u.extra.w + (1.0 - u.extra.w) * F.x * 1.5);
+                c = float3(0.012, 0.012, 0.014) * (1.0 - F.x) + max(F.x, 0.06) * (env + min(dg, 250.0) * 0.2 * u.sunIrr.rgb * ndl * shade) / through;
+            }
         }
         if (bead > 0.0) {                                           // each bead: a bright point of sky and a hot point of sun on the black paint
             float3 rb = reflect(-v, bn); rb.z = max(rb.z, 0.02);
@@ -445,7 +452,7 @@ final class DriveRenderer {
                 // lamp was nine times its own light at any hour: the red bar across the tail burnt out to white at noon.
                 int lamp = int(m.emit.w + 0.5); float3 e = m.emit.rgb / max(max(m.emit.r, max(m.emit.g, m.emit.b)), 0.0001);
                 float lv = lamp == 1 ? 0.5 : (lamp == 3 ? 0.2 : 0.36 + 3.0 * saturate(u.heat.y - 1.0));
-                if (lamp == 2 || lamp == 4) e = max(e, float3(0.0, 0.012, 0.008));
+                if (lamp == 2 || lamp == 4) e = float3(1.0, 0.02, 0.012);      // (a red lamp stays red when it flares: with the bar's own trace of green it went orange under the brakes)
                 c += e * lv / max(u.sun.w, 0.05);
             } else c += m.emit.rgb * 9.0;                          // lights
         }
@@ -617,6 +624,17 @@ final class DriveRenderer {
         float r2 = dot(in.q, in.q); float a = in.a * exp(-r2 * 4.0) * step(r2, 1.0) * (0.75 + 0.25 * fract(sin(dot(floor(in.q * 6.0), float2(12.9, 78.2))) * 43758.5));
         return half4(half3(in.col), half(a));
     }
+    // (23 Dec) the glass, drawn after the rest of the car and laid over it: tinted, more of a mirror the flatter one looks along it
+    vertex CV carx_vert(CIn in [[stage_in]], constant CU &u [[buffer(1)]]) {
+        CV o; float4 w = u.model * float4(in.pos, 1.0); o.world = w.xyz; o.position = u.vp * w;
+        o.nrm = normalize((u.model * float4(in.nrm, 0.0)).xyz); o.uv = in.uv; o.hgt = 0.0; o.local = in.pos; return o;
+    }
+    fragment half4 carx_frag(CV in [[stage_in]], constant CU &u [[buffer(1)]], constant CM &m [[buffer(2)]],
+                             texture2d<float> tex [[texture(0)]], texture2d<float> sky [[texture(1)]], texturecube<float> cube [[texture(2)]], sampler s [[sampler(0)]]) {
+        half4 c = car_shade(in, u, m, tex, sky, cube, s);
+        float ndv = max(abs(dot(normalize(in.nrm), normalize(u.eye.xyz - in.world))), 0.001); float F = 0.04 + 0.96 * pow(1.0 - ndv, 5.0);
+        c.a = half(saturate(u.extra.w + (1.0 - u.extra.w) * F * 1.5)); return c;
+    }
     // a fast wheel's blur: the turning parts drawn again, fainter, a little behind in their turn
     vertex CV carg_vert(CIn in [[stage_in]], constant CU &u [[buffer(1)]]) {
         CV o; float4 w = u.model * float4(in.pos, 1.0); o.world = w.xyz; o.position = u.vp * w;
@@ -691,12 +709,12 @@ final class DriveRenderer {
     /// smear: fast wheels drawn once and smeared (not three fainter copies); coat: the paint retuned; treeline: the roadside in the
     /// car's mirror when there is no cube of the surroundings; skipCabin: the cabin behind the dark glass is not drawn from outside.
     struct Fx {
-        let lamps: Bool, dryDay: Bool, shadow: Bool, smear: Bool, coat: Bool, treeline: Bool, skipCabin: Bool
+        let lamps: Bool, dryDay: Bool, shadow: Bool, smear: Bool, coat: Bool, treeline: Bool, skipCabin: Bool, glass: Bool      // glass: one sees the cabin through the glass (-no-car-glass: solid dark glass, and then the cabin is not drawn from outside)
         init() {
             let a = LaunchArgs.all; let on = !a.contains("-no-car-fx")
             lamps = on && !a.contains("-no-car-lamps"); dryDay = on && !a.contains("-no-car-dry"); shadow = on && !a.contains("-no-car-shadow")
             smear = on && !a.contains("-no-wheel-smear"); coat = on && !a.contains("-no-car-coat"); treeline = on && !a.contains("-no-car-treeline")
-            skipCabin = on && !a.contains("-car-interior")
+            glass = on && !a.contains("-no-car-glass"); skipCabin = on && !glass && !a.contains("-car-interior")
         }
     }
     let fx = Fx()
@@ -844,7 +862,7 @@ final class DriveRenderer {
                     matNames.append((mj["name"] as? String) ?? "")
                     mats.append(Mat(base: SIMD4(bc, 1),
                                     emit: SIMD4(emit.count > 0 ? emit[0] : 0, emit.count > 1 ? emit[1] : 0, emit.count > 2 ? emit[2] : 0, lampClass),
-                                    params: SIMD4(metal, rough, kind, hasTex)))
+                                    params: SIMD4(metal, rough, cabinMats.contains(k) && kind == 0 ? 5 : kind, hasTex)))      // (kind 5: plain, in the cabin)
                 }
                 if let bnd = j["bounds"] as? [[NSNumber]], bnd.count == 2, bnd[0].count == 3, bnd[1].count == 3 {
                     carLength = bnd[1][0].floatValue - bnd[0][0].floatValue; carWidth = min(2.1, bnd[1][1].floatValue - bnd[0][1].floatValue)
@@ -1101,7 +1119,7 @@ final class DriveRenderer {
         var u = CU(vp: vp, model: model, eye: SIMD4(eye, 1), sun: SIMD4(sunTravels, exposure), sunIrr: SIMD4(sunIrradiance, sunReach), sky: SIMD4(sky, 1), skyMap: skyMap, fog: fog,
                    extra: SIMD4(0, 0, carWet && !(fx.dryDay && day) ? 1 : 0, 0), more: SIMD4(envReady ? 1 : 0, shadeEnds?.x ?? 1, shadeEnds?.y ?? 1, shadeEnds == nil ? 0 : 1))
         u.heat = SIMD4<Float>(dirt, 0, 0, 0)
-        let dayLamps: Float = fx.lamps && day ? 1 + brakeGlow : 0; let fxMask: Float = (fx.coat ? 1 : 0) + (fx.treeline ? 2 : 0)
+        let dayLamps: Float = fx.lamps && day ? 1 + brakeGlow : 0; let fxMask: Float = (fx.coat ? 1 : 0) + (fx.treeline ? 2 : 0) + (fx.glass ? 4 : 0)
         u.heat.y = dayLamps; u.heat.z = fxMask; u.heat.w = 0      // (23 Dec) y: 0 the lamps as at dusk, 1 daylight lamps, up to 2 as the brakes come on; z: which of the new shading is on; w: a wheel's smear (set for each part below)
         enc.setRenderPipelineState(cp); enc.setDepthStencilState(depthOn); enc.setCullMode(.none)
         enc.setVertexBuffer(vb, offset: 0, index: 0); enc.setVertexBytes(&u, length: MemoryLayout<CU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<CU>.stride, index: 1)
@@ -1141,6 +1159,7 @@ final class DriveRenderer {
             if sm != u.heat.w { u.heat.w = sm; enc.setVertexBytes(&u, length: MemoryLayout<CU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<CU>.stride, index: 1) }
             var m = mats[p.material]
             if seenFromInside, m.params.z == 2 { continue }
+            if fx.glass, m.params.z == 2 { continue }                 // (23 Dec) the glass is laid over the finished car, at the end of this function
             if let pc = paintOverride, m.params.z == 1 { m.base = SIMD4(pc, 1) }
             if brakeMats.contains(p.material) { let lw = m.emit.w; m.emit *= 1 + 4 * brakeGlow; m.emit.w = lw }
             if p.wheel >= 0, discMats.contains(p.material) {         // a disc after hard braking from speed: dull red, then orange
@@ -1200,6 +1219,19 @@ final class DriveRenderer {
             enc.setRenderPipelineState(pb); enc.setDepthStencilState(dAll)
             enc.setVertexBytes(&qu, length: MemoryLayout<ShadowU>.stride, index: 1); enc.setFragmentBytes(&qu, length: MemoryLayout<ShadowU>.stride, index: 1)
             enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)
+        }
+        // (23 Dec) The glass last, laid over the cabin: half of what is behind it comes through (less where one looks flat along it).
+        if fx.glass, !seenFromInside, let xp = try? pipe("carx", format, vertexLayout: true, alpha: true) {
+            u.model = model; u.wheel = SIMD4<Float>(0, 0, 0, 0); u.wheelAt = SIMD4<Float>(0, 0, 0, 0); u.heat.w = 0; u.extra.w = 0.5
+            enc.setRenderPipelineState(xp); enc.setDepthStencilState(depthTest); enc.setCullMode(.none)
+            enc.setVertexBuffer(vb, offset: 0, index: 0); enc.setVertexBytes(&u, length: MemoryLayout<CU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<CU>.stride, index: 1)
+            enc.setFragmentTexture(self.sky ?? white, index: 1); enc.setFragmentTexture(envReady ? envCube : noCube, index: 2); enc.setFragmentSamplerState(sampler, index: 0)
+            for p in parts where p.count > 0 && p.material < mats.count && mats[p.material].params.z == 2 {
+                var m = mats[p.material]
+                enc.setFragmentBytes(&m, length: MemoryLayout<Mat>.stride, index: 2); enc.setFragmentTexture(textures[p.material] ?? white, index: 0)
+                enc.drawIndexedPrimitives(type: .triangle, indexCount: p.count, indexType: .uint32, indexBuffer: ib, indexBufferOffset: p.first * 4)
+            }
+            u.extra.w = 0
         }
     }
 }

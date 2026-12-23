@@ -52,7 +52,7 @@ def car_shade(world, local, n, v, kind, base, rough, emit, lamp, new, fwd, shade
     f0 = 0.04; F = f0 + (1 - f0) * (1 - ndv) ** 5
     al = rough * rough; d = al * al / (3.14159 * (ndh * ndh * (al * al - 1) + 1) ** 2)
     c = base * (amb + SUN_IRR * ndl * shade / 3.14159)
-    c = c + F * env * (1 - rough * 0.6) * (0.2 if kind == 1 else 1.0) + F * np.minimum(d, 60.0) * SUN_IRR * ndl * shade * (0.14 if (kind == 1 and new) else 0.25)
+    c = c + F * env * (1 - rough * 0.6) * (0.2 if kind == 1 else 1.0) + F * np.minimum(d, 60.0) * SUN_IRR * ndl * shade * 0.25
     if kind == 1:
         fc = 0.055 + 0.945 * (1 - ndv) ** 5; envc = env_at(0.0)
         ac = 0.0009; dc = ac / (3.14159 * (ndh * ndh * (ac - 1) + 1) ** 2); ab = 0.09; db = ab / (3.14159 * (ndh * ndh * (ab - 1) + 1) ** 2)
@@ -64,7 +64,7 @@ def car_shade(world, local, n, v, kind, base, rough, emit, lamp, new, fwd, shade
         e = np.array(emit, np.float32)
         if new and lamp > 0:
             en = e / max(e.max(), 1e-4); lv = 0.5 if lamp == 1 else (0.2 if lamp == 3 else 0.36 + 3.0 * BRAKE)
-            if lamp in (2, 4): en = np.maximum(en, [0.0, 0.012, 0.008])
+            if lamp in (2, 4): en = np.array([1.0, 0.02, 0.012])
             c = c + en * lv / max(EXPO, 0.05)
         else: c = c + e * (1 + 4 * BRAKE if lamp in (2, 4) else 1) * 9.0
     return tone(c * EXPO)
