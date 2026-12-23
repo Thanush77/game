@@ -108,10 +108,10 @@ void draw(const Quad *q, int n, int VW, int VH, float vf, const float *M, const 
                 if (l0 < 0 || l1 < 0 || l2 < 0) continue;
                 float z = l0 * Q[A] + l1 * Q[Bv] + l2 * Q[D]; size_t o = (size_t)y * W + x; if (z <= zb[o]) continue;
                 float ic = l0 * C[A] + l1 * C[Bv] + l2 * C[D], pu = (l0 * U[A] * C[A] + l1 * U[Bv] * C[Bv] + l2 * U[D] * C[D]) / ic, pv = (l0 * V[A] * C[A] + l1 * V[Bv] * C[Bv] + l2 * V[D] * C[D]) / ic;
-                if (near && q[i].flag && q[i].flag < 3) {      // the cut-out: its alpha, between the pixels, over a half
+                if (near && (q[i].flag & 7) && (q[i].flag & 7) < 3) {      // the cut-out: its alpha, between the pixels, over a half
                     pu = fmaxf(q[i].x + 0.5f, fminf(q[i].x + q[i].s - 0.5f, pu)); pv = fmaxf(q[i].y + 0.5f, fminf(q[i].y + q[i].s - 0.5f, pv)); float gx = pu - 0.5f, gy = pv - 0.5f;      /* (it keeps to its own pixels: the next square may call the same pixel by another name) */ int ix = (int)floorf(gx), iy = (int)floorf(gy); float tx = gx - ix, ty = gy - iy, al = 0;
                     for (int dy = 0; dy < 2; dy++) for (int dx = 0; dx < 2; dx++) { int sx = ix + dx, sy = iy + dy; sx = sx < 0 ? 0 : sx >= VW ? VW - 1 : sx; sy = sy < 0 ? 0 : sy >= VH ? VH - 1 : sy; al += (dx ? tx : 1 - tx) * (dy ? ty : 1 - ty) * (near[sy * VW + sx] != 1); }
-                    if ((q[i].flag == 1) != (al >= 0.5f)) continue; }
-                zb[o] = z; uv[2 * o] = pu; uv[2 * o + 1] = pv; what[o] = q[i].flag > 2 ? q[i].flag - 1 : layer; }
+                    if (((q[i].flag & 7) == 1) != (al >= 0.5f)) continue; }
+                zb[o] = z; uv[2 * o] = pu; uv[2 * o + 1] = pv; what[o] = (q[i].flag & 7) > 2 ? (q[i].flag & 7) - 1 : layer; }
         } } }
 }

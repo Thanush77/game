@@ -28,6 +28,10 @@ class Views:
             # an outline's pixels hold both colours but one depth: they go with the nearer thing (else a thread of its colour stays behind)
             d = cv2.dilate(w, np.ones((3, 3), np.uint8)); s.c[k] = np.where(d > w * JUMP + 1e-4, d, w); return s.c[k]
         g = s.v[k]['grid']; q = np.fromfile(n + '.d16', np.uint16).reshape(g[1], g[0]); return cv2.resize(inv_depth(q), (s.W, s.H), interpolation=cv2.INTER_NEAREST)
+    def kind(s, k):
+        f = os.path.join(s.d, s.v[k]['name'] + '.z.npz')
+        if not os.path.exists(f): return None
+        z = np.load(f); return z['k'] if 'k' in z.files else None
     def pic(s, k):
         n = os.path.join(s.d, s.v[k]['name']); return cv2.imread(n + '.png' if os.path.exists(n + '.png') else n + '.jpg')
 def axes(m, up='upv'): return np.stack([np.array(m['right']), -np.array(m.get('upv', m.get('up'))), np.array(m['forward'])])       # rows: right, down, forward
@@ -85,9 +89,18 @@ def pack(V, k, out):
     kn = known.astype(np.float32); ii = cv2.integral(kn)       # each piece: seen by some view (3), or made up (4)
     x0, y0, s0 = back['x'] // 2, back['y'] // 2, back['s'] // 2; x1, y1 = np.minimum(x0 + s0, hw), np.minimum(y0 + s0, hh)
     back['flag'] = np.where((ii[y1, x1] - ii[y0, x1] - ii[y1, x0] + ii[y0, x0]) > 0.5 * (x1 - x0) * (y1 - y0), 3, 4)
+    kd = V.kind(k)
+    if kd is not None:          # what the wind (1) and the water (2) move
+        x0, y0 = front['x'].astype(int), front['y'].astype(int); x1, y1 = np.minimum(x0 + front['s'], W), np.minimum(y0 + front['s'], H); fl0 = front['flag'].copy()
+        def share(part): ii = cv2.integral(part.astype(np.uint8)).astype(np.int64); return ii[y1, x1] - ii[y0, x1] - ii[y1, x0] + ii[y0, x0]
+        tag = np.zeros(len(front), np.uint16)
+        for fl, part in ((0, np.ones((H, W), bool)), (1, near == 2), (2, near == 1)):
+            tot = share(part)
+            for v in (1, 2): tag = np.where((fl0 == fl) & (share(part & (kd == v)) * 2 > tot), v, tag)
+        front['flag'] = fl0 | (tag << 3).astype(np.uint16); print('  the wind moves %d pieces, the water %d' % ((tag == 1).sum(), (tag == 2).sum()))
     n = os.path.join(out, m['name']); front.tofile(n + '.front'); back.tofile(n + '.back'); cv2.imwrite(n + '-back.png', b8); cv2.imwrite(n + '-near.png', np.where(near == 1, 0, 255).astype(np.uint8))
-    json.dump(dict(m, front=len(front), edge=int((front['flag'] > 0).sum()), backn=len(back)), open(n + '.layers.json', 'w'))
-    print(m['name'], 'front', len(front), 'of them at edges', int((front['flag'] > 0).sum()), 'back', len(back), 'behind %.1f%% of the picture, of it %.1f%% guessed' % (need.mean() * 100, lost.sum() / max(need.sum(), 1) * 100), flush=True)
+    json.dump(dict(m, front=len(front), edge=int(((front['flag'] & 7) > 0).sum()), backn=len(back)), open(n + '.layers.json', 'w'))
+    print(m['name'], 'front', len(front), 'of them at edges', int(((front['flag'] & 7) > 0).sum()), 'back', len(back), 'behind %.1f%% of the picture, of it %.1f%% guessed' % (need.mean() * 100, lost.sum() / max(need.sum(), 1) * 100), flush=True)
 def cut_box(V, m):
     c = m['crop']; x0, x1 = round(c[0] * V.W), round(c[1] * V.W); w, h = m['part']; return round(c[0] * V.W), V.H - round(c[2] * V.H) - h, w, h         # Blender's border counts from the bottom
 def pack_car(V, out):
@@ -104,7 +117,7 @@ def pack_car(V, out):
         rgb = pushpull(np.where(ok[..., None] > 0, alone[..., :3], 0), ok); rgb = np.where(a[..., None] > 60, alone[..., :3], rgb).clip(0, 255).astype(np.uint8)
         has = (z > 0) & (a > 128); iw = np.where(has, 1 / np.maximum(z, 0.1), 0).astype(np.float32); iw = pushpull(iw, has); use = cv2.dilate((a > 3).astype(np.uint8), np.ones((3, 3), np.uint8))
         full = np.zeros((V.H, V.W), np.float32); fu = np.zeros((V.H, V.W), np.uint8); full[Y:Y + h, X:X + w] = iw; fu[Y:Y + h, X:X + w] = use
-        front = quads(full, fu, V.f, small=16, tol=2.0)
+        front = quads(full, fu, V.f, small=16, tol=2.0); front = front[front['flag'] != 2]          # (at an edge the nearer part alone: drawn twice, the mirrors stood double)
         # what the car leaves of the road's light: its shadow and what its body keeps of the sky (the picture's own values, one over the other)
         clear = cv2.erode((a < 3).astype(np.uint8), np.ones((5, 5), np.uint8)); r = (onroad.astype(np.float32) + 3) / (cv2.GaussianBlur(bare, (0, 0), 0.6).astype(np.float32) + 3)
         r = cv2.medianBlur(r.clip(0, 1.2).astype(np.float32), 5); g = r.mean(-1, keepdims=True); r = g + (r - g) * 0.5; r = pushpull(r * clear[..., None], clear); r = r.clip(0, 1)
@@ -114,6 +127,14 @@ def pack_car(V, out):
         o = 'k' + n; cv2.imwrite(os.path.join(out, o + '.png'), np.dstack([rgb, a])); cv2.imwrite(os.path.join(out, o + '-s.png'), (r * 255).astype(np.uint8)); np.concatenate([front, back]).tofile(os.path.join(out, o + '.q'))
         made.append(dict(name=o, s=m['s'], pos=m['pos'], right=m['right'], up=m['upv'], forward=m['forward'], front=len(front), back=len(back), car=m['car'], yaw=m['yaw'])); crop = [X / V.W, Y / V.H, w / V.W, h / V.H]
         print(o, 'car pieces', len(front), 'shadow pieces', len(back), flush=True)
+    # places without a picture of their own: the nearest one's, carried there (the car looks the same from behind; only its light is that place's)
+    if made:
+        own = list(made); have = {round(c['s'], 2) for c in own}
+        for v in V.v:
+            if round(v['s'], 2) in have: continue
+            c = min(own, key=lambda c: abs(c['s'] - v['s'])); a = math.atan2(v['forward'][1], v['forward'][0]) - math.atan2(c['forward'][1], c['forward'][0]); R = np.array([[math.cos(a), -math.sin(a), 0], [math.sin(a), math.cos(a), 0], [0, 0, 1]]); g = lambda x: [float(q) for q in R @ np.array(x)]
+            made.append(dict(c, s=v['s'], pos=v['pos'], right=g(c['right']), up=g(c['up']), forward=g(c['forward']), car=[float(q) for q in np.array(v['pos']) + R @ (np.array(c['car']) - np.array(c['pos']))], yaw=c['yaw'] + a))
+        made.sort(key=lambda c: c['s'])
     return dict(crop=crop, views=made) if made else None
 def publish(V, out, pub):
     exe = os.environ['ASTC_BIN']; os.makedirs(pub, exist_ok=True); vs = []
@@ -128,7 +149,7 @@ def publish(V, out, pub):
     ix = dict(version=2, unit="metres, z up (the level's own axes)", size=[V.W, V.H], tanH=V.v[0]['tanH'], tanV=V.v[0]['tanV'], grow=0.75, views=vs)
     if os.path.exists(os.path.join(out, 'car.json')):
         ix['car'] = json.load(open(os.path.join(out, 'car.json')))
-        for c in ix['car']['views']:
+        for c in {c['name']: c for c in ix['car']['views']}.values():
             astc(os.path.join(out, c['name'] + '.png'), os.path.join(pub, c['name'] + '.astc'), '4x4'); astc(os.path.join(out, c['name'] + '-s.png'), os.path.join(pub, c['name'] + '-s.astc'), '8x8')
             open(os.path.join(pub, c['name'] + '.q'), 'wb').write(open(os.path.join(out, c['name'] + '.q'), 'rb').read())
     json.dump(ix, open(os.path.join(pub, 'index.json'), 'w')); print(len(vs), 'views', round(sum(os.path.getsize(f) for f in glob.glob(os.path.join(pub, '*'))) / 1e6, 1), 'MB')

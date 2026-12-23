@@ -17,11 +17,14 @@
 import Foundation
 import Metal
 import simd
+import QuartzCore
 
 final class Playback {
     static var shared: Playback?
     /// This frame is drawn from stored views (set once a frame, before anything is encoded).
-    static var drawing = false
+    static var drawing = false { didSet { if drawing { drawnOnce = true } } }
+    /// Views have been on the screen since the start.
+    private(set) static var drawnOnce = false
     /// ... and it goes straight into the screen's own picture (no picture in between, no copy to the screen).
     static var straight: Bool { return drawing }
     /// The car in this frame is the cloud's picture of it.
@@ -33,33 +36,49 @@ final class Playback {
     final class FetchCount { var bad = 0; var done = 0 }
     // vp: the live camera's; pos (inches), right, up, forward: the stored view's (a row each); size: the picture's pixels across, down, tan of
     // half of it across, down; p: a piece is drawn this much larger (pixels), the depth range's start, its length, the nearest inches
-    struct U { var vp: simd_float4x4; var pos: SIMD4<Float>; var right: SIMD4<Float>; var up: SIMD4<Float>; var forward: SIMD4<Float>; var size: SIMD4<Float>; var p: SIMD4<Float>; var q: SIMD4<Float> }
+    struct U { var vp: simd_float4x4; var pos: SIMD4<Float>; var right: SIMD4<Float>; var up: SIMD4<Float>; var forward: SIMD4<Float>; var size: SIMD4<Float>; var p: SIMD4<Float>; var q: SIMD4<Float>; var r = SIMD4<Float>(0, 0, 0, 0) }      // r: the time (s), the road's height here (m), wind and water on
 
     static let source = """
     #include <metal_stdlib>
     using namespace metal;
-    struct PBU { float4x4 vp; float4 pos; float4 right; float4 up; float4 forward; float4 size; float4 p; float4 q; };
+    struct PBU { float4x4 vp; float4 pos; float4 right; float4 up; float4 forward; float4 size; float4 p; float4 q; float4 r; };
     struct PBQ { packed_ushort4 at; packed_float3 w; };          // corner x, y, side, kind; 1/depth (metres) at the middle, its slope a pixel across and down
-    struct PBV { float4 position [[position]]; float2 uv; float trust [[flat]]; float side [[flat]]; float4 box [[flat]]; };
+    struct PBV { float4 position [[position]]; float2 uv; float trust [[flat]]; float side [[flat]]; float4 box [[flat]]; float4 sea; };
     vertex PBV pb_vert(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) {
         const device PBQ &q = quads[vid >> 2]; uint c = vid & 3; float s = float(q.at.z), g = u.p.x;
         float2 o = float2((c == 1 || c == 2) ? s + g : -g, c >= 2 ? s + g : -g), px = float2(q.at.xy) + o;
         float h = max(q.w.x + q.w.y * (o.x - s * 0.5) + q.w.z * (o.y - s * 0.5), 0.0);
         float2 uv = px / u.size.xy;
         float3 dir = u.forward.xyz + u.right.xyz * ((uv.x * 2.0 - 1.0) * u.size.z) - u.up.xyz * ((uv.y * 2.0 - 1.0) * u.size.w);
-        PBV r; r.position = u.vp * float4(u.pos.xyz * h + dir * 39.3700787, h);          // all of it times 1/depth: the sky (0) lies at infinity
+        uint k = q.at.w & 7, made = q.at.w >> 3; float3 move = float3(0.0); PBV r; r.sea = float4(0.0);
+        if (made > 0 && u.r.z > 0.5 && h > 2e-3) {
+            float3 at = u.pos.xyz / 39.3700787 + dir / h; float t = u.r.x;
+            if (made == 1) {          // the wind: gusts that travel along the road; what stands high bends, leaves tremble a little. One field for everything, so nothing tears
+                float a = dot(at.xy, float2(0.8, 0.6)), g = clamp(0.5 + 0.28 * sin(0.42 * t - 0.045 * a) + 0.22 * sin(0.97 * t - 0.021 * a + 1.7), 0.0, 1.0);
+                float up = clamp((at.z - u.r.y) / 7.0, 0.0, 1.25), ph = t * 1.25 + dot(at.xy, float2(0.31, 0.22));
+                float bend = up * up * (0.030 + 0.075 * g * (0.6 + 0.4 * sin(ph))), q1 = t * 2.9 + dot(at, float3(1.9, 1.5, 2.1)), lift = min(1.0, max(at.z - u.r.y, 0.0) / 1.2);
+                move = float3(float2(0.8, 0.6) * bend, 0.0) + float3(sin(q1), 0.7 * cos(q1 * 0.83 + 0.6), 0.6 * sin(q1 * 1.21 + 1.1)) * (0.004 + 0.011 * g) * lift;
+            } else r.sea = float4(at.xy, h, 1.0);
+        }
+        r.position = u.vp * float4((u.pos.xyz + move * 39.3700787) * h + dir * 39.3700787, h);          // all of it times 1/depth: the sky (0) lies at infinity
         r.position.z = u.p.y * r.position.w + u.p.z * (r.position.w - u.p.w * h);
         // kind 0: a whole square; 1, 2: a square an edge runs through, its nearer and its farther half (the picture's alpha tells which
         // pixel is which); 3, 4: behind, seen by another view or made up. trust: whose colour goes first where the two views differ
-        uint k = q.at.w; r.trust = k == 3 ? 0.004 : (k == 4 ? 0.0005 : 1.0); r.side = k == 1 ? 1.0 : -1.0; r.uv = uv;
+        r.trust = k == 3 ? 0.004 : (k == 4 ? 0.0005 : 1.0); r.side = k == 1 ? 1.0 : -1.0; r.uv = uv;
         r.box = (float4(float2(q.at.xy) + 0.5, float2(q.at.xy) + s - 0.5)) / u.size.xyxy; return r;          // a cut-out piece keeps to its own pixels: the next one may call the same pixel by another name
     }
     static inline float pb_rim(float2 uv) { float2 a = smoothstep(0.0, 0.04, uv) * smoothstep(0.0, 0.04, 1.0 - uv); return max(a.x * a.y, 0.002); }
     struct PBA { float4 colour [[color(0)]]; };
     struct PBB { float4 colour [[color(1)]]; };
+    // water: the picture slides over itself by a pixel or two in slow swells that run toward the shore
+    static inline float2 pb_water(PBV in, constant PBU &u) {
+        if (in.sea.w < 0.5) return in.uv;
+        float2 p = in.sea.xy; float t = u.r.x; float s = sin(dot(p, float2(0.55, 0.23)) + t * 0.9) + 0.6 * sin(dot(p, float2(-0.31, 0.83)) + t * 1.27 + 1.3) + 0.4 * sin(dot(p, float2(1.37, 0.71)) + t * 1.9);
+        return in.uv + float2(0.35, 1.0) * (s * 0.018 * min(in.sea.z, 0.05) * 0.5 / u.size.zw);
+    }
     // (alpha: the square root of the trust, so that eight bits hold the small ones)
-    fragment PBA pba_frag(PBV in [[stage_in]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBA o; o.colour = float4(float3(pic.sample(s, in.uv).rgb), sqrt(in.trust * pb_rim(in.uv))); return o; }
-    fragment PBB pbb_frag(PBV in [[stage_in]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBB o; o.colour = float4(float3(pic.sample(s, in.uv).rgb), sqrt(in.trust * pb_rim(in.uv))); return o; }
+    fragment PBA pba_frag(PBV in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBA o; o.colour = float4(float3(pic.sample(s, pb_water(in, u)).rgb), sqrt(in.trust * pb_rim(in.uv))); return o; }
+    fragment PBB pbb_frag(PBV in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBB o; o.colour = float4(float3(pic.sample(s, pb_water(in, u)).rgb), sqrt(in.trust * pb_rim(in.uv))); return o; }
     fragment PBA pba_cut(PBV in [[stage_in]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((float(c.a) - 0.5) * in.side < 0.0) discard_fragment(); PBA o; o.colour = float4(float3(c.rgb), sqrt(pb_rim(in.uv))); return o; }
     fragment PBB pbb_cut(PBV in [[stage_in]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((float(c.a) - 0.5) * in.side < 0.0) discard_fragment(); PBB o; o.colour = float4(float3(c.rgb), sqrt(pb_rim(in.uv))); return o; }
     struct PBF { float4 position [[position]]; };
@@ -85,7 +104,13 @@ final class Playback {
     private var library: MTLLibrary?; private var pipes: [String: MTLRenderPipelineState] = [:]
     private var depthWrite: MTLDepthStencilState?; private var depthNone: MTLDepthStencilState?; private var sampler: MTLSamplerState?; private var indices: MTLBuffer?; private var maxPieces = 0
     private var other: MTLTexture?; private var depth: MTLTexture?
+    private var allAsked = false
+    /// The stretch's ends (metres), for driving it round and round: nil when it is not to be repeated.
+    var ends: (first: SIMD3<Float>, last: SIMD3<Float>, forward: SIMD3<Float>)? { return views.count >= 4 && !LaunchArgs.all.contains("-playback-once") ? (views[0].pos, views[views.count - 1].pos, views[views.count - 1].forward) : nil }
     private var last = 0; private var pair: (Int, Int, Float)?; private var carPair: (Int, Int, Float)?
+    private let stillAir = LaunchArgs.all.contains("-playback-still"), noOver = LaunchArgs.all.contains("-playback-bare")
+    /// Nothing drawn over the pictures (to measure what the second pass costs).
+    static var bare: Bool { return drawing && (shared?.noOver ?? false) }
     private let liveCar = LaunchArgs.all.contains("-playback-live-car")
     var carReady: Bool { return carPair != nil }
     // what was drawn, for drive-status.json
@@ -214,6 +239,7 @@ final class Playback {
         for k in lo...hi { let d = simd_length_squared(views[k].pos - p); if d < bd { bd = d; best = k } }
         if bd > 60 * 60 { for k in 0..<views.count { let d = simd_length_squared(views[k].pos - p); if d < bd { bd = d; best = k } } }      // far off the line: look along all of it
         last = best
+        if views.count <= 60, !allAsked, bd < 80 * 80 { allAsked = true; for v in views { load(v, behind: "-b") }; for c in cars { load(c.view, behind: "-s") } }          // a short stretch: all of it at once, so no picture is late
         guard let (a, b, t) = stand(p, views, near: best) else {              // just before the first view or just past the last: nothing to stand between
             framesFromLevel += 1; why = best == 0 ? "before the first view" : "past the last view"
             if bd < 40 * 40 { for k in max(0, best - 1)...min(views.count - 1, best + 3) { load(views[k], behind: "-b") }; for c in cars where abs(c.view.s - views[best].s) < 10 { load(c.view, behind: "-s") } }
@@ -224,8 +250,8 @@ final class Playback {
         for k in max(0, a - 1)...min(views.count - 1, a + 4) { load(views[k], behind: "-b") }
         for c in cars where c.view.s > va.s - 4 && c.view.s < va.s + 14 { load(c.view, behind: "-s") }
         lock.lock()
-        for v in views where v.s < va.s - 10 || v.s > va.s + 22 { held[v.name] = nil }
-        for c in cars where c.view.s < va.s - 10 || c.view.s > va.s + 22 { held[c.view.name] = nil }
+        if views.count > 60 { for v in views where v.s < va.s - 10 || v.s > va.s + 22 { held[v.name] = nil }
+        for c in cars where c.view.s < va.s - 10 || c.view.s > va.s + 22 { held[c.view.name] = nil } }
         let ready = held[va.name] != nil && held[vb.name] != nil; lock.unlock()
         if sideways > 3.6 || height > 1.3 { framesFromLevel += 1; why = "camera off the line"; return }
         // the frame must lie inside the stored picture (a little may be missing at its rim: the pieces there are drawn on)
@@ -271,7 +297,7 @@ final class Playback {
         enc.label = "cloud views"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0); piecesDrawn = 0
         func uniforms(_ v: View, vp m: simd_float4x4, from z0: Float, over z1: Float) -> U {
             return U(vp: m, pos: SIMD4<Float>(v.pos * inchesPerMetre, 1), right: SIMD4<Float>(v.right, 0), up: SIMD4<Float>(v.up, 0), forward: SIMD4<Float>(v.forward, 0),
-                     size: SIMD4<Float>(Float(size.0), Float(size.1), tanH, tanV), p: SIMD4<Float>(grow, z0, z1, 12), q: SIMD4<Float>(1, 0, 0, 0))
+                     size: SIMD4<Float>(Float(size.0), Float(size.1), tanH, tanV), p: SIMD4<Float>(grow, z0, z1, 12), q: SIMD4<Float>(1, 0, 0, 0), r: SIMD4<Float>(Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 3600)), v.pos.z - 1.9, stillAir ? 0 : 1, 0))
         }
         func say(_ u: inout U) { enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1) }
         func pieces(_ first: Int, _ n: Int) { if n > 0 { enc.drawIndexedPrimitives(type: .triangle, indexCount: n * 6, indexType: .uint32, indexBuffer: ib, indexBufferOffset: 0, instanceCount: 1, baseVertex: first * 4, baseInstance: 0); piecesDrawn += n } }
@@ -297,7 +323,7 @@ final class Playback {
                 for (k, c) in two.enumerated() {
                     guard let h = c.1 else { continue }
                     var u = uniforms(c.0.view, vp: vp * move(c.0, carNow, lean: pass == 1), from: k == 0 ? 0.1 : 0.0, over: 0.1)
-                    u.q = SIMD4<Float>(pass == 0 ? (k == 0 ? 1 - ct : ct) : (k == 0 ? 1 : ct), carCrop.x, carCrop.y, 0); u.right.w = 1 / max(carCrop.z, 1e-4); u.up.w = 1 / max(carCrop.w, 1e-4)
+                    u.q = SIMD4<Float>(pass == 0 ? (k == 0 ? 1 - ct : ct) : (k == 0 ? 1 : ct), carCrop.x, carCrop.y, 0); u.right.w = 1 / max(carCrop.z, 1e-4); u.up.w = 1 / max(carCrop.w, 1e-4); if pass == 0 { u.p.x = 0 }          // (its shadow multiplies: pieces must not lie over one another)
                     enc.setVertexBuffer(h.pieces, offset: 0, index: 0); say(&u)
                     enc.setFragmentTexture(pass == 0 ? h.behind : h.picture, index: 0); if pass == 0 { pieces(h.front, h.back) } else { pieces(0, h.front) }
                 }

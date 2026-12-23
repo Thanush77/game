@@ -208,6 +208,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     let device = MTLCreateSystemDefaultDevice()!
     var renderer: CellRenderer?; var pack: Pack?; var poses: EvalPoses?; var camera = ViewCamera(eye: .zero, yaw: 0, pitchUp: 0); var move = SIMD2<Float>(0, 0)
     private(set) var packName = ""; private var available: [String] = []; private var eyeAboveFloor: Float = 46
+    private var tickDebt: Double = 0
     private var lastTime = CACurrentMediaTime(); private var frame = 0; private weak var view: MTKView?
     private var queue: [String] = []; private var done: [String] = []; private var sustainedMinutes = 10.0; private var benchmarking = false; private var finished = false
     private var steps: [BenchStep] = []; private var stats: RunStats?; private var stepEnd = 0.0; private var pathStart = 0.0; private var following = false
@@ -1146,7 +1147,10 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
 
     func draw(in view: MTKView) {
         guard !paused, !failed else { return }
-        let now = CACurrentMediaTime(); let dt = Float(min(now - lastTime, 0.05)); lastTime = now; frame += 1
+        let now = CACurrentMediaTime(); let raw: Double = min(now - lastTime, 0.05); lastTime = now; frame += 1
+        // The world moves in whole steps of the screen (1/120 s), as many as this frame stays on it. The time between two calls wavers by
+        // some milliseconds although the pictures come out evenly: moved by that time, everything shook a little (seen 23 December).
+        tickDebt = max(-0.02, min(0.03, tickDebt + raw)); let ticks: Double = max(1, (tickDebt * 120).rounded()); tickDebt -= ticks / 120; let dt = Float(ticks / 120)
         if frame == 1 { Watchdog.shared.start() }
         Watchdog.shared.beat(inDraw: true); defer { Watchdog.shared.beat(inDraw: false) }
         // Keep the displayed frame while state is transferred. Movement,
@@ -1203,6 +1207,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             // how much the camera looks toward the sun (the spray glows with the sun behind it)
             let camF = camera.forward; let sunAhead: Float = pow(max(0, -(camF.x * sunT.x + camF.y * sunT.y + camF.z * sunT.z)), 3)
             renderer.overlay = { enc, vp, format in
+                if Playback.bare { return }
                 if showSky { dr.encodeSky(enc, vp: vp, eye: eye, format: format) }
                 if !Playback.drawing { dr.encodeWires(enc, vp: vp, eye: eye, format: format) }      // (a stored view has the wires in it)
                 if showLife { dr.encodeBirds(enc, vp: vp, eye: eye, birds: birds, sunTravels: sunT, sunIrradiance: sunI, sky: skyR, exposure: ex, format: format) }

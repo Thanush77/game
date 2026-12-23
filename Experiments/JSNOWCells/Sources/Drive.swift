@@ -1489,7 +1489,7 @@ final class DriveMode {
     init(folder: URL, device: MTLDevice, auto: Bool) throws {
         route = try DriveRoute(url: folder.appendingPathComponent("openworld-poses.json")); renderer = try DriveRenderer(device: device, folder: folder); self.auto = auto
         birds = DriveBirds(route: route); marks = DriveMarks(device: device)
-        traffic = DriveTraffic(route: route, cars: LaunchArgs.all.contains("-no-traffic") ? 0 : 3)
+        traffic = DriveTraffic(route: route, cars: LaunchArgs.all.contains("-traffic") ? 3 : 0)          // (no other cars: Andrew, 23 December)
         bestKey = "saltline-best-\(route.points.count)"; let kept = UserDefaults.standard.double(forKey: bestKey); best = kept > 1 ? kept : nil
         let silent = LaunchArgs.all.contains("-silent") || (auto && !LaunchArgs.all.contains("-loud"))
         sound = silent ? nil : DriveSound()
@@ -1577,6 +1577,17 @@ final class DriveMode {
         // 4.0 m from the centre and the guard rails stand 5.6 m from it. (Until 22 December the car was held 4.55 m either side of
         // the route itself: it could pass through the right-hand rail and was stopped short in the left-hand lane.)
         routeIndex = route.nearest(car.pos, near: routeIndex)
+        // the stretch the cloud has painted, round and round: past its last picture the car goes on from the first, at the same speed and place across the road
+        if let e = Playback.shared?.ends, Playback.drawnOnce, camMode < 3 {
+            let fwd = SIMD2<Float>(e.forward.x, e.forward.y), gap = SIMD2<Float>(camPos.x - e.last.x, camPos.y - e.last.y)
+            if simd_dot(gap, fwd) > -0.6, simd_length(gap) < 12 {
+                let c0 = route.points[routeIndex], y0 = route.yaws[routeIndex]; let off: Float = simd_dot(car.pos - SIMD2(c0.x, c0.y), SIMD2(-sin(y0), cos(y0)))
+                var k = 0, bd = Float.greatestFiniteMagnitude; for (i, q) in route.points.enumerated() { let d = simd_length_squared(SIMD2(q.x - e.first.x, q.y - e.first.y)); if d < bd { bd = d; k = i } }
+                var gone: Float = 0; while k < route.points.count - 2, gone < 6.6 { gone += simd_length(SIMD2(route.points[k + 1].x - route.points[k].x, route.points[k + 1].y - route.points[k].y)); k += 1 }
+                let c1 = route.points[k], y1 = route.yaws[k]; let turn: Float = y1 - y0
+                car.pos = SIMD2(c1.x, c1.y) + SIMD2(-sin(y1), cos(y1)) * off; car.yaw += turn; camHd += turn; car.z = c1.z - 1.2; routeIndex = k; camPos = .zero; camLook = .zero; marks.lift()
+            }
+        }
         let c = route.points[routeIndex], ry = route.yaws[routeIndex]; let t = SIMD2(cos(ry), sin(ry)), nl = SIMD2(-t.y, t.x)
         let lat = simd_dot(car.pos - SIMD2(c.x, c.y), nl)
         let latC: Float = lat - DriveMode.laneOffset                  // metres left of the road's centre line
@@ -1776,7 +1787,7 @@ final class DriveMode {
         let pull: Float = max(-0.9, min(0.75, camAx * 0.09)); let back: Float = backs[camMode] + pull
         let up: Float = ups[camMode] + max(-0.25, min(0.12, camAx * 0.025))
         let ah: Float = camHd + lookYaw, cp: Float = cos(lookPitch), spi: Float = sin(lookPitch)
-        let sideOn: Float = abs(lookYaw) < 0.05 ? 1 : 0; let side: Float = max(-0.6, min(0.6, -camAy * 0.05)) * sideOn
+        let sideOn: Float = abs(lookYaw) < 0.05 ? 1 : 0; let side: Float = max(-0.6, min(0.6, -camAy * (filmCam ? 0.02 : 0.05))) * sideOn
         let ca: Float = cos(ah), sa: Float = sin(ah); let horiz: Float = back * cp
         let wx: Float = car.pos.x - ca * horiz - sa * side, wy: Float = car.pos.y - sa * horiz + ca * side, wz: Float = car.z + up + back * spi
         var want = SIMD3<Float>(wx, wy, wz)
@@ -1797,7 +1808,7 @@ final class DriveMode {
         let roadShake: Float = 0.002 * fastPart + 0.009 * stonePart
         eye.z += roadShake * (sin(camT * 61.0) * 0.6 + sin(camT * 87.0 + 1.1) * 0.4); eye.x += roadShake * 0.5 * sin(camT * 73.0 + 0.5)
         let d = simd_normalize(camLook - eye)
-        camera.eye = eye * inchesPerMetre; camera.yaw = atan2(d.y, d.x); camera.pitchUp = asin(max(-1, min(1, d.z))); camera.roll = max(-0.03, min(0.03, camAy * 0.0035))
+        camera.eye = eye * inchesPerMetre; camera.yaw = atan2(d.y, d.x); camera.pitchUp = asin(max(-1, min(1, d.z))); camera.roll = filmCam ? 0 : max(-0.03, min(0.03, camAy * 0.0035))
         // a camera on a car shakes a little: faster, more; and the road's bumps come through
         let tt = Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 1000)), sf = min(1, sp / 30)
         kick += ((th) * min(1, sp / 15) - kick) * (1 - exp(-dt * 2))
