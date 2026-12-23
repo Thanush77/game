@@ -53,19 +53,19 @@ if DAY and not AREA_RUN and S.get('life') and os.environ.get('ALIVE', '1') != '0
         _acount[name.rstrip('0123456789')] = _acount.get(name.rstrip('0123456789'), 0) + 1
         return o
     # ------------------------------------------------------------ the road as a line: metre, metres toward the sea -> place, heading
-    _rt = _an.array(S['route'], float); _seg = _an.r_[0, _an.cumsum(_an.hypot(_an.diff(_rt[:, 0]), _an.diff(_rt[:, 1])))]; _asites = {}
+    _al_rt = _an.array(S['route'], float); _al_seg = _an.r_[0, _an.cumsum(_an.hypot(_an.diff(_al_rt[:, 0]), _an.diff(_al_rt[:, 1])))]; _asites = {}
     for _d in S['life']: _asites.setdefault(_d['k'], _Site(_d))
     _ofs = []; _m0s = []
     for _d in S['life']:                                                            # where the line runs beside the road's middle, and its metres
-        _k = int(_an.argmin(_an.hypot(_rt[:, 0] - _d['x'], _rt[:, 1] - _d['y']))); _e = (_d['x'] - _rt[_k, 0], _d['y'] - _rt[_k, 1]); _ofs.append(_e[0] * -_d['fy'] + _e[1] * _d['fx']); _m0s.append(_d['m'] - (_seg[_k] + _e[0] * _d['fx'] + _e[1] * _d['fy']))
-    _aof = float(_an.median(_ofs)); _am0 = float(_an.median(_m0s)); _M0 = float(S['S0'])
+        _k = int(_an.argmin(_an.hypot(_al_rt[:, 0] - _d['x'], _al_rt[:, 1] - _d['y']))); _e = (_d['x'] - _al_rt[_k, 0], _d['y'] - _al_rt[_k, 1]); _ofs.append(_e[0] * -_d['fy'] + _e[1] * _d['fx']); _m0s.append(_d['m'] - (_al_seg[_k] + _e[0] * _d['fx'] + _e[1] * _d['fy']))
+    _aof = float(_an.median(_ofs)); _am0 = float(_an.median(_m0s)); _al_M0 = float(S['S0'])
     try:
         _rm = road.data; _rv = _an.empty(len(_rm.vertices) * 3, _an.float32); _rm.vertices.foreach_get('co', _rv); _rw = _an.array(road.matrix_world, _an.float32); _rv = _rv.reshape(-1, 3) @ _rw[:3, :3].T + _rw[:3, 3]; _rm.calc_loop_triangles(); _rf = _an.empty(len(_rm.loop_triangles) * 3, _an.int32); _rm.loop_triangles.foreach_get('vertices', _rf); _rtree = _ABV.FromPolygons(_rv.tolist(), _rf.reshape(-1, 3).tolist())
     except Exception:
         _atb.print_exc(); _rtree = None
     def _aroad(m, o, ground=False):
         """place and heading at metre m, o metres toward the sea; on the road's own surface, or the ground's"""
-        q = m - _am0; x = _an.interp(q, _seg, _rt[:, 0]); y = _an.interp(q, _seg, _rt[:, 1]); h = float(_an.interp(q, _seg, _an.unwrap(_rt[:, 3]))); z = float(_an.interp(q, _seg, _rt[:, 2])) - 1.17
+        q = m - _am0; x = _an.interp(q, _al_seg, _al_rt[:, 0]); y = _an.interp(q, _al_seg, _al_rt[:, 1]); h = float(_an.interp(q, _al_seg, _an.unwrap(_al_rt[:, 3]))); z = float(_an.interp(q, _al_seg, _al_rt[:, 2])) - 1.17
         o = o + _aof; x += -math.sin(h) * o; y += math.cos(h) * o; hit = None
         if _rtree is not None and not ground: hit = _rtree.ray_cast(_AV((x, y, z + 3)), _AV((0, 0, -1)), 6.0)[0]
         return _AV((x, y, hit.z if hit else (_gz(x, y, z) if ground else z))), h
@@ -86,10 +86,10 @@ if DAY and not AREA_RUN and S.get('life') and os.environ.get('ALIVE', '1') != '0
             b.matrix_world = _aM(p, h, math.atan2(a.z - c.z, 2 * half) + 0.003 * math.sin(t * 7.1 + m0), 0.004 * math.sin(t * 5.3 + m0)); turn(v * t)
         _MOVE.append(f)
     try:
-        b, tr = _vehicle('pickup', _vmats((0.055, 0.17, 0.27), (0.1, 0.24, 0.13), on=True), 'wheelvan', 0.3); _drive(b, tr, _M0 + 66, 13.0, 1.85, -1)
-        b, tr = _vehicle('van', _vmats((0.72, 0.71, 0.66), (0.7, 0.68, 0.6), on=True), 'wheelvan', 0.3); _drive(b, tr, _M0 + 128, 14.0, 1.8, -1)
-        b, tr = _vehicle('hatch', _vmats((0.34, 0.035, 0.028), on=True), 'wheelcar', 0.285); _drive(b, tr, _M0 + 205, 15.0, 1.8, -1)
-        b, tr = _vehicle('scooter', _vmats((0.12, 0.3, 0.33)), 'wheelsmall', 0.22); _drive(b, tr, _M0 + 47, 10.0, -4.15, 1, 0.55); r = _aobj('ride', _pmats(1, (0.42, 0.4, 0.34), (0.05, 0.06, 0.09), hat=(0.5, 0.5, 0.48)), None, b); r.matrix_local = _AM.Translation((-0.28, 0, 0.3))
+        b, tr = _vehicle('pickup', _vmats((0.055, 0.17, 0.27), (0.1, 0.24, 0.13), on=True), 'wheelvan', 0.3); _drive(b, tr, _al_M0 + 66, 13.0, 1.85, -1)
+        b, tr = _vehicle('van', _vmats((0.72, 0.71, 0.66), (0.7, 0.68, 0.6), on=True), 'wheelvan', 0.3); _drive(b, tr, _al_M0 + 128, 14.0, 1.8, -1)
+        b, tr = _vehicle('hatch', _vmats((0.34, 0.035, 0.028), on=True), 'wheelcar', 0.285); _drive(b, tr, _al_M0 + 205, 15.0, 1.8, -1)
+        b, tr = _vehicle('scooter', _vmats((0.12, 0.3, 0.33)), 'wheelsmall', 0.22); _drive(b, tr, _al_M0 + 47, 10.0, -4.15, 1, 0.55); r = _aobj('ride', _pmats(1, (0.42, 0.4, 0.34), (0.05, 0.06, 0.09), hat=(0.5, 0.5, 0.48)), None, b); r.matrix_local = _AM.Translation((-0.28, 0, 0.3))
     except Exception:
         _atb.print_exc()
     # ------------------------------------------------------------ the stall: who stops there, who sells
@@ -130,12 +130,12 @@ if DAY and not AREA_RUN and S.get('life') and os.environ.get('ALIVE', '1') != '0
             ob.matrix_world = _aM(p, h) @ _AM.Scale(scale, 4)
         _MOVE.append(f)
     try:
-        _walker('walka', _pmats(1, (0.5, 0.49, 0.45), (0.09, 0.1, 0.13), hat=(0.33, 0.05, 0.04)), _M0 + 36, 6.35, 1); _walker('walkb', _pmats(2, (0.5, 0.3, 0.06), (0.22, 0.05, 0.1)), _M0 + 37.1, 6.25, 1, period=1.06, scale=0.94, ph=0.4)
-        _walker('walka', _pmats(3, (0.08, 0.18, 0.13), (0.27, 0.23, 0.17), hat=(0.45, 0.42, 0.36)), _M0 + 92, 6.3, -1, ph=0.2)
+        _walker('walka', _pmats(1, (0.5, 0.49, 0.45), (0.09, 0.1, 0.13), hat=(0.33, 0.05, 0.04)), _al_M0 + 36, 6.35, 1); _walker('walkb', _pmats(2, (0.5, 0.3, 0.06), (0.22, 0.05, 0.1)), _al_M0 + 37.1, 6.25, 1, period=1.06, scale=0.94, ph=0.4)
+        _walker('walka', _pmats(3, (0.08, 0.18, 0.13), (0.27, 0.23, 0.17), hat=(0.45, 0.42, 0.36)), _al_M0 + 92, 6.3, -1, ph=0.2)
         for k, (dm, o, kind, col) in enumerate(((27, -7.0, 'goata', (0.42, 0.36, 0.28)), (29.5, -7.6, 'goatb', (0.09, 0.07, 0.055)), (31, -6.9, 'goata', (0.24, 0.13, 0.07)))):
-            p, h = _aroad(_M0 + dm, o, True); ob = _aobj(kind, _beastm(col)); ob.matrix_world = _aM(p, h + _arnd.uniform(0, 6.28)) @ _AM.Scale(0.85 + 0.12 * (k == 1), 4)
+            p, h = _aroad(_al_M0 + dm, o, True); ob = _aobj(kind, _beastm(col)); ob.matrix_world = _aM(p, h + _arnd.uniform(0, 6.28)) @ _AM.Scale(0.85 + 0.12 * (k == 1), 4)
         for k in range(5):
-            p, h = _aroad(_M0 + 52 + 2.1 * k + _arnd.uniform(-.8, .8), 4.75 + _arnd.uniform(-.25, .25)); ob = _aobj('crow', _beastm((0.05, 0.045, 0.04), (0.012, 0.012, 0.014))); hh = _arnd.uniform(0, 6.28)
+            p, h = _aroad(_al_M0 + 52 + 2.1 * k + _arnd.uniform(-.8, .8), 4.75 + _arnd.uniform(-.25, .25)); ob = _aobj('crow', _beastm((0.05, 0.045, 0.04), (0.012, 0.012, 0.014))); hh = _arnd.uniform(0, 6.28)
             def f(t, ob=ob, p=p, hh=hh, k=k): ob.matrix_world = _aM(p, hh + 0.5 * math.sin(t * 0.7 + k), -0.5 * max(0, math.sin(t * 3.1 + 2 * k)) ** 4) @ _AM.Scale(1.15, 4)
             _MOVE.append(f)
     except Exception:
@@ -175,8 +175,8 @@ if DAY and not AREA_RUN and S.get('life') and os.environ.get('ALIVE', '1') != '0
                 _MOVE.append(f); print('LIFE children on the beach pitch at', d['m'], flush=True)
     except Exception:
         _atb.print_exc()
-    # ------------------------------------------------------------ one wind: along the road and a little inland
-    _p0, _h0 = _aroad(_M0 + 60, 0.0); _WD = _AV((math.cos(_h0) * 0.9 + math.sin(_h0) * 0.42, math.sin(_h0) * 0.9 - math.cos(_h0) * 0.42, 0)).normalized()
+    # ------------------------------------------------------------ one wind, off the sea
+    _p0, _h0 = _aroad(_al_M0 + 60, 0.0); _WD = _AV((math.sin(_h0) + math.cos(_h0) * 0.35, -math.cos(_h0) + math.sin(_h0) * 0.35, 0)).normalized()          # (off the sea, a little along the road: the same wind as in p59_wind.py)
     def _grid(name, nx, ny, mat):
         """a sheet whose corners are set every time: returns the object's mesh"""
         i, j = _an.meshgrid(_an.arange(nx), _an.arange(ny), indexing='ij'); a = (i * (ny + 1) + j).ravel(); q = _an.stack([a, a + ny + 1, a + ny + 2, a + 1], -1).astype(_an.int32); me = bpy.data.meshes.new(name); me.vertices.add((nx + 1) * (ny + 1)); me.loops.add(q.size); me.loops.foreach_set('vertex_index', q.ravel()); me.polygons.add(len(q)); me.polygons.foreach_set('loop_start', _an.arange(0, q.size, 4, dtype=_an.int32)); me.polygons.foreach_set('loop_total', _an.full(len(q), 4, _an.int32)); me.polygons.foreach_set('use_smooth', _an.ones(len(q), bool)); me.materials.append(mat); me.update(); o = bpy.data.objects.new(name, me); scn.collection.objects.link(o); return me
@@ -208,20 +208,21 @@ if DAY and not AREA_RUN and S.get('life') and os.environ.get('ALIVE', '1') != '0
     except Exception:
         _atb.print_exc()
     # ------------------------------------------------------------ leaves on the wind, over the road
-    try:
+    def _leaves():
         nl = 60; lm = _amat('leaf', (0.24, 0.15, 0.06), 0.8, var=0.6); me = bpy.data.meshes.new('alive_leaves'); base = _an.array([(-1, 0, 0), (-.35, .34, .1), (-.35, -.34, .1), (.35, .3, .12), (.35, -.3, .12), (1, 0, .05)], _an.float32); fc = [(0, 2, 1), (1, 2, 4, 3), (3, 4, 5)]
         me.from_pydata([(0, 0, 0)] * (6 * nl), [], [tuple(i + 6 * k for i in q) for k in range(nl) for q in fc]); me.materials.append(lm); scn.collection.objects.link(bpy.data.objects.new('alive_leaves', me)); rs = _an.random.RandomState(8)
         lp = _an.stack([rs.uniform(0, 110, nl), rs.uniform(-5, 6, nl)], -1); lh = rs.gamma(1.2, 0.35, nl); lv = rs.uniform(1.6, 4.0, nl); ls = rs.uniform(0.02, 0.045, nl); lr = rs.uniform(0, 6.28, (nl, 3)); lw = rs.uniform(-7, 7, (nl, 3))
         def f(t):
             out = _an.empty((nl, 6, 3), _an.float32)
             for k in range(nl):
-                m = _M0 + 6 + (lp[k, 0] + lv[k] * t) % 110; p, _ = _aroad(m, float(_an.clip(lp[k, 1] - 0.35 * lv[k] * (t % 9), -5, 6))); a = lr[k] + lw[k] * t; R = _AM.Rotation(a[2], 3, 'Z') @ _AM.Rotation(a[0], 3, 'X') @ _AM.Rotation(a[1], 3, 'Y'); out[k] = base * ls[k] @ _an.array(R).T + _an.array((p.x, p.y, p.z + 0.03 + lh[k] * abs(math.sin(1.3 * t + lr[k, 0]))))
+                m = _al_M0 + 6 + (lp[k, 0] + lv[k] * t) % 110; p, _ = _aroad(m, float(_an.clip(lp[k, 1] - 0.35 * lv[k] * (t % 9), -5, 6))); a = lr[k] + lw[k] * t; R = _AM.Rotation(a[2], 3, 'Z') @ _AM.Rotation(a[0], 3, 'X') @ _AM.Rotation(a[1], 3, 'Y'); out[k] = base * ls[k] @ _an.array(R).T + _an.array((p.x, p.y, p.z + 0.03 + lh[k] * abs(math.sin(1.3 * t + lr[k, 0]))))
             me.vertices.foreach_set('co', out.ravel()); me.update()
         _MOVE.append(f)
+    try: _leaves()
     except Exception:
         _atb.print_exc()
     # ------------------------------------------------------------ terns crossing low over the road and the beach, their wings beating
-    try:
+    def _terns():
         nb = 11; rs = _an.random.RandomState(3); me = bpy.data.meshes.new('alive_birds'); nv = 8 + 12; fcs = []
         for k in range(nb): b0 = k * nv; fcs += [tuple(b0 + i for i in q) for q in ((0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 4, 1), (1, 5, 2), (2, 5, 3), (3, 5, 4), (4, 5, 1), (5, 6, 7), (8, 9, 11, 10), (10, 11, 13, 12), (14, 16, 17, 15), (16, 18, 19, 17))]
         me.from_pydata([(0, 0, 0)] * (nb * nv), [], fcs); me.materials.append(_amat('tern', (0.62, 0.63, 0.63), 0.8)); scn.collection.objects.link(bpy.data.objects.new('alive_birds', me)); bq = _an.stack([rs.uniform(25, 150, nb), rs.uniform(-2, 45, nb), rs.uniform(7, 19, nb)], -1); bph = rs.uniform(0, 6.28, nb); bh = rs.uniform(-0.5, 0.5, nb) + _an.where(rs.rand(nb) > .5, 0, math.pi)
@@ -232,13 +233,14 @@ if DAY and not AREA_RUN and S.get('life') and os.environ.get('ALIVE', '1') != '0
                 v[:8] = [(.2, 0, 0), (.06, .035, 0), (.06, 0, .035), (.06, -.035, 0), (.06, 0, -.035), (-.17, 0, 0), (-.27, .05, 0), (-.27, -.05, 0)]
                 for j, sg in enumerate((1, -1)):
                     y1, z1 = .2 * math.cos(w), .2 * math.sin(w); y2, z2 = y1 + .27 * math.cos(w * .4 + w2), z1 + .27 * math.sin(w * .4 + w2); v[8 + 6 * j:14 + 6 * j] = [(.08, .02 * sg, .02), (-.05, .02 * sg, .02), (.11, y1 * sg, z1), (-.02, y1 * sg, z1), (-.02, y2 * sg, z2), (-.05, y2 * sg * .97, z2)]
-                p, h = _aroad(_M0 + float(bq[k, 0]) + 0.0, float(bq[k, 1])); h = h + bh[k]; r_ = 8.0 * t; p = p + _AV((math.cos(h) * r_, math.sin(h) * r_, float(bq[k, 2]) + 0.5 * math.sin(0.8 * t + bph[k]) - p.z + 9.0)); c, sn = math.cos(h), math.sin(h); x, y = v[:, 0].copy(), v[:, 1].copy(); v[:, 0] = p.x + x * c - y * sn; v[:, 1] = p.y + x * sn + y * c; v[:, 2] += p.z
+                p, h = _aroad(_al_M0 + float(bq[k, 0]) + 0.0, float(bq[k, 1])); h = h + bh[k]; r_ = 8.0 * t; p = p + _AV((math.cos(h) * r_, math.sin(h) * r_, float(bq[k, 2]) + 0.5 * math.sin(0.8 * t + bph[k]) - p.z + 9.0)); c, sn = math.cos(h), math.sin(h); x, y = v[:, 0].copy(), v[:, 1].copy(); v[:, 0] = p.x + x * c - y * sn; v[:, 1] = p.y + x * sn + y * c; v[:, 2] += p.z
             me.vertices.foreach_set('co', out.ravel()); me.update()
         _MOVE.append(f)
+    try: _terns()
     except Exception:
         _atb.print_exc()
     # ------------------------------------------------------------ the stove's smoke: a thin plume the wind lays over
-    try:
+    def _smoke():
         s = _asites.get('stall')
         if s and os.environ.get('ALIVE_SMOKE', '1') != '0':
             foot = s.P(13.2, 3.1, 0.9); m = bpy.data.materials.new('alive_smoke'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N = nt.nodes.new; Lk = nt.links.new
@@ -256,6 +258,7 @@ if DAY and not AREA_RUN and S.get('life') and os.environ.get('ALIVE', '1') != '0
             me = bpy.data.meshes.new('alive_smoke'); me.from_pydata([(x, y, z) for z in (0, 4.4) for y in (-1.4, 1.4) for x in (-0.8, 5.2)], [], [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)]); me.materials.append(m); ob = bpy.data.objects.new('alive_smoke', me); scn.collection.objects.link(ob); ob.matrix_world = _AM.Translation(foot) @ _AM.Rotation(math.atan2(_WD.y, _WD.x), 4, 'Z')
             def f(t): mp.inputs['Location'].default_value = (-0.55 * t, 0.05 * t, -0.75 * t)
             _MOVE.append(f)
+    try: _smoke()
     except Exception:
         _atb.print_exc()
     # ------------------------------------------------------------ time
