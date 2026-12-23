@@ -60,7 +60,9 @@ jobs:
           curl -sSL -o ~/astcenc.zip "$URL"; mkdir -p ~/astcenc; unzip -q -o ~/astcenc.zip -d ~/astcenc
           BIN=$(find ~/astcenc -type f -name 'astcenc-avx2' | head -1); [ -n "$BIN" ] || BIN=$(find ~/astcenc -type f -name 'astcenc-sse4.1' | head -1); [ -n "$BIN" ] || BIN=$(find ~/astcenc -type f -name 'astcenc*' | head -1)
           chmod +x "$BIN"; "$BIN" -version | head -2; echo "ASTC_BIN=$BIN" >> $GITHUB_ENV
-          nproc; free -g | head -2
+          # (the scene fills the machine's 16 GB; test 1 lost a machine to it: 24 GB of swap)
+          sudo fallocate -l 24G /mnt/swap-saltline && sudo chmod 600 /mnt/swap-saltline && sudo mkswap /mnt/swap-saltline >/dev/null && sudo swapon /mnt/swap-saltline || echo 'no extra swap'
+          nproc; free -g | head -3
       - name: The stretch and the scans
         if: steps.plan.outputs.run == '1'
         run: |

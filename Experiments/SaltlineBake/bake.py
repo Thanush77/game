@@ -143,8 +143,8 @@ if LOOK and os.environ.get('PLAYBACK'):
         _views = []; _n = int(math.floor((_to - _from) / _step + 1e-6)) + 1
         for k in range(_n):
             if k % _of == _part: _views.append(('v%06d' % int(round((S['S0'] + _from + k * _step) * 100)), _from + k * _step, 0.0, 0.0, 'view'))
-        if _part == 0:
-            for k, t_ in enumerate([t for t in os.environ.get('PLAYBACK_TEST', '').split(';') if t.strip()]):
+        for k, t_ in enumerate([t for t in os.environ.get('PLAYBACK_TEST', '').split(';') if t.strip()]):
+            if k % _of == _part:
                 a_ = [float(v) for v in t_.split(':')]; _views.append(('t%02d' % k, a_[0], a_[1] if len(a_) > 1 else 0.0, a_[2] if len(a_) > 2 else 0.0, 'test'))
         bpy.context.view_layer.use_pass_z = True; bpy.context.view_layer.update()
         _fo = ct.nodes.new('CompositorNodeOutputFile'); _fo.base_path = OUT; _fo.format.file_format = 'OPEN_EXR'; _fo.format.color_depth = '32'; _fo.file_slots[0].path = 'pbdepth_'
