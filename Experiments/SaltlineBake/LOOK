@@ -1,5 +1,6 @@
-5750 5850 5400 6060 48
-TURNS=8 24 20 0
-LOOK_W=2868
-LOOK_H=1320
-# the final round of the afternoon at the phone full size, without the auto rickshaw
+5450 5700 6060 6250 48
+TURNS=0 0 0 0
+LOOK_W=2008
+LOOK_H=924
+ALIVE=0
+# upgrade round 1 (23 December, 21:10; Andrew: no dirt, no people, no cars): clean road, grey shoulder, washed car, greener palms

@@ -65,7 +65,7 @@ def water():
 
 # a ring of faces out past the farthest range (one 90 km face did not draw in the far preview: only the sky photo's blank lower half showed)
 import bmesh as _bm
-_b = _bm.new(); _n = 96; _rs = [0.0, 60.0, 200.0, 600.0, 1500.0, 4000.0, 9000.0, 20000.0, 45000.0]; _cx, _cy = S['cam']['pos'][0], S['cam']['pos'][1]
+_b = _bm.new(); _n = 96; _rs = [0.0, 60.0, 200.0, 600.0, 1500.0, 4000.0, 9000.0, 20000.0, 45000.0]; _cx, _cy = S.get('far', S['cam'])['pos'][0], S.get('far', S['cam'])['pos'][1]
 _ring = [[_b.verts.new((_cx + math.cos(k * 2 * math.pi / _n) * r_, _cy + math.sin(k * 2 * math.pi / _n) * r_, 0.0)) for k in range(_n)] for r_ in _rs[1:]]
 _c = _b.verts.new((_cx, _cy, 0.0))
 for k in range(_n): _b.faces.new((_c, _ring[0][k], _ring[0][(k + 1) % _n]))

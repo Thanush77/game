@@ -359,7 +359,7 @@ if DAY and (not AREA_RUN or os.environ.get('LIFE_AREA', '1') == '1') and S.get('
     def _tyre_flat(pos, rz=0.0): return _put('old_tyre', pos + Vector((0, 0, 0.08)), rz, rx=math.pi / 2)
     # ---------------------------------------------------------------- the tea stall at the lay-by (the rail stops for 26 m)
     try:
-        s = _sites.get('stall')
+        s = _sites.get('stall'); _rnd.seed('stall')
         if s:
             for ia in range(-13, 13):                                           # the lay-by's gravel, worn in by the cars that stop
                 for io in range(0, 6):
@@ -388,7 +388,7 @@ if DAY and (not AREA_RUN or os.environ.get('LIFE_AREA', '1') == '1') and S.get('
         _ltb.print_exc()
     # ---------------------------------------------------------------- the shed on the terrace below the road
     try:
-        s = _sites.get('shed')
+        s = _sites.get('shed'); _rnd.seed('shed')
         if s:
             _hut(s.M(15.5, 0.0, 0.0), 5.4, 3.8, 2.2, 3.0, _PEEL, 'door', None)
             _clutter(s, 15.5, 0.0, [('wooden_barrels_01', -3.4, 4.4, 0.4, {}), ('wooden_crate_02', -3.0, -1.6, 0.3, {}), ('Barrel_01', 2.7, -3.4, 0.0, {}), ('metal_jerrycan', -2.6, -1.2, 1.0, {}), ('trashbag', 2.3, 3.6, 0.0, {})])
@@ -400,7 +400,7 @@ if DAY and (not AREA_RUN or os.environ.get('LIFE_AREA', '1') == '1') and S.get('
         _ltb.print_exc()
     # ---------------------------------------------------------------- the road gang's store on the verge: heaps of gravel and sand, drain pipes, drums
     try:
-        s = _sites.get('works')
+        s = _sites.get('works'); _rnd.seed('works')
         if s:
             _heap(_GRAV, s.P(8.6, -3.0), 1.9, 1.15); _heap(_tmat('sandheap', 'damp_beach_sand', 0.5, flat=(0.5, 0.45, 0.36), rough=0.95), s.P(8.9, 1.6), 1.6, 0.95)
             for k, (do, dz) in enumerate(((0.0, 0.0), (1.0, 0.0), (0.5, 0.8))): _pipe(_CONC, s.M(8.2 + do, 7.6, 0.04 * k, dz=dz), 0.46, 0.07, 2.2)
@@ -410,7 +410,7 @@ if DAY and (not AREA_RUN or os.environ.get('LIFE_AREA', '1') == '1') and S.get('
         _ltb.print_exc()
     # ---------------------------------------------------------------- the fishing landing: steps down the bank, huts on the sand, boats, a pier, boats at anchor
     try:
-        s = _sites.get('landing')
+        s = _sites.get('landing'); _rnd.seed('landing')
         if s:
             zt = s.P(7.3).z; ob = 7.3
             for o in range(9, 40):                                              # the foot of the bank: where the ground stops falling fast
@@ -461,13 +461,13 @@ if DAY and (not AREA_RUN or os.environ.get('LIFE_AREA', '1') == '1') and S.get('
         _ltb.print_exc()
     # ---------------------------------------------------------------- concrete barriers where the rail was hit, a bench where the view is
     try:
-        s = _sites.get('barriers')
+        s = _sites.get('barriers'); _rnd.seed('barriers')
         if s:
             pr = _prop('concrete_road_barrier'); step = (max(pr[1].x, pr[1].y) + 0.04) if pr else 2.0
             for k in range(-3, 4): _put('concrete_road_barrier', s.P(5.55 + _rnd.uniform(-0.05, 0.05), k * step), s.hd + _rnd.uniform(-0.03, 0.03), length=step - 0.04)
             _tyre_flat(s.P(6.6, -3.0), 0.4); _tyre_flat(s.P(6.8, -2.2), 1.4)
             print('LIFE barriers built', flush=True)
-        s = _sites.get('viewpoint')
+        s = _sites.get('viewpoint'); _rnd.seed('viewpoint')
         if s:
             _put('painted_wooden_bench', s.P(7.3, 0.0), s.hd + math.pi); _put('metal_trash_can', s.P(7.2, 3.4), s.hd + math.pi / 2); _put('trashbag', s.P(7.4, 4.6), s.hd + 1.0)
             _fence(s, 10.0, -12.0, 12.0)
@@ -477,7 +477,7 @@ if DAY and (not AREA_RUN or os.environ.get('LIFE_AREA', '1') == '1') and S.get('
     # ---------------------------------------------------------------- a bus shelter, a house in the trees, a coast-watch hut on stilts, a water tank
     _WHITEP = _paint('white', (0.76, 0.76, 0.72), 0.6); _REDP = _paint('redp', (0.52, 0.07, 0.05), 0.6); _TANKB = _paint('tank', (0.035, 0.035, 0.04), 0.45, 0.15); _SIGNB = _paint('signblue', (0.05, 0.2, 0.5), 0.5)
     try:
-        s = _sites.get('shelter')
+        s = _sites.get('shelter'); _rnd.seed('shelter')
         if s:
             M = s.M(8.7, 0.0)
             _box(_CONC, M @ _T(0, 0.75, 1.1), 3.8, 0.14, 2.4)
@@ -505,7 +505,7 @@ if DAY and (not AREA_RUN or os.environ.get('LIFE_AREA', '1') == '1') and S.get('
     except Exception:
         _ltb.print_exc()
     try:
-        s = _sites.get('house')
+        s = _sites.get('house'); _rnd.seed('house')
         if s:
             M = s.M(-15.5, 0.0, math.pi)
             _hut(M, 6.6, 4.6, 2.35, 3.3, _PEEL, 'door', None)
@@ -523,7 +523,7 @@ if DAY and (not AREA_RUN or os.environ.get('LIFE_AREA', '1') == '1') and S.get('
     except Exception:
         _ltb.print_exc()
     try:
-        s = _sites.get('watch')
+        s = _sites.get('watch'); _rnd.seed('watch')
         if s:
             M = s.M(9.8, 0.0, math.pi)                                                                              # open to the sea
             for sx in (-1.15, 1.15):
@@ -555,7 +555,7 @@ if DAY and (not AREA_RUN or os.environ.get('LIFE_AREA', '1') == '1') and S.get('
     except Exception:
         _ltb.print_exc()
     try:
-        s = _sites.get('tank')
+        s = _sites.get('tank'); _rnd.seed('tank')
         if s:
             M = s.M(9.6, 0.0)
             for sx in (-0.8, 0.8):
@@ -599,7 +599,7 @@ if DAY and (not AREA_RUN or os.environ.get('LIFE_AREA', '1') == '1') and S.get('
             Mq = _LM.Translation(P_ + Vector((0, 0, r_ * 0.8))) @ _RZ(rz) @ _LM.Rotation(math.pi / 2, 4, 'Y'); _cyl(_PILE, Mq, r_, -L_ / 2, L_ / 2, 9)
         for d in S['life']:
             if d['k'] != 'beach': continue
-            s = _Site(d); zt = s.P(6.5).z; ob = None; ow = None
+            _rnd.seed(str(d['m'])); s = _Site(d); zt = s.P(6.5).z; ob = None; ow = None
             for o in range(9, 110):
                 z = s.P(o).z
                 if ob is None and z < 1.6: ob = float(o)
@@ -647,7 +647,7 @@ if DAY and (not AREA_RUN or os.environ.get('LIFE_AREA', '1') == '1') and S.get('
     try:
         for d in S['life']:
             if d['k'] != 'railend': continue
-            s = _Site(d); dr = d.get('d', 1); Lr = 2.4; z1 = d['z'] - 0.1 + 0.685; p0 = s.c + s.n * 5.47 + Vector((0, 0, z1 - d['z'])); p1 = s.c + s.n * 5.62 + s.f * (dr * Lr); p1.z = _gz(p1.x, p1.y, d['z']) - 0.12
+            _rnd.seed(str(d['m'])); s = _Site(d); dr = d.get('d', 1); Lr = 2.4; z1 = d['z'] - 0.1 + 0.685; p0 = s.c + s.n * 5.47 + Vector((0, 0, z1 - d['z'])); p1 = s.c + s.n * 5.62 + s.f * (dr * Lr); p1.z = _gz(p1.x, p1.y, d['z']) - 0.12
             dd = p1 - p0; Mr = _LM.Translation((p0 + p1) / 2) @ _RZ(math.atan2(dd.y, dd.x)) @ _LM.Rotation(-math.asin(max(-1, min(1, dd.z / dd.length))), 4, 'Y')
             _box(_STEEL, Mr, dd.length, 0.03, 0.3)
     except Exception:

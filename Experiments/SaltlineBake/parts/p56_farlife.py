@@ -9,7 +9,7 @@
 import bmesh as _bm6, numpy as _np6, random as _rd6
 from mathutils import noise as _mn6, Matrix as _Mx6
 _R6 = _rd6.Random(23)
-_cam6 = Vector(S['cam']['pos'])
+_cam6 = Vector(S.get('far', S['cam'])['pos'])
 
 def _islet_h(x, y, ix, iy, ih, iw, sd, stacks):
     u0 = (x - ix) / iw; v0 = (y - iy) / iw
@@ -231,7 +231,7 @@ try:
             for p in me.polygons: p.use_smooth = p.material_index == 0
             return me
         _gm = [_gull_mesh('gull_glide', 0.035, 0.0), _gull_mesh('gull_up', 0.14, 0.2), _gull_mesh('gull_down', 0.0, -0.13)]
-        _f = Vector(S['cam']['look']) - _cam6; _f.z = 0; _f.normalize(); _l = Vector((-_f.y, _f.x, 0.0))               # the sea lies to the left of the way we drive
+        _f = Vector(S.get('far', S['cam'])['look']) - _cam6; _f.z = 0; _f.normalize(); _l = Vector((-_f.y, _f.x, 0.0))               # the sea lies to the left of the way we drive
         _G6 = _rd6.Random(5); _ng = 0
         def _gull(p, yaw):
             o = bpy.data.objects.new('gull', _G6.choice(_gm)); scn.collection.objects.link(o)

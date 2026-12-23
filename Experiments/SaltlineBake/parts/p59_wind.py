@@ -6,7 +6,7 @@
 if not AREA_RUN:
     try:
         import numpy as _wn
-        _wr = _wn.array([p[:2] for p in S['route']], _wn.float32); _wc = _wn.array(S['cam']['pos'][:2], _wn.float32)
+        _wr = _wn.array([p[:2] for p in S['route']], _wn.float32); _wc = _wn.array(S.get('far', S['cam'])['pos'][:2], _wn.float32)
         _wi = int(_wn.argmin(((_wr - _wc) ** 2).sum(1))); _wi = min(max(_wi, 1), len(_wr) - 2); _wt = _wr[_wi + 1] - _wr[_wi - 1]; _wt = _wt / max(float(_wn.hypot(*_wt)), 1e-6)
         _wd = _wn.array([_wt[1], -_wt[0]]) + 0.35 * _wt; _wd = _wd / float(_wn.hypot(*_wd))              # off the sea (it lies to the left), a little along the road
         def _wind_kind(n_):

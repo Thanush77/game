@@ -23,7 +23,7 @@ const a = Math.max(0, S0 - MARGIN), b = Math.min(road.n - 1, S1 + MARGIN);
 // the sea is: flat for a stride behind the rail (wider where something stands: the stall, the shed, the road gang's store, the
 // bench), then a bank falling 1 in 2, then a beach rising gently from the waterline, which stays where the world has it.
 // Only ground no wheel touches is changed; the road, its bed and the hill side are the world's own.
-if (S0 >= 5300 && S1 <= 6500) {
+if ((S0 >= 5300 && S1 <= 6500) || process.env.KM === '1') {
   const TERR = [[5436, 5462, 3.4], [5546, 5576, 14], [5680, 5704, 6], [5798, 5854, 17], [6180, 6200, 4.5], [6252, 6272, 3.6], [6320, 6342, 4.5]];      // [from metre, to metre, metres of extra flat ground]
   const sst = (e0, e1, v) => { const t = Math.max(0, Math.min(1, (v - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
   const lo = Math.max(0, a - 160), hi = Math.min(road.n - 1, b + 160);

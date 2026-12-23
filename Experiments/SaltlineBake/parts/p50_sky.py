@@ -62,7 +62,7 @@ try:
 except Exception:
     import traceback; traceback.print_exc()
 # the sun itself: a disc 0.6 degrees across, far away, very bright, so it glows like the real thing
-bpy.ops.mesh.primitive_uv_sphere_add(radius=22.0, segments=64, ring_count=32, location=tuple(Vector(S['cam']['pos']) + sun_dir * 2500.0)); sd_ = bpy.context.active_object
+bpy.ops.mesh.primitive_uv_sphere_add(radius=22.0, segments=64, ring_count=32, location=tuple(Vector(S.get('far', S['cam'])['pos']) + sun_dir * 2500.0)); sd_ = bpy.context.active_object
 sm = bpy.data.materials.new('sun_disc'); sm.use_nodes = True; snt = sm.node_tree; snt.nodes.clear()
 em = snt.nodes.new('ShaderNodeEmission'); em.inputs['Color'].default_value = (1.0, 0.66, 0.36, 1); em.inputs['Strength'].default_value = 12.0
 so_ = snt.nodes.new('ShaderNodeOutputMaterial'); snt.links.new(em.outputs[0], so_.inputs['Surface']); sd_.data.materials.append(sm)
@@ -71,7 +71,7 @@ sd_.hide_render = True          # this sky's own sun, half behind its clouds and
 
 # ---------------------------------------------------------------- sunset cloud deck: broken cumulus 1.6 km up, lit orange-gold toward the sun,
 # grey-violet away from it, the way low sun lights the underside of clouds over the sea
-bpy.ops.mesh.primitive_plane_add(size=60000, location=(S['cam']['pos'][0], S['cam']['pos'][1], 1600.0)); cl = bpy.context.active_object
+bpy.ops.mesh.primitive_plane_add(size=60000, location=(S.get('far', S['cam'])['pos'][0], S.get('far', S['cam'])['pos'][1], 1600.0)); cl = bpy.context.active_object
 cm = bpy.data.materials.new('clouds'); cm.use_nodes = True; cnt = cm.node_tree; CN = cnt.nodes; CL = cnt.links; CN.clear()
 tc = CN.new('ShaderNodeTexCoord'); n1 = CN.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = 0.00035; n1.inputs['Detail'].default_value = 12; n1.inputs['Roughness'].default_value = 0.62
 CL.new(tc.outputs['Object'], n1.inputs['Vector'])

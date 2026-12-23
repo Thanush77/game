@@ -82,6 +82,9 @@ def road_material():
     col = mix(nt, stain, col, rgb(0.012, 0.011, 0.01))
     # ---- 23 December, frames only: thirty years of traffic, sun and sea wind (ROAD_WEAR=0 switches it off)
     WEAR = DAY and (not AREA_RUN or globals().get('AREA_LOOK')) and os.environ.get('ROAD_WEAR', '1') != '0'
+    # CLEAN (Andrew, 23 December: the dirt is too much): a road in good repair. No sand, dust, oil, trench or patches; the lines whole; the
+    # shoulder the road's own grey. CLEAN=0 gives the worn one back.
+    CLEAN = WEAR and os.environ.get('CLEAN', '1') != '0'
     if WEAR:
         def gain(c_, k_):                                       # a colour times a number
             n = N.new('ShaderNodeVectorMath'); n.operation = 'SCALE'; L.new(c_, n.inputs[0]); L.new(k_, n.inputs['Scale']); return n.outputs[0]
@@ -90,27 +93,27 @@ def road_material():
         def drawn(kx, ky, off=0.0):                             # the road's own metres, stretched along or across it
             n = N.new('ShaderNodeCombineXYZ'); L.new(mth('MULTIPLY', xyz.outputs['X'], kx), n.inputs[0]); L.new(mth('ADD', mth('MULTIPLY', along, ky), off), n.inputs[1]); return n.outputs[0]
         # bleached by the sun in some places, dark with binder in others; whole lengths resurfaced at different times
-        col = gain(col, lerp(noise(1.0, 3.0, drawn(0.16, 0.05)).outputs['Fac'], 0.34, 0.66, 0.6, 1.35))
+        col = gain(col, lerp(noise(1.0, 3.0, drawn(0.16, 0.05)).outputs['Fac'], 0.34, 0.66, *((0.82, 1.06) if CLEAN else (0.6, 1.35))))
         yl = mth('DIVIDE', mth('ADD', along, 17.0), 74.0); wl = N.new('ShaderNodeTexWhiteNoise'); wl.noise_dimensions = '1D'; L.new(mth('FLOOR', yl), wl.inputs['W'])
-        col = gain(col, lerp(wl.outputs['Value'], 0.0, 1.0, 0.68, 1.1))
-        col = mix(nt, mth('MULTIPLY', ramp(noise(1.0, 4.0, drawn(0.4, 0.13, 40.0)).outputs['Fac'], 0.45, 0.72), 0.3), col, rgb(0.17, 0.145, 0.11))      # dust worked into the stone, a little warm
+        col = gain(col, lerp(wl.outputs['Value'], 0.0, 1.0, *((0.92, 1.0) if CLEAN else (0.68, 1.1))))
+        col = mix(nt, mth('MULTIPLY', ramp(noise(1.0, 4.0, drawn(0.4, 0.13, 40.0)).outputs['Fac'], 0.45, 0.72), 0.0 if CLEAN else 0.3), col, rgb(0.17, 0.145, 0.11))      # dust worked into the stone, a little warm
         # the wheel tracks proper: rubbed dark, ragged at the side, fading in and out
-        tr_ = mth('MULTIPLY', mth('MULTIPLY', tracks, lerp(noise(1.0, 4.0, drawn(1.6, 0.06, 90.0)).outputs['Fac'], 0.3, 0.62, 0.35, 1.0)), 0.75)
+        tr_ = mth('MULTIPLY', mth('MULTIPLY', tracks, lerp(noise(1.0, 4.0, drawn(1.6, 0.06, 90.0)).outputs['Fac'], 0.3, 0.62, 0.35, 1.0)), 0.3 if CLEAN else 0.75)
         col = mix(nt, tr_, col, rgb(0.018, 0.018, 0.019))
         # rubber laid down by hard braking: pairs of thin dark strokes, some lengths of the road only
         sk = mth('MULTIPLY', mth('GREATER_THAN', noise(1.0, 1.0, drawn(5.5, 0.035, 300.0)).outputs['Fac'], 0.66), ramp(noise(9.0, 3.0).outputs['Fac'], 0.3, 0.6))
-        col = mix(nt, mth('MULTIPLY', mth('MULTIPLY', sk, mth('LESS_THAN', across, 3.3)), 0.6), col, rgb(0.01, 0.01, 0.011))
+        col = mix(nt, mth('MULTIPLY', mth('MULTIPLY', sk, mth('LESS_THAN', across, 3.3)), 0.0 if CLEAN else 0.6), col, rgb(0.01, 0.01, 0.011))
         # a trench for a pipe, cut along the hill-side lane and filled again; it wanders off every so often
         off_ = mth('ADD', xyz.outputs['X'], mth('MULTIPLY', mth('SUBTRACT', noise(0.05, 1.0).outputs['Fac'], 0.5), 0.5))
         tw = mth('ABSOLUTE', mth('ADD', off_, 1.85)); on_ = mth('GREATER_THAN', noise(1.0, 0.0, drawn(0.0, 0.011, 7.0)).outputs['Fac'], 0.5)
         tren = mth('MULTIPLY', mth('LESS_THAN', tw, 0.36), on_); tedge = mth('MULTIPLY', mth('LESS_THAN', mth('ABSOLUTE', mth('SUBTRACT', tw, 0.36)), 0.022), on_)
-        col = mix(nt, mth('MULTIPLY', tren, 0.42), col, rgb(0.022, 0.022, 0.024)); col = mix(nt, mth('MULTIPLY', tedge, 0.9), col, rgb(0.008, 0.008, 0.009))
+        col = mix(nt, mth('MULTIPLY', tren, 0.0 if CLEAN else 0.42), col, rgb(0.022, 0.022, 0.024)); col = mix(nt, mth('MULTIPLY', tedge, 0.0 if CLEAN else 0.9), col, rgb(0.008, 0.008, 0.009))
         # drips: oil from the middle of the cars, small round spots, denser in some stretches
         dv = N.new('ShaderNodeTexVoronoi'); dv.inputs['Scale'].default_value = 2.6; L.new(uv, dv.inputs['Vector'])
         dsz = N.new('ShaderNodeSeparateXYZ'); L.new(dv.outputs['Color'], dsz.inputs[0])
         lane = mth('MAXIMUM', mth('SUBTRACT', 1.0, mth('DIVIDE', mth('ABSOLUTE', mth('SUBTRACT', across, 1.8)), 0.6)), 0.0)
         drip = mth('MULTIPLY', mth('LESS_THAN', dv.outputs['Distance'], mth('MULTIPLY', mth('POWER', dsz.outputs['X'], 3.0), 0.24)), mth('GREATER_THAN', lane, 0.12))
-        col = mix(nt, mth('MULTIPLY', drip, 0.62), col, rgb(0.012, 0.011, 0.01))
+        col = mix(nt, mth('MULTIPLY', drip, 0.0 if CLEAN else 0.62), col, rgb(0.012, 0.011, 0.01))
     # leaves blown against the edges: small brown and yellow shapes lying on the wet road, thick at the kerb line, none in the lanes
     lv = N.new('ShaderNodeTexVoronoi'); lv.inputs['Scale'].default_value = 9.0; L.new(uv, lv.inputs['Vector'])
     leaf = mth('MULTIPLY', mth('MULTIPLY', mth('LESS_THAN', lv.outputs['Distance'], 0.3), ramp(across, 2.9, 3.9)), mth('GREATER_THAN', noise(1.3, 2.0).outputs['Fac'], 0.5))
@@ -123,14 +126,16 @@ def road_material():
     if WEAR:
         # paint: scrubbed to nothing in places, flaked off with the stone's surface, grey with rubber where wheels cross it
         flake = mth('GREATER_THAN', noise(17.0, 5.0).outputs['Fac'], 0.43); gone = lerp(noise(1.0, 3.0, drawn(0.5, 0.11, 21.0)).outputs['Fac'], 0.36, 0.6, 0.25, 1.0)
-        painted = mth('MULTIPLY', painted, mth('MULTIPLY', mth('ADD', mth('MULTIPLY', flake, 0.75), 0.25), gone))
+        painted = mth('MULTIPLY', line.outputs[0], lerp(noise(40.0, 3.0).outputs['Fac'], 0.3, 0.7, 0.88, 1.0)) if CLEAN else mth('MULTIPLY', painted, mth('MULTIPLY', mth('ADD', mth('MULTIPLY', flake, 0.75), 0.25), gone))
         paint.outputs[0].default_value = (0.66, 0.65, 0.6, 1)
         # sand blown in off the verge: tongues that reach over the edge line, thin at the tip, swept clear where wheels run
         reach = lerp(noise(1.0, 5.0, drawn(0.5, 0.2, 55.0)).outputs['Fac'], 0.47, 0.68, 4.35, 2.2)
         sand = mth('MULTIPLY', ramp(mth('SUBTRACT', across, reach), 0.0, 0.55), lerp(noise(6.0, 6.0).outputs['Fac'], 0.36, 0.6, 0.15, 1.0))
-        sand = mth('MULTIPLY', mth('MINIMUM', sand, 1.0), 0.85)
+        sand = None if CLEAN else mth('MULTIPLY', mth('MINIMUM', sand, 1.0), 0.85)
     col = mix(nt, painted, col, paint.outputs[0])
     if sand is not None: col = mix(nt, sand, col, rgb(0.36, 0.29, 0.2))
+    if CLEAN:
+        gh_ = N.new('ShaderNodeHueSaturation'); gh_.inputs['Saturation'].default_value = 0.1; gh_.inputs['Value'].default_value = 0.62; L.new(gcol, gh_.inputs['Color']); half_ = N.new('ShaderNodeValue'); half_.outputs[0].default_value = 0.45; gcol = mix(nt, half_.outputs[0], gh_.outputs['Color'], col)
     col = mix(nt, sh.outputs[0], col, gcol)
     if sand is not None: col = mix(nt, mth('MULTIPLY', mth('MULTIPLY', sand, sh.outputs[0]), 0.55), col, rgb(0.33, 0.27, 0.185))      # and over the shoulder, so the two run into each other
     # puddles from large-scale noise: near-zero roughness, flat normal
@@ -189,7 +194,7 @@ if DAY:
     _n2 = _rn.nodes.new('ShaderNodeTexNoise'); _n2.inputs['Scale'].default_value = 3.0; _n2.inputs['Detail'].default_value = 3; _rn.links.new(_mp.outputs['Vector'], _n2.inputs['Vector'])        # streaks: stretched down the beam
     _ad = _rn.nodes.new('ShaderNodeMath'); _ad.operation = 'ADD'; _rn.links.new(_n1.outputs['Fac'], _ad.inputs[0]); _rn.links.new(_n2.outputs['Fac'], _ad.inputs[1])
     _mr = _rn.nodes.new('ShaderNodeMapRange'); _mr.inputs[1].default_value = 0.75; _mr.inputs[2].default_value = 1.3; _rn.links.new(_ad.outputs[0], _mr.inputs[0])
-    _cm = _rn.nodes.new('ShaderNodeMix'); _cm.data_type = 'RGBA'; _rn.links.new(_mr.outputs[0], _cm.inputs[0]); _cm.inputs[6].default_value = (0.47, 0.49, 0.5, 1); _cm.inputs[7].default_value = (0.25, 0.25, 0.24, 1)
+    _cm = _rn.nodes.new('ShaderNodeMix'); _cm.data_type = 'RGBA'; _rn.links.new(_mr.outputs[0], _cm.inputs[0]); _cm.inputs[6].default_value = (0.47, 0.49, 0.5, 1); _cm.inputs[7].default_value = (0.25, 0.25, 0.24, 1) if os.environ.get('CLEAN', '1') == '0' else (0.4, 0.415, 0.42, 1)
     _rn.links.new(_cm.outputs[2], _rb.inputs['Base Color'])
     _rr = _rn.nodes.new('ShaderNodeMapRange'); _rr.inputs[3].default_value = 0.55; _rr.inputs[4].default_value = 0.85; _rn.links.new(_mr.outputs[0], _rr.inputs[0]); _rn.links.new(_rr.outputs[0], _rb.inputs['Roughness'])
 for o in (road, rail):

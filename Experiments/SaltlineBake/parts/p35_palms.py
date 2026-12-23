@@ -52,7 +52,7 @@ def palm_collection(seed=3, tag='', lean=1.4, nfr=28, ndead=3, nuts=0):
     fm = bpy.data.materials.new('palm_leaf'); fm.use_nodes = True; nt = fm.node_tree; N = nt.nodes; L = nt.links
     pb = N['Principled BSDF']; pb.inputs['Roughness'].default_value = 0.5
     nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 3.0
-    cr = N.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color = (0.09, 0.15, 0.03, 1); cr.color_ramp.elements[1].color = (0.24, 0.27, 0.07, 1)
+    cr = N.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color = (0.05, 0.13, 0.025, 1); cr.color_ramp.elements[1].color = (0.13, 0.25, 0.05, 1)          # (a well watered palm: greener than the first one, which read yellow)
     L.new(nz.outputs['Fac'], cr.inputs['Fac']); L.new(cr.outputs['Color'], pb.inputs['Base Color'])
     tl = N.new('ShaderNodeBsdfTranslucent'); L.new(cr.outputs['Color'], tl.inputs['Color'])
     mx = N.new('ShaderNodeMixShader'); mx.inputs[0].default_value = 0.4
@@ -110,7 +110,7 @@ if S.get('palms'):
         # (23 December) no two palms are alike: four of them, leaning more or less, fuller or thinner crowns, more or fewer dead
         # fronds hanging, most carrying nuts. Which palm stands where is fixed by its own place, so every frame shows the same.
         try:
-            _pv = [palm_collection(3, '_a', 1.4, 28, 4, 9), palm_collection(11, '_b', 2.6, 24, 6, 6), palm_collection(23, '_c', 0.5, 32, 3, 12), palm_collection(37, '_d', 3.4, 21, 7, 0)]
+            _pv = [palm_collection(3, '_a', 1.4, 34, 1, 9), palm_collection(11, '_b', 2.6, 30, 2, 6), palm_collection(23, '_c', 0.5, 38, 0, 12), palm_collection(37, '_d', 3.4, 27, 2, 0)]
         except Exception:
             import traceback; traceback.print_exc(); _pv = [pc]
         _pp = S['palms']

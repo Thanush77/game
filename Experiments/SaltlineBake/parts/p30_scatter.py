@@ -22,6 +22,8 @@ if os.environ.get('PLANT_WATCH') == '1':
         import traceback; traceback.print_exc()
 lib = bpy.data.collections.new('lib')  # kept out of the scene: its models appear only through the instancers
 protos = {}
+if not AREA_RUN and os.environ.get('CLEAN', '1') != '0':          # no loose stones and bark along the road (the rocks of the shore stay)
+    S['items'] = [it for it in S['items'] if not (it['m'] in ('rock_07', 'bark_debris_01', 'single_root', 'dry_branches_medium_01') or (it['m'] in ('rock_09', 'stone_01') and it['s'] < 0.6))]
 for m in sorted({it['m'] for it in S['items']}):
     before = set(bpy.data.objects)
     try:

@@ -381,10 +381,10 @@ if S.get('car') and os.path.exists(CAR):
                     col = mix(nt_, st_, col, _rgb((0.2, 0.202, 0.21))); rou = _fmix(st_, rou, _val(0.46)); coat = _fmix(st_, coat, _val(0.2))
                 no_ = N_.new('ShaderNodeTexNoise'); no_.inputs['Scale'].default_value = 7.0; no_.inputs['Detail'].default_value = 5.0; L_.new(tc_.outputs['Object'], no_.inputs['Vector'])
                 low_ = _mr(sp_.outputs['Z'], 0.58, 0.1); du_ = _mt('MULTIPLY', _mt('MULTIPLY', low_, low_), _mr(no_.outputs['Fac'], 0.3, 0.72, 0.3, 1.0))
-                du_ = _mt('MULTIPLY', du_, float(os.environ.get('CAR_DUST', '0.85')))
+                _washed = os.environ.get('CLEAN', '1') != '0'; du_ = _mt('MULTIPLY', du_, 0.0 if _washed else float(os.environ.get('CAR_DUST', '0.85')))
                 # the air behind a car drops its dust on the tail: a thin uneven film there, thicker toward the bumper
                 tail_ = _mt('MULTIPLY', _mr(sp_.outputs['Y'], 1.45, 1.85), _mr(sp_.outputs['Z'], 1.0, 0.35, 0.35, 1.0))
-                du_ = _mt('ADD', du_, _mt('MULTIPLY', tail_, _mr(no_.outputs['Fac'], 0.3, 0.7, 0.05, 0.2)))
+                du_ = _mt('ADD', du_, _mt('MULTIPLY', tail_, _mr(no_.outputs['Fac'], 0.3, 0.7, 0.0 if _washed else 0.05, 0.0 if _washed else 0.2)))
                 col = mix(nt_, du_, col, _rgb((0.2, 0.165, 0.12))); rou = _fmix(du_, rou, _val(0.8))
                 met = _fmix(du_, met, _val(0.0)); coat = _fmix(du_, coat, _val(0.0))
                 L_.new(col, pb.inputs['Base Color']); L_.new(rou, pb.inputs['Roughness']); L_.new(met, pb.inputs['Metallic']); L_.new(coat, pb.inputs['Coat Weight'])

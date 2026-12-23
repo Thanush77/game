@@ -2,7 +2,7 @@
 # Owner: mountains, distant town. Edit only this file for this part.
 # ---------------------------------------------------------------- the far coast: forested mountains across the bay and inland, with a town's lights along the shore
 import bmesh
-cx, cy = S['cam']['pos'][0], S['cam']['pos'][1]
+cx, cy = S.get('far', S['cam'])['pos'][0], S.get('far', S['cam'])['pos'][1]
 # Seen from the road the far coast is a few degrees tall: ranges one behind another, each paler and nearer the sky's own colour
 # than the one in front (the air between), never a wall. Foothills rise slowly from an uneven shore; the high ground stands far
 # back, so its crests clear the nearer ridges by a degree or two and no more.
@@ -165,7 +165,7 @@ def far_air(nt, surf):
             if isinstance(v_, (int, float)): n.inputs[k_].default_value = v_
             else: L_.new(v_, n.inputs[k_])
         return n.outputs[0]
-    gpos = N_.new('ShaderNodeNewGeometry'); camv = tuple(S['cam']['pos'])
+    gpos = N_.new('ShaderNodeNewGeometry'); camv = tuple(S.get('far', S['cam'])['pos'])
     vv = N_.new('ShaderNodeVectorMath'); vv.operation = 'SUBTRACT'; L_.new(gpos.outputs['Position'], vv.inputs[0]); vv.inputs[1].default_value = camv
     vs_ = N_.new('ShaderNodeSeparateXYZ'); L_.new(vv.outputs['Vector'], vs_.inputs[0])
     flat = N_.new('ShaderNodeCombineXYZ'); L_.new(vs_.outputs['X'], flat.inputs['X']); L_.new(vs_.outputs['Y'], flat.inputs['Y'])

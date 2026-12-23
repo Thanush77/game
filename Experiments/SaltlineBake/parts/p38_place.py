@@ -23,7 +23,7 @@ if not AREA_RUN:
             import traceback; traceback.print_exc(); vs = []
         if not vs: scatter_points(m, protos[m], pts); continue
         for k, c in enumerate(vs):
-            sub = [p for j, p in enumerate(pts) if (j * 7 + int(abs(p[0]) * 13)) % len(vs) == k]
+            sub = [p for j, p in enumerate(pts) if ((int(abs(p[0]) * 31 + abs(p[1]) * 17) if S.get('far') else j * 7 + int(abs(p[0]) * 13))) % len(vs) == k]
             if sub: scatter_points('%s_%d' % (m, k), c, sub)
         print('PLACE', m, len(pts), 'places,', len(vs), 'plants in the file', flush=True)
     # the modelled banana plants and taro clumps (p36_plants.py): they were only in the playable export
@@ -33,7 +33,7 @@ if not AREA_RUN:
         for kind, objs in kinds.items():
             for k, o in enumerate(objs):
                 c = bpy.data.collections.new('v3d_%s_%d' % (kind, k)); c.objects.link(o); lib.children.link(c)
-                sub = [(p['x'], p['y'], p['z'] - 0.03, p['r'], p['s']) for j, p in enumerate(S.get('plants', [])) if p['k'] == kind and j % len(objs) == k]
+                sub = [(p['x'], p['y'], p['z'] - 0.03, p['r'], p['s']) for j, p in enumerate(S.get('plants', [])) if p['k'] == kind and (int(abs(p['x']) * 31 + abs(p['y']) * 17) if S.get('far') else j) % len(objs) == k]
                 if sub: scatter_points('plant3d_%s_%d' % (kind, k), c, sub)
         for mt in bpy.data.materials:
             if mt.name.startswith(('banana', 'taro', 'leaf', 'fern', 'flower')): leafy(mt)

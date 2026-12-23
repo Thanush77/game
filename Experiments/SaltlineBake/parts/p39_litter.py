@@ -2,7 +2,7 @@
 # Owner: what lies on the ground beside a real road. Path-traced frames only (the game gets it baked into its pictures later).
 # A road through palms and jungle is never clean at its edges: dry leaves blown against the rail and into the gutter line, twigs,
 # loose stones kicked off the lanes onto the shoulder. Without them the shoulder is a swept strip and reads as a model.
-if DAY and not AREA_RUN:
+if DAY and not AREA_RUN and os.environ.get('CLEAN', '1') == '0':          # (none on a clean road)
     try:
         import numpy as _np, random as _rnd
         from mathutils.bvhtree import BVHTree as _BVH
@@ -25,6 +25,7 @@ if DAY and not AREA_RUN:
         _icf = [(0, 1, 2), (0, 2, 3), (0, 3, 4), (0, 4, 5), (0, 5, 1), (1, 6, 2), (2, 7, 3), (3, 8, 4), (4, 9, 5), (5, 10, 1), (2, 6, 7), (3, 7, 8), (4, 8, 9), (5, 9, 10), (1, 10, 6), (11, 7, 6), (11, 8, 7), (11, 9, 8), (11, 10, 9), (11, 6, 10)]
         for k in range(len(_R) - 1):
             x0, y0, z0, yw = _R[k]; x1, y1 = _R[k + 1][0], _R[k + 1][1]
+            if S.get('far'): _rg.seed(int(round(x0 * 10)) * 100003 + int(round(y0 * 10)))
             for step in range(10):                                           # every half metre of road
                 t = (step + _rg.random()) / 10.0; px = x0 + (x1 - x0) * t; py = y0 + (y1 - y0) * t
                 fx, fy = math.cos(yw), math.sin(yw); lx, ly = -fy, fx
