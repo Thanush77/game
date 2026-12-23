@@ -1,0 +1,7 @@
+6050 5900 6050 5500 64
+TURNS=62 62 62 62
+VIEWS=3
+PV_SEA_DEBUG=0 0 1 0
+LOOK_W=956
+LOOK_H=440
+# sea 1: the near-shore sea rebuilt: lagoon over sand, a bar with a breaker, swell lines following the shore, foam net (frame 3: plain colours and the map)

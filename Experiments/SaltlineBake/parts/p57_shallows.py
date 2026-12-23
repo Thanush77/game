@@ -1,60 +1,184 @@
-# SALTLINE bake part: runs inside bake.py's namespace. Owner: where the sea is shallow (path-traced frames only).
-# The shore in a frame is made of more than the road's own strip of land: the far land and the scanned shore rocks are part of it.
-# So the shallows are worked out here, when all of that stands: a ray straight down at every 4 m; what it meets first above the
-# water is land. The sea's depth is then the way to the nearest land (a sandy bottom falling a hand's width every metre), and it
-# is carried on the corners of a fine sheet of sea laid just over the coarse one, where the sea's material reads it.
+# SALTLINE bake part: runs inside bake.py's namespace. Owner: the sea near the shore (path-traced frames only).
+#
+# What stands here in real life: a tropical shore on a calm day. The land drops off a low bank into the sea; a few steps out the
+# water lies over pale sand, knee to chest deep (clear turquoise, the sand's ripples and dark patches of weed and rock showing
+# through it); some 25 m out a sand bar lifts the bottom again and the small swell trips on it: a broken line of white water that
+# runs in as lace foam and dies in the lagoon; beyond the bar the bottom falls away and the water goes green, then the deep's blue.
+# The swell's lines follow the shore, close up and steepen as they come in.
+#
+# How it is built: the land's own heights (the terrain is a 1 m grid) give, for every metre of sea, the way to the nearest land.
+# From that way: the depth of water (the shelf's profile), the swell's phase (so the crests lie along the shore), its height, and
+# where foam lies. All of it sits on a fine sheet of sea (1 m squares, really displaced) laid just over the coarse far sea, as
+# values on its corners; the sea's material (p15_ocean.py) is extended here to read them. A corner without the values (the coarse
+# far sea) is deep water without foam.
 if DAY and not AREA_RUN and globals().get('_SEA_SHALLOWS'):
     try:
         import numpy as _np
-        bpy.context.view_layer.update(); _dg = bpy.context.evaluated_depsgraph_get()
-        _G = 448; _half = 900.0; _x0 = S['cam']['pos'][0] - _half; _y0 = S['cam']['pos'][1] - _half; _cell = 2 * _half / _G
-        _land = _np.zeros((_G, _G), bool); _skip = ('Plane', 'sea_fine', 'air', 'cam', 'car_rig')
-        # (the scene's own ray_cast asks every object in turn: with the plants set out that was over an hour for these rays. The land
-        #  is the few big meshes, so those alone go into one tree, and the scanned shore rocks are marked from their places.)
-        from mathutils.bvhtree import BVHTree as _BVH
-        _vs = []; _ps = []; _n0 = 0
-        for _o in scn.objects:
-            if _o.type != 'MESH' or _o.name.split('.')[0] in _skip or _o.name.startswith('pts_') or _o in car_objs: continue
-            _bb = [_o.matrix_world @ Vector(c) for c in _o.bound_box]
-            _ex = max(max(p.x for p in _bb) - min(p.x for p in _bb), max(p.y for p in _bb) - min(p.y for p in _bb))
-            if _ex < 30.0 or _ex > 30000.0 or min(p.z for p in _bb) > 40.0 or len(_o.data.polygons) == 0: continue
-            _me = _o.data; _co = _np.empty(len(_me.vertices) * 3, _np.float32); _me.vertices.foreach_get('co', _co); _co = _co.reshape(-1, 3)
-            _M = _np.array(_o.matrix_world, _np.float32); _co = _co @ _M[:3, :3].T + _M[:3, 3]
-            _me.calc_loop_triangles(); _tr = _np.empty(len(_me.loop_triangles) * 3, _np.int32); _me.loop_triangles.foreach_get('vertices', _tr)
-            _vs.append(_co); _ps.append(_tr.reshape(-1, 3) + _n0); _n0 += len(_co)
-            print('SEA land from', _o.name, len(_me.loop_triangles), 'triangles, across', round(_ex), 'm', flush=True)
-        _tree = _BVH.FromPolygons(_np.concatenate(_vs).tolist(), _np.concatenate(_ps).tolist())
-        _dn = Vector((0, 0, -1))
-        for _j in range(_G):
-            _y = _y0 + (_j + 0.5) * _cell
-            for _i in range(_G):
-                _hit = _tree.ray_cast(Vector((_x0 + (_i + 0.5) * _cell, _y, 400.0)), _dn, 800.0)
-                if _hit[0] is not None and _hit[0].z > 0.03: _land[_j, _i] = True
+        _bx = S['box']; _nx, _ny = S['grid']; _stp = (_bx[2] - _bx[0]) / max(1, _nx - 1)
+        _co = _np.empty(len(terrain.data.vertices) * 3, _np.float32); terrain.data.vertices.foreach_get('co', _co); _co = _co.reshape(-1, 3)
+        _Mw = _np.array(terrain.matrix_world, _np.float32); _co = _co @ _Mw[:3, :3].T + _Mw[:3, 3]
+        _ti = _np.rint((_co[:, 0] - _bx[0]) / _stp).astype(_np.int64); _tj = _np.rint((_co[:, 1] - _bx[1]) / _stp).astype(_np.int64)
+        _Ht = _np.full((_ny, _nx), -3.0, _np.float32); _ok = (_ti >= 0) & (_ti < _nx) & (_tj >= 0) & (_tj < _ny); _Ht[_tj[_ok], _ti[_ok]] = _co[_ok, 2]
+        _k = max(1, int(round(_stp)))
+        if _k > 1: _Ht = _np.repeat(_np.repeat(_Ht, _k, 0), _k, 1)
+        _P = 110                                                    # the shore runs on past the ends of the stretch: its last row is carried out
+        _H = _np.pad(_Ht, _P, mode='edge'); _GY, _GX = _H.shape; _gx0 = _bx[0] - _P; _gy0 = _bx[1] - _P
+        _land = _H > 0.03
+        # ---- the way to the nearest land, exactly (rows first, then the columns within 100 m)
+        _idx = _np.broadcast_to(_np.arange(_GX, dtype=_np.int64)[None, :], (_GY, _GX))
+        _lf = _np.maximum.accumulate(_np.where(_land, _idx, -10 ** 6), axis=1); _rt = _np.minimum.accumulate(_np.where(_land, _idx, 10 ** 6)[:, ::-1], axis=1)[:, ::-1]
+        _g = _np.minimum(_idx - _lf, _rt - _idx).clip(0, 400).astype(_np.float32); _g2 = _g * _g; _d2 = _g2.copy()
+        for _dy in range(1, 101):
+            _d2[_dy:, :] = _np.minimum(_d2[_dy:, :], _g2[:-_dy, :] + _dy * _dy); _d2[:-_dy, :] = _np.minimum(_d2[:-_dy, :], _g2[_dy:, :] + _dy * _dy)
+        _d = _np.sqrt(_d2).clip(0, 120)
+        # ... and how far inside the land a corner is (only the first few metres matter: the sheet tucks under the bank)
+        _sea = ~_land
+        _lf = _np.maximum.accumulate(_np.where(_sea, _idx, -10 ** 6), axis=1); _rt = _np.minimum.accumulate(_np.where(_sea, _idx, 10 ** 6)[:, ::-1], axis=1)[:, ::-1]
+        _g = _np.minimum(_idx - _lf, _rt - _idx).clip(0, 50).astype(_np.float32); _g2 = _g * _g; _i2 = _g2.copy()
+        for _dy in range(1, 6):
+            _i2[_dy:, :] = _np.minimum(_i2[_dy:, :], _g2[:-_dy, :] + _dy * _dy); _i2[:-_dy, :] = _np.minimum(_i2[:-_dy, :], _g2[_dy:, :] + _dy * _dy)
+        _din = _np.sqrt(_i2)
+        def _blur(a_):
+            for _r in range(2):
+                a_ = (a_ + _np.roll(a_, 1, 0) + _np.roll(a_, -1, 0) + _np.roll(a_, 2, 0) + _np.roll(a_, -2, 0)) / 5.0
+                a_ = (a_ + _np.roll(a_, 1, 1) + _np.roll(a_, -1, 1) + _np.roll(a_, 2, 1) + _np.roll(a_, -2, 1)) / 5.0
+            return a_
+        _ds = _np.where(_land, 0.0, _blur(_d))                      # smooth: the swell's lines follow it
+        _X = (_gx0 + _np.arange(_GX, dtype=_np.float64))[None, :] * _np.ones((_GY, 1)); _Y = (_gy0 + _np.arange(_GY, dtype=_np.float64))[:, None] * _np.ones((1, _GX))
+        def _sn(seed, scale):
+            # a smooth wandering value in about -1..1 over the map (a handful of long waves in turned directions)
+            _rs = _np.random.RandomState(seed); out = _np.zeros_like(_X)
+            for _q in range(6):
+                th = _rs.uniform(0, 6.2832); f = scale * (0.7 + 0.5 * _q) * _rs.uniform(0.8, 1.25)
+                out += _np.sin((_X * math.cos(th) + _Y * math.sin(th)) * f + _rs.uniform(0, 6.2832)) / (1.0 + 0.35 * _q)
+            return out / 2.6
+        _n1 = _sn(11, 0.045); _n2 = _sn(23, 0.09); _n3 = _sn(37, 0.021); _n4 = _sn(51, 0.33)
+        def _ss(a_, b_, x_):
+            t_ = _np.clip((x_ - a_) / (b_ - a_), 0.0, 1.0); return t_ * t_ * (3 - 2 * t_)
+        # ---- the shelf: lagoon, bar, drop-off (the bar wanders a few metres in and out along the shore)
+        _SHELF = float(os.environ.get('SEA_SHELF', '1.0'))
+        _dw = _ds + 4.0 * _n3 * _ss(8, 20, _ds)
+        _dep = _np.interp(_dw, [0, 3, 8, 17, 26, 31, 38, 50, 70, 85, 95], [0.0, 0.55, 1.1, 1.5, 0.75, 1.6, 3.0, 6.0, 14.0, 24.0, 30.0]).astype(_np.float32) * _SHELF
+        _dep = _np.clip(_dep * (1.0 + 0.18 * _n2), 0.0, 30.0)
+        # ---- the swell: crests where _gph is a whole number; they stand at about 2, 12.6, 25.3 (the bar), 40, 58, 79 m out
+        _gph = _np.log(1.0 + 0.17 * _ds / 9.5) / 0.17 - 0.2 + 0.085 * _n1 + 0.05 * _n2
+        _ph = 6.2832 * _gph
+        _lean = 0.55 * _np.exp(-((_ds - 24.0) / 9.0) ** 2) + 0.35 * _np.exp(-(_ds / 5.0) ** 2)       # the face toward the shore steepens where it is about to break
+        _th = _ph - _lean * (1.0 - _np.cos(_ph))
+        _pk = 1.3 + 3.2 * _np.exp(-_ds / 22.0)
+        _c = (0.5 + 0.5 * _np.cos(_th)) ** _pk
+        _amp = (0.20 + 0.42 * _np.exp(-((_ds - 26.5) / 6.0) ** 2) + 0.10 * _np.exp(-((_ds - 2.0) / 2.5) ** 2)) * (1.0 - _ss(62.0, 93.0, _ds)) * (0.72 + 0.4 * _n3 + 0.12 * _n2).clip(0.3, 1.4)
+        _amp *= float(os.environ.get('SEA_SWELL', '1.0'))
+        _z = 0.012 + _amp * _c + 0.035 * _n4 * _ss(0.5, 4.0, _ds) * (1.0 - _ss(62.0, 93.0, _ds)) + 0.035
+        _z = _np.where(_land, 0.012, _z)
+        # ---- foam (0 none .. 1 solid white): on the breaking crest over the bar and behind it, on the bore in the lagoon, where the
+        # sea meets the land, drifting in streaks; torn along the shore so no line of it is unbroken
+        _torn = _ss(-0.25, 0.35, _n2 + 0.6 * _n1)
+        _crest = _ss(0.55, 0.92, _c)
+        _F = 1.15 * _crest * _np.exp(-((_ds - 25.5) / 4.5) ** 2) * (0.35 + 0.65 * _torn)                              # the bar's breaker
+        _F += 0.75 * _np.exp(-((_ds - 20.0) / 4.0) ** 2) * (0.25 + 0.75 * _torn) * (0.55 + 0.45 * _ss(0.2, 0.8, _c))  # white water running in behind it
+        _F += 0.38 * _np.exp(-((_ds - 13.0) / 5.5) ** 2) * (0.3 + 0.7 * _ss(-0.3, 0.4, _n1))                          # lace dying in the lagoon
+        _F += 0.55 * _crest * _np.exp(-((_ds - 12.5) / 3.0) ** 2) * _torn                                             # the reformed wave's small bore
+        _F += 0.85 * _np.exp(-((_ds - 1.2) / 1.6) ** 2) + 0.5 * _crest * _np.exp(-((_ds - 2.5) / 2.5) ** 2)           # the shore break and its wash
+        _F += 0.20 * _ss(0.6, 0.95, 0.5 + 0.5 * _np.sin(0.55 * _ds + 3.0 * _n1 + 2.0 * _n3)) * _np.exp(-((_ds - 38.0) / 12.0) ** 2)   # streaks drifting out past the bar
+        # rocks standing in the water wear a collar of foam
+        _nr = 0
         for _it in S['items']:
-            if any(k in _it['m'] for k in ('coast', 'rock', 'boulder')) and _it['z'] > -0.6:
-                _ci = int((_it['x'] - _x0) / _cell); _cj = int((_it['y'] - _y0) / _cell)
-                if 0 <= _ci < _G and 0 <= _cj < _G: _land[_cj, _ci] = True
-        _land0 = _land.copy(); _dist = _np.where(_land, 0.0, 1e9).astype(_np.float32)
-        for _it in range(1, 40):
-            _grow = _land.copy()
-            _grow[1:, :] |= _land[:-1, :]; _grow[:-1, :] |= _land[1:, :]; _grow[:, 1:] |= _land[:, :-1]; _grow[:, :-1] |= _land[:, 1:]
-            _new = _grow & ~_land; _dist[_new] = _it; _land = _grow
-        _dep = _np.clip((_dist - 0.5) * _cell * float(os.environ.get('SEA_SHELF', '0.085')), 0.0, 30.0).astype(_np.float32)
-        _ii, _jj = _np.meshgrid(_np.arange(_G), _np.arange(_G))
-        _vv = _np.stack([_x0 + (_ii + 0.5) * _cell, _y0 + (_jj + 0.5) * _cell, _np.full(_ii.shape, 0.012)], -1).reshape(-1, 3).astype(_np.float32)
-        _id = (_jj * _G + _ii)[:-1, :-1].ravel(); _quads = _np.stack([_id, _id + 1, _id + _G + 1, _id + _G], -1)
-        _keep = (_dep > 0.0).ravel()[_quads].any(1); _quads = _quads[_keep]
-        _fm = bpy.data.meshes.new('sea_fine'); _fm.vertices.add(len(_vv)); _fm.vertices.foreach_set('co', _vv.ravel())
-        _fm.loops.add(_quads.size); _fm.loops.foreach_set('vertex_index', _quads.ravel().astype(_np.int32))
-        _fm.polygons.add(len(_quads)); _fm.polygons.foreach_set('loop_start', _np.arange(0, _quads.size, 4, dtype=_np.int32)); _fm.polygons.foreach_set('loop_total', _np.full(len(_quads), 4, _np.int32))
-        _fm.update(); _fm.validate()
-        _fa = _fm.attributes.new('sea_shallow', 'FLOAT', 'POINT'); _fa.data.foreach_set('value', (1.0 - _np.clip(_dep / 30.0, 0, 1)).ravel().astype(_np.float32))
+            if not any(k_ in _it['m'] for k_ in ('coast', 'rock', 'boulder')): continue
+            _ci = int(round(_it['x'] - _gx0)); _cj = int(round(_it['y'] - _gy0))
+            if not (6 <= _ci < _GX - 6 and 6 <= _cj < _GY - 6): continue
+            if _land[_cj, _ci] and _din[_cj, _ci] > 1.5: continue                     # well up the land
+            if _ds[_cj, _ci] > 45 or _it['z'] < -3.0: continue
+            _rr = min(5.0, 1.4 + 1.6 * float(_it.get('s', 1.0)))
+            _sl = (slice(_cj - 6, _cj + 7), slice(_ci - 6, _ci + 7))
+            _r2 = (_X[_sl] - _it['x']) ** 2 + (_Y[_sl] - _it['y']) ** 2
+            _F[_sl] += 0.7 * _np.exp(-_r2 / (_rr * _rr)) * (0.5 + 0.5 * _torn[_sl]); _nr += 1
+        _F = _np.where(_land, 0.0, _np.clip(_F, 0.0, 1.0)) * float(os.environ.get('SEA_FOAM', '1.0'))
+        # ---- the fine sheet: every square with a corner within 95 m of the land (and not more than 3 m inside it)
+        _keep = (_d <= 95.0) & (_din <= 3.0)
+        _keep[0, :] = _keep[-1, :] = False; _keep[:, 0] = _keep[:, -1] = False
+        _qk = _keep[:-1, :-1] | _keep[1:, :-1] | _keep[:-1, 1:] | _keep[1:, 1:]
+        _jj, _ii = _np.nonzero(_qk); _id = _jj * _GX + _ii
+        _quads = _np.stack([_id, _id + 1, _id + _GX + 1, _id + _GX], -1)
+        _used, _inv = _np.unique(_quads.ravel(), return_inverse=True); _quads = _inv.reshape(-1, 4)
+        _vx = _X.ravel()[_used]; _vy = _Y.ravel()[_used]; _vz = _z.ravel()[_used]
+        # (the far edge of the sheet settles onto the coarse sea: no step where one hands over to the other)
+        _fm = bpy.data.meshes.new('sea_fine'); _fm.from_pydata(_np.stack([_vx, _vy, _vz], -1).tolist(), [], _quads.tolist()); _fm.update()
+        _a1 = _fm.attributes.new('sea_shallow', 'FLOAT', 'POINT'); _a1.data.foreach_set('value', (1.0 - _dep.ravel()[_used] / 30.0).astype(_np.float32))
+        _a2 = _fm.attributes.new('sea_foam', 'FLOAT', 'POINT'); _a2.data.foreach_set('value', _F.ravel()[_used].astype(_np.float32))
         _fo = bpy.data.objects.new('sea_fine', _fm); scn.collection.objects.link(_fo); _fm.materials.append(sea.data.materials[0])
         for _p in _fm.polygons: _p.use_smooth = True
-        print('SEA shallows: land cells', int(_land0.sum()), 'of', _G * _G, '; sea squares', len(_quads), '; corners under 4.5 m of water', int(((_dep > 0) & (_dep < 4.5)).sum()), flush=True)
-        if os.environ.get('SEA_DEBUG') == '1':
-            _dbg = bpy.data.images.new('sea_depth_dbg', _G, _G); _p8 = _np.zeros((_G, _G, 4), _np.float32); _p8[..., 0] = _np.clip(_dep / 6.0, 0, 1); _p8[..., 1] = _land0.astype(_np.float32); _p8[..., 2] = ((_dep > 0) & (_dep < 4.5)).astype(_np.float32); _p8[..., 3] = 1
+        print('SEA sheet:', len(_fm.vertices), 'corners', len(_fm.polygons), 'squares; land corners', int(_land.sum()), 'of', _land.size,
+              '; water under 2 m:', int(((_dep < 2.0) & ~_land & _keep).sum()), '; foam over 0.3:', int((_F > 0.3).sum()), '; rocks with a collar:', _nr,
+              '; swell to', round(float(_z.max()), 2), 'm ; terrain step', round(_stp, 2), flush=True)
+
+        # ---- the material: what the eye gets back from the water is the bottom's colour, less what the water took on the way down
+        # and up (red first, then green: so sand turns aqua, turquoise, green-blue with depth), plus the water's own blue; foam on top
+        _mt = sea.data.materials[0]; _nt = _mt.node_tree; _N = _nt.nodes; _L = _nt.links; _pb = _N['Principled BSDF']
+        def _M(op, a_=None, b_=None, c_=None):
+            n_ = _N.new('ShaderNodeMath'); n_.operation = op
+            for k_, v_ in enumerate((a_, b_, c_)):
+                if v_ is None: continue
+                if isinstance(v_, (int, float)): n_.inputs[k_].default_value = v_
+                else: _L.new(v_, n_.inputs[k_])
+            return n_.outputs[0]
+        def _MR(v_, a_, b_, c_=0.0, d_=1.0, smooth=False):
+            n_ = _N.new('ShaderNodeMapRange')
+            if smooth: n_.interpolation_type = 'SMOOTHSTEP'
+            for k_, w_ in enumerate((v_, a_, b_, c_, d_)):
+                if isinstance(w_, (int, float)): n_.inputs[k_].default_value = w_
+                else: _L.new(w_, n_.inputs[k_])
+            return n_.outputs[0]
+        def _VM(op, a_, b_=None):
+            n_ = _N.new('ShaderNodeVectorMath'); n_.operation = op
+            for k_, v_ in enumerate((a_, b_)):
+                if v_ is None: continue
+                if isinstance(v_, tuple): n_.inputs[k_].default_value = v_
+                else: _L.new(v_, n_.inputs[k_])
+            return n_
+        def _noise(scale, detail, vec):
+            n_ = _N.new('ShaderNodeTexNoise'); n_.inputs['Scale'].default_value = scale; n_.inputs['Detail'].default_value = detail; _L.new(vec, n_.inputs['Vector']); return n_
+        _geo = _N.new('ShaderNodeNewGeometry'); _pos = _geo.outputs['Position']
+        _as = _N.new('ShaderNodeAttribute'); _as.attribute_name = 'sea_shallow'
+        _af = _N.new('ShaderNodeAttribute'); _af.attribute_name = 'sea_foam'
+        _depn = _M('MULTIPLY', _M('SUBTRACT', 1.0, _as.outputs['Fac']), 30.0)               # metres of water (30 where a corner carries nothing)
+        # the bottom: pale sand, rippled; dark patches of weed and rock, some tens of metres across and smaller ones in them
+        _pn = _noise(0.045, 3.0, _pos); _pn2 = _noise(0.33, 4.0, _pos)
+        _pat = _M('MAXIMUM', _MR(_pn.outputs['Fac'], 0.54, 0.64, 0.0, 1.0, True), _M('MULTIPLY', _MR(_pn2.outputs['Fac'], 0.60, 0.70, 0.0, 1.0, True), 0.75))
+        _rp = _noise(1.4, 4.0, _pos)
+        _sand = _N.new('ShaderNodeRGB'); _sand.outputs[0].default_value = (0.60, 0.52, 0.39, 1)
+        _weed = _N.new('ShaderNodeRGB'); _weed.outputs[0].default_value = (0.05, 0.065, 0.04, 1)
+        _bot = mix(_nt, _pat, _sand.outputs[0], _weed.outputs[0])
+        _bots = _VM('SCALE', _bot); _L.new(_MR(_rp.outputs['Fac'], 0.3, 0.7, 0.8, 1.14), _bots.inputs['Scale'])
+        _path = 2.3                                                                           # down and back up, a little aslant
+        _T = _N.new('ShaderNodeCombineXYZ')
+        for k_, a_ in enumerate((0.42, 0.075, 0.034)): _L.new(_M('EXPONENT', _M('MULTIPLY', _depn, -a_ * _path)), _T.inputs[k_])
+        _deepc = (0.010, 0.085, 0.118)
+        _c1 = _VM('MULTIPLY', _bots.outputs[0], _T.outputs[0])
+        _c2 = _VM('MULTIPLY', _VM('SUBTRACT', (1.0, 1.0, 1.0), _T.outputs[0]).outputs[0], _deepc)
+        _wc = _VM('ADD', _c1.outputs[0], _c2.outputs[0]).outputs[0]
+        # foam: a net of white (the cells' walls) that thickens to a sheet as the amount grows; its pattern drifts, so no two metres match
+        _A = _af.outputs['Fac']
+        _wn = _noise(0.9, 2.0, _pos); _wo = _VM('SCALE', _VM('SUBTRACT', _wn.outputs['Color'], (0.5, 0.5, 0.5)).outputs[0]); _wo.inputs['Scale'].default_value = 0.9
+        _wv = _VM('ADD', _pos, _wo.outputs[0])
+        _vo = _N.new('ShaderNodeTexVoronoi'); _vo.feature = 'DISTANCE_TO_EDGE'; _vo.inputs['Scale'].default_value = 1.7; _L.new(_wv.outputs[0], _vo.inputs['Vector'])
+        _vo2 = _N.new('ShaderNodeTexVoronoi'); _vo2.feature = 'DISTANCE_TO_EDGE'; _vo2.inputs['Scale'].default_value = 5.5; _L.new(_wv.outputs[0], _vo2.inputs['Vector'])
+        _e = _M('MINIMUM', _vo.outputs['Distance'], _M('ADD', _vo2.outputs['Distance'], 0.06))
+        _hi = _M('MULTIPLY', _A, 0.52)
+        _lace = _M('SUBTRACT', 1.0, _MR(_e, _M('SUBTRACT', _hi, 0.035), _hi, 0.0, 1.0, True))
+        _mask = _M('MAXIMUM', _M('MULTIPLY', _lace, _MR(_A, 0.03, 0.14, 0.0, 1.0, True)), _MR(_A, 0.82, 1.0, 0.0, 1.0, True))
+        _fwn = _noise(7.0, 3.0, _pos)
+        _fw = _N.new('ShaderNodeRGB'); _fw.outputs[0].default_value = (0.80, 0.83, 0.83, 1)
+        _fws = _VM('SCALE', _fw.outputs[0]); _L.new(_MR(_fwn.outputs['Fac'], 0.3, 0.7, 0.86, 1.06), _fws.inputs['Scale'])
+        _cm = mix(_nt, _mask, _wc, _fws.outputs[0])
+        _L.new(_cm, _pb.inputs['Base Color'])
+        _L.new(_MR(_mask, 0.0, 1.0, 0.055, 0.62), _pb.inputs['Roughness'])
+        if os.environ.get('SEA_DEBUG') == '1':            # the sea in its plain colours (no light, no sky in it), and the map as a picture
+            _em = _N.new('ShaderNodeEmission'); _L.new(_cm, _em.inputs['Color']); _out = next(n_ for n_ in _N if n_.bl_idname == 'ShaderNodeOutputMaterial'); _L.new(_em.outputs[0], _out.inputs['Surface'])
+            _dbg = bpy.data.images.new('sea_depth_dbg', _GX, _GY); _p8 = _np.zeros((_GY, _GX, 4), _np.float32)
+            _p8[..., 0] = _np.clip(_dep / 8.0, 0, 1); _p8[..., 1] = _np.where(_land, 0.6, _np.clip(_z * 1.5, 0, 1)); _p8[..., 2] = _F; _p8[..., 3] = 1
             _dbg.pixels.foreach_set(_p8.ravel()); _dbg.filepath_raw = os.path.join(OUT, 'sea_depth.png'); _dbg.file_format = 'PNG'; _dbg.save()
+        print('SEA material: bottom through the water, foam net', flush=True)
     except Exception:
         import traceback; traceback.print_exc()
     mark('shallows')

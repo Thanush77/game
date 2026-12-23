@@ -13,87 +13,18 @@ def water():
         # a wind chop over a long low swell
         b.inputs['Base Color'].default_value = (0.01, 0.085, 0.11, 1); b.inputs['Roughness'].default_value = 0.06
         n1.inputs['Scale'].default_value = 0.2; n2.inputs['Scale'].default_value = 2.2; bump.inputs['Strength'].default_value = 1.0; bump.inputs['Distance'].default_value = 0.45
-        # Tropical shallows (23 December): the sea was one flat sheet from the beach to the horizon. Over a sandy bottom the water is
-        # clear turquoise where it is knee-deep and the sand shows through it, green-blue to a few metres, the deep's own dark blue
-        # beyond; a thin broken line of foam lies where it meets the sand. The depth comes from the land's own shape under the water.
-        if AREA_RUN: return m          # (the game's sea is drawn by the phone's own water; this is for the path-traced frames)
+        # Calm water is never one texture from shore to horizon: the wind touches it in patches. Where it does not, the surface lies
+        # nearly flat and mirrors the sky cleanly (a slick); where it does, the chop breaks the mirror up. Seen from a road at a
+        # glancing angle these patches are the sea's main pattern, long and lying across the view.
         try:
-            import numpy as _np2
-            from mathutils.bvhtree import BVHTree as _BVH
-            _dg = bpy.context.evaluated_depsgraph_get(); _tr = _BVH.FromObject(terrain, _dg)
-            _G = 448; _half = 900.0; _x0 = S['cam']['pos'][0] - _half; _y0 = S['cam']['pos'][1] - _half; _dep = _np2.full((_G, _G), 30.0, _np2.float32)
-            _mwi = terrain.matrix_world.inverted()
-            # (the land's shape stops at the waterline, so the depth is taken from the way to the nearest shore: a sandy bottom
-            #  falling a hand's width every metre out, as off a gently shelving tropical beach)
-            _land = _np2.zeros((_G, _G), bool)
-            for _j in range(_G):
-                for _i in range(_G):
-                    _h = _tr.ray_cast(_mwi @ Vector((_x0 + (_i + 0.5) * 2 * _half / _G, _y0 + (_j + 0.5) * 2 * _half / _G, 200.0)), Vector((0, 0, -1)), 600.0)
-                    if _h[0] is not None and (terrain.matrix_world @ _h[0]).z > 0.02: _land[_j, _i] = True
-            _land0 = _land.copy()
-            _cell = 2 * _half / _G; _dist = _np2.where(_land, 0.0, 1e9).astype(_np2.float32)
-            for _it in range(1, 40):                                        # how many cells out from the land (to 40 cells)
-                _grow = _land.copy()
-                _grow[1:, :] |= _land[:-1, :]; _grow[:-1, :] |= _land[1:, :]; _grow[:, 1:] |= _land[:, :-1]; _grow[:, :-1] |= _land[:, 1:]
-                _new = _grow & ~_land; _dist[_new] = _it; _land = _grow
-            _dep = _np2.clip((_dist - 0.5) * _cell * float(os.environ.get('SEA_SHELF', '0.085')), 0.0, 30.0).astype(_np2.float32)
-            _di = bpy.data.images.new('sea_depth', _G, _G, float_buffer=True, is_data=True)
-            _px = _np2.zeros((_G, _G, 4), _np2.float32); _px[..., 0] = _px[..., 1] = _px[..., 2] = _dep / 30.0; _px[..., 3] = 1.0; _di.pixels.foreach_set(_px.ravel())
-            # (written to a file and read back: the renderer did not see a picture that existed only in memory, and every part of the
-            #  sea came out as deep water)
-            _dp = os.path.join(OUT, 'sea_depth_map.exr'); _di.filepath_raw = _dp; _di.file_format = 'OPEN_EXR'; _di.save()
-            _di = bpy.data.images.load(_dp); _di.colorspace_settings.name = 'Non-Color'
-            geo = N.new('ShaderNodeNewGeometry'); mp2 = N.new('ShaderNodeMapping'); mp2.vector_type = 'POINT'
-            mp2.inputs['Location'].default_value = (-_x0 / (2 * _half), -_y0 / (2 * _half), 0); mp2.inputs['Scale'].default_value = (1 / (2 * _half), 1 / (2 * _half), 1)
-            L.new(geo.outputs['Position'], mp2.inputs['Vector'])
-            dt = N.new('ShaderNodeTexImage'); dt.image = _di; dt.interpolation = 'Cubic'; dt.extension = 'EXTEND'; L.new(mp2.outputs['Vector'], dt.inputs['Vector'])
-            # (the depth reaches the material on the corners of a fine sheet of sea laid over the coarse one, not through the picture:
-            #  three tries through a picture all gave one flat depth. A corner without the value, on the coarse far sea, is deep.)
-            _sat = N.new('ShaderNodeAttribute'); _sat.attribute_name = 'sea_shallow'
-            _inv = N.new('ShaderNodeMath'); _inv.operation = 'SUBTRACT'; _inv.inputs[0].default_value = 1.0; L.new(_sat.outputs['Fac'], _inv.inputs[1])
-            dm = N.new('ShaderNodeMath'); dm.operation = 'MULTIPLY'; dm.inputs[1].default_value = 30.0; L.new(_inv.outputs[0], dm.inputs[0])            # metres of water
-            globals()['_SEA_SHALLOWS'] = True          # (p57_shallows.py lays the fine sheet once the whole land is there)
-            sh = N.new('ShaderNodeMapRange'); sh.interpolation_type = 'SMOOTHSTEP'; sh.inputs[1].default_value = 0.15; sh.inputs[2].default_value = 4.5; sh.inputs[3].default_value = 1.0; sh.inputs[4].default_value = 0.0; L.new(dm.outputs[0], sh.inputs[0])
-            ramp = N.new('ShaderNodeValToRGB'); ramp.color_ramp.elements[0].position = 0.0; ramp.color_ramp.elements[0].color = (0.01, 0.085, 0.11, 1)
-            ramp.color_ramp.elements[1].position = 1.0; ramp.color_ramp.elements[1].color = (0.20, 0.52, 0.46, 1)
-            e_ = ramp.color_ramp.elements.new(0.45); e_.color = (0.03, 0.24, 0.27, 1)
-            L.new(sh.outputs[0], ramp.inputs['Fac'])
-            tw = N.new('ShaderNodeMath'); tw.operation = 'MULTIPLY'; tw.inputs[1].default_value = 0.9; L.new(sh.outputs[0], tw.inputs[0])
-            # (no light is let through the surface: there is no sea bed under it to show, and the shallows came out as dark as the deep.
-            #  The colour itself is the bright sand seen through the water: turquoise where it is shallow.)
-            # foam: a broken white line in the last hand's depth of water, torn by two noises
-            fn_ = N.new('ShaderNodeTexNoise'); fn_.inputs['Scale'].default_value = 0.8; fn_.inputs['Detail'].default_value = 7; L.new(geo.outputs['Position'], fn_.inputs['Vector'])
-            fd = N.new('ShaderNodeMath'); fd.operation = 'MULTIPLY_ADD'; fd.inputs[1].default_value = 0.55; L.new(fn_.outputs['Fac'], fd.inputs[0]); L.new(dm.outputs[0], fd.inputs[2])           # depth + noise * 0.55
-            fm = N.new('ShaderNodeMapRange'); fm.inputs[1].default_value = 0.52; fm.inputs[2].default_value = 0.3; L.new(fd.outputs[0], fm.inputs[0])
-            fw_ = N.new('ShaderNodeRGB'); fw_.outputs[0].default_value = (0.9, 0.92, 0.92, 1)
-            # small waves running in over the shelf: two broken lines of white water lying along the shore, a few metres and a
-            # dozen metres out, where the bottom trips them
-            bn_ = N.new('ShaderNodeTexNoise'); bn_.inputs['Scale'].default_value = 0.11; bn_.inputs['Detail'].default_value = 4; L.new(geo.outputs['Position'], bn_.inputs['Vector'])
-            bw_ = N.new('ShaderNodeMath'); bw_.operation = 'MULTIPLY_ADD'; bw_.inputs[1].default_value = 0.9; L.new(bn_.outputs['Fac'], bw_.inputs[0]); L.new(dm.outputs[0], bw_.inputs[2])       # depth + noise * 0.9
-            def _line(depth_, half_):
-                d1 = N.new('ShaderNodeMath'); d1.operation = 'SUBTRACT'; d1.inputs[1].default_value = depth_; L.new(bw_.outputs[0], d1.inputs[0])
-                d2 = N.new('ShaderNodeMath'); d2.operation = 'ABSOLUTE'; L.new(d1.outputs[0], d2.inputs[0])
-                d3 = N.new('ShaderNodeMapRange'); d3.inputs[1].default_value = half_; d3.inputs[2].default_value = half_ * 0.35; L.new(d2.outputs[0], d3.inputs[0]); return d3.outputs[0]
-            tn_ = N.new('ShaderNodeTexNoise'); tn_.inputs['Scale'].default_value = 1.7; tn_.inputs['Detail'].default_value = 6; L.new(geo.outputs['Position'], tn_.inputs['Vector'])
-            tm2 = N.new('ShaderNodeMapRange'); tm2.inputs[1].default_value = 0.42; tm2.inputs[2].default_value = 0.6; L.new(tn_.outputs['Fac'], tm2.inputs[0])            # torn: white water never lies in an unbroken band
-            br_ = N.new('ShaderNodeMath'); br_.operation = 'MAXIMUM'; L.new(_line(0.75, 0.11), br_.inputs[0]); L.new(_line(1.55, 0.08), br_.inputs[1])
-            bt_ = N.new('ShaderNodeMath'); bt_.operation = 'MULTIPLY'; L.new(br_.outputs[0], bt_.inputs[0]); L.new(tm2.outputs[0], bt_.inputs[1])
-            fall = N.new('ShaderNodeMath'); fall.operation = 'MAXIMUM'; L.new(fm.outputs[0], fall.inputs[0]); L.new(bt_.outputs[0], fall.inputs[1])
-            cm = mix(nt, fall.outputs[0], ramp.outputs['Color'], fw_.outputs[0]); L.new(cm, b.inputs['Base Color'])
-            rr_ = N.new('ShaderNodeMapRange'); rr_.inputs[3].default_value = 0.06; rr_.inputs[4].default_value = 0.6; L.new(fall.outputs[0], rr_.inputs[0]); L.new(rr_.outputs[0], b.inputs['Roughness'])
-            nf_ = N.new('ShaderNodeMath'); nf_.operation = 'SUBTRACT'; nf_.inputs[0].default_value = 1.0; L.new(fall.outputs[0], nf_.inputs[1])
-            tw2 = N.new('ShaderNodeMath'); tw2.operation = 'MULTIPLY'; L.new(tw.outputs[0], tw2.inputs[0]); L.new(nf_.outputs[0], tw2.inputs[1])
-            print('SEA depth map', float(_dep.min()), float(_dep.max()), float((_dep < 4.5).mean()), flush=True)
-            if os.environ.get('SEA_DEBUG') == '1':            # the depth map itself as a picture, and the sea drawn in its plain colours (no light): to see where the shallows lie
-                try:
-                    _dbg = bpy.data.images.new('sea_depth_dbg', _G, _G); _p8 = _np2.zeros((_G, _G, 4), _np2.float32); _p8[..., 0] = _np2.clip(_dep / 6.0, 0, 1); _p8[..., 1] = _land0.astype(_np2.float32); _p8[..., 2] = (_dep < 4.5).astype(_np2.float32); _p8[..., 3] = 1
-                    _dbg.pixels.foreach_set(_p8.ravel()); _dbg.filepath_raw = os.path.join(OUT, 'sea_depth.png'); _dbg.file_format = 'PNG'; _dbg.save()
-                    _em = N.new('ShaderNodeEmission'); L.new(cm, _em.inputs['Color']); _out = next(n_ for n_ in N if n_.bl_idname == 'ShaderNodeOutputMaterial'); L.new(_em.outputs[0], _out.inputs['Surface'])
-                    print('SEA debug: x0 y0 half', _x0, _y0, _half, 'cam', S['cam']['pos'], 'land cells', int(_land0.sum()), flush=True)
-                except Exception:
-                    import traceback; traceback.print_exc()
+            sl = N.new('ShaderNodeTexNoise'); sl.inputs['Scale'].default_value = 0.011; sl.inputs['Detail'].default_value = 3; sl.inputs['Roughness'].default_value = 0.55
+            slm = N.new('ShaderNodeMapping'); slm.inputs['Scale'].default_value = (1.0, 3.2, 1.0); slm.inputs['Rotation'].default_value = (0, 0, 0.6); L.new(tc.outputs['Object'], slm.inputs['Vector']); L.new(slm.outputs['Vector'], sl.inputs['Vector'])
+            slr = N.new('ShaderNodeMapRange'); slr.interpolation_type = 'SMOOTHSTEP'; slr.inputs[1].default_value = 0.42; slr.inputs[2].default_value = 0.62; slr.inputs[3].default_value = 0.16; slr.inputs[4].default_value = 1.0
+            L.new(sl.outputs['Fac'], slr.inputs[0]); L.new(slr.outputs[0], bump.inputs['Strength'])
         except Exception:
             import traceback; traceback.print_exc()
+        # (the shallows, the surf and the wet sand are laid by p57_shallows.py once the whole land stands: it reads this material)
+        globals()['_SEA_SHALLOWS'] = True
     return m
 
 
