@@ -1,7 +1,6 @@
-6050 5850 6050 5500 48
-TURNS=25 25 50 62
-VIEWS=3
-PV_BEACH=1 0 1 0
+5900 5850 6050 5500 64
+TURNS=62 25 50 62
+VIEWS=2
 LOOK_W=1434
 LOOK_H=660
-# sea 5: white water with a front and a tail, torn into stretches; crest lines that wander; an outer line feathering; swell bands out past the surf; more weed patches; wet sand opaque for the first strides (frames 1 and 3 with the matt beach, BEACH=1)
+# sea 6: the white kept to torn crests with a short tail, clear green water between the lines, thin old lace, white water that stands up
