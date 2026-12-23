@@ -53,3 +53,9 @@ more than 6.6 degrees from the view's direction (4.3 up or down), outside the st
    `-start-m <metres from the start of the route>`.
 3. For numbers: remove the lane's `FASTBUILD` file (an optimised build), start from a cool phone.
 4. Read `playback` in `drive-status.json` (`Docs/SALTLINE-BOX.md`, section 6).
+
+### The stretch of 23 December (run 51282660590)
+
+The 21 files (31 MB) lie on the Mac in `Reports/local/saltline-playback-51282660590/playback/`. Before the lane runs a level with
+sha7 `X`, copy that folder into `Reports/local/saltline-small/saltlineX.stream/` (make the folder if the level has not been
+fetched yet; the lane fetches the rest into it). Views stand at 5955 to 5982 m of the world's road.
