@@ -32,8 +32,8 @@ if DAY and not AREA_RUN and S.get('life'):
         tp = lambda k: os.path.join(ASSETS, 'tex', '%s_%s.jpg' % (tex, k))
         try:
             if tex and os.path.exists(tp('diff')):
-                tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (scale, scale, scale)
-                nt.links.new(tc.outputs['UV'], mp.inputs['Vector'])
+                # (the scale goes into the corners' own UVs, not a mapping node: a plain picture on plain UVs is what an export can carry)
+                tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); nt.links.new(tc.outputs['UV'], mp.inputs['Vector']); m['uvs'] = scale
                 t = nt.nodes.new('ShaderNodeTexImage'); t.image = img(tp('diff'), True); nt.links.new(mp.outputs['Vector'], t.inputs['Vector']); col = t.outputs['Color']
                 if tint:
                     mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1.0
@@ -66,19 +66,21 @@ if DAY and not AREA_RUN and S.get('life'):
         return _LB[mat.name][0], _LB[mat.name][1]
     def _box(mat, M, sx, sy, sz):
         bm, uv = _bmof(mat); hx, hy, hz = sx / 2, sy / 2, sz / 2
+        k_ = mat.get('uvs', 1.0)
         vs = [bm.verts.new(M @ Vector((x * hx, y * hy, z * hz))) for z in (-1, 1) for y in (-1, 1) for x in (-1, 1)]
         u0 = _rnd.random() * 3; v0 = _rnd.random() * 3                       # every board its own piece of the picture
         for idx, (a_, b_) in (((4, 5, 7, 6), (sx, sy)), ((0, 2, 3, 1), (sy, sx)), ((0, 1, 5, 4), (sx, sz)), ((3, 2, 6, 7), (sx, sz)), ((2, 0, 4, 6), (sy, sz)), ((1, 3, 7, 5), (sy, sz))):
             f = bm.faces.new([vs[k] for k in idx])
-            for lp, (u, v) in zip(f.loops, ((0, 0), (a_, 0), (a_, b_), (0, b_))): lp[uv].uv = (u0 + u, v0 + v)
+            for lp, (u, v) in zip(f.loops, ((0, 0), (a_, 0), (a_, b_), (0, b_))): lp[uv].uv = ((u0 + u) * k_, (v0 + v) * k_)
     def _cyl(mat, M, r, z0, z1, n=10):
         bm, uv = _bmof(mat); bot = []; top = []
+        k_ = mat.get('uvs', 1.0)
         for k in range(n):
             a_ = 2 * math.pi * k / n; bot.append(bm.verts.new(M @ Vector((r * math.cos(a_), r * math.sin(a_), z0)))); top.append(bm.verts.new(M @ Vector((r * math.cos(a_), r * math.sin(a_), z1))))
         u0 = _rnd.random() * 3
         for k in range(n):
             j = (k + 1) % n; f = bm.faces.new((bot[k], bot[j], top[j], top[k])); c = 2 * math.pi * r / n
-            for lp, (u, v) in zip(f.loops, ((k * c, z0), ((k + 1) * c, z0), ((k + 1) * c, z1), (k * c, z1))): lp[uv].uv = (u0 + u, v)
+            for lp, (u, v) in zip(f.loops, ((k * c, z0), ((k + 1) * c, z0), ((k + 1) * c, z1), (k * c, z1))): lp[uv].uv = ((u0 + u) * k_, v * k_)
         f = bm.faces.new(top)
         for lp in f.loops: lp[uv].uv = (lp.vert.co.x % 1.0, lp.vert.co.y % 1.0)
     _T = lambda x, y, z: _LM.Translation((x, y, z))
@@ -178,7 +180,7 @@ if DAY and not AREA_RUN and S.get('life'):
                     a0, a1, o0, o1 = ia, ia + 1, 5.0 + io, 6.0 + io
                     bm, uv = _bmof(_GRAV); q = [s.P(o0, a0, 0.035), s.P(o0, a1, 0.035), s.P(o1, a1, 0.035), s.P(o1, a0, 0.035)]
                     f = bm.faces.new([bm.verts.new(p) for p in (q[0], q[1], q[2], q[3])])
-                    for lp, (u, v) in zip(f.loops, ((a0, o0), (a1, o0), (a1, o1), (a0, o1))): lp[uv].uv = (u, v)
+                    for lp, (u, v) in zip(f.loops, ((a0, o0), (a1, o0), (a1, o1), (a0, o1))): lp[uv].uv = (u * 0.6, v * 0.6)
             _hut(s.M(12.4, 0.0, math.pi * 0.0, dz=0.0), 4.4, 3.0, 2.45, 2.1, _PLANK, 'open', _BLUE)
             _clutter(s, 12.4, 0.0, [('Barrel_01', -0.6, 3.1, 0.3, {}), ('Barrel_01', 0.3, 3.5, 1.9, {}), ('plastic_crate_01', -1.9, -2.9, 0.2, {}), ('plastic_crate_01', -1.85, -2.95, 0.5, {}),
                                     ('wooden_crate_02', -1.2, -3.3, 0.9, {}), ('propane_tank', -1.75, 1.6, 0.0, {}), ('wooden_bucket_01', -2.1, 0.9, 1.0, {}), ('metal_jerrycan', 0.9, -2.7, 2.2, {}),
