@@ -1,0 +1,102 @@
+view 1 at 5750 m, 48 samples, look LOOK
+LITTER leaves 23677 stones 2008 twigs 210
+CAR materials given their own colours: ['Material_2', 'Mirror', 'Hardware', 'plate', 'Brake', 'Rim2', 'Rim1']
+CAR wheels straight, calipers set: [('WheelFrontL', 115, 0.96), ('WheelFrontR', 25, 0.96), ('WheelRearL', 125, 0.96), ('WheelRearR', 125, 0.96)]
+CAR name set on the tail: 239 faces
+CAR details: {'gap': 1302, 'trim': 4557, 'edge': 900, 'reflector': 36, 'led': 144, 'rain': 33, 'amber': 30} faces
+CAR wing on the tail: deck at 0.9365484118461609 wing at 1.22
+CAR tow strap at [-0.55, 1.9, 0.4]
+CAR driver seated
+CAR paint: stripes and road dust on ['Paint 1 Carmine', 'Paint 2 Carmine']
+LIFE texture missing None
+LIFE prop Barrel_01 size 0.56 x 0.56 x 0.88 m, 2682 faces
+LIFE prop plastic_crate_01 size 0.30 x 0.41 x 0.26 m, 18320 faces
+LIFE prop wooden_crate_02 size 0.53 x 1.17 x 0.46 m, 5176 faces
+LIFE prop propane_tank size 0.34 x 0.34 x 0.55 m, 5238 faces
+LIFE prop wooden_bucket_01 size 0.37 x 0.34 x 0.55 m, 5116 faces
+LIFE prop metal_jerrycan size 0.35 x 0.17 x 0.46 m, 20022 faces
+LIFE prop trashbag size 0.53 x 0.46 x 0.57 m, 4482 faces
+LIFE prop old_tyre size 0.60 x 0.16 x 0.60 m, 2880 faces
+LIFE prop wooden_picnic_table size 2.24 x 3.02 x 0.75 m, 10210 faces
+LIFE prop painted_wooden_bench size 1.16 x 0.50 x 0.89 m, 630 faces
+LIFE prop metal_trash_can size 1.85 x 0.56 x 0.91 m, 13960 faces
+LIFE prop water_manhole_cover size 0.69 x 0.69 x 0.07 m, 6301 faces
+LIFE stall built at 129 3901
+LIFE prop concrete_road_barrier size 1.55 x 0.64 x 0.83 m, 60928 faces
+LIFE works built
+LIFE prop ocean_buoy size 1.07 x 0.95 x 2.66 m, 12240 faces
+LIFE landing built: bank foot at 22 m (7.7 m down), waterline at 35 m, 46 steps
+LIFE house built
+LIFE prop stone_fire_pit size 1.45 x 1.43 x 0.39 m, 3887 faces
+LIFE beach built: 6 places
+LIFE birds on the wires: 24
+LIFE prop utility_box_01 size 0.52 x 0.43 x 1.12 m, 4404 faces
+LIFE 35 built meshes, 51 scanned things set out
+LIFE road line: middle 1.80 m from the driven line, its metre 0 at 5669.7
+LIFE people, a parked car, a scooter and a bicycle at the stall
+LIFE people at the landing, waterline at 33 m
+LIFE children on the beach pitch at 5770
+LIFE alive: 2 bend, 1 bicycle, 5 crow, 1 dog, 1 doglying, 2 drive, 13 egret, 2 goata, 1 goatb, 2 hatch, 6 hen, 1 pickup, 1 ride, 7 run, 2 scooter, 2 sit, 2 standa, 2 standb, 1 standc, 2 standd, 2 stande, 1 van, 2 walka, 1 walkb, 8 wheelcar, 4 wheelsmall, 8 wheelvan ; 46 moving things, one step takes 0.06 s
+AIR sky seen by the camera at 1.0 times the photograph
+FAR mountains 455760 points, crest 2233 m
+AIR one slab, its light by the way the ray goes
+AIR slab: 1/e every 10000 m; top 70.0 m, out to 12000.0 m; 24 directions, light from [0.26, 0.27, 0.34] to [0.76, 0.85, 1.02]
+FAR islet 0 at 3100 m: 235 x 235 points 4.0 m apart, top 87 m, 13051 faces, 1087 of surf
+FAR islet 1 at 4300 m: 163 x 163 points 4.0 m apart, top 40 m, 7791 faces, 897 of surf
+FAR islet 2 at 3600 m: 238 x 238 points 5.0 m apart, top 124 m, 10731 faces, 739 of surf
+FAR islet 3 at 5200 m: 253 x 253 points 6.0 m apart, top 52 m, 13160 faces, 588 of surf
+FAR islet 4 at 6100 m: 313 x 313 points 6.0 m apart, top 156 m, 21849 faces, 1021 of surf
+FAR built: 199 houses; lighthouse (x, y, ground, metres from the camera) (-2099, 5666, 14.9, 2877) ; masts at bearings [84, 306] heights [614, 347]
+FAR cloud shadows: sheet at 1600.0 m, clear over the camera to 500 m, sun 47.9 deg up
+FAR gulls 21
+SEA shore pieces: 811 scanned pieces stand in or by the water; they add 14341 m2 of land to the terrain's 214124
+SEA sheet: 205058 corners 202388 squares; land corners 228465 of 566440 ; water under 2 m: 67947 ; foam over 0.3: 9427 ; rocks with a collar: 5 ; swell to 1.44 m ; terrain step 1.99
+SEA material: bottom through the water, foam net
+SEA wet sand: 3074 triangles on the sand's own corners, a wash of 7.5 m
+SEA time: sea_time(t) ready, 0.09 s a call
+SEA things: 23 buoys and trap markers
+SEA things: a coaster on the horizon
+PLANT wind: 140 sorts of plant, 54702 places, 24 flexing meshes with 108847 corners; a call takes 0.01 s
+AIR grade: Khronos PBR Neutral None exposure 0.10000000149011612
+DONE hero
+STEP p35_palms 0.0
+STEP p36_plants 0.4
+STEP p37_plantmesh 0.0
+STEP place 0.2
+STEP p38_place 0.0
+STEP litter 22.8
+STEP p39_litter 0.0
+STEP car 2.9
+STEP p40_car 0.0
+STEP life 1798019904.3
+STEP p41_life 0.0
+STEP alive 0.9
+STEP p42_alive 0.0
+STEP p50_sky 1.4
+STEP sky 4.1
+STEP p55_far 0.0
+STEP far_islets 1.2
+STEP far_built 0.2
+STEP far_life 0.1
+STEP p56_farlife 0.0
+STEP shallows 3.5
+STEP p57_shallows 0.0
+STEP seathings 0.2
+STEP p58_seathings 0.0
+STEP wind 0.0
+STEP p59_wind 0.0
+STEP grade 0.0
+STEP p60_grade 0.0
+STEP p90_area 0.2
+STEP preview_render 1196.9
+--- memory (highest, last)
+MEM 15631 MB used of 15983, disk free 60106 MB, 10:18:25
+MEM 15631 MB used of 15983, disk free 60106 MB, 10:18:25
+MEM 2819 MB used of 15983, disk free 60105 MB, 10:18:35
+--- the log's last lines
+Fra:1 Mem:3742.68M (Peak 10638.54M) | Time:19:56.56 | Compositing | Operation 43-42
+Saved: '/home/runner/out/preview.jpg'
+Time: 19:56.80 (Saving: 00:00.24)
+
+STEP preview_render 1196.9
+DONE hero
