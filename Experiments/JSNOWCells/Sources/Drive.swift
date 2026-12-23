@@ -247,9 +247,14 @@ final class DriveCar {
     /// tyre (N), and how much flatter than at rest that tyre stands (m).
     private(set) var travel = [Float](repeating: 0, count: 4), load = [Float](repeating: 3200, count: 4), squash = [Float](repeating: 0, count: 4)
     func settle() { heave = 0; heaveV = 0; pitchB = 0; pitchV = 0; rollB = 0; rollV = 0; for i in 0..<4 { travel[i] = 0; squash[i] = 0 } }
-    /// One step of the body. `road`: the road under each wheel, above (+) or below the chassis plane (m).
+    /// The body for `dt` seconds. `road`: the road under each wheel, above (+) or below the chassis plane (m). (Stepped no
+    /// coarser than a hundredth of a second: a frame that took a quarter of a second must not throw the body about.)
     func suspension(_ dt: Float, road: [Float]) {
-        guard road.count == 4 else { return }
+        guard road.count == 4, dt > 0 else { return }
+        let n = max(1, min(40, Int((dt / 0.01).rounded(.up)))); let h: Float = dt / Float(n)
+        for _ in 0..<n { suspensionStep(h, road: road) }
+    }
+    private func suspensionStep(_ dt: Float, road: [Float]) {
         let hw: Float = track * 0.5, L: Float = a + b
         let down: Float = 0.5 * 1.225 * clA * u * u
         var fz: Float = -down
@@ -574,7 +579,7 @@ final class DriveRenderer {
     }
     // water thrown up by the rear tyres on the wet road: soft puffs that leave the tyre, rise, spread and fade
     struct PU { float4x4 vp; float4x4 model; float4 params; float4 sunIrr; float4 sky; float4 wheels[4]; float4 dust; float4 kind; };   // params: time, speed m/s, wetness, exposure; sunIrr.w: 1 draws what the wheels raise (dust, smoke) in place of the water; wheels: front left, front right, rear left, rear right
-    struct PV { float4 position [[position]]; float2 q; float a; float3 col; };
+    struct PV { float4 position [[position]]; float2 q; float a; float3 col; float soft; };     // soft: 0 water (grainy); above 1 dust or smoke (soft lobes, a different set for each puff)
     vertex PV spray_vert(uint vid [[vertex_id]], uint iid [[instance_id]], constant PU &u [[buffer(1)]]) {
         const float2 corners[6] = { float2(-1, -1), float2(1, -1), float2(1, 1), float2(-1, -1), float2(1, 1), float2(-1, 1) };
         uint side = iid & 1u; float seed = float(iid) * 0.6180339;
@@ -593,8 +598,9 @@ final class DriveRenderer {
             float3 c2 = (u.model * float4(p2, 1.0)).xyz;
             float3 right2 = normalize(float3(u.vp[0][0], u.vp[1][0], u.vp[2][0])), up2 = normalize(float3(u.vp[0][1], u.vp[1][1], u.vp[2][1]));
             float2 k2 = corners[vid];
-            PV o2; o2.position = u.vp * float4(c2 + (right2 * k2.x + up2 * k2.y) * size2, 1.0); o2.q = k2;
+            PV o2; o2.position = u.vp * float4(c2 + (right2 * k2.x + up2 * k2.y) * size2, 1.0); o2.q = k2; o2.soft = 1.0 + fract(seed2 * 1.37);
             o2.a = strength * (1.0 - age2) * smoothstep(0.0, 0.08, age2) * mix(0.34, 0.22, smoke);
+            o2.a *= smoothstep(50.0, 180.0, o2.position.w);          // (thinning to nothing just in front of the camera's glass: a puff a metre across must not flash over the whole picture)
             float3 alb = mix(float3(0.42, 0.35, 0.26), float3(0.78, 0.78, 0.8), smoke);
             o2.col = tone(alb * (u.sky.rgb + u.sunIrr.rgb * 0.2) * u.params.w);
             return o2;
@@ -612,7 +618,7 @@ final class DriveRenderer {
         float3 c = (u.model * float4(p, 1.0)).xyz;
         float3 right = normalize(float3(u.vp[0][0], u.vp[1][0], u.vp[2][0])), up = normalize(float3(u.vp[0][1], u.vp[1][1], u.vp[2][1]));
         float2 k = corners[vid];
-        PV o; o.position = u.vp * float4(c + (right * k.x + up * k.y) * size, 1.0); o.q = k;
+        PV o; o.position = u.vp * float4(c + (right * k.x + up * k.y) * size, 1.0); o.q = k; o.soft = 0.0;
         // the low sun shining through the water from behind it: bright when the eye looks toward the sun (sky.w, set by the game)
         float lit = u.sky.w;
         o.a = bead ? (1.0 - age) * saturate((sp - 4.0) / 10.0) * u.params.z * 0.42
@@ -621,7 +627,9 @@ final class DriveRenderer {
         return o;
     }
     fragment half4 spray_frag(PV in [[stage_in]]) {
-        float r2 = dot(in.q, in.q); float a = in.a * exp(-r2 * 4.0) * step(r2, 1.0) * (0.75 + 0.25 * fract(sin(dot(floor(in.q * 6.0), float2(12.9, 78.2))) * 43758.5));
+        float r2 = dot(in.q, in.q); float grain = 0.75 + 0.25 * fract(sin(dot(floor(in.q * 6.0), float2(12.9, 78.2))) * 43758.5);
+        if (in.soft > 0.5) grain = 0.78 + 0.22 * sin(in.q.x * 4.0 + in.soft * 40.0) * sin(in.q.y * 3.5 - in.soft * 23.0);
+        float a = in.a * exp(-r2 * 4.0) * step(r2, 1.0) * grain;
         return half4(half3(in.col), half(a));
     }
     // Sparks where the car's flank rubs the steel rail: bright grains torn off at the place of contact, thrown back along the flank and
@@ -638,7 +646,7 @@ final class DriveRenderer {
         float3 c = (u.model * float4(p, 1.0)).xyz;
         float3 right = normalize(float3(u.vp[0][0], u.vp[1][0], u.vp[2][0])), up = normalize(float3(u.vp[0][1], u.vp[1][1], u.vp[2][1]));
         float2 k = corners[vid];
-        PV o; o.position = u.vp * float4(c + (right * k.x + up * k.y) * size, 1.0); o.q = k;
+        PV o; o.position = u.vp * float4(c + (right * k.x + up * k.y) * size, 1.0); o.q = k; o.soft = 0.0;
         o.a = u.kind.w * (1.0 - age) * (1.0 - age);
         o.col = float3(1.0, 0.6, 0.2) * (1.0 + 2.5 * (1.0 - age));
         return o;
@@ -1577,6 +1585,7 @@ final class DriveMode {
                 // hard it was hit, and turns the car along itself
                 vw -= nl * vn * 1.2; let k: Float = max(0.55, 1 - abs(vn) * 0.045); vw *= k
                 car.u = cy * vw.x + sy * vw.y; car.v = -sy * vw.x + cy * vw.y; car.r *= 0.4; car.hit = max(car.hit, min(1, abs(vn) / 5))
+                car.rollV -= sideSign * min(1, abs(vn) / 5) * 0.3          // the wheels are stopped, the body goes on toward the rail and rocks back
                 var along: Float = rel; if along > 1.5708 { along -= 3.14159 } else if along < -1.5708 { along += 3.14159 }
                 let straighten: Float = min(1, abs(vn) * 0.12 + 0.15); car.yaw -= along * straighten * 0.5
             }
@@ -1676,6 +1685,7 @@ final class DriveMode {
             let o = traffic.cars[k]; let gap = car.pos - SIMD2<Float>(o.pos.x, o.pos.y); let dist = simd_length(gap)
             if dist < 2.5, dist > 0.01 {
                 car.pos += gap / dist * (2.5 - dist); car.u *= 0.35; car.v *= 0.35; car.r *= 0.3; car.hit = 1; traffic.struck(k)
+                car.pitchV -= 0.25                                      // the nose dips with the blow
             }
         }
         // what the tyres leave on the road, and what the car sounds like

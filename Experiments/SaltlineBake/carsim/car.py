@@ -72,6 +72,9 @@ class Car:
     # ---- the body on its springs (DriveCar.suspension): heave, pitch and roll of the sprung mass on four corners
     ms=1180.0; ixx=420.0; iyy=1650.0; kF=38800.0; kR=43900.0; dF=3300.0; dR=3450.0; arbF=45000.0; kTyre=280000.0; hRoll=0.44; hPitch=0.44
     def suspension(s,dt,road):
+        n=max(1,min(40,int(math.ceil(dt/0.01-1e-9)))); h=dt/n
+        for _ in range(n): s.suspensionStep(h,road)
+    def suspensionStep(s,dt,road):
         if not hasattr(s,'heave'):
             s.heave=0.0; s.heaveV=0.0; s.pitchB=0.0; s.pitchV=0.0; s.rollB=0.0; s.rollV=0.0; s.travel=[0.0]*4; s.squash=[0.0]*4; s.load=[0.0]*4
         hw=s.track*0.5; xs=(s.a,s.a,-s.b,-s.b); ys=(hw,-hw,hw,-hw); ks=(s.kF,s.kF,s.kR,s.kR); ds=(s.dF,s.dF,s.dR,s.dR)
