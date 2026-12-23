@@ -113,3 +113,16 @@ line and how the views reach the phone). `drive-status.json` then carries a `pla
 Read it on a cool phone, with an optimised build (remove the lane's `FASTBUILD` file: that build's frame rates mean
 nothing). Then, if it is over 1.67 ms, in this order: `-playback-one`; `-playback-offscreen` (does the reading rise by the
 old floor? then the floor was the frame path); `-screen-scale 0.8`; the instruments hidden.
+
+## 7. Would splats be better than sheets? (Mobile-GS, arXiv 2603.11531, ICLR 2026, read 23 December)
+
+- What it is: a scene as about half a million soft blobs fitted to pictures of it; no depth sorting on the phone (a weighted
+  sum whose weight falls with distance), a small network for the view-dependent part. The authors report 116 to 127 frames a
+  second at about 1600 x 1063 on a Snapdragon 8 Gen 3, **74 once the phone is warm**, 4.6 MB a scene.
+- Our holes: yes, it would close them. Blobs fill space, so there is no sheet to stretch behind a trunk, and the camera could
+  leave the line further.
+- Our softness: no. Their pictures score 27 dB against the true ones (24.9 on the outdoor bicycle scene): softer than our sheets
+  close to a view, and they name colour shifts and blur in fine texture themselves.
+- The box: no sign of it. 74 warm frames at under half our pixels is a GPU that is never idle, not one at 20%.
+- It has to be trained for 1.5 hours a scene on a desktop graphics card; we have none in the cloud.
+- What to take from it, later: blobs for the few places where sheets fail (leaves and trunks near the rail), sheets for the rest.
