@@ -30,6 +30,21 @@ for m in sorted({it['m'] for it in S['items']}):
             uc.objects.unlink(o)
         c.objects.link(o)
     lib.children.link(c); protos[m] = c
+# The runner has 16 GB and a frame used 14.6 of them (23 December, measured: the scanned rocks of the shore alone cost 1.5 GB while
+# the scene was handed to the path tracer, a tree seen four times 0.7 GB). Rocks, trunks and roots keep their shape with a quarter
+# of their triangles (their picture and normal map carry the grain), so for the frames each heavy one is thinned as it is drawn.
+if not AREA_RUN and os.environ.get('THIN_ROCKS', '1') != '0':
+    try:
+        _nth = 0
+        for m_, c_ in protos.items():
+            if not any(k_ in m_ for k_ in ('rock', 'boulder', 'coast', 'stone', 'trunk', 'stump', 'root')): continue
+            for o_ in c_.all_objects:
+                if o_.type == 'MESH' and len(o_.data.polygons) > 30000:
+                    md_ = o_.modifiers.new('thin', 'DECIMATE'); md_.ratio = max(0.06, 30000.0 / len(o_.data.polygons)); _nth += 1
+                    print('PLANT thinned', o_.name, len(o_.data.polygons), 'faces to', int(len(o_.data.polygons) * md_.ratio), flush=True)
+        print('PLANT thinned', _nth, 'heavy rocks and trunks', flush=True)
+    except Exception:
+        import traceback; traceback.print_exc()
 # Leaves are thin: sunlight comes through them. A scanned plant arrives with colour, roughness and a cut-out only, and path-traced
 # so its sunlit crown is right but everything lit from behind is black. Every cut-out (leaf) material passes part of the light,
 # tinted by its own colour. Only for the frames rendered here: the exported colours are baked from the plain material.

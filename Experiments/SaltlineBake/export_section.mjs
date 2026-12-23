@@ -191,7 +191,7 @@ if (process.env.LOOK_RICH === '1' && process.env.RICH !== '0') {
     if (inland) {
       if (hh(i, side, 160) < 0.11) put(pick(['root_cluster_01', 'root_cluster_02', 'single_root', 'dry_branches_medium_01', 'bark_debris_01', 'bark_debris_01'], hh(i, side, 161)), 6.2 + hh(i, side, 162) * 5, hh(i, side, 163) - 0.5, 0.8 + hh(i, side, 164) * 0.8);
       if (hh(i, side, 170) < 0.028) put(pick(['dead_tree_trunk', 'dead_tree_trunk_02', 'tree_stump_01'], hh(i, side, 171)), 9.8 + hh(i, side, 172) * 6, hh(i, side, 173) - 0.5, 0.9 + hh(i, side, 174) * 0.5);
-      if (hh(i, side, 180) < 0.014) put('jacaranda_tree', 11 + hh(i, side, 181) * 10, hh(i, side, 182) - 0.5, 1.0 + hh(i, side, 183) * 0.4);
+      /* (the jacaranda is left out: four of them cost 0.7 GB of the frame's 16) */ if (false && hh(i, side, 180) < 0.014) put('jacaranda_tree', 11 + hh(i, side, 181) * 10, hh(i, side, 182) - 0.5, 1.0 + hh(i, side, 183) * 0.4);
       // (Poly Haven's whole cliffs are left out for now: with them the path tracer was stopped by the runner, out of memory)
     } else {
       // the shore: rocks of several kinds from the top of the beach down to the water
