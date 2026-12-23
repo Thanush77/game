@@ -160,6 +160,10 @@ def road_material():
     L.new(col, bsdf.inputs['Base Color']); L.new(rough, bsdf.inputs['Roughness']); L.new(nrm, bsdf.inputs['Normal'])
     bsdf.inputs['Coat Weight'].default_value = 0.55; bsdf.inputs['Coat Roughness'].default_value = 0.06
     if DAY: bsdf.inputs['Coat Weight'].default_value = 0.0; L.new(mth('MULTIPLY', mth('MAXIMUM', damp, pud.outputs[0]), 0.7), bsdf.inputs['Coat Weight'])      # a film of water only where it is damp
+    if WEAR:
+        # Dry asphalt is all pits: at a car's low angle the stones hide each other and only a little of the sky's sheen gets out. With the
+        # plain setting that sheen covered the road's own colour: every length looked the same pale grey. Damp places keep it.
+        L.new(lerp(mth('MAXIMUM', damp, pud.outputs[0]), 0.0, 1.0, float(os.environ.get('ROAD_SPEC', '0.12')), 0.5), bsdf.inputs['Specular IOR Level'])
     return mat
 
 

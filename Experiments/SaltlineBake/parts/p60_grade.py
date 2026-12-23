@@ -33,4 +33,13 @@ if DAY:
         except Exception:
             import traceback; traceback.print_exc()
     if not AREA_RUN: hs.inputs['Saturation'].default_value = float(os.environ.get('LOOK_SAT', '1.0'))
+    if not AREA_RUN:
+        # LOOK_VIEW=neutral: the plain product-photograph curve (whites reach white, colours keep their strength); LOOK_OPEN < 1 opens the
+        # shade and holds the sky back about middle grey, as a phone's camera does by itself
+        if os.environ.get('LOOK_VIEW', '') == 'neutral':
+            try: scn.view_settings.look = 'None'; scn.view_settings.view_transform = 'Khronos PBR Neutral'
+            except Exception:
+                import traceback; traceback.print_exc()
+        _op = float(os.environ.get('LOOK_OPEN', '1.0'))
+        if _op != 1.0: _sl = 0.18 ** (1 / _op - 1); cb.power = (_op,) * 3; cb.slope = (_sl,) * 3
     print('AIR grade:', scn.view_settings.view_transform, scn.view_settings.look, 'exposure', scn.view_settings.exposure, flush=True)
