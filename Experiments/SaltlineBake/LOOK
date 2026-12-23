@@ -1,6 +1,7 @@
-5500 5500 5900 6250 48
-TURNS=62 62 62 62
-PV_SEA_DEBUG=1 0 0 0
-LOOK_W=956
-LOOK_H=440
-# look 30: the shallows worked out once the whole shore stands (the far land and the shore rocks are the shore, not only the road's own strip of land)
+5750 5750 6050 6050 96
+ORBITS=28 90 152 332
+LOOK_DIST=0.55
+PV_LOOK_SPEED=0 25 0 25
+LOOK_W=1434
+LOOK_H=660
+# look 31: the car from close by (rear three-quarter, side at 90 km/h, front three-quarter, the other rear three-quarter at 90 km/h): what a car round has to fix
