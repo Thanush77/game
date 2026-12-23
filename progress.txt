@@ -1,0 +1,37 @@
+11:32:58
+LIFE prop painted_wooden_bench size 1.16 x 0.50 x 0.89 m, 630 faces
+LIFE prop metal_trash_can size 1.85 x 0.56 x 0.91 m, 13960 faces
+LIFE prop water_manhole_cover size 0.69 x 0.69 x 0.07 m, 6301 faces
+LIFE stall built at 129 3901
+LIFE prop wooden_barrels_01 size 4.44 x 3.34 x 0.96 m, 33142 faces
+LIFE shed built
+LIFE prop concrete_road_barrier size 1.55 x 0.64 x 0.83 m, 60928 faces
+LIFE works built
+LIFE prop ocean_buoy size 1.07 x 0.95 x 2.66 m, 12240 faces
+LIFE landing built: bank foot at 22 m (7.7 m down), waterline at 35 m, 46 steps
+LIFE barriers built
+LIFE viewpoint built
+LIFE shelter built
+LIFE house built
+LIFE watch hut built
+LIFE tank built
+LIFE prop stone_fire_pit size 1.45 x 1.43 x 0.39 m, 3887 faces
+LIFE beach built: 12 places
+LIFE birds on the wires: 78
+LIFE prop utility_box_01 size 0.52 x 0.43 x 1.12 m, 4404 faces
+LIFE 32 built meshes, 87 scanned things set out
+PART p42_alive.py
+PART p50_sky.py
+PART p55_far.py
+PART p56_farlife.py
+PART p57_shallows.py
+PART p58_seathings.py
+PART p59_wind.py
+PART p60_grade.py
+PART p90_area.py
+---
+Fra:1 Mem:3345.15M (Peak 3980.77M) | Time:02:17.62 | Remaining:02:13.11 | Mem:1416.83M, Peak:1540.47M | Scene, ViewLayer | Rendered 1/4 Tiles, Sample 24/24
+Fra:1 Mem:3345.15M (Peak 3980.77M) | Time:02:17.62 | Remaining:02:13.11 | Mem:1416.83M, Peak:1540.47M | Scene, ViewLayer | Rendered 2/4 Tiles, Sample 24/24
+Fra:1 Mem:3345.15M (Peak 3980.77M) | Time:02:21.38 | Remaining:02:11.28 | Mem:1416.83M, Peak:1540.47M | Scene, ViewLayer | Rendered 2/4 Tiles, Sample 1/24
+Fra:1 Mem:3345.15M (Peak 3980.77M) | Time:02:51.25 | Remaining:01:54.08 | Mem:1416.83M, Peak:1540.47M | Scene, ViewLayer | Rendered 2/4 Tiles, Sample 9/24
+Fra:1 Mem:3345.15M (Peak 3980.77M) | Time:03:20.93 | Remaining:01:33.67 | Mem:1416.83M, Peak:1540.47M | Scene, ViewLayer | Rendered 2/4 Tiles, Sample 17/24
