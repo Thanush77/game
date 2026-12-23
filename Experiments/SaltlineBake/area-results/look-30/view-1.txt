@@ -1,0 +1,59 @@
+view 1 at 5500 m, 48 samples
+GROUND road_d 0.0050094397738575935 243.4549102783203
+STEP p10_ground 0.4
+PART p15_ocean.py
+SEA depth map 0.0 30.0 0.08568837691326531
+SEA debug: x0 y0 half -776.3174943685532 2706.829685303569 900.0 cam [123.68250563144684, 3606.829685303569, 10.988956832885743] land cells 10412
+STEP p15_ocean 0.1
+PART p20_road.py
+STEP geometry 0.1
+STEP p20_road 0.0
+PART p30_scatter.py
+03:56:05 | INFO: Data are loaded, start creating Blender stuff
+03:56:05 | INFO: Blender create Mesh node Plane.016
+03:56:05 | INFO: Blender create Mesh node Plane.026
+03:56:05 | INFO: Blender create Mesh node Plane.032
+03:56:05 | INFO: Blender create Mesh node Plane.039
+--
+Error: Please select a file
+WARNING model missing fern_01 Error: Please select a file
+
+STEP p30_scatter 19.1
+PART p35_palms.py
+STEP scatter 0.0
+STEP p35_palms 0.0
+PART p36_plants.py
+PART plants3d [('banana_0', 370), ('banana_1', 346), ('banana_2', 394), ('banana_3', 288), ('taro_0', 297), ('taro_1', 351), ('taro_2', 243)]
+STEP p36_plants 0.1
+PART p37_plantmesh.py
+STEP p37_plantmesh 0.0
+PART p38_place.py
+PLACE grass_medium_02 25744 places, 3 plants in the file
+PLACE grass_medium_01 7727 places, 17 plants in the file
+PLACE fern_02 1928 places, 4 plants in the file
+PLACE island_tree_01 318 places, 1 plants in the file
+PLACE island_tree_03 392 places, 1 plants in the file
+--
+STEP place 0.2
+STEP p38_place 0.0
+PART p39_litter.py
+LITTER leaves 12880 stones 2047 twigs 229
+STEP litter 0.2
+STEP p39_litter 0.0
+PART p40_car.py
+03:56:25 | INFO: Data are loaded, start creating Blender stuff
+03:56:25 | INFO: Data are loaded, start creating Blender stuff
+03:56:25 | INFO: Blender create Mesh node BodyUnderside
+03:56:25 | INFO: Blender create Mesh node BodyUnderside
+03:56:25 | INFO: Blender create Mesh node BodyWindshield
+--
+STEP car 1.7
+STEP p40_car 0.0
+PART p50_sky.py
+SKY sun found at column 4874 of 8192 elevation 47.9 deg
+STEP p50_sky 1.3
+PART p55_far.py
+FAR mountains 369360 points, crest 1997 m
+STEP sky 3.7
+STEP p55_far 0.0
+PART p57_shallows.py
