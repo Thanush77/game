@@ -1,5 +1,4 @@
-08:33:05
-LIFE prop wooden_barrels_01 size 4.44 x 3.34 x 0.96 m, 33142 faces
+08:37:06
 LIFE shed built
 LIFE prop concrete_road_barrier size 1.55 x 0.64 x 0.83 m, 60928 faces
 LIFE works built
@@ -29,9 +28,10 @@ AREA backdrop 374.7
 AREA car 375.3
 AREA far removed 375.4
 AREA road_d carried 1.2026546001434326 292.5137939453125
+AREA ground baked 192 1886.8
 ---
-Fra:1 Mem:2215.51M (Peak 4287.52M) | Time:21:29.42 | Mem:0.00M, Peak:0.00M | Scene | Initializing
-Fra:1 Mem:2215.51M (Peak 4287.52M) | Time:21:29.42 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_3_70
-Fra:1 Mem:2215.60M (Peak 4295.82M) | Time:21:46.62 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_3_71
-Fra:1 Mem:2215.89M (Peak 4295.82M) | Time:21:46.62 | Mem:0.00M, Peak:0.00M | Scene | Initializing
-Fra:1 Mem:2215.88M (Peak 4295.82M) | Time:21:46.62 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_3_71
+Fra:1 Mem:2059.76M (Peak 4296.20M) | Time:25:39.19 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:2059.76M (Peak 4296.20M) | Time:25:39.19 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_111
+Fra:1 Mem:2059.86M (Peak 4296.20M) | Time:25:49.21 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | road_112
+Fra:1 Mem:2059.96M (Peak 4296.20M) | Time:25:49.21 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:2059.96M (Peak 4296.20M) | Time:25:49.21 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_112
