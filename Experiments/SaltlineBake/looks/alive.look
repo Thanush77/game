@@ -1,0 +1,6 @@
+5750 5850 5750 5850 80
+TURNS=14 25 14 25
+VIEWS=2
+LOOK_W=1434
+LOOK_H=660
+# alive round 1: traffic, people, animals, banners, smoke, leaves (parts/p42_alive.py)
