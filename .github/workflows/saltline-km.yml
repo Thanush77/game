@@ -12,10 +12,13 @@ concurrency: { group: 'saltline-km-${{ github.run_id }}', cancel-in-progress: fa
 jobs:
   list:
     runs-on: ubuntu-latest
-    outputs: { jobs: '${{ steps.l.outputs.jobs }}' }
+    outputs: { jobs: '${{ steps.l.outputs.jobs }}', ref: '${{ steps.r.outputs.ref }}' }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: Experiments/SaltlineBake }
+      # REF=<commit>: the scene of that commit is rendered (the plan is still today's), so later pictures belong to the same world
+      - id: r
+        run: R=$(grep -E '^REF=' Experiments/SaltlineBake/KM | cut -d= -f2); echo "ref=${R:-$GITHUB_SHA}" >> $GITHUB_OUTPUT
       - id: l
         run: echo "jobs=$(python3 -c "import json;L=[l.split()[1:] for l in open('Experiments/SaltlineBake/KM') if l.startswith('JOB ')];print(json.dumps([dict(n=i,s0=a,f=b,t=c,st=d) for i,(a,b,c,d) in enumerate(L)]))")" >> $GITHUB_OUTPUT
   views:
@@ -35,10 +38,13 @@ jobs:
         run: echo "skip=0" >> $GITHUB_OUTPUT
       - uses: actions/checkout@v4
         with:
+          ref: '${{ needs.list.outputs.ref }}'
           sparse-checkout: |
             Experiments/SaltlineGame/game
             Experiments/SaltlineBake
             .github
+      - name: Today's plan
+        run: curl -sSL -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/${GITHUB_REPOSITORY}/contents/Experiments/SaltlineBake/KM?ref=${GITHUB_SHA}" -o Experiments/SaltlineBake/KM; head -3 Experiments/SaltlineBake/KM
       - name: The plan
         id: plan
         run: |
