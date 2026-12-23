@@ -1,8 +1,6 @@
-6050 5750 5900 6250 128
-ORBITS=0 60 90 205
-VIEWS=2
-LOOK_DIST=0.7
-PV_LOOK_SPEED=0 25 25 0
-LOOK_W=1434
-LOOK_H=660
-# car round 7: rims, tyres, slats and the lower body a step lighter
+5700 6060 48
+TURNS=0 0
+LOOK_W=2868
+LOOK_H=1320
+ALIVE=0
+# car: midnight blue metallic under a hard coat, at the phone size

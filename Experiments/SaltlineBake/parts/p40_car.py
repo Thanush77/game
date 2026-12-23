@@ -374,7 +374,15 @@ if S.get('car') and os.path.exists(CAR):
                     n_ = N_.new('ShaderNodeRGB'); n_.outputs[0].default_value = (c_[0], c_[1], c_[2], 1); return n_.outputs[0]
                 def _fmix(f_, a_, b_):                # (a number mixed with a number: the Mix node's own number sockets, 2 and 3)
                     n_ = N_.new('ShaderNodeMix'); n_.data_type = 'FLOAT'; L_.new(f_, n_.inputs[0]); L_.new(a_, n_.inputs[2]); L_.new(b_, n_.inputs[3]); return n_.outputs[0]
-                col = _rgb(pb.inputs['Base Color'].default_value[:3]); rou = _val(pb.inputs['Roughness'].default_value)
+                if main and os.environ.get('CAR_BLUE', '1') != '0':
+                    # midnight blue metallic under a hard clear coat: the flakes turn bright where they face the light and near black where they do not (the
+                    # colour of the metal goes from blue at the edge-on side to steel facing), so the body's curves draw themselves; plain grey metal read as plastic
+                    pb.inputs['Metallic'].default_value = 0.92; pb.inputs['Roughness'].default_value = 0.27; pb.inputs['Coat Roughness'].default_value = 0.008; pb.inputs['Coat IOR'].default_value = 1.62
+                    lw_ = N_.new('ShaderNodeLayerWeight'); lw_.inputs['Blend'].default_value = 0.42; col = mix(nt_, lw_.outputs['Facing'], _rgb((0.030, 0.062, 0.130)), _rgb((0.006, 0.012, 0.034)))
+                    fk_ = N_.new('ShaderNodeTexVoronoi'); fk_.inputs['Scale'].default_value = 900.0; L_.new(tc_.outputs['Object'], fk_.inputs['Vector']); fs_ = N_.new('ShaderNodeSeparateColor'); L_.new(fk_.outputs['Color'], fs_.inputs[0])
+                    fh_ = N_.new('ShaderNodeHueSaturation'); L_.new(col, fh_.inputs['Color']); L_.new(_mr(fs_.outputs[0], 0.0, 1.0, 0.7, 1.45), fh_.inputs['Value']); col = fh_.outputs['Color']
+                else: col = _rgb(pb.inputs['Base Color'].default_value[:3])
+                rou = _val(pb.inputs['Roughness'].default_value)
                 met = _val(pb.inputs['Metallic'].default_value); coat = _val(pb.inputs['Coat Weight'].default_value)
                 if main and os.environ.get('CAR_STRIPES', '1') == '1':
                     ax_ = _mt('ABSOLUTE', sp_.outputs['X']); st_ = _mt('MINIMUM', _mr(ax_, 0.075, 0.085), _mr(ax_, 0.205, 0.195))
