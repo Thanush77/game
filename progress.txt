@@ -1,37 +1,37 @@
-13:05:31
-LIFE prop ocean_buoy size 1.07 x 0.95 x 2.66 m, 12240 faces
-LIFE landing built: bank foot at 22 m (7.7 m down), waterline at 35 m, 46 steps
-LIFE barriers built
-LIFE viewpoint built
-LIFE shelter built
-LIFE house built
-LIFE watch hut built
-LIFE tank built
-LIFE prop stone_fire_pit size 1.45 x 1.43 x 0.39 m, 3887 faces
-LIFE beach built: 12 places
-LIFE birds on the wires: 78
-LIFE prop utility_box_01 size 0.52 x 0.43 x 1.12 m, 4404 faces
-LIFE 32 built meshes, 87 scanned things set out
-PART p42_alive.py
-PART p50_sky.py
-PART p55_far.py
-PART p56_farlife.py
-PART p57_shallows.py
-PART p58_seathings.py
-PART p59_wind.py
-PART p60_grade.py
-PART p90_area.py
-AREA sky light written 5976870 bytes
-AREA backdrop sun column: brightest 3694 from its bearing 3322
-AREA backdrop 515.5
-AREA car 516.2
-AREA far removed 516.3
-AREA sea_side carried
-AREA road_d carried -1.197345495223999 290.11376953125
-AREA ground baked 192 5490.8
+13:09:32
+AREA rock source coast_line_01 539491 -> 8000 triangles
+AREA rocks as meshes 1658
+AREA variants p_rock_07 1 meshes -> 1
+AREA rock source rock_07 14844 -> 59 triangles
+AREA rock source rock_07 14844 -> 179 triangles
+AREA pebbles 1392
+AREA rocks 5912.0
+AREA plants as real geometry 14476 trees 1503864 triangles, others 2200464 triangles {'grass_medium_02': 7338, 'fern_02': 248, 'grass_medium_01': 6785, 'shrub_04': 5, 'island_tree_03': 22, 'island_tree_02': 42, 'tree_small_02': 15, 'island_tree_01': 21}
+AREA plants as meshes 5957.1
+AREA cards carry ambient occlusion
+AREA variants p_grass_medium_02 5 meshes -> 3
+AREA variants p_grass_medium_01 17 meshes -> 17
+AREA variants p_fern_02 4 meshes -> 4
+AREA variants p_shrub_04 1 meshes -> 1
+AREA variants p_shrub_03 4 meshes -> 4
+AREA variants p_island_tree_03 1 meshes -> 1
+AREA variants p_island_tree_02 1 meshes -> 1
+AREA variants p_calathea_orbifolia_01 5 meshes -> 5
+AREA variants p_island_tree_01 1 meshes -> 1
+AREA variants p_shrub_01 1 meshes -> 1
+AREA variants p_tree_small_02 1 meshes -> 1
+AREA variants p_shrub_02 4 meshes -> 1
+AREA variants p_anthurium_botany_01 6 meshes -> 6
+AREA variants p_pachira_aquatica_01 8 meshes -> 4
+AREA variants p_island_tree_02 1 meshes -> 1
+AREA variants p_island_tree_03 1 meshes -> 1
+AREA variants p_boulder_01 1 meshes -> 1
+AREA variants p_tree_small_02 1 meshes -> 1
+AREA variants p_island_tree_01 1 meshes -> 1
+AREA grass_medium_02_v0 moved back from the road 2541
 ---
-Fra:1 Mem:2080.58M (Peak 4380.56M) | Time:01:27:37.09 | Mem:0.00M, Peak:0.00M | Scene | Initializing
-Fra:1 Mem:2080.57M (Peak 4380.56M) | Time:01:27:37.09 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_126
-Fra:1 Mem:2080.68M (Peak 4380.56M) | Time:01:27:53.52 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | road_127
-Fra:1 Mem:2080.77M (Peak 4380.56M) | Time:01:27:53.52 | Mem:0.00M, Peak:0.00M | Scene | Initializing
-Fra:1 Mem:2080.77M (Peak 4380.56M) | Time:01:27:53.52 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_127
+Fra:1 Mem:2665.11M (Peak 2679.80M) | Time:00:00.02 | Mem:12.15M, Peak:12.15M | Scene, ViewLayer | Updating Images | Loading sky.hdr
+Fra:1 Mem:3177.11M (Peak 3177.11M) | Time:00:00.44 | Mem:524.15M, Peak:524.15M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:3177.11M (Peak 3177.11M) | Time:00:00.44 | Mem:524.15M, Peak:524.15M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:3177.11M (Peak 3177.11M) | Time:00:00.44 | Mem:524.23M, Peak:524.23M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:3177.11M (Peak 3177.11M) | Time:00:00.44 | Mem:524.23M, Peak:524.23M | Scene, ViewLayer | Updating Lights | Importance map
