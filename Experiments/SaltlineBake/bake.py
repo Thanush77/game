@@ -84,12 +84,54 @@ if LOOK and float(os.environ.get('LOOK_ORBIT', '0') or 0) != 0:
     _t = Vector(S['car']['pos']) + Vector((0, 0, 0.55)); _o = co.location - _t
     _o = _Mx2.Rotation(math.radians(float(os.environ['LOOK_ORBIT'])), 3, 'Z') @ _o; _k = float(os.environ.get('LOOK_DIST', '1') or 1)
     co.location = _t + Vector((_o.x * _k, _o.y * _k, max(_o.z * (0.5 + 0.5 * _k), 0.5))); co.rotation_euler = (_t - co.location).to_track_quat('-Z', 'Y').to_euler()
+# ---------------------------------------------------------------- a capture for the baked far view (23 December)
+# The phone cannot path-trace; the cloud can. A capture is the scene path-traced from a point on the road as a band right round
+# (or as one ordinary view, to check against), with the place in the world of everything each pixel shows. From such captures
+# the phone can show the path-traced picture itself, moved correctly as the car moves, instead of redrawing a simpler scene.
+CAPTURE = os.environ.get('CAPTURE', '') if LOOK else ''
+if CAPTURE in ('pano', 'persp'):
+    _fw = Vector(S['cam']['look']) - Vector(S['cam']['pos']); _fw.z = 0; _fw.normalize()
+    _off = float(os.environ.get('CAPTURE_OFF', '0') or 0); _sd = float(os.environ.get('CAPTURE_SIDE', '0') or 0)
+    co.location = Vector(S['car']['pos']) + Vector((0, 0, float(os.environ.get('CAPTURE_UP', '1.5')))) + _fw * _off + Vector((-_fw.y, _fw.x, 0)) * _sd
+    for _o in car_objs: _o.hide_render = True
+    if CAPTURE == 'pano':
+        cam.type = 'PANO'
+        try: cam.panorama_type = 'EQUIRECTANGULAR'; _pc = cam
+        except Exception: cam.cycles.panorama_type = 'EQUIRECTANGULAR'; _pc = cam.cycles
+        _pc.latitude_min = math.radians(float(os.environ.get('CAPTURE_LAT0', '-30'))); _pc.latitude_max = math.radians(float(os.environ.get('CAPTURE_LAT1', '60')))
+        co.rotation_euler = (math.pi / 2, 0, 0)
+    else:
+        co.rotation_euler = _fw.to_track_quat('-Z', 'Y').to_euler()
+    bpy.context.view_layer.use_pass_position = True
+    try:
+        _fo = ct.nodes.new('CompositorNodeOutputFile'); _fo.base_path = OUT; _fo.format.file_format = 'OPEN_EXR'; _fo.format.color_depth = '32'; _fo.file_slots[0].path = 'capturepos_'
+        bpy.context.view_layer.update(); _rl2 = ct.nodes.new('CompositorNodeRLayers')          # (made after the pass was switched on, so it has the socket)
+        ct.links.new(_rl2.outputs['Position'], _fo.inputs[0]); gl.mix = -1.0          # (no glow spread over the picture: every pixel is its own place)
+    except Exception:
+        import traceback; traceback.print_exc()
 scn.render.resolution_x, scn.render.resolution_y = (1920, 1080) if HERO else (1280, 720)
 if LOOK: scn.render.resolution_x, scn.render.resolution_y = int(os.environ.get('LOOK_W', '1434')), int(os.environ.get('LOOK_H', '660'))
+if CAPTURE == 'pano': scn.render.resolution_x, scn.render.resolution_y = int(os.environ.get('CAPTURE_W', '2048')), int(os.environ.get('CAPTURE_H', '512'))
 scn.render.image_settings.file_format = 'JPEG'; scn.render.image_settings.quality = 92
 scn.render.filepath = os.path.join(OUT, 'preview.jpg')
 bpy.ops.render.render(write_still=True)
 mark('preview_render')
+if CAPTURE in ('pano', 'persp'):
+    try:
+        import glob as _gl, numpy as _np
+        bpy.context.view_layer.update()
+        _f = sorted(_gl.glob(os.path.join(OUT, 'capturepos_*.exr')))[-1]; _im = bpy.data.images.load(_f); _W, _H = _im.size
+        _a = _np.empty(_W * _H * 4, _np.float32); _im.pixels.foreach_get(_a); _a = _a.reshape(_H, _W, 4)[::-1, :, :3]
+        _c = _np.array(co.location, _np.float32); _seen = _np.abs(_a).sum(-1) > 1e-6
+        _rel = _np.where(_seen[..., None], _a - _c, 0).astype(_np.float32)
+        _d = _np.linalg.norm(_rel, axis=-1)
+        _np.savez_compressed(os.path.join(OUT, 'capture.npz'), rel=_rel.astype(_np.float16) if float(_d.max()) < 3.0e4 else _rel, seen=_seen)
+        _mw = [list(r) for r in co.matrix_world]
+        json.dump({'mode': CAPTURE, 'at': list(co.location), 'forward': [_fw.x, _fw.y, 0.0], 'off': _off, 'side': _sd, 'size': [_W, _H], 'matrix_world': _mw, 'lens': cam.lens, 'sensor': cam.sensor_width,
+                   'lat': [float(os.environ.get('CAPTURE_LAT0', '-30')), float(os.environ.get('CAPTURE_LAT1', '60'))], 'seen': float(_seen.mean()), 'far': float(_d.max())}, open(os.path.join(OUT, 'capture.json'), 'w'))
+        print('CAPTURE saved', CAPTURE, _W, _H, 'seen', float(_seen.mean()), flush=True)
+    except Exception:
+        import traceback; traceback.print_exc()
 
 if HERO or LOOK:
     T['hero'] = True; json.dump(T, open(os.path.join(OUT, 'timing.json'), 'w'), indent=1); print('DONE hero', flush=True); sys.exit(0)
