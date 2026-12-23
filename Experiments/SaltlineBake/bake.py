@@ -165,6 +165,16 @@ if LOOK and os.environ.get('PLAYBACK'):
         bpy.context.view_layer.use_pass_z = True; bpy.context.view_layer.update()
         _fo = ct.nodes.new('CompositorNodeOutputFile'); _fo.base_path = OUT; _fo.format.file_format = 'OPEN_EXR'; _fo.format.color_depth = '32'; _fo.file_slots[0].path = 'pbdepth_'
         _rl3 = ct.nodes.new('CompositorNodeRLayers'); ct.links.new(_rl3.outputs['Depth'], _fo.inputs[0]); gl.mix = -1.0      # (no glow spread: every pixel is its own place)
+        # what every pixel is made of: 1 what the wind moves (leaves, grass, palms, trees), 2 the water: the phone moves these
+        import re as _re3
+        _wk = _re3.compile(r'leaf|leaves|frond|grass|fern|palm|plant|tree|shrub|calathea|anthurium|pachira|periwinkle|celandine|dandelion|weed|nettle|sorrel|rooibos|banana|pandan|vine|bamboo|heliconia|taro|crown', _re3.I); _nk = _re3.compile(r'litter|rock|dead_tree|stump|debris|root|driftwood|far_|branches|boat|pole|sign', _re3.I)
+        _kn = {1: [], 2: []}
+        for _m in bpy.data.materials:
+            _k = 2 if _re3.match(r'^sea($|_water|_surf|_foam)|^surf|^ocean|^shallow', _m.name) else (1 if _wk.search(_m.name) and not _nk.search(_m.name) else 0); _m.pass_index = _k
+            if _k: _kn[_k].append(_m.name)
+        print('PLAYBACK KIND wind', _kn[1], 'water', _kn[2], 'still', [m.name for m in bpy.data.materials if not m.pass_index][:90], flush=True)
+        bpy.context.view_layer.use_pass_material_index = True; bpy.context.view_layer.update()
+        _fo.file_slots.new('pbkind_'); _rl4 = ct.nodes.new('CompositorNodeRLayers'); ct.links.new(_rl4.outputs['IndexMA'], _fo.inputs[1])
         cam.type = 'PERSP'; cam.sensor_fit = 'HORIZONTAL'
         if _film: gl.mix = -0.8          # (the approved frames' own faint glow)
         scn.render.image_settings.file_format = 'PNG'; scn.render.image_settings.color_mode = 'RGB'; scn.render.image_settings.compression = 15
@@ -176,10 +186,11 @@ if LOOK and os.environ.get('PLAYBACK'):
             elif _film: w_, h_, th_ = 2868, 1320, 0.75                      # the phone's own frame
             else: w_, h_ = 1434, 660; th_ = math.tan(math.radians(52.75) / 2) * w_ / h_       # the game's camera at 25 m/s
             cam.angle_x = 2 * math.atan(th_); scn.render.resolution_x, scn.render.resolution_y = w_, h_; scn.render.resolution_percentage = 100
-            for old in _gl.glob(os.path.join(OUT, 'pbdepth_*.exr')): os.remove(old)
+            for old in _gl.glob(os.path.join(OUT, 'pbdepth_*.exr')) + _gl.glob(os.path.join(OUT, 'pbkind_*.exr')): os.remove(old)
             scn.render.filepath = os.path.join(OUT, name + '.png'); bpy.ops.render.render(write_still=True)
             _im = bpy.data.images.load(sorted(_gl.glob(os.path.join(OUT, 'pbdepth_*.exr')))[-1])
             _z = _np.empty(w_ * h_ * 4, _np.float32); _im.pixels.foreach_get(_z); _z = _z.reshape(h_, w_, 4)[::-1, :, 0].copy(); bpy.data.images.remove(_im)
+            _im = bpy.data.images.load(sorted(_gl.glob(os.path.join(OUT, 'pbkind_*.exr')))[-1]); _kd = _np.empty(w_ * h_ * 4, _np.float32); _im.pixels.foreach_get(_kd); _kd = _np.clip(_np.round(_kd.reshape(h_, w_, 4)[::-1, :, 0]), 0, 3).astype(_np.uint8); bpy.data.images.remove(_im)
             _sky = ~(_z < 1.0e8); _z = _np.clip(_z, 0.05, 2.0e4)
             # 16 bits of the logarithm of depth (0.5 m to 20 km: a part in 6000 anywhere); 0 is the sky
             def _q(z_, sky_): return _np.where(sky_, 0, 1 + _np.round(65534.0 * _np.clip(_np.log(_np.maximum(z_, 0.5) / 0.5) / math.log(40000.0), 0, 1))).astype(_np.uint16)
@@ -195,7 +206,7 @@ if LOOK and os.environ.get('PLAYBACK'):
                         smp = pad[gy[:, None] + dy, gx[None, :] + dx]; near = _np.minimum(near, smp); far = _np.maximum(far, smp)
                 mid = zz[gy[:, None], gx[None, :]]; g = _np.where(far > near * 1.12, near, mid)
                 _q(g, g > 2.5e4).tofile(os.path.join(OUT, name + '.d16')); meta['grid'] = [_GW + 1, _GH + 1]
-            if kind == 'test' or _keep: _np.savez_compressed(os.path.join(OUT, name + '.z.npz'), q=_q(_z, _sky))
+            if kind == 'test' or _keep: _np.savez_compressed(os.path.join(OUT, name + '.z.npz'), q=_q(_z, _sky), k=_kd)
             meta['seconds'] = round(time.time() - t1, 1); json.dump(meta, open(os.path.join(OUT, name + '.json'), 'w'))
             print('PLAYBACK view', name, kind, w_, h_, 'sky', round(float(_sky.mean()), 3), 'seconds', meta['seconds'], flush=True)
         if _carrun:
