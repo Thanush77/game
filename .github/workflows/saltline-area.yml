@@ -45,7 +45,9 @@ jobs:
           fi
           pip install -q mitsuba drjit pyoidn xatlas scipy pillow numpy 2>&1 | tail -2
           python3 -c "import mitsuba, drjit, xatlas; print('mitsuba', mitsuba.__version__)"
-          nproc; free -g | head -2
+          # (the scene fills the machine's 16 GB: 24 GB of swap on the big temporary disk keeps a full frame from killing the machine)
+          sudo fallocate -l 24G /mnt/swap-saltline && sudo chmod 600 /mnt/swap-saltline && sudo mkswap /mnt/swap-saltline >/dev/null && sudo swapon /mnt/swap-saltline || echo 'no extra swap'
+          nproc; free -g | head -3
       - name: Stretch
         run: |
           read S0 S1 REUSE MODE < Experiments/SaltlineBake/AREA || true

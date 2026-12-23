@@ -40,7 +40,9 @@ jobs:
           if [ ! -x ~/blender/blender ]; then
             curl -sSL "https://download.blender.org/release/Blender4.2/${BLENDER}.tar.xz" | tar xJ -C ~ && mv ~/${BLENDER} ~/blender
           fi
-          nproc; free -g | head -2
+          # (the scene fills the machine's 16 GB: 24 GB of swap on the big temporary disk keeps a full frame from killing the machine)
+          sudo fallocate -l 24G /mnt/swap-saltline && sudo chmod 600 /mnt/swap-saltline && sudo mkswap /mnt/swap-saltline >/dev/null && sudo swapon /mnt/swap-saltline || echo 'no extra swap'
+          nproc; free -g | head -3
       - name: The stretch and the scans
         run: |
           # several people work on the scene at once: each pushes a file of its own, Experiments/SaltlineBake/looks/<name>.look (same
