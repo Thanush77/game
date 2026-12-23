@@ -109,6 +109,14 @@ def fw_gully(x, y, gx, gy, lam, s):
             dx = u - (i0 + i + 0.15 + 0.7 * fw_hash(i0 + i, j0 + j, s)); dy = v - (j0 + j + 0.15 + 0.7 * fw_hash(i0 + i, j0 + j, s + 1)); w = _npf.maximum(0.0, 1 - (dx * dx + dy * dy) / 1.7) ** 3
             t = (dx * px + dy * py) * c * 6.2832 / lam + 6.2832 * fw_hash(i0 + i, j0 + j, s + 2); C = C + w * _npf.cos(t); S_ = S_ + w * _npf.sin(t); w_ = w_ + w
     return C / _npf.maximum(_npf.hypot(C, S_), 0.35 * w_ + 1e-6)
+def fw_crowns(x, y, c, s):
+    """the roof of a tropical forest: round crowns about c metres apart, each its own height, 0 (a gap) to about 1.4 (one tree standing over the rest)"""
+    u = x / c; v = y / c; i0 = _npf.floor(u); j0 = _npf.floor(v); best = _npf.zeros(_npf.shape(x), _npf.float32)
+    for j in (-1, 0, 1):
+        for i in (-1, 0, 1):
+            k = fw_hash(i0 + i, j0 + j, s + 2); q = (u - (i0 + i + fw_hash(i0 + i, j0 + j, s))) ** 2 + (v - (j0 + j + fw_hash(i0 + i, j0 + j, s + 1))) ** 2
+            best = _npf.maximum(best, (0.45 + 0.5 * k + 0.45 * (k > 0.94)) * _npf.sqrt(_npf.maximum(0.0, 1 - q / (0.75 + 0.5 * k))))
+    return best
 def fw_ground(H, x, y):
     """the bare ground (no trees) at places x, y about the backdrop's point: height, its slope east and north, the gullies"""
     X, Y = fw_fold(x, y); e = 45.0
@@ -152,7 +160,9 @@ def fw_mesh(H, A, views):
     grass = fw_step(0.30, 0.42, fw_fbm(X / 520, Y / 520, 141, 5, 0.6)) * fw_step(330, 160, h) * fw_step(0.55, 0.3, sl) * fw_step(4, 9, h)
     tone = _npf.clip(0.5 + 0.26 * rib + 0.32 * n1 + 0.22 * n2 + 0.1 * fw_step(300, 900, h), 0, 1)
     bare = _npf.clip(rock + slip + grass, 0, 1); hh = fw_hash(_npf.arange(nA)[None] * 7 + 3, _npf.arange(nR)[:, None] * 5 + 1, 9)
-    tree = (1 - bare) * fw_step(4, 13, h) * (3.0 + 7.5 * hh ** 1.5 + 9.0 * (hh > 0.965) + 3.5 * n2)
+    # (round crowns where one is wider than two corners; farther off a corner is a tree)
+    roof = 0.25 + 0.75 * hh ** 1.5 + 0.35 * (hh > 0.97); near = (h > 2) & (r[:, None] < 10500); roof[near] = fw_crowns(X[near], Y[near], 15.0, 151)
+    tree = (1 - bare) * fw_step(4, 13, h) * (11.0 * roof + 3.5 * n2)
     z = h + _npf.maximum(tree, 0) + rock * fw_step(6, 40, h) * 7.0 * (hh - 0.5)
     # what the road sees: from each place on it, a corner counts if no nearer ground stands more than a hair higher in the same direction
     V = _npf.stack([x, y, z], -1).reshape(-1, 3); see = _npf.zeros(len(V), bool)

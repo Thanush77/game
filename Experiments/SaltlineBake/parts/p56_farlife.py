@@ -79,7 +79,7 @@ try:
         _g9 = fw_gully(_px, _py, _gx, _gy, 48.0, 500 + _k); _z = _np6.where(_z > 3.0, _z + 2.2 * _g9 * fw_step(0.2, 0.7, _sl) * fw_step(3.0, 20.0, _z), _z).astype(_np6.float32)
         _rk = _np6.maximum(fw_step(0.95, 1.4, _sl + 0.35 * _n9), fw_step(0.35, 0.7, _sl) * fw_step(13.0, 7.0, _z + 5.0 * _n9)) * fw_step(0.5, 2.0, _z)
         _gs = fw_step(0.34, 0.46, fw_fbm(_px / 190.0, _py / 190.0, 430 + _k, 4, 0.6)) * fw_step(4.0, 9.0, _z) * (1 - _rk) * fw_step(0.7, 0.4, _sl)
-        _tr = (1 - _np6.clip(_rk + _gs, 0, 1)) * fw_step(3.0, 11.0, _z) * (1.5 + 5.5 * _h1 ** 1.4 + 5.0 * (_h1 > 0.96) + 2.0 * _n9)
+        _tr = (1 - _np6.clip(_rk + _gs, 0, 1)) * fw_step(3.0, 11.0, _z) * (8.5 * fw_crowns(_px, _py, 13.0, 160 + _k) + 1.0 * _h1 + 2.0 * _n9)
         _tone = _np6.clip(0.5 + 0.045 * _cur + 0.16 * _g9 + 0.3 * _n9, 0, 1); _LC = _np6.stack([_tone, _rk, _np6.zeros_like(_z), _gs], -1).reshape(-1, 4).astype(_np6.float32)
         _bare9 = _z; _z = (_z + _np6.maximum(_tr, 0)).astype(_np6.float32)
         _xs = (_ix - _E + _np6.arange(_n) * _s).astype(_np6.float32); _ys = (_iy - _E + _np6.arange(_n) * _s).astype(_np6.float32)
