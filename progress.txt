@@ -1,8 +1,4 @@
-13:49:47
-AREA cards calathea_orbifolia_01_v2 357 x3 size 0.52 0.28
-AREA calathea_orbifolia_01_v3 moved back from the road 24
-AREA cards calathea_orbifolia_01_v3 357 x3 size 0.25 0.13
-AREA calathea_orbifolia_01_v4 moved back from the road 17
+13:53:48
 AREA cards calathea_orbifolia_01_v4 357 x3 size 0.32 0.15
 AREA cards island_tree_01 848 x3 size 6.55 5.03
 AREA shrub_01 moved back from the road 2
@@ -29,9 +25,13 @@ AREA cards pachira_aquatica_01_v2 135 x3 size 1.29 1.15
 AREA pachira_aquatica_01_v3 moved back from the road 3
 AREA cards pachira_aquatica_01_v3 135 x3 size 1.39 1.9
 AREA cards island_tree_02_lod 42 x3 size 5.63 3.41
+AREA cards island_tree_03_lod 22 x3 size 4.01 2.62
+AREA boulder_01 moved back from the road 1
+AREA cards boulder_01 87 x3 size 2.22 1.0
+AREA cards tree_small_02_lod 15 x3 size 5.18 4.56
 ---
-Fra:1 Mem:3210.27M (Peak 5730.06M) | Time:00:16.73 | Compositing | Operation 12-12
-Fra:1 Mem:3210.27M (Peak 5730.06M) | Time:00:16.73 | Compositing | Operation 13-12
-Saved: '/home/runner/area/tex/card_island_tree_03_lod_a1.png'
-Time: 00:16.80 (Saving: 00:00.06)
+Fra:1 Mem:3237.73M (Peak 5591.72M) | Time:00:25.66 | Compositing | Operation 13-12
+Saved: '/home/runner/area/tex/card_island_tree_01_lod_a0.png'
+Time: 00:25.75 (Saving: 00:00.09)
 
+Fra:1 Mem:3169.03M (Peak 3169.03M) | Time:00:00.01 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | island_tree_01_LOD0
