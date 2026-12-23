@@ -48,6 +48,16 @@ def water():
         except StopIteration: pass
         except Exception:
             import traceback; traceback.print_exc()
+        # the water in time (sea_time in p57_shallows.py calls this): the chop runs toward the land and changes as it runs, the swell rolls in
+        if not AREA_RUN:
+            try:
+                n1.noise_dimensions = '4D'; n2.noise_dimensions = '4D'
+                def _drift(t, n1=n1, n2=n2, mpn=mpn, wv=wv):
+                    n1.inputs['W'].default_value = 0.12 * t; n2.inputs['W'].default_value = 0.7 * t
+                    mpn.inputs['Location'].default_value = (-0.9 * t, 0.35 * t, 0.0); wv.inputs['Phase Offset'].default_value = -6.2832 * t / 7.0
+                globals()['_SEA_DRIFT'] = [_drift]
+            except Exception:
+                import traceback; traceback.print_exc()
         # (the shallows, the surf and the wet sand are laid by p57_shallows.py once the whole land stands: it reads this material)
         globals()['_SEA_SHALLOWS'] = True
     return m

@@ -99,39 +99,45 @@ if DAY and not AREA_RUN and globals().get('_SEA_SHALLOWS'):
         _dep = _np.interp(_dw, [0, 3, 8, 17, 26, 31, 38, 50, 70, 85, 95], [0.0, 0.55, 1.1, 1.5, 0.75, 1.6, 3.0, 6.0, 14.0, 24.0, 30.0]).astype(_np.float32) * _SHELF
         _dep = _np.clip(_dep * (1.0 + 0.18 * _n2), 0.0, 30.0)
         # ---- the swell: crests where _gph is a whole number; they stand at about 2, 12.6, 25.3 (the bar), 40, 58, 79 m out
-        _gph = _np.log(1.0 + 0.17 * _ds / 9.5) / 0.17 - 0.2 + (0.20 * _n1 + 0.10 * _n5 + 0.035 * _n6) * _ss(1.0, 9.0, _ds)      # (the lines wander: no crest is a ruled stripe)
-        _ph = 6.2832 * _gph
-        _lean = 0.75 * _np.exp(-((_ds - 24.0) / 9.0) ** 2) + 0.35 * _np.exp(-(_ds / 5.0) ** 2)       # the face toward the shore steepens where it is about to break
-        _th = _ph - _lean * (1.0 - _np.cos(_ph))
-        _pk = 1.3 + 3.2 * _np.exp(-_ds / 22.0)
-        _c = (0.5 + 0.5 * _np.cos(_th)) ** _pk
-        _amp = (0.20 + 0.78 * _np.exp(-((_ds - 26.5) / 6.0) ** 2) + 0.24 * _np.exp(-((_ds - 13.0) / 4.0) ** 2) + 0.10 * _np.exp(-((_ds - 2.0) / 2.5) ** 2)) * (1.0 - _ss(62.0, 93.0, _ds)) * (0.72 + 0.4 * _n3 + 0.12 * _n2).clip(0.3, 1.4)
-        _amp *= float(os.environ.get('SEA_SWELL', '1.0'))
-        _z = 0.012 + _amp * _c + 0.035 * _n4 * _ss(0.5, 4.0, _ds) * (1.0 - _ss(62.0, 93.0, _ds)) + 0.035
-        _z = _np.where(_land, 0.012, _z)
-        # ---- foam (0 none .. 1 solid white): on the breaking crest over the bar and behind it, on the bore in the lagoon, where the
-        # sea meets the land, drifting in streaks; torn along the shore so no line of it is unbroken
-        # A broken wave's white water has a front and a tail: solid white at the crest, thinning to lace over some metres on the side
-        # it came from (seaward). `_v` is how far behind a crest a corner lies, in wavelengths. Each line is torn into stretches of
-        # ten to thirty metres: a swell never breaks along its whole length at once.
-        _torn = _ss(-0.25, 0.35, _n2 + 0.6 * _n1); _tornA = _ss(-0.12, 0.22, _n5 + 0.45 * _n6); _tornB = _ss(-0.15, 0.3, _n2 + 0.7 * _n6); _tornC = _ss(0.18, 0.5, 0.6 * _n5 - 0.5 * _n1 + 0.3 * _n6)
-        _v = _gph - _np.floor(_gph)
-        _tail = lambda k_: _np.exp(-_v / k_) + _np.exp(-(1.0 - _v) / 0.035)             # (the second term: the crest's own front, a hand's width ahead of it)
-        _crest = _ss(0.55, 0.92, _c)
-        # (Seen from a road the water lies at a glancing angle: foam that covers half the surface reads as one white sheet. So the
-        # white is kept to the crests and a short tail, a good half of every line is unbroken green water, and between the lines
-        # the lagoon is clear but for a few trailing streaks. Tried in a flat preview of these same formulas first.)
-        _bar = _np.exp(-((_ds - 24.5) / 6.5) ** 2)
-        _F = _bar * _ss(-0.02, 0.28, _n5 + 0.45 * _n6 + 0.35 * _n1) * 1.25 * _tail(0.20)                                   # the bar's breaker: a white front, some two metres of lace
-        _F += _bar * 0.42 * _tornA * _ss(-0.1, 0.5, _n6 - 0.5 * _n2) * _tail(0.5)                                            # patches of old lace left behind it
-        _F += _np.exp(-((_ds - 12.0) / 4.0) ** 2) * _ss(0.0, 0.32, _n2 + 0.7 * _n6) * 0.8 * _tail(0.12)                     # the reformed wave's bore in the lagoon
-        _F += 0.20 * _ss(0.72, 0.98, 0.5 + 0.5 * _np.sin(1.1 * _ds + 4.0 * _n1 + 3.0 * _n5 + 2.0 * _n6)) * _np.exp(-((_ds - 15.0) / 7.0) ** 2) * _ss(-0.2, 0.4, _n5 - 0.4 * _n2)   # thin streaks trailing between them
-        _F += _np.exp(-((_ds - 40.0) / 5.5) ** 2) * _tornC * 0.7 * _tail(0.08)                                               # the outer swell feathering here and there
-        _wd = 1.0 + 1.6 * _ss(-0.3, 0.5, _n5 + 0.5 * _n6)                                                                    # the shore break: a hand's width here, two strides there
-        _F += (0.58 + 0.42 * _tornB) * _np.exp(-((_ds - 0.5) / _wd) ** 2) + 0.38 * _tornB * _np.exp(-(_ds / 4.0) ** 2) * _ss(-0.2, 0.4, _n6 + 0.4 * _n2)
-        _F += 0.13 * _ss(0.75, 0.98, 0.5 + 0.5 * _np.sin(0.55 * _ds + 3.0 * _n1 + 2.0 * _n3 + 1.5 * _n5)) * _np.exp(-((_ds - 38.0) / 12.0) ** 2)   # streaks drifting out past the bar
-        # white water stands: a broken crest is a tumbling roll a hand or two higher than the green water beside it, lumpy
-        _z = _np.where(_land, _z, _z + 0.30 * _np.clip(_F, 0, 1) ** 2 * (_bar + 0.4 * _np.exp(-((_ds - 12.0) / 4.0) ** 2)) * (0.6 + 0.8 * _np.random.RandomState(9).rand(*_ds.shape)))
+        _gph0 = _np.log(1.0 + 0.17 * _ds / 9.5) / 0.17 - 0.2 + (0.20 * _n1 + 0.10 * _n5 + 0.035 * _n6) * _ss(1.0, 9.0, _ds)      # (the lines wander: no crest is a ruled stripe)
+        _TW = 5.0; _lump = _np.random.RandomState(9).rand(*_ds.shape)
+        def _surf(_t):
+            # the sea's height and its white water at _t seconds (0: the still picture)
+            _gph = _gph0 + _t / _TW                                    # the crests run in: one every _TW seconds, some 2.5 m/s over the bar
+            _ph = 6.2832 * _gph
+            _lean = 0.75 * _np.exp(-((_ds - 24.0) / 9.0) ** 2) + 0.35 * _np.exp(-(_ds / 5.0) ** 2)       # the face toward the shore steepens where it is about to break
+            _th = _ph - _lean * (1.0 - _np.cos(_ph))
+            _pk = 1.3 + 3.2 * _np.exp(-_ds / 22.0)
+            _c = (0.5 + 0.5 * _np.cos(_th)) ** _pk
+            _amp = (0.20 + 0.78 * _np.exp(-((_ds - 26.5) / 6.0) ** 2) + 0.24 * _np.exp(-((_ds - 13.0) / 4.0) ** 2) + 0.10 * _np.exp(-((_ds - 2.0) / 2.5) ** 2)) * (1.0 - _ss(62.0, 93.0, _ds)) * (0.72 + 0.4 * _n3 + 0.12 * _n2).clip(0.3, 1.4)
+            _amp *= float(os.environ.get('SEA_SWELL', '1.0'))
+            _z = 0.012 + _amp * _c + 0.035 * _n4 * _ss(0.5, 4.0, _ds) * (1.0 - _ss(62.0, 93.0, _ds)) + 0.035
+            _z = _np.where(_land, 0.012, _z) + 0.075 * math.sin(6.2832 * _t / _TW) * _np.exp(-_np.where(_land, 0.0, _ds) / 6.0)          # the wash runs up the sand and back
+            # ---- foam (0 none .. 1 solid white): on the breaking crest over the bar and behind it, on the bore in the lagoon, where the
+            # sea meets the land, drifting in streaks; torn along the shore so no line of it is unbroken
+            # A broken wave's white water has a front and a tail: solid white at the crest, thinning to lace over some metres on the side
+            # it came from (seaward). `_v` is how far behind a crest a corner lies, in wavelengths. Each line is torn into stretches of
+            # ten to thirty metres: a swell never breaks along its whole length at once.
+            _torn = _ss(-0.25, 0.35, _n2 + 0.6 * _n1); _tornA = _ss(-0.12, 0.22, _n5 + 0.45 * _n6); _tornB = _ss(-0.15, 0.3, _n2 + 0.7 * _n6); _tornC = _ss(0.18, 0.5, 0.6 * _n5 - 0.5 * _n1 + 0.3 * _n6)
+            _v = _gph - _np.floor(_gph)
+            _tail = lambda k_: _np.exp(-_v / k_) + _np.exp(-(1.0 - _v) / 0.035)             # (the second term: the crest's own front, a hand's width ahead of it)
+            _crest = _ss(0.55, 0.92, _c)
+            # (Seen from a road the water lies at a glancing angle: foam that covers half the surface reads as one white sheet. So the
+            # white is kept to the crests and a short tail, a good half of every line is unbroken green water, and between the lines
+            # the lagoon is clear but for a few trailing streaks. Tried in a flat preview of these same formulas first.)
+            _bar = _np.exp(-((_ds - 24.5) / 6.5) ** 2)
+            _F = _bar * _ss(-0.02, 0.28, _n5 + 0.45 * _n6 + 0.35 * _n1) * 1.25 * _tail(0.20)                                   # the bar's breaker: a white front, some two metres of lace
+            _F += _bar * 0.42 * _tornA * _ss(-0.1, 0.5, _n6 - 0.5 * _n2) * _tail(0.5)                                            # patches of old lace left behind it
+            _F += _np.exp(-((_ds - 12.0) / 4.0) ** 2) * _ss(0.0, 0.32, _n2 + 0.7 * _n6) * 0.8 * _tail(0.12)                     # the reformed wave's bore in the lagoon
+            _F += 0.20 * _ss(0.72, 0.98, 0.5 + 0.5 * _np.sin(1.1 * _ds + 4.0 * _n1 + 3.0 * _n5 + 2.0 * _n6)) * _np.exp(-((_ds - 15.0) / 7.0) ** 2) * _ss(-0.2, 0.4, _n5 - 0.4 * _n2)   # thin streaks trailing between them
+            _F += _np.exp(-((_ds - 40.0) / 5.5) ** 2) * _tornC * 0.7 * _tail(0.08)                                               # the outer swell feathering here and there
+            _wd = (1.0 + 0.35 * math.sin(6.2832 * _t / _TW)) * (1.0 + 1.6 * _ss(-0.3, 0.5, _n5 + 0.5 * _n6))                                                                    # the shore break: a hand's width here, two strides there
+            _F += (0.58 + 0.42 * _tornB) * _np.exp(-((_ds - 0.5) / _wd) ** 2) + 0.38 * _tornB * _np.exp(-(_ds / 4.0) ** 2) * _ss(-0.2, 0.4, _n6 + 0.4 * _n2)
+            _F += 0.13 * _ss(0.75, 0.98, 0.5 + 0.5 * _np.sin(0.55 * _ds + 3.0 * _n1 + 2.0 * _n3 + 1.5 * _n5)) * _np.exp(-((_ds - 38.0) / 12.0) ** 2)   # streaks drifting out past the bar
+            # white water stands: a broken crest is a tumbling roll a hand or two higher than the green water beside it, lumpy
+            _z = _np.where(_land, _z, _z + 0.30 * _np.clip(_F, 0, 1) ** 2 * (_bar + 0.4 * _np.exp(-((_ds - 12.0) / 4.0) ** 2)) * (0.6 + 0.8 * _lump))
+            return _z, _F
+        _z, _F = _surf(0.0); _Fc = _np.zeros_like(_F)
         # rocks standing in the water wear a collar of foam
         _nr = 0
         for _it in S['items']:
@@ -143,8 +149,8 @@ if DAY and not AREA_RUN and globals().get('_SEA_SHALLOWS'):
             _rr = min(5.0, 1.4 + 1.6 * float(_it.get('s', 1.0)))
             _sl = (slice(_cj - 6, _cj + 7), slice(_ci - 6, _ci + 7))
             _r2 = (_X[_sl] - _it['x']) ** 2 + (_Y[_sl] - _it['y']) ** 2
-            _F[_sl] += 0.7 * _np.exp(-_r2 / (_rr * _rr)) * (0.5 + 0.5 * _torn[_sl]); _nr += 1
-        _F = _np.where(_land, 0.0, _np.clip(_F, 0.0, 1.0)) * float(os.environ.get('SEA_FOAM', '1.0'))
+            _Fc[_sl] += 0.7 * _np.exp(-_r2 / (_rr * _rr)) * (0.5 + 0.5 * _torn[_sl]); _nr += 1
+        _F = _np.where(_land, 0.0, _np.clip(_F + _Fc, 0.0, 1.0)) * float(os.environ.get('SEA_FOAM', '1.0'))
         # ---- the fine sheet: every square with a corner within 95 m of the land (and not more than 3 m inside it)
         _keep = (_d <= 95.0) & (_din <= 3.0)
         _keep[0, :] = _keep[-1, :] = False; _keep[:, 0] = _keep[:, -1] = False
@@ -260,6 +266,7 @@ if DAY and not AREA_RUN and globals().get('_SEA_SHALLOWS'):
             _wn1 = _noise(0.35, 4.0, _pos); _wn2 = _noise(2.2, 3.0, _pos)
             _reach = float(os.environ.get('SEA_WET', '7.5'))                         # how far up the sand the last big wash went, metres
             _dd = _M('ADD', _wa.outputs['Fac'], _M('ADD', _M('MULTIPLY', _M('SUBTRACT', _wn1.outputs['Fac'], 0.5), 5.0), _M('MULTIPLY', _M('SUBTRACT', _wn2.outputs['Fac'], 0.5), 0.8)))
+            _wash = _N.new('ShaderNodeValue'); _wash.outputs[0].default_value = 0.0; globals()['_SEA_WASH'] = _wash; _dd = _M('SUBTRACT', _dd, _wash.outputs[0])      # (the wash's reach moves with sea_time)
             _wet = _M('SUBTRACT', 1.0, _MR(_dd, _reach * 0.45, _reach, 0.0, 1.0, True))                # 1 at the water, 0 where the sand is dry
             _sheen = _M('SUBTRACT', 1.0, _MR(_dd, 0.0, _reach * 0.55, 0.0, 1.0, True))                 # the part still holding water on top
             # the wash's own foam: a thin line at its reach, lace below it near the water
@@ -279,6 +286,39 @@ if DAY and not AREA_RUN and globals().get('_SEA_SHALLOWS'):
             print('SEA wet sand:', len(_wm.polygons), 'triangles on the sand\'s own corners, a wash of', _reach, 'm', flush=True)
         except Exception:
             import traceback; traceback.print_exc()
+    except Exception:
+        import traceback; traceback.print_exc()
+    # ---------------------------------------------------------------- the sea in time: sea_time(t) moves what stands here to t seconds,
+    # in place (corners and values rewritten, no new objects). t = 0 is the still picture. The film loop calls it before each frame.
+    try:
+        _SEA_CO = _np.stack([_vx, _vy, _vz], -1).astype(_np.float32); _SEA_FOAM_K = float(os.environ.get('SEA_FOAM', '1.0')); _SEA_FLOAT = None
+        def sea_time(t):
+            global _SEA_FLOAT
+            z, F = _surf(float(t)); F = _np.where(_land, 0.0, _np.clip(F + _Fc, 0.0, 1.0)) * _SEA_FOAM_K
+            co = _SEA_CO.copy(); co[:, 2] = z.ravel()[_used]
+            me = _fo.data; me.vertices.foreach_set('co', co.ravel()); me.attributes['sea_foam'].data.foreach_set('value', F.ravel()[_used].astype(_np.float32)); me.update()
+            if globals().get('_SEA_WASH'): _SEA_WASH.outputs[0].default_value = 1.6 * math.sin(6.2832 * t / _TW)
+            for f in globals().get('_SEA_DRIFT', []): f(float(t))
+            # buoys and trap markers ride the water under them
+            if _SEA_FLOAT is None:
+                _SEA_FLOAT = []
+                for nm in ('sea_buoys', 'sea_buoy_poles', 'sea_buoy_flags'):
+                    o = bpy.data.objects.get(nm)
+                    if not o or not len(o.data.vertices): continue
+                    c = _np.empty(len(o.data.vertices) * 3, _np.float32); o.data.vertices.foreach_get('co', c); c = c.reshape(-1, 3)
+                    jj = _np.clip(_np.rint(c[:, 1] - _gy0).astype(int), 0, _GY - 1); ii = _np.clip(_np.rint(c[:, 0] - _gx0).astype(int), 0, _GX - 1); _SEA_FLOAT.append((o, c, jj, ii))
+            z0 = _z
+            for o, c, jj, ii in _SEA_FLOAT:
+                q = c.copy(); q[:, 2] += 0.8 * _bl_t(z - z0)[jj, ii]; o.data.vertices.foreach_set('co', q.ravel()); o.data.update()
+        def _bl_t(a):
+            for ax in (0, 1): a = (a + _np.roll(a, 1, ax) + _np.roll(a, -1, ax)) / 3.0
+            return a
+        # (parts that run later use names like _z and _n1 for things of their own: these functions keep the names as they stand here)
+        import types as _ty; _SEA_NS = dict(globals())
+        for _fn in ('_ss', '_bl_t', '_surf', 'sea_time'): _SEA_NS[_fn] = _ty.FunctionType(globals()[_fn].__code__, _SEA_NS, _fn, globals()[_fn].__defaults__)
+        sea_time = _SEA_NS['sea_time']
+        import time as _tm; _t0 = _tm.time(); sea_time(1.7); sea_time(0.0); print('SEA time: sea_time(t) ready, %.2f s a call' % ((_tm.time() - _t0) / 2), flush=True)
+        if float(os.environ.get('SEA_T', '0') or 0): sea_time(float(os.environ['SEA_T']))              # a still at another moment
     except Exception:
         import traceback; traceback.print_exc()
     mark('shallows')
