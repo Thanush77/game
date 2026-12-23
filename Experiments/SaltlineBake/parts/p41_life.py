@@ -143,6 +143,57 @@ if DAY and (not AREA_RUN or os.environ.get('LIFE_AREA', '1') == '1') and S.get('
             for x in (-0.28 * L, 0.05 * L):
                 for y in (-B * 0.38, B * 0.38): _cyl(_STEEL, M @ _T(x, y, 0), 0.018, 0.55, 1.95, 6)
             _box(_CLOTH_B, M @ _T(-0.115 * L, 0, 1.97), 0.4 * L, B * 0.9, 0.012)
+    # (23 December, afternoon) enlarged, the huts looked like models: flat roofs, razor edges, bare walls. What follows is what a
+    # real one shows from a car: wavy tin with lifted corners, shutters, braces, pipes, posters, things on hooks. Frames only.
+    FINE = not AREA_RUN
+    def _tin(M, w, d, lift=0.02):
+        """one sheet of corrugated tin, its waves real (8 cm apart, 1 cm deep), running down the slope (y); a corner may curl up"""
+        if not FINE: _box(_TIN, M, w, d, 0.006); return
+        k_ = _TIN.get('uvs', 1.0); nx = max(12, int(w / 0.08) * 6); ny = 5; u0 = _rnd.random() * 3; v0 = _rnd.random() * 3; c = _rnd.choice((-1, 1)); G = {}
+        for i in range(nx + 1):
+            for j in range(ny + 1):
+                x = (i / nx - 0.5) * w; y = (j / ny - 0.5) * d; e = max(0.0, abs(y) / (d / 2) - 0.6) / 0.4
+                G[i, j] = M @ Vector((x, y, 0.01 * math.sin(2 * math.pi * x / 0.08) + lift * e * e * (0.5 + 0.5 * c * x / (w / 2)) - 0.008 * math.cos(math.pi * y / d)))
+        for i in range(nx):
+            for j in range(ny):
+                q = ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)); _quad(_TIN, [G[t] for t in q], [((u0 + (t[0] / nx) * w) * k_, (v0 + (t[1] / ny) * d) * k_) for t in q])
+    def _bar(mat, a_, b_, t=0.05):
+        """a straight bar from a_ to b_ (world places)"""
+        d_ = b_ - a_
+        if d_.length < 1e-3: return
+        _box(mat, _LM.Translation((a_ + b_) / 2) @ d_.to_track_quat('X', 'Z').to_matrix().to_4x4(), d_.length, t, t)
+    def _wire(a_, b_, sag=0.25, r=0.008, n=12):
+        """a cable hanging between two places"""
+        prev = None
+        for k in range(n + 1):
+            t = k / n; q = a_.lerp(b_, t) - Vector((0, 0, sag * 4 * t * (1 - t)))
+            if prev is not None: _bar(_DARK, prev, q, r * 2)
+            prev = q
+    def _shutter(M, w, h, mat, open_=0.0):
+        """a boarded shutter with two battens, hung at its left edge"""
+        Mh = M @ _T(-w / 2, 0, 0) @ _RZ(-open_) @ _T(w / 2, 0, 0); n = max(3, int(w / 0.12))
+        for k in range(n): _box(mat, Mh @ _T(-w / 2 + (k + 0.5) * w / n, 0, _rnd.uniform(-0.006, 0.006)), w / n - 0.006, 0.02, h)
+        for z in (-h * 0.32, h * 0.32): _box(mat, Mh @ _T(0, -0.02, z), w * 0.94, 0.02, 0.07)
+    def _ring(mat, mat2, M, R=0.36, r=0.065):
+        """a lifebuoy: a ring in four coloured quarters, its hole along y"""
+        N, K = 32, 10
+        for i in range(N):
+            for j in range(K):
+                def pt(i_, j_):
+                    a = 2 * math.pi * i_ / N; b = 2 * math.pi * j_ / K; q = R + r * math.cos(b); return M @ Vector((q * math.cos(a), r * math.sin(b), q * math.sin(a)))
+                _quad(mat if (i // 4) % 2 else mat2, [pt(i, j), pt(i + 1, j), pt(i + 1, j + 1), pt(i, j + 1)], [(0, 0), (0.1, 0), (0.1, 0.1), (0, 0.1)])
+    def _hang(M, w, y, z):
+        """things a stall hangs from its front beam: strings of packets, bananas, a bulb"""
+        cols = [_paint('pk_red', (0.6, 0.06, 0.05), 0.35, 0.1), _paint('pk_yel', (0.8, 0.55, 0.05), 0.35, 0.1), _paint('pk_grn', (0.08, 0.4, 0.12), 0.35, 0.1), _paint('pk_blu', (0.05, 0.18, 0.55), 0.35, 0.1), _paint('pk_org', (0.8, 0.28, 0.04), 0.35, 0.1)]
+        x = -w / 2 + 0.25
+        while x < w / 2 - 0.2:
+            c = _rnd.choice(cols); n = _rnd.randint(4, 8)
+            for k in range(n): _box(c, M @ _T(x + _rnd.uniform(-0.008, 0.008), y, z - 0.09 - k * 0.12) @ _RZ(_rnd.uniform(-0.5, 0.5)) @ _RX(_rnd.uniform(-0.1, 0.1)), 0.1, 0.018, 0.105)
+            x += _rnd.uniform(0.13, 0.3)
+        ban = _paint('banana', (0.72, 0.55, 0.06), 0.5, 0.35)
+        for bx in (-w * 0.12, w * 0.3):
+            for k in range(26):
+                a_ = k * 2.4; zz = z - 0.12 - 0.012 * k; Mb = M @ _T(bx + 0.07 * math.cos(a_), y - 0.12 + 0.07 * math.sin(a_), zz) @ _RZ(a_) @ _LM.Rotation(0.9, 4, 'Y'); _cyl(ban, Mb, 0.017, -0.07, 0.07, 6)
     def _heap(mat, c, r, h):
         """a tipped heap of gravel or sand"""
         rings = 6; seg = 16; P_ = {}
@@ -278,10 +329,27 @@ if DAY and (not AREA_RUN or os.environ.get('LIFE_AREA', '1') == '1') and S.get('
         for k in range(int((w + 0.9) / 0.78) + 1):                               # tin sheets, lapped, each a little askew
             x = -(w + 0.9) / 2 + 0.39 + k * 0.78
             if x > (w + 0.9) / 2: break
-            _box(_TIN, M @ _T(x, _rnd.uniform(-0.04, 0.04), (hf + hb) / 2 + 0.07 + (k % 2) * 0.012) @ _RX(th + _rnd.uniform(-0.01, 0.01)), 0.84, d + 1.0, 0.006)
+            _tin(M @ _T(x, _rnd.uniform(-0.04, 0.04), (hf + hb) / 2 + 0.07 + (k % 2) * 0.014) @ _RX(th + _rnd.uniform(-0.012, 0.012)), 0.84, d + 1.0, _rnd.uniform(0.0, 0.07))
         for sy, h in ((-1, hf), (1, hb)): _box(_PLANK, M @ _T(0, sy * (d / 2 - 0.05), h + 0.02), w + 0.5, 0.07, 0.1)
         for x in (-w / 2 + 0.05, 0.0, w / 2 - 0.05): _box(_PLANK, M @ _T(x, 0, (hf + hb) / 2 + 0.03) @ _RX(th), 0.06, d + 0.6, 0.09)
         if board: _box(board, M @ _T(0, -d / 2 - 0.06, hf - 0.28), min(2.2, w * 0.6), 0.025, 0.42)
+        if FINE:
+            try:
+                for sx in (-1, 1):                                                        # corner boards, a window with its shutter on each side wall, cross battens
+                    for sy in (-1, 1): _box(_PLANK, M @ _T(sx * (w / 2 + 0.012), sy * (d / 2 - 0.05), (hf if sy < 0 else hb) / 2 - 0.05), 0.02, 0.12, (hf if sy < 0 else hb))
+                    Mw = M @ _T(sx * (w / 2 + 0.03), 0.1, 1.35) @ _RZ(sx * math.pi / 2)
+                    _box(_DARK, Mw @ _T(0, 0.012, 0), 0.72, 0.01, 0.62)
+                    for z in (-0.35, 0.35): _box(_PLANK, Mw @ _T(0, -0.005, z), 0.86, 0.04, 0.07)
+                    for x in (-0.4, 0.4): _box(_PLANK, Mw @ _T(x, -0.005, 0), 0.07, 0.04, 0.7)
+                    _shutter(Mw @ _T(0, -0.035, 0), 0.74, 0.64, wall if wall is not _PLANK else _BLUE, _rnd.uniform(0.3, 1.9))
+                for z in (0.35, hb - 0.35): _box(_PLANK, M @ _T(0, d / 2 + 0.012, z), w - 0.1, 0.022, 0.1)
+                for k in range(3):                                                        # stones and a tyre keep the tin down in the wind
+                    y = _rnd.uniform(-0.3, 0.3) * d; x = _rnd.uniform(-0.4, 0.4) * w; bm_, _u = _bmof(_CONC)
+                    _lb.ops.create_icosphere(bm_, subdivisions=2, radius=0.13, matrix=M @ _T(x, y, (hf + hb) / 2 + 0.14 + (hb - hf) * y / d) @ _RZ(_rnd.uniform(0, 3)) @ _LM.Scale(1.5, 4, (1, 0, 0)))
+                if front == 'open': _hang(M, w - 0.3, -d / 2 + 0.02, hf - 0.02)
+                for x in (-w * 0.3, w * 0.25): _box(_paint('jar', (0.55, 0.42, 0.25), 0.15, 0.2), M @ _T(x, d / 2 - 0.2, 1.38), 0.16, 0.14, 0.22)
+            except Exception:
+                _ltb.print_exc()
 
     def _clutter(s, o, al, things):
         for name, do, da, rz, kw in things:
@@ -427,6 +495,12 @@ if DAY and (not AREA_RUN or os.environ.get('LIFE_AREA', '1') == '1') and S.get('
                     _quad(_GRAV, [s.P(o0, a0, 0.035), s.P(o0, a1, 0.035), s.P(o1, a1, 0.035), s.P(o1, a0, 0.035)], [(a0 * 0.6, o0 * 0.6), (a1 * 0.6, o0 * 0.6), (a1 * 0.6, o1 * 0.6), (a0 * 0.6, o1 * 0.6)])
             _cyl(_STEEL, s.M(6.5, 6.4), 0.03, -0.3, 2.7, 8); _box(_SIGNB, s.M(6.5, 6.4, dz=2.4), 0.5, 0.02, 0.5)
             _put('metal_trash_can', s.P(8.4, -4.2), s.hd + math.pi / 2); _put('trashbag', s.P(8.9, -5.2), s.hd)
+            if FINE:
+                _box(_CONC, M @ _T(0, -1.27, 2.28) @ _RX(0.05), 4.4, 0.1, 0.26)                                    # the roof's lip, a drain pipe, old notices, a seat edge worn by use
+                _cyl(_paint('pvc', (0.55, 0.55, 0.52), 0.5, 0.4), M @ _T(-1.97, 0.62, 0), 0.04, 0.0, 2.3, 10)
+                for k, (x, z, w_, h_, c_) in enumerate(((-1.2, 1.55, 0.42, 0.6, (0.62, 0.56, 0.42)), (-0.65, 1.62, 0.3, 0.42, (0.5, 0.12, 0.08)), (0.25, 1.58, 0.6, 0.45, (0.55, 0.6, 0.62)), (0.95, 1.5, 0.35, 0.5, (0.7, 0.55, 0.15)), (1.0, 1.72, 0.3, 0.2, (0.2, 0.35, 0.5)))):
+                    _box(_paint('bill%d' % k, c_, 0.8, 0.5), M @ _T(x, 0.672, z) @ _LM.Rotation(_rnd.uniform(-0.05, 0.05), 4, 'Y'), w_, 0.006, h_)
+                _box(_WHITEP, M @ _T(0, 0.675, 2.05), 1.6, 0.012, 0.28)
             print('LIFE shelter built', flush=True)
     except Exception:
         _ltb.print_exc()
@@ -435,7 +509,7 @@ if DAY and (not AREA_RUN or os.environ.get('LIFE_AREA', '1') == '1') and S.get('
         if s:
             M = s.M(-15.5, 0.0, math.pi)
             _hut(M, 6.6, 4.6, 2.35, 3.3, _PEEL, 'door', None)
-            _box(_TIN, M @ _T(0, -3.2, 2.2) @ _RX(0.13), 6.9, 2.0, 0.006)                                           # the veranda's tin, on three posts
+            _tin(M @ _T(0, -3.2, 2.2) @ _RX(0.13), 6.9, 2.0, 0.03)                                           # the veranda's tin, on three posts
             for sx in (-3.1, 0.0, 3.1): _box(_PLANK, M @ _T(sx, -4.05, 0.95), 0.09, 0.09, 2.5)
             _box(_PLANK, M @ _T(-1.9, -2.75, 0.25), 1.6, 0.4, 0.05); _box(_CONC, M @ _T(0, -3.3, -0.12), 6.8, 2.2, 0.3)
             Ml = s.M(-10.6, 7.5)                                                                                    # washing on a line beside it
@@ -464,6 +538,19 @@ if DAY and (not AREA_RUN or os.environ.get('LIFE_AREA', '1') == '1') and S.get('
             for k in range(7): _box(_PLANK, M @ _T(0, 2.3 - k * 0.1, 0.25 + k * 0.32), 0.55, 0.035, 0.035)
             _cyl(_WHITEP, s.M(9.8, 3.2), 0.035, -0.4, 7.0, 8)                                                        # a flag on a pole
             Mf = s.M(9.8, 3.2, dz=6.2); _awning(_CLOTH_R, Mf @ _RX(math.pi / 2) @ _T(0.7, 0, 0), 1.3, 0.8, 0.0, 0.0, 0.07, poles=False)
+            if FINE:
+                L_ = [(-1.15, -1.15), (1.15, -1.15), (1.15, 1.15), (-1.15, 1.15)]
+                for k in range(4):                                                                                  # braces between the legs, joists under the deck
+                    (x0_, y0_), (x1_, y1_) = L_[k], L_[(k + 1) % 4]
+                    _bar(_PILE, M @ Vector((x0_, y0_, 0.35)), M @ Vector((x1_, y1_, 2.1)), 0.06); _bar(_PILE, M @ Vector((x1_, y1_, 0.35)), M @ Vector((x0_, y0_, 2.1)), 0.06)
+                for k in range(7): _box(_PLANK, M @ _T(-1.35 + k * 0.45, 0, 2.2), 0.06, 3.0, 0.14)
+                for sx in (-1.45, 1.45): _box(_PLANK, M @ _T(sx, 0, 2.8), 0.04, 3.0, 0.05)
+                _ring(_REDP, _WHITEP, M @ _T(0.55, 1.34, 3.55)); _ring(_REDP, _WHITEP, M @ _T(-1.52, -0.6, 2.86) @ _RZ(math.pi / 2))
+                _cyl(_STEEL, M @ _T(-1.0, 1.2, 4.3), 0.015, 0.0, 1.6, 6)
+                for k in range(4): _box(_STEEL, M @ _T(-1.0, 1.2, 5.0 + k * 0.22), 0.7 - 0.12 * k, 0.012, 0.012)
+                PLs = S.get('poles', [])
+                if PLs:
+                    q = min(PLs, key=lambda t: (t[0] - s.c.x) ** 2 + (t[1] - s.c.y) ** 2); _wire(Vector((q[0], q[1], q[2] + 6.8)), M @ Vector((1.1, 1.2, 4.5)), 0.5)
             print('LIFE watch hut built', flush=True)
     except Exception:
         _ltb.print_exc()
@@ -475,8 +562,15 @@ if DAY and (not AREA_RUN or os.environ.get('LIFE_AREA', '1') == '1') and S.get('
                 for sy in (-0.8, 0.8): _box(_CONC, M @ _T(sx, sy, 1.0), 0.24, 0.24, 2.4)
             _box(_CONC, M @ _T(0, 0, 2.27), 2.3, 2.3, 0.16); _cyl(_TANKB, M, 0.98, 2.36, 4.1, 22); _cyl(_TANKB, M, 0.3, 4.1, 4.2, 12)
             _cyl(_STEEL, M @ _T(1.02, 0, 0), 0.03, -0.2, 3.9, 6)
-            Mh = s.M(10.0, 4.6); _box(_CONC, Mh @ _T(0, 0, 0.95), 2.0, 1.8, 2.1); _box(_TIN, Mh @ _T(0, 0, 2.06) @ _RX(-0.14), 2.5, 2.3, 0.006); _box(_BLUE, Mh @ _T(0.3, -0.91, 0.95), 0.8, 0.03, 1.9)
+            Mh = s.M(10.0, 4.6); _box(_CONC, Mh @ _T(0, 0, 0.95), 2.0, 1.8, 2.1); _tin(Mh @ _T(0, 0, 2.06) @ _RX(-0.14), 2.5, 2.3, 0.04); _box(_BLUE, Mh @ _T(0.3, -0.91, 0.95), 0.8, 0.03, 1.9)
             _clutter(s, 9.2, -3.6, [('Barrel_01', 0.0, 0.0, 0.0, {}), ('metal_jerrycan', 0.5, 0.6, 0.0, {})])
+            if FINE:
+                for k in range(7): _cyl(_TANKB, M, 1.005, 2.5 + k * 0.23, 2.56 + k * 0.23, 28)                          # the tank's ribs, its shoulder, pipes and a tap
+                _cyl(_TANKB, M, 0.75, 4.08, 4.16, 24)
+                for z in (0.55, 1.55): _box(_CONC, M @ _T(0, -0.8, z), 1.6, 0.14, 0.16); _box(_CONC, M @ _T(-0.8, 0, z), 0.14, 1.6, 0.16)
+                _bar(_STEEL, M @ Vector((1.02, 0, 0.3)), M @ Vector((1.02, 2.8, 0.3)), 0.05); _bar(_STEEL, M @ Vector((1.02, 0, 3.9)), M @ Vector((0.4, 0, 4.15)), 0.05)
+                for sx in (-0.18, 0.18): _bar(_STEEL, M @ Vector((-1.25, sx, 0.0)), M @ Vector((-1.05, sx, 4.1)), 0.03)
+                for k in range(13): _bar(_STEEL, M @ Vector((-1.24 + 0.015 * k, -0.18, 0.3 + 0.3 * k)), M @ Vector((-1.24 + 0.015 * k, 0.18, 0.3 + 0.3 * k)), 0.022)
             print('LIFE tank built', flush=True)
     except Exception:
         _ltb.print_exc()
@@ -564,6 +658,36 @@ if DAY and (not AREA_RUN or os.environ.get('LIFE_AREA', '1') == '1') and S.get('
             if k % 3 == 0: _put('utility_box_01', Vector((p[0] - math.sin(p[3]) * 0.42, p[1] + math.cos(p[3]) * 0.42, _gz(p[0], p[1], p[2]))), p[3] + math.pi / 2)
     except Exception:
         _ltb.print_exc()
+    # ---------------------------------------------------------------- years of sun and rain on every built thing: streaks that run
+    # down from above, grime in patches, and edges that catch the light because nothing real has a razor edge
+    if FINE:
+        for nm, (b, uvl, mat) in _LB.items():
+            try:
+                nt = mat.node_tree; pb = nt.nodes['Principled BSDF']; N = nt.nodes.new; Lk = nt.links.new
+                if any(k in nm for k in ('gravel', 'sandheap', 'cloth', 'net', 'pk_', 'coconut', 'husk')): continue
+                tc = N('ShaderNodeTexCoord'); mp = N('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (7.0, 7.0, 0.55); Lk(tc.outputs['Object'], mp.inputs['Vector'])
+                st = N('ShaderNodeTexNoise'); st.inputs['Scale'].default_value = 1.6; st.inputs['Detail'].default_value = 7.0; st.inputs['Roughness'].default_value = 0.62; Lk(mp.outputs['Vector'], st.inputs['Vector'])
+                gr = N('ShaderNodeTexNoise'); gr.inputs['Scale'].default_value = 0.9; gr.inputs['Detail'].default_value = 8.0; Lk(tc.outputs['Object'], gr.inputs['Vector'])
+                r1 = N('ShaderNodeMapRange'); r1.inputs[1].default_value = 0.44; r1.inputs[2].default_value = 0.66; r1.inputs[3].default_value = 0.0; r1.inputs[4].default_value = 0.62; Lk(st.outputs['Fac'], r1.inputs[0])
+                r2 = N('ShaderNodeMapRange'); r2.inputs[1].default_value = 0.4; r2.inputs[2].default_value = 0.75; r2.inputs[3].default_value = 0.0; r2.inputs[4].default_value = 0.4; Lk(gr.outputs['Fac'], r2.inputs[0])
+                mxv = N('ShaderNodeMath'); mxv.operation = 'MAXIMUM'; Lk(r1.outputs[0], mxv.inputs[0]); Lk(r2.outputs[0], mxv.inputs[1])
+                mu = N('ShaderNodeMix'); mu.data_type = 'RGBA'; mu.blend_type = 'MULTIPLY'; Lk(mxv.outputs[0], mu.inputs[0]); mu.inputs[7].default_value = (0.36, 0.29, 0.21, 1) if any(k in nm for k in ('tin', 'steel', 'white', 'hull', 'redp')) else (0.42, 0.4, 0.34, 1)
+                bc = pb.inputs['Base Color']
+                if bc.is_linked: src = bc.links[0].from_socket; Lk(src, mu.inputs[6])
+                else: mu.inputs[6].default_value = tuple(bc.default_value)
+                Lk(mu.outputs[2], bc)
+                bv = N('ShaderNodeBevel'); bv.samples = 4; bv.inputs['Radius'].default_value = 0.006
+                nl = pb.inputs['Normal']
+                if nl.is_linked:
+                    nn = nl.links[0].from_node
+                    if nn.type != 'NORMAL_MAP': continue
+                    # (the scan's own bumps stay; the soft edge is added to them)
+                    ad = N('ShaderNodeVectorMath'); ad.operation = 'ADD'; nz_ = N('ShaderNodeVectorMath'); nz_.operation = 'NORMALIZE'
+                    gm = N('ShaderNodeNewGeometry'); sb = N('ShaderNodeVectorMath'); sb.operation = 'SUBTRACT'; Lk(bv.outputs[0], sb.inputs[0]); Lk(gm.outputs['Normal'], sb.inputs[1])
+                    Lk(nn.outputs['Normal'], ad.inputs[0]); Lk(sb.outputs[0], ad.inputs[1]); Lk(ad.outputs[0], nz_.inputs[0]); Lk(nz_.outputs[0], nl)
+                else: Lk(bv.outputs[0], nl)
+            except Exception:
+                _ltb.print_exc()
     try:
         for nm, (b, uvl, mat) in _LB.items():
             _lb.ops.recalc_face_normals(b, faces=b.faces[:])

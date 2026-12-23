@@ -1,6 +1,6 @@
-5560 6050 5400 5850 96
-TURNS=28 28 22 25
-VIEWS=2
+5400 5790 6150 6290 96
+TURNS=22 14 20 20
+LOOK_DIST=1
 LOOK_W=1434
 LOOK_H=660
-# look: the working beach (boats pulled up, nets drying, thatch sunshades, a football pitch, fire rings), birds on the wires, the shelter painted
+# look: the built things weathered: wavy tin, shutters, notices, braces, lifebuoys, ribs and pipes, things hung in the stall, rain streaks, soft edges
