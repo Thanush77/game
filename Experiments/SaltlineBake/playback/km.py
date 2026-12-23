@@ -3,19 +3,23 @@ KM names the jobs (JOB S0 FROM TO STEP); a job's views lie on branch saltline-km
 import json, os, subprocess, sys, glob, shutil
 HERE = os.path.dirname(os.path.abspath(__file__)); KM = os.path.join(HERE, '..', 'KM'); JOBS = [[float(q) for q in l.split()[1:5]] for l in open(KM) if l.startswith('JOB ')] if os.path.exists(KM) else []
 def span(j): s0, a, b, st = JOBS[j]; return s0 + a, s0 + b, st
-def get(url, branch, to):
+def get(url, branch, to, only=None):
     d = os.path.join(os.environ.get('KM_TMP', '/tmp'), 'km-' + branch); shutil.rmtree(d, ignore_errors=True); r = subprocess.run(['git', 'clone', '-q', '--depth', '1', '-b', branch, url, d], capture_output=True, text=True)
     if r.returncode: print('not there:', branch, r.stderr[-200:]); return False
     os.makedirs(to, exist_ok=True)
-    for f in glob.glob(d + '/playback/*'): shutil.move(f, os.path.join(to, os.path.basename(f)))
+    for f in glob.glob(d + '/playback/*'):
+        if only and os.path.basename(f)[0] not in only: continue
+        shutil.move(f, os.path.join(to, os.path.basename(f)))
     shutil.rmtree(d); return True
 if sys.argv[1] == 'list': print(json.dumps([dict(n=j, only='%g %g' % span(j)[:2]) for j in range(len(JOBS))]))
 elif sys.argv[1] == 'fetch':
     url, run, j, to = sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5]; a, b, st = span(j)
     if not get(url, 'saltline-km-%s-%d' % (run, j), to): sys.exit(3)
+    car = os.environ.get('CARRUN')          # the car's pictures come from a run of their own (PLAYBACK_CAR=1, the same jobs, the same scenery)
+    if car: get(url, 'saltline-km-%s-%d' % (car, j), to, 'cd')
     for i in range(len(JOBS)):          # the jobs on both sides: the views next to this job's own help to see behind things, and carry the nearest car picture
         x, y, _ = span(i)
-        if i != j and (0 < x - b <= st * 1.5 or 0 < a - y <= st * 1.5): get(url, 'saltline-km-%s-%d' % (run, i), to)
+        if i != j and (0 < x - b <= st * 1.5 or 0 < a - y <= st * 1.5): get(url, 'saltline-km-%s-%d' % (run, i), to); car and get(url, 'saltline-km-%s-%d' % (car, i), to, 'cd')
 elif sys.argv[1] == 'join':
     # (what is there is asked of the repository, so this also works where no KM file lies: on the Mac)
     url, run, out = sys.argv[2:5]; ix = None; miss = []; there = subprocess.run(['git', 'ls-remote', url, 'refs/heads/saltline-kmp-%s-*' % run], capture_output=True, text=True, check=True).stdout.split()
