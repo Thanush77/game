@@ -69,8 +69,8 @@ jobs:
         run: |
           set -o pipefail
           # (many frames died with exit 143 a minute in: the machine's memory and disk are written down every 10 s so the cause is on record)
-          ( while sleep 10; do echo "MEM $(free -m | awk 'NR==2{print $3}') MB used of $(free -m | awk 'NR==2{print $2}'), disk free $(df -m ~ | awk 'NR==2{print $4}') MB, $(date -u +%H:%M:%S)" >> ~/mem.log; done ) &
-          ~/blender/blender -b --python Experiments/SaltlineBake/bake.py -- ~/section ~/assets ~/out $SPP 1024 2>&1 | tee ~/bake.log | grep -E 'STEP|DONE|Error|Traceback|SKY|CAPTURE|SEA|LITTER|AIR|GROUND|SPEED|LIFE|SURF|PLANT|FAR|CAR|PLACE' | tail -n 120
+          ( while sleep 10; do echo "MEM $(free -m | awk 'NR==2{print $3}') MB used of $(free -m | awk 'NR==2{print $2}'), disk free $(df -m ~ | awk 'NR==2{print $4}') MB, $(date -u +%H:%M:%S)" | tee -a ~/mem.log; done ) &
+          ~/blender/blender -b --python Experiments/SaltlineBake/bake.py -- ~/section ~/assets ~/out $SPP 1024 2>&1 | tee ~/bake.log | grep --line-buffered -E 'STEP|DONE|Error|Traceback|SKY|CAPTURE|SEA|LITTER|AIR|GROUND|SPEED|LIFE|SURF|PLANT|FAR|CAR|PLACE' | cut -c1-240
       - name: Save the frame to the branch
         if: always() && env.SKIP != '1'
         run: |
