@@ -93,6 +93,7 @@ if DAY and not AREA_RUN and S.get('life') and os.environ.get('ALIVE', '1') != '0
                 for w, m, sg in ws: w.matrix_local = m @ _AM.Rotation(sg * d / R, 4, 'Y')
             turn(_arnd.uniform(0, 3)); return b, turn
         def _drive(b, turn, m0, v, o, way, half=1.3):
+            if os.environ.get('ALIVE_TRAFFIC', '1') == '0': b.matrix_world = _AM.Translation((0, 0, -500)); return     # (stored views: what drives on the road is drawn live)
             """from metre m0 at v metres a second, o metres toward the sea; way 1: with us, -1: toward us"""
             def f(t):
                 m = m0 + way * v * t; p, h = _aroad(m, o); a, _ = _aroad(m + way * half, o); c, _ = _aroad(m - way * half, o); h += 0 if way > 0 else math.pi

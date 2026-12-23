@@ -1,3 +1,10 @@
-5940 6340 15 72 3 48 10
-PLAYBACK_TEST=16.5:0:0;25.5:1.5:0;34.5:-1.5:0.1;43.5:0:0;52.5:3.0:0
-# the stretch for the 16:30 phone run: twenty views 3 m apart, 5955 to 6012 m, the scene as it stands at 13:40; five held-out frames from the game's own camera (on the line, 1.5 m left, 1.5 m right, 3 m left)
+6060 6360 0 30 3 48 14
+PLAYBACK_CAM=film
+PLAYBACK_TANH=0.86
+PLAYBACK_W=3264
+PLAYBACK_H=1536
+PLAYBACK_GRID=544
+PLAYBACK_KEEP=1
+ALIVE_TRAFFIC=0
+PLAYBACK_TEST=1.5:0:0;13.5:0:0;22.0:0.8:0
+# the place, the scene and the camera of the approved jungle-bend picture (look of 15:26, view 4), 23 December 18:00: eleven views 3 m apart, full depth kept, three held-out frames

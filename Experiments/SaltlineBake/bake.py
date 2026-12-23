@@ -136,6 +136,16 @@ if LOOK and os.environ.get('PLAYBACK'):
             f = (look - e).normalized(); r = Vector((f.y, -f.x, 0.0)).normalized(); u = r.cross(f)
             e = e - r * side + Vector((0, 0, up))                              # side: metres to the left of the line
             return e, r, u, f
+        # PLAYBACK_CAM=film: the frames' own camera (the picture that was approved: 74 degrees across, 1.9 m up, 6 m behind the car),
+        # carried along the road; the phone's camera is then set to the same one, so its picture and the cloud's can be laid together
+        _film = os.environ.get('PLAYBACK_CAM') == 'film'
+        if _film:
+            _FL = S['film']
+            def _pose(s_, side=0.0, up=0.0):
+                i = max(0, min(len(_FL) - 2, int(math.floor(s_)))); q_ = s_ - i
+                L_ = lambda k: Vector(_FL[i][k]).lerp(Vector(_FL[i + 1][k]), q_)
+                e = L_('cam'); f = (L_('look') - e).normalized(); r = Vector((f.y, -f.x, 0.0)).normalized(); u = r.cross(f)
+                return e - r * side + Vector((0, 0, up)), r, u, f
         _from, _to, _step = [float(v) for v in os.environ['PLAYBACK'].split()]
         _W = int(os.environ.get('PLAYBACK_W', '3840')); _H = int(os.environ.get('PLAYBACK_H', '1620')); _tanH = float(os.environ.get('PLAYBACK_TANH', '1.4826'))
         _GW = int(os.environ.get('PLAYBACK_GRID', '640')); _GH = int(round(_GW * _H / _W)); _keep = os.environ.get('PLAYBACK_KEEP') == '1'
@@ -144,18 +154,20 @@ if LOOK and os.environ.get('PLAYBACK'):
         for k in range(_n):
             if k % _of == _part: _views.append(('v%06d' % int(round((S['S0'] + _from + k * _step) * 100)), _from + k * _step, 0.0, 0.0, 'view'))
         for k, t_ in enumerate([t for t in os.environ.get('PLAYBACK_TEST', '').split(';') if t.strip()]):
-            if k % _of == _part:
+            if (_n + k) % _of == _part:
                 a_ = [float(v) for v in t_.split(':')]; _views.append(('t%02d' % k, a_[0], a_[1] if len(a_) > 1 else 0.0, a_[2] if len(a_) > 2 else 0.0, 'test'))
         bpy.context.view_layer.use_pass_z = True; bpy.context.view_layer.update()
         _fo = ct.nodes.new('CompositorNodeOutputFile'); _fo.base_path = OUT; _fo.format.file_format = 'OPEN_EXR'; _fo.format.color_depth = '32'; _fo.file_slots[0].path = 'pbdepth_'
         _rl3 = ct.nodes.new('CompositorNodeRLayers'); ct.links.new(_rl3.outputs['Depth'], _fo.inputs[0]); gl.mix = -1.0      # (no glow spread: every pixel is its own place)
         cam.type = 'PERSP'; cam.sensor_fit = 'HORIZONTAL'
+        if _film: gl.mix = -0.8          # (the approved frames' own faint glow)
         scn.render.image_settings.file_format = 'PNG'; scn.render.image_settings.color_mode = 'RGB'; scn.render.image_settings.compression = 15
         print('PLAYBACK', len(_views), 'views here, part', _part, 'of', _of, flush=True)
         for name, s_, side, up, kind in _views:
             t1 = time.time(); e, r, u, f = _pose(s_, side, up)
             co.matrix_world = _PM(((r.x, u.x, -f.x, e.x), (r.y, u.y, -f.y, e.y), (r.z, u.z, -f.z, e.z), (0, 0, 0, 1)))
             if kind == 'view': w_, h_, th_ = _W, _H, _tanH
+            elif _film: w_, h_, th_ = 2868, 1320, 0.75                      # the phone's own frame
             else: w_, h_ = 1434, 660; th_ = math.tan(math.radians(52.75) / 2) * w_ / h_       # the game's camera at 25 m/s
             cam.angle_x = 2 * math.atan(th_); scn.render.resolution_x, scn.render.resolution_y = w_, h_; scn.render.resolution_percentage = 100
             for old in _gl.glob(os.path.join(OUT, 'pbdepth_*.exr')): os.remove(old)
