@@ -69,6 +69,7 @@ jobs:
           mkdir -p $D
           cp ~/out/preview.jpg $D/view-${{ matrix.view }}.jpg 2>/dev/null || true
           [ -f ~/out/capture.npz ] && cp ~/out/capture.npz $D/view-${{ matrix.view }}.npz && cp ~/out/capture.json $D/view-${{ matrix.view }}.json || true
+          [ -f ~/out/sea_depth.png ] && cp ~/out/sea_depth.png $D/view-${{ matrix.view }}-sea-depth.png || true
           # with a line LIST_MODELS=1 in LOOK, frame 1 also writes down Poly Haven's whole list of models and textures (name, kinds, tags), to choose scans from
           if [ "${LIST_MODELS:-}" = "1" ] && [ "${{ matrix.view }}" = "1" ]; then
             for T in models textures; do curl -sS -A 'saltline-bake/1.0' "https://api.polyhaven.com/assets?t=$T" | python3 -c "import json,sys; d=json.load(sys.stdin); [print(k, '|', ','.join(v.get('categories', [])), '|', ','.join(v.get('tags', [])[:12])) for k, v in sorted(d.items())]" > $D/polyhaven-$T.txt || true; done

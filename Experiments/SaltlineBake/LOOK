@@ -1,4 +1,6 @@
-5500 5900 5450 6250 96
-TURNS=62 62 0 0
-LIST_MODELS=1
-# look 25: the shore (shallows as colour, breaking wavelets) from two places, and two road views; Poly Haven's list of scans written down
+5500 5500 5900 5900 24
+TURNS=62 62 62 62
+PV_SEA_DEBUG=1 0 1 0
+LOOK_W=956
+LOOK_H=440
+# look 26: a quick check of where the shallows lie (frames 1 and 3 show the sea in its plain colours)

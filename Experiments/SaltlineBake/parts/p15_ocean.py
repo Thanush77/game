@@ -30,6 +30,7 @@ def water():
                 for _i in range(_G):
                     _h = _tr.ray_cast(_mwi @ Vector((_x0 + (_i + 0.5) * 2 * _half / _G, _y0 + (_j + 0.5) * 2 * _half / _G, 200.0)), Vector((0, 0, -1)), 600.0)
                     if _h[0] is not None and (terrain.matrix_world @ _h[0]).z > 0.02: _land[_j, _i] = True
+            _land0 = _land.copy()
             _cell = 2 * _half / _G; _dist = _np2.where(_land, 0.0, 1e9).astype(_np2.float32)
             for _it in range(1, 40):                                        # how many cells out from the land (to 40 cells)
                 _grow = _land.copy()
@@ -74,6 +75,14 @@ def water():
             nf_ = N.new('ShaderNodeMath'); nf_.operation = 'SUBTRACT'; nf_.inputs[0].default_value = 1.0; L.new(fall.outputs[0], nf_.inputs[1])
             tw2 = N.new('ShaderNodeMath'); tw2.operation = 'MULTIPLY'; L.new(tw.outputs[0], tw2.inputs[0]); L.new(nf_.outputs[0], tw2.inputs[1])
             print('SEA depth map', float(_dep.min()), float(_dep.max()), float((_dep < 4.5).mean()), flush=True)
+            if os.environ.get('SEA_DEBUG') == '1':            # the depth map itself as a picture, and the sea drawn in its plain colours (no light): to see where the shallows lie
+                try:
+                    _dbg = bpy.data.images.new('sea_depth_dbg', _G, _G); _p8 = _np2.zeros((_G, _G, 4), _np2.float32); _p8[..., 0] = _np2.clip(_dep / 6.0, 0, 1); _p8[..., 1] = _land0.astype(_np2.float32); _p8[..., 2] = (_dep < 4.5).astype(_np2.float32); _p8[..., 3] = 1
+                    _dbg.pixels.foreach_set(_p8.ravel()); _dbg.filepath_raw = os.path.join(OUT, 'sea_depth.png'); _dbg.file_format = 'PNG'; _dbg.save()
+                    _em = N.new('ShaderNodeEmission'); L.new(cm, _em.inputs['Color']); _out = next(n_ for n_ in N if n_.bl_idname == 'ShaderNodeOutputMaterial'); L.new(_em.outputs[0], _out.inputs['Surface'])
+                    print('SEA debug: x0 y0 half', _x0, _y0, _half, 'cam', S['cam']['pos'], 'land cells', int(_land0.sum()), flush=True)
+                except Exception:
+                    import traceback; traceback.print_exc()
         except Exception:
             import traceback; traceback.print_exc()
     return m
