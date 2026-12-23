@@ -1,0 +1,102 @@
+view 3 at 48 m, 96 samples, look car
+PLACE shrub_01 400 places, 1 plants in the file
+PLACE coast_rocks_01 25 places, 1 plants in the file
+PLACE boulder_01 36 places, 1 plants in the file
+PLACE calathea_orbifolia_01 174 places, 5 plants in the file
+PLACE rock_face_01 28 places, 1 plants in the file
+PLACE coast_rocks_02 24 places, 1 plants in the file
+PLACE coast_line_01 22 places, 1 plants in the file
+PLACE rock_face_02 24 places, 1 plants in the file
+PLACE periwinkle_plant 743 places, 6 plants in the file
+PLACE shrub_sorrel_01 767 places, 11 plants in the file
+PLACE rock_09 9 places, 1 plants in the file
+PLACE grass_bermuda_01 3790 places, 21 plants in the file
+PLACE celandine_01 750 places, 5 plants in the file
+PLACE weed_plant_02 931 places, 5 plants in the file
+PLACE coast_land_rocks_03 4 places, 1 plants in the file
+PLACE nettle_plant 738 places, 6 plants in the file
+PLACE dandelion_01 729 places, 5 plants in the file
+PLACE sand_rocks_small_01 14 places, 1 plants in the file
+PLACE stone_01 8 places, 1 plants in the file
+PLACE dead_tree_trunk_02 9 places, 1 plants in the file
+PLACE coast_rocks_03 4 places, 1 plants in the file
+PLACE dead_tree_trunk 8 places, 1 plants in the file
+PLACE coast_rocks_05 3 places, 1 plants in the file
+PLACE coast_line_02 6 places, 1 plants in the file
+PLACE coast_land_rocks_02 2 places, 1 plants in the file
+PLACE coast_land_rocks_04 2 places, 1 plants in the file
+PLACE wild_rooibos_bush 23 places, 4 plants in the file
+PLACE plants3d 836
+CAR materials given their own colours: ['Material_2', 'Mirror', 'Hardware', 'plate', 'Brake', 'Rim2', 'Rim1']
+CAR wheels straight, calipers set: [('WheelFrontL', 115, 0.96), ('WheelFrontR', 25, 0.96), ('WheelRearL', 125, 0.96), ('WheelRearR', 125, 0.96)]
+CAR name set on the tail: 239 faces
+CAR details: {'gap': 1302, 'trim': 4557, 'edge': 900, 'reflector': 36, 'led': 144, 'rain': 33, 'amber': 30} faces
+CAR wing on the tail: deck at 0.9365484118461609 wing at 1.22
+CAR tow strap at [-0.55, 1.9, 0.4]
+CAR driver seated
+CAR paint: stripes and road dust on ['Paint 1 Carmine', 'Paint 2 Carmine']
+AIR sky seen by the camera at 1.0 times the photograph
+FAR mountains 455760 points, crest 2260 m
+AIR one slab, its light by the way the ray goes
+AIR slab: 1/e every 16000 m; top 70.0 m, out to 12000.0 m; 24 directions, light from [0.26, 0.27, 0.34] to [0.76, 0.85, 1.02]
+FAR islet 0 at 3100 m: 235 x 235 points 4.0 m apart, top 84 m, 13051 faces, 1087 of surf
+FAR islet 1 at 4300 m: 163 x 163 points 4.0 m apart, top 46 m, 7791 faces, 912 of surf
+FAR islet 2 at 3600 m: 238 x 238 points 5.0 m apart, top 130 m, 10731 faces, 726 of surf
+FAR islet 3 at 5200 m: 253 x 253 points 6.0 m apart, top 49 m, 13160 faces, 590 of surf
+FAR islet 4 at 6100 m: 313 x 313 points 6.0 m apart, top 139 m, 21849 faces, 1006 of surf
+FAR built: 149 houses; lighthouse (x, y, ground, metres from the camera) (-2275, 34, 20.0, 2874) ; masts at bearings [186, 306] heights [809, 616]
+FAR cloud shadows: sheet at 1600.0 m, clear over the camera to 500 m, sun 47.9 deg up
+FAR gulls 21
+SEA shore pieces: 211 scanned pieces stand in or by the water; they add 13754 m2 of land to the terrain's 340424
+SEA sheet: 101236 corners 99933 squares; land corners 354178 of 579040 ; water under 2 m: 32486 ; foam over 0.3: 4496 ; rocks with a collar: 0 ; swell to 1.49 m ; terrain step 2.0
+SEA material: bottom through the water, foam net
+SEA wet sand: 550 triangles on the sand's own corners, a wash of 7.5 m
+SEA time: sea_time(t) ready, 0.17 s a call
+SEA core sheet: 903304 corners 899397 squares, from -0.58 to 2.4 m; foam on 11.8 %; rocks 47 ; far sea 2010 faces; 3.8 s
+SEA core material: foam picture and thin crests
+SEA core spray: 68627 drops
+SEA things: 11 buoys and trap markers
+SEA things: a coaster on the horizon
+PLANT wind: 140 sorts of plant, 71124 places, 24 flexing meshes with 1867525 corners; a call takes 0.11 s
+AIR grade: Khronos PBR Neutral None exposure 0.10000000149011612
+STEP p35_palms 0.0
+STEP p36_plants 11.3
+STEP p37_plantmesh 0.0
+STEP place 0.4
+STEP p38_place 0.0
+STEP p39_litter 0.0
+STEP car 27.7
+STEP p40_car 0.0
+STEP life 0.0
+STEP p41_life 0.0
+STEP alive 0.0
+STEP p42_alive 0.0
+STEP p50_sky 2.0
+STEP sky 7.3
+STEP p55_far 0.0
+STEP far_islets 1.7
+STEP far_built 0.2
+STEP far_life 0.1
+STEP p56_farlife 0.0
+STEP shallows 5.2
+STEP p57_shallows 0.0
+STEP sea core 39.8
+STEP p57s_seacore 0.0
+STEP seathings 0.1
+STEP p58_seathings 0.0
+STEP wind 0.5
+STEP p59_wind 0.0
+STEP grade 0.0
+STEP p60_grade 0.0
+STEP p90_area 0.3
+--- memory (highest, last)
+MEM 7769 MB used of 15983, disk free 60040 MB, 17:26:01
+MEM 6931 MB used of 15983, disk free 60040 MB, 17:27:01
+MEM 6912 MB used of 15983, disk free 60040 MB, 17:27:11
+--- the log's last lines
+AREA streetlights: 'off: the target frame has none'
+AREA chevron signs: none ('no bends')
+AREA roadside: reflectors 54, signs 1, kilometre stones 4
+AREA boats 1
+AREA power-line poles 11
+STEP p90_area 0.3
