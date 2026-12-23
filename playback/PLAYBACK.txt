@@ -1,0 +1,11 @@
+6060 6360 0 99 3 32 17
+PLAYBACK_CAM=film
+PLAYBACK_PNG=1
+PLAYBACK_TANH=0.86
+PLAYBACK_W=3264
+PLAYBACK_H=1536
+PLAYBACK_GRID=544
+PLAYBACK_KEEP=1
+ALIVE=0
+PLAYBACK_TEST=46.5:0:0
+# 23 December 20:45 (Andrew: no people, no other cars): 34 views, 6060 to 6159 m, with what the wind and the water move marked
