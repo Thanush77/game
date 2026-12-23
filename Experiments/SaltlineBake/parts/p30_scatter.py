@@ -33,7 +33,7 @@ for m in sorted({it['m'] for it in S['items']}):
 # The runner has 16 GB and a frame used 14.6 of them (23 December, measured: the scanned rocks of the shore alone cost 1.5 GB while
 # the scene was handed to the path tracer, a tree seen four times 0.7 GB). Rocks, trunks and roots keep their shape with a quarter
 # of their triangles (their picture and normal map carry the grain), so for the frames each heavy one is thinned as it is drawn.
-if not AREA_RUN and os.environ.get('THIN_ROCKS', '1') != '0':
+if not AREA_RUN and os.environ.get('THIN_ROCKS', '0') != '0':
     try:
         _nth = 0
         for m_, c_ in protos.items():
