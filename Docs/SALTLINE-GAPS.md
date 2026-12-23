@@ -396,3 +396,23 @@ cloud's picture inside the box, and the cloud cannot render a whole kilometre of
 **Jungle fix (Surface.swift), first seen in the same run:** the live level's jungle is bright and green now (grey 37 to 53 in the right-hand region); the palms and some bushes are now a little too yellow. The number plate still breaks up.
 
 **Lane:** by USB, devicectl lists the iPhone as `iPhone.coredevice.local` with state `connected`, not by its hardware number as `available (paired)`; `run_saltline.sh` accepts both.
+
+## 23 December, 17:53 to 19:25 IST: playback, second version (not yet run on the phone)
+
+Andrew at 17:53: go on until the phone shows what the cloud's picture shows. What was different and what was done:
+
+- **Camera.** The game looked through 94 degrees, the approved picture through 74. The game's chase camera is now the picture's
+  (`Drive.swift`, `filmCam`; `-wide-camera` for the old one), and the views are taken along the same line (`PLAYBACK_CAM=film`).
+- **Scene.** New views from the final scene at the place of the approved jungle-bend picture: 6060 to 6090 m, eleven views 3 m apart
+  (run 51331784049), about 30 to 45 minutes of a machine each.
+- **Streaks.** `playback/layers.c`, `layers.py`: each view is cut into flat pieces; a square with a depth edge in it is drawn twice, cut
+  out by the pixel; what lies behind has its own picture. The nearer surface wins between two views.
+- **Car.** Rendered by the cloud too, cut out, with its shadow, at the same places (run 51332450105); laid on the live car's place.
+- **Triangles** a frame: 250,960 against 692,000.
+- **Checked against three frames the maths had not seen** (halfway between views): mean error 7.3 to 7.9 of 255, median 3 to 4, 0.01% of pixels
+  or less without a picture. Of the picture 4 to 6% is seen by neither view and is filled in: near leaves at the very edge are where it shows.
+- **Size:** 60 MB for 30 m, about 2 GB a kilometre as packed now: to be made smaller before the kilometre.
+- **Not in yet:** other cars on the road come from the engine's own model; the sea and leaves stand still in the pictures; brake lights;
+  steered front wheels.
+- The Mac holds the files (`saltline-small/saltline047c416.stream/playback`); `EXTRA_ARGS` = `-loud -no-traffic -playback -start-m 768 -crawl 4`.
+- Rendering now: run 51347654502, 6093 to 6159 m.
