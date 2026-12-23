@@ -32,10 +32,15 @@ def terrain_material():
         soil = scan_nodes(nt, 'forest_ground_04', pos, 0.55); grav = scan_nodes(nt, 'gravel_road', pos, 0.7)
         gn = N.new('ShaderNodeTexNoise'); gn.inputs['Scale'].default_value = 0.35; gn.inputs['Detail'].default_value = 5; L.new(pos, gn.inputs['Vector'])
         gF = N.new('ShaderNodeMapRange'); gF.inputs[1].default_value = 0.52; gF.inputs[2].default_value = 0.62; L.new(gn.outputs['Fac'], gF.inputs[0])
-        edgeF = N.new('ShaderNodeMapRange'); edgeF.inputs[1].default_value = 7.0; edgeF.inputs[2].default_value = 5.2; L.new(at.outputs['Fac'], edgeF.inputs[0])       # gravel thrown off the shoulder, thick at the rail
+        edgeF = N.new('ShaderNodeMapRange'); edgeF.inputs[1].default_value = 6.2; edgeF.inputs[2].default_value = 5.3; L.new(at.outputs['Fac'], edgeF.inputs[0])       # gravel thrown off the shoulder, thick at the rail
         gm = N.new('ShaderNodeMath'); gm.operation = 'MAXIMUM'; L.new(gF.outputs[0], gm.inputs[0]); L.new(edgeF.outputs[0], gm.inputs[1])
         sd_ = N.new('ShaderNodeHueSaturation'); sd_.inputs['Saturation'].default_value = 0.42; sd_.inputs['Value'].default_value = 0.5; L.new(soil['diff'], sd_.inputs['Color']); soil['diff'] = sd_.outputs['Color']      # damp dark earth under plants, not orange clay
-        gd_ = N.new('ShaderNodeHueSaturation'); gd_.inputs['Saturation'].default_value = 0.5; gd_.inputs['Value'].default_value = 0.72; L.new(grav['diff'], gd_.inputs['Color']); grav['diff'] = gd_.outputs['Color']      # roadside gravel: grey-brown stone, not orange
+        gd_ = N.new('ShaderNodeHueSaturation'); gd_.inputs['Saturation'].default_value = 0.55; gd_.inputs['Value'].default_value = 0.46; L.new(grav['diff'], gd_.inputs['Color']); grav['diff'] = gd_.outputs['Color']      # roadside gravel: grey-brown stone, not orange
+        # (23 December: behind the rail lay a pale grey sheet of gravel. A verge is dark earth with low green on it: moss, seedlings,
+        #  creeping grass, in patches; the grit thrown off the shoulder is a dark band a stride wide at the rail's foot)
+        gv1 = N.new('ShaderNodeTexNoise'); gv1.inputs['Scale'].default_value = 1.4; gv1.inputs['Detail'].default_value = 5; L.new(pos, gv1.inputs['Vector'])
+        gvF = N.new('ShaderNodeMapRange'); gvF.inputs[1].default_value = 0.44; gvF.inputs[2].default_value = 0.6; gvF.inputs[3].default_value = 0.0; gvF.inputs[4].default_value = 0.7; L.new(gv1.outputs['Fac'], gvF.inputs[0])
+        gvc = N.new('ShaderNodeRGB'); gvc.outputs[0].default_value = (0.03, 0.052, 0.016, 1); soil['diff'] = mix(nt, gvF.outputs[0], soil['diff'], gvc.outputs[0])
         ncol = mix(nt, gm.outputs[0], soil['diff'], grav['diff']); nnor = mix(nt, gm.outputs[0], soil['normal'], grav['normal'], 'VECTOR'); nrou = mix(nt, gm.outputs[0], soil['rough'], grav['rough'], 'FLOAT')
         # (the game's picture of the ground holds 3 cm a texel: stones and litter average out to one flat colour there. Patches a
         #  hand to a stride wide survive it: damp and dry earth, drifts of litter, so the ground is not one colour from rail to hill)
@@ -49,6 +54,41 @@ def terrain_material():
         #  angle and lay there as a white sheet)
         rmx = N.new('ShaderNodeMath'); rmx.operation = 'MAXIMUM'; rmx.inputs[1].default_value = 0.88; L.new(nrou, rmx.inputs[0]); nrou = rmx.outputs[0]
         c = mix(nt, nearF.outputs[0], c, ncol); near_n = (nearF.outputs[0], nnor, nrou)
+    sand_r = sand['rough']; sand_n = sand['normal']
+    if DAY:
+        try:
+            # A beach is not one colour (23 December): paler and greyer drifts of dry sand, patches of pebbles and shell grit, a dark
+            # line of weed and debris where the last high water left it and an older, bleached one above; ripples the wind has drawn.
+            def _mr(src, a_, b_, c_=0.0, d_=1.0):
+                n_ = N.new('ShaderNodeMapRange'); n_.inputs[1].default_value = a_; n_.inputs[2].default_value = b_; n_.inputs[3].default_value = c_; n_.inputs[4].default_value = d_; L.new(src, n_.inputs[0]); return n_.outputs[0]
+            def _nz(scale, detail):
+                n_ = N.new('ShaderNodeTexNoise'); n_.inputs['Scale'].default_value = scale; n_.inputs['Detail'].default_value = detail; L.new(pos, n_.inputs['Vector']); return n_.outputs['Fac']
+            def _ma(op, a_, b_):
+                n_ = N.new('ShaderNodeMath'); n_.operation = op
+                for i_, v_ in enumerate((a_, b_)):
+                    if isinstance(v_, (int, float)): n_.inputs[i_].default_value = v_
+                    else: L.new(v_, n_.inputs[i_])
+                return n_.outputs[0]
+            sv_ = N.new('ShaderNodeVectorMath'); sv_.operation = 'SCALE'; L.new(sand['diff'], sv_.inputs[0]); L.new(_mr(_nz(0.13, 4), 0.32, 0.68, 0.74, 1.12), sv_.inputs['Scale']); scol = sv_.outputs[0]
+            peb = scan_nodes(nt, 'coast_sand_rocks_02', pos, 0.6); pd_ = N.new('ShaderNodeHueSaturation'); pd_.inputs['Saturation'].default_value = 0.7; pd_.inputs['Value'].default_value = 0.6; L.new(peb['diff'], pd_.inputs['Color'])
+            pebF = _mr(_nz(0.42, 6), 0.6, 0.67)
+            scol = mix(nt, pebF, scol, pd_.outputs['Color']); sand_n = mix(nt, pebF, sand_n, peb['normal'], 'VECTOR')
+            zw = _ma('ADD', xyz.outputs['Z'], _mr(_nz(0.3, 3), 0.0, 1.0, -0.14, 0.14))
+            clump = _mr(_nz(3.2, 4), 0.4, 0.58)
+            w1 = _ma('MULTIPLY', _mr(_ma('ABSOLUTE', _ma('SUBTRACT', zw, 1.35)), 0.075, 0.02), clump)
+            w2 = _ma('MULTIPLY', _mr(_ma('ABSOLUTE', _ma('SUBTRACT', zw, 2.15)), 0.06, 0.015), _ma('MULTIPLY', clump, 0.55))
+            wc1 = N.new('ShaderNodeRGB'); wc1.outputs[0].default_value = (0.028, 0.026, 0.014, 1); wc2 = N.new('ShaderNodeRGB'); wc2.outputs[0].default_value = (0.1, 0.085, 0.055, 1)
+            scol = mix(nt, w2, scol, wc2.outputs[0]); scol = mix(nt, w1, scol, wc1.outputs[0])
+            # dry sand is matt (the scan is of damp sand: with its own smoothness the whole beach mirrored the sky at a glancing angle)
+            dryF = _mr(xyz.outputs['Z'], 0.5, 1.3)
+            sand_r = mix(nt, dryF, sand_r, _ma('MAXIMUM', sand_r, 0.84), 'FLOAT')
+            wv = N.new('ShaderNodeTexWave'); wv.inputs['Scale'].default_value = 3.6; wv.inputs['Distortion'].default_value = 2.4; wv.inputs['Detail'].default_value = 2.0; L.new(pos, wv.inputs['Vector'])
+            rb_ = N.new('ShaderNodeBump'); rb_.inputs['Strength'].default_value = 0.22; rb_.inputs['Distance'].default_value = 0.012; L.new(wv.outputs['Fac'], rb_.inputs['Height']); L.new(sand_n, rb_.inputs['Normal'])
+            sand_n = mix(nt, dryF, sand_n, rb_.outputs['Normal'], 'VECTOR')
+            sand = dict(sand); sand['diff'] = scol
+            print('GROUND beach: drifts, pebbles, wrack lines, ripples', flush=True)
+        except Exception:
+            import traceback; traceback.print_exc()
     c = mix(nt, sandF.outputs[0], c, sand['diff'])
     if DAY:
         # the waterline: sand dark where the sea has just been, a broken line of foam where it is now
@@ -61,7 +101,7 @@ def terrain_material():
         fw = N.new('ShaderNodeRGB'); fw.outputs[0].default_value = (0.85, 0.88, 0.88, 1); c = mix(nt, f1.outputs[0], c, fw.outputs[0])
     r = mix(nt, rockF.outputs[0], grass['rough'], rock['rough'], 'FLOAT'); n = mix(nt, rockF.outputs[0], grass['normal'], rock['normal'], 'VECTOR')
     if DAY: r = mix(nt, near_n[0], r, near_n[2], 'FLOAT'); n = mix(nt, near_n[0], n, near_n[1], 'VECTOR')
-    r = mix(nt, sandF.outputs[0], r, sand['rough'], 'FLOAT'); n = mix(nt, sandF.outputs[0], n, sand['normal'], 'VECTOR')
+    r = mix(nt, sandF.outputs[0], r, sand_r, 'FLOAT'); n = mix(nt, sandF.outputs[0], n, sand_n, 'VECTOR')
     L.new(c, bsdf.inputs['Base Color']); L.new(r, bsdf.inputs['Roughness']); L.new(n, bsdf.inputs['Normal'])
     return mat
 
@@ -77,11 +117,15 @@ try:
     import numpy as _np
     _v = _np.empty(len(terrain.data.vertices) * 3, _np.float32); terrain.data.vertices.foreach_get('co', _v); _v = _v.reshape(-1, 3)
     _mw = _np.array(terrain.matrix_world, _np.float32); _w = _v @ _mw[:3, :3].T + _mw[:3, 3]
-    _rt = _np.array([p[:2] for p in S['route']], _np.float32); _d = _np.full(len(_w), 1e9, _np.float32)
+    _rt = _np.array([p[:2] for p in S['route']], _np.float32); _d = _np.full(len(_w), 1e9, _np.float32); _sg = _np.zeros(len(_w), _np.float32)
     for _k in range(len(_rt) - 1):
         _a = _rt[_k]; _b = _rt[_k + 1]; _ab = _b - _a; _t = _np.clip(((_w[:, :2] - _a) @ _ab) / max(float(_ab @ _ab), 1e-6), 0, 1)
-        _d = _np.minimum(_d, _np.linalg.norm(_w[:, :2] - (_a + _t[:, None] * _ab), axis=1))
-    _at = terrain.data.attributes.new('road_d', 'FLOAT', 'POINT'); _at.data.foreach_set('value', (_d + 1.2).astype(_np.float32))      # (the route runs 1.2 m right of the middle: near enough)
+        _dk = _np.linalg.norm(_w[:, :2] - (_a + _t[:, None] * _ab), axis=1); _m = _dk < _d
+        _sg[_m] = _np.sign(_ab[0] * (_w[_m, 1] - _a[1]) - _ab[1] * (_w[_m, 0] - _a[0])); _d = _np.minimum(_d, _dk)
+    # (the route is the right-hand lane, 1.2 m right of the road's middle. With 1.2 added on both sides the sea side, left of travel,
+    #  read 2.4 m too far: its rail stood at '8 m', outside the roadside soil, on the wide scans and the beach sand)
+    _d = _d - 1.2 * _sg
+    _at = terrain.data.attributes.new('road_d', 'FLOAT', 'POINT'); _at.data.foreach_set('value', _d.astype(_np.float32))
     print('GROUND road_d', float(_d.min()), float(_d.max()), flush=True)
 except Exception:
     import traceback; traceback.print_exc()
