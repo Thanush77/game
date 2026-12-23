@@ -204,7 +204,7 @@ Levels 20 and 21 (the first two daylight kilometres) were published at 02:35 and
 |---|---|---|---|
 | 20 | `saltline-stream-51130634573` | `e1aebb89d366e698361bfb04664b36771efa0797` | daylight km, state of look 7 (old flat rail, damp patches baked into the road); 1463 MB, 1014 files |
 | 21 | `saltline-stream-51148996180` | `37f00c62412c410e7c0001b04dd144e559878c37` | look 12: W-beam rail, thick verge, leaf greens; 1521 MB |
-| 22 | `saltline-stream-51183095595` (when its bake ends) | | 21 plus the rail's light fixed, the wing, paint |
+| 22 | `saltline-stream-51183095595` | `260f8a4fac564db711efeeb600cbbfe082adf2c1` | 21 plus the rail's light fixed (seen in the phone view at 05:45: no rail texel unlit, median light 0.19 where level 21 had 0.004), the wing, paint; 1596 MB |
 | 23 | `saltline-stream-51183945118` (when its bake ends) | | 22 plus the ground fixed (below), grey-brown gravel, mottled shoulder |
 
 **Found by looking, with the cause of each:**
