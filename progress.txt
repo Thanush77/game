@@ -1,12 +1,4 @@
-08:37:28
-AREA cards fern_02_v0 825 x3 size 0.81 0.29
-AREA fern_02_v1 moved back from the road 1
-AREA cards fern_02_v1 825 x3 size 1.27 0.43
-AREA fern_02_v2 moved back from the road 1
-AREA cards fern_02_v2 825 x3 size 1.1 0.35
-AREA fern_02_v3 moved back from the road 2
-AREA cards fern_02_v3 825 x3 size 0.8 0.21
-AREA cards island_tree_01 154 x3 size 6.55 5.03
+08:41:29
 AREA cards island_tree_03 142 x3 size 4.01 2.62
 AREA cards island_tree_02 322 x3 size 5.63 3.41
 AREA cards anthurium_botany_01_v0 52 x3 size 1.44 0.5
@@ -29,9 +21,17 @@ AREA cards tree_small_02 156 x3 size 5.18 4.56
 AREA shrub_02 moved back from the road 11
 AREA cards shrub_02 179 x3 size 4.63 2.55
 AREA cards shrub_04 396 x3 size 0.42 0.22
+AREA cards shrub_03_v0 283 x3 size 0.23 0.4
+AREA cards shrub_03_v1 283 x3 size 0.2 0.35
+AREA cards shrub_03_v2 283 x3 size 0.15 0.3
+AREA cards shrub_03_v3 283 x3 size 0.13 0.26
+AREA cards island_tree_02_lod 41 x3 size 5.63 3.41
+AREA cards shrub_01 180 x3 size 1.48 0.4
+AREA calathea_orbifolia_01_v0 moved back from the road 3
+AREA cards calathea_orbifolia_01_v0 73 x3 size 0.76 0.42
 ---
-Fra:1 Mem:2787.61M (Peak 4710.81M) | Time:00:02.95 | Compositing | Operation 12-12
-Fra:1 Mem:2787.62M (Peak 4710.81M) | Time:00:02.95 | Compositing | Operation 13-12
-Saved: '/home/runner/area/tex/card_shrub_03_v0_a0.png'
-Time: 00:02.96 (Saving: 00:00.00)
+Fra:1 Mem:2808.64M (Peak 4724.98M) | Time:00:04.20 | Compositing | Operation 12-12
+Fra:1 Mem:2808.64M (Peak 4724.98M) | Time:00:04.20 | Compositing | Operation 13-12
+Saved: '/home/runner/area/tex/card_calathea_orbifolia_01_v1_a0.png'
+Time: 00:04.22 (Saving: 00:00.01)
 
