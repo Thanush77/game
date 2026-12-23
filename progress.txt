@@ -1,13 +1,4 @@
-08:41:29
-AREA cards island_tree_03 142 x3 size 4.01 2.62
-AREA cards island_tree_02 322 x3 size 5.63 3.41
-AREA cards anthurium_botany_01_v0 52 x3 size 1.44 0.5
-AREA anthurium_botany_01_v1 moved back from the road 1
-AREA cards anthurium_botany_01_v1 52 x3 size 0.87 0.47
-AREA anthurium_botany_01_v2 moved back from the road 1
-AREA cards anthurium_botany_01_v2 52 x3 size 0.87 0.36
-AREA anthurium_botany_01_v3 moved back from the road 1
-AREA cards anthurium_botany_01_v3 52 x3 size 0.54 0.3
+08:45:30
 AREA anthurium_botany_01_v4 moved back from the road 3
 AREA cards anthurium_botany_01_v4 52 x3 size 0.41 0.16
 AREA pachira_aquatica_01_v0 moved back from the road 1
@@ -29,9 +20,18 @@ AREA cards island_tree_02_lod 41 x3 size 5.63 3.41
 AREA cards shrub_01 180 x3 size 1.48 0.4
 AREA calathea_orbifolia_01_v0 moved back from the road 3
 AREA cards calathea_orbifolia_01_v0 73 x3 size 0.76 0.42
+AREA cards calathea_orbifolia_01_v1 73 x3 size 0.56 0.3
+AREA calathea_orbifolia_01_v2 moved back from the road 3
+AREA cards calathea_orbifolia_01_v2 73 x3 size 0.52 0.28
+AREA calathea_orbifolia_01_v3 moved back from the road 1
+AREA cards calathea_orbifolia_01_v3 73 x3 size 0.25 0.13
+AREA calathea_orbifolia_01_v4 moved back from the road 4
+AREA cards calathea_orbifolia_01_v4 73 x3 size 0.32 0.15
+AREA cards boulder_01 13 x3 size 2.22 1.0
+AREA cards island_tree_03_lod 20 x3 size 4.01 2.62
 ---
-Fra:1 Mem:2808.64M (Peak 4724.98M) | Time:00:04.20 | Compositing | Operation 12-12
-Fra:1 Mem:2808.64M (Peak 4724.98M) | Time:00:04.20 | Compositing | Operation 13-12
-Saved: '/home/runner/area/tex/card_calathea_orbifolia_01_v1_a0.png'
-Time: 00:04.22 (Saving: 00:00.01)
-
+Fra:1 Mem:4486.37M (Peak 5638.31M) | Time:00:03.57 | Mem:1349.71M, Peak:1989.64M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:4486.37M (Peak 5638.31M) | Time:00:03.57 | Mem:1349.71M, Peak:1989.64M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:4486.37M (Peak 5638.31M) | Time:00:03.57 | Mem:1349.71M, Peak:1989.64M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:4486.37M (Peak 5638.31M) | Time:00:03.57 | Mem:1349.71M, Peak:1989.64M | Scene, ViewLayer | Sample 0/16
+Fra:1 Mem:4577.90M (Peak 5638.31M) | Time:00:04.06 | Remaining:00:07.45 | Mem:1441.22M, Peak:1989.64M | Scene, ViewLayer | Sample 1/16
