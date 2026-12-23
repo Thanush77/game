@@ -1,0 +1,106 @@
+view 1 at 6050 m, 64 samples, look plants
+Traceback (most recent call last):
+  File "p10_ground.py", line 78, in terrain_material
+TypeError: terrain_material.<locals>._ma() missing 1 required positional argument: 'b_'
+GROUND road_d -1.197345495223999 265.8323059082031
+STEP p10_ground 0.4
+PART p15_ocean.py
+STEP p15_ocean 0.0
+PART p20_road.py
+STEP geometry 0.1
+STEP p20_road 0.0
+PART p30_scatter.py
+PLANT switches {'GROWTH': True, 'BEACH': True, 'PALM_KINDS': True, 'NEW_PLANTS': True, 'ROADD': True} 42571 items
+05:19:41 | INFO: Data are loaded, start creating Blender stuff
+05:19:41 | INFO: Blender create Mesh node Plane.016
+05:19:41 | INFO: Blender create Mesh node Plane.026
+PLACE shrub_sorrel_01 184 places, 11 plants in the file
+PLACE jacaranda_tree 4 places, 1 plants in the file
+PLACE periwinkle_plant 144 places, 6 plants in the file
+PLACE stone_01 24 places, 1 plants in the file
+PLACE celandine_01 194 places, 5 plants in the file
+PLACE coast_line_02 9 places, 1 plants in the file
+PLACE sand_rocks_small_01 3 places, 1 plants in the file
+PLACE bark_debris_01 17 places, 4 plants in the file
+PLACE coast_land_rocks_04 4 places, 1 plants in the file
+PLACE root_cluster_01 7 places, 1 plants in the file
+PLACE dry_branches_medium_01 19 places, 3 plants in the file
+PLACE tree_stump_01 10 places, 1 plants in the file
+PLACE coast_rocks_05 5 places, 1 plants in the file
+PLACE rock_09 23 places, 1 plants in the file
+PLACE coast_land_rocks_02 4 places, 1 plants in the file
+PLACE coast_land_rocks_03 4 places, 1 plants in the file
+PLACE single_root 13 places, 1 plants in the file
+PLACE dead_tree_trunk 10 places, 1 plants in the file
+PLACE coast_rocks_03 6 places, 1 plants in the file
+PLACE dead_tree_trunk_02 5 places, 1 plants in the file
+PLACE wild_rooibos_bush 19 places, 4 plants in the file
+PLACE plants3d 962
+LITTER leaves 23920 stones 1990 twigs 191
+CAR materials given their own colours: ['Material_2', 'Mirror', 'Hardware', 'plate', 'Brake', 'Rim2', 'Rim1']
+CAR wheels straight, calipers set: [('WheelFrontL', 115, 0.96), ('WheelFrontR', 25, 0.96), ('WheelRearL', 125, 0.96), ('WheelRearR', 125, 0.96)]
+CAR tow strap at [-0.45, 1.92, 0.4]
+CAR driver seated
+CAR paint: stripes and road dust on ['Paint 1 Carmine', 'Paint 2 Carmine']
+LIFE texture missing None
+LIFE prop plastic_crate_01 size 0.30 x 0.41 x 0.26 m
+LIFE prop Barrel_01 size 0.56 x 0.56 x 0.88 m
+LIFE prop wooden_bucket_01 size 0.37 x 0.34 x 0.55 m
+LIFE prop metal_jerrycan size 0.35 x 0.17 x 0.46 m
+LIFE prop wooden_crate_02 size 0.53 x 1.17 x 0.46 m
+LIFE prop old_tyre size 0.60 x 0.16 x 0.60 m
+LIFE prop ocean_buoy size 1.07 x 0.95 x 2.66 m
+LIFE prop water_manhole_cover size 0.69 x 0.69 x 0.07 m
+LIFE landing built: bank foot at 17 m (4.8 m down), waterline at 30 m, 29 steps
+LIFE prop concrete_road_barrier size 1.55 x 0.64 x 0.83 m
+LIFE barriers built
+LIFE prop painted_wooden_bench size 1.16 x 0.50 x 0.89 m
+LIFE prop metal_trash_can size 1.85 x 0.56 x 0.91 m
+LIFE prop trashbag size 0.53 x 0.46 x 0.57 m
+LIFE viewpoint built
+LIFE prop utility_box_01 size 0.52 x 0.43 x 1.12 m
+LIFE 20 built meshes, 33 scanned things set out
+FAR mountains 369360 points, crest 2055 m
+AIR slab: 1/e every 10000 m, its light [0.439, 0.472, 0.574] ; top 70.0 m, out to 12000.0 m
+FAR islet 0 at 3100 m: 235 x 235 points 4.0 m apart, top 98 m, 16649 faces, 1548 of surf
+FAR islet 1 at 4300 m: 163 x 163 points 4.0 m apart, top 61 m, 8835 faces, 1054 of surf
+FAR islet 2 at 3600 m: 238 x 238 points 5.0 m apart, top 126 m, 15667 faces, 1276 of surf
+FAR islet 3 at 5200 m: 253 x 253 points 6.0 m apart, top 68 m, 17228 faces, 944 of surf
+FAR islet 4 at 6100 m: 313 x 313 points 6.0 m apart, top 161 m, 26423 faces, 1200 of surf
+FAR built: 145 houses; lighthouse (x, y, ground, metres from the camera) (-2143, 5961, 14.8, 2874) ; masts at bearings [66, 306] heights [636, 362]
+SEA shore pieces: 873 scanned pieces stand in or by the water; they add 14288 m2 of land to the terrain's 348032
+SEA sheet: 105937 corners 104523 squares; land corners 362320 of 574660 ; water under 2 m: 36432 ; foam over 0.3: 13660 ; rocks with a collar: 0 ; swell to 0.72 m ; terrain step 2.0
+SEA material: bottom through the water, foam net
+SEA things: 12 buoys and trap markers
+SEA things: a coaster on the horizon
+DONE hero
+STEP geometry 0.1
+STEP p20_road 0.0
+STEP p30_scatter 18.8
+STEP scatter 0.6
+STEP p35_palms 0.0
+STEP p36_plants 0.4
+STEP p37_plantmesh 0.0
+STEP place 0.2
+STEP p38_place 0.0
+STEP litter 0.3
+STEP p39_litter 0.0
+STEP car 2.9
+STEP p40_car 0.0
+STEP life 1.5
+STEP p41_life 0.0
+STEP p50_sky 1.3
+STEP sky 3.4
+STEP p55_far 0.1
+STEP far_islets 1.1
+STEP far_built 0.1
+STEP far_life 0.1
+STEP p56_farlife 0.0
+STEP shallows 3.3
+STEP p57_shallows 0.0
+STEP seathings 0.1
+STEP p58_seathings 0.0
+STEP grade 0.0
+STEP p60_grade 0.0
+STEP p90_area 0.2
+STEP preview_render 343.9
