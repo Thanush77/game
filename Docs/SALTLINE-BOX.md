@@ -126,3 +126,18 @@ old floor? then the floor was the frame path); `-screen-scale 0.8`; the instrume
 - The box: no sign of it. 74 warm frames at under half our pixels is a GPU that is never idle, not one at 20%.
 - It has to be trained for 1.5 hours a scene on a desktop graphics card; we have none in the cloud.
 - What to take from it, later: blobs for the few places where sheets fail (leaves and trunks near the rail), sheets for the rest.
+
+## 8. The stretch that exists, and how true it is (offline, 23 December 15:00; nothing seen on a phone)
+
+- Ten views, 3 m apart, **5955 to 5982 m (27 m of road)**, 3840 x 1620, 48 samples, the scene of 13:36. Branch
+  `saltline-playback-51282660590`, commit `924c7d32c27f30ebae74ca70c9c4a7e8f2d5f296`; 31 MB for the phone. Twenty views were asked
+  for; a view now takes 42 to 66 minutes of a cloud machine (24 this morning: the scene is heavier and the machines swap), so the
+  second ten and the held-out frames were stopped at 14:51 to give the machines back.
+- Leave-one-out (`playback/leaveout.py`): each inner view worked out from its neighbours 3 m behind and 3 m ahead, twice the real
+  spacing, so an upper bound: mean error 9.5 of 255, median 3.9, 95th percentile 36; no holes; 1.7% of the frame still stretched
+  picture; fine detail 0.59 of the true frame's. At the real spacing, half way between two views: 1.8% stretched on the line,
+  4.9% with the camera 1.5 m to the left, 3.6% to the right. No true frame exists for those, so no error is given.
+- What one sees: road, rail, sky and far land hold; the jungle and the grass at the rail smear in streaks; dots along the edge of
+  near trunks; thin wires leave a fringe in the clouds; the picture is softer than the cloud's own.
+- The cost of a whole kilometre at this quality: 334 views x about 53 minutes = about 295 machine hours, 15 hours on all twenty
+  machines, about 1 GB.
