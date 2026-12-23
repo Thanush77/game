@@ -234,6 +234,18 @@ def build(hit, rear=1.94, wz=1.22, span=1.825, deck=None):
         p.tube('drive_shaft', 'shaft', [s(0.30, 1.315, 0.36), s(0.86, 1.315, 0.385)], 0.017, 14); p.turned('drive_boot', 'rubber', [(0.022, -0.13), (0.030, -0.115), (0.027, -0.105), (0.038, -0.088), (0.034, -0.078), (0.047, -0.058), (0.043, -0.048), (0.054, -0.028), (0.054, 0.02), (0.02, 0.03)] if sg > 0 else [(0.022, 0.13), (0.030, 0.115), (0.027, 0.105), (0.038, 0.088), (0.034, 0.078), (0.047, 0.058), (0.043, 0.048), (0.054, 0.028), (0.054, -0.02), (0.02, -0.03)], s(0.85, 1.315, 0.384), 24, 'x')
         p.tube('link', 'arm', [s(0.42, 1.52, 0.17), s(0.86, 1.36, 0.215)], 0.0135, 12); p.tube('link', 'arm', [s(0.42, 1.10, 0.17), s(0.86, 1.30, 0.215)], 0.0135, 12); p.tube('link', 'arm', [s(0.45, 1.47, 0.30), s(0.86, 1.44, 0.33)], 0.010, 10)
         p.loft('upright', 'arm', [[s(0.855 + a, 1.33 + b, z) for a, b in ((-0.022, -0.045), (0.022, -0.045), (0.022, 0.05), (-0.022, 0.05))] for z in (0.19, 0.30, 0.48, 0.56)])
+    # ================================================================ under the rear glass: the engine's two ribbed covers on a dark tray, runners to the
+    # middle, a brushed brace across each opening (there was nothing but the floor, a metre down)
+    p.loft('bay_tray', 'case', [[(x, y, 0.80) for x in (-0.66, 0.66)] for y in (0.62, 1.50)], closed=False, caps=False)
+    for sg in (1, -1):
+        top = lambda y: 0.905 - 0.035 * max(0.0, (y - 1.1) / 0.3); Y_ = []
+        for k in range(15): y = 0.80 + 0.04 * k; Y_ += [(y, 0.0), (y + 0.012, 0.0), (y + 0.016, 0.007), (y + 0.036, 0.007)]
+        p.loft('bay_cover', 'cover', [[(sg * (0.38 + a), y, z) for a, z in ((-0.13, 0.80), (-0.125, top(y) - 0.02 - d), (-0.105, top(y) - d), (0.105, top(y) - d), (0.125, top(y) - 0.02 - d), (0.13, 0.80))] for y, d in Y_])
+        p.loft('bay_rail', 'steel', [[(sg * (0.38 + a), y, top(y) + b) for a, b in ((-0.022, -0.004), (-0.020, 0.008), (-0.015, 0.011), (0.015, 0.011), (0.020, 0.008), (0.022, -0.004))] for y in np.linspace(0.82, 1.37, 8)])
+        for k in range(5):
+            y = 0.87 + 0.112 * k; p.tube('bay_runner', 'steel', [(sg * (0.16 + 0.15 * t), y, top(y) - 0.03 + 0.055 * sin(pi * min(1.0, 0.25 + 0.75 * t))) for t in np.linspace(0, 1, 9)], 0.019, 14)
+            for o in (-0.09, 0.09): p.tube('bay_bolt', 'bolt', [(sg * (0.38 + o), y + 0.01, top(y) - 0.004), (sg * (0.38 + o), y + 0.01, top(y) + 0.006)], 0.007, 6)
+        p.tube('bay_brace', 'shaft', [(sg * 0.60, 0.74, 1.005), (sg * 0.14, 1.40, 0.965)], 0.0135, 16)
     return p.out
 
 def tyre(R=0.385, W=0.27, Rin=0.312, pitches=60, res=7):

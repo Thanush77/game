@@ -428,7 +428,7 @@ if S.get('car') and os.path.exists(CAR):
                    'frame': _tm('frame', (0.05, 0.051, 0.055), 0.3, 0.6, 0.8, 0.06), 'lens': _tm('lens', (0.9, 0.86, 0.86), 0.0), 'guide': _tm('guide', (1.0, 0.03, 0.016), 0.3, glow=3.0),
                    'cup': _tm('cup', (0.55, 0.03, 0.025), 0.18, 1.0), 'dot': _tm('dot', (1.0, 0.045, 0.025), 0.4, glow=1.6), 'prism': _tm('prism', (0.4, 0.012, 0.01), 0.14, 0.0, 1.0), 'case': _tm('case', (0.02, 0.02, 0.021), 0.42, 0.0, 0.3, 0.1),
                    'steel': _tm('steel', (0.66, 0.63, 0.58), 0.16, 1.0), 'burnt': _tm('burnt', (0.30, 0.25, 0.21), 0.36, 1.0), 'carbon': _tm('carbon', (0.02, 0.021, 0.023), 0.33, 0.0, 1.0), 'bolt': _tm('bolt', (0.5, 0.5, 0.5), 0.3, 1.0),
-                   'strap': _tm('strap', (0.36, 0.012, 0.01), 0.85), 'shaft': _tm('shaft', (0.35, 0.35, 0.36), 0.38, 1.0), 'rubber': _tm('rubber', (0.015, 0.015, 0.015), 0.6), 'arm': _tm('arm', (0.16, 0.162, 0.17), 0.42, 0.9)}
+                   'strap': _tm('strap', (0.36, 0.012, 0.01), 0.85), 'shaft': _tm('shaft', (0.35, 0.35, 0.36), 0.38, 1.0), 'rubber': _tm('rubber', (0.015, 0.015, 0.015), 0.6), 'arm': _tm('arm', (0.16, 0.162, 0.17), 0.42, 0.9), 'cover': _tm('cover', (0.34, 0.02, 0.014), 0.38, 0.35, 0.3, 0.1)}
             # the lamp's glass: clear, with the sky's reflection on its outer side only
             nt_ = _TM['lens'].node_tree; N_ = nt_.nodes; tr_ = N_.new('ShaderNodeBsdfTransparent'); tr_.inputs[0].default_value = (0.92, 0.87, 0.87, 1); gs_ = N_.new('ShaderNodeBsdfGlossy'); gs_.inputs['Roughness'].default_value = 0.01
             lw_ = N_.new('ShaderNodeLayerWeight'); lw_.inputs['Blend'].default_value = 0.5; ms_ = N_.new('ShaderNodeMixShader')
