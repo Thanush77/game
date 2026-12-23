@@ -1,0 +1,106 @@
+# SALTLINE kilometre: the views of a long stretch, in sections that join (tiles.py). Trigger: push a change to Experiments/SaltlineBake/KM.
+# Lines 'JOB S0 FROM TO STEP' (one machine each: the section starting at S0 metres, views from S0+FROM to S0+TO), 'SPP=32', other NAME=value lines go to bake.py.
+# Each machine puts its own pack on a branch saltline-km-<run id>-<job>: nothing is lost when others fail. A job whose branch exists already is not run again (REUSE=<run id>).
+name: SALTLINE kilometre (views with depth, many sections)
+on:
+  push:
+    branches: [saltline-bake]
+    paths: ['Experiments/SaltlineBake/KM']
+permissions:
+  contents: write
+concurrency: { group: 'saltline-km-${{ github.run_id }}', cancel-in-progress: false }
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs: { jobs: '${{ steps.l.outputs.jobs }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: Experiments/SaltlineBake }
+      - id: l
+        run: echo "jobs=$(python3 -c "import json;L=[l.split()[1:] for l in open('Experiments/SaltlineBake/KM') if l.startswith('JOB ')];print(json.dumps([dict(n=i,s0=a,f=b,t=c,st=d) for i,(a,b,c,d) in enumerate(L)]))")" >> $GITHUB_OUTPUT
+  views:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: { job: '${{ fromJSON(needs.list.outputs.jobs) }}' }
+    env:
+      BLENDER: blender-4.2.3-linux-x64
+      LOOK: '1'
+    steps:
+      - name: Is this machine needed
+        id: need
+        run: echo "skip=0" >> $GITHUB_OUTPUT
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Experiments/SaltlineGame/game
+            Experiments/SaltlineBake
+            .github
+      - name: The plan
+        id: plan
+        run: |
+          S0=${{ matrix.job.s0 }}; echo "S0=$S0" >> $GITHUB_ENV; echo "S1=$((S0 + 300))" >> $GITHUB_ENV
+          echo "PLAYBACK=${{ matrix.job.f }} ${{ matrix.job.t }} ${{ matrix.job.st }}" >> $GITHUB_ENV; echo "SPP=32" >> $GITHUB_ENV; echo "PLAYBACK_PART=0" >> $GITHUB_ENV; echo "PLAYBACK_OF=1" >> $GITHUB_ENV
+          grep -E '^[A-Z_0-9]+=' Experiments/SaltlineBake/KM >> $GITHUB_ENV || true
+          R=$(grep -E '^REUSE=' Experiments/SaltlineBake/KM | cut -d= -f2); if [ -n "$R" ] && git ls-remote --exit-code "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" refs/heads/saltline-km-$R-${{ matrix.job.n }} >/dev/null; then echo "run=0" >> $GITHUB_OUTPUT; else echo "run=1" >> $GITHUB_OUTPUT; fi
+      - name: Blender (cached)
+        if: steps.plan.outputs.run == '1'
+        uses: actions/cache@v4
+        with: { path: '~/blender', key: '${{ env.BLENDER }}' }
+      - name: Scans (cached)
+        if: steps.plan.outputs.run == '1'
+        uses: actions/cache@v4
+        with: { path: '~/assets', key: 'polyhaven-v1-${{ hashFiles(''Experiments/SaltlineBake/fetch_assets.py'') }}' }
+      - name: Install
+        if: steps.plan.outputs.run == '1'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxkbcommon0 libsm6 libxrender1 libgl1 libegl1 >/dev/null
+          if [ ! -x ~/blender/blender ]; then
+            curl -sSL "https://download.blender.org/release/Blender4.2/${BLENDER}.tar.xz" | tar xJ -C ~ && mv ~/${BLENDER} ~/blender
+          fi
+          URL=$(curl -sSL -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/ARM-software/astc-encoder/releases/latest | python3 -c "import json,sys; print(next(a['browser_download_url'] for a in json.load(sys.stdin)['assets'] if 'linux-x64' in a['name']))")
+          curl -sSL -o ~/astcenc.zip "$URL"; mkdir -p ~/astcenc; unzip -q -o ~/astcenc.zip -d ~/astcenc
+          BIN=$(find ~/astcenc -type f -name 'astcenc-avx2' | head -1); [ -n "$BIN" ] || BIN=$(find ~/astcenc -type f -name 'astcenc-sse4.1' | head -1); [ -n "$BIN" ] || BIN=$(find ~/astcenc -type f -name 'astcenc*' | head -1)
+          chmod +x "$BIN"; "$BIN" -version | head -2; echo "ASTC_BIN=$BIN" >> $GITHUB_ENV
+          # (the scene fills the machine's 16 GB; test 1 lost a machine to it: 24 GB of swap)
+          sudo fallocate -l 24G /mnt/swap-saltline && sudo chmod 600 /mnt/swap-saltline && sudo mkswap /mnt/swap-saltline >/dev/null && sudo swapon /mnt/swap-saltline || echo 'no extra swap'
+          nproc; free -g | head -3
+      - name: The stretch and the scans
+        if: steps.plan.outputs.run == '1'
+        run: |
+          AREA=1 LOOK_RICH=1 python3 Experiments/SaltlineBake/tiles.py $S0 $S1 ~/section
+          python3 Experiments/SaltlineBake/fetch_assets.py ~/assets 2>&1 | tail -3
+      - name: Path-trace the views (CPU)
+        if: steps.plan.outputs.run == '1'
+        run: |
+          set -o pipefail
+          ~/blender/blender -b --python Experiments/SaltlineBake/bake.py -- ~/section ~/assets ~/out $SPP 1024 2>&1 | tee ~/bake.log | grep -E 'STEP|DONE|Error|Traceback|PLAYBACK|Killed' | tail -n 120
+      - name: Pack the views
+        if: always() && steps.plan.outputs.run == '1'
+        run: |
+          mkdir -p ~/pack; cd ~/out; ls | head -50
+          pip -q install pillow >/dev/null 2>&1 || true
+          for P in c*.png d*.png; do [ -f "$P" ] && cp $P ${P%.png}.json ~/pack/; [ -f ${P%.png}.z.npz ] && cp ${P%.png}.z.npz ~/pack/; done; true
+          for P in v*.png t*.png; do
+            [ -f "$P" ] || continue; N=${P%.png}
+            SRC=$P
+            # (a view's full-size picture is kept as the phone will have it: decoded back from its ASTC blocks, for mirror.py)
+            case $N in v*) "$ASTC_BIN" -cl $P ~/pack/$N.astc ${PLAYBACK_BLOCK:-6x6} -medium -silent; cp $N.d16 ~/pack/; "$ASTC_BIN" -dl ~/pack/$N.astc /tmp/dec.png -silent && SRC=/tmp/dec.png ;; esac
+            cp $N.json ~/pack/; [ "${PLAYBACK_PNG:-}" = 1 ] && cp $P ~/pack/; [ -f $N.z.npz ] && cp $N.z.npz ~/pack/
+            python3 -c "
+          import sys; from PIL import Image
+          im = Image.open(sys.argv[1]).convert('RGB'); full = sys.argv[3] == '1'
+          (im if full else im.resize((im.width // 4, im.height // 4), Image.LANCZOS)).save(sys.argv[2], quality=95 if full else 88)" $SRC ~/pack/$N.jpg $([ "${PLAYBACK_SMALL:-}" = 1 ] && [ "${N:0:1}" = v ] && echo 0 || echo 1)
+          done
+          grep -E 'PLAYBACK|STEP|Traceback|Error' ~/bake.log | tail -n 80 > ~/pack/log-${{ matrix.job.n }}.txt || true
+          du -sh ~/pack; ls ~/pack | wc -l
+      - name: Publish
+        if: always() && steps.plan.outputs.run == '1'
+        run: |
+          mkdir -p ~/pub/playback; cp ~/pack/* ~/pub/playback/; cd ~/pub; ls playback | wc -l
+          B=saltline-km-${GITHUB_RUN_ID}-${{ matrix.job.n }}; git init -q -b $B; git config user.name saltline-bake; git config user.email saltline-bake@users.noreply.github.com
+          git add -A; git commit -q -m "SALTLINE kilometre, run ${GITHUB_RUN_ID} job ${{ matrix.job.n }}: section ${{ matrix.job.s0 }}, ${{ matrix.job.f }} to ${{ matrix.job.t }} m"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"; for k in 1 2 3 4; do git push -q origin $B && break; sleep $((k * 20)); done

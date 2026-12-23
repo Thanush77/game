@@ -177,6 +177,7 @@ if LOOK and os.environ.get('PLAYBACK'):
         _fo.file_slots.new('pbkind_'); _rl4 = ct.nodes.new('CompositorNodeRLayers'); ct.links.new(_rl4.outputs['IndexMA'], _fo.inputs[1])
         cam.type = 'PERSP'; cam.sensor_fit = 'HORIZONTAL'
         if _film: gl.mix = -0.8          # (the approved frames' own faint glow)
+        scn.render.use_persistent_data = os.environ.get('PLAYBACK_PERSIST', '0') == '1'          # (the built scene kept between views)
         scn.render.image_settings.file_format = 'PNG'; scn.render.image_settings.color_mode = 'RGB'; scn.render.image_settings.compression = 15
         print('PLAYBACK', len(_views), 'views here, part', _part, 'of', _of, flush=True)
         for name, s_, side, up, kind in _views:
