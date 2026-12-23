@@ -1,8 +1,5 @@
-5740 96 12 28
-LOOK_SPEED=25
-LOOK_W=956
-LOOK_H=440
-AIR_ONE=0
-AIR_SECTORS=1
-LOOK_EV=0.1
-# the drive past the tea stall, 4 seconds at 90 km/h
+5850 96 16 28
+LOOK_SPEED=28
+LOOK_W=1434
+LOOK_H=660
+# film 2: 4 seconds at 100 km/h past the fishing landing, sharper, with the improved vehicles and people
