@@ -24,7 +24,7 @@ if DAY and not AREA_RUN and S.get('life'):
     _rnd = _lr.Random(23)
 
     # ---------------------------------------------------------------- materials (pictures laid by metres: UV 1 = 1 m)
-    def _tmat(name, tex, scale=0.5, tint=None, flat=(0.3, 0.26, 0.22), rough=0.8, metal=0.0):
+    def _tmat(name, tex, scale=0.5, tint=None, flat=(0.3, 0.26, 0.22), rough=0.8, metal=0.0, sat=None):
         m = bpy.data.materials.get('life_' + name)
         if m: return m
         m = bpy.data.materials.new('life_' + name); m.use_nodes = True; nt = m.node_tree; pb = nt.nodes['Principled BSDF']
@@ -35,6 +35,8 @@ if DAY and not AREA_RUN and S.get('life'):
                 # (the scale goes into the corners' own UVs, not a mapping node: a plain picture on plain UVs is what an export can carry)
                 tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); nt.links.new(tc.outputs['UV'], mp.inputs['Vector']); m['uvs'] = scale
                 t = nt.nodes.new('ShaderNodeTexImage'); t.image = img(tp('diff'), True); nt.links.new(mp.outputs['Vector'], t.inputs['Vector']); col = t.outputs['Color']
+                if sat is not None:
+                    hs = nt.nodes.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = sat; nt.links.new(col, hs.inputs['Color']); col = hs.outputs['Color']
                 if tint:
                     mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1.0
                     nt.links.new(col, mx.inputs[6]); mx.inputs[7].default_value = (tint[0], tint[1], tint[2], 1); col = mx.outputs[2]
@@ -55,7 +57,32 @@ if DAY and not AREA_RUN and S.get('life'):
     _CONC = _tmat('concrete', 'concrete_wall_008', 0.4, flat=(0.42, 0.41, 0.39))
     _PILE = _tmat('pile', 'weathered_brown_planks', 0.7, tint=(0.55, 0.5, 0.45), flat=(0.14, 0.11, 0.09))
     _DECK = _tmat('deck', 'weathered_brown_planks', 0.8, tint=(0.95, 0.92, 0.88), flat=(0.3, 0.26, 0.22))
-    _GRAV = _tmat('gravel', 'gravel_road', 0.6, tint=(0.62, 0.6, 0.57), flat=(0.3, 0.29, 0.27), rough=0.95)
+    _GRAV = _tmat('gravel', 'gravel_road', 0.6, tint=(0.62, 0.62, 0.62), flat=(0.3, 0.29, 0.27), rough=0.95, sat=0.35)      # (as scanned it lay there orange)
+    _PEEL = _tmat('peel', 'wood_peeling_paint_weathered', 0.6, flat=(0.5, 0.5, 0.46))
+    _PAINTED = _tmat('painted', 'distressed_painted_planks', 0.6, flat=(0.45, 0.5, 0.5))
+    _GREEN = _tmat('green', 'green_rough_planks', 0.6, flat=(0.2, 0.36, 0.25))
+    def _paint(name, rgb, rough=0.5, dirt=0.3):
+        m = bpy.data.materials.get('life_' + name)
+        if m: return m
+        m = bpy.data.materials.new('life_' + name); m.use_nodes = True; nt = m.node_tree; pb = nt.nodes['Principled BSDF']; pb.inputs['Roughness'].default_value = rough
+        try:
+            # paint that has been out in the sun and the salt: patches a little darker and duller
+            tc = nt.nodes.new('ShaderNodeTexCoord'); nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 5.0; nz.inputs['Detail'].default_value = 6.0
+            nt.links.new(tc.outputs['Object'], nz.inputs['Vector'])
+            mr = nt.nodes.new('ShaderNodeMapRange'); mr.inputs[1].default_value = 0.35; mr.inputs[2].default_value = 0.7; mr.inputs[3].default_value = 1.0 - dirt; mr.inputs[4].default_value = 1.0
+            nt.links.new(nz.outputs['Fac'], mr.inputs[0])
+            rg = nt.nodes.new('ShaderNodeRGB'); rg.outputs[0].default_value = (rgb[0], rgb[1], rgb[2], 1)
+            vm = nt.nodes.new('ShaderNodeVectorMath'); vm.operation = 'SCALE'; nt.links.new(rg.outputs[0], vm.inputs[0]); nt.links.new(mr.outputs[0], vm.inputs['Scale'])
+            nt.links.new(vm.outputs[0], pb.inputs['Base Color'])
+        except Exception:
+            _ltb.print_exc(); pb.inputs['Base Color'].default_value = (rgb[0], rgb[1], rgb[2], 1)
+        return m
+    _HULLS = [(_paint('hull_white', (0.72, 0.72, 0.68)), _paint('band_blue', (0.04, 0.17, 0.42))), (_paint('hull_blue', (0.07, 0.3, 0.5)), _paint('band_white', (0.75, 0.75, 0.7))),
+              (_paint('hull_white', (0.72, 0.72, 0.68)), _paint('band_red', (0.5, 0.05, 0.04))), (_paint('hull_green', (0.06, 0.32, 0.2)), _paint('band_yellow', (0.72, 0.52, 0.06))),
+              (_paint('hull_turq', (0.05, 0.42, 0.42)), _paint('band_white', (0.75, 0.75, 0.7))), (_paint('hull_red', (0.5, 0.07, 0.05)), _paint('band_white', (0.75, 0.75, 0.7)))]
+    _DARK = _paint('motor', (0.03, 0.03, 0.035), 0.4, 0.1)
+    _CLOTH_R = _paint('cloth_red', (0.5, 0.07, 0.05), 0.9, 0.35); _CLOTH_B = _paint('cloth_blue', (0.08, 0.22, 0.5), 0.9, 0.35)
+    _COCO = _paint('coconut', (0.25, 0.36, 0.08), 0.6, 0.4); _HUSK = _paint('husk', (0.3, 0.2, 0.1), 0.9, 0.4)
     _STEEL = _tmat('steel', None, flat=(0.36, 0.38, 0.39), rough=0.45, metal=0.9)
 
     # ---------------------------------------------------------------- geometry: one mesh a material, boxes and round posts
@@ -87,6 +114,80 @@ if DAY and not AREA_RUN and S.get('life'):
     _RX = lambda a_: _LM.Rotation(a_, 4, 'X')
     _RZ = lambda a_: _LM.Rotation(a_, 4, 'Z')
 
+    def _quad(mat, pts, uvs=None):
+        bm, uv = _bmof(mat); f = bm.faces.new([bm.verts.new(p) for p in pts])
+        for k, lp in enumerate(f.loops): lp[uv].uv = uvs[k] if uvs else (pts[k].x * 0.5, pts[k].y * 0.5)
+    def _boat(M, L=6.4, B=1.65, cols=None, motor=True, canopy=False):
+        """an open fishing boat: stern at -x, bow at +x, its keel on z = 0"""
+        hull, band = cols or _HULLS[0]; N = 14; secs = []
+        for k in range(N + 1):
+            t = k / N
+            b = (B / 2) * (0.8 + 0.2 * math.sin(math.pi * min(1.0, t / 0.5) / 2)) if t < 0.5 else (B / 2) * max(0.0, math.cos((t - 0.5) / 0.5 * math.pi / 2)) ** 0.7
+            zk = 0.5 * max(0.0, (t - 0.7) / 0.3) ** 2; hs = 0.6 + 0.36 * t ** 2.2 + 0.05 * (1 - t) ** 2; x = (t - 0.5) * L
+            secs.append([(x, 0.0, zk), (x, 0.55 * b, zk + 0.1 * (hs - zk)), (x, 0.9 * b, zk + 0.5 * (hs - zk)), (x, b, hs - 0.13), (x, b * 1.03, hs)])
+        for sg in (1, -1):
+            for k in range(N):
+                for j in range(4):
+                    q = [secs[k][j], secs[k + 1][j], secs[k + 1][j + 1], secs[k][j + 1]]
+                    q = [M @ Vector((c[0], c[1] * sg, c[2])) for c in (q if sg == 1 else q[::-1])]
+                    _quad(band if j == 3 else hull, q, [(0, 0), (0.4, 0), (0.4, 0.2), (0, 0.2)])
+        tr = secs[0]; _quad(hull, [M @ Vector(c) for c in tr] + [M @ Vector((c[0], -c[1], c[2])) for c in tr[:0:-1]], [(0.1 * k, 0.1) for k in range(9)])
+        for t, wd in ((0.22, 0.24), (0.45, 0.24), (0.68, 0.22)):                # thwarts, floor boards
+            k = int(t * N); _box(_PLANK, M @ _T((t - 0.5) * L, 0, secs[k][4][2] - 0.22), wd, 2 * secs[k][4][1] * 0.93, 0.035)
+        _box(_PLANK, M @ _T(-0.08 * L, 0, 0.16), L * 0.55, B * 0.45, 0.025)
+        if motor:
+            _box(_DARK, M @ _T(-L / 2 - 0.12, 0, 0.92), 0.3, 0.26, 0.42); _box(_DARK, M @ _T(-L / 2 - 0.1, 0, 0.42), 0.09, 0.07, 0.75)
+        if canopy:
+            for x in (-0.28 * L, 0.05 * L):
+                for y in (-B * 0.38, B * 0.38): _cyl(_STEEL, M @ _T(x, y, 0), 0.018, 0.55, 1.95, 6)
+            _box(_CLOTH_B, M @ _T(-0.115 * L, 0, 1.97), 0.4 * L, B * 0.9, 0.012)
+    def _heap(mat, c, r, h):
+        """a tipped heap of gravel or sand"""
+        rings = 6; seg = 16; P_ = {}
+        for i in range(rings + 1):
+            for j in range(seg):
+                rho = r * i / rings * (1 + 0.12 * math.sin(j * 2.3 + i)); a_ = 2 * math.pi * j / seg
+                P_[i, j] = Vector((c.x + rho * math.cos(a_), c.y + rho * math.sin(a_), c.z - 0.05 + h * max(0.0, 1 - (i / rings) ** 1.25) * (1 + 0.06 * math.sin(j * 1.7 + i * 2.1))))
+        for i in range(rings):
+            for j in range(seg):
+                j2 = (j + 1) % seg; _quad(mat, [P_[i, j], P_[i + 1, j], P_[i + 1, j2], P_[i, j2]])
+    def _pipe(mat, M, r=0.46, th=0.07, L=2.0, n=18):
+        """a length of concrete drain pipe lying on its side, its bore along x"""
+        for k in range(n):
+            a0 = 2 * math.pi * k / n; a1 = 2 * math.pi * (k + 1) / n
+            def pt(x, rad, a_): return M @ Vector((x, rad * math.cos(a_), r + rad * math.sin(a_)))
+            _quad(mat, [pt(-L / 2, r, a0), pt(L / 2, r, a0), pt(L / 2, r, a1), pt(-L / 2, r, a1)], [(0, a0 * r), (L, a0 * r), (L, a1 * r), (0, a1 * r)])
+            _quad(mat, [pt(-L / 2, r - th, a1), pt(L / 2, r - th, a1), pt(L / 2, r - th, a0), pt(-L / 2, r - th, a0)], [(0, a1 * r), (L, a1 * r), (L, a0 * r), (0, a0 * r)])
+            for x, o_ in ((-L / 2, 0), (L / 2, 1)):
+                q = [pt(x, r - th, a0), pt(x, r, a0), pt(x, r, a1), pt(x, r - th, a1)]; _quad(mat, q if o_ else q[::-1], [(0, 0), (th, 0), (th, 0.1), (0, 0.1)])
+    def _fence(s, o, al0, al1, lean=0.05):
+        """a fence of split posts and two rails along the top of the bank"""
+        n = max(2, int(abs(al1 - al0) / 2.2)); prev = None
+        for k in range(n + 1):
+            al = al0 + (al1 - al0) * k / n; p = s.P(o + _rnd.uniform(-0.06, 0.06), al)
+            Mq = s.M(o, al) @ _RX(_rnd.uniform(-lean, lean)) @ _LM.Rotation(_rnd.uniform(-lean, lean), 4, 'Y')
+            _box(_PLANK, Mq @ _T(0, 0, 0.35), 0.09, 0.1, 1.5)
+            if prev is not None and _rnd.random() > 0.08:
+                for hz in (0.45, 0.9):
+                    a_ = prev + Vector((0, 0, hz)); b_ = p + Vector((0, 0, hz)); d_ = b_ - a_; Lr = d_.length
+                    Mr = _LM.Translation((a_ + b_) / 2) @ _RZ(math.atan2(d_.y, d_.x)) @ _LM.Rotation(-math.asin(max(-1, min(1, d_.z / max(Lr, 1e-3)))), 4, 'Y')
+                    _box(_PLANK, Mr @ _T(0, 0.06, _rnd.uniform(-0.02, 0.02)), Lr + 0.12, 0.03, 0.1)
+            prev = p
+    def _awning(mat, M, w, d, z0, z1, sag=0.12):
+        """a cloth stretched from the roof's edge (z0, at y = 0) out to two poles (z1, at y = -d), hanging a little"""
+        nx, ny = 8, 4; G = {}
+        for i in range(nx + 1):
+            for j in range(ny + 1):
+                u = i / nx; v = j / ny; G[i, j] = M @ Vector(((u - 0.5) * w, -v * d, z0 + (z1 - z0) * v - sag * math.sin(math.pi * v) * (0.5 + 0.5 * math.sin(math.pi * u))))
+        for i in range(nx):
+            for j in range(ny): _quad(mat, [G[i, j], G[i, j + 1], G[i + 1, j + 1], G[i + 1, j]])
+        for sx in (-w / 2, w / 2): _cyl(_STEEL, M @ _T(sx, -d, 0), 0.02, -0.3, z1, 6)
+    def _coconuts(c, n, r=0.55):
+        bm, uv = _bmof(_COCO)
+        for k in range(n):
+            a_ = _rnd.uniform(0, 6.283); q = r * _rnd.random() ** 0.6; lvl = 0 if k < n * 0.6 else 1
+            Mc = _LM.Translation((c.x + q * math.cos(a_) * (1 - 0.5 * lvl), c.y + q * math.sin(a_) * (1 - 0.5 * lvl), c.z + 0.11 + 0.19 * lvl)) @ _LM.Rotation(_rnd.uniform(0, 3), 4, 'X') @ _LM.Scale(1.25, 4, (0, 0, 1))
+            _lb.ops.create_icosphere(bm, subdivisions=2, radius=0.115, matrix=Mc)
     # ---------------------------------------------------------------- scanned props, each file brought in once, set out as instances
     _PC = {}
     def _prop(name):
@@ -135,7 +236,7 @@ if DAY and not AREA_RUN and S.get('life'):
             p = s.P(o, al, dz, z); R = _LM(((s.f.x, s.n.x, 0, 0), (s.f.y, s.n.y, 0, 0), (0, 0, 1, 0), (0, 0, 0, 1)))
             return _LM.Translation(p) @ R @ _RZ(turn)
 
-    def _hut(M, w, d, hf, hb, wall, front='open', board=None):
+    def _hut(M, w, d, hf, hb, wall, front='open', board=None, trim=None):
         """a hut of posts and boards under a tin roof: w wide (x), d deep (y), its front at -y; hf, hb: the roof's height at front and back"""
         for sx in (-1, 1):
             for sy, h in ((-1, hf), (1, hb)): _box(_PLANK, M @ _T(sx * (w / 2 - 0.05), sy * (d / 2 - 0.05), h / 2 - 0.25), 0.1, 0.1, h + 0.5)
@@ -171,6 +272,7 @@ if DAY and not AREA_RUN and S.get('life'):
             _put(name, s.P(o + do, al + da), s.hd + rz, **kw)
 
     _sites = {d['k']: _Site(d) for d in S['life']}
+    def _tyre_flat(pos, rz=0.0): return _put('old_tyre', pos + Vector((0, 0, 0.08)), rz, rx=math.pi / 2)
     # ---------------------------------------------------------------- the tea stall at the lay-by (the rail stops for 26 m)
     try:
         s = _sites.get('stall')
@@ -178,18 +280,25 @@ if DAY and not AREA_RUN and S.get('life'):
             for ia in range(-13, 13):                                           # the lay-by's gravel, worn in by the cars that stop
                 for io in range(0, 6):
                     a0, a1, o0, o1 = ia, ia + 1, 5.0 + io, 6.0 + io
-                    bm, uv = _bmof(_GRAV); q = [s.P(o0, a0, 0.035), s.P(o0, a1, 0.035), s.P(o1, a1, 0.035), s.P(o1, a0, 0.035)]
-                    f = bm.faces.new([bm.verts.new(p) for p in (q[0], q[1], q[2], q[3])])
-                    for lp, (u, v) in zip(f.loops, ((a0, o0), (a1, o0), (a1, o1), (a0, o1))): lp[uv].uv = (u * 0.6, v * 0.6)
-            _hut(s.M(12.4, 0.0, math.pi * 0.0, dz=0.0), 4.4, 3.0, 2.45, 2.1, _PLANK, 'open', _BLUE)
-            _clutter(s, 12.4, 0.0, [('Barrel_01', -0.6, 3.1, 0.3, {}), ('Barrel_01', 0.3, 3.5, 1.9, {}), ('plastic_crate_01', -1.9, -2.9, 0.2, {}), ('plastic_crate_01', -1.85, -2.95, 0.5, {}),
-                                    ('wooden_crate_02', -1.2, -3.3, 0.9, {}), ('propane_tank', -1.75, 1.6, 0.0, {}), ('wooden_bucket_01', -2.1, 0.9, 1.0, {}), ('metal_jerrycan', 0.9, -2.7, 2.2, {}),
-                                    ('old_tyre', 1.6, 3.4, 0.4, {}), ('old_tyre', 1.9, -3.2, 2.0, {}), ('trashbag', 1.2, 2.8, 0.7, {})])
-            _put('plastic_crate_01', s.P(12.4 - 1.9, -2.9, 0.31), s.hd + 0.9)
-            _put('wooden_picnic_table', s.P(9.6, 7.6), s.hd + 0.15); _put('painted_wooden_bench', s.P(9.2, -6.4), s.hd + math.pi + 0.1)
-            _put('metal_trash_can', s.P(7.4, 4.0), s.hd + 0.6); _put('water_manhole_cover', s.P(-1.8, 26.0, 0.03), s.hd)
-            for da in (-0.55, 0.55): _cyl(_STEEL, s.M(6.7, -11.5 + da), 0.03, -0.4, 2.3, 8)
-            _box(_BLUE, s.M(6.7, -11.5, dz=1.85), 1.5, 0.03, 0.8)                                                   # a painted board on two posts, its paint gone pale
+                    _quad(_GRAV, [s.P(o0, a0, 0.035), s.P(o0, a1, 0.035), s.P(o1, a1, 0.035), s.P(o1, a0, 0.035)], [(a0 * 0.6, o0 * 0.6), (a1 * 0.6, o0 * 0.6), (a1 * 0.6, o1 * 0.6), (a0 * 0.6, o1 * 0.6)])
+            Mh = s.M(12.6, 0.0)
+            _hut(Mh, 4.6, 3.0, 2.15, 2.75, _PAINTED, 'open', _BLUE)                                                # its tin roof falls toward the road
+            _awning(_CLOTH_R, Mh @ _T(0, -1.75, 0), 4.2, 2.1, 2.12, 1.95)                                           # a faded red cloth out over the counter
+            _clutter(s, 12.6, 0.0, [('Barrel_01', -0.6, 3.2, 0.3, {}), ('Barrel_01', 0.3, 3.6, 1.9, {}), ('plastic_crate_01', -2.6, -2.9, 0.2, {}), ('plastic_crate_01', -2.55, -3.4, 0.5, {}),
+                                    ('wooden_crate_02', -2.2, -3.9, 0.9, {}), ('propane_tank', -1.2, 2.6, 0.0, {}), ('wooden_bucket_01', -2.9, 2.6, 1.0, {}), ('metal_jerrycan', 0.9, -2.9, 2.2, {}),
+                                    ('trashbag', 1.2, 3.0, 0.7, {})])
+            _put('plastic_crate_01', s.P(12.6 - 2.6, -2.9, 0.27), s.hd + 0.9); _tyre_flat(s.P(14.0, 3.6), 0.4); _tyre_flat(s.P(14.0, 3.6, 0.17), 1.3); _tyre_flat(s.P(14.4, -3.4), 2.0)
+            Mt = s.M(9.6, -3.2); _box(_PLANK, Mt @ _T(0, 0, 0.74), 1.5, 0.8, 0.04)                                  # green coconuts for sale on a board table, more on the ground
+            for sx in (-0.65, 0.65):
+                for sy in (-0.32, 0.32): _box(_PLANK, Mt @ _T(sx, sy, 0.36), 0.06, 0.06, 0.74)
+            _coconuts(Mt @ Vector((0, 0, 0.76)), 16, 0.45); _coconuts(s.P(9.9, -4.7), 22, 0.7); _coconuts(s.P(11.0, 3.4), 9, 0.4)
+            _put('wooden_picnic_table', s.P(9.4, 8.2), s.hd + 0.15); _put('painted_wooden_bench', s.P(8.6, -8.4), s.hd + math.pi + 0.1)
+            _put('metal_trash_can', s.P(7.6, 11.4), s.hd + math.pi / 2 + 0.1); _put('water_manhole_cover', s.P(-1.8, 26.0, 0.03), s.hd)
+            for da in (-0.55, 0.55): _cyl(_STEEL, s.M(6.7, -11.9 + da), 0.03, -0.4, 2.5, 8)
+            _box(_BLUE, s.M(6.7, -11.9, dz=2.0), 1.5, 0.03, 0.85)                                                   # a painted board on two posts, its paint gone pale
+            _boat(s.M(17.5, -6.0, 0.5, dz=0.03) @ _RX(0.16), 6.2, 1.6, _HULLS[1], motor=False)                        # boats kept up here by the road, out of the sea's reach
+            _boat(s.M(19.0, 2.5, -0.3, dz=0.03) @ _RX(-0.14), 5.6, 1.5, _HULLS[3], motor=False)
+            _fence(s, 21.5, -14.0, 14.0)
             print('LIFE stall built at', round(s.c.x), round(s.c.y), flush=True)
     except Exception:
         _ltb.print_exc()
@@ -197,14 +306,25 @@ if DAY and not AREA_RUN and S.get('life'):
     try:
         s = _sites.get('shed')
         if s:
-            _hut(s.M(16.0, 0.0, 0.0), 5.2, 3.8, 2.7, 2.25, _PLANK, 'door', None)
-            _clutter(s, 16.0, 0.0, [('wooden_barrels_01', -3.2, 3.6, 0.4, {}), ('old_tyre', -2.6, -3.4, 0.2, {}), ('old_tyre', -2.75, -3.3, 1.2, {}), ('wooden_crate_02', -2.9, 1.4, 0.3, {}),
-                                    ('Barrel_01', 2.6, -3.3, 0.0, {}), ('metal_jerrycan', -2.5, -1.2, 1.0, {}), ('trashbag', 2.3, 3.4, 0.0, {})])
-            _put('old_tyre', s.P(16.0 - 2.68, -3.35, 0.2), s.hd + 0.7)
+            _hut(s.M(15.5, 0.0, 0.0), 5.4, 3.8, 2.2, 3.0, _PEEL, 'door', None)
+            _clutter(s, 15.5, 0.0, [('wooden_barrels_01', -3.4, 4.4, 0.4, {}), ('wooden_crate_02', -3.0, -1.6, 0.3, {}), ('Barrel_01', 2.7, -3.4, 0.0, {}), ('metal_jerrycan', -2.6, -1.2, 1.0, {}), ('trashbag', 2.3, 3.6, 0.0, {})])
+            _tyre_flat(s.P(12.6, -3.6), 0.2); _tyre_flat(s.P(12.6, -3.6, 0.17), 1.2); _tyre_flat(s.P(12.5, -3.5, 0.34), 0.7)
+            _boat(s.M(11.5, 6.5, 0.2, dz=0.03) @ _RX(0.15), 6.0, 1.6, _HULLS[2], motor=False)
+            _fence(s, 9.4, -16.0, -4.0); _fence(s, 9.4, 12.0, 26.0)
             print('LIFE shed built', flush=True)
     except Exception:
         _ltb.print_exc()
-    # ---------------------------------------------------------------- the fishing landing: steps down the bank, a hut on the sand, boats, a pier
+    # ---------------------------------------------------------------- the road gang's store on the verge: heaps of gravel and sand, drain pipes, drums
+    try:
+        s = _sites.get('works')
+        if s:
+            _heap(_GRAV, s.P(8.6, -3.0), 1.9, 1.15); _heap(_tmat('sandheap', 'damp_beach_sand', 0.5, flat=(0.5, 0.45, 0.36), rough=0.95), s.P(8.9, 1.6), 1.6, 0.95)
+            for k, (do, dz) in enumerate(((0.0, 0.0), (1.0, 0.0), (0.5, 0.8))): _pipe(_CONC, s.M(8.2 + do, 7.6, 0.04 * k, dz=dz), 0.46, 0.07, 2.2)
+            _clutter(s, 8.4, 11.6, [('Barrel_01', 0.0, 0.0, 0.3, {}), ('Barrel_01', 0.65, 0.2, 1.3, {}), ('Barrel_01', 0.3, 0.75, 2.0, {}), ('concrete_road_barrier', 0.4, 3.4, 0.05, {}), ('metal_jerrycan', -0.6, 0.9, 0.4, {})])
+            print('LIFE works built', flush=True)
+    except Exception:
+        _ltb.print_exc()
+    # ---------------------------------------------------------------- the fishing landing: steps down the bank, huts on the sand, boats, a pier, boats at anchor
     try:
         s = _sites.get('landing')
         if s:
@@ -219,31 +339,37 @@ if DAY and not AREA_RUN and S.get('life'):
             for k in range(0, n + 1, 4):                                         # a pipe handrail on one side
                 _cyl(_STEEL, s.M(7.3 + k * run, 0.72, z=zt - k * (zt - zb) / n), 0.02, 0.0, 0.95, 6)
             _box(_STEEL, s.M(7.3 + (ob - 7.3) / 2, 0.72, z=(zt + zb) / 2 + 0.95) @ _RX(-sl), 0.04, L + 0.1, 0.04)
+            _fence(s, 7.5, -34.0, -1.6); _fence(s, 7.5, 1.6, 30.0)                                                   # a fence along the top of the bank, a gap at the steps
             ow = ob + 60.0
             for o in range(int(ob), 120):                                       # the waterline
                 if s.P(o).z < 0.25: ow = float(o); break
-            oh = min(ob + 5.0, ow - 12.0)
-            _hut(s.M(oh, -1.0, math.pi), 3.6, 2.8, 2.35, 2.0, _BLUE, 'open', None)                                  # the fishermen's hut, open to the sea
-            _clutter(s, oh, -1.0, [('plastic_crate_01', 2.4, 2.6, 0.2, {}), ('plastic_crate_01', 2.5, 3.2, 1.1, {}), ('plastic_crate_01', 2.9, 2.7, 2.0, {}), ('Barrel_01', -0.4, 2.7, 0.0, {}),
-                                    ('old_tyre', 2.6, -2.6, 0.0, {}), ('wooden_bucket_01', 2.2, 0.6, 0.0, {}), ('metal_jerrycan', 1.9, -1.9, 0.5, {}), ('wooden_crate_02', -0.9, -2.8, 0.4, {})])
-            _put('ship_pinnace', s.P(ow - 7.5, -8.0, 0.05), s.hd + math.pi / 2 + 0.22, rx=0.12, length=6.2)           # boats hauled up the sand, bows to the land
-            _put('ship_pinnace', s.P(ow - 6.0, -13.5, 0.05), s.hd + math.pi / 2 - 0.15, rx=-0.1, length=5.4)
+            oh = min(ob + 4.0, ow - 12.0)
+            for k, (al, wl, cols) in enumerate(((-7.5, _BLUE, None), (-1.0, _PAINTED, None), (6.0, _GREEN, None))):           # three huts in a row at the bank's foot, open to the sea
+                _hut(s.M(oh + 0.4 * (k % 2), al, math.pi), 3.6 + 0.5 * (k == 1), 2.8, 2.0, 2.6, wl, 'open' if k != 2 else 'door', None)
+            _clutter(s, oh, -1.0, [('plastic_crate_01', 3.4, 2.6, 0.2, {}), ('plastic_crate_01', 3.5, 3.2, 1.1, {}), ('plastic_crate_01', 3.9, 2.7, 2.0, {}), ('Barrel_01', 3.2, -3.4, 0.0, {}),
+                                    ('wooden_bucket_01', 3.0, 0.6, 0.0, {}), ('metal_jerrycan', 3.1, -1.9, 0.5, {}), ('wooden_crate_02', 3.3, -5.8, 0.4, {}), ('Barrel_01', 3.6, 6.2, 1.0, {})])
+            for k, al in enumerate((-22.0, -17.5, -13.0, -9.0, 14.0, 18.5)):                                           # boats hauled up the sand in a row, bows to the land
+                _boat(s.M(ow - 6.5 + _rnd.uniform(-1, 1), al, -math.pi / 2 + _rnd.uniform(-0.2, 0.2), dz=0.02) @ _RX(_rnd.choice((-1, 1)) * _rnd.uniform(0.1, 0.2)), _rnd.uniform(5.6, 7.0), _rnd.uniform(1.5, 1.8), _HULLS[k % len(_HULLS)], motor=(k % 2 == 0))
             # the pier: planks on two beams on pairs of piles, out to where a boat floats
-            Lp = 30.0; Mp = s.M(ow - 5.0, 7.0, 0.0, z=0.0); zd = 1.35
+            Lp = 46.0; Mp = s.M(ow - 5.0, 4.0, 0.0, z=0.0); zd = 1.45
             for k in range(int(Lp / 0.158)):
-                y = k * 0.158; wide = 1.8 if y < Lp - 3.4 else 4.2
+                y = k * 0.158; wide = 2.0 if y < Lp - 4.4 else 5.0
                 if _rnd.random() < 0.015: continue                                 # a plank gone here and there
                 _box(_DECK, Mp @ _T(_rnd.uniform(-0.025, 0.025), y, zd + _rnd.uniform(-0.004, 0.004)) @ _RZ(_rnd.uniform(-0.012, 0.012)), wide + _rnd.uniform(-0.05, 0.05), 0.146, 0.036)
-            for sx in (-0.72, 0.72): _box(_PILE, Mp @ _T(sx, Lp / 2, zd - 0.12), 0.1, Lp, 0.2)
+            for sx in (-0.8, 0.8): _box(_PILE, Mp @ _T(sx, Lp / 2, zd - 0.12), 0.1, Lp, 0.2)
             for k in range(int(Lp / 3.2) + 1):
                 y = min(k * 3.2 + 0.2, Lp - 0.2)
-                for sx in ((-0.86, 0.86) if y < Lp - 3.4 else (-2.0, -0.86, 0.86, 2.0)):
-                    _cyl(_PILE, Mp @ _T(sx + _rnd.uniform(-0.03, 0.03), y, 0) @ _RX(_rnd.uniform(-0.03, 0.03)), 0.085, -3.2, zd + (0.95 if (k % 2 == 1 or y > Lp - 3.4) else 0.1), 9)
-                _box(_PILE, Mp @ _T(0, y, zd - 0.3), 1.95 if y < Lp - 3.4 else 4.3, 0.1, 0.14)
-            for y, sx in ((9.0, -1.02), (15.5, 1.02), (22.0, -1.02), (27.5, 2.22)):                                      # old tyres hung as fenders
-                p = Mp @ Vector((sx, y, zd - 0.35)); _put('old_tyre', p, s.hd, rx=math.pi / 2)
-            p = Mp @ Vector((3.9, Lp - 4.5, -0.28)); _put('ship_pinnace', p, s.hd + math.pi / 2, rx=0.03, length=6.0)     # a boat lying at the pier's head
-            p = Mp @ Vector((-22.0, Lp + 34.0, -0.35)); _put('ocean_buoy', p, 0.7, rx=0.06)
+                for sx in ((-0.96, 0.96) if y < Lp - 4.4 else (-2.4, -0.96, 0.96, 2.4)):
+                    _cyl(_PILE, Mp @ _T(sx + _rnd.uniform(-0.03, 0.03), y, 0) @ _RX(_rnd.uniform(-0.03, 0.03)), 0.095, -3.2, zd + (1.0 if (k % 2 == 1 or y > Lp - 4.4) else 0.1), 9)
+                _box(_PILE, Mp @ _T(0, y, zd - 0.3), 2.15 if y < Lp - 4.4 else 5.1, 0.1, 0.14)
+            for y, sx in ((12.0, -1.12), (19.5, 1.12), (27.0, -1.12), (34.5, 1.12), (43.5, 2.62)):                     # old tyres hung as fenders
+                _put('old_tyre', Mp @ Vector((sx, y, zd - 0.55)), s.hd + math.pi / 2)
+            for k, (sx, y, tn) in enumerate(((3.6, Lp - 6.0, 0.05), (-3.7, Lp - 9.0, math.pi - 0.08), (2.2, 24.0, 0.1))):     # boats lying at the pier
+                _boat(Mp @ _T(sx, y, -0.22) @ _RZ(math.pi / 2 + tn) @ _RX(0.02), 6.4 + 0.5 * k, 1.7, _HULLS[(k + 2) % len(_HULLS)], canopy=(k == 0))
+            for k in range(9):                                                                                         # and a dozen more at anchor off the landing, all swung the same way by the breeze
+                bx = _rnd.uniform(-70, 90); by = _rnd.uniform(Lp + 25, Lp + 190)
+                _boat(Mp @ _T(bx, by, -0.22) @ _RZ(0.6 + _rnd.uniform(-0.12, 0.12)) @ _RX(_rnd.uniform(-0.03, 0.03)), _rnd.uniform(5.8, 8.5), _rnd.uniform(1.6, 2.1), _HULLS[k % len(_HULLS)], canopy=(k % 3 == 0))
+            _put('ocean_buoy', Mp @ Vector((-30.0, Lp + 60.0, -0.35)), 0.7, rx=0.06)
             _put('plastic_crate_01', Mp @ Vector((0.4, Lp - 1.4, zd + 0.02)), s.hd + 0.3); _put('wooden_bucket_01', Mp @ Vector((-0.5, Lp - 2.2, zd + 0.02)), s.hd)
             _put('water_manhole_cover', s.P(-1.8, 31.0, 0.03), s.hd)
             print('LIFE landing built: bank foot at %.0f m (%.1f m down), waterline at %.0f m, %d steps' % (ob, zt - zb, ow, n), flush=True)
@@ -254,12 +380,13 @@ if DAY and not AREA_RUN and S.get('life'):
         s = _sites.get('barriers')
         if s:
             pr = _prop('concrete_road_barrier'); step = (max(pr[1].x, pr[1].y) + 0.04) if pr else 2.0
-            for k in range(-2, 3): _put('concrete_road_barrier', s.P(5.55 + _rnd.uniform(-0.05, 0.05), k * step), s.hd + _rnd.uniform(-0.03, 0.03), length=step - 0.04)
-            _put('old_tyre', s.P(6.5, -3.0), s.hd + 0.4); _put('old_tyre', s.P(6.7, -2.2), s.hd + 1.4)
+            for k in range(-3, 4): _put('concrete_road_barrier', s.P(5.55 + _rnd.uniform(-0.05, 0.05), k * step), s.hd + _rnd.uniform(-0.03, 0.03), length=step - 0.04)
+            _tyre_flat(s.P(6.6, -3.0), 0.4); _tyre_flat(s.P(6.8, -2.2), 1.4)
             print('LIFE barriers built', flush=True)
         s = _sites.get('viewpoint')
         if s:
-            _put('painted_wooden_bench', s.P(7.3, 0.0), s.hd + math.pi); _put('metal_trash_can', s.P(7.0, 2.1), s.hd); _put('trashbag', s.P(7.15, 2.7), s.hd + 1.0)
+            _put('painted_wooden_bench', s.P(7.3, 0.0), s.hd + math.pi); _put('metal_trash_can', s.P(7.2, 3.4), s.hd + math.pi / 2); _put('trashbag', s.P(7.4, 4.6), s.hd + 1.0)
+            _fence(s, 8.3, -12.0, 12.0)
             print('LIFE viewpoint built', flush=True)
     except Exception:
         _ltb.print_exc()

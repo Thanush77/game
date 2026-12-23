@@ -1,5 +1,5 @@
-5500 5760 5940 6070 96
-TURNS=28 18 35 30
+5630 5740 5850 5500 96
+TURNS=20 15 12 28
 LOOK_W=1434
 LOOK_H=660
-# look: what people have built along the road (shed at 5560, tea stall and lay-by at 5826, fishing landing with pier at 6010, barriers at 6133)
+# look: people along the road, second pass (road gang store at 5690, stall with awning, coconuts and boats at 5826, the landing seen from 130 m back with pier and boats at anchor, the shed)
