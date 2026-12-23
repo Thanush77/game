@@ -1,5 +1,8 @@
-5740 12 3 24
+5740 96 12 28
 LOOK_SPEED=25
 LOOK_W=956
 LOOK_H=440
-# test 2: half a second, moving sea
+AIR_ONE=0
+AIR_SECTORS=1
+LOOK_EV=0.1
+# the drive past the tea stall, 4 seconds at 90 km/h
