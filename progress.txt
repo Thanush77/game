@@ -1,9 +1,4 @@
-13:33:41
-AREA cards grass_medium_01_v3 17327 x3 size 0.3 0.22
-AREA grass_medium_01_v4 moved back from the road 4591
-AREA cards grass_medium_01_v4 17327 x3 size 0.27 0.18
-AREA fern_02_v0 moved back from the road 103
-AREA cards fern_02_v0 4386 x3 size 0.81 0.29
+13:37:43
 AREA fern_02_v1 moved back from the road 82
 AREA cards fern_02_v1 4386 x3 size 1.27 0.43
 AREA fern_02_v2 moved back from the road 84
@@ -29,9 +24,14 @@ AREA calathea_orbifolia_01_v3 moved back from the road 24
 AREA cards calathea_orbifolia_01_v3 357 x3 size 0.25 0.13
 AREA calathea_orbifolia_01_v4 moved back from the road 17
 AREA cards calathea_orbifolia_01_v4 357 x3 size 0.32 0.15
+AREA cards island_tree_01 848 x3 size 6.55 5.03
+AREA shrub_01 moved back from the road 2
+AREA cards shrub_01 843 x3 size 1.48 0.4
+AREA cards tree_small_02 799 x3 size 5.18 4.56
+AREA shrub_02 moved back from the road 44
 ---
-Fra:1 Mem:4359.36M (Peak 5511.29M) | Time:00:03.33 | Mem:1145.81M, Peak:1785.75M | Scene, ViewLayer | Updating Baking
-Fra:1 Mem:4359.36M (Peak 5511.29M) | Time:00:03.33 | Mem:1145.81M, Peak:1785.75M | Scene, ViewLayer | Updating Device | Writing constant memory
-Fra:1 Mem:4359.36M (Peak 5511.29M) | Time:00:03.33 | Mem:1145.81M, Peak:1785.75M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
-Fra:1 Mem:4359.36M (Peak 5511.29M) | Time:00:03.33 | Mem:1145.81M, Peak:1785.75M | Scene, ViewLayer | Sample 0/16
-Fra:1 Mem:4439.11M (Peak 5511.29M) | Time:00:03.86 | Remaining:00:07.99 | Mem:1225.54M, Peak:1785.75M | Scene, ViewLayer | Sample 1/16
+Fra:1 Mem:3165.73M (Peak 3189.07M) | Time:00:00.05 | Mem:16.92M, Peak:16.92M | Scene, ViewLayer | Updating Images | Loading sky.hdr
+Fra:1 Mem:3677.73M (Peak 3677.73M) | Time:00:00.47 | Mem:528.92M, Peak:528.92M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:3677.73M (Peak 3677.73M) | Time:00:00.47 | Mem:528.92M, Peak:528.92M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:3677.73M (Peak 3677.73M) | Time:00:00.47 | Mem:529.00M, Peak:529.00M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:3677.73M (Peak 3677.73M) | Time:00:00.47 | Mem:529.00M, Peak:529.00M | Scene, ViewLayer | Updating Lights | Importance map
