@@ -29,7 +29,7 @@ class Car:
         latF=min(abs(s.ay)*s.m*s.b/L,0.9*capF); latR=min(abs(s.ay)*s.m*s.a/L,0.9*capR)
         drive=0.0; bF=0.0; bR=0.0; s.blipT=max(0,s.blipT-dt)
         if br>0.1 and s.u<0.8 and th<0.1:
-            drive=-4500*br if s.u>-8 else 0
+            drive=-4500*br if s.u>-8 else 0; s.engineTorque=0.0
         else:
             wheelRpm=au/s.wheelR*9.5493; s.shiftT=max(0,s.shiftT-dt)
             if s.shiftT==0:
@@ -43,6 +43,7 @@ class Car:
             chase=30 if s.blipT>0 else 14; s.rpm+=(rpmWant-s.rpm)*min(1,dt*chase)
             xr=(s.rpm-5900)/5900; torque=0 if s.rpm>8200 else 570*max(0.4,1-0.55*xr*xr); cut=0.1 if s.shiftT>0 else 1
             asked=th*torque*ratio*0.9/s.wheelR*cut
+            s.engineTorque=th*torque*cut
             roomSq=max(capR*capR-latR*latR,0.12*capR*capR); grip=0.97*math.sqrt(roomSq); drive=min(asked,grip)
             limFsq=max(capF*capF-latF*latF,0.2*capF*capF); limRsq=max(capR*capR-latR*latR,0.2*capR*capR)
             limF=0.96*math.sqrt(limFsq); limR=0.9*math.sqrt(limRsq); eng=0.0
@@ -75,7 +76,7 @@ class Car:
             s.heave=0.0; s.heaveV=0.0; s.pitchB=0.0; s.pitchV=0.0; s.rollB=0.0; s.rollV=0.0; s.travel=[0.0]*4; s.squash=[0.0]*4; s.load=[0.0]*4
         hw=s.track*0.5; xs=(s.a,s.a,-s.b,-s.b); ys=(hw,-hw,hw,-hw); ks=(s.kF,s.kF,s.kR,s.kR); ds=(s.dF,s.dF,s.dR,s.dR)
         down=0.5*1.225*s.clA*s.u*s.u; L=s.a+s.b
-        fz=-down; my=down*(0.55*s.b-0.45*s.a)+s.ms*s.ax*s.hPitch; mx=s.ms*s.ay*s.hRoll
+        fz=-down; my=down*(0.55*s.b-0.45*s.a)+s.ms*s.ax*s.hPitch; mx=s.ms*s.ay*s.hRoll+getattr(s,'engineTorque',0.0)*0.9
         tilt=(road[0]-road[1])/s.track; bar=s.arbF*(s.rollB-tilt); mx-=bar
         rest=(s.m*s.g*s.b/L*0.5, s.m*s.g*s.b/L*0.5, s.m*s.g*s.a/L*0.5, s.m*s.g*s.a/L*0.5)
         for i in range(4):

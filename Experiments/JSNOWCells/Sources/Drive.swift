@@ -73,6 +73,8 @@ final class DriveCar {
     /// How hot the brake discs are, front (x) and rear (y): 0 cold; from about 0.45 they glow.
     private(set) var brakeHeat = SIMD2<Float>(0, 0)
     private(set) var wheelSlip: Float = 0
+    /// The engine's torque at this moment (N m): it twists the body on its springs as it is given (a rev rocks a standing car).
+    private(set) var engineTorque: Float = 0
     var gear: Int { u < -0.3 ? -1 : (abs(u) < 0.5 && throttle < 0.05 ? 0 : gearNow) }
 
     /// What an axle's two tyres can hold together: the outer one carries `shift` more, the inner one as much less, and a tyre
@@ -126,7 +128,7 @@ final class DriveCar {
         absOn = false; tcOn = false
         blipT = max(0, blipT - dt)
         if brakeIn > 0.1 && u < 0.8 && throttleIn < 0.1 {            // held brake at a standstill: reverse
-            drive = u > -8 ? -4_500 * brakeIn : 0; wheelSlip = 0; gearNow = 1; rpm += (1800 - rpm) * min(1, dt * 6)
+            drive = u > -8 ? -4_500 * brakeIn : 0; wheelSlip = 0; gearNow = 1; rpm += (1800 - rpm) * min(1, dt * 6); engineTorque = 0
         } else {
             let wheelRpm: Float = au / wheelR * 9.5493
             shiftT = max(0, shiftT - dt)
@@ -149,6 +151,7 @@ final class DriveCar {
             let xr: Float = (rpm - 5900) / 5900; let torque: Float = rpm > 8200 ? 0 : 570 * max(0.4, 1 - 0.55 * xr * xr)
             let cut: Float = shiftT > 0 ? 0.1 : 1
             let asked: Float = throttleIn * torque * ratio * 0.9 / wheelR * cut
+            engineTorque = throttleIn * torque * cut
             // traction control: no more drive than the rear tyres have left after cornering
             let roomSq: Float = max(capR * capR - latR * latR, 0.12 * capR * capR)
             let grip: Float = 0.97 * roomSq.squareRoot()
@@ -250,7 +253,7 @@ final class DriveCar {
         let down: Float = 0.5 * 1.225 * clA * u * u
         var fz: Float = -down
         var my: Float = down * (0.55 * b - 0.45 * a) + ms * ax * h
-        var mx: Float = ms * ay * h
+        var mx: Float = ms * ay * h + engineTorque * 0.9
         let tilt: Float = (road[0] - road[1]) / track; let bar: Float = arbF * (rollB - tilt); mx -= bar
         let restF: Float = m * g * b / L * 0.5, restR: Float = m * g * a / L * 0.5
         for i in 0..<4 {
@@ -1119,6 +1122,8 @@ final class DriveMode {
     private var heaveV: Float { car.heaveV }
     /// The road under each wheel against the chassis plane (m): what of the ground is not flat, and the road's own grain.
     private var roadUnder = [Float](repeating: 0, count: 4)
+    /// The same without the road's long waves: where each wheel is drawn.
+    private var wheelRoad = [Float](repeating: 0, count: 4)
     /// What each wheel raises (0 to 1) and of what kind (0 dust off the shoulder, 1 the smoke of a sliding tyre).
     private var dustNow = SIMD4<Float>(0, 0, 0, 0), dustKindNow = SIMD4<Float>(0, 0, 0, 0)
     private var camHd: Float = 0, camPos = SIMD3<Float>(0, 0, 0), camLook = SIMD3<Float>(0, 0, 0), camT: Float = 0, kick: Float = 0, started = false
@@ -1298,23 +1303,30 @@ final class DriveMode {
                 }
             }
         } else { car.z += (c.z - 1.2 - car.z) * min(1, dt * 5) }
-        // The road under each wheel, for the springs (DriveCar.suspension, stepped with the physics above): what of the ground
-        // is not a flat plane, and the road's own grain. Asphalt is never flat (a few millimetres over a car's length, a
-        // millimetre over a stride); the shoulder's stones are rough, and a wheel on them shakes the car.
+        // The road under each wheel, for the springs (DriveCar.suspension, stepped with the physics above). What of the ground
+        // is not a flat plane; the road's grain (asphalt is never flat: a few millimetres over a car's length, a millimetre
+        // over a stride; the shoulder's stones are rough and its ground uneven); and the road's long waves, 6 mm over 15 m,
+        // which the wheels follow unseen and the body floats over: at 90 km/h it rises and falls 5 mm and nods a sixth of a
+        // degree, at 250 km/h it sits still (tried in the Python copy). The wheels are drawn on the ground and its grain only.
         do {
             let wc = renderer.wheelCentres; let l2 = SIMD2<Float>(-f2.y, f2.x)
             let tw: [Float] = [wheelTwist, -wheelTwist, -wheelTwist, wheelTwist]
+            let moving: Float = min(1, abs(car.u) / 15)
             for i in 0..<min(4, wc.count) {
                 let p: SIMD2<Float> = car.pos + f2 * wc[i].x + l2 * wc[i].y
                 let offRoad: Float = i % 2 == 0 ? onL : onR
                 let long: Float = sin(p.x * 0.83 + p.y * 0.31) * sin(p.y * 0.67 - p.x * 0.22)
                 let short: Float = sin(p.x * 2.9 + 1.3) * sin(p.y * 3.3 + 0.4)
                 var hgt: Float = 0.0025 * long + 0.001 * short
+                let w1: Float = sin(p.x * 0.41 + p.y * 0.17) * sin(p.y * 0.37 - p.x * 0.13 + 0.6)
+                var wave: Float = 0.006 * w1 + 0.003 * sin(p.x * 1.07 - p.y * 0.52 + 2.1)
                 if offRoad > 0 {
                     let stones: Float = sin(p.x * 5.1 + p.y * 2.3) * sin(p.y * 6.7 - p.x * 1.9)
                     hgt += 0.012 * stones + 0.006 * sin(p.x * 13.0 + p.y * 11.0)
+                    wave += 0.02 * sin(p.x * 1.7 + p.y * 0.9) * sin(p.y * 1.3 - p.x * 0.6)
                 }
-                roadUnder[i] = tw[i] + hgt
+                wheelRoad[i] = tw[i] + hgt
+                roadUnder[i] = tw[i] + hgt + wave * moving
             }
         }
         if car.gearNow != lastGear { car.pitchV += car.gearNow > lastGear ? 0.05 : -0.03; lastGear = car.gearNow }     // a gear change nods the nose
@@ -1338,7 +1350,7 @@ final class DriveMode {
             renderer.wheelLean = [0.03 + follow, -0.03 + follow, 0.022 + follow, -0.022 + follow]      // (1.7 and 1.3 degrees in at the top: at 3 and 2.5 the wheels looked splayed from behind)
             // each wheel stands on its own piece of road, and a loaded tyre stands flatter (the outer ones in a corner, the fronts under braking)
             let sq = car.squash
-            renderer.wheelLift = [roadUnder[0] - sq[0], roadUnder[1] - sq[1], roadUnder[2] - sq[2], roadUnder[3] - sq[3]]
+            renderer.wheelLift = [wheelRoad[0] - sq[0], wheelRoad[1] - sq[1], wheelRoad[2] - sq[2], wheelRoad[3] - sq[3]]
             renderer.discHeat = car.brakeHeat
         }
         car.roll = bodyRoll
