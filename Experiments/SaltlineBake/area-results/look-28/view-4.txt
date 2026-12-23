@@ -1,0 +1,61 @@
+view 4 at 6050 m, 128 samples
+Error: Please select a file
+WARNING model missing fern_01 Error: Please select a file
+
+STEP p30_scatter 18.5
+PART p35_palms.py
+STEP scatter 0.0
+STEP p35_palms 0.0
+PART p36_plants.py
+PART plants3d [('banana_0', 370), ('banana_1', 346), ('banana_2', 394), ('banana_3', 288), ('taro_0', 297), ('taro_1', 351), ('taro_2', 243)]
+STEP p36_plants 0.1
+PART p37_plantmesh.py
+STEP p37_plantmesh 0.0
+PART p38_place.py
+PLACE grass_medium_02 23949 places, 3 plants in the file
+PLACE grass_medium_01 7757 places, 17 plants in the file
+PLACE fern_02 1707 places, 4 plants in the file
+PLACE rock_07 630 places, 1 plants in the file
+PLACE shrub_04 654 places, 1 plants in the file
+--
+STEP place 0.1
+STEP p38_place 0.0
+PART p39_litter.py
+LITTER leaves 12880 stones 2047 twigs 229
+STEP litter 0.2
+STEP p39_litter 0.0
+PART p40_car.py
+03:36:38 | INFO: Data are loaded, start creating Blender stuff
+03:36:38 | INFO: Data are loaded, start creating Blender stuff
+03:36:38 | INFO: Blender create Mesh node BodyUnderside
+03:36:38 | INFO: Blender create Mesh node BodyUnderside
+03:36:38 | INFO: Blender create Mesh node BodyWindshield
+--
+STEP car 1.7
+STEP p40_car 0.0
+PART p50_sky.py
+SKY sun found at column 4874 of 8192 elevation 47.9 deg
+STEP p50_sky 1.2
+PART p55_far.py
+FAR mountains 369360 points, crest 2055 m
+STEP sky 3.5
+STEP p55_far 0.0
+PART p60_grade.py
+STEP grade 0.0
+STEP p60_grade 0.0
+PART p90_area.py
+AREA streetlights: 'off: the target frame has none'
+AREA chevron signs 6
+AREA roadside: reflectors 58, signs 2, kilometre stones 4
+AREA boats 1
+AREA power-line poles 12
+STEP p90_area 0.2
+Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-14 23:31:34)
+OBJ import of 'terrain.obj' took 33.23 ms
+OBJ import of 'road.obj' took 1.29 ms
+OBJ import of 'rail.obj' took 4.74 ms
+Fra:1 Mem:3359.63M (Peak 3878.39M) | Time:00:00.05 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | terrain
+Fra:1 Mem:3359.63M (Peak 3878.39M) | Time:00:00.05 | Mem:0.00M, Peak:0.00M | Scene, ViewLayer | Synchronizing object | road
+--
+STEP preview_render 387.6
+DONE hero
