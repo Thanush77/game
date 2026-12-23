@@ -1,11 +1,4 @@
-13:29:40
-AREA grass_medium_01_v0 moved back from the road 4507
-AREA cards grass_medium_01_v0 17327 x3 size 0.44 0.15
-AREA grass_medium_01_v1 moved back from the road 4488
-AREA cards grass_medium_01_v1 17327 x3 size 0.38 0.17
-AREA grass_medium_01_v2 moved back from the road 4450
-AREA cards grass_medium_01_v2 17327 x3 size 0.36 0.14
-AREA grass_medium_01_v3 moved back from the road 4585
+13:33:41
 AREA cards grass_medium_01_v3 17327 x3 size 0.3 0.22
 AREA grass_medium_01_v4 moved back from the road 4591
 AREA cards grass_medium_01_v4 17327 x3 size 0.27 0.18
@@ -29,9 +22,16 @@ AREA cards island_tree_02 1592 x3 size 5.63 3.41
 AREA calathea_orbifolia_01_v0 moved back from the road 23
 AREA cards calathea_orbifolia_01_v0 357 x3 size 0.76 0.42
 AREA calathea_orbifolia_01_v1 moved back from the road 23
+AREA cards calathea_orbifolia_01_v1 357 x3 size 0.56 0.3
+AREA calathea_orbifolia_01_v2 moved back from the road 20
+AREA cards calathea_orbifolia_01_v2 357 x3 size 0.52 0.28
+AREA calathea_orbifolia_01_v3 moved back from the road 24
+AREA cards calathea_orbifolia_01_v3 357 x3 size 0.25 0.13
+AREA calathea_orbifolia_01_v4 moved back from the road 17
+AREA cards calathea_orbifolia_01_v4 357 x3 size 0.32 0.15
 ---
-Fra:1 Mem:3001.41M (Peak 4923.95M) | Time:00:04.59 | Compositing | Operation 12-12
-Fra:1 Mem:3001.41M (Peak 4923.95M) | Time:00:04.59 | Compositing | Operation 13-12
-Saved: '/home/runner/area/tex/card_calathea_orbifolia_01_v1_a1.png'
-Time: 00:04.60 (Saving: 00:00.01)
-
+Fra:1 Mem:4359.36M (Peak 5511.29M) | Time:00:03.33 | Mem:1145.81M, Peak:1785.75M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:4359.36M (Peak 5511.29M) | Time:00:03.33 | Mem:1145.81M, Peak:1785.75M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:4359.36M (Peak 5511.29M) | Time:00:03.33 | Mem:1145.81M, Peak:1785.75M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:4359.36M (Peak 5511.29M) | Time:00:03.33 | Mem:1145.81M, Peak:1785.75M | Scene, ViewLayer | Sample 0/16
+Fra:1 Mem:4439.11M (Peak 5511.29M) | Time:00:03.86 | Remaining:00:07.99 | Mem:1225.54M, Peak:1785.75M | Scene, ViewLayer | Sample 1/16
