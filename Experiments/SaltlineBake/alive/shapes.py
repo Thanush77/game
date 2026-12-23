@@ -74,12 +74,12 @@ def person(leg=((0, 0), (0, 0)), arm=((0.05, 0.15), (0.05, 0.15)), out=(0.12, 0.
         L = [cone(p, pel + up * 0.02, chest, 0.125 * b, 0.15 * b, 0.7), cone(p, chest + V(0, 0.06, 0), chest + up * 0.1 + V(0, 0.11, 0), 0.13 * b, 0.085, 0.72), cone(p, chest + V(0, -0.06, 0), chest + up * 0.1 + V(0, -0.11, 0), 0.13 * b, 0.085, 0.72), cone(p, neck - up * 0.08, neck - up * 0.03, 0.085, 0.06)]
         for i in (0, 1): sh, el = J[i][3], J[i][4]; L.append(cone(p, sh - V(0, 0.02 * (1 - 2 * i), 0), sh + (el - sh) * 0.62, 0.057 * b, 0.061 * b))
         d = smins(L, 0.05) - 0.008; dist = (p - pel) @ up
-        hem = cone(p, pel - up * 0.1, pel + up * 0.1, 0.163 * b, 0.146 * b, 0.8); d = smin(d, hem, 0.05)
+        hem = np.minimum(*[cone(p, pel - up * 0.1 + V(0, 0.055 * q, 0), pel + up * 0.1 + V(0, 0.03 * q, 0), 0.15 * b, 0.13 * b, 0.86) for q in (1, -1)]); d = d if lower == 'skirt' else smin(d, hem, 0.05)
         return np.maximum(d + folds(p, 0.0055), -(dist + 0.1))
     def lowerf(p):
         if lower == 'skirt':
             k0, k1 = (J[0][1] + J[1][1]) / 2, (J[0][2] + J[1][2]) / 2; w0 = abs(J[0][1][0] - J[1][1][0]) / 2; w1 = abs(J[0][2][0] - J[1][2][0]) / 2
-            d = smins([cone(p, pel, k0, 0.15, 0.155 + w0 * 0.7, 0.85), cone(p, k0, k1 + V(0, 0, 0.1), 0.155 + w0 * 0.7, 0.17 + w1 * 0.6, 0.9)], 0.06)
+            d = smins([cone(p, pel + up * 0.04, k0, 0.17, 0.16 + w0 * 0.7, 0.85), cone(p, k0, k1 + V(0, 0, 0.1), 0.155 + w0 * 0.7, 0.17 + w1 * 0.6, 0.9)], 0.06)
             a_ = np.arctan2(p[..., 1], p[..., 0] - k0[0]); d = d + 0.009 * np.sin(a_ * 11 + 1.5 * np.sin(p[..., 2] * 6)) * np.clip((hipz - p[..., 2]) * 2, 0, 1); return np.maximum(d, low + 0.2 - p[..., 2])
         L = [cone(p, pel + V(0, 0.03, 0), pel + V(0, -0.03, 0), 0.128 * b, 0.128 * b, 0.8)]
         for i in (0, 1):
@@ -150,7 +150,10 @@ def loft(L, zt, zb, wd, mat, rt=0.12, rb=0.1, tum=0.1, belt=0.95, nose=0.14, nx=
     q = np.stack([a, b_, c, d], -1).reshape(-1, 4); ce = v[q].mean(1); n = np.cross(v[q[:, 2]] - v[q[:, 0]], v[q[:, 3]] - v[q[:, 1]]); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9); fl = np.sign((n[:, 1] * ce[:, 1] + n[:, 2] * (ce[:, 2] - .8)).mean()); n = n * fl
     m = mat(ce, n); cap = []
     for row, sg in ((0, -1), (nx - 1, 1)):                                      # end caps, and the floor
-        k = len(v); r = v[I[row]]; v = np.vstack([v, r.mean(0, keepdims=True)]); cap += [[I[row][j], I[row][(j + 1) % ns], k][::sg] for j in range(ns)]
+        r = v[I[row]]; c0 = r.mean(0); prev = I[row]                              # rings, so the lamps, grille and plate cut into the end keep their shape
+        for q_ in list(np.linspace(1, 0, 26)[1:-1]) + [0.02]:
+            k = len(v); v = np.vstack([v, c0 + (r - c0) * q_ + V(sg * .012 * (1 - q_ * q_), 0, 0)]); cur = np.arange(k, k + ns); nx_ = np.roll(np.arange(ns), -1)
+            cap += [x[::sg] for x in np.stack([prev, prev[nx_], cur[nx_]], -1)] + [x[::sg] for x in np.stack([prev, cur[nx_], cur], -1)]; prev = cur
     f = np.vstack([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]); f = f[:, ::-1] if fl < 0 else f; cap = np.array(cap, np.int32); cc = v[cap].mean(1); cm = mat(cc, np.repeat([[1.0, 0, 0]], len(cc), 0) * np.sign(cc[:, :1]))
     fb = np.stack([np.r_[I[:-1, 0]], np.r_[I[1:, 0]], np.r_[I[1:, -1]]], -1); fc = np.stack([I[:-1, 0], I[1:, -1], I[:-1, -1]], -1); fl_ = np.vstack([fb, fc])
     return v, np.vstack([f, cap, fl_]).astype(np.int32), np.r_[m, m, cm, np.full(len(fl_), 2)].astype(np.int32)
