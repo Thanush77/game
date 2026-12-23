@@ -41,15 +41,18 @@ struct DriveRoute {
 /// a few degrees and a little less beyond it, less for each newton as it carries more, less in the wet and on gravel; the rear
 /// wheels drive through a limited-slip differential; the brakes are split front to rear with anti-lock; traction control and
 /// stability control hold the tyres at their limit; aero drag and downforce (a GT3 car: 1320 kg, about 410 kW).
-/// Metres, seconds, radians. (Checked against a line-for-line copy in Python: stopping 39 m from 100 km/h in the wet, 0.9 g in
-/// a wet corner, a held arrow at 200 km/h slides 6 degrees and does not spin; the self-driving lap stays within 0.1 m.)
+/// Metres, seconds, radians. (Checked against a line-for-line copy in Python, Experiments/SaltlineBake/carsim; the numbers of
+/// 23 December are in Docs/SALTLINE-CAR.md: dry, 0-100 km/h in 3.4 s, 100-0 in 27 m, 1.2 to 1.3 g with an arrow held; of 400
+/// drives with random arrows and pedals at 30 to 250 km/h, dry, damp and wet, on asphalt and gravel, none spins.)
 final class DriveCar {
     var pos = SIMD2<Float>(0, 0); var z: Float = 0; var yaw: Float = 0
     var u: Float = 0, v: Float = 0, r: Float = 0             // forward and leftward speed (body frame), yaw rate
     var steer: Float = 0, ax: Float = 0, ay: Float = 0, pitch: Float = 0, roll: Float = 0, hit: Float = 0, spin: Float = 0
     var throttle: Float = 0, brake: Float = 0, slide: Float = 0
     let m: Float = 1320, iz: Float = 2100, a: Float = 1.30, b: Float = 1.38, h: Float = 0.44, g: Float = 9.81, track: Float = 1.85
-    let muDry: Float = 1.26, cf: Float = 95_000, cr: Float = 112_000, brakeMax: Float = 21_000
+    // (23 December: the tyres of a GT3 road car on a dry road, 1.5; they answer the wheel sooner; bigger brakes. In the copy in
+    //  Python (Experiments/SaltlineBake/carsim): 0-100 km/h 4.2 -> 3.4 s, 100-0 in 32 -> 27 m, a held arrow 0.94 -> 1.24 g at 100 km/h.)
+    let muDry: Float = 1.5, cf: Float = 150_000, cr: Float = 177_000, brakeMax: Float = 24_000
     let cdA: Float = 0.55, clA: Float = 1.9, rollF: Float = 0.62
     /// Set by the game: how wet the road is (0 to 1), the grip of what the wheels stand on (1 on asphalt), the drag of wheels in
     /// gravel (N) and the turning force of gravel under one side only (N m, + turns left).
@@ -93,7 +96,8 @@ final class DriveCar {
     /// and a left-right pair of taps put it 3.5 to 11 m sideways with the nose still 3 to 16 degrees off: into the rail. That
     /// was the "spinning oddly". Now the same taps turn it 3 to 5 degrees and change lane cleanly; held for a second the car
     /// still corners at the tyres' limit, 0.92 to 1.0 g.)
-    func lock(at au: Float) -> Float { return 0.5 / (1 + pow(au / 12, 1.2)) }
+    /// (With the grippier tyres of 23 December the lock falls a little sooner, 10 m/s in place of 12, so a tap still turns the car 3 to 5 degrees.)
+    func lock(at au: Float) -> Float { return 0.5 / (1 + pow(au / 10, 1.2)) }
 
     func step(_ dt: Float, throttleIn: Float, brakeIn: Float, steerIn: Float) {
         throttle = throttleIn; brake = brakeIn
@@ -160,7 +164,10 @@ final class DriveCar {
             }
             drive -= eng
             let dirB: Float = sg * min(1, au / 0.4)
-            let askF: Float = brakeIn * brakeMax * 0.62, askR: Float = brakeIn * brakeMax * 0.38; let roomR: Float = max(0, limR - eng)
+            // (in a bend the rear brakes do less, as a car's brake-force distribution does: braking hard in a 150 km/h bend the tail
+            //  stepped out 8 degrees with the new tyres, 2.6 with this)
+            let ebd: Float = 1 - 0.6 * min(1, abs(ay) / 8)
+            let askF: Float = brakeIn * brakeMax * 0.62, askR: Float = brakeIn * brakeMax * 0.38 * ebd; let roomR: Float = max(0, limR * ebd - eng)
             absOn = (askF > limF || askR > roomR) && au > 2
             brakeFront = min(askF, limF) * dirB; brakeRear = min(askR, roomR) * dirB
         }
@@ -206,18 +213,60 @@ final class DriveCar {
         let rollL: Float = (u - half) / wheelR, rollR: Float = (u + half) / wheelR
         let ask: Float = abs(brakeF) / max(capF + capR, 1)
         let lock: Float = absOn ? 0.10 + 0.07 * sin(absT * 75) : 0.05 * ask
+        let lockR: Float = absOn ? 0.10 + 0.07 * sin(absT * 75 + 1.9) : 0.05 * ask        // (each wheel's valve works on its own: the two sides are not in step)
         let low: Float = max(0, 1 - au / 14); let spinOver: Float = min(0.6, wheelSlip * 0.5) * (0.25 + 0.75 * low)
         let ahead: Float = u >= -0.5 ? 1 : -1
         let extra: Float = ahead * spinOver * max(abs(u) / wheelR, 14)
         let ease: Float = min(1, dt * 30)
-        let wantFL: Float = rollL * (1 - lock), wantFR: Float = rollR * (1 - lock)
-        let wantRL: Float = rollL * (1 - 0.5 * lock) + extra, wantRR: Float = rollR * (1 - 0.5 * lock) + extra
+        let wantFL: Float = rollL * (1 - lock), wantFR: Float = rollR * (1 - lockR)
+        let wantRL: Float = rollL * (1 - 0.5 * lockR) + extra, wantRR: Float = rollR * (1 - 0.5 * lock) + extra
         wheelW[0] += (wantFL - wheelW[0]) * ease; wheelW[1] += (wantFR - wheelW[1]) * ease
         wheelW[2] += (wantRL - wheelW[2]) * ease; wheelW[3] += (wantRR - wheelW[3]) * ease
         // the brakes' heat: what they turn to heat, less what the air carries off (faster at speed)
         let pF: Float = abs(brakeFront * u) / 1_100_000, pR: Float = abs(brakeRear * u) / 1_100_000; let cool: Float = 0.10 + 0.0035 * au
         let hotF: Float = brakeHeat.x + (pF - cool * brakeHeat.x) * dt, hotR: Float = brakeHeat.y + (pR - cool * brakeHeat.y) * dt
         brakeHeat = SIMD2<Float>(max(0, min(1.4, hotF)), max(0, min(1.4, hotR)))
+    }
+
+    // The body on its springs. The sprung mass (1180 kg of the 1320) heaves, pitches and rolls on four corners: at each a
+    // spring and a damper (the spring's rate taken together with the tyre's, 280 N/mm, which stands under it), an anti-roll
+    // bar across the front, a rubber stop 45 mm into the travel. What moves it: the road under each wheel, the car's own
+    // acceleration (it dives under the brakes, squats under power, leans out of a corner) and the wing pressing it down.
+    // Checked in the Python copy: 1.56 degrees of roll for each g (the outer front tyre 6 mm flatter), 0.99 degrees of dive
+    // at 1 g of braking (the nose 24 mm down, the tail 22 mm up), 34 mm lower at 250 km/h, 1.6 Hz with a 17 % overshoot,
+    // the same at 30 frames a second as at 120.
+    let ms: Float = 1180, ixx: Float = 420, iyy: Float = 1650, kF: Float = 38_800, kR: Float = 43_900, dF: Float = 3_300, dR: Float = 3_450
+    let arbF: Float = 45_000, kTyre: Float = 280_000
+    /// The body against the chassis plane (the plane through the four wheels): up (m), nose up (rad), left side up (rad).
+    var heave: Float = 0, heaveV: Float = 0, pitchB: Float = 0, pitchV: Float = 0, rollB: Float = 0, rollV: Float = 0
+    /// Each corner (front left, front right, rear left, rear right): how far its spring is pushed in (m), the load on its
+    /// tyre (N), and how much flatter than at rest that tyre stands (m).
+    private(set) var travel = [Float](repeating: 0, count: 4), load = [Float](repeating: 3200, count: 4), squash = [Float](repeating: 0, count: 4)
+    func settle() { heave = 0; heaveV = 0; pitchB = 0; pitchV = 0; rollB = 0; rollV = 0; for i in 0..<4 { travel[i] = 0; squash[i] = 0 } }
+    /// One step of the body. `road`: the road under each wheel, above (+) or below the chassis plane (m).
+    func suspension(_ dt: Float, road: [Float]) {
+        guard road.count == 4 else { return }
+        let hw: Float = track * 0.5, L: Float = a + b
+        let down: Float = 0.5 * 1.225 * clA * u * u
+        var fz: Float = -down
+        var my: Float = down * (0.55 * b - 0.45 * a) + ms * ax * h
+        var mx: Float = ms * ay * h
+        let tilt: Float = (road[0] - road[1]) / track; let bar: Float = arbF * (rollB - tilt); mx -= bar
+        let restF: Float = m * g * b / L * 0.5, restR: Float = m * g * a / L * 0.5
+        for i in 0..<4 {
+            let x: Float = i < 2 ? a : -b, y: Float = i % 2 == 0 ? hw : -hw
+            let k: Float = i < 2 ? kF : kR, d: Float = i < 2 ? dF : dR, rest: Float = i < 2 ? restF : restR
+            let c: Float = road[i] - (heave + x * pitchB + y * rollB)
+            let cv: Float = -(heaveV + x * pitchV + y * rollV)
+            var f: Float = k * c + d * cv
+            if c > 0.045 { f += 3 * k * (c - 0.045) } else if c < -0.06 { f += 3 * k * (c + 0.06) }
+            fz += f; my += x * f; mx += y * f
+            let barF: Float = i == 0 ? -bar / track : (i == 1 ? bar / track : 0)
+            travel[i] = c; load[i] = max(0, rest + f + barF); squash[i] = max(-0.02, min(0.03, (load[i] - rest) / kTyre))
+        }
+        heaveV += fz / ms * dt; pitchV += my / iyy * dt; rollV += mx / ixx * dt
+        heave = max(-0.09, min(0.09, heave + heaveV * dt)); pitchB = max(-0.07, min(0.07, pitchB + pitchV * dt)); rollB = max(-0.09, min(0.09, rollB + rollV * dt))
+        if !(heave.isFinite && pitchB.isFinite && rollB.isFinite && heaveV.isFinite && pitchV.isFinite && rollV.isFinite) { settle() }
     }
 }
 
@@ -275,6 +324,20 @@ final class DriveRenderer {
         float3 n = normalize(in.nrm); float3 v = normalize(u.eye.xyz - in.world); if (dot(n, v) < 0.0) n = -n;
         float3 lpd = fwidth(in.local);                               // how much of the car one pixel covers here (metres)
         bool isWheel = u.wheel.w > 0.5; bool wetCar = u.extra.z > 0.5;
+        // Road dirt (heat.x: 0 clean to 1): a dull film of dust thick along the sills and over the tail where the wheels throw
+        // it, thinning upward, none on the glass or the lamps; the wheels and tyres take it all over. Speckled, where a pixel
+        // is small enough to show a speck.
+        float film = 0.0;
+        if (u.heat.x > 0.002 && kind != 2 && kind != 3) {
+            float low = 1.0 - smoothstep(0.10, 0.60, in.local.z);
+            float tail = (1.0 - smoothstep(-1.9, 0.6, in.local.x)) * 0.35;
+            float3 dcell = floor(in.local * 70.0);
+            float sp1 = fract(sin(dot(dcell, float3(12.9898, 78.233, 37.719))) * 43758.5453);
+            float speck = mix(0.5, sp1, saturate(1.5 - max(lpd.x, max(lpd.y, lpd.z)) * 70.0));
+            film = saturate(u.heat.x * (low + tail * (1.0 - low)) * (0.45 + 0.9 * speck));
+            if (isWheel) film = saturate(u.heat.x * 1.2 * (0.5 + 0.5 * speck));
+            a.rgb = mix(a.rgb, float3(0.33, 0.28, 0.21), film * 0.8); rough = mix(rough, 0.92, film); metal *= 1.0 - film;
+        }
         // How open to the sky this point is. The sills and the underside see the road, not the sky; the top of a wheel is up
         // inside its arch. (Without this a car is lit the same all over and seems to float.)
         float openness = mix(0.5, 1.0, smoothstep(0.03, 0.45, in.local.z));
@@ -328,7 +391,7 @@ final class DriveRenderer {
         if (kind == 1) {
             // paint: a clear coat (and the film of rain on it) over the base. A sharp mirror of the surroundings, stronger at a
             // glancing angle; the sun's own sharp point, and round it the coat's soft, broad highlight
-            float fc = 0.055 + 0.945 * pow(1.0 - ndv, 5.0);
+            float fc = (0.055 + 0.945 * pow(1.0 - ndv, 5.0)) * (1.0 - film);       // (dirt on the coat mirrors nothing)
             float3 envc = mix(haveSky ? skyAt(sky, s, normalize(r), u.skyMap, 0.0) : u.sky.rgb, groundRad, below);
             if (haveCube) envc = pow(cube.sample(s, r0, level(0.0)).rgb, float3(2.2)) * 1.5;
             float ac = 0.0009; float dc = ac / (3.14159 * pow(ndh * ndh * (ac - 1.0) + 1.0, 2.0));
@@ -462,14 +525,34 @@ final class DriveRenderer {
         return half4(half3(float3(1.0, 0.9, 0.76) * (a * u.params.y)), 0.0h);
     }
     // water thrown up by the rear tyres on the wet road: soft puffs that leave the tyre, rise, spread and fade
-    struct PU { float4x4 vp; float4x4 model; float4 params; float4 sunIrr; float4 sky; float4 wheels[2]; };   // params: time, speed m/s, wetness, exposure
+    struct PU { float4x4 vp; float4x4 model; float4 params; float4 sunIrr; float4 sky; float4 wheels[4]; float4 dust; float4 kind; };   // params: time, speed m/s, wetness, exposure; sunIrr.w: 1 draws what the wheels raise (dust, smoke) in place of the water; wheels: front left, front right, rear left, rear right
     struct PV { float4 position [[position]]; float2 q; float a; float3 col; };
     vertex PV spray_vert(uint vid [[vertex_id]], uint iid [[instance_id]], constant PU &u [[buffer(1)]]) {
         const float2 corners[6] = { float2(-1, -1), float2(1, -1), float2(1, 1), float2(-1, -1), float2(1, 1), float2(-1, 1) };
         uint side = iid & 1u; float seed = float(iid) * 0.6180339;
         float sp = u.params.y; bool bead = iid >= 72u;                           // the last of them are beads of water, the rest mist
+        if (u.sunIrr.w > 0.5) {
+            // Dust off the shoulder's stones, or the smoke of a sliding tyre: raised at the tyre, it hangs in the air where it
+            // was raised (the car leaves it behind), rising, spreading and thinning for about a second.
+            uint wi = iid & 3u; float strength = u.dust[wi]; float smoke = u.kind[wi];
+            float seed2 = float(iid) * 0.7548777; float life = mix(0.9, 1.3, smoke);
+            float age2 = fract(u.params.x / life + fract(seed2 * 5.37));
+            float3 w2 = u.wheels[wi].xyz; float side2 = (wi & 1u) == 0u ? 1.0 : -1.0;
+            float back = age2 * life * sp * 0.82;
+            float3 p2 = float3(w2.x - w2.z * 0.7 - back, w2.y + side2 * 0.15 * age2 + (fract(seed2 * 3.7) - 0.5) * (0.25 + 1.5 * age2),
+                               0.06 + age2 * (0.5 + 0.9 * fract(seed2 * 9.1)) * mix(1.0, 1.5, smoke));
+            float size2 = (0.16 + age2 * (1.1 + 0.6 * fract(seed2 * 2.9))) * 39.37;
+            float3 c2 = (u.model * float4(p2, 1.0)).xyz;
+            float3 right2 = normalize(float3(u.vp[0][0], u.vp[1][0], u.vp[2][0])), up2 = normalize(float3(u.vp[0][1], u.vp[1][1], u.vp[2][1]));
+            float2 k2 = corners[vid];
+            PV o2; o2.position = u.vp * float4(c2 + (right2 * k2.x + up2 * k2.y) * size2, 1.0); o2.q = k2;
+            o2.a = strength * (1.0 - age2) * smoothstep(0.0, 0.08, age2) * mix(0.34, 0.22, smoke);
+            float3 alb = mix(float3(0.42, 0.35, 0.26), float3(0.78, 0.78, 0.8), smoke);
+            o2.col = tone(alb * (u.sky.rgb + u.sunIrr.rgb * 0.2) * u.params.w);
+            return o2;
+        }
         float age = fract(u.params.x * (bead ? 3.4 : 2.4) + fract(seed * 7.13));
-        float3 w = u.wheels[side].xyz; float sideSign = side == 0 ? 1.0 : -1.0; float fast = saturate((sp - 6.0) / 30.0);
+        float3 w = u.wheels[2u + side].xyz; float sideSign = side == 0 ? 1.0 : -1.0; float fast = saturate((sp - 6.0) / 30.0);
         float3 p = float3(w.x - w.z * 0.9 - age * (0.6 + sp * 0.09), w.y + sideSign * (0.1 + 0.5 * age) + (fract(seed * 3.7) - 0.5) * 0.5 * age,
                           0.08 + age * (0.3 + 0.35 * fract(seed * 5.1) + 0.5 * fast) - age * age * 0.25);
         float size = (0.08 + age * (0.32 + sp * 0.016)) * 39.37;
@@ -590,6 +673,9 @@ final class DriveRenderer {
     private(set) var carTriangles = 0; private(set) var hasCar = false
     /// 0 to 1: how hard the brake is pressed; the brake lights flare with it.
     var brakeGlow: Float = 0
+    /// What each wheel raises (front left, front right, rear left, rear right; 0 to 1), of what kind (0 dust off the shoulder,
+    /// 1 the smoke of a sliding tyre), and the dirt on the car's skirt and wheels (0 clean; a car that has been driven is never 0).
+    var dust = SIMD4<Float>(0, 0, 0, 0), dustKind = SIMD4<Float>(0, 0, 0, 0); var dirt: Float = 0.1
     var carLength: Float = 4.4, carWidth: Float = 2.0
 
     init(device: MTLDevice, folder: URL) throws {
@@ -781,16 +867,27 @@ final class DriveRenderer {
         enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 42, instanceCount: list.count)
     }
 
-    struct PU { var vp: simd_float4x4; var model: simd_float4x4; var params: SIMD4<Float>; var sunIrr: SIMD4<Float>; var sky: SIMD4<Float>; var w0: SIMD4<Float>; var w1: SIMD4<Float> }
-    /// Spray from the rear tyres on the wet road (time, speed m/s, wetness 0-1, exposure).
+    struct PU { var vp: simd_float4x4; var model: simd_float4x4; var params: SIMD4<Float>; var sunIrr: SIMD4<Float>; var sky: SIMD4<Float>
+                var w0: SIMD4<Float>; var w1: SIMD4<Float>; var w2: SIMD4<Float>; var w3: SIMD4<Float>; var dust: SIMD4<Float>; var kind: SIMD4<Float> }
+    /// Spray from the rear tyres on the wet road (time, speed m/s, wetness 0-1, exposure); and what any wheel raises on its own:
+    /// dust off the shoulder, the smoke of a sliding tyre (`dust`, `dustKind`, set by the game each frame).
     func encodeSpray(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, model: simd_float4x4, speed: Float, wetness: Float, sunIrradiance: SIMD3<Float>, sky: SIMD3<Float>, exposure: Float, towardSun: Float = 0, format: MTLPixelFormat) {
-        guard hasCar, speed > 4, wetness > 0.05, let p = try? pipe("spray", format, alpha: true) else { return }
-        let r = wheelRadius, a = wheelCentres[2], b = wheelCentres[3]
+        let water = speed > 4 && wetness > 0.05, raised = max(max(dust.x, dust.y), max(dust.z, dust.w)) > 0.01
+        guard hasCar, water || raised, wheelCentres.count >= 4, let p = try? pipe("spray", format, alpha: true) else { return }
+        let r = wheelRadius, c = wheelCentres
         var u = PU(vp: vp, model: model, params: SIMD4(Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 1000)), speed, wetness, exposure),
-                   sunIrr: SIMD4(sunIrradiance, 0), sky: SIMD4(sky, towardSun), w0: SIMD4(a.x, a.y, r, 0), w1: SIMD4(b.x, b.y, r, 0))
+                   sunIrr: SIMD4(sunIrradiance, 0), sky: SIMD4(sky, towardSun), w0: SIMD4(c[0].x, c[0].y, r, 0), w1: SIMD4(c[1].x, c[1].y, r, 0),
+                   w2: SIMD4(c[2].x, c[2].y, r, 0), w3: SIMD4(c[3].x, c[3].y, r, 0), dust: dust, kind: dustKind)
         enc.setRenderPipelineState(p); enc.setDepthStencilState(depthTest); enc.setCullMode(.none)
-        enc.setVertexBytes(&u, length: MemoryLayout<PU>.stride, index: 1)
-        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: 112)      // 72 puffs of mist, 40 beads
+        if water {
+            enc.setVertexBytes(&u, length: MemoryLayout<PU>.stride, index: 1)
+            enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: 112)      // 72 puffs of mist, 40 beads
+        }
+        if raised {
+            u.sunIrr.w = 1                                               // the same puffs, as dust or smoke: 24 to a wheel
+            enc.setVertexBytes(&u, length: MemoryLayout<PU>.stride, index: 1)
+            enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: 96)
+        }
     }
 
     /// The lamps' halos (after the car; they add light, so their order does not matter).
@@ -908,6 +1005,7 @@ final class DriveRenderer {
         }
         var u = CU(vp: vp, model: model, eye: SIMD4(eye, 1), sun: SIMD4(sunTravels, exposure), sunIrr: SIMD4(sunIrradiance, sunReach), sky: SIMD4(sky, 1), skyMap: skyMap, fog: fog,
                    extra: SIMD4(0, 0, carWet ? 1 : 0, 0), more: SIMD4(envReady ? 1 : 0, shadeEnds?.x ?? 1, shadeEnds?.y ?? 1, shadeEnds == nil ? 0 : 1))
+        u.heat = SIMD4<Float>(dirt, 0, 0, 0)
         enc.setRenderPipelineState(cp); enc.setDepthStencilState(depthOn); enc.setCullMode(.none)
         enc.setVertexBuffer(vb, offset: 0, index: 0); enc.setVertexBytes(&u, length: MemoryLayout<CU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<CU>.stride, index: 1)
         enc.setFragmentTexture(self.sky ?? white, index: 1); enc.setFragmentTexture(envReady ? envCube : noCube, index: 2); enc.setFragmentSamplerState(sampler, index: 0)
@@ -1014,7 +1112,15 @@ final class DriveMode {
                              "nothing drawn (sky colour only)", "nothing drawn, no camera pass"]
     var lookYaw: Float = 0, lookPitch: Float = 0, lookIdle: Float = 10, looking = false
     private(set) var routeIndex = 0
-    private var bodyPitch: Float = 0, bodyPitchV: Float = 0, bodyRoll: Float = 0, bodyRollV: Float = 0, heave: Float = 0, heaveV: Float = 0, lastGround: Float = 0
+    /// The body on its springs is the car's own (DriveCar.suspension, stepped with the physics); these are its names here.
+    private var bodyPitch: Float { car.pitchB }
+    private var bodyRoll: Float { car.rollB }
+    private var heave: Float { car.heave }
+    private var heaveV: Float { car.heaveV }
+    /// The road under each wheel against the chassis plane (m): what of the ground is not flat, and the road's own grain.
+    private var roadUnder = [Float](repeating: 0, count: 4)
+    /// What each wheel raises (0 to 1) and of what kind (0 dust off the shoulder, 1 the smoke of a sliding tyre).
+    private var dustNow = SIMD4<Float>(0, 0, 0, 0), dustKindNow = SIMD4<Float>(0, 0, 0, 0)
     private var camHd: Float = 0, camPos = SIMD3<Float>(0, 0, 0), camLook = SIMD3<Float>(0, 0, 0), camT: Float = 0, kick: Float = 0, started = false
     private var camAx: Float = 0, camAy: Float = 0        // the car's push and side force as the camera feels them: eased, so the far world never twitches
     /// The road's layout across (metres from its centre line): the route runs down the right-hand lane; the asphalt's edge; the rails.
@@ -1060,6 +1166,7 @@ final class DriveMode {
         let k = max(0, min(route.points.count - 2, i)); let p = route.points[k]
         car.pos = SIMD2(p.x, p.y); car.z = p.z - 1.2; car.yaw = route.yaws[k]; car.u = 0; car.v = 0; car.r = 0; car.steer = 0
         routeIndex = k; camHd = car.yaw; started = false; lapStart = CACurrentMediaTime(); marks.lift(); roadRoll = 0; wheelTwist = 0
+        car.settle(); dustNow = SIMD4<Float>(0, 0, 0, 0)
         timing = false; lapClock = 0; finishedFor = -1; finishIndex = min(route.points.count - 130, k + 1000)
     }
 
@@ -1124,9 +1231,11 @@ final class DriveMode {
             } else if !waiting, moving, finishIndex > routeIndex + 200 { timing = true; lapClock = 0; lastTime = nil }
         }
         if !started, abs(car.u) < 0.01 { started = th > 0 || auto }
-        car.wet = surface?.wetness ?? 0.85
+        // (in daylight the road is drying: water lies only in its low places, and the tyres run on dry asphalt nearly everywhere)
+        let wetRoadNow: Float = surface?.wetness ?? 0.85
+        car.wet = renderer.skyMap.z > 2.5 ? min(wetRoadNow, 0.3) : wetRoadNow
         let n = 4; let h = dt / Float(n)
-        for _ in 0..<n { car.step(h, throttleIn: th, brakeIn: br, steerIn: steer) }
+        for _ in 0..<n { car.step(h, throttleIn: th, brakeIn: br, steerIn: steer); car.suspension(h, road: roadUnder) }
         if !(car.u.isFinite && car.v.isFinite && car.r.isFinite && car.pos.x.isFinite && car.pos.y.isFinite && car.yaw.isFinite) { let shots = shotCount; reset(at: routeIndex); shotCount = shots }
         // The road's edges. The route is the middle of the right-hand lane, 1.8 m right of the road's centre line; the asphalt ends
         // 4.0 m from the centre and the guard rails stand 5.6 m from it. (Until 22 December the car was held 4.55 m either side of
@@ -1189,11 +1298,26 @@ final class DriveMode {
                 }
             }
         } else { car.z += (c.z - 1.2 - car.z) * min(1, dt * 5) }
-        // the body on its springs: it dives under braking, squats under power, leans out of corners, and bounces over bumps
-        let wantPitch: Float = max(-0.05, min(0.05, car.ax * 0.0042)), wantRoll: Float = max(-0.06, min(0.06, car.ay * 0.0055))
-        let bump: Float = (car.z - lastGround) / max(dt, 0.001); lastGround = car.z
-        if car.gearNow != lastGear { bodyPitchV += car.gearNow > lastGear ? 0.14 : -0.09; lastGear = car.gearNow }     // a gear change nods the nose
-        bodyPitchV += (95 * (wantPitch - bodyPitch) - 11 * bodyPitchV) * dt; bodyPitch += bodyPitchV * dt
+        // The road under each wheel, for the springs (DriveCar.suspension, stepped with the physics above): what of the ground
+        // is not a flat plane, and the road's own grain. Asphalt is never flat (a few millimetres over a car's length, a
+        // millimetre over a stride); the shoulder's stones are rough, and a wheel on them shakes the car.
+        do {
+            let wc = renderer.wheelCentres; let l2 = SIMD2<Float>(-f2.y, f2.x)
+            let tw: [Float] = [wheelTwist, -wheelTwist, -wheelTwist, wheelTwist]
+            for i in 0..<min(4, wc.count) {
+                let p: SIMD2<Float> = car.pos + f2 * wc[i].x + l2 * wc[i].y
+                let offRoad: Float = i % 2 == 0 ? onL : onR
+                let long: Float = sin(p.x * 0.83 + p.y * 0.31) * sin(p.y * 0.67 - p.x * 0.22)
+                let short: Float = sin(p.x * 2.9 + 1.3) * sin(p.y * 3.3 + 0.4)
+                var hgt: Float = 0.0025 * long + 0.001 * short
+                if offRoad > 0 {
+                    let stones: Float = sin(p.x * 5.1 + p.y * 2.3) * sin(p.y * 6.7 - p.x * 1.9)
+                    hgt += 0.012 * stones + 0.006 * sin(p.x * 13.0 + p.y * 11.0)
+                }
+                roadUnder[i] = tw[i] + hgt
+            }
+        }
+        if car.gearNow != lastGear { car.pitchV += car.gearNow > lastGear ? 0.05 : -0.03; lastGear = car.gearNow }     // a gear change nods the nose
         // The wheels as drawn. A 120 Hz screen shows a wheel 120 times a second: turning faster than about a fifth of a radian a
         // frame, its spokes seem to stand still or run backwards. So the drawn turn per frame eases off toward that limit
         // (always forward, always moving), and the spokes blur by how much faster the wheel really turns.
@@ -1212,11 +1336,11 @@ final class DriveMode {
             let follow: Float = bodyRoll * 0.3
             renderer.wheelSteer = [left, right, 0, 0]
             renderer.wheelLean = [0.03 + follow, -0.03 + follow, 0.022 + follow, -0.022 + follow]      // (1.7 and 1.3 degrees in at the top: at 3 and 2.5 the wheels looked splayed from behind)
-            renderer.wheelLift = [wheelTwist, -wheelTwist, -wheelTwist, wheelTwist]
+            // each wheel stands on its own piece of road, and a loaded tyre stands flatter (the outer ones in a corner, the fronts under braking)
+            let sq = car.squash
+            renderer.wheelLift = [roadUnder[0] - sq[0], roadUnder[1] - sq[1], roadUnder[2] - sq[2], roadUnder[3] - sq[3]]
             renderer.discHeat = car.brakeHeat
         }
-        bodyRollV += (80 * (wantRoll - bodyRoll) - 10 * bodyRollV) * dt; bodyRoll += bodyRollV * dt
-        heaveV += (-140 * heave - 13 * heaveV - max(-3, min(3, bump)) * 4) * dt; heave = max(-0.05, min(0.05, heave + heaveV * dt))
         car.roll = bodyRoll
         renderer.brakeGlow += ((car.brake > 0.05 && car.u > 0.5 ? 1 : 0) - renderer.brakeGlow) * min(1, dt * 18)
         // the other cars: each keeps its lane; touching one costs speed and shakes the camera
@@ -1229,7 +1353,8 @@ final class DriveMode {
             }
         }
         // what the tyres leave on the road, and what the car sounds like
-        let wetNow: Float = surface?.wetness ?? 0.85, spNow: Float = simd_length(SIMD2(car.u, car.v))
+        // (how wet the tyres run: in daylight nearly dry, so they leave no wet tracks and hiss little)
+        let wetNow: Float = car.wet, spNow: Float = simd_length(SIMD2(car.u, car.v))
         do {
             let left = SIMD2<Float>(-f2.y, f2.x); var contact: [SIMD3<Float>] = [], strength: [Float] = [], life: [Float] = []
             let locked: Float = car.brake > 0.9 && spNow > 4 ? 0.34 : 0, sliding: Float = max(0, car.slide - 0.45) * 1.6
@@ -1245,6 +1370,33 @@ final class DriveMode {
             marks.step(dt: dt, contact: contact, left: left, strength: strength, life: life) { [weak self] x, y, z in
                 guard let self = self, let s = surface else { return nil }; return self.ground(s, x, y, z) }
         }
+        // What the wheels raise. On the shoulder: dust and grit, more the faster the car and the harder the wheel works. On the
+        // asphalt: the smoke of a tyre that slides or spins on a dry road. And the car's own skirt of dirt, which builds while
+        // it runs on the shoulder (slowly, through the wet) and stays.
+        do {
+            let dry: Float = 1 - 0.7 * car.wet; let sliding: Float = max(0, car.slide - 0.45) * 1.6
+            let spinning: Float = min(1, car.wheelSlip * 1.2) * max(0, 1 - spNow / 22)
+            for i in 0..<4 {
+                let off: Float = i % 2 == 0 ? onL : onR; let rear = i >= 2; let kindWant: Float = off > 0 ? 0 : 1
+                var want: Float = 0
+                if off > 0 {
+                    let power: Float = rear ? car.throttle * 0.5 : 0
+                    let work: Float = min(1, car.slide * 2 + power + car.brake * 0.4)
+                    want = min(1, spNow / 10) * (0.55 + 0.45 * work) * (1 - 0.5 * car.wet)
+                } else {
+                    let most: Float = rear ? max(sliding, spinning) : sliding
+                    want = min(1, most * dry)
+                }
+                // (dust already in the air does not turn to smoke when the wheel comes back onto the road: it thins out first)
+                if dustKindNow[i] != kindWant { if dustNow[i] < 0.05 { dustKindNow[i] = kindWant } else { want = 0 } }
+                let k: Float = want > dustNow[i] ? 9 : 2.5
+                dustNow[i] += (want - dustNow[i]) * min(1, dt * k)
+            }
+            renderer.dust = dustNow; renderer.dustKind = dustKindNow
+            let rollingNow: Float = min(1, spNow / 8)
+            let gather: Float = 0.07 * (onL + onR) + 0.004 * wetNow
+            renderer.dirt = min(1, renderer.dirt + dt * rollingNow * gather)
+        }
         if let snd = sound {
             let cut: Float = car.shiftT > 0 ? 0.12 : 1; let load: Float = waiting ? 0 : car.throttle * cut
             let lowSpeed: Float = max(0, 1 - spNow / 22); let spinNoise: Float = min(1, car.wheelSlip) * lowSpeed
@@ -1259,7 +1411,8 @@ final class DriveMode {
             guard let self = self, let s = surface else { return nil }; return self.ground(s, x, y, z + 3) }
         // the chase camera: hung on a spring behind the car, led by where the car is going; swipes swing it round the car
         let sp = simd_length(SIMD2(car.u, car.v)); var hd = car.yaw
-        if sp > 4 { var dv = atan2(car.v, car.u); dv = atan2(sin(dv), cos(dv)); hd = car.yaw + dv * 0.5 }
+        if sp > 4 { var dv = atan2(car.v, car.u); dv = atan2(sin(dv), cos(dv)); hd = car.yaw + dv * 0.5
+            hd += max(-0.09, min(0.09, car.r * 0.22)) * min(1, sp / 15) }          // and it looks a little into the bend, as a driver does
         var dh = hd - camHd; dh = atan2(sin(dh), cos(dh)); camHd += dh * (1 - exp(-dt * 3.6))
         if !looking { lookIdle += dt
             if lookIdle > 2.2, sp > 3 { let k = 1 - exp(-dt * 1.8); lookYaw = atan2(sin(lookYaw), cos(lookYaw)) * (1 - k); lookPitch *= 1 - k }
@@ -1284,6 +1437,10 @@ final class DriveMode {
         camT += dt; let shake: Float = car.hit * 0.06                 // only a knock moves the camera; speed alone does not
         let jx: Float = sin(camT * 17.3) * 0.6 + sin(camT * 31.7 + 1.3) * 0.4, jz: Float = sin(camT * 23.1 + 0.7) * 0.6 + sin(camT * 41.9) * 0.4
         var eye = camPos; eye.x += shake * jx; eye.z += shake * jz
+        // the road comes through at speed (a millimetre or two from 150 km/h up), and plainly with wheels on the shoulder's stones
+        let fastPart: Float = max(0, min(1, (sp - 40) / 40)), stonePart: Float = min(1, onGravel) * min(1, sp / 15)
+        let roadShake: Float = 0.002 * fastPart + 0.009 * stonePart
+        eye.z += roadShake * (sin(camT * 61.0) * 0.6 + sin(camT * 87.0 + 1.1) * 0.4); eye.x += roadShake * 0.5 * sin(camT * 73.0 + 0.5)
         let d = simd_normalize(camLook - eye)
         camera.eye = eye * inchesPerMetre; camera.yaw = atan2(d.y, d.x); camera.pitchUp = asin(max(-1, min(1, d.z))); camera.roll = max(-0.03, min(0.03, camAy * 0.0035))
         // a camera on a car shakes a little: faster, more; and the road's bumps come through
