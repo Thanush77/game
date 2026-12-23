@@ -1,4 +1,4 @@
-12:13:12
+12:17:13
 LIFE works built
 LIFE prop ocean_buoy size 1.07 x 0.95 x 2.66 m, 12240 faces
 LIFE landing built: bank foot at 22 m (7.7 m down), waterline at 35 m, 46 steps
@@ -30,8 +30,8 @@ AREA far removed 516.3
 AREA sea_side carried
 AREA road_d carried -1.197345495223999 290.11376953125
 ---
-Fra:1 Mem:2214.98M (Peak 4358.93M) | Time:33:56.83 | Mem:0.00M, Peak:0.00M | Scene | Initializing
-Fra:1 Mem:2214.98M (Peak 4358.93M) | Time:33:56.83 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_1_62
-Fra:1 Mem:2215.06M (Peak 4359.31M) | Time:35:02.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_1_63
-Fra:1 Mem:2215.36M (Peak 4359.31M) | Time:35:02.04 | Mem:0.00M, Peak:0.00M | Scene | Initializing
-Fra:1 Mem:2215.36M (Peak 4359.31M) | Time:35:02.04 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_1_63
+Fra:1 Mem:2216.49M (Peak 4360.44M) | Time:38:16.94 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:2216.49M (Peak 4360.44M) | Time:38:16.94 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_1_66
+Fra:1 Mem:2216.58M (Peak 4360.82M) | Time:39:21.43 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_1_67
+Fra:1 Mem:2216.87M (Peak 4360.82M) | Time:39:21.44 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:2216.87M (Peak 4360.82M) | Time:39:21.44 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_1_67
