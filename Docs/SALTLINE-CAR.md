@@ -1,8 +1,8 @@
 # SALTLINE: the car (physics, movement, what the hands feel)
 
-State on 23 December 2026, 11:00 IST. Everything here is in `Experiments/JSNOWCells/Sources/Drive.swift` (classes `DriveCar`,
+State on 23 December 2026, 11:15 IST. Everything here is in `Experiments/JSNOWCells/Sources/Drive.swift` (classes `DriveCar`,
 `DriveMode`, `DriveHaptics`, and the spray / dirt parts of `DriveRenderer`) and was tried in the line-for-line Python copy
-(`Experiments/SaltlineBake/carsim`). It compiles on the Mac lane (COMPILED OK, 10:42 IST). **None of it has been seen or felt
+(`Experiments/SaltlineBake/carsim`). It compiles on the Mac lane (COMPILED OK; the last of it at 11:07 IST). **None of it has been seen or felt
 on a phone yet**: the list at the end says what to look for in the first run.
 
 ## 1. What a real car does that ours did not (biggest first), and what was done
@@ -17,6 +17,8 @@ on a phone yet**: the list at the end says what to look for in the first run.
 | 6 | Brakes harder at the front in a bend (brake-force distribution) | Fixed 62 / 38 | Rear share falls with side force: braking hard in a 150 km/h bend the tail steps out 2.6 deg (8 deg without, with the new tyres) |
 | 7 | Anti-lock works each wheel on its own | All four in step | The two sides out of step |
 | 8 | The camera of a driver looks into the bend; the road comes through at speed and on stones | Camera led by slip angle only; shake only on a knock | Looks up to 5 deg into the bend (by yaw rate); 2 mm of road at 150 km/h and up, 9 mm on the shoulder |
+| 9 | Steel on steel throws sparks; a blow rocks the body | The rail only slowed the car and shook the camera | Sparks from the corner that touches, thrown back along the flank; the body rocks toward the rail and back (a blow from another car dips the nose) |
+| 10 | A gear change nods the car: drive cut, nose down, drive back | A kick of the nose upward, added by hand | The springs' own: the nose drops a third of a degree for the tenth of a second without drive and comes back |
 
 Already there before today and kept: six gears with rev-matched down-changes, launch with clutch slip, traction control,
 anti-lock, stability control, limited-slip differential, aero drag and downforce, engine braking, Ackermann steering
@@ -30,7 +32,7 @@ start), brake discs that glow, tyre marks, the rail and gravel shoulder, the ste
    are drawn from the car's speed and what the electronics allow, not integrated from torque.
 2. The springs do not feed the grip: over a crest the car does not go light (the road here has none), and the load moves
    between the axles by the car's acceleration at once, not through the springs' own half second.
-3. No damage, no sparks on the rail, no flame from the exhaust on the overrun.
+3. No damage (the rail leaves no mark on the car), no flame from the exhaust on the overrun.
 4. No handbrake, no manual gears, no brake fade, no tyre heat or wear.
 5. No driver, no steering wheel turning inside the car.
 6. The dust trail lies straight behind the car (it does not curve with the road behind) and is drawn with the car, not left in
@@ -85,11 +87,14 @@ second): no run reaches 30 degrees between where the car points and where it goe
    and afterwards dirt on the sills and wheels that stays. Dust should not turn grey when the car comes back onto the road.
 5. A standing start on full throttle: a short puff of grey smoke at the rear wheels; a tick in the hands at each gear.
 6. Full brakes from speed: the anti-lock's pulse in the hands (about twelve a second).
-7. Touch the rail: one heavy knock, then a hard buzz while the car rubs along it.
+7. Touch the rail: one heavy knock in the hands, the body rocking toward the rail and back, orange sparks running back along
+   the flank that touches (from the nose corner if the car points into the rail), and a hard buzz while it rubs along.
 8. The car should feel quicker than this morning (0-100 in 3.7 s against 5.2 s) and stop shorter; a tap of an arrow should
    turn it about as much as before (3 to 5 deg).
 9. If the dust or the smoke looks like squares or flickers, or lies ahead of the car, `spray_vert` (the branch for
-   `sunIrr.w > 0.5`) in `Drive.swift` is the place; `renderer.dust` can be forced to 0 to switch it off.
+   `sunIrr.w > 0.5`) in `Drive.swift` is the place; `renderer.dust` can be forced to 0 to switch it off. Sparks: `spark_vert`;
+   `renderer.sparks.z` forced to 0 switches them off.
+10. Each up-change under full throttle: the nose drops a little and comes back (a third of a degree), with a tick in the hands.
 
 ## Live car shading (how the phone draws the car), 23 December
 

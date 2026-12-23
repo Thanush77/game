@@ -1330,6 +1330,7 @@ final class DriveHaptics {
         engine = e; e.playsHapticsOnly = true; e.isAutoShutdownEnabled = false
         e.stoppedHandler = { [weak self] _ in DispatchQueue.main.async { self?.running = false; self?.rumble = nil } }
         e.resetHandler = { [weak self] in DispatchQueue.main.async { self?.running = false; self?.rumble = nil } }
+        _ = awake()                                                   // started with the game: the first gear change must not wait for it
     }
     private func awake() -> Bool {
         if running { return true }
@@ -1652,7 +1653,9 @@ final class DriveMode {
                 roadUnder[i] = tw[i] + hgt + wave * moving
             }
         }
-        if car.gearNow != lastGear { car.pitchV += car.gearNow > lastGear ? 0.05 : -0.03; lastGear = car.gearNow }     // a gear change nods the nose
+        // (the nod at a gear change is the springs' own now: the drive is cut for a tenth of a second, the nose drops a third of a
+        //  degree and comes back; tried in the Python copy)
+        lastGear = car.gearNow
         // The wheels as drawn. A 120 Hz screen shows a wheel 120 times a second: turning faster than about a fifth of a radian a
         // frame, its spokes seem to stand still or run backwards. So the drawn turn per frame eases off toward that limit
         // (always forward, always moving), and the spokes blur by how much faster the wheel really turns.
