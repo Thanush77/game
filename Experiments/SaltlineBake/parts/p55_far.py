@@ -251,7 +251,30 @@ try:
             n_ = len(ring); vs_ = [(x_, y_, _z0) for x_, y_ in ring] + [(x_, y_, _z1) for x_, y_ in ring]
             fs_ = [tuple(range(n_ - 1, -1, -1)), tuple(range(n_, 2 * n_))] + [(k_, (k_ + 1) % n_, (k_ + 1) % n_ + n_, k_ + n_) for k_ in range(n_)]
             return vs_, fs_
-        if _nsec == 1:
+        _one = False
+        if os.environ.get('AIR_ONE', '1') != '0':
+            # (23 December, for the film: the 24 wedges met at the point the camera started from, and ten metres on they showed as grey
+            #  curtains.) One slab, its light by the direction of the ray itself, so it holds wherever the camera goes.
+            try:
+                _row = _sp.copy()
+                for _r in range(3): _row = sum(_npa.roll(_row, _d, 0) for _d in range(-8, 9)) / 17.0
+                _im = _npa.ones((96, 192, 4), _npa.float32); _im[:, :, :3] = _row[None]
+                _ai = bpy.data.images.new('air_light', 192, 96, float_buffer=True); _ai.pixels.foreach_set(_im.ravel())
+                _ai.filepath_raw = os.path.join(ASSETS, 'air_light.hdr'); _ai.file_format = 'HDR'; _ai.save(); _ai = bpy.data.images.load(os.path.join(ASSETS, 'air_light.hdr'))
+                _v, _f = _prism([(cx + math.cos(k_ * 2 * math.pi / 128) * AIR_R, cy + math.sin(k_ * 2 * math.pi / 128) * AIR_R) for k_ in range(128)])
+                _ob = _air_piece(_v, _f, (0.72, 0.8, 0.9)); _am = _ob.data.materials[0]; _an = _am.node_tree
+                _em = next(n_ for n_ in _an.nodes if n_.type == 'EMISSION')
+                _ge = _an.nodes.new('ShaderNodeNewGeometry'); _ng = _an.nodes.new('ShaderNodeVectorMath'); _ng.operation = 'SCALE'; _ng.inputs['Scale'].default_value = -1.0
+                _an.links.new(_ge.outputs['Incoming'], _ng.inputs[0])
+                _fl = _an.nodes.new('ShaderNodeVectorMath'); _fl.operation = 'MULTIPLY'; _fl.inputs[1].default_value = (1.0, 1.0, 0.0); _an.links.new(_ng.outputs[0], _fl.inputs[0])
+                _mpa = _an.nodes.new('ShaderNodeMapping'); _mpa.inputs['Rotation'].default_value = tuple(mp.inputs['Rotation'].default_value); _an.links.new(_fl.outputs[0], _mpa.inputs['Vector'])
+                _et = _an.nodes.new('ShaderNodeTexEnvironment'); _et.image = _ai; _an.links.new(_mpa.outputs[0], _et.inputs['Vector']); _an.links.new(_et.outputs['Color'], _em.inputs['Color'])
+                _am.cycles.homogeneous_volume = True          # one value along the whole ray (the colour depends on its direction only): no marching
+                _one = True; print('AIR one slab, its light by the way the ray goes', flush=True)
+            except Exception:
+                import traceback; traceback.print_exc()
+        if _one: pass
+        elif _nsec == 1:
             _v, _f = _prism([(cx + math.cos(k_ * 2 * math.pi / 128) * AIR_R, cy + math.sin(k_ * 2 * math.pi / 128) * AIR_R) for k_ in range(128)]); _air_piece(_v, _f, _cols[0])
         else:
             # the camera stands in a small round piece of its own (so it is never on the edge between two); round it the sectors, each a
