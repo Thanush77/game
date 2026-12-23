@@ -78,12 +78,14 @@ jobs:
           pip -q install pillow >/dev/null 2>&1 || true
           for P in v*.png t*.png; do
             [ -f "$P" ] || continue; N=${P%.png}
-            case $N in v*) "$ASTC_BIN" -cl $P ~/pack/$N.astc ${PLAYBACK_BLOCK:-6x6} -medium -silent; cp $N.d16 ~/pack/ ;; esac
+            SRC=$P
+            # (a view's full-size picture is kept as the phone will have it: decoded back from its ASTC blocks, for mirror.py)
+            case $N in v*) "$ASTC_BIN" -cl $P ~/pack/$N.astc ${PLAYBACK_BLOCK:-6x6} -medium -silent; cp $N.d16 ~/pack/; "$ASTC_BIN" -dl ~/pack/$N.astc /tmp/dec.png -silent && SRC=/tmp/dec.png ;; esac
             cp $N.json ~/pack/; [ -f $N.z.npz ] && cp $N.z.npz ~/pack/
             python3 -c "
           import sys; from PIL import Image
           im = Image.open(sys.argv[1]).convert('RGB'); full = sys.argv[3] == '1'
-          (im if full else im.resize((im.width // 4, im.height // 4), Image.LANCZOS)).save(sys.argv[2], quality=95 if full else 88)" $P ~/pack/$N.jpg $([ "${N:0:1}" = t ] || [ "${PLAYBACK_KEEP:-}" = 1 ] && echo 1 || echo 0)
+          (im if full else im.resize((im.width // 4, im.height // 4), Image.LANCZOS)).save(sys.argv[2], quality=95 if full else 88)" $SRC ~/pack/$N.jpg $([ "${PLAYBACK_SMALL:-}" = 1 ] && [ "${N:0:1}" = v ] && echo 0 || echo 1)
           done
           grep -E 'PLAYBACK|STEP|Traceback|Error' ~/bake.log | tail -n 80 > ~/pack/log-${{ matrix.part }}.txt || true
           du -sh ~/pack; ls ~/pack | wc -l
