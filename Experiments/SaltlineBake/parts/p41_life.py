@@ -82,6 +82,7 @@ if DAY and (not AREA_RUN or os.environ.get('LIFE_AREA', '1') == '1') and S.get('
     _HULLS = [(_paint('hull_white', (0.72, 0.72, 0.68)), _paint('band_blue', (0.04, 0.17, 0.42))), (_paint('hull_blue', (0.07, 0.3, 0.5)), _paint('band_white', (0.75, 0.75, 0.7))),
               (_paint('hull_white', (0.72, 0.72, 0.68)), _paint('band_red', (0.5, 0.05, 0.04))), (_paint('hull_green', (0.06, 0.32, 0.2)), _paint('band_yellow', (0.72, 0.52, 0.06))),
               (_paint('hull_turq', (0.05, 0.42, 0.42)), _paint('band_white', (0.75, 0.75, 0.7))), (_paint('hull_red', (0.5, 0.07, 0.05)), _paint('band_white', (0.75, 0.75, 0.7)))]
+    _HULLC = dict(hull_white=(0.76, 0.76, 0.71), hull_blue=(0.10, 0.33, 0.50), hull_green=(0.09, 0.34, 0.23), hull_turq=(0.09, 0.44, 0.43), hull_red=(0.50, 0.11, 0.08), band_blue=(0.06, 0.20, 0.42), band_white=(0.78, 0.78, 0.73), band_red=(0.50, 0.09, 0.07), band_yellow=(0.70, 0.52, 0.10))
     _DARK = _paint('motor', (0.03, 0.03, 0.035), 0.4, 0.1)
     _CLOTH_R = _paint('cloth_red', (0.5, 0.07, 0.05), 0.9, 0.35); _CLOTH_B = _paint('cloth_blue', (0.08, 0.22, 0.5), 0.9, 0.35)
     _COCO = _paint('coconut', (0.25, 0.36, 0.08), 0.6, 0.4); _HUSK = _paint('husk', (0.3, 0.2, 0.1), 0.9, 0.4)
@@ -122,6 +123,10 @@ if DAY and (not AREA_RUN or os.environ.get('LIFE_AREA', '1') == '1') and S.get('
     def _boat(M, L=6.4, B=1.65, cols=None, motor=True, canopy=False):
         """an open fishing boat: stern at -x, bow at +x, its keel on z = 0"""
         hull, band = cols or _HULLS[0]; N = 14; secs = []
+        if FINE and globals().get('_HB') is not None:
+            try:
+                Hb = HBMesh(int(abs(M.translation.x * 11 + M.translation.y * 5))); near = min(math.hypot(M.translation.x - r_[0], M.translation.y - r_[1]) for r_ in S['route']) < 70; hb_boat(Hb, np.array(M), L, B, _HULLC[hull.name[5:]], _HULLC[band.name[5:]], motor, canopy, near); _HB.merge(Hb); return
+            except Exception: _ltb.print_exc()
         for k in range(N + 1):
             t = k / N
             b = (B / 2) * (0.8 + 0.2 * math.sin(math.pi * min(1.0, t / 0.5) / 2)) if t < 0.5 else (B / 2) * max(0.0, math.cos((t - 0.5) / 0.5 * math.pi / 2)) ** 0.7

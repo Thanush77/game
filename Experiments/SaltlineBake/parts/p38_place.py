@@ -319,6 +319,33 @@ def hb_slab(H, c, r, col, th=0.09, seg=11, seed=0):
     P = np.stack(rows); H.grid('stone', P, P[..., :2], np.append(H.jit(col, 0.1), 0))
 
 
+def hb_boat(H, M, L=6.4, B=1.65, hull=(0.72, 0.72, 0.68), band=(0.04, 0.17, 0.42), motor=True, canopy=False, near=True):
+    """an open clinker-built fishing boat, stern at -x, keel on z = 0: lapped strakes, a skin with thickness, ribs, thwarts, gunwale"""
+    r = H.rng; N = 28 if near else 14; t = np.linspace(0, 1, N + 1); b = (B / 2) * np.where(t < 0.5, 0.8 + 0.2 * np.sin(np.pi * np.minimum(1.0, t / 0.5) / 2), np.maximum(0.0, np.cos((t - 0.5) / 0.5 * np.pi / 2)) ** 0.7)
+    zk = 0.5 * np.maximum(0.0, (t - 0.7) / 0.3) ** 2; hs = 0.6 + 0.36 * t ** 2.2 + 0.05 * (1 - t) ** 2; x = (t - 0.5) * L
+    def sec(v, ins=0.0): return np.stack([x - ins * (t > 0.97), np.maximum(0.004, b * 1.03 * math.sin(math.pi / 2 * v) ** 0.8 - ins), zk + ins * (1 - v) + (hs - zk) * (1 - math.cos(math.pi / 2 * v)) ** 1.05], -1)
+    ns = 7 if near else 4; inner = hb_mix(hull, (0.55, 0.5, 0.42), 0.55); fl = lambda P, sg: P * np.array((1.0, sg, 1.0))
+    for sg in (-1, 1):
+        for k in range(ns):                                                        # each strake's lower edge stands out over the one below
+            lo, hi = sec(k / ns), sec((k + 1) / ns + 0.012); lo[:, 1] += 0.013; c = band if k == ns - 1 else hull; w = 0.5 if k < 2 else 0.3
+            H.grid('paint', hb_P(M, fl(np.stack([lo, hi]), sg)), np.stack([np.stack([x + k * 7.3, 0 * x + sg], -1), np.stack([x + k * 7.3, 0 * x + sg + 0.14], -1)]), np.append(H.jit(c, 0.04), w))
+        rows = [sec(v, 0.03) for v in np.linspace(0, 1, 7 if near else 4)]; H.grid('paint', hb_P(M, fl(np.stack(rows), sg)), np.stack([np.stack([x + 40, 0 * x + 0.14 * j + sg], -1) for j in range(len(rows))]), np.append(inner, 0.42))
+        g = sec(1.0); g[:, 2] += 0.006; H.tube('wood', hb_P(M, fl(g, sg)), 0.03, 6, (0.40, 0.29, 0.18))
+        if near:
+            for i in range(3, N - 2, 3): H.tube('wood', hb_P(M, fl(np.stack([sec(v, 0.045)[i] for v in np.linspace(0.1, 0.98, 6)]), sg)), 0.017, 4, H.jit((0.40, 0.33, 0.25), 0.1), smooth=False)
+    st = np.stack([sec(v)[0] for v in np.linspace(0, 1, 7)]); H.grid('paint', hb_P(M, np.stack([fl(st, -1), fl(st, 1)], 1)), np.stack([np.stack([-st[:, 1], st[:, 2]], -1), np.stack([st[:, 1], st[:, 2]], -1)], 1), np.append(hull, 0.4), False); H.bar('wood', hb_P(M, (x[0], -b[0] * 1.03, hs[0])), hb_P(M, (x[0], b[0] * 1.03, hs[0])), 0.06, 0.05, (0.40, 0.29, 0.18))
+    H.tube('wood', hb_P(M, np.stack([x[N // 2:], 0 * x[N // 2:], zk[N // 2:] - 0.01], -1)), 0.024, 5, (0.36, 0.27, 0.18)); H.bar('wood', hb_P(M, (x[-1] + 0.01, 0, zk[-1] - 0.02)), hb_P(M, (x[-1] + 0.05, 0, hs[-1] + 0.1)), 0.05, 0.06, (0.36, 0.27, 0.18), 0, M[:3, 0])
+    for q, wd in ((0.13, 0.3), (0.36, 0.24), (0.58, 0.24), (0.77, 0.2)): i = int(q * N); H.box('wood', M @ hb_T(x[i], 0, hs[i] - 0.2), wd, 2 * b[i] * 0.96, 0.035, H.jit((0.47, 0.38, 0.27), 0.1))
+    for y in (-0.2, 0.0, 0.2): H.box('wood', M @ hb_T(-0.07 * L, y, 0.13), L * 0.6, 0.17, 0.022, H.jit((0.42, 0.35, 0.27), 0.12))
+    if near: hb_coil(H, None, 0.15, 4, M=M @ hb_T(x[int(0.86 * N)], 0, hs[int(0.86 * N)] - 0.3)); [H.tube('wood', hb_P(M, [(-0.3 * L, y, hs[4] - 0.14), (0.16 * L, y * 0.7, hs[14] - 0.14)]), 0.02, 7, (0.52, 0.42, 0.29)) for y in (-0.3, -0.22)]
+    if motor:
+        k_ = (0.05, 0.05, 0.055); Mm = M @ hb_T(-L / 2 - 0.13, 0, 0) @ np.diag((1.35, 0.85, 1.0, 1.0)); H.lathe('gloss', Mm, [(1e-4, 0.72), (0.12, 0.72), (0.145, 0.76), (0.15, 0.98), (0.12, 1.08), (0.05, 1.12), (1e-4, 1.12)], 14, k_); H.lathe('plain', Mm, [(0.151, 0.86), (0.153, 0.87), (0.153, 0.90), (0.151, 0.91)], 14, (0.6, 0.6, 0.58)); H.box('steel', M @ hb_T(-L / 2 - 0.12, 0, 0.36), 0.12, 0.06, 0.75, (0.16, 0.16, 0.17), 0.1); H.tube('plain', hb_P(M, [(-L / 2 - 0.05, 0, 0.88), (-L / 2 + 0.5, 0.05, 0.98)]), 0.017, 7, k_)
+    if canopy:
+        for px in (-0.28 * L, 0.05 * L):
+            for y in (-B * 0.38, B * 0.38): H.tube('steel', hb_P(M, [(px, y, 0.5), (px, y, 1.95)]), 0.018, 7, (0.5, 0.51, 0.51), 0.3)
+        u, v = np.meshgrid(np.linspace(-0.33, 0.1, 9), np.linspace(-0.47, 0.47, 9), indexing='ij'); P = np.stack([u * L, v * B, 2.05 - 0.45 * v ** 2 - 0.03 * np.sin((u + 0.33) / 0.43 * np.pi) + 0 * u], -1); H.grid('cloth', hb_P(M, P), P[..., :2], np.append((0.12, 0.28, 0.48), 0))
+
+
 # ---------------------------------------------------------------- the power line
 HB_PH = 9.5
 def hb_insul(H, M, k=1.0, col=(0.62, 0.60, 0.55)):
