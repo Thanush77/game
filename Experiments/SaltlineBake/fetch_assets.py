@@ -66,8 +66,14 @@ for m in PROPS:
 for m in MOD:
     try:
         # (the small things, set out by the thousand, at 1k: with everything at 2k the path tracer ran out of the runner's memory)
-        SMALL = ('fir_tree_01', 'grass_bermuda_01', 'weed_plant_02', 'nettle_plant', 'periwinkle_plant', 'shrub_sorrel_01', 'celandine_01', 'dandelion_01', 'root_cluster_01', 'root_cluster_02', 'single_root', 'dry_branches_medium_01', 'bark_debris_01', 'stone_01', 'rock_09', 'sand_rocks_small_01', 'tree_stump_01')
-        fm = files(m)['gltf']; g = (fm.get('1k') if m in SMALL else fm['2k'])['gltf']
+        SMALL = ('fir_tree_01', 'grass_bermuda_01', 'weed_plant_02', 'nettle_plant', 'periwinkle_plant', 'shrub_sorrel_01', 'celandine_01', 'dandelion_01', 'root_cluster_01', 'root_cluster_02', 'single_root', 'dry_branches_medium_01', 'bark_debris_01', 'stone_01', 'rock_09', 'sand_rocks_small_01', 'tree_stump_01',
+                 # (23 December, measured in a frame's own log: Blender held 12.3 GB and the path tracer 6 GB more of the runner's 16 GB, and
+                 #  frames were cut off at the start of the render whenever anyone added anything. The plants a person could step over, the
+                 #  rocks of the shore and the dead wood go to 1k as well, 2 mm a texel on a plant a metre across; trees and rock faces stay.)
+                 'grass_medium_01', 'grass_medium_02', 'shrub_01', 'shrub_02', 'shrub_03', 'shrub_04', 'wild_rooibos_bush', 'fern_02', 'calathea_orbifolia_01',
+                 'anthurium_botany_01', 'rock_07', 'boulder_01', 'coast_rocks_01', 'coast_rocks_02', 'coast_rocks_03', 'coast_rocks_05', 'coast_land_rocks_02',
+                 'coast_land_rocks_03', 'coast_land_rocks_04', 'coast_line_01', 'coast_line_02', 'dead_tree_trunk', 'dead_tree_trunk_02', 'jacaranda_tree')
+        fm = files(m)['gltf']; g = ((fm.get('1k') or fm['2k']) if m in SMALL else fm['2k'])['gltf']
         d = os.path.join(out, 'models', m)
         get(g['url'], os.path.join(d, m + '.gltf'))
         for rel, inc in g.get('include', {}).items():

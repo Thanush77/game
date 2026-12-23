@@ -1,7 +1,12 @@
-6050 6050 6050 6050 16
-TURNS=62 62 62 62
-VIEWS=1
+6050 5750 5500 6250 64
+TURNS=62 -60 62 -60
+VIEWS=2
+GROWTH=1
+BEACH=1
+PALM_KINDS=1
+NEW_PLANTS=1
+ROADD=1
 PLANT_WATCH=1
-LOOK_W=478
-LOOK_H=220
-# plants fault test: ground, with the log watched
+LOOK_W=1434
+LOOK_H=660
+# plants round 3: everything on, small plants and shore rocks at 1k; over the sea-side rail at 6050 m, the jungle side at 5750 m

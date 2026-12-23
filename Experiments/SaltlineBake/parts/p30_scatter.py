@@ -1,5 +1,11 @@
 # SALTLINE bake part: runs inside bake.py's namespace (scn, S, SEC, ASSETS, OUT, HERO, img, scan_nodes, mix, mark, Vector, math ...).
 # Owner: vegetation, trees, rocks (instancing). Edit only this file for this part.
+# (the plants worker's switches: GROWTH=0 leaves out what the 'growth' passes of the export added; BEACH, PALM_KINDS, NEW_PLANTS, ROADD
+#  likewise in their own parts. Off until the frames have the memory for them; a look file turns them on with NAME=1 lines.)
+_SW = lambda k_, d_='0': os.environ.get(k_, d_) != '0'
+if not _SW('GROWTH'):
+    S['items'] = [it for it in S['items'] if not it.get('g')]; S['plants'] = [it for it in S.get('plants', []) if not it.get('g')]
+print('PLANT switches', {k_: _SW(k_) for k_ in ('GROWTH', 'BEACH', 'PALM_KINDS', 'NEW_PLANTS', 'ROADD')}, len(S['items']), 'items', flush=True)
 # (to find what stops a runner: with PLANT_WATCH=1 a helper writes Blender's own log and its memory straight into the job's log,
 #  which otherwise shows nothing when the job is cut off)
 if os.environ.get('PLANT_WATCH') == '1':
