@@ -1,13 +1,4 @@
-08:25:24
-AREA variants p_island_tree_02 1 meshes -> 1
-AREA variants p_anthurium_botany_01 6 meshes -> 6
-AREA variants p_pachira_aquatica_01 8 meshes -> 4
-AREA variants p_tree_small_02 1 meshes -> 1
-AREA variants p_shrub_02 4 meshes -> 1
-AREA variants p_shrub_04 1 meshes -> 1
-AREA variants p_shrub_03 4 meshes -> 4
-AREA variants p_island_tree_02 1 meshes -> 1
-AREA variants p_shrub_01 1 meshes -> 1
+08:29:25
 AREA variants p_calathea_orbifolia_01 5 meshes -> 5
 AREA variants p_boulder_01 1 meshes -> 1
 AREA variants p_island_tree_03 1 meshes -> 1
@@ -29,9 +20,18 @@ AREA grass_medium_02_v1 moved back from the road 21
 AREA cards grass_medium_02_v1 9950 x3 size 0.26 0.18
 AREA grass_medium_02_v2 moved back from the road 18
 AREA cards grass_medium_02_v2 9950 x3 size 0.68 0.41
+AREA cards fern_02_v0 825 x3 size 0.81 0.29
+AREA fern_02_v1 moved back from the road 1
+AREA cards fern_02_v1 825 x3 size 1.27 0.43
+AREA fern_02_v2 moved back from the road 1
+AREA cards fern_02_v2 825 x3 size 1.1 0.35
+AREA fern_02_v3 moved back from the road 2
+AREA cards fern_02_v3 825 x3 size 0.8 0.21
+AREA cards island_tree_01 154 x3 size 6.55 5.03
+AREA cards island_tree_03 142 x3 size 4.01 2.62
 ---
-Fra:1 Mem:2448.38M (Peak 2462.71M) | Time:00:00.01 | Mem:12.15M, Peak:12.15M | Scene, ViewLayer | Updating Images | Loading sky.hdr
-Fra:1 Mem:2960.38M (Peak 2960.38M) | Time:00:00.40 | Mem:524.15M, Peak:524.15M | Scene, ViewLayer | Updating Camera Volume
-Fra:1 Mem:2960.38M (Peak 2960.38M) | Time:00:00.40 | Mem:524.15M, Peak:524.15M | Scene, ViewLayer | Updating Lookup Tables
-Fra:1 Mem:2960.38M (Peak 2960.38M) | Time:00:00.40 | Mem:524.23M, Peak:524.23M | Scene, ViewLayer | Updating Lights
-Fra:1 Mem:2960.38M (Peak 2960.38M) | Time:00:00.40 | Mem:524.23M, Peak:524.23M | Scene, ViewLayer | Updating Lights | Importance map
+Fra:1 Mem:3831.53M (Peak 4983.47M) | Time:00:02.46 | Mem:1033.47M, Peak:1673.41M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:3831.53M (Peak 4983.47M) | Time:00:02.46 | Mem:1033.47M, Peak:1673.41M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:3831.53M (Peak 4983.47M) | Time:00:02.46 | Mem:1033.47M, Peak:1673.41M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:3831.53M (Peak 4983.47M) | Time:00:02.46 | Mem:1033.47M, Peak:1673.41M | Scene, ViewLayer | Sample 0/16
+Fra:1 Mem:3915.74M (Peak 4983.47M) | Time:00:03.07 | Remaining:00:09.21 | Mem:1117.67M, Peak:1673.41M | Scene, ViewLayer | Sample 1/16
