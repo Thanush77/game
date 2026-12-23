@@ -327,6 +327,20 @@ final class DriveRenderer {
         float3 n = normalize(in.nrm); float3 v = normalize(u.eye.xyz - in.world); if (dot(n, v) < 0.0) n = -n;
         float3 lpd = fwidth(in.local);                               // how much of the car one pixel covers here (metres)
         bool isWheel = u.wheel.w > 0.5; bool wetCar = u.extra.z > 0.5;
+        int fxm = int(u.heat.z + 0.5); float smear = isWheel ? u.heat.w : 0.0;      // (23 Dec) fxm: 1 the paint as retuned, 2 the roadside in the mirror; smear: how far a fast wheel's turning parts run together (0 to 1)
+        if (smear > 0.0) {
+            // A wheel turning fast, as the eye and a camera see it: the spokes run together into a grey disc one can half see through
+            // (to the brake behind), the tyre's lettering and the disc's face into even rings. The wheel is drawn once: of the
+            // spokes' pixels a share is left out, in a fine fixed pattern, and what is kept is lit as a smooth disc would be.
+            if (kind == 4) { if (m.params.w > 0.5) a.rgb = mix(a.rgb, float3(0.014), smear * 0.85); }
+            else if (m.params.w > 0.5) a.rgb = mix(a.rgb, m.base.rgb * tex.sample(s, in.uv, level(6.0)).rgb, smear);
+            else {
+                float ign = fract(52.9829189 * fract(dot(in.position.xy, float2(0.06711056, 0.00583715))));
+                if (ign > mix(1.0, 0.42, smear)) discard_fragment();
+                float3 ax = normalize(u.model[1].xyz); if (dot(ax, v) < 0.0) ax = -ax;
+                n = normalize(mix(n, ax, smear * 0.75));
+            }
+        }
         // Road dirt (heat.x: 0 clean to 1): a dull film of dust thick along the sills and over the tail where the wheels throw
         // it, thinning upward, none on the glass or the lamps; the wheels and tyres take it all over. Speckled, where a pixel
         // is small enough to show a speck.
@@ -383,20 +397,32 @@ final class DriveRenderer {
         float3 groundRad = float3(0.075, 0.07, 0.062) * (u.sunIrr.rgb * shade * max(-u.sun.z, 0.1) + u.sky.rgb * 2.0) / 3.14159;
         float below = smoothstep(0.03, -0.08, r0.z);
         bool haveCube = u.more.x > 0.5;
-        float3 env = mix(haveSky ? skyAt(sky, s, normalize(r), u.skyMap, rough * 7.0) : u.sky.rgb, groundRad, below);
+        // (23 Dec, fxm 2) With no cube of the surroundings the car mirrored sky down to the horizon line on every side. What stands
+        // beside a road, seen from a car, is a dark broken band of verge, palms and trees: on the flanks it lies between the road's
+        // grey and the sky, and it slides along the body as the car drives. Not ahead or behind: the road runs there, open.
+        float tl = 0.0; float3 treeRad = float3(0.0);
+        if ((fxm & 2) != 0 && !haveCube && !isWheel) {
+            float3 fw = normalize(u.model[0].xyz); float rl = max(length(r0.xy), 0.001);
+            float sd = abs(r0.x * fw.y - r0.y * fw.x) / rl;                 // 1: the mirror looks out sideways; 0: along the road
+            float az = atan2(r0.y, r0.x); float trav = dot(in.world.xy, fw.xy) / 39.37 * 0.3;
+            float top = (0.07 + 0.2 * (0.5 + 0.5 * sin(az * 7.0 + trav)) * (0.55 + 0.45 * sin(az * 23.0 + trav * 2.3))) * smoothstep(0.2, 0.75, sd);
+            tl = smoothstep(top, top * 0.7 - 0.005, r0.z) * step(0.004, top);
+            treeRad = float3(0.036, 0.06, 0.022) * (u.sunIrr.rgb * shade * 0.5 + u.sky.rgb * 3.0) / 3.14159;
+        }
+        float3 env = mix(mix(haveSky ? skyAt(sky, s, normalize(r), u.skyMap, rough * 7.0) : u.sky.rgb, treeRad, tl), groundRad, below);
         if (haveCube) env = pow(cube.sample(s, r0, level(rough * 6.0)).rgb, float3(2.2)) * 1.5;
         env *= mix(0.45, 1.0, openness);                                 // what is shut in mirrors less of the world
         float3 f0 = mix(float3(0.04), a.rgb, metal);
         float3 F = f0 + (1.0 - f0) * pow(1.0 - ndv, 5.0);
         float al = rough * rough; float d = al * al / (3.14159 * pow(ndh * ndh * (al * al - 1.0) + 1.0, 2.0));
         float3 c = a.rgb * (1.0 - metal) * (amb + u.sunIrr.rgb * ndl * shade / 3.14159);
-        c += F * env * (1.0 - rough * 0.6) * (kind == 1 ? 0.2 : 1.0) + F * min(d, 60.0) * u.sunIrr.rgb * ndl * shade * 0.25;   // paint: its reflection is the clear coat's, below
+        c += F * env * (1.0 - rough * 0.6) * (kind == 1 ? 0.2 : 1.0) + F * min(d, 60.0) * u.sunIrr.rgb * ndl * shade * (kind == 1 && (fxm & 1) != 0 ? 0.14 : 0.25);   // paint: its reflection is the clear coat's, below
         if (kind == 1) {
             // paint: a clear coat (and the film of rain on it) over the base. A sharp mirror of the surroundings, stronger at a
             // glancing angle; the sun's own sharp point, and round it the coat's soft, broad highlight
             float fc = (0.055 + 0.945 * pow(1.0 - ndv, 5.0)) * (1.0 - film);       // (dirt on the coat mirrors nothing)
-            float3 envc = mix(haveSky ? skyAt(sky, s, normalize(r), u.skyMap, 0.0) : u.sky.rgb, groundRad, below);
-            if (haveCube) envc = pow(cube.sample(s, r0, level(0.0)).rgb, float3(2.2)) * 1.5;
+            float3 envc = mix(mix(haveSky ? skyAt(sky, s, normalize(r), u.skyMap, 0.0) : u.sky.rgb, treeRad, tl), groundRad, below);
+            if (haveCube) envc = pow(cube.sample(s, r0, level((fxm & 1) != 0 ? 1.0 : 0.0)).rgb, float3(2.2)) * 1.5;      // (one level down: at the cube's own 256 pixels a side the coat glittered with the leaves it mirrored)
             float ac = 0.0009; float dc = ac / (3.14159 * pow(ndh * ndh * (ac - 1.0) + 1.0, 2.0));
             float ab = 0.09; float db = ab / (3.14159 * pow(ndh * ndh * (ab - 1.0) + 1.0, 2.0));
             float3 sunC = u.sunIrr.rgb * ndl * shade;
@@ -411,7 +437,17 @@ final class DriveRenderer {
             float sb = pow(max(dot(bn, h), 0.0), 900.0);
             c += bead * (eb * 0.1 * smoothstep(-0.05, 0.25, rb.z) + sb * u.sunIrr.rgb * shade * 0.8);
         }
-        if (kind == 3) c += m.emit.rgb * 9.0;                      // lights
+        if (kind == 3) {
+            if (u.heat.y > 0.5 && m.emit.w > 0.5) {
+                // (23 Dec) In daylight a lamp is a lit lens, not a light in the picture: its own colour at a set brightness on the screen
+                // (whatever the level's exposure); the tail lamps and the light bar flare as the brakes come on (heat.y from 1 to 2). Before, every
+                // lamp was nine times its own light at any hour: the red bar across the tail burnt out to white at noon.
+                int lamp = int(m.emit.w + 0.5); float3 e = m.emit.rgb / max(max(m.emit.r, max(m.emit.g, m.emit.b)), 0.0001);
+                float lv = lamp == 1 ? 0.5 : (lamp == 3 ? 0.2 : 0.36 + 3.0 * saturate(u.heat.y - 1.0));
+                if (lamp == 2 || lamp == 4) e = max(e, float3(0.0, 0.012, 0.008));
+                c += e * lv / max(u.sun.w, 0.05);
+            } else c += m.emit.rgb * 9.0;                          // lights
+        }
         else c += m.emit.rgb;                                      // what glows of itself without being a lamp (a brake disc, hot)
         float3 t = tone(c * u.sun.w);
         float dist = length(u.eye.xyz - in.world); float f = 1.0 - exp(-dist * u.fog.w); t = mix(t, u.fog.rgb, f);
@@ -498,7 +534,8 @@ final class DriveRenderer {
         float3 fdir = normalize((u.model * float4(q.dir.xyz, 0.0)).xyz); float3 v = normalize(u.eye.xyz - c);
         float facing = saturate(dot(fdir, v) * 1.4 + 0.1);
         float brake = q.colour.w > 0.5 && q.colour.w < 1.5 ? u.params.x : 0.0;
-        float strength = q.colour.w < 0.5 ? 0.9 : (q.colour.w < 1.5 ? 0.26 + 0.8 * brake : 0.5);
+        float dk = u.eye.w;                                         // (23 Dec) 1 at dusk; small in daylight: a lamp's halo shows in the sun only when the brakes are on
+        float strength = q.colour.w < 0.5 ? 0.9 * dk : (q.colour.w < 1.5 ? 0.26 * dk + 0.8 * brake * mix(0.5, 1.0, dk) : 0.5 * dk);
         float size = q.pos.w * 39.37 * (1.3 + 1.5 * facing) * (1.0 + 0.3 * brake);
         float3 right = normalize(float3(u.vp[0][0], u.vp[1][0], u.vp[2][0])), up = normalize(float3(u.vp[0][1], u.vp[1][1], u.vp[2][1]));
         float2 k = corners[vid];
@@ -600,6 +637,23 @@ final class DriveRenderer {
         float2 e = max(abs(in.q) - float2(0.55, 0.35), 0.0) / float2(0.45, 0.65); float k = 1.0 - smoothstep(0.0, 1.0, length(e));
         return float4(0.0, 0.0, 0.0, u.size.z * k);
     }
+    // (23 Dec) The car's own shadow in the sun: every corner of the car slid along the sun's ray down to the road's plane under the
+    // wheels (wheel: a point of that plane; wheelAt: its normal). What is left of the road's light there goes to alpha (extra.w);
+    // then one square multiplies the picture by that alpha and sets it back to 1, so a place under many triangles is darkened once.
+    struct ShP { float4 position [[position]]; };
+    vertex ShP carsh_vert(CIn in [[stage_in]], constant CU &u [[buffer(1)]]) {
+        float3 w = (u.model * float4(in.pos, 1.0)).xyz; float3 N = u.wheelAt.xyz; float3 L = u.sun.xyz;
+        float3 g = w - L * (dot(w - u.wheel.xyz, N) / min(dot(L, N), -0.15));
+        ShP o; o.position = u.vp * float4(g, 1.0); return o;
+    }
+    fragment float4 carsh_frag(ShP in [[stage_in]], constant CU &u [[buffer(1)]]) { return float4(0.0, 0.0, 0.0, u.extra.w); }
+    vertex ShV carshq_vert(uint vid [[vertex_id]], constant ShU &u [[buffer(1)]]) {
+        const float2 corners[6] = { float2(-1, -1), float2(1, -1), float2(1, 1), float2(-1, -1), float2(1, 1), float2(-1, 1) };
+        float2 q = corners[vid]; float c = cos(u.centre.w), s = sin(u.centre.w);
+        float2 off = float2(q.x * u.size.x * c - q.y * u.size.y * s, q.x * u.size.x * s + q.y * u.size.y * c);
+        ShV o; o.position = u.vp * float4(u.centre.xy + off, u.centre.z, 1.0); o.q = q; return o;
+    }
+    fragment float4 carshq_frag(ShV in [[stage_in]]) { return float4(0.0, 0.0, 0.0, 1.0); }
     // power lines: each wire a ribbon turned to the eye, never thinner on the screen than most of a pixel (thinner, a line breaks up
     // and flickers as the camera moves): past that distance it keeps its width and fades instead
     struct WU { float4x4 vp; float4 eye; float4 params; float4 colour; };       // params: what one pixel covers at one inch (inches), how far they are drawn (inches)
@@ -629,6 +683,24 @@ final class DriveRenderer {
     """
     let device: MTLDevice; private let library: MTLLibrary
     private var vertices: MTLBuffer?; private var indices: MTLBuffer?; private var parts: [Part] = []; private var mats: [Mat] = []; private var brakeMats: Set<Int> = []; private var matNames: [String] = []
+    private var cabinMats: Set<Int> = [], casterMats: Set<Int> = []       // (23 Dec) what of the car is behind its glass (not drawn from outside); what throws the car's shadow
+    /// How the live car is drawn since 23 December. Each part can be switched off at launch; -no-car-fx switches all of them off
+    /// (the car as it was drawn that morning). lamps: lamps as lit lenses in daylight, halos only with the brakes; dryDay: no rain
+    /// beads, no picture of the car in the road and no lamp streaks in daylight; shadow: the car's own shape as its sun shadow;
+    /// smear: fast wheels drawn once and smeared (not three fainter copies); coat: the paint retuned; treeline: the roadside in the
+    /// car's mirror when there is no cube of the surroundings; skipCabin: the cabin behind the dark glass is not drawn from outside.
+    struct Fx {
+        let lamps: Bool, dryDay: Bool, shadow: Bool, smear: Bool, coat: Bool, treeline: Bool, skipCabin: Bool
+        init() {
+            let a = LaunchArgs.all; let on = !a.contains("-no-car-fx")
+            lamps = on && !a.contains("-no-car-lamps"); dryDay = on && !a.contains("-no-car-dry"); shadow = on && !a.contains("-no-car-shadow")
+            smear = on && !a.contains("-no-wheel-smear"); coat = on && !a.contains("-no-car-coat"); treeline = on && !a.contains("-no-car-treeline")
+            skipCabin = on && !a.contains("-car-interior")
+        }
+    }
+    let fx = Fx()
+    private var depthAlways: MTLDepthStencilState?
+    private var day: Bool { return skyMap.z > 2.5 }
     private var discMats: Set<Int> = [], ghostMats: Set<Int> = []         // the brake discs (they glow when hot); what of a wheel smears when it turns fast (rims, discs, the tyre's lettering)
     /// Set by the game each frame for the player's car: each wheel's own steering angle (the inner front wheel of a corner turns
     /// more than the outer), each wheel's lean (+: its top toward the car's right), and how hot the discs are (front, rear).
@@ -686,6 +758,7 @@ final class DriveRenderer {
         let d1 = MTLDepthStencilDescriptor(); d1.depthCompareFunction = .lessEqual; d1.isDepthWriteEnabled = true
         let d2 = MTLDepthStencilDescriptor(); d2.depthCompareFunction = .lessEqual; d2.isDepthWriteEnabled = false
         let d3 = MTLDepthStencilDescriptor(); d3.depthCompareFunction = .greater; d3.isDepthWriteEnabled = false; behindRoad = device.makeDepthStencilState(descriptor: d3)
+        let d4 = MTLDepthStencilDescriptor(); d4.depthCompareFunction = .always; d4.isDepthWriteEnabled = false; depthAlways = device.makeDepthStencilState(descriptor: d4)
         let sd = MTLSamplerDescriptor(); sd.minFilter = .linear; sd.magFilter = .linear; sd.mipFilter = .linear; sd.sAddressMode = .repeat; sd.tAddressMode = .clampToEdge; sd.maxAnisotropy = 4
         let wd = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: 1, height: 1, mipmapped: false)
         guard let a = device.makeDepthStencilState(descriptor: d1), let b = device.makeDepthStencilState(descriptor: d2), let s = device.makeSamplerState(descriptor: sd), let w = device.makeTexture(descriptor: wd) else { throw PackError(description: "drive: Metal states") }
@@ -760,9 +833,16 @@ final class DriveRenderer {
                     let lowName = ((mj["name"] as? String) ?? "").lowercased()
                     if kind == 0, lowName.contains("disc") { discMats.insert(k) }
                     if lowName.contains("rim") || lowName.contains("disc") || lowName.contains("tireside") || lowName.contains("tyreside") { ghostMats.insert(k) }
+                    // (23 Dec) which lamp this is (the shader lights each as a lamp of its kind in daylight); a red light bar goes with the brakes;
+                    // what is behind the glass; what throws the car's shadow (the outer shapes: paint, glass, tyres, the wing)
+                    var lampClass: Float = 0
+                    if kind == 3 { if lowName.contains("headlight") { lampClass = 1 } else if lowName.contains("brakelight") { lampClass = 2 } else if lowName.contains("signal") { lampClass = 3 } else if lowName.contains("led") { lampClass = 4 } }
+                    if kind == 3, lowName.contains("led"), emit.count > 2, emit[0] > 2 * emit[2] { brakeMats.insert(k) }
+                    if lowName.contains("interior") || lowName.contains("dashboard") || lowName.contains("floormat") || lowName.contains("panel") { cabinMats.insert(k) }
+                    if kind == 1 || kind == 2 || kind == 4 || lowName == "carbon" || lowName.contains("rim2") || lowName.contains("mechanical") { casterMats.insert(k) }
                     matNames.append((mj["name"] as? String) ?? "")
                     mats.append(Mat(base: SIMD4(bc, 1),
-                                    emit: SIMD4(emit.count > 0 ? emit[0] : 0, emit.count > 1 ? emit[1] : 0, emit.count > 2 ? emit[2] : 0, 0),
+                                    emit: SIMD4(emit.count > 0 ? emit[0] : 0, emit.count > 1 ? emit[1] : 0, emit.count > 2 ? emit[2] : 0, lampClass),
                                     params: SIMD4(metal, rough, kind, hasTex)))
                 }
                 if let bnd = j["bounds"] as? [[NSNumber]], bnd.count == 2, bnd[0].count == 3, bnd[1].count == 3 {
@@ -773,7 +853,8 @@ final class DriveRenderer {
                 bin.withUnsafeBytes { raw in
                     for p in parts where p.material < matNames.count && p.count > 0 {
                         let nm = matNames[p.material].lowercased()
-                        let kind: Float = nm.contains("headlight") ? 0 : (nm.contains("brakelight") ? 1 : (nm.contains("led") ? 2 : -1)); if kind < 0 { continue }
+                        let redLed = nm.contains("led") && p.material < mats.count && mats[p.material].emit.x > 2 * mats[p.material].emit.z      // (the light bar across the tail is red: its halo was a white one)
+                        let kind: Float = nm.contains("headlight") ? 0 : ((nm.contains("brakelight") || redLed) ? 1 : (nm.contains("led") ? 2 : -1)); if kind < 0 { continue }
                         var lo = [SIMD3<Float>](repeating: SIMD3(repeating: 1e9), count: 2), hi = [SIMD3<Float>](repeating: SIMD3(repeating: -1e9), count: 2), n: [Int] = [0, 0]
                         for k in p.first..<min(ni, p.first + p.count) {
                             let vi = Int(raw.loadUnaligned(fromByteOffset: nv * 32 + k * 4, as: UInt32.self)); if vi >= nv { continue }
@@ -781,7 +862,7 @@ final class DriveRenderer {
                             let side = q.y >= 0 ? 0 : 1; lo[side] = simd_min(lo[side], q); hi[side] = simd_max(hi[side], q); n[side] += 1
                         }
                         for side in 0..<2 where n[side] > 0 {
-                            let c = (lo[side] + hi[side]) / 2, e = hi[side] - lo[side]; let size = max(0.05, min(0.35, max(e.y, e.z) * 0.5))
+                            let c = (lo[side] + hi[side]) / 2, e = hi[side] - lo[side]; let size = max(0.05, min(0.35, max(e.y, e.z) * 0.5)) * (redLed ? 0.4 : 1)
                             let col: SIMD3<Float> = kind == 0 ? SIMD3(1.0, 0.9, 0.78) : (kind == 1 ? SIMD3(1.0, 0.06, 0.03) : SIMD3(0.85, 0.92, 1.0))
                             glows.append(GI(pos: SIMD4(c, size), colour: SIMD4(col, kind), dir: SIMD4<Float>(c.x >= 0 ? 1 : -1, 0, 0, 0)))
                         }
@@ -790,9 +871,10 @@ final class DriveRenderer {
             }
         }
         NSLog("CELLS DRIVE car=%@ triangles=%lld materials=%lld", hasCar ? "yes" : "no", Int64(carTriangles), Int64(mats.count))
+        NSLog("CELLS DRIVE carfx %@ cabin=%lld casters=%lld", "\(fx)", Int64(cabinMats.count), Int64(casterMats.count))
     }
 
-    private func pipe(_ name: String, _ format: MTLPixelFormat, blend: Bool = false, vertexLayout: Bool = false, additive: Bool = false, alpha: Bool = false) throws -> MTLRenderPipelineState {
+    private func pipe(_ name: String, _ format: MTLPixelFormat, blend: Bool = false, vertexLayout: Bool = false, additive: Bool = false, alpha: Bool = false, shadowStage: Int = 0) throws -> MTLRenderPipelineState {
         let key = "\(name)-\(format.rawValue)"; if let p = pipes[key] { return p }
         let d = MTLRenderPipelineDescriptor(); d.vertexFunction = library.makeFunction(name: name + "_vert"); d.fragmentFunction = library.makeFunction(name: name + "_frag")
         d.colorAttachments[0].pixelFormat = format; d.depthAttachmentPixelFormat = .depth32Float; d.rasterSampleCount = RenderSamples.count
@@ -810,6 +892,14 @@ final class DriveRenderer {
         if additive {
             let a = d.colorAttachments[0]!; a.isBlendingEnabled = true
             a.sourceRGBBlendFactor = .one; a.destinationRGBBlendFactor = .one; a.sourceAlphaBlendFactor = .zero; a.destinationAlphaBlendFactor = .one
+        }
+        if shadowStage == 1 {         // the car's shadow, first step: the picture untouched, alpha the least of what is there and what the shadow leaves
+            let a = d.colorAttachments[0]!; a.isBlendingEnabled = true
+            a.sourceRGBBlendFactor = .zero; a.destinationRGBBlendFactor = .one; a.alphaBlendOperation = .min; a.sourceAlphaBlendFactor = .one; a.destinationAlphaBlendFactor = .one
+        }
+        if shadowStage == 2 {         // second step: the picture times its alpha, alpha back to 1
+            let a = d.colorAttachments[0]!; a.isBlendingEnabled = true
+            a.sourceRGBBlendFactor = .zero; a.destinationRGBBlendFactor = .destinationAlpha; a.sourceAlphaBlendFactor = .one; a.destinationAlphaBlendFactor = .zero
         }
         if blend {
             let a = d.colorAttachments[0]!; a.isBlendingEnabled = true
@@ -896,17 +986,18 @@ final class DriveRenderer {
     /// The lamps' halos (after the car; they add light, so their order does not matter).
     func encodeGlows(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, model: simd_float4x4, eye: SIMD3<Float>, groundZ: Float = 0, wetRoad: Float = 0, format: MTLPixelFormat) {
         guard hasCar, !glows.isEmpty, let p = try? pipe("glow", format, additive: true) else { return }
-        if beam > 0, let road = lastChassis, let bp = try? pipe("beam", format, additive: true) {      // the headlights on the road ahead
+        let dayDim: Float = fx.lamps && day ? 0.1 : 1                    // (23 Dec) in the sun a lamp has no halo unless the brakes are on, and throws no pool of light on the road
+        if beam > 0, dayDim > 0.5, let road = lastChassis, let bp = try? pipe("beam", format, additive: true) {      // the headlights on the road ahead
             var bu = GU(vp: vp, model: road, eye: SIMD4(eye, 1), params: SIMD4(0, beam, 0, 0))
             enc.setRenderPipelineState(bp); enc.setDepthStencilState(depthTest); enc.setCullMode(.none)
             enc.setVertexBytes(&bu, length: MemoryLayout<GU>.stride, index: 1); enc.setFragmentBytes(&bu, length: MemoryLayout<GU>.stride, index: 1)
             enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)
         }
-        var u = GU(vp: vp, model: model, eye: SIMD4(eye, 1), params: SIMD4(brakeGlow, 1, 0, groundZ)); var list = Array(glows.prefix(16))
+        var u = GU(vp: vp, model: model, eye: SIMD4(eye, dayDim), params: SIMD4(brakeGlow, 1, 0, groundZ)); var list = Array(glows.prefix(16))
         enc.setRenderPipelineState(p); enc.setDepthStencilState(depthTest); enc.setCullMode(.none)
         enc.setVertexBytes(&u, length: MemoryLayout<GU>.stride, index: 1); enc.setVertexBytes(&list, length: MemoryLayout<GI>.stride * list.count, index: 2)
         enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: list.count)
-        if wetRoad > 0.05, let br = behindRoad {          // the lamps' long streaks in the wet road (as in a photograph of a wet road at dusk)
+        if wetRoad * (fx.dryDay && day ? 0.08 : 1) > 0.05, let br = behindRoad {          // the lamps' long streaks in the wet road (as in a photograph of a wet road at dusk)
             u.params = SIMD4(brakeGlow, wetRoad, 1, groundZ)
             enc.setDepthStencilState(br); enc.setVertexBytes(&u, length: MemoryLayout<GU>.stride, index: 1)
             enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: list.count)
@@ -979,7 +1070,7 @@ final class DriveRenderer {
             // the low sun's long shadow of the car, lying away from the sun and softening along its length (faint where trees
             // already shade the road)
             let flat: Float = simd_length(SIMD2<Float>(sunTravels.x, sunTravels.y)); let lit: Float = shadeEnds.map { ($0.x + $0.y) * 0.5 } ?? sunReach
-            if flat > 0.2, lit > 0.15 {
+            if flat > 0.2, lit > 0.15, !(fx.shadow && hasCar && paintOverride == nil) {      // (the player's car throws its own shape now, below)
                 let dir = SIMD2<Float>(sunTravels.x, sunTravels.y) / flat; let len: Float = min(7.5, 1.15 * flat / max(-sunTravels.z, 0.05)) * inchesPerMetre
                 let ys: Float = atan2(dir.y, dir.x); let rel: Float = ys - yaw
                 let halfW: Float = (abs(cos(rel)) * carWidth + abs(sin(rel)) * carLength) * 0.45 * inchesPerMetre
@@ -991,7 +1082,7 @@ final class DriveRenderer {
         }
         lastChassis = chassis
         guard hasCar, let vb = vertices, let ib = indices, let cp = try? pipe("car", format, vertexLayout: true) else { return }
-        if roadMirror > 0, let mp = try? pipe("carm", format, vertexLayout: true, alpha: true), let br = behindRoad {
+        if roadMirror > 0, !(fx.dryDay && day), let mp = try? pipe("carm", format, vertexLayout: true, alpha: true), let br = behindRoad {      // (a dry road at noon holds no picture of the car)
             // the paint, the glass, the lamps and the tyres only: the small parts would not show in a smeared reflection
             var mu = CU(vp: vp, model: model, eye: SIMD4(eye.x, eye.y, 2 * ground.z - eye.z, 1), sun: SIMD4(sunTravels, exposure), sunIrr: SIMD4(sunIrradiance, sunReach), sky: SIMD4(sky, 1), skyMap: skyMap, fog: fog,
                         extra: SIMD4(ground.z, roadMirror, 0, 0))
@@ -1001,14 +1092,16 @@ final class DriveRenderer {
             for p in parts where p.count > 0 && p.material < mats.count && (mats[p.material].params.z == 1 || mats[p.material].params.z == 3) {
                 var m = mats[p.material]
                 if let pc = paintOverride, m.params.z == 1 { m.base = SIMD4(pc, 1) }
-                if brakeMats.contains(p.material) { m.emit *= 1 + 4 * brakeGlow }
+                if brakeMats.contains(p.material) { let lw = m.emit.w; m.emit *= 1 + 4 * brakeGlow; m.emit.w = lw }
                 enc.setFragmentBytes(&m, length: MemoryLayout<Mat>.stride, index: 2); enc.setFragmentTexture(textures[p.material] ?? white, index: 0)
                 enc.drawIndexedPrimitives(type: .triangle, indexCount: p.count, indexType: .uint32, indexBuffer: ib, indexBufferOffset: p.first * 4)
             }
         }
         var u = CU(vp: vp, model: model, eye: SIMD4(eye, 1), sun: SIMD4(sunTravels, exposure), sunIrr: SIMD4(sunIrradiance, sunReach), sky: SIMD4(sky, 1), skyMap: skyMap, fog: fog,
-                   extra: SIMD4(0, 0, carWet ? 1 : 0, 0), more: SIMD4(envReady ? 1 : 0, shadeEnds?.x ?? 1, shadeEnds?.y ?? 1, shadeEnds == nil ? 0 : 1))
+                   extra: SIMD4(0, 0, carWet && !(fx.dryDay && day) ? 1 : 0, 0), more: SIMD4(envReady ? 1 : 0, shadeEnds?.x ?? 1, shadeEnds?.y ?? 1, shadeEnds == nil ? 0 : 1))
         u.heat = SIMD4<Float>(dirt, 0, 0, 0)
+        let dayLamps: Float = fx.lamps && day ? 1 + brakeGlow : 0; let fxMask: Float = (fx.coat ? 1 : 0) + (fx.treeline ? 2 : 0)
+        u.heat.y = dayLamps; u.heat.z = fxMask; u.heat.w = 0      // (23 Dec) y: 0 the lamps as at dusk, 1 daylight lamps, up to 2 as the brakes come on; z: which of the new shading is on; w: a wheel's smear (set for each part below)
         enc.setRenderPipelineState(cp); enc.setDepthStencilState(depthOn); enc.setCullMode(.none)
         enc.setVertexBuffer(vb, offset: 0, index: 0); enc.setVertexBytes(&u, length: MemoryLayout<CU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<CU>.stride, index: 1)
         enc.setFragmentTexture(self.sky ?? white, index: 1); enc.setFragmentTexture(envReady ? envCube : noCube, index: 2); enc.setFragmentSamplerState(sampler, index: 0)
@@ -1042,10 +1135,13 @@ final class DriveRenderer {
                 else { u.model = model; u.wheel = SIMD4<Float>(0, 0, 0, 0); u.wheelAt = SIMD4<Float>(0, 0, 0, 0) }
                 enc.setVertexBytes(&u, length: MemoryLayout<CU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<CU>.stride, index: 1)
             }
+            if !seenFromInside, fx.skipCabin, cabinMats.contains(p.material) { continue }      // (23 Dec) the glass is drawn dark and solid: the cabin behind it cannot be seen from outside
+            let sm: Float = fx.smear && p.spin && p.wheel >= 0 && p.wheel < blur.count && ghostMats.contains(p.material) ? min(1, abs(blur[p.wheel]) / 0.3) : 0
+            if sm != u.heat.w { u.heat.w = sm; enc.setVertexBytes(&u, length: MemoryLayout<CU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<CU>.stride, index: 1) }
             var m = mats[p.material]
             if seenFromInside, m.params.z == 2 { continue }
             if let pc = paintOverride, m.params.z == 1 { m.base = SIMD4(pc, 1) }
-            if brakeMats.contains(p.material) { m.emit *= 1 + 4 * brakeGlow }
+            if brakeMats.contains(p.material) { let lw = m.emit.w; m.emit *= 1 + 4 * brakeGlow; m.emit.w = lw }
             if p.wheel >= 0, discMats.contains(p.material) {         // a disc after hard braking from speed: dull red, then orange
                 let heatNow: Float = p.wheel < 2 ? discHeat.x : discHeat.y; let t: Float = max(0, min(1, (heatNow - 0.45) / 0.75))
                 if t > 0 { let k: Float = t * (0.5 + 3.0 * t); m.emit = SIMD4<Float>(k, (0.2 + 0.5 * t) * k, (0.02 + 0.22 * t * t) * k, 0) }
@@ -1055,7 +1151,8 @@ final class DriveRenderer {
         }
         // spokes at speed: two fainter copies of each wheel's turning parts, a little behind in their turn (what the eye and a
         // camera see of a fast wheel); nothing extra is drawn while the wheels turn slowly
-        if blur.contains(where: { abs($0) > 0.02 }), let gp = try? pipe("carg", format, vertexLayout: true, alpha: true) {
+        u.heat.w = 0
+        if !fx.smear, blur.contains(where: { abs($0) > 0.02 }), let gp = try? pipe("carg", format, vertexLayout: true, alpha: true) {      // (23 Dec: by default a fast wheel is smeared in its one drawing, above; -no-wheel-smear brings these copies back)
             enc.setRenderPipelineState(gp); enc.setDepthStencilState(depthTest)
             for (back, alpha) in [(Float(0.34), Float(0.5)), (Float(0.67), Float(0.36)), (Float(1.0), Float(0.24))] {
                 for p in parts where p.count > 0 && p.material < mats.count && p.spin && p.wheel >= 0 && p.wheel < 4 && p.wheel < blur.count && abs(blur[p.wheel]) > 0.02 {
@@ -1067,6 +1164,41 @@ final class DriveRenderer {
                     enc.drawIndexedPrimitives(type: .triangle, indexCount: p.count, indexType: .uint32, indexBuffer: ib, indexBufferOffset: p.first * 4)
                 }
             }
+        }
+        // (23 Dec) The car's own shadow in the sun: its shape laid flat on the road along the sun's rays, as dark as the sun's share of
+        // the road's light (the soft patches at the top of this function are what the body hides of the sky). Two steps, so that a
+        // place under many of the car's triangles is darkened once: the shape writes what is left of the light into the frame's
+        // alpha (the least of what is there and its own), then one square over the place multiplies the picture by that alpha
+        // and sets it back to 1. Drawn after the car: the car's own depth keeps the shadow off the car.
+        let litNow: Float = shadeEnds.map { ($0.x + $0.y) * 0.5 } ?? sunReach
+        if fx.shadow, paintOverride == nil, sunTravels.z < -0.15, litNow > 0.08, let dAll = depthAlways,
+           let pa = try? pipe("carsh", format, vertexLayout: true, shadowStage: 1), let pb = try? pipe("carshq", format, shadowStage: 2) {
+            let up = simd_normalize(SIMD3<Float>(chassis.columns.2.x, chassis.columns.2.y, chassis.columns.2.z))
+            let p0 = chassis * SIMD4<Float>(0, 0, 0.015, 1)
+            let strength: Float = (day ? 0.7 : 0.45) * min(1, litNow)
+            let leftOver: Float = 1 - strength
+            var su = CU(vp: vp, model: model, eye: SIMD4(eye, 1), sun: SIMD4(sunTravels, exposure), sunIrr: SIMD4(sunIrradiance, sunReach), sky: SIMD4(sky, 1), skyMap: skyMap, fog: fog,
+                        extra: SIMD4<Float>(0, 0, 0, leftOver))
+            su.wheel = SIMD4<Float>(p0.x, p0.y, p0.z, 0); su.wheelAt = SIMD4<Float>(up, 0)
+            enc.setRenderPipelineState(pa); enc.setDepthStencilState(depthTest); enc.setCullMode(.none)
+            enc.setVertexBuffer(vb, offset: 0, index: 0)
+            var cur = -2; var started = false
+            for p in parts where p.count > 0 && p.material < mats.count && casterMats.contains(p.material) {
+                if !started || p.wheel != cur {
+                    started = true; cur = p.wheel
+                    su.model = p.wheel >= 0 && p.wheel < 4 ? wheelModel(p.wheel, false) : model
+                    enc.setVertexBytes(&su, length: MemoryLayout<CU>.stride, index: 1); enc.setFragmentBytes(&su, length: MemoryLayout<CU>.stride, index: 1)
+                }
+                enc.drawIndexedPrimitives(type: .triangle, indexCount: p.count, indexType: .uint32, indexBuffer: ib, indexBufferOffset: p.first * 4)
+            }
+            let throwM = SIMD2<Float>(sunTravels.x, sunTravels.y) / max(-sunTravels.z, 0.15)          // metres of shadow for each metre of height
+            let reachM: Float = min(6, simd_length(throwM) * 1.4)
+            let qx: Float = ground.x + throwM.x * 0.7 * inchesPerMetre, qy: Float = ground.y + throwM.y * 0.7 * inchesPerMetre
+            let hx: Float = (carLength * 0.5 + reachM + 0.6) * inchesPerMetre, hy: Float = (carWidth * 0.5 + reachM + 0.6) * inchesPerMetre
+            var qu = ShadowU(vp: vp, centre: SIMD4<Float>(qx, qy, ground.z + 1.0, yaw), size: SIMD4<Float>(hx, hy, 0, 0))
+            enc.setRenderPipelineState(pb); enc.setDepthStencilState(dAll)
+            enc.setVertexBytes(&qu, length: MemoryLayout<ShadowU>.stride, index: 1); enc.setFragmentBytes(&qu, length: MemoryLayout<ShadowU>.stride, index: 1)
+            enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)
         }
     }
 }

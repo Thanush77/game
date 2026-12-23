@@ -931,6 +931,7 @@ struct HallowHome: View {
                         for flag in ["-crawl", "-start", "-start-m", "-copies", "-cam", "-stone-reach", "-plant-reach", "-reach", "-msaa", "-screen-scale", "-render-scale"] {
                             if let i = given.lastIndex(of: flag), i + 1 < given.count { a += [flag, given[i + 1]] }
                         }
+                        for flag in given where flag.hasPrefix("-no-car-") || flag.hasPrefix("-car-") || flag == "-no-wheel-smear" { a.append(flag) }      // how the live car is drawn (DriveRenderer.Fx)
                         LaunchArgs.all = a
                     }
                     else if ow {
