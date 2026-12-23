@@ -380,3 +380,19 @@ cloud's picture inside the box, and the cloud cannot render a whole kilometre of
 - Mac lane set: STREAM_SHA level 24, EXTRA_ARGS `-loud` (traffic on), FASTBUILD off (renamed FASTBUILD.off), the playback views copied
   into the level's folder. Nothing was started.
 - Final frames: look 89 (2868x1320, 48 samples), film 5 (1434x660, 96 frames). The auto rickshaw is out at Andrew's request.
+
+## 23 December, 16:48 to 17:50 IST: two phone runs (level 24)
+
+**16:48, the level drawn live, optimised build, self-driving:** about 66 fps, GPU 21.8 ms, 1.93 M triangles, 2002 draws, memory 2518 MB (855 room), heat 1, no asset errors. Without leaves 10.9 ms, without small plants 15.4, without haze 17.5, nothing drawn 3.5. Against the cloud's frame at the same bend: road equal (138 / 140), jungle too dark (29 / 58).
+
+**17:36, first run of the cloud playback on the phone** (`-loud -no-traffic -playback -start-m 610 -crawl 10`, ten views, 5955 to 5982 m; output `saltline-phone/20261223-173617`):
+
+- It works: 1224 frames drawn from the views, 0 load errors, 0 frames waiting.
+- GPU 5.6 ms on those frames (worst 8.65), full 2868 x 1320. The live level at the end of the same run: 18.4 ms. So about 3.3 times cheaper, inside 120 fps on average (8.33 ms), but the worst frame is over, and it is 3.4 times over the box (1.67 ms). The offline prediction (1.5 to 4 ms) was too low.
+- Heat 0, memory 2542 MB (829 room; the level is still loaded beside the views).
+- Faults in the frames: long streaks in the near foliage (top right) and beside the wires and palm in the sky (one sheet, nothing stored behind it); the jungle is nearly black (grey 11 to 18 of 255; the views were rendered from the 13:40 scene); the road is lighter than the level's (156 / 114), so the change-over shows.
+- Not to be rendered for the whole kilometre (about 15 h) before these are fixed.
+
+**Jungle fix (Surface.swift), first seen in the same run:** the live level's jungle is bright and green now (grey 37 to 53 in the right-hand region); the palms and some bushes are now a little too yellow. The number plate still breaks up.
+
+**Lane:** by USB, devicectl lists the iPhone as `iPhone.coredevice.local` with state `connected`, not by its hardware number as `available (paired)`; `run_saltline.sh` accepts both.
