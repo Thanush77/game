@@ -1,0 +1,8 @@
+Error: Please select a file
+WARNING model missing fern_01 Error: Please select a file
+AREA sky light written 5989789 bytes
+AREA backdrop sun column: brightest 3694 from its bearing 3322
+AREA backdrop 413.2
+AREA car 413.9
+AREA far removed 414.0
+AREA road_d carried 1.2160367965698242 240.76507568359375

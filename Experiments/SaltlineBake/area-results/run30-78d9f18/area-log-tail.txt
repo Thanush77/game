@@ -1,0 +1,200 @@
+05:40:21 | INFO: Primitives created: 1
+05:40:21 | INFO: Primitives created: 1
+05:40:21 | INFO: Extracting primitive: Mesh_92
+05:40:21 | INFO: Extracting primitive: Mesh_92
+05:40:21 | INFO: Primitives created: 2
+05:40:21 | INFO: Primitives created: 2
+05:40:21 | INFO: Extracting primitive: Mesh_93
+05:40:21 | INFO: Extracting primitive: Mesh_93
+05:40:21 | INFO: Primitives created: 2
+05:40:21 | INFO: Primitives created: 2
+05:40:21 | INFO: Extracting primitive: WheelRearLBrakeDisc
+05:40:21 | INFO: Extracting primitive: WheelRearLBrakeDisc
+05:40:21 | INFO: Primitives created: 1
+05:40:21 | INFO: Primitives created: 1
+05:40:21 | INFO: Extracting primitive: WheelRearLBrakePad
+05:40:21 | INFO: Extracting primitive: WheelRearLBrakePad
+05:40:21 | INFO: Primitives created: 1
+05:40:21 | INFO: Primitives created: 1
+05:40:21 | INFO: Extracting primitive: Mesh_94
+05:40:21 | INFO: Extracting primitive: Mesh_94
+05:40:21 | INFO: Primitives created: 2
+05:40:21 | INFO: Primitives created: 2
+05:40:21 | INFO: Extracting primitive: Mesh_95
+05:40:21 | INFO: Extracting primitive: Mesh_95
+05:40:21 | INFO: Primitives created: 2
+05:40:21 | INFO: Primitives created: 2
+05:40:21 | INFO: Extracting primitive: WheelRearRBrakeDisc
+05:40:21 | INFO: Extracting primitive: WheelRearRBrakeDisc
+05:40:21 | INFO: Primitives created: 1
+05:40:21 | INFO: Primitives created: 1
+05:40:21 | INFO: Extracting primitive: WheelRearRBrakePad
+05:40:21 | INFO: Extracting primitive: WheelRearRBrakePad
+05:40:21 | INFO: Primitives created: 1
+05:40:21 | INFO: Primitives created: 1
+05:40:21 | INFO: Extracting primitive: Mesh_96
+05:40:21 | INFO: Extracting primitive: Mesh_96
+05:40:22 | INFO: Primitives created: 2
+05:40:22 | INFO: Primitives created: 2
+05:40:22 | INFO: Extracting primitive: Cube.007
+05:40:22 | INFO: Extracting primitive: Cube.007
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Cylinder.004
+05:40:22 | INFO: Extracting primitive: Cylinder.004
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Cylinder.006
+05:40:22 | INFO: Extracting primitive: Cylinder.006
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Sphere.002
+05:40:22 | INFO: Extracting primitive: Sphere.002
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Cylinder.005
+05:40:22 | INFO: Extracting primitive: Cylinder.005
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Cylinder.007
+05:40:22 | INFO: Extracting primitive: Cylinder.007
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Sphere.004
+05:40:22 | INFO: Extracting primitive: Sphere.004
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Sphere.005
+05:40:22 | INFO: Extracting primitive: Sphere.005
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Sphere
+05:40:22 | INFO: Extracting primitive: Sphere
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Sphere.003
+05:40:22 | INFO: Extracting primitive: Sphere.003
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Sphere.001
+05:40:22 | INFO: Extracting primitive: Sphere.001
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Cube.002
+05:40:22 | INFO: Extracting primitive: Cube.002
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Cube.003
+05:40:22 | INFO: Extracting primitive: Cube.003
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Cylinder.001
+05:40:22 | INFO: Extracting primitive: Cylinder.001
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Cylinder.003
+05:40:22 | INFO: Extracting primitive: Cylinder.003
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Cylinder
+05:40:22 | INFO: Extracting primitive: Cylinder
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Cylinder.002
+05:40:22 | INFO: Extracting primitive: Cylinder.002
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Cube.008
+05:40:22 | INFO: Extracting primitive: Cube.008
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Cube.009
+05:40:22 | INFO: Extracting primitive: Cube.009
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Cube.010
+05:40:22 | INFO: Extracting primitive: Cube.010
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Cube.011
+05:40:22 | INFO: Extracting primitive: Cube.011
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Cube.012
+05:40:22 | INFO: Extracting primitive: Cube.012
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Cube.013
+05:40:22 | INFO: Extracting primitive: Cube.013
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Cube.014
+05:40:22 | INFO: Extracting primitive: Cube.014
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Cube.004
+05:40:22 | INFO: Extracting primitive: Cube.004
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Cube.005
+05:40:22 | INFO: Extracting primitive: Cube.005
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Cube.006
+05:40:22 | INFO: Extracting primitive: Cube.006
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: Cube.015
+05:40:22 | INFO: Extracting primitive: Cube.015
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Extracting primitive: wing
+05:40:22 | INFO: Extracting primitive: wing
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Primitives created: 1
+05:40:22 | INFO: Finished glTF 2.0 export in 0.5974609851837158 s
+05:40:22 | INFO: Finished glTF 2.0 export in 0.5974609851837158 s
+INFO Draco mesh compression is available, use library at /home/runner/blender/4.2/python/lib/python3.11/site-packages/libextern_draco.so
+
+AREA car 413.9
+AREA far removed 414.0
+AREA road_d carried 1.2160367965698242 240.76507568359375
+Fra:1 Mem:1901.28M (Peak 3862.68M) | Time:00:27.64 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_-1_56
+Fra:1 Mem:1901.32M (Peak 3862.68M) | Time:00:27.64 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:1901.32M (Peak 3862.68M) | Time:00:27.64 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_-1_56
+Fra:1 Mem:1901.56M (Peak 3981.45M) | Time:00:30.90 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_-1_57
+Fra:1 Mem:1901.76M (Peak 3981.45M) | Time:00:30.90 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:1901.76M (Peak 3981.45M) | Time:00:30.90 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_-1_57
+Fra:1 Mem:1901.86M (Peak 3982.01M) | Time:00:36.51 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_-1_58
+Fra:1 Mem:1902.06M (Peak 3982.01M) | Time:00:36.52 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:1902.05M (Peak 3982.01M) | Time:00:36.52 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_-1_58
+Fra:1 Mem:1902.15M (Peak 3982.30M) | Time:00:42.09 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_-1_59
+Fra:1 Mem:1902.36M (Peak 3982.30M) | Time:00:42.09 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:1902.35M (Peak 3982.30M) | Time:00:42.09 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_-1_59
+Fra:1 Mem:1902.45M (Peak 3982.60M) | Time:00:47.69 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_-1_60
+Fra:1 Mem:1902.66M (Peak 3982.60M) | Time:00:47.69 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:1902.65M (Peak 3982.60M) | Time:00:47.69 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_-1_60
+Fra:1 Mem:1902.75M (Peak 3982.90M) | Time:00:53.28 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_-1_61
+Fra:1 Mem:1902.95M (Peak 3982.90M) | Time:00:53.28 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:1902.95M (Peak 3982.90M) | Time:00:53.28 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_-1_61
+Fra:1 Mem:1903.05M (Peak 3983.20M) | Time:00:58.88 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_-1_62
+Fra:1 Mem:1903.25M (Peak 3983.20M) | Time:00:58.88 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:1903.25M (Peak 3983.20M) | Time:00:58.88 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_-1_62
+Fra:1 Mem:1903.35M (Peak 3983.50M) | Time:01:04.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_-1_63
+Fra:1 Mem:1903.55M (Peak 3983.50M) | Time:01:04.55 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:1903.55M (Peak 3983.50M) | Time:01:04.55 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_-1_63
+Fra:1 Mem:1903.65M (Peak 3983.80M) | Time:01:10.15 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_-1_64
+Fra:1 Mem:1903.85M (Peak 3983.80M) | Time:01:10.15 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:1903.84M (Peak 3983.80M) | Time:01:10.15 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_-1_64
+Fra:1 Mem:1903.84M (Peak 3984.09M) | Time:01:15.81 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_-1_65
+Fra:1 Mem:1903.89M (Peak 3984.09M) | Time:01:15.81 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:1903.88M (Peak 3984.09M) | Time:01:15.81 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_-1_65
+Fra:1 Mem:1904.02M (Peak 3984.09M) | Time:01:19.16 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_0_56
+Fra:1 Mem:1904.08M (Peak 3984.09M) | Time:01:19.16 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:1904.07M (Peak 3984.09M) | Time:01:19.16 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_0_56
+Fra:1 Mem:1904.36M (Peak 3984.22M) | Time:01:22.69 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_0_57
+Fra:1 Mem:1904.65M (Peak 3984.22M) | Time:01:22.69 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:1904.65M (Peak 3984.22M) | Time:01:22.69 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_0_57
+Fra:1 Mem:1904.73M (Peak 3984.96M) | Time:01:29.55 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_0_58
+Fra:1 Mem:1905.03M (Peak 3984.96M) | Time:01:29.55 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:1905.02M (Peak 3984.96M) | Time:01:29.55 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_0_58
