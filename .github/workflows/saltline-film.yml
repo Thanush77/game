@@ -1,0 +1,84 @@
+# A film of the drive: many Blender machines, each builds the scene once and renders every Nth frame (bake.py, FILM=first,count,step).
+# Trigger: push a change to Experiments/SaltlineBake/FILM: first line "S0 frames machines samples", then NAME=value lines.
+# Result: Experiments/SaltlineBake/area-results/film-<run>/ (frames), joined into film.mp4 by the last job.
+name: SALTLINE film (Blender)
+on:
+  push:
+    branches: [saltline-bake]
+    paths: ['Experiments/SaltlineBake/FILM']
+permissions:
+  contents: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs: { m: '${{ steps.p.outputs.m }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: Experiments/SaltlineBake }
+      - id: p
+        run: |
+          read S0 NF NM SPP < Experiments/SaltlineBake/FILM; python3 -c "print('m=' + str(list(range($NM))))" >> $GITHUB_OUTPUT
+  film:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix: { k: '${{ fromJson(needs.plan.outputs.m) }}' }
+    env:
+      BLENDER: blender-4.2.3-linux-x64
+      LOOK: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Experiments/SaltlineGame/game
+            Experiments/SaltlineBake
+            .github
+      - name: Blender (cached)
+        uses: actions/cache@v4
+        with: { path: '~/blender', key: '${{ env.BLENDER }}' }
+      - name: Scans (cached)
+        uses: actions/cache@v4
+        with: { path: '~/assets', key: 'polyhaven-v1-${{ hashFiles(''Experiments/SaltlineBake/fetch_assets.py'') }}' }
+      - name: Install
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxkbcommon0 libsm6 libxrender1 libgl1 libegl1 >/dev/null
+          if [ ! -x ~/blender/blender ]; then
+            curl -sSL "https://download.blender.org/release/Blender4.2/${BLENDER}.tar.xz" | tar xJ -C ~ && mv ~/${BLENDER} ~/blender
+          fi
+          # (the scene fills the machine's 16 GB: 24 GB of swap on the big temporary disk keeps a full frame from killing the machine)
+          sudo fallocate -l 24G /mnt/swap-saltline && sudo chmod 600 /mnt/swap-saltline && sudo mkswap /mnt/swap-saltline >/dev/null && sudo swapon /mnt/swap-saltline || echo 'no extra swap'
+          nproc; free -g | head -3
+      - name: The stretch and the scans
+        run: |
+          read S0 NF NM SPP < Experiments/SaltlineBake/FILM
+          N=$(( (NF - ${{ matrix.k }} + NM - 1) / NM )); echo "FILM=${{ matrix.k }},$N,$NM" >> $GITHUB_ENV; echo "SPP=$SPP" >> $GITHUB_ENV
+          grep -E '^[A-Z_0-9]+=' Experiments/SaltlineBake/FILM >> $GITHUB_ENV || true
+          AREA=1 LOOK_RICH=1 node Experiments/SaltlineBake/export_section.mjs $S0 $((S0 + 300)) ~/section
+          python3 Experiments/SaltlineBake/fetch_assets.py ~/assets 2>&1 | tail -3
+      - name: Path-trace the frames (CPU)
+        run: |
+          set -o pipefail
+          ~/blender/blender -b --python Experiments/SaltlineBake/bake.py -- ~/section ~/assets ~/out $SPP 1024 2>&1 | tee ~/bake.log | grep --line-buffered -E 'STEP|DONE|Error|Traceback|LIFE|SEA' | cut -c1-200
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'film-${{ matrix.k }}', path: '~/out/film_*.jpg', if-no-files-found: warn }
+      - name: The log's end
+        if: always()
+        run: grep -A12 Traceback ~/bake.log | tail -n 60; tail -n 5 ~/bake.log | cut -c1-200; free -m | head -3
+  join:
+    needs: film
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: Experiments/SaltlineBake/FILM, sparse-checkout-cone-mode: false }
+      - uses: actions/download-artifact@v4
+        with: { path: '~/f', merge-multiple: true }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+          D=Experiments/SaltlineBake/area-results/film-${GITHUB_RUN_NUMBER}; mkdir -p $D; ls ~/f | wc -l; cp ~/f/film_0000.jpg $D/ || true
+          ffmpeg -loglevel error -y -framerate 24 -pattern_type glob -i "$HOME/f/film_*.jpg" -c:v libx264 -crf 14 -preset slow -pix_fmt yuv420p -movflags +faststart $D/film.mp4; ls -la $D
+          git config user.name "saltline-bake"; git config user.email "saltline-bake@users.noreply.github.com"; git add $D; git commit -q -m "SALTLINE film ${GITHUB_RUN_NUMBER}"
+          for t in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin saltline-bake && git push -q && break; sleep 7; done

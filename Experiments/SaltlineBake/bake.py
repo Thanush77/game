@@ -217,6 +217,44 @@ scn.render.resolution_x, scn.render.resolution_y = (1920, 1080) if HERO else (12
 if LOOK: scn.render.resolution_x, scn.render.resolution_y = int(os.environ.get('LOOK_W', '1434')), int(os.environ.get('LOOK_H', '660'))
 if CAPTURE == 'pano': scn.render.resolution_x, scn.render.resolution_y = int(os.environ.get('CAPTURE_W', '2048')), int(os.environ.get('CAPTURE_H', '512'))
 scn.render.image_settings.file_format = 'JPEG'; scn.render.image_settings.quality = 92
+# ---------------------------------------------------------------- a film (23 December): FILM='first count step' renders frames first, first+step, ...
+# of a drive at LOOK_SPEED metres a second and 24 frames a second, in one Blender process: the scene is built once, then for each
+# frame the camera and the car go along the road, the wheels turn, and whatever knows how to live does (sea_time, wind_time,
+# alive_time: functions of the time in seconds that the parts define).
+if LOOK and os.environ.get('FILM') and S.get('film'):
+    _f0, _fn, _fs = [int(v) for v in os.environ['FILM'].split(',')]; _FP = S['film']; _v = float(os.environ.get('LOOK_SPEED', '25') or 25)
+    scn.render.use_persistent_data = os.environ.get('FILM_PERSIST', '1') == '1'
+    def _put_at(m):
+        i = max(0, min(len(_FP) - 2, int(m))); u = m - i; L_ = lambda k: Vector(_FP[i][k]).lerp(Vector(_FP[i + 1][k]), u)
+        dy = _FP[i + 1]['yaw'] - _FP[i]['yaw']; dy = (dy + math.pi) % (2 * math.pi) - math.pi
+        return L_('cam'), L_('look'), L_('car'), _FP[i]['yaw'] + dy * u
+    _wh = {}
+    for _k in range(_fn):
+        _n = _f0 + _k * _fs; _t = _n / 24.0
+        try:
+            for _fnm in ('sea_time', 'wind_time', 'alive_time'):
+                if _fnm in globals():
+                    try: globals()[_fnm](_t)
+                    except Exception:
+                        import traceback; traceback.print_exc()
+            for _o in [co] + ([rig] if 'rig' in globals() else []): _o.animation_data_clear()
+            for _fr, _dt in ((0, -1 / 24.0), (2, 1 / 24.0)):
+                _c, _l, _p, _y = _put_at(1.0 + _v * (_t + _dt))
+                # a chase camera is not on rails: it breathes with the road
+                _j = _t + _dt; _c = _c + Vector((0, 0, 0.012 * math.sin(_j * 9.1) + 0.008 * math.sin(_j * 23.0)))
+                co.location = _c; co.rotation_euler = (_l - _c).to_track_quat('-Z', 'Y').to_euler(); co.keyframe_insert('location', frame=_fr); co.keyframe_insert('rotation_euler', frame=_fr)
+                if 'rig' in globals():
+                    _z0 = _wh.setdefault('z', rig.location.z - S['car']['pos'][2])
+                    rig.location = _p + Vector((0, 0, _z0 + 0.004 * math.sin(_j * 13.0))); rig.rotation_euler = (0, 0, _y + math.pi / 2); rig.keyframe_insert('location', frame=_fr); rig.keyframe_insert('rotation_euler', frame=_fr)
+            for _o in [co] + ([rig] if 'rig' in globals() else []):
+                for _fc in _o.animation_data.action.fcurves:
+                    for _kp in _fc.keyframe_points: _kp.interpolation = 'LINEAR'
+            scn.frame_set(1); scn.render.use_motion_blur = True; scn.render.motion_blur_shutter = 0.5
+            scn.render.filepath = os.path.join(OUT, 'film_%04d.jpg' % _n); bpy.ops.render.render(write_still=True)
+            mark('film_%04d' % _n)
+        except Exception:
+            import traceback; traceback.print_exc()
+    print('DONE film', flush=True); json.dump(T, open(os.path.join(OUT, 'timing.json'), 'w'), indent=1); sys.exit(0)
 scn.render.filepath = os.path.join(OUT, 'preview.jpg')
 bpy.ops.render.render(write_still=True)
 mark('preview_render')

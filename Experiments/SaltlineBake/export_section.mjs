@@ -322,6 +322,9 @@ const at = (i, up) => [road.x[i] - road.ty[i] * lane, road.y[i] + road.tx[i] * l
 const carYaw = Math.atan2(road.ty[ki], road.tx[ki]);
 const cam = { pos: at(ci, 1.9), look: (() => { const p = at(li, 0.95); return [p[0] - road.ty[li] * 1.6, p[1] + road.tx[li] * 1.6, p[2]]; })() };   // a touch left, toward the sun over the sea
 const car = { pos: at(ki, 0.0), yaw: carYaw };
+// the same drive metre by metre, for a film (bake.py, FILM=...): where the camera, what it looks at and the car are, 0 to 160 m on
+const film = [];
+for (let k = 0; k <= 160 && li + k < road.n; k++) { const p = at(li + k, 0.95); film.push({ cam: at(ci + k, 1.9), look: [p[0] - road.ty[li + k] * 1.6, p[1] + road.tx[li + k] * 1.6, p[2]], car: at(ki + k, 0.0), yaw: Math.atan2(road.ty[ki + k], road.tx[ki + k]) }); }
 // a thick grass carpet where the camera looks: the first 160 m ahead, from the road edge out to 45 m
 const AREA = process.env.AREA === '1';      // the playable area for JSNOW: an even carpet along the whole stretch, not just in front of the hero camera
 for (let i = AREA ? a : ci - 4; i < (AREA ? b : Math.min(b, ci + 160)); i++) for (const side of [1, -1]) {
@@ -348,7 +351,7 @@ const life = [];
   const gone = p => CLEAR.some(([m, o, al, r]) => { if (m < a || m > b) return false; const cx = road.x[m] - road.ty[m] * o + road.tx[m] * al, cy = road.y[m] + road.tx[m] * o + road.ty[m] * al; return Math.hypot(p.x - cx, p.y - cy) < r; });
   for (const arr of [items, plants, palms]) { for (let k = arr.length - 1; k >= 0; k--) if (arr[k] && typeof arr[k].x === 'number' && gone(arr[k])) arr.splice(k, 1); }
 }
-fs.writeFileSync(path.join(out, 'section.json'), JSON.stringify({ S0, S1, box: [x0, y0, x1, y1], grid: [nx, ny], posts, studs, items, plants, palms, boats, poles, life, cam, car,
+fs.writeFileSync(path.join(out, 'section.json'), JSON.stringify({ S0, S1, box: [x0, y0, x1, y1], grid: [nx, ny], posts, studs, items, plants, palms, boats, poles, life, cam, car, film,
   sun: { elev: process.env.SUNSET === '1' ? 5.0 : 45.0, azim: 326 },   // daylight: above 20 the bake takes the sky photograph's own sun height        // just above the far hills, as in the target frame (3 put it behind them)
   // the drive line for the engine: right-hand lane, every 5 m, eye 1.2 m up, heading in radians (map axes)
   route: (() => { const r = []; for (let i = a; i <= b; i += 5) { const p = at(i, 1.2); r.push([+p[0].toFixed(2), +p[1].toFixed(2), +p[2].toFixed(2), +Math.atan2(road.ty[i], road.tx[i]).toFixed(4)]); } return r; })() }));
