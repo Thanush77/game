@@ -101,11 +101,11 @@ if DAY and not AREA_RUN and globals().get('_SEA_SHALLOWS'):
         # ---- the swell: crests where _gph is a whole number; they stand at about 2, 12.6, 25.3 (the bar), 40, 58, 79 m out
         _gph = _np.log(1.0 + 0.17 * _ds / 9.5) / 0.17 - 0.2 + (0.20 * _n1 + 0.10 * _n5 + 0.035 * _n6) * _ss(1.0, 9.0, _ds)      # (the lines wander: no crest is a ruled stripe)
         _ph = 6.2832 * _gph
-        _lean = 0.55 * _np.exp(-((_ds - 24.0) / 9.0) ** 2) + 0.35 * _np.exp(-(_ds / 5.0) ** 2)       # the face toward the shore steepens where it is about to break
+        _lean = 0.75 * _np.exp(-((_ds - 24.0) / 9.0) ** 2) + 0.35 * _np.exp(-(_ds / 5.0) ** 2)       # the face toward the shore steepens where it is about to break
         _th = _ph - _lean * (1.0 - _np.cos(_ph))
         _pk = 1.3 + 3.2 * _np.exp(-_ds / 22.0)
         _c = (0.5 + 0.5 * _np.cos(_th)) ** _pk
-        _amp = (0.20 + 0.42 * _np.exp(-((_ds - 26.5) / 6.0) ** 2) + 0.10 * _np.exp(-((_ds - 2.0) / 2.5) ** 2)) * (1.0 - _ss(62.0, 93.0, _ds)) * (0.72 + 0.4 * _n3 + 0.12 * _n2).clip(0.3, 1.4)
+        _amp = (0.20 + 0.78 * _np.exp(-((_ds - 26.5) / 6.0) ** 2) + 0.24 * _np.exp(-((_ds - 13.0) / 4.0) ** 2) + 0.10 * _np.exp(-((_ds - 2.0) / 2.5) ** 2)) * (1.0 - _ss(62.0, 93.0, _ds)) * (0.72 + 0.4 * _n3 + 0.12 * _n2).clip(0.3, 1.4)
         _amp *= float(os.environ.get('SEA_SWELL', '1.0'))
         _z = 0.012 + _amp * _c + 0.035 * _n4 * _ss(0.5, 4.0, _ds) * (1.0 - _ss(62.0, 93.0, _ds)) + 0.035
         _z = _np.where(_land, 0.012, _z)
@@ -127,11 +127,11 @@ if DAY and not AREA_RUN and globals().get('_SEA_SHALLOWS'):
         _F += _np.exp(-((_ds - 12.0) / 4.0) ** 2) * _ss(0.0, 0.32, _n2 + 0.7 * _n6) * 0.8 * _tail(0.12)                     # the reformed wave's bore in the lagoon
         _F += 0.20 * _ss(0.72, 0.98, 0.5 + 0.5 * _np.sin(1.1 * _ds + 4.0 * _n1 + 3.0 * _n5 + 2.0 * _n6)) * _np.exp(-((_ds - 15.0) / 7.0) ** 2) * _ss(-0.2, 0.4, _n5 - 0.4 * _n2)   # thin streaks trailing between them
         _F += _np.exp(-((_ds - 40.0) / 5.5) ** 2) * _tornC * 0.7 * _tail(0.08)                                               # the outer swell feathering here and there
-        _wd = 0.7 + 1.5 * _ss(-0.3, 0.5, _n5 + 0.5 * _n6)                                                                    # the shore break: a hand's width here, two strides there
-        _F += (0.45 + 0.5 * _tornB) * _np.exp(-((_ds - 0.5) / _wd) ** 2) + 0.38 * _tornB * _np.exp(-(_ds / 4.0) ** 2) * _ss(-0.2, 0.4, _n6 + 0.4 * _n2)
+        _wd = 1.0 + 1.6 * _ss(-0.3, 0.5, _n5 + 0.5 * _n6)                                                                    # the shore break: a hand's width here, two strides there
+        _F += (0.58 + 0.42 * _tornB) * _np.exp(-((_ds - 0.5) / _wd) ** 2) + 0.38 * _tornB * _np.exp(-(_ds / 4.0) ** 2) * _ss(-0.2, 0.4, _n6 + 0.4 * _n2)
         _F += 0.13 * _ss(0.75, 0.98, 0.5 + 0.5 * _np.sin(0.55 * _ds + 3.0 * _n1 + 2.0 * _n3 + 1.5 * _n5)) * _np.exp(-((_ds - 38.0) / 12.0) ** 2)   # streaks drifting out past the bar
         # white water stands: a broken crest is a tumbling roll a hand or two higher than the green water beside it, lumpy
-        _z = _np.where(_land, _z, _z + 0.22 * _np.clip(_F, 0, 1) ** 2 * (_bar + 0.4 * _np.exp(-((_ds - 12.0) / 4.0) ** 2)) * (0.6 + 0.8 * _np.random.RandomState(9).rand(*_ds.shape)))
+        _z = _np.where(_land, _z, _z + 0.30 * _np.clip(_F, 0, 1) ** 2 * (_bar + 0.4 * _np.exp(-((_ds - 12.0) / 4.0) ** 2)) * (0.6 + 0.8 * _np.random.RandomState(9).rand(*_ds.shape)))
         # rocks standing in the water wear a collar of foam
         _nr = 0
         for _it in S['items']:
@@ -221,13 +221,13 @@ if DAY and not AREA_RUN and globals().get('_SEA_SHALLOWS'):
         _mask = _M('MULTIPLY', _mask, _MR(_A, 0.08, 0.55, 0.45, 1.0, True))                    # old foam is thin: the water shows through it
         _fwn = _noise(7.0, 3.0, _pos)
         _fw = _N.new('ShaderNodeRGB'); _fw.outputs[0].default_value = (0.80, 0.83, 0.83, 1)
-        _fws = _VM('SCALE', _fw.outputs[0]); _L.new(_MR(_fwn.outputs['Fac'], 0.3, 0.7, 0.86, 1.06), _fws.inputs['Scale'])
+        _fws = _VM('SCALE', _fw.outputs[0]); _fwb = _noise(1.3, 4.0, _pos); _L.new(_M('MULTIPLY', _MR(_fwn.outputs['Fac'], 0.3, 0.7, 0.84, 1.06), _MR(_fwb.outputs['Fac'], 0.32, 0.62, 0.66, 1.0, True)), _fws.inputs['Scale'])      # (froth tumbles: hollows in it are blue-grey, not white)
         _cm = mix(_nt, _mask, _wc, _fws.outputs[0])
         _L.new(_cm, _pb.inputs['Base Color'])
         _L.new(_MR(_mask, 0.0, 1.0, 0.055, 0.62), _pb.inputs['Roughness'])
         try:                                                    # froth has a grain and an edge: it takes part in the surface's own bump
             _bmp = next(n_ for n_ in _N if n_.bl_idname == 'ShaderNodeBump'); _ho = _bmp.inputs['Height'].links[0].from_socket
-            _fh = _M('MULTIPLY', _mask, _MR(_fwn.outputs['Fac'], 0.3, 0.7, 0.05, 0.3)); _L.new(_M('ADD', _ho, _fh), _bmp.inputs['Height'])
+            _fh = _M('MULTIPLY', _mask, _M('ADD', _MR(_fwn.outputs['Fac'], 0.3, 0.7, 0.05, 0.3), _MR(_fwb.outputs['Fac'], 0.3, 0.7, 0.0, 0.8))); _L.new(_M('ADD', _ho, _fh), _bmp.inputs['Height'])
         except Exception:
             import traceback; traceback.print_exc()
         if os.environ.get('SEA_DEBUG') == '1':            # the sea in its plain colours (no light, no sky in it), and the map as a picture

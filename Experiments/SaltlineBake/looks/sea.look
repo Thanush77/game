@@ -1,6 +1,6 @@
-5900 5850 6050 5500 64
-TURNS=62 25 50 62
+6050 5500 5900 5850 64
+TURNS=50 62 62 25
 VIEWS=2
 LOOK_W=1434
 LOOK_H=660
-# sea 6: the white kept to torn crests with a short tail, clear green water between the lines, thin old lace, white water that stands up
+# sea 7: taller breakers with a green face where they have not broken yet, tumbling froth with hollows, a fuller wash at the land
