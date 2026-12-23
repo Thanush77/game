@@ -19,8 +19,8 @@ def road_material():
     if DAY and os.environ.get('CLEAN', '1') != '0':          # (the scan's own long cracks come round every few metres: their dark is lifted to near the asphalt's own grey)
         try:
             import numpy as _npr
-            _im = img(os.path.join(ASSETS, 'tex', 'asphalt_02_diff.jpg'), True); _pa = _npr.empty(len(_im.pixels), _npr.float32); _im.pixels.foreach_get(_pa); _me = (_pa.reshape(-1, 4)[::7, :3] ** 2.2).mean(0) * 0.70
-            _li = N.new('ShaderNodeMix'); _li.data_type = 'RGBA'; _li.blend_type = 'LIGHTEN'; _li.inputs[0].default_value = 0.85; L.new(a['diff'], _li.inputs[6]); _li.inputs[7].default_value = (float(_me[0]), float(_me[1]), float(_me[2]), 1); a['diff'] = _li.outputs[2]; print('ROAD cracks lifted to', _me, flush=True)
+            _im = img(os.path.join(ASSETS, 'tex', 'asphalt_02_diff.jpg'), True); _pa = _npr.empty(len(_im.pixels), _npr.float32); _im.pixels.foreach_get(_pa); _me = (_pa.reshape(-1, 4)[::7, :3] ** 2.2).mean(0) * 0.86
+            _li = N.new('ShaderNodeMix'); _li.data_type = 'RGBA'; _li.blend_type = 'LIGHTEN'; _li.inputs[0].default_value = 1.0; L.new(a['diff'], _li.inputs[6]); _li.inputs[7].default_value = (float(_me[0]), float(_me[1]), float(_me[2]), 1); a['diff'] = _li.outputs[2]; print('ROAD cracks lifted to', _me, flush=True)
         except Exception:
             import traceback; traceback.print_exc()
     L.new(a['diff'], wet.inputs[6]); wet.inputs[7].default_value = (0.72, 0.72, 0.72, 1) if DAY else (0.42, 0.42, 0.42, 1)      # daylight: dry asphalt at the scan's own grey

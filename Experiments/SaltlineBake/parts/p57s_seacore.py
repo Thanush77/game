@@ -28,7 +28,7 @@ if DAY and not AREA_RUN and globals().get('_SEA_SHALLOWS') and os.environ.get('S
         _px = _gx0 + (_uf % _W) / _sq; _py = _gy0 + (_uf // _W) / _sq; _pd = _shr.pick(_shr.d, _px, _py); _fade = 1.0 - _sc.ss(68.0, 91.0, _pd)
         _lat = _np.nonzero((_uf % _W % _sq == 0) & (_uf // _W % _sq == 0))[0]; _lj = _uf[_lat] // _W // _sq; _li = _uf[_lat] % _W // _sq
         def _sea_at(t):
-            X, Y, Z, F, thin, roll = _shr.surf(_px, _py, float(t)); X = _px + (X - _px) * _fade; Y = _py + (Y - _py) * _fade; Z = Z * _fade + 0.015
+            X, Y, Z, F, thin, roll = _shr.surf(_px, _py, float(t)); X = _px + (X - _px) * _fade; Y = _py + (Y - _py) * _fade; Z = _np.minimum(Z * _fade + 0.015, 2.4)          # (no water up the land)
             return _np.stack([X, Y, Z], -1).astype(_np.float32), _np.nan_to_num(F * _fade).astype(_np.float32), _np.nan_to_num(thin).astype(_np.float32), roll
         _co, _Ff, _th, _ro = _sea_at(float(os.environ.get('SEA_T', '0') or 0)); assert _np.isfinite(_co).all()
         _me = bpy.data.meshes.new('sea_core'); _me.vertices.add(len(_co)); _me.vertices.foreach_set('co', _co.ravel()); _me.loops.add(_qf.size); _me.loops.foreach_set('vertex_index', _qf.ravel())

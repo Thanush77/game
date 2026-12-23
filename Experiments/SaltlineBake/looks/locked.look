@@ -1,0 +1,6 @@
+5700 6060 32
+TURNS=0 0
+LOOK_W=2008
+LOOK_H=924
+ALIVE=0
+# the locked scene, as the kilometre renders it

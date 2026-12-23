@@ -44,7 +44,8 @@ jobs:
             Experiments/SaltlineBake
             .github
       - name: Today's plan
-        run: curl -sSL -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/${GITHUB_REPOSITORY}/contents/Experiments/SaltlineBake/KM?ref=${GITHUB_SHA}" -o Experiments/SaltlineBake/KM; head -3 Experiments/SaltlineBake/KM
+        run: |
+          curl -sSL -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/${GITHUB_REPOSITORY}/contents/Experiments/SaltlineBake/KM?ref=${GITHUB_SHA}" -o Experiments/SaltlineBake/KM; head -3 Experiments/SaltlineBake/KM
       - name: The plan
         id: plan
         run: |
