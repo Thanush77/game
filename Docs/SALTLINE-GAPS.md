@@ -443,3 +443,8 @@ and is only a backup. Version 2: views run 51405502225 (scene commit 306de03c), 
 `KMPACK`: first line 51405502225, then `PB_BASE=5400` and `CARRUN=51405889627`; phone files go to `saltline-kmp-5140550222551405889627-<job>`,
 and that long number goes into the Mac's `PLAYBACK_KM`. (`KM` now holds the car's plan: same sections and stretches, so km.py's list fits.)
 Engine (Playback.swift, Drive.swift): cheaper pass, `-playback-cost`, new car physics: COMPILED OK on the Mac at 22:43, not run on the phone.
+
+24 December, 01:40 IST: first parts of version 2 looked at (views 5538 to 5553, the car at 5673): no faults seen. 14 to 15 minutes a view,
+8 a car place; both runs should end about 06:00. Packed here: 53,000 to 59,000 front and 11,000 back pieces a view. The offline model of the phone, halfway
+between two views (5545.5), looks like the cloud's picture; leaf edges a little rough up close. Morning, first phone run: EXTRA_ARGS
+`-loud -playback -start-m 115 -crawl 90` (the kilometre from its beginning; check the start metre), then once more with `-playback-cost`.
