@@ -4,4 +4,4 @@ VIEWS=3
 PV_SEA_DEBUG=0 0 1 0
 LOOK_W=956
 LOOK_H=440
-# sea 3: the scanned pieces of coast are land too (the shore a frame shows is theirs: the shallows lay hidden under and behind them)
+# sea 3b: sea 3 again (its round was killed for memory with the plants of that minute)
