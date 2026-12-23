@@ -23,7 +23,7 @@ if os.environ.get('PLANT_WATCH') == '1':
 lib = bpy.data.collections.new('lib')  # kept out of the scene: its models appear only through the instancers
 protos = {}
 if not AREA_RUN and os.environ.get('CLEAN', '1') != '0':          # no loose stones and bark along the road (the rocks of the shore stay)
-    S['items'] = [it for it in S['items'] if not (it['m'] in ('rock_07', 'bark_debris_01', 'single_root', 'dry_branches_medium_01', 'tree_stump_01') or (it['m'] in ('rock_09', 'stone_01') and it['s'] < 0.6))]
+    S['items'] = [it for it in S['items'] if not (it['m'] in ('rock_07', 'bark_debris_01', 'single_root', 'dry_branches_medium_01', 'tree_stump_01', 'root_cluster_01', 'root_cluster_02') or (it['m'] in ('rock_09', 'stone_01') and it['s'] < 0.6))]
 for m in sorted({it['m'] for it in S['items']}):
     before = set(bpy.data.objects)
     try:
@@ -38,6 +38,32 @@ for m in sorted({it['m'] for it in S['items']}):
             uc.objects.unlink(o)
         c.objects.link(o)
     lib.children.link(c); protos[m] = c
+# nothing big reaches over the rail: each rock face, boulder and trunk near the road is laid down corner by corner, at its own size and
+# turn, against the road's middle line; what would stand nearer than 6.2 m is moved straight out by what is missing, by more than 4 m it goes
+if not AREA_RUN and os.environ.get('CLEAN', '1') != '0' and S.get('route'):
+    try:
+        import numpy as _npc; bpy.context.view_layer.update()
+        _rt = _npc.array([r_[:2] for r_ in S['route']], float); _pts = {}; _moved = _gone = 0; _keepi = []
+        for it in S['items']:
+            m = it['m']
+            if m not in protos or not any(k_ in m for k_ in ('rock_face', 'rock_', 'boulder', 'trunk', 'coast', 'stone')): _keepi.append(it); continue
+            dd = _rt - (it['x'], it['y']); i_ = int((dd ** 2).sum(1).argmin()); d_ = math.sqrt(float((dd[i_] ** 2).sum()))
+            if d_ > 30: _keepi.append(it); continue
+            if m not in _pts:
+                ms_ = [o for o in protos[m].objects if o.type == 'MESH']; big = max(ms_, key=lambda o: o.dimensions.x * o.dimensions.y + o.dimensions.y * o.dimensions.z) if ms_ else None
+                if big is None: _pts[m] = _npc.zeros((1, 2))
+                else:
+                    v_ = _npc.empty(len(big.data.vertices) * 3, _npc.float32); big.data.vertices.foreach_get('co', v_); v_ = v_.reshape(-1, 3)[::max(1, len(big.data.vertices) // 1500)]; mw_ = _npc.array(big.matrix_world); v_ = v_ @ mw_[:3, :3].T
+                    _pts[m] = (v_ + (mw_[:3, 3] if len(ms_) == 1 else 0))[:, :2]
+            q_ = _pts[m] * it['s']; c_, s_ = math.cos(it['r']), math.sin(it['r']); q_ = _npc.stack([q_[:, 0] * c_ - q_[:, 1] * s_, q_[:, 0] * s_ + q_[:, 1] * c_], -1)
+            a0 = _rt[max(0, i_ - 1)]; a1 = _rt[min(len(_rt) - 1, i_ + 1)]; t_ = (a1 - a0) / max(1e-6, _npc.linalg.norm(a1 - a0)); n_ = _npc.array([-t_[1], t_[0]]); off = float((_npc.array([it['x'], it['y']]) - _rt[i_]) @ n_)
+            sg = 1.0 if off >= 0 else -1.0; near = float(((q_ @ n_) * sg).min()) + abs(off); lack = 6.2 - near
+            if lack <= 0: _keepi.append(it)
+            elif lack <= 4.0: _keepi.append(dict(it, x=it['x'] + n_[0] * sg * lack, y=it['y'] + n_[1] * sg * lack)); _moved += 1
+            else: _gone += 1
+        S['items'] = _keepi; print('PLANT nothing over the rail: moved', _moved, 'taken away', _gone, flush=True)
+    except Exception:
+        import traceback; traceback.print_exc()
 # The runner has 16 GB and a frame used 14.6 of them (23 December, measured: the scanned rocks of the shore alone cost 1.5 GB while
 # the scene was handed to the path tracer, a tree seen four times 0.7 GB). Rocks, trunks and roots keep their shape with a quarter
 # of their triangles (their picture and normal map carry the grain), so for the frames each heavy one is thinned as it is drawn.

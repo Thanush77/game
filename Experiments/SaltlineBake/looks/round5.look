@@ -1,6 +1,6 @@
-5450 5750 6060 6250 32
-TURNS=0 0 0 0
+5700 6060 6250 5450 32
+TURNS=-22 0 0 0
 LOOK_W=2008
 LOOK_H=924
 ALIVE=0
-# upgrade round 5: palm crowns leaf by leaf with grey ringed stems; living soil instead of felt; the asphalt's repeating crack lifted; with rounds 3 and 4
+# upgrade round 6: rounds 3 to 5, and nothing big reaches over the rail any more (checked corner by corner); the first looks at the sea
