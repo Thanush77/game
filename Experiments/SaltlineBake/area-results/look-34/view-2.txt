@@ -1,0 +1,87 @@
+view 2 at 5760 m, 96 samples, look LOOK
+PLACE nettle_plant 154 places, 6 plants in the file
+PLACE grass_bermuda_01 306 places, 21 plants in the file
+PLACE celandine_01 149 places, 5 plants in the file
+PLACE weed_plant_02 336 places, 5 plants in the file
+PLACE periwinkle_plant 180 places, 6 plants in the file
+PLACE shrub_sorrel_01 178 places, 11 plants in the file
+PLACE coast_rocks_05 3 places, 1 plants in the file
+PLACE single_root 12 places, 1 plants in the file
+PLACE root_cluster_02 11 places, 5 plants in the file
+PLACE rock_09 27 places, 1 plants in the file
+PLACE jacaranda_tree 6 places, 1 plants in the file
+PLACE bark_debris_01 13 places, 4 plants in the file
+PLACE tree_stump_01 7 places, 1 plants in the file
+PLACE dry_branches_medium_01 9 places, 3 plants in the file
+PLACE stone_01 22 places, 1 plants in the file
+PLACE root_cluster_01 7 places, 1 plants in the file
+PLACE sand_rocks_small_01 8 places, 1 plants in the file
+PLACE coast_land_rocks_02 5 places, 1 plants in the file
+PLACE coast_line_02 7 places, 1 plants in the file
+PLACE dead_tree_trunk_02 4 places, 1 plants in the file
+PLACE coast_rocks_03 4 places, 1 plants in the file
+PLACE dead_tree_trunk 4 places, 1 plants in the file
+PLACE coast_land_rocks_03 3 places, 1 plants in the file
+PLACE coast_land_rocks_04 2 places, 1 plants in the file
+PLACE plants3d 336
+LITTER leaves 12880 stones 2047 twigs 229
+LIFE texture missing None
+LIFE prop Barrel_01 size 0.56 x 0.56 x 0.88 m
+LIFE prop plastic_crate_01 size 0.30 x 0.41 x 0.26 m
+LIFE prop wooden_crate_02 size 0.53 x 1.17 x 0.46 m
+LIFE prop propane_tank size 0.34 x 0.34 x 0.55 m
+LIFE prop wooden_bucket_01 size 0.37 x 0.34 x 0.55 m
+LIFE prop metal_jerrycan size 0.35 x 0.17 x 0.46 m
+LIFE prop old_tyre size 0.60 x 0.16 x 0.60 m
+LIFE prop trashbag size 0.53 x 0.46 x 0.57 m
+LIFE prop wooden_picnic_table size 2.24 x 3.02 x 0.75 m
+LIFE prop painted_wooden_bench size 1.16 x 0.50 x 0.89 m
+LIFE prop metal_trash_can size 1.85 x 0.56 x 0.91 m
+LIFE prop water_manhole_cover size 0.69 x 0.69 x 0.07 m
+LIFE stall built at 129 3901
+LIFE prop ship_pinnace size 9.53 x 39.79 x 32.58 m
+LIFE prop ocean_buoy size 1.07 x 0.95 x 2.66 m
+LIFE landing built: bank foot at 17 m (4.8 m down), waterline at 30 m, 29 steps
+LIFE prop concrete_road_barrier size 1.55 x 0.64 x 0.83 m
+LIFE barriers built
+LIFE prop utility_box_01 size 0.52 x 0.43 x 1.12 m
+LIFE 8 built meshes, 46 scanned things set out
+FAR mountains 369360 points, crest 2098 m
+SEA land from terrain 134924 triangles, across 758 m
+SEA land from road 5520 triangles, across 456 m
+SEA land from rail 17640 triangles, across 456 m
+SEA land from litter_leaves 25760 triangles, across 456 m
+SEA land from litter_stones 40940 triangles, across 455 m
+SEA land from litter_twigs 916 triangles, across 455 m
+SEA land from life_plank 1200 triangles, across 184 m
+SEA land from life_tin 156 triangles, across 185 m
+SEA land from life_blue 792 triangles, across 193 m
+SEA land from life_steel 184 triangles, across 194 m
+SEA shallows: land cells 10416 of 200704 ; sea squares 189649 ; corners under 4.5 m of water 6617
+DONE hero
+STEP p10_ground 0.7
+STEP p15_ocean 0.2
+STEP geometry 0.1
+STEP p20_road 0.0
+STEP p30_scatter 29.4
+STEP scatter 0.0
+STEP p35_palms 0.0
+STEP p36_plants 0.3
+STEP p37_plantmesh 0.0
+STEP place 0.2
+STEP p38_place 0.0
+STEP litter 0.3
+STEP p39_litter 0.0
+STEP car 2.4
+STEP p40_car 0.0
+STEP life 2.0
+STEP p41_life 0.0
+STEP p50_sky 2.0
+STEP sky 6.5
+STEP p55_far 0.0
+STEP shallows 0.8
+STEP p57_shallows 0.0
+STEP grade 0.0
+STEP p60_grade 0.0
+STEP p90_area 0.3
+STEP preview_render 398.3
