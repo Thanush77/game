@@ -72,7 +72,7 @@ final class Playback {
     fragment PBA pbc_frag(PBV in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float4 c = float4(pic.sample(s, (in.uv - u.q.yz) * float2(u.right.w, u.up.w))); if (c.a < 0.02) discard_fragment(); PBA o; o.colour = float4(c.rgb, c.a * u.q.x); return o; }
     fragment PBA pbs_frag(PBV in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
-        float3 c = float3(pic.sample(s, (in.uv - u.q.yz) * float2(u.right.w, u.up.w)).rgb); PBA o; o.colour = float4(mix(float3(1.0), c, u.q.x), 1.0); return o; }
+        float3 c = float3(pic.sample(s, (in.uv - u.q.yz) * float2(u.right.w, u.up.w)).rgb); PBA o; o.colour = float4(pow(max(c, 0.004), float3(u.q.x)), 1.0); return o; }
     """
 
     let device: MTLDevice

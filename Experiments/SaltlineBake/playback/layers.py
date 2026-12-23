@@ -159,7 +159,7 @@ class Phone:
             src = dict(pos=mv(v['pos']), right=R @ np.array(v['right']), upv=R @ np.array(v['up']), forward=R @ np.array(v['forward'])); Q = np.fromfile(os.path.join(s.out, v['name'] + '.q'), QT); fr, bk = Q[:v['front']], Q[v['front']:]
             pic = cv2.imread(os.path.join(s.out, v['name'] + '.png'), cv2.IMREAD_UNCHANGED).astype(np.float32); sh = cv2.imread(os.path.join(s.out, v['name'] + '-s.png')).astype(np.float32) / 255
             def look(im, uv, border): u = (uv[..., 0] / s.V.W - cx) / cw * im.shape[1] - 0.5; w = (uv[..., 1] / s.V.H - cy) / ch * im.shape[0] - 0.5; return cv2.remap(im, u.astype(np.float32), w.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=border)
-            z, uv, wh = paint([(bk, 1)], s.V.W, s.V.H, s.V.f, src, cam, f, W, H); r = np.where((wh > 0)[..., None], look(sh, uv, (1, 1, 1)), 1.0); out *= 1 + (r - 1) * (t if q else 1 - t)
+            z, uv, wh = paint([(bk, 1)], s.V.W, s.V.H, s.V.f, src, cam, f, W, H); r = np.where((wh > 0)[..., None], look(sh, uv, (1, 1, 1)), 1.0); out *= np.maximum(r, 0.004) ** (t if q else 1 - t)          # (the two shadows' parts multiply to one whole shadow)
             z, uv, wh = paint([(fr, 1)], s.V.W, s.V.H, s.V.f, src, cam, f, W, H); c = look(pic, uv, (0, 0, 0, 0)); lay.append((c[..., :3], c[..., 3:] / 255 * (wh > 0)[..., None] * (t if q else 1)))
         for c, a in lay: out = out * (1 - a) + c * a
         return out.clip(0, 255).astype(np.uint8)
