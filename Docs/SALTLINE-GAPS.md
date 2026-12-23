@@ -436,3 +436,10 @@ The kilometre: run 51378662206 (`saltline-km.yml`, 60 jobs, 334 views, labels 54
 7a97f01a. Next: put its number in `KMPACK` (phone files, one machine a job; tried on the seam check, under a minute), then in
 `Reports/local/saltline-lane/PLAYBACK_KM` on the Mac: `run_saltline.sh` fetches and copies it (`fetch_playback.sh`, untested on the Mac).
 Later pictures of the same world (the car's): a KM file with `REF=7a97f01a...`.
+
+23:55 IST: version 2 of the scene (new islands, house, shed, tank, power line, boats; midnight-blue car with a rebuilt tail), seen in
+`look-104` views 2, 3 and 4; view 1 (the shed) was not back yet. Version 1's kilometre (run 51378662206) was stopped with 6 of 60 parts published
+and is only a backup. Version 2: views run 51405502225 (scene commit 306de03c), the car every 9 m run 51405889627. When both are done,
+`KMPACK`: first line 51405502225, then `PB_BASE=5400` and `CARRUN=51405889627`; phone files go to `saltline-kmp-5140550222551405889627-<job>`,
+and that long number goes into the Mac's `PLAYBACK_KM`. (`KM` now holds the car's plan: same sections and stretches, so km.py's list fits.)
+Engine (Playback.swift, Drive.swift): cheaper pass, `-playback-cost`, new car physics: COMPILED OK on the Mac at 22:43, not run on the phone.
