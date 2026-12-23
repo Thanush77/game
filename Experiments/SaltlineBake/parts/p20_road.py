@@ -90,12 +90,12 @@ def road_material():
         def drawn(kx, ky, off=0.0):                             # the road's own metres, stretched along or across it
             n = N.new('ShaderNodeCombineXYZ'); L.new(mth('MULTIPLY', xyz.outputs['X'], kx), n.inputs[0]); L.new(mth('ADD', mth('MULTIPLY', along, ky), off), n.inputs[1]); return n.outputs[0]
         # bleached by the sun in some places, dark with binder in others; whole lengths resurfaced at different times
-        col = gain(col, lerp(noise(1.0, 3.0, drawn(0.16, 0.05)).outputs['Fac'], 0.32, 0.68, 0.66, 1.2))
+        col = gain(col, lerp(noise(1.0, 3.0, drawn(0.16, 0.05)).outputs['Fac'], 0.34, 0.66, 0.6, 1.35))
         yl = mth('DIVIDE', mth('ADD', along, 17.0), 74.0); wl = N.new('ShaderNodeTexWhiteNoise'); wl.noise_dimensions = '1D'; L.new(mth('FLOOR', yl), wl.inputs['W'])
         col = gain(col, lerp(wl.outputs['Value'], 0.0, 1.0, 0.68, 1.1))
         col = mix(nt, mth('MULTIPLY', ramp(noise(1.0, 4.0, drawn(0.4, 0.13, 40.0)).outputs['Fac'], 0.45, 0.72), 0.3), col, rgb(0.17, 0.145, 0.11))      # dust worked into the stone, a little warm
         # the wheel tracks proper: rubbed dark, ragged at the side, fading in and out
-        tr_ = mth('MULTIPLY', mth('MULTIPLY', tracks, lerp(noise(1.0, 4.0, drawn(1.6, 0.06, 90.0)).outputs['Fac'], 0.3, 0.62, 0.25, 1.0)), 0.55)
+        tr_ = mth('MULTIPLY', mth('MULTIPLY', tracks, lerp(noise(1.0, 4.0, drawn(1.6, 0.06, 90.0)).outputs['Fac'], 0.3, 0.62, 0.35, 1.0)), 0.75)
         col = mix(nt, tr_, col, rgb(0.018, 0.018, 0.019))
         # rubber laid down by hard braking: pairs of thin dark strokes, some lengths of the road only
         sk = mth('MULTIPLY', mth('GREATER_THAN', noise(1.0, 1.0, drawn(5.5, 0.035, 300.0)).outputs['Fac'], 0.66), ramp(noise(9.0, 3.0).outputs['Fac'], 0.3, 0.6))
@@ -126,12 +126,13 @@ def road_material():
         painted = mth('MULTIPLY', painted, mth('MULTIPLY', mth('ADD', mth('MULTIPLY', flake, 0.75), 0.25), gone))
         paint.outputs[0].default_value = (0.66, 0.65, 0.6, 1)
         # sand blown in off the verge: tongues that reach over the edge line, thin at the tip, swept clear where wheels run
-        reach = lerp(noise(1.0, 5.0, drawn(0.5, 0.2, 55.0)).outputs['Fac'], 0.42, 0.72, 4.15, 2.5)
+        reach = lerp(noise(1.0, 5.0, drawn(0.5, 0.2, 55.0)).outputs['Fac'], 0.36, 0.64, 4.05, 2.2)
         sand = mth('MULTIPLY', ramp(mth('SUBTRACT', across, reach), 0.0, 0.55), lerp(noise(6.0, 6.0).outputs['Fac'], 0.36, 0.6, 0.15, 1.0))
-        sand = mth('MULTIPLY', mth('MINIMUM', sand, 1.0), 0.72)
+        sand = mth('MULTIPLY', mth('MINIMUM', sand, 1.0), 0.85)
     col = mix(nt, painted, col, paint.outputs[0])
-    if sand is not None: col = mix(nt, sand, col, rgb(0.27, 0.215, 0.145))
+    if sand is not None: col = mix(nt, sand, col, rgb(0.36, 0.29, 0.2))
     col = mix(nt, sh.outputs[0], col, gcol)
+    if sand is not None: col = mix(nt, mth('MULTIPLY', mth('MULTIPLY', sand, sh.outputs[0]), 0.55), col, rgb(0.33, 0.27, 0.185))      # and over the shoulder, so the two run into each other
     # puddles from large-scale noise: near-zero roughness, flat normal
     pn = N.new('ShaderNodeTexNoise'); pn.inputs['Scale'].default_value = 0.35; pn.inputs['Detail'].default_value = 6
     L.new(uv, pn.inputs['Vector'])

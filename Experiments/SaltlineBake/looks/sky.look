@@ -1,9 +1,9 @@
-5750 6050 5750 6050 96
+5750 5900 5750 6050 96
 TURNS=0 0 0 0
 VIEWS=2
 PV_LOOK_VIEW=neutral neutral neutral neutral
-PV_LOOK_EV=-0.6 -0.6 -0.7 -0.7
-PV_LOOK_OPEN=0.85 0.85 0.85 0.85
+PV_LOOK_EV=-0.25 -0.1 -0.7 -0.7
+PV_LOOK_OPEN=0.78 0.72 0.85 0.85
 LOOK_W=1434
 LOOK_H=660
-# sky round 5: whites that reach white (neutral curve) with the shade opened; the road's sheen held to what rough stone gives, so its wear shows
+# sky round 6: brighter, shade more open; sand tongues and wheel tracks stronger
