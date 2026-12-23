@@ -36,7 +36,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: saltline-area-gltf, path: '~/area', run-id: '${{ env.REUSE }}', github-token: '${{ github.token }}' }
       - name: Install
-        run: pip install -q mitsuba drjit pyoidn xatlas scipy pillow numpy 2>&1 | tail -2
+        run: pip install -q mitsuba==3.9.1 pyoidn xatlas scipy pillow numpy 2>&1 | tail -2
       - name: JSNOW import and tiles
         run: |
           set -o pipefail; cd Experiments/ProvingGround/world
@@ -58,7 +58,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: aout-prep, path: '~/aout' }
       - name: Install
-        run: pip install -q mitsuba drjit pyoidn xatlas scipy pillow numpy 2>&1 | tail -2
+        run: pip install -q mitsuba==3.9.1 pyoidn xatlas scipy pillow numpy 2>&1 | tail -2
       - name: Surface light, part ${{ matrix.part }} of 16
         run: |
           set -o pipefail; cd Experiments/ProvingGround/world
@@ -83,7 +83,7 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { name: saltline-area-gltf, path: '~/area', run-id: '${{ env.REUSE }}', github-token: '${{ github.token }}' }
       - name: Install
-        run: pip install -q mitsuba drjit pyoidn xatlas scipy pillow numpy 2>&1 | tail -2
+        run: pip install -q mitsuba==3.9.1 pyoidn xatlas scipy pillow numpy 2>&1 | tail -2
       - name: The car for the phone
         run: |
           [ -f ~/area/car/car.glb ] && python3 Experiments/SaltlineBake/car_pack.py ~/area/car/car.glb ~/area/carpack 2>&1 | tail -40 || true

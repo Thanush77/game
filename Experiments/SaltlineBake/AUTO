@@ -1,2 +1,2 @@
 51320841410
-# level build 25
+# level build 25, light bake again: mitsuba pinned to 3.9.1 (a newer one of today changed how a mesh is made)
