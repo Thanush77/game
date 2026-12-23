@@ -1,4 +1,6 @@
-5500 5750 5900 6050 128
-TURNS=62 0 62 0
-PV_LOOK_SPEED=0 25 0 0
-# look 28: the coast in full without the whole cliffs (look 27 was stopped by the runner, out of memory); small scans at 1k
+5500 5500 5900 6250 64
+TURNS=62 62 62 62
+PV_SEA_DEBUG=1 0 0 0
+LOOK_W=956
+LOOK_H=440
+# look 29: the shallows carried on the corners of a fine sheet of sea (frame 1 in plain colours, the others as the camera sees them)
