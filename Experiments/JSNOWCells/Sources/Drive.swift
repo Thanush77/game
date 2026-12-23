@@ -624,6 +624,29 @@ final class DriveRenderer {
         float r2 = dot(in.q, in.q); float a = in.a * exp(-r2 * 4.0) * step(r2, 1.0) * (0.75 + 0.25 * fract(sin(dot(floor(in.q * 6.0), float2(12.9, 78.2))) * 43758.5));
         return half4(half3(in.col), half(a));
     }
+    // Sparks where the car's flank rubs the steel rail: bright grains torn off at the place of contact, thrown back along the flank and
+    // a little up, falling, gone in a third of a second (kind: which flank (+1 left), where along the car (m), half the car's
+    // width (m), how strongly). Light is added to the picture: they show at noon and glare at dusk.
+    vertex PV spark_vert(uint vid [[vertex_id]], uint iid [[instance_id]], constant PU &u [[buffer(1)]]) {
+        const float2 corners[6] = { float2(-1, -1), float2(1, -1), float2(1, 1), float2(-1, -1), float2(1, 1), float2(-1, 1) };
+        float seed = float(iid) * 0.6180339; float sp = u.params.y; float side = u.kind.x;
+        float life = 0.2 + 0.25 * fract(seed * 3.1); float age = fract(u.params.x / life + fract(seed * 7.13)); float t = age * life;
+        float3 v0 = float3(-(0.3 + 0.5 * fract(seed * 5.3)) * sp, side * (0.1 + 0.6 * fract(seed * 9.7)), 0.5 + 2.8 * fract(seed * 2.3));       // back along the flank, a little out toward the rail, up
+        float3 p = float3(u.kind.y + (fract(seed * 4.1) - 0.5) * 1.4, side * (u.kind.z + 0.03), 0.3 + 0.35 * fract(seed * 6.7)) + v0 * t + float3(0.0, 0.0, -4.9 * t * t);
+        p.z = max(p.z, 0.02);
+        float size = (0.007 + 0.006 * fract(seed * 8.9)) * (1.0 - 0.5 * age) * 39.37;
+        float3 c = (u.model * float4(p, 1.0)).xyz;
+        float3 right = normalize(float3(u.vp[0][0], u.vp[1][0], u.vp[2][0])), up = normalize(float3(u.vp[0][1], u.vp[1][1], u.vp[2][1]));
+        float2 k = corners[vid];
+        PV o; o.position = u.vp * float4(c + (right * k.x + up * k.y) * size, 1.0); o.q = k;
+        o.a = u.kind.w * (1.0 - age) * (1.0 - age);
+        o.col = float3(1.0, 0.6, 0.2) * (1.0 + 2.5 * (1.0 - age));
+        return o;
+    }
+    fragment half4 spark_frag(PV in [[stage_in]]) {
+        float r2 = dot(in.q, in.q); float k = exp(-r2 * 3.0) * step(r2, 1.0);
+        return half4(half3(in.col * (in.a * k)), 0.0h);
+    }
     // (23 Dec) the glass, drawn after the rest of the car and laid over it: tinted, more of a mirror the flatter one looks along it
     vertex CV carx_vert(CIn in [[stage_in]], constant CU &u [[buffer(1)]]) {
         CV o; float4 w = u.model * float4(in.pos, 1.0); o.world = w.xyz; o.position = u.vp * w;
@@ -770,6 +793,8 @@ final class DriveRenderer {
     /// What each wheel raises (front left, front right, rear left, rear right; 0 to 1), of what kind (0 dust off the shoulder,
     /// 1 the smoke of a sliding tyre), and the dirt on the car's skirt and wheels (0 clean; a car that has been driven is never 0).
     var dust = SIMD4<Float>(0, 0, 0, 0), dustKind = SIMD4<Float>(0, 0, 0, 0); var dirt: Float = 0.1
+    /// Sparks off the rail: which flank rubs it (+1 the left), where along the car (m), how strongly (0 to 1).
+    var sparks = SIMD3<Float>(1, 1.2, 0)
     var carLength: Float = 4.4, carWidth: Float = 2.0
 
     init(device: MTLDevice, folder: URL) throws {
@@ -985,7 +1010,8 @@ final class DriveRenderer {
     /// dust off the shoulder, the smoke of a sliding tyre (`dust`, `dustKind`, set by the game each frame).
     func encodeSpray(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, model: simd_float4x4, speed: Float, wetness: Float, sunIrradiance: SIMD3<Float>, sky: SIMD3<Float>, exposure: Float, towardSun: Float = 0, format: MTLPixelFormat) {
         let water = speed > 4 && wetness > 0.05, raised = max(max(dust.x, dust.y), max(dust.z, dust.w)) > 0.01
-        guard hasCar, water || raised, wheelCentres.count >= 4, let p = try? pipe("spray", format, alpha: true) else { return }
+        let sparking = sparks.z > 0.02 && speed > 1
+        guard hasCar, water || raised || sparking, wheelCentres.count >= 4, let p = try? pipe("spray", format, alpha: true) else { return }
         let r = wheelRadius, c = wheelCentres
         var u = PU(vp: vp, model: model, params: SIMD4(Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 1000)), speed, wetness, exposure),
                    sunIrr: SIMD4(sunIrradiance, 0), sky: SIMD4(sky, towardSun), w0: SIMD4(c[0].x, c[0].y, r, 0), w1: SIMD4(c[1].x, c[1].y, r, 0),
@@ -999,6 +1025,11 @@ final class DriveRenderer {
             u.sunIrr.w = 1                                               // the same puffs, as dust or smoke: 24 to a wheel
             enc.setVertexBytes(&u, length: MemoryLayout<PU>.stride, index: 1)
             enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: 96)
+        }
+        if sparking, let sp = try? pipe("spark", format, additive: true) {
+            u.kind = SIMD4<Float>(sparks.x, sparks.y, carWidth * 0.5, min(1, sparks.z))
+            enc.setRenderPipelineState(sp); enc.setVertexBytes(&u, length: MemoryLayout<PU>.stride, index: 1)
+            enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: 48)
         }
     }
 
@@ -1361,6 +1392,8 @@ final class DriveMode {
     private var wheelRoad = [Float](repeating: 0, count: 4)
     /// What each wheel raises (0 to 1) and of what kind (0 dust off the shoulder, 1 the smoke of a sliding tyre).
     private var dustNow = SIMD4<Float>(0, 0, 0, 0), dustKindNow = SIMD4<Float>(0, 0, 0, 0)
+    /// Sparks off the rail: asked for this frame (the car is against it), and as shown.
+    private var sparkWant: Float = 0, sparkNow: Float = 0
     private var camHd: Float = 0, camPos = SIMD3<Float>(0, 0, 0), camLook = SIMD3<Float>(0, 0, 0), camT: Float = 0, kick: Float = 0, started = false
     private var camAx: Float = 0, camAy: Float = 0        // the car's push and side force as the camera feels them: eased, so the far world never twitches
     /// The road's layout across (metres from its centre line): the route runs down the right-hand lane; the asphalt's edge; the rails.
@@ -1493,6 +1526,8 @@ final class DriveMode {
         if abs(latC) > limit {
             let sideSign: Float = latC > 0 ? 1 : -1
             car.pos -= nl * (latC - sideSign * limit)
+            // steel on steel: sparks from the corner that touches (the nose if the car points into the rail, else the tail)
+            sparkWant = min(1, abs(car.u) / 12); renderer.sparks.x = sideSign; renderer.sparks.y = rel * sideSign > 0 ? 1.3 : -1.3
             let cy: Float = cos(car.yaw), sy: Float = sin(car.yaw); let wx0: Float = cy * car.u - sy * car.v, wy0: Float = sy * car.u + cy * car.v; var vw = SIMD2<Float>(wx0, wy0)
             let vn: Float = simd_dot(vw, nl)
             if vn * sideSign > 0 {
@@ -1516,6 +1551,7 @@ final class DriveMode {
             if (routeIndex <= 1 && along < 0) || (routeIndex >= route.points.count - 2 && along > 0) { car.pos -= t * along; car.u *= -0.2; car.hit = 1 }
         }
         car.hit = max(0, car.hit - dt * 2)
+        sparkNow += (sparkWant - sparkNow) * min(1, dt * (sparkWant > sparkNow ? 30 : 7)); sparkWant = 0; renderer.sparks.z = sparkNow
         // the ground under the car, its pitch and a little body roll
         let f2 = SIMD2(cos(car.yaw), sin(car.yaw))
         if let s = surface {
