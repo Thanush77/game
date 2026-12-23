@@ -48,8 +48,14 @@ def terrain_material():
         # (23 December: behind the rail lay a pale grey sheet of gravel. A verge is dark earth with low green on it: moss, seedlings,
         #  creeping grass, in patches; the grit thrown off the shoulder is a dark band a stride wide at the rail's foot)
         gv1 = N.new('ShaderNodeTexNoise'); gv1.inputs['Scale'].default_value = 1.4; gv1.inputs['Detail'].default_value = 5; L.new(pos, gv1.inputs['Vector'])
-        gvF = N.new('ShaderNodeMapRange'); gvF.inputs[1].default_value = 0.3; gvF.inputs[2].default_value = 0.5; gvF.inputs[3].default_value = 0.0; gvF.inputs[4].default_value = (0.8 if os.environ.get('BEACH', '0') != '0' else 0.0); L.new(gv1.outputs['Fac'], gvF.inputs[0])
-        gvc = N.new('ShaderNodeRGB'); gvc.outputs[0].default_value = (0.034, 0.066, 0.015, 1); soil['diff'] = mix(nt, gvF.outputs[0], soil['diff'], gvc.outputs[0])
+        gvF = N.new('ShaderNodeMapRange'); gvF.inputs[1].default_value = 0.42; gvF.inputs[2].default_value = 0.66; gvF.inputs[3].default_value = 0.0; gvF.inputs[4].default_value = (0.8 if os.environ.get('BEACH', '0') != '0' else 0.0); L.new(gv1.outputs['Fac'], gvF.inputs[0])
+        gvc = N.new('ShaderNodeRGB'); gvc.outputs[0].default_value = (0.034, 0.066, 0.015, 1); 
+        # (flat green over it read as felt: the green comes as a tint of the scan's own grains, with creeping leaves a finger wide in two greens and dry straw between)
+        gm2_ = N.new('ShaderNodeMix'); gm2_.data_type = 'RGBA'; gm2_.blend_type = 'MULTIPLY'; gm2_.inputs[0].default_value = 1.0; L.new(soil['diff'], gm2_.inputs[6]); gm2_.inputs[7].default_value = (0.72, 1.25, 0.42, 1)
+        gvo_ = N.new('ShaderNodeTexVoronoi'); gvo_.inputs['Scale'].default_value = 26.0; L.new(pos, gvo_.inputs['Vector']); gsp_ = N.new('ShaderNodeSeparateColor'); L.new(gvo_.outputs['Color'], gsp_.inputs[0])
+        gra_ = N.new('ShaderNodeValToRGB'); gra_.color_ramp.interpolation = 'CONSTANT'; e_ = gra_.color_ramp.elements; e_[0].color = (0.030, 0.060, 0.012, 1); e_[1].position = 0.45; e_[1].color = (0.055, 0.095, 0.022, 1); q_ = e_.new(0.75); q_.color = (0.13, 0.105, 0.05, 1); q_ = e_.new(0.9); q_.color = (0.05, 0.036, 0.02, 1); L.new(gsp_.outputs[0], gra_.inputs['Fac'])
+        gle_ = N.new('ShaderNodeMapRange'); gle_.inputs[1].default_value = 0.012; gle_.inputs[2].default_value = 0.02; gle_.inputs[3].default_value = 0.8; gle_.inputs[4].default_value = 0.0; L.new(gvo_.outputs['Distance'], gle_.inputs[0])
+        soil['diff'] = mix(nt, gvF.outputs[0], soil['diff'], mix(nt, gle_.outputs[0], gm2_.outputs[2], gra_.outputs['Color']))
         ncol = mix(nt, gm.outputs[0], soil['diff'], grav['diff']); nnor = mix(nt, gm.outputs[0], soil['normal'], grav['normal'], 'VECTOR'); nrou = mix(nt, gm.outputs[0], soil['rough'], grav['rough'], 'FLOAT')
         # (the game's picture of the ground holds 3 cm a texel: stones and litter average out to one flat colour there. Patches a
         #  hand to a stride wide survive it: damp and dry earth, drifts of litter, so the ground is not one colour from rail to hill)

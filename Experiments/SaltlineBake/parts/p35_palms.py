@@ -16,6 +16,34 @@ def frond_image():
                 if dx < 2.2: r, g, b = 0.35, 0.33, 0.18
                 i = (y * W + x) * 4; px[i:i + 4] = [r, g, b, 1.0]
     im.pixels = px; im.pack(); return im
+def palm_crown(seed, lean, nfr, ndead, nuts):
+    """a coconut palm's crown leaf by leaf (p34_jungle's sheets): spears standing in the middle, full leaves arching out, the oldest
+    hanging along the stem; every leaflet a narrow folded strap that leaves the rib obliquely and hangs by its own weight"""
+    rng = np.random.default_rng(seed * 101 + 7); M = JGMesh(); crown = np.array([lean, 0.0, 11.95])
+    for f in range(nfr):
+        age = f / max(1, nfr - 1); dead = f >= nfr - ndead; hd = f * 2.39996 + rng.uniform(-0.25, 0.25)
+        rise = math.radians(84 - 112 * age ** 0.85 + rng.uniform(-7, 7)); bend = math.radians(28 + 62 * min(1, age * 1.5) + rng.uniform(-8, 14)); ln = (3.4 + 1.9 * min(1, age * 3)) * rng.uniform(0.9, 1.1)
+        if dead: rise = math.radians(-48 + rng.uniform(-12, 10)); bend = math.radians(38)
+        base = crown + np.array([math.cos(hd) * 0.13, math.sin(hd) * 0.13, 0.25 - 0.5 * age])
+        P, sd, nr, d = jg_spine(base, hd, rise, bend, ln, rng.uniform(-0.9, 0.9) * (0.4 + 0.6 * age), 61, rng.uniform(-0.18, 0.18))
+        jg_tube(M, P[::3], np.interp(np.linspace(0, 1, 21), [0, 0.06, 0.2, 1], [0.075, 0.042, 0.026, 0.004]), 6, 1 if not dead else 2, np.array([0.5, 0.5, 0.0]), flat=0.7)
+        n = int(92 * (0.75 + 0.25 * min(1, age * 3))); t = np.clip(np.linspace(0.15, 0.995, n) + rng.normal(0, 0.002, n), 0.14, 0.998); i = t * 60; i0 = np.clip(i.astype(int), 0, 59); w = (i - i0)[:, None]; at = lambda A: A[i0] * (1 - w) + A[i0 + 1] * w
+        B, S_, N_, D_ = at(P), at(sd), at(nr), at(d); u = (t - 0.15) / 0.85
+        for sg in (1.0, -1.0):
+            keep = rng.random(n) > (0.02 + 0.10 * age + (0.35 if dead else 0)); k = int(keep.sum()); a = np.radians(np.interp(u, [0, 0.25, 0.75, 1], [72, 60, 42, 14])) + rng.normal(0, 0.05, n)          # the way it leaves the rib
+            lift = (0.42 - 0.35 * age) * (1 - 0.5 * u) + rng.normal(0, 0.07, n); q = S_ * (sg * np.sin(a))[:, None] + D_ * np.cos(a)[:, None] + N_ * lift[:, None]; q = q / np.linalg.norm(q, axis=1, keepdims=True)
+            L_ = np.interp(u, [0, 0.12, 0.4, 0.8, 1], [0.50, 0.78, 1.0, 0.62, 0.26]) * 1.02 * (0.7 + 0.3 * min(1, age * 3)) * rng.uniform(0.9, 1.08, n); up = np.cross(q, np.cross(N_, q)); up = up / np.maximum(np.linalg.norm(up, axis=1, keepdims=True), 1e-6)
+            dr = (0.55 + 0.9 * age + 0.25 * u) * rng.uniform(0.75, 1.3, n) * (1.6 if dead else 1.0); lv = np.stack([rng.uniform(0, 1, n), rng.uniform(0, 1, n) * 0.5 + rng.uniform(0, 0.5), np.clip(rng.normal(0.05 + 0.5 * max(0, age - 0.6), 0.08, n), 0, 1), np.zeros(n)], -1)
+            jg_straps(M, (B - N_ * 0.004)[keep], q[keep], up[keep], L_[keep], 0.046 * np.ones(k), dr[keep], 0.42, 6, lambda x: np.interp(x, [0, 0.08, 0.35, 0.75, 1], [0.35, 0.8, 1.0, 0.62, 0.04]), 2 if dead else 0, lv[keep], curl=rng.uniform(-0.5, 0.5, k))
+    # the dry sheaths and cut stalks under the crown, and the nuts among them
+    m = 16; a = rng.uniform(0, 6.283, m); D = np.stack([np.cos(a), np.sin(a), rng.uniform(0.5, 1.6, m)], -1); D /= np.linalg.norm(D, axis=1, keepdims=True); Bs = crown + np.stack([np.cos(a) * 0.12, np.sin(a) * 0.12, rng.uniform(-0.75, -0.1, m)], -1)
+    for j in range(m): x = np.linspace(0, 1, 5)[:, None]; jg_tube(M, Bs[j] + D[j] * x * rng.uniform(0.22, 0.6), np.linspace(0.055, 0.03, 5), 6, 2, np.array([0.5, 0.5, 0.0]), flat=0.6)
+    for j in range(nuts):
+        a = j * 2.39996 + rng.uniform(0, 0.6); rr = rng.uniform(0.2, 0.36); c = crown + np.array([math.cos(a) * rr, math.sin(a) * rr, -0.18 - rng.uniform(0, 0.32)]); x = np.linspace(0, 1, 9); rad = 0.122 * rng.uniform(0.85, 1.15)
+        jg_tube(M, c + np.array([0, 0, -1.0]) * (x[:, None] - 0.5) * rad * 2.5, rad * np.sin(np.pi * np.clip(0.03 + 0.95 * x, 0, 1)) ** 0.62, 10, 3 if rng.random() < 0.7 else 2, np.array([0.5, 0.5, 0.0]))
+    return M
+
+
 def palm_collection(seed=3, tag='', lean=1.4, nfr=28, ndead=3, nuts=0):
     import bmesh
     col = bpy.data.collections.new('palm' + tag); lib.children.link(col)
@@ -40,7 +68,10 @@ def palm_collection(seed=3, tag='', lean=1.4, nfr=28, ndead=3, nuts=0):
         bt = N.new('ShaderNodeTexImage'); bt.image = img(bp_, True); bt.projection = 'BOX'; bt.projection_blend = 0.3
         mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (2.2, 2.2, 0.9); L.new(oc, mp.inputs['Vector']); L.new(mp.outputs['Vector'], bt.inputs['Vector'])
         tint = N.new('ShaderNodeMix'); tint.data_type = 'RGBA'; tint.blend_type = 'MULTIPLY'; tint.inputs[0].default_value = 1.0
-        L.new(bt.outputs['Color'], tint.inputs[6]); tint.inputs[7].default_value = (1.45, 1.4, 1.28, 1) if DAY else (0.95, 0.88, 0.78, 1); L.new(tint.outputs[2], b.inputs['Base Color'])
+        if DAY:          # (a palm's stem is grey, not brown)
+            gy_ = N.new('ShaderNodeHueSaturation'); gy_.inputs['Saturation'].default_value = 0.42; gy_.inputs['Value'].default_value = 1.35; L.new(bt.outputs['Color'], gy_.inputs['Color']); L.new(gy_.outputs['Color'], tint.inputs[6])
+        else: L.new(bt.outputs['Color'], tint.inputs[6])
+        tint.inputs[7].default_value = (1.45, 1.4, 1.28, 1) if DAY else (0.95, 0.88, 0.78, 1); L.new(tint.outputs[2], b.inputs['Base Color'])
     else:
         b.inputs['Base Color'].default_value = (0.2, 0.17, 0.13, 1)
     b.inputs['Roughness'].default_value = 0.9
@@ -55,8 +86,13 @@ def palm_collection(seed=3, tag='', lean=1.4, nfr=28, ndead=3, nuts=0):
     pb = N['Principled BSDF']; pb.inputs['Roughness'].default_value = 0.5
     nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 3.0
     cr = N.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color = (0.055, 0.135, 0.025, 1); cr.color_ramp.elements[1].color = (0.17, 0.27, 0.055, 1)          # (a well watered palm: greener than the first one, which read yellow)
-    L.new(nz.outputs['Fac'], cr.inputs['Fac']); oi_ = N.new('ShaderNodeObjectInfo'); hv_ = N.new('ShaderNodeHueSaturation'); vr_ = N.new('ShaderNodeMapRange'); vr_.inputs[3].default_value = 0.8; vr_.inputs[4].default_value = 1.2; L.new(oi_.outputs['Random'], vr_.inputs[0])
-    L.new(vr_.outputs[0], hv_.inputs['Value']); L.new(cr.outputs['Color'], hv_.inputs['Color']); L.new(hv_.outputs['Color'], pb.inputs['Base Color'])          # (no two palms the same green)
+    real_ = DAY and bool(globals().get('JG_LEAF')) and not AREA_RUN
+    if real_:          # (each leaflet its own shade, the old leaves going yellow; a hard shine on their skins)
+        pb.inputs['Roughness'].default_value = 0.36; va_ = N.new('ShaderNodeAttribute'); va_.attribute_name = 'lv'; vs_ = N.new('ShaderNodeSeparateColor'); L.new(va_.outputs['Color'], vs_.inputs[0]); L.new(vs_.outputs[1], cr.inputs['Fac'])
+        yl_ = N.new('ShaderNodeRGB'); yl_.outputs[0].default_value = (0.36, 0.30, 0.06, 1); crc_ = mix(nt, vs_.outputs[2], cr.outputs['Color'], yl_.outputs[0])
+    else: L.new(nz.outputs['Fac'], cr.inputs['Fac']); crc_ = cr.outputs['Color']
+    oi_ = N.new('ShaderNodeObjectInfo'); hv_ = N.new('ShaderNodeHueSaturation'); vr_ = N.new('ShaderNodeMapRange'); vr_.inputs[3].default_value = 0.8; vr_.inputs[4].default_value = 1.2; L.new(oi_.outputs['Random'], vr_.inputs[0])
+    L.new(vr_.outputs[0], hv_.inputs['Value']); L.new(crc_, hv_.inputs['Color']); L.new(hv_.outputs['Color'], pb.inputs['Base Color'])          # (no two palms the same green)
     tl = N.new('ShaderNodeBsdfTranslucent'); L.new(hv_.outputs['Color'], tl.inputs['Color'])
     mx = N.new('ShaderNodeMixShader'); mx.inputs[0].default_value = 0.4
     L.new(pb.outputs[0], mx.inputs[1]); L.new(tl.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], N['Material Output'].inputs['Surface'])
@@ -102,7 +138,12 @@ def palm_collection(seed=3, tag='', lean=1.4, nfr=28, ndead=3, nuts=0):
     dm = bpy.data.materials.new('palm_dead'); dm.use_nodes = True; db = dm.node_tree.nodes['Principled BSDF']; db.inputs['Base Color'].default_value = (0.28, 0.2, 0.11, 1); db.inputs['Roughness'].default_value = 0.8
     me2.materials.append(dm)
     nm_ = bpy.data.materials.new('palm_nut'); nm_.use_nodes = True; nb_ = nm_.node_tree.nodes['Principled BSDF']; nb_.inputs['Base Color'].default_value = (0.16, 0.2, 0.05, 1); nb_.inputs['Roughness'].default_value = 0.45
-    if nuts: me2.materials.append(nm_)
+    if nuts or real_: me2.materials.append(nm_)
+    if real_:
+        try:
+            M_ = palm_crown(seed, lean, nfr, ndead, nuts); fr = jg_object(M_, 'fronds', [fm, rm, dm, nm_]); col.objects.link(fr); print('PLANT palm leaf by leaf', len(fr.data.polygons), 'faces', flush=True); return col
+        except Exception:
+            import traceback; traceback.print_exc()
     fr = bpy.data.objects.new('fronds', me2); col.objects.link(fr)
     return col
 if S.get('palms'):
