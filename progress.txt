@@ -1,12 +1,4 @@
-13:37:43
-AREA fern_02_v1 moved back from the road 82
-AREA cards fern_02_v1 4386 x3 size 1.27 0.43
-AREA fern_02_v2 moved back from the road 84
-AREA cards fern_02_v2 4386 x3 size 1.1 0.35
-AREA fern_02_v3 moved back from the road 106
-AREA cards fern_02_v3 4386 x3 size 0.8 0.21
-AREA shrub_04 moved back from the road 1
-AREA cards shrub_04 1799 x3 size 0.42 0.22
+13:41:44
 AREA cards shrub_03_v0 1217 x3 size 0.23 0.4
 AREA shrub_03_v1 moved back from the road 1
 AREA cards shrub_03_v1 1217 x3 size 0.2 0.35
@@ -29,9 +21,17 @@ AREA shrub_01 moved back from the road 2
 AREA cards shrub_01 843 x3 size 1.48 0.4
 AREA cards tree_small_02 799 x3 size 5.18 4.56
 AREA shrub_02 moved back from the road 44
+AREA cards shrub_02 831 x3 size 4.63 2.55
+AREA anthurium_botany_01_v0 moved back from the road 20
+AREA cards anthurium_botany_01_v0 377 x3 size 1.44 0.5
+AREA anthurium_botany_01_v1 moved back from the road 22
+AREA cards anthurium_botany_01_v1 377 x3 size 0.87 0.47
+AREA anthurium_botany_01_v2 moved back from the road 11
+AREA cards anthurium_botany_01_v2 377 x3 size 0.87 0.36
+AREA anthurium_botany_01_v3 moved back from the road 21
 ---
-Fra:1 Mem:3165.73M (Peak 3189.07M) | Time:00:00.05 | Mem:16.92M, Peak:16.92M | Scene, ViewLayer | Updating Images | Loading sky.hdr
-Fra:1 Mem:3677.73M (Peak 3677.73M) | Time:00:00.47 | Mem:528.92M, Peak:528.92M | Scene, ViewLayer | Updating Camera Volume
-Fra:1 Mem:3677.73M (Peak 3677.73M) | Time:00:00.47 | Mem:528.92M, Peak:528.92M | Scene, ViewLayer | Updating Lookup Tables
-Fra:1 Mem:3677.73M (Peak 3677.73M) | Time:00:00.47 | Mem:529.00M, Peak:529.00M | Scene, ViewLayer | Updating Lights
-Fra:1 Mem:3677.73M (Peak 3677.73M) | Time:00:00.47 | Mem:529.00M, Peak:529.00M | Scene, ViewLayer | Updating Lights | Importance map
+Fra:1 Mem:3162.78M (Peak 5086.95M) | Time:00:04.78 | Compositing | Operation 12-12
+Fra:1 Mem:3162.78M (Peak 5086.95M) | Time:00:04.78 | Compositing | Operation 13-12
+Saved: '/home/runner/area/tex/card_anthurium_botany_01_v3_a1.png'
+Time: 00:04.79 (Saving: 00:00.01)
+
