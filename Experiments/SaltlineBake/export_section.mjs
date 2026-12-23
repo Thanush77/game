@@ -283,6 +283,15 @@ if (process.env.LOOK_RICH === '1' && process.env.GROWTH !== '0') {
   for (let k = plants.length - 1; k >= 0; k--) if (roadDist(plants[k].x, plants[k].y) < 6.6) { plants.splice(k, 1); cut++; }
   for (let k = palms.length - 1; k >= 0; k--) if (roadDist(palms[k].x, palms[k].y) < 8.5) { palms.splice(k, 1); cut++; }
   console.log('taken off the road:', cut);
+  // Elephant ears, calatheas and anthuriums are plants of the forest's wet shade. Standing alone on the sand in full sun, as big as a
+  // man, they looked wrong (23 December): on the sea side they go, and a banana stays only here and there up on the verge.
+  if (process.env.LOOK_RICH === '1') {
+    const seaSide = (x, y) => { let m = 1e18, j = i0; for (let i = i0; i <= i1; i++) { const dx = x - road.x[i], dy = y - road.y[i], d = dx * dx + dy * dy; if (d < m) { m = d; j = i; } } return (x - road.x[j]) * -road.ty[j] + (y - road.y[j]) * road.tx[j] > 0; };
+    let wrong = 0;
+    for (let k = items.length - 1; k >= 0; k--) if (/calathea|anthurium/.test(items[k].m) && seaSide(items[k].x, items[k].y)) { items.splice(k, 1); wrong++; }
+    for (let k = plants.length - 1; k >= 0; k--) { const p = plants[k]; if (!/^(taro|banana|heliconia|treefern)$/.test(p.k) || !seaSide(p.x, p.y)) continue; if (p.k === 'banana' && p.z > 3.2 && Math.abs(Math.sin(p.x * 3.1 + p.y)) < 0.3) continue; plants.splice(k, 1); wrong++; }
+    console.log('forest plants taken off the sand:', wrong);
+  }
 }
 // fishing boats lying off the shore (a lamp lit on each): three or four along the stretch, 90 to 160 m from the road, in open water
 const boats = [];

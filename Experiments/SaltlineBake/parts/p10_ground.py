@@ -1,5 +1,9 @@
 # SALTLINE bake part: runs inside bake.py's namespace (scn, S, SEC, ASSETS, OUT, HERO, img, scan_nodes, mix, mark, Vector, math ...).
 # Owner: terrain and ground. Edit only this file for this part.
+# (23 December, 14:00: the plants worker's growth, beach, palm kinds and thinned rocks are on for every path-traced frame, measured at
+#  14.1 GB of the runner's 16 at the highest; NAME=0 in a look file turns one off. The playable level is built without them.)
+if not AREA_RUN:
+    for _k in ('GROWTH', 'BEACH', 'PALM_KINDS', 'NEW_PLANTS', 'ROADD', 'THIN_ROCKS'): os.environ.setdefault(_k, '1')
 def terrain_material():
     mat = bpy.data.materials.new('terrain'); mat.use_nodes = True; nt = mat.node_tree; N = nt.nodes; L = nt.links
     bsdf = N['Principled BSDF']
@@ -34,7 +38,7 @@ def terrain_material():
         gF = N.new('ShaderNodeMapRange'); gF.inputs[1].default_value = 0.52; gF.inputs[2].default_value = 0.62; L.new(gn.outputs['Fac'], gF.inputs[0])
         edgeF = N.new('ShaderNodeMapRange'); edgeF.inputs[1].default_value = (5.95 if os.environ.get('ROADD', '0') != '0' else 7.0); edgeF.inputs[2].default_value = (5.3 if os.environ.get('ROADD', '0') != '0' else 5.2); L.new(at.outputs['Fac'], edgeF.inputs[0])       # gravel thrown off the shoulder, thick at the rail
         gm = N.new('ShaderNodeMath'); gm.operation = 'MAXIMUM'; L.new(gF.outputs[0], gm.inputs[0]); L.new(edgeF.outputs[0], gm.inputs[1])
-        sd_ = N.new('ShaderNodeHueSaturation'); sd_.inputs['Saturation'].default_value = 0.42; sd_.inputs['Value'].default_value = (0.3 if os.environ.get('BEACH', '0') != '0' else 0.5); L.new(soil['diff'], sd_.inputs['Color']); soil['diff'] = sd_.outputs['Color']      # damp dark earth under plants, not orange clay
+        sd_ = N.new('ShaderNodeHueSaturation'); sd_.inputs['Saturation'].default_value = 0.42; sd_.inputs['Value'].default_value = (0.4 if os.environ.get('BEACH', '0') != '0' else 0.5); L.new(soil['diff'], sd_.inputs['Color']); soil['diff'] = sd_.outputs['Color']      # damp dark earth under plants, not orange clay
         gd_ = N.new('ShaderNodeHueSaturation'); gd_.inputs['Saturation'].default_value = 0.55; gd_.inputs['Value'].default_value = (0.3 if os.environ.get('BEACH', '0') != '0' else 0.72); L.new(grav['diff'], gd_.inputs['Color']); grav['diff'] = gd_.outputs['Color']      # roadside gravel: grey-brown stone, not orange
         # (23 December: behind the rail lay a pale grey sheet of gravel. A verge is dark earth with low green on it: moss, seedlings,
         #  creeping grass, in patches; the grit thrown off the shoulder is a dark band a stride wide at the rail's foot)
@@ -107,6 +111,15 @@ def terrain_material():
             c = mix(nt, bare, c, bcol)
             bank_rn = (bare, mix(nt, rkF, _ma('MAXIMUM', mud['rough'], 0.8), rk['rough'], 'FLOAT'), mix(nt, rkF, mud['normal'], rk['normal'], 'VECTOR'))
             print('GROUND bank: bare earth, wash-outs, rock', flush=True)
+        except Exception:
+            import traceback; traceback.print_exc()
+    if DAY and not AREA_RUN:
+        # where the road runs low the ground right behind the rail lies at the beach's own height and was laid as bare pale sand.
+        # Sand by height alone is wrong there: next to a road there is soil; the sand begins some strides out, in a ragged line.
+        try:
+            _sn = _mr(_nz(0.5, 4), 0.3, 0.7, -2.5, 2.5) if os.environ.get('BEACH', '0') != '0' else 0.0
+            _ss = N.new('ShaderNodeMath'); _ss.operation = 'MULTIPLY'; L.new(sandF.outputs[0], _ss.inputs[0]); L.new(_mr(_ma('ADD', at.outputs['Fac'], _sn), 10.0, 14.5), _ss.inputs[1])
+            sandF = _ss; print('GROUND sand begins 10 to 14.5 m from the road', flush=True)
         except Exception:
             import traceback; traceback.print_exc()
     c = mix(nt, sandF.outputs[0], c, sand['diff'])

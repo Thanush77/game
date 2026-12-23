@@ -5,6 +5,12 @@
 _SW = lambda k_, d_='0': os.environ.get(k_, d_) != '0'
 if not _SW('GROWTH'):
     S['items'] = [it for it in S['items'] if not it.get('g')]; S['plants'] = [it for it in S.get('plants', []) if not it.get('g')]
+# The shade of the jungle was black (23 December, look 51: 27 of 255 on average). The path tracer lets a ray through 8 cut-out surfaces
+# and then calls it stopped: a crown is dozens of cut-out leaf cards deep, so neither the sun's flecks nor the sky ever reached
+# the inside. And light in a forest is light that has bounced from leaf to leaf many times. So: 96 cut-outs, and more bounces.
+if not AREA_RUN and _SW('LEAF_LIGHT', '1'):
+    scn.cycles.transparent_max_bounces = 96; scn.cycles.max_bounces = 12; scn.cycles.diffuse_bounces = 9; scn.cycles.glossy_bounces = 4; scn.cycles.transmission_bounces = 9
+    print('PLANT light: 96 cut-outs, 9 diffuse bounces', flush=True)
 print('PLANT switches', {k_: _SW(k_) for k_ in ('GROWTH', 'BEACH', 'PALM_KINDS', 'NEW_PLANTS', 'ROADD')}, len(S['items']), 'items', flush=True)
 # (to find what stops a runner: with PLANT_WATCH=1 a helper writes Blender's own log and its memory straight into the job's log,
 #  which otherwise shows nothing when the job is cut off)
@@ -55,6 +61,10 @@ def leafy(mat):
     out = next((n_ for n_ in nt.nodes if n_.type == 'OUTPUT_MATERIAL' and n_.is_active_output), None)
     if not out or not out.inputs['Surface'].is_linked: return
     col = pb.inputs['Base Color'].links[0].from_socket; alp = pb.inputs['Alpha'].links[0].from_socket
+    if _SW('LEAF_LIGHT', '1'):
+        # (scans of leaves come out of a studio dark; a living leaf gives back a tenth to a sixth of green light)
+        lv = nt.nodes.new('ShaderNodeHueSaturation'); lv.inputs['Value'].default_value = float(os.environ.get('LEAF_GAIN', '1.3')); lv.inputs['Saturation'].default_value = 0.95
+        nt.links.new(col, lv.inputs['Color']); col = lv.outputs['Color']; nt.links.new(col, pb.inputs['Base Color'])
     tint = nt.nodes.new('ShaderNodeMix'); tint.data_type = 'RGBA'; tint.blend_type = 'MULTIPLY'; tint.inputs[0].default_value = 1.0
     nt.links.new(col, tint.inputs[6]); tint.inputs[7].default_value = (1.0, 1.25, 0.45, 1)          # light through a leaf is yellow-green
     tl = nt.nodes.new('ShaderNodeBsdfTranslucent'); nt.links.new(tint.outputs[2], tl.inputs['Color'])

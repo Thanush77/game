@@ -1,13 +1,7 @@
-6050 5750 5500 6250 64
-TURNS=62 -60 62 -60
+6050 5750 5750 6250 64
+TURNS=62 -60 0 -60
 VIEWS=2
-GROWTH=1
-BEACH=1
-PALM_KINDS=1
-NEW_PLANTS=1
-ROADD=1
-THIN_ROCKS=1
-PLANT_WATCH=1
+PV_PLANT_WATCH=1 1 1 1
 LOOK_W=1434
 LOOK_H=660
-# plants round 5: heavy rocks thinned (memory), darker verge earth; over the rail at 6050 m, the jungle side at 5750 m
+# plants round 6: light in the shade (96 cut-outs, 9 bounces, leaves as bright as living ones), growth on by default, no forest plants on the sand
