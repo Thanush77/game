@@ -372,3 +372,11 @@ cloud's picture inside the box, and the cloud cannot render a whole kilometre of
   machine hours.
 - **For the phone run:** remove `-no-traffic` and FASTBUILD for real numbers; `-playback -start-m 610 -crawl 10` to see the stretch.
 - **Still wrong in the frames:** vehicles are simple up close, swell bands a little regular, no spray on rocks, buildings few.
+
+## 23 December, 16:25 IST: ready for the phone run (waiting for Andrew's word)
+
+- **Level 24** published: branch `saltline-stream-51286054609`, sha `047c416d09d73730f74a2d3260d53266566ffd5d` (729 region files, about
+  1.5 GB). The run is marked failed only because the optional picture check after publishing ran out of memory.
+- Mac lane set: STREAM_SHA level 24, EXTRA_ARGS `-loud` (traffic on), FASTBUILD off (renamed FASTBUILD.off), the playback views copied
+  into the level's folder. Nothing was started.
+- Final frames: look 89 (2868x1320, 48 samples), film 5 (1434x660, 96 frames). The auto rickshaw is out at Andrew's request.
