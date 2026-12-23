@@ -1,9 +1,4 @@
-13:21:37
-AREA variants p_island_tree_03 1 meshes -> 1
-AREA variants p_boulder_01 1 meshes -> 1
-AREA variants p_tree_small_02 1 meshes -> 1
-AREA variants p_island_tree_01 1 meshes -> 1
-AREA grass_medium_02_v0 moved back from the road 2541
+13:25:38
 AREA cards grass_medium_02_v0 58111 x3 size 0.16 0.16
 AREA grass_medium_02_v1 moved back from the road 2554
 AREA cards grass_medium_02_v1 58111 x3 size 0.26 0.18
@@ -29,9 +24,14 @@ AREA fern_02_v3 moved back from the road 106
 AREA cards fern_02_v3 4386 x3 size 0.8 0.21
 AREA shrub_04 moved back from the road 1
 AREA cards shrub_04 1799 x3 size 0.42 0.22
+AREA cards shrub_03_v0 1217 x3 size 0.23 0.4
+AREA shrub_03_v1 moved back from the road 1
+AREA cards shrub_03_v1 1217 x3 size 0.2 0.35
+AREA cards shrub_03_v2 1217 x3 size 0.15 0.3
+AREA cards shrub_03_v3 1217 x3 size 0.13 0.26
 ---
-Fra:1 Mem:2815.15M (Peak 2841.66M) | Time:00:00.03 | Mem:12.45M, Peak:12.45M | Scene, ViewLayer | Updating Images | Loading sky.hdr
-Fra:1 Mem:3327.15M (Peak 3327.15M) | Time:00:00.46 | Mem:524.45M, Peak:524.45M | Scene, ViewLayer | Updating Camera Volume
-Fra:1 Mem:3327.15M (Peak 3327.15M) | Time:00:00.46 | Mem:524.45M, Peak:524.45M | Scene, ViewLayer | Updating Lookup Tables
-Fra:1 Mem:3327.15M (Peak 3327.15M) | Time:00:00.46 | Mem:524.53M, Peak:524.53M | Scene, ViewLayer | Updating Lights
-Fra:1 Mem:3327.15M (Peak 3327.15M) | Time:00:00.46 | Mem:524.53M, Peak:524.53M | Scene, ViewLayer | Updating Lights | Importance map
+Fra:1 Mem:3575.75M (Peak 3575.75M) | Time:00:01.05 | Mem:482.38M, Peak:482.38M | Scene, ViewLayer | Updating Images | Loading sky.hdr
+Fra:1 Mem:4087.75M (Peak 4087.75M) | Time:00:01.47 | Mem:994.38M, Peak:994.38M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:4087.75M (Peak 4087.75M) | Time:00:01.47 | Mem:994.38M, Peak:994.38M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:4087.75M (Peak 4087.75M) | Time:00:01.47 | Mem:994.46M, Peak:994.46M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:4087.75M (Peak 4087.75M) | Time:00:01.47 | Mem:994.46M, Peak:994.46M | Scene, ViewLayer | Updating Lights | Importance map
