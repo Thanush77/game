@@ -137,6 +137,12 @@ def terrain_material():
     if DAY: r = mix(nt, near_n[0], r, near_n[2], 'FLOAT'); n = mix(nt, near_n[0], n, near_n[1], 'VECTOR')
     if bank_rn: r = mix(nt, bank_rn[0], r, bank_rn[1], 'FLOAT'); n = mix(nt, bank_rn[0], n, bank_rn[2], 'VECTOR')
     r = mix(nt, sandF.outputs[0], r, sand_r, 'FLOAT'); n = mix(nt, sandF.outputs[0], n, sand_n, 'VECTOR')
+    if DAY and not AREA_RUN:
+        # dry ground has no sheen: against the sun, at a car's low angle, the plain material's glancing reflection laid a grey-white film
+        # over soil and sand alike (it was this, not the colour, that kept the verge pale). Only wet sand keeps it.
+        try: _sp = N.new('ShaderNodeMapRange'); _sp.inputs[3].default_value = 0.04; _sp.inputs[4].default_value = 0.5; L.new(wetF.outputs[0], _sp.inputs[0]); L.new(_sp.outputs[0], bsdf.inputs['Specular IOR Level'])
+        except Exception:
+            import traceback; traceback.print_exc()
     L.new(c, bsdf.inputs['Base Color']); L.new(r, bsdf.inputs['Roughness']); L.new(n, bsdf.inputs['Normal'])
     return mat
 

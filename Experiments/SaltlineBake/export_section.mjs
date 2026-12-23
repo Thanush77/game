@@ -217,6 +217,9 @@ if (process.env.LOOK_RICH === '1' && process.env.GROWTH !== '0') {
     const grow = (k, o, al, sc, minCoast = 4, maxCoast = 1e9) => { const [x, y] = px(o, al); const dc = W.coastDist(x, y); if (dc < minCoast || dc > maxCoast) return; plants.push({ g: 1, k, x: +x.toFixed(2), y: +y.toFixed(2), z: +W.ground(grids, x, y).toFixed(3), s: +sc.toFixed(2), r: +(hh(i, side, 293 + ng % 5) * 6.283).toFixed(3) }); ng++; };
     // the rail's foot and the first metre behind it: grass in clumps, so no bare strip is left there
     for (let k = 0; k < 3; k++) if (hh(i, side, 300 + k) < 0.8) put(hh(i, side, 303 + k) < 0.55 ? 'grass_medium_02' : 'grass_medium_01', 5.95 + hh(i, side, 306 + k) ** 1.4 * 1.5, hh(i, side, 309 + k) - 0.5, 0.7 + hh(i, side, 312 + k) * 0.9);
+    // ... and closed ground cover behind it, out to where the forest or the beach begins: low weeds and short grass, leaf to leaf
+    for (let k = 0; k < 14; k++) { const u = hh(i, side, 500 + k), w = hh(i, side, 520 + k), o = 5.95 + hh(i, side, 540 + k) ** 1.25 * 8.5;
+      put(u < 0.42 ? 'grass_medium_02' : u < 0.6 ? 'grass_medium_01' : u < 0.7 ? 'grass_bermuda_01' : pick(['weed_plant_02', 'periwinkle_plant', 'shrub_sorrel_01', 'dandelion_01', 'celandine_01', 'nettle_plant'], (u - 0.7) / 0.3), o, w * 1.2 - 0.6, 0.55 + hh(i, side, 560 + k) * 0.75, 7); }
     if (hh(i, side, 320) < 0.16) grow('creeper', 6.7 + hh(i, side, 321) * 1.6, hh(i, side, 322) - 0.5, 0.8 + hh(i, side, 323) * 0.6);
     if (inland) {
       if (hh(i, side, 330) < 0.17) grow('heliconia', 7.0 + hh(i, side, 331) ** 1.3 * 7, hh(i, side, 332) - 0.5, 0.9 + hh(i, side, 333) * 0.7);
@@ -290,6 +293,8 @@ if (process.env.LOOK_RICH === '1' && process.env.GROWTH !== '0') {
     let wrong = 0;
     for (let k = items.length - 1; k >= 0; k--) if (/calathea|anthurium/.test(items[k].m) && seaSide(items[k].x, items[k].y)) { items.splice(k, 1); wrong++; }
     for (let k = plants.length - 1; k >= 0; k--) { const p = plants[k]; if (!/^(taro|banana|heliconia|treefern)$/.test(p.k) || !seaSide(p.x, p.y)) continue; if (p.k === 'banana' && p.z > 3.2 && Math.abs(Math.sin(p.x * 3.1 + p.y)) < 0.3) continue; plants.splice(k, 1); wrong++; }
+    // the island trees were scanned with the plate of earth they stood in; on a slope it stuck out as a slab in the air: sunk in
+    for (const it of items) if (/island_tree/.test(it.m) && it.z !== undefined) it.z = +(it.z - 0.3 * it.s).toFixed(3);
     for (const p of plants) if (p.k === 'taro') p.s = +(Math.min(p.s, 1.6) * 0.68).toFixed(2);      // elephant ears a hand to a forearm wide, not as big as a door
     for (const it of items) if (/calathea|anthurium/.test(it.m)) it.s = +(it.s * 0.6).toFixed(3);
     console.log('forest plants taken off the sand:', wrong);

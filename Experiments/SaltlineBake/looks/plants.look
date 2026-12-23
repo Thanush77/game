@@ -1,9 +1,10 @@
-5750 5750 5750 5750 32
-TURNS=25 25 0 0
+5750 5880 5750 5750 80
+TURNS=0 -25 0 0
 VIEWS=2
-PV_WIND_T=0 1.3 0 0
+PV_WIND_T=1.3 0 0 0
 PV_LOOK_CONTRAST=base base base base
 PV_LOOK_EV=-0.7 -0.7 -0.7 -0.7
-LOOK_W=956
-LOOK_H=440
-# the wind (p59_wind.py): the same frame at t = 0 and at t = 1.3 s
+PV_LOOK_SAT=1.12 1.12 1.12 1.12
+LOOK_W=1434
+LOOK_H=660
+# plants round 8: closed ground cover behind the rail, dry ground without sheen, island trees sunk; frame 1 with the wind at 1.3 s
