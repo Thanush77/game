@@ -1,0 +1,102 @@
+view 3 at 6050 m, 48 samples, look sea
+PLACE root_cluster_02 11 places, 5 plants in the file
+PLACE grass_bermuda_01 357 places, 21 plants in the file
+PLACE shrub_sorrel_01 180 places, 11 plants in the file
+PLACE periwinkle_plant 143 places, 6 plants in the file
+PLACE stone_01 23 places, 1 plants in the file
+PLACE celandine_01 194 places, 5 plants in the file
+PLACE coast_line_02 9 places, 1 plants in the file
+PLACE sand_rocks_small_01 3 places, 1 plants in the file
+PLACE bark_debris_01 17 places, 4 plants in the file
+PLACE coast_land_rocks_04 4 places, 1 plants in the file
+PLACE root_cluster_01 7 places, 1 plants in the file
+PLACE dry_branches_medium_01 8 places, 3 plants in the file
+PLACE tree_stump_01 10 places, 1 plants in the file
+PLACE coast_rocks_05 5 places, 1 plants in the file
+PLACE rock_09 23 places, 1 plants in the file
+PLACE coast_land_rocks_02 4 places, 1 plants in the file
+PLACE coast_land_rocks_03 4 places, 1 plants in the file
+PLACE single_root 9 places, 1 plants in the file
+PLACE dead_tree_trunk 6 places, 1 plants in the file
+PLACE coast_rocks_03 6 places, 1 plants in the file
+PLACE dead_tree_trunk_02 4 places, 1 plants in the file
+PLACE plants3d 376
+LITTER leaves 12880 stones 2047 twigs 229
+CAR materials given their own colours: ['Material_2', 'Mirror', 'Hardware', 'plate', 'Brake', 'Rim2', 'Rim1']
+CAR wheels straight, calipers set: [('WheelFrontL', 115, 0.96), ('WheelFrontR', 25, 0.96), ('WheelRearL', 125, 0.96), ('WheelRearR', 125, 0.96)]
+CAR wing on the tail: deck at 0.9375004172325134 wing at 1.22
+CAR tow strap at [-0.45, 1.92, 0.4]
+CAR driver seated
+CAR paint: stripes and road dust on ['Paint 1 Carmine', 'Paint 2 Carmine']
+LIFE texture missing None
+LIFE prop concrete_road_barrier size 1.55 x 0.64 x 0.83 m, 60928 faces
+LIFE prop old_tyre size 0.60 x 0.16 x 0.60 m, 2880 faces
+LIFE barriers built
+LIFE prop painted_wooden_bench size 1.16 x 0.50 x 0.89 m, 630 faces
+LIFE prop metal_trash_can size 1.85 x 0.56 x 0.91 m, 13960 faces
+LIFE prop trashbag size 0.53 x 0.46 x 0.57 m, 4482 faces
+LIFE viewpoint built
+LIFE watch hut built
+LIFE prop Barrel_01 size 0.56 x 0.56 x 0.88 m, 2682 faces
+LIFE prop metal_jerrycan size 0.35 x 0.17 x 0.46 m, 20022 faces
+LIFE tank built
+LIFE prop utility_box_01 size 0.52 x 0.43 x 1.12 m, 4404 faces
+LIFE 11 built meshes, 18 scanned things set out
+AIR sky seen by the camera at 1.0 times the photograph
+FAR mountains 455760 points, crest 2216 m
+AIR slab: 1/e every 10000 m; top 70.0 m, out to 12000.0 m; 24 directions, light from [0.26, 0.27, 0.34] to [0.76, 0.85, 1.02]
+FAR islet 0 at 3100 m: 235 x 235 points 4.0 m apart, top 100 m, 13051 faces, 1102 of surf
+FAR islet 1 at 4300 m: 163 x 163 points 4.0 m apart, top 60 m, 7791 faces, 907 of surf
+FAR islet 2 at 3600 m: 238 x 238 points 5.0 m apart, top 129 m, 10731 faces, 735 of surf
+FAR islet 3 at 5200 m: 253 x 253 points 6.0 m apart, top 68 m, 13160 faces, 605 of surf
+FAR islet 4 at 6100 m: 313 x 313 points 6.0 m apart, top 181 m, 21849 faces, 1015 of surf
+FAR built: 185 houses; lighthouse (x, y, ground, metres from the camera) (-2146, 5963, 12.0, 2877) ; masts at bearings [66, 306] heights [635, 345]
+FAR cloud shadows: sheet at 1600.0 m, clear over the camera to 500 m, sun 47.9 deg up
+FAR gulls 21
+SEA shore pieces: 871 scanned pieces stand in or by the water; they add 14897 m2 of land to the terrain's 347392
+SEA sheet: 106090 corners 104678 squares; land corners 362289 of 574660 ; water under 2 m: 36551 ; foam over 0.3: 11888 ; rocks with a collar: 0 ; swell to 0.72 m ; terrain step 2.0
+SEA material: bottom through the water, foam net
+SEA wet sand: 2814 triangles on the sand's own corners, a wash of 7.5 m
+SEA things: 13 buoys and trap markers
+SEA things: a coaster on the horizon
+STEP p15_ocean 0.0
+STEP geometry 0.1
+STEP p20_road 0.0
+STEP p30_scatter 22.8
+STEP scatter 0.0
+STEP p35_palms 0.0
+STEP p36_plants 0.4
+STEP p37_plantmesh 0.0
+STEP place 0.2
+STEP p38_place 0.0
+STEP litter 0.3
+STEP p39_litter 0.0
+STEP car 3.3
+STEP p40_car 0.0
+STEP life 0.9
+STEP p41_life 0.0
+STEP p50_sky 2.3
+STEP sky 7.2
+STEP p55_far 0.0
+STEP far_islets 1.7
+STEP far_built 0.3
+STEP far_life 0.1
+STEP p56_farlife 0.0
+STEP shallows 5.7
+STEP p57_shallows 0.0
+STEP seathings 0.1
+STEP p58_seathings 0.0
+STEP grade 0.0
+STEP p60_grade 0.0
+STEP p90_area 0.3
+--- memory (highest, last)
+MEM 15143 MB used of 15982, disk free 60168 MB, 05:38:50
+MEM 13970 MB used of 15982, disk free 60168 MB, 05:41:11
+MEM 13972 MB used of 15982, disk free 60168 MB, 05:41:21
+--- the log's last lines
+Fra:1 Mem:11530.19M (Peak 12485.63M) | Time:00:48.42 | Mem:6385.41M, Peak:6829.72M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:11530.19M (Peak 12485.63M) | Time:00:48.42 | Mem:6385.41M, Peak:6829.72M | Scene, ViewLayer | Sample 0/48
+Fra:1 Mem:11602.42M (Peak 12485.63M) | Time:00:58.21 | Remaining:07:40.04 | Mem:6457.62M, Peak:6829.72M | Scene, ViewLayer | Sample 1/48
+Fra:1 Mem:11602.42M (Peak 12485.63M) | Time:01:36.55 | Remaining:06:53.86 | Mem:6457.62M, Peak:6829.72M | Scene, ViewLayer | Sample 5/48
+Fra:1 Mem:11602.42M (Peak 12485.63M) | Time:02:14.99 | Remaining:06:15.11 | Mem:6457.62M, Peak:6829.72M | Scene, ViewLayer | Sample 9/48
+Fra:1 Mem:11602.42M (Peak 12485.63M) | Time:02:53.63 | Remaining:05:37.08 | Mem:6457.62M, Peak:6829.72M | Scene, ViewLayer | Sample 13/48
