@@ -42,6 +42,10 @@ for (let k = 0; k < b - a; k++) for (let c = 0; c < P - 1; c++) {
 fs.writeFileSync(path.join(out, 'road.obj'), obj.join('\n'));
 
 // ---- guardrails (coast road, both sides): a W-beam strip and a post every 4 m
+// (23 December) where people pull off the road the rail stops: a lay-by at the stall, and a length where concrete barriers stand in
+// for a rail that was hit (sea side). parts/p41_life.py builds what stands there.
+const RAILGAP = [[5813, 5839], [6127, 6139]];
+const inGap = (i, side) => side === 1 && RAILGAP.some(g => i >= g[0] && i < g[1]);
 obj = ['o rail']; let vi = 0;
 // A real W-beam's section: two rounded ridges toward the road with a valley between, 31 cm tall, 8 cm deep (the earlier five-point
 // strip bulged away from the road and read as a flat board from the side).
@@ -54,11 +58,11 @@ for (const side of [1, -1]) {
       obj.push(`vt ${((i - a) / 4).toFixed(4)} ${(c / (beam.length - 1)).toFixed(3)}`); vi++; }      /* its picture: one length of beam (4 m, post to post) across u, the beam's height across v */
   }
   const B = beam.length;
-  for (let k = 0; k < b - a; k++) for (let c = 0; c < B - 1; c++) { const p = start + k * B + c + 1, q = p + 1, r = p + B, t = r + 1; obj.push(`f ${p}/${p} ${r}/${r} ${q}/${q}`, `f ${q}/${q} ${r}/${r} ${t}/${t}`); }
+  for (let k = 0; k < b - a; k++) for (let c = 0; c < B - 1; c++) { if (inGap(a + k, side)) continue; const p = start + k * B + c + 1, q = p + 1, r = p + B, t = r + 1; obj.push(`f ${p}/${p} ${r}/${r} ${q}/${q}`, `f ${q}/${q} ${r}/${r} ${t}/${t}`); }
 }
 fs.writeFileSync(path.join(out, 'rail.obj'), obj.join('\n'));
 const posts = [];
-for (const side of [1, -1]) for (let i = a; i <= b; i += 4) { const lx = -road.ty[i] * side, ly = road.tx[i] * side; posts.push([road.x[i] + lx * 5.62, road.y[i] + ly * 5.62, road.z[i] - 0.1, Math.atan2(road.ty[i], road.tx[i])]); }
+for (const side of [1, -1]) for (let i = a; i <= b; i += 4) { if (inGap(i, side) && i > RAILGAP.find(g => i >= g[0] && i < g[1])[0]) continue; const lx = -road.ty[i] * side, ly = road.tx[i] * side; posts.push([road.x[i] + lx * 5.62, road.y[i] + ly * 5.62, road.z[i] - 0.1, Math.atan2(road.ty[i], road.tx[i])]); }
 
 // cat's-eye studs every 12 m on the centre line and the edge lines
 const studs = [];
@@ -235,7 +239,18 @@ for (let i = AREA ? a : ci - 4; i < (AREA ? b : Math.min(b, ci + 160)); i++) for
     add(rng() < 0.85 ? 'grass_medium_02' : (rng() < 0.5 ? 'grass_medium_01' : 'fern_02'), x, y, 1.0 + rng() * 1.5);
   }
 }
-fs.writeFileSync(path.join(out, 'section.json'), JSON.stringify({ S0, S1, box: [x0, y0, x1, y1], grid: [nx, ny], posts, studs, items, plants, palms, boats, poles, cam, car,
+// ---- what people have built and left along a coast road (23 December). Each site is a place on the road (its metre, the road's
+// middle there, the way the road runs); parts/p41_life.py builds it. Plants, palms and rocks give way where something stands.
+const life = [];
+{
+  const site = (k, m) => { if (m < a + 6 || m > b - 6) return; life.push({ k, m, x: +road.x[m].toFixed(2), y: +road.y[m].toFixed(2), z: +road.z[m].toFixed(2), fx: +road.tx[m].toFixed(4), fy: +road.ty[m].toFixed(4) }); };
+  site('shed', 5560); site('stall', 5826); site('landing', 6010); site('barriers', 6133); site('viewpoint', 6262);
+  // [metre, metres toward the sea (minus: toward the hill), metres along the road, radius]
+  const CLEAR = [[5560, 16, 0, 7.5], [5826, 12.2, 0, 6.5], [5826, 8.5, -7, 6], [5826, 8.5, 7, 6], [5826, 8.5, 0, 6], [6010, 11.5, 0, 5], [6010, 22, -1, 8], [6010, 27, 6, 5], [6010, 26, -7, 5], [6133, 6, 0, 6], [6262, 7.4, 0, 3.5]];
+  const gone = p => CLEAR.some(([m, o, al, r]) => { if (m < a || m > b) return false; const cx = road.x[m] - road.ty[m] * o + road.tx[m] * al, cy = road.y[m] + road.tx[m] * o + road.ty[m] * al; return Math.hypot(p.x - cx, p.y - cy) < r; });
+  for (const arr of [items, plants, palms]) { for (let k = arr.length - 1; k >= 0; k--) if (arr[k] && typeof arr[k].x === 'number' && gone(arr[k])) arr.splice(k, 1); }
+}
+fs.writeFileSync(path.join(out, 'section.json'), JSON.stringify({ S0, S1, box: [x0, y0, x1, y1], grid: [nx, ny], posts, studs, items, plants, palms, boats, poles, life, cam, car,
   sun: { elev: process.env.SUNSET === '1' ? 5.0 : 45.0, azim: 326 },   // daylight: above 20 the bake takes the sky photograph's own sun height        // just above the far hills, as in the target frame (3 put it behind them)
   // the drive line for the engine: right-hand lane, every 5 m, eye 1.2 m up, heading in radians (map axes)
   route: (() => { const r = []; for (let i = a; i <= b; i += 5) { const p = at(i, 1.2); r.push([+p[0].toFixed(2), +p[1].toFixed(2), +p[2].toFixed(2), +Math.atan2(road.ty[i], road.tx[i]).toFixed(4)]); } return r; })() }));

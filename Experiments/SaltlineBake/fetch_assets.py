@@ -41,6 +41,28 @@ for t in TEX:
             get(e['url'], os.path.join(out, 'tex', f'{t}_{name}.jpg'))
     except Exception as ex:
         print('WARNING texture', t, 'not available:', ex)
+# man-made things along the road (parts/p41_life.py), all at 1k
+PROPS = ['ship_pinnace', 'ocean_buoy', 'concrete_road_barrier', 'old_tyre', 'plastic_crate_01', 'wooden_crate_02', 'Barrel_01', 'wooden_barrels_01', 'metal_jerrycan',
+         'painted_wooden_bench', 'wooden_picnic_table', 'metal_trash_can', 'utility_box_01', 'water_manhole_cover', 'wooden_bucket_01', 'propane_tank', 'trashbag']
+TEX2 = ['rusty_corrugated_iron', 'weathered_planks', 'blue_painted_planks', 'concrete_wall_008', 'weathered_brown_planks']
+for t in TEX2:
+    try:
+        f = files(t)
+        for key, name in (('Diffuse', 'diff'), ('nor_gl', 'nor'), ('Rough', 'rough')):
+            try:
+                e = (f[key].get('1k') or f[key]['2k'])['jpg']; get(e['url'], os.path.join(out, 'tex', f'{t}_{name}.jpg'))
+            except Exception as ex: print('WARNING texture', t, key, ex)
+    except Exception as ex:
+        print('WARNING texture', t, 'not available:', ex)
+for m in PROPS:
+    try:
+        fm = files(m)['gltf']; g = (fm.get('1k') or fm.get('2k') or next(iter(fm.values())))['gltf']
+        d = os.path.join(out, 'models', m)
+        get(g['url'], os.path.join(d, m + '.gltf'))
+        for rel, inc in g.get('include', {}).items():
+            get(inc['url'], os.path.join(d, rel))
+    except Exception as ex:
+        print('WARNING model', m, 'not available:', ex)
 for m in MOD:
     try:
         # (the small things, set out by the thousand, at 1k: with everything at 2k the path tracer ran out of the runner's memory)
