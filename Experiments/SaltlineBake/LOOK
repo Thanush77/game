@@ -1,5 +1,5 @@
-5850 5740 5500 6050 96
-TURNS=25 15 28 20
+5400 5700 6140 6280 96
+TURNS=22 -22 22 22
 LOOK_W=1434
 LOOK_H=660
-# look: the sea side reshaped (behind the rail a bank falls to a beach: the shore is seen from the car), the landing at 5935 below the road, the stall, the shed
+# look: more of people along the road: a bus shelter at 5450, a house in the trees at 5760 (hill side), a coast-watch hut on stilts at 6190, a water tank and pump house at 6330

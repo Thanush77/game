@@ -173,7 +173,7 @@ if DAY and not AREA_RUN and S.get('life'):
                     Mr = _LM.Translation((a_ + b_) / 2) @ _RZ(math.atan2(d_.y, d_.x)) @ _LM.Rotation(-math.asin(max(-1, min(1, d_.z / max(Lr, 1e-3)))), 4, 'Y')
                     _box(_PLANK, Mr @ _T(0, 0.06, _rnd.uniform(-0.02, 0.02)), Lr + 0.12, 0.03, 0.1)
             prev = p
-    def _awning(mat, M, w, d, z0, z1, sag=0.12):
+    def _awning(mat, M, w, d, z0, z1, sag=0.12, poles=True):
         """a cloth stretched from the roof's edge (z0, at y = 0) out to two poles (z1, at y = -d), hanging a little"""
         nx, ny = 8, 4; G = {}
         for i in range(nx + 1):
@@ -181,7 +181,8 @@ if DAY and not AREA_RUN and S.get('life'):
                 u = i / nx; v = j / ny; G[i, j] = M @ Vector(((u - 0.5) * w, -v * d, z0 + (z1 - z0) * v - sag * math.sin(math.pi * v) * (0.5 + 0.5 * math.sin(math.pi * u))))
         for i in range(nx):
             for j in range(ny): _quad(mat, [G[i, j], G[i, j + 1], G[i + 1, j + 1], G[i + 1, j]])
-        for sx in (-w / 2, w / 2): _cyl(_STEEL, M @ _T(sx, -d, 0), 0.02, -0.3, z1, 6)
+        if poles:
+            for sx in (-w / 2, w / 2): _cyl(_STEEL, M @ _T(sx, -d, 0), 0.02, -0.3, z1, 6)
     def _coconuts(c, n, r=0.55):
         bm, uv = _bmof(_COCO)
         for k in range(n):
@@ -388,6 +389,77 @@ if DAY and not AREA_RUN and S.get('life'):
             _put('painted_wooden_bench', s.P(7.3, 0.0), s.hd + math.pi); _put('metal_trash_can', s.P(7.2, 3.4), s.hd + math.pi / 2); _put('trashbag', s.P(7.4, 4.6), s.hd + 1.0)
             _fence(s, 10.0, -12.0, 12.0)
             print('LIFE viewpoint built', flush=True)
+    except Exception:
+        _ltb.print_exc()
+    # ---------------------------------------------------------------- a bus shelter, a house in the trees, a coast-watch hut on stilts, a water tank
+    _WHITEP = _paint('white', (0.76, 0.76, 0.72), 0.6); _REDP = _paint('redp', (0.52, 0.07, 0.05), 0.6); _TANKB = _paint('tank', (0.035, 0.035, 0.04), 0.45, 0.15); _SIGNB = _paint('signblue', (0.05, 0.2, 0.5), 0.5)
+    try:
+        s = _sites.get('shelter')
+        if s:
+            M = s.M(8.7, 0.0)
+            _box(_CONC, M @ _T(0, 0.75, 1.1), 3.8, 0.14, 2.4)
+            for sx in (-1.83, 1.83): _box(_CONC, M @ _T(sx, 0.0, 1.1), 0.14, 1.5, 2.4)
+            _box(_CONC, M @ _T(0, -0.15, 2.36) @ _RX(0.05), 4.4, 2.3, 0.12)
+            _box(_CONC, M @ _T(0, 0.45, 0.45), 3.4, 0.45, 0.08)
+            for sx in (-1.2, 0.0, 1.2): _box(_CONC, M @ _T(sx, 0.45, 0.2), 0.12, 0.4, 0.42)
+            _box(_SIGNB, M @ _T(0, 0.672, 0.55), 3.52, 0.012, 1.1)                                                  # a painted band along the back wall, inside
+            for ia in range(-9, 9):
+                for io in range(0, 3):
+                    a0, a1, o0, o1 = ia, ia + 1, 5.0 + io, 6.0 + io
+                    _quad(_GRAV, [s.P(o0, a0, 0.035), s.P(o0, a1, 0.035), s.P(o1, a1, 0.035), s.P(o1, a0, 0.035)], [(a0 * 0.6, o0 * 0.6), (a1 * 0.6, o0 * 0.6), (a1 * 0.6, o1 * 0.6), (a0 * 0.6, o1 * 0.6)])
+            _cyl(_STEEL, s.M(6.5, 6.4), 0.03, -0.3, 2.7, 8); _box(_SIGNB, s.M(6.5, 6.4, dz=2.4), 0.5, 0.02, 0.5)
+            _put('metal_trash_can', s.P(8.4, -4.2), s.hd + math.pi / 2); _put('trashbag', s.P(8.9, -5.2), s.hd)
+            print('LIFE shelter built', flush=True)
+    except Exception:
+        _ltb.print_exc()
+    try:
+        s = _sites.get('house')
+        if s:
+            M = s.M(-15.5, 0.0, math.pi)
+            _hut(M, 6.6, 4.6, 2.35, 3.3, _PEEL, 'door', None)
+            _box(_TIN, M @ _T(0, -3.2, 2.2) @ _RX(0.13), 6.9, 2.0, 0.006)                                           # the veranda's tin, on three posts
+            for sx in (-3.1, 0.0, 3.1): _box(_PLANK, M @ _T(sx, -4.05, 0.95), 0.09, 0.09, 2.5)
+            _box(_PLANK, M @ _T(-1.9, -2.75, 0.25), 1.6, 0.4, 0.05); _box(_CONC, M @ _T(0, -3.3, -0.12), 6.8, 2.2, 0.3)
+            Ml = s.M(-10.6, 7.5)                                                                                    # washing on a line beside it
+            for da in (-3.0, 3.0): _box(_PLANK, Ml @ _T(da, 0, 0.8), 0.07, 0.07, 2.4)
+            _box(_STEEL, Ml @ _T(0, 0, 1.92), 6.0, 0.008, 0.008)
+            for k, (mat, wd, ht) in enumerate(((_CLOTH_R, 0.9, 1.0), (_WHITEP, 1.3, 0.9), (_CLOTH_B, 0.7, 0.8), (_WHITEP, 0.6, 0.5), (_CLOTH_R, 0.5, 0.6), (_CLOTH_B, 1.1, 1.1))):
+                _box(mat, Ml @ _T(-2.5 + k * 1.0, 0, 1.92 - ht / 2) @ _RX(_rnd.uniform(-0.12, 0.12)), wd * 0.8, 0.006, ht)
+            _clutter(s, -11.5, -5.0, [('Barrel_01', 0.0, 0.0, 0.0, {}), ('wooden_bucket_01', 0.6, 0.5, 0.0, {}), ('plastic_crate_01', -0.5, 0.8, 0.4, {}), ('wooden_crate_02', 0.2, -1.2, 0.2, {})])
+            _coconuts(s.P(-9.8, -2.0), 12, 0.6)
+            print('LIFE house built', flush=True)
+    except Exception:
+        _ltb.print_exc()
+    try:
+        s = _sites.get('watch')
+        if s:
+            M = s.M(9.8, 0.0, math.pi)                                                                              # open to the sea
+            for sx in (-1.15, 1.15):
+                for sy in (-1.15, 1.15): _cyl(_PILE, M @ _T(sx, sy, 0) @ _RX(sy * 0.03), 0.075, -0.5, 2.3, 8)
+            _box(_DECK, M @ _T(0, 0, 2.3), 3.0, 3.0, 0.07)
+            _hut(M @ _T(0, 0.25, 2.34), 2.3, 2.0, 1.75, 2.15, _WHITEP, 'open', None)
+            _box(_REDP, M @ _T(0, 1.27, 2.34 + 0.45), 2.34, 0.012, 0.5)                                             # a red band round the back
+            for sx in (-1.45, 1.45): _box(_PLANK, M @ _T(sx, 0, 3.25), 0.05, 3.0, 0.06)
+            _box(_PLANK, M @ _T(0, -1.45, 3.25), 3.0, 0.05, 0.06)
+            for sx, sy in ((-1.45, -1.45), (1.45, -1.45), (-1.45, 1.45), (1.45, 1.45)): _box(_PLANK, M @ _T(sx, sy, 2.8), 0.06, 0.06, 0.95)
+            for sx in (-0.25, 0.25): _box(_PLANK, M @ _T(sx, 1.95, 1.15) @ _RX(0.3), 0.05, 0.05, 2.5)                # a ladder on the land side
+            for k in range(7): _box(_PLANK, M @ _T(0, 2.3 - k * 0.1, 0.25 + k * 0.32), 0.55, 0.035, 0.035)
+            _cyl(_WHITEP, s.M(9.8, 3.2), 0.035, -0.4, 7.0, 8)                                                        # a flag on a pole
+            Mf = s.M(9.8, 3.2, dz=6.2); _awning(_CLOTH_R, Mf @ _RX(math.pi / 2) @ _T(0.7, 0, 0), 1.3, 0.8, 0.0, 0.0, 0.07, poles=False)
+            print('LIFE watch hut built', flush=True)
+    except Exception:
+        _ltb.print_exc()
+    try:
+        s = _sites.get('tank')
+        if s:
+            M = s.M(9.6, 0.0)
+            for sx in (-0.8, 0.8):
+                for sy in (-0.8, 0.8): _box(_CONC, M @ _T(sx, sy, 1.0), 0.24, 0.24, 2.4)
+            _box(_CONC, M @ _T(0, 0, 2.27), 2.3, 2.3, 0.16); _cyl(_TANKB, M, 0.98, 2.36, 4.1, 22); _cyl(_TANKB, M, 0.3, 4.1, 4.2, 12)
+            _cyl(_STEEL, M @ _T(1.02, 0, 0), 0.03, -0.2, 3.9, 6)
+            Mh = s.M(10.0, 4.6); _box(_CONC, Mh @ _T(0, 0, 0.95), 2.0, 1.8, 2.1); _box(_TIN, Mh @ _T(0, 0, 2.06) @ _RX(-0.14), 2.5, 2.3, 0.006); _box(_BLUE, Mh @ _T(0.3, -0.91, 0.95), 0.8, 0.03, 1.9)
+            _clutter(s, 9.2, -3.6, [('Barrel_01', 0.0, 0.0, 0.0, {}), ('metal_jerrycan', 0.5, 0.6, 0.0, {})])
+            print('LIFE tank built', flush=True)
     except Exception:
         _ltb.print_exc()
     # ---------------------------------------------------------------- where the rail stops its end is turned down into the ground

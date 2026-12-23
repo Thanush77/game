@@ -24,7 +24,7 @@ const a = Math.max(0, S0 - MARGIN), b = Math.min(road.n - 1, S1 + MARGIN);
 // bench), then a bank falling 1 in 2, then a beach rising gently from the waterline, which stays where the world has it.
 // Only ground no wheel touches is changed; the road, its bed and the hill side are the world's own.
 if (S0 >= 5300 && S1 <= 6500) {
-  const TERR = [[5546, 5576, 14], [5680, 5704, 6], [5798, 5854, 17], [6252, 6272, 3.6]];      // [from metre, to metre, metres of extra flat ground]
+  const TERR = [[5436, 5462, 3.4], [5546, 5576, 14], [5680, 5704, 6], [5798, 5854, 17], [6180, 6200, 4.5], [6252, 6272, 3.6], [6320, 6342, 4.5]];      // [from metre, to metre, metres of extra flat ground]
   const sst = (e0, e1, v) => { const t = Math.max(0, Math.min(1, (v - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
   const lo = Math.max(0, a - 160), hi = Math.min(road.n - 1, b + 160);
   GROUND_MOD = (g, x, y) => {
@@ -75,7 +75,7 @@ fs.writeFileSync(path.join(out, 'road.obj'), obj.join('\n'));
 // ---- guardrails (coast road, both sides): a W-beam strip and a post every 4 m
 // (23 December) where people pull off the road the rail stops: a lay-by at the stall, and a length where concrete barriers stand in
 // for a rail that was hit (sea side). parts/p41_life.py builds what stands there.
-const RAILGAP = [[5813, 5839], [6127, 6139]];
+const RAILGAP = [[5441, 5459], [5813, 5839], [6127, 6139]];
 const inGap = (i, side) => side === 1 && RAILGAP.some(g => i >= g[0] && i < g[1]);
 obj = ['o rail']; let vi = 0;
 // A real W-beam's section: two rounded ridges toward the road with a valley between, 31 cm tall, 8 cm deep (the earlier five-point
@@ -322,9 +322,11 @@ const life = [];
 {
   const site = (k, m) => { if (m < a + 6 || m > b - 6) return; life.push({ k, m, x: +road.x[m].toFixed(2), y: +road.y[m].toFixed(2), z: +road.z[m].toFixed(2), fx: +road.tx[m].toFixed(4), fy: +road.ty[m].toFixed(4) }); };
   for (const g of RAILGAP) { site('railend', g[0]); if (life.length && life[life.length - 1].m === g[0]) life[life.length - 1].d = 1; site('railend', g[1]); if (life.length && life[life.length - 1].m === g[1]) life[life.length - 1].d = -1; }
+  site('shelter', 5450); site('house', 5760); site('watch', 6190); site('tank', 6330);
   site('shed', 5560); site('works', 5690); site('stall', 5826); site('landing', 5935); site('barriers', 6133); site('viewpoint', 6262);
   // [metre, metres toward the sea (minus: toward the hill), metres along the road, radius]
   const CLEAR = [[5560, 15.5, 0, 7.5], [5560, 11.5, 6.5, 4.5], [5690, 8.6, -1, 4.5], [5690, 8.6, 8, 4], [5826, 18, -2, 6.5], [5826, 12.6, 0, 6.5], [5826, 8.5, -7, 6], [5826, 8.5, 7, 6], [5826, 8.5, 0, 6],
+    [5450, 8.6, 0, 4.5], [6190, 9.6, 0, 4], [6330, 9.4, 2, 5], [5760, -15, 0, 8.5], [5760, -9, 0, 5], [5760, -9.5, -7, 4.5], [5760, -9.5, 7, 4.5],
     [5935, 12, 0, 3], [5935, 18, 0, 3], [5935, 26, -7.5, 5], [5935, 26, -1, 5], [5935, 26, 6, 5], [5935, 33, -16, 9], [5935, 33, 16, 7], [5935, 36, 4, 4], [6133, 6, 0, 6], [6262, 7.4, 0, 3.5]];
   const gone = p => CLEAR.some(([m, o, al, r]) => { if (m < a || m > b) return false; const cx = road.x[m] - road.ty[m] * o + road.tx[m] * al, cy = road.y[m] + road.tx[m] * o + road.ty[m] * al; return Math.hypot(p.x - cx, p.y - cy) < r; });
   for (const arr of [items, plants, palms]) { for (let k = arr.length - 1; k >= 0; k--) if (arr[k] && typeof arr[k].x === 'number' && gone(arr[k])) arr.splice(k, 1); }
