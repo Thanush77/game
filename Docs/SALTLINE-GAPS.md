@@ -416,3 +416,23 @@ Andrew at 17:53: go on until the phone shows what the cloud's picture shows. Wha
   steered front wheels.
 - The Mac holds the files (`saltline-small/saltline047c416.stream/playback`); `EXTRA_ARGS` = `-loud -no-traffic -playback -start-m 768 -crawl 4`.
 - Rendering now: run 51347654502, 6093 to 6159 m.
+
+## 23 December, 20:26 to 21:55 IST: playback v2 on the phone; the graphics night begins
+
+Phone (level 24, playback v2, 30 m of views): 20:26 run 3,770 view frames with the cloud's car, about 120 fps, GPU median 4.81 ms,
+95 % 5.15 ms, no heat, 0 errors. 20:44 run (steady clock, loop at 45 km/h): 119.99 fps, GPU median 5.18 ms, 425 MB of memory left;
+its status ends at 11.7 s, cause unknown. The box (1.67 ms a frame) is NOT met. The wiggle Andrew saw is not yet confirmed fixed by eye.
+
+Andrew, 20:26 to 21:45: no people, no other vehicles, no dirt; graphics in the cloud with full effort until 08:30 on 24 December,
+then only the phone, looking exactly like the cloud; several agents from 21:45.
+
+Cloud rounds, all seen in rendered frames (`area-results/look-93` to `look-98`): clean road and whole lines, no sea stripes; every
+modelled plant with real curved, veined, torn leaves (`p34_jungle.py`); the sea from a wave spectrum with breakers, foam picture
+and spray (`sea_core.py`, `p57s_seacore.py`); palm crowns leaf by leaf (`p35_palms.py`); guard rail in 4 m lengths with laps and
+bolts; big rocks and trunks checked corner by corner against the rail (`p30_scatter.py`).
+Not seen yet when written: the scan's crack lifted fully, the sea sheet held off the land, the midnight-blue car.
+
+The kilometre: run 51378662206 (`saltline-km.yml`, 60 jobs, 334 views, labels 5400 to 6399 every 3 m, 32 samples), scene of commit
+7a97f01a. Next: put its number in `KMPACK` (phone files, one machine a job; tried on the seam check, under a minute), then in
+`Reports/local/saltline-lane/PLAYBACK_KM` on the Mac: `run_saltline.sh` fetches and copies it (`fetch_playback.sh`, untested on the Mac).
+Later pictures of the same world (the car's): a KM file with `REF=7a97f01a...`.
