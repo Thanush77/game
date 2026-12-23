@@ -41,6 +41,84 @@ if S.get('car') and os.path.exists(CAR):
                 pb.inputs['Base Color'].default_value = (0.75, 0.04, 0.03, 1)
             if m.name == 'Brakelight':
                 pb.inputs['Emission Strength'].default_value = max(pb.inputs['Emission Strength'].default_value, 1.0) * (1.6 if DAY else 8)      # daylight: the lamps are on, not glowing
+    # ---- 23 December. Seven of the model's materials took their colour (and a glow) from the picture that once held its maker's
+    # logos; with the logos painted out that picture is black with the game's name on it, so the rims, the calipers, the mirrors and
+    # every trim piece were black, and the values set above never applied (a linked colour wins over its number). They get plain
+    # colours of their own here. These are plain numbers, so the game's car (p90_area.py, 1b) carries them to the phone as well.
+    def _up_images(sock):
+        out = []; seen = set(); st = [sock]
+        while st:
+            s_ = st.pop()
+            for l_ in s_.links:
+                n_ = l_.from_node
+                if n_ in seen: continue
+                seen.add(n_)
+                if n_.type == 'TEX_IMAGE' and n_.image: out.append(n_)
+                st.extend(n_.inputs)
+        return out
+    def _plain(m_, pb_, col, metal, rough, coat=0.0):
+        for nm_ in ('Base Color', 'Emission Color'):
+            for l_ in list(pb_.inputs[nm_].links): m_.node_tree.links.remove(l_)
+        pb_.inputs['Base Color'].default_value = (col[0], col[1], col[2], 1); pb_.inputs['Metallic'].default_value = metal; pb_.inputs['Roughness'].default_value = rough
+        pb_.inputs['Emission Strength'].default_value = 0.0; pb_.inputs['Coat Weight'].default_value = coat
+    _paints = []
+    try:
+        _WHAT = {'Rim1': ((0.085, 0.087, 0.095), 0.9, 0.36, 0.0),          # the wheel's body: satin gunmetal
+                 'Rim2': ((0.74, 0.74, 0.76), 1.0, 0.2, 0.0),              # its cut faces: bright machined alloy
+                 'Brake': ((0.5, 0.015, 0.012), 0.0, 0.32, 1.0),           # calipers: red enamel
+                 'Mirror': ((0.9, 0.9, 0.9), 1.0, 0.02, 0.0), 'Hardware': ((0.3, 0.3, 0.31), 1.0, 0.4, 0.0)}
+        _seen_m = set(); _fixed = []
+        _plate = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'car', 'plate.png')
+        for o in car_objs:
+            if o.type != 'MESH': continue
+            for m in o.data.materials:
+                if not m or not m.use_nodes or m.name in _seen_m: continue
+                _seen_m.add(m.name); pb = m.node_tree.nodes.get('Principled BSDF')
+                if not pb: continue
+                base = m.name.split('.')[0]
+                logo = [n_ for n_ in _up_images(pb.inputs['Base Color']) + _up_images(pb.inputs['Emission Color']) if n_.image.name.startswith('Khronos_C')]
+                if base == 'License':
+                    if logo and os.path.exists(_plate):                     # a registration plate: white, black figures (made up)
+                        im_ = bpy.data.images.load(_plate, check_existing=True)
+                        for n_ in logo: n_.image = im_
+                        pb.inputs['Roughness'].default_value = 0.35; _fixed.append('plate')
+                elif logo:
+                    col, me_, ro_, co_ = _WHAT.get(base, ((0.012, 0.012, 0.013), 0.0, 0.5, 0.0))       # anything else: satin black trim
+                    _plain(m, pb, col, me_, ro_, co_); _fixed.append(m.name)
+                if base == 'Tiretread': pb.inputs['Base Color'].default_value = (0.024, 0.024, 0.025, 1); pb.inputs['Roughness'].default_value = 0.78
+                if base == 'Glass': pb.inputs['Base Color'].default_value = (0.78, 0.86, 0.82, 1)     # a car's glass is faintly green
+                if base.startswith('Paint'):
+                    _paints.append(m)
+                    for n_ in m.node_tree.nodes:
+                        if n_.type == 'NORMAL_MAP': n_.inputs['Strength'].default_value = 0.15      # (at full strength the paint's grain read as specks of noise)
+                    if base.startswith('Paint 2') and DAY:
+                        # the model's second colour (sills, lower bumpers, the roof panel, the mirror caps): satin, a shade lighter,
+                        # so the car is not one black shape from wheel arch to roof
+                        pb.inputs['Base Color'].default_value = (0.03, 0.031, 0.034, 1); pb.inputs['Metallic'].default_value = 0.3
+                        pb.inputs['Roughness'].default_value = 0.42; pb.inputs['Coat Weight'].default_value = 0.5; pb.inputs['Coat Roughness'].default_value = 0.12
+        print('CAR materials given their own colours:', _fixed, flush=True)
+    except Exception:
+        import traceback; traceback.print_exc()
+    # ---- the wheels as the model stands: the front pair is turned 30 degrees and each wheel is at whatever angle its maker left
+    # it, which puts two calipers under the axle. Straight ahead here, each wheel turned so that its caliper sits where a car's
+    # does: behind the axle and above it at the front, ahead of the axle and above it at the rear. (Frames and the exported car;
+    # the game steers and spins its own wheels.)
+    try:
+        import re as _re2
+        bpy.context.view_layer.update(); _posed = []
+        for _w in [o for o in car_objs if _re2.match(r'^Wheel(Front|Rear)[LR](\.\d+)?$', o.name)]:
+            _cal = [c for c in _w.children if 'BrakePad' in c.name]
+            _w.rotation_mode = 'XYZ'; _want = Vector((0, 0.75, 0.66)) if 'Front' in _w.name else Vector((0, -0.75, 0.66))    # forward is -Y here
+            _best = (-9.0, 0.0)
+            for _k in range(72 if _cal else 0):
+                _w.rotation_euler = (math.radians(_k * 5), 0, 0); bpy.context.view_layer.update()
+                _cc = sum((_cal[0].matrix_world @ Vector(b) for b in _cal[0].bound_box), Vector()) / 8 - _w.matrix_world.translation
+                _sc = _cc.normalized().dot(_want)
+                if _sc > _best[0]: _best = (_sc, math.radians(_k * 5))
+            _w.rotation_euler = (_best[1], 0, 0); _posed.append((_w.name, round(math.degrees(_best[1])), round(_best[0], 2)))
+        bpy.context.view_layer.update(); print('CAR wheels straight, calipers set:', _posed, flush=True)
+    except Exception:
+        import traceback; traceback.print_exc()
     bpy.context.view_layer.update()
     if not AREA_RUN:
         # The model's tail reaches almost to the road and hides the rear tyres from the chase camera: its outer corners are
@@ -106,18 +184,78 @@ if S.get('car') and os.path.exists(CAR):
     # (the splitter: a thin lip under the nose, its front edge just behind the nose's own; as a plank 82% of the car wide and 32 cm
     #  deep its square corners stood out past the rounded bumper like a board laid in front of the car)
     box('splitter', ((mx_.x - mn.x) * 0.56, 0.2, 0.018), (0, mn.y + 0.14, 0.085))
-    # full-width LED light bar across the tail, carbon diffuser with fins, twin exhausts
-    led = bpy.data.materials.new('led_bar'); led.use_nodes = True; lnt_ = led.node_tree; lnt_.nodes.clear()
-    le_ = lnt_.nodes.new('ShaderNodeEmission'); le_.inputs['Color'].default_value = (1.0, 0.04, 0.02, 1); le_.inputs['Strength'].default_value = 3.0 if DAY else 35.0
-    lo_ = lnt_.nodes.new('ShaderNodeOutputMaterial'); lnt_.links.new(le_.outputs[0], lo_.inputs['Surface'])
-    bpy.ops.mesh.primitive_cube_add(size=1, location=(0, rear - 0.05, mn.z + (mx_.z - mn.z) * 0.62)); lb = bpy.context.active_object
-    lb.scale = ((mx_.x - mn.x) * 0.66, 0.02, 0.018); lb.data.materials.append(led); lb.parent = rig; car_objs.append(lb)
+    # (the full-width light bar is gone: a straight bar through a curved tail, it showed only as two red dashes sticking out of the
+    #  corners. The model has its own tail lamps.)
     box('diffuser', ((mx_.x - mn.x) * 0.6, 0.45, 0.02), (0, rear - 0.3, 0.16), (math.radians(-12), 0, 0))
     for k in range(-3, 4): box('fin', (0.008, 0.42, 0.11), (k * 0.17, rear - 0.28, 0.2))
-    ex = bpy.data.materials.new('exhaust'); ex.use_nodes = True; exb = ex.node_tree.nodes['Principled BSDF']; exb.inputs['Base Color'].default_value = (0.1, 0.085, 0.075, 1); exb.inputs['Metallic'].default_value = 1.0; exb.inputs['Roughness'].default_value = 0.5
-    for sx in (0.16, -0.16):
-        bpy.ops.mesh.primitive_cylinder_add(radius=0.045, depth=0.18, location=(sx, rear - 0.06, 0.3), rotation=(math.radians(90), 0, 0)); ep = bpy.context.active_object
-        ep.data.materials.append(ex); ep.parent = rig; car_objs.append(ep)
+    # twin exhaust tips, one each side of the plate: polished steel tubes with a sooted throat (as solid dark discs they were two
+    # black dots; at 16 cm from the middle they also stood inside the plate)
+    ex = bpy.data.materials.new('exhaust'); ex.use_nodes = True; exb = ex.node_tree.nodes['Principled BSDF']; exb.inputs['Base Color'].default_value = (0.66, 0.63, 0.58, 1); exb.inputs['Metallic'].default_value = 1.0; exb.inputs['Roughness'].default_value = 0.2
+    soot = bpy.data.materials.new('soot'); soot.use_nodes = True; sob = soot.node_tree.nodes['Principled BSDF']; sob.inputs['Base Color'].default_value = (0.008, 0.008, 0.008, 1); sob.inputs['Roughness'].default_value = 0.95
+    for sx in (0.31, -0.31):
+        try:
+            bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=0.05, depth=0.2, end_fill_type='NOTHING', location=(sx, rear - 0.07, 0.3), rotation=(math.radians(90), 0, 0)); ep = bpy.context.active_object
+            ep.name = 'exhaust_tip'; sm_ = ep.modifiers.new('wall', 'SOLIDIFY'); sm_.thickness = 0.006; sm_.offset = -1.0
+            for pl in ep.data.polygons: pl.use_smooth = True
+            ep.data.materials.append(ex); ep.parent = rig; car_objs.append(ep)
+            bpy.ops.mesh.primitive_cylinder_add(vertices=24, radius=0.046, depth=0.012, location=(sx, rear - 0.12, 0.3), rotation=(math.radians(90), 0, 0)); et = bpy.context.active_object
+            et.name = 'exhaust_throat'; et.data.materials.append(soot); et.parent = rig; car_objs.append(et)
+        except Exception:
+            import traceback; traceback.print_exc()
+    # a red tow strap hanging from the tail, set on the body's own surface (a ray from behind finds it)
+    try:
+        bpy.context.view_layer.update()
+        def _body_hit(origin, direction):
+            best = None
+            for o in car_objs:
+                if o.type != 'MESH' or not o.name.startswith('Body') or 'Window' in o.name or 'Windshield' in o.name: continue
+                inv = o.matrix_world.inverted(); ok, loc, nrm, idx = o.ray_cast(inv @ origin, (inv.to_3x3() @ direction).normalized())
+                if ok:
+                    w_ = o.matrix_world @ loc
+                    if best is None or (w_ - origin).length < (best - origin).length: best = w_
+            return best
+        h_ = _body_hit(Vector((-0.45, rear + 1.0, 0.4)), Vector((0, -1, 0)))
+        if h_ is not None:
+            strap = bpy.data.materials.new('tow_strap'); strap.use_nodes = True; stb = strap.node_tree.nodes['Principled BSDF']; stb.inputs['Base Color'].default_value = (0.5, 0.02, 0.015, 1); stb.inputs['Roughness'].default_value = 0.85
+            bpy.ops.mesh.primitive_cube_add(size=1, location=(h_.x, h_.y + 0.004, h_.z - 0.035)); ts = bpy.context.active_object; ts.name = 'tow_strap'; ts.scale = (0.034, 0.012, 0.115)
+            ts.data.materials.append(strap); ts.parent = rig; car_objs.append(ts)
+            print('CAR tow strap at', [round(v, 2) for v in h_], flush=True)
+    except Exception:
+        import traceback; traceback.print_exc()
+    # ---- a car that has been driven (the frames rendered here; a node graph does not reach the game's car): two satin stripes
+    # over the bonnet and the tail in the main colour, and road dust low on the body, thickest at the sills, lifting the gloss there
+    if DAY and not AREA_RUN:
+        for m in _paints:
+            try:
+                nt_ = m.node_tree; N_ = nt_.nodes; L_ = nt_.links; pb = N_.get('Principled BSDF'); main = not m.name.startswith('Paint 2')
+                tc_ = N_.new('ShaderNodeTexCoord'); tc_.object = rig; sp_ = N_.new('ShaderNodeSeparateXYZ'); L_.new(tc_.outputs['Object'], sp_.inputs[0])
+                def _mr(sock, a_, b_, lo=0.0, hi=1.0):
+                    n_ = N_.new('ShaderNodeMapRange'); n_.inputs[1].default_value = a_; n_.inputs[2].default_value = b_; n_.inputs[3].default_value = lo; n_.inputs[4].default_value = hi; L_.new(sock, n_.inputs[0]); return n_.outputs[0]
+                def _mt(op, a_, b_=None):
+                    n_ = N_.new('ShaderNodeMath'); n_.operation = op
+                    for k_, v_ in enumerate((a_, b_)):
+                        if v_ is None: continue
+                        if isinstance(v_, (int, float)): n_.inputs[k_].default_value = v_
+                        else: L_.new(v_, n_.inputs[k_])
+                    return n_.outputs[0]
+                def _val(x_):
+                    n_ = N_.new('ShaderNodeValue'); n_.outputs[0].default_value = x_; return n_.outputs[0]
+                def _rgb(c_):
+                    n_ = N_.new('ShaderNodeRGB'); n_.outputs[0].default_value = (c_[0], c_[1], c_[2], 1); return n_.outputs[0]
+                col = _rgb(pb.inputs['Base Color'].default_value[:3]); rou = _val(pb.inputs['Roughness'].default_value)
+                met = _val(pb.inputs['Metallic'].default_value); coat = _val(pb.inputs['Coat Weight'].default_value)
+                if main and os.environ.get('CAR_STRIPES', '1') == '1':
+                    ax_ = _mt('ABSOLUTE', sp_.outputs['X']); st_ = _mt('MINIMUM', _mr(ax_, 0.085, 0.098), _mr(ax_, 0.245, 0.232))
+                    col = mix(nt_, st_, col, _rgb((0.15, 0.152, 0.158))); rou = mix(nt_, st_, rou, _val(0.46), 'FLOAT'); coat = mix(nt_, st_, coat, _val(0.2), 'FLOAT')
+                no_ = N_.new('ShaderNodeTexNoise'); no_.inputs['Scale'].default_value = 7.0; no_.inputs['Detail'].default_value = 5.0; L_.new(tc_.outputs['Object'], no_.inputs['Vector'])
+                low_ = _mr(sp_.outputs['Z'], 0.58, 0.1); du_ = _mt('MULTIPLY', _mt('MULTIPLY', low_, low_), _mr(no_.outputs['Fac'], 0.3, 0.72, 0.3, 1.0))
+                du_ = _mt('MULTIPLY', du_, float(os.environ.get('CAR_DUST', '0.6')))
+                col = mix(nt_, du_, col, _rgb((0.2, 0.165, 0.12))); rou = mix(nt_, du_, rou, _val(0.8), 'FLOAT')
+                met = mix(nt_, du_, met, _val(0.0), 'FLOAT'); coat = mix(nt_, du_, coat, _val(0.0), 'FLOAT')
+                L_.new(col, pb.inputs['Base Color']); L_.new(rou, pb.inputs['Roughness']); L_.new(met, pb.inputs['Metallic']); L_.new(coat, pb.inputs['Coat Weight'])
+            except Exception:
+                import traceback; traceback.print_exc()
+        print('CAR paint: stripes and road dust on', [m.name for m in _paints], flush=True)
     rig.scale = (0.946, 0.946, 0.946)
     rig.location = Vector(S['car']['pos']); rig.rotation_euler = (0, 0, S['car']['yaw'] + math.pi / 2)
 mark('car')
