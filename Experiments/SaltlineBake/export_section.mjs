@@ -119,7 +119,7 @@ for (let i = a; i <= b; i++) for (const side of [1, -1]) {
 // the verge, young trees and thick undergrowth between, so the hillside is closed green from the ground to the sky as a real
 // coastal forest is, not a slope with plants standing on it. Each place is worked out from the road metre itself (not from the
 // running random numbers), so nothing already set out moves.
-if (process.env.JUNGLE !== '0') {
+if (process.env.LOOK_RICH === '1' && process.env.JUNGLE !== '0') {          // (for the path-traced frames; the game's own level is built without it until the baked far view carries it)
   const hh = (i, side, k) => { const v = Math.sin(i * 12.9898 + side * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); };
   let nj = 0;
   for (let i = a; i <= b; i++) for (const side of [1, -1]) {
@@ -138,6 +138,34 @@ if (process.env.JUNGLE !== '0') {
   }
   console.log('jungle at full height: added', nj);
 }
+// The coast in full (23 December): more of the scanned world. Cliffs standing back on the hillside, shore rocks of several kinds
+// along the waterline, weeds and small flowers at the rail's foot on both sides, roots, dead wood and bark on the ground under the
+// trees, a flowering tree here and there. Placed from the road metre, like the jungle above.
+if (process.env.LOOK_RICH === '1' && process.env.RICH !== '0') {
+  const hh = (i, side, k) => { const v = Math.sin(i * 12.9898 + side * 78.233 + k * 37.719 + 5.31) * 43758.5453; return v - Math.floor(v); };
+  const pick = (list, h) => list[Math.min(list.length - 1, Math.floor(h * list.length))];
+  let nr = 0;
+  for (let i = a; i <= b; i++) for (const side of [1, -1]) {
+    const lx = -road.ty[i] * side, ly = road.tx[i] * side, px = (o, al) => [road.x[i] + lx * o + road.tx[i] * al, road.y[i] + ly * o + road.ty[i] * al];
+    const dcS = W.coastDist(road.x[i] + lx * 20, road.y[i] + ly * 20), dcO = W.coastDist(road.x[i] - lx * 20, road.y[i] - ly * 20);
+    const inland = dcS > dcO && dcS > 14;
+    const put = (m, o, al, sc, minCoast = 4) => { const [x, y] = px(o, al); if (W.coastDist(x, y) < minCoast) return; items.push({ m, x: +x.toFixed(2), y: +y.toFixed(2), z: +(W.ground(grids, x, y) - 0.03 * sc).toFixed(3), s: +sc.toFixed(3), r: +(hh(i, side, 191) * 6.283).toFixed(3) }); nr++; };
+    // weeds and small flowers at the rail's foot and in the first metres behind it, both sides
+    for (let k = 0; k < 3; k++) if (hh(i, side, 100 + k) < 0.62) put(pick(['grass_bermuda_01', 'weed_plant_02', 'grass_bermuda_01', 'nettle_plant', 'periwinkle_plant', 'shrub_sorrel_01', 'celandine_01', 'dandelion_01', 'weed_plant_02'], hh(i, side, 110 + k)), 5.85 + hh(i, side, 120 + k) ** 1.5 * 2.6, hh(i, side, 130 + k) - 0.5, 0.9 + hh(i, side, 140 + k) * 0.9);
+    if (hh(i, side, 150) < 0.06) put(pick(['rock_09', 'stone_01'], hh(i, side, 151)), 6.0 + hh(i, side, 152) * 3.5, hh(i, side, 153) - 0.5, 0.25 + hh(i, side, 154) ** 2 * 0.8);
+    if (inland) {
+      if (hh(i, side, 160) < 0.11) put(pick(['root_cluster_01', 'root_cluster_02', 'single_root', 'dry_branches_medium_01', 'bark_debris_01', 'bark_debris_01'], hh(i, side, 161)), 6.2 + hh(i, side, 162) * 5, hh(i, side, 163) - 0.5, 0.8 + hh(i, side, 164) * 0.8);
+      if (hh(i, side, 170) < 0.028) put(pick(['dead_tree_trunk', 'dead_tree_trunk_02', 'tree_stump_01'], hh(i, side, 171)), 9.8 + hh(i, side, 172) * 6, hh(i, side, 173) - 0.5, 0.9 + hh(i, side, 174) * 0.5);
+      if (hh(i, side, 180) < 0.014) put('jacaranda_tree', 11 + hh(i, side, 181) * 10, hh(i, side, 182) - 0.5, 1.0 + hh(i, side, 183) * 0.4);
+      if (hh(i, side, 185) < 0.012) put(pick(['coastal_cliff_01', 'coastal_cliff_02', 'coastal_cliff_04', 'mountainside'], hh(i, side, 186)), 46 + hh(i, side, 187) * 34, hh(i, side, 188) - 0.5, 1.0 + hh(i, side, 189) * 0.6, 40);
+    } else {
+      // the shore: rocks of several kinds from the top of the beach down to the water
+      if (hh(i, side, 200) < 0.05) { for (let o = 9; o < 120; o += 3) { const [x, y] = px(o, 0); const dc = W.coastDist(x, y); if (dc < 16 && dc > 1.5) { items.push({ m: pick(['coast_land_rocks_02', 'coast_land_rocks_03', 'coast_land_rocks_04', 'coast_rocks_03', 'coast_rocks_05', 'sand_rocks_small_01', 'sand_rocks_small_01'], hh(i, side, 201)), x: +x.toFixed(2), y: +y.toFixed(2), z: +(W.ground(grids, x, y) - 0.05).toFixed(3), s: +(0.7 + hh(i, side, 202) * 0.8).toFixed(3), r: +(hh(i, side, 203) * 6.283).toFixed(3) }); nr++; break; } } }
+      if (hh(i, side, 210) < 0.012) { for (let o = 9; o < 120; o += 2) { const [x, y] = px(o, 0); const dc = W.coastDist(x, y); if (dc < 2 && dc > -4) { items.push({ m: 'coast_line_02', x: +x.toFixed(2), y: +y.toFixed(2), z: +(W.ground(grids, x, y) - 0.05).toFixed(3), s: +(0.7 + hh(i, side, 212) * 0.6).toFixed(3), r: +(hh(i, side, 213) * 6.283).toFixed(3) }); nr++; break; } } }
+    }
+  }
+  console.log('the coast in full: added', nr);
+}
 // palms along the sea side of the road: singles and pairs, 9 to 25 m out
 const palms = [];
 for (let i = a; i <= b; i += 9 + Math.floor(rng() * 14)) {
@@ -153,7 +181,7 @@ for (let i = a; i <= b; i += 9 + Math.floor(rng() * 14)) {
 {
   const i0 = Math.max(0, a - 200), i1 = Math.min(road.n - 1, b + 200);
   const roadDist = (x, y) => { let m = 1e18; for (let i = i0; i <= i1; i++) { const dx = x - road.x[i], dy = y - road.y[i], d = dx * dx + dy * dy; if (d < m) m = d; } return Math.sqrt(m); };
-  const clear = (m) => /tree|pachira|rock_face|coast_rocks|coast_line/.test(m) ? 9.5 : /boulder|rock_07/.test(m) ? 5.7 : 5.9;       // small things may lie at the rail's foot (5.6 m), nothing on the shoulder or the lanes
+  const clear = (m) => /cliff|mountainside/.test(m) ? 38 : /tree|pachira|rock_face|coast_rocks|coast_line|coast_land|trunk|stump/.test(m) ? 9.5 : /boulder|rock_07|rock_09|stone_01/.test(m) ? 5.7 : 5.9;       // small things may lie at the rail's foot (5.6 m), nothing on the shoulder or the lanes
   let cut = 0;
   // A rock face is as wide as a house: set out by its middle it can hang over the lane (23 December: at 5470 m a slab stood over the
   // right lane in the rendered frames; the game's own build already moves them). It is moved straight out from the road until

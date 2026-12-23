@@ -4,7 +4,12 @@ import json, os, sys, urllib.request
 
 out = sys.argv[1]
 TEX = ['aerial_grass_rock', 'bark_brown_02', 'asphalt_02', 'damp_beach_sand', 'coast_sand_rocks_02', 'forest_ground_04', 'brown_mud_02', 'gravel_road', 'coast_land_rocks_01']
-MOD = ['grass_medium_01', 'grass_medium_02', 'shrub_02', 'shrub_03', 'shrub_04', 'wild_rooibos_bush', 'fern_02', 'rock_07', 'boulder_01', 'coast_rocks_01', 'coast_rocks_02', 'island_tree_01', 'island_tree_02', 'island_tree_03', 'fir_tree_01', 'shrub_01', 'fern_01', 'calathea_orbifolia_01', 'anthurium_botany_01', 'pachira_aquatica_01', 'tree_small_02', 'rock_face_01', 'rock_face_02', 'coast_line_01']
+MOD = ['grass_medium_01', 'grass_medium_02', 'shrub_02', 'shrub_03', 'shrub_04', 'wild_rooibos_bush', 'fern_02', 'rock_07', 'boulder_01', 'coast_rocks_01', 'coast_rocks_02', 'island_tree_01', 'island_tree_02', 'island_tree_03', 'fir_tree_01', 'shrub_01', 'fern_01', 'calathea_orbifolia_01', 'anthurium_botany_01', 'pachira_aquatica_01', 'tree_small_02', 'rock_face_01', 'rock_face_02', 'coast_line_01',
+       # 23 December: more of Poly Haven's scans that belong on a tropical coast (cliffs and shore rocks of its 'smugglers cove' set, ground cover and
+       # weeds, roots, dead wood, a flowering tree); a name that is not there is skipped with a warning
+       'coastal_cliff_01', 'coastal_cliff_02', 'coastal_cliff_04', 'mountainside', 'coast_land_rocks_02', 'coast_land_rocks_03', 'coast_land_rocks_04', 'coast_line_02', 'coast_rocks_03', 'coast_rocks_05',
+       'sand_rocks_small_01', 'rock_09', 'stone_01', 'grass_bermuda_01', 'weed_plant_02', 'nettle_plant', 'periwinkle_plant', 'shrub_sorrel_01', 'celandine_01', 'dandelion_01',
+       'root_cluster_01', 'root_cluster_02', 'single_root', 'dead_tree_trunk', 'dead_tree_trunk_02', 'tree_stump_01', 'dry_branches_medium_01', 'bark_debris_01', 'jacaranda_tree']
 HDR = 'kloppenheim_06_puresky'      # cumulus with dark bases over a warm horizon, the sun low behind one and throwing rays (chosen from skies_preview.py's strips)
 UA = {'User-Agent': 'saltline-bake/1.0'}
 

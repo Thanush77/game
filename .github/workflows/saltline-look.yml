@@ -56,7 +56,7 @@ jobs:
           grep -E '^PV_[A-Z_]+=' Experiments/SaltlineBake/LOOK | while IFS= read -r L; do N=${L%%=*}; N=${N#PV_}; V=$(echo "${L#*=}" | cut -d' ' -f${{ matrix.view }}); echo "$N=$V" >> $GITHUB_ENV; done || true
           # variables for the look (LOOK_EV, LOOK_CURVE, SKY_NAME ...) can follow on later lines of LOOK as NAME=value
           grep -E '^[A-Z_]+=' Experiments/SaltlineBake/LOOK | grep -v -E '^(TURNS|ORBITS|CAPTURES|OFFSETS|PV_[A-Z_]+)=' >> $GITHUB_ENV || true
-          AREA=1 node Experiments/SaltlineBake/export_section.mjs $S0 $((S0 + 300)) ~/section
+          AREA=1 LOOK_RICH=1 node Experiments/SaltlineBake/export_section.mjs $S0 $((S0 + 300)) ~/section
           python3 Experiments/SaltlineBake/fetch_assets.py ~/assets 2>&1 | tail -3
       - name: Path-trace the frame (CPU)
         run: |
