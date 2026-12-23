@@ -68,6 +68,8 @@ jobs:
         if: env.SKIP != '1'
         run: |
           set -o pipefail
+          # (many frames died with exit 143 a minute in: the machine's memory and disk are written down every 10 s so the cause is on record)
+          ( while sleep 10; do echo "MEM $(free -m | awk 'NR==2{print $3}') MB used of $(free -m | awk 'NR==2{print $2}'), disk free $(df -m ~ | awk 'NR==2{print $4}') MB, $(date -u +%H:%M:%S)" >> ~/mem.log; done ) &
           ~/blender/blender -b --python Experiments/SaltlineBake/bake.py -- ~/section ~/assets ~/out $SPP 1024 2>&1 | tee ~/bake.log | grep -E 'STEP|DONE|Error|Traceback|SKY|CAPTURE|SEA|LITTER|AIR|GROUND|SPEED|LIFE|SURF|PLANT|FAR|CAR|PLACE' | tail -n 120
       - name: Save the frame to the branch
         if: always() && env.SKIP != '1'
@@ -82,6 +84,7 @@ jobs:
             for T in models textures; do curl -sS -A 'saltline-bake/1.0' "https://api.polyhaven.com/assets?t=$T" | python3 -c "import json,sys; d=json.load(sys.stdin); [print(k, '|', ','.join(v.get('categories', [])), '|', ','.join(v.get('tags', [])[:12])) for k, v in sorted(d.items())]" > $D/polyhaven-$T.txt || true; done
           fi
           { echo "view ${{ matrix.view }} at $S0 m, $SPP samples, look ${LOOKNAME:-LOOK}"; grep -E -A14 'Traceback' ~/bake.log | tail -n 70; grep -E 'Error|SEA|LITTER|AIR|GROUND|SPEED|LIFE|SURF|PLANT|FAR|CAR|PLACE|DONE' ~/bake.log | tail -n 60; grep -E 'STEP' ~/bake.log | tail -n 30; } > $D/view-${{ matrix.view }}.txt 2>/dev/null || true
+          { echo "--- memory (highest, last)"; sort -t' ' -k2 -n ~/mem.log 2>/dev/null | tail -n 1; tail -n 2 ~/mem.log 2>/dev/null; echo "--- the log's last lines"; tail -n 6 ~/bake.log 2>/dev/null | cut -c1-300; } >> $D/view-${{ matrix.view }}.txt 2>/dev/null || true
           git checkout -q -- Experiments/SaltlineBake/LOOK 2>/dev/null || true
           git config user.name "saltline-bake"; git config user.email "saltline-bake@users.noreply.github.com"
           git add $D && git commit -q -m "SALTLINE look ${GITHUB_RUN_NUMBER}, view ${{ matrix.view }}" || exit 0
