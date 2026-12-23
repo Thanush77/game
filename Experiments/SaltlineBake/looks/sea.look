@@ -1,7 +1,6 @@
-5850 5900 6050 5500 64
-TURNS=40 62 25 62
-VIEWS=2
-PV_SEA_T=0 1.5
+5450 5450 6060 6060 32
+TURNS=12 40 0 32
 LOOK_W=1434
 LOOK_H=660
-# sea 10: the surf back (a name was missing where rocks wear a collar), sea_time run in Blender
+ALIVE=0
+# sea 11: where the sea stands tonight, before any change (to compare with)
