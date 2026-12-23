@@ -159,8 +159,9 @@ if LOOK and os.environ.get('PLAYBACK'):
         # PLAYBACK_CAR=1: not the scenery but the car in it, at the same places and through the same camera: cNNNNNN.png the road with
         # the car standing on it (against the view without it: its shadow and its reflection), dNNNNNN.png the car alone, cut out, in
         # that place's own light, with its depth. PLAYBACK_CROP: the part of the picture they cover (left, right, bottom, top, of 1)
-        _carrun = _film and os.environ.get('PLAYBACK_CAR') == '1' and 'rig' in globals()
-        if _carrun: _views = [v for v in _views if v[4] == 'view']
+        _carrun = _film and os.environ.get('PLAYBACK_CAR') in ('1', '2') and 'rig' in globals()
+        _cars_ = [v for v in _views if v[4] == 'view'] if _carrun else []
+        if os.environ.get('PLAYBACK_CAR') == '1': _views = []          # (2: the views first, then the car, in the one session)
         bpy.context.view_layer.use_pass_z = True; bpy.context.view_layer.update()
         _fo = ct.nodes.new('CompositorNodeOutputFile'); _fo.base_path = OUT; _fo.format.file_format = 'OPEN_EXR'; _fo.format.color_depth = '32'; _fo.file_slots[0].path = 'pbdepth_'
         _rl3 = ct.nodes.new('CompositorNodeRLayers'); ct.links.new(_rl3.outputs['Depth'], _fo.inputs[0]); gl.mix = -1.0      # (no glow spread: every pixel is its own place)
@@ -168,30 +169,6 @@ if LOOK and os.environ.get('PLAYBACK'):
         if _film: gl.mix = -0.8          # (the approved frames' own faint glow)
         scn.render.image_settings.file_format = 'PNG'; scn.render.image_settings.color_mode = 'RGB'; scn.render.image_settings.compression = 15
         print('PLAYBACK', len(_views), 'views here, part', _part, 'of', _of, flush=True)
-        if _carrun:
-            _cr = [float(v) for v in os.environ.get('PLAYBACK_CROP', '0.36 0.92 0.0 0.52').split()]; _z0 = rig.location.z - S['car']['pos'][2]
-            for _o in car_objs: _o.hide_render = False
-            _cs_ = set(car_objs); _rest = [o for o in scn.objects if o not in _cs_ and o is not rig and o.type not in ('LIGHT', 'CAMERA')]; _wasv = {o.name: o.visible_camera for o in _rest}
-            scn.render.use_border = True; scn.render.use_crop_to_border = True
-            scn.render.border_min_x, scn.render.border_max_x, scn.render.border_min_y, scn.render.border_max_y = _cr
-            for name, s_, side, up, kind in _views:
-                t1 = time.time(); e, r, u, f = _pose(s_); i_ = max(0, min(len(_FL) - 2, int(math.floor(s_)))); q_ = s_ - i_
-                co.matrix_world = _PM(((r.x, u.x, -f.x, e.x), (r.y, u.y, -f.y, e.y), (r.z, u.z, -f.z, e.z), (0, 0, 0, 1)))
-                _cp = Vector(_FL[i_]['car']).lerp(Vector(_FL[i_ + 1]['car']), q_); _cy = _FL[i_]['yaw'] + (_FL[i_ + 1]['yaw'] - _FL[i_]['yaw']) * q_
-                rig.location = _cp + Vector((0, 0, _z0)); rig.rotation_euler = (0, 0, _cy + math.pi / 2)
-                cam.angle_x = 2 * math.atan(_tanH); scn.render.resolution_x, scn.render.resolution_y = _W, _H; scn.render.resolution_percentage = 100
-                meta = {'name': name, 'kind': 'car', 's': S['S0'] + s_, 'pos': list(e), 'right': list(r), 'upv': list(u), 'forward': list(f), 'tanH': _tanH, 'tanV': _tanH * _H / _W, 'size': [_W, _H], 'crop': _cr, 'car': list(_cp), 'yaw': _cy}
-                for pre in ('c', 'd'):
-                    alone = pre == 'd'; scn.render.film_transparent = alone; scn.render.image_settings.color_mode = 'RGBA' if alone else 'RGB'
-                    for o in _rest: o.visible_camera = False if alone else _wasv[o.name]
-                    for old in _gl.glob(os.path.join(OUT, 'pbdepth_*.exr')): os.remove(old)
-                    scn.render.filepath = os.path.join(OUT, pre + name[1:] + '.png'); bpy.ops.render.render(write_still=True)
-                _im = bpy.data.images.load(sorted(_gl.glob(os.path.join(OUT, 'pbdepth_*.exr')))[-1]); w_, h_ = _im.size
-                _z = _np.empty(w_ * h_ * 4, _np.float32); _im.pixels.foreach_get(_z); _z = _z.reshape(h_, w_, 4)[::-1, :, 0].copy(); bpy.data.images.remove(_im)
-                _np.savez_compressed(os.path.join(OUT, 'd' + name[1:] + '.z.npz'), z=_np.where(_z < 1e8, _z, 0).astype(_np.float32)); meta['part'] = [w_, h_]
-                meta['seconds'] = round(time.time() - t1, 1); json.dump(meta, open(os.path.join(OUT, 'd' + name[1:] + '.json'), 'w')); json.dump(dict(meta, kind='carroad'), open(os.path.join(OUT, 'c' + name[1:] + '.json'), 'w'))
-                print('PLAYBACK car', name, w_, h_, 'seconds', meta['seconds'], flush=True)
-            _views = []
         for name, s_, side, up, kind in _views:
             t1 = time.time(); e, r, u, f = _pose(s_, side, up)
             co.matrix_world = _PM(((r.x, u.x, -f.x, e.x), (r.y, u.y, -f.y, e.y), (r.z, u.z, -f.z, e.z), (0, 0, 0, 1)))
@@ -221,6 +198,29 @@ if LOOK and os.environ.get('PLAYBACK'):
             if kind == 'test' or _keep: _np.savez_compressed(os.path.join(OUT, name + '.z.npz'), q=_q(_z, _sky))
             meta['seconds'] = round(time.time() - t1, 1); json.dump(meta, open(os.path.join(OUT, name + '.json'), 'w'))
             print('PLAYBACK view', name, kind, w_, h_, 'sky', round(float(_sky.mean()), 3), 'seconds', meta['seconds'], flush=True)
+        if _carrun:
+            _cr = [float(v) for v in os.environ.get('PLAYBACK_CROP', '0.36 0.92 0.0 0.52').split()]; _z0 = rig.location.z - S['car']['pos'][2]
+            for _o in car_objs: _o.hide_render = False
+            _cs_ = set(car_objs); _rest = [o for o in scn.objects if o not in _cs_ and o is not rig and o.type not in ('LIGHT', 'CAMERA')]; _wasv = {o.name: o.visible_camera for o in _rest}
+            scn.render.use_border = True; scn.render.use_crop_to_border = True
+            scn.render.border_min_x, scn.render.border_max_x, scn.render.border_min_y, scn.render.border_max_y = _cr
+            for name, s_, side, up, kind in _cars_:
+                t1 = time.time(); e, r, u, f = _pose(s_); i_ = max(0, min(len(_FL) - 2, int(math.floor(s_)))); q_ = s_ - i_
+                co.matrix_world = _PM(((r.x, u.x, -f.x, e.x), (r.y, u.y, -f.y, e.y), (r.z, u.z, -f.z, e.z), (0, 0, 0, 1)))
+                _cp = Vector(_FL[i_]['car']).lerp(Vector(_FL[i_ + 1]['car']), q_); _cy = _FL[i_]['yaw'] + (_FL[i_ + 1]['yaw'] - _FL[i_]['yaw']) * q_
+                rig.location = _cp + Vector((0, 0, _z0)); rig.rotation_euler = (0, 0, _cy + math.pi / 2)
+                cam.angle_x = 2 * math.atan(_tanH); scn.render.resolution_x, scn.render.resolution_y = _W, _H; scn.render.resolution_percentage = 100
+                meta = {'name': name, 'kind': 'car', 's': S['S0'] + s_, 'pos': list(e), 'right': list(r), 'upv': list(u), 'forward': list(f), 'tanH': _tanH, 'tanV': _tanH * _H / _W, 'size': [_W, _H], 'crop': _cr, 'car': list(_cp), 'yaw': _cy}
+                for pre in ('c', 'd'):
+                    alone = pre == 'd'; scn.render.film_transparent = alone; scn.render.image_settings.color_mode = 'RGBA' if alone else 'RGB'
+                    for o in _rest: o.visible_camera = False if alone else _wasv[o.name]
+                    for old in _gl.glob(os.path.join(OUT, 'pbdepth_*.exr')): os.remove(old)
+                    scn.render.filepath = os.path.join(OUT, pre + name[1:] + '.png'); bpy.ops.render.render(write_still=True)
+                _im = bpy.data.images.load(sorted(_gl.glob(os.path.join(OUT, 'pbdepth_*.exr')))[-1]); w_, h_ = _im.size
+                _z = _np.empty(w_ * h_ * 4, _np.float32); _im.pixels.foreach_get(_z); _z = _z.reshape(h_, w_, 4)[::-1, :, 0].copy(); bpy.data.images.remove(_im)
+                _np.savez_compressed(os.path.join(OUT, 'd' + name[1:] + '.z.npz'), z=_np.where(_z < 1e8, _z, 0).astype(_np.float32)); meta['part'] = [w_, h_]
+                meta['seconds'] = round(time.time() - t1, 1); json.dump(meta, open(os.path.join(OUT, 'd' + name[1:] + '.json'), 'w')); json.dump(dict(meta, kind='carroad'), open(os.path.join(OUT, 'c' + name[1:] + '.json'), 'w'))
+                print('PLAYBACK car', name, w_, h_, 'seconds', meta['seconds'], flush=True)
     except Exception:
         import traceback; traceback.print_exc()
     T['playback'] = True; json.dump(T, open(os.path.join(OUT, 'timing.json'), 'w'), indent=1); print('DONE playback', flush=True); sys.exit(0)

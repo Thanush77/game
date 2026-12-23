@@ -84,7 +84,7 @@ jobs:
             SRC=$P
             # (a view's full-size picture is kept as the phone will have it: decoded back from its ASTC blocks, for mirror.py)
             case $N in v*) "$ASTC_BIN" -cl $P ~/pack/$N.astc ${PLAYBACK_BLOCK:-6x6} -medium -silent; cp $N.d16 ~/pack/; "$ASTC_BIN" -dl ~/pack/$N.astc /tmp/dec.png -silent && SRC=/tmp/dec.png ;; esac
-            cp $N.json ~/pack/; [ -f $N.z.npz ] && cp $N.z.npz ~/pack/
+            cp $N.json ~/pack/; [ "${PLAYBACK_PNG:-}" = 1 ] && cp $P ~/pack/; [ -f $N.z.npz ] && cp $N.z.npz ~/pack/
             python3 -c "
           import sys; from PIL import Image
           im = Image.open(sys.argv[1]).convert('RGB'); full = sys.argv[3] == '1'

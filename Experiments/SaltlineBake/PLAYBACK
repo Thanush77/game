@@ -1,8 +1,11 @@
-6060 6360 0 30 3 48 6
+6060 6360 33 99 3 48 12
 PLAYBACK_CAM=film
-PLAYBACK_CAR=1
+PLAYBACK_CAR=2
+PLAYBACK_PNG=1
 PLAYBACK_TANH=0.86
 PLAYBACK_W=3264
 PLAYBACK_H=1536
+PLAYBACK_GRID=544
+PLAYBACK_KEEP=1
 ALIVE_TRAFFIC=0
-# the car itself, in the light of the same eleven places, cut out, and the road under it with its shadow (23 December 18:25)
+# on from the jungle bend: 23 views, 6093 to 6159 m, each with the car (23 December 19:25); not further, the built scene ends at 6360 m
