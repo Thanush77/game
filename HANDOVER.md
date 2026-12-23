@@ -443,8 +443,9 @@ note the run id of workflow `saltline-area`; write that id into `Experiments/Sal
 `saltline-auto` waits for the export, runs the light bake on 16 machines and publishes branch `saltline-stream-<auto run id>`.
 Export about 90 minutes, bake about 70.
 
-**Levels** (all the 1 km route 5400 to 6400 m, daylight): see the table in `Docs/SALTLINE-GAPS.md`. Level 21 is the last one
-looked at as this is written; 22 (rail lit) and 23 (ground fixed) were baking at 04:40.
+**Levels** (all the 1 km route 5400 to 6400 m, daylight): see the table in `Docs/SALTLINE-GAPS.md`. Level 23
+(`saltline-stream-51183945118`, commit `1e1debe6fbefd48cb4d749fea73adcdb84ba9260`) is the one to put on the phone: rail lit,
+ground fixed, looked at in the phone view at 06:17 on the 23rd.
 
 **On the Mac.** The lane's files are as in section 10, plus: `FULL_COPY` (the Mac fetches every region and copies the level
 to the phone over the cable; the phone's own download was too slow), `TG_CHECK` (asks the Mac's Telegram session whether it is

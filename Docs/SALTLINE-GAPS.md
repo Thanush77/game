@@ -205,7 +205,7 @@ Levels 20 and 21 (the first two daylight kilometres) were published at 02:35 and
 | 20 | `saltline-stream-51130634573` | `e1aebb89d366e698361bfb04664b36771efa0797` | daylight km, state of look 7 (old flat rail, damp patches baked into the road); 1463 MB, 1014 files |
 | 21 | `saltline-stream-51148996180` | `37f00c62412c410e7c0001b04dd144e559878c37` | look 12: W-beam rail, thick verge, leaf greens; 1521 MB |
 | 22 | `saltline-stream-51183095595` | `260f8a4fac564db711efeeb600cbbfe082adf2c1` | 21 plus the rail's light fixed (seen in the phone view at 05:45: no rail texel unlit, median light 0.19 where level 21 had 0.004), the wing, paint; 1596 MB |
-| 23 | `saltline-stream-51183945118` (when its bake ends) | | 22 plus the ground fixed (below), grey-brown gravel, mottled shoulder |
+| 23 | `saltline-stream-51183945118` | `1e1debe6fbefd48cb4d749fea73adcdb84ba9260` | 22 plus the ground fixed (seen in the phone view at 06:17: earth, grass and a green hill where levels 19 to 22 had flat orange), grey-brown gravel, mottled shoulder; 1603 MB. **The level to put on the phone.** |
 
 **Found by looking, with the cause of each:**
 
@@ -272,3 +272,16 @@ chart: give every small foliage chart a single texel (all its corners read the s
 and light it at the card's middle. That should bring a road tile's light under 4 MB and cut the tiles' download (825 MB of
 the level's 1.5 GB) by a large part. It needs `surface_bake.py tiles` and `light` changed together and a bake to try it on.
 The grass itself (22 tufts a metre each side) is also most of a road tile's 250,000 to 350,000 triangles.
+
+### State at 06:20 IST, 23 December (the hour Andrew set)
+
+- Level 23 is the candidate. `Reports/local/saltline-lane/STREAM_SHA` on the Mac holds its commit; `VARIANTS` is
+  `-loud -no-traffic -rt -reach 300` (a second run that keeps less of the level in memory, to see what memory does).
+  No phone run was started.
+- The Mac has 2.1 GB free; the level is 1.6 GB and `FULL_COPY` fetches it to the Mac first. The old copy of level 19
+  (`Reports/local/saltline-small/saltline503ec3e.stream`, most of that folder's 1 GB) can go, with Andrew's leave.
+- In git but in no level yet: rock faces moved back from the road in the rendered frames (the game's build already did),
+  matt ground behind the rail, the car's splitter as a thin lip and smaller wing end plates (they reach the phone's car
+  with the next export), the rail's daylight brightness (engine).
+- The car in the phone's level 23 still carries the plank-like splitter and the large end plates.
+
