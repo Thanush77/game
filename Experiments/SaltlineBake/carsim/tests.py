@@ -73,3 +73,35 @@ if __name__ == '__main__':
         res = [run(m, wet) for m in mods]
         print('\nwet = %.1f %s' % (wet, ' | '.join(mods)))
         for k in res[0]: print('  %-44s %s' % (k, '   '.join('%8.2f' % (r[k] if r[k] is not None else -1) for r in res)))
+
+def body(mod='car'):
+    """The body on its springs (the copy of DriveCar.suspension): what a camera beside the car would see."""
+    M = importlib.import_module(mod); out = {}
+    if not hasattr(M.Car, 'suspension'): return out
+    def held(ax, ay, u=0.0, T=3.0, dt=1 / 480.0):
+        c = M.Car(); c.u = u; c.ax = ax; c.ay = ay; t = 0
+        while t < T: c.suspension(dt, (0, 0, 0, 0)); t += dt
+        return c
+    c = held(0, 9.81); out['roll, deg for each g'] = math.degrees(c.rollB); out['outer front tyre flatter at 1 g, mm'] = c.squash[1] * 1000
+    out['load moved to the outer wheels at 1 g, N (front, rear)'] = (c.load[1] - c.load[0]) / 2, (c.load[3] - c.load[2]) / 2
+    c = held(-9.81, 0); out['dive at 1 g of braking, deg'] = -math.degrees(c.pitchB); out['nose down / tail up at 1 g of braking, mm'] = c.travel[0] * 1000, -c.travel[2] * 1000
+    c = held(0, 0, u=250 / 3.6); out['body lower at 250 km/h, mm'] = -c.heave * 1000
+    # the whole car, physics and body together at 120 frames a second: a standing start, then the brakes
+    c = M.Car(); dt = 1 / 120.0; t = 0; squat = 0; dive = 0
+    while c.u * 3.6 < 160 and t < 20:
+        for _ in range(4): c.step(dt / 4, 1, 0, 0); c.suspension(dt / 4, (0, 0, 0, 0))
+        t += dt; squat = max(squat, math.degrees(c.pitchB))
+    while c.u > 3:
+        for _ in range(4): c.step(dt / 4, 0, 1, 0); c.suspension(dt / 4, (0, 0, 0, 0))
+        dive = max(dive, -math.degrees(c.pitchB))
+    out['most squat in a standing start, deg'] = squat; out['most dive braking from 160 km/h, deg'] = dive
+    # all four wheels up a 20 mm step: how the body settles
+    for fps in (480, 120):
+        c = M.Car(); t = 0; hs = []; d = 1.0 / fps
+        while t < 2.0: c.suspension(d, (0.02,) * 4); t += d; hs.append(c.heave)
+        cross = [i for i in range(1, len(hs)) if (hs[i - 1] - 0.02) * (hs[i] - 0.02) < 0]
+        out['a 20 mm step at %d steps a second: overshoot %%, Hz' % fps] = (max(hs) / 0.02 - 1) * 100, (1 / (2 * (cross[1] - cross[0]) * d) if len(cross) > 1 else 0)
+    return out
+if __name__ == '__main__':
+    print('\nthe body on its springs (car.py)')
+    for k, v in body().items(): print('  %-62s %s' % (k, '  '.join('%.2f' % x for x in v) if isinstance(v, tuple) else '%.2f' % v))
