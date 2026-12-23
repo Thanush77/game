@@ -24,6 +24,43 @@ if DAY and not AREA_RUN and globals().get('_SEA_SHALLOWS'):
         _P = 110                                                    # the shore runs on past the ends of the stretch: its last row is carried out
         _H = _np.pad(_Ht, _P, mode='edge'); _GY, _GX = _H.shape; _gx0 = _bx[0] - _P; _gy0 = _bx[1] - _P
         _land = _H > 0.03
+        # The shore a frame shows is not the terrain's alone: the scanned pieces of coast (slabs of rock and sand some tens of metres
+        # long, set along the waterline) reach out over the water and ARE the shore there. Each one's own corners, set where the
+        # frame sets it (p38_place.py: one piece of its file, turned and scaled), are dropped onto the map: where one stands above
+        # the water, that is land.
+        _nsc = 0
+        try:
+            _Hs = _np.full((_GY, _GX), -9.0, _np.float32); _byc = {}
+            for _it in S['items']:
+                if any(k_ in _it['m'] for k_ in ('coast', 'rock', 'boulder', 'stone')): _byc.setdefault(_it['m'], []).append(_it)
+            for _m, _lst in _byc.items():
+                _cols = sorted([c_ for c_ in bpy.data.collections if c_.name.startswith('v_%s_' % _m) and c_.name[len(_m) + 3:].isdigit()], key=lambda c_: int(c_.name.rsplit('_', 1)[1]))
+                if not _cols and _m in protos: _cols = [protos[_m]]
+                if not _cols: continue
+                _vc = []
+                for c_ in _cols:
+                    _pp = []
+                    for o_ in c_.all_objects:
+                        if o_.type != 'MESH' or len(o_.data.vertices) == 0: continue
+                        _v = _np.empty(len(o_.data.vertices) * 3, _np.float32); o_.data.vertices.foreach_get('co', _v); _v = _v.reshape(-1, 3)
+                        _Mo = _np.array(o_.matrix_world, _np.float32); _pp.append(_v @ _Mo[:3, :3].T + _Mo[:3, 3])
+                    _vc.append(_np.concatenate(_pp) if _pp else _np.zeros((0, 3), _np.float32))
+                for _jn, _it in enumerate(_lst):
+                    _v = _vc[(_jn * 7 + int(abs(_it['x']) * 13)) % len(_vc)]
+                    if not len(_v): continue
+                    _s = float(_it['s']); _cr = math.cos(_it['r']); _sr = math.sin(_it['r'])
+                    _zz = _it['z'] + _s * _v[:, 2]
+                    _xi = _np.rint(_it['x'] + _s * (_v[:, 0] * _cr - _v[:, 1] * _sr) - _gx0).astype(_np.int64); _yj = _np.rint(_it['y'] + _s * (_v[:, 0] * _sr + _v[:, 1] * _cr) - _gy0).astype(_np.int64)
+                    _okv = (_zz > 0.06) & (_xi >= 0) & (_xi < _GX) & (_yj >= 0) & (_yj < _GY)
+                    if _okv.any(): _np.maximum.at(_Hs, (_yj[_okv], _xi[_okv]), _zz[_okv]); _nsc += 1
+            _sl = _Hs > 0.06
+            _g1 = _sl.copy(); _g1[1:, :] |= _sl[:-1, :]; _g1[:-1, :] |= _sl[1:, :]; _g1[:, 1:] |= _sl[:, :-1]; _g1[:, :-1] |= _sl[:, 1:]          # close the gaps between corners
+            _e1 = _g1.copy(); _e1[1:, :] &= _g1[:-1, :]; _e1[:-1, :] &= _g1[1:, :]; _e1[:, 1:] &= _g1[:, :-1]; _e1[:, :-1] &= _g1[:, 1:]
+            _sl = _sl | _e1
+            print('SEA shore pieces:', _nsc, 'scanned pieces stand in or by the water; they add', int((_sl & ~_land).sum()), 'm2 of land to the terrain\'s', int(_land.sum()), flush=True)
+            _land = _land | _sl
+        except Exception:
+            import traceback; traceback.print_exc()
         # ---- the way to the nearest land, exactly (rows first, then the columns within 100 m)
         _idx = _np.broadcast_to(_np.arange(_GX, dtype=_np.int64)[None, :], (_GY, _GX))
         _lf = _np.maximum.accumulate(_np.where(_land, _idx, -10 ** 6), axis=1); _rt = _np.minimum.accumulate(_np.where(_land, _idx, 10 ** 6)[:, ::-1], axis=1)[:, ::-1]
