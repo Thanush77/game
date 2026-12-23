@@ -138,6 +138,7 @@ if DAY and not AREA_RUN and globals().get('_SEA_SHALLOWS'):
             _z = _np.where(_land, _z, _z + 0.30 * _np.clip(_F, 0, 1) ** 2 * (_bar + 0.4 * _np.exp(-((_ds - 12.0) / 4.0) ** 2)) * (0.6 + 0.8 * _lump))
             return _z, _F
         _z, _F = _surf(0.0); _Fc = _np.zeros_like(_F)
+        _torn = _ss(-0.25, 0.35, _n2 + 0.6 * _n1)                     # (the rocks' collars below use it)
         # rocks standing in the water wear a collar of foam
         _nr = 0
         for _it in S['items']:

@@ -41,7 +41,7 @@ def water():
         try:
             if AREA_RUN: raise StopIteration
             gi_ = N.new('ShaderNodeNewGeometry'); hz_ = N.new('ShaderNodeVectorMath'); hz_.operation = 'MULTIPLY'; hz_.inputs[1].default_value = (1, 1, 0); L.new(gi_.outputs['Incoming'], hz_.inputs[0])
-            am_ = N.new('ShaderNodeMath'); am_.operation = 'MULTIPLY_ADD'; am_.inputs[1].default_value = float(os.environ.get('SEA_TILT', '0.14')); am_.inputs[2].default_value = 0.01; L.new(slr.outputs[0], am_.inputs[0])
+            am_ = N.new('ShaderNodeMath'); am_.operation = 'MULTIPLY_ADD'; am_.inputs[1].default_value = float(os.environ.get('SEA_TILT', '0.11')); am_.inputs[2].default_value = 0.01; L.new(slr.outputs[0], am_.inputs[0])
             vs_ = N.new('ShaderNodeVectorMath'); vs_.operation = 'SCALE'; L.new(hz_.outputs[0], vs_.inputs[0]); L.new(am_.outputs[0], vs_.inputs['Scale'])
             va_ = N.new('ShaderNodeVectorMath'); va_.operation = 'ADD'; L.new(bump.outputs['Normal'], va_.inputs[0]); L.new(vs_.outputs[0], va_.inputs[1])
             vn_ = N.new('ShaderNodeVectorMath'); vn_.operation = 'NORMALIZE'; L.new(va_.outputs[0], vn_.inputs[0]); L.new(vn_.outputs[0], b.inputs['Normal'])

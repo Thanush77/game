@@ -1,8 +1,7 @@
-5850 5850 5900 6050 64
-TURNS=40 40 62 25
+5850 5900 6050 5500 64
+TURNS=40 62 25 62
 VIEWS=2
-PV_SEA_TILT=0.10 0.20
 PV_SEA_T=0 1.5
 LOOK_W=1434
 LOOK_H=660
-# sea 9: sea_time (the second frame is 1.5 s later) and the open water leaning toward the eye, two strengths
+# sea 10: the surf back (a name was missing where rocks wear a collar), sea_time run in Blender
