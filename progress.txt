@@ -1,8 +1,4 @@
-13:45:45
-AREA cards calathea_orbifolia_01_v0 357 x3 size 0.76 0.42
-AREA calathea_orbifolia_01_v1 moved back from the road 23
-AREA cards calathea_orbifolia_01_v1 357 x3 size 0.56 0.3
-AREA calathea_orbifolia_01_v2 moved back from the road 20
+13:49:47
 AREA cards calathea_orbifolia_01_v2 357 x3 size 0.52 0.28
 AREA calathea_orbifolia_01_v3 moved back from the road 24
 AREA cards calathea_orbifolia_01_v3 357 x3 size 0.25 0.13
@@ -29,9 +25,13 @@ AREA cards pachira_aquatica_01_v0 135 x3 size 0.93 1.3
 AREA pachira_aquatica_01_v1 moved back from the road 2
 AREA cards pachira_aquatica_01_v1 135 x3 size 0.78 0.74
 AREA pachira_aquatica_01_v2 moved back from the road 5
+AREA cards pachira_aquatica_01_v2 135 x3 size 1.29 1.15
+AREA pachira_aquatica_01_v3 moved back from the road 3
+AREA cards pachira_aquatica_01_v3 135 x3 size 1.39 1.9
+AREA cards island_tree_02_lod 42 x3 size 5.63 3.41
 ---
-Fra:1 Mem:3174.69M (Peak 5179.08M) | Time:00:05.97 | Compositing | Operation 12-12
-Fra:1 Mem:3174.69M (Peak 5179.08M) | Time:00:05.97 | Compositing | Operation 13-12
-Saved: '/home/runner/area/tex/card_pachira_aquatica_01_v2_a1.png'
-Time: 00:05.98 (Saving: 00:00.01)
+Fra:1 Mem:3210.27M (Peak 5730.06M) | Time:00:16.73 | Compositing | Operation 12-12
+Fra:1 Mem:3210.27M (Peak 5730.06M) | Time:00:16.73 | Compositing | Operation 13-12
+Saved: '/home/runner/area/tex/card_island_tree_03_lod_a1.png'
+Time: 00:16.80 (Saving: 00:00.06)
 
