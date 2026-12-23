@@ -14,7 +14,14 @@ if DAY and not AREA_RUN and globals().get('_SEA_SHALLOWS') and os.environ.get('S
             _ci = int(round(_it['x'] - _gx0)); _cj = int(round(_it['y'] - _gy0))
             if not (6 <= _ci < _GX - 6 and 6 <= _cj < _GY - 6) or (_land[_cj, _ci] and _din[_cj, _ci] > 1.5) or _ds[_cj, _ci] > 45 or _it['z'] < -3.0: continue
             _rk.append((float(_it['x']), float(_it['y']), min(3.0, 0.5 + 0.7 * float(_it.get('s', 1.0))), len(_rk)))
-        _shr.rocks = _rk[:160]
+        # where the scanned rocks of the shore meet the sea (land the terrain itself does not have), waves strike them: a point every nine metres or more
+        _bare = _np.zeros_like(_land); _bare[:] = _H <= 0.03; _edge = _land & _bare; _wet4 = ~_land; _edge &= _np.roll(_wet4, 1, 1) | _np.roll(_wet4, -1, 1) | _np.roll(_wet4, 1, 0) | _np.roll(_wet4, -1, 0); _edge[:3] = _edge[-3:] = False; _edge[:, :3] = _edge[:, -3:] = False
+        _ej, _ei = _np.nonzero(_edge); _ord = _np.random.RandomState(4).permutation(len(_ej)); _got = []
+        for _o in _ord:
+            _x0, _y0 = float(_gx0 + _ei[_o]), float(_gy0 + _ej[_o])
+            if all((_x0 - q_[0]) ** 2 + (_y0 - q_[1]) ** 2 > 81.0 for q_ in _got): _got.append((_x0, _y0))
+        _rk += [(x_, y_, 0.7 + 0.9 * ((k_ * 0.618) % 1.0), 1000 + k_) for k_, (x_, y_) in enumerate(_got)]
+        _shr.rocks = _rk[:220]
         # corners: every square metre p57 kept, cut _sq by _sq
         _W = (_GX - 1) * _sq + 1; _a = _np.arange(_sq); _q0 = ((_jj[:, None, None] * _sq + _a[None, :, None]) * _W + _ii[:, None, None] * _sq + _a[None, None, :]).ravel().astype(_np.int64)
         _qf = _np.stack([_q0, _q0 + 1, _q0 + _W + 1, _q0 + _W], -1); _uf, _if = _np.unique(_qf.ravel(), return_inverse=True); _qf = _if.reshape(-1, 4).astype(_np.int32)
@@ -65,7 +72,7 @@ if DAY and not AREA_RUN and globals().get('_SEA_SHALLOWS') and os.environ.get('S
             _sx = []; _tt = float(os.environ.get('SEA_T', '0') or 0); _amt = _np.where(_fade > 0.9, _np.clip(_ro, 0, 1) ** 2 * _np.clip(_co[:, 2], 0, 1.5), 0)
             _k1 = _np.nonzero(_amt > 0.05)[0]
             if len(_k1): _sx.append(_np.stack(_sc.spatter(_co[_k1, 0].astype(float), _co[_k1, 1].astype(float), _co[_k1, 2].astype(float), _amt[_k1], _shr.pick(_shr.gx, _px[_k1], _py[_k1]), _shr.pick(_shr.gy, _px[_k1], _py[_k1]), 60000, 5), -1))
-            for _q, (_rx, _ry, _rr, _) in enumerate(_shr.rocks[:60]):
+            for _q, (_rx, _ry, _rr, _) in enumerate(_shr.rocks[:90]):
                 _b4 = _np.stack([_np.broadcast_to(_np.asarray(v_, float), (900,)) for v_ in _sc.burst(_shr, _rx, _ry, _rr, 0.35 * _rr, _tt, 900, 100 + _q)], -1); _sx.append(_b4[_b4[:, 3] > 0.001])
             _sx = _np.concatenate(_sx) if _sx else _np.zeros((0, 4)); _sx = _sx[_np.isfinite(_sx).all(1)]
             if len(_sx):

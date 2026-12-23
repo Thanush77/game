@@ -204,6 +204,30 @@ if DAY:
     _cm = _rn.nodes.new('ShaderNodeMix'); _cm.data_type = 'RGBA'; _rn.links.new(_mr.outputs[0], _cm.inputs[0]); _cm.inputs[6].default_value = (0.47, 0.49, 0.5, 1); _cm.inputs[7].default_value = (0.25, 0.25, 0.24, 1) if os.environ.get('CLEAN', '1') == '0' else (0.4, 0.415, 0.42, 1)
     _rn.links.new(_cm.outputs[2], _rb.inputs['Base Color'])
     _rr = _rn.nodes.new('ShaderNodeMapRange'); _rr.inputs[3].default_value = 0.55; _rr.inputs[4].default_value = 0.85; _rn.links.new(_mr.outputs[0], _rr.inputs[0]); _rn.links.new(_rr.outputs[0], _rb.inputs['Roughness'])
+    if not AREA_RUN and os.environ.get('CLEAN', '1') != '0':
+        try:          # galvanised steel close by: zinc flowers a finger wide, each its own grey and its own sheen; half metal, so it carries the sky and the road along its waves
+            _vz = _rn.nodes.new('ShaderNodeTexVoronoi'); _vz.inputs['Scale'].default_value = 55.0; _rn.links.new(_tc.outputs['Object'], _vz.inputs['Vector']); _sz = _rn.nodes.new('ShaderNodeSeparateColor'); _rn.links.new(_vz.outputs['Color'], _sz.inputs[0])
+            _kz = _rn.nodes.new('ShaderNodeMapRange'); _kz.inputs[3].default_value = 0.86; _kz.inputs[4].default_value = 1.12; _rn.links.new(_sz.outputs[0], _kz.inputs[0]); _hz = _rn.nodes.new('ShaderNodeHueSaturation'); _rn.links.new(_cm.outputs[2], _hz.inputs['Color']); _rn.links.new(_kz.outputs[0], _hz.inputs['Value']); _rn.links.new(_hz.outputs['Color'], _rb.inputs['Base Color'])
+            _cm.inputs[6].default_value = (0.40, 0.415, 0.425, 1); _cm.inputs[7].default_value = (0.30, 0.315, 0.32, 1); _rb.inputs['Metallic'].default_value = 0.5; _rr.inputs[3].default_value = 0.36; _rr.inputs[4].default_value = 0.6
+            # the beam comes in lengths of four metres: at every post two of them lap, held by eight bolts, a ninth through the post
+            import numpy as _npl
+            _rv = _npl.empty(len(rail.data.vertices) * 3, _npl.float32); rail.data.vertices.foreach_get('co', _rv); _rv = _rv.reshape(-1, 3).astype(float) @ _npl.array(rail.matrix_world)[:3, :3].T; _rg = _rv.reshape(-1, 11, 3); _rc = _rg.mean(1); _V = []; _F = []; _nv = 0
+            for x, y, z, yaw in S['posts']:
+                i_ = int(((_rc[:, :2] - (x, y)) ** 2).sum(1).argmin()); j_ = i_ + 1 if i_ + 1 < len(_rc) and ((_rc[i_ + 1] - _rc[i_]) ** 2).sum() < 1.6 else i_ - 1
+                if ((_rc[i_, :2] - (x, y)) ** 2).sum() > 1.5 or j_ < 0 or ((_rc[j_] - _rc[i_]) ** 2).sum() > 1.6: continue
+                al = _rc[j_] - _rc[i_]; ln = _npl.linalg.norm(al); al /= ln; at_ = float((_npl.array([x, y]) - _rc[i_, :2]) @ al[:2]); face = _npl.array([al[1], -al[0], 0.0]); face /= _npl.linalg.norm(face); bulge = (_rg[i_, 2] - _rg[i_, 0]) @ face; face = face * (1 if bulge > 0 else -1)
+                pr = lambda d_: _rg[i_] + (_rg[j_] - _rg[i_]) * ((at_ + d_) / ln)
+                A_, B_ = pr(-0.16), pr(0.16); _V += [A_ + face * 0.004, B_ + face * 0.004, A_ - al * 0.004, B_ + al * 0.004]
+                for a0, b0 in ((0, 11), (22, 0), (11, 33)): _F += [(_nv + a0 + k, _nv + b0 + k, _nv + b0 + k + 1, _nv + a0 + k + 1) for k in range(10)]
+                _nv += 44
+                for d_, w_ in [(sx * 0.105, k_) for sx in (-1, 1) for k_ in (1.0, 3.5, 6.5, 9.0)] + [(0.0, 5.0)]:
+                    k0 = int(min(9, math.floor(w_))); c0 = pr(d_)[k0] * (1 - w_ + k0) + pr(d_)[k0 + 1] * (w_ - k0) + face * 0.004; R_ = 0.013 if w_ != 5.0 else 0.02; an = _npl.arange(6) * math.pi / 3; o_ = _npl.cos(an)[:, None] * al + _npl.sin(an)[:, None] * _npl.array([0, 0, 1.0])
+                    _V += [c0 + o_ * R_, c0 + o_ * R_ + face * 0.010, c0 + o_ * R_ * 0.55 + face * 0.0135]
+                    for a0 in (0, 6): _F += [(_nv + a0 + k, _nv + a0 + (k + 1) % 6, _nv + a0 + 6 + (k + 1) % 6, _nv + a0 + 6 + k) for k in range(6)]
+                    _F += [(_nv + 12, _nv + 13, _nv + 14, _nv + 15), (_nv + 12, _nv + 15, _nv + 16, _nv + 17)]; _nv += 18
+            _lm = bpy.data.meshes.new('rail_laps'); _lm.from_pydata(_npl.concatenate(_V).tolist(), [], _F); _lm.update(); _lm.materials.append(rail.data.materials[0]); scn.collection.objects.link(bpy.data.objects.new('rail_laps', _lm)); print('RAIL laps and bolts:', len(_F), 'faces', flush=True)
+        except Exception:
+            import traceback; traceback.print_exc()
 for o in (road, rail):
     for p in o.data.polygons: p.use_smooth = True
 post_mat = metal('post', (0.42, 0.43, 0.45), 0.5)
