@@ -1,5 +1,5 @@
 # SALTLINE bake part: runs inside bake.py's namespace. Owner: what is alive in the place (23 December, afternoon; path-traced frames only).
-# "The location should feel live, not only the car": traffic coming the other way, a rickshaw, a parked car and a scooter at the
+# "The location should feel live, not only the car": traffic coming the other way, a parked car and a scooter at the
 # stall, people there, on the verge, by the boats and on the beach, dogs, goats, hens, egrets, crows, banners in the wind, smoke from
 # the stove, leaves blown over the road. The meshes are made ahead by alive/shapes.py (alive/*.npz) and only set out here.
 # alive_time(t) moves all of it to the second t, in place (a film calls it for every frame; LIFE_T sets it for a still).
@@ -116,20 +116,19 @@ if DAY and not AREA_RUN and S.get('life') and os.environ.get('ALIVE', '1') != '0
         try:
             s = _asites.get('stall')
             if s:
-                b, tr = _vehicle('rickshaw', _vmats((0.04, 0.2, 0.09), (0.66, 0.44, 0.03)), 'wheelsmall', 0.22); b.matrix_world = _aM(s.P(7.7, -5.6, 0.035), s.hd + 0.12)
                 b, tr = _vehicle('hatch', _vmats((0.5, 0.5, 0.48)), 'wheelcar', 0.285); b.matrix_world = _aM(s.P(7.6, 5.2, 0.035), s.hd - 0.1)
                 b, tr = _vehicle('scooter', _vmats((0.36, 0.05, 0.03)), 'wheelsmall', 0.22); b.matrix_world = _aM(s.P(8.9, 1.9, 0.035), s.hd + 1.1, 0, 0.12)
                 _still(s, 'bicycle', [_amat('frame', (0.03, 0.05, 0.11), 0.4, coat=0.4, dirt=0.4), _adark, _adark, _alampf, _alampr, _adark, _atyre, _arim], 12.9, -2.62, math.pi / 2, tilt=-0.14)
                 _stand(s, 'standc', _pmats(0, (0.55, 0.52, 0.45), (0.1, 0.09, 0.08)), 12.0, -0.5, -math.pi / 2)                                # behind the counter
                 _stand(s, 'stande', _pmats(1, (0.13, 0.25, 0.4), (0.24, 0.21, 0.16)), 10.05, 0.35, math.pi / 2 + 0.2, 1.0); _stand(s, 'standd', _pmats(2, (0.5, 0.17, 0.07), (0.1, 0.17, 0.25)), 9.95, 1.15, math.pi / 2 - 0.25, 0.95)
-                _stand(s, 'standb', _pmats(0, (0.5, 0.42, 0.12), (0.07, 0.08, 0.1), hat=(0.1, 0.12, 0.2)), 8.6, -3.1, 2.2, 1.01)                                                              # the rickshaw's driver, waiting
+                _stand(s, 'standb', _pmats(0, (0.5, 0.42, 0.12), (0.07, 0.08, 0.1), hat=(0.1, 0.12, 0.2)), 8.6, -3.1, 2.2, 1.01)                                                              # a man waiting
                 _still(s, 'sit', _pmats(3, (0.32, 0.35, 0.33), (0.13, 0.1, 0.08), hat=(0.3, 0.05, 0.04)), 8.65, -8.3, -math.pi / 2 + 0.1, dz=0.0)                                                            # on the bench
                 _still(s, 'doglying', _beastm((0.36, 0.22, 0.11)), 10.2, 2.9, 2.6)
                 for k in range(6):                                                    # hens scratching about
                     a, r_ = _arnd.uniform(0, 6.28), _arnd.uniform(0.5, 2.4); ob = _aobj('hen', _beastm((0.3, 0.12, 0.05) if k % 3 else (0.6, 0.56, 0.5), (0.25, 0.16, 0.05), (0.5, 0.03, 0.02))); c = s.P(9.4 + r_ * math.sin(a), 11.0 + r_ * math.cos(a), 0.0)
                     def f(t, ob=ob, c=c, k=k): ob.matrix_world = _aM(c + _AV((0.25 * math.sin(t * 0.4 + k * 2), 0.25 * math.cos(t * 0.33 + k), 0)), k * 1.7 + 0.8 * math.sin(t * 0.4 + k), -0.35 * max(0, math.sin(t * 2.3 + k * 1.9)) ** 3)
                     _MOVE.append(f)
-                print('LIFE people, a rickshaw, a parked car, a scooter and a bicycle at the stall', flush=True)
+                print('LIFE people, a parked car, a scooter and a bicycle at the stall', flush=True)
         except Exception:
             _atb.print_exc()
         # ------------------------------------------------------------ walkers behind the rail, goats on the hill side, crows on the shoulder
