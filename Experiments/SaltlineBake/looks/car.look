@@ -1,8 +1,7 @@
-6050 6050 6050 6050 96
-ORBITS=0 148 90 212
-VIEWS=2
-LOOK_DIST=0.75
-PV_LOOK_SPEED=25 0 25 0
+5750 5750 5900 6250 128
+ORBITS=0 30 90 205
+LOOK_DIST=0.7
+PV_LOOK_SPEED=0 25 25 0
 LOOK_W=1434
 LOOK_H=660
-# car round 5: chase view at 90 km/h and the front three-quarter: slats lighter, paint between black and graphite, the name in letters on the tail
+# car round 6, the last: chase standing, rear three-quarter and side at 90 km/h, front three-quarter from the other side

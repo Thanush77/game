@@ -153,7 +153,7 @@ if S.get('car') and os.path.exists(CAR):
                 b_.inputs['Base Color'].default_value = (col[0], col[1], col[2], 1); b_.inputs['Roughness'].default_value = rough; b_.inputs['Metallic'].default_value = metal; b_.inputs['Coat Weight'].default_value = coat
                 if glow: b_.inputs['Emission Color'].default_value = (col[0], col[1], col[2], 1); b_.inputs['Emission Strength'].default_value = glow
                 return m_
-            _dmat = {'gap': _dm('skin_gap', (0.004, 0.004, 0.004), 0.8), 'trim': _dm('skin_frame', (0.15, 0.152, 0.158), 0.36, 0.7, 0.3), 'edge': _dm('skin_edge', (0.07, 0.071, 0.076), 0.25, 0.7, 1.0),
+            _dmat = {'gap': _dm('skin_gap', (0.004, 0.004, 0.004), 0.8), 'trim': _dm('skin_frame', (0.085, 0.086, 0.09), 0.38, 0.6, 0.3), 'edge': _dm('skin_edge', (0.07, 0.071, 0.076), 0.25, 0.7, 1.0),
                      'reflector': _dm('skin_reflector', (0.42, 0.012, 0.01), 0.18, 0.0, 1.0), 'amber': _dm('skin_amber', (0.6, 0.2, 0.01), 0.2, 0.0, 1.0),
                      'rain': _dm('skin_rain', (0.35, 0.012, 0.01), 0.2, 0.0, 1.0), 'led': _dm('skin_led', (1.0, 0.05, 0.03), 0.3, 0.0, 0.0, 9.0)}
             _group = {}; _n = 0
@@ -271,7 +271,7 @@ if S.get('car') and os.path.exists(CAR):
     try:
         # end plates cut to shape (low at the nose, full height from the middle back, the tail raked), 6 mm of carbon; the lip along
         # the trailing edge; two pylons from the deck, swept back, 12 mm thick (as boxes: two boards and two posts)
-        for sx in (1, -1): plate('endplate', [(wy - 0.21, wz - 0.085), (wy + 0.2, wz - 0.085), (wy + 0.235, wz + 0.105), (wy + 0.02, wz + 0.105), (wy - 0.21, wz + 0.03)], sx * span / 2, 0.006)
+        for sx in (1, -1): plate('endplate', [(wy - 0.2, wz - 0.03), (wy - 0.05, wz - 0.075), (wy + 0.17, wz - 0.075), (wy + 0.215, wz + 0.082), (wy + 0.06, wz + 0.082), (wy - 0.2, wz + 0.022)], sx * span / 2, 0.006)
         box('gurney', (span, 0.004, 0.018), (0, wy + 0.178, wz + 0.058))
         bpy.context.view_layer.update()
         for sx in (0.33, -0.33):
@@ -316,7 +316,7 @@ if S.get('car') and os.path.exists(CAR):
                     w_ = o.matrix_world @ loc
                     if best is None or (w_ - origin).length < (best - origin).length: best = w_
             return best
-        h_ = _body_hit(Vector((-0.45, rear + 1.0, 0.4)), Vector((0, -1, 0)))
+        h_ = _body_hit(Vector((-0.55, rear + 1.0, 0.4)), Vector((0, -1, 0)))
         if h_ is not None:
             strap = bpy.data.materials.new('tow_strap'); strap.use_nodes = True; stb = strap.node_tree.nodes['Principled BSDF']; stb.inputs['Base Color'].default_value = (0.5, 0.02, 0.015, 1); stb.inputs['Roughness'].default_value = 0.85
             bpy.ops.mesh.primitive_cube_add(size=1, location=(h_.x, h_.y + 0.004, h_.z - 0.035)); ts = bpy.context.active_object; ts.name = 'tow_strap'; ts.scale = (0.034, 0.012, 0.115)
@@ -381,7 +381,7 @@ if S.get('car') and os.path.exists(CAR):
                     col = mix(nt_, st_, col, _rgb((0.2, 0.202, 0.21))); rou = _fmix(st_, rou, _val(0.46)); coat = _fmix(st_, coat, _val(0.2))
                 no_ = N_.new('ShaderNodeTexNoise'); no_.inputs['Scale'].default_value = 7.0; no_.inputs['Detail'].default_value = 5.0; L_.new(tc_.outputs['Object'], no_.inputs['Vector'])
                 low_ = _mr(sp_.outputs['Z'], 0.58, 0.1); du_ = _mt('MULTIPLY', _mt('MULTIPLY', low_, low_), _mr(no_.outputs['Fac'], 0.3, 0.72, 0.3, 1.0))
-                du_ = _mt('MULTIPLY', du_, float(os.environ.get('CAR_DUST', '0.6')))
+                du_ = _mt('MULTIPLY', du_, float(os.environ.get('CAR_DUST', '0.85')))
                 # the air behind a car drops its dust on the tail: a thin uneven film there, thicker toward the bumper
                 tail_ = _mt('MULTIPLY', _mr(sp_.outputs['Y'], 1.45, 1.85), _mr(sp_.outputs['Z'], 1.0, 0.35, 0.35, 1.0))
                 du_ = _mt('ADD', du_, _mt('MULTIPLY', tail_, _mr(no_.outputs['Fac'], 0.3, 0.7, 0.05, 0.2)))
