@@ -1,4 +1,4 @@
-11:32:58
+11:36:59
 LIFE prop painted_wooden_bench size 1.16 x 0.50 x 0.89 m, 630 faces
 LIFE prop metal_trash_can size 1.85 x 0.56 x 0.91 m, 13960 faces
 LIFE prop water_manhole_cover size 0.69 x 0.69 x 0.07 m, 6301 faces
@@ -30,8 +30,8 @@ PART p59_wind.py
 PART p60_grade.py
 PART p90_area.py
 ---
-Fra:1 Mem:3345.15M (Peak 3980.77M) | Time:02:17.62 | Remaining:02:13.11 | Mem:1416.83M, Peak:1540.47M | Scene, ViewLayer | Rendered 1/4 Tiles, Sample 24/24
-Fra:1 Mem:3345.15M (Peak 3980.77M) | Time:02:17.62 | Remaining:02:13.11 | Mem:1416.83M, Peak:1540.47M | Scene, ViewLayer | Rendered 2/4 Tiles, Sample 24/24
-Fra:1 Mem:3345.15M (Peak 3980.77M) | Time:02:21.38 | Remaining:02:11.28 | Mem:1416.83M, Peak:1540.47M | Scene, ViewLayer | Rendered 2/4 Tiles, Sample 1/24
-Fra:1 Mem:3345.15M (Peak 3980.77M) | Time:02:51.25 | Remaining:01:54.08 | Mem:1416.83M, Peak:1540.47M | Scene, ViewLayer | Rendered 2/4 Tiles, Sample 9/24
-Fra:1 Mem:3345.15M (Peak 3980.77M) | Time:03:20.93 | Remaining:01:33.67 | Mem:1416.83M, Peak:1540.47M | Scene, ViewLayer | Rendered 2/4 Tiles, Sample 17/24
+Fra:1 Mem:3344.52M (Peak 3980.77M) | Time:05:21.00 | Mem:1416.21M, Peak:1540.47M | Scene, ViewLayer | Rendered 3/4 Tiles, Sample 24/24
+Fra:1 Mem:3344.52M (Peak 3980.77M) | Time:05:21.00 | Mem:1416.21M, Peak:1540.47M | Scene, ViewLayer | Rendered 3/4 Tiles, Sample 0/24
+Fra:1 Mem:3344.52M (Peak 3980.77M) | Time:05:21.00 | Mem:1416.21M, Peak:1540.47M | Scene, ViewLayer | Finished
+Fra:1 Mem:2423.38M (Peak 3980.77M) | Time:05:21.01 | Mem:512.29M, Peak:1540.47M | Scene | Reading full buffer from disk
+Fra:1 Mem:3703.38M (Peak 3980.77M) | Time:05:23.21 | Mem:512.29M, Peak:1540.47M | Scene | ViewLayer | Denoising
