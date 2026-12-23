@@ -45,12 +45,12 @@ def water():
             dm = N.new('ShaderNodeMath'); dm.operation = 'MULTIPLY'; dm.inputs[1].default_value = 30.0; L.new(dt.outputs['Color'], dm.inputs[0])            # metres of water
             sh = N.new('ShaderNodeMapRange'); sh.interpolation_type = 'SMOOTHSTEP'; sh.inputs[1].default_value = 0.15; sh.inputs[2].default_value = 4.5; sh.inputs[3].default_value = 1.0; sh.inputs[4].default_value = 0.0; L.new(dm.outputs[0], sh.inputs[0])
             ramp = N.new('ShaderNodeValToRGB'); ramp.color_ramp.elements[0].position = 0.0; ramp.color_ramp.elements[0].color = (0.01, 0.085, 0.11, 1)
-            ramp.color_ramp.elements[1].position = 1.0; ramp.color_ramp.elements[1].color = (0.30, 0.72, 0.62, 1)
-            e_ = ramp.color_ramp.elements.new(0.45); e_.color = (0.03, 0.30, 0.33, 1)
+            ramp.color_ramp.elements[1].position = 1.0; ramp.color_ramp.elements[1].color = (0.20, 0.52, 0.46, 1)
+            e_ = ramp.color_ramp.elements.new(0.45); e_.color = (0.03, 0.24, 0.27, 1)
             L.new(sh.outputs[0], ramp.inputs['Fac'])
             tw = N.new('ShaderNodeMath'); tw.operation = 'MULTIPLY'; tw.inputs[1].default_value = 0.9; L.new(sh.outputs[0], tw.inputs[0])
-            try: L.new(tw.outputs[0], b.inputs['Transmission Weight'])
-            except Exception: L.new(tw.outputs[0], b.inputs['Transmission'])
+            # (no light is let through the surface: there is no sea bed under it to show, and the shallows came out as dark as the deep.
+            #  The colour itself is the bright sand seen through the water: turquoise where it is shallow.)
             # foam: a broken white line in the last hand's depth of water, torn by two noises
             fn_ = N.new('ShaderNodeTexNoise'); fn_.inputs['Scale'].default_value = 0.8; fn_.inputs['Detail'].default_value = 7; L.new(geo.outputs['Position'], fn_.inputs['Vector'])
             fd = N.new('ShaderNodeMath'); fd.operation = 'MULTIPLY_ADD'; fd.inputs[1].default_value = 0.55; L.new(fn_.outputs['Fac'], fd.inputs[0]); L.new(dm.outputs[0], fd.inputs[2])           # depth + noise * 0.55
@@ -73,8 +73,6 @@ def water():
             rr_ = N.new('ShaderNodeMapRange'); rr_.inputs[3].default_value = 0.06; rr_.inputs[4].default_value = 0.6; L.new(fall.outputs[0], rr_.inputs[0]); L.new(rr_.outputs[0], b.inputs['Roughness'])
             nf_ = N.new('ShaderNodeMath'); nf_.operation = 'SUBTRACT'; nf_.inputs[0].default_value = 1.0; L.new(fall.outputs[0], nf_.inputs[1])
             tw2 = N.new('ShaderNodeMath'); tw2.operation = 'MULTIPLY'; L.new(tw.outputs[0], tw2.inputs[0]); L.new(nf_.outputs[0], tw2.inputs[1])
-            try: L.new(tw2.outputs[0], b.inputs['Transmission Weight'])
-            except Exception: L.new(tw2.outputs[0], b.inputs['Transmission'])
             print('SEA depth map', float(_dep.min()), float(_dep.max()), float((_dep < 4.5).mean()), flush=True)
         except Exception:
             import traceback; traceback.print_exc()

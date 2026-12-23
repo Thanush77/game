@@ -1,4 +1,6 @@
-5450 6050 5500 5750 128
-TURNS=0 0 62 0
-PV_LOOK_SPEED=0 25 0 25
-# look 23: the jungle at full height (tall trees behind the big leaves, young trees, thick undergrowth); speed as a camera records it in frames 2 and 4 (road and verge streak, wheels blur); browner litter; no air volume (it darkened the whole scene)
+5750 6050 5450 5500 256
+TURNS=0 0 0 62
+PV_LOOK_SPEED=25 0 25 0
+LOOK_W=2868
+LOOK_H=1320
+# look 24: the showcase at the iPhone's own size (2868 x 1320, 256 samples): two frames at speed, one parked, one of the shore; shallows as colour (not light let through), breaking wavelets
