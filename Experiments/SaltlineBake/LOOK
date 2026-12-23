@@ -1,6 +1,5 @@
-5400 5790 6150 6290 96
-TURNS=22 14 20 20
-LOOK_DIST=1
-LOOK_W=1434
-LOOK_H=660
-# look: the built things weathered: wavy tin, shutters, notices, braces, lifebuoys, ribs and pipes, things hung in the stall, rain streaks, soft edges
+5750 5850 5400 6060 72
+TURNS=8 24 20 0
+LOOK_W=2868
+LOOK_H=1320
+# the final round of the afternoon at the phone's full size: stall road, landing, shelter, coast bend
