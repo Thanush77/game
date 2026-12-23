@@ -46,6 +46,21 @@ L.new(clampN.outputs[2], warm.inputs[6]); warm.inputs[7].default_value = (1.0, 1
 cool = N.new('ShaderNodeMix'); cool.data_type = 'RGBA'; cool.blend_type = 'MULTIPLY'; cool.inputs[0].default_value = 1.0
 L.new(warm.outputs[2], cool.inputs[6]); cool.inputs[7].default_value = (1.0, 1.0, 1.0, 1) if DAY else (0.84, 0.9, 1.06, 1)
 L.new(cool.outputs[2], bg.inputs['Color']); bg.inputs['Strength'].default_value = 1.0 if DAY else 1.3
+# The sky as the camera records it (frames only; SKY_SEEN, 1 = as before). The sun lamp is about twice as strong against this sky
+# photograph as the real sun is against a real sky: lit by it, grey asphalt came out as bright as the cumulus (measured 23 December:
+# road 125, cloud tops 166 of 255), where a camera exposed for sunlit ground records white cloud two to three stops above mid grey.
+# The light on the scene is left exactly as it is: only what the camera sees of the sky, directly or mirrored (the sea, the car's
+# paint, a wet road), is brought up to where it stands in a photograph.
+SKY_SEEN = 1.0
+try:
+    if DAY and not AREA_RUN: SKY_SEEN = max(0.25, float(os.environ.get('SKY_SEEN', '1.0') or 1.0))
+    if SKY_SEEN != 1.0:
+        _lp = N.new('ShaderNodeLightPath'); _mxs = N.new('ShaderNodeMath'); _mxs.operation = 'MAXIMUM'; L.new(_lp.outputs['Is Camera Ray'], _mxs.inputs[0]); L.new(_lp.outputs['Is Glossy Ray'], _mxs.inputs[1])
+        _sk = N.new('ShaderNodeMath'); _sk.operation = 'MULTIPLY_ADD'; _sk.inputs[1].default_value = SKY_SEEN - 1.0; _sk.inputs[2].default_value = 1.0; L.new(_mxs.outputs[0], _sk.inputs[0])
+        L.new(_sk.outputs[0], bg.inputs['Strength'])
+    print('SKY seen by the camera at', SKY_SEEN, 'times the photograph', flush=True)
+except Exception:
+    import traceback; traceback.print_exc()
 # the sun itself: a disc 0.6 degrees across, far away, very bright, so it glows like the real thing
 bpy.ops.mesh.primitive_uv_sphere_add(radius=22.0, segments=64, ring_count=32, location=tuple(Vector(S['cam']['pos']) + sun_dir * 2500.0)); sd_ = bpy.context.active_object
 sm = bpy.data.materials.new('sun_disc'); sm.use_nodes = True; snt = sm.node_tree; snt.nodes.clear()

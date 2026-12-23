@@ -169,7 +169,7 @@ def far_air(nt, surf):
     pz_ = N_.new('ShaderNodeSeparateXYZ'); L_.new(gpos.outputs['Position'], pz_.inputs[0])
     thin = M_('ADD', M_('MULTIPLY', M_('EXPONENT', M_('MULTIPLY', pz_.outputs['Z'], -1.0 / 500.0)), 0.5), 0.5)        # the haze thins with height: half of it left on the high crests
     fa = M_('SUBTRACT', 1.0, M_('EXPONENT', M_('MULTIPLY', M_('MULTIPLY', dist, thin), -1.0 / AIR_M)))
-    hem = N_.new('ShaderNodeEmission'); L_.new(hcl.outputs[2], hem.inputs['Color']); hem.inputs['Strength'].default_value = float(bg.inputs['Strength'].default_value) * 0.8
+    hem = N_.new('ShaderNodeEmission'); L_.new(hcl.outputs[2], hem.inputs['Color']); hem.inputs['Strength'].default_value = float(bg.inputs['Strength'].default_value) * 0.8 * SKY_SEEN
     msx = N_.new('ShaderNodeMixShader'); L_.new(fa, msx.inputs[0]); L_.new(surf, msx.inputs[1]); L_.new(hem.outputs[0], msx.inputs[2])
     return msx.outputs[0]
 try:
@@ -218,7 +218,7 @@ try:
         _am = bpy.data.materials.new('air'); _am.use_nodes = True; _an = _am.node_tree; _an.nodes.clear()
         _ao = _an.nodes.new('ShaderNodeOutputMaterial')
         _aa = _an.nodes.new('ShaderNodeVolumeAbsorption'); _aa.inputs['Color'].default_value = (0.0, 0.0, 0.0, 1); _aa.inputs['Density'].default_value = _beta
-        _ae = _an.nodes.new('ShaderNodeEmission'); _ae.inputs['Color'].default_value = (_A[0], _A[1], _A[2], 1); _ae.inputs['Strength'].default_value = _beta * float(bg.inputs['Strength'].default_value) * 0.8
+        _ae = _an.nodes.new('ShaderNodeEmission'); _ae.inputs['Color'].default_value = (_A[0], _A[1], _A[2], 1); _ae.inputs['Strength'].default_value = _beta * float(bg.inputs['Strength'].default_value) * 0.8 * SKY_SEEN
         _as = _an.nodes.new('ShaderNodeAddShader'); _an.links.new(_aa.outputs[0], _as.inputs[0]); _an.links.new(_ae.outputs[0], _as.inputs[1])
         _an.links.new(_as.outputs[0], _ao.inputs['Volume']); _ab.data.materials.append(_am)
         print('AIR slab: 1/e every', round(1.0 / _beta), 'm, its light', [round(v, 3) for v in _A], '; top', AIR_TOP, 'm, out to', AIR_R, 'm', flush=True)
