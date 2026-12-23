@@ -1,6 +1,7 @@
-5900 5750 5750 6050 64
-TURNS=62 0 0 0
+5900 5900 5750 6050 64
+TURNS=62 62 0 0
 VIEWS=2
+PV_FAR_CLOUD_SHADOW=1 0 1 1
 LOOK_W=1434
 LOOK_H=660
-# sky round 2: far forest matt (round 1: islands pale grey, the crowns mirrored the sky at a glancing angle); islets longer, with shoulders and coves; frame 1 out to sea at 5900, frame 2 the chase view at 5750
+# sky round 3: spurs and gullies on the far slopes, clearings, the air's light by direction (24 sectors); cloud shadows on (frame 1) and off (frame 2)

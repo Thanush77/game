@@ -6,7 +6,7 @@ cx, cy = S['cam']['pos'][0], S['cam']['pos'][1]
 # Seen from the road the far coast is a few degrees tall: ranges one behind another, each paler and nearer the sky's own colour
 # than the one in front (the air between), never a wall. Foothills rise slowly from an uneven shore; the high ground stands far
 # back, so its crests clear the nearer ridges by a degree or two and no more.
-bm = bmesh.new(); nA, nR = 2160, 170; R0, R1 = 2600.0, 30000.0; grid = []
+bm = bmesh.new(); nA, nR = 2160, int(os.environ.get('FAR_RINGS', '210')); R0, R1 = 2600.0, 30000.0; grid = []
 import random as _r; rr_ = _r.Random(11)
 from mathutils import noise as _mn
 def _sst(a, b, x):
@@ -32,6 +32,10 @@ for j in range(nR + 1):
         mass = _mn.fractal(Vector((x * 0.00006, y * 0.00006, 1.9)), 0.75, 2.0, 4, noise_basis='PERLIN_ORIGINAL')
         fine = _mn.fractal(Vector((x * 0.0013, y * 0.0013, 7.1)), 0.6, 2.1, 4, noise_basis='PERLIN_ORIGINAL')
         h = max(0.0, (0.6 + 0.4 * mass) * ridge + 0.06 * fine)
+        # spurs and gullies a kilometre apart, as rain cuts them into every tropical slope: the sun then lights one side of each and
+        # shades the other (the slopes of the first frames were smooth cones)
+        spur = _mn.ridged_multi_fractal(Vector((x * 0.0011, y * 0.0011, 2.3)), 0.95, 2.1, 5, 1.0, 2.0, noise_basis='PERLIN_ORIGINAL')
+        h *= 0.7 + 0.3 * min(spur, 2.0) / 1.2
         # open water to the west and a gap under the sun; lower ground across the bay beside the sun (all eased: no cliffs)
         west = _sst(185, 200, deg) * (1 - _sst(290, 305, deg))
         gap = 1 - _sst(6, 17, abs(sd))
@@ -98,6 +102,13 @@ def far_canopy(nt, crest=False):
     bn = N_.new('ShaderNodeTexNoise'); bn.inputs['Scale'].default_value = 0.004; bn.inputs['Detail'].default_value = 3; L_.new(pos, bn.inputs['Vector'])
     shade = M_('MULTIPLY', MR_(dome, 0.0, 1.0, 0.38, 1.0), MR_(bn.outputs['Fac'], 0.3, 0.7, 0.72, 1.18))
     cs = N_.new('ShaderNodeVectorMath'); cs.operation = 'SCALE'; L_.new(ramp.outputs['Color'], cs.inputs[0]); L_.new(shade, cs.inputs['Scale']); col = cs.outputs[0]
+    # clearings on the lower slopes: grass and old fields, paler and yellower than the forest, with no crowns
+    pzc = N_.new('ShaderNodeSeparateXYZ'); L_.new(pos, pzc.inputs[0])
+    cn = N_.new('ShaderNodeTexNoise'); cn.inputs['Scale'].default_value = 0.0027; cn.inputs['Detail'].default_value = 5; cn.inputs['Roughness'].default_value = 0.6; L_.new(pos, cn.inputs['Vector'])
+    clear = M_('MULTIPLY', MR_(cn.outputs['Fac'], 0.61, 0.645), MR_(pzc.outputs['Z'], 320.0, 140.0))
+    gn = N_.new('ShaderNodeTexNoise'); gn.inputs['Scale'].default_value = 0.02; gn.inputs['Detail'].default_value = 3; L_.new(pos, gn.inputs['Vector'])
+    gr = N_.new('ShaderNodeValToRGB'); gr.color_ramp.elements[0].color = (0.06, 0.088, 0.027, 1); gr.color_ramp.elements[1].color = (0.115, 0.125, 0.045, 1); L_.new(gn.outputs['Fac'], gr.inputs['Fac'])
+    col = MIX_(clear, col, gr.outputs['Color'])
     # rock: where the ground is steep, and on the highest crests of the ranges
     nz = N_.new('ShaderNodeSeparateXYZ'); L_.new(g.outputs['Normal'], nz.inputs[0])
     pz = N_.new('ShaderNodeSeparateXYZ'); L_.new(pos, pz.inputs[0])
@@ -118,7 +129,7 @@ def far_canopy(nt, crest=False):
         try: pb_.inputs[nm_].default_value = 0.0; break
         except Exception: pass
     bp = N_.new('ShaderNodeBump'); bp.inputs['Distance'].default_value = 4.5; L_.new(dome, bp.inputs['Height'])
-    L_.new(M_('MULTIPLY', M_('SUBTRACT', 1.0, rock), M_('SUBTRACT', 1.0, sand)), bp.inputs['Strength']); L_.new(bp.outputs['Normal'], pb_.inputs['Normal'])
+    L_.new(M_('MULTIPLY', M_('MULTIPLY', M_('SUBTRACT', 1.0, rock), M_('SUBTRACT', 1.0, sand)), M_('SUBTRACT', 1.0, clear)), bp.inputs['Strength']); L_.new(bp.outputs['Normal'], pb_.inputs['Normal'])
 mmat = bpy.data.materials.new('far_forest'); mmat.use_nodes = True; mnt = mmat.node_tree; mb = mnt.nodes['Principled BSDF']; MN = mnt.nodes; ML = mnt.links
 try:
     if os.environ.get('FAR_CANOPY', '1') == '0': raise RuntimeError('FAR_CANOPY=0: the old plain forest')
@@ -210,21 +221,50 @@ mark('sky')
 try:
     if AIR_ON:
         import numpy as _npa
-        _A = (0.72, 0.8, 0.9)
+        _beta = AIR_K / AIR_M; _nsec = max(1, int(os.environ.get('AIR_SECTORS', '24'))); _z0 = -6.0; _z1 = AIR_TOP
+        _cols = [(0.72, 0.8, 0.9)] * _nsec
         try:
-            _sp = _npa.empty(192 * 96 * 4, _npa.float32); SKY_SOFT.pixels.foreach_get(_sp); _sp = _sp.reshape(96, 192, 4)
-            _A = tuple(float(min(1.6, v)) for v in _sp[48:51, :, :3].reshape(-1, 3).mean(0))            # the sky from the horizon to 5 degrees up, all the way round
+            # the air's own light, by the way one looks: the sky photograph from the horizon to 4 degrees up, in each of 24 directions
+            # (toward the sun the haze is bright and warm, away from it grey-blue: the eye sees that at once when it is missing)
+            _sp = _npa.empty(192 * 96 * 4, _npa.float32); SKY_SOFT.pixels.foreach_get(_sp); _sp = _npa.minimum(_sp.reshape(96, 192, 4)[48:50, :, :3].mean(0), 1.6)
+            _th = float(mp.inputs['Rotation'].default_value[2]); _cc = []
+            for _k in range(_nsec):
+                _acc = _npa.zeros(3, _npa.float32)
+                for _q in range(8):
+                    _phi = (_k + (_q + 0.5) / 8.0) * 2 * math.pi / _nsec; _u = (0.5 - (_phi + _th) / (2 * math.pi)) % 1.0; _acc += _sp[int(_u * 192) % 192]
+                _cc.append(_acc / 8.0)
+            _cc = _npa.array(_cc); _cc = 0.25 * _npa.roll(_cc, 1, 0) + 0.5 * _cc + 0.25 * _npa.roll(_cc, -1, 0)
+            _cols = [tuple(float(v) for v in c_) for c_ in _cc]
         except Exception:
             import traceback; traceback.print_exc()
-        _beta = AIR_K / AIR_M
-        bpy.ops.mesh.primitive_cylinder_add(vertices=128, radius=AIR_R, depth=AIR_TOP + 6.0, location=(cx, cy, (AIR_TOP - 6.0) / 2.0)); _ab = bpy.context.active_object; _ab.name = 'air'
-        _am = bpy.data.materials.new('air'); _am.use_nodes = True; _an = _am.node_tree; _an.nodes.clear()
-        _ao = _an.nodes.new('ShaderNodeOutputMaterial')
-        _aa = _an.nodes.new('ShaderNodeVolumeAbsorption'); _aa.inputs['Color'].default_value = (0.0, 0.0, 0.0, 1); _aa.inputs['Density'].default_value = _beta
-        _ae = _an.nodes.new('ShaderNodeEmission'); _ae.inputs['Color'].default_value = (_A[0], _A[1], _A[2], 1); _ae.inputs['Strength'].default_value = _beta * float(bg.inputs['Strength'].default_value) * 0.8 * SKY_SEEN
-        _as = _an.nodes.new('ShaderNodeAddShader'); _an.links.new(_aa.outputs[0], _as.inputs[0]); _an.links.new(_ae.outputs[0], _as.inputs[1])
-        _an.links.new(_as.outputs[0], _ao.inputs['Volume']); _ab.data.materials.append(_am)
-        print('AIR slab: 1/e every', round(1.0 / _beta), 'm, its light', [round(v, 3) for v in _A], '; top', AIR_TOP, 'm, out to', AIR_R, 'm', flush=True)
+        def _air_piece(verts, faces, col):
+            me_ = bpy.data.meshes.new('air'); me_.from_pydata(verts, [], faces); me_.update()
+            ob_ = bpy.data.objects.new('air', me_); scn.collection.objects.link(ob_)
+            am_ = bpy.data.materials.new('air'); am_.use_nodes = True; an_ = am_.node_tree; an_.nodes.clear()
+            ao_ = an_.nodes.new('ShaderNodeOutputMaterial')
+            aa_ = an_.nodes.new('ShaderNodeVolumeAbsorption'); aa_.inputs['Color'].default_value = (0.0, 0.0, 0.0, 1); aa_.inputs['Density'].default_value = _beta
+            ae_ = an_.nodes.new('ShaderNodeEmission'); ae_.inputs['Color'].default_value = (col[0], col[1], col[2], 1); ae_.inputs['Strength'].default_value = _beta * float(bg.inputs['Strength'].default_value) * 0.9 * SKY_SEEN
+            as_ = an_.nodes.new('ShaderNodeAddShader'); an_.links.new(aa_.outputs[0], as_.inputs[0]); an_.links.new(ae_.outputs[0], as_.inputs[1])
+            an_.links.new(as_.outputs[0], ao_.inputs['Volume']); me_.materials.append(am_); return ob_
+        def _prism(ring):
+            """a closed solid over a flat outline (counter-clockwise), from _z0 up to _z1"""
+            n_ = len(ring); vs_ = [(x_, y_, _z0) for x_, y_ in ring] + [(x_, y_, _z1) for x_, y_ in ring]
+            fs_ = [tuple(range(n_ - 1, -1, -1)), tuple(range(n_, 2 * n_))] + [(k_, (k_ + 1) % n_, (k_ + 1) % n_ + n_, k_ + n_) for k_ in range(n_)]
+            return vs_, fs_
+        if _nsec == 1:
+            _v, _f = _prism([(cx + math.cos(k_ * 2 * math.pi / 128) * AIR_R, cy + math.sin(k_ * 2 * math.pi / 128) * AIR_R) for k_ in range(128)]); _air_piece(_v, _f, _cols[0])
+        else:
+            # the camera stands in a small round piece of its own (so it is never on the edge between two); round it the sectors, each a
+            # finger's width clear of its neighbours (two volumes sharing a wall would have to be left and entered at the same instant)
+            _rin = 80.0; _gap = 0.02; _mean = tuple(float(v) for v in _npa.array(_cols).mean(0))
+            _v, _f = _prism([(cx + math.cos(k_ * 2 * math.pi / 48) * _rin, cy + math.sin(k_ * 2 * math.pi / 48) * _rin) for k_ in range(48)]); _air_piece(_v, _f, _mean)
+            for _k in range(_nsec):
+                _a0 = _k * 2 * math.pi / _nsec; _a1 = (_k + 1) * 2 * math.pi / _nsec; _ri = _rin + 0.05; _ring = []
+                _ring.append((cx + math.cos(_a0 + _gap / _ri) * _ri, cy + math.sin(_a0 + _gap / _ri) * _ri))
+                for _q in range(5): _aa_ = _a0 + _gap / AIR_R + (_a1 - _a0 - 2 * _gap / AIR_R) * _q / 4.0; _ring.append((cx + math.cos(_aa_) * AIR_R, cy + math.sin(_aa_) * AIR_R))
+                _ring.append((cx + math.cos(_a1 - _gap / _ri) * _ri, cy + math.sin(_a1 - _gap / _ri) * _ri))
+                _v, _f = _prism(_ring); _air_piece(_v, _f, _cols[_k])
+        print('AIR slab: 1/e every', round(1.0 / _beta), 'm; top', AIR_TOP, 'm, out to', AIR_R, 'm;', _nsec, 'directions, light from', [round(v, 2) for v in min(_cols, key=sum)], 'to', [round(v, 2) for v in max(_cols, key=sum)], flush=True)
     else:
         print('AIR slab off', flush=True)
 except Exception:
