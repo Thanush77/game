@@ -1,35 +1,37 @@
-08:37:08
-PART p10_ground.py
-PART p15_ocean.py
-PART p20_road.py
-PART p30_scatter.py
-Error: Please select a file
-WARNING model missing fern_01 Error: Please select a file
-PART p35_palms.py
-PART p36_plants.py
-PART plants3d [('banana_0', 370), ('banana_1', 346), ('banana_2', 394), ('banana_3', 288), ('taro_0', 297), ('taro_1', 351), ('taro_2', 243)]
-PART p37_plantmesh.py
-PART p38_place.py
-PART p39_litter.py
-PART p40_car.py
-PART p41_life.py
-PART p50_sky.py
-PART p55_far.py
-PART p56_farlife.py
-PART p57_shallows.py
-PART p58_seathings.py
-PART p60_grade.py
-PART p90_area.py
-AREA sky light written 5976870 bytes
-AREA backdrop sun column: brightest 3694 from its bearing 3322
-AREA backdrop 362.9
-AREA car 363.5
-AREA far removed 363.5
-AREA road_d carried 1.2026546001434326 292.5137939453125
-AREA ground baked 192 1861.6
+08:41:09
+AREA rock source coast_line_01 539491 -> 8000 triangles
+AREA rocks as meshes 1658
+AREA variants p_rock_07 1 meshes -> 1
+AREA rock source rock_07 14844 -> 59 triangles
+AREA rock source rock_07 14844 -> 179 triangles
+AREA pebbles 1392
+AREA rocks 2116.5
+AREA plants as real geometry 14476 trees 1503864 triangles, others 2200464 triangles {'grass_medium_02': 7338, 'fern_02': 248, 'grass_medium_01': 6785, 'shrub_04': 5, 'island_tree_03': 22, 'island_tree_02': 42, 'tree_small_02': 15, 'island_tree_01': 21}
+AREA plants as meshes 2151.0
+AREA cards carry ambient occlusion
+AREA variants p_grass_medium_02 5 meshes -> 3
+AREA variants p_grass_medium_01 17 meshes -> 17
+AREA variants p_fern_02 4 meshes -> 4
+AREA variants p_shrub_04 1 meshes -> 1
+AREA variants p_shrub_03 4 meshes -> 4
+AREA variants p_island_tree_03 1 meshes -> 1
+AREA variants p_island_tree_02 1 meshes -> 1
+AREA variants p_calathea_orbifolia_01 5 meshes -> 5
+AREA variants p_island_tree_01 1 meshes -> 1
+AREA variants p_shrub_01 1 meshes -> 1
+AREA variants p_tree_small_02 1 meshes -> 1
+AREA variants p_shrub_02 4 meshes -> 1
+AREA variants p_anthurium_botany_01 6 meshes -> 6
+AREA variants p_pachira_aquatica_01 8 meshes -> 4
+AREA variants p_island_tree_02 1 meshes -> 1
+AREA variants p_island_tree_03 1 meshes -> 1
+AREA variants p_boulder_01 1 meshes -> 1
+AREA variants p_tree_small_02 1 meshes -> 1
+AREA variants p_island_tree_01 1 meshes -> 1
+AREA grass_medium_02_v0 moved back from the road 2504
 ---
-Fra:1 Mem:1922.77M (Peak 4158.73M) | Time:25:54.41 | Mem:0.00M, Peak:0.00M | Scene | Initializing
-Fra:1 Mem:1922.76M (Peak 4158.73M) | Time:25:54.41 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_114
-Fra:1 Mem:1922.87M (Peak 4158.73M) | Time:26:04.04 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | road_115
-Fra:1 Mem:1922.97M (Peak 4158.73M) | Time:26:04.04 | Mem:0.00M, Peak:0.00M | Scene | Initializing
-Fra:1 Mem:1922.96M (Peak 4158.73M) | Time:26:04.04 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_115
+AREA variants p_island_tree_03 1 meshes -> 1
+AREA variants p_boulder_01 1 meshes -> 1
+AREA variants p_tree_small_02 1 meshes -> 1
+AREA variants p_island_tree_01 1 meshes -> 1
+AREA grass_medium_02_v0 moved back from the road 2504
