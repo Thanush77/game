@@ -59,20 +59,20 @@ def road_material():
     strip = mth('MULTIPLY', mth('MAXIMUM', mth('SUBTRACT', 1.0, mth('DIVIDE', mth('ABSOLUTE', mth('SUBTRACT', across, 1.8)), 0.3)), 0.0), 0.07)
     col = mix(nt, strip, col, rgb(0.2, 0.19, 0.17))
     # earth washed in from the verge along both edges
-    edge = mth('MULTIPLY', mth('MULTIPLY', ramp(across, 3.1, 4.0), ramp(noise(0.8, 4.0).outputs['Fac'], 0.4, 0.68)), 0.5)
+    edge = mth('MULTIPLY', mth('MULTIPLY', ramp(across, 3.1, 4.0), ramp(noise(0.8, 4.0).outputs['Fac'], 0.4, 0.68)), 0.0 if DAY and os.environ.get('CLEAN', '1') != '0' else 0.5)
     col = mix(nt, edge, col, rgb(0.085, 0.07, 0.052))
     # sealed cracks: black lines that wander over the lanes, in some stretches and not in others
     wv = N.new('ShaderNodeVectorMath'); wv.operation = 'SCALE'; wv.inputs[3].default_value = 1.4; L.new(noise(0.45, 3.0).outputs['Color'], wv.inputs[0])
     wa = N.new('ShaderNodeVectorMath'); wa.operation = 'ADD'; L.new(uv, wa.inputs[0]); L.new(wv.outputs[0], wa.inputs[1])
     vor = N.new('ShaderNodeTexVoronoi'); vor.feature = 'DISTANCE_TO_EDGE'; vor.inputs['Scale'].default_value = 0.17; L.new(wa.outputs[0], vor.inputs['Vector'])
-    crack = mth('MULTIPLY', mth('LESS_THAN', vor.outputs['Distance'], 0.0027), mth('GREATER_THAN', noise(0.09).outputs['Fac'], 0.53))
+    crack = mth('MULTIPLY', mth('LESS_THAN', vor.outputs['Distance'], 0.0027), mth('GREATER_THAN', noise(0.09).outputs['Fac'], 2.0 if DAY and os.environ.get('CLEAN', '1') != '0' else 0.53))
     joint = mth('LESS_THAN', mth('FRACT', yd), 0.0011)
     col = mix(nt, mth('MAXIMUM', crack, joint), col, rgb(0.01, 0.01, 0.011))
     # mended squares: here and there a piece of the lane was cut out and laid again, darker and newer, its edges sealed
     pu = mth('DIVIDE', mth('ADD', xyz.outputs['X'], 5.3), 1.77); pv = mth('DIVIDE', along, 3.4)
     cell = N.new('ShaderNodeCombineXYZ'); L.new(mth('FLOOR', pu), cell.inputs[0]); L.new(mth('FLOOR', pv), cell.inputs[1])
     pw = N.new('ShaderNodeTexWhiteNoise'); pw.noise_dimensions = '2D'; L.new(cell.outputs[0], pw.inputs['Vector'])
-    patch = mth('MULTIPLY', mth('GREATER_THAN', pw.outputs['Value'], 0.955), mth('LESS_THAN', across, 3.5))
+    patch = mth('MULTIPLY', mth('GREATER_THAN', pw.outputs['Value'], 2.0 if DAY and os.environ.get('CLEAN', '1') != '0' else 0.955), mth('LESS_THAN', across, 3.5))
     fu = mth('FRACT', pu); fv = mth('FRACT', pv)
     rim = mth('MAXIMUM', mth('MAXIMUM', mth('LESS_THAN', fu, 0.022), mth('GREATER_THAN', fu, 0.978)), mth('MAXIMUM', mth('LESS_THAN', fv, 0.012), mth('GREATER_THAN', fv, 0.988)))
     col = mix(nt, mth('MULTIPLY', patch, 0.32), col, rgb(0.01, 0.01, 0.011))

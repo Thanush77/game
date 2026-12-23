@@ -40,7 +40,7 @@ def terrain_material():
         nearF = N.new('ShaderNodeMapRange'); nearF.inputs[1].default_value = 16.0; nearF.inputs[2].default_value = 7.0; L.new(at.outputs['Fac'], nearF.inputs[0])
         soil = scan_nodes(nt, 'forest_ground_04', pos, 0.55); grav = scan_nodes(nt, 'gravel_road', pos, 0.7)
         gn = N.new('ShaderNodeTexNoise'); gn.inputs['Scale'].default_value = 0.35; gn.inputs['Detail'].default_value = 5; L.new(pos, gn.inputs['Vector'])
-        gF = N.new('ShaderNodeMapRange'); gF.inputs[1].default_value = 0.52; gF.inputs[2].default_value = 0.62; L.new(gn.outputs['Fac'], gF.inputs[0])
+        gF = N.new('ShaderNodeMapRange'); gF.inputs[1].default_value = 0.52; gF.inputs[2].default_value = 0.62; gF.inputs[4].default_value = 0.2 if DAY and os.environ.get('CLEAN', '1') != '0' else 1.0; L.new(gn.outputs['Fac'], gF.inputs[0])
         edgeF = N.new('ShaderNodeMapRange'); edgeF.inputs[1].default_value = (5.95 if os.environ.get('ROADD', '0') != '0' else 7.0); edgeF.inputs[2].default_value = (5.3 if os.environ.get('ROADD', '0') != '0' else 5.2); L.new(at.outputs['Fac'], edgeF.inputs[0])       # gravel thrown off the shoulder, thick at the rail
         gm = N.new('ShaderNodeMath'); gm.operation = 'MAXIMUM'; L.new(gF.outputs[0], gm.inputs[0]); L.new(edgeF.outputs[0], gm.inputs[1])
         sd_ = N.new('ShaderNodeHueSaturation'); sd_.inputs['Saturation'].default_value = 0.42; sd_.inputs['Value'].default_value = (0.4 if os.environ.get('BEACH', '0') != '0' else 0.5); L.new(soil['diff'], sd_.inputs['Color']); soil['diff'] = sd_.outputs['Color']      # damp dark earth under plants, not orange clay
@@ -48,8 +48,8 @@ def terrain_material():
         # (23 December: behind the rail lay a pale grey sheet of gravel. A verge is dark earth with low green on it: moss, seedlings,
         #  creeping grass, in patches; the grit thrown off the shoulder is a dark band a stride wide at the rail's foot)
         gv1 = N.new('ShaderNodeTexNoise'); gv1.inputs['Scale'].default_value = 1.4; gv1.inputs['Detail'].default_value = 5; L.new(pos, gv1.inputs['Vector'])
-        gvF = N.new('ShaderNodeMapRange'); gvF.inputs[1].default_value = 0.4; gvF.inputs[2].default_value = 0.56; gvF.inputs[3].default_value = 0.0; gvF.inputs[4].default_value = (0.8 if os.environ.get('BEACH', '0') != '0' else 0.0); L.new(gv1.outputs['Fac'], gvF.inputs[0])
-        gvc = N.new('ShaderNodeRGB'); gvc.outputs[0].default_value = (0.03, 0.052, 0.016, 1); soil['diff'] = mix(nt, gvF.outputs[0], soil['diff'], gvc.outputs[0])
+        gvF = N.new('ShaderNodeMapRange'); gvF.inputs[1].default_value = 0.3; gvF.inputs[2].default_value = 0.5; gvF.inputs[3].default_value = 0.0; gvF.inputs[4].default_value = (0.8 if os.environ.get('BEACH', '0') != '0' else 0.0); L.new(gv1.outputs['Fac'], gvF.inputs[0])
+        gvc = N.new('ShaderNodeRGB'); gvc.outputs[0].default_value = (0.034, 0.066, 0.015, 1); soil['diff'] = mix(nt, gvF.outputs[0], soil['diff'], gvc.outputs[0])
         ncol = mix(nt, gm.outputs[0], soil['diff'], grav['diff']); nnor = mix(nt, gm.outputs[0], soil['normal'], grav['normal'], 'VECTOR'); nrou = mix(nt, gm.outputs[0], soil['rough'], grav['rough'], 'FLOAT')
         # (the game's picture of the ground holds 3 cm a texel: stones and litter average out to one flat colour there. Patches a
         #  hand to a stride wide survive it: damp and dry earth, drifts of litter, so the ground is not one colour from rail to hill)

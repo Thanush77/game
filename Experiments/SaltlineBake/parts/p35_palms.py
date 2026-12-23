@@ -20,9 +20,11 @@ def palm_collection(seed=3, tag='', lean=1.4, nfr=28, ndead=3, nuts=0):
     import bmesh
     col = bpy.data.collections.new('palm' + tag); lib.children.link(col)
     # trunk: 12 m, tapering, curving gently, ring scars from a wave bump
-    bm = bmesh.new(); rings = 28; sides = 12; prev = None
+    bm = bmesh.new(); rings = 260 if DAY else 28; sides = 20 if DAY else 12; prev = None
     for i in range(rings + 1):
         t = i / rings; z = 12.0 * t; xo = lean * t * t; r = 0.24 - 0.09 * t + 0.03 * math.exp(-((t - 0.02) / 0.04) ** 2)
+        if DAY:          # the scars the fallen leaves left: a ring every hand's breadth, its lower lip standing out, never quite even
+            q_ = (z + 0.02 * math.sin(z * 2.3 + seed)) / (0.105 + 0.02 * math.sin(z * 0.9 + seed)); r += 0.011 * (1 - (q_ % 1.0)) ** 2 + 0.004 * math.sin(z * 5.1 + seed); r += 0.05 * math.exp(-z / 0.35)
         ring = [bm.verts.new((xo + r * math.cos(a * 2 * math.pi / sides), r * math.sin(a * 2 * math.pi / sides), z)) for a in range(sides)]
         if prev:
             for a in range(sides):
@@ -38,7 +40,7 @@ def palm_collection(seed=3, tag='', lean=1.4, nfr=28, ndead=3, nuts=0):
         bt = N.new('ShaderNodeTexImage'); bt.image = img(bp_, True); bt.projection = 'BOX'; bt.projection_blend = 0.3
         mp = N.new('ShaderNodeMapping'); mp.inputs['Scale'].default_value = (2.2, 2.2, 0.9); L.new(oc, mp.inputs['Vector']); L.new(mp.outputs['Vector'], bt.inputs['Vector'])
         tint = N.new('ShaderNodeMix'); tint.data_type = 'RGBA'; tint.blend_type = 'MULTIPLY'; tint.inputs[0].default_value = 1.0
-        L.new(bt.outputs['Color'], tint.inputs[6]); tint.inputs[7].default_value = (0.95, 0.88, 0.78, 1); L.new(tint.outputs[2], b.inputs['Base Color'])
+        L.new(bt.outputs['Color'], tint.inputs[6]); tint.inputs[7].default_value = (1.45, 1.4, 1.28, 1) if DAY else (0.95, 0.88, 0.78, 1); L.new(tint.outputs[2], b.inputs['Base Color'])
     else:
         b.inputs['Base Color'].default_value = (0.2, 0.17, 0.13, 1)
     b.inputs['Roughness'].default_value = 0.9
@@ -52,9 +54,10 @@ def palm_collection(seed=3, tag='', lean=1.4, nfr=28, ndead=3, nuts=0):
     fm = bpy.data.materials.new('palm_leaf'); fm.use_nodes = True; nt = fm.node_tree; N = nt.nodes; L = nt.links
     pb = N['Principled BSDF']; pb.inputs['Roughness'].default_value = 0.5
     nz = N.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 3.0
-    cr = N.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color = (0.05, 0.13, 0.025, 1); cr.color_ramp.elements[1].color = (0.13, 0.25, 0.05, 1)          # (a well watered palm: greener than the first one, which read yellow)
-    L.new(nz.outputs['Fac'], cr.inputs['Fac']); L.new(cr.outputs['Color'], pb.inputs['Base Color'])
-    tl = N.new('ShaderNodeBsdfTranslucent'); L.new(cr.outputs['Color'], tl.inputs['Color'])
+    cr = N.new('ShaderNodeValToRGB'); cr.color_ramp.elements[0].color = (0.055, 0.135, 0.025, 1); cr.color_ramp.elements[1].color = (0.17, 0.27, 0.055, 1)          # (a well watered palm: greener than the first one, which read yellow)
+    L.new(nz.outputs['Fac'], cr.inputs['Fac']); oi_ = N.new('ShaderNodeObjectInfo'); hv_ = N.new('ShaderNodeHueSaturation'); vr_ = N.new('ShaderNodeMapRange'); vr_.inputs[3].default_value = 0.8; vr_.inputs[4].default_value = 1.2; L.new(oi_.outputs['Random'], vr_.inputs[0])
+    L.new(vr_.outputs[0], hv_.inputs['Value']); L.new(cr.outputs['Color'], hv_.inputs['Color']); L.new(hv_.outputs['Color'], pb.inputs['Base Color'])          # (no two palms the same green)
+    tl = N.new('ShaderNodeBsdfTranslucent'); L.new(hv_.outputs['Color'], tl.inputs['Color'])
     mx = N.new('ShaderNodeMixShader'); mx.inputs[0].default_value = 0.4
     L.new(pb.outputs[0], mx.inputs[1]); L.new(tl.outputs[0], mx.inputs[2]); L.new(mx.outputs[0], N['Material Output'].inputs['Surface'])
     rm = bpy.data.materials.new('palm_rib'); rm.use_nodes = True; rb = rm.node_tree.nodes['Principled BSDF']; rb.inputs['Base Color'].default_value = (0.22, 0.2, 0.1, 1); rb.inputs['Roughness'].default_value = 0.6

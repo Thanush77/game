@@ -143,7 +143,7 @@ except Exception:
 # (below): every sample of the road, the beach, the palms, the sea and the islands is seen through its own length of it, and the
 # lowest degree of sky softens into it. Far land outside or above the slab adds, in its own material, the air along the part of
 # the line of sight the slab does not cover. So nothing is hazed twice and the sky photograph (which has its own air) is left alone.
-AIR_M = float(os.environ.get('FAR_AIR_M', '10000')); AIR_TOP = 70.0; AIR_R = 12000.0
+AIR_M = float(os.environ.get('FAR_AIR_M', '16000')); AIR_TOP = 70.0; AIR_R = 12000.0
 AIR_K = float(os.environ.get('LOOK_AIR', '1') or 0)
 AIR_ON = bool(DAY and not AREA_RUN and AIR_K > 0)
 SKY_SOFT = None

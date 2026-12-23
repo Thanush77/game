@@ -17,9 +17,9 @@ def water():
         # nearly flat and mirrors the sky cleanly (a slick); where it does, the chop breaks the mirror up. Seen from a road at a
         # glancing angle these patches are the sea's main pattern, long and lying across the view.
         try:
-            sl = N.new('ShaderNodeTexNoise'); sl.inputs['Scale'].default_value = 0.011; sl.inputs['Detail'].default_value = 3; sl.inputs['Roughness'].default_value = 0.55
-            slm = N.new('ShaderNodeMapping'); slm.inputs['Scale'].default_value = (1.0, 3.2, 1.0); slm.inputs['Rotation'].default_value = (0, 0, 0.6); L.new(tc.outputs['Object'], slm.inputs['Vector']); L.new(slm.outputs['Vector'], sl.inputs['Vector'])
-            slr = N.new('ShaderNodeMapRange'); slr.interpolation_type = 'SMOOTHSTEP'; slr.inputs[1].default_value = 0.42; slr.inputs[2].default_value = 0.62; slr.inputs[3].default_value = 0.16; slr.inputs[4].default_value = 1.0
+            sl = N.new('ShaderNodeTexNoise'); sl.inputs['Scale'].default_value = 0.011; sl.inputs['Detail'].default_value = 7; sl.inputs['Roughness'].default_value = 0.62; sl.inputs['Distortion'].default_value = 0.8          # (ragged at every size: smooth ones lay across the sea as even stripes)
+            slm = N.new('ShaderNodeMapping'); slm.inputs['Scale'].default_value = (1.0, 1.7, 1.0); slm.inputs['Rotation'].default_value = (0, 0, 0.6); L.new(tc.outputs['Object'], slm.inputs['Vector']); L.new(slm.outputs['Vector'], sl.inputs['Vector'])
+            slr = N.new('ShaderNodeMapRange'); slr.interpolation_type = 'SMOOTHSTEP'; slr.inputs[1].default_value = 0.34; slr.inputs[2].default_value = 0.66; slr.inputs[3].default_value = 0.34; slr.inputs[4].default_value = 1.0
             L.new(sl.outputs['Fac'], slr.inputs[0]); L.new(slr.outputs[0], bump.inputs['Strength'])
         except Exception:
             import traceback; traceback.print_exc()
@@ -30,7 +30,7 @@ def water():
             wv = N.new('ShaderNodeTexWave'); wv.wave_type = 'BANDS'; wv.bands_direction = 'X'; wv.inputs['Scale'].default_value = 0.0196; wv.inputs['Distortion'].default_value = 2.2
             wv.inputs['Detail'].default_value = 2.0; wv.inputs['Detail Scale'].default_value = 0.35; L.new(tc.outputs['Object'], wv.inputs['Vector'])
             sa_ = N.new('ShaderNodeAttribute'); sa_.attribute_name = 'sea_shallow'
-            sw_ = N.new('ShaderNodeMapRange'); sw_.inputs[1].default_value = 0.15; sw_.inputs[2].default_value = 0.8; sw_.inputs[3].default_value = float(os.environ.get('SEA_BANDS', '0.5')); sw_.inputs[4].default_value = 0.0; L.new(sa_.outputs['Fac'], sw_.inputs[0])
+            sw_ = N.new('ShaderNodeMapRange'); sw_.inputs[1].default_value = 0.15; sw_.inputs[2].default_value = 0.8; sw_.inputs[3].default_value = float(os.environ.get('SEA_BANDS', '0.16')); sw_.inputs[4].default_value = 0.0; L.new(sa_.outputs['Fac'], sw_.inputs[0])
             wh_ = N.new('ShaderNodeMath'); wh_.operation = 'MULTIPLY_ADD'; L.new(wv.outputs['Fac'], wh_.inputs[0]); L.new(sw_.outputs[0], wh_.inputs[1]); L.new(ad.outputs[0], wh_.inputs[2])
             L.new(wh_.outputs[0], bump.inputs['Height'])
         except Exception:

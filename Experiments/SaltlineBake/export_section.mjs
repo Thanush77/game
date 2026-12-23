@@ -245,6 +245,12 @@ if (process.env.LOOK_RICH === '1' && process.env.GROWTH !== '0') {
       if (hh(i, side, 430) < 0.035) { for (let o = 9; o < 120; o += 2) { const [x, y] = px(o, 0); const dc = W.coastDist(x, y); if (dc < 9 && dc > 3.5) { items.push({ g: 1, m: pick(['dead_tree_trunk', 'dry_branches_medium_01', 'single_root', 'dead_tree_trunk_02', 'dry_branches_medium_01'], hh(i, side, 431)), x: +x.toFixed(2), y: +y.toFixed(2), z: +(W.ground(grids, x, y) - 0.04).toFixed(3), s: +(0.6 + hh(i, side, 432) * 0.6).toFixed(3), r: +(hh(i, side, 433) * 6.283).toFixed(3) }); ng++; break; } } }
     }
   }
+  // a verge that is looked after: grass blade to blade from the rail out, no bare earth between (23 December; kept last, so every other plant keeps its number)
+  for (let i = a; i <= b; i++) for (const side of [1, -1]) for (let k = 0; k < 18; k++) {
+    const lx = -road.ty[i] * side, ly = road.tx[i] * side, o = 5.85 + hh(i, side, 640 + k) ** 1.15 * 4.2, al = hh(i, side, 660 + k) * 1.1 - 0.55, x = road.x[i] + lx * o + road.tx[i] * al, y = road.y[i] + ly * o + road.ty[i] * al, dc = W.coastDist(x, y);
+    if (dc < 4) continue; const u = hh(i, side, 680 + k);
+    items.push({ g: 1, m: u < 0.5 ? 'grass_medium_01' : u < 0.85 ? 'grass_medium_02' : 'grass_bermuda_01', x: +x.toFixed(2), y: +y.toFixed(2), z: +(W.ground(grids, x, y) - 0.03).toFixed(3), s: +(0.45 + hh(i, side, 700 + k) * 0.6).toFixed(3), r: +(hh(i, side, 720 + k) * 6.283).toFixed(3) }); ng++;
+  }
   console.log('growth: added', ng);
 }
 // palms along the sea side of the road: singles and pairs, 9 to 25 m out
