@@ -1,7 +1,9 @@
-5900 5900 5750 6050 64
-TURNS=62 62 0 0
+5750 5750 5750 6050 96
+TURNS=0 0 0 0
 VIEWS=2
-PV_FAR_CLOUD_SHADOW=1 0 1 1
+PV_LOOK_CONTRAST=base base base base
+PV_LOOK_EV=-0.7 -0.4 -0.7 -0.7
+PV_LOOK_SAT=1.12 1.12 1.12 1.12
 LOOK_W=1434
 LOOK_H=660
-# sky round 3: spurs and gullies on the far slopes, clearings, the air's light by direction (24 sectors); cloud shadows on (frame 1) and off (frame 2)
+# sky round 4: open shade (base contrast, exposure -0.7 and -0.4 against the old -1.1 with medium high contrast), the road worn

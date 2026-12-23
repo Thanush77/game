@@ -32,4 +32,5 @@ if DAY:
         try: scn.view_settings.look = _lc
         except Exception:
             import traceback; traceback.print_exc()
+    if not AREA_RUN: hs.inputs['Saturation'].default_value = float(os.environ.get('LOOK_SAT', '1.0'))
     print('AIR grade:', scn.view_settings.view_transform, scn.view_settings.look, 'exposure', scn.view_settings.exposure, flush=True)
