@@ -109,6 +109,80 @@ if CAPTURE in ('pano', 'persp'):
         ct.links.new(_rl2.outputs['Position'], _fo.inputs[0]); gl.mix = -1.0          # (no glow spread over the picture: every pixel is its own place)
     except Exception:
         import traceback; traceback.print_exc()
+# ---------------------------------------------------------------- playback views (23 December; playback/README.md)
+# The box (120 frames a second on a fifth of the phone's GPU) has no room for a scene drawn as geometry. Playback: the cloud
+# path-traces the view from points along the driving line, every few metres, each with the depth of what every pixel shows; the
+# phone draws the two views nearest its camera as sheets set out by their depth, and only the car live. This block renders such
+# views in ONE Blender session (the scene is built once): PLAYBACK="from to step" in metres after the section's start, and
+# PLAYBACK_TEST="s:side:up;..." for held-out frames from the game's own camera, to check the phone's picture against.
+if LOOK and os.environ.get('PLAYBACK'):
+    try:
+        import numpy as _np, glob as _gl
+        from mathutils import Matrix as _PM
+        for _o in car_objs: _o.hide_render = True
+        _R = S['route']; _c = S['car']['pos']
+        _i0 = min(range(len(_R)), key=lambda i: (_R[i][0] - _c[0]) ** 2 + (_R[i][1] - _c[1]) ** 2)
+        _arc = [0.0]
+        for _a, _b in zip(_R[:-1], _R[1:]): _arc.append(_arc[-1] + math.hypot(_b[0] - _a[0], _b[1] - _a[1]))
+        def _at(s_):
+            """The driving line s_ metres after the section's start: x, y, the road's own height there (the route runs 1.2 m above it)."""
+            t = _arc[_i0] + s_; k = max(0, min(len(_R) - 2, next((i for i in range(len(_R) - 1) if _arc[i + 1] >= t), len(_R) - 2)))
+            f = (t - _arc[k]) / max(_arc[k + 1] - _arc[k], 1e-6); a, b = _R[k], _R[k + 1]
+            return Vector((a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f - 1.2))
+        def _pose(s_, side=0.0, up=0.0):
+            """The game's chase camera when the car's middle is 5.9 m further on: 1.75 m over the road under the car, looking at a
+            point 3.2 m ahead of the car and 1.0 m over the road (Drive.swift, camera 0)."""
+            e = _at(s_); car = _at(s_ + 5.9); look = _at(s_ + 9.1); e.z = car.z + 1.75; look.z = car.z + 1.0
+            f = (look - e).normalized(); r = Vector((f.y, -f.x, 0.0)).normalized(); u = r.cross(f)
+            e = e - r * side + Vector((0, 0, up))                              # side: metres to the left of the line
+            return e, r, u, f
+        _from, _to, _step = [float(v) for v in os.environ['PLAYBACK'].split()]
+        _W = int(os.environ.get('PLAYBACK_W', '3840')); _H = int(os.environ.get('PLAYBACK_H', '1620')); _tanH = float(os.environ.get('PLAYBACK_TANH', '1.4826'))
+        _GW = int(os.environ.get('PLAYBACK_GRID', '640')); _GH = int(round(_GW * _H / _W)); _keep = os.environ.get('PLAYBACK_KEEP') == '1'
+        _part = int(os.environ.get('PLAYBACK_PART', '0')); _of = int(os.environ.get('PLAYBACK_OF', '1'))
+        _views = []; _n = int(math.floor((_to - _from) / _step + 1e-6)) + 1
+        for k in range(_n):
+            if k % _of == _part: _views.append(('v%06d' % int(round((S['S0'] + _from + k * _step) * 100)), _from + k * _step, 0.0, 0.0, 'view'))
+        if _part == 0:
+            for k, t_ in enumerate([t for t in os.environ.get('PLAYBACK_TEST', '').split(';') if t.strip()]):
+                a_ = [float(v) for v in t_.split(':')]; _views.append(('t%02d' % k, a_[0], a_[1] if len(a_) > 1 else 0.0, a_[2] if len(a_) > 2 else 0.0, 'test'))
+        bpy.context.view_layer.use_pass_z = True; bpy.context.view_layer.update()
+        _fo = ct.nodes.new('CompositorNodeOutputFile'); _fo.base_path = OUT; _fo.format.file_format = 'OPEN_EXR'; _fo.format.color_depth = '32'; _fo.file_slots[0].path = 'pbdepth_'
+        _rl3 = ct.nodes.new('CompositorNodeRLayers'); ct.links.new(_rl3.outputs['Depth'], _fo.inputs[0]); gl.mix = -1.0      # (no glow spread: every pixel is its own place)
+        cam.type = 'PERSP'; cam.sensor_fit = 'HORIZONTAL'
+        scn.render.image_settings.file_format = 'PNG'; scn.render.image_settings.color_mode = 'RGB'; scn.render.image_settings.compression = 15
+        print('PLAYBACK', len(_views), 'views here, part', _part, 'of', _of, flush=True)
+        for name, s_, side, up, kind in _views:
+            t1 = time.time(); e, r, u, f = _pose(s_, side, up)
+            co.matrix_world = _PM(((r.x, u.x, -f.x, e.x), (r.y, u.y, -f.y, e.y), (r.z, u.z, -f.z, e.z), (0, 0, 0, 1)))
+            if kind == 'view': w_, h_, th_ = _W, _H, _tanH
+            else: w_, h_ = 1434, 660; th_ = math.tan(math.radians(52.75) / 2) * w_ / h_       # the game's camera at 25 m/s
+            cam.angle_x = 2 * math.atan(th_); scn.render.resolution_x, scn.render.resolution_y = w_, h_; scn.render.resolution_percentage = 100
+            for old in _gl.glob(os.path.join(OUT, 'pbdepth_*.exr')): os.remove(old)
+            scn.render.filepath = os.path.join(OUT, name + '.png'); bpy.ops.render.render(write_still=True)
+            _im = bpy.data.images.load(sorted(_gl.glob(os.path.join(OUT, 'pbdepth_*.exr')))[-1])
+            _z = _np.empty(w_ * h_ * 4, _np.float32); _im.pixels.foreach_get(_z); _z = _z.reshape(h_, w_, 4)[::-1, :, 0].copy(); bpy.data.images.remove(_im)
+            _sky = ~(_z < 1.0e8); _z = _np.clip(_z, 0.05, 2.0e4)
+            # 16 bits of the logarithm of depth (0.5 m to 20 km: a part in 6000 anywhere); 0 is the sky
+            def _q(z_, sky_): return _np.where(sky_, 0, 1 + _np.round(65534.0 * _np.clip(_np.log(_np.maximum(z_, 0.5) / 0.5) / math.log(40000.0), 0, 1))).astype(_np.uint16)
+            meta = {'name': name, 'kind': kind, 's': S['S0'] + s_, 'side': side, 'up': up, 'pos': list(e), 'right': list(r), 'upv': list(u), 'forward': list(f), 'tanH': th_, 'tanV': th_ * h_ / w_, 'size': [w_, h_]}
+            if kind == 'view':
+                # the sheet's corners: one depth for each of (GW+1) x (GH+1) points; where the picture breaks in depth round a point
+                # (an edge), the nearest, so a thing's outline keeps the thing's own depth
+                gx = _np.round(_np.linspace(0, w_ - 1, _GW + 1)).astype(int); gy = _np.round(_np.linspace(0, h_ - 1, _GH + 1)).astype(int)
+                cell = max(1, int(round(w_ / _GW))); zz = _np.where(_sky, 3.0e4, _z)
+                pad = _np.pad(zz, cell, mode='edge'); near = _np.full((_GH + 1, _GW + 1), 1e9, _np.float32); far = _np.zeros((_GH + 1, _GW + 1), _np.float32)
+                for dy in range(0, 2 * cell + 1, max(1, cell // 3)):
+                    for dx in range(0, 2 * cell + 1, max(1, cell // 3)):
+                        smp = pad[gy[:, None] + dy, gx[None, :] + dx]; near = _np.minimum(near, smp); far = _np.maximum(far, smp)
+                mid = zz[gy[:, None], gx[None, :]]; g = _np.where(far > near * 1.12, near, mid)
+                _q(g, g > 2.5e4).tofile(os.path.join(OUT, name + '.d16')); meta['grid'] = [_GW + 1, _GH + 1]
+            if kind == 'test' or _keep: _np.savez_compressed(os.path.join(OUT, name + '.z.npz'), q=_q(_z, _sky))
+            meta['seconds'] = round(time.time() - t1, 1); json.dump(meta, open(os.path.join(OUT, name + '.json'), 'w'))
+            print('PLAYBACK view', name, kind, w_, h_, 'sky', round(float(_sky.mean()), 3), 'seconds', meta['seconds'], flush=True)
+    except Exception:
+        import traceback; traceback.print_exc()
+    T['playback'] = True; json.dump(T, open(os.path.join(OUT, 'timing.json'), 'w'), indent=1); print('DONE playback', flush=True); sys.exit(0)
 # ---------------------------------------------------------------- speed, as a camera records it (LOOK_SPEED in metres a second; 0: a parked car)
 # A photograph taken from a car following another at speed: the car ahead is sharp (it moves with the camera), the road, the rails
 # and the verge streak past, most at the edges of the picture, and the wheels are a blur of spokes. A frame without it shows a car
