@@ -1,16 +1,4 @@
-08:45:09
-AREA plants as meshes 2186.1
-AREA cards carry ambient occlusion
-AREA variants p_grass_medium_02 5 meshes -> 3
-AREA variants p_grass_medium_01 17 meshes -> 17
-AREA variants p_fern_02 4 meshes -> 4
-AREA variants p_shrub_04 1 meshes -> 1
-AREA variants p_shrub_03 4 meshes -> 4
-AREA variants p_island_tree_03 1 meshes -> 1
-AREA variants p_island_tree_02 1 meshes -> 1
-AREA variants p_calathea_orbifolia_01 5 meshes -> 5
-AREA variants p_island_tree_01 1 meshes -> 1
-AREA variants p_shrub_01 1 meshes -> 1
+08:49:11
 AREA variants p_tree_small_02 1 meshes -> 1
 AREA variants p_shrub_02 4 meshes -> 1
 AREA variants p_anthurium_botany_01 6 meshes -> 6
@@ -29,9 +17,21 @@ AREA cards grass_medium_02_v2 58111 x3 size 0.68 0.41
 AREA grass_medium_01_v0 moved back from the road 4566
 AREA cards grass_medium_01_v0 17327 x3 size 0.44 0.15
 AREA grass_medium_01_v1 moved back from the road 4702
+AREA cards grass_medium_01_v1 17327 x3 size 0.38 0.17
+AREA grass_medium_01_v2 moved back from the road 4562
+AREA cards grass_medium_01_v2 17327 x3 size 0.36 0.14
+AREA grass_medium_01_v3 moved back from the road 4634
+AREA cards grass_medium_01_v3 17327 x3 size 0.3 0.22
+AREA grass_medium_01_v4 moved back from the road 4486
+AREA cards grass_medium_01_v4 17327 x3 size 0.27 0.18
+AREA fern_02_v0 moved back from the road 83
+AREA cards fern_02_v0 4386 x3 size 0.81 0.29
+AREA fern_02_v1 moved back from the road 101
+AREA cards fern_02_v1 4386 x3 size 1.27 0.43
+AREA fern_02_v2 moved back from the road 84
 ---
-Fra:1 Mem:3516.65M (Peak 4668.58M) | Time:00:02.02 | Mem:781.10M, Peak:1421.03M | Scene, ViewLayer | Updating Baking
-Fra:1 Mem:3516.65M (Peak 4668.58M) | Time:00:02.02 | Mem:781.10M, Peak:1421.03M | Scene, ViewLayer | Updating Device | Writing constant memory
-Fra:1 Mem:3516.65M (Peak 4668.58M) | Time:00:02.02 | Mem:781.10M, Peak:1421.03M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
-Fra:1 Mem:3516.65M (Peak 4668.58M) | Time:00:02.02 | Mem:781.10M, Peak:1421.03M | Scene, ViewLayer | Sample 0/16
-Fra:1 Mem:3528.19M (Peak 4668.58M) | Time:00:02.05 | Remaining:00:00.41 | Mem:792.63M, Peak:1421.03M | Scene, ViewLayer | Sample 1/16
+Fra:1 Mem:2783.88M (Peak 4710.48M) | Time:00:02.95 | Compositing | Operation 12-12
+Fra:1 Mem:2783.88M (Peak 4710.48M) | Time:00:02.95 | Compositing | Operation 13-12
+Saved: '/home/runner/area/tex/card_fern_02_v2_a1.png'
+Time: 00:02.96 (Saving: 00:00.00)
+
