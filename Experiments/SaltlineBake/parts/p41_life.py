@@ -310,7 +310,7 @@ if DAY and not AREA_RUN and S.get('life'):
             _clutter(s, 15.5, 0.0, [('wooden_barrels_01', -3.4, 4.4, 0.4, {}), ('wooden_crate_02', -3.0, -1.6, 0.3, {}), ('Barrel_01', 2.7, -3.4, 0.0, {}), ('metal_jerrycan', -2.6, -1.2, 1.0, {}), ('trashbag', 2.3, 3.6, 0.0, {})])
             _tyre_flat(s.P(12.6, -3.6), 0.2); _tyre_flat(s.P(12.6, -3.6, 0.17), 1.2); _tyre_flat(s.P(12.5, -3.5, 0.34), 0.7)
             _boat(s.M(11.5, 6.5, 0.2, dz=0.03) @ _RX(0.15), 6.0, 1.6, _HULLS[2], motor=False)
-            _fence(s, 9.4, -16.0, -4.0); _fence(s, 9.4, 12.0, 26.0)
+            _fence(s, 20.3, -15.0, 15.0)
             print('LIFE shed built', flush=True)
     except Exception:
         _ltb.print_exc()
@@ -343,15 +343,15 @@ if DAY and not AREA_RUN and S.get('life'):
             ow = ob + 60.0
             for o in range(int(ob), 120):                                       # the waterline
                 if s.P(o).z < 0.25: ow = float(o); break
-            oh = min(ob + 4.0, ow - 12.0)
+            oh = max(ob + 3.0, min(ob + 4.0, ow - 12.0))
             for k, (al, wl, cols) in enumerate(((-7.5, _BLUE, None), (-1.0, _PAINTED, None), (6.0, _GREEN, None))):           # three huts in a row at the bank's foot, open to the sea
                 _hut(s.M(oh + 0.4 * (k % 2), al, math.pi), 3.6 + 0.5 * (k == 1), 2.8, 2.0, 2.6, wl, 'open' if k != 2 else 'door', None)
             _clutter(s, oh, -1.0, [('plastic_crate_01', 3.4, 2.6, 0.2, {}), ('plastic_crate_01', 3.5, 3.2, 1.1, {}), ('plastic_crate_01', 3.9, 2.7, 2.0, {}), ('Barrel_01', 3.2, -3.4, 0.0, {}),
                                     ('wooden_bucket_01', 3.0, 0.6, 0.0, {}), ('metal_jerrycan', 3.1, -1.9, 0.5, {}), ('wooden_crate_02', 3.3, -5.8, 0.4, {}), ('Barrel_01', 3.6, 6.2, 1.0, {})])
-            for k, al in enumerate((-22.0, -17.5, -13.0, -9.0, 14.0, 18.5)):                                           # boats hauled up the sand in a row, bows to the land
+            for k, al in enumerate((-25.0, -20.5, -16.0, -12.0, 16.0, 20.5)):                                           # boats hauled up the sand in a row, bows to the land
                 _boat(s.M(ow - 6.5 + _rnd.uniform(-1, 1), al, -math.pi / 2 + _rnd.uniform(-0.2, 0.2), dz=0.02) @ _RX(_rnd.choice((-1, 1)) * _rnd.uniform(0.1, 0.2)), _rnd.uniform(5.6, 7.0), _rnd.uniform(1.5, 1.8), _HULLS[k % len(_HULLS)], motor=(k % 2 == 0))
             # the pier: planks on two beams on pairs of piles, out to where a boat floats
-            Lp = 46.0; Mp = s.M(ow - 5.0, 4.0, 0.0, z=0.0); zd = 1.45
+            Lp = 46.0; Mp = s.M(ow - 5.0, 11.0, 0.0, z=0.0); zd = 1.45
             for k in range(int(Lp / 0.158)):
                 y = k * 0.158; wide = 2.0 if y < Lp - 4.4 else 5.0
                 if _rnd.random() < 0.015: continue                                 # a plank gone here and there
@@ -386,7 +386,7 @@ if DAY and not AREA_RUN and S.get('life'):
         s = _sites.get('viewpoint')
         if s:
             _put('painted_wooden_bench', s.P(7.3, 0.0), s.hd + math.pi); _put('metal_trash_can', s.P(7.2, 3.4), s.hd + math.pi / 2); _put('trashbag', s.P(7.4, 4.6), s.hd + 1.0)
-            _fence(s, 8.3, -12.0, 12.0)
+            _fence(s, 10.0, -12.0, 12.0)
             print('LIFE viewpoint built', flush=True)
     except Exception:
         _ltb.print_exc()

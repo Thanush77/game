@@ -6,13 +6,44 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 const here = path.dirname(fileURLToPath(import.meta.url));
-const W = await import(path.join(here, '../SaltlineGame/game/world.js'));
+const W0 = await import(path.join(here, '../SaltlineGame/game/world.js'));
+let GROUND_MOD = null;      // (23 December) the land between the road and the sea, reshaped for this kilometre: see "the sea side" below
+const W = { ...W0, ground: (g, x, y) => (GROUND_MOD ? GROUND_MOD(g, x, y) : W0.ground(g, x, y)) };
 
 const [s0a, s1a, out] = process.argv.slice(2);
 const S0 = +s0a, S1 = +s1a, MARGIN = 80, HALF = 150, STEP = process.env.AREA === '1' ? 2.0 : 1.0;
 fs.mkdirSync(out, { recursive: true });
 const road = W.buildRoad(), grids = W.buildGrids(road);
 const a = Math.max(0, S0 - MARGIN), b = Math.min(road.n - 1, S1 + MARGIN);
+
+// ---- the sea side (23 December). The game's world leaves a terrace 1 to 4 m below the road between the rail and the sea, 30 to
+// 55 m wide, ending in a low scarp at the water: from a car the eye skims over it and the shore itself is never seen (the beach,
+// the surf, the shallows, anything standing there). A coast road cut into a slope is not like that: behind the rail the ground
+// falls away, and the driver looks down on the beach and the water's edge. So on this kilometre the land between the road and
+// the sea is: flat for a stride behind the rail (wider where something stands: the stall, the shed, the road gang's store, the
+// bench), then a bank falling 1 in 2, then a beach rising gently from the waterline, which stays where the world has it.
+// Only ground no wheel touches is changed; the road, its bed and the hill side are the world's own.
+if (S0 >= 5300 && S1 <= 6500) {
+  const TERR = [[5546, 5576, 14], [5680, 5704, 6], [5798, 5854, 17], [6252, 6272, 3.6]];      // [from metre, to metre, metres of extra flat ground]
+  const sst = (e0, e1, v) => { const t = Math.max(0, Math.min(1, (v - e0) / (e1 - e0))); return t * t * (3 - 2 * t); };
+  const lo = Math.max(0, a - 160), hi = Math.min(road.n - 1, b + 160);
+  GROUND_MOD = (g, x, y) => {
+    const z0 = W0.ground(g, x, y);
+    let bi = lo, bd = 1e18;
+    for (let i = lo; i <= hi; i += 4) { const dx = x - road.x[i], dy = y - road.y[i], dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; bi = i; } }
+    for (let i = Math.max(lo, bi - 4); i <= Math.min(hi, bi + 4); i++) { const dx = x - road.x[i], dy = y - road.y[i], dd = dx * dx + dy * dy; if (dd < bd) { bd = dd; bi = i; } }
+    const d = (x - road.x[bi]) * -road.ty[bi] + (y - road.y[bi]) * road.tx[bi];      // metres to the left of the road's middle: the sea's side
+    if (d < 6.0) return z0;
+    const dc = W.coastDist(x, y), m = bi + (x - road.x[bi]) * road.tx[bi] + (y - road.y[bi]) * road.ty[bi];
+    let flat = 6.9; for (const [m0, m1, w] of TERR) flat += w * sst(m0 - 12, m0, m) * (1 - sst(m1, m1 + 12, m));
+    const und = 0.16 * Math.sin(x / 7.3 + y / 11.1) * Math.sin(y / 5.7 - x / 13.3) + 0.07 * Math.sin(x / 2.1 + 1.0) * Math.sin(y / 2.7);
+    if (dc <= 0) return Math.max(z0, dc * 0.15 - 0.02);                               // the sea bed shelves gently from the waterline
+    const top = road.z[bi] - 0.25, beach = Math.min(2.4, 0.05 * dc + 0.0009 * dc * dc) + und * sst(2, 10, dc);
+    if (d <= flat) return top + und * 0.25 * sst(6.0, 7.5, d);
+    const bank = top - (d - flat) / (1.9 + 0.35 * Math.sin(m / 37)) + und * sst(0, 3, d - flat);
+    return Math.max(bank, beach);
+  };
+}
 
 // ---- terrain: a grid over the box around this stretch, road corridor included
 let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
@@ -291,9 +322,10 @@ const life = [];
 {
   const site = (k, m) => { if (m < a + 6 || m > b - 6) return; life.push({ k, m, x: +road.x[m].toFixed(2), y: +road.y[m].toFixed(2), z: +road.z[m].toFixed(2), fx: +road.tx[m].toFixed(4), fy: +road.ty[m].toFixed(4) }); };
   for (const g of RAILGAP) { site('railend', g[0]); if (life.length && life[life.length - 1].m === g[0]) life[life.length - 1].d = 1; site('railend', g[1]); if (life.length && life[life.length - 1].m === g[1]) life[life.length - 1].d = -1; }
-  site('shed', 5560); site('works', 5690); site('stall', 5826); site('landing', 6010); site('barriers', 6133); site('viewpoint', 6262);
+  site('shed', 5560); site('works', 5690); site('stall', 5826); site('landing', 5935); site('barriers', 6133); site('viewpoint', 6262);
   // [metre, metres toward the sea (minus: toward the hill), metres along the road, radius]
-  const CLEAR = [[5560, 15.5, 0, 7.5], [5560, 11.5, 6.5, 4.5], [5690, 8.6, -1, 4.5], [5690, 8.6, 8, 4], [5826, 18, -2, 6.5], [5826, 12.2, 0, 6.5], [5826, 8.5, -7, 6], [5826, 8.5, 7, 6], [5826, 8.5, 0, 6], [6010, 11.5, 0, 5], [6010, 22, -1, 8], [6010, 27, 6, 5], [6010, 26, -7, 5], [6133, 6, 0, 6], [6262, 7.4, 0, 3.5]];
+  const CLEAR = [[5560, 15.5, 0, 7.5], [5560, 11.5, 6.5, 4.5], [5690, 8.6, -1, 4.5], [5690, 8.6, 8, 4], [5826, 18, -2, 6.5], [5826, 12.6, 0, 6.5], [5826, 8.5, -7, 6], [5826, 8.5, 7, 6], [5826, 8.5, 0, 6],
+    [5935, 12, 0, 3], [5935, 18, 0, 3], [5935, 26, -7.5, 5], [5935, 26, -1, 5], [5935, 26, 6, 5], [5935, 33, -16, 9], [5935, 33, 16, 7], [5935, 36, 4, 4], [6133, 6, 0, 6], [6262, 7.4, 0, 3.5]];
   const gone = p => CLEAR.some(([m, o, al, r]) => { if (m < a || m > b) return false; const cx = road.x[m] - road.ty[m] * o + road.tx[m] * al, cy = road.y[m] + road.tx[m] * o + road.ty[m] * al; return Math.hypot(p.x - cx, p.y - cy) < r; });
   for (const arr of [items, plants, palms]) { for (let k = arr.length - 1; k >= 0; k--) if (arr[k] && typeof arr[k].x === 'number' && gone(arr[k])) arr.splice(k, 1); }
 }
