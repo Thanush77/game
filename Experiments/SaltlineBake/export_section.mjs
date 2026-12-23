@@ -170,6 +170,44 @@ if (process.env.LOOK_RICH === '1' && process.env.RICH !== '0') {
   }
   console.log('the coast in full: added', nr);
 }
+// What grows (23 December, the plants worker): the verge closed with low growth right up to the rail's foot, coastal scrub and
+// creepers on the bank above the beach, driftwood near the water; on the hillside the forest's own layers at a person's height:
+// heliconia clumps, tree ferns, trunks hung with climbers and lianas, more and bigger bananas and elephant ears. Placed from the
+// road metre (nothing already set out moves). For the path-traced frames.
+if (process.env.LOOK_RICH === '1' && process.env.GROWTH !== '0') {
+  const hh = (i, side, k) => { const v = Math.sin(i * 12.9898 + side * 78.233 + k * 37.719 + 11.7) * 43758.5453; return v - Math.floor(v); };
+  const pick = (list, h) => list[Math.min(list.length - 1, Math.floor(h * list.length))];
+  let ng = 0;
+  for (let i = a; i <= b; i++) for (const side of [1, -1]) {
+    const lx = -road.ty[i] * side, ly = road.tx[i] * side, px = (o, al) => [road.x[i] + lx * o + road.tx[i] * al, road.y[i] + ly * o + road.ty[i] * al];
+    const dcS = W.coastDist(road.x[i] + lx * 20, road.y[i] + ly * 20), dcO = W.coastDist(road.x[i] - lx * 20, road.y[i] - ly * 20);
+    const inland = dcS > dcO && dcS > 14;
+    const put = (m, o, al, sc, minCoast = 4, maxCoast = 1e9) => { const [x, y] = px(o, al); const dc = W.coastDist(x, y); if (dc < minCoast || dc > maxCoast) return; items.push({ g: 1, m, x: +x.toFixed(2), y: +y.toFixed(2), z: +(W.ground(grids, x, y) - 0.03 * sc).toFixed(3), s: +sc.toFixed(3), r: +(hh(i, side, 291 + ng % 7) * 6.283).toFixed(3) }); ng++; };
+    const grow = (k, o, al, sc, minCoast = 4, maxCoast = 1e9) => { const [x, y] = px(o, al); const dc = W.coastDist(x, y); if (dc < minCoast || dc > maxCoast) return; plants.push({ g: 1, k, x: +x.toFixed(2), y: +y.toFixed(2), z: +W.ground(grids, x, y).toFixed(3), s: +sc.toFixed(2), r: +(hh(i, side, 293 + ng % 5) * 6.283).toFixed(3) }); ng++; };
+    // the rail's foot and the first metre behind it: grass in clumps, so no bare strip is left there
+    for (let k = 0; k < 3; k++) if (hh(i, side, 300 + k) < 0.8) put(hh(i, side, 303 + k) < 0.55 ? 'grass_medium_02' : 'grass_medium_01', 5.95 + hh(i, side, 306 + k) ** 1.4 * 1.5, hh(i, side, 309 + k) - 0.5, 0.7 + hh(i, side, 312 + k) * 0.9);
+    if (hh(i, side, 320) < 0.16) grow('creeper', 6.7 + hh(i, side, 321) * 1.6, hh(i, side, 322) - 0.5, 0.8 + hh(i, side, 323) * 0.6);
+    if (inland) {
+      if (hh(i, side, 330) < 0.17) grow('heliconia', 7.0 + hh(i, side, 331) ** 1.3 * 7, hh(i, side, 332) - 0.5, 0.9 + hh(i, side, 333) * 0.7);
+      if (hh(i, side, 340) < 0.06) grow('treefern', 8.0 + hh(i, side, 341) * 9, hh(i, side, 342) - 0.5, 0.85 + hh(i, side, 343) * 0.5);
+      if (hh(i, side, 350) < 0.055) grow('climber', 8.6 + hh(i, side, 351) * 8, hh(i, side, 352) - 0.5, 0.9 + hh(i, side, 353) * 0.5);
+      if (hh(i, side, 360) < 0.12) grow('banana', 7.6 + hh(i, side, 361) * 7, hh(i, side, 362) - 0.5, 1.1 + hh(i, side, 363) * 0.5);
+      if (hh(i, side, 370) < 0.26) grow('taro', 6.9 + hh(i, side, 371) ** 1.5 * 4, hh(i, side, 372) - 0.5, 1.0 + hh(i, side, 373) * 0.7);
+      if (hh(i, side, 385) < 0.022) grow('bamboo', 9.5 + hh(i, side, 386) * 8, hh(i, side, 387) - 0.5, 0.9 + hh(i, side, 388) * 0.4);
+      if (hh(i, side, 390) < 0.03) grow('bougain', 6.9 + hh(i, side, 391) * 2.5, hh(i, side, 392) - 0.5, 0.9 + hh(i, side, 393) * 0.5);
+      if (hh(i, side, 380) < 0.2) put(pick(['calathea_orbifolia_01', 'anthurium_botany_01', 'fern_02', 'fern_02'], hh(i, side, 381)), 6.3 + hh(i, side, 382) ** 1.3 * 6, hh(i, side, 383) - 0.5, 1.6 + hh(i, side, 384) * 1.4);
+    } else {
+      // the bank between the rail and the beach: low coastal scrub and rough grass (kept low: the sea is seen over it)
+      for (let k = 0; k < 2; k++) if (hh(i, side, 400 + k) < 0.75) put(hh(i, side, 402 + k) < 0.7 ? 'grass_medium_02' : 'grass_medium_01', 6.4 + hh(i, side, 404 + k) ** 1.2 * 13, hh(i, side, 406 + k) - 0.5, 1.2 + hh(i, side, 408 + k) * 1.2, 7);
+      if (hh(i, side, 410) < 0.24) put(pick(['shrub_04', 'fern_02', 'shrub_03', 'wild_rooibos_bush', 'shrub_04', 'shrub_01'], hh(i, side, 411)), 6.6 + hh(i, side, 412) ** 1.2 * 11, hh(i, side, 413) - 0.5, 0.6 + hh(i, side, 414) * 0.6, 8);
+      if (hh(i, side, 420) < 0.2) { const o = 8 + hh(i, side, 421) * 40; grow('creeper', o, hh(i, side, 422) - 0.5, 1.0 + hh(i, side, 423) * 0.8, 7, 26); }
+      if (hh(i, side, 440) < 0.03) grow('pandanus', 9 + hh(i, side, 441) * 14, hh(i, side, 442) - 0.5, 0.9 + hh(i, side, 443) * 0.5, 6);
+      if (hh(i, side, 450) < 0.018) grow('bougain', 6.9 + hh(i, side, 451) * 3, hh(i, side, 452) - 0.5, 0.8 + hh(i, side, 453) * 0.4, 8);
+      if (hh(i, side, 430) < 0.035) { for (let o = 9; o < 120; o += 2) { const [x, y] = px(o, 0); const dc = W.coastDist(x, y); if (dc < 9 && dc > 3.5) { items.push({ g: 1, m: pick(['dead_tree_trunk', 'dry_branches_medium_01', 'single_root', 'dead_tree_trunk_02', 'dry_branches_medium_01'], hh(i, side, 431)), x: +x.toFixed(2), y: +y.toFixed(2), z: +(W.ground(grids, x, y) - 0.04).toFixed(3), s: +(0.6 + hh(i, side, 432) * 0.6).toFixed(3), r: +(hh(i, side, 433) * 6.283).toFixed(3) }); ng++; break; } } }
+    }
+  }
+  console.log('growth: added', ng);
+}
 // palms along the sea side of the road: singles and pairs, 9 to 25 m out
 const palms = [];
 for (let i = a; i <= b; i += 9 + Math.floor(rng() * 14)) {
@@ -179,6 +217,14 @@ for (let i = a; i <= b; i += 9 + Math.floor(rng() * 14)) {
   const x = road.x[i] + lx * o, y = road.y[i] + ly * o; if (W.coastDist(x, y) < 2) continue;
   const n = rng() < 0.4 ? 2 : 1;
   for (let k = 0; k < n; k++) { const al = k * (1.5 + rng() * 2.5), ac = k * (rng() - 0.5) * 2.4, px = x + road.tx[i] * al + lx * ac, py = y + road.ty[i] * al + ly * ac;      /* the second palm of a pair stands along the road, not toward it */ palms.push({ x: +px.toFixed(2), y: +py.toFixed(2), z: +W.ground(grids, px, py).toFixed(3), h: +(9 + rng() * 7).toFixed(2), r: +(rng() * 6.283).toFixed(3), lean: +(0.05 + rng() * 0.12).toFixed(3) }); }
+}
+if (process.env.LOOK_RICH === '1' && process.env.GROWTH !== '0') {
+  // under each palm: its nuts lying where they fell, and now and then a whole dead frond
+  palms.forEach((p, k) => {
+    const h = (j) => { const v = Math.sin(k * 91.7 + j * 17.3) * 43758.5453; return v - Math.floor(v); };
+    if (h(1) < 0.75) plants.push({ g: 1, k: 'coconuts', x: p.x, y: p.y, z: +W.ground(grids, p.x, p.y).toFixed(3), s: 1, r: +(h(2) * 6.283).toFixed(3) });
+    if (h(3) < 0.5) { const a_ = h(4) * 6.283, d_ = 1.2 + h(5) * 2.2, x = p.x + Math.cos(a_) * d_, y = p.y + Math.sin(a_) * d_; if (W.coastDist(x, y) > 2) plants.push({ g: 1, k: 'frond', x: +x.toFixed(2), y: +y.toFixed(2), z: +W.ground(grids, x, y).toFixed(3), s: 1, r: +(h(6) * 6.283).toFixed(3) }); }
+  });
 }
 // Nothing grows or lies on the road. A plant is set out along the road's normal at its own place; on the inside of a bend that
 // can land on the road further on (22 December: a shrub stood in the left lane at 6090 m). Each is tested against the whole road.
@@ -244,9 +290,10 @@ for (let i = AREA ? a : ci - 4; i < (AREA ? b : Math.min(b, ci + 160)); i++) for
 const life = [];
 {
   const site = (k, m) => { if (m < a + 6 || m > b - 6) return; life.push({ k, m, x: +road.x[m].toFixed(2), y: +road.y[m].toFixed(2), z: +road.z[m].toFixed(2), fx: +road.tx[m].toFixed(4), fy: +road.ty[m].toFixed(4) }); };
-  site('shed', 5560); site('stall', 5826); site('landing', 6010); site('barriers', 6133); site('viewpoint', 6262);
+  for (const g of RAILGAP) { site('railend', g[0]); if (life.length && life[life.length - 1].m === g[0]) life[life.length - 1].d = 1; site('railend', g[1]); if (life.length && life[life.length - 1].m === g[1]) life[life.length - 1].d = -1; }
+  site('shed', 5560); site('works', 5690); site('stall', 5826); site('landing', 6010); site('barriers', 6133); site('viewpoint', 6262);
   // [metre, metres toward the sea (minus: toward the hill), metres along the road, radius]
-  const CLEAR = [[5560, 16, 0, 7.5], [5826, 12.2, 0, 6.5], [5826, 8.5, -7, 6], [5826, 8.5, 7, 6], [5826, 8.5, 0, 6], [6010, 11.5, 0, 5], [6010, 22, -1, 8], [6010, 27, 6, 5], [6010, 26, -7, 5], [6133, 6, 0, 6], [6262, 7.4, 0, 3.5]];
+  const CLEAR = [[5560, 15.5, 0, 7.5], [5560, 11.5, 6.5, 4.5], [5690, 8.6, -1, 4.5], [5690, 8.6, 8, 4], [5826, 18, -2, 6.5], [5826, 12.2, 0, 6.5], [5826, 8.5, -7, 6], [5826, 8.5, 7, 6], [5826, 8.5, 0, 6], [6010, 11.5, 0, 5], [6010, 22, -1, 8], [6010, 27, 6, 5], [6010, 26, -7, 5], [6133, 6, 0, 6], [6262, 7.4, 0, 3.5]];
   const gone = p => CLEAR.some(([m, o, al, r]) => { if (m < a || m > b) return false; const cx = road.x[m] - road.ty[m] * o + road.tx[m] * al, cy = road.y[m] + road.tx[m] * o + road.ty[m] * al; return Math.hypot(p.x - cx, p.y - cy) < r; });
   for (const arr of [items, plants, palms]) { for (let k = arr.length - 1; k >= 0; k--) if (arr[k] && typeof arr[k].x === 'number' && gone(arr[k])) arr.splice(k, 1); }
 }

@@ -1,5 +1,10 @@
 # SALTLINE bake part: runs inside bake.py's namespace (scn, S, SEC, ASSETS, OUT, HERO, img, scan_nodes, mix, mark, Vector, math ...).
 # Owner: vegetation, trees, rocks (instancing). Edit only this file for this part.
+# (the plants worker's switches, for finding a fault: GROWTH=0 leaves out what the 'growth' passes of the export added)
+_SW = lambda k_, d_='1': os.environ.get(k_, d_) != '0'
+if not _SW('GROWTH', '0'):
+    S['items'] = [it for it in S['items'] if not it.get('g')]; S['plants'] = [it for it in S.get('plants', []) if not it.get('g')]
+print('PLANT switches', {k_: _SW(k_, '0') for k_ in ('GROWTH', 'BEACH', 'PALM_KINDS', 'NEW_PLANTS', 'ROADD')}, len(S['items']), 'items', flush=True)
 lib = bpy.data.collections.new('lib')  # kept out of the scene: its models appear only through the instancers
 protos = {}
 for m in sorted({it['m'] for it in S['items']}):
