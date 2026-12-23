@@ -156,8 +156,16 @@ if S.get('car') and os.path.exists(CAR):
             _dmat = {'gap': _dm('skin_gap', (0.004, 0.004, 0.004), 0.8), 'trim': _dm('skin_frame', (0.12, 0.121, 0.126), 0.38, 0.65, 0.3), 'edge': _dm('skin_edge', (0.07, 0.071, 0.076), 0.25, 0.7, 1.0),
                      'reflector': _dm('skin_reflector', (0.42, 0.012, 0.01), 0.18, 0.0, 1.0), 'amber': _dm('skin_amber', (0.6, 0.2, 0.01), 0.2, 0.0, 1.0),
                      'rain': _dm('skin_rain', (0.35, 0.012, 0.01), 0.2, 0.0, 1.0), 'led': _dm('skin_led', (1.0, 0.05, 0.03), 0.3, 0.0, 0.0, 9.0)}
+            # (23 December, night: in the frames the tail is built as car/tail.py says, with openings, lamps with depth, a two-part wing and
+            #  so on; its shapes are made here, before anything is changed, and set up further down. CAR_TAIL=0: the older tail.)
+            _tparts = None
+            if not AREA_RUN and os.environ.get('CAR_TAIL', '1') == '1':
+                try:
+                    import tail as _tail; _tparts = _tail.build(_hit); print('CAR tail shapes:', len(_tparts), flush=True)
+                except Exception:
+                    import traceback; traceback.print_exc()
             _group = {}; _n = 0
-            for nm_, mt_, V_, F_ in _det.build(_hit):
+            for nm_, mt_, V_, F_ in _det.build(_hit, ('grille', 'corner', 'lamp', 'rain', 'reflector') if _tparts else ()):
                 if mt_ == 'led' and AREA_RUN: continue                # (the phone lights its lamps itself)
                 g_ = _group.setdefault(mt_, ([], [])); b0 = len(g_[0]); g_[0].extend([tuple(map(float, q)) for q in V_]); g_[1].extend([tuple(b0 + int(i) for i in f) for f in F_]); _n += len(F_)
             for mt_, (V_, F_) in _group.items():
@@ -399,6 +407,98 @@ if S.get('car') and os.path.exists(CAR):
             except Exception:
                 import traceback; traceback.print_exc()
         print('CAR paint: stripes and road dust on', [m.name for m in _paints], flush=True)
+    # ---- (23 December, night) the tail of the frames: car/tail.py's shapes with their materials, the paint cut open where the
+    # openings are, tyres with tread, and glass that lets the light into the cabin. Last here, so whatever fails leaves the older thing.
+    if DAY and not AREA_RUN and globals().get('_tparts'):
+        def _tm(name, col, rough, metal=0.0, coat=0.0, crough=0.03, glow=0.0):
+            m_ = bpy.data.materials.new('tail_' + name); m_.use_nodes = True; b_ = m_.node_tree.nodes['Principled BSDF']
+            b_.inputs['Base Color'].default_value = (col[0], col[1], col[2], 1); b_.inputs['Roughness'].default_value = rough; b_.inputs['Metallic'].default_value = metal
+            b_.inputs['Coat Weight'].default_value = coat; b_.inputs['Coat Roughness'].default_value = crough
+            if glow: b_.inputs['Emission Color'].default_value = (col[0], col[1], col[2], 1); b_.inputs['Emission Strength'].default_value = glow
+            return m_
+        def _nmath(nt_, op, a_, b_=None, c_=None):
+            n_ = nt_.nodes.new('ShaderNodeMath'); n_.operation = op
+            for k_, v_ in enumerate((a_, b_, c_)):
+                if v_ is None: continue
+                if isinstance(v_, (int, float)): n_.inputs[k_].default_value = v_
+                else: nt_.links.new(v_, n_.inputs[k_])
+            return n_.outputs[0]
+        try:
+            _TM = {'blade': _tm('blade', (0.075, 0.077, 0.082), 0.32, 0.6, 0.5), 'wire': _tm('wire', (0.2, 0.2, 0.21), 0.36, 0.9), 'duct': _tm('duct', (0.004, 0.004, 0.004), 0.9),
+                   'frame': _tm('frame', (0.05, 0.051, 0.055), 0.3, 0.6, 0.8, 0.06), 'lens': _tm('lens', (0.9, 0.86, 0.86), 0.0), 'guide': _tm('guide', (1.0, 0.03, 0.016), 0.3, glow=3.0),
+                   'cup': _tm('cup', (0.55, 0.03, 0.025), 0.18, 1.0), 'dot': _tm('dot', (1.0, 0.045, 0.025), 0.4, glow=1.6), 'prism': _tm('prism', (0.4, 0.012, 0.01), 0.14, 0.0, 1.0), 'case': _tm('case', (0.02, 0.02, 0.021), 0.42, 0.0, 0.3, 0.1),
+                   'steel': _tm('steel', (0.66, 0.63, 0.58), 0.16, 1.0), 'burnt': _tm('burnt', (0.30, 0.25, 0.21), 0.36, 1.0), 'carbon': _tm('carbon', (0.02, 0.021, 0.023), 0.33, 0.0, 1.0), 'bolt': _tm('bolt', (0.5, 0.5, 0.5), 0.3, 1.0),
+                   'strap': _tm('strap', (0.36, 0.012, 0.01), 0.85), 'shaft': _tm('shaft', (0.35, 0.35, 0.36), 0.38, 1.0), 'rubber': _tm('rubber', (0.015, 0.015, 0.015), 0.6), 'arm': _tm('arm', (0.16, 0.162, 0.17), 0.42, 0.9)}
+            # the lamp's glass: clear, with the sky's reflection on its outer side only
+            nt_ = _TM['lens'].node_tree; N_ = nt_.nodes; tr_ = N_.new('ShaderNodeBsdfTransparent'); tr_.inputs[0].default_value = (0.92, 0.87, 0.87, 1); gs_ = N_.new('ShaderNodeBsdfGlossy'); gs_.inputs['Roughness'].default_value = 0.01
+            lw_ = N_.new('ShaderNodeLayerWeight'); lw_.inputs['Blend'].default_value = 0.5; ms_ = N_.new('ShaderNodeMixShader')
+            nt_.links.new(_nmath(nt_, 'ADD', _nmath(nt_, 'MULTIPLY', _nmath(nt_, 'POWER', lw_.outputs['Facing'], 5.0), 0.9), 0.045), ms_.inputs[0])
+            nt_.links.new(tr_.outputs[0], ms_.inputs[1]); nt_.links.new(gs_.outputs[0], ms_.inputs[2]); nt_.links.new(ms_.outputs[0], [n for n in N_ if n.type == 'OUTPUT_MATERIAL'][0].inputs['Surface'])
+            # the light guide: brightest along its middle, as a lit rod is
+            nt_ = _TM['guide'].node_tree; lw_ = nt_.nodes.new('ShaderNodeLayerWeight'); lw_.inputs['Blend'].default_value = 0.5; mr_ = nt_.nodes.new('ShaderNodeMapRange'); mr_.inputs[3].default_value = 4.6; mr_.inputs[4].default_value = 0.9
+            nt_.links.new(lw_.outputs['Facing'], mr_.inputs[0]); nt_.links.new(mr_.outputs[0], nt_.nodes['Principled BSDF'].inputs['Emission Strength'])
+            # carbon: a two-by-two twill of 5 mm tows, each lying a little brighter or darker under the lacquer
+            nt_ = _TM['carbon'].node_tree; N_ = nt_.nodes; tc_ = N_.new('ShaderNodeTexCoord'); tc_.object = rig; sp_ = N_.new('ShaderNodeSeparateXYZ'); nt_.links.new(tc_.outputs['Object'], sp_.inputs[0]); X_, Y_, Z_ = sp_.outputs
+            a_ = _nmath(nt_, 'FLOOR', _nmath(nt_, 'DIVIDE', _nmath(nt_, 'ADD', X_, Z_), 0.005)); b_ = _nmath(nt_, 'FLOOR', _nmath(nt_, 'DIVIDE', _nmath(nt_, 'SUBTRACT', Y_, Z_), 0.005))
+            tw_ = _nmath(nt_, 'LESS_THAN', _nmath(nt_, 'FLOORED_MODULO', _nmath(nt_, 'ADD', a_, b_), 4.0), 1.5); pb = N_['Principled BSDF']
+            nt_.links.new(_nmath(nt_, 'MULTIPLY_ADD', tw_, -0.16, 0.42), pb.inputs['Roughness']); vm_ = N_.new('ShaderNodeCombineColor')
+            for k_, c_ in enumerate((0.011, 0.0115, 0.0125)): nt_.links.new(_nmath(nt_, 'MULTIPLY_ADD', tw_, c_ * 2.2, c_), vm_.inputs[k_])
+            nt_.links.new(vm_.outputs[0], pb.inputs['Base Color'])
+            _tg = {}; _new = []
+            for nm_, mt_, V_, F_ in _tparts:
+                g_ = _tg.setdefault(mt_, ([], [])); b0 = len(g_[0]); g_[0].extend(V_.tolist()); g_[1].extend([tuple(b0 + i for i in f) for f in F_])
+            for mt_, (V_, F_) in _tg.items():
+                me_ = bpy.data.meshes.new('tail_' + mt_); me_.from_pydata(V_, [], F_); me_.materials.append(_TM[mt_]); me_.update()
+                for pl in me_.polygons: pl.use_smooth = True
+                try: me_.set_sharp_from_angle(angle=math.radians(35))
+                except Exception:
+                    import traceback; traceback.print_exc()
+                o_ = bpy.data.objects.new('tail_' + mt_, me_); scn.collection.objects.link(o_); o_.parent = rig; _new.append(o_)
+            # the paint cut open (transparent) where the openings are
+            for m in _paints:
+                nt_ = m.node_tree; pb = nt_.nodes.get('Principled BSDF'); tc_ = nt_.nodes.new('ShaderNodeTexCoord'); tc_.object = rig; sp_ = nt_.nodes.new('ShaderNodeSeparateXYZ'); nt_.links.new(tc_.outputs['Object'], sp_.inputs[0])
+                X_, Y_, Z_ = sp_.outputs; ax_ = _nmath(nt_, 'ABSOLUTE', X_); al_ = None
+                for z0_, z1_, i0_, o0_, i1_, o1_, y_ in _tail.CUTS:
+                    in_ = _nmath(nt_, 'MULTIPLY', _nmath(nt_, 'GREATER_THAN', Z_, z0_), _nmath(nt_, 'LESS_THAN', Z_, z1_)); in_ = _nmath(nt_, 'MULTIPLY', in_, _nmath(nt_, 'GREATER_THAN', Y_, y_))
+                    ki_ = (i1_ - i0_) / (z1_ - z0_); ko_ = (o1_ - o0_) / (z1_ - z0_)
+                    in_ = _nmath(nt_, 'MULTIPLY', in_, _nmath(nt_, 'GREATER_THAN', ax_, _nmath(nt_, 'MULTIPLY_ADD', Z_, ki_, i0_ - ki_ * z0_))); in_ = _nmath(nt_, 'MULTIPLY', in_, _nmath(nt_, 'LESS_THAN', ax_, _nmath(nt_, 'MULTIPLY_ADD', Z_, ko_, o0_ - ko_ * z0_)))
+                    al_ = in_ if al_ is None else _nmath(nt_, 'MAXIMUM', al_, in_)
+                nt_.links.new(_nmath(nt_, 'SUBTRACT', 1.0, al_), pb.inputs['Alpha'])
+            # the older pieces these stand in for
+            _gone = ('wing', 'endplate', 'gurney', 'pylon', 'neck', 'diffuser', 'fin', 'exhaust_tip', 'exhaust_throat', 'tow_strap'); _old = [o for o in car_objs if o.name.split('.')[0] in _gone] + [o for o in _lamps_o if o in car_objs]
+            for o in _old: car_objs.remove(o)
+            for o in _old: bpy.data.objects.remove(o, do_unlink=True)
+            car_objs.extend(_new); print('CAR tail:', {k: len(v[1]) for k, v in _tg.items()}, 'faces;', len(_old), 'older pieces out', flush=True)
+        except Exception:
+            import traceback; traceback.print_exc()
+        try:
+            # tyres: one mesh for all wheels of a size, laid round each wheel's own axle (the narrowest way through the old tyre)
+            _tread = _tm('tread', (0.030, 0.0295, 0.029), 0.72); _wall = _tm('sidewall', (0.017, 0.0168, 0.0165), 0.48); _tcache = {}; _nt = 0
+            for o in list(car_objs):
+                if o.type != 'MESH' or not any(m_ and m_.name.startswith('Tire') for m_ in o.data.materials) or not all(m_ and m_.name.startswith('Tire') for m_ in o.data.materials): continue
+                C_ = _cnp.array([v.co[:] for v in o.data.vertices]); lo_, hi_ = C_.min(0), C_.max(0); d_ = hi_ - lo_; ax_ = int(d_.argmin()); c_ = (lo_ + hi_) / 2; R_ = float(max(d_)) / 2
+                key = (ax_,) + tuple(round(float(v), 2) for v in list(c_) + list(d_)); print('CAR tyre', o.name, key, flush=True)
+                if key not in _tcache:
+                    V_, F_, w_ = _tail.tyre(R_, float(d_.min()), R_ * 0.81); Q_ = _cnp.empty_like(V_)
+                    for k_ in range(3): Q_[:, (ax_ + k_) % 3] = V_[:, k_]
+                    me_ = bpy.data.meshes.new('tyre'); me_.from_pydata((Q_ + c_).tolist(), [], F_); me_.materials.append(_tread); me_.materials.append(_wall); me_.update()
+                    me_.polygons.foreach_set('material_index', w_); me_.polygons.foreach_set('use_smooth', [True] * len(F_)); me_.set_sharp_from_angle(angle=math.radians(35)); _tcache[key] = me_
+                o.data = _tcache[key]; _nt += 1
+            print('CAR tyres with tread:', _nt, 'of', len(_tcache), 'shapes', flush=True)
+        except Exception:
+            import traceback; traceback.print_exc()
+        try:
+            # the car's glass stopped every shadow ray, so no sunlight ever reached the cabin and the rear window was a grey sheet over
+            # black: rays toward the light pass it now, a little tinted (what the camera sees of the glass stays real glass)
+            for m in {m_ for o in car_objs if o.type == 'MESH' for m_ in o.data.materials if m_ and m_.name.startswith('Glass')}:
+                nt_ = m.node_tree; ou_ = [n for n in nt_.nodes if n.type == 'OUTPUT_MATERIAL'][0]; was_ = ou_.inputs['Surface'].links[0].from_socket
+                lp_ = nt_.nodes.new('ShaderNodeLightPath'); tr_ = nt_.nodes.new('ShaderNodeBsdfTransparent'); tr_.inputs[0].default_value = (0.88, 0.93, 0.9, 1); ms_ = nt_.nodes.new('ShaderNodeMixShader')
+                nt_.links.new(lp_.outputs['Is Shadow Ray'], ms_.inputs[0]); nt_.links.new(was_, ms_.inputs[1]); nt_.links.new(tr_.outputs[0], ms_.inputs[2]); nt_.links.new(ms_.outputs[0], ou_.inputs['Surface'])
+                pb = nt_.nodes.get('Principled BSDF')
+                if pb: pb.inputs['IOR'].default_value = 1.4
+            print('CAR glass lets the light in', flush=True)
+        except Exception:
+            import traceback; traceback.print_exc()
     rig.scale = (0.946, 0.946, 0.946)
     rig.location = Vector(S['car']['pos']); rig.rotation_euler = (0, 0, S['car']['yaw'] + math.pi / 2)
 mark('car')

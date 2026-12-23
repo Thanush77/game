@@ -5,7 +5,8 @@ Metres in the model's own axes (forward is -Y, up is +Z). Plain numpy, so it run
 build(hit) returns [(name, material, vertices, faces)]."""
 import numpy as np
 
-def build(hit):
+def build(hit, skip=()):
+    # skip: details left out by the first word of their name (the frames' tail, car/tail.py, brings its own grilles and lamps)
     out = []
     def face_out(V, N, F):
         # every face turned so that its front looks away from the body (the phone draws front faces)
@@ -98,4 +99,4 @@ def build(hit):
     for sg in (1, -1):
         for k in range(5):
             y = -1.62 + k * 0.05; sweep('louvre', 'gap', 'top', [(y, sg * 0.93), (y + 0.015, sg * 1.03)], [(-0.012, 0.0008), (0.012, 0.0008)]); sweep('louvre_lip', 'trim', 'top', [(y + 0.015, sg * 0.93), (y + 0.03, sg * 1.03)], [(-0.005, 0.0005), (0.0, 0.008), (0.004, 0.0005)])
-    return out
+    return [o for o in out if o[0].split('_')[0] not in skip]
