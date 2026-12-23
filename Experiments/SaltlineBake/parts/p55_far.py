@@ -126,3 +126,21 @@ so.rotation_euler = (-sun_dir).to_track_quat('-Z', 'Y').to_euler()
 T['sun_px'] = [bu, bv, W, H]
 mark('sky')
 
+# ---------------------------------------------------------------- the air itself (23 December; LOOK_AIR = how thick, 0 leaves it out)
+# Real air between the camera and everything: the distance pales by itself, light hangs in the shade under the palms and the
+# sun's shafts stand in it. A thin even haze, scattering mostly forward (as humid sea air does).
+try:
+    _air = float(os.environ.get('LOOK_AIR', '0') or 0)
+    if DAY and not AREA_RUN and _air > 0:
+        _cx, _cy = S['cam']['pos'][0], S['cam']['pos'][1]
+        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(_cx, _cy, 120.0)); _ab = bpy.context.active_object; _ab.name = 'air'; _ab.scale = (5000.0, 5000.0, 400.0)
+        _am = bpy.data.materials.new('air'); _am.use_nodes = True; _an = _am.node_tree; _an.nodes.clear()
+        _ao = _an.nodes.new('ShaderNodeOutputMaterial'); _av = _an.nodes.new('ShaderNodeVolumeScatter'); _av.inputs['Density'].default_value = _air; _av.inputs['Anisotropy'].default_value = 0.72; _av.inputs['Color'].default_value = (0.93, 0.96, 1.0, 1)
+        _an.links.new(_av.outputs['Volume'], _ao.inputs['Volume']); _ab.data.materials.append(_am)
+        try: _ab.visible_shadow = False
+        except Exception: pass
+        scn.cycles.volume_bounces = 1
+        print('AIR', _air, flush=True)
+except Exception:
+    import traceback; traceback.print_exc()
+

@@ -55,8 +55,9 @@ def terrain_material():
         wetF = N.new('ShaderNodeMapRange'); wetF.inputs[1].default_value = 1.1; wetF.inputs[2].default_value = 0.25; L.new(xyz.outputs['Z'], wetF.inputs[0])
         wm_ = N.new('ShaderNodeMix'); wm_.data_type = 'RGBA'; wm_.blend_type = 'MULTIPLY'; L.new(wetF.outputs[0], wm_.inputs[0]); L.new(c, wm_.inputs[6]); wm_.inputs[7].default_value = (0.45, 0.42, 0.38, 1); c = wm_.outputs[2]
         fn = N.new('ShaderNodeTexNoise'); fn.inputs['Scale'].default_value = 1.3; fn.inputs['Detail'].default_value = 6; L.new(pos, fn.inputs['Vector'])
-        fz = N.new('ShaderNodeMath'); fz.operation = 'MULTIPLY_ADD'; fz.inputs[1].default_value = 0.5; L.new(fn.outputs['Fac'], fz.inputs[0]); L.new(xyz.outputs['Z'], fz.inputs[2])       # z + noise * 0.5
-        f1 = N.new('ShaderNodeMapRange'); f1.inputs[1].default_value = 0.62; f1.inputs[2].default_value = 0.42; L.new(fz.outputs[0], f1.inputs[0])
+        # (a thin line: on a flat beach a band half a metre of height wide lay over the sand as a white sheet)
+        fz = N.new('ShaderNodeMath'); fz.operation = 'MULTIPLY_ADD'; fz.inputs[1].default_value = 0.16; L.new(fn.outputs['Fac'], fz.inputs[0]); L.new(xyz.outputs['Z'], fz.inputs[2])       # z + noise * 0.16
+        f1 = N.new('ShaderNodeMapRange'); f1.inputs[1].default_value = 0.17; f1.inputs[2].default_value = 0.1; L.new(fz.outputs[0], f1.inputs[0])
         fw = N.new('ShaderNodeRGB'); fw.outputs[0].default_value = (0.85, 0.88, 0.88, 1); c = mix(nt, f1.outputs[0], c, fw.outputs[0])
     r = mix(nt, rockF.outputs[0], grass['rough'], rock['rough'], 'FLOAT'); n = mix(nt, rockF.outputs[0], grass['normal'], rock['normal'], 'VECTOR')
     if DAY: r = mix(nt, near_n[0], r, near_n[2], 'FLOAT'); n = mix(nt, near_n[0], n, near_n[1], 'VECTOR')

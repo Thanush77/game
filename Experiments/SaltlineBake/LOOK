@@ -1,3 +1,4 @@
-5450 6050 5500 5900 160
-TURNS=0 0 62 62
-# look 21: tropical shallows (clear turquoise over the sand near the shore, deep blue beyond, a broken line of foam)
+5450 6050 5500 5750 128
+TURNS=0 0 62 0
+PV_LOOK_AIR=0 0.0003 0.0003 0.0006
+# look 22: leaves, twigs and loose stones along the road edges; shallows by the way to the shore; a thin foam line; real air (thin haze that holds the light) in three of the four frames

@@ -21,12 +21,21 @@ def water():
             import numpy as _np2
             from mathutils.bvhtree import BVHTree as _BVH
             _dg = bpy.context.evaluated_depsgraph_get(); _tr = _BVH.FromObject(terrain, _dg)
-            _G = 320; _half = 900.0; _x0 = S['cam']['pos'][0] - _half; _y0 = S['cam']['pos'][1] - _half; _dep = _np2.full((_G, _G), 30.0, _np2.float32)
+            _G = 448; _half = 900.0; _x0 = S['cam']['pos'][0] - _half; _y0 = S['cam']['pos'][1] - _half; _dep = _np2.full((_G, _G), 30.0, _np2.float32)
             _mwi = terrain.matrix_world.inverted()
+            # (the land's shape stops at the waterline, so the depth is taken from the way to the nearest shore: a sandy bottom
+            #  falling a hand's width every metre out, as off a gently shelving tropical beach)
+            _land = _np2.zeros((_G, _G), bool)
             for _j in range(_G):
                 for _i in range(_G):
                     _h = _tr.ray_cast(_mwi @ Vector((_x0 + (_i + 0.5) * 2 * _half / _G, _y0 + (_j + 0.5) * 2 * _half / _G, 200.0)), Vector((0, 0, -1)), 600.0)
-                    if _h[0] is not None: _dep[_j, _i] = max(0.0, min(30.0, -(terrain.matrix_world @ _h[0]).z))
+                    if _h[0] is not None and (terrain.matrix_world @ _h[0]).z > 0.02: _land[_j, _i] = True
+            _cell = 2 * _half / _G; _dist = _np2.where(_land, 0.0, 1e9).astype(_np2.float32)
+            for _it in range(1, 40):                                        # how many cells out from the land (to 40 cells)
+                _grow = _land.copy()
+                _grow[1:, :] |= _land[:-1, :]; _grow[:-1, :] |= _land[1:, :]; _grow[:, 1:] |= _land[:, :-1]; _grow[:, :-1] |= _land[:, 1:]
+                _new = _grow & ~_land; _dist[_new] = _it; _land = _grow
+            _dep = _np2.clip((_dist - 0.5) * _cell * float(os.environ.get('SEA_SHELF', '0.085')), 0.0, 30.0).astype(_np2.float32)
             _di = bpy.data.images.new('sea_depth', _G, _G, float_buffer=True, is_data=True)
             _px = _np2.zeros((_G, _G, 4), _np2.float32); _px[..., 0] = _px[..., 1] = _px[..., 2] = _dep / 30.0; _px[..., 3] = 1.0; _di.pixels.foreach_set(_px.ravel())
             geo = N.new('ShaderNodeNewGeometry'); mp2 = N.new('ShaderNodeMapping'); mp2.vector_type = 'POINT'

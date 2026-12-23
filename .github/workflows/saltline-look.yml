@@ -52,14 +52,16 @@ jobs:
           # captures for the baked far view: "CAPTURES=pano pano pano persp" (what each frame is) and "OFFSETS=0 2.5 5 2.5" (metres along the road)
           CAP=$(grep -E '^CAPTURES=' Experiments/SaltlineBake/LOOK | head -1 | cut -d= -f2 | cut -d' ' -f${{ matrix.view }}); echo "CAPTURE=${CAP:-}" >> $GITHUB_ENV
           OFS=$(grep -E '^OFFSETS=' Experiments/SaltlineBake/LOOK | head -1 | cut -d= -f2 | cut -d' ' -f${{ matrix.view }}); echo "CAPTURE_OFF=${OFS:-0}" >> $GITHUB_ENV
+          # a line "PV_NAME=a b c d" gives NAME a different value in each of the four frames (to compare a setting side by side)
+          grep -E '^PV_[A-Z_]+=' Experiments/SaltlineBake/LOOK | while IFS= read -r L; do N=${L%%=*}; N=${N#PV_}; V=$(echo "${L#*=}" | cut -d' ' -f${{ matrix.view }}); echo "$N=$V" >> $GITHUB_ENV; done || true
           # variables for the look (LOOK_EV, LOOK_CURVE, SKY_NAME ...) can follow on later lines of LOOK as NAME=value
-          grep -E '^[A-Z_]+=' Experiments/SaltlineBake/LOOK | grep -v -E '^(TURNS|ORBITS|CAPTURES|OFFSETS)=' >> $GITHUB_ENV || true
+          grep -E '^[A-Z_]+=' Experiments/SaltlineBake/LOOK | grep -v -E '^(TURNS|ORBITS|CAPTURES|OFFSETS|PV_[A-Z_]+)=' >> $GITHUB_ENV || true
           AREA=1 node Experiments/SaltlineBake/export_section.mjs $S0 $((S0 + 300)) ~/section
           python3 Experiments/SaltlineBake/fetch_assets.py ~/assets 2>&1 | tail -3
       - name: Path-trace the frame (CPU)
         run: |
           set -o pipefail
-          ~/blender/blender -b --python Experiments/SaltlineBake/bake.py -- ~/section ~/assets ~/out $SPP 1024 2>&1 | tee ~/bake.log | grep -E 'STEP|DONE|Error|Traceback|SKY|CAPTURE' | tail -n 40
+          ~/blender/blender -b --python Experiments/SaltlineBake/bake.py -- ~/section ~/assets ~/out $SPP 1024 2>&1 | tee ~/bake.log | grep -E 'STEP|DONE|Error|Traceback|SKY|CAPTURE|SEA|LITTER|AIR|GROUND' | tail -n 60
       - name: Save the frame to the branch
         if: always()
         run: |
@@ -67,7 +69,7 @@ jobs:
           mkdir -p $D
           cp ~/out/preview.jpg $D/view-${{ matrix.view }}.jpg 2>/dev/null || true
           [ -f ~/out/capture.npz ] && cp ~/out/capture.npz $D/view-${{ matrix.view }}.npz && cp ~/out/capture.json $D/view-${{ matrix.view }}.json || true
-          { echo "view ${{ matrix.view }} at $S0 m, $SPP samples"; grep -E 'STEP|Error|Traceback' ~/bake.log | tail -n 30; } > $D/view-${{ matrix.view }}.txt 2>/dev/null || true
+          { echo "view ${{ matrix.view }} at $S0 m, $SPP samples"; grep -E -A6 'STEP|Error|Traceback|SEA|LITTER|AIR|GROUND' ~/bake.log | tail -n 60; } > $D/view-${{ matrix.view }}.txt 2>/dev/null || true
           git config user.name "saltline-bake"; git config user.email "saltline-bake@users.noreply.github.com"
           git add $D && git commit -q -m "SALTLINE look ${GITHUB_RUN_NUMBER}, view ${{ matrix.view }}" || exit 0
           for t in 1 2 3 4 5 6 7 8; do git pull -q --rebase origin saltline-bake && git push -q && break; sleep $((RANDOM % 20 + 5)); done
