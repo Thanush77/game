@@ -45,7 +45,7 @@ FAR_ISLETS6 = []          # (centre x, y, height, radius, seed, stacks): p56's o
 try:
     if not NEW_ISLETS: raise RuntimeError('FAR_ISLETS=0: the islets stay in the ring')
     _imat = bpy.data.materials.new('far_islet'); _imat.use_nodes = True
-    far_canopy(_imat.node_tree)
+    far_canopy(_imat.node_tree, land=True)
     if SKY_SOFT is not None: _imat.node_tree.links.new(far_air(_imat.node_tree, _imat.node_tree.nodes['Principled BSDF'].outputs[0]), _imat.node_tree.nodes['Material Output'].inputs['Surface'])
     # the surf: white water lying on the sea round the shore, thick at the rock, torn and thinning outward
     _fmat = bpy.data.materials.new('far_surf'); _fmat.use_nodes = True; _fn = _fmat.node_tree; _fp = _fn.nodes['Principled BSDF']
@@ -72,12 +72,23 @@ try:
         for _j in range(_n):
             _y = _iy - _E + _j * _s
             for _i in range(_n): _z[_j, _i] = _islet_h(_ix - _E + _i * _s, _y, _ix, _iy, _ih, _iw, _sd, _st)
+        # what grows on it, and the trees themselves: every corner lifted to its crown, so the crest and the slopes are rough with forest
+        # (they were smooth hills with a green pattern on them); bare rock where the ground is steep or the sea has cut it
+        _gy, _gx = _np6.gradient(_z, _s); _sl = _np6.hypot(_gx, _gy); _J, _I = _np6.mgrid[0:_n, 0:_n]; _h1 = fw_hash(_I * 3 + _k, _J * 3 + 7, 61); _px = (_I * _s); _py = (_J * _s); _n9 = fw_fbm(_px / 70.0, _py / 70.0, 400 + _k, 4)
+        _P9 = _np6.pad(_z, 5, mode='edge'); _cur = _z - 0.25 * (_P9[:-10, 5:-5] + _P9[10:, 5:-5] + _P9[5:-5, :-10] + _P9[5:-5, 10:])          # (above or below its surroundings: a rib or a gully)
+        _g9 = fw_gully(_px, _py, _gx, _gy, 48.0, 500 + _k); _z = _np6.where(_z > 3.0, _z + 2.2 * _g9 * fw_step(0.2, 0.7, _sl) * fw_step(3.0, 20.0, _z), _z).astype(_np6.float32)
+        _rk = _np6.maximum(fw_step(0.95, 1.4, _sl + 0.35 * _n9), fw_step(0.35, 0.7, _sl) * fw_step(13.0, 7.0, _z + 5.0 * _n9)) * fw_step(0.5, 2.0, _z)
+        _gs = fw_step(0.34, 0.46, fw_fbm(_px / 190.0, _py / 190.0, 430 + _k, 4, 0.6)) * fw_step(4.0, 9.0, _z) * (1 - _rk) * fw_step(0.7, 0.4, _sl)
+        _tr = (1 - _np6.clip(_rk + _gs, 0, 1)) * fw_step(3.0, 11.0, _z) * (1.5 + 5.5 * _h1 ** 1.4 + 5.0 * (_h1 > 0.96) + 2.0 * _n9)
+        _tone = _np6.clip(0.5 + 0.045 * _cur + 0.16 * _g9 + 0.3 * _n9, 0, 1); _LC = _np6.stack([_tone, _rk, _np6.zeros_like(_z), _gs], -1).reshape(-1, 4).astype(_np6.float32)
+        _bare9 = _z; _z = (_z + _np6.maximum(_tr, 0)).astype(_np6.float32)
         _xs = (_ix - _E + _np6.arange(_n) * _s).astype(_np6.float32); _ys = (_iy - _E + _np6.arange(_n) * _s).astype(_np6.float32)
         _X, _Y = _np6.meshgrid(_xs, _ys); _V = _np6.stack([_X, _Y, _z], -1).reshape(-1, 3)
         _id = (_np6.arange(_n * _n).reshape(_n, _n))[:-1, :-1].ravel(); _Q = _np6.stack([_id, _id + 1, _id + _n + 1, _id + _n], -1)
         _zq = _z.ravel()[_Q]
         _land = _Q[_zq.max(1) > -3.0]
         _me = bpy.data.meshes.new('far_mountains_islet_%d' % _k); _me.from_pydata(_V.tolist(), [], _land.tolist()); _me.update()
+        _me.attributes.new('land', 'FLOAT_COLOR', 'POINT').data.foreach_set('color', _LC.ravel())
         _me.polygons.foreach_set('use_smooth', [True] * len(_me.polygons)); _me.materials.append(_imat)
         _ob = bpy.data.objects.new('far_mountains_islet_%d' % _k, _me); scn.collection.objects.link(_ob)
         # the surf lies on the sea where the bottom is less than 2.4 m down
@@ -98,8 +109,16 @@ try:
     if os.environ.get('FAR_BUILT', '1') == '0': raise RuntimeError('FAR_BUILT=0')
     from mathutils.bvhtree import BVHTree as _BV6
     bpy.context.view_layer.update()
-    _rt = _BV6.FromObject(mo, bpy.context.evaluated_depsgraph_get())
+    _tab = None
+    if FW_H is not None:
+        # (the new land leaves out what the road cannot see, and its corners stand at the tree tops: the bare ground comes from its own table)
+        _rr6 = _np6.arange(1500.0, 9601.0, 30.0); _aa6 = _np6.radians(_np6.arange(0.0, 360.0, 0.5)); _tab = fw_ground(FW_H, _rr6[None] * _np6.sin(_aa6)[:, None], _rr6[None] * _np6.cos(_aa6)[:, None]); _tab = (_tab[0], _np6.hypot(_tab[1], _tab[2]))
+    else: _rt = _BV6.FromObject(mo, bpy.context.evaluated_depsgraph_get())
     def _ring_z(x, y):
+        if _tab is not None:
+            _i9 = int(round(math.degrees(math.atan2(x - cx, y - cy)) * 2)) % 720; _f9 = (math.hypot(x - cx, y - cy) - 1500.0) / 30.0; _j9 = int(_f9); _f9 -= _j9
+            if not 0 <= _j9 < _tab[0].shape[1] - 1: return (None, 0.0)
+            return (float(_tab[0][_i9, _j9] * (1 - _f9) + _tab[0][_i9, _j9 + 1] * _f9), 1.0 / math.sqrt(1.0 + float(_tab[1][_i9, _j9]) ** 2))
         h_ = _rt.ray_cast(Vector((x, y, 3000.0)), Vector((0, 0, -1)), 4000.0)
         return (h_[0].z, h_[1].z) if h_[0] is not None else (None, 0.0)
     _bv = []; _bf = []; _bc = []
@@ -180,19 +199,20 @@ mark('far_built')
 
 # ---------------------------------------------------------------- 3. cloud shadows (frames only: the game's light is baked from the open sun)
 # A sheet 1600 m up that only shadow rays meet, and that stops only the rays running toward the sun (within 2 degrees): so it shades
-# the sun in drifting patches and takes nothing from the sky's own light. No patch within 500 m of the camera's own ground: the road
-# keeps the light Andrew approved; the far sea, the islands and the hill behind get light and shade.
+# the sun in drifting patches and takes nothing from the sky's own light. No patch within 1100 m of the backdrop's own point (the whole
+# driven kilometre, 5400 to 6400, lies inside that): the road keeps the light Andrew approved; the far sea, the islands and the ranges
+# get light and shade. (Until the night of 23 December it was 500 m: a section's end could stand in a thin shadow.)
 try:
     if DAY and not AREA_RUN and os.environ.get('FAR_CLOUD_SHADOW', '1') != '0':
-        _hz = 1600.0; _el = math.asin(max(0.05, min(1.0, sun_dir.z))); _sh = Vector((sun_dir.x, sun_dir.y, 0.0)).normalized()
+        _hz = 3200.0; _el = math.asin(max(0.05, min(1.0, sun_dir.z))); _sh = Vector((sun_dir.x, sun_dir.y, 0.0)).normalized()
         _c0 = Vector((_cam6.x, _cam6.y, 0.0)) + _sh * ((_hz - _cam6.z) / math.tan(_el))
-        bpy.ops.mesh.primitive_plane_add(size=28000.0, location=(_c0.x, _c0.y, _hz)); _cs = bpy.context.active_object; _cs.name = 'cloud_shadow'
+        bpy.ops.mesh.primitive_plane_add(size=64000.0, location=(_c0.x, _c0.y, _hz)); _cs = bpy.context.active_object; _cs.name = 'cloud_shadow'
         _cm = bpy.data.materials.new('cloud_shadow'); _cm.use_nodes = True; _cn = _cm.node_tree; _cn.nodes.clear(); _CN = _cn.nodes; _CL = _cn.links
         _g = _CN.new('ShaderNodeNewGeometry')
-        _n1 = _CN.new('ShaderNodeTexNoise'); _n1.inputs['Scale'].default_value = 0.00042; _n1.inputs['Detail'].default_value = 4; _n1.inputs['Roughness'].default_value = 0.55; _CL.new(_g.outputs['Position'], _n1.inputs['Vector'])
-        _cv = _CN.new('ShaderNodeMapRange'); _cv.inputs[1].default_value = float(os.environ.get('FAR_CLOUD_COVER', '0.54')); _cv.inputs[2].default_value = float(os.environ.get('FAR_CLOUD_COVER', '0.54')) + 0.13; _cv.inputs[4].default_value = 0.72; _CL.new(_n1.outputs['Fac'], _cv.inputs[0])
+        _n1 = _CN.new('ShaderNodeTexNoise'); _n1.inputs['Scale'].default_value = 0.00055; _n1.inputs['Detail'].default_value = 4; _n1.inputs['Roughness'].default_value = 0.55; _CL.new(_g.outputs['Position'], _n1.inputs['Vector'])
+        _cv = _CN.new('ShaderNodeMapRange'); _cv.inputs[1].default_value = float(os.environ.get('FAR_CLOUD_COVER', '0.49')); _cv.inputs[2].default_value = float(os.environ.get('FAR_CLOUD_COVER', '0.49')) + 0.09; _cv.inputs[4].default_value = 0.85; _CL.new(_n1.outputs['Fac'], _cv.inputs[0])
         _dv = _CN.new('ShaderNodeVectorMath'); _dv.operation = 'DISTANCE'; _CL.new(_g.outputs['Position'], _dv.inputs[0]); _dv.inputs[1].default_value = (_c0.x, _c0.y, _hz)
-        _cz = _CN.new('ShaderNodeMapRange'); _cz.inputs[1].default_value = 500.0; _cz.inputs[2].default_value = 1300.0; _CL.new(_dv.outputs['Value'], _cz.inputs[0])
+        _cz = _CN.new('ShaderNodeMapRange'); _cz.inputs[1].default_value = 1100.0; _cz.inputs[2].default_value = 2300.0; _CL.new(_dv.outputs['Value'], _cz.inputs[0])
         _dt = _CN.new('ShaderNodeVectorMath'); _dt.operation = 'DOT_PRODUCT'; _CL.new(_g.outputs['Incoming'], _dt.inputs[0]); _dt.inputs[1].default_value = tuple(sun_dir)
         _ab6 = _CN.new('ShaderNodeMath'); _ab6.operation = 'ABSOLUTE'; _CL.new(_dt.outputs['Value'], _ab6.inputs[0])
         _gt = _CN.new('ShaderNodeMath'); _gt.operation = 'GREATER_THAN'; _gt.inputs[1].default_value = 0.9994; _CL.new(_ab6.outputs[0], _gt.inputs[0])
@@ -202,7 +222,43 @@ try:
         _ms = _CN.new('ShaderNodeMixShader'); _CL.new(_m2.outputs[0], _ms.inputs[0]); _CL.new(_tr.outputs[0], _ms.inputs[1]); _CL.new(_df.outputs[0], _ms.inputs[2])
         _co = _CN.new('ShaderNodeOutputMaterial'); _CL.new(_ms.outputs[0], _co.inputs['Surface']); _cs.data.materials.append(_cm)
         _cs.visible_camera = False; _cs.visible_diffuse = False; _cs.visible_glossy = False; _cs.visible_transmission = False; _cs.visible_volume_scatter = False; _cs.visible_shadow = True
-        print('FAR cloud shadows: sheet at', _hz, 'm, clear over the camera to 500 m, sun', round(math.degrees(_el), 1), 'deg up', flush=True)
+        print('FAR cloud shadows: sheet at', _hz, 'm, clear over the road to 1100 m, sun', round(math.degrees(_el), 1), 'deg up', flush=True)
+except Exception:
+    import traceback; traceback.print_exc()
+
+# ---------------------------------------------------------------- 3b. cloud caught on the highest crests
+# Moist air from the sea lifts over a high island and leaves a cap of cloud on its top. Each cap is five upright sheets, one behind
+# another through the crest, so the peak stands partly in front of the cloud and partly in it; soft at every edge, lit as the sky
+# photograph is in that direction. They light and shade nothing.
+try:
+    if DAY and FW_H is not None and SKY_SOFT is not None and os.environ.get('FAR_CAP', '1') != '0':
+        _H9 = FW_H; _yy, _xx = _np6.mgrid[0:_H9.shape[0], 0:_H9.shape[1]]; _xx = -21000.0 + (_xx + 0.5) * FW_CELL; _yy = -1000.0 + (_yy + 0.5) * FW_CELL; _D9 = _np6.hypot(_xx, _yy); _B9 = _np6.degrees(_np6.arctan2(_xx, _yy)); _nc = 0
+        for _ci, (_b0, _b1, _wd, _ht) in enumerate(((-2.0, 17.0, 5200.0, 620.0), (17.0, 36.0, 4600.0, 560.0), (-50.0, -38.0, 4200.0, 480.0))):
+            _m9 = _np6.where((_D9 > 14500) & (_D9 < 25000) & (_B9 > _b0) & (_B9 < _b1), _H9, -99.0); _p9 = _np6.unravel_index(int(_np6.argmax(_m9)), _m9.shape); _top = float(_m9[_p9])
+            if _top < 500.0: continue
+            _px9 = float(_xx[_p9]); _py9 = float(_yy[_p9]); _r9 = math.hypot(_px9, _py9); _ux = _px9 / _r9; _uy = _py9 / _r9
+            for _q in range(5):
+                # the sheet's own picture: how much cloud (alpha) and how light it is (tops bright, the underside grey)
+                _TW, _TH = 384, 96; _tv, _tu = _np6.mgrid[0:_TH, 0:_TW].astype(_np6.float32); _tu = _tu / _TW * 2 - 1; _tv = _tv / _TH * 2 - 1; _asp = _wd / _ht
+                _sd9 = 700 + 20 * _ci + 3 * _q; _nz = fw_fbm(_tu * _asp * 0.8, _tv * 0.9, _sd9, 6, 0.56); _wv = 0.35 * fw_fbm(_tu * 2.2, _tu * 0 + 3.0, _sd9 + 11, 3)
+                _body = 1.0 - _np6.abs(_tu + 0.25 * (_q - 2) * 0.35) ** 2 * 1.25 - ((_tv - _wv) / 0.62) ** 2; _al = fw_step(0.0, 0.85, _body * 0.75 + 0.75 * _nz) * fw_step(1.0, 0.72, _np6.abs(_tu)) * fw_step(1.0, 0.6, _np6.abs(_tv))
+                _lt = 0.92 + 0.30 * _np6.clip(0.5 + 0.55 * (_tv - _wv) + 0.35 * _nz, 0, 1)
+                _im9 = _np6.ones((_TH, _TW, 4), _np6.float32); _im9[:, :, 0] = _al * 0.62; _im9[:, :, 1] = _lt * 0.5
+                _bi = bpy.data.images.new('far_cap', _TW, _TH, float_buffer=True); _bi.pixels.foreach_set(_im9.ravel()); _fp9 = os.path.join(ASSETS, 'far_cap_%d_%d.hdr' % (_ci, _q)); _bi.filepath_raw = _fp9; _bi.file_format = 'HDR'; _bi.save(); _bi = bpy.data.images.load(_fp9)
+                _off = (_q - 2.6) * 420.0; _mx = cx + _px9 + _ux * _off; _my = cy + _py9 + _uy * _off; _zc = _top * (0.90 + 0.03 * ((_q * 2) % 5 - 2)); _hw = _wd / 2 * (0.8 + 0.1 * ((_q * 3) % 5)); _hh9 = _ht / 2
+                _me = bpy.data.meshes.new('far_mountains_cap'); _me.from_pydata([(_mx - _uy * _hw, _my + _ux * _hw, _zc - _hh9), (_mx + _uy * _hw, _my - _ux * _hw, _zc - _hh9), (_mx + _uy * _hw, _my - _ux * _hw, _zc + _hh9), (_mx - _uy * _hw, _my + _ux * _hw, _zc + _hh9)], [], [(0, 1, 2, 3)]); _me.update()
+                _uvl = _me.uv_layers.new(name='UVMap'); _uvl.data.foreach_set('uv', [0.0, 0.0, 1.0, 0.0, 1.0, 1.0, 0.0, 1.0])
+                _wm = bpy.data.materials.new('far_cap'); _wm.use_nodes = True; _wt = _wm.node_tree; _wt.nodes.clear(); _WN = _wt.nodes; _WL = _wt.links
+                _it = _WN.new('ShaderNodeTexImage'); _it.image = _bi; _it.extension = 'EXTEND'; _uvn = _WN.new('ShaderNodeUVMap'); _uvn.uv_map = 'UVMap'; _WL.new(_uvn.outputs[0], _it.inputs['Vector']); _sp9 = _WN.new('ShaderNodeSeparateColor'); _WL.new(_it.outputs['Color'], _sp9.inputs[0])
+                _hd9 = _WN.new('ShaderNodeCombineXYZ'); _hd9.inputs[0].default_value = _ux; _hd9.inputs[1].default_value = _uy; _hd9.inputs[2].default_value = 0.07
+                _mp9 = _WN.new('ShaderNodeMapping'); _mp9.inputs['Rotation'].default_value = tuple(mp.inputs['Rotation'].default_value); _WL.new(_hd9.outputs[0], _mp9.inputs['Vector'])
+                _ev = _WN.new('ShaderNodeTexEnvironment'); _ev.image = SKY_SOFT; _WL.new(_mp9.outputs[0], _ev.inputs['Vector'])
+                _em9 = _WN.new('ShaderNodeEmission'); _WL.new(_ev.outputs['Color'], _em9.inputs['Color']); _s9 = _WN.new('ShaderNodeMath'); _s9.operation = 'MULTIPLY'; _s9.inputs[1].default_value = 2.0 * float(bg.inputs['Strength'].default_value) * SKY_SEEN; _WL.new(_sp9.outputs[1], _s9.inputs[0]); _WL.new(_s9.outputs[0], _em9.inputs['Strength'])
+                _tr9 = _WN.new('ShaderNodeBsdfTransparent'); _mx9 = _WN.new('ShaderNodeMixShader'); _WL.new(_sp9.outputs[0], _mx9.inputs[0]); _WL.new(_tr9.outputs[0], _mx9.inputs[1]); _WL.new(_em9.outputs[0], _mx9.inputs[2])
+                _WL.new(_mx9.outputs[0], _WN.new('ShaderNodeOutputMaterial').inputs['Surface']); _me.materials.append(_wm)
+                _ob = bpy.data.objects.new('far_mountains_cap', _me); scn.collection.objects.link(_ob); _ob.visible_shadow = False; _ob.visible_diffuse = False; _nc += 1
+            print('FAR cloud cap at bearing', round(math.degrees(math.atan2(_px9, _py9)) % 360), 'on a crest of', round(_top), 'm,', round(_r9 / 1000, 1), 'km away', flush=True)
+        del _H9, _yy, _xx, _D9, _B9
 except Exception:
     import traceback; traceback.print_exc()
 
