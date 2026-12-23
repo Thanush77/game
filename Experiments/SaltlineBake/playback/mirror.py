@@ -44,44 +44,47 @@ def game_camera(pack, s_abs, side=0.0, up=0.0):
     return dict(pos=mix('pos') - r * side + np.array([0, 0, up]), right=r, up=u, forward=f)
 def raster(cam, W, H, focal, P, UV, T):
     R = np.stack([cam['right'], cam['up'], cam['forward']]).astype(np.float32); Pv = np.ascontiguousarray((P - cam['pos'].astype(np.float32)) @ R.T, np.float32)
-    A = np.zeros((len(P), 7), np.float32); A[:, :2] = UV; T = np.ascontiguousarray(T); tm = np.zeros(len(T), np.int32)
+    A = np.zeros((len(P), 7), np.float32); A[:, :UV.shape[1]] = UV; T = np.ascontiguousarray(T); tm = np.zeros(len(T), np.int32)
     zb = np.full(W * H, 1e30, np.float32); om = np.full(W * H, -1, np.int32); ot = np.full(W * H, -1, np.int32); oa = np.zeros((W * H, 7), np.float32)
     al = (ctypes.c_void_p * 1)(); aw = np.zeros(1, np.int32); ah = np.zeros(1, np.int32)
     lib.raster(W, H, ctypes.c_float(focal), Pv.ctypes.data_as(ctypes.c_void_p), A.ctypes.data_as(ctypes.c_void_p), T.ctypes.data_as(ctypes.c_void_p), len(T), tm.ctypes.data_as(ctypes.c_void_p), al,
                aw.ctypes.data_as(ctypes.c_void_p), ah.ctypes.data_as(ctypes.c_void_p), 0, zb.ctypes.data_as(ctypes.c_void_p), om.ctypes.data_as(ctypes.c_void_p), ot.ctypes.data_as(ctypes.c_void_p), oa.ctypes.data_as(ctypes.c_void_p))
-    return zb.reshape(H, W), (ot.reshape(H, W) >= 0), oa.reshape(H, W, 7)[..., :2]
-def footprint(uv, hit, size):
+    return zb.reshape(H, W), (ot.reshape(H, W) >= 0), oa.reshape(H, W, 7)[..., :UV.shape[1]]
+def footprint(uv, hit, size, z=None, cell=6.0):
+    """How many picture pixels a screen pixel covers (the lesser way), and, with z (the view's own depth there), how fast that depth
+    changes along the picture: the share it changes by over one square of the sheet. Forward differences, as dfdx and dfdy."""
     px = uv * np.array(size, np.float32); dx = np.zeros(px.shape[:2], np.float32); dy = np.zeros_like(dx)
     dx[:, :-1] = np.linalg.norm(px[:, 1:] - px[:, :-1], axis=-1); dy[:-1] = np.linalg.norm(px[1:] - px[:-1], axis=-1); dx[:, -1] = dx[:, -2]; dy[-1] = dy[-2]
-    return np.where(hit, np.minimum(dx, dy), 0)
+    f = np.where(hit, np.minimum(dx, dy), 0)
+    if z is None: return f
+    zx = np.zeros_like(dx); zy = np.zeros_like(dx); zx[:, :-1] = np.abs(z[:, 1:] - z[:, :-1]); zy[:-1] = np.abs(z[1:] - z[:-1])
+    return f, np.maximum(zx / np.maximum(dx / cell, 1e-3), zy / np.maximum(dy / cell, 1e-3)) / np.maximum(z, 1e-3)
 def sample(im, uv):
     h, w = im.shape[:2]; mx = (uv[..., 0] * w - 0.5).astype(np.float32); my = (uv[..., 1] * h - 0.5).astype(np.float32)
     return cv2.remap(im, mx, my, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-def draw(pack, cam, W, H, tanV, bias=0.994, thr=0.25, passes=2):
-    """Returns the picture, the share of pixels no view covers, the share drawn from stretched sheet (rubber), and which views."""
-    focal = (H / 2) / tanV; ss = [v['s'] for v in pack.views]
-    # view A: the last one behind the camera; B the next
-    k = 0
+THIN, SLOPE = 0.6, 0.08        # stretched: a screen pixel covers under 0.6 of the picture pixels it would at the view's own place, and the depth changes by over 8% a square
+def smooth(a, b, x): t = np.clip((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t)
+def sheet(pack, cam, W, H, focal, v, bias=1.0):
+    z = v['z'] * bias; zb, hit, at = raster(cam, W, H, focal, v['p'] + v['dirs'] * z[:, None], np.concatenate([v['uv'], v['z'][:, None]], -1), v['T'])
+    f, sl = footprint(at[..., :2], hit, (pack.W, pack.H), at[..., 2], pack.W / (pack.gw - 1)); nominal = ((pack.W / 2) / pack.tanH) / focal
+    return zb, hit, at[..., :2], hit & (((f < THIN * nominal) & (sl > SLOPE)) | (f < 0.12 * nominal))
+def draw(pack, cam, W, H, tanV, bias=0.994, passes=2):
+    """Returns the picture, the share of pixels no view covers, the share still drawn from stretched sheet, and which views."""
+    focal = (H / 2) / tanV; k = 0
     for n, v in enumerate(pack.views):
         if np.dot(cam['pos'] - np.array(v['pos']), np.array(v['forward'])) >= 0: k = n
     k = min(k, len(pack.views) - 2); a = pack.view(k); b = pack.view(k + 1)
     seg = np.array(pack.views[k + 1]['pos']) - np.array(pack.views[k]['pos']); t = float(np.clip(np.dot(cam['pos'] - np.array(pack.views[k]['pos']), seg) / np.dot(seg, seg), 0, 1))
-    w = float(np.clip((t - 0.15) / 0.7, 0, 1)); w = w * w * (3 - 2 * w)
-    nominal = ((pack.W / 2) / pack.tanH) / focal
-    Pa = a['p'] + a['dirs'] * a['z'][:, None]; za, ha, uva = raster(cam, W, H, focal, Pa, a['uv'], a['T'])
-    fa = footprint(uva, ha, (pack.W, pack.H)); rub = ha & (fa < thr * nominal); out = sample(a['im'], uva); out[~ha] = (255, 0, 255)
-    da = np.where(rub | ~ha, 1e30, za)
-    used_b = np.zeros((H, W), bool)
-    if passes > 1 and w > 0.02:
-        Pb = b['p'] + b['dirs'] * (b['z'][:, None] * bias); zb, hb, uvb = raster(cam, W, H, focal, Pb, b['uv'], b['T'])
-        fb = footprint(uvb, hb, (pack.W, pack.H)); sb = hb & (fb < thr * nominal)
-        zb2, hb2, uvb2 = raster(cam, W, H, focal, Pb, b['uv'], b['T'][~b['edge']])          # behind B's own stretched sheet: its next layer
-        fb2 = footprint(uvb2, hb2, (pack.W, pack.H)); ok2 = hb2 & ~(fb2 < thr * nominal)
-        zb = np.where(sb, zb2, zb); uvb = np.where(sb[..., None], uvb2, uvb); okb = np.where(sb, ok2, hb)
-        use = okb & (zb <= da); cb = sample(b['im'], uvb); ww = np.where(use, 1.0 if w > 0.98 else w, 0.0).astype(np.float32)[..., None]
-        out = (out.astype(np.float32) * (1 - ww) + cb.astype(np.float32) * ww).astype(np.uint8); used_b = use
-    holes = ~ha & ~used_b; rubber = rub & ~(used_b & (w > 0.5))
-    return out, float(holes.mean()), float(rubber.mean()), (k, t, w)
+    w = float(smooth(0.15, 0.85, t))
+    za, ha, uva, rub = sheet(pack, cam, W, H, focal, a); out = sample(a['im'], uva); out[~ha] = (255, 0, 255); da = np.where(rub | ~ha, 1e30, za)
+    filled = np.zeros((H, W), bool)
+    if passes > 1:
+        zb, hb, uvb, rb = sheet(pack, cam, W, H, focal, b, bias); use = hb & ~rb & (zb <= da)      # (a stretched piece of B in front of its next layer: left out here, drawn by the phone's depth test)
+        # B's own border fades (a line across the road else); where A is stretched B is shown whole: it sees what A cannot
+        ed = smooth(0.0, 0.10, uvb[..., 0]) * smooth(0.0, 0.10, 1 - uvb[..., 0]) * smooth(0.0, 0.22, 1 - uvb[..., 1]) * smooth(0.0, 0.05, uvb[..., 1])
+        ww = np.where(use, np.where(rub | ~ha, 1.0, w * ed), 0.0).astype(np.float32)[..., None]
+        out = (out.astype(np.float32) * (1 - ww) + sample(b['im'], uvb).astype(np.float32) * ww).astype(np.uint8); filled = use
+    return out, float((~ha & ~filled).mean()), float((rub & ~filled).mean()), (k, t, w)
 if __name__ == '__main__':
     pack = Pack(sys.argv[1])
     if sys.argv[2] == 'test':

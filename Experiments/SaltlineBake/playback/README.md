@@ -31,9 +31,12 @@ live on top.
 ## How a frame is drawn (the same in `Playback.swift` and `mirror.py`)
 
 1. View A is the last view the camera has passed, B the next; `t` is how far the camera is from A to B.
-2. A's sheet is drawn whole. Where a piece of it is stretched (a screen pixel covers under a quarter of the picture pixels
-   it would at the view's own place) the picture is still drawn but the depth is left far.
-3. B's sheet is drawn 0.6% nearer, without its stretched pieces, mixed over A with weight `smoothstep(0.15, 0.85, t)`.
+2. A's sheet is drawn whole. Where a piece of it is stretched (a screen pixel covers under 0.6 of the picture pixels it would at
+   the view's own place and the depth changes by over 8% within one square of the sheet) the picture is still drawn, but the
+   depth is left far and the pixel is marked (alpha 0).
+3. B's sheet is drawn 0.6% nearer, without its stretched pieces, mixed over A with weight `smoothstep(0.15, 0.85, t)` times a
+   fade at B's own border; on the marked pixels B is shown whole (it sees what A cannot). The pixel under it is read back from
+   the tile, so this costs no blending pass.
 4. The car, its shadow, tracks, birds and spray are drawn over that with the depth the sheets left.
 
 The frame is the level's own instead when the camera is more than 3.6 m sideways or 1.3 m in height from the line, turned

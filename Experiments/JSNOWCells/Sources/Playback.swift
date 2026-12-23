@@ -37,7 +37,7 @@ final class Playback {
     // q: the distance multiplied by this (view B a little nearer, so it wins where both show one surface), B's weight, picture width, picture height
     // r: the footprint under which a piece of sheet counts as stretched (picture pixels to a screen pixel), inches to a metre
     struct PBU { float4x4 vp; float4 pos; float4 right; float4 up; float4 forward; float4 p; float4 q; float4 r; };
-    struct PBV { float4 position [[position]]; float2 uv; };
+    struct PBV { float4 position [[position]]; float2 uv; float z; };
     vertex PBV pb_vert(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], texture2d<float> depth [[texture(0)]]) {
         uint gw = uint(u.p.z), gh = uint(u.p.w); uint i = vid % gw, j = vid / gw;
         float d = depth.read(uint2(i, j)).r * 65535.0;
@@ -47,21 +47,30 @@ final class Playback {
         float3 w = (u.pos.xyz + dir * (z * u.q.x)) * u.r.y;
         PBV o; o.position = u.vp * float4(w, 1.0);
         o.position.z = min(o.position.z, o.position.w * 0.99995);          // the sky and the far hills lie beyond the far plane: kept just inside it
-        o.uv = uv; return o;
+        o.uv = uv; o.z = z; return o;
+    }
+    // Is this piece of sheet stretched (it bridges a near thing and what lies behind it, and the camera has moved since the view was
+    // taken)? Yes where a screen pixel covers under u.r.x picture pixels AND the view's depth changes by over 8% within one square
+    // of the sheet (a road seen close up covers few picture pixels too, but its depth hardly changes), or where it covers almost none.
+    static inline bool pb_stretched(PBV in, constant PBU &u) {
+        float2 px = in.uv * u.q.zw; float dx = length(dfdx(px)), dy = length(dfdy(px)), f = min(dx, dy), cell = u.q.z / (u.p.z - 1.0);
+        float slope = max(abs(dfdx(in.z)) / max(dx / cell, 1e-3), abs(dfdy(in.z)) / max(dy / cell, 1e-3)) / max(in.z, 1e-3);
+        return (f < u.r.x && slope > 0.08) || f < u.r.x * 0.2;
     }
     struct PBO { float4 colour [[color(0)]]; float depth [[depth(any)]]; };
-    // View A, the base: every piece of its sheet is drawn. Where the sheet is stretched (it bridges a near thing and what lies
-    // behind it, and the camera has moved since the view was taken) the picture is still shown but the depth is left far, so
-    // view B, which may see what is really there, is not hidden by it.
+    // View A, the base: every piece of its sheet is drawn. Where it is stretched the picture is still shown, but the depth is left
+    // far and the screen's alpha is left 0, so view B, which sees what is really there, is shown whole in that place.
     fragment PBO pba_frag(PBV in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<float> pic [[texture(0)]], sampler s [[sampler(0)]]) {
-        float2 px = in.uv * u.q.zw; float f = min(length(dfdx(px)), length(dfdy(px)));
-        PBO o; o.colour = float4(pic.sample(s, in.uv).rgb, 1.0); o.depth = f < u.r.x ? 0.99999 : in.position.z; return o;
+        bool st = pb_stretched(in, u);
+        PBO o; o.colour = float4(pic.sample(s, in.uv).rgb, st ? 0.0 : 1.0); o.depth = st ? 0.99999 : in.position.z; return o;
     }
-    // View B, ahead of the camera: only the sheet that is not stretched, mixed over A by how near the camera has come to it.
-    fragment float4 pbb_frag(PBV in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<float> pic [[texture(0)]], sampler s [[sampler(0)]]) {
-        float2 px = in.uv * u.q.zw; float f = min(length(dfdx(px)), length(dfdy(px)));
-        if (f < u.r.x) discard_fragment();
-        return float4(pic.sample(s, in.uv).rgb, u.q.y);
+    // View B, ahead of the camera: only the sheet that is not stretched, mixed over A (read back from the tile: no blending unit, no
+    // copy) by how near the camera has come to it; its border fades out (a line across the road else); where A is stretched, B whole.
+    fragment float4 pbb_frag(PBV in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<float> pic [[texture(0)]], sampler s [[sampler(0)]], float4 under [[color(0)]]) {
+        if (pb_stretched(in, u)) discard_fragment();
+        float edge = smoothstep(0.0, 0.10, in.uv.x) * smoothstep(0.0, 0.10, 1.0 - in.uv.x) * smoothstep(0.0, 0.22, 1.0 - in.uv.y) * smoothstep(0.0, 0.05, in.uv.y);
+        float w = under.a < 0.5 ? 1.0 : u.q.y * edge;
+        return float4(mix(under.rgb, pic.sample(s, in.uv).rgb, w), 1.0);
     }
     """
 
@@ -235,8 +244,8 @@ final class Playback {
         guard let (a, b, t) = pair, let ib = indices, let ds = depthWrite, let sm = sampler else { return }
         lock.lock(); let ha = held[a], hb = held[b]; lock.unlock()
         guard let A = ha, let B = hb, let pa = pipe("pba_frag", format, blend: false) else { return }
-        // a piece of sheet counts as stretched when a screen pixel covers under a quarter of the picture pixels it would at the view's own place
-        let nominal: Float = (Float(size.0) / 2 / tanH) / max(focal, 1); let thr: Float = 0.25 * nominal
+        // a piece of sheet can count as stretched when a screen pixel covers under 0.6 of the picture pixels it would at the view's own place
+        let nominal: Float = (Float(size.0) / 2 / tanH) / max(focal, 1); let thr: Float = 0.6 * nominal
         func uniforms(_ v: View, bias: Float, weight: Float) -> U {
             return U(vp: vp, pos: SIMD4(v.pos, 1), right: SIMD4(v.right, 0), up: SIMD4(v.up, 0), forward: SIMD4(v.forward, 0),
                      p: SIMD4(tanH, tanV, Float(grid.0), Float(grid.1)), q: SIMD4(bias, weight, Float(size.0), Float(size.1)), r: SIMD4(thr, inchesPerMetre, 0, 0))
@@ -247,8 +256,8 @@ final class Playback {
         enc.setVertexTexture(A.depth, index: 0); enc.setFragmentTexture(A.picture, index: 0)
         enc.drawIndexedPrimitives(type: .triangle, indexCount: indexCount, indexType: .uint32, indexBuffer: ib, indexBufferOffset: 0)
         var w = max(0, min(1, (t - 0.15) / 0.7)); w = w * w * (3 - 2 * w)
-        if !oneView, w > 0.02, let pb = pipe("pbb_frag", format, blend: true) {
-            var ub = uniforms(views[b], bias: 0.994, weight: w > 0.98 ? 1 : w)
+        if !oneView, let pb = pipe("pbb_frag", format, blend: false) {
+            var ub = uniforms(views[b], bias: 0.994, weight: w)
             enc.setRenderPipelineState(pb); enc.setVertexBytes(&ub, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&ub, length: MemoryLayout<U>.stride, index: 1)
             enc.setVertexTexture(B.depth, index: 0); enc.setFragmentTexture(B.picture, index: 0)
             enc.drawIndexedPrimitives(type: .triangle, indexCount: indexCount, indexType: .uint32, indexBuffer: ib, indexBufferOffset: 0)
