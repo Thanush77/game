@@ -1,8 +1,6 @@
 5750 5850 5750 5850 80
-TURNS=14 25 14 25
+TURNS=8 25 8 25
 VIEWS=2
 LOOK_W=1434
 LOOK_H=660
-# alive round 1: traffic, people, animals, banners, smoke, leaves (parts/p42_alive.py)
-# alive round 1b: vehicle ends with their lamps, grilles and plates in shape, shirts hanging over the trousers
-# round 1c: names of its own, wind off the sea
+# alive round 2: rider in colours with helmet and bag, van and pickup with drivers behind real glass, bumpers, bezels, luggage; lamps dimmer; counted from the car

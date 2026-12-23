@@ -32,7 +32,7 @@ def skin(parts, lo, hi, h):
     m = np.array([a for a, _ in parts])[k]
     return v.astype(np.float32), f.astype(np.int32), m.astype(np.int32)
 # ------------------------------------------------------------------ people. materials: 0 skin 1 upper cloth 2 lower cloth 3 hair 4 shoes 5 hat
-def person(leg=((0, 0), (0, 0)), arm=((0.05, 0.15), (0.05, 0.15)), out=(0.12, 0.12), lean=0.03, lower='trousers', head=None, sit=False, build=1.0, seed=0, turn=0.0, nod=0.0, h=0.0125):
+def person(leg=((0, 0), (0, 0)), arm=((0.05, 0.15), (0.05, 0.15)), out=(0.12, 0.12), lean=0.03, lower='trousers', head=None, sit=False, build=1.0, seed=0, turn=0.0, nod=0.0, h=0.0125, bag=False):
     """leg: (hip, knee) of left and right in radians, hip forward positive; arm: (shoulder, elbow) the same; out: arms away from the side"""
     rs = np.random.RandomState(seed); ph = rs.uniform(0, 6, 9)
     hipz = 0.93
@@ -67,7 +67,7 @@ def person(leg=((0, 0), (0, 0)), arm=((0.05, 0.15), (0.05, 0.15)), out=(0.12, 0.
     def hat(p):
         _, q = headf(p)
         if head == 'cap': return np.minimum(np.maximum(ell(q, V(-0.01, 0, 0.075), V(0.112, 0.092, 0.102)), 0.075 - q[..., 2]), np.maximum(ell(q, V(0.1, 0, 0.082), V(0.085, 0.07, 0.012)), -q[..., 0]))
-        if head == 'helmet': return np.maximum(ell(q, V(-0.01, 0, 0.055), V(0.135, 0.12, 0.135)), np.minimum(q[..., 0] - 0.07, 0.0) * 0 - 1 + 0 * q[..., 0]) if False else ell(q, V(-0.008, 0, 0.05), V(0.128, 0.112, 0.128))
+        if head == 'helmet': return np.maximum(smin(ell(q, V(-0.012, 0, 0.055), V(0.138, 0.12, 0.13)), np.maximum(np.abs(q[..., 2] - 0.0) - 0.012, ell(q, V(-0.012, 0, 0.03), V(0.145, 0.127, 0.14))), 0.012), np.maximum(-0.045 - q[..., 2] + 0.35 * np.maximum(q[..., 0], 0), np.minimum(0.075 - q[..., 2], q[..., 0] - 0.06) * -1 * 0 + np.minimum(q[..., 0] - 0.055, 0.07 - q[..., 2])))
         r = np.linalg.norm(q[..., :2], axis=-1); brim = np.maximum(np.abs(q[..., 2] - 0.095 + 0.12 * np.maximum(r - 0.1, 0) + 0.01 * np.sin(3 * np.arctan2(q[..., 1], q[..., 0]))) - 0.0095, r - 0.2)      # straw hat
         return smin(brim, np.maximum(ell(q, V(0, 0, 0.09), V(0.108, 0.095, 0.105)), 0.09 - q[..., 2]), 0.012)
     def shirt(p):
@@ -97,8 +97,11 @@ def person(leg=((0, 0), (0, 0)), arm=((0.05, 0.15), (0.05, 0.15)), out=(0.12, 0.
             an, la = J[i][2], (J[i][7] if not sit else 0); f = V(math.cos(la), 0, math.sin(la)); dn = V(math.sin(la), 0, -math.cos(la)); L += [cone(p, an + dn * 0.035 - f * 0.03, an + dn * 0.045 + f * 0.13, 0.042, 0.032)]
         return np.minimum(L[0], L[1])
     parts = [(0, lambda p: smin(body(p), headf(p)[0], 0.015)), (1, shirt), (2, lowerf), (4, shoes), (3, hair)]
-    if head in ('cap', 'straw', 'helmet'): parts.append((5, hat)); 
-    allp = np.array([x for i in J for x in J[i][:6]] + [hd, pel]); lo = allp.min(0) - 0.24; hi = allp.max(0) + 0.27
+    if head in ('cap', 'straw', 'helmet'): parts.append((5, hat))
+    if bag:                                                          # a bag on the back, its strap over one shoulder
+        bc = chest - V(0.205 * b, -0.02, 0.05); parts.append((6, lambda p: smin(box(p, bc, (.075, .13, .165), .05), box(p, bc - V(.07, 0, .05), (.03, .1, .08), .03), .02) + .004 * np.sin(p[..., 2] * 70)))
+        parts.append((6, lambda p: np.minimum(*[np.maximum(np.abs(shirt(p) - 0.006) - 0.007, np.abs(p[..., 1] - q * 0.105) - 0.022) + np.maximum(chest[2] - 0.12 - p[..., 2], 0) for q in (1, -1)])))
+    allp = np.array([x for i in J for x in J[i][:6]] + [hd, pel]); lo = allp.min(0) - 0.24; hi = allp.max(0) + 0.27; lo[0] -= 0.12 if bag else 0
     v, f, m = skin(parts, lo, hi, h); v[:, 2] -= v[:, 2].min()
     return v, f, m
 # ------------------------------------------------------------------ beasts. materials: 0 coat 1 dark 2 pale
@@ -137,7 +140,7 @@ def loft(L, zt, zb, wd, mat, rt=0.12, rb=0.1, tum=0.1, belt=0.95, nose=0.14, nx=
     xs = np.linspace(-1, 1, nx); xs = np.sign(xs) * (1 - (1 - np.abs(xs)) ** 1.25) * L / 2; P = []
     for x in xs:
         e = (L / 2 - abs(x)) / nose; k = math.sqrt(max(0.0, 1 - (1 - min(1, e)) ** 2)) if e < 1 else 1.0
-        t, b, w = zt(x), zb(x), wd(x); mid = b + 0.42 * (t - b); t = mid + (t - mid) * (0.55 + 0.45 * k); b = mid + (b - mid) * (0.6 + 0.4 * k); w = w * (0.8 + 0.2 * k)
+        t, b, w = zt(x), zb(x), wd(x); mid = b + 0.42 * (t - b); t = mid + (t - mid) * (0.55 + 0.45 * k); b = mid + (b - mid) * (0.6 + 0.4 * k); w = w * (0.74 + 0.26 * k)
         s = np.linspace(0, 1, ns); hh = max(t - b, 0.02); per = hh + w; q = s * per * 2                    # right side up, over the roof, left side down
         y = np.where(q < hh, w, np.where(q < hh + 2 * w, w - (q - hh), -w)); z = np.where(q < hh, b + q, np.where(q < hh + 2 * w, t, t - (q - hh - 2 * w)))
         # round the corners: push toward a superellipse there
@@ -181,6 +184,26 @@ I_ = lambda x, X, Y: float(np.interp(x, X, Y))
 def smooth(X, Y, s=0.05):
     g = np.linspace(X[0], X[-1], 600); y = np.interp(g, X, Y); k = np.exp(-(np.linspace(-3, 3, 61) ** 2) / 2); w = max(1e-4, s / (g[1] - g[0]) / 10); t = np.arange(-30, 31) * w; yy = sum(np.interp(g + tt * (g[1] - g[0]), g, y) * kk for tt, kk in zip(t, k)) / k.sum(); return lambda x: float(np.interp(x, g, yy))
 def arches(xw, R, base, zc): return lambda x: max([base(x)] + [zc + math.sqrt(max(0, R * R - (x - a) ** 2)) if abs(x - a) < R else -9 for a in xw])
+def front(x, z, w):
+    """what is fixed on a front: a bumper that stands off the body, a plate, wipers lie elsewhere"""
+    o = [skin([(2, lambda p: np.maximum(box(p, V(0, 0, 0), (.085, w, .075), .045), -(ell(p, V(-1.1, 0, 0), V(1.12, w * 1.7, 9.0)))) )], (-.12, -w - .05, -.12), (.12, w + .05, .12), .012)]
+    return [move(o[0], (x, 0, z)), bx((x + .09, 0, z + .01), (.012, .46, .105), 5), bx((x + .097, 0, z + .01), (.004, .36, .05), 2)]
+def cabin(x, seats=((.34, 1), (-.34, 1)), floor=.45, back=-.28):
+    o = [bx((x + .1, 0, floor - .02), (1.1, 1.3, .04), 2)]
+    for y, _ in seats: o += [skin([(2, lambda p: smins([box(p, V(back, 0, .62), (.06, .23, .32), .05), box(p, V(0, 0, .27), (.26, .23, .08), .06), box(p, V(back - .01, 0, 1.02), (.045, .12, .08), .04)], .04))], (back - .15, -.3, .1), (.35, .3, 1.2), .025)]; o[-1] = move(o[-1], (x, y, floor))
+    o += [bx((x + .72, 0, floor + .5), (.2, 1.3, .2), 2), move(lathe([(.175, .012), (.195, 0), (.175, -.012), (.17, 0), (.175, .012)], 26, [2, 2, 2, 2]), (x + .5, .34, floor + .62), rz=math.pi / 2, ry=0)]
+    return o
+def luggage(x0, x1, z, w, seed=1):
+    rs = np.random.RandomState(seed); o = []; x = x0
+    while x < x1 - .3:
+        l = rs.uniform(.34, .62); y = -w
+        while y < w - .2:
+            d = rs.uniform(.3, .55); hh = rs.uniform(.09, .2); mt = int(rs.choice([9, 10, 5, 2])); q = rs.uniform(0, 6)
+            f = (lambda l, d, hh, q: lambda p: box(p, V(0, 0, 0), (l / 2 - .02, d / 2 - .015, hh), min(.05, hh * .6)) + .006 * np.sin(p[..., 0] * 19 + q) * np.sin(p[..., 1] * 15 + q))(l, d, hh, q)
+            o.append(move(skin([(mt, f)], (-l / 2 - .06, -d / 2 - .06, -hh - .06), (l / 2 + .06, d / 2 + .06, hh + .06), .022), (x + l / 2, y + d / 2, z + hh), rz=rs.uniform(-.1, .1))); y += d
+        x += l
+    for k in range(3): xx = x0 + .25 + k * (x1 - x0 - .4) / 2; o += [tube((xx, -w - .02, z), (xx + .04, -w * .5, z + .38), .008, 2, 5), tube((xx + .04, -w * .5, z + .38), (xx, w * .5, z + .37), .008, 2, 5), tube((xx, w * .5, z + .37), (xx, w + .02, z), .008, 2, 5)]
+    return o
 def van():
     L = 4.3; zt = smooth([-2.15, -2.05, -1.6, 0.9, 1.25, 1.95, 2.1, 2.15], [1.72, 1.86, 1.93, 1.93, 1.8, 1.02, .9, .84], .1); zb = arches((-1.3, 1.36), .36, smooth([-2.15, -2, 2, 2.15], [.42, .3, .26, .36], .06), .3)
     def mat(c, n):
@@ -192,7 +215,7 @@ def van():
         s2 = side & (z > .42) & (z < 1.72)
         for a in (-1.085, -.05, .85): m[s2 & (np.abs(x - a) < .009)] = 2
         m[s2 & (np.abs(z - .46) < .012) & (np.abs(x) < 1.0)] = 2; m[s2 & (np.abs(z - .99) < .009) & (x > -2.0) & (x < -.1)] = 2
-        f = x > 1.9; m[f & (rrect(np.abs(y), z, .44, .74, .66, .85, .05) < 0)] = 3; m[f & (rrect(y, z, -.36, .36, .66, .8, .03) < 0) & (np.sin(z * 150) > -.3)] = 2; m[f & (z < .5)] = 2; m[f & (rrect(np.abs(y), z, .5, .7, .55, .6, .02) < 0)] = 8
+        f = x > 1.9; m[f & (rrect(np.abs(y), z, .44, .74, .66, .85, .05) < .016)] = 2; m[f & (rrect(np.abs(y), z, .44, .74, .66, .85, .05) < 0)] = 3; m[f & (rrect(y, z, -.36, .36, .66, .8, .03) < 0) & (np.sin(z * 150) > -.3)] = 2; m[f & (z < .5)] = 2; m[f & (rrect(np.abs(y), z, .5, .7, .55, .6, .02) < 0)] = 8
         r = x < -2.0; m[r & (rrect(np.abs(y), z, .62, .78, .62, 1.02, .03) < 0)] = 4; m[r & (z < .5)] = 2; m[r & (rrect(y, z, -.24, .24, .66, .8, .02) < 0)] = 5
         m[n[:, 2] < -.6] = 2; m[side & (z < .45) & (z > .36)] = 2
         return m
@@ -200,6 +223,7 @@ def van():
     for s in (1, -1): o += [move(bx((0, 0, 0), (.08, .17, .24), 2), (1.42, s * .97, 1.14)), tube((1.36, s * .8, 1.06), (1.42, s * .92, 1.1), .018, 2)]
     for a, b in ((1.6, .28), (1.6, -.3)): o.append(tube((1.62, b, 1.09), (1.42, b + .42, 1.27), .009, 2, 5))
     o += [bx((0, 0, 1.96), (2.4, 1.1, .02), 2)] if False else [tube((-1.7, y, 2.0), (.6, y, 2.0), .014, 2, 6) for y in (-.5, .5)] + [tube((x, -.5, 2.0), (x, .5, 2.0), .012, 2, 6) for x in np.linspace(-1.7, .6, 7)] + [tube((x, y, 1.9), (x, y, 2.0), .012, 2, 6) for x in (-1.7, -.5, .6) for y in (-.5, .5)]
+    o += front(2.12, .43, .74) + cabin(.72, back=-.26) + luggage(-1.6, .5, 2.02, .5)
     return join(o), [(-1.3, .7), (1.36, .7)], .3
 def hatch():
     L = 3.72; zt = smooth([-1.86, -1.8, -1.45, -1.0, .15, .92, 1.72, 1.86], [.98, 1.12, 1.4, 1.5, 1.5, .99, .86, .66], .1); zb = arches((-1.16, 1.18), .335, smooth([-1.86, -1.7, 1.7, 1.86], [.42, .24, .22, .36], .06), .28)
@@ -223,8 +247,8 @@ def pickup():
         x, y, z = c.T; m = np.zeros(len(c), int); side = np.abs(n[:, 1]) > .5
         m[side & (rrect(x + (z - 1.03) * .3, z, -.62, .42, 1.03, 1.55, .05) < 0)] = 1; m[(n[:, 0] > .3) & (x > .25) & (z > 1.05) & (z < 1.62) & (np.abs(y) < .64)] = 1; m[(x < -.88) & (rrect(y, z, -.5, .5, 1.08, 1.55, .05) < 0)] = 1
         for a in (-.72, .5): m[side & (np.abs(x - a) < .008) & (z > .5) & (z < 1.6)] = 2
-        f = x > .75; m[f & (rrect(np.abs(y), z, .46, .72, .68, .86, .04) < 0)] = 3; m[f & (rrect(y, z, -.38, .38, .68, .82, .02) < 0)] = 2; m[f & (z < .52)] = 2; m[side & (rrect(x, z, -.55, -.38, .92, .95, .01) < 0)] = 2; m[n[:, 2] < -.6] = 2; return m
-    o = [move(loft(L, zt, zb, lambda x: .78, mat, rt=.12, tum=.16, belt=1.0, nose=.14, nx=170), (1.25, 0, 0)), bx((-.85, 0, .5), (2.9, .7, .16), 2)]
+        f = x > .75; m[f & (rrect(np.abs(y), z, .46, .72, .68, .86, .04) < .016)] = 2; m[f & (rrect(np.abs(y), z, .46, .72, .68, .86, .04) < 0)] = 3; m[f & (rrect(np.abs(y), z, .5, .7, .57, .62, .02) < 0)] = 8; m[f & (rrect(y, z, -.38, .38, .68, .82, .02) < 0)] = 2; m[f & (z < .52)] = 2; m[side & (rrect(x, z, -.55, -.38, .92, .95, .01) < 0)] = 2; m[n[:, 2] < -.6] = 2; return m
+    o = [move(loft(L, zt, zb, lambda x: .78, mat, rt=.17, tum=.2, belt=1.0, nose=.24, nx=200), (1.25, 0, 0)), bx((-.85, 0, .5), (2.9, .7, .16), 2)]
     o += [bx((-.95, 0, .74), (2.5, 1.62, .06), 5)] + [bx((-.95, s * .8, .95), (2.5, .04, .4), 0) for s in (1, -1)] + [bx((-2.18, 0, .95), (.04, 1.6, .4), 0), bx((.28, 0, 1.15), (.05, 1.6, .85), 0)]
     o += [bx((x, s * .83, .95), (.05, .03, .42), 0) for s in (1, -1) for x in np.linspace(-2.1, .2, 7)] + [bx((-2.2, s * .66, .62), (.05, .2, .1), 4) for s in (1, -1)] + [bx((-2.21, 0, .62), (.02, .44, .11), 5)]
     rs = np.random.RandomState(4)
@@ -235,6 +259,7 @@ def pickup():
                 o.append(move(skin([(9, e)], (-.4, -.45, -.2), (.4, .45, .2), .03), (-1.8 + k * .64, -.4 + j * .8 + rs.uniform(-.03, .03), .9 + l * .21), rz=rs.uniform(-.1, .1)))
     o += [move(bx((0, 0, 0), (.5, .7, .36), 10), (-.15, -.35, .96), rz=.08), move(bx((0, 0, 0), (.5, .7, .36), 10), (-.15, -.33, 1.33), rz=-.05), move(lathe([(0, .44), (.29, .44), (.29, -.44), (0, -.44)], 28, [5, 5, 5]), (-.15, .42, 1.22), rx=math.pi / 2)]
     for s in (1, -1): o += [move(bx((0, 0, 0), (.06, .16, .26), 2), (1.62, s * .95, 1.18)), tube((1.6, s * .76, 1.08), (1.62, s * .9, 1.15), .018, 2)]
+    o += front(2.17, .46, .72) + cabin(.9, back=-.27); o += [tube((1.86, b, 1.05), (1.66, b + .4, 1.24), .009, 2, 5) for b in (.22, -.34)]
     return join(o), [(-1.2, .66), (1.67, .68)], .3
 def rickshaw():
     zt = smooth([-1.3, -1.22, -.7, .55, .8, 1.12, 1.3], [1.15, 1.45, 1.72, 1.7, 1.55, .95, .62], .1); zb = arches((-.85,), .28, smooth([-1.3, -1.1, .5, 1.0, 1.3], [.45, .3, .28, .38, .5], .06), .24); W = smooth([-1.3, -.9, .3, 1.0, 1.3], [.6, .66, .62, .4, .24], .1)
@@ -282,7 +307,7 @@ if __name__ == '__main__':
         save('standa', person(arm=((.15, .2), (.65, 1.35)), lower='trousers', head='straw', seed=3, turn=.4, nod=.1, **st)); save('standb', person(leg=((.12, .2), (-.1, 0)), arm=((-.35, 1.0), (.1, .15)), out=(.5, .12), lower='shorts', head='cap', seed=6, turn=-.3))
         save('standc', person(arm=((.75, .8), (.7, .85)), lower='trousers', seed=7, nod=.35, lean=.12, build=1.06, **st)); save('standd', person(leg=((.1, .1), (-.03, .02)), arm=((.1, .2), (.2, 1.7)), lower='skirt', head='long', seed=8, turn=.5, build=.92)); save('bend', person(leg=((.2, .35), (.1, .3)), arm=((1.0, .15), (1.15, .2)), lower='shorts', head='straw', seed=9, lean=1.0, nod=-.4))
         save('stande', person(leg=((.03, .02), (-.03, .02)), arm=((.0, .1), (.1, .12)), lower='shorts', seed=10, turn=-.6, build=.95))
-    if W('sit'): save('sit', person(leg=((1.45, 1.4), (1.4, 1.25)), arm=((.55, .8), (.6, .7)), out=(.2, .2), lower='trousers', head='cap', seed=11, lean=.12, sit=True, nod=.1)); save('ride', person(leg=((1.3, 1.45), (1.3, 1.45)), arm=((.95, .35), (.95, .35)), out=(.2, .2), lower='trousers', head='helmet', seed=12, lean=.1, sit=True))
+    if W('sit'): save('sit', person(leg=((1.45, 1.4), (1.4, 1.25)), arm=((.55, .8), (.6, .7)), out=(.2, .2), lower='trousers', head='cap', seed=11, lean=.12, sit=True, nod=.1)); save('drive', person(leg=((1.4, 1.1), (1.4, 1.2)), arm=((.75, .75), (.75, .75)), out=(.15, .15), lower='trousers', seed=13, lean=-.08, sit=True, build=1.02, h=.016)); save('ride', person(leg=((1.3, 1.45), (1.3, 1.45)), arm=((.8, .55), (.8, .55)), out=(.28, .28), lower='trousers', head='helmet', seed=12, lean=.13, sit=True, bag=True, h=.0105))
     for b in ('dog', 'doglying', 'hen', 'egret', 'crow'):
         if W(b): save(b, beast(b))
     if W('goat'): save('goata', beast('goat', 1.0)); save('goatb', beast('goat', 0.1))

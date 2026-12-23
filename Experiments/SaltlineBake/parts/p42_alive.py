@@ -31,13 +31,19 @@ if DAY and not AREA_RUN and S.get('life') and os.environ.get('ALIVE', '1') != '0
                 else: r2 = N('ShaderNodeMapRange'); r2.inputs[1].default_value = 0.4; r2.inputs[2].default_value = 0.65; r2.inputs[4].default_value = var; Lk(nz.outputs['Fac'], r2.inputs[0]); Lk(r2.outputs[0], mx.inputs[0])
                 Lk(mx.outputs[2], pb.inputs['Base Color'])
             return m
-        _aglass = _amat('glass', (0.012, 0.016, 0.017), 0.06, dirt=0.25); _adark = _amat('dark', (0.018, 0.018, 0.019), 0.65, dirt=0.35); _atyre = _amat('tyre', (0.022, 0.021, 0.02), 0.85, dirt=0.4); _arim = _amat('rim', (0.42, 0.42, 0.42), 0.38, 0.85, dirt=0.4)
-        _alampf = _amat('lampf', (0.8, 0.8, 0.76), 0.12, coat=1.0); _alampon = _amat('lampon', (1.0, 0.93, 0.8), 0.2, emit=14.0); _alampr = _amat('lampr', (0.32, 0.012, 0.01), 0.18, coat=1.0); _aamber = _amat('amber', (0.7, 0.24, 0.02), 0.2, coat=1.0); _asack = _amat('sack', (0.42, 0.33, 0.2), 0.95, var=0.6); _acrate = _amat('crate', (0.26, 0.16, 0.085), 0.85, var=0.7)
+        def _glassmat():
+            """a window: dim daylight through it, the sky and the road in it, a film of dust on it"""
+            m = bpy.data.materials.new('alive_glass'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear(); N = nt.nodes.new; Lk = nt.links.new
+            tr = N('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value = (0.5, 0.56, 0.53, 1); gl = N('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value = 0.035; gl.inputs['Color'].default_value = (0.95, 0.97, 1.0, 1); fr = N('ShaderNodeFresnel'); fr.inputs['IOR'].default_value = 1.62; a = N('ShaderNodeMixShader'); Lk(fr.outputs[0], a.inputs[0]); Lk(tr.outputs[0], a.inputs[1]); Lk(gl.outputs[0], a.inputs[2])
+            df = N('ShaderNodeBsdfDiffuse'); df.inputs[0].default_value = (0.3, 0.26, 0.2, 1); nz = N('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 5.0; nz.inputs['Detail'].default_value = 6.0; tc = N('ShaderNodeTexCoord'); Lk(tc.outputs['Object'], nz.inputs['Vector']); r = N('ShaderNodeMapRange'); r.inputs[1].default_value = 0.4; r.inputs[2].default_value = 0.75; r.inputs[3].default_value = 0.03; r.inputs[4].default_value = 0.17; Lk(nz.outputs['Fac'], r.inputs[0])
+            b = N('ShaderNodeMixShader'); Lk(r.outputs[0], b.inputs[0]); Lk(a.outputs[0], b.inputs[1]); Lk(df.outputs[0], b.inputs[2]); out = N('ShaderNodeOutputMaterial'); Lk(b.outputs[0], out.inputs['Surface']); return m
+        _aglass = _glassmat(); _adark = _amat('dark', (0.018, 0.018, 0.019), 0.65, dirt=0.35); _atyre = _amat('tyre', (0.022, 0.021, 0.02), 0.85, dirt=0.4); _arim = _amat('rim', (0.42, 0.42, 0.42), 0.38, 0.85, dirt=0.4)
+        _alampf = _amat('lampf', (0.8, 0.8, 0.76), 0.12, coat=1.0); _alampon = _amat('lampon', (1.0, 0.93, 0.8), 0.2, emit=2.6); _alampr = _amat('lampr', (0.32, 0.012, 0.01), 0.18, coat=1.0); _aamber = _amat('amber', (0.7, 0.24, 0.02), 0.2, coat=1.0); _asack = _amat('sack', (0.42, 0.33, 0.2), 0.95, var=0.6); _acrate = _amat('crate', (0.26, 0.16, 0.085), 0.85, var=0.7)
         def _vmats(paint, second=(0.7, 0.68, 0.6), on=False, sack=None): return [_amat('paint_%d_%d_%d' % tuple(int(c * 999) for c in paint), paint, 0.42, coat=0.55, dirt=0.75), _aglass, _adark, _alampon if on else _alampf, _alampr, _amat('second_%d_%d_%d' % tuple(int(c * 999) for c in second), second, 0.6, dirt=0.5), _atyre, _arim, _aamber, _asack, _acrate]
         _SKIN = [(0.2, 0.105, 0.06), (0.27, 0.15, 0.09), (0.33, 0.19, 0.12), (0.15, 0.078, 0.045)]
-        def _pmats(skin, up, lo, hair=(0.012, 0.01, 0.009), shoe=(0.05, 0.035, 0.028), hat=(0.5, 0.4, 0.22)):
+        def _pmats(skin, up, lo, hair=(0.012, 0.01, 0.009), shoe=(0.05, 0.035, 0.028), hat=(0.5, 0.4, 0.22), bag=(0.07, 0.1, 0.045)):
             c = lambda k, rgb, **kw: _amat('%s_%d_%d_%d' % (k, *[int(v * 999) for v in rgb]), rgb, **kw)
-            return [c('skin', _SKIN[skin % 4], rough=0.5), c('cloth', up, rough=0.92, var=0.35, sheen=0.25), c('cloth', lo, rough=0.92, var=0.4, sheen=0.2), c('hair', hair, rough=0.55), c('shoe', shoe, rough=0.7), c('cloth', hat, rough=0.8, var=0.4)]
+            return [c('skin', _SKIN[skin % 4], rough=0.5), c('cloth', up, rough=0.92, var=0.35, sheen=0.25), c('cloth', lo, rough=0.92, var=0.4, sheen=0.2), c('hair', hair, rough=0.55), c('shoe', shoe, rough=0.7), c('cloth', hat, rough=0.8, var=0.4), c('cloth', bag, rough=0.9, var=0.45)]
         # ------------------------------------------------------------ meshes, each file brought in once
         _AMESH = {}; _AEX = {}
         def _amesh(name):
@@ -61,7 +67,7 @@ if DAY and not AREA_RUN and S.get('life') and os.environ.get('ALIVE', '1') != '0
         _ofs = []; _m0s = []
         for _d in S['life']:                                                            # where the line runs beside the road's middle, and its metres
             _k = int(_an.argmin(_an.hypot(_al_rt[:, 0] - _d['x'], _al_rt[:, 1] - _d['y']))); _e = (_d['x'] - _al_rt[_k, 0], _d['y'] - _al_rt[_k, 1]); _ofs.append(_e[0] * -_d['fy'] + _e[1] * _d['fx']); _m0s.append(_d['m'] - (_al_seg[_k] + _e[0] * _d['fx'] + _e[1] * _d['fy']))
-        _aof = float(_an.median(_ofs)); _am0 = float(_an.median(_m0s)); _al_M0 = float(S['S0'])
+        _aof = float(_an.median(_ofs)); _am0 = float(_an.median(_m0s)); _k = int(_an.argmin(_an.hypot(_al_rt[:, 0] - S['car']['pos'][0], _al_rt[:, 1] - S['car']['pos'][1]))); _al_M0 = _am0 + float(_al_seg[_k]) - 2.0          # the metre the car stands at: all that moves is counted from there
         try:
             _rm = road.data; _rv = _an.empty(len(_rm.vertices) * 3, _an.float32); _rm.vertices.foreach_get('co', _rv); _rw = _an.array(road.matrix_world, _an.float32); _rv = _rv.reshape(-1, 3) @ _rw[:3, :3].T + _rw[:3, 3]; _rm.calc_loop_triangles(); _rf = _an.empty(len(_rm.loop_triangles) * 3, _an.int32); _rm.loop_triangles.foreach_get('vertices', _rf); _rtree = _ABV.FromPolygons(_rv.tolist(), _rf.reshape(-1, 3).tolist())
         except Exception:
@@ -75,6 +81,10 @@ if DAY and not AREA_RUN and S.get('life') and os.environ.get('ALIVE', '1') != '0
         print('LIFE road line: middle %.2f m from the driven line, its metre 0 at %.1f' % (_aof, _am0), flush=True)
         def _aM(p, h, pitch=0.0, roll=0.0): return _AM.Translation(p) @ _AM.Rotation(h, 4, 'Z') @ _AM.Rotation(-pitch, 4, 'Y') @ _AM.Rotation(roll, 4, 'X')
         # ------------------------------------------------------------ traffic
+        def _inside(b, x, z, n=1):
+            """who sits at the wheel, and beside him"""
+            for k in range(n):
+                o = _aobj('drive' if k == 0 else 'sit', _pmats(k + 1, ((0.42, 0.44, 0.45), (0.45, 0.2, 0.05))[k], (0.08, 0.08, 0.1), hat=(0.35, 0.3, 0.2)), None, b); o.matrix_local = _AM.Translation((x - 0.08, 0.34 * (1 - 2 * k), z)) @ _AM.Scale(0.9, 4)
         def _vehicle(name, mats, whl, R):
             b = _aobj(name, mats); ws = []; ex = _AEX[name]; wz = float(ex['wz'])
             for x, y in ex['axles']:
@@ -89,10 +99,10 @@ if DAY and not AREA_RUN and S.get('life') and os.environ.get('ALIVE', '1') != '0
                 b.matrix_world = _aM(p, h, math.atan2(a.z - c.z, 2 * half) + 0.003 * math.sin(t * 7.1 + m0), 0.004 * math.sin(t * 5.3 + m0)); turn(v * t)
             _MOVE.append(f)
         try:
-            b, tr = _vehicle('pickup', _vmats((0.055, 0.17, 0.27), (0.1, 0.24, 0.13), on=True), 'wheelvan', 0.3); _drive(b, tr, _al_M0 + 66, 13.0, 1.85, -1)
-            b, tr = _vehicle('van', _vmats((0.72, 0.71, 0.66), (0.7, 0.68, 0.6), on=True), 'wheelvan', 0.3); _drive(b, tr, _al_M0 + 128, 14.0, 1.8, -1)
+            b, tr = _vehicle('pickup', _vmats((0.055, 0.17, 0.27), (0.62, 0.6, 0.5), on=True), 'wheelvan', 0.3); _inside(b, 0.95, 0.44, 1); _drive(b, tr, _al_M0 + 66, 13.0, 1.85, -1)
+            b, tr = _vehicle('van', _vmats((0.72, 0.71, 0.66), (0.62, 0.6, 0.5), on=True), 'wheelvan', 0.3); _inside(b, 0.77, 0.44, 2); _drive(b, tr, _al_M0 + 128, 14.0, 1.8, -1)
             b, tr = _vehicle('hatch', _vmats((0.34, 0.035, 0.028), on=True), 'wheelcar', 0.285); _drive(b, tr, _al_M0 + 205, 15.0, 1.8, -1)
-            b, tr = _vehicle('scooter', _vmats((0.12, 0.3, 0.33)), 'wheelsmall', 0.22); _drive(b, tr, _al_M0 + 47, 10.0, -4.15, 1, 0.55); r = _aobj('ride', _pmats(1, (0.42, 0.4, 0.34), (0.05, 0.06, 0.09), hat=(0.5, 0.5, 0.48)), None, b); r.matrix_local = _AM.Translation((-0.28, 0, 0.3))
+            b, tr = _vehicle('scooter', _vmats((0.12, 0.3, 0.33)), 'wheelsmall', 0.22); _drive(b, tr, _al_M0 + 58, 14.0, -4.5, 1, 0.55); r = _aobj('ride', _pmats(1, (0.5, 0.13, 0.035), (0.035, 0.05, 0.1), hat=(0.02, 0.021, 0.024), bag=(0.06, 0.085, 0.045)), None, b); r.matrix_local = _AM.Translation((-0.28, 0, 0.3)); r.material_slots[5].material = _amat('helmet', (0.02, 0.021, 0.024), 0.22, coat=1.0, dirt=0.2)
         except Exception:
             _atb.print_exc()
         # ------------------------------------------------------------ the stall: who stops there, who sells
@@ -133,8 +143,8 @@ if DAY and not AREA_RUN and S.get('life') and os.environ.get('ALIVE', '1') != '0
                 ob.matrix_world = _aM(p, h) @ _AM.Scale(scale, 4)
             _MOVE.append(f)
         try:
-            _walker('walka', _pmats(1, (0.5, 0.49, 0.45), (0.09, 0.1, 0.13), hat=(0.33, 0.05, 0.04)), _al_M0 + 36, 6.35, 1); _walker('walkb', _pmats(2, (0.5, 0.3, 0.06), (0.22, 0.05, 0.1)), _al_M0 + 37.1, 6.25, 1, period=1.06, scale=0.94, ph=0.4)
-            _walker('walka', _pmats(3, (0.08, 0.18, 0.13), (0.27, 0.23, 0.17), hat=(0.45, 0.42, 0.36)), _al_M0 + 92, 6.3, -1, ph=0.2)
+            _walker('walka', _pmats(1, (0.5, 0.49, 0.45), (0.09, 0.1, 0.13), hat=(0.33, 0.05, 0.04)), _al_M0 + 20, 6.35, 1); _walker('walkb', _pmats(2, (0.5, 0.3, 0.06), (0.22, 0.05, 0.1)), _al_M0 + 21.1, 6.25, 1, period=1.06, scale=0.94, ph=0.4)
+            _walker('walka', _pmats(3, (0.08, 0.18, 0.13), (0.27, 0.23, 0.17), hat=(0.45, 0.42, 0.36)), _al_M0 + 78, 6.3, -1, ph=0.2)
             for k, (dm, o, kind, col) in enumerate(((27, -7.0, 'goata', (0.42, 0.36, 0.28)), (29.5, -7.6, 'goatb', (0.09, 0.07, 0.055)), (31, -6.9, 'goata', (0.24, 0.13, 0.07)))):
                 p, h = _aroad(_al_M0 + dm, o, True); ob = _aobj(kind, _beastm(col)); ob.matrix_world = _aM(p, h + _arnd.uniform(0, 6.28)) @ _AM.Scale(0.85 + 0.12 * (k == 1), 4)
             for k in range(5):
@@ -202,7 +212,7 @@ if DAY and not AREA_RUN and S.get('life') and os.environ.get('ALIVE', '1') != '0
         try:
             s = _asites.get('stall')
             if s:
-                for k, (al, rgb, nm) in enumerate(((12.2, (0.62, 0.42, 0.03), 'yel'), (13.8, (0.5, 0.05, 0.035), 'red'), (15.4, (0.05, 0.2, 0.42), 'blu'))): _banner(s.P(7.1, al), 3.6, 0.75, 2.1, rgb, nm, k * 1.7)
+                for k, (al, rgb, nm) in enumerate(((11.8, (0.62, 0.42, 0.03), 'yel'), (14.8, (0.5, 0.05, 0.035), 'red'), (17.8, (0.05, 0.2, 0.42), 'blu'))): _banner(s.P(7.1, al), 3.6, 0.75, 2.1, rgb, nm, k * 1.7)
             s = _asites.get('landing')
             if s:
                 _, ow = _shore(s)
