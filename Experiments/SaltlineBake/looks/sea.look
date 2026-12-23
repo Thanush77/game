@@ -1,6 +1,7 @@
-6050 5500 5900 5850 64
-TURNS=50 62 62 25
+5850 5850 5900 6050 64
+TURNS=40 40 62 25
 VIEWS=2
+PV_SEA_TILT=0.10 0.20
 LOOK_W=1434
 LOOK_H=660
-# sea 7: taller breakers with a green face where they have not broken yet, tumbling froth with hollows, a fuller wash at the land
+# sea 8: the open water leans its faces toward the eye (bluer, darker, slicks lighter): two strengths of it
