@@ -66,7 +66,7 @@ if S.get('car') and os.path.exists(CAR):
         pb_.inputs['Emission Strength'].default_value = 0.0; pb_.inputs['Coat Weight'].default_value = coat
     _paints = []
     try:
-        _WHAT = {'Rim1': ((0.085, 0.087, 0.095), 0.9, 0.36, 0.0),          # the wheel's body: satin gunmetal
+        _WHAT = {'Rim1': ((0.17, 0.173, 0.185), 0.9, 0.38, 0.0),          # the wheel's body: satin gunmetal
                  'Rim2': ((0.74, 0.74, 0.76), 1.0, 0.2, 0.0),              # its cut faces: bright machined alloy
                  'Brake': ((0.5, 0.015, 0.012), 0.0, 0.32, 1.0),           # calipers: red enamel
                  'Mirror': ((0.9, 0.9, 0.9), 1.0, 0.02, 0.0), 'Hardware': ((0.3, 0.3, 0.31), 1.0, 0.4, 0.0)}
@@ -88,7 +88,7 @@ if S.get('car') and os.path.exists(CAR):
                 elif logo:
                     col, me_, ro_, co_ = _WHAT.get(base, ((0.012, 0.012, 0.013), 0.0, 0.5, 0.0))       # anything else: satin black trim
                     _plain(m, pb, col, me_, ro_, co_); _fixed.append(m.name)
-                if base == 'Tiretread': pb.inputs['Base Color'].default_value = (0.024, 0.024, 0.025, 1); pb.inputs['Roughness'].default_value = 0.78
+                if base == 'Tiretread': pb.inputs['Base Color'].default_value = (0.036, 0.0355, 0.035, 1); pb.inputs['Roughness'].default_value = 0.82
                 if base == 'Glass': pb.inputs['Base Color'].default_value = (0.78, 0.86, 0.82, 1)     # a car's glass is faintly green
                 if base.startswith('Paint'):
                     _paints.append(m)
@@ -97,7 +97,7 @@ if S.get('car') and os.path.exists(CAR):
                     if base.startswith('Paint 2') and DAY:
                         # the model's second colour (sills, lower bumpers, the roof panel, the mirror caps): satin, a shade lighter,
                         # so the car is not one black shape from wheel arch to roof
-                        pb.inputs['Base Color'].default_value = (0.045, 0.046, 0.049, 1); pb.inputs['Metallic'].default_value = 0.4
+                        pb.inputs['Base Color'].default_value = (0.07, 0.071, 0.075, 1); pb.inputs['Metallic'].default_value = 0.4
                         pb.inputs['Roughness'].default_value = 0.42; pb.inputs['Coat Weight'].default_value = 0.5; pb.inputs['Coat Roughness'].default_value = 0.12
         print('CAR materials given their own colours:', _fixed, flush=True)
     except Exception:
@@ -153,7 +153,7 @@ if S.get('car') and os.path.exists(CAR):
                 b_.inputs['Base Color'].default_value = (col[0], col[1], col[2], 1); b_.inputs['Roughness'].default_value = rough; b_.inputs['Metallic'].default_value = metal; b_.inputs['Coat Weight'].default_value = coat
                 if glow: b_.inputs['Emission Color'].default_value = (col[0], col[1], col[2], 1); b_.inputs['Emission Strength'].default_value = glow
                 return m_
-            _dmat = {'gap': _dm('skin_gap', (0.004, 0.004, 0.004), 0.8), 'trim': _dm('skin_frame', (0.085, 0.086, 0.09), 0.38, 0.6, 0.3), 'edge': _dm('skin_edge', (0.07, 0.071, 0.076), 0.25, 0.7, 1.0),
+            _dmat = {'gap': _dm('skin_gap', (0.004, 0.004, 0.004), 0.8), 'trim': _dm('skin_frame', (0.12, 0.121, 0.126), 0.38, 0.65, 0.3), 'edge': _dm('skin_edge', (0.07, 0.071, 0.076), 0.25, 0.7, 1.0),
                      'reflector': _dm('skin_reflector', (0.42, 0.012, 0.01), 0.18, 0.0, 1.0), 'amber': _dm('skin_amber', (0.6, 0.2, 0.01), 0.2, 0.0, 1.0),
                      'rain': _dm('skin_rain', (0.35, 0.012, 0.01), 0.2, 0.0, 1.0), 'led': _dm('skin_led', (1.0, 0.05, 0.03), 0.3, 0.0, 0.0, 9.0)}
             _group = {}; _n = 0
