@@ -78,6 +78,7 @@ jobs:
         run: |
           mkdir -p ~/pack; cd ~/out; ls | head -50
           pip -q install pillow >/dev/null 2>&1 || true
+          for P in c*.png d*.png; do [ -f "$P" ] && cp $P ${P%.png}.json ~/pack/; [ -f ${P%.png}.z.npz ] && cp ${P%.png}.z.npz ~/pack/; done; true
           for P in v*.png t*.png; do
             [ -f "$P" ] || continue; N=${P%.png}
             SRC=$P
