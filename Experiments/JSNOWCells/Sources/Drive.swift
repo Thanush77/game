@@ -10,6 +10,7 @@ import Metal
 import MetalKit
 import UIKit
 import GameController
+import CoreHaptics
 import simd
 
 let inchesPerMetre: Float = 39.37
@@ -1203,11 +1204,81 @@ final class DriveRenderer {
     }
 }
 
+/// What the driver's hands feel through the phone (its Taptic Engine; nothing on a device without one, in the self-driving
+/// test, or with -no-haptics): a tick for each gear, a knock when the car meets the rail or another car, the anti-lock
+/// brakes' pulse under the fingers, and a rumble that follows the tyres: coarse on the shoulder's stones, a buzz when they
+/// slide or spin, a hard grind along the rail. Nothing on smooth asphalt (a good road is quiet in the hands).
+final class DriveHaptics {
+    private let engine: CHHapticEngine
+    private var rumble: CHHapticAdvancedPatternPlayer?
+    private var running = false, level: Float = 0, sharpness: Float = 0, quietFor: Float = 0, sinceSent: Float = 1, absClock: Float = 0, lastGear = 1, lastHit: Float = 0
+    init?() {
+        guard !LaunchArgs.all.contains("-no-haptics"), CHHapticEngine.capabilitiesForHardware().supportsHaptics, let e = try? CHHapticEngine() else { return nil }
+        engine = e; e.playsHapticsOnly = true; e.isAutoShutdownEnabled = false
+        e.stoppedHandler = { [weak self] _ in DispatchQueue.main.async { self?.running = false; self?.rumble = nil } }
+        e.resetHandler = { [weak self] in DispatchQueue.main.async { self?.running = false; self?.rumble = nil } }
+    }
+    private func awake() -> Bool {
+        if running { return true }
+        do { try engine.start(); running = true } catch { running = false }
+        return running
+    }
+    /// One knock (0 to 1 strong; 0 dull to 1 sharp).
+    func knock(_ strength: Float, _ sharp: Float) {
+        guard strength > 0.02, awake() else { return }
+        let ev = CHHapticEvent(eventType: .hapticTransient, parameters: [CHHapticEventParameter(parameterID: .hapticIntensity, value: min(1, strength)),
+                                                                         CHHapticEventParameter(parameterID: .hapticSharpness, value: min(1, max(0, sharp)))], relativeTime: 0)
+        guard let pattern = try? CHHapticPattern(events: [ev], parameters: []), let pl = try? engine.makePlayer(with: pattern) else { return }
+        try? pl.start(atTime: CHHapticTimeImmediate)
+    }
+    /// One frame of the car.
+    func step(dt: Float, speed: Float, gear: Int, hit: Float, absOn: Bool, gravel: Float, slide: Float, wheelSpin: Float, waiting: Bool) {
+        if gear != lastGear { if !waiting, speed > 1 { knock(gear > lastGear ? 0.42 : 0.3, 0.55) }; lastGear = gear }
+        if hit > lastHit + 0.25 { knock(0.5 + 0.5 * hit, 0.35) }           // metal on metal: a heavy, dull knock
+        lastHit = hit
+        if absOn, speed > 3, !waiting { absClock += dt; if absClock > 0.085 { absClock = 0; knock(0.4, 0.85) } } else { absClock = 0.085 }
+        // the rumble: the strongest of what the tyres are doing
+        var want: Float = 0, sharp: Float = 0.3
+        let stones: Float = 0.5 * min(1, gravel) * min(1, speed / 10)
+        if stones > want { want = stones; sharp = 0.55 }
+        let sliding: Float = 0.55 * max(0, min(1, (slide - 0.35) * 2)) * min(1, speed / 8)
+        if sliding > want { want = sliding; sharp = 0.2 }
+        let spinning: Float = 0.45 * min(1, wheelSpin) * max(0, 1 - speed / 22)
+        if spinning > want { want = spinning; sharp = 0.25 }
+        let grinding: Float = hit > 0.05 && speed > 2 ? 0.85 : 0
+        if grinding > want { want = grinding; sharp = 0.9 }
+        if waiting { want = 0 }
+        level += (want - level) * min(1, dt * 14); sharpness += (sharp - sharpness) * min(1, dt * 14)
+        sinceSent += dt
+        if level < 0.02 {
+            quietFor += dt
+            if quietFor > 1.5, let r = rumble { try? r.stop(atTime: CHHapticTimeImmediate); rumble = nil }
+            return
+        }
+        quietFor = 0
+        if rumble == nil {
+            guard awake() else { return }
+            let ev = CHHapticEvent(eventType: .hapticContinuous, parameters: [CHHapticEventParameter(parameterID: .hapticIntensity, value: 1),
+                                                                             CHHapticEventParameter(parameterID: .hapticSharpness, value: 0.5)], relativeTime: 0, duration: 30)
+            guard let pattern = try? CHHapticPattern(events: [ev], parameters: []), let pl = try? engine.makeAdvancedPlayer(with: pattern) else { return }
+            pl.loopEnabled = true
+            do { try pl.start(atTime: CHHapticTimeImmediate); rumble = pl; sinceSent = 1 } catch { return }
+        }
+        if sinceSent > 0.033, let r = rumble {                              // thirty times a second is as fast as a hand can tell
+            sinceSent = 0
+            try? r.sendParameters([CHHapticDynamicParameter(parameterID: .hapticIntensityControl, value: min(1, level), relativeTime: 0),
+                                   CHHapticDynamicParameter(parameterID: .hapticSharpnessControl, value: (sharpness - 0.5) * 2, relativeTime: 0)], atTime: CHHapticTimeImmediate)
+        }
+    }
+}
+
 /// Driving: the car on the level's route, the chase camera with free look, the input.
 final class DriveMode {
     let route: DriveRoute; let car = DriveCar(); let renderer: DriveRenderer; let auto: Bool; let birds: DriveBirds
     /// The car's sound (made as it plays) and the tracks its tyres leave. The self-driving test is silent unless -loud; -silent turns sound off.
     let sound: DriveSound?; let marks: DriveMarks
+    /// What the hands feel through the phone (none in the self-driving test).
+    let haptics: DriveHaptics?
     /// Other cars on the road (-no-traffic leaves the road empty).
     let traffic: DriveTraffic
     /// The sprint: the clock starts with the car's first metre and stops one kilometre on (or near the road's end, if it is shorter);
@@ -1295,6 +1366,7 @@ final class DriveMode {
         bestKey = "saltline-best-\(route.points.count)"; let kept = UserDefaults.standard.double(forKey: bestKey); best = kept > 1 ? kept : nil
         let silent = LaunchArgs.all.contains("-silent") || (auto && !LaunchArgs.all.contains("-loud"))
         sound = silent ? nil : DriveSound()
+        haptics = auto ? nil : DriveHaptics()
         car.wheelR = renderer.wheelRadius
         reset(at: startPoint())
     }
@@ -1541,6 +1613,7 @@ final class DriveMode {
             let gather: Float = 0.07 * (onL + onR) + 0.004 * wetNow
             renderer.dirt = min(1, renderer.dirt + dt * rollingNow * gather)
         }
+        haptics?.step(dt: dt, speed: spNow, gear: car.gearNow, hit: car.hit, absOn: car.absOn, gravel: onGravel, slide: car.slide, wheelSpin: car.wheelSlip, waiting: waiting)
         if let snd = sound {
             let cut: Float = car.shiftT > 0 ? 0.12 : 1; let load: Float = waiting ? 0 : car.throttle * cut
             let lowSpeed: Float = max(0, 1 - spNow / 22); let spinNoise: Float = min(1, car.wheelSlip) * lowSpeed
