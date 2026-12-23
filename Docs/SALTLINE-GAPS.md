@@ -319,3 +319,35 @@ meshes and drawn from a fourth viewpoint (`Experiments/SaltlineBake/capture/repr
 scenery is 10 to 11 of 255. Not good enough yet: 15% of the scenery is holes (cuts at leaf edges), the two captures fight
 where they overlap, and 2048 pixels round is a quarter of the sharpness the phone needs.
 
+
+## 23 December, 08:20–10:30 IST: cloud rounds, and Andrew's order for the day
+
+**Andrew, 10:00–10:15 (voice):** until 16:30 nothing but upgrading, at full speed, three lines at once and none waiting on another:
+(1) the graphics in the cloud ("add everything that would be there in real life", a picture "even a 5090 RTX should choke on"),
+(2) the car (suspension, steering, tyres, animation, mud, "exactly what real cars do"), (3) the engine (where the heat comes from,
+under 20% GPU, and the phone showing the cloud's picture, "100% on my phone also"). After 16:30 the only thing is the phone run,
+inside the box. No phone runs before that. He asked for many workers at once and said tokens do not matter.
+
+**What was done 08:20–10:30 (all in git, none of it seen on a phone):**
+- Frames only: the jungle at full height and the coast in full (`LOOK_RICH`), leaf litter (`p39_litter.py`), the car at speed with
+  motion blur (`LOOK_SPEED`), full-size frames (2868 x 1320). Sent to Andrew: 6050 m, the shore, the car at 90 km/h.
+- Sea shallows: four tries failed (looks 21, 23, 25, 28, 29: the sea stayed one flat sheet; the land was found only on the road's
+  own strip). `p57_shallows.py` now finds the land after everything is built; its first form used the scene's own ray cast, which
+  asks every plant for every ray: looks 30 and 31 ran over an hour and were stopped. It now builds one tree of the big meshes.
+- Look 27 died of memory (exit 143) with Poly Haven's whole cliffs: removed; small scans are fetched at 1k.
+- Car steering (Drive.swift): lock falls with speed, the arrow eases in, pure pursuit by bend angle; checked in `carsim/`
+  (a tap gives 3–5 degrees of heading, was 9–14); COMPILED OK on the Mac; not driven on a phone.
+- `saltline-look.yml`: each worker pushes a look file of its own (`looks/<name>.look`), `VIEWS=n` renders fewer frames.
+- People's things along the road (`parts/p41_life.py`, places from `export_section.mjs` `life`): a tea stall at a lay-by where the
+  rail stops (5813–5839 m), a shed at 5560, a fishing landing at 6010 (steps down the bank, hut, boats, plank pier, buoy), barriers
+  at 6133 where the rail is gone, a bench at 6262, cabinets on the poles, manholes; 17 scanned props, 5 scanned surfaces.
+
+**Workers running from 10:15 (each in its own clone, own files):** sea and shore (`p15`, `p57`, `p58_*`), plants and ground (`p10`,
+`p30`–`p39`, plant passes of the export), sky/air/far land (`p50`, `p55`, `p60`), the car's look (`p40_car.py`), the car's physics
+(`Drive.swift`, `carsim/`), the live car's shading on the phone (`Surface.swift` car parts), the engine/box (playback of cloud-rendered
+views for one stretch, new Swift files behind `-playback`, `Docs/SALTLINE-BOX.md`).
+
+**Plan to 16:30:** a new phone level (level 24) from the scene as it stands at about 13:30 (export ~90 min, light bake ~70 min).
+The Mac has 0.5 GB free and level 23's copy is 1.36 GB: the old levels' copies have to go before level 24 is fetched.
+**Not promised:** the box. Scenery as geometry measured 54 fps and 24 ms this morning; only playback of cloud views can show the
+cloud's picture inside the box, and the cloud cannot render a whole kilometre of views before 16:30.
