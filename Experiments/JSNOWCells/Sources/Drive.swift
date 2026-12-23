@@ -87,18 +87,26 @@ final class DriveCar {
         return tanh(x) * fall
     }
 
+    /// How far the front wheels turn at full steering at this speed (radians): full lock at a walk, falling quickly with speed.
+    /// (23 December, tried in a line-for-line copy of this model, Experiments/SaltlineBake/carsim: with 0.52 / (1 + u / 16) and
+    /// an arrow that reached full lock in a third of a second, a quarter-second tap turned the car 9 to 14 degrees at any speed
+    /// and a left-right pair of taps put it 3.5 to 11 m sideways with the nose still 3 to 16 degrees off: into the rail. That
+    /// was the "spinning oddly". Now the same taps turn it 3 to 5 degrees and change lane cleanly; held for a second the car
+    /// still corners at the tyres' limit, 0.92 to 1.0 g.)
+    func lock(at au: Float) -> Float { return 0.5 / (1 + pow(au / 12, 1.2)) }
+
     func step(_ dt: Float, throttleIn: Float, brakeIn: Float, steerIn: Float) {
         throttle = throttleIn; brake = brakeIn
         let L: Float = a + b; let sg: Float = u >= 0 ? 1 : -1; let au: Float = abs(u)
         // Steering: less lock with speed; never far past the angle at which the front tyres grip best (more only scrubs);
         // and when the tail steps out and the driver is not holding full lock, the wheel turns into the slide as a wheel let go does.
-        let maxSteer: Float = 0.52 / (1 + au / 16); let sIn: Float = max(-1, min(1, steerIn)); var target: Float = sIn * maxSteer
+        let maxSteer: Float = lock(at: au); let sIn: Float = max(-1, min(1, steerIn)); var target: Float = sIn * maxSteer
         let flow: Float = atan2(v + a * r, max(au, 3))
         let beta: Float = abs(atan2(v, max(au, 3))); var w: Float = max(0, min(1, (beta - 0.05) / 0.09)); w = w * w * (3 - 2 * w)
         if u > 6 {
             let into: Float = max(-0.42, min(0.42, flow))
             target += (1 - abs(sIn)) * w * into * assist
-            let lim: Float = 0.16 + 0.10 * (1 - assist)
+            let lim: Float = 0.10 + 0.10 * (1 - assist)             // (the front tyres held near the angle at which they grip best: 0.16 let them scrub well past it)
             target = max(flow - lim, min(flow + lim, target))
         }
         let rate: Float = 2.4 + 2.6 * w
@@ -639,7 +647,7 @@ final class DriveRenderer {
                 if let ws = j["wheels"] as? [[String: Any]], ws.count == 4 {
                     var cs: [SIMD3<Float>] = []
                     for w in ws { let c = (w["centre"] as? [NSNumber] ?? []).map { $0.floatValue }; if c.count == 3 { cs.append(SIMD3(c[0], c[1], c[2])) } }
-                    if cs.count == 4 { wheelCentres = cs; wheelCentres[2].y += 0.04; wheelCentres[3].y -= 0.04 }; wheelRadius = (ws[0]["radius"] as? NSNumber)?.floatValue ?? wheelRadius
+                    if cs.count == 4 { wheelCentres = cs }      /* (the rear wheels were set 4 cm wider each side: on the iPhone they stood out past the body) */; wheelRadius = (ws[0]["radius"] as? NSNumber)?.floatValue ?? wheelRadius
                 }
                 for (k, mj) in (j["materials"] as? [[String: Any]] ?? []).enumerated() {
                     let base = (mj["base"] as? [NSNumber] ?? []).map { $0.floatValue }, emit = (mj["emit"] as? [NSNumber] ?? []).map { $0.floatValue }
@@ -1069,7 +1077,11 @@ final class DriveMode {
     /// One frame: input, physics (4 sub-steps), the road's edges, the ground, the camera.
     func advance(dt: Float, surface: SurfaceWorld?, camera: inout ViewCamera, pad: GCExtendedGamepad?) {
         let arrowWant: Float = (leftHeld ? 1 : 0) - (rightHeld ? 1 : 0)
-        arrow += max(-dt * 3.2, min(dt * 3.2, arrowWant - arrow))      // full lock in about a third of a second, back to straight as fast
+        // An arrow is a switch; a steering wheel is turned by hand. The steering eases toward a held arrow (two thirds of the way in
+        // 0.4 s, nearly all of it in a second), so a tap is a small correction and a hold is a corner; let go, it runs back to
+        // straight in a fifth of a second.
+        if abs(arrowWant) > abs(arrow) + 0.0001 && arrowWant * arrow >= 0 { arrow += (arrowWant - arrow) * (1 - exp(-dt / 0.4)) }
+        else { arrow += max(-dt * 5, min(dt * 5, arrowWant - arrow)) }
         var steer = max(-1, min(1, steerIn + arrow)), th: Float = gas ? 1 : 0, br: Float = brakePedal ? 1 : 0
         if auto {                                                       // two clean laps (pictures in the first; each lap's mean GPU time), then a part left out every 1.5 s
             if laps >= 2, !waiting { probeClock += dt }
@@ -1090,7 +1102,9 @@ final class DriveMode {
         if auto {                                                       // pure pursuit along the route at a steady 90 km/h
             let ahead = route.points[min(route.points.count - 1, routeIndex + 14)]
             let to = SIMD2(ahead.x, ahead.y) - car.pos; let want = atan2(to.y, to.x); var d = want - car.yaw; d = atan2(sin(d), cos(d))
-            steer = max(-1, min(1, d * 2.2)); let target: Float = DriveMode.crawlKmh / 3.6
+            // (the wheel angle that carries the car through the point ahead, whatever the steering's range at this speed)
+            let lookAhead: Float = max(simd_length(to), 3); let bend: Float = atan(2 * (car.a + car.b) * sin(d) / lookAhead)
+            steer = max(-1, min(1, bend * 1.15 / max(car.lock(at: abs(car.u)), 0.01))); let target: Float = DriveMode.crawlKmh / 3.6
             if DriveMode.crawlKmh < 0.5 { th = 0; br = 1; steer = 0 } else {
             th = car.u < target ? min(1, (target - car.u) * 0.4) : 0; br = car.u > target + 3 ? 0.3 : 0 }
             if routeIndex >= route.points.count - 20 { let shots = shotCount; reset(at: startPoint()); shotCount = shots; laps += 1; needsGround = true }
@@ -1197,7 +1211,7 @@ final class DriveMode {
             let left: Float = atan(L * tn / max(0.5, L - half * tn)), right: Float = atan(L * tn / max(0.5, L + half * tn))
             let follow: Float = bodyRoll * 0.3
             renderer.wheelSteer = [left, right, 0, 0]
-            renderer.wheelLean = [0.052 + follow, -0.052 + follow, 0.044 + follow, -0.044 + follow]
+            renderer.wheelLean = [0.03 + follow, -0.03 + follow, 0.022 + follow, -0.022 + follow]      // (1.7 and 1.3 degrees in at the top: at 3 and 2.5 the wheels looked splayed from behind)
             renderer.wheelLift = [wheelTwist, -wheelTwist, -wheelTwist, wheelTwist]
             renderer.discHeat = car.brakeHeat
         }
