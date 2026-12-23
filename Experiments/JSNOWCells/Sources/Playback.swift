@@ -27,7 +27,7 @@ final class Playback {
     /// The car in this frame is the cloud's picture of it.
     static var carDrawn: Bool { return drawing && (shared?.carReady ?? false) }
 
-    struct View { let name: String; let s: Float; let pos: SIMD3<Float>; let right: SIMD3<Float>; let up: SIMD3<Float>; let forward: SIMD3<Float>; let front: Int; let back: Int }
+    struct View { let name: String; let s: Float; let pos: SIMD3<Float>; let right: SIMD3<Float>; let up: SIMD3<Float>; let forward: SIMD3<Float>; let front: Int; let edge: Int; let back: Int }
     struct CarView { let view: View; let car: SIMD3<Float>; let yaw: Float }
     struct Held { let picture: MTLTexture; let behind: MTLTexture; let pieces: MTLBuffer; let front: Int; let back: Int }
     final class FetchCount { var bad = 0; var done = 0 }
@@ -40,7 +40,7 @@ final class Playback {
     using namespace metal;
     struct PBU { float4x4 vp; float4 pos; float4 right; float4 up; float4 forward; float4 size; float4 p; float4 q; };
     struct PBQ { packed_ushort4 at; packed_float3 w; };          // corner x, y, side, kind; 1/depth (metres) at the middle, its slope a pixel across and down
-    struct PBV { float4 position [[position]]; float2 uv; };
+    struct PBV { float4 position [[position]]; float2 uv; float trust [[flat]]; float side [[flat]]; float4 box [[flat]]; };
     vertex PBV pb_vert(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) {
         const device PBQ &q = quads[vid >> 2]; uint c = vid & 3; float s = float(q.at.z), g = u.p.x;
         float2 o = float2((c == 1 || c == 2) ? s + g : -g, c >= 2 ? s + g : -g), px = float2(q.at.xy) + o;
@@ -49,19 +49,24 @@ final class Playback {
         float3 dir = u.forward.xyz + u.right.xyz * ((uv.x * 2.0 - 1.0) * u.size.z) - u.up.xyz * ((uv.y * 2.0 - 1.0) * u.size.w);
         PBV r; r.position = u.vp * float4(u.pos.xyz * h + dir * 39.3700787, h);          // all of it times 1/depth: the sky (0) lies at infinity
         r.position.z = u.p.y * r.position.w + u.p.z * (r.position.w - u.p.w * h);
-        r.uv = uv; return r;
+        // kind 0: a whole square; 1, 2: a square an edge runs through, its nearer and its farther half (the picture's alpha tells which
+        // pixel is which); 3, 4: behind, seen by another view or made up. trust: whose colour goes first where the two views differ
+        uint k = q.at.w; r.trust = k == 3 ? 0.004 : (k == 4 ? 0.0005 : 1.0); r.side = k == 1 ? 1.0 : -1.0; r.uv = uv;
+        r.box = (float4(float2(q.at.xy) + 0.5, float2(q.at.xy) + s - 0.5)) / u.size.xyxy; return r;          // a cut-out piece keeps to its own pixels: the next one may call the same pixel by another name
     }
-    static inline float pb_rim(float2 uv) { float2 a = smoothstep(0.0, 0.04, uv) * smoothstep(0.0, 0.04, 1.0 - uv); return max(a.x * a.y, 0.02); }
+    static inline float pb_rim(float2 uv) { float2 a = smoothstep(0.0, 0.04, uv) * smoothstep(0.0, 0.04, 1.0 - uv); return max(a.x * a.y, 0.002); }
     struct PBA { float4 colour [[color(0)]]; };
     struct PBB { float4 colour [[color(1)]]; };
-    // q.x: how far these pieces are to be trusted (what lies behind is partly made up: the other view's own sight of it goes first)
-    fragment PBA pba_frag(PBV in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBA o; o.colour = float4(float3(pic.sample(s, in.uv).rgb), u.q.x * pb_rim(in.uv)); return o; }
-    fragment PBB pbb_frag(PBV in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBB o; o.colour = float4(float3(pic.sample(s, in.uv).rgb), u.q.x * pb_rim(in.uv)); return o; }
+    // (alpha: the square root of the trust, so that eight bits hold the small ones)
+    fragment PBA pba_frag(PBV in [[stage_in]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBA o; o.colour = float4(float3(pic.sample(s, in.uv).rgb), sqrt(in.trust * pb_rim(in.uv))); return o; }
+    fragment PBB pbb_frag(PBV in [[stage_in]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBB o; o.colour = float4(float3(pic.sample(s, in.uv).rgb), sqrt(in.trust * pb_rim(in.uv))); return o; }
+    fragment PBA pba_cut(PBV in [[stage_in]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((float(c.a) - 0.5) * in.side < 0.0) discard_fragment(); PBA o; o.colour = float4(float3(c.rgb), sqrt(pb_rim(in.uv))); return o; }
+    fragment PBB pbb_cut(PBV in [[stage_in]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((float(c.a) - 0.5) * in.side < 0.0) discard_fragment(); PBB o; o.colour = float4(float3(c.rgb), sqrt(pb_rim(in.uv))); return o; }
     struct PBF { float4 position [[position]]; };
     vertex PBF pb_full(uint v [[vertex_id]]) { PBF o; o.position = float4(v == 1 ? 3.0 : -1.0, v == 2 ? 3.0 : -1.0, 0.0, 1.0); return o; }
     // the two views, read back from the tile and mixed (no copy, no second pass)
     fragment PBA pb_mix(PBF in [[stage_in]], constant float4 &m [[buffer(1)]], float4 a [[color(0)]], float4 b [[color(1)]]) {
-        float wa = (1.0 - m.x + 0.004) * a.a, wb = (m.x + 0.004) * b.a; PBA o; o.colour = float4((a.rgb * wa + b.rgb * wb) / max(wa + wb, 1e-6), 1.0); return o;
+        float wa = (1.0 - m.x + 0.03) * a.a * a.a, wb = (m.x + 0.03) * b.a * b.a; PBA o; o.colour = float4((a.rgb * wa + b.rgb * wb) / max(wa + wb, 1e-9), 1.0); return o;
     }
     // the car: its picture over the road; its shadow: what it leaves of the road's light
     fragment PBA pbc_frag(PBV in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
@@ -111,7 +116,7 @@ final class Playback {
     }
     private func view(_ v: [String: Any]) -> View? {
         guard let name = v["name"] as? String, let s = v["s"] as? NSNumber, let p = vec(v["pos"]), let r = vec(v["right"]), let u = vec(v["up"]), let fw = vec(v["forward"]), let a = v["front"] as? NSNumber, let b = v["back"] as? NSNumber else { return nil }
-        return View(name: name, s: s.floatValue, pos: p, right: r, up: u, forward: fw, front: a.intValue, back: b.intValue)
+        return View(name: name, s: s.floatValue, pos: p, right: r, up: u, forward: fw, front: a.intValue, edge: (v["edge"] as? NSNumber)?.intValue ?? 0, back: b.intValue)
     }
 
     /// Reads playback/index.json. False when the folder has no usable views.
@@ -238,7 +243,7 @@ final class Playback {
         guard let lib = library else { return nil }
         let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: vert); d.fragmentFunction = lib.makeFunction(name: frag)
         d.colorAttachments[0].pixelFormat = format; d.colorAttachments[1].pixelFormat = format; d.depthAttachmentPixelFormat = .depth32Float
-        if frag == "pbb_frag" { d.colorAttachments[0].writeMask = [] } else { d.colorAttachments[1].writeMask = [] }
+        if frag.hasPrefix("pbb") { d.colorAttachments[0].writeMask = [] } else { d.colorAttachments[1].writeMask = [] }
         if blend > 0, let a = d.colorAttachments[0] {
             a.isBlendingEnabled = true; a.sourceAlphaBlendFactor = .zero; a.destinationAlphaBlendFactor = .one
             if blend == 1 { a.sourceRGBBlendFactor = .sourceAlpha; a.destinationRGBBlendFactor = .oneMinusSourceAlpha } else { a.sourceRGBBlendFactor = .zero; a.destinationRGBBlendFactor = .sourceColor }
@@ -252,7 +257,7 @@ final class Playback {
         guard let (a, b, t) = pair, let ib = indices, let dw = depthWrite, let dn = depthNone, let sm = sampler else { return false }
         lock.lock(); let ha = held[views[a].name], hb = held[views[b].name]; lock.unlock()
         let format = target.pixelFormat
-        guard let A = ha, let B = hb, let pa = pipe("pb_vert", "pba_frag", format), let pb = pipe("pb_vert", "pbb_frag", format), let mix = pipe("pb_full", "pb_mix", format) else { return false }
+        guard let A = ha, let B = hb, let pa = pipe("pb_vert", "pba_frag", format), let pb = pipe("pb_vert", "pbb_frag", format), let mix = pipe("pb_full", "pb_mix", format), let pac = pipe("pb_vert", "pba_cut", format), let pbc = pipe("pb_vert", "pbb_cut", format) else { return false }
         if other == nil || other!.width != target.width || other!.height != target.height || other!.pixelFormat != format {
             let o = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: target.width, height: target.height, mipmapped: false); o.usage = .renderTarget; o.storageMode = .memoryless
             let z = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float, width: target.width, height: target.height, mipmapped: false); z.usage = .renderTarget; z.storageMode = .memoryless
@@ -270,14 +275,19 @@ final class Playback {
         }
         func say(_ u: inout U) { enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1) }
         func pieces(_ first: Int, _ n: Int) { if n > 0 { enc.drawIndexedPrimitives(type: .triangle, indexCount: n * 6, indexType: .uint32, indexBuffer: ib, indexBufferOffset: 0, instanceCount: 1, baseVertex: first * 4, baseInstance: 0); piecesDrawn += n } }
-        // each view into its own colour of the tile, in its own part of the depth range; of each view what stands in front, then what lies behind
+        // Each view into its own colour of the tile. The view behind first, what it sees; then the one ahead, all of it, 12% nearer in the
+        // depth test: where the first saw something clearly nearer, that is there for certain and the second is left out; last what lies
+        // behind things in the first, where nothing else was drawn.
         enc.setDepthStencilState(dw)
-        for (v, h, p, z0, z1) in [(views[a], A, pa, Float(0.2), Float(0.4)), (views[b], B, pb, Float(0.6), Float(0.4))] {
-            var u = uniforms(v, vp: vp, from: z0, over: z1); enc.setRenderPipelineState(p); enc.setVertexBuffer(h.pieces, offset: 0, index: 0)
-            say(&u); enc.setFragmentTexture(h.picture, index: 0); pieces(0, h.front)
-            u.q.x = 0.12; say(&u); enc.setFragmentTexture(h.behind, index: 0); pieces(h.front, h.back)
-        }
-        var w = max(0, min(1, (t - 0.1) / 0.8)); w = w * w * (3 - 2 * w); var m = SIMD4<Float>(w, 0, 0, 0)
+        var ua = uniforms(views[a], vp: vp, from: 0.2, over: 0.8), ub = uniforms(views[b], vp: vp, from: 0.2, over: 0.8); ub.p.w = 12 * 1.12
+        let va = views[a], vb = views[b]
+        say(&ua); enc.setVertexBuffer(A.pieces, offset: 0, index: 0); enc.setFragmentTexture(A.picture, index: 0)
+        enc.setRenderPipelineState(pa); pieces(0, va.front - va.edge); enc.setRenderPipelineState(pac); pieces(va.front - va.edge, va.edge)
+        say(&ub); enc.setVertexBuffer(B.pieces, offset: 0, index: 0); enc.setFragmentTexture(B.picture, index: 0)
+        enc.setRenderPipelineState(pb); pieces(0, vb.front - vb.edge); enc.setRenderPipelineState(pbc); pieces(vb.front - vb.edge, vb.edge)
+        enc.setRenderPipelineState(pb); enc.setFragmentTexture(B.behind, index: 0); pieces(vb.front, vb.back)
+        say(&ua); enc.setVertexBuffer(A.pieces, offset: 0, index: 0); enc.setRenderPipelineState(pa); enc.setFragmentTexture(A.behind, index: 0); pieces(va.front, va.back)
+        var w = max(0, min(1, t / 0.6)); w = w * w * (3 - 2 * w); var m = SIMD4<Float>(w, 0, 0, 0)
         enc.setDepthStencilState(dn); enc.setRenderPipelineState(mix); enc.setFragmentBytes(&m, length: 16, index: 1); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         // the car: the picture taken at the place behind, then the one ahead over it as the camera comes to it; first what their shadows leave of the road's light
         if let (ca, cb2, ct) = carPair, let ps = pipe("pb_vert", "pbs_frag", format, blend: 2), let pc = pipe("pb_vert", "pbc_frag", format, blend: 1) {

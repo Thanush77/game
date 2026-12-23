@@ -9,11 +9,12 @@ if not os.path.exists(SO): subprocess.run(['gcc', '-O3', '-march=native', '-ffas
 L = ctypes.CDLL(SO); P = lambda a: a.ctypes.data_as(ctypes.c_void_p); F = ctypes.c_float
 QT = np.dtype([('x', '<u2'), ('y', '<u2'), ('s', '<u2'), ('flag', '<u2'), ('w0', '<f4'), ('wx', '<f4'), ('wy', '<f4')])
 LN = math.log(40000.0); STEP = 3.0; SIDE = float(os.environ.get('PB_SIDE', '0.35')); TOL = float(os.environ.get('PB_TOL', '1.2')); JUMP = 1.12
-SMALL = int(os.environ.get('PB_SMALL', '8')); BSMALL = 8
+CONF = (0.004, 0.0005); KEEP = 0.03; T0, T1 = [float(x) for x in os.environ.get('PB_MIX', '0.0 0.6').split()]
+SMALL = int(os.environ.get('PB_SMALL', '8')); BSMALL = int(os.environ.get('PB_BSMALL', '16'))
 def inv_depth(q): return np.where(q == 0, 0.0, 2.0 * np.exp(-(q.astype(np.float32) - 1.0) / 65534.0 * LN)).astype(np.float32)
-def quads(w, use, f, big=64, small=8, tol=TOL, side=SIDE):
+def quads(w, use, f, big=64, small=8, tol=TOL, side=SIDE, near=None):
     w = np.ascontiguousarray(w, np.float32); H, W = w.shape; cap = 600000; q = np.zeros(cap, QT); u = None if use is None else np.ascontiguousarray(use, np.uint8)
-    n = L.quads(P(w), None if u is None else P(u), W, H, F(f), F(STEP), F(side), F(tol), F(JUMP), big, small, P(q), cap); assert n <= cap; return q[:n].copy()
+    n = L.quads(P(w), None if u is None else P(u), W, H, F(f), F(STEP), F(side), F(tol), F(JUMP), big, small, P(q), cap, None if near is None else P(near)); assert n <= cap; return q[:n].copy()
 class Views:
     def __init__(s, d):
         s.d = d; M = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(d, '[vt]*.json')))]
@@ -21,7 +22,11 @@ class Views:
         s.W, s.H = s.v[0]['size']; s.f = s.W / 2 / s.v[0]['tanH']
     def depth(s, k):
         n = os.path.join(s.d, s.v[k]['name'])
-        if os.path.exists(n + '.z.npz'): return inv_depth(np.load(n + '.z.npz')['q'])
+        if k in s.c: return s.c[k]
+        if os.path.exists(n + '.z.npz'):
+            w = inv_depth(np.load(n + '.z.npz')['q'])
+            # an outline's pixels hold both colours but one depth: they go with the nearer thing (else a thread of its colour stays behind)
+            d = cv2.dilate(w, np.ones((3, 3), np.uint8)); s.c[k] = np.where(d > w * JUMP + 1e-4, d, w); return s.c[k]
         g = s.v[k]['grid']; q = np.fromfile(n + '.d16', np.uint16).reshape(g[1], g[0]); return cv2.resize(inv_depth(q), (s.W, s.H), interpolation=cv2.INTER_NEAREST)
     def pic(s, k):
         n = os.path.join(s.d, s.v[k]['name']); return cv2.imread(n + '.png' if os.path.exists(n + '.png') else n + '.jpg')
@@ -31,8 +36,9 @@ def between(src, dst):
 def paint(lists, VW, VH, vf, src, dst, f, W, H, grow=0.75):
     """lists: [(quads, what, scale of its picture coordinates)]; returns 1/z, uv in the view's full picture, what"""
     zb = np.zeros((H, W), np.float32); uv = np.zeros((H, W, 2), np.float32); what = np.zeros((H, W), np.uint8); M, t = between(src, dst)
-    for q, k in lists:
-        if len(q): L.draw(P(q), len(q), VW, VH, F(vf), P(M), P(t), F(f), W, H, F(grow), k, P(zb), P(uv), P(what))
+    for q, k, *m in lists:
+        m = m[0] if m else None
+        if len(q): L.draw(P(q), len(q), VW, VH, F(vf), P(M), P(t), F(f), W, H, F(grow), k, None if m is None else P(m), P(zb), P(uv), P(what))
     return zb, uv, what
 def sample(im, uv, W, H):
     return cv2.remap(im, (uv[..., 0] * (im.shape[1] / W) - 0.5).astype(np.float32), (uv[..., 1] * (im.shape[0] / H) - 0.5).astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
@@ -53,35 +59,35 @@ def pushpull(v, m):
     return out[..., 0] if one else out
 def erode(w, r): return cv2.erode(w, np.ones((2 * r + 1, 2 * r + 1), np.uint8))
 def pack(V, k, out):
-    m = V.v[k]; W, H, f = V.W, V.H, V.f; w = V.depth(k); pic = V.pic(k); front = quads(w, None, f, small=SMALL)
+    m = V.v[k]; W, H, f = V.W, V.H, V.f; w = V.depth(k); pic = V.pic(k); near = np.zeros((H, W), np.uint8); front = quads(w, None, f, small=SMALL, near=near); front = front[np.argsort(front['flag'] > 0, kind='stable')]
     # ---- what lies behind, at half size. Behind(p): the picture has something farther within the way p travels before the next view
     hw, hh = W // 2, H // 2; w2 = cv2.erode(w, np.ones((2, 2), np.uint8))[::2, ::2][:hh, :hw]; near2 = cv2.dilate(w, np.ones((2, 2), np.uint8))[::2, ::2][:hh, :hw]
     yy, xx = np.mgrid[0:hh, 0:hw]; K = (np.hypot(xx - hw / 2, yy - hh / 2) * STEP + f / 2 * SIDE).astype(np.float32)
     need = np.zeros((hh, hw), np.uint8); far = near2.copy()
     for r in (3, 6, 12, 24, 40):
         mn = erode(w2, r); mv = K * (near2 - mn); hit = (near2 > mn * JUMP + 1e-4) & (mv > r * 0.5) | ((r == 3) & (near2 > mn * JUMP + 1e-4)); need |= hit.astype(np.uint8); far = np.where(hit, mn, far)
-    fe = np.zeros((hh, hw), np.uint8)          # the small squares with an edge in them: the nearer surface took all of them
-    for q in front[front['flag'] == 1]: x, y, s = int(q['x']) // 2, int(q['y']) // 2, int(q['s']) // 2; fe[y:y + s, x:x + s] = 1
-    need |= fe
     mn = erode(w2, 6); isfar = near2 <= np.minimum(far, np.where(need > 0, mn, far)) * 1.35 + 1e-4           # these pixels belong to what lies behind
-    bw = pushpull(np.where(isfar, w2, 0), isfar); bw = np.where(isfar, w2, np.minimum(bw, near2)); bw = np.where(bw < 2e-4, 0, bw)
+    isfar &= (need > 0) | (near2 <= w2 * JUMP + 1e-4); bw = pushpull(np.where(isfar, w2, 0), isfar); bw = np.where(isfar, w2, np.minimum(bw, near2)); bw = np.where(bw < 2e-4, 0, bw)
     small = cv2.resize(pic, (hw, hh), interpolation=cv2.INTER_AREA); col = np.where(isfar[..., None], small, 0).astype(np.float32); known = isfar.astype(np.uint8)
     lost = (need > 0) & ~isfar                 # behind something: what do the neighbours see there?
     for j in (k + 1, k + 2, k - 1, k + 3, k - 2):
         if not 0 <= j < len(V.v) or not lost.any(): continue
-        fj = V.fronts[j] if hasattr(V, 'fronts') else quads(V.depth(j), None, f, small=SMALL)
-        z, uv, what = paint([(fj, 1)], W, H, f, V.v[j], m, f / 2, hw, hh); ok = lost & (what > 0) & (np.abs(z - bw) < 0.18 * bw + 2e-3) & (z < near2 * 0.95)
+        fj, nj = V.fronts[j]
+        z, uv, what = paint([(fj, 1, nj)], W, H, f, V.v[j], m, f / 2, hw, hh); ok = lost & (what > 0) & (np.abs(z - bw) < 0.18 * bw + 2e-3) & (z < near2 * 0.95)
         # not a pixel off the picture's rim, which is smeared
         ok &= (uv[..., 0] > 4) & (uv[..., 0] < W - 4) & (uv[..., 1] > 4) & (uv[..., 1] < H - 4)
-        c = sample(V.pic(j), uv, W, H); col[ok] = c[ok]; bw = np.where(ok, z, bw); known[ok] = 1; lost &= ~ok
+        c = sample(V.pic(j), uv, W, H); col[ok] = c[ok]; bw = np.where(ok, z, bw); known[ok] = 1; lost &= ~ok; seen = known
     fill = pushpull(col, known); col = np.where(known[..., None] > 0, col, fill)
     grown = cv2.dilate(need, np.ones((5, 5), np.uint8)); b8 = col.clip(0, 255).astype(np.uint8)
     back = quads(bw, grown, f / 2, small=BSMALL // 2, big=32, tol=TOL * 1.0, side=SIDE)
     for n in ('x', 'y', 's'): back[n] *= 2
     back['wx'] /= 2; back['wy'] /= 2
-    n = os.path.join(out, m['name']); front.tofile(n + '.front'); back.tofile(n + '.back'); cv2.imwrite(n + '-back.png', b8); cv2.imwrite(n + '-known.png', known * 255)
-    json.dump(dict(m, front=len(front), backn=len(back)), open(n + '.layers.json', 'w'))
-    print(m['name'], 'front', len(front), 'back', len(back), 'behind %.1f%% of the picture, of it %.1f%% guessed' % (need.mean() * 100, lost.sum() / max(need.sum(), 1) * 100), flush=True)
+    kn = known.astype(np.float32); ii = cv2.integral(kn)       # each piece: seen by some view (3), or made up (4)
+    x0, y0, s0 = back['x'] // 2, back['y'] // 2, back['s'] // 2; x1, y1 = np.minimum(x0 + s0, hw), np.minimum(y0 + s0, hh)
+    back['flag'] = np.where((ii[y1, x1] - ii[y0, x1] - ii[y1, x0] + ii[y0, x0]) > 0.5 * (x1 - x0) * (y1 - y0), 3, 4)
+    n = os.path.join(out, m['name']); front.tofile(n + '.front'); back.tofile(n + '.back'); cv2.imwrite(n + '-back.png', b8); cv2.imwrite(n + '-near.png', np.where(near == 1, 0, 255).astype(np.uint8))
+    json.dump(dict(m, front=len(front), edge=int((front['flag'] > 0).sum()), backn=len(back)), open(n + '.layers.json', 'w'))
+    print(m['name'], 'front', len(front), 'of them at edges', int((front['flag'] > 0).sum()), 'back', len(back), 'behind %.1f%% of the picture, of it %.1f%% guessed' % (need.mean() * 100, lost.sum() / max(need.sum(), 1) * 100), flush=True)
 def cut_box(V, m):
     c = m['crop']; x0, x1 = round(c[0] * V.W), round(c[1] * V.W); w, h = m['part']; return round(c[0] * V.W), V.H - round(c[2] * V.H) - h, w, h         # Blender's border counts from the bottom
 def pack_car(V, out):
@@ -91,7 +97,9 @@ def pack_car(V, out):
         m = json.load(open(f)); n = m['name'][1:]; k = next((i for i, v in enumerate(V.v) if v['name'] == 'v' + n), None)
         if k is None or not os.path.exists(os.path.join(V.d, 'd' + n + '.png')): continue
         X, Y, w, h = cut_box(V, m); alone = cv2.imread(os.path.join(V.d, 'd' + n + '.png'), cv2.IMREAD_UNCHANGED); onroad = cv2.imread(os.path.join(V.d, 'c' + n + '.png')); z = np.load(os.path.join(V.d, 'd' + n + '.z.npz'))['z']
-        bare = V.pic(k)[Y:Y + h, X:X + w]; a = alone[..., 3]; ok = (a > 250).astype(np.uint8)
+        bare = V.pic(k)[Y:Y + h, X:X + w]; a = alone[..., 3].copy()
+        # (alone, the car shows its underside through the road: what lies farther than the road at that pixel is not seen)
+        rd = V.depth(k)[Y:Y + h, X:X + w]; hid = (z > 0) & (1 / np.maximum(z, 0.1) < rd * 0.997); hid = cv2.morphologyEx(hid.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); a[cv2.dilate(hid, np.ones((3, 3), np.uint8)) > 0] = 0; ok = (a > 250).astype(np.uint8)
         # the colour just outside its outline carried on (else a dark thread runs round the car)
         rgb = pushpull(np.where(ok[..., None] > 0, alone[..., :3], 0), ok); rgb = np.where(a[..., None] > 60, alone[..., :3], rgb).clip(0, 255).astype(np.uint8)
         has = (z > 0) & (a > 128); iw = np.where(has, 1 / np.maximum(z, 0.1), 0).astype(np.float32); iw = pushpull(iw, has); use = cv2.dilate((a > 3).astype(np.uint8), np.ones((3, 3), np.uint8))
@@ -99,7 +107,7 @@ def pack_car(V, out):
         front = quads(full, fu, V.f, small=16, tol=2.0)
         # what the car leaves of the road's light: its shadow and what its body keeps of the sky (the picture's own values, one over the other)
         clear = cv2.erode((a < 3).astype(np.uint8), np.ones((5, 5), np.uint8)); r = (onroad.astype(np.float32) + 3) / (cv2.GaussianBlur(bare, (0, 0), 0.6).astype(np.float32) + 3)
-        r = cv2.medianBlur(r.clip(0, 1.2).astype(np.float32), 5); g = r.mean(-1, keepdims=True); r = g + (r - g) * 0.5; r = pushpull(r * clear[..., None], clear); r = np.where(clear[..., None] > 0, r, np.minimum(r, 0.6))
+        r = cv2.medianBlur(r.clip(0, 1.2).astype(np.float32), 5); g = r.mean(-1, keepdims=True); r = g + (r - g) * 0.5; r = pushpull(r * clear[..., None], clear); r = r.clip(0, 1)
         t = np.clip((1 - r) / 0.10, 0, 1); r = 1 - (1 - r) * smooth(0.25, 1, t); r = r.clip(0, 1)
         dv = V.depth(k); su = np.zeros((V.H, V.W), np.uint8); su[Y:Y + h, X:X + w] = cv2.dilate((r.min(-1) < 0.97).astype(np.uint8), np.ones((9, 9), np.uint8))
         back = quads(dv, su, V.f, small=16, tol=2.0)
@@ -113,12 +121,10 @@ def publish(V, out, pub):
     for v in V.v:
         n = v['name']; m = json.load(open(os.path.join(out, n + '.layers.json'))); src = os.path.join(V.d, n + '.png'); tmp = None
         if not os.path.exists(src): src = os.path.join(V.d, n + '.jpg')
-        ready = os.path.join(V.d, n + '.astc')
-        if os.path.exists(ready): open(os.path.join(pub, n + '.astc'), 'wb').write(open(ready, 'rb').read())
-        else: astc(src, os.path.join(pub, n + '.astc'), '6x6')
+        rgba = os.path.join(out, n + '-rgba.png'); cv2.imwrite(rgba, np.dstack([cv2.imread(src), cv2.imread(os.path.join(out, n + '-near.png'), 0)])); astc(rgba, os.path.join(pub, n + '.astc'), os.environ.get('PB_BLOCK', '6x6'))
         astc(os.path.join(out, n + '-back.png'), os.path.join(pub, n + '-b.astc'), '8x8')
         open(os.path.join(pub, n + '.q'), 'wb').write(open(os.path.join(out, n + '.front'), 'rb').read() + open(os.path.join(out, n + '.back'), 'rb').read())
-        vs.append(dict(name=n, s=v['s'], pos=v['pos'], right=v['right'], up=v['upv'], forward=v['forward'], front=m['front'], back=m['backn']))
+        vs.append(dict(name=n, s=v['s'], pos=v['pos'], right=v['right'], up=v['upv'], forward=v['forward'], front=m['front'], edge=m['edge'], back=m['backn']))
     ix = dict(version=2, unit="metres, z up (the level's own axes)", size=[V.W, V.H], tanH=V.v[0]['tanH'], tanV=V.v[0]['tanV'], grow=0.75, views=vs)
     if os.path.exists(os.path.join(out, 'car.json')):
         ix['car'] = json.load(open(os.path.join(out, 'car.json')))
@@ -132,13 +138,13 @@ class Phone:
     def get(s, k):
         if k not in s.c:
             n = os.path.join(s.out, s.V.v[k]['name']); s.c = {a: b for a, b in s.c.items() if abs(a - k) < 2}
-            s.c[k] = (np.fromfile(n + '.front', QT), np.fromfile(n + '.back', QT), s.V.pic(k), cv2.imread(n + '-back.png'))
+            s.c[k] = (np.fromfile(n + '.front', QT), np.fromfile(n + '.back', QT), s.V.pic(k), cv2.imread(n + '-back.png'), (cv2.imread(n + '-near.png', 0) >= 128).astype(np.uint8) + 1)
         return s.c[k]
     def one(s, k, cam, f, W, H):
-        fr, bk, pic, bp = s.get(k); z, uv, what = paint([(fr, 1), (bk, 2)], s.V.W, s.V.H, s.V.f, s.V.v[k], cam, f, W, H)
-        c = np.where((what == 2)[..., None], sample(bp, uv, s.V.W, s.V.H), sample(pic, uv, s.V.W, s.V.H)); X, Y = uv[..., 0] / s.V.W, uv[..., 1] / s.V.H
+        fr, bk, pic, bp, nr = s.get(k); z, uv, what = paint([(fr, 1, nr), (bk, 2)], s.V.W, s.V.H, s.V.f, s.V.v[k], cam, f, W, H)
+        c = np.where((what >= 2)[..., None], sample(bp, uv, s.V.W, s.V.H), sample(pic, uv, s.V.W, s.V.H)); X, Y = uv[..., 0] / s.V.W, uv[..., 1] / s.V.H
         edge = smooth(0, 0.04, X) * smooth(0, 0.04, 1 - X) * smooth(0, 0.05, Y) * smooth(0, 0.05, 1 - Y)
-        return c, z, what, np.where(what == 1, 1.0, np.where(what == 2, 0.12, 0.0)) * np.maximum(edge, 0.002)
+        return c, z, what, np.where(what == 1, 1.0, np.where(what == 2, CONF[0], np.where(what == 3, CONF[1], 0.0))) * np.maximum(edge, 0.002)
     def car(s, img, cam, f, W, H, place=None):
         """the car over img, as the phone lays it: place = (position, heading), nothing for where the camera's own place puts it"""
         if not os.path.exists(os.path.join(s.out, 'car.json')): return img
@@ -161,14 +167,16 @@ class Phone:
         V = s.V.v; p = np.array(cam['pos']); k = 0
         for n, v in enumerate(V):
             if np.dot(p - np.array(v['pos']), np.array(v['forward'])) >= 0: k = n
-        k = min(k, len(V) - 2); a, b = np.array(V[k]['pos']), np.array(V[k + 1]['pos']); t = float(np.clip(np.dot(p - a, b - a) / np.dot(b - a, b - a), 0, 1)); w = float(smooth(0.1, 0.9, t))
+        k = min(k, len(V) - 2); a, b = np.array(V[k]['pos']), np.array(V[k + 1]['pos']); t = float(np.clip(np.dot(p - a, b - a) / np.dot(b - a, b - a), 0, 1)); w = float(smooth(T0, T1, t))
         ca, za, ha, qa = s.one(k, cam, f, W, H); cb, zb, hb, qb = s.one(k + 1, cam, f, W, H)
-        wa = (1 - w + 0.004) * qa; wb = (w + 0.004) * qb; tot = np.maximum(wa + wb, 1e-9)
+        qb = np.where((ha == 1) & (zb * 1.12 < za), 0, qb)          # the nearer surface is there for certain: what the other view shows beyond it does not count
+        wa = (1 - w + KEEP) * qa; wb = (w + KEEP) * qb; tot = np.maximum(wa + wb, 1e-9)
         return ((ca * wa[..., None] + cb * wb[..., None]) / tot[..., None]).clip(0, 255).astype(np.uint8), dict(k=k, t=t, holes=float(((ha == 0) & (hb == 0)).mean()), guess=float(((ha != 1) & (hb != 1)).mean()))
 if __name__ == '__main__':
     cmd, d, out = sys.argv[1:4]; V = Views(d); os.makedirs(out, exist_ok=True)
     if cmd == 'pack':
-        V.fronts = [quads(V.depth(k), None, V.f, small=SMALL) for k in range(len(V.v))]
+        V.fronts = []
+        for k in range(len(V.v)): nr = np.zeros((V.H, V.W), np.uint8); q = quads(V.depth(k), None, V.f, small=SMALL, near=nr); V.fronts.append((q, nr))
         for k in range(len(V.v)): pack(V, k, out)
         c = pack_car(V, out)
         if c: json.dump(c, open(os.path.join(out, 'car.json'), 'w'))
