@@ -383,7 +383,7 @@ def hb_power(H, poles, gz, sites=()):
         H.box('steel', M @ hb_T(0.12, 0.08, HB_PH - 2.72), 0.06, 0.12, 0.05, ST, 0.5)
         # a little tin number plate on the side the road sees, a coil of spare cable on some, a conduit down the side of others
         f = -1.0; H.box('plain', M @ hb_T(-0.03, f * 0.148, 1.95), 0.15, 0.004, 0.21, (0.74, 0.72, 0.62)); H.box('plain', M @ hb_T(-0.03, f * 0.151, 2.0), 0.1, 0.003, 0.03, (0.06, 0.06, 0.06)); H.box('plain', M @ hb_T(-0.03, f * 0.151, 1.93), 0.12, 0.003, 0.045, (0.06, 0.06, 0.06))
-        if g.random() < 0.45: hb_coil(H, None, 0.24, 5, (0.03, 0.03, 0.032), 0.011, M @ hb_T(-0.16, 0.02, HB_PH - 3.2) @ hb_R('Y', math.pi / 2))
+        if g.random() < 0.0: hb_coil(H, None, 0.24, 5, (0.03, 0.03, 0.032), 0.011, M @ hb_T(-0.16, 0.02, HB_PH - 3.2) @ hb_R('Y', math.pi / 2))
         if g.random() < 0.5:
             H.tube('plain', hb_P(M, [(0.02, 0.158, 0.1), (0.02, 0.15, 3.0), (0.02, 0.125, HB_PH - 2.8)]), 0.024, 8, (0.42, 0.42, 0.40))
             for z in (0.9, 2.2, 3.6, 5.0): H.box('steel', M @ hb_T(0.02, 0.165 - 0.0058 * z, z), 0.09, 0.03, 0.025, ST, 0.5)
