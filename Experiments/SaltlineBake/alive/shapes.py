@@ -240,6 +240,7 @@ def hatch():
         m[n[:, 2] < -.6] = 2; return m
     o = [loft(L, zt, zb, lambda x: .8 - .05 * max(0, abs(x) - 1.2), mat, rt=.13, tum=.3, belt=.93, nose=.2)]
     for s in (1, -1): o += [move(bx((0, 0, 0), (.1, .17, .11), 0), (.62, s * .92, 1.02)), tube((.62, s * .74, .97), (.62, s * .86, 1.0), .02, 2)]
+    o += cabin(.12, floor=.24, back=-.27) + cabin(-.72, floor=.24, back=-.25)[1:3]
     return join(o), [(-1.16, .7), (1.18, .7)], .285
 def pickup():
     L = 1.9; zt = smooth([-.95, -.9, .1, .35, .8, .95], [1.7, 1.78, 1.78, 1.68, .98, .8], .08); zb = arches((.42,), .36, lambda x: .36, .3)
