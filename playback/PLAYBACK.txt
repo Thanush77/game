@@ -1,0 +1,10 @@
+6060 6360 0 30 3 48 14
+PLAYBACK_CAM=film
+PLAYBACK_TANH=0.86
+PLAYBACK_W=3264
+PLAYBACK_H=1536
+PLAYBACK_GRID=544
+PLAYBACK_KEEP=1
+ALIVE_TRAFFIC=0
+PLAYBACK_TEST=1.5:0:0;13.5:0:0;22.0:0.8:0
+# the place, the scene and the camera of the approved jungle-bend picture (look of 15:26, view 4), 23 December 18:00: eleven views 3 m apart, full depth kept, three held-out frames
