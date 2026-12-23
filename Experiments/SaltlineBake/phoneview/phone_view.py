@@ -127,6 +127,8 @@ for vi, frac in enumerate(float(x) for x in a.views.split(',')):
             q = om[ix] == mi; pc = picture(int(mi)); s = bil(pc[..., :3].astype(np.float32) / 255, oa[ix[q], 0], oa[ix[q], 1], True)
             alb[q] = np.where(s <= 0.04045, s / 12.92, ((s + 0.055) / 1.055) ** 2.4)
         cosl = np.maximum(nn[ix] @ (-sun), 0)[:, None]; ind = Lt[:, :3].copy(); sunf = np.ones((len(ix), 1), np.float32)
+        steel = np.array([('steel' in sf['materials'][int(mi)]['name']) or sf['materials'][int(mi)]['name'].endswith('post') for mi in om[ix]]) & (DAY and not a.old_shade)
+        if steel.any(): alb[steel] = np.minimum(alb[steel] * 2.2, 1) * 0.7          # weathered zinc at mid-day, mostly matt (Surface.swift does the same; its dull mirror of the sky is not drawn here)
         # the shadow's edge: sharp on most things; on the road and the ground at mid-day a hand's width soft (Surface.swift's w), so the
         # shade of palm crowns falls as soft dapples, not as hard blots the size of the light's texels
         soft = np.array([sf['materials'][int(mi)]['name'].startswith(('road_', 'ground_')) for mi in om[ix]]) & (DAY and not a.old_shade)

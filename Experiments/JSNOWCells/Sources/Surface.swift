@@ -207,6 +207,7 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     half open = saturate(sunA * 1.4h + 0.15h);                          // rain only wets what the sky can reach
     half wet = (u.skyMap.w > 0.5 ? 0.0h : half(u.weather.x)) * smoothstep(0.55h, 0.9h, n.z) * open;   // skyMap.w: only roads get wet (SALTLINE)
     half roadWet = m.kind == 3 ? half(u.weather.x) * dampD : 0.0h;            // rain wets the road in shade as in sun     // a wet road: darker, and a mirror for the sky (SALTLINE)
+    if (m.kind == 5 && u.skyMap.z > 2.5) a.rgb = min(a.rgb * 2.2h, half3(1.0h));      // mid-day: the rail's picture was painted for the evening (dark zinc under a bright mirror); weathered zinc in daylight is a pale grey, as in the rendered frames
     if (m.kind == 1 && u.skyMap.z < 2.5) { half la = dot(a.rgb, half3(0.3h, 0.59h, 0.11h)); a.rgb = max(mix(half3(la), a.rgb, 1.15h), half3(0.0h)) * 0.85h; }   // leaves: their own green, not silver (evening; at mid-day their picture's own colour)
     half3 alb = a.rgb * (1.0h - 0.45h * wet) * (1.0h - 0.48h * roadWet) * (1.0h - 0.5h * puddle * roadWet);
     if (shoulder > 0.0h && u.skyMap.z < 2.5) { half sl = dot(alb, half3(0.3h, 0.59h, 0.11h)); alb = mix(alb, mix(half3(sl), alb, 0.6h) * 0.5h, shoulder); }     // wet gravel: dark and grey, not a pale strip
