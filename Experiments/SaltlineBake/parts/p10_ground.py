@@ -94,7 +94,7 @@ def terrain_material():
             print('GROUND beach: drifts, pebbles, wrack lines, ripples', flush=True)
         except Exception:
             import traceback; traceback.print_exc()
-    bank_rn = None
+    bank_rn = None; flat_n = None
     if DAY and os.environ.get('BEACH', '0') != '0':
         try:
             # The bank between the verge and the beach (the sea side was reshaped on 23 December: a slope of 1 in 2, fifteen metres of
@@ -111,6 +111,38 @@ def terrain_material():
             c = mix(nt, bare, c, bcol)
             bank_rn = (bare, mix(nt, rkF, _ma('MAXIMUM', mud['rough'], 0.8), rk['rough'], 'FLOAT'), mix(nt, rkF, mud['normal'], rk['normal'], 'VECTOR'))
             print('GROUND bank: bare earth, wash-outs, rock', flush=True)
+        except Exception:
+            import traceback; traceback.print_exc()
+    if DAY and not AREA_RUN and os.environ.get('BEACH', '0') != '0':
+        try:
+            # The flat ground between the rail and the bank on the sea side (23 December: in the sun it lay there like snow). People stop
+            # here, walk and turn their cars: brown trodden earth with sand blown over it, green creeping in wherever nobody steps,
+            # two pairs of wheel ruts along it, footprints, last year's leaves as a darker litter.
+            sea_ = N.new('ShaderNodeAttribute'); sea_.attribute_name = 'sea_side'
+            fl = _ma('MULTIPLY', _mr(slope.outputs['Z'], 0.9, 0.97), _ma('MULTIPLY', _mr(xyz.outputs['Z'], 2.6, 3.4), _mr(sea_.outputs['Fac'], 0.2, 0.6)))
+            fl = _ma('MULTIPLY', fl, _mr(at.outputs['Fac'], 5.9, 7.2))
+            def _rgb(r_, g_, b_):
+                q = N.new('ShaderNodeRGB'); q.outputs[0].default_value = (r_, g_, b_, 1); return q.outputs[0]
+            def _scale(col_, k_):
+                q = N.new('ShaderNodeVectorMath'); q.operation = 'SCALE'; L.new(col_, q.inputs[0]); L.new(k_, q.inputs['Scale']); return q.outputs[0]
+            er = scan_nodes(nt, 'brown_mud_02', pos, 0.5); eh = N.new('ShaderNodeHueSaturation'); eh.inputs['Saturation'].default_value = 0.85; eh.inputs['Value'].default_value = 0.62; L.new(er['diff'], eh.inputs['Color'])
+            grit = _nz(38.0, 3)
+            earth = _scale(eh.outputs['Color'], _mr(grit, 0.3, 0.7, 0.72, 1.2)); blown = _scale(_rgb(0.2, 0.138, 0.08), _mr(grit, 0.3, 0.7, 0.75, 1.15))
+            tc = mix(nt, _ma('MULTIPLY', _mr(_nz(0.28, 5), 0.47, 0.62), 0.8), earth, blown)
+            ruts = None                                                                       # wheel ruts: 1.5 m apart, wandering a little, worn dark and smooth
+            wob = _ma('ADD', at.outputs['Fac'], _mr(_nz(0.09, 2), 0.3, 0.7, -1.3, 1.3))
+            for r_ in (9.0, 10.5, 12.6, 14.1):
+                b_ = _mr(_ma('ABSOLUTE', _ma('SUBTRACT', wob, r_)), 0.2, 0.08); ruts = b_ if ruts is None else _ma('MAXIMUM', ruts, b_)
+            ruts = _ma('MULTIPLY', ruts, _mr(_nz(0.35, 4), 0.38, 0.55))
+            tc = mix(nt, _ma('MULTIPLY', ruts, 0.6), tc, _rgb(0.06, 0.044, 0.03))
+            lt_ = _ma('MULTIPLY', _mr(_nz(9.0, 6), 0.56, 0.63), _mr(_nz(0.6, 3), 0.42, 0.6)); tc = mix(nt, lt_, tc, _rgb(0.075, 0.042, 0.02))      # litter in drifts
+            gp = _ma('MULTIPLY', _mr(_ma('ADD', _nz(0.42, 5), _ma('MULTIPLY', _nz(7.0, 4), 0.18)), 0.585, 0.66), _ma('SUBTRACT', 1.0, ruts))
+            tc = mix(nt, _ma('MULTIPLY', gp, 0.9), tc, _scale(_rgb(0.05, 0.085, 0.022), _mr(_nz(24.0, 3), 0.3, 0.7, 0.55, 1.35)))
+            fv = N.new('ShaderNodeTexVoronoi'); fv.inputs['Scale'].default_value = 1.9; L.new(pos, fv.inputs['Vector'])                    # a footprint is a dent a hand deep in nothing: two centimetres
+            foot = _ma('MULTIPLY', _mr(fv.outputs['Distance'], 0.24, 0.15), _mr(_nz(0.5, 2), 0.45, 0.55))
+            hb = _ma('SUBTRACT', _ma('MULTIPLY', grit, 0.35), _ma('ADD', foot, _ma('MULTIPLY', ruts, 1.6)))
+            bp_ = N.new('ShaderNodeBump'); bp_.inputs['Strength'].default_value = 0.6; bp_.inputs['Distance'].default_value = 0.025; L.new(hb, bp_.inputs['Height']); L.new(er['normal'], bp_.inputs['Normal'])
+            c = mix(nt, fl, c, tc); flat_n = (fl, bp_.outputs['Normal']); print('GROUND trodden flat on the sea side', flush=True)
         except Exception:
             import traceback; traceback.print_exc()
     if DAY and not AREA_RUN:
@@ -136,6 +168,7 @@ def terrain_material():
     r = mix(nt, rockF.outputs[0], grass['rough'], rock['rough'], 'FLOAT'); n = mix(nt, rockF.outputs[0], grass['normal'], rock['normal'], 'VECTOR')
     if DAY: r = mix(nt, near_n[0], r, near_n[2], 'FLOAT'); n = mix(nt, near_n[0], n, near_n[1], 'VECTOR')
     if bank_rn: r = mix(nt, bank_rn[0], r, bank_rn[1], 'FLOAT'); n = mix(nt, bank_rn[0], n, bank_rn[2], 'VECTOR')
+    if flat_n: n = mix(nt, flat_n[0], n, flat_n[1], 'VECTOR')
     r = mix(nt, sandF.outputs[0], r, sand_r, 'FLOAT'); n = mix(nt, sandF.outputs[0], n, sand_n, 'VECTOR')
     if DAY and not AREA_RUN:
         # dry ground has no sheen: against the sun, at a car's low angle, the plain material's glancing reflection laid a grey-white film
@@ -167,6 +200,8 @@ try:
     #  read 2.4 m too far: its rail stood at '8 m', outside the roadside soil, on the wide scans and the beach sand)
     _d = (_d - 1.2 * _sg) if os.environ.get('ROADD', '0') != '0' else (_d + 1.2)
     _at = terrain.data.attributes.new('road_d', 'FLOAT', 'POINT'); _at.data.foreach_set('value', _d.astype(_np.float32))
+    if not AREA_RUN:
+        _ss_ = terrain.data.attributes.new('sea_side', 'FLOAT', 'POINT'); _ss_.data.foreach_set('value', (_sg > 0).astype(_np.float32))
     print('GROUND road_d', float(_d.min()), float(_d.max()), flush=True)
 except Exception:
     import traceback; traceback.print_exc()

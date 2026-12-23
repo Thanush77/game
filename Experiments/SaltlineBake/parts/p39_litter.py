@@ -43,7 +43,7 @@ if DAY and not AREA_RUN:
                         lf.append((b, b + 1, b + 2, b + 3)); luv += [(0, 0), (1, 0), (1, 1), (0, 1)]; lcol.append(_rg.random())
                     # behind the rail, under the plants: the forest's own carpet of dead leaves, bigger ones (23 December)
                     for n in range(6 if os.environ.get('GROWTH', '0') != '0' else 0):
-                        lat = 6.0 + _rg.random() ** 1.3 * 4.5; al = (_rg.random() - 0.5) * 0.5; x = cx + lx * lat * side + fx * al; y = cy + ly * lat * side + fy * al
+                        lat = 6.0 + _rg.random() ** 1.3 * (4.5 if side == -1 else 14.0); al = (_rg.random() - 0.5) * 0.5; x = cx + lx * lat * side + fx * al; y = cy + ly * lat * side + fy * al
                         g = _floor(x, y, z0)
                         if g is None or g.z < 0.6: continue
                         L_ = 0.06 + _rg.random() ** 2 * 0.18; Wd = L_ * (0.3 + _rg.random() * 0.3); a = _rg.random() * 6.283; ca, sa = math.cos(a), math.sin(a); curl = L_ * (0.05 + _rg.random() * 0.25)
