@@ -1,0 +1,75 @@
+Error: Please select a file
+WARNING model missing fern_01 Error: Please select a file
+AREA sky light written 5976870 bytes
+AREA backdrop sun column: brightest 3694 from its bearing 3322
+AREA backdrop 362.9
+AREA car 363.5
+AREA far removed 363.5
+AREA road_d carried 1.2026546001434326 292.5137939453125
+AREA ground baked 192 1861.6
+AREA road baked 25 2098.4
+AREA variants p_rock_07 1 meshes -> 1
+AREA rock source rock_07 14844 -> 700 triangles
+AREA variants p_boulder_01 1 meshes -> 1
+AREA rock source boulder_01 could not be simplified below 26147 - left as cards
+AREA variants p_coast_rocks_01 1 meshes -> 1
+AREA rock source coast_rocks_01 679936 -> 4999 triangles
+AREA variants p_coast_rocks_02 1 meshes -> 1
+AREA rock source coast_rocks_02 1260423 -> 5000 triangles
+AREA variants p_rock_face_01 1 meshes -> 1
+AREA rock source rock_face_01 20174 -> 3999 triangles
+AREA variants p_rock_face_02 1 meshes -> 1
+AREA rock source rock_face_02 29566 -> 4000 triangles
+AREA variants p_coast_line_01 1 meshes -> 1
+AREA rock source coast_line_01 539491 -> 8000 triangles
+AREA rocks as meshes 1658
+AREA variants p_rock_07 1 meshes -> 1
+AREA rock source rock_07 14844 -> 59 triangles
+AREA rock source rock_07 14844 -> 179 triangles
+AREA pebbles 1392
+AREA rocks 2116.5
+AREA plants as real geometry 14476 trees 1503864 triangles, others 2200464 triangles {'grass_medium_02': 7338, 'fern_02': 248, 'grass_medium_01': 6785, 'shrub_04': 5, 'island_tree_03': 22, 'island_tree_02': 42, 'tree_small_02': 15, 'island_tree_01': 21}
+AREA plants as meshes 2151.0
+AREA cards carry ambient occlusion
+AREA variants p_grass_medium_02 5 meshes -> 3
+AREA variants p_grass_medium_01 17 meshes -> 17
+AREA variants p_fern_02 4 meshes -> 4
+AREA variants p_shrub_04 1 meshes -> 1
+AREA variants p_shrub_03 4 meshes -> 4
+AREA variants p_island_tree_03 1 meshes -> 1
+AREA variants p_island_tree_02 1 meshes -> 1
+AREA variants p_calathea_orbifolia_01 5 meshes -> 5
+AREA variants p_island_tree_01 1 meshes -> 1
+AREA variants p_shrub_01 1 meshes -> 1
+AREA variants p_tree_small_02 1 meshes -> 1
+AREA variants p_shrub_02 4 meshes -> 1
+AREA variants p_anthurium_botany_01 6 meshes -> 6
+AREA variants p_pachira_aquatica_01 8 meshes -> 4
+AREA variants p_island_tree_02 1 meshes -> 1
+AREA variants p_island_tree_03 1 meshes -> 1
+AREA variants p_boulder_01 1 meshes -> 1
+AREA variants p_tree_small_02 1 meshes -> 1
+AREA variants p_island_tree_01 1 meshes -> 1
+AREA grass_medium_02_v0 moved back from the road 2504
+AREA cards grass_medium_02_v0 58111 x3 size 0.16 0.16
+AREA grass_medium_02_v1 moved back from the road 2537
+AREA cards grass_medium_02_v1 58111 x3 size 0.26 0.18
+AREA grass_medium_02_v2 moved back from the road 2560
+AREA cards grass_medium_02_v2 58111 x3 size 0.68 0.41
+AREA grass_medium_01_v0 moved back from the road 4541
+AREA cards grass_medium_01_v0 17327 x3 size 0.44 0.15
+AREA grass_medium_01_v1 moved back from the road 4568
+AREA cards grass_medium_01_v1 17327 x3 size 0.38 0.17
+AREA grass_medium_01_v2 moved back from the road 4607
+AREA cards grass_medium_01_v2 17327 x3 size 0.36 0.14
+AREA grass_medium_01_v3 moved back from the road 4584
+AREA cards grass_medium_01_v3 17327 x3 size 0.3 0.22
+AREA grass_medium_01_v4 moved back from the road 4533
+AREA cards grass_medium_01_v4 17327 x3 size 0.27 0.18
+AREA fern_02_v0 moved back from the road 91
+AREA cards fern_02_v0 4386 x3 size 0.81 0.29
+AREA fern_02_v1 moved back from the road 96
+AREA cards fern_02_v1 4386 x3 size 1.27 0.43
+AREA fern_02_v2 moved back from the road 101
+AREA cards fern_02_v2 4386 x3 size 1.1 0.35
+AREA fern_02_v3 moved back from the road 93
