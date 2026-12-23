@@ -222,6 +222,34 @@ if S.get('car') and os.path.exists(CAR):
             print('CAR tow strap at', [round(v, 2) for v in h_], flush=True)
     except Exception:
         import traceback; traceback.print_exc()
+    # ---- somebody is driving it: a helmet, shoulders and arms to the wheel, in the middle seat (the wheel is on the car's centre
+    # line, 0.93 m ahead of the middle, rim at 0.50-0.82 m). Seen through the glass as a pale helmet over a dark suit.
+    try:
+        def _mat1(name, col, rough, metal=0.0, coat=0.0):
+            m_ = bpy.data.materials.new(name); m_.use_nodes = True; b_ = m_.node_tree.nodes['Principled BSDF']
+            b_.inputs['Base Color'].default_value = (col[0], col[1], col[2], 1); b_.inputs['Roughness'].default_value = rough; b_.inputs['Metallic'].default_value = metal; b_.inputs['Coat Weight'].default_value = coat
+            return m_
+        _suit = _mat1('driver_suit', (0.022, 0.022, 0.026), 0.75); _helm = _mat1('driver_helmet', (0.72, 0.72, 0.7), 0.25, 0.0, 1.0); _visor = _mat1('driver_visor', (0.006, 0.006, 0.008), 0.06, 0.0, 1.0)
+        def _ball(name, loc, scl, mat_, r=1.0):
+            bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=12, radius=r, location=loc); o_ = bpy.context.active_object; o_.name = name; o_.scale = scl
+            for pl in o_.data.polygons: pl.use_smooth = True
+            o_.data.materials.append(mat_); o_.parent = rig; car_objs.append(o_); return o_
+        def _limb(name, a_, b_, r, mat_):
+            d_ = Vector(b_) - Vector(a_); bpy.ops.mesh.primitive_cylinder_add(vertices=12, radius=r, depth=d_.length, location=(Vector(a_) + Vector(b_)) / 2); o_ = bpy.context.active_object; o_.name = name
+            o_.rotation_euler = Vector((0, 0, 1)).rotation_difference(d_.normalized()).to_euler()
+            for pl in o_.data.polygons: pl.use_smooth = True
+            o_.data.materials.append(mat_); o_.parent = rig; car_objs.append(o_); return o_
+        _ball('driver_helmet', (0, -0.30, 0.955), (0.122, 0.136, 0.124), _helm)
+        _ball('driver_visor', (0, -0.352, 0.962), (0.104, 0.1, 0.062), _visor)
+        _ball('driver_chest', (0, -0.235, 0.62), (0.2, 0.125, 0.27), _suit)
+        _ball('driver_shoulders', (0, -0.26, 0.795), (0.245, 0.1, 0.075), _suit)
+        for sx in (1, -1):
+            _limb('driver_arm', (sx * 0.215, -0.29, 0.775), (sx * 0.25, -0.58, 0.63), 0.046, _suit)
+            _limb('driver_forearm', (sx * 0.25, -0.58, 0.63), (sx * 0.165, -0.9, 0.68), 0.04, _suit)
+            _ball('driver_glove', (sx * 0.165, -0.905, 0.68), (0.05, 0.055, 0.05), _suit)
+        print('CAR driver seated', flush=True)
+    except Exception:
+        import traceback; traceback.print_exc()
     # ---- a car that has been driven (the frames rendered here; a node graph does not reach the game's car): two satin stripes
     # over the bonnet and the tail in the main colour, and road dust low on the body, thickest at the sills, lifting the gloss there
     if DAY and not AREA_RUN:
@@ -242,16 +270,18 @@ if S.get('car') and os.path.exists(CAR):
                     n_ = N_.new('ShaderNodeValue'); n_.outputs[0].default_value = x_; return n_.outputs[0]
                 def _rgb(c_):
                     n_ = N_.new('ShaderNodeRGB'); n_.outputs[0].default_value = (c_[0], c_[1], c_[2], 1); return n_.outputs[0]
+                def _fmix(f_, a_, b_):                # (a number mixed with a number: the Mix node's own number sockets, 2 and 3)
+                    n_ = N_.new('ShaderNodeMix'); n_.data_type = 'FLOAT'; L_.new(f_, n_.inputs[0]); L_.new(a_, n_.inputs[2]); L_.new(b_, n_.inputs[3]); return n_.outputs[0]
                 col = _rgb(pb.inputs['Base Color'].default_value[:3]); rou = _val(pb.inputs['Roughness'].default_value)
                 met = _val(pb.inputs['Metallic'].default_value); coat = _val(pb.inputs['Coat Weight'].default_value)
                 if main and os.environ.get('CAR_STRIPES', '1') == '1':
                     ax_ = _mt('ABSOLUTE', sp_.outputs['X']); st_ = _mt('MINIMUM', _mr(ax_, 0.085, 0.098), _mr(ax_, 0.245, 0.232))
-                    col = mix(nt_, st_, col, _rgb((0.15, 0.152, 0.158))); rou = mix(nt_, st_, rou, _val(0.46), 'FLOAT'); coat = mix(nt_, st_, coat, _val(0.2), 'FLOAT')
+                    col = mix(nt_, st_, col, _rgb((0.15, 0.152, 0.158))); rou = _fmix(st_, rou, _val(0.46)); coat = _fmix(st_, coat, _val(0.2))
                 no_ = N_.new('ShaderNodeTexNoise'); no_.inputs['Scale'].default_value = 7.0; no_.inputs['Detail'].default_value = 5.0; L_.new(tc_.outputs['Object'], no_.inputs['Vector'])
                 low_ = _mr(sp_.outputs['Z'], 0.58, 0.1); du_ = _mt('MULTIPLY', _mt('MULTIPLY', low_, low_), _mr(no_.outputs['Fac'], 0.3, 0.72, 0.3, 1.0))
                 du_ = _mt('MULTIPLY', du_, float(os.environ.get('CAR_DUST', '0.6')))
-                col = mix(nt_, du_, col, _rgb((0.2, 0.165, 0.12))); rou = mix(nt_, du_, rou, _val(0.8), 'FLOAT')
-                met = mix(nt_, du_, met, _val(0.0), 'FLOAT'); coat = mix(nt_, du_, coat, _val(0.0), 'FLOAT')
+                col = mix(nt_, du_, col, _rgb((0.2, 0.165, 0.12))); rou = _fmix(du_, rou, _val(0.8))
+                met = _fmix(du_, met, _val(0.0)); coat = _fmix(du_, coat, _val(0.0))
                 L_.new(col, pb.inputs['Base Color']); L_.new(rou, pb.inputs['Roughness']); L_.new(met, pb.inputs['Metallic']); L_.new(coat, pb.inputs['Coat Weight'])
             except Exception:
                 import traceback; traceback.print_exc()
