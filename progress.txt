@@ -1,4 +1,4 @@
-08:13:20
+08:17:21
 LIFE prop wooden_bucket_01 size 0.37 x 0.34 x 0.55 m, 5116 faces
 LIFE prop metal_jerrycan size 0.35 x 0.17 x 0.46 m, 20022 faces
 LIFE prop trashbag size 0.53 x 0.46 x 0.57 m, 4482 faces
@@ -30,8 +30,8 @@ AREA car 360.0
 AREA far removed 360.0
 AREA road_d carried 1.2160367965698242 240.76507568359375
 ---
-Fra:1 Mem:1910.71M (Peak 3990.86M) | Time:02:02.65 | Mem:0.00M, Peak:0.00M | Scene | Initializing
-Fra:1 Mem:1910.71M (Peak 3990.86M) | Time:02:02.65 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_1_56
-Fra:1 Mem:1911.12M (Peak 3990.86M) | Time:02:05.60 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_1_57
-Fra:1 Mem:1911.42M (Peak 3990.86M) | Time:02:05.61 | Mem:0.00M, Peak:0.00M | Scene | Initializing
-Fra:1 Mem:1911.41M (Peak 3990.86M) | Time:02:05.61 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_1_57
+Fra:1 Mem:1917.42M (Peak 4165.36M) | Time:06:05.71 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:1917.41M (Peak 4165.36M) | Time:06:05.71 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_2_65
+Fra:1 Mem:1917.53M (Peak 4165.36M) | Time:06:08.87 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | ground_3_56
+Fra:1 Mem:1917.59M (Peak 4165.36M) | Time:06:08.87 | Mem:0.00M, Peak:0.00M | Scene | Initializing
+Fra:1 Mem:1917.59M (Peak 4165.36M) | Time:06:08.87 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading ground_3_56
