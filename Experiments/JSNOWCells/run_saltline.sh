@@ -120,6 +120,14 @@ if [[ $NOLEVEL == 0 && -z $TG ]]; then
     echo "copying the level onto the phone ($(du -sh $STREAM | cut -f1))"
     xcrun devicectl device copy to --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source $STREAM --destination Documents/games/$LEVEL.stream > $OUT/level-copy.log 2>&1 && echo $SUM > $LAST || { echo "LEVEL COPY FAILED"; tail -15 $OUT/level-copy.log; exit 4 }
   else echo "the phone already has this level"; fi
+  # the cloud's own pictures for -playback (STREAM/playback): copied by themselves when they changed, without the level
+  if [[ -f $STREAM/playback/index.json ]]; then
+    PSUM=$( (cat $STREAM/playback/index.json; ls -l $STREAM/playback | awk '{print $5,$9}') | shasum | cut -c1-12); PLAST=$ROOT/Reports/local/saltline-phone/playback-on-phone-$LEVEL.txt
+    if [[ $(cat $PLAST 2>/dev/null) != $PSUM ]]; then
+      echo "copying the cloud's pictures onto the phone ($(du -sh $STREAM/playback | cut -f1))"
+      xcrun devicectl device copy to --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source $STREAM/playback --destination Documents/games/$LEVEL.stream/playback > $OUT/playback-copy.log 2>&1 && echo $PSUM > $PLAST || { echo "PLAYBACK COPY FAILED"; tail -15 $OUT/playback-copy.log; exit 4 }
+    else echo "the phone already has these pictures"; fi
+  fi
 fi
 if [[ $MODE == build ]]; then echo "INSTALLED OK"; cat $OUT/profile-expires.txt 2>/dev/null; exit 0; fi
 echo "driving by itself for $WAIT s"
