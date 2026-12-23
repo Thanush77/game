@@ -1288,6 +1288,9 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         let d0 = CACurrentMediaTime(); let prefetchMs: Double = (d0 - f0) * 1000; mainTimes.prefetch = max(mainTimes.prefetch, prefetchMs)
         // SALTLINE: every pixel drawn at the screen's own resolution (no MetalFX upscaling: measured 6.2 ms a frame on the phone);
         // -metalfx for the upscaled frame
+        // -playback: is this frame drawn from the cloud's stored views? (then no level is drawn, in the frame or in the car's cube, and
+        // the frame goes straight into the screen's own pass: no picture in between, no copy; -playback-offscreen keeps the usual way)
+        if let pb = Playback.shared { pb.choose(eye: camera.eye, forward: camera.forward, driving: drive != nil) }
         let directFrame = !LaunchArgs.all.contains("-metalfx") && LaunchArgs.all.contains("-drive")
         let wantFX = renderer.surface != nil && (!LaunchArgs.all.contains("-no-metalfx") || directFrame)
         if wantFX, upscaler == nil {
@@ -1303,10 +1306,8 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         let screenWaitMs: Double = (CACurrentMediaTime() - w0) * 1000     // asking for the screen's next picture: long when the GPU or the screen is behind
         if !splitFrame, drawableNow == nil { return }
         let dsz = view.drawableSize; let dw = drawableNow?.texture.width ?? Int(dsz.width), dh = drawableNow?.texture.height ?? Int(dsz.height)
-        let fxPass = wantFX && GPUProbe.mode != 3 ? upscaler?.scenePass(width: dw, height: dh, format: view.colorPixelFormat, clear: view.clearColor) : nil
+        let fxPass = wantFX && GPUProbe.mode != 3 && !Playback.straight ? upscaler?.scenePass(width: dw, height: dh, format: view.colorPixelFormat, clear: view.clearColor) : nil
         if fxPass == nil, drawableNow == nil { drawableNow = view.currentDrawable; if drawableNow == nil { return } }
-        // -playback: is this frame drawn from the cloud's stored views? (then no level is drawn, in the frame or in the car's cube)
-        if let pb = Playback.shared { pb.choose(eye: camera.eye, forward: camera.forward, driving: drive != nil) }
         // SALTLINE: the car's surroundings for its reflections, one face of a small cube each frame, before the frame's own pass
         let q0 = CACurrentMediaTime()
         if let d = drive, let sf = renderer.surface, RenderSamples.count == 1, !d.waiting, !LaunchArgs.all.contains("-no-mirror-cube"), !Playback.drawing {

@@ -8,6 +8,7 @@
 //   -playback            the level folder's own playback/ (or Documents/playback/) is used where the camera is on its line
 //   -playback URL        the views are fetched once from URL/index.json (and kept in Documents/playback/)
 //   -playback-one        view A alone (the cheapest frame; softer just before each next view)
+//   -playback-offscreen  the frame drawn into the game's own picture and copied to the screen, as the level's frames are (to compare the GPU's time)
 // Outside the stretch that has views, or with the camera swung away from the road ahead, the frame is the level's own.
 // Files (playback/index.json): per view NAME.astc (the picture, ASTC blocks, sRGB values as stored) and NAME.d16 (one 16-bit
 // depth for each corner of the sheet, logarithm of metres: 0 sky, else 0.5 m * 40000^((v-1)/65534)). Metres, the level's axes.
@@ -20,6 +21,9 @@ final class Playback {
     static var shared: Playback?
     /// This frame is drawn from stored views (set once a frame, before anything is encoded).
     static var drawing = false
+    /// ... and it goes straight into the screen's own pass (no picture in between, no copy to the screen); -playback-offscreen: the usual way.
+    static var straight: Bool { return drawing && !offscreen }
+    private static let offscreen = LaunchArgs.all.contains("-playback-offscreen")
 
     struct View { let name: String; let s: Float; let pos: SIMD3<Float>; let right: SIMD3<Float>; let up: SIMD3<Float>; let forward: SIMD3<Float> }
     struct Held { let picture: MTLTexture; let depth: MTLTexture }
@@ -261,6 +265,6 @@ final class Playback {
         let ms: Double = gpuFrames > 0 ? gpuSeconds / Double(gpuFrames) * 1000 : 0
         return ["views": views.count, "state": fetchState, "framesFromViews": framesFromViews, "framesFromLevel": framesFromLevel, "framesWaitingForViews": framesWaiting,
                 "gpuMsOnViewFrames": (ms * 1000).rounded() / 1000, "gpuMsWorstViewFrame": (gpuWorst * 1e6).rounded() / 1000, "viewFramesTimed": gpuFrames, "viewsOnGPU": held.count, "loadErrors": loadErrors,
-                "lastReasonForLevel": why, "picture": [size.0, size.1], "sheet": [grid.0, grid.1], "oneView": oneView]
+                "lastReasonForLevel": why, "straightToScreen": !Playback.offscreen, "picture": [size.0, size.1], "sheet": [grid.0, grid.1], "oneView": oneView]
     }
 }
