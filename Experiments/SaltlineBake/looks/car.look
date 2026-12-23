@@ -1,7 +1,8 @@
 6050 6050 6050 6050 96
-ORBITS=0 28 90 152
+ORBITS=12 -35 90 152
+VIEWS=2
 LOOK_DIST=0.55
-PV_LOOK_SPEED=25 0 25 0
+PV_LOOK_SPEED=0 0 25 0
 LOOK_W=1434
 LOOK_H=660
-# car round 3: all four (chase at 90, rear 3/4, side at 90, front 3/4): wing on the tail with shaped end plates and pylons, gloss carbon, lamps as lenses, paint a shade off black
+# car round 4: the tail: shut lines, grille and corner intakes, bumper seam, reflectors, strips in the lamps, graphite black, dust film

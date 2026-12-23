@@ -33,8 +33,8 @@ if S.get('car') and os.path.exists(CAR):
                     # lines along its shape (rain beads on the coat blurred all of that into a dull grey)
                     # (black with a little metal flake under the coat: in its own shade the body still carries the sky's and the road's
                     #  light along its curves; solid black there was one flat dark shape)
-                    pb.inputs['Base Color'].default_value = (0.03, 0.031, 0.035, 1); pb.inputs['Metallic'].default_value = 0.7
-                    pb.inputs['Roughness'].default_value = 0.3; pb.inputs['Coat Weight'].default_value = 1.0; pb.inputs['Coat Roughness'].default_value = 0.02
+                    pb.inputs['Base Color'].default_value = (0.075, 0.077, 0.084, 1); pb.inputs['Metallic'].default_value = 0.8      # (0.03 until this afternoon: the shaded tail could not be read)
+                    pb.inputs['Roughness'].default_value = 0.34; pb.inputs['Coat Weight'].default_value = 1.0; pb.inputs['Coat Roughness'].default_value = 0.02
             if m.name.startswith('Rim'):
                 pb.inputs['Base Color'].default_value = (0.05, 0.05, 0.055, 1); pb.inputs['Metallic'].default_value = 0.9; pb.inputs['Roughness'].default_value = 0.3
             if m.name == 'Brake':
@@ -97,7 +97,7 @@ if S.get('car') and os.path.exists(CAR):
                     if base.startswith('Paint 2') and DAY:
                         # the model's second colour (sills, lower bumpers, the roof panel, the mirror caps): satin, a shade lighter,
                         # so the car is not one black shape from wheel arch to roof
-                        pb.inputs['Base Color'].default_value = (0.03, 0.031, 0.034, 1); pb.inputs['Metallic'].default_value = 0.3
+                        pb.inputs['Base Color'].default_value = (0.045, 0.046, 0.049, 1); pb.inputs['Metallic'].default_value = 0.4
                         pb.inputs['Roughness'].default_value = 0.42; pb.inputs['Coat Weight'].default_value = 0.5; pb.inputs['Coat Roughness'].default_value = 0.12
         print('CAR materials given their own colours:', _fixed, flush=True)
     except Exception:
@@ -123,6 +123,54 @@ if S.get('car') and os.path.exists(CAR):
     except Exception:
         import traceback; traceback.print_exc()
     bpy.context.view_layer.update()
+    # ---- (23 December, afternoon) the skin's details: shut lines with rolled edges, intakes with slats, the bumper's seam,
+    # reflectors, a rain lamp, a fuel flap, louvres over the front wheels, strips of light inside the tail lamps. From behind the
+    # car was one smooth black shell. Laid on the body's own surface by rays (car/details.py, which also draws itself outside
+    # Blender); built before the tail's corners are raised below, so they rise with the body. Plain materials: the game's car
+    # carries them as well (CAR_DETAILS=0 leaves them out).
+    if DAY and os.environ.get('CAR_DETAILS', '1') == '1':
+        try:
+            import sys as _sys, numpy as _cnp
+            from mathutils.bvhtree import BVHTree as _CBV
+            _sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'car')); import details as _det
+            def _tree(sel):
+                V_ = []; F_ = []
+                for o in sel:
+                    b0 = len(V_); V_ += [o.matrix_world @ v.co for v in o.data.vertices]; F_ += [tuple(b0 + i for i in pl.vertices) for pl in o.data.polygons]
+                return _CBV.FromPolygons(V_, F_)
+            _is = lambda o, keys: any(m_ and m_.name.startswith(keys) for m_ in o.data.materials)
+            _skin = _tree([o for o in car_objs if o.type == 'MESH' and o.name.startswith('Body') and not o.name.startswith('BodyWind') and 'Under' not in o.name and not _is(o, ('Glass',))])
+            _lamps_o = [o for o in car_objs if o.type == 'MESH' and _is(o, ('Brakelight',))]; _lampt = _tree(_lamps_o) if _lamps_o else _skin
+            _from = {'rear': lambda u, v: ((u, 6, v), (0, -1, 0)), 'lamp': lambda u, v: ((u, 6, v), (0, -1, 0)), 'front': lambda u, v: ((u, -6, v), (0, 1, 0)),
+                     'side+': lambda u, v: ((6, u, v), (-1, 0, 0)), 'side-': lambda u, v: ((-6, u, v), (1, 0, 0)), 'top': lambda u, v: ((v, u, 6), (0, 0, -1))}
+            def _hit(view, u, v):
+                o_, d_ = _from[view](float(u), float(v)); d_ = Vector(d_); l_, n_, i_, r_ = (_lampt if view == 'lamp' else _skin).ray_cast(Vector(o_), d_)
+                if l_ is None: return None
+                if n_.dot(d_) > 0: n_ = -n_
+                return _cnp.array(l_), _cnp.array(n_)
+            def _dm(name, col, rough, metal=0.0, coat=0.0, glow=0.0):
+                m_ = bpy.data.materials.new(name); m_.use_nodes = True; b_ = m_.node_tree.nodes['Principled BSDF']
+                b_.inputs['Base Color'].default_value = (col[0], col[1], col[2], 1); b_.inputs['Roughness'].default_value = rough; b_.inputs['Metallic'].default_value = metal; b_.inputs['Coat Weight'].default_value = coat
+                if glow: b_.inputs['Emission Color'].default_value = (col[0], col[1], col[2], 1); b_.inputs['Emission Strength'].default_value = glow
+                return m_
+            _dmat = {'gap': _dm('skin_gap', (0.004, 0.004, 0.004), 0.8), 'trim': _dm('skin_frame', (0.05, 0.051, 0.054), 0.34, 0.6, 0.3), 'edge': _dm('skin_edge', (0.07, 0.071, 0.076), 0.25, 0.7, 1.0),
+                     'reflector': _dm('skin_reflector', (0.42, 0.012, 0.01), 0.18, 0.0, 1.0), 'amber': _dm('skin_amber', (0.6, 0.2, 0.01), 0.2, 0.0, 1.0),
+                     'rain': _dm('skin_rain', (0.35, 0.012, 0.01), 0.2, 0.0, 1.0), 'led': _dm('skin_led', (1.0, 0.05, 0.03), 0.3, 0.0, 0.0, 9.0)}
+            _group = {}; _n = 0
+            for nm_, mt_, V_, F_ in _det.build(_hit):
+                if mt_ == 'led' and AREA_RUN: continue                # (the phone lights its lamps itself)
+                g_ = _group.setdefault(mt_, ([], [])); b0 = len(g_[0]); g_[0].extend([tuple(map(float, q)) for q in V_]); g_[1].extend([tuple(b0 + int(i) for i in f) for f in F_]); _n += len(F_)
+            for mt_, (V_, F_) in _group.items():
+                me_ = bpy.data.meshes.new('skin_' + mt_); me_.from_pydata(V_, [], F_); me_.update()
+                for pl in me_.polygons: pl.use_smooth = True
+                o_ = bpy.data.objects.new('skin_' + mt_, me_); scn.collection.objects.link(o_); me_.materials.append(_dmat[mt_]); o_.parent = rig; car_objs.append(o_)
+            if not AREA_RUN:
+                for o in _lamps_o:                                       # the lens darker, so the strips inside it read as the lamp
+                    for m_ in o.data.materials:
+                        if m_ and m_.name.startswith('Brakelight'): m_.node_tree.nodes['Principled BSDF'].inputs['Emission Strength'].default_value = 0.12
+            bpy.context.view_layer.update(); print('CAR details:', {k: len(v[1]) for k, v in _group.items()}, 'faces', flush=True)
+        except Exception:
+            import traceback; traceback.print_exc()
     if not AREA_RUN:
         # The model's tail reaches almost to the road and hides the rear tyres from the chase camera: its outer corners are
         # raised over the wheels (the phone does the same when it loads the car, so the exported car is left as it is).
@@ -317,10 +365,13 @@ if S.get('car') and os.path.exists(CAR):
                 met = _val(pb.inputs['Metallic'].default_value); coat = _val(pb.inputs['Coat Weight'].default_value)
                 if main and os.environ.get('CAR_STRIPES', '1') == '1':
                     ax_ = _mt('ABSOLUTE', sp_.outputs['X']); st_ = _mt('MINIMUM', _mr(ax_, 0.075, 0.085), _mr(ax_, 0.205, 0.195))
-                    col = mix(nt_, st_, col, _rgb((0.15, 0.152, 0.158))); rou = _fmix(st_, rou, _val(0.46)); coat = _fmix(st_, coat, _val(0.2))
+                    col = mix(nt_, st_, col, _rgb((0.2, 0.202, 0.21))); rou = _fmix(st_, rou, _val(0.46)); coat = _fmix(st_, coat, _val(0.2))
                 no_ = N_.new('ShaderNodeTexNoise'); no_.inputs['Scale'].default_value = 7.0; no_.inputs['Detail'].default_value = 5.0; L_.new(tc_.outputs['Object'], no_.inputs['Vector'])
                 low_ = _mr(sp_.outputs['Z'], 0.58, 0.1); du_ = _mt('MULTIPLY', _mt('MULTIPLY', low_, low_), _mr(no_.outputs['Fac'], 0.3, 0.72, 0.3, 1.0))
                 du_ = _mt('MULTIPLY', du_, float(os.environ.get('CAR_DUST', '0.6')))
+                # the air behind a car drops its dust on the tail: a thin uneven film there, thicker toward the bumper
+                tail_ = _mt('MULTIPLY', _mr(sp_.outputs['Y'], 1.45, 1.85), _mr(sp_.outputs['Z'], 1.0, 0.35, 0.35, 1.0))
+                du_ = _mt('ADD', du_, _mt('MULTIPLY', tail_, _mr(no_.outputs['Fac'], 0.3, 0.7, 0.05, 0.2)))
                 col = mix(nt_, du_, col, _rgb((0.2, 0.165, 0.12))); rou = _fmix(du_, rou, _val(0.8))
                 met = _fmix(du_, met, _val(0.0)); coat = _fmix(du_, coat, _val(0.0))
                 L_.new(col, pb.inputs['Base Color']); L_.new(rou, pb.inputs['Roughness']); L_.new(met, pb.inputs['Metallic']); L_.new(coat, pb.inputs['Coat Weight'])
