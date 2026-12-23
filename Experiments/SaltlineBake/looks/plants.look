@@ -1,10 +1,6 @@
 6050 6050 6050 6050 16
 TURNS=62 62 62 62
-PV_GROWTH=0 1 0 0
-PV_BEACH=0 0 1 0
-PV_PALM_KINDS=0 0 1 0
-PV_NEW_PLANTS=0 0 0 1
-PV_ROADD=0 0 0 1
+VIEWS=1
 LOOK_W=478
 LOOK_H=220
-# plants round 2: which of the new things stops the runner (1 none, 2 growth, 3 beach + palm kinds, 4 new plants + road distance)
+# plants fault test: ground
