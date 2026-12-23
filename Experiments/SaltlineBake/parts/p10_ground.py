@@ -55,7 +55,7 @@ def terrain_material():
         rmx = N.new('ShaderNodeMath'); rmx.operation = 'MAXIMUM'; rmx.inputs[1].default_value = 0.88; L.new(nrou, rmx.inputs[0]); nrou = rmx.outputs[0]
         c = mix(nt, nearF.outputs[0], c, ncol); near_n = (nearF.outputs[0], nnor, nrou)
     sand_r = sand['rough']; sand_n = sand['normal']
-    if DAY:
+    if DAY and os.environ.get('BEACH', '0') != '0':
         try:
             # A beach is not one colour (23 December): paler and greyer drifts of dry sand, patches of pebbles and shell grit, a dark
             # line of weed and debris where the last high water left it and an older, bleached one above; ripples the wind has drawn.
@@ -124,7 +124,7 @@ try:
         _sg[_m] = _np.sign(_ab[0] * (_w[_m, 1] - _a[1]) - _ab[1] * (_w[_m, 0] - _a[0])); _d = _np.minimum(_d, _dk)
     # (the route is the right-hand lane, 1.2 m right of the road's middle. With 1.2 added on both sides the sea side, left of travel,
     #  read 2.4 m too far: its rail stood at '8 m', outside the roadside soil, on the wide scans and the beach sand)
-    _d = _d - 1.2 * _sg
+    _d = (_d - 1.2 * _sg) if os.environ.get('ROADD', '0') != '0' else (_d + 1.2)
     _at = terrain.data.attributes.new('road_d', 'FLOAT', 'POINT'); _at.data.foreach_set('value', _d.astype(_np.float32))
     print('GROUND road_d', float(_d.min()), float(_d.max()), flush=True)
 except Exception:

@@ -36,7 +36,7 @@ if not AREA_RUN:
                 sub = [(p['x'], p['y'], p['z'] - 0.03, p['r'], p['s']) for j, p in enumerate(S.get('plants', [])) if p['k'] == kind and j % len(objs) == k]
                 if sub: scatter_points('plant3d_%s_%d' % (kind, k), c, sub)
         for mt in bpy.data.materials:
-            if mt.name.startswith(('banana', 'taro', 'leaf', 'fern')): leafy(mt)
+            if mt.name.startswith(('banana', 'taro', 'leaf', 'fern', 'flower')): leafy(mt)
         print('PLACE plants3d', len(S.get('plants', [])), flush=True)
     except Exception:
         import traceback; traceback.print_exc()

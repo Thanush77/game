@@ -104,7 +104,7 @@ def palm_collection(seed=3, tag='', lean=1.4, nfr=28, ndead=3, nuts=0):
     return col
 if S.get('palms'):
     pc = palm_collection()
-    if AREA_RUN:
+    if AREA_RUN or os.environ.get('PALM_KINDS', '0') == '0':
         scatter_points('palms', pc, [(p['x'], p['y'], p['z'] - 0.2, p['r'], p['h'] / 12.0) for p in S['palms']])
     else:
         # (23 December) no two palms are alike: four of them, leaning more or less, fuller or thinner crowns, more or fewer dead

@@ -182,8 +182,8 @@ if (process.env.LOOK_RICH === '1' && process.env.GROWTH !== '0') {
     const lx = -road.ty[i] * side, ly = road.tx[i] * side, px = (o, al) => [road.x[i] + lx * o + road.tx[i] * al, road.y[i] + ly * o + road.ty[i] * al];
     const dcS = W.coastDist(road.x[i] + lx * 20, road.y[i] + ly * 20), dcO = W.coastDist(road.x[i] - lx * 20, road.y[i] - ly * 20);
     const inland = dcS > dcO && dcS > 14;
-    const put = (m, o, al, sc, minCoast = 4, maxCoast = 1e9) => { const [x, y] = px(o, al); const dc = W.coastDist(x, y); if (dc < minCoast || dc > maxCoast) return; items.push({ m, x: +x.toFixed(2), y: +y.toFixed(2), z: +(W.ground(grids, x, y) - 0.03 * sc).toFixed(3), s: +sc.toFixed(3), r: +(hh(i, side, 291 + ng % 7) * 6.283).toFixed(3) }); ng++; };
-    const grow = (k, o, al, sc, minCoast = 4, maxCoast = 1e9) => { const [x, y] = px(o, al); const dc = W.coastDist(x, y); if (dc < minCoast || dc > maxCoast) return; plants.push({ k, x: +x.toFixed(2), y: +y.toFixed(2), z: +W.ground(grids, x, y).toFixed(3), s: +sc.toFixed(2), r: +(hh(i, side, 293 + ng % 5) * 6.283).toFixed(3) }); ng++; };
+    const put = (m, o, al, sc, minCoast = 4, maxCoast = 1e9) => { const [x, y] = px(o, al); const dc = W.coastDist(x, y); if (dc < minCoast || dc > maxCoast) return; items.push({ g: 1, m, x: +x.toFixed(2), y: +y.toFixed(2), z: +(W.ground(grids, x, y) - 0.03 * sc).toFixed(3), s: +sc.toFixed(3), r: +(hh(i, side, 291 + ng % 7) * 6.283).toFixed(3) }); ng++; };
+    const grow = (k, o, al, sc, minCoast = 4, maxCoast = 1e9) => { const [x, y] = px(o, al); const dc = W.coastDist(x, y); if (dc < minCoast || dc > maxCoast) return; plants.push({ g: 1, k, x: +x.toFixed(2), y: +y.toFixed(2), z: +W.ground(grids, x, y).toFixed(3), s: +sc.toFixed(2), r: +(hh(i, side, 293 + ng % 5) * 6.283).toFixed(3) }); ng++; };
     // the rail's foot and the first metre behind it: grass in clumps, so no bare strip is left there
     for (let k = 0; k < 3; k++) if (hh(i, side, 300 + k) < 0.8) put(hh(i, side, 303 + k) < 0.55 ? 'grass_medium_02' : 'grass_medium_01', 5.95 + hh(i, side, 306 + k) ** 1.4 * 1.5, hh(i, side, 309 + k) - 0.5, 0.7 + hh(i, side, 312 + k) * 0.9);
     if (hh(i, side, 320) < 0.16) grow('creeper', 6.7 + hh(i, side, 321) * 1.6, hh(i, side, 322) - 0.5, 0.8 + hh(i, side, 323) * 0.6);
@@ -193,13 +193,17 @@ if (process.env.LOOK_RICH === '1' && process.env.GROWTH !== '0') {
       if (hh(i, side, 350) < 0.055) grow('climber', 8.6 + hh(i, side, 351) * 8, hh(i, side, 352) - 0.5, 0.9 + hh(i, side, 353) * 0.5);
       if (hh(i, side, 360) < 0.12) grow('banana', 7.6 + hh(i, side, 361) * 7, hh(i, side, 362) - 0.5, 1.1 + hh(i, side, 363) * 0.5);
       if (hh(i, side, 370) < 0.26) grow('taro', 6.9 + hh(i, side, 371) ** 1.5 * 4, hh(i, side, 372) - 0.5, 1.0 + hh(i, side, 373) * 0.7);
+      if (hh(i, side, 385) < 0.022) grow('bamboo', 9.5 + hh(i, side, 386) * 8, hh(i, side, 387) - 0.5, 0.9 + hh(i, side, 388) * 0.4);
+      if (hh(i, side, 390) < 0.03) grow('bougain', 6.9 + hh(i, side, 391) * 2.5, hh(i, side, 392) - 0.5, 0.9 + hh(i, side, 393) * 0.5);
       if (hh(i, side, 380) < 0.2) put(pick(['calathea_orbifolia_01', 'anthurium_botany_01', 'fern_02', 'fern_02'], hh(i, side, 381)), 6.3 + hh(i, side, 382) ** 1.3 * 6, hh(i, side, 383) - 0.5, 1.6 + hh(i, side, 384) * 1.4);
     } else {
       // the bank between the rail and the beach: low coastal scrub and rough grass (kept low: the sea is seen over it)
       for (let k = 0; k < 2; k++) if (hh(i, side, 400 + k) < 0.75) put(hh(i, side, 402 + k) < 0.7 ? 'grass_medium_02' : 'grass_medium_01', 6.4 + hh(i, side, 404 + k) ** 1.2 * 13, hh(i, side, 406 + k) - 0.5, 1.2 + hh(i, side, 408 + k) * 1.2, 7);
       if (hh(i, side, 410) < 0.24) put(pick(['shrub_04', 'fern_02', 'shrub_03', 'wild_rooibos_bush', 'shrub_04', 'shrub_01'], hh(i, side, 411)), 6.6 + hh(i, side, 412) ** 1.2 * 11, hh(i, side, 413) - 0.5, 0.6 + hh(i, side, 414) * 0.6, 8);
       if (hh(i, side, 420) < 0.2) { const o = 8 + hh(i, side, 421) * 40; grow('creeper', o, hh(i, side, 422) - 0.5, 1.0 + hh(i, side, 423) * 0.8, 7, 26); }
-      if (hh(i, side, 430) < 0.035) { for (let o = 9; o < 120; o += 2) { const [x, y] = px(o, 0); const dc = W.coastDist(x, y); if (dc < 9 && dc > 3.5) { items.push({ m: pick(['dead_tree_trunk', 'dry_branches_medium_01', 'single_root', 'dead_tree_trunk_02', 'dry_branches_medium_01'], hh(i, side, 431)), x: +x.toFixed(2), y: +y.toFixed(2), z: +(W.ground(grids, x, y) - 0.04).toFixed(3), s: +(0.6 + hh(i, side, 432) * 0.6).toFixed(3), r: +(hh(i, side, 433) * 6.283).toFixed(3) }); ng++; break; } } }
+      if (hh(i, side, 440) < 0.03) grow('pandanus', 9 + hh(i, side, 441) * 14, hh(i, side, 442) - 0.5, 0.9 + hh(i, side, 443) * 0.5, 6);
+      if (hh(i, side, 450) < 0.018) grow('bougain', 6.9 + hh(i, side, 451) * 3, hh(i, side, 452) - 0.5, 0.8 + hh(i, side, 453) * 0.4, 8);
+      if (hh(i, side, 430) < 0.035) { for (let o = 9; o < 120; o += 2) { const [x, y] = px(o, 0); const dc = W.coastDist(x, y); if (dc < 9 && dc > 3.5) { items.push({ g: 1, m: pick(['dead_tree_trunk', 'dry_branches_medium_01', 'single_root', 'dead_tree_trunk_02', 'dry_branches_medium_01'], hh(i, side, 431)), x: +x.toFixed(2), y: +y.toFixed(2), z: +(W.ground(grids, x, y) - 0.04).toFixed(3), s: +(0.6 + hh(i, side, 432) * 0.6).toFixed(3), r: +(hh(i, side, 433) * 6.283).toFixed(3) }); ng++; break; } } }
     }
   }
   console.log('growth: added', ng);
@@ -218,8 +222,8 @@ if (process.env.LOOK_RICH === '1' && process.env.GROWTH !== '0') {
   // under each palm: its nuts lying where they fell, and now and then a whole dead frond
   palms.forEach((p, k) => {
     const h = (j) => { const v = Math.sin(k * 91.7 + j * 17.3) * 43758.5453; return v - Math.floor(v); };
-    if (h(1) < 0.75) plants.push({ k: 'coconuts', x: p.x, y: p.y, z: +W.ground(grids, p.x, p.y).toFixed(3), s: 1, r: +(h(2) * 6.283).toFixed(3) });
-    if (h(3) < 0.5) { const a_ = h(4) * 6.283, d_ = 1.2 + h(5) * 2.2, x = p.x + Math.cos(a_) * d_, y = p.y + Math.sin(a_) * d_; if (W.coastDist(x, y) > 2) plants.push({ k: 'frond', x: +x.toFixed(2), y: +y.toFixed(2), z: +W.ground(grids, x, y).toFixed(3), s: 1, r: +(h(6) * 6.283).toFixed(3) }); }
+    if (h(1) < 0.75) plants.push({ g: 1, k: 'coconuts', x: p.x, y: p.y, z: +W.ground(grids, p.x, p.y).toFixed(3), s: 1, r: +(h(2) * 6.283).toFixed(3) });
+    if (h(3) < 0.5) { const a_ = h(4) * 6.283, d_ = 1.2 + h(5) * 2.2, x = p.x + Math.cos(a_) * d_, y = p.y + Math.sin(a_) * d_; if (W.coastDist(x, y) > 2) plants.push({ g: 1, k: 'frond', x: +x.toFixed(2), y: +y.toFixed(2), z: +W.ground(grids, x, y).toFixed(3), s: 1, r: +(h(6) * 6.283).toFixed(3) }); }
   });
 }
 // Nothing grows or lies on the road. A plant is set out along the road's normal at its own place; on the inside of a bend that
