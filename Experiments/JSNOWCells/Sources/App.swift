@@ -871,6 +871,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         do {
             let d = try DriveMode(folder: folder, device: device, auto: LaunchArgs.all.contains("-autodrive"))
             drive = d; driving = true; ViewCamera.farPlane = 400_000; renderer.lookahead = 4
+            if LaunchArgs.all.contains("-playback") { Playback.shared = Playback(device: device, levelFolder: folder, documents: documents) }      // the cloud's own views where there are any (Playback.swift)
             surface.skyTexture = d.renderer.sky; surface.skyMap = SIMD4(d.renderer.skyMap.x, d.renderer.skyMap.y, d.renderer.skyMap.z, 1); surface.wetness = 0.85; surface.glowLevel = 1.6
             if d.renderer.skyMap.z > 2.5 { surface.glowLevel = 0.15; surface.wetness = 0.8; d.renderer.beam = 0 }        // daylight: lamps off, no headlight pool, the road drying
             var cam = camera; d.advance(dt: 0.001, surface: nil, camera: &cam, pad: nil); camera = cam
@@ -1199,7 +1200,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             let camF = camera.forward; let sunAhead: Float = pow(max(0, -(camF.x * sunT.x + camF.y * sunT.y + camF.z * sunT.z)), 3)
             renderer.overlay = { enc, vp, format in
                 if showSky { dr.encodeSky(enc, vp: vp, eye: eye, format: format) }
-                dr.encodeWires(enc, vp: vp, eye: eye, format: format)
+                if !Playback.drawing { dr.encodeWires(enc, vp: vp, eye: eye, format: format) }      // (a stored view has the wires in it)
                 if showLife { dr.encodeBirds(enc, vp: vp, eye: eye, birds: birds, sunTravels: sunT, sunIrradiance: sunI, sky: skyR, exposure: ex, format: format) }
                 if showCar { dr.encodeMarks(enc, vp: vp, eye: eye, marks: marks, format: format) }
                 for o in others {                                        // the other cars on the road
@@ -1304,9 +1305,11 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         let dsz = view.drawableSize; let dw = drawableNow?.texture.width ?? Int(dsz.width), dh = drawableNow?.texture.height ?? Int(dsz.height)
         let fxPass = wantFX && GPUProbe.mode != 3 ? upscaler?.scenePass(width: dw, height: dh, format: view.colorPixelFormat, clear: view.clearColor) : nil
         if fxPass == nil, drawableNow == nil { drawableNow = view.currentDrawable; if drawableNow == nil { return } }
+        // -playback: is this frame drawn from the cloud's stored views? (then no level is drawn, in the frame or in the car's cube)
+        if let pb = Playback.shared { pb.choose(eye: camera.eye, forward: camera.forward, driving: drive != nil) }
         // SALTLINE: the car's surroundings for its reflections, one face of a small cube each frame, before the frame's own pass
         let q0 = CACurrentMediaTime()
-        if let d = drive, let sf = renderer.surface, RenderSamples.count == 1, !d.waiting, !LaunchArgs.all.contains("-no-mirror-cube") {
+        if let d = drive, let sf = renderer.surface, RenderSamples.count == 1, !d.waiting, !LaunchArgs.all.contains("-no-mirror-cube"), !Playback.drawing {
             let c = SIMD3<Float>(d.car.pos.x, d.car.pos.y, d.car.z + 0.9) * inchesPerMetre
             sf.cubeCentre = c
             if sf.roadRays == nil, LaunchArgs.all.contains("-rt") { sf.roadRays = RoadRays(device: device) }      // ray-traced mirror rays on the wet road
@@ -1318,7 +1321,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         guard let pass = fxPass ?? view.currentRenderPassDescriptor else { return }
         // -encode-threads N (SALTLINE): the level's draws said on N threads at once, each into a child of one parallel encoder
         let driveProbe: Int = drive?.probe ?? -1
-        let manyEncoders: Bool = Game.encodeThreads > 1 && drive != nil && renderer.surface != nil && !GPUProbe.on && GPUProbe.copies == 1 && driveProbe != 8 && driveProbe != 9
+        let manyEncoders: Bool = Game.encodeThreads > 1 && drive != nil && renderer.surface != nil && !GPUProbe.on && GPUProbe.copies == 1 && driveProbe != 8 && driveProbe != 9 && !Playback.drawing
         let parallel: MTLParallelRenderCommandEncoder? = manyEncoders ? cb.makeParallelRenderCommandEncoder(descriptor: pass) : nil
         let single: MTLRenderCommandEncoder? = parallel == nil ? cb.makeRenderCommandEncoder(descriptor: pass) : nil
         if parallel == nil && single == nil { return }
@@ -1333,7 +1336,11 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             if let over = par.makeRenderCommandEncoder() { renderer.overlay?(over, vpNow, view.colorPixelFormat); over.endEncoding() }      // the sky, the car and the rest, over the level
             par.endEncoding()
         } else if let enc = single {
-            if let d = drive, d.probe == 8 || d.probe == 9 { }                 // self-driving test: the frame's fixed cost alone (clear, scale, present)
+            if Playback.drawing, let pb = Playback.shared {                    // the scenery from the cloud's views; the sky's rest, the car and the rest over it
+                pb.encode(enc, vp: vpNow, focal: s, format: view.colorPixelFormat); renderer.overlay?(enc, vpNow, view.colorPixelFormat)
+                cb.addCompletedHandler { c in pb.note(gpu: c.gpuEndTime - c.gpuStartTime) }
+            }
+            else if let d = drive, d.probe == 8 || d.probe == 9 { }            // self-driving test: the frame's fixed cost alone (clear, scale, present)
             else if gameMode, let level = host?.level, !level.isEmpty, level != packName { drawEnginePicture(enc, format: view.colorPixelFormat) }
             else {
                 do { try renderer.encode(enc, vp: vpNow, eye: camera.eye, format: view.colorPixelFormat, wait: false) }
@@ -1350,7 +1357,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                 upscaler?.sunUV = cl.w > 1 ? SIMD2<Float>(cl.x / cl.w * 0.5 + 0.5, 0.5 - cl.y / cl.w * 0.5) : SIMD2<Float>(-10, -10)
             }
             upscaler?.lens = drive?.lensLook ?? 0; upscaler?.dayLight = (drive?.renderer.skyMap.z ?? 0) > 2.5
-            upscaler?.post = drive != nil && drive?.probe != 2 && drive?.probe != 9 && !LaunchArgs.all.contains("-no-post"); upscaler?.motionBlur = 0.4 * min(1, max(0, (abs(drive?.car.u ?? 0) - 14) / 30))   // a hint of speed at the edges, not a smear
+            upscaler?.post = drive != nil && drive?.probe != 2 && drive?.probe != 9 && !LaunchArgs.all.contains("-no-post") && !Playback.drawing; upscaler?.motionBlur = 0.4 * min(1, max(0, (abs(drive?.car.u ?? 0) - 14) / 30))   // a hint of speed at the edges, not a smear
             if splitFrame {
                 upscaler?.prepare(cb)
                 cb.addCompletedHandler { [weak self] c in let t = c.gpuEndTime - c.gpuStartTime; if t > 0, t < 0.1, let g = self { g.liveLock.lock(); g.pendingSceneGpu += t; g.liveLock.unlock() } }
@@ -1432,7 +1439,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                     let fc = frameCost; frameCost = FrameCost(); let nf: Double = Double(max(fc.frames, 1))
                     let cpu: [String: Any] = ["frames": fc.frames, "update": fin(fc.update / nf), "prefetch": fin(fc.prefetch / nf), "waitForScreen": fin(fc.screenWait / nf), "cubeSide": fin(fc.cubeSide / nf),
                                               "scene": fin(fc.scene / nf), "finish": fin(fc.finish / nf), "total": fin(fc.total / nf), "worstFrame": fin(fc.worst), "worstGap": fin(fc.worstGap), "framesOver8ms": fc.over8]
-                    st["cpuMs"] = cpu; st["encodeThreads"] = Game.encodeThreads; st["screenHz"] = UIScreen.main.maximumFramesPerSecond
+                    st["cpuMs"] = cpu; if let pb = Playback.shared { st["playback"] = pb.status }; st["encodeThreads"] = Game.encodeThreads; st["screenHz"] = UIScreen.main.maximumFramesPerSecond
                     let scaleNow: Double = Double(lastSize.0) / Double(max(dw, 1)); st["renderScale"] = fin(scaleNow)      // the drawn picture's width over the screen's (1: every pixel drawn at the screen's own size)
                     if let s2 = sf {
                         let lp = s2.lastPass, mp = s2.lastMirrorPass, lm = s2.memoryMB
