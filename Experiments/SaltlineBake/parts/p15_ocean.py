@@ -23,6 +23,18 @@ def water():
             L.new(sl.outputs['Fac'], slr.inputs[0]); L.new(slr.outputs[0], bump.inputs['Strength'])
         except Exception:
             import traceback; traceback.print_exc()
+        # The swell out past the surf: long low lines running along this coast (it faces west: the crests lie north to south), seen
+        # from the road as bands of lighter and darker water where their faces turn the sky's mirror. Near the land the sea's own
+        # sheet carries real waves that follow the shore (p57_shallows.py), so these fade out there.
+        try:
+            wv = N.new('ShaderNodeTexWave'); wv.wave_type = 'BANDS'; wv.bands_direction = 'X'; wv.inputs['Scale'].default_value = 0.0196; wv.inputs['Distortion'].default_value = 2.2
+            wv.inputs['Detail'].default_value = 2.0; wv.inputs['Detail Scale'].default_value = 0.35; L.new(tc.outputs['Object'], wv.inputs['Vector'])
+            sa_ = N.new('ShaderNodeAttribute'); sa_.attribute_name = 'sea_shallow'
+            sw_ = N.new('ShaderNodeMapRange'); sw_.inputs[1].default_value = 0.15; sw_.inputs[2].default_value = 0.8; sw_.inputs[3].default_value = float(os.environ.get('SEA_BANDS', '0.5')); sw_.inputs[4].default_value = 0.0; L.new(sa_.outputs['Fac'], sw_.inputs[0])
+            wh_ = N.new('ShaderNodeMath'); wh_.operation = 'MULTIPLY_ADD'; L.new(wv.outputs['Fac'], wh_.inputs[0]); L.new(sw_.outputs[0], wh_.inputs[1]); L.new(ad.outputs[0], wh_.inputs[2])
+            L.new(wh_.outputs[0], bump.inputs['Height'])
+        except Exception:
+            import traceback; traceback.print_exc()
         # (the shallows, the surf and the wet sand are laid by p57_shallows.py once the whole land stands: it reads this material)
         globals()['_SEA_SHALLOWS'] = True
     return m

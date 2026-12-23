@@ -1,6 +1,7 @@
-6050 5850 6050 5500 64
-TURNS=25 25 62 62
+6050 5850 6050 5500 48
+TURNS=25 25 50 62
 VIEWS=3
-LOOK_W=956
-LOOK_H=440
-# sea 4: on the reshaped shore (a beach in view from the car): wet sand with the wash line and lace, the lagoon and the bar off the shore the frame shows
+PV_BEACH=1 0 1 0
+LOOK_W=1434
+LOOK_H=660
+# sea 5: white water with a front and a tail, torn into stretches; crest lines that wander; an outer line feathering; swell bands out past the surf; more weed patches; wet sand opaque for the first strides (frames 1 and 3 with the matt beach, BEACH=1)

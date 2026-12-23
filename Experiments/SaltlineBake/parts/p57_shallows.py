@@ -90,6 +90,7 @@ if DAY and not AREA_RUN and globals().get('_SEA_SHALLOWS'):
                 out += _np.sin((_X * math.cos(th) + _Y * math.sin(th)) * f + _rs.uniform(0, 6.2832)) / (1.0 + 0.35 * _q)
             return out / 2.6
         _n1 = _sn(11, 0.045); _n2 = _sn(23, 0.09); _n3 = _sn(37, 0.021); _n4 = _sn(51, 0.33)
+        _n5 = _sn(61, 0.2); _n6 = _sn(71, 0.45)
         def _ss(a_, b_, x_):
             t_ = _np.clip((x_ - a_) / (b_ - a_), 0.0, 1.0); return t_ * t_ * (3 - 2 * t_)
         # ---- the shelf: lagoon, bar, drop-off (the bar wanders a few metres in and out along the shore)
@@ -98,7 +99,7 @@ if DAY and not AREA_RUN and globals().get('_SEA_SHALLOWS'):
         _dep = _np.interp(_dw, [0, 3, 8, 17, 26, 31, 38, 50, 70, 85, 95], [0.0, 0.55, 1.1, 1.5, 0.75, 1.6, 3.0, 6.0, 14.0, 24.0, 30.0]).astype(_np.float32) * _SHELF
         _dep = _np.clip(_dep * (1.0 + 0.18 * _n2), 0.0, 30.0)
         # ---- the swell: crests where _gph is a whole number; they stand at about 2, 12.6, 25.3 (the bar), 40, 58, 79 m out
-        _gph = _np.log(1.0 + 0.17 * _ds / 9.5) / 0.17 - 0.2 + 0.085 * _n1 + 0.05 * _n2
+        _gph = _np.log(1.0 + 0.17 * _ds / 9.5) / 0.17 - 0.2 + (0.20 * _n1 + 0.10 * _n5 + 0.035 * _n6) * _ss(1.0, 9.0, _ds)      # (the lines wander: no crest is a ruled stripe)
         _ph = 6.2832 * _gph
         _lean = 0.55 * _np.exp(-((_ds - 24.0) / 9.0) ** 2) + 0.35 * _np.exp(-(_ds / 5.0) ** 2)       # the face toward the shore steepens where it is about to break
         _th = _ph - _lean * (1.0 - _np.cos(_ph))
@@ -110,14 +111,19 @@ if DAY and not AREA_RUN and globals().get('_SEA_SHALLOWS'):
         _z = _np.where(_land, 0.012, _z)
         # ---- foam (0 none .. 1 solid white): on the breaking crest over the bar and behind it, on the bore in the lagoon, where the
         # sea meets the land, drifting in streaks; torn along the shore so no line of it is unbroken
-        _torn = _ss(-0.25, 0.35, _n2 + 0.6 * _n1)
+        # A broken wave's white water has a front and a tail: solid white at the crest, thinning to lace over some metres on the side
+        # it came from (seaward). `_v` is how far behind a crest a corner lies, in wavelengths. Each line is torn into stretches of
+        # ten to thirty metres: a swell never breaks along its whole length at once.
+        _torn = _ss(-0.25, 0.35, _n2 + 0.6 * _n1); _tornA = _ss(-0.12, 0.22, _n5 + 0.45 * _n6); _tornB = _ss(-0.15, 0.3, _n2 + 0.7 * _n6); _tornC = _ss(0.18, 0.5, 0.6 * _n5 - 0.5 * _n1 + 0.3 * _n6)
+        _v = _gph - _np.floor(_gph)
+        _tail = lambda k_: _np.exp(-_v / k_) + _np.exp(-(1.0 - _v) / 0.035)             # (the second term: the crest's own front, a hand's width ahead of it)
         _crest = _ss(0.55, 0.92, _c)
-        _F = 1.15 * _crest * _np.exp(-((_ds - 25.5) / 4.5) ** 2) * (0.35 + 0.65 * _torn)                              # the bar's breaker
-        _F += 0.75 * _np.exp(-((_ds - 20.0) / 4.0) ** 2) * (0.25 + 0.75 * _torn) * (0.55 + 0.45 * _ss(0.2, 0.8, _c))  # white water running in behind it
-        _F += 0.38 * _np.exp(-((_ds - 13.0) / 5.5) ** 2) * (0.3 + 0.7 * _ss(-0.3, 0.4, _n1))                          # lace dying in the lagoon
-        _F += 0.55 * _crest * _np.exp(-((_ds - 12.5) / 3.0) ** 2) * _torn                                             # the reformed wave's small bore
-        _F += 0.85 * _np.exp(-((_ds - 1.2) / 1.6) ** 2) + 0.5 * _crest * _np.exp(-((_ds - 2.5) / 2.5) ** 2)           # the shore break and its wash
-        _F += 0.20 * _ss(0.6, 0.95, 0.5 + 0.5 * _np.sin(0.55 * _ds + 3.0 * _n1 + 2.0 * _n3)) * _np.exp(-((_ds - 38.0) / 12.0) ** 2)   # streaks drifting out past the bar
+        _F = _np.exp(-((_ds - 24.5) / 6.5) ** 2) * (0.12 + 0.88 * _tornA) * (0.16 + 1.15 * _tail(0.30))                # the bar's breaker and its tail
+        _F += _np.exp(-((_ds - 12.0) / 5.0) ** 2) * _tornB * 0.85 * _tail(0.22)                                           # the reformed wave's bore in the lagoon
+        _F += 0.26 * _np.exp(-((_ds - 17.5) / 7.0) ** 2) * (0.25 + 0.75 * _ss(-0.3, 0.4, _n5 - 0.4 * _n2))               # lace dying between them
+        _F += _np.exp(-((_ds - 40.0) / 5.5) ** 2) * _tornC * 0.8 * _tail(0.13)                                            # the outer swell feathering here and there
+        _F += 0.9 * _np.exp(-((_ds - 0.9) / 1.5) ** 2) + _np.exp(-(_ds / 5.0) ** 2) * 0.75 * _tail(0.3) * (0.4 + 0.6 * _torn)   # the shore break and its wash
+        _F += 0.20 * _ss(0.6, 0.95, 0.5 + 0.5 * _np.sin(0.55 * _ds + 3.0 * _n1 + 2.0 * _n3 + 1.5 * _n5)) * _np.exp(-((_ds - 38.0) / 12.0) ** 2)   # streaks drifting out past the bar
         # rocks standing in the water wear a collar of foam
         _nr = 0
         for _it in S['items']:
@@ -181,7 +187,7 @@ if DAY and not AREA_RUN and globals().get('_SEA_SHALLOWS'):
         _depn = _M('MULTIPLY', _M('SUBTRACT', 1.0, _as.outputs['Fac']), 30.0)               # metres of water (30 where a corner carries nothing)
         # the bottom: pale sand, rippled; dark patches of weed and rock, some tens of metres across and smaller ones in them
         _pn = _noise(0.045, 3.0, _pos); _pn2 = _noise(0.33, 4.0, _pos)
-        _pat = _M('MAXIMUM', _MR(_pn.outputs['Fac'], 0.54, 0.64, 0.0, 1.0, True), _M('MULTIPLY', _MR(_pn2.outputs['Fac'], 0.60, 0.70, 0.0, 1.0, True), 0.75))
+        _pat = _M('MAXIMUM', _MR(_pn.outputs['Fac'], 0.50, 0.60, 0.0, 1.0, True), _M('MULTIPLY', _MR(_pn2.outputs['Fac'], 0.56, 0.66, 0.0, 1.0, True), 0.8))
         _rp = _noise(1.4, 4.0, _pos)
         _sand = _N.new('ShaderNodeRGB'); _sand.outputs[0].default_value = (0.60, 0.52, 0.39, 1)
         _weed = _N.new('ShaderNodeRGB'); _weed.outputs[0].default_value = (0.05, 0.065, 0.04, 1)
@@ -247,10 +253,10 @@ if DAY and not AREA_RUN and globals().get('_SEA_SHALLOWS'):
             _line = _M('MULTIPLY', _M('SUBTRACT', 1.0, _MR(_M('ABSOLUTE', _M('SUBTRACT', _dd, _reach * 0.36)), 0.0, 0.22, 0.0, 1.0, True)), _MR(_wn2.outputs['Fac'], 0.35, 0.6, 0.0, 1.0, True))
             _lace2 = _M('MULTIPLY', _M('SUBTRACT', 1.0, _MR(_vw.outputs['Distance'], 0.02, 0.07, 0.0, 1.0, True)), _M('SUBTRACT', 1.0, _MR(_dd, 0.3, 2.6, 0.0, 1.0, True)))
             _fo2 = _M('MINIMUM', _M('ADD', _line, _M('MULTIPLY', _lace2, 0.85)), 1.0)
-            _dk = _N.new('ShaderNodeRGB'); _dk.outputs[0].default_value = (0.085, 0.07, 0.052, 1)
+            _dk = _N.new('ShaderNodeRGB'); _dk.outputs[0].default_value = (0.13, 0.108, 0.082, 1)
             _wh = _N.new('ShaderNodeRGB'); _wh.outputs[0].default_value = (0.80, 0.82, 0.82, 1)
             _L.new(mix(_nt, _fo2, _dk.outputs[0], _wh.outputs[0]), _wb.inputs['Base Color'])
-            _L.new(_M('MAXIMUM', _M('MULTIPLY', _wet, float(os.environ.get('SEA_WET_DARK', '0.62'))), _fo2), _wb.inputs['Alpha'])
+            _L.new(_M('MAXIMUM', _M('MAXIMUM', _M('MULTIPLY', _wet, float(os.environ.get('SEA_WET_DARK', '0.62'))), _M('MULTIPLY', _sheen, 0.93)), _fo2), _wb.inputs['Alpha'])
             _L.new(_M('MAXIMUM', _MR(_sheen, 0.0, 1.0, 0.34, 0.035), _M('MULTIPLY', _fo2, 0.6)), _wb.inputs['Roughness'])
             _wm.materials.append(_wmat)
             _wo_ = bpy.data.objects.new('sea_wetsand', _wm); scn.collection.objects.link(_wo_)
