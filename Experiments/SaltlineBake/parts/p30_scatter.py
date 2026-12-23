@@ -1,5 +1,13 @@
 # SALTLINE bake part: runs inside bake.py's namespace (scn, S, SEC, ASSETS, OUT, HERO, img, scan_nodes, mix, mark, Vector, math ...).
 # Owner: vegetation, trees, rocks (instancing). Edit only this file for this part.
+# (to find what stops a runner: with PLANT_WATCH=1 a helper writes Blender's own log and its memory straight into the job's log,
+#  which otherwise shows nothing when the job is cut off)
+if os.environ.get('PLANT_WATCH') == '1':
+    try:
+        import subprocess as _spw
+        _spw.Popen(['bash', '-c', 'exec > /proc/%d/fd/1 2>&1; (tail -n +1 -f ~/bake.log | cut -c1-180) & while sleep 3; do echo "WATCH $(date +%%T) rss_kb=$(ps -o rss= -p %d) $(grep MemAvailable /proc/meminfo)"; done' % (os.getppid(), os.getpid())])
+    except Exception:
+        import traceback; traceback.print_exc()
 lib = bpy.data.collections.new('lib')  # kept out of the scene: its models appear only through the instancers
 protos = {}
 for m in sorted({it['m'] for it in S['items']}):

@@ -1,6 +1,7 @@
 6050 6050 6050 6050 16
 TURNS=62 62 62 62
 VIEWS=1
+PLANT_WATCH=1
 LOOK_W=478
 LOOK_H=220
-# plants fault test: export
+# plants fault test: ground, with the log watched
