@@ -1,37 +1,37 @@
-08:41:07
-LIFE 32 built meshes, 87 scanned things set out
-PART p50_sky.py
-PART p55_far.py
-PART p56_farlife.py
-PART p57_shallows.py
-PART p58_seathings.py
-PART p60_grade.py
-PART p90_area.py
-AREA sky light written 5976870 bytes
-AREA backdrop sun column: brightest 3694 from its bearing 3322
-AREA backdrop 374.7
-AREA car 375.3
-AREA far removed 375.4
-AREA road_d carried 1.2026546001434326 292.5137939453125
-AREA ground baked 192 1886.8
-AREA road baked 25 2130.5
-AREA variants p_rock_07 1 meshes -> 1
-AREA rock source rock_07 14844 -> 700 triangles
+08:45:09
+AREA plants as meshes 2186.1
+AREA cards carry ambient occlusion
+AREA variants p_grass_medium_02 5 meshes -> 3
+AREA variants p_grass_medium_01 17 meshes -> 17
+AREA variants p_fern_02 4 meshes -> 4
+AREA variants p_shrub_04 1 meshes -> 1
+AREA variants p_shrub_03 4 meshes -> 4
+AREA variants p_island_tree_03 1 meshes -> 1
+AREA variants p_island_tree_02 1 meshes -> 1
+AREA variants p_calathea_orbifolia_01 5 meshes -> 5
+AREA variants p_island_tree_01 1 meshes -> 1
+AREA variants p_shrub_01 1 meshes -> 1
+AREA variants p_tree_small_02 1 meshes -> 1
+AREA variants p_shrub_02 4 meshes -> 1
+AREA variants p_anthurium_botany_01 6 meshes -> 6
+AREA variants p_pachira_aquatica_01 8 meshes -> 4
+AREA variants p_island_tree_02 1 meshes -> 1
+AREA variants p_island_tree_03 1 meshes -> 1
 AREA variants p_boulder_01 1 meshes -> 1
-AREA rock source boulder_01 could not be simplified below 26147 - left as cards
-AREA variants p_coast_rocks_01 1 meshes -> 1
-AREA rock source coast_rocks_01 679936 -> 4999 triangles
-AREA variants p_coast_rocks_02 1 meshes -> 1
-AREA rock source coast_rocks_02 1260423 -> 5000 triangles
-AREA variants p_rock_face_01 1 meshes -> 1
-AREA rock source rock_face_01 20174 -> 3999 triangles
-AREA variants p_rock_face_02 1 meshes -> 1
-AREA rock source rock_face_02 29566 -> 4000 triangles
-AREA variants p_coast_line_01 1 meshes -> 1
-AREA rock source coast_line_01 539491 -> 8000 triangles
+AREA variants p_tree_small_02 1 meshes -> 1
+AREA variants p_island_tree_01 1 meshes -> 1
+AREA grass_medium_02_v0 moved back from the road 2546
+AREA cards grass_medium_02_v0 58111 x3 size 0.16 0.16
+AREA grass_medium_02_v1 moved back from the road 2543
+AREA cards grass_medium_02_v1 58111 x3 size 0.26 0.18
+AREA grass_medium_02_v2 moved back from the road 2517
+AREA cards grass_medium_02_v2 58111 x3 size 0.68 0.41
+AREA grass_medium_01_v0 moved back from the road 4566
+AREA cards grass_medium_01_v0 17327 x3 size 0.44 0.15
+AREA grass_medium_01_v1 moved back from the road 4702
 ---
-AREA rock source rock_face_01 20174 -> 3999 triangles
-AREA variants p_rock_face_02 1 meshes -> 1
-AREA rock source rock_face_02 29566 -> 4000 triangles
-AREA variants p_coast_line_01 1 meshes -> 1
-AREA rock source coast_line_01 539491 -> 8000 triangles
+Fra:1 Mem:3516.65M (Peak 4668.58M) | Time:00:02.02 | Mem:781.10M, Peak:1421.03M | Scene, ViewLayer | Updating Baking
+Fra:1 Mem:3516.65M (Peak 4668.58M) | Time:00:02.02 | Mem:781.10M, Peak:1421.03M | Scene, ViewLayer | Updating Device | Writing constant memory
+Fra:1 Mem:3516.65M (Peak 4668.58M) | Time:00:02.02 | Mem:781.10M, Peak:1421.03M | Scene, ViewLayer | Loading denoising kernels (may take a few minutes the first time)
+Fra:1 Mem:3516.65M (Peak 4668.58M) | Time:00:02.02 | Mem:781.10M, Peak:1421.03M | Scene, ViewLayer | Sample 0/16
+Fra:1 Mem:3528.19M (Peak 4668.58M) | Time:00:02.05 | Remaining:00:00.41 | Mem:792.63M, Peak:1421.03M | Scene, ViewLayer | Sample 1/16
