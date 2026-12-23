@@ -1,0 +1,39 @@
+STEP p10_ground 0.9
+STEP p15_ocean 0.0
+STEP geometry 0.2
+STEP p20_road 0.0
+Error: Please select a file
+WARNING model missing fern_01 Error: Please select a file
+STEP p30_scatter 23.3
+STEP scatter 1.1
+STEP p35_palms 0.0
+STEP p36_plants 0.6
+STEP p37_plantmesh 0.0
+STEP place 0.4
+STEP p38_place 0.0
+STEP litter 27.4
+STEP p39_litter 0.0
+STEP car 4.5
+STEP p40_car 0.0
+STEP life 1798033732.5
+STEP p41_life 0.0
+STEP alive 1.3
+STEP p42_alive 0.0
+STEP p50_sky 2.1
+STEP sky 7.3
+STEP p55_far 0.0
+STEP far_islets 1.7
+STEP far_built 0.2
+STEP far_life 0.1
+STEP p56_farlife 0.0
+STEP shallows 6.6
+STEP p57_shallows 0.0
+STEP seathings 0.1
+STEP p58_seathings 0.0
+STEP wind 0.1
+STEP p59_wind 0.0
+STEP grade 0.0
+STEP p60_grade 0.0
+STEP p90_area 0.4
+PLAYBACK 2 views here, part 10 of 12
+PLAYBACK view v612300 view 3264 1536 sky 0.212 seconds 2693.4
