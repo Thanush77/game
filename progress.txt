@@ -1,12 +1,4 @@
-13:13:34
-AREA variants p_grass_medium_02 5 meshes -> 3
-AREA variants p_grass_medium_01 17 meshes -> 17
-AREA variants p_fern_02 4 meshes -> 4
-AREA variants p_shrub_04 1 meshes -> 1
-AREA variants p_shrub_03 4 meshes -> 4
-AREA variants p_island_tree_03 1 meshes -> 1
-AREA variants p_island_tree_02 1 meshes -> 1
-AREA variants p_calathea_orbifolia_01 5 meshes -> 5
+13:17:35
 AREA variants p_island_tree_01 1 meshes -> 1
 AREA variants p_shrub_01 1 meshes -> 1
 AREA variants p_tree_small_02 1 meshes -> 1
@@ -29,9 +21,17 @@ AREA cards grass_medium_01_v0 17327 x3 size 0.44 0.15
 AREA grass_medium_01_v1 moved back from the road 4488
 AREA cards grass_medium_01_v1 17327 x3 size 0.38 0.17
 AREA grass_medium_01_v2 moved back from the road 4450
+AREA cards grass_medium_01_v2 17327 x3 size 0.36 0.14
+AREA grass_medium_01_v3 moved back from the road 4585
+AREA cards grass_medium_01_v3 17327 x3 size 0.3 0.22
+AREA grass_medium_01_v4 moved back from the road 4591
+AREA cards grass_medium_01_v4 17327 x3 size 0.27 0.18
+AREA fern_02_v0 moved back from the road 103
+AREA cards fern_02_v0 4386 x3 size 0.81 0.29
+AREA fern_02_v1 moved back from the road 82
 ---
-Saved: '/home/runner/area/tex/card_grass_medium_01_v1_a2.png'
-Time: 00:04.18 (Saving: 00:00.00)
-
-AREA cards grass_medium_01_v1 17327 x3 size 0.38 0.17
-AREA grass_medium_01_v2 moved back from the road 4450
+Fra:1 Mem:2802.68M (Peak 2817.17M) | Time:00:00.02 | Mem:12.43M, Peak:12.43M | Scene, ViewLayer | Updating Images | Loading sky.hdr
+Fra:1 Mem:3314.68M (Peak 3314.68M) | Time:00:00.45 | Mem:524.43M, Peak:524.43M | Scene, ViewLayer | Updating Camera Volume
+Fra:1 Mem:3314.68M (Peak 3314.68M) | Time:00:00.45 | Mem:524.43M, Peak:524.43M | Scene, ViewLayer | Updating Lookup Tables
+Fra:1 Mem:3314.68M (Peak 3314.68M) | Time:00:00.45 | Mem:524.51M, Peak:524.51M | Scene, ViewLayer | Updating Lights
+Fra:1 Mem:3314.68M (Peak 3314.68M) | Time:00:00.45 | Mem:524.51M, Peak:524.51M | Scene, ViewLayer | Updating Lights | Importance map
