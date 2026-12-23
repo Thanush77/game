@@ -1,7 +1,10 @@
-6050 5750 5750 6250 64
-TURNS=62 -60 0 -60
+5750 5750 5750 6250 80
+TURNS=-60 0 0 -60
 VIEWS=2
 PV_PLANT_WATCH=1 1 1 1
+PV_LOOK_CONTRAST=base base base base
+PV_LOOK_EV=-0.7 -0.7 -0.7 -0.7
+PV_LOOK_SAT=1.12 1.12 1.12 1.12
 LOOK_W=1434
 LOOK_H=660
-# plants round 6: light in the shade (96 cut-outs, 9 bounces, leaves as bright as living ones), growth on by default, no forest plants on the sand
+# plants round 7: dull, blotched, smaller broad leaves; brighter leaf scans; the sky worker's open-shade grade

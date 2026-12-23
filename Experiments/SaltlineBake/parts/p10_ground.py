@@ -15,7 +15,7 @@ def terrain_material():
     if DAY:
         # The hill above the road in plain daylight: this scan is orange leaf litter, and a whole slope of it reads as a desert
         # dune behind a jungle. Brown earth with the green of ground cover in it, darker, so the trees stand on shade.
-        fd_ = N.new('ShaderNodeHueSaturation'); fd_.inputs['Saturation'].default_value = 0.4; fd_.inputs['Value'].default_value = 0.55; L.new(forest['diff'], fd_.inputs['Color'])
+        fd_ = N.new('ShaderNodeHueSaturation'); fd_.inputs['Saturation'].default_value = 0.4; fd_.inputs['Value'].default_value = (0.55 if AREA_RUN else 0.8); L.new(forest['diff'], fd_.inputs['Color'])
         fg_ = N.new('ShaderNodeMix'); fg_.data_type = 'RGBA'; fg_.blend_type = 'MULTIPLY'; fg_.inputs[0].default_value = 1.0; L.new(fd_.outputs['Color'], fg_.inputs[6]); fg_.inputs[7].default_value = (0.78, 0.95, 0.6, 1); forest['diff'] = fg_.outputs[2]
     sand = scan_nodes(nt, 'damp_beach_sand', pos, 0.3)
     rock = scan_nodes(nt, 'coast_land_rocks_01', pos, 0.12)

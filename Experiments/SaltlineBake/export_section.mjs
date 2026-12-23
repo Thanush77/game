@@ -290,6 +290,8 @@ if (process.env.LOOK_RICH === '1' && process.env.GROWTH !== '0') {
     let wrong = 0;
     for (let k = items.length - 1; k >= 0; k--) if (/calathea|anthurium/.test(items[k].m) && seaSide(items[k].x, items[k].y)) { items.splice(k, 1); wrong++; }
     for (let k = plants.length - 1; k >= 0; k--) { const p = plants[k]; if (!/^(taro|banana|heliconia|treefern)$/.test(p.k) || !seaSide(p.x, p.y)) continue; if (p.k === 'banana' && p.z > 3.2 && Math.abs(Math.sin(p.x * 3.1 + p.y)) < 0.3) continue; plants.splice(k, 1); wrong++; }
+    for (const p of plants) if (p.k === 'taro') p.s = +(Math.min(p.s, 1.6) * 0.68).toFixed(2);      // elephant ears a hand to a forearm wide, not as big as a door
+    for (const it of items) if (/calathea|anthurium/.test(it.m)) it.s = +(it.s * 0.6).toFixed(3);
     console.log('forest plants taken off the sand:', wrong);
   }
 }

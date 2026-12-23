@@ -63,7 +63,7 @@ def leafy(mat):
     col = pb.inputs['Base Color'].links[0].from_socket; alp = pb.inputs['Alpha'].links[0].from_socket
     if _SW('LEAF_LIGHT', '1'):
         # (scans of leaves come out of a studio dark; a living leaf gives back a tenth to a sixth of green light)
-        lv = nt.nodes.new('ShaderNodeHueSaturation'); lv.inputs['Value'].default_value = float(os.environ.get('LEAF_GAIN', '1.3')); lv.inputs['Saturation'].default_value = 0.95
+        lv = nt.nodes.new('ShaderNodeHueSaturation'); lv.inputs['Value'].default_value = float(os.environ.get('LEAF_GAIN', '1.6')); lv.inputs['Saturation'].default_value = 0.95
         nt.links.new(col, lv.inputs['Color']); col = lv.outputs['Color']; nt.links.new(col, pb.inputs['Base Color'])
     tint = nt.nodes.new('ShaderNodeMix'); tint.data_type = 'RGBA'; tint.blend_type = 'MULTIPLY'; tint.inputs[0].default_value = 1.0
     nt.links.new(col, tint.inputs[6]); tint.inputs[7].default_value = (1.0, 1.25, 0.45, 1)          # light through a leaf is yellow-green

@@ -94,6 +94,22 @@ def _leaf_pictures():
             b.inputs['Roughness'].default_value = 0.6
             try: b.inputs['Specular IOR Level'].default_value = 0.3
             except Exception: pass
+            if not AREA_RUN:
+                # Seen close by, the broad leaves were smooth grey-blue sheets: the whole sky mirrored in a flat skin. A leaf is dull, and
+                # no two are the same green: each plant its own, blotched, older leaves yellower, spots and tears of brown.
+                try:
+                    b.inputs['Specular IOR Level'].default_value = 0.13; b.inputs['Roughness'].default_value = 0.72
+                    oi = nt.nodes.new('ShaderNodeObjectInfo'); tc_ = nt.nodes.new('ShaderNodeNewGeometry')
+                    n1 = nt.nodes.new('ShaderNodeTexNoise'); n1.inputs['Scale'].default_value = 2.3; n1.inputs['Detail'].default_value = 5.0; nt.links.new(tc_.outputs['Position'], n1.inputs['Vector'])
+                    n2 = nt.nodes.new('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value = 26.0; n2.inputs['Detail'].default_value = 3.0; nt.links.new(tc_.outputs['Position'], n2.inputs['Vector'])
+                    def mr_(src, a_, b_, c_, d_):
+                        q = nt.nodes.new('ShaderNodeMapRange'); q.inputs[1].default_value = a_; q.inputs[2].default_value = b_; q.inputs[3].default_value = c_; q.inputs[4].default_value = d_; nt.links.new(src, q.inputs[0]); return q.outputs[0]
+                    hv = nt.nodes.new('ShaderNodeHueSaturation'); nt.links.new(ti.outputs['Color'], hv.inputs['Color'])
+                    nt.links.new(mr_(n1.outputs['Fac'], 0.3, 0.7, 0.475, 0.515), hv.inputs['Hue']); nt.links.new(mr_(oi.outputs['Random'], 0.0, 1.0, 0.72, 1.2), hv.inputs['Value'])
+                    bl = nt.nodes.new('ShaderNodeMix'); bl.data_type = 'RGBA'; nt.links.new(mr_(n2.outputs['Fac'], 0.64, 0.7, 0.0, 0.75), bl.inputs[0]); nt.links.new(hv.outputs['Color'], bl.inputs[6]); bl.inputs[7].default_value = (0.13, 0.085, 0.03, 1)
+                    nt.links.new(bl.outputs[2], b.inputs['Base Color'])
+                except Exception:
+                    import traceback; traceback.print_exc()
             bw = nt.nodes.new('ShaderNodeRGBToBW'); nt.links.new(ti.outputs['Color'], bw.inputs[0])
             bp = nt.nodes.new('ShaderNodeBump'); bp.inputs['Strength'].default_value = 0.55; bp.inputs['Distance'].default_value = 0.012
             nt.links.new(bw.outputs[0], bp.inputs['Height']); nt.links.new(bp.outputs['Normal'], b.inputs['Normal'])
