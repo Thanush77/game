@@ -1,0 +1,8 @@
+5700 6060 5700 6060 48
+TURNS=0 0 0 0
+ORBITS=0 0 1 38
+LOOK_DIST=0.55
+LOOK_W=2868
+LOOK_H=1320
+ALIVE=0
+# car, second round: openings, lamps with depth, two-part wing, tyres with tread; frames 3 and 4 from nearer
