@@ -33,14 +33,17 @@ if S.get('car') and os.path.exists(CAR):
                     # lines along its shape (rain beads on the coat blurred all of that into a dull grey)
                     # (black with a little metal flake under the coat: in its own shade the body still carries the sky's and the road's
                     #  light along its curves; solid black there was one flat dark shape)
-                    pb.inputs['Base Color'].default_value = (0.02, 0.021, 0.024, 1); pb.inputs['Metallic'].default_value = 0.55
+                    pb.inputs['Base Color'].default_value = (0.03, 0.031, 0.035, 1); pb.inputs['Metallic'].default_value = 0.7
                     pb.inputs['Roughness'].default_value = 0.3; pb.inputs['Coat Weight'].default_value = 1.0; pb.inputs['Coat Roughness'].default_value = 0.02
             if m.name.startswith('Rim'):
                 pb.inputs['Base Color'].default_value = (0.05, 0.05, 0.055, 1); pb.inputs['Metallic'].default_value = 0.9; pb.inputs['Roughness'].default_value = 0.3
             if m.name == 'Brake':
                 pb.inputs['Base Color'].default_value = (0.75, 0.04, 0.03, 1)
             if m.name == 'Brakelight':
-                pb.inputs['Emission Strength'].default_value = max(pb.inputs['Emission Strength'].default_value, 1.0) * (1.6 if DAY else 8)      # daylight: the lamps are on, not glowing
+                pb.inputs['Emission Strength'].default_value = max(pb.inputs['Emission Strength'].default_value, 1.0) * (0.45 if DAY else 8)      # daylight: tail lamps at their running glow behind a red lens (at 1.6 the car braked all the way down the road)
+                if DAY: pb.inputs['Base Color'].default_value = (0.22, 0.008, 0.006, 1); pb.inputs['Roughness'].default_value = 0.12; pb.inputs['Coat Weight'].default_value = 1.0
+            if m.name == 'Signallight' and DAY:                                    # indicators: amber lenses, not lit
+                pb.inputs['Emission Strength'].default_value = 0.12; pb.inputs['Base Color'].default_value = (0.45, 0.16, 0.01, 1); pb.inputs['Roughness'].default_value = 0.12; pb.inputs['Coat Weight'].default_value = 1.0
     # ---- 23 December. Seven of the model's materials took their colour (and a glow) from the picture that once held its maker's
     # logos; with the logos painted out that picture is black with the game's name on it, so the rims, the calipers, the mirrors and
     # every trim piece were black, and the values set above never applied (a linked colour wins over its number). They get plain
@@ -146,11 +149,14 @@ if S.get('car') and os.path.exists(CAR):
     carb = bpy.data.materials.new('carbon'); carb.use_nodes = True; cbn = carb.node_tree.nodes['Principled BSDF']
     cbn.inputs['Base Color'].default_value = (0.012, 0.013, 0.015, 1); cbn.inputs['Roughness'].default_value = 0.3; cbn.inputs['Coat Weight'].default_value = 1.0
     if DAY:
-        # bare carbon: a twill weave seen as fine diagonal bands of a little more and a little less shine, satin, not a mirror
-        cbn.inputs['Roughness'].default_value = 0.42; cbn.inputs['Coat Weight'].default_value = 0.35; cbn.inputs['Coat Roughness'].default_value = 0.12
-        _cn = carb.node_tree; _tc = _cn.nodes.new('ShaderNodeTexCoord'); _wv = _cn.nodes.new('ShaderNodeTexWave'); _wv.inputs['Scale'].default_value = 160.0; _wv.wave_type = 'BANDS'; _wv.bands_direction = 'DIAGONAL'
-        _cn.links.new(_tc.outputs['Object'], _wv.inputs['Vector'])
-        _mr = _cn.nodes.new('ShaderNodeMapRange'); _mr.inputs[3].default_value = 0.34; _mr.inputs[4].default_value = 0.5; _cn.links.new(_wv.outputs['Fac'], _mr.inputs[0]); _cn.links.new(_mr.outputs[0], cbn.inputs['Roughness'])
+        # clear-coated carbon: nearly black under a deep gloss, so the wing mirrors the sky and the palms instead of lying there as a
+        # grey board (satin at 0.42 it read as plastic). Plain numbers: the game's car carries them.
+        cbn.inputs['Base Color'].default_value = (0.014, 0.015, 0.017, 1); cbn.inputs['Roughness'].default_value = 0.3; cbn.inputs['Coat Weight'].default_value = 1.0; cbn.inputs['Coat Roughness'].default_value = 0.04
+        if not AREA_RUN:
+            # the twill weave under the coat: fine diagonal bands, a little more and a little less shine (frames only: a node graph)
+            _cn = carb.node_tree; _tc = _cn.nodes.new('ShaderNodeTexCoord'); _wv = _cn.nodes.new('ShaderNodeTexWave'); _wv.inputs['Scale'].default_value = 160.0; _wv.wave_type = 'BANDS'; _wv.bands_direction = 'DIAGONAL'
+            _cn.links.new(_tc.outputs['Object'], _wv.inputs['Vector'])
+            _mr = _cn.nodes.new('ShaderNodeMapRange'); _mr.inputs[3].default_value = 0.22; _mr.inputs[4].default_value = 0.4; _cn.links.new(_wv.outputs['Fac'], _mr.inputs[0]); _cn.links.new(_mr.outputs[0], cbn.inputs['Roughness'])
     def box(name, size, loc, rot=(0, 0, 0)):
         bpy.ops.mesh.primitive_cube_add(size=1, location=loc, rotation=rot); o = bpy.context.active_object; o.name = name
         o.scale = size; o.data.materials.append(carb); o.parent = rig; car_objs.append(o); return o
@@ -175,12 +181,47 @@ if S.get('car') and os.path.exists(CAR):
         for pl in me_.polygons: pl.use_smooth = len(pl.vertices) == 4
         o = bpy.data.objects.new(name, me_); scn.collection.objects.link(o); o.location = loc; o.rotation_euler = (tilt, 0, 0)
         o.data.materials.append(carb); o.parent = rig; car_objs.append(o); return o
+    def plate(name, prof, x, thick):
+        # a flat plate cut to a side-view outline (y back, z up), `thick` across the car
+        import bmesh as _bmp
+        bm_ = _bmp.new(); a_ = [bm_.verts.new((x - thick / 2, y_, z_)) for y_, z_ in prof]; b_ = [bm_.verts.new((x + thick / 2, y_, z_)) for y_, z_ in prof]
+        n_ = len(prof); bm_.faces.new(a_); bm_.faces.new(b_[::-1])
+        for k in range(n_): bm_.faces.new((a_[k], b_[k], b_[(k + 1) % n_], a_[(k + 1) % n_]))
+        _bmp.ops.recalc_face_normals(bm_, faces=bm_.faces[:])
+        me_ = bpy.data.meshes.new(name); bm_.to_mesh(me_); bm_.free()
+        o = bpy.data.objects.new(name, me_); scn.collection.objects.link(o); o.data.materials.append(carb); o.parent = rig; car_objs.append(o); return o
+    # (the wing stands on the tail, behind the rear glass, its trailing edge just past the body: at 32 cm in from the tail its posts
+    #  came down through the glass)
+    wy = rear - 0.12; wz = mx_.z + 0.07
+    def _deck(x_, y_):
+        best = None
+        for o in car_objs:
+            if o.type != 'MESH' or not o.name.startswith('Body') or 'Window' in o.name or 'Windshield' in o.name or 'window' in o.name: continue
+            inv = o.matrix_world.inverted(); ok, loc, nrm, idx = o.ray_cast(inv @ Vector((x_, y_, 3.0)), (inv.to_3x3() @ Vector((0, 0, -1))).normalized())
+            if ok:
+                z_ = (o.matrix_world @ loc).z
+                if best is None or z_ > best: best = z_
+        return best
     try:
-        foil('wing', span, 0.38, (0, rear - 0.32, mx_.z + 0.1), math.radians(-6))
+        # (tilted the way a car's wing is: trailing edge up, so the air pushes it down)
+        foil('wing', span, 0.36, (0, wy, wz), math.radians(7))
     except Exception:
-        import traceback; traceback.print_exc(); box('wing', (span, 0.36, 0.035), (0, rear - 0.32, mx_.z + 0.1), (math.radians(-8), 0, 0))
-    for sx in (1, -1): box('endplate', (0.01, 0.4, 0.17), (sx * span / 2, rear - 0.31, mx_.z + 0.075))      # (a hand's height, the wing's own length: at 46 by 30 cm they were two black boards)
-    for sx in (0.32, -0.32): box('neck', (0.016, 0.18, 0.34), (sx, rear - 0.42, mx_.z - 0.08), (math.radians(20), 0, 0))
+        import traceback; traceback.print_exc(); box('wing', (span, 0.36, 0.035), (0, wy, wz), (math.radians(8), 0, 0))
+    try:
+        # end plates cut to shape (low at the nose, full height from the middle back, the tail raked), 6 mm of carbon; the lip along
+        # the trailing edge; two pylons from the deck, swept back, 12 mm thick (as boxes: two boards and two posts)
+        for sx in (1, -1): plate('endplate', [(wy - 0.21, wz - 0.085), (wy + 0.2, wz - 0.085), (wy + 0.235, wz + 0.105), (wy + 0.02, wz + 0.105), (wy - 0.21, wz + 0.03)], sx * span / 2, 0.006)
+        box('gurney', (span, 0.004, 0.018), (0, wy + 0.178, wz + 0.058))
+        bpy.context.view_layer.update()
+        for sx in (0.33, -0.33):
+            zb = _deck(sx, wy - 0.11)
+            if zb is None or zb > wz - 0.08 or zb < wz - 0.6: zb = wz - 0.3
+            plate('pylon', [(wy - 0.2, zb - 0.04), (wy - 0.02, zb - 0.04), (wy + 0.1, wz - 0.01), (wy - 0.04, wz - 0.012)], sx, 0.012)
+        print('CAR wing on the tail: deck at', zb, 'wing at', round(wz, 2), flush=True)
+    except Exception:
+        import traceback; traceback.print_exc()
+        for sx in (1, -1): box('endplate', (0.01, 0.4, 0.17), (sx * span / 2, rear - 0.31, mx_.z + 0.075))
+        for sx in (0.32, -0.32): box('neck', (0.016, 0.18, 0.34), (sx, rear - 0.42, mx_.z - 0.08), (math.radians(20), 0, 0))
     # (the splitter: a thin lip under the nose, its front edge just behind the nose's own; as a plank 82% of the car wide and 32 cm
     #  deep its square corners stood out past the rounded bumper like a board laid in front of the car)
     box('splitter', ((mx_.x - mn.x) * 0.56, 0.2, 0.018), (0, mn.y + 0.14, 0.085))
@@ -275,7 +316,7 @@ if S.get('car') and os.path.exists(CAR):
                 col = _rgb(pb.inputs['Base Color'].default_value[:3]); rou = _val(pb.inputs['Roughness'].default_value)
                 met = _val(pb.inputs['Metallic'].default_value); coat = _val(pb.inputs['Coat Weight'].default_value)
                 if main and os.environ.get('CAR_STRIPES', '1') == '1':
-                    ax_ = _mt('ABSOLUTE', sp_.outputs['X']); st_ = _mt('MINIMUM', _mr(ax_, 0.085, 0.098), _mr(ax_, 0.245, 0.232))
+                    ax_ = _mt('ABSOLUTE', sp_.outputs['X']); st_ = _mt('MINIMUM', _mr(ax_, 0.075, 0.085), _mr(ax_, 0.205, 0.195))
                     col = mix(nt_, st_, col, _rgb((0.15, 0.152, 0.158))); rou = _fmix(st_, rou, _val(0.46)); coat = _fmix(st_, coat, _val(0.2))
                 no_ = N_.new('ShaderNodeTexNoise'); no_.inputs['Scale'].default_value = 7.0; no_.inputs['Detail'].default_value = 5.0; L_.new(tc_.outputs['Object'], no_.inputs['Vector'])
                 low_ = _mr(sp_.outputs['Z'], 0.58, 0.1); du_ = _mt('MULTIPLY', _mt('MULTIPLY', low_, low_), _mr(no_.outputs['Fac'], 0.3, 0.72, 0.3, 1.0))
