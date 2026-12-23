@@ -26,7 +26,7 @@ if os.environ.get('AREA') == '1' or LOOK_SCENE:
         return (x - r_[0]) * lx_ + (y - r_[1]) * ly_ - 1.8, lx_, ly_
     mid = R[len(R) // 2]
 
-    near = [terrain, road, rail] + [o for o in scn.objects if o.name.startswith(('pts_', 'post'))]
+    near = [terrain, road, rail] + [o for o in scn.objects if o.name.startswith(('pts_', 'post', 'life_'))]      # (life_: people's things along the road, parts/p41_life.py)
     def set_render(objs, on):
         for o in objs:
             o.hide_render = not on

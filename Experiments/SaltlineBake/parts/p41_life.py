@@ -4,8 +4,9 @@
 # was hit, a bench where the view is, boxes on the power poles, manholes, tyres, crates, drums.
 # The places come from export_section.mjs (S['life']: the road's middle at a metre and the way the road runs there); scanned
 # props are Poly Haven's (fetch_assets.py PROPS); huts, steps and the pier are built here from boxes with scanned wood, tin and
-# concrete on them. Frames only for now (the playable export does not carry them yet).
-if DAY and not AREA_RUN and S.get('life'):
+# concrete on them. They go into the playable level too (LIFE_AREA=0 leaves them out of it): there the scanned things are thinned to
+# about 1200 triangles each and set out as plain copies, paints are plain colours, and nothing is coloured by a node an export cannot carry.
+if DAY and (not AREA_RUN or os.environ.get('LIFE_AREA', '1') == '1') and S.get('life'):
     import bmesh as _lb, random as _lr, traceback as _ltb
     from mathutils import Matrix as _LM
     from mathutils.bvhtree import BVHTree as _LBV
@@ -35,7 +36,7 @@ if DAY and not AREA_RUN and S.get('life'):
                 # (the scale goes into the corners' own UVs, not a mapping node: a plain picture on plain UVs is what an export can carry)
                 tc = nt.nodes.new('ShaderNodeTexCoord'); mp = nt.nodes.new('ShaderNodeMapping'); nt.links.new(tc.outputs['UV'], mp.inputs['Vector']); m['uvs'] = scale
                 t = nt.nodes.new('ShaderNodeTexImage'); t.image = img(tp('diff'), True); nt.links.new(mp.outputs['Vector'], t.inputs['Vector']); col = t.outputs['Color']
-                if sat is not None:
+                if sat is not None and not AREA_RUN:
                     hs = nt.nodes.new('ShaderNodeHueSaturation'); hs.inputs['Saturation'].default_value = sat; nt.links.new(col, hs.inputs['Color']); col = hs.outputs['Color']
                 if tint:
                     mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs[0].default_value = 1.0
@@ -57,7 +58,7 @@ if DAY and not AREA_RUN and S.get('life'):
     _CONC = _tmat('concrete', 'concrete_wall_008', 0.4, flat=(0.42, 0.41, 0.39))
     _PILE = _tmat('pile', 'weathered_brown_planks', 0.7, tint=(0.55, 0.5, 0.45), flat=(0.14, 0.11, 0.09))
     _DECK = _tmat('deck', 'weathered_brown_planks', 0.8, tint=(0.95, 0.92, 0.88), flat=(0.3, 0.26, 0.22))
-    _GRAV = _tmat('gravel', 'gravel_road', 0.6, tint=(0.62, 0.62, 0.62), flat=(0.3, 0.29, 0.27), rough=0.95, sat=0.35)      # (as scanned it lay there orange)
+    _GRAV = _tmat('gravel', 'gravel_road', 0.6, tint=((0.5, 0.52, 0.56) if AREA_RUN else (0.62, 0.62, 0.62)), flat=(0.3, 0.29, 0.27), rough=0.95, sat=0.35)      # (as scanned it lay there orange)
     _PEEL = _tmat('peel', 'wood_peeling_paint_weathered', 0.6, flat=(0.5, 0.5, 0.46))
     _PAINTED = _tmat('painted', 'distressed_painted_planks', 0.6, flat=(0.45, 0.5, 0.5))
     _GREEN = _tmat('green', 'green_rough_planks', 0.6, flat=(0.2, 0.36, 0.25))
@@ -65,6 +66,7 @@ if DAY and not AREA_RUN and S.get('life'):
         m = bpy.data.materials.get('life_' + name)
         if m: return m
         m = bpy.data.materials.new('life_' + name); m.use_nodes = True; nt = m.node_tree; pb = nt.nodes['Principled BSDF']; pb.inputs['Roughness'].default_value = rough
+        if AREA_RUN: pb.inputs['Base Color'].default_value = (rgb[0] * (1 - dirt / 2), rgb[1] * (1 - dirt / 2), rgb[2] * (1 - dirt / 2), 1); return m
         try:
             # paint that has been out in the sun and the salt: patches a little darker and duller
             tc = nt.nodes.new('ShaderNodeTexCoord'); nz = nt.nodes.new('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value = 5.0; nz.inputs['Detail'].default_value = 6.0
@@ -207,8 +209,13 @@ if DAY and not AREA_RUN and S.get('life'):
                     mw = o.matrix_world.copy(); mw.translation = mw.translation - Vector(((mn.x + mx.x) / 2, (mn.y + mx.y) / 2, mn.z)); o.matrix_world = mw
                 for uc in list(o.users_collection): uc.objects.unlink(o)
                 c.objects.link(o)
+            nt_ = sum(len(o.data.polygons) for o in new if o.type == 'MESH')
+            if AREA_RUN:
+                for o in new:
+                    if o.type == 'MESH' and len(o.data.polygons) > 300 and nt_ > 1200:
+                        dm = o.modifiers.new('thin', 'DECIMATE'); dm.ratio = max(0.02, 1200.0 / nt_)
             lib.children.link(c); _PC[name] = (c, mx - mn)
-            print('LIFE prop', name, 'size %.2f x %.2f x %.2f m' % tuple(mx - mn), flush=True)
+            print('LIFE prop', name, 'size %.2f x %.2f x %.2f m,' % tuple(mx - mn), nt_, 'faces', flush=True)
         except Exception:
             _ltb.print_exc()
         return _PC[name]
@@ -221,6 +228,14 @@ if DAY and not AREA_RUN and S.get('life'):
         if length:
             scale = length / max(dims.x, dims.y, 1e-3)
             if dims.y > dims.x: rz -= math.pi / 2
+        if AREA_RUN:
+            # (the level's export takes plain objects: one copy of each of the thing's meshes, the mesh itself shared)
+            from mathutils import Euler as _LE
+            Mw = _LM.Translation(pos) @ _LE((rx, ry, rz)).to_matrix().to_4x4() @ _LM.Scale(scale, 4)
+            for o in c.all_objects:
+                if o.type != 'MESH': continue
+                q = o.copy(); q.parent = None; q.name = 'life_' + name; q.matrix_world = Mw @ o.matrix_world; scn.collection.objects.link(q)
+            _n_put[0] += 1; return None
         e = bpy.data.objects.new('life_' + name, None); e.instance_type = 'COLLECTION'; e.instance_collection = c
         e.location = pos; e.rotation_euler = (rx, ry, rz); e.scale = (scale, scale, scale); scn.collection.objects.link(e); _n_put[0] += 1
         return e
