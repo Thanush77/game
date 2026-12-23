@@ -1,7 +1,6 @@
-5900 5900 5750 6050 64
-TURNS=62 62 0 0
+5900 5750 5750 6050 64
+TURNS=62 0 0 0
 VIEWS=2
-PV_LOOK_AIR=0 1 1 1
 LOOK_W=1434
 LOOK_H=660
-# sky round 1 again (the first stopped 75 s in, with every other round of that minute: the plants worker's new growth, since switched off): islets, surf, hamlets, lighthouse, masts, cloud shadows, gulls; the slab of air off (frame 1) and on (frame 2)
+# sky round 2: far forest matt (round 1: islands pale grey, the crowns mirrored the sky at a glancing angle); islets longer, with shoulders and coves; frame 1 out to sea at 5900, frame 2 the chase view at 5750

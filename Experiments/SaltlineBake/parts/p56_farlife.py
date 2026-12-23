@@ -12,19 +12,22 @@ _R6 = _rd6.Random(23)
 _cam6 = Vector(S['cam']['pos'])
 
 def _islet_h(x, y, ix, iy, ih, iw, sd, stacks):
-    u = (x - ix) / iw; v = (y - iy) / iw
+    u0 = (x - ix) / iw; v0 = (y - iy) / iw
     z = -20.0
-    if u * u + v * v < 3.3:
-        uu = u + _mn6.noise(Vector((u * 1.4 + sd, v * 1.4, 0.5))) * 0.3; vv = v + _mn6.noise(Vector((u * 1.4, v * 1.4 + sd, 9.5))) * 0.3
+    if u0 * u0 + v0 * v0 < 3.3:
+        # each islet lies its own way and is longer than it is wide; its outline has points and coves at two sizes
+        ar = sd * 1.7; ca = math.cos(ar); sa = math.sin(ar); u = u0 * ca + v0 * sa; v = (-u0 * sa + v0 * ca) * (1.25 + 0.5 * ((sd * 0.37) % 1.0))
+        uu = u + _mn6.noise(Vector((u * 1.4 + sd, v * 1.4, 0.5))) * 0.34 + _mn6.noise(Vector((u * 4.1 + sd, v * 4.1, 2.5))) * 0.09
+        vv = v + _mn6.noise(Vector((u * 1.4, v * 1.4 + sd, 9.5))) * 0.34 + _mn6.noise(Vector((u * 4.1, v * 4.1 + sd, 6.5))) * 0.09
         a2 = sd * 2.399
-        c1 = 1.0 - math.hypot(uu, vv * 1.15); c2 = (1.0 - math.hypot(uu - 0.62 * math.cos(a2), vv - 0.62 * math.sin(a2)) / 0.6) * 0.6
+        c1 = 1.0 - math.hypot(uu, vv); c2 = (1.0 - math.hypot(uu - 0.62 * math.cos(a2), vv - 0.62 * math.sin(a2)) / 0.6) * 0.6
         coast = max(c1, c2)
         if coast > 0.0:
             h1 = max(c1, 0.0) ** 0.75 * ih; h2 = max(c2 / 0.6, 0.0) ** 0.75 * ih * 0.55
             h = max(h1, h2) + 0.3 * min(h1, h2)
             fr = _mn6.fractal(Vector((x * 0.004, y * 0.004, sd)), 0.8, 2.0, 5, noise_basis='PERLIN_ORIGINAL')
             rg = _mn6.ridged_multi_fractal(Vector((x * 0.0035, y * 0.0035, sd + 3.0)), 0.9, 2.1, 5, 1.0, 2.0, noise_basis='PERLIN_ORIGINAL')
-            h *= max(0.35, 0.8 + 0.4 * fr) * (0.75 + 0.2 * min(rg, 2.0))
+            h *= max(0.3, 0.7 + 0.6 * fr) * (0.5 + 0.42 * min(rg, 2.0))              # (shoulders, saddles and gullies: the first islets were plain domes)
             cl = 0.5 + 0.5 * _mn6.noise(Vector((x * 0.0045 + 7.0, y * 0.0045, sd)))
             rise = (1.5 + 24.0 * cl ** 2.2) * _sst(0.0, 0.045 + 0.03 * (1.0 - cl), coast)             # a cliff here, a beach there
             fine = 1.6 * _mn6.fractal(Vector((x * 0.05, y * 0.05, sd)), 0.6, 2.1, 3, noise_basis='PERLIN_ORIGINAL') * _sst(0.0, 0.08, coast)
@@ -199,7 +202,7 @@ try:
         _ms = _CN.new('ShaderNodeMixShader'); _CL.new(_m2.outputs[0], _ms.inputs[0]); _CL.new(_tr.outputs[0], _ms.inputs[1]); _CL.new(_df.outputs[0], _ms.inputs[2])
         _co = _CN.new('ShaderNodeOutputMaterial'); _CL.new(_ms.outputs[0], _co.inputs['Surface']); _cs.data.materials.append(_cm)
         _cs.visible_camera = False; _cs.visible_diffuse = False; _cs.visible_glossy = False; _cs.visible_transmission = False; _cs.visible_volume_scatter = False; _cs.visible_shadow = True
-        print('SKY cloud shadows: sheet at', _hz, 'm, clear over the camera to 500 m, sun', round(math.degrees(_el), 1), 'deg up', flush=True)
+        print('FAR cloud shadows: sheet at', _hz, 'm, clear over the camera to 500 m, sun', round(math.degrees(_el), 1), 'deg up', flush=True)
 except Exception:
     import traceback; traceback.print_exc()
 
@@ -239,7 +242,7 @@ try:
                 _gull(_c + Vector(((_G6.random() - 0.5) * 26.0, (_G6.random() - 0.5) * 26.0, (_G6.random() - 0.5) * 9.0)), _yw + (_G6.random() - 0.5) * 1.6); _ng += 1
         for _q in range(7):                                                                           # singles, some far out, some high
             _gull(_cam6 + _f * (30.0 + 420.0 * _G6.random()) + _l * (-20.0 + 320.0 * _G6.random()) + Vector((0, 0, 12.0 + 110.0 * _G6.random() ** 1.5)), _G6.random() * 6.283); _ng += 1
-        print('SKY gulls', _ng, flush=True)
+        print('FAR gulls', _ng, flush=True)
 except Exception:
     import traceback; traceback.print_exc()
 mark('far_life')

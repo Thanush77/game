@@ -58,7 +58,7 @@ try:
         _lp = N.new('ShaderNodeLightPath'); _mxs = N.new('ShaderNodeMath'); _mxs.operation = 'MAXIMUM'; L.new(_lp.outputs['Is Camera Ray'], _mxs.inputs[0]); L.new(_lp.outputs['Is Glossy Ray'], _mxs.inputs[1])
         _sk = N.new('ShaderNodeMath'); _sk.operation = 'MULTIPLY_ADD'; _sk.inputs[1].default_value = SKY_SEEN - 1.0; _sk.inputs[2].default_value = 1.0; L.new(_mxs.outputs[0], _sk.inputs[0])
         L.new(_sk.outputs[0], bg.inputs['Strength'])
-    print('SKY seen by the camera at', SKY_SEEN, 'times the photograph', flush=True)
+    print('AIR sky seen by the camera at', SKY_SEEN, 'times the photograph', flush=True)
 except Exception:
     import traceback; traceback.print_exc()
 # the sun itself: a disc 0.6 degrees across, far away, very bright, so it glows like the real thing

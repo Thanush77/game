@@ -111,9 +111,12 @@ def far_canopy(nt, crest=False):
     sand = MR_(pz.outputs['Z'], 3.0, 0.9)
     col = MIX_(sand, col, (0.44, 0.385, 0.3, 1))
     col = MIX_(MR_(pz.outputs['Z'], 0.75, 0.1), col, (0.42, 0.42, 0.44, 1), 'MULTIPLY')
-    L_.new(col, pb_.inputs['Base Color']); pb_.inputs['Roughness'].default_value = 0.62
-    try: pb_.inputs['Specular IOR Level'].default_value = 0.35
-    except Exception: pass
+    L_.new(col, pb_.inputs['Base Color']); pb_.inputs['Roughness'].default_value = 1.0
+    # (no mirror-like shine at all: the first round's islands, seen at a glancing angle over the water, mirrored the bright sky off
+    #  every crown and came out pale grey with no green in them. A forest's leaves face every way; from afar it is a matt surface.)
+    for nm_ in ('Specular IOR Level', 'Specular'):
+        try: pb_.inputs[nm_].default_value = 0.0; break
+        except Exception: pass
     bp = N_.new('ShaderNodeBump'); bp.inputs['Distance'].default_value = 4.5; L_.new(dome, bp.inputs['Height'])
     L_.new(M_('MULTIPLY', M_('SUBTRACT', 1.0, rock), M_('SUBTRACT', 1.0, sand)), bp.inputs['Strength']); L_.new(bp.outputs['Normal'], pb_.inputs['Normal'])
 mmat = bpy.data.materials.new('far_forest'); mmat.use_nodes = True; mnt = mmat.node_tree; mb = mnt.nodes['Principled BSDF']; MN = mnt.nodes; ML = mnt.links
