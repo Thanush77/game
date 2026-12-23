@@ -39,6 +39,10 @@ def water():
             _dep = _np2.clip((_dist - 0.5) * _cell * float(os.environ.get('SEA_SHELF', '0.085')), 0.0, 30.0).astype(_np2.float32)
             _di = bpy.data.images.new('sea_depth', _G, _G, float_buffer=True, is_data=True)
             _px = _np2.zeros((_G, _G, 4), _np2.float32); _px[..., 0] = _px[..., 1] = _px[..., 2] = _dep / 30.0; _px[..., 3] = 1.0; _di.pixels.foreach_set(_px.ravel())
+            # (written to a file and read back: the renderer did not see a picture that existed only in memory, and every part of the
+            #  sea came out as deep water)
+            _dp = os.path.join(OUT, 'sea_depth_map.exr'); _di.filepath_raw = _dp; _di.file_format = 'OPEN_EXR'; _di.save()
+            _di = bpy.data.images.load(_dp); _di.colorspace_settings.name = 'Non-Color'
             geo = N.new('ShaderNodeNewGeometry'); mp2 = N.new('ShaderNodeMapping'); mp2.vector_type = 'POINT'
             mp2.inputs['Location'].default_value = (-_x0 / (2 * _half), -_y0 / (2 * _half), 0); mp2.inputs['Scale'].default_value = (1 / (2 * _half), 1 / (2 * _half), 1)
             L.new(geo.outputs['Position'], mp2.inputs['Vector'])
