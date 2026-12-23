@@ -1,6 +1,6 @@
-5450 5450 6060 6060 32
-TURNS=12 40 0 32
-LOOK_W=1434
-LOOK_H=660
+5450 5700 6060 6250 32
+TURNS=0 -14 -10 -14
+LOOK_W=2008
+LOOK_H=924
 ALIVE=0
-# sea 11: where the sea stands tonight, before any change (to compare with)
+# upgrade round 4 (21:25): the sea from sea_core.py: real wave spectrum, breaking crests, foam picture, spray (p57s_seacore.py)
