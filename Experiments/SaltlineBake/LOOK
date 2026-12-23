@@ -1,4 +1,4 @@
 5500 5750 5900 6050 128
 TURNS=62 0 62 0
 PV_LOOK_SPEED=0 25 0 0
-# look 27: the coast in full (cliffs, shore rocks of several kinds, weeds and flowers at the rail, roots and dead wood, a flowering tree); the shallows read from a file (the renderer never saw the depth map: the sea was all deep)
+# look 28: the coast in full without the whole cliffs (look 27 was stopped by the runner, out of memory); small scans at 1k

@@ -157,7 +157,7 @@ if (process.env.LOOK_RICH === '1' && process.env.RICH !== '0') {
       if (hh(i, side, 160) < 0.11) put(pick(['root_cluster_01', 'root_cluster_02', 'single_root', 'dry_branches_medium_01', 'bark_debris_01', 'bark_debris_01'], hh(i, side, 161)), 6.2 + hh(i, side, 162) * 5, hh(i, side, 163) - 0.5, 0.8 + hh(i, side, 164) * 0.8);
       if (hh(i, side, 170) < 0.028) put(pick(['dead_tree_trunk', 'dead_tree_trunk_02', 'tree_stump_01'], hh(i, side, 171)), 9.8 + hh(i, side, 172) * 6, hh(i, side, 173) - 0.5, 0.9 + hh(i, side, 174) * 0.5);
       if (hh(i, side, 180) < 0.014) put('jacaranda_tree', 11 + hh(i, side, 181) * 10, hh(i, side, 182) - 0.5, 1.0 + hh(i, side, 183) * 0.4);
-      if (hh(i, side, 185) < 0.012) put(pick(['coastal_cliff_01', 'coastal_cliff_02', 'coastal_cliff_04', 'mountainside'], hh(i, side, 186)), 46 + hh(i, side, 187) * 34, hh(i, side, 188) - 0.5, 1.0 + hh(i, side, 189) * 0.6, 40);
+      // (Poly Haven's whole cliffs are left out for now: with them the path tracer was stopped by the runner, out of memory)
     } else {
       // the shore: rocks of several kinds from the top of the beach down to the water
       if (hh(i, side, 200) < 0.05) { for (let o = 9; o < 120; o += 3) { const [x, y] = px(o, 0); const dc = W.coastDist(x, y); if (dc < 16 && dc > 1.5) { items.push({ m: pick(['coast_land_rocks_02', 'coast_land_rocks_03', 'coast_land_rocks_04', 'coast_rocks_03', 'coast_rocks_05', 'sand_rocks_small_01', 'sand_rocks_small_01'], hh(i, side, 201)), x: +x.toFixed(2), y: +y.toFixed(2), z: +(W.ground(grids, x, y) - 0.05).toFixed(3), s: +(0.7 + hh(i, side, 202) * 0.8).toFixed(3), r: +(hh(i, side, 203) * 6.283).toFixed(3) }); nr++; break; } } }
