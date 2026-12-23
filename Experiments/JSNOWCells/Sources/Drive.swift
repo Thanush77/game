@@ -38,37 +38,56 @@ struct DriveRoute {
     }
 }
 
-/// The car: a planar model on two axles. Load moves fore and aft and from side to side; a tyre grips best at a slip angle of
-/// a few degrees and a little less beyond it, less for each newton as it carries more, less in the wet and on gravel; the rear
-/// wheels drive through a limited-slip differential; the brakes are split front to rear with anti-lock; traction control and
-/// stability control hold the tyres at their limit; aero drag and downforce (a GT3 car: 1320 kg, about 410 kW).
-/// Metres, seconds, radians. (Checked against a line-for-line copy in Python, Experiments/SaltlineBake/carsim; the numbers of
-/// 23 December are in Docs/SALTLINE-CAR.md: dry, 0-100 km/h in 3.4 s, 100-0 in 27 m, 1.2 to 1.3 g with an arrow held; of 400
-/// drives with random arrows and pedals at 30 to 250 km/h, dry, damp and wet, on asphalt and gravel, none spins.)
+/// The car: four tyres, each carrying what its own spring puts on it, on a body that heaves, pitches and rolls. A tyre pulls by how far
+/// it slips, along and sideways together (one curve for both: rising to a peak at a few degrees, a tenth to a quarter less well beyond
+/// it), less for each newton the more it carries, less in the wet and on gravel. The engine's torque goes through six gears and a
+/// limited-slip differential to the rear wheels, which turn at their own speeds; the brakes are split front to rear. Traction control,
+/// a gentle anti-lock and stability control hold the tyres near their limit; each can be turned down. Air: drag and downforce
+/// (a GT3 car: 1320 kg, about 410 kW). Metres, seconds, radians; the world moves in fixed steps of 1/120 s, the tyres in quarters of that.
+/// Tried in a line-for-line copy in Python, tools/drive_port.py (24 December): the game's daylight road and a dry one: 0-100 km/h in
+/// 3.7 and 3.5 s, 100-0 in 34 and 32 m, 1.21 to 1.38 and 1.28 to 1.46 g with an arrow held at 60 to 150 km/h; of 1200 drives with random
+/// arrows and pedals at 0 to 250 km/h, on asphalt and gravel, none spins.
+///   -no-assist       no help at all (-no-tc, -no-abs, -no-esc: one of them)
+///   -tc X, -abs X, -esc X   how much of each, 0 to 1
 final class DriveCar {
     var pos = SIMD2<Float>(0, 0); var z: Float = 0; var yaw: Float = 0
     var u: Float = 0, v: Float = 0, r: Float = 0             // forward and leftward speed (body frame), yaw rate
     var steer: Float = 0, ax: Float = 0, ay: Float = 0, pitch: Float = 0, roll: Float = 0, hit: Float = 0, spin: Float = 0
     var throttle: Float = 0, brake: Float = 0, slide: Float = 0
-    let m: Float = 1320, iz: Float = 2100, a: Float = 1.30, b: Float = 1.38, h: Float = 0.44, g: Float = 9.81, track: Float = 1.85
-    // (23 December: the tyres of a GT3 road car on a dry road, 1.5; they answer the wheel sooner; bigger brakes. In the copy in
-    //  Python (Experiments/SaltlineBake/carsim): 0-100 km/h 4.2 -> 3.4 s, 100-0 in 32 -> 27 m, a held arrow 0.94 -> 1.24 g at 100 km/h.)
-    let muDry: Float = 1.5, cf: Float = 150_000, cr: Float = 177_000, brakeMax: Float = 24_000
-    let cdA: Float = 0.55, clA: Float = 1.9, rollF: Float = 0.62
-    /// Set by the game: how wet the road is (0 to 1), the grip of what the wheels stand on (1 on asphalt), the drag of wheels in
-    /// gravel (N) and the turning force of gravel under one side only (N m, + turns left).
-    var wet: Float = 0.85, surface: Float = 1, dragExtra: Float = 0, pull: Float = 0
-    /// 1: the help a thumb on a screen needs (the wheel follows a slide, stability control); 0: none (-no-assist).
-    var assist: Float = LaunchArgs.all.contains("-no-assist") ? 0 : 1
+    let m: Float = 1320, iz: Float = 2100, a: Float = 1.38, b: Float = 1.30, h: Float = 0.44, g: Float = 9.81, track: Float = 1.85
+    let muDry: Float = 1.48, muRear: Float = 1.06, sens: Float = 0.12, brakeMax: Float = 24_000
+    let cdA: Float = 0.55, clA: Float = 1.9
+    /// The slip at which a tyre pulls most: along (share of the speed), sideways at the front and at the rear (radians).
+    let slipX: Float = 0.09, slipF: Float = 0.125, slipR: Float = 0.108
+    private static let tyreC: Float = 1.45, tyreB: Float = 1.8862            // (tyreB = tan(90 degrees / tyreC): the peak stands at a slip of 1)
+    /// Set by the game: how wet the road is (0 to 1), and whether the left and the right wheels stand on the gravel (0 or 1).
+    var wet: Float = 0.85, gravelL: Float = 0, gravelR: Float = 0
+    /// Set by the game: the car is to stand (waiting for the level, over the line): a held brake does not become reverse.
+    var parked = false
+    /// The rails: two lines `railGap` metres either side of a point of the road's middle, across its left-hand normal; the car's own half sizes.
+    var railOn = false, railPoint = SIMD2<Float>(0, 0), railNormal = SIMD2<Float>(0, 1), railGap: Float = 5.5, halfLong: Float = 2.3, halfWide: Float = 1
+    /// How hard a rail pushes at this moment (m/s2; 0: not touched), which one (+1 left), and with which end of the car.
+    private(set) var railPush: Float = 0, railSide: Float = 1, railFront = true
+    /// The help a thumb on a screen needs, 0 (none) to 1: stability control and a wheel that follows a slide; traction control; anti-lock.
+    var assist: Float = DriveCar.help("-esc", off: "-no-esc"), tcHelp: Float = DriveCar.help("-tc", off: "-no-tc"), absHelp: Float = DriveCar.help("-abs", off: "-no-abs")
+    private static func help(_ flag: String, off: String) -> Float {
+        let all: [String] = LaunchArgs.all
+        if all.contains("-no-assist") || all.contains(off) { return 0 }
+        guard let k = all.lastIndex(of: flag), k + 1 < all.count, let x = Float(all[k + 1]) else { return 1 }
+        return clamp(x, 0, 1)
+    }
+    static func clamp(_ x: Float, _ lo: Float, _ hi: Float) -> Float { return x < lo ? lo : (x > hi ? hi : x) }
     var speedKmh: Float { abs(u) * 3.6 }
-    // The drivetrain: six gears and a final drive, a flat-topped torque curve (570 N m, about 410 kW at 7500 rpm), a paddle
-    // gearbox that changes up at 7700 rpm and down as the revs fall (sooner under braking, the revs matched with a blip).
+    // The drivetrain: six gears and a final drive, the engine's torque at 0, 1000 ... 8000 revs a minute (575 N m, about 410 kW at
+    // 7500), a paddle gearbox that changes up at 7700 rpm and down as the revs fall (sooner under braking, with a blip).
     static let ratios: [Float] = [3.15, 2.25, 1.72, 1.36, 1.12, 0.94]; static let finalDrive: Float = 3.65
+    static let torqueAt: [Float] = [260, 330, 420, 500, 545, 570, 575, 550, 480]
     var wheelR: Float = 0.345
     private(set) var gearNow = 1; private(set) var rpm: Float = 900; private(set) var shiftT: Float = 0
-    private var absT: Float = 0, blipT: Float = 0
+    private var absT: Float = 0, blipT: Float = 0, bank: Float = 0, stillT: Float = 0, thFoot: Float = 0, brFoot: Float = 0
+    private var axNow: Float = 0, ayNow: Float = 0
     /// Each wheel's own speed (rad/s; front left, front right, rear left, rear right) and the angle it is drawn at.
-    var wheelW = [Float](repeating: 0, count: 4); var wheelAngle = [Float](repeating: 0, count: 4)
+    private(set) var wheelW = SIMD4<Float>(0, 0, 0, 0); var wheelAngle = [Float](repeating: 0, count: 4)
     /// The electronics at work this step: anti-lock, traction control, stability control.
     private(set) var absOn = false, tcOn = false, escOn = false
     /// How hot the brake discs are, front (x) and rear (y): 0 cold; from about 0.45 they glow.
@@ -78,204 +97,276 @@ final class DriveCar {
     private(set) var engineTorque: Float = 0
     var gear: Int { u < -0.3 ? -1 : (abs(u) < 0.5 && throttle < 0.05 ? 0 : gearNow) }
 
-    /// What an axle's two tyres can hold together: the outer one carries `shift` more, the inner one as much less, and a tyre
-    /// gives less for each newton the more it carries.
-    private func axleGrip(_ fz: Float, _ shift: Float, _ mu0: Float, _ rest: Float) -> Float {
-        let half: Float = fz * 0.5; let d: Float = min(shift, half * 0.95)
-        let outer: Float = half + d, inner: Float = half - d; let ref: Float = max(rest * 0.5, 1)
-        let mo: Float = mu0 * max(0.7, min(1.12, 1 - 0.14 * (outer / ref - 1)))
-        let mi: Float = mu0 * max(0.7, min(1.12, 1 - 0.14 * (inner / ref - 1)))
-        return mo * outer + mi * inner
+    init() { let w = restLoad; load = w }
+    /// What each tyre carries when the car stands (N).
+    private var restLoad: SIMD4<Float> {
+        let f: Float = m * g * b / (a + b) * 0.5, q: Float = m * g * a / (a + b) * 0.5
+        return SIMD4<Float>(f, f, q, q)
     }
-    /// A tyre's side force against its slip (both scaled to 1): rising to a peak, a tenth less far beyond it.
-    private func tyre(_ x: Float) -> Float {
-        let t: Float = max(0, min(1, (abs(x) - 1.6) / 2.6)); let fall: Float = 1 - 0.1 * t * t * (3 - 2 * t)
-        return tanh(x) * fall
+    /// A tyre's pull against its slip, both scaled to 1.
+    private static func shape(_ rho: Float) -> Float { return sin(tyreC * atan(tyreB * rho)) }
+    private static func torque(_ revs: Float) -> Float {
+        if revs > 8200 { return 0 }
+        let k: Float = clamp(revs / 1000, 0, 7.999); let i: Int = Int(k); let part: Float = k - Float(i)
+        return torqueAt[i] + (torqueAt[i + 1] - torqueAt[i]) * part
     }
-
-    /// How far the front wheels turn at full steering at this speed (radians): full lock at a walk, falling quickly with speed.
-    /// (23 December, tried in a line-for-line copy of this model, Experiments/SaltlineBake/carsim: with 0.52 / (1 + u / 16) and
-    /// an arrow that reached full lock in a third of a second, a quarter-second tap turned the car 9 to 14 degrees at any speed
-    /// and a left-right pair of taps put it 3.5 to 11 m sideways with the nose still 3 to 16 degrees off: into the rail. That
-    /// was the "spinning oddly". Now the same taps turn it 3 to 5 degrees and change lane cleanly; held for a second the car
-    /// still corners at the tyres' limit, 0.92 to 1.0 g.)
-    /// (With the grippier tyres of 23 December the lock falls a little sooner, 10 m/s in place of 12, so a tap still turns the car 3 to 5 degrees.)
+    /// How far the rear tyres are past their grip (0 to 1) at this slip angle, as the help counts it.
+    private func sliding(_ tail: Float, _ au: Float) -> Float {
+        let past: Float = DriveCar.clamp((abs(tail) - 0.06) / 0.06, 0, 1), fast: Float = DriveCar.clamp((au - 6) / 5, 0, 1)
+        return past * fast * assist
+    }
+    /// How far the front wheels turn at full steering at this speed (radians): full lock at a walk, falling quickly with speed, so that a
+    /// tap of an arrow turns the car 3 to 5 degrees at any speed.
     func lock(at au: Float) -> Float { return 0.5 / (1 + pow(au / 10, 1.2)) }
 
-    func step(_ dt: Float, throttleIn: Float, brakeIn: Float, steerIn: Float) {
+    /// The car stands: all that moves in it comes to rest.
+    func rest() {
+        u = 0; v = 0; r = 0; steer = 0; ax = 0; ay = 0; axNow = 0; ayNow = 0; thFoot = 0; brFoot = 0; stillT = 0; bank = 0; gearNow = 1; rpm = 900; shiftT = 0; blipT = 0
+        wheelW = SIMD4<Float>(0, 0, 0, 0); railPush = 0; wheelSlip = 0; engineTorque = 0; slide = 0; settle()
+    }
+
+    /// `dt` seconds of driving, in fixed steps of 1/120 s (what is left over waits for the next frame). `road`: the road under each
+    /// wheel, above (+) or below the chassis plane (m).
+    func advance(_ dt: Float, throttleIn: Float, brakeIn: Float, steerIn: Float, road: [Float]) {
         throttle = throttleIn; brake = brakeIn
-        let L: Float = a + b; let sg: Float = u >= 0 ? 1 : -1; let au: Float = abs(u)
-        // Steering: less lock with speed; never far past the angle at which the front tyres grip best (more only scrubs);
-        // and when the tail steps out and the driver is not holding full lock, the wheel turns into the slide as a wheel let go does.
-        let maxSteer: Float = lock(at: au); let sIn: Float = max(-1, min(1, steerIn)); var target: Float = sIn * maxSteer
-        let flow: Float = atan2(v + a * r, max(au, 3))
-        let beta: Float = abs(atan2(v, max(au, 3))); var w: Float = max(0, min(1, (beta - 0.05) / 0.09)); w = w * w * (3 - 2 * w)
+        guard road.count == 4, dt > 0 else { return }
+        let under = SIMD4<Float>(road[0], road[1], road[2], road[3])
+        bank += dt; let whole: Float = (bank * 120 + 0.01).rounded(.down); let n: Int = min(12, max(0, Int(whole)))
+        bank = max(0, bank - Float(n) / 120); if bank > 1.0 / 120 { bank = 0 }
+        if n == 0 { return }
+        for _ in 0..<(n * 4) { step(1.0 / 480, throttleIn, brakeIn, steerIn, under) }
+    }
+
+    private func step(_ dt: Float, _ thIn: Float, _ brIn: Float, _ steerIn: Float, _ road: SIMD4<Float>) {
+        let L: Float = a + b, half: Float = track * 0.5; let sg: Float = u >= 0 ? 1 : -1; let au: Float = abs(u); let R: Float = wheelR
+        // a foot takes a tenth of a second to press a pedal
+        thFoot += DriveCar.clamp(thIn - thFoot, -14 * dt, 10 * dt); brFoot += DriveCar.clamp(brIn - brFoot, -14 * dt, 8 * dt)
+        let th: Float = thFoot, br: Float = brFoot
+
+        // Steering: less lock with speed; never far past the angle at which the front tyres grip best (more only scrubs); when the
+        // tail steps out and the driver is not holding full lock, the wheel turns into the slide as a wheel let go does; and while
+        // the tail slides, the wheel is not let turn it further round.
+        let sIn: Float = DriveCar.clamp(steerIn, -1, 1); var target: Float = sIn * lock(at: au)
+        let flow: Float = atan2(v + a * r, max(au, 3)); let beta: Float = abs(atan2(v, max(au, 3)))
+        let tail: Float = atan2(v - b * r, max(au, 2.5)); let slip: Float = sliding(tail, au); escOn = slip > 0.05
+        var w: Float = DriveCar.clamp((beta - 0.05) / 0.09, 0, 1); w = w * w * (3 - 2 * w)
         if u > 6 {
-            let into: Float = max(-0.42, min(0.42, flow))
+            let into: Float = DriveCar.clamp(flow, -0.42, 0.42)
             target += (1 - abs(sIn)) * w * into * assist
-            let lim: Float = 0.10 + 0.10 * (1 - assist)             // (the front tyres held near the angle at which they grip best: 0.16 let them scrub well past it)
-            target = max(flow - lim, min(flow + lim, target))
+            let lim: Float = slipF * (0.95 + 0.7 * (1 - assist)); let held: Float = lim * (1 - 1.4 * slip)
+            let low: Float = flow - (tail > 0 ? held : lim), high: Float = flow + (tail < 0 ? held : lim)
+            target = DriveCar.clamp(target, low, high)
         }
-        let rate: Float = 2.4 + 2.6 * w
-        steer += max(-rate * dt, min(rate * dt, target - steer))
-        // the load on each axle (weight, downforce, what braking and power move between them) and what its tyres can hold
-        let down: Float = 0.5 * 1.225 * clA * u * u; let dFz: Float = m * ax * h / L
-        let restF: Float = m * g * b / L, restR: Float = m * g * a / L
-        let fzf: Float = max(600, restF + down * 0.45 - dFz), fzr: Float = max(600, restR + down * 0.55 + dFz)
-        let side: Float = m * abs(ay) * h / track; let mu0: Float = muDry * (1 - 0.22 * wet) * surface
-        let capF: Float = axleGrip(fzf, side * rollF, mu0, restF), capR: Float = axleGrip(fzr, side * (1 - rollF), mu0, restR)
-        let latF: Float = min(abs(ay) * m * b / L, 0.9 * capF), latR: Float = min(abs(ay) * m * a / L, 0.9 * capR)
-        var drive: Float = 0, brakeFront: Float = 0, brakeRear: Float = 0
-        absOn = false; tcOn = false
-        blipT = max(0, blipT - dt)
-        if brakeIn > 0.1 && u < 0.8 && throttleIn < 0.1 {            // held brake at a standstill: reverse
-            drive = u > -8 ? -4_500 * brakeIn : 0; wheelSlip = 0; gearNow = 1; rpm += (1800 - rpm) * min(1, dt * 6); engineTorque = 0
+        let rate: Float = (2.4 + 2.6 * w) * dt
+        steer += DriveCar.clamp(target - steer, -rate, rate)
+
+        // What each tyre carries: its spring's push, and what the wheels and axles themselves move over; and what it can hold with it.
+        let un: Float = m - ms; let dLong: Float = un * axNow * h / L * 0.5, dSide: Float = un * ayNow * h / track * 0.5
+        let rest0: SIMD4<Float> = restLoad; let base: Float = muDry * (1 - 0.22 * wet)
+        var cap = SIMD4<Float>(0, 0, 0, 0)
+        for i in 0..<4 {
+            let ahead: Float = i < 2 ? -dLong : dLong, aside: Float = i % 2 == 0 ? -dSide : dSide
+            let fz: Float = max(0, load[i] + ahead + aside)
+            let ground: Float = 1 - 0.35 * (i % 2 == 0 ? gravelL : gravelR), wide: Float = i < 2 ? 1 : muRear
+            let tired: Float = DriveCar.clamp(1 - sens * (fz / rest0[i] - 1), 0.7, 1.12)
+            cap[i] = base * ground * wide * tired * fz
+        }
+
+        // How each tyre moves over the road: its slip along and sideways (1: where it pulls most), and what is left of its grip along
+        // the road beside what the corner takes.
+        let cs: Float = cos(steer), sn: Float = sin(steer)
+        var vl = SIMD4<Float>(0, 0, 0, 0), den = SIMD4<Float>(1, 1, 1, 1), nx = SIMD4<Float>(0, 0, 0, 0), ny = SIMD4<Float>(0, 0, 0, 0), room = SIMD4<Float>(0, 0, 0, 0)
+        for i in 0..<4 {
+            let px: Float = i < 2 ? a : -b, py: Float = i % 2 == 0 ? half : -half
+            let vx: Float = u - py * r, vy: Float = v + px * r
+            let along: Float = i < 2 ? vx * cs + vy * sn : vx, across: Float = i < 2 ? vy * cs - vx * sn : vy
+            let d: Float = max(abs(along), 2.5); vl[i] = along; den[i] = d
+            nx[i] = (wheelW[i] * R - along) / d / slipX; ny[i] = -across / d / (i < 2 ? slipF : slipR)
+            let q: Float = DriveCar.shape(min(abs(ny[i]), 1)); let left: Float = max(1 - q * q, 0.03)
+            room[i] = cap[i] * left.squareRoot()
+        }
+        // (going straight, or with one side on gravel, both wheels of an axle get what the weaker one can hold: the car stays straight)
+        let bend: Float = min(1, abs(ayNow) / 3) * (1 - abs(gravelL - gravelR))
+        let weakF: Float = min(room[0], room[1]), weakR: Float = min(room[2], room[3])
+        var hold = SIMD4<Float>(0, 0, 0, 0)
+        for i in 0..<4 { let weak: Float = i < 2 ? weakF : weakR; hold[i] = weak + (room[i] - weak) * bend }
+
+        // The engine and the gearbox; the brakes.
+        var drive: Float = 0, frontBrake: Float = 0, rearBrake: Float = 0
+        absOn = false; tcOn = false; wheelSlip = 0; blipT = max(0, blipT - dt)
+        let atRest: Bool = (au < 0.3 || u < 0) && br > 0.1 && th < 0.1
+        stillT = atRest ? stillT + dt : 0
+        let reversing: Bool = stillT > 0.45 && !parked              // the brake held for half a second at a standstill: reverse
+        if reversing {
+            drive = u > -8 ? -4_500 * R * br : 0; gearNow = 1; rpm += (1800 - rpm) * min(1, dt * 6); engineTorque = 0
         } else {
-            let wheelRpm: Float = au / wheelR * 9.5493
+            let roadRpm: Float = au / R * 9.5493
             shiftT = max(0, shiftT - dt)
-            if shiftT == 0 {
-                let fd: Float = DriveCar.finalDrive
-                let up: Float = wheelRpm * DriveCar.ratios[gearNow - 1] * fd                       // the revs in this gear,
-                let dn: Float = gearNow > 1 ? wheelRpm * DriveCar.ratios[gearNow - 2] * fd : 0      // in the one below,
-                let nx: Float = gearNow < 6 ? wheelRpm * DriveCar.ratios[gearNow] * fd : 0          // and in the one above
-                let dnAt: Float = brakeIn > 0.1 ? 6200 : 4300
-                if gearNow < 6, up > 7700 { gearNow += 1; shiftT = 0.09 }
-                else if gearNow > 1, dn < dnAt { gearNow -= 1; shiftT = 0.07; blipT = 0.16 }
-                else if gearNow < 6, throttleIn < 0.4, brakeIn < 0.1, up > 5200, nx > 3000 { gearNow += 1; shiftT = 0.09 }     // cruising: a higher gear
-                else if gearNow > 1, throttleIn > 0.85, dn < 6800 { gearNow -= 1; shiftT = 0.07; blipT = 0.16 }             // foot down: kick-down
-            }
-            let ratio: Float = DriveCar.ratios[gearNow - 1] * DriveCar.finalDrive
-            let slipRpm: Float = 900 + 2600 * throttleIn * max(0, 1 - au / 9)          // pulling away, the clutch slips
-            let rpmWant: Float = max(slipRpm, wheelRpm * ratio)
-            let chase: Float = blipT > 0 ? 30 : 14                                      // (a down-change blips the revs up to meet the lower gear)
+            if shiftT == 0 { changeGear(roadRpm, th, br) }
+            let gearing: Float = DriveCar.ratios[gearNow - 1] * DriveCar.finalDrive
+            let turning: Float = max(0, (wheelW[2] + wheelW[3]) * 0.5) * 9.5493
+            let slipRpm: Float = 900 + 2600 * th * max(0, 1 - au / 9)          // pulling away, the clutch slips
+            let rpmWant: Float = max(slipRpm, turning * gearing); let chase: Float = blipT > 0 ? 30 : 14
             rpm += (rpmWant - rpm) * min(1, dt * chase)
-            let xr: Float = (rpm - 5900) / 5900; let torque: Float = rpm > 8200 ? 0 : 570 * max(0.4, 1 - 0.55 * xr * xr)
             let cut: Float = shiftT > 0 ? 0.1 : 1
-            let asked: Float = throttleIn * torque * ratio * 0.9 / wheelR * cut
-            engineTorque = throttleIn * torque * cut
-            // traction control: no more drive than the rear tyres have left after cornering
-            let roomSq: Float = max(capR * capR - latR * latR, 0.12 * capR * capR)
-            let grip: Float = 0.97 * roomSq.squareRoot()
-            wheelSlip = max(0, asked / max(grip, 1) - 1); tcOn = asked > grip; drive = min(asked, grip)
-            // anti-lock: each axle brakes with what its tyres have left after cornering (62 % of the effort at the front)
-            let limFsq: Float = max(capF * capF - latF * latF, 0.2 * capF * capF), limRsq: Float = max(capR * capR - latR * latR, 0.2 * capR * capR)
-            let limF: Float = 0.96 * limFsq.squareRoot(), limR: Float = 0.9 * limRsq.squareRoot()
-            var eng: Float = 0
-            if u > 1 {                                                   // engine braking, easing in as the throttle closes, less in a corner
-                let closed: Float = max(0, 1 - throttleIn / 0.15); let inCorner: Float = 1 - 0.8 * min(1, abs(ay) / 8)
-                let engBrake: Float = (25 + 0.011 * rpm) * ratio / wheelR * closed * inCorner
-                eng = min(engBrake, limR)
+            engineTorque = th * DriveCar.torque(rpm) * cut * (1 - 0.6 * slip)
+            drive = engineTorque * gearing * 0.9
+            let lean: Float = min(1, abs(ayNow) / 8)
+            if u > 1 {                                                         // engine braking, easing in as the throttle closes, less in a corner
+                let closed: Float = max(0, 1 - th / 0.15); let inner: Float = 1 - 0.8 * lean
+                drive -= (25 + 0.011 * rpm) * gearing * closed * inner
             }
-            drive -= eng
-            let dirB: Float = sg * min(1, au / 0.4)
-            // (in a bend the rear brakes do less, as a car's brake-force distribution does: braking hard in a 150 km/h bend the tail
-            //  stepped out 8 degrees with the new tyres, 2.6 with this)
-            let ebd: Float = 1 - 0.6 * min(1, abs(ay) / 8)
-            let askF: Float = brakeIn * brakeMax * 0.62, askR: Float = brakeIn * brakeMax * 0.38 * ebd; let roomR: Float = max(0, limR * ebd - eng)
-            absOn = (askF > limF || askR > roomR) && au > 2
-            brakeFront = min(askF, limF) * dirB; brakeRear = min(askR, roomR) * dirB
+            let press: Float = br * brakeMax * 0.5 * R
+            frontBrake = press * 0.62; rearBrake = press * 0.38 * (1 - 0.5 * lean)
         }
-        let brakeF: Float = brakeFront + brakeRear
-        let rolling: Float = (190 + dragExtra) * sg * min(1, au / 0.3); let dragF: Float = 0.5 * 1.225 * cdA * u * au
-        var fx: Float = drive - brakeF - dragF - rolling
-        let denom: Float = max(au, 2.5)
-        let af: Float = atan2(v + a * r, denom) - steer * sg; let ar: Float = atan2(v - b * r, denom)
-        // a tyre driving or braking has less left for the side (the friction circle)
-        let rearX: Float = drive - brakeRear, frontX: Float = -brakeFront
-        let fyfRoom: Float = max(capF * capF - frontX * frontX, 0), fyrRoom: Float = max(capR * capR - rearX * rearX, 0)
-        let fyfMax: Float = max(fyfRoom.squareRoot(), 0.28 * capF), fyrMax: Float = max(fyrRoom.squareRoot(), 0.28 * capR)
-        let fyf: Float = -fyfMax * tyre(cf * af / fyfMax), fyr: Float = -fyrMax * tyre(cr * ar / fyrMax)
-        // the differential resists its two wheels turning at different speeds (more under power): a steadying turn
-        let dw: Float = r * track / wheelR; let lockM: Float = (260 + 0.22 * abs(rearX)) * tanh(dw / 1.2)
-        var mz: Float = -lockM * track * 0.5 + pull
-        // stability control: when the rear axle slips well past its grip, the outer front wheel is braked (a turn against the
-        // slide, and speed off); none below 30 km/h
-        let past: Float = max(0, min(1, (abs(ar) - 0.05) / 0.06)); let fastEnough: Float = max(0, min(1, (au - 8) / 6))
-        let e: Float = past * fastEnough * assist; let escF: Float = e * 0.6 * capF
-        let against: Float = ar > 0 ? 1 : -1
-        mz += against * escF * track * 0.5; fx -= escF * sg; escOn = e > 0.05
-        let cs: Float = cos(steer), ss: Float = sin(steer)
-        let du: Float = (fx - fyf * ss) / m + v * r
-        let dv: Float = (fyf * cs + fyr) / m - u * r
-        let dr: Float = (a * fyf * cs - b * fyr + mz) / iz
-        u += du * dt; v += dv * dt; r += dr * dt
-        if abs(u) < 4 {                                              // slow: the car follows its wheels (no slip maths near zero speed)
-            let k: Float = 1 - abs(u) / 4; r = r * (1 - k) + (u * tan(steer) / L) * k; v *= (1 - k * min(1, 10 * dt))
-        }
-        if abs(u) < 0.25 && throttleIn < 0.05 && brakeIn < 0.05 { u *= max(0, 1 - 3 * dt) }
-        ax = ax + ((fx / m) - ax) * min(1, dt * 8); ay = ay + ((dv + u * r) - ay) * min(1, dt * 8)
-        let bodySlip: Float = abs(atan2(v, max(abs(u), 1))) * 4; let spinUp: Float = max(0, abs(rearX) / max(capR, 1) - 0.9) * 2
-        slide = min(1, bodySlip + spinUp)
-        let c: Float = cos(yaw), s: Float = sin(yaw); let vx: Float = c * u - s * v, vy: Float = s * u + c * v
-        pos += SIMD2<Float>(vx, vy) * dt; yaw += r * dt
-        spin += u / wheelR * dt; if spin > 1000 || spin < -1000 { spin = spin.truncatingRemainder(dividingBy: 2 * .pi) }
-        // Each wheel's own speed: the inner wheels of a corner turn slower than the outer; braking at the tyres' limit, the
-        // anti-lock lets the wheels slow, lets go, and bites again; with more throttle than the rear tyres carry (a standing
-        // start), the rear wheels run ahead of the road before the electronics catch them.
         absT += dt; if absT > 400 { absT -= 400 }
-        let half: Float = r * track * 0.5
-        let rollL: Float = (u - half) / wheelR, rollR: Float = (u + half) / wheelR
-        let ask: Float = abs(brakeF) / max(capF + capR, 1)
-        let lock: Float = absOn ? 0.10 + 0.07 * sin(absT * 75) : 0.05 * ask
-        let lockR: Float = absOn ? 0.10 + 0.07 * sin(absT * 75 + 1.9) : 0.05 * ask        // (each wheel's valve works on its own: the two sides are not in step)
-        let low: Float = max(0, 1 - au / 14); let spinOver: Float = min(0.6, wheelSlip * 0.5) * (0.25 + 0.75 * low)
-        let ahead: Float = u >= -0.5 ? 1 : -1
-        let extra: Float = ahead * spinOver * max(abs(u) / wheelR, 14)
-        let ease: Float = min(1, dt * 30)
-        let wantFL: Float = rollL * (1 - lock), wantFR: Float = rollR * (1 - lockR)
-        let wantRL: Float = rollL * (1 - 0.5 * lockR) + extra, wantRR: Float = rollR * (1 - 0.5 * lock) + extra
-        wheelW[0] += (wantFL - wheelW[0]) * ease; wheelW[1] += (wantFR - wheelW[1]) * ease
-        wheelW[2] += (wantRL - wheelW[2]) * ease; wheelW[3] += (wantRR - wheelW[3]) * ease
+        let gearing: Float = DriveCar.ratios[gearNow - 1] * DriveCar.finalDrive
+        let rearInertia: Float = 1.6 + 0.06 * gearing * gearing                 // (a rear wheel turns half the engine with it)
+        let lockMost: Float = 60 + 0.2 * abs(drive); let lockT: Float = DriveCar.clamp(150 * (wheelW[2] - wheelW[3]), -lockMost, lockMost)
+
+        // The tyres' forces, and each wheel's own turning (solved with the force it causes, so that it is steady at any speed).
+        var sumX: Float = 0, sumY: Float = 0, sumTurn: Float = 0, heatF: Float = 0, heatR: Float = 0, worst: Float = 0
+        for i in 0..<4 {
+            let rear: Bool = i >= 2, left: Bool = i % 2 == 0
+            let px: Float = rear ? -b : a, py: Float = left ? half : -half
+            var push: Float = 0, stop: Float = rear ? rearBrake : frontBrake
+            if rear {
+                push = drive * 0.5
+                if tcHelp > 0 || drive < 0 {
+                    let over: Float = DriveCar.clamp((abs(nx[i]) - 1.2) * 1.5, 0, 0.95)
+                    let grip: Float = 0.98 * hold[i] * (1 - over) + 40; let most: Float = grip * R * (1 + 4 * (1 - tcHelp))
+                    if push > most { wheelSlip = max(wheelSlip, push / max(most, 1) - 1); push = most; tcOn = true }
+                    else if push < -most { push = -most }
+                }
+                push += left ? -lockT : lockT
+            }
+            if stop > 0 {
+                let way: Float = vl[i] >= 0 ? 1 : -1; let over: Float = DriveCar.clamp((-nx[i] * way - 1.2) * 2, 0, 0.9)
+                let beat: Float = left ? absT * 75 : absT * 75 + 1.9               // (the two sides' valves are not in step)
+                let share: Float = 0.80 + 0.03 * sin(beat); let most: Float = share * hold[i] * (1 - over) * R * (1 + 4 * (1 - absHelp))
+                if stop > most && au > 2 { stop = most; absOn = true }
+            }
+            // stability control brakes the front wheel that turns the car against its slide
+            if slip > 0 && i == (tail < 0 ? 0 : 1) { stop += slip * 0.6 * cap[i] * R }
+            let rho: Float = (nx[i] * nx[i] + ny[i] * ny[i]).squareRoot() + 1e-4
+            let stiff: Float = cap[i] * DriveCar.shape(rho) / rho; let kx: Float = stiff / slipX / den[i]
+            let own: Float = rear ? rearInertia : 1.5; let soft: Float = own + dt * R * R * kx
+            var turn: Float = (own * wheelW[i] + dt * (push + R * kx * vl[i])) / soft
+            if stop > 0 { let d: Float = dt * stop / soft; turn = turn > 0 ? max(0, turn - d) : min(0, turn + d) }
+            wheelW[i] = turn
+            var fx: Float = kx * (turn * R - vl[i]), fy: Float = stiff * ny[i]
+            let all: Float = (fx * fx + fy * fy).squareRoot()
+            if all > cap[i] && all > 0 { fx *= cap[i] / all; fy *= cap[i] / all }
+            var bx: Float = rear ? fx : fx * cs - fy * sn; let by: Float = rear ? fy : fx * sn + fy * cs
+            let stones: Float = left ? gravelL : gravelR
+            bx -= (47 + 340 * stones) * sg * min(1, au / 0.3)                    // rolling, and the drag of stones
+            sumX += bx; sumY += by; sumTurn += px * by - py * bx
+            if rear { heatR += stop * abs(turn); worst = max(worst, rho) } else { heatF += stop * abs(turn) }
+        }
+        sumX -= 0.5 * 1.225 * cdA * u * au
+        axNow = sumX / m; ayNow = sumY / m
+        u += (axNow + v * r) * dt; v += (ayNow - u * r) * dt; r += sumTurn / iz * dt
+        rail(dt)
+        if au < 0.25 && th < 0.02 && !reversing {                                  // standing: every part of it comes to rest and stays there
+            let k: Float = max(0, 1 - 12 * dt); u *= k; v *= k; r *= k
+            if abs(u) < 0.004 && abs(v) < 0.004 && abs(r) < 0.004 { u = 0; v = 0; r = 0; wheelW = SIMD4<Float>(0, 0, 0, 0); axNow = 0; ayNow = 0 }
+        }
+        let ease: Float = min(1, dt * 8); ax += (axNow - ax) * ease; ay += (ayNow - ay) * ease
+        let bodySlip: Float = abs(atan2(v, max(abs(u), 1))) * 4; let past: Float = u > 1 ? max(0, worst - 1) * 0.5 : 0
+        slide = min(1, bodySlip + past)
+        let c: Float = cos(yaw), s: Float = sin(yaw); let wx: Float = c * u - s * v, wy: Float = s * u + c * v
+        pos += SIMD2<Float>(wx, wy) * dt; yaw += r * dt
+        spin += u / R * dt; if spin > 1000 || spin < -1000 { spin = spin.truncatingRemainder(dividingBy: 2 * .pi) }
         // the brakes' heat: what they turn to heat, less what the air carries off (faster at speed)
-        let pF: Float = abs(brakeFront * u) / 1_100_000, pR: Float = abs(brakeRear * u) / 1_100_000; let cool: Float = 0.10 + 0.0035 * au
-        let hotF: Float = brakeHeat.x + (pF - cool * brakeHeat.x) * dt, hotR: Float = brakeHeat.y + (pR - cool * brakeHeat.y) * dt
-        brakeHeat = SIMD2<Float>(max(0, min(1.4, hotF)), max(0, min(1.4, hotR)))
+        let cool: Float = 0.10 + 0.0035 * au
+        let hotF: Float = brakeHeat.x + (heatF / 1_100_000 - cool * brakeHeat.x) * dt, hotR: Float = brakeHeat.y + (heatR / 1_100_000 - cool * brakeHeat.y) * dt
+        brakeHeat = SIMD2<Float>(DriveCar.clamp(hotF, 0, 1.4), DriveCar.clamp(hotR, 0, 1.4))
+        springs(dt, road)
+    }
+
+    private func changeGear(_ roadRpm: Float, _ th: Float, _ br: Float) {
+        let fd: Float = DriveCar.finalDrive
+        let up: Float = roadRpm * DriveCar.ratios[gearNow - 1] * fd                       // the revs in this gear,
+        let dn: Float = gearNow > 1 ? roadRpm * DriveCar.ratios[gearNow - 2] * fd : 0      // in the one below,
+        let nx: Float = gearNow < 6 ? roadRpm * DriveCar.ratios[gearNow] * fd : 0          // and in the one above
+        let dnAt: Float = br > 0.1 ? 6200 : 4300
+        if gearNow < 6, up > 7700 { gearNow += 1; shiftT = 0.09 }
+        else if gearNow > 1, dn < dnAt { gearNow -= 1; shiftT = 0.07; blipT = 0.16 }
+        else if gearNow < 6, th < 0.4, br < 0.1, up > 5200, nx > 3000 { gearNow += 1; shiftT = 0.09 }     // cruising: a higher gear
+        else if gearNow > 1, th > 0.85, dn < 6800 { gearNow -= 1; shiftT = 0.07; blipT = 0.16 }             // foot down: kick-down
+    }
+
+    /// The rails. A corner of the car that nears one is braked so that it comes to rest just at the steel, over 60 ms whatever its speed
+    /// (a rail gives a little; nothing jumps); the push at that corner turns the car along the rail, and rubbing on it costs speed.
+    private func rail(_ dt: Float) {
+        railPush = 0; if !railOn { return }
+        let cy: Float = cos(yaw), sy: Float = sin(yaw)
+        let mx: Float = railNormal.x * cy + railNormal.y * sy, my: Float = railNormal.y * cy - railNormal.x * sy          // the normal in the car's own axes
+        let tx: Float = my, ty: Float = -mx; let middle: Float = simd_dot(pos - railPoint, railNormal)
+        for i in 0..<4 {
+            let px: Float = i < 2 ? halfLong : -halfLong, py: Float = i % 2 == 0 ? halfWide : -halfWide
+            let at: Float = middle + px * mx + py * my; let side: Float = at > 0 ? 1 : -1; let gap: Float = railGap - at * side
+            let vx: Float = u - py * r, vy: Float = v + px * r; let out: Float = (vx * mx + vy * my) * side
+            if gap > DriveCar.clamp(0.03 * out, 0, 0.45) { continue }
+            var acc: Float = 0
+            if out > 0 { acc = min(out / dt, out * out / (2 * max(gap, 0.0001))) }
+            if gap < 0 && out > -0.25 {                                               // leaning on it: eased back off, never thrown
+                let back: Float = 0.25 * min(1, -gap / 0.05); acc += DriveCar.clamp((back + out) / dt, 0, 40)
+            }
+            if acc <= 0 { continue }
+            let arm: Float = (px * my - py * mx) * side; let heavy: Float = 1 / (1 / m + arm * arm / iz)
+            let armT: Float = px * ty - py * tx; let heavyT: Float = 1 / (1 / m + armT * armT / iz)
+            let j: Float = heavy * acc * dt; let along: Float = vx * tx + vy * ty
+            let rub: Float = DriveCar.clamp(-along * heavyT * 0.5, -0.28 * j, 0.28 * j)
+            let jx: Float = -side * mx * j + tx * rub, jy: Float = -side * my * j + ty * rub
+            u += jx / m; v += jy / m; r += (px * jy - py * jx) / iz
+            axNow += jx / m / dt * 0.3; ayNow += jy / m / dt * 0.3                      // (the wheels are stopped, the body goes on toward the rail and rocks back)
+            if acc > railPush { railPush = acc; railSide = side; railFront = i < 2 }
+            if out > 0.4 { hit = max(hit, min(1, out / 5)) }
+        }
     }
 
     // The body on its springs. The sprung mass (1180 kg of the 1320) heaves, pitches and rolls on four corners: at each a
     // spring and a damper (the spring's rate taken together with the tyre's, 280 N/mm, which stands under it), an anti-roll
     // bar across the front, a rubber stop 45 mm into the travel. What moves it: the road under each wheel, the car's own
     // acceleration (it dives under the brakes, squats under power, leans out of a corner) and the wing pressing it down.
-    // Checked in the Python copy: 1.56 degrees of roll for each g (the outer front tyre 6 mm flatter), 0.99 degrees of dive
-    // at 1 g of braking (the nose 24 mm down, the tail 22 mm up), 34 mm lower at 250 km/h, 1.6 Hz with a 17 % overshoot,
-    // the same at 30 frames a second as at 120.
+    // What the springs then carry is what the tyres stand on the road with: the weight moves over as the body does.
     let ms: Float = 1180, ixx: Float = 420, iyy: Float = 1650, kF: Float = 38_800, kR: Float = 43_900, dF: Float = 3_300, dR: Float = 3_450
     let arbF: Float = 45_000, kTyre: Float = 280_000
     /// The body against the chassis plane (the plane through the four wheels): up (m), nose up (rad), left side up (rad).
     var heave: Float = 0, heaveV: Float = 0, pitchB: Float = 0, pitchV: Float = 0, rollB: Float = 0, rollV: Float = 0
     /// Each corner (front left, front right, rear left, rear right): how far its spring is pushed in (m), the load on its
     /// tyre (N), and how much flatter than at rest that tyre stands (m).
-    private(set) var travel = [Float](repeating: 0, count: 4), load = [Float](repeating: 3200, count: 4), squash = [Float](repeating: 0, count: 4)
-    func settle() { heave = 0; heaveV = 0; pitchB = 0; pitchV = 0; rollB = 0; rollV = 0; for i in 0..<4 { travel[i] = 0; squash[i] = 0 } }
-    /// The body for `dt` seconds. `road`: the road under each wheel, above (+) or below the chassis plane (m). (Stepped no
-    /// coarser than a hundredth of a second: a frame that took a quarter of a second must not throw the body about.)
-    func suspension(_ dt: Float, road: [Float]) {
-        guard road.count == 4, dt > 0 else { return }
-        let n = max(1, min(40, Int((dt / 0.01).rounded(.up)))); let h: Float = dt / Float(n)
-        for _ in 0..<n { suspensionStep(h, road: road) }
+    private(set) var travel = SIMD4<Float>(0, 0, 0, 0), load = SIMD4<Float>(3200, 3200, 3200, 3200), squash = SIMD4<Float>(0, 0, 0, 0)
+    func settle() {
+        heave = 0; heaveV = 0; pitchB = 0; pitchV = 0; rollB = 0; rollV = 0
+        travel = SIMD4<Float>(0, 0, 0, 0); squash = SIMD4<Float>(0, 0, 0, 0); load = restLoad
     }
-    private func suspensionStep(_ dt: Float, road: [Float]) {
-        let hw: Float = track * 0.5, L: Float = a + b
+    private func springs(_ dt: Float, _ road: SIMD4<Float>) {
+        let hw: Float = track * 0.5; let axs: Float = DriveCar.clamp(axNow, -25, 25), ays: Float = DriveCar.clamp(ayNow, -25, 25)
         let down: Float = 0.5 * 1.225 * clA * u * u
         var fz: Float = -down
-        var my: Float = down * (0.55 * b - 0.45 * a) + ms * ax * h
-        var mx: Float = ms * ay * h + engineTorque * 0.9
+        var my: Float = down * (0.55 * b - 0.45 * a) + ms * axs * h
+        var mx: Float = ms * ays * h + engineTorque * 0.9
+        let twist: Float = engineTorque * 0.9 / track          // (the engine rocks the body; the axle it drives hangs on the same body, so the tyres do not feel it)
         let tilt: Float = (road[0] - road[1]) / track; let bar: Float = arbF * (rollB - tilt); mx -= bar
-        let restF: Float = m * g * b / L * 0.5, restR: Float = m * g * a / L * 0.5
+        let rest0: SIMD4<Float> = restLoad
         for i in 0..<4 {
             let x: Float = i < 2 ? a : -b, y: Float = i % 2 == 0 ? hw : -hw
-            let k: Float = i < 2 ? kF : kR, d: Float = i < 2 ? dF : dR, rest: Float = i < 2 ? restF : restR
+            let k: Float = i < 2 ? kF : kR, d: Float = i < 2 ? dF : dR
             let c: Float = road[i] - (heave + x * pitchB + y * rollB)
             let cv: Float = -(heaveV + x * pitchV + y * rollV)
             var f: Float = k * c + d * cv
             if c > 0.045 { f += 3 * k * (c - 0.045) } else if c < -0.06 { f += 3 * k * (c + 0.06) }
             fz += f; my += x * f; mx += y * f
             let barF: Float = i == 0 ? -bar / track : (i == 1 ? bar / track : 0)
-            travel[i] = c; load[i] = max(0, rest + f + barF); squash[i] = max(-0.02, min(0.03, (load[i] - rest) / kTyre))
+            let back: Float = twist * (i < 2 ? 0.597 : 0.403) * (i % 2 == 0 ? 1 : -1)
+            travel[i] = c; load[i] = max(0, rest0[i] + f + barF + back); squash[i] = DriveCar.clamp((load[i] - rest0[i]) / kTyre, -0.02, 0.03)
         }
         heaveV += fz / ms * dt; pitchV += my / iyy * dt; rollV += mx / ixx * dt
-        heave = max(-0.09, min(0.09, heave + heaveV * dt)); pitchB = max(-0.07, min(0.07, pitchB + pitchV * dt)); rollB = max(-0.09, min(0.09, rollB + rollV * dt))
-        if !(heave.isFinite && pitchB.isFinite && rollB.isFinite && heaveV.isFinite && pitchV.isFinite && rollV.isFinite) { settle() }
+        heave = DriveCar.clamp(heave + heaveV * dt, -0.09, 0.09); pitchB = DriveCar.clamp(pitchB + pitchV * dt, -0.07, 0.07); rollB = DriveCar.clamp(rollB + rollV * dt, -0.09, 0.09)
+        let fine: Bool = heave.isFinite && pitchB.isFinite && rollB.isFinite && heaveV.isFinite && pitchV.isFinite && rollV.isFinite
+        if !fine { settle() }
     }
 }
 
@@ -1443,7 +1534,7 @@ final class DriveMode {
                              "nothing drawn (sky colour only)", "nothing drawn, no camera pass"]
     var lookYaw: Float = 0, lookPitch: Float = 0, lookIdle: Float = 10, looking = false
     private(set) var routeIndex = 0
-    /// The body on its springs is the car's own (DriveCar.suspension, stepped with the physics); these are its names here.
+    /// The body on its springs is the car's own (DriveCar.springs, stepped with the physics); these are its names here.
     private var bodyPitch: Float { car.pitchB }
     private var bodyRoll: Float { car.rollB }
     private var heave: Float { car.heave }
@@ -1456,7 +1547,7 @@ final class DriveMode {
     private var dustNow = SIMD4<Float>(0, 0, 0, 0), dustKindNow = SIMD4<Float>(0, 0, 0, 0)
     /// Sparks off the rail: asked for this frame (the car is against it), and as shown.
     private var sparkWant: Float = 0, sparkNow: Float = 0
-    private var camHd: Float = 0, camPos = SIMD3<Float>(0, 0, 0), camLook = SIMD3<Float>(0, 0, 0), camT: Float = 0, kick: Float = 0, started = false
+    private var camHd: Float = 0, camPos = SIMD3<Float>(0, 0, 0), camLook = SIMD3<Float>(0, 0, 0), camT: Float = 0, kick: Float = 0, fovSoft: Float = 0, started = false
     private var camAx: Float = 0, camAy: Float = 0        // the car's push and side force as the camera feels them: eased, so the far world never twitches
     /// The road's layout across (metres from its centre line): the route runs down the right-hand lane; the asphalt's edge; the rails.
     static let laneOffset: Float = 1.8, asphaltEdge: Float = 4.0, railAt: Float = 5.6
@@ -1500,9 +1591,9 @@ final class DriveMode {
 
     func reset(at i: Int) {
         let k = max(0, min(route.points.count - 2, i)); let p = route.points[k]
-        car.pos = SIMD2(p.x, p.y); car.z = p.z - 1.2; car.yaw = route.yaws[k]; car.u = 0; car.v = 0; car.r = 0; car.steer = 0
+        car.pos = SIMD2(p.x, p.y); car.z = p.z - 1.2; car.yaw = route.yaws[k]; car.rest()
         routeIndex = k; camHd = car.yaw; started = false; lapStart = CACurrentMediaTime(); marks.lift(); roadRoll = 0; wheelTwist = 0
-        car.settle(); dustNow = SIMD4<Float>(0, 0, 0, 0)
+        dustNow = SIMD4<Float>(0, 0, 0, 0)
         timing = false; lapClock = 0; finishedFor = -1; finishIndex = min(route.points.count - 130, k + 1000)
     }
 
@@ -1521,10 +1612,11 @@ final class DriveMode {
     func advance(dt: Float, surface: SurfaceWorld?, camera: inout ViewCamera, pad: GCExtendedGamepad?) {
         let arrowWant: Float = (leftHeld ? 1 : 0) - (rightHeld ? 1 : 0)
         // An arrow is a switch; a steering wheel is turned by hand. The steering eases toward a held arrow (two thirds of the way in
-        // 0.4 s, nearly all of it in a second), so a tap is a small correction and a hold is a corner; let go, it runs back to
-        // straight in a fifth of a second.
-        if abs(arrowWant) > abs(arrow) + 0.0001 && arrowWant * arrow >= 0 { arrow += (arrowWant - arrow) * (1 - exp(-dt / 0.4)) }
-        else { arrow += max(-dt * 5, min(dt * 5, arrowWant - arrow)) }
+        // 0.35 s at a walk, in 0.45 s at 200 km/h), so a tap is a small correction and a hold is a corner; let go, it runs back to
+        // straight in a fifth of a second, at speed in a quarter.
+        let quick: Float = min(1, abs(car.u) / 55); let turnTime: Float = 0.35 + 0.1 * quick, backRate: Float = dt * (5 - quick)
+        if abs(arrowWant) > abs(arrow) + 0.0001 && arrowWant * arrow >= 0 { arrow += (arrowWant - arrow) * (1 - exp(-dt / turnTime)) }
+        else { arrow += max(-backRate, min(backRate, arrowWant - arrow)) }
         var steer = max(-1, min(1, steerIn + arrow)), th: Float = gas ? 1 : 0, br: Float = brakePedal ? 1 : 0
         if auto {                                                       // two clean laps (pictures in the first; each lap's mean GPU time), then a part left out every 1.5 s
             if laps >= 2, !waiting { probeClock += dt }
@@ -1570,8 +1662,13 @@ final class DriveMode {
         // (in daylight the road is drying: water lies only in its low places, and the tyres run on dry asphalt nearly everywhere)
         let wetRoadNow: Float = surface?.wetness ?? 0.85
         car.wet = renderer.skyMap.z > 2.5 ? min(wetRoadNow, 0.3) : wetRoadNow
-        let n = 4; let h = dt / Float(n)
-        for _ in 0..<n { car.step(h, throttleIn: th, brakeIn: br, steerIn: steer); car.suspension(h, road: roadUnder) }
+        // The rails (steel 5.6 m either side of the road's middle, which lies 1.8 m left of the route) are the car's own to meet, corner by
+        // corner, inside its steps: DriveCar.rail.
+        let r0: SIMD3<Float> = route.points[routeIndex], a0: Float = route.yaws[routeIndex]; let across0 = SIMD2<Float>(-sin(a0), cos(a0))
+        car.railOn = true; car.railNormal = across0; car.railPoint = SIMD2<Float>(r0.x, r0.y) + across0 * DriveMode.laneOffset
+        car.railGap = DriveMode.railAt - 0.08; car.halfLong = renderer.carLength * 0.5; car.halfWide = renderer.carWidth * 0.5
+        car.parked = waiting || finishedFor >= 0 || (auto && DriveMode.crawlKmh < 0.5)
+        car.advance(dt, throttleIn: th, brakeIn: br, steerIn: steer, road: roadUnder)
         if !(car.u.isFinite && car.v.isFinite && car.r.isFinite && car.pos.x.isFinite && car.pos.y.isFinite && car.yaw.isFinite) { let shots = shotCount; reset(at: routeIndex); shotCount = shots }
         // The road's edges. The route is the middle of the right-hand lane, 1.8 m right of the road's centre line; the asphalt ends
         // 4.0 m from the centre and the guard rails stand 5.6 m from it. (Until 22 December the car was held 4.55 m either side of
@@ -1591,34 +1688,16 @@ final class DriveMode {
         let c = route.points[routeIndex], ry = route.yaws[routeIndex]; let t = SIMD2(cos(ry), sin(ry)), nl = SIMD2(-t.y, t.x)
         let lat = simd_dot(car.pos - SIMD2(c.x, c.y), nl)
         let latC: Float = lat - DriveMode.laneOffset                  // metres left of the road's centre line
-        // the room the car's own shape takes toward a rail: half its width going straight, more when it is turned across the road
-        var rel: Float = car.yaw - ry; rel = atan2(sin(rel), cos(rel))
-        let halfW: Float = renderer.carWidth * 0.5, halfL: Float = renderer.carLength * 0.5
-        let reachOut: Float = halfW * abs(cos(rel)) + halfL * abs(sin(rel))
-        let limit: Float = max(1.5, DriveMode.railAt - 0.08 - reachOut)
-        if abs(latC) > limit {
-            let sideSign: Float = latC > 0 ? 1 : -1
-            car.pos -= nl * (latC - sideSign * limit)
-            // steel on steel: sparks from the corner that touches (the nose if the car points into the rail, else the tail)
-            sparkWant = min(1, abs(car.u) / 12); renderer.sparks.x = sideSign; renderer.sparks.y = rel * sideSign > 0 ? 1.3 : -1.3
-            let cy: Float = cos(car.yaw), sy: Float = sin(car.yaw); let wx0: Float = cy * car.u - sy * car.v, wy0: Float = sy * car.u + cy * car.v; var vw = SIMD2<Float>(wx0, wy0)
-            let vn: Float = simd_dot(vw, nl)
-            if vn * sideSign > 0 {
-                // going into it: the steel takes the sideways speed (giving a little back), scrubs speed along its length by how
-                // hard it was hit, and turns the car along itself
-                vw -= nl * vn * 1.2; let k: Float = max(0.55, 1 - abs(vn) * 0.045); vw *= k
-                car.u = cy * vw.x + sy * vw.y; car.v = -sy * vw.x + cy * vw.y; car.r *= 0.4; car.hit = max(car.hit, min(1, abs(vn) / 5))
-                car.rollV -= sideSign * min(1, abs(vn) / 5) * 0.3          // the wheels are stopped, the body goes on toward the rail and rocks back
-                var along: Float = rel; if along > 1.5708 { along -= 3.14159 } else if along < -1.5708 { along += 3.14159 }
-                let straighten: Float = min(1, abs(vn) * 0.12 + 0.15); car.yaw -= along * straighten * 0.5
-            }
-            car.u *= max(0, 1 - 1.6 * dt)                             // and rubbing along it costs speed for as long as it lasts
+        // against a rail: sparks from the corner that touches; and should the car ever stand beyond one, it is put back
+        if car.railPush > 1.5 {
+            sparkWant = min(1, abs(car.u) / 12); renderer.sparks.x = car.railSide; renderer.sparks.y = car.railFront ? 1.3 : -1.3
         }
+        let beyond: Float = abs(latC) - (DriveMode.railAt - renderer.carWidth * 0.5)
+        if beyond > 0.4 { car.pos -= nl * (latC > 0 ? beyond : -beyond); car.v = 0; car.r = 0 }
         // gravel: a wheel past the asphalt's edge grips less and drags; with one side only on it the drag turns the car toward it
         let wheelOut: Float = 0.93
         let onL: Float = latC + wheelOut > DriveMode.asphaltEdge ? 1 : 0, onR: Float = latC - wheelOut < -DriveMode.asphaltEdge ? 1 : 0
-        let rolling: Float = min(1, abs(car.u) / 3)
-        car.surface = 1 - 0.2 * (onL + onR); car.dragExtra = 650 * (onL + onR) * rolling; car.pull = (onL - onR) * 650 * wheelOut * rolling
+        car.gravelL = onL; car.gravelR = onR
         onGravel = onL + onR
         if routeIndex <= 1 || routeIndex >= route.points.count - 2 {
             let along = simd_dot(car.pos - SIMD2(c.x, c.y), t)
@@ -1649,7 +1728,7 @@ final class DriveMode {
                 }
             }
         } else { car.z += (c.z - 1.2 - car.z) * min(1, dt * 5) }
-        // The road under each wheel, for the springs (DriveCar.suspension, stepped with the physics above). What of the ground
+        // The road under each wheel, for the springs (DriveCar.springs, stepped with the physics above). What of the ground
         // is not a flat plane; the road's grain (asphalt is never flat: a few millimetres over a car's length, a millimetre
         // over a stride; the shoulder's stones are rough and its ground uneven); and the road's long waves, 6 mm over 15 m,
         // which the wheels follow unseen and the body floats over: at 90 km/h it rises and falls 5 mm and nods a sixth of a
@@ -1784,7 +1863,8 @@ final class DriveMode {
         let filmCam = camMode == 0 && !LaunchArgs.all.contains("-wide-camera")
         let backs: [Float] = [filmCam ? 5.98 : 5.9, 8.4, 4.7, 5.9, 5.9], ups: [Float] = [filmCam ? 1.9 : 1.75, 2.6, 1.08, 1.75, 1.75]
         let ease: Float = 1 - exp(-dt * 2.2); camAx += (car.ax - camAx) * ease; camAy += (car.ay - camAy) * ease
-        let pull: Float = max(-0.9, min(0.75, camAx * 0.09)); let back: Float = backs[camMode] + pull
+        let pull: Float = max(-0.9, min(0.75, camAx * 0.09)); let stretch: Float = filmCam ? 0.25 * min(1, sp / 70) : 0          // (at speed the car draws away a hand's breadth or two)
+        let back: Float = backs[camMode] + pull + stretch
         let up: Float = ups[camMode] + max(-0.25, min(0.12, camAx * 0.025))
         let ah: Float = camHd + lookYaw, cp: Float = cos(lookPitch), spi: Float = sin(lookPitch)
         let sideOn: Float = abs(lookYaw) < 0.05 ? 1 : 0; let side: Float = max(-0.6, min(0.6, -camAy * (filmCam ? 0.02 : 0.05))) * sideOn
@@ -1812,7 +1892,19 @@ final class DriveMode {
         // a camera on a car shakes a little: faster, more; and the road's bumps come through
         let tt = Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 1000)), sf = min(1, sp / 30)
         kick += ((th) * min(1, sp / 15) - kick) * (1 - exp(-dt * 2))
-        fov = filmCam ? 38.07 + min(1.6, sp * 0.02 + max(0, kick) * 0.6) : 50 + sp * 0.11 + kick * 3
+        // the film camera opens by at most two degrees with speed and with the throttle, slowly, so that it is felt and not seen
+        let wideWant: Float = 1.3 * min(1, sp / 70) + 0.6 * max(0, kick); fovSoft += (wideWant - fovSoft) * (1 - exp(-dt * 1.6))
+        fov = filmCam ? 38.07 + fovSoft : 50 + sp * 0.11 + kick * 3
+        // the cloud's pictures reach only so far to the side and so far round: the camera leans on those limits softly, and in the far
+        // lane or in a slide the car moves across the picture instead (without this the frame fell back to the level's own scenery)
+        if filmCam, let pb = Playback.shared {
+            let near: Float = max(0, 1 - swing * 8)                      // (a swipe round the car is free of it)
+            let held = pb.hold(eye: eye, yaw: camera.yaw, pitch: camera.pitchUp, fov: fov)
+            if near > 0 {
+                camera.eye = (eye + (held.eye - eye) * near) * inchesPerMetre
+                camera.yaw += held.yaw * near; camera.pitchUp += held.pitch * near
+            }
+        }
         if camMode == 3 {                                                // from the nose: the road alone, low and fast
             let nose = SIMD3<Float>(car.pos.x + f2.x * 2.5, car.pos.y + f2.y * 2.5, car.z + 0.62 + heave)
             camera.eye = nose * inchesPerMetre; camera.yaw = car.yaw + lookYaw; camera.pitchUp = car.pitch + bodyPitch * 0.6 + lookPitch
