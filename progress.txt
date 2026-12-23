@@ -1,19 +1,4 @@
-08:37:06
-LIFE shed built
-LIFE prop concrete_road_barrier size 1.55 x 0.64 x 0.83 m, 60928 faces
-LIFE works built
-LIFE prop ocean_buoy size 1.07 x 0.95 x 2.66 m, 12240 faces
-LIFE landing built: bank foot at 22 m (7.7 m down), waterline at 35 m, 46 steps
-LIFE barriers built
-LIFE viewpoint built
-LIFE shelter built
-LIFE house built
-LIFE watch hut built
-LIFE tank built
-LIFE prop stone_fire_pit size 1.45 x 1.43 x 0.39 m, 3887 faces
-LIFE beach built: 12 places
-LIFE birds on the wires: 78
-LIFE prop utility_box_01 size 0.52 x 0.43 x 1.12 m, 4404 faces
+08:41:07
 LIFE 32 built meshes, 87 scanned things set out
 PART p50_sky.py
 PART p55_far.py
@@ -29,9 +14,24 @@ AREA car 375.3
 AREA far removed 375.4
 AREA road_d carried 1.2026546001434326 292.5137939453125
 AREA ground baked 192 1886.8
+AREA road baked 25 2130.5
+AREA variants p_rock_07 1 meshes -> 1
+AREA rock source rock_07 14844 -> 700 triangles
+AREA variants p_boulder_01 1 meshes -> 1
+AREA rock source boulder_01 could not be simplified below 26147 - left as cards
+AREA variants p_coast_rocks_01 1 meshes -> 1
+AREA rock source coast_rocks_01 679936 -> 4999 triangles
+AREA variants p_coast_rocks_02 1 meshes -> 1
+AREA rock source coast_rocks_02 1260423 -> 5000 triangles
+AREA variants p_rock_face_01 1 meshes -> 1
+AREA rock source rock_face_01 20174 -> 3999 triangles
+AREA variants p_rock_face_02 1 meshes -> 1
+AREA rock source rock_face_02 29566 -> 4000 triangles
+AREA variants p_coast_line_01 1 meshes -> 1
+AREA rock source coast_line_01 539491 -> 8000 triangles
 ---
-Fra:1 Mem:2059.76M (Peak 4296.20M) | Time:25:39.19 | Mem:0.00M, Peak:0.00M | Scene | Initializing
-Fra:1 Mem:2059.76M (Peak 4296.20M) | Time:25:39.19 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_111
-Fra:1 Mem:2059.86M (Peak 4296.20M) | Time:25:49.21 | Mem:0.00M, Peak:0.00M | Scene | Synchronizing object | road_112
-Fra:1 Mem:2059.96M (Peak 4296.20M) | Time:25:49.21 | Mem:0.00M, Peak:0.00M | Scene | Initializing
-Fra:1 Mem:2059.96M (Peak 4296.20M) | Time:25:49.21 | Mem:0.00M, Peak:0.00M | Scene | Updating Images | Loading road_112
+AREA rock source rock_face_01 20174 -> 3999 triangles
+AREA variants p_rock_face_02 1 meshes -> 1
+AREA rock source rock_face_02 29566 -> 4000 triangles
+AREA variants p_coast_line_01 1 meshes -> 1
+AREA rock source coast_line_01 539491 -> 8000 triangles
