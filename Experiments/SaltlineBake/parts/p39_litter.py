@@ -36,7 +36,7 @@ if DAY and not AREA_RUN:
                         al = (_rg.random() - 0.5) * 0.5; x = cx + lx * lat * side + fx * al; y = cy + ly * lat * side + fy * al
                         g = _floor(x, y, z0)
                         if g is None: continue
-                        L_ = 0.05 + _rg.random() * 0.09; Wd = L_ * (0.3 + _rg.random() * 0.25); a = _rg.random() * 6.283; ca, sa = math.cos(a), math.sin(a); curl = L_ * (0.05 + _rg.random() * 0.22)
+                        L_ = 0.035 + _rg.random() ** 2 * 0.11; Wd = L_ * (0.28 + _rg.random() * 0.3); a = _rg.random() * 6.283; ca, sa = math.cos(a), math.sin(a); curl = L_ * (0.05 + _rg.random() * 0.22)
                         b = len(lv)
                         for (ux, uy, uz) in ((-L_ / 2, -Wd / 2, curl), (L_ / 2, -Wd / 2, 0.0), (L_ / 2, Wd / 2, curl * 0.6), (-L_ / 2, Wd / 2, 0.0)):
                             lv.append((g.x + ux * ca - uy * sa, g.y + ux * sa + uy * ca, g.z + 0.004 + uz))
@@ -79,8 +79,8 @@ if DAY and not AREA_RUN:
         prof = _m('POWER', _m('SUBTRACT', 1.0, _m('POWER', _m('ABSOLUTE', _m('MULTIPLY', du, 2.0)), 2.0)), 0.8)
         inside = _m('LESS_THAN', _m('ABSOLUTE', dv), _m('MULTIPLY', prof, 0.5))
         at_ = N.new('ShaderNodeAttribute'); at_.attribute_name = 'tone'
-        ramp = N.new('ShaderNodeValToRGB'); ramp.color_ramp.elements[0].color = (0.16, 0.085, 0.035, 1); ramp.color_ramp.elements[1].color = (0.42, 0.30, 0.11, 1)
-        e_ = ramp.color_ramp.elements.new(0.5); e_.color = (0.27, 0.15, 0.055, 1); L.new(at_.outputs['Fac'], ramp.inputs['Fac'])
+        ramp = N.new('ShaderNodeValToRGB'); ramp.color_ramp.elements[0].color = (0.085, 0.05, 0.028, 1); ramp.color_ramp.elements[1].color = (0.26, 0.19, 0.085, 1)          # (browns of dead leaves, a few straw-pale: the first ones were orange confetti)
+        e_ = ramp.color_ramp.elements.new(0.6); e_.color = (0.15, 0.09, 0.045, 1); L.new(at_.outputs['Fac'], ramp.inputs['Fac'])
         rib = _m('LESS_THAN', _m('ABSOLUTE', dv), 0.035)
         ribc = N.new('ShaderNodeMix'); ribc.data_type = 'RGBA'; ribc.blend_type = 'MULTIPLY'; ribc.inputs[7].default_value = (1.35, 1.3, 1.15, 1); L.new(rib, ribc.inputs[0]); L.new(ramp.outputs['Color'], ribc.inputs[6])
         L.new(ribc.outputs[2], pb.inputs['Base Color']); pb.inputs['Roughness'].default_value = 0.75; L.new(inside, pb.inputs['Alpha'])

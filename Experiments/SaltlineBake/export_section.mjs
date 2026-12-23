@@ -115,6 +115,29 @@ for (let i = a; i <= b; i++) for (const side of [1, -1]) {
   // more grass and scrub further out, so the land never looks bare
   for (let k = 0; k < 4; k++) { const [x, y] = at(10 + rng() * 120); if (W.coastDist(x, y) > 6 && rng() < 0.8) add(rng() < 0.7 ? 'grass_medium_02' : ['shrub_04', 'shrub_03', 'shrub_04', 'fern_02', 'fern_02'][Math.floor(rng() * 5)], x, y, 1.2 + rng() * 1.6); }
 }
+// The jungle at full height (23 December): behind the big leaves at the rail a wall of tall trees whose crowns reach out over
+// the verge, young trees and thick undergrowth between, so the hillside is closed green from the ground to the sky as a real
+// coastal forest is, not a slope with plants standing on it. Each place is worked out from the road metre itself (not from the
+// running random numbers), so nothing already set out moves.
+if (process.env.JUNGLE !== '0') {
+  const hh = (i, side, k) => { const v = Math.sin(i * 12.9898 + side * 78.233 + k * 37.719) * 43758.5453; return v - Math.floor(v); };
+  let nj = 0;
+  for (let i = a; i <= b; i++) for (const side of [1, -1]) {
+    const lx = -road.ty[i] * side, ly = road.tx[i] * side, px = (o, al) => [road.x[i] + lx * o + road.tx[i] * al, road.y[i] + ly * o + road.ty[i] * al];
+    const dcS = W.coastDist(road.x[i] + lx * 20, road.y[i] + ly * 20), dcO = W.coastDist(road.x[i] - lx * 20, road.y[i] - ly * 20);
+    const inland = dcS > dcO && dcS > 14;
+    const put = (m, o, al, sc) => { const [x, y] = px(o, al); if (W.coastDist(x, y) < 6) return; items.push({ m, x: +x.toFixed(2), y: +y.toFixed(2), z: +(W.ground(grids, x, y) - 0.05 * sc).toFixed(3), s: +sc.toFixed(3), r: +(hh(i, side, 91) * 6.283).toFixed(3) }); nj++; };
+    if (inland) {
+      if (hh(i, side, 1) < 0.07) put(hh(i, side, 2) < 0.5 ? 'island_tree_02' : 'island_tree_03', 10.5 + hh(i, side, 3) * 7, hh(i, side, 4) - 0.5, 2.7 + hh(i, side, 5) * 1.5);
+      if (hh(i, side, 6) < 0.05) put('island_tree_03', 18 + hh(i, side, 7) * 16, hh(i, side, 8) - 0.5, 3.2 + hh(i, side, 9) * 1.8);
+      if (hh(i, side, 10) < 0.11) put(hh(i, side, 11) < 0.55 ? 'pachira_aquatica_01' : 'tree_small_02', 8.6 + hh(i, side, 12) * 7, hh(i, side, 13) - 0.5, 1.9 + hh(i, side, 14) * 1.4);
+      for (let k = 0; k < 2; k++) if (hh(i, side, 20 + k) < 0.34) put(['calathea_orbifolia_01', 'anthurium_botany_01', 'fern_02', 'shrub_03', 'fern_02', 'anthurium_botany_01'][Math.floor(hh(i, side, 30 + k) * 6)], 6.4 + hh(i, side, 40 + k) ** 1.4 * 6, hh(i, side, 50 + k) - 0.5, 1.4 + hh(i, side, 60 + k) * 1.3);
+    } else if (dcS > 10) {
+      if (hh(i, side, 70) < 0.07) put(hh(i, side, 71) < 0.6 ? 'shrub_04' : 'fern_02', 6.5 + hh(i, side, 72) * 4, hh(i, side, 73) - 0.5, 1.0 + hh(i, side, 74) * 1.0);
+    }
+  }
+  console.log('jungle at full height: added', nj);
+}
 // palms along the sea side of the road: singles and pairs, 9 to 25 m out
 const palms = [];
 for (let i = a; i <= b; i += 9 + Math.floor(rng() * 14)) {

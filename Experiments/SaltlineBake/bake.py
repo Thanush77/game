@@ -109,6 +109,36 @@ if CAPTURE in ('pano', 'persp'):
         ct.links.new(_rl2.outputs['Position'], _fo.inputs[0]); gl.mix = -1.0          # (no glow spread over the picture: every pixel is its own place)
     except Exception:
         import traceback; traceback.print_exc()
+# ---------------------------------------------------------------- speed, as a camera records it (LOOK_SPEED in metres a second; 0: a parked car)
+# A photograph taken from a car following another at speed: the car ahead is sharp (it moves with the camera), the road, the rails
+# and the verge streak past, most at the edges of the picture, and the wheels are a blur of spokes. A frame without it shows a car
+# standing still on a road however fast it is meant to be going.
+try:
+    _spd = float(os.environ.get('LOOK_SPEED', '0') or 0)
+    if LOOK and _spd > 0 and not CAPTURE and S.get('car'):
+        _fw2 = Vector((math.cos(S['car']['yaw']), math.sin(S['car']['yaw']), 0.0)); _fps = 24.0; scn.render.fps = 24; scn.frame_set(1)
+        def _lin(o, path, a_, b_):
+            for f_, v_ in ((0, a_), (2, b_)): setattr(o, path, v_); o.keyframe_insert(path, frame=f_)
+            for fc in o.animation_data.action.fcurves:
+                fc.extrapolation = 'LINEAR'
+                for kp in fc.keyframe_points: kp.interpolation = 'LINEAR'
+        _mv = [co] + ([rig] if 'rig' in globals() else [])
+        for _o in _mv:
+            _p = _o.location.copy(); _lin(_o, 'location', _p - _fw2 * (_spd / _fps), _p + _fw2 * (_spd / _fps))
+        # the wheels turn: each about its own axle (the narrowest way through its own shape), by the road it covers
+        import re as _re
+        for _o in list(car_objs):
+            if not _re.match(r'^Wheel(Front|Rear)[LR](\.\d+)?$', _o.name) or _o.type not in ('MESH', 'EMPTY'): continue
+            _dim = list(_o.dimensions) if _o.type == 'MESH' else [0, 1, 1]; _ax = _dim.index(min(_dim)); _rad = max(_dim) * 0.5 * 0.946 or 0.33
+            _ang = (_spd / _fps) / max(_rad, 0.2); _o.rotation_mode = 'XYZ'; _e = _o.rotation_euler.copy(); _a0 = _e.copy(); _a1 = _e.copy(); _a0[_ax] -= _ang; _a1[_ax] += _ang
+            _lin(_o, 'rotation_euler', _a0, _a1)
+            for _c in _o.children:                      # the brake calipers stay where they are
+                if 'BrakePad' in _c.name:
+                    _c.rotation_mode = 'XYZ'; _ce = _c.rotation_euler.copy(); _c0 = _ce.copy(); _c1 = _ce.copy(); _c0[_ax] += _ang; _c1[_ax] -= _ang; _lin(_c, 'rotation_euler', _c0, _c1)
+        scn.frame_set(1); scn.render.use_motion_blur = True; scn.render.motion_blur_shutter = float(os.environ.get('LOOK_SHUTTER', '0.5'))
+        print('SPEED', _spd, 'm/s; moving', [o.name for o in _mv], flush=True)
+except Exception:
+    import traceback; traceback.print_exc()
 scn.render.resolution_x, scn.render.resolution_y = (1920, 1080) if HERO else (1280, 720)
 if LOOK: scn.render.resolution_x, scn.render.resolution_y = int(os.environ.get('LOOK_W', '1434')), int(os.environ.get('LOOK_H', '660'))
 if CAPTURE == 'pano': scn.render.resolution_x, scn.render.resolution_y = int(os.environ.get('CAPTURE_W', '2048')), int(os.environ.get('CAPTURE_H', '512'))
