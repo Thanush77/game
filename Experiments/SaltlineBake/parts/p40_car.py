@@ -33,7 +33,7 @@ if S.get('car') and os.path.exists(CAR):
                     # lines along its shape (rain beads on the coat blurred all of that into a dull grey)
                     # (black with a little metal flake under the coat: in its own shade the body still carries the sky's and the road's
                     #  light along its curves; solid black there was one flat dark shape)
-                    pb.inputs['Base Color'].default_value = (0.075, 0.077, 0.084, 1); pb.inputs['Metallic'].default_value = 0.8      # (0.03 until this afternoon: the shaded tail could not be read)
+                    pb.inputs['Base Color'].default_value = (0.055, 0.0565, 0.062, 1); pb.inputs['Metallic'].default_value = 0.75      # (0.03 until this afternoon: the shaded tail could not be read)
                     pb.inputs['Roughness'].default_value = 0.34; pb.inputs['Coat Weight'].default_value = 1.0; pb.inputs['Coat Roughness'].default_value = 0.02
             if m.name.startswith('Rim'):
                 pb.inputs['Base Color'].default_value = (0.05, 0.05, 0.055, 1); pb.inputs['Metallic'].default_value = 0.9; pb.inputs['Roughness'].default_value = 0.3
@@ -153,7 +153,7 @@ if S.get('car') and os.path.exists(CAR):
                 b_.inputs['Base Color'].default_value = (col[0], col[1], col[2], 1); b_.inputs['Roughness'].default_value = rough; b_.inputs['Metallic'].default_value = metal; b_.inputs['Coat Weight'].default_value = coat
                 if glow: b_.inputs['Emission Color'].default_value = (col[0], col[1], col[2], 1); b_.inputs['Emission Strength'].default_value = glow
                 return m_
-            _dmat = {'gap': _dm('skin_gap', (0.004, 0.004, 0.004), 0.8), 'trim': _dm('skin_frame', (0.05, 0.051, 0.054), 0.34, 0.6, 0.3), 'edge': _dm('skin_edge', (0.07, 0.071, 0.076), 0.25, 0.7, 1.0),
+            _dmat = {'gap': _dm('skin_gap', (0.004, 0.004, 0.004), 0.8), 'trim': _dm('skin_frame', (0.15, 0.152, 0.158), 0.36, 0.7, 0.3), 'edge': _dm('skin_edge', (0.07, 0.071, 0.076), 0.25, 0.7, 1.0),
                      'reflector': _dm('skin_reflector', (0.42, 0.012, 0.01), 0.18, 0.0, 1.0), 'amber': _dm('skin_amber', (0.6, 0.2, 0.01), 0.2, 0.0, 1.0),
                      'rain': _dm('skin_rain', (0.35, 0.012, 0.01), 0.2, 0.0, 1.0), 'led': _dm('skin_led', (1.0, 0.05, 0.03), 0.3, 0.0, 0.0, 9.0)}
             _group = {}; _n = 0
@@ -164,6 +164,19 @@ if S.get('car') and os.path.exists(CAR):
                 me_ = bpy.data.meshes.new('skin_' + mt_); me_.from_pydata(V_, [], F_); me_.update()
                 for pl in me_.polygons: pl.use_smooth = True
                 o_ = bpy.data.objects.new('skin_' + mt_, me_); scn.collection.objects.link(o_); me_.materials.append(_dmat[mt_]); o_.parent = rig; car_objs.append(o_)
+            # the game's name in cast letters under the tail grille, each corner laid on the skin (seen from behind, +X is on the left)
+            try:
+                cu_ = bpy.data.curves.new('skin_name', 'FONT'); cu_.body = 'SALTLINE'; cu_.size = 0.062; cu_.space_character = 1.7; cu_.align_x = 'CENTER'; cu_.resolution_u = 3; cu_.extrude = 0.002; cu_.offset = 0.0012
+                to_ = bpy.data.objects.new('skin_name_t', cu_); scn.collection.objects.link(to_); bpy.context.view_layer.update()
+                me_ = bpy.data.meshes.new_from_object(to_.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(to_, do_unlink=True)
+                for v in me_.vertices:
+                    h_ = _hit('rear', -v.co.x, 0.53 + v.co.y)
+                    if h_ is not None: v.co = Vector(h_[0] + h_[1] * (0.0025 + v.co.z))
+                me_.materials.clear(); me_.materials.append(_dm('skin_name', (0.62, 0.62, 0.63), 0.28, 1.0)); me_.update()
+                o_ = bpy.data.objects.new('skin_name', me_); scn.collection.objects.link(o_); o_.parent = rig; car_objs.append(o_)
+                print('CAR name set on the tail:', len(me_.polygons), 'faces', flush=True)
+            except Exception:
+                import traceback; traceback.print_exc()
             if not AREA_RUN:
                 for o in _lamps_o:                                       # the lens darker, so the strips inside it read as the lamp
                     for m_ in o.data.materials:
