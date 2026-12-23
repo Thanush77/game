@@ -4,7 +4,7 @@ from pathlib import Path
 def assemble():
     source = Path(__file__).resolve().parent / 'Sources'
     order = ['Core', 'Normals', 'Prepare', 'App', 'TestApp', 'Actors',
-             'Telegram', 'OpenWorld', 'Surface', 'Import', 'GTAIntake', 'Drive', 'Playback']
+             'Telegram', 'OpenWorld', 'Surface', 'Import', 'GTAIntake', 'Drive', 'Playback', 'Alive']
     combined = b''.join((source / (name + '.swift')).read_bytes() for name in order)
     target = source / 'CellsApp.swift'
     if target.read_bytes() != combined:

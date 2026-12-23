@@ -872,6 +872,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             let d = try DriveMode(folder: folder, device: device, auto: LaunchArgs.all.contains("-autodrive"))
             drive = d; driving = true; ViewCamera.farPlane = 400_000; renderer.lookahead = 4
             if LaunchArgs.all.contains("-playback") { Playback.shared = Playback(device: device, levelFolder: folder, documents: documents) }      // the cloud's own views where there are any (Playback.swift)
+            Alive.shared = Alive(device: device, folder: folder, daylight: d.renderer.skyMap.z > 2.5, quiet: d.sound == nil)      // the place's own life: sound, wind, clouds, surf, leaves (Alive.swift; -no-alive)
             surface.skyTexture = d.renderer.sky; surface.skyMap = SIMD4(d.renderer.skyMap.x, d.renderer.skyMap.y, d.renderer.skyMap.z, 1); surface.wetness = 0.85; surface.glowLevel = 1.6
             if d.renderer.skyMap.z > 2.5 { surface.glowLevel = 0.15; surface.wetness = 0.8; d.renderer.beam = 0 }        // daylight: lamps off, no headlight pool, the road drying
             var cam = camera; d.advance(dt: 0.001, surface: nil, camera: &cam, pad: nil); camera = cam
@@ -1173,6 +1174,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
 
             }
             d.advance(dt: dt, surface: renderer.surface, camera: &camera, pad: GCController.current?.extendedGamepad ?? GCController.controllers().first?.extendedGamepad)
+            Alive.shared?.step(dt: dt, drive: d, surface: renderer.surface)
         } else if following { followPath(now) } else if gameMode { stepGame(now) } else if freePlay { freeWalk(dt) } else { frameThings = []; walk(dt) }
         if freePlay, now - lastLocalSave > 15 { lastLocalSave = now; let tg = now - lastTelegramSave > 300; if tg { lastTelegramSave = now }; saveFree(toTelegram: tg) }
         if let tr = thingRenderer, !frameThings.isEmpty {
@@ -1181,10 +1183,12 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         } else { renderer.overlay = nil }
         if let d = drive, let sf = renderer.surface {
             let model = d.model, chassis = d.chassis, steer = d.car.steer, spins = d.car.wheelAngle, blur = d.wheelBlur, eye = camera.eye, ground = d.groundPoint, yaw = d.car.yaw, dr = d.renderer
-            let reach = sf.light(at: ground + SIMD3(0, 0, 40))?.x ?? 1
+            let past = Alive.shared?.sunPast(SIMD2(d.car.pos.x, d.car.pos.y)) ?? 1          // a cloud's shadow falls on the car as on the road
+            let reach = (sf.light(at: ground + SIMD3(0, 0, 40))?.x ?? 1) * past
             // the sun on the car's nose and on its tail: the shade of the palms passes along the body as it drives through
             let along = SIMD3<Float>(cos(yaw), sin(yaw), 0) * (1.9 * inchesPerMetre)
-            let sunNose = sf.light(at: ground + along + SIMD3(0, 0, 40))?.x ?? reach, sunTail = sf.light(at: ground - along + SIMD3(0, 0, 40))?.x ?? reach
+            let noseLit = sf.light(at: ground + along + SIMD3(0, 0, 40))?.x, tailLit = sf.light(at: ground - along + SIMD3(0, 0, 40))?.x
+            let sunNose = noseLit.map { $0 * past } ?? reach, sunTail = tailLit.map { $0 * past } ?? reach
             let was = dr.shadeEnds ?? SIMD2<Float>(sunNose, sunTail); dr.shadeEnds = was + (SIMD2<Float>(sunNose, sunTail) - was) * 0.14
             let sunT = sf.sunTravels, sunI = sf.sunIrradiance, skyR = sf.skyRadiance, ex = sf.exposure
             let showCar = d.probe != 6, showSky = true, showLife = true, birds = d.birds.instances, spd = abs(d.car.u), wetRoad = sf.wetness, marks = d.marks
@@ -1195,7 +1199,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                 let at = o.pos * inchesPerMetre; let lit: Float = sf.light(at: at + SIMD3<Float>(0, 0, 40))?.x ?? 1
                 nearCars.append((DriveTraffic.model(o), o.spin, o.paint, at, o.yaw, lit))
             }
-            let others = nearCars
+            let others = nearCars; let alive = Alive.shared, routeAt = d.routeIndex
             // how much the camera looks toward the sun (the spray glows with the sun behind it)
             let camF = camera.forward; let sunAhead: Float = pow(max(0, -(camF.x * sunT.x + camF.y * sunT.y + camF.z * sunT.z)), 3)
             renderer.overlay = { enc, vp, format in
@@ -1203,6 +1207,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                 if !Playback.drawing { dr.encodeWires(enc, vp: vp, eye: eye, format: format) }      // (a stored view has the wires in it)
                 if showLife { dr.encodeBirds(enc, vp: vp, eye: eye, birds: birds, sunTravels: sunT, sunIrradiance: sunI, sky: skyR, exposure: ex, format: format) }
                 if showCar { dr.encodeMarks(enc, vp: vp, eye: eye, marks: marks, format: format) }
+                if showLife { alive?.encode(enc, vp: vp, eye: eye, index: routeAt, sunTravels: sunT, sunIrradiance: sunI, sky: skyR, exposure: ex, stored: Playback.drawing, format: format) }
                 for o in others {                                        // the other cars on the road
                     dr.encodeOther(enc, vp: vp, model: o.0, spin: o.1, paint: o.2, eye: eye, ground: o.3, yaw: o.4, sunTravels: sunT, sunIrradiance: sunI, sunReach: o.5, sky: skyR, exposure: ex, wetRoad: wetRoad, format: format)
                 }

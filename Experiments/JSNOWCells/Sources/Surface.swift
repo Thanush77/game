@@ -26,6 +26,7 @@ struct SurfaceUniforms {
     var tintMul: SIMD4<Float>
     var tintAdd: SIMD4<Float>
     var skyMap: SIMD4<Float> = .zero  // the backdrop's sun column (0-1), the sun's azimuth (rad), 1 when a backdrop is bound (SALTLINE)
+    var alive: SIMD4<Float> = .zero   // Alive.uniform: wind 0/1, a cloud shadow's darkness, how far the clouds have moved (m)
     var cubeAt: SIMD4<Float> = .zero  // where the surroundings picture was taken from (inches); w: 1 when the road's mirror rays are traced
 }
 struct SurfaceMaterialUniforms { var kind: Int32; var masked: Int32; var glow: Int32; var sunRed: Int32 = 0; var tint: Int32 = 0; var card: Int32 = 0, pad1: Int32 = 0, pad2: Int32 = 0 }   // sunRed: split light, the sun term is .r of its own texture
@@ -33,7 +34,7 @@ struct SurfaceMaterialUniforms { var kind: Int32; var masked: Int32; var glow: I
 let surfaceShaderSource = """
 #include <metal_stdlib>
 using namespace metal;
-struct SU { float4x4 vp; float4 eyeTime; float4 sun; float4 sunIrr; float4 skyMul; float4 fog; float4 weather; float4 skyColour; float4 tintMul; float4 tintAdd; float4 skyMap; float4 cubeAt; };
+struct SU { float4x4 vp; float4 eyeTime; float4 sun; float4 sunIrr; float4 skyMul; float4 fog; float4 weather; float4 skyColour; float4 tintMul; float4 tintAdd; float4 skyMap; float4 alive; float4 cubeAt; };
 struct SM { int kind; int masked; int glow; int sunRed; int tint; int card; int pad1; int pad2; };   // card: a plant drawn on flat cards; glow 2: a road sign's reflective face   // tint 1: palm leaves (their colour was a Blender node graph, so they arrived white)
 // Two pipelines from one shader: without the cut-out test, solid surfaces keep the GPU's hidden-surface removal (an Apple GPU then
 // shades each pixel once); cut-out leaves (masked) are drawn after all of them with the test.
@@ -44,7 +45,13 @@ struct SIn { float3 pos [[attribute(0)]]; float3 nrm [[attribute(1)]]; float2 uv
 struct SV { float4 position [[position]]; float3 world; float3 nrm; float2 uv; float2 luv; };
 vertex SV s_vert(SIn in [[stage_in]], constant SU &u [[buffer(1)]], constant SM &m [[buffer(2)]]) {
     SV o; float3 w = in.pos;
-    if (m.kind == 1) {        // foliage sways in the wind
+    if (m.kind == 1 && u.alive.x > 0.5) {        // one wind with gusts that travel (Alive.gust has the same lines): a plant on a card stands on its root and bends; leaves flutter and bob
+        float2 p = w.xy / 39.37; float t = u.eyeTime.w, a = dot(p, float2(0.8, 0.6));
+        float g = clamp(0.5 + 0.28 * sin(0.42 * t - 0.045 * a) + 0.22 * sin(0.97 * t - 0.021 * a + 1.7), 0.0, 1.0);
+        float ph = t * (2.2 + 1.2 * g) + dot(w.xy, float2(0.011, 0.013));
+        if (m.card != 0) { float top = 1.0 - clamp(in.uv.y, 0.0, 1.0); float b = (0.8 + 3.6 * g * g) * (0.65 + 0.35 * sin(ph)); w.xy += (float2(0.8, 0.6) * b + float2(-0.6, 0.8) * (0.5 * g * sin(ph * 2.3 + 1.0))) * (top * top); }
+        else { float f = 0.35 + 1.5 * g; float q = ph + w.z * 0.021; w += float3(float2(sin(q) + 0.5 * sin(q * 2.7 + 1.3), 0.6 * cos(q * 1.7)) * f, sin(q * 1.3 + 0.7) * f * 0.8); }
+    } else if (m.kind == 1) {        // foliage sways in the wind
         float ph = u.eyeTime.w * 2.3 + dot(w.xy, float2(0.011, 0.013));
         w.xy += float2(sin(ph) + 0.5 * sin(ph * 2.7 + 1.3), 0.6 * cos(ph * 1.7)) * (u.sunIrr.w * 1.2);
     }
@@ -202,6 +209,10 @@ fragment half4 s_frag(SV in [[stage_in]], constant SU &u [[buffer(1)]], constant
     if (u.weather.z > 0.5) {               // distance to the shadow edge (0.5 on it): a straight, sharp edge at any texel size, eased over one pixel
         half code = sunA; half w = half(max(fwidth(float(code)), m.kind == 5 ? 0.24 : ((m.kind == 3 || m.kind == 4) && u.skyMap.z > 2.5 ? 0.16 : 0.06)));     // (mid-day road and ground: the shade of palm crowns as soft dapples, not hard blots the size of the light's texels)
         sunA = smoothstep(0.5h - w, 0.5h + w, code);
+    }
+    if (u.alive.y > 0.0) {                 // clouds' shadows slide over land and sea (Alive.sunPast has the same lines)
+        float2 cq = in.world.xy / 39.37 - u.alive.zw; float cv = sin(cq.x * 0.0131 + 1.3 * sin(cq.y * 0.0093)) + sin(cq.y * 0.0117 + 1.1 * sin(cq.x * 0.0071 + 2.0));
+        sunA *= half(1.0 - u.alive.y * smoothstep(0.6, 1.3, cv));
     }
     half cosl = max(dot(nd, half3(-u.sun.xyz)), 0.0h) * mix(1.0h, min(dopen, 1.0h), 0.5h);    // (nd: the scanned detail's normal; its hollows are half in their own shade)
     if (m.kind == 1) cosl = crown > 0.5h ? saturate((dot(n, half3(-u.sun.xyz)) + 0.3h) / 1.3h)        // a crown: its sunward side lit, the light wrapping a little way round
@@ -969,6 +980,7 @@ final class SurfaceWorld {
                                 skyMul: SIMD4(skyMul, live ? atmo.1.w : glowLevel), fog: SIMD4(fogColour, live ? atmo.2.w : 0), weather: SIMD4(live ? atmo.4.x : wetness, live ? atmo.4.y : 0, sunCodeFlag, probeFlat),
                                 skyColour: SIMD4(skyRadiance, !mirror && surroundCube != nil ? 1 : 0), tintMul: tintMul, tintAdd: SIMD4(tintAdd.x, tintAdd.y, tintAdd.z, Float(featureMask)), skyMap: skyTexture != nil ? skyMap : .zero)
         u.cubeAt = SIMD4(cubeCentre, !mirror && roadRays != nil ? 1 : 0)
+        if let al = Alive.shared, skyTexture != nil { u.alive = al.uniform }      // wind and cloud shadows (Alive.swift)
         return u
     }
 
