@@ -351,3 +351,24 @@ views for one stretch, new Swift files behind `-playback`, `Docs/SALTLINE-BOX.md
 The Mac has 0.5 GB free and level 23's copy is 1.36 GB: the old levels' copies have to go before level 24 is fetched.
 **Not promised:** the box. Scenery as geometry measured 54 fps and 24 ms this morning; only playback of cloud views can show the
 cloud's picture inside the box, and the cloud cannot render a whole kilometre of views before 16:30.
+
+## 23 December, 11:10–15:25 IST
+
+- **11:10** Andrew stopped everything; six old folders (before 5 December) went to branch `old-before-dec5` (code and notes only) and off the Mac.
+- **13:31** restart with all workers. **14:09** Andrew: graphics, physics and experience until 16:30, "the location should feel live, not
+  only car"; the phone part after that.
+- **Level build 24** (scene of 13:33): export run 51282209368 done 14:47 (people's things survive it), light bake run 51286054609.
+  Everything made after 13:33 is in cloud frames only.
+- **Cloud frames now have** (looks 63–86): jungle with lit shade and layered leaves (`p36`–`p38`, light bounces), breakers with gaps and lace
+  (`p57`), one slab of air (`AIR_ONE`), a neutral brighter grade (LOOK_EV 0.1, LOOK_OPEN 0.8), road wear (`p20`), the car's panel gaps,
+  vents, lamps, driver (`p40`, `car/details.py`), weathered buildings (`p41`), people, traffic, a scooter, flags (`p42_alive.py`).
+- **Film:** push `Experiments/SaltlineBake/FILM` ("S0 frames machines samples"): `saltline-film.yml` builds the scene once per machine;
+  `sea_time`, `wind_time`, `alive_time` move the world. Film 3 = 96 frames at 956x440, 12 machines, 27 minutes. All parts share one
+  namespace: a part that defines a time function must keep its data in a closure (p42 broke on overwritten names).
+- **Engine (compiled, never run on a phone):** car physics and shading frozen at aab778c; `Alive.swift` (place sound, gusts, surf, cloud
+  shadows, leaves; `-no-alive*`), estimated 0.25–0.45 ms; `Playback.swift` (`-playback`): ten views, 5955–5982 m, branch
+  saltline-playback-51282660590, 31 MB, on the Mac. Offline: mean error 9.5 of 255 at twice the real spacing, no holes, fine detail
+  0.59 of the true frame. Predicted 1.5–4 ms against a box of 1.67 ms. A view takes 42–66 machine minutes: a kilometre is about 295
+  machine hours.
+- **For the phone run:** remove `-no-traffic` and FASTBUILD for real numbers; `-playback -start-m 610 -crawl 10` to see the stretch.
+- **Still wrong in the frames:** vehicles are simple up close, swell bands a little regular, no spray on rocks, buildings few.
