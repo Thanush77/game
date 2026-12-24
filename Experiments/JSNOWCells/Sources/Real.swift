@@ -97,7 +97,7 @@ final class RealCar {
         let c: Float = cos(a), s: Float = sin(a), t: Float = 1 - c, x: Float = axis.x, y: Float = axis.y, z: Float = axis.z
         return [SIMD4<Float>(t * x * x + c, t * x * y - s * z, t * x * z + s * y, 0), SIMD4<Float>(t * x * y + s * z, t * y * y + c, t * y * z - s * x, 0), SIMD4<Float>(t * x * z - s * y, t * y * z + s * x, t * z * z + c, 0)]
     }
-    func say(body: simd_float4x4, stand: simd_float4x4, spin: SIMD4<Float>, eye: SIMD3<Float>, sun: SIMD3<Float>, shines: Bool, yaw: Float, between: Float, road: Playback.PZU, lamps: SIMD2<Float>) -> U {
+    func say(body: simd_float4x4, stand: simd_float4x4, spin: SIMD4<Float>, eye: SIMD3<Float>, sun: SIMD3<Float>, shines: Bool, yaw: Float, between: Float, road: Playback.PZU, lamps: SIMD4<Float>) -> U {
         let turn: Float = RealCar.wheelTurn(0.5 * (CarBody.steer.x + CarBody.steer.y), most: most); let w = turned(wheelAxis, -turn)
         let at: Float = max(0, min(Float(frames) - 1.001, (turn / most * 0.5 + 0.5) * Float(frames - 1))); let whole: Float = floor(at)
         // the head looks a little into the bend, and goes the other way when the car pushes him
@@ -106,7 +106,7 @@ final class RealCar {
         // the sun's view of the car: a square of 5.1 m
         let up: SIMD3<Float> = abs(sun.z) > 0.95 ? SIMD3<Float>(1, 0, 0) : SIMD3<Float>(0, 0, 1); let X: SIMD3<Float> = simd_normalize(simd_cross(up, sun)), Y: SIMD3<Float> = simd_cross(sun, X), mid = SIMD3<Float>(0.15, 0, 0.55), e: Float = 1 / 2.55, d: Float = 1 / 5.4
         return U(body: body, wheelX: w[0], wheelY: w[1], wheelZ: w[2], wheelAt: SIMD4<Float>(wheelAt, 0), headX: h[0], headY: h[1], headZ: h[2], headAt: SIMD4<Float>(head.x, head.y, head.z - 0.03, 0), frame: SIMD4<Float>(whole, at - whole, 0, Float(armCount)),
-                 eye: SIMD4<Float>(eye, 0), sun: SIMD4<Float>(sun, shines ? 1 : 0), turn: SIMD4<Float>(cos(yaw), sin(yaw), between, 1), nowU: road.nowU, nowV: road.nowV, lamp: SIMD4<Float>(lamps.x, lamps.y, 0, 0), gives: SIMD4<Float>(2.2, 2.07, 2.0, 0),
+                 eye: SIMD4<Float>(eye, 0), sun: SIMD4<Float>(sun, shines ? 1 : 0), turn: SIMD4<Float>(cos(yaw), sin(yaw), between, 1), nowU: road.nowU, nowV: road.nowV, lamp: lamps, gives: SIMD4<Float>(2.2, 2.07, 2.0, 0),
                  shadeX: SIMD4<Float>(X * e, -simd_dot(X, mid) * e), shadeY: SIMD4<Float>(Y * e, -simd_dot(Y, mid) * e), shadeZ: SIMD4<Float>(-sun * d, 0.5 + simd_dot(sun, mid) * d), stand: stand, spin: spin, steer: SIMD4<Float>(cos(CarBody.steer.x), sin(CarBody.steer.x), cos(CarBody.steer.y), sin(CarBody.steer.y)), axle0: axles[0], axle1: axles[1], axle2: axles[2], axle3: axles[3])
     }
     /// What the car keeps the sun from, seen from the sun: its body, its cabin and driver, its wheels (its glass lets it through).
@@ -141,7 +141,7 @@ final class RealCar {
     struct RZA { short4 at; short4 n; };
     //<lit>
     // eye: the camera in the leaning body's axes, w: the clock; sun: toward the sun there, w: 1 it shines; turn: from the body's axes to the panorama's (cos, sin of the car's heading), z: the mix of the two panoramas, w: their brightness;
-    // nowU, nowV: the map of the road's sun; lamp: how bright the tail lamps, the rain lamp; what the sun gives (rgb over pi); shadeX, Y, Z: the map of depth from the sun
+    // nowU, nowV: the map of the road's sun; lamp: how bright the tail lamps, the rain lamp, how hot the discs in front and behind; what the sun gives (rgb over pi); shadeX, Y, Z: the map of depth from the sun
     struct RZU { float4x4 body; float4 wheelX; float4 wheelY; float4 wheelZ; float4 wheelAt; float4 headX; float4 headY; float4 headZ; float4 headAt; float4 frame; float4 eye; float4 sun; float4 turn; float4 nowU; float4 nowV; float4 lamp; float4 gives; float4 shadeX; float4 shadeY; float4 shadeZ; float4x4 stand; float4 spin; float4 steer; float4 axle[4]; };
     struct RZP { float3 at; float3 n; float3 v; float3 light; float open; float lit; float wide; int part; };          // a point: its place, its normal, toward the camera, the light that reaches it, how open it lies, how much of the sun, how much the mirrored direction turns from pixel to pixel
     static inline float rz_fresnel(float c) { float m = 1.0 - c; float m2 = m * m; return m2 * m2 * m; }
@@ -179,7 +179,8 @@ final class RealCar {
             if (p.lit * u.sun.w > 0.0 && dot(n, u.sun.xyz) > 0.0) { float q = 2.0 - 2.0 * dot(n, h), s2 = 2.2e-4 + min(p.wide * p.wide * 0.09, 0.02); if (q < 0.12) colour += coat * p.lit * u.sun.w * u.gives.xyz * (30.0 * (2.2e-4 / s2) * exp(-q / s2) + 0.5 * exp(-q / max(0.0030, s2)) + 0.12 * exp(-q / 0.024)); }
         }
         if (mb.w > 2.5 && mb.w < 3.5) { float on = u.lamp.x; colour += ma.xyz * (0.9 + 2.6 * on) * (0.45 + 0.75 * c); }          // the light guide and its points
-        if (mb.w > 6.5) colour += float3(1.0, 1.06, 1.12) * (0.55 + 0.9 * c);          // the lamps in front, lit by day
+        if (mb.w > 7.5) { float t = p.part < 18 ? u.lamp.z : u.lamp.w; colour += float3(1.30, 0.22, 0.03) * t * t * 1.6; }          // a disc glows when the brakes have worked
+        else if (mb.w > 6.5) colour += float3(1.0, 1.06, 1.12) * (0.55 + 0.9 * c);          // the lamps in front, lit by day
         return colour;
     }
     /// The glass: what it mirrors, and how much of what lies behind it comes through.

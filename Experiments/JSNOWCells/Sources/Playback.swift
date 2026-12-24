@@ -490,6 +490,19 @@ final class Playback {
         if (p > 0.76h) { half q = 1.0h - 0.0576h / (p - 0.52h), g = 1.0h - 1.0h / (0.15h * (p - q) + 1.0h); c = mix(c * (q / p), half3(q), g); }
         c = max(c, 0.0h); return select(1.055h * pow(c, half3(1.0h / 2.4h)) - 0.055h, c * 12.92h, c <= 0.0031308h);
     }
+    // The palms' shadows on the road go with the wind as their crowns do: the light a place has against what the picture gave it, by the map of the road's sun looked up where the
+    // crown's shadow has gone. sun: toward the sun, w: the clock; way: the map's cells a metre (across, along), how much, w: how high the crowns that throw it stand
+    struct PYU { float4x4 vp; float4 sun; float4 way; };
+    struct PYC { packed_float3 at; packed_float2 uv; packed_float2 dir; };
+    struct PYV { float4 position [[position]]; float3 at; float2 uv; float2 dir; };
+    vertex PYV py_vert(uint vid [[vertex_id]], const device PYC *c [[buffer(0)]], constant PYU &u [[buffer(1)]]) { PYV r; r.at = float3(c[vid].at); r.uv = float2(c[vid].uv); r.dir = float2(c[vid].dir); r.position = u.vp * float4(r.at * 39.3700787, 1.0); r.position.z = r.position.w - 0.8 * 14.8; return r; }
+    struct PYO { half4 colour [[color(0)]]; };
+    fragment PYO py_frag(PYV in [[stage_in]], constant PYU &u [[buffer(1)]], texture2d<half> road [[texture(0)]], sampler s [[sampler(0)]], half4 now [[color(0)]]) {
+        PYO o; o.colour = now; float h = u.way.w; float3 top = in.at + u.sun.xyz * (h / max(u.sun.z, 0.3)); float2 d = pw_wind(top, h, u.sun.w).xy * u.way.z; float2 g = float2(dot(d, float2(-in.dir.y, in.dir.x)) * u.way.x, dot(d, in.dir) * u.way.y);
+        half was = road.sample(s, in.uv, level(0.0)).r, is = road.sample(s, in.uv - g, level(0.0)).r; if (abs(is - was) < 0.004h) return o;
+        const half3 S = half3(0.8469h, 0.8164h, 0.7617h), A = half3(0.1531h, 0.1836h, 0.2383h); half3 k = clamp((A + S * is) / (A + S * was), 0.45h, 2.2h);
+        o.colour.rgb = pz_shown(pz_light(now.rgb) * pow(k, half3(0.8h))); return o;
+    }
     static inline float4 pz_sun(float4 c, float3 loc, bool rear, constant PBU &u, constant PKU &k, constant PZU &z, texture2d<half> road, texture2d<half> part, sampler s) {
         if (z.on.x < 0.5) return c;
         float4 at = float4(loc, 1.0); half now = road.sample(s, float2(dot(z.nowU, at), dot(z.nowV, at))).r, was = road.sample(s, float2(dot(z.wasU, at), dot(z.wasV, at))).r;
@@ -1207,7 +1220,7 @@ final class Playback {
     /// for a moment the first time it was needed).
     private func warmRest(_ format: MTLPixelFormat) {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let plain: [(String, String)] = [("pb_vert", "pba_frag"), ("pb_vert", "pbb_frag"), ("pb_full", "pb_mix"), ("pb_vert", "pba_cut"), ("pb_vert", "pbb_cut"), ("pb_full", "pb_blur"), ("pb_full", "rg_mix"), ("pb_full", "pm_copy"), ("pb_full", "pm_mix")]
+            let plain: [(String, String)] = [("pb_vert", "pba_frag"), ("pb_vert", "pbb_frag"), ("pb_full", "pb_mix"), ("pb_vert", "pba_cut"), ("pb_vert", "pbb_cut"), ("pb_full", "pb_blur"), ("pb_full", "rg_mix"), ("pb_full", "pm_copy"), ("pb_full", "pm_mix"), ("py_vert", "py_frag")]
             let laid: [(String, String)] = [("pm_vert", "pm_a"), ("pm_vert", "pm_b"), ("pk_vert", "rk_a"), ("pk_vert", "rk_b"), ("pk_vert", "pk_frag"), ("pu_vert", "pu_frag")]
             for n in plain { _ = self?.pipe(n.0, n.1, format) }
             for n in laid { _ = self?.pipe(n.0, n.1, format, blend: 1) }
@@ -1521,6 +1534,7 @@ final class Playback {
             if over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }
             livedIn = true; enc.setRenderPipelineState(f); enc.setDepthStencilState(depthFar); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         }
+        swayShade(enc, vp, format)
         if let st = stood, let c = thrown, let cs = carShadow { cs.lay(enc, c, st, vp: vp, eye: lastPlace, format: format, deep: deep, sampler: sm) }
         if solidNow { laySolid(enc, target) }
         let rear: Float = turnNow.map { rearShare($0) } ?? 1
@@ -1712,6 +1726,25 @@ final class Playback {
             let cy: Float = cos(now.1), sy: Float = sin(now.1); z.on2 = SIMD4<Float>(sun.x * cy + sun.y * sy, sun.y * cy - sun.x * sy, sun.z, 0)
         }
         return z
+    }
+    /// The shadows of the palms on the road round the camera move with the wind; not at speed, where nobody could see it. Off: -still-shade
+    private static let stillShade: Bool = LaunchArgs.all.contains("-still-shade")
+    private(set) var shadeSwayed = 0
+    private func swayShade(_ enc: MTLRenderCommandEncoder, _ vp: simd_float4x4, _ format: MTLPixelFormat) {
+        guard !Playback.stillShade, !oldWind, !way.still, sunRows > 0, let road = sunRoad, let sun = carShadow?.sun, let sm = sampler, let look = depthLook, views.count > 2, let p = pipe("py_vert", "py_frag", format) else { return }
+        let much: Float = max(0, min(1, (17 - abs(Playback.around.speed)) / 8)); if much <= 0 { return }
+        let r = onRoad(lastPlace); var a = 0, b = views.count; while a < b { let m = (a + b) / 2; if views[m].s < r.along - 22 { a = m + 1 } else { b = m } }
+        var at = [Float](), k = max(0, a - 1), n = 0; at.reserveCapacity(26 * 14); let ku: Float = 1 / (sunStep * Float(sunAcross)), kv: Float = 1 / (sunStep * Float(sunRows))
+        while k < views.count, n < 26, views[k].s < r.along + 46 {
+            let v = views[k], q0 = views[max(0, k - 1)].pos, q1 = views[min(views.count - 1, k + 1)].pos; let g = SIMD2<Float>(q1.x - q0.x, q1.y - q0.y); let w: SIMD2<Float> = g / max(simd_length(g), 0.01)
+            for l: Float in [4.6, -4.6] { at += [v.pos.x - w.y * l, v.pos.y + w.x * l, v.pos.z - 1.9, (l - sunFrom + 0.5 * sunStep) * ku, v.s * kv, w.x, w.y] }
+            n += 1; k += 1
+        }
+        if n < 2 || at.count * 4 > 4000 { return }
+        struct PYU { var vp: simd_float4x4; var sun: SIMD4<Float>; var way: SIMD4<Float> }
+        var u = PYU(vp: vp, sun: SIMD4<Float>(sun, Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 3600))), way: SIMD4<Float>(ku, kv, much, 7))
+        enc.setRenderPipelineState(p); enc.setDepthStencilState(look); enc.setVertexBytes(at, length: at.count * 4, index: 0); enc.setVertexBytes(&u, length: MemoryLayout<PYU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<PYU>.stride, index: 1)
+        enc.setFragmentTexture(road, index: 0); enc.setFragmentSamplerState(sm, index: 0); enc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: n * 2); shadeSwayed += 1
     }
     /// How the car stands on the road the pictures show: its body as `alive` leans it (the same numbers: change them together), and the road's height
     /// and rise under it, from the pictures' own places (they were taken 1.9 m over the road, every 3 m along it).
@@ -2275,6 +2308,7 @@ final class Playback {
         out["gpuMsWorstAfterStart"] = worstLater; out["gpuMsMedianNewPicture"] = gpuFresh.at(0.5); out["gpuMsWorstNewPicture"] = worstFresh; out["framesWithNewPicture"] = gpuFresh.n; out["draws"] = drawsSent; out["onePass"] = joins; out["softPack"] = softPack
         out["gpuAllocatedMB"] = device.currentAllocatedSize / 1_000_000; if let m = meter { out["gpu"] = m.status(ways.map { $0.name }, plain: gpuAll.at(0.5)) }
         if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
+        out["shadeSwayed"] = shadeSwayed
         out["realCar"] = ["says": RealCar.says, "frames": real?.drawn ?? 0, "held": real?.heldNow ?? 0, "panoramas": real?.panos.count ?? 0] as [String: Any]
         if let b = solid { out["solidCar"] = ["frames": b.frames, "maps": b.mapsDrawn, "above": b.highHeld.count] as [String: Any] }
         out["wind"] = Double(air); out["framesWithOneViewLate"] = framesLone; out["heldMB"] = heldBytes / 1_000_000; out["wholeRoad"] = allHeld; out["heldCount"] = held.count; out["roadMB"] = roadBytes / 1_000_000; out["way"] = way.name; out["newShaders"] = fastReady; out["mix"] = Double(mixNow); if !cost.isEmpty { out["cost"] = cost }

@@ -11347,6 +11347,19 @@ final class Playback {
         if (p > 0.76h) { half q = 1.0h - 0.0576h / (p - 0.52h), g = 1.0h - 1.0h / (0.15h * (p - q) + 1.0h); c = mix(c * (q / p), half3(q), g); }
         c = max(c, 0.0h); return select(1.055h * pow(c, half3(1.0h / 2.4h)) - 0.055h, c * 12.92h, c <= 0.0031308h);
     }
+    // The palms' shadows on the road go with the wind as their crowns do: the light a place has against what the picture gave it, by the map of the road's sun looked up where the
+    // crown's shadow has gone. sun: toward the sun, w: the clock; way: the map's cells a metre (across, along), how much, w: how high the crowns that throw it stand
+    struct PYU { float4x4 vp; float4 sun; float4 way; };
+    struct PYC { packed_float3 at; packed_float2 uv; packed_float2 dir; };
+    struct PYV { float4 position [[position]]; float3 at; float2 uv; float2 dir; };
+    vertex PYV py_vert(uint vid [[vertex_id]], const device PYC *c [[buffer(0)]], constant PYU &u [[buffer(1)]]) { PYV r; r.at = float3(c[vid].at); r.uv = float2(c[vid].uv); r.dir = float2(c[vid].dir); r.position = u.vp * float4(r.at * 39.3700787, 1.0); r.position.z = r.position.w - 0.8 * 14.8; return r; }
+    struct PYO { half4 colour [[color(0)]]; };
+    fragment PYO py_frag(PYV in [[stage_in]], constant PYU &u [[buffer(1)]], texture2d<half> road [[texture(0)]], sampler s [[sampler(0)]], half4 now [[color(0)]]) {
+        PYO o; o.colour = now; float h = u.way.w; float3 top = in.at + u.sun.xyz * (h / max(u.sun.z, 0.3)); float2 d = pw_wind(top, h, u.sun.w).xy * u.way.z; float2 g = float2(dot(d, float2(-in.dir.y, in.dir.x)) * u.way.x, dot(d, in.dir) * u.way.y);
+        half was = road.sample(s, in.uv, level(0.0)).r, is = road.sample(s, in.uv - g, level(0.0)).r; if (abs(is - was) < 0.004h) return o;
+        const half3 S = half3(0.8469h, 0.8164h, 0.7617h), A = half3(0.1531h, 0.1836h, 0.2383h); half3 k = clamp((A + S * is) / (A + S * was), 0.45h, 2.2h);
+        o.colour.rgb = pz_shown(pz_light(now.rgb) * pow(k, half3(0.8h))); return o;
+    }
     static inline float4 pz_sun(float4 c, float3 loc, bool rear, constant PBU &u, constant PKU &k, constant PZU &z, texture2d<half> road, texture2d<half> part, sampler s) {
         if (z.on.x < 0.5) return c;
         float4 at = float4(loc, 1.0); half now = road.sample(s, float2(dot(z.nowU, at), dot(z.nowV, at))).r, was = road.sample(s, float2(dot(z.wasU, at), dot(z.wasV, at))).r;
@@ -12064,7 +12077,7 @@ final class Playback {
     /// for a moment the first time it was needed).
     private func warmRest(_ format: MTLPixelFormat) {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let plain: [(String, String)] = [("pb_vert", "pba_frag"), ("pb_vert", "pbb_frag"), ("pb_full", "pb_mix"), ("pb_vert", "pba_cut"), ("pb_vert", "pbb_cut"), ("pb_full", "pb_blur"), ("pb_full", "rg_mix"), ("pb_full", "pm_copy"), ("pb_full", "pm_mix")]
+            let plain: [(String, String)] = [("pb_vert", "pba_frag"), ("pb_vert", "pbb_frag"), ("pb_full", "pb_mix"), ("pb_vert", "pba_cut"), ("pb_vert", "pbb_cut"), ("pb_full", "pb_blur"), ("pb_full", "rg_mix"), ("pb_full", "pm_copy"), ("pb_full", "pm_mix"), ("py_vert", "py_frag")]
             let laid: [(String, String)] = [("pm_vert", "pm_a"), ("pm_vert", "pm_b"), ("pk_vert", "rk_a"), ("pk_vert", "rk_b"), ("pk_vert", "pk_frag"), ("pu_vert", "pu_frag")]
             for n in plain { _ = self?.pipe(n.0, n.1, format) }
             for n in laid { _ = self?.pipe(n.0, n.1, format, blend: 1) }
@@ -12378,6 +12391,7 @@ final class Playback {
             if over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }
             livedIn = true; enc.setRenderPipelineState(f); enc.setDepthStencilState(depthFar); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         }
+        swayShade(enc, vp, format)
         if let st = stood, let c = thrown, let cs = carShadow { cs.lay(enc, c, st, vp: vp, eye: lastPlace, format: format, deep: deep, sampler: sm) }
         if solidNow { laySolid(enc, target) }
         let rear: Float = turnNow.map { rearShare($0) } ?? 1
@@ -12569,6 +12583,25 @@ final class Playback {
             let cy: Float = cos(now.1), sy: Float = sin(now.1); z.on2 = SIMD4<Float>(sun.x * cy + sun.y * sy, sun.y * cy - sun.x * sy, sun.z, 0)
         }
         return z
+    }
+    /// The shadows of the palms on the road round the camera move with the wind; not at speed, where nobody could see it. Off: -still-shade
+    private static let stillShade: Bool = LaunchArgs.all.contains("-still-shade")
+    private(set) var shadeSwayed = 0
+    private func swayShade(_ enc: MTLRenderCommandEncoder, _ vp: simd_float4x4, _ format: MTLPixelFormat) {
+        guard !Playback.stillShade, !oldWind, !way.still, sunRows > 0, let road = sunRoad, let sun = carShadow?.sun, let sm = sampler, let look = depthLook, views.count > 2, let p = pipe("py_vert", "py_frag", format) else { return }
+        let much: Float = max(0, min(1, (17 - abs(Playback.around.speed)) / 8)); if much <= 0 { return }
+        let r = onRoad(lastPlace); var a = 0, b = views.count; while a < b { let m = (a + b) / 2; if views[m].s < r.along - 22 { a = m + 1 } else { b = m } }
+        var at = [Float](), k = max(0, a - 1), n = 0; at.reserveCapacity(26 * 14); let ku: Float = 1 / (sunStep * Float(sunAcross)), kv: Float = 1 / (sunStep * Float(sunRows))
+        while k < views.count, n < 26, views[k].s < r.along + 46 {
+            let v = views[k], q0 = views[max(0, k - 1)].pos, q1 = views[min(views.count - 1, k + 1)].pos; let g = SIMD2<Float>(q1.x - q0.x, q1.y - q0.y); let w: SIMD2<Float> = g / max(simd_length(g), 0.01)
+            for l: Float in [4.6, -4.6] { at += [v.pos.x - w.y * l, v.pos.y + w.x * l, v.pos.z - 1.9, (l - sunFrom + 0.5 * sunStep) * ku, v.s * kv, w.x, w.y] }
+            n += 1; k += 1
+        }
+        if n < 2 || at.count * 4 > 4000 { return }
+        struct PYU { var vp: simd_float4x4; var sun: SIMD4<Float>; var way: SIMD4<Float> }
+        var u = PYU(vp: vp, sun: SIMD4<Float>(sun, Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 3600))), way: SIMD4<Float>(ku, kv, much, 7))
+        enc.setRenderPipelineState(p); enc.setDepthStencilState(look); enc.setVertexBytes(at, length: at.count * 4, index: 0); enc.setVertexBytes(&u, length: MemoryLayout<PYU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<PYU>.stride, index: 1)
+        enc.setFragmentTexture(road, index: 0); enc.setFragmentSamplerState(sm, index: 0); enc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: n * 2); shadeSwayed += 1
     }
     /// How the car stands on the road the pictures show: its body as `alive` leans it (the same numbers: change them together), and the road's height
     /// and rise under it, from the pictures' own places (they were taken 1.9 m over the road, every 3 m along it).
@@ -13132,6 +13165,7 @@ final class Playback {
         out["gpuMsWorstAfterStart"] = worstLater; out["gpuMsMedianNewPicture"] = gpuFresh.at(0.5); out["gpuMsWorstNewPicture"] = worstFresh; out["framesWithNewPicture"] = gpuFresh.n; out["draws"] = drawsSent; out["onePass"] = joins; out["softPack"] = softPack
         out["gpuAllocatedMB"] = device.currentAllocatedSize / 1_000_000; if let m = meter { out["gpu"] = m.status(ways.map { $0.name }, plain: gpuAll.at(0.5)) }
         if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
+        out["shadeSwayed"] = shadeSwayed
         out["realCar"] = ["says": RealCar.says, "frames": real?.drawn ?? 0, "held": real?.heldNow ?? 0, "panoramas": real?.panos.count ?? 0] as [String: Any]
         if let b = solid { out["solidCar"] = ["frames": b.frames, "maps": b.mapsDrawn, "above": b.highHeld.count] as [String: Any] }
         out["wind"] = Double(air); out["framesWithOneViewLate"] = framesLone; out["heldMB"] = heldBytes / 1_000_000; out["wholeRoad"] = allHeld; out["heldCount"] = held.count; out["roadMB"] = roadBytes / 1_000_000; out["way"] = way.name; out["newShaders"] = fastReady; out["mix"] = Double(mixNow); if !cost.isEmpty { out["cost"] = cost }
@@ -14334,7 +14368,7 @@ extension Playback {
         let x0: Int = max(0, Int(max(0, lo.x)) - 4), y0: Int = max(0, Int(max(0, lo.y)) - 4), x1: Int = min(target.width, Int(max(0, min(hi.x, W))) + 5), y1: Int = min(target.height, Int(max(0, min(hi.y, H))) + 5)
         if x1 <= x0 || y1 <= y0 { b.box = MTLScissorRect(x: 0, y: 0, width: 1, height: 1) } else { b.box = MTLScissorRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0) }
         if let r = real, let env = around {          // (lit live: Real.swift)
-            var u = r.say(body: body, stand: frame, spin: SIMD4<Float>(w.x, w.y, min(w.z, 0.63), 0), eye: SIMD3<Float>(from.x, from.y, from.z), sun: SIMD3<Float>(sun.x, sun.y, sun.z), shines: carShadow != nil, yaw: now.1, between: env.2, road: suns[2], lamps: SIMD2<Float>(ku.b.x, ku.b.y))
+            var u = r.say(body: body, stand: frame, spin: SIMD4<Float>(w.x, w.y, min(w.z, 0.63), 0), eye: SIMD3<Float>(from.x, from.y, from.z), sun: SIMD3<Float>(sun.x, sun.y, sun.z), shines: carShadow != nil, yaw: now.1, between: env.2, road: suns[2], lamps: SIMD4<Float>(ku.b.x, ku.b.y, hot.x, hot.y))
             r.shadow(cb, &u, body: b)
             return b.draw(cb, like: target, says: all, pictures: pictures, maps: maps, sunRoad: nil, sunPart: nil) { enc in r.draw(enc, u, env.0, env.1, road: self.sunRoad ?? self.blank, body: b) }
         }
@@ -14454,7 +14488,7 @@ final class RealCar {
         let c: Float = cos(a), s: Float = sin(a), t: Float = 1 - c, x: Float = axis.x, y: Float = axis.y, z: Float = axis.z
         return [SIMD4<Float>(t * x * x + c, t * x * y - s * z, t * x * z + s * y, 0), SIMD4<Float>(t * x * y + s * z, t * y * y + c, t * y * z - s * x, 0), SIMD4<Float>(t * x * z - s * y, t * y * z + s * x, t * z * z + c, 0)]
     }
-    func say(body: simd_float4x4, stand: simd_float4x4, spin: SIMD4<Float>, eye: SIMD3<Float>, sun: SIMD3<Float>, shines: Bool, yaw: Float, between: Float, road: Playback.PZU, lamps: SIMD2<Float>) -> U {
+    func say(body: simd_float4x4, stand: simd_float4x4, spin: SIMD4<Float>, eye: SIMD3<Float>, sun: SIMD3<Float>, shines: Bool, yaw: Float, between: Float, road: Playback.PZU, lamps: SIMD4<Float>) -> U {
         let turn: Float = RealCar.wheelTurn(0.5 * (CarBody.steer.x + CarBody.steer.y), most: most); let w = turned(wheelAxis, -turn)
         let at: Float = max(0, min(Float(frames) - 1.001, (turn / most * 0.5 + 0.5) * Float(frames - 1))); let whole: Float = floor(at)
         // the head looks a little into the bend, and goes the other way when the car pushes him
@@ -14463,7 +14497,7 @@ final class RealCar {
         // the sun's view of the car: a square of 5.1 m
         let up: SIMD3<Float> = abs(sun.z) > 0.95 ? SIMD3<Float>(1, 0, 0) : SIMD3<Float>(0, 0, 1); let X: SIMD3<Float> = simd_normalize(simd_cross(up, sun)), Y: SIMD3<Float> = simd_cross(sun, X), mid = SIMD3<Float>(0.15, 0, 0.55), e: Float = 1 / 2.55, d: Float = 1 / 5.4
         return U(body: body, wheelX: w[0], wheelY: w[1], wheelZ: w[2], wheelAt: SIMD4<Float>(wheelAt, 0), headX: h[0], headY: h[1], headZ: h[2], headAt: SIMD4<Float>(head.x, head.y, head.z - 0.03, 0), frame: SIMD4<Float>(whole, at - whole, 0, Float(armCount)),
-                 eye: SIMD4<Float>(eye, 0), sun: SIMD4<Float>(sun, shines ? 1 : 0), turn: SIMD4<Float>(cos(yaw), sin(yaw), between, 1), nowU: road.nowU, nowV: road.nowV, lamp: SIMD4<Float>(lamps.x, lamps.y, 0, 0), gives: SIMD4<Float>(2.2, 2.07, 2.0, 0),
+                 eye: SIMD4<Float>(eye, 0), sun: SIMD4<Float>(sun, shines ? 1 : 0), turn: SIMD4<Float>(cos(yaw), sin(yaw), between, 1), nowU: road.nowU, nowV: road.nowV, lamp: lamps, gives: SIMD4<Float>(2.2, 2.07, 2.0, 0),
                  shadeX: SIMD4<Float>(X * e, -simd_dot(X, mid) * e), shadeY: SIMD4<Float>(Y * e, -simd_dot(Y, mid) * e), shadeZ: SIMD4<Float>(-sun * d, 0.5 + simd_dot(sun, mid) * d), stand: stand, spin: spin, steer: SIMD4<Float>(cos(CarBody.steer.x), sin(CarBody.steer.x), cos(CarBody.steer.y), sin(CarBody.steer.y)), axle0: axles[0], axle1: axles[1], axle2: axles[2], axle3: axles[3])
     }
     /// What the car keeps the sun from, seen from the sun: its body, its cabin and driver, its wheels (its glass lets it through).
@@ -14498,7 +14532,7 @@ final class RealCar {
     struct RZA { short4 at; short4 n; };
     //<lit>
     // eye: the camera in the leaning body's axes, w: the clock; sun: toward the sun there, w: 1 it shines; turn: from the body's axes to the panorama's (cos, sin of the car's heading), z: the mix of the two panoramas, w: their brightness;
-    // nowU, nowV: the map of the road's sun; lamp: how bright the tail lamps, the rain lamp; what the sun gives (rgb over pi); shadeX, Y, Z: the map of depth from the sun
+    // nowU, nowV: the map of the road's sun; lamp: how bright the tail lamps, the rain lamp, how hot the discs in front and behind; what the sun gives (rgb over pi); shadeX, Y, Z: the map of depth from the sun
     struct RZU { float4x4 body; float4 wheelX; float4 wheelY; float4 wheelZ; float4 wheelAt; float4 headX; float4 headY; float4 headZ; float4 headAt; float4 frame; float4 eye; float4 sun; float4 turn; float4 nowU; float4 nowV; float4 lamp; float4 gives; float4 shadeX; float4 shadeY; float4 shadeZ; float4x4 stand; float4 spin; float4 steer; float4 axle[4]; };
     struct RZP { float3 at; float3 n; float3 v; float3 light; float open; float lit; float wide; int part; };          // a point: its place, its normal, toward the camera, the light that reaches it, how open it lies, how much of the sun, how much the mirrored direction turns from pixel to pixel
     static inline float rz_fresnel(float c) { float m = 1.0 - c; float m2 = m * m; return m2 * m2 * m; }
@@ -14536,7 +14570,8 @@ final class RealCar {
             if (p.lit * u.sun.w > 0.0 && dot(n, u.sun.xyz) > 0.0) { float q = 2.0 - 2.0 * dot(n, h), s2 = 2.2e-4 + min(p.wide * p.wide * 0.09, 0.02); if (q < 0.12) colour += coat * p.lit * u.sun.w * u.gives.xyz * (30.0 * (2.2e-4 / s2) * exp(-q / s2) + 0.5 * exp(-q / max(0.0030, s2)) + 0.12 * exp(-q / 0.024)); }
         }
         if (mb.w > 2.5 && mb.w < 3.5) { float on = u.lamp.x; colour += ma.xyz * (0.9 + 2.6 * on) * (0.45 + 0.75 * c); }          // the light guide and its points
-        if (mb.w > 6.5) colour += float3(1.0, 1.06, 1.12) * (0.55 + 0.9 * c);          // the lamps in front, lit by day
+        if (mb.w > 7.5) { float t = p.part < 18 ? u.lamp.z : u.lamp.w; colour += float3(1.30, 0.22, 0.03) * t * t * 1.6; }          // a disc glows when the brakes have worked
+        else if (mb.w > 6.5) colour += float3(1.0, 1.06, 1.12) * (0.55 + 0.9 * c);          // the lamps in front, lit by day
         return colour;
     }
     /// The glass: what it mirrors, and how much of what lies behind it comes through.
