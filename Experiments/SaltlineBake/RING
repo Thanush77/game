@@ -1,6 +1,10 @@
-# 24 December, stage 2 begins: the scene kept in memory between pictures, 16 samples (a try of both: how long, how good)
-VIEWS 5538 5544 5550
-VIEWS 5556 5562 5568
+# 24 December, stage 1, second part: the road before the camera's feet (faces 5 and 6), the car at the angles between
+VIEWS 5436 5442 5448 5454 5460 5466 5472 5478 5484
+VIEWS 5490 5496 5502 5508 5514 5520 5526 5532
+CAR 5741 5 35 65 95 125 155 185 215 245 275 305 335
+CAR 5741 15 45 75 105 135 165 195 225 255 285 315 345
+CAR 5741 25 55 85 115 145 175 205 235 265 295 325 355
+RING_FACES=5 6
 CARSPP=48
 SPP=16
 PLAYBACK_PERSIST=1

@@ -6,8 +6,11 @@ What the ring is: README.md, 'The ring'."""
 import sys, os, json, glob, math, subprocess, shutil
 FACES = (82.0, 153.5, 225.0, 296.5)
 def join(url, run, out):
-    there = subprocess.run(['git', 'ls-remote', url, 'refs/heads/saltline-ringp-%s-*' % run], capture_output=True, text=True, check=True).stdout.split()
-    there = sorted(b.split('refs/heads/')[1] for b in there if '/saltline-ringp-' in b); print(len(there), 'packs there', flush=True); ix = None
+    there = []          # (run: one pack number or several, a later one's pictures replace an earlier one's)
+    for one in run.split():
+        got = subprocess.run(['git', 'ls-remote', url, 'refs/heads/saltline-ringp-%s-*' % one], capture_output=True, text=True, check=True).stdout.split()
+        there += sorted(b.split('refs/heads/')[1] for b in got if '/saltline-ringp-' in b)
+    print(len(there), 'packs there', flush=True); ix = None
     if not there: sys.exit(4)
     os.makedirs(out, exist_ok=True)
     for b in there:
@@ -48,8 +51,12 @@ def cut_turn(d, m, out):
     has = (z > 0) & (a > 128); iw = np.where(has, 1 / np.maximum(z, 0.1), 0).astype(np.float32); iw = Y.pushpull(iw, has); use = cv2.dilate((a > 3).astype(np.uint8), np.ones((3, 3), np.uint8))
     full = np.zeros((H, W), np.float32); fu = np.zeros((H, W), np.uint8); full[Y0:Y0 + h, X0:X0 + w] = iw; fu[Y0:Y0 + h, X0:X0 + w] = use
     Y.STEP = 0.6; q = Y.quads(full, fu, f, small=8, tol=1.5, side=0.5); q = q[q['flag'] != 2]
+    # under them the same picture once more on a smooth skin a hand's breadth deeper: seen from a few degrees beside, a gap at an edge shows the car's own colour, not the road
+    inside = cv2.erode((a > 200).astype(np.uint8), np.ones((5, 5), np.uint8)); far = np.where(a > 128, iw, 9.0).astype(np.float32); far = cv2.erode(far, np.ones((15, 15), np.uint8)); far = np.where(far > 8, iw, far)
+    m2 = (a > 128).astype(np.float32); far = cv2.GaussianBlur(far * m2, (0, 0), 9) / np.maximum(cv2.GaussianBlur(m2, (0, 0), 9), 1e-3); full[Y0:Y0 + h, X0:X0 + w] = far; fu[:] = 0; fu[Y0:Y0 + h, X0:X0 + w] = inside
+    under = Y.quads(full, fu, f, small=16, tol=0.8, side=0.5); under['flag'] = 0; n1 = len(q); q = np.concatenate([q, under])
     q.tofile(os.path.join(out, n + '.q')); cv2.imwrite(os.path.join(out, n + '.png'), np.dstack([rgb, a]))
-    return dict(name=n, deg=m['deg'], s=m['s'], pos=m['pos'], right=m['right'], up=m['upv'], forward=m['forward'], front=len(q), back=0, car=m['car'], yaw=m['yaw'], crop=[X0 / W, Y0 / H, w / W, h / H])
+    return dict(name=n, deg=m['deg'], s=m['s'], pos=m['pos'], right=m['right'], up=m['upv'], forward=m['forward'], front=n1, back=len(under), car=m['car'], yaw=m['yaw'], crop=[X0 / W, Y0 / H, w / W, h / H])
 def pack(raw, out):
     os.makedirs(out, exist_ok=True); tmp = out.rstrip('/') + '-cut'; os.makedirs(tmp, exist_ok=True); vs = []; tn = []; ix = dict(version=1, unit="metres, z up (the level's own axes)", grow=0.75)
     for f in sorted(glob.glob(os.path.join(raw, 'v*.json'))):
@@ -129,3 +136,22 @@ def test(raw, lay, fraw, flay, out, only=None):
         print(m['name'], st['used'], 'holes %.4f guess %.4f' % (st['holes'], st['guess']), 'error %.2f median %.1f p95 %.1f detail %.2f' % (e.mean(), np.median(e), np.percentile(e, 95), g[0] / g[1]), flush=True)
         cv2.imwrite(os.path.join(out, m['name'] + '-both.jpg'), np.vstack([truth, got]), [1, 93])
 if __name__ == '__main__' and sys.argv[1] == 'test': test(*sys.argv[2:])
+def oval(deg, back=5.98, left=7.05, right=3.45):
+    """Playback.oval: the camera's place in the car's axes, what it looks at (height), half its view across"""
+    c, s = math.cos(math.radians(deg)), math.sin(math.radians(deg)); n = s * s; room = right if s > 0 else left; wide = max(3.0, min(4.6, room)); tight = min(1.2, (4.6 - wide) / 1.15); r = 1 / math.sqrt((c / back) ** 2 + (s / wide) ** 2)
+    return -r * c, -r * s, 1.9 - (0.2 + 0.2 * tight) * n + max(0, 3.0 - room) * 0.7 * n, 0.75 - 0.08 * n, 0.75 + (0.07 + 0.18 * tight) * n
+def camera(lines, X, deg, W, H, lat=0.0, pitch=0.0):
+    """the phone's camera with the car on road metre X (lat metres left of its lane), swung by deg"""
+    v = lines[0].v; s = [m['s'] for m in v]; k = max(0, min(len(v) - 2, int(np.searchsorted(s, X)) - 1)); t = (X - s[k]) / (s[k + 1] - s[k]); car = np.array(v[k]['car']) * (1 - t) + np.array(v[k + 1]['car']) * t; h = v[k]['yaw'] * (1 - t) + v[k + 1]['yaw'] * t
+    car = car + lat * np.array([-math.sin(h), math.cos(h), 0]); x, y, z, l, th = oval(deg, left=7.05 - lat, right=3.45 + lat); e = car + [x * math.cos(h) - y * math.sin(h), x * math.sin(h) + y * math.cos(h), z + 5.98 * math.sin(pitch)]
+    f = car + [0, 0, l] - e; f /= np.linalg.norm(f); r = np.array([f[1], -f[0], 0]); r /= np.linalg.norm(r); return dict(pos=e, right=r, upv=np.cross(r, f), forward=f, tanH=th, size=[W, H], yaw=h, car=car, deg=deg)
+def draw_car(img, tdir, turns, cam, f, W, H, place, yaw):
+    """the car alone over img: the two pictures on either side of the angle it is seen from, mixed"""
+    to = np.array(place) - np.array(cam['pos']); d = (math.degrees(math.atan2(to[1], to[0]) - yaw)) % 360; a = max([i for i, t in enumerate(turns) if t['deg'] <= d], default=len(turns) - 1); b = (a + 1) % len(turns)
+    t = ((d - turns[a]['deg']) % 360) / ((turns[b]['deg'] - turns[a]['deg']) % 360); t = t * t * (3 - 2 * t); out = []
+    for q in (turns[a], turns[b]):
+        g = yaw - q['yaw']; R = np.array([[math.cos(g), -math.sin(g), 0], [math.sin(g), math.cos(g), 0], [0, 0, 1]]); mv = lambda x: np.array(place) + R @ (np.array(x) - np.array(q['car']))
+        src = dict(pos=mv(q['pos']), right=R @ np.array(q['right']), upv=R @ np.array(q['up']), forward=R @ np.array(q['forward'])); Q = np.fromfile(os.path.join(tdir, q['name'] + '.q'), QT); pic = cv2.imread(os.path.join(tdir, q['name'] + '.png'), cv2.IMREAD_UNCHANGED).astype(np.float32)
+        z, uv, wh = Y.paint([(Q[:q['front']], 1)], 3000, 1500, 1500.0, src, cam, f, W, H); z1, uv1, wh1 = Y.paint([(Q[q['front']:], 1)], 3000, 1500, 1500.0, src, cam, f, W, H); no = wh == 0; uv[no] = uv1[no]; wh = np.where(no, wh1, wh); cx, cy, cw, ch = q['crop']; u = (uv[..., 0] / 3000 - cx) / cw * pic.shape[1] - 0.5; w = (uv[..., 1] / 1500 - cy) / ch * pic.shape[0] - 0.5
+        c = cv2.remap(pic, u.astype(np.float32), w.astype(np.float32), cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT); al = c[..., 3:] / 255 * (wh > 0)[..., None]; out.append(img * (1 - al) + c[..., :3] * al)
+    return (out[0] * (1 - t) + out[1] * t).clip(0, 255).astype(np.uint8)

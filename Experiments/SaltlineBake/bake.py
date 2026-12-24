@@ -160,7 +160,7 @@ if LOOK and os.environ.get('PLAYBACK'):
         # PLAYBACK_RING="X X ...": right round the car (24 December). X: the road's metre the car stands on. The player's swipe carries the camera round
         # the car on an oval (ring_at); from four places on it four pictures (faces 1 to 4) look across and past the car, and with the view down the
         # road (the kilometre's own) they close the circle. RING_TEST="X:deg;...": the phone's own frame there, held out. RING_CAR="X deg deg ...": the car alone from there.
-        _ring = {}
+        _ring = {}; _ringdim = {}
         def _road(X):
             k_ = X - S['S0'] - 36.0; i = max(0, min(len(S['film']) - 2, int(math.floor(k_)))); q_ = k_ - i; A_, B_ = S['film'][i], S['film'][i + 1]
             return Vector(A_['car']).lerp(Vector(B_['car']), q_), A_['yaw'] + ((B_['yaw'] - A_['yaw'] + math.pi) % (2 * math.pi) - math.pi) * q_
@@ -176,7 +176,9 @@ if LOOK and os.environ.get('PLAYBACK'):
         if any(os.environ.get(k_) for k_ in ('PLAYBACK_RING', 'RING_TEST', 'RING_CAR')):
             _views = []
             for X in os.environ.get('PLAYBACK_RING', '').split():
-                for j_, d_ in enumerate(FACES):
+                for j_, d_ in enumerate(FACES + (90.0, 270.0)):          # (5 and 6: from the middle of either side down at the road before the camera's feet, where the others do not reach)
+                    if str(j_ + 1) not in os.environ.get('RING_FACES', '1 2 3 4 5 6').split(): continue
+                    if j_ > 3: n_ = 'v%d%06d' % (j_ + 1, int(round(float(X) * 100))); _ring[n_] = _ringpose(float(X), d_, -50.0) + (float(X), d_); _ringdim[n_] = (2400, 800, 1.8); _views.append((n_, float(X) - S['S0'], 0.0, 0.0, 'view')); continue
                     n_ = 'v%d%06d' % (j_ + 1, int(round(float(X) * 100))); _ring[n_] = _ringpose(float(X), d_, -11.5) + (float(X), d_); _views.append((n_, float(X) - S['S0'], 0.0, 0.0, 'view'))
             for q_ in os.environ.get('RING_TEST', '').split(';'):
                 if q_.strip():
@@ -212,7 +214,8 @@ if LOOK and os.environ.get('PLAYBACK'):
         for name, s_, side, up, kind in _views:
             t1 = time.time(); e, r, u, f = _ring[name][0] if name in _ring else _pose(s_, side, up)
             co.matrix_world = _PM(((r.x, u.x, -f.x, e.x), (r.y, u.y, -f.y, e.y), (r.z, u.z, -f.z, e.z), (0, 0, 0, 1)))
-            if kind == 'view': w_, h_, th_ = _W, _H, _tanH
+            if name in _ringdim: w_, h_, th_ = _ringdim[name]
+            elif kind == 'view': w_, h_, th_ = _W, _H, _tanH
             elif name in _ring: w_, h_, th_ = 1434, 660, _ring[name][1]
             elif _film: w_, h_, th_ = 2868, 1320, 0.75                      # the phone's own frame
             else: w_, h_ = 1434, 660; th_ = math.tan(math.radians(52.75) / 2) * w_ / h_       # the game's camera at 25 m/s
