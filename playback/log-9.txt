@@ -7,3 +7,4 @@ PLAYBACK view v4601800 view 1434 1350 sky 0.05 seconds 235.9
 PLAYBACK view v5601800 view 1434 1350 sky 0.0 seconds 251.5
 PLAYBACK view v6601800 view 1434 1350 sky 0.002 seconds 250.3
 PLAYBACK view v7601800 view 1200 400 sky 0.0 seconds 57.1
+PLAYBACK view v8601800 view 1200 400 sky 0.0 seconds 55.7
