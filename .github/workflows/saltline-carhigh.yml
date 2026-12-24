@@ -83,6 +83,13 @@ jobs:
         if: steps.plan.outputs.run == '1'
         run: |
           set -o pipefail
+          # (what is finished goes to the branch every two minutes, with the last lines of the log)
+          cat > ~/send.sh <<'EOF'
+          mkdir -p ~/pub/playback; cd ~/out 2>/dev/null || exit 0; for J in d*.json; do [ -f "$J" ] && P=${J%.json} && cp $P.json $P.png $P.z.npz ~/pub/playback/ 2>/dev/null; done; { free -m; uptime; tail -n 25 ~/bake.log; } > ~/pub/playback/log-$2.txt
+          cd ~/pub; [ -d .git ] || { git init -q -b $1; git config user.name saltline-bake; git config user.email saltline-bake@users.noreply.github.com; git remote add origin "$3"; }
+          git add -A; git commit -q -m "SALTLINE car from above, so far" && git push -q origin HEAD:$1 || true
+          EOF
+          ( while sleep 120; do bash ~/send.sh saltline-carhigh-${GITHUB_RUN_ID}-${{ matrix.job.n }} ${{ matrix.job.n }} "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" >/dev/null 2>&1; done ) &
           ~/blender/blender -b --python Experiments/SaltlineBake/bake.py -- ~/section ~/assets ~/out $SPP 1024 2>&1 | tee ~/bake.log | grep -E 'STEP|DONE|Error|Traceback|PLAYBACK|Killed' | tail -n 120
       - name: Publish
         if: always()
@@ -94,6 +101,6 @@ jobs:
           for f in glob.glob('v*.png') + glob.glob('t*.png'): Image.open(f).convert('RGB').save('$HOME/pub/playback/' + f[:-4] + '.jpg', quality=96, subsampling=0)"
           grep -E 'PLAYBACK|STEP|Traceback|Error' ~/bake.log | tail -n 80 > ~/pub/playback/log-${{ matrix.job.n }}.txt || true
           cd ~/pub; ls playback | wc -l; du -sh .
-          B=saltline-carhigh-${GITHUB_RUN_ID}-${{ matrix.job.n }}; git init -q -b $B; git config user.name saltline-bake; git config user.email saltline-bake@users.noreply.github.com
+          B=saltline-carhigh-${GITHUB_RUN_ID}-${{ matrix.job.n }}; [ -d .git ] || git init -q -b $B; git config user.name saltline-bake; git config user.email saltline-bake@users.noreply.github.com
           git add -A; git commit -q -m "SALTLINE car from above, run ${GITHUB_RUN_ID} job ${{ matrix.job.n }}: ${{ matrix.job.kind }} ${{ matrix.job.first }}"
-          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"; for k in 1 2 3 4; do git push -q origin $B && exit 0; sleep $((k * 20)); done; exit 1
+          git remote remove origin 2>/dev/null || true; git remote add origin "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"; for k in 1 2 3 4; do git push -q origin HEAD:$B && exit 0; sleep $((k * 20)); done; exit 1
