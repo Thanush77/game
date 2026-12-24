@@ -17,8 +17,8 @@ jobs:
       - id: l
         run: |
           URL="https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"; mkdir -p /tmp/b; cd /tmp/b
-          for R in $(sed -n 2p $GITHUB_WORKSPACE/Experiments/SaltlineBake/RINGPACK); do for B in $(git ls-remote $URL "refs/heads/saltline-ring-$R-*" | sed 's#.*refs/heads/##'); do git clone -q --depth 1 --filter=blob:none --no-checkout -b $B $URL $B && git -C $B ls-tree -r --name-only HEAD | grep -E 'v[0-9]+\.json$' | sed "s#^playback/#$B #" >> /tmp/b.txt; done; done; cd $GITHUB_WORKSPACE
-          : > /tmp/done.txt; for K in $(grep -E '^SKIP=' $GITHUB_WORKSPACE/Experiments/SaltlineBake/RINGPACK | cut -d= -f2); do for B in $(git ls-remote $URL "refs/heads/saltline-ringp-$K-*" | sed 's#.*refs/heads/##'); do git clone -q --depth 1 --filter=blob:none --no-checkout -b $B $URL /tmp/b/$B && git -C /tmp/b/$B ls-tree -r --name-only HEAD | grep -E '/r[0-9]+\.q$' >> /tmp/done.txt; done; done
+          for R in $(sed -n 2p $GITHUB_WORKSPACE/Experiments/SaltlineBake/RINGPACK); do for B in $(git ls-remote $URL "refs/heads/saltline-ring-$R-*" | sed 's#.*refs/heads/##'); do git clone -q --depth 1 --filter=blob:none --no-checkout -b $B $URL $B && git -C $B ls-tree -r --name-only HEAD | { grep -E 'v[0-9]+\.json$' || true; } | sed "s#^playback/#$B #" >> /tmp/b.txt; done; done; cd $GITHUB_WORKSPACE
+          : > /tmp/done.txt; for K in $(grep -E '^SKIP=' $GITHUB_WORKSPACE/Experiments/SaltlineBake/RINGPACK | cut -d= -f2); do for B in $(git ls-remote $URL "refs/heads/saltline-ringp-$K-*" | sed 's#.*refs/heads/##'); do git clone -q --depth 1 --filter=blob:none --no-checkout -b $B $URL /tmp/b/$B && git -C /tmp/b/$B ls-tree -r --name-only HEAD | { grep -E '/r[0-9]+\.q$' || true; } >> /tmp/done.txt; done; done
           PER=$(grep -E '^PER=' Experiments/SaltlineBake/RINGPACK | cut -d= -f2); PER=${PER:-110} python3 - >> $GITHUB_OUTPUT <<'EOF'
           import json, os
           # (which pictures each branch holds; a machine cuts so many that lie together (PER), with those of 14 m on either side to help to see behind things)
