@@ -39,5 +39,8 @@ jobs:
         if: always()
         run: |
           cd Experiments/JSNOWCells; python3 assemble_sources.py; SDK=$(xcrun --sdk iphoneos --show-sdk-path)
-          set +e; xcrun swiftc -typecheck -swift-version 5 -sdk "$SDK" -target arm64-apple-ios18.0 -import-objc-header Sources/Bridge.h -Xcc -I../../jsnow/Phase0 -Xcc -I../JSNOWNeuralWorld -parse-as-library Sources/CellsApp.swift > /tmp/o.txt 2>&1; R=$?
+          # (the Telegram library is not here: its four functions stand in for it)
+          mkdir -p /tmp/td; printf 'module TDLibFramework { header "td.h" export * }' > /tmp/td/module.modulemap
+          printf 'const char * _Nullable td_execute(const char * _Nonnull r);\nint td_create_client_id(void);\nconst char * _Nullable td_receive(double t);\nvoid td_send(int c, const char * _Nonnull r);\n' > /tmp/td/td.h
+          set +e; xcrun swiftc -typecheck -I /tmp/td -swift-version 5 -sdk "$SDK" -target arm64-apple-ios18.0 -import-objc-header Sources/Bridge.h -Xcc -I../../jsnow/Phase0 -Xcc -I../JSNOWNeuralWorld -parse-as-library Sources/CellsApp.swift > /tmp/o.txt 2>&1; R=$?
           grep -E 'error' -A3 /tmp/o.txt | head -150; exit $R
