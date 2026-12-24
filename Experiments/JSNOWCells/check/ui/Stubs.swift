@@ -7,6 +7,7 @@ import UIKit
 import simd
 
 final class DriveLog { static let shared: DriveLog? = nil; func send(_ x: Bool) {} }
+final class SLHitch { static func note(_ t: String) {} }
 enum LaunchArgs { static var all: [String] = ["-drive", "-ui-shots", "-silent"] }
 struct DriveRoute { var points: [SIMD3<Float>]; var yaws: [Float] }
 final class DriveCar { var u: Float = 25.6, v: Float = 0, r: Float = 0, yaw: Float = 0, rpm: Float = 6100, speedKmh: Float = 92, throttle: Float = 1; var gear = 3 }
@@ -14,7 +15,7 @@ final class DriveSound { private let engine = AVAudioEngine(); fileprivate init(
 final class AliveSound { private let engine = AVAudioEngine(); fileprivate init() {} }
 final class Alive { static var shared: Alive?; private var sound: AliveSound? }
 final class DriveHaptics { private var rumble: CHHapticAdvancedPatternPlayer?; private var level: Float = 0 }
-final class Playback { private let quiet = OperationQueue(); private var allHeld = true; static var shared: Playback?; static var rules = true, drawing = true; var ringOpen: Float = 0; private var ring: [Int] = []
+final class Playback { private let quiet = OperationQueue(); private var allHeld = true; static var shared: Playback?; static var rules = true, drawing = true; var ringOpen: Float = 0; var ring: [Int] = []; static var carBox = SIMD4<Float>(0, 0, 0, 0)
     var ends: (first: SIMD3<Float>, last: SIMD3<Float>, forward: SIMD3<Float>, headFirst: SIMD3<Float>)? }
 final class DriveMode { var route: DriveRoute; let car = DriveCar(); var auto = false, waiting = false, gas = false, needsGround = false; var timerText = "", routeIndex = 520; var lookYaw: Float = 0, lookPitch: Float = 0, lookIdle: Float = 0; let sound: DriveSound? = nil; let haptics: DriveHaptics? = nil
     init(_ r: DriveRoute) { route = r }; func reset(at i: Int) { routeIndex = i }; func startPoint() -> Int { return 0 } }
@@ -63,6 +64,20 @@ struct DriveKeysView: View { let game: Game, names: [String]; var shown: ((Bool,
         flow.restart(); for _ in 0..<400 { frame() }; say("after restart: \(flow.phase), count \(flow.count), at \(d.routeIndex)")
         flow.pause(); flow.resume(); say("pause in the countdown and back: \(flow.phase)"); for _ in 0..<300 { frame() }; say("then \(flow.phase)")
         d.car.u = 0; d.gas = true; d.car.throttle = 1; d.car.u = 5; for _ in 0..<60 { frame() }; d.car.u = 0; for _ in 0..<260 { frame() }; say("stuck 2 s: \(flow.notice?.text ?? "-")"); for _ in 0..<500 { frame() }; say("stuck 6 s: \(flow.notice?.text ?? "-") [\(flow.notice?.action ?? "")]")
+        // photo: the car stands, the camera turns, all comes back as it was
+        d.gas = false; d.car.throttle = 0; d.car.u = 40; for _ in 0..<30 { frame() }; flow.pause(); flow.photo(); say("photo: \(flow.phase), car \(d.car.u) m/s, frozen \(flow.frozen)")
+        d.lookYaw = 2; for _ in 0..<60 { frame() }; flow.endPhoto(); for _ in 0..<140 { frame() }; say("photo done: \(flow.phase), frozen \(flow.frozen), car \(d.car.u) m/s, camera \(d.lookYaw)")
+        flow.photo(); d.lookYaw = 1; frame(); flow.pause(); say("a call during a photo: \(flow.phase), frozen \(flow.frozen), car \(d.car.u) m/s, camera \(d.lookYaw)")
+        flow.again(); say("back in the game: drawing \(!flow.frozen), car \(d.car.u)"); for _ in 0..<30 { frame() }; say("then \(flow.phase), frozen \(flow.frozen), car \(d.car.u) m/s")
+        flow.again(); flow.resume(); frame(); say("resume at once: \(flow.phase), frozen \(flow.frozen), car \(d.car.u) m/s")
+        // results with pictures from every side: the camera goes round; without them it stands
+        for rings in [[1], [Int]()] {
+            Playback.shared?.ring = rings; Playback.shared?.ringOpen = rings.isEmpty ? 0 : 1; flow.pause(); flow.restart(); var s: Float = 5; var n = 0
+            while flow.phase != .results, n < 20_000 { n += 1; if flow.phase == .driving, !flow.holding { d.car.u = 60 } else { d.car.u = 0 }
+                s += d.car.u / 120; if Int(s) >= last { flow.crossed(late: 0.002); s = 5 }; d.routeIndex = Int(s); d.car.yaw = d.route.yaws[d.routeIndex]; frame() }
+            d.car.u = 0; for _ in 0..<600 { frame() }; say("results, ring \(!rings.isEmpty): \(flow.phase), frozen \(flow.frozen), camera after 5 s \(d.lookYaw)")
+        }
+        flow.toTitle(); say("start screen: \(flow.phase), frozen \(flow.frozen)")
         return out
     }
 }

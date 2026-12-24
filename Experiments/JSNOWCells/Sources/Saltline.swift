@@ -561,24 +561,14 @@ final class SLDissolve {
         }
         near = false
     }
-    /// Its shader and its picture are made while the game loads, off the main thread: nothing is made at the lap line.
+    /// Its picture is made while the game loads, off the main thread (its shader: prepare).
     func warm(_ device: MTLDevice, width: Int, height: Int, format: MTLPixelFormat) {
-        guard SL.hud, SL.dissolve, pipe == nil else { return }
+        guard SL.hud, SL.dissolve, kept == nil else { return }
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let made: MTLRenderPipelineState? = SLDissolve.make(device, format)
             let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: max(1, width), height: max(1, height), mipmapped: false); d.storageMode = .private; d.usage = .shaderRead
             let picture: MTLTexture? = device.makeTexture(descriptor: d)
-            DispatchQueue.main.async { guard let me = self else { return }; if me.pipe == nil { me.pipe = made }; if me.kept == nil { me.kept = picture } }
+            DispatchQueue.main.async { guard let me = self else { return }; if me.kept == nil { me.kept = picture } }
         }
-    }
-    private static func make(_ device: MTLDevice, _ format: MTLPixelFormat) -> MTLRenderPipelineState? {
-        do {
-            let lib = try device.makeLibrary(source: SLDissolve.source, options: nil)
-            let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: "sl_vert"); d.fragmentFunction = lib.makeFunction(name: "sl_frag")
-            let c = d.colorAttachments[0]!; c.pixelFormat = format; c.isBlendingEnabled = true
-            c.sourceRGBBlendFactor = .sourceAlpha; c.destinationRGBBlendFactor = .oneMinusSourceAlpha; c.sourceAlphaBlendFactor = .zero; c.destinationAlphaBlendFactor = .one
-            return try device.makeRenderPipelineState(descriptor: d)
-        } catch { NSLog("CELLS SALTLINE dissolve %@", "\(error)"); return nil }
     }
     private func copy(_ cb: MTLCommandBuffer, _ t: MTLTexture) {
         guard !t.isFramebufferOnly else { return }
