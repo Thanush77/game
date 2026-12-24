@@ -29,7 +29,7 @@ jobs:
           whole = lambda n: n[1] == '9' or n[-2:] != '00' or all('v%d%s' % (k, n[2:]) in P for k in range(1, 9))
           own = sorted((n for n in P if n not in done and whole(n)), key=lambda n: (n[1] == '9', at(n), n)); jobs = []; n = int(os.environ['PER'])
           for i in range(0, len(own), n):
-              w = own[i:i + n]; near = [q for q in P if at(w[0]) - 14 <= at(q) <= at(w[-1]) + 14]; jobs.append(dict(n=i // n, lo=int(at(w[0])), hi=int(at(w[-1])) + 1, own=' '.join(w), get=' '.join(sorted({P[q] for q in near}))))
+              w = own[i:i + n]; lo, hi = min(map(at, w)), max(map(at, w)); near = [q for q in P if lo - 14 <= at(q) <= hi + 14]; jobs.append(dict(n=i // n, lo=int(lo), hi=int(hi) + 1, own=' '.join(w), get=' '.join(sorted({P[q] for q in near}))))
           print('jobs=' + json.dumps(jobs))
           EOF
   pack:
