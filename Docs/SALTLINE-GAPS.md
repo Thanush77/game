@@ -507,6 +507,9 @@ Flags: `-playback-old-shadow` (also a way in `-playback-cost`), `-shadow-no-mirr
 (up to 5 %) its rear tyres hang up to 6 cm over the road; the car now stands along the road (`-playback-level-car` for before). Crows on the verge have a small shadow
 (`-no-bird-shadow`). Not done: the shadow does not climb the rail (the rail is left as it is where it stands well in front of the ground, else darkened as if it were ground);
 the car's own paint still goes from sun to palm shade over the 9 m between two of its pictures (few of the 114 places are in shade). The tools: Experiments/SaltlineBake/shadow/.
+24 December, 12:35 IST, since then: the shadow is thrown again only when the car turns or leans, climbs the right-hand rail, and the car darkens under the palms in step with the road
+(shade.sls, `-playback-no-car-shade`); its cost on the phone is not measured yet (`-playback-cost`). The first version looked right on the phone (run 20261224-102412). Black corners beside the lane, the lap line, the car on
+the hill, stutters, branches before the lens: Docs/SALTLINE-GLITCHES.md, with what was seen where. Films for looking closer: `-film`, `-film-at` (Film.swift). NOT measured: whether the shadow's edge shimmers at speed.
 
 24 December, 11:00 IST, "cost" (from the two phone runs of 10:24 and 10:35, and the grey patch on the road):
 - **What the GPU numbers allow.** (1) Can be claimed: the plain figure is 4.2 to 4.4 ms a frame at 120 fps, 50 % busy, with the chip at 26 to 31 % of its best speed in that run, no heat.
