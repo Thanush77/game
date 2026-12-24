@@ -2365,6 +2365,7 @@ final class DriveMode {
                 camera.eye = chasing ? placeOf(chase.eye + (held.eye - eye) * near) : (eye + (held.eye - eye) * near) * inchesPerMetre
                 camera.yaw += held.yaw * near; camera.pitchUp += held.pitch * near
             }
+            if seenOnly { camera.pitchUp -= pb.overTop(car: SIMD3<Float>(car.pos.x, car.pos.y, car.z), yaw: camera.yaw, pitch: camera.pitchUp, fov: fov) }          // (never past the upper edge of the pictures round the car)
         }
         if filmCam {                                                     // (for the pictures of the car from every side)
             let spoke: Float = 2 * Float.pi / 5; func part(_ t: Float) -> Float { var x: Float = t.truncatingRemainder(dividingBy: spoke); if x > spoke / 2 { x -= spoke } else if x < -spoke / 2 { x += spoke }; return x }
