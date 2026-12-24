@@ -11,8 +11,10 @@
 // ("map"). What none of them saw has a colour of its own at every corner, one for each of six directions, worked out beforehand from all the pictures.
 // The car is drawn with four samples a pixel into a picture of its own (the tile's memory; only the finished picture is kept) and laid over the road.
 //   -old-car-way   the car in pieces, as before
-//   -no-high       without the pictures from above
-//   -no-glint      without the sun's own image in the lacquer, worked out for each frame (body.json "clean": the pictures have been rid of theirs)
+//   -car-high      with the pictures from above (off until its films have been looked at)
+//   -car-live      with all of the second stage (the same; needs body2.json, body2.bin, e*.astc, i*.astc in the folder, which is read in place of body.*, d*, h*): the pictures from above, real rims that turn
+//                  while the calipers stand, the sun's own image in the lacquer worked out for each frame (its pictures have been rid of theirs), discs that glow after hard braking, colours that change as much
+//                  in every degree. -no-high, -no-glint: without these two
 import Foundation
 import Metal
 import simd
@@ -27,6 +29,8 @@ final class CarBody {
     /// How hot the brake discs are (front, rear; 1 is hot): set by the game.
     static var heat = SIMD2<Float>(0, 0)
     static let wanted: Bool = !LaunchArgs.all.contains("-old-car-way") && !LaunchArgs.all.contains("-playback-old-car") && !LaunchArgs.all.contains("-playback-stiff-car")
+    static let live: Bool = LaunchArgs.all.contains("-car-live")
+    let second: Bool          // (the second stage's files are read)
     let corners: MTLBuffer, triangles: MTLBuffer, most: Int, wing: Int, slow: Int, fast: Int          // (triangle numbers in this order: all the rest, the wing, rims and calipers, the discs that stand for the rims of wheels that turn fast)
     let glint: Bool; let axles: [SIMD4<Float>], low: [Pic], high: [Pic]
     var highHeld: [String: MTLTexture] = [:], highAsked = false
@@ -38,7 +42,8 @@ final class CarBody {
     private let device: MTLDevice
 
     init?(device: MTLDevice, library: MTLLibrary, folder: URL, format: MTLPixelFormat, deepFormat: MTLPixelFormat) {
-        guard let d = try? Data(contentsOf: folder.appendingPathComponent("body.json")), let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any], let bin = try? Data(contentsOf: folder.appendingPathComponent("body.bin")),
+        let stage: String = CarBody.live && FileManager.default.fileExists(atPath: folder.appendingPathComponent("body2.json").path) ? "body2" : "body"; second = stage == "body2"
+        guard let d = try? Data(contentsOf: folder.appendingPathComponent(stage + ".json")), let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any], let bin = try? Data(contentsOf: folder.appendingPathComponent(stage + ".bin")),
               let nv = (j["corners"] as? NSNumber)?.intValue, let n0 = (j["most"] as? NSNumber)?.intValue, let n1 = (j["wing"] as? NSNumber)?.intValue, nv > 100, nv < 65536, n0 > 0, n1 > 0, let n2 = Optional((j["slow"] as? NSNumber)?.intValue ?? 0), let n3 = Optional((j["fast"] as? NSNumber)?.intValue ?? 0), bin.count == nv * 32 + (n0 + n1 + n2 + n3) * 2,
               let ax = j["axles"] as? [[NSNumber]], ax.count == 4, let lw = j["low"] as? [[String: Any]], let hg = j["high"] as? [[String: Any]] else { return nil }
         func three(_ a: Any?) -> SIMD3<Float>? { guard let n = a as? [NSNumber], n.count == 3 else { return nil }; return SIMD3<Float>(n[0].floatValue, n[1].floatValue, n[2].floatValue) }
@@ -48,7 +53,7 @@ final class CarBody {
             return Pic(name: name, deg: dg.floatValue, eye: e, right: r, up: u, forward: f, rect: SIMD4<Float>(c[0].floatValue, c[1].floatValue, c[2].floatValue, c[3].floatValue), size: SIMD2<Float>(s[0].floatValue, s[1].floatValue), tan: SIMD2<Float>(t[0].floatValue, t[1].floatValue))
         }
         self.device = device; glint = ((j["clean"] as? NSNumber)?.intValue ?? 0) > 0 && !LaunchArgs.all.contains("-no-glint"); most = n0; wing = n1; slow = n2; fast = n3; axles = ax.map { SIMD4<Float>($0[0].floatValue, $0[1].floatValue, $0[2].floatValue, 0) }
-        low = lw.compactMap(pic).sorted { $0.deg < $1.deg }; high = LaunchArgs.all.contains("-no-high") ? [] : hg.compactMap(pic).sorted { $0.deg < $1.deg }
+        low = lw.compactMap(pic).sorted { $0.deg < $1.deg }; high = LaunchArgs.all.contains("-no-high") || !(CarBody.live || LaunchArgs.all.contains("-car-high")) ? [] : hg.compactMap(pic).sorted { $0.deg < $1.deg }
         let made: (MTLBuffer?, MTLBuffer?) = bin.withUnsafeBytes { (raw: UnsafeRawBufferPointer) -> (MTLBuffer?, MTLBuffer?) in
             guard let b = raw.baseAddress else { return (nil, nil) }
             return (device.makeBuffer(bytes: b, length: nv * 32, options: .storageModeShared), device.makeBuffer(bytes: b + nv * 32, length: (n0 + n1 + n2 + n3) * 2, options: .storageModeShared))
@@ -184,7 +189,7 @@ final class CarBody {
         float3 at = in.at, e = u.eye.xyz - at, n = cross(dfdx(in.loc), dfdy(in.loc)); float size = length(n), far = length(e); n = size > 1e-12 ? n / size : e / far; if (dot(n, e) < 0.0) n = -n;
         float now = dot(n, e) / far; int k = in.part; half3 c = half3(0.0h); float w = 0.0; float3 look = at; float2 hub = float2(0.0); float r = 1.0; int taps = 1; float each = 0.0, turn = 0.0; bool face = false;
         if (k >= 8) {          // a wheel: its face is the picture turned about the axle and smeared as the eye sees it; its tread rolls on by what is left over whole blocks
-            float4 a = u.axle[k & 3]; hub = float2(at.x - a.x, at.z - a.z); r = length(hub); face = (k >= 12 && k < 16) || (k < 12 && r < 0.262 && abs(at.y) > 0.93 && u.spin.z > 0.0);
+            float4 a = u.axle[k & 3]; hub = float2(at.x - a.x, at.z - a.z); r = length(hub); face = (k >= 12 && k < 16) || (k < 12 && r < 0.276 && abs(at.y) > 0.93 && u.spin.z > 0.0);
             if (k < 12 && r > 0.335 && !face) { float2 t = in.at.y > 0.0 ? u.roll.xy : u.roll.zw; turn = -t.x; if (t.y > 0.08) { taps = 3; each = t.y * 0.0419; } }
         }
         for (int i = 0; i < taps; i++) {
@@ -210,18 +215,18 @@ final class CarBody {
             }
         } else {
             // (the caliper does not turn: a place of the picture that shows it is read two spokes further on, where the same spoke stands before the disc, and the caliper is seen between the spokes where it is)
-            float middle = in.at.y > 0.0 ? u.spin.x : u.spin.y, wide = min(u.spin.z, 1.2566); int m = wide > 0.3 ? 17 : (wide > 0.04 ? 9 : 1); float2 brake = (k & 2) != 0 ? float2(0.7193, 0.6947) : float2(-0.7826, 0.6225);
+            float middle = in.at.y > 0.0 ? u.spin.x : u.spin.y, wide = min(u.spin.z, 1.2566); int m = wide > 0.3 && k >= 12 ? 17 : (wide > 0.04 ? 9 : 1); float2 brake = (k & 2) != 0 ? float2(0.7193, 0.6947) : float2(-0.7826, 0.6225);
             for (int j = 2; j < 4; j++) {
                 float share = u.s[j].eye.w; if (share < 0.002) continue; half4 sum = half4(0.0h);
                 for (int i = 0; i < m; i++) {
                     float q = middle + (m > 1 ? (float(i) / float(m - 1) - 0.5) * wide : 0.0), cq = cos(q), sq = sin(q); float2 f = float2(hub.x * cq - hub.y * sq, hub.y * cq + hub.x * sq);
-                    if (r > 0.105 && dot(f, brake) > 0.62 * r) f = float2(-0.809017 * f.x - 0.587785 * f.y, 0.587785 * f.x - 0.809017 * f.y);
+                    if (k >= 12 && r > 0.105 && dot(f, brake) > 0.62 * r) f = float2(-0.809017 * f.x - 0.587785 * f.y, 0.587785 * f.x - 0.809017 * f.y);
                     float3 p = float3(at.x - hub.x + f.x, at.y, at.z - hub.y + f.y); half4 g = pic[j].sample(s, bz_uv(p, u.s[j]), level(0.0)); sum += half4(g.rgb * g.a, g.a);
                 }
                 if (sum.a > 0.5h) { d += half(share) * sum.rgb / sum.a; dw += share; }
             }
             float3 to = at - u.eye.xyz; float deep = ((at.y > 0.0 ? 0.915 : -0.915) - at.y) / to.y; float2 q2 = hub + to.xz * deep; float r2 = length(q2);
-            float red = smoothstep(0.108, 0.140, r2) * (1.0 - smoothstep(0.200, 0.228, r2)) * smoothstep(0.62, 0.80, dot(q2, brake) / max(r2, 0.01)); d = mix(d, half3(0.17h, 0.016h, 0.012h) * half(max(dw, 0.001)), half(0.42 * red)); if (dw <= 0.0) dw = red > 0.0 ? 0.001 : 0.0;
+            float red = smoothstep(0.108, 0.140, r2) * (1.0 - smoothstep(0.200, 0.228, r2)) * smoothstep(0.62, 0.80, dot(q2, brake) / max(r2, 0.01)); d = mix(d, half3(0.17h, 0.016h, 0.012h) * half(max(dw, 0.001)), half(k >= 12 ? 0.42 * red : 0.0)); if (dw <= 0.0 && k >= 12) dw = red > 0.0 ? 0.001 : 0.0;
         }
         d += half(0.002) * half3(in.tint); dw += 0.002; d /= half(dw);
         c = (c + half(dw) * bz_sun(d, at, n, false, float2(0.0), u.z[2], road, part, s)) / half(w + dw);
@@ -275,7 +280,7 @@ extension Playback {
     }
     private func askHigh(_ b: CarBody) {
         guard !b.highAsked, let f = ringFolder else { return }; b.highAsked = true
-        for p in b.high {
+        for p in b.high + (b.second ? b.low : []) {
             queue.addOperation { [weak self] in
                 guard let me = self, let t = me.picture(f.appendingPathComponent(p.name + ".astc")) else { return }
                 me.announce(Held(picture: t, behind: t, pieces: b.corners, file: nil, parts: [], starts: [], front: 0, back: 0, bytes: t.allocatedSize)); me.lock.lock(); b.highHeld[p.name] = t; me.lock.unlock()
@@ -291,13 +296,14 @@ extension Playback {
         /// Of pictures all the way round the two on either side of the camera, and how far it is from the one to the other.
         func beside(_ l: [CarBody.Pic]) -> (Int, Int, Float)? {
             if l.count < 2 { return nil }; var a: Int = l.count - 1; for (k, p) in l.enumerated() where p.deg <= d { a = k }
-            let e: Int = (a + 1) % l.count; var gap: Float = l[e].deg - l[a].deg; if gap <= 0 { gap += 360 }; var into: Float = d - l[a].deg; if into < 0 { into += 360 }; return (a, e, max(0, min(1, into / gap)))          // (evenly: the paint changes as much in every degree)
+            let e: Int = (a + 1) % l.count; var gap: Float = l[e].deg - l[a].deg; if gap <= 0 { gap += 360 }; var into: Float = d - l[a].deg; if into < 0 { into += 360 }; return (a, e, b.second ? max(0, min(1, into / gap)) : soft(into / gap))          // (evenly: the paint changes as much in every degree)
         }
         var pictures = [MTLTexture?](repeating: nil, count: 6), maps = [CarBody.Map?](repeating: nil, count: 6), says = [[SIMD4<Float>]](repeating: [SIMD4<Float>](repeating: SIMD4<Float>(0, 0, 0, 0), count: 7), count: 6)
         var offs = [SIMD4<Float>](repeating: SIMD4<Float>(-9, -9, -9, -9), count: 12), suns = [PZU](), first: CarView? = nil
         // from behind: the two places' pictures, all of it to 6 degrees, nothing from 16 on
         lock.lock(); var two: [(CarView, Held)] = []; if let (x, y, _) = carPair, let hx = held[cars[x].view.name], let hy = held[cars[y].view.name], hx.mesh != nil, hy.mesh != nil { two = [(cars[x], hx), (cars[y], hy)] }
-        let there: Bool = turns.count >= 8 && turns.allSatisfy { ringHeld[$0.c.view.name] != nil }; lock.unlock()
+        let there: Bool = turns.count >= 8 && turns.allSatisfy { ringHeld[$0.c.view.name] != nil } && (!b.second || b.low.allSatisfy { b.highHeld[$0.name] != nil }); lock.unlock()
+        if b.second && !there { askHigh(b) }
         if two.isEmpty && !there { return false }
         let rear: Float = two.isEmpty ? 0 : (there ? 1 - soft((off - 6) / 10) : 1); let mix: Float = carPair?.2 ?? 0; let empty = sunOf(nil, now, rear: false)
         for k in 0..<2 {
@@ -317,7 +323,7 @@ extension Playback {
                 guard let (x, y, t) = beside(list) else { continue }
                 for (k, i) in [x, y].enumerated() {
                     let p: CarBody.Pic = list[i], share: Float = side * (k == 0 ? 1 - t : t); if share < 0.002 { continue }
-                    lock.lock(); let tex: MTLTexture? = group == 0 ? ringHeld[p.name]?.picture : b.highHeld[p.name]; lock.unlock()
+                    lock.lock(); let tex: MTLTexture? = group == 0 && !b.second ? ringHeld[p.name]?.picture : b.highHeld[p.name]; lock.unlock()
                     guard let q = tex, let map = b.map(cb, p, behind: false) else { continue }; let at: Int = 2 + group * 2 + k
                     pictures[at] = q; maps[at] = map; says[at] = CarBody.say(p, map, share: share, scale: SIMD2<Float>(1, 1))
                 }
