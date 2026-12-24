@@ -16,7 +16,7 @@ jobs:
       - name: Build and run
         run: |
           cd Experiments/JSNOWCells; mkdir -p ~/out; U=check/ui; A=/tmp/Shots.app; mkdir -p $A/Data/games/art
-          cat Sources/Saltline.swift $U/Stubs.swift > /tmp/Shots.swift
+          { cat Sources/Saltline.swift $U/Stubs.swift; sed -n '/^final class DriveLog {/,/^}/p' Sources/Drive.swift; } > /tmp/Shots.swift
           xcrun -sdk iphonesimulator swiftc -parse-as-library -swift-version 5 -target arm64-apple-ios18.0-simulator -module-name Shots /tmp/Shots.swift -o $A/Shots 2>&1 | grep -E "error|warning: var|swift:[0-9]+" | grep error -A3 | head -80 | tee ~/out/build.txt
           cp $U/route.json $U/frame.jpg $A/; cp Art/title.jpg Art/title-front.png $A/Data/games/art/ || true
           cat > $A/Info.plist <<P

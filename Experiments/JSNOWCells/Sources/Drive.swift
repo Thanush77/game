@@ -2829,7 +2829,10 @@ final class DriveLog {
     private var due: Float = 0, stood: Float = 9, sinceSent: Float = 0, steps: Float = 0, frames: Float = 0, joinSeen = false, started = false; private var bytes = 0
     private let file: URL, before: URL; private var watchers: [NSObjectProtocol] = []
     private init() {
-        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]; file = docs.appendingPathComponent("drive-log.csv"); before = docs.appendingPathComponent("drive-log-prev.csv")
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        // a drive by hand has files of its own: the self-driven runs that follow it (up to a dozen launches in one go of the lane) would push it out
+        let whose: String = LaunchArgs.all.contains("-autodrive") ? "drive-log" : "drive-log-hand"
+        file = docs.appendingPathComponent(whose + ".csv"); before = docs.appendingPathComponent(whose + "-prev.csv")
         rows.reserveCapacity(40_000); ends.reserveCapacity(800)
         for name in [UIApplication.willResignActiveNotification, UIApplication.didEnterBackgroundNotification, UIApplication.willTerminateNotification] {
             watchers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in self?.send(true) })
@@ -2839,13 +2842,15 @@ final class DriveLog {
     func wants(_ dt: Float, moving: Bool, joined: Bool) -> Bool {
         let now: Double = CACurrentMediaTime(); if last > 0 { longest = max(longest, now - last) }; last = now
         stood = moving ? 0 : stood + dt; due += dt; steps += dt * 120; frames += 1; sinceSent += dt; if joined { joinSeen = true }
-        if sinceSent > 10 { send(false) }
+        if sinceSent > 4 { send(false) }                                 // (ended from the Mac in mid-drive, the game loses this much at most)
         if stood > 5 { due = 0; steps = 0; frames = 0; longest = 0; return false }
         if due < 0.0155 && !joined { return false }
         due = 0; put(Float(now - began)); put(Float(longest * 1000)); put(steps); put(frames); put(joinSeen ? 1 : 0); longest = 0; steps = 0; frames = 0; joinSeen = false
         return true
     }
     func put(_ x: Float) { rows.append(x) }
+    /// The game goes on after a menu: the time it stood still is no late frame.
+    func goOn() { last = 0; longest = 0; steps = 0; frames = 0; due = 0 }
     func endLine() { ends.append(Int32(rows.count)) }
     /// What has come together goes to the file. `now`: the game is being left; wait for it (a few milliseconds).
     func send(_ now: Bool) {

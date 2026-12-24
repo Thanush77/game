@@ -6,7 +6,6 @@ import SwiftUI
 import UIKit
 import simd
 
-final class DriveLog { static let shared: DriveLog? = nil; func send(_ x: Bool) {} }
 final class SLHitch { static func note(_ t: String) {} }
 enum LaunchArgs { static var all: [String] = ["-drive", "-ui-shots", "-silent"] }
 struct DriveRoute { var points: [SIMD3<Float>]; var yaws: [Float] }
@@ -64,6 +63,17 @@ struct DriveKeysView: View { let game: Game, names: [String]; var shown: ((Bool,
         flow.restart(); for _ in 0..<400 { frame() }; say("after restart: \(flow.phase), count \(flow.count), at \(d.routeIndex)")
         flow.pause(); flow.resume(); say("pause in the countdown and back: \(flow.phase)"); for _ in 0..<300 { frame() }; say("then \(flow.phase)")
         d.car.u = 0; d.gas = true; d.car.throttle = 1; d.car.u = 5; for _ in 0..<60 { frame() }; d.car.u = 0; for _ in 0..<260 { frame() }; say("stuck 2 s: \(flow.notice?.text ?? "-")"); for _ in 0..<500 { frame() }; say("stuck 6 s: \(flow.notice?.text ?? "-") [\(flow.notice?.action ?? "")]")
+        // the black box (the phone's own DriveLog, taken out of Drive.swift): a drive by hand, paused, gone on, ended, left
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
+        func lines(_ n: String) -> Int { Thread.sleep(forTimeInterval: 0.3); return ((try? String(contentsOf: docs.appendingPathComponent(n), encoding: .utf8)) ?? "").split(separator: "\n").count }
+        func log(_ n: Int) { for _ in 0..<n { usleep(1000); if flow.phase == .driving || flow.phase == .countdown, let b = DriveLog.shared, b.wants(1.0 / 120, moving: d.car.u > 0.1, joined: false) { for _ in 0..<44 { b.put(1) }; b.endLine() } } }
+        d.gas = false; d.car.throttle = 0; d.car.u = 40; log(240); say("box, 2 s driven, nothing asked yet: \(lines("drive-log-hand.csv")) lines")
+        flow.pause(); say("paused: \(lines("drive-log-hand.csv")) lines (121 expected: 120 and the names)"); usleep(1_500_000); flow.resume(); DriveLog.shared?.goOn(); log(120)
+        NotificationCenter.default.post(name: UIApplication.willResignActiveNotification, object: nil); say("1 s more, then the app is left: \(lines("drive-log-hand.csv")) lines (181)")
+        let text = (try? String(contentsOf: docs.appendingPathComponent("drive-log-hand.csv"), encoding: .utf8)) ?? ""; let gaps = text.split(separator: "\n").dropFirst().compactMap { Double($0.split(separator: ",")[1]) }
+        say("longest gap written \(gaps.max() ?? -1) ms (the pause of 1500 ms must not be in it); the self-driven file: \(lines("drive-log.csv")) lines")
+        log(600); say("5 s more without a pause: \(lines("drive-log-hand.csv")) lines (more than 400: written every 4 s)")
+        if flow.phase == .paused { flow.resume() }
         // photo: the car stands, the camera turns, all comes back as it was
         d.gas = false; d.car.throttle = 0; d.car.u = 40; for _ in 0..<30 { frame() }; flow.pause(); flow.photo(); say("photo: \(flow.phase), car \(d.car.u) m/s, frozen \(flow.frozen)")
         d.lookYaw = 2; for _ in 0..<60 { frame() }; flow.endPhoto(); for _ in 0..<140 { frame() }; say("photo done: \(flow.phase), frozen \(flow.frozen), car \(d.car.u) m/s, camera \(d.lookYaw)")

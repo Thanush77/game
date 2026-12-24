@@ -67,7 +67,7 @@ if [[ $MODE != compile ]]; then
 fi
 # The black box of the last drive on the phone (DriveLog in Drive.swift), fetched before anything is installed or started: the player's drive as he left it.
 if [[ $MODE != compile ]]; then
-  for f in drive-log.csv drive-log-prev.csv; do
+  for f in drive-log-hand.csv drive-log-hand-prev.csv drive-log.csv drive-log-prev.csv; do      # (hand: driven by the player; the others by the game itself, and all of them before 24 December, 13:30)
     xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/$f --destination $OUT/last-$f >> $OUT/copy.log 2>&1 || true
     [[ -s $OUT/last-$f ]] && echo "the last drive: $OUT/last-$f ($(wc -l < $OUT/last-$f | tr -d ' ') lines)"
   done
@@ -189,7 +189,7 @@ xcrun devicectl device info files --device $DEVICE --domain-type systemCrashLogs
 CRASH=$(grep -o -E 'JSNOWCells-[0-9-]+\.ips' $OUT/crashes.txt | sort | tail -1)      # the newest crash of the game itself (not its disk-write or other resource reports, which sort after it)
 if [[ -n $CRASH ]]; then xcrun devicectl device copy from --device $DEVICE --domain-type systemCrashLogs --source "$CRASH" --destination $OUT/crash.ips >> $OUT/copy.log 2>&1 || true; echo "crash report: $CRASH"; fi
 copyf() { xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/$1 --destination $OUT/$1 >> $OUT/copy.log 2>&1 || true }
-for f in drive-status.json error.txt status.json drive-shot-0.png drive-shot-1.png drive-shot-2.png drive-shot-3.png drive-shot-4.png drive-shot-5.png drive-shot-6.png hud-shot.jpg drive-log.csv drive-log-prev.csv $( [[ "$ARGS" == *-ui-shots* ]] && print ui-{title,count,hints,pause,settings,results}.jpg ); do copyf $f; done
+for f in drive-status.json error.txt status.json drive-shot-0.png drive-shot-1.png drive-shot-2.png drive-shot-3.png drive-shot-4.png drive-shot-5.png drive-shot-6.png hud-shot.jpg drive-log.csv drive-log-prev.csv drive-log-hand.csv $( [[ "$ARGS" == *-ui-shots* ]] && print ui-{title,count,hints,pause,settings,results}.jpg ); do copyf $f; done
 if [[ "$ARGS" == *-film* ]]; then sleep 3; for i in {0..19}; do copyf film-$i.mov; copyf film-$i.json; [[ -s $OUT/film-$i.mov ]] || break; done; fi
 ls -la $OUT; echo "--- processes"; cat $OUT/processes.txt; echo "--- documents"; tail -30 $OUT/documents.txt
 [[ -f $OUT/drive-status.json ]] && cat $OUT/drive-status.json

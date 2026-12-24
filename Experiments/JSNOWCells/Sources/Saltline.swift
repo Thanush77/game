@@ -397,7 +397,7 @@ final class SLFlow: ObservableObject {
     }
     private func finish() {
         result = SLResult(laps: times, total: total, top: top, before: bestBefore, totalBefore: trialBefore)
-        flash = nil; notice = nil; phase = .results; drive?.haptics?.hush(); mix()
+        flash = nil; notice = nil; phase = .results; drive?.haptics?.hush(); DriveLog.shared?.send(false); mix()
         // behind the results the car stands at the line and the camera goes slowly round it, where there are pictures from every side (-no-film: the last picture)
         guard SL.film, let d = drive, let pb = Playback.shared, pb.hasRing else { setFrozen(true); return }
         SLDissolve.shared.grab = true; filming = false; filmFor = 0

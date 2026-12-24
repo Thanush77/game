@@ -361,7 +361,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     func freeze(_ on: Bool) {
         guard drive != nil else { return }
         clearInput(); drive?.gas = false; drive?.brakePedal = false; drive?.leftHeld = false; drive?.rightHeld = false
-        lastTime = CACurrentMediaTime(); lastDrawCall = 0; view?.isPaused = on; UIApplication.shared.isIdleTimerDisabled = !on
+        if !on { DriveLog.shared?.goOn() }; lastTime = CACurrentMediaTime(); lastDrawCall = 0; view?.isPaused = on; UIApplication.shared.isIdleTimerDisabled = !on
     }
     /// The Telegram account changed: this session must not go on.
     func stop() { clearInput(); sound?.stop(); failed = true; paused = true; view?.isPaused = true; hud = "this game session is closed" }
