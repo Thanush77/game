@@ -453,3 +453,10 @@ between two views (5545.5), looks like the cloud's picture; leaf edges a little 
 (pack number 51405502225514058896275148473026151484801902, in `PLAYBACK_KM`). The last 80 metres were rendered again (runs 51484730261 and 51484801902):
 shrub scans hold several plants side by side, one stood on the asphalt; `p30_scatter.py` now checks every plant's foot. App compiled 08:22.
 Not yet on the phone. First run: lane `auto` with EXTRA_ARGS `-loud -playback -start-m 125 -crawl 90`, then with `-playback-cost`.
+
+24 December, 09:00 IST: the cloud's car is alive (Playback.swift `pk_*`, `pu_*`; Drive.swift `flame`, `stand`; `-playback-stiff-car` for the old
+stiff picture): the body pitches, rolls and heaves on the springs while the tyres stay down, the rear tread rolls and blurs, lamps and rain lamp follow the
+brakes, exhaust flames with a crack in the sound, tyre smoke, sparks and glow now drawn with the cloud's car too (they were left out until now), the road's
+slope no longer counted twice, a filler under the wing, struts, arches and mirrors. The shader code was run on the CPU against real files (clip
+sent to Andrew); known there: small tears at the wing's struts when the car leans far. `-rhythm`: self-drive with hard starts and stops.
+COMPILED OK on the Mac 08:57. NOT run on the phone. Order there: `-rhythm`, then `-playback-cost`, then Andrew drives (lane word `play`).
