@@ -128,7 +128,7 @@ struct SLFlash: Equatable { var title: String; var under: String; var good: Bool
 
 final class SLFlow: ObservableObject {
     static let shared = SLFlow()
-    enum Phase { case title, countdown, driving, paused, results }
+    enum Phase { case title, countdown, driving, paused, results, photo }
     enum Mode { case trial, free }
     static let trialLaps = 3
     @Published private(set) var phase: Phase = SL.menu ? .title : .driving
@@ -153,7 +153,7 @@ final class SLFlow: ObservableObject {
     private weak var drive: DriveMode?
     private var freezer: ((Bool) -> Void)?
     private var tick = 0, steady = 0, waited: Double = 0, leaving = false, fresh = true, countClock: Double = 0, flashFor: Double = 0, hintFor: Double = 0
-    private var pending: (() -> Void)?
+    private var pending: (() -> Void)?; private var moving: SIMD3<Float>?, leavingPhoto: Double = 0          // (photo: the speeds the car had; how long until the camera is back behind it)
     // the lap
     private var firstIndex = 0, lastIndex = 0
     private var running = false, whole = true, lapClock: Double = 0, splits: [Double] = [], times: [Double] = [], top: Double = 0, total: Double = 0
@@ -225,17 +225,34 @@ final class SLFlow: ObservableObject {
         mix()
     }
     func pause() {
+        if phase == .photo || (phase == .paused && leavingPhoto > 0), let d = drive { goOn(d); phase = .paused; setFrozen(true); mix(); return }
         guard SL.menu, phase == .driving || phase == .countdown else { return }
         if finishing { finishing = false; finish(); return }                // (left just after the line: the result waits)
         phase = .paused; setFrozen(true); drive?.haptics?.hush(); DriveLog.shared?.send(false); mix()
     }
     func resume() {
         guard phase == .paused else { return }
+        if let d = drive, moving != nil { goOn(d) }
         showSettings = false; phase = countClock < 2.4 && mode == .trial ? .countdown : .driving; setFrozen(false); mix(); SLBeep.tap()
     }
-    func restart() { start(mode) }
+    func restart() { if let d = drive, moving != nil { goOn(d) }; start(mode) }
+    /// Photo: from the pause menu. The car stands still where it is, nothing is on the screen, a finger turns the camera round the car.
+    func photo() {
+        guard phase == .paused, let d = drive else { return }
+        if moving == nil { moving = SIMD3<Float>(d.car.u, d.car.v, d.car.r) }
+        d.car.u = 0; d.car.v = 0; d.car.r = 0; leavingPhoto = 0; phase = .photo; setFrozen(false); mix(); SLBeep.tap()
+    }
+    func endPhoto() {
+        guard phase == .photo, let d = drive else { return }
+        d.lookYaw = atan2(sin(d.lookYaw), cos(d.lookYaw)); d.lookIdle = 10; phase = .paused; leavingPhoto = 0.7; mix(); SLBeep.tap()
+    }
+    /// The speeds the car had come back.
+    private func goOn(_ d: DriveMode) {
+        if let m = moving { d.car.u = m.x; d.car.v = m.y; d.car.r = m.z }; moving = nil; leavingPhoto = 0; d.lookYaw = 0; d.lookPitch = 0
+    }
     func toTitle() {
         guard phase == .paused || phase == .results else { return }
+        if let d = drive, moving != nil { goOn(d); setFrozen(true) }
         showSettings = false; phase = .title; result = nil; notice = nil; hints = false; SLBeep.tap(); mix()
     }
     /// The car is set down in its lane where it stands (after a knock, or turned round). The lap no longer counts.
@@ -248,12 +265,12 @@ final class SLFlow: ObservableObject {
     }
     func eraseTimes() { best = SLBest(); best.write(); bestBefore = 0; trialBefore = 0; SLBeep.tap() }
     /// A game controller's menu button and its A and B.
-    func menuButton() { if phase == .paused { resume() } else { pause() } }
+    func menuButton() { if phase == .photo { endPhoto() } else if phase == .paused { resume() } else { pause() } }
     func primary() {
         if showSettings { return }
         if phase == .title { start(.trial) } else if phase == .paused { resume() } else if phase == .results { restart() }
     }
-    func back() { if showSettings { showSettings = false } else if phase == .paused { resume() } else if phase == .results { toTitle() } }
+    func back() { if phase == .photo { endPhoto() } else if showSettings { showSettings = false } else if phase == .paused { resume() } else if phase == .results { toTitle() } }
 
     private func setFrozen(_ on: Bool) { guard frozen != on else { return }; frozen = on; freezer?(on) }
 
@@ -309,6 +326,10 @@ final class SLFlow: ObservableObject {
         if phase == .title {
             if leaving, steady > 6 { begin() }
             else if ready, !leaving, steady > 40 { setFrozen(true) }        // nothing to draw behind the picture
+        }
+        if leavingPhoto > 0 {                                             // the camera goes back behind the car, then all stands still again
+            leavingPhoto -= s; d.lookYaw *= 1 - min(1, dt * 9); d.lookPitch *= 1 - min(1, dt * 9)
+            if leavingPhoto <= 0 { goOn(d); setFrozen(true) }
         }
         if phase == .countdown, steady > 3 || countClock > 0 { counting(s) }
         if hints { hintFor += s; if hintFor > 9 || (phase == .driving && hintFor > 5 && abs(d.car.u) > 12) { hints = false; UserDefaults.standard.set(true, forKey: "saltline-hints-seen") } }
@@ -565,6 +586,37 @@ final class SLDissolve {
         float w = 1.0 - smoothstep(0.0, 1.0, max(max(e.x, e.y), 0.0));
         return half4(last.sample(smooth, p + (was - p) * w).rgb, half(a)); }
     """
+}
+
+/// The picture on the screen, as a photo: into the phone's Photos (iOS asks once), or into the app's own folder where that is not allowed for.
+final class SLPhoto: ObservableObject {
+    static let shared = SLPhoto()
+    @Published var said = ""; var want = false; private var number = 0
+    /// At the end of a frame, before it is shown.
+    func take(_ cb: MTLCommandBuffer, _ t: MTLTexture) {
+        guard want, !t.isFramebufferOnly else { return }
+        want = false; let w: Int = t.width, h: Int = t.height
+        let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: t.pixelFormat, width: w, height: h, mipmapped: false); d.storageMode = .shared; d.usage = .shaderRead
+        guard let copy = t.device.makeTexture(descriptor: d), let blit = cb.makeBlitCommandEncoder() else { return }
+        blit.copy(from: t, to: copy); blit.endEncoding()
+        cb.addCompletedHandler { [weak self] _ in
+            var bytes = [UInt8](repeating: 0, count: w * h * 4)
+            copy.getBytes(&bytes, bytesPerRow: w * 4, from: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0)
+            let info = CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)
+            guard let from = CGDataProvider(data: Data(bytes) as CFData), let img = CGImage(width: w, height: h, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: w * 4, space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: info,
+                                                                                            provider: from, decode: nil, shouldInterpolate: false, intent: .defaultIntent) else { return }
+            let picture = UIImage(cgImage: img)
+            DispatchQueue.main.async { self?.keep(picture) }
+        }
+    }
+    private func keep(_ p: UIImage) {
+        if Bundle.main.object(forInfoDictionaryKey: "NSPhotoLibraryAddUsageDescription") != nil { UIImageWriteToSavedPhotosAlbum(p, nil, nil, nil); said = "Saved to Photos" }
+        else {
+            number += 1; let to = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("photo-\(Int(Date().timeIntervalSince1970))-\(number).jpg")
+            try? p.jpegData(compressionQuality: 0.95)?.write(to: to, options: .atomic); said = "Saved in SALTLINE's folder in Files"
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { [weak self] in self?.said = "" }
+    }
 }
 
 // MARK: - Shapes
@@ -963,6 +1015,7 @@ struct SLPause: View {
                 SLButton(title: "RESUME", main: true, h: 58) { flow.resume() }
                 SLButton(title: "RESTART") { flow.restart() }
                 SLButton(title: "SETTINGS") { flow.showSettings = true; SLBeep.tap() }
+                SLButton(title: "PHOTO") { flow.photo() }
                 HStack(spacing: 10) {
                     SLButton(title: "START SCREEN") { flow.toTitle() }
                     if game.onExit != nil { SLButton(title: "LIBRARY", w: 150) { game.exit() } }
@@ -973,6 +1026,19 @@ struct SLPause: View {
                 Text(clock.v.time).font(SL.font(28, .heavy)).foregroundColor(SL.line)
             }.padding(.horizontal, 16).padding(.vertical, 10).background(SLCut(c: 12).fill(SL.ink.opacity(0.6))).frame(width: size.width - side * 2, alignment: .trailing).offset(x: side, y: 34)
         }.frame(width: size.width, height: size.height).contentShape(Rectangle())
+    }
+}
+struct SLPhotoScreen: View {
+    @ObservedObject var flow: SLFlow; @ObservedObject var photo: SLPhoto; let size: CGSize; let side: CGFloat
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            HStack(spacing: 10) {
+                SLButton(title: "SAVE", main: true, w: 104, h: 46) { photo.want = true }
+                SLButton(title: "DONE", w: 104, h: 46) { flow.endPhoto() }
+            }.frame(width: size.width - side * 2, alignment: .trailing).offset(x: side, y: 18)
+            Text(photo.said.isEmpty ? "Drag to turn the camera round the car" : photo.said).font(SL.font(11.5, .semibold)).foregroundColor(SL.line).padding(.horizontal, 14).frame(height: 30)
+                .background(SLCut(c: 7, tr: false, bl: false).fill(SL.ink.opacity(0.62))).offset(x: side + 4, y: 26).allowsHitTesting(false)
+        }.frame(width: size.width, height: size.height, alignment: .topLeading)
     }
 }
 struct SLResults: View {
@@ -1130,6 +1196,7 @@ struct SLScreens: View {
             else if !flow.hidden {
                 if flow.phase == .driving || flow.phase == .countdown { SLHud(flow: flow, set: set, game: game, size: size, edge: edge, touch: touch) }
                 if flow.phase == .paused, !flow.showSettings { SLPause(flow: flow, clock: flow.clock, game: game, size: size, side: side) }
+                if flow.phase == .photo { SLPhotoScreen(flow: flow, photo: SLPhoto.shared, size: size, side: side) }
                 if flow.phase == .results, let r = flow.result { SLResults(flow: flow, r: r, mph: set.mph == 1, size: size, side: side).transition(.opacity) }
                 if flow.phase == .title { SLTitle(flow: flow, size: size, side: side).transition(.opacity) }
                 if flow.showSettings { SLSettingsScreen(flow: flow, set: set, size: size, side: side) }

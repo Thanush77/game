@@ -50,7 +50,7 @@ State: open / code (written, not run on a phone) / done (seen on the phone).
 | 30 | Reduce Motion, Bold Text, VoiceOver names for the buttons. | finish | code |
 | 31 | The app's name under the icon is "JSNOW Cells" and it has no icon. | finish (written into the app by run_saltline.sh) | code |
 | 32 | The black flash between iOS's launch screen and the first picture. | finish (start picture is there from the first frame) | open |
-| 33 | A film camera at the end of a run, a photo mode with the controls gone. | later, when look360's pictures allow it | open |
+| 33 | A photo mode: the car stands still, nothing on the screen, a finger turns the camera, SAVE puts the picture into Photos (pause menu, PHOTO). A film camera at the end of a run. | finish; film camera later | code / open |
 | 34 | A second place or time of day to drive. One kilometre is seen in 40 seconds. | later (cloud: 334 views, about 5 hours on 20 machines each) | open |
 | 35 | Something to drive against: the best lap as a ghost. (The user's rule: no other cars. A line of light or the time difference only.) | finish: time difference | code |
 

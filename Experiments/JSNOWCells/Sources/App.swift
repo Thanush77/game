@@ -1452,7 +1452,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             } else if let d = drawableNow { upscaler?.finish(cb, into: d.texture) }
         }
         guard let drawable = drawableNow else { return }
-        if drive != nil { SLDissolve.shared.finish(outCB, drawable.texture, dt: dt) }
+        if drive != nil { SLDissolve.shared.finish(outCB, drawable.texture, dt: dt); SLPhoto.shared.take(outCB, drawable.texture) }
         if SLFilm.on, let d = drive {
             let e: SIMD3<Float> = camera.eye / inchesPerMetre, f: SIMD3<Float> = camera.forward
             var facts: [Double] = [now, Double(dt), Double(e.x), Double(e.y), Double(e.z), Double(f.x), Double(f.y), Double(f.z), Double(d.fov)]

@@ -9,14 +9,14 @@ import simd
 final class DriveLog { static let shared: DriveLog? = nil; func send(_ x: Bool) {} }
 enum LaunchArgs { static var all: [String] = ["-drive", "-ui-shots", "-silent"] }
 struct DriveRoute { var points: [SIMD3<Float>]; var yaws: [Float] }
-final class DriveCar { var u: Float = 25.6, yaw: Float = 0, rpm: Float = 6100, speedKmh: Float = 92, throttle: Float = 1; var gear = 3 }
+final class DriveCar { var u: Float = 25.6, v: Float = 0, r: Float = 0, yaw: Float = 0, rpm: Float = 6100, speedKmh: Float = 92, throttle: Float = 1; var gear = 3 }
 final class DriveSound { private let engine = AVAudioEngine(); fileprivate init() {} }
 final class AliveSound { private let engine = AVAudioEngine(); fileprivate init() {} }
 final class Alive { static var shared: Alive?; private var sound: AliveSound? }
 final class DriveHaptics { private var rumble: CHHapticAdvancedPatternPlayer?; private var level: Float = 0 }
 final class Playback { private let quiet = OperationQueue(); private var allHeld = true; static var shared: Playback?; static var rules = true, drawing = true
     var ends: (first: SIMD3<Float>, last: SIMD3<Float>, forward: SIMD3<Float>, headFirst: SIMD3<Float>)? }
-final class DriveMode { var route: DriveRoute; let car = DriveCar(); var auto = false, waiting = false, gas = false, needsGround = false; var timerText = "", routeIndex = 520; let sound: DriveSound? = nil; let haptics: DriveHaptics? = nil
+final class DriveMode { var route: DriveRoute; let car = DriveCar(); var auto = false, waiting = false, gas = false, needsGround = false; var timerText = "", routeIndex = 520; var lookYaw: Float = 0, lookPitch: Float = 0, lookIdle: Float = 0; let sound: DriveSound? = nil; let haptics: DriveHaptics? = nil
     init(_ r: DriveRoute) { route = r }; func reset(at i: Int) { routeIndex = i }; func startPoint() -> Int { return 0 } }
 final class Game { var onExit: (() -> Void)?; func exit() {}; func pedal(_ n: String, _ d: Bool) {} }
 

@@ -7,6 +7,9 @@
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<!-- Results in Documents are reachable from the Mac's Finder (iPhone, Files). -->
+	<!-- SALTLINE's photo mode puts its pictures into Photos (it never reads any). -->
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>SALTLINE saves the photos you take in the game to Photos.</string>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 </dict>
