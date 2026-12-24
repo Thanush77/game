@@ -567,4 +567,5 @@ is rendering), the car from pictures every 5 degrees. Where there are none the s
 turns it off. Measured on the phone at 11:15 (first version, 72 m): 318 frames round the car, 119.99 fps, GPU median 5.3 ms over the whole run, no load errors, 53 MB. Everything after that
 (soft edges, the road before the camera's feet, one brightness for the road from every side: 5.2 % of difference in the middle became 1.3 % on places left out of the fit) has only been seen in
 the computer's model of the phone's drawing, which showed the same faults as the phone's film at the film's own camera poses. Known: jagged rail and petals right beside the camera at about 25
-degrees, blocks at the jungle's far top edge.
+degrees, blocks at the jungle's far top edge. One frame of the film's 706 was drawn without the cloud's pictures as the camera came back
+behind the car (13 degrees off); now the ring's pictures take such a frame.
