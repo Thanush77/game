@@ -1031,7 +1031,7 @@ struct SLSettingsScreen: View {
     var body: some View {
         let w: CGFloat = size.width - side * 2 - 8
         return ZStack(alignment: .topLeading) {
-            SL.ink.opacity(0.84)
+            SL.ink.opacity(0.95)
             VStack(alignment: .leading, spacing: 8) {
                 HStack(alignment: .bottom) {
                     Text("SETTINGS").font(SL.font(24, .heavy)).foregroundColor(SL.line); Spacer()
@@ -1116,7 +1116,7 @@ struct SLScreens: View {
             if !fault.isEmpty { SLTrouble(text: fault, size: size, side: side) }
             else if !flow.hidden {
                 if flow.phase == .driving || flow.phase == .countdown { SLHud(flow: flow, set: set, game: game, size: size, edge: edge, touch: touch) }
-                if flow.phase == .paused { SLPause(flow: flow, clock: flow.clock, game: game, size: size, side: side) }
+                if flow.phase == .paused, !flow.showSettings { SLPause(flow: flow, clock: flow.clock, game: game, size: size, side: side) }
                 if flow.phase == .results, let r = flow.result { SLResults(flow: flow, r: r, mph: set.mph == 1, size: size, side: side).transition(.opacity) }
                 if flow.phase == .title { SLTitle(flow: flow, size: size, side: side).transition(.opacity) }
                 if flow.showSettings { SLSettingsScreen(flow: flow, set: set, size: size, side: side) }
