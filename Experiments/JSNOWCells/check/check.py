@@ -11,7 +11,7 @@ for n in names:
     if n in skip: continue
     starts.append((whole.count(b'\n') + 1, n)); whole += (src / (n + '.swift')).read_bytes()
 out = Path('/tmp/CellsCheck.swift'); out.write_bytes(whole)
-cmd = ['xcrun', '-sdk', 'iphoneos', 'swiftc', '-c', '-Onone', '-swift-version', '5', '-target', 'arm64-apple-ios18.0', '-parse-as-library', '-module-name', 'JSNOWCells',
+cmd = ['xcrun', '-sdk', 'iphoneos', 'swiftc', '-c', '-O', '-swift-version', '5', '-target', 'arm64-apple-ios18.0', '-parse-as-library', '-module-name', 'JSNOWCells',
        '-import-objc-header', str(here / 'Bridge.h'), '-I', str(here / 'tdlib')]
 for d in (root / 'jsnow/Phase0', root / 'Experiments/JSNOWNeuralWorld', root / 'Experiments/ProvingGround/sim', here / 'tdlib'): cmd += ['-Xcc', '-I' + str(d)]
 r = subprocess.run(cmd + [str(out), '-o', '/tmp/check.o'], capture_output=True, text=True)
