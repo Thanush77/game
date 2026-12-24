@@ -1,0 +1,32 @@
+// SALTLINE: the sea, live (24 December 2026, night). The cloud's pictures hold the sea as it stood at one moment; moved piece by piece it tore. Now the pictures say only where water is seen (its pieces lie on
+// the sea's level) and what its colours are: one map of it from above, made from all of them (Experiments/SaltlineBake/playback/sea.py: sea.json, sea.bin; 15 cm to a pixel, and how far every place is from the shore).
+// What the eye sees there is worked out for every pixel of every frame (Playback.source, wt_*): waves of eight lengths at the speed water gives them, mirroring the sky where they fall away and dark where they
+// rise, breakers that run in and go white, foam left behind, the sun's glitter, the clouds' shadows.
+import Foundation
+import Metal
+import simd
+
+final class SeaSheet {
+    let map: MTLTexture, shore: MTLTexture; let place: SIMD4<Float>          // (x0, y0, one over its size in x and in y)
+    private(set) var drawn = 0; var says: String { return "drawn \(drawn)" }
+    struct U { var eye, place, live: SIMD4<Float> }
+    init?(device: MTLDevice, folder: URL) {
+        guard let j = try? Data(contentsOf: folder.appendingPathComponent("sea.json")), let o = (try? JSONSerialization.jsonObject(with: j)) as? [String: NSNumber], let data = try? Data(contentsOf: folder.appendingPathComponent("sea.bin"), options: .alwaysMapped) else { return nil }
+        func n(_ k: String) -> Int { return o[k]?.intValue ?? 0 }
+        let w: Int = n("w"), h: Int = n("h"), levels: Int = n("levels"), sw: Int = n("sw"), sh: Int = n("sh"); guard w > 0, h > 0, levels > 0, sw > 0, sh > 0, let x0 = o["x0"]?.floatValue, let y0 = o["y0"]?.floatValue, let dx = o["dx"]?.floatValue else { return nil }
+        let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .astc_6x6_ldr, width: w, height: h, mipmapped: true); d.mipmapLevelCount = levels; d.usage = .shaderRead; d.storageMode = .shared
+        let e = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r8Unorm, width: sw, height: sh, mipmapped: false); e.usage = .shaderRead; e.storageMode = .shared
+        guard let t = device.makeTexture(descriptor: d), let s = device.makeTexture(descriptor: e) else { return nil }
+        var size = sw * sh; for l in 0..<levels { size += ((max(1, w >> l) + 5) / 6) * ((max(1, h >> l) + 5) / 6) * 16 }; guard data.count >= size else { return nil }
+        data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in guard let b = raw.baseAddress else { return }; var at = 0
+            for l in 0..<levels { let x: Int = max(1, w >> l), y: Int = max(1, h >> l), a: Int = (x + 5) / 6, dn: Int = (y + 5) / 6; t.replace(region: MTLRegionMake2D(0, 0, x, y), mipmapLevel: l, slice: 0, withBytes: b + at, bytesPerRow: a * 16, bytesPerImage: a * dn * 16); at += a * dn * 16 }
+            s.replace(region: MTLRegionMake2D(0, 0, sw, sh), mipmapLevel: 0, withBytes: b + at, bytesPerRow: sw) }
+        map = t; shore = s; place = SIMD4<Float>(x0, y0, 1 / (dx * Float(w)), 1 / (dx * Float(h)))
+    }
+    /// live: how much it lives (0 to 1), how much the clouds take.
+    func draw(_ enc: MTLRenderCommandEncoder, _ pipe: MTLRenderPipelineState, _ depth: MTLDepthStencilState, axes: [SIMD4<Float>], eye: SIMD3<Float>, clock: Float, live: Float, cloud: Float) {
+        var u = U(eye: SIMD4<Float>(eye, clock), place: place, live: SIMD4<Float>(live, cloud, 0, 0)); var a = axes
+        enc.setRenderPipelineState(pipe); enc.setDepthStencilState(depth); enc.setFragmentBytes(&a, length: 48, index: 2); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 3); enc.setFragmentTexture(map, index: 0); enc.setFragmentTexture(shore, index: 1)
+        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); drawn += 1
+    }
+}

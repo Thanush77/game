@@ -333,7 +333,7 @@ extension Playback {
             if first == nil { first = turns[0].c }
         }
         if first == nil { first = turns.first?.c ?? two.first?.0 }
-        suns.append(first != nil && (there || live) ? sunOf(first, now, rear: false) : empty)
+        suns.append(live ? sunOf(nil, now, rear: false, live: true) : (first != nil && there ? sunOf(first, now, rear: false) : empty))          // (the palms' and poles' shadows go over the car: until 24 December, 22:15 the car lit live was given none)
         guard let one = first else { return false }
         // where it stands: the body by one matrix, the wheels by another, both without any shear; the road's rise under it is a turn, not a slant
         let ku: KU = alive(one, vp: vp, now: now); let k: Float = inchesPerMetre

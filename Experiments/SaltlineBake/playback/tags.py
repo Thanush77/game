@@ -21,7 +21,8 @@ def wind(q, W, H, rounds=4):
 def one(a):
     f, v, W, H, tx, ty = a; q = np.fromfile(f, QT); n = v['front']; made = np.zeros(len(q), np.uint8); made[:n] = wind(q[:n], W, H); s = q['s'].astype(float)
     F, R, U = [np.array(v[k]) for k in ('forward', 'right', 'up')]; X = ((q['x'] + s / 2) / W * 2 - 1) * tx; Y = ((q['y'] + s / 2) / H * 2 - 1) * ty; dz = F[2] + X * R[2] - Y * U[2]; z = v['pos'][2] + dz / np.maximum(q['w0'], 1e-6)
-    sea = (dz < -0.002) & ((z < SEA) | (q['w0'] < 1 / 900)); made[made == 2] = 0; made[sea & (made != 1)] = 2; return v['name'], made
+    level = np.maximum(-dz, 0) / max(v['pos'][2] - 0.1, 0.5); off = np.abs(q['w0'] / np.maximum(level, 1e-6) - 1)          # (how far from the sea's own depth in that direction; the pieces' depth is rougher the further they are)
+    sea = (dz < -0.002) & ((off < np.where(level > 1 / 60, 0.07, np.where(level > 1 / 150, 0.14, 0.45))) | ((q['w0'] < 1 / 700) & (level < 1 / 250)) | ((made == 2) & (off < 0.25))); made[made == 2] = 0; made[sea & (made != 1)] = 2; return v['name'], made
 if __name__ == '__main__':
     S, out = sys.argv[1:3]; todo = []; t0 = time.time(); os.makedirs(out, exist_ok=True)
     J = json.load(open(S + '/playback/index.json')); todo += [(S + '/playback/%s.q' % v['name'], v, *J['size'], J['tanH'], J['tanV']) for v in J['views']]
