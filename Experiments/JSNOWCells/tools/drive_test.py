@@ -199,6 +199,15 @@ def stress(old, n):
     return worst
 
 
+def rate(old, every):
+    """the same thumbs at 120 frames a second and at fewer (or with every fifth frame late): how far apart the car ends, m, after 5 s at 120 km/h"""
+    def go(steps):
+        c = Car(120, WET, old); h = Thumb(old); t = 0; k = 0
+        while t < 5 - 1e-6: n = steps[k % len(steps)]; k += 1; want = 1 if 0.5 <= t % 2.4 < 0.7 else (-1 if 1.4 <= t % 2.4 < 1.6 else 0); c.go(0.4, 0, h(want, c.u, n * F), dt=n * F); t += n * F
+        return c.x, c.y
+    a, b = go([1]), go(every); return math.hypot(a[0] - b[0], a[1] - b[1])
+
+
 def main():
     n = 60 if 'quick' in sys.argv else 300; t0 = time.time(); print('%-68s %9s %9s   limits' % ('', 'morning', 'now'))
     print('steering by two arrows')
@@ -214,6 +223,7 @@ def main():
     for v in (80, 150): show('tail thrown out at %d, hands off: s until straight' % v, lambda o: slide(v, o), None, 2.0)
     for v in (90, 200): show('drives itself at %d: farthest off the line, m' % v, lambda o: itself(v, o), None, 0.8)
     show('0.8 s of full arrow at 30 km/h turns it, degrees', lambda o: tap(30, o, 0.8, 'turn'), 20)
+    show('60 frames a second instead of 120: ends elsewhere by, m', lambda o: rate(o, [2]), None, 0.35); show('every fifth frame late: ends elsewhere by, m', lambda o: rate(o, [1, 1, 1, 1, 2]), None, 0.35)
     print('pedals'); show('0 to 100 km/h, s', lambda o: sprint(100, o), 3.2, 3.9); show('0 to 200 km/h, s', lambda o: sprint(200, o), 8, 10); show('100 to 0, m', lambda o: stop(100, o), 28, 33); show('200 to 0, m', lambda o: stop(200, o), 95, 125)
     show('a wheel locks at most by, %', locked, None, 22, '%.0f'); show('the last metre a second before standing, most g', lambda o: stop(60, o, 'g'), None, 1.1); show('off the gas at 100, g', lambda o: coast(100, o), 0.1, 0.25); show('brake held at a stand for 3 s: km/h', reverse, -32, -15)
     print('gears')

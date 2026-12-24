@@ -919,7 +919,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     @MainActor private func keepHUDShot(over picture: UIImage) {
         guard let w = view?.window else { return }
         let size = w.bounds.size, edge = w.safeAreaInsets
-        let overlay = DriveHUDView(model: driveHUD, game: self).padding(EdgeInsets(top: edge.top, leading: edge.left, bottom: edge.bottom, trailing: edge.right)).frame(width: size.width, height: size.height)
+        let overlay = DriveHUDView(model: driveHUD, game: self, touch: false).padding(EdgeInsets(top: edge.top, leading: edge.left, bottom: edge.bottom, trailing: edge.right)).frame(width: size.width, height: size.height)
         let renderer = ImageRenderer(content: overlay); renderer.scale = w.screen.scale; renderer.isOpaque = false
         guard let hud = renderer.uiImage else { return }
         let format = UIGraphicsImageRendererFormat(); format.scale = w.screen.scale; format.opaque = true
@@ -1557,6 +1557,32 @@ struct GameView: UIViewRepresentable {
     func updateUIView(_ uiView: TouchView, context: Context) {}
 }
 
+/// Two buttons side by side as the fingers feel them (the arrows; brake and gas): one touch-sensitive piece over both. A thumb may land between them or
+/// a little beside them, and roll from one to the other without being lifted; a touch the system takes away (a call, a swipe from the edge) lets the
+/// button go. It answers in the frame the finger lands. -old-buttons: each button for itself, as before 24 December, afternoon.
+final class DriveKeys: UIView {
+    weak var game: Game?; var names: [String] = ["", ""]; private var down: [ObjectIdentifier: CGFloat] = [:]
+    override init(frame: CGRect) { super.init(frame: frame); isMultipleTouchEnabled = true; backgroundColor = .clear }
+    required init?(coder: NSCoder) { super.init(coder: coder); isMultipleTouchEnabled = true }
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool { return bounds.insetBy(dx: -16, dy: -16).contains(point) }
+    private func tell() {
+        var left = false, right = false
+        for x in down.values { if x < bounds.midX { left = true } else { right = true } }
+        game?.pedal(names[0], left); game?.pedal(names[1], right)
+    }
+    private func keep(_ touches: Set<UITouch>) { for t in touches { down[ObjectIdentifier(t)] = t.location(in: self).x }; tell() }
+    private func drop(_ touches: Set<UITouch>) { for t in touches { down[ObjectIdentifier(t)] = nil }; tell() }
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) { keep(touches) }
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) { keep(touches) }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { drop(touches) }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { drop(touches) }
+}
+struct DriveKeysView: UIViewRepresentable {
+    let game: Game, names: [String]
+    func makeUIView(context: Context) -> DriveKeys { let v = DriveKeys(frame: .zero); v.game = game; v.names = names; return v }
+    func updateUIView(_ v: DriveKeys, context: Context) { v.game = game; v.names = names }
+}
+
 /// What the driver reads on the screen, refreshed in one piece.
 struct DriveHUDState: Equatable {
     var speed = 0, gear = "N", rev = 0.0, time = "", progress = 0.0, remaining = 0, fps = 120, x = 0.5, y = 0.5, cam = "CHASE", place = ""
@@ -1590,6 +1616,10 @@ struct RouteShape: Shape {
 struct DriveHUDView: View {
     @ObservedObject var model: DriveHUDModel
     let game: Game
+    /// Off for the drawing of a screenshot (it cannot draw the touch pieces).
+    var touch = true
+    private static let keys: Bool = !LaunchArgs.all.contains("-old-buttons") && !LaunchArgs.all.contains("-old-feel")
+    @ViewBuilder private func keys(_ a: String, _ b: String) -> some View { if touch && DriveHUDView.keys { DriveKeysView(game: game, names: [a, b]) } }
     private func glass<V: View>(_ size: CGFloat, @ViewBuilder _ label: () -> V) -> some View {
         label().foregroundColor(.white).frame(width: size, height: size)
             .background(Circle().fill(LinearGradient(colors: [Color.white.opacity(0.3), Color.white.opacity(0.08)], startPoint: .top, endPoint: .bottom)))
@@ -1673,11 +1703,11 @@ struct DriveHUDView: View {
                 Spacer()
                 HStack(alignment: .bottom, spacing: 16) {
                     VStack(alignment: .leading, spacing: 10) {
-                        HStack(spacing: 16) { arrow("LEFT", "arrowtriangle.left.fill"); arrow("RIGHT", "arrowtriangle.right.fill") }
+                        HStack(spacing: 16) { arrow("LEFT", "arrowtriangle.left.fill"); arrow("RIGHT", "arrowtriangle.right.fill") }.overlay(keys("LEFT", "RIGHT"))
                         speedo(s)
                     }
                     Spacer()
-                    pedal("BRAKE", "pedal.brake.fill"); pedal("GAS", "pedal.accelerator.fill")
+                    HStack(alignment: .bottom, spacing: 16) { pedal("BRAKE", "pedal.brake.fill"); pedal("GAS", "pedal.accelerator.fill") }.overlay(keys("BRAKE", "GAS"))
                 }.padding(.leading, 62).padding(.trailing, 66).padding(.bottom, 16)
             }
         }.opacity(model.hidden ? 0 : 1)
