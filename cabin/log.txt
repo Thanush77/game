@@ -1,0 +1,12 @@
+DRIVER target caucasian-male-young.target
+DRIVER body 13380 points, 13378 faces, 1.68 m tall
+DRIVER places {'head': [0.302, -0.0, 0.789], 'wrist.L': [0.813, 0.17, 0.65], 'wrist.R': [0.813, -0.17, 0.65], 'foot.L': [1.335, 0.115, 0.205], 'lowerarm01.L': [0.589, 0.246, 0.563], 'lowerleg01.L': [0.971, 0.174, 0.406]}
+DRIVER helmet top z 1.011 front x 0.475
+Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-14 23:31:34)
+Traceback (most recent call last):
+  File "/home/runner/work/game/game/Experiments/SaltlineBake/cabin/cabin.py", line 80, in <module>
+    rig = g['rig']; turn = Matrix.Rotation(YAW, 4, 'Z')
+          ~^^^^^^^
+KeyError: 'rig'
+
+Blender quit
