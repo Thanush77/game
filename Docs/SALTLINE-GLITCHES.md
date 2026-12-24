@@ -17,6 +17,9 @@ the lane's middle. "Fixed in the code" means just that: not seen on the phone ye
 | 8 | Rear tyres over the road on the hill | from 600 m | the car was drawn level | fixed (7e3c572), on the phone since 11:22 |
 | 9 | White square specks at the shore behind the left rail; brown and grey patches in the trees; thin wires in dashes (film 3, frame 640); dark slivers along poles | all along | the pictures' cut edges: a pixel is there or not | with agent cost: pack 2, soft edges |
 | 10 | A blurred, made-up patch behind the left rail | film 3, frame 420 | ground no picture saw | with agent cost: pack 2; to be looked at again |
+| 11 | A shrub in mid-air over the right-hand lane, its foot half a metre above the asphalt; one drives through it | 456 to 460 m, seen from about 100 m away | in the cloud's own scene: one plant of a scan of several, laid out over the road. (The scene has had a rule against it since f473fcd, but only the last 80 m were made again) | taken out of the source pictures from 354 to 459 m, with its shadow (branch saltline-km-51484730261-90, tools in `Experiments/SaltlineBake/glitch`): in the game once those views are cut again (agent cost). The pictures round the car (ring) may still show it: not looked at |
+
+Branches that reach over the rail at 60, 214, 275, 367, 417, 440, 556 and 824 m hang from plants behind it and stay. At 417 m one passes close by the camera.
 
 Looked for and not found: a jump in brightness of the road where the pictures change (simulated along the lane: 0.02 of 255 on average, 0.13 at most);
 a jump in the mix itself (film 1).
