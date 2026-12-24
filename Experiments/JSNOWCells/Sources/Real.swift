@@ -6,13 +6,13 @@
 //   how much of the light round it reaches each corner was worked out by rays (cabin/export.py: car3.bin): under the car, in its gaps, in the cabin behind the glass;
 //   the glass is drawn last, over a real cabin with a real driver, whose hands turn the steering wheel with the front wheels, and whose head goes with the bends.
 // The wheels turn, steer and stand on the road; at speed their spokes run together as they do for an eye.
-//      -car-real: on (off until its films have been looked at)
+//      (on since the film of 19:53, 24 December, was looked at: 119.99 fps)      -car-pictures: the car as before
 import Foundation
 import Metal
 import simd
 
 final class RealCar {
-    static let wanted: Bool = LaunchArgs.all.contains("-car-real")
+    static let wanted: Bool = !LaunchArgs.all.contains("-car-pictures")
     /// What went wrong, and how it goes: in the drive's status.
     static var says = wanted ? "not begun" : "off"; private(set) var drawn = 0, late = 0; var heldNow: Int { lock.lock(); defer { lock.unlock() }; return held.count }
     struct Pano { let name: String; let s: Float; let place: SIMD3<Float>; let yaw: Float }

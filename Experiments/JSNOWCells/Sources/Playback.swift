@@ -1897,7 +1897,7 @@ final class Playback {
         let time: Float = rest / max(abs(speed), 1.5); var want: Float = max(0, min(1, (time - 0.35) / 1.5)); if other < 0 || rest < 0 { want = 0 }
         // Which pictures: those round here and ahead as far as the car comes in two and a half seconds, all the time, so that they are there the moment the finger moves.
         let idle: Bool = ringLate && abs(swung) < 0.02 && abs(speed) > 8
-        if abs(swung) < 0.02 { ringFine = ringLate || abs(speed) < 5 }
+        if abs(swung) < 0.02 { ringFine = ringLate || abs(speed) < (ringFine ? 34 : 30) }          // (until 24 December, 20:20: every place only below 5 m/s; swung round while driving, the road before the camera's feet had ghosts of its lines, for want of the places between)
         ringTick += 1
         if ringTick % 6 == 1 {
             var names = Set<String>(), ask: [(Float, RingView)] = []; let fore: Float = max(0, speed), aft: Float = max(0, -speed)
@@ -1928,10 +1928,10 @@ final class Playback {
             if !dead.isEmpty { let gone = dead; dead = []; DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.reuse(gone) } }
             ask.sort { $0.0 < $1.0 }; let near: Float = 14
             for q in ask where q.0 < near || have < ringMost { loadRing(q.1.v, turn: false, size: q.1.size) }
-            if !turnsAsked, roadAsked || drawnFor > 1.5 { turnsAsked = true; for q in turns { loadRing(q.c.view, turn: true) } }          // (the car's own pictures stay, all of them)
+            if !turnsAsked, roadAsked || drawnFor > 1.5 { turnsAsked = true; if real == nil { for q in turns { loadRing(q.c.view, turn: true) } } }          // (the car's own pictures stay, all of them; the car lit live asks for none)
         }
         // are the pictures here on the GPU? Every way needs one within reach before the circle opens
-        lock.lock(); var there: Bool = ringReady && (turns.isEmpty || turns.allSatisfy { ringHeld[$0.c.view.name] != nil })
+        lock.lock(); var there: Bool = ringReady && (turns.isEmpty || real != nil || turns.allSatisfy { ringHeld[$0.c.view.name] != nil })
         if there { for line in ring { var some = false; for j in max(0, k - 2)..<min(line.count, k + 3) where abs(line[j].v.s - l[k].v.s - off) < 13 { if ringHeld[line[j].v.name] != nil { some = true; break } }; if !some { there = false; break } } }
         lock.unlock()
         if !there { if turnsAsked, abs(speed) > 3, want > 0.5, !ringMissing { ringMiss += 1 }; want = 0 }; ringMissing = !there          // (how often they came too late, for the status)
