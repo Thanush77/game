@@ -387,6 +387,61 @@ final class Playback {
         float4 c = float4(pic.sample(s, (in.uv - u.q.yz) * float2(u.right.w, u.up.w))); if (c.a < 0.02) discard_fragment(); PBA o; o.colour = float4(c.rgb, c.a * u.q.x); return o; }
     fragment PBA pbs_frag(PBV in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float3 c = float3(pic.sample(s, (in.uv - u.q.yz) * float2(u.right.w, u.up.w)).rgb); PBA o; o.colour = float4(pow(max(c, 0.004), float3(u.q.x)), 1.0); return o; }
+    // ---- Right round the car (24 December, "the ring"): the frame is put together from pictures that look different ways, taken along the same road. The
+    // two colours of the tile are the picture taken behind and the one ahead, as down the road; in each of them the ways' pictures lie over one another and
+    // melt together along their rims. A colour's alpha is the square root of its trust times its share of the mix.
+    constant bool rg_rim [[function_constant(4)]];
+    constant bool rg_second [[function_constant(5)]];
+    struct RGO { half4 a [[color(0)]]; half4 b [[color(1)]]; };
+    static inline RGO rg_out(half3 c, float t, float r, bool front, half4 oa, half4 ob) {          // t: the trust times the share; r: 0 at the picture's rim, 1 within
+        RGO o; half4 old = rg_second ? ob : oa; float was = float(old.a) * float(old.a); half4 n;
+        if (was > 0.0) { float q = front ? r : r * t / (t + was); n = half4(mix(old.rgb, c, half(q)), half(sqrt(mix(was, t, q)))); }
+        else n = half4(c, half(sqrt(t * max(r, 0.02))));
+        n.a = max(n.a, 0.004h); o.a = n; o.b = n; return o;
+    }
+    static inline float rg_rimmed(float2 uv) { float2 a = smoothstep(0.0, 0.04, uv) * smoothstep(0.0, 0.04, 1.0 - uv); return a.x * a.y; }
+    fragment RGO rg_plain_f(PF0 in [[stage_in]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]], half4 oa [[color(0)]], half4 ob [[color(1)]]) {
+        float r = rg_rim ? rg_rimmed(in.uv) : 1.0; return rg_out(pic.sample(s, in.uv).rgb * in.gain, g.x, r, true, oa, ob); }
+    fragment RGO rg_cut_f(PF2 in [[stage_in]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]], half4 oa [[color(0)]], half4 ob [[color(1)]]) {
+        half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((c.a - 0.5h) * in.side < 0.0h) discard_fragment();
+        float r = rg_rim ? rg_rimmed(in.uv) : 1.0; return rg_out(c.rgb * in.gain, g.x, r, true, oa, ob); }
+    fragment RGO rg_sea_f(PF3 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]], half4 oa [[color(0)]], half4 ob [[color(1)]]) {
+        PBV w; w.uv = in.uv; w.sea = in.sea; float r = rg_rim ? rg_rimmed(in.uv) : 1.0; return rg_out(pic.sample(s, pb_water(w, u)).rgb, g.x, r, true, oa, ob); }
+    fragment RGO rg_back_f(PF1 in [[stage_in]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]], half4 oa [[color(0)]], half4 ob [[color(1)]]) {
+        // (never over what a picture sees in front: its own depth is only rough)
+        float t = in.trust > 0.002h ? 0.01 : 0.002, there = rg_second ? float(ob.a) : float(oa.a); if (there * there > t * g.x * 2.5) discard_fragment(); float r = rg_rim ? rg_rimmed(in.uv) : 1.0; return rg_out(pic.sample(s, in.uv).rgb, t * g.x, r, false, oa, ob); }
+    // (a place that no picture shows: a quiet grey, never black)
+    struct RGM { half4 colour [[color(0)]]; };
+    fragment RGM rg_mix(PBF in [[stage_in]], half4 a [[color(0)]], half4 b [[color(1)]]) {
+        float wa = float(a.a) * float(a.a), wb = float(b.a) * float(b.a), w = wa + wb; RGM o; o.colour = half4(w > 0.0 ? mix(a.rgb, b.rgb, half(wb / w)) : half3(0.27h, 0.28h, 0.27h), 1.0h); return o; }
+    // The car from any side: one of the pictures taken round it, laid on the car's own axes as pk_vert does it. g: how much of it shows; the wheels' turn
+    // (rad) on the left and on the right, how far they turn while a frame stands (rad)
+    constant float RK_FRONT = 1.41, RK_REAR = -1.245, RK_UP = 0.362, RK_RIM = 0.272;          // (the axles and the rims' size in the car's axes, metres)
+    static inline float4 rk_look(PKV in, constant PBU &u, constant PKU &k, constant float4 &g, texture2d<half> pic, sampler s) {
+        float4 c = float4(pic.sample(s, (in.uv - u.q.yz) * float2(u.right.w, u.up.w))); if (c.a < 0.02) discard_fragment();
+        float side = abs(in.loc.y);
+        if (side > 0.70 && k.eye.y * in.loc.y > 0.0 && g.w > 0.0) {          // a wheel's face, seen from its own side: the picture turned about the axle, and smeared as the eye sees it
+            float2 mid = float2(in.loc.x > 0.0 ? RK_FRONT : RK_REAR, 0.0), at = float2(in.loc.x - mid.x, in.loc.z - RK_UP); float far = length(at);
+            float on = 1.0 - smoothstep(RK_RIM - 0.012, RK_RIM + 0.004, far);
+            if (on > 0.001) {
+                float turn = in.loc.y > 0.0 ? g.y : g.z, wide = min(g.w, 1.2566); float3 sum = float3(0.0); int n = wide > 0.04 ? 9 : 1; float had = 0.0;
+                for (int i = 0; i < n; i++) {
+                    float a = turn + (n > 1 ? (float(i) / 8.0 - 0.5) * wide : 0.0), ca = cos(a), sa = sin(a);
+                    float2 p = float2(at.x * ca - at.y * sa, at.y * ca + at.x * sa); float4 q = float4(pic.sample(s, pk_uv(float3(mid.x + p.x, in.loc.y, RK_UP + p.y), u, k), level(0.0))); sum += q.rgb * q.a; had += q.a;
+                }
+                if (had > 0.5) c.rgb = mix(c.rgb, sum / had, on);
+            }
+        }
+        if (in.loc.x < -1.36 && c.r > 0.25) {          // the tail lamps, as in pk_frag
+            float red = smoothstep(1.6, 2.4, c.r / (max(c.g, c.b) + 0.024)) * smoothstep(0.27, 0.5, c.r); float z = in.loc.z, lamp = 0.0, on = k.b.x;
+            if (side > 0.27 && side < 0.75 && ((z > 0.86 && z < 0.975) || (z > 1.10 && z < 1.19 && in.loc.x < -1.7))) lamp = red;
+            else if (side < 0.07 && z > 0.14 && z < 0.23 && in.loc.x < -1.78) { lamp = red; on = k.b.y; }
+            float3 lit = c.rgb * (0.62 + 1.5 * on) + float3(0.24, 0.15, 0.12) * on * smoothstep(0.59, 0.9, c.r); c.rgb = mix(c.rgb, min(lit, 1.0), lamp);
+        }
+        return float4(c.rgb, c.a * g.x);
+    }
+    fragment PBA rk_a(PKV in [[stage_in]], constant PBU &u [[buffer(1)]], constant PKU &k [[buffer(2)]], constant float4 &g [[buffer(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBA o; o.colour = rk_look(in, u, k, g, pic, s); return o; }
+    fragment PBB rk_b(PKV in [[stage_in]], constant PBU &u [[buffer(1)]], constant PKU &k [[buffer(2)]], constant float4 &g [[buffer(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBB o; o.colour = rk_look(in, u, k, g, pic, s); return o; }
     """
 
     let device: MTLDevice
@@ -449,7 +504,7 @@ final class Playback {
     /// Nothing drawn over the pictures (to measure what the second pass costs).
     static var bare: Bool { return drawing && (shared?.way.bare ?? false) }
     private let liveCar = LaunchArgs.all.contains("-playback-live-car")
-    var carReady: Bool { return carPair != nil }
+    var carReady: Bool { return carPair != nil || turnNow != nil }
     /// The car's own shadow, thrown and laid afresh each frame (Shadow.swift); nil: the old multiplied picture.
     private var carShadow: CarShadow?
     /// How the road rises under the car, a metre ahead and a metre to its left: the cloud stood its car level, so on the hill its rear tyres hung 4 cm over the
@@ -457,7 +512,7 @@ final class Playback {
     private var riseNow = SIMD2<Float>(0, 0); private let levelCar: Bool = LaunchArgs.all.contains("-playback-level-car")
     // what was drawn, for drive-status.json
     private static let longest = 16383; private var drawsSent = 0
-    private var framesFromViews = 0, framesFromLevel = 0, framesWaiting = 0, framesLone = 0, framesCar = 0, gpuFrames = 0; private var gpuSeconds: Double = 0; private var gpuWorst: Double = 0; private var gpuAll = Tally()
+    private var framesFromRing = 0, framesFromViews = 0, framesFromLevel = 0, framesWaiting = 0, framesLone = 0, framesCar = 0, gpuFrames = 0; private var gpuSeconds: Double = 0; private var gpuWorst: Double = 0; private var gpuAll = Tally()
     private var fetchState = "none"; private var loadErrors = 0; private var why = ""; private var piecesDrawn = 0
 
     init?(device: MTLDevice, levelFolder: URL, documents: URL) {
@@ -469,13 +524,16 @@ final class Playback {
         for f in [levelFolder.appendingPathComponent("playback"), kept] where FileManager.default.fileExists(atPath: f.appendingPathComponent("index.json").path) {
             if open(f) { fetchState = "local"; break }
         }
+        if !LaunchArgs.all.contains("-no-ring") {
+            for f in [levelFolder.appendingPathComponent("playback-ring"), documents.appendingPathComponent("playback-ring")] where ring.isEmpty { openRing(f) }
+        }
         if views.isEmpty, k + 1 < LaunchArgs.all.count, LaunchArgs.all[k + 1].hasPrefix("http"), let base = URL(string: LaunchArgs.all[k + 1]) { fetch(from: base, to: kept) }
         do {
             library = try device.makeLibrary(source: Playback.source, options: nil)
             let d = MTLDepthStencilDescriptor(); d.depthCompareFunction = .lessEqual; d.isDepthWriteEnabled = true; depthWrite = device.makeDepthStencilState(descriptor: d)
             let n = MTLDepthStencilDescriptor(); n.depthCompareFunction = .always; n.isDepthWriteEnabled = false; depthNone = device.makeDepthStencilState(descriptor: n)
             let sd = MTLSamplerDescriptor(); sd.minFilter = .linear; sd.magFilter = .linear; sd.mipFilter = .notMipmapped; sd.sAddressMode = .clampToEdge; sd.tAddressMode = .clampToEdge
-            sampler = device.makeSamplerState(descriptor: sd); warm(.bgra8Unorm)
+            sampler = device.makeSamplerState(descriptor: sd); warm(.bgra8Unorm); if !ring.isEmpty { warmRing(.bgra8Unorm) }
             if !LaunchArgs.all.contains("-playback-old-shadow") || costRun { carShadow = CarShadow(device: device, levelFolder: levelFolder) }
         } catch { NSLog("CELLS PLAYBACK shader: %@", "\(error)"); return nil }
         NSLog("CELLS PLAYBACK views=%lld cars=%lld state=%@", Int64(views.count), Int64(cars.count), fetchState)
@@ -608,7 +666,7 @@ final class Playback {
     }
     /// The pieces sorted: by kind (what lies in front, plain: still, in the wind, water; cut out: still, in the wind; what lies behind; each apart
     /// from those at the picture's rim), then by block of the picture, then near to far. Off the main thread.
-    private func arrange(_ file: MTLBuffer, _ v: View) -> (MTLBuffer, [Part], [Int])? {
+    private func arrange(_ file: MTLBuffer, _ v: View, _ size: (Int, Int)) -> (MTLBuffer, [Part], [Int])? {
         let n: Int = v.front + v.back; let src: UnsafeMutableRawPointer = file.contents()
         guard n > 0, n < 1 << 20, let out = device.makeBuffer(length: n * 20, options: .storageModeShared) else { return nil }
         let dst: UnsafeMutableRawPointer = out.contents(); let W = Float(size.0), H = Float(size.1), across: Int = (size.0 + 127) / 128
@@ -677,7 +735,7 @@ final class Playback {
                 if let p = me.picture(f.appendingPathComponent(name + (cut != nil ? "-c.astc" : ".astc"))), let b = me.picture(f.appendingPathComponent(name + behind + ".astc")), let q = try? Data(contentsOf: f.appendingPathComponent(name + ".q")), q.count == n * 20, n > 0,
                    let buf = q.withUnsafeBytes({ (raw: UnsafeRawBufferPointer) -> MTLBuffer? in raw.baseAddress.flatMap { me.device.makeBuffer(bytes: $0, length: q.count, options: .storageModeShared) } }) {
                     let pictures: Int = p.allocatedSize + b.allocatedSize; var meshBytes = 0; if let c = cut { meshBytes = c.corners.length + c.triangles.length }
-                    if isView, let a = me.arrange(buf, v) {
+                    if isView, let a = me.arrange(buf, v, me.size) {
                         let both: Bool = me.keepFile
                         got = Held(picture: p, behind: b, pieces: a.0, file: both ? buf : nil, parts: a.1, starts: a.2, front: v.front, back: v.back, bytes: pictures + (both ? 2 : 1) * n * 20)
                     } else if !isView { got = Held(picture: p, behind: b, pieces: buf, file: buf, parts: [], starts: [], front: v.front, back: v.back, bytes: pictures + n * 20 + meshBytes, mesh: cut) }
@@ -809,7 +867,8 @@ final class Playback {
     /// Once a frame, before anything is encoded: is the camera (inches, the engine's own) on the views' line and looking along it,
     /// and are the two views it stands between on the GPU? Sets `Playback.drawing`. The views round the camera are asked for.
     func choose(eye e: SIMD3<Float>, forward f: SIMD3<Float>, fov: Float, driving: Bool) {
-        Playback.drawing = false; pair = nil; carPair = nil; lone = 0; eyeNow = SIMD4<Float>(e / inchesPerMetre, noSheen ? 0 : 1)
+        Playback.drawing = false; pair = nil; carPair = nil; lone = 0; ringNow = nil; turnNow = nil; eyeNow = SIMD4<Float>(e / inchesPerMetre, noSheen ? 0 : 1)
+        chooseTurn(eye: e / inchesPerMetre)
         guard driving, views.count >= 2, indices != nil else { why = views.isEmpty ? "no views (\(fetchState))" : "not driving"; return }
         let p = e / inchesPerMetre; let now: Double = CACurrentMediaTime(); let dt: Double = max(0.001, min(0.1, now - lastTime))
         let went: Float = simd_length(p - lastPlace); lastTime = now; lastPlace = p
@@ -817,6 +876,17 @@ final class Playback {
         let (best, bd) = nearest(p); last = best
         let small: Bool = views.count <= 60                                       // a short stretch: all of it at once, so no picture is late
         if small, !allAsked, bd < 80 * 80 { allAsked = true; keepRound(best, whole: true) }
+        if ringWanted(eye: p, forward: f, fov: fov, near: best) {                      // the camera is swung round the car: the frame is put together from pictures that look every way
+            // (the views down the road are kept where the camera will be when it is back behind the car)
+            if !small { keepRound(max(0, nearest(Playback.around.car).0 - 2), whole: false) }
+            if chooseRing(eye: p, forward: f, fov: fov) {
+                let n: Int = min(best, views.count - 2); pair = (n, n + 1, 0); Playback.drawing = true; framesFromViews += 1; framesFromRing += 1; why = ""
+                if !liveCar, let c = stand(p, carViews, near: best) {
+                    lock.lock(); let both = held[carViews[c.0].name] != nil && held[carViews[c.1].name] != nil; lock.unlock(); if both { carPair = c; framesCar += 1 }
+                }
+                return
+            }
+        }
         guard let (a, b, t) = stand(p, views, near: best) else {              // just before the first view or just past the last: nothing to stand between
             framesFromLevel += 1; why = best == 0 ? "before the first view" : "past the last view"
             if !small, bd < 60 * 60 { keepRound(best, whole: false) }
@@ -859,7 +929,7 @@ final class Playback {
         guard let lib = library else { return nil }
         let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: vert); d.fragmentFunction = lib.makeFunction(name: frag)
         d.colorAttachments[0].pixelFormat = format; d.colorAttachments[1].pixelFormat = format; d.depthAttachmentPixelFormat = deep
-        let other: Bool = frag.hasPrefix("pbb") || frag == "pm_b" || frag == "pm_copy"
+        let other: Bool = frag.hasPrefix("pbb") || frag == "pm_b" || frag == "rk_b" || frag == "pm_copy"
         if other { d.colorAttachments[0].writeMask = [] } else { d.colorAttachments[1].writeMask = [] }
         if blend > 0, let a = d.colorAttachments[other ? 1 : 0] {
             a.isBlendingEnabled = true; a.sourceAlphaBlendFactor = .zero; a.destinationAlphaBlendFactor = .one
@@ -953,7 +1023,7 @@ final class Playback {
         if rewarm { warm(format) }
         let new: Bool = way.shaders && ready && way.sorted                           // the new shaders draw this frame
         guard let pa = pipe("pb_vert", "pba_frag", format), let pb = pipe("pb_vert", "pbb_frag", format), let oldMix = pipe("pb_full", "pb_mix", format), let pac = pipe("pb_vert", "pba_cut", format), let pbc = pipe("pb_vert", "pbb_cut", format) else { return false }
-        guard ha != nil || hb != nil else { return false }
+        guard ha != nil || hb != nil || ringNow != nil else { return false }
         let deep: MTLPixelFormat = way.depth16 ? .depth16Unorm : .depth32Float
         if other == nil || other!.width != target.width || other!.height != target.height || other!.pixelFormat != format || depth?.pixelFormat != deep {
             let o = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: target.width, height: target.height, mipmapped: false); o.usage = .renderTarget; o.storageMode = .memoryless
@@ -966,7 +1036,7 @@ final class Playback {
         rp.depthAttachment.texture = depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .dontCare; rp.depthAttachment.clearDepth = 1
         // (the car's shadow is thrown before the frame's own pass, and laid in it, below)
         var stood: CarShadow.Stand? = nil, thrown: CarShadow.CLU? = nil
-        if carPair != nil {
+        if carPair != nil || turnNow != nil {
             let st: CarShadow.Stand = standing(carNow); riseNow = st.tilt
             if !way.oldShadow, let cs = carShadow { stood = st; thrown = cs.cast(cb, st) }
         }
@@ -1036,7 +1106,8 @@ final class Playback {
         enc.setDepthStencilState(dw)
         let va = views[a], vb = views[b]; var w: Float = mixNow; if lone != 0 { w = lone < 0 ? 0 : 1 }
         let one: Bool = new && way.one || new && lone != 0
-        if !way.sorted, let A = ha, let B = hb, let fileA = A.file, let fileB = B.file {
+        if ringNow != nil { drawRing(enc, vp: vp, ground: carNow.0.z, clock: clock, gust: gust, breeze: breeze, tide: tide) }
+        else if !way.sorted, let A = ha, let B = hb, let fileA = A.file, let fileB = B.file {
             var ua = uniforms(va, vp: vp, from: 0.2, over: 0.8), ub = uniforms(vb, vp: vp, from: 0.2, over: 0.8); ub.p.w = 12 * 1.12; ua.q = gust; ub.q = gust
             say(&ua); enc.setVertexBuffer(fileA, offset: 0, index: 0); enc.setFragmentTexture(A.picture, index: 0)
             enc.setRenderPipelineState(pa); pieces(0, va.front - va.edge); enc.setRenderPipelineState(pac); pieces(va.front - va.edge, va.edge)
@@ -1068,12 +1139,15 @@ final class Playback {
         let rest: Float = 0.03; var m = SIMD4<Float>(w, rest, rest, rest)
         if one { m.y = rest * (1 - soft((w - 0.9) * 10)); m.z = rest * soft(w * 10) }
         let newMix: MTLRenderPipelineState? = new ? quick[Playback.fastKey(6, false, 0, way.depth16)] : nil
-        enc.setDepthStencilState(dn); enc.setRenderPipelineState(newMix ?? oldMix); enc.setFragmentBytes(&m, length: 16, index: 1); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+        enc.setDepthStencilState(dn); enc.setRenderPipelineState((ringNow != nil ? pipe("pb_full", "rg_mix", format) : nil) ?? newMix ?? oldMix); enc.setFragmentBytes(&m, length: 16, index: 1); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         // the car: the picture taken at the place behind, then the one ahead over it as the camera comes to it; first what their shadows leave of the road's light
-        if let (ca, cb2, ct) = carPair, let ps = pipe("pb_vert", "pbs_frag", format, blend: 2), let pc = stiffCar ? pipe("pb_vert", "pbc_frag", format, blend: 1) : pipe("pk_vert", "pk_frag", format, blend: 1) {
-            lock.lock(); let two: [(CarView, Held?, Float)] = [(cars[ca], held[cars[ca].view.name], ct), (cars[cb2], held[cars[cb2].view.name], ct)]; lock.unlock()
+        // (seen from another side than behind, the pictures taken round the car take over: encodeTurn; its rear pictures come down to one, then go)
+        if let st = stood, let c = thrown, let cs = carShadow { cs.lay(enc, c, st, vp: vp, eye: lastPlace, format: format, deep: deep, sampler: sm) }
+        let rear: Float = turnNow.map { rearShare($0) } ?? 1
+        if rear > 0, let (ca, cb2, cPlain) = carPair, let ps = pipe("pb_vert", "pbs_frag", format, blend: 2), let pc = stiffCar ? pipe("pb_vert", "pbc_frag", format, blend: 1) : pipe("pk_vert", "pk_frag", format, blend: 1) {
+            lock.lock(); let two: [(CarView, Held?, Float)] = [(cars[ca], held[cars[ca].view.name], cPlain), (cars[cb2], held[cars[cb2].view.name], cPlain)]; lock.unlock()
+            let ct: Float = cPlain < 0.5 ? cPlain * rear : 1 - (1 - cPlain) * rear
             let cut: Bool = carMesh && two[0].1?.mesh != nil && two[1].1?.mesh != nil
-            if let st = stood, let c = thrown, let cs = carShadow { cs.lay(enc, c, st, vp: vp, eye: lastPlace, format: format, deep: deep, sampler: sm) }
             for pass in (thrown != nil ? 1 : 0)..<2 {
                 if pass == 1 && cut { drawSurfaces(enc, two, ct, vp: vp, carNow, format, target, dw, dn) { v, z in uniforms(v, vp: vp, from: z, over: 0.1) }; continue }
                 enc.setRenderPipelineState(pass == 0 ? ps : pc); enc.setDepthStencilState(pass == 0 ? dn : dw)
@@ -1093,6 +1167,7 @@ final class Playback {
                 }
             }
         }
+        if turnNow != nil { encodeTurn(enc, vp: vp, carNow: carNow, format: format) }
         if over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }
         if let more = over, let f = farthest(format) {
             // the rest of the frame in the same pass: the depth is put back to the farthest first, as a pass of its own would have it
@@ -1193,6 +1268,320 @@ final class Playback {
         return shift(now.0) * turn(now.1) * l * turn(-c.yaw) * shift(-c.car)
     }
 
+    // MARK: - Right round the car (24 December, "the ring"; playback/README.md)
+    // The player swipes the camera round the car. Pictures that look to the left, the right and back, taken every few metres of the road from where that
+    // camera stands (playback-ring/index.json: a line for each way), close the circle with the views down the road (face 0). The car itself: a picture of it every few
+    // degrees, cut out, with its depth. Where the ring has no pictures the swipe is held to a small turn, and the limit opens and closes softly.
+    //   -no-ring    without all this: the small turn only, the car's rear pictures alone
+    /// One picture of the ring: v.s is the road's metre the car stands on.
+    struct RingView { let v: View; let car: SIMD3<Float>; let yaw: Float; let size: (Int, Int); let tan: (Float, Float) }          // (size, tan: its picture's pixels and half its view across and down)
+    /// The car from one side: deg, the way the camera looks (degrees to the left of the car's own heading).
+    struct TurnView { let c: CarView; let deg: Float; let crop: SIMD4<Float> }
+    struct RingLook { let face: Int; let a: Int; let b: Int; let w: Float }          // which view behind, which ahead (-1: none), and how far the mix is
+    private var ring: [[RingView]] = [], ringLow = 0, ringFolder: URL?          // (a line for each way; the last ringLow of them look from either side steeply down at the road before the camera's feet)
+    private var turns: [TurnView] = [], turnSize = (3000, 1500), turnTan: (Float, Float) = (1, 0.5)
+    private var ringHeld: [String: Held] = [:], ringAsked = Set<String>(), ringKeep = Set<String>(), ringBytes = 0, ringErrors = 0, ringTick = 0, turnsAsked = false
+    private var ringPipes: [Int: MTLRenderPipelineState] = [:], ringReady = false, ringFormat = MTLPixelFormat.bgra8Unorm
+    private var ringNow: [RingLook]?, turnNow: Float?
+    /// How far the circle is open just now (0: the small turn, 1: all of it).
+    private(set) var ringOpen: Float = 0
+    /// The car's place, heading and speed, and how far the camera is swung (radians): set by the game before the frame is drawn.
+    struct Around { var car = SIMD3<Float>(0, 0, 0); var yaw: Float = 0; var speed: Float = 0; var swing: Float = 0; var wheels = SIMD3<Float>(0, 0, 0) }
+    static var around = Around()
+
+    private func openRing(_ f: URL) {
+        guard let d = try? Data(contentsOf: f.appendingPathComponent("index.json")), let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any], let list = j["views"] as? [[String: Any]] else { return }
+        var lines = [[RingView]](repeating: [], count: 10)
+        for x in list {
+            guard let v = view(x), let face = (x["face"] as? NSNumber)?.intValue, face >= 1, face <= 10, let at = vec(x["car"]), let yw = x["yaw"] as? NSNumber,
+                  let sz = x["size"] as? [NSNumber], sz.count == 2, let tn = x["tan"] as? [NSNumber], tn.count == 2 else { continue }
+            lines[face - 1].append(RingView(v: v, car: at, yaw: yw.floatValue, size: (sz[0].intValue, sz[1].intValue), tan: (tn[0].floatValue, tn[1].floatValue)))
+        }
+        for k in 0..<10 { lines[k].sort { $0.v.s < $1.v.s } }
+        let low: [[RingView]] = lines.filter { ($0.first?.v.forward.z ?? 0) < -0.6 }, main: [[RingView]] = lines.filter { ($0.first?.v.forward.z ?? -1) >= -0.6 }
+        guard let one = main.first, one.count >= 2, main.count >= 3, main.allSatisfy({ $0.count == one.count }) else { return }          // (every place has all its ways)
+        let feet: [[RingView]] = low.filter { $0.count == one.count }; lines = main + feet; ringLow = feet.count
+        ring = lines; ringFolder = f
+        if let ts = j["turnSize"] as? [NSNumber], ts.count == 2, let tt = j["turnTan"] as? [NSNumber], tt.count == 2, let tl = j["turn"] as? [[String: Any]] {
+            turnSize = (ts[0].intValue, ts[1].intValue); turnTan = (tt[0].floatValue, tt[1].floatValue)
+            for x in tl {
+                guard let v = view(x), let at = vec(x["car"]), let yw = x["yaw"] as? NSNumber, let dg = x["deg"] as? NSNumber, let cr = x["crop"] as? [NSNumber], cr.count == 4 else { continue }
+                turns.append(TurnView(c: CarView(view: v, car: at, yaw: yw.floatValue), deg: dg.floatValue, crop: SIMD4<Float>(cr[0].floatValue, cr[1].floatValue, cr[2].floatValue, cr[3].floatValue)))
+            }
+            turns.sort { $0.deg < $1.deg }; if turns.count < 8 { turns = [] }
+        }
+        NSLog("CELLS PLAYBACK ring: %lld places, %lld pictures of the car", Int64(ring[0].count), Int64(turns.count))
+    }
+
+    /// One picture of the ring or of the car's round, off the main thread.
+    private func loadRing(_ v: View, turn: Bool, size sz: (Int, Int) = (0, 0)) {
+        guard let f = ringFolder else { return }; let name: String = v.name
+        lock.lock(); if ringHeld[name] != nil || ringAsked.contains(name) { lock.unlock(); return }; ringAsked.insert(name); lock.unlock()
+        queue.addOperation { [weak self] in
+            guard let me = self else { return }
+            me.lock.lock(); let late: Bool = !turn && !me.ringKeep.contains(name); if late { me.ringAsked.remove(name) }; me.lock.unlock()
+            if late { return }
+            autoreleasepool {
+                var got: Held?; let n: Int = v.front + v.back
+                if let p = me.picture(f.appendingPathComponent(name + ".astc")), let q = try? Data(contentsOf: f.appendingPathComponent(name + ".q")), q.count == n * 20, n > 0,
+                   let buf = q.withUnsafeBytes({ (raw: UnsafeRawBufferPointer) -> MTLBuffer? in raw.baseAddress.flatMap { me.device.makeBuffer(bytes: $0, length: q.count, options: .storageModeShared) } }) {
+                    if turn { got = Held(picture: p, behind: p, pieces: buf, file: nil, parts: [], starts: [], front: v.front, back: v.back, bytes: p.allocatedSize + n * 20) }
+                    else if let b = me.picture(f.appendingPathComponent(name + "-b.astc")), let a = me.arrange(buf, v, sz) {
+                        got = Held(picture: p, behind: b, pieces: a.0, file: nil, parts: a.1, starts: a.2, front: v.front, back: v.back, bytes: p.allocatedSize + b.allocatedSize + n * 20)
+                    }
+                }
+                if let g = got { me.announce(g) }
+                me.lock.lock()
+                if let g = got { me.ringHeld[name] = g; me.ringBytes += g.bytes; me.ringAsked.remove(name) } else { me.ringErrors += 1 }
+                me.lock.unlock()
+            }
+        }
+    }
+    /// The place of the ring nearest to the car (its number in every line), and how far off along the road it is (m).
+    private var ringLast = 0
+    private func ringPlace(_ car: SIMD3<Float>) -> (Int, Float) {
+        let l: [RingView] = ring[0]; var best = min(ringLast, l.count - 1), bd = Float.greatestFiniteMagnitude
+        func far(_ k: Int) -> Float { let x: Float = l[k].car.x - car.x, y: Float = l[k].car.y - car.y; return x * x + y * y }
+        for k in max(0, best - 6)...min(l.count - 1, best + 6) { let d: Float = far(k); if d < bd { bd = d; best = k } }
+        if bd > 40 * 40 { for k in 0..<l.count { let d: Float = far(k); if d < bd { bd = d; best = k } } }
+        ringLast = best; let c: Float = cos(l[best].yaw), s: Float = sin(l[best].yaw)
+        return (best, (car.x - l[best].car.x) * c + (car.y - l[best].car.y) * s)
+    }
+    /// Asks for the pictures round the car, opens and closes the circle; called once a frame, before the camera is set. Gives the most the camera
+    /// may be swung to either side (radians; over pi: all the way round).
+    func swingRoom(car: SIMD3<Float>, speed: Float, swung: Float, dt: Float) -> Float {
+        guard !ring.isEmpty, views.count >= 2 else { return Playback.swipe.round }
+        let (k, off) = ringPlace(car); let l: [RingView] = ring[0]; let widest: Float = 13
+        // how far the pictures go on, ahead and back from here (a gap of more than a dozen metres ends them)
+        var ahead: Float = -off, behind: Float = off, i = k
+        while i + 1 < l.count, ahead < 140 { let g: Float = l[i + 1].v.s - l[i].v.s; if g > widest { break }; ahead += g; i += 1 }
+        i = k; while i > 0, behind < 40 { let g: Float = l[i].v.s - l[i - 1].v.s; if g > widest { break }; behind += g; i -= 1 }
+        let spare: Float = 3; let rest: Float = speed >= 0 ? ahead + spare : behind + spare, other: Float = speed >= 0 ? behind + spare : ahead + spare
+        let time: Float = rest / max(abs(speed), 1.5); var want: Float = max(0, min(1, (time - 0.35) / 1.5)); if other < 0 || rest < 0 { want = 0 }
+        // (the last picture of the road down which the game looks: from there the car goes on at the first one, so the camera is back behind it by then)
+        // Which pictures: standing or slow, those round here; faster, as far as the car comes in a second and a half. At speed and with the camera at rest behind the car, none are fetched.
+        let idle: Bool = abs(swung) < 0.02 && abs(speed) > 30
+        ringTick += 1
+        if ringTick % 6 == 1 {
+            var names = Set<String>(), ask: [(Float, RingView)] = []; let on: Float = min(60, 10 + max(0, speed) * 1.5), back: Float = min(20, 10 + max(0, -speed) * 1.5)
+            if !idle, want > 0 || abs(rest) < 40 {
+                for line in ring {
+                    for j in max(0, k - 12)..<min(line.count, k + 13) {
+                        let d: Float = line[j].v.s - l[k].v.s - off; if d > on + 14 || d < -back - 8 { continue }
+                        names.insert(line[j].v.name); if d <= on && d >= -back { ask.append((d >= 0 ? d : -d * 1.3, line[j])) }
+                    }
+                }
+            }
+            lock.lock(); ringKeep = names; var dead: [Held] = []
+            for name in Array(ringHeld.keys) where name.hasPrefix("r") && !names.contains(name) { if let h = ringHeld.removeValue(forKey: name) { ringBytes -= h.bytes; dead.append(h) } }
+            lock.unlock()
+            if !dead.isEmpty { let gone = dead; dead = []; DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.reuse(gone) } }
+            ask.sort { $0.0 < $1.0 }; for q in ask { loadRing(q.1.v, turn: false, size: q.1.size) }
+            if !turnsAsked, drawnFor > 1.5 { turnsAsked = true; for q in turns { loadRing(q.c.view, turn: true) } }          // (the car's own pictures stay, all of them)
+        }
+        // are the pictures here on the GPU? Every way needs one within reach before the circle opens
+        lock.lock(); var there: Bool = ringReady && (turns.isEmpty || turns.allSatisfy { ringHeld[$0.c.view.name] != nil })
+        if there { for line in ring { var some = false; for j in max(0, k - 2)..<min(line.count, k + 3) where abs(line[j].v.s - l[k].v.s - off) < 9 { if ringHeld[line[j].v.name] != nil { some = true; break } }; if !some { there = false; break } } }
+        lock.unlock()
+        if !there { want = 0 }
+        let most: Float = 2.6 * dt; ringOpen += max(-most, min(most, want - ringOpen))          // (four tenths of a second from the small turn to the whole circle)
+        let x: Float = ringOpen; let eased: Float = x * x * (3 - 2 * x)
+        return Playback.swipe.round + (3.3 - Playback.swipe.round) * eased
+    }
+    /// Seconds since the first frame drawn from pictures (the car's round is fetched after the road's own first pictures).
+    private var drawnFor: Double { return Double(framesFromViews) / 120 }
+
+    /// The camera on its oval round the car (bake.py, ring_at): how far behind the car's middle, how much lower than behind it, how much lower it looks,
+    /// half of the frame across (tangent). left, right: the room to the rails on either side of the car's middle (m).
+    static func oval(_ swing: Float, back: Float, left: Float, right: Float) -> (far: Float, down: Float, look: Float, tan: Float, over: Float) {
+        let c: Float = cos(swing), s: Float = sin(swing), n: Float = s * s
+        let room: Float = s > 0 ? right : left; let wide: Float = max(3.0, min(4.6, room)), near: Float = (4.6 - wide) / 1.15          // near: 1 with the rail 3.45 m from the car's middle
+        let x: Float = c / back, y: Float = s / wide; let far: Float = 1 / sqrt(x * x + y * y); let tight: Float = min(1.2, near)
+        return (far, (0.2 + 0.2 * tight) * n, 0.08 * n, 0.75 + (0.07 + 0.18 * tight) * n, max(0, 3.0 - room) * 0.7 * n)          // over: with less room still it goes over the rail
+    }
+
+    /// Does the frame need more than the pictures down the road?
+    private func ringWanted(eye p: SIMD3<Float>, forward f: SIMD3<Float>, fov: Float, near best: Int) -> Bool {
+        guard !ring.isEmpty, ringReady, !way.depth16 else { return false }
+        let v: View = views[best]; let room = turnRoom(fov); let yawOff: Float = abs(atan2(simd_dot(f, v.right), simd_dot(f, v.forward))), pitchOff: Float = abs(asin(max(-1, min(1, simd_dot(f, v.up)))))
+        if yawOff > room.0 || pitchOff > room.1 { return true }
+        let d: SIMD3<Float> = p - v.pos; return abs(simd_dot(d, v.right)) > Playback.mostSide || abs(d.z) > Playback.mostUp
+    }
+    /// Of one line of views the last held one the camera has passed (or is at) and the next, how far between; ways: the road's direction.
+    private func among(_ list: [(Int, SIMD3<Float>)], _ p: SIMD3<Float>, _ way: SIMD2<Float>, shift: Float) -> (Int, Int, Float)? {
+        var a = -1, b = -1; var da: Float = -20, db: Float = 20
+        for (k, at) in list { let d: Float = (at.x - p.x) * way.x + (at.y - p.y) * way.y - shift; if d <= 0 { if d > da { da = d; a = k } } else if d < db { db = d; b = k } }
+        if a < 0 && b < 0 { return nil }
+        if a < 0 { return (b, -1, 0) }; if b < 0 { return (a, -1, 0) }
+        return (a, b, -da / max(db - da, 0.01))
+    }
+    /// Which pictures show this frame: for every way that comes into it, the one behind and the one ahead, of those on the GPU.
+    private func chooseRing(eye p: SIMD3<Float>, forward f: SIMD3<Float>, fov: Float) -> Bool {
+        let (k, _) = ringPlace(Playback.around.car); let yaw: Float = ring[0][k].yaw; let way = SIMD2<Float>(cos(yaw), sin(yaw))
+        let half: Float = atan(tan(fov * 0.5 * Float.pi / 180) * 2868 / 1320) + 0.035, heading: Float = atan2(f.y, f.x), swing: Float = heading - yaw; var out: [RingLook] = []
+        func apart(_ a: Float, _ b: Float) -> Float { let d: Float = a - b; return abs(atan2(sin(d), cos(d))) }
+        func mixed(_ t: Float, _ from: Float, _ to: Float) -> Float { let x: Float = max(0, min(1, (t - from) / max(to - from, 0.05))); return x * x * (3 - 2 * x) }
+        lock.lock(); defer { lock.unlock() }
+        for n in Array((ring.count - ringLow)..<ring.count) + Array(0..<(ring.count - ringLow)) {          // (in the order they are drawn: a later one lies over an earlier one)
+            let line: [RingView] = ring[n]; let j0: Int = min(k, line.count - 1); if j0 < 0 { continue }
+            let fw: SIMD3<Float> = line[j0].v.forward; if apart(heading, atan2(fw.y, fw.x)) > atan(line[j0].tan.0) + half { continue }
+            var held2: [(Int, SIMD3<Float>)] = []; for j in max(0, k - 5)..<min(line.count, k + 6) where ringHeld[line[j].v.name] != nil { held2.append((j, line[j].v.pos)) }
+            if let (a, b, t) = among(held2, p, way, shift: 0) { out.append(RingLook(face: n + 1, a: a, b: b, w: b < 0 ? 0 : mixed(t, 0.3, 0.7))) }
+        }
+        // the views down the road lie on top; swung to the side, those from a little further back are taken: they reach nearer to the camera's own feet
+        let near: Int = nearest(p).0, ahead: SIMD3<Float> = views[near].forward
+        if apart(heading, atan2(ahead.y, ahead.x)) < atan(tanH) + half {
+            var held2: [(Int, SIMD3<Float>)] = []; for j in max(0, near - 5)...min(views.count - 1, near + 5) where held[views[j].name] != nil { held2.append((j, views[j].pos)) }
+            if let (a, b, t) = among(held2, p, way, shift: -3 * min(1, abs(sin(swing)) * 2)) { out.append(RingLook(face: 0, a: a, b: b, w: b < 0 ? 0 : mixed(t, self.way.from, self.way.to))) }
+        }
+        if out.isEmpty { return false }
+        ringNow = out; return true
+    }
+    /// From which side is the car seen (degrees, 0: from behind)? Nothing where its rear pictures alone will do.
+    private func chooseTurn(eye p: SIMD3<Float>) {
+        guard !turns.isEmpty, !liveCar else { return }
+        let a = Playback.around; let to: Float = atan2(a.car.y - p.y, a.car.x - p.x); var d: Float = (to - a.yaw) * 180 / Float.pi; d = d.truncatingRemainder(dividingBy: 360); if d < 0 { d += 360 }
+        let off: Float = min(d, 360 - d); if off < 5 { return }
+        lock.lock(); let there: Bool = turns.allSatisfy { ringHeld[$0.c.view.name] != nil }; lock.unlock()
+        if there { turnNow = d }
+    }
+    /// How far the rear pictures are still both there (from 5 to 8 degrees they come down to the nearer one, at 14 it goes), and how far the others are over them.
+    private func rearShare(_ d: Float) -> Float { let off: Float = min(d, 360 - d); return off >= 14 ? 0 : max(0.001, min(1, (8 - off) / 3)) }
+    private func roundShare(_ d: Float) -> Float { let off: Float = min(d, 360 - d); return max(0, min(1, (off - 8) / 6)) }
+
+    private static func ringKey(_ kind: Int, _ rim: Bool, _ second: Bool) -> Int { return kind * 4 + (rim ? 2 : 0) + (second ? 1 : 0) }
+    private func warmRing(_ format: MTLPixelFormat) {
+        lock.lock(); ringReady = false; ringFormat = format; lock.unlock()
+        guard let lib = library else { return }; let device = self.device
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let kinds: [(String, String)] = [("pf_still", "rg_plain_f"), ("pf_wind", "rg_plain_f"), ("pf_sea", "rg_sea_f"), ("pf_cut", "rg_cut_f"), ("pf_cutwind", "rg_cut_f"), ("pf_back", "rg_back_f")]
+            var made: [Int: MTLRenderPipelineState] = [:]
+            do {
+                for kind in 0..<6 { for rimNo in 0..<2 { for toNo in 0..<2 {
+                    var rim: Bool = rimNo == 1, second: Bool = toNo == 1; let cv = MTLFunctionConstantValues()
+                    cv.setConstantValue(&rim, type: .bool, index: 4); cv.setConstantValue(&second, type: .bool, index: 5)
+                    let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: kinds[kind].0); d.fragmentFunction = try lib.makeFunction(name: kinds[kind].1, constantValues: cv)
+                    d.colorAttachments[0].pixelFormat = format; d.colorAttachments[1].pixelFormat = format; d.depthAttachmentPixelFormat = .depth32Float
+                    if second { d.colorAttachments[0].writeMask = [] } else { d.colorAttachments[1].writeMask = [] }
+                    made[Playback.ringKey(kind, rim, second)] = try device.makeRenderPipelineState(descriptor: d)
+                } } }
+            } catch {
+                NSLog("CELLS PLAYBACK ring shaders: %@", "\(error)")
+                if let me = self { me.lock.lock(); me.why = "ring shaders: \(error)"; me.ringErrors += 1; me.lock.unlock() }
+                return
+            }
+            guard let me = self else { return }
+            me.lock.lock(); if me.ringFormat == format { me.ringPipes = made; me.ringReady = true }; me.lock.unlock()
+        }
+    }
+
+    /// A stored view's uniforms (as scene() in encode), for a picture of any size.
+    private func ringUniforms(_ v: View, _ vp: simd_float4x4, _ sz: (Int, Int), _ tn: (Float, Float), nearer: Float) -> U {
+        let k: Float = 39.3700787, W = Float(sz.0), H = Float(sz.1); let z0: Float = 0.2, z1: Float = 0.8
+        var u = U(vp: vp, pos: SIMD4<Float>(v.pos * k, 1), right: SIMD4<Float>(v.right, 0), up: SIMD4<Float>(v.up, 0), forward: SIMD4<Float>(v.forward, 0),
+                  size: SIMD4<Float>(W, H, tn.0, tn.1), p: SIMD4<Float>(grow, z0, z1, 12 * nearer), q: SIMD4<Float>(1, 0, 0, 0), r: SIMD4<Float>(0, 0, 0, 0))
+        let sx: SIMD3<Float> = v.right * (2 * tn.0 / W * k), sy: SIMD3<Float> = v.up * (-2 * tn.1 / H * k)
+        var c0: SIMD4<Float> = vp * SIMD4<Float>(sx, 0), c1: SIMD4<Float> = vp * SIMD4<Float>(sy, 0), c2: SIMD4<Float> = vp * u.pos, c3: SIMD4<Float> = vp * SIMD4<Float>(v.forward * k, 0)
+        let z: Float = z0 + z1
+        c0.z = z * c0.w; c1.z = z * c1.w; c2.z = z * c2.w - z1 * u.p.w; c3.z = z * c3.w
+        u.clip = simd_float4x4(columns: (c0, c1, c2, c3)); return u
+    }
+    /// The scenery with the camera swung round the car, from every way that comes into the frame, into the tile's two colours.
+    private func drawRing(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, ground: Float, clock: Float, gust: SIMD4<Float>, breeze: Float, tide: Float) {
+        let calm: Bool = breeze < 0.01, flat: Bool = tide < 0.01
+        guard let looks = ringNow, let ib = indices else { return }
+        // the pictures of this frame: (view, its picture's size and tangents, on the GPU, order, share)
+        struct Part2 { let v: View; let h: Held; let sz: (Int, Int); let tn: (Float, Float); let nearer: Float; let share: Float }
+        var first: [Part2] = [], second: [Part2] = []; lock.lock(); let pipes2 = ringPipes
+        for (n, l) in looks.enumerated() {
+            let more: Float = pow(1.03, Float(n)); let down: Bool = l.face == 0
+            let feet: Float = l.face > ring.count - ringLow ? 0.05 : 1          // (what the others see of the road counts for more)
+            func one(_ k: Int) -> (View, Held)? {
+                if k < 0 { return nil }
+                let v: View = down ? views[k] : ring[l.face - 1][k].v; guard let h = down ? held[v.name] : ringHeld[v.name], h.starts.count == 13 else { return nil }
+                return (v, h)
+            }
+            let sz: (Int, Int) = down ? size : ring[l.face - 1][0].size, tn: (Float, Float) = down ? (tanH, tanV) : ring[l.face - 1][0].tan
+            if let (v, h) = one(l.a) { first.append(Part2(v: v, h: h, sz: sz, tn: tn, nearer: more, share: (1.03 - l.w) * feet)) }
+            if let (v, h) = one(l.b) { second.append(Part2(v: v, h: h, sz: sz, tn: tn, nearer: 1.15 * more, share: (l.w + 0.03) * feet)) }
+        }
+        lock.unlock()
+        /// The pieces of the kinds `from` to `upTo` of one picture that the frame can show.
+        func draw(_ q: Part2, _ from: Int, _ upTo: Int, to second: Bool) {
+            var u: U = ringUniforms(q.v, vp, q.sz, q.tn, nearer: q.nearer); u.q = gust; u.eye = eyeNow; u.r = SIMD4<Float>(clock, ground, breeze, tide); let frame: Frame? = way.cull ? Frame(u.clip, vp) : nil
+            enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1)
+            var g = SIMD4<Float>(q.share, 0, 0, 0); enc.setFragmentBytes(&g, length: 16, index: 2)
+            enc.setFragmentTexture(from == 5 ? q.h.behind : q.h.picture, index: 0); enc.setVertexBuffer(q.h.pieces, offset: 0, index: 0)
+            for grp in (from * 2)..<(upTo * 2 + 2) {
+                let lo: Int = q.h.starts[grp], hi: Int = q.h.starts[grp + 1]; if lo == hi { continue }
+                var kind: Int = grp / 2; if calm { kind = kind == 1 ? 0 : (kind == 4 ? 3 : kind) }; if flat && kind == 2 { kind = 0 }
+                guard let p = pipes2[Playback.ringKey(kind, grp % 2 == 1, second)] else { continue }
+                var run = -1, runEnd = 0, begun = false
+                func send() {
+                    if run < 0 { return }
+                    if !begun { begun = true; enc.setRenderPipelineState(p) }
+                    drawPieces(enc, ib, run, runEnd - run)
+                }
+                for k in lo..<hi {
+                    let part: Part = q.h.parts[k]; if let f = frame, !f.shows(part) { continue }
+                    if run >= 0 && part.first - runEnd <= 40 { runEnd = part.first + part.count; continue }
+                    send(); run = part.first; runEnd = part.first + part.count
+                }
+                send()
+            }
+        }
+        for q in first { draw(q, 0, 4, to: false) }
+        for q in second { draw(q, 0, 4, to: true) }
+        for q in second { draw(q, 5, 5, to: true) }
+        for q in first { draw(q, 5, 5, to: false) }
+    }
+    private func drawPieces(_ enc: MTLRenderCommandEncoder, _ ib: MTLBuffer, _ first: Int, _ n: Int) {
+        var at: Int = first, left: Int = n
+        while left > 0 {
+            let k: Int = min(left, Playback.longest)
+            enc.drawIndexedPrimitives(type: .triangle, indexCount: k * 6, indexType: .uint16, indexBuffer: ib, indexBufferOffset: 0, instanceCount: 1, baseVertex: at * 4, baseInstance: 0)
+            at += k; left -= k; piecesDrawn += k; drawsSent += 1
+        }
+    }
+    private func carUniforms(_ v: View, vp m: simd_float4x4, _ sz: (Int, Int), _ tn: (Float, Float), _ crop: SIMD4<Float>, from z0: Float, over z1: Float, share: Float) -> U {
+        return U(vp: m, pos: SIMD4<Float>(v.pos * inchesPerMetre, 1), right: SIMD4<Float>(v.right, 1 / max(crop.z, 1e-4)), up: SIMD4<Float>(v.up, 1 / max(crop.w, 1e-4)), forward: SIMD4<Float>(v.forward, 0),
+                 size: SIMD4<Float>(Float(sz.0), Float(sz.1), tn.0, tn.1), p: SIMD4<Float>(grow, z0, z1, 12), q: SIMD4<Float>(share, crop.x, crop.y, 0), r: SIMD4<Float>(0, 0, 0, 0))
+    }
+    /// The car from the side it is seen from: the two pictures on either side of that angle, each whole over the scene in a colour of the tile of its own, then
+    /// mixed. While the rear pictures are still there (8 to 14 degrees) both go over the scene in the second colour and come over the rear ones together.
+    private func encodeTurn(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, carNow: (SIMD3<Float>, Float, Float, Float), format: MTLPixelFormat) {
+        guard let d = turnNow, turns.count >= 2, let pa = pipe("pk_vert", "rk_a", format, blend: 1), let pb = pipe("pk_vert", "rk_b", format, blend: 1), let copy = pipe("pb_full", "pm_copy", format), let mixed = pipe("pb_full", "pm_mix", format),
+              let dw = depthWrite, let dn = depthNone, let ib = indices else { return }
+        let all: Float = roundShare(d); if all <= 0 { return }
+        var a: Int = turns.count - 1; for (k, t) in turns.enumerated() where t.deg <= d { a = k }
+        let b: Int = (a + 1) % turns.count; var gap: Float = turns[b].deg - turns[a].deg; if gap <= 0 { gap += 360 }
+        var into: Float = d - turns[a].deg; if into < 0 { into += 360 }
+        let t: Float = max(0, min(1, into / gap)); let mix: Float = t * t * (3 - 2 * t)
+        lock.lock(); let ha = ringHeld[turns[a].c.view.name], hb = ringHeld[turns[b].c.view.name]; lock.unlock()
+        let w = Playback.around.wheels
+        func one(_ q: TurnView, _ h: Held?, _ p: MTLRenderPipelineState, from z: Float, share: Float) {
+            guard let h = h, share > 0.002 else { return }
+            var u: U = carUniforms(q.c.view, vp: vp, turnSize, turnTan, q.crop, from: z + 0.025, over: 0.025, share: share), ku: KU = alive(q.c, vp: vp, now: carNow), g = SIMD4<Float>(share, w.x, w.y, w.z)
+            enc.setRenderPipelineState(p); enc.setVertexBuffer(h.pieces, offset: 0, index: 0)
+            enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1)
+            enc.setVertexBytes(&ku, length: MemoryLayout<KU>.stride, index: 2); enc.setFragmentBytes(&ku, length: MemoryLayout<KU>.stride, index: 2)
+            enc.setFragmentBytes(&g, length: 16, index: 3); enc.setFragmentTexture(h.picture, index: 0)
+            // (first its smooth skin, a little deeper: where the pieces part at an edge the car's own colour shows, not the road)
+            drawPieces(enc, ib, h.front, h.back)
+            u.p.y = z; enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); drawPieces(enc, ib, 0, h.front)
+        }
+        func screen(_ p: MTLRenderPipelineState) { enc.setDepthStencilState(dn); enc.setRenderPipelineState(p); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); enc.setDepthStencilState(dw) }
+        if all < 1 {
+            // (the scene with its rear picture stays in the first colour; the second gets it too and the others over it as they come: half of the way for one, half for the other)
+            screen(copy); let up: Float = min(1, t * 2), down: Float = min(1, 2 - t * 2)
+            one(turns[a], ha, pb, from: 0.05, share: down); one(turns[b], hb, pb, from: 0, share: up)
+            var m = SIMD4<Float>(all, 0, 0, 0); enc.setFragmentBytes(&m, length: 16, index: 1); screen(mixed)
+        } else if mix < 0.004 { one(turns[a], ha, pa, from: 0.05, share: 1) } else if mix > 0.996 { one(turns[b], hb, pa, from: 0.05, share: 1) } else {
+            screen(copy); one(turns[a], ha, pa, from: 0.05, share: 1); one(turns[b], hb, pb, from: 0, share: 1)
+            var m = SIMD4<Float>(mix, 0, 0, 0); enc.setFragmentBytes(&m, length: 16, index: 1); screen(mixed)
+        }
+    }
+
     /// The GPU's time for a frame drawn from views (seconds), from the frame's own command buffer.
     func note(gpu seconds: Double, fresh: Bool) {
         guard seconds > 0, seconds < 0.2 else { return }
@@ -1216,6 +1605,7 @@ final class Playback {
                 "lastReasonForLevel": why, "picture": [size.0, size.1], "piecesDrawn": piecesDrawn, "liveCar": liveCar]
         out["gpuMsWorstAfterStart"] = worstLater; out["gpuMsMedianNewPicture"] = gpuFresh.at(0.5); out["gpuMsWorstNewPicture"] = worstFresh; out["framesWithNewPicture"] = gpuFresh.n; out["draws"] = drawsSent; out["onePass"] = joins
         out["gpuAllocatedMB"] = device.currentAllocatedSize / 1_000_000; if let m = meter { out["gpu"] = m.status(ways.map { $0.name }, plain: gpuAll.at(0.5)) }
+        if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "ready": ringReady] as [String: Any] }
         out["wind"] = Double(air); out["framesWithOneViewLate"] = framesLone; out["heldMB"] = heldBytes / 1_000_000; out["wholeRoad"] = allHeld; out["heldCount"] = held.count; out["roadMB"] = roadBytes / 1_000_000; out["way"] = way.name; out["newShaders"] = fastReady; out["mix"] = Double(mixNow); if !cost.isEmpty { out["cost"] = cost }
         return out
     }

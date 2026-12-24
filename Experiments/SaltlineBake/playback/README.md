@@ -91,3 +91,22 @@ A body that is one surface from there (no wing before the glass) needs only `S =
 Run: `ASTC_BIN=... WITHOUT=nw SIDES=ring python3 recar.py OUT INDEX.json FOLDER [FOLDER ...]`; `PART="0 4"` shares the places out. FOLDER: the car's pictures
 (branches saltline-km-51405889627-*, then saltline-km-51484801902-*); `WITHOUT`: the car without its wing (`CAR_WITHOUT=^wing` in `car/tail.py`, branches
 saltline-km-51508477864-*); `SIDES`: `d0300` and `d3300` of branch saltline-ring-51508628643-3.
+Run: `ASTC_BIN=... python3 recar.py OUT INDEX.json FOLDER [FOLDER ...]`, about 4 s a place on one core with the ASTC picture; `PART="0 4"` shares the places out.
+
+## The ring: right round the car (24 December)
+
+The player swipes the camera round the car, all the way. What that camera sees comes from the cloud too:
+
+- **The oval** (`bake.py ring_at`, `Playback.oval`, `ring.py oval`: the same numbers, change them together). The camera goes round the car's middle 5.98 m behind and
+  before it, 3.45 m to its right (the rail is 3.8 m away there) and 4.6 m to its left; 1.9 m up behind, 1.5 to 1.7 m at the sides, looking at the car 0.75 m up; the
+  frame opens from 74 to 90 degrees across at the narrow side.
+- **The faces.** For a car on road metre X (its lane, every 6 m) four pictures from four places on that oval look 82, 153.5, 225 and 296.5 degrees to the left of ahead, 77 degrees
+  across, tilted 11.5 degrees down, 2160 x 1350; the kilometre's own views close the circle. 5 and 6: from the middle of either side steeply down, the road before
+  the camera's feet. Names `rFXXXXXX`: F the face, X in centimetres.
+- **The car** from every side: `dNNNN` (tenths of a degree), cut out, with depth, every 5 degrees, at one place in the open sun (road metre 5741). Under its pieces lies the same picture on a
+  smooth skin a little deeper, so that a gap at an edge shows the car's own colour. The wheels' faces are turned about their axles in the shader.
+- **Drawing** (`Playback.swift`, "Right round the car"; `ring.py ring_frame` is the same on the CPU): for every way that comes into the frame the picture behind the camera along the road and the
+  one ahead, each into its own colour of the tile, as down the road; the ways lie over one another in the order 5, 6, 1, 2, 3, 4, 0 and melt together along their rims.
+- **Making it:** `RING` (workflow `saltline-ring.yml`): a machine a line; `PACK=<number>`: cut into phone files at once, branches `saltline-ringp-<number>-...`; or later with `RINGPACK`.
+  The Mac: numbers in `Reports/local/saltline-lane/LOOK360_KM`, fetched by `fetch_playback.sh` into `STREAM/playback-ring`, copied to the phone by `run_saltline.sh`.
+- **A check:** `RING_TEST` frames are the phone's own frame from the oval, held out; `ring.py test`.

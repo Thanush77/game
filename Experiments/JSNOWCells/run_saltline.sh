@@ -137,6 +137,14 @@ if [[ $NOLEVEL == 0 && -z $TG ]]; then
     xcrun devicectl device copy to --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source $STREAM --destination Documents/games/$LEVEL.stream > $OUT/level-copy.log 2>&1 && echo $SUM > $LAST || { echo "LEVEL COPY FAILED"; tail -15 $OUT/level-copy.log; exit 4 }
   else echo "the phone already has this level"; fi
   $HERE/fetch_playback.sh $STREAM 2>&1 | tee $OUT/playback-fetch.log      # (the kilometre, when Reports/local/saltline-lane/PLAYBACK_KM names a new run)
+  # ... and those right round the car (STREAM/playback-ring, fetched by fetch_playback.sh when LOOK360_KM names a pack)
+  if [[ -f $STREAM/playback-ring/index.json ]]; then
+    RSUM=$( (cat $STREAM/playback-ring/index.json; ls -l $STREAM/playback-ring | awk '{print $5,$9}') | shasum | cut -c1-12); RLAST=$ROOT/Reports/local/saltline-phone/ring-on-phone-$LEVEL.txt
+    if [[ ! -f $RLAST || $(<$RLAST) != $RSUM ]]; then
+      echo "copying the pictures round the car onto the phone ($(du -sh $STREAM/playback-ring | cut -f1))"
+      xcrun devicectl device copy to --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source $STREAM/playback-ring --destination Documents/games/$LEVEL.stream/playback-ring > $OUT/ring-copy.log 2>&1 && echo $RSUM > $RLAST || { echo "RING COPY FAILED (the game goes on without it)"; tail -5 $OUT/ring-copy.log; }
+    fi
+  fi
   # the cloud's own pictures for -playback (STREAM/playback): copied by themselves when they changed, without the level
   if [[ -f $STREAM/playback/index.json ]]; then
     PSUM=$( (cat $STREAM/playback/index.json; ls -l $STREAM/playback | awk '{print $5,$9}') | shasum | cut -c1-12); PLAST=$ROOT/Reports/local/saltline-phone/playback-on-phone-$LEVEL.txt

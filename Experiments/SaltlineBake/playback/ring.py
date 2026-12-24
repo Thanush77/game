@@ -28,12 +28,12 @@ def join(url, run, out):
         for k in i: ix.setdefault(k, i[k])
         ix['views'] += i['views']; ix['turn'] += i['turn']
     ix['views'] = sorted({v['name']: v for v in ix['views']}.values(), key=lambda v: (v['face'], v['s']))
-    # a place counts when all its four faces are there; the road at the feet (5, 6) may come from the place next to it
-    by = {(v['face'], v['s']): v for v in ix['views']}; whole = sorted({v['s'] for v in ix['views'] if all((k, v['s']) in by for k in (1, 2, 3, 4))}); keep = [by[k, s] for k in (1, 2, 3, 4) for s in whole]
-    for k in (5, 6):
+    # a place counts when all its faces are there; the road at the feet (the two that look steeply down) may come from the place next to it
+    by = {(v['face'], v['s']): v for v in ix['views']}; low = {v['face'] for v in ix['views'] if v['forward'][2] < -0.6}; main = sorted({v['face'] for v in ix['views']} - low)
+    whole = sorted({v['s'] for v in ix['views'] if all((k, v['s']) in by for k in main)}); keep = [by[k, s] for k in main for s in whole]
+    for k in sorted(low):
         have = [v for v in ix['views'] if v['face'] == k]
-        for s in whole:
-            if have: n = min(have, key=lambda v: abs(v['s'] - s)); keep += [dict(n, s=s)] if abs(n['s'] - s) < 13 else []
+        for s in whole: n = min(have, key=lambda v: abs(v['s'] - s)); keep += [dict(n, s=s)] if abs(n['s'] - s) < 13 else []
     print(len(whole), 'whole places,', len({v['s'] for v in ix['views']}) - len(whole), 'not whole yet; widest gap', max([b - a for a, b in zip(whole, whole[1:])], default=0)); ix['views'] = keep; ix['turn'] = sorted({v['name']: v for v in ix['turn']}.values(), key=lambda v: v['deg'])
     json.dump(ix, open(os.path.join(out, 'index.json'), 'w')); print(len(ix['views']), 'views', len(ix['turn']), 'pictures of the car', round(sum(os.path.getsize(f) for f in glob.glob(out + '/*')) / 1e6), 'MB')
 if __name__ == '__main__' and sys.argv[1] == 'join': join(*sys.argv[2:5]); sys.exit(0)
@@ -45,8 +45,20 @@ B_STEP, B_SIDE, B_TOL = float(os.environ.get('RING_STEP', '2.0')), float(os.envi
 class One(Y.Views):
     """one view as layers.py's Views"""
     def __init__(s, d, m): s.d, s.v, s.t, s.c = d, [m], [], {}; s.W, s.H = m['size']; s.f = s.W / 2 / m['tanH']; s.fronts = []
-def cut_view(d, m, out):
-    Y.STEP, Y.SIDE, Y.TOL = B_STEP, B_SIDE, B_TOL; Y.quads.__defaults__ = (64, 8, B_TOL, B_SIDE, None); Y.pack(One(d, m), 0, out)
+CACHE = {}
+def seen(d, m):
+    if m['name'] not in CACHE:
+        o = One(d, m); nr = np.zeros((o.H, o.W), np.uint8); CACHE[m['name']] = (Y.quads(o.depth(0), None, o.f, small=8, near=nr), nr, m, o.pic(0))
+        if len(CACHE) > 40: del CACHE[next(iter(CACHE))]
+    return CACHE[m['name']]
+def cut_view(d, m, out, all_=()):
+    """all_: every picture that is here: the ones that stand and look nearest to this one's help to see behind things"""
+    Y.STEP, Y.SIDE, Y.TOL = B_STEP, B_SIDE, B_TOL; Y.quads.__defaults__ = (64, 8, B_TOL, B_SIDE, None); V = One(d, m); far = []
+    for o in all_:
+        if o['name'] == m['name'] or o['size'] != m['size']: continue
+        a = float(np.dot(o['forward'], m['forward'])); r = float(np.linalg.norm(np.array(o['pos']) - np.array(m['pos'])))
+        if a > 0.2 and r < 14: far.append((r - 4 * a, o))
+    V.others = [seen(d, o) for _, o in sorted(far, key=lambda q: q[0])[:int(os.environ.get('RING_HELP', '8'))]]; Y.pack(V, 0, out)
 def astc(a, b, block, how='-cl', q='-medium'): subprocess.run([os.environ['ASTC_BIN'], how, a, b, block, q, '-silent'], check=True)
 def cut_turn(d, m, out):
     """the car alone from one side: its picture (alpha: the cut-out), its pieces"""
@@ -67,11 +79,13 @@ def cut_turn(d, m, out):
     return dict(name=n, deg=m['deg'], s=m['s'], pos=m['pos'], right=m['right'], up=m['upv'], forward=m['forward'], front=n1, back=len(under), car=m['car'], yaw=m['yaw'], crop=[X0 / W, Y0 / H, w / W, h / H])
 def pack(raw, out):
     os.makedirs(out, exist_ok=True); tmp = out.rstrip('/') + '-cut'; os.makedirs(tmp, exist_ok=True); vs = []; tn = []; ix = dict(version=1, unit="metres, z up (the level's own axes)", grow=0.75)
-    for f in sorted(glob.glob(os.path.join(raw, 'v*.json'))):
-        m = json.load(open(f)); n = m['name']; src = os.path.join(raw, n + '.jpg'); 
+    M = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(raw, 'v*.json')))]; mine = set(os.environ.get('RING_ONLY', '').split())          # (RING_ONLY: the road's metres this machine cuts; the others are only here to help)
+    for m in M:
+        n = m['name']; src = os.path.join(raw, n + '.jpg'); 
         if not os.path.exists(src) and not os.path.exists(src[:-4] + '.png'): continue
-        cut_view(raw, m, tmp); L = json.load(open(os.path.join(tmp, n + '.layers.json'))); o = 'r' + n[1:]
-        (int(n[1]) < 5) and ix.update(size=m['size'], tanH=m['tanH'], tanV=m['tanV'])
+        if mine and '%g' % m['s'] not in mine: continue
+        cut_view(raw, m, tmp, M); L = json.load(open(os.path.join(tmp, n + '.layers.json'))); o = 'r' + n[1:]
+        (m['forward'][2] > -0.6) and ix.update(size=m['size'], tanH=m['tanH'], tanV=m['tanV'])
         if 'ASTC_BIN' in os.environ:
             rgba = os.path.join(tmp, n + '-rgba.png'); cv2.imwrite(rgba, np.dstack([One(raw, m).pic(0), cv2.imread(os.path.join(tmp, n + '-near.png'), 0)]))
             astc(rgba, os.path.join(out, o + '.astc'), os.environ.get('RING_BLOCK', '6x6')); astc(os.path.join(tmp, n + '-back.png'), os.path.join(out, o + '-b.astc'), '8x8')
@@ -101,10 +115,11 @@ class Line:
         if k is None: return 0, None, 0.0
         if k + 1 >= len(a): return k, None, 0.0
         return k, k + 1, -a[k] / max(a[k + 1] - a[k], 1e-6)
-def draw_view(line, k, cam, f, W, H):
-    fr, bk, pic, bp, nr, V = line.get(k); z, uv, what = Y.paint([(fr, 1, nr), (bk, 2)], V.W, V.H, V.f, line.v[k], cam, f, W, H)
-    c = np.where((what >= 2)[..., None], Y.sample(bp, uv, V.W, V.H), Y.sample(pic, uv, V.W, V.H)).astype(np.float32); tr = np.select([what == 1, what == 2, what == 3], [1.0, TRUST[2], TRUST[3]], 0.0)
-    return c, z, what, tr, rim(uv, V.W, V.H)
+def draw_view(line, k, cam, f, W, H, back):
+    """one picture of a line from the camera: what it sees in front, or what lies behind"""
+    fr, bk, pic, bp, nr, V = line.get(k); z, uv, what = Y.paint([(bk, 2)] if back else [(fr, 1, nr)], V.W, V.H, V.f, line.v[k], cam, f, W, H)
+    c = (Y.sample(bp, uv, V.W, V.H) if back else Y.sample(pic, uv, V.W, V.H)).astype(np.float32); tr = np.select([what == 1, what == 2, what == 3], [1.0, TRUST[2], TRUST[3]], 0.0)
+    return c, z, what, tr, rim(uv, V.W, V.H, 0.04)
 def ring_frame(lines, cam, f, W, H, ahead, look, half, debug=None, fade=(0.0, 0.6)):
     """lines: in drawing order (1, 2, 3, 4, then 0 on top). ahead: the road's direction; look: the camera's heading from it (deg); half: half the frame across (deg)"""
     lay = [[np.zeros((H, W, 3), np.float32), np.zeros((H, W), np.float32), np.zeros((H, W), np.float32)] for _ in range(2)]; Z = np.zeros((H, W), np.float32); used = []; eye = np.array(cam['pos'])
@@ -112,26 +127,27 @@ def ring_frame(lines, cam, f, W, H, ahead, look, half, debug=None, fade=(0.0, 0.
     for L in lines:
         m = L.v[0]; w2 = math.degrees(math.atan(m['tanH'])); az = math.degrees(math.atan2(m['forward'][1], m['forward'][0]) - math.atan2(ahead[1], ahead[0])); d = (look - az + 180) % 360 - 180
         if abs(d) > w2 + half + 2: continue
-        a, b, t = L.stand(eye, ahead, -3.0 * min(1, abs(math.sin(math.radians(look))) * 2) if L.face == 0 else 0.0); w = float(smooth(fade[0], fade[1], t)) if b is not None else 0.0; todo.append((L, a, b, w)); used.append((L.face, L.v[a]['name'], None if b is None else L.v[b]['name'], round(w, 2)))
-    for which in (0, 1):
+        a, b, t = L.stand(eye, ahead, -3.0 * min(1, abs(math.sin(math.radians(look))) * 2) if L.face == 0 else 0.0); w = float(smooth(*(fade if L.face == 0 else (0.3, 0.7)), t)) if b is not None else 0.0; todo.append((L, a, b, w)); used.append((L.face, L.v[a]['name'], None if b is None else L.v[b]['name'], round(w, 2)))
+    for which, back in ((0, False), (1, False), (1, True), (0, True)):
         for n, (L, a, b, w) in enumerate(todo):
             k = (a, b)[which]
             if k is None: continue
-            bias = (1.0, 1.15)[which] * (1.03 ** n); wt = (((1 - w), w)[which] + 0.03) * (0.05 if L.face > 4 else 1); c, z, what, tr, r = draw_view(L, k, cam, f, W, H); z = z * bias
-            C, T, _ = lay[which]; vis = (what > 0) & (z >= Z); front = what == 1
-            t = tr * wt; old = T > 0; q = np.where(front, r, r * t / np.maximum(t + T, 1e-9)); q = np.where(old, q, 1.0); tn = np.where(old, T + (t - T) * q, t * np.maximum(r, 0.02))
+            bias = (1.0, 1.15)[which] * (1.03 ** n); wt = (((1 - w), w)[which] + 0.03) * (0.05 if getattr(L, 'low', False) else 1); c, z, what, tr, r = draw_view(L, k, cam, f, W, H, back); z = z * bias
+            C, T, _ = lay[which]; vis = (what > 0) & (z >= Z); t = tr * wt; old = T > 0
+            if back: vis &= ~(T > t * 2.5)          # (never over what a picture sees in front)
+            q = r if not back else r * t / np.maximum(t + T, 1e-9); q = np.where(old, q, 1.0); tn = np.where(old, T + (t - T) * q, t * np.maximum(r, 0.02))
             q = np.where(vis, q, 0)[..., None]; C[:] = C + (c - C) * q; T[:] = np.where(vis, tn, T); Z = np.where(vis & (r > 0.02), z, Z)
-            if which == 1:          # (what lies in the first layer behind something the second shows nearer stays: the mix settles it)
-                pass
     wa, wb = lay[0][1], lay[1][1]; tot = np.maximum(wa + wb, 1e-9)
     # (a surface the first layer shows clearly nearer hides the second: the second was left out there by depth; the other way round the second's nearer surface counts)
     out = (lay[0][0] * wa[..., None] + lay[1][0] * wb[..., None]) / tot[..., None]; hole = (wa + wb) <= 0
     return out.clip(0, 255).astype(np.uint8), dict(used=used, holes=float(hole.mean()), guess=float(((wa + wb) < 0.02).mean()))
 def lines_of(raw, lay, fraw=None, flay=None):
     out = []
-    for face in (5, 6, 1, 2, 3, 4):          # (5 and 6, the road before the camera's feet, lie under all the others)
+    faces = {}          # (those that look steeply down, at the road before the camera's feet, lie under all the others)
+    for g in glob.glob(os.path.join(raw, 'v*.json')): faces.setdefault(int(os.path.basename(g)[1]), json.load(open(g))['forward'][2] < -0.6)
+    for face in sorted(faces, key=lambda k: (not faces[k], k)):
         M = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(raw, 'v%d*.json' % face)))]; M = [m for m in M if os.path.exists(os.path.join(lay, m['name'] + '.front'))]
-        if M: out.append(Line(raw, lay, face, M))
+        if M: out.append(Line(raw, lay, face, M)); out[-1].low = faces[face]
     if fraw: out.append(Line(fraw, flay, 0, [json.load(open(f)) for f in sorted(glob.glob(os.path.join(fraw, 'v*.json')))]))
     return out
 def test(raw, lay, fraw, flay, out, only=None):

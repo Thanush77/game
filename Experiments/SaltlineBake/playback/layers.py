@@ -88,14 +88,39 @@ def pack(V, k, out):
         # not a pixel off the picture's rim, which is smeared
         ok &= (uv[..., 0] > 4) & (uv[..., 0] < W - 4) & (uv[..., 1] > 4) & (uv[..., 1] < H - 4)
         c = sample(V.pic(j), uv, W, H); col[ok] = c[ok]; bw = np.where(ok, z, bw); known[ok] = 1; lost &= ~ok; seen = known
+    # (the ring, ring.py: pictures taken from other places round the car. Of all they show behind the near thing, the nearest surface: it is really there)
+    if getattr(V, 'others', None):
+        away = (need > 0) & ~((isfar) & (known > 0)); zs, cs = [], []
+        for (oq, onear, om, opic) in V.others:
+            z, uv, what = paint([(oq, 1, onear)], W, H, f, om, m, f / 2, hw, hh); ok = away & (what > 0) & (z < near2 * 0.93) & (uv[..., 0] > 4) & (uv[..., 0] < W - 4) & (uv[..., 1] > 4) & (uv[..., 1] < H - 4)
+            zs.append(np.where(ok, np.maximum(z, 1e-6), 9.0)); cs.append(sample(opic, uv, W, H))
+        # (several see something there: the farthest but one: a whole background in one piece, not single leaves and walls at depths of their own)
+        Z = np.stack(zs); C = np.stack(cs); n = (Z < 8).sum(0); od = np.argsort(Z, 0); pick = np.take_along_axis(od, np.where(n >= 4, n - 2, np.maximum(n - 1, 0))[None], 0); best = np.where(n > 0, np.take_along_axis(Z, pick, 0)[0], 0).astype(np.float32); bc = np.take_along_axis(C, pick[..., None], 0)[0]
+        got = best > 0; col[got] = bc[got]; bw = np.where(got, best, bw); known[got] = 1; lost = (need > 0) & (known == 0)
+        # what is still not known: as deep as what is known round it
+        g = pushpull(np.where(known > 0, bw, 0), known); bw = np.where((need > 0) & (known == 0), np.minimum(g, near2 * 0.95), bw)
+        # specks of single leaves among it would stand there as little plates: evened out
+        k9 = lambda a: cv2.medianBlur(a.astype(np.float32), 5); m9 = (need > 0) & ~isfar; bw = np.where(m9, k9(k9(bw)), bw); bw = np.where((need > 0) & ~isfar, np.minimum(bw, near2 * 0.96), bw); c9 = pushpull(col, known); c9 = np.dstack([cv2.medianBlur(c9[..., q].clip(0, 255).astype(np.uint8), 5) for q in range(3)]); col = np.where((m9 & (known > 0))[..., None], c9, col)
     fill = pushpull(col, known); col = np.where(known[..., None] > 0, col, fill)
     grown = cv2.dilate(need, np.ones((5, 5), np.uint8)); b8 = col.clip(0, 255).astype(np.uint8)
     back = quads(bw, grown, f / 2, small=BSMALL // 2, big=32, tol=TOL * 1.0, side=SIDE)
     for n in ('x', 'y', 's'): back[n] *= 2
     back['wx'] /= 2; back['wy'] /= 2
+    if getattr(V, 'others', None) is not None:          # and behind everything a coarse curtain, so that no place is ever empty
+        cb = cv2.erode(np.where(bw < 2e-4, 2e-4, bw), np.ones((25, 25), np.uint8)); cb = cv2.GaussianBlur(cb, (0, 0), 12) * 0.9
+        # (its colour, seen only where nothing else is drawn: that of the far things alone, no leaf's or trunk's among them)
+        farw = cv2.erode(w2, np.ones((41, 41), np.uint8)); own = ((grown == 0) & (near2 <= farw * 1.6 + 1e-3)) | ((grown > 0) & (known > 0)); cc = pushpull(np.where(own[..., None], col, 0), own.astype(np.uint8)); b8 = np.where((grown > 0)[..., None], b8, cc.clip(0, 255).astype(np.uint8))
+        cur = quads(cb, None, f / 2, small=16, big=32, tol=TOL * 3, side=SIDE)
+        # (only where the picture there is the far thing's own: a wall's colour at the sea's depth would be a dark plate over the water)
+        same = ((bw < cb * 1.9 + 3e-3) & (known > 0)).astype(np.float32); ij = cv2.integral(same); cx0, cy0, cs = cur['x'].astype(int), cur['y'].astype(int), cur['s'].astype(int); cx1, cy1 = np.minimum(cx0 + cs, hw), np.minimum(cy0 + cs, hh)
+        cur = cur[(ij[cy1, cx1] - ij[cy0, cx1] - ij[cy1, cx0] + ij[cy0, cx0]) > 0.97 * (cx1 - cx0) * (cy1 - cy0)]
+        for n in ('x', 'y', 's'): cur[n] *= 2
+        cur['wx'] /= 2; cur['wy'] /= 2; ncur = len(cur); back = np.concatenate([back, cur])
+    else: ncur = 0
     kn = known.astype(np.float32); ii = cv2.integral(kn)       # each piece: seen by some view (3), or made up (4)
     x0, y0, s0 = back['x'] // 2, back['y'] // 2, back['s'] // 2; x1, y1 = np.minimum(x0 + s0, hw), np.minimum(y0 + s0, hh)
     back['flag'] = np.where((ii[y1, x1] - ii[y0, x1] - ii[y1, x0] + ii[y0, x0]) > 0.5 * (x1 - x0) * (y1 - y0), 3, 4)
+    if ncur: back['flag'][-ncur:] = 4
     kd = V.kind(k)
     if kd is not None:          # what the wind (1) and the water (2) move
         x0, y0 = front['x'].astype(int), front['y'].astype(int); x1, y1 = np.minimum(x0 + front['s'], W), np.minimum(y0 + front['s'], H); fl0 = front['flag'].copy()

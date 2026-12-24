@@ -16,8 +16,13 @@ jobs:
         with: { sparse-checkout: Experiments/SaltlineBake }
       - id: l
         run: |
-          L=$(for R in $(sed -n 2p Experiments/SaltlineBake/RINGPACK); do git ls-remote "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "refs/heads/saltline-ring-$R-*" | sed 's#.*refs/heads/##'; done)
-          echo "jobs=$(echo $L | python3 -c "import json,sys; b=sorted(sys.stdin.read().split()); n=min(12, len(b)); print(json.dumps([dict(n=i, b=' '.join(b[i::n])) for i in range(n)]))")" >> $GITHUB_OUTPUT
+          for R in $(sed -n 2p Experiments/SaltlineBake/RINGPACK); do git ls-remote "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "refs/heads/saltline-ring-$R-*" | sed 's#.*refs/heads/##'; done > /tmp/b.txt
+          PER=$(grep -E '^PER=' Experiments/SaltlineBake/RINGPACK | cut -d= -f2); PER=${PER:-6} python3 - >> $GITHUB_OUTPUT <<'EOF'
+          import json, os
+          # (the plan's machines go along the road: the branches in their order, so many to a machine, and one more on either side to help to see behind things)
+          b = sorted(open('/tmp/b.txt').read().split(), key=lambda n: (n.rsplit('-', 1)[0], int(n.rsplit('-', 1)[1]))); p = int(os.environ['PER'])
+          print('jobs=' + json.dumps([dict(n=i // p, own=' '.join(b[i:i + p]), help=' '.join(b[max(0, i - 1):i] + b[i + p:i + p + 1])) for i in range(0, len(b), p)]))
+          EOF
   pack:
     needs: list
     runs-on: ubuntu-latest
@@ -31,6 +36,7 @@ jobs:
       - name: Fetch, cut, publish
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          mkdir -p ~/raw; for B in ${{ matrix.job.b }}; do git clone -q --depth 1 -b $B "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" /tmp/r && mv /tmp/r/playback/* ~/raw/; rm -rf /tmp/r; done; ls ~/raw | wc -l
+          mkdir -p ~/raw; get() { for B in $1; do git clone -q --depth 1 -b $B "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" /tmp/r && mv /tmp/r/playback/* ~/raw/; rm -rf /tmp/r; done; }
+          get "${{ matrix.job.own }}"; export RING_ONLY=$(ls ~/raw | grep -E '^v.*json$' | sed -E 's/^v.([0-9]+)00.json$/\1/; s/^0+//' | sort -u | tr '\n' ' '); echo "mine: $RING_ONLY"; get "${{ matrix.job.help }}"; ls ~/raw | wc -l
           grep -E '^[A-Z_]+=' Experiments/SaltlineBake/RINGPACK >> $GITHUB_ENV || true; set -a; . <(grep -E '^[A-Z_]+=' Experiments/SaltlineBake/RINGPACK || true); set +a
           bash Experiments/SaltlineBake/playback/ring_pack.sh ~/raw $(head -1 Experiments/SaltlineBake/RINGPACK) ${{ matrix.job.n }}
