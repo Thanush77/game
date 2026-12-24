@@ -1,0 +1,6 @@
+5705 5705 5705 5705 32
+ORBITS=70 135 180 270
+LOOK_W=2008
+LOOK_H=924
+ALIVE=0
+# 24 December: what the player sees when he swings the camera right round the car
