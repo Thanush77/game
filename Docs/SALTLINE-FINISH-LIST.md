@@ -1,0 +1,61 @@
+# SALTLINE: what is still missing before it is a finished game
+
+24 December 2026, from the phone's own screenshots of 09:28 (`drive-shot-0..6.png`, `hud-shot.jpg`), the code (App, Drive, Playback, Alive) and what finished
+driving games on phones and consoles have. Ranked by how much a player notices. Who: the agent's name, or **finish** (this list's own author), or **later**.
+State: open / code (written, not run on a phone) / done (seen on the phone).
+
+## A. The player notices at once
+
+| # | what is missing or wrong | who | state |
+|---|---|---|---|
+| 1 | The game has no beginning. A touch on the icon shows black, then the car on the road. No title, no START, nothing says SALTLINE. | finish | open |
+| 2 | A half-loaded world can be seen: dark frames until the first two pictures are in memory, "loading the road..." as text over it. | finish | open |
+| 3 | The sprint never ends. The clock's line is 1,000 m from the start, but the car is sent back to the first picture before it gets there (the painted stretch is 999 m long): no finish, no best time, no result, ever. | finish | open |
+| 4 | "SELF-DRIVING TEST" and "116 fps" stand on the screen. | finish | open |
+| 5 | The brake circle covers the car's right rear corner; four grey discs of 94 to 98 points and an unrelated map box: looks like a test build. | finish | open |
+| 6 | The seam: at the end of the kilometre the whole coast changes in one frame. | finish (dissolve, lap line) | open |
+| 7 | Swiping round the car stops after a few degrees (before: showed the old level). | look360 | open |
+| 8 | The birds. Crows are flat black scribbles with hair-thin wings, unlit, 60 pixels wide in the middle of the sea view (shots 1 and 4). | finish | open |
+| 9 | No way to stop: no pause, no restart, no way back to the start. A call, a notification pulled down or the home gesture leaves the car driving by itself. | finish | open |
+| 10 | The car's picture: slices missing at the wing's struts and round the mirrors, mirrors cut off from the body, both rear tyres one flat grey. | carpic | open |
+| 11 | Black and white specks where leaves, wires and the shore meet the sky or sea; they change from frame to frame. | cost (wiggling), look360's packing | open |
+| 12 | White line stubs and a white block alone on the road where a line is cut between two pictures (shots 1 and 3, bottom left). | cost / playback packing | open |
+| 13 | The car's shadow does not follow the shade: in the shade of a palm the car keeps its full sun shadow. | shadow | open |
+
+## B. The player notices in the first ten minutes
+
+| # | what is missing | who | state |
+|---|---|---|---|
+| 14 | Results at the end: laps, best lap, sectors, top speed, a new record said out loud. | finish | open |
+| 15 | Laps with three sectors and the difference to the best lap while driving. | finish | open |
+| 16 | Countdown and a start that feels like one (lights, engine, the throttle held at the line). | finish | open |
+| 17 | Settings: sound, vibration, steering kind and sensitivity, camera sensitivity, size and strength of the controls, sides swapped, km/h or mph, frame rate. Kept on the phone. | finish | open |
+| 18 | Steering is on or off (two arrows). Every phone racer also offers a sliding pad and tilting the phone. | finish | open |
+| 19 | Nothing answers a touch on the controls (no press state). | finish | open |
+| 20 | First time: nothing says what the controls do, that the empty screen turns the camera, that holding the brake at a standstill reverses. | finish | open |
+| 21 | One camera only, and its button ("CHASE") does nothing while the cloud's pictures are shown: a dead button. | finish hides it; look360 for more cameras | open |
+| 22 | A real sound mix: engine in the open against engine under load, gear change, wind, rail. | physics | open |
+| 23 | Against the rail or turned round: no word how to get back. | finish (hint after 3 s) | open |
+| 24 | The world stands still in detail: only the sea and leaves nearest the camera move. Boats do not move at all. | later (their picture is painted; see the note on boats) | open |
+| 25 | The mirrored "far world" behind the car is an empty green slope (look 105, view 3): seen as soon as the camera goes round. | look360 | open |
+
+## C. The player notices sooner or later
+
+| # | what is missing | who | state |
+|---|---|---|---|
+| 26 | A hot phone, an empty battery, Low Power Mode (which holds every app at 60 frames a second): said in plain words, once, not in the way. | finish | open |
+| 27 | Errors in plain words. A fault shows as green debug text ("ERROR SALTLINE: ..."). | finish | open |
+| 28 | Controller: works for driving (left stick, triggers), but no button pauses, and the touch controls stay on the screen. | finish | open |
+| 29 | Left-handed layout. | finish | open |
+| 30 | Reduce Motion, Bold Text, VoiceOver names for the buttons. | finish | open |
+| 31 | The app's name under the icon is "JSNOW Cells" and it has no icon. | coordinator (Xcode project), picture from finish | open |
+| 32 | The black flash between iOS's launch screen and the first picture. | finish (start picture is there from the first frame) | open |
+| 33 | A film camera at the end of a run, a photo mode with the controls gone. | later, when look360's pictures allow it | open |
+| 34 | A second place or time of day to drive. One kilometre is seen in 40 seconds. | later (cloud: 334 views, about 5 hours on 20 machines each) | open |
+| 35 | Something to drive against: the best lap as a ghost. (The user's rule: no other cars. A line of light or the time difference only.) | finish: time difference | open |
+
+## Notes
+
+- The painted stretch: labels 5400 to 6399, 334 pictures. The car is carried from the last to the first at the same speed and place across the road.
+  That place is now the lap line, so the cut in the scenery and the lap's end are one thing, and the last frame dissolves into the next.
+- Boats are part of the painted pictures. Moving them needs their own cut-outs from the cloud (like the car's); not cheap, not today.
