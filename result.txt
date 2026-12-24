@@ -1,0 +1,6 @@
+8e57e19 SALTLINE ring, new drawing (-ring-new, off by itself): best picture first, nothing shaded that cannot count, half the tile's bytes; the pass after the shutter has an empty depth again (the car was cut off by it)
+Xcode 26.6 Build version 17F113 
+SWIFT OK (15768 lines; 1 errors are only Import.swift being left out)
+
+--- Metal
+20 shaders, 0 failed
