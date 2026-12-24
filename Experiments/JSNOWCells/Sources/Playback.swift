@@ -80,8 +80,8 @@ final class Playback {
         func own(_ v: SIMD3<Float>) -> SIMD4<Float> { let x: Float = v.x * ck + v.y * sk; let y: Float = v.y * ck - v.x * sk; return SIMD4<Float>(x, y, v.z, 0) }
         let cn: Float = cos(now.1) * inchesPerMetre, sn: Float = sin(now.1) * inchesPerMetre
         let place = simd_float4x4(SIMD4<Float>(cn, sn, 0, 0), SIMD4<Float>(-sn, cn, 0, 0), SIMD4<Float>(0, 0, inchesPerMetre, 0), SIMD4<Float>(now.0 * inchesPerMetre, 1))
-        // (the springs' own angles, half as much again: from behind and in a bend taken at 1.2 g the body stands 3 degrees over)
-        let p: Float = max(-0.045, min(0.045, m.pitch * 1.5)), r: Float = max(-0.06, min(0.06, m.roll * 1.5)), up: Float = max(-0.05, min(0.05, m.heave * 1.3))
+        // (the springs' own angles, the lean a little more than it is: in a bend taken at 1.2 g the body stands over by two degrees and a half)
+        let p: Float = max(-0.045, min(0.045, m.pitch * 1.05)), r: Float = max(-0.06, min(0.06, m.roll * 1.3)), up: Float = max(-0.05, min(0.05, m.heave * 1.3))
         let cp: Float = cos(p), sp: Float = sin(p), cr: Float = cos(r), sr: Float = sin(r); let axis: Float = 0.28          // (it rolls about a line this high)
         let nose = simd_float4x4(SIMD4<Float>(cp, 0, sp, 0), SIMD4<Float>(0, 1, 0, 0), SIMD4<Float>(-sp, 0, cp, 0), SIMD4<Float>(0, 0, axis + up, 1))
         let lean = simd_float4x4(SIMD4<Float>(1, 0, 0, 0), SIMD4<Float>(0, cr, sr, 0), SIMD4<Float>(0, -sr, cr, 0), SIMD4<Float>(0, 0, 0, 1))

@@ -1926,7 +1926,7 @@ final class DriveMode {
         let filmCam = camMode == 0 && !LaunchArgs.all.contains("-wide-camera")
         let backs: [Float] = [filmCam ? 5.98 : 5.9, 8.4, 4.7, 5.9, 5.9], ups: [Float] = [filmCam ? 1.9 : 1.75, 2.6, 1.08, 1.75, 1.75]
         let ease: Float = 1 - exp(-dt * 2.2); camAx += (car.ax - camAx) * ease; camAy += (car.ay - camAy) * ease
-        let pull: Float = max(-0.9, min(0.75, camAx * 0.09)); let stretch: Float = filmCam ? 0.25 * min(1, sp / 70) : 0          // (at speed the car draws away a hand's breadth or two)
+        let pull: Float = filmCam ? max(-0.4, min(0.4, camAx * 0.036)) : max(-0.9, min(0.75, camAx * 0.09)); let stretch: Float = filmCam ? 0.25 * min(1, sp / 70) : 0          // (at speed the car draws away a hand's breadth or two)
         let back: Float = backs[camMode] + pull + stretch
         let up: Float = ups[camMode] + max(-0.25, min(0.12, camAx * 0.025))
         let ah: Float = camHd + lookYaw, cp: Float = cos(lookPitch), spi: Float = sin(lookPitch)
