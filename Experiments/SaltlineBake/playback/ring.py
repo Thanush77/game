@@ -3,7 +3,7 @@
   python3 ring.py join REPO PACK OUT  every branch saltline-ringp-PACK-* -> OUT with one index.json (needs git alone: this is what the Mac runs)
   python3 ring.py test RAW OUT FORWARD FORWARDOUT   the held-out frames t* of RAW against the phone's picture (FORWARD: the kilometre's own views round there, packed by layers.py)
 What the ring is: README.md, 'The ring'."""
-import sys, os, json, glob, math, subprocess, shutil
+import sys, os, json, glob, math, subprocess, shutil, re
 FACES = (82.0, 153.5, 225.0, 296.5)
 def join(url, run, out):
     there = []          # (run: one pack number or several, a later one's pictures replace an earlier one's)
@@ -35,6 +35,11 @@ def join(url, run, out):
         have = [v for v in ix['views'] if v['face'] == k]
         for s in whole: n = min(have, key=lambda v: abs(v['s'] - s)); keep += [dict(n, s=s)] if abs(n['s'] - s) < 13 else []
     print(len(whole), 'whole places,', len({v['s'] for v in ix['views']}) - len(whole), 'not whole yet; widest gap', max([b - a for a, b in zip(whole, whole[1:])], default=0)); ix['views'] = keep; ix['turn'] = sorted({v['name']: v for v in ix['turn']}.values(), key=lambda v: v['deg'])
+    # pictures of packs that are no longer asked for go (only files of the ring's own naming): they would be copied to the phone for nothing
+    want = {v['name'] for v in ix['views']} | {v['name'] for v in ix['turn']}
+    for f in glob.glob(out + '/*'):
+        b = os.path.basename(f); m = re.match(r'(r[0-9]{7}|d[0-9]{4})(-b)?\.(astc|q)$', b)
+        if (m and m.group(1) not in want) or (b.startswith('got-saltline-ringp-') and b[4:-5] not in there): os.remove(f)
     json.dump(ix, open(os.path.join(out, 'index.json'), 'w')); print(len(ix['views']), 'views', len(ix['turn']), 'pictures of the car', round(sum(os.path.getsize(f) for f in glob.glob(out + '/*')) / 1e6), 'MB')
 if __name__ == '__main__' and sys.argv[1] == 'join': join(*sys.argv[2:5]); sys.exit(0)
 import numpy as np, cv2

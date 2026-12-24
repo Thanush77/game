@@ -2297,7 +2297,7 @@ final class DriveMode {
         // car stands, and once the car drives comes back behind it: slow at first, slow at the end, about two seconds and a half.
         var room: Float = Playback.swipe.round, back2: Float = 5.98, ovalDown: Float = 0, ovalLook: Float = 0, ovalTan: Float = 0.75, ovalOver: Float = 0
         if seenOnly, let pb = Playback.shared {
-            room = pb.swingRoom(car: SIMD3<Float>(car.pos.x, car.pos.y, car.z), speed: car.u, swung: lookSeen, dt: dt); let round: Bool = room > 3.2
+            room = pb.swingRoom(car: SIMD3<Float>(car.pos.x, car.pos.y, car.z), speed: car.u, swung: looking ? max(0.05, abs(lookSeen)) : lookSeen, dt: dt); let round: Bool = room > 3.2
             if !round { self.lookYaw = atan2(sin(self.lookYaw), cos(self.lookYaw)); let w: Float = atan2(sin(lookSeen), cos(lookSeen)); lookSeen = w }
             if looking { let v: Float = (self.lookYaw - lookBefore) / max(dt, 0.001); lookPush += (max(-9, min(9, v)) - lookPush) * (1 - exp(-dt * 20)); lookBack = 0 }
             else if round, abs(self.lookYaw) > 0.1 || abs(lookPush) > 0.2 { self.lookYaw += lookPush * dt; lookPush *= exp(-dt * 5) } else { lookPush = 0 }

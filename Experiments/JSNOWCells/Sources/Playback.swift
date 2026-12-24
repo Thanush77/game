@@ -1607,8 +1607,8 @@ final class Playback {
         let spare: Float = 3; let rest: Float = speed >= 0 ? ahead + spare : behind + spare, other: Float = speed >= 0 ? behind + spare : ahead + spare
         let time: Float = rest / max(abs(speed), 1.5); var want: Float = max(0, min(1, (time - 0.35) / 1.5)); if other < 0 || rest < 0 { want = 0 }
         // (the last picture of the road down which the game looks: from there the car goes on at the first one, so the camera is back behind it by then)
-        // Which pictures: standing or slow, those round here; faster, as far as the car comes in a second and a half. At speed and with the camera at rest behind the car, none are fetched.
-        let idle: Bool = abs(swung) < 0.02 && abs(speed) > 30
+        // Which pictures: standing or slow, those round here; faster, as far as the car comes in a second and a half. While the car drives and no finger is on the screen's free part, none are fetched: they come when it is laid down.
+        let idle: Bool = abs(swung) < 0.02 && abs(speed) > 8
         ringTick += 1
         if ringTick % 6 == 1 {
             var names = Set<String>(), ask: [(Float, RingView)] = []; let on: Float = min(60, 10 + max(0, speed) * 1.5), back: Float = min(20, 10 + max(0, -speed) * 1.5)
