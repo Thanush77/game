@@ -22,6 +22,7 @@ jobs:
           # MakeHuman's base mesh, its bones and its body shapes: CC0
           mkdir -p ~/mh ~/pub/cabin; U=https://raw.githubusercontent.com/makehumancommunity/makehuman/master; curl -sSfL $U/makehuman/data/3dobjs/base.obj -o ~/mh/base.obj; curl -sSfL $U/makehuman/data/rigs/default.mhskel -o ~/mh/default.mhskel; curl -sSfL $U/makehuman/data/rigs/default_weights.mhw -o ~/mh/default_weights.mhw; curl -sSL $U/LICENSE.md -o ~/pub/cabin/MAKEHUMAN-LICENSE.md
           for t in universal-male-young-averagemuscle-averageweight.target caucasian-male-young.target; do curl -sSfL $U/makehuman/data/targets/macrodetails/$t -o ~/mh/$t || rm -f ~/mh/$t; done; ls -la ~/mh
+          mkdir -p ~/pub/mh; gzip -9 -c ~/mh/base.obj > ~/pub/mh/base.obj.gz; gzip -9 -c ~/mh/default_weights.mhw > ~/pub/mh/default_weights.mhw.gz; cp ~/mh/default.mhskel ~/mh/*.target ~/pub/mh/
           ARGS=$(grep -v '^#' Experiments/SaltlineBake/CABIN | head -1)
           ~/blender/blender -b --python Experiments/SaltlineBake/cabin/cabin.py -- ~/mh ~/pub/cabin $ARGS 2>&1 | tee ~/pub/cabin/log.txt | grep -E 'DRIVER|LOOK|DONE|Error|error|Traceback|line|CABIN' | tail -60
           cd ~/pub; ls -la cabin; git init -q -b saltline-cabin-${GITHUB_RUN_ID}; git config user.name saltline-bake; git config user.email saltline-bake@users.noreply.github.com; git add -A; git commit -q -m "SALTLINE cabin"

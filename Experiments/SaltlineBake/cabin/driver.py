@@ -59,14 +59,14 @@ class Body:
 
 def seat(b, wheel_turn):
     """The driver as he sits, the steering wheel turned by wheel_turn (radians, positive: the car goes left; seen by him against the clock)."""
-    lean = rot([0, 1, 0], -math.radians(31))          # the seat's back leans 31 degrees; he faces +x
+    lean = rot([0, 1, 0], -math.radians(36))          # the seat's back leans 31 degrees; he faces +x
     t = {}; first = [n for n in b.order if b.up[n] is None][0]
     t[first] = lean; spine = [n for n in b.order if n.startswith('spine')]
-    for k, n in enumerate(sorted(spine, reverse=True)): t[n] = rot([0, 1, 0], -math.radians(31 - 2.2 * k))          # (05 the lowest)
+    for k, n in enumerate(sorted(spine, reverse=True)): t[n] = rot([0, 1, 0], -math.radians(38 - 1.0 * k))          # (05 the lowest)
     neck = sorted([n for n in b.order if n.startswith('neck')])
-    for k, n in enumerate(neck): t[n] = rot([0, 1, 0], -math.radians(16 - 7 * k))
+    for k, n in enumerate(neck): t[n] = rot([0, 1, 0], -math.radians(26 - 9 * k))
     t['head'] = rot([0, 1, 0], math.radians(3)) @ rot([0, 0, 1], 0.10 * max(-1, min(1, wheel_turn)))
-    hip = np.array([0.565, 0.0, 0.215]); V, R, H = b.pose(t, hip)
+    hip = np.array([0.555, 0.0, 0.200]); V, R, H = b.pose(t, hip)
     # legs: thigh and shin to the pedals (the brake left, the throttle right), knees a little apart
     for side, foot in (('L', np.array([1.335, 0.115, 0.205])), ('R', np.array([1.335, -0.115, 0.205]))):
         limb(b, t, R, H, ['upperleg01.' + side, 'upperleg02.' + side], ['lowerleg01.' + side, 'lowerleg02.' + side], 'foot.' + side, foot, np.array([0.1, 0.35 if side == 'L' else -0.35, 1.0]))

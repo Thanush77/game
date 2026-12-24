@@ -77,7 +77,7 @@ for sg in (1, -1):
 o = tube('dr_buckle', [buck - fwd * .004, buck + fwd * .016], 0.034, 'buckle', 20); objs.append(o)
 col = [nk + R['spine01'] @ np.array([-0.055 * math.cos(q) + 0.005, 0.105 * math.sin(q), 0.035 + 0.02 * math.cos(q)]) for q in np.linspace(-2.2, 2.2, 22)]; objs.append(tube('dr_hans', col, 0.02, 'hans', 12, 0.013))
 # ---- the light: the sun and sky of the kilometre, the road, the jungle's wall on the right, the sea on the left
-rig = bpy.data.objects['car_rig']; turn = Matrix.Rotation(YAW, 4, 'Z')
+rig = g['rig']; turn = Matrix.Rotation(YAW, 4, 'Z')
 for o in objs: o.parent = rig; o.matrix_parent_inverse = rig.matrix_world.inverted()
 rig.matrix_world = turn @ rig.matrix_world; bpy.context.view_layer.update()
 sun = bpy.data.objects.new('sun', bpy.data.lights.new('sun', 'SUN')); scn.collection.objects.link(sun); sun.data.energy = 4.4; sun.data.angle = 0.0093; sun.data.color = (1.0, 0.95, 0.87); sun.rotation_euler = Vector((0.37489, -0.55580, -0.74198)).to_track_quat('-Z', 'Y').to_euler()

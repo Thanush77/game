@@ -1,8 +1,10 @@
-# Added on 24 December, 17:09 to 17:11 (his three pictures from the phone; limit 25 December, 08:30 IST)
+# Added on 24 December, 17:09 to 17:11 (his three pictures from the phone; limit now 25 December, 06:30 IST: he made it sooner at 17:38)
 
 - [x] (film 17:33) The car's shadow is gone while it stands and the camera goes round it. Cause: the all-round pictures' road lies up to a third nearer in the depth test than the shadow; written, to be filmed.
 - [x] (film 17:33: whole, 119.99 fps; left over: the lifeguard's tower near metre 800 of the pictures, small white tears on the rail, the beach's lower edge) 360 degree scenery: plants, trunks and rail pulled and streaked, square patches at the jungle's foot and at the sea's edge (standing at 0 km/h). The new drawing (-ring-new) cures most of it but is too slow yet.
 - [x] (film 17:33) The front wheels must be SEEN turning left and right when he presses an arrow, standing and driving; written, to be filmed.
+- [ ] (17:38, again) Nothing may stretch while moving, turning or swiping: scenery and the car's interior. New drawing is on; still to cure: the lifeguard's tower, white tears on the rail, the beach's lower edge; more pictures from the cloud (far lane, places between).
+- [ ] My own check of everything against Forza Horizon (look, driving feel, camera, sound, light, small details), what is missing goes on this list by itself.
 - [ ] The interior glitches: it is a picture laid on the windows. It must be a real cabin behind real glass (seats, cage, dash, steering wheel).
 - [ ] A realistic driver (race suit, gloves, helmet with visor, natural posture) in place of the dummy.
 - [ ] When he stops, everything is alive: real wind (changing direction, strength and gusts, every plant and tree in its own way), the waves; and nothing glitches or shakes anywhere, whatever he looks at. Wind written (pw_wind), to be filmed.
