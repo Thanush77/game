@@ -11039,9 +11039,27 @@ final class Playback {
         float2 p = in.sea.xy; float t = u.r.x; float s = sin(dot(p, float2(0.55, 0.23)) + t * 0.9) + 0.6 * sin(dot(p, float2(-0.31, 0.83)) + t * 1.27 + 1.3) + 0.4 * sin(dot(p, float2(1.37, 0.71)) + t * 1.9);
         return in.uv + float2(0.35, 1.0) * (s * u.r.w * 0.018 * min(in.sea.z, 0.05) * 0.5 / u.size.zw);
     }
+    // The sea lives (24 December, 21:00; before it moved by less than a pixel): the picture's own waves and foam roll toward the shore, twice over and fading into one another, so that they never jump back;
+    // swells of five lengths run through it at the speed water gives them, each only where a pixel is fine enough to show it. What is not water in the picture (boats, buoys, grass before it) stays. u.r.w: how strong
+    static inline float pb_wet(float3 c) { return max(smoothstep(0.03, 0.10, c.b - c.r), smoothstep(0.70, 0.85, min(c.r, min(c.g, c.b)))); }
+    static inline half3 pb_sea(float2 uv, float4 sea, constant PBU &u, texture2d<half> pic, sampler s) {
+        half3 c0 = pic.sample(s, uv).rgb; if (sea.w < 0.5 || u.r.w < 0.01) return c0;
+        float2 dx = dfdx(sea.xy), dy = dfdy(sea.xy); float foot = sqrt(max(dot(dx, dx), dot(dy, dy))), wet = pb_wet(float3(c0)); if (wet <= 0.0) return c0;
+        const float2 to = float2(0.951, 0.310); float2 p = sea.xy; float t = u.r.x, much = min(u.r.w, 1.25);
+        float a = fract(t * 0.2 + 0.16 * sin(0.031 * p.x + 0.047 * p.y) + 0.12 * sin(0.083 * p.y - 0.061 * p.x + 1.0)), b = fract(a + 0.5), wa = 1.0 - abs(2.0 * a - 1.0);
+        float3 d = u.forward.xyz + u.right.xyz * ((uv.x * 2.0 - 1.0) * u.size.z) - u.up.xyz * ((uv.y * 2.0 - 1.0) * u.size.w), q = d / max(sea.z, 1e-5); float3 way = float3(to, 0.0) * (6.0 * min(much, 1.0));
+        float3 qa = q - way * (a - 0.5), qb = q - way * (b - 0.5); float za = max(dot(qa, u.forward.xyz), 0.1), zb = max(dot(qb, u.forward.xyz), 0.1);
+        float2 ua = float2(0.5 + 0.5 * dot(qa, u.right.xyz) / (za * u.size.z), 0.5 - 0.5 * dot(qa, u.up.xyz) / (za * u.size.w)), ub = float2(0.5 + 0.5 * dot(qb, u.right.xyz) / (zb * u.size.z), 0.5 - 0.5 * dot(qb, u.up.xyz) / (zb * u.size.w));
+        float3 ca = float3(pic.sample(s, ua).rgb), cb = float3(pic.sample(s, ub).rgb); float ka = wa * pb_wet(ca), kb = (1.0 - wa) * pb_wet(cb);
+        float3 c = mix(float3(c0), (ca * ka + cb * kb) / max(ka + kb, 1e-4), wet * min(1.5 * (ka + kb), 1.0));
+        const float4 w[5] = { float4(7.0, 0.55, 0.35, 0.0), float4(13.0, 0.8, -0.25, 1.7), float4(24.0, 1.0, 0.12, 3.1), float4(47.0, 0.9, -0.08, 4.4), float4(95.0, 0.7, 0.20, 0.6) }; float sum = 0.0;          // (length, height, turned from the way to the shore, beginning)
+        for (int k = 0; k < 5; k++) { float shows = 1.0 - smoothstep(0.22, 0.5, foot / w[k].x); if (shows <= 0.0) continue; float kk = 6.2831853 / w[k].x, cs = cos(w[k].z), sn = sin(w[k].z); float2 r = float2(to.x * cs - to.y * sn, to.x * sn + to.y * cs);
+            float th = kk * dot(p, r) - sqrt(9.81 * kk) * t + w[k].w, group = 0.6 + 0.4 * sin(0.37 * kk * dot(p, float2(-r.y, r.x)) + 0.21 * th + w[k].w); sum += w[k].y * shows * group * (1.9 * exp(1.2 * (sin(th) - 1.0)) - 0.72); }
+        return half3(clamp(c * (1.0 + 0.22 * much * wet * clamp(sum, -1.4, 2.0)), 0.0, 1.0));
+    }
     // (alpha: the square root of the trust, so that eight bits hold the small ones)
-    fragment PBA pba_frag(PBV in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBA o; o.colour = float4(float3(pic.sample(s, pb_water(in, u)).rgb), sqrt(in.trust * pb_rim(in.uv))); return o; }
-    fragment PBB pbb_frag(PBV in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBB o; o.colour = float4(float3(pic.sample(s, pb_water(in, u)).rgb), sqrt(in.trust * pb_rim(in.uv))); return o; }
+    fragment PBA pba_frag(PBV in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBA o; o.colour = float4(float3(pb_sea(in.uv, in.sea, u, pic, s)), sqrt(in.trust * pb_rim(in.uv))); return o; }
+    fragment PBB pbb_frag(PBV in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBB o; o.colour = float4(float3(pb_sea(in.uv, in.sea, u, pic, s)), sqrt(in.trust * pb_rim(in.uv))); return o; }
     fragment PBA pba_cut(PBV in [[stage_in]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((float(c.a) - 0.5) * in.side < 0.0) discard_fragment(); PBA o; o.colour = float4(float3(c.rgb), sqrt(pb_rim(in.uv))); return o; }
     fragment PBB pbb_cut(PBV in [[stage_in]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((float(c.a) - 0.5) * in.side < 0.0) discard_fragment(); PBB o; o.colour = float4(float3(c.rgb), sqrt(pb_rim(in.uv))); return o; }
     struct PBF { float4 position [[position]]; };
@@ -11191,7 +11209,7 @@ final class Playback {
         PFO o; o.a = mix(da, on, e); o.b = pf_alone ? db * (1.0h - e) : mix(db, on, e); return o;
     }
     fragment PFO pf_sea_f(PF3 in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
-        PBV w; w.uv = in.uv; w.sea = in.sea; half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); return pf_out(pic.sample(s, pb_water(w, u)).rgb, t); }
+        PBV w; w.uv = in.uv; w.sea = in.sea; half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); return pf_out(pb_sea(w.uv, w.sea, u, pic, s), t); }
     // What lies past the rim of both views (the camera stands to the side of the pictures' line, so its near corner looks at road and rail that neither saw):
     // the pictures taken before them saw it from further back. Only where nothing is shown yet; mine: this picture's own mark, for its nearer pieces go over its farther ones.
     // (mine.y: what is shown no more surely than this gives way: a guess at what lies behind)
@@ -11407,7 +11425,7 @@ final class Playback {
         float2 pixel = 0.5 / u.size.xy, low = in.box.xy - pixel, high = in.box.zw + pixel; if (e < 0.9 && (in.uv.x < low.x || in.uv.y < low.y || in.uv.x >= high.x || in.uv.y >= high.y)) discard_fragment();
         float r = rg_rim ? rg_rimmed(in.uv) : 1.0; return rg_out(rg_road(c.rgb, in.gain), g.x, r * e, true, oa, ob); }
     fragment RGO rg_sea_f(PF3 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]], half4 oa [[color(0)]], half4 ob [[color(1)]]) {
-        PBV w; w.uv = in.uv; w.sea = in.sea; float r = rg_rim ? rg_rimmed(in.uv) : 1.0; return rg_out(pic.sample(s, pb_water(w, u)).rgb, g.x, r, true, oa, ob); }
+        PBV w; w.uv = in.uv; w.sea = in.sea; float r = rg_rim ? rg_rimmed(in.uv) : 1.0; return rg_out(pb_sea(w.uv, w.sea, u, pic, s), g.x, r, true, oa, ob); }
     fragment RGO rg_back_f(PF1 in [[stage_in]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]], half4 oa [[color(0)]], half4 ob [[color(1)]]) {
         // (never over what a picture sees in front: its own depth is only rough)
         float t = in.trust > 0.002h ? 0.01 : 0.002, there = rg_second ? float(ob.a) : float(oa.a); if (there * there > t * g.x * 2.5) discard_fragment(); float r = rg_rim ? rg_rimmed(in.uv) : 1.0; return rg_out(pic.sample(s, in.uv).rgb, t * g.x, r, false, oa, ob); }
@@ -11441,7 +11459,7 @@ final class Playback {
         return sh_put(rg_road(pic.sample(s, in.uv).rgb, in.gain), sh_plain(in.uv, dfdx(in.uv) * u.size.xy, dfdy(in.uv) * u.size.xy, g), sh_near(in.position.z)); }
     fragment SHO sh_sea_f(PF3 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; PBV w; w.uv = in.uv; w.sea = in.sea;
-        return sh_put(pic.sample(s, pb_water(w, u)).rgb, sh_plain(in.uv, dx, dy, g), sh_near(in.position.z)); }
+        return sh_put(pb_sea(w.uv, w.sea, u, pic, s), sh_plain(in.uv, dx, dy, g), sh_near(in.position.z)); }
     fragment SHO sh_cut_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((c.a - half(g.y)) * in.side < 0.0h) discard_fragment();
         return sh_put(rg_road(c.rgb, in.gain), sh_plain(in.uv, dx, dy, g), sh_near(in.position.z)); }
@@ -12871,7 +12889,7 @@ final class Playback {
         let a = Playback.around; let to: Float = atan2(a.car.y - p.y, a.car.x - p.x); var d: Float = (to - a.yaw) * 180 / Float.pi; d = d.truncatingRemainder(dividingBy: 360); if d < 0 { d += 360 }
         let off: Float = min(d, 360 - d); if off < 5 { return }
         lock.lock(); let there: Bool = turns.allSatisfy { ringHeld[$0.c.view.name] != nil }; lock.unlock()
-        if there { turnNow = d }
+        if there || real != nil { turnNow = d }
     }
     /// How far the rear pictures are still both there (from 5 to 8 degrees they come down to the nearer one, at 14 it goes), and how far the others are over them.
     private func rearShare(_ d: Float) -> Float { let off: Float = min(d, 360 - d); return off >= 14 ? 0 : max(0.001, min(1, (8 - off) / 3)) }
