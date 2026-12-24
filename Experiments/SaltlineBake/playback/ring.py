@@ -117,13 +117,23 @@ class Line:
         if k is None: return 0, None, 0.0
         if k + 1 >= len(a): return k, None, 0.0
         return k, k + 1, -a[k] / max(a[k + 1] - a[k], 1e-6)
+SUN = np.array([-0.37489, 0.55580, 0.74198])
+def sheen(d):
+    """the road's brightness (ln) seen along d: rg_sheen in Playback.swift"""
+    g = 1 - np.clip(-d[..., 2], 0, 1); h = SUN - d; h = h / np.linalg.norm(h, axis=-1, keepdims=True); n = np.clip(h[..., 2], 0, 1); s = d @ SUN; x, y = d[..., 0], d[..., 1]
+    return 0.1425 * g + 0.0265 * g ** 2 - 0.0111 * g ** 5 + 0.2953 * n ** 8 + 0.0431 * n ** 32 - 0.0248 * n ** 128 + 0.0277 * s + 0.2125 * s ** 2 + 0.3071 * s ** 3 + 0.1069 * s ** 4 + 0.0215 * s * g + 0.0594 * x - 0.1002 * y - 0.0033 * x * x + 0.0023 * x * y - 0.0936 * x * g + 0.1304 * y * g
+def gain(z, cam, f, W, H, v):
+    ground = v['car'][2] if 'car' in v else v['pos'][2] - 1.9; yy, xx = np.mgrid[0:H, 0:W]; d = np.array(cam['forward']) + ((xx + 0.5 - W / 2) / f)[..., None] * np.array(cam['right']) - ((yy + 0.5 - H / 2) / f)[..., None] * np.array(cam['upv'])
+    P = np.array(cam['pos']) + d / np.maximum(z, 1e-3)[..., None]; w = (1 - smooth(0.35, 0.6, np.abs(P[..., 2] - ground))) * smooth(0.03, 0.06, z); o = P - np.array(v['pos']); o /= np.linalg.norm(o, axis=-1, keepdims=True); d /= np.linalg.norm(d, axis=-1, keepdims=True)
+    return np.clip(np.exp((sheen(d) - sheen(o)) * w), 0.7, 1.4).astype(np.float32)
 def draw_view(line, k, cam, f, W, H, part):
     """one picture of a line from the camera; part: 'front' what it sees, 'back' what lies behind, of a soft pack 'edge' the soft edges, drawn last"""
     fr, bk, pic, bp, nr, V, al = line.get(k); back = part == 'back'
     if al is not None: fr = fr[(fr['flag'] & 7) == 1] if part == 'edge' else fr[(fr['flag'] & 7) != 1]
     elif part == 'edge': return None
     z, uv, what = Y.paint([(bk, 2)] if back else [(fr, 1, nr)], V.W, V.H, V.f, line.v[k], cam, f, W, H)
-    c = (Y.sample(bp, uv, V.W, V.H) if back else Y.sample(pic, uv, V.W, V.H)).astype(np.float32); tr = np.select([what == 1, what == 2, what == 3], [1.0, TRUST[2], TRUST[3]], 0.0); r = rim(uv, V.W, V.H, 0.04)
+    c = (Y.sample(bp, uv, V.W, V.H) if back else Y.sample(pic, uv, V.W, V.H)).astype(np.float32); tr = np.select([what == 1, what == 2, what == 3], [1.0, TRUST[2], TRUST[3]], 0.0); r = rim(uv, V.W, V.H, 0.09)
+    if part == 'front': c = c * gain(z, cam, f, W, H, line.v[k])[..., None]
     if part == 'edge': r = r * np.clip((Y.sample(al, uv, V.W, V.H) - 0.06) * 1.136, 0, 1)
     return c, z, what, tr, r
 def ring_frame(lines, cam, f, W, H, ahead, look, half, debug=None, fade=(0.0, 0.6)):
@@ -135,7 +145,7 @@ def ring_frame(lines, cam, f, W, H, ahead, look, half, debug=None, fade=(0.0, 0.
         if abs(d) > w2 + half + 2: continue
         # (the views down the road three times: from the camera's own place, and under them from 3 and 7 m further back, which reach nearer to its feet)
         if L.face == 0 and abs((look + 180) % 360 - 180) > 6:
-            for back in (-7.0, -3.0): a, b, t = L.stand(eye, ahead, back); w = float(smooth(*fade, t)) if b is not None else 0.0; todo.append((L, a, b, w)); used.append((9, L.v[a]['name']))
+            for back in (-7.0, -3.0): a, b, t = L.stand(eye, ahead, back); w = float(smooth(*fade, t)) if b is not None else 0.0; todo.insert(sum(getattr(q[0], 'low', False) or q[0].face == 0 for q in todo), (L, a, b, w)); used.append((9, L.v[a]['name']))          # (those under the ring's own: seen from beside they are drawn out)
         a, b, t = L.stand(eye, ahead); w = float(smooth(*(fade if L.face == 0 else (0.3, 0.7)), t)) if b is not None else 0.0; todo.append((L, a, b, w)); used.append((L.face, L.v[a]['name'], None if b is None else L.v[b]['name'], round(w, 2)))
     order = [(w_, n, p) for w_ in (0, 1) for n in range(len(todo)) for p in (('front', 'back', 'edge') if Y.SOFT else ('front',))] + ([] if Y.SOFT else [(w_, n, 'back') for w_ in (1, 0) for n in range(len(todo))])
     for which, n, part in order:
