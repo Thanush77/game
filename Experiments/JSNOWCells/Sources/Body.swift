@@ -29,7 +29,7 @@ final class CarBody {
     /// How hot the brake discs are (front, rear; 1 is hot): set by the game.
     static var heat = SIMD2<Float>(0, 0)
     static let wanted: Bool = !LaunchArgs.all.contains("-old-car-way") && !LaunchArgs.all.contains("-playback-old-car") && !LaunchArgs.all.contains("-playback-stiff-car")
-    static let live: Bool = LaunchArgs.all.contains("-car-live")
+    static let live: Bool = !LaunchArgs.all.contains("-car-plain")          // (on since its films of 24 December, 17:02, were looked at; -car-plain: as in the films of 15:59)
     let second: Bool          // (the second stage's files are read)
     let corners: MTLBuffer, triangles: MTLBuffer, most: Int, wing: Int, slow: Int, fast: Int          // (triangle numbers in this order: all the rest, the wing, rims and calipers, the discs that stand for the rims of wheels that turn fast)
     let glint: Bool; let axles: [SIMD4<Float>], low: [Pic], high: [Pic]
