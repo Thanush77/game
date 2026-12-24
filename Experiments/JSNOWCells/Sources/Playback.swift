@@ -1724,7 +1724,8 @@ final class Playback {
     }
     private func shotRoom(_ target: MTLTexture) -> Bool {
         ease()
-        shotFull = shotTurned < (shotFull ? 0.24 : 0.18); let grain: Float = (shotFull ? 1 : (speed < 0.25 ? max(shotScale, 0.88) : shotScale)) * Playback.eases[easeNow]
+        shotFull = shotTurned < (shotFull ? 0.24 : 0.18); let grain: Float = (shotFull ? 0.88 : (speed < 0.25 ? max(shotScale, 0.8) : shotScale))          // (the pictures themselves hold 0.4 to 0.57 of the screen's pixels: finer than this shows nothing more)
+            * Playback.eases[easeNow]
         let w: Int = Int(Float(target.width) * grain) / 2 * 2, h: Int = Int(Float(target.height) * grain) / 2 * 2
         if let c = shotColour, c.width == w, c.height == h, c.pixelFormat == target.pixelFormat { return shotDepth != nil }
         if let q = shotSets[w], q.0.height == h, q.0.pixelFormat == target.pixelFormat { shotColour = q.0; shotDepth = q.1; return true }
@@ -2178,7 +2179,8 @@ final class Playback {
     private func chooseShots(eye p: SIMD3<Float>, forward f: SIMD3<Float>, fov: Float, near best: Int, dt: Double) -> Bool {
         guard softPack, ringSoft, ring.count > ringLow else { return false }
         let now: Double = CACurrentMediaTime(), gone: Double = now - ringSaw; ringSaw = now; if gone > 0.2 { shotSeen = [:]; shotSharp = 4 }
-        ringStood = speed < 0.25 ? ringStood + dt : 0; let sharp: Float = ringStood > 0.35 && !ringDouble ? 12 : 4, step: Float = Float(dt) * 9; shotSharp += max(-step * 3, min(step, sharp - shotSharp))
+        ringStood = speed < 0.25 ? ringStood + dt : 0; let sharp: Float = ringDouble ? 4 : (ringStood > 0.35 ? 24 : 8), step: Float = Float(dt) * 24;          // (two pictures taken equally far off show a post at two places a hand apart: the nearer one alone, but for a moment between them)
+        shotSharp += max(-step * 3, min(step, sharp - shotSharp))
         let half: Float = atan(tan(fov * 0.5 * Float.pi / 180) * 2868 / 1320) + 0.035, heading: Float = atan2(f.y, f.x); let k: Int = ringPlace(Playback.around.car).0; let yaw: Float = ring[0][k].yaw; wayAhead = SIMD3<Float>(cos(yaw), sin(yaw), 0)
         func apart(_ a: Float, _ b: Float) -> Float { let d: Float = a - b; return abs(atan2(sin(d), cos(d))) }
         func soft(_ x: Float) -> Float { let q: Float = max(0, min(1, x)); return q * q * (3 - 2 * q) }
