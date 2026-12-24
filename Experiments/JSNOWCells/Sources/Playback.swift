@@ -10,6 +10,7 @@
 //   -playback            the level folder's own playback/ (or Documents/playback/) is used where the camera is on its line
 //   -playback URL        the files are fetched once from URL/index.json (and kept in Documents/playback/)
 //   -playback-live-car   the phone's own car instead of the cloud's
+//   -playback-old-shadow the car's shadow as a multiplied picture (since 24 December it is thrown from the car's own shape: Shadow.swift)
 //   -playback-old-car    the cloud's car in square pieces (until 24 December, 10:30) instead of whole surfaces (playback/recar.py)
 // What a frame costs (24 December). On unless said otherwise, for they draw the same picture:
 //   -pb-old-shaders      the shaders of 23 December (now: one small shader for each kind of piece, half precision, one matrix a view)
@@ -67,7 +68,7 @@ final class Playback {
     /// How a frame is drawn (the launch flags; -playback-cost goes through several).
     struct Way {
         var name = "as set"; var sorted = true, shaders = true, cull = true, one = false, settle = false, depth16 = false, still = false, bare = false
-        var joined = true, open = false, noHUD = false, copies = 1          // joined: what is drawn over it in the same pass; open: the screen's pictures readable; copies: the whole drawing again and again (to measure)
+        var joined = true, open = false, noHUD = false, copies = 1, oldShadow = false          // joined: what is drawn over it in the same pass; open: the screen's pictures readable; copies: the whole drawing again and again (to measure)
         var from: Float = 0, to: Float = 0.6
     }
     /// Milliseconds counted in hundredths (up to 25): the middle and the 95th of a hundred without keeping every frame.
@@ -379,6 +380,8 @@ final class Playback {
     static var bare: Bool { return drawing && (shared?.way.bare ?? false) }
     private let liveCar = LaunchArgs.all.contains("-playback-live-car")
     var carReady: Bool { return carPair != nil }
+    /// The car's own shadow, thrown and laid afresh each frame (Shadow.swift); nil: the old multiplied picture.
+    private var carShadow: CarShadow?
     // what was drawn, for drive-status.json
     private static let longest = 16383; private var drawsSent = 0
     private var framesFromViews = 0, framesFromLevel = 0, framesWaiting = 0, framesLone = 0, framesCar = 0, gpuFrames = 0; private var gpuSeconds: Double = 0; private var gpuWorst: Double = 0; private var gpuAll = Tally()
@@ -400,6 +403,7 @@ final class Playback {
             let n = MTLDepthStencilDescriptor(); n.depthCompareFunction = .always; n.isDepthWriteEnabled = false; depthNone = device.makeDepthStencilState(descriptor: n)
             let sd = MTLSamplerDescriptor(); sd.minFilter = .linear; sd.magFilter = .linear; sd.mipFilter = .notMipmapped; sd.sAddressMode = .clampToEdge; sd.tAddressMode = .clampToEdge
             sampler = device.makeSamplerState(descriptor: sd); warm(.bgra8Unorm)
+            if !LaunchArgs.all.contains("-playback-old-shadow") || costRun { carShadow = CarShadow(device: device, levelFolder: levelFolder) }
         } catch { NSLog("CELLS PLAYBACK shader: %@", "\(error)"); return nil }
         NSLog("CELLS PLAYBACK views=%lld cars=%lld state=%@", Int64(views.count), Int64(cars.count), fetchState)
     }
@@ -408,7 +412,7 @@ final class Playback {
     private func setWays() {
         let all: [String] = LaunchArgs.all; var w = Way()
         w.sorted = !all.contains("-pb-file-order"); w.shaders = w.sorted && !all.contains("-pb-old-shaders"); w.cull = w.sorted && !all.contains("-pb-no-cull")
-        w.one = all.contains("-pb-one"); w.settle = all.contains("-pb-settle"); w.depth16 = all.contains("-pb-depth16"); w.still = stillAir; w.bare = noOver; w.joined = !all.contains("-pb-two-passes")
+        w.one = all.contains("-pb-one"); w.settle = all.contains("-pb-settle"); w.depth16 = all.contains("-pb-depth16"); w.still = stillAir; w.bare = noOver; w.joined = !all.contains("-pb-two-passes"); w.oldShadow = all.contains("-playback-old-shadow")
         if let k = all.lastIndex(of: "-pb-fade"), k + 2 < all.count, let a = Float(all[k + 1]), let b = Float(all[k + 2]), a >= 0, b <= 1, b - a >= 0.05 { w.from = a; w.to = b }
         way = w; if !costRun { return }
         var base = Way(); base.still = stillAir
@@ -423,6 +427,7 @@ final class Playback {
         put("4 times: the default") { $0.copies = 4 }
         put("8 times: the default") { $0.copies = 8 }
         put("8 times: one view, mix 0.35 to 0.65") { $0.copies = 8; $0.one = true; $0.from = 0.35; $0.to = 0.65 }
+        put("8 times: the car's old shadow") { $0.copies = 8; $0.oldShadow = true }
         put("8 times: no wind or water") { $0.copies = 8; $0.still = true }
         put("8 times: nothing drawn over it") { $0.copies = 8; $0.bare = true }
         put("8 times: no culling") { $0.copies = 8; $0.cull = false }
@@ -877,6 +882,9 @@ final class Playback {
         rp.colorAttachments[0].texture = target; rp.colorAttachments[0].loadAction = .clear; rp.colorAttachments[0].storeAction = .store; rp.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
         rp.colorAttachments[1].texture = other; rp.colorAttachments[1].loadAction = .clear; rp.colorAttachments[1].storeAction = .dontCare; rp.colorAttachments[1].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
         rp.depthAttachment.texture = depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .dontCare; rp.depthAttachment.clearDepth = 1
+        // (the car's shadow is thrown before the frame's own pass, and laid in it, below)
+        var stood: CarShadow.Stand? = nil, thrown: CarShadow.CLU? = nil
+        if carPair != nil, !way.oldShadow, let cs = carShadow { let st: CarShadow.Stand = standing(carNow); stood = st; thrown = cs.cast(cb, st) }
         let stamp: Int = lastOne ? (meter?.begin(rp) ?? -1) : -1
         guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }
         enc.label = "cloud views"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0); piecesDrawn = 0; drawsSent = 0
@@ -978,7 +986,8 @@ final class Playback {
         if let (ca, cb2, ct) = carPair, let ps = pipe("pb_vert", "pbs_frag", format, blend: 2), let pc = stiffCar ? pipe("pb_vert", "pbc_frag", format, blend: 1) : pipe("pk_vert", "pk_frag", format, blend: 1) {
             lock.lock(); let two: [(CarView, Held?, Float)] = [(cars[ca], held[cars[ca].view.name], ct), (cars[cb2], held[cars[cb2].view.name], ct)]; lock.unlock()
             let cut: Bool = carMesh && two[0].1?.mesh != nil && two[1].1?.mesh != nil
-            for pass in 0..<2 {
+            if let st = stood, let c = thrown, let cs = carShadow { cs.lay(enc, c, st, vp: vp, eye: lastPlace, format: format, deep: deep, sampler: sm) }
+            for pass in (thrown != nil ? 1 : 0)..<2 {
                 if pass == 1 && cut { drawSurfaces(enc, two, ct, vp: vp, carNow, format, target, dw, dn) { v, z in uniforms(v, vp: vp, from: z, over: 0.1) }; continue }
                 enc.setRenderPipelineState(pass == 0 ? ps : pc); enc.setDepthStencilState(pass == 0 ? dn : dw)
                 for (k, c) in two.enumerated() {
@@ -1054,6 +1063,32 @@ final class Playback {
         }
         if both { var m = SIMD4<Float>(t, 0, 0, 0); enc.setDepthStencilState(dn); enc.setRenderPipelineState(mixed); enc.setFragmentBytes(&m, length: 16, index: 1); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3) }
         enc.setScissorRect(MTLScissorRect(x: 0, y: 0, width: target.width, height: target.height))
+    }
+    /// How the car stands on the road the pictures show: its body as `alive` leans it (the same numbers: change them together), and the road's height
+    /// and rise under it, from the pictures' own places (they were taken 1.9 m over the road, every 3 m along it).
+    private func standing(_ now: (SIMD3<Float>, Float, Float, Float)) -> CarShadow.Stand {
+        var body = matrix_identity_float4x4
+        if !stiffCar {
+            let m: Motion = Playback.motion; let p: Float = max(-0.045, min(0.045, m.pitch * 1.05)), r: Float = max(-0.06, min(0.06, m.roll * 1.3)), up: Float = max(-0.05, min(0.05, m.heave * 1.3))
+            let cp: Float = cos(p), sp: Float = sin(p), cr: Float = cos(r), sr: Float = sin(r); let axis: Float = 0.28
+            let nose = simd_float4x4(SIMD4<Float>(cp, 0, sp, 0), SIMD4<Float>(0, 1, 0, 0), SIMD4<Float>(-sp, 0, cp, 0), SIMD4<Float>(0, 0, axis + up, 1))
+            let lean = simd_float4x4(SIMD4<Float>(1, 0, 0, 0), SIMD4<Float>(0, cr, sr, 0), SIMD4<Float>(0, -sr, cr, 0), SIMD4<Float>(0, 0, 0, 1))
+            let down = simd_float4x4(SIMD4<Float>(1, 0, 0, 0), SIMD4<Float>(0, 1, 0, 0), SIMD4<Float>(0, 0, 1, 0), SIMD4<Float>(0, 0, -axis, 1))
+            body = nose * lean * down
+        }
+        var roadZ: Float = now.0.z, rise = SIMD2<Float>(0, 0)
+        if let g = pair {          // (the car stands some six metres ahead of its camera: about the second picture from the one behind it)
+            var best: Int = g.0, bd = Float.greatestFiniteMagnitude
+            for k in max(0, g.0 - 2)..<min(views.count, g.0 + 8) { let ex: Float = views[k].pos.x - now.0.x, ey: Float = views[k].pos.y - now.0.y; let d: Float = ex * ex + ey * ey; if d < bd { bd = d; best = k } }
+            let k0: Int = max(0, best - 1), k1: Int = min(views.count - 1, best + 1)
+            let a: SIMD3<Float> = views[k0].pos, along: SIMD3<Float> = views[k1].pos - a; let flat = SIMD2<Float>(along.x, along.y); let long: Float = simd_length_squared(flat)
+            if k1 > k0, long > 1, long < 200, bd < 60 {
+                rise = flat * (along.z / long)
+                let z: Float = a.z + (now.0.x - a.x) * rise.x + (now.0.y - a.y) * rise.y - 1.9
+                if abs(z - now.0.z) < 0.25 { roadZ = z }
+            }
+        }
+        return CarShadow.Stand(place: now.0, yaw: now.1, body: body, roadZ: roadZ, rise: rise)
     }
     /// From where the car stood when its picture was taken to where it stands now (inches): moved, turned, and leaning with its springs.
     private func move(_ c: CarView, _ now: (SIMD3<Float>, Float, Float, Float), lean: Bool) -> simd_float4x4 {
