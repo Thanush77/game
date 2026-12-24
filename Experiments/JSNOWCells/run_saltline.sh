@@ -75,7 +75,7 @@ NOLEVEL=0; [[ -f $STREAM/base.jsnw ]] || NOLEVEL=1
 # The app's Data folder carries only SALTLINE; the earlier test data is kept beside it (moved once, never deleted)
 cd $HERE
 if [[ -d Data && ! -f Data/.saltline ]]; then mv Data Data-before-saltline-$(date +%Y%m%d-%H%M%S); fi
-rm -rf Data; mkdir -p Data/games Data/brutal.stream; touch Data/.saltline        # brutal.stream: the Xcode project copies that folder by name (left empty)
+rm -rf Data; mkdir -p Data/games/art Data/brutal.stream; touch Data/.saltline; cp $HERE/Art/title.jpg Data/games/art/ 2>/dev/null || true        # brutal.stream: the Xcode project copies that folder by name (left empty)
 KEEP=$(ls -d Data-before-saltline-* 2>/dev/null | head -1)
 if [[ -n $KEEP && -f $KEEP/TelegramConfig.plist ]]; then cp $KEEP/TelegramConfig.plist Data/; else print -r -- '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict/></plist>' > Data/TelegramConfig.plist; fi
 cp $HERE/../SaltlineBake/playback/ground-*.sgr Data/ 2>/dev/null || true          # the road's heights (9 MB): with the cloud's pictures the level itself is not loaded
@@ -163,7 +163,7 @@ xcrun devicectl device info files --device $DEVICE --domain-type systemCrashLogs
 CRASH=$(grep -o -E 'JSNOWCells-[0-9-]+\.ips' $OUT/crashes.txt | sort | tail -1)      # the newest crash of the game itself (not its disk-write or other resource reports, which sort after it)
 if [[ -n $CRASH ]]; then xcrun devicectl device copy from --device $DEVICE --domain-type systemCrashLogs --source "$CRASH" --destination $OUT/crash.ips >> $OUT/copy.log 2>&1 || true; echo "crash report: $CRASH"; fi
 copyf() { xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/$1 --destination $OUT/$1 >> $OUT/copy.log 2>&1 || true }
-for f in drive-status.json error.txt status.json drive-shot-0.png drive-shot-1.png drive-shot-2.png drive-shot-3.png drive-shot-4.png drive-shot-5.png drive-shot-6.png hud-shot.jpg; do copyf $f; done
+for f in drive-status.json error.txt status.json drive-shot-0.png drive-shot-1.png drive-shot-2.png drive-shot-3.png drive-shot-4.png drive-shot-5.png drive-shot-6.png hud-shot.jpg $( [[ "$ARGS" == *-ui-shots* ]] && print ui-{title,count,hints,pause,settings,results}.jpg ); do copyf $f; done
 ls -la $OUT; echo "--- processes"; cat $OUT/processes.txt; echo "--- documents"; tail -30 $OUT/documents.txt
 [[ -f $OUT/drive-status.json ]] && cat $OUT/drive-status.json
 [[ -f $OUT/error.txt ]] && { echo "APP ERROR:"; cat $OUT/error.txt }

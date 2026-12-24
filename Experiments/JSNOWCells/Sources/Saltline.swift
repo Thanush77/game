@@ -1,0 +1,1126 @@
+// SALTLINE's screens (24 December 2026): the start screen, loading, the countdown, the instruments and controls, the pause menu, the settings,
+// the results, laps with three sectors and best times, and the dissolve that hides the place where the kilometre begins again.
+// SwiftUI over the Metal view. What it may cost: the instruments change ten times a second at most, each in a small model of its own, so a new
+// speed redraws the speed and nothing else; no blur, no shadows, no group opacity (each of them makes the phone draw the screen a second time).
+// While a menu is open the game stands still and the GPU draws nothing.
+// Launch options: -no-menu (straight onto the road, as before), -old-hud (the instruments before 24 December; no menus either), -no-laps (the old
+// sprint clock), -no-dissolve (a hard cut where the kilometre begins again), -fps (the frame rate on the screen), -ui-shots (with -autodrive: every
+// screen as a picture in Documents, ui-*.jpg, 17 s after the start).
+import AVFoundation
+import CoreHaptics
+import CoreMotion
+import GameController
+import Metal
+import QuartzCore
+import simd
+import SwiftUI
+import UIKit
+
+enum SL {
+    static let hud: Bool = LaunchArgs.all.contains("-drive") && !LaunchArgs.all.contains("-old-hud")
+    static let menu: Bool = hud && !LaunchArgs.all.contains("-no-menu") && !LaunchArgs.all.contains("-autodrive")
+    static let laps: Bool = hud && !LaunchArgs.all.contains("-no-laps")
+    static let dissolve: Bool = !LaunchArgs.all.contains("-no-dissolve")
+    static let askedFps: Bool = LaunchArgs.all.contains("-fps")
+    // the colours: the car's midnight blue as ink, the road's white line, the shallow water, the brake lamp
+    static let ink = Color(red: 9.0 / 255, green: 20.0 / 255, blue: 36.0 / 255)
+    static let line = Color(red: 245.0 / 255, green: 247.0 / 255, blue: 244.0 / 255)
+    static let sea = Color(red: 69.0 / 255, green: 221.0 / 255, blue: 210.0 / 255)
+    static let lamp = Color(red: 255.0 / 255, green: 74.0 / 255, blue: 56.0 / 255)
+    static func font(_ size: CGFloat, _ weight: Font.Weight = .bold) -> Font {
+        let f: Font = Font.system(size: size, weight: weight)
+        return f.width(.expanded).monospacedDigit()
+    }
+    /// 0:31.4 (places 1, cut off) or 0:31.44 (places 2, rounded).
+    static func clock(_ t: Double, _ places: Int) -> String {
+        let unit: Int = places == 1 ? 10 : 100
+        let x: Double = max(0, t) * Double(unit)
+        let n: Int = places == 1 ? Int(x) : Int(x.rounded())
+        let minute: Int = 60 * unit
+        let m: Int = n / minute, rest: Int = n % minute
+        return String(format: places == 1 ? "%d:%02d.%d" : "%d:%02d.%02d", m, rest / unit, rest % unit)
+    }
+    /// Ink from the left, thinning to the right: (how dark, where) pairs.
+    static func shade(_ at: [(Double, Double)]) -> LinearGradient {
+        let stops: [Gradient.Stop] = at.map { q in Gradient.Stop(color: ink.opacity(q.0), location: CGFloat(q.1)) }
+        return LinearGradient(stops: stops, startPoint: .leading, endPoint: .trailing)
+    }
+    /// A difference: +0.42 or -0.42 (with the true minus sign).
+    static func apart(_ d: Double) -> String { return (d < 0 ? "\u{2212}" : "+") + String(format: "%.2f", abs(d)) }
+}
+
+// MARK: - What the player has chosen (kept on the phone)
+
+final class SLSettings: ObservableObject {
+    static let shared = SLSettings()
+    private static func kept(_ key: String, _ usual: Int) -> Int { return (UserDefaults.standard.object(forKey: "saltline-set-" + key) as? Int) ?? usual }
+    private func keep(_ key: String, _ v: Int) { UserDefaults.standard.set(v, forKey: "saltline-set-" + key) }
+    /// 0 arrows, 1 a pad the thumb slides on, 2 the phone turned like a wheel
+    @Published var steer: Int { didSet { keep("steer", steer) } }
+    @Published var strength: Int { didSet { keep("strength", strength) } }        // the rest: 0 to 10, or 0 and 1
+    @Published var camera: Int { didSet { keep("camera", camera) } }
+    @Published var size: Int { didSet { keep("size", size) } }
+    @Published var light: Int { didSet { keep("light", light) } }
+    @Published var pedalsLeft: Int { didSet { keep("pedals", pedalsLeft) } }
+    @Published var car: Int { didSet { keep("car", car); SLFlow.shared.mix() } }
+    @Published var coast: Int { didSet { keep("coast", coast); SLFlow.shared.mix() } }
+    @Published var buzz: Int { didSet { keep("buzz", buzz) } }
+    @Published var mph: Int { didSet { keep("mph", mph) } }
+    @Published var fps: Int { didSet { keep("fps", fps) } }
+    private init() {
+        steer = SLSettings.kept("steer", 0); strength = SLSettings.kept("strength", 5); camera = SLSettings.kept("camera", 5)
+        size = SLSettings.kept("size", 5); light = SLSettings.kept("light", 6); pedalsLeft = SLSettings.kept("pedals", 0)
+        car = SLSettings.kept("car", 10); coast = SLSettings.kept("coast", 10); buzz = SLSettings.kept("buzz", 1)
+        mph = SLSettings.kept("mph", 0); fps = SLSettings.kept("fps", 0)
+    }
+    var scale: CGFloat { return 0.8 + 0.04 * CGFloat(size) }
+    /// How strongly the controls are drawn (1 is the usual).
+    var strongness: Double { return 0.4 + 0.1 * Double(light) }
+    var cameraScale: Float { return 0.4 + 0.12 * Float(camera) }
+    var steerScale: Float { return 0.5 + 0.1 * Float(strength) }
+}
+
+// MARK: - Best times (kept on the phone)
+
+struct SLBest {
+    var lap: Double = 0; var splits: [Double] = []; var trial: Double = 0
+    static func read() -> SLBest {
+        let u = UserDefaults.standard; var b = SLBest()
+        b.lap = u.double(forKey: "saltline-lap"); b.trial = u.double(forKey: "saltline-trial")
+        b.splits = (u.array(forKey: "saltline-lap-splits") as? [Double]) ?? []
+        return b
+    }
+    func write() {
+        let u = UserDefaults.standard
+        u.set(lap, forKey: "saltline-lap"); u.set(trial, forKey: "saltline-trial"); u.set(splits, forKey: "saltline-lap-splits")
+    }
+}
+struct SLResult: Equatable {
+    var laps: [Double] = []; var total: Double = 0; var top: Double = 0; var before: Double = 0; var totalBefore: Double = 0
+    var best: Double { return laps.min() ?? 0 }
+    var newLap: Bool { return best > 0 && (before <= 0 || best < before) }
+    var newTotal: Bool { return total > 0 && (totalBefore <= 0 || total < totalBefore) }
+}
+
+// MARK: - The instruments' small models (each redraws one thing)
+
+final class SLSpeed: ObservableObject { struct V: Equatable { var speed = 0; var gear = "N"; var fps = 0 }; @Published var v = V() }
+final class SLRev: ObservableObject { @Published var lit = 0 }
+final class SLClock: ObservableObject { struct V: Equatable { var time = "0:00.0"; var under = ""; var apart = ""; var good = true }; @Published var v = V() }
+final class SLPlace: ObservableObject {
+    @Published var along: Double = 0                                       // 0 to 1 of the lap
+    /// The lap's road in a unit square, the way ahead pointing up.
+    var road: [CGPoint] = []
+    func at(_ f: Double) -> CGPoint {
+        guard road.count > 1 else { return CGPoint(x: 0.5, y: 0.5) }
+        let x: Double = max(0, min(1, f)) * Double(road.count - 1); let i: Int = min(road.count - 2, Int(x)); let t: CGFloat = CGFloat(x - Double(i))
+        let a = road[i], b = road[i + 1]
+        return CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t)
+    }
+}
+struct SLNotice: Equatable { var text: String; var action: String = "" }
+struct SLFlash: Equatable { var title: String; var under: String; var good: Bool }
+
+// MARK: - The course of the game
+
+final class SLFlow: ObservableObject {
+    static let shared = SLFlow()
+    enum Phase { case title, countdown, driving, paused, results }
+    enum Mode { case trial, free }
+    static let trialLaps = 3
+    @Published private(set) var phase: Phase = SL.menu ? .title : .driving
+    @Published private(set) var ready = false                              // the coast is there: START may be touched
+    @Published private(set) var loaded: Double = 0.08                      // how far the line on the start screen has come
+    @Published private(set) var trouble = ""                               // what to say when loading takes too long
+    @Published private(set) var count = 0
+    @Published var showSettings = false
+    @Published private(set) var result: SLResult?
+    @Published private(set) var notice: SLNotice?
+    @Published private(set) var flash: SLFlash?
+    @Published private(set) var hints = false
+    @Published private(set) var pad = false                                // a game controller is connected: no buttons on the screen
+    @Published private(set) var best = SLBest.read()
+    private(set) var mode: Mode = .trial
+    private(set) var frozen = false
+    /// The car stands at the line with its brakes on, whatever the player presses.
+    var holding: Bool { return SL.menu && (phase != .driving || finishing) }
+    let speed = SLSpeed(), rev = SLRev(), clock = SLClock(), place = SLPlace()
+
+    private weak var drive: DriveMode?
+    private var freezer: ((Bool) -> Void)?
+    private var tick = 0, steady = 0, waited: Double = 0, leaving = false, fresh = true, countClock: Double = 0, flashFor: Double = 0, hintFor: Double = 0
+    private var pending: (() -> Void)?
+    // the lap
+    private var firstIndex = 0, lastIndex = 0
+    private var running = false, whole = true, lapClock: Double = 0, splits: [Double] = [], times: [Double] = [], top: Double = 0, total: Double = 0
+    private var crossedLate: Double?, finishing = false, finishClock: Double = 0, apartFor: Double = 0, apartText = "", apartGood = true
+    private var charge: Float = -1, clean = true, watching = false, stuckFor: Double = 0, wrongFor: Double = 0, said: Set<String> = [], noticeFor: Double = 0
+    private var bestBefore: Double = 0, trialBefore: Double = 0
+    private var mixNow: (car: Float, coast: Float) = (0, 0), mixing = false
+
+    /// Laps are counted where the cloud's pictures are driven round and round.
+    static var lapsOn: Bool { return SL.laps && Playback.rules && Playback.shared?.ends != nil }
+
+    private static func ahead(_ route: DriveRoute, _ p: SIMD2<Float>, _ metres: Float) -> Int {
+        var k = 0, least = Float.greatestFiniteMagnitude
+        for (i, q) in route.points.enumerated() { let d: Float = simd_length_squared(SIMD2<Float>(q.x, q.y) - p); if d < least { least = d; k = i } }
+        var gone: Float = 0
+        while k < route.points.count - 2, gone < metres {
+            let a = route.points[k], b = route.points[k + 1]
+            gone += simd_length(SIMD2<Float>(b.x - a.x, b.y - a.y)); k += 1
+        }
+        return k
+    }
+
+    /// The car and the road are there (Game.startDrive).
+    func attach(_ d: DriveMode, freeze: @escaping (Bool) -> Void) {
+        drive = d; freezer = freeze; loaded = 0.3
+        if let e = Playback.shared?.ends {
+            firstIndex = SLFlow.ahead(d.route, SIMD2<Float>(e.first.x, e.first.y), 6.8)
+            lastIndex = SLFlow.ahead(d.route, SIMD2<Float>(e.last.x, e.last.y), 6.0)
+        } else { firstIndex = d.routeIndex; lastIndex = min(d.route.points.count - 1, d.routeIndex + 1000) }
+        layRoad(d.route)
+        whole = d.routeIndex <= firstIndex + 30
+        mixNow = (0, 0); mix()
+        if !SL.menu { hints = false }
+    }
+    private func layRoad(_ route: DriveRoute) {
+        guard lastIndex > firstIndex + 10 else { return }
+        let a = route.points[firstIndex], b = route.points[lastIndex]
+        let whole2 = SIMD2<Float>(b.x - a.x, b.y - a.y); let long: Float = max(1, simd_length(whole2)); let up = whole2 / long; let right = SIMD2<Float>(up.y, -up.x)
+        var pts: [SIMD2<Float>] = []; let n = 60
+        for i in 0...n {
+            let q = route.points[firstIndex + (lastIndex - firstIndex) * i / n]; let v = SIMD2<Float>(q.x - a.x, q.y - a.y)
+            pts.append(SIMD2<Float>(simd_dot(v, right), simd_dot(v, up)))
+        }
+        var lo: Float = 0, hi: Float = 0; for p in pts { lo = min(lo, p.x); hi = max(hi, p.x) }
+        let middle: Float = (lo + hi) * 0.5
+        place.road = pts.map { p in CGPoint(x: CGFloat(0.5 + (p.x - middle) / long), y: CGFloat(1 - p.y / long)) }
+    }
+
+    // MARK: what the buttons do
+
+    func start(_ m: Mode) {
+        guard ready, let d = drive else { return }
+        mode = m; clearLaps(); result = nil; notice = nil; showSettings = false; finishing = false
+        if phase == .title {
+            if !fresh { putAtStart(d) }
+            steady = 0; leaving = true; setFrozen(false)                    // (the picture stays until the road behind it is drawn again)
+        } else {
+            SLDissolve.shared.grab = true
+            pending = { [weak self, weak d] in guard let s = self, let car = d else { return }; s.putAtStart(car); s.steady = 0 }
+            begin(); setFrozen(false)
+        }
+        fresh = false; SLBeep.tap()
+    }
+    private func putAtStart(_ d: DriveMode) { d.reset(at: d.startPoint()); d.needsGround = true; whole = d.routeIndex <= firstIndex + 30 }
+    private func begin() {
+        countClock = 0; count = 0; leaving = false
+        phase = mode == .trial ? .countdown : .driving
+        if !UserDefaults.standard.bool(forKey: "saltline-hints-seen") { hints = true; hintFor = 0 }
+        mix()
+    }
+    func pause() {
+        guard SL.menu, phase == .driving || phase == .countdown else { return }
+        if finishing { finishing = false; finish(); return }                // (left just after the line: the result waits)
+        phase = .paused; setFrozen(true); drive?.haptics?.hush(); mix()
+    }
+    func resume() {
+        guard phase == .paused else { return }
+        showSettings = false; phase = countClock < 2.4 && mode == .trial ? .countdown : .driving; setFrozen(false); mix(); SLBeep.tap()
+    }
+    func restart() { start(mode) }
+    func toTitle() {
+        guard phase == .paused || phase == .results else { return }
+        showSettings = false; phase = .title; result = nil; notice = nil; hints = false; SLBeep.tap(); mix()
+    }
+    /// The car is set down in its lane where it stands (after a knock, or turned round). The lap no longer counts.
+    func backOnRoad() {
+        guard let d = drive else { return }
+        SLDissolve.shared.grab = true; notice = nil; stuckFor = 0; wrongFor = 0; whole = false
+        let k: Int = max(firstIndex, d.routeIndex)
+        pending = { [weak self, weak d] in guard let s = self, let car = d else { return }; car.reset(at: k); s.steady = 0 }
+        if phase == .paused { resume() }
+    }
+    func eraseTimes() { best = SLBest(); best.write(); bestBefore = 0; trialBefore = 0; SLBeep.tap() }
+    /// A game controller's menu button and its A and B.
+    func menuButton() { if phase == .paused { resume() } else { pause() } }
+    func primary() {
+        if showSettings { return }
+        if phase == .title { start(.trial) } else if phase == .paused { resume() } else if phase == .results { restart() }
+    }
+    func back() { if showSettings { showSettings = false } else if phase == .paused { resume() } else if phase == .results { toTitle() } }
+
+    private func setFrozen(_ on: Bool) { guard frozen != on else { return }; frozen = on; freezer?(on) }
+
+    // MARK: sound: the car only while it is driven, the coast also on the start screen
+
+    func mix() {
+        guard SL.menu else { return }
+        if !mixing { mixing = true; mixStep() }
+    }
+    private func mixStep() {
+        let s = SLSettings.shared; let drivingNow: Bool = phase == .driving || phase == .countdown
+        let carWant: Float = drivingNow ? Float(s.car) / 10 : 0
+        let coastWant: Float = phase == .paused ? 0 : Float(s.coast) / 10
+        func toward(_ a: Float, _ b: Float) -> Float { return abs(b - a) < 0.12 ? b : a + (b > a ? 0.12 : -0.12) }
+        mixNow = (toward(mixNow.car, carWant), toward(mixNow.coast, coastWant))
+        drive?.sound?.level(mixNow.car); Alive.shared?.level(mixNow.coast)
+        if mixNow.car == carWant, mixNow.coast == coastWant { mixing = false; return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) { [weak self] in self?.mixStep() }
+    }
+
+    // MARK: laps
+
+    private func clearLaps() {
+        running = false; lapClock = 0; splits = []; times = []; top = 0; total = 0; crossedLate = nil; apartFor = 0; apartText = ""
+        bestBefore = best.lap; trialBefore = best.trial; flash = nil; clean = true; stuckFor = 0; wrongFor = 0; finishClock = 0
+    }
+    /// The car has been carried from the last of the pictures to the first (DriveMode.advance): a lap. late: seconds since it crossed the line.
+    func crossed(late: Double) { crossedLate = max(0, min(0.2, late)) }
+    private func lapDone(_ time: Double, counts: Bool) {
+        let honest: Bool = whole && counts; whole = true; if !honest { clean = false }
+        guard time > 5 else { splits = []; return }
+        let before: Double = best.lap; times.append(time); total += time
+        let isBest: Bool = honest && (before <= 0 || time < before)
+        if isBest { best.lap = time; best.splits = splits; best.write() }
+        let under: String = isBest ? "NEW BEST LAP" : (before > 0 ? SL.apart(time - before) : "")
+        flash = SLFlash(title: SL.clock(time, 2), under: under, good: isBest); flashFor = 2.6
+        SLBeep.line(isBest); splits = []
+        if mode == .trial, SL.menu, times.count >= SLFlow.trialLaps {
+            finishing = true; finishClock = 0
+            if clean, best.trial <= 0 || total < best.trial { best.trial = total; best.write() }
+        }
+    }
+
+    // MARK: one step a frame (Game.draw, after the car has moved)
+
+    func step(dt: Float, drive d: DriveMode, fps: Double, battery: Float) {
+        let s: Double = Double(dt); tick += 1; if battery > -1.5 { charge = battery }        // (asked once in sixty frames)
+        if let p = pending, !SLDissolve.shared.grab { pending = nil; p() }
+        let pictures: Bool = !Playback.rules || Playback.drawing
+        steady = !d.waiting && pictures ? steady + 1 : 0
+        if steady > 3 { SLDissolve.shared.release() }
+        if !ready { loading(d, s, pictures) }
+        if phase == .title {
+            if leaving, steady > 6 { begin() }
+            else if ready, !leaving, steady > 40 { setFrozen(true) }        // nothing to draw behind the picture
+        }
+        if phase == .countdown, steady > 3 || countClock > 0 { counting(s) }
+        if hints { hintFor += s; if hintFor > 9 || (phase == .driving && hintFor > 5 && abs(d.car.u) > 12) { hints = false; UserDefaults.standard.set(true, forKey: "saltline-hints-seen") } }
+        if flash != nil { flashFor -= s; if flashFor <= 0 { flash = nil } }
+        if phase == .driving || !SL.menu { lap(d, s) }
+        if finishing {
+            finishClock += s
+            if finishClock > 1.8 { finishing = false; finish() }
+        }
+        if tick % 12 == 0 { show(d, fps) }
+        if tick % 6 == 0 {
+            let r: Float = d.car.rpm.isFinite ? d.car.rpm / 8200 : 0; let lit: Int = max(0, min(12, Int((r * 12.6).rounded(.down))))
+            if lit != rev.lit { rev.lit = lit }
+        }
+        if tick % 30 == 0 { watch(d, charge) }
+    }
+    private func loading(_ d: DriveMode, _ s: Double, _ pictures: Bool) {
+        waited += s
+        let want: Double = steady > 12 ? 1 : (pictures && !d.waiting ? 0.92 : (d.waiting ? min(0.7, 0.3 + waited * 0.04) : 0.8))
+        if want > loaded + 0.02 { loaded = want }
+        if steady > 12 { ready = true; trouble = ""; mix(); return }
+        if waited > 40 { say("The coast did not load. Close SALTLINE and open it again.") } else if waited > 12 { say("Still loading. The first start takes longer.") }
+    }
+    private func say(_ t: String) { if trouble != t { trouble = t } }
+    private func counting(_ s: Double) {
+        countClock += s; let n: Int = 3 - Int(countClock / 0.8)
+        if n >= 1 { if n != count { count = n; SLBeep.count(false) } }
+        else { count = 0; phase = .driving; flash = SLFlash(title: "GO", under: "", good: false); flashFor = 0.9; SLBeep.count(true) }
+    }
+    private func lap(_ d: DriveMode, _ s: Double) {
+        if !running { if !d.waiting, !finishing, abs(d.car.u) > 0.3 { running = true; lapClock = 0 }; crossedLate = nil; return }
+        if let late = crossedLate {
+            crossedLate = nil
+            if !finishing { lapDone(lapClock + s - late, counts: !d.auto) }
+            lapClock = late
+        } else { lapClock += s }
+        let kmh: Double = d.car.speedKmh.isFinite ? Double(d.car.speedKmh) : 0; if !finishing { top = max(top, kmh) }
+        let f: Double = Double(d.routeIndex - firstIndex) / Double(max(1, lastIndex - firstIndex))
+        if splits.count < 2, f >= Double(splits.count + 1) / 3, f < 0.98 {
+            splits.append(lapClock); let i = splits.count - 1
+            if whole, best.splits.count > i { let a: Double = lapClock - best.splits[i]; apartText = SL.apart(a); apartGood = a < 0; apartFor = 2.5 }
+        }
+        if apartFor > 0 { apartFor -= s; if apartFor <= 0 { apartText = "" } }
+    }
+    private func finish() {
+        result = SLResult(laps: times, total: total, top: top, before: bestBefore, totalBefore: trialBefore)
+        flash = nil; notice = nil; phase = .results; setFrozen(true); drive?.haptics?.hush(); mix()
+    }
+
+    private func show(_ d: DriveMode, _ fps: Double) {
+        let set = SLSettings.shared
+        var v = SLSpeed.V(); let kmh: Double = d.car.speedKmh.isFinite ? abs(Double(d.car.speedKmh)) : 0
+        v.speed = Int((set.mph == 1 ? kmh * 0.621371 : kmh).rounded())
+        let g: Int = d.car.gear; v.gear = d.car.u < -0.3 ? "R" : (g == 0 ? "N" : String(max(1, g)))
+        v.fps = set.fps == 1 || SL.askedFps ? Int(fps.rounded()) : 0
+        if v != speed.v { speed.v = v }
+        var c = SLClock.V()
+        if SLFlow.lapsOn {
+            c.time = SL.clock(lapClock, 1); let n: Int = times.count + 1
+            let which: String = mode == .trial && SL.menu ? "LAP \(min(n, SLFlow.trialLaps)) OF \(SLFlow.trialLaps)" : "LAP \(n)"
+            c.under = best.lap > 0 ? which + "   BEST " + SL.clock(best.lap, 2) : which
+        } else { c.time = d.timerText.isEmpty ? "0:00.0" : d.timerText }
+        c.apart = apartText; c.good = apartGood
+        if c != clock.v { clock.v = c }
+        let f: Double = Double(d.routeIndex - firstIndex) / Double(max(1, lastIndex - firstIndex)); let r: Double = (max(0, min(1, f)) * 250).rounded() / 250
+        if r != place.along { place.along = r }
+    }
+
+    /// Twice or four times a second: is the car stuck, turned round, is the phone hot or its battery nearly empty? One line, not in the way.
+    private func watch(_ d: DriveMode, _ battery: Float) {
+        guard SL.menu, phase == .driving, !finishing else { return }
+        let step: Double = 0.25; noticeFor -= step
+        let yaw: Float = d.route.yaws[max(0, min(d.route.yaws.count - 1, d.routeIndex))]
+        wrongFor = cos(d.car.yaw - yaw) < -0.2 ? wrongFor + step : 0
+        stuckFor = running && abs(d.car.u) < 0.8 && (d.gas || d.car.throttle > 0.5) ? stuckFor + step : (abs(d.car.u) > 3 ? 0 : stuckFor)
+        if wrongFor > 1.2 { put("Wrong way", "TURN ME ROUND"); noticeFor = 1; return }
+        if stuckFor > 5 { put("Stuck?", "BACK ON THE ROAD"); noticeFor = 1; return }
+        if stuckFor > 1.5 { put("Hold BRAKE to back up"); noticeFor = 2; return }
+        if noticeFor <= 0, notice != nil { notice = nil }
+        let heat: Int = ProcessInfo.processInfo.thermalState.rawValue
+        if heat >= 2, said.insert("hot\(heat)").inserted { put(heat >= 3 ? "Your iPhone is very hot. Take a break and let it cool." : "Your iPhone is getting hot. A break keeps the game smooth."); noticeFor = 6; return }
+        if battery >= 0, battery <= 0.1, said.insert("battery").inserted { put("Battery at \(Int((battery * 100).rounded())) percent"); noticeFor = 5; return }
+        if ProcessInfo.processInfo.isLowPowerModeEnabled, said.insert("power").inserted { put("Low Power Mode is on: it holds the picture at 60 frames a second"); noticeFor = 6 }
+    }
+    private func put(_ text: String, _ action: String = "") { let n = SLNotice(text: text, action: action); if notice != n { notice = n } }
+
+    // MARK: a game controller
+
+    func watchPads() {
+        if watching { return }; watching = true
+        let c = NotificationCenter.default
+        _ = c.addObserver(forName: .GCControllerDidConnect, object: nil, queue: .main) { [weak self] _ in self?.takePad() }
+        _ = c.addObserver(forName: .GCControllerDidDisconnect, object: nil, queue: .main) { [weak self] _ in self?.takePad(); self?.pause() }
+        takePad()
+    }
+    private func takePad() {
+        let p = GCController.controllers().first { $0.extendedGamepad != nil }?.extendedGamepad
+        if pad != (p != nil) { pad = p != nil }
+        p?.buttonMenu.pressedChangedHandler = { [weak self] _, _, down in if down { self?.menuButton() } }
+        p?.buttonA.pressedChangedHandler = { [weak self] _, _, down in if down { self?.primary() } }
+        p?.buttonB.pressedChangedHandler = { [weak self] _, _, down in if down { self?.back() } }
+    }
+    /// For the pictures of the screens (SLShots): every screen filled with plain sample values, then all as it was.
+    func pose(_ what: String) {
+        phase = what == "title" ? .title : what == "pause" ? .paused : what == "results" ? .results : what == "count" ? .countdown : .driving
+        ready = true; loaded = 1; showSettings = what == "settings"; if what == "settings" { phase = .paused }; count = what == "count" ? 3 : 0; hints = what == "hints"
+        result = what == "results" ? SLResult(laps: [36.12, 31.44, 31.90], total: 99.46, top: 187, before: 31.86, totalBefore: 0) : nil
+        flash = nil; notice = nil
+    }
+}
+
+// The members used here are the classes' own; this file is joined with theirs into one (assemble_sources.py).
+extension DriveSound { func level(_ v: Float) { engine.mainMixerNode.outputVolume = v } }
+extension AliveSound { func level(_ v: Float) { engine.mainMixerNode.outputVolume = v } }
+extension Alive { func level(_ v: Float) { sound?.level(v) } }
+extension DriveHaptics { func hush() { if let r = rumble { try? r.stop(atTime: CHHapticTimeImmediate) }; rumble = nil; level = 0 } }
+
+/// The game's few signals (the countdown, the line, a touch): short tones made once, no recordings.
+enum SLBeep {
+    private static var players: [String: AVAudioPlayer] = [:]
+    private static func wave(_ notes: [Double], _ seconds: Double, _ loud: Double) -> Data {
+        let rate = 22_050; let n: Int = Int(seconds * Double(rate)); var pcm = Data(capacity: n * 2 + 44)
+        func put32(_ v: Int) { var x = UInt32(v).littleEndian; pcm.append(Data(bytes: &x, count: 4)) }
+        func put16(_ v: Int) { var x = UInt16(v).littleEndian; pcm.append(Data(bytes: &x, count: 2)) }
+        pcm.append(contentsOf: Array("RIFF".utf8)); put32(36 + n * 2); pcm.append(contentsOf: Array("WAVEfmt ".utf8)); put32(16); put16(1); put16(1); put32(rate); put32(rate * 2); put16(2); put16(16)
+        pcm.append(contentsOf: Array("data".utf8)); put32(n * 2)
+        for i in 0..<n {
+            let t: Double = Double(i) / Double(rate); let each: Double = seconds / Double(notes.count); let k: Int = min(notes.count - 1, Int(t / each))
+            let own: Double = t - Double(k) * each; let swell: Double = min(1, own / 0.006) * exp(-own * 9)
+            let a: Double = 2 * Double.pi * notes[k] * t; let v: Double = (sin(a) + 0.25 * sin(2 * a)) * swell * loud
+            var x = Int16(max(-1, min(1, v)) * 32_000).littleEndian; pcm.append(Data(bytes: &x, count: 2))
+        }
+        return pcm
+    }
+    private static func play(_ name: String, _ notes: [Double], _ seconds: Double, _ loud: Double) {
+        guard SL.menu, SLSettings.shared.car > 0, !LaunchArgs.all.contains("-silent") else { return }
+        if players[name] == nil { players[name] = try? AVAudioPlayer(data: wave(notes, seconds, loud)) }
+        guard let p = players[name] else { return }
+        p.volume = Float(SLSettings.shared.car) / 10; p.currentTime = 0; p.play()
+    }
+    static func count(_ go: Bool) { if go { play("go", [1046.5], 0.5, 0.5) } else { play("count", [523.25], 0.22, 0.5) } }
+    static func line(_ best: Bool) { if best { play("best", [783.99, 987.77, 1318.5], 0.6, 0.4) } else { play("line", [783.99], 0.3, 0.35) } }
+    static func tap() { play("tap", [1318.5], 0.06, 0.18) }
+}
+
+// MARK: - Steering by sliding a thumb or turning the phone
+
+final class SLSteer {
+    static let shared = SLSteer()
+    /// Where the thumb is on the sliding pad: -1 (left) to 1 (right).
+    var thumb: Float = 0
+    private let motion = CMMotionManager(); private var now: Float = 0
+    /// Steering for this frame, 1 full left to -1 full right (as DriveMode takes it).
+    func step(_ dt: Float) -> Float {
+        let s = SLSettings.shared; let flow = SLFlow.shared
+        guard SL.hud, s.steer > 0, flow.phase == .driving || flow.phase == .countdown else {
+            if motion.isDeviceMotionActive { motion.stopDeviceMotionUpdates() }; now = 0; return 0
+        }
+        var want: Float = 0
+        if s.steer == 1 {
+            if motion.isDeviceMotionActive { motion.stopDeviceMotionUpdates() }
+            let x: Float = max(-1, min(1, thumb * s.steerScale)); want = x * (0.45 + 0.55 * abs(x))
+        } else {
+            if !motion.isDeviceMotionActive, motion.isDeviceMotionAvailable { motion.deviceMotionUpdateInterval = 1.0 / 60; motion.startDeviceMotionUpdates() }
+            if let g = motion.deviceMotion?.gravity {
+                // held across, gravity pulls along the phone's short side (x); which of the two ways up it is held gives the sign
+                let side: Double = g.x < 0 ? 1 : -1
+                let turn: Double = atan2(-g.y * side, max(0.2, abs(g.x)))
+                let most: Double = 0.55 / Double(s.steerScale); let still: Double = 0.02
+                let free: Double = abs(turn) < still ? 0 : (abs(turn) - still) * (turn < 0 ? -1 : 1)
+                want = Float(max(-1, min(1, free / most)))
+            }
+        }
+        now += (want - now) * (1 - exp(-dt * 18))
+        return -now
+    }
+}
+
+// MARK: - The dissolve: the last frame of one place over the first frames of the next
+
+final class SLDissolve {
+    static let shared = SLDissolve()
+    /// near: the car is a few frames before the place where the kilometre begins again; every frame is kept. grab: keep the next frame and hold it.
+    var near = false, grab = false
+    private var kept: MTLTexture?, have = false, alpha: Float = 0, rate: Float = 3, held = false, pipe: MTLRenderPipelineState?, broken = false
+    func begin(_ seconds: Float) { guard SL.dissolve, have else { return }; alpha = 1; rate = 1 / max(0.05, seconds); held = false; near = false }
+    /// The new place is drawn: let the held picture go.
+    func release() { if held { held = false; rate = 1 / 0.45 } }
+    /// At the end of every frame, before it is shown: `t` is the finished picture.
+    func finish(_ cb: MTLCommandBuffer, _ t: MTLTexture, dt: Float) {
+        guard SL.hud, SL.dissolve, !broken else { grab = false; return }
+        if alpha > 0 {
+            if !held { alpha = max(0, alpha - rate * dt) }
+            if alpha > 0 { draw(cb, t) } else { have = false }
+        }
+        if grab || (near && alpha <= 0) {
+            copy(cb, t)
+            if grab { grab = false; alpha = 1; held = true }
+        }
+        near = false
+    }
+    private func copy(_ cb: MTLCommandBuffer, _ t: MTLTexture) {
+        guard !t.isFramebufferOnly else { return }
+        if kept == nil || kept?.width != t.width || kept?.height != t.height || kept?.pixelFormat != t.pixelFormat {
+            let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: t.pixelFormat, width: t.width, height: t.height, mipmapped: false)
+            d.storageMode = .private; d.usage = .shaderRead; kept = t.device.makeTexture(descriptor: d)
+        }
+        guard let k = kept, let blit = cb.makeBlitCommandEncoder() else { return }
+        blit.copy(from: t, to: k); blit.endEncoding(); have = true
+    }
+    private func draw(_ cb: MTLCommandBuffer, _ t: MTLTexture) {
+        guard have, let k = kept else { return }
+        if pipe == nil {
+            do {
+                let lib = try t.device.makeLibrary(source: SLDissolve.source, options: nil)
+                let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: "sl_vert"); d.fragmentFunction = lib.makeFunction(name: "sl_frag")
+                let c = d.colorAttachments[0]!; c.pixelFormat = t.pixelFormat; c.isBlendingEnabled = true
+                c.sourceRGBBlendFactor = .sourceAlpha; c.destinationRGBBlendFactor = .oneMinusSourceAlpha; c.sourceAlphaBlendFactor = .zero; c.destinationAlphaBlendFactor = .one
+                pipe = try t.device.makeRenderPipelineState(descriptor: d)
+            } catch { broken = true; NSLog("CELLS SALTLINE dissolve %@", "\(error)"); return }
+        }
+        let p = MTLRenderPassDescriptor(); p.colorAttachments[0].texture = t; p.colorAttachments[0].loadAction = .load; p.colorAttachments[0].storeAction = .store
+        guard let pi = pipe, let enc = cb.makeRenderCommandEncoder(descriptor: p) else { return }
+        var a: Float = alpha * alpha * (3 - 2 * alpha)
+        enc.setRenderPipelineState(pi); enc.setFragmentTexture(k, index: 0); enc.setFragmentBytes(&a, length: 4, index: 0)
+        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); enc.endEncoding()
+    }
+    static let source = """
+    #include <metal_stdlib>
+    using namespace metal;
+    struct SLV { float4 position [[position]]; };
+    vertex SLV sl_vert(uint vid [[vertex_id]]) { float2 p = float2(vid == 1 ? 3.0 : -1.0, vid == 2 ? 3.0 : -1.0); SLV o; o.position = float4(p, 0.0, 1.0); return o; }
+    fragment half4 sl_frag(SLV in [[stage_in]], constant float &a [[buffer(0)]], texture2d<half> last [[texture(0)]]) {
+        return half4(last.read(uint2(in.position.xy)).rgb, half(a)); }
+    """
+}
+
+// MARK: - Shapes
+
+/// A plate with cut corners (the lettering's own corner).
+struct SLCut: Shape {
+    var c: CGFloat = 12; var tl = true, tr = true, br = true, bl = true
+    func path(in r: CGRect) -> Path {
+        let a: CGFloat = tl ? c : 0, b: CGFloat = tr ? c : 0, d: CGFloat = br ? c : 0, e: CGFloat = bl ? c : 0
+        var p = Path()
+        p.move(to: CGPoint(x: r.minX + a, y: r.minY)); p.addLine(to: CGPoint(x: r.maxX - b, y: r.minY)); p.addLine(to: CGPoint(x: r.maxX, y: r.minY + b))
+        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY - d)); p.addLine(to: CGPoint(x: r.maxX - d, y: r.maxY)); p.addLine(to: CGPoint(x: r.minX + e, y: r.maxY))
+        p.addLine(to: CGPoint(x: r.minX, y: r.maxY - e)); p.addLine(to: CGPoint(x: r.minX, y: r.minY + a)); p.closeSubpath()
+        return p
+    }
+}
+
+/// The game's own lettering: squared letters of one stroke with cut corners; the last E's middle bar runs on as the salt line (the horizon
+/// behind the car). Drawn from the rectangle's top left, `tall` high; the line ends at `to` (points from the left; 0: no line).
+struct SLWord: Shape {
+    var tall: CGFloat = 44; var to: CGFloat = 0
+    var animatableData: CGFloat { get { return to } set { to = newValue } }
+    private static let wide: [Character: CGFloat] = ["S": 0.98, "A": 1.16, "L": 0.78, "T": 1.0, "I": 0, "N": 1.02, "E": 0.86]
+    private static let closer: [String: CGFloat] = ["LT": -0.2, "TL": 0.02, "LI": -0.02]
+    /// Where the lettering ends (without the line).
+    static func width(_ tall: CGFloat) -> CGFloat {
+        let t: CGFloat = tall * 0.15, h: CGFloat = tall - t; var x: CGFloat = 0, before = ""
+        for ch in "SALTLINE" { x += (closer[before + String(ch)] ?? 0) * tall; x += (wide[ch] ?? 0) * h + t + 0.34 * tall; before = String(ch) }
+        return x - 0.34 * tall
+    }
+    private func strokes(_ ch: Character, _ w: CGFloat, _ e: CGFloat) -> [[CGPoint]] {
+        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { return CGPoint(x: x, y: y) }
+        let q: CGFloat = 0.3, z: CGFloat = 0.24
+        switch ch {
+        case "S": return [[p(w + e, 0), p(q, 0), p(0, z), p(0, 0.5), p(w, 0.5), p(w, 1 - z), p(w - q, 1), p(-e, 1)]]
+        case "A": return [[p(0, 1 + e), p(0, q), p(q, 0), p(w - q, 0), p(w, q), p(w, 1 + e)], [p(0, 0.62), p(w, 0.62)]]
+        case "L": return [[p(0, -e), p(0, 1), p(w + e, 1)]]
+        case "T": return [[p(-e, 0), p(w + e, 0)], [p(w / 2, 0), p(w / 2, 1 + e)]]
+        case "I": return [[p(0, -e), p(0, 1 + e)]]
+        case "N": return [[p(0, 1 + e), p(0, 0), p(w - q, 0), p(w, q), p(w, 1 + e)]]
+        default: return [[p(w + e, 0), p(0, 0), p(0, 1), p(w + e, 1)], [p(0, 0.5), p(w + e, 0.5)]]
+        }
+    }
+    func path(in r: CGRect) -> Path {
+        let t: CGFloat = tall * 0.15, k: CGFloat = t / 2, h: CGFloat = tall - t
+        var line = Path(); var x: CGFloat = r.minX, before = ""
+        for ch in "SALTLINE" {
+            let w: CGFloat = SLWord.wide[ch] ?? 0; x += (SLWord.closer[before + String(ch)] ?? 0) * tall
+            for s in strokes(ch, w, k / h) {
+                for (i, q) in s.enumerated() {
+                    let at = CGPoint(x: x + k + q.x * h, y: r.minY + k + q.y * h)
+                    if i == 0 { line.move(to: at) } else { line.addLine(to: at) }
+                }
+            }
+            x += w * h + t + 0.34 * tall; before = String(ch)
+        }
+        let end: CGFloat = x - 0.34 * tall
+        if to > end { let y: CGFloat = r.minY + k + 0.5 * h; line.move(to: CGPoint(x: end - 1, y: y)); line.addLine(to: CGPoint(x: to, y: y)) }
+        return line.strokedPath(StrokeStyle(lineWidth: t, lineCap: .butt, lineJoin: .miter, miterLimit: 4))
+    }
+}
+
+/// A row of slanted dashes, as a road's broken line: `of` of them, the first `lit` bright.
+struct SLDashes: Shape {
+    var from: Int; var upTo: Int; var of: Int; var gap: CGFloat = 3; var lean: CGFloat = 3
+    func path(in r: CGRect) -> Path {
+        var p = Path(); let each: CGFloat = (r.width - lean + gap) / CGFloat(of)
+        var i = from
+        while i < upTo {
+            let x: CGFloat = r.minX + CGFloat(i) * each, w: CGFloat = each - gap
+            p.move(to: CGPoint(x: x + lean, y: r.minY)); p.addLine(to: CGPoint(x: x + lean + w, y: r.minY))
+            p.addLine(to: CGPoint(x: x + w, y: r.maxY)); p.addLine(to: CGPoint(x: x, y: r.maxY)); p.closeSubpath(); i += 1
+        }
+        return p
+    }
+}
+struct SLRoad: Shape {
+    let points: [CGPoint]
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        for (i, q) in points.enumerated() {
+            let at = CGPoint(x: r.midX + (q.x - 0.5) * r.height, y: r.minY + q.y * r.height)
+            if i == 0 { p.move(to: at) } else { p.addLine(to: at) }
+        }
+        return p
+    }
+}
+struct SLChevron: Shape {
+    var right: Bool
+    func path(in r: CGRect) -> Path {
+        var p = Path(); let tip: CGFloat = right ? r.maxX : r.minX, tail: CGFloat = right ? r.minX : r.maxX
+        p.move(to: CGPoint(x: tail, y: r.minY)); p.addLine(to: CGPoint(x: tip, y: r.midY)); p.addLine(to: CGPoint(x: tail, y: r.maxY))
+        return p
+    }
+}
+
+// MARK: - The instruments
+
+struct SLRevStrip: View {
+    @ObservedObject var rev: SLRev
+    var body: some View {
+        let n: Int = rev.lit
+        return ZStack {
+            SLDashes(from: 0, upTo: 12, of: 12).fill(SL.line.opacity(0.2))
+            SLDashes(from: 0, upTo: min(n, 8), of: 12).fill(SL.line)
+            SLDashes(from: 8, upTo: max(8, min(n, 10)), of: 12).fill(SL.sea)
+            SLDashes(from: 10, upTo: max(10, n), of: 12).fill(SL.lamp)
+        }.frame(width: 146, height: 5)
+    }
+}
+struct SLSpeedTab: View {
+    @ObservedObject var speed: SLSpeed
+    let rev: SLRev; let mph: Bool
+    var body: some View {
+        let v = speed.v
+        return ZStack(alignment: .topLeading) {
+            SLCut(c: 14, br: false, bl: false).fill(SL.ink.opacity(0.66))
+            SLRevStrip(rev: rev).offset(x: 15, y: 9)
+            Text(String(v.speed)).font(SL.font(37, .heavy)).foregroundColor(SL.line).lineLimit(1).minimumScaleFactor(0.7).frame(width: 90, height: 42, alignment: .trailing).offset(x: 4, y: 16)
+            Text(mph ? "MPH" : "KM/H").font(SL.font(9, .bold)).foregroundColor(SL.line.opacity(0.8)).offset(x: 99, y: 41)
+            Rectangle().fill(SL.line.opacity(0.25)).frame(width: 1, height: 28).offset(x: 137, y: 24)
+            Text(v.gear).font(SL.font(24, .heavy)).foregroundColor(SL.line).frame(width: 34, height: 40).offset(x: 139, y: 17)
+        }.frame(width: 176, height: 66)
+            .accessibilityElement(children: .ignore).accessibilityLabel("\(v.speed) \(mph ? "miles" : "kilometres") per hour, gear \(v.gear)")
+    }
+}
+struct SLFpsText: View {
+    @ObservedObject var speed: SLSpeed
+    var body: some View { Text(speed.v.fps > 0 ? "\(speed.v.fps) FPS" : "").font(SL.font(9, .semibold)).foregroundColor(SL.line.opacity(0.85)) }
+}
+struct SLClockTab: View {
+    @ObservedObject var clock: SLClock
+    var body: some View {
+        let c = clock.v
+        return VStack(spacing: 4) {
+            VStack(spacing: 1) {
+                Text(c.time).font(SL.font(24, .bold)).foregroundColor(SL.line).lineLimit(1).minimumScaleFactor(0.5)
+                Text(c.under).font(SL.font(8.5, .semibold)).foregroundColor(SL.line.opacity(0.82)).lineLimit(1)
+            }.frame(width: 196, height: 50).background(SLCut(c: 12, tl: false, tr: false).fill(SL.ink.opacity(0.62)))
+            if !c.apart.isEmpty {
+                Text(c.apart).font(SL.font(13, .bold)).foregroundColor(c.good ? SL.sea : SL.lamp).frame(width: 82, height: 22)
+                    .background(SLCut(c: 6, tl: false, tr: false).fill(SL.ink.opacity(0.7)))
+            }
+        }
+    }
+}
+struct SLMapTab: View {
+    @ObservedObject var place: SLPlace
+    var body: some View {
+        let tall: CGFloat = 88
+        let done: [CGPoint] = Array(place.road.prefix(1 + Int(place.along * Double(max(0, place.road.count - 1)))))
+        let at: CGPoint = place.at(place.along)
+        return ZStack(alignment: .topLeading) {
+            SLCut(c: 12, tl: false, tr: false).fill(SL.ink.opacity(0.55))
+            SLRoad(points: place.road).stroke(SL.line.opacity(0.38), style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)).frame(width: 60, height: tall).offset(y: 14)
+            SLRoad(points: done + [at]).stroke(SL.line, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round)).frame(width: 60, height: tall).offset(y: 14)
+            ForEach(0..<4, id: \.self) { k in tick(Double(k) / 3, tall) }
+            Circle().fill(SL.sea).overlay(Circle().stroke(SL.line, lineWidth: 1.6)).frame(width: 10, height: 10)
+                .position(x: 30 + (at.x - 0.5) * tall, y: 14 + at.y * tall)
+        }.frame(width: 60, height: 116).accessibilityHidden(true)
+    }
+    private func tick(_ f: Double, _ tall: CGFloat) -> some View {
+        let p: CGPoint = place.at(f); let ends: Bool = f < 0.01 || f > 0.99
+        return Rectangle().fill(SL.line.opacity(ends ? 1 : 0.7)).frame(width: ends ? 14 : 9, height: 1.5).position(x: 30 + (p.x - 0.5) * tall, y: 14 + p.y * tall)
+    }
+}
+
+// MARK: - The controls
+
+/// One key's look: ink inside, a white edge; pressed, it fills with light.
+struct SLKey<Inside: View>: View {
+    var w: CGFloat; var h: CGFloat; var cut: SLCut; var down: Bool; var k: Double; @ViewBuilder var inside: () -> Inside
+    var body: some View {
+        ZStack {
+            cut.fill(down ? SL.line.opacity(0.42) : SL.ink.opacity(min(0.8, 0.3 * k)))
+            cut.stroke(SL.line.opacity(down ? 1 : min(1, 0.55 * k)), lineWidth: 1.5)
+            inside()
+        }.frame(width: w, height: h)
+    }
+}
+/// Left and right: one area for both, so a thumb may slide from one to the other without letting go.
+struct SLArrows: View {
+    let game: Game; let k: Double; let z: CGFloat
+    @GestureState private var held: Int = 0
+    var body: some View {
+        let w: CGFloat = 80 * z, h: CGFloat = 78 * z, out: CGFloat = 18
+        let mark = StrokeStyle(lineWidth: 5 * z, lineCap: .butt, lineJoin: .miter)
+        return HStack(spacing: 6) {
+            SLKey(w: w, h: h, cut: SLCut(c: 14 * z, tr: false, br: false), down: held < 0, k: k) { SLChevron(right: false).stroke(SL.line.opacity(min(1, 0.95 * k)), style: mark).frame(width: 14 * z, height: 28 * z) }
+            SLKey(w: w, h: h, cut: SLCut(c: 14 * z, tl: false, bl: false), down: held > 0, k: k) { SLChevron(right: true).stroke(SL.line.opacity(min(1, 0.95 * k)), style: mark).frame(width: 14 * z, height: 28 * z) }
+        }.padding(out).contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .local).updating($held) { v, s, _ in s = v.location.x < out + w + 3 ? -1 : 1 })
+            .onChange(of: held) { _, now in game.pedal("LEFT", now < 0); game.pedal("RIGHT", now > 0) }
+            .onDisappear { game.pedal("LEFT", false); game.pedal("RIGHT", false) }
+            .accessibilityElement().accessibilityLabel("Steering arrows, left and right").accessibilityAddTraits(.allowsDirectInteraction)
+            .padding(-out)
+    }
+}
+/// A pad the thumb slides on: the further from where it was put down, the more the wheels turn.
+struct SLSlide: View {
+    let k: Double; let z: CGFloat
+    @GestureState private var at: CGFloat? = nil
+    var body: some View {
+        let w: CGFloat = 170 * z, h: CGFloat = 70 * z; let knob: CGFloat = (at ?? 0) * (w / 2 - 34 * z)
+        return ZStack {
+            SLKey(w: w, h: h, cut: SLCut(c: 14 * z), down: false, k: k) {
+                HStack {
+                    SLChevron(right: false).stroke(SL.line.opacity(0.6 * k), lineWidth: 3).frame(width: 8 * z, height: 16 * z); Spacer()
+                    SLChevron(right: true).stroke(SL.line.opacity(0.6 * k), lineWidth: 3).frame(width: 8 * z, height: 16 * z)
+                }.padding(.horizontal, 14 * z)
+            }
+            SLKey(w: 54 * z, h: h - 12, cut: SLCut(c: 10 * z), down: at != nil, k: k * 1.4) { Rectangle().fill(SL.line).frame(width: 3, height: 24 * z) }.offset(x: knob)
+        }.padding(18).contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 0).updating($at) { v, s, _ in s = max(-1, min(1, v.translation.width / (62 * z))) })
+            .onChange(of: at) { _, now in SLSteer.shared.thumb = Float(now ?? 0) }
+            .onDisappear { SLSteer.shared.thumb = 0 }
+            .accessibilityElement().accessibilityLabel("Steering pad, slide left or right").accessibilityAddTraits(.allowsDirectInteraction)
+            .padding(-18)
+    }
+}
+struct SLPedal: View {
+    let game: Game; let name: String; let w: CGFloat; let h: CGFloat; let bars: Int; let k: Double; let z: CGFloat
+    @GestureState private var held = false
+    var body: some View {
+        SLKey(w: w * z, h: h * z, cut: SLCut(c: 14 * z), down: held, k: k) {
+            VStack(spacing: 10 * z) {
+                VStack(spacing: 4.5 * z) { ForEach(0..<bars, id: \.self) { _ in Rectangle().fill(SL.line.opacity(min(1, 0.95 * k))).frame(width: 31 * z, height: 3.5 * z) } }
+                Text(name).font(SL.font(9 * z, .bold)).foregroundColor(SL.line.opacity(min(1, 0.95 * k)))
+            }
+        }.padding(8).contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 0).updating($held) { _, s, _ in s = true })
+            .onChange(of: held) { _, now in game.pedal(name, now) }
+            .onDisappear { game.pedal(name, false) }
+            .accessibilityElement().accessibilityLabel(name == "GAS" ? "Throttle" : "Brake, and reverse at a standstill").accessibilityAddTraits(.allowsDirectInteraction)
+            .padding(-8)
+    }
+}
+
+/// Everything on the glass while driving. size: the whole screen; edge: what the phone's corners and island take.
+struct SLHud: View {
+    @ObservedObject var flow: SLFlow; @ObservedObject var set: SLSettings; let game: Game; let size: CGSize; let edge: EdgeInsets
+    private var side: CGFloat { return max(20, max(edge.leading, edge.trailing)) }
+    var body: some View {
+        let z: CGFloat = set.scale, k: Double = set.strongness, low: CGFloat = size.height - 24
+        let steerWide: CGFloat = 166 * z, pedalWide: CGFloat = 164 * z
+        let steerX: CGFloat = set.pedalsLeft == 1 ? size.width - side - steerWide : side
+        let pedalX: CGFloat = set.pedalsLeft == 1 ? side : size.width - side - pedalWide
+        let speedX: CGFloat = side + max(steerWide, pedalWide) + 20
+        return ZStack(alignment: .topLeading) {
+            SLMapTab(place: flow.place).offset(x: side).allowsHitTesting(false)
+            SLClockTab(clock: flow.clock).frame(width: size.width).allowsHitTesting(false)
+            SLSpeedTab(speed: flow.speed, rev: flow.rev, mph: set.mph == 1).offset(x: speedX, y: size.height - 66).allowsHitTesting(false)
+            SLFpsText(speed: flow.speed).offset(x: side + 70, y: 8).allowsHitTesting(false)
+            pauseKey.offset(x: size.width - side - 52, y: 0)
+            if !flow.pad {
+                if set.steer == 0 { SLArrows(game: game, k: k, z: z).offset(x: steerX, y: low - 78 * z) }
+                else if set.steer == 1 { SLSlide(k: k, z: z).offset(x: steerX, y: low - 74 * z) }
+                pedals(z, k).offset(x: pedalX, y: low - 124 * z)
+            }
+            SLMessages(flow: flow, size: size, side: side)
+        }.frame(width: size.width, height: size.height, alignment: .topLeading)
+    }
+    private var pauseKey: some View {
+        Button { flow.pause() } label: {
+            ZStack(alignment: .top) {
+                Rectangle().fill(Color.white.opacity(0.001)).frame(width: 60, height: 60)
+                SLCut(c: 10, tl: false, tr: false).fill(SL.ink.opacity(0.55)).frame(width: 44, height: 44)
+                HStack(spacing: 7) { Rectangle().fill(SL.line).frame(width: 4, height: 16); Rectangle().fill(SL.line).frame(width: 4, height: 16) }.padding(.top, 14)
+            }
+        }.buttonStyle(SLPress()).accessibilityLabel("Pause")
+    }
+    private func pedals(_ z: CGFloat, _ k: Double) -> some View {
+        let gas = SLPedal(game: game, name: "GAS", w: 80, h: 124, bars: 6, k: k, z: z), brake = SLPedal(game: game, name: "BRAKE", w: 76, h: 78, bars: 3, k: k, z: z)
+        return HStack(alignment: .bottom, spacing: 8 * z) { if set.pedalsLeft == 1 { gas; brake } else { brake; gas } }
+    }
+}
+
+/// What the game says while driving: the lap just driven, the countdown, one line of advice, the first-time hints.
+struct SLMessages: View {
+    @ObservedObject var flow: SLFlow; let size: CGSize; let side: CGFloat
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            if flow.phase == .countdown, flow.count > 0 { countdown.frame(width: size.width).offset(y: size.height * 0.27) }
+            if let f = flow.flash { banner(f).frame(width: size.width).offset(y: 84).transition(.opacity) }
+            if let n = flow.notice { advice(n).frame(width: size.width).offset(y: flow.flash == nil ? 88 : 150) }
+            if flow.hints { hints }
+        }.animation(.easeOut(duration: 0.18), value: flow.flash)
+    }
+    private var countdown: some View {
+        VStack(spacing: 8) {
+            Text(String(flow.count)).font(SL.font(52, .heavy)).foregroundColor(SL.line)
+            ZStack {
+                SLDashes(from: 0, upTo: 3, of: 3, gap: 5, lean: 4).fill(SL.line.opacity(0.22))
+                SLDashes(from: 0, upTo: 4 - flow.count, of: 3, gap: 5, lean: 4).fill(SL.lamp)
+            }.frame(width: 130, height: 8)
+        }.frame(width: 172, height: 98).background(SLCut(c: 16).fill(SL.ink.opacity(0.66))).allowsHitTesting(false)
+    }
+    private func banner(_ f: SLFlash) -> some View {
+        VStack(spacing: 2) {
+            Text(f.title).font(SL.font(f.under.isEmpty ? 34 : 28, .heavy)).foregroundColor(f.good ? SL.sea : SL.line)
+            if !f.under.isEmpty { Text(f.under).font(SL.font(11, .bold)).foregroundColor(SL.line.opacity(0.9)) }
+        }.padding(.horizontal, 24).padding(.vertical, 8).background(SLCut(c: 12).fill(SL.ink.opacity(0.7))).allowsHitTesting(false)
+    }
+    private func advice(_ n: SLNotice) -> some View {
+        HStack(spacing: 14) {
+            Text(n.text).font(SL.font(12, .semibold)).foregroundColor(SL.line)
+            if !n.action.isEmpty {
+                Button { flow.backOnRoad() } label: {
+                    Text(n.action).font(SL.font(12, .heavy)).foregroundColor(SL.ink).padding(.horizontal, 14).frame(height: 36).background(SLCut(c: 8, tr: false, bl: false).fill(SL.line))
+                }.buttonStyle(SLPress())
+            }
+        }.padding(.horizontal, 16).padding(.vertical, 8).background(SLCut(c: 10).fill(SL.ink.opacity(0.74)))
+    }
+    private var hints: some View {
+        let left: Bool = SLSettings.shared.pedalsLeft == 1; let way: Int = SLSettings.shared.steer
+        let steerText: String = way == 0 ? "Hold to steer" : (way == 1 ? "Slide to steer" : "Turn the phone to steer")
+        return ZStack(alignment: .topLeading) {
+            tip(steerText).frame(width: size.width - side * 2, alignment: left ? .trailing : .leading).offset(x: side, y: size.height - 146)
+            tip("Brake. Hold at a standstill to reverse").frame(width: size.width - side * 2, alignment: left ? .leading : .trailing).offset(x: side, y: size.height - 186)
+            tip("Drag anywhere else to look around").frame(width: size.width).offset(y: size.height * 0.52)
+        }.allowsHitTesting(false)
+    }
+    private func tip(_ t: String) -> some View {
+        Text(t).font(SL.font(11.5, .semibold)).foregroundColor(SL.ink).padding(.horizontal, 12).frame(height: 28).background(SLCut(c: 7, tr: false, bl: false).fill(SL.line.opacity(0.94)))
+    }
+}
+
+// MARK: - The menus
+
+struct SLPress: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View { configuration.label.opacity(configuration.isPressed ? 0.6 : 1).scaleEffect(configuration.isPressed ? 0.97 : 1) }
+}
+struct SLButton: View {
+    let title: String; var under = ""; var main = false; var w: CGFloat = 240; var h: CGFloat = 50; let act: () -> Void
+    var body: some View {
+        let cut = SLCut(c: 12, tr: false, bl: false)
+        return Button(action: act) {
+            ZStack(alignment: .leading) {
+                if main { cut.fill(SL.line) } else { cut.fill(SL.ink.opacity(0.45)); cut.stroke(SL.line.opacity(0.45), lineWidth: 1.2) }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title).font(SL.font(main ? 18 : 15, .heavy)).foregroundColor(main ? SL.ink : SL.line)
+                    if !under.isEmpty { Text(under).font(SL.font(10.5, .semibold)).foregroundColor((main ? SL.ink : SL.line).opacity(0.75)) }
+                }.padding(.leading, 18)
+            }.frame(width: w, height: h).contentShape(Rectangle())
+        }.buttonStyle(SLPress())
+    }
+}
+/// The start screen: a cloud picture of the car on the coast; the name, whose line is the sea's horizon and fills as the coast loads.
+struct SLTitle: View {
+    @ObservedObject var flow: SLFlow; let size: CGSize; let side: CGFloat
+    static let picture: UIImage? = {
+        guard let data = Bundle.main.url(forResource: "Data", withExtension: nil) else { return nil }
+        return UIImage(contentsOfFile: data.appendingPathComponent("games/art/title.jpg").path)
+    }()
+    /// How far down the picture its horizon lies (0 to 1): the name's line is laid on it.
+    static let horizon: CGFloat = 0.1845
+    var body: some View {
+        let tall: CGFloat = 44; let end: CGFloat = SLWord.width(tall); let room: CGFloat = size.width - side - 4 - end
+        let line: CGFloat = end + room * CGFloat(flow.loaded)
+        return ZStack(alignment: .topLeading) {
+            SL.ink
+            if let p = SLTitle.picture { Image(uiImage: p).resizable().scaledToFill().frame(width: size.width, height: size.height).clipped() }
+            SL.shade([(0.74, 0), (0.5, 0.26), (0, 0.54)])
+            SLWord(tall: tall, to: line).fill(SL.line).frame(width: size.width, height: tall).offset(x: side + 4, y: size.height * SLTitle.horizon - tall / 2)
+                .animation(.easeOut(duration: 0.9), value: flow.loaded).accessibilityElement().accessibilityLabel("SALTLINE")
+            if flow.ready { menu.offset(x: side + 4, y: size.height - 56 - 180).transition(.opacity) }
+            else { Text(flow.trouble.isEmpty ? "Loading the coast" : flow.trouble).font(SL.font(11, .semibold)).foregroundColor(SL.line.opacity(0.92)).offset(x: side + 4, y: size.height - 56) }
+        }.frame(width: size.width, height: size.height).contentShape(Rectangle()).animation(.easeOut(duration: 0.35), value: flow.ready)
+    }
+    private var menu: some View {
+        let under: String = flow.best.lap > 0 ? "\(SLFlow.trialLaps) laps, best lap " + SL.clock(flow.best.lap, 2) : "\(SLFlow.trialLaps) laps against the clock"
+        return VStack(alignment: .leading, spacing: 10) {
+            SLButton(title: "TIME TRIAL", under: under, main: true, h: 60) { flow.start(.trial) }
+            SLButton(title: "FREE DRIVE") { flow.start(.free) }
+            SLButton(title: "SETTINGS") { flow.showSettings = true; SLBeep.tap() }
+        }
+    }
+}
+struct SLHeading: View {
+    let text: String; var colour: Color = SL.line; var w: CGFloat = 240
+    var body: some View { VStack(alignment: .leading, spacing: 10) { Text(text).font(SL.font(29, .heavy)).foregroundColor(colour).fixedSize(); Rectangle().fill(SL.line).frame(width: w, height: 3) } }
+}
+struct SLPause: View {
+    @ObservedObject var flow: SLFlow; @ObservedObject var clock: SLClock; let game: Game; let size: CGSize; let side: CGFloat
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            SL.shade([(0.88, 0), (0.64, 0.34), (0.12, 0.7)])
+            VStack(alignment: .leading, spacing: 10) {
+                SLHeading(text: "PAUSED").padding(.bottom, 8)
+                SLButton(title: "RESUME", main: true, h: 58) { flow.resume() }
+                SLButton(title: "RESTART") { flow.restart() }
+                SLButton(title: "SETTINGS") { flow.showSettings = true; SLBeep.tap() }
+                HStack(spacing: 10) {
+                    SLButton(title: "START SCREEN") { flow.toTitle() }
+                    if game.onExit != nil { SLButton(title: "LIBRARY", w: 150) { game.exit() } }
+                }
+            }.offset(x: side + 4, y: 34)
+            VStack(alignment: .trailing, spacing: 4) {
+                Text(clock.v.under).font(SL.font(11, .bold)).foregroundColor(SL.line.opacity(0.85))
+                Text(clock.v.time).font(SL.font(28, .heavy)).foregroundColor(SL.line)
+            }.padding(.horizontal, 16).padding(.vertical, 10).background(SLCut(c: 12).fill(SL.ink.opacity(0.6))).frame(width: size.width - side * 2, alignment: .trailing).offset(x: side, y: 34)
+        }.frame(width: size.width, height: size.height).contentShape(Rectangle())
+    }
+}
+struct SLResults: View {
+    @ObservedObject var flow: SLFlow; let r: SLResult; let mph: Bool; let size: CGSize; let side: CGFloat
+    var body: some View {
+        let title: String = r.newLap ? "NEW BEST LAP" : (r.newTotal ? "NEW BEST TIME" : "FINISH")
+        let good: Bool = r.newLap || r.newTotal
+        return ZStack(alignment: .topLeading) {
+            SL.shade([(0.9, 0), (0.76, 0.5), (0.35, 1)])
+            VStack(alignment: .leading, spacing: 0) {
+                SLHeading(text: title, colour: good ? SL.sea : SL.line, w: 560).padding(.bottom, 14)
+                ForEach(r.laps.indices, id: \.self) { i in row(i) }
+                HStack(spacing: 44) {
+                    fact(r.laps.count == 3 ? "ALL THREE" : "TOGETHER", SL.clock(r.total, 2), r.newTotal)
+                    fact("TOP SPEED", "\(Int((mph ? r.top * 0.621371 : r.top).rounded())) " + (mph ? "mph" : "km/h"), false)
+                    if r.before > 0 { fact("BEST LAP BEFORE", SL.clock(r.before, 2), false) }
+                }.padding(.top, 16).padding(.bottom, 22)
+                HStack(spacing: 12) {
+                    SLButton(title: "DRIVE AGAIN", main: true, h: 56) { flow.restart() }
+                    SLButton(title: "START SCREEN", w: 210, h: 56) { flow.toTitle() }
+                }
+            }.offset(x: side + 4, y: 34)
+        }.frame(width: size.width, height: size.height).contentShape(Rectangle())
+    }
+    private func row(_ i: Int) -> some View {
+        let t: Double = r.laps[i], isBest: Bool = t == r.best; let colour: Color = isBest && r.newLap ? SL.sea : SL.line
+        let note: String = isBest ? "BEST" : SL.apart(t - r.best)
+        return HStack(alignment: .firstTextBaseline, spacing: 0) {
+            Text("LAP \(i + 1)").font(SL.font(12, .bold)).foregroundColor(SL.line.opacity(0.78)).frame(width: 92, alignment: .leading)
+            Text(SL.clock(t, 2)).font(SL.font(25, .heavy)).foregroundColor(colour).frame(width: 170, alignment: .leading)
+            Text(note).font(SL.font(13, .bold)).foregroundColor(isBest ? colour : SL.line.opacity(0.78))
+        }.frame(height: 40)
+    }
+    private func fact(_ name: String, _ v: String, _ good: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 4) { Text(name).font(SL.font(10.5, .bold)).foregroundColor(SL.line.opacity(0.78)); Text(v).font(SL.font(22, .heavy)).foregroundColor(good ? SL.sea : SL.line) }
+    }
+}
+
+/// Eleven steps, set by touching or sliding along the dashes.
+struct SLSteps: View {
+    @Binding var v: Int; let name: String
+    var body: some View {
+        let w: CGFloat = 200
+        return ZStack(alignment: .leading) {
+            SLDashes(from: 0, upTo: 10, of: 10, gap: 4, lean: 4).fill(SL.line.opacity(0.22))
+            SLDashes(from: 0, upTo: v, of: 10, gap: 4, lean: 4).fill(SL.line)
+        }.frame(width: w, height: 18).padding(.vertical, 13).contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 0).onChanged { g in let n: Int = max(0, min(10, Int((g.location.x / w * 10 + 0.6).rounded(.down)))); if n != v { v = n } })
+            .accessibilityElement().accessibilityLabel(name).accessibilityValue("\(v) of 10")
+            .accessibilityAdjustableAction { d in if d == .increment { v = min(10, v + 1) } else if d == .decrement { v = max(0, v - 1) } }
+    }
+}
+struct SLChoice: View {
+    @Binding var v: Int; let names: [String]
+    var body: some View {
+        HStack(spacing: 4) { ForEach(names.indices, id: \.self) { i in one(i) } }.frame(width: 204)
+    }
+    private func one(_ i: Int) -> some View {
+        let on: Bool = i == v; let cut = SLCut(c: 6, tr: false, bl: false)
+        return Button { v = i; SLBeep.tap() } label: {
+            ZStack { cut.fill(on ? SL.line : SL.ink.opacity(0.5)); cut.stroke(SL.line.opacity(on ? 1 : 0.35), lineWidth: 1); Text(names[i]).font(SL.font(10.5, .bold)).foregroundColor(on ? SL.ink : SL.line) }
+                .frame(height: 30).padding(.vertical, 7).contentShape(Rectangle())
+        }.buttonStyle(SLPress()).accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+struct SLSettingsScreen: View {
+    @ObservedObject var flow: SLFlow; @ObservedObject var set: SLSettings; let size: CGSize; let side: CGFloat
+    @State private var sure = false
+    var body: some View {
+        let w: CGFloat = size.width - side * 2 - 8
+        return ZStack(alignment: .topLeading) {
+            SL.ink.opacity(0.84)
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .bottom) {
+                    Text("SETTINGS").font(SL.font(24, .heavy)).foregroundColor(SL.line); Spacer()
+                    SLButton(title: "DONE", main: true, w: 112, h: 44) { flow.showSettings = false; SLBeep.tap() }
+                }
+                Rectangle().fill(SL.line).frame(height: 3).padding(.bottom, 2)
+                HStack(alignment: .top, spacing: 0) { left.frame(width: 404); Spacer(); right.frame(width: 394) }
+            }.frame(width: w).offset(x: side + 4, y: 16)
+        }.frame(width: size.width, height: size.height).contentShape(Rectangle())
+    }
+    private func row<C: View>(_ name: String, @ViewBuilder _ control: () -> C) -> some View {
+        HStack { Text(name).font(SL.font(12.5, .semibold)).foregroundColor(SL.line); Spacer(); control() }.frame(height: 46)
+    }
+    private var left: some View {
+        VStack(spacing: 6) {
+            row("Steering") { SLChoice(v: $set.steer, names: ["ARROWS", "SLIDE", "TILT"]) }
+            row(set.steer == 0 ? "Strength (slide, tilt)" : "Steering strength") { SLSteps(v: $set.strength, name: "Steering strength") }
+            row("Camera swipe") { SLSteps(v: $set.camera, name: "Camera swipe") }
+            row("Button size") { SLSteps(v: $set.size, name: "Button size") }
+            row("Button brightness") { SLSteps(v: $set.light, name: "Button brightness") }
+            row("Pedals on the") { SLChoice(v: $set.pedalsLeft, names: ["RIGHT", "LEFT"]) }
+        }
+    }
+    private var right: some View {
+        VStack(spacing: 6) {
+            row("Car sound") { SLSteps(v: $set.car, name: "Car sound") }
+            row("Coast sound") { SLSteps(v: $set.coast, name: "Coast sound") }
+            row("Vibration") { SLChoice(v: Binding(get: { 1 - set.buzz }, set: { set.buzz = 1 - $0 }), names: ["ON", "OFF"]) }
+            row("Speed in") { SLChoice(v: $set.mph, names: ["KM/H", "MPH"]) }
+            row("Frame rate") { SLChoice(v: $set.fps, names: ["HIDE", "SHOW"]) }
+            row("Best times") { erase }
+        }
+    }
+    private var erase: some View {
+        let cut = SLCut(c: 6, tr: false, bl: false); let none: Bool = flow.best.lap <= 0
+        return Button { if sure { flow.eraseTimes(); sure = false } else { sure = true } } label: {
+            ZStack { cut.fill(sure ? SL.lamp : SL.ink.opacity(0.5)); cut.stroke(SL.line.opacity(0.35), lineWidth: 1); Text(none ? "NONE YET" : (sure ? "TOUCH AGAIN TO ERASE" : "ERASE")).font(SL.font(10.5, .bold)).foregroundColor(sure ? SL.ink : SL.line) }
+                .frame(width: 204, height: 30).padding(.vertical, 7).contentShape(Rectangle())
+        }.buttonStyle(SLPress()).disabled(none)
+    }
+}
+/// A fault in plain words (the exact text, small, for whoever repairs it).
+struct SLTrouble: View {
+    let text: String; let size: CGSize; let side: CGFloat
+    private var plain: String {
+        if text.contains("surface-light") || text.contains("no game files") || text.contains("no Data folder") || text.contains("scene ") { return "The coast is not on this iPhone yet. Connect it to the Mac and install the level." }
+        if text.contains("tile or texture") { return "Part of the coast could not be read. Close SALTLINE and open it again. If this comes back, install the level once more." }
+        return "SALTLINE had to stop. Close it and open it again."
+    }
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            SL.ink
+            VStack(alignment: .leading, spacing: 16) {
+                SLWord(tall: 30).fill(SL.line).frame(width: 300, height: 30)
+                Text(plain).font(SL.font(16, .bold)).foregroundColor(SL.line).frame(width: min(560, size.width - side * 2 - 8), alignment: .leading)
+                Text(text).font(.system(size: 10, design: .monospaced)).foregroundColor(SL.line.opacity(0.6)).frame(width: min(640, size.width - side * 2 - 8), alignment: .leading)
+            }.offset(x: side + 4, y: 90)
+        }.frame(width: size.width, height: size.height)
+    }
+}
+
+// MARK: - All of it over the game
+
+struct SLRoot: View {
+    @ObservedObject var flow: SLFlow; @ObservedObject var set: SLSettings; let game: Game; let fault: String
+    var body: some View {
+        GeometryReader { g in
+            let e: EdgeInsets = g.safeAreaInsets
+            let whole = CGSize(width: g.size.width + e.leading + e.trailing, height: g.size.height + e.top + e.bottom)
+            SLScreens(flow: flow, set: set, game: game, fault: fault, size: whole, edge: e).offset(x: -e.leading, y: -e.top)
+        }
+        .onAppear { flow.watchPads() }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in flow.pause() }
+    }
+}
+struct SLScreens: View {
+    @ObservedObject var flow: SLFlow; @ObservedObject var set: SLSettings; let game: Game; let fault: String; let size: CGSize; let edge: EdgeInsets
+    var body: some View {
+        let side: CGFloat = max(20, max(edge.leading, edge.trailing))
+        return ZStack(alignment: .topLeading) {
+            if !fault.isEmpty { SLTrouble(text: fault, size: size, side: side) }
+            else {
+                if flow.phase == .driving || flow.phase == .countdown { SLHud(flow: flow, set: set, game: game, size: size, edge: edge) }
+                if flow.phase == .paused { SLPause(flow: flow, clock: flow.clock, game: game, size: size, side: side) }
+                if flow.phase == .results, let r = flow.result { SLResults(flow: flow, r: r, mph: set.mph == 1, size: size, side: side).transition(.opacity) }
+                if flow.phase == .title { SLTitle(flow: flow, size: size, side: side).transition(.opacity) }
+                if flow.showSettings { SLSettingsScreen(flow: flow, set: set, size: size, side: side) }
+            }
+        }.frame(width: size.width, height: size.height).animation(.easeInOut(duration: 0.5), value: flow.phase == .title).animation(.easeOut(duration: 0.25), value: flow.phase == .results)
+    }
+}
+
+/// Every screen as a picture (Documents/hud-shot.jpg and ui-*.jpg), drawn over a frame the GPU made: looked at without touching the phone.
+@MainActor enum SLShots {
+    static func keep(over picture: UIImage, game: Game, size: CGSize, edge: UIEdgeInsets, scale: CGFloat, to folder: URL) {
+        let flow = SLFlow.shared; let e = EdgeInsets(top: edge.top, leading: edge.left, bottom: edge.bottom, trailing: edge.right)
+        func save(_ name: String) {
+            let view = SLScreens(flow: flow, set: SLSettings.shared, game: game, fault: "", size: size, edge: e)
+            let r = ImageRenderer(content: view); r.scale = scale; r.isOpaque = false
+            guard let over = r.uiImage else { return }
+            let format = UIGraphicsImageRendererFormat(); format.scale = scale; format.opaque = true; let whole = CGRect(origin: .zero, size: size)
+            let out = UIGraphicsImageRenderer(size: size, format: format).image { _ in picture.draw(in: whole); over.draw(in: whole) }
+            try? out.jpegData(compressionQuality: 0.88)?.write(to: folder.appendingPathComponent(name), options: .atomic)
+        }
+        save("hud-shot.jpg")
+        guard LaunchArgs.all.contains("-ui-shots") else { return }
+        for what in ["title", "count", "hints", "pause", "settings", "results"] { flow.pose(what); save("ui-\(what).jpg") }
+        flow.pose("driving")
+    }
+}

@@ -1935,7 +1935,7 @@ final class DriveMode {
             } }
             if routeIndex >= route.points.count - 20 { let shots = shotCount; reset(at: startPoint()); shotCount = shots; laps += 1; needsGround = true }
         }
-        if waiting { th = 0; br = 1 }
+        if waiting || (SL.menu && SLFlow.shared.holding) { th = 0; br = 1 }
         let rounds: Bool = Playback.shared?.ends != nil && Playback.drawnOnce && !LaunchArgs.all.contains("-sprint")          // (-sprint: a stop at the line, as before)
         if !auto, !placed, Playback.shared?.ends != nil { placed = true; if abs(car.u) < 0.5, DriveMode.startIndex == nil, !LaunchArgs.all.contains("-start-m") { reset(at: startPoint()); needsGround = true } }
         if lapShown > 0 { lapShown -= Double(dt) }
@@ -1964,7 +1964,7 @@ final class DriveMode {
         car.roadYaw = here.yaw; car.roadBend = here.bend; car.roadCrest = here.crest
         car.railOn = true; car.railNormal = across0; car.railPoint = (car.newRail ? here.line : SIMD2<Float>(r0.x, r0.y)) + across0 * DriveMode.laneOffset
         car.railGap = DriveMode.railAt - 0.08; car.halfLong = renderer.carLength * 0.5; car.halfWide = renderer.carWidth * 0.5
-        car.parked = waiting || finishedFor >= 0 || (auto && DriveMode.crawlKmh < 0.5)
+        car.parked = waiting || (SL.menu && SLFlow.shared.holding) || finishedFor >= 0 || (auto && DriveMode.crawlKmh < 0.5)
         car.advance(dt, throttleIn: th, brakeIn: br, steerIn: steer, road: roadUnder)
         if !(car.u.isFinite && car.v.isFinite && car.r.isFinite && car.pos.x.isFinite && car.pos.y.isFinite && car.yaw.isFinite) { let shots = shotCount; reset(at: routeIndex); shotCount = shots }
         // The road's edges. The route is the middle of the right-hand lane, 1.8 m right of the road's centre line; the asphalt ends
@@ -1976,6 +1976,7 @@ final class DriveMode {
             let fwd = SIMD2<Float>(e.forward.x, e.forward.y), fwdFirst = SIMD2<Float>(e.headFirst.x, e.headFirst.y), gap = SIMD2<Float>(camPos.x - e.last.x, camPos.y - e.last.y)
             if car.u < 0, simd_dot(car.pos - SIMD2(e.first.x, e.first.y), fwdFirst) < 6.4 { car.u = 0 }          // (backwards past the first picture: it stops there)
             let past: Float = simd_dot(gap, fwd), away: Float = simd_length(gap)
+            if past > -1.5 - car.u * 0.06, away < 45 { SLDissolve.shared.near = true }      // (the last frames before it are kept, one after the other: Saltline.swift)
             if newCamera, past > -0.6, away < 45, away > 30 || (Playback.shared?.firstReady ?? true) {
                 // The camera has reached the last picture: the car and the camera behind it are taken, as they stand to the road, to where the first
                 // begins: the place across it, the angle to it, the speeds, the springs, the height over it and the camera's lag all stay.
@@ -1989,6 +1990,7 @@ final class DriveMode {
                 let z0: Float = car.z - route.height(at: place), z1: Float = route.height(at: to) + z0; let rise: Float = z1 - car.z
                 car.pos = mid + SIMD2<Float>(-sin(yaw1), cos(yaw1)) * across; car.yaw += turn; car.z = z1; car.pitch += climb1 - was.climb; routeIndex = k
                 chase.carry(turn, rise, climb1 - was.climb); camHd += turn; camPos = .zero; camLook = .zero; marks.lift()
+                SLFlow.shared.crossed(late: Double((past + 0.6) / max(car.u, 1))); SLDissolve.shared.begin(0.4)      // the lap line; the old place dissolves into the new
                 if !auto, rounds, timing {                                 // a lap: its time, and on without a pause
                     lastTime = lapClock; lapShown = 5; if wholeLap, best == nil || lapClock < (best ?? 0) { best = lapClock; UserDefaults.standard.set(lapClock, forKey: bestKey) }
                     lapClock = 0; wholeLap = true
@@ -1999,6 +2001,7 @@ final class DriveMode {
                 var gone: Float = 0; while k < route.points.count - 2, gone < 6.6 { gone += simd_length(SIMD2(route.points[k + 1].x - route.points[k].x, route.points[k + 1].y - route.points[k].y)); k += 1 }
                 let c1 = route.points[k], y1 = route.yaws[k]; let turn: Float = y1 - y0
                 car.pos = SIMD2(c1.x, c1.y) + SIMD2(-sin(y1), cos(y1)) * off; car.yaw += turn; camHd += turn; car.z = c1.z - 1.2; routeIndex = k; camPos = .zero; camLook = .zero; marks.lift()
+                SLFlow.shared.crossed(late: Double((simd_dot(gap, fwd) + 0.6) / max(car.u, 1))); SLDissolve.shared.begin(0.4)      // the lap line; the old place dissolves into the new
             }
         }
         let c = route.points[routeIndex], ry = route.yaws[routeIndex]; let t = SIMD2(cos(ry), sin(ry)), nl = SIMD2(-t.y, t.x)
@@ -2184,7 +2187,8 @@ final class DriveMode {
         let struck: Float = car.hit > lastHit + 0.08 ? car.hit : 0; lastHit = car.hit; var bumped: Float = 0
         if onGravel != lastGravel { if spNow > 5 { bumped = 0.45 }; lastGravel = onGravel }
         let pressed: Float = max(max(car.travel[0], car.travel[1]), max(car.travel[2], car.travel[3])); if pressed > 0.052 && lastPressed <= 0.052 && spNow > 10 { bumped = max(bumped, 0.5) }; lastPressed = pressed
-        if newTouch { haptics?.feel(dt: dt, speed: spNow, gear: car.gearNow, struck: struck, bumped: bumped, scrape: car.scrape, absOn: car.absOn, gravel: onGravel, slide: car.slide, edge: edge, wheelSpin: car.wheelSlip, waiting: waiting) }
+        if SLSettings.shared.buzz == 0 { }                              // (vibration off in the settings)
+        else if newTouch { haptics?.feel(dt: dt, speed: spNow, gear: car.gearNow, struck: struck, bumped: bumped, scrape: car.scrape, absOn: car.absOn, gravel: onGravel, slide: car.slide, edge: edge, wheelSpin: car.wheelSlip, waiting: waiting) }
         else { haptics?.step(dt: dt, speed: spNow, gear: car.gearNow, hit: car.hit, absOn: car.absOn, gravel: onGravel, slide: car.slide, wheelSpin: car.wheelSlip, waiting: waiting) }
         if let snd = sound {
             let cut: Float = car.shiftT > 0 ? 0.12 : 1; let load: Float = waiting ? 0 : car.throttle * cut

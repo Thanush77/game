@@ -357,6 +357,12 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         if freeNeedsReload, freePlay { freeNeedsReload = false; startFree() }
         clearInput(); openWorld?.resetClock(); host?.revive(); paused = false; rulesEpoch = 0; lastTime = CACurrentMediaTime(); view?.isPaused = false
     }
+    /// SALTLINE's menus are open: the car stands still in the last picture and nothing is drawn (Saltline.swift); false: on again.
+    func freeze(_ on: Bool) {
+        guard drive != nil else { return }
+        clearInput(); drive?.gas = false; drive?.brakePedal = false; drive?.leftHeld = false; drive?.rightHeld = false
+        lastTime = CACurrentMediaTime(); lastDrawCall = 0; view?.isPaused = on; UIApplication.shared.isIdleTimerDisabled = !on
+    }
     /// The Telegram account changed: this session must not go on.
     func stop() { clearInput(); sound?.stop(); failed = true; paused = true; view?.isPaused = true; hud = "this game session is closed" }
     private var dataFolder: URL? { shipped }
@@ -891,8 +897,9 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             Alive.shared = Alive(device: device, folder: folder, daylight: d.renderer.skyMap.z > 2.5, quiet: d.sound == nil)      // the place's own life: sound, wind, clouds, surf, leaves (Alive.swift; -no-alive)
             surface.skyTexture = d.renderer.sky; surface.skyMap = SIMD4(d.renderer.skyMap.x, d.renderer.skyMap.y, d.renderer.skyMap.z, 1); surface.wetness = 0.85; surface.glowLevel = 1.6
             if d.renderer.skyMap.z > 2.5 { surface.glowLevel = 0.15; surface.wetness = 0.8; d.renderer.beam = 0 }        // daylight: lamps off, no headlight pool, the road drying
+            if SL.hud, Playback.rules { d.reset(at: d.startPoint()) }      // (now that the pictures are known: on the first of them)
             var cam = camera; d.advance(dt: 0.001, surface: nil, camera: &cam, pad: nil); camera = cam
-            surface.reach = 120 * 39.37; surface.loadAll(around: camera.eye, timeout: 6)      // just around the start: the rest streams in while driving
+            surface.reach = 120 * 39.37; surface.loadAll(around: camera.eye, timeout: SL.hud && Playback.rules ? 0.05 : 6)      // (behind the start screen it comes by itself) just around the start: the rest streams in while driving
             var far: Float = 350; if let k = LaunchArgs.all.lastIndex(of: "-reach"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]), v > 50 { far = v }
             surface.reach = far * 39.37                 // the stretch ahead (450 m; -reach M): beyond it the haze has met the backdrop
             var plants: Float = 110; if let k = LaunchArgs.all.lastIndex(of: "-plant-reach"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { plants = v }
@@ -904,6 +911,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             if let old = try? FileManager.default.contentsOfDirectory(atPath: documents.path) { for f in old where f.hasPrefix("drive-shot-") { try? FileManager.default.removeItem(at: documents.appendingPathComponent(f)) } }
             hud = debugText ? "SALTLINE" : ""
             driveHUD.setRoute(d.route.points.map { SIMD2($0.x, $0.y) })
+            if SL.hud { SLFlow.shared.attach(d) { [weak self] on in self?.freeze(on) } }
             NSLog("CELLS DRIVE start level=%@ route=%lld tiles=%lld auto=%@", base, Int64(d.route.points.count), Int64(surface.loadedTileCount), d.auto ? "yes" : "no")
         } catch { fail("SALTLINE: \(error)") }
     }
@@ -919,6 +927,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     @MainActor private func keepHUDShot(over picture: UIImage) {
         guard let w = view?.window else { return }
         let size = w.bounds.size, edge = w.safeAreaInsets
+        if SL.hud { SLShots.keep(over: picture, game: self, size: size, edge: edge, scale: w.screen.scale, to: documents); return }
         let overlay = DriveHUDView(model: driveHUD, game: self, touch: false).padding(EdgeInsets(top: edge.top, leading: edge.left, bottom: edge.bottom, trailing: edge.right)).frame(width: size.width, height: size.height)
         let renderer = ImageRenderer(content: overlay); renderer.scale = w.screen.scale; renderer.isOpaque = false
         guard let hud = renderer.uiImage else { return }
@@ -1130,7 +1139,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     }
 
     func look(dx: Float, dy: Float) {
-        if let d = drive { d.freeLook(dx: dx, dy: dy); return }
+        if let d = drive { let k: Float = SL.hud ? SLSettings.shared.cameraScale : 1; d.freeLook(dx: dx * k, dy: dy * k); return }
         if gameMode, let h = host { h.look.y -= dx * 0.22; h.look.x = max(-70, min(80, h.look.x + dy * 0.22)); return }      // applied to the very next picture
         camera.yaw -= dx * 0.005; camera.pitchUp = max(-1.2, min(1.2, camera.pitchUp - dy * 0.005))
     }
@@ -1200,7 +1209,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             freeSprint = pad.sprint; if pad.jump { freeJump = true }
         }
         if let d = drive {
-            d.steerIn = -move.x; frameThings = []; d.probing = renderer.surface
+            d.steerIn = -move.x + SLSteer.shared.step(dt); frameThings = []; d.probing = renderer.surface
             if driveWaitingSince == 0 || d.needsGround { driveWaitingSince = now; d.needsGround = false; d.waiting = true }
             if d.waiting || driveWaitingSince == now {        // until the level round the car is on the GPU (or 90 s), the car waits
                 let ok = frame % 10 == 0 ? (renderer.surface?.ready(around: d.groundPoint, radius: 100 * 39.37) ?? true) : false
@@ -1210,6 +1219,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             }
             d.advance(dt: dt, surface: renderer.surface, camera: &camera, pad: GCController.current?.extendedGamepad ?? GCController.controllers().first?.extendedGamepad)
             Alive.shared?.step(dt: dt, drive: d, surface: renderer.surface)
+            if SL.hud { SLFlow.shared.step(dt: dt, drive: d, fps: shownFps, battery: frame % 60 == 0 ? UIDevice.current.batteryLevel : -2) }      // laps, countdown, instruments (Saltline.swift)
         } else if following { followPath(now) } else if gameMode { stepGame(now) } else if freePlay { freeWalk(dt) } else { frameThings = []; walk(dt) }
         if freePlay, now - lastLocalSave > 15 { lastLocalSave = now; let tg = now - lastTelegramSave > 300; if tg { lastTelegramSave = now }; saveFree(toTelegram: tg) }
         if let tr = thingRenderer, !frameThings.isEmpty {
@@ -1428,6 +1438,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             } else if let d = drawableNow { upscaler?.finish(cb, into: d.texture) }
         }
         guard let drawable = drawableNow else { return }
+        if drive != nil { SLDissolve.shared.finish(outCB, drawable.texture, dt: dt) }
         if let d = drive, d.wantShot, !drawable.texture.isFramebufferOnly { d.wantShot = false; keepShot(outCB, drawable.texture, name: "drive-shot-\(d.shotCount).png"); d.shotCount += 1 }
         let c0 = CACurrentMediaTime(); mainTimes.encode = max(mainTimes.encode, (c0 - e0) * 1000)
         let run = stats ?? inspectionStats; let used = renderer.lastCellsUsed
@@ -1725,19 +1736,20 @@ struct RootView: View {
     var body: some View {
         ZStack(alignment: .topLeading) {
             GameView(game: game).ignoresSafeArea()
-            if !game.hud.isEmpty {
+            if !game.hud.isEmpty, !SL.hud {
                 Text(game.hud).font(.system(size: 12, design: .monospaced)).foregroundColor(.green).padding(6).background(Color.black.opacity(0.45)).padding(.leading, 60).padding(.top, game.driving ? 150 : 8)
                     .onTapGesture(count: 2) { game.nextScene() }
             }
             VStack { Spacer(); HStack { Spacer()
-                ForEach(game.driving ? [] : game.inspectingSurface ? [] : game.playerControlledWorld ? (game.freePlay ? ["JUMP", "MELEE", "BOLT", "PUSH", "BURN"] : ["MELEE", "BOLT", "PUSH", "BURN"]) : ["JUMP", "FIRE"], id: \.self) { name in
+                ForEach(game.driving || SL.hud ? [] : game.inspectingSurface ? [] : game.playerControlledWorld ? (game.freePlay ? ["JUMP", "MELEE", "BOLT", "PUSH", "BURN"] : ["MELEE", "BOLT", "PUSH", "BURN"]) : ["JUMP", "FIRE"], id: \.self) { name in
                     Text(name).font(.system(size: 13, weight: .bold)).foregroundColor(.white).frame(width: game.driving ? 96 : 74, height: game.driving ? 96 : 74).background(Circle().fill(Color.white.opacity(game.driving ? (name == "GAS" ? 0.26 : 0.16) : 0.18)))
                         .gesture(DragGesture(minimumDistance: 0).onChanged { _ in if game.driving { game.pedal(name, true) } else if game.playerControlledWorld && name == "JUMP" { game.worldJump(true) } else if game.playerControlledWorld { game.worldAction(name, held: true) } else if name == "FIRE" { game.fire = true } else { game.jump = true } }
                             .onEnded { _ in if game.driving { game.pedal(name, false) } else if game.playerControlledWorld && name == "JUMP" { game.worldJump(false) } else if game.playerControlledWorld { game.worldAction(name, held: false) } else if name == "FIRE" { game.fire = false } else { game.jump = false } })
                 }
             }.padding(.trailing, 70).padding(.bottom, 26) }
-            if game.driving { DriveHUDView(model: game.driveHUD, game: game) }
-            if game.onExit != nil {
+            if SL.hud { SLRoot(flow: SLFlow.shared, set: SLSettings.shared, game: game, fault: game.hud.hasPrefix("ERROR") ? game.hud : "") }
+            else if game.driving { DriveHUDView(model: game.driveHUD, game: game) }
+            if game.onExit != nil, !SL.menu {
                 VStack { HStack { Spacer(); Text("EXIT").font(.system(size: 13, weight: .bold)).foregroundColor(.white).padding(10).background(Capsule().fill(Color.white.opacity(0.18))).onTapGesture { game.exit() } }.padding(.trailing, 70).padding(.top, 10); Spacer() }
             }
         }.statusBarHidden(true)

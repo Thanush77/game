@@ -1,0 +1,1 @@
+module TDLibFramework { header "td_stub.h" export * }

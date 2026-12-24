@@ -1,0 +1,37 @@
+# Compile check of the phone app's Swift and Metal on a cloud Mac (Swift cannot be compiled in the agents' containers, and the user's Mac has one lane).
+# Nothing is linked, signed or published. The answer (errors with the real files' names and lines) goes to the branch swift-check, file result.txt:
+#   git fetch -q origin swift-check && git show FETCH_HEAD:result.txt
+# To check work BEFORE it goes to saltline-bake: git push -f origin HEAD:refs/heads/swift-try/<your name>
+# and read swift-check-<your name> in the same way (3 to 6 minutes).
+name: SALTLINE Swift check
+on:
+  push:
+    branches: [saltline-bake, 'swift-try/**']
+    paths: ['Experiments/JSNOWCells/Sources/*.swift', 'Experiments/JSNOWCells/assemble_sources.py', 'Experiments/JSNOWCells/check/**', '.github/workflows/saltline-swift.yml']
+permissions:
+  contents: write
+concurrency: { group: 'saltline-swift-${{ github.ref_name }}', cancel-in-progress: true }
+jobs:
+  check:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Experiments/JSNOWCells
+            Experiments/JSNOWNeuralWorld
+            Experiments/ProvingGround/sim
+            jsnow/Phase0
+      - name: Compile
+        run: |
+          mkdir -p ~/out; xcodebuild -version | tee ~/xcode.txt
+          python3 Experiments/JSNOWCells/check/check.py ~/out/swift.txt || true
+          python3 Experiments/JSNOWCells/metal_check.py Experiments/JSNOWCells/Sources > ~/out/metal.txt 2>&1 || true
+          { git log -1 --format='%h %s'; tr '\n' ' ' < ~/xcode.txt; echo; cat ~/out/swift.txt; echo "--- Metal"; grep -v ': ok' ~/out/metal.txt | head -80; } > ~/out/result.txt; cat ~/out/result.txt
+      - name: Publish the answer
+        if: always()
+        run: |
+          N=${GITHUB_REF_NAME#swift-try/}; [ "$N" = saltline-bake ] && N=''
+          cd ~/out && git init -q . && git add -A && git -c user.name=saltline-check -c user.email=check@users.noreply.github.com commit -qm "swift check of ${GITHUB_SHA::8}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/swift-check${N:+-$N}
