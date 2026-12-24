@@ -114,3 +114,20 @@ The player swipes the camera round the car, all the way. What that camera sees c
   all their pictures are cut, into `saltline-ringp-<pack>-<n>`; the car's part is `saltline-ringp-<pack>-car`. A new cut needs a new number: the Mac does not fetch a number twice.
   The Mac: numbers in `Reports/local/saltline-lane/LOOK360_KM`, fetched by `fetch_playback.sh` into `STREAM/playback-ring`, copied to the phone by `run_saltline.sh`.
 - **A check:** `RING_TEST` frames are the phone's own frame from the oval, held out; `ring.py test`.
+
+## The car as one solid body (24 December, evening: `Body.swift`, `carmesh.py`)
+
+The two sections above cut pictures into pieces or surfaces and set them out by their depth. From another height than the picture's the wing parted, and between the leaning body and the standing
+wheels the sills were drawn out. Now the phone draws the cloud's own model, and only its colours come from the pictures.
+
+- **The shape.** `carmesh_export.py` (workflow `saltline-carmesh.yml`, push `../CARMESH`) runs `parts/p40_car.py` alone in Blender and writes every triangle, the rebuilt tail of `car/tail.py` too (546,748).
+  It agrees with the pictures' own depth to 0.1 mm (median). `carmesh.py` cuts the paint open at the tail's openings, leaves out what no camera round the car sees, makes each tyre one turned shape and thins the
+  rest to about 65,000 triangles (95 of 100 points within 0.6 mm of the full model).
+- **The colours** (`bz_look`). A point asks the pictures taken nearest to the camera's direction what they saw there: behind the car the two places' `NAME-c.astc` (part by part, `NAME.m` says where each lies), all the way
+  round two of the 72 pictures, and for what those did not see two of 36 taken a metre higher (`hNNNN.astc`; workflow `saltline-carhigh.yml`, push `../CARHIGH`). Whether a picture saw the point is asked of a map of the mesh's depth from
+  that picture's place, drawn once when the picture is first needed. What none saw: a colour at every corner for six directions.
+- **It is rigid.** One matrix for the body with wing, glass, mirrors and lamps; one for the wheels, which turn about their axles (rims and brake discs; the calipers stand) and steer in front. A wheel that turns more than a few degrees a frame
+  is shown as a disc with its picture smeared round.
+- **Files** (pack `saltline-ringp-<number>-body`, joined into `playback-ring` like the ring's packs; `d*.astc` of pack 2412243 are still needed): `body.bin`, `body.json`, `h*.astc`. The formats stand at the head of `carmesh.py`.
+- **A check:** `carmesh_phone.py` reads the shader out of `Body.swift`, turns it into C++ and draws the phone's frame from the phone's files.
+- Flags: `-old-car-way` (as before), `-no-high`. Without `body.json` in the folder the old way draws the car. Every corner carries its normal, not used yet: for a live reflection in the paint.
