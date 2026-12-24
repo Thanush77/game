@@ -868,7 +868,7 @@ struct SLHud: View {
         let steerWide: CGFloat = 166 * z, pedalWide: CGFloat = 164 * z
         let steerX: CGFloat = set.pedalsLeft == 1 ? size.width - side - steerWide : side
         let pedalX: CGFloat = set.pedalsLeft == 1 ? side : size.width - side - pedalWide
-        let speedX: CGFloat = side + max(steerWide, pedalWide) + 20
+        let speedX: CGFloat = side + max(steerWide, pedalWide) + (z > 1.01 ? 10 : 20)
         return ZStack(alignment: .topLeading) {
             SLMapTab(place: flow.place).offset(x: side).allowsHitTesting(false)
             SLClockTab(clock: flow.clock).frame(width: size.width).allowsHitTesting(false)
