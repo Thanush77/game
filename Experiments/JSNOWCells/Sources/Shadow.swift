@@ -73,7 +73,7 @@ final class CarShadow {
     // The light a stored colour stands for, and back. (The grade's own power of 0.8 and its brightness fall out of every ratio taken below.)
     static inline half3 cs_light(half3 c) {
         c = select(pow((c + 0.055h) / 1.055h, half3(2.4h)), c / 12.92h, c <= 0.04045h); half p = max(c.r, max(c.g, c.b));
-        if (p > 0.76h) { half p0 = 0.0576h / max(1.0h - p, 0.002h) + 0.52h, g = 1.0h - 1.0h / (0.15h * (p0 - p) + 1.0h); c = max((c - p * g) / (1.0h - g), 0.0h) * (p0 / p); }
+        if (p > 0.76h) { half p0 = 0.0576h / max(1.0h - p, 0.075h) + 0.52h, g = 1.0h - 1.0h / (0.15h * (p0 - p) + 1.0h); c = max((c - p * g) / (1.0h - g), 0.0h) * (p0 / p); }
         half m = min(c.r, min(c.g, c.b)); return c + ((m < 0.04h ? 0.4h * sqrt(max(m, 0.0h)) : m + 0.04h) - m);
     }
     static inline half3 cs_shown(half3 c) {
