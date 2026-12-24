@@ -1,12 +1,12 @@
 """SALTLINE: the cloud's own car as one mesh for the phone (Body.swift; README.md, 'The car as one solid body').
-  python3 carmesh.py CAR.npz PICTURES OUT      CAR.npz: carmesh_export.py (branch saltline-carmesh-*); PICTURES: d*.json/.png/.z.npz, the car from every side (branches saltline-ring-51508628643-*,
+  python3 carmesh.py CAR.npz PICTURES OUT      STAGE=2: the second stage (Body.swift, -car-live): body2.*, e*.astc, i*.astc. CAR.npz: carmesh_export.py (branch saltline-carmesh-*); PICTURES: d*.json/.png/.z.npz, the car from every side (branches saltline-ring-51508628643-*,
       saltline-ring-51513622507-*), and in PICTURES/high the same from a metre higher (saltline-carhigh-*) -> OUT/body.bin, body.json, h*.astc (with ASTC_BIN), index.json
   body.bin: corners of 32 bytes (x, y, z in tenths of a millimetre and the part, 16 bit; normal and gloss (0 to 100; -100 a brake disc), 4 x 8 bit; six colours of 3 x 8 bit, 2 bytes empty), then the triangles (16 bit) in four stretches (body.json most, wing, slow, fast: `stretch`).
 The model's triangles that no camera round the car can see are left out, the paint is cut open where the tail's openings are (as p40_car.py does with transparency), each tyre is one turned
 shape, with a disc as far out as the spokes reach for when it turns fast (the pictures give it its spokes, smeared), and the rest is thinned out to what differs from the full car by under a millimetre."""
 import numpy as np, cv2, json, os, sys, glob, math, ctypes, subprocess, time
 from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
-HERE = os.path.dirname(os.path.abspath(__file__)); TMP = os.environ.get('CM_TMP', '/tmp'); fp, ip, dp = [ctypes.POINTER(t) for t in (ctypes.c_float, ctypes.c_int32, ctypes.c_double)]; SCALE = 0.946; DS = 0.5; NS = 6; RIM = float(os.environ.get('KEEP_RIM', '0.25'))
+HERE = os.path.dirname(os.path.abspath(__file__)); TMP = os.environ.get('CM_TMP', '/tmp'); fp, ip, dp = [ctypes.POINTER(t) for t in (ctypes.c_float, ctypes.c_int32, ctypes.c_double)]; SCALE = 0.946; DS = 0.5; NS = 6; SECOND = os.environ.get('STAGE') == '2'; RIM = float(os.environ.get('KEEP_RIM', '0.25'))
 def built(src, cc, *more):
     so = os.path.join(TMP, os.path.splitext(src)[0] + '-%d.so' % os.getuid()); s = os.path.join(HERE, src)
     if not os.path.exists(so) or os.path.getmtime(so) < os.path.getmtime(s): subprocess.run([cc, '-O3', '-march=native', '-shared', '-fPIC', *more, s, '-o', so + '.new', '-lm'], check=True); os.replace(so + '.new', so)
@@ -82,8 +82,8 @@ def model(f):
         an = np.linspace(0, 2 * np.pi, 65); g = np.array([[(ax[0] + a * np.cos(v), sg * b_, ax[1] + a * np.sin(v)) for v in an] for a, b_ in pr]); tt = []
         for i in range(len(pr) - 1):
             for j in range(64): tt += ([(g[i, j], g[i, j + 1], g[i + 1, j + 1])] if i else []) + [(g[i, j], g[i + 1, j + 1], g[i + 1, j])]
-        tt = np.array(tt); inner = 64 + 128 * (int(np.sum(rr < 0.27)) - 1); T.append(tt); KK.append(np.where(np.arange(len(tt)) < inner, 12 + k, 8 + k))
-        for q_, c_ in (('Rim1', 16), ('Rim2', 16), ('Disc', 16), ('Brake', 20)): h_ = P[is_(q_)]; h_ = h_[pick(h_.mean(1))]; T.append(h_); KK.append(np.full(len(h_), c_ + k))
+        tt = np.array(tt); inner = 64 + 128 * (int(np.sum(rr < 0.27)) - 1) if SECOND else 0; T.append(tt); KK.append(np.where(np.arange(len(tt)) < inner, 12 + k, 8 + k))
+        for q_, c_ in (('Rim1', 16), ('Rim2', 16), ('Disc', 16), ('Brake', 20)) if SECOND else (): h_ = P[is_(q_)]; h_ = h_[pick(h_.mean(1))]; T.append(h_); KK.append(np.full(len(h_), c_ + k))
         axles.append([ax[0], sg * (lo + yo[-1]) / 2, ax[1]])
     return np.concatenate(T), np.concatenate(KK), np.array(axles)
 def welded(T, K):
@@ -217,11 +217,12 @@ def main(car, pics, out):
     shown = K[F[:, 0]]; shown = (shown < 12) | (shown > 15); fk = full[2][full[1][:, 0]]; full = full[0], full[1][(fk < 12) | (fk > 15)]
     for m in low[::9]:
         z = np.load(pics + '/' + m['name'] + '.z.npz')['z']; a, b = draw(*full, m)[0], draw(V, F[shown], m)[0]; ok = (a > 0) & (b > 0); e = np.abs(1 / a[ok] - 1 / b[ok]) * 1000; say(m['name'], 'outline differs from the picture by %.4f of its area, from the full model by %.5f; depth from the full model by %.2f mm (95 of 100), %.2f mm (99)' % (((z > 0) != (b > 0)).sum() / (z > 0).sum(), ((a > 0) != (b > 0)).sum() / (a > 0).sum(), *np.percentile(e, (95, 99))))
-    N, G = dressed(car, V, N); Fs = F[shown]; P = cleaned([(m, picture(pics + '/' + m['name']), m['deg']) for m in low], V, Fs, N, G); say('the sun out of the pictures'); P += cleaned([(m, picture(f[:-5]), m['deg']) for m, f in zip(high, hb)], V, Fs, N, G) if high else []; tint = tints(V, K, F, P); say('colours')
+    N, G = dressed(car, V, N); Fs = F[shown]; G = G if SECOND else G * 0; free = (lambda q: cleaned(q, V, Fs, N, G)) if SECOND else (lambda q: q); P = free([(m, picture(pics + '/' + m['name']), m['deg']) for m in low]); P += free([(m, picture(f[:-5]), m['deg']) for m, f in zip(high, hb)]) if high else []; say('pictures'); tint = tints(V, K, F, P); say('colours')
     Q = np.zeros(len(V), np.dtype([('at', '<i2', 3), ('part', '<i2'), ('n', 'i1', 4), ('tint', 'u1', (NS, 3)), ('_', 'u1', 2)])); assert Q.dtype.itemsize == 32; Q['at'] = np.round(V * 1e4); Q['part'] = K; Q['n'][:, :3] = np.round(N * 127); Q['n'][:, 3] = G; Q['tint'] = tint[..., ::-1].clip(0, 255).round(); n_ = np.bincount(stretch(K[F[:, 0]]), minlength=4) * 3
-    open(out + '/body.bin', 'wb').write(Q.tobytes() + F.astype('<u2').tobytes()); json.dump(dict(clean=1, corners=len(V), most=int(n_[0]), wing=int(n_[1]), slow=int(n_[2]), fast=int(n_[3]), axles=axles.tolist(), low=[said(m, m['name']) for m in low], high=[said(m, 'h' + m['name'][1:]) for m in high]), open(out + '/body.json', 'w')); json.dump(dict(version=1, views=[], turn=[]), open(out + '/index.json', 'w'))
-    # the pictures: d of the ring's round (ring.py cut_turn: the pieces of the old way, NAME.q, stay as they are), h of the one above
-    for (m, q, _), n in zip(P, [m['name'] for m in low] + ['h' + m['name'][1:] for m in high]):
+    A_, B_, body = ('e', 'i', 'body2') if SECOND else ('d', 'h', 'body'); open(out + '/' + body + '.bin', 'wb').write(Q.tobytes() + F.astype('<u2').tobytes()); json.dump(dict(clean=int(SECOND), corners=len(V), most=int(n_[0]), wing=int(n_[1]), slow=int(n_[2]), fast=int(n_[3]), axles=axles.tolist(), low=[said(m, A_ + m['name'][1:]) for m in low], high=[said(m, B_ + m['name'][1:]) for m in high]), open(out + '/' + body + '.json', 'w')); json.dump(dict(version=1, views=[], turn=[]), open(out + '/index.json', 'w'))
+    # the pictures: the first stage reads the ring's own d*.astc (pack 2412243), and h* from above; the second e* and i*
+    for (m, q, _), n in zip(P, [A_ + m['name'][1:] for m in low] + [B_ + m['name'][1:] for m in high]):
+        if n[0] == 'd': continue
         cv2.imwrite(out + '/' + n + '.png', q, [cv2.IMWRITE_PNG_COMPRESSION, 1])
         if 'ASTC_BIN' in os.environ: subprocess.run([os.environ['ASTC_BIN'], '-cl', out + '/' + n + '.png', out + '/' + n + '.astc', os.environ.get('BLOCK', '5x5'), '-medium', '-silent'], check=True); 'KEEP' in os.environ or os.remove(out + '/' + n + '.png')
     say('done', round(sum(os.path.getsize(f) for f in glob.glob(out + '/*')) / 1e6, 1), 'MB')

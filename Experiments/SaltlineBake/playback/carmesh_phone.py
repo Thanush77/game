@@ -73,9 +73,9 @@ def oval(deg, pitch=0.0, back=5.98, left=7.05, right=3.45, near=1.0):
     return np.array([-r * c * math.cos(pitch), -r * s * math.cos(pitch), 1.9 - (0.2 + 0.2 * tight) * n + 5.98 * math.sin(pitch)]), np.array([0, 0, 0.75 - 0.08 * n]), 0.75 + (0.07 + 0.18 * tight) * n
 class Phone:
     def __init__(s, body, turns, cars=None, index=None):
-        s.L = lib(); s.J = json.load(open(body + '/body.json')); b = open(body + '/body.bin', 'rb').read(); nv = s.J['corners']; s.nv = nv; s.C = np.frombuffer(b[:nv * 32], np.uint8).copy(); s.T = np.frombuffer(b[nv * 32:], np.uint16).copy(); s.body, s.turns, s.cars, s.pics, s.maps = body, turns, cars, {}, {}; s.low = sorted(s.J['low'], key=lambda p: p['deg']); s.high = sorted(s.J['high'], key=lambda p: p['deg']); s.I = json.load(open(index)) if index else None
+        s.L = lib(); s.second = os.path.exists(body + '/body2.json'); f = body + ('/body2' if s.second else '/body'); s.J = json.load(open(f + '.json')); b = open(f + '.bin', 'rb').read(); nv = s.J['corners']; s.nv = nv; s.C = np.frombuffer(b[:nv * 32], np.uint8).copy(); s.T = np.frombuffer(b[nv * 32:], np.uint16).copy(); s.body, s.turns, s.cars, s.pics, s.maps = body, turns, cars, {}, {}; s.low = sorted(s.J['low'], key=lambda p: p['deg']); s.high = sorted(s.J['high'], key=lambda p: p['deg']); s.I = json.load(open(index)) if index else None
     def pic(s, n):
-        if n not in s.pics: s.pics[n] = image(os.path.join(s.body if n[0] == 'h' else s.turns if n[0] == 'd' else s.cars, n + ('-c' if n[0] == 'k' else '')))
+        if n not in s.pics: s.pics[n] = image(os.path.join(s.body if n[0] in 'hei' else s.turns if n[0] == 'd' else s.cars, n + ('-c' if n[0] == 'k' else '')))
         return s.pics[n]
     def say(s, p, m, share, scale):
         W, H = p['size']; tx, ty = p['tan']; x, y, w, h = p['rect']; fx, fy = W / 2 / tx, H / 2 / ty; e, r, u, f = [np.array(p[k], float) for k in ('eye', 'right', 'up', 'forward')]; d, part, tex = m; th, tw = d.shape
@@ -110,7 +110,7 @@ class Phone:
                 if share >= 0.002: p, o = s.rear(places[k]); put(k, p, share, True, o)
         for g, l in enumerate((s.low, s.high)):
             if len(l) < 2: continue
-            a = max([i for i, p in enumerate(l) if p['deg'] <= d], default=len(l) - 1); b = (a + 1) % len(l); t = ((d - l[a]['deg']) % 360) / (((l[b]['deg'] - l[a]['deg']) % 360) or 360)
+            a = max([i for i, p in enumerate(l) if p['deg'] <= d], default=len(l) - 1); b = (a + 1) % len(l); t = ((d - l[a]['deg']) % 360) / (((l[b]['deg'] - l[a]['deg']) % 360) or 360); t = t if s.second else soft(t)
             for k, i in enumerate((a, b)):
                 share = max(0.02, 1 - rearw) * (t if k else 1 - t)
                 if share >= 0.002: put(2 + 2 * g + k, l[i], share)
