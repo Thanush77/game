@@ -24,11 +24,11 @@ final class CarBody {
     /// The front wheels' own angles (left, right; radians, + to the left): set by the game.
     static var steer = SIMD2<Float>(0, 0)
     static let wanted: Bool = !LaunchArgs.all.contains("-old-car-way") && !LaunchArgs.all.contains("-playback-old-car") && !LaunchArgs.all.contains("-playback-stiff-car")
-    let corners: MTLBuffer, triangles: MTLBuffer, most: Int, wing: Int          // (triangle numbers: all but the wing, then the wing)
+    let corners: MTLBuffer, triangles: MTLBuffer, most: Int, wing: Int, slow: Int, fast: Int          // (triangle numbers in this order: all the rest, the wing, rims and calipers, the discs that stand for the rims of wheels that turn fast)
     let axles: [SIMD4<Float>], low: [Pic], high: [Pic]
     var highHeld: [String: MTLTexture] = [:], highAsked = false
     private(set) var round: [Map] = [], rear: [Map] = []; private var tick = 0
-    private let colour: MTLRenderPipelineState, depth: MTLRenderPipelineState; let lay: MTLRenderPipelineState
+    private let colour: MTLRenderPipelineState, part: MTLRenderPipelineState, depth: MTLRenderPipelineState; let lay: MTLRenderPipelineState
     let nearer: MTLDepthStencilState, asks: MTLSamplerState, plain: MTLSamplerState
     private var many: MTLTexture?, deep: MTLTexture?; private(set) var picture: MTLTexture?
     var share: Float = 1, box = MTLScissorRect(x: 0, y: 0, width: 1, height: 1), frames = 0, mapsDrawn = 0
@@ -36,7 +36,7 @@ final class CarBody {
 
     init?(device: MTLDevice, library: MTLLibrary, folder: URL, format: MTLPixelFormat, deepFormat: MTLPixelFormat) {
         guard let d = try? Data(contentsOf: folder.appendingPathComponent("body.json")), let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any], let bin = try? Data(contentsOf: folder.appendingPathComponent("body.bin")),
-              let nv = (j["corners"] as? NSNumber)?.intValue, let n0 = (j["most"] as? NSNumber)?.intValue, let n1 = (j["wing"] as? NSNumber)?.intValue, nv > 100, nv < 65536, n0 > 0, n1 > 0, bin.count == nv * 32 + (n0 + n1) * 2,
+              let nv = (j["corners"] as? NSNumber)?.intValue, let n0 = (j["most"] as? NSNumber)?.intValue, let n1 = (j["wing"] as? NSNumber)?.intValue, nv > 100, nv < 65536, n0 > 0, n1 > 0, let n2 = Optional((j["slow"] as? NSNumber)?.intValue ?? 0), let n3 = Optional((j["fast"] as? NSNumber)?.intValue ?? 0), bin.count == nv * 32 + (n0 + n1 + n2 + n3) * 2,
               let ax = j["axles"] as? [[NSNumber]], ax.count == 4, let lw = j["low"] as? [[String: Any]], let hg = j["high"] as? [[String: Any]] else { return nil }
         func three(_ a: Any?) -> SIMD3<Float>? { guard let n = a as? [NSNumber], n.count == 3 else { return nil }; return SIMD3<Float>(n[0].floatValue, n[1].floatValue, n[2].floatValue) }
         func pic(_ q: [String: Any]) -> Pic? {
@@ -44,11 +44,11 @@ final class CarBody {
                   let s = q["size"] as? [NSNumber], s.count == 2, let t = q["tan"] as? [NSNumber], t.count == 2 else { return nil }
             return Pic(name: name, deg: dg.floatValue, eye: e, right: r, up: u, forward: f, rect: SIMD4<Float>(c[0].floatValue, c[1].floatValue, c[2].floatValue, c[3].floatValue), size: SIMD2<Float>(s[0].floatValue, s[1].floatValue), tan: SIMD2<Float>(t[0].floatValue, t[1].floatValue))
         }
-        self.device = device; most = n0; wing = n1; axles = ax.map { SIMD4<Float>($0[0].floatValue, $0[1].floatValue, $0[2].floatValue, 0) }
+        self.device = device; most = n0; wing = n1; slow = n2; fast = n3; axles = ax.map { SIMD4<Float>($0[0].floatValue, $0[1].floatValue, $0[2].floatValue, 0) }
         low = lw.compactMap(pic).sorted { $0.deg < $1.deg }; high = LaunchArgs.all.contains("-no-high") ? [] : hg.compactMap(pic).sorted { $0.deg < $1.deg }
         let made: (MTLBuffer?, MTLBuffer?) = bin.withUnsafeBytes { (raw: UnsafeRawBufferPointer) -> (MTLBuffer?, MTLBuffer?) in
             guard let b = raw.baseAddress else { return (nil, nil) }
-            return (device.makeBuffer(bytes: b, length: nv * 32, options: .storageModeShared), device.makeBuffer(bytes: b + nv * 32, length: (n0 + n1) * 2, options: .storageModeShared))
+            return (device.makeBuffer(bytes: b, length: nv * 32, options: .storageModeShared), device.makeBuffer(bytes: b + nv * 32, length: (n0 + n1 + n2 + n3) * 2, options: .storageModeShared))
         }
         guard let v = made.0, let t = made.1, low.count >= 8 else { return nil }; corners = v; triangles = t
         // the maps: half the pictures' size; eight for those round the car, four (the body above, the wing below) for those behind it
@@ -61,7 +61,7 @@ final class CarBody {
         guard round.count == 10, rear.count == 4 else { return nil }
         do {
             let c = MTLRenderPipelineDescriptor(); c.vertexFunction = library.makeFunction(name: "bz_vert"); c.fragmentFunction = library.makeFunction(name: "bz_frag"); c.colorAttachments[0].pixelFormat = format; c.depthAttachmentPixelFormat = .depth32Float; c.rasterSampleCount = 4
-            colour = try device.makeRenderPipelineState(descriptor: c)
+            colour = try device.makeRenderPipelineState(descriptor: c); c.fragmentFunction = library.makeFunction(name: "bz_frag_part"); part = try device.makeRenderPipelineState(descriptor: c)
             let m = MTLRenderPipelineDescriptor(); m.vertexFunction = library.makeFunction(name: "bz_map"); m.depthAttachmentPixelFormat = .depth16Unorm; depth = try device.makeRenderPipelineState(descriptor: m)
             let l = MTLRenderPipelineDescriptor(); l.vertexFunction = library.makeFunction(name: "bz_full"); l.fragmentFunction = library.makeFunction(name: "bz_lay"); l.colorAttachments[0].pixelFormat = format; l.colorAttachments[1].pixelFormat = format; l.colorAttachments[1].writeMask = []; l.depthAttachmentPixelFormat = deepFormat
             if let a = l.colorAttachments[0] { a.isBlendingEnabled = true; a.sourceRGBBlendFactor = .one; a.destinationRGBBlendFactor = .oneMinusSourceAlpha; a.sourceAlphaBlendFactor = .zero; a.destinationAlphaBlendFactor = .one }
@@ -72,7 +72,7 @@ final class CarBody {
         let b = MTLSamplerDescriptor(); b.minFilter = .linear; b.magFilter = .linear; b.sAddressMode = .clampToEdge; b.tAddressMode = .clampToEdge
         guard let zs = device.makeDepthStencilState(descriptor: z), let sa = device.makeSamplerState(descriptor: a), let sb = device.makeSamplerState(descriptor: b) else { return nil }
         nearer = zs; asks = sa; plain = sb
-        NSLog("CELLS PLAYBACK solid car: %lld corners, %lld triangles, %lld and %lld pictures", Int64(nv), Int64((n0 + n1) / 3), Int64(low.count), Int64(high.count))
+        NSLog("CELLS PLAYBACK solid car: %lld corners, %lld triangles, %lld and %lld pictures", Int64(nv), Int64((n0 + n1 + n2 + n3) / 3), Int64(low.count), Int64(high.count))
     }
 
     private func room(_ target: MTLTexture) -> Bool {
@@ -106,8 +106,9 @@ final class CarBody {
         enc.label = "car's depth"; enc.setRenderPipelineState(depth); enc.setDepthStencilState(nearer); enc.setCullMode(.none); enc.setVertexBuffer(corners, offset: 0, index: 0)
         var s: [SIMD4<Float>] = CarBody.say(p, m, share: 1, scale: SIMD2<Float>(1, 1)); enc.setVertexBytes(&s, length: s.count * 16, index: 1)
         enc.setViewport(MTLViewport(originX: 0, originY: 0, width: Double(w), height: Double(h), znear: 0, zfar: 1))
-        enc.drawIndexedPrimitives(type: .triangle, indexCount: behind ? most : most + wing, indexType: .uint16, indexBuffer: triangles, indexBufferOffset: 0)
+        enc.drawIndexedPrimitives(type: .triangle, indexCount: behind ? most : most + wing + slow, indexType: .uint16, indexBuffer: triangles, indexBufferOffset: 0)
         if behind {
+            if slow > 0 { enc.drawIndexedPrimitives(type: .triangle, indexCount: slow, indexType: .uint16, indexBuffer: triangles, indexBufferOffset: (most + wing) * 2) }
             enc.setViewport(MTLViewport(originX: 0, originY: Double(down), width: Double(w), height: Double(h), znear: 0, zfar: 1))
             enc.drawIndexedPrimitives(type: .triangle, indexCount: wing, indexType: .uint16, indexBuffer: triangles, indexBufferOffset: most * 2)
         }
@@ -124,19 +125,28 @@ final class CarBody {
         var s = says; enc.setVertexBytes(&s, length: s.count * 16, index: 1); enc.setFragmentBytes(&s, length: s.count * 16, index: 1)
         for k in 0..<6 { enc.setFragmentTexture(pictures[k] ?? sunPart, index: k); enc.setFragmentTexture((maps[k] ?? round[0]).texture, index: 6 + k) }
         enc.setFragmentTexture(sunRoad, index: 12); enc.setFragmentTexture(sunPart, index: 13); enc.setFragmentSamplerState(plain, index: 0); enc.setFragmentSamplerState(asks, index: 1)
-        enc.drawIndexedPrimitives(type: .triangle, indexCount: most + wing, indexType: .uint16, indexBuffer: triangles, indexBufferOffset: 0); enc.endEncoding(); frames += 1; return true
+        enc.drawIndexedPrimitives(type: .triangle, indexCount: most + wing, indexType: .uint16, indexBuffer: triangles, indexBufferOffset: 0)
+        // the rims themselves while the wheels turn slowly, their smeared discs when they turn fast; in between some samples of a pixel show the one, the others the other
+        let quick: Float = says[10].w; let of: [(Int, Int, Float)] = [(slow, most + wing, 1 - quick), (fast, most + wing + slow, quick)]
+        for (k, q) in of.enumerated() where q.0 > 0 && q.2 > 0.01 {
+            var much = SIMD4<Float>(quick, Float(k), 0, 0); enc.setRenderPipelineState(q.2 > 0.99 ? colour : part); enc.setFragmentBytes(&much, length: 16, index: 2)
+            enc.drawIndexedPrimitives(type: .triangle, indexCount: q.0, indexType: .uint16, indexBuffer: triangles, indexBufferOffset: q.1 * 2)
+        }
+        enc.endEncoding(); frames += 1; return true
     }
 
     /// (compiled together with Playback.source: PBA, PZU, pz_light and pz_shown are its)
     static let source = """
     // ---- The car as one solid body (Body.swift)
-    struct BZC { packed_short4 at; packed_char4 n; uchar tint[20]; };          // a corner: a tenth of a millimetre, which part (0 body, 1 wing, 2 3 mirrors, 4 5 what holds the wheels, 8 to 11 wheels: front left, front right, rear left, rear right); its normal; six colours
+    struct BZC { packed_short4 at; packed_char4 n; uchar tint[20]; };          // a corner: a tenth of a millimetre, which part (0 body, 1 wing, 2 3 mirrors, 4 5 what holds the wheels; front left, front right, rear left, rear right: 8 to 11 tyres, 12 to 15 their faces as one disc, 16 to 19 rims and brake discs, 20 to 23 calipers); its normal; six colours
     struct BZS { float4 eye; float4 right; float4 up; float4 forward; float4 map; float4 pic; float4 full; };
-    struct BZU { float4x4 body; float4x4 frame; float4 eye; float4 roll; float4 spin; float4 steer; float4 lamp; float4 axle[4]; BZS s[6]; float4 off[12]; PZU z[3]; };          // eye: the camera in the car's axes, the direction it looks from in sixths; roll: the treads' turn and blur (left, right); spin: the wheels' turn left, right, and in a frame; off: where a part lies in the two rear pictures
+    struct BZU { float4x4 body; float4x4 frame; float4 eye; float4 roll; float4 spin; float4 steer; float4 lamp; float4 axle[4]; BZS s[6]; float4 off[12]; PZU z[3]; };          // eye: the camera in the car's axes, the direction it looks from in sixths; roll: the treads' turn and blur (left, right); spin: the wheels' turn left, right, in a frame, how far the discs stand for the rims; off: where a part lies in the two rear pictures
     struct BZV { float4 position [[position]]; float3 loc [[center_perspective]]; float3 at [[centroid_perspective]]; float3 tint [[centroid_perspective]]; int part [[flat]]; };
     vertex BZV bz_vert(uint vid [[vertex_id]], const device BZC *c [[buffer(0)]], constant BZU &u [[buffer(1)]]) {
         const device BZC &q = c[vid]; float3 at = float3(float(q.at.x), float(q.at.y), float(q.at.z)) * 1e-4; int k = int(q.at.w); BZV r; r.loc = at; r.at = at; r.part = k;
-        if (k == 8 || k == 9) { float2 cs = k == 8 ? u.steer.xy : u.steer.zw, m = u.axle[k - 8].xy, d = at.xy - m; at.xy = m + float2(d.x * cs.x - d.y * cs.y, d.x * cs.y + d.y * cs.x); }
+        int wheel = k >= 8 ? (k & 3) : -1;
+        if (k >= 16 && k < 20) { float2 m = u.axle[wheel].xz, d = at.xz - m; float a = at.y > 0.0 ? u.spin.x : u.spin.y, c2 = cos(a), s2 = sin(a); at.xz = m + float2(d.x * c2 + d.y * s2, d.y * c2 - d.x * s2); }          // (a rim turned about its axle: the metal turns, its colour goes with it)
+        if (wheel == 0 || wheel == 1) { float2 cs = wheel == 0 ? u.steer.xy : u.steer.zw, m = u.axle[wheel].xy, d = at.xy - m; at.xy = m + float2(d.x * cs.x - d.y * cs.y, d.x * cs.y + d.y * cs.x); }
         r.position = k >= 4 ? u.frame * float4(at, 1.0) : u.body * float4(at, 1.0); r.position.z = r.position.w - 12.0;          // (rigid: every corner of the body by one matrix, every corner of a wheel by another)
         float s = u.eye.w; int a = int(s) % 6, b = (a + 1) % 6; float t = s - floor(s);
         r.tint = mix(float3(float(q.tint[a * 3]), float(q.tint[a * 3 + 1]), float(q.tint[a * 3 + 2])), float3(float(q.tint[b * 3]), float(q.tint[b * 3 + 1]), float(q.tint[b * 3 + 2])), t) / 255.0; return r;
@@ -167,17 +177,17 @@ final class CarBody {
         return pz_shown(pz_light(c) * pow(((1.0h - S) * a + S * now) / max((1.0h - S) * b + S * was, 0.02h), half3(0.8h)));
     }
     struct BZO { half4 colour [[color(0)]]; };
-    fragment BZO bz_frag(BZV in [[stage_in]], constant BZU &u [[buffer(1)]], array<texture2d<half>, 6> pic [[texture(0)]], array<depth2d<float>, 6> map [[texture(6)]], texture2d<half> road [[texture(12)]], texture2d<half> part [[texture(13)]], sampler s [[sampler(0)]], sampler asks [[sampler(1)]]) {
+    static inline half4 bz_look(BZV in, constant BZU &u, array<texture2d<half>, 6> pic, array<depth2d<float>, 6> map, texture2d<half> road, texture2d<half> part, sampler s, sampler asks) {
         float3 at = in.at, e = u.eye.xyz - at, n = cross(dfdx(in.loc), dfdy(in.loc)); float size = length(n), far = length(e); n = size > 1e-12 ? n / size : e / far; if (dot(n, e) < 0.0) n = -n;
         float now = dot(n, e) / far; int k = in.part; half3 c = half3(0.0h); float w = 0.0; float3 look = at; float2 hub = float2(0.0); float r = 1.0; int taps = 1; float each = 0.0, turn = 0.0; bool face = false;
         if (k >= 8) {          // a wheel: its face is the picture turned about the axle and smeared as the eye sees it; its tread rolls on by what is left over whole blocks
-            float4 a = u.axle[k - 8]; hub = float2(at.x - a.x, at.z - a.z); r = length(hub); face = r < 0.276 && abs(at.y) > 0.93 && u.spin.z > 0.0;
-            if (r > 0.335 && !face) { float2 t = in.at.y > 0.0 ? u.roll.xy : u.roll.zw; turn = -t.x; if (t.y > 0.08) { taps = 3; each = t.y * 0.0419; } }
+            float4 a = u.axle[k & 3]; hub = float2(at.x - a.x, at.z - a.z); r = length(hub); face = (k >= 12 && k < 16) || (k < 12 && r < 0.262 && abs(at.y) > 0.93 && u.spin.z > 0.0);
+            if (k < 12 && r > 0.335 && !face) { float2 t = in.at.y > 0.0 ? u.roll.xy : u.roll.zw; turn = -t.x; if (t.y > 0.08) { taps = 3; each = t.y * 0.0419; } }
         }
         for (int i = 0; i < taps; i++) {
             if (turn != 0.0 || taps > 1) { float q = turn + (float(i) - float(taps / 2)) * each, cq = cos(q), sq = sin(q); look = at + float3(hub.x * cq - hub.y * sq - hub.x, 0.0, hub.y * cq + hub.x * sq - hub.y); }
             for (int j = 0; j < 2; j++) {          // the pictures from behind, as the road was round the car there
-                float share = u.s[j].eye.w; if (share < 0.002) continue; float2 off = j == 0 ? u.off[k].xy : u.off[k].zw; if (off.x < -8.0) continue; float2 uv;
+                float share = u.s[j].eye.w; if (share < 0.002) continue; if (k > 11) continue; float2 off = j == 0 ? u.off[k].xy : u.off[k].zw; if (off.x < -8.0) continue; float2 uv;
                 float v = bz_sees(look, n, now, k == 1, u.s[j], map[j], asks, uv); if (v <= 0.0) continue;
                 half4 q = pic[j].sample(s, uv * u.s[j].pic.xy + off, level(0.0)); v *= share * float(smoothstep(0.16h, 0.8h, q.a)); if (v <= 0.0) continue;
                 c += half(v) * bz_sun(q.rgb, at, n, true, u.s[j].full.xy + uv * u.s[j].full.zw, u.z[j], road, part, s); w += v;
@@ -187,7 +197,7 @@ final class CarBody {
         half3 d = half3(0.0h); float dw = 0.0;
         if (!face) {
             for (int j = 2; j < 4; j++) {          // the two on either side of the camera
-                float share = u.s[j].eye.w; if (share < 0.002) continue; float2 uv; float v = bz_sees(at, n, now, false, u.s[j], map[j], asks, uv); if (v <= 0.0) continue;
+                float share = u.s[j].eye.w * mix(1.0, 1.0 - smoothstep(0.1, 0.4, w), u.lamp.w); if (share < 0.002) continue; float2 uv; float v = bz_sees(at, n, now, false, u.s[j], map[j], asks, uv); if (v <= 0.0) continue;          // (straight behind they only fill in)
                 half4 q = pic[j].sample(s, uv, level(0.0)); v *= share * float(smoothstep(0.16h, 0.8h, q.a)); d += half(v) * q.rgb; dw += v;
             }
             float left = 1.0 - smoothstep(0.1, 0.4, w + dw);
@@ -196,15 +206,19 @@ final class CarBody {
                 half4 q = pic[j].sample(s, uv, level(0.0)); v *= share * float(smoothstep(0.16h, 0.8h, q.a)); d += half(v) * q.rgb; dw += v;
             }
         } else {
-            float middle = in.at.y > 0.0 ? u.spin.x : u.spin.y, wide = min(u.spin.z, 1.2566); int m = wide > 0.04 ? 9 : 1;
+            // (the caliper does not turn: a place of the picture that shows it is read two spokes further on, where the same spoke stands before the disc, and the caliper is seen between the spokes where it is)
+            float middle = in.at.y > 0.0 ? u.spin.x : u.spin.y, wide = min(u.spin.z, 1.2566); int m = wide > 0.3 ? 17 : (wide > 0.04 ? 9 : 1); float2 brake = (k & 2) != 0 ? float2(0.7193, 0.6947) : float2(-0.7826, 0.6225);
             for (int j = 2; j < 4; j++) {
                 float share = u.s[j].eye.w; if (share < 0.002) continue; half4 sum = half4(0.0h);
                 for (int i = 0; i < m; i++) {
-                    float q = middle + (m > 1 ? (float(i) / 8.0 - 0.5) * wide : 0.0), cq = cos(q), sq = sin(q); float3 p = at + float3(hub.x * cq - hub.y * sq - hub.x, 0.0, hub.y * cq + hub.x * sq - hub.y);
-                    half4 g = pic[j].sample(s, bz_uv(p, u.s[j]), level(0.0)); sum += half4(g.rgb * g.a, g.a);
+                    float q = middle + (m > 1 ? (float(i) / float(m - 1) - 0.5) * wide : 0.0), cq = cos(q), sq = sin(q); float2 f = float2(hub.x * cq - hub.y * sq, hub.y * cq + hub.x * sq);
+                    if (r > 0.105 && dot(f, brake) > 0.62 * r) f = float2(-0.809017 * f.x - 0.587785 * f.y, 0.587785 * f.x - 0.809017 * f.y);
+                    float3 p = float3(at.x - hub.x + f.x, at.y, at.z - hub.y + f.y); half4 g = pic[j].sample(s, bz_uv(p, u.s[j]), level(0.0)); sum += half4(g.rgb * g.a, g.a);
                 }
                 if (sum.a > 0.5h) { d += half(share) * sum.rgb / sum.a; dw += share; }
             }
+            float3 to = at - u.eye.xyz; float deep = ((at.y > 0.0 ? 0.915 : -0.915) - at.y) / to.y; float2 q2 = hub + to.xz * deep; float r2 = length(q2);
+            float red = smoothstep(0.108, 0.140, r2) * (1.0 - smoothstep(0.200, 0.228, r2)) * smoothstep(0.62, 0.80, dot(q2, brake) / max(r2, 0.01)); d = mix(d, half3(0.17h, 0.016h, 0.012h) * half(max(dw, 0.001)), half(0.42 * red)); if (dw <= 0.0) dw = red > 0.0 ? 0.001 : 0.0;
         }
         d += half(0.002) * half3(in.tint); dw += 0.002; d /= half(dw);
         c = (c + half(dw) * bz_sun(d, at, n, false, float2(0.0), u.z[2], road, part, s)) / half(w + dw);
@@ -213,8 +227,15 @@ final class CarBody {
             if (side > 0.27 && side < 0.75 && ((z > 0.86 && z < 0.975) || (z > 1.10 && z < 1.19 && at.x < -1.7))) lamp = red; else if (side < 0.07 && z > 0.14 && z < 0.23 && at.x < -1.78) { lamp = red; on = u.lamp.y; }
             float3 lit = g * (0.62 + 1.5 * on) + float3(0.24, 0.15, 0.12) * on * smoothstep(0.59, 0.9, g.r); c = half3(mix(g, min(lit, 1.0), lamp));
         }
-        BZO o; o.colour = half4(c, 1.0h); return o;
+        return half4(c, 1.0h);
     }
+    fragment BZO bz_frag(BZV in [[stage_in]], constant BZU &u [[buffer(1)]], array<texture2d<half>, 6> pic [[texture(0)]], array<depth2d<float>, 6> map [[texture(6)]], texture2d<half> road [[texture(12)]], texture2d<half> part [[texture(13)]], sampler s [[sampler(0)]], sampler asks [[sampler(1)]]) {
+        BZO o; o.colour = bz_look(in, u, pic, map, road, part, s, asks); return o; }
+    // between a wheel that turns slowly (its rim, much.y 0) and one that turns fast (its disc, 1): each has its share of a pixel's samples, another choice of them from pixel to pixel
+    struct BZP { half4 colour [[color(0)]]; uint which [[sample_mask]]; };
+    fragment BZP bz_frag_part(BZV in [[stage_in]], constant BZU &u [[buffer(1)]], constant float4 &much [[buffer(2)]], array<texture2d<half>, 6> pic [[texture(0)]], array<depth2d<float>, 6> map [[texture(6)]], texture2d<half> road [[texture(12)]], texture2d<half> part [[texture(13)]], sampler s [[sampler(0)]], sampler asks [[sampler(1)]]) {
+        uint2 q = uint2(in.position.xy) & 1; uint n = uint(clamp(much.x * 4.0 + 0.25 * float((q.x * 2 + q.y * 3) & 3), 0.0, 4.0)), turn = (q.x + q.y * 2) & 3, mask = (1u << n) - 1u; mask = ((mask << turn) | (mask >> (4 - turn))) & 15u;
+        BZP o; o.colour = bz_look(in, u, pic, map, road, part, s, asks); o.which = much.y > 0.5 ? mask : (~mask & 15u); return o; }
     // the finished picture of the car over the road
     vertex BZM bz_full(uint v [[vertex_id]]) { BZM r; r.position = float4(v == 1 ? 3.0 : -1.0, v == 2 ? 3.0 : -1.0, 0.1, 1.0); return r; }
     fragment BZO bz_lay(BZM in [[stage_in]], texture2d<half> car [[texture(0)]]) { half4 c = car.read(uint2(in.position.xy)); if (c.a < 0.004h) discard_fragment(); BZO o; o.colour = c; return o; }
@@ -293,7 +314,7 @@ extension Playback {
         let place = simd_float4x4(SIMD4<Float>(ahead * k, 0), SIMD4<Float>(left * k, 0), SIMD4<Float>(over * k, 0), SIMD4<Float>(now.0 * k, 1)); let frame: simd_float4x4 = vp * place; let body: simd_float4x4 = frame * leaning()
         let w: SIMD3<Float> = Playback.around.wheels, st: SIMD2<Float> = CarBody.steer
         var all: [SIMD4<Float>] = [body.columns.0, body.columns.1, body.columns.2, body.columns.3, frame.columns.0, frame.columns.1, frame.columns.2, frame.columns.3]
-        all.append(SIMD4<Float>(eye, d / 60)); all.append(ku.a); all.append(SIMD4<Float>(w.x, w.y, w.z, 0)); all.append(SIMD4<Float>(cos(st.x), sin(st.x), cos(st.y), sin(st.y))); all.append(SIMD4<Float>(ku.b.x, ku.b.y, 0, 0))
+        all.append(SIMD4<Float>(eye, d / 60)); all.append(ku.a); all.append(SIMD4<Float>(w.x, w.y, w.z, soft((w.z - 0.05) / 0.07))); all.append(SIMD4<Float>(cos(st.x), sin(st.x), cos(st.y), sin(st.y))); all.append(SIMD4<Float>(ku.b.x, ku.b.y, 0, side <= fill ? 1 : 0))
         all += b.axles; for q in says { all += q }; all += offs; for z in suns { all += [z.nowU, z.nowV, z.wasU, z.wasV, z.crop, z.on, z.on2] }
         // the part of the frame it fills
         var lo = SIMD2<Float>(1e9, 1e9), hi = SIMD2<Float>(-1e9, -1e9), behind = false; let W = Float(target.width), H = Float(target.height)
