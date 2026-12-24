@@ -521,10 +521,16 @@ final class Playback {
     fragment RGO rg_back_f(PF1 in [[stage_in]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]], half4 oa [[color(0)]], half4 ob [[color(1)]]) {
         // (never over what a picture sees in front: its own depth is only rough)
         float t = in.trust > 0.002h ? 0.01 : 0.002, there = rg_second ? float(ob.a) : float(oa.a); if (there * there > t * g.x * 2.5) discard_fragment(); float r = rg_rim ? rg_rimmed(in.uv) : 1.0; return rg_out(pic.sample(s, in.uv).rgb, t * g.x, r, false, oa, ob); }
-    // (a place that no picture shows: a quiet grey, never black)
+    // (a place that no picture shows: over the horizon the sky, as bright and as blue as the pictures have it in that direction, five numbers for each colour
+    // fitted to 121 places; under it a quiet grey, never black. d: the camera's axes as in PMB, .w of the first two: the frame's size in pixels)
     struct RGM { half4 colour [[color(0)]]; };
-    fragment RGM rg_mix(PBF in [[stage_in]], half4 a [[color(0)]], half4 b [[color(1)]]) {
-        float wa = float(a.a) * float(a.a), wb = float(b.a) * float(b.a), w = wa + wb; RGM o; o.colour = half4(w > 0.0 ? mix(a.rgb, b.rgb, half(wb / w)) : half3(0.27h, 0.28h, 0.27h), 1.0h); return o; }
+    struct RGD { float4 ahead; float4 right; float4 up; };
+    fragment RGM rg_mix(PBF in [[stage_in]], constant RGD &d [[buffer(2)]], half4 a [[color(0)]], half4 b [[color(1)]]) {
+        float wa = float(a.a) * float(a.a), wb = float(b.a) * float(b.a), w = wa + wb; RGM o; if (w > 0.0) { o.colour = half4(mix(a.rgb, b.rgb, half(wb / w)), 1.0h); return o; }
+        float2 e = float2(in.position.x / d.ahead.w * 2.0 - 1.0, 1.0 - in.position.y / d.right.w * 2.0); float3 l = normalize(d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y);
+        float s = dot(l, float3(-0.37489, 0.55580, 0.74198)), z = clamp(l.z, 0.12, 0.36);
+        float3 sky = float3(0.6712, 0.7039, 0.7488) - float3(0.9857, 0.8707, 0.5718) * z + float3(-0.0539, -0.0038, 0.0471) * s + float3(0.2803, 0.2597, 0.2241) * (s * s) + float3(0.1472, 0.1523, 0.1650) * (s * s * s);
+        o.colour = half4(half3(mix(float3(0.27, 0.28, 0.27), clamp(sky, 0.0, 1.0), smoothstep(0.02, 0.10, l.z))), 1.0h); return o; }
     // The car from any side: one of the pictures taken round it, laid on the car's own axes as pk_vert does it. g: how much of it shows; the wheels' turn
     // (rad) on the left and on the right, how far they turn while a frame stands (rad)
     constant float RK_FRONT = 1.41, RK_REAR = -1.245, RK_UP = 0.362, RK_RIM = 0.272;          // (the axles and the rims' size in the car's axes, metres)
@@ -1005,6 +1011,38 @@ final class Playback {
         return (e, turned * (1 - free), Playback.lean(dp, mostP * 0.5, mostP) - dp)
     }
 
+    /// The camera's axes out of its matrix: ahead, right and up (as long as half the frame is wide and high, a metre before it); the frame's size in the first two's last numbers.
+    private static func axes(_ vp: simd_float4x4, _ wide: Float, _ high: Float) -> [SIMD4<Float>] {
+        func row(_ k: Int) -> SIMD3<Float> { return SIMD3<Float>(vp.columns.0[k], vp.columns.1[k], vp.columns.2[k]) }
+        let w: SIMD3<Float> = row(3), x: SIMD3<Float> = row(0), y: SIMD3<Float> = row(1); let long: Float = max(simd_length(w), 1e-9)
+        let f: SIMD3<Float> = w / long, r: SIMD3<Float> = x * (long / max(simd_length_squared(x), 1e-9)), u: SIMD3<Float> = y * (long / max(simd_length_squared(y), 1e-9))
+        return [SIMD4<Float>(f, wide), SIMD4<Float>(r, high), SIMD4<Float>(u, 0)]
+    }
+    /// How far (radians) the camera must look lower so that the frame's upper edge does not pass the upper edge of the pictures round it: all but nought where there is room. -ring-tip: not done.
+    func overTop(car: SIMD3<Float>, yaw: Float, pitch: Float, fov: Float) -> Float {
+        guard ringOpen > 0, !ring.isEmpty, views.count >= 2, !freeTip else { return 0 }
+        let k: Int = ringPlace(car).0;
+        var seen: [(SIMD3<Float>, SIMD3<Float>, SIMD3<Float>, Float, Float)] = []          // ahead, right, up, half across, half up
+        for line in ring where k < line.count && line[k].v.forward.z > -0.6 { let q: RingView = line[k]; seen.append((q.v.forward, q.v.right, q.v.up, q.tan.0, q.tan.1)) }
+        let v: View = views[nearest(car - SIMD3<Float>(cos(yaw), sin(yaw), 0) * 5).0]; seen.append((v.forward, v.right, v.up, tanH, tanV))
+        var off: Float = yaw - atan2(v.forward.y, v.forward.x); off = abs(atan2(sin(off), cos(off))); let share: Float = max(0, min(1, (off - 0.06) / 0.16)) * ringOpen; if share <= 0 { return 0 }          // (looking down the road: hold does it)
+        let high: Float = tan(fov * 0.5 * Float.pi / 180), wide: Float = high * 2868 / 1320; var lower: Float = 0
+        for _ in 0..<2 {
+            let p: Float = pitch - lower, cp: Float = cos(p), sp: Float = sin(p), cy: Float = cos(yaw), sy: Float = sin(yaw)
+            let f = SIMD3<Float>(cy * cp, sy * cp, sp), r = SIMD3<Float>(sy, -cy, 0), u = SIMD3<Float>(-cy * sp, -sy * sp, cp); var least: Float = 1
+            for i in 0...12 {
+                let x: Float = Float(i) / 6 - 1; let d: SIMD3<Float> = f + r * (x * wide) + u * high; var room: Float = -0.3
+                for q in seen {
+                    let z: Float = simd_dot(d, q.0); if z < 0.05 { continue }
+                    let a: Float = abs(simd_dot(d, q.1)) / z, b: Float = simd_dot(d, q.2) / z; if a < q.3 { room = max(room, q.4 - b) }
+                }
+                least = min(least, room)
+            }
+            let need: Float = 0.028 - least; lower += 0.5 * (need + (need * need + 0.00006).squareRoot()) * 0.85          // (softly: nothing sets in at once)
+        }
+        return min(lower, 0.3) * share
+    }
+
     /// Once a frame, before anything is encoded: is the camera (inches, the engine's own) on the views' line and looking along it,
     /// and are the two views it stands between on the GPU? Sets `Playback.drawing`. The views round the camera are asked for.
     func choose(eye e: SIMD3<Float>, forward f: SIMD3<Float>, fov: Float, driving: Bool) {
@@ -1357,7 +1395,9 @@ final class Playback {
         let rest: Float = 0.03; var m = SIMD4<Float>(w, rest, rest, rest)
         if one { m.y = rest * (1 - soft((w - 0.9) * 10)); m.z = rest * soft(w * 10) }
         let newMix: MTLRenderPipelineState? = new ? quick[Playback.fastKey(6, false, 0, way.depth16)] : nil
-        enc.setDepthStencilState(dn); enc.setRenderPipelineState((ringNow != nil ? pipe("pb_full", "rg_mix", format) : nil) ?? newMix ?? oldMix); enc.setFragmentBytes(&m, length: 16, index: 1); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+        enc.setDepthStencilState(dn); enc.setRenderPipelineState((ringNow != nil ? pipe("pb_full", "rg_mix", format) : nil) ?? newMix ?? oldMix); enc.setFragmentBytes(&m, length: 16, index: 1)
+        if ringNow != nil { var ways: [SIMD4<Float>] = Playback.axes(vp, Float(target.width), Float(target.height)); enc.setFragmentBytes(&ways, length: 48, index: 2) }
+        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         if open > 0 {
             if over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }          // (birds and leaves stand in the scenery's depth)
             enc.endEncoding()
@@ -1602,6 +1642,7 @@ final class Playback {
     //   -ring-late  the pictures come when the finger is laid down (as until 24 December, 15:00), not read ahead all the time; the circle closes before the lap line
     //   -ring-mb N  how much memory they may take with the car's own (500)
     //   -camera-by-road  behind the car the camera keeps to the road's direction (five degrees to either side at most), as before; usual: it follows the car wherever that heads
+    //   -ring-tip   the camera may tip up past the upper edge of the pictures, as before
     //   -ring-double  a camera that stands is left between two places' pictures (as before); usual: the mix goes on to the nearer one
     /// One picture of the ring: v.s is the road's metre the car stands on.
     struct RingView { let v: View; let car: SIMD3<Float>; let yaw: Float; let size: (Int, Int); let tan: (Float, Float) }          // (size, tan: its picture's pixels and half its view across and down)
@@ -1615,7 +1656,7 @@ final class Playback {
     private var ringNow: [RingLook]?, turnNow: Float?
     /// How far the circle is open just now (0: the small turn, 1: all of it).
     private(set) var ringOpen: Float = 0
-    private let byRoad = LaunchArgs.all.contains("-camera-by-road"), ringLate = LaunchArgs.all.contains("-ring-late"), ringDouble = LaunchArgs.all.contains("-ring-double")
+    private let freeTip = LaunchArgs.all.contains("-ring-tip"), byRoad = LaunchArgs.all.contains("-camera-by-road"), ringLate = LaunchArgs.all.contains("-ring-late"), ringDouble = LaunchArgs.all.contains("-ring-double")
     private let ringMost: Int = { if let k = LaunchArgs.all.lastIndex(of: "-ring-mb"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]), v >= 150 { return v * 1_000_000 }; return 500_000_000 }()
     private var ringMain: [Bool] = [], ringFine = true          // every place, or while driving those about 12 m apart (ringMain); changed only while no picture of the ring is in the frame
     private var ringMix: [Int: (a: Int, b: Int, now: Float)] = [:], ringStood: Double = 0, ringSaw: Double = 0, ringSwing: Float = 1, ringMiss = 0, ringMissing = false
