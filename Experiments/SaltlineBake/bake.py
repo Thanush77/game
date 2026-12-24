@@ -158,7 +158,7 @@ if LOOK and os.environ.get('PLAYBACK'):
         for k in range(_n):
             if k % _of == _part: _views.append(('v%06d' % int(round((S['S0'] + _from + k * _step) * 100)), _from + k * _step, 0.0, 0.0, 'view'))
         # PLAYBACK_RING="X X ...": right round the car (24 December). X: the road's metre the car stands on. The player's swipe carries the camera round
-        # the car on an oval (ring_at); from four places on it four pictures (faces 1 to 4) look across and past the car, and with the view down the
+        # the car on an oval (ring_at); from six places on it pictures look across and past the car, and with the view down the
         # road (the kilometre's own) they close the circle. RING_TEST="X:deg;...": the phone's own frame there, held out. RING_CAR="X deg deg ...": the car alone from there.
         _ring = {}; _ringdim = {}
         def _road(X):
@@ -172,13 +172,14 @@ if LOOK and os.environ.get('PLAYBACK'):
             car_, h_ = _road(X); x_, y_, z_, l_, th_ = ring_at(deg); ch, sh = math.cos(h_), math.sin(h_)
             e = car_ + Vector((x_ * ch - y_ * sh, x_ * sh + y_ * ch, z_)); a_ = h_ + math.radians(deg); p_ = math.radians(pitch) if pitch is not None else math.atan2(l_ - z_, math.hypot(x_, y_))
             f = Vector((math.cos(a_) * math.cos(p_), math.sin(a_) * math.cos(p_), math.sin(p_))); r = Vector((f.y, -f.x, 0.0)).normalized(); return (e, r, r.cross(f), f), th_, car_, h_
-        FACES = (82.0, 153.5, 225.0, 296.5)
+        FACES = tuple(float(v) for v in os.environ.get('RING_LAYOUT', '72 119 166 213 260 307').split())          # (their half width, PLAYBACK_TANH, must close the circle: 0.53 for six, 0.8 for '82 153.5 225 296.5')
+        _NF = len(FACES)
         if any(os.environ.get(k_) for k_ in ('PLAYBACK_RING', 'RING_TEST', 'RING_CAR')):
             _views = []
             for X in os.environ.get('PLAYBACK_RING', '').split():
-                for j_, d_ in enumerate(FACES + (90.0, 270.0)):          # (5 and 6: from the middle of either side down at the road before the camera's feet, where the others do not reach)
-                    if str(j_ + 1) not in os.environ.get('RING_FACES', '1 2 3 4 5 6').split(): continue
-                    if j_ > 3: n_ = 'v%d%06d' % (j_ + 1, int(round(float(X) * 100))); _ring[n_] = _ringpose(float(X), d_, -50.0) + (float(X), d_); _ringdim[n_] = (2400, 800, 1.8); _views.append((n_, float(X) - S['S0'], 0.0, 0.0, 'view')); continue
+                for j_, d_ in enumerate(FACES + (90.0, 270.0)):          # (the last two: from the middle of either side down at the road before the camera's feet, where the others do not reach)
+                    if str(j_ + 1) not in os.environ.get('RING_FACES', '1 2 3 4 5 6 7 8').split(): continue
+                    if j_ >= _NF: n_ = 'v%d%06d' % (j_ + 1, int(round(float(X) * 100))); _ring[n_] = _ringpose(float(X), d_, -50.0) + (float(X), d_); _ringdim[n_] = (2400, 800, 1.8); _views.append((n_, float(X) - S['S0'], 0.0, 0.0, 'view')); continue
                     n_ = 'v%d%06d' % (j_ + 1, int(round(float(X) * 100))); _ring[n_] = _ringpose(float(X), d_, -11.5) + (float(X), d_); _views.append((n_, float(X) - S['S0'], 0.0, 0.0, 'view'))
             for q_ in os.environ.get('RING_TEST', '').split(';'):
                 if q_.strip():
