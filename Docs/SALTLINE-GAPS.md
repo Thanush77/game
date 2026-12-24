@@ -448,3 +448,8 @@ Engine (Playback.swift, Drive.swift): cheaper pass, `-playback-cost`, new car ph
 8 a car place; both runs should end about 06:00. Packed here: 53,000 to 59,000 front and 11,000 back pieces a view. The offline model of the phone, halfway
 between two views (5545.5), looks like the cloud's picture; leaf edges a little rough up close. Morning, first phone run: EXTRA_ARGS
 `-loud -playback -start-m 115 -crawl 90` (the kilometre from its beginning; check the start metre), then once more with `-playback-cost`.
+
+24 December, 08:30 IST: version 2 of the kilometre complete and on the Mac: 334 views (labels 5400 to 6399), the car at 114 places, 1.48 GB, no gaps
+(pack number 51405502225514058896275148473026151484801902, in `PLAYBACK_KM`). The last 80 metres were rendered again (runs 51484730261 and 51484801902):
+shrub scans hold several plants side by side, one stood on the asphalt; `p30_scatter.py` now checks every plant's foot. App compiled 08:22.
+Not yet on the phone. First run: lane `auto` with EXTRA_ARGS `-loud -playback -start-m 125 -crawl 90`, then with `-playback-cost`.
