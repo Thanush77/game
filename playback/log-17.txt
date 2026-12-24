@@ -48,3 +48,4 @@ PLAYBACK view v5582035 view 1434 1350 sky 0.0 seconds 309.7
 PLAYBACK view v6582035 view 1434 1350 sky 0.004 seconds 313.8
 PLAYBACK view v7582035 view 1600 534 sky 0.0 seconds 116.7
 PLAYBACK view v8582035 view 1600 534 sky 0.0 seconds 118.3
+PLAYBACK view v1583235 view 1434 1350 sky 0.238 seconds 211.8
