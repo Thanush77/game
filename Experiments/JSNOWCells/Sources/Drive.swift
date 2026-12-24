@@ -693,12 +693,13 @@ final class DriveEye {
         }
         let slow: Float = 1 - exp(-dt * 2.4), calm: Float = 1 - exp(-dt * 4); pushNow += (ax - pushNow) * calm; push += (pushNow - push) * calm;          // (twice eased: a gear change does not reach it)
         swayNow += (sideways - swayNow) * (byRoad ? slow * 1.6 : 1); sway += (swayNow - sway) * slow; kick += (gas * min(1, sp / 15) - kick) * (1 - exp(-dt * 2))
-        let speedy: Float = min(1, sp / 70); far += (speedy - far) * slow; wide += (1.6 * speedy + 0.7 * kick - wide) * (1 - exp(-dt * 1.6))
+        let speedy: Float = min(1, sp / 70); far += (speedy - far) * slow; wide += (1.6 * speedy + 0.3 * kick - wide) * (1 - exp(-dt * 0.9))
         slope += (climb - slope) * (1 - exp(-dt * 4))
         // (its own height: the road's climb is given to it, so that only the ground's roughness has to be smoothed)
         let g: Float = 5; groundV += (g * g * (z - ground) - 2 * g * groundV) * dt; ground += (groundV + climb * u) * dt
         if abs(z - ground) > 3 { ground = z; groundV = 0 }
-        let pull: Float = film ? DriveCar.clamp(push * 0.045, -0.42, 0.42) : DriveCar.clamp(push * 0.09, -0.9, 0.75)
+        // (Andrew, 24 December: under the brakes the car grew by a fifth on the screen, as if it stretched. Now by less than two per cent of the distance: only felt)
+        let pull: Float = film ? DriveCar.clamp(push * 0.012, -0.11, 0.11) : DriveCar.clamp(push * 0.09, -0.9, 0.75)
         let reach: Float = back + pull + (film ? 0.38 * far : 0), swing: Float = (lookYaw * lookYaw + lookPitch * lookPitch).squareRoot(), fw: Float = max(0, 1 - swing * 1.5)
         let behind: Float = DriveCar.clamp(1 - (abs(lookYaw) - 0.03) / 0.1, 0, 1), swung: Float = DriveCar.clamp(sway * (film ? (byRoad ? -0.012 : -0.02) : -0.05), -0.6, 0.6) * behind, side: Float = byRoad && film ? 0 : swung
         let ah: Float = hs + lookYaw; let ca: Float = cos(ah), sa: Float = sin(ah), flat: Float = reach * cos(lookPitch), low: Float = ground - z
