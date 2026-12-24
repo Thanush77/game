@@ -67,7 +67,7 @@ Now each picture is parted into whole surfaces, each complete behind the next on
 
 | part (drawn in this order) | moves with | what it is |
 |---|---|---|
-| `skin0`, `skin0w`, `skin1`, `skin1w` | body, wheels (kind + 4) | the car's left and right side (doors, windows, front wings, wheels) at half the size, from two pictures taken 30 degrees round it, brightness matched to the place. They come in when the car is seen from another side than its picture was taken from (2 to 6 degrees; `KU.b.w`), and what the picture from behind saw at a flat angle gives way to them. Without `SIDES` instead `flank`: strips from the outline straight ahead |
+| `skin0`, `skin0w`, `skin1`, `skin1w` | body, wheels (kind + 4) | the car's left and right side (doors, windows, front wings, wheels) at half the size, from two pictures taken 30 degrees round it, brightness matched to the place. They come in when the car is seen from another side than its picture was taken from (1 to 3 degrees; `KU.b.w`), and what the picture from behind saw at a flat angle gives way to them. Without `SIDES` instead `flank`: strips from the outline straight ahead |
 | `far0`, `far1` | body | the mirrors and what is seen of the front wings, carried on a little under the cabin |
 | `left`, `right` | the wheel (kind 1, 2) | tyre, hub and arms, carried on 45 pixels up behind the arch (the tread's own blocks) |
 | `body` | body (kind 0) | everything else; what the wing hides is taken from pictures of the car without it (`WITHOUT`) and fitted to the place's light |

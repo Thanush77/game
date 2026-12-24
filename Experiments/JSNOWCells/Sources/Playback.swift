@@ -120,9 +120,9 @@ final class Playback {
         let block: Float = 2 * Float.pi / 60
         func rolled(_ t: Float) -> Float { var x: Float = t.truncatingRemainder(dividingBy: block); if x < 0 { x += block }; if x > block * 0.5 { x -= block }; return -x }
         func blur(_ w: Float) -> Float { return min(1, abs(w) / block * 1.3) }
-        // the sides come in as the car is seen from another side than its picture was taken from (from two degrees to six)
+        // the sides come in as the car is seen from another side than its picture was taken from (from one degree to three)
         let seen: SIMD4<Float> = own2(lastPlace - now.0, now.1), taken: SIMD4<Float> = own(c.view.pos - c.car); let apart: Float = atan2(seen.y, -seen.x) - atan2(taken.y, -taken.x)
-        let turned: Float = abs(atan2(sin(apart), cos(apart))) * 180 / Float.pi; let s0: Float = max(0, min(1, (turned - 2) / 4)); let sides: Float = s0 * s0 * (3 - 2 * s0)
+        let turned: Float = abs(atan2(sin(apart), cos(apart))) * 180 / Float.pi; let s0: Float = max(0, min(1, (turned - 1) / 2)); let sides: Float = s0 * s0 * (3 - 2 * s0)
         return KU(body: frame * tilt, frame: frame, eye: own(c.view.pos - c.car), right: own(c.view.right), up: own(c.view.up), forward: own(c.view.forward),
                   a: SIMD4<Float>(rolled(m.turnL), blur(m.rateL), rolled(m.turnR), blur(m.rateR)), b: SIMD4<Float>(m.brake, m.rain, 1, sides))
     }

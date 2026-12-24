@@ -52,6 +52,7 @@ def peel(G, M, other, known):
     A = G[..., 3]; core = core_(M, 2) | (thin(M, 1) & ~grow(other, 2)); out = ~grow(M, 2) & known; col = G[..., :3] / np.maximum(A[..., None], 1e-3); touch = grow(other, 2) & grow(M, 2)
     sure = (core & (A > 0.98)) | (grow(M, 2) & ~touch & (A > 0.3)); sure = sure if sure.any() else M; F = pushpull(col, sure); F4 = np.dstack([F, np.ones(M.shape, np.float32)]); B = pushpull(G, out); d = F4 - B; lam = 0.02
     a0 = cv2.GaussianBlur(M.astype(np.float32), (0, 0), 0.8); a = (((G - B) * d).sum(-1) + lam * a0) / ((d * d).sum(-1) + lam); a = np.where(core & (A > 0.98), 1, np.where(touch, a.clip(0, 1), np.where(grow(M, 2), A, 0))); a = np.where(a < 0.03, 0, np.where(a > 0.97, 1, a)).astype(np.float32)
+    a = np.where(M, a, np.minimum(a, cv2.morphologyEx(a, cv2.MORPH_OPEN, box(1))))          # (no crumbs along the edge)
     left = known & (a < 0.35); return np.where(sure[..., None], col, F), a, left, np.where(left[..., None], ((G - a[..., None] * F4) / (1 - a[..., None])).clip(0, 1), G).astype(np.float32)          # (what is left of the picture without it)
 def smoothed(w, m):
     """1/depth of a surface without its small holes (grilles, lamps), carried on past its edge"""
