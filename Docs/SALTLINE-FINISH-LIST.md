@@ -1,3 +1,11 @@
+# Added on 24 December, 20:32 and 20:33 (limit 25 December, 06:30 IST)
+
+- [ ] Parked, facing the jungle, swiping: the same plants vanish for a moment and come back. Cause found: the nearest picture's stretched filler beats what the others really see (the share goes with the twelfth power while the car stands, the filler counts a thousandth). Filler must never beat a picture that sees the place.
+- [ ] The beach stands still when he stops. Measured: the water moved by less than a pixel. Written (pb_sea: waves roll to the shore, swells), to be filmed.
+- [ ] "A random, full blown wind shaking the trees." Measured in the film of 20:08: palms move 2 to 4 pixels. Much stronger, in gusts, every tree its own way, shadows with it.
+- [x] (film 19:53, 119.99 fps, GPU 5.8 ms) Real cabin, real driver, hands on the wheel, live reflections, rigid car, live wheels: on by default.
+- [ ] Swinging round while driving: ghost lines on the road before the camera (every second place only was in memory). Written, to be filmed.
+
 # Added on 24 December, 17:09 to 17:11 (his three pictures from the phone; limit now 25 December, 06:30 IST: he made it sooner at 17:38)
 
 - [x] (film 17:33) The car's shadow is gone while it stands and the camera goes round it. Cause: the all-round pictures' road lies up to a third nearer in the depth test than the shadow; written, to be filmed.

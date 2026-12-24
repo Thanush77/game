@@ -273,17 +273,17 @@ final class Playback {
     static inline float3 pw_wind(float3 at, float z, float t) {
         float turn = 0.64 + 0.50 * sin(0.105 * t + 0.011 * at.x + 0.007 * at.y) + 0.30 * sin(0.231 * t - 0.019 * at.x + 0.013 * at.y + 2.1); float2 w = float2(cos(turn), sin(turn)), side = float2(-w.y, w.x);
         float a = dot(at.xy, float2(0.8, 0.6)), b = dot(at.xy, float2(-0.6, 0.8));
-        float front = 0.50 + 0.26 * sin(0.62 * t - 0.098 * a + 0.03 * b) + 0.18 * sin(1.13 * t - 0.181 * a - 0.05 * b + 1.7) + 0.14 * sin(0.21 * t - 0.02 * a + 4.0); float gust = clamp(front, 0.06, 1.0); gust = 0.12 + 0.88 * gust * gust * (3.0 - 2.0 * gust);
+        float front = 0.46 + 0.30 * sin(0.71 * t - 0.098 * a + 0.03 * b) + 0.22 * sin(1.33 * t - 0.181 * a - 0.05 * b + 1.7) + 0.20 * sin(0.23 * t - 0.02 * a + 4.0); float gust = clamp(front, 0.05, 1.15); gust = 0.16 + 0.95 * gust * gust * (2.4 - 1.3 * gust);          // (squalls run through the trees along the road; between them it nearly rests)
         float own = sin(0.55 * at.x + 1.5 * sin(0.29 * at.y + 1.0)), own2 = sin(0.49 * at.y - 1.3 * sin(0.31 * at.x + 2.0)), shift = 1.4 * own + 1.1 * own2;          // (this plant's own ways)
         float high = clamp(z / 7.0, 0.0, 1.35), soft = 0.75 + 0.25 * own;
-        float swing = (0.55 + 0.25 * own) * sin(1.05 * t + shift) + (0.35 - 0.2 * own2) * sin(1.71 * t + 1.7 * shift + 0.6) + 0.15 * sin(2.63 * t - shift + 2.2);
-        float cross = 0.6 * sin(1.33 * t + 1.3 * shift + 1.1) + 0.4 * sin(2.09 * t - 0.8 * shift);
-        float2 crown = (w * (0.075 + 0.115 * swing) + side * 0.06 * cross) * (gust * high * high * soft);
-        float low = clamp(z / 1.3, 0.0, 1.0) * (1.0 - 0.55 * clamp((z - 2.0) / 4.0, 0.0, 1.0)), q = 2.4 * own2 + 1.1 * at.x - 0.9 * at.y;          // (bushes, ferns, banana leaves)
-        float2 bush = (w * (0.35 + 0.75 * sin(3.1 * t + q) + 0.35 * sin(4.7 * t - 0.7 * q + 0.8)) + side * 0.55 * sin(3.9 * t + 0.6 * q + 2.0)) * (0.018 * gust * low * (1.25 - 0.45 * own));
+        float swing = (0.55 + 0.25 * own) * sin(1.75 * t + shift) + (0.40 - 0.2 * own2) * sin(2.9 * t + 1.7 * shift + 0.6) + 0.22 * sin(4.7 * t - shift + 2.2);
+        float cross = 0.6 * sin(2.2 * t + 1.3 * shift + 1.1) + 0.4 * sin(3.6 * t - 0.8 * shift);
+        float2 crown = (w * (0.17 + 0.24 * swing) + side * 0.13 * cross) * (gust * high * high * soft);
+        float low = clamp(z / 1.3, 0.0, 1.0) * (1.0 - 0.45 * clamp((z - 2.0) / 4.0, 0.0, 1.0)), q = 2.4 * own2 + 1.1 * at.x - 0.9 * at.y;          // (bushes, ferns, banana leaves)
+        float2 bush = (w * (0.55 + 0.75 * sin(4.3 * t + q) + 0.40 * sin(6.9 * t - 0.7 * q + 0.8)) + side * 0.55 * sin(5.2 * t + 0.6 * q + 2.0)) * (0.046 * gust * low * (1.25 - 0.45 * own));
         float lift = min(1.0, max(z, 0.0) / 0.5), f = dot(at, float3(2.7, 2.2, 3.1));
-        float3 leaf = float3(sin(6.3 * t + f), 0.7 * cos(5.2 * t + 0.9 * f + 0.6), 0.8 * sin(7.4 * t - 0.8 * f + 1.1)) * (0.0045 * lift * gust * (0.5 + 0.5 * sin(0.9 * t + 0.6 * at.x - 0.4 * at.y)) + 0.0008 * lift);
-        return float3(crown + bush, -dot(crown, crown) * 0.35 + 0.004 * gust * low * sin(3.4 * t + q + 1.0)) + leaf;
+        float3 leaf = float3(sin(9.1 * t + f), 0.7 * cos(7.7 * t + 0.9 * f + 0.6), 0.8 * sin(10.6 * t - 0.8 * f + 1.1)) * (0.012 * lift * gust * (0.5 + 0.5 * sin(1.3 * t + 0.6 * at.x - 0.4 * at.y)) + 0.0010 * lift);
+        return float3(crown + bush, -dot(crown, crown) * 0.45 + 0.012 * gust * low * sin(3.4 * t + q + 1.0)) + leaf;
     }
     // clip: the corner in the picture (pixels from its middle), 1/depth, 1 -> the screen; everything in pb_vert is linear in these
     static inline float4 pf_at(const device PBQ &q, uint vid, constant PBU &u, bool wind, thread float2 &uv, thread float &h) {
@@ -608,7 +608,7 @@ final class Playback {
         return sh_put(rg_road(c.rgb, in.gain), sh_plain(in.uv, dx, dy, g), sh_near(in.position.z)); }
     fragment SHO sh_back_f(PF1 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half2 tw [[color(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; if (tw.y > 0.0h) discard_fragment();          // (never over what the picture sees in front)
-        return sh_put(pic.sample(s, in.uv).rgb, sh_plain(in.uv, dx, dy, g) * (in.trust > 0.002h ? 1e-3 : 2e-4), -sh_near(in.position.z)); }
+        return sh_put(pic.sample(s, in.uv).rgb, sh_plain(in.uv, dx, dy, g) * (in.trust > 0.002h ? 2e-5 : 4e-6), -sh_near(in.position.z)); }
     fragment SHO sh_edge_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half4 tc [[color(2)]], half2 tw [[color(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy;
         half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); float e = clamp((float(c.a) - 0.06) * 1.13636, 0.0, 1.0); if (e < 0.03) discard_fragment();
@@ -2076,13 +2076,15 @@ final class Playback {
         }
         lock.unlock()
         all.sort { $0.far < $1.far }; if all.count < 2 { return false }
-        let main: [Float] = all.filter { !$0.low }.map { $0.far }; let cut: Float = main.count > shotMost ? main[shotMost] : reach; let e: Float = shotSharp
-        func close(_ d: Float) -> Float { return pow(0.8 / (d + 0.4), e) }
+        let main: [Float] = all.filter { !$0.low }.map { $0.far }; let most: Int = shotMost + (speed < 0.25 ? 3 : 0), cut: Float = main.count > most ? main[most] : reach; let e: Float = shotSharp
+        func close(_ d: Float) -> Float { return pow(0.8 / (d + 0.4), e) }; func wide(_ d: Float) -> Float { return pow(0.8 / (d + 0.4), 4) }          // (wide: what the others keep in any case, so that where the nearest has a hole the next one that sees the place is shown, never the filler)
+        let wideLeast: Float = wide(cut), wideFull: Float = max(wide(main.first ?? 0), 1e-20)
         let least: Float = close(cut), full: Float = max(close(main.first ?? 0), 1e-20); var pairA = -1, pairB = -1
         if let (a, b, t) = stand(p, views, near: best) { pairA = a; pairB = b; if turned < 1 { setMix(a, b, t, dt) } }
         var out: [Shot] = [], seen: [String: Double] = [:]
         for q in all {
-            var s: Float = max(0, close(q.far) - least) / full * (q.low ? 0.05 : 1)
+            let steady: Float = max(0, wide(q.far) - wideLeast) / wideFull
+            var s: Float = q.low ? min(1, steady) * 0.05 : (e > 4 ? 0.97 * max(0, close(q.far) - least) / full + 0.03 * steady : steady)
             // (one that has just come from the disk comes in over a fifth of a second)
             let since: Double = shotSeen[q.v.name] ?? (shotSeen.isEmpty ? now - 1 : now); seen[q.v.name] = since; s *= max(0.001, soft(Float(now - since) * 5))
             if turned < 1 {
@@ -2139,7 +2141,7 @@ final class Playback {
         enc.label = "round the car"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0); let calm: Bool = breeze < 0.01, flat: Bool = tide < 0.01
         for (n, q) in shotsNow.enumerated() {
             var u: U = ringUniforms(q.v, vp, q.size, q.tan, nearer: 1); u.q = gust; u.eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, eyeNow.w * (1 + ringSwing)); u.r = SIMD4<Float>(clock, ground, breeze, tide)
-            let frame: Frame? = way.cull ? Frame(u.clip, vp) : nil; var g = SIMD4<Float>(q.share, 0.02, q.loss, n + 1 < shotsNow.count ? shotsNow[n + 1].share : 0)
+            let frame: Frame? = way.cull ? Frame(u.clip, vp) : nil; var g = SIMD4<Float>(q.share * 64, 0.02, q.loss, n + 1 < shotsNow.count ? shotsNow[n + 1].share * 64 : 0)          // (64: so that sixteen bits hold the filler's small weights too)
             enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&g, length: 16, index: 2)
             enc.setVertexBuffer(q.h.pieces, offset: 0, index: 0); enc.setDepthStencilState(dw); var drawn = false
             for (from, upTo) in [(0, 4), (5, 5), (6, 7)] {
