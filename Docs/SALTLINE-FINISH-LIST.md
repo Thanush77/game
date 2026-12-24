@@ -3,7 +3,7 @@
 - Packs 2412261 (the 16 missing places of the near lane; proved on this side at the water tower: pole whole, grass and sea clean) and 2412262 (701 pictures of the far lane): add both to the Mac's LOOK360_KM.
 - New road sheet from all of them (/tmp/road/out2 here, parts in outputs/saltline-src): over playback-car/road.bin and road.json. After the join: `playback/tags.py STREAM OUT`, copy tags.* to playback-car.
 - Sources: n19 (Swift and Metal compile in the cloud). Then EXTRA_ARGS with few films, VARIANTS away.
-- Last jobs of run 51569409643 (13 at 02:40): one more pack, SKIP=2412260 and SKIP=2412262.
+- Pack 2412263 (cut 03:50): more of the far lane; add it to LOOK360_KM too. The last six jobs of run 51569409643 (39, 41, 42, 44, 45, 46) end about 04:40: pack 2412264 with SKIP=2412260, 2412262, 2412263.
 - The shell on the Mac (device_bash) is stuck since the disk filled up; files can still be sent and fetched, nothing deleted. It needs Andrew's yes and a restart of the Claude app there.
 
 # STATE, 25 December, 00:40 (read this first)
