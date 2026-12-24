@@ -883,8 +883,8 @@ struct SLMessages: View {
         let steerText: String = way == 0 ? "Hold to steer" : (way == 1 ? "Slide to steer" : "Turn the phone to steer")
         return ZStack(alignment: .topLeading) {
             tip(steerText).frame(width: size.width - side * 2, alignment: left ? .trailing : .leading).offset(x: side, y: size.height - 146)
-            tip("Brake. Hold at a standstill to reverse").frame(width: size.width - side * 2, alignment: left ? .leading : .trailing).offset(x: side, y: size.height - 186)
-            tip("Drag anywhere else to look around").frame(width: size.width).offset(y: size.height * 0.52)
+            tip("Brake, then reverse").frame(width: size.width - side * 2, alignment: left ? .leading : .trailing).offset(x: side, y: size.height - 186)
+            tip("Drag the open picture to look round the car").frame(width: size.width).offset(y: 92)
         }.allowsHitTesting(false)
     }
     private func tip(_ t: String) -> some View {
