@@ -2206,8 +2206,8 @@ final class DriveMode {
                 if struck > 0 { snd.blow(struck) }; if bumped > 0 { snd.bump(bumped) }
             } else { snd.set(rpm: car.rpm, load: load, speed: spNow, slide: slideNoise, wet: wetNow, volume: standing > 14 ? 0 : 1) }
         }
-        birds.step(dt: dt, route: route, car: SIMD3(car.pos.x, car.pos.y, car.z), index: routeIndex) { [weak self] x, y, z in
-            guard let self = self, let s = surface else { return nil }; return self.ground(s, x, y, z + 3) }
+        if !SLLife.on { birds.step(dt: dt, route: route, car: SIMD3(car.pos.x, car.pos.y, car.z), index: routeIndex) { [weak self] x, y, z in
+            guard let self = self, let s = surface else { return nil }; return self.ground(s, x, y, z + 3) } }
         let chasing: Bool = newCamera && camMode < 3
         // the chase camera: hung on a spring behind the car, led by where the car is going; swipes swing it round the car
         let sp = simd_length(SIMD2(car.u, car.v)); var hd = car.yaw

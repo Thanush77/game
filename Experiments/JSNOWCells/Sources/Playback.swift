@@ -382,6 +382,9 @@ final class Playback {
     private let keepFile = LaunchArgs.all.contains("-pb-file-order")
     /// What is drawn over the pictures is being said into their own pass (its pipelines must know the second colour: Drive.swift, Alive.swift).
     static var joining = false
+    /// Drawn over the pictures while their depth is still in the tile (1 - 9.6 / distance in inches): what flies and falls beside the road stands behind its palms and rails (Life.swift).
+    static var amid: ((MTLRenderCommandEncoder, simd_float4x4) -> Void)?
+    static var amidDone = false
     /// The instruments hidden, the screen's pictures readable (only while -playback-cost measures them).
     var hideHUD: Bool { return Playback.drawing && way.noHUD }
     var openScreen: Bool { return way.open }
@@ -1031,6 +1034,7 @@ final class Playback {
                 }
             }
         }
+        if over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }
         if let more = over, let f = farthest(format) {
             // the rest of the frame in the same pass: the depth is put back to the farthest first, as a pass of its own would have it
             enc.setRenderPipelineState(f); enc.setDepthStencilState(depthFar); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)

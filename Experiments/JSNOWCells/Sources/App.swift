@@ -911,6 +911,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             if let old = try? FileManager.default.contentsOfDirectory(atPath: documents.path) { for f in old where f.hasPrefix("drive-shot-") { try? FileManager.default.removeItem(at: documents.appendingPathComponent(f)) } }
             hud = debugText ? "SALTLINE" : ""
             driveHUD.setRoute(d.route.points.map { SIMD2($0.x, $0.y) })
+            SLLife.shared = SLLife(device: device, route: d.route)
             if SL.hud { SLFlow.shared.attach(d) { [weak self] on in self?.freeze(on) } }
             NSLog("CELLS DRIVE start level=%@ route=%lld tiles=%lld auto=%@", base, Int64(d.route.points.count), Int64(surface.loadedTileCount), d.auto ? "yes" : "no")
         } catch { fail("SALTLINE: \(error)") }
@@ -1219,6 +1220,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             }
             d.advance(dt: dt, surface: renderer.surface, camera: &camera, pad: GCController.current?.extendedGamepad ?? GCController.controllers().first?.extendedGamepad)
             Alive.shared?.step(dt: dt, drive: d, surface: renderer.surface)
+            SLLife.shared?.step(dt: dt, index: d.routeIndex, speed: abs(d.car.u))
             if SL.hud { SLFlow.shared.step(dt: dt, drive: d, fps: shownFps, battery: frame % 60 == 0 ? UIDevice.current.batteryLevel : -2) }      // laps, countdown, instruments (Saltline.swift)
         } else if following { followPath(now) } else if gameMode { stepGame(now) } else if freePlay { freeWalk(dt) } else { frameThings = []; walk(dt) }
         if freePlay, now - lastLocalSave > 15 { lastLocalSave = now; let tg = now - lastTelegramSave > 300; if tg { lastTelegramSave = now }; saveFree(toTelegram: tg) }
@@ -1237,7 +1239,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             let was = dr.shadeEnds ?? SIMD2<Float>(sunNose, sunTail); dr.shadeEnds = was + (SIMD2<Float>(sunNose, sunTail) - was) * 0.14
             let sunT = sf.sunTravels, sunI = sf.sunIrradiance, skyR = sf.skyRadiance, ex = sf.exposure
             let cloudCar: Bool = d.probe != 6 && Playback.carDrawn
-            let showCar = d.probe != 6 && !Playback.carDrawn, showSky = !Playback.drawing, showLife = true, birds = d.birds.instances, spd = abs(d.car.u), wetRoad = sf.wetness, marks = d.marks
+            let showCar = d.probe != 6 && !Playback.carDrawn, showSky = !Playback.drawing, showLife = true, birds = SLLife.on ? [] : d.birds.instances, spd = abs(d.car.u), wetRoad = sf.wetness, marks = d.marks
             // the other cars near enough to be seen (within 330 m)
             var nearCars: [(simd_float4x4, Float, SIMD3<Float>, SIMD3<Float>, Float, Float)] = []
             for o in d.traffic.cars where o.on && o.pos.z != 0 {
@@ -1248,14 +1250,22 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             let others = nearCars; let alive = Alive.shared, routeAt = d.routeIndex
             // how much the camera looks toward the sun (the spray glows with the sun behind it)
             let camF = camera.forward; let sunAhead: Float = pow(max(0, -(camF.x * sunT.x + camF.y * sunT.y + camF.z * sunT.z)), 3)
-            renderer.overlay = { enc, vp, format in
+            // birds, butterflies and leaves: in the pictures' own depth where the frame is one pass (Playback.amid), else over everything as before
+            let life = SLLife.shared, colourNow = view.colorPixelFormat; Playback.amidDone = false
+            Playback.amid = { [weak self] enc, vp in
+                if Playback.bare { return }; let seen = SIMD2<Float>(Float(self?.lastSize.0 ?? 2868), Float(self?.lastSize.1 ?? 1320))
+                life?.encode(enc, vp: vp, eye: eye, sunTravels: sunT, size: seen, focal: 1 / max(dr.pixelAngle, 1e-6), scenery: true, format: colourNow)
+                alive?.encode(enc, vp: vp, eye: eye, index: routeAt, sunTravels: sunT, sunIrradiance: sunI, sky: skyR, exposure: ex, stored: true, format: colourNow, part: 1)
+            }
+            renderer.overlay = { [weak self] enc, vp, format in
                 if Playback.bare { return }
+                if !Playback.amidDone { life?.encode(enc, vp: vp, eye: eye, sunTravels: sunT, size: SIMD2<Float>(Float(self?.lastSize.0 ?? 2868), Float(self?.lastSize.1 ?? 1320)), focal: 1 / max(dr.pixelAngle, 1e-6), scenery: false, format: format) }
                 if showSky { dr.encodeSky(enc, vp: vp, eye: eye, format: format) }
                 if !Playback.drawing { dr.encodeWires(enc, vp: vp, eye: eye, format: format) }      // (a stored view has the wires in it)
                 if cloudCar { dr.encodeStand(enc, vp: vp, model: chassis, format: format) }
                 if showLife { dr.encodeBirds(enc, vp: vp, eye: eye, birds: birds, sunTravels: sunT, sunIrradiance: sunI, sky: skyR, exposure: ex, format: format) }
                 if d.probe != 6 { dr.encodeMarks(enc, vp: vp, eye: eye, marks: marks, format: format) }
-                if showLife { alive?.encode(enc, vp: vp, eye: eye, index: routeAt, sunTravels: sunT, sunIrradiance: sunI, sky: skyR, exposure: ex, stored: Playback.drawing, format: format) }
+                if showLife { alive?.encode(enc, vp: vp, eye: eye, index: routeAt, sunTravels: sunT, sunIrradiance: sunI, sky: skyR, exposure: ex, stored: Playback.drawing, format: format, part: Playback.amidDone ? 2 : 0) }
                 for o in others {                                        // the other cars on the road
                     dr.encodeOther(enc, vp: vp, model: o.0, spin: o.1, paint: o.2, eye: eye, ground: o.3, yaw: o.4, sunTravels: sunT, sunIrradiance: sunI, sunReach: o.5, sky: skyR, exposure: ex, wetRoad: wetRoad, format: format)
                 }

@@ -1,0 +1,211 @@
+// SALTLINE: what flies and falls beside the road (24 December 2026): gulls gliding over the beach, one crossing the road now and then, frigate birds high
+// over the sea, butterflies along the green verge, leaves sinking out of the trees. In place of the birds of DriveBirds (-old-birds for those): they were
+// flat and black and had no soft edges. Every wing, body and leaf is a ribbon drawn at its true width, a pixel wide at least, its edge fading over a pixel:
+// a bird far off grows faint instead of breaking into dots. Drawn in the pictures' own pass, before their depth is let go, so palms and rails stand in front.
+// One draw, 132 corners each, seldom more than 45 of them. Colours are set for the cloud's pictures (their sun, their haze), not for the old level's light.
+// -no-life: none of it.
+import Foundation
+import Metal
+import QuartzCore
+import simd
+
+final class SLLife {
+    static var shared: SLLife?
+    static let on: Bool = !LaunchArgs.all.contains("-no-life") && !LaunchArgs.all.contains("-old-birds") && !LaunchArgs.all.contains("-old-hud")
+    struct LfI { var pos: SIMD4<Float>; var rot: SIMD4<Float>; var look: SIMD4<Float> }      // pos: inches, scale (m); rot: heading, roll, pitch, flap; look: kind, colour, how much the hand follows the flap, strength
+    struct LfU { var vp: simd_float4x4; var eye: SIMD4<Float>; var sun: SIMD4<Float>; var view: SIMD4<Float> }      // eye.w: 1 the pictures' own depth; view: half the frame (px), focal length (px), 0
+    private struct Gull { var middle: SIMD3<Float>; var round: Float; var turn: Float; var phase: Float; var size: Float; var kind: Float }
+    private let device: MTLDevice; private var library: MTLLibrary?; private var pipes: [String: MTLRenderPipelineState] = [:]; private var test: MTLDepthStencilState?
+    private let route: DriveRoute; private var gulls: [Gull] = []; private var t: Float = 0; private var seed: UInt32 = 77_031
+    private var crossing: (from: SIMD3<Float>, way: SIMD3<Float>, born: Float, life: Float)?; private var nextCrossing: Float = 9
+    private var list: [LfI] = []
+
+    init?(device: MTLDevice, route: DriveRoute) {
+        guard SLLife.on, route.points.count > 60 else { return nil }
+        self.device = device; self.route = route
+        do { library = try device.makeLibrary(source: SLLife.source, options: nil) } catch { NSLog("CELLS LIFE shader %@", "\(error)"); return nil }
+        let d = MTLDepthStencilDescriptor(); d.depthCompareFunction = .lessEqual; d.isDepthWriteEnabled = false; test = device.makeDepthStencilState(descriptor: d)
+        settle()
+    }
+    private func rnd() -> Float { seed = seed &* 1_664_525 &+ 1_013_904_223; return Float(seed >> 8) / Float(1 << 24) }
+    /// A number between 0 and 1 that belongs to a place (the same every time the car comes by).
+    private func own(_ k: Int, _ j: Int) -> Float { var x = UInt32(truncatingIfNeeded: k &* 73_856_093 ^ j &* 19_349_663); x ^= x >> 13; x = x &* 1_274_126_177; x ^= x >> 16; return Float(x & 0xFFFFFF) / Float(0x1000000) }
+    /// A place beside the road: point k, metres to the left of the lane's middle, metres over the road.
+    private func beside(_ k: Int, _ left: Float, _ up: Float) -> SIMD3<Float> {
+        let i: Int = max(0, min(route.points.count - 1, k)); let p = route.points[i], y: Float = route.yaws[i]
+        return SIMD3<Float>(p.x - sin(y) * left, p.y + cos(y) * left, p.z - 1.2 + up)
+    }
+    private func settle() {
+        var k = 90
+        while k < route.points.count {                                      // every hundred metres or so a few gulls over the beach
+            let left: Float = 30 + rnd() * 46, up: Float = 8 + rnd() * 15; let n: Int = 2 + Int(rnd() * 3.4); let dir: Float = rnd() < 0.5 ? 1 : -1
+            for _ in 0..<n {
+                let r: Float = 13 + rnd() * 20, v: Float = 8.5 + rnd() * 2.5
+                let m = beside(k + Int(rnd() * 24), left + (rnd() - 0.5) * 16, up + (rnd() - 0.5) * 7)
+                gulls.append(Gull(middle: m, round: r, turn: dir * v / r, phase: rnd() * 6.283, size: 0.95 + rnd() * 0.2, kind: 0))
+            }
+            if rnd() < 0.4 {
+                let m = beside(k + 60, 120 + rnd() * 160, 55 + rnd() * 35), r: Float = 40 + rnd() * 35
+                gulls.append(Gull(middle: m, round: r, turn: dir * 10 / r, phase: rnd() * 6.283, size: 1.55, kind: 1))
+            }
+            k += 85 + Int(rnd() * 50)
+        }
+    }
+
+    /// One frame. car: the car's place on the road (point) and its speed.
+    func step(dt: Float, index: Int, speed: Float) {
+        t += dt; list.removeAll(keepingCapacity: true); let inch: Float = 39.3700787
+        guard index >= 0, index < route.points.count else { return }
+        let here = route.points[index]; let yaw: Float = route.yaws[index]; let ahead = SIMD2<Float>(cos(yaw), sin(yaw))
+        for g in gulls {
+            let away = SIMD2<Float>(g.middle.x - here.x, g.middle.y - here.y); let reach: Float = g.kind > 0.5 ? 700 : 430
+            if simd_length(away) > reach || simd_dot(away, ahead) < -30 { continue }
+            let a: Float = g.phase + g.turn * t; let wander: Float = 1 + 0.25 * sin(t * 0.11 + g.phase * 3); let r: Float = g.round * wander
+            let up: Float = 1.6 * sin(t * 0.31 + g.phase * 5) + 0.7 * sin(t * 0.83 + g.phase)
+            let p = SIMD3<Float>(g.middle.x + r * cos(a), g.middle.y + r * sin(a), g.middle.z + up)
+            let v: Float = abs(g.turn) * r; let bank: Float = atan(v * v / (r * 9.81)) * (g.turn > 0 ? -1 : 1)
+            // a few strokes, then a long glide on wings held a little up at the wrist
+            let beat: Float = (t * 0.13 + g.phase).truncatingRemainder(dividingBy: 1); let work: Float = g.kind > 0.5 ? 0 : soft(0, 0.05, beat) * (1 - soft(0.2, 0.27, beat))
+            let flap: Float = 0.12 + 0.03 * sin(t * 1.3 + g.phase * 9) + work * 0.5 * sin(t * 18.5 + g.phase * 20)
+            let hand: Float = work > 0.01 ? 0.75 - 0.55 * cos(t * 18.5 + g.phase * 20) * work : -0.35
+            let heading: Float = a + (g.turn > 0 ? Float.pi / 2 : -Float.pi / 2)
+            list.append(LfI(pos: SIMD4<Float>(p * inch, g.size), rot: SIMD4<Float>(heading, bank, 0.05, flap), look: SIMD4<Float>(g.kind, 0, hand, 1)))
+        }
+        cross(index, inch)
+        butterflies(index, inch)
+        leaves(index, inch)
+    }
+    private func soft(_ a: Float, _ b: Float, _ x: Float) -> Float { let q: Float = max(0, min(1, (x - a) / (b - a))); return q * q * (3 - 2 * q) }
+    /// Now and then a gull comes over the road from the trees to the sea, a good way ahead.
+    private func cross(_ index: Int, _ inch: Float) {
+        if crossing == nil {
+            if t < nextCrossing { return }
+            let k: Int = index + 85 + Int(rnd() * 40); if k > route.points.count - 10 { nextCrossing = t + 3; return }
+            let a = beside(k, -26, 13 + rnd() * 4), b = beside(k + 14 + Int(rnd() * 20), 60, 9 + rnd() * 5)
+            let v: Float = 10.5; let d = b - a; crossing = (from: a, way: simd_normalize(d) * v, born: t, life: simd_length(d) / v)
+        }
+        guard let c = crossing else { return }
+        let age: Float = t - c.born; if age > c.life { crossing = nil; nextCrossing = t + 14 + rnd() * 16; return }
+        let p: SIMD3<Float> = c.from + c.way * age; let beat: Float = (age * 0.3).truncatingRemainder(dividingBy: 1); let work: Float = soft(0, 0.08, beat) * (1 - soft(0.5, 0.62, beat))
+        let flap: Float = 0.12 + work * 0.55 * sin(age * 19), hand: Float = work > 0.01 ? 0.75 - 0.55 * cos(age * 19) * work : -0.3
+        list.append(LfI(pos: SIMD4<Float>(p * inch, 1.05), rot: SIMD4<Float>(atan2(c.way.y, c.way.x), 0.1 * sin(age * 0.9), 0.02, flap), look: SIMD4<Float>(0, 0, hand, min(1, min(age, c.life - age) * 1.5))))
+    }
+    /// Butterflies over the verge on the side of the trees (and a few on the other).
+    private func butterflies(_ index: Int, _ inch: Float) {
+        let first: Int = (index + 2) / 9, last: Int = (index + 52) / 9
+        for k in first...max(first, last) {
+            if own(k, 1) > 0.62 { continue }
+            let o: Float = own(k, 2) * 60, w: Float = t * 0.6 + o; let right: Bool = own(k, 3) < 0.75
+            let side: Float = right ? -4.3 - own(k, 4) * 1.6 : 8.0 + own(k, 4) * 1.6
+            let wayX: Float = 1.3 * sin(w * 0.9) + 0.5 * sin(w * 2.7 + 1), wayY: Float = 0.7 * sin(w * 1.3 + 2) + 0.25 * sin(w * 3.9)
+            let up: Float = 1.15 + own(k, 5) * 0.8 + 0.35 * sin(w * 1.7) + 0.12 * sin(w * 5.3)
+            var p = beside(k * 9 + Int(own(k, 6) * 6), side + wayY, up); let y: Float = route.yaws[max(0, min(route.yaws.count - 1, k * 9))]
+            p.x += cos(y) * wayX; p.y += sin(y) * wayX
+            let stroke: Float = (t * 0.9 + o).truncatingRemainder(dividingBy: 1); let glide: Float = soft(0.72, 0.8, stroke) * (1 - soft(0.94, 1, stroke))
+            let flap: Float = (0.35 + 0.85 * sin(t * 52 + o)) * (1 - glide) + 0.45 * glide
+            list.append(LfI(pos: SIMD4<Float>(p * inch, 0.036 + 0.012 * own(k, 7)), rot: SIMD4<Float>(y + w + sin(w * 1.1) * 2, 0.2 * sin(w * 2), 0.35, flap), look: SIMD4<Float>(2, own(k, 8), 1, 1)))
+        }
+    }
+    /// Leaves sinking out of the crowns on the right, rocking as they fall; each place sheds one every few seconds.
+    private func leaves(_ index: Int, _ inch: Float) {
+        let first: Int = (index + 3) / 7, last: Int = (index + 72) / 7
+        for k in first...max(first, last) {
+            if own(k, 11) > 0.55 { continue }
+            let long: Float = 6.5 + own(k, 12) * 5, age: Float = (t + own(k, 13) * 40).truncatingRemainder(dividingBy: long); let n: Int = Int((t + own(k, 13) * 40) / long)
+            let fall: Float = 0.95 + own(k, 14) * 0.35, from: Float = 5.2; let up: Float = from - fall * age; if up < 0.03 { continue }
+            let q: Int = k &+ n &* 131; let rock: Float = age * (2.1 + own(q, 15)); let drift: Float = age * (0.35 + 0.35 * own(q, 16))
+            let side: Float = -3.1 - own(q, 17) * 3.4 + drift + 0.28 * sin(rock)
+            let p = beside(k * 7 + Int(own(q, 18) * 7), side, up + 0.05 * cos(rock * 2))
+            let seen: Float = min(1, min(age * 1.5, up * 4))
+            list.append(LfI(pos: SIMD4<Float>(p * inch, 0.085 + 0.05 * own(q, 19)), rot: SIMD4<Float>(own(q, 20) * 6.28 + age * 0.9, 0.75 * cos(rock), 0.35 * sin(rock * 0.8), 0), look: SIMD4<Float>(3, own(q, 21), 0, seen)))
+        }
+    }
+
+    private func pipe(_ format: MTLPixelFormat) -> MTLRenderPipelineState? {
+        let key = "\(format.rawValue)" + (Playback.joining ? "-j" : ""); if let p = pipes[key] { return p }
+        guard let lib = library else { return nil }
+        let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: "life_vert"); d.fragmentFunction = lib.makeFunction(name: "life_frag")
+        d.colorAttachments[0].pixelFormat = format; d.depthAttachmentPixelFormat = .depth32Float; d.rasterSampleCount = Playback.joining ? 1 : RenderSamples.count
+        let a = d.colorAttachments[0]!; a.isBlendingEnabled = true; a.sourceRGBBlendFactor = .sourceAlpha; a.destinationRGBBlendFactor = .oneMinusSourceAlpha; a.sourceAlphaBlendFactor = .zero; a.destinationAlphaBlendFactor = .one
+        if Playback.joining { d.colorAttachments[1].pixelFormat = format; d.colorAttachments[1].writeMask = [] }
+        do { let p = try device.makeRenderPipelineState(descriptor: d); pipes[key] = p; return p } catch { NSLog("CELLS LIFE pipeline %@", "\(error)"); library = nil; return nil }
+    }
+    /// scenery: the depth in the tile is the cloud's pictures' (Playback.scene: 1 - 9.6 / distance in inches).
+    func encode(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, sunTravels: SIMD3<Float>, size: SIMD2<Float>, focal: Float, scenery: Bool, format: MTLPixelFormat) {
+        guard !list.isEmpty, let dt = test, let p = pipe(format) else { return }
+        var u = LfU(vp: vp, eye: SIMD4<Float>(eye, scenery ? 1 : 0), sun: SIMD4<Float>(-sunTravels, 0), view: SIMD4<Float>(size.x * 0.5, size.y * 0.5, focal, 0))
+        var some = Array(list.prefix(84)); let each: Int = MemoryLayout<LfI>.stride                    // (48 bytes each: 4 kB is the most setVertexBytes takes)
+        enc.setRenderPipelineState(p); enc.setDepthStencilState(dt); enc.setCullMode(.none)
+        enc.setVertexBytes(&u, length: MemoryLayout<LfU>.stride, index: 1); enc.setVertexBytes(&some, length: each * some.count, index: 2)
+        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 132, instanceCount: some.count)
+    }
+
+    static let source = """
+    #include <metal_stdlib>
+    using namespace metal;
+    struct LfI { float4 pos; float4 rot; float4 look; };
+    struct LfU { float4x4 vp; float4 eye; float4 sun; float4 view; };
+    struct LfV { float4 position [[position]]; float across; float half_; float seen; float3 colour; float3 under; };
+    struct LfP { float3 c; float3 h; float r; };                       // a point of a ribbon in the creature's own axes (x ahead, y left, z up): its middle, half its width as it lies, half its thickness
+    static float lf_soft(float a, float b, float x) { float q = clamp((x - a) / (b - a), 0.0, 1.0); return q * q * (3.0 - 2.0 * q); }
+    static float lf_bump(float x, float at, float wide) { float q = (x - at) / wide; return exp(-q * q); }
+    static LfP lf_at(int kind, int part, float t, float flap, float hand) {
+        LfP o; o.c = float3(0.0, 0.0, 0.0); o.h = float3(0.0, 0.0, 0.0); o.r = 0.0; float sd = part == 1 ? 1.0 : -1.0;
+        if (kind == 2) {                                               // a butterfly: 1 is half its span
+            if (part == 0) { o.c = float3(0.32 - 0.7 * t, 0.0, 0.0); o.r = 0.055 * sin(3.14159 * (0.12 + 0.8 * t)); return o; }
+            float y = 0.95 * t + 0.02; o.c = float3(0.06 + 0.16 * t, sd * y * cos(flap), y * sin(flap)); o.h = float3(0.10 + 0.42 * sin(3.14159 * (0.16 + 0.72 * t)), 0.0, 0.0); o.r = 0.004; return o;
+        }
+        if (kind == 3) {                                               // a leaf, 1 long
+            if (part == 1) { float q = 1.0 - t; o.c = float3(t - 0.5, 0.0, 0.10 * t * q); o.h = float3(0.0, 0.62 * sqrt(max(t * q, 0.0)) * (1.12 - 0.5 * t), 0.0); o.r = 0.004; }
+            return o;
+        }
+        bool fr = kind == 1;                                           // a gull (0), a frigate bird (1): metres at a span of 1.35
+        if (part == 0) {
+            float len = fr ? 0.52 : 0.42; o.c = float3(0.2 - len * t, 0.0, 0.0); float tail = lf_soft(0.78, 1.0, t);
+            o.r = 0.05 * lf_bump(t, 0.44, 0.2) + 0.026 * lf_bump(t, 0.17, 0.075) + 0.007; o.h = float3(0.0, (fr ? 0.035 : 0.05) * tail, 0.0); return o;
+        }
+        float arm = fr ? 0.26 : 0.28, whole = 0.64, s = t * whole, a2 = flap * hand; float yy, zz, x, half_;
+        if (s < arm) { float q = s / arm; yy = s * cos(flap); zz = s * sin(flap); x = 0.05 + 0.065 * q * (2.0 - q); half_ = (fr ? 0.05 : 0.072) * (1.0 - 0.12 * q); }
+        else { float q = (s - arm) / (whole - arm); yy = arm * cos(flap) + (s - arm) * cos(a2); zz = arm * sin(flap) + (s - arm) * sin(a2); x = 0.115 - (fr ? 0.24 : 0.2) * q * sqrt(q); half_ = (fr ? 0.044 : 0.063) * (1.0 - q * q) + 0.007; }
+        o.c = float3(x - half_, sd * (0.03 + yy), zz + 0.012); o.h = float3(half_, 0.0, 0.0); o.r = 0.004; return o;
+    }
+    static float3 lf_turn(float3 p, float4 r) {
+        float cy = cos(r.x), sy = sin(r.x), cr = cos(r.y), sr = sin(r.y), cp = cos(r.z), sp = sin(r.z);
+        p = float3(p.x, p.y * cr - p.z * sr, p.y * sr + p.z * cr); p = float3(p.x * cp - p.z * sp, p.y, p.x * sp + p.z * cp);
+        return float3(p.x * cy - p.y * sy, p.x * sy + p.y * cy, p.z);
+    }
+    static float3 lf_show(float3 c) { c = c / (1.0 + 0.28 * c); c = clamp(c, 0.0, 1.0); return select(1.055 * pow(max(c, float3(0.0031308)), float3(1.0 / 2.4)) - 0.055, 12.92 * c, c <= float3(0.0031308)); }
+    static float3 lf_light(float3 alb, float3 n, float3 l, float thin) {     // the cloud's pictures' sun, sky and the bright ground's return
+        float d = dot(n, l); return alb * (float3(1.25, 1.17, 1.02) * (max(d, 0.0) + thin * max(-d, 0.0)) + mix(float3(0.24, 0.24, 0.21), float3(0.30, 0.38, 0.50), 0.5 + 0.5 * n.z)); }
+    vertex LfV life_vert(uint vid [[vertex_id]], uint iid [[instance_id]], constant LfU &u [[buffer(1)]], constant LfI *b [[buffer(2)]]) {
+        LfI q = b[iid]; int kind = int(q.look.x + 0.5); int part = vid < 48u ? 0 : (vid < 90u ? 1 : 2); uint k = part == 0 ? vid : (part == 1 ? vid - 48u : vid - 90u);
+        uint seg = k / 6u, c = k % 6u; float side = (c == 0u || c == 3u || c == 5u) ? -1.0 : 1.0, end = (c == 2u || c == 4u || c == 5u) ? 1.0 : 0.0;
+        float t = (float(seg) + end) / (part == 0 ? 8.0 : 7.0), k0 = q.pos.w * 39.3700787;
+        LfP p0 = lf_at(kind, part, t, q.rot.w, q.look.z), p1 = lf_at(kind, part, min(t + 0.03, 1.0), q.rot.w, q.look.z), p2 = lf_at(kind, part, max(t - 0.03, 0.0), q.rot.w, q.look.z);
+        float3 C = q.pos.xyz + lf_turn(p0.c, q.rot) * k0, T = lf_turn(p1.c - p2.c, q.rot) * k0, H = lf_turn(p0.h, q.rot) * k0;
+        LfV o; float4 at = u.vp * float4(C, 1.0); float2 s0 = at.xy / at.w * u.view.xy;
+        float4 e1 = u.vp * float4(C + T, 1.0), e2 = u.vp * float4(C + H, 1.0); float2 way = e1.xy / e1.w * u.view.xy - s0, across = e2.xy / e2.w * u.view.xy - s0;
+        float wl = length(way); way = wl > 0.0001 ? way / wl : float2(1.0, 0.0); float2 nrm = float2(-way.y, way.x); if (nrm.y < 0.0) nrm = -nrm;      // nrm: to the ribbon's upper side on the screen
+        float flat_ = abs(dot(across, nrm)), px = u.view.z / max(at.w, 1.0), true_ = max(flat_, p0.r * k0 * px), wide = max(true_, 0.55), grow = wide + 0.8;
+        o.across = side * grow; o.half_ = wide; o.seen = min(1.0, true_ / 0.55) * q.look.w; if (p0.r <= 0.0 || at.w < 12.0) o.seen = 0.0;
+        // its light: a wing by its own plane, both faces; a body from above and from below, mixed over its width
+        float3 l = normalize(u.sun.xyz), v = normalize(u.eye.xyz - C); float3 alb, low; float hue = q.look.y;
+        if (kind == 0) { alb = part == 0 ? float3(0.84, 0.84, 0.82) : mix(float3(0.42, 0.44, 0.47), float3(0.05, 0.05, 0.055), lf_soft(0.80, 0.90, t)); low = part == 0 ? alb : mix(float3(0.80, 0.80, 0.79), float3(0.07, 0.07, 0.075), lf_soft(0.86, 0.93, t));
+            if (part == 0 && t < 0.075) { alb = float3(0.72, 0.45, 0.06); low = alb; } }
+        else if (kind == 1) { alb = float3(0.035, 0.032, 0.032); low = alb; }
+        else if (kind == 2) { alb = hue < 0.35 ? float3(0.64, 0.50, 0.09) : (hue < 0.6 ? float3(0.55, 0.20, 0.03) : (hue < 0.85 ? float3(0.70, 0.71, 0.66) : float3(0.08, 0.21, 0.42))); if (part == 0) alb = float3(0.05, 0.04, 0.03); else alb = mix(alb, alb * 0.25, lf_soft(0.82, 1.0, t)); low = alb * 0.85; }
+        else { alb = mix(float3(0.24, 0.18, 0.05), hue < 0.5 ? float3(0.13, 0.18, 0.04) : float3(0.17, 0.09, 0.035), clamp(hue * 1.7 - 0.2, 0.0, 1.0)); low = alb * 1.1; }
+        float3 up, down;
+        if (part == 0) { up = lf_light(alb, normalize(float3(0.0, 0.0, 1.0) + v * 0.5), l, 0.0); down = lf_light(low, normalize(float3(0.0, 0.0, -1.0) + v * 0.8), l, 0.0); }
+        else { float3 n = cross(H, T); float nn = length(n); n = nn > 0.000001 ? n / nn : float3(0.0, 0.0, 1.0); float3 top = lf_turn(float3(0.0, 0.0, 1.0), q.rot); if (dot(n, top) < 0.0) n = -n;
+            bool above = dot(n, v) > 0.0; up = lf_light(above ? alb : low, above ? n : -n, l, kind >= 2 ? 0.55 : 0.3); down = up; }
+        float far_ = 1.0 - exp(-distance(u.eye.xyz, C) / 39.37 / 1500.0); float3 haze = float3(0.50, 0.61, 0.74);
+        o.colour = mix(up, haze, far_); o.under = mix(down, haze, far_);
+        at.xy += side * grow * nrm / u.view.xy * at.w; if (u.eye.w > 0.5) at.z = at.w - 9.6; o.position = at; return o;
+    }
+    fragment half4 life_frag(LfV in [[stage_in]]) {
+        float a = clamp(in.half_ + 0.5 - abs(in.across), 0.0, 1.0) * in.seen; if (a < 0.004) discard_fragment();
+        float h = clamp(0.5 + 0.5 * in.across / max(in.half_, 0.001), 0.0, 1.0); return half4(half3(lf_show(mix(in.under, in.colour, lf_soft(0.15, 0.75, h)))), half(a));
+    }
+    """
+}

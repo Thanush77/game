@@ -113,7 +113,7 @@ final class Alive {
                 let first = !l.on; let i = min(points.count - 2, max(0, index + Int(first ? rnd() * 80 : 45 + rnd() * 40)))
                 let y = yaws[i], w = (rnd() * 2 - 1) * 6.2 + 1.8           // across the road and its shoulders (the route is the middle of the right lane)
                 l.p = SIMD3<Float>(points[i].x - sin(y) * w, points[i].y + cos(y) * w, points[i].z - 1.2 + 0.015); l.v = SIMD3<Float>(0, 0, 0); l.on = true
-                l.turn = rnd() * 6.28; l.tilt = 0; l.spin = 0; l.size = sand ? 1.4 + rnd() * 1.6 : 0.045 + rnd() * 0.06; l.kind = sand ? 2 : (rnd() < 0.3 ? 1 : 0)
+                l.turn = rnd() * 6.28; l.tilt = 0; l.spin = 0; l.size = sand ? 1.4 + rnd() * 1.6 : 0.03 + rnd() * 0.032; l.kind = sand ? 2 : (rnd() < 0.3 ? 1 : 0)
                 leaves[k] = l; continue
             }
             let i = min(points.count - 2, max(0, index + Int(ahead))); let floor = points[i].z - 1.2 + 0.015
@@ -188,9 +188,9 @@ final class Alive {
         do { let p = try device.makeRenderPipelineState(descriptor: d); pipes[key] = p; return p } catch { NSLog("CELLS ALIVE pipeline %@ %@", name, "\(error)"); library = nil; return nil }
     }
     /// Over the level, before the car: the surf (not over the cloud's stored views: theirs is in the picture), then leaves and sand.
-    func encode(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, index: Int, sunTravels: SIMD3<Float>, sunIrradiance: SIMD3<Float>, sky: SIMD3<Float>, exposure: Float, stored: Bool, format: MTLPixelFormat) {
+    func encode(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, index: Int, sunTravels: SIMD3<Float>, sunIrradiance: SIMD3<Float>, sky: SIMD3<Float>, exposure: Float, stored: Bool, format: MTLPixelFormat, part: Int = 0) {      // part: 0 all; 1 what lies beyond `near`, in the pictures' own depth (Life.swift, Playback.amid); 2 the rest
         guard day, library != nil, let dt = depthTest else { return }
-        var u = U(vp: vp, eye: SIMD4<Float>(eye, Alive.clock), sun: SIMD4<Float>(sunIrradiance * max(0.1, -sunTravels.z), exposure), sky: SIMD4<Float>(sky, 1), cloud: uniform, more: SIMD4<Float>(Alive.windTo.x, Alive.windTo.y, 0, 0))
+        var u = U(vp: vp, eye: SIMD4<Float>(eye, Alive.clock), sun: SIMD4<Float>(sunIrradiance * max(0.1, -sunTravels.z), exposure), sky: SIMD4<Float>(sky, 1), cloud: stored ? SIMD4<Float>(0, 0, 0, 0) : uniform, more: SIMD4<Float>(Alive.windTo.x, Alive.windTo.y, part == 1 ? 1 : 0, atan2(sunTravels.y, sunTravels.x)))
         if parts.surf, !stored {
             var list: [SI] = []; list.reserveCapacity(90); var k = max(0, (index - 40) / Alive.every); let last = min(points.count - 2, index + 380) / Alive.every
             while k < last, list.count < 84 {                              // (48 bytes each: 4 kB is the most setVertexBytes takes)
@@ -207,7 +207,8 @@ final class Alive {
         }
         if parts.leaves, let p = pipe("leaf", format) {
             var list: [LI] = []; list.reserveCapacity(leaves.count)
-            for l in leaves where l.on { list.append(LI(pos: SIMD4<Float>(l.p * inchesPerMetre, l.size * inchesPerMetre), look: SIMD4<Float>(l.turn, l.tilt, l.kind, 0))) }
+            let cut: Float = 11.5 * inchesPerMetre             // (as far from the camera as the car's nose)
+            for l in leaves where l.on && (part == 0 || (simd_length(l.p * inchesPerMetre - eye) > cut) == (part == 1)) { list.append(LI(pos: SIMD4<Float>(l.p * inchesPerMetre, l.size * inchesPerMetre), look: SIMD4<Float>(l.turn, l.tilt, l.kind, 0))) }
             if !list.isEmpty {
                 enc.setRenderPipelineState(p); enc.setDepthStencilState(dt); enc.setCullMode(.none)
                 enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setVertexBytes(&list, length: MemoryLayout<LI>.stride * list.count, index: 2)
@@ -277,21 +278,26 @@ final class Alive {
     }
 
     // Leaves (a pointed oval with a fold along its rib) and the thin sheets of sand a gust drags over the asphalt.
-    struct LV { float4 position [[position]]; float2 uv; float kind; float lit; float hue; float gust; };
+    struct LV { float4 position [[position]]; float2 uv; float kind; float lit; float hue; float gust; float2 cast; };
     vertex LV leaf_vert(uint vid [[vertex_id]], uint iid [[instance_id]], constant AU &u [[buffer(1)]], constant LI *b [[buffer(2)]]) {
         const float2 Q[6] = { float2(-1, -1), float2(1, -1), float2(1, 1), float2(-1, -1), float2(1, 1), float2(-1, 1) };
         LI l = b[iid]; float2 q = Q[vid]; bool sand = l.look.z > 1.5; float ct = cos(l.look.x), st = sin(l.look.x), cp = sand ? 1.0 : cos(l.look.y), sp = sand ? 0.0 : sin(l.look.y);
         float3 X = float3(ct, st, 0.0), Y = float3(-st * cp, ct * cp, sp), N = cross(X, Y); float2 sz = sand ? float2(1.0, 0.22) : float2(1.0, 0.5);
+        if (!sand) q *= 1.45;                      // room round the leaf for the shadow it casts on the road
         float3 w = l.pos.xyz + X * (q.x * sz.x * l.pos.w) + Y * (q.y * sz.y * l.pos.w); LV o; o.uv = q; o.kind = l.look.z; o.lit = (0.35 + 0.65 * abs(N.z)) * al_sun(w.xy / 39.37, u.cloud); o.hue = fract(float(iid) * 0.618); o.gust = l.look.y;
-        o.position = u.vp * float4(w, 1.0); return o;
+        float sh = u.more.w - l.look.x; o.cast = float2(cos(sh), 2.0 * sin(sh)) * 0.2 * step(abs(l.look.y), 0.02);
+        o.position = u.vp * float4(w, 1.0); if (u.more.z > 0.5) o.position.z = o.position.w - 9.6; return o;
     }
+    static float leaf_edge(float2 q) { return 0.92 * (1.0 - q.x * q.x) * (1.0 - 0.25 * q.x) - abs(q.y); }
     fragment half4 leaf_frag(LV in [[stage_in]], constant AU &u [[buffer(1)]]) {
         float3 alb; float a;
         if (in.kind > 1.5) {
             float2 p = in.uv; a = (1.0 - p.x * p.x) * (1.0 - p.y * p.y); a *= a * smoothstep(0.45, 0.8, in.gust) * 0.3 * al_noise(p * float2(3.0, 5.0) + in.hue * 40.0 - float2(u.eye.w * 2.0, 0.0)); alb = float3(0.5, 0.43, 0.32);
         } else {
-            float half_ = 0.92 * (1.0 - in.uv.x * in.uv.x) * (1.0 - 0.25 * in.uv.x); a = smoothstep(0.0, 0.12, half_ - abs(in.uv.y));
-            alb = in.kind > 0.5 ? mix(float3(0.10, 0.16, 0.03), float3(0.2, 0.24, 0.05), in.hue) : mix(float3(0.16, 0.085, 0.035), float3(0.34, 0.22, 0.09), in.hue); alb *= 0.7 + 0.3 * smoothstep(0.0, 0.1, abs(in.uv.y));
+            float e = leaf_edge(in.uv), soft = max(fwidth(in.uv.x), fwidth(in.uv.y)) + 0.02; a = saturate(e / soft + 0.5);
+            float dark = length(in.cast) > 0.001 ? 0.42 * smoothstep(-0.12, 0.3, leaf_edge(in.uv - in.cast)) : 0.0;
+            alb = in.kind > 0.5 ? mix(float3(0.075, 0.105, 0.025), float3(0.15, 0.165, 0.045), in.hue) : mix(float3(0.10, 0.062, 0.03), float3(0.235, 0.165, 0.08), in.hue); alb *= 0.72 + 0.28 * smoothstep(0.0, 0.1, abs(in.uv.y));
+            float both = a + dark * (1.0 - a); if (both < 0.02) discard_fragment(); alb *= a / both; a = both;
         }
         if (a < 0.02) discard_fragment();
         return half4(half3(al_tone(alb * (u.sky.rgb + u.sun.rgb * 0.31831 * in.lit) * u.sun.w)), half(a));
