@@ -32,6 +32,9 @@ final class Pack {
     /// A level baked by surface_bake.py: its tiles, materials and light (no stored views). nil for stored-view levels.
     let surfaceHeader: [String: Any]?
 
+    /// SALTLINE from the cloud's pictures: the level's light-rays mesh (347 MB unpacked, and as much again on the GPU) is not unpacked, for
+    /// a surface-light level never draws it (it was only ever carried along). Set by the app before the level is opened; -keep-level: as before.
+    static var skipMesh = false
     /// url: a whole package, or the base.jsnw of a streamed level. regionCache: where a streamed level keeps its region files
     /// (default: next to base.jsnw, in regions/).
     init(url: URL, regionCache: URL? = nil) throws {
@@ -77,7 +80,8 @@ final class Pack {
         data = d; face = n; grid = gv; eye = SIMD3(e[0], e[1], e[2]); cells = cs; palette = [UInt8](blob(h["palette"]))
         occOrigin = SIMD3(oo[0], oo[1], oo[2]); occDims = SIMD3(Int32(od[0]), Int32(od[1]), Int32(od[2]))
         occ = try inflateRaw(blob(o["blob"]), expected: (od[0] * od[1] * od[2] + 7) / 8)
-        mesh = try inflateRaw(blob(m["blob"]), expected: tri * 36); triangles = tri; rgba = (h["colour"] as? String) == "rgba"
+        let bare: Bool = Pack.skipMesh && h["surface"] != nil
+        mesh = try bare ? [UInt8](repeating: 0, count: 36) : inflateRaw(blob(m["blob"]), expected: tri * 36); triangles = bare ? 1 : tri; rgba = (h["colour"] as? String) == "rgba"
         lit = (h["colour"] as? String) == "lit"; colormap = lit ? [UInt8](blob(h["colormap"])) : []
         let bg = (h["background"] as? [NSNumber] ?? []).map { $0.doubleValue }      // colour where no surface exists (sky)
         background = bg.count == 3 ? MTLClearColor(red: bg[0], green: bg[1], blue: bg[2], alpha: 1) : MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
@@ -152,6 +156,7 @@ final class RegionStore {
     /// How many regions download at once (Telegram serves several files side by side faster than one after another).
     var parallel = 1
     private(set) var fetched = 0, fetchedBytes = 0, evicted = 0, notYetHere = 0, rejected = 0
+    static var lazy = false; private var summed: Set<String> = []          // summed: the regions whose sum has been checked
     var loadFailures: Int { lock.lock(); defer { lock.unlock() }; return rejected }
 
     init(folder: URL, streamed: [String: Any]) throws {
@@ -167,7 +172,10 @@ final class RegionStore {
         self.folder = folder; self.infos = infos
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         // Equal length alone cannot establish that a cached region is still intact.
-        for name in infos.keys where verify(name, file(name)) { present.insert(name) }
+        // (with lazy: by its length now and by its sum when it is first read: summing 1.3 GB at every start took seconds)
+        if RegionStore.lazy {
+            for name in infos.keys where ((try? FileManager.default.attributesOfItem(atPath: file(name).path)[.size] as? NSNumber)?.intValue ?? -1) == (infos[name]?.bytes ?? 0) { present.insert(name) }
+        } else { for name in infos.keys where verify(name, file(name)) { present.insert(name); summed.insert(name) } }
     }
 
     func file(_ name: String) -> URL { folder.appendingPathComponent(name + ".jsnr") }
@@ -177,6 +185,12 @@ final class RegionStore {
 
     /// The region's bytes, mapped from the cache folder; nil while it has not arrived.
     func data(_ name: String) -> Data? {
+        lock.lock(); let unsure: Bool = present.contains(name) && !summed.contains(name); lock.unlock()
+        if unsure {
+            let good: Bool = verify(name, file(name)); lock.lock()
+            if good { summed.insert(name) } else { present.remove(name); rejected += 1; try? FileManager.default.removeItem(at: file(name)) }
+            lock.unlock()
+        }
         lock.lock(); defer { lock.unlock() }
         clock += 1; lastUse[name] = clock
         if let d = mapped[name] { return d }
@@ -210,7 +224,7 @@ final class RegionStore {
             if !good { try? FileManager.default.removeItem(at: target) }
             self.lock.lock()
             self.fetching.remove(name)
-            if good { self.present.insert(name); self.fetched += 1; self.fetchedBytes += self.infos[name]?.bytes ?? 0; self.clock += 1; self.lastUse[name] = self.clock } else { self.rejected += 1 }
+            if good { self.present.insert(name); self.summed.insert(name); self.fetched += 1; self.fetchedBytes += self.infos[name]?.bytes ?? 0; self.clock += 1; self.lastUse[name] = self.clock } else { self.rejected += 1 }
             self.lock.unlock()
             if good { self.evictIfNeeded() }
             self.startNext()

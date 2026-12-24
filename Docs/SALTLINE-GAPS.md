@@ -460,3 +460,14 @@ brakes, exhaust flames with a crack in the sound, tyre smoke, sparks and glow no
 slope no longer counted twice, a filler under the wing, struts, arches and mirrors. The shader code was run on the CPU against real files (clip
 sent to Andrew); known there: small tears at the wing's struts when the car leans far. `-rhythm`: self-drive with hard starts and stops.
 COMPILED OK on the Mac 08:57. NOT run on the phone. Order there: `-rhythm`, then `-playback-cost`, then Andrew drives (lane word `play`).
+
+24 December, 10:15 IST, "cost" (memory and a true measure of the GPU; written on the computer, not yet compiled or run):
+- **Memory.** Two things were held for nothing: the old level's light-rays mesh (9.6 M triangles, 347 MB unpacked in the app and 347 MB again in a Metal buffer, never drawn
+  by this kind of level) and the level's tiles, pictures and detail layers (1,155 MB). With `-playback` neither is loaded; the car stands on `ground-047c416.sgr` (9 MB, in the
+  app's Data folder: heights every 12.5 cm along the road, the same as the level's triangles to a millimetre at 999 of 1000 places tried). `-keep-level`: all as before;
+  `-ground-tiles`: the tiles near the car instead of the file. The start no longer sums 1.3 GB of regions.
+- **One pass.** What is drawn over the pictures goes into their own pass (`-pb-two-passes`: as before); 16-bit corners; the screen's pictures are closed to all but the GPU except
+  for a screenshot's frame (`-screen-open`); depth in tile memory; pictures are written into textures that have been let go, and announced to the GPU off the main thread (`-pb-no-residency`).
+- **The true cost.** `-playback-cost` now draws the default 1, 4 and 8 times in one frame: with 8 the chip runs at full clock, so (8 times minus 4 times) / 4 is what one drawing
+  costs there. `-gpu-measure` (on with it): vertex and fragment stage apart, and a small fixed piece of work after every twelfth frame that tells the clock (`playback.gpu`).
+- `-metal-link`: the screen calls for each frame and brings the picture to draw into (no waiting on the drawing thread; for the 118 instead of 120). Off until measured.

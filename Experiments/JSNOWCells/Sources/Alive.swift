@@ -179,11 +179,12 @@ final class Alive {
     struct SI { var a: SIMD4<Float>; var b: SIMD4<Float>; var c: SIMD4<Float> }          // shore x y, seaward x y; next shore x y, seaward x y; heights 4 and 8 m in, here and next
     static let columns = 44
     private func pipe(_ name: String, _ format: MTLPixelFormat) -> MTLRenderPipelineState? {
-        let key = "\(name)-\(format.rawValue)"; if let p = pipes[key] { return p }
+        let key = "\(name)-\(format.rawValue)" + (Playback.joining ? "-j" : ""); if let p = pipes[key] { return p }
         guard let lib = library else { return nil }
         let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: name + "_vert"); d.fragmentFunction = lib.makeFunction(name: name + "_frag")
         d.colorAttachments[0].pixelFormat = format; d.depthAttachmentPixelFormat = .depth32Float; d.rasterSampleCount = RenderSamples.count
         let a = d.colorAttachments[0]!; a.isBlendingEnabled = true; a.sourceRGBBlendFactor = .sourceAlpha; a.destinationRGBBlendFactor = .oneMinusSourceAlpha; a.sourceAlphaBlendFactor = .zero; a.destinationAlphaBlendFactor = .one
+        if Playback.joining { d.colorAttachments[1].pixelFormat = format; d.colorAttachments[1].writeMask = [] }
         do { let p = try device.makeRenderPipelineState(descriptor: d); pipes[key] = p; return p } catch { NSLog("CELLS ALIVE pipeline %@ %@", name, "\(error)"); library = nil; return nil }
     }
     /// Over the level, before the car: the surf (not over the cloud's stored views: theirs is in the picture), then leaves and sand.

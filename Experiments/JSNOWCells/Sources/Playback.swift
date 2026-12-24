@@ -23,7 +23,16 @@
 //   -pb-settle           standing, the mix goes on to the nearer view within 1.2 s (sharper, and with -pb-one cheaper)
 //   -pb-depth16          16-bit depth in the tile
 //   -playback-cost       each of these in turn, 4 s each, round and round while the car stands or drives; drive-status.json, playback.cost
+//                        (24 December, 11:00: the ways that are still in question, each alone and four or eight times over in one frame: with eight the
+//                        chip runs at its full clock, and the difference between eight and four, divided by four, is what one drawing truly costs)
 //   -playback-mb N       the most the views may hold, MB (300)
+//   -gpu-measure         the vertex and the fragment stage timed apart, and ten times a second a small piece of fixed work (sums; reads of memory)
+//                        timed after the frame: its time against its best under full load (1.2 s at the start) says how fast the chip runs at that
+//                        moment. drive-status.json, playback.gpu; the plain figures stay beside it. On with -playback-cost
+//   -pb-two-passes       what is drawn over the pictures in a second pass, as before (now: in the same pass, so that the frame is neither
+//                        written out nor read back in between)
+//   -pb-no-residency     the pictures are not made ready for the GPU off the main thread
+//   -keep-level          the old level's tiles, pictures and mesh are loaded and kept, as before 24 December (App.swift, Surface.swift, Core.swift)
 // Outside the stretch that has views, or with the camera swung away from the road ahead, the frame is the level's own.
 // Files (playback/index.json, version 2): per view NAME.astc, NAME-b.astc (what lies behind) and NAME.q (the pieces, front ones
 // first); per place of the car NAME.astc (cut out, alpha), NAME-s.astc (what its shadow leaves of the road's light), NAME.q.
@@ -54,17 +63,18 @@ final class Playback {
     /// How a frame is drawn (the launch flags; -playback-cost goes through several).
     struct Way {
         var name = "as set"; var sorted = true, shaders = true, cull = true, one = false, settle = false, depth16 = false, still = false, bare = false
+        var joined = true, open = false, noHUD = false, copies = 1          // joined: what is drawn over it in the same pass; open: the screen's pictures readable; copies: the whole drawing again and again (to measure)
         var from: Float = 0, to: Float = 0.6
     }
     /// Milliseconds counted in hundredths (up to 25): the middle and the 95th of a hundred without keeping every frame.
     struct Tally {
-        private var bins = [Int32](repeating: 0, count: 2500); private(set) var n = 0
-        mutating func add(_ ms: Double) { let k: Int = max(0, min(2499, Int(ms * 100))); bins[k] += 1; n += 1 }
+        private var bins = [Int32](repeating: 0, count: 6000); private(set) var n = 0
+        mutating func add(_ ms: Double) { let k: Int = max(0, min(5999, Int(ms * 100))); bins[k] += 1; n += 1 }
         func at(_ q: Double) -> Double {
             if n == 0 { return 0 }
             let want: Int = Int(Double(n) * q); var seen = 0
-            for k in 0..<2500 { seen += Int(bins[k]); if seen > want { return Double(k) / 100 + 0.005 } }
-            return 25
+            for k in 0..<6000 { seen += Int(bins[k]); if seen > want { return Double(k) / 100 + 0.005 } }
+            return 60
         }
     }
     /// What the car does at this moment, set by the game before the frame is drawn: its body on the springs (nose up, left side up, rad; up, m), how
@@ -144,6 +154,7 @@ final class Playback {
     fragment PBB pbb_cut(PBV in [[stage_in]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((float(c.a) - 0.5) * in.side < 0.0) discard_fragment(); PBB o; o.colour = float4(float3(c.rgb), sqrt(pb_rim(in.uv))); return o; }
     struct PBF { float4 position [[position]]; };
     vertex PBF pb_full(uint v [[vertex_id]]) { PBF o; o.position = float4(v == 1 ? 3.0 : -1.0, v == 2 ? 3.0 : -1.0, 0.0, 1.0); return o; }
+    vertex PBF pb_farthest(uint v [[vertex_id]]) { PBF o; o.position = float4(v == 1 ? 3.0 : -1.0, v == 2 ? 3.0 : -1.0, 1.0, 1.0); return o; }
     // the two views, read back from the tile and mixed (no copy, no second pass)
     fragment PBA pb_mix(PBF in [[stage_in]], constant float4 &m [[buffer(1)]], float4 a [[color(0)]], float4 b [[color(1)]]) {
         float wa = (1.0 - m.x + 0.03) * a.a * a.a, wb = (m.x + 0.03) * b.a * b.a; PBA o; o.colour = float4((a.rgb * wa + b.rgb * wb) / max(wa + wb, 1e-9), 1.0); return o;
@@ -298,18 +309,32 @@ final class Playback {
     private var last = 0; private var pair: (Int, Int, Float)?; private var lone = 0          // lone: only the view behind (-1) or ahead (1) is on the GPU
     private var carPair: (Int, Int, Float)?
     private let stillAir = LaunchArgs.all.contains("-playback-still"), noOver = LaunchArgs.all.contains("-playback-bare"), costRun = LaunchArgs.all.contains("-playback-cost")
-    private let keepFile = LaunchArgs.all.contains("-playback-cost") || LaunchArgs.all.contains("-pb-file-order")
+    private let keepFile = LaunchArgs.all.contains("-pb-file-order")
+    /// What is drawn over the pictures is being said into their own pass (its pipelines must know the second colour: Drive.swift, Alive.swift).
+    static var joining = false
+    /// The instruments hidden, the screen's pictures readable (only while -playback-cost measures them).
+    var hideHUD: Bool { return Playback.drawing && way.noHUD }
+    var openScreen: Bool { return way.open }
+    /// This frame is to be finished in one pass.
+    var joins: Bool { return way.joined && !way.depth16 }
+    private(set) var freshNow = false; private var shownOnce = Set<String>()          // a picture is on the screen for the first time in this frame
+    private var gpuFresh = Tally(), worstFresh: Double = 0, worstLater: Double = 0
+    private var meter: GPUMeasure?; private var ready1: MTLResidencySet?; private var queueKnows = false; private let readyLock = NSLock()
+    private var pool: [String: [MTLTexture]] = [:]          // pictures let go, to be written over with the next ones: nothing is made or freed on the GPU while driving
     /// Nothing drawn over the pictures (to measure what the second pass costs).
     static var bare: Bool { return drawing && (shared?.way.bare ?? false) }
     private let liveCar = LaunchArgs.all.contains("-playback-live-car")
     var carReady: Bool { return carPair != nil }
     // what was drawn, for drive-status.json
+    private static let longest = 16383; private var drawsSent = 0
     private var framesFromViews = 0, framesFromLevel = 0, framesWaiting = 0, framesLone = 0, framesCar = 0, gpuFrames = 0; private var gpuSeconds: Double = 0; private var gpuWorst: Double = 0; private var gpuAll = Tally()
     private var fetchState = "none"; private var loadErrors = 0; private var why = ""; private var piecesDrawn = 0
 
     init?(device: MTLDevice, levelFolder: URL, documents: URL) {
         guard let k = LaunchArgs.all.lastIndex(of: "-playback") else { return nil }
         self.device = device; setWays()
+        if !LaunchArgs.all.contains("-pb-no-residency") { let rd = MTLResidencySetDescriptor(); rd.label = "cloud views"; rd.initialCapacity = 256; ready1 = try? device.makeResidencySet(descriptor: rd) }
+        if GPUMeasure.wanted { meter = GPUMeasure(device: device); meter?.burst() }
         let kept = documents.appendingPathComponent("playback")
         for f in [levelFolder.appendingPathComponent("playback"), kept] where FileManager.default.fileExists(atPath: f.appendingPathComponent("index.json").path) {
             if open(f) { fetchState = "local"; break }
@@ -329,23 +354,25 @@ final class Playback {
     private func setWays() {
         let all: [String] = LaunchArgs.all; var w = Way()
         w.sorted = !all.contains("-pb-file-order"); w.shaders = w.sorted && !all.contains("-pb-old-shaders"); w.cull = w.sorted && !all.contains("-pb-no-cull")
-        w.one = all.contains("-pb-one"); w.settle = all.contains("-pb-settle"); w.depth16 = all.contains("-pb-depth16"); w.still = stillAir; w.bare = noOver
+        w.one = all.contains("-pb-one"); w.settle = all.contains("-pb-settle"); w.depth16 = all.contains("-pb-depth16"); w.still = stillAir; w.bare = noOver; w.joined = !all.contains("-pb-two-passes")
         if let k = all.lastIndex(of: "-pb-fade"), k + 2 < all.count, let a = Float(all[k + 1]), let b = Float(all[k + 2]), a >= 0, b <= 1, b - a >= 0.05 { w.from = a; w.to = b }
         way = w; if !costRun { return }
         var base = Way(); base.still = stillAir
         var list: [Way] = []
         func put(_ name: String, _ change: (inout Way) -> Void) { var x = base; x.name = name; change(&x); list.append(x) }
-        put("before (23 December)") { $0.sorted = false; $0.shaders = false; $0.cull = false }
-        put("sorted near to far, old shaders") { $0.shaders = false; $0.cull = false }
-        put("sorted, culled, old shaders") { $0.shaders = false }
-        put("sorted, new shaders, no culling") { $0.cull = false }
-        put("sorted, culled, new shaders (the default)") { _ in }
-        put("default + one view") { $0.one = true; $0.settle = true }
-        put("default + one view, fade 0.2 to 0.6") { $0.one = true; $0.settle = true; $0.from = 0.2 }
-        put("default + one view, fade 0.35 to 0.65") { $0.one = true; $0.settle = true; $0.from = 0.35; $0.to = 0.65 }
-        put("default + 16-bit depth") { $0.depth16 = true }
-        put("default, no wind or water") { $0.still = true }
-        put("default, nothing drawn over it") { $0.bare = true }
+        put("the default") { _ in }
+        put("two passes, as before") { $0.joined = false }
+        put("nothing drawn over it") { $0.bare = true }
+        put("the instruments hidden") { $0.noHUD = true }
+        put("the screen's pictures readable, as before") { $0.open = true }
+        put("one view, mix 0.35 to 0.65") { $0.one = true; $0.from = 0.35; $0.to = 0.65 }
+        put("4 times: the default") { $0.copies = 4 }
+        put("8 times: the default") { $0.copies = 8 }
+        put("8 times: one view, mix 0.35 to 0.65") { $0.copies = 8; $0.one = true; $0.from = 0.35; $0.to = 0.65 }
+        put("8 times: no wind or water") { $0.copies = 8; $0.still = true }
+        put("8 times: nothing drawn over it") { $0.copies = 8; $0.bare = true }
+        put("8 times: no culling") { $0.copies = 8; $0.cull = false }
+        put("8 times: old shaders") { $0.copies = 8; $0.shaders = false }
         ways = list; tallies = [Tally](repeating: Tally(), count: list.count)
     }
     /// -playback-cost: 4 seconds of drawn frames for each way in turn (from 5 s after the first), the first 0.7 s of each left out.
@@ -393,9 +420,10 @@ final class Playback {
         }
         // one list of corners for every view: four corners and two triangles a piece
         var most = 1; for v in views { most = max(most, max(v.front, v.back)) }; for c in cars { most = max(most, max(c.view.front, c.view.back)) }
-        var ix = [UInt32](); ix.reserveCapacity(most * 6)
-        for q in 0..<UInt32(most) { let a: UInt32 = q * 4; ix.append(a); ix.append(a + 1); ix.append(a + 2); ix.append(a); ix.append(a + 2); ix.append(a + 3) }
-        maxPieces = most; indices = device.makeBuffer(bytes: ix, length: ix.count * 4, options: .storageModeShared)
+        // (16 bits a corner: longer runs go in several draws)
+        let run: Int = min(most, Playback.longest); var ix = [UInt16](); ix.reserveCapacity(run * 6)
+        for q in 0..<run { let a = UInt16(q * 4); ix.append(a); ix.append(a + 1); ix.append(a + 2); ix.append(a); ix.append(a + 2); ix.append(a + 3) }
+        maxPieces = most; indices = device.makeBuffer(bytes: ix, length: ix.count * 2, options: .storageModeShared)
         return indices != nil
     }
 
@@ -438,7 +466,8 @@ final class Playback {
         let formats: [Int: MTLPixelFormat] = [44: .astc_4x4_ldr, 55: .astc_5x5_ldr, 66: .astc_6x6_ldr, 88: .astc_8x8_ldr]; guard let format = formats[bw * 10 + bh] else { return nil }
         let across = (w + bw - 1) / bw, down = (h + bh - 1) / bh; guard a.count >= 16 + across * down * 16 else { return nil }
         let td = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: w, height: h, mipmapped: false); td.usage = .shaderRead; td.storageMode = .shared
-        guard let t = device.makeTexture(descriptor: td) else { return nil }
+        lock.lock(); var spare: MTLTexture?; let key = "\(format.rawValue)-\(w)-\(h)"; if let have = pool[key], !have.isEmpty { spare = pool[key]?.removeLast() }; lock.unlock()
+        guard let t = spare ?? device.makeTexture(descriptor: td) else { return nil }
         a.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in if let base = raw.baseAddress { t.replace(region: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0, slice: 0, withBytes: base + 16, bytesPerRow: across * 16, bytesPerImage: across * down * 16) } }
         return t
     }
@@ -503,6 +532,7 @@ final class Playback {
                         got = Held(picture: p, behind: b, pieces: a.0, file: both ? buf : nil, parts: a.1, starts: a.2, front: v.front, back: v.back, bytes: pictures + (both ? 2 : 1) * n * 20)
                     } else if !isView { got = Held(picture: p, behind: b, pieces: buf, file: buf, parts: [], starts: [], front: v.front, back: v.back, bytes: pictures + n * 20) }
                 }
+                if let g = got { me.announce(g) }
                 me.lock.lock()
                 if let g = got { me.held[name] = g; me.heldBytes += g.bytes; me.asked.remove(name) } else { me.loadErrors += 1 }       // (a file that cannot be read is not asked for again)
                 me.lock.unlock()
@@ -536,12 +566,34 @@ final class Playback {
         var dead: [Held] = []
         for name in Array(held.keys) where !names.contains(name) { if let h = held.removeValue(forKey: name) { heldBytes -= h.bytes; dead.append(h) } }
         lock.unlock()
-        if !dead.isEmpty { let gone2 = dead; dead = []; queue.addOperation { withExtendedLifetime(gone2) { } } }          // (their memory is given back off the main thread)
+        if !dead.isEmpty {                    // (half a second later, when no frame on its way shows them any more, their pictures are there to be written over)
+            let gone2 = dead; dead = []
+            DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.reuse(gone2) }
+        }
         if a > 0 { load(views[a - 1], behind: "-b") }
         for i in soon {
             load(views[i], behind: "-b")
             for c in carNames where carHome[c] == i { load(cars[c].view, behind: "-s") }
         }
+    }
+
+    private func reuse(_ old: [Held]) {
+        var spare: [MTLAllocation] = []
+        lock.lock()
+        for h in old {
+            for t in [h.picture, h.behind] {
+                let key = "\(t.pixelFormat.rawValue)-\(t.width)-\(t.height)"
+                if (pool[key]?.count ?? 0) < 12 { pool[key, default: []].append(t) } else { spare.append(t) }
+            }
+            spare.append(h.pieces); if let f = h.file { spare.append(f) }
+        }
+        lock.unlock()
+        if let r = ready1 { readyLock.lock(); for s in spare { r.removeAllocation(s) }; r.commit(); readyLock.unlock() }
+    }
+    /// The GPU is told of a view's memory before the frame that first shows it, and not by that frame (off the main thread).
+    private func announce(_ h: Held) {
+        guard let r = ready1 else { return }
+        readyLock.lock(); r.addAllocation(h.picture); r.addAllocation(h.behind); r.addAllocation(h.pieces); r.commit(); r.requestResidency(); readyLock.unlock()
     }
 
     /// Between which two of `list` does p stand (nil: not between any), and how far along.
@@ -726,7 +778,16 @@ final class Playback {
 
     /// The whole frame's scenery and the car, into `target`, from what `choose` chose. `carNow`: the car's place (metres), heading,
     /// and how its body leans now (pitch, roll). False: nothing was drawn.
-    func encode(_ cb: MTLCommandBuffer, into target: MTLTexture, vp: simd_float4x4, carNow: (SIMD3<Float>, Float, Float, Float)) -> Bool {
+    /// over: what is to be drawn over it in the same pass (nil: the pass ends with the car).
+    func encode(_ cb: MTLCommandBuffer, into target: MTLTexture, vp: simd_float4x4, carNow: (SIMD3<Float>, Float, Float, Float), over: ((MTLRenderCommandEncoder) -> Void)? = nil) -> Bool {
+        if !queueKnows, let r = ready1 { queueKnows = true; cb.commandQueue.addResidencySet(r) }
+        for k in 0..<max(1, way.copies) {          // (more than once only to measure: at full clock)
+            let last: Bool = k == max(1, way.copies) - 1
+            if !drawOnce(cb, into: target, vp: vp, carNow: carNow, over: last ? over : nil, last: last) { return false }
+        }
+        return true
+    }
+    private func drawOnce(_ cb: MTLCommandBuffer, into target: MTLTexture, vp: simd_float4x4, carNow: (SIMD3<Float>, Float, Float, Float), over: ((MTLRenderCommandEncoder) -> Void)?, last lastOne: Bool) -> Bool {
         guard let (a, b, _) = pair, let ib = indices, let dw = depthWrite, let dn = depthNone, let sm = sampler else { return false }
         let format = target.pixelFormat
         lock.lock(); let ha = held[views[a].name], hb = held[views[b].name]; let ready: Bool = fastReady && fastFormat == format, rewarm: Bool = fastFormat != format, quick = fast; lock.unlock()
@@ -744,15 +805,27 @@ final class Playback {
         rp.colorAttachments[0].texture = target; rp.colorAttachments[0].loadAction = .clear; rp.colorAttachments[0].storeAction = .store; rp.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
         rp.colorAttachments[1].texture = other; rp.colorAttachments[1].loadAction = .clear; rp.colorAttachments[1].storeAction = .dontCare; rp.colorAttachments[1].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
         rp.depthAttachment.texture = depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .dontCare; rp.depthAttachment.clearDepth = 1
+        let stamp: Int = lastOne ? (meter?.begin(rp) ?? -1) : -1
         guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }
-        enc.label = "cloud views"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0); piecesDrawn = 0
+        enc.label = "cloud views"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0); piecesDrawn = 0; drawsSent = 0
+        if lastOne {
+            freshNow = false; for k in [a, b] { if shownOnce.insert(views[k].name).inserted { freshNow = true } }
+            if shownOnce.count > 60 { shownOnce = [views[a].name, views[b].name] }
+        }
         let clock = Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 3600)), calm: Bool = way.still
         func uniforms(_ v: View, vp m: simd_float4x4, from z0: Float, over z1: Float) -> U {
             return U(vp: m, pos: SIMD4<Float>(v.pos * inchesPerMetre, 1), right: SIMD4<Float>(v.right, 0), up: SIMD4<Float>(v.up, 0), forward: SIMD4<Float>(v.forward, 0),
                      size: SIMD4<Float>(Float(size.0), Float(size.1), tanH, tanV), p: SIMD4<Float>(grow, z0, z1, 12), q: SIMD4<Float>(1, 0, 0, 0), r: SIMD4<Float>(clock, v.pos.z - 1.9, calm ? 0 : 1, 0))
         }
         func say(_ u: inout U) { enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1) }
-        func pieces(_ first: Int, _ n: Int) { if n > 0 { enc.drawIndexedPrimitives(type: .triangle, indexCount: n * 6, indexType: .uint32, indexBuffer: ib, indexBufferOffset: 0, instanceCount: 1, baseVertex: first * 4, baseInstance: 0); piecesDrawn += n } }
+        func pieces(_ first: Int, _ n: Int) {
+            var at: Int = first, left: Int = n
+            while left > 0 {
+                let k: Int = min(left, Playback.longest)
+                enc.drawIndexedPrimitives(type: .triangle, indexCount: k * 6, indexType: .uint16, indexBuffer: ib, indexBufferOffset: 0, instanceCount: 1, baseVertex: at * 4, baseInstance: 0)
+                at += k; left -= k; piecesDrawn += k; drawsSent += 1
+            }
+        }
         /// A view at the scenery's depths (0.2 to 1), `nearer` times as near in the depth test as it is.
         func scene(_ v: View, _ nearer: Float) -> U {
             var u = uniforms(v, vp: vp, from: 0.2, over: 0.8); u.p.w = 12 * nearer
@@ -850,8 +923,15 @@ final class Playback {
                 }
             }
         }
+        if let more = over, let f = farthest(format) {
+            // the rest of the frame in the same pass: the depth is put back to the farthest first, as a pass of its own would have it
+            enc.setRenderPipelineState(f); enc.setDepthStencilState(depthFar); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+            Playback.joining = true; more(enc); Playback.joining = false
+        }
+        if let m = meter { enc.updateFence(m.fence, after: .fragment) }
         enc.endEncoding()
-        if wayNow >= 0 {
+        if stamp >= 0, let m = meter { m.end(cb, stamp, way: wayNow) }
+        if wayNow >= 0, lastOne {
             let which: Int = wayNow
             cb.addCompletedHandler { [weak self] c in
                 let ms: Double = (c.gpuEndTime - c.gpuStartTime) * 1000; guard let me = self, ms > 0, ms < 200 else { return }
@@ -859,6 +939,15 @@ final class Playback {
             }
         }
         return true
+    }
+    private var depthFar: MTLDepthStencilState?
+    private func farthest(_ format: MTLPixelFormat) -> MTLRenderPipelineState? {
+        let key = "farthest-\(format.rawValue)"; if let p = pipes[key] { return p }
+        guard let lib = library else { return nil }
+        let z = MTLDepthStencilDescriptor(); z.depthCompareFunction = .always; z.isDepthWriteEnabled = true; depthFar = device.makeDepthStencilState(descriptor: z)
+        let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: "pb_farthest"); d.fragmentFunction = nil
+        d.colorAttachments[0].pixelFormat = format; d.colorAttachments[1].pixelFormat = format; d.colorAttachments[0].writeMask = []; d.colorAttachments[1].writeMask = []; d.depthAttachmentPixelFormat = .depth32Float
+        do { let p = try device.makeRenderPipelineState(descriptor: d); pipes[key] = p; return p } catch { why = "pipeline farthest: \(error)"; return nil }
     }
     /// From where the car stood when its picture was taken to where it stands now (inches): moved, turned, and leaning with its springs.
     private func move(_ c: CarView, _ now: (SIMD3<Float>, Float, Float, Float), lean: Bool) -> simd_float4x4 {
@@ -873,7 +962,14 @@ final class Playback {
     }
 
     /// The GPU's time for a frame drawn from views (seconds), from the frame's own command buffer.
-    func note(gpu seconds: Double) { guard seconds > 0, seconds < 0.2 else { return }; lock.lock(); gpuSeconds += seconds; gpuFrames += 1; gpuWorst = max(gpuWorst, seconds); gpuAll.add(seconds * 1000); lock.unlock() }
+    func note(gpu seconds: Double, fresh: Bool) {
+        guard seconds > 0, seconds < 0.2 else { return }
+        lock.lock(); gpuSeconds += seconds; gpuFrames += 1; gpuWorst = max(gpuWorst, seconds); gpuAll.add(seconds * 1000)
+        if gpuFrames > 240 { worstLater = max(worstLater, seconds * 1000); if fresh { gpuFresh.add(seconds * 1000); worstFresh = max(worstFresh, seconds * 1000) } }
+        lock.unlock()
+    }
+    /// After the frame's own command buffer: now and then the fixed work that tells the chip's clock.
+    func after(_ queue: MTLCommandQueue) { if Playback.drawing { meter?.probe(queue, way: wayNow) } }
 
     /// For drive-status.json: how many frames came from views, from the level, or waited for views; the GPU's time on the frames
     /// from views alone (the figure the box is judged by on the stretch that has views).
@@ -886,7 +982,143 @@ final class Playback {
         var out: [String: Any] = ["version": 2, "views": views.count, "cars": cars.count, "state": fetchState, "framesFromViews": framesFromViews, "framesFromLevel": framesFromLevel, "framesWaitingForViews": framesWaiting, "framesWithCloudCar": framesCar,
                 "gpuMsOnViewFrames": (ms * 1000).rounded() / 1000, "gpuMsMedian": at(0.5), "gpuMs95": at(0.95), "gpuMsWorstViewFrame": (gpuWorst * 1e6).rounded() / 1000, "viewFramesTimed": gpuFrames, "viewsOnGPU": held.count, "loadErrors": loadErrors,
                 "lastReasonForLevel": why, "picture": [size.0, size.1], "piecesDrawn": piecesDrawn, "liveCar": liveCar]
+        out["gpuMsWorstAfterStart"] = worstLater; out["gpuMsMedianNewPicture"] = gpuFresh.at(0.5); out["gpuMsWorstNewPicture"] = worstFresh; out["framesWithNewPicture"] = gpuFresh.n; out["draws"] = drawsSent; out["onePass"] = joins
+        out["gpuAllocatedMB"] = device.currentAllocatedSize / 1_000_000; if let m = meter { out["gpu"] = m.status(ways.map { $0.name }, plain: gpuAll.at(0.5)) }
         out["framesWithOneViewLate"] = framesLone; out["heldMB"] = heldBytes / 1_000_000; out["way"] = way.name; out["newShaders"] = fastReady; out["mix"] = Double(mixNow); if !cost.isEmpty { out["cost"] = cost }
         return out
+    }
+}
+
+/// What the GPU truly does (24 December). The chip lowers its clock when there is little to do, so milliseconds are not work: the same frame reads
+/// 4.8 ms whether much or little of it is drawn. Here: the vertex and the fragment stage of the pictures' pass timed apart (the GPU's own stamps
+/// between the stages), and after every twelfth frame two small pieces of work that never change, one all sums, one all reads of memory. Each one's
+/// best time ever under full load (1.2 s of nothing else at the start, off the drawing thread) divided by its time now is how fast the chip runs now.
+/// A frame's milliseconds times that share: what it would take at full clock. Two shares, because a frame is partly sums and partly memory.
+final class GPUMeasure {
+    static let wanted: Bool = LaunchArgs.all.contains("-gpu-measure") || LaunchArgs.all.contains("-playback-cost")
+    static let source = """
+    #include <metal_stdlib>
+    using namespace metal;
+    kernel void pm_sums(uint i [[thread_position_in_grid]], device float4 *out [[buffer(0)]], constant uint &n [[buffer(1)]]) {
+        float4 a = float4(float(i) * 1e-5) + float4(0.1, 0.2, 0.3, 0.4), b = float4(1.0001, 0.9999, 1.0002, 0.9998);
+        for (uint k = 0; k < n; k++) a = fma(a, b, a.yzwx * 1e-4);
+        out[i & 255u] = a;
+    }
+    kernel void pm_reads(uint i [[thread_position_in_grid]], device float4 *out [[buffer(0)]], constant uint &from [[buffer(1)]], const device float4 *field [[buffer(2)]]) {
+        float4 a = float4(0.0); uint at = from + i * 64u;
+        for (uint k = 0; k < 64u; k++) a += field[(at + k) & 4194303u];
+        out[i & 255u] = a;
+    }
+    """
+    let fence: MTLFence
+    private let device: MTLDevice, own: MTLCommandQueue, stamps: MTLCounterSampleBuffer?, sums: MTLComputePipelineState, reads: MTLComputePipelineState, out: MTLBuffer, field: MTLBuffer
+    private static let slots = 16, each = 4, probeAt = 64, probeEach = 6          // stamps: 16 frames of 4, then 4 probes of 6
+    private let lock = NSLock(); private var slot = 0, frame = 0, probeNo = 0
+    private var firstGpu: Double = 0, firstTick: UInt64 = 0, perMs: Double = 0          // the stamps' own unit, found from the command buffers' times
+    private var fullSums: Double = 0, fullReads: Double = 0, burstSums: Double = 0, burstReads: Double = 0
+    private struct Set1 { var vertex = Playback.Tally(), fragment = Playback.Tally(), whole = Playback.Tally(), sums = Playback.Tally(), reads = Playback.Tally() }
+    private var all = Set1(), byWay: [Int: Set1] = [:]
+    private var trouble = ""
+
+    init?(device: MTLDevice) {
+        guard let f = device.makeFence(), let q = device.makeCommandQueue(), let lib = try? device.makeLibrary(source: GPUMeasure.source, options: nil),
+              let k1 = lib.makeFunction(name: "pm_sums"), let k2 = lib.makeFunction(name: "pm_reads"), let p1 = try? device.makeComputePipelineState(function: k1), let p2 = try? device.makeComputePipelineState(function: k2),
+              let o = device.makeBuffer(length: 4096, options: .storageModePrivate), let m = device.makeBuffer(length: 64 << 20, options: .storageModePrivate) else { NSLog("CELLS GPU MEASURE could not be set up"); return nil }
+        self.device = device; fence = f; own = q; sums = p1; reads = p2; out = o; field = m
+        var made: MTLCounterSampleBuffer?
+        if device.supportsCounterSampling(.atStageBoundary), let set = device.counterSets?.first(where: { $0.name == MTLCommonCounterSet.timestamp.rawValue }) {
+            let d = MTLCounterSampleBufferDescriptor(); d.counterSet = set; d.storageMode = .shared; d.sampleCount = GPUMeasure.probeAt + 4 * GPUMeasure.probeEach; d.label = "stages"
+            made = try? device.makeCounterSampleBuffer(descriptor: d)
+        }
+        stamps = made; if made == nil { trouble = "no stamps between the stages on this GPU" }
+    }
+    /// The stamps of this frame's pass; -1: none.
+    func begin(_ rp: MTLRenderPassDescriptor) -> Int {
+        guard let s = stamps, let a = rp.sampleBufferAttachments[0] else { return -1 }
+        slot = (slot + 1) % GPUMeasure.slots; let k: Int = slot * GPUMeasure.each
+        a.sampleBuffer = s; a.startOfVertexSampleIndex = k; a.endOfVertexSampleIndex = k + 1; a.startOfFragmentSampleIndex = k + 2; a.endOfFragmentSampleIndex = k + 3
+        return k
+    }
+    private func times(_ from: Int, _ n: Int) -> [UInt64]? {
+        guard let s = stamps, let d = try? s.resolveCounterRange(from..<(from + n)), d.count >= n * 8 else { return nil }
+        var t = [UInt64](repeating: 0, count: n); for k in 0..<n { t[k] = d.withUnsafeBytes { (raw: UnsafeRawBufferPointer) -> UInt64 in raw.loadUnaligned(fromByteOffset: k * 8, as: UInt64.self) } }
+        for x in t where x == 0 || x == UInt64.max { return nil }
+        return t
+    }
+    func end(_ cb: MTLCommandBuffer, _ k: Int, way: Int) {
+        cb.addCompletedHandler { [weak self] c in
+            guard let me = self, let t = me.times(k, 4) else { return }
+            me.lock.lock(); defer { me.lock.unlock() }
+            if me.firstTick == 0 || c.gpuStartTime < me.firstGpu { me.firstTick = t[0]; me.firstGpu = c.gpuStartTime; return }
+            if t[0] > me.firstTick, c.gpuStartTime - me.firstGpu > 0.5 { me.perMs = Double(t[0] - me.firstTick) / ((c.gpuStartTime - me.firstGpu) * 1000) }
+            if me.perMs <= 0 || t[1] < t[0] || t[3] < t[2] || t[3] < t[0] { return }
+            let v: Double = Double(t[1] - t[0]) / me.perMs, f: Double = Double(t[3] - t[2]) / me.perMs, w: Double = Double(t[3] - t[0]) / me.perMs
+            me.all.vertex.add(v); me.all.fragment.add(f); me.all.whole.add(w)
+            if way >= 0 { me.byWay[way, default: Set1()].vertex.add(v); me.byWay[way, default: Set1()].fragment.add(f); me.byWay[way, default: Set1()].whole.add(w) }
+        }
+    }
+    private func work(_ e: MTLComputeCommandEncoder, sum: Bool, _ turn: Int) {
+        if sum {
+            var n: UInt32 = 1500; e.setComputePipelineState(sums); e.setBuffer(out, offset: 0, index: 0); e.setBytes(&n, length: 4, index: 1)
+            e.dispatchThreads(MTLSize(width: 16384, height: 1, depth: 1), threadsPerThreadgroup: MTLSize(width: 64, height: 1, depth: 1))
+        } else {
+            var from = UInt32((turn % 5) * 786_432); e.setComputePipelineState(reads); e.setBuffer(out, offset: 0, index: 0); e.setBytes(&from, length: 4, index: 1); e.setBuffer(field, offset: 0, index: 2)
+            e.dispatchThreads(MTLSize(width: 12288, height: 1, depth: 1), threadsPerThreadgroup: MTLSize(width: 64, height: 1, depth: 1))
+        }
+    }
+    /// Three passes one after another, each waiting for the one before (the first for the frame): the second's and the third's time, from end to end.
+    func probe(_ queue: MTLCommandQueue, way: Int) {
+        frame += 1; guard frame % 12 == 0, let s = stamps, let cb = queue.makeCommandBuffer() else { return }
+        probeNo = (probeNo + 1) % 4; let base: Int = GPUMeasure.probeAt + probeNo * GPUMeasure.probeEach
+        for k in 0..<3 {
+            let d = MTLComputePassDescriptor(); if let a = d.sampleBufferAttachments[0] { a.sampleBuffer = s; a.startOfEncoderSampleIndex = base + k * 2; a.endOfEncoderSampleIndex = base + k * 2 + 1 }
+            guard let e = cb.makeComputeCommandEncoder(descriptor: d) else { return }
+            e.waitForFence(fence); work(e, sum: k < 2, frame / 12); e.updateFence(fence); e.endEncoding()
+        }
+        cb.addCompletedHandler { [weak self] _ in
+            guard let me = self, let t = me.times(base, 6) else { return }
+            me.lock.lock(); defer { me.lock.unlock() }
+            if me.perMs <= 0 || t[3] <= t[1] || t[5] <= t[3] { return }
+            let a: Double = Double(t[3] - t[1]) / me.perMs, b: Double = Double(t[5] - t[3]) / me.perMs; if a > 20 || b > 20 { return }
+            if me.fullSums == 0 || a < me.fullSums { me.fullSums = a }
+            if me.fullReads == 0 || b < me.fullReads { me.fullReads = b }
+            me.all.sums.add(a * 10); me.all.reads.add(b * 10)                    // (ten times, for the tally counts in hundredths)
+            if way >= 0 { me.byWay[way, default: Set1()].sums.add(a * 10); me.byWay[way, default: Set1()].reads.add(b * 10) }
+        }
+        cb.commit()
+    }
+    /// 1.2 s of the same work and nothing else: the chip goes to its full clock; its best time there is what the others are held against.
+    func burst() {
+        DispatchQueue.global(qos: .userInitiated).async { [self] in
+            let t0 = CACurrentMediaTime(); var a: Double = 0, b: Double = 0, turn = 0
+            while CACurrentMediaTime() - t0 < 1.2 {
+                for sum in [true, false] {
+                    guard let cb = own.makeCommandBuffer(), let e = cb.makeComputeCommandEncoder() else { return }
+                    for k in 0..<30 { work(e, sum: sum, k) }
+                    e.endEncoding(); cb.commit(); cb.waitUntilCompleted(); turn += 1
+                    let ms: Double = (cb.gpuEndTime - cb.gpuStartTime) * 1000 / 30; if ms <= 0 { continue }
+                    if sum { a = a == 0 ? ms : min(a, ms) } else { b = b == 0 ? ms : min(b, ms) }
+                }
+            }
+            lock.lock(); burstSums = a; burstReads = b; lock.unlock()
+            NSLog("CELLS GPU MEASURE full clock: sums %.4f ms, reads %.4f ms (%lld rounds)", a, b, Int64(turn))
+        }
+    }
+    /// plain: the frame's median time as the command buffers give it.
+    func status(_ names: [String], plain: Double) -> [String: Any] {
+        lock.lock(); defer { lock.unlock() }
+        func least(_ x: Double, _ y: Double) -> Double { return x <= 0 ? y : (y <= 0 ? x : min(x, y)) }
+        let bestSums: Double = least(burstSums, fullSums), bestReads: Double = least(burstReads, fullReads)
+        func say(_ s: Set1) -> [String: Any] {
+            let a: Double = s.sums.at(0.5) / 10, b: Double = s.reads.at(0.5) / 10; let ka: Double = a > 0 ? min(1, bestSums / a) : 0, kb: Double = b > 0 ? min(1, bestReads / b) : 0
+            return ["vertexMs": s.vertex.at(0.5), "fragmentMs": s.fragment.at(0.5), "startToEndMs": s.whole.at(0.5), "sumsMs": a, "readsMs": b, "clockShareBySums": ka, "clockShareByReads": kb, "probes": s.sums.n]
+        }
+        var o = say(all); let ka: Double = (o["clockShareBySums"] as? Double) ?? 0, kb: Double = (o["clockShareByReads"] as? Double) ?? 0
+        o["bestSumsMs"] = bestSums; o["bestReadsMs"] = bestReads; o["burstSumsMs"] = burstSums; o["burstReadsMs"] = burstReads
+        o["atFullClockMsBySums"] = plain * ka; o["atFullClockMsByReads"] = plain * kb; o["stampsPerMs"] = perMs; o["trouble"] = trouble
+        var list: [[String: Any]] = []
+        for (k, s) in byWay.sorted(by: { $0.key < $1.key }) where k < names.count { var x = say(s); x["way"] = names[k]; list.append(x) }
+        if !list.isEmpty { o["ways"] = list }
+        return o
     }
 }

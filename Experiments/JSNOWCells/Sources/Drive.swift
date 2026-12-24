@@ -1270,7 +1270,7 @@ final class DriveRenderer {
     }
 
     private func pipe(_ name: String, _ format: MTLPixelFormat, blend: Bool = false, vertexLayout: Bool = false, additive: Bool = false, alpha: Bool = false, shadowStage: Int = 0) throws -> MTLRenderPipelineState {
-        let key = "\(name)-\(format.rawValue)"; if let p = pipes[key] { return p }
+        let key = "\(name)-\(format.rawValue)" + (Playback.joining ? "-j" : ""); if let p = pipes[key] { return p }
         let d = MTLRenderPipelineDescriptor(); d.vertexFunction = library.makeFunction(name: name + "_vert"); d.fragmentFunction = library.makeFunction(name: name + "_frag")
         d.colorAttachments[0].pixelFormat = format; d.depthAttachmentPixelFormat = .depth32Float; d.rasterSampleCount = RenderSamples.count
         if vertexLayout {
@@ -1300,6 +1300,7 @@ final class DriveRenderer {
             let a = d.colorAttachments[0]!; a.isBlendingEnabled = true
             a.sourceRGBBlendFactor = .zero; a.destinationRGBBlendFactor = .oneMinusSourceAlpha; a.sourceAlphaBlendFactor = .zero; a.destinationAlphaBlendFactor = .one
         }
+        if Playback.joining { d.colorAttachments[1].pixelFormat = format; d.colorAttachments[1].writeMask = [] }          // (drawn in the pictures' own pass, which has a second colour: Playback.swift)
         let p = try device.makeRenderPipelineState(descriptor: d); pipes[key] = p; return p
     }
 

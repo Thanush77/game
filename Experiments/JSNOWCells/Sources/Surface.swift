@@ -400,6 +400,10 @@ final class SurfaceWorld {
 
     let device: MTLDevice; let store: RegionStore
     let infos: [Info]; let materials: [Material]
+    /// SALTLINE from the cloud's pictures (Playback.rules): of the level only what the wheels stand on is wanted, and how the sun falls there. No pictures,
+    /// no corners or light on the GPU, 70 m round the car; with `fixed` (ground-LEVEL.sgr) no tiles at all (-ground-tiles: the tiles all the same). -keep-level: the whole level, as before.
+    static var groundOnly = false
+    var fixed: RoadGround?
     let sunTravels: SIMD3<Float>; let sunIrradiance: SIMD3<Float>; let skyRadiance: SIMD3<Float>; let exposure: Float
     /// The light atlases' fourth channel holds a distance to the shadow edge (surface_bake.py sun_code), not plain sun reach.
     let sunDistance: Bool
@@ -533,7 +537,7 @@ final class SurfaceWorld {
         NSLog("CELLS SURFACE level tiles=%lld materials=%lld light=%@", Int64(infos.count), Int64(materials.count), (h["lightFormat"] as? String ?? "rgba16f") as NSString)
         // the scanned detail: a neutral layer now (bound in every pass), the level's own layers as soon as they are here
         detailTexture = SurfaceWorld.neutralDetail(device, layers: max(1, detailLayers.count))
-        if !detailLayers.isEmpty {
+        if !detailLayers.isEmpty && !SurfaceWorld.groundOnly {
             detailState = 1
             NSLog("CELLS SURFACE detail layers named=%lld size=%lld levels=%lld", Int64(detailLayers.count), Int64(detailSize), Int64(detailLevels))
             loader.async { [weak self] in self?.detailStep(0, lastAsked: -1000) }
@@ -653,13 +657,14 @@ final class SurfaceWorld {
     private let planLock = NSLock(); private var planning = false
     /// The plan itself, on the caller's thread (the loading screen and the wait for the road round the car need its answer at once).
     private func plan(eye: SIMD3<Float>, ahead: SIMD3<Float>) {
+        if fixed != nil { return }
         planLock.lock(); defer { planLock.unlock() }
-        let mem = MemoryGauge.read()
+        let mem = MemoryGauge.read(); let bare: Bool = SurfaceWorld.groundOnly
         let want: Float = Float(min(1, max(0, (1500 - mem.roomMB) / 800)))          // 0 with 1.5 GB to spare, 1 with 700 MB
         memoryTight = want > memoryTight ? want : max(want, memoryTight - 0.002)     // tightens at once, eases slowly (no loading and letting go in turns)
         let tight = memoryTight
         // (the last resort, with under 500 MB left: less of the road ahead is held too)
-        let squeeze = Float(min(1, max(0, (500 - mem.roomMB) / 300))); let reach = self.reach * (1 - 0.25 * squeeze)
+        let squeeze = Float(min(1, max(0, (500 - mem.roomMB) / 300))); let reach = (bare ? min(self.reach, 70 * 39.37) : self.reach) * (1 - 0.25 * squeeze)
         var way = ahead - eye; way.z = 0; let wl = simd_length(way); let fwd: SIMD3<Float> = wl > 1 ? way / wl : SIMD3<Float>(0, 0, 0)
         let centre = eye + fwd * (reach * 0.38 * tight), nearReach = reach * (1 - 0.3 * tight), keep = 1.6 - 0.55 * tight
         let near = infos.filter { distance($0, centre) < nearReach }.sorted { distance($0, eye) < distance($1, eye) }
@@ -667,11 +672,11 @@ final class SurfaceWorld {
         // (each picture is named once, where it is first wanted: a hundred tiles share a few hundred pictures, and naming every
         //  one for every tile was thousands of strings, set insertions and lock takings a call)
         var names: [String] = []; var pinned = Set<String>(); var named = Set<Int>()
-        for i in near { names.append(i.name); pinned.insert(i.name); for m in i.materials where m >= 0 && m < materials.count && named.insert(m).inserted { names.append(materials[m].region); pinned.insert(materials[m].region) } }
-        for i in soon { names.append(i.name); for m in i.materials where m >= 0 && m < materials.count && named.insert(m).inserted { names.append(materials[m].region) } }
+        for i in near { names.append(i.name); pinned.insert(i.name); for m in i.materials where !bare && m >= 0 && m < materials.count && named.insert(m).inserted { names.append(materials[m].region); pinned.insert(materials[m].region) } }
+        for i in soon { names.append(i.name); for m in i.materials where !bare && m >= 0 && m < materials.count && named.insert(m).inserted { names.append(materials[m].region) } }
         store.want(names, pinned: pinned)
         var asked = Set<Int>()
-        for i in near + soon { loadTile(i); for m in i.materials where m >= 0 && m < materials.count && asked.insert(m).inserted { loadMaterial(m) } }
+        for i in near + soon { loadTile(i); for m in i.materials where !bare && m >= 0 && m < materials.count && asked.insert(m).inserted { loadMaterial(m) } }
         // tiles far behind give their GPU memory back
         lock.lock(); let far = tiles.values.filter { distance($0.info, centre) > nearReach * keep && distance($0.info, ahead) > reach * (1 - 0.25 * tight) * keep }.map { $0.info.name }
         for n in far { tiles[n] = nil }
@@ -685,12 +690,18 @@ final class SurfaceWorld {
     /// Everything in reach, loaded before play starts (the loading screen's regions are already in the cache).
     /// Everything within `radius` of eye on the GPU, tiles and their pictures (no waiting: asks for what is missing and answers).
     func ready(around eye: SIMD3<Float>, radius: Float) -> Bool {
-        plan(eye: eye, ahead: eye)
+        if fixed != nil { return true }
+        plan(eye: eye, ahead: eye); let bare: Bool = SurfaceWorld.groundOnly
         lock.lock(); defer { lock.unlock() }
+        if bare { return infos.filter { distance($0, eye) < min(radius, 40 * 39.37) }.allSatisfy { tiles[$0.name] != nil } }
         return infos.filter { distance($0, eye) < radius }.allSatisfy { tiles[$0.name] != nil && $0.materials.allSatisfy { textures[$0] != nil } }
     }
 
     @discardableResult func loadAll(around eye: SIMD3<Float>, timeout: Double) -> Bool {
+        if SurfaceWorld.groundOnly {                  // (only the ground: what is under the car now; the rest comes while the first pictures load)
+            let t1 = CACurrentMediaTime(); while CACurrentMediaTime() - t1 < timeout { if ready(around: eye, radius: 15 * 39.37) { return true }; Thread.sleep(forTimeInterval: 0.02) }
+            return false
+        }
         let failures = store.loadFailures
         plan(eye: eye, ahead: eye); let t0 = CACurrentMediaTime()
         while CACurrentMediaTime() - t0 < timeout {
@@ -853,9 +864,10 @@ final class SurfaceWorld {
         }
         let vb = try blob(h["vertices"]), ib = try blob(h["indices"]), pb = try blob(h["probes"])
         guard vb.count > 0, vb.count % 40 == 0, ib.count > 0, ib.count % 12 == 0 else { throw PackError(description: "surface tile sizes") }
-        guard let vbuf = vb.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: []) }),
-              let ibuf = ib.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!, length: $0.count, options: []) }) else { throw PackError(description: "surface tile GPU memory") }
-        let (lt, st, sunRed) = try lightTextures(h["light"] as? [String: Any] ?? [:], blob)
+        let bare: Bool = SurfaceWorld.groundOnly                                     // (nothing of it is drawn: the GPU gets no more than a corner)
+        guard let vbuf = vb.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!, length: bare ? 40 : $0.count, options: []) }),
+              let ibuf = ib.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!, length: bare ? 12 : $0.count, options: []) }) else { throw PackError(description: "surface tile GPU memory") }
+        let (lt, st, sunRed): (MTLTexture, MTLTexture, Bool) = try bare ? (grey, grey, false) : lightTextures(h["light"] as? [String: Any] ?? [:], blob)
         let draws = (h["draws"] as? [[String: Any]] ?? []).map { (material: ($0["material"] as? NSNumber)?.intValue ?? 0, first: ($0["first"] as? NSNumber)?.intValue ?? 0, count: ($0["count"] as? NSNumber)?.intValue ?? 0) }
         // CPU copies for collisions: positions, triangles, and which triangles touch each 2.4 m square
         var positions = [SIMD3<Float>](repeating: .zero, count: vb.count / 40)
@@ -1147,6 +1159,7 @@ final class SurfaceWorld {
 
     /// Nearest hit of the segment o + d*t (d of unit length), 0 < t < maxT, against the level's triangles in loaded tiles.
     func cast(_ o: SIMD3<Float>, _ d: SIMD3<Float>, maxT: Float) -> Float? {
+        if let g = fixed { return g.down(o, maxT: maxT) }
         let e = o + d * maxT; let lo = simd_min(o, e), hi = simd_max(o, e)
         lock.lock(); let near = tiles.values.filter { $0.info.lo.x <= hi.x + 1 && $0.info.hi.x >= lo.x - 1 && $0.info.lo.y <= hi.y + 1 && $0.info.hi.y >= lo.y - 1 }; lock.unlock()
         var best = maxT; var hit = false
@@ -1170,6 +1183,7 @@ final class SurfaceWorld {
 
     /// True when every tile around p is on the GPU (walking is held still at a tile's edge until the next tile has arrived).
     func ready(at p: SIMD3<Float>) -> Bool {
+        if fixed != nil { return true }
         lock.lock(); defer { lock.unlock() }
         let here = infos.filter { p.x >= $0.lo.x - 40 && p.x <= $0.hi.x + 40 && p.y >= $0.lo.y - 40 && p.y <= $0.hi.y + 40 }
         return here.allSatisfy { tiles[$0.name] != nil }
@@ -1177,6 +1191,7 @@ final class SurfaceWorld {
 
     /// Sun reach (x) and sky light (y, 1 = open sky) at p from the nearest light probe within 3 m; nil where there is none.
     func light(at p: SIMD3<Float>) -> SIMD2<Float>? {
+        if fixed != nil { return nil }                       // (this level stores no probes past 1.66 km from its origin, so there never were any on this road)
         lock.lock(); let list = tiles.values.filter { p.x >= $0.info.lo.x - 120 && p.x <= $0.info.hi.x + 120 && p.y >= $0.info.lo.y - 120 && p.y <= $0.info.hi.y + 120 }; let sky = openSky; lock.unlock()
         var best: Float = 120 * 120; var out: SIMD2<Float>?
         let ci = Int((p.x / 80).rounded(.down)), cj = Int((p.y / 80).rounded(.down))
@@ -1722,5 +1737,56 @@ final class RoadRays {
             _ = ib
         }
         cb.commit()
+    }
+}
+
+// MARK: - The ground under the car, without the level
+
+/// Data/ground-LEVEL.sgr (made by playback/ground.py, put into the app by run_saltline.sh), 9 MB instead of the level's tiles: the height of the level's solid surfaces every 12.5 cm within 9 m of the
+/// road (against the level's own triangles at 90,000 other places on the road: the same to a millimetre in 999 of 1000), and every metre to 110 m
+/// (the birds, and how far the sea is). SurfaceWorld.cast hands it its questions, which here all look straight down.
+final class RoadGround {
+    private let across: Int, along: Int, wide: Int, long: Int, corner: SIMD2<Float>, first: SIMD2<Float>
+    private let block: [Int32], fine: [Float], high: [Float]          // for every square metre its block of 9 x 9 heights (-1: none); -1000: nothing there
+    let bytes: Int
+    init?(_ url: URL) {
+        guard let d = try? Data(contentsOf: url), d.count > 52, d.prefix(4) == Data("SGR2".utf8) else { return nil }
+        func ints(_ from: Int, _ k: Int) -> [Int32] {
+            var out = [Int32](repeating: 0, count: k); if k <= 0 || from + k * 4 > d.count { return out }
+            out.withUnsafeMutableBytes { (raw: UnsafeMutableRawBufferPointer) in d.copyBytes(to: raw, from: (d.startIndex + from)..<(d.startIndex + from + k * 4)) }
+            return out
+        }
+        func floats(_ from: Int, _ k: Int) -> [Float] { return ints(from, k).map { (v: Int32) -> Float in Float(bitPattern: UInt32(bitPattern: v)) } }
+        let a: [Int32] = ints(4, 8), f: [Float] = floats(36, 4); let w = Int(a[0]), l = Int(a[1]), n = Int(a[2]), w2 = Int(a[4]), l2 = Int(a[5])
+        guard w > 0, l > 0, n > 0, w2 > 1, l2 > 1, a[3] == 8, w < 100_000, l < 100_000, n < 1_000_000, w2 < 100_000, l2 < 100_000 else { return nil }
+        let at1: Int = 52, at2: Int = at1 + w * l * 4, at3: Int = at2 + n * 81 * 4; guard d.count == at3 + w2 * l2 * 4 else { return nil }
+        across = w; along = l; wide = w2; long = l2; corner = SIMD2<Float>(f[0], f[1]); first = SIMD2<Float>(f[2], f[3])
+        block = ints(at1, w * l); fine = floats(at2, n * 81); high = floats(at3, w2 * l2); bytes = d.count
+    }
+    /// Between four heights; where one of them is missing, the nearest that is there.
+    private func between(_ h: SIMD4<Float>, _ x: Float, _ y: Float) -> Float? {
+        if h.min() < -900 {
+            let near: Int = (x >= 0.5 ? 1 : 0) + (y >= 0.5 ? 2 : 0); if h[near] > -900 { return h[near] }
+            let top: Float = h.max(); return top > -900 ? top : nil
+        }
+        let low: Float = h.x + (h.y - h.x) * x, up: Float = h.z + (h.w - h.z) * x; return low + (up - low) * y
+    }
+    private func height(_ x: Float, _ y: Float) -> Float? {
+        let gx: Float = x - corner.x, gy: Float = y - corner.y; let i = Int(gx.rounded(.down)), j = Int(gy.rounded(.down))
+        if i >= 0, j >= 0, i < across, j < along {
+            let b = Int(block[j * across + i])
+            if b >= 0 {
+                let u: Float = (gx - Float(i)) * 8, v: Float = (gy - Float(j)) * 8; let p: Int = min(7, Int(u)), q: Int = min(7, Int(v)); let k: Int = b * 81 + q * 9 + p
+                return between(SIMD4<Float>(fine[k], fine[k + 1], fine[k + 9], fine[k + 10]), u - Float(p), v - Float(q))
+            }
+        }
+        let hx: Float = x - first.x, hy: Float = y - first.y; let p = Int(hx.rounded(.down)), q = Int(hy.rounded(.down))
+        guard p >= 0, q >= 0, p + 1 < wide, q + 1 < long else { return nil }
+        let k: Int = q * wide + p; return between(SIMD4<Float>(high[k], high[k + 1], high[k + wide], high[k + wide + 1]), hx - Float(p), hy - Float(q))
+    }
+    /// How far below o (inches) the ground lies; nil: further than maxT, or o is under it.
+    func down(_ o: SIMD3<Float>, maxT: Float) -> Float? {
+        guard o.x.isFinite, o.y.isFinite, abs(o.x) < 1e7, abs(o.y) < 1e7, let h = height(o.x / 39.37, o.y / 39.37) else { return nil }
+        let far: Float = o.z - h * 39.37; return far > 0.01 && far < maxT ? far : nil
     }
 }

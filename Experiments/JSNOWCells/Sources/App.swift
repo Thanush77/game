@@ -386,7 +386,8 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         guard !failed else { return }
         v.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1); v.preferredFramesPerSecond = 120
         v.contentScaleFactor = UIScreen.main.nativeScale; v.isMultipleTouchEnabled = true; v.delegate = self
-        if LaunchArgs.all.contains("-drive") { v.framebufferOnly = false }       // SALTLINE keeps screenshots of what the phone drew
+        if LaunchArgs.all.contains("-drive") { v.framebufferOnly = false; v.depthStencilStorageMode = .memoryless }       // SALTLINE keeps screenshots of what the phone drew
+        if LaunchArgs.all.contains("-metal-link"), LaunchArgs.all.contains("-drive"), let t = v as? TouchView { t.drive120() }
         // Shown again after a visit to the library: the game is already set up, only the new view is connected.
         if attached { v.isPaused = paused; return }
         attached = true
@@ -528,10 +529,20 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         try? (old + message + "\n").write(to: url, atomically: true, encoding: .utf8)
     }
 
+    /// Do the cloud's pictures lie in this level's own folder?
+    private func playbackHere(_ name: String) -> Bool {
+        let base: String = name.hasSuffix("-streamed") ? String(name.dropLast(9)) : name
+        var at: [URL] = [documents.appendingPathComponent("games/" + base + ".stream"), documents]
+        if let d = dataFolder { at.append(d.appendingPathComponent("games/" + base + ".stream")); at.append(d.appendingPathComponent(base + ".stream")) }
+        return at.contains { FileManager.default.fileExists(atPath: $0.appendingPathComponent("playback/index.json").path) }
+    }
     @discardableResult private func load(_ name: String) -> Bool {
         do {
             let own = prepared.appendingPathComponent(name + ".jsnw"), came = dataFolder?.appendingPathComponent(name + ".jsnw")
             let p: Pack
+            // SALTLINE with the cloud's pictures: of the level only the ground under the car (-keep-level: all of it, as before 24 December)
+            let args = LaunchArgs.all, lean: Bool = args.contains("-drive") && args.contains("-playback") && !args.contains("-keep-level") && !args.contains("-playback-mixed") && playbackHere(name)
+            Pack.skipMesh = lean; RegionStore.lazy = lean; SurfaceWorld.groundOnly = lean
             if name.hasSuffix("-streamed"), let data = dataFolder { p = try openStreamed(String(name.dropLast(9)), data: data) }
             else { p = try Pack(url: came.map { FileManager.default.fileExists(atPath: $0.path) } == true ? came! : own) }
             var q = dataFolder.flatMap { try? EvalPoses(url: $0.appendingPathComponent((name.hasSuffix("-streamed") ? String(name.dropLast(9)) : name) + "-poses.json")) }
@@ -873,6 +884,10 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             let d = try DriveMode(folder: folder, device: device, auto: LaunchArgs.all.contains("-autodrive"))
             drive = d; driving = true; ViewCamera.farPlane = 400_000; renderer.lookahead = 4
             if LaunchArgs.all.contains("-playback") { Playback.shared = Playback(device: device, levelFolder: folder, documents: documents) }      // the cloud's own views where there are any (Playback.swift)
+            if SurfaceWorld.groundOnly {
+                if Playback.rules { let sha: String = base.hasPrefix("saltline") ? String(base.dropFirst(8)) : base; surface.fixed = LaunchArgs.all.contains("-ground-tiles") ? nil : (RoadGround(data.appendingPathComponent("ground-" + sha + ".sgr")) ?? RoadGround(folder.appendingPathComponent("ground.sgr"))) } else { SurfaceWorld.groundOnly = false }          // (no pictures after all: the level as it was)
+                NSLog("CELLS DRIVE ground alone: %@", surface.fixed.map { "one file, \($0.bytes / 1_000_000) MB" } ?? "the level's tiles near the car")
+            }
             Alive.shared = Alive(device: device, folder: folder, daylight: d.renderer.skyMap.z > 2.5, quiet: d.sound == nil)      // the place's own life: sound, wind, clouds, surf, leaves (Alive.swift; -no-alive)
             surface.skyTexture = d.renderer.sky; surface.skyMap = SIMD4(d.renderer.skyMap.x, d.renderer.skyMap.y, d.renderer.skyMap.z, 1); surface.wetness = 0.85; surface.glowLevel = 1.6
             if d.renderer.skyMap.z > 2.5 { surface.glowLevel = 0.15; surface.wetness = 0.8; d.renderer.beam = 0 }        // daylight: lamps off, no headlight pool, the road drying
@@ -913,6 +928,16 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         try? out.jpegData(compressionQuality: 0.9)?.write(to: documents.appendingPathComponent("hud-shot.jpg"), options: .atomic)
     }
 
+    /// -metal-link: the picture the screen has given this frame (CAMetalDisplayLink), and the pass into it.
+    var linkPicture: CAMetalDrawable?; private var linkDepth: MTLTexture?
+    private func linkPass(_ view: MTKView, _ d: CAMetalDrawable?) -> MTLRenderPassDescriptor? {
+        guard let t = d?.texture else { return nil }
+        if linkDepth == nil || linkDepth!.width != t.width || linkDepth!.height != t.height {
+            let z = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float, width: t.width, height: t.height, mipmapped: false); z.usage = .renderTarget; z.storageMode = .memoryless; linkDepth = device.makeTexture(descriptor: z)
+        }
+        let p = MTLRenderPassDescriptor(); p.colorAttachments[0].texture = t; p.colorAttachments[0].loadAction = .clear; p.colorAttachments[0].storeAction = .store; p.colorAttachments[0].clearColor = view.clearColor
+        p.depthAttachment.texture = linkDepth; p.depthAttachment.loadAction = .clear; p.depthAttachment.storeAction = .dontCare; p.depthAttachment.clearDepth = 1; return p
+    }
     /// A screenshot of the frame just drawn, as the phone showed it, into Documents (PNG).
     private func keepShot(_ cb: MTLCommandBuffer, _ t: MTLTexture, name: String) {
         let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: t.pixelFormat, width: t.width, height: t.height, mipmapped: false); d.storageMode = .shared; d.usage = .shaderRead
@@ -1174,7 +1199,8 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             if driveWaitingSince == 0 || d.needsGround { driveWaitingSince = now; d.needsGround = false; d.waiting = true }
             if d.waiting || driveWaitingSince == now {        // until the level round the car is on the GPU (or 90 s), the car waits
                 let ok = frame % 10 == 0 ? (renderer.surface?.ready(around: d.groundPoint, radius: 100 * 39.37) ?? true) : false
-                d.waiting = !(ok || now - driveWaitingSince > 90)
+                let seen: Bool = !Playback.rules || Playback.drawing || now - driveWaitingSince > 8          // (and until the first pictures are there)
+                d.waiting = !(ok && seen || now - driveWaitingSince > 90)
 
             }
             d.advance(dt: dt, surface: renderer.surface, camera: &camera, pad: GCController.current?.extendedGamepad ?? GCController.controllers().first?.extendedGamepad)
@@ -1304,6 +1330,10 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         // -metalfx for the upscaled frame
         // -playback: is this frame drawn from the cloud's stored views? (then no level is drawn, in the frame or in the car's cube, and
         // the frame goes straight into the screen's own picture: nothing in between, no copy)
+        if drive != nil, Playback.rules, let pb = Playback.shared {      // the screen's own pictures are closed to all but the GPU, so that it may pack them as it likes; open for the frame of a screenshot
+            let open: Bool = (drive?.wantShot ?? false) || pb.openScreen || LaunchArgs.all.contains("-screen-open"); if view.framebufferOnly == open { view.framebufferOnly = !open }
+            if driveHUD.hidden != pb.hideHUD { driveHUD.hidden = pb.hideHUD }
+        }
         if let pb = Playback.shared { pb.choose(eye: camera.eye, forward: camera.forward, fov: drive?.fov ?? 60, driving: drive != nil && (drive?.camMode ?? 9) < 3 && RenderSamples.count == 1) }
         let directFrame = !LaunchArgs.all.contains("-metalfx") && LaunchArgs.all.contains("-drive")
         let wantFX = renderer.surface != nil && (!LaunchArgs.all.contains("-no-metalfx") || directFrame)
@@ -1316,15 +1346,15 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         let splitFrame = drive != nil && wantFX && LaunchArgs.all.contains("-split")      // measured slower (6.75 ms against 5.52): off unless asked
         guard let cb = renderer.queue.makeCommandBuffer() else { return }
         let w0 = CACurrentMediaTime()
-        var drawableNow: CAMetalDrawable? = splitFrame ? nil : view.currentDrawable
+        var drawableNow: CAMetalDrawable? = linkPicture ?? (splitFrame ? nil : view.currentDrawable)
         let screenWaitMs: Double = (CACurrentMediaTime() - w0) * 1000     // asking for the screen's next picture: long when the GPU or the screen is behind
         if !splitFrame, drawableNow == nil { return }
         let dsz = view.drawableSize; let dw = drawableNow?.texture.width ?? Int(dsz.width), dh = drawableNow?.texture.height ?? Int(dsz.height)
-        let fxPass = wantFX && GPUProbe.mode != 3 && !Playback.straight ? upscaler?.scenePass(width: dw, height: dh, format: view.colorPixelFormat, clear: view.clearColor) : nil
+        let fxPass = wantFX && GPUProbe.mode != 3 && !Playback.straight && !(drive != nil && Playback.rules) ? upscaler?.scenePass(width: dw, height: dh, format: view.colorPixelFormat, clear: view.clearColor) : nil
         if fxPass == nil, drawableNow == nil { drawableNow = view.currentDrawable; if drawableNow == nil { return } }
         // SALTLINE: the car's surroundings for its reflections, one face of a small cube each frame, before the frame's own pass
         let q0 = CACurrentMediaTime()
-        if let d = drive, let sf = renderer.surface, RenderSamples.count == 1, !d.waiting, !LaunchArgs.all.contains("-no-mirror-cube"), !Playback.drawing {
+        if let d = drive, let sf = renderer.surface, RenderSamples.count == 1, !d.waiting, !LaunchArgs.all.contains("-no-mirror-cube"), !Playback.drawing, !SurfaceWorld.groundOnly {
             let c = SIMD3<Float>(d.car.pos.x, d.car.pos.y, d.car.z + 0.9) * inchesPerMetre
             sf.cubeCentre = c
             if sf.roadRays == nil, LaunchArgs.all.contains("-rt") { sf.roadRays = RoadRays(device: device) }      // ray-traced mirror rays on the wet road
@@ -1333,18 +1363,22 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             sf.surroundCube = LaunchArgs.all.contains("-no-road-cube") ? nil : d.renderer.surroundings      // the wet road mirrors the same picture
         } else if let sf = renderer.surface, drive != nil { sf.surroundCube = nil }
         let cubeMs: Double = (CACurrentMediaTime() - q0) * 1000
-        guard let pass = fxPass ?? view.currentRenderPassDescriptor else { return }
+        guard let pass = fxPass ?? (linkPicture != nil ? linkPass(view, drawableNow) : view.currentRenderPassDescriptor) else { return }
+        var whole = false                                                      // the frame is finished in the pictures' own pass
         if Playback.drawing, let pb = Playback.shared, let d = drive, let into = pass.colorAttachments[0].texture {      // the scenery and the car from the cloud's pictures, in a pass of their own
             let pw = Float(into.width), ph = Float(into.height); let ps: Float = (ph / 2) / tan(d.fov * 0.5 * Float.pi / 180)
             let pvp: simd_float4x4 = camera.matrix(width: pw, height: ph, xs: ps, ys: ps, xc: pw / 2 - 0.5, yc: ph / 2 - 0.5)
-            if pb.encode(cb, into: into, vp: pvp, carNow: (SIMD3<Float>(d.car.pos.x, d.car.pos.y, d.car.z), d.car.yaw, d.car.pitchB, d.car.rollB)) { pass.colorAttachments[0].loadAction = .load }
+            let join: Bool = pb.joins && fxPass == nil && RenderSamples.count == 1; var over: ((MTLRenderCommandEncoder) -> Void)?
+            if join { lastSize = (into.width, into.height); d.renderer.pixelAngle = 1 / ps; let more = renderer.overlay, colour = view.colorPixelFormat; over = { enc in more?(enc, pvp, colour) } }
+            if pb.encode(cb, into: into, vp: pvp, carNow: (SIMD3<Float>(d.car.pos.x, d.car.pos.y, d.car.z), d.car.yaw, d.car.pitchB, d.car.rollB), over: over) { pass.colorAttachments[0].loadAction = .load; whole = join }
         }
         // -encode-threads N (SALTLINE): the level's draws said on N threads at once, each into a child of one parallel encoder
         let driveProbe: Int = drive?.probe ?? -1
         let manyEncoders: Bool = Game.encodeThreads > 1 && drive != nil && renderer.surface != nil && !GPUProbe.on && GPUProbe.copies == 1 && driveProbe != 8 && driveProbe != 9 && !Playback.drawing
         let parallel: MTLParallelRenderCommandEncoder? = manyEncoders ? cb.makeParallelRenderCommandEncoder(descriptor: pass) : nil
-        let single: MTLRenderCommandEncoder? = parallel == nil ? cb.makeRenderCommandEncoder(descriptor: pass) : nil
-        if parallel == nil && single == nil { return }
+        let single: MTLRenderCommandEncoder? = parallel == nil && !whole ? cb.makeRenderCommandEncoder(descriptor: pass) : nil
+        if parallel == nil && single == nil && !whole { return }
+        if whole, let pb = Playback.shared { let fresh = pb.freshNow; cb.addCompletedHandler { c in pb.note(gpu: c.gpuEndTime - c.gpuStartTime, fresh: fresh) } }
         let e0 = CACurrentMediaTime(); mainTimes.drawable = max(mainTimes.drawable, (e0 - d0) * 1000)
         lastSize = fxPass != nil ? (upscaler?.inputSize ?? (dw, dh)) : (dw, dh)      // the true size of the frame being drawn
         let w = Float(lastSize.0), h = Float(lastSize.1); let s = (h / 2) / tan((drive?.fov ?? 60) * 0.5 * Float.pi / 180)     // 60 degrees top to bottom (SALTLINE: its own)
@@ -1358,7 +1392,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         } else if let enc = single {
             if Playback.drawing, let pb = Playback.shared {                    // the scenery from the cloud's views; the sky's rest, the car and the rest over it
                 renderer.overlay?(enc, vpNow, view.colorPixelFormat)
-                cb.addCompletedHandler { c in pb.note(gpu: c.gpuEndTime - c.gpuStartTime) }
+                let fresh = pb.freshNow; cb.addCompletedHandler { c in pb.note(gpu: c.gpuEndTime - c.gpuStartTime, fresh: fresh) }
             }
             else if drive != nil, Playback.rules { }                             // (a picture not there yet: a dark frame, never the level's own scenery)
             else if let d = drive, d.probe == 8 || d.probe == 9 { }            // self-driving test: the frame's fixed cost alone (clear, scale, present)
@@ -1414,7 +1448,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             if let r = run { r.lock.lock(); r.gpu.append(t); r.lock.unlock() }
             if let g = self { g.liveLock.lock(); g.live.append(t); if g.live.count > 240 { g.live.removeFirst(120) }; g.gpuTotal += t; g.gpuFrames += 1; g.liveLock.unlock() }
         }
-        outCB.present(drawable); outCB.commit()
+        outCB.present(drawable); outCB.commit(); Playback.shared?.after(renderer.queue)
         mainTimes.commit = max(mainTimes.commit, Game.ms(c0)); let total = Game.ms(now); mainTimes.total = max(mainTimes.total, total); if total > 6 { mainTimes.slow += 1 }
         if drive != nil {
             frameCost.frames += 1; frameCost.update += updateMs; frameCost.prefetch += prefetchMs; frameCost.screenWait += screenWaitMs; frameCost.cubeSide += cubeMs; frameCost.scene += sceneMs
@@ -1456,6 +1490,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                                              "backdrop": d.renderer.sky != nil, "car": d.renderer.hasCar, "metalfx": upscaler?.active ?? false, "rayTracing": sf?.raysTraced ?? false, "rayTiles": sf?.roadRays?.tileCount ?? 0, "rayTriangles": sf?.roadRays?.triangleCount ?? 0, "assetErrors": sf?.assetLoadErrors ?? 0, "memoryMB": appMemoryMB(), "auto": d.auto,
                                              "battery": UIDevice.current.batteryLevel, "lowPower": ProcessInfo.processInfo.isLowPowerModeEnabled, "gpuMsByPart": probes,
                                              "memoryRoomMB": MemoryGauge.read().roomMB.rounded(), "memoryTight": Double(sf?.memoryTight ?? 0), "levelCopies": GPUProbe.copies, "laps": d.laps, "gpuMsLaps": lapMeans, "gear": d.car.gear, "rpm": fin(Double(d.car.rpm)), "mirrorCube": d.renderer.envReady]
+                    let groundMB: Double = Double(sf?.fixed?.bytes ?? 0) / 1_000_000; st["groundAlone"] = SurfaceWorld.groundOnly; st["groundFileMB"] = groundMB; st["metalLink"] = linkPicture != nil
                     // where the CPU's share of a frame goes (means over the frames since the last file), and what the passes sent
                     let fc = frameCost; frameCost = FrameCost(); let nf: Double = Double(max(fc.frames, 1))
                     let cpu: [String: Any] = ["frames": fc.frames, "update": fin(fc.update / nf), "prefetch": fin(fc.prefetch / nf), "waitForScreen": fin(fc.screenWait / nf), "cubeSide": fin(fc.cubeSide / nf),
@@ -1482,7 +1517,24 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     }
 }
 
+/// -metal-link: the screen itself calls for every frame and hands the picture to draw into with it, so the drawing thread never stands waiting for
+/// one (measured on 24 December: 4.6 ms of waiting a frame on average, and 118 frames a second instead of 120). Off unless asked for until it is measured.
+final class ScreenCaller: NSObject, CAMetalDisplayLinkDelegate {
+    weak var view: TouchView?
+    func metalDisplayLink(_ link: CAMetalDisplayLink, needsUpdate update: CAMetalDisplayLink.Update) {
+        guard let v = view, let g = v.game else { return }
+        g.linkPicture = update.drawable; g.draw(in: v); g.linkPicture = nil
+    }
+}
+
 final class TouchView: MTKView {
+    private var link: CAMetalDisplayLink?; private let caller = ScreenCaller()
+    func drive120() {
+        guard link == nil, let layer = self.layer as? CAMetalLayer else { return }
+        super.isPaused = true; enableSetNeedsDisplay = false; caller.view = self
+        let l = CAMetalDisplayLink(metalLayer: layer); l.delegate = caller; l.preferredFrameLatency = 2; l.preferredFrameRateRange = CAFrameRateRange(minimum: 120, maximum: 120, preferred: 120); l.add(to: .main, forMode: .common); link = l
+    }
+    override var isPaused: Bool { get { return link?.isPaused ?? super.isPaused } set { if let l = link { l.isPaused = newValue } else { super.isPaused = newValue } } }
     weak var game: Game?; private var moveTouch: UITouch?; private var lookTouch: UITouch?; private var origin = CGPoint.zero
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         for t in touches { let p = t.location(in: self); if p.x < bounds.midX, moveTouch == nil { moveTouch = t; origin = p } else if lookTouch == nil { lookTouch = t; game?.drive?.looking = true } }
@@ -1511,6 +1563,7 @@ struct DriveHUDState: Equatable {
 }
 final class DriveHUDModel: ObservableObject {
     @Published var s = DriveHUDState()
+    @Published var hidden = false          // (while -playback-cost measures what they cost)
     /// The road as a line in a unit square (north up), for the small map; mapFrame: least x, least y, the span, the x offset that centres it.
     private(set) var route: [CGPoint] = []; private(set) var mapFrame = SIMD4<Float>(0, 0, 0, 0); private(set) var mapOffsetY: Float = 0
     var kmAtStart = 5.4
@@ -1627,7 +1680,7 @@ struct DriveHUDView: View {
                     pedal("BRAKE", "pedal.brake.fill"); pedal("GAS", "pedal.accelerator.fill")
                 }.padding(.leading, 62).padding(.trailing, 66).padding(.bottom, 16)
             }
-        }
+        }.opacity(model.hidden ? 0 : 1)
     }
 }
 
