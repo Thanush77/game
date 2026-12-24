@@ -1595,7 +1595,7 @@ final class DriveMode {
     /// What of the ground under the four wheels is not a flat plane (metres): front left and rear right up by this, the other two down.
     private var wheelTwist: Float = 0
     /// How far behind (radians) each wheel's blurred copies trail: 0 while it turns slowly enough to be seen sharp.
-    private(set) var wheelBlur = [Float](repeating: 0, count: 4); private var lastGear = 1; private var popSeed: UInt32 = 77
+    private(set) var wheelBlur = [Float](repeating: 0, count: 4); private var lastGear = 1; private var rhythmClock: Float = 0, rhythmBrakes = false; private static let rhythm: Bool = LaunchArgs.all.contains("-rhythm"); private var popSeed: UInt32 = 77
     var fov: Float = 52
     var lapStart = CACurrentMediaTime()
     /// Screenshots of what the phone drew (Documents/drive-shot-N.png), a few seconds apart from the start.
@@ -1680,7 +1680,11 @@ final class DriveMode {
             let lookAhead: Float = max(simd_length(to), 3); let bend: Float = atan(2 * (car.a + car.b) * sin(d) / lookAhead)
             steer = max(-1, min(1, bend * 1.15 / max(car.lock(at: abs(car.u)), 0.01))); let target: Float = DriveMode.crawlKmh / 3.6
             if DriveMode.crawlKmh < 0.5 { th = 0; br = 1; steer = 0 } else {
-            th = car.u < target ? min(1, (target - car.u) * 0.4) : 0; br = car.u > target + 3 ? 0.3 : 0 }
+            th = car.u < target ? min(1, (target - car.u) * 0.4) : 0; br = car.u > target + 3 ? 0.3 : 0
+            if DriveMode.rhythm {                                        // -rhythm: full throttle for five seconds, hard on the brakes down to 45 km/h, and again: gears, lamps, springs and flames all have their turn
+                if rhythmBrakes { th = 0; br = 1; if car.u < 12.5 { rhythmBrakes = false; rhythmClock = 0 } }
+                else { th = 1; br = 0; rhythmClock += dt; if rhythmClock > 5 || car.u > 50 { rhythmBrakes = true } }
+            } }
             if routeIndex >= route.points.count - 20 { let shots = shotCount; reset(at: startPoint()); shotCount = shots; laps += 1; needsGround = true }
         }
         if waiting { th = 0; br = 1 }
