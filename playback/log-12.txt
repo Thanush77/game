@@ -4,3 +4,4 @@ PLAYBACK KIND wind ['alive_leaf', 'anthurium_botany_01', 'banana_leaf', 'calathe
 PLAYBACK 0 views here, part 0 of 1
 PLAYBACK pano e630000 seconds 146.2
 PLAYBACK pano e630600 seconds 140.2
+PLAYBACK pano e631200 seconds 139.1
