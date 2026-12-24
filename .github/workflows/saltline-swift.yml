@@ -13,7 +13,8 @@ permissions:
 concurrency: { group: 'saltline-swift-${{ github.ref_name }}', cancel-in-progress: true }
 jobs:
   check:
-    runs-on: macos-15
+    strategy: { fail-fast: false, matrix: { mac: [macos-15, macos-15-intel, macos-26] } }          # (Macs are scarce today: whichever comes first answers)
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
