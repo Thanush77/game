@@ -535,6 +535,9 @@ final class SLDissolve {
     /// near: the car is a few frames before the place where the kilometre begins again; every frame is kept. grab: keep the next frame and hold it.
     var near = false, grab = false
     private var kept: MTLTexture?, have = false, alpha: Float = 0, rate: Float = 3, held = false, pipe: MTLRenderPipelineState?, broken = false
+    /// The screen's picture must be open for a copy (it is closed to all but the GPU otherwise: Game.draw).
+    var open: Bool { return SL.dissolve && (near || grab) }
+    private var tries = 0
     func begin(_ seconds: Float) { guard SL.dissolve, have else { return }; alpha = 1; rate = 1 / max(0.05, seconds); held = false; near = false }
     /// The new place is drawn: let the held picture go.
     func release() { if held { held = false; rate = 1 / 0.45 } }
@@ -546,8 +549,9 @@ final class SLDissolve {
             if alpha > 0 { draw(cb, t) } else { have = false }
         }
         if grab || (near && alpha <= 0) {
-            copy(cb, t)
-            if grab { grab = false; alpha = 1; held = true }
+            if grab, t.isFramebufferOnly, tries < 12 { tries += 1; near = false; return }      // (opened a frame or two after it is asked for)
+            tries = 0; copy(cb, t)
+            if grab { grab = false; alpha = have ? 1 : 0; held = have }
         }
         near = false
     }

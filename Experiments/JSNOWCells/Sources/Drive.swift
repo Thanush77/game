@@ -2040,7 +2040,7 @@ final class DriveMode {
             let fwd = SIMD2<Float>(e.forward.x, e.forward.y), fwdFirst = SIMD2<Float>(e.headFirst.x, e.headFirst.y), gap = SIMD2<Float>(camPos.x - e.last.x, camPos.y - e.last.y)
             if car.u < 0, simd_dot(car.pos - SIMD2(e.first.x, e.first.y), fwdFirst) < 6.4 { car.u = 0 }          // (backwards past the first picture: it stops there)
             let past: Float = simd_dot(gap, fwd), away: Float = simd_length(gap)
-            if past > -1.5 - car.u * 0.06, away < 45 { SLDissolve.shared.near = true }      // (the last frames before it are kept, one after the other: Saltline.swift)
+            if past > -2 - car.u * 0.1, past < 1, away < 45 { SLDissolve.shared.near = true }      // (the last frames before it are kept, one after the other: Saltline.swift)
             if newCamera, past > -0.6, away < 45, away > 30 || (Playback.shared?.firstReady ?? true) {
                 // The camera has reached the last picture: the car and the camera behind it are taken, as they stand to the road, to where the first
                 // begins: the place across it, the angle to it, the speeds, the springs, the height over it and the camera's lag all stay.

@@ -1360,7 +1360,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         // -playback: is this frame drawn from the cloud's stored views? (then no level is drawn, in the frame or in the car's cube, and
         // the frame goes straight into the screen's own picture: nothing in between, no copy)
         if drive != nil, Playback.rules, let pb = Playback.shared {      // the screen's own pictures are closed to all but the GPU, so that it may pack them as it likes; open for the frame of a screenshot
-            let open: Bool = (drive?.wantShot ?? false) || pb.openScreen || SLFilm.on || LaunchArgs.all.contains("-screen-open"); if view.framebufferOnly == open { view.framebufferOnly = !open }
+            let open: Bool = (drive?.wantShot ?? false) || pb.openScreen || SLFilm.on || SLDissolve.shared.open || SLPhoto.shared.want || LaunchArgs.all.contains("-screen-open"); if view.framebufferOnly == open { view.framebufferOnly = !open }
             if driveHUD.hidden != pb.hideHUD { driveHUD.hidden = pb.hideHUD }; if SLFlow.shared.hidden != pb.hideHUD { SLFlow.shared.hidden = pb.hideHUD }
         }
         if let pb = Playback.shared { pb.choose(eye: camera.eye, forward: camera.forward, fov: drive?.fov ?? 60, driving: drive != nil && (drive?.camMode ?? 9) < 3 && RenderSamples.count == 1) }
