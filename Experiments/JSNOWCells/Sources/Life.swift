@@ -36,19 +36,19 @@ final class SLLife {
         return SIMD3<Float>(p.x - sin(y) * left, p.y + cos(y) * left, p.z - 1.2 + up)
     }
     private func settle() {
-        var k = 90
-        while k < route.points.count {                                      // every hundred metres or so a few gulls over the beach
-            let left: Float = 30 + rnd() * 46, up: Float = 8 + rnd() * 15; let n: Int = 2 + Int(rnd() * 3.4); let dir: Float = rnd() < 0.5 ? 1 : -1
+        var k = 60
+        while k < route.points.count {                                      // every eighty metres or so a few gulls over the beach
+            let left: Float = 17 + rnd() * 27, up: Float = 3.5 + rnd() * 6; let n: Int = 3 + Int(rnd() * 3.4); let dir: Float = rnd() < 0.5 ? 1 : -1
             for _ in 0..<n {
-                let r: Float = 13 + rnd() * 20, v: Float = 8.5 + rnd() * 2.5
-                let m = beside(k + Int(rnd() * 24), left + (rnd() - 0.5) * 16, up + (rnd() - 0.5) * 7)
-                gulls.append(Gull(middle: m, round: r, turn: dir * v / r, phase: rnd() * 6.283, size: 0.95 + rnd() * 0.2, kind: 0))
+                let r: Float = 8 + rnd() * 13, v: Float = 7.5 + rnd() * 2
+                let m = beside(k + Int(rnd() * 24), left + (rnd() - 0.5) * 12, max(2.6, up + (rnd() - 0.5) * 5))
+                gulls.append(Gull(middle: m, round: r, turn: dir * v / r, phase: rnd() * 6.283, size: 1.05 + rnd() * 0.25, kind: 0))
             }
             if rnd() < 0.4 {
                 let m = beside(k + 60, 120 + rnd() * 160, 55 + rnd() * 35), r: Float = 40 + rnd() * 35
                 gulls.append(Gull(middle: m, round: r, turn: dir * 10 / r, phase: rnd() * 6.283, size: 1.55, kind: 1))
             }
-            k += 85 + Int(rnd() * 50)
+            k += 62 + Int(rnd() * 36)
         }
     }
 
@@ -58,10 +58,10 @@ final class SLLife {
         guard index >= 0, index < route.points.count else { return }
         let here = route.points[index]; let yaw: Float = route.yaws[index]; let ahead = SIMD2<Float>(cos(yaw), sin(yaw))
         for g in gulls {
-            let away = SIMD2<Float>(g.middle.x - here.x, g.middle.y - here.y); let reach: Float = g.kind > 0.5 ? 700 : 430
+            let away = SIMD2<Float>(g.middle.x - here.x, g.middle.y - here.y); let reach: Float = g.kind > 0.5 ? 700 : 340
             if simd_length(away) > reach || simd_dot(away, ahead) < -30 { continue }
             let a: Float = g.phase + g.turn * t; let wander: Float = 1 + 0.25 * sin(t * 0.11 + g.phase * 3); let r: Float = g.round * wander
-            let up: Float = 1.6 * sin(t * 0.31 + g.phase * 5) + 0.7 * sin(t * 0.83 + g.phase)
+            let up: Float = 1.1 * sin(t * 0.31 + g.phase * 5) + 0.5 * sin(t * 0.83 + g.phase)
             let p = SIMD3<Float>(g.middle.x + r * cos(a), g.middle.y + r * sin(a), g.middle.z + up)
             let v: Float = abs(g.turn) * r; let bank: Float = atan(v * v / (r * 9.81)) * (g.turn > 0 ? -1 : 1)
             // a few strokes, then a long glide on wings held a little up at the wrist
@@ -80,21 +80,21 @@ final class SLLife {
     private func cross(_ index: Int, _ inch: Float) {
         if crossing == nil {
             if t < nextCrossing { return }
-            let k: Int = index + 85 + Int(rnd() * 40); if k > route.points.count - 10 { nextCrossing = t + 3; return }
+            let k: Int = index + 62 + Int(rnd() * 34); if k > route.points.count - 10 { nextCrossing = t + 3; return }
             let a = beside(k, -26, 13 + rnd() * 4), b = beside(k + 14 + Int(rnd() * 20), 60, 9 + rnd() * 5)
             let v: Float = 10.5; let d = b - a; crossing = (from: a, way: simd_normalize(d) * v, born: t, life: simd_length(d) / v)
         }
         guard let c = crossing else { return }
-        let age: Float = t - c.born; if age > c.life { crossing = nil; nextCrossing = t + 14 + rnd() * 16; return }
+        let age: Float = t - c.born; if age > c.life { crossing = nil; nextCrossing = t + 9 + rnd() * 12; return }
         let p: SIMD3<Float> = c.from + c.way * age; let beat: Float = (age * 0.3).truncatingRemainder(dividingBy: 1); let work: Float = soft(0, 0.08, beat) * (1 - soft(0.5, 0.62, beat))
         let flap: Float = 0.12 + work * 0.55 * sin(age * 19), hand: Float = work > 0.01 ? 0.75 - 0.55 * cos(age * 19) * work : -0.3
-        list.append(LfI(pos: SIMD4<Float>(p * inch, 1.05), rot: SIMD4<Float>(atan2(c.way.y, c.way.x), 0.1 * sin(age * 0.9), 0.02, flap), look: SIMD4<Float>(0, 0, hand, min(1, min(age, c.life - age) * 1.5))))
+        list.append(LfI(pos: SIMD4<Float>(p * inch, 1.2), rot: SIMD4<Float>(atan2(c.way.y, c.way.x), 0.1 * sin(age * 0.9), 0.02, flap), look: SIMD4<Float>(0, 0, hand, min(1, min(age, c.life - age) * 1.5))))
     }
     /// Butterflies over the verge on the side of the trees (and a few on the other).
     private func butterflies(_ index: Int, _ inch: Float) {
         let first: Int = (index + 2) / 9, last: Int = (index + 52) / 9
         for k in first...max(first, last) {
-            if own(k, 1) > 0.62 { continue }
+            if own(k, 1) > 0.8 { continue }
             let o: Float = own(k, 2) * 60, w: Float = t * 0.6 + o; let right: Bool = own(k, 3) < 0.75
             let side: Float = right ? -4.3 - own(k, 4) * 1.6 : 8.0 + own(k, 4) * 1.6
             let wayX: Float = 1.3 * sin(w * 0.9) + 0.5 * sin(w * 2.7 + 1), wayY: Float = 0.7 * sin(w * 1.3 + 2) + 0.25 * sin(w * 3.9)
@@ -110,14 +110,14 @@ final class SLLife {
     private func leaves(_ index: Int, _ inch: Float) {
         let first: Int = (index + 3) / 7, last: Int = (index + 72) / 7
         for k in first...max(first, last) {
-            if own(k, 11) > 0.55 { continue }
+            if own(k, 11) > 0.78 { continue }
             let long: Float = 6.5 + own(k, 12) * 5, age: Float = (t + own(k, 13) * 40).truncatingRemainder(dividingBy: long); let n: Int = Int((t + own(k, 13) * 40) / long)
             let fall: Float = 0.95 + own(k, 14) * 0.35, from: Float = 5.2; let up: Float = from - fall * age; if up < 0.03 { continue }
             let q: Int = k &+ n &* 131; let rock: Float = age * (2.1 + own(q, 15)); let drift: Float = age * (0.35 + 0.35 * own(q, 16))
             let side: Float = -3.1 - own(q, 17) * 3.4 + drift + 0.28 * sin(rock)
             let p = beside(k * 7 + Int(own(q, 18) * 7), side, up + 0.05 * cos(rock * 2))
             let seen: Float = min(1, min(age * 1.5, up * 4))
-            list.append(LfI(pos: SIMD4<Float>(p * inch, 0.085 + 0.05 * own(q, 19)), rot: SIMD4<Float>(own(q, 20) * 6.28 + age * 0.9, 0.75 * cos(rock), 0.35 * sin(rock * 0.8), 0), look: SIMD4<Float>(3, own(q, 21), 0, seen)))
+            list.append(LfI(pos: SIMD4<Float>(p * inch, 0.10 + 0.06 * own(q, 19)), rot: SIMD4<Float>(own(q, 20) * 6.28 + age * 0.9, 0.75 * cos(rock), 0.35 * sin(rock * 0.8), 0), look: SIMD4<Float>(3, own(q, 21), 0, seen)))
         }
     }
 
