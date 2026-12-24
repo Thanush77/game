@@ -528,7 +528,7 @@ wing, body, wheels, mirrors and sides, each complete behind the next, as a mesh 
 (run 51508477864), the sides (seen when it turns by more than a degree) from two pictures of the ring. New files k*-c.astc and k*.m; k*.astc is needed only for
 `-playback-old-car`. Between two places each car is drawn whole and then the two are mixed. Flames and lamps' halos hang on the shown body. Side mirrors: they went behind
 the wing when the nose dived and the camera sank under braking: the nose now goes down by at most 1.3 degrees (`-deep-dive` for 2.6) and the camera rises instead (DriveEye).
-Tried on the computer with the real shader code: standing as taken, all 114 places differ from the cloud's picture by 0.16 to 0.25 of 255 on average (lamps left out; first pack).
+Tried on the computer with the real shader code: standing as taken, all 114 places differ from the cloud's picture by 0.21 to 0.73 of 255 on average (lamps left out; most of it the quietened grilles and wheels). The mirrors are whole in 50 cases (five places, ten attitudes).
 First pack seen on the phone at 10:41 (wing, struts, body clean); the pack of 11:20 (mirrors, sides, wheels, grilles) not yet. Known: turned by 14 degrees and more without
 the ring's pictures, the edges round the door glass are rough; the sides' light is the one of metre 5741, matched in brightness only; the front wheels do not steer in the picture.
 ## 24 December, 11:10 IST: a beginning, laps and an end (Saltline.swift, Life.swift; compiled in the cloud, not yet seen on the phone)
