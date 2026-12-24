@@ -972,18 +972,21 @@ final class Playback {
         let (best, bd) = nearest(p); last = best
         let small: Bool = views.count <= 60                                       // a short stretch: all of it at once, so no picture is late
         if small, !allAsked, bd < 80 * 80 { allAsked = true; keepRound(best, whole: true) }
-        if ringWanted(eye: p, forward: f, fov: fov, near: best) {                      // the camera is swung round the car: the frame is put together from pictures that look every way
+        /// The frame put together from pictures that look every way (the camera is swung round the car; or the views down the road alone would not do).
+        func round() -> Bool {
+            guard !ring.isEmpty, ringReady, !way.depth16, bd < 60 * 60 else { return false }
             // (the views down the road are kept where the camera will be when it is back behind the car)
             if !small { keepRound(max(0, nearest(Playback.around.car).0 - 2), whole: false) }
-            if chooseRing(eye: p, forward: f, fov: fov) {
-                let n: Int = min(best, views.count - 2); pair = (n, n + 1, 0); Playback.drawing = true; framesFromViews += 1; framesFromRing += 1; why = ""
-                if !liveCar, let c = stand(p, carViews, near: best) {
-                    lock.lock(); let both = held[carViews[c.0].name] != nil && held[carViews[c.1].name] != nil; lock.unlock(); if both { carPair = c; framesCar += 1 }
-                }
-                return
+            if !chooseRing(eye: p, forward: f, fov: fov) { return false }
+            let n: Int = min(best, views.count - 2); pair = (n, n + 1, 0); Playback.drawing = true; framesFromViews += 1; framesFromRing += 1; why = ""
+            if !liveCar, let c = stand(p, carViews, near: best) {
+                lock.lock(); let both = held[carViews[c.0].name] != nil && held[carViews[c.1].name] != nil; lock.unlock(); if both { carPair = c; framesCar += 1 }
             }
+            return true
         }
+        if ringWanted(eye: p, forward: f, fov: fov, near: best), round() { return }
         guard let (a, b, t) = stand(p, views, near: best) else {              // just before the first view or just past the last: nothing to stand between
+            if round() { return }                                               // (never a frame without the cloud's pictures while there are any)
             framesFromLevel += 1; why = best == 0 ? "before the first view" : "past the last view"
             if !small, bd < 60 * 60 { keepRound(best, whole: false) }
             return
@@ -993,11 +996,11 @@ final class Playback {
         let yawOff = abs(atan2(simd_dot(f, va.right), simd_dot(f, va.forward))), pitchOff = abs(asin(max(-1, min(1, simd_dot(f, va.up)))))
         yawOffNow = yawOff
         lock.lock(); let hasA: Bool = held[va.name] != nil, hasB: Bool = held[vb.name] != nil; lock.unlock()
-        if sideways > Playback.mostSide || height > Playback.mostUp { framesFromLevel += 1; why = "camera off the line"; return }
+        if sideways > Playback.mostSide || height > Playback.mostUp { if round() { return }; framesFromLevel += 1; why = "camera off the line"; return }
         // the frame must lie inside the stored picture (a little may be missing at its rim: the pieces there are drawn on)
         let room = turnRoom(fov)
-        if yawOff > room.0 || pitchOff > room.1 { framesFromLevel += 1; why = "camera turned away"; return }
-        if !hasA && !hasB { framesWaiting += 1; why = "views still loading"; return }
+        if yawOff > room.0 || pitchOff > room.1 { if round() { return }; framesFromLevel += 1; why = "camera turned away"; return }
+        if !hasA && !hasB { if round() { return }; framesWaiting += 1; why = "views still loading"; return }
         if !hasA || !hasB { lone = hasA ? -1 : 1; framesLone += 1 }                // (one late picture: the other alone for as long, not the level's own scenery)
         pair = (a, b, t); Playback.drawing = true; framesFromViews += 1; why = ""
         turnWays(dt); setMix(a, b, t, dt)
@@ -1652,7 +1655,7 @@ final class Playback {
     private func ringWanted(eye p: SIMD3<Float>, forward f: SIMD3<Float>, fov: Float, near best: Int) -> Bool {
         guard !ring.isEmpty, ringReady, !way.depth16 else { return false }
         let v: View = views[best]; let room = turnRoom(fov); let yawOff: Float = abs(atan2(simd_dot(f, v.right), simd_dot(f, v.forward))), pitchOff: Float = abs(asin(max(-1, min(1, simd_dot(f, v.up)))))
-        if yawOff > room.0 || pitchOff > room.1 { return true }
+        if yawOff > room.0 - 0.045 || pitchOff > room.1 - 0.03 { return true }          // (a little before the frame leaves the picture: there its rim is still empty)
         let d: SIMD3<Float> = p - v.pos; return abs(simd_dot(d, v.right)) > Playback.mostSide || abs(d.z) > Playback.mostUp
     }
     /// Of one line of views the last held one the camera has passed (or is at) and the next, how far between; ways: the road's direction.
