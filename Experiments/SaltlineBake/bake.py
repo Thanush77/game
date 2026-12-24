@@ -157,6 +157,31 @@ if LOOK and os.environ.get('PLAYBACK'):
         _views = []; _n = int(math.floor((_to - _from) / _step + 1e-6)) + 1
         for k in range(_n):
             if k % _of == _part: _views.append(('v%06d' % int(round((S['S0'] + _from + k * _step) * 100)), _from + k * _step, 0.0, 0.0, 'view'))
+        # PLAYBACK_RING="X X ...": right round the car (24 December). X: the road's metre the car stands on. The player's swipe carries the camera round
+        # the car on an oval (ring_at); from four places on it four pictures (faces 1 to 4) look across and past the car, and with the view down the
+        # road (the kilometre's own) they close the circle. RING_TEST="X:deg;...": the phone's own frame there, held out. RING_CAR="X deg deg ...": the car alone from there.
+        _ring = {}
+        def _road(X):
+            k_ = X - S['S0'] - 36.0; i = max(0, min(len(S['film']) - 2, int(math.floor(k_)))); q_ = k_ - i; A_, B_ = S['film'][i], S['film'][i + 1]
+            return Vector(A_['car']).lerp(Vector(B_['car']), q_), A_['yaw'] + ((B_['yaw'] - A_['yaw'] + math.pi) % (2 * math.pi) - math.pi) * q_
+        def ring_at(deg):
+            """The oval: where the camera stands (car's axes: ahead, left, up), the point it looks at (up), half its view across, when it looks deg to the left of ahead."""
+            a_ = math.radians(deg); c_, s_ = math.cos(a_), math.sin(a_); b_ = 3.45 if s_ > 0 else 4.6; r_ = 1 / math.sqrt((c_ / 5.98) ** 2 + (s_ / b_) ** 2); n_ = s_ * s_
+            return -r_ * c_, -r_ * s_, 1.9 - (0.4 if s_ > 0 else 0.2) * n_, 0.75 - 0.08 * n_, 0.75 + (0.25 if s_ > 0 else 0.07) * n_
+        def _ringpose(X, deg, pitch=None):
+            car_, h_ = _road(X); x_, y_, z_, l_, th_ = ring_at(deg); ch, sh = math.cos(h_), math.sin(h_)
+            e = car_ + Vector((x_ * ch - y_ * sh, x_ * sh + y_ * ch, z_)); a_ = h_ + math.radians(deg); p_ = math.radians(pitch) if pitch is not None else math.atan2(l_ - z_, math.hypot(x_, y_))
+            f = Vector((math.cos(a_) * math.cos(p_), math.sin(a_) * math.cos(p_), math.sin(p_))); r = Vector((f.y, -f.x, 0.0)).normalized(); return (e, r, r.cross(f), f), th_, car_, h_
+        FACES = (82.0, 153.5, 225.0, 296.5)
+        if any(os.environ.get(k_) for k_ in ('PLAYBACK_RING', 'RING_TEST', 'RING_CAR')):
+            _views = []
+            for X in os.environ.get('PLAYBACK_RING', '').split():
+                for j_, d_ in enumerate(FACES):
+                    n_ = 'v%d%06d' % (j_ + 1, int(round(float(X) * 100))); _ring[n_] = _ringpose(float(X), d_, -11.5) + (float(X), d_); _views.append((n_, float(X) - S['S0'], 0.0, 0.0, 'view'))
+            for q_ in os.environ.get('RING_TEST', '').split(';'):
+                if q_.strip():
+                    X, d_ = [float(v) for v in q_.split(':')]; n_ = 't%06d_%03d' % (int(round(X * 100)), int(d_)); _ring[n_] = _ringpose(X, d_) + (X, d_); _views.append((n_, X - S['S0'], 0.0, 0.0, 'test'))
+            _n = 0
         for k, t_ in enumerate([t for t in os.environ.get('PLAYBACK_TEST', '').split(';') if t.strip()]):
             if (_n + k) % _of == _part:
                 a_ = [float(v) for v in t_.split(':')]; _views.append(('t%02d' % k, a_[0], a_[1] if len(a_) > 1 else 0.0, a_[2] if len(a_) > 2 else 0.0, 'test'))
@@ -185,9 +210,10 @@ if LOOK and os.environ.get('PLAYBACK'):
         scn.render.image_settings.file_format = 'PNG'; scn.render.image_settings.color_mode = 'RGB'; scn.render.image_settings.compression = 15
         print('PLAYBACK', len(_views), 'views here, part', _part, 'of', _of, flush=True)
         for name, s_, side, up, kind in _views:
-            t1 = time.time(); e, r, u, f = _pose(s_, side, up)
+            t1 = time.time(); e, r, u, f = _ring[name][0] if name in _ring else _pose(s_, side, up)
             co.matrix_world = _PM(((r.x, u.x, -f.x, e.x), (r.y, u.y, -f.y, e.y), (r.z, u.z, -f.z, e.z), (0, 0, 0, 1)))
             if kind == 'view': w_, h_, th_ = _W, _H, _tanH
+            elif name in _ring: w_, h_, th_ = 1434, 660, _ring[name][1]
             elif _film: w_, h_, th_ = 2868, 1320, 0.75                      # the phone's own frame
             else: w_, h_ = 1434, 660; th_ = math.tan(math.radians(52.75) / 2) * w_ / h_       # the game's camera at 25 m/s
             cam.angle_x = 2 * math.atan(th_); scn.render.resolution_x, scn.render.resolution_y = w_, h_; scn.render.resolution_percentage = 100
@@ -200,6 +226,7 @@ if LOOK and os.environ.get('PLAYBACK'):
             # 16 bits of the logarithm of depth (0.5 m to 20 km: a part in 6000 anywhere); 0 is the sky
             def _q(z_, sky_): return _np.where(sky_, 0, 1 + _np.round(65534.0 * _np.clip(_np.log(_np.maximum(z_, 0.5) / 0.5) / math.log(40000.0), 0, 1))).astype(_np.uint16)
             meta = {'name': name, 'kind': kind, 's': S['S0'] + s_, 'side': side, 'up': up, 'pos': list(e), 'right': list(r), 'upv': list(u), 'forward': list(f), 'tanH': th_, 'tanV': th_ * h_ / w_, 'size': [w_, h_]}
+            if name in _ring: meta.update(s=_ring[name][4], deg=_ring[name][5], car=list(_ring[name][2]), yaw=_ring[name][3])
             if kind == 'view':
                 # the sheet's corners: one depth for each of (GW+1) x (GH+1) points; where the picture breaks in depth round a point
                 # (an edge), the nearest, so a thing's outline keeps the thing's own depth
@@ -214,6 +241,32 @@ if LOOK and os.environ.get('PLAYBACK'):
             if kind == 'test' or _keep: _np.savez_compressed(os.path.join(OUT, name + '.z.npz'), q=_q(_z, _sky), k=_kd)
             meta['seconds'] = round(time.time() - t1, 1); json.dump(meta, open(os.path.join(OUT, name + '.json'), 'w'))
             print('PLAYBACK view', name, kind, w_, h_, 'sky', round(float(_sky.mean()), 3), 'seconds', meta['seconds'], flush=True)
+        if os.environ.get('RING_CAR') and 'rig' in globals():
+            # the car alone, cut out, with its depth, from every side of the oval, in the light of one place on the road
+            _q3 = os.environ['RING_CAR'].split(); _X3 = float(_q3[0]); _W3, _H3, _T3 = 3000, 1500, 1.0; _z0 = rig.location.z - S['car']['pos'][2]
+            from bpy_extras.object_utils import world_to_camera_view as _w2c
+            for _o in car_objs: _o.hide_render = False
+            _cs_ = set(car_objs)
+            for o in scn.objects:
+                if o not in _cs_ and o is not rig and o.type not in ('LIGHT', 'CAMERA'): o.visible_camera = False
+            _cp, _cy = _road(_X3); rig.location = _cp + Vector((0, 0, _z0)); rig.rotation_euler = (0, 0, _cy + math.pi / 2)
+            scn.render.film_transparent = True; scn.render.image_settings.color_mode = 'RGBA'; scn.render.use_border = True; scn.render.use_crop_to_border = True
+            for d_ in [float(v) for v in _q3[1:]]:
+                t1 = time.time(); (e, r, u, f), _, _, _ = _ringpose(_X3, d_); name = 'd%04d' % int(round(d_ * 10))
+                co.matrix_world = _PM(((r.x, u.x, -f.x, e.x), (r.y, u.y, -f.y, e.y), (r.z, u.z, -f.z, e.z), (0, 0, 0, 1)))
+                cam.angle_x = 2 * math.atan(_T3); scn.render.resolution_x, scn.render.resolution_y = _W3, _H3; scn.render.resolution_percentage = 100; bpy.context.view_layer.update()
+                _pp = [_w2c(scn, co, o.matrix_world @ Vector(c_)) for o in car_objs if o.type == 'MESH' for c_ in o.bound_box]
+                _bx = [max(0.0, min(p_.x for p_ in _pp) - 0.01), min(1.0, max(p_.x for p_ in _pp) + 0.01), max(0.0, min(p_.y for p_ in _pp) - 0.02), min(1.0, max(p_.y for p_ in _pp) + 0.02)]
+                # (whole picture pixels, so that the cut-out's place in the picture is exact)
+                _bx = [math.floor(_bx[0] * _W3 / 8) * 8 / _W3, math.ceil(_bx[1] * _W3 / 8) * 8 / _W3, math.floor(_bx[2] * _H3 / 4) * 4 / _H3, math.ceil(_bx[3] * _H3 / 4) * 4 / _H3]; _bx = [min(1.0, v_) for v_ in _bx]
+                scn.render.border_min_x, scn.render.border_max_x, scn.render.border_min_y, scn.render.border_max_y = (_bx[0] + 0.25 / _W3, _bx[1] + 0.25 / _W3, _bx[2] + 0.25 / _H3, _bx[3] + 0.25 / _H3)          # (a quarter pixel more: Blender cuts the fraction off)
+                for old in _gl.glob(os.path.join(OUT, 'pbdepth_*.exr')): os.remove(old)
+                scn.render.filepath = os.path.join(OUT, name + '.png'); bpy.ops.render.render(write_still=True)
+                _im = bpy.data.images.load(sorted(_gl.glob(os.path.join(OUT, 'pbdepth_*.exr')))[-1]); w_, h_ = _im.size
+                _z = _np.empty(w_ * h_ * 4, _np.float32); _im.pixels.foreach_get(_z); _z = _z.reshape(h_, w_, 4)[::-1, :, 0].copy(); bpy.data.images.remove(_im)
+                _np.savez_compressed(os.path.join(OUT, name + '.z.npz'), z=_np.where(_z < 1e8, _z, 0).astype(_np.float32))
+                json.dump({'name': name, 'kind': 'turn', 'deg': d_, 's': _X3, 'pos': list(e), 'right': list(r), 'upv': list(u), 'forward': list(f), 'tanH': _T3, 'tanV': _T3 * _H3 / _W3, 'size': [_W3, _H3], 'crop': _bx, 'part': [w_, h_], 'car': list(_cp), 'yaw': _cy, 'seconds': round(time.time() - t1, 1)}, open(os.path.join(OUT, name + '.json'), 'w'))
+                print('PLAYBACK turn', name, w_, h_, 'seconds', round(time.time() - t1, 1), flush=True)
         if _carrun:
             _cr = [float(v) for v in os.environ.get('PLAYBACK_CROP', '0.36 0.92 0.0 0.52').split()]; _z0 = rig.location.z - S['car']['pos'][2]
             for _o in car_objs: _o.hide_render = False
