@@ -142,7 +142,10 @@ def pack(V, k, out):
         same = ((bw < cb * 1.9 + 3e-3) & (known > 0)).astype(np.float32); ij = cv2.integral(same); cx0, cy0, cs = cur['x'].astype(int), cur['y'].astype(int), cur['s'].astype(int); cx1, cy1 = np.minimum(cx0 + cs, hw), np.minimum(cy0 + cs, hh)
         cur = cur[(ij[cy1, cx1] - ij[cy0, cx1] - ij[cy1, cx0] + ij[cy0, cx0]) > 0.97 * (cx1 - cx0) * (cy1 - cy0)]
         for n in ('x', 'y', 's'): cur[n] *= 2
-        cur['wx'] /= 2; cur['wy'] /= 2; ncur = len(cur); back = np.concatenate([back, cur])
+        cur['wx'] /= 2; cur['wy'] /= 2
+        # last of all a sheet as far off as the sky: what is still open shows the colour that lies that way, never nothing
+        gx, gy = np.meshgrid(np.arange(0, W, 128), np.arange(0, H, 128)); sky = np.zeros(gx.size, QT); sky['x'], sky['y'], sky['s'] = gx.ravel(), gy.ravel(), 128; cur = np.concatenate([cur, sky])
+        ncur = len(cur); back = np.concatenate([back, cur])
     else: ncur = 0
     kn = known.astype(np.float32); ii = cv2.integral(kn)       # each piece: seen by some view (3), or made up (4)
     x0, y0, s0 = back['x'] // 2, back['y'] // 2, back['s'] // 2; x1, y1 = np.minimum(x0 + s0, hw), np.minimum(y0 + s0, hh)

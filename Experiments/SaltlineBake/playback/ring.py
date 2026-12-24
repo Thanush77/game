@@ -127,7 +127,10 @@ def ring_frame(lines, cam, f, W, H, ahead, look, half, debug=None, fade=(0.0, 0.
     for L in lines:
         m = L.v[0]; w2 = math.degrees(math.atan(m['tanH'])); az = math.degrees(math.atan2(m['forward'][1], m['forward'][0]) - math.atan2(ahead[1], ahead[0])); d = (look - az + 180) % 360 - 180
         if abs(d) > w2 + half + 2: continue
-        a, b, t = L.stand(eye, ahead, -3.0 * min(1, abs(math.sin(math.radians(look))) * 2) if L.face == 0 else 0.0); w = float(smooth(*(fade if L.face == 0 else (0.3, 0.7)), t)) if b is not None else 0.0; todo.append((L, a, b, w)); used.append((L.face, L.v[a]['name'], None if b is None else L.v[b]['name'], round(w, 2)))
+        # (the views down the road three times: from the camera's own place, and under them from 3 and 7 m further back, which reach nearer to its feet)
+        if L.face == 0 and abs((look + 180) % 360 - 180) > 6:
+            for back in (-7.0, -3.0): a, b, t = L.stand(eye, ahead, back); w = float(smooth(*fade, t)) if b is not None else 0.0; todo.append((L, a, b, w)); used.append((9, L.v[a]['name']))
+        a, b, t = L.stand(eye, ahead); w = float(smooth(*(fade if L.face == 0 else (0.3, 0.7)), t)) if b is not None else 0.0; todo.append((L, a, b, w)); used.append((L.face, L.v[a]['name'], None if b is None else L.v[b]['name'], round(w, 2)))
     for which, back in ((0, False), (1, False), (1, True), (0, True)):
         for n, (L, a, b, w) in enumerate(todo):
             k = (a, b)[which]
