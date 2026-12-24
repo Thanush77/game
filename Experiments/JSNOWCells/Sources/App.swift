@@ -10,11 +10,21 @@ import GameController
 /// Launch options: the command line, or else Data/launch-args.txt inside the app (options separated by spaces or lines), for
 /// runs started from Xcode without a terminal.
 enum LaunchArgs {
+    /// What a player's game is started with. Whatever else the last test run was built with (measuring, filming, a speed, a place) is left out unless the car drives
+    /// itself: on 24 December the game opened by its icon went on running the GPU measurement, at 51 to 66 frames a second and with the old ways of drawing in turn.
+    /// -keep-args: all of them, for looking at a flag by hand.
+    private static let forPlay: [String: Int] = ["-drive": 0, "-pack": 1, "-only": 0, "-link": 1, "-cache-mb": 1, "-http": 1, "-loud": 0, "-playback": 0, "-hallow2": 0, "-autoplay": 0, "-ow": 0, "-game": 1, "-intake": 1, "-preload-mb": 1]
+    private static func played(_ a: [String]) -> [String] {
+        guard a.contains("-drive"), !a.contains("-autodrive"), !a.contains("-keep-args") else { return a }
+        var out: [String] = Array(a.prefix(1)), k = 1
+        while k < a.count { if let n = forPlay[a[k]] { out += a[k..<min(a.count, k + 1 + n)]; k += 1 + n } else { k += 1 } }
+        return out
+    }
     static var all: [String] = {
         let given = CommandLine.arguments
         guard given.count <= 1, let url = Bundle.main.url(forResource: "Data", withExtension: nil)?.appendingPathComponent("launch-args.txt"),
-              let text = try? String(contentsOf: url, encoding: .utf8) else { return given }
-        return given + text.split(whereSeparator: { $0 == " " || $0 == "\n" }).map(String.init)
+              let text = try? String(contentsOf: url, encoding: .utf8) else { return played(given) }
+        return played(given + text.split(whereSeparator: { $0 == " " || $0 == "\n" }).map(String.init))
     }()
 }
 
