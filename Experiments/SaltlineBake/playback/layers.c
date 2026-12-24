@@ -119,13 +119,20 @@ void draw(const Quad *q, int n, int VW, int VH, float vf, const float *M, const 
 // raw: 1/z as rendered (one value a pixel); wd: the same with outlines widened by a pixel; near: 2 the nearer half of its square, 1 the farther one, 0 no edge.
 // pic: b g r; out: b g r and the cover (0 to 255). Put over what lies behind, out gives pic back again. alone: 1 where a pixel shows nothing but its own surface.
 void matte(const float *raw, const float *wd, unsigned char *near, const unsigned char *pic, int W, int H, float jump, unsigned char *out, unsigned char *alone, unsigned char *under) {          // under: b g r of what lies behind an edge pixel, 255 where it is known
+    unsigned char *skin = calloc(W * (size_t)H, 1);          // the picture's filter reaches a pixel further than the widened outline: these still show a little of the nearer thing
+    #pragma omp parallel for schedule(static)
+    for (int y = 1; y < H - 1; y++) for (int x = 1; x < W - 1; x++) { size_t p = y * (size_t)W + x; for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) if (wd[p + j * (long)W + i] > wd[p] * jump + 1e-4f) skin[p] = 1; }
     #pragma omp parallel for schedule(dynamic, 16)
     for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) { size_t p = y * (size_t)W + x; float w = wd[p]; unsigned char *o = out + p * 4; const unsigned char *C = pic + p * 3; o[0] = C[0]; o[1] = C[1]; o[2] = C[2]; o[3] = near[p] == 1 ? 0 : 255;
         int edge = 0; float cover = 0, sum = 0;          // cover: the share of near values round it, the middle counted most
         for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { int a = x + i, b = y + j; if (a < 0 || b < 0 || a >= W || b >= H) continue; size_t q = b * (size_t)W + a; float k = (2 - (i != 0)) * (2 - (j != 0)); int far = raw[q] * jump + 1e-4f < w; if (far) edge = 1; else cover += k; sum += k; }
-        alone[p] = !edge; under[p * 4 + 3] = 0; if (near[p] == 1 || !edge) continue; cover /= sum;
+        alone[p] = !edge && !skin[p]; under[p * 4 + 3] = 0;
+        if (skin[p] && raw[p] * jump + 1e-4f >= w) {          // its colour from the clean ones of its own surface
+            float s = 0, v[3] = {0}; for (int j = -4; j <= 4; j++) for (int i = -4; i <= 4; i++) { int a = x + i, b = y + j; if (a < 0 || b < 0 || a >= W || b >= H) continue; size_t q = b * (size_t)W + a; if (skin[q] || wd[q] > w * jump + 1e-4f || w > wd[q] * jump + 1e-4f || raw[q] * jump + 1e-4f < w) continue; float k = 1.f / (i * i + j * j + 0.1f); k *= k; for (int c = 0; c < 3; c++) v[c] += k * pic[q * 3 + c]; s += k; }
+            if (s > 0) { if (!edge) for (int c = 0; c < 3; c++) o[c] = v[c] / s + 0.5f; } }
+        if (near[p] == 1 || !edge) continue; cover /= sum;
         float F[3] = {0}, B[3] = {0}, nf = 0, nb = 0, bw = 0;
-        for (int r = 3; r <= 7 && nb < 1; r += 2) { nb = 0; B[0] = B[1] = B[2] = 0; for (int j = -r; j <= r; j++) for (int i = -r; i <= r; i++) { int a = x + i, b = y + j; if (a < 0 || b < 0 || a >= W || b >= H) continue; size_t q = b * (size_t)W + a; if (wd[q] * jump + 1e-4f >= w || (near[q] == 2 && r < 5)) continue; float k = 1.f / (i * i + j * j); for (int c = 0; c < 3; c++) B[c] += k * pic[q * 3 + c]; nb += k; }
+        for (int r = 3; r <= 7 && nb < 1; r += 2) { nb = 0; B[0] = B[1] = B[2] = 0; for (int j = -r; j <= r; j++) for (int i = -r; i <= r; i++) { int a = x + i, b = y + j; if (a < 0 || b < 0 || a >= W || b >= H) continue; size_t q = b * (size_t)W + a; if (wd[q] * jump + 1e-4f >= w || skin[q] || (near[q] == 2 && r < 5)) continue; float k = 1.f / (i * i + j * j); for (int c = 0; c < 3; c++) B[c] += k * pic[q * 3 + c]; nb += k; }
             if (nb > 0) { for (int c = 0; c < 3; c++) B[c] /= nb; nb = 1; } }
         // (thin blades close together leave no clean pixel between them: then what the rays that went past them saw, mixed as it is)
         int thin = nb < 1; for (int r = 2; r <= 4 && nb < 1; r += 2) { nb = 0; B[0] = B[1] = B[2] = 0; for (int j = -r; j <= r; j++) for (int i = -r; i <= r; i++) { int a = x + i, b = y + j; if (a < 0 || b < 0 || a >= W || b >= H || !(i || j)) continue; size_t q = b * (size_t)W + a; if (raw[q] * jump + 1e-4f >= w) continue; float k = 1.f / (i * i + j * j); for (int c = 0; c < 3; c++) B[c] += k * pic[q * 3 + c]; nb += k; }
@@ -147,6 +154,7 @@ void matte(const float *raw, const float *wd, unsigned char *near, const unsigne
         if (al > 0.95f) al = 1;
         for (int c = 0; c < 3; c++) { float v = (C[c] - (1 - al) * B[c]) / al; v = fmaxf(F[c] - 90, fminf(F[c] + 90, v)); o[c] = v < 0 ? 0 : v > 255 ? 255 : v + 0.5f; }
         o[3] = 255 * al + 0.5f; }
+    free(skin);
 }
 // Undergrowth, weeds, a hedge: hundreds of blades each at its own depth, a pixel or three wide. Moved each by its own, a clump falls to dust between two views.
 // So blades that stand near one another in depth (closer than `band` in ln) are brought to one depth where they are the most: a clump moves as one.

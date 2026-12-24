@@ -87,7 +87,7 @@ def pack(V, k, out):
         for a, b, g in ((y0, x0, 1), (y1, x0, -1), (y0, x1, -1), (y1, x1, 1)): np.add.at(d, (a, b), g)
         near[d.cumsum(0).cumsum(1)[:H, :W] == 0] = 0          # (only a square with an edge in it has a nearer and a farther half)
         rgba = np.zeros((H, W, 4), np.uint8); alone = np.zeros((H, W), np.uint8); under = np.zeros((H, W, 4), np.uint8); L.matte(P(V.raw(k)), P(np.ascontiguousarray(w)), P(near), P(np.ascontiguousarray(pic)), W, H, F(JUMP), P(rgba), P(alone), P(under))
-        ii = cv2.integral((rgba[..., 3] < 250).astype(np.uint8)); x0, y0 = front['x'].astype(int), front['y'].astype(int); x1, y1 = np.minimum(x0 + front['s'], W), np.minimum(y0 + front['s'], H)
+        ii = cv2.integral((rgba[..., 3] < 250).astype(np.uint8)); x0, y0 = front['x'].astype(int), front['y'].astype(int); x1, y1 = np.minimum(x0 + front['s'] + 1, W), np.minimum(y0 + front['s'] + 1, H); x0, y0 = np.maximum(x0 - 1, 0), np.maximum(y0 - 1, 0)          # (and the pixel round it: a piece is drawn a little larger than its square, and one of these kinds keeps to its own pixels)
         front['flag'] |= ((front['flag'] == 0) & (ii[y1, x1] - ii[y0, x1] - ii[y1, x0] + ii[y0, x0] > 0)).astype(np.uint16); front = front[np.argsort(front['flag'] > 0, kind='stable')]          # (a square all of one thing with its outline in it is drawn as a nearer half too)
     # ---- what lies behind, at half size. Behind(p): the picture has something farther within the way p travels before the next view
     hw, hh = W // 2, H // 2; w2 = cv2.erode(w, np.ones((2, 2), np.uint8))[::2, ::2][:hh, :hw]; near2 = cv2.dilate(w, np.ones((2, 2), np.uint8))[::2, ::2][:hh, :hw]
