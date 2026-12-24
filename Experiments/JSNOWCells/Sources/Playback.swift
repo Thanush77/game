@@ -281,14 +281,26 @@ final class Playback {
     // What lies past the rim of both views (the camera stands to the side of the pictures' line, so its near corner looks at road and rail that neither saw):
     // the pictures taken before them saw it from further back. Only where nothing is shown yet; mine: this picture's own mark, for its nearer pieces go over its farther ones.
     // (mine.y: what is shown no more surely than this gives way: a guess at what lies behind)
-    static inline void pf_empty(half4 da, half4 db, float2 mine) { half t = max(da.a, db.a); if (t > half(mine.y) && abs(t - half(mine.x)) > 0.008h) discard_fragment(); }
+    // seen: the place in the frame of the view behind. What stands outside it that view cannot know of: a hut, a trunk nearer than what is shown goes over it (else half a hut vanished as the pair changed)
+    static inline void pf_empty(half4 da, half4 db, float2 mine, float3 seen) { if (seen.z <= 0.0 || max(abs(seen.x), abs(seen.y)) > seen.z) return; half t = max(da.a, db.a); if (t > half(mine.y) && abs(t - half(mine.x)) > 0.008h) discard_fragment(); }
     struct PFG { half4 colour [[color(0)]]; half4 other [[color(1)]]; };
-    fragment PFG pf_fill_f(PF0 in [[stage_in]], constant float2 &mine [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
-        pf_empty(da, db, mine); PFG o; o.colour = half4(pf_road(pic.sample(s, in.uv).rgb, in.gain), half(mine.x)); o.other = half4(0.0h); return o; }
-    fragment PFG pf_fillcut_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float2 &mine [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
-        half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((c.a - (in.side > 0.0h ? 0.5h : half(u.q.x))) * in.side < 0.0h) discard_fragment(); pf_empty(da, db, mine); PFG o; o.colour = half4(pf_road(c.rgb, in.gain), half(mine.x)); o.other = half4(0.0h); return o; }
+    struct PFF { float4 position [[position]]; float2 uv; half gain; float3 seen; };
+    struct PFC { float4 position [[position]]; float2 uv; float4 box [[flat]]; half side [[flat]]; half gain; float3 seen; };
+    static inline float3 pf_seen(const device PBQ &q, uint vid, constant PBU &u, constant float4x4 &frame) {
+        uint c = vid & 3; float s = float(q.at.z), g = u.p.x; float2 o = float2((c == 1 || c == 2) ? s + g : -g, c >= 2 ? s + g : -g), px = float2(q.at.xy) + o;
+        float h = max(q.w.x + q.w.y * (o.x - s * 0.5) + q.w.z * (o.y - s * 0.5), 0.0); return (frame * float4(px - 0.5 * u.size.xy, h, 1.0)).xyw; }
+    // (nearer than 3.7 m before that picture's lens there is no road and no rail, only a leaf it brushed past: left out)
+    static inline float4 pf_far(float4 p, const device PBQ &q) { return q.w.x > 0.27 ? float4(0.0, 0.0, -1.0, 1.0) : p; }
+    vertex PFF pf_fill_v(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], constant float4x4 &frame [[buffer(3)]], const device PBQ *quads [[buffer(0)]]) {
+        const device PBQ &q = quads[vid >> 2]; PFF r; float2 uv; float h; float4 at = pf_at(q, vid, u, false, uv, h); r.position = pf_far(at, q); r.uv = uv; r.gain = pf_gain(uv, h, u); r.seen = pf_seen(q, vid, u, frame); return r; }
+    vertex PFC pf_fillcut_v(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], constant float4x4 &frame [[buffer(3)]], const device PBQ *quads [[buffer(0)]]) {
+        const device PBQ &q = quads[vid >> 2]; PF2 e = pf_edge(q, vid, u, false); PFC r; r.position = pf_far(e.position, q); r.uv = e.uv; r.box = e.box; r.side = e.side; r.gain = e.gain; r.seen = pf_seen(q, vid, u, frame); return r; }
+    fragment PFG pf_fill_f(PFF in [[stage_in]], constant float2 &mine [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        pf_empty(da, db, mine, in.seen); PFG o; o.colour = half4(pf_road(pic.sample(s, in.uv).rgb, in.gain), half(mine.x)); o.other = half4(0.0h); return o; }
+    fragment PFG pf_fillcut_f(PFC in [[stage_in]], constant PBU &u [[buffer(1)]], constant float2 &mine [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((c.a - (in.side > 0.0h ? 0.5h : half(u.q.x))) * in.side < 0.0h) discard_fragment(); pf_empty(da, db, mine, in.seen); PFG o; o.colour = half4(pf_road(c.rgb, in.gain), half(mine.x)); o.other = half4(0.0h); return o; }
     fragment PFG pf_fillback_f(PF1 in [[stage_in]], constant float2 &mine [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
-        pf_empty(da, db, mine); PFG o; o.colour = half4(pic.sample(s, in.uv).rgb, half(mine.x)); o.other = half4(0.0h); return o; }
+        pf_empty(da, db, mine, float3(0.0, 0.0, 1.0)); PFG o; o.colour = half4(pic.sample(s, in.uv).rgb, half(mine.x)); o.other = half4(0.0h); return o; }
     // m: how far the mix is, what is left of the view behind and of the view ahead where the other shows a surface for certain, and elsewhere
     struct PFM { half4 colour [[color(0)]]; };
     fragment PFM pf_mix(PBF in [[stage_in]], constant float4 &m [[buffer(1)]], half4 a [[color(0)]], half4 b [[color(1)]]) {
@@ -1051,7 +1063,7 @@ final class Playback {
                     let m = MTLRenderPipelineDescriptor(); m.vertexFunction = lib.makeFunction(name: "pb_full"); m.fragmentFunction = lib.makeFunction(name: "pf_mix")
                     m.colorAttachments[0].pixelFormat = format; m.colorAttachments[1].pixelFormat = format; m.colorAttachments[1].writeMask = []; m.depthAttachmentPixelFormat = deep
                     made[Playback.fastKey(6, false, 0, deep16)] = try device.makeRenderPipelineState(descriptor: m)
-                    for (n, names) in [("pf_still", "pf_fill_f"), ("pf_cut", "pf_fillcut_f"), ("pf_back", "pf_fillback_f")].enumerated() {
+                    for (n, names) in [("pf_fill_v", "pf_fill_f"), ("pf_fillcut_v", "pf_fillcut_f"), ("pf_back", "pf_fillback_f")].enumerated() {
                         let f = MTLRenderPipelineDescriptor(); f.vertexFunction = lib.makeFunction(name: names.0); f.fragmentFunction = lib.makeFunction(name: names.1)
                         f.colorAttachments[0].pixelFormat = format; f.colorAttachments[1].pixelFormat = format; f.depthAttachmentPixelFormat = deep
                         made[Playback.fillKey + n * 2 + (deep16 ? 1 : 0)] = try device.makeRenderPipelineState(descriptor: f)
@@ -1226,11 +1238,11 @@ final class Playback {
                 let seenBy = simd_float4x4(columns: (SIMD4<Float>(r.x, up.x, 0, f.x), SIMD4<Float>(r.y, up.y, 0, f.y), SIMD4<Float>(r.z, up.z, 0, f.z), SIMD4<Float>(-simd_dot(r, at), -simd_dot(up, at), 0, -simd_dot(f, at))))
                 for (n, j) in [a - 1, a - 2].enumerated() where j >= 0 {
                     lock.lock(); let held1: Held? = held[views[j].name]; lock.unlock(); guard let h = held1, h.starts.count == 17 else { continue }
-                    let v: View = views[j]; var u: U = scene(v, 0.7); say(&u); var mine = SIMD2<Float>(behind ? 0.5 - 0.1 * Float(n) : (n == 0 ? 0.9 : 0.8), behind ? 0.004 : 0.07); enc.setFragmentBytes(&mine, length: 8, index: 2)
+                    let v: View = views[j]; var u: U = scene(v, n == 0 ? 0.7 : 0.6); say(&u); var mine = SIMD2<Float>(behind ? 0.5 - 0.1 * Float(n) : (n == 0 ? 0.9 : 0.8), behind ? 0.004 : 0.07); enc.setFragmentBytes(&mine, length: 8, index: 2)
                     enc.setFragmentTexture(behind ? h.behind : h.picture, index: 0); enc.setVertexBuffer(h.pieces, offset: 0, index: 0); let shown = Frame(u.clip, vp)
                     let W = Float(size.0), H = Float(size.1); let ku: Float = 39.3700787; let sx: SIMD3<Float> = v.right * (2 * tanH / W * ku), sy: SIMD3<Float> = v.up * (-2 * tanV / H * ku)
                     let c0: SIMD4<Float> = seenBy * SIMD4<Float>(sx, 0), c1: SIMD4<Float> = seenBy * SIMD4<Float>(sy, 0), c2: SIMD4<Float> = seenBy * SIMD4<Float>(v.pos * ku, 1), c3: SIMD4<Float> = seenBy * SIMD4<Float>(v.forward * ku, 0)
-                    let inside = Frame(simd_float4x4(columns: (c0, c1, c2, c3)), seenBy)
+                    var toFrame = simd_float4x4(columns: (c0, c1, c2, c3)); let inside = Frame(toFrame, seenBy); enc.setVertexBytes(&toFrame, length: MemoryLayout<simd_float4x4>.stride, index: 3)
                     for cut in (behind ? 2..<3 : 0..<2) {
                         var bound = false
                         for g in (cut == 0 ? [0, 1, 2, 3, 4, 5] : (cut == 1 ? [6, 7, 8, 9, 12, 13, 14, 15] : [10, 11])) { for i in h.starts[g]..<h.starts[g + 1] {
