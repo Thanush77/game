@@ -64,27 +64,3 @@ class Ring:
                 for part in (0, 1, 2):
                     k.part = part; k.layer = 2 if part == 1 else 1; q, p = (bk, bp) if part == 1 else (fr, pic); L.part(ptr(q), len(q), ctypes.byref(k), ptr(p), p.shape[1], p.shape[0], ptr(lay[which][0]), ptr(lay[which][1]), ptr(Z))
         (ca, ta), (cb, tb) = lay; tot = ta + tb; none = tot <= 0; g = (ca * ta[..., None] + cb * tb[..., None]) / np.maximum(tot, 1e-12)[..., None]; return g[..., :3].clip(0, 255).astype(np.uint8), g[..., 3:], none, todo
-class Shots:
-    """what Playback.chooseShots and encodeShots draw (24 December, evening): every picture by itself, weighed by how near it was taken and how far it is drawn out"""
-    s0 = 2.2; pw = 2.0; back = 1e-3; sharp = 4.0; most = 10; reach = 13.0; low = 0.05
-    def __init__(s, ring, **o): s.r = ring; s.__dict__.update(o)
-    def pick(s, c):
-        eye = np.array(c['pos']); look = math.atan2(c['forward'][1], c['forward'][0]); half = math.degrees(math.atan(c['tanH'])) + 2; o = []
-        for l in list(s.r.faces.values()) + [s.r.fwd]:
-            for v in l:
-                d = float(np.linalg.norm(np.array(v['pos']) - eye))
-                if d >= s.reach: continue
-                az = math.degrees(math.atan2(v['forward'][1], v['forward'][0]) - look)
-                if abs((az + 180) % 360 - 180) < math.degrees(math.atan(v['tanH'])) + half: o.append((d, v))
-        o.sort(key=lambda q: q[0]); main = [d for d, v in o if v['forward'][2] >= -0.6]; cut = main[s.most] if len(main) > s.most else s.reach; close = lambda d: (0.8 / (d + 0.4)) ** s.sharp; least = close(cut); full = close(main[0])
-        return [(max(0.0, close(d) - least) / full * (s.low if v['forward'][2] < -0.6 else 1), d, v) for d, v in o if close(d) > least]
-    def one(s, c, v):
-        off = (math.degrees(math.atan2(c['forward'][1], c['forward'][0]) - c['yaw']) + 180) % 360 - 180; W, H = c['size']; x = min(1, max(0, (math.radians(abs(off)) - 0.12) / 0.45)); D = np.stack([np.array(c['right']), -np.array(c['upv']), np.array(c['forward'])]); col = np.zeros((H, W, 5), np.float32); T = np.zeros((H, W), np.float32); Z = np.zeros((H, W), np.float32)
-        fr, bk, pic, bp = s.r.load(v); B = np.stack([np.array(v['right']), -np.array(v['upv']), np.array(v['forward'])]); k = Set(); k.M[:] = list((D @ B.T).ravel()); k.t[:] = list(D @ (np.array(v['pos']) - np.array(c['pos']))); k.f = W / 2 / c['tanH']; k.VW, k.VH = v['size']; k.vf = k.VW / 2 / v['tanH']; k.grow = 0.75; k.bias = 1; k.share = 1; k.rim = 0.09
-        k.trust[:] = [0, 1, s.back, s.back / 5]; k.pos[:] = v['pos']; k.fw[:] = list(map(float, c['forward'])); k.rt[:] = list(map(float, c['right'])); k.up[:] = list(map(float, c['upv'])); k.eye[:] = list(map(float, c['pos'])); k.ground = v['car'][2] if 'car' in v else v['pos'][2] - 1.9; k.round = x * x * (3 - 2 * x); k.s0, k.s1, k.pw, k.low = s.s0, 2868 / W, s.pw, 1e-4; k.W, k.H = W, H
-        for part in (0, 1, 2): k.part = part; k.layer = 2 if part == 1 else 1; q, p = (bk, bp) if part == 1 else (fr, pic); L.part(ptr(q), len(q), ctypes.byref(k), ptr(p), p.shape[1], p.shape[0], ptr(col), ptr(T), ptr(Z))
-        return col, T
-    def frame(s, c, drop=()):
-        W, H = c['size']; A = np.zeros((H, W, 5), np.float32); S = np.zeros((H, W), np.float32); pk = [q for q in s.pick(c) if q[2]['name'] not in drop]
-        for q, d, v in pk: col, T = s.one(c, v); w = T * q; A += col * w[..., None]; S += w
-        A /= np.maximum(S, 1e-30)[..., None]; return A[..., :3].clip(0, 255).astype(np.uint8), A[..., 3:], S <= 0, pk
