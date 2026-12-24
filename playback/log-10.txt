@@ -6,3 +6,4 @@ PLAYBACK pano e615600 seconds 241.5
 PLAYBACK pano e616200 seconds 235.5
 PLAYBACK pano e616800 seconds 236.5
 PLAYBACK pano e617400 seconds 232.0
+PLAYBACK pano e618000 seconds 233.4
