@@ -2007,6 +2007,8 @@ final class DriveMode {
     static let probeNames = ["everything", "no haze", "no camera pass", "no small plants", "no relief or puddles", "no car mirror", "no car", "no leaves at all",
                              "nothing drawn (sky colour only)", "nothing drawn, no camera pass"]
     var lookYaw: Float = 0, lookPitch: Float = 0, lookIdle: Float = 10, looking = false
+    /// -ring-high: a finger lifts the camera by 0.9 m, as before; usual: by 0.4 m, as far as the pictures (all taken from 1.5 to 1.9 m up) show it cleanly.
+    static let highLook: Bool = LaunchArgs.all.contains("-ring-high")
     private(set) var routeIndex = 0
     /// The body on its springs is the car's own (DriveCar.springs, stepped with the physics); these are its names here.
     private var bodyPitch: Float { car.pitchB }
@@ -2482,7 +2484,7 @@ final class DriveMode {
             let wish: Float = round ? self.lookYaw : Playback.lean(self.lookYaw, room * (0.27 + 0.7 * max(0, room - 0.11) / 3.19), room); lookSeen += (wish - lookSeen) * (1 - exp(-dt * 18))
         }
         let lookYaw: Float = seenOnly ? lookSeen : self.lookYaw; let openNow: Float = max(0, min(1, (room - 0.11) / 0.6))
-        let lookPitch: Float = seenOnly ? Playback.lean(self.lookPitch, 0.01 + 0.05 * openNow, self.lookPitch > 0 ? Playback.swipe.up + 0.10 * openNow : Playback.swipe.up) : self.lookPitch
+        let lookPitch: Float = seenOnly ? Playback.lean(self.lookPitch, 0.01 + 0.04 * openNow, self.lookPitch > 0 ? Playback.swipe.up + (DriveMode.highLook ? 0.10 : 0.02) * openNow : Playback.swipe.up) : self.lookPitch
         if seenOnly {
             let c0 = route.points[routeIndex], y0: Float = route.yaws[routeIndex]; let lat: Float = simd_dot(car.pos - SIMD2(c0.x, c0.y), SIMD2(-sin(y0), cos(y0)))
             let o = Playback.oval(lookYaw, back: 5.98, left: 5.25 + DriveMode.laneOffset - lat, right: 5.25 - DriveMode.laneOffset + lat); back2 = o.far; ovalDown = o.down - o.over; ovalLook = o.look; ovalTan = o.tan
