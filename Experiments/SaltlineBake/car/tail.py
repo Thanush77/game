@@ -4,6 +4,7 @@ Plain numpy like details.py (the same hit(view, u, v) rays, metres in the model'
 can be drawn and checked outside Blender. build(hit, ...) returns [(name, material, vertices, faces)]; tyre() one tyre round X.
 CUTS: where the paint is cut open (z0, z1, inner and outer |x| at z0, inner and outer |x| at z1, behind this y): the materials turn
 transparent there (p40_car.py), so the body's mesh and its normals stay as they are and real depth shows behind it."""
+import os, re
 import numpy as np
 from math import cos, sin, pi, radians, sqrt
 
@@ -12,8 +13,10 @@ CORNER = [(0.80, 0.50), (0.955, 0.50), (0.985, 0.735), (0.775, 0.735)]
 CUTS = [(0.605, 0.765, -1.0, 0.60, -1.0, 0.66, 1.5), (0.50, 0.735, 0.80, 0.955, 0.775, 0.985, 1.5), (0.0, 0.232, -1.0, 0.70, -1.0, 0.70, 1.5)]
 
 class Part:
-    def __init__(s): s.out = []
-    def add(s, name, mat, V, F): s.out.append((name, mat, np.asarray(V, float), [tuple(int(i) for i in f) for f in F]))
+    def __init__(s): s.out = []; s.without = os.environ.get('CAR_WITHOUT')          # CAR_WITHOUT=^wing: the car without these parts (what stands behind them, for playback/recar.py)
+    def add(s, name, mat, V, F):
+        if s.without and re.search(s.without, name): return
+        s.out.append((name, mat, np.asarray(V, float), [tuple(int(i) for i in f) for f in F]))
     def loft(s, name, mat, rings, closed=True, caps=True):
         """rings of the same number of points, joined one to the next"""
         R = np.asarray(rings, float); n, m, _ = R.shape; F = []

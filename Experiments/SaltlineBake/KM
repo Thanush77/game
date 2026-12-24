@@ -1,11 +1,7 @@
+# 24 December 10:15: the car without its wing at three places: what the wing and its struts hide (playback/recar.py, agent carpic)
+JOB 5500 56 56 9
+JOB 5400 0 0 9
 JOB 6300 36 36 9
-JOB 6300 45 45 9
-JOB 6300 54 54 9
-JOB 6300 63 63 9
-JOB 6300 72 72 9
-JOB 6300 81 81 9
-JOB 6300 90 90 9
-JOB 6300 99 99 9
 SPP=32
 PLAYBACK_CAM=film
 PLAYBACK_PNG=1
@@ -16,4 +12,4 @@ PLAYBACK_GRID=544
 PLAYBACK_KEEP=1
 ALIVE=0
 PLAYBACK_CAR=1
-# 24 December 07:25: the car on the last 70 metres again
+CAR_WITHOUT=^wing
