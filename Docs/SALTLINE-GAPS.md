@@ -558,5 +558,8 @@ the ring's pictures, the edges round the door glass are rough; the sides' light 
   from the pack that lies there (`km.py keep`, hard links). The old pack stays beside it (playback-before-...): back is the old number.
 - **Measured (computer, views 5553, 5808, 6360):** at 5553 and 6360 27 % fewer front pieces and 30 % fewer behind them. Leaving every second view out (6 m apart), specks fall (6360: 3.06 to 2.42 % of pixels, the true picture has
   1.58; 5553: 3.87 to 3.18, true 2.32), but the mean difference from the true view is 8 to 13 % larger: a tuft with one depth is a little out of place. The flicker per 10 cm is NOT better (5553: 5.49 before, 5.66 now).
+- **Finished 12:50, checked 13:20:** all 60 branches; joined as the Mac does it: 334 views, 0 to 999 m, no gap over 3 m, 1,146 MB; every file's size and piece count is right; 16 places from 31 to 997 m drawn from
+  the phone's own files on the computer, looked at small: clean. The shrub over the right-hand lane at 456 to 460 m and its shadow are out (glitch's fill, limited to where they were: branch
+  saltline-km-51484730261-91; jobs 20 to 28 cut again by `REDO=` in KMPACK). Beside it a few dark dots stay on the asphalt.
 - **Left:** pale specks among the shore weeds against the surf, single dots along trunks before the sea, a soft grey patch between palm fronds where no view has seen the sky; the two views still disagree by 0.26 px on the road
   and 0.6 px on leaves. Nothing of this has been timed or seen on the phone: the soft edges blend, so the GPU time must be measured again (`-gpu-measure`).
