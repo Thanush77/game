@@ -2433,7 +2433,10 @@ final class DriveMode {
             hd += max(-0.09, min(0.09, car.r * 0.22)) * min(1, sp / 15) }          // and it looks a little into the bend, as a driver does
         var dh = hd - camHd; dh = atan2(sin(dh), cos(dh)); camHd += dh * (1 - exp(-dt * 3.6))
         if !looking { lookIdle += dt
-            if Playback.rules, abs(lookSeen) < 0.16, abs(lookYaw) < 0.62 { let k: Float = 1 - exp(-dt * 3.5); lookYaw *= 1 - k; lookPitch *= 1 - k }
+            // (where the camera can go all the way round it stays where the finger left it while the car stands, a small turn too)
+            let whole: Bool = (Playback.shared?.ringOpen ?? 0) > 0.9 && !LaunchArgs.all.contains("-ring-late")
+            if Playback.rules, whole { if lookIdle > 1.4, sp > 3, abs(lookYaw) <= 0.0005 { lookPitch *= exp(-dt * 1.8) } }
+            else if Playback.rules, abs(lookSeen) < 0.16, abs(lookYaw) < 0.62 { let k: Float = 1 - exp(-dt * 3.5); lookYaw *= 1 - k; lookPitch *= 1 - k }
             else if Playback.rules { }                                            // (swung round the car: below)
             else if lookIdle > 2.2, sp > 3 { let k = 1 - exp(-dt * 1.8); lookYaw = atan2(sin(lookYaw), cos(lookYaw)) * (1 - k); lookPitch *= 1 - k }
         }
