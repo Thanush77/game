@@ -194,6 +194,25 @@ final class Playback {
     fragment PBA pb_mix(PBF in [[stage_in]], constant float4 &m [[buffer(1)]], float4 a [[color(0)]], float4 b [[color(1)]]) {
         float wa = (1.0 - m.x + 0.03) * a.a * a.a, wb = (m.x + 0.03) * b.a * b.a; PBA o; o.colour = float4((a.rgb * wa + b.rgb * wb) / max(wa + wb, 1e-9), 1.0); return o;
     }
+    // ---- What an open shutter sees at speed: each pixel smeared along the way it moves on the screen while the shutter is open. How far off it is comes from
+    // the pictures' own depth; what stands near and a little further along the same way smears too, so that a post is soft at its edges and not only inside.
+    // The car and the instruments are drawn afterwards: sharp.
+    struct PMB { float4 ahead; float4 right; float4 up; float4 way; float4 size; };          // the camera's axes (right and up as long as half the picture is wide and high), .w of right, up: 1 / that length squared; way: how far the camera goes while the shutter is open (m), .w: its height over the road; size: pixels, longest smear, the depth's scale
+    static inline float2 mb_at(float3 d, constant PMB &m) { float w = max(dot(d, m.ahead.xyz), 0.25); return float2(dot(d, m.right.xyz) * m.right.w, dot(d, m.up.xyz) * m.up.w) / w; }
+    static inline float mb_near(depth2d<float> far, float2 e, constant PMB &m) { float2 q = clamp((float2(e.x, -e.y) * 0.5 + 0.5) * m.size.xy, float2(0.0), m.size.xy - 1.0); float d = (far.read(uint2(q)) - 0.2) * 1.25; return d > 0.9995 ? 0.0 : (1.0 - d) * m.size.w; }          // 1 / metres; the sky: 0
+    fragment PBA pb_blur(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], texture2d<half> pic [[texture(0)]], depth2d<float> far [[texture(1)]], sampler s [[sampler(0)]]) {
+        float2 uv = in.position.xy / m.size.xy, e = float2(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0); float3 d = m.ahead.xyz + m.right.xyz * e.x + m.up.xyz * e.y; PBA o;
+        // (the way a thing 6 m off at the side, the road, or the crowns over it would go: where to look for something nearer)
+        float up = m.way.w, guess = clamp(max(max(-d.z / up, d.z / 7.0), length(d - m.ahead.xyz) / 9.0), 0.004, 0.30); float2 g = (mb_at(d + m.way.xyz * guess, m) - mb_at(d - m.way.xyz * guess, m)) * 0.5;
+        float h = mb_near(far, e, m), h1 = max(mb_near(far, e + g * 0.45, m), mb_near(far, e - g * 0.45, m)), h2 = max(mb_near(far, e + g * 0.9, m), mb_near(far, e - g * 0.9, m));
+        h = min(max(h, max(h1 * 0.85, h2 * 0.55)), 0.35);
+        float2 a = mb_at(d + m.way.xyz * (h * 0.5), m), b = mb_at(d - m.way.xyz * (h * 0.5), m), v = (b - a) * float2(0.5, -0.5), px = v * m.size.xy; float len = length(px);
+        if (len < 0.8) { o.colour = float4(float3(pic.sample(s, uv).rgb), 1.0); return o; }
+        if (len > m.size.z) { v *= m.size.z / len; len = m.size.z; }
+        int n = clamp(int(len / 7.0) + 3, 3, 12); float grain = fract(52.9829189 * fract(dot(floor(in.position.xy), float2(0.06711056, 0.00583715)))); half3 c = half3(0.0h);
+        for (int i = 0; i < n; i++) c += pic.sample(s, uv + v * ((float(i) + grain) / float(n) - 0.5)).rgb;
+        o.colour = float4(float3(c / half(n)), 1.0); return o;
+    }
     // ---- The same pieces, a small shader for each kind of them (24 December). pf_rim: the piece touches the picture's rim, where the trust falls
     // off; pf_alone: nothing of the other view is under it yet (or it is to go): its colour is cleared, so the piece hides all that is behind it.
     constant bool pf_rim [[function_constant(0)]];
@@ -574,6 +593,28 @@ final class Playback {
     var ends: (first: SIMD3<Float>, last: SIMD3<Float>, forward: SIMD3<Float>, headFirst: SIMD3<Float>)? { return views.count >= 4 && !LaunchArgs.all.contains("-playback-once") ? (views[0].pos, views[views.count - 1].pos, views[views.count - 1].forward, views[0].forward) : nil }
     private var last = 0; private var pair: (Int, Int, Float)?; private var lone = 0          // lone: only the view behind (-1) or ahead (1) is on the GPU
     private var carPair: (Int, Int, Float)?
+    // ---- Steady at speed. The pictures stand three metres apart: at 300 km/h that is 27 of them a second, and the car's own, nine metres apart, nine.
+    /// -pb-short-mix: one picture gives way to the next over the first 45 % of the way at any speed, as before; -pb-no-blur: no shutter; -pb-car-by-place: the car's pictures change by the place alone.
+    private let shortMix = LaunchArgs.all.contains("-pb-short-mix"), noBlur = LaunchArgs.all.contains("-pb-no-blur"), carByPlace = LaunchArgs.all.contains("-pb-car-by-place")
+    /// How long the shutter is open (s): half a frame of a 60 a second film is 1/120. -pb-shutter X: X times that.
+    private let shutter: Float = { if let k = LaunchArgs.all.lastIndex(of: "-pb-shutter"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { return max(0, min(3, v)) / 120 }; return 0.8 / 120 }()
+    private var carMix: (Int, Int, Float)?, wayAhead = SIMD3<Float>(1, 0, 0), sceneColour: MTLTexture?, sceneDepth: MTLTexture?
+    private(set) var framesBlurred = 0
+    struct MB { var ahead: SIMD4<Float>; var right: SIMD4<Float>; var up: SIMD4<Float>; var way: SIMD4<Float>; var size: SIMD4<Float> }
+    /// 0 up to 55 km/h, 1 from 125 km/h on.
+    private var haste: Float { let q: Float = max(0, min(1, (speed - 15) / 20)); return q * q * (3 - 2 * q) }
+    /// The car's pictures: from one place's to a later one's over six tenths of a second at least, however fast the places go by. Slowly driven it is the place that counts, as before.
+    private func steadyCar(_ c: (Int, Int, Float), _ dt: Double, jumped: Bool) -> (Int, Int, Float) {
+        guard !carByPlace else { return c }
+        guard !jumped, let m = carMix, m.1 < carViews.count, abs(m.1 - c.0) < 14 else { carMix = c; return c }
+        let step: Float = Float(dt) / 0.6; var n: (Int, Int, Float) = m
+        if m.0 == c.0 && m.1 == c.1 { n.2 += max(-step, min(step, c.2 - m.2)) }
+        else {
+            n.2 = min(1, m.2 + step)
+            if n.2 >= 1 { n = m.1 == c.0 ? (c.0, c.1, 0) : (m.1, c.2 < 0.5 ? c.0 : c.1, 0); if n.0 == n.1 { n = (c.0, c.1, n.0 == c.0 ? 0 : 1) } }
+        }
+        carMix = n; return n
+    }
     /// How much wind there is now: a breath while the car stands (it comes up in two or three seconds), none while it drives.
     private var air: Float = 0; private let oldWind = LaunchArgs.all.contains("-old-wind")
     private let stillAir = LaunchArgs.all.contains("-playback-still"), noOver = LaunchArgs.all.contains("-playback-bare"), costRun = LaunchArgs.all.contains("-playback-cost")
@@ -968,6 +1009,7 @@ final class Playback {
         guard driving, views.count >= 2, indices != nil else { why = views.isEmpty ? "no views (\(fetchState))" : "not driving"; return }
         let p = e / inchesPerMetre; let now: Double = CACurrentMediaTime(); let dt: Double = max(0.001, min(0.1, now - lastTime))
         let went: Float = simd_length(p - lastPlace); lastTime = now; lastPlace = p
+        let jumped: Bool = went >= 8
         if went < 8 { speed += (went / Float(dt) - speed) * 0.15 }                 // (a jump, back to the start, is no speed)
         let (best, bd) = nearest(p); last = best
         let small: Bool = views.count <= 60                                       // a short stretch: all of it at once, so no picture is late
@@ -980,7 +1022,7 @@ final class Playback {
             if !chooseRing(eye: p, forward: f, fov: fov) { return false }
             let n: Int = min(best, views.count - 2); pair = (n, n + 1, 0); Playback.drawing = true; framesFromViews += 1; framesFromRing += 1; why = ""
             if !liveCar, let c = stand(p, carViews, near: best) {
-                lock.lock(); let both = held[carViews[c.0].name] != nil && held[carViews[c.1].name] != nil; lock.unlock(); if both { carPair = c; framesCar += 1 }
+                lock.lock(); let both = held[carViews[c.0].name] != nil && held[carViews[c.1].name] != nil; lock.unlock(); if both { carPair = steadyCar(c, dt, jumped: jumped); framesCar += 1 }
             }
             return true
         }
@@ -1006,13 +1048,14 @@ final class Playback {
         turnWays(dt); setMix(a, b, t, dt)
         if speed < 0.4 { air = min(1, air + Float(dt) * 0.4) } else { air = max(0, air - Float(dt) * 1.5) }
         if !liveCar, let c = stand(p, carViews, near: a) {
-            lock.lock(); let both = held[carViews[c.0].name] != nil && held[carViews[c.1].name] != nil; lock.unlock(); if both { carPair = c; framesCar += 1 }
+            lock.lock(); let both = held[carViews[c.0].name] != nil && held[carViews[c.1].name] != nil; lock.unlock(); if both { carPair = steadyCar(c, dt, jumped: jumped); framesCar += 1 }
         }
     }
     /// How far the mix is from the view behind (0) to the view ahead (1). With settle, a car that stands is not left between two: the mix goes on
     /// to the nearer one, and comes back into step as the car moves.
     private func setMix(_ a: Int, _ b: Int, _ t: Float, _ dt: Double) {
-        var w: Float = max(0, min(1, (t - way.from) / max(way.to - way.from, 0.05))); w = w * w * (3 - 2 * w)
+        wayAhead = simd_normalize(views[b].pos - views[a].pos); let long: Float = shortMix ? 0 : haste          // (at speed the whole way from one to the next, evenly: nothing steps)
+        var w: Float = max(0, min(1, (t - way.from) / max(way.to - way.from, 0.05))); w = w * w * (3 - 2 * w); w += (t - w) * long
         if !way.settle { mixNow = w; mixPair = (a, b); return }
         if mixPair.0 != a || mixPair.1 != b {
             if a == mixPair.1 { mixNow = 0 } else if b == mixPair.0 { mixNow = 1 } else { mixNow = w }
@@ -1041,7 +1084,7 @@ final class Playback {
     /// for a moment the first time it was needed).
     private func warmRest(_ format: MTLPixelFormat) {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let plain: [(String, String)] = [("pb_vert", "pba_frag"), ("pb_vert", "pbb_frag"), ("pb_full", "pb_mix"), ("pb_vert", "pba_cut"), ("pb_vert", "pbb_cut"), ("pb_full", "rg_mix"), ("pb_full", "pm_copy"), ("pb_full", "pm_mix")]
+            let plain: [(String, String)] = [("pb_vert", "pba_frag"), ("pb_vert", "pbb_frag"), ("pb_full", "pb_mix"), ("pb_vert", "pba_cut"), ("pb_vert", "pbb_cut"), ("pb_full", "pb_blur"), ("pb_full", "rg_mix"), ("pb_full", "pm_copy"), ("pb_full", "pm_mix")]
             let laid: [(String, String)] = [("pm_vert", "pm_a"), ("pm_vert", "pm_b"), ("pk_vert", "rk_a"), ("pk_vert", "rk_b"), ("pk_vert", "pk_frag"), ("pu_vert", "pu_frag")]
             for n in plain { _ = self?.pipe(n.0, n.1, format) }
             for n in laid { _ = self?.pipe(n.0, n.1, format, blend: 1) }
@@ -1161,8 +1204,11 @@ final class Playback {
         }
         let rp = MTLRenderPassDescriptor()
         rp.colorAttachments[0].texture = target; rp.colorAttachments[0].loadAction = .clear; rp.colorAttachments[0].storeAction = .store; rp.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
+        // at speed: the scenery into a picture of its own, that and its depth kept, and smeared into the frame before the car is drawn
+        var open: Float = 0; if !noBlur, new { open = shutter * speed * haste }
+        if open > 0.02, blurRoom(target), let sc = sceneColour { rp.colorAttachments[0].texture = sc } else { open = 0 }
         rp.colorAttachments[1].texture = other; rp.colorAttachments[1].loadAction = .clear; rp.colorAttachments[1].storeAction = .dontCare; rp.colorAttachments[1].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
-        rp.depthAttachment.texture = depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .dontCare; rp.depthAttachment.clearDepth = 1
+        rp.depthAttachment.texture = open > 0 ? sceneDepth : depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = open > 0 ? .store : .dontCare; rp.depthAttachment.clearDepth = 1
         // (the car's shadow is thrown before the frame's own pass, and laid in it, below)
         var stood: CarShadow.Stand? = nil, thrown: CarShadow.CLU? = nil
         if carPair != nil || turnNow != nil {
@@ -1170,7 +1216,7 @@ final class Playback {
             if !way.oldShadow, let cs = carShadow { stood = st; thrown = cs.cast(cb, st) }
         }
         let stamp: Int = lastOne ? (meter?.begin(rp) ?? -1) : -1
-        guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }
+        guard var enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }
         enc.label = "cloud views"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0); piecesDrawn = 0; drawsSent = 0
         if lastOne {
             freshNow = false; for k in [a, b] { if shownOnce.insert(views[k].name).inserted { freshNow = true } }
@@ -1308,6 +1354,22 @@ final class Playback {
         if one { m.y = rest * (1 - soft((w - 0.9) * 10)); m.z = rest * soft(w * 10) }
         let newMix: MTLRenderPipelineState? = new ? quick[Playback.fastKey(6, false, 0, way.depth16)] : nil
         enc.setDepthStencilState(dn); enc.setRenderPipelineState((ringNow != nil ? pipe("pb_full", "rg_mix", format) : nil) ?? newMix ?? oldMix); enc.setFragmentBytes(&m, length: 16, index: 1); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+        if open > 0 {
+            if over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }          // (birds and leaves stand in the scenery's depth)
+            enc.endEncoding()
+            rp.colorAttachments[0].texture = target; rp.colorAttachments[0].loadAction = .dontCare; rp.depthAttachment.texture = depth; rp.depthAttachment.storeAction = .dontCare
+            let r2: MTLRenderPassDescriptor = MTLRenderPassDescriptor(); r2.colorAttachments[0] = rp.colorAttachments[0]; r2.colorAttachments[1] = rp.colorAttachments[1]; r2.depthAttachment = rp.depthAttachment          // (without the meter's marks: those are the first pass's)
+            guard let e2 = cb.makeRenderCommandEncoder(descriptor: r2) else { return false }
+            enc = e2; enc.label = "shutter, car, instruments"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0)
+            if let pf = pipe("pb_full", "pb_blur", format) {
+                func row(_ k: Int) -> SIMD3<Float> { return SIMD3<Float>(vp.columns.0[k], vp.columns.1[k], vp.columns.2[k]) }
+                let f: SIMD3<Float> = simd_normalize(row(3)), r0: SIMD3<Float> = row(0), u0: SIMD3<Float> = row(1); let r: SIMD3<Float> = r0 / max(simd_length_squared(r0), 1e-6), u: SIMD3<Float> = u0 / max(simd_length_squared(u0), 1e-6)
+                var mb = MB(ahead: SIMD4<Float>(f, 0), right: SIMD4<Float>(r, 1 / max(simd_length_squared(r), 1e-6)), up: SIMD4<Float>(u, 1 / max(simd_length_squared(u), 1e-6)),
+                            way: SIMD4<Float>(wayAhead * open, max(0.8, lastPlace.z - carNow.0.z)), size: SIMD4<Float>(Float(target.width), Float(target.height), Float(target.width) * 0.04, 39.3700787 / 12))
+                enc.setDepthStencilState(dn); enc.setRenderPipelineState(pf); enc.setFragmentBytes(&mb, length: MemoryLayout<MB>.stride, index: 1)
+                enc.setFragmentTexture(sceneColour, index: 0); enc.setFragmentTexture(sceneDepth, index: 1); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); if lastOne { framesBlurred += 1 }
+            }
+        }
         // the car: the picture taken at the place behind, then the one ahead over it as the camera comes to it; first what their shadows leave of the road's light
         // (seen from another side than behind, the pictures taken round the car take over: encodeTurn; its rear pictures come down to one, then go)
         if let st = stood, let c = thrown, let cs = carShadow { cs.lay(enc, c, st, vp: vp, eye: lastPlace, format: format, deep: deep, sampler: sm) }
@@ -1336,7 +1398,7 @@ final class Playback {
             }
         }
         if turnNow != nil { encodeTurn(enc, vp: vp, carNow: carNow, format: format) }
-        if over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }
+        if open <= 0, over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }
         if let more = over, let f = farthest(format) {
             // the rest of the frame in the same pass: the depth is put back to the farthest first, as a pass of its own would have it
             enc.setRenderPipelineState(f); enc.setDepthStencilState(depthFar); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
@@ -1353,6 +1415,15 @@ final class Playback {
             }
         }
         return true
+    }
+    /// The scenery's own picture and depth, as large as the frame: made once, the first time the car is fast.
+    private func blurRoom(_ target: MTLTexture) -> Bool {
+        if way.depth16 { return false }
+        if let c = sceneColour, c.width == target.width, c.height == target.height, c.pixelFormat == target.pixelFormat { return sceneDepth != nil }
+        SLHitch.note("the shutter's pictures")
+        let o = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: target.pixelFormat, width: target.width, height: target.height, mipmapped: false); o.usage = [.renderTarget, .shaderRead]; o.storageMode = .private
+        let z = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float, width: target.width, height: target.height, mipmapped: false); z.usage = [.renderTarget, .shaderRead]; z.storageMode = .private
+        sceneColour = device.makeTexture(descriptor: o); sceneDepth = device.makeTexture(descriptor: z); return sceneColour != nil && sceneDepth != nil
     }
     private static let backBehind = !LaunchArgs.all.contains("-pb-back-over")
     private var softPack = false; private var depthLook: MTLDepthStencilState?          // (depthLook: tested, not written)
@@ -1867,7 +1938,7 @@ final class Playback {
                 "lastReasonForLevel": why, "picture": [size.0, size.1], "piecesDrawn": piecesDrawn, "liveCar": liveCar]
         out["gpuMsWorstAfterStart"] = worstLater; out["gpuMsMedianNewPicture"] = gpuFresh.at(0.5); out["gpuMsWorstNewPicture"] = worstFresh; out["framesWithNewPicture"] = gpuFresh.n; out["draws"] = drawsSent; out["onePass"] = joins; out["softPack"] = softPack
         out["gpuAllocatedMB"] = device.currentAllocatedSize / 1_000_000; if let m = meter { out["gpu"] = m.status(ways.map { $0.name }, plain: gpuAll.at(0.5)) }
-        if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "ready": ringReady] as [String: Any] }
+        if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "ready": ringReady] as [String: Any] }
         out["wind"] = Double(air); out["framesWithOneViewLate"] = framesLone; out["heldMB"] = heldBytes / 1_000_000; out["wholeRoad"] = allHeld; out["heldCount"] = held.count; out["roadMB"] = roadBytes / 1_000_000; out["way"] = way.name; out["newShaders"] = fastReady; out["mix"] = Double(mixNow); if !cost.isEmpty { out["cost"] = cost }
         return out
     }
