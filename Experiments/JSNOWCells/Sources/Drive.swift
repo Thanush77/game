@@ -1906,6 +1906,9 @@ final class DriveMode {
         reset(at: startPoint())
     }
 
+    /// For the film: the car put this many metres after the pictures' start; how far it is from there now.
+    func film(at metres: Float) { guard let e = Playback.shared?.ends else { return }; let shots = shotCount; reset(at: min(route.points.count - 2, pointPast(e.first, 6.8 + metres))); shotCount = shots; needsGround = true }
+    var filmMetres: Float { guard let e = Playback.shared?.ends else { return 0 }; return route.along[routeIndex] - alongOf(e.first) - 6.8 }
     func reset(at i: Int) {
         let k = max(0, min(route.points.count - 2, i)); let p = route.points[k]
         car.pos = SIMD2(p.x, p.y); car.z = p.z - 1.2; car.yaw = route.yaws[k]; car.rest()
@@ -1959,7 +1962,8 @@ final class DriveMode {
         }
         if auto {                                                       // pure pursuit along the route at a steady 90 km/h
             let ahead = route.points[min(route.points.count - 1, routeIndex + 14)]
-            let to = SIMD2(ahead.x, ahead.y) - car.pos; let want = atan2(to.y, to.x); var d = want - car.yaw; d = atan2(sin(d), cos(d))
+            let toSide: Float = SLFilm.shared.across, aheadYaw: Float = route.yaws[min(route.points.count - 1, routeIndex + 14)]          // (-film-at: so far to the left of the lane's middle)
+            let to = SIMD2(ahead.x, ahead.y) + SIMD2<Float>(-sin(aheadYaw), cos(aheadYaw)) * toSide - car.pos; let want = atan2(to.y, to.x); var d = want - car.yaw; d = atan2(sin(d), cos(d))
             // (the wheel angle that carries the car through the point ahead, whatever the steering's range at this speed)
             let lookAhead: Float = max(simd_length(to), 3); let bend: Float = 2 * sin(d) / lookAhead
             car.laneHelp = 0; steer = car.ask(for: bend * 1.15); let target: Float = DriveMode.crawlKmh / 3.6

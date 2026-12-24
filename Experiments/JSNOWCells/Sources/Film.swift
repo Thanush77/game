@@ -1,0 +1,158 @@
+// SALTLINE: the game films itself (24 December 2026), so that every frame can be looked at one by one and by machine. Not for measuring: the copy and the
+// film chip's work are in the frames.
+//   -film SECONDS          with -autodrive: films that long, every frame, to Documents/film-0.mov (HEVC; run_saltline.sh fetches it); film-0.json beside it
+//                          says for each frame where the camera and the car stood and which pictures were on the screen
+//   -film-at LIST          several films, one after the other: metres from the start of the pictures, optionally :across (metres left of the lane's middle)
+//                          and :swipe (points a second of a finger that turns the camera): 0,300:3,500:-3,700:0:400. Without it: 0
+//   -film-scale N          1: the screen's own size, 2 (usual): half, 3: a third
+// -crawl KMH sets the speed as always (90).
+import Foundation
+import AVFoundation
+import CoreMedia
+import CoreVideo
+import Metal
+import QuartzCore
+import simd
+
+final class SLFilm {
+    static let shared = SLFilm()
+    private static func after(_ flag: String) -> String? { let a: [String] = LaunchArgs.all; if let k = a.lastIndex(of: flag), k + 1 < a.count { return a[k + 1] }; return nil }
+    static let seconds: Double = Double(SLFilm.after("-film") ?? "") ?? 0
+    static var on: Bool { return seconds > 0 }
+    private struct Shot { var at: Float = 0, across: Float = 0, swipe: Float = 0 }
+    private enum State { case idle, coming, rolling, done }
+    private let shots: [Shot] = {
+        var out: [Shot] = []
+        for part in (SLFilm.after("-film-at") ?? "0").split(separator: ",") {
+            let n: [Float] = part.split(separator: ":").map { Float($0) ?? 0 }; var s = Shot()
+            if n.count > 0 { s.at = n[0] }; if n.count > 1 { s.across = n[1] }; if n.count > 2 { s.swipe = n[2] }
+            out.append(s)
+        }
+        return out
+    }()
+    private let scale: Int = max(1, min(4, Int(SLFilm.after("-film-scale") ?? "") ?? 2))
+    private var state = State.idle, number = -1, left: Double = 0, came: Double = 0, reel: Reel?, cleared = false
+    private var pipe: MTLRenderPipelineState?, cache: CVMetalTextureCache?, sampler: MTLSamplerState?
+
+    /// How far to the left of its lane the self-driving car keeps in this film (m).
+    var across: Float { return number >= 0 && number < shots.count && state != .done ? shots[number].across : 0 }
+
+    /// Once a frame, before the car moves.
+    func step(dt: Float, drive: DriveMode, documents: URL) {
+        guard SLFilm.on, state != .done else { return }
+        if !cleared {
+            cleared = true
+            for f in (try? FileManager.default.contentsOfDirectory(atPath: documents.path)) ?? [] where f.hasPrefix("film-") { try? FileManager.default.removeItem(at: documents.appendingPathComponent(f)) }
+        }
+        switch state {
+        case .idle:
+            guard Playback.drawnOnce, !drive.waiting else { return }
+            number += 1
+            if number >= shots.count { state = .done; try? "\(shots.count)".write(to: documents.appendingPathComponent("film-done.txt"), atomically: true, encoding: .utf8); NSLog("CELLS FILM all done"); return }
+            drive.film(at: max(0, shots[number].at - 45)); came = 0; state = .coming          // (a run-up of 45 m, so that it is at speed)
+        case .coming:
+            if drive.waiting { return }
+            came += Double(dt); let wait: Double = shots[number].at < 45 ? 0.3 : 0.6
+            if came > wait, drive.filmMetres >= shots[number].at - 0.5 || came > 20 {
+                reel = Reel(documents.appendingPathComponent("film-\(number).mov")); left = SLFilm.seconds; state = .rolling
+            }
+        case .rolling:
+            left -= Double(dt); let s: Float = shots[number].swipe
+            if s != 0 { drive.freeLook(dx: s * dt, dy: 0) }
+            if left <= 0 { reel?.end(); reel = nil; state = .idle }
+        case .done: return
+        }
+    }
+
+    /// At the end of a frame, before it is shown: `t` is the finished picture, `facts` what is written down about it.
+    func take(_ cb: MTLCommandBuffer, _ t: MTLTexture, facts: [Double]) {
+        guard state == .rolling, let r = reel, !t.isFramebufferOnly else { return }
+        let w: Int = t.width / scale / 2 * 2, h: Int = t.height / scale / 2 * 2
+        if cache == nil { CVMetalTextureCacheCreate(kCFAllocatorDefault, nil, t.device, nil, &cache) }
+        if pipe == nil {
+            do {
+                let lib = try t.device.makeLibrary(source: SLFilm.source, options: nil); let d = MTLRenderPipelineDescriptor()
+                d.vertexFunction = lib.makeFunction(name: "film_vert"); d.fragmentFunction = lib.makeFunction(name: "film_frag"); d.colorAttachments[0].pixelFormat = .bgra8Unorm
+                pipe = try t.device.makeRenderPipelineState(descriptor: d)
+            } catch { NSLog("CELLS FILM %@", "\(error)"); state = .done; return }
+            let s = MTLSamplerDescriptor(); s.minFilter = .linear; s.magFilter = .linear; s.sAddressMode = .clampToEdge; s.tAddressMode = .clampToEdge; sampler = t.device.makeSamplerState(descriptor: s)
+        }
+        guard let pi = pipe, let sm = sampler, let ca = cache, let (buffer, held, into) = r.next(w, h, ca) else { return }
+        let p = MTLRenderPassDescriptor(); p.colorAttachments[0].texture = into; p.colorAttachments[0].loadAction = .dontCare; p.colorAttachments[0].storeAction = .store
+        guard let enc = cb.makeRenderCommandEncoder(descriptor: p) else { r.lost(); return }
+        var step = SIMD4<Float>(Float(scale) * 0.25 / Float(t.width), Float(scale) * 0.25 / Float(t.height), 0, 0)
+        enc.setRenderPipelineState(pi); enc.setFragmentTexture(t, index: 0); enc.setFragmentSamplerState(sm, index: 0); enc.setFragmentBytes(&step, length: 16, index: 0)
+        enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); enc.endEncoding()
+        r.keep(cb, buffer, held, facts)
+    }
+
+    /// One film. Its frames go to the film chip in the order they were drawn; the game waits for it rather than leave one out.
+    private final class Reel {
+        private let url: URL; private var writer: AVAssetWriter?, input: AVAssetWriterInput?, adaptor: AVAssetWriterInputPixelBufferAdaptor?
+        private let queue = DispatchQueue(label: "saltline.film"), room = DispatchSemaphore(value: 12), group = DispatchGroup()
+        private var count = 0, missed = 0, lines: [[Double]] = [], failed = false
+        init(_ url: URL) { self.url = url }
+        private func open(_ w: Int, _ h: Int) {
+            do {
+                let a = try AVAssetWriter(outputURL: url, fileType: .mov)
+                let how: [String: Any] = [AVVideoAverageBitRateKey: 45_000_000 * w * h / (1434 * 660), AVVideoExpectedSourceFrameRateKey: 120, AVVideoMaxKeyFrameIntervalKey: 60, AVVideoAllowFrameReorderingKey: false]
+                let settings: [String: Any] = [AVVideoCodecKey: AVVideoCodecType.hevc, AVVideoWidthKey: w, AVVideoHeightKey: h, AVVideoCompressionPropertiesKey: how,
+                                               AVVideoColorPropertiesKey: [AVVideoColorPrimariesKey: AVVideoColorPrimaries_ITU_R_709_2, AVVideoTransferFunctionKey: AVVideoTransferFunction_ITU_R_709_2, AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2]]
+                let i = AVAssetWriterInput(mediaType: .video, outputSettings: settings); i.expectsMediaDataInRealTime = true; i.mediaTimeScale = 120
+                let b: [String: Any] = [kCVPixelBufferPixelFormatTypeKey as String: Int(kCVPixelFormatType_32BGRA), kCVPixelBufferWidthKey as String: w, kCVPixelBufferHeightKey as String: h,
+                                        kCVPixelBufferMetalCompatibilityKey as String: true, kCVPixelBufferIOSurfacePropertiesKey as String: [String: Any]()]
+                let ad = AVAssetWriterInputPixelBufferAdaptor(assetWriterInput: i, sourcePixelBufferAttributes: b)
+                a.add(i); if !a.startWriting() { throw a.error ?? CocoaError(.fileWriteUnknown) }; a.startSession(atSourceTime: .zero)
+                writer = a; input = i; adaptor = ad
+            } catch { failed = true; NSLog("CELLS FILM writer: %@", "\(error)") }
+        }
+        /// A picture to draw the next frame into.
+        func next(_ w: Int, _ h: Int, _ cache: CVMetalTextureCache) -> (CVPixelBuffer, CVMetalTexture, MTLTexture)? {
+            if writer == nil, !failed { open(w, h) }
+            guard !failed, let pool = adaptor?.pixelBufferPool else { return nil }
+            if room.wait(timeout: .now() + 0.5) == .timedOut { missed += 1; return nil }
+            var pb: CVPixelBuffer?, ct: CVMetalTexture?
+            CVPixelBufferPoolCreatePixelBuffer(kCFAllocatorDefault, pool, &pb); guard let b = pb else { room.signal(); missed += 1; return nil }
+            CVMetalTextureCacheCreateTextureFromImage(kCFAllocatorDefault, cache, b, nil, .bgra8Unorm, w, h, 0, &ct)
+            guard let c = ct, let t = CVMetalTextureGetTexture(c) else { room.signal(); missed += 1; return nil }
+            return (b, c, t)
+        }
+        func lost() { room.signal(); missed += 1 }
+        func keep(_ cb: MTLCommandBuffer, _ b: CVPixelBuffer, _ held: CVMetalTexture, _ facts: [Double]) {
+            let n: Int = count; count += 1; lines.append(facts); group.enter()
+            cb.addCompletedHandler { _ in
+                self.queue.async {
+                    withExtendedLifetime(held) {
+                        var tries = 0; while let i = self.input, !i.isReadyForMoreMediaData, tries < 2000 { usleep(1000); tries += 1 }
+                        if self.adaptor?.append(b, withPresentationTime: CMTime(value: CMTimeValue(n), timescale: 120)) != true { NSLog("CELLS FILM frame %lld not written: %@", Int64(n), "\(String(describing: self.writer?.error))") }
+                    }
+                    self.room.signal(); self.group.leave()
+                }
+            }
+        }
+        func end() {
+            let list = lines, lostNow = missed, file = url
+            group.notify(queue: queue) {
+                self.input?.markAsFinished()
+                self.writer?.finishWriting {
+                    let out: [String: Any] = ["what": Playback.filmNames, "frames": list, "missed": lostNow]
+                    if let d = try? JSONSerialization.data(withJSONObject: out) { try? d.write(to: file.deletingPathExtension().appendingPathExtension("json")) }
+                    NSLog("CELLS FILM %@: %lld frames, %lld missed", file.lastPathComponent, Int64(list.count), Int64(lostNow)); withExtendedLifetime(self) { }
+                }
+            }
+        }
+    }
+    static let source = """
+    #include <metal_stdlib>
+    using namespace metal;
+    struct FilmV { float4 position [[position]]; float2 uv; };
+    vertex FilmV film_vert(uint vid [[vertex_id]]) { float2 p = float2(vid == 1 ? 3.0 : -1.0, vid == 2 ? 3.0 : -1.0); FilmV o; o.position = float4(p, 0.0, 1.0); o.uv = float2(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5); return o; }
+    fragment float4 film_frag(FilmV in [[stage_in]], constant float4 &d [[buffer(0)]], texture2d<float> t [[texture(0)]], sampler s [[sampler(0)]]) {
+        return float4((t.sample(s, in.uv + d.xy).rgb + t.sample(s, in.uv - d.xy).rgb + t.sample(s, in.uv + float2(d.x, -d.y)).rgb + t.sample(s, in.uv + float2(-d.x, d.y)).rgb) * 0.25, 1.0); }
+    """
+}
+
+extension Playback {
+    /// What the numbers of a frame in film-N.json are (metres, radians).
+    static let filmNames: [String] = ["time", "dt", "eyeX", "eyeY", "eyeZ", "forwardX", "forwardY", "forwardZ", "fov", "carX", "carY", "carZ", "carYaw", "metres", "viewBehind", "viewAhead", "mix", "lone", "drawing", "carPlaceBehind", "carMix"]
+}

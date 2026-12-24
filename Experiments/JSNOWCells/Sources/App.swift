@@ -1218,6 +1218,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                 d.waiting = !(ok && seen || now - driveWaitingSince > 90)
 
             }
+            SLFilm.shared.step(dt: dt, drive: d, documents: documents)
             d.advance(dt: dt, surface: renderer.surface, camera: &camera, pad: GCController.current?.extendedGamepad ?? GCController.controllers().first?.extendedGamepad)
             Alive.shared?.step(dt: dt, drive: d, surface: renderer.surface)
             SLLife.shared?.step(dt: dt, index: d.routeIndex, speed: abs(d.car.u))
@@ -1356,7 +1357,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         // -playback: is this frame drawn from the cloud's stored views? (then no level is drawn, in the frame or in the car's cube, and
         // the frame goes straight into the screen's own picture: nothing in between, no copy)
         if drive != nil, Playback.rules, let pb = Playback.shared {      // the screen's own pictures are closed to all but the GPU, so that it may pack them as it likes; open for the frame of a screenshot
-            let open: Bool = (drive?.wantShot ?? false) || pb.openScreen || LaunchArgs.all.contains("-screen-open"); if view.framebufferOnly == open { view.framebufferOnly = !open }
+            let open: Bool = (drive?.wantShot ?? false) || pb.openScreen || SLFilm.on || LaunchArgs.all.contains("-screen-open"); if view.framebufferOnly == open { view.framebufferOnly = !open }
             if driveHUD.hidden != pb.hideHUD { driveHUD.hidden = pb.hideHUD }; if SLFlow.shared.hidden != pb.hideHUD { SLFlow.shared.hidden = pb.hideHUD }
         }
         if let pb = Playback.shared { pb.choose(eye: camera.eye, forward: camera.forward, fov: drive?.fov ?? 60, driving: drive != nil && (drive?.camMode ?? 9) < 3 && RenderSamples.count == 1) }
@@ -1449,6 +1450,12 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         }
         guard let drawable = drawableNow else { return }
         if drive != nil { SLDissolve.shared.finish(outCB, drawable.texture, dt: dt) }
+        if SLFilm.on, let d = drive {
+            let e: SIMD3<Float> = camera.eye / inchesPerMetre, f: SIMD3<Float> = camera.forward
+            var facts: [Double] = [now, Double(dt), Double(e.x), Double(e.y), Double(e.z), Double(f.x), Double(f.y), Double(f.z), Double(d.fov)]
+            facts += [Double(d.car.pos.x), Double(d.car.pos.y), Double(d.car.z), Double(d.car.yaw), Double(d.filmMetres)]; facts += Playback.shared?.filmFacts ?? []
+            SLFilm.shared.take(outCB, drawable.texture, facts: facts)
+        }
         if let d = drive, d.wantShot, !drawable.texture.isFramebufferOnly { d.wantShot = false; keepShot(outCB, drawable.texture, name: "drive-shot-\(d.shotCount).png"); d.shotCount += 1 }
         let c0 = CACurrentMediaTime(); mainTimes.encode = max(mainTimes.encode, (c0 - e0) * 1000)
         let run = stats ?? inspectionStats; let used = renderer.lastCellsUsed

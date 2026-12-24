@@ -178,7 +178,10 @@ if [[ -n $TG ]]; then
     [[ -n "$NOTE" && "$NOTE" != "$LASTNOTE" ]] && { echo "  telegram: $NOTE"; LASTNOTE="$NOTE" }
   done
 fi
-if [[ -n $TG && -z $DRIVING ]]; then sleep 5; elif [[ -n $WATCHONLY ]]; then sleep 60; else sleep $WAIT; fi
+if [[ "$ARGS" == *-film* ]]; then          # the game films itself (Film.swift): until it says that all its films are done, ten minutes at most
+  sleep 25; for i in {1..60}; do sleep 10; xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/film-done.txt --destination $OUT/film-done.txt > /dev/null 2>&1 && break || true; done
+  [[ -s $OUT/film-done.txt ]] && echo "films done: $(cat $OUT/film-done.txt)" || echo "THE FILMS WERE NOT FINISHED"
+elif [[ -n $TG && -z $DRIVING ]]; then sleep 5; elif [[ -n $WATCHONLY ]]; then sleep 60; else sleep $WAIT; fi
 [[ -f $OUT/tg-status.json ]] && { echo "--- last Telegram status"; cat $OUT/tg-status.json; echo }
 xcrun devicectl device info processes --device $DEVICE 2>&1 | grep -i -E "JSNOW|xctrunner" > $OUT/processes.txt || echo "the app is not running (crashed or closed)" >> $OUT/processes.txt
 xcrun devicectl device info files --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --subdirectory Documents > $OUT/documents.txt 2>&1 || true
@@ -187,6 +190,7 @@ CRASH=$(grep -o -E 'JSNOWCells-[0-9-]+\.ips' $OUT/crashes.txt | sort | tail -1) 
 if [[ -n $CRASH ]]; then xcrun devicectl device copy from --device $DEVICE --domain-type systemCrashLogs --source "$CRASH" --destination $OUT/crash.ips >> $OUT/copy.log 2>&1 || true; echo "crash report: $CRASH"; fi
 copyf() { xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/$1 --destination $OUT/$1 >> $OUT/copy.log 2>&1 || true }
 for f in drive-status.json error.txt status.json drive-shot-0.png drive-shot-1.png drive-shot-2.png drive-shot-3.png drive-shot-4.png drive-shot-5.png drive-shot-6.png hud-shot.jpg drive-log.csv drive-log-prev.csv $( [[ "$ARGS" == *-ui-shots* ]] && print ui-{title,count,hints,pause,settings,results}.jpg ); do copyf $f; done
+if [[ "$ARGS" == *-film* ]]; then sleep 3; for i in {0..19}; do copyf film-$i.mov; copyf film-$i.json; [[ -s $OUT/film-$i.mov ]] || break; done; fi
 ls -la $OUT; echo "--- processes"; cat $OUT/processes.txt; echo "--- documents"; tail -30 $OUT/documents.txt
 [[ -f $OUT/drive-status.json ]] && cat $OUT/drive-status.json
 [[ -f $OUT/error.txt ]] && { echo "APP ERROR:"; cat $OUT/error.txt }

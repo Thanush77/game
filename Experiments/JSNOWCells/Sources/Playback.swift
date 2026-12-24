@@ -505,6 +505,8 @@ final class Playback {
     static var bare: Bool { return drawing && (shared?.way.bare ?? false) }
     private let liveCar = LaunchArgs.all.contains("-playback-live-car")
     var carReady: Bool { return carPair != nil || turnNow != nil }
+    /// For the film (Film.swift): which pictures this frame is made of.
+    var filmFacts: [Double] { return [Double(pair?.0 ?? -1), Double(pair?.1 ?? -1), Double(mixNow), Double(lone), Playback.drawing ? 1 : 0, Double(carPair?.0 ?? -1), Double(carPair?.2 ?? 0)] }
     /// The car's own shadow, thrown and laid afresh each frame (Shadow.swift); nil: the old multiplied picture.
     private var carShadow: CarShadow?
     /// How the road rises under the car, a metre ahead and a metre to its left: the cloud stood its car level, so on the hill its rear tyres hung 4 cm over the
