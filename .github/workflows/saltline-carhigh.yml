@@ -1,0 +1,99 @@
+# SALTLINE: the car from every side, a metre higher than the ring's camera (playback/README.md, 'The car as one solid body'). Trigger: push a change to Experiments/SaltlineBake/CARHIGH
+# (as RING, lines CAR). The scene is that of the ring's first pictures of the car (REF=), so sun, sky and paint are the same. Result: branches saltline-carhigh-<run id>-<job>.
+name: SALTLINE car from above
+on:
+  push:
+    branches: [saltline-bake, swift-try/carmesh]
+    paths: ['Experiments/SaltlineBake/CARHIGH']
+permissions:
+  contents: write
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs: { jobs: '${{ steps.l.outputs.jobs }}', ref: '${{ steps.r.outputs.ref }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: Experiments/SaltlineBake }
+      # REF=<commit>: the scene of that commit is rendered (the plan is still today's), so later pictures belong to the same world
+      - id: r
+        run: R=$(grep -E '^REF=' Experiments/SaltlineBake/CARHIGH | cut -d= -f2); echo "ref=${R:-$GITHUB_SHA}" >> $GITHUB_OUTPUT
+      - id: l
+        run: |
+          python3 - >> $GITHUB_OUTPUT <<'EOF'
+          import json
+          L = [l.split() for l in open('Experiments/SaltlineBake/CARHIGH') if l.split()[:1] and l.split()[0] in ('VIEWS', 'TEST', 'CAR')]
+          print('jobs=' + json.dumps([dict(n=i, kind=l[0], first=int(float(l[1].split(':')[0])), what=(';' if l[0] == 'TEST' else ' ').join(l[1:])) for i, l in enumerate(L)]))
+          EOF
+  views:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 9
+      matrix: { job: '${{ fromJSON(needs.list.outputs.jobs) }}' }
+    env:
+      BLENDER: blender-4.2.3-linux-x64
+      LOOK: '1'
+    steps:
+      - name: Is this machine needed
+        id: need
+        run: echo "skip=0" >> $GITHUB_OUTPUT
+      - uses: actions/checkout@v4
+        with:
+          ref: '${{ needs.list.outputs.ref }}'
+          sparse-checkout: |
+            Experiments/SaltlineGame/game
+            Experiments/SaltlineBake
+            .github
+      - name: The plan
+        id: plan
+        run: |
+          curl -sSL -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/${GITHUB_REPOSITORY}/contents/Experiments/SaltlineBake/CARHIGH?ref=${GITHUB_SHA}" -o Experiments/SaltlineBake/RING
+          S0=$(( ${{ matrix.job.first }} - 136 )); echo "S0=$S0" >> $GITHUB_ENV; echo "S1=$((S0 + 300))" >> $GITHUB_ENV; echo "PLAYBACK=0 0 1" >> $GITHUB_ENV; echo "SPP=24" >> $GITHUB_ENV
+          case ${{ matrix.job.kind }} in VIEWS) echo "PLAYBACK_RING=${{ matrix.job.what }}" >> $GITHUB_ENV;; TEST) echo "RING_TEST=${{ matrix.job.what }}" >> $GITHUB_ENV;; CAR) echo "RING_CAR=${{ matrix.job.what }}" >> $GITHUB_ENV;; esac
+          grep -E '^[A-Z_0-9]+=' Experiments/SaltlineBake/RING >> $GITHUB_ENV || true
+          if [ ${{ matrix.job.kind }} = CAR ]; then echo "SPP=$(grep -E '^CARSPP=' Experiments/SaltlineBake/CARHIGH | cut -d= -f2)" >> $GITHUB_ENV; fi; echo "run=1" >> $GITHUB_OUTPUT
+      - name: Blender (cached)
+        if: steps.plan.outputs.run == '1'
+        uses: actions/cache@v4
+        with: { path: '~/blender', key: '${{ env.BLENDER }}' }
+      - name: Scans (cached)
+        if: steps.plan.outputs.run == '1'
+        uses: actions/cache@v4
+        with: { path: '~/assets', key: 'polyhaven-v1-${{ hashFiles(''Experiments/SaltlineBake/fetch_assets.py'') }}' }
+      - name: Install
+        if: steps.plan.outputs.run == '1'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxkbcommon0 libsm6 libxrender1 libgl1 libegl1 >/dev/null
+          if [ ! -x ~/blender/blender ]; then
+            curl -sSL "https://download.blender.org/release/Blender4.2/${BLENDER}.tar.xz" | tar xJ -C ~ && mv ~/${BLENDER} ~/blender
+          fi
+          # (the scene fills the machine's 16 GB; test 1 lost a machine to it: 24 GB of swap)
+          sudo fallocate -l 24G /mnt/swap-saltline && sudo chmod 600 /mnt/swap-saltline && sudo mkswap /mnt/swap-saltline >/dev/null && sudo swapon /mnt/swap-saltline || echo 'no extra swap'
+          nproc; free -g | head -3
+      - name: The stretch and the scans
+        if: steps.plan.outputs.run == '1'
+        run: |
+          # (the oval a metre higher, a little nearer: what the camera sees when the finger lifts it)
+          sed -i 's/return -r_ \* c_, -r_ \* s_, 1.9 - (/return -r_ * c_ * 0.986, -r_ * s_ * 0.986, 2.9 - (/' Experiments/SaltlineBake/bake.py; grep -c '2.9 - (0.4' Experiments/SaltlineBake/bake.py
+          AREA=1 LOOK_RICH=1 python3 Experiments/SaltlineBake/tiles.py $S0 $S1 ~/section
+          python3 Experiments/SaltlineBake/fetch_assets.py ~/assets 2>&1 | tail -3
+      - name: Path-trace the views (CPU)
+        if: steps.plan.outputs.run == '1'
+        run: |
+          set -o pipefail
+          ~/blender/blender -b --python Experiments/SaltlineBake/bake.py -- ~/section ~/assets ~/out $SPP 1024 2>&1 | tee ~/bake.log | grep -E 'STEP|DONE|Error|Traceback|PLAYBACK|Killed' | tail -n 120
+      - name: Publish
+        if: always()
+        run: |
+          mkdir -p ~/pub/playback; cd ~/out; ls | head -60; pip -q install pillow >/dev/null 2>&1 || true
+          cp [vtd]*.json [vtd]*.z.npz d*.png ~/pub/playback/ 2>/dev/null || true
+          python3 -c "
+          import glob; from PIL import Image
+          for f in glob.glob('v*.png') + glob.glob('t*.png'): Image.open(f).convert('RGB').save('$HOME/pub/playback/' + f[:-4] + '.jpg', quality=96, subsampling=0)"
+          grep -E 'PLAYBACK|STEP|Traceback|Error' ~/bake.log | tail -n 80 > ~/pub/playback/log-${{ matrix.job.n }}.txt || true
+          cd ~/pub; ls playback | wc -l; du -sh .
+          B=saltline-carhigh-${GITHUB_RUN_ID}-${{ matrix.job.n }}; git init -q -b $B; git config user.name saltline-bake; git config user.email saltline-bake@users.noreply.github.com
+          git add -A; git commit -q -m "SALTLINE car from above, run ${GITHUB_RUN_ID} job ${{ matrix.job.n }}: ${{ matrix.job.kind }} ${{ matrix.job.first }}"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"; for k in 1 2 3 4; do git push -q origin $B && exit 0; sleep $((k * 20)); done; exit 1
