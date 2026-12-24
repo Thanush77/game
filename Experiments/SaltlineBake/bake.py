@@ -177,7 +177,7 @@ if LOOK and os.environ.get('PLAYBACK'):
             f = Vector((math.cos(a_) * math.cos(p_), math.sin(a_) * math.cos(p_), math.sin(p_))); r = Vector((f.y, -f.x, 0.0)).normalized(); return (e, r, r.cross(f), f), th_, car_, h_
         FACES = tuple(float(v) for v in os.environ.get('RING_LAYOUT', '72 119 166 213 260 307').split())          # (their half width, PLAYBACK_TANH, must close the circle: 0.53 for six, 0.8 for '82 153.5 225 296.5')
         _NF = len(FACES)
-        if any(os.environ.get(k_) for k_ in ('PLAYBACK_RING', 'RING_TEST', 'RING_CAR')):
+        if any(os.environ.get(k_) for k_ in ('PLAYBACK_RING', 'RING_TEST', 'RING_CAR', 'RING_PANO')):
             _views = []
             for X in os.environ.get('PLAYBACK_RING', '').split():          # (X/2578: these ways alone)
                 X, _, only_ = X.partition('/'); X, *off_ = X.split(':'); lat_, up_ = ([float(v) for v in off_] + [0.0, 0.0])[:2]          # (X:left:up/faces: the oval that many metres to the left of the lane, the camera higher; their names end in 01 to 99, not 00)
@@ -252,6 +252,18 @@ if LOOK and os.environ.get('PLAYBACK'):
             if kind == 'test' or _keep: _np.savez_compressed(os.path.join(OUT, name + '.z.npz'), q=_q(_z, _sky), k=_kd)
             meta['seconds'] = round(time.time() - t1, 1); json.dump(meta, open(os.path.join(OUT, name + '.json'), 'w'))
             print('PLAYBACK view', name, kind, w_, h_, 'sky', round(float(_sky.mean()), 3), 'seconds', meta['seconds'], flush=True)
+        # RING_PANO="X X ...": what the car mirrors (24 December, evening): the whole world round it from its own middle, 0.75 m over the road at metre X, the car itself left out:
+        # e<X*100>.png, twice as wide as high; the middle of the picture looks along the level's +x, to the right of it lies -y, the top is up
+        for X_ in os.environ.get('RING_PANO', '').split():
+            t1 = time.time(); X_, *off_ = X_.split(':'); lat_ = float(off_[0]) if off_ else 0.0; car_, h_ = _road(float(X_)); e = car_ + Vector((-math.sin(h_) * lat_, math.cos(h_) * lat_, 0.75)); name = 'e%06d' % int(round(float(X_) * 100)) + ('_%02d' % round(lat_ * 10) if lat_ else '')
+            for _o in car_objs: _o.hide_render = True
+            cam.type = 'PANO'
+            for _w in (cam, cam.cycles):
+                try: _w.panorama_type = 'EQUIRECTANGULAR'
+                except Exception: pass
+            co.matrix_world = _PM(((0, 0, -1, e.x), (-1, 0, 0, e.y), (0, 1, 0, e.z), (0, 0, 0, 1))); w_, h2_ = [int(v) for v in os.environ.get('PANO_SIZE', '1536 768').split()]
+            scn.render.resolution_x, scn.render.resolution_y = w_, h2_; scn.render.resolution_percentage = 100; scn.render.filepath = os.path.join(OUT, name + '.png'); bpy.ops.render.render(write_still=True)
+            json.dump({'name': name, 'kind': 'pano', 's': float(X_), 'side': lat_, 'pos': list(e), 'car': list(car_), 'yaw': h_, 'size': [w_, h2_], 'seconds': round(time.time() - t1, 1)}, open(os.path.join(OUT, name + '.json'), 'w')); print('PLAYBACK pano', name, 'seconds', round(time.time() - t1, 1), flush=True)
         if os.environ.get('RING_CAR') and 'rig' in globals():
             # the car alone, cut out, with its depth, from every side of the oval, in the light of one place on the road
             _q3 = os.environ['RING_CAR'].split(); _X3 = float(_q3[0]); _W3, _H3, _T3 = 3000, 1500, 1.0; _z0 = rig.location.z - S['car']['pos'][2]

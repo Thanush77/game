@@ -1,0 +1,110 @@
+# SALTLINE panoramas: the world round the car every 6 m, for its reflections (bake.py RING_PANO). Trigger: push a change to Experiments/SaltlineBake/PANO.
+# One machine a line: PANO X X ...
+# Other lines NAME=value go to bake.py. Each machine puts its pictures on a branch saltline-pano-<run id>-<job>. PAR=n: at most n machines at once.
+name: SALTLINE panoramas (what the car mirrors)
+on:
+  push:
+    branches: [saltline-bake, swift-try/pano]
+    paths: ['Experiments/SaltlineBake/PANO']
+permissions:
+  contents: write
+concurrency: { group: 'saltline-pano-${{ github.run_id }}', cancel-in-progress: false }
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs: { jobs: '${{ steps.l.outputs.jobs }}', ref: '${{ steps.r.outputs.ref }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: Experiments/SaltlineBake }
+      # REF=<commit>: the scene of that commit is rendered (the plan is still today's), so later pictures belong to the same world
+      - id: r
+        run: R=$(grep -E '^REF=' Experiments/SaltlineBake/PANO | cut -d= -f2); echo "ref=${R:-$GITHUB_SHA}" >> $GITHUB_OUTPUT
+      - id: l
+        run: |
+          python3 - >> $GITHUB_OUTPUT <<'EOF'
+          import json
+          L = [l.split() for l in open('Experiments/SaltlineBake/PANO') if l.split()[:1] and l.split()[0] in ('PANO',)]
+          print('jobs=' + json.dumps([dict(n=i, kind=l[0], first=int(float(l[1].split(':')[0].split('/')[0])), what=(';' if l[0] == 'TEST' else ' ').join(l[1:])) for i, l in enumerate(L)]))
+          EOF
+  views:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 5          # (of the account's 20: the others' checks must not wait all night)
+      matrix: { job: '${{ fromJSON(needs.list.outputs.jobs) }}' }
+    env:
+      BLENDER: blender-4.2.3-linux-x64
+      LOOK: '1'
+    steps:
+      - name: Is this machine needed
+        id: need
+        run: echo "skip=0" >> $GITHUB_OUTPUT
+      - uses: actions/checkout@v4
+        with:
+          ref: '${{ needs.list.outputs.ref }}'
+          sparse-checkout: |
+            Experiments/SaltlineGame/game
+            Experiments/SaltlineBake
+            .github
+      - name: The plan
+        id: plan
+        run: |
+          curl -sSL -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/${GITHUB_REPOSITORY}/contents/Experiments/SaltlineBake/PANO?ref=${GITHUB_SHA}" -o Experiments/SaltlineBake/PANO
+          S0=$(( ${{ matrix.job.first }} - 130 )); echo "S0=$S0" >> $GITHUB_ENV; echo "S1=$((S0 + 300))" >> $GITHUB_ENV; echo "PLAYBACK=0 0 1" >> $GITHUB_ENV; echo "SPP=24" >> $GITHUB_ENV
+          case ${{ matrix.job.kind }} in PANO) echo "RING_PANO=${{ matrix.job.what }}" >> $GITHUB_ENV;; VIEWS) echo "PLAYBACK_RING=${{ matrix.job.what }}" >> $GITHUB_ENV;; TEST) echo "RING_TEST=${{ matrix.job.what }}" >> $GITHUB_ENV;; CAR) echo "RING_CAR=${{ matrix.job.what }}" >> $GITHUB_ENV;; esac
+          grep -E '^[A-Z_0-9]+=' Experiments/SaltlineBake/PANO >> $GITHUB_ENV || true
+          if [ ${{ matrix.job.kind }} = CAR ]; then echo "SPP=$(grep -E '^CARSPP=' Experiments/SaltlineBake/PANO | cut -d= -f2)" >> $GITHUB_ENV; fi; case "${{ matrix.job.what }}" in */9*) echo "SPP=24" >> $GITHUB_ENV;; esac; echo "run=1" >> $GITHUB_OUTPUT
+      - name: Blender (cached)
+        if: steps.plan.outputs.run == '1'
+        uses: actions/cache@v4
+        with: { path: '~/blender', key: '${{ env.BLENDER }}' }
+      - name: Scans (cached)
+        if: steps.plan.outputs.run == '1'
+        uses: actions/cache@v4
+        with: { path: '~/assets', key: 'polyhaven-v1-${{ hashFiles(''Experiments/SaltlineBake/fetch_assets.py'') }}' }
+      - name: Install
+        if: steps.plan.outputs.run == '1'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxkbcommon0 libsm6 libxrender1 libgl1 libegl1 >/dev/null
+          if [ ! -x ~/blender/blender ]; then
+            curl -sSL "https://download.blender.org/release/Blender4.2/${BLENDER}.tar.xz" | tar xJ -C ~ && mv ~/${BLENDER} ~/blender
+          fi
+          # (the scene fills the machine's 16 GB; test 1 lost a machine to it: 24 GB of swap)
+          sudo fallocate -l 24G /mnt/swap-saltline && sudo chmod 600 /mnt/swap-saltline && sudo mkswap /mnt/swap-saltline >/dev/null && sudo swapon /mnt/swap-saltline || echo 'no extra swap'
+          nproc; free -g | head -3
+      - name: The stretch and the scans
+        if: steps.plan.outputs.run == '1'
+        run: |
+          AREA=1 LOOK_RICH=1 python3 Experiments/SaltlineBake/tiles.py $S0 $S1 ~/section
+          python3 Experiments/SaltlineBake/fetch_assets.py ~/assets 2>&1 | tail -3
+      - name: Path-trace the views (CPU)
+        if: steps.plan.outputs.run == '1'
+        run: |
+          set -o pipefail
+          # (what is finished goes to the branch every few minutes, place by place: nothing is lost when the machine stops, and nobody waits for the last one)
+          B=saltline-pano-${GITHUB_RUN_ID}-${{ matrix.job.n }}; mkdir -p ~/pub/playback ~/out; pip -q install pillow >/dev/null 2>&1 || true
+          cat > ~/send.sh <<'EOF'
+          cd ~/out || exit 0; N=0
+          for J in e*.json; do [ -f "$J" ] || continue; P=${J%.json}; [ -f ~/pub/playback/$J ] && continue
+            python3 -c "import sys; from PIL import Image; Image.open(sys.argv[1] + '.png').convert('RGB').save(sys.argv[2], quality=96, subsampling=0)" $P ~/pub/playback/$P.jpg && cp $J ~/pub/playback/ && N=1; done
+          [ $N = 1 ] || exit 0; grep -E 'PLAYBACK|Traceback|Error' ~/bake.log | tail -n 120 > ~/pub/playback/log-$2.txt
+          cd ~/pub; [ -d .git ] || { git init -q -b $1; git config user.name saltline-bake; git config user.email saltline-bake@users.noreply.github.com; git remote add origin "$3"; }
+          git add -A; git commit -q -m "SALTLINE ring, so far: $(ls playback/e*.json | wc -l) pictures"; git push -q origin HEAD:$1 || true
+          EOF
+          ( while sleep 150; do bash ~/send.sh $B ${{ matrix.job.n }} "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" >/dev/null 2>&1; done ) &
+          ~/blender/blender -b --python Experiments/SaltlineBake/bake.py -- ~/section ~/assets ~/out $SPP 1024 2>&1 | tee ~/bake.log | grep -E 'STEP|DONE|Error|Traceback|PLAYBACK|Killed' | tail -n 120
+      - name: Publish
+        if: always()
+        run: |
+          mkdir -p ~/pub/playback; cd ~/out; ls | head -60; pip -q install pillow >/dev/null 2>&1 || true
+          cp e*.json ~/pub/playback/ 2>/dev/null || true
+          python3 -c "
+          import glob; from PIL import Image
+          for f in glob.glob('e*.png'): Image.open(f).convert('RGB').save('$HOME/pub/playback/' + f[:-4] + '.jpg', quality=96, subsampling=0)"
+          grep -E 'PLAYBACK|STEP|Traceback|Error' ~/bake.log | tail -n 80 > ~/pub/playback/log-${{ matrix.job.n }}.txt || true
+          cd ~/pub; ls playback | wc -l; du -sh .
+          B=saltline-pano-${GITHUB_RUN_ID}-${{ matrix.job.n }}; [ -d .git ] || { git init -q -b $B; git config user.name saltline-bake; git config user.email saltline-bake@users.noreply.github.com; git remote add origin "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"; }
+          git add -A; git commit -q -m "SALTLINE ring, run ${GITHUB_RUN_ID} job ${{ matrix.job.n }}: ${{ matrix.job.kind }} ${{ matrix.job.first }}" || true
+          for k in 1 2 3 4; do git push -q origin HEAD:$B && exit 0; sleep $((k * 20)); done; exit 1
