@@ -1195,6 +1195,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             let sunNose = noseLit.map { $0 * past } ?? reach, sunTail = tailLit.map { $0 * past } ?? reach
             let was = dr.shadeEnds ?? SIMD2<Float>(sunNose, sunTail); dr.shadeEnds = was + (SIMD2<Float>(sunNose, sunTail) - was) * 0.14
             let sunT = sf.sunTravels, sunI = sf.sunIrradiance, skyR = sf.skyRadiance, ex = sf.exposure
+            let cloudCar: Bool = d.probe != 6 && Playback.carDrawn
             let showCar = d.probe != 6 && !Playback.carDrawn, showSky = !Playback.drawing, showLife = true, birds = d.birds.instances, spd = abs(d.car.u), wetRoad = sf.wetness, marks = d.marks
             // the other cars near enough to be seen (within 330 m)
             var nearCars: [(simd_float4x4, Float, SIMD3<Float>, SIMD3<Float>, Float, Float)] = []
@@ -1210,6 +1211,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                 if Playback.bare { return }
                 if showSky { dr.encodeSky(enc, vp: vp, eye: eye, format: format) }
                 if !Playback.drawing { dr.encodeWires(enc, vp: vp, eye: eye, format: format) }      // (a stored view has the wires in it)
+                if cloudCar { dr.encodeStand(enc, vp: vp, model: chassis, format: format) }
                 if showLife { dr.encodeBirds(enc, vp: vp, eye: eye, birds: birds, sunTravels: sunT, sunIrradiance: sunI, sky: skyR, exposure: ex, format: format) }
                 if d.probe != 6 { dr.encodeMarks(enc, vp: vp, eye: eye, marks: marks, format: format) }
                 if showLife { alive?.encode(enc, vp: vp, eye: eye, index: routeAt, sunTravels: sunT, sunIrradiance: sunI, sky: skyR, exposure: ex, stored: Playback.drawing, format: format) }
@@ -1217,8 +1219,10 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                     dr.encodeOther(enc, vp: vp, model: o.0, spin: o.1, paint: o.2, eye: eye, ground: o.3, yaw: o.4, sunTravels: sunT, sunIrradiance: sunI, sunReach: o.5, sky: skyR, exposure: ex, wetRoad: wetRoad, format: format)
                 }
                 if showCar { dr.encodeCar(enc, vp: vp, model: model, chassis: chassis, steer: steer, spins: spins, blur: blur, eye: eye, ground: ground, yaw: yaw, sunTravels: sunT, sunIrradiance: sunI, sunReach: reach, sky: skyR, exposure: ex, fog: SIMD4(0, 0, 0, 0), format: format)
-                    if showLife { dr.encodeGlows(enc, vp: vp, model: model, eye: eye, groundZ: ground.z, wetRoad: wetRoad, format: format) }
-                    dr.encodeSpray(enc, vp: vp, model: chassis, speed: spd, wetness: dr.skyMap.z > 2.5 ? wetRoad * 0.08 : wetRoad,       /* a drying road throws almost no spray */ sunIrradiance: sunI * reach, sky: skyR, exposure: ex, towardSun: sunAhead, format: format) }
+                }
+                if showCar || cloudCar {
+                    if showLife { dr.encodeGlows(enc, vp: vp, model: model, eye: eye, groundZ: ground.z, wetRoad: wetRoad, format: format); dr.encodeFlame(enc, vp: vp, model: model, eye: eye, format: format) }
+                    dr.encodeSpray(enc, vp: vp, model: chassis, speed: spd, wetness: cloudCar ? 0 : (dr.skyMap.z > 2.5 ? wetRoad * 0.08 : wetRoad),       /* a drying road throws almost no spray */ sunIrradiance: sunI * reach, sky: skyR, exposure: ex, towardSun: sunAhead, format: format) }
             }
             if frame % 12 == 0 {                                         // the instruments: one value, ten times a second
                 let kmh = d.car.speedKmh.isFinite ? Int(d.car.speedKmh.rounded()) : 0
@@ -1333,7 +1337,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         if Playback.drawing, let pb = Playback.shared, let d = drive, let into = pass.colorAttachments[0].texture {      // the scenery and the car from the cloud's pictures, in a pass of their own
             let pw = Float(into.width), ph = Float(into.height); let ps: Float = (ph / 2) / tan(d.fov * 0.5 * Float.pi / 180)
             let pvp: simd_float4x4 = camera.matrix(width: pw, height: ph, xs: ps, ys: ps, xc: pw / 2 - 0.5, yc: ph / 2 - 0.5)
-            if pb.encode(cb, into: into, vp: pvp, carNow: (SIMD3<Float>(d.car.pos.x, d.car.pos.y, d.car.z), d.car.yaw, d.car.pitch + d.car.pitchB, 0)) { pass.colorAttachments[0].loadAction = .load }
+            if pb.encode(cb, into: into, vp: pvp, carNow: (SIMD3<Float>(d.car.pos.x, d.car.pos.y, d.car.z), d.car.yaw, d.car.pitchB, d.car.rollB)) { pass.colorAttachments[0].loadAction = .load }
         }
         // -encode-threads N (SALTLINE): the level's draws said on N threads at once, each into a child of one parallel encoder
         let driveProbe: Int = drive?.probe ?? -1

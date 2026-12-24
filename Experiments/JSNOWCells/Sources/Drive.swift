@@ -666,6 +666,28 @@ final class DriveRenderer {
         float r2 = dot(in.q, in.q); float a = exp(-r2 * 6.0) * 0.55 + exp(-r2 * 45.0) * 1.1;
         return half4(half3(in.colour * a), 0.0h);
     }
+    // (24 December) flame at the exhausts for a moment, at a gear change and when the throttle shuts at high revs: a blue-white heart in an orange ball
+    vertex GV flame_vert(uint vid [[vertex_id]], uint iid [[instance_id]], constant GU &u [[buffer(1)]]) {
+        const float2 corners[6] = { float2(-1, -1), float2(1, -1), float2(1, 1), float2(-1, -1), float2(1, 1), float2(-1, 1) };
+        float a = u.params.x, wob = sin(u.params.y * 91.0 + float(iid) * 2.4) * 0.18; float2 k = corners[vid];
+        float3 c = (u.model * float4(-1.90 - 0.14 * a, iid == 0 ? 0.31 : -0.31, 0.30, 1.0)).xyz, v = normalize(u.eye.xyz - c);
+        float3 right = normalize(float3(u.vp[0][0], u.vp[1][0], u.vp[2][0])), up = normalize(float3(u.vp[0][1], u.vp[1][1], u.vp[2][1])); float size = 39.37 * (0.06 + 0.15 * a) * (1.0 + wob);
+        GV o; o.position = u.vp * float4(c + v * 2.0 + (right * k.x + up * k.y) * size, 1.0); o.q = k; o.colour = float3(a, u.params.y, float(iid)); return o;
+    }
+    fragment half4 flame_frag(GV in [[stage_in]]) {
+        float r2 = dot(in.q, in.q), an = atan2(in.q.y, in.q.x), t = in.colour.y * 60.0 + in.colour.z * 1.7;
+        float rag = 1.0 + 0.35 * sin(an * 3.0 + t) + 0.2 * sin(an * 7.0 - t * 1.6); float ball = exp(-r2 * 6.5 * rag), heart = exp(-r2 * 42.0), edge = 1.0 - smoothstep(0.7, 1.0, r2);
+        return half4(half3((float3(1.0, 0.40, 0.08) * ball + float3(0.75, 0.85, 1.0) * heart * 1.3) * in.colour.x * edge), 0.0h);
+    }
+    // the cloud's car is a picture in the pass before this one: here four plain blocks inside its outline stand for it in the depth alone, so that
+    // smoke, birds and tyre marks beyond it stay behind it
+    struct OcV { float4 position [[position]]; };
+    vertex OcV stand_vert(uint vid [[vertex_id]], uint iid [[instance_id]], constant GU &u [[buffer(1)]]) {
+        const float3 lo[4] = { float3(-1.62, -0.92, 0.36), float3(-1.30, -0.60, 0.80), float3(-1.50, 0.70, 0.04), float3(-1.50, -0.98, 0.04) }, hi[4] = { float3(1.45, 0.92, 0.80), float3(0.55, 0.60, 1.12), float3(-1.05, 0.98, 0.50), float3(-1.05, -0.70, 0.50) };
+        const uchar f[36] = { 0,1,3, 0,3,2, 4,6,7, 4,7,5, 0,4,5, 0,5,1, 2,3,7, 2,7,6, 0,2,6, 0,6,4, 1,5,7, 1,7,3 }; uint c = f[vid];
+        float3 p = mix(lo[iid], hi[iid], float3(float(c & 1), float((c >> 1) & 1), float((c >> 2) & 1))); OcV o; o.position = u.vp * (u.model * float4(p, 1.0)); return o;
+    }
+    fragment half4 stand_frag(OcV in [[stage_in]]) { return half4(0.0h); }
     // the headlights on the road ahead: a pool of light on the ground in front of the car, brightest near it, wider and fainter
     // further on (added to what is there; from behind, the car's own body hides most of it)
     struct BmV { float4 position [[position]]; float2 q; };
@@ -1173,6 +1195,23 @@ final class DriveRenderer {
         }
     }
 
+    /// How strongly the exhausts flame at this moment (0 to 1), set by the game.
+    var flame: Float = 0
+    func encodeFlame(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, model: simd_float4x4, eye: SIMD3<Float>, format: MTLPixelFormat) {
+        guard flame > 0.03, let p = try? pipe("flame", format, additive: true) else { return }
+        let t = Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 100))
+        var u = GU(vp: vp, model: model, eye: SIMD4<Float>(eye, 1), params: SIMD4<Float>(min(1, flame), t, 0, 0))
+        enc.setRenderPipelineState(p); enc.setDepthStencilState(depthTest); enc.setCullMode(.none)
+        enc.setVertexBytes(&u, length: MemoryLayout<GU>.stride, index: 1); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: 2)
+    }
+    /// The cloud's car in the depth alone (nothing is painted).
+    func encodeStand(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, model: simd_float4x4, format: MTLPixelFormat) {
+        guard let p = try? pipe("stand", format, alpha: true) else { return }
+        var u = GU(vp: vp, model: model, eye: SIMD4<Float>(0, 0, 0, 1), params: SIMD4<Float>(0, 0, 0, 0))
+        enc.setRenderPipelineState(p); enc.setDepthStencilState(depthOn); enc.setCullMode(.none)
+        enc.setVertexBytes(&u, length: MemoryLayout<GU>.stride, index: 1); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 36, instanceCount: 4)
+    }
+
     /// The lamps' halos (after the car; they add light, so their order does not matter).
     func encodeGlows(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, model: simd_float4x4, eye: SIMD3<Float>, groundZ: Float = 0, wetRoad: Float = 0, format: MTLPixelFormat) {
         guard hasCar, !glows.isEmpty, let p = try? pipe("glow", format, additive: true) else { return }
@@ -1556,7 +1595,7 @@ final class DriveMode {
     /// What of the ground under the four wheels is not a flat plane (metres): front left and rear right up by this, the other two down.
     private var wheelTwist: Float = 0
     /// How far behind (radians) each wheel's blurred copies trail: 0 while it turns slowly enough to be seen sharp.
-    private(set) var wheelBlur = [Float](repeating: 0, count: 4); private var lastGear = 1
+    private(set) var wheelBlur = [Float](repeating: 0, count: 4); private var lastGear = 1; private var popSeed: UInt32 = 77
     var fov: Float = 52
     var lapStart = CACurrentMediaTime()
     /// Screenshots of what the phone drew (Documents/drive-shot-N.png), a few seconds apart from the start.
@@ -1756,7 +1795,31 @@ final class DriveMode {
         }
         // (the nod at a gear change is the springs' own now: the drive is cut for a tenth of a second, the nose drops a third of a
         //  degree and comes back; tried in the Python copy)
+        // The exhausts: a flame and a crack at a change up under power and at a change down with its blip; and while the engine runs down from
+        // high revs with the throttle shut, single pops, five a second at most.
+        do {
+            var bang: Float = 0; let quickNow: Bool = !waiting && abs(car.u) > 4
+            if quickNow && car.gearNow > lastGear && car.rpm > 5800 && car.throttle > 0.6 { bang = 1 }
+            else if quickNow && car.gearNow < lastGear && car.rpm > 4200 { bang = 0.6 }
+            else if quickNow && car.throttle < 0.05 && car.rpm > 4600 {
+                popSeed = popSeed &* 1_664_525 &+ 1_013_904_223; let dice: Float = Float(popSeed >> 8) / Float(1 << 24)
+                if dice < dt * 5 * min(1, (car.rpm - 4600) / 1500) { bang = 0.45 + 0.35 * dice / max(dt * 5, 0.0001) }
+            }
+            if bang > 0 { renderer.flame = max(renderer.flame, bang); sound?.pop(bang) }
+            else { renderer.flame *= exp(-dt * 13); if renderer.flame < 0.02 { renderer.flame = 0 } }
+        }
         lastGear = car.gearNow
+        // The cloud's car (Playback.swift) moves with the springs, its rear tyres roll with the wheels' own speeds (each side its own: a locked or
+        // spinning wheel shows), its lamps follow the brakes, and the rain lamp flashes four times a second under hard braking.
+        do {
+            var m = Playback.motion; m.pitch = car.pitchB; m.roll = car.rollB; m.heave = car.heave
+            let wl: Float = car.wheelW[2], wr: Float = car.wheelW[3]; let turn: Float = 2 * Float.pi
+            m.turnL = (m.turnL + wl * dt).truncatingRemainder(dividingBy: turn); m.turnR = (m.turnR + wr * dt).truncatingRemainder(dividingBy: turn)
+            let one: Float = 1.0 / 120; m.rateL = wl * one; m.rateR = wr * one
+            m.brake = renderer.brakeGlow
+            let flash: Float = sin(camT * 25) > 0 ? 1 : 0; m.rain = car.absOn || (car.brake > 0.8 && abs(car.u) > 12) ? flash : renderer.brakeGlow * 0.6
+            Playback.motion = m
+        }
         // The wheels as drawn. A 120 Hz screen shows a wheel 120 times a second: turning faster than about a fifth of a radian a
         // frame, its spokes seem to stand still or run backwards. So the drawn turn per frame eases off toward that limit
         // (always forward, always moving), and the spokes blur by how much faster the wheel really turns.
@@ -2078,6 +2141,7 @@ final class DriveSound {
             let kEngine: Float = pole(engineHz), kTyreHi: Float = pole(950), kTyreLo: Float = pole(110), kWind: Float = pole(windHz)
             let kHiss: Float = pole(2600), kSurf: Float = pole(1100), kEx: Float = pole(2400)
             var x = seed.pointee
+            if want[6] > 0 { st[20] = max(st[20], 1 + 1.6 * want[6]); want[6] = 0 }          // (a crack in the exhaust, asked for by the game: with its flame)
             for i in 0..<Int(frames) {
                 st[0] += (want[0] - st[0]) * ease; st[1] += (want[1] - st[1]) * ease; st[2] += (want[2] - st[2]) * ease
                 st[3] += (want[3] - st[3]) * ease; st[4] += (want[4] - st[4]) * ease; st[5] += (want[5] - st[5]) * ease * 0.2
@@ -2143,6 +2207,7 @@ final class DriveSound {
             guard let self = self, !self.engine.isRunning else { return }; try? AVAudioSession.sharedInstance().setActive(true); try? self.engine.start() })
     }
     deinit { for w in watchers { NotificationCenter.default.removeObserver(w) }; engine.stop(); want.deallocate(); st.deallocate(); seed.deallocate() }
+    func pop(_ strength: Float) { want[6] = max(0, min(1, strength)) }
     func set(rpm: Float, load: Float, speed: Float, slide: Float, wet: Float, volume: Float) {
         want[0] = max(600, min(9000, rpm.isFinite ? rpm : 900)); want[1] = max(0, min(1, load)); want[2] = max(0, min(120, speed.isFinite ? speed : 0))
         want[3] = max(0, min(1, slide)); want[4] = max(0, min(1, wet)); want[5] = max(0, min(1, volume))

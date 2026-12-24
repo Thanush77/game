@@ -67,6 +67,33 @@ final class Playback {
             return 25
         }
     }
+    /// What the car does at this moment, set by the game before the frame is drawn: its body on the springs (nose up, left side up, rad; up, m), how
+    /// far each rear wheel has turned (rad) and turns while a frame stands on the screen, the brakes (0 to 1), the rain lamp (0 to 1).
+    struct Motion { var pitch: Float = 0, roll: Float = 0, heave: Float = 0, turnL: Float = 0, turnR: Float = 0, rateL: Float = 0, rateR: Float = 0, brake: Float = 0, rain: Float = 0 }
+    static var motion = Motion()
+    struct KU { var body: simd_float4x4; var frame: simd_float4x4; var eye: SIMD4<Float>; var right: SIMD4<Float>; var up: SIMD4<Float>; var forward: SIMD4<Float>; var a: SIMD4<Float>; var b: SIMD4<Float> }
+    /// -playback-stiff-car: the cloud's car as one stiff picture, as before 24 December.
+    private let stiffCar = LaunchArgs.all.contains("-playback-stiff-car")
+    /// The car's own uniforms: the stored picture's camera in the car's axes, and where body and wheels stand now on the screen.
+    private func alive(_ c: CarView, vp: simd_float4x4, now: (SIMD3<Float>, Float, Float, Float)) -> KU {
+        let m: Motion = Playback.motion; let ck: Float = cos(c.yaw), sk: Float = sin(c.yaw)
+        func own(_ v: SIMD3<Float>) -> SIMD4<Float> { let x: Float = v.x * ck + v.y * sk; let y: Float = v.y * ck - v.x * sk; return SIMD4<Float>(x, y, v.z, 0) }
+        let cn: Float = cos(now.1) * inchesPerMetre, sn: Float = sin(now.1) * inchesPerMetre
+        let place = simd_float4x4(SIMD4<Float>(cn, sn, 0, 0), SIMD4<Float>(-sn, cn, 0, 0), SIMD4<Float>(0, 0, inchesPerMetre, 0), SIMD4<Float>(now.0 * inchesPerMetre, 1))
+        // (the springs' own angles, half as much again: from behind and in a bend taken at 1.2 g the body stands 3 degrees over)
+        let p: Float = max(-0.045, min(0.045, m.pitch * 1.5)), r: Float = max(-0.06, min(0.06, m.roll * 1.5)), up: Float = max(-0.05, min(0.05, m.heave * 1.3))
+        let cp: Float = cos(p), sp: Float = sin(p), cr: Float = cos(r), sr: Float = sin(r); let axis: Float = 0.28          // (it rolls about a line this high)
+        let nose = simd_float4x4(SIMD4<Float>(cp, 0, sp, 0), SIMD4<Float>(0, 1, 0, 0), SIMD4<Float>(-sp, 0, cp, 0), SIMD4<Float>(0, 0, axis + up, 1))
+        let lean = simd_float4x4(SIMD4<Float>(1, 0, 0, 0), SIMD4<Float>(0, cr, sr, 0), SIMD4<Float>(0, -sr, cr, 0), SIMD4<Float>(0, 0, 0, 1))
+        let down = simd_float4x4(SIMD4<Float>(1, 0, 0, 0), SIMD4<Float>(0, 1, 0, 0), SIMD4<Float>(0, 0, 1, 0), SIMD4<Float>(0, 0, -axis, 1))
+        let frame: simd_float4x4 = vp * place; let tilt: simd_float4x4 = nose * lean * down
+        // the tread: turned by what is left over whole blocks, taken from below (rolling ahead, the tail of a tyre climbs)
+        let block: Float = 2 * Float.pi / 60
+        func rolled(_ t: Float) -> Float { var x: Float = t.truncatingRemainder(dividingBy: block); if x < 0 { x += block }; if x > block * 0.5 { x -= block }; return -x }
+        func blur(_ w: Float) -> Float { return min(1, abs(w) / block * 1.3) }
+        return KU(body: frame * tilt, frame: frame, eye: own(c.view.pos - c.car), right: own(c.view.right), up: own(c.view.up), forward: own(c.view.forward),
+                  a: SIMD4<Float>(rolled(m.turnL), blur(m.rateL), rolled(m.turnR), blur(m.rateR)), b: SIMD4<Float>(m.brake, m.rain, 1, 0))
+    }
     final class FetchCount { var bad = 0; var done = 0 }
     // vp: the live camera's; pos (inches), right, up, forward: the stored view's (a row each); size: the picture's pixels across, down, tan of
     // half of it across, down; p: a piece is drawn this much larger (pixels), the depth range's start, its length, the nearest inches
@@ -173,6 +200,74 @@ final class Playback {
     fragment PFM pf_mix(PBF in [[stage_in]], constant float4 &m [[buffer(1)]], half4 a [[color(0)]], half4 b [[color(1)]]) {
         float ta = a.a, tb = b.a, wa = (1.0 - m.x + (b.a > 0.998h ? m.y : m.w)) * ta * ta, wb = (m.x + (a.a > 0.998h ? m.z : m.w)) * tb * tb;
         half k = half(wb / max(wa + wb, 1e-9)); PFM o; o.colour = half4(mix(a.rgb, b.rgb, k), 1.0h); return o;
+    }
+    // ---- The cloud's car, alive (24 December): its body leans, dives and squats on the car's own springs while the tyres stay on the road; the rear
+    // tyres' tread rolls (sixty blocks round a tyre: turned by less than one block the picture is the tyre turned by any angle) and blurs with
+    // speed; the tail lamps burn low and flare under the brakes. All in the car's own axes (metres; x ahead, y left, z up). Tried on the pictures in Python.
+    struct PKU { float4x4 body; float4x4 frame; float4 eye; float4 right; float4 up; float4 forward; float4 a; float4 b; };          // a: left tyre's turn (rad), its blur (0-1), the right one's; b: brake, rain lamp, moving
+    struct PKV { float4 position [[position]]; float2 uv; float3 loc; };
+    vertex PKV pk_vert(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], constant PKU &k [[buffer(2)]], const device PBQ *quads [[buffer(0)]]) {
+        const device PBQ &q = quads[vid >> 2]; uint c = vid & 3; float s = float(q.at.z), g = u.p.x;
+        float2 o = float2((c == 1 || c == 2) ? s + g : -g, c >= 2 ? s + g : -g), px = float2(q.at.xy) + o;
+        float h = max(q.w.x + q.w.y * (o.x - s * 0.5) + q.w.z * (o.y - s * 0.5), 0.02); float2 uv = px / u.size.xy;
+        float3 dir = k.forward.xyz + k.right.xyz * ((uv.x * 2.0 - 1.0) * u.size.z) - k.up.xyz * ((uv.y * 2.0 - 1.0) * u.size.w);
+        float3 at = k.eye.xyz + dir / h;
+        float side = abs(at.y), wheel = smoothstep(0.56, 0.66, side) * (1.0 - smoothstep(0.42, 0.62, at.z)) * smoothstep(-1.72, -1.66, at.x);
+        float4 p = mix(k.body * float4(at, 1.0), k.frame * float4(at, 1.0), wheel) * h;
+        PKV r; r.position = p; r.position.z = u.p.y * p.w + u.p.z * (p.w - u.p.w * h); r.uv = uv; r.loc = at; return r;
+    }
+    static inline float2 pk_uv(float3 at, constant PBU &u, constant PKU &k) {
+        float3 d = at - k.eye.xyz; float z = dot(d, k.forward.xyz);
+        float2 uv = float2(0.5 + 0.5 * dot(d, k.right.xyz) / z / u.size.z, 0.5 - 0.5 * dot(d, k.up.xyz) / z / u.size.w);
+        return (uv - u.q.yz) * float2(u.right.w, u.up.w);
+    }
+    fragment PBA pk_frag(PKV in [[stage_in]], constant PBU &u [[buffer(1)]], constant PKU &k [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        float4 c = float4(pic.sample(s, (in.uv - u.q.yz) * float2(u.right.w, u.up.w))); if (c.a < 0.02) discard_fragment();
+        float side = abs(in.loc.y);
+        if (side > 0.62 && in.loc.z < 0.5 && in.loc.x < -1.15 && k.b.z > 0.0) {          // a rear tyre: where this pixel's ray meets it, and the tread that has rolled there
+            const float cx = -1.2533, cz = 0.36, R = 0.35, block = 0.104720;
+            float3 e = k.eye.xyz, d = normalize(in.loc - e); float A = d.x * d.x + d.z * d.z, B = (e.x - cx) * d.x + (e.z - cz) * d.z, D = B * B - A * ((e.x - cx) * (e.x - cx) + (e.z - cz) * (e.z - cz) - R * R);
+            if (D > 0.0) {
+                float3 at = e + d * ((-B - sqrt(D)) / A); float th = atan2(at.z - cz, cx - at.x);
+                float on = smoothstep(-1.25, -1.12, th) * (1.0 - smoothstep(0.02, 0.16, th)) * (1.0 - smoothstep(0.03, 0.05, abs(at.x - in.loc.x))) * smoothstep(0.66, 0.68, abs(at.y)) * (1.0 - smoothstep(0.985, 1.0, abs(at.y)));
+                if (on > 0.001) {
+                    float2 w = in.loc.y > 0.0 ? k.a.xy : k.a.zw; float3 sum = float3(0.0); int n = w.y > 0.08 ? 5 : 1;
+                    for (int i = 0; i < n; i++) {
+                        float t = clamp(th + w.x + (n > 1 ? (float(i) / 4.0 - 0.5) * w.y * block * 0.8 : 0.0), -1.32, 0.2);
+                        sum += float3(pic.sample(s, pk_uv(float3(cx - R * cos(t), at.y, cz + R * sin(t)), u, k), level(0.0)).rgb);
+                    }
+                    c.rgb = mix(c.rgb, sum / float(n) * 1.25 + 0.006, on * k.b.z);
+                }
+            }
+        } else if (in.loc.x < -1.36 && c.r > 0.25) {          // what glows red at the tail: the two lamps, their light on the wing's edge, the rain lamp low in the middle
+            float red = smoothstep(1.6, 2.4, c.r / (max(c.g, c.b) + 0.024)) * smoothstep(0.27, 0.5, c.r); float z = in.loc.z, lamp = 0.0, on = k.b.x;
+            if (side > 0.27 && side < 0.62 && ((z > 0.86 && z < 0.975) || (z > 1.10 && z < 1.19 && in.loc.x < -1.7))) lamp = red;
+            else if (side < 0.07 && z > 0.14 && z < 0.23 && in.loc.x < -1.78) { lamp = red; on = k.b.y; }
+            float3 lit = c.rgb * (0.62 + 1.5 * on) + float3(0.24, 0.15, 0.12) * on * smoothstep(0.59, 0.9, c.r); c.rgb = mix(c.rgb, min(lit, 1.0), lamp);
+        }
+        PBA o; o.colour = float4(c.rgb, c.a * u.q.x); return o;
+    }
+    // Under the car's pieces, first: the same picture laid on a smooth hull of the car (its tail upright, then the slope of the rear glass and roof),
+    // so that where the wing, a strut or an arch moves against what stands behind it, the car's own dark colours show there and not the road.
+    vertex PKV pu_vert(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], constant PKU &k [[buffer(2)]], const device PBQ *quads [[buffer(0)]]) {
+        const device PBQ &q = quads[vid >> 2]; uint c = vid & 3; float s = float(q.at.z), g = 1.0;
+        float2 o = float2((c == 1 || c == 2) ? s + g : -g, c >= 2 ? s + g : -g), uv = (float2(q.at.xy) + o) / u.size.xy;
+        float3 e = k.eye.xyz, d = k.forward.xyz + k.right.xyz * ((uv.x * 2.0 - 1.0) * u.size.z) - k.up.xyz * ((uv.y * 2.0 - 1.0) * u.size.w);
+        // (which part of the hull a piece lies on is settled at its middle, so that none is torn between two: tail, glass and roof, or a mirror)
+        float2 mid = (float2(q.at.xy) + s * 0.5) / u.size.xy; float3 dm = k.forward.xyz + k.right.xyz * ((mid.x * 2.0 - 1.0) * u.size.z) - k.up.xyz * ((mid.y * 2.0 - 1.0) * u.size.w);
+        float tail = (-1.70 - e.x) / d.x, fall = d.z - 0.21 * d.x, roof = fall < -0.02 ? min((0.93 + 0.21 * (e.x + 1.70) - e.z) / fall, 12.0) : 12.0;
+        float2 far = e.yz + dm.yz * ((0.42 - e.x) / dm.x); float3 own = e + dm / max(q.w.x, 0.02); bool mirror = own.x > -0.5 && abs(far.x) > 0.80 && abs(far.x) < 1.12 && far.y > 0.80 && far.y < 1.12;
+        float3 at = e + d * (mirror ? (0.42 - e.x) / d.x : ((e + dm * ((-1.70 - e.x) / dm.x)).z > 0.93 ? roof : tail));
+        // (a piece of the wing or of its struts leaves the glass beside it on the hull, not a second wing)
+        float3 from = at; if (own.x < -1.6 && at.x > -1.69) { if (own.z > 1.07) from = at - float3(0.30, 0.0, 0.063); else if (own.z > 0.97) from.y += at.y > 0.0 ? 0.07 : -0.07; }
+        float3 to = from - e; float deep = dot(to, k.forward.xyz); if (from.x != at.x || from.y != at.y) uv = float2(0.5 + 0.5 * dot(to, k.right.xyz) / deep / u.size.z, 0.5 - 0.5 * dot(to, k.up.xyz) / deep / u.size.w);
+        PKV r; r.position = k.body * float4(at, 1.0); r.uv = uv; r.loc = at; return r;
+    }
+    fragment PBA pu_frag(PKV in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        float4 c = float4(pic.sample(s, (in.uv - u.q.yz) * float2(u.right.w, u.up.w))); float side = abs(in.loc.y), z = in.loc.z;
+        bool keep = in.loc.x > 0.40 ? in.loc.x < 0.44 : z > 0.935 ? (side < 0.60 && in.loc.x < -0.35) : (side < 0.98 && z > (side > 0.6 ? 0.24 : 0.36));
+        if (c.a < 0.9 || !keep) discard_fragment();
+        PBA o; o.colour = float4(c.rgb * 0.85, 1.0); return o;
     }
     // the car: its picture over the road; its shadow: what it leaves of the road's light
     fragment PBA pbc_frag(PBV in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
@@ -725,7 +820,7 @@ final class Playback {
         let newMix: MTLRenderPipelineState? = new ? quick[Playback.fastKey(6, false, 0, way.depth16)] : nil
         enc.setDepthStencilState(dn); enc.setRenderPipelineState(newMix ?? oldMix); enc.setFragmentBytes(&m, length: 16, index: 1); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         // the car: the picture taken at the place behind, then the one ahead over it as the camera comes to it; first what their shadows leave of the road's light
-        if let (ca, cb2, ct) = carPair, let ps = pipe("pb_vert", "pbs_frag", format, blend: 2), let pc = pipe("pb_vert", "pbc_frag", format, blend: 1) {
+        if let (ca, cb2, ct) = carPair, let ps = pipe("pb_vert", "pbs_frag", format, blend: 2), let pc = stiffCar ? pipe("pb_vert", "pbc_frag", format, blend: 1) : pipe("pk_vert", "pk_frag", format, blend: 1) {
             lock.lock(); let two: [(CarView, Held?, Float)] = [(cars[ca], held[cars[ca].view.name], ct), (cars[cb2], held[cars[cb2].view.name], ct)]; lock.unlock()
             for pass in 0..<2 {
                 enc.setRenderPipelineState(pass == 0 ? ps : pc); enc.setDepthStencilState(pass == 0 ? dn : dw)
@@ -734,6 +829,13 @@ final class Playback {
                     var u = uniforms(c.0.view, vp: vp * move(c.0, carNow, lean: pass == 1), from: k == 0 ? 0.1 : 0.0, over: 0.1)
                     u.q = SIMD4<Float>(pass == 0 ? (k == 0 ? 1 - ct : ct) : (k == 0 ? 1 : ct), carCrop.x, carCrop.y, 0); u.right.w = 1 / max(carCrop.z, 1e-4); u.up.w = 1 / max(carCrop.w, 1e-4); if pass == 0 { u.p.x = 0 }          // (its shadow multiplies: pieces must not lie over one another)
                     enc.setVertexBuffer(h.pieces, offset: 0, index: 0); say(&u)
+                    if pass == 1, !stiffCar {
+                        var ku: KU = alive(c.0, vp: vp, now: carNow); enc.setVertexBytes(&ku, length: MemoryLayout<KU>.stride, index: 2); enc.setFragmentBytes(&ku, length: MemoryLayout<KU>.stride, index: 2)
+                        if k == 0, let under = pipe("pu_vert", "pu_frag", format, blend: 1) {
+                            enc.setFragmentTexture(h.picture, index: 0); enc.setRenderPipelineState(under); enc.setDepthStencilState(dn); pieces(0, h.front)
+                            enc.setRenderPipelineState(pc); enc.setDepthStencilState(dw)
+                        }
+                    }
                     enc.setFragmentTexture(pass == 0 ? h.behind : h.picture, index: 0); if pass == 0 { pieces(h.front, h.back) } else { pieces(0, h.front) }
                 }
             }
