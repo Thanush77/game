@@ -2069,6 +2069,8 @@ final class DriveMode {
         for k in 1..<route.points.count { d += simd_length(SIMD2(route.points[k].x - route.points[k - 1].x, route.points[k].y - route.points[k - 1].y)); if d >= DriveMode.startMetres { return k } }
         return 0
     }
+    /// -weave: the self-driving car goes from side to side as a player does (Andrew's drive of 24 December: the camera turns up to six degrees), to see what the pictures do then.
+    static let weave = LaunchArgs.all.contains("-weave")
     static let crawlKmh: Float = { if let k = LaunchArgs.all.lastIndex(of: "-crawl"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { return max(0, v) }; return 90 }()
 
     init(folder: URL, device: MTLDevice, auto: Bool) throws {
@@ -2140,7 +2142,7 @@ final class DriveMode {
         askSeen = auto ? (DriveMode.showSteer ? sin(Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 628.3185)) * 2) : 0) : steer          // (-show-steer: the self-driving car shows its front wheels turning, for a film)
         if auto {                                                       // pure pursuit along the route at a steady 90 km/h
             let ahead = route.points[min(route.points.count - 1, routeIndex + max(14, Int(car.u * 0.45)))]
-            let toSide: Float = SLFilm.shared.across, aheadYaw: Float = route.yaws[min(route.points.count - 1, routeIndex + max(14, Int(car.u * 0.45)))]          // (-film-at: so far to the left of the lane's middle)
+            let toSide: Float = SLFilm.shared.across + (DriveMode.weave ? 1.5 * sin(Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 628.3185)) * 1.3) : 0), aheadYaw: Float = route.yaws[min(route.points.count - 1, routeIndex + max(14, Int(car.u * 0.45)))]          // (-film-at: so far to the left of the lane's middle)
             let to = SIMD2(ahead.x, ahead.y) + SIMD2<Float>(-sin(aheadYaw), cos(aheadYaw)) * toSide - car.pos; let want = atan2(to.y, to.x); var d = want - car.yaw; d = atan2(sin(d), cos(d))
             // (the wheel angle that carries the car through the point ahead, whatever the steering's range at this speed)
             let lookAhead: Float = max(simd_length(to), 3); let bend: Float = 2 * sin(d) / lookAhead

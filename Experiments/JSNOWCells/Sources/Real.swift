@@ -83,9 +83,10 @@ final class RealCar {
         var best = 0, near: Float = 1e30; for (k, v) in panos.enumerated() { let d: Float = simd_length_squared(SIMD2<Float>(v.place.x - p.x, v.place.y - p.y)); if d < near { near = d; best = k } }
         func along(_ a: Int, _ b: Int) -> Float { let u = SIMD2<Float>(panos[b].place.x - panos[a].place.x, panos[b].place.y - panos[a].place.y), v = SIMD2<Float>(p.x - panos[a].place.x, p.y - panos[a].place.y); return simd_dot(u, v) / max(simd_length_squared(u), 1e-3) }
         var a = best, b = min(best + 1, panos.count - 1); if b == a || (best > 0 && along(best, b) < 0) { b = best; a = max(0, best - 1) }
-        let t: Float = a == b ? 0 : max(0, min(1, along(a, b))); let want = Set((max(0, a - 3)...min(panos.count - 1, b + 5)).map { panos[$0].name })
-        lock.lock(); for n in held.keys where !want.contains(n) { held[n] = nil; asked.remove(n) }
-        for n in want where !asked.contains(n) { asked.insert(n); queue.addOperation { [weak self] in guard let me = self else { return }; let x = me.read(n); if x == nil { RealCar.says = "could not read \(n)" }; me.lock.lock(); if x != nil { me.held[n] = x }; me.lock.unlock() } }
+        let t: Float = a == b ? 0 : max(0, min(1, along(a, b))); 
+        lock.lock()
+        // (all of them stay, 0.7 MB each: at 300 km/h there is a new one fourteen times a second, and what came too late left the paint without what stands beside the road; the nearest first)
+        if asked.isEmpty { for q in panos.sorted(by: { simd_length_squared($0.place - p) < simd_length_squared($1.place - p) }) { let n: String = q.name; asked.insert(n); queue.addOperation { [weak self] in guard let me = self else { return }; let x = me.read(n); if x == nil { RealCar.says = "could not read \(n)" }; me.lock.lock(); if x != nil { me.held[n] = x }; me.lock.unlock() } } }
         let one = held[panos[a].name], two = held[panos[b].name]; let any = held.values.first; lock.unlock()
         if let x = one, let y = two { return (x, y, t) }; if let x = one ?? two ?? any { return (x, x, 0) }; return nil
     }
@@ -179,7 +180,7 @@ final class RealCar {
             if (p.lit * u.sun.w > 0.0 && dot(n, u.sun.xyz) > 0.0) { float q = 2.0 - 2.0 * dot(n, h), s2 = 2.2e-4 + min(p.wide * p.wide * 0.09, 0.02); if (q < 0.12) colour += coat * p.lit * u.sun.w * u.gives.xyz * (30.0 * (2.2e-4 / s2) * exp(-q / s2) + 0.5 * exp(-q / max(0.0030, s2)) + 0.12 * exp(-q / 0.024)); }
         }
         if (mb.w > 2.5 && mb.w < 3.5) { float on = u.lamp.x; colour += ma.xyz * (0.9 + 2.6 * on) * (0.45 + 0.75 * c); }          // the light guide and its points
-        if (mb.w > 7.5) { float t = p.part < 18 ? u.lamp.z : u.lamp.w; colour += float3(1.30, 0.22, 0.03) * t * t * 1.6; }          // a disc glows when the brakes have worked
+        if (mb.w > 7.5) { float t = clamp(((p.part < 18 ? u.lamp.z : u.lamp.w) - 0.55) / 0.45, 0.0, 1.0); colour += float3(1.10, 0.16, 0.02) * t * t * 1.2; }          // a disc glows when the brakes have worked
         else if (mb.w > 6.5) colour += float3(1.0, 1.06, 1.12) * (0.55 + 0.9 * c);          // the lamps in front, lit by day
         return colour;
     }

@@ -1,3 +1,9 @@
+# Added on 24 December, 20:44 (his picture from the phone, 0 km/h, lap 2, seen from the car's right side; limit 25 December, 06:30 IST) - FIRST
+
+- [ ] The ocean side when he stops: grey slabs, shattered blocks along the beach, the lifeguard's tower in pieces. It must look right, with live moving waves. Very detailed and hard work wanted.
+- [ ] More shadows, and shadows falling on the car too (palms, poles, wires), and seen in its paint.
+- [ ] The car shows no reflections at high speed. Likely: panoramas (one every 6 m, 14 a second at 300 km/h) come too late. All 166 in memory from the start (117 MB).
+
 # Added on 24 December, 20:36 (Andrew leaves it alone from now; limit 25 December, 06:30 IST; restarts are set for 00:33 and 05:33)
 
 - [ ] The driver's hands and the front wheels moved by themselves. They may move only when HE steers (left and right arrows), and then hands, steering wheel and tyres together, correctly.

@@ -1923,7 +1923,9 @@ final class Playback {
         let time: Float = rest / max(abs(speed), 1.5); var want: Float = max(0, min(1, (time - 0.35) / 1.5)); if other < 0 || rest < 0 { want = 0 }
         // Which pictures: those round here and ahead as far as the car comes in two and a half seconds, all the time, so that they are there the moment the finger moves.
         let idle: Bool = ringLate && abs(swung) < 0.02 && abs(speed) > 8
-        if abs(swung) < 0.02 { ringFine = ringLate || abs(speed) < (ringFine ? 34 : 30) }          // (until 24 December, 20:20: every place only below 5 m/s; swung round while driving, the road before the camera's feet had ghosts of its lines, for want of the places between)
+        // every place's pictures below 120 km/h, every second place's above (and all of the two ways beside the road). To every place it may go at any time, back only while the camera looks ahead. (Until 24 December, 20:50
+        // neither changed while the camera was swung round: he braked from 300 km/h with a finger on the screen, stood by the water tower, and the pictures of that very place were never asked for)
+        if abs(speed) < 30 { ringFine = true } else if abs(swung) < 0.02 && abs(speed) > 34 { ringFine = ringLate }
         ringTick += 1
         if ringTick % 6 == 1 {
             var names = Set<String>(), ask: [(Float, RingView)] = []; let fore: Float = max(0, speed), aft: Float = max(0, -speed)
