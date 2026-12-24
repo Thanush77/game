@@ -212,11 +212,22 @@ final class Playback {
         float g2 = g * g, n4 = n * n; n4 *= n4; float n16 = n4 * n4; n16 *= n16; float n64 = n16 * n16; n64 *= n64;
         return 0.4523 * g2 - 0.2659 * g2 * g2 * g + 0.1771 * n4 + 0.3415 * n16 - 0.0947 * n64 - 0.1492 * s + 0.4567 * s * s + 0.9262 * s * s * s;
     }
+    // ... and seen in every direction, for the pictures right round the car (fitted to 117,000 pairs of the same place of road in two of them, playback/README.md:
+    // on places left out of the fit 5.2 % of difference in the middle became 1.3 %; the one above, made for looking down the road, makes it 6.9 % there)
+    static inline float rg_sheen(float3 d) {
+        const float3 sun = float3(-0.37489, 0.55580, 0.74198); float g = 1.0 - clamp(-d.z, 0.0, 1.0), n = clamp(normalize(sun - d).z, 0.0, 1.0), s = dot(d, sun);
+        float g2 = g * g, n2 = n * n, n4 = n2 * n2, n8 = n4 * n4, n16 = n8 * n8, n32 = n16 * n16, n64 = n32 * n32, s2 = s * s;
+        float a = 0.1425 * g + 0.0265 * g2 - 0.0111 * g2 * g2 * g + 0.2953 * n8 + 0.0431 * n32 - 0.0248 * n64 * n64;
+        float b = 0.0277 * s + 0.2125 * s2 + 0.3071 * s2 * s + 0.1069 * s2 * s2 + 0.0215 * s * g;
+        return a + b + 0.0594 * d.x - 0.1002 * d.y - 0.0033 * d.x * d.x + 0.0023 * d.x * d.y - 0.0936 * d.x * g + 0.1304 * d.y * g;
+    }
     static inline half pf_gain(float2 uv, float h, constant PBU &u) {
         if (u.eye.w < 0.5 || h < 0.03) return 1.0h;
         float3 dir = u.forward.xyz + u.right.xyz * ((uv.x * 2.0 - 1.0) * u.size.z) - u.up.xyz * ((uv.y * 2.0 - 1.0) * u.size.w), at = u.pos.xyz / 39.3700787 + dir / h;
         float w = (1.0 - smoothstep(0.35, 0.6, abs(at.z - u.r.y))) * smoothstep(0.03, 0.06, h); if (w <= 0.0) return 1.0h;
-        return half(clamp(exp((pf_sheen(normalize(at - u.eye.xyz)) - pf_sheen(normalize(dir))) * w * saturate(u.eye.w * 2.0 - 1.0)), 0.7, 1.4));
+        float3 now = normalize(at - u.eye.xyz), then = normalize(dir);
+        if (u.eye.w > 1.5) return half(clamp(exp((rg_sheen(now) - rg_sheen(then)) * w), 0.7, 1.4));          // (2: a frame of the ring)
+        return half(clamp(exp((pf_sheen(now) - pf_sheen(then)) * w), 0.7, 1.4));
     }
     // clip: the corner in the picture (pixels from its middle), 1/depth, 1 -> the screen; everything in pb_vert is linear in these
     static inline float4 pf_at(const device PBQ &q, uint vid, constant PBU &u, bool wind, thread float2 &uv, thread float &h) {
@@ -474,7 +485,7 @@ final class Playback {
         else n = half4(c, half(sqrt(t * max(r, 0.02))));
         n.a = max(n.a, 0.004h); o.a = n; o.b = n; return o;
     }
-    static inline float rg_rimmed(float2 uv) { float2 a = smoothstep(0.0, 0.04, uv) * smoothstep(0.0, 0.04, 1.0 - uv); return a.x * a.y; }
+    static inline float rg_rimmed(float2 uv) { float2 a = smoothstep(0.0, 0.09, uv) * smoothstep(0.0, 0.09, 1.0 - uv); return a.x * a.y; }          // (0.09: as wide as arrange() sorts the rim apart)
     fragment RGO rg_plain_f(PF0 in [[stage_in]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]], half4 oa [[color(0)]], half4 ob [[color(1)]]) {
         float r = rg_rim ? rg_rimmed(in.uv) : 1.0; return rg_out(pic.sample(s, in.uv).rgb * in.gain, g.x, r, true, oa, ob); }
     fragment RGO rg_cut_f(PF2 in [[stage_in]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]], half4 oa [[color(0)]], half4 ob [[color(1)]]) {
@@ -1669,8 +1680,11 @@ final class Playback {
         let near: Int = nearest(p).0, ahead: SIMD3<Float> = views[near].forward
         if apart(heading, atan2(ahead.y, ahead.x)) < atan(tanH) + half {
             var held2: [(Int, SIMD3<Float>)] = []; for j in max(0, near - 5)...min(views.count - 1, near + 5) where held[views[j].name] != nil { held2.append((j, views[j].pos)) }
-            // (three times: under those from the camera's own place, those from 3 and 7 m further back, which reach nearer to its feet)
-            for back: Float in [-7, -3] where abs(atan2(sin(swing), cos(swing))) > 0.1 { if let (a, b, t) = among(held2, p, way, shift: back) { out.append(RingLook(face: 0, a: a, b: b, w: b < 0 ? 0 : mixed(t, self.way.from, self.way.to))) } }
+            // (three times: under all the other ways those from 3 and 7 m further back, which reach nearer to the camera's feet)
+            var under: Int = out.filter { $0.face > ring.count - ringLow }.count
+            for back: Float in [-7, -3] where abs(atan2(sin(swing), cos(swing))) > 0.1 {
+                if let (a, b, t) = among(held2, p, way, shift: back) { out.insert(RingLook(face: 0, a: a, b: b, w: b < 0 ? 0 : mixed(t, self.way.from, self.way.to)), at: under); under += 1 }
+            }
             if let (a, b, t) = among(held2, p, way, shift: 0) { out.append(RingLook(face: 0, a: a, b: b, w: b < 0 ? 0 : mixed(t, self.way.from, self.way.to))) }
         }
         if out.isEmpty { return false }
@@ -1730,8 +1744,7 @@ final class Playback {
         let calm: Bool = breeze < 0.01, flat: Bool = tide < 0.01
         guard let looks = ringNow, let ib = indices else { return }
         // the pictures of this frame: (view, its picture's size and tangents, on the GPU, order, share)
-        let turned: Float = abs(atan2(sin(Playback.around.swing), cos(Playback.around.swing))); let sheen: Float = 0.5 + 0.5 * max(0, min(1, 1.4 - turned * 2))          // (the road's sheen was fitted looking down the road: turned away it goes softly)
-        struct Part2 { let road: Bool; let v: View; let h: Held; let sz: (Int, Int); let tn: (Float, Float); let nearer: Float; let share: Float; let soft: Bool }
+        struct Part2 { let v: View; let h: Held; let sz: (Int, Int); let tn: (Float, Float); let nearer: Float; let share: Float; let soft: Bool }
         var first: [Part2] = [], second: [Part2] = []; lock.lock(); let pipes2 = ringPipes
         for (n, l) in looks.enumerated() {
             let more: Float = pow(1.03, Float(n)); let down: Bool = l.face == 0
@@ -1743,13 +1756,13 @@ final class Playback {
             }
             func sized(_ k: Int) -> (Int, Int) { return down ? size : ring[l.face - 1][k].size }
             func wide(_ k: Int) -> (Float, Float) { return down ? (tanH, tanV) : ring[l.face - 1][k].tan }
-            if let (v, h) = one(l.a) { first.append(Part2(road: down, v: v, h: h, sz: sized(l.a), tn: wide(l.a), nearer: more, share: (1.03 - l.w) * feet, soft: down ? softPack : ringSoft)) }
-            if let (v, h) = one(l.b) { second.append(Part2(road: down, v: v, h: h, sz: sized(l.b), tn: wide(l.b), nearer: 1.15 * more, share: (l.w + 0.03) * feet, soft: down ? softPack : ringSoft)) }
+            if let (v, h) = one(l.a) { first.append(Part2(v: v, h: h, sz: sized(l.a), tn: wide(l.a), nearer: more, share: (1.03 - l.w) * feet, soft: down ? softPack : ringSoft)) }
+            if let (v, h) = one(l.b) { second.append(Part2(v: v, h: h, sz: sized(l.b), tn: wide(l.b), nearer: 1.15 * more, share: (l.w + 0.03) * feet, soft: down ? softPack : ringSoft)) }
         }
         lock.unlock()
         /// The pieces of the kinds `from` to `upTo` of one picture that the frame can show.
         func draw(_ q: Part2, _ from: Int, _ upTo: Int, to second: Bool) {
-            var u: U = ringUniforms(q.v, vp, q.sz, q.tn, nearer: q.nearer); u.q = gust; u.eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, q.road ? eyeNow.w * sheen : 0); u.r = SIMD4<Float>(clock, ground, breeze, tide); let frame: Frame? = way.cull ? Frame(u.clip, vp) : nil
+            var u: U = ringUniforms(q.v, vp, q.sz, q.tn, nearer: q.nearer); u.q = gust; u.eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, eyeNow.w * 2); u.r = SIMD4<Float>(clock, ground, breeze, tide); let frame: Frame? = way.cull ? Frame(u.clip, vp) : nil
             enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1)
             var g = SIMD4<Float>(q.share, q.soft ? 0.02 : 0.5, 0, 0); enc.setFragmentBytes(&g, length: 16, index: 2)
             enc.setFragmentTexture(from == 5 ? q.h.behind : q.h.picture, index: 0); enc.setVertexBuffer(q.h.pieces, offset: 0, index: 0)
