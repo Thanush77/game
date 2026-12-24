@@ -1611,13 +1611,18 @@ final class Playback {
     private var shotColour: MTLTexture?, shotDepth: MTLTexture?
     /// How large the scenery of an all-round frame is made, against the screen: -ring-scale X (0.75).
     private let shotScale: Float = { if let k = LaunchArgs.all.lastIndex(of: "-ring-scale"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { return max(0.4, min(1, v)) }; return 0.75 }()
+    /// How far the camera is turned from where the road's own views look (rad), and the pictures' grain: the screen's own while it looks down the road, so that nothing changes when this way of drawing takes over
+    /// from the other (on Andrew's drive of 24 December it did fifty times in 45 seconds, each time to three quarters of the sharpness: blinking); nearly that when the car stands.
+    private var shotTurned: Float = 0, shotFull = true, shotSets: [Int: (MTLTexture, MTLTexture)] = [:], shotTileSets: [Int: [MTLTexture]] = [:]
     private func shotRoom(_ target: MTLTexture) -> Bool {
-        let w: Int = Int(Float(target.width) * shotScale) / 2 * 2, h: Int = Int(Float(target.height) * shotScale) / 2 * 2
+        shotFull = shotTurned < (shotFull ? 0.24 : 0.18); let grain: Float = shotFull ? 1 : (speed < 0.25 ? max(shotScale, 0.88) : shotScale)
+        let w: Int = Int(Float(target.width) * grain) / 2 * 2, h: Int = Int(Float(target.height) * grain) / 2 * 2
         if let c = shotColour, c.width == w, c.height == h, c.pixelFormat == target.pixelFormat { return shotDepth != nil }
+        if let q = shotSets[w], q.0.height == h, q.0.pixelFormat == target.pixelFormat { shotColour = q.0; shotDepth = q.1; return true }
         SLHitch.note("the all-round frame's pictures")
         let o = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: target.pixelFormat, width: w, height: h, mipmapped: false); o.usage = [.renderTarget, .shaderRead]; o.storageMode = .private
         let z = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float, width: w, height: h, mipmapped: false); z.usage = [.renderTarget, .shaderRead]; z.storageMode = .private
-        shotColour = device.makeTexture(descriptor: o); shotDepth = device.makeTexture(descriptor: z); return shotColour != nil && shotDepth != nil
+        shotColour = device.makeTexture(descriptor: o); shotDepth = device.makeTexture(descriptor: z); if let a = shotColour, let b = shotDepth { shotSets[w] = (a, b); return true }; return false
     }
     private static let backBehind = !LaunchArgs.all.contains("-pb-back-over")
     private var softPack = false; private var depthLook: MTLDepthStencilState?          // (depthLook: tested, not written)
@@ -1901,6 +1906,8 @@ final class Playback {
         ringLast = best; let c: Float = cos(l[best].yaw), s: Float = sin(l[best].yaw)
         return (best, (car.x - l[best].car.x) * c + (car.y - l[best].car.y) * s)
     }
+    /// One of the two ways that look past the road's own views on either side (they fill the frame's rim when the car turns): at speed they are kept from every place.
+    private func besideRoad(_ q: RingView) -> Bool { let a: Float = atan2(q.v.forward.y, q.v.forward.x) - q.yaw; return cos(a) > 0.2 && q.v.forward.z > -0.6 }
     /// Asks for the pictures round the car, opens and closes the circle; called once a frame, before the camera is set. Gives the most the camera
     /// may be swung to either side (radians; over pi: all the way round).
     func swingRoom(car: SIMD3<Float>, speed: Float, swung: Float, dt: Float) -> Float {
@@ -1927,8 +1934,9 @@ final class Playback {
                 for j in 0..<l.count {
                     var d: Float = l[j].v.s - l[k].v.s - off; if loops, d < -around * 0.5 { d += around }
                     if d > on + 14 || d < -back - 8 { continue }
-                    let wanted: Bool = ringFine || ringMain[j]; if !wanted && abs(d) > 20 { continue }          // (one that is here and near is not taken out of a frame)
+                    let some: Bool = ringFine || ringMain[j]          // (one that is here and near is not taken out of a frame)
                     for line in ring where j < line.count {
+                        let wanted: Bool = some || besideRoad(line[j]); if !wanted && abs(d) > 20 { continue }
                         names.insert(line[j].v.name); if wanted && d <= on && d >= -back { ask.append((d >= 0 ? d : -d * 1.3, line[j])) }
                     }
                 }
@@ -1973,6 +1981,10 @@ final class Playback {
     /// Does the frame need more than the pictures down the road?
     private func ringWanted(eye p: SIMD3<Float>, forward f: SIMD3<Float>, fov: Float, near best: Int) -> Bool {
         guard !ring.isEmpty, ringReady, !way.depth16 else { return false }
+        let t: Double = CACurrentMediaTime(); if ringWants(eye: p, forward: f, fov: fov, near: best) { if t - ringUntil > 0 { ringTurns += 1 }; ringUntil = t + 1.2; return true }; return t < ringUntil && shotsReady && !ringOld          // (once taken this way of drawing is kept for a while: it does not come and go with every touch of the wheel)
+    }
+    private var ringUntil: Double = 0; private(set) var ringTurns = 0
+    private func ringWants(eye p: SIMD3<Float>, forward f: SIMD3<Float>, fov: Float, near best: Int) -> Bool {
         let v: View = views[best]; let room = turnRoom(fov); let yawOff: Float = abs(atan2(simd_dot(f, v.right), simd_dot(f, v.forward))), pitchOff: Float = abs(asin(max(-1, min(1, simd_dot(f, v.up)))))
         if yawOff > room.0 - 0.045 || pitchOff > room.1 - 0.03 { return true }          // (a little before the frame leaves the picture: there its rim is still empty)
         let d: SIMD3<Float> = p - v.pos; if shotsReady && !ringOld && beside(p, best) > 0 { return true }
@@ -2056,9 +2068,9 @@ final class Playback {
         let half: Float = atan(tan(fov * 0.5 * Float.pi / 180) * 2868 / 1320) + 0.035, heading: Float = atan2(f.y, f.x); let k: Int = ringPlace(Playback.around.car).0; let yaw: Float = ring[0][k].yaw; wayAhead = SIMD3<Float>(cos(yaw), sin(yaw), 0)
         func apart(_ a: Float, _ b: Float) -> Float { let d: Float = a - b; return abs(atan2(sin(d), cos(d))) }
         func soft(_ x: Float) -> Float { let q: Float = max(0, min(1, x)); return q * q * (3 - 2 * q) }
-        let swung: Float = apart(heading, yaw); ringSwing = soft((swung - 0.12) / 0.45)
+        let own: SIMD3<Float> = views[best].forward; let swung: Float = apart(heading, atan2(own.y, own.x)); ringSwing = soft((swung - 0.12) / 0.45); shotTurned = swung          // (from where the road's own views look, nine degrees to the left of the road: until 24 December, 21:00 it was measured from the road, and a camera looking straight ahead was taken for one turned a third of the way)
         // (a camera that looks down the road sees the two views down the road, mixed as ever; the others only fill what those do not show, and come in as it turns)
-        let turned: Float = max(soft((swung - 0.055) / 0.25), beside(p, best)); let reach: Float = 13
+        let turned: Float = max(soft((swung - 0.10) / 0.25), beside(p, best)); let reach: Float = 13
         struct One { let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); let far: Float; let low: Bool; let road: Int }
         var all: [One] = []
         lock.lock()
@@ -2089,7 +2101,7 @@ final class Playback {
             // (one that has just come from the disk comes in over a fifth of a second)
             let since: Double = shotSeen[q.v.name] ?? (shotSeen.isEmpty ? now - 1 : now); seen[q.v.name] = since; s *= max(0.001, soft(Float(now - since) * 5))
             if turned < 1 {
-                var plain: Float = 1e-3 * s; if q.road >= 0 && q.road == pairA { let w: Float = 1.03 - mixNow; plain = w * w } else if q.road >= 0 && q.road == pairB { let w: Float = 0.03 + mixNow; plain = w * w }
+                var plain: Float = 2e-2 * s; if q.road >= 0 && q.road == pairA { let w: Float = 1.03 - mixNow; plain = w * w } else if q.road >= 0 && q.road == pairB { let w: Float = 0.03 + mixNow; plain = w * w }
                 s = plain + (s - plain) * turned
             }
             if s <= 1e-9 { continue }
@@ -2126,12 +2138,14 @@ final class Playback {
     /// The scenery of such a frame, in a pass of its own: `colour` gets it, `far` its depth (as the other passes have it).
     private func encodeShots(_ cb: MTLCommandBuffer, colour: MTLTexture, far: MTLTexture, vp: simd_float4x4, ground: Float, clock: Float, gust: SIMD4<Float>, breeze: Float, tide: Float) -> Bool {
         lock.lock(); let pipes2 = shotPipes; lock.unlock(); guard !shotsNow.isEmpty, let ib = indices, let sm = sampler, let lay = pipes2[16], let end = pipes2[17], let dw = depthWrite else { return false }
+        if let q = shotTileSets[colour.width], q.count == 3, q[0].height == colour.height { shotTiles = q }
         if shotTiles.count != 3 || shotTiles[0].width != colour.width || shotTiles[0].height != colour.height {
             shotTiles = []
             for f: MTLPixelFormat in [.rgba16Float, .rgba8Unorm, .rg16Float] {
                 let o = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: f, width: colour.width, height: colour.height, mipmapped: false); o.usage = .renderTarget; o.storageMode = .memoryless
                 guard let x = device.makeTexture(descriptor: o) else { return false }; shotTiles.append(x)
             }
+            shotTileSets[colour.width] = shotTiles
         }
         if depthFar == nil { let z = MTLDepthStencilDescriptor(); z.depthCompareFunction = .always; z.isDepthWriteEnabled = true; depthFar = device.makeDepthStencilState(descriptor: z) }
         guard let free = depthFar else { return false }
@@ -2329,7 +2343,7 @@ final class Playback {
         out["gpuMsWorstAfterStart"] = worstLater; out["gpuMsMedianNewPicture"] = gpuFresh.at(0.5); out["gpuMsWorstNewPicture"] = worstFresh; out["framesWithNewPicture"] = gpuFresh.n; out["draws"] = drawsSent; out["onePass"] = joins; out["softPack"] = softPack
         out["gpuAllocatedMB"] = device.currentAllocatedSize / 1_000_000; if let m = meter { out["gpu"] = m.status(ways.map { $0.name }, plain: gpuAll.at(0.5)) }
         if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
-        out["shadeSwayed"] = shadeSwayed
+        out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns
         out["realCar"] = ["says": RealCar.says, "frames": real?.drawn ?? 0, "held": real?.heldNow ?? 0, "panoramas": real?.panos.count ?? 0] as [String: Any]
         if let b = solid { out["solidCar"] = ["frames": b.frames, "maps": b.mapsDrawn, "above": b.highHeld.count] as [String: Any] }
         out["wind"] = Double(air); out["framesWithOneViewLate"] = framesLone; out["heldMB"] = heldBytes / 1_000_000; out["wholeRoad"] = allHeld; out["heldCount"] = held.count; out["roadMB"] = roadBytes / 1_000_000; out["way"] = way.name; out["newShaders"] = fastReady; out["mix"] = Double(mixNow); if !cost.isEmpty { out["cost"] = cost }

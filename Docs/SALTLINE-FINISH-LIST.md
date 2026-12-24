@@ -1,3 +1,8 @@
+# Added on 24 December, 20:36 (Andrew leaves it alone from now; limit 25 December, 06:30 IST; restarts are set for 00:33 and 05:33)
+
+- [ ] The driver's hands and the front wheels moved by themselves. They may move only when HE steers (left and right arrows), and then hands, steering wheel and tyres together, correctly.
+- [ ] At every speed (slow, middle, full) plants still load in, some things vanish and come back, smudges, and trees and everything blink. Find it in his own drives' logs, not only in my tests.
+
 # Added on 24 December, 20:32 and 20:33 (limit 25 December, 06:30 IST)
 
 - [ ] Parked, facing the jungle, swiping: the same plants vanish for a moment and come back. Cause found: the nearest picture's stretched filler beats what the others really see (the share goes with the twelfth power while the car stands, the filler counts a thousandth). Filler must never beat a picture that sees the place.
