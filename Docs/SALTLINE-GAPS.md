@@ -483,3 +483,14 @@ Tests: `Experiments/JSNOWCells/tools/drive_test.py` and `drive_sound.py` run the
 **Measured on the computer only:** the driver in the lane
 tests is a simulated person, the sound was judged by spectrum and peaks and heard by nobody, haptics and the wiring in `DriveMode.advance` have not run at all.
 Looked for and not found: single-precision numbers in the drawing path move a still point 8 m away by at most 0.04 pixel, 3 m away by 0.2, so they are not the wiggle.
+
+24 December, 10:30 IST, "cost" (the wiggling; measured with the phone's drawing run on the computer on the real views round 5538 to 5583, NOT on the phone):
+- **Standing, all of the motion was the made wind**: palm crowns swayed 5 to 9 pixels, their trunks with them (the views mark a whole palm as leaves), and the sky beside a
+  leaf flickered as the edge uncovered it. Open sky and clouds do not move. Now, over half a second: near leaves 0.75 to 0.19 px in the middle, 2.8 to 0.6 at 95 %; sky
+  beside leaves 1.6 to 0.4 at 95 %; road 0. While driving there is no wind and the water slides a third as far. `-old-wind`: as before.
+- **Driving**: two views mixed into one frame disagree by (middle / 90 %) 0.06 / 0.3 px in the sky, 0.2 / 0.8 far land, 0.6 / 2 sea, 0.4 / 1.7 far leaves, 0.6 / 3 near leaves,
+  0.4 / 2 rail, 0.26 / 1.5 road, wherever between them the camera stands. That is not changed: no shift is baked. Changed is how sharpness rose and fell with every picture
+  passed (road 30 %, now 19 %): the view ahead is read with two samples, and the mix is done by 0.45 of the way (then one view alone, so less work too). `-pb-mix-old`.
+- **Left**: ragged edges and loose dots round palm leaves within about 12 m while driving. They are in the pieces. `PB_CLEAN=1` for layers.py (one pack of the kilometre again, 1.4 GB
+  to copy) takes away part of them: leaf error against a true picture 16.8 to 16.4 of 255, 6 % fewer pieces. Finer pieces do not help (tried to 2 px).
+- Float precision of the drawing is not a cause (0.02 px). Missed frames (118 of 120) may be: each moves the picture by 10 cm at 45 km/h. `-metal-link` is for that, untried.

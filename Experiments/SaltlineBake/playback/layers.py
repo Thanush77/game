@@ -30,7 +30,10 @@ class Views:
         if os.path.exists(n + '.z.npz'):
             w = inv_depth(np.load(n + '.z.npz')['q'])
             # an outline's pixels hold both colours but one depth: they go with the nearer thing (else a thread of its colour stays behind)
-            d = cv2.dilate(w, np.ones((3, 3), np.uint8)); s.c[k] = np.where(d > w * JUMP + 1e-4, d, w); return s.c[k]
+            d = cv2.dilate(w, np.ones((3, 3), np.uint8)); d = np.where(d > w * JUMP + 1e-4, d, w)
+            if os.environ.get('PB_CLEAN'):          # specks of a leaf no wider than a pixel or two go with what is round them (fewer loose dots at palm edges, 6 % fewer pieces)
+                m = cv2.medianBlur(d, 5); d = np.where(np.abs(d - m) > 0.12 * np.maximum(d, m) + 1e-4, m, d)
+            s.c[k] = d; return s.c[k]
         g = s.v[k]['grid']; q = np.fromfile(n + '.d16', np.uint16).reshape(g[1], g[0]); return cv2.resize(inv_depth(q), (s.W, s.H), interpolation=cv2.INTER_NEAREST)
     def kind(s, k):
         f = os.path.join(s.d, s.v[k]['name'] + '.z.npz')
