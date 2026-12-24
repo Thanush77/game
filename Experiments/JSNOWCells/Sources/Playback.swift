@@ -991,12 +991,14 @@ final class Playback {
         let v0 = views[0], v9 = views[views.count - 1]; let before: Float = simd_dot(eye - v0.pos, v0.forward), past: Float = simd_dot(eye - v9.pos, v9.forward)
         if before < 0.05, simd_length(eye - v0.pos) < 60 { eye += v0.forward * (0.05 - before) } else if past > -0.05, simd_length(eye - v9.pos) < 60 { eye -= v9.forward * (past + 0.05) }
         let (best, bd) = nearest(eye); guard bd < 30 * 30, let (a, b, t) = stand(eye, views, near: best) else { return (eye, 0, 0) }
-        let va = views[a], vb = views[b]; let on: SIMD3<Float> = va.pos + (vb.pos - va.pos) * t, off: SIMD3<Float> = eye - on
-        let side: Float = simd_dot(off, va.right); let sideNow: Float = noFill ? Playback.lean(side, 2.6, Playback.mostSide - 0.1) : (side > 0 ? Playback.lean(side, 1.1, 1.8) : Playback.lean(side, 2.2, 3.2))          // (to the right the plants stand close behind the rail: nearer than this the pictures have never seen what is there)
+        let va = views[a], vb = views[b]; let on: SIMD3<Float> = va.pos + (vb.pos - va.pos) * t, off0: SIMD3<Float> = eye - on
+        // (across the road as it lies between the two views, not as the one behind lies: that stepped by up to 9 cm from picture to picture, thirty times a second at speed)
+        let along: SIMD3<Float> = simd_normalize(vb.pos - va.pos), off: SIMD3<Float> = off0 - along * simd_dot(off0, along); let across: SIMD3<Float> = simd_normalize(va.right + (vb.right - va.right) * t)
+        let side: Float = simd_dot(off, across); let sideNow: Float = noFill ? Playback.lean(side, 2.6, Playback.mostSide - 0.1) : (side > 0 ? Playback.lean(side, 1.1, 1.8) : Playback.lean(side, 2.2, 3.2))          // (to the right the plants stand close behind the rail: nearer than this the pictures have never seen what is there)
         let upNow: Float = Playback.lean(off.z, 0.7, Playback.mostUp - 0.1)
         // (where there are pictures that look every way the camera follows the car itself, wherever it heads and in the far lane too, not the road: they show what the views down the road do not)
         let x: Float = byRoad ? 0 : ringOpen, free: Float = x * x * (3 - 2 * x); let sideFree: Float = side < 0 ? Playback.lean(side, 3.4, 5.5) : sideNow, sideHeld: Float = sideNow + (sideFree - sideNow) * free
-        var e: SIMD3<Float> = eye + va.right * (sideHeld - side); e.z += upNow - off.z
+        var e: SIMD3<Float> = eye + across * (sideHeld - side); e.z += upNow - off.z
         let fw: SIMD3<Float> = va.forward + (vb.forward - va.forward) * t; let room = turnRoom(fov)
         var dy: Float = yaw - atan2(fw.y, fw.x); dy = atan2(sin(dy), cos(dy))
         let dp: Float = pitch - asin(max(-1, min(1, fw.z)))
