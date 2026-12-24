@@ -14,7 +14,7 @@ final class DriveSound { private let engine = AVAudioEngine(); fileprivate init(
 final class AliveSound { private let engine = AVAudioEngine(); fileprivate init() {} }
 final class Alive { static var shared: Alive?; private var sound: AliveSound? }
 final class DriveHaptics { private var rumble: CHHapticAdvancedPatternPlayer?; private var level: Float = 0 }
-final class Playback { private let quiet = OperationQueue(); private var allHeld = true; static var shared: Playback?; static var rules = true, drawing = true
+final class Playback { private let quiet = OperationQueue(); private var allHeld = true; static var shared: Playback?; static var rules = true, drawing = true; var ringOpen: Float = 0; private var ring: [Int] = []
     var ends: (first: SIMD3<Float>, last: SIMD3<Float>, forward: SIMD3<Float>, headFirst: SIMD3<Float>)? }
 final class DriveMode { var route: DriveRoute; let car = DriveCar(); var auto = false, waiting = false, gas = false, needsGround = false; var timerText = "", routeIndex = 520; var lookYaw: Float = 0, lookPitch: Float = 0, lookIdle: Float = 0; let sound: DriveSound? = nil; let haptics: DriveHaptics? = nil
     init(_ r: DriveRoute) { route = r }; func reset(at i: Int) { routeIndex = i }; func startPoint() -> Int { return 0 } }

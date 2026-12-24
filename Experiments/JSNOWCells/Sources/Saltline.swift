@@ -22,6 +22,7 @@ enum SL {
     static let menu: Bool = hud && !LaunchArgs.all.contains("-no-menu") && !LaunchArgs.all.contains("-autodrive") && !LaunchArgs.all.contains("-playback-cost") && !LaunchArgs.all.contains("-gpu-measure")
     static let laps: Bool = hud && !LaunchArgs.all.contains("-no-laps")
     static let dissolve: Bool = !LaunchArgs.all.contains("-no-dissolve")
+    static let film: Bool = !LaunchArgs.all.contains("-no-film")
     static let askedFps: Bool = LaunchArgs.all.contains("-fps")
     // the colours: the car's midnight blue as ink, the road's white line, the shallow water, the brake lamp
     static let ink = Color(red: 9.0 / 255, green: 20.0 / 255, blue: 36.0 / 255)
@@ -153,6 +154,7 @@ final class SLFlow: ObservableObject {
     private weak var drive: DriveMode?
     private var freezer: ((Bool) -> Void)?
     private var tick = 0, steady = 0, waited: Double = 0, leaving = false, fresh = true, countClock: Double = 0, flashFor: Double = 0, hintFor: Double = 0
+    private var filming = false, filmFor: Double = 0
     private var pending: (() -> Void)?; private var moving: SIMD3<Float>?, leavingPhoto: Double = 0          // (photo: the speeds the car had; how long until the camera is back behind it)
     // the lap
     private var firstIndex = 0, lastIndex = 0
@@ -212,12 +214,12 @@ final class SLFlow: ObservableObject {
             steady = 0; leaving = true; setFrozen(false)                    // (the picture stays until the road behind it is drawn again)
         } else {
             SLDissolve.shared.grab = true
-            pending = { [weak self, weak d] in guard let s = self, let car = d else { return }; s.putAtStart(car); s.steady = 0 }
+            pending = { [weak self, weak d] in guard let s = self, let car = d else { return }; s.putAtStart(car); s.steady = -30 }      // (the camera is back behind the car before the held picture goes)
             begin(); setFrozen(false)
         }
         fresh = false; SLBeep.tap()
     }
-    private func putAtStart(_ d: DriveMode) { d.reset(at: d.startPoint()); d.needsGround = true; whole = d.routeIndex <= firstIndex + 30 }
+    private func putAtStart(_ d: DriveMode) { d.lookYaw = 0; d.lookPitch = 0; filming = false; d.reset(at: d.startPoint()); d.needsGround = true; whole = d.routeIndex <= firstIndex + 30 }
     private func begin() {
         countClock = 0; count = 0; leaving = false
         phase = mode == .trial ? .countdown : .driving
@@ -253,6 +255,7 @@ final class SLFlow: ObservableObject {
     func toTitle() {
         guard phase == .paused || phase == .results else { return }
         if let d = drive, moving != nil { goOn(d); setFrozen(true) }
+        filming = false; pending = nil; SLDissolve.shared.grab = false; setFrozen(true)
         showSettings = false; phase = .title; result = nil; notice = nil; hints = false; SLBeep.tap(); mix()
     }
     /// The car is set down in its lane where it stands (after a knock, or turned round). The lap no longer counts.
@@ -327,6 +330,11 @@ final class SLFlow: ObservableObject {
             if leaving, steady > 6 { begin() }
             else if ready, !leaving, steady > 40 { setFrozen(true) }        // nothing to draw behind the picture
         }
+        if phase == .results, filming, steady > 3 {
+            filmFor += s; let round: Bool = (Playback.shared?.ringOpen ?? 0) > 0.9
+            if round { d.lookYaw += dt * 0.17 * min(1, Float(filmFor) * 0.7); d.lookIdle = 0 } else if filmFor > 4 { filming = false; setFrozen(true) }          // (one round in 37 s)
+            if filmFor > 120 { filming = false; setFrozen(true) }                    // (nobody is looking any more: the phone rests)
+        }
         if leavingPhoto > 0 {                                             // the camera goes back behind the car, then all stands still again
             leavingPhoto -= s; d.lookYaw *= 1 - min(1, dt * 9); d.lookPitch *= 1 - min(1, dt * 9)
             if leavingPhoto <= 0 { goOn(d); setFrozen(true) }
@@ -383,7 +391,11 @@ final class SLFlow: ObservableObject {
     }
     private func finish() {
         result = SLResult(laps: times, total: total, top: top, before: bestBefore, totalBefore: trialBefore)
-        flash = nil; notice = nil; phase = .results; setFrozen(true); drive?.haptics?.hush(); mix()
+        flash = nil; notice = nil; phase = .results; drive?.haptics?.hush(); mix()
+        // behind the results the car stands at the line and the camera goes slowly round it, where there are pictures from every side (-no-film: the last picture)
+        guard SL.film, let d = drive, let pb = Playback.shared, pb.hasRing else { setFrozen(true); return }
+        SLDissolve.shared.grab = true; filming = false; filmFor = 0
+        pending = { [weak self, weak d] in guard let s = self, let car = d else { return }; s.putAtStart(car); s.steady = 0; s.filming = true }
     }
 
     private func show(_ d: DriveMode, _ fps: Double) {
@@ -451,7 +463,7 @@ final class SLFlow: ObservableObject {
 // The members used here are the classes' own; this file is joined with theirs into one (assemble_sources.py).
 extension DriveSound { func level(_ v: Float) { engine.mainMixerNode.outputVolume = v } }
 extension AliveSound { func level(_ v: Float) { engine.mainMixerNode.outputVolume = v } }
-extension Playback { var roadLeft: Int { return allHeld ? quiet.operationCount : 0 } }
+extension Playback { var roadLeft: Int { return allHeld ? quiet.operationCount : 0 }; var hasRing: Bool { return !ring.isEmpty } }
 extension Alive { func level(_ v: Float) { sound?.level(v) } }
 extension DriveHaptics { func hush() { if let r = rumble { try? r.stop(atTime: CHHapticTimeImmediate) }; rumble = nil; level = 0 } }
 

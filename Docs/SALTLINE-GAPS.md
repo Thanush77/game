@@ -544,7 +544,7 @@ the ring's pictures, the edges round the door glass are rough; the sides' light 
   or from a start further on does not count. The last frame before the line dissolves into the new place over 0.4 s (one copy a frame for the last few frames before the line).
 - **Life.** Gulls low over the beach, one crossing the road now and then, frigate birds, butterflies, falling leaves: ribbons with soft edges, tested behind the pictures' own depth
   (in the pictures' pass, before that depth is dropped). Looked at on the computer over two real views with the phone's own shader. Road leaves smaller and duller, with a shadow.
-- **Flags:** `-no-menu`, `-old-hud` (instruments of this morning, no menus), `-no-laps`, `-no-dissolve`, `-no-life`, `-old-birds`, `-fps`, `-ui-shots` (with -autodrive: every screen as
+- **Flags:** `-no-menu`, `-old-hud` (instruments of this morning, no menus), `-no-laps`, `-no-dissolve`, `-no-film` (the camera round the car behind the results), `-no-life`, `-old-birds`, `-fps`, `-ui-shots` (with -autodrive: every screen as
   ui-*.jpg). No menus with -autodrive, -playback-cost, -gpu-measure.
 - **Compile check for everyone:** `.github/workflows/saltline-swift.yml` (see its head). Name, icon and dark launch screen are written into the built app by `run_saltline.sh`.
 - **Not measured:** what the instruments, the creatures and the dissolve cost on the phone; the tilt steering's direction; the sounds' loudness.
