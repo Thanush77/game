@@ -572,3 +572,9 @@ turns it off. Measured on the phone at 11:15 (first version, 72 m): 318 frames r
 the computer's model of the phone's drawing, which showed the same faults as the phone's film at the film's own camera poses. Known: jagged rail and petals right beside the camera at about 25
 degrees, blocks at the jungle's far top edge. One frame of the film's 706 was drawn without the cloud's pictures as the camera came back
 behind the car (13 degrees off); now the ring's pictures take such a frame.
+
+24 December, 15:15 IST, the car and the chase camera after Andrew's drive by hand (Drive.swift; table and causes: `SALTLINE-CAR.md`, "After Andrew's first drive by hand"). Full help
+holds the car's line in every bend up to 322 km/h without an arrow, a tap is one move of 0.6 to 0.9 s, no snap at a walk; the camera hangs behind the car itself, as far as the
+pictures go, and no longer jumps at their end; no hop at the lap line, no car sunk into the last hill; `-crawl 300` keeps its lane. `-noon-car` (all of it), `-noon-camera`.
+Measured on the computer with his own buttons (`tools/drive_replay.py`), not yet on the phone. Open: `Playback.hold` still reckons its limit with the 9 cm jump from picture to
+picture (a foot point held between two pictures whose edges stand 9 degrees askew); only a swipe sees it now.

@@ -51,7 +51,7 @@ def lib(swift=None):
     if k not in _lib:
         c, names = cpp(swift); g = GLUE + (EYE_GLUE if 'DriveEye' in names else ''); L = C.CDLL(build(c + g)); f, d, i, p = C.c_float, C.c_double, C.c_int, C.c_void_p; D = C.POINTER(C.c_double); FP = C.POINTER(C.c_float)
         for n, res, args in (('car_new', p, [i]), ('car_parts', None, [p] + [i] * 5 + [f]), ('car_free', None, [p]), ('car_ask', f, [p, f]), ('car_place', None, [p, f, f, f]), ('car_start', None, [p] + [f] * 5), ('car_road', None, [p] + [f] * 5 + [i]), ('car_ahead', None, [p, f, f]), ('car_noon', None, [p, i]), ('car_wheel', None, [p, f]), ('car_rail', None, [p, i] + [f] * 5), ('car_help', None, [p, f, f, f]), ('car_kick', None, [p, f, f]),
-                             ('car_go', None, [p, f, f, f, f, FP, D]), ('hands_new', p, [i]), ('hands_full', None, [p, i]), ('hands_go', f, [p, f, f, f])) + ((('eye_new', p, []), ('eye_carry', None, [p, f, f, f]), ('eye_road', None, [p, i, f, f, f, f]), ('eye_go', None, [p, D, D])) if 'DriveEye' in names else ()):
+                             ('car_go', None, [p, f, f, f, f, FP, D]), ('hands_new', p, [i]), ('hands_full', None, [p, i]), ('hands_go', f, [p, f, f, f])) + ((('eye_new', p, []), ('eye_carry', None, [p, f, f, f]), ('eye_road', None, [p, i, f, f, f, f, f]), ('eye_go', None, [p, D, D])) if 'DriveEye' in names else ()):
             q = getattr(L, n); q.restype = res; q.argtypes = args
         _lib[k] = L
     return _lib[k]
@@ -61,7 +61,7 @@ EYE_GLUE = r'''
 extern "C" {
 void eye_carry(DriveEye *e, float a, float b, float c) { e->carry(a, b, c); }
 DriveEye *eye_new() { return new DriveEye(); }
-void eye_road(DriveEye *e, int steady, float yaw, float bend, float place, float open) { e->steady = steady; e->roadOn = 1; e->roadYaw = yaw; e->roadBend = bend; e->place = place; e->open = open; }
+void eye_road(DriveEye *e, int steady, float yaw, float bend, float place, float open, float back) { e->steady = steady; e->roadOn = 1; e->roadYaw = yaw; e->roadBend = bend; e->place = place; e->open = open; e->roadBack = back; }
 // in: dt, car yaw u v r ax ay z climb gas, look round, up, x, y of the car; out: eye from the car, yaw, pitch, fov, then the eye in inches as the picture gets it
 void eye_go(DriveEye *e, double *q, double *o) { e->step(q[0], q[1], q[2], q[3], q[4], q[5], q[6], q[7], q[8], q[9], q[10], q[11], 5.98, 1.9, 4.0, 1.6, 0.2, 1);
   o[0] = e->eye.x; o[1] = e->eye.y; o[2] = e->eye.z; o[3] = e->yaw; o[4] = e->pitch; o[5] = e->fov; o[9] = e->hd;

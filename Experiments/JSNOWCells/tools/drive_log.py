@@ -1,8 +1,8 @@
 """Reads the phone's black box (drive-log.csv, DriveLog in Drive.swift): what was pressed, what the car did, and the moments that look wrong.
   python3 drive_log.py FILE [picture.png]"""
-import sys, numpy as np
+import gzip, sys, numpy as np
 def read(p):
-    L = open(p).read().split('\n'); names = L[0].split(','); rows = [q.split(',') for q in L[1:] if q.count(',') == len(names) - 1]
+    L = (gzip.open(p, 'rt') if p.endswith('.gz') else open(p)).read().split('\n'); names = L[0].split(','); rows = [q.split(',') for q in L[1:] if q.count(',') == len(names) - 1]
     return {n: np.array([float(r[i]) for r in rows]) for i, n in enumerate(names)}
 def moments(d):
     t = d['t']; dt = np.maximum(np.diff(t, prepend=t[0]), 1e-3); out = []; b = d['buttons'].astype(int); ang = np.gradient(d['yawrate_dps'], np.maximum(t, np.arange(len(t)) * 1e-6)) if len(t) > 3 else 0 * t

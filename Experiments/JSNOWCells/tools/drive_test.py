@@ -53,7 +53,7 @@ def itself(kmh, old):
     """-autodrive: the car follows the route by itself: farthest from it, m"""
     r = Route(game_bend, length=2500); c = Car(kmh, WET, old); c.L.car_parts(c.c, *([int(not old)] * 5), float(not old)); far = 0
     for i in range(120 * 20):
-        yaw, k, lat, s = r.at(c.x, c.y); far = max(far, abs(lat)); j = min(r.n - 1, r.i + 14); dx, dy = r.x[j] - c.x, r.y[j] - c.y; d = math.atan2(dy, dx) - c.yaw; d = math.atan2(math.sin(d), math.cos(d)); c.go(keep(c, kmh), 0, max(-0.6, min(0.6, -0.35 * lat)) if not old else c.ask(2 * math.sin(d) / max(math.hypot(dx, dy), 3) * 1.15))
+        yaw, k, lat, s = r.at(c.x, c.y); c.road(yaw, k); far = max(far, abs(lat)); j = min(r.n - 1, r.i + 14); dx, dy = r.x[j] - c.x, r.y[j] - c.y; d = math.atan2(dy, dx) - c.yaw; d = math.atan2(math.sin(d), math.cos(d)); c.go(keep(c, kmh), 0, max(-0.6, min(0.6, -0.35 * lat)) if not old else c.ask(2 * math.sin(d) / max(math.hypot(dx, dy), 3) * 1.15))
     return far
 def change(kmh, old, what):
     step = lambda s: 0.0 if s < kmh / 3.6 else 3.6; a, _ = person(kmh, old, step, lambda q: 0.0, 9, 2); t0 = int(np.argmax(a[:, 1] >= kmh / 3.6)); lat = a[t0:, 2]
@@ -249,7 +249,7 @@ def main():
     for v in (80, 120, 180): show('gas on and off to hold %d: gear changes a minute' % v, lambda o: hunting(v, o), None, 4, '%.0f')
     show('second to third at full gas: ms until the revs are there', revs_fall, None, 110, '%.0f'); show('  the nose drops by, degrees', nod, 0.08, 0.6)
     print('the rail (13 crashes, 20 to 250 km/h, 4 to 90 degrees)')
-    show('past the steel at most, mm', lambda o: worst('past', o), None, 60, '%.0f'); show('a jump beyond its own motion, mm', lambda o: worst('jump', o), None, 1); show('most turn in one frame, degrees', lambda o: worst('twist', o), None, 4); show('thrown back at most, m/s', lambda o: worst('back', o), None, 1.5)
+    show('past the steel at most, mm', lambda o: worst('past', o), None, 60, '%.0f'); show('a jump beyond its own motion, mm', lambda o: worst('jump', o), None, 1); show('most turn in one frame, degrees', lambda o: worst('twist', o), None, 4); show('goes back from it at most, m/s (full help takes it off the stones)', lambda o: worst('back', o), None, 1.7)
     show('8 s later, gas a third down: farthest from along the road, degrees', lambda o: worst('yaw', o, secs=8), None, 15); show('120 km/h at 10 degrees: speed 5 s later on a third of the gas', lambda o: rail(120, 10, o, 'kmh', help=0.0), 90, 150, '%.0f')
     show('arrow held into the rail at 200, no help, full gas 6 s: km/h', lambda o: rail(200, 3, o, 'kmh', 1, 1, 6, 0.0), 100, 215, '%.0f'); show('into it 2.5 s, 0.3 s away: then stands off the steel by, m', lambda o: rail(120, 3, o, 'off', 0.5, lambda t: 1 if t < 2.5 else (-1 if t < 2.8 else 0)), 0.3)
     print('the body'); show('pushed up 20 mm: it goes past by, %', lambda o: body(o, 'swings'), None, 12, '%.0f'); show('most nod in all, degrees', lambda o: body(o, 'pitch'), 0.8, 2.5); show('most lean, degrees', lambda o: body(o, 'roll'), 1, 2.7); show('most rise or fall, mm', lambda o: body(o, 'heave'), None, 50, '%.0f')

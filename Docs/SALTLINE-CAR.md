@@ -2,7 +2,45 @@
 
 State on 24 December 2026, morning's second round. All of it is in `Experiments/JSNOWCells/Sources/Drive.swift`: `DriveCar` (tyres, engine, gears,
 rails, springs), `DriveHands` (arrows to wheel), `DriveEye` (chase camera), `DriveVoice` (sound), `DriveHaptics`, and `DriveMode.advance`, which ties them
-together. **Measured on the computer only; nobody has driven it with thumbs yet.**
+together.
+
+## After Andrew's first drive by hand (24 December, 15:30; `-noon-car`: all of it as at noon)
+
+His words: "the car is shaking, it's wiggling", "the camera is following the road, not the car". His black box (`tools/data/drive-20261224.csv.gz`, made with the build of 11:22)
+showed what it was:
+
+| what shook | why | now |
+|---|---|---|
+| car and road jump by up to 25 pixels, 30 times a second, when the car is 3 m left of its lane's middle | the camera ran against the end of the cloud's pictures, reckoned from one picture to the next with a jump of 9 cm | `DriveEye` keeps within the pictures itself, by the road's smoothed direction |
+| the car slides 200 pixels across the screen and back in each bend | the car went 4 m to the outside, the camera could follow for 2.2 m | the car keeps its line; the camera goes with the car up to 3.4 m to the left, 1.7 m to the right |
+| the car hops by 45 pixels at every lap line | up the last hill the car was drawn 18 cm deep in the road and was lifted out behind the line | it follows the climb without lag (also: the car no longer sinks into the hill) |
+| car and world twitch at each tap, two to three a second | the help turned the car back after each tap while the bend pushed it out again | a tap is one move of 0.6 to 0.9 s to a new place; between taps nothing has to be done |
+| one tap at 20 km/h: front wheels 29 degrees one way, 20 the other | the arrow asked for all the tyres' side force at a walk | 14 degrees, at most 26 degrees a second (was 47), built up over 0.2 s |
+
+- **Full help** holds a place across the road, through any bend at any speed: no arrow at all for ten laps at 322 km/h, never more than 0.4 m off its line. An arrow moves that place, at up to 5 m/s
+  (4 at 290 km/h and more). Held long enough the car goes over the stones up to a hand's breadth from the steel; let go there it comes back onto the asphalt.
+- **Grip.** The tightest bend (radius 413 m) asks 2.0 g at 324 km/h; the tyres gave 1.9 to 2.1. The wing now presses as a GT3 car's does (clA 3.0, was 1.9): 2.5 g there. Were a bend ever too tight,
+  the foot comes off the gas gently before it. Top speed 322 km/h.
+- **Light**: the car takes four fifths of a bend by itself, the thumb the rest. **Off**: the free car. Both without the snap at a walk. At 300 km/h both still ask for much: his full-help taps
+  played into them end on the rails 30 to 38 times in ten laps.
+- **Camera**: behind the car, by the car's own place and heading, a third of a second behind it, critically damped; what looks into the bend is the road's bend, not the car's twitch. The pictures
+  let it turn by 3 degrees from the road only: turned further, the car turns on the screen, unless there are pictures from every side (the ring) and the car is slow: then the camera goes all the way with it.
+- **Self-drive** (`-crawl 300`): keeps its line to 0.1 m by the full help (the pursuit of a point ahead weaved by 0.6 m).
+- **Test**: `python3 tools/drive_replay.py tools/data/drive-20261224.csv.gz openworld-poses.json index.json`: his drive again, as at noon and now, with every help; an error when a number leaves its limits.
+
+| his drive again (his log agrees with the noon column) | noon | now | now, no arrow |
+|---|---|---|---|
+| the car across the screen, over 3 Hz: rms / one in a hundred, pixels | 1.5 / 5.2 | 0.26 / 1.2 | 0.01 / 0.05 |
+| the car turning on the screen | 1.3 / 4.2 | 0.7 / 2.6 | 0.09 / 0.5 |
+| the world across (the camera turns) | 0.39 / 1.3 | 0.18 / 0.7 | 0.06 / 0.3 |
+| the car up and down at the lap line, pixels | 46 | 8 | 8 |
+| goes aside in a second with the thumb off, m (median) | 0.16 | 0.08 | 0.05 |
+| turns away from a held arrow, s | 0.17 | 0 | 0 |
+| hardest blow at a rail (1: 5 m/s) | 0.40 | 0.08 | 0 |
+| arrow presses someone needs who taps when 0.7 m off | 114 | 0 | |
+
+Not changed by this: late frames. In his log 0.5 % of the lines had a frame of another length than 1/120 s (the longest 30 ms); at 324 km/h each is a jump of 0.75 m of road.
+
 
 ## How it is tested
 
@@ -38,7 +76,7 @@ phone's own code, not a copy that can drift (the old copy by hand is gone). `Dri
 
 ## Flags
 
-`-old-feel`: everything as on the morning of 24 December. One part only: `-old-steer`, `-old-feet`, `-old-gears`, `-old-rail`, `-old-springs`, `-old-camera`,
+`-noon-car`: steering, wing, camera and body as at noon of 24 December (`-noon-camera`: the camera only). `-old-feel`: everything as on that morning. One part only: `-old-steer`, `-old-feet`, `-old-gears`, `-old-rail`, `-old-springs`, `-old-camera`,
 `-old-sound`, `-old-haptics`, `-old-buttons` (App.swift: arrows and pedals as two touch pieces a thumb can roll across, let go when the system takes the touch). `-lane-help X` (1 full, 0.5 light; `-no-lane-help`; instead of the setting), `-sprint` (a stop at the line and back to the start, as before, instead of laps),
 `-no-assist` / `-no-tc` / `-no-abs` / `-no-esc` / `-tc X` / `-abs X` / `-esc X`, `-no-haptics`, `-silent`, `-loud` (sound in the self-drive), `-rhythm`.
 

@@ -1,5 +1,7 @@
 """A drive from the phone's black box (drive-log.csv) driven again: the same buttons at the same moments, the game's own road, the phone's own Swift (drive_port.py).
-  python3 drive_replay.py LOG openworld-poses.json [picture.png]      as the car was at noon of 24 December beside as it is now, with each steering help
+  python3 drive_replay.py LOG openworld-poses.json [index.json] [picture.png]
+as the car was at noon of 24 December (-noon-car) beside as it is now, with each steering help; an error when a number of now leaves its limits. LOG: Andrew's first drive by
+hand is data/drive-20261224.csv.gz (the columns used here). index.json: the list of the cloud's pictures of the kilometre: how the camera stays within them.
 Two ways, because a car that drives better ends up elsewhere, and a thumb does what the picture asks for:
   replay   his buttons as they were, also where they answered to a drift that is no more
   thumb    his way of driving (short taps, two to three a second, only when the car is more than 0.7 m from where it was to be), answering to the car of today
@@ -15,7 +17,7 @@ class Road:
     """DriveRoute of Drive.swift: directions, bends and the rails' line along the road, smoothed in the same way."""
     def __init__(s, path):
         P = [q for q in json.load(open(path))['path'] if len(q['origin']) == 3]; p = np.array([q['origin'] for q in P], float) / 39.37; s.yaw = np.radians([q['angles'][1] for q in P]); s.x, s.y = p[:, 0], p[:, 1]
-        s.s = np.concatenate([[0], np.cumsum(np.hypot(np.diff(s.x), np.diff(s.y)))]); s.n = len(p); s.turn = np.unwrap(s.yaw); s.bend = s.fit(s.turn, 12); s.lx = s.fit(s.x, 6, True); s.ly = s.fit(s.y, 6, True); s.z = s.fit(p[:, 2], 20, True); s.climb = s.fit(p[:, 2], 20); s.crest = s.fit(s.climb, 20)
+        s.s = np.concatenate([[0], np.cumsum(np.hypot(np.diff(s.x), np.diff(s.y)))]); s.n = len(p); s.turn = np.unwrap(s.yaw); s.bend = s.fit(s.turn, 12); s.lx = s.fit(s.x, 6, True); s.ly = s.fit(s.y, 6, True); s.z = s.fit(p[:, 2], 20, True); s.calm = s.fit(s.turn, 25, True); s.climb = s.fit(p[:, 2], 20); s.crest = s.fit(s.climb, 20)
     def fit(s, v, reach, value=False):
         out = np.zeros(s.n)
         for k in range(s.n):
@@ -81,7 +83,7 @@ class Drive:
             h = (0.0025 * sn(x * .83 + y * .31) * sn(y * .67 - x * .22) + 0.001 * sn(x * 2.9 + 1.3) * sn(y * 3.3 + .4)) * 0.5 * calm; w = 0.006 * sn(x * .41 + y * .17) * sn(y * .37 - x * .13 + .6) + 0.003 * sn(x * 1.07 - y * .52 + 2.1)
             if (s.gl if i % 2 == 0 else s.gr): h += 0.012 * sn(x * 5.1 + y * 2.3) * sn(y * 6.7 - x * 1.9) + 0.006 * sn(x * 13 + y * 11); w += 0.045 * sn(x * 1.7 + y * .9) * sn(y * 1.3 - x * .6)
             s.under[i] = h + w * mv
-        s.L.eye_road(s.eye.e, int(new), s.yaw, s.bend, s.side, 0.0); o = s.eye(c, s.z, climb, s.gas); e = [c.x + o[0], c.y + o[1], s.z + o[2]]; yaw, pitch, fov = o[3], o[4], o[5]
+        s.L.eye_road(s.eye.e, int(new), s.yaw, s.bend, s.side, 0.0, float(np.interp(s.along - 6.4, s.road.s, s.road.calm))); o = s.eye(c, s.z, climb, s.gas); e = [c.x + o[0], c.y + o[1], s.z + o[2]]; yaw, pitch, fov = o[3], o[4], o[5]
         if s.views:
             up = 0.0            # (the pictures' own heights are the camera's: 1.9 m over the asphalt)
             held, dy, dp = s.views.hold(e, yaw, pitch, fov)
@@ -133,15 +135,40 @@ def table(a):
             ('all: yaw jerk, 1 in 100, deg/s3', q(np.abs(jerk[free]), 99)), ('all: yaw change at most, deg/s2', float(np.abs(acc[free]).max())), ('turns away from a held arrow, s', float(dt[against].sum())), ('arrow presses', presses), ('top speed, km/h', float(a['u'].max() * 3.6)), ('mean speed, km/h', float(a['u'].mean() * 3.6))]
 
 
+def shake(a):
+    """What shakes on the screen (2868 pixels across) above 3 Hz, over 100 km/h, off the rails, the lap line and the log's gaps left out: rms and one in a hundred."""
+    from scipy.signal import butter, sosfiltfilt
+    sos = butter(2, 3 / 60, 'high', output='sos'); x = a[:, 1:9].copy(); cut = [0, *np.nonzero((a[:, 11] > 0) | (np.abs(np.diff(a[:, 9], prepend=a[0, 9])) > 1))[0], len(a)]; H = np.zeros_like(x); ok = np.zeros(len(a), bool); hop = []
+    for p, q in zip(cut, cut[1:]):
+        if q - p >= 120: H[p:q] = sosfiltfilt(sos, x[p:q], axis=0); ok[p + 30:q - 30] = True
+    for k in np.nonzero(a[:, 11] > 0)[0]:
+        if k + 60 < len(a) and np.abs(np.diff(a[k:k + 60, 9])).max() < 1: hop.append(np.ptp(a[k - 1:k + 60, 2]))
+    ok &= (a[:, 9] > 27.8) & (np.convolve(a[:, 10] > 0, np.ones(121), 'same') == 0); H = np.abs(H[ok]); out = []
+    for k, n in enumerate(('the car, across', 'the car, up and down', 'the car turns (nose to tail)', 'its body, up and down', 'its body leans', 'its body nods', 'the world, across (camera turns)', 'the world, up and down')):
+        if n[:3] == 'the' and k == 7: continue
+        out += [('px over 3 Hz: ' + n + ', rms', float(np.sqrt((H[:, k] ** 2).mean()))), ('    one in a hundred', float(np.percentile(H[:, k], 99)))]
+    return out + [('at the lap line the car goes up and down by, px', float(max(hop or [0]))), ('nearest to the pictures\' end: to the side, m', float(a[:, 12].min())), ('    round, degrees', math.degrees(a[:, 13].min())), ('frames the pictures do not reach, %', float((a[:, 12:15].min(1) < 0).mean() * 100))]
+
+
+LIMITS = {'on the rails, times': 3, '  hardest blow (1: 5 m/s)': 0.3, 'over 200 km/h, thumb off: goes aside in 1 s, m, median': 0.15, 'under 60 km/h: wheels turned at most, deg': 18, '  turning at most, deg/s': 31, 'turns away from a held arrow, s': 0.05,
+          'px over 3 Hz: the car, across, rms': 0.5, 'px over 3 Hz: the car, up and down, rms': 0.2, 'px over 3 Hz: the car turns (nose to tail), rms': 1.0, 'px over 3 Hz: its body leans, rms': 0.3, 'px over 3 Hz: the world, across (camera turns), rms': 0.3, 'at the lap line the car goes up and down by, px': 15, 'frames the pictures do not reach, %': 0}
+
+
 def main():
-    d = drive_log.read(sys.argv[1]); road = Road(sys.argv[2]); rows = []; got = {}
-    his = dict(t=d['t'], side=d['side_m'], head=np.radians(d['heading_deg']), r=np.radians(d['yawrate_dps']), u=d['kmh'] / 3.6, steer=np.radians(d['wheel_deg']), hit=np.maximum(0, np.diff(d['hit'], prepend=0)), push=d['rail'], want=(d['buttons'].astype(int) & 1) - (d['buttons'].astype(int) >> 1 & 1), along=d['along_m'], bend=d['bend_per_km'] / 1000, ay=d['ay'], stones=d['gravel'], slipf=np.radians(d['slip_f_deg']), slipr=np.radians(d['slip_r_deg']))
-    cols = [('his log', his)] + [(n, run(d, road, w, h, o)) for n, w, h, o in (('noon', 'replay', 1, True), ('NOW', 'replay', 1, False), ('noon', 'thumb', 1, True), ('NOW', 'thumb', 1, False), ('noon', 'none', 1, True), ('NOW', 'none', 1, False), ('noon', 'replay', 0.5, True), ('LIGHT', 'replay', 0.5, False), ('noon', 'replay', 0, True), ('OFF', 'replay', 0, False))]
-    print(' ' * 58 + '         |  his buttons    |  like a thumb   |    no arrow     |  help LIGHT     |   help OFF'); print(' ' * 58 + ''.join('%8s ' % n for n, _ in cols)); T = [table(a) for _, a in cols]
-    for k in range(len(T[0])): print('%-58s' % T[0][k][0] + ''.join('%8.2f ' % q[k][1] for q in T))
-    if len(sys.argv) > 3:
+    files = sys.argv[1:]; picture = [q for q in files if q.endswith('.png')]; views = [Views(q) for q in files[2:] if q.endswith('.json')]; views = views[0] if views else None
+    d = drive_log.read(files[0]); road = Road(files[1]); cols = []; bad = []
+    if 'side_m' in d and 'wheel_deg' in d:
+        b = d['buttons'].astype(int); his = dict(t=d['t'], side=d['side_m'], head=np.radians(d['heading_deg']), r=np.radians(d['yawrate_dps']), u=d['kmh'] / 3.6, steer=np.radians(d['wheel_deg']), hit=np.maximum(0, np.diff(d['hit'], prepend=0)), push=d['rail'], want=(b & 1) - (b >> 1 & 1), along=d['along_m'], bend=d['bend_per_km'] / 1000, ay=d['ay'], stones=d['gravel'], slipf=np.radians(d['slip_f_deg']), slipr=np.radians(d['slip_r_deg'])); cols.append(('his log', his, None))
+    for n, w, h, o in (('noon', 'replay', 1, True), ('NOW', 'replay', 1, False), ('noon', 'thumb', 1, True), ('NOW', 'thumb', 1, False), ('noon', 'none', 1, True), ('NOW', 'none', 1, False), ('noon', 'replay', 0.5, True), ('LIGHT', 'replay', 0.5, False), ('noon', 'replay', 0, True), ('OFF', 'replay', 0, False)): f = []; cols.append((n, run(d, road, w, h, o, views=views, frames=f), np.array(f)))
+    print(' ' * 58 + ('         ' if len(cols) > 10 else '') + '|  his buttons    |  like a thumb   |    no arrow     |  help LIGHT     |   help OFF'); print(' ' * 58 + ''.join('%8s ' % n for n, _, _ in cols)); T = [table(a) + (shake(f) if f is not None else []) for _, a, f in cols]
+    for k in range(len(T[-1])): print('%-58s' % T[-1][k][0] + ''.join('%8.2f ' % q[k][1] if k < len(q) else '       - ' for q in T))
+    for (n, _, _), q in zip(cols, T):
+        if n == 'NOW': bad += ['%s %.2f (at most %s)' % (k, v, LIMITS[k]) for k, v in q if k in LIMITS and v > LIMITS[k]]
+    print('ALL IN' if not bad else 'OUT: ' + '; '.join(bad))
+    if picture:
         import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
-        f, ax = plt.subplots(5, 1, figsize=(26, 15), sharex=True); show = [('his log', cols[0][1]), ('now, his buttons', cols[2][1]), ('now, no arrow', cols[6][1])]
+        f, ax = plt.subplots(5, 1, figsize=(26, 15), sharex=True); k0 = len(cols) - 10; show = [('noon, his buttons', cols[k0][1]), ('now, his buttons', cols[k0 + 1][1]), ('now, no arrow', cols[k0 + 5][1])]
         for i, (n, k) in enumerate((('side', 1), ('r', 57.3), ('steer', 57.3), ('u', 3.6), ('head', 57.3))): [ax[i].plot(a['t'], a[n] * k, lw=0.8, label=l) for l, a in show]; ax[i].set_ylabel(n); ax[i].legend(loc='upper right', fontsize=7); ax[i].grid(alpha=0.3); ax[i].set_xlim(6712, d['t'][-1])
-        plt.tight_layout(); plt.savefig(sys.argv[3], dpi=60)
+        plt.tight_layout(); plt.savefig(picture[0], dpi=60)
+    sys.exit(1 if bad else 0)
 if __name__ == '__main__': main()

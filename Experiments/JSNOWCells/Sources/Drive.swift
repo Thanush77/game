@@ -24,6 +24,8 @@ struct DriveRoute {
     let along: [Float]
     /// The points themselves with their scatter (up to 9 mm) taken out: the rails stand along these.
     let line: [SIMD2<Float>]
+    /// The road's direction smoothed over 25 m either way (rad): the camera goes by it (the road's own goes from one bend into the next within a few metres).
+    let calm: [Float]
     init(url: URL) throws {
         let d = try Data(contentsOf: url)
         guard let j = try JSONSerialization.jsonObject(with: d) as? [String: Any], let path = j["path"] as? [[String: Any]], path.count > 2 else { throw PackError(description: "drive: no route in \(url.lastPathComponent)") }
@@ -34,10 +36,10 @@ struct DriveRoute {
             p.append(SIMD3(o[0], o[1], o[2]) / inchesPerMetre); y.append((a.count > 1 ? a[1] : 0) * .pi / 180)
         }
         guard p.count > 2 else { throw PackError(description: "drive: route too short") }
-        points = p; yaws = y; let shape = DriveRoute.shape(p, y); bends = shape.0; climbs = shape.1; crests = shape.2; line = shape.3; along = shape.4
+        points = p; yaws = y; let shape = DriveRoute.shape(p, y); bends = shape.0; climbs = shape.1; crests = shape.2; line = shape.3; along = shape.4; calm = shape.5
     }
     /// The points' heights stand in steps (whole inches); fitted here over 20 m either way, the climb and the crest come out smooth.
-    private static func shape(_ p: [SIMD3<Float>], _ y: [Float]) -> ([Float], [Float], [Float], [SIMD2<Float>], [Float]) {
+    private static func shape(_ p: [SIMD3<Float>], _ y: [Float]) -> ([Float], [Float], [Float], [SIMD2<Float>], [Float], [Float]) {
         let n: Int = p.count; var s = [Float](repeating: 0, count: n)
         for k in 1..<n { let dx: Float = p[k].x - p[k - 1].x, dy: Float = p[k].y - p[k - 1].y; s[k] = s[k - 1] + (dx * dx + dy * dy).squareRoot() }
         /// The slope of `v` along the road round each point (the straight line that fits it best, near points counting most), or that line's own value there.
@@ -58,7 +60,7 @@ struct DriveRoute {
         var turn: [Float] = y; for k in 1..<n { let d: Float = y[k] - y[k - 1]; turn[k] = turn[k - 1] + atan2(sin(d), cos(d)) }
         let climb: [Float] = slope(p.map { $0.z }, 20); let mx: [Float] = slope(p.map { $0.x }, 6, value: true), my: [Float] = slope(p.map { $0.y }, 6, value: true)
         var middle: [SIMD2<Float>] = []; for k in 0..<n { middle.append(SIMD2<Float>(mx[k], my[k])) }
-        return (slope(turn, 12), climb, slope(climb, 20), middle, s)
+        return (slope(turn, 12), climb, slope(climb, 20), middle, s, slope(turn, 25, value: true))
     }
     /// The road at a place near point `i`, between the points: its direction, bend, climb and crest there.
     func road(at p: SIMD2<Float>, near i: Int) -> (yaw: Float, bend: Float, climb: Float, crest: Float, line: SIMD2<Float>) {
@@ -67,6 +69,11 @@ struct DriveRoute {
         let step: Float = simd_length(SIMD2<Float>(points[j].x - points[k].x, points[j].y - points[k].y)); let t: Float = step > 0.01 ? max(0, min(1, abs(along) / step)) : 0
         let d: Float = yaws[j] - y; let turn: Float = atan2(sin(d), cos(d))
         return (y + turn * t, bends[k] + (bends[j] - bends[k]) * t, climbs[k] + (climbs[j] - climbs[k]) * t, crests[k] + (crests[j] - crests[k]) * t, line[k] + (line[j] - line[k]) * t)
+    }
+    /// The smoothed direction (`calm`) this far along the road.
+    func calmYaw(at s: Float) -> Float {
+        var lo: Int = 0, hi: Int = points.count - 1; while hi - lo > 1 { let mid: Int = (lo + hi) / 2; if along[mid] <= s { lo = mid } else { hi = mid } }
+        let t: Float = max(0, min(1, (s - along[lo]) / max(0.01, along[hi] - along[lo]))); return calm[lo] + (calm[hi] - calm[lo]) * t
     }
     /// The road's height (the route's own: 1.2 m above the asphalt) this far along it (m).
     func height(at s: Float) -> Float {
@@ -271,7 +278,7 @@ final class DriveCar {
                 over = min(over, max(away, fastL + 0.05 * share)); over = max(over, -max(away, fastR + 0.05 * share))
             }
             // the held place goes there with a push that swells and ebbs, never more than the tyres have left beside the bend
-            let brisk: Float = DriveCar.clamp((au - 15) / 45, 0, 1); let spare: Float = min(8.5 - 2 * brisk, firm * 0.9); let low: Float = max(-spare, min(-1.5, -most - bend)), high: Float = min(spare, max(1.5, most - bend)); let w: Float = share < 0.6 ? 14 - 6.5 * brisk : 14 - 5 * brisk
+            let brisk: Float = DriveCar.clamp((au - 15) / 45, 0, 1); let spare: Float = min(8.5 - 2 * brisk, firm * 0.9); let low: Float = max(-spare, min(-1.5, -most - bend)), high: Float = min(spare, max(1.5, most - bend)); let w: Float = share < 0.6 ? 9 - 1.5 * brisk : 10 - brisk
             let jerk: Float = DriveCar.clamp(w * w * (over - lineV) - 2 * w * lineA, -120, 120); lineA = DriveCar.clamp(lineA + jerk * dt, low, high); lineV += lineA * dt
             // (while an arrow is down, and until the car goes along the road again, the place goes with it; from then on it is held)
             if railOn && (share > 0.02 || (abs(across) > 0.4 && letGo < 1)) { lineAt = place + 0.08 * lineV; lineSum *= 1 - min(1, 3 * dt) } else { lineAt += lineV * dt }
@@ -288,11 +295,11 @@ final class DriveCar {
             want += (led - want) * near
         } else { lineOn = false }
         if light && near > 0 {
-            let since: Float = DriveCar.clamp((letGo - 0.12) / 0.5, 0, 1); let line: Float = DriveCar.clamp(-off * u / 0.9, -2.2, 2.2), follow: Float = DriveCar.clamp(0.5 * roadSoon * u * u, -2.5, 2.5)
+            let since: Float = DriveCar.clamp((letGo - 0.12) / 0.5, 0, 1); let line: Float = DriveCar.clamp(-off * u / 0.9, -2.2, 2.2), follow: Float = DriveCar.clamp(0.8 * roadSoon * u * u, -0.8 * most, 0.8 * most)
             want += (line * since + follow * (1 - share)) * near
         }
         helped = (want - raw) / most
-        let going: Float = want * sideWant >= 0 && abs(want) > abs(sideWant) ? 42 : 70; let quick: Float = going + (full ? 40 * near : 0)
+        let going: Float = want * sideWant >= 0 && abs(want) > abs(sideWant) ? 42 : 70; let quick: Float = min(going + (full ? 40 * near : 0), 3 * au + 5)          // (at a walk slower: the car's turning would snap from nothing to 27 degrees a second within a tenth)
         sideWant += DriveCar.clamp(want - sideWant, -quick * dt, quick * dt)
         let part: Float = DriveCar.clamp(sideWant / most, -0.95, 0.95); let bent: Float = DriveCar.clamp(part * most / v2, -0.2, 0.2)
         let front: Float = slipF * DriveCar.slipFor(part), rear: Float = slipR * DriveCar.slipFor(part * 0.94); let rolling: Float = DriveCar.clamp((au - 2) / 8, 0, 1)
@@ -661,6 +668,8 @@ final class DriveEye {
     /// Set by the game: is there a road, its direction and bend at the car, how far left of the pictures' own line the car stands (m), and how far the
     /// camera may go all round with a car that stands across the road, where there are pictures from every side (0 to 1).
     var roadOn: Bool = false, roadYaw: Float = 0, roadBend: Float = 0, place: Float = 0, open: Float = 0
+    /// And the road's smoothed direction where the camera hangs.
+    var roadBack: Float = 0
     private var swayNow: Float = 0
     /// x as it is while small, then less and less, never past `most`.
     static func soft(_ x: Float, _ free: Float, _ most: Float) -> Float {
@@ -680,7 +689,7 @@ final class DriveEye {
         hdV += (w * w * err - 2 * w * hdV) * dt; hd += hdV * dt
         var hs: Float = hd          // the heading as the pictures allow it
         if byRoad && film {
-            let gone: Float = hd - roadYaw + roadBend * 6.4; let rel: Float = atan2(sin(gone), cos(gone)); hs = hd + (DriveEye.soft(rel, 0.03, 0.046) - rel) * (1 - open)          // (the road's direction where the camera is)
+            let gone: Float = hd - roadBack; let rel: Float = atan2(sin(gone), cos(gone)); hs = hd + (DriveEye.soft(rel, 0.015, 0.046) - rel) * (1 - open)          // (the road's direction where the camera is)
         }
         let slow: Float = 1 - exp(-dt * 2.4), calm: Float = 1 - exp(-dt * 4); pushNow += (ax - pushNow) * calm; push += (pushNow - push) * calm;          // (twice eased: a gear change does not reach it)
         swayNow += (sideways - swayNow) * (byRoad ? slow * 1.6 : 1); sway += (swayNow - sway) * slow; kick += (gas * min(1, sp / 15) - kick) * (1 - exp(-dt * 2))
@@ -691,7 +700,7 @@ final class DriveEye {
         if abs(z - ground) > 3 { ground = z; groundV = 0 }
         let pull: Float = film ? DriveCar.clamp(push * 0.045, -0.42, 0.42) : DriveCar.clamp(push * 0.09, -0.9, 0.75)
         let reach: Float = back + pull + (film ? 0.38 * far : 0), swing: Float = (lookYaw * lookYaw + lookPitch * lookPitch).squareRoot(), fw: Float = max(0, 1 - swing * 1.5)
-        let behind: Float = DriveCar.clamp(1 - (abs(lookYaw) - 0.03) / 0.1, 0, 1), side: Float = DriveCar.clamp(sway * (film ? -0.02 : -0.05), -0.6, 0.6) * behind
+        let behind: Float = DriveCar.clamp(1 - (abs(lookYaw) - 0.03) / 0.1, 0, 1), swung: Float = DriveCar.clamp(sway * (film ? (byRoad ? -0.012 : -0.02) : -0.05), -0.6, 0.6) * behind, side: Float = byRoad && film ? 0 : swung
         let ah: Float = hs + lookYaw; let ca: Float = cos(ah), sa: Float = sin(ah), flat: Float = reach * cos(lookPitch), low: Float = ground - z
         // (the cloud's camera a little higher, and higher still under the brakes: lower, the wing's edge covers the side mirrors as the body dives)
         let lifted: Float = film ? 0.06 + DriveCar.clamp(-push * 0.010, -0.02, 0.10) : DriveCar.clamp(push * 0.012, -0.12, 0.06)
@@ -701,13 +710,13 @@ final class DriveEye {
         let to = SIMD3<Float>(ch * ahead - sh * over - eye.x, sh * ahead + ch * over - eye.y, low + 0.75 + height * fw + slope * ahead - eye.z)
         yaw = atan2(to.y, to.x); pitch = atan2(to.z, (to.x * to.x + to.y * to.y).squareRoot())
         if byRoad && film {          // (beside the pictures' line: as far as they go; where it looks stays)
-            let lx: Float = -sin(roadYaw), ly: Float = cos(roadYaw); let there: Float = place + eye.x * lx + eye.y * ly
+            let lx: Float = -sin(roadYaw), ly: Float = cos(roadYaw); let there: Float = place + eye.x * lx + eye.y * ly + swung
             var kept: Float = there > 0 ? DriveEye.soft(there, 2.2, 3.35) : DriveEye.soft(there, 1.0, 1.7)
             if open > 0 { let rails: Float = there > 0 ? DriveEye.soft(there, 4.5, 6.6) : DriveEye.soft(there, 1.8, 3.0); kept += (rails - kept) * open }          // (all round: between the rails)
-            let over: Float = (kept - there) * behind
+            let over: Float = (kept - there) * behind + swung          // (in a bend it swings out by a hand's breadth or two, and looks on where it looked)
             eye.x += lx * over; eye.y += ly * over
             // (the pictures look 9 degrees to the left of the road, 3.8 either side of that is all there is)
-            let turnedBy: Float = yaw - (roadYaw - roadBend * 6.4 + 0.158); let rel: Float = atan2(sin(turnedBy), cos(turnedBy)); yaw += (DriveEye.soft(rel, 0.036, 0.053) - rel) * behind * (1 - open)
+            let turnedBy: Float = yaw - (roadBack + 0.158); let rel: Float = atan2(sin(turnedBy), cos(turnedBy)); yaw += (DriveEye.soft(rel, 0.036, 0.053) - rel) * behind * (1 - open)
         }
         fov = film ? 38.07 + wide : 50 + sp * 0.11 + kick * 3
     }
@@ -2470,7 +2479,9 @@ final class DriveMode {
         if camPos == .zero || simd_length(camPos - want) > 30 { camPos = want } else { camPos.x = want.x; camPos.y = want.y; camPos.z += (want.z - camPos.z) * (1 - exp(-dt * (3 + 5 * ovalOver))) }
         if chasing {
             if chase.steady {
-                let at = route.road(at: car.pos, near: routeIndex); chase.roadOn = true; chase.roadYaw = at.yaw; chase.roadBend = at.bend; chase.open = (seenOnly ? openNow : 1) * max(0, min(1, (turnedOff - 0.05) / 0.25))
+                let at = route.road(at: car.pos, near: routeIndex); chase.roadOn = true; chase.roadYaw = at.yaw; chase.roadBend = at.bend; let o: SIMD3<Float> = route.points[routeIndex]
+                chase.roadBack = route.calmYaw(at: route.along[routeIndex] + (car.pos.x - o.x) * cos(at.yaw) + (car.pos.y - o.y) * sin(at.yaw) - 6.4)
+                chase.open = (seenOnly ? openNow : 1) * max(0, min(1, (turnedOff - 0.05) / 0.25))
                 chase.place = simd_dot(car.pos - at.line, SIMD2<Float>(-sin(at.yaw), cos(at.yaw)))
             }
             chase.step(dt, car.yaw, car.u, car.v, car.r, car.ax, car.ay, car.z, route.road(at: car.pos, near: routeIndex).climb, th, seenOnly ? turned : lookYaw, lookPitch, backs[camMode] + back2 - 5.98, ups[camMode] - ovalDown, filmCam ? 4.0 : 3.2, filmCam ? 1.6 : 0, filmCam ? 0.2 : 0.25, filmCam)
