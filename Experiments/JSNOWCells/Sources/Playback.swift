@@ -525,12 +525,49 @@ final class Playback {
     // fitted to 121 places; under it a quiet grey, never black. d: the camera's axes as in PMB, .w of the first two: the frame's size in pixels)
     struct RGM { half4 colour [[color(0)]]; };
     struct RGD { float4 ahead; float4 right; float4 up; };
-    fragment RGM rg_mix(PBF in [[stage_in]], constant RGD &d [[buffer(2)]], half4 a [[color(0)]], half4 b [[color(1)]]) {
-        float wa = float(a.a) * float(a.a), wb = float(b.a) * float(b.a), w = wa + wb; RGM o; if (w > 0.0) { o.colour = half4(mix(a.rgb, b.rgb, half(wb / w)), 1.0h); return o; }
-        float2 e = float2(in.position.x / d.ahead.w * 2.0 - 1.0, 1.0 - in.position.y / d.right.w * 2.0); float3 l = normalize(d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y);
+    static inline half3 rg_sky(float2 at, constant RGD &d) {
+        float2 e = float2(at.x / d.ahead.w * 2.0 - 1.0, 1.0 - at.y / d.right.w * 2.0); float3 l = normalize(d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y);
         float s = dot(l, float3(-0.37489, 0.55580, 0.74198)), z = clamp(l.z, 0.12, 0.36);
         float3 sky = float3(0.6712, 0.7039, 0.7488) - float3(0.9857, 0.8707, 0.5718) * z + float3(-0.0539, -0.0038, 0.0471) * s + float3(0.2803, 0.2597, 0.2241) * (s * s) + float3(0.1472, 0.1523, 0.1650) * (s * s * s);
-        o.colour = half4(half3(mix(float3(0.27, 0.28, 0.27), clamp(sky, 0.0, 1.0), smoothstep(0.02, 0.10, l.z))), 1.0h); return o; }
+        return half3(mix(float3(0.27, 0.28, 0.27), clamp(sky, 0.0, 1.0), smoothstep(0.02, 0.10, l.z))); }
+    fragment RGM rg_mix(PBF in [[stage_in]], constant RGD &d [[buffer(2)]], half4 a [[color(0)]], half4 b [[color(1)]]) {
+        float wa = float(a.a) * float(a.a), wb = float(b.a) * float(b.a), w = wa + wb; RGM o; o.colour = half4(w > 0.0 ? mix(a.rgb, b.rgb, half(wb / w)) : rg_sky(in.position.xy, d), 1.0h); return o; }
+    // ---- The same frame, each picture weighed by itself (24 December, evening). Laid over one another by depth, a picture taken eight metres away put its drawn-out
+    // leaves before the clean ones of the picture two metres away. Now each picture is drawn alone into colours of the tile (sh_*: its colour; how much it counts there:
+    // less towards its rim, less where one of its pixels is drawn out over more than two of the screen's; how near the thing is), then taken into the mean of all (sh_lay)
+    // by that times its share: the nearer it was taken, the more. The tile's colours: 0 the frame, 1 the mean and its 1/z, 2 one picture's colour, 3 the sum of the
+    // weights, 4 one picture's weight (its fourth root) and 1/z (under nought: what lies behind). g: x its share, y the cut-out, z how much drawn-out spots lose (0 to 1)
+    struct SHO { half4 c [[color(2)]]; half2 w [[color(4)]]; };
+    static inline half sh_root(float w) { return half(sqrt(sqrt(max(w, 1e-9)))); }
+    static inline half sh_near(float z) { return half(clamp((1.0 - (z - 0.2) * 1.25) * 3.28084, 4e-5, 8.0)); }          // (1 / metres out of the depth: 39.37 / 12)
+    static inline float sh_plain(float2 uv, float2 dx, float2 dy, constant float4 &g) {
+        float p = dot(dx, dx), q = dot(dy, dy), c = dot(dx, dy), m = 0.5 * (p + q), least = m - sqrt(max(m * m - (p * q - c * c), 0.0));          // (the picture's pixels to one of the screen's, along the way where they are fewest, squared)
+        return mix(1.0, clamp(least * 4.84, 5e-4, 1.0), g.z) * (rg_rim ? max(rg_rimmed(uv), 1e-4) : 1.0); }
+    fragment SHO sh_plain_f(PF0 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        SHO o; o.c = half4(rg_road(pic.sample(s, in.uv).rgb, in.gain), 1.0h); o.w = half2(sh_root(sh_plain(in.uv, dfdx(in.uv) * u.size.xy, dfdy(in.uv) * u.size.xy, g)), sh_near(in.position.z)); return o; }
+    fragment SHO sh_sea_f(PF3 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; PBV w; w.uv = in.uv; w.sea = in.sea;
+        SHO o; o.c = half4(pic.sample(s, pb_water(w, u)).rgb, 1.0h); o.w = half2(sh_root(sh_plain(in.uv, dx, dy, g)), sh_near(in.position.z)); return o; }
+    fragment SHO sh_cut_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((c.a - half(g.y)) * in.side < 0.0h) discard_fragment();
+        SHO o; o.c = half4(rg_road(c.rgb, in.gain), 1.0h); o.w = half2(sh_root(sh_plain(in.uv, dx, dy, g)), sh_near(in.position.z)); return o; }
+    fragment SHO sh_back_f(PF1 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half2 tw [[color(4)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; if (tw.y > 0.0h) discard_fragment();          // (never over what the picture sees in front)
+        SHO o; o.c = half4(pic.sample(s, in.uv).rgb, 1.0h); o.w = half2(sh_root(sh_plain(in.uv, dx, dy, g) * (in.trust > 0.002h ? 1e-3 : 2e-4)), -sh_near(in.position.z)); return o; }
+    fragment SHO sh_edge_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half4 tc [[color(2)]], half2 tw [[color(4)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy;
+        half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); float e = clamp((float(c.a) - 0.06) * 1.13636, 0.0, 1.0); if (e < 0.03) discard_fragment();
+        float2 pixel = 0.5 / u.size.xy, low = in.box.xy - pixel, high = in.box.zw + pixel; if (e < 0.9 && (in.uv.x < low.x || in.uv.y < low.y || in.uv.x >= high.x || in.uv.y >= high.y)) discard_fragment();
+        float w = sh_plain(in.uv, dx, dy, g), was = float(tw.x); was *= was; was *= was; half3 on = rg_road(c.rgb, in.gain); half near = sh_near(in.position.z); SHO o;
+        if (tw.x <= 0.0h) { o.c = half4(on, 1.0h); o.w = half2(sh_root(w * e), near); return o; }
+        o.c = half4(mix(tc.rgb, on, half(e)), 1.0h); o.w = half2(sh_root(mix(was, w, e)), e > 0.5 ? near : tw.y); return o; }
+    struct SHL { half4 mean [[color(1)]]; half4 c [[color(2)]]; float sum [[color(3)]]; half2 w [[color(4)]]; };
+    vertex PBF sh_all(uint v [[vertex_id]]) { PBF o; o.position = float4(v == 1 ? 3.0 : -1.0, v == 2 ? 3.0 : -1.0, 1.0, 1.0); return o; }          // (at the farthest: the depth is free for the next picture)
+    fragment SHL sh_lay(PBF in [[stage_in]], constant float4 &g [[buffer(2)]], half4 mean [[color(1)]], half4 c [[color(2)]], float sum [[color(3)]], half2 w [[color(4)]]) {
+        float k = float(w.x); k *= k; k *= k; k *= g.x; SHL o; o.c = half4(0.0h); o.w = half2(0.0h); o.sum = sum + k; o.mean = k > 0.0 ? mix(mean, half4(c.rgb, abs(w.y)), half(k / (sum + k))) : mean; return o; }
+    struct SHE { half4 colour [[color(0)]]; float depth [[depth(any)]]; };
+    fragment SHE sh_end(PBF in [[stage_in]], constant RGD &d [[buffer(2)]], half4 mean [[color(1)]], float sum [[color(3)]]) {
+        SHE o; if (sum > 0.0) { o.colour = half4(mean.rgb, 1.0h); o.depth = clamp(0.2 + 0.8 * (1.0 - float(mean.a) * 0.3048), 0.0, 1.0); } else { o.colour = half4(rg_sky(in.position.xy, d), 1.0h); o.depth = 1.0; } return o; }
     // The car from any side: one of the pictures taken round it, laid on the car's own axes as pk_vert does it. g: how much of it shows; the wheels' turn
     // (rad) on the left and on the right, how far they turn while a frame stands (rad)
     constant float RK_FRONT = 1.41, RK_REAR = -1.245, RK_UP = 0.362, RK_RIM = 0.272;          // (the axles and the rims' size in the car's axes, metres)
@@ -1059,7 +1096,7 @@ final class Playback {
     /// Once a frame, before anything is encoded: is the camera (inches, the engine's own) on the views' line and looking along it,
     /// and are the two views it stands between on the GPU? Sets `Playback.drawing`. The views round the camera are asked for.
     func choose(eye e: SIMD3<Float>, forward f: SIMD3<Float>, fov: Float, driving: Bool) {
-        Playback.drawing = false; pair = nil; carPair = nil; lone = 0; ringNow = nil; turnNow = nil; eyeNow = SIMD4<Float>(e / inchesPerMetre, noSheen ? 0 : 1)
+        Playback.drawing = false; pair = nil; carPair = nil; lone = 0; ringNow = nil; shotsNow = []; turnNow = nil; eyeNow = SIMD4<Float>(e / inchesPerMetre, noSheen ? 0 : 1)
         chooseTurn(eye: e / inchesPerMetre)
         guard driving, views.count >= 2, indices != nil else { why = views.isEmpty ? "no views (\(fetchState))" : "not driving"; return }
         let p = e / inchesPerMetre; let now: Double = CACurrentMediaTime(); let dt: Double = max(0.001, min(0.1, now - lastTime))
@@ -1074,7 +1111,7 @@ final class Playback {
             guard !ring.isEmpty, ringReady, !way.depth16, bd < 60 * 60 else { return false }
             // (the views down the road are kept where the camera will be when it is back behind the car)
             if !small { keepRound(max(0, nearest(Playback.around.car).0 - 2), whole: false) }
-            if !chooseRing(eye: p, forward: f, fov: fov) { return false }
+            shotsNow = []; if !(shotsReady && !ringOld && chooseShots(eye: p, forward: f, fov: fov, near: best, dt: dt)) { if !chooseRing(eye: p, forward: f, fov: fov) { return false } }
             let n: Int = min(best, views.count - 2); pair = (n, n + 1, 0); Playback.drawing = true; framesFromViews += 1; framesFromRing += 1; why = ""
             if !liveCar, let c = stand(p, carViews, near: best) {
                 lock.lock(); let both = held[carViews[c.0].name] != nil && held[carViews[c.1].name] != nil; lock.unlock(); if both { carPair = steadyCar(c, dt, jumped: jumped); framesCar += 1 }
@@ -1264,6 +1301,13 @@ final class Playback {
         if open > 0.02, blurRoom(target), let sc = sceneColour { rp.colorAttachments[0].texture = sc } else { open = 0 }
         rp.colorAttachments[1].texture = other; rp.colorAttachments[1].loadAction = .clear; rp.colorAttachments[1].storeAction = .dontCare; rp.colorAttachments[1].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
         rp.depthAttachment.texture = open > 0 ? sceneDepth : depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = open > 0 ? .store : .dontCare; rp.depthAttachment.clearDepth = 1
+        // (a frame of pictures right round the car: its scenery is made in a pass before this one, which goes on from there)
+        var shot = false
+        if !shotsNow.isEmpty, blurRoom(target), let sd = sceneDepth, let into = rp.colorAttachments[0].texture {
+            let time = Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 3600)), blow: Float = way.still ? 0 : (oldWind ? 1 : air), swell: Float = way.still ? 0 : (oldWind ? 1 : 0.35 + 0.3 * air)
+            piecesDrawn = 0; drawsSent = 0; shot = encodeShots(cb, colour: into, far: sd, vp: vp, ground: carNow.0.z, clock: time, gust: oldWind ? SIMD4<Float>(1, 1, 1, 1) : SIMD4<Float>(1, 0.3, 0.4, 0.5), breeze: blow, tide: swell)
+            if shot { rp.colorAttachments[0].loadAction = .load; rp.depthAttachment.texture = sd; rp.depthAttachment.loadAction = .load } else { return false }
+        }
         // (the car's shadow is thrown before the frame's own pass, and laid in it, below)
         var stood: CarShadow.Stand? = nil, thrown: CarShadow.CLU? = nil
         if carPair != nil || turnNow != nil {
@@ -1273,7 +1317,7 @@ final class Playback {
         let solidNow: Bool = thrown != nil && target.pixelFormat == .bgra8Unorm && solidCar(cb, like: target, vp: vp, now: carNow)
         let stamp: Int = lastOne ? (meter?.begin(rp) ?? -1) : -1
         guard var enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }
-        enc.label = "cloud views"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0); piecesDrawn = 0; drawsSent = 0
+        enc.label = "cloud views"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0); if !shot { piecesDrawn = 0; drawsSent = 0 }
         if lastOne {
             freshNow = false; for k in [a, b] { if shownOnce.insert(views[k].name).inserted { freshNow = true } }
             if shownOnce.count > 60 { shownOnce = [views[a].name, views[b].name] }
@@ -1337,7 +1381,8 @@ final class Playback {
         enc.setDepthStencilState(dw)
         let va = views[a], vb = views[b]; var w: Float = mixNow; if lone != 0 { w = lone < 0 ? 0 : 1 }
         let one: Bool = new && way.one || new && lone != 0
-        if ringNow != nil { drawRing(enc, vp: vp, ground: carNow.0.z, clock: clock, gust: gust, breeze: breeze, tide: tide) }
+        if shot { }
+        else if ringNow != nil { drawRing(enc, vp: vp, ground: carNow.0.z, clock: clock, gust: gust, breeze: breeze, tide: tide) }
         else if !way.sorted, let A = ha, let B = hb, let fileA = A.file, let fileB = B.file {
             var ua = uniforms(va, vp: vp, from: 0.2, over: 0.8), ub = uniforms(vb, vp: vp, from: 0.2, over: 0.8); ub.p.w = 12 * 1.12; ua.q = gust; ub.q = gust
             say(&ua); enc.setVertexBuffer(fileA, offset: 0, index: 0); enc.setFragmentTexture(A.picture, index: 0)
@@ -1409,9 +1454,11 @@ final class Playback {
         let rest: Float = 0.03; var m = SIMD4<Float>(w, rest, rest, rest)
         if one { m.y = rest * (1 - soft((w - 0.9) * 10)); m.z = rest * soft(w * 10) }
         let newMix: MTLRenderPipelineState? = new ? quick[Playback.fastKey(6, false, 0, way.depth16)] : nil
+        if !shot {
         enc.setDepthStencilState(dn); enc.setRenderPipelineState((ringNow != nil ? pipe("pb_full", "rg_mix", format) : nil) ?? newMix ?? oldMix); enc.setFragmentBytes(&m, length: 16, index: 1)
         if ringNow != nil { var ways: [SIMD4<Float>] = Playback.axes(vp, Float(target.width), Float(target.height)); enc.setFragmentBytes(&ways, length: 48, index: 2) }
         enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+        }
         if open > 0 {
             if over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }          // (birds and leaves stand in the scenery's depth)
             enc.endEncoding()
@@ -1874,9 +1921,121 @@ final class Playback {
     private func rearShare(_ d: Float) -> Float { let off: Float = min(d, 360 - d); return off >= 14 ? 0 : max(0.001, min(1, (8 - off) / 3)) }
     private func roundShare(_ d: Float) -> Float { let off: Float = min(d, 360 - d); return max(0, min(1, (off - 8) / 6)) }
 
+    // ---- Each picture weighed by itself (sh_* in the shaders). -ring-old: laid over one another by depth, as before; -ring-most N: at most so many pictures a frame (10)
+    /// One picture of this frame: v, its pixels and tangents, on the GPU; share: how much it counts; loss: how much its drawn-out spots lose (0 to 1).
+    private struct Shot { let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); let share: Float; let loss: Float }
+    private var shotsNow: [Shot] = [], shotPipes: [Int: MTLRenderPipelineState] = [:], shotsReady = false, shotSeen: [String: Double] = [:], shotSharp: Float = 4, shotTiles: [MTLTexture] = []
+    private let ringOld = LaunchArgs.all.contains("-ring-old")
+    private let shotMost: Int = { if let k = LaunchArgs.all.lastIndex(of: "-ring-most"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]), v >= 3 { return v }; return 10 }()
+    /// Which pictures show this frame and how much each counts: the nearer to the camera it was taken the more, with the fourth power; the first one left out counts nought, so
+    /// that none comes or goes at once. A camera that stands comes to rest on the nearest ones, so that nothing is seen double.
+    private func chooseShots(eye p: SIMD3<Float>, forward f: SIMD3<Float>, fov: Float, near best: Int, dt: Double) -> Bool {
+        guard softPack, ringSoft, ring.count > ringLow else { return false }
+        let now: Double = CACurrentMediaTime(), gone: Double = now - ringSaw; ringSaw = now; if gone > 0.2 { shotSeen = [:]; shotSharp = 4 }
+        ringStood = speed < 0.25 ? ringStood + dt : 0; let sharp: Float = ringStood > 0.35 && !ringDouble ? 12 : 4, step: Float = Float(dt) * 9; shotSharp += max(-step * 3, min(step, sharp - shotSharp))
+        let half: Float = atan(tan(fov * 0.5 * Float.pi / 180) * 2868 / 1320) + 0.035, heading: Float = atan2(f.y, f.x); let k: Int = ringPlace(Playback.around.car).0; let yaw: Float = ring[0][k].yaw; wayAhead = SIMD3<Float>(cos(yaw), sin(yaw), 0)
+        func apart(_ a: Float, _ b: Float) -> Float { let d: Float = a - b; return abs(atan2(sin(d), cos(d))) }
+        func soft(_ x: Float) -> Float { let q: Float = max(0, min(1, x)); return q * q * (3 - 2 * q) }
+        let swung: Float = apart(heading, yaw); ringSwing = soft((swung - 0.12) / 0.45)
+        // (a camera that looks down the road sees the two views down the road, mixed as ever; the others only fill what those do not show, and come in as it turns)
+        let turned: Float = soft((swung - 0.055) / 0.25); let reach: Float = 13
+        struct One { let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); let far: Float; let low: Bool; let road: Int }
+        var all: [One] = []
+        lock.lock()
+        for line in ring { for j in max(0, k - 5)..<min(line.count, k + 6) {
+            let q: RingView = line[j]; let d: Float = simd_length(q.v.pos - p); if d >= reach { continue }
+            if apart(heading, atan2(q.v.forward.y, q.v.forward.x)) > atan(q.tan.0) + half { continue }
+            guard let h = ringHeld[q.v.name], h.starts.count == 17 else { continue }; all.append(One(v: q.v, h: h, size: q.size, tan: q.tan, far: d, low: q.v.forward.z < -0.6, road: -1))
+        } }
+        for j in max(0, best - 5)...min(views.count - 1, best + 5) {
+            let v: View = views[j]; let d: Float = simd_length(v.pos - p); if d >= reach || apart(heading, atan2(v.forward.y, v.forward.x)) > atan(tanH) + half { continue }
+            guard let h = held[v.name], h.starts.count == 17 else { continue }; all.append(One(v: v, h: h, size: size, tan: (tanH, tanV), far: d, low: false, road: j))
+        }
+        lock.unlock()
+        all.sort { $0.far < $1.far }; if all.count < 2 { return false }
+        let main: [Float] = all.filter { !$0.low }.map { $0.far }; let cut: Float = main.count > shotMost ? main[shotMost] : reach; let e: Float = shotSharp
+        func close(_ d: Float) -> Float { return pow(0.8 / (d + 0.4), e) }
+        let least: Float = close(cut), full: Float = max(close(main.first ?? 0), 1e-20); var pairA = -1, pairB = -1
+        if let (a, b, t) = stand(p, views, near: best) { pairA = a; pairB = b; if turned < 1 { setMix(a, b, t, dt) } }
+        var out: [Shot] = [], seen: [String: Double] = [:]
+        for q in all {
+            var s: Float = max(0, close(q.far) - least) / full * (q.low ? 0.05 : 1)
+            // (one that has just come from the disk comes in over a fifth of a second)
+            let since: Double = shotSeen[q.v.name] ?? (shotSeen.isEmpty ? now - 1 : now); seen[q.v.name] = since; s *= max(0.001, soft(Float(now - since) * 5))
+            if turned < 1 {
+                var plain: Float = 1e-3 * s; if q.road >= 0 && q.road == pairA { let w: Float = 1.03 - mixNow; plain = w * w } else if q.road >= 0 && q.road == pairB { let w: Float = 0.03 + mixNow; plain = w * w }
+                s = plain + (s - plain) * turned
+            }
+            if s <= 1e-9 { continue }
+            out.append(Shot(v: q.v, h: q.h, size: q.size, tan: q.tan, share: s, loss: turned))
+        }
+        shotSeen = seen; if out.isEmpty { return false }
+        shotsNow = out; ringNow = []; return true
+    }
+    private func warmShots(_ format: MTLPixelFormat) {
+        guard !ringOld, let lib = library else { return }
+        let kinds: [(String, String)] = [("pf_still", "sh_plain_f"), ("pf_wind", "sh_plain_f"), ("pf_sea", "sh_sea_f"), ("pf_cut", "sh_cut_f"), ("pf_cutwind", "sh_cut_f"), ("pf_back", "sh_back_f"), ("pf_cut", "sh_edge_f"), ("pf_cutwind", "sh_edge_f")]
+        let tile: [MTLPixelFormat] = [format, .rgba16Float, .rgba8Unorm, .r32Float, .rg16Float]; var made: [Int: MTLRenderPipelineState] = [:]
+        func build(_ vert: String, _ frag: String, rim: Bool, writes: [Int]) throws -> MTLRenderPipelineState {
+            var r: Bool = rim, no: Bool = false; let cv = MTLFunctionConstantValues(); cv.setConstantValue(&r, type: .bool, index: 4); cv.setConstantValue(&no, type: .bool, index: 5)
+            let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: vert); d.fragmentFunction = try lib.makeFunction(name: frag, constantValues: cv); d.depthAttachmentPixelFormat = .depth32Float
+            for i in 0..<5 { d.colorAttachments[i].pixelFormat = tile[i]; d.colorAttachments[i].writeMask = writes.contains(i) ? .all : [] }
+            return try device.makeRenderPipelineState(descriptor: d)
+        }
+        do {
+            for kind in 0..<8 { for rim in [false, true] { made[kind * 2 + (rim ? 1 : 0)] = try build(kinds[kind].0, kinds[kind].1, rim: rim, writes: [2, 4]) } }
+            made[16] = try build("sh_all", "sh_lay", rim: false, writes: [1, 2, 3, 4]); made[17] = try build("sh_all", "sh_end", rim: false, writes: [0])
+        } catch {
+            NSLog("CELLS PLAYBACK ring shots: %@", "\(error)"); lock.lock(); why = "ring shots: \(error)"; ringErrors += 1; lock.unlock(); return
+        }
+        lock.lock(); shotPipes = made; shotsReady = true; lock.unlock()
+    }
+    /// The scenery of such a frame, in a pass of its own: `colour` gets it, `far` its depth (as the other passes have it).
+    private func encodeShots(_ cb: MTLCommandBuffer, colour: MTLTexture, far: MTLTexture, vp: simd_float4x4, ground: Float, clock: Float, gust: SIMD4<Float>, breeze: Float, tide: Float) -> Bool {
+        lock.lock(); let pipes2 = shotPipes; lock.unlock(); guard !shotsNow.isEmpty, let ib = indices, let sm = sampler, let lay = pipes2[16], let end = pipes2[17], let dw = depthWrite else { return false }
+        if shotTiles.count != 4 || shotTiles[0].width != colour.width || shotTiles[0].height != colour.height {
+            shotTiles = []
+            for f: MTLPixelFormat in [.rgba16Float, .rgba8Unorm, .r32Float, .rg16Float] {
+                let o = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: f, width: colour.width, height: colour.height, mipmapped: false); o.usage = .renderTarget; o.storageMode = .memoryless
+                guard let x = device.makeTexture(descriptor: o) else { return false }; shotTiles.append(x)
+            }
+        }
+        if depthFar == nil { let z = MTLDepthStencilDescriptor(); z.depthCompareFunction = .always; z.isDepthWriteEnabled = true; depthFar = device.makeDepthStencilState(descriptor: z) }
+        guard let free = depthFar else { return false }
+        let rp = MTLRenderPassDescriptor(); rp.colorAttachments[0].texture = colour; rp.colorAttachments[0].loadAction = .dontCare; rp.colorAttachments[0].storeAction = .store
+        for i in 0..<4 { let c: MTLRenderPassColorAttachmentDescriptor = rp.colorAttachments[i + 1]; c.texture = shotTiles[i]; c.loadAction = .clear; c.storeAction = .dontCare; c.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0) }
+        rp.depthAttachment.texture = far; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .store; rp.depthAttachment.clearDepth = 1
+        guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }
+        enc.label = "round the car"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0); let calm: Bool = breeze < 0.01, flat: Bool = tide < 0.01
+        for q in shotsNow {
+            var u: U = ringUniforms(q.v, vp, q.size, q.tan, nearer: 1); u.q = gust; u.eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, eyeNow.w * (1 + ringSwing)); u.r = SIMD4<Float>(clock, ground, breeze, tide)
+            let frame: Frame? = way.cull ? Frame(u.clip, vp) : nil; var g = SIMD4<Float>(q.share, 0.02, q.loss, 0)
+            enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&g, length: 16, index: 2)
+            enc.setVertexBuffer(q.h.pieces, offset: 0, index: 0); enc.setDepthStencilState(dw); var drawn = false
+            for (from, upTo) in [(0, 4), (5, 5), (6, 7)] {
+                enc.setFragmentTexture(from == 5 ? q.h.behind : q.h.picture, index: 0)
+                for grp in (from * 2)..<(upTo * 2 + 2) {
+                    let lo: Int = q.h.starts[grp], hi: Int = q.h.starts[grp + 1]; if lo == hi { continue }
+                    var kind: Int = grp / 2; if calm { kind = kind == 1 ? 0 : (kind == 4 ? 3 : (kind == 7 ? 6 : kind)) }; if flat && kind == 2 { kind = 0 }
+                    guard let pipe2 = pipes2[kind * 2 + grp % 2] else { continue }
+                    var run = -1, runEnd = 0, begun = false
+                    func send() { if run < 0 { return }; if !begun { begun = true; enc.setRenderPipelineState(pipe2) }; drawPieces(enc, ib, run, runEnd - run); drawn = true }
+                    for k in lo..<hi {
+                        let part: Part = q.h.parts[k]; if let f = frame, !f.shows(part) { continue }
+                        if run >= 0 && part.first - runEnd <= 40 { runEnd = part.first + part.count; continue }
+                        send(); run = part.first; runEnd = part.first + part.count
+                    }
+                    send()
+                }
+            }
+            if drawn { enc.setDepthStencilState(free); enc.setRenderPipelineState(lay); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3) }
+        }
+        var ways: [SIMD4<Float>] = Playback.axes(vp, Float(colour.width), Float(colour.height)); enc.setFragmentBytes(&ways, length: 48, index: 2)
+        enc.setDepthStencilState(free); enc.setRenderPipelineState(end); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); enc.endEncoding(); return true
+    }
     private static func ringKey(_ kind: Int, _ rim: Bool, _ second: Bool) -> Int { return kind * 4 + (rim ? 2 : 0) + (second ? 1 : 0) }
     private func warmRing(_ format: MTLPixelFormat) {
-        lock.lock(); ringReady = false; ringFormat = format; lock.unlock()
+        lock.lock(); ringReady = false; shotsReady = false; ringFormat = format; lock.unlock()
         guard let lib = library else { return }; let device = self.device
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let kinds: [(String, String)] = [("pf_still", "rg_plain_f"), ("pf_wind", "rg_plain_f"), ("pf_sea", "rg_sea_f"), ("pf_cut", "rg_cut_f"), ("pf_cutwind", "rg_cut_f"), ("pf_back", "rg_back_f"), ("pf_cut", "rg_edge_f"), ("pf_cutwind", "rg_edge_f")]
@@ -1896,7 +2055,7 @@ final class Playback {
                 return
             }
             guard let me = self else { return }
-            me.lock.lock(); if me.ringFormat == format { me.ringPipes = made; me.ringReady = true }; me.lock.unlock()
+            me.lock.lock(); if me.ringFormat == format { me.ringPipes = made; me.ringReady = true }; me.lock.unlock(); me.warmShots(format)
         }
     }
 
@@ -2036,7 +2195,7 @@ final class Playback {
                 "lastReasonForLevel": why, "picture": [size.0, size.1], "piecesDrawn": piecesDrawn, "liveCar": liveCar]
         out["gpuMsWorstAfterStart"] = worstLater; out["gpuMsMedianNewPicture"] = gpuFresh.at(0.5); out["gpuMsWorstNewPicture"] = worstFresh; out["framesWithNewPicture"] = gpuFresh.n; out["draws"] = drawsSent; out["onePass"] = joins; out["softPack"] = softPack
         out["gpuAllocatedMB"] = device.currentAllocatedSize / 1_000_000; if let m = meter { out["gpu"] = m.status(ways.map { $0.name }, plain: gpuAll.at(0.5)) }
-        if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "ready": ringReady] as [String: Any] }
+        if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "ready": ringReady] as [String: Any] }
         if let b = solid { out["solidCar"] = ["frames": b.frames, "maps": b.mapsDrawn, "above": b.highHeld.count] as [String: Any] }
         out["wind"] = Double(air); out["framesWithOneViewLate"] = framesLone; out["heldMB"] = heldBytes / 1_000_000; out["wholeRoad"] = allHeld; out["heldCount"] = held.count; out["roadMB"] = roadBytes / 1_000_000; out["way"] = way.name; out["newShaders"] = fastReady; out["mix"] = Double(mixNow); if !cost.isEmpty { out["cost"] = cost }
         return out
