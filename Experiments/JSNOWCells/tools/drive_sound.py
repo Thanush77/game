@@ -17,7 +17,7 @@ class Voice:
     def car(s, c, th, br, gear0, wet=0.3, hit=0.0, bump=0.0):
         """what DriveMode hands over once a frame (keep level with it)"""
         w = s.w; sp = math.hypot(c.u, c.v); cut = 0.12 if c.shiftT > 0 else 1
-        w[0] = c.rpm; w[1] = th * cut; w[2] = sp; w[3] = squeal(c, sp); w[4] = wet; w[5] = 1; w[7] = c.scrape; w[8] = c.railSide; w[9] = abs(c.u) / 0.345 / 6.2832 * 3.65; w[10] = c.absOn
+        w[0] = c.rpm; w[1] = c.pull; w[2] = sp; w[3] = squeal(c, sp); w[4] = wet; w[5] = 1; w[7] = c.scrape; w[8] = c.railSide; w[9] = abs(c.u) / 0.345 / 6.2832 * 3.65; w[10] = c.absOn
         if c.gear > gear0 and c.rpm > 5800 and th > 0.6: w[6] = 0.8
         elif c.gear < gear0 and c.rpm > 4200: w[6] = 0.45
         if hit > 0: w[12] = hit

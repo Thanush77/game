@@ -109,8 +109,17 @@ final class DriveCar {
     var steer: Float = 0, ax: Float = 0, ay: Float = 0, pitch: Float = 0, roll: Float = 0, hit: Float = 0, spin: Float = 0
     var throttle: Float = 0, brake: Float = 0, slide: Float = 0
     let m: Float = 1320, iz: Float = 2100, a: Float = 1.38, b: Float = 1.30, h: Float = 0.44, g: Float = 9.81, track: Float = 1.85
-    let muDry: Float = 1.48, muRear: Float = 1.06, sens: Float = 0.12, brakeMax: Float = 24_000
-    let cdA: Float = 0.55
+    let muRear: Float = 1.06, sens: Float = 0.12
+    /// Set against real GT3 cars since the evening of 24 December (Docs/SALTLINE-COMPARE.md; -soft-car: as before): springs three times as stiff, brakes that reach the
+    /// tyres' grip from any speed, the drag of a real wing, pedals let go at a foot's pace, slicks on a dry road.
+    var racing: Bool = DriveCar.feel("-soft-car") && DriveCar.feel("-noon-car")
+    var muDry: Float { return racing ? 1.55 : 1.48 }
+    /// What the water takes off the grip: nothing on the daylight road, whose 0.3 lies in its low places only.
+    private var damp: Float { return racing ? 1 - 0.22 * DriveCar.clamp((wet - 0.3) / 0.7, 0, 1) : 1 - 0.22 * wet }
+    var brakeMax: Float { return racing ? 36_000 : 24_000 }
+    var cdA: Float { return racing ? 0.64 : 0.55 }
+    /// How hard the engine really pulls (0 to 1): the foot, less what the gear change and the helps take off. The sound goes by it.
+    private(set) var enginePull: Float = 0
     /// What wing and floor press the car down with (m2): 3.0 gives 890 kg at 250 km/h, as a GT3 car has it. The road's tightest bend (radius 413 m) asks 2.0 g at
     /// 324 km/h; with the 1.9 of before the tyres gave 1.9 to 2.1 g there, the car ran wide; now 2.5 g.
     var clA: Float { return newGuide ? 3.0 : 1.9 }
@@ -209,7 +218,7 @@ final class DriveCar {
     /// In all three the side force builds up no faster than a hand turns a wheel, whatever it comes from (an arrow, a stick, a tilt), and the angle follows
     /// from the bend that force makes at this speed and how far each axle has to slip for it; the car's own turning is brought to that bend.
     private func wheel(_ ask: Float, _ au: Float, _ dt: Float) -> Float {
-        let down: Float = 0.5 * 1.225 * clA * u * u / m; let most: Float = muDry * (1 - 0.22 * wet) * (g + down) * 0.93          // m/s2
+        let down: Float = 0.5 * 1.225 * clA * u * u / m; let most: Float = muDry * damp * (g + down) * 0.93          // m/s2
         let share: Float = abs(ask); let v2: Float = max(au * au, 4); let full: Bool = laneHelp > 0.75, light: Bool = laneHelp > 0.01 && !full
         let raw: Float = ask * (light ? min(most, max(9.5, most * (1.1 - au / 60))) : most); var want: Float = raw, plain: Float = raw
         letGo = share < 0.02 ? letGo + dt : 0
@@ -245,7 +254,7 @@ final class DriveCar {
     /// What the tyres can give sideways at this speed (m/s2): the wing's push with it, a tyre's lesser grip under more load, the stones under one side.
     private var sideMost: Float {
         let down: Float = 0.5 * 1.225 * clA * u * u / m; let tired: Float = DriveCar.clamp(1 - sens * down / g, 0.75, 1), stones: Float = 1 - 0.175 * (gravelL + gravelR)
-        return muDry * (1 - 0.22 * wet) * (g + down) * tired * stones * 0.95
+        return muDry * damp * (g + down) * tired * stones * 0.95
     }
 
     /// The wheel since the afternoon of 24 December. The three ways of `wheel` are the same; new are
@@ -310,7 +319,7 @@ final class DriveCar {
     func ask(for bend: Float) -> Float {
         if !newSteer { return clampOne(atan((a + b) * bend) / max(lock(at: abs(u)), 0.01)) }
         if newGuide { return clampOne(bend * max(u * u, 4) / min(sideMost, 0.52 * abs(u) + 0.25)) }
-        let down: Float = 0.5 * 1.225 * clA * u * u / m; let most: Float = muDry * (1 - 0.22 * wet) * (g + down) * 0.93
+        let down: Float = 0.5 * 1.225 * clA * u * u / m; let most: Float = muDry * damp * (g + down) * 0.93
         return clampOne(bend * max(u * u, 4) / most)
     }
     private func clampOne(_ x: Float) -> Float { return max(-1, min(1, x)) }
@@ -344,8 +353,9 @@ final class DriveCar {
         // a foot takes a tenth of a second to press a pedal
         // (a good driver's: the first half at once, the rest squeezed; and just before the car stands the brake is eased, so that it stops without a jerk)
         let gasRate: Float = !newFeet ? 10 : (thFoot < 0.5 ? 12 : 4.5), brakeRate: Float = !newFeet ? 8 : (brFoot < 0.6 ? 14 : 6)
-        thFoot += DriveCar.clamp(thIn - thFoot, -14 * dt, gasRate * dt); brFoot += DriveCar.clamp(brIn - brFoot, -14 * dt, brakeRate * dt)
-        var th: Float = thFoot; let br: Float = newFeet && u > 0 && stillT < 0.1 ? brFoot * DriveCar.clamp(0.3 + 0.3 * au, 0, 1) : brFoot
+        let gasOff: Float = racing ? 9 : 14, brakeOff: Float = racing ? 6.5 : 14
+        thFoot += DriveCar.clamp(thIn - thFoot, -gasOff * dt, gasRate * dt); brFoot += DriveCar.clamp(brIn - brFoot, -brakeOff * dt, brakeRate * dt)
+        var th: Float = thFoot; let br: Float = newFeet && u > 0 && stillT < 0.1 ? brFoot * DriveCar.clamp((0.3 + 0.3 * au) * (racing ? 0.62 : 1), 0, 1) : brFoot
         if newFeet && br > 0.05 && u > 0.3 { th *= 1 - br }                      // (both pedals: the brake wins)
         if newGuide {
             // The game's road goes on turning between two frames: at 324 km/h by a tenth of a degree.
@@ -375,7 +385,7 @@ final class DriveCar {
 
         // What each tyre carries: its spring's push, and what the wheels and axles themselves move over; and what it can hold with it.
         let un: Float = m - ms; let dLong: Float = un * axNow * h / L * 0.5, dSide: Float = un * ayNow * h / track * 0.5
-        let rest0: SIMD4<Float> = restLoad; let base: Float = muDry * (1 - 0.22 * wet)
+        let rest0: SIMD4<Float> = restLoad; let base: Float = muDry * damp
         var cap = SIMD4<Float>(0, 0, 0, 0)
         for i in 0..<4 {
             let ahead: Float = i < 2 ? -dLong : dLong, aside: Float = i % 2 == 0 ? -dSide : dSide
@@ -413,7 +423,7 @@ final class DriveCar {
         if brIn < 0.1 { brakeUp = true } else if u > 0.5 { brakeUp = false }
         let reversing: Bool = stillT > (newFeet ? (brakeUp ? 0.15 : 1.5) : 0.45) && !parked
         if reversing {
-            drive = u > -8 ? -4_500 * R * br : 0; gearNow = 1; rpm += (1800 - rpm) * min(1, dt * 6); engineTorque = 0
+            drive = u > -8 ? -4_500 * R * br : 0; gearNow = 1; rpm += (1800 - rpm) * min(1, dt * 6); engineTorque = 0; enginePull = 0.3 * br
         } else {
             let roadRpm: Float = au / R * 9.5493
             shiftT = max(0, shiftT - dt)
@@ -424,7 +434,7 @@ final class DriveCar {
             let rpmWant: Float = max(slipRpm, turning * gearing); let chase: Float = blipT > 0 ? 30 : 14
             rpm += (rpmWant - rpm) * min(1, dt * (newGears && shiftT > 0 ? 32 : chase))       // (the revs fall to the next gear's within the change)
             let cut: Float = shiftT > 0 ? 0.1 : 1
-            engineTorque = th * DriveCar.torque(rpm) * cut * (1 - 0.6 * slip)
+            engineTorque = th * DriveCar.torque(rpm) * cut * (1 - 0.6 * slip); enginePull = th * cut
             drive = engineTorque * gearing * 0.9
             let lean: Float = min(1, abs(ayNow) / 8)
             if u > 1 {                                                         // engine braking, easing in as the throttle closes, less in a corner
@@ -458,7 +468,7 @@ final class DriveCar {
             if stop > 0 {
                 let way: Float = vl[i] >= 0 ? 1 : -1; let over: Float = DriveCar.clamp((-nx[i] * way - 1.2) * 2, 0, 0.9)
                 let beat: Float = left ? absT * 75 : absT * 75 + 1.9               // (the two sides' valves are not in step)
-                let share: Float = (newFeet ? 0.93 : 0.80) + 0.03 * sin(beat); let most: Float = share * hold[i] * (1 - over) * R * (1 + 4 * (1 - absHelp))
+                let share: Float = (newFeet ? (racing ? 0.965 : 0.93) : 0.80) + 0.03 * sin(beat); let most: Float = share * hold[i] * (1 - over) * R * (1 + 4 * (1 - absHelp))
                 if stop > most && au > 2 { stop = most; absOn = true }
             }
             // stability control brakes the front wheel that turns the car against its slide
@@ -528,7 +538,7 @@ final class DriveCar {
         else if gasFor > 0.3 && dn < 6000 && dn > 0 && sinceShift > 0.22 { next = -1 }
         else if liftFor > 1.5 && up > 5000 && nx > 3000 && sinceShift > 0.7 { next = 1 }
         if next == 0 || gearNow + next < 1 || gearNow + next > 6 { return }
-        gearNow += next; sinceShift = 0; shiftT = next > 0 ? 0.08 : 0.07; if next < 0 { blipT = 0.16 }
+        gearNow += next; sinceShift = 0; shiftT = next > 0 ? (racing ? 0.06 : 0.08) : 0.07; if next < 0 { blipT = 0.16 }
     }
 
     /// The rails. A corner of the car that nears one is braked so that it comes to rest just at the steel, over 60 ms whatever its speed
@@ -571,7 +581,7 @@ final class DriveCar {
         if newRail && nosed > 0 {
             let ahead: Float = atan2(-railNormal.x, railNormal.y) - yaw; let off: Float = atan2(sin(ahead), cos(ahead))
             if abs(off) > 0.06 && abs(off) < 2.3 {
-                let want: Float = DriveCar.clamp(off * 2.5, -1.1, 1.1); r += (want - r) * min(1, dt * 12)
+                let want: Float = DriveCar.clamp(off * 2.5, -1.1, 1.1); r += (want - r) * min(1, dt * (racing ? 24 : 12))
                 let toward: Float = (u * mx + v * my) * railSide
                 if abs(off) > 0.9 && toward > -0.5 { let back: Float = (toward + 0.5) * min(1, dt * 12) * railSide; u -= back * mx; v -= back * my }          // (square on: a little room to turn in)
             }
@@ -602,11 +612,13 @@ final class DriveCar {
         var my: Float = down * (0.55 * b - 0.45 * a) + ms * axs * h
         var mx: Float = ms * ays * h + engineTorque * 0.9
         let twist: Float = engineTorque * 0.9 / track          // (the engine rocks the body; the axle it drives hangs on the same body, so the tyres do not feel it)
-        let tilt: Float = (road[0] - road[1]) / track; let bar: Float = arbF * (rollB - tilt); mx -= bar
+        // (stiff: 3.2 bounces a second, half a degree of lean and a third of a degree of nod for each g. Before 1.9 a second, 1.6 and 1.0 degrees: a road car's)
+        let hard: Float = racing ? 2.9 : 1, calm: Float = racing ? 1.75 : 1
+        let tilt: Float = (road[0] - road[1]) / track; let bar: Float = arbF * (racing ? 2.2 : 1) * (rollB - tilt); mx -= bar
         let rest0: SIMD4<Float> = restLoad
         for i in 0..<4 {
             let x: Float = i < 2 ? a : -b, y: Float = i % 2 == 0 ? hw : -hw
-            let k: Float = i < 2 ? kF : kR, d: Float = (i < 2 ? dF : dR) * (newSprings ? 1.4 : 1)
+            let k: Float = (i < 2 ? kF : kR) * hard, d: Float = (i < 2 ? dF : dR) * (newSprings ? 1.4 : 1) * calm
             let c: Float = road[i] - (heave + x * pitchB + y * rollB)
             let cv: Float = -(heaveV + x * pitchV + y * rollV)
             var f: Float = k * c + d * cv
@@ -693,14 +705,14 @@ final class DriveEye {
         }
         let slow: Float = 1 - exp(-dt * 2.4), calm: Float = 1 - exp(-dt * 4); pushNow += (ax - pushNow) * calm; push += (pushNow - push) * calm;          // (twice eased: a gear change does not reach it)
         swayNow += (sideways - swayNow) * (byRoad ? slow * 1.6 : 1); sway += (swayNow - sway) * slow; kick += (gas * min(1, sp / 15) - kick) * (1 - exp(-dt * 2))
-        let speedy: Float = min(1, sp / 70); far += (speedy - far) * slow; wide += (1.6 * speedy + 0.3 * kick - wide) * (1 - exp(-dt * 0.9))
+        let speedy: Float = min(1, sp / 70); far += (speedy - far) * slow; let opens: Float = byRoad ? 1.3 * speedy + 0.1 * kick : 1.6 * speedy + 0.3 * kick; wide += (opens - wide) * (1 - exp(-dt * 0.9))
         slope += (climb - slope) * (1 - exp(-dt * 4))
         // (its own height: the road's climb is given to it, so that only the ground's roughness has to be smoothed)
         let g: Float = 5; groundV += (g * g * (z - ground) - 2 * g * groundV) * dt; ground += (groundV + climb * u) * dt
         if abs(z - ground) > 3 { ground = z; groundV = 0 }
         // (Andrew, 24 December: under the brakes the car grew by a fifth on the screen, as if it stretched. Now by less than two per cent of the distance: only felt)
         let pull: Float = film ? DriveCar.clamp(push * 0.012, -0.11, 0.11) : DriveCar.clamp(push * 0.09, -0.9, 0.75)
-        let reach: Float = back + pull + (film ? 0.38 * far : 0), swing: Float = (lookYaw * lookYaw + lookPitch * lookPitch).squareRoot(), fw: Float = max(0, 1 - swing * 1.5)
+        let reach: Float = back + pull + (film ? (byRoad ? 0.1 : 0.38) * far : 0), swing: Float = (lookYaw * lookYaw + lookPitch * lookPitch).squareRoot(), fw: Float = max(0, 1 - swing * 1.5)
         let behind: Float = DriveCar.clamp(1 - (abs(lookYaw) - 0.03) / 0.1, 0, 1), swung: Float = DriveCar.clamp(sway * (film ? (byRoad ? -0.012 : -0.02) : -0.05), -0.6, 0.6) * behind, side: Float = byRoad && film ? 0 : swung
         let ah: Float = hs + lookYaw; let ca: Float = cos(ah), sa: Float = sin(ah), flat: Float = reach * cos(lookPitch), low: Float = ground - z
         // (the cloud's camera a little higher, and higher still under the brakes: lower, the wing's edge covers the side mirrors as the body dives)
@@ -2313,7 +2325,8 @@ final class DriveMode {
         // The cloud's car (Playback.swift) moves with the springs, its rear tyres roll with the wheels' own speeds (each side its own: a locked or
         // spinning wheel shows), its lamps follow the brakes, and the rain lamp flashes four times a second under hard braking.
         do {
-            var m = Playback.motion; m.pitch = Playback.lean(car.pitchB, 0.03, 0.0425); m.roll = Playback.lean(car.rollB, 0.03, 0.0455); m.heave = Playback.lean(car.heave, 0.026, 0.038)      // (the picture can lean 0.045, 0.06, 0.05: softly up to that, never against it)
+            var m = Playback.motion; m.pitch = Playback.lean(car.pitchB, 0.03, 0.0425); m.roll = Playback.lean(car.rollB, 0.03, 0.0455); m.heave = Playback.lean(car.heave, 0.026, 0.038); if car.racing { m.roll /= 1.3; m.heave /= 1.3 }          // (what draws the body makes both 1.3 times larger: a stiff body is shown as it is)
+                 // (the picture can lean 0.045, 0.06, 0.05: softly up to that, never against it)
             let wl: Float = car.wheelW[2], wr: Float = car.wheelW[3]; let turn: Float = 2 * Float.pi
             m.turnL = (m.turnL + wl * dt).truncatingRemainder(dividingBy: turn); m.turnR = (m.turnR + wr * dt).truncatingRemainder(dividingBy: turn)
             let one: Float = 1.0 / 120; m.rateL = wl * one; m.rateR = wr * one
@@ -2411,7 +2424,7 @@ final class DriveMode {
         else if newTouch { haptics?.feel(dt: dt, speed: spNow, gear: car.gearNow, struck: struck, bumped: bumped, scrape: car.scrape, absOn: car.absOn, gravel: onGravel, slide: car.slide, edge: edge, wheelSpin: car.wheelSlip, waiting: waiting) }
         else { haptics?.step(dt: dt, speed: spNow, gear: car.gearNow, hit: car.hit, absOn: car.absOn, gravel: onGravel, slide: car.slide, wheelSpin: car.wheelSlip, waiting: waiting) }
         if let snd = sound {
-            let cut: Float = car.shiftT > 0 ? 0.12 : 1; let load: Float = waiting ? 0 : car.throttle * cut
+            let cut: Float = car.shiftT > 0 ? 0.12 : 1; let asked: Float = car.racing ? car.enginePull : car.throttle * cut; let load: Float = waiting ? 0 : asked
             let lowSpeed: Float = max(0, 1 - spNow / 22); let spinNoise: Float = min(1, car.wheelSlip) * lowSpeed
             let lockNoise: Float = car.brake > 0.9 && spNow > 4 ? 0.5 : 0
             let gravelNoise: Float = onGravel > 0 && spNow > 3 ? 0.3 : 0          // tyres on the shoulder's stones
