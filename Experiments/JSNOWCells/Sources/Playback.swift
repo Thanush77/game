@@ -294,7 +294,7 @@ final class Playback {
     private var other: MTLTexture?; private var depth: MTLTexture?
     private var allAsked = false
     /// The stretch's ends (metres), for driving it round and round: nil when it is not to be repeated.
-    var ends: (first: SIMD3<Float>, last: SIMD3<Float>, forward: SIMD3<Float>)? { return views.count >= 4 && !LaunchArgs.all.contains("-playback-once") ? (views[0].pos, views[views.count - 1].pos, views[views.count - 1].forward) : nil }
+    var ends: (first: SIMD3<Float>, last: SIMD3<Float>, forward: SIMD3<Float>, headFirst: SIMD3<Float>)? { return views.count >= 4 && !LaunchArgs.all.contains("-playback-once") ? (views[0].pos, views[views.count - 1].pos, views[views.count - 1].forward, views[0].forward) : nil }
     private var last = 0; private var pair: (Int, Int, Float)?; private var lone = 0          // lone: only the view behind (-1) or ahead (1) is on the GPU
     private var carPair: (Int, Int, Float)?
     private let stillAir = LaunchArgs.all.contains("-playback-still"), noOver = LaunchArgs.all.contains("-playback-bare"), costRun = LaunchArgs.all.contains("-playback-cost")
@@ -560,8 +560,14 @@ final class Playback {
         let round: Float = max(0.05, atan(tanH) - atan(hv * 2868 / 1320) + 0.03)
         return (round, up)
     }
+    /// The cloud's pictures are what the game looks like: nothing drawn from the level's own scenery is ever shown beside them.
+    static var rules: Bool { return (shared?.views.count ?? 0) >= 2 && !LaunchArgs.all.contains("-playback-mixed") }
+    /// How far a swipe may turn the camera round the car and up (radians) while there are only pictures looking down the road.
+    static let swipe: (round: Float, up: Float) = (0.11, 0.05)
+    /// Are the first pictures of the stretch in memory (the car goes round from its last to its first)?
+    var firstReady: Bool { guard views.count > 1 else { return true }; lock.lock(); defer { lock.unlock() }; return held[views[0].name] != nil && held[views[1].name] != nil }
     /// x as it is while small, then ever less, never past `most`.
-    private static func lean(_ x: Float, _ free: Float, _ most: Float) -> Float {
+    static func lean(_ x: Float, _ free: Float, _ most: Float) -> Float {
         let a: Float = abs(x); if a <= free { return x }
         let rest: Float = most - free; let y: Float = free + rest * tanh((a - free) / rest)
         return x < 0 ? -y : y
@@ -576,7 +582,11 @@ final class Playback {
     /// The chase camera's wish (metres, radians) brought softly within what the views can show: where it may stand, and what to add to its heading and pitch.
     func hold(eye: SIMD3<Float>, yaw: Float, pitch: Float, fov: Float) -> (eye: SIMD3<Float>, yaw: Float, pitch: Float) {
         guard views.count >= 2 else { return (eye, 0, 0) }
-        let (best, bd) = nearest(eye); guard bd < 20 * 20, let (a, b, t) = stand(eye, views, near: best) else { return (eye, 0, 0) }
+        var eye = eye
+        // (before the first picture or past the last the camera waits at that picture's place)
+        let v0 = views[0], v9 = views[views.count - 1]; let before: Float = simd_dot(eye - v0.pos, v0.forward), past: Float = simd_dot(eye - v9.pos, v9.forward)
+        if before < 0.05, simd_length(eye - v0.pos) < 60 { eye += v0.forward * (0.05 - before) } else if past > -0.05, simd_length(eye - v9.pos) < 60 { eye -= v9.forward * (past + 0.05) }
+        let (best, bd) = nearest(eye); guard bd < 30 * 30, let (a, b, t) = stand(eye, views, near: best) else { return (eye, 0, 0) }
         let va = views[a], vb = views[b]; let on: SIMD3<Float> = va.pos + (vb.pos - va.pos) * t, off: SIMD3<Float> = eye - on
         let side: Float = simd_dot(off, va.right); let sideNow: Float = Playback.lean(side, 2.6, Playback.mostSide - 0.1), upNow: Float = Playback.lean(off.z, 0.7, Playback.mostUp - 0.1)
         var e: SIMD3<Float> = eye + va.right * (sideNow - side); e.z += upNow - off.z

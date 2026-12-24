@@ -262,7 +262,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     let driveHUD = DriveHUDModel(); private var shownFps: Double = 120
     /// The debug line over the picture (frame rate, GPU time, tiles): off while driving unless -debug-hud.
     let debugText = LaunchArgs.all.contains("-debug-hud")
-    func nextCamera() { if let d = drive { d.camMode = (d.camMode + 1) % DriveMode.cameraNames.count } }
+    func nextCamera() { if Playback.rules { return }; if let d = drive { d.camMode = (d.camMode + 1) % DriveMode.cameraNames.count } }
     private var lastSpeedShown = -1, lastDriveStatus = 0.0
     /// Lasting marks on the world from play (scorched ground where fire burned), kept in saves: place (x, y, ground z, radius), strength.
     private var worldMarks: [(place: SIMD4<Float>, strength: Float)] = []
@@ -1360,6 +1360,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                 renderer.overlay?(enc, vpNow, view.colorPixelFormat)
                 cb.addCompletedHandler { c in pb.note(gpu: c.gpuEndTime - c.gpuStartTime) }
             }
+            else if drive != nil, Playback.rules { }                             // (a picture not there yet: a dark frame, never the level's own scenery)
             else if let d = drive, d.probe == 8 || d.probe == 9 { }            // self-driving test: the frame's fixed cost alone (clear, scale, present)
             else if gameMode, let level = host?.level, !level.isEmpty, level != packName { drawEnginePicture(enc, format: view.colorPixelFormat) }
             else {

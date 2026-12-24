@@ -1644,7 +1644,11 @@ final class DriveMode {
     }
 
     func freeLook(dx: Float, dy: Float) {
-        lookYaw -= dx * 0.0085; lookPitch = max(-0.12, min(1.0, lookPitch + dy * 0.005)); lookIdle = 0
+        lookIdle = 0
+        if Playback.rules {          // (the cloud's pictures look down the road: a swipe turns the camera as far as they reach, softly, and lets it back)
+            lookYaw = max(-0.6, min(0.6, lookYaw - dx * 0.0016)); lookPitch = max(-0.3, min(0.3, lookPitch + dy * 0.0012)); return
+        }
+        lookYaw -= dx * 0.0085; lookPitch = max(-0.12, min(1.0, lookPitch + dy * 0.005))
     }
 
     /// One frame: input, physics (4 sub-steps), the road's edges, the ground, the camera.
@@ -1719,8 +1723,9 @@ final class DriveMode {
         routeIndex = route.nearest(car.pos, near: routeIndex)
         // the stretch the cloud has painted, round and round: past its last picture the car goes on from the first, at the same speed and place across the road
         if let e = Playback.shared?.ends, Playback.drawnOnce, camMode < 3 {
-            let fwd = SIMD2<Float>(e.forward.x, e.forward.y), gap = SIMD2<Float>(camPos.x - e.last.x, camPos.y - e.last.y)
-            if simd_dot(gap, fwd) > -0.6, simd_length(gap) < 12 {
+            let fwd = SIMD2<Float>(e.forward.x, e.forward.y), fwdFirst = SIMD2<Float>(e.headFirst.x, e.headFirst.y), gap = SIMD2<Float>(camPos.x - e.last.x, camPos.y - e.last.y)
+            if car.u < 0, simd_dot(car.pos - SIMD2(e.first.x, e.first.y), fwdFirst) < 6.4 { car.u = 0 }          // (backwards past the first picture: it stops there)
+            if simd_dot(gap, fwd) > -0.6, simd_length(gap) < 12, Playback.shared?.firstReady ?? true {
                 let c0 = route.points[routeIndex], y0 = route.yaws[routeIndex]; let off: Float = simd_dot(car.pos - SIMD2(c0.x, c0.y), SIMD2(-sin(y0), cos(y0)))
                 var k = 0, bd = Float.greatestFiniteMagnitude; for (i, q) in route.points.enumerated() { let d = simd_length_squared(SIMD2(q.x - e.first.x, q.y - e.first.y)); if d < bd { bd = d; k = i } }
                 var gone: Float = 0; while k < route.points.count - 2, gone < 6.6 { gone += simd_length(SIMD2(route.points[k + 1].x - route.points[k].x, route.points[k + 1].y - route.points[k].y)); k += 1 }
@@ -1923,7 +1928,8 @@ final class DriveMode {
             hd += max(-0.09, min(0.09, car.r * 0.22)) * min(1, sp / 15) }          // and it looks a little into the bend, as a driver does
         var dh = hd - camHd; dh = atan2(sin(dh), cos(dh)); camHd += dh * (1 - exp(-dt * 3.6))
         if !looking { lookIdle += dt
-            if lookIdle > 2.2, sp > 3 { let k = 1 - exp(-dt * 1.8); lookYaw = atan2(sin(lookYaw), cos(lookYaw)) * (1 - k); lookPitch *= 1 - k }
+            if Playback.rules { let k: Float = 1 - exp(-dt * 3.5); lookYaw *= 1 - k; lookPitch *= 1 - k }
+            else if lookIdle > 2.2, sp > 3 { let k = 1 - exp(-dt * 1.8); lookYaw = atan2(sin(lookYaw), cos(lookYaw)) * (1 - k); lookPitch *= 1 - k }
         }
         // the chase camera is the one the cloud's pictures are taken with (bake.py, LOOK): 6 m behind the car, 1.9 m up, looking at a point
         // 4 m ahead of it, 0.95 m up and 1.6 m toward the sea, 74 degrees across; -wide-camera for the wider one before 23 December
@@ -1933,6 +1939,8 @@ final class DriveMode {
         let pull: Float = filmCam ? max(-0.4, min(0.4, camAx * 0.036)) : max(-0.9, min(0.75, camAx * 0.09)); let stretch: Float = filmCam ? 0.25 * min(1, sp / 70) : 0          // (at speed the car draws away a hand's breadth or two)
         let back: Float = backs[camMode] + pull + stretch
         let up: Float = ups[camMode] + max(-0.25, min(0.12, camAx * 0.025))
+        let seenOnly: Bool = Playback.rules; if seenOnly, camMode != 0 { camMode = 0 }
+        let lookYaw: Float = seenOnly ? Playback.lean(self.lookYaw, 0.03, Playback.swipe.round) : self.lookYaw, lookPitch: Float = seenOnly ? Playback.lean(self.lookPitch, 0.01, Playback.swipe.up) : self.lookPitch
         let ah: Float = camHd + lookYaw, cp: Float = cos(lookPitch), spi: Float = sin(lookPitch)
         let sideOn: Float = abs(lookYaw) < 0.05 ? 1 : 0; let side: Float = max(-0.6, min(0.6, -camAy * (filmCam ? 0.02 : 0.05))) * sideOn
         let ca: Float = cos(ah), sa: Float = sin(ah); let horiz: Float = back * cp
@@ -1965,7 +1973,7 @@ final class DriveMode {
         // the cloud's pictures reach only so far to the side and so far round: the camera leans on those limits softly, and in the far
         // lane or in a slide the car moves across the picture instead (without this the frame fell back to the level's own scenery)
         if filmCam, let pb = Playback.shared {
-            let near: Float = max(0, 1 - swing * 8)                      // (a swipe round the car is free of it)
+            let near: Float = seenOnly ? 1 : max(0, 1 - swing * 8)                      // (a swipe round the car is free of it)
             let held = pb.hold(eye: eye, yaw: camera.yaw, pitch: camera.pitchUp, fov: fov)
             if near > 0 {
                 camera.eye = (eye + (held.eye - eye) * near) * inchesPerMetre
