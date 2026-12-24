@@ -51,7 +51,7 @@ def main(car, out):
     # what can be seen from outside
     r = np.random.default_rng(4); n = 420; az = r.uniform(0, 2 * math.pi, n); d = r.uniform(3.2, 7, n); cams = np.ascontiguousarray(np.stack([.2 + d * np.cos(az), d * np.sin(az), r.uniform(.25, 3.0, n)], 1).astype(np.float32)); see = np.zeros(len(X[0]) + len(Tb), int)
     for f in (mid, 2, FRAMES - 3): tb = load(f); s = np.zeros(len(tb), np.int32); RT.seen(len(see), fp(tb), n, fp(cams), ip(s)); see += s[:len(see)]
-    keep = see[:len(X[0])] > 0; keepb = see[len(X[0]):] > 0; print('seen', keep.sum(), 'of', len(keep), 'body', keepb.sum(), 'of', len(keepb), round(time.time() - t0), 's', flush=True)
+    keep = see[:len(X[0])] > 0; keepb = np.ones(len(Tb), bool); print('seen', keep.sum(), 'of', len(keep), 'body', keepb.sum(), 'of', len(keepb), round(time.time() - t0), 's', flush=True)
     load(mid); C = {k: [] for k in 'pnmkf'}; tri = []; n0 = 0          # corners
     glass = np.array([table[n_][7] == 1 for n_ in order])
     for pt in np.unique(X[3]):
