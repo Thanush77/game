@@ -90,12 +90,16 @@ class Without:
     def flanks(s, p, L):
         """the mirrors with their feet, the doors' upper edge and the front wings, from a picture taken from the full height of the chase camera: on the hill the
         pictures were taken lower (the car stood level in them), and the wing hides all that. Drawn first. Second answer: on which side the place's own mirror is not whole"""
-        q = max(s.r, key=lambda r: r.e[2]); x, y, z = q.at[..., 0], q.at[..., 1], q.at[..., 2]; lab = label(q); out = []; poor = []; col = q.pic[..., :3] / np.maximum(q.pic[..., 3:], 1e-3)
-        u, v = p.pixel(q.at); f = lambda a, how=cv2.INTER_LINEAR: cv2.remap(a, (u - 0.5).astype(np.float32), (v - 0.5).astype(np.float32), how, borderValue=0); w = smoothed(np.where(q.has, 1 / np.maximum(q.z, 0.1), 0).astype(np.float32), thin(q.has, 1)); mine = f(p.pic); own_ = f(((L == FAR)).astype(np.float32)); depth = f(np.where(p.has, p.z, 0).astype(np.float32), cv2.INTER_NEAREST); zq = (q.at - p.e) @ p.fw
-        for sg in (1, -1):
-            side = q.has & (y * sg > 0); far = side & (lab == FAR); m = far | side & (lab == BODY) & (x > -1.25) & (np.abs(y) > 0.56) & (z < 1.04) & ((x < -0.35) | (np.abs(y) > 0.70)); seen = (own_[far & (z > 0.84) & (x < 0.7)] > 0.5).mean(); poor.append(seen < 0.93)
-            near = side & (lab == BODY) & (np.abs(y) > 0.6) & (z > 0.7) & (np.abs(depth - zq) < 0.02) & (mine[..., 3] > 0.98); g = np.median(mine[near][:, :3].mean(1)) / max(np.median(col[near].mean(1)), 0.02) if near.sum() > 200 else 1.0
-            m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, box(3)); n, c, st, _ = cv2.connectedComponentsWithStats(m); m = np.isin(c, [i for i in range(1, n) if st[i, 4] > 400]); out.append((q, 'mirror%d' % (sg < 0), BODYKIND, (np.where(thin(q.has, 1)[..., None], col, pushpull(col, thin(q.has, 1))) * np.clip(g, 0.6, 1.6)).clip(0, 1).astype(np.float32), m, w * 0.999))
+        if not hasattr(s, 'high'):
+            q = s.high = max(s.r, key=lambda r: r.e[2]); x, y, z = q.at[..., 0], q.at[..., 1], q.at[..., 2]; lab = label(q); s.col = q.pic[..., :3] / np.maximum(q.pic[..., 3:], 1e-3); s.full = np.where(thin(q.has, 1)[..., None], s.col, pushpull(s.col, thin(q.has, 1))); s.deep = 0.999 * smoothed(np.where(q.has, 1 / np.maximum(q.z, 0.1), 0).astype(np.float32), thin(q.has, 1)); s.part = []
+            for sg in (1, -1):
+                side = q.has & (y * sg > 0); far = side & (lab == FAR); m = far | side & (lab == BODY) & (x > -1.25) & (np.abs(y) > 0.56) & (z < 1.04) & ((x < -0.35) | (np.abs(y) > 0.70)); m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, box(3))
+                n, c, st, _ = cv2.connectedComponentsWithStats(m); m = np.isin(c, [i for i in range(1, n) if st[i, 4] > 400]); s.part.append((far & (z > 0.84) & (x < 0.7), side & (lab == BODY) & (np.abs(y) > 0.6) & (z > 0.7), m))
+        q = s.high; out = []; poor = []; u, v = p.pixel(q.at); f = lambda a, how=cv2.INTER_LINEAR: cv2.remap(a, (u - 0.5).astype(np.float32), (v - 0.5).astype(np.float32), how, borderValue=0)
+        mine = f(p.pic); own_ = f((L == FAR).astype(np.float32)); depth = f(np.where(p.has, p.z, 0).astype(np.float32), cv2.INTER_NEAREST); zq = (q.at - p.e) @ p.fw
+        for i, (glass, flank, m) in enumerate(s.part):
+            poor.append((own_[glass] > 0.5).mean() < 0.93); near = flank & (np.abs(depth - zq) < 0.02) & (mine[..., 3] > 0.98); g = np.median(mine[near][:, :3].mean(1)) / max(np.median(s.col[near].mean(1)), 0.02) if near.sum() > 200 else 1.0
+            out.append((q, 'mirror%d' % i, BODYKIND, (s.full, np.clip(g, 0.6, 1.6)), m, s.deep))
         return out, poor
 class Sides:
     """what the picture from behind does not see of the car's sides (doors, windows, wheels, front wings), from two pictures taken 30 degrees round it
@@ -120,11 +124,11 @@ class Sides:
     def __call__(s, p):
         out = []
         for q, sg, ok, col, parts in s.r:
-            u, v = p.pixel(q.at); z = (q.at - p.e) @ p.fw; f = lambda a, how: cv2.remap(a, (u - 0.5).astype(np.float32), (v - 0.5).astype(np.float32), how, borderValue=0)
+            k = np.nonzero((ok & (np.abs(q.at[..., 1]) > 0.55) & (q.at[..., 2] > 0.4)).ravel())[0][::3]; at = q.at.reshape(-1, 3)[k][:, None]; ck = col.reshape(-1, 3)[k][:, None]; u, v = p.pixel(at); z = (at - p.e) @ p.fw; f = lambda a, how: cv2.remap(a, (u - 0.5).astype(np.float32), (v - 0.5).astype(np.float32), how, borderValue=0)
             there = f(thin(p.has, 2).astype(np.uint8), cv2.INTER_NEAREST) > 0; zp = f(np.where(p.has, p.z, 99).astype(np.float32), cv2.INTER_NEAREST)
-            both = ok & there & (np.abs(z - zp) < 0.012) & (np.abs(q.at[..., 1]) > 0.55) & (q.at[..., 2] > 0.4); mine = f(p.pic[..., :3], cv2.INTER_LINEAR)
-            g = np.clip(np.median(mine[both], 0) / np.maximum(np.median(col[both], 0), 0.02), 0.6, 1.5) if both.sum() > 300 else np.ones(3); g = 0.15 * g + 0.85 * g.mean()
-            for kind, m, F, w in parts: out.append((q, 'skin%d%s' % (sg < 0, 'w' if kind else ''), kind, (F * g).clip(0, 1).astype(np.float32), m, w))
+            both = there & (np.abs(z - zp) < 0.012); mine = f(p.pic[..., :3], cv2.INTER_LINEAR)
+            g = np.clip(np.median(mine[both], 0) / np.maximum(np.median(ck[both], 0), 0.02), 0.6, 1.5) if both.sum() > 100 else np.ones(3); g = 0.15 * g + 0.85 * g.mean()
+            for kind, m, F, w in parts: out.append((q, 'skin%d%s' % (sg < 0, 'w' if kind else ''), kind, (F, g), m, w))
         return out
 def cut(p, know=None, short=False):
     """the picture as surfaces, farthest first: [(name, kind, colour, alpha, 1/depth, where it is)]"""
@@ -172,6 +176,7 @@ def surface(p, w, use, tol=1.0, least=4):
     g = np.pad(w, 1, mode='edge'); g = ((g[:-1, :-1] + g[1:, :-1] + g[:-1, 1:] + g[1:, 1:]) / 4).astype(np.float32); g = np.ascontiguousarray(g); k = np.ascontiguousarray((p.f * 0.2 / np.maximum(g, 0.05)).astype(np.float32))
     vx = np.zeros((200000, 2), np.int32); tr = np.zeros((400000, 3), np.int32); nv = ctypes.c_int(0); u = np.ascontiguousarray(use.astype(np.uint8))
     nt = C.mesh(P_(g), P_(k), P_(u), len(w), ctypes.c_float(tol), least, P_(vx), len(vx), P_(tr), len(tr), ctypes.byref(nv)); assert nt <= len(tr) and nv.value <= len(vx); vx = vx[:nv.value]; return vx, tr[:nt], g[vx[:, 1], vx[:, 0]]
+ONCE = {}
 def pack(p, S, skins=()):
     """the surfaces' colours in one picture, each moved as a whole; their meshes in the car's own axes"""
     B = 4; parts = []; off = {}; small = lambda m: cv2.dilate(m.astype(np.uint8).reshape(N // B, B, N // B, B).max((1, 3)), box(1))
@@ -182,8 +187,11 @@ def pack(p, S, skins=()):
             if not m.any(): continue
             xy, tri, w = surface(p, S[n][2], m); over = m.astype(np.uint8); [cv2.fillConvexPoly(over, q, 1) for q in xy[tri].astype(np.int32)]; parts.append((nm, n, kind, m, over > 0, xy, tri, w))          # over: all the triangles cover
     for q, nm, kind, F, m, w in skins:          # (at half the size: only slivers of them are ever seen)
-        big = nm.startswith('mirror'); xy, tri, w = surface(q, w, m, 1.0 if big else 1.5, 4 if big else 8); z = 1 / np.maximum(w, 0.05); tri = tri[(z[tri].max(1) - z[tri].min(1)) < (1.6 if big else 0.4)]; over = np.zeros((N, N), np.uint8); half = 1 if big else 2; [cv2.fillConvexPoly(over, c, 1) for c in (xy[tri] / half).round().astype(np.int32)]
-        a = np.where(grow(m, 1), q.pic[..., 3], 0).astype(np.float32) if big else cv2.resize(np.where(m, np.where(q.has, q.pic[..., 3], 1), 0).astype(np.float32), (N, N), interpolation=cv2.INTER_AREA); S[nm] = (F if big else cv2.resize(F, (N, N), interpolation=cv2.INTER_AREA), a, None); parts.append((nm, nm, kind | (ALWAYS if big else SKIRT), (over > 0) & (a > 0), over > 0, xy, tri, (w, q)))
+        if nm not in ONCE:
+            big = nm.startswith('mirror'); half = 1 if big else 2; xy, tri, w = surface(q, w, m, 1.0 if big else 1.5, 4 if big else 8); z = 1 / np.maximum(w, 0.05); tri = tri[(z[tri].max(1) - z[tri].min(1)) < (1.6 if big else 0.4)]; over = np.zeros((N, N), np.uint8); [cv2.fillConvexPoly(over, c, 1) for c in (xy[tri] / half).round().astype(np.int32)]
+            a = np.where(grow(m, 1), q.pic[..., 3], 0).astype(np.float32) if big else cv2.resize(np.where(m, np.where(q.has, q.pic[..., 3], 1), 0).astype(np.float32), (N, N), interpolation=cv2.INTER_AREA)
+            ONCE[nm] = (F[0] if big else cv2.resize(F[0], (N, N), interpolation=cv2.INTER_AREA), a, (over > 0) & (a > 0), over > 0, xy, tri, w, kind | (ALWAYS if big else SKIRT))
+        C_, a, m_, over, xy, tri, w, kind = ONCE[nm]; S[nm] = ((C_ * F[1]).clip(0, 1).astype(np.float32), a, None); parts.append((nm, nm, kind, m_, over, xy, tri, (w, q)))
     s = small(parts[0][4]); ys, xs = np.nonzero(s); tx, ty = xs.min(), ys.min(); W = max(960, (xs.max() + 1 - tx) * B); occ = np.zeros((2 * N // B, W // B), np.uint8); i = s[ty:, tx:tx + W // B]; occ[:len(i)] = i; off['body'] = (-tx * B, -ty * B)
     for nm, n, kind, m, over, *_ in parts[1:]:
         s = small(over); ys, xs = np.nonzero(s); y0, x0 = ys.min(), xs.min(); k = s[y0:ys.max() + 1, x0:xs.max() + 1]; q = cv2.matchTemplate(occ.astype(np.float32), k.astype(np.float32), cv2.TM_CCORR); yy, xx = np.nonzero(q < 0.5); j = np.lexsort((xx, yy))[0]; yy, xx = yy[j], xx[j]; occ[yy:yy + k.shape[0], xx:xx + k.shape[1]] |= k; off[nm] = ((xx - x0) * B, (yy - y0) * B)
