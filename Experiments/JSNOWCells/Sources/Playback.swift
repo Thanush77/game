@@ -25,6 +25,7 @@
 //   -pb-fade A B         the mix goes from the view behind to the view ahead between A and B of the way (0 0.6); with -pb-one, 0.2 0.6 or
 //                        0.35 0.65 leave more of the way to one view
 //                        (24 December, later: on by itself, with the mix from 0 to 0.45 of the way, -pb-settle and -pb-soft: -pb-mix-old for the morning's)
+//   -pb-near-leaves      the branches that hang over the road are drawn right up to the lens, as before 24 December, 13:00 (now they end 2.8 m before it)
 //   -pb-no-fill          the camera to the side of the pictures' line looks at road and rail near its corner that neither view saw: black there, as before
 //                        24 December, noon (now: from the two pictures before them)
 //   -pb-no-sheen         without the road's sheen carried over: the road is brighter or darker by up to a sixth by the angle it is seen and lit at, so the view
@@ -234,12 +235,18 @@ final class Playback {
         }
         return p;
     }
-    vertex PF0 pf_still(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_at(quads[vid >> 2], vid, u, false, uv, h); r.uv = uv; r.gain = pf_gain(uv, h, u); return r; }
-    vertex PF0 pf_wind(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_at(quads[vid >> 2], vid, u, true, uv, h); r.uv = uv; r.gain = 1.0h; return r; }
+    // A branch that hangs over the road, as it passes the lens: its pieces were taken from three metres off, here they would be torn sheets across the frame.
+    // What stands more than a metre over the road and nearer than forward.w metres before the camera is left out (rails and signs never come so near)
+    static inline float4 pf_open(float4 p, const device PBQ &q, constant PBU &u) {
+        float s = float(q.at.z), h = q.w.x + (abs(q.w.y) + abs(q.w.z)) * s * 0.5; if (u.forward.w <= 0.0 || h < 0.09) return p;
+        float2 m = float2(q.at.xy) + s * 0.5 - 0.5 * u.size.xy; float w = (u.clip * float4(m, h, 1.0)).w; if (w > u.forward.w * 39.3700787 * h) return p;
+        float2 e = m / u.size.xy * 2.0; float up = u.pos.z / 39.3700787 + (u.forward.z + u.right.z * e.x * u.size.z - u.up.z * e.y * u.size.w) / h - u.r.y; return up > 1.0 ? float4(0.0, 0.0, -1.0, 1.0) : p; }
+    vertex PF0 pf_still(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_open(pf_at(quads[vid >> 2], vid, u, false, uv, h), quads[vid >> 2], u); r.uv = uv; r.gain = pf_gain(uv, h, u); return r; }
+    vertex PF0 pf_wind(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_open(pf_at(quads[vid >> 2], vid, u, true, uv, h), quads[vid >> 2], u); r.uv = uv; r.gain = 1.0h; return r; }
     vertex PF1 pf_back(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) {
         const device PBQ &q = quads[vid >> 2]; PF1 r; float2 uv; float h; r.position = pf_at(q, vid, u, true, uv, h); r.uv = uv; uint k = q.at.w & 7; r.trust = k == 3 ? 0.004h : (k == 4 ? 0.0005h : 1.0h); return r; }
     static inline PF2 pf_edge(const device PBQ &q, uint vid, constant PBU &u, bool wind) {
-        PF2 r; float2 uv; float h; r.position = pf_at(q, vid, u, wind, uv, h); r.uv = uv; r.gain = wind ? 1.0h : pf_gain(uv, h, u); r.side = (q.at.w & 7) == 1 ? 1.0h : -1.0h;
+        PF2 r; float2 uv; float h; r.position = pf_open(pf_at(q, vid, u, wind, uv, h), q, u); r.uv = uv; r.gain = wind ? 1.0h : pf_gain(uv, h, u); r.side = (q.at.w & 7) == 1 ? 1.0h : -1.0h;
         r.box = float4(float2(q.at.xy) + 0.5, float2(q.at.xy) + float(q.at.z) - 0.5) / u.size.xyxy; return r; }
     vertex PF2 pf_cut(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { return pf_edge(quads[vid >> 2], vid, u, false); }
     vertex PF2 pf_cutwind(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { return pf_edge(quads[vid >> 2], vid, u, true); }
@@ -292,7 +299,7 @@ final class Playback {
     // (nearer than 3.7 m before that picture's lens there is no road and no rail, only a leaf it brushed past: left out)
     static inline float4 pf_far(float4 p, const device PBQ &q) { return q.w.x > 0.27 ? float4(0.0, 0.0, -1.0, 1.0) : p; }
     vertex PFF pf_fill_v(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], constant float4x4 &frame [[buffer(3)]], const device PBQ *quads [[buffer(0)]]) {
-        const device PBQ &q = quads[vid >> 2]; PFF r; float2 uv; float h; float4 at = pf_at(q, vid, u, false, uv, h); r.position = pf_far(at, q); r.uv = uv; r.gain = pf_gain(uv, h, u); r.seen = pf_seen(q, vid, u, frame); return r; }
+        const device PBQ &q = quads[vid >> 2]; PFF r; float2 uv; float h; float4 at = pf_at(q, vid, u, false, uv, h); r.position = pf_far(pf_open(at, q, u), q); r.uv = uv; r.gain = pf_gain(uv, h, u); r.seen = pf_seen(q, vid, u, frame); return r; }
     vertex PFC pf_fillcut_v(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], constant float4x4 &frame [[buffer(3)]], const device PBQ *quads [[buffer(0)]]) {
         const device PBQ &q = quads[vid >> 2]; PF2 e = pf_edge(q, vid, u, false); PFC r; r.position = pf_far(e.position, q); r.uv = e.uv; r.box = e.box; r.side = e.side; r.gain = e.gain; r.seen = pf_seen(q, vid, u, frame); return r; }
     fragment PFG pf_fill_f(PFF in [[stage_in]], constant float2 &mine [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
@@ -1173,7 +1180,7 @@ final class Playback {
         }
         /// A view at the scenery's depths (0.2 to 1), `nearer` times as near in the depth test as it is.
         func scene(_ v: View, _ nearer: Float) -> U {
-            var u = uniforms(v, vp: vp, from: 0.2, over: 0.8); u.p.w = 12 * nearer; u.q = gust; u.q.x = softPack ? 0.02 : 0.5; u.eye = eyeNow
+            var u = uniforms(v, vp: vp, from: 0.2, over: 0.8); u.p.w = 12 * nearer; u.q = gust; u.q.x = softPack ? 0.02 : 0.5; u.eye = eyeNow; u.forward.w = noNear ? 0 : 2.8
             let k: Float = 39.3700787, W = Float(size.0), H = Float(size.1)
             let sx: SIMD3<Float> = v.right * (2 * tanH / W * k), sy: SIMD3<Float> = v.up * (-2 * tanV / H * k)
             var c0: SIMD4<Float> = vp * SIMD4<Float>(sx, 0), c1: SIMD4<Float> = vp * SIMD4<Float>(sy, 0), c2: SIMD4<Float> = vp * u.pos, c3: SIMD4<Float> = vp * SIMD4<Float>(v.forward * k, 0)
@@ -1335,7 +1342,7 @@ final class Playback {
     }
     private static let backBehind = !LaunchArgs.all.contains("-pb-back-over")
     private var softPack = false; private var depthLook: MTLDepthStencilState?          // (depthLook: tested, not written)
-    private var yawOffNow: Float = 0; private let noFill = LaunchArgs.all.contains("-pb-no-fill")
+    private var yawOffNow: Float = 0; private let noFill = LaunchArgs.all.contains("-pb-no-fill"), noNear = LaunchArgs.all.contains("-pb-near-leaves")
     private var eyeNow = SIMD4<Float>(0, 0, 0, 0); private let noSheen = LaunchArgs.all.contains("-pb-no-sheen")
     private var depthFar: MTLDepthStencilState?
     private func farthest(_ format: MTLPixelFormat) -> MTLRenderPipelineState? {
