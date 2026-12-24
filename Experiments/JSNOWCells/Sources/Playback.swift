@@ -737,7 +737,7 @@ final class Playback {
         do {
             if CarBody.wanted, let f = ringFolder, FileManager.default.fileExists(atPath: f.appendingPathComponent("body.json").path) {          // (the car as one solid body: Body.swift)
                 let carFolder: URL? = [levelFolder.appendingPathComponent("playback-car"), documents.appendingPathComponent("playback-car")].first { FileManager.default.fileExists(atPath: $0.appendingPathComponent("car3.json").path) }
-                if RealCar.wanted, carFolder != nil { do { library = try device.makeLibrary(source: Playback.source + CarBody.source + RealCar.around + RealCar.source, options: nil) } catch { RealCar.says = "shader: \(error)"; NSLog("CELLS PLAYBACK real car, shader: %@", "\(error)") } }
+                if RealCar.wanted, carFolder != nil { do { library = try device.makeLibrary(source: [Playback.source, CarBody.source, RealCar.around, RealCar.source].joined(separator: "\n"), options: nil) } catch { RealCar.says = "shader: " + String("\(error)".prefix(600)); NSLog("CELLS PLAYBACK real car, shader: %@", "\(error)") } }
                 let realLibrary: MTLLibrary? = library
                 if library == nil { do { library = try device.makeLibrary(source: Playback.source + CarBody.source, options: nil) } catch { NSLog("CELLS PLAYBACK solid car, shader: %@", "\(error)") } }
                 if let l = library { solid = CarBody(device: device, library: l, folder: f, format: .bgra8Unorm, deepFormat: way.depth16 ? .depth16Unorm : .depth32Float) }
