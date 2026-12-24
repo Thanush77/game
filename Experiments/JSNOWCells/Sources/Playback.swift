@@ -535,39 +535,44 @@ final class Playback {
     // ---- The same frame, each picture weighed by itself (24 December, evening). Laid over one another by depth, a picture taken eight metres away put its drawn-out
     // leaves before the clean ones of the picture two metres away. Now each picture is drawn alone into colours of the tile (sh_*: its colour; how much it counts there:
     // less towards its rim, less where one of its pixels is drawn out over more than two of the screen's; how near the thing is), then taken into the mean of all (sh_lay)
-    // by that times its share: the nearer it was taken, the more. The tile's colours: 0 the frame, 1 the mean and its 1/z, 2 one picture's colour, 3 the sum of the
-    // weights, 4 one picture's weight (its fourth root) and 1/z (under nought: what lies behind). g: x its share, y the cut-out, z how much drawn-out spots lose (0 to 1)
-    struct SHO { half4 c [[color(2)]]; half2 w [[color(4)]]; };
+    // by that times its share: the nearer it was taken, the more. The best comes first; what has less than SH_LEAST of the weight already there counts nought (and all others
+    // that much less, so that nothing steps), and where the next pictures cannot have more the depth is shut: their pieces are not even shaded there. The tile's colours: 0 the
+    // frame, 1 the mean, with the sum of the weights, 2 one picture's colour, with the fourth root of its weight, 3 the mean's 1/z, one picture's 1/z (under nought: what lies
+    // behind). g: x its share, y the cut-out, z how much drawn-out spots lose (0 to 1), w the largest share of those still to come
+    constant float SH_LEAST = 0.04;
+    struct SHO { half4 c [[color(2)]]; half2 w [[color(3)]]; };          // (of color(3) only the second is written: the pipelines' masks)
     static inline half sh_root(float w) { return half(sqrt(sqrt(max(w, 1e-9)))); }
     static inline half sh_near(float z) { return half(clamp((1.0 - (z - 0.2) * 1.25) * 3.28084, 4e-5, 8.0)); }          // (1 / metres out of the depth: 39.37 / 12)
     static inline float sh_plain(float2 uv, float2 dx, float2 dy, constant float4 &g) {
         float p = dot(dx, dx), q = dot(dy, dy), c = dot(dx, dy), m = 0.5 * (p + q), least = m - sqrt(max(m * m - (p * q - c * c), 0.0));          // (the picture's pixels to one of the screen's, along the way where they are fewest, squared)
         return mix(1.0, clamp(least * 4.84, 5e-4, 1.0), g.z) * (rg_rim ? max(rg_rimmed(uv), 1e-4) : 1.0); }
+    static inline SHO sh_put(half3 c, float w, half near) { SHO o; o.c = half4(c, sh_root(w)); o.w = half2(0.0h, near); return o; }
     fragment SHO sh_plain_f(PF0 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
-        SHO o; o.c = half4(rg_road(pic.sample(s, in.uv).rgb, in.gain), 1.0h); o.w = half2(sh_root(sh_plain(in.uv, dfdx(in.uv) * u.size.xy, dfdy(in.uv) * u.size.xy, g)), sh_near(in.position.z)); return o; }
+        return sh_put(rg_road(pic.sample(s, in.uv).rgb, in.gain), sh_plain(in.uv, dfdx(in.uv) * u.size.xy, dfdy(in.uv) * u.size.xy, g), sh_near(in.position.z)); }
     fragment SHO sh_sea_f(PF3 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; PBV w; w.uv = in.uv; w.sea = in.sea;
-        SHO o; o.c = half4(pic.sample(s, pb_water(w, u)).rgb, 1.0h); o.w = half2(sh_root(sh_plain(in.uv, dx, dy, g)), sh_near(in.position.z)); return o; }
+        return sh_put(pic.sample(s, pb_water(w, u)).rgb, sh_plain(in.uv, dx, dy, g), sh_near(in.position.z)); }
     fragment SHO sh_cut_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((c.a - half(g.y)) * in.side < 0.0h) discard_fragment();
-        SHO o; o.c = half4(rg_road(c.rgb, in.gain), 1.0h); o.w = half2(sh_root(sh_plain(in.uv, dx, dy, g)), sh_near(in.position.z)); return o; }
-    fragment SHO sh_back_f(PF1 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half2 tw [[color(4)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        return sh_put(rg_road(c.rgb, in.gain), sh_plain(in.uv, dx, dy, g), sh_near(in.position.z)); }
+    fragment SHO sh_back_f(PF1 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half2 tw [[color(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; if (tw.y > 0.0h) discard_fragment();          // (never over what the picture sees in front)
-        SHO o; o.c = half4(pic.sample(s, in.uv).rgb, 1.0h); o.w = half2(sh_root(sh_plain(in.uv, dx, dy, g) * (in.trust > 0.002h ? 1e-3 : 2e-4)), -sh_near(in.position.z)); return o; }
-    fragment SHO sh_edge_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half4 tc [[color(2)]], half2 tw [[color(4)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        return sh_put(pic.sample(s, in.uv).rgb, sh_plain(in.uv, dx, dy, g) * (in.trust > 0.002h ? 1e-3 : 2e-4), -sh_near(in.position.z)); }
+    fragment SHO sh_edge_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half4 tc [[color(2)]], half2 tw [[color(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy;
         half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); float e = clamp((float(c.a) - 0.06) * 1.13636, 0.0, 1.0); if (e < 0.03) discard_fragment();
         float2 pixel = 0.5 / u.size.xy, low = in.box.xy - pixel, high = in.box.zw + pixel; if (e < 0.9 && (in.uv.x < low.x || in.uv.y < low.y || in.uv.x >= high.x || in.uv.y >= high.y)) discard_fragment();
-        float w = sh_plain(in.uv, dx, dy, g), was = float(tw.x); was *= was; was *= was; half3 on = rg_road(c.rgb, in.gain); half near = sh_near(in.position.z); SHO o;
-        if (tw.x <= 0.0h) { o.c = half4(on, 1.0h); o.w = half2(sh_root(w * e), near); return o; }
-        o.c = half4(mix(tc.rgb, on, half(e)), 1.0h); o.w = half2(sh_root(mix(was, w, e)), e > 0.5 ? near : tw.y); return o; }
-    struct SHL { half4 mean [[color(1)]]; half4 c [[color(2)]]; float sum [[color(3)]]; half2 w [[color(4)]]; };
-    vertex PBF sh_all(uint v [[vertex_id]]) { PBF o; o.position = float4(v == 1 ? 3.0 : -1.0, v == 2 ? 3.0 : -1.0, 1.0, 1.0); return o; }          // (at the farthest: the depth is free for the next picture)
-    fragment SHL sh_lay(PBF in [[stage_in]], constant float4 &g [[buffer(2)]], half4 mean [[color(1)]], half4 c [[color(2)]], float sum [[color(3)]], half2 w [[color(4)]]) {
-        float k = float(w.x); k *= k; k *= k; k *= g.x; SHL o; o.c = half4(0.0h); o.w = half2(0.0h); o.sum = sum + k; o.mean = k > 0.0 ? mix(mean, half4(c.rgb, abs(w.y)), half(k / (sum + k))) : mean; return o; }
+        float w = sh_plain(in.uv, dx, dy, g), was = float(tc.a); was *= was; was *= was; half3 on = rg_road(c.rgb, in.gain); half near = sh_near(in.position.z);
+        if (tc.a <= 0.0h) return sh_put(on, w * e, near);
+        return sh_put(mix(tc.rgb, on, half(e)), mix(was, w, e), e > 0.5 ? near : tw.y); }
+    struct SHL { half4 mean [[color(1)]]; half4 c [[color(2)]]; half2 w [[color(3)]]; float depth [[depth(any)]]; };
+    vertex PBF sh_all(uint v [[vertex_id]]) { PBF o; o.position = float4(v == 1 ? 3.0 : -1.0, v == 2 ? 3.0 : -1.0, 1.0, 1.0); return o; }
+    fragment SHL sh_lay(PBF in [[stage_in]], constant float4 &g [[buffer(2)]], half4 mean [[color(1)]], half4 c [[color(2)]], half2 w [[color(3)]]) {
+        float k = float(c.a), sum = float(mean.a); k *= k; k *= k; k = max(k * g.x - SH_LEAST * sum, 0.0); SHL o; float n = sum + k; half q = k > 0.0 ? half(k / n) : 0.0h;
+        o.mean = half4(mix(mean.rgb, c.rgb, q), half(n)); o.w = half2(mix(w.x, abs(w.y), q), 0.0h); o.c = half4(0.0h); o.depth = g.w <= SH_LEAST * n ? 0.0 : 1.0; return o; }          // (1: free for the next picture; 0: shut)
     struct SHE { half4 colour [[color(0)]]; float depth [[depth(any)]]; };
-    fragment SHE sh_end(PBF in [[stage_in]], constant RGD &d [[buffer(2)]], half4 mean [[color(1)]], float sum [[color(3)]]) {
-        SHE o; if (sum > 0.0) { o.colour = half4(mean.rgb, 1.0h); o.depth = clamp(0.2 + 0.8 * (1.0 - float(mean.a) * 0.3048), 0.0, 1.0); } else { o.colour = half4(rg_sky(in.position.xy, d), 1.0h); o.depth = 1.0; } return o; }
+    fragment SHE sh_end(PBF in [[stage_in]], constant RGD &d [[buffer(2)]], half4 mean [[color(1)]], half2 w [[color(3)]]) {
+        SHE o; if (mean.a > 0.0h) { o.colour = half4(mean.rgb, 1.0h); o.depth = clamp(0.2 + 0.8 * (1.0 - float(w.x) * 0.3048), 0.0, 1.0); } else { o.colour = half4(rg_sky(in.position.xy, d), 1.0h); o.depth = 1.0; } return o; }
     // The car from any side: one of the pictures taken round it, laid on the car's own axes as pk_vert does it. g: how much of it shows; the wheels' turn
     // (rad) on the left and on the right, how far they turn while a frame stands (rad)
     constant float RK_FRONT = 1.41, RK_REAR = -1.245, RK_UP = 0.362, RK_RIM = 0.272;          // (the axles and the rims' size in the car's axes, metres)
@@ -1462,7 +1467,7 @@ final class Playback {
         if open > 0 {
             if over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }          // (birds and leaves stand in the scenery's depth)
             enc.endEncoding()
-            rp.colorAttachments[0].texture = target; rp.colorAttachments[0].loadAction = .dontCare; rp.depthAttachment.texture = depth; rp.depthAttachment.storeAction = .dontCare
+            rp.colorAttachments[0].texture = target; rp.colorAttachments[0].loadAction = .dontCare; rp.depthAttachment.texture = depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .dontCare          // (cleared: there is no scenery's depth in it for the car to fail against)
             let r2: MTLRenderPassDescriptor = MTLRenderPassDescriptor(); r2.colorAttachments[0] = rp.colorAttachments[0]; r2.colorAttachments[1] = rp.colorAttachments[1]; r2.depthAttachment = rp.depthAttachment          // (without the meter's marks: those are the first pass's)
             guard let e2 = cb.makeRenderCommandEncoder(descriptor: r2) else { return false }
             enc = e2; enc.label = "shutter, car, instruments"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0)
@@ -1826,7 +1831,7 @@ final class Playback {
                     }
                 }
             }
-            if !noFarRow, !farRow.isEmpty {          // (the far lane's row, as far ahead; fast, every other one of them)
+            if !noFarRow, !ringOld, !farRow.isEmpty {          // (the far lane's row, as far ahead; fast, every other one of them)
                 let here: Float = l[k].v.s + off; var askFar: [(Float, RingView)] = []
                 for (n, q) in farRow.enumerated() {
                     var d: Float = q.v.s - here; if loops, d < -around * 0.5 { d += around }; if d > on + 8 || d < -back - 4 { continue }
@@ -1932,14 +1937,14 @@ final class Playback {
     private func rearShare(_ d: Float) -> Float { let off: Float = min(d, 360 - d); return off >= 14 ? 0 : max(0.001, min(1, (8 - off) / 3)) }
     private func roundShare(_ d: Float) -> Float { let off: Float = min(d, 360 - d); return max(0, min(1, (off - 8) / 6)) }
 
-    // ---- Each picture weighed by itself (sh_* in the shaders). -ring-old: laid over one another by depth, as before; -ring-most N: at most so many pictures a frame (10)
+    // ---- Each picture weighed by itself (sh_* in the shaders). -ring-new: on; without it they are laid over one another by depth, as before; -ring-most N: at most so many pictures a frame (8)
     /// One picture of this frame: v, its pixels and tangents, on the GPU; share: how much it counts; loss: how much its drawn-out spots lose (0 to 1).
     private struct Shot { let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); let share: Float; let loss: Float }
     private var farRow: [RingView] = []          // the road's own views once more, 3.2 m further to the left: -no-far-row
     private let noFarRow = LaunchArgs.all.contains("-no-far-row")
     private var shotsNow: [Shot] = [], shotPipes: [Int: MTLRenderPipelineState] = [:], shotsReady = false, shotSeen: [String: Double] = [:], shotSharp: Float = 4, shotTiles: [MTLTexture] = []
-    private let ringOld = LaunchArgs.all.contains("-ring-old")
-    private let shotMost: Int = { if let k = LaunchArgs.all.lastIndex(of: "-ring-most"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]), v >= 3 { return v }; return 10 }()
+    private let ringOld = !LaunchArgs.all.contains("-ring-new")          // (off until its films from the phone have been looked at)
+    private let shotMost: Int = { if let k = LaunchArgs.all.lastIndex(of: "-ring-most"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]), v >= 3 { return v }; return 8 }()
     /// Which pictures show this frame and how much each counts: the nearer to the camera it was taken the more, with the fourth power; the first one left out counts nought, so
     /// that none comes or goes at once. A camera that stands comes to rest on the nearest ones, so that nothing is seen double.
     private func chooseShots(eye p: SIMD3<Float>, forward f: SIMD3<Float>, fov: Float, near best: Int, dt: Double) -> Bool {
@@ -1987,7 +1992,7 @@ final class Playback {
             out.append(Shot(v: q.v, h: q.h, size: q.size, tan: q.tan, share: s, loss: turned))
         }
         shotSeen = seen; if out.isEmpty { return false }
-        shotsNow = out; ringNow = []; return true
+        out.sort { $0.share > $1.share }; shotsNow = out; ringNow = []; return true
     }
     /// How much the far lane's row counts for a camera there: 0 up to 0.3 m left of the road's own row, 1 from 1.2 m on; 0 where its pictures are not in memory.
     private func beside(_ p: SIMD3<Float>, _ best: Int) -> Float {
@@ -1999,16 +2004,16 @@ final class Playback {
     private func warmShots(_ format: MTLPixelFormat) {
         guard !ringOld, let lib = library else { return }
         let kinds: [(String, String)] = [("pf_still", "sh_plain_f"), ("pf_wind", "sh_plain_f"), ("pf_sea", "sh_sea_f"), ("pf_cut", "sh_cut_f"), ("pf_cutwind", "sh_cut_f"), ("pf_back", "sh_back_f"), ("pf_cut", "sh_edge_f"), ("pf_cutwind", "sh_edge_f")]
-        let tile: [MTLPixelFormat] = [format, .rgba16Float, .rgba8Unorm, .r32Float, .rg16Float]; var made: [Int: MTLRenderPipelineState] = [:]
+        let tile: [MTLPixelFormat] = [format, .rgba16Float, .rgba8Unorm, .rg16Float]; var made: [Int: MTLRenderPipelineState] = [:]
         func build(_ vert: String, _ frag: String, rim: Bool, writes: [Int]) throws -> MTLRenderPipelineState {
             var r: Bool = rim, no: Bool = false; let cv = MTLFunctionConstantValues(); cv.setConstantValue(&r, type: .bool, index: 4); cv.setConstantValue(&no, type: .bool, index: 5)
             let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: vert); d.fragmentFunction = try lib.makeFunction(name: frag, constantValues: cv); d.depthAttachmentPixelFormat = .depth32Float
-            for i in 0..<5 { d.colorAttachments[i].pixelFormat = tile[i]; d.colorAttachments[i].writeMask = writes.contains(i) ? .all : [] }
+            for i in 0..<4 { d.colorAttachments[i].pixelFormat = tile[i]; let part: MTLColorWriteMask = i == 3 && !frag.hasSuffix("lay") ? .green : .all; d.colorAttachments[i].writeMask = writes.contains(i) ? part : [] }
             return try device.makeRenderPipelineState(descriptor: d)
         }
         do {
-            for kind in 0..<8 { for rim in [false, true] { made[kind * 2 + (rim ? 1 : 0)] = try build(kinds[kind].0, kinds[kind].1, rim: rim, writes: [2, 4]) } }
-            made[16] = try build("sh_all", "sh_lay", rim: false, writes: [1, 2, 3, 4]); made[17] = try build("sh_all", "sh_end", rim: false, writes: [0])
+            for kind in 0..<8 { for rim in [false, true] { made[kind * 2 + (rim ? 1 : 0)] = try build(kinds[kind].0, kinds[kind].1, rim: rim, writes: [2, 3]) } }
+            made[16] = try build("sh_all", "sh_lay", rim: false, writes: [1, 2, 3]); made[17] = try build("sh_all", "sh_end", rim: false, writes: [0])
         } catch {
             NSLog("CELLS PLAYBACK ring shots: %@", "\(error)"); lock.lock(); why = "ring shots: \(error)"; ringErrors += 1; lock.unlock(); return
         }
@@ -2017,9 +2022,9 @@ final class Playback {
     /// The scenery of such a frame, in a pass of its own: `colour` gets it, `far` its depth (as the other passes have it).
     private func encodeShots(_ cb: MTLCommandBuffer, colour: MTLTexture, far: MTLTexture, vp: simd_float4x4, ground: Float, clock: Float, gust: SIMD4<Float>, breeze: Float, tide: Float) -> Bool {
         lock.lock(); let pipes2 = shotPipes; lock.unlock(); guard !shotsNow.isEmpty, let ib = indices, let sm = sampler, let lay = pipes2[16], let end = pipes2[17], let dw = depthWrite else { return false }
-        if shotTiles.count != 4 || shotTiles[0].width != colour.width || shotTiles[0].height != colour.height {
+        if shotTiles.count != 3 || shotTiles[0].width != colour.width || shotTiles[0].height != colour.height {
             shotTiles = []
-            for f: MTLPixelFormat in [.rgba16Float, .rgba8Unorm, .r32Float, .rg16Float] {
+            for f: MTLPixelFormat in [.rgba16Float, .rgba8Unorm, .rg16Float] {
                 let o = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: f, width: colour.width, height: colour.height, mipmapped: false); o.usage = .renderTarget; o.storageMode = .memoryless
                 guard let x = device.makeTexture(descriptor: o) else { return false }; shotTiles.append(x)
             }
@@ -2027,13 +2032,13 @@ final class Playback {
         if depthFar == nil { let z = MTLDepthStencilDescriptor(); z.depthCompareFunction = .always; z.isDepthWriteEnabled = true; depthFar = device.makeDepthStencilState(descriptor: z) }
         guard let free = depthFar else { return false }
         let rp = MTLRenderPassDescriptor(); rp.colorAttachments[0].texture = colour; rp.colorAttachments[0].loadAction = .dontCare; rp.colorAttachments[0].storeAction = .store
-        for i in 0..<4 { let c: MTLRenderPassColorAttachmentDescriptor = rp.colorAttachments[i + 1]; c.texture = shotTiles[i]; c.loadAction = .clear; c.storeAction = .dontCare; c.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0) }
+        for i in 0..<3 { let c: MTLRenderPassColorAttachmentDescriptor = rp.colorAttachments[i + 1]; c.texture = shotTiles[i]; c.loadAction = .clear; c.storeAction = .dontCare; c.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0) }
         rp.depthAttachment.texture = far; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .store; rp.depthAttachment.clearDepth = 1
         guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }
         enc.label = "round the car"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0); let calm: Bool = breeze < 0.01, flat: Bool = tide < 0.01
-        for q in shotsNow {
+        for (n, q) in shotsNow.enumerated() {
             var u: U = ringUniforms(q.v, vp, q.size, q.tan, nearer: 1); u.q = gust; u.eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, eyeNow.w * (1 + ringSwing)); u.r = SIMD4<Float>(clock, ground, breeze, tide)
-            let frame: Frame? = way.cull ? Frame(u.clip, vp) : nil; var g = SIMD4<Float>(q.share, 0.02, q.loss, 0)
+            let frame: Frame? = way.cull ? Frame(u.clip, vp) : nil; var g = SIMD4<Float>(q.share, 0.02, q.loss, n + 1 < shotsNow.count ? shotsNow[n + 1].share : 0)
             enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&g, length: 16, index: 2)
             enc.setVertexBuffer(q.h.pieces, offset: 0, index: 0); enc.setDepthStencilState(dw); var drawn = false
             for (from, upTo) in [(0, 4), (5, 5), (6, 7)] {
