@@ -494,3 +494,16 @@ Looked for and not found: single-precision numbers in the drawing path move a st
 - **Left**: ragged edges and loose dots round palm leaves within about 12 m while driving. They are in the pieces. `PB_CLEAN=1` for layers.py (one pack of the kilometre again, 1.4 GB
   to copy) takes away part of them: leaf error against a true picture 16.8 to 16.4 of 255, 6 % fewer pieces. Finer pieces do not help (tried to 2 px).
 - Float precision of the drawing is not a cause (0.02 px). Missed frames (118 of 120) may be: each moves the picture by 10 cm at 45 km/h. `-metal-link` is for that, untried.
+
+24 December, 10:50 IST, the car's shadow (Shadow.swift, hooks in Playback.swift; NOT seen on a phone): no longer a multiplied picture. The car's own shape (5,080
+triangles and four wheels, made from car.bin with the cloud's wing) is thrown along the sun onto the road into a 1280 x 832 texel picture for every frame, with
+the springs' lean and the road's rise; one square on the road then takes from each pixel only the light that the car keeps from it. The cloud's grade is undone
+exactly (Khronos PBR Neutral, power 0.8), so the arithmetic is in light: of an open road's light the sun gives 85, 82, 76 % (red, green, blue), the sky 8, 10, 13 %,
+its mirror picture in the asphalt 6, 7, 9 %, the ground round about 1.3 %. How much sun a pixel holds is read from its colour, so a palm's shadow is not darkened twice.
+Checked on the computer against the cloud's pictures with and without the car: six level places (5538 to 5583) 2.2 of 255 wrong on average inside the shadow, median 1,
+95 % under 6; three places on the hill, two of them under palms (6237, 6255, 6291) 2.9 to 3.9, 95 % under 8 to 11; the shadow seen from the side (look 106,
+view 2) within 2 to 8 levels at eight of ten points, although nothing was fitted there. Sun 124.0 / 47.9 degrees, disc 0.6 degrees, the cloud's car stands 16.6 cm ahead of car.json's: all found again by the fit.
+Flags: `-playback-old-shadow` (also a way in `-playback-cost`), `-shadow-no-mirror`, `-shadow-coarse`. Found on the way: the cloud stood its car level, so on the hill
+(up to 5 %) its rear tyres hang up to 6 cm over the road; the car now stands along the road (`-playback-level-car` for before). Crows on the verge have a small shadow
+(`-no-bird-shadow`). Not done: the shadow does not climb the rail (the rail is left as it is where it stands well in front of the ground, else darkened as if it were ground);
+the car's own paint still goes from sun to palm shade over the 9 m between two of its pictures (few of the 114 places are in shade). The tools: Experiments/SaltlineBake/shadow/.

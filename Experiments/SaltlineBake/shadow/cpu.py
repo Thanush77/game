@@ -44,10 +44,10 @@ z=np.load('/tmp/shadow/final.npz'); np.c_[z['P'],np.arange(len(z['P']))>=z['nb']
 def rect_for(L):
     # the thrown picture's place: the car's box (x -1.95..2.29, y -1.11..1.11) slid by the rays from 0 to 1.3 m of height
     dx,dy=-L[0]/L[2]*1.3,-L[1]/L[2]*1.3; cx=.17+dx/2; cy=dy/2; return cx-2.8,cy-1.8,5.6,3.6
-def lay(pic,pxy,yaw,eye,body=np.eye(4),lie=(0,0,0),tw=1280,th=832,mirror=1):
+def lay(pic,pxy,yaw,eye,body=np.eye(4),lie=(0,0,0),tilt=(0,0),tw=1280,th=832,mirror=1):
     """pic: float rgb 0..1; pxy: road point of every pixel (car's axes)"""
     a=SUN[0]-yaw; L=np.array([math.cos(a)*math.cos(SUN[1]),math.sin(a)*math.cos(SUN[1]),math.sin(SUN[1])]); x0,y0,w,h=rect_for(L)
-    lieu=[*lie,2.0]; U=[body.T,[*L,0],lieu,[x0,y0,1/w,1/h], np.eye(4),[0]*4,[0]*4,[0]*4,[min(-3.4,x0),max(4.,x0+w),min(-2.6,y0),max(2.6,y0+h)],[*L,0],lieu,[x0,y0,1/w,1/h],[*eye,1],[.2,.8,14.8,0],[mirror,0,0,0]]
+    lieu=[*lie,2.0]; U=[body.T,[*L,0],lieu,[x0,y0,1/w,1/h],[*tilt,0,0], np.eye(4),[0]*4,[0]*4,[0]*4,[min(-3.4,x0),max(4.,x0+w),min(-2.6,y0),max(2.6,y0+h)],[*L,0],lieu,[x0,y0,1/w,1/h],[*eye,1],[.2,.8,14.8,0],[mirror,0,0,0]]
     p='/tmp/shadow/%d'%os.getpid(); np.concatenate([np.asarray(q,np.float32).ravel() for q in U]).astype(np.float32).tofile(p+'u'); H,W=pic.shape[:2]; np.concatenate([pic,pxy],-1).astype(np.float32).tofile(p+'p')
     subprocess.run(['/tmp/shadow/cpu','/tmp/shadow/v.b','/tmp/shadow/i.b',p+'u',str(W),str(H),p+'p','/tmp/shadow/n.b',str(tw),str(th),p+'o',p+'t'],check=True); o=np.fromfile(p+'o',np.float32).reshape(H,W,5)[...,:3]; t=np.fromfile(p+'t',np.float32).reshape(th,tw,2)
     for e in 'upot': os.remove(p+e)

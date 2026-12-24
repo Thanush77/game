@@ -9,7 +9,7 @@ X,Y=np.meshgrid((np.arange(W)+.5-W/2)/f,(H/2-np.arange(H)-.5)/f); d=F+X[...,None
 j=json.load(open('/mnt/user-data/uploads/game/Reports/local/saltline-small/saltline047c416.stream/playback/index.json')); C=j['car']['views']; c=min(C,key=lambda c:abs(c['s']-660)); yaw=c['yaw']; print('yaw',yaw,c['s'])
 # a road in the sun everywhere, the grain taken from the lit part
 rng=np.random.default_rng(0); road=np.zeros((H,W,3))+np.array([118,117,113])/255.; o,_=lay(road,xy,yaw,E); o=(o[...,::-1]*255).astype(np.uint8)
-cv2.imwrite('x.png',np.vstack([im[430:740,60:1700],o[430:740,60:1700]]))
+cv2.imwrite('/home/claude/w/shadow-out/side-cloud-over-ours.jpg',np.vstack([im[430:740,60:1700],o[430:740,60:1700]]),[1,92])
 from tone import *
 print('road lit truth',cv2.blur(im,(31,31))[600+20,260].tolist())
 road=np.zeros((H,W,3)); lit=im[610:660,180:300].reshape(-1,3).astype(float); lm=inv(lit).mean(0); print('lit mean',fwd(lm).round()); road[:]=(fwd(lm)[::-1]/255)

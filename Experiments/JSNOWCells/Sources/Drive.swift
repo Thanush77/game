@@ -787,7 +787,7 @@ final class DriveRenderer {
         return half4(half3(c), half(1.0 - u.skyMap.w));
     }
     // birds: gulls wheeling over the coast, crows on the verge (DriveBirds); 42 corners each, shaped and flapped here
-    struct BI { float4 pos; float4 rot; float4 look; };          // pos: inches + scale; rot: yaw, roll, pitch, flap; look: kind (0 gull, 1 crow), fold, hand flap
+    struct BI { float4 pos; float4 rot; float4 look; };          // pos: inches + scale; rot: yaw, roll, pitch, flap; look: kind (0 gull, 1 crow), fold, hand flap, 1 + its height over the ground (m; 0: too high for a shadow)
     struct BU { float4x4 vp; float4 eye; float4 sun; float4 sunIrr; float4 sky; };
     struct BV { float4 position [[position]]; float3 world; float3 alb; };
     constant float3 BIRD[42] = {
@@ -1344,10 +1344,24 @@ final class DriveRenderer {
         if envFace == 0, let blit = cb.makeBlitCommandEncoder() { blit.generateMipmaps(for: cube); blit.endEncoding(); if envFilled >= 6 { envReady = true } }
     }
 
+    private let birdShadow: Bool = !LaunchArgs.all.contains("-no-bird-shadow")
     struct BI { var pos: SIMD4<Float>; var rot: SIMD4<Float>; var look: SIMD4<Float> }
     struct BU { var vp: simd_float4x4; var eye: SIMD4<Float>; var sun: SIMD4<Float>; var sunIrr: SIMD4<Float>; var sky: SIMD4<Float> }
     func encodeBirds(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, birds: [BI], sunTravels: SIMD3<Float>, sunIrradiance: SIMD3<Float>, sky: SIMD3<Float>, exposure: Float, format: MTLPixelFormat) {
         guard !birds.isEmpty, let p = try? pipe("bird", format) else { return }
+        // a crow on the verge stands on its shadow, and leaves it behind as it flies up (24 December; -no-bird-shadow)
+        if birdShadow, sunTravels.z < -0.3, let sp = try? pipe("shadow", format, blend: true) {
+            var begun = false
+            for b in birds where b.look.w > 0 {
+                let high: Float = b.look.w - 1; if high > 3 { continue }
+                let slide = SIMD2<Float>(sunTravels.x, sunTravels.y) / -sunTravels.z * (high * inchesPerMetre)
+                let long: Float = (b.look.y > 0.5 ? 0.17 : 0.30) * b.pos.w + 0.02 * high, dark: Float = 0.8 * (1 - high / 3)
+                var su = ShadowU(vp: vp, centre: SIMD4<Float>(b.pos.x + slide.x, b.pos.y + slide.y, b.pos.z - high * inchesPerMetre + 0.6, b.rot.x), size: SIMD4<Float>(long * inchesPerMetre, long * 0.6 * inchesPerMetre, dark, 0))
+                if !begun { begun = true; enc.setRenderPipelineState(sp); enc.setDepthStencilState(depthTest); enc.setCullMode(.none) }
+                enc.setVertexBytes(&su, length: MemoryLayout<ShadowU>.stride, index: 1); enc.setFragmentBytes(&su, length: MemoryLayout<ShadowU>.stride, index: 1)
+                enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6)
+            }
+        }
         var u = BU(vp: vp, eye: SIMD4(eye, 1), sun: SIMD4(sunTravels, exposure), sunIrr: SIMD4(sunIrradiance, 1), sky: SIMD4(sky, 1)); var list = Array(birds.prefix(80))
         enc.setRenderPipelineState(p); enc.setDepthStencilState(depthOn); enc.setCullMode(.none)
         enc.setVertexBytes(&u, length: MemoryLayout<BU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<BU>.stride, index: 1)
@@ -2300,7 +2314,7 @@ final class DriveMode {
 /// that hop about and take off, away from the road, as it comes near. Positions in metres; drawn by DriveRenderer.encodeBirds.
 final class DriveBirds {
     struct Gull { var c: SIMD3<Float>; var r: Float; var w: Float; var th: Float; var ph: Float; var s: Float }
-    struct Crow { var p = SIMD3<Float>(0, 0, 0); var v = SIMD3<Float>(0, 0, 0); var yaw: Float = 0; var flying = false; var t: Float = 0; var hopT: Float = 1; var hop: Float = 0; var s: Float = 0.68; var ready = false }
+    struct Crow { var p = SIMD3<Float>(0, 0, 0); var v = SIMD3<Float>(0, 0, 0); var yaw: Float = 0; var flying = false; var t: Float = 0; var hopT: Float = 1; var hop: Float = 0; var s: Float = 0.68; var ready = false; var ground: Float = 0 }
     private var gulls: [Gull] = []; private var crows: [Crow] = []; private var seed: UInt32 = 12345; private var t: Float = 0
     private func rnd() -> Float { seed = seed &* 1_664_525 &+ 1_013_904_223; return Float(seed >> 8) / Float(1 << 24) }
     init(route: DriveRoute) {
@@ -2329,7 +2343,7 @@ final class DriveBirds {
                 let l = SIMD2<Float>(-sin(y), cos(y)); let lat: Float = rnd() < 0.5 ? -(3.1 + rnd() * 1.6) : (6.7 + rnd() * 1.8)
                 let x = q.x + l.x * lat + (rnd() - 0.5) * 3, yy = q.y + l.y * lat + (rnd() - 0.5) * 3
                 guard let gz = ground(x, yy, q.z) else { c.ready = false; crows[k] = c; continue }
-                c = Crow(p: SIMD3(x, yy, gz), v: .zero, yaw: rnd() * 6.283, flying: false, t: 0, hopT: rnd() * 2, hop: 0, s: 0.62 + rnd() * 0.12, ready: true)
+                c = Crow(p: SIMD3(x, yy, gz), v: .zero, yaw: rnd() * 6.283, flying: false, t: 0, hopT: rnd() * 2, hop: 0, s: 0.62 + rnd() * 0.12, ready: true, ground: gz)
             }
             c.t += dt
             if !c.flying {
@@ -2360,10 +2374,10 @@ final class DriveBirds {
         for c in crows where c.ready {
             if c.flying {
                 let flap = sin(c.t * 2 * .pi * 6.5) * 0.75; let climb = atan2(c.v.z, max(1, simd_length(SIMD2(c.v.x, c.v.y))))
-                out.append(.init(pos: SIMD4(c.p * k, c.s), rot: SIMD4(c.yaw, 0, climb, flap), look: SIMD4(1, max(0, 1 - c.t * 4), 0.5, 0)))
+                out.append(.init(pos: SIMD4(c.p * k, c.s), rot: SIMD4(c.yaw, 0, climb, flap), look: SIMD4(1, max(0, 1 - c.t * 4), 0.5, 1 + max(0, c.p.z - c.ground))))
             } else {
                 let lift: Float = c.hop > 0 ? sin(min(1, (0.28 - c.hop) / 0.28) * .pi) * 0.09 : 0
-                out.append(.init(pos: SIMD4((c.p + SIMD3(0, 0, 0.13 * c.s + lift)) * k, c.s), rot: SIMD4(c.yaw, 0, 0.35, 0.15), look: SIMD4(1, 1, 0, 0)))
+                out.append(.init(pos: SIMD4((c.p + SIMD3(0, 0, 0.13 * c.s + lift)) * k, c.s), rot: SIMD4(c.yaw, 0, 0.35, 0.15), look: SIMD4(1, 1, 0, 1 + 0.13 * c.s + lift)))
             }
         }
         return out
