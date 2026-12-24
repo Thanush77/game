@@ -1,3 +1,13 @@
+# Added on 24 December, 15:21 (limit now 25 December, 08:30 IST)
+
+Andrew, after trying the 360 degree view and the pedals on the phone:
+- [ ] 360 degree view: lines of the scenery are stretched (ring: slanted pieces). [ ] The wing and the rear glass break into pieces from the side.
+- [ ] The car stretches when he accelerates and brakes: it must be one rigid body on its springs with four rigid wheels (real mesh, the cloud's pictures laid on it); the camera must not pump its size.
+- [ ] Comparison test with real GT3 cars and with how racing games do it: Docs/SALTLINE-COMPARE.md; correct what differs.
+- [ ] No step is called done before its film from the iPhone was looked at.
+- [x] Opened by its icon the game ran on in the GPU measuring mode (51 to 66 fps, ways of drawing in turn): the flags of a test are now left out (App.swift, LaunchArgs).
+- [ ] Trees blink, car shakes at speed: even mix, shutter blur, slow change of the car's pictures (on the phone since 15:06, films from a drive at 295 km/h to be looked at).
+
 # SALTLINE: what is still missing before it is a finished game
 
 24 December 2026, from the phone's own screenshots of 09:28 (`drive-shot-0..6.png`, `hud-shot.jpg`), the code (App, Drive, Playback, Alive) and what finished
