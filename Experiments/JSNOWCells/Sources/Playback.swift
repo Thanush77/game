@@ -1543,9 +1543,10 @@ final class Playback {
                 let v: View = down ? views[k] : ring[l.face - 1][k].v; guard let h = down ? held[v.name] : ringHeld[v.name], h.starts.count == 17 else { return nil }
                 return (v, h)
             }
-            let sz: (Int, Int) = down ? size : ring[l.face - 1][0].size, tn: (Float, Float) = down ? (tanH, tanV) : ring[l.face - 1][0].tan
-            if let (v, h) = one(l.a) { first.append(Part2(road: down, v: v, h: h, sz: sz, tn: tn, nearer: more, share: (1.03 - l.w) * feet, soft: down ? softPack : ringSoft)) }
-            if let (v, h) = one(l.b) { second.append(Part2(road: down, v: v, h: h, sz: sz, tn: tn, nearer: 1.15 * more, share: (l.w + 0.03) * feet, soft: down ? softPack : ringSoft)) }
+            func sized(_ k: Int) -> (Int, Int) { return down ? size : ring[l.face - 1][k].size }
+            func wide(_ k: Int) -> (Float, Float) { return down ? (tanH, tanV) : ring[l.face - 1][k].tan }
+            if let (v, h) = one(l.a) { first.append(Part2(road: down, v: v, h: h, sz: sized(l.a), tn: wide(l.a), nearer: more, share: (1.03 - l.w) * feet, soft: down ? softPack : ringSoft)) }
+            if let (v, h) = one(l.b) { second.append(Part2(road: down, v: v, h: h, sz: sized(l.b), tn: wide(l.b), nearer: 1.15 * more, share: (l.w + 0.03) * feet, soft: down ? softPack : ringSoft)) }
         }
         lock.unlock()
         /// The pieces of the kinds `from` to `upTo` of one picture that the frame can show.
