@@ -1708,6 +1708,7 @@ final class Playback {
     //   -ring-mb N  how much memory they may take with the car's own (500)
     //   -camera-by-road  behind the car the camera keeps to the road's direction (five degrees to either side at most), as before; usual: it follows the car wherever that heads
     //   -ring-tip   the camera may tip up past the upper edge of the pictures, as before
+    //   -no-far-row  without the road's own views from the far lane
     //   -ring-double  a camera that stands is left between two places' pictures (as before); usual: the mix goes on to the nearer one
     /// One picture of the ring: v.s is the road's metre the car stands on.
     struct RingView { let v: View; let car: SIMD3<Float>; let yaw: Float; let size: (Int, Int); let tan: (Float, Float) }          // (size, tan: its picture's pixels and half its view across and down)
@@ -1740,6 +1741,7 @@ final class Playback {
             lines[face - 1].append(RingView(v: v, car: at, yaw: yw.floatValue, size: (sz[0].intValue, sz[1].intValue), tan: (tn[0].floatValue, tn[1].floatValue)))
         }
         for k in 0..<10 { lines[k].sort { $0.v.s < $1.v.s } }
+        farRow = lines[8]; lines[8] = []          // (9: the road's own views from the far lane)
         let low: [[RingView]] = lines.filter { ($0.first?.v.forward.z ?? 0) < -0.6 }, main: [[RingView]] = lines.filter { ($0.first?.v.forward.z ?? -1) >= -0.6 }
         guard let one = main.first, one.count >= 2, main.count >= 3, main.allSatisfy({ $0.count == one.count }) else { return }          // (every place has all its ways)
         let feet: [[RingView]] = low.filter { $0.count == one.count }; lines = main + feet; ringLow = feet.count; ringSoft = ((j["soft"] as? NSNumber)?.intValue ?? 0) > 0
@@ -1824,6 +1826,14 @@ final class Playback {
                     }
                 }
             }
+            if !noFarRow, !farRow.isEmpty {          // (the far lane's row, as far ahead; fast, every other one of them)
+                let here: Float = l[k].v.s + off; var askFar: [(Float, RingView)] = []
+                for (n, q) in farRow.enumerated() {
+                    var d: Float = q.v.s - here; if loops, d < -around * 0.5 { d += around }; if d > on + 8 || d < -back - 4 { continue }
+                    names.insert(q.v.name); if d > on || d < -back || (abs(speed) > 45 && n % 2 == 1 && d > 12) { continue }; askFar.append((d >= 0 ? d : -d * 1.3, q))
+                }
+                ask += askFar
+            }
             lock.lock(); ringKeep = names; var dead: [Held] = []
             for name in Array(ringHeld.keys) where name.hasPrefix("r") && !names.contains(name) { if let h = ringHeld.removeValue(forKey: name) { ringBytes -= h.bytes; dead.append(h) } }
             let have: Int = ringBytes; lock.unlock()
@@ -1858,7 +1868,8 @@ final class Playback {
         guard !ring.isEmpty, ringReady, !way.depth16 else { return false }
         let v: View = views[best]; let room = turnRoom(fov); let yawOff: Float = abs(atan2(simd_dot(f, v.right), simd_dot(f, v.forward))), pitchOff: Float = abs(asin(max(-1, min(1, simd_dot(f, v.up)))))
         if yawOff > room.0 - 0.045 || pitchOff > room.1 - 0.03 { return true }          // (a little before the frame leaves the picture: there its rim is still empty)
-        let d: SIMD3<Float> = p - v.pos; return abs(simd_dot(d, v.right)) > Playback.mostSide || abs(d.z) > Playback.mostUp
+        let d: SIMD3<Float> = p - v.pos; if shotsReady && !ringOld && beside(p, best) > 0 { return true }
+        return abs(simd_dot(d, v.right)) > Playback.mostSide || abs(d.z) > Playback.mostUp
     }
     /// Of one line of views the last held one the camera has passed (or is at) and the next, how far between; ways: the road's direction.
     private func among(_ list: [(Int, SIMD3<Float>)], _ p: SIMD3<Float>, _ way: SIMD2<Float>, shift: Float) -> (Int, Int, Float)? {
@@ -1924,6 +1935,8 @@ final class Playback {
     // ---- Each picture weighed by itself (sh_* in the shaders). -ring-old: laid over one another by depth, as before; -ring-most N: at most so many pictures a frame (10)
     /// One picture of this frame: v, its pixels and tangents, on the GPU; share: how much it counts; loss: how much its drawn-out spots lose (0 to 1).
     private struct Shot { let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); let share: Float; let loss: Float }
+    private var farRow: [RingView] = []          // the road's own views once more, 3.2 m further to the left: -no-far-row
+    private let noFarRow = LaunchArgs.all.contains("-no-far-row")
     private var shotsNow: [Shot] = [], shotPipes: [Int: MTLRenderPipelineState] = [:], shotsReady = false, shotSeen: [String: Double] = [:], shotSharp: Float = 4, shotTiles: [MTLTexture] = []
     private let ringOld = LaunchArgs.all.contains("-ring-old")
     private let shotMost: Int = { if let k = LaunchArgs.all.lastIndex(of: "-ring-most"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]), v >= 3 { return v }; return 10 }()
@@ -1938,7 +1951,7 @@ final class Playback {
         func soft(_ x: Float) -> Float { let q: Float = max(0, min(1, x)); return q * q * (3 - 2 * q) }
         let swung: Float = apart(heading, yaw); ringSwing = soft((swung - 0.12) / 0.45)
         // (a camera that looks down the road sees the two views down the road, mixed as ever; the others only fill what those do not show, and come in as it turns)
-        let turned: Float = soft((swung - 0.055) / 0.25); let reach: Float = 13
+        let turned: Float = max(soft((swung - 0.055) / 0.25), beside(p, best)); let reach: Float = 13
         struct One { let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); let far: Float; let low: Bool; let road: Int }
         var all: [One] = []
         lock.lock()
@@ -1946,6 +1959,10 @@ final class Playback {
             let q: RingView = line[j]; let d: Float = simd_length(q.v.pos - p); if d >= reach { continue }
             if apart(heading, atan2(q.v.forward.y, q.v.forward.x)) > atan(q.tan.0) + half { continue }
             guard let h = ringHeld[q.v.name], h.starts.count == 17 else { continue }; all.append(One(v: q.v, h: h, size: q.size, tan: q.tan, far: d, low: q.v.forward.z < -0.6, road: -1))
+        } }
+        if !noFarRow { for q in farRow where abs(q.v.pos.x - p.x) < reach && abs(q.v.pos.y - p.y) < reach {
+            let d: Float = simd_length(q.v.pos - p); if d >= reach || apart(heading, atan2(q.v.forward.y, q.v.forward.x)) > atan(q.tan.0) + half { continue }
+            guard let h = ringHeld[q.v.name], h.starts.count == 17 else { continue }; all.append(One(v: q.v, h: h, size: q.size, tan: q.tan, far: d, low: false, road: -1))
         } }
         for j in max(0, best - 5)...min(views.count - 1, best + 5) {
             let v: View = views[j]; let d: Float = simd_length(v.pos - p); if d >= reach || apart(heading, atan2(v.forward.y, v.forward.x)) > atan(tanH) + half { continue }
@@ -1971,6 +1988,13 @@ final class Playback {
         }
         shotSeen = seen; if out.isEmpty { return false }
         shotsNow = out; ringNow = []; return true
+    }
+    /// How much the far lane's row counts for a camera there: 0 up to 0.3 m left of the road's own row, 1 from 1.2 m on; 0 where its pictures are not in memory.
+    private func beside(_ p: SIMD3<Float>, _ best: Int) -> Float {
+        guard !farRow.isEmpty, !noFarRow else { return 0 }
+        let v: View = views[best]; let left: Float = -simd_dot(p - v.pos, v.right); if left < 0.3 { return 0 }
+        lock.lock(); let there: Bool = farRow.contains { abs($0.v.pos.x - p.x) < 7 && abs($0.v.pos.y - p.y) < 7 && ringHeld[$0.v.name] != nil }; lock.unlock(); if !there { return 0 }
+        let x: Float = min(1, (left - 0.3) / 0.9); return x * x * (3 - 2 * x)
     }
     private func warmShots(_ format: MTLPixelFormat) {
         guard !ringOld, let lib = library else { return }
@@ -2195,7 +2219,7 @@ final class Playback {
                 "lastReasonForLevel": why, "picture": [size.0, size.1], "piecesDrawn": piecesDrawn, "liveCar": liveCar]
         out["gpuMsWorstAfterStart"] = worstLater; out["gpuMsMedianNewPicture"] = gpuFresh.at(0.5); out["gpuMsWorstNewPicture"] = worstFresh; out["framesWithNewPicture"] = gpuFresh.n; out["draws"] = drawsSent; out["onePass"] = joins; out["softPack"] = softPack
         out["gpuAllocatedMB"] = device.currentAllocatedSize / 1_000_000; if let m = meter { out["gpu"] = m.status(ways.map { $0.name }, plain: gpuAll.at(0.5)) }
-        if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "ready": ringReady] as [String: Any] }
+        if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
         if let b = solid { out["solidCar"] = ["frames": b.frames, "maps": b.mapsDrawn, "above": b.highHeld.count] as [String: Any] }
         out["wind"] = Double(air); out["framesWithOneViewLate"] = framesLone; out["heldMB"] = heldBytes / 1_000_000; out["wholeRoad"] = allHeld; out["heldCount"] = held.count; out["roadMB"] = roadBytes / 1_000_000; out["way"] = way.name; out["newShaders"] = fastReady; out["mix"] = Double(mixNow); if !cost.isEmpty { out["cost"] = cost }
         return out
