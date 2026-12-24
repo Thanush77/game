@@ -3,7 +3,7 @@ its visor, belts; its hands hold the steering wheel, and for every angle of the 
 Axes as the car's: x ahead, y left, z up, metres."""
 import json, math, os
 import numpy as np
-WHEEL = np.array([0.885, 0.0, 0.617]); AXIS = np.array([0.947, 0.0, -0.321]); AXIS /= np.linalg.norm(AXIS); GRIP = 0.148          # the steering wheel's middle, its axle (away from the driver), the rim's radius
+WHEEL = np.array([0.885, 0.0, 0.617]); AXIS = np.array([0.947, 0.0, -0.321]); AXIS /= np.linalg.norm(AXIS); GRIP = 0.145          # the steering wheel's middle, its axle (away from the driver), the rim's radius
 
 def rot(axis, a):
     x, y, z = np.asarray(axis, float) / (np.linalg.norm(axis) + 1e-12); c, s = math.cos(a), math.sin(a); t = 1 - c
@@ -57,6 +57,7 @@ class Body:
             if on.any(): V[on] += w[on, None] * ((s.rest[on] - s.head[b]) @ R[b].T + H[b])
         return V, R, H
 
+CURL = (48, 68, 48)
 def seat(b, wheel_turn):
     """The driver as he sits, the steering wheel turned by wheel_turn (radians, positive: the car goes left; seen by him against the clock)."""
     lean = rot([0, 1, 0], -math.radians(36))          # the seat's back leans 31 degrees; he faces +x
@@ -80,18 +81,26 @@ def seat(b, wheel_turn):
         x0 = mid - wrist; rest = frame(x0, thumb - wrist)          # (at rest: along the hand; toward the thumb)
         along = -back * 0.86 + out * 0.10 - up * 0.10; want = frame(along, up); Rh = want @ rest.T
         palm = 0.62 * np.linalg.norm(x0); wristAt = grip + out * 0.030 - want[:, 0] * palm * 1.0 - AXIS * 0.012
-        limb(b, t, R, H, ['upperarm01.' + side, 'upperarm02.' + side], ['lowerarm01.' + side, 'lowerarm02.' + side], hand, wristAt, np.array([-0.25, sg * 0.75, -0.75]))
         t[hand] = Rh
         for n in b.order:          # the fingers curl round the rim, the thumb lies along it
             if n.startswith('metacarpal') and n.endswith(side): t[n] = Rh
         across = want[:, 1] * (1 if side == 'L' else 1)
         for f in range(2, 6):
-            for q, a in enumerate((38, 62, 45)):
+            for q, a in enumerate(CURL):
                 n = 'finger%d-%d.%s' % (f, q + 1, side)
-                if n in b.bones: bend = sum((38, 62, 45)[:q + 1]); t[n] = rot(across, math.radians(bend) * (-1 if side == 'L' else 1)) @ Rh
-        for q in (1, 2, 3):
-            n = 'finger1-%d.%s' % (q, side)
-            if n in b.bones: t[n] = rot(want[:, 0], math.radians(18) * (-1 if side == 'L' else 1)) @ rot(across, math.radians(12 * q) * (-1 if side == 'L' else 1)) @ Rh
+                if n in b.bones: bend = sum(CURL[:q + 1]); t[n] = rot(across, math.radians(bend) * (-1 if side == 'L' else 1)) @ Rh
+        for q, (a, c, d) in enumerate(((0.80, -0.42, 0.42), (0.80, -0.62, 0.10), (0.72, -0.70, -0.12))):          # the thumb bends over the rim: up along it, inward, and round it
+            n = 'finger1-%d.%s' % (q + 1, side)
+            if n in b.bones: t[n] = between(Rh @ (b.tail[n] - b.head[n]), up * a + out * c + AXIS * d) @ Rh
+        # where the fist closes: the middle of the circle its four fingers make; the wrist goes where that middle lies in the rim
+        arm = (['upperarm01.' + side, 'upperarm02.' + side], ['lowerarm01.' + side, 'lowerarm02.' + side], hand, None, np.array([-0.25, sg * 0.75, -0.75]))
+        for _ in range(2):
+            limb(b, t, R, H, *arm[:3], wristAt, arm[4]); _, R2, H2 = b.pose(t, hip); q = []
+            for f in (2, 3, 4):
+                n = ['finger%d-%d.%s' % (f, k, side) for k in (1, 2, 3)]; pts = np.array([H2[m] for m in n] + [H2[n[2]] + R2[n[2]] @ (b.tail[n[2]] - b.head[n[2]])]); e1, e2 = want[:, 0], want[:, 2]; xy = np.stack([pts @ e1, pts @ e2], 1)
+                A = np.concatenate([2 * xy, np.ones((4, 1))], 1); c = np.linalg.lstsq(A, (xy ** 2).sum(1), rcond=None)[0]; q.append(e1 * c[0] + e2 * c[1] + want[:, 1] * (pts @ want[:, 1]).mean()); s_r = math.sqrt(max(c[2] + c[0] ** 2 + c[1] ** 2, 0))
+            wristAt = wristAt + grip - np.mean(q, 0)
+        b.fist = s_r; t[hand] = Rh
     return b.pose(t, hip)
 
 def limb(b, t, R, H, upper, lower, end, goal, pole):

@@ -2359,6 +2359,8 @@ final class DriveMode {
             let left: Float = atan(L * tn / max(0.5, L - half * tn)), right: Float = atan(L * tn / max(0.5, L + half * tn))
             let follow: Float = bodyRoll * 0.3
             renderer.wheelSteer = [left, right, 0, 0]; CarBody.steer = SIMD2<Float>(left, right)
+            // the driver's head: into the bend, ahead when the car brakes, outward as it corners; it follows a little late
+            let want = SIMD3<Float>(max(-0.12, min(0.16, -3.2 * car.pitchB)), max(-0.12, min(0.12, -3.0 * car.rollB)), max(-0.35, min(0.35, seenAngle * 1.1))); RealCar.sway += (want - RealCar.sway) * (1 - exp(-dt * 7))
             renderer.wheelLean = [0.03 + follow, -0.03 + follow, 0.022 + follow, -0.022 + follow]      // (1.7 and 1.3 degrees in at the top: at 3 and 2.5 the wheels looked splayed from behind)
             // each wheel stands on its own piece of road, and a loaded tyre stands flatter (the outer ones in a corner, the fronts under braking)
             let sq = car.squash

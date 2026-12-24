@@ -736,8 +736,12 @@ final class Playback {
         if views.isEmpty, k + 1 < LaunchArgs.all.count, LaunchArgs.all[k + 1].hasPrefix("http"), let base = URL(string: LaunchArgs.all[k + 1]) { fetch(from: base, to: kept) }
         do {
             if CarBody.wanted, let f = ringFolder, FileManager.default.fileExists(atPath: f.appendingPathComponent("body.json").path) {          // (the car as one solid body: Body.swift)
-                do { library = try device.makeLibrary(source: Playback.source + CarBody.source, options: nil) } catch { NSLog("CELLS PLAYBACK solid car, shader: %@", "\(error)") }
+                let carFolder: URL? = [levelFolder.appendingPathComponent("playback-car"), documents.appendingPathComponent("playback-car")].first { FileManager.default.fileExists(atPath: $0.appendingPathComponent("car3.json").path) }
+                if RealCar.wanted, carFolder != nil { do { library = try device.makeLibrary(source: Playback.source + CarBody.source + RealCar.around + RealCar.source, options: nil) } catch { NSLog("CELLS PLAYBACK real car, shader: %@", "\(error)") } }
+                let realLibrary: MTLLibrary? = library
+                if library == nil { do { library = try device.makeLibrary(source: Playback.source + CarBody.source, options: nil) } catch { NSLog("CELLS PLAYBACK solid car, shader: %@", "\(error)") } }
                 if let l = library { solid = CarBody(device: device, library: l, folder: f, format: .bgra8Unorm, deepFormat: way.depth16 ? .depth16Unorm : .depth32Float) }
+                if let l = realLibrary, let b = solid, let c = carFolder { real = RealCar(device: device, library: l, folder: c, format: .bgra8Unorm, body: b) }
             }
             if library == nil { library = try device.makeLibrary(source: Playback.source, options: nil) }
             let d = MTLDepthStencilDescriptor(); d.depthCompareFunction = .lessEqual; d.isDepthWriteEnabled = true; depthWrite = device.makeDepthStencilState(descriptor: d)
@@ -1772,7 +1776,7 @@ final class Playback {
     private var ringPipes: [Int: MTLRenderPipelineState] = [:], ringReady = false, ringFormat = MTLPixelFormat.bgra8Unorm
     private var ringNow: [RingLook]?, turnNow: Float?
     /// The car as one solid body (Body.swift), where the pictures' folder has it.
-    var solid: CarBody? = nil
+    var solid: CarBody? = nil; private(set) var real: RealCar? = nil
     /// How far the circle is open just now (0: the small turn, 1: all of it).
     private(set) var ringOpen: Float = 0
     private let freeTip = LaunchArgs.all.contains("-ring-tip"), byRoad = LaunchArgs.all.contains("-camera-by-road"), ringLate = LaunchArgs.all.contains("-ring-late"), ringDouble = LaunchArgs.all.contains("-ring-double")

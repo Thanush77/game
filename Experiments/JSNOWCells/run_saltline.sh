@@ -145,6 +145,14 @@ if [[ $NOLEVEL == 0 && -z $TG ]]; then
       xcrun devicectl device copy to --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source $STREAM/playback-ring --destination Documents/games/$LEVEL.stream/playback-ring > $OUT/ring-copy.log 2>&1 && echo $RSUM > $RLAST || { echo "RING COPY FAILED (the game goes on without it)"; tail -5 $OUT/ring-copy.log; }
     fi
   fi
+  # ... and the car lit live with the panoramas it mirrors (STREAM/playback-car: Real.swift)
+  if [[ -f $STREAM/playback-car/car3.json ]]; then
+    CSUM=$( (cat $STREAM/playback-car/envs.json; ls -l $STREAM/playback-car | awk '{print $5,$9}'; cksum $STREAM/playback-car/car3.bin $STREAM/playback-car/car3.json) | shasum | cut -c1-12); CLAST=$ROOT/Reports/local/saltline-phone/car-on-phone-$LEVEL.txt
+    if [[ ! -f $CLAST || $(<$CLAST) != $CSUM ]]; then
+      echo "copying the car and what it mirrors onto the phone ($(du -sh $STREAM/playback-car | cut -f1))"
+      xcrun devicectl device copy to --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source $STREAM/playback-car --destination Documents/games/$LEVEL.stream/playback-car > $OUT/car-copy.log 2>&1 && echo $CSUM > $CLAST || { echo "CAR COPY FAILED (the game draws the older car)"; tail -5 $OUT/car-copy.log; }
+    fi
+  fi
   # the cloud's own pictures for -playback (STREAM/playback): copied by themselves when they changed, without the level
   if [[ -f $STREAM/playback/index.json ]]; then
     PSUM=$( (cat $STREAM/playback/index.json; ls -l $STREAM/playback | awk '{print $5,$9}') | shasum | cut -c1-12); PLAST=$ROOT/Reports/local/saltline-phone/playback-on-phone-$LEVEL.txt
