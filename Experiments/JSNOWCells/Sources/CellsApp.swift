@@ -12572,8 +12572,19 @@ final class Playback {
     /// How far the camera is turned from where the road's own views look (rad), and the pictures' grain: the screen's own while it looks down the road, so that nothing changes when this way of drawing takes over
     /// from the other (on Andrew's drive of 24 December it did fifty times in 45 seconds, each time to three quarters of the sharpness: blinking); nearly that when the car stands.
     private var shotTurned: Float = 0, shotFull = true, shotSets: [Int: (MTLTexture, MTLTexture)] = [:], shotTileSets: [Int: [MTLTexture]] = [:]
+    /// 120 frames a second come first: when the graphics chip needs longer than 7.6 ms for these frames, they are drawn a step coarser; when it has had time to spare for three seconds, a step finer again (not back to one that was
+    /// too much within half a minute). -no-ease: never.
+    private static let eases: [Float] = [1, 0.9, 0.81, 0.73, 0.66]; private var easeNow = 0, easeOver: Double = 0, easeUnder: Double = 0, easeAt: Double = 0, easeBad: [Double] = [0, 0, 0, 0, 0], gpuLately: Double = 0
+    private func ease() {
+        if LaunchArgs.all.contains("-no-ease") { return }
+        let now: Double = CACurrentMediaTime(), dt: Double = min(0.1, now - easeAt); easeAt = now; lock.lock(); let ms: Double = gpuLately; lock.unlock(); if ms <= 0 || dt <= 0 { return }
+        easeOver = ms > 7.6 ? easeOver + dt : 0; easeUnder = ms < 6.3 ? easeUnder + dt : 0
+        if easeOver > 0.35, easeNow < Playback.eases.count - 1 { easeBad[easeNow] = now; easeNow += 1; easeOver = -0.3 }
+        else if easeUnder > 3, easeNow > 0, now - easeBad[easeNow - 1] > 30 { easeNow -= 1; easeUnder = 0 }
+    }
     private func shotRoom(_ target: MTLTexture) -> Bool {
-        shotFull = shotTurned < (shotFull ? 0.24 : 0.18); let grain: Float = shotFull ? 1 : (speed < 0.25 ? max(shotScale, 0.88) : shotScale)
+        ease()
+        shotFull = shotTurned < (shotFull ? 0.24 : 0.18); let grain: Float = (shotFull ? 1 : (speed < 0.25 ? max(shotScale, 0.88) : shotScale)) * Playback.eases[easeNow]
         let w: Int = Int(Float(target.width) * grain) / 2 * 2, h: Int = Int(Float(target.height) * grain) / 2 * 2
         if let c = shotColour, c.width == w, c.height == h, c.pixelFormat == target.pixelFormat { return shotDepth != nil }
         if let q = shotSets[w], q.0.height == h, q.0.pixelFormat == target.pixelFormat { shotColour = q.0; shotDepth = q.1; return true }
@@ -13054,15 +13065,15 @@ final class Playback {
         all.sort { $0.far < $1.far }; if all.count < 2 { return false }
         // The nearest ones, and as many more as it takes until every part of the frame, from its left edge to its right, is looked at by two of them. (24 December, 22:00: the five nearest often looked all to one side:
         // the frame's edge was a grey wall, though a picture of that place lay in memory.)
-        var seenBy = [Int](repeating: 0, count: 24), taken = 0; let mostNow: Int = shotMost + (speed < 0.25 ? 3 : 0)
+        var seenBy = [Int](repeating: 0, count: 24), taken = 0; let mostNow: Int = shotMost; var lows = 0
         all = all.filter { q in
-            if q.low { return true }
+            if q.low { lows += 1; return lows <= 2 }          // (the road itself comes from its own sheet: two of them for the verge at the car's feet are enough)
             let dir: Float = heading - atan2(q.v.forward.y, q.v.forward.x), az: Float = atan2(sin(dir), cos(dir)), wide: Float = atan(q.tan.0) - 0.07; var news = false, sees = [Int]()
             for b in 0..<24 { let at: Float = half * (Float(b) / 11.5 - 1); if abs(at + az) < wide { sees.append(b); if seenBy[b] < 2 { news = true } } }
-            if taken >= mostNow { if !news || taken >= 12 { return false }; }
+            if taken >= mostNow { if !news || taken >= 8 { return false } }
             taken += 1; for b in sees { seenBy[b] += 1 }; return true
         }
-        let main: [Float] = all.filter { !$0.low }.map { $0.far }; let most: Int = shotMost + (speed < 0.25 ? 3 : 0), cut: Float = main.count > most ? main[most] : reach; let e: Float = shotSharp
+        let main: [Float] = all.filter { !$0.low }.map { $0.far }; let most: Int = shotMost, cut: Float = main.count > most ? main[most] : reach; let e: Float = shotSharp
         func close(_ d: Float) -> Float { return pow(0.8 / (d + 0.4), e) }; func wide(_ d: Float) -> Float { return pow(0.8 / (d + 0.4), 4) }          // (wide: what the others keep in any case, so that where the nearest has a hole the next one that sees the place is shown, never the filler)
         let wideLeast: Float = wide(cut), wideFull: Float = max(wide(main.first ?? 0), 1e-20)
         let least: Float = close(cut), full: Float = max(close(main.first ?? 0), 1e-20); var pairA = -1, pairB = -1
@@ -13301,7 +13312,7 @@ final class Playback {
     /// The GPU's time for a frame drawn from views (seconds), from the frame's own command buffer.
     func note(gpu seconds: Double, fresh: Bool) {
         guard seconds > 0, seconds < 0.2 else { return }
-        lock.lock(); gpuSeconds += seconds; gpuFrames += 1; gpuWorst = max(gpuWorst, seconds); gpuAll.add(seconds * 1000)
+        lock.lock(); gpuSeconds += seconds; gpuFrames += 1; gpuWorst = max(gpuWorst, seconds); gpuAll.add(seconds * 1000); gpuLately += (seconds * 1000 - gpuLately) * 0.15
         if gpuFrames > 240 { worstLater = max(worstLater, seconds * 1000); if fresh { gpuFresh.add(seconds * 1000); worstFresh = max(worstFresh, seconds * 1000) } }
         lock.unlock()
     }
@@ -13322,7 +13333,7 @@ final class Playback {
         out["gpuMsWorstAfterStart"] = worstLater; out["gpuMsMedianNewPicture"] = gpuFresh.at(0.5); out["gpuMsWorstNewPicture"] = worstFresh; out["framesWithNewPicture"] = gpuFresh.n; out["draws"] = drawsSent; out["onePass"] = joins; out["softPack"] = softPack
         out["gpuAllocatedMB"] = device.currentAllocatedSize / 1_000_000; if let m = meter { out["gpu"] = m.status(ways.map { $0.name }, plain: gpuAll.at(0.5)) }
         if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
-        out["roadSheet"] = roadSheet?.says ?? "none"; out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns
+        out["roadSheet"] = roadSheet?.says ?? "none"; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns
         out["realCar"] = ["says": RealCar.says, "frames": real?.drawn ?? 0, "held": real?.heldNow ?? 0, "panoramas": real?.panos.count ?? 0] as [String: Any]
         if let b = solid { out["solidCar"] = ["frames": b.frames, "maps": b.mapsDrawn, "above": b.highHeld.count] as [String: Any] }
         out["wind"] = Double(air); out["framesWithOneViewLate"] = framesLone; out["heldMB"] = heldBytes / 1_000_000; out["wholeRoad"] = allHeld; out["heldCount"] = held.count; out["roadMB"] = roadBytes / 1_000_000; out["way"] = way.name; out["newShaders"] = fastReady; out["mix"] = Double(mixNow); if !cost.isEmpty { out["cost"] = cost }
