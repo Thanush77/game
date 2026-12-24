@@ -248,6 +248,25 @@ final class Playback {
         float e = pf_sheen(now) - pf_sheen(then); if (u.eye.w > 1.001) e = mix(e, rg_sheen(now) - rg_sheen(then), min(u.eye.w - 1.0, 1.0));          // (1 to 2: a frame of the ring, the further the camera is swung)
         return half(clamp(exp(e * w), 0.7, 1.4));
     }
+    // The wind as it blows on a coast (24 December, evening; -wind-noon: one direction for everything, three centimetres at a palm's crown). at: a place (metres), z: over the road, t: seconds.
+    // Its direction veers by some 45 degrees either way over a minute or so and is not the same everywhere; gusts travel with it as fronts, with lulls between them. Every plant answers in its
+    // own way: how stiff it is, how it sways across the wind, and when, changes from place to place (three rhythms that never change, weighed differently: so that it stays one
+    // smooth field however long it blows, and nothing tears). High crowns swing slowly and far, bushes quickly and little, single leaves flutter.
+    static inline float3 pw_wind(float3 at, float z, float t) {
+        float turn = 0.64 + 0.50 * sin(0.105 * t + 0.011 * at.x + 0.007 * at.y) + 0.30 * sin(0.231 * t - 0.019 * at.x + 0.013 * at.y + 2.1); float2 w = float2(cos(turn), sin(turn)), side = float2(-w.y, w.x);
+        float a = dot(at.xy, float2(0.8, 0.6)), b = dot(at.xy, float2(-0.6, 0.8));
+        float front = 0.50 + 0.26 * sin(0.62 * t - 0.098 * a + 0.03 * b) + 0.18 * sin(1.13 * t - 0.181 * a - 0.05 * b + 1.7) + 0.14 * sin(0.21 * t - 0.02 * a + 4.0); float gust = clamp(front, 0.06, 1.0); gust = 0.12 + 0.88 * gust * gust * (3.0 - 2.0 * gust);
+        float own = sin(0.55 * at.x + 1.5 * sin(0.29 * at.y + 1.0)), own2 = sin(0.49 * at.y - 1.3 * sin(0.31 * at.x + 2.0)), shift = 1.4 * own + 1.1 * own2;          // (this plant's own ways)
+        float high = clamp(z / 7.0, 0.0, 1.35), soft = 0.75 + 0.25 * own;
+        float swing = (0.55 + 0.25 * own) * sin(1.05 * t + shift) + (0.35 - 0.2 * own2) * sin(1.71 * t + 1.7 * shift + 0.6) + 0.15 * sin(2.63 * t - shift + 2.2);
+        float cross = 0.6 * sin(1.33 * t + 1.3 * shift + 1.1) + 0.4 * sin(2.09 * t - 0.8 * shift);
+        float2 crown = (w * (0.075 + 0.115 * swing) + side * 0.06 * cross) * (gust * high * high * soft);
+        float low = clamp(z / 1.3, 0.0, 1.0) * (1.0 - 0.55 * clamp((z - 2.0) / 4.0, 0.0, 1.0)), q = 2.4 * own2 + 1.1 * at.x - 0.9 * at.y;          // (bushes, ferns, banana leaves)
+        float2 bush = (w * (0.35 + 0.75 * sin(3.1 * t + q) + 0.35 * sin(4.7 * t - 0.7 * q + 0.8)) + side * 0.55 * sin(3.9 * t + 0.6 * q + 2.0)) * (0.018 * gust * low * (1.25 - 0.45 * own));
+        float lift = min(1.0, max(z, 0.0) / 0.5), f = dot(at, float3(2.7, 2.2, 3.1));
+        float3 leaf = float3(sin(6.3 * t + f), 0.7 * cos(5.2 * t + 0.9 * f + 0.6), 0.8 * sin(7.4 * t - 0.8 * f + 1.1)) * (0.0045 * lift * gust * (0.5 + 0.5 * sin(0.9 * t + 0.6 * at.x - 0.4 * at.y)) + 0.0008 * lift);
+        return float3(crown + bush, -dot(crown, crown) * 0.35 + 0.004 * gust * low * sin(3.4 * t + q + 1.0)) + leaf;
+    }
     // clip: the corner in the picture (pixels from its middle), 1/depth, 1 -> the screen; everything in pb_vert is linear in these
     static inline float4 pf_at(const device PBQ &q, uint vid, constant PBU &u, bool wind, thread float2 &uv, thread float &h) {
         uint c = vid & 3; float s = float(q.at.z), g = u.p.x;
@@ -261,6 +280,7 @@ final class Playback {
             float up = clamp((at.z - u.r.y) / 7.0, 0.0, 1.25), ph = t * 1.25 + dot(at.xy, float2(0.31, 0.22));
             float bend = up * up * (0.030 + 0.075 * gust * (0.6 + 0.4 * sin(ph))), q1 = t * 2.9 * u.q.w + dot(at, float3(1.9, 1.5, 2.1)), lift = min(1.0, max(at.z - u.r.y, 0.0) / 1.2);
             float3 move = (float3(float2(0.8, 0.6) * bend * u.q.y, 0.0) + float3(sin(q1), 0.7 * cos(q1 * 0.83 + 0.6), 0.6 * sin(q1 * 1.21 + 1.1)) * (0.004 + 0.011 * gust) * lift * u.q.z) * u.r.z;          // q: how far the crowns lean, how far leaves tremble, how fast; r.z: how much wind there is now
+            if (u.q.y > 1.5) move = pw_wind(at, at.z - u.r.y, t) * u.r.z;
             float4 m = u.vp * float4(move * (39.3700787 * h), 0.0); p += float4(m.xy, (u.p.y + u.p.z) * m.w, m.w);
         }
         return p;
@@ -665,7 +685,9 @@ final class Playback {
         carMix = n; return n
     }
     /// How much wind there is now: a breath while the car stands (it comes up in two or three seconds), none while it drives.
-    private var air: Float = 0; private let oldWind = LaunchArgs.all.contains("-old-wind")
+    private var air: Float = 0; private let oldWind = LaunchArgs.all.contains("-old-wind"), noonWind = LaunchArgs.all.contains("-wind-noon")
+    private var swellNow: Float { if oldWind { return 1 }; let more: Float = noonWind ? 0.3 : 1.35; return 0.35 + more * air }
+    private var windSays: SIMD4<Float> { if oldWind { return SIMD4<Float>(1, 1, 1, 1) }; if noonWind { return SIMD4<Float>(1, 0.3, 0.4, 0.5) }; return SIMD4<Float>(1, 2, 1, 1) }          // (u.q in pf_at; 2: pw_wind)
     private let stillAir = LaunchArgs.all.contains("-playback-still"), noOver = LaunchArgs.all.contains("-playback-bare"), costRun = LaunchArgs.all.contains("-playback-cost")
     private let keepFile = LaunchArgs.all.contains("-pb-file-order")
     /// What is drawn over the pictures is being said into their own pass (its pipelines must know the second colour: Drive.swift, Alive.swift).
@@ -1310,8 +1332,8 @@ final class Playback {
         var shot = false
         if !shotsNow.isEmpty {
             guard shotRoom(target), let sd = shotDepth, let into = shotColour else { return false }
-            let time = Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 3600)), blow: Float = way.still ? 0 : (oldWind ? 1 : air), swell: Float = way.still ? 0 : (oldWind ? 1 : 0.35 + 0.3 * air)
-            piecesDrawn = 0; drawsSent = 0; shot = encodeShots(cb, colour: into, far: sd, vp: vp, ground: carNow.0.z, clock: time, gust: oldWind ? SIMD4<Float>(1, 1, 1, 1) : SIMD4<Float>(1, 0.3, 0.4, 0.5), breeze: blow, tide: swell)
+            let time = Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 3600)), blow: Float = way.still ? 0 : (oldWind ? 1 : air), swell: Float = way.still ? 0 : swellNow
+            piecesDrawn = 0; drawsSent = 0; shot = encodeShots(cb, colour: into, far: sd, vp: vp, ground: carNow.0.z, clock: time, gust: windSays, breeze: blow, tide: swell)
             if !shot { return false }
             // (it was made a little coarser than the screen; the shutter's drawing lays it into the frame, then come shadow, car and instruments, sharp)
             rp.colorAttachments[0].texture = target; rp.colorAttachments[0].loadAction = .dontCare; rp.depthAttachment.texture = depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .dontCare
@@ -1331,8 +1353,8 @@ final class Playback {
             if shownOnce.count > 60 { shownOnce = [views[a].name, views[b].name] }
         }
         let clock = Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 3600))
-        let breeze: Float = way.still ? 0 : (oldWind ? 1 : air), tide: Float = way.still ? 0 : (oldWind ? 1 : 0.35 + 0.3 * air); let calm: Bool = breeze < 0.01, flat: Bool = tide < 0.01
-        let gust: SIMD4<Float> = oldWind ? SIMD4<Float>(1, 1, 1, 1) : SIMD4<Float>(1, 0.3, 0.4, 0.5)          // (u.q in pf_at)
+        let breeze: Float = way.still ? 0 : (oldWind ? 1 : air), tide: Float = way.still ? 0 : swellNow; let calm: Bool = breeze < 0.01, flat: Bool = tide < 0.01
+        let gust: SIMD4<Float> = windSays          // (u.q in pf_at)
         func uniforms(_ v: View, vp m: simd_float4x4, from z0: Float, over z1: Float) -> U {
             return U(vp: m, pos: SIMD4<Float>(v.pos * inchesPerMetre, 1), right: SIMD4<Float>(v.right, 0), up: SIMD4<Float>(v.up, 0), forward: SIMD4<Float>(v.forward, 0),
                      size: SIMD4<Float>(Float(size.0), Float(size.1), tanH, tanV), p: SIMD4<Float>(grow, z0, z1, 12), q: SIMD4<Float>(1, 0, 0, 0), r: SIMD4<Float>(clock, v.pos.z - 1.9, breeze, tide))

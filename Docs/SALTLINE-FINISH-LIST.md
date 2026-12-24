@@ -5,6 +5,7 @@
 - [ ] The front wheels must be SEEN turning left and right when he presses an arrow, standing and driving; written, to be filmed.
 - [ ] The interior glitches: it is a picture laid on the windows. It must be a real cabin behind real glass (seats, cage, dash, steering wheel).
 - [ ] A realistic driver (race suit, gloves, helmet with visor, natural posture) in place of the dummy.
+- [ ] When he stops, everything is alive: real wind (changing direction, strength and gusts, every plant and tree in its own way), the waves; and nothing glitches or shakes anywhere, whatever he looks at. Wind written (pw_wind), to be filmed.
 - [ ] The driver's hands turn the steering wheel left and right with the arrows, together with the front wheels.
 
 # Added on 24 December, 15:21 (limit now 25 December, 08:30 IST)
