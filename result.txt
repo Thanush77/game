@@ -1,0 +1,6 @@
+c339e38 SALTLINE car: comparison with real GT3 cars and with how racing games do it, notes; an earlier grip figure corrected
+Xcode 26.6 Build version 17F113 
+SWIFT OK (15531 lines; 1 errors are only Import.swift being left out)
+
+--- Metal
+20 shaders, 0 failed
