@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 2          # (the ring's pictures and the checks run beside it)
+      max-parallel: 3          # (the ring's pictures and the checks run beside it)
       matrix: { job: '${{ fromJSON(needs.list.outputs.jobs) }}' }
     steps:
       - uses: actions/checkout@v4
@@ -33,7 +33,8 @@ jobs:
         run: |
           set -e
           URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"; CARRUN=$(grep -E '^CARRUN=' Experiments/SaltlineBake/KMPACK | cut -d= -f2 || true); PR=$(grep -E '^PATCHRUN=' Experiments/SaltlineBake/KMPACK | cut -d= -f2 | tr -dc 0-9 || true); NO=$(grep -E '^PACK=' Experiments/SaltlineBake/KMPACK | cut -d= -f2 | tr -dc 0-9 || true); B=saltline-kmp-$RUN$CARRUN$PR$NO-$J          # (with the car of run CARRUN: the two numbers one after the other; PACK: a number of its own for another way of cutting the same views)
-          if git ls-remote --exit-code "$URL" refs/heads/$B >/dev/null; then echo "there already"; exit 0; fi
+          AGAIN=$(grep -E "^REDO=" Experiments/SaltlineBake/KMPACK | cut -d= -f2 | tr " " "\n" | grep -cx "$J" || true)          # (REDO=job job ...: cut these again though they are there: their views were made better)
+          if [ "$AGAIN" = 0 ] && git ls-remote --exit-code "$URL" refs/heads/$B >/dev/null; then echo "there already"; exit 0; fi
           cd Experiments/SaltlineBake; grep -E '^[A-Z_]+=' KMPACK | sed -E 's/=(.*)/="\1"/' > /tmp/env || true; set -a; . /tmp/env; set +a
           python3 playback/km.py fetch "$URL" $RUN $J ~/v; ls ~/v | wc -l; mkdir -p ~/lay ~/pub
           pip -q install numpy opencv-python-headless
@@ -41,4 +42,4 @@ jobs:
           curl -sSL -o ~/a.zip "$A"; mkdir -p ~/a; unzip -q -o ~/a.zip -d ~/a; export ASTC_BIN=$(find ~/a -type f -name 'astcenc-avx2' | head -1); chmod +x $ASTC_BIN
           python3 playback/layers.py pack ~/v ~/lay; python3 playback/layers.py publish ~/v ~/lay ~/pub/playback
           cd ~/pub; git init -q -b $B; git config user.name saltline-bake; git config user.email saltline-bake@users.noreply.github.com; git add -A; git commit -q -m "SALTLINE kilometre phone files, run $RUN job $J"
-          git remote add origin "$URL"; for k in 1 2 3 4; do git push -q origin $B && exit 0; sleep $((k * 20)); done; exit 1
+          git remote add origin "$URL"; for k in 1 2 3 4; do git push -q $([ "$AGAIN" = 0 ] || echo -f) origin $B && exit 0; sleep $((k * 20)); done; exit 1
