@@ -522,3 +522,12 @@ the car's own paint still goes from sun to palm shade over the 9 m between two o
 - **Stubs of white line, grey blots between far palms.** What lies behind was laid over what the same view sees in front, on 8 to 9 % of all pixels. Now never: at a view's own place the drawing's
   error falls from 1.0 to 0.55 of 255. No new pack needed. `-pb-back-over`.
 - The heights' file was not found: the Xcode project copies only named items of Data into the app. It goes into Data/games now.
+
+24 December, 11:20 IST, the cloud's car in whole surfaces (carpic; `playback/recar.py`, README 'The car in surfaces'): each of the 114 pictures of the car is parted into
+wing, body, wheels, mirrors and sides, each complete behind the next, as a mesh in the car's own axes. What the wing hides comes from new cloud pictures without it
+(run 51508477864), the sides (seen when it turns by more than a degree) from two pictures of the ring. New files k*-c.astc and k*.m; k*.astc is needed only for
+`-playback-old-car`. Between two places each car is drawn whole and then the two are mixed. Flames and lamps' halos hang on the shown body. Side mirrors: they went behind
+the wing when the nose dived and the camera sank under braking: the nose now goes down by at most 1.3 degrees (`-deep-dive` for 2.6) and the camera rises instead (DriveEye).
+Tried on the computer with the real shader code: standing as taken, all 114 places differ from the cloud's picture by 0.16 to 0.25 of 255 on average (lamps left out; first pack).
+First pack seen on the phone at 10:41 (wing, struts, body clean); the pack of 11:20 (mirrors, sides, wheels, grilles) not yet. Known: turned by 14 degrees and more without
+the ring's pictures, the edges round the door glass are rough; the sides' light is the one of metre 5741, matched in brightness only; the front wheels do not steer in the picture.

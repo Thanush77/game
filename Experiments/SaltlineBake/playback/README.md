@@ -68,6 +68,7 @@ Now each picture is parted into whole surfaces, each complete behind the next on
 | part (drawn in this order) | moves with | what it is |
 |---|---|---|
 | `skin0`, `skin0w`, `skin1`, `skin1w` | body, wheels (kind + 4) | the car's left and right side (doors, windows, front wings, wheels) at half the size, from two pictures taken 30 degrees round it, brightness matched to the place. They come in when the car is seen from another side than its picture was taken from (1 to 3 degrees; `KU.b.w`), and what the picture from behind saw at a flat angle gives way to them. Without `SIDES` instead `flank`: strips from the outline straight ahead |
+| `mirror0`, `mirror1` | body (kind + 8) | the mirrors with their feet, the doors' upper edge and the front wings from a picture without the wing, taken from the chase camera's full height (`Without.flanks`): in the hill's pictures the wing hides them |
 | `far0`, `far1` | body | the mirrors and what is seen of the front wings, carried on a little under the cabin |
 | `left`, `right` | the wheel (kind 1, 2) | tyre, hub and arms, carried on 45 pixels up behind the arch (the tread's own blocks) |
 | `body` | body (kind 0) | everything else; what the wing hides is taken from pictures of the car without it (`WITHOUT`) and fitted to the place's light |
@@ -78,7 +79,7 @@ Now each picture is parted into whole surfaces, each complete behind the next on
 - `NAME.m`, little endian: `CUT1`; three 32-bit numbers: corners, triangle numbers, parts; per part 16 bytes (name[8], first number, how many); per corner 16
   bytes: x, y, z in tenths of a millimetre in the car's own axes (x ahead, y left, z up from the road under its middle; 16 bit signed), the kind (16 bit), the place in
   `NAME-c.astc` in 1/32 pixel (2 x 16 bit), and what to add to a pixel of the stored view to get there (2 x 16 bit signed; the shader's rolling tread needs it);
-  then the triangles (16 bit). They are drawn in the file's order with alpha blending and the depth test on (less or equal).
+  then the triangles (16 bit). Before the cutting `calm` takes two true but troubling things out of the pictures: spots of sun on the rims' inside and the glitter of the grilles' mesh. They are drawn in the file's order with alpha blending and the depth test on (less or equal).
 - In the app (`pm_*`, `drawSurfaces` in `Playback.swift`): one draw per place. Between two places each car is drawn whole into its own colour of the tile and then
   the two are mixed. `-playback-old-car`: the square pieces (needs the old `NAME.astc`).
 
