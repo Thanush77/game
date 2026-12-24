@@ -1,0 +1,36 @@
+# SALTLINE ring, phone files: cuts the pictures of finished ring runs (branches saltline-ring-<run>-<job>) into phone files, branches saltline-ringp-<PACK>-<n>.
+# Trigger: push a change to Experiments/SaltlineBake/RINGPACK: first line the pack's number, second line the run ids. Other lines NAME=value go to ring.py. ring.py join puts them together.
+name: SALTLINE ring (phone files)
+on:
+  push:
+    branches: [saltline-bake]
+    paths: ['Experiments/SaltlineBake/RINGPACK']
+permissions:
+  contents: write
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs: { jobs: '${{ steps.l.outputs.jobs }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: Experiments/SaltlineBake }
+      - id: l
+        run: |
+          L=$(for R in $(sed -n 2p Experiments/SaltlineBake/RINGPACK); do git ls-remote "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "refs/heads/saltline-ring-$R-*" | sed 's#.*refs/heads/##'; done)
+          echo "jobs=$(echo $L | python3 -c "import json,sys; b=sorted(sys.stdin.read().split()); n=min(12, len(b)); print(json.dumps([dict(n=i, b=' '.join(b[i::n])) for i in range(n)]))")" >> $GITHUB_OUTPUT
+  pack:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix: { job: '${{ fromJSON(needs.list.outputs.jobs) }}' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: Experiments/SaltlineBake }
+      - name: Fetch, cut, publish
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          mkdir -p ~/raw; for B in ${{ matrix.job.b }}; do git clone -q --depth 1 -b $B "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" /tmp/r && mv /tmp/r/playback/* ~/raw/; rm -rf /tmp/r; done; ls ~/raw | wc -l
+          grep -E '^[A-Z_]+=' Experiments/SaltlineBake/RINGPACK >> $GITHUB_ENV || true; set -a; . <(grep -E '^[A-Z_]+=' Experiments/SaltlineBake/RINGPACK || true); set +a
+          bash Experiments/SaltlineBake/playback/ring_pack.sh ~/raw $(head -1 Experiments/SaltlineBake/RINGPACK) ${{ matrix.job.n }}

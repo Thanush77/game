@@ -1,0 +1,131 @@
+"""SALTLINE playback, the ring: the pictures right round the car, cut into the phone's pieces, and drawn as the phone draws them.
+  python3 ring.py pack RAW OUT        the faces v*.jpg/png + v*.z.npz and the car alone d*.png + d*.z.npz -> phone files and OUT/index.json (a part; ring.py join puts parts together)
+  python3 ring.py join REPO PACK OUT  every branch saltline-ringp-PACK-* -> OUT with one index.json (needs git alone: this is what the Mac runs)
+  python3 ring.py test RAW OUT FORWARD FORWARDOUT   the held-out frames t* of RAW against the phone's picture (FORWARD: the kilometre's own views round there, packed by layers.py)
+What the ring is: README.md, 'The ring'."""
+import sys, os, json, glob, math, subprocess, shutil
+FACES = (82.0, 153.5, 225.0, 296.5)
+def join(url, run, out):
+    there = subprocess.run(['git', 'ls-remote', url, 'refs/heads/saltline-ringp-%s-*' % run], capture_output=True, text=True, check=True).stdout.split()
+    there = sorted(b.split('refs/heads/')[1] for b in there if '/saltline-ringp-' in b); print(len(there), 'packs there', flush=True); ix = None
+    if not there: sys.exit(4)
+    os.makedirs(out, exist_ok=True)
+    for b in there:
+        mark = os.path.join(out, 'got-' + b + '.json')          # (each pack is fetched by itself and kept: after a break only the rest is fetched)
+        if not os.path.exists(mark):
+            t = os.path.join(os.environ.get('KM_TMP', '/tmp'), 'ring-' + b); shutil.rmtree(t, ignore_errors=True)
+            r = subprocess.run(['git', 'clone', '-q', '--depth', '1', '-b', b, url, t], capture_output=True, text=True)
+            if r.returncode: print('not fetched:', b, r.stderr[-200:]); sys.exit(5)
+            shutil.rmtree(t + '/.git'); p = t + '/ring'
+            for f in glob.glob(p + '/*'):
+                if not f.endswith('index.json'): shutil.move(f, os.path.join(out, os.path.basename(f)))
+            shutil.move(p + '/index.json', mark); shutil.rmtree(t)
+        i = json.load(open(mark))
+        if ix is None: ix = dict(i, views=[], turn=[])
+        ix['views'] += i['views']; ix['turn'] += i['turn']
+    ix['views'] = sorted({v['name']: v for v in ix['views']}.values(), key=lambda v: (v['face'], v['s'])); ix['turn'] = sorted({v['name']: v for v in ix['turn']}.values(), key=lambda v: v['deg'])
+    json.dump(ix, open(os.path.join(out, 'index.json'), 'w')); print(len(ix['views']), 'views', len(ix['turn']), 'pictures of the car', round(sum(os.path.getsize(f) for f in glob.glob(out + '/*')) / 1e6), 'MB')
+if __name__ == '__main__' and sys.argv[1] == 'join': join(*sys.argv[2:5]); sys.exit(0)
+import numpy as np, cv2
+os.environ.setdefault('PB_SMALL', '8')
+import layers as Y
+from layers import QT, F, P
+B_STEP, B_SIDE, B_TOL = float(os.environ.get('RING_STEP', '2.0')), float(os.environ.get('RING_SIDE', '1.2')), float(os.environ.get('RING_TOL', '1.6'))
+class One(Y.Views):
+    """one view as layers.py's Views"""
+    def __init__(s, d, m): s.d, s.v, s.t, s.c = d, [m], [], {}; s.W, s.H = m['size']; s.f = s.W / 2 / m['tanH']; s.fronts = []
+def cut_view(d, m, out):
+    Y.STEP, Y.SIDE, Y.TOL = B_STEP, B_SIDE, B_TOL; Y.quads.__defaults__ = (64, 8, B_TOL, B_SIDE, None); Y.pack(One(d, m), 0, out)
+def astc(a, b, block, how='-cl', q='-medium'): subprocess.run([os.environ['ASTC_BIN'], how, a, b, block, q, '-silent'], check=True)
+def cut_turn(d, m, out):
+    """the car alone from one side: its picture (alpha: the cut-out), its pieces"""
+    n = m['name']; w, h = m['part']; W, H = m['size']; f = W / 2 / m['tanH']; al = cv2.imread(os.path.join(d, n + '.png'), cv2.IMREAD_UNCHANGED); z = np.load(os.path.join(d, n + '.z.npz'))['z']; a = al[..., 3].copy()
+    X0, Y0 = int(round(m['crop'][0] * W)), H - int(round(m['crop'][2] * H)) - h
+    # what of its underside would be seen through the road: below the tyres' feet
+    r, u, fw, e = [np.array(m[k]) for k in ('right', 'upv', 'forward', 'pos')]; yy, xx = np.mgrid[0:h, 0:w]; dx = ((xx + X0 + 0.5) - W / 2) / f; dy = -((yy + Y0 + 0.5) - H / 2) / f
+    up = e[2] + z * (fw[2] + dx * r[2] + dy * u[2]) - m['car'][2]; a[(z > 0) & (up < 0.004)] = 0
+    ok = (a > 250).astype(np.uint8); rgb = Y.pushpull(np.where(ok[..., None] > 0, al[..., :3], 0), ok); rgb = np.where(a[..., None] > 60, al[..., :3], rgb).clip(0, 255).astype(np.uint8)
+    has = (z > 0) & (a > 128); iw = np.where(has, 1 / np.maximum(z, 0.1), 0).astype(np.float32); iw = Y.pushpull(iw, has); use = cv2.dilate((a > 3).astype(np.uint8), np.ones((3, 3), np.uint8))
+    full = np.zeros((H, W), np.float32); fu = np.zeros((H, W), np.uint8); full[Y0:Y0 + h, X0:X0 + w] = iw; fu[Y0:Y0 + h, X0:X0 + w] = use
+    Y.STEP = 0.6; q = Y.quads(full, fu, f, small=8, tol=1.5, side=0.5); q = q[q['flag'] != 2]
+    q.tofile(os.path.join(out, n + '.q')); cv2.imwrite(os.path.join(out, n + '.png'), np.dstack([rgb, a]))
+    return dict(name=n, deg=m['deg'], s=m['s'], pos=m['pos'], right=m['right'], up=m['upv'], forward=m['forward'], front=len(q), back=0, car=m['car'], yaw=m['yaw'], crop=[X0 / W, Y0 / H, w / W, h / H])
+def pack(raw, out):
+    os.makedirs(out, exist_ok=True); tmp = out.rstrip('/') + '-cut'; os.makedirs(tmp, exist_ok=True); vs = []; tn = []; ix = dict(version=1, unit="metres, z up (the level's own axes)", grow=0.75)
+    for f in sorted(glob.glob(os.path.join(raw, 'v*.json'))):
+        m = json.load(open(f)); n = m['name']; src = os.path.join(raw, n + '.jpg'); 
+        if not os.path.exists(src) and not os.path.exists(src[:-4] + '.png'): continue
+        cut_view(raw, m, tmp); L = json.load(open(os.path.join(tmp, n + '.layers.json'))); o = 'r' + n[1:]
+        ix.update(size=m['size'], tanH=m['tanH'], tanV=m['tanV'])
+        if 'ASTC_BIN' in os.environ:
+            rgba = os.path.join(tmp, n + '-rgba.png'); cv2.imwrite(rgba, np.dstack([One(raw, m).pic(0), cv2.imread(os.path.join(tmp, n + '-near.png'), 0)]))
+            astc(rgba, os.path.join(out, o + '.astc'), os.environ.get('RING_BLOCK', '6x6')); astc(os.path.join(tmp, n + '-back.png'), os.path.join(out, o + '-b.astc'), '8x8')
+        open(os.path.join(out, o + '.q'), 'wb').write(open(os.path.join(tmp, n + '.front'), 'rb').read() + open(os.path.join(tmp, n + '.back'), 'rb').read())
+        vs.append(dict(name=o, face=int(n[1]), s=m['s'], pos=m['pos'], right=m['right'], up=m['upv'], forward=m['forward'], front=L['front'], edge=L['edge'], back=L['backn'], car=m['car'], yaw=m['yaw']))
+    for f in sorted(glob.glob(os.path.join(raw, 'd*.json'))):
+        m = json.load(open(f)); t = cut_turn(raw, m, tmp); tn.append(t); print(t['name'], 'pieces', t['front'], flush=True); shutil.copy(os.path.join(tmp, t['name'] + '.q'), out); ix['turnTan'] = [m['tanH'], m['tanV']]; ix['turnSize'] = m['size']
+        if 'ASTC_BIN' in os.environ: astc(os.path.join(tmp, t['name'] + '.png'), os.path.join(out, t['name'] + '.astc'), '4x4')
+    json.dump(dict(ix, views=vs, turn=tn), open(os.path.join(out, 'index.json'), 'w')); print(len(vs), 'views', len(tn), 'pictures of the car', round(sum(os.path.getsize(f) for f in glob.glob(out + '/*')) / 1e6, 1), 'MB')
+if __name__ == '__main__' and sys.argv[1] == 'pack': pack(sys.argv[2], sys.argv[3])
+# ---------------------------------------------------------------- the phone's drawing (Playback.swift, encodeRing), on the CPU
+smooth = Y.smooth
+def rim(uv, W, H, wide=0.05):
+    x, y = uv[..., 0] / W, uv[..., 1] / H; return smooth(0, wide, x) * smooth(0, wide, 1 - x) * smooth(0, wide, y) * smooth(0, wide, 1 - y)
+TRUST = {1: 1.0, 2: 0.01, 3: 0.002}
+class Line:
+    """views along the road that look the same way: face 0 the kilometre's own, 1 to 4 the ring's"""
+    def __init__(s, d, lay, face, metas): s.d, s.lay, s.face, s.v = d, lay, face, sorted(metas, key=lambda m: m['name']); s.c = {}
+    def get(s, k):
+        if k not in s.c:
+            m = s.v[k]; n = os.path.join(s.lay, m['name']); one = One(s.d, m)
+            s.c[k] = (np.fromfile(n + '.front', QT), np.fromfile(n + '.back', QT), one.pic(0), cv2.imread(n + '-back.png'), (cv2.imread(n + '-near.png', 0) >= 128).astype(np.uint8) + 1, one)
+        return s.c[k]
+    def stand(s, eye, ahead, shift=0.0):
+        """the two views the camera stands between along the road, and how far"""
+        a = [float(np.dot(np.array(v['pos'][:2]) - eye[:2], ahead)) - shift for v in s.v]; k = max([i for i, x in enumerate(a) if x <= 0], default=None)
+        if k is None: return 0, None, 0.0
+        if k + 1 >= len(a): return k, None, 0.0
+        return k, k + 1, -a[k] / max(a[k + 1] - a[k], 1e-6)
+def draw_view(line, k, cam, f, W, H):
+    fr, bk, pic, bp, nr, V = line.get(k); z, uv, what = Y.paint([(fr, 1, nr), (bk, 2)], V.W, V.H, V.f, line.v[k], cam, f, W, H)
+    c = np.where((what >= 2)[..., None], Y.sample(bp, uv, V.W, V.H), Y.sample(pic, uv, V.W, V.H)).astype(np.float32); tr = np.select([what == 1, what == 2, what == 3], [1.0, TRUST[2], TRUST[3]], 0.0)
+    return c, z, what, tr, rim(uv, V.W, V.H)
+def ring_frame(lines, cam, f, W, H, ahead, look, half, debug=None, fade=(0.0, 0.6)):
+    """lines: in drawing order (1, 2, 3, 4, then 0 on top). ahead: the road's direction; look: the camera's heading from it (deg); half: half the frame across (deg)"""
+    lay = [[np.zeros((H, W, 3), np.float32), np.zeros((H, W), np.float32), np.zeros((H, W), np.float32)] for _ in range(2)]; Z = np.zeros((H, W), np.float32); used = []; eye = np.array(cam['pos'])
+    todo = []
+    for L in lines:
+        m = L.v[0]; w2 = math.degrees(math.atan(m['tanH'])); az = math.degrees(math.atan2(m['forward'][1], m['forward'][0]) - math.atan2(ahead[1], ahead[0])); d = (look - az + 180) % 360 - 180
+        if abs(d) > w2 + half + 2: continue
+        a, b, t = L.stand(eye, ahead, -3.0 * min(1, abs(math.sin(math.radians(look))) * 2) if L.face == 0 else 0.0); w = float(smooth(fade[0], fade[1], t)) if b is not None else 0.0; todo.append((L, a, b, w)); used.append((L.face, L.v[a]['name'], None if b is None else L.v[b]['name'], round(w, 2)))
+    for which in (0, 1):
+        for n, (L, a, b, w) in enumerate(todo):
+            k = (a, b)[which]
+            if k is None: continue
+            bias = (1.0, 1.15)[which] * (1.03 ** n); wt = ((1 - w), w)[which] + 0.03; c, z, what, tr, r = draw_view(L, k, cam, f, W, H); z = z * bias
+            C, T, _ = lay[which]; vis = (what > 0) & (z >= Z); front = what == 1
+            t = tr * wt; old = T > 0; q = np.where(front, r, r * t / np.maximum(t + T, 1e-9)); q = np.where(old, q, 1.0); tn = np.where(old, T + (t - T) * q, t * np.maximum(r, 0.02))
+            q = np.where(vis, q, 0)[..., None]; C[:] = C + (c - C) * q; T[:] = np.where(vis, tn, T); Z = np.where(vis & (r > 0.02), z, Z)
+            if which == 1:          # (what lies in the first layer behind something the second shows nearer stays: the mix settles it)
+                pass
+    wa, wb = lay[0][1], lay[1][1]; tot = np.maximum(wa + wb, 1e-9)
+    # (a surface the first layer shows clearly nearer hides the second: the second was left out there by depth; the other way round the second's nearer surface counts)
+    out = (lay[0][0] * wa[..., None] + lay[1][0] * wb[..., None]) / tot[..., None]; hole = (wa + wb) <= 0
+    return out.clip(0, 255).astype(np.uint8), dict(used=used, holes=float(hole.mean()), guess=float(((wa + wb) < 0.02).mean()))
+def lines_of(raw, lay, fraw=None, flay=None):
+    out = []
+    for face in (1, 2, 3, 4):
+        M = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(raw, 'v%d*.json' % face)))]; M = [m for m in M if os.path.exists(os.path.join(lay, m['name'] + '.front'))]
+        if M: out.append(Line(raw, lay, face, M))
+    if fraw: out.append(Line(fraw, flay, 0, [json.load(open(f)) for f in sorted(glob.glob(os.path.join(fraw, 'v*.json')))]))
+    return out
+def test(raw, lay, fraw, flay, out, only=None):
+    LS = lines_of(raw, lay, fraw, flay); os.makedirs(out, exist_ok=True)
+    for f in sorted(glob.glob(os.path.join(raw, 't*.json'))):
+        m = json.load(open(f))
+        if only and not m['name'].endswith(only): continue
+        W, H = m['size']; truth = cv2.imread(f[:-5] + '.jpg'); ahead = np.array([math.cos(m['yaw']), math.sin(m['yaw'])]); got, st = ring_frame(LS, m, W / 2 / m['tanH'], W, H, ahead, m['deg'], math.degrees(math.atan(m['tanH'])))
+        e = np.abs(got.astype(np.float32) - truth).mean(-1); g = [cv2.Laplacian(cv2.cvtColor(i, cv2.COLOR_BGR2GRAY).astype(np.float32), cv2.CV_32F).var() for i in (got, truth)]
+        print(m['name'], st['used'], 'holes %.4f guess %.4f' % (st['holes'], st['guess']), 'error %.2f median %.1f p95 %.1f detail %.2f' % (e.mean(), np.median(e), np.percentile(e, 95), g[0] / g[1]), flush=True)
+        cv2.imwrite(os.path.join(out, m['name'] + '-both.jpg'), np.vstack([truth, got]), [1, 93])
+if __name__ == '__main__' and sys.argv[1] == 'test': test(*sys.argv[2:])

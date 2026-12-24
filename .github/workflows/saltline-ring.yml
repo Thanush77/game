@@ -97,3 +97,11 @@ jobs:
           B=saltline-ring-${GITHUB_RUN_ID}-${{ matrix.job.n }}; git init -q -b $B; git config user.name saltline-bake; git config user.email saltline-bake@users.noreply.github.com
           git add -A; git commit -q -m "SALTLINE ring, run ${GITHUB_RUN_ID} job ${{ matrix.job.n }}: ${{ matrix.job.kind }} ${{ matrix.job.first }}"
           git remote add origin "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"; for k in 1 2 3 4; do git push -q origin $B && exit 0; sleep $((k * 20)); done; exit 1
+      # PACK=<number> in RING: this machine cuts its own pictures into phone files too (playback/ring_pack.sh), branch saltline-ringp-<number>-<run>x<job>
+      - name: Phone files
+        if: always()
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          [ -n "${PACK:-}" ] || exit 0
+          if [ -d ~/today ]; then rm -rf ~/today; fi; git clone -q --depth 1 --filter=blob:none --sparse -b saltline-bake "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ~/today; cd ~/today; git sparse-checkout set Experiments/SaltlineBake/playback
+          bash Experiments/SaltlineBake/playback/ring_pack.sh ~/pub/playback $PACK ${GITHUB_RUN_ID}x${{ matrix.job.n }}
