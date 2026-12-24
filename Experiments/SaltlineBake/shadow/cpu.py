@@ -4,7 +4,7 @@ sys.path.insert(0,'/tmp/shadow'); F=os.environ.get('SH','/tmp/shadow/Shadow.head
 s=open(F).read(); i=s.index('static let source = """')+23; P=s[i:s.index('\n    """',i)]
 exec(open('/tmp/mc/run.py').read().split("t=H+conv")[0].split("P=src(")[0]); X=open('/tmp/mc/run.py').read(); H=X[X.index("H='''")+5:]; H=H[:H.index("'''")]
 def conv(s):
-    s=re.sub(r'\[\[.*?\]\]','',s); s=re.sub(r'\b(?:float|half)([234])\s*\(',r'mk\1(',s); s=re.sub(r'(\d+\.\d*(?:e-?\d+)?)h?(?![\w.])',r'\1f',s); return s.replace('#include <metal_stdlib>','').replace('using namespace metal;','')
+    s=re.sub(r'\[\[.*?\]\]','',s); s=re.sub(r'\b(?:float|half)([234])\s*\(',r'mk\1(',s); s=re.sub(r'(\d+\.\d*(?:e-?\d+)?)h?(?![\w.])',r'\1f',s).replace('CSO r; r.position = u.vp','CSO r; r.position = u.vp'); return s.replace('#include <metal_stdlib>','').replace('using namespace metal;','')
 R=H.split('float4 operator*')[0]; 
 R=R.replace('#include <math.h>','#include <cmath>\n#include <cstdio>\n#include <cstdlib>\n#include <vector>\n#include <algorithm>\nusing std::sin;using std::cos;using std::abs;using std::sqrt;using std::max;using std::min;using std::pow;')
 R+='''float4 operator*(const float4x4&m,float4 v){return m.c[0]*v.x+m.c[1]*v.y+m.c[2]*v.z+m.c[3]*v.w;}
@@ -16,6 +16,7 @@ static float clamp(float x,float a,float b){return x<a?a:x>b?b:x;} static float 
 static float3 mix(float3 a,float3 b,float t){return a+(b-a)*t;} static float mix(float a,float b,float t){return a+(b-a)*t;} typedef int bool2_ __attribute__((ext_vector_type(2))); static bool any(bool2_ b){return b.x||b.y;} typedef int b3 __attribute__((ext_vector_type(3)));
 static float3 select(float3 a,float3 b,b3 c){return (float3){c.x?b.x:a.x,c.y?b.y:a.y,c.z?b.z:a.z};}
 struct sampler{}; template<class T> struct texture2d{ const float*p;int w,h,n; float4 at(int x,int y)const{x=std::clamp(x,0,w-1);y=std::clamp(y,0,h-1);const float*q=p+(y*w+x)*n;return (float4){q[0],n>1?q[1]:0,0,1};}
+ float4 gather(sampler,float2 u)const{int i=floorf(u.x*w-.5f),j=floorf(u.y*h-.5f);return (float4){at(i,j).x,at(i+1,j).x,at(i,j+1).x,at(i+1,j+1).x};}
  float4 sample(sampler,float2 u)const{float x=u.x*w-.5f,y=u.y*h-.5f;int i=floorf(x),j=floorf(y);float a=x-i,b=y-j;float4 A=at(i,j)*(1-a)+at(i+1,j)*a,B=at(i,j+1)*(1-a)+at(i+1,j+1)*a;return A*(1-b)+B*b;} };
 #define constant const
 #define device
@@ -32,8 +33,10 @@ int main(int c,char**v){ // verts(float4) idx(uint) uni W H pic(rgb float) net T
   for(int y=y0;y<=y1;y++)for(int x=x0;x<=x1;x++)for(int s=0;s<4;s++){ float px=x+ox[s]-X[0],py=y+oy[s]-Y[0],p1=(px*(Y[2]-Y[0])-(X[2]-X[0])*py)/A,p2=((X[1]-X[0])*py-px*(Y[1]-Y[0]))/A; if(p1<0||p2<0||p1+p2>1)continue; float*k=&K[((size_t)(y*tw+x)*4+s)*2]; k[0]=1; k[1]=q[0].high*(1-p1-p2)+q[1].high*p1+q[2].high*p2; } }
  for(int i=0;i<tw*th;i++)for(int e=0;e<2;e++){float m=0;for(int s=0;s<4;s++)m+=K[((size_t)i*4+s)*2+e]; T[i*2+e]=roundf(m/4*255)/255;}
  texture2d<float> tt{T.data(),tw,th,2},nt{(float*)N.data(),148,52,1}; sampler s; float*pic=(float*)P.data(); 
- // where on the road each pixel looks: x,y in the car's axes come with the picture (5 floats a pixel: r g b x y)
- for(int i=0;i<W*H;i++){ float*q=pic+i*5; CLV in; in.p=(float2){q[3],q[4]}; if(in.p.x<b.box.x||in.p.x>b.box.y||in.p.y<b.box.z||in.p.y>b.box.w)continue; CLO o=csl_frag(in,b,tt,nt,s,(float4){q[0],q[1],q[2],1}); q[0]=o.colour.x;q[1]=o.colour.y;q[2]=o.colour.z; }
+ auto CE=rd(v[12]); ushort*cells=(ushort*)CE.data(); int nc=CE.size()/2; std::vector<float> kk(64*48*8,0.f); std::vector<uchar> onn(64*48,0);
+ for(int i=0;i<nc;i++){onn[cells[i]]=1; for(int q=0;q<4;q++){CLV r=csl_vert(q,i,b,cells); kk[cells[i]*8+q*2]=r.k.x; kk[cells[i]*8+q*2+1]=r.k.y;}}
+ for(int i=0;i<W*H;i++){ float*q=pic+i*5; float gx=(q[3]+4.6f)/.14f,gy=(q[4]+3.36f)/.14f; if(!(gx>=0&&gx<64&&gy>=0&&gy<48))continue; int cx=gx,cy=gy,cc=cy*64+cx; if(!onn[cc])continue; float fx=gx-cx,fy=gy-cy; float*K0=&kk[cc*8];
+  CLV in; in.p=(float2){q[3],q[4]}; for(int e=0;e<2;e++)in.k[e]=(K0[e]*(1-fx)+K0[2+e]*fx)*(1-fy)+(K0[4+e]*(1-fx)+K0[6+e]*fx)*fy; CLO o=csl_frag(in,b,tt,nt,s,(float4){q[0],q[1],q[2],1}); q[0]=o.colour.x;q[1]=o.colour.y;q[2]=o.colour.z; }
  FILE*f=fopen(v[10],"wb"); fwrite(pic,4,W*H*5,f); fclose(f); f=fopen(v[11],"wb"); fwrite(T.data(),4,T.size(),f); fclose(f); }
 '''
 open('/tmp/shadow/cpu.cpp','w').write(R.replace('#include <cstdio>','#include <cstdio>\n#include <cstring>')+conv(P)+M)
@@ -44,13 +47,20 @@ z=np.load('/tmp/shadow/final.npz'); np.c_[z['P'],np.arange(len(z['P']))>=z['nb']
 def rect_for(L):
     # the thrown picture's place: the car's box (x -1.95..2.29, y -1.11..1.11) slid by the rays from 0 to 1.3 m of height
     dx,dy=-L[0]/L[2]*1.3,-L[1]/L[2]*1.3; cx=.17+dx/2; cy=dy/2; return cx-2.8,cy-1.8,5.6,3.6
-def lay(pic,pxy,yaw,eye,body=np.eye(4),lie=(0,0,0),tilt=(0,0),tw=1280,th=832,mirror=1):
+def away(x,y): y=np.abs(y); return np.maximum.reduce([y-1.06,-2.04-x,x-2.2,.9830*y-.1837*x-1.2073,.584*x+.811*y-1.853])
+def cells(L):
+    """the cells of 14 cm the car takes light from: near its outline, and where its outline (and its wing) slid down the sun's rays comes to lie"""
+    x,y=np.meshgrid(-4.6+.14*(np.arange(64)+.5),-3.36+.14*(np.arange(48)+.5)); on=away(x,y)<1.05
+    for k in range(11): h=.1*k; on|=away(x+L[0]/L[2]*h,y+L[1]/L[2]*h)<.18
+    for h in(1.08,1.16,1.24): u,w=x+L[0]/L[2]*h,y+L[1]/L[2]*h; on|=(u>-2.1)&(u<-1.35)&(np.abs(w)<1.0)
+    return np.nonzero(on.ravel())[0].astype(np.uint16)
+def lay(pic,pxy,yaw,eye,body=np.eye(4),lie=(0,0,0),tilt=(0,0),tw=896,th=576,mirror=1):
     """pic: float rgb 0..1; pxy: road point of every pixel (car's axes)"""
     a=SUN[0]-yaw; L=np.array([math.cos(a)*math.cos(SUN[1]),math.sin(a)*math.cos(SUN[1]),math.sin(SUN[1])]); x0,y0,w,h=rect_for(L)
-    lieu=[*lie,2.0]; U=[body.T,[*L,0],lieu,[x0,y0,1/w,1/h],[*tilt,0,0], np.eye(4),[0]*4,[0]*4,[0]*4,[min(-3.4,x0),max(4.,x0+w),min(-2.6,y0),max(2.6,y0+h)],[*L,0],lieu,[x0,y0,1/w,1/h],[*eye,1],[.2,.8,14.8,0],[mirror,0,0,0]]
-    p='/tmp/shadow/%d'%os.getpid(); np.concatenate([np.asarray(q,np.float32).ravel() for q in U]).astype(np.float32).tofile(p+'u'); H,W=pic.shape[:2]; np.concatenate([pic,pxy],-1).astype(np.float32).tofile(p+'p')
-    subprocess.run(['/tmp/shadow/cpu','/tmp/shadow/v.b','/tmp/shadow/i.b',p+'u',str(W),str(H),p+'p','/tmp/shadow/n.b',str(tw),str(th),p+'o',p+'t'],check=True); o=np.fromfile(p+'o',np.float32).reshape(H,W,5)[...,:3]; t=np.fromfile(p+'t',np.float32).reshape(th,tw,2)
-    for e in 'upot': os.remove(p+e)
+    lieu=[*lie,2.0]; U=[body.T,[*L,0],lieu,[x0,y0,1/w,1/h],[*tilt,0,0], np.eye(4),[0]*4,[0]*4,[0]*4,[*L,0],lieu,[x0,y0,1/w,1/h],[*eye,1],[.2,.8,14.8,0],[mirror,0,0,0],body.T]
+    p='/tmp/shadow/%d'%os.getpid(); np.concatenate([np.asarray(q,np.float32).ravel() for q in U]).astype(np.float32).tofile(p+'u'); H,W=pic.shape[:2]; np.concatenate([pic,pxy],-1).astype(np.float32).tofile(p+'p'); cells(L).tofile(p+'c')
+    subprocess.run(['/tmp/shadow/cpu','/tmp/shadow/v.b','/tmp/shadow/i.b',p+'u',str(W),str(H),p+'p','/tmp/shadow/n.b',str(tw),str(th),p+'o',p+'t',p+'c'],check=True); o=np.fromfile(p+'o',np.float32).reshape(H,W,5)[...,:3]; t=np.fromfile(p+'t',np.float32).reshape(th,tw,2)
+    for e in 'upotc': os.remove(p+e)
     return o,t
 import math
 if __name__=='__main__':
