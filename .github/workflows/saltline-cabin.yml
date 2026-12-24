@@ -1,0 +1,28 @@
+# SALTLINE cabin and driver (Experiments/SaltlineBake/cabin). Trigger: push a change to Experiments/SaltlineBake/CABIN. Result: branch saltline-cabin-<run id>.
+name: SALTLINE cabin
+on:
+  push:
+    branches: [saltline-bake, swift-try/cabin]
+    paths: ['Experiments/SaltlineBake/CABIN']
+permissions:
+  contents: write
+jobs:
+  cabin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env: { BLENDER: blender-4.2.3-linux-x64 }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "Experiments/SaltlineBake\nExperiments/SaltlineGame/game/models/car" }
+      - uses: actions/cache@v4
+        with: { path: '~/blender', key: '${{ env.BLENDER }}' }
+      - run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxkbcommon0 libsm6 libxrender1 libgl1 libegl1 >/dev/null
+          if [ ! -x ~/blender/blender ]; then curl -sSL "https://download.blender.org/release/Blender4.2/${BLENDER}.tar.xz" | tar xJ -C ~ && mv ~/${BLENDER} ~/blender; fi
+          # MakeHuman's base mesh, its bones and its body shapes: CC0
+          mkdir -p ~/mh ~/pub/cabin; U=https://raw.githubusercontent.com/makehumancommunity/makehuman/master; curl -sSfL $U/makehuman/data/3dobjs/base.obj -o ~/mh/base.obj; curl -sSfL $U/makehuman/data/rigs/default.mhskel -o ~/mh/default.mhskel; curl -sSfL $U/makehuman/data/rigs/default_weights.mhw -o ~/mh/default_weights.mhw; curl -sSL $U/LICENSE.md -o ~/pub/cabin/MAKEHUMAN-LICENSE.md
+          for t in universal-male-young-averagemuscle-averageweight.target caucasian-male-young.target; do curl -sSfL $U/makehuman/data/targets/macrodetails/$t -o ~/mh/$t || rm -f ~/mh/$t; done; ls -la ~/mh
+          ARGS=$(grep -v '^#' Experiments/SaltlineBake/CABIN | head -1)
+          ~/blender/blender -b --python Experiments/SaltlineBake/cabin/cabin.py -- ~/mh ~/pub/cabin $ARGS 2>&1 | tee ~/pub/cabin/log.txt | grep -E 'DRIVER|LOOK|DONE|Error|error|Traceback|line|CABIN' | tail -60
+          cd ~/pub; ls -la cabin; git init -q -b saltline-cabin-${GITHUB_RUN_ID}; git config user.name saltline-bake; git config user.email saltline-bake@users.noreply.github.com; git add -A; git commit -q -m "SALTLINE cabin"
+          git push -q "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD:saltline-cabin-${GITHUB_RUN_ID}
