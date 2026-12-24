@@ -22,6 +22,11 @@
 //                        its pixels fall away in the last two fifths of each step (0.13 of 255 on average, 7 at most, against the mix)
 //   -pb-fade A B         the mix goes from the view behind to the view ahead between A and B of the way (0 0.6); with -pb-one, 0.2 0.6 or
 //                        0.35 0.65 leave more of the way to one view
+//                        (24 December, later: on by itself, with the mix from 0 to 0.45 of the way, -pb-settle and -pb-soft: -pb-mix-old for the morning's)
+//   -pb-soft             the view ahead, seen from behind its own place, is read with two samples as wide as a screen pixel covers of it: read with one, the
+//                        road's grain and the leaves glittered, and sharpness rose and fell by a third with every picture passed (-pb-mix-old: without)
+//   -old-wind            the wind and the water of the morning: palms swayed 5 to 9 pixels, trunks with them (now: a breath in the leaves while the
+//                        car stands, a third as far and half as fast, nothing while it drives; the water slides two thirds as far)
 //   -pb-settle           standing, the mix goes on to the nearer view within 1.2 s (sharper, and with -pb-one cheaper)
 //   -pb-depth16          16-bit depth in the tile
 //   -playback-cost       each of these in turn, 4 s each, round and round while the car stands or drives; drive-status.json, playback.cost
@@ -68,7 +73,7 @@ final class Playback {
     /// How a frame is drawn (the launch flags; -playback-cost goes through several).
     struct Way {
         var name = "as set"; var sorted = true, shaders = true, cull = true, one = false, settle = false, depth16 = false, still = false, bare = false
-        var joined = true, open = false, noHUD = false, copies = 1, oldShadow = false          // joined: what is drawn over it in the same pass; open: the screen's pictures readable; copies: the whole drawing again and again (to measure)
+        var soft = false; var joined = true, open = false, noHUD = false, copies = 1, oldShadow = false          // joined: what is drawn over it in the same pass; open: the screen's pictures readable; copies: the whole drawing again and again (to measure)
         var from: Float = 0, to: Float = 0.6
     }
     /// Milliseconds counted in hundredths (up to 25): the middle and the 95th of a hundred without keeping every frame.
@@ -131,13 +136,13 @@ final class Playback {
         float2 uv = px / u.size.xy;
         float3 dir = u.forward.xyz + u.right.xyz * ((uv.x * 2.0 - 1.0) * u.size.z) - u.up.xyz * ((uv.y * 2.0 - 1.0) * u.size.w);
         uint k = q.at.w & 7, made = q.at.w >> 3; float3 move = float3(0.0); PBV r; r.sea = float4(0.0);
-        if (made > 0 && u.r.z > 0.5 && h > 2e-3) {
+        if (made > 0 && u.r.z + u.r.w > 0.01 && h > 2e-3) {
             float3 at = u.pos.xyz / 39.3700787 + dir / h; float t = u.r.x;
             if (made == 1) {          // the wind: gusts that travel along the road; what stands high bends, leaves tremble a little. One field for everything, so nothing tears
                 float a = dot(at.xy, float2(0.8, 0.6)), g = clamp(0.5 + 0.28 * sin(0.42 * t - 0.045 * a) + 0.22 * sin(0.97 * t - 0.021 * a + 1.7), 0.0, 1.0);
                 float up = clamp((at.z - u.r.y) / 7.0, 0.0, 1.25), ph = t * 1.25 + dot(at.xy, float2(0.31, 0.22));
-                float bend = up * up * (0.030 + 0.075 * g * (0.6 + 0.4 * sin(ph))), q1 = t * 2.9 + dot(at, float3(1.9, 1.5, 2.1)), lift = min(1.0, max(at.z - u.r.y, 0.0) / 1.2);
-                move = float3(float2(0.8, 0.6) * bend, 0.0) + float3(sin(q1), 0.7 * cos(q1 * 0.83 + 0.6), 0.6 * sin(q1 * 1.21 + 1.1)) * (0.004 + 0.011 * g) * lift;
+                float bend = up * up * (0.030 + 0.075 * g * (0.6 + 0.4 * sin(ph))), q1 = t * 2.9 * u.q.w + dot(at, float3(1.9, 1.5, 2.1)), lift = min(1.0, max(at.z - u.r.y, 0.0) / 1.2);
+                move = (float3(float2(0.8, 0.6) * bend * u.q.y, 0.0) + float3(sin(q1), 0.7 * cos(q1 * 0.83 + 0.6), 0.6 * sin(q1 * 1.21 + 1.1)) * (0.004 + 0.011 * g) * lift * u.q.z) * u.r.z;
             } else r.sea = float4(at.xy, h, 1.0);
         }
         r.position = u.vp * float4((u.pos.xyz + move * 39.3700787) * h + dir * 39.3700787, h);          // all of it times 1/depth: the sky (0) lies at infinity
@@ -154,7 +159,7 @@ final class Playback {
     static inline float2 pb_water(PBV in, constant PBU &u) {
         if (in.sea.w < 0.5) return in.uv;
         float2 p = in.sea.xy; float t = u.r.x; float s = sin(dot(p, float2(0.55, 0.23)) + t * 0.9) + 0.6 * sin(dot(p, float2(-0.31, 0.83)) + t * 1.27 + 1.3) + 0.4 * sin(dot(p, float2(1.37, 0.71)) + t * 1.9);
-        return in.uv + float2(0.35, 1.0) * (s * 0.018 * min(in.sea.z, 0.05) * 0.5 / u.size.zw);
+        return in.uv + float2(0.35, 1.0) * (s * u.r.w * 0.018 * min(in.sea.z, 0.05) * 0.5 / u.size.zw);
     }
     // (alpha: the square root of the trust, so that eight bits hold the small ones)
     fragment PBA pba_frag(PBV in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBA o; o.colour = float4(float3(pic.sample(s, pb_water(in, u)).rgb), sqrt(in.trust * pb_rim(in.uv))); return o; }
@@ -172,6 +177,8 @@ final class Playback {
     // off; pf_alone: nothing of the other view is under it yet (or it is to go): its colour is cleared, so the piece hides all that is behind it.
     constant bool pf_rim [[function_constant(0)]];
     constant bool pf_alone [[function_constant(1)]];
+    constant bool pf_soft [[function_constant(2)]];          // the view ahead: the picture is finer than the screen there, so it is read twice, as wide as a screen pixel covers of it
+    static inline float2 pf_wide(float2 uv, constant PBU &u) { float2 e = fwidth(uv), one = 1.0 / u.size.xy; return max(e - one, 0.0) * 0.75 + one * 0.18; }
     struct PF0 { float4 position [[position]]; float2 uv; };
     struct PF1 { float4 position [[position]]; float2 uv; half trust [[flat]]; };
     struct PF2 { float4 position [[position]]; float2 uv; float4 box [[flat]]; half side [[flat]]; };
@@ -187,8 +194,8 @@ final class Playback {
             float3 at = u.pos.xyz / 39.3700787 + dir / h; float t = u.r.x;
             float a = dot(at.xy, float2(0.8, 0.6)), gust = clamp(0.5 + 0.28 * sin(0.42 * t - 0.045 * a) + 0.22 * sin(0.97 * t - 0.021 * a + 1.7), 0.0, 1.0);
             float up = clamp((at.z - u.r.y) / 7.0, 0.0, 1.25), ph = t * 1.25 + dot(at.xy, float2(0.31, 0.22));
-            float bend = up * up * (0.030 + 0.075 * gust * (0.6 + 0.4 * sin(ph))), q1 = t * 2.9 + dot(at, float3(1.9, 1.5, 2.1)), lift = min(1.0, max(at.z - u.r.y, 0.0) / 1.2);
-            float3 move = float3(float2(0.8, 0.6) * bend, 0.0) + float3(sin(q1), 0.7 * cos(q1 * 0.83 + 0.6), 0.6 * sin(q1 * 1.21 + 1.1)) * (0.004 + 0.011 * gust) * lift;
+            float bend = up * up * (0.030 + 0.075 * gust * (0.6 + 0.4 * sin(ph))), q1 = t * 2.9 * u.q.w + dot(at, float3(1.9, 1.5, 2.1)), lift = min(1.0, max(at.z - u.r.y, 0.0) / 1.2);
+            float3 move = (float3(float2(0.8, 0.6) * bend * u.q.y, 0.0) + float3(sin(q1), 0.7 * cos(q1 * 0.83 + 0.6), 0.6 * sin(q1 * 1.21 + 1.1)) * (0.004 + 0.011 * gust) * lift * u.q.z) * u.r.z;          // q: how far the crowns lean, how far leaves tremble, how fast; r.z: how much wind there is now
             float4 m = u.vp * float4(move * (39.3700787 * h), 0.0); p += float4(m.xy, (u.p.y + u.p.z) * m.w, m.w);
         }
         return p;
@@ -208,10 +215,15 @@ final class Playback {
         return r; }
     struct PFO { half4 a [[color(0)]]; half4 b [[color(1)]]; };          // (the pipeline's masks say which of the two is written)
     static inline PFO pf_out(half3 c, half t) { PFO o; o.a = half4(c, t); o.b = pf_alone ? half4(0.0h) : o.a; return o; }
-    fragment PFO pf_plain_f(PF0 in [[stage_in]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); return pf_out(pic.sample(s, in.uv).rgb, t); }
+    fragment PFO pf_plain_f(PF0 in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv)));
+        if (pf_soft) { float2 r = pf_wide(in.uv, u); return pf_out((pic.sample(s, in.uv - r).rgb + pic.sample(s, in.uv + r).rgb) * 0.5h, t); }
+        return pf_out(pic.sample(s, in.uv).rgb, t); }
     fragment PFO pf_back_f(PF1 in [[stage_in]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { float t = in.trust; if (pf_rim) t *= pb_rim(in.uv); return pf_out(pic.sample(s, in.uv).rgb, half(sqrt(t))); }
-    fragment PFO pf_cut_f(PF2 in [[stage_in]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+    fragment PFO pf_cut_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        float2 r = float2(0.0); if (pf_soft) r = pf_wide(in.uv, u);
         half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((c.a - 0.5h) * in.side < 0.0h) discard_fragment();
+        if (pf_soft) c.rgb = (pic.sample(s, clamp(in.uv - r, in.box.xy, in.box.zw)).rgb + pic.sample(s, clamp(in.uv + r, in.box.xy, in.box.zw)).rgb) * 0.5h;
         half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); return pf_out(c.rgb, t); }
     fragment PFO pf_sea_f(PF3 in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         PBV w; w.uv = in.uv; w.sea = in.sea; half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); return pf_out(pic.sample(s, pb_water(w, u)).rgb, t); }
@@ -363,6 +375,8 @@ final class Playback {
     var ends: (first: SIMD3<Float>, last: SIMD3<Float>, forward: SIMD3<Float>, headFirst: SIMD3<Float>)? { return views.count >= 4 && !LaunchArgs.all.contains("-playback-once") ? (views[0].pos, views[views.count - 1].pos, views[views.count - 1].forward, views[0].forward) : nil }
     private var last = 0; private var pair: (Int, Int, Float)?; private var lone = 0          // lone: only the view behind (-1) or ahead (1) is on the GPU
     private var carPair: (Int, Int, Float)?
+    /// How much wind there is now: a breath while the car stands (it comes up in two or three seconds), none while it drives.
+    private var air: Float = 0; private let oldWind = LaunchArgs.all.contains("-old-wind")
     private let stillAir = LaunchArgs.all.contains("-playback-still"), noOver = LaunchArgs.all.contains("-playback-bare"), costRun = LaunchArgs.all.contains("-playback-cost")
     private let keepFile = LaunchArgs.all.contains("-pb-file-order")
     /// What is drawn over the pictures is being said into their own pass (its pipelines must know the second colour: Drive.swift, Alive.swift).
@@ -412,10 +426,10 @@ final class Playback {
     private func setWays() {
         let all: [String] = LaunchArgs.all; var w = Way()
         w.sorted = !all.contains("-pb-file-order"); w.shaders = w.sorted && !all.contains("-pb-old-shaders"); w.cull = w.sorted && !all.contains("-pb-no-cull")
-        w.one = all.contains("-pb-one"); w.settle = all.contains("-pb-settle"); w.depth16 = all.contains("-pb-depth16"); w.still = stillAir; w.bare = noOver; w.joined = !all.contains("-pb-two-passes"); w.oldShadow = all.contains("-playback-old-shadow")
+        let old: Bool = all.contains("-pb-mix-old") || !w.shaders; w.one = !old || all.contains("-pb-one"); w.settle = !old || all.contains("-pb-settle"); w.soft = !old || all.contains("-pb-soft"); if !old { w.to = 0.45 }; w.depth16 = all.contains("-pb-depth16"); w.still = stillAir; w.bare = noOver; w.joined = !all.contains("-pb-two-passes"); w.oldShadow = all.contains("-playback-old-shadow")
         if let k = all.lastIndex(of: "-pb-fade"), k + 2 < all.count, let a = Float(all[k + 1]), let b = Float(all[k + 2]), a >= 0, b <= 1, b - a >= 0.05 { w.from = a; w.to = b }
         way = w; if !costRun { return }
-        var base = Way(); base.still = stillAir
+        var base = Way(); base.still = stillAir; base.one = w.one; base.settle = w.settle; base.soft = w.soft; base.from = w.from; base.to = w.to
         var list: [Way] = []
         func put(_ name: String, _ change: (inout Way) -> Void) { var x = base; x.name = name; change(&x); list.append(x) }
         put("the default") { _ in }
@@ -423,15 +437,16 @@ final class Playback {
         put("nothing drawn over it") { $0.bare = true }
         put("the instruments hidden") { $0.noHUD = true }
         put("the screen's pictures readable, as before") { $0.open = true }
-        put("one view, mix 0.35 to 0.65") { $0.one = true; $0.from = 0.35; $0.to = 0.65 }
+        put("both views all the way, as this morning") { $0.one = false; $0.settle = false; $0.soft = false; $0.from = 0; $0.to = 0.6 }
         put("4 times: the default") { $0.copies = 4 }
         put("8 times: the default") { $0.copies = 8 }
-        put("8 times: one view, mix 0.35 to 0.65") { $0.copies = 8; $0.one = true; $0.from = 0.35; $0.to = 0.65 }
         put("8 times: the car's old shadow") { $0.copies = 8; $0.oldShadow = true }
+        put("4 times: both views, as this morning") { $0.copies = 4; $0.one = false; $0.settle = false; $0.soft = false; $0.from = 0; $0.to = 0.6 }
+        put("8 times: both views, as this morning") { $0.copies = 8; $0.one = false; $0.settle = false; $0.soft = false; $0.from = 0; $0.to = 0.6 }
+        put("8 times: one sample") { $0.copies = 8; $0.soft = false }
         put("8 times: no wind or water") { $0.copies = 8; $0.still = true }
         put("8 times: nothing drawn over it") { $0.copies = 8; $0.bare = true }
         put("8 times: no culling") { $0.copies = 8; $0.cull = false }
-        put("8 times: old shaders") { $0.copies = 8; $0.shaders = false }
         ways = list; tallies = [Tally](repeating: Tally(), count: list.count)
     }
     /// -playback-cost: 4 seconds of drawn frames for each way in turn (from 5 s after the first), the first 0.7 s of each left out.
@@ -753,6 +768,7 @@ final class Playback {
         if !hasA || !hasB { lone = hasA ? -1 : 1; framesLone += 1 }                // (one late picture: the other alone for as long, not the level's own scenery)
         pair = (a, b, t); Playback.drawing = true; framesFromViews += 1; why = ""
         turnWays(dt); setMix(a, b, t, dt)
+        if speed < 0.4 { air = min(1, air + Float(dt) * 0.4) } else { air = max(0, air - Float(dt) * 1.5) }
         if !liveCar, let c = stand(p, carViews, near: a) {
             lock.lock(); let both = held[carViews[c.0].name] != nil && held[carViews[c.1].name] != nil; lock.unlock(); if both { carPair = c; framesCar += 1 }
         }
@@ -803,16 +819,16 @@ final class Playback {
                     for kind in 0..<6 {
                         let targets: [Int] = kind == 5 ? [1, 2] : [0, 1]
                         for rimNo in 0..<2 {
-                            for to in targets {
-                                var rim: Bool = rimNo == 1, alone: Bool = to == 0; let cv = MTLFunctionConstantValues()
-                                cv.setConstantValue(&rim, type: .bool, index: 0); cv.setConstantValue(&alone, type: .bool, index: 1)
+                            for to in targets { for softNo in 0..<(to == 1 && kind != 2 && kind != 5 ? 2 : 1) {
+                                var rim: Bool = rimNo == 1, alone: Bool = to == 0, soft: Bool = softNo == 1; let cv = MTLFunctionConstantValues()
+                                cv.setConstantValue(&rim, type: .bool, index: 0); cv.setConstantValue(&alone, type: .bool, index: 1); cv.setConstantValue(&soft, type: .bool, index: 2)
                                 let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: Playback.kinds[kind].0)
                                 d.fragmentFunction = try lib.makeFunction(name: Playback.kinds[kind].1, constantValues: cv)
                                 d.colorAttachments[0].pixelFormat = format; d.colorAttachments[1].pixelFormat = format; d.depthAttachmentPixelFormat = deep
                                 if to == 1 { d.colorAttachments[0].writeMask = [] }
                                 if to == 2 { d.colorAttachments[1].writeMask = [] }
-                                made[Playback.fastKey(kind, rimNo == 1, to, deep16)] = try device.makeRenderPipelineState(descriptor: d)
-                            }
+                                made[Playback.fastKey(kind, rimNo == 1, to, deep16) + (soft ? 512 : 0)] = try device.makeRenderPipelineState(descriptor: d)
+                            } }
                         }
                     }
                     let m = MTLRenderPipelineDescriptor(); m.vertexFunction = lib.makeFunction(name: "pb_full"); m.fragmentFunction = lib.makeFunction(name: "pf_mix")
@@ -892,10 +908,12 @@ final class Playback {
             freshNow = false; for k in [a, b] { if shownOnce.insert(views[k].name).inserted { freshNow = true } }
             if shownOnce.count > 60 { shownOnce = [views[a].name, views[b].name] }
         }
-        let clock = Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 3600)), calm: Bool = way.still
+        let clock = Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 3600))
+        let breeze: Float = way.still ? 0 : (oldWind ? 1 : air), tide: Float = way.still ? 0 : (oldWind ? 1 : 0.35 + 0.3 * air); let calm: Bool = breeze < 0.01, flat: Bool = tide < 0.01
+        let gust: SIMD4<Float> = oldWind ? SIMD4<Float>(1, 1, 1, 1) : SIMD4<Float>(1, 0.3, 0.4, 0.5)          // (u.q in pf_at)
         func uniforms(_ v: View, vp m: simd_float4x4, from z0: Float, over z1: Float) -> U {
             return U(vp: m, pos: SIMD4<Float>(v.pos * inchesPerMetre, 1), right: SIMD4<Float>(v.right, 0), up: SIMD4<Float>(v.up, 0), forward: SIMD4<Float>(v.forward, 0),
-                     size: SIMD4<Float>(Float(size.0), Float(size.1), tanH, tanV), p: SIMD4<Float>(grow, z0, z1, 12), q: SIMD4<Float>(1, 0, 0, 0), r: SIMD4<Float>(clock, v.pos.z - 1.9, calm ? 0 : 1, 0))
+                     size: SIMD4<Float>(Float(size.0), Float(size.1), tanH, tanV), p: SIMD4<Float>(grow, z0, z1, 12), q: SIMD4<Float>(1, 0, 0, 0), r: SIMD4<Float>(clock, v.pos.z - 1.9, breeze, tide))
         }
         func say(_ u: inout U) { enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1) }
         func pieces(_ first: Int, _ n: Int) {
@@ -908,7 +926,7 @@ final class Playback {
         }
         /// A view at the scenery's depths (0.2 to 1), `nearer` times as near in the depth test as it is.
         func scene(_ v: View, _ nearer: Float) -> U {
-            var u = uniforms(v, vp: vp, from: 0.2, over: 0.8); u.p.w = 12 * nearer
+            var u = uniforms(v, vp: vp, from: 0.2, over: 0.8); u.p.w = 12 * nearer; u.q = gust
             let k: Float = 39.3700787, W = Float(size.0), H = Float(size.1)
             let sx: SIMD3<Float> = v.right * (2 * tanH / W * k), sy: SIMD3<Float> = v.up * (-2 * tanV / H * k)
             var c0: SIMD4<Float> = vp * SIMD4<Float>(sx, 0), c1: SIMD4<Float> = vp * SIMD4<Float>(sy, 0), c2: SIMD4<Float> = vp * u.pos, c3: SIMD4<Float> = vp * SIMD4<Float>(v.forward * k, 0)
@@ -922,8 +940,8 @@ final class Playback {
             for g in (from * 2)..<(upTo * 2 + 2) {
                 let rim: Bool = g % 2 == 1; if rims == 0 && rim || rims == 1 && !rim { continue }
                 let lo: Int = h.starts[g], hi: Int = h.starts[g + 1]; if lo == hi { continue }
-                var kind: Int = g / 2; if calm { kind = kind == 1 || kind == 2 ? 0 : (kind == 4 ? 3 : kind) }
-                let key: Int = Playback.fastKey(kind, rim, to, way.depth16); var run = -1, runEnd = 0, begun = false
+                var kind: Int = g / 2; if calm { kind = kind == 1 ? 0 : (kind == 4 ? 3 : kind) }; if flat && kind == 2 { kind = 0 }
+                let key: Int = Playback.fastKey(kind, rim, to, way.depth16) + (way.soft && to == 1 && kind != 2 && kind != 5 ? 512 : 0); var run = -1, runEnd = 0, begun = false
                 func send() {
                     if run < 0 { return }
                     if !begun {
@@ -950,7 +968,7 @@ final class Playback {
         let va = views[a], vb = views[b]; var w: Float = mixNow; if lone != 0 { w = lone < 0 ? 0 : 1 }
         let one: Bool = new && way.one || new && lone != 0
         if !way.sorted, let A = ha, let B = hb, let fileA = A.file, let fileB = B.file {
-            var ua = uniforms(va, vp: vp, from: 0.2, over: 0.8), ub = uniforms(vb, vp: vp, from: 0.2, over: 0.8); ub.p.w = 12 * 1.12
+            var ua = uniforms(va, vp: vp, from: 0.2, over: 0.8), ub = uniforms(vb, vp: vp, from: 0.2, over: 0.8); ub.p.w = 12 * 1.12; ua.q = gust; ub.q = gust
             say(&ua); enc.setVertexBuffer(fileA, offset: 0, index: 0); enc.setFragmentTexture(A.picture, index: 0)
             enc.setRenderPipelineState(pa); pieces(0, va.front - va.edge); enc.setRenderPipelineState(pac); pieces(va.front - va.edge, va.edge)
             say(&ub); enc.setVertexBuffer(fileB, offset: 0, index: 0); enc.setFragmentTexture(B.picture, index: 0)
@@ -1125,7 +1143,7 @@ final class Playback {
                 "lastReasonForLevel": why, "picture": [size.0, size.1], "piecesDrawn": piecesDrawn, "liveCar": liveCar]
         out["gpuMsWorstAfterStart"] = worstLater; out["gpuMsMedianNewPicture"] = gpuFresh.at(0.5); out["gpuMsWorstNewPicture"] = worstFresh; out["framesWithNewPicture"] = gpuFresh.n; out["draws"] = drawsSent; out["onePass"] = joins
         out["gpuAllocatedMB"] = device.currentAllocatedSize / 1_000_000; if let m = meter { out["gpu"] = m.status(ways.map { $0.name }, plain: gpuAll.at(0.5)) }
-        out["framesWithOneViewLate"] = framesLone; out["heldMB"] = heldBytes / 1_000_000; out["way"] = way.name; out["newShaders"] = fastReady; out["mix"] = Double(mixNow); if !cost.isEmpty { out["cost"] = cost }
+        out["wind"] = Double(air); out["framesWithOneViewLate"] = framesLone; out["heldMB"] = heldBytes / 1_000_000; out["way"] = way.name; out["newShaders"] = fastReady; out["mix"] = Double(mixNow); if !cost.isEmpty { out["cost"] = cost }
         return out
     }
 }

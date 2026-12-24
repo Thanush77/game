@@ -929,6 +929,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     }
 
     /// -metal-link: the picture the screen has given this frame (CAMetalDisplayLink), and the pass into it.
+    var linkTime: Double = 0; private var linkLast: Double = 0
     var linkPicture: CAMetalDrawable?; private var linkDepth: MTLTexture?
     private func linkPass(_ view: MTKView, _ d: CAMetalDrawable?) -> MTLRenderPassDescriptor? {
         guard let t = d?.texture else { return nil }
@@ -1175,7 +1176,11 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         let now = CACurrentMediaTime(); let raw: Double = min(now - lastTime, 0.05); lastTime = now; frame += 1
         // The world moves in whole steps of the screen (1/120 s), as many as this frame stays on it. The time between two calls wavers by
         // some milliseconds although the pictures come out evenly: moved by that time, everything shook a little (seen 23 December).
-        tickDebt = max(-0.02, min(0.03, tickDebt + raw)); let ticks: Double = max(1, (tickDebt * 120).rounded()); tickDebt -= ticks / 120; let dt = Float(ticks / 120)
+        tickDebt = max(-0.02, min(0.03, tickDebt + raw)); var ticks: Double = max(1, (tickDebt * 120).rounded()); tickDebt -= ticks / 120
+        if linkPicture != nil {                   // (-metal-link: the screen says itself when this picture will stand on it)
+            if linkLast > 0 { ticks = max(1, min(6, ((linkTime - linkLast) * 120).rounded())) }; linkLast = linkTime; tickDebt = 0
+        }
+        let dt = Float(ticks / 120)
         if frame == 1 { Watchdog.shared.start() }
         Watchdog.shared.beat(inDraw: true); defer { Watchdog.shared.beat(inDraw: false) }
         // Keep the displayed frame while state is transferred. Movement,
@@ -1523,7 +1528,7 @@ final class ScreenCaller: NSObject, CAMetalDisplayLinkDelegate {
     weak var view: TouchView?
     func metalDisplayLink(_ link: CAMetalDisplayLink, needsUpdate update: CAMetalDisplayLink.Update) {
         guard let v = view, let g = v.game else { return }
-        g.linkPicture = update.drawable; g.draw(in: v); g.linkPicture = nil
+        g.linkPicture = update.drawable; g.linkTime = update.targetPresentationTimestamp; g.draw(in: v); g.linkPicture = nil
     }
 }
 
