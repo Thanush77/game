@@ -1,7 +1,7 @@
 import sys; sys.path.insert(0,'/tmp/shadow/weed'); from base import *
 D0=6.0  # the road under the shadow is taken from this far on
 def plant(n,w,thick=3):
-    s=S[n]; far=max(6,475-s); sel=(w>1/(far*1.3))&(gy>-.35); al,le,h=road(world(n,w,sel),K0-8,K0+12); m=(al>454)&(al<462)&(le>-3.45)&(h>np.where(le>-3.0,.12,.45))&(h<4.6); o=np.zeros((H,W),np.uint8); o[sel]=m; return cv2.dilate(o,np.ones((thick,thick),np.uint8))
+    s=S[n]; far=max(6,475-s); sel=(w>1/(far*1.3))&(gy>-.35); al,le,h=road(world(n,w,sel),K0-8,K0+12); m=(al>454)&(al<462)&(le<1.3)&(le>-3.45)&(h>np.where(le>-3.0,.12,.45))&(h<4.6); o=np.zeros((H,W),np.uint8); o[sel]=m; return cv2.dilate(o,np.ones((thick,thick),np.uint8))
 def project(n,p):
     q=(p-PO[n])@AX[n].T; return q[...,0]/q[...,2]*F+W/2-.5,q[...,1]/q[...,2]*F+H/2-.5,1/q[...,2]
 def splat(dst,src,a,w,z,bad,box):

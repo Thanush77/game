@@ -39,8 +39,22 @@ def onroad(n,out,oq,ok_,m,box,todo):
     g=(le>-3.5)&(le<2)&(t<140); yy,xx,al,le,t=yy[g],xx[g],al[g],le[g],t[g]
     if not len(t): return
     # the shadow lies here too, and the plant itself in the pictures close by: from where neither is
-    D=max(15.,461-al.min()); D=min(D,30.)
-    c=other(n,al,le,D); out[yy,xx]=c; oq[yy,xx]=np.clip(1-np.log(np.maximum(1/t,2e-5)/2)/LY.LN*65534,1,65535).astype(np.uint16); ok_[yy,xx]=0; todo[yy-y0,xx-x0]=False
+    left=np.ones(len(t),bool); c=np.zeros((len(t),3),np.uint8); oq[yy,xx]=np.clip(1-np.log(np.maximum(1/t,2e-5)/2)/LY.LN*65534,1,65535).astype(np.uint16); ok_[yy,xx]=0
+    for D in sorted({15.,18.,21.,24.,27.,30.,36.,45.}|({459.-S[n],462.-S[n]} if S[n]<447 else set()),key=lambda D:abs(D-18)):
+        if not left.any() or S[n]+D<354 or S[n]+D>471: continue
+        i=np.flatnonzero(left); d2=nameof(S[n]+D); bad=BAD.get(d2)
+        if bad is None: bad=BAD[d2]=plant(d2,L_(d2)[1],7) if S[d2]<462 else np.zeros((H,W),np.uint8)
+        q3=back(al[i]+S[d2]-S[n],le[i]); u,v,_=project(d2,q3); u=np.clip(np.rint(u).astype(int),0,W-1); v=np.clip(np.rint(v).astype(int),0,H-1); far=al[i]+D; good=(bad[v,u]==0)&((far>459.5)|(far<448)|(le[i]>1.1)); j=i[good]
+        if len(j): c[j]=other(n,al[j],le[j],D); left[j]=False
+    g=~left; out[yy[g],xx[g]]=c[g]; todo[yy[g]-y0,xx[g]-x0]=False
+BAD={}
+def fine(p,i,r):
+    """the donor stands r times nearer: as many of its pixels go into one"""
+    o=p.reshape(-1,3)[i].astype(np.float32)
+    for lo,sg in((1.6,.8),(2.6,1.4),(4.5,2.4),(8,4.)):
+        m=r>lo
+        if m.any(): o[m]=cv2.GaussianBlur(p,(0,0),sg).reshape(-1,3)[i[m]]
+    return o
 def repair(n,donors,smask):
     s=S[n]; a,w,q,k=L_(n); out=a.astype(np.float32).copy(); oq=q.copy(); ok_=k.copy(); info=[n]
     # the road under the shadow
@@ -53,7 +67,9 @@ def repair(n,donors,smask):
         ys,xs=np.where(m); box=(max(0,xs.min()-4),max(0,ys.min()-4),min(W,xs.max()+5),min(H,ys.max()+5)); x0,y0,x1,y1=box; todo=m[y0:y1,x0:x1]>0; tot=int(todo.sum()); onroad(n,out,oq,ok_,m,box,todo); sub=out[y0:y1,x0:x1]; sq=oq[y0:y1,x0:x1]; sk=ok_[y0:y1,x0:x1]
         for d in donors:
             if not todo.any() or d==n: continue
-            da,dw,dq,dk=L_(d); dpic=FIX.get(d,da); bad=plant(d,dw,7) if S[d]<462 else np.zeros((H,W),np.uint8); zb,cb=splat(n,d,dpic,dw,None,bad,box); g=todo&(cb>=0); sub[g]=dpic.reshape(-1,3)[cb[g]]; sq[g]=np.clip(1-np.log(np.maximum(zb[g],2e-5)/2)/LY.LN*65534,1,65535).astype(np.uint16); sk[g]=dk.ravel()[cb[g]]; sky=g&(zb<=1e-4); sq[sky]=0; todo&=~g
+            da,dw,dq,dk=L_(d); dpic=da; bad=BAD.get(d)
+            if bad is None: bad=BAD[d]=plant(d,dw,7) if S[d]<462 else np.zeros((H,W),np.uint8)
+            zb,cb=splat(n,d,dpic,dw,None,bad,box); g=todo&(cb>=0); sub[g]=fine(dpic,cb[g],dw.ravel()[cb[g]]/np.maximum(zb[g],1e-5)); sq[g]=np.clip(1-np.log(np.maximum(zb[g],2e-5)/2)/LY.LN*65534,1,65535).astype(np.uint16); sk[g]=dk.ravel()[cb[g]]; sky=g&(zb<=1e-4); sq[sky]=0; todo&=~g
         left=int(todo.sum())
         if left:
             t8=todo.astype(np.uint8); sub[:]=np.where(t8[...,None]>0,cv2.inpaint(np.clip(sub,0,255).astype(np.uint8),t8,4,cv2.INPAINT_TELEA),sub); e=sq.copy(); e[todo]=0
