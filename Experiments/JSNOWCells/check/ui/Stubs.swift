@@ -19,6 +19,7 @@ final class DriveMode { var route: DriveRoute; let car = DriveCar(); var auto = 
     init(_ r: DriveRoute) { route = r }; func reset(at i: Int) { routeIndex = i }; func startPoint() -> Int { return 0 } }
 final class Game { var onExit: (() -> Void)?; func exit() {}; func pedal(_ n: String, _ d: Bool) {} }
 
+struct DriveKeysView: View { let game: Game, names: [String]; var shown: ((Bool, Bool) -> Void)? = nil; var body: some View { Color.clear } }
 @main struct ShotsApp: App {
     var body: some Scene { WindowGroup { Color.black.onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { ShotsApp.run() } } } }
     @MainActor static func run() {

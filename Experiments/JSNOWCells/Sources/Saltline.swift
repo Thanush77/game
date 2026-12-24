@@ -141,6 +141,7 @@ final class SLFlow: ObservableObject {
     @Published private(set) var hints = false
     @Published private(set) var pad = false                                // a game controller is connected: no buttons on the screen
     @Published private(set) var best = SLBest.read()
+    @Published var hidden = false                                          // (while -playback-cost measures what the instruments cost)
     private(set) var mode: Mode = .trial
     private(set) var frozen = false
     /// The car stands at the line with its brakes on, whatever the player presses.
@@ -721,22 +722,21 @@ struct SLKey<Inside: View>: View {
         }.frame(width: w, height: h)
     }
 }
-/// Left and right: one area for both, so a thumb may slide from one to the other without letting go.
+/// Left and right: one touch piece over both (DriveKeys), so a thumb may roll from one to the other without letting go.
 struct SLArrows: View {
-    let game: Game; let k: Double; let z: CGFloat
-    @GestureState private var held: Int = 0
+    let game: Game; let k: Double; let z: CGFloat; let touch: Bool
+    @State private var left = false; @State private var right = false
     var body: some View {
-        let w: CGFloat = 80 * z, h: CGFloat = 78 * z, out: CGFloat = 18
-        let mark = StrokeStyle(lineWidth: 5 * z, lineCap: .butt, lineJoin: .miter)
+        let w: CGFloat = 80 * z, h: CGFloat = 78 * z
         return HStack(spacing: 6) {
-            SLKey(w: w, h: h, cut: SLCut(c: 14 * z, tr: false, br: false), down: held < 0, k: k) { SLChevron(right: false).stroke(SL.line.opacity(min(1, 0.95 * k)), style: mark).frame(width: 14 * z, height: 28 * z) }
-            SLKey(w: w, h: h, cut: SLCut(c: 14 * z, tl: false, bl: false), down: held > 0, k: k) { SLChevron(right: true).stroke(SL.line.opacity(min(1, 0.95 * k)), style: mark).frame(width: 14 * z, height: 28 * z) }
-        }.padding(out).contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .local).updating($held) { v, s, _ in s = v.location.x < out + w + 3 ? -1 : 1 })
-            .onChange(of: held) { _, now in game.pedal("LEFT", now < 0); game.pedal("RIGHT", now > 0) }
+            SLKey(w: w, h: h, cut: SLCut(c: 14 * z, tr: false, br: false), down: left, k: k) { mark(false) }
+            SLKey(w: w, h: h, cut: SLCut(c: 14 * z, tl: false, bl: false), down: right, k: k) { mark(true) }
+        }.accessibilityHidden(true)
+            .overlay { if touch { DriveKeysView(game: game, names: ["LEFT", "RIGHT"]) { l, r in if l != left { left = l }; if r != right { right = r } }.accessibilityElement().accessibilityLabel("Steering arrows, left and right").accessibilityAddTraits(.allowsDirectInteraction) } }
             .onDisappear { game.pedal("LEFT", false); game.pedal("RIGHT", false) }
-            .accessibilityElement().accessibilityLabel("Steering arrows, left and right").accessibilityAddTraits(.allowsDirectInteraction)
-            .padding(-out)
+    }
+    private func mark(_ toRight: Bool) -> some View {
+        SLChevron(right: toRight).stroke(SL.line.opacity(min(1, 0.95 * k)), style: StrokeStyle(lineWidth: 5 * z, lineCap: .butt, lineJoin: .miter)).frame(width: 14 * z, height: 28 * z)
     }
 }
 /// A pad the thumb slides on: the further from where it was put down, the more the wheels turn.
@@ -761,27 +761,32 @@ struct SLSlide: View {
             .padding(-18)
     }
 }
-struct SLPedal: View {
-    let game: Game; let name: String; let w: CGFloat; let h: CGFloat; let bars: Int; let k: Double; let z: CGFloat
-    @GestureState private var held = false
+/// Brake and throttle, under one touch piece (DriveKeys). first: the one on the left ("BRAKE", or "GAS" when the pedals are on the left side).
+struct SLPedals: View {
+    let game: Game; let gasFirst: Bool; let k: Double; let z: CGFloat; let touch: Bool
+    @State private var one = false; @State private var two = false
     var body: some View {
-        SLKey(w: w * z, h: h * z, cut: SLCut(c: 14 * z), down: held, k: k) {
+        HStack(alignment: .bottom, spacing: 8 * z) {
+            if gasFirst { gas(one); brake(two) } else { brake(one); gas(two) }
+        }.accessibilityHidden(true)
+            .overlay { if touch { DriveKeysView(game: game, names: gasFirst ? ["GAS", "BRAKE"] : ["BRAKE", "GAS"]) { a, b in if a != one { one = a }; if b != two { two = b } }.accessibilityElement().accessibilityLabel(gasFirst ? "Throttle on the left, brake on the right" : "Brake on the left, throttle on the right").accessibilityAddTraits(.allowsDirectInteraction) } }
+            .onDisappear { game.pedal("GAS", false); game.pedal("BRAKE", false) }
+    }
+    private func gas(_ down: Bool) -> some View { pedal("GAS", 80, 124, 6, down) }
+    private func brake(_ down: Bool) -> some View { pedal("BRAKE", 76, 78, 3, down) }
+    private func pedal(_ name: String, _ w: CGFloat, _ h: CGFloat, _ bars: Int, _ down: Bool) -> some View {
+        SLKey(w: w * z, h: h * z, cut: SLCut(c: 14 * z), down: down, k: k) {
             VStack(spacing: 10 * z) {
                 VStack(spacing: 4.5 * z) { ForEach(0..<bars, id: \.self) { _ in Rectangle().fill(SL.line.opacity(min(1, 0.95 * k))).frame(width: 31 * z, height: 3.5 * z) } }
                 Text(name).font(SL.font(9 * z, .bold)).foregroundColor(SL.line.opacity(min(1, 0.95 * k)))
             }
-        }.padding(8).contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 0).updating($held) { _, s, _ in s = true })
-            .onChange(of: held) { _, now in game.pedal(name, now) }
-            .onDisappear { game.pedal(name, false) }
-            .accessibilityElement().accessibilityLabel(name == "GAS" ? "Throttle" : "Brake, and reverse at a standstill").accessibilityAddTraits(.allowsDirectInteraction)
-            .padding(-8)
+        }
     }
 }
 
 /// Everything on the glass while driving. size: the whole screen; edge: what the phone's corners and island take.
 struct SLHud: View {
-    @ObservedObject var flow: SLFlow; @ObservedObject var set: SLSettings; let game: Game; let size: CGSize; let edge: EdgeInsets
+    @ObservedObject var flow: SLFlow; @ObservedObject var set: SLSettings; let game: Game; let size: CGSize; let edge: EdgeInsets; var touch = true
     private var side: CGFloat { return max(20, max(edge.leading, edge.trailing)) }
     var body: some View {
         let z: CGFloat = set.scale, k: Double = set.strongness, low: CGFloat = size.height - 24
@@ -796,9 +801,9 @@ struct SLHud: View {
             SLFpsText(speed: flow.speed).offset(x: side + 70, y: 8).allowsHitTesting(false)
             pauseKey.offset(x: size.width - side - 52, y: 0)
             if !flow.pad {
-                if set.steer == 0 { SLArrows(game: game, k: k, z: z).offset(x: steerX, y: low - 78 * z) }
+                if set.steer == 0 { SLArrows(game: game, k: k, z: z, touch: touch).offset(x: steerX, y: low - 78 * z) }
                 else if set.steer == 1 { SLSlide(k: k, z: z).offset(x: steerX, y: low - 74 * z) }
-                pedals(z, k).offset(x: pedalX, y: low - 124 * z)
+                SLPedals(game: game, gasFirst: set.pedalsLeft == 1, k: k, z: z, touch: touch).offset(x: pedalX, y: low - 124 * z)
             }
             SLMessages(flow: flow, size: size, side: side)
         }.frame(width: size.width, height: size.height, alignment: .topLeading)
@@ -811,10 +816,6 @@ struct SLHud: View {
                 HStack(spacing: 7) { Rectangle().fill(SL.line).frame(width: 4, height: 16); Rectangle().fill(SL.line).frame(width: 4, height: 16) }.padding(.top, 14)
             }
         }.buttonStyle(SLPress()).accessibilityLabel("Pause")
-    }
-    private func pedals(_ z: CGFloat, _ k: Double) -> some View {
-        let gas = SLPedal(game: game, name: "GAS", w: 80, h: 124, bars: 6, k: k, z: z), brake = SLPedal(game: game, name: "BRAKE", w: 76, h: 78, bars: 3, k: k, z: z)
-        return HStack(alignment: .bottom, spacing: 8 * z) { if set.pedalsLeft == 1 { gas; brake } else { brake; gas } }
     }
 }
 
@@ -1096,13 +1097,13 @@ struct SLRoot: View {
     }
 }
 struct SLScreens: View {
-    @ObservedObject var flow: SLFlow; @ObservedObject var set: SLSettings; let game: Game; let fault: String; let size: CGSize; let edge: EdgeInsets
+    @ObservedObject var flow: SLFlow; @ObservedObject var set: SLSettings; let game: Game; let fault: String; let size: CGSize; let edge: EdgeInsets; var touch = true
     var body: some View {
         let side: CGFloat = max(20, max(edge.leading, edge.trailing))
         return ZStack(alignment: .topLeading) {
             if !fault.isEmpty { SLTrouble(text: fault, size: size, side: side) }
-            else {
-                if flow.phase == .driving || flow.phase == .countdown { SLHud(flow: flow, set: set, game: game, size: size, edge: edge) }
+            else if !flow.hidden {
+                if flow.phase == .driving || flow.phase == .countdown { SLHud(flow: flow, set: set, game: game, size: size, edge: edge, touch: touch) }
                 if flow.phase == .paused { SLPause(flow: flow, clock: flow.clock, game: game, size: size, side: side) }
                 if flow.phase == .results, let r = flow.result { SLResults(flow: flow, r: r, mph: set.mph == 1, size: size, side: side).transition(.opacity) }
                 if flow.phase == .title { SLTitle(flow: flow, size: size, side: side).transition(.opacity) }
@@ -1117,7 +1118,7 @@ struct SLScreens: View {
     static func keep(over picture: UIImage, game: Game, size: CGSize, edge: UIEdgeInsets, scale: CGFloat, to folder: URL) {
         let flow = SLFlow.shared; let e = EdgeInsets(top: edge.top, leading: edge.left, bottom: edge.bottom, trailing: edge.right)
         func save(_ name: String) {
-            let view = SLScreens(flow: flow, set: SLSettings.shared, game: game, fault: "", size: size, edge: e)
+            let view = SLScreens(flow: flow, set: SLSettings.shared, game: game, fault: "", size: size, edge: e, touch: false)
             let r = ImageRenderer(content: view); r.scale = scale; r.isOpaque = false
             guard let over = r.uiImage else { return }
             let format = UIGraphicsImageRendererFormat(); format.scale = scale; format.opaque = true; let whole = CGRect(origin: .zero, size: size)

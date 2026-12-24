@@ -1357,7 +1357,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         // the frame goes straight into the screen's own picture: nothing in between, no copy)
         if drive != nil, Playback.rules, let pb = Playback.shared {      // the screen's own pictures are closed to all but the GPU, so that it may pack them as it likes; open for the frame of a screenshot
             let open: Bool = (drive?.wantShot ?? false) || pb.openScreen || LaunchArgs.all.contains("-screen-open"); if view.framebufferOnly == open { view.framebufferOnly = !open }
-            if driveHUD.hidden != pb.hideHUD { driveHUD.hidden = pb.hideHUD }
+            if driveHUD.hidden != pb.hideHUD { driveHUD.hidden = pb.hideHUD }; if SLFlow.shared.hidden != pb.hideHUD { SLFlow.shared.hidden = pb.hideHUD }
         }
         if let pb = Playback.shared { pb.choose(eye: camera.eye, forward: camera.forward, fov: drive?.fov ?? 60, driving: drive != nil && (drive?.camMode ?? 9) < 3 && RenderSamples.count == 1) }
         let directFrame = !LaunchArgs.all.contains("-metalfx") && LaunchArgs.all.contains("-drive")
@@ -1563,7 +1563,7 @@ final class TouchView: MTKView {
     override var isPaused: Bool { get { return link?.isPaused ?? super.isPaused } set { if let l = link { l.isPaused = newValue } else { super.isPaused = newValue } } }
     weak var game: Game?; private var moveTouch: UITouch?; private var lookTouch: UITouch?; private var origin = CGPoint.zero
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
-        for t in touches { let p = t.location(in: self); if p.x < bounds.midX, moveTouch == nil { moveTouch = t; origin = p } else if lookTouch == nil { lookTouch = t; game?.drive?.looking = true } }
+        for t in touches { let p = t.location(in: self); if p.x < bounds.midX, moveTouch == nil, !SL.hud { moveTouch = t; origin = p } else if lookTouch == nil { lookTouch = t; game?.drive?.looking = true } }
     }
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
         for t in touches {
@@ -1587,14 +1587,14 @@ struct GameView: UIViewRepresentable {
 /// a little beside them, and roll from one to the other without being lifted; a touch the system takes away (a call, a swipe from the edge) lets the
 /// button go. It answers in the frame the finger lands. -old-buttons: each button for itself, as before 24 December, afternoon.
 final class DriveKeys: UIView {
-    weak var game: Game?; var names: [String] = ["", ""]; private var down: [ObjectIdentifier: CGFloat] = [:]
+    weak var game: Game?; var names: [String] = ["", ""]; var shown: ((Bool, Bool) -> Void)?; private var down: [ObjectIdentifier: CGFloat] = [:]
     override init(frame: CGRect) { super.init(frame: frame); isMultipleTouchEnabled = true; backgroundColor = .clear }
     required init?(coder: NSCoder) { super.init(coder: coder); isMultipleTouchEnabled = true }
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool { return bounds.insetBy(dx: -16, dy: -16).contains(point) }
     private func tell() {
         var left = false, right = false
         for x in down.values { if x < bounds.midX { left = true } else { right = true } }
-        game?.pedal(names[0], left); game?.pedal(names[1], right)
+        game?.pedal(names[0], left); game?.pedal(names[1], right); shown?(left, right)
     }
     private func keep(_ touches: Set<UITouch>) { for t in touches { down[ObjectIdentifier(t)] = t.location(in: self).x }; tell() }
     private func drop(_ touches: Set<UITouch>) { for t in touches { down[ObjectIdentifier(t)] = nil }; tell() }
@@ -1604,9 +1604,9 @@ final class DriveKeys: UIView {
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { drop(touches) }
 }
 struct DriveKeysView: UIViewRepresentable {
-    let game: Game, names: [String]
-    func makeUIView(context: Context) -> DriveKeys { let v = DriveKeys(frame: .zero); v.game = game; v.names = names; return v }
-    func updateUIView(_ v: DriveKeys, context: Context) { v.game = game; v.names = names }
+    let game: Game, names: [String]; var shown: ((Bool, Bool) -> Void)? = nil          // shown: which of the two is held, for their look
+    func makeUIView(context: Context) -> DriveKeys { let v = DriveKeys(frame: .zero); v.game = game; v.names = names; v.shown = shown; return v }
+    func updateUIView(_ v: DriveKeys, context: Context) { v.game = game; v.names = names; v.shown = shown }
 }
 
 /// What the driver reads on the screen, refreshed in one piece.
