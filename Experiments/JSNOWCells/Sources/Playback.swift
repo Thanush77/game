@@ -416,8 +416,13 @@ final class Playback {
     fragment RGO rg_plain_f(PF0 in [[stage_in]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]], half4 oa [[color(0)]], half4 ob [[color(1)]]) {
         float r = rg_rim ? rg_rimmed(in.uv) : 1.0; return rg_out(pic.sample(s, in.uv).rgb * in.gain, g.x, r, true, oa, ob); }
     fragment RGO rg_cut_f(PF2 in [[stage_in]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]], half4 oa [[color(0)]], half4 ob [[color(1)]]) {
-        half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((c.a - 0.5h) * in.side < 0.0h) discard_fragment();
+        half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((c.a - half(g.y)) * in.side < 0.0h) discard_fragment();          // (g.y: as u.q.x in pf_cut_f)
         float r = rg_rim ? rg_rimmed(in.uv) : 1.0; return rg_out(c.rgb * in.gain, g.x, r, true, oa, ob); }
+    // (the nearer half of an edge out of a soft pack: as pf_edge_f)
+    fragment RGO rg_edge_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]], half4 oa [[color(0)]], half4 ob [[color(1)]]) {
+        half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); float e = clamp((float(c.a) - 0.06) * 1.13636, 0.0, 1.0); if (e < 0.03) discard_fragment();
+        float2 pixel = 0.5 / u.size.xy, low = in.box.xy - pixel, high = in.box.zw + pixel; if (e < 0.9 && (in.uv.x < low.x || in.uv.y < low.y || in.uv.x >= high.x || in.uv.y >= high.y)) discard_fragment();
+        float r = rg_rim ? rg_rimmed(in.uv) : 1.0; return rg_out(c.rgb * in.gain, g.x, r * e, true, oa, ob); }
     fragment RGO rg_sea_f(PF3 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]], half4 oa [[color(0)]], half4 ob [[color(1)]]) {
         PBV w; w.uv = in.uv; w.sea = in.sea; float r = rg_rim ? rg_rimmed(in.uv) : 1.0; return rg_out(pic.sample(s, pb_water(w, u)).rgb, g.x, r, true, oa, ob); }
     fragment RGO rg_back_f(PF1 in [[stage_in]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]], half4 oa [[color(0)]], half4 ob [[color(1)]]) {
@@ -680,7 +685,7 @@ final class Playback {
     }
     /// The pieces sorted: by kind (what lies in front, plain: still, in the wind, water; cut out: still, in the wind; what lies behind; each apart
     /// from those at the picture's rim), then by block of the picture, then near to far. Off the main thread.
-    private func arrange(_ file: MTLBuffer, _ v: View, _ size: (Int, Int)) -> (MTLBuffer, [Part], [Int])? {
+    private func arrange(_ file: MTLBuffer, _ v: View, _ size: (Int, Int), soft: Bool) -> (MTLBuffer, [Part], [Int])? {
         let n: Int = v.front + v.back; let src: UnsafeMutableRawPointer = file.contents()
         guard n > 0, n < 1 << 20, let out = device.makeBuffer(length: n * 20, options: .storageModeShared) else { return nil }
         let dst: UnsafeMutableRawPointer = out.contents(); let W = Float(size.0), H = Float(size.1), across: Int = (size.0 + 127) / 128
@@ -691,11 +696,11 @@ final class Playback {
             let xi: Int = Int(src.load(fromByteOffset: at, as: UInt16.self)), yi: Int = Int(src.load(fromByteOffset: at + 2, as: UInt16.self))
             let si: Int = Int(src.load(fromByteOffset: at + 4, as: UInt16.self)), flag: Int = Int(src.load(fromByteOffset: at + 6, as: UInt16.self))
             let kind: Int = flag & 7, made: Int = flag >> 3; var cls = 0
-            if i >= v.front { cls = 5 } else if kind == 1 && softPack { cls = made == 1 ? 7 : 6 } else if kind == 1 || kind == 2 { cls = made == 1 ? 4 : 3 } else if made == 1 || made == 2 { cls = made }
+            if i >= v.front { cls = 5 } else if kind == 1 && soft { cls = made == 1 ? 7 : 6 } else if kind == 1 || kind == 2 { cls = made == 1 ? 4 : 3 } else if made == 1 || made == 2 { cls = made }
             let x = Float(xi), y = Float(yi), s = Float(si)
             let inX: Bool = x > rimX && x + s < W - rimX, inY: Bool = y > rimY && y + s < H - rimY; let rim: Int = inX && inY ? 0 : 1
             let block: Int = min(4095, (yi / 128) * across + xi / 128)
-            let h: Float = max(0, src.load(fromByteOffset: at + 8, as: Float.self)); let near: UInt64 = UInt64(h.bitPattern >> 3); let far: UInt64 = softPack && cls >= 5 ? near : 0x0FFF_FFFF - near          // (what is laid over: far to near)
+            let h: Float = max(0, src.load(fromByteOffset: at + 8, as: Float.self)); let near: UInt64 = UInt64(h.bitPattern >> 3); let far: UInt64 = soft && cls >= 5 ? near : 0x0FFF_FFFF - near          // (what is laid over: far to near)
             let kindBits: UInt64 = UInt64(cls * 2 + rim) << 60, blockBits: UInt64 = UInt64(block) << 48, farBits: UInt64 = far << 20
             let key: UInt64 = kindBits | blockBits | farBits | UInt64(i); keys.append(key)
         }
@@ -749,7 +754,7 @@ final class Playback {
                 if let p = me.picture(f.appendingPathComponent(name + (cut != nil ? "-c.astc" : ".astc"))), let b = me.picture(f.appendingPathComponent(name + behind + ".astc")), let q = try? Data(contentsOf: f.appendingPathComponent(name + ".q")), q.count == n * 20, n > 0,
                    let buf = q.withUnsafeBytes({ (raw: UnsafeRawBufferPointer) -> MTLBuffer? in raw.baseAddress.flatMap { me.device.makeBuffer(bytes: $0, length: q.count, options: .storageModeShared) } }) {
                     let pictures: Int = p.allocatedSize + b.allocatedSize; var meshBytes = 0; if let c = cut { meshBytes = c.corners.length + c.triangles.length }
-                    if isView, let a = me.arrange(buf, v, me.size) {
+                    if isView, let a = me.arrange(buf, v, me.size, soft: me.softPack) {
                         let both: Bool = me.keepFile
                         got = Held(picture: p, behind: b, pieces: a.0, file: both ? buf : nil, parts: a.1, starts: a.2, front: v.front, back: v.back, bytes: pictures + (both ? 2 : 1) * n * 20)
                     } else if !isView { got = Held(picture: p, behind: b, pieces: buf, file: buf, parts: [], starts: [], front: v.front, back: v.back, bytes: pictures + n * 20 + meshBytes, mesh: cut) }
@@ -1356,7 +1361,7 @@ final class Playback {
                 if let p = me.picture(f.appendingPathComponent(name + ".astc")), let q = try? Data(contentsOf: f.appendingPathComponent(name + ".q")), q.count == n * 20, n > 0,
                    let buf = q.withUnsafeBytes({ (raw: UnsafeRawBufferPointer) -> MTLBuffer? in raw.baseAddress.flatMap { me.device.makeBuffer(bytes: $0, length: q.count, options: .storageModeShared) } }) {
                     if turn { got = Held(picture: p, behind: p, pieces: buf, file: nil, parts: [], starts: [], front: v.front, back: v.back, bytes: p.allocatedSize + n * 20) }
-                    else if let b = me.picture(f.appendingPathComponent(name + "-b.astc")), let a = me.arrange(buf, v, sz) {
+                    else if let b = me.picture(f.appendingPathComponent(name + "-b.astc")), let a = me.arrange(buf, v, sz, soft: false) {
                         got = Held(picture: p, behind: b, pieces: a.0, file: nil, parts: a.1, starts: a.2, front: v.front, back: v.back, bytes: p.allocatedSize + b.allocatedSize + n * 20)
                     }
                 }
@@ -1484,10 +1489,10 @@ final class Playback {
         lock.lock(); ringReady = false; ringFormat = format; lock.unlock()
         guard let lib = library else { return }; let device = self.device
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let kinds: [(String, String)] = [("pf_still", "rg_plain_f"), ("pf_wind", "rg_plain_f"), ("pf_sea", "rg_sea_f"), ("pf_cut", "rg_cut_f"), ("pf_cutwind", "rg_cut_f"), ("pf_back", "rg_back_f")]
+            let kinds: [(String, String)] = [("pf_still", "rg_plain_f"), ("pf_wind", "rg_plain_f"), ("pf_sea", "rg_sea_f"), ("pf_cut", "rg_cut_f"), ("pf_cutwind", "rg_cut_f"), ("pf_back", "rg_back_f"), ("pf_cut", "rg_edge_f"), ("pf_cutwind", "rg_edge_f")]
             var made: [Int: MTLRenderPipelineState] = [:]
             do {
-                for kind in 0..<6 { for rimNo in 0..<2 { for toNo in 0..<2 {
+                for kind in 0..<8 { for rimNo in 0..<2 { for toNo in 0..<2 {
                     var rim: Bool = rimNo == 1, second: Bool = toNo == 1; let cv = MTLFunctionConstantValues()
                     cv.setConstantValue(&rim, type: .bool, index: 4); cv.setConstantValue(&second, type: .bool, index: 5)
                     let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: kinds[kind].0); d.fragmentFunction = try lib.makeFunction(name: kinds[kind].1, constantValues: cv)
@@ -1521,30 +1526,30 @@ final class Playback {
         let calm: Bool = breeze < 0.01, flat: Bool = tide < 0.01
         guard let looks = ringNow, let ib = indices else { return }
         // the pictures of this frame: (view, its picture's size and tangents, on the GPU, order, share)
-        struct Part2 { let v: View; let h: Held; let sz: (Int, Int); let tn: (Float, Float); let nearer: Float; let share: Float }
+        struct Part2 { let v: View; let h: Held; let sz: (Int, Int); let tn: (Float, Float); let nearer: Float; let share: Float; let soft: Bool }
         var first: [Part2] = [], second: [Part2] = []; lock.lock(); let pipes2 = ringPipes
         for (n, l) in looks.enumerated() {
             let more: Float = pow(1.03, Float(n)); let down: Bool = l.face == 0
             let feet: Float = l.face > ring.count - ringLow ? 0.05 : 1          // (what the others see of the road counts for more)
             func one(_ k: Int) -> (View, Held)? {
                 if k < 0 { return nil }
-                let v: View = down ? views[k] : ring[l.face - 1][k].v; guard let h = down ? held[v.name] : ringHeld[v.name], h.starts.count == 13 else { return nil }
+                let v: View = down ? views[k] : ring[l.face - 1][k].v; guard let h = down ? held[v.name] : ringHeld[v.name], h.starts.count == 17 else { return nil }
                 return (v, h)
             }
             let sz: (Int, Int) = down ? size : ring[l.face - 1][0].size, tn: (Float, Float) = down ? (tanH, tanV) : ring[l.face - 1][0].tan
-            if let (v, h) = one(l.a) { first.append(Part2(v: v, h: h, sz: sz, tn: tn, nearer: more, share: (1.03 - l.w) * feet)) }
-            if let (v, h) = one(l.b) { second.append(Part2(v: v, h: h, sz: sz, tn: tn, nearer: 1.15 * more, share: (l.w + 0.03) * feet)) }
+            if let (v, h) = one(l.a) { first.append(Part2(v: v, h: h, sz: sz, tn: tn, nearer: more, share: (1.03 - l.w) * feet, soft: down && softPack)) }
+            if let (v, h) = one(l.b) { second.append(Part2(v: v, h: h, sz: sz, tn: tn, nearer: 1.15 * more, share: (l.w + 0.03) * feet, soft: down && softPack)) }
         }
         lock.unlock()
         /// The pieces of the kinds `from` to `upTo` of one picture that the frame can show.
         func draw(_ q: Part2, _ from: Int, _ upTo: Int, to second: Bool) {
             var u: U = ringUniforms(q.v, vp, q.sz, q.tn, nearer: q.nearer); u.q = gust; u.eye = eyeNow; u.r = SIMD4<Float>(clock, ground, breeze, tide); let frame: Frame? = way.cull ? Frame(u.clip, vp) : nil
             enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1)
-            var g = SIMD4<Float>(q.share, 0, 0, 0); enc.setFragmentBytes(&g, length: 16, index: 2)
+            var g = SIMD4<Float>(q.share, q.soft ? 0.02 : 0.5, 0, 0); enc.setFragmentBytes(&g, length: 16, index: 2)
             enc.setFragmentTexture(from == 5 ? q.h.behind : q.h.picture, index: 0); enc.setVertexBuffer(q.h.pieces, offset: 0, index: 0)
             for grp in (from * 2)..<(upTo * 2 + 2) {
                 let lo: Int = q.h.starts[grp], hi: Int = q.h.starts[grp + 1]; if lo == hi { continue }
-                var kind: Int = grp / 2; if calm { kind = kind == 1 ? 0 : (kind == 4 ? 3 : kind) }; if flat && kind == 2 { kind = 0 }
+                var kind: Int = grp / 2; if calm { kind = kind == 1 ? 0 : (kind == 4 ? 3 : (kind == 7 ? 6 : kind)) }; if flat && kind == 2 { kind = 0 }
                 guard let p = pipes2[Playback.ringKey(kind, grp % 2 == 1, second)] else { continue }
                 var run = -1, runEnd = 0, begun = false
                 func send() {
@@ -1560,10 +1565,15 @@ final class Playback {
                 send()
             }
         }
-        for q in first { draw(q, 0, 4, to: false) }
-        for q in second { draw(q, 0, 4, to: true) }
-        for q in second { draw(q, 5, 5, to: true) }
-        for q in first { draw(q, 5, 5, to: false) }
+        /// All that a picture sees; of a soft pack also what lies behind it (colour alone) and then its soft edges over that.
+        func seen(_ q: Part2, to second: Bool) {
+            draw(q, 0, 4, to: second); if !q.soft { return }
+            enc.setDepthStencilState(depthLook); draw(q, 5, 5, to: second); enc.setDepthStencilState(depthWrite); draw(q, 6, 7, to: second)
+        }
+        for q in first { seen(q, to: false) }
+        for q in second { seen(q, to: true) }
+        for q in second where !q.soft { draw(q, 5, 5, to: true) }
+        for q in first where !q.soft { draw(q, 5, 5, to: false) }
     }
     private func drawPieces(_ enc: MTLRenderCommandEncoder, _ ib: MTLBuffer, _ first: Int, _ n: Int) {
         var at: Int = first, left: Int = n
