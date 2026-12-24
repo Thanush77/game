@@ -525,32 +525,45 @@ final class SLDissolve {
             d.storageMode = .private; d.usage = .shaderRead; kept = t.device.makeTexture(descriptor: d)
         }
         guard let k = kept, let blit = cb.makeBlitCommandEncoder() else { return }
-        blit.copy(from: t, to: k); blit.endEncoding(); have = true
+        blit.copy(from: t, to: k); blit.endEncoding(); have = true; boxThen = Playback.carBox
     }
     private func draw(_ cb: MTLCommandBuffer, _ t: MTLTexture) {
         guard have, let k = kept else { return }
-        if pipe == nil {
-            do {
-                let lib = try t.device.makeLibrary(source: SLDissolve.source, options: nil)
-                let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: "sl_vert"); d.fragmentFunction = lib.makeFunction(name: "sl_frag")
-                let c = d.colorAttachments[0]!; c.pixelFormat = t.pixelFormat; c.isBlendingEnabled = true
-                c.sourceRGBBlendFactor = .sourceAlpha; c.destinationRGBBlendFactor = .oneMinusSourceAlpha; c.sourceAlphaBlendFactor = .zero; c.destinationAlphaBlendFactor = .one
-                pipe = try t.device.makeRenderPipelineState(descriptor: d)
-            } catch { broken = true; NSLog("CELLS SALTLINE dissolve %@", "\(error)"); return }
-        }
+        if made != t.pixelFormat { prepare(t.device, t.pixelFormat) }
         let p = MTLRenderPassDescriptor(); p.colorAttachments[0].texture = t; p.colorAttachments[0].loadAction = .load; p.colorAttachments[0].storeAction = .store
         guard let pi = pipe, let enc = cb.makeRenderCommandEncoder(descriptor: p) else { return }
-        var a: Float = alpha * alpha * (3 - 2 * alpha)
-        enc.setRenderPipelineState(pi); enc.setFragmentTexture(k, index: 0); enc.setFragmentBytes(&a, length: 4, index: 0)
+        // The car stands a little elsewhere on the two pictures (the road climbs differently): the old picture is drawn so that its car lies over the new one,
+        // or two number plates would show for a third of a second (seen on the film of 24 December). -no-dissolve-fit: without.
+        var a: Float = alpha * alpha * (3 - 2 * alpha); let now: SIMD4<Float> = Playback.carBox; var fit: [SIMD4<Float>] = [SIMD4<Float>(0, 0, 1, 1), SIMD4<Float>(0, 0, 1, 1)]
+        let wide0: Float = boxThen.z - boxThen.x, tall0: Float = boxThen.w - boxThen.y, wide1: Float = now.z - now.x, tall1: Float = now.w - now.y
+        if SLDissolve.fits, wide0 > 0.05, wide1 > 0.05, tall0 > 0.05, tall1 > 0.05, abs(wide0 / wide1 - 1) < 0.12, abs(tall0 / tall1 - 1) < 0.2, abs(boxThen.x - now.x) < 0.08, abs(boxThen.y - now.y) < 0.12 { fit = [boxThen, now] }
+        enc.setRenderPipelineState(pi); enc.setFragmentTexture(k, index: 0); enc.setFragmentBytes(&a, length: 4, index: 0); enc.setFragmentBytes(&fit, length: 32, index: 1)
         enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); enc.endEncoding()
+    }
+    private var made: MTLPixelFormat = .invalid, boxThen = SIMD4<Float>(0, 0, 0, 0); private static let fits: Bool = !LaunchArgs.all.contains("-no-dissolve-fit")
+    /// Made while the game loads: made at the first lap line, it held the picture for a seventh of a second there.
+    func prepare(_ device: MTLDevice, _ format: MTLPixelFormat) {
+        guard SL.dissolve, !broken, made != format else { return }; SLHitch.note("dissolve's shader")
+        do {
+            let lib = try device.makeLibrary(source: SLDissolve.source, options: nil)
+            let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: "sl_vert"); d.fragmentFunction = lib.makeFunction(name: "sl_frag")
+            let c = d.colorAttachments[0]!; c.pixelFormat = format; c.isBlendingEnabled = true
+            c.sourceRGBBlendFactor = .sourceAlpha; c.destinationRGBBlendFactor = .oneMinusSourceAlpha; c.sourceAlphaBlendFactor = .zero; c.destinationAlphaBlendFactor = .one
+            pipe = try device.makeRenderPipelineState(descriptor: d); made = format
+        } catch { broken = true; NSLog("CELLS SALTLINE dissolve %@", "\(error)") }
     }
     static let source = """
     #include <metal_stdlib>
     using namespace metal;
     struct SLV { float4 position [[position]]; };
     vertex SLV sl_vert(uint vid [[vertex_id]]) { float2 p = float2(vid == 1 ? 3.0 : -1.0, vid == 2 ? 3.0 : -1.0); SLV o; o.position = float4(p, 0.0, 1.0); return o; }
-    fragment half4 sl_frag(SLV in [[stage_in]], constant float &a [[buffer(0)]], texture2d<half> last [[texture(0)]]) {
-        return half4(last.read(uint2(in.position.xy)).rgb, half(a)); }
+    // fit: the car's box on the kept picture and on this one (0 to 1): inside it the kept picture is moved by what the car moved, less and less round it
+    fragment half4 sl_frag(SLV in [[stage_in]], constant float &a [[buffer(0)]], constant float4 *fit [[buffer(1)]], texture2d<half> last [[texture(0)]]) {
+        constexpr sampler smooth(filter::linear, address::clamp_to_edge);
+        float2 p = in.position.xy / float2(last.get_width(), last.get_height()); float2 lo = fit[1].xy, size = fit[1].zw - lo;
+        float2 was = fit[0].xy + (p - lo) / size * (fit[0].zw - fit[0].xy); float2 e = max(lo - p, p - fit[1].zw) / (size * 0.15);
+        float w = 1.0 - smoothstep(0.0, 1.0, max(max(e.x, e.y), 0.0));
+        return half4(last.sample(smooth, p + (was - p) * w).rgb, half(a)); }
     """
 }
 

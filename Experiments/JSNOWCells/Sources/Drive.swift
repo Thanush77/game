@@ -1300,8 +1300,9 @@ final class DriveRenderer {
         NSLog("CELLS DRIVE carfx %@ cabin=%lld casters=%lld", "\(fx)", Int64(cabinMats.count), Int64(casterMats.count))
     }
 
-    private func pipe(_ name: String, _ format: MTLPixelFormat, blend: Bool = false, vertexLayout: Bool = false, additive: Bool = false, alpha: Bool = false, shadowStage: Int = 0) throws -> MTLRenderPipelineState {
-        let key = "\(name)-\(format.rawValue)" + (Playback.joining ? "-j" : ""); if let p = pipes[key] { return p }
+    private func pipe(_ name: String, _ format: MTLPixelFormat, blend: Bool = false, vertexLayout: Bool = false, additive: Bool = false, alpha: Bool = false, shadowStage: Int = 0, joined: Bool? = nil) throws -> MTLRenderPipelineState {
+        let joining: Bool = joined ?? Playback.joining; let key = "\(name)-\(format.rawValue)" + (joining ? "-j" : ""); pipesLock.lock(); let have = pipes[key]; pipesLock.unlock(); if let p = have { return p }
+        SLHitch.note("shader \(key)")
         let d = MTLRenderPipelineDescriptor(); d.vertexFunction = library.makeFunction(name: name + "_vert"); d.fragmentFunction = library.makeFunction(name: name + "_frag")
         d.colorAttachments[0].pixelFormat = format; d.depthAttachmentPixelFormat = .depth32Float; d.rasterSampleCount = RenderSamples.count
         if vertexLayout {
@@ -1331,8 +1332,27 @@ final class DriveRenderer {
             let a = d.colorAttachments[0]!; a.isBlendingEnabled = true
             a.sourceRGBBlendFactor = .zero; a.destinationRGBBlendFactor = .oneMinusSourceAlpha; a.sourceAlphaBlendFactor = .zero; a.destinationAlphaBlendFactor = .one
         }
-        if Playback.joining { d.colorAttachments[1].pixelFormat = format; d.colorAttachments[1].writeMask = [] }          // (drawn in the pictures' own pass, which has a second colour: Playback.swift)
-        let p = try device.makeRenderPipelineState(descriptor: d); pipes[key] = p; return p
+        if joining { d.colorAttachments[1].pixelFormat = format; d.colorAttachments[1].writeMask = [] }          // (drawn in the pictures' own pass, which has a second colour: Playback.swift)
+        let p = try device.makeRenderPipelineState(descriptor: d); pipesLock.lock(); pipes[key] = p; pipesLock.unlock(); return p
+    }
+    private let pipesLock = NSLock()
+    /// All of them, made while the game loads and off the drawing thread: made when first needed (the first flame, the first spray, the first tyre mark),
+    /// each held the picture for up to a sixth of a second in the middle of the drive.
+    func warm(_ format: MTLPixelFormat) {
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            for j in [true, false] {
+                guard let me = self else { return }
+                do {
+                    _ = try me.pipe("sky", format, joined: j); _ = try me.pipe("bird", format, joined: j); _ = try me.pipe("shadow", format, blend: true, joined: j)
+                    _ = try me.pipe("spray", format, alpha: true, joined: j); _ = try me.pipe("spark", format, additive: true, joined: j); _ = try me.pipe("flame", format, additive: true, joined: j)
+                    _ = try me.pipe("stand", format, alpha: true, joined: j); _ = try me.pipe("glow", format, additive: true, joined: j); _ = try me.pipe("beam", format, additive: true, joined: j)
+                    _ = try me.pipe("wire", format, alpha: true, joined: j); _ = try me.pipe("mark", format, blend: true, joined: j); _ = try me.pipe("car", format, vertexLayout: true, joined: j)
+                    _ = try me.pipe("carm", format, vertexLayout: true, alpha: true, joined: j); _ = try me.pipe("carw", format, alpha: true, joined: j)
+                    _ = try me.pipe("carsh", format, vertexLayout: true, shadowStage: 1, joined: j); _ = try me.pipe("carshq", format, shadowStage: 2, joined: j); _ = try me.pipe("carx", format, vertexLayout: true, alpha: true, joined: j)
+                } catch { NSLog("CELLS DRIVE shaders ahead: %@", "\(error)") }
+            }
+            NSLog("CELLS DRIVE shaders ready")
+        }
     }
 
     /// The backdrop where the level left the screen empty (depth still at the far plane).

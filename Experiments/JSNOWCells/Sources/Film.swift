@@ -54,7 +54,7 @@ final class SLFilm {
             if drive.waiting { return }
             came += Double(dt); let wait: Double = shots[number].at < 45 ? 0.3 : 0.6
             if came > wait, drive.filmMetres >= shots[number].at - 0.5 || came > 20 {
-                reel = Reel(documents.appendingPathComponent("film-\(number).mov")); left = SLFilm.seconds; state = .rolling
+                SLHitch.note("film"); reel = Reel(documents.appendingPathComponent("film-\(number).mov")); left = SLFilm.seconds; state = .rolling
             }
         case .rolling:
             left -= Double(dt); let s: Float = shots[number].swipe
@@ -64,19 +64,23 @@ final class SLFilm {
         }
     }
 
+    /// Its own shader, made before the first film (made in it, the first frame took a seventh of a second).
+    func prepare(_ device: MTLDevice) {
+        if pipe != nil || !SLFilm.on { return }
+        do {
+            let lib = try device.makeLibrary(source: SLFilm.source, options: nil); let d = MTLRenderPipelineDescriptor()
+            d.vertexFunction = lib.makeFunction(name: "film_vert"); d.fragmentFunction = lib.makeFunction(name: "film_frag"); d.colorAttachments[0].pixelFormat = .bgra8Unorm
+            pipe = try device.makeRenderPipelineState(descriptor: d)
+        } catch { NSLog("CELLS FILM %@", "\(error)"); state = .done; return }
+        let s = MTLSamplerDescriptor(); s.minFilter = .linear; s.magFilter = .linear; s.sAddressMode = .clampToEdge; s.tAddressMode = .clampToEdge; sampler = device.makeSamplerState(descriptor: s)
+    }
+
     /// At the end of a frame, before it is shown: `t` is the finished picture, `facts` what is written down about it.
     func take(_ cb: MTLCommandBuffer, _ t: MTLTexture, facts: [Double]) {
         guard state == .rolling, let r = reel, !t.isFramebufferOnly else { return }
         let w: Int = t.width / scale / 2 * 2, h: Int = t.height / scale / 2 * 2
         if cache == nil { CVMetalTextureCacheCreate(kCFAllocatorDefault, nil, t.device, nil, &cache) }
-        if pipe == nil {
-            do {
-                let lib = try t.device.makeLibrary(source: SLFilm.source, options: nil); let d = MTLRenderPipelineDescriptor()
-                d.vertexFunction = lib.makeFunction(name: "film_vert"); d.fragmentFunction = lib.makeFunction(name: "film_frag"); d.colorAttachments[0].pixelFormat = .bgra8Unorm
-                pipe = try t.device.makeRenderPipelineState(descriptor: d)
-            } catch { NSLog("CELLS FILM %@", "\(error)"); state = .done; return }
-            let s = MTLSamplerDescriptor(); s.minFilter = .linear; s.magFilter = .linear; s.sAddressMode = .clampToEdge; s.tAddressMode = .clampToEdge; sampler = t.device.makeSamplerState(descriptor: s)
-        }
+        prepare(t.device); if state == .done { return }
         guard let pi = pipe, let sm = sampler, let ca = cache, let (buffer, held, into) = r.next(w, h, ca) else { return }
         let p = MTLRenderPassDescriptor(); p.colorAttachments[0].texture = into; p.colorAttachments[0].loadAction = .dontCare; p.colorAttachments[0].storeAction = .store
         guard let enc = cb.makeRenderCommandEncoder(descriptor: p) else { r.lost(); return }
@@ -155,4 +159,30 @@ final class SLFilm {
 extension Playback {
     /// What the numbers of a frame in film-N.json are (metres, radians).
     static let filmNames: [String] = ["time", "dt", "eyeX", "eyeY", "eyeZ", "forwardX", "forwardY", "forwardZ", "fov", "carX", "carY", "carZ", "carYaw", "metres", "viewBehind", "viewAhead", "mix", "lone", "drawing", "carPlaceBehind", "carMix"]
+}
+
+/// Every frame that came late while the game runs, and what was done in the frame before it, so that a stutter can be traced to its cause:
+/// drive-status.json, "hitches" (the last 40). note(): something slow was done just now, on the drawing thread.
+final class SLHitch {
+    static let shared = SLHitch()
+    private let lock = NSLock(); private var notes: [(Int, String)] = [], frame: Int = 0, list: [[String: Any]] = [], before: Double = 0, waited: Double = 0, began: Double = 0
+    private(set) var count = 0
+    static func note(_ s: String) {
+        if !Thread.isMainThread { return }; let h = SLHitch.shared; h.lock.lock(); if h.notes.count < 24 { h.notes.append((h.frame, s)) }; h.lock.unlock()
+    }
+    /// At the start of a frame: `gap` ms after the last one began.
+    func start(gap: Double, metres: Float) {
+        let now: Double = CACurrentMediaTime(); if began == 0 { began = now }; let clock: Double = now - began
+        lock.lock(); defer { lock.unlock() }
+        frame += 1; notes.removeAll { frame - $0.0 > 30 }                  // (what was done in the last quarter of a second)
+        if gap > 14 {
+            count += 1; let ours: Double = (before * 100).rounded() / 100, screen: Double = (waited * 100).rounded() / 100, all: Double = (gap * 10).rounded() / 10, at: Double = (clock * 100).rounded() / 100
+            let one: [String: Any] = ["t": at, "gapMs": all, "metres": Double(metres.isFinite ? metres.rounded() : -1), "frameBeforeMs": ours, "waitedForScreenMs": screen, "did": notes.map { $0.1 }]
+            list.append(one); if list.count > 40 { list.removeFirst() }
+            NSLog("CELLS LATE %.1f ms, the frame before took %.1f (screen %.1f) %@", gap, before, waited, notes.map { $0.1 }.joined(separator: " "))
+        }
+    }
+    /// At its end: how long it took on the processor, and how much of that was waiting for the screen's next picture.
+    func end(total: Double, screen: Double) { lock.lock(); before = total; waited = screen; lock.unlock() }
+    var status: [String: Any] { lock.lock(); defer { lock.unlock() }; return ["count": count, "last": list] }
 }

@@ -913,6 +913,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             hud = debugText ? "SALTLINE" : ""
             driveHUD.setRoute(d.route.points.map { SIMD2($0.x, $0.y) })
             SLLife.shared = SLLife(device: device, route: d.route)
+            d.renderer.warm(.bgra8Unorm); Alive.shared?.warm(.bgra8Unorm); SLLife.shared?.warm(.bgra8Unorm); SLDissolve.shared.prepare(device, .bgra8Unorm); SLFilm.shared.prepare(device)
             if SL.hud { SLFlow.shared.attach(d) { [weak self] on in self?.freeze(on) } }
             NSLog("CELLS DRIVE start level=%@ route=%lld tiles=%lld auto=%@", base, Int64(d.route.points.count), Int64(surface.loadedTileCount), d.auto ? "yes" : "no")
         } catch { fail("SALTLINE: \(error)") }
@@ -957,7 +958,8 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         blit.copy(from: t, sourceSlice: 0, sourceLevel: 0, sourceOrigin: MTLOrigin(x: 0, y: 0, z: 0), sourceSize: MTLSize(width: t.width, height: t.height, depth: 1), to: copy, destinationSlice: 0, destinationLevel: 0, destinationOrigin: MTLOrigin(x: 0, y: 0, z: 0))
         blit.endEncoding()
         let url = documents.appendingPathComponent(name)
-        cb.addCompletedHandler { _ in
+        // (the picture is packed on a queue of its own: done in the completion handler, it held up the next frames for a fifth of a second, seven times in every self-drive)
+        cb.addCompletedHandler { _ in DispatchQueue.global(qos: .utility).async {
             let w = copy.width, h = copy.height; var bytes = [UInt8](repeating: 0, count: w * h * 4)
             copy.getBytes(&bytes, bytesPerRow: w * 4, from: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0)
             let info = CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipFirst.rawValue | CGBitmapInfo.byteOrder32Little.rawValue)
@@ -967,7 +969,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             try? png.write(to: url, options: .atomic); NSLog("CELLS DRIVE screenshot %@ %lldx%lld", name, Int64(w), Int64(h))
             // one of them also with the instruments over it, as the player sees the screen
             if name == "drive-shot-3.png" { let picture = UIImage(cgImage: img); Task { @MainActor [weak self] in self?.keepHUDShot(over: picture) } }
-        }
+        } }
     }
 
     /// Free play: from the route's start (or the newest save, on this phone or in Telegram), walking anywhere the level's
@@ -1197,7 +1199,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         // Keep the displayed frame while state is transferred. Movement,
         // simulation steps and autosave wait for the restore/save boundary.
         if freeLoading || freeSaving { return }
-        if lastDrawCall > 0 { let gapMs: Double = (now - lastDrawCall) * 1000; mainTimes.gap = max(mainTimes.gap, gapMs); frameCost.worstGap = max(frameCost.worstGap, gapMs) }; lastDrawCall = now
+        if lastDrawCall > 0 { let gapMs: Double = (now - lastDrawCall) * 1000; mainTimes.gap = max(mainTimes.gap, gapMs); frameCost.worstGap = max(frameCost.worstGap, gapMs); if drive != nil { SLHitch.shared.start(gap: gapMs, metres: drive?.filmMetres ?? -1) } }; lastDrawCall = now
         if stats != nil, now >= stepEnd { nextStep() }
         guard let renderer = renderer else { return }
         if let surface = renderer.surface, surface.assetLoadErrors > 0 {
@@ -1457,7 +1459,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             facts += [Double(d.car.pos.x), Double(d.car.pos.y), Double(d.car.z), Double(d.car.yaw), Double(d.filmMetres)]; facts += Playback.shared?.filmFacts ?? []
             SLFilm.shared.take(outCB, drawable.texture, facts: facts)
         }
-        if let d = drive, d.wantShot, !drawable.texture.isFramebufferOnly { d.wantShot = false; keepShot(outCB, drawable.texture, name: "drive-shot-\(d.shotCount).png"); d.shotCount += 1 }
+        if let d = drive, d.wantShot, !drawable.texture.isFramebufferOnly { d.wantShot = false; SLHitch.note("shot"); keepShot(outCB, drawable.texture, name: "drive-shot-\(d.shotCount).png"); d.shotCount += 1 }
         let c0 = CACurrentMediaTime(); mainTimes.encode = max(mainTimes.encode, (c0 - e0) * 1000)
         let run = stats ?? inspectionStats; let used = renderer.lastCellsUsed
         if let r = run { r.lock.lock(); r.drawn.append(now); r.lock.unlock() }
@@ -1485,7 +1487,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         outCB.present(drawable); outCB.commit(); Playback.shared?.after(renderer.queue)
         mainTimes.commit = max(mainTimes.commit, Game.ms(c0)); let total = Game.ms(now); mainTimes.total = max(mainTimes.total, total); if total > 6 { mainTimes.slow += 1 }
         if drive != nil {
-            frameCost.frames += 1; frameCost.update += updateMs; frameCost.prefetch += prefetchMs; frameCost.screenWait += screenWaitMs; frameCost.cubeSide += cubeMs; frameCost.scene += sceneMs
+            SLHitch.shared.end(total: total, screen: screenWaitMs); frameCost.frames += 1; frameCost.update += updateMs; frameCost.prefetch += prefetchMs; frameCost.screenWait += screenWaitMs; frameCost.cubeSide += cubeMs; frameCost.scene += sceneMs
             frameCost.finish += max(0, total - (s1 - now) * 1000); frameCost.total += total; frameCost.worst = max(frameCost.worst, total); if total > 8.33 { frameCost.over8 += 1 }
         }
         if frame % 60 == 0, !hud.hasPrefix("ERROR") {
@@ -1529,7 +1531,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                     let fc = frameCost; frameCost = FrameCost(); let nf: Double = Double(max(fc.frames, 1))
                     let cpu: [String: Any] = ["frames": fc.frames, "update": fin(fc.update / nf), "prefetch": fin(fc.prefetch / nf), "waitForScreen": fin(fc.screenWait / nf), "cubeSide": fin(fc.cubeSide / nf),
                                               "scene": fin(fc.scene / nf), "finish": fin(fc.finish / nf), "total": fin(fc.total / nf), "worstFrame": fin(fc.worst), "worstGap": fin(fc.worstGap), "framesOver8ms": fc.over8]
-                    st["cpuMs"] = cpu; if let pb = Playback.shared { st["playback"] = pb.status }; st["encodeThreads"] = Game.encodeThreads; st["screenHz"] = UIScreen.main.maximumFramesPerSecond
+                    st["cpuMs"] = cpu; st["hitches"] = SLHitch.shared.status; if let pb = Playback.shared { st["playback"] = pb.status }; st["encodeThreads"] = Game.encodeThreads; st["screenHz"] = UIScreen.main.maximumFramesPerSecond
                     let scaleNow: Double = Double(lastSize.0) / Double(max(dw, 1)); st["renderScale"] = fin(scaleNow)      // the drawn picture's width over the screen's (1: every pixel drawn at the screen's own size)
                     if let s2 = sf {
                         let lp = s2.lastPass, mp = s2.lastMirrorPass, lm = s2.memoryMB

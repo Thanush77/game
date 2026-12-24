@@ -178,14 +178,18 @@ final class Alive {
     struct LI { var pos: SIMD4<Float>; var look: SIMD4<Float> }
     struct SI { var a: SIMD4<Float>; var b: SIMD4<Float>; var c: SIMD4<Float> }          // shore x y, seaward x y; next shore x y, seaward x y; heights 4 and 8 m in, here and next
     static let columns = 44
-    private func pipe(_ name: String, _ format: MTLPixelFormat) -> MTLRenderPipelineState? {
-        let key = "\(name)-\(format.rawValue)" + (Playback.joining ? "-j" : ""); if let p = pipes[key] { return p }
+    private let pipesLock = NSLock()
+    /// Made while the game loads, off the drawing thread (Drive.swift, warm).
+    func warm(_ format: MTLPixelFormat) { DispatchQueue.global(qos: .userInitiated).async { [weak self] in for j in [true, false] { for n in ["surf", "leaf"] { _ = self?.pipe(n, format, joined: j) } } } }
+    private func pipe(_ name: String, _ format: MTLPixelFormat, joined: Bool? = nil) -> MTLRenderPipelineState? {
+        let joining: Bool = joined ?? Playback.joining; let key = "\(name)-\(format.rawValue)" + (joining ? "-j" : ""); pipesLock.lock(); let have = pipes[key]; pipesLock.unlock(); if let p = have { return p }
+        SLHitch.note("shader \(key)")
         guard let lib = library else { return nil }
         let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: name + "_vert"); d.fragmentFunction = lib.makeFunction(name: name + "_frag")
         d.colorAttachments[0].pixelFormat = format; d.depthAttachmentPixelFormat = .depth32Float; d.rasterSampleCount = RenderSamples.count
         let a = d.colorAttachments[0]!; a.isBlendingEnabled = true; a.sourceRGBBlendFactor = .sourceAlpha; a.destinationRGBBlendFactor = .oneMinusSourceAlpha; a.sourceAlphaBlendFactor = .zero; a.destinationAlphaBlendFactor = .one
-        if Playback.joining { d.colorAttachments[1].pixelFormat = format; d.colorAttachments[1].writeMask = [] }
-        do { let p = try device.makeRenderPipelineState(descriptor: d); pipes[key] = p; return p } catch { NSLog("CELLS ALIVE pipeline %@ %@", name, "\(error)"); library = nil; return nil }
+        if joining { d.colorAttachments[1].pixelFormat = format; d.colorAttachments[1].writeMask = [] }
+        do { let p = try device.makeRenderPipelineState(descriptor: d); pipesLock.lock(); pipes[key] = p; pipesLock.unlock(); return p } catch { NSLog("CELLS ALIVE pipeline %@ %@", name, "\(error)"); library = nil; return nil }
     }
     /// Over the level, before the car: the surf (not over the cloud's stored views: theirs is in the picture), then leaves and sand.
     func encode(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, index: Int, sunTravels: SIMD3<Float>, sunIrradiance: SIMD3<Float>, sky: SIMD3<Float>, exposure: Float, stored: Bool, format: MTLPixelFormat, part: Int = 0) {      // part: 0 all; 1 what lies beyond `near`, in the pictures' own depth (Life.swift, Playback.amid); 2 the rest

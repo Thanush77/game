@@ -549,6 +549,7 @@ final class Playback {
     private let keepFile = LaunchArgs.all.contains("-pb-file-order")
     /// What is drawn over the pictures is being said into their own pass (its pipelines must know the second colour: Drive.swift, Alive.swift).
     static var joining = false
+    static var carBox = SIMD4<Float>(0, 0, 0, 0)          // the car on the screen, from its left upper to its right lower corner, 0 to 1 (nought: turned away from, or not drawn): the dissolve at the lap line
     /// Drawn over the pictures while their depth is still in the tile (1 - 9.6 / distance in inches): what flies and falls beside the road stands behind its palms and rails (Life.swift).
     static var amid: ((MTLRenderCommandEncoder, simd_float4x4) -> Void)?
     static var amidDone = false
@@ -596,7 +597,7 @@ final class Playback {
             let n = MTLDepthStencilDescriptor(); n.depthCompareFunction = .always; n.isDepthWriteEnabled = false; depthNone = device.makeDepthStencilState(descriptor: n)
             let l = MTLDepthStencilDescriptor(); l.depthCompareFunction = .lessEqual; l.isDepthWriteEnabled = false; depthLook = device.makeDepthStencilState(descriptor: l)
             let sd = MTLSamplerDescriptor(); sd.minFilter = .linear; sd.magFilter = .linear; sd.mipFilter = .notMipmapped; sd.sAddressMode = .clampToEdge; sd.tAddressMode = .clampToEdge
-            sampler = device.makeSamplerState(descriptor: sd); warm(.bgra8Unorm); if !ring.isEmpty { warmRing(.bgra8Unorm) }
+            sampler = device.makeSamplerState(descriptor: sd); warm(.bgra8Unorm); warmRest(.bgra8Unorm); if !ring.isEmpty { warmRing(.bgra8Unorm) }
             if !LaunchArgs.all.contains("-playback-old-shadow") || costRun { carShadow = CarShadow(device: device, levelFolder: levelFolder) }
         } catch { NSLog("CELLS PLAYBACK shader: %@", "\(error)"); return nil }
         NSLog("CELLS PLAYBACK views=%lld cars=%lld state=%@", Int64(views.count), Int64(cars.count), fetchState)
@@ -990,8 +991,8 @@ final class Playback {
     }
 
     private func pipe(_ vert: String, _ frag: String, _ format: MTLPixelFormat, blend: Int = 0) -> MTLRenderPipelineState? {
-        let deep: MTLPixelFormat = way.depth16 ? .depth16Unorm : .depth32Float; let key = "\(frag)-\(format.rawValue)-\(deep.rawValue)"; if let p = pipes[key] { return p }
-        guard let lib = library else { return nil }
+        let deep: MTLPixelFormat = way.depth16 ? .depth16Unorm : .depth32Float; let key = "\(frag)-\(format.rawValue)-\(deep.rawValue)"; lock.lock(); let have = pipes[key]; lock.unlock(); if let p = have { return p }
+        guard let lib = library else { return nil }; SLHitch.note("shader \(key)")
         let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: vert); d.fragmentFunction = lib.makeFunction(name: frag)
         d.colorAttachments[0].pixelFormat = format; d.colorAttachments[1].pixelFormat = format; d.depthAttachmentPixelFormat = deep
         let other: Bool = frag.hasPrefix("pbb") || frag == "pm_b" || frag == "rk_b" || frag == "pm_copy"
@@ -1000,7 +1001,18 @@ final class Playback {
             a.isBlendingEnabled = true; a.sourceAlphaBlendFactor = .zero; a.destinationAlphaBlendFactor = .one
             if blend == 1 { a.sourceRGBBlendFactor = .sourceAlpha; a.destinationRGBBlendFactor = .oneMinusSourceAlpha } else { a.sourceRGBBlendFactor = .zero; a.destinationRGBBlendFactor = .sourceColor }
         }
-        do { let p = try device.makeRenderPipelineState(descriptor: d); pipes[key] = p; return p } catch { why = "pipeline \(frag): \(error)"; return nil }
+        do { let p = try device.makeRenderPipelineState(descriptor: d); lock.lock(); pipes[key] = p; lock.unlock(); return p } catch { why = "pipeline \(frag): \(error)"; return nil }
+    }
+    /// The rest of them ahead of time, off the drawing thread: the car's surfaces, the car while the camera goes round it, the old mixes (each held the picture
+    /// for a moment the first time it was needed).
+    private func warmRest(_ format: MTLPixelFormat) {
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let plain: [(String, String)] = [("pb_vert", "pba_frag"), ("pb_vert", "pbb_frag"), ("pb_full", "pb_mix"), ("pb_vert", "pba_cut"), ("pb_vert", "pbb_cut"), ("pb_full", "rg_mix"), ("pb_full", "pm_copy"), ("pb_full", "pm_mix")]
+            let laid: [(String, String)] = [("pm_vert", "pm_a"), ("pm_vert", "pm_b"), ("pk_vert", "rk_a"), ("pk_vert", "rk_b"), ("pk_vert", "pk_frag"), ("pu_vert", "pu_frag")]
+            for n in plain { _ = self?.pipe(n.0, n.1, format) }
+            for n in laid { _ = self?.pipe(n.0, n.1, format, blend: 1) }
+            _ = self?.pipe("pb_vert", "pbs_frag", format, blend: 2); _ = self?.farthest(format)
+        }
     }
 
     // The new shaders' pipelines. Kinds: 0 still, 1 in the wind, 2 water, 3 cut out, 4 cut out in the wind, 5 behind; `to`: 0 the view behind's colour
@@ -1091,6 +1103,7 @@ final class Playback {
     /// and how its body leans now (pitch, roll). False: nothing was drawn.
     /// over: what is to be drawn over it in the same pass (nil: the pass ends with the car).
     func encode(_ cb: MTLCommandBuffer, into target: MTLTexture, vp: simd_float4x4, carNow: (SIMD3<Float>, Float, Float, Float), over: ((MTLRenderCommandEncoder) -> Void)? = nil) -> Bool {
+        Playback.carBox = SIMD4<Float>(0, 0, 0, 0)
         if !queueKnows, let r = ready1 { queueKnows = true; cb.commandQueue.addResidencySet(r) }
         for k in 0..<max(1, way.copies) {          // (more than once only to measure: at full clock)
             let last: Bool = k == max(1, way.copies) - 1
@@ -1313,12 +1326,12 @@ final class Playback {
     private var eyeNow = SIMD4<Float>(0, 0, 0, 0); private let noSheen = LaunchArgs.all.contains("-pb-no-sheen")
     private var depthFar: MTLDepthStencilState?
     private func farthest(_ format: MTLPixelFormat) -> MTLRenderPipelineState? {
-        let key = "farthest-\(format.rawValue)"; if let p = pipes[key] { return p }
+        if depthFar == nil, Thread.isMainThread { let z = MTLDepthStencilDescriptor(); z.depthCompareFunction = .always; z.isDepthWriteEnabled = true; depthFar = device.makeDepthStencilState(descriptor: z) }
+        let key = "farthest-\(format.rawValue)"; lock.lock(); let have = pipes[key]; lock.unlock(); if let p = have { return p }
         guard let lib = library else { return nil }
-        let z = MTLDepthStencilDescriptor(); z.depthCompareFunction = .always; z.isDepthWriteEnabled = true; depthFar = device.makeDepthStencilState(descriptor: z)
         let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: "pb_farthest"); d.fragmentFunction = nil
         d.colorAttachments[0].pixelFormat = format; d.colorAttachments[1].pixelFormat = format; d.colorAttachments[0].writeMask = []; d.colorAttachments[1].writeMask = []; d.depthAttachmentPixelFormat = .depth32Float
-        do { let p = try device.makeRenderPipelineState(descriptor: d); pipes[key] = p; return p } catch { why = "pipeline farthest: \(error)"; return nil }
+        do { let p = try device.makeRenderPipelineState(descriptor: d); lock.lock(); pipes[key] = p; lock.unlock(); return p } catch { why = "pipeline farthest: \(error)"; return nil }
     }
     /// The car in surfaces, each place's car whole in a colour of the tile of its own (a car half there over another would let its glass show through its wing), then the two mixed.
     private func drawSurfaces(_ enc: MTLRenderCommandEncoder, _ two: [(CarView, Held?, Float)], _ t: Float, vp: simd_float4x4, _ now: (SIMD3<Float>, Float, Float, Float), _ format: MTLPixelFormat, _ target: MTLTexture,
@@ -1332,7 +1345,7 @@ final class Playback {
             if p.w < 1 { behind = true; continue }
             let q = SIMD2<Float>((p.x / p.w * 0.5 + 0.5) * W, (0.5 - p.y / p.w * 0.5) * H); lo = simd_min(lo, q); hi = simd_max(hi, q)
         }
-        if behind { lo = SIMD2<Float>(0, 0); hi = SIMD2<Float>(W, H) }
+        if behind { lo = SIMD2<Float>(0, 0); hi = SIMD2<Float>(W, H) } else { Playback.carBox = SIMD4<Float>(lo.x / W, lo.y / H, hi.x / W, hi.y / H) }
         let x0: Int = max(0, Int(max(0, lo.x)) - 4), y0: Int = max(0, Int(max(0, lo.y)) - 4), x1: Int = min(target.width, Int(max(0, hi.x)) + 5), y1: Int = min(target.height, Int(max(0, hi.y)) + 5)
         if x1 <= x0 || y1 <= y0 { return }
         enc.setScissorRect(MTLScissorRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0))

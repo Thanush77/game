@@ -121,14 +121,18 @@ final class SLLife {
         }
     }
 
-    private func pipe(_ format: MTLPixelFormat) -> MTLRenderPipelineState? {
-        let key = "\(format.rawValue)" + (Playback.joining ? "-j" : ""); if let p = pipes[key] { return p }
+    private let pipesLock = NSLock()
+    /// Made while the game loads, off the drawing thread (Drive.swift, warm).
+    func warm(_ format: MTLPixelFormat) { DispatchQueue.global(qos: .userInitiated).async { [weak self] in for j in [true, false] { _ = self?.pipe(format, joined: j) } } }
+    private func pipe(_ format: MTLPixelFormat, joined: Bool? = nil) -> MTLRenderPipelineState? {
+        let joining: Bool = joined ?? Playback.joining; let key = "\(format.rawValue)" + (joining ? "-j" : ""); pipesLock.lock(); let have = pipes[key]; pipesLock.unlock(); if let p = have { return p }
+        SLHitch.note("shader life-\(key)")
         guard let lib = library else { return nil }
         let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: "life_vert"); d.fragmentFunction = lib.makeFunction(name: "life_frag")
-        d.colorAttachments[0].pixelFormat = format; d.depthAttachmentPixelFormat = .depth32Float; d.rasterSampleCount = Playback.joining ? 1 : RenderSamples.count
+        d.colorAttachments[0].pixelFormat = format; d.depthAttachmentPixelFormat = .depth32Float; d.rasterSampleCount = joining ? 1 : RenderSamples.count
         let a = d.colorAttachments[0]!; a.isBlendingEnabled = true; a.sourceRGBBlendFactor = .sourceAlpha; a.destinationRGBBlendFactor = .oneMinusSourceAlpha; a.sourceAlphaBlendFactor = .zero; a.destinationAlphaBlendFactor = .one
-        if Playback.joining { d.colorAttachments[1].pixelFormat = format; d.colorAttachments[1].writeMask = [] }
-        do { let p = try device.makeRenderPipelineState(descriptor: d); pipes[key] = p; return p } catch { NSLog("CELLS LIFE pipeline %@", "\(error)"); library = nil; return nil }
+        if joining { d.colorAttachments[1].pixelFormat = format; d.colorAttachments[1].writeMask = [] }
+        do { let p = try device.makeRenderPipelineState(descriptor: d); pipesLock.lock(); pipes[key] = p; pipesLock.unlock(); return p } catch { NSLog("CELLS LIFE pipeline %@", "\(error)"); library = nil; return nil }
     }
     /// scenery: the depth in the tile is the cloud's pictures' (Playback.scene: 1 - 9.6 / distance in inches).
     func encode(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, sunTravels: SIMD3<Float>, size: SIMD2<Float>, focal: Float, scenery: Bool, format: MTLPixelFormat) {
