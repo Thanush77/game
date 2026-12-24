@@ -18,12 +18,15 @@ jobs:
         run: |
           URL="https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"; mkdir -p /tmp/b; cd /tmp/b
           for R in $(sed -n 2p $GITHUB_WORKSPACE/Experiments/SaltlineBake/RINGPACK); do for B in $(git ls-remote $URL "refs/heads/saltline-ring-$R-*" | sed 's#.*refs/heads/##'); do git clone -q --depth 1 --filter=blob:none --no-checkout -b $B $URL $B && git -C $B ls-tree -r --name-only HEAD | grep -E 'v[0-9]+\.json$' | sed "s#^playback/#$B #" >> /tmp/b.txt; done; done; cd $GITHUB_WORKSPACE
+          : > /tmp/done.txt; for K in $(grep -E '^SKIP=' $GITHUB_WORKSPACE/Experiments/SaltlineBake/RINGPACK | cut -d= -f2); do for B in $(git ls-remote $URL "refs/heads/saltline-ringp-$K-*" | sed 's#.*refs/heads/##'); do git clone -q --depth 1 --filter=blob:none --no-checkout -b $B $URL /tmp/b/$B && git -C /tmp/b/$B ls-tree -r --name-only HEAD | grep -E '/r1[0-9]+\.q$' >> /tmp/done.txt; done; done
           PER=$(grep -E '^PER=' Experiments/SaltlineBake/RINGPACK | cut -d= -f2); PER=${PER:-14} python3 - >> $GITHUB_OUTPUT <<'EOF'
           import json, os
           # (which places of the road each branch holds; a machine cuts so many places that lie together, with the places of 14 m on either side to help to see behind things)
           P = {}
           for l in open('/tmp/b.txt'): b, f = l.split(); P.setdefault(int(f[2:-5]) // 100, {}).setdefault(f[1], set()).add(b)
           whole = sorted(x for x in P if all(str(k) in P[x] for k in range(1, 9))); n = int(os.environ['PER']); jobs = []
+          # (SKIP=<pack numbers>: places that these packs hold already are left out, so a further part cuts only what is new)
+          done = {int(l.split('/r1')[1][:6]) // 100 for l in open('/tmp/done.txt') if '/r1' in l}; whole = [x for x in whole if x not in done]
           for i in range(0, len(whole), n):
               w = whole[i:i + n]; near = [x for x in P if w[0] - 14 <= x <= w[-1] + 14]; jobs.append(dict(n=i // n, own=' '.join(map(str, w)), get=' '.join(sorted({b for x in near for s in P[x].values() for b in s}))))
           print('jobs=' + json.dumps(jobs))
