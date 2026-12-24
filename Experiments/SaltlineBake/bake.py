@@ -258,7 +258,7 @@ if LOOK and os.environ.get('PLAYBACK'):
             t1 = time.time(); X_, *off_ = X_.split(':'); lat_ = float(off_[0]) if off_ else 0.0; car_, h_ = _road(float(X_)); e = car_ + Vector((-math.sin(h_) * lat_, math.cos(h_) * lat_, 0.75)); name = 'e%06d' % int(round(float(X_) * 100)) + ('_%02d' % round(lat_ * 10) if lat_ else '')
             for _o in car_objs: _o.hide_render = True
             cam.type = 'PANO'
-            for _w in (cam, cam.cycles):
+            for _w in (cam, getattr(cam, 'cycles', None)):
                 try: _w.panorama_type = 'EQUIRECTANGULAR'
                 except Exception: pass
             co.matrix_world = _PM(((0, 0, -1, e.x), (-1, 0, 0, e.y), (0, 1, 0, e.z), (0, 0, 0, 1))); w_, h2_ = [int(v) for v in os.environ.get('PANO_SIZE', '1536 768').split()]
