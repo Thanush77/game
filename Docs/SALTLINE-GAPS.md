@@ -560,3 +560,11 @@ the ring's pictures, the edges round the door glass are rough; the sides' light 
   1.58; 5553: 3.87 to 3.18, true 2.32), but the mean difference from the true view is 8 to 13 % larger: a tuft with one depth is a little out of place. The flicker per 10 cm is NOT better (5553: 5.49 before, 5.66 now).
 - **Left:** pale specks among the shore weeds against the surf, single dots along trunks before the sea, a soft grey patch between palm fronds where no view has seen the sky; the two views still disagree by 0.26 px on the road
   and 0.6 px on leaves. Nothing of this has been timed or seen on the phone: the soft edges blend, so the GPU time must be measured again (`-gpu-measure`).
+
+24 December, 12:20 IST: right round the car (Playback.swift "Right round the car", Drive.swift, `playback/ring.py`, README "The ring"). A swipe carries the camera all
+the way round; the scenery comes from cloud pictures that look every way (stage 1: road metre 5436 to 5532; stage 2, six ways every 6 m over the kilometre, run 51523992546,
+is rendering), the car from pictures every 5 degrees. Where there are none the small soft turn of the morning stays, and the limit opens and closes softly. `-no-ring`
+turns it off. Measured on the phone at 11:15 (first version, 72 m): 318 frames round the car, 119.99 fps, GPU median 5.3 ms over the whole run, no load errors, 53 MB. Everything after that
+(soft edges, the road before the camera's feet, one brightness for the road from every side: 5.2 % of difference in the middle became 1.3 % on places left out of the fit) has only been seen in
+the computer's model of the phone's drawing, which showed the same faults as the phone's film at the film's own camera poses. Known: jagged rail and petals right beside the camera at about 25
+degrees, blocks at the jungle's far top edge.

@@ -16,12 +16,17 @@ jobs:
         with: { sparse-checkout: Experiments/SaltlineBake }
       - id: l
         run: |
-          for R in $(sed -n 2p Experiments/SaltlineBake/RINGPACK); do git ls-remote "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" "refs/heads/saltline-ring-$R-*" | sed 's#.*refs/heads/##'; done > /tmp/b.txt
-          PER=$(grep -E '^PER=' Experiments/SaltlineBake/RINGPACK | cut -d= -f2); PER=${PER:-6} python3 - >> $GITHUB_OUTPUT <<'EOF'
+          URL="https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git"; mkdir -p /tmp/b; cd /tmp/b
+          for R in $(sed -n 2p $GITHUB_WORKSPACE/Experiments/SaltlineBake/RINGPACK); do for B in $(git ls-remote $URL "refs/heads/saltline-ring-$R-*" | sed 's#.*refs/heads/##'); do git clone -q --depth 1 --filter=blob:none --no-checkout -b $B $URL $B && git -C $B ls-tree -r --name-only HEAD | grep -E 'v[0-9]+\.json$' | sed "s#^playback/#$B #" >> /tmp/b.txt; done; done; cd $GITHUB_WORKSPACE
+          PER=$(grep -E '^PER=' Experiments/SaltlineBake/RINGPACK | cut -d= -f2); PER=${PER:-14} python3 - >> $GITHUB_OUTPUT <<'EOF'
           import json, os
-          # (the plan's machines go along the road: the branches in their order, so many to a machine, and one more on either side to help to see behind things)
-          b = sorted(open('/tmp/b.txt').read().split(), key=lambda n: (n.rsplit('-', 1)[0], int(n.rsplit('-', 1)[1]))); p = int(os.environ['PER'])
-          print('jobs=' + json.dumps([dict(n=i // p, own=' '.join(b[i:i + p]), help=' '.join(b[max(0, i - 1):i] + b[i + p:i + p + 1])) for i in range(0, len(b), p)]))
+          # (which places of the road each branch holds; a machine cuts so many places that lie together, with the places of 14 m on either side to help to see behind things)
+          P = {}
+          for l in open('/tmp/b.txt'): b, f = l.split(); P.setdefault(int(f[2:-5]) // 100, {}).setdefault(f[1], set()).add(b)
+          whole = sorted(x for x in P if all(str(k) in P[x] for k in range(1, 7))); n = int(os.environ['PER']); jobs = []
+          for i in range(0, len(whole), n):
+              w = whole[i:i + n]; near = [x for x in P if w[0] - 14 <= x <= w[-1] + 14]; jobs.append(dict(n=i // n, own=' '.join(map(str, w)), get=' '.join(sorted({b for x in near for s in P[x].values() for b in s}))))
+          print('jobs=' + json.dumps(jobs))
           EOF
   pack:
     needs: list
@@ -36,7 +41,7 @@ jobs:
       - name: Fetch, cut, publish
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          mkdir -p ~/raw; get() { for B in $1; do git clone -q --depth 1 -b $B "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" /tmp/r && mv /tmp/r/playback/* ~/raw/; rm -rf /tmp/r; done; }
-          get "${{ matrix.job.own }}"; export RING_ONLY=$(ls ~/raw | grep -E '^v.*json$' | sed -E 's/^v.([0-9]+)00.json$/\1/; s/^0+//' | sort -u | tr '\n' ' '); echo "mine: $RING_ONLY"; get "${{ matrix.job.help }}"; ls ~/raw | wc -l
-          grep -E '^[A-Z_]+=' Experiments/SaltlineBake/RINGPACK >> $GITHUB_ENV || true; set -a; . <(grep -E '^[A-Z_]+=' Experiments/SaltlineBake/RINGPACK || true); set +a
+          export RING_ONLY="${{ matrix.job.own }}"; LO=$(echo $RING_ONLY | cut -d' ' -f1); HI=$(echo $RING_ONLY | rev | cut -d' ' -f1 | rev); mkdir -p ~/raw
+          for B in ${{ matrix.job.get }}; do git clone -q --depth 1 -b $B "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" /tmp/r; for F in /tmp/r/playback/v*; do X=$(basename $F | sed -E 's/^v.0*([0-9]+)00\..*/\1/'); [ $X -ge $((LO - 14)) ] && [ $X -le $((HI + 14)) ] && mv -f $F ~/raw/; done; rm -rf /tmp/r; done; ls ~/raw | wc -l; echo "mine: $RING_ONLY"
+          grep -E '^[A-Z_]+=' Experiments/SaltlineBake/RINGPACK | sed -E 's/=(.*)/="\1"/' > /tmp/env || true; set -a; . /tmp/env; set +a
           bash Experiments/SaltlineBake/playback/ring_pack.sh ~/raw $(head -1 Experiments/SaltlineBake/RINGPACK) ${{ matrix.job.n }}
