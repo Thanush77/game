@@ -19,7 +19,7 @@ showed what it was:
 
 - **Full help** holds a place across the road, through any bend at any speed: no arrow at all for ten laps at 322 km/h, never more than 0.4 m off its line. An arrow moves that place, at up to 5 m/s
   (4 at 290 km/h and more). Held long enough the car goes over the stones up to a hand's breadth from the steel; let go there it comes back onto the asphalt.
-- **Grip.** The tightest bend (radius 413 m) asks 2.0 g at 324 km/h; the tyres gave 1.9 to 2.1. The wing now presses as a GT3 car's does (clA 3.0, was 1.9): 2.5 g there. Were a bend ever too tight,
+- **Grip.** The tightest bend (radius 413 m) asks 2.0 g at 324 km/h; the tyres gave 1.9 to 2.1. The wing now presses as a GT3 car's does (clA 3.0, was 1.9): 2.1 g measured there (see the correction below). Were a bend ever too tight,
   the foot comes off the gas gently before it. Top speed 322 km/h.
 - **Light**: the car takes four fifths of a bend by itself, the thumb the rest. **Off**: the free car. Both without the snap at a walk. At 300 km/h both still ask for much: his full-help taps
   played into them end on the rails 30 to 38 times in ten laps.
@@ -38,6 +38,9 @@ showed what it was:
 | turns away from a held arrow, s | 0.17 | 0 | 0 |
 | hardest blow at a rail (1: 5 m/s) | 0.40 | 0.08 | 0 |
 | arrow presses someone needs who taps when 0.7 m off | 114 | 0 | |
+
+**Evening of 24 December:** springs, grip, brakes, drag and pedals set against real GT3 cars: `SALTLINE-COMPARE.md` (`-soft-car`: as before). Correction to the grip above: 2.5 g at 324 km/h was a
+reckoning for all four tyres at once; measured, the car of the afternoon gave 2.08 g at 322, the car of the evening 2.22. The bend asks 2.0, so the margin was thin, and is 11 % now.
 
 Not changed by this: late frames. In his log 0.5 % of the lines had a frame of another length than 1/120 s (the longest 30 ms); at 324 km/h each is a jump of 0.75 m of road.
 
