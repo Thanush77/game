@@ -19,13 +19,13 @@ final class SLFilm {
     private static func after(_ flag: String) -> String? { let a: [String] = LaunchArgs.all; if let k = a.lastIndex(of: flag), k + 1 < a.count { return a[k + 1] }; return nil }
     static let seconds: Double = Double(SLFilm.after("-film") ?? "") ?? 0
     static var on: Bool { return seconds > 0 }
-    private struct Shot { var at: Float = 0, across: Float = 0, swipe: Float = 0, passing = false }          // passing (a minus before the metres): not put there, filmed as the car comes by at its full speed
+    private struct Shot { var at: Float = 0, across: Float = 0, swipe: Float = 0, tip: Float = 0, passing = false }          // passing (a minus before the metres): not put there, filmed as the car comes by at its full speed
     private enum State { case idle, coming, rolling, done }
     private let shots: [Shot] = {
         var out: [Shot] = []
         for part in (SLFilm.after("-film-at") ?? "0").split(separator: ",") {
             let n: [Float] = part.split(separator: ":").map { Float($0) ?? 0 }; var s = Shot()
-            if n.count > 0 { s.at = abs(n[0]); s.passing = part.hasPrefix("-") }; if n.count > 1 { s.across = n[1] }; if n.count > 2 { s.swipe = n[2] }
+            if n.count > 0 { s.at = abs(n[0]); s.passing = part.hasPrefix("-") }; if n.count > 1 { s.across = n[1] }; if n.count > 2 { s.swipe = n[2] }; if n.count > 3 { s.tip = n[3] }          // (tip: the finger's points a second downwards)
             out.append(s)
         }
         return out
@@ -62,8 +62,8 @@ final class SLFilm {
                 SLHitch.note("film"); reel = Reel(documents.appendingPathComponent("film-\(number).mov")); left = SLFilm.seconds; state = .rolling
             }
         case .rolling:
-            left -= Double(dt); let s: Float = shots[number].swipe
-            if s != 0 { drive.freeLook(dx: s * dt, dy: 0) }
+            left -= Double(dt); let s: Float = shots[number].swipe, tip: Float = shots[number].tip
+            if s != 0 || tip != 0 { drive.freeLook(dx: s * dt, dy: tip * dt) }
             if left <= 0 { reel?.end(); reel = nil; state = .idle }
         case .done: return
         }
