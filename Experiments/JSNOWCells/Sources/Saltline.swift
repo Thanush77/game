@@ -133,7 +133,7 @@ final class SLFlow: ObservableObject {
     static let trialLaps = 3
     @Published private(set) var phase: Phase = SL.menu ? .title : .driving
     @Published private(set) var ready = false                              // the coast is there: START may be touched
-    @Published private(set) var loaded: Double = 0.08                      // how far the line on the start screen has come
+    @Published private(set) var loaded: Double = 0.03                      // how far the line on the start screen has come
     @Published private(set) var trouble = ""                               // what to say when loading takes too long
     @Published private(set) var count = 0
     @Published var showSettings = false
@@ -158,7 +158,7 @@ final class SLFlow: ObservableObject {
     private var firstIndex = 0, lastIndex = 0
     private var running = false, whole = true, lapClock: Double = 0, splits: [Double] = [], times: [Double] = [], top: Double = 0, total: Double = 0
     private var crossedLate: Double?, finishing = false, finishClock: Double = 0, apartFor: Double = 0, apartText = "", apartGood = true
-    private var charge: Float = -1, clean = true, watching = false, stuckFor: Double = 0, wrongFor: Double = 0, said: Set<String> = [], noticeFor: Double = 0
+    private var charge: Float = -1, roadMost = 0, clean = true, watching = false, stuckFor: Double = 0, wrongFor: Double = 0, said: Set<String> = [], noticeFor: Double = 0
     private var bestBefore: Double = 0, trialBefore: Double = 0
     private var mixNow: (car: Float, coast: Float) = (0, 0), mixing = false
 
@@ -178,7 +178,7 @@ final class SLFlow: ObservableObject {
 
     /// The car and the road are there (Game.startDrive).
     func attach(_ d: DriveMode, freeze: @escaping (Bool) -> Void) {
-        drive = d; freezer = freeze; loaded = 0.3
+        drive = d; freezer = freeze; loaded = 0.14
         if let e = Playback.shared?.ends {
             firstIndex = SLFlow.ahead(d.route, SIMD2<Float>(e.first.x, e.first.y), 6.8)
             lastIndex = SLFlow.ahead(d.route, SIMD2<Float>(e.last.x, e.last.y), 6.0)
@@ -327,10 +327,17 @@ final class SLFlow: ObservableObject {
     }
     private func loading(_ d: DriveMode, _ s: Double, _ pictures: Bool) {
         waited += s
-        let want: Double = steady > 12 ? 1 : (pictures && !d.waiting ? 0.92 : (d.waiting ? min(0.7, 0.3 + waited * 0.04) : 0.8))
+        let want: Double = steady > 12 ? 0.4 : min(0.36, 0.1 + waited * 0.05)
         if want > loaded + 0.02 { loaded = want }
-        if steady > 12 { ready = true; trouble = ""; mix(); return }
+        if steady > 12 { ready = true; road(); trouble = ""; mix(); return }
         if waited > 40 { say("The coast did not load. Close SALTLINE and open it again.") } else if waited > 12 { say("Still loading. The first start takes longer.") }
+    }
+    /// The rest of the line: the kilometre's pictures coming into memory behind the start screen (all there: 1). Asked twice a second by the start screen.
+    func road() {
+        guard ready else { return }
+        let left: Int = Playback.shared?.roadLeft ?? 0; roadMost = max(roadMost, left)
+        let share: Double = left == 0 ? 1 : 1 - Double(left) / Double(max(1, roadMost)); let to: Double = 0.4 + 0.6 * share
+        if to > loaded + 0.004 { loaded = to }
     }
     private func say(_ t: String) { if trouble != t { trouble = t } }
     private func counting(_ s: Double) {
@@ -423,6 +430,7 @@ final class SLFlow: ObservableObject {
 // The members used here are the classes' own; this file is joined with theirs into one (assemble_sources.py).
 extension DriveSound { func level(_ v: Float) { engine.mainMixerNode.outputVolume = v } }
 extension AliveSound { func level(_ v: Float) { engine.mainMixerNode.outputVolume = v } }
+extension Playback { var roadLeft: Int { return allHeld ? quiet.operationCount : 0 } }
 extension Alive { func level(_ v: Float) { sound?.level(v) } }
 extension DriveHaptics { func hush() { if let r = rumble { try? r.stop(atTime: CHHapticTimeImmediate) }; rumble = nil; level = 0 } }
 
@@ -900,6 +908,7 @@ struct SLTitle: View {
     }
     /// The cloud's picture (2868 x 1320; its horizon at row 569), and from it alone what stands before the horizon (palms, a pole, the car's wing;
     /// from column 1368, rows 547 to 591): laid over the line, so that the line runs behind them as the sea does.
+    private let twice = Timer.publish(every: 0.5, on: .main, in: .common).autoconnect()
     static let picture: UIImage? = art("title.jpg"), front: UIImage? = art("title-front.png")
     var body: some View {
         let tall: CGFloat = 44; let end: CGFloat = SLWord.width(tall); let room: CGFloat = size.width - side - 4 - end
@@ -916,7 +925,7 @@ struct SLTitle: View {
             if let f = SLTitle.front { Image(uiImage: f).resizable().frame(width: 1500 * zoom, height: 44 * zoom).offset(x: ox + 1368 * zoom, y: oy + 547 * zoom).accessibilityHidden(true) }
             if flow.ready { menu.offset(x: side + 4, y: sea + 44).transition(.opacity) }
             else { Text(flow.trouble.isEmpty ? "Loading the coast" : flow.trouble).font(SL.font(11, .semibold)).foregroundColor(SL.line.opacity(0.92)).offset(x: side + 4, y: sea + 48) }
-        }.frame(width: size.width, height: size.height).contentShape(Rectangle()).animation(.easeOut(duration: 0.35), value: flow.ready)
+        }.frame(width: size.width, height: size.height).contentShape(Rectangle()).animation(.easeOut(duration: 0.35), value: flow.ready).onReceive(twice) { _ in flow.road() }
     }
     private var menu: some View {
         let under: String = flow.best.lap > 0 ? "\(SLFlow.trialLaps) laps, best lap " + SL.clock(flow.best.lap, 2) : "\(SLFlow.trialLaps) laps against the clock"
@@ -997,7 +1006,7 @@ struct SLSteps: View {
         return ZStack(alignment: .leading) {
             SLDashes(from: 0, upTo: 10, of: 10, gap: 4, lean: 4).fill(SL.line.opacity(0.22))
             SLDashes(from: 0, upTo: v, of: 10, gap: 4, lean: 4).fill(SL.line)
-        }.frame(width: w, height: 18).padding(.vertical, 13).contentShape(Rectangle())
+        }.frame(width: w, height: 18).padding(.vertical, 11).contentShape(Rectangle())
             .gesture(DragGesture(minimumDistance: 0).onChanged { g in let n: Int = max(0, min(10, Int((g.location.x / w * 10 + 0.6).rounded(.down)))); if n != v { v = n } })
             .accessibilityElement().accessibilityLabel(name).accessibilityValue("\(v) of 10")
             .accessibilityAdjustableAction { d in if d == .increment { v = min(10, v + 1) } else if d == .decrement { v = max(0, v - 1) } }
@@ -1012,7 +1021,7 @@ struct SLChoice: View {
         let on: Bool = i == v; let cut = SLCut(c: 6, tr: false, bl: false)
         return Button { v = i; SLBeep.tap() } label: {
             ZStack { cut.fill(on ? SL.line : SL.ink.opacity(0.5)); cut.stroke(SL.line.opacity(on ? 1 : 0.35), lineWidth: 1); Text(names[i]).font(SL.font(10.5, .bold)).foregroundColor(on ? SL.ink : SL.line) }
-                .frame(height: 30).padding(.vertical, 7).contentShape(Rectangle())
+                .frame(height: 30).padding(.vertical, 6).contentShape(Rectangle())
         }.buttonStyle(SLPress()).accessibilityAddTraits(on ? .isSelected : [])
     }
 }
@@ -1034,10 +1043,10 @@ struct SLSettingsScreen: View {
         }.frame(width: size.width, height: size.height).contentShape(Rectangle())
     }
     private func row<C: View>(_ name: String, @ViewBuilder _ control: () -> C) -> some View {
-        HStack { Text(name).font(SL.font(12.5, .semibold)).foregroundColor(SL.line); Spacer(); control() }.frame(height: 46)
+        HStack { Text(name).font(SL.font(12.5, .semibold)).foregroundColor(SL.line); Spacer(); control() }.frame(height: 42)
     }
     private var left: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 4) {
             row("Steering") { SLChoice(v: $set.steer, names: ["ARROWS", "SLIDE", "TILT"]) }
             row("Steering help") { SLChoice(v: $set.help, names: ["FULL", "LIGHT", "OFF"]) }
             row(set.steer == 0 ? "Strength (slide, tilt)" : "Steering strength") { SLSteps(v: $set.strength, name: "Steering strength") }
@@ -1048,7 +1057,7 @@ struct SLSettingsScreen: View {
         }
     }
     private var right: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 4) {
             row("Car sound") { SLSteps(v: $set.car, name: "Car sound") }
             row("Coast sound") { SLSteps(v: $set.coast, name: "Coast sound") }
             row("Vibration") { SLChoice(v: Binding(get: { 1 - set.buzz }, set: { set.buzz = 1 - $0 }), names: ["ON", "OFF"]) }
@@ -1061,7 +1070,7 @@ struct SLSettingsScreen: View {
         let cut = SLCut(c: 6, tr: false, bl: false); let none: Bool = flow.best.lap <= 0
         return Button { if sure { flow.eraseTimes(); sure = false } else { sure = true } } label: {
             ZStack { cut.fill(sure ? SL.lamp : SL.ink.opacity(0.5)); cut.stroke(SL.line.opacity(0.35), lineWidth: 1); Text(none ? "NONE YET" : (sure ? "TOUCH AGAIN TO ERASE" : "ERASE")).font(SL.font(10.5, .bold)).foregroundColor(sure ? SL.ink : SL.line) }
-                .frame(width: 204, height: 30).padding(.vertical, 7).contentShape(Rectangle())
+                .frame(width: 204, height: 30).padding(.vertical, 6).contentShape(Rectangle())
         }.buttonStyle(SLPress()).disabled(none)
     }
 }
