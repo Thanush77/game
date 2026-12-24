@@ -19,19 +19,19 @@ final class SLFilm {
     private static func after(_ flag: String) -> String? { let a: [String] = LaunchArgs.all; if let k = a.lastIndex(of: flag), k + 1 < a.count { return a[k + 1] }; return nil }
     static let seconds: Double = Double(SLFilm.after("-film") ?? "") ?? 0
     static var on: Bool { return seconds > 0 }
-    private struct Shot { var at: Float = 0, across: Float = 0, swipe: Float = 0 }
+    private struct Shot { var at: Float = 0, across: Float = 0, swipe: Float = 0, passing = false }          // passing (a minus before the metres): not put there, filmed as the car comes by at its full speed
     private enum State { case idle, coming, rolling, done }
     private let shots: [Shot] = {
         var out: [Shot] = []
         for part in (SLFilm.after("-film-at") ?? "0").split(separator: ",") {
             let n: [Float] = part.split(separator: ":").map { Float($0) ?? 0 }; var s = Shot()
-            if n.count > 0 { s.at = n[0] }; if n.count > 1 { s.across = n[1] }; if n.count > 2 { s.swipe = n[2] }
+            if n.count > 0 { s.at = abs(n[0]); s.passing = part.hasPrefix("-") }; if n.count > 1 { s.across = n[1] }; if n.count > 2 { s.swipe = n[2] }
             out.append(s)
         }
         return out
     }()
     private let scale: Int = max(1, min(4, Int(SLFilm.after("-film-scale") ?? "") ?? 2))
-    private var state = State.idle, number = -1, left: Double = 0, came: Double = 0, reel: Reel?, cleared = false
+    private var lastMetres: Float = 0; private var state = State.idle, number = -1, left: Double = 0, came: Double = 0, reel: Reel?, cleared = false
     private var pipe: MTLRenderPipelineState?, cache: CVMetalTextureCache?, sampler: MTLSamplerState?
 
     /// How far to the left of its lane the self-driving car keeps in this film (m).
@@ -49,10 +49,15 @@ final class SLFilm {
             guard Playback.drawnOnce, !drive.waiting else { return }
             number += 1
             if number >= shots.count { state = .done; try? "\(shots.count)".write(to: documents.appendingPathComponent("film-done.txt"), atomically: true, encoding: .utf8); NSLog("CELLS FILM all done"); return }
-            drive.film(at: max(0, shots[number].at - 45)); came = 0; state = .coming          // (a run-up of 45 m, so that it is at speed)
+            came = 0; state = .coming; lastMetres = Float.greatestFiniteMagnitude; if shots[number].passing { return }
+            drive.film(at: max(0, shots[number].at - 45))          // (a run-up of 45 m, so that it is at speed)
         case .coming:
             if drive.waiting { return }
             came += Double(dt); let wait: Double = shots[number].at < 45 ? 0.3 : 0.6
+            if shots[number].passing {
+                let m: Float = drive.filmMetres, here: Bool = lastMetres < shots[number].at && m >= shots[number].at && m - shots[number].at < 20; lastMetres = m
+                if !(here && drive.car.u * 3.6 > DriveMode.crawlKmh * 0.93) && came < 60 { return }; came = 100
+            }
             if came > wait, drive.filmMetres >= shots[number].at - 0.5 || came > 20 {
                 SLHitch.note("film"); reel = Reel(documents.appendingPathComponent("film-\(number).mov")); left = SLFilm.seconds; state = .rolling
             }
