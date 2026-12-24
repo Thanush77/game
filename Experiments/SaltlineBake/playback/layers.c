@@ -115,3 +115,56 @@ void draw(const Quad *q, int n, int VW, int VH, float vf, const float *M, const 
                 zb[o] = z; uv[2 * o] = pu; uv[2 * o + 1] = pv; what[o] = (q[i].flag & 7) > 2 ? (q[i].flag & 7) - 1 : layer; }
         } } }
 }
+// ---- soft edges (24 December, PB_SOFT): how much of each edge pixel the nearer thing covers, and its colour without what lies behind it mixed in.
+// raw: 1/z as rendered (one value a pixel); wd: the same with outlines widened by a pixel; near: 2 the nearer half of its square, 1 the farther one, 0 no edge.
+// pic: b g r; out: b g r and the cover (0 to 255). Put over what lies behind, out gives pic back again. alone: 1 where a pixel shows nothing but its own surface.
+void matte(const float *raw, const float *wd, unsigned char *near, const unsigned char *pic, int W, int H, float jump, unsigned char *out, unsigned char *alone, unsigned char *under) {          // under: b g r of what lies behind an edge pixel, 255 where it is known
+    #pragma omp parallel for schedule(dynamic, 16)
+    for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) { size_t p = y * (size_t)W + x; float w = wd[p]; unsigned char *o = out + p * 4; const unsigned char *C = pic + p * 3; o[0] = C[0]; o[1] = C[1]; o[2] = C[2]; o[3] = near[p] == 1 ? 0 : 255;
+        int edge = 0; float cover = 0, sum = 0;          // cover: the share of near values round it, the middle counted most
+        for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { int a = x + i, b = y + j; if (a < 0 || b < 0 || a >= W || b >= H) continue; size_t q = b * (size_t)W + a; float k = (2 - (i != 0)) * (2 - (j != 0)); int far = raw[q] * jump + 1e-4f < w; if (far) edge = 1; else cover += k; sum += k; }
+        alone[p] = !edge; under[p * 4 + 3] = 0; if (near[p] == 1 || !edge) continue; cover /= sum;
+        float F[3] = {0}, B[3] = {0}, nf = 0, nb = 0, bw = 0;
+        for (int r = 3; r <= 7 && nb < 1; r += 2) { nb = 0; B[0] = B[1] = B[2] = 0; for (int j = -r; j <= r; j++) for (int i = -r; i <= r; i++) { int a = x + i, b = y + j; if (a < 0 || b < 0 || a >= W || b >= H) continue; size_t q = b * (size_t)W + a; if (wd[q] * jump + 1e-4f >= w || (near[q] == 2 && r < 5)) continue; float k = 1.f / (i * i + j * j); for (int c = 0; c < 3; c++) B[c] += k * pic[q * 3 + c]; nb += k; }
+            if (nb > 0) { for (int c = 0; c < 3; c++) B[c] /= nb; nb = 1; } }
+        // (thin blades close together leave no clean pixel between them: then what the rays that went past them saw, mixed as it is)
+        int thin = nb < 1; for (int r = 2; r <= 4 && nb < 1; r += 2) { nb = 0; B[0] = B[1] = B[2] = 0; for (int j = -r; j <= r; j++) for (int i = -r; i <= r; i++) { int a = x + i, b = y + j; if (a < 0 || b < 0 || a >= W || b >= H || !(i || j)) continue; size_t q = b * (size_t)W + a; if (raw[q] * jump + 1e-4f >= w) continue; float k = 1.f / (i * i + j * j); for (int c = 0; c < 3; c++) B[c] += k * pic[q * 3 + c]; nb += k; }
+            if (nb > 0) { for (int c = 0; c < 3; c++) B[c] /= nb; nb = 1; } }
+        if (nb < 1) { o[3] = 255 * fmaxf(cover, raw[p] * jump + 1e-4f < w ? 0 : 0.6f); continue; }
+        for (int c = 0; c < 3; c++) under[p * 4 + c] = B[c] + 0.5f; under[p * 4 + 3] = thin ? 128 : 255;
+        for (int j = -3; j <= 3; j++) for (int i = -3; i <= 3; i++) { int a = x + i, b = y + j; if (a < 1 || b < 1 || a >= W - 1 || b >= H - 1) continue; size_t q = b * (size_t)W + a; float v = raw[q]; if (v * jump + 1e-4f < w || v > w * 1.3f) continue;
+            int pure = 1; for (int n = -1; n <= 1 && pure; n++) for (int m = -1; m <= 1; m++) if (raw[q + n * (long)W + m] * jump + 1e-4f < v) { pure = 0; break; }
+            if (!pure) continue; float k = 1.f / (i * i + j * j + 0.5f); for (int c = 0; c < 3; c++) F[c] += k * pic[q * 3 + c]; nf += k; }
+        if (nf > 0) for (int c = 0; c < 3; c++) F[c] /= nf;
+        else {          // a thing thinner than two pixels: its colour is the one furthest from what lies behind
+            float best = -1; for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) { int a = x + i, b = y + j; if (a < 0 || b < 0 || a >= W || b >= H) continue; size_t q = b * (size_t)W + a; if (raw[q] * jump + 1e-4f < w && (i || j)) continue; float d = 0; for (int c = 0; c < 3; c++) { float e = pic[q * 3 + c] - B[c]; d += e * e; } if (d > best) { best = d; for (int c = 0; c < 3; c++) F[c] = pic[q * 3 + c]; } } }
+        float dd = 0, dc = 0; for (int c = 0; c < 3; c++) { float e = F[c] - B[c]; dd += e * e; dc += e * (C[c] - B[c]); }
+        int hit = raw[p] * jump + 1e-4f >= w; float al = dd > 1 ? dc / dd : cover, sure = sqrtf(dd); sure = (sure - 15) / 35; sure = sure < 0 ? 0 : sure > 1 ? 1 : sure; al = al < 0 ? 0 : al > 1 ? 1 : al; if (hit && !thin && cover > 0.5f && al < 0.25f) al = 0.25f;
+        al = al * sure + (thin ? cover * 0.7f : hit ? fmaxf(cover, 0.5f) : fminf(cover, 0.5f)) * (1 - sure);
+        // (never so little that no colour could give the picture's own back)
+        for (int c = 0; c < 3; c++) { float d = C[c] - B[c], m = d > 0 ? d / fmaxf(255 - B[c], 1) : -d / fmaxf(B[c], 1); if (m > al) al = m; }
+        if (al < 0.06f) { o[3] = 0; continue; }
+        if (al > 0.95f) al = 1;
+        for (int c = 0; c < 3; c++) { float v = (C[c] - (1 - al) * B[c]) / al; v = fmaxf(F[c] - 90, fminf(F[c] + 90, v)); o[c] = v < 0 ? 0 : v > 255 ? 255 : v + 0.5f; }
+        o[3] = 255 * al + 0.5f; }
+}
+// Undergrowth, weeds, a hedge: hundreds of blades each at its own depth, a pixel or three wide. Moved each by its own, a clump falls to dust between two views.
+// So blades that stand near one another in depth (closer than `band` in ln) are brought to one depth where they are the most: a clump moves as one.
+// kind: 1 what is a plant (nothing else is touched)
+void clump(const float *w, const unsigned char *kind, int W, int H, int R, float band, int turns, float *out) {
+    float *a = malloc(sizeof(float) * W * H), *b = malloc(sizeof(float) * W * H); for (long i = 0; i < (long)W * H; i++) a[i] = w[i] > 1e-3f ? logf(w[i]) : -99;
+    for (int t = 0; t < turns; t++) {
+        #pragma omp parallel for schedule(dynamic, 16)
+        for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) { size_t p = y * (size_t)W + x; b[p] = a[p]; if (kind[p] != 1 || a[p] < -50) continue; float s = 1, v = a[p];
+            for (int j = -R; j <= R; j += 2) for (int i = -R; i <= R; i += 2) { int c = x + i, d = y + j; if (c < 0 || d < 0 || c >= W || d >= H) continue; size_t q = d * (size_t)W + c; if (kind[q] != 1) continue; float e = fabsf(a[q] - a[p]); if (e >= band) continue; float k = 1 - e / band; s += k; v += k * a[q]; }
+            b[p] = v / s; }
+        float *c = a; a = b; b = c; }
+    for (long i = 0; i < (long)W * H; i++) out[i] = a[i] < -50 ? w[i] : expf(a[i]); free(a); free(b);
+}
+// A plant's pixel that stands alone in the depth (at most two like it round it: a ray that met one hair of grass) goes with what is round it.
+void lonely(const float *w, const unsigned char *kind, int W, int H, float *out) {
+    #pragma omp parallel for schedule(static)
+    for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) { size_t p = y * (size_t)W + x; out[p] = w[p]; if (kind[p] != 1 || x < 2 || y < 2 || x >= W - 2 || y >= H - 2) continue;
+        float v[25]; int n = 0, like = 0; for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) { float q = w[p + j * (long)W + i]; v[n++] = q; if (q * 1.12f >= w[p]) like++; }
+        if (like > 3) continue; for (int a = 0; a <= 12; a++) for (int b = a + 1; b < 25; b++) if (v[b] < v[a]) { float t = v[a]; v[a] = v[b]; v[b] = t; } out[p] = v[12]; }
+}

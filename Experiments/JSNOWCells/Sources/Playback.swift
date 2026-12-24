@@ -254,9 +254,18 @@ final class Playback {
     fragment PFO pf_back_f(PF1 in [[stage_in]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { if (!pf_over && (pf_soft ? da.a : db.a) > 0.3h) discard_fragment(); float t = in.trust; if (pf_rim) t *= pb_rim(in.uv); return pf_out(pic.sample(s, in.uv).rgb, half(sqrt(t))); }
     fragment PFO pf_cut_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 r = float2(0.0); if (pf_soft) r = pf_wide(in.uv, u);
-        half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((c.a - 0.5h) * in.side < 0.0h) discard_fragment();
+        half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((c.a - half(u.q.x)) * in.side < 0.0h) discard_fragment();          // (q.x: a half; in a soft pack a twentieth, for all that is covered at all belongs to the nearer half)
         if (pf_soft) c.rgb = (pic.sample(s, clamp(in.uv - r, in.box.xy, in.box.zw)).rgb + pic.sample(s, clamp(in.uv + r, in.box.xy, in.box.zw)).rgb) * 0.5h;
         half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); return pf_out(c.rgb * in.gain, t); }
+    // The nearer half of a square with an edge in it, laid over what this view has already there by how much of each pixel it covers
+    fragment PFO pf_edge_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); half e = clamp((c.a - 0.06h) * 1.13636h, 0.0h, 1.0h); if (e < 0.03h) discard_fragment();
+        float2 pixel = 0.5 / u.size.xy, low = in.box.xy - pixel, high = in.box.zw + pixel;          // (outside its own square only what covers wholly: two pieces side by side must not lay the same thin pixel on twice)
+        if (e < 0.9h && (in.uv.x < low.x || in.uv.y < low.y || in.uv.x >= high.x || in.uv.y >= high.y)) discard_fragment();
+        if (pf_soft) { float2 r = pf_wide(in.uv, u); c.rgb = (pic.sample(s, clamp(in.uv - r, in.box.xy, in.box.zw)).rgb + pic.sample(s, clamp(in.uv + r, in.box.xy, in.box.zw)).rgb) * 0.5h; }
+        half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); half4 on = half4(c.rgb * in.gain, t);
+        PFO o; o.a = mix(da, on, e); o.b = pf_alone ? db * (1.0h - e) : mix(db, on, e); return o;
+    }
     fragment PFO pf_sea_f(PF3 in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         PBV w; w.uv = in.uv; w.sea = in.sea; half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); return pf_out(pic.sample(s, pb_water(w, u)).rgb, t); }
     // m: how far the mix is, what is left of the view behind and of the view ahead where the other shows a surface for certain, and elsewhere
@@ -532,6 +541,7 @@ final class Playback {
             library = try device.makeLibrary(source: Playback.source, options: nil)
             let d = MTLDepthStencilDescriptor(); d.depthCompareFunction = .lessEqual; d.isDepthWriteEnabled = true; depthWrite = device.makeDepthStencilState(descriptor: d)
             let n = MTLDepthStencilDescriptor(); n.depthCompareFunction = .always; n.isDepthWriteEnabled = false; depthNone = device.makeDepthStencilState(descriptor: n)
+            let l = MTLDepthStencilDescriptor(); l.depthCompareFunction = .lessEqual; l.isDepthWriteEnabled = false; depthLook = device.makeDepthStencilState(descriptor: l)
             let sd = MTLSamplerDescriptor(); sd.minFilter = .linear; sd.magFilter = .linear; sd.mipFilter = .notMipmapped; sd.sAddressMode = .clampToEdge; sd.tAddressMode = .clampToEdge
             sampler = device.makeSamplerState(descriptor: sd); warm(.bgra8Unorm); if !ring.isEmpty { warmRing(.bgra8Unorm) }
             if !LaunchArgs.all.contains("-playback-old-shadow") || costRun { carShadow = CarShadow(device: device, levelFolder: levelFolder) }
@@ -595,7 +605,7 @@ final class Playback {
               let list = j["views"] as? [[String: Any]], let sz = j["size"] as? [NSNumber], sz.count == 2, let th = j["tanH"] as? NSNumber, let tv = j["tanV"] as? NSNumber else { return false }
         let out: [View] = list.compactMap { view($0) }
         guard out.count >= 2 else { return false }
-        size = (sz[0].intValue, sz[1].intValue); tanH = th.floatValue; tanV = tv.floatValue; if let g = j["grow"] as? NSNumber { grow = g.floatValue }
+        size = (sz[0].intValue, sz[1].intValue); tanH = th.floatValue; tanV = tv.floatValue; if let g = j["grow"] as? NSNumber { grow = g.floatValue }; softPack = ((j["soft"] as? NSNumber)?.intValue ?? 0) > 0
         views = out.sorted { $0.s < $1.s }; folder = f
         if let c = j["car"] as? [String: Any], let cl = c["views"] as? [[String: Any]], let cr = c["crop"] as? [NSNumber], cr.count == 4 {
             carCrop = SIMD4<Float>(cr[0].floatValue, cr[1].floatValue, cr[2].floatValue, cr[3].floatValue)
@@ -677,16 +687,16 @@ final class Playback {
             let xi: Int = Int(src.load(fromByteOffset: at, as: UInt16.self)), yi: Int = Int(src.load(fromByteOffset: at + 2, as: UInt16.self))
             let si: Int = Int(src.load(fromByteOffset: at + 4, as: UInt16.self)), flag: Int = Int(src.load(fromByteOffset: at + 6, as: UInt16.self))
             let kind: Int = flag & 7, made: Int = flag >> 3; var cls = 0
-            if i >= v.front { cls = 5 } else if kind == 1 || kind == 2 { cls = made == 1 ? 4 : 3 } else if made == 1 || made == 2 { cls = made }
+            if i >= v.front { cls = 5 } else if kind == 1 && softPack { cls = made == 1 ? 7 : 6 } else if kind == 1 || kind == 2 { cls = made == 1 ? 4 : 3 } else if made == 1 || made == 2 { cls = made }
             let x = Float(xi), y = Float(yi), s = Float(si)
             let inX: Bool = x > rimX && x + s < W - rimX, inY: Bool = y > rimY && y + s < H - rimY; let rim: Int = inX && inY ? 0 : 1
             let block: Int = min(4095, (yi / 128) * across + xi / 128)
-            let h: Float = max(0, src.load(fromByteOffset: at + 8, as: Float.self)); let far: UInt64 = 0x0FFF_FFFF - UInt64(h.bitPattern >> 3)
+            let h: Float = max(0, src.load(fromByteOffset: at + 8, as: Float.self)); let near: UInt64 = UInt64(h.bitPattern >> 3); let far: UInt64 = softPack && cls >= 5 ? near : 0x0FFF_FFFF - near          // (what is laid over: far to near)
             let kindBits: UInt64 = UInt64(cls * 2 + rim) << 60, blockBits: UInt64 = UInt64(block) << 48, farBits: UInt64 = far << 20
             let key: UInt64 = kindBits | blockBits | farBits | UInt64(i); keys.append(key)
         }
         keys.sort()
-        var parts: [Part] = [], starts = [Int](repeating: 0, count: 13), before: UInt64 = .max
+        var parts: [Part] = [], starts = [Int](repeating: 0, count: 17), before: UInt64 = .max
         for j in 0..<n {
             let key: UInt64 = keys[j]; let i: Int = Int(key & 0xF_FFFF), place: UInt64 = key >> 48; let at: Int = i * 20
             dst.advanced(by: j * 20).copyMemory(from: src.advanced(by: at), byteCount: 20)
@@ -703,7 +713,7 @@ final class Playback {
                 parts[k].y0 = min(parts[k].y0, y - grow); parts[k].y1 = max(parts[k].y1, y1); parts[k].h0 = min(parts[k].h0, lo); parts[k].h1 = max(parts[k].h1, hi)
             }
         }
-        for g in 0..<13 { starts[g] = parts.firstIndex { $0.group >= g } ?? parts.count }
+        for g in 0..<17 { starts[g] = parts.firstIndex { $0.group >= g } ?? parts.count }
         return (out, parts, starts)
     }
 
@@ -940,7 +950,9 @@ final class Playback {
 
     // The new shaders' pipelines. Kinds: 0 still, 1 in the wind, 2 water, 3 cut out, 4 cut out in the wind, 5 behind; `to`: 0 the view behind's colour
     // (and the other's cleared: such a piece hides everything under it), 1 the view ahead's colour alone, 2 the view behind's alone.
-    private static let kinds: [(String, String)] = [("pf_still", "pf_plain_f"), ("pf_wind", "pf_plain_f"), ("pf_sea", "pf_sea_f"), ("pf_cut", "pf_cut_f"), ("pf_cutwind", "pf_cut_f"), ("pf_back", "pf_back_f")]
+    private static let kinds: [(String, String)] = [("pf_still", "pf_plain_f"), ("pf_wind", "pf_plain_f"), ("pf_sea", "pf_sea_f"), ("pf_cut", "pf_cut_f"), ("pf_cutwind", "pf_cut_f"), ("pf_back", "pf_back_f"), ("", ""), ("", ""), ("pf_cut", "pf_edge_f"), ("pf_cutwind", "pf_edge_f")]
+    // (soft packs, index.json "soft": 1, layers.py PB_SOFT=1: alpha is how much of a pixel the nearer thing covers, its colour is that thing's alone, and the
+    // nearer halves are laid over what lies behind them, last and far to near, instead of being cut out: kinds 6 and 7, in the table 8 and 9)
     private static func fastKey(_ kind: Int, _ rim: Bool, _ to: Int, _ deep16: Bool) -> Int { return kind * 16 + (rim ? 8 : 0) + to * 2 + (deep16 ? 1 : 0) }
     /// Makes them off the main thread (some thirty; the phone keeps them for the next start).
     private func warm(_ format: MTLPixelFormat) {
@@ -952,7 +964,7 @@ final class Playback {
             do {
                 for deep16 in depths {
                     let deep: MTLPixelFormat = deep16 ? .depth16Unorm : .depth32Float
-                    for kind in 0..<6 {
+                    for kind in [0, 1, 2, 3, 4, 5, 8, 9] {
                         let targets: [Int] = kind == 5 ? [1, 2] : [0, 1]
                         for rimNo in 0..<2 {
                             for to in targets { for softNo in 0..<(to == 1 && kind != 2 && kind != 5 ? 2 : 1) {
@@ -994,7 +1006,7 @@ final class Playback {
             sway = [reach(vw - vx), reach(vw + vx), reach(vw - vy), reach(vw + vy), reach(vw)]
         }
         func shows(_ q: Part) -> Bool {
-            let windy: Bool = q.group == 2 || q.group == 3 || q.group == 8 || q.group >= 9
+            let windy: Bool = q.group == 2 || q.group == 3 || (q.group >= 8 && q.group <= 11) || q.group >= 14
             for k in 0..<5 {
                 let n: SIMD4<Float> = planes[k]
                 let px: Float = n.x > 0 ? n.x * q.x1 : n.x * q.x0, py: Float = n.y > 0 ? n.y * q.y1 : n.y * q.y0, ph: Float = n.z > 0 ? n.z * q.h1 : n.z * q.h0
@@ -1065,7 +1077,7 @@ final class Playback {
         }
         /// A view at the scenery's depths (0.2 to 1), `nearer` times as near in the depth test as it is.
         func scene(_ v: View, _ nearer: Float) -> U {
-            var u = uniforms(v, vp: vp, from: 0.2, over: 0.8); u.p.w = 12 * nearer; u.q = gust; u.eye = eyeNow
+            var u = uniforms(v, vp: vp, from: 0.2, over: 0.8); u.p.w = 12 * nearer; u.q = gust; u.q.x = softPack ? 0.05 : 0.5; u.eye = eyeNow
             let k: Float = 39.3700787, W = Float(size.0), H = Float(size.1)
             let sx: SIMD3<Float> = v.right * (2 * tanH / W * k), sy: SIMD3<Float> = v.up * (-2 * tanV / H * k)
             var c0: SIMD4<Float> = vp * SIMD4<Float>(sx, 0), c1: SIMD4<Float> = vp * SIMD4<Float>(sy, 0), c2: SIMD4<Float> = vp * u.pos, c3: SIMD4<Float> = vp * SIMD4<Float>(v.forward * k, 0)
@@ -1079,14 +1091,14 @@ final class Playback {
             for g in (from * 2)..<(upTo * 2 + 2) {
                 let rim: Bool = g % 2 == 1; if rims == 0 && rim || rims == 1 && !rim { continue }
                 let lo: Int = h.starts[g], hi: Int = h.starts[g + 1]; if lo == hi { continue }
-                var kind: Int = g / 2; if calm { kind = kind == 1 ? 0 : (kind == 4 ? 3 : kind) }; if flat && kind == 2 { kind = 0 }
-                let key: Int = Playback.fastKey(kind, rim, to, way.depth16) + (way.soft && to == 1 && kind != 2 && kind != 5 ? 512 : 0); var run = -1, runEnd = 0, begun = false
+                var kind: Int = g / 2; if calm { kind = kind == 1 ? 0 : (kind == 4 ? 3 : (kind == 7 ? 6 : kind)) }; if flat && kind == 2 { kind = 0 }
+                let key: Int = Playback.fastKey(kind >= 6 ? kind + 2 : kind, rim, to, way.depth16) + (way.soft && to == 1 && kind != 2 && kind != 5 ? 512 : 0); var run = -1, runEnd = 0, begun = false
                 func send() {
                     if run < 0 { return }
                     if !begun {
                         begun = true
                         if bound != key {
-                            bound = key; let cut: Bool = kind == 3 || kind == 4; let was: MTLRenderPipelineState = to == 1 ? (cut ? pbc : pb) : (cut ? pac : pa)
+                            bound = key; let cut: Bool = kind == 3 || kind == 4 || kind >= 6; let was: MTLRenderPipelineState = to == 1 ? (cut ? pbc : pb) : (cut ? pac : pa)
                             enc.setRenderPipelineState(new ? (quick[key] ?? was) : was)
                         }
                     }
@@ -1117,11 +1129,24 @@ final class Playback {
             say(&ua); enc.setVertexBuffer(fileA, offset: 0, index: 0); enc.setRenderPipelineState(pa); enc.setFragmentTexture(A.behind, index: 0); pieces(va.front, va.back)
         } else {
             func pass(_ h: Held?, _ v: View, _ nearer: Float, _ from: Int, _ upTo: Int, _ rims: Int, _ to: Int) {
-                guard let h = h, h.starts.count == 13 else { return }
-                var u = scene(v, nearer); say(&u); enc.setFragmentTexture(from == 5 ? h.behind : h.picture, index: 0)
+                guard let h = h, h.starts.count == 17 else { return }
+                var u = scene(v, nearer); if from == 5 && softPack { u.p.x = grow * 2.5 }; say(&u); enc.setFragmentTexture(from == 5 ? h.behind : h.picture, index: 0)
                 sorted(h, u, way.cull ? Frame(u.clip, vp) : nil, from, upTo, rims: rims, to: to)
             }
-            if one && w <= 0.0005 {
+            /// A whole view of a soft pack: what it sees, what lies behind that where it sees nothing (into the colour alone, not into the depth), then the soft edges.
+            func whole(_ h: Held?, _ v: View, _ nearer: Float, _ rims: Int, _ to: Int, behind: Bool, rimsAt: Float? = nil) {
+                pass(h, v, nearer, 0, 4, rims, to); if let r = rimsAt { pass(h, v, r, 0, 4, 1, to) }
+                if behind { enc.setDepthStencilState(depthLook); pass(h, v, nearer, 5, 5, 2, to == 0 ? 2 : to); enc.setDepthStencilState(dw) }
+                pass(h, v, nearer, 6, 7, rims, to); if let r = rimsAt { pass(h, v, r, 6, 7, 1, to) }
+            }
+            if softPack && new {
+                if one && w <= 0.0005 { whole(ha, va, 1, 0, 0, behind: true, rimsAt: 0.8036); whole(hb, vb, 0.9, 2, 1, behind: true) }
+                else if one && w >= 0.9995 { whole(hb, vb, 1.12, 0, 1, behind: true); whole(ha, va, 1, 2, 0, behind: true); whole(hb, vb, 1.12, 1, 1, behind: false) }
+                else { whole(ha, va, 1, 2, 0, behind: true); whole(hb, vb, 1.12, 2, 1, behind: true) }
+            } else if softPack {
+                // (the first frames, until the new shaders are made: cut out at the half)
+                pass(ha, va, 1, 0, 4, 2, 0); pass(ha, va, 1, 6, 7, 2, 0); pass(hb, vb, 1.12, 0, 4, 2, 1); pass(hb, vb, 1.12, 6, 7, 2, 1); pass(hb, vb, 1.12, 5, 5, 2, 1); pass(ha, va, 1, 5, 5, 2, 2)
+            } else if one && w <= 0.0005 {
                 // The view behind alone; the one ahead only where it shows nothing: there it is put behind in the depth test (its rim, whose
                 // trust falls off, a step further back, so that the other still comes in there as it does in the mix).
                 pass(ha, va, 1, 0, 4, 0, 0); pass(ha, va, 0.8036, 0, 4, 1, 0)
@@ -1187,6 +1212,7 @@ final class Playback {
         return true
     }
     private static let backBehind = !LaunchArgs.all.contains("-pb-back-over")
+    private var softPack = false; private var depthLook: MTLDepthStencilState?          // (depthLook: tested, not written)
     private var eyeNow = SIMD4<Float>(0, 0, 0, 0); private let noSheen = LaunchArgs.all.contains("-pb-no-sheen")
     private var depthFar: MTLDepthStencilState?
     private func farthest(_ format: MTLPixelFormat) -> MTLRenderPipelineState? {
@@ -1603,7 +1629,7 @@ final class Playback {
         var out: [String: Any] = ["version": 2, "views": views.count, "cars": cars.count, "state": fetchState, "framesFromViews": framesFromViews, "framesFromLevel": framesFromLevel, "framesWaitingForViews": framesWaiting, "framesWithCloudCar": framesCar,
                 "gpuMsOnViewFrames": (ms * 1000).rounded() / 1000, "gpuMsMedian": at(0.5), "gpuMs95": at(0.95), "gpuMsWorstViewFrame": (gpuWorst * 1e6).rounded() / 1000, "viewFramesTimed": gpuFrames, "viewsOnGPU": held.count, "loadErrors": loadErrors,
                 "lastReasonForLevel": why, "picture": [size.0, size.1], "piecesDrawn": piecesDrawn, "liveCar": liveCar]
-        out["gpuMsWorstAfterStart"] = worstLater; out["gpuMsMedianNewPicture"] = gpuFresh.at(0.5); out["gpuMsWorstNewPicture"] = worstFresh; out["framesWithNewPicture"] = gpuFresh.n; out["draws"] = drawsSent; out["onePass"] = joins
+        out["gpuMsWorstAfterStart"] = worstLater; out["gpuMsMedianNewPicture"] = gpuFresh.at(0.5); out["gpuMsWorstNewPicture"] = worstFresh; out["framesWithNewPicture"] = gpuFresh.n; out["draws"] = drawsSent; out["onePass"] = joins; out["softPack"] = softPack
         out["gpuAllocatedMB"] = device.currentAllocatedSize / 1_000_000; if let m = meter { out["gpu"] = m.status(ways.map { $0.name }, plain: gpuAll.at(0.5)) }
         if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "ready": ringReady] as [String: Any] }
         out["wind"] = Double(air); out["framesWithOneViewLate"] = framesLone; out["heldMB"] = heldBytes / 1_000_000; out["wholeRoad"] = allHeld; out["heldCount"] = held.count; out["roadMB"] = roadBytes / 1_000_000; out["way"] = way.name; out["newShaders"] = fastReady; out["mix"] = Double(mixNow); if !cost.isEmpty { out["cost"] = cost }
