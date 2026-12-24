@@ -277,7 +277,7 @@ final class SLFlow: ObservableObject {
         bestBefore = best.lap; trialBefore = best.trial; flash = nil; clean = true; stuckFor = 0; wrongFor = 0; finishClock = 0
     }
     /// The car has been carried from the last of the pictures to the first (DriveMode.advance): a lap. late: seconds since it crossed the line.
-    func crossed(late: Double) { crossedLate = max(0, min(0.2, late)) }
+    func crossed(late: Double) { guard SLFlow.lapsOn else { return }; crossedLate = max(0, min(0.2, late)) }
     private func lapDone(_ time: Double, counts: Bool) {
         let honest: Bool = whole && counts; whole = true; if !honest { clean = false }
         guard time > 5 else { splits = []; return }
@@ -890,31 +890,36 @@ struct SLButton: View {
 /// The start screen: a cloud picture of the car on the coast; the name, whose line is the sea's horizon and fills as the coast loads.
 struct SLTitle: View {
     @ObservedObject var flow: SLFlow; let size: CGSize; let side: CGFloat
-    static let picture: UIImage? = {
+    private static func art(_ name: String) -> UIImage? {
         guard let data = Bundle.main.url(forResource: "Data", withExtension: nil) else { return nil }
-        return UIImage(contentsOfFile: data.appendingPathComponent("games/art/title.jpg").path)
-    }()
-    /// How far down the picture its horizon lies (0 to 1): the name's line is laid on it.
-    static let horizon: CGFloat = 0.1845
+        return UIImage(contentsOfFile: data.appendingPathComponent("games/art/" + name).path)
+    }
+    /// The cloud's picture (2868 x 1320; its horizon at row 569), and from it alone what stands before the horizon (palms, a pole, the car's wing;
+    /// from column 1368, rows 547 to 591): laid over the line, so that the line runs behind them as the sea does.
+    static let picture: UIImage? = art("title.jpg"), front: UIImage? = art("title-front.png")
     var body: some View {
         let tall: CGFloat = 44; let end: CGFloat = SLWord.width(tall); let room: CGFloat = size.width - side - 4 - end
         let line: CGFloat = end + room * CGFloat(flow.loaded)
+        // the picture fills the screen; where its horizon comes to lie
+        let zoom: CGFloat = max(size.width / 2868, size.height / 1320); let ox: CGFloat = (size.width - 2868 * zoom) / 2, oy: CGFloat = (size.height - 1320 * zoom) / 2
+        let sea: CGFloat = oy + 569 * zoom
         return ZStack(alignment: .topLeading) {
             SL.ink
             if let p = SLTitle.picture { Image(uiImage: p).resizable().scaledToFill().frame(width: size.width, height: size.height).clipped() }
-            SL.shade([(0.74, 0), (0.5, 0.26), (0, 0.54)])
-            SLWord(tall: tall, to: line).fill(SL.line).frame(width: size.width, height: tall).offset(x: side + 4, y: size.height * SLTitle.horizon - tall / 2)
+            SL.shade([(0.82, 0), (0.62, 0.28), (0.3, 0.46), (0, 0.62)])
+            SLWord(tall: tall, to: line).fill(SL.line).frame(width: size.width, height: tall).offset(x: side + 4, y: sea - tall / 2)
                 .animation(.easeOut(duration: 0.9), value: flow.loaded).accessibilityElement().accessibilityLabel("SALTLINE")
-            if flow.ready { menu.offset(x: side + 4, y: size.height - 56 - 180).transition(.opacity) }
-            else { Text(flow.trouble.isEmpty ? "Loading the coast" : flow.trouble).font(SL.font(11, .semibold)).foregroundColor(SL.line.opacity(0.92)).offset(x: side + 4, y: size.height - 56) }
+            if let f = SLTitle.front { Image(uiImage: f).resizable().frame(width: 1500 * zoom, height: 44 * zoom).offset(x: ox + 1368 * zoom, y: oy + 547 * zoom).accessibilityHidden(true) }
+            if flow.ready { menu.offset(x: side + 4, y: sea + 44).transition(.opacity) }
+            else { Text(flow.trouble.isEmpty ? "Loading the coast" : flow.trouble).font(SL.font(11, .semibold)).foregroundColor(SL.line.opacity(0.92)).offset(x: side + 4, y: sea + 48) }
         }.frame(width: size.width, height: size.height).contentShape(Rectangle()).animation(.easeOut(duration: 0.35), value: flow.ready)
     }
     private var menu: some View {
         let under: String = flow.best.lap > 0 ? "\(SLFlow.trialLaps) laps, best lap " + SL.clock(flow.best.lap, 2) : "\(SLFlow.trialLaps) laps against the clock"
-        return VStack(alignment: .leading, spacing: 10) {
-            SLButton(title: "TIME TRIAL", under: under, main: true, h: 60) { flow.start(.trial) }
-            SLButton(title: "FREE DRIVE") { flow.start(.free) }
-            SLButton(title: "SETTINGS") { flow.showSettings = true; SLBeep.tap() }
+        return VStack(alignment: .leading, spacing: 8) {
+            SLButton(title: "TIME TRIAL", under: under, main: true, h: 58) { flow.start(.trial) }
+            SLButton(title: "FREE DRIVE", h: 48) { flow.start(.free) }
+            SLButton(title: "SETTINGS", h: 48) { flow.showSettings = true; SLBeep.tap() }
         }
     }
 }

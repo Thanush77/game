@@ -75,7 +75,7 @@ NOLEVEL=0; [[ -f $STREAM/base.jsnw ]] || NOLEVEL=1
 # The app's Data folder carries only SALTLINE; the earlier test data is kept beside it (moved once, never deleted)
 cd $HERE
 if [[ -d Data && ! -f Data/.saltline ]]; then mv Data Data-before-saltline-$(date +%Y%m%d-%H%M%S); fi
-rm -rf Data; mkdir -p Data/games/art Data/brutal.stream; touch Data/.saltline; cp $HERE/Art/title.jpg Data/games/art/ 2>/dev/null || true        # brutal.stream: the Xcode project copies that folder by name (left empty)
+rm -rf Data; mkdir -p Data/games/art Data/brutal.stream; touch Data/.saltline; cp $HERE/Art/title.jpg $HERE/Art/title-front.png Data/games/art/ 2>/dev/null || true        # brutal.stream: the Xcode project copies that folder by name (left empty)
 KEEP=$(ls -d Data-before-saltline-* 2>/dev/null | head -1)
 if [[ -n $KEEP && -f $KEEP/TelegramConfig.plist ]]; then cp $KEEP/TelegramConfig.plist Data/; else print -r -- '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict/></plist>' > Data/TelegramConfig.plist; fi
 cp $HERE/../SaltlineBake/playback/ground-*.sgr Data/ 2>/dev/null || true          # the road's heights (9 MB): with the cloud's pictures the level itself is not loaded
@@ -106,6 +106,14 @@ xcodebuild -project JSNOWCells.xcodeproj -scheme JSNOWCells -configuration Relea
 if [[ $MODE == compile ]]; then echo "COMPILED OK"; $HERE/fetch_playback.sh $STREAM 2>&1; exit 0; fi          # (the kilometre's pictures come to the Mac here too, before a phone is needed)
 APP=$DD/Build/Products/Release-iphoneos/JSNOWCells.app
 /usr/libexec/PlistBuddy -c "Add :CADisableMinimumFrameDurationOnPhone bool true" $APP/Info.plist 2>/dev/null || true
+# the game's own name and picture under the icon, and a dark launch screen (written into the finished app, before it is signed; NO_ICON in the lane folder leaves it out)
+if [[ ! -f $ROOT/Reports/local/saltline-lane/NO_ICON ]]; then
+  cp $HERE/Art/SaltlineIcon60x60@2x.png $HERE/Art/SaltlineIcon60x60@3x.png $APP/ 2>/dev/null || true
+  for c in "Delete :CFBundleIcons" "Add :CFBundleIcons dict" "Add :CFBundleIcons:CFBundlePrimaryIcon dict" "Add :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles array" \
+    "Add :CFBundleIcons:CFBundlePrimaryIcon:CFBundleIconFiles:0 string SaltlineIcon60x60" "Set :CFBundleDisplayName SALTLINE" "Delete :UIUserInterfaceStyle" "Add :UIUserInterfaceStyle string Dark"; do
+    /usr/libexec/PlistBuddy -c "$c" $APP/Info.plist > /dev/null 2>&1 || true
+  done
+fi
 security cms -D -i "$PROFILE" > $OUT/profile.plist; /usr/libexec/PlistBuddy -x -c "Print :Entitlements" $OUT/profile.plist > $OUT/entitlements.plist
 /usr/libexec/PlistBuddy -c "Print :ExpirationDate" $OUT/profile.plist > $OUT/profile-expires.txt 2>/dev/null || true
 cp "$PROFILE" $APP/embedded.mobileprovision
