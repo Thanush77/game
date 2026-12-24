@@ -71,7 +71,8 @@ final class Playback {
     static var carDrawn: Bool { return drawing && (shared?.carReady ?? false) }
 
     struct View { let name: String; let s: Float; let pos: SIMD3<Float>; let right: SIMD3<Float>; let up: SIMD3<Float>; let forward: SIMD3<Float>; let front: Int; let edge: Int; let back: Int }
-    struct CarView { let view: View; let car: SIMD3<Float>; let yaw: Float }
+    /// at, face: where the picture was really taken, when it stands in for another place's (onTheHill).
+    struct CarView { let view: View; let car: SIMD3<Float>; let yaw: Float; var at: SIMD3<Float>? = nil; var face: Float = 0 }
     /// Pieces of one kind in one block of the picture, next to one another in the buffer: where the block lies (pixels from the picture's middle)
     /// and between which 1/depth.
     struct Part { let group: Int; let first: Int; var count: Int; var x0: Float; var x1: Float; var y0: Float; var y1: Float; var h0: Float; var h1: Float }
@@ -665,7 +666,7 @@ final class Playback {
             carCrop = SIMD4<Float>(cr[0].floatValue, cr[1].floatValue, cr[2].floatValue, cr[3].floatValue)
             var made: [CarView] = []
             for x in cl { if let v = view(x), let at = vec(x["car"]), let yw = x["yaw"] as? NSNumber { made.append(CarView(view: v, car: at, yaw: yw.floatValue)) } }
-            cars = made.sorted { $0.view.s < $1.view.s }; carMesh = !oldCar && ((c["mesh"] as? NSNumber)?.intValue ?? 0) > 0
+            cars = onTheHill(made.sorted { $0.view.s < $1.view.s }); carMesh = !oldCar && ((c["mesh"] as? NSNumber)?.intValue ?? 0) > 0
         }
         carViews = cars.map { $0.view }; carHome = []
         for c in cars {
@@ -1365,6 +1366,38 @@ final class Playback {
         if both { var m = SIMD4<Float>(t, 0, 0, 0); enc.setDepthStencilState(dn); enc.setRenderPipelineState(mixed); enc.setFragmentBytes(&m, length: 16, index: 1); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3) }
         enc.setScissorRect(MTLScissorRect(x: 0, y: 0, width: target.width, height: target.height))
     }
+    /// Where the road climbs, the cloud's car was left level: its camera sees it from up to three degrees lower than the game's, whose car stands on the road.
+    /// What it had not seen was drawn out of a few pixels: a smeared roof, side mirrors without their arms (films of 24 December, from 700 m on). There the car
+    /// takes the pictures of a level place where it faced the same way (the sun on it is the same); only what is mirrored in the paint is another stretch's.
+    /// -playback-hill-car: the pictures as they were taken.
+    private func onTheHill(_ all: [CarView]) -> [CarView] {
+        guard views.count > 20, !LaunchArgs.all.contains("-playback-hill-car") else { return all }
+        func climb(_ c: CarView) -> Float {
+            var best = 0, bd = Float.greatestFiniteMagnitude
+            for k in 0..<views.count { let x: Float = views[k].pos.x - c.car.x, y: Float = views[k].pos.y - c.car.y; let d: Float = x * x + y * y; if d < bd { bd = d; best = k } }
+            let k0: Int = max(0, best - 1), k1: Int = min(views.count - 1, best + 1); let g: SIMD3<Float> = views[k1].pos - views[k0].pos; return g.z / max(simd_length(SIMD2<Float>(g.x, g.y)), 0.5)
+        }
+        func apart(_ a: Float, _ b: Float) -> Float { let d: Float = a - b; return abs(atan2(sin(d), cos(d))) }
+        var level: [CarView] = [], names = Set<String>(); let climbs: [Float] = all.map { climb($0) }
+        for (k, c) in all.enumerated() where abs(climbs[k]) < 0.003 && !names.contains(c.view.name) { names.insert(c.view.name); level.append(c) }
+        guard level.count >= 8 else { return all }
+        var out: [CarView] = [], stand: [String: CarView] = [:], before: [String] = [], changed = 0
+        for (k, c) in all.enumerated() {
+            if abs(climbs[k]) < 0.01 && stand[c.view.name] == nil { out.append(c); continue }
+            var from: CarView? = stand[c.view.name]
+            if from == nil {                          // the nearest in direction, and none of the last five again: the paint goes on living
+                var bd = Float.greatestFiniteMagnitude
+                for q in level { let d: Float = apart(q.yaw, c.yaw) + (before.contains(q.view.name) ? 0.5 : 0); if d < bd { bd = d; from = q } }
+                if let f = from { stand[c.view.name] = f; before.append(f.view.name); if before.count > 5 { before.removeFirst() } }
+            }
+            guard let q = from else { out.append(c); continue }
+            let turn: Float = c.yaw - q.yaw, ct: Float = cos(turn), st: Float = sin(turn)
+            func turned(_ v: SIMD3<Float>) -> SIMD3<Float> { return SIMD3<Float>(v.x * ct - v.y * st, v.x * st + v.y * ct, v.z) }
+            let v: View = View(name: q.view.name, s: c.view.s, pos: c.car + turned(q.view.pos - q.car), right: turned(q.view.right), up: turned(q.view.up), forward: turned(q.view.forward), front: q.view.front, edge: q.view.edge, back: q.view.back)
+            out.append(CarView(view: v, car: c.car, yaw: c.yaw, at: q.car, face: q.yaw)); changed += 1
+        }
+        NSLog("CELLS PLAYBACK the car on the hill: %lld of %lld places from the level", Int64(changed), Int64(all.count)); return out
+    }
     // ---- The car in and out of the shade. shade.sls (made by SaltlineBake/shadow/shade.py and sls.py, put into the app by run_saltline.sh): how much of the sun
     // reaches the road, every 25 cm along it and across it, read off the cloud's own pictures; and how much of what the car's picture shows is the sun's.
     // A place on the car sees what the road sees where the sun's ray through it ends. -playback-no-car-shade: without it.
@@ -1407,7 +1440,7 @@ final class Playback {
                 for y in y0...y1 where !shaded { for x in x0...x1 { if sunBytes[y * sunAcross + x] < 240 { shaded = true; break } } }
                 return (u, v, shaded)
             }
-            let a = rows(now.0, now.1), b = rows(c.car, c.yaw); z.nowU = a.0; z.nowV = a.1; z.wasU = b.0; z.wasV = b.1; z.on = SIMD4<Float>(a.2 || b.2 ? 1 : 0, rear ? 1 : 0, 0, 0)
+            let a = rows(now.0, now.1), b = rows(c.at ?? c.car, c.at == nil ? c.yaw : c.face); z.nowU = a.0; z.nowV = a.1; z.wasU = b.0; z.wasV = b.1; z.on = SIMD4<Float>(a.2 || b.2 ? 1 : 0, rear ? 1 : 0, 0, 0)
             let cy: Float = cos(now.1), sy: Float = sin(now.1); z.on2 = SIMD4<Float>(sun.x * cy + sun.y * sy, sun.y * cy - sun.x * sy, sun.z, 0)
         }
         enc.setFragmentBytes(&z, length: MemoryLayout<PZU>.stride, index: 4); enc.setFragmentTexture(sunRoad ?? blank, index: 1); enc.setFragmentTexture(sunPart ?? blank, index: 2)
