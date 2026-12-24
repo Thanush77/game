@@ -1,0 +1,120 @@
+09:49:31 | INFO: Data are loaded, start creating Blender stuff
+09:49:31 | INFO: Blender create Mesh node BodyUnderside
+09:49:31 | INFO: Blender create Mesh node BodyWindshield
+09:49:31 | INFO: Blender create Mesh node BodyWindshieldGasket
+09:49:31 | INFO: Blender create Mesh node BodyWindshieldWipers
+09:49:31 | INFO: Blender create Mesh node BodyWindshieldWipersBase
+09:49:31 | INFO: Blender create Mesh node Engine
+09:49:31 | INFO: Blender create Mesh node InteriorCage
+09:49:31 | INFO: Blender create Mesh node InteriorDashMid
+09:49:32 | INFO: Blender create Mesh node InteriorDashSides
+09:49:32 | INFO: Blender create Mesh node InteriorFloor
+09:49:32 | INFO: Blender create Mesh node InteriorFloormats
+09:49:32 | INFO: Blender create Mesh node 85
+09:49:32 | INFO: Blender create Mesh node InteriorPedalAccel
+09:49:32 | INFO: Blender create Mesh node InteriorPedalAccelArm
+09:49:32 | INFO: Blender create Mesh node InteriorPedalBrake
+09:49:32 | INFO: Blender create Mesh node InteriorPedalBrakeArm
+09:49:32 | INFO: Blender create Mesh node InteriorPillar
+09:49:32 | INFO: Blender create Mesh node InteriorSeatsColor1
+09:49:32 | INFO: Blender create Mesh node InteriorSeatsColor2
+09:49:32 | INFO: Blender create Mesh node InteriorSeatsFrame1
+09:49:32 | INFO: Blender create Mesh node InteriorSeatsFrame2
+09:49:32 | INFO: Blender create Mesh node InteriorSteeringBase
+09:49:32 | INFO: Blender create Mesh node InteriorSteeringCylinder
+09:49:32 | INFO: Blender create Mesh node InteriorSteeringEmblem
+09:49:32 | INFO: Blender create Mesh node InteriorSteeringWheel04
+09:49:32 | INFO: Blender create Mesh node InteriorSteeringWheel01
+09:49:32 | INFO: Blender create Mesh node InteriorSteeringWheel02
+09:49:32 | INFO: Blender create Mesh node InteriorSteeringWheel03
+09:49:32 | INFO: Blender create Mesh node InteriorSteeringDash
+09:49:32 | INFO: Blender create Mesh node InteriorSteeringDashColumn
+09:49:32 | INFO: Blender create Mesh node InteriorSteeringHandleL
+09:49:32 | INFO: Blender create Mesh node InteriorSteeringHandleR
+09:49:32 | INFO: Blender create Mesh node License Plate
+09:49:32 | INFO: Blender create Mesh node BodyRoofPanel
+09:49:32 | INFO: Blender create Mesh node BodyRearPanelsColor1
+09:49:32 | INFO: Blender create Mesh node InteriorRearHatch
+09:49:32 | INFO: Blender create Mesh node 86
+09:49:32 | INFO: Blender create Mesh node BodyWindowsRearSides
+09:49:32 | INFO: Blender create Mesh node BodyTurnsignalsRear
+09:49:32 | INFO: Blender create Mesh node BodyTaillightsPanels
+09:49:32 | INFO: Blender create Mesh node BodyTaillights
+09:49:32 | INFO: Blender create Mesh node BodyRearwindow
+09:49:32 | INFO: Blender create Mesh node BodyPillars
+09:49:32 | INFO: Blender create Mesh node BodyPanelsColor2
+09:49:32 | INFO: Blender create Mesh node BodyHood
+09:49:32 | INFO: Blender create Mesh node BodyHoodInterior01
+09:49:32 | INFO: Blender create Mesh node BodyHoodInterior02
+09:49:32 | INFO: Blender create Mesh node BodyHoodTopgrill
+09:49:32 | INFO: Blender create Mesh node BodyHoodUnder
+09:49:32 | INFO: Blender create Mesh node BodyHeadlights
+09:49:32 | INFO: Blender create Mesh node BodyDoorRColor1
+09:49:32 | INFO: Blender create Mesh node BodyDoorRColor2
+09:49:32 | INFO: Blender create Mesh node BodyDoorRHandle01
+09:49:32 | INFO: Blender create Mesh node BodyDoorRHandle02
+09:49:32 | INFO: Blender create Mesh node BodyDoorRMirror
+09:49:32 | INFO: Blender create Mesh node BodyDoorRMirrorColor1
+09:49:32 | INFO: Blender create Mesh node BodyDoorRMirrorColor2
+09:49:32 | INFO: Blender create Mesh node BodyDoorRWindow
+09:49:32 | INFO: Blender create Mesh node BodyDoorRWindowGasket
+09:49:32 | INFO: Blender create Mesh node 87
+09:49:32 | INFO: Blender create Mesh node InteriorDoorR02
+09:49:32 | INFO: Blender create Mesh node InteriorDoorR03
+09:49:32 | INFO: Blender create Mesh node InteriorDoorR04
+09:49:32 | INFO: Blender create Mesh node InteriorDoorR05
+09:49:32 | INFO: Blender create Mesh node InteriorDoorR06
+09:49:32 | INFO: Blender create Mesh node BodyDoorLColor1
+09:49:32 | INFO: Blender create Mesh node InteriorDoorL04
+09:49:32 | INFO: Blender create Mesh node 88
+09:49:32 | INFO: Blender create Mesh node InteriorDoorL02
+09:49:32 | INFO: Blender create Mesh node InteriorDoorL03
+09:49:32 | INFO: Blender create Mesh node InteriorDoorL05
+09:49:32 | INFO: Blender create Mesh node InteriorDoorL06
+09:49:32 | INFO: Blender create Mesh node BodyDoorLColor2
+09:49:32 | INFO: Blender create Mesh node BodyDoorLHandle01
+09:49:32 | INFO: Blender create Mesh node BodyDoorLHandle02
+09:49:32 | INFO: Blender create Mesh node BodyDoorLMirror
+09:49:32 | INFO: Blender create Mesh node BodyDoorLMirrorColor1
+09:49:32 | INFO: Blender create Mesh node BodyDoorLWindowGasket
+09:49:32 | INFO: Blender create Mesh node BodyDoorLWindow
+09:49:32 | INFO: Blender create Mesh node BodyDoorLMirrorColor2
+09:49:32 | INFO: Blender create Mesh node 90
+09:49:32 | INFO: Blender create Mesh node WheelFrontLBrakePad
+09:49:32 | INFO: Blender create Mesh node WheelFrontLBrakeDisc
+09:49:32 | INFO: Blender create Mesh node 89
+09:49:32 | INFO: Blender create Mesh node 92
+09:49:32 | INFO: Blender create Mesh node WheelFrontRBrakePad
+09:49:32 | INFO: Blender create Mesh node WheelFrontRBrakeDisc
+09:49:32 | INFO: Blender create Mesh node 91
+09:49:32 | INFO: Blender create Mesh node WheelRearLBrakeDisc
+09:49:32 | INFO: Blender create Mesh node WheelRearLBrakePad
+09:49:32 | INFO: Blender create Mesh node 94
+09:49:32 | INFO: Blender create Mesh node 93
+09:49:32 | INFO: Blender create Mesh node WheelRearRBrakeDisc
+09:49:32 | INFO: Blender create Mesh node WheelRearRBrakePad
+09:49:32 | INFO: Blender create Mesh node 96
+09:49:32 | INFO: Blender create Mesh node 95
+09:49:32 | INFO: Blender create Mesh node Axles
+09:49:32 | INFO: glTF import finished in 0.31s
+CAR materials given their own colours: ['Material_2', 'Mirror', 'Hardware', 'plate', 'Brake', 'Rim2', 'Rim1']
+CAR wheels straight, calipers set: [('WheelFrontL', 115, 0.96), ('WheelFrontR', 25, 0.96), ('WheelRearL', 125, 0.96), ('WheelRearR', 125, 0.96)]
+CAR tail shapes: 152
+CAR name set on the tail: 239 faces
+CAR details: {'edge': 900, 'gap': 846, 'trim': 2430, 'amber': 30} faces
+CAR wing on the tail: deck at 0.9366521239280701 wing at 1.22
+CAR tow strap at [-0.55, 1.9, 0.4]
+CAR driver seated
+CAR paint: stripes and road dust on ['Paint 1 Carmine', 'Paint 2 Carmine']
+CAR tail: {'blade': 1198, 'wire': 19512, 'duct': 429, 'frame': 1722, 'lens': 468, 'guide': 1204, 'cup': 112, 'dot': 28, 'prism': 556, 'case': 823, 'steel': 2124, 'burnt': 544, 'carbon': 3112, 'bolt': 400, 'strap': 158, 'shaft': 68, 'rubber': 432, 'arm': 108, 'cover': 712} faces; 20 older pieces out
+CAR tyre Mesh_89 (0, 0.0, -0.0, -0.0, 0.28, 0.77, 0.77)
+CAR tyre Mesh_91 (0, -0.0, -0.0, -0.0, 0.28, 0.77, 0.77)
+CAR tyre Mesh_93 (0, -0.0, -0.0, -0.0, 0.28, 0.77, 0.77)
+CAR tyre Mesh_95 (0, -0.0, -0.0, -0.0, 0.28, 0.77, 0.77)
+CAR tyres with tread: 4 of 1 shapes
+CAR glass lets the light in
+STEP car
+CARMESH 546748 triangles 131 objects [-1.92069212e+00 -1.10583199e+00 -2.24520774e-04] [2.28903042 1.10583168 1.23547597]
+Blender 4.2.3 LTS (hash 0e22e4fcea03 built 2024-10-14 23:31:34)
+
+Blender quit
