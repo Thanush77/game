@@ -578,3 +578,7 @@ holds the car's line in every bend up to 322 km/h without an arrow, a tap is one
 pictures go, and no longer jumps at their end; no hop at the lap line, no car sunk into the last hill; `-crawl 300` keeps its lane. `-noon-car` (all of it), `-noon-camera`.
 Measured on the computer with his own buttons (`tools/drive_replay.py`), not yet on the phone. Open: `Playback.hold` still reckons its limit with the 9 cm jump from picture to
 picture (a foot point held between two pictures whose edges stand 9 degrees askew); only a swipe sees it now.
+
+24 December, evening, the car against real GT3 cars (`SALTLINE-COMPARE.md`, `tools/drive_compare.py`): body three times as stiff (less nod, lean and sinking), brakes strong enough above 200 km/h,
+grip of a dry road, 0-100 in 3.3 s, softer pedal release, shorter gear cut, engine sound by the engine's real pull, the car's size on the screen changes by 7 % with speed (14 % before). `-soft-car`: the
+car as before; `-noon-camera`: the camera as at noon. Measured on the computer only. Most real figures there are unverified general knowledge, marked as such.

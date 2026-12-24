@@ -118,10 +118,10 @@ final class DriveCar {
     private var damp: Float { return racing ? 1 - 0.22 * DriveCar.clamp((wet - 0.3) / 0.7, 0, 1) : 1 - 0.22 * wet }
     var brakeMax: Float { return racing ? 36_000 : 24_000 }
     var cdA: Float { return racing ? 0.64 : 0.55 }
-    /// How hard the engine really pulls (0 to 1): the foot, less what the gear change and the helps take off. The sound goes by it.
+    /// How hard the engine really pulls (0 to 1): the foot, less the gear change, the brake and the easing before a bend (not traction control). The sound goes by it.
     private(set) var enginePull: Float = 0
     /// What wing and floor press the car down with (m2): 3.0 gives 890 kg at 250 km/h, as a GT3 car has it. The road's tightest bend (radius 413 m) asks 2.0 g at
-    /// 324 km/h; with the 1.9 of before the tyres gave 1.9 to 2.1 g there, the car ran wide; now 2.5 g.
+    /// 324 km/h; measured, the tyres give 2.2 g there now (drive_compare.py).
     var clA: Float { return newGuide ? 3.0 : 1.9 }
     /// The slip at which a tyre pulls most: along (share of the speed), sideways at the front and at the rear (radians).
     let slipX: Float = 0.09, slipF: Float = 0.125, slipR: Float = 0.108
