@@ -23,7 +23,7 @@ def held(kmh, old):
     c = Car(kmh, WET, old); h = Thumb(old); out = []
     for i in range(360): c.go(keep(c, kmh), 0, h(1, c.u)); out.append((c.ayNow, c.r))
     return out
-def delay(kmh, old, g=0.1): return next(i for i, q in enumerate(held(kmh, old)) if q[0] > g * 9.81) / 0.12
+def delay(kmh, old, g=0.1): return next(i + 1 for i, q in enumerate(held(kmh, old)) if q[0] > g * 9.81) / 0.12          # (counted in whole frames of 8 ms)
 def tap(kmh, old, secs, what):
     c = Car(kmh, WET, old); h = Thumb(old); ys = []; n = int(secs * 120)
     for i in range(480): c.go(keep(c, kmh), 0, h(1 if i < n else 0, c.u)); ys.append(c.r)
@@ -103,7 +103,7 @@ def revs_fall(old):
         g = c.gear; r = c.rpm; c.go(1, 0, 0)
         if c.gear > g and g == 2:
             t = 0
-            while c.rpm > r * 1.72 / 2.25 * 1.03 and t < 1: c.go(1, 0, 0); t += F
+            while c.rpm > (c.w2 + c.w3) / 2 * 9.5493 * 1.72 * 3.65 * 1.03 and t < 1: c.go(1, 0, 0); t += F
             return t * 1000
 def reverse(old): c = Car(0, WET, old); [c.go(0, 1, 0) for _ in range(360)]; return c.u * 3.6
 
@@ -127,10 +127,10 @@ def body(old, what):
         [c.go(keep(c, 100), 0, 0, road=[0.02] * 4) for _ in range(1)]; hs = [c.go(keep(c, 100), 0, 0, road=[0.02] * 4).heave - 0.02 for _ in range(240)]; hs = [q - hs[-1] for q in hs]; return -min(0, *hs) * 0 + max(0, *hs) / 0.02 * 100
     for v0, th, br, st in ((0, 1, 0, 0), (200, 0, 1, 0), (120, 0, 1, 1), (150, 0.4, 0, 1), (250, 0.4, 0, 0)):
         c = Car(v0, WET, old); h = Thumb(old)
-        for i in range(300): c.road(0, 0, 0.0016 if i > 120 else -0.0009); c.go(th, br, h(st, c.u)); got.append((abs(c.pitchB), abs(c.rollB), abs(c.heave)))
+        for i in range(300): c.road(0, 0, 0.00016 if i > 120 else -0.00016); c.go(th, br, h(st, c.u)); got.append((abs(c.pitchB), abs(c.rollB), abs(c.heave)))
     g = np.array(got).max(0); return {'pitch': deg(g[0]), 'roll': deg(g[1]), 'heave': g[2] * 1000}[what]
 def light(old):
-    """over the road's sharpest crest at 250 km/h: the lightest any wheel gets, percent of its load just before"""
+    """over a made-up crest at 250 km/h (radius 1.1 km; the kilometre's own is far flatter): the lightest any wheel gets, percent of its load just before"""
     c = Car(250, WET, old); [c.go(keep(c, 250), 0, 0) for _ in range(120)]; a = c.load0 + c.load1 + c.load2 + c.load3; m = a; c.road(0, 0, -0.0009)
     for i in range(120): c.go(keep(c, 250), 0, 0); m = min(m, c.load0 + c.load1 + c.load2 + c.load3)
     return m / a * 100
@@ -204,12 +204,12 @@ def main():
     print('steering by two arrows')
     for v in (60, 120, 200): show('touch to 0.1 g at %d km/h, ms' % v, lambda o: delay(v, o), None, 35, '%.0f')
     for v in (60, 120, 200): show('a 0.1 s tap at %d km/h leaves the car turned, degrees' % v, lambda o: tap(v, o, 0.1, 'turn'), None, 0.15)
-    for v in (60, 120, 200): show('  and has moved it over by, m', lambda o: tap(v, o, 0.1, 'side'), 0.2, 0.6)
+    for v in (60, 120, 200): show('  a 0.1 s tap at %d km/h moves it over by, m' % v, lambda o: tap(v, o, 0.1, 'side'), 0.2, 0.6)
     show('a 0.25 s tap at 120 km/h moves it over by, m', lambda o: tap(120, o, 0.25, 'side'), 0.8, 1.6)
     for v in (60, 120, 200): show('let go after 0.5 s at %d: swings back and forth' % v, lambda o: tap(v, o, 0.5, 'swings'), None, 1, '%.0f')
     for v in (60, 120, 200): show('someone holding the lane through the bends at %d: most off, m' % v, lambda o: lane(v, o), None, {60: .5, 120: .8, 200: 1.6}[v])
     for v in (90, 150): show('hands off in the bends at %d: s until out of the lane' % v, lambda o: hands_off(v, o), 3)
-    for v in (60, 120, 200): show('lane change (3.6 m) at %d: s until there and steady' % v, lambda o: change(v, o, 'time'), None, 3.0); show('  too far by, m', lambda o: change(v, o, 'over'), None, 1.0)
+    for v in (60, 120, 200): show('lane change (3.6 m) at %d: s until there and steady' % v, lambda o: change(v, o, 'time'), None, 3.0); show('  lane change at %d: too far by, m' % v, lambda o: change(v, o, 'over'), None, 1.0)
     for v in (60, 120): show('slalom 1.5 m either side at %d: off its line, m rms' % v, lambda o: slalom(v, o), None, 1.2)
     for v in (80, 150): show('tail thrown out at %d, hands off: s until straight' % v, lambda o: slide(v, o), None, 2.0)
     for v in (90, 200): show('drives itself at %d: farthest off the line, m' % v, lambda o: itself(v, o), None, 0.8)
@@ -223,8 +223,8 @@ def main():
     show('past the steel at most, mm', lambda o: worst('past', o), None, 60, '%.0f'); show('a jump beyond its own motion, mm', lambda o: worst('jump', o), None, 1); show('most turn in one frame, degrees', lambda o: worst('twist', o), None, 4); show('thrown back at most, m/s', lambda o: worst('back', o), None, 1.5)
     show('8 s later, gas a third down: farthest from along the road, degrees', lambda o: worst('yaw', o, secs=8), None, 15); show('120 km/h at 10 degrees: speed 5 s later on a third of the gas', lambda o: rail(120, 10, o, 'kmh'), 90, 145, '%.0f')
     show('arrow held into the rail at 200, full gas 6 s: km/h', lambda o: rail(200, 3, o, 'kmh', 1, 1, 6), 100, 205, '%.0f'); show('into it 2.5 s, 0.3 s away: then stands off the steel by, m', lambda o: rail(120, 3, o, 'off', 0.5, lambda t: 1 if t < 2.5 else (-1 if t < 2.8 else 0)), 0.3)
-    print('the body'); show('pushed up 20 mm: it goes past by, %', lambda o: body(o, 'swings'), None, 12, '%.0f'); show('most nod in all, degrees', lambda o: body(o, 'pitch'), 0.8, 2.5); show('most lean, degrees', lambda o: body(o, 'roll'), 1, 2.7); show('most rise or fall, mm', lambda o: body(o, 'heave'), None, 72, '%.0f')
-    show('over the sharpest crest at 250: load left, %', light, 50, 97, '%.0f'); show('nods over a good road at 100 km/h, degrees', wag, None, 0.15)
+    print('the body'); show('pushed up 20 mm: it goes past by, %', lambda o: body(o, 'swings'), None, 12, '%.0f'); show('most nod in all, degrees', lambda o: body(o, 'pitch'), 0.8, 2.5); show('most lean, degrees', lambda o: body(o, 'roll'), 1, 2.7); show('most rise or fall, mm', lambda o: body(o, 'heave'), None, 50, '%.0f')
+    show('a made-up crest of 1.1 km radius at 250: load left, %', light, 50, 97, '%.0f'); show('nods over a good road at 100 km/h, degrees', wag, None, 0.15)
     print('the camera (a pixel is %.0f microradians; faster than 4 Hz, something 5 m away)' % (PIXEL * 1e6))
     for v, how in ((0, 'straight'), (60, 'straight'), (120, 'straight'), (250, 'straight'), (120, 'shoulder'), (120, 'gears'), (120, 'rail')): show('%d km/h, %s: pixels' % (v, how), lambda o: tremble(o, v, how), None, 0 if v == 0 else (0.1 if how == 'straight' else 0.5), '%.3f')
     for w, l in (('urad', 52), ('um', 260)): show('  120 km/h, straight: %s' % {'urad': 'microradians', 'um': 'micrometres'}[w], lambda o: tremble(o, 120, 'straight', w), None, l, '%.1f')

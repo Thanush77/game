@@ -11,6 +11,7 @@ GLUE = r'''
 extern "C" {
 DriveCar *car_new(int old) { auto c = new DriveCar(); bool n = !old; c->newSteer = c->newFeet = c->newGears = c->newRail = c->newSprings = n; c->laneHelp = n ? 1 : 0; return c; }
 void car_parts(DriveCar *c, int steer, int feet, int gears, int rail, int springs, float lane) { c->newSteer = steer; c->newFeet = feet; c->newGears = gears; c->newRail = rail; c->newSprings = springs; c->laneHelp = lane; }
+void car_place(DriveCar *c, float x, float y, float yaw) { c->pos = F2(x, y); c->yaw = yaw; c->placed(); }
 float car_ask(DriveCar *c, float bend) { return c->ask(bend); }
 void car_free(DriveCar *c) { delete c; }
 void car_start(DriveCar *c, float x, float y, float yaw, float u, float wet) { c->rest(); c->pos = F2(x, y); c->yaw = yaw; c->wet = wet; c->u = u; for (int i = 0; i < 4; i++) c->wheelW[i] = u / c->wheelR;
@@ -45,8 +46,8 @@ def lib(swift=None):
     k = str(swift or SWIFT)
     if k not in _lib:
         c, names = cpp(swift); g = GLUE + (EYE_GLUE if 'DriveEye' in names else ''); L = C.CDLL(build(c + g)); f, d, i, p = C.c_float, C.c_double, C.c_int, C.c_void_p; D = C.POINTER(C.c_double); FP = C.POINTER(C.c_float)
-        for n, res, args in (('car_new', p, [i]), ('car_parts', None, [p] + [i] * 5 + [f]), ('car_free', None, [p]), ('car_ask', f, [p, f]), ('car_start', None, [p] + [f] * 5), ('car_road', None, [p] + [f] * 5 + [i]), ('car_rail', None, [p, i] + [f] * 5), ('car_help', None, [p, f, f, f]), ('car_kick', None, [p, f, f]),
-                             ('car_go', None, [p, f, f, f, f, FP, D]), ('hands_new', p, [i]), ('hands_go', f, [p, f, f, f])) + ((('eye_new', p, []), ('eye_go', None, [p, D, D])) if 'DriveEye' in names else ()):
+        for n, res, args in (('car_new', p, [i]), ('car_parts', None, [p] + [i] * 5 + [f]), ('car_free', None, [p]), ('car_ask', f, [p, f]), ('car_place', None, [p, f, f, f]), ('car_start', None, [p] + [f] * 5), ('car_road', None, [p] + [f] * 5 + [i]), ('car_rail', None, [p, i] + [f] * 5), ('car_help', None, [p, f, f, f]), ('car_kick', None, [p, f, f]),
+                             ('car_go', None, [p, f, f, f, f, FP, D]), ('hands_new', p, [i]), ('hands_go', f, [p, f, f, f])) + ((('eye_new', p, []), ('eye_carry', None, [p, f, f, f]), ('eye_go', None, [p, D, D])) if 'DriveEye' in names else ()):
             q = getattr(L, n); q.restype = res; q.argtypes = args
         _lib[k] = L
     return _lib[k]
@@ -54,6 +55,7 @@ def lib(swift=None):
 
 EYE_GLUE = r'''
 extern "C" {
+void eye_carry(DriveEye *e, float a, float b, float c) { e->carry(a, b, c); }
 DriveEye *eye_new() { return new DriveEye(); }
 // in: dt, car yaw u v r ax ay z climb gas, look round, up, x, y of the car; out: eye from the car, yaw, pitch, fov, then the eye in inches as the picture gets it
 void eye_go(DriveEye *e, double *q, double *o) { e->step(q[0], q[1], q[2], q[3], q[4], q[5], q[6], q[7], q[8], q[9], q[10], q[11], 5.98, 1.9, 4.0, 1.6, 0.2, 1);

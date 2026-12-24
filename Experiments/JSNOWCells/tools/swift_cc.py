@@ -95,6 +95,7 @@ def expr(e, cls):
     if m: e = e[:m.start()] + 'rest_(' + (m.group(1) or m.group(2)) + ', ' + e[m.end():]
     e = re.sub(CALLS, r's_\1(', e); e = e.replace('.count', '.size()')
     e = re.sub(r'\b(' + '|'.join(cls) + r')\.', r'\1::', e) if cls else e
+    e = re.sub(r'([(,]\s*)&(?=[a-z])', r'\1', e)                                          # a value handed over to be changed
     e = re.sub(r'&([*+-])', r'\1', e)                                                     # &* and &+: whole numbers that may run over
     return e.replace('inout ', '')
 

@@ -471,3 +471,14 @@ COMPILED OK on the Mac 08:57. NOT run on the phone. Order there: `-rhythm`, then
 - **The true cost.** `-playback-cost` now draws the default 1, 4 and 8 times in one frame: with 8 the chip runs at full clock, so (8 times minus 4 times) / 4 is what one drawing
   costs there. `-gpu-measure` (on with it): vertex and fragment stage apart, and a small fixed piece of work after every twelfth frame that tells the clock (`playback.gpu`).
 - `-metal-link`: the screen calls for each frame and brings the picture to draw into (no waiting on the drawing thread; for the 118 instead of 120). Off until measured.
+
+## 24 December: how the car drives, sounds and feels (Drive.swift; round 1 pushed 10:02, sound and hands after it)
+
+Thumb steering by side force, with a light help that lines the car up with the road when no arrow is held; a foot instead of a switch on gas and brake; gears that
+do not hunt (74 to 162 changes a minute with a thumb on and off the gas before, none now); the rail without sticking at any of 13 angles and speeds; stronger dampers;
+a chase camera reckoned from the car's own place that nothing shakes (at 250 km/h it shook on purpose by 0.8 pixel at 5 m, on the shoulder by 5; now under 0.05);
+the join of the road's end to its start keeps the car's place, angle, speed, springs and camera; laps instead of a stop at the line; a new synthesised car sound; new
+haptics. `-old-feel` for the morning's, one part at a time with the flags in `SALTLINE-CAR.md`, which is up to date again and holds the table of numbers.
+Tests: `Experiments/JSNOWCells/tools/drive_test.py` and `drive_sound.py` run the phone's own Swift, made into C++. **Measured on the computer only:** the driver in the lane
+tests is a simulated person, the sound was judged by spectrum and peaks and heard by nobody, haptics and the wiring in `DriveMode.advance` have not run at all.
+Looked for and not found: single-precision numbers in the drawing path move a still point 8 m away by at most 0.04 pixel, 3 m away by 0.2, so they are not the wiggle.

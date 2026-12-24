@@ -1,100 +1,139 @@
-# SALTLINE: the car (physics, movement, what the hands feel)
+# SALTLINE: the car (how it drives, sounds and feels in the hands)
 
-State on 23 December 2026, 11:15 IST. Everything here is in `Experiments/JSNOWCells/Sources/Drive.swift` (classes `DriveCar`,
-`DriveMode`, `DriveHaptics`, and the spray / dirt parts of `DriveRenderer`) and was tried in the line-for-line Python copy
-(`Experiments/SaltlineBake/carsim`). It compiles on the Mac lane (COMPILED OK; the last of it at 11:07 IST). **None of it has been seen or felt
-on a phone yet**: the list at the end says what to look for in the first run.
+State on 24 December 2026, morning's second round. All of it is in `Experiments/JSNOWCells/Sources/Drive.swift`: `DriveCar` (tyres, engine, gears,
+rails, springs), `DriveHands` (arrows to wheel), `DriveEye` (chase camera), `DriveVoice` (sound), `DriveHaptics`, and `DriveMode.advance`, which ties them
+together. **Measured on the computer only; nobody has driven it with thumbs yet.**
 
-## 1. What a real car does that ours did not (biggest first), and what was done
+## How it is tested
 
-| # | A real car | Ours on 23 Dec, 10:00 | Now |
-|---|---|---|---|
-| 1 | Sits on four springs: dives under brakes, squats under power, leans in a corner, floats over the road's waves, each wheel on its own piece of road | Three separate springs fed by rule of thumb (3.1 deg of roll and 2.4 deg of dive for each g, too soft for this car); wheels moved only by the ground's twist | One sprung body (1180 kg) on four corners: spring, damper, front anti-roll bar, bump rubber, tyre rate; driven by the road under each wheel, the car's acceleration, the wing's downforce and the engine's torque |
-| 2 | Tyres of a GT3 road car: 1.3 to 1.5 g, 0-100 in about 3.3 s | Grip 1.26 (and the level's "wet 0.8" in daylight took a fifth off): 0.85 g, 0-100 in 5.2 s, 100-0 in 39 m on the phone | Grip 1.5, stiffer tyres, bigger brakes; in daylight the tyres run nearly dry (0.3): 1.19 g at 100 km/h, 0-100 in 3.7 s, 100-0 in 29 m |
-| 3 | A loaded tyre stands flatter; the outer ones in a corner, the fronts under brakes | Not drawn | Each wheel drawn lower by its own load (6 mm at the outer front at 1 g) |
-| 4 | Throws up dust on a gravel shoulder, smoke when a tyre slides or spins on a dry road, and gets dirty | Water spray on a wet road only | Dust (brown) or smoke (grey) at each wheel, hanging where it was raised; a film of dirt that builds on the sills, tail and wheels while on the shoulder and stays |
-| 5 | The driver feels it: gear changes, anti-lock, the shoulder's stones, a slide, the rail | Nothing | `DriveHaptics` (the phone's Taptic Engine): tick per gear, knock on the rail, anti-lock pulse, rumble on stones / slide / wheelspin / rail |
-| 6 | Brakes harder at the front in a bend (brake-force distribution) | Fixed 62 / 38 | Rear share falls with side force: braking hard in a 150 km/h bend the tail steps out 2.6 deg (8 deg without, with the new tyres) |
-| 7 | Anti-lock works each wheel on its own | All four in step | The two sides out of step |
-| 8 | The camera of a driver looks into the bend; the road comes through at speed and on stones | Camera led by slip angle only; shake only on a knock | Looks up to 5 deg into the bend (by yaw rate); 2 mm of road at 150 km/h and up, 9 mm on the shoulder |
-| 9 | Steel on steel throws sparks; a blow rocks the body | The rail only slowed the car and shook the camera | Sparks from the corner that touches, thrown back along the flank; the body rocks toward the rail and back (a blow from another car dips the nose) |
-| 10 | A gear change nods the car: drive cut, nose down, drive back | A kick of the nose upward, added by hand | The springs' own: the nose drops a third of a degree for the tenth of a second without drive and comes back |
+The first five classes are written in plain Swift, and `Experiments/JSNOWCells/tools/swift_cc.py` turns them, as they stand, into C++. So the tests run the
+phone's own code, not a copy that can drift (the old copy by hand is gone). `DriveMode.advance` itself and the haptics can only be tried on the phone.
 
-Already there before today and kept: six gears with rev-matched down-changes, launch with clutch slip, traction control,
-anti-lock, stability control, limited-slip differential, aero drag and downforce, engine braking, Ackermann steering
-(inner front wheel turns more), each wheel's own speed (inner slower, locking under anti-lock, spinning up at a standing
-start), brake discs that glow, tyre marks, the rail and gravel shoulder, the steering a thumb can use (23 Dec, 08:35).
+- `python3 tools/drive_test.py`: about 60 scripted runs (taps, holds, lane change, slalom, bends driven by a simulated person with two buttons, a tail thrown out,
+  pedals, gears, 13 rail crashes, springs, camera, 300 random drives). Prints the morning's feel beside today's; an error when a number leaves its limits.
+- `python3 tools/drive_sound.py FOLDER`: nine scenes as WAV files, with loudness, peaks and spectrum shares.
 
-## 2. Still not like a real car (not done, in order of what one would notice)
+## What it does
 
-1. The handling model is two axles (each axle's two tyres share their load by rule: outer more, inner less, and a tyre gives
-   less for each newton the more it carries). It is not four separately simulated tyres with their own slip ratio; wheel speeds
-   are drawn from the car's speed and what the electronics allow, not integrated from torque.
-2. The springs do not feed the grip: over a crest the car does not go light (the road here has none), and the load moves
-   between the axles by the car's acceleration at once, not through the springs' own half second.
-3. No damage (the rail leaves no mark on the car), no flame from the exhaust on the overrun.
-4. No handbrake, no manual gears, no brake fade, no tyre heat or wear.
-5. No driver, no steering wheel turning inside the car.
-6. The dust trail lies straight behind the car (it does not curve with the road behind) and is drawn with the car, not left in
-   the world: right for a second of trail on this road (radius 400 m and more), wrong after a spin.
+1. **Steering.** An arrow asks for a share of the side force the tyres can give, not for an angle: half is half a corner at any speed. A touch takes a first bite
+   at once (a third of a corner at a walk, a fifth at 200 km/h), then grows; let go, it is back in a tenth of a second. The wheel angle follows from the bend and
+   the tyres' slip, and is trimmed by the car's own turning, so it does not swing. With no arrow held the wheel lines the car up with the road and takes 70% of
+   its bend, with at most a third of a g for each: a tap moves the car over in its lane, and hands off it stays on the road for a while but not for good. A tail
+   that steps out is caught (stability control and a wheel that turns into the slide).
+2. **Pedals.** On/off buttons become a foot: half at once, the rest squeezed. Traction control and anti-lock work close under the tyre's peak. The last metre a
+   second before standing the brake is eased. Brake held at a stand: reverse, to 26 km/h.
+3. **Gears.** Up at 7700, down under the brakes one at a time; a lifted throttle keeps its gear, a throttle on and off to hold a speed changes nothing.
+4. **The rail.** A corner of the car is stopped just at the steel, slides along it, and pays for it (friction 0.4). Nose against the steel with the gas on, the car
+   works itself round along the road. `scrape` (0 to 1) drives sparks, sound and hands.
+5. **The body.** Dampers 1.4 times stronger: one small swing. The road's crests and dips press and lift it. What goes to the cloud's picture of the car is brought
+   softly inside what that picture can show (pitch 0.0425, roll 0.0455, heave 0.038 before its own factors).
+6. **The camera.** Reckoned from the car's own place, critically damped, nothing shakes it (until this morning it shook on purpose from 144 km/h, on the
+   shoulder and at a knock), and it no longer sinks behind on the hill.
+7. **The joined road.** Car, springs and camera are carried from the last picture to the first as they stand to the road. Laps run on without a stop.
+8. **Sound.** Six cylinders into two pipes that ring, intake, gear whine, cracks on the overrun, road, wind, squeal near the limit, steel on the rail, blows, bumps.
+   The sea, palms and birds are `Alive.swift`'s.
+9. **Hands.** A tick up a gear, two light ones down, a hum near the tyres' limit that flutters in a slide, blow and grind on the rail, anti-lock pulse, stones.
 
-## 3. The numbers (Python copy, `python3 tests.py`, `python3 stress.py`)
+## Flags
 
-Dry road (wet = 0), before -> now:
+`-old-feel`: everything as on the morning of 24 December. One part only: `-old-steer`, `-old-feet`, `-old-gears`, `-old-rail`, `-old-springs`, `-old-camera`,
+`-old-sound`, `-old-haptics`. `-lane-help X` (0 to 1; `-no-lane-help`), `-sprint` (a stop at the line and back to the start, as before, instead of laps),
+`-no-assist` / `-no-tc` / `-no-abs` / `-no-esc` / `-tc X` / `-abs X` / `-esc X`, `-no-haptics`, `-silent`, `-loud` (sound in the self-drive), `-rhythm`.
 
-| | before | now | a GT3-class road car |
-|---|---|---|---|
-| 0-100 km/h | 4.17 s | 3.39 s | about 3.2 s |
-| 0-200 km/h | 9.2 s | 8.3 s | |
-| 100-0 km/h | 32.2 m (1.22 g) | 27.3 m (1.43 g) | 30 to 34 m (ours stops shorter: wide slick-like tyres and a wing) |
-| 200-0 km/h | 117 m | 100 m | |
-| most side force, arrow held, 60 / 100 / 150 km/h | 0.92 / 0.94 / 0.97 g | 1.21 / 1.24 / 1.29 g | 1.3 to 1.6 g |
-| lane change at 100 km/h (arrow left 0.4 s, right 0.4 s) | 2.16 m sideways, heading 0.2 deg left over, slip 2.6 deg | 2.48 m, 0.2 deg, slip 1.7 deg | |
-| lift off in a 150 km/h bend, worst slip | 3.2 deg | 2.9 deg (stable) | |
-| brake hard in a 150 km/h bend, worst slip | 3.0 deg | 2.6 deg (stable) | |
-| full power out of a 40 km/h bend, worst slip | 2.3 deg | 2.7 deg (stable) | |
-| self-driving kilometre at 90 km/h: worst off the line, most side force | 0.14 m, 0.15 g | 0.07 m, 0.15 g | |
-| self-driving kilometre at 200 km/h | 1.05 m, 0.75 g | 0.61 m, 0.75 g | |
-| a 0.25 s tap of the arrow, 20 to 200 km/h | turns 2.7 to 5.2 deg | 2.9 to 4.9 deg | |
+## The numbers (`drive_test.py`, the game's daylight road)
 
-In the game's daylight the tyres now run at wet = 0.3 (the road is drying; before, the level's 0.8 was used): 0-100 in
-3.67 s (was 5.22), 100-0 in 29.1 m (was 38.8), 1.19 g at 100 km/h (was 0.85).
+| | morning | now |
+|---|---|---|
+| **steering by two arrows** | | |
+| touch to 0.1 g at 60 km/h, ms | 25 | 8 |
+| touch to 0.1 g at 120 km/h, ms | 33 | 17 |
+| touch to 0.1 g at 200 km/h, ms | 50 | 25 |
+| a 0.1 s tap at 60 km/h leaves the car turned, degrees | 0.97 | 0.00 |
+| a 0.1 s tap at 120 km/h leaves the car turned, degrees | 0.83 | 0.00 |
+| a 0.1 s tap at 200 km/h leaves the car turned, degrees | 0.60 | 0.00 |
+| a 0.1 s tap at 60 km/h moves it over by, m | 1.11 | 0.40 |
+| a 0.1 s tap at 120 km/h moves it over by, m | 1.84 | 0.38 |
+| a 0.1 s tap at 200 km/h moves it over by, m | 2.20 | 0.38 |
+| a 0.25 s tap at 120 km/h moves it over by, m | 9.01 | 1.33 |
+| let go after 0.5 s at 60: swings back and forth | 0 | 1 |
+| let go after 0.5 s at 120: swings back and forth | 1 | 1 |
+| let go after 0.5 s at 200: swings back and forth | 1 | 1 |
+| someone holding the lane through the bends at 60: most off, m | 0.35 | 0.27 |
+| someone holding the lane through the bends at 120: most off, m | 0.68 | 0.36 |
+| someone holding the lane through the bends at 200: most off, m | 1.47 | 1.25 |
+| hands off in the bends at 90: s until out of the lane | 3.32 | 9.96 |
+| hands off in the bends at 150: s until out of the lane | 2.00 | 4.33 |
+| lane change (3.6 m) at 60: s until there and steady | 2.66 | 2.36 |
+| lane change at 60: too far by, m | 0.76 | 0.68 |
+| lane change (3.6 m) at 120: s until there and steady | 2.58 | 2.33 |
+| lane change at 120: too far by, m | 1.17 | 0.76 |
+| lane change (3.6 m) at 200: s until there and steady | 2.52 | 2.39 |
+| lane change at 200: too far by, m | 1.31 | 0.94 |
+| slalom 1.5 m either side at 60: off its line, m rms | 0.33 | 0.39 |
+| slalom 1.5 m either side at 120: off its line, m rms | 0.59 | 0.28 |
+| tail thrown out at 80, hands off: s until straight | 0.42 | 0.75 |
+| tail thrown out at 150, hands off: s until straight | 0.42 | 0.33 |
+| drives itself at 90: farthest off the line, m | 0.03 | 0.02 |
+| drives itself at 200: farthest off the line, m | 0.42 | 0.19 |
+| 0.8 s of full arrow at 30 km/h turns it, degrees | 28.79 | 49.90 |
+| **pedals** | | |
+| 0 to 100 km/h, s | 3.75 | 3.74 |
+| 0 to 200 km/h, s | 9.17 | 9.13 |
+| 100 to 0, m | 33.89 | 30.02 |
+| 200 to 0, m | 122.96 | 108.30 |
+| a wheel locks at most by, % | 5 | 11 |
+| the last metre a second before standing, most g | 1.37 | 1.00 |
+| off the gas at 100, g | 0.13 | 0.18 |
+| brake held at a stand for 3 s: km/h | -26.11 | -26.18 |
+| **gears** | | |
+| gas on and off to hold 80: gear changes a minute | 74 | 0 |
+| gas on and off to hold 120: gear changes a minute | 82 | 0 |
+| gas on and off to hold 180: gear changes a minute | 162 | 0 |
+| second to third at full gas: ms until the revs are there | 117 | 75 |
+| the nose drops by, degrees | 0.45 | 0.34 |
+| **the rail (13 crashes, 20 to 250 km/h, 4 to 90 degrees)** | | |
+| past the steel at most, mm | 40 | 39 |
+| a jump beyond its own motion, mm | 0.00 | 0.00 |
+| most turn in one frame, degrees | 3.39 | 3.14 |
+| thrown back at most, m/s | 1.34 | 0.38 |
+| 8 s later, gas a third down: farthest from along the road, degrees | 129.19 | 8.66 |
+| 120 km/h at 10 degrees: speed 5 s later on a third of the gas | 132 | 142 |
+| arrow held into the rail at 200, full gas 6 s: km/h | 217 | 195 |
+| into it 2.5 s, 0.3 s away: then stands off the steel by, m | 0.46 | 0.72 |
+| **the body** | | |
+| pushed up 20 mm: it goes past by, % | 17 | 5 |
+| most nod in all, degrees | 1.36 | 1.43 |
+| most lean, degrees | 2.17 | 2.14 |
+| most rise or fall, mm | 34 | 40 |
+| a made-up crest of 1.1 km radius at 250: load left, % | 100 | 63 |
+| nods over a good road at 100 km/h, degrees | 0.28 | 0.09 |
+| **the camera** | | |
+| 0 km/h, straight: pixels | 0.000 | 0.000 |
+| 60 km/h, straight: pixels | 0.033 | 0.022 |
+| 120 km/h, straight: pixels | 0.019 | 0.022 |
+| 250 km/h, straight: pixels | 0.811 | 0.023 |
+| 120 km/h, shoulder: pixels | 5.076 | 0.042 |
+| 120 km/h, gears: pixels | 0.748 | 0.153 |
+| 120 km/h, rail: pixels | 0.503 | 0.066 |
+| 120 km/h, straight: microradians | 2.7 | 0.0 |
+| 120 km/h, straight: micrometres | 36.5 | 56.7 |
+| sinks on the hill at 200 km/h, cm | 91 | 0 |
+| swings past after a bend, degrees | 0.23 | 0.52 |
+| **random drives** | | |
+| 300 of 8 s: most slip off the rails, degrees (over 30 a spin; 1000: a wrong number, or through a rail) | 9.1 | 12.7 |
 
-The body on its springs: 1.56 deg of roll for each g (1644 N moved to the outer front wheel, 1109 N to the outer rear: 60 %
-at the front, as the handling model assumes); 0.99 deg of dive at 1 g of braking (nose 24 mm down, tail 22 mm up); most
-squat in a standing start 0.89 deg; most dive braking from 160 km/h 1.50 deg; 34 mm lower at 250 km/h; a 20 mm step
-settles with 17 % overshoot at 1.6 Hz, the same at 120 and 480 steps a second. Over the road's long waves the body rises
-and falls 5 mm and nods 0.17 deg at 90 km/h, 2.4 mm at 150, under 1 mm at 250; one side on the shoulder at 90 km/h it
-sways 0.24 to 0.41 deg.
+## Not like a real car
 
-What a thumb can do to it (`stress.py`: 400 drives of 8 s each, random arrows and pedals changed every 0.15 to 2 s, started
-at 30 to 250 km/h, a quarter of them with wheels on the gravel; dry, damp 0.3 and wet 0.85; at 20, 30, 60 and 120 frames a
-second): no run reaches 30 degrees between where the car points and where it goes (a spin). The worst is 17.5 deg (before:
-20.7), reversing at full lock at 29 km/h.
+No damage, tyre heat or wear, brake fade, handbrake or manual gears; the squeal and the engine are made up, not recorded from a car; the real kilometre is almost
+flat but for its last hill, so crests are felt little (0.08 g at 250 km/h).
 
-## 4. Launch flags
+## What to look for on the phone
 
-`-no-haptics` (no Taptic Engine); `-no-assist` (no stability help, as before). The self-driving test has no haptics.
-
-## 5. What to look for in the first phone run (nothing here is verified on a phone)
-
-1. Brake hard from speed: the nose should go down about a degree and a half and come back with one small bob when the car
-   stops; a standing start should lift the nose a little under a degree. If the body moves the wrong way, the signs of
-   `pitchB` / `rollB` in `DriveMode.model` are the place.
-2. A lane change: the body leans out of the turn (about 2 deg at full grip), the outer wheels go up into their arches.
-3. At 250 km/h the body sits about 3 cm lower on its wheels than standing still.
-4. Put two wheels on the shoulder: brown dust behind those wheels only, a rumble in the hands, the camera shaking a little,
-   and afterwards dirt on the sills and wheels that stays. Dust should not turn grey when the car comes back onto the road.
-5. A standing start on full throttle: a short puff of grey smoke at the rear wheels; a tick in the hands at each gear.
-6. Full brakes from speed: the anti-lock's pulse in the hands (about twelve a second).
-7. Touch the rail: one heavy knock in the hands, the body rocking toward the rail and back, orange sparks running back along
-   the flank that touches (from the nose corner if the car points into the rail), and a hard buzz while it rubs along.
-8. The car should feel quicker than this morning (0-100 in 3.7 s against 5.2 s) and stop shorter; a tap of an arrow should
-   turn it about as much as before (3 to 5 deg).
-9. If the dust or the smoke looks like squares or flickers, or lies ahead of the car, `spray_vert` (the branch for
-   `sunIrr.w > 0.5`) in `Drive.swift` is the place; `renderer.dust` can be forced to 0 to switch it off. Sparks: `spark_vert`;
-   `renderer.sparks.z` forced to 0 switches them off.
-10. Each up-change under full throttle: the nose drops a little and comes back (a third of a degree), with a tick in the hands.
+1. Touch an arrow for a moment at any speed: the car moves over by a hand's breadth or two and runs straight again. Hold it: it corners, without wobble at the end.
+   If it feels as if somebody else steers, `-lane-help 0.5`, then `-no-lane-help`.
+2. Hold 120 with taps of the gas: no gear changes. 3. Scrape along the rail, pull off it; drive into it square at walking pace and give gas.
+4. The road's end: nothing but the scenery may change. 5. Standing still, and at 200 km/h: the picture must not tremble.
+6. Sound with and without `-old-sound`: is the engine too loud beside the sea, does anything click. 7. Hands: is the hum near the limit welcome or a bother.
 
 ## Live car shading (how the phone draws the car), 23 December
 
