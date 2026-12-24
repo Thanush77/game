@@ -182,23 +182,33 @@ final class Playback {
         float2 p = in.sea.xy; float t = u.r.x; float s = sin(dot(p, float2(0.55, 0.23)) + t * 0.9) + 0.6 * sin(dot(p, float2(-0.31, 0.83)) + t * 1.27 + 1.3) + 0.4 * sin(dot(p, float2(1.37, 0.71)) + t * 1.9);
         return in.uv + float2(0.35, 1.0) * (s * u.r.w * 0.018 * min(in.sea.z, 0.05) * 0.5 / u.size.zw);
     }
+    // The clouds' shadows go over land, road and sea with the wind (24 December, 21:20): how much of the sun a cloud takes there; and a colour under it: what the sun lit goes dark and a little blue, what lay in the shade stays
+    static inline float cl_cloud(float2 p, float t) { p -= float2(6.2, 4.4) * t; float n = sin(0.023 * p.x + 1.4 * sin(0.017 * p.y + 0.6)) + sin(0.027 * p.y - 1.2 * sin(0.019 * p.x + 1.9)) + 0.45 * sin(0.071 * p.x + 0.053 * p.y + 1.1 * sin(0.041 * p.y)); return smoothstep(0.35, 1.25, n); }
+    static inline half3 cl_on(half3 c, half k) { half m = max(c.r, max(c.g, c.b)); return c * mix(half3(1.0h), half3(0.60h, 0.635h, 0.69h), k * smoothstep(0.10h, 0.40h, m)); }
+    static inline half cl_at(float2 uv, float h, constant PBU &u) { if (u.q.y < 1.5 || u.q.w <= 0.0 || h < 8e-4) return 0.0h; float3 dir = u.forward.xyz + u.right.xyz * ((uv.x * 2.0 - 1.0) * u.size.z) - u.up.xyz * ((uv.y * 2.0 - 1.0) * u.size.w); return half(u.q.w * cl_cloud(u.pos.xy / 39.3700787 + dir.xy / h, u.r.x)); }
     // The sea lives (24 December, 21:00; before it moved by less than a pixel): the picture's own waves and foam roll toward the shore, twice over and fading into one another, so that they never jump back;
     // swells of five lengths run through it at the speed water gives them, each only where a pixel is fine enough to show it. What is not water in the picture (boats, buoys, grass before it) stays. u.r.w: how strong
     static inline float pb_wet(float3 c) { return max(smoothstep(0.03, 0.10, c.b - c.r), smoothstep(0.70, 0.85, min(c.r, min(c.g, c.b)))); }
+    // (21:15: every place of the water is found on the sea's own level, where the ray through the picture meets it, not by the pieces' rough depth: the waves run through from piece to piece;
+    // the swells wander in height and direction, come in groups, and break into white where they are high)
     static inline half3 pb_sea(float2 uv, float4 sea, constant PBU &u, texture2d<half> pic, sampler s) {
-        half3 c0 = pic.sample(s, uv).rgb; if (sea.w < 0.5 || u.r.w < 0.01) return c0;
-        float2 dx = dfdx(sea.xy), dy = dfdy(sea.xy); float foot = sqrt(max(dot(dx, dx), dot(dy, dy))), wet = pb_wet(float3(c0)); if (wet <= 0.0) return c0;
-        const float2 to = float2(0.951, 0.310); float2 p = sea.xy; float t = u.r.x, much = min(u.r.w, 1.25);
+        half3 c0 = pic.sample(s, uv).rgb; float3 d = u.forward.xyz + u.right.xyz * ((uv.x * 2.0 - 1.0) * u.size.z) - u.up.xyz * ((uv.y * 2.0 - 1.0) * u.size.w);
+        float far = (u.pos.z / 39.3700787 - 0.1) / max(-d.z, 1e-4); float2 p = u.pos.xy / 39.3700787 + d.xy * far, dx = dfdx(p), dy = dfdy(p); if (sea.w < 0.5 || u.r.w < 0.01 || d.z > -1e-3) return c0;
+        float foot = sqrt(max(dot(dx, dx), dot(dy, dy))), wet = pb_wet(float3(c0)); if (wet <= 0.0) return c0;
+        const float2 to = float2(0.951, 0.310); float t = u.r.x, much = min(u.r.w, 1.25);
         float a = fract(t * 0.2 + 0.16 * sin(0.031 * p.x + 0.047 * p.y) + 0.12 * sin(0.083 * p.y - 0.061 * p.x + 1.0)), b = fract(a + 0.5), wa = 1.0 - abs(2.0 * a - 1.0);
-        float3 d = u.forward.xyz + u.right.xyz * ((uv.x * 2.0 - 1.0) * u.size.z) - u.up.xyz * ((uv.y * 2.0 - 1.0) * u.size.w), q = d / max(sea.z, 1e-5); float3 way = float3(to, 0.0) * (6.0 * min(much, 1.0));
+        float3 q = d * far, way = float3(to, 0.0) * (6.0 * min(much, 1.0));
         float3 qa = q - way * (a - 0.5), qb = q - way * (b - 0.5); float za = max(dot(qa, u.forward.xyz), 0.1), zb = max(dot(qb, u.forward.xyz), 0.1);
         float2 ua = float2(0.5 + 0.5 * dot(qa, u.right.xyz) / (za * u.size.z), 0.5 - 0.5 * dot(qa, u.up.xyz) / (za * u.size.w)), ub = float2(0.5 + 0.5 * dot(qb, u.right.xyz) / (zb * u.size.z), 0.5 - 0.5 * dot(qb, u.up.xyz) / (zb * u.size.w));
         float3 ca = float3(pic.sample(s, ua).rgb), cb = float3(pic.sample(s, ub).rgb); float ka = wa * pb_wet(ca), kb = (1.0 - wa) * pb_wet(cb);
         float3 c = mix(float3(c0), (ca * ka + cb * kb) / max(ka + kb, 1e-4), wet * min(1.5 * (ka + kb), 1.0));
-        const float4 w[5] = { float4(7.0, 0.55, 0.35, 0.0), float4(13.0, 0.8, -0.25, 1.7), float4(24.0, 1.0, 0.12, 3.1), float4(47.0, 0.9, -0.08, 4.4), float4(95.0, 0.7, 0.20, 0.6) }; float sum = 0.0;          // (length, height, turned from the way to the shore, beginning)
-        for (int k = 0; k < 5; k++) { float shows = 1.0 - smoothstep(0.22, 0.5, foot / w[k].x); if (shows <= 0.0) continue; float kk = 6.2831853 / w[k].x, cs = cos(w[k].z), sn = sin(w[k].z); float2 r = float2(to.x * cs - to.y * sn, to.x * sn + to.y * cs);
-            float th = kk * dot(p, r) - sqrt(9.81 * kk) * t + w[k].w, group = 0.6 + 0.4 * sin(0.37 * kk * dot(p, float2(-r.y, r.x)) + 0.21 * th + w[k].w); sum += w[k].y * shows * group * (1.9 * exp(1.2 * (sin(th) - 1.0)) - 0.72); }
-        return half3(clamp(c * (1.0 + 0.22 * much * wet * clamp(sum, -1.4, 2.0)), 0.0, 1.0));
+        const float4 w[5] = { float4(5.3, 0.5, 0.55, 0.0), float4(9.0, 0.7, -0.42, 1.7), float4(17.0, 0.9, 0.22, 3.1), float4(38.0, 0.8, -0.15, 4.4), float4(83.0, 0.5, 0.20, 0.6) }; float sum = 0.0;          // (length, height, turned from the way to the shore, beginning)
+        float r0 = sin(0.013 * p.x - 0.021 * p.y + 0.9) + 0.6 * sin(0.047 * p.y + 0.019 * p.x + 0.11 * t);
+        for (int k = 0; k < 5; k++) { float shows = 1.0 - smoothstep(0.22, 0.5, foot / w[k].x); if (shows <= 0.0) continue; float kk = 6.2831853 / w[k].x, cs = cos(w[k].z), sn = sin(w[k].z), sp = sqrt(9.81 * kk) * t; float2 r = float2(to.x * cs - to.y * sn, to.x * sn + to.y * cs);
+            float al = dot(p, float2(-r.y, r.x)), on = kk * dot(p, r), th = on - sp + w[k].w + 1.1 * sin(0.23 * kk * al + 1.3 * r0 + w[k].w) + 0.9 * r0;
+            float group = 0.5 + 0.5 * sin(0.31 * kk * al + 0.17 * th - 1.7 * r0 + w[k].w) * sin(0.13 * on - 0.35 * sp + 2.0 * r0); sum += w[k].y * shows * (0.25 + 1.1 * group) * (2.1 * exp(1.5 * (sin(th) - 1.0)) - 0.75); }
+        c *= 1.0 + 0.15 * much * wet * clamp(sum, -1.5, 2.2); c = mix(c, float3(0.93, 0.96, 0.97), 0.45 * min(much, 1.0) * wet * smoothstep(1.45, 2.4, sum));
+        return half3(clamp(c, 0.0, 1.0)) * mix(half3(1.0h), half3(0.70h, 0.74h, 0.80h), half(u.q.y > 1.5 ? u.q.w * cl_cloud(p, t) : 0.0));
     }
     // (alpha: the square root of the trust, so that eight bits hold the small ones)
     fragment PBA pba_frag(PBV in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBA o; o.colour = float4(float3(pb_sea(in.uv, in.sea, u, pic, s)), sqrt(in.trust * pb_rim(in.uv))); return o; }
@@ -238,9 +248,9 @@ final class Playback {
     constant bool pf_soft [[function_constant(2)]];          // the view ahead: the picture is finer than the screen there, so it is read twice, as wide as a screen pixel covers of it
     constant bool pf_over [[function_constant(3)]];          // -pb-back-over: what lies behind is laid over by its depth alone, as before
     static inline float2 pf_wide(float2 uv, constant PBU &u) { float2 e = fwidth(uv), one = 1.0 / u.size.xy; return max(e - one, 0.0) * 0.75 + one * 0.18; }
-    struct PF0 { float4 position [[position]]; float2 uv; half gain; };
-    struct PF1 { float4 position [[position]]; float2 uv; half trust [[flat]]; };
-    struct PF2 { float4 position [[position]]; float2 uv; float4 box [[flat]]; half side [[flat]]; half gain; };
+    struct PF0 { float4 position [[position]]; float2 uv; half gain; half cloud; };
+    struct PF1 { float4 position [[position]]; float2 uv; half trust [[flat]]; half wet [[flat]]; };
+    struct PF2 { float4 position [[position]]; float2 uv; float4 box [[flat]]; half side [[flat]]; half gain; half cloud; half wet [[flat]]; };
     struct PF3 { float4 position [[position]]; float2 uv; float4 sea; };
     // The road's sheen, ln: how much brighter it is than straight from above, seen along d under this sun (fitted to 73,000 places of road that two views
     // show, in eleven pairs of views with the road heading 87 to 109 degrees; on stretches left out of the fit 4 % of difference became 1.5 %)
@@ -270,20 +280,22 @@ final class Playback {
     // Its direction veers by some 45 degrees either way over a minute or so and is not the same everywhere; gusts travel with it as fronts, with lulls between them. Every plant answers in its
     // own way: how stiff it is, how it sways across the wind, and when, changes from place to place (three rhythms that never change, weighed differently: so that it stays one
     // smooth field however long it blows, and nothing tears). High crowns swing slowly and far, bushes quickly and little, single leaves flutter.
+    // (24 December, 21:10: twice as far at the crowns, a palm's fronds bend each by themselves; the rhythms change more slowly from place to place, so that the pieces of one crown go together and nothing opens between them)
     static inline float3 pw_wind(float3 at, float z, float t) {
         float turn = 0.64 + 0.50 * sin(0.105 * t + 0.011 * at.x + 0.007 * at.y) + 0.30 * sin(0.231 * t - 0.019 * at.x + 0.013 * at.y + 2.1); float2 w = float2(cos(turn), sin(turn)), side = float2(-w.y, w.x);
         float a = dot(at.xy, float2(0.8, 0.6)), b = dot(at.xy, float2(-0.6, 0.8));
-        float front = 0.46 + 0.30 * sin(0.71 * t - 0.098 * a + 0.03 * b) + 0.22 * sin(1.33 * t - 0.181 * a - 0.05 * b + 1.7) + 0.20 * sin(0.23 * t - 0.02 * a + 4.0); float gust = clamp(front, 0.05, 1.15); gust = 0.16 + 0.95 * gust * gust * (2.4 - 1.3 * gust);          // (squalls run through the trees along the road; between them it nearly rests)
-        float own = sin(0.55 * at.x + 1.5 * sin(0.29 * at.y + 1.0)), own2 = sin(0.49 * at.y - 1.3 * sin(0.31 * at.x + 2.0)), shift = 1.4 * own + 1.1 * own2;          // (this plant's own ways)
-        float high = clamp(z / 7.0, 0.0, 1.35), soft = 0.75 + 0.25 * own;
+        float front = 0.46 + 0.30 * sin(0.71 * t - 0.098 * a + 0.03 * b) + 0.22 * sin(1.33 * t - 0.181 * a - 0.05 * b + 1.7) + 0.20 * sin(0.23 * t - 0.02 * a + 4.0); float gust = clamp(front, 0.05, 1.15); gust = 0.24 + gust * gust * (2.4 - 1.3 * gust);          // (squalls run through the trees along the road; between them it nearly rests)
+        float own = sin(0.21 * at.x + 1.2 * sin(0.17 * at.y + 1.0)), own2 = sin(0.19 * at.y - 1.1 * sin(0.16 * at.x + 2.0)), shift = 1.7 * own + 1.3 * own2;          // (this plant's own ways)
+        float high = clamp(z / 6.5, 0.0, 1.35), soft = 0.75 + 0.25 * own;
         float swing = (0.55 + 0.25 * own) * sin(1.75 * t + shift) + (0.40 - 0.2 * own2) * sin(2.9 * t + 1.7 * shift + 0.6) + 0.22 * sin(4.7 * t - shift + 2.2);
         float cross = 0.6 * sin(2.2 * t + 1.3 * shift + 1.1) + 0.4 * sin(3.6 * t - 0.8 * shift);
-        float2 crown = (w * (0.17 + 0.24 * swing) + side * 0.13 * cross) * (gust * high * high * soft);
-        float low = clamp(z / 1.3, 0.0, 1.0) * (1.0 - 0.45 * clamp((z - 2.0) / 4.0, 0.0, 1.0)), q = 2.4 * own2 + 1.1 * at.x - 0.9 * at.y;          // (bushes, ferns, banana leaves)
-        float2 bush = (w * (0.55 + 0.75 * sin(4.3 * t + q) + 0.40 * sin(6.9 * t - 0.7 * q + 0.8)) + side * 0.55 * sin(5.2 * t + 0.6 * q + 2.0)) * (0.046 * gust * low * (1.25 - 0.45 * own));
-        float lift = min(1.0, max(z, 0.0) / 0.5), f = dot(at, float3(2.7, 2.2, 3.1));
-        float3 leaf = float3(sin(9.1 * t + f), 0.7 * cos(7.7 * t + 0.9 * f + 0.6), 0.8 * sin(10.6 * t - 0.8 * f + 1.1)) * (0.012 * lift * gust * (0.5 + 0.5 * sin(1.3 * t + 0.6 * at.x - 0.4 * at.y)) + 0.0010 * lift);
-        return float3(crown + bush, -dot(crown, crown) * 0.45 + 0.012 * gust * low * sin(3.4 * t + q + 1.0)) + leaf;
+        float2 crown = (w * (0.34 + 0.40 * swing) + side * 0.24 * cross) * (gust * high * high * soft);
+        float low = clamp(z / 1.3, 0.0, 1.0) * (1.0 - 0.45 * clamp((z - 2.0) / 4.0, 0.0, 1.0)), q = 2.4 * own2 + 0.8 * at.x - 0.65 * at.y;          // (bushes, ferns, banana leaves)
+        float2 bush = (w * (0.55 + 0.75 * sin(4.3 * t + q) + 0.40 * sin(6.9 * t - 0.7 * q + 0.8)) + side * 0.55 * sin(5.2 * t + 0.6 * q + 2.0)) * (0.085 * gust * low * (1.25 - 0.45 * own));
+        float lift = min(1.0, max(z, 0.0) / 0.5), f = dot(at, float3(2.7, 2.2, 3.1)), p = dot(at, float3(0.9, -0.7, 0.8));
+        float3 leaf = float3(sin(9.1 * t + f), 0.7 * cos(7.7 * t + 0.9 * f + 0.6), 0.8 * sin(10.6 * t - 0.8 * f + 1.1)) * (0.016 * lift * gust * (0.5 + 0.5 * sin(1.3 * t + 0.6 * at.x - 0.4 * at.y)) + 0.0010 * lift);
+        float3 frond = float3(sin(3.9 * t + p), 0.8 * sin(4.4 * t - 0.9 * p + 1.0), sin(4.9 * t + 1.1 * p + 2.0)) * (0.05 * gust * high);
+        return float3(crown + bush, -dot(crown, crown) * 0.45 + 0.012 * gust * low * sin(3.4 * t + q + 1.0)) + leaf + frond;
     }
     // clip: the corner in the picture (pixels from its middle), 1/depth, 1 -> the screen; everything in pb_vert is linear in these
     static inline float4 pf_at(const device PBQ &q, uint vid, constant PBU &u, bool wind, thread float2 &uv, thread float &h) {
@@ -309,18 +321,18 @@ final class Playback {
         float s = float(q.at.z), h = q.w.x + (abs(q.w.y) + abs(q.w.z)) * s * 0.5; if (u.forward.w <= 0.0 || h < 0.09) return p;
         float2 m = float2(q.at.xy) + s * 0.5 - 0.5 * u.size.xy; float w = (u.clip * float4(m, h, 1.0)).w; if (w > u.forward.w * 39.3700787 * h) return p;
         float2 e = m / u.size.xy * 2.0; float up = u.pos.z / 39.3700787 + (u.forward.z + u.right.z * e.x * u.size.z - u.up.z * e.y * u.size.w) / h - u.r.y; return up > 1.0 ? float4(0.0, 0.0, -1.0, 1.0) : p; }
-    vertex PF0 pf_still(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_open(pf_at(quads[vid >> 2], vid, u, false, uv, h), quads[vid >> 2], u); r.uv = uv; r.gain = pf_gain(uv, h, u); return r; }
-    vertex PF0 pf_wind(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_open(pf_at(quads[vid >> 2], vid, u, true, uv, h), quads[vid >> 2], u); r.uv = uv; r.gain = 1.0h; return r; }
+    vertex PF0 pf_still(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_open(pf_at(quads[vid >> 2], vid, u, false, uv, h), quads[vid >> 2], u); r.uv = uv; r.gain = pf_gain(uv, h, u); r.cloud = cl_at(uv, h, u); return r; }
+    vertex PF0 pf_wind(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_open(pf_at(quads[vid >> 2], vid, u, true, uv, h), quads[vid >> 2], u); r.uv = uv; r.gain = 1.0h; r.cloud = cl_at(uv, h, u); return r; }
     vertex PF1 pf_back(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) {
-        const device PBQ &q = quads[vid >> 2]; PF1 r; float2 uv; float h; r.position = pf_at(q, vid, u, true, uv, h); r.uv = uv; uint k = q.at.w & 7; r.trust = k == 3 ? 0.004h : (k == 4 ? 0.0005h : 1.0h); return r; }
+        const device PBQ &q = quads[vid >> 2]; PF1 r; float2 uv; float h; r.position = pf_at(q, vid, u, true, uv, h); r.uv = uv; uint k = q.at.w & 7; r.trust = k == 3 ? 0.004h : (k == 4 ? 0.0005h : 1.0h); r.wet = (q.at.w >> 3) == 2 ? 1.0h : 0.0h; return r; }
     static inline PF2 pf_edge(const device PBQ &q, uint vid, constant PBU &u, bool wind) {
-        PF2 r; float2 uv; float h; r.position = pf_open(pf_at(q, vid, u, wind, uv, h), q, u); r.uv = uv; r.gain = wind ? 1.0h : pf_gain(uv, h, u); r.side = (q.at.w & 7) == 1 ? 1.0h : -1.0h;
+        PF2 r; float2 uv; float h; r.position = pf_open(pf_at(q, vid, u, wind, uv, h), q, u); r.uv = uv; r.gain = wind ? 1.0h : pf_gain(uv, h, u); r.cloud = cl_at(uv, h, u); r.wet = (q.at.w >> 3) == 2 ? 1.0h : 0.0h; r.side = (q.at.w & 7) == 1 ? 1.0h : -1.0h;
         r.box = float4(float2(q.at.xy) + 0.5, float2(q.at.xy) + float(q.at.z) - 0.5) / u.size.xyxy; return r; }
     vertex PF2 pf_cut(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { return pf_edge(quads[vid >> 2], vid, u, false); }
     vertex PF2 pf_cutwind(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { return pf_edge(quads[vid >> 2], vid, u, true); }
     vertex PF3 pf_sea(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) {
         PF3 r; float2 uv; float h; r.position = pf_at(quads[vid >> 2], vid, u, false, uv, h); r.uv = uv; r.sea = float4(0.0);
-        if (h > 2e-3) { float3 dir = u.forward.xyz + u.right.xyz * ((uv.x * 2.0 - 1.0) * u.size.z) - u.up.xyz * ((uv.y * 2.0 - 1.0) * u.size.w); r.sea = float4(u.pos.xy / 39.3700787 + dir.xy / h, h, 1.0); }
+        { float3 dir = u.forward.xyz + u.right.xyz * ((uv.x * 2.0 - 1.0) * u.size.z) - u.up.xyz * ((uv.y * 2.0 - 1.0) * u.size.w); r.sea = float4(u.pos.xy / 39.3700787 + dir.xy / max(h, 1e-5), h, 1.0); }
         return r; }
     struct PFO { half4 a [[color(0)]]; half4 b [[color(1)]]; };          // (the pipeline's masks say which of the two is written)
     static inline PFO pf_out(half3 c, half t) { PFO o; o.a = half4(c, t); o.b = pf_alone ? half4(0.0h) : o.a; return o; }
@@ -328,8 +340,8 @@ final class Playback {
     static inline half3 pf_road(half3 c, half gain) { return c * mix(gain, 1.0h, smoothstep(0.50h, 0.80h, c.g)); }
     fragment PFO pf_plain_f(PF0 in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv)));
-        if (pf_soft) { float2 r = pf_wide(in.uv, u); return pf_out(pf_road((pic.sample(s, in.uv - r).rgb + pic.sample(s, in.uv + r).rgb) * 0.5h, in.gain), t); }
-        return pf_out(pf_road(pic.sample(s, in.uv).rgb, in.gain), t); }
+        if (pf_soft) { float2 r = pf_wide(in.uv, u); return pf_out(cl_on(pf_road((pic.sample(s, in.uv - r).rgb + pic.sample(s, in.uv + r).rgb) * 0.5h, in.gain), in.cloud), t); }
+        return pf_out(cl_on(pf_road(pic.sample(s, in.uv).rgb, in.gain), in.cloud), t); }
     // (what lies behind never goes over what the same view sees in front: laid on by its rough depth it did, on 8 pixels in 100: stubs of white line on the
     // road, grey blots between far palms. For what lies behind, pf_soft says that it goes into the view behind's colour)
     fragment PFO pf_back_f(PF1 in [[stage_in]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { if (!pf_over && (pf_soft ? da.a : db.a) > 0.3h) discard_fragment(); float t = in.trust; if (pf_rim) t *= pb_rim(in.uv); return pf_out(pic.sample(s, in.uv).rgb, half(sqrt(t))); }
@@ -339,7 +351,7 @@ final class Playback {
         if (pf_soft) {          // (each of the two samples only where it shows the same half: else threads of the other's colour stay along its old outline)
             half4 p = pic.sample(s, clamp(in.uv - r, in.box.xy, in.box.zw)), q = pic.sample(s, clamp(in.uv + r, in.box.xy, in.box.zw)); half lim = half(u.q.x);
             if ((p.a - lim) * in.side < 0.0h) p = c; if ((q.a - lim) * in.side < 0.0h) q = c; c.rgb = (p.rgb + q.rgb) * 0.5h; }
-        half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); return pf_out(pf_road(c.rgb, in.gain), t); }
+        half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); return pf_out(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : cl_on(pf_road(c.rgb, in.gain), in.cloud), t); }
     // The nearer half of a square with an edge in it, laid over what this view has already there by how much of each pixel it covers
     fragment PFO pf_edge_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); half e = clamp((c.a - 0.06h) * 1.13636h, 0.0h, 1.0h); if (e < 0.03h) discard_fragment();
@@ -348,7 +360,7 @@ final class Playback {
         if (pf_soft) {
             float2 r = pf_wide(in.uv, u); half4 p = pic.sample(s, clamp(in.uv - r, in.box.xy, in.box.zw)), q = pic.sample(s, clamp(in.uv + r, in.box.xy, in.box.zw));
             if (p.a < c.a * 0.6h) p = c; if (q.a < c.a * 0.6h) q = c; c.rgb = (p.rgb + q.rgb) * 0.5h; }
-        half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); half4 on = half4(pf_road(c.rgb, in.gain), t);
+        half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); half4 on = half4(cl_on(pf_road(c.rgb, in.gain), in.cloud), t);
         PFO o; o.a = mix(da, on, e); o.b = pf_alone ? db * (1.0h - e) : mix(db, on, e); return o;
     }
     fragment PFO pf_sea_f(PF3 in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
@@ -558,15 +570,15 @@ final class Playback {
     static inline half3 rg_road(half3 c, half gain) { return c * mix(gain, 1.0h, smoothstep(0.50h, 0.80h, c.g)); }          // (as pf_road: white paint is dull from every side)
     static inline float rg_rimmed(float2 uv) { float2 a = smoothstep(0.0, 0.09, uv) * smoothstep(0.0, 0.09, 1.0 - uv); return a.x * a.y; }          // (0.09: as wide as arrange() sorts the rim apart)
     fragment RGO rg_plain_f(PF0 in [[stage_in]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]], half4 oa [[color(0)]], half4 ob [[color(1)]]) {
-        float r = rg_rim ? rg_rimmed(in.uv) : 1.0; return rg_out(rg_road(pic.sample(s, in.uv).rgb, in.gain), g.x, r, true, oa, ob); }
+        float r = rg_rim ? rg_rimmed(in.uv) : 1.0; return rg_out(cl_on(rg_road(pic.sample(s, in.uv).rgb, in.gain), in.cloud), g.x, r, true, oa, ob); }
     fragment RGO rg_cut_f(PF2 in [[stage_in]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]], half4 oa [[color(0)]], half4 ob [[color(1)]]) {
         half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((c.a - half(g.y)) * in.side < 0.0h) discard_fragment();          // (g.y: as u.q.x in pf_cut_f)
-        float r = rg_rim ? rg_rimmed(in.uv) : 1.0; return rg_out(rg_road(c.rgb, in.gain), g.x, r, true, oa, ob); }
+        float r = rg_rim ? rg_rimmed(in.uv) : 1.0; return rg_out(cl_on(rg_road(c.rgb, in.gain), in.cloud), g.x, r, true, oa, ob); }
     // (the nearer half of an edge out of a soft pack: as pf_edge_f)
     fragment RGO rg_edge_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]], half4 oa [[color(0)]], half4 ob [[color(1)]]) {
         half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); float e = clamp((float(c.a) - 0.06) * 1.13636, 0.0, 1.0); if (e < 0.03) discard_fragment();
         float2 pixel = 0.5 / u.size.xy, low = in.box.xy - pixel, high = in.box.zw + pixel; if (e < 0.9 && (in.uv.x < low.x || in.uv.y < low.y || in.uv.x >= high.x || in.uv.y >= high.y)) discard_fragment();
-        float r = rg_rim ? rg_rimmed(in.uv) : 1.0; return rg_out(rg_road(c.rgb, in.gain), g.x, r * e, true, oa, ob); }
+        float r = rg_rim ? rg_rimmed(in.uv) : 1.0; return rg_out(cl_on(rg_road(c.rgb, in.gain), in.cloud), g.x, r * e, true, oa, ob); }
     fragment RGO rg_sea_f(PF3 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]], half4 oa [[color(0)]], half4 ob [[color(1)]]) {
         PBV w; w.uv = in.uv; w.sea = in.sea; float r = rg_rim ? rg_rimmed(in.uv) : 1.0; return rg_out(pb_sea(w.uv, w.sea, u, pic, s), g.x, r, true, oa, ob); }
     fragment RGO rg_back_f(PF1 in [[stage_in]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]], half4 oa [[color(0)]], half4 ob [[color(1)]]) {
@@ -599,31 +611,56 @@ final class Playback {
         return mix(1.0, clamp(least * 4.84, 5e-4, 1.0), g.z) * (rg_rim ? max(rg_rimmed(uv), 1e-4) : 1.0); }
     static inline SHO sh_put(half3 c, float w, half near) { SHO o; o.c = half4(c, sh_root(w)); o.w = half2(0.0h, near); return o; }
     fragment SHO sh_plain_f(PF0 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
-        return sh_put(rg_road(pic.sample(s, in.uv).rgb, in.gain), sh_plain(in.uv, dfdx(in.uv) * u.size.xy, dfdy(in.uv) * u.size.xy, g), sh_near(in.position.z)); }
+        return sh_put(cl_on(rg_road(pic.sample(s, in.uv).rgb, in.gain), in.cloud), sh_plain(in.uv, dfdx(in.uv) * u.size.xy, dfdy(in.uv) * u.size.xy, g), sh_near(in.position.z)); }
     fragment SHO sh_sea_f(PF3 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; PBV w; w.uv = in.uv; w.sea = in.sea;
         return sh_put(pb_sea(w.uv, w.sea, u, pic, s), sh_plain(in.uv, dx, dy, g), sh_near(in.position.z)); }
     fragment SHO sh_cut_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((c.a - half(g.y)) * in.side < 0.0h) discard_fragment();
-        return sh_put(rg_road(c.rgb, in.gain), sh_plain(in.uv, dx, dy, g), sh_near(in.position.z)); }
+        return sh_put(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : cl_on(rg_road(c.rgb, in.gain), in.cloud), sh_plain(in.uv, dx, dy, g), sh_near(in.position.z)); }
     fragment SHO sh_back_f(PF1 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half2 tw [[color(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; if (tw.y > 0.0h) discard_fragment();          // (never over what the picture sees in front)
-        return sh_put(pic.sample(s, in.uv).rgb, sh_plain(in.uv, dx, dy, g) * (in.trust > 0.002h ? 2e-5 : 4e-6), -sh_near(in.position.z)); }
+        return sh_put(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : pic.sample(s, in.uv).rgb, sh_plain(in.uv, dx, dy, g) * (in.trust > 0.002h ? 2e-5 : 4e-6), -sh_near(in.position.z)); }
     fragment SHO sh_edge_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half4 tc [[color(2)]], half2 tw [[color(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy;
         half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); float e = clamp((float(c.a) - 0.06) * 1.13636, 0.0, 1.0); if (e < 0.03) discard_fragment();
         float2 pixel = 0.5 / u.size.xy, low = in.box.xy - pixel, high = in.box.zw + pixel; if (e < 0.9 && (in.uv.x < low.x || in.uv.y < low.y || in.uv.x >= high.x || in.uv.y >= high.y)) discard_fragment();
-        float w = sh_plain(in.uv, dx, dy, g), was = float(tc.a); was *= was; was *= was; half3 on = rg_road(c.rgb, in.gain); half near = sh_near(in.position.z);
+        float w = sh_plain(in.uv, dx, dy, g), was = float(tc.a); was *= was; was *= was; half3 on = cl_on(rg_road(c.rgb, in.gain), in.cloud); half near = sh_near(in.position.z);
         if (tc.a <= 0.0h) return sh_put(on, w * e, near);
         return sh_put(mix(tc.rgb, on, half(e)), mix(was, w, e), e > 0.5 ? near : tw.y); }
     struct SHL { half4 mean [[color(1)]]; half4 c [[color(2)]]; half2 w [[color(3)]]; float depth [[depth(any)]]; };
     vertex PBF sh_all(uint v [[vertex_id]]) { PBF o; o.position = float4(v == 1 ? 3.0 : -1.0, v == 2 ? 3.0 : -1.0, 1.0, 1.0); return o; }
+    // ---- The road by itself (24 December, 21:30): one picture of it from above for the whole kilometre, 6 mm to a pixel, put together from all that the ring's pictures saw of it (playback/road.py). Where the camera is
+    // swung round the car it lies under everything: no hole in it, no patches of other pictures. u.a: where it begins, metres from slice to slice, a slice's length, its right edge (metres left of the lane's middle); u.b: how wide it is, how far from the camera it is shown, the clock, the clouds
+    struct RDU { float4x4 vp; float4 eye; float4 a; float4 b; };
+    struct RDC { packed_float3 at; packed_float2 sl; packed_float2 dir; };
+    struct RDV { float4 position [[position]]; float3 at; float2 sl; float2 dir; };
+    static inline float rd_depth(float near) { return clamp(0.2 + 0.8 * (1.0 - (near * 1.03 + 0.003) * 0.3048), 0.0, 1.0); }
+    vertex RDV rd_vert(uint vid [[vertex_id]], const device RDC *c [[buffer(0)]], constant RDU &u [[buffer(1)]]) { RDV r; r.at = float3(c[vid].at); r.sl = float2(c[vid].sl); r.dir = float2(c[vid].dir); r.position = u.vp * float4(r.at * 39.3700787, 1.0); r.position.z = r.position.w - 9.6; return r; }
+    struct SHR { half4 mean [[color(1)]]; half2 w [[color(3)]]; float depth [[depth(any)]]; };
+    fragment SHR rd_frag(RDV in [[stage_in]], constant RDU &u [[buffer(1)]], texture2d_array<half> road [[texture(0)]]) {
+        constexpr sampler sm(filter::linear, mip_filter::linear, max_anisotropy(6), address::clamp_to_edge);
+        float3 d = in.at - u.eye.xyz; float far = length(d), grain = fract(52.9829189 * fract(dot(in.position.xy, float2(0.06711056, 0.00583715))));
+        float2 uv = float2((in.sl.y - u.a.w) / u.b.x, (in.sl.x - u.a.x) / u.a.z), dx = dfdx(uv), dy = dfdy(uv);
+        if (far > u.b.y * mix(0.6, 1.0, grain) || in.sl.y < -3.18 || in.sl.y > 6.85) discard_fragment();
+        float k = clamp(floor((in.sl.x - u.a.x - 0.5 * (u.a.z - u.a.y)) / u.a.y), 0.0, float(road.get_array_size() - 1)); uv.y -= k * u.a.y / u.a.z; if (uv.y < 0.0 || uv.y > 1.0) discard_fragment();
+        half3 c = road.sample(sm, uv, uint(k), gradient2d(dx, dy)).rgb; if (c.g < 0.02h) discard_fragment(); float2 way = normalize(in.dir);
+        float e = rg_sheen(d / far) - rg_sheen(float3(way * 0.943858, -0.330350)); c *= mix(half(clamp(exp(e), 0.7, 1.4)), 1.0h, smoothstep(0.50h, 0.80h, c.g)); if (u.b.w > 0.0) c = cl_on(c, half(u.b.w * cl_cloud(in.at.xy, u.b.z)));
+        SHR o; o.mean = half4(c, 1024.0h); half near = sh_near(in.position.z); o.w = half2(near, 0.0h); o.depth = rd_depth(float(near)); return o; }
     fragment SHL sh_lay(PBF in [[stage_in]], constant float4 &g [[buffer(2)]], half4 mean [[color(1)]], half4 c [[color(2)]], half2 w [[color(3)]]) {
-        float k = float(c.a), sum = float(mean.a); k *= k; k *= k; k = max(k * g.x - SH_LEAST * sum, 0.0); SHL o; float n = sum + k; half q = k > 0.0 ? half(k / n) : 0.0h;
-        o.mean = half4(mix(mean.rgb, c.rgb, q), half(n)); o.w = half2(mix(w.x, abs(w.y), q), 0.0h); o.c = half4(0.0h); o.depth = g.w <= SH_LEAST * n ? 0.0 : 1.0; return o; }          // (1: free for the next picture; 0: shut)
+        float k = float(c.a), sum = float(mean.a); k *= k; k *= k; SHL o; o.c = half4(0.0h);
+        if (sum > 512.0) {          // the road's own sheet lies here: only what stands before it comes over it (Road: rd_frag); everything behind is not even shaded
+            if (k * g.x > 1.5 && w.y > w.x * 1.02h) { o.mean = half4(c.rgb, half(k * g.x)); o.w = half2(w.y, 0.0h); o.depth = 1.0; } else { o.mean = mean; o.w = half2(w.x, 0.0h); o.depth = rd_depth(float(w.x)); } return o; }
+        k = max(k * g.x - SH_LEAST * sum, 0.0); float n = sum + k; half q = k > 0.0 ? half(k / n) : 0.0h;
+        o.mean = half4(mix(mean.rgb, c.rgb, q), half(n)); o.w = half2(mix(w.x, abs(w.y), q), 0.0h); o.depth = g.w <= SH_LEAST * n ? 0.0 : 1.0; return o; }          // (1: free for the next picture; 0: shut)
     struct SHE { half4 colour [[color(0)]]; float depth [[depth(any)]]; };
-    fragment SHE sh_end(PBF in [[stage_in]], constant RGD &d [[buffer(2)]], half4 mean [[color(1)]], half2 w [[color(3)]]) {
-        SHE o; if (mean.a > 0.0h) { o.colour = half4(mean.rgb, 1.0h); o.depth = clamp(0.2 + 0.8 * (1.0 - float(w.x) * 0.3048), 0.0, 1.0); } else { o.colour = half4(rg_sky(in.position.xy, d), 1.0h); o.depth = 1.0; } return o; }
+    // (hole: the camera against the panorama's own place, metres, w: how far it is from the one panorama to the next, below nought: there is none)
+    static inline half3 sh_hole(float2 at, constant RGD &d, float4 hole, texture2d<half> a, texture2d<half> b, sampler s) {
+        if (hole.w < 0.0) return rg_sky(at, d); float2 e = float2(at.x / d.ahead.w * 2.0 - 1.0, 1.0 - at.y / d.right.w * 2.0); float3 l = normalize(d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y);
+        float t = 9.0; if (l.z < -0.02) t = min(t, max(hole.z + 0.75, 0.3) / -l.z); float3 r = normalize(hole.xyz + l * t); float2 uv = float2(0.5 - atan2(r.y, r.x) * 0.15915494, acos(clamp(r.z, -1.0, 1.0)) * 0.31830989);
+        return mix(a.sample(s, uv, level(0.0)).rgb, b.sample(s, uv, level(0.0)).rgb, half(hole.w)); }
+    fragment SHE sh_end(PBF in [[stage_in]], constant RGD &d [[buffer(2)]], constant float4 &hole [[buffer(3)]], texture2d<half> pa [[texture(1)]], texture2d<half> pb [[texture(2)]], sampler ps [[sampler(1)]], half4 mean [[color(1)]], half2 w [[color(3)]]) {
+        SHE o; if (mean.a > 0.0h) { o.colour = half4(mean.rgb, 1.0h); o.depth = clamp(0.2 + 0.8 * (1.0 - float(w.x) * 0.3048), 0.0, 1.0); } else { o.colour = half4(sh_hole(in.position.xy, d, hole, pa, pb, ps), 1.0h); o.depth = 1.0; } return o; }
     // The car from any side: one of the pictures taken round it, laid on the car's own axes as pk_vert does it. g: how much of it shows; the wheels' turn
     // (rad) on the left and on the right, how far they turn while a frame stands (rad)
     constant float RK_FRONT = 1.41, RK_REAR = -1.245, RK_UP = 0.362, RK_RIM = 0.272;          // (the axles and the rims' size in the car's axes, metres)
@@ -718,7 +755,24 @@ final class Playback {
     /// How much wind there is now: a breath while the car stands (it comes up in two or three seconds), none while it drives.
     private var air: Float = 0; private let oldWind = LaunchArgs.all.contains("-old-wind"), noonWind = LaunchArgs.all.contains("-wind-noon")
     private var swellNow: Float { if oldWind { return 1 }; let more: Float = noonWind ? 0.3 : 1.35; return 0.35 + more * air }
-    private var windSays: SIMD4<Float> { if oldWind { return SIMD4<Float>(1, 1, 1, 1) }; if noonWind { return SIMD4<Float>(1, 0.3, 0.4, 0.5) }; return SIMD4<Float>(1, 2, 1, 1) }          // (u.q in pf_at; 2: pw_wind)
+    /// The clouds' shadows: how much of the sun they take (-no-clouds: none), and the same field as cl_cloud, for the car.
+    private static let clouds: Float = LaunchArgs.all.contains("-no-clouds") ? 0 : 0.8
+    static func cloud(_ x: Float, _ y: Float, _ t: Float) -> Float {
+        if clouds <= 0 || LaunchArgs.all.contains("-old-wind") || LaunchArgs.all.contains("-wind-noon") { return 0 }
+        let px: Float = x - 6.2 * t, py: Float = y - 4.4 * t; let a: Float = sin(0.023 * px + 1.4 * sin(0.017 * py + 0.6)), b: Float = sin(0.027 * py - 1.2 * sin(0.019 * px + 1.9)), c: Float = 0.45 * sin(0.071 * px + 0.053 * py + 1.1 * sin(0.041 * py))
+        let q: Float = max(0, min(1, (a + b + c - 0.35) / 0.9)); return clouds * q * q * (3 - 2 * q)
+    }
+    /// The road's own sheet (Road.swift); -no-road-sheet: none, -road-far M: how far from the camera it is shown, -road-always: also when the camera looks straight ahead.
+    private var roadSheet: RoadSheet?; private static let roadAlways: Bool = LaunchArgs.all.contains("-road-always")
+    private static let roadFar: Float = { let a: [String] = LaunchArgs.all; if let k = a.firstIndex(of: "-road-far"), k + 1 < a.count, let x = Float(a[k + 1]) { return x }; return 26 }()
+    /// What the wind moves and what is sea, by picture (playback/tags.py -> playback-car/tags.bin); -old-tags: the packs' own marks.
+    private var tagAt: [String: (Int, Int)] = [:], tagBytes = Data()
+    private func openTags(_ folder: URL) {
+        if LaunchArgs.all.contains("-old-tags") { return }
+        guard let j = try? Data(contentsOf: folder.appendingPathComponent("tags.json")), let o = (try? JSONSerialization.jsonObject(with: j)) as? [String: [Int]], let b = try? Data(contentsOf: folder.appendingPathComponent("tags.bin"), options: .alwaysMapped) else { return }
+        var m: [String: (Int, Int)] = [:]; for (k, v) in o where v.count == 2 && v[0] >= 0 && v[0] + v[1] <= b.count { m[k] = (v[0], v[1]) }; lock.lock(); tagBytes = b; tagAt = m; lock.unlock()
+    }
+    private var windSays: SIMD4<Float> { if oldWind { return SIMD4<Float>(1, 1, 1, 1) }; if noonWind { return SIMD4<Float>(1, 0.3, 0.4, 0.5) }; return SIMD4<Float>(1, 2, 1, Playback.clouds) }          // (u.q in pf_at; 2: pw_wind)
     private let stillAir = LaunchArgs.all.contains("-playback-still"), noOver = LaunchArgs.all.contains("-playback-bare"), costRun = LaunchArgs.all.contains("-playback-cost")
     private let keepFile = LaunchArgs.all.contains("-pb-file-order")
     /// What is drawn over the pictures is being said into their own pass (its pipelines must know the second colour: Drive.swift, Alive.swift).
@@ -764,6 +818,7 @@ final class Playback {
         if !LaunchArgs.all.contains("-no-ring") {
             for f in [levelFolder.appendingPathComponent("playback-ring"), documents.appendingPathComponent("playback-ring")] where ring.isEmpty { openRing(f) }
         }
+        for f in [levelFolder.appendingPathComponent("playback-car"), documents.appendingPathComponent("playback-car")] where tagAt.isEmpty { openTags(f) }
         if views.isEmpty, k + 1 < LaunchArgs.all.count, LaunchArgs.all[k + 1].hasPrefix("http"), let base = URL(string: LaunchArgs.all[k + 1]) { fetch(from: base, to: kept) }
         do {
             if CarBody.wanted, let f = ringFolder, FileManager.default.fileExists(atPath: f.appendingPathComponent("body.json").path) {          // (the car as one solid body: Body.swift)
@@ -780,6 +835,7 @@ final class Playback {
             let l = MTLDepthStencilDescriptor(); l.depthCompareFunction = .lessEqual; l.isDepthWriteEnabled = false; depthLook = device.makeDepthStencilState(descriptor: l)
             let sd = MTLSamplerDescriptor(); sd.minFilter = .linear; sd.magFilter = .linear; sd.mipFilter = .notMipmapped; sd.sAddressMode = .clampToEdge; sd.tAddressMode = .clampToEdge
             sampler = device.makeSamplerState(descriptor: sd); warm(.bgra8Unorm); warmRest(.bgra8Unorm); if !ring.isEmpty { warmRing(.bgra8Unorm) }
+            if !LaunchArgs.all.contains("-no-road-sheet") { for f in [levelFolder.appendingPathComponent("playback-car"), documents.appendingPathComponent("playback-car")] where roadSheet == nil { roadSheet = RoadSheet(device: device, folder: f) } }
             if !LaunchArgs.all.contains("-playback-old-shadow") || costRun { carShadow = CarShadow(device: device, levelFolder: levelFolder) }
         } catch { NSLog("CELLS PLAYBACK shader: %@", "\(error)"); return nil }
         NSLog("CELLS PLAYBACK views=%lld cars=%lld state=%@", Int64(views.count), Int64(cars.count), fetchState)
@@ -917,7 +973,8 @@ final class Playback {
         guard n > 0, n < 1 << 20, let out = device.makeBuffer(length: n * 20, options: .storageModeShared) else { return nil }
         let dst: UnsafeMutableRawPointer = out.contents(); let W = Float(size.0), H = Float(size.1), across: Int = (size.0 + 127) / 128
         let rimX: Float = 0.09 * W + 2, rimY: Float = 0.09 * H + 2
-        var keys = [UInt64](); keys.reserveCapacity(n)
+        var keys = [UInt64](); keys.reserveCapacity(n); lock.lock(); let tag = tagAt[v.name], tags: Data = tagBytes; lock.unlock()
+        if let (from, count) = tag, count == n { tags.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in for i in 0..<n { let o: Int = i * 20 + 6; let f: UInt16 = src.load(fromByteOffset: o, as: UInt16.self); src.storeBytes(of: (f & 7) | (UInt16(raw[from + i]) << 3), toByteOffset: o, as: UInt16.self) } } }
         for i in 0..<n {
             let at: Int = i * 20
             let xi: Int = Int(src.load(fromByteOffset: at, as: UInt16.self)), yi: Int = Int(src.load(fromByteOffset: at + 2, as: UInt16.self))
@@ -1846,14 +1903,14 @@ final class Playback {
 
     private func openRing(_ f: URL) {
         guard let d = try? Data(contentsOf: f.appendingPathComponent("index.json")), let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any], let list = j["views"] as? [[String: Any]] else { return }
-        var lines = [[RingView]](repeating: [], count: 10)
+        var lines = [[RingView]](repeating: [], count: 18)
         for x in list {
-            guard let v = view(x), let face = (x["face"] as? NSNumber)?.intValue, face >= 1, face <= 10, let at = vec(x["car"]), let yw = x["yaw"] as? NSNumber,
+            guard let v = view(x), let face = (x["face"] as? NSNumber)?.intValue, face >= 1, face <= 18, let at = vec(x["car"]), let yw = x["yaw"] as? NSNumber,
                   let sz = x["size"] as? [NSNumber], sz.count == 2, let tn = x["tan"] as? [NSNumber], tn.count == 2 else { continue }
             lines[face - 1].append(RingView(v: v, car: at, yaw: yw.floatValue, size: (sz[0].intValue, sz[1].intValue), tan: (tn[0].floatValue, tn[1].floatValue)))
         }
-        for k in 0..<10 { lines[k].sort { $0.v.s < $1.v.s } }
-        farRow = lines[8]; lines[8] = []          // (9: the road's own views from the far lane)
+        for k in 0..<18 { lines[k].sort { $0.v.s < $1.v.s } }
+        farRow = lines[8]; for k in 10..<18 { farRow += lines[k]; lines[k] = [] }; lines[8] = []          // (9: the road's own views from the far lane; 11 to 18: round a car standing there)
         let low: [[RingView]] = lines.filter { ($0.first?.v.forward.z ?? 0) < -0.6 }, main: [[RingView]] = lines.filter { ($0.first?.v.forward.z ?? -1) >= -0.6 }
         guard let one = main.first, one.count >= 2, main.count >= 3, main.allSatisfy({ $0.count == one.count }) else { return }          // (every place has all its ways)
         let feet: [[RingView]] = low.filter { $0.count == one.count }; lines = main + feet; ringLow = feet.count; ringSoft = ((j["soft"] as? NSNumber)?.intValue ?? 0) > 0
@@ -2083,7 +2140,7 @@ final class Playback {
         } }
         if !noFarRow { for q in farRow where abs(q.v.pos.x - p.x) < reach && abs(q.v.pos.y - p.y) < reach {
             let d: Float = simd_length(q.v.pos - p); if d >= reach || apart(heading, atan2(q.v.forward.y, q.v.forward.x)) > atan(q.tan.0) + half { continue }
-            guard let h = ringHeld[q.v.name], h.starts.count == 17 else { continue }; all.append(One(v: q.v, h: h, size: q.size, tan: q.tan, far: d, low: false, road: -1))
+            guard let h = ringHeld[q.v.name], h.starts.count == 17 else { continue }; all.append(One(v: q.v, h: h, size: q.size, tan: q.tan, far: d, low: q.v.forward.z < -0.6, road: -1))
         } }
         for j in max(0, best - 5)...min(views.count - 1, best + 5) {
             let v: View = views[j]; let d: Float = simd_length(v.pos - p); if d >= reach || apart(heading, atan2(v.forward.y, v.forward.x)) > atan(tanH) + half { continue }
@@ -2116,7 +2173,7 @@ final class Playback {
     private func beside(_ p: SIMD3<Float>, _ best: Int) -> Float {
         guard !farRow.isEmpty, !noFarRow else { return 0 }
         let v: View = views[best]; let left: Float = -simd_dot(p - v.pos, v.right); if left < 0.3 { return 0 }
-        lock.lock(); let there: Bool = farRow.contains { abs($0.v.pos.x - p.x) < 7 && abs($0.v.pos.y - p.y) < 7 && ringHeld[$0.v.name] != nil }; lock.unlock(); if !there { return 0 }
+        lock.lock(); let there: Bool = farRow.contains { $0.v.name.hasPrefix("r9") && abs($0.v.pos.x - p.x) < 7 && abs($0.v.pos.y - p.y) < 7 && ringHeld[$0.v.name] != nil }; lock.unlock(); if !there { return 0 }
         let x: Float = min(1, (left - 0.3) / 0.9); return x * x * (3 - 2 * x)
     }
     private func warmShots(_ format: MTLPixelFormat) {
@@ -2126,12 +2183,12 @@ final class Playback {
         func build(_ vert: String, _ frag: String, rim: Bool, writes: [Int]) throws -> MTLRenderPipelineState {
             var r: Bool = rim, no: Bool = false; let cv = MTLFunctionConstantValues(); cv.setConstantValue(&r, type: .bool, index: 4); cv.setConstantValue(&no, type: .bool, index: 5)
             let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: vert); d.fragmentFunction = try lib.makeFunction(name: frag, constantValues: cv); d.depthAttachmentPixelFormat = .depth32Float
-            for i in 0..<4 { d.colorAttachments[i].pixelFormat = tile[i]; let part: MTLColorWriteMask = i == 3 && !frag.hasSuffix("lay") ? .green : .all; d.colorAttachments[i].writeMask = writes.contains(i) ? part : [] }
+            for i in 0..<4 { d.colorAttachments[i].pixelFormat = tile[i]; let part: MTLColorWriteMask = i == 3 && !frag.hasSuffix("lay") && !frag.hasPrefix("rd") ? .green : .all; d.colorAttachments[i].writeMask = writes.contains(i) ? part : [] }
             return try device.makeRenderPipelineState(descriptor: d)
         }
         do {
             for kind in 0..<8 { for rim in [false, true] { made[kind * 2 + (rim ? 1 : 0)] = try build(kinds[kind].0, kinds[kind].1, rim: rim, writes: [2, 3]) } }
-            made[16] = try build("sh_all", "sh_lay", rim: false, writes: [1, 2, 3]); made[17] = try build("sh_all", "sh_end", rim: false, writes: [0])
+            made[16] = try build("sh_all", "sh_lay", rim: false, writes: [1, 2, 3]); made[17] = try build("sh_all", "sh_end", rim: false, writes: [0]); made[18] = try build("rd_vert", "rd_frag", rim: false, writes: [1, 3])
         } catch {
             NSLog("CELLS PLAYBACK ring shots: %@", "\(error)"); lock.lock(); why = "ring shots: \(error)"; ringErrors += 1; lock.unlock(); return
         }
@@ -2156,6 +2213,7 @@ final class Playback {
         rp.depthAttachment.texture = far; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .store; rp.depthAttachment.clearDepth = 1
         guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }
         enc.label = "round the car"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0); let calm: Bool = breeze < 0.01, flat: Bool = tide < 0.01
+        if let r = roadSheet, let first = pipes2[18], shotTurned > 0.10 || Playback.roadAlways { r.draw(enc, first, free, vp: vp, eye: SIMD3<Float>(eyeNow.x, eyeNow.y, eyeNow.z), far: Playback.roadFar * max(0.25, min(1, (shotTurned - 0.10) / 0.35)), clock: clock, cloud: gust.y > 1.5 ? gust.w : 0) }
         for (n, q) in shotsNow.enumerated() {
             var u: U = ringUniforms(q.v, vp, q.size, q.tan, nearer: 1); u.q = gust; u.eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, eyeNow.w * (1 + ringSwing)); u.r = SIMD4<Float>(clock, ground, breeze, tide)
             let frame: Frame? = way.cull ? Frame(u.clip, vp) : nil; var g = SIMD4<Float>(q.share * 64, 0.02, q.loss, n + 1 < shotsNow.count ? shotsNow[n + 1].share * 64 : 0)          // (64: so that sixteen bits hold the filler's small weights too)
@@ -2180,6 +2238,8 @@ final class Playback {
             if drawn { enc.setDepthStencilState(free); enc.setRenderPipelineState(lay); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3) }
         }
         var ways: [SIMD4<Float>] = Playback.axes(vp, Float(colour.width), Float(colour.height)); enc.setFragmentBytes(&ways, length: 48, index: 2)
+        var hole = SIMD4<Float>(0, 0, 0, -1), pa: MTLTexture? = blank, pb: MTLTexture? = blank; if let r = real, let (a, b, t) = r.around(SIMD3<Float>(eyeNow.x, eyeNow.y, eyeNow.z)) { let at: SIMD3<Float> = r.stands; hole = SIMD4<Float>(eyeNow.x - at.x, eyeNow.y - at.y, eyeNow.z - at.z - 0.75, t); pa = a; pb = b; enc.setFragmentSamplerState(r.wrap, index: 1) } else { enc.setFragmentSamplerState(sm, index: 1) }
+        enc.setFragmentBytes(&hole, length: 16, index: 3); enc.setFragmentTexture(pa, index: 1); enc.setFragmentTexture(pb, index: 2)
         enc.setDepthStencilState(free); enc.setRenderPipelineState(end); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); enc.endEncoding(); return true
     }
     private static func ringKey(_ kind: Int, _ rim: Bool, _ second: Bool) -> Int { return kind * 4 + (rim ? 2 : 0) + (second ? 1 : 0) }
@@ -2345,7 +2405,7 @@ final class Playback {
         out["gpuMsWorstAfterStart"] = worstLater; out["gpuMsMedianNewPicture"] = gpuFresh.at(0.5); out["gpuMsWorstNewPicture"] = worstFresh; out["framesWithNewPicture"] = gpuFresh.n; out["draws"] = drawsSent; out["onePass"] = joins; out["softPack"] = softPack
         out["gpuAllocatedMB"] = device.currentAllocatedSize / 1_000_000; if let m = meter { out["gpu"] = m.status(ways.map { $0.name }, plain: gpuAll.at(0.5)) }
         if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
-        out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns
+        out["roadSheet"] = roadSheet?.says ?? "none"; out["tags"] = tagAt.count; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns
         out["realCar"] = ["says": RealCar.says, "frames": real?.drawn ?? 0, "held": real?.heldNow ?? 0, "panoramas": real?.panos.count ?? 0] as [String: Any]
         if let b = solid { out["solidCar"] = ["frames": b.frames, "maps": b.mapsDrawn, "above": b.highHeld.count] as [String: Any] }
         out["wind"] = Double(air); out["framesWithOneViewLate"] = framesLone; out["heldMB"] = heldBytes / 1_000_000; out["wholeRoad"] = allHeld; out["heldCount"] = held.count; out["roadMB"] = roadBytes / 1_000_000; out["way"] = way.name; out["newShaders"] = fastReady; out["mix"] = Double(mixNow); if !cost.isEmpty { out["cost"] = cost }

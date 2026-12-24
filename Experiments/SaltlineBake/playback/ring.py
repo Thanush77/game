@@ -29,13 +29,15 @@ def join(url, run, out):
         for k in i: ix.setdefault(k, i[k])
         ix['views'] += i['views']; ix['turn'] += i['turn']
     ix['views'] = sorted({v['name']: v for v in ix['views']}.values(), key=lambda v: (v['face'], v['s']))
+    # the far lane goes by itself: 9 the road's own views from there, 11 to 18 the ways round a car standing there (their names end in 35: 3.5 m to the left; they have the near lane's s). The phone takes what there is of them
+    far = [dict(v, face=v['face'] if v['face'] == 9 else v['face'] + 10) for v in ix['views'] if v['face'] == 9 or v['name'][-2:] == '35']; ix['views'] = [v for v in ix['views'] if v['face'] != 9 and v['name'][-2:] != '35']
     # a place counts when all its faces are there; the road at the feet (the two that look steeply down) may come from the place next to it
     by = {(v['face'], v['s']): v for v in ix['views']}; low = {v['face'] for v in ix['views'] if v['forward'][2] < -0.6}; main = sorted({v['face'] for v in ix['views']} - low)
     whole = sorted({v['s'] for v in ix['views'] if all((k, v['s']) in by for k in main)}); keep = [by[k, s] for k in main for s in whole]
     for k in sorted(low):
         have = [v for v in ix['views'] if v['face'] == k]
         for s in whole: n = min(have, key=lambda v: abs(v['s'] - s)); keep += [dict(n, s=s)] if abs(n['s'] - s) < 13 else []
-    print(len(whole), 'whole places,', len({v['s'] for v in ix['views']}) - len(whole), 'not whole yet; widest gap', max([b - a for a, b in zip(whole, whole[1:])], default=0)); ix['views'] = keep; ix['turn'] = sorted({v['name']: v for v in ix['turn']}.values(), key=lambda v: v['deg'])
+    print(len(whole), 'whole places,', len({v['s'] for v in ix['views']}) - len(whole), 'not whole yet; widest gap', max([b - a for a, b in zip(whole, whole[1:])], default=0)); ix['views'] = keep + sorted(far, key=lambda v: (v['face'], v['s'])); print(len(far), 'views from the far lane'); ix['turn'] = sorted({v['name']: v for v in ix['turn']}.values(), key=lambda v: v['deg'])
     # pictures of packs that are no longer asked for go (only files of the ring's own naming): they would be copied to the phone for nothing
     want = {v['name'] for v in ix['views']} | {v['name'] for v in ix['turn']}
     for f in glob.glob(out + '/*'):

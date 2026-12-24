@@ -304,7 +304,7 @@ extension Playback {
         // from behind: the two places' pictures, all of it to 6 degrees, nothing from 16 on
         lock.lock(); var two: [(CarView, Held)] = []; if let (x, y, _) = carPair, let hx = held[cars[x].view.name], let hy = held[cars[y].view.name], hx.mesh != nil, hy.mesh != nil { two = [(cars[x], hx), (cars[y], hy)] }
         let there: Bool = turns.count >= 8 && turns.allSatisfy { ringHeld[$0.c.view.name] != nil } && (!b.second || b.low.allSatisfy { b.highHeld[$0.name] != nil }); lock.unlock()
-        let around = real?.around(now.0); let live: Bool = around != nil          // (lit live, none of the pictures is asked: Real.swift)
+        RealCar.cloud = Playback.cloud(now.0.x, now.0.y, Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 3600))); let around = real?.around(now.0); let live: Bool = around != nil          // (lit live, none of the pictures is asked: Real.swift)
         if b.second && !there && !live { askHigh(b) }
         if two.isEmpty && !there && !live { return false }
         let rear: Float = two.isEmpty ? 0 : (there ? 1 - soft((off - 6) / 10) : 1); let mix: Float = carPair?.2 ?? 0; let empty = sunOf(nil, now, rear: false)

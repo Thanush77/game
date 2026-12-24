@@ -2064,7 +2064,7 @@ final class DriveMode {
     }
     func startPoint() -> Int {
         if let i = DriveMode.startIndex { return i }
-        if !LaunchArgs.all.contains("-start-m"), let e = Playback.shared?.ends { return min(route.points.count - 2, pointPast(e.first, 6.8)) }       // (at the first of the cloud's pictures)
+        if !LaunchArgs.all.contains("-start-m"), let e = Playback.shared?.ends { return min(route.points.count - 2, pointPast(e.first, 18)) }       // (past the first of the cloud's pictures: a camera swung round finds pictures behind it too)
         var d: Float = 0
         for k in 1..<route.points.count { d += simd_length(SIMD2(route.points[k].x - route.points[k - 1].x, route.points[k].y - route.points[k - 1].y)); if d >= DriveMode.startMetres { return k } }
         return 0
@@ -2163,6 +2163,7 @@ final class DriveMode {
         let rounds: Bool = Playback.shared?.ends != nil && Playback.drawnOnce && !LaunchArgs.all.contains("-sprint")          // (-sprint: a stop at the line, as before)
         if !auto, !placed, Playback.shared?.ends != nil { placed = true; if abs(car.u) < 0.5, DriveMode.startIndex == nil, !LaunchArgs.all.contains("-start-m") { reset(at: startPoint()); needsGround = true } }
         if lapShown > 0 { lapShown -= Double(dt) }
+        if !auto, car.u < 0, let e = Playback.shared?.ends, route.along[routeIndex] < route.along[pointPast(e.first, 13)] { car.u *= exp(-dt * 9); if car.u > -0.05 { car.u = 0 } }          // (backwards no further than the pictures reach)
         if !auto {                                                       // the sprint's clock
             let moving = abs(car.u) > 0.5
             if rounds {

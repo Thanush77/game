@@ -78,13 +78,15 @@ final class RealCar {
             return t
         }
     }
+    /// Where the panorama of the last call was taken (on the road, metres).
+    private(set) var stands = SIMD3<Float>(0, 0, 0)
     /// The two panoramas the car stands between, and how far it is from the one to the other; asks for those ahead and lets go of those far behind.
     func around(_ p: SIMD3<Float>) -> (MTLTexture, MTLTexture, Float)? {
         var best = 0, near: Float = 1e30; for (k, v) in panos.enumerated() { let d: Float = simd_length_squared(SIMD2<Float>(v.place.x - p.x, v.place.y - p.y)); if d < near { near = d; best = k } }
         func along(_ a: Int, _ b: Int) -> Float { let u = SIMD2<Float>(panos[b].place.x - panos[a].place.x, panos[b].place.y - panos[a].place.y), v = SIMD2<Float>(p.x - panos[a].place.x, p.y - panos[a].place.y); return simd_dot(u, v) / max(simd_length_squared(u), 1e-3) }
         var a = best, b = min(best + 1, panos.count - 1); if b == a || (best > 0 && along(best, b) < 0) { b = best; a = max(0, best - 1) }
         let t: Float = a == b ? 0 : max(0, min(1, along(a, b))); 
-        lock.lock()
+        let pa: SIMD3<Float> = panos[a].place, pb: SIMD3<Float> = panos[b].place; stands = pa + (pb - pa) * t; lock.lock()
         // (all of them stay, 0.7 MB each: at 300 km/h there is a new one fourteen times a second, and what came too late left the paint without what stands beside the road; the nearest first)
         if asked.isEmpty { for q in panos.sorted(by: { simd_length_squared($0.place - p) < simd_length_squared($1.place - p) }) { let n: String = q.name; asked.insert(n); queue.addOperation { [weak self] in guard let me = self else { return }; let x = me.read(n); if x == nil { RealCar.says = "could not read \(n)" }; me.lock.lock(); if x != nil { me.held[n] = x }; me.lock.unlock() } } }
         let one = held[panos[a].name], two = held[panos[b].name]; let any = held.values.first; lock.unlock()
@@ -107,7 +109,7 @@ final class RealCar {
         // the sun's view of the car: a square of 5.1 m
         let up: SIMD3<Float> = abs(sun.z) > 0.95 ? SIMD3<Float>(1, 0, 0) : SIMD3<Float>(0, 0, 1); let X: SIMD3<Float> = simd_normalize(simd_cross(up, sun)), Y: SIMD3<Float> = simd_cross(sun, X), mid = SIMD3<Float>(0.15, 0, 0.55), e: Float = 1 / 2.55, d: Float = 1 / 5.4
         return U(body: body, wheelX: w[0], wheelY: w[1], wheelZ: w[2], wheelAt: SIMD4<Float>(wheelAt, 0), headX: h[0], headY: h[1], headZ: h[2], headAt: SIMD4<Float>(head.x, head.y, head.z - 0.03, 0), frame: SIMD4<Float>(whole, at - whole, 0, Float(armCount)),
-                 eye: SIMD4<Float>(eye, 0), sun: SIMD4<Float>(sun, shines ? 1 : 0), turn: SIMD4<Float>(cos(yaw), sin(yaw), between, 1), nowU: road.nowU, nowV: road.nowV, lamp: lamps, gives: SIMD4<Float>(2.2, 2.07, 2.0, 0),
+                 eye: SIMD4<Float>(eye, 0), sun: SIMD4<Float>(sun, shines ? 1 - RealCar.cloud : 0), turn: SIMD4<Float>(cos(yaw), sin(yaw), between, 1 - 0.22 * RealCar.cloud), nowU: road.nowU, nowV: road.nowV, lamp: lamps, gives: SIMD4<Float>(2.2, 2.07, 2.0, 0),
                  shadeX: SIMD4<Float>(X * e, -simd_dot(X, mid) * e), shadeY: SIMD4<Float>(Y * e, -simd_dot(Y, mid) * e), shadeZ: SIMD4<Float>(-sun * d, 0.5 + simd_dot(sun, mid) * d), stand: stand, spin: spin, steer: SIMD4<Float>(cos(CarBody.steer.x), sin(CarBody.steer.x), cos(CarBody.steer.y), sin(CarBody.steer.y)), axle0: axles[0], axle1: axles[1], axle2: axles[2], axle3: axles[3])
     }
     /// What the car keeps the sun from, seen from the sun: its body, its cabin and driver, its wheels (its glass lets it through).
@@ -229,6 +231,7 @@ final class RealCar {
         RZP p = rz_point(in, u, shade, road, s, asks); float4 c = rz_pane(p, u, envA, envB, wrap); BZO o; o.colour = half4(pz_shown(half3(min(c.xyz, 8.0))), half(c.w)); return o; }
     """
     /// what `RZENV`, `RZTEX` and rz_env are on the phone (they stand before `source`)
+    static var cloud: Float = 0          // how much of the sun a cloud takes where the car is
     static let around = """
     #define RZENV texture2d<half> envA, texture2d<half> envB, sampler wrap
     #define RZTEX envA, envB, wrap

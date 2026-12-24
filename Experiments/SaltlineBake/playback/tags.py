@@ -1,0 +1,32 @@
+"""SALTLINE: what the wind moves (1) and what is sea (2), for every piece of every picture on the phone, as one small file (tags.bin, tags.json: name -> [begin, pieces]).
+The packs' own marks (layers.py) go by how much of a square a plant covers: along leaves and trunks one piece in five stayed behind when the wind came (24 December: broken trunks, still
+squares in the crowns), and large squares of open sea bore no mark at all. Here the wind spreads to what touches mostly moving pieces at the same distance; the sea is what lies at its height under the horizon.
+python3 tags.py STREAM OUT   (STREAM: the folder with playback/ and playback-ring/)"""
+import sys, os, json, time, numpy as np
+from concurrent.futures import ProcessPoolExecutor
+QT = np.dtype([('x', '<u2'), ('y', '<u2'), ('s', '<u2'), ('flag', '<u2'), ('w0', '<f4'), ('wx', '<f4'), ('wy', '<f4')]); SEA = 1.6
+def wind(q, W, H, rounds=4):
+    G = 4; gw, gh = (W + G - 1) // G + 2, (H + G - 1) // G + 2; made = (q['flag'] >> 3).astype(np.uint8); lay = ((q['flag'] & 7) == 1).astype(int); x0 = q['x'].astype(int) // G + 1; y0 = q['y'].astype(int) // G + 1; s = np.maximum(1, q['s'].astype(int) // G)
+    n = len(q); idx = np.full(2 * gh * gw, -1, np.int32)
+    for k in np.unique(s):          # (all pieces of one size at once)
+        i = np.nonzero(s == k)[0]; o = (np.arange(k)[:, None] * gw + np.arange(k)[None]).ravel(); at = (lay[i] * gh + y0[i]) * gw + x0[i]; ok = (y0[i] + k <= gh) & (x0[i] + k <= gw); idx[(at[ok, None] + o[None]).ravel()] = np.repeat(i[ok], len(o))
+    idx = idx.reshape(2, gh, gw); w = q['w0']; A, B = [], []
+    for a in (0, 1):
+        for b in (0, 1):
+            for dy, dx in ((0, 1), (1, 0)):
+                p, r = idx[a, :gh - dy, :gw - dx].ravel(), idx[b, dy:, dx:].ravel(); m = (p >= 0) & (r >= 0) & (p != r); p, r = p[m], r[m]; t = w[p] / np.maximum(w[r], 1e-9); m = (t < 1.07) & (t > 0.93) & (w[p] > 1 / 150); A += [p[m], r[m]]; B += [r[m], p[m]]
+    A, B = np.concatenate(A), np.concatenate(B); near = np.bincount(A, minlength=n); share = lambda: np.bincount(A, weights=(made[B] == 1).astype(float), minlength=n)
+    for _ in range(rounds): made[(made != 1) & (near > 0) & (share() > 0.5 * near)] = 1
+    made[(made == 1) & (near > 0) & (share() < 0.15 * near)] = 0; return made
+def one(a):
+    f, v, W, H, tx, ty = a; q = np.fromfile(f, QT); n = v['front']; made = np.zeros(len(q), np.uint8); made[:n] = wind(q[:n], W, H); s = q['s'].astype(float)
+    F, R, U = [np.array(v[k]) for k in ('forward', 'right', 'up')]; X = ((q['x'] + s / 2) / W * 2 - 1) * tx; Y = ((q['y'] + s / 2) / H * 2 - 1) * ty; dz = F[2] + X * R[2] - Y * U[2]; z = v['pos'][2] + dz / np.maximum(q['w0'], 1e-6)
+    sea = (dz < -0.002) & ((z < SEA) | (q['w0'] < 1 / 900)); made[made == 2] = 0; made[sea & (made != 1)] = 2; return v['name'], made
+if __name__ == '__main__':
+    S, out = sys.argv[1:3]; todo = []; t0 = time.time(); os.makedirs(out, exist_ok=True)
+    J = json.load(open(S + '/playback/index.json')); todo += [(S + '/playback/%s.q' % v['name'], v, *J['size'], J['tanH'], J['tanV']) for v in J['views']]
+    I = json.load(open(S + '/playback-ring/index.json')); todo += [(S + '/playback-ring/%s.q' % v['name'], v, *v['size'], *v['tan']) for v in I['views']]
+    todo = [a for a in todo if os.path.exists(a[0])]; at, where = 0, {}
+    with open(out + '/tags.bin~', 'wb') as f, ProcessPoolExecutor(2) as pool:
+        for n, m in pool.map(one, todo, chunksize=8): f.write(m.tobytes()); where[n] = [at, len(m)]; at += len(m)
+    os.replace(out + '/tags.bin~', out + '/tags.bin'); json.dump(where, open(out + '/tags.json', 'w')); print(len(where), 'pictures', at, 'pieces', round(time.time() - t0, 1), 's')
