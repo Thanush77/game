@@ -804,11 +804,15 @@ final class Playback {
     private var roadSheet: RoadSheet?; private static let roadAlways: Bool = LaunchArgs.all.contains("-road-always")
     private static let roadFar: Float = { let a: [String] = LaunchArgs.all; if let k = a.firstIndex(of: "-road-far"), k + 1 < a.count, let x = Float(a[k + 1]) { return x }; return 26 }()
     /// What the wind moves and what is sea, by picture (playback/tags.py -> playback-car/tags.bin); -old-tags: the packs' own marks.
-    private var tagAt: [String: (Int, Int)] = [:], tagBytes = Data()
+    private var tagAt: [String: (Int, Int)] = [:], tagIn: [String: Int] = [:], tagSets: [Data] = []
+    /// (tags.json with tags.bin, and tags-1 to tags-4, each with what came later)
     private func openTags(_ folder: URL) {
         if LaunchArgs.all.contains("-old-tags") { return }
-        guard let j = try? Data(contentsOf: folder.appendingPathComponent("tags.json")), let o = (try? JSONSerialization.jsonObject(with: j)) as? [String: [Int]], let b = try? Data(contentsOf: folder.appendingPathComponent("tags.bin"), options: .alwaysMapped) else { return }
-        var m: [String: (Int, Int)] = [:]; for (k, v) in o where v.count == 2 && v[0] >= 0 && v[0] + v[1] <= b.count { m[k] = (v[0], v[1]) }; lock.lock(); tagBytes = b; tagAt = m; lock.unlock()
+        for name in ["tags", "tags-1", "tags-2", "tags-3", "tags-4"] {
+            guard let j = try? Data(contentsOf: folder.appendingPathComponent(name + ".json")), let o = (try? JSONSerialization.jsonObject(with: j)) as? [String: [Int]], let b = try? Data(contentsOf: folder.appendingPathComponent(name + ".bin"), options: .alwaysMapped) else { continue }
+            var m: [String: (Int, Int)] = [:]; for (k, v) in o where v.count == 2 && v[0] >= 0 && v[0] + v[1] <= b.count { m[k] = (v[0], v[1]) }
+            lock.lock(); let at: Int = tagSets.count; tagSets.append(b); for (k, v) in m { tagAt[k] = v; tagIn[k] = at }; lock.unlock()
+        }
     }
     private var windSays: SIMD4<Float> { if oldWind { return SIMD4<Float>(1, 1, 1, 1) }; if noonWind { return SIMD4<Float>(1, 0.3, 0.4, 0.5) }; return SIMD4<Float>(1, 2, 1, Playback.clouds) }          // (u.q in pf_at; 2: pw_wind)
     private let stillAir = LaunchArgs.all.contains("-playback-still"), noOver = LaunchArgs.all.contains("-playback-bare"), costRun = LaunchArgs.all.contains("-playback-cost")
@@ -1012,7 +1016,7 @@ final class Playback {
         guard n > 0, n < 1 << 20, let out = device.makeBuffer(length: n * 20, options: .storageModeShared) else { return nil }
         let dst: UnsafeMutableRawPointer = out.contents(); let W = Float(size.0), H = Float(size.1), across: Int = (size.0 + 127) / 128
         let rimX: Float = 0.09 * W + 2, rimY: Float = 0.09 * H + 2
-        var keys = [UInt64](); keys.reserveCapacity(n); lock.lock(); let tag = tagAt[v.name], tags: Data = tagBytes; lock.unlock()
+        var keys = [UInt64](); keys.reserveCapacity(n); lock.lock(); let tag = tagAt[v.name], tags: Data = tagIn[v.name].map { tagSets[$0] } ?? Data(); lock.unlock()
         if let (from, count) = tag, count == n { tags.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in for i in 0..<n { let o: Int = i * 20 + 6; let f: UInt16 = src.load(fromByteOffset: o, as: UInt16.self); src.storeBytes(of: (f & 7) | (UInt16(raw[from + i]) << 3), toByteOffset: o, as: UInt16.self) } } }
         for i in 0..<n {
             let at: Int = i * 20

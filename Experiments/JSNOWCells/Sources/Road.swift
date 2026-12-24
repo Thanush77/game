@@ -23,10 +23,13 @@ final class RoadSheet {
         }
         guard let t = device.makeTexture(descriptor: d), let c = device.makeBuffer(bytes: at, length: at.count * 4, options: .storageModeShared) else { return nil }
         sheet = t; corners = c; rows = row; centre = mids; all = slices
-        var size = 0; for l in 0..<levels { size += ((max(1, w >> l) + 7) / 8) * ((max(1, h >> l) + 7) / 8) * 16 }; if data.count < size * slices { return nil }
+        var size = 0; for l in 0..<levels { size += ((max(1, w >> l) + 7) / 8) * ((max(1, h >> l) + 7) / 8) * 16 }; // (the sheet may lie in several files, each of so many slices: road.bin, road-1.bin ...)
+        let each: Int = o["perFile"] == nil ? slices : max(1, Int(n("perFile"))); var files: [Data] = [data]
+        for f in 1..<max(2, (slices + each - 1) / each) where f * each < slices { guard let more = try? Data(contentsOf: folder.appendingPathComponent("road-\(f).bin"), options: .alwaysMapped) else { return nil }; files.append(more) }
+        for (f, d) in files.enumerated() where d.count < size * min(each, slices - f * each) { return nil }
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             for k in 0..<slices {
-                data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in guard let b = raw.baseAddress else { return }; var o: Int = k * size
+                files[k / each].withUnsafeBytes { (raw: UnsafeRawBufferPointer) in guard let b = raw.baseAddress else { return }; var o: Int = (k % each) * size
                     for l in 0..<levels { let x: Int = max(1, w >> l), y: Int = max(1, h >> l), a: Int = (x + 7) / 8, dn: Int = (y + 7) / 8; t.replace(region: MTLRegionMake2D(0, 0, x, y), mipmapLevel: l, slice: k, withBytes: b + o, bytesPerRow: a * 16, bytesPerImage: a * dn * 16); o += a * dn * 16 } }
                 guard let me = self else { return }; me.lock.lock(); me.ready += 1; me.lock.unlock()
             }
