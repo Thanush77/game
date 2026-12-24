@@ -2121,8 +2121,8 @@ final class DriveMode {
             if abs(lx) > 0.12 || abs(ly) > 0.12 { freeLook(dx: lx * 900 * dt, dy: -ly * 500 * dt) }
         }
         if auto {                                                       // pure pursuit along the route at a steady 90 km/h
-            let ahead = route.points[min(route.points.count - 1, routeIndex + 14)]
-            let toSide: Float = SLFilm.shared.across, aheadYaw: Float = route.yaws[min(route.points.count - 1, routeIndex + 14)]          // (-film-at: so far to the left of the lane's middle)
+            let ahead = route.points[min(route.points.count - 1, routeIndex + max(14, Int(car.u * 0.45)))]
+            let toSide: Float = SLFilm.shared.across, aheadYaw: Float = route.yaws[min(route.points.count - 1, routeIndex + max(14, Int(car.u * 0.45)))]          // (-film-at: so far to the left of the lane's middle)
             let to = SIMD2(ahead.x, ahead.y) + SIMD2<Float>(-sin(aheadYaw), cos(aheadYaw)) * toSide - car.pos; let want = atan2(to.y, to.x); var d = want - car.yaw; d = atan2(sin(d), cos(d))
             // (the wheel angle that carries the car through the point ahead, whatever the steering's range at this speed)
             let lookAhead: Float = max(simd_length(to), 3); let bend: Float = 2 * sin(d) / lookAhead
