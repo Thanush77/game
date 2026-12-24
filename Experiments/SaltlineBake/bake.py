@@ -159,17 +159,20 @@ if LOOK and os.environ.get('PLAYBACK'):
             if k % _of == _part: _views.append(('v%06d' % int(round((S['S0'] + _from + k * _step) * 100)), _from + k * _step, 0.0, 0.0, 'view'))
         # PLAYBACK_RING="X X ...": right round the car (24 December). X: the road's metre the car stands on. The player's swipe carries the camera round
         # the car on an oval (ring_at); from six places on it pictures look across and past the car, and with the view down the
-        # road (the kilometre's own) they close the circle. RING_TEST="X:deg;...": the phone's own frame there, held out. RING_CAR="X deg deg ...": the car alone from there.
+        # road (the kilometre's own) they close the circle. RING_TEST="X:deg[:metres left of the lane];...": the phone's own frame there, held out. RING_CAR="X deg deg ...": the car alone from there.
         _ring = {}; _ringdim = {}
         def _road(X):
             k_ = X - S['S0'] - 36.0; i = max(0, min(len(S['film']) - 2, int(math.floor(k_)))); q_ = k_ - i; A_, B_ = S['film'][i], S['film'][i + 1]
             return Vector(A_['car']).lerp(Vector(B_['car']), q_), A_['yaw'] + ((B_['yaw'] - A_['yaw'] + math.pi) % (2 * math.pi) - math.pi) * q_
-        def ring_at(deg):
+        def ring_at(deg, lat=0.0):
+            if lat:          # (lat metres left of the lane: the oval gives way to the rails on either side, as Playback.oval and ring.py oval)
+                a_ = math.radians(deg); c_, s_ = math.cos(a_), math.sin(a_); n_ = s_ * s_; room_ = 3.45 + lat if s_ > 0 else 7.05 - lat; b_ = max(3.0, min(4.6, room_)); g_ = min(1.2, (4.6 - b_) / 1.15); r_ = 1 / math.sqrt((c_ / 5.98) ** 2 + (s_ / b_) ** 2)
+                return -r_ * c_, -r_ * s_, 1.9 - (0.2 + 0.2 * g_) * n_ + max(0, 3.0 - room_) * 0.7 * n_, 0.75 - 0.08 * n_, 0.75 + (0.07 + 0.18 * g_) * n_
             """The oval: where the camera stands (car's axes: ahead, left, up), the point it looks at (up), half its view across, when it looks deg to the left of ahead."""
             a_ = math.radians(deg); c_, s_ = math.cos(a_), math.sin(a_); b_ = 3.45 if s_ > 0 else 4.6; r_ = 1 / math.sqrt((c_ / 5.98) ** 2 + (s_ / b_) ** 2); n_ = s_ * s_
             return -r_ * c_, -r_ * s_, 1.9 - (0.4 if s_ > 0 else 0.2) * n_, 0.75 - 0.08 * n_, 0.75 + (0.25 if s_ > 0 else 0.07) * n_
-        def _ringpose(X, deg, pitch=None):
-            car_, h_ = _road(X); x_, y_, z_, l_, th_ = ring_at(deg); ch, sh = math.cos(h_), math.sin(h_)
+        def _ringpose(X, deg, pitch=None, lat=0.0):
+            car_, h_ = _road(X); car_ = car_ + Vector((-math.sin(h_) * lat, math.cos(h_) * lat, 0.0)); x_, y_, z_, l_, th_ = ring_at(deg, lat); ch, sh = math.cos(h_), math.sin(h_)
             e = car_ + Vector((x_ * ch - y_ * sh, x_ * sh + y_ * ch, z_)); a_ = h_ + math.radians(deg); p_ = math.radians(pitch) if pitch is not None else math.atan2(l_ - z_, math.hypot(x_, y_))
             f = Vector((math.cos(a_) * math.cos(p_), math.sin(a_) * math.cos(p_), math.sin(p_))); r = Vector((f.y, -f.x, 0.0)).normalized(); return (e, r, r.cross(f), f), th_, car_, h_
         FACES = tuple(float(v) for v in os.environ.get('RING_LAYOUT', '72 119 166 213 260 307').split())          # (their half width, PLAYBACK_TANH, must close the circle: 0.53 for six, 0.8 for '82 153.5 225 296.5')
@@ -184,7 +187,7 @@ if LOOK and os.environ.get('PLAYBACK'):
                     n_ = 'v%d%06d' % (j_ + 1, int(round(float(X) * 100))); _ring[n_] = _ringpose(float(X), d_, -11.5) + (float(X), d_); _views.append((n_, float(X) - S['S0'], 0.0, 0.0, 'view'))
             for q_ in os.environ.get('RING_TEST', '').split(';'):
                 if q_.strip():
-                    X, d_ = [float(v) for v in q_.split(':')]; n_ = 't%06d_%03d' % (int(round(X * 100)), int(d_)); _ring[n_] = _ringpose(X, d_) + (X, d_); _views.append((n_, X - S['S0'], 0.0, 0.0, 'test'))
+                    X, d_, a_ = ([float(v) for v in q_.split(':')] + [0.0])[:3]; n_ = 't%06d_%03d' % (int(round(X * 100)), int(d_)) + ('_%+04d' % round(a_ * 100) if a_ else ''); _ring[n_] = _ringpose(X, d_, None, a_) + (X, d_); _views.append((n_, X - S['S0'], 0.0, 0.0, 'test'))
             _n = 0
         for k, t_ in enumerate([t for t in os.environ.get('PLAYBACK_TEST', '').split(';') if t.strip()]):
             if (_n + k) % _of == _part:
