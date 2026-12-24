@@ -1,3 +1,11 @@
+# STATE, 25 December, 05:12 (read this first)
+
+- ON THE PHONE since 04:36 (run 20261225-042218, sources n18 + the new road sheet + the 16 missing places, pack 2412261). SEEN in its films: water tower and poles stay whole when the camera swings; 119.99 fps, GPU 6.6 ms median, 7.4 ms at 95 %, heat 0, scenery at 0.73 of its size, parked. LEFT in the films: dark squares on the sea at the water tower.
+- NOT ON THE PHONE: n19 (sea squares, sharper picture, every place loaded when the camera is swung at speed, the lane's new Drive.swift). Compiles in the cloud, with the optimiser too. On the Mac it failed three times (04:40, 04:48, 05:01): "No space left on device" at 04:40 and 05:01, no message at 04:48.
+- The Mac needs room (about 5 GB). Asked Andrew at 05:02 for his yes to delete old SALTLINE files (last three runs' films, four old saltline-playback-* sets, playback-before-20261224-082236, handover.tar; about 0.7 GB). NOTHING is deleted without his yes.
+- As soon as there is room: REQUEST = auto. EXTRA_ARGS (two parked films) and VARIANTS (150 km/h, no film, measured) lie ready in the lane.
+- Far lane's own pictures (pack 2412264, 1.13 GB) stay out until there is room. Jobs 45 and 46 of run 51569409643 are not packed yet.
+
 # READY TO GO ON THE PHONE, 25 December, 02:40 (waits only for room on the Mac's disk)
 
 - Packs 2412261 (the 16 missing places of the near lane; proved on this side at the water tower: pole whole, grass and sea clean) and 2412262 (701 pictures of the far lane): add both to the Mac's LOOK360_KM.
