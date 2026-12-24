@@ -1,3 +1,21 @@
+# STATE, 25 December, 00:40 (read this first)
+
+Done and SEEN in films from the phone (runs 20261224-205006, -221306, -223939, -225629):
+- [x] Blinking while driving straight: one way of drawing kept, 3 changes in a run instead of about 50 (film at 200 km/h, 119.99 fps).
+- [x] Grey plates and patches on the road when the camera is swung (his pictures of 20:57): the road is one sheet of its own (`Road.swift`, `playback/road.py`: 1 km from above, 6 mm a pixel).
+- [x] Grey wall at the frame's edge: pictures are chosen until every part of the frame is seen; the drive begins 18 m past the first picture, and backwards ends there.
+- [x] The sea when he stops: live (`Sea.swift`, `playback/sea.py`): waves, breakers, foam, glitter. Left over: dark squares here and there (written: filler over water is water; not yet run).
+- [x] Clouds' shadows over land, road, sea and car. [x] Palms' and poles' shadows on the car (it had been given none).
+- [x] 120 fps parked: 119.99 fps, GPU 6.8 ms median, 7.6 ms at 95 % while filming, scenery at 0.66 of its size (ease). The version of 22:39 had fallen to 52 fps.
+Written, not seen on the phone yet:
+- [ ] n19 (commit 8e334bc1; cloud check: Swift and Metal compile): poles and palms no longer half see-through; at speed with the camera swung every place's pictures are loaded, not every second.
+- [ ] Wind twice as strong with whole crowns (in the films it moves; strength not yet judged by measure).
+Open:
+- [ ] Water tower, palms fall into squares when swiping: sixteen places of the near lane never had pictures (5808 to 6312). Being made: ring run 51637550746, then a pack.
+- [ ] Rest of the far lane: ring run 51569409643, then a pack with SKIP.
+- [ ] THE MAC'S DISK IS FULL (32 MB at 23:20, from the evening's films and downloads): no build possible, its shell does not answer. Asked Andrew at 23:20 whether the old films (film-*.mov in Reports/local/saltline-phone, 2.3 GB, not the two newest runs) may go. Nothing is deleted without his yes.
+- [ ] Final long test; check against Forza Horizon.
+
 # Added on 24 December, 20:44 (his picture from the phone, 0 km/h, lap 2, seen from the car's right side; limit 25 December, 06:30 IST) - FIRST
 
 - [ ] The ocean side when he stops: grey slabs, shattered blocks along the beach, the lifeguard's tower in pieces. It must look right, with live moving waves. Very detailed and hard work wanted.
