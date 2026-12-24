@@ -186,11 +186,15 @@ final class DriveCar {
     private func wheel(_ ask: Float, _ au: Float, _ dt: Float) -> Float {
         let down: Float = 0.5 * 1.225 * clA * u * u / m; let most: Float = muDry * (1 - 0.22 * wet) * (g + down) * 0.93          // m/s2
         let share: Float = abs(ask); let v2: Float = max(au * au, 4); let full: Bool = laneHelp > 0.75, light: Bool = laneHelp > 0.01 && !full
-        let raw: Float = ask * (light ? min(most, max(9.5, most * (1.1 - au / 60))) : most); var want: Float = raw
+        let raw: Float = ask * (light ? min(most, max(9.5, most * (1.1 - au / 60))) : most); var want: Float = raw, plain: Float = raw
         letGo = share < 0.02 ? letGo + dt : 0
         if full || light {
             let course: Float = yaw + atan2(v, max(u, 1)) - roadYaw; let off: Float = atan2(sin(course), cos(course))
             let turned: Float = DriveCar.clamp((1.15 - abs(off)) / 0.35, 0, 1), moving: Float = DriveCar.clamp((u - 3) / 3, 0, 1); let near: Float = turned * moving
+            if full && railOn && abs(off) < 1.2 {                   // (at a walk too: the plain wheel does not turn the nose into a rail that is close)
+                let place: Float = simd_dot(pos - railPoint, railNormal), nose: Float = halfLong * abs(sin(off)); let room: Float = railGap - halfWide - nose - (ask > 0 ? place : -place)
+                plain = raw * DriveCar.clamp(room / 1.2, 0, 1); want = plain
+            }
             if full && near > 0 {
                 var over: Float = ask * min(5.2, 0.6 * u)                                                            // m/s across the road
                 if railOn {
@@ -198,7 +202,7 @@ final class DriveCar {
                     let away: Float = -1.2 * (1 - share); over = min(over, max(away, toLeft * 1.05 + 0.15 * share)); over = max(over, -max(away, toRight * 1.05 + 0.15 * share))
                 }
                 let angle: Float = asin(DriveCar.clamp(over / max(u, 3), -0.6, 0.6)); let firm: Float = min(8.5, 0.85 * u); let push: Float = DriveCar.clamp((angle - off) * u / 0.30, -firm, firm)
-                let follow: Float = DriveCar.clamp(0.9 * roadBend * u * u, -7.5, 7.5); want = raw + (push + follow - raw) * near
+                let follow: Float = DriveCar.clamp(0.9 * roadBend * u * u, -7.5, 7.5); want = plain + (push + follow - plain) * near
             } else if light && near > 0 {
                 let since: Float = DriveCar.clamp((letGo - 0.12) / 0.5, 0, 1); let line: Float = DriveCar.clamp(-off * u / 0.9, -2.2, 2.2), follow: Float = DriveCar.clamp(0.5 * roadBend * u * u, -2.5, 2.5)
                 want += (line * since + follow * (1 - share)) * near

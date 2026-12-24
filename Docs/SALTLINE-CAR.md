@@ -118,7 +118,7 @@ phone's own code, not a copy that can drift (the old copy by hand is gone). `Dri
 | 250 km/h, straight: pixels | 0.811 | 0.024 |
 | 120 km/h, shoulder: pixels | 5.076 | 0.046 |
 | 120 km/h, gears: pixels | 0.748 | 0.057 |
-| 120 km/h, rail: pixels | 0.450 | 0.046 |
+| 120 km/h, rail: pixels | 0.450 | 0.044 |
 | 120 km/h, straight: microradians | 2.4 | 0.1 |
 | 120 km/h, straight: micrometres | 36.4 | 56.5 |
 | sinks on the hill at 200 km/h, cm | 91 | 0 |
@@ -128,8 +128,8 @@ phone's own code, not a copy that can drift (the old copy by hand is gone). `Dri
 | braked to a stop, brake kept on for 1.3 s: moves by, mm | 1168.34 | 0.00 |
 | brake pressed at a stand: s until it goes back at 1 m/s | 0.82 | 0.51 |
 | **beginners, 288 random drives of 10 s with everything pressed anyhow (drive_people.py)** | | |
-| against a rail, a minute | 14.2 | 4.8 |
-| hard (over 2.5 m/s), a minute | 10.6 | 0.9 |
+| against a rail, a minute | 14.2 | 4.3 |
+| hard (over 2.5 m/s), a minute | 10.6 | 0.6 |
 | spins | 0.0 | 0.0 |
 | pressed through a rail | 5.0 | 0.0 |
 | stuck with the gas held | 2.0 | 0.0 |
