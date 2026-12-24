@@ -2026,7 +2026,8 @@ final class DriveMode {
     var lapStart = CACurrentMediaTime()
     /// Screenshots of what the phone drew (Documents/drive-shot-N.png), a few seconds apart from the start.
     var wantShot = false, shotCount = 0
-    let shotTimes: [Double] = [4, 8, 12, 17, 23, 29, 35]             // all within the first lap (a kilometre at 90 km/h takes about 40 s)
+    let shotTimes: [Double] = [4, 8, 12, 17, 23, 29, 35]             // all within the first lap (a kilometre at 90 km/h takes about 40 s)  (never while a player drives: opening the screen for one stopped the picture for 20 to 50 ms, seven times in the first 35 s)
+    private static let wantsShots = LaunchArgs.all.contains("-shots")
     /// Laps the self-driving test has finished.
     private(set) var laps = 0; private var probeClock: Float = 0
     /// -crawl KMH: the self-driving speed (90 by default); 0 parks the car at the start (one scene, perfected frame by frame).
@@ -2113,7 +2114,7 @@ final class DriveMode {
             }
             renderer.roadMirror = probe == 5 ? 0 : 0.14 }
         if waiting { lapStart = CACurrentMediaTime() }
-        if shotCount < shotTimes.count, !wantShot, !waiting, CACurrentMediaTime() - lapStart > shotTimes[shotCount] { wantShot = true }
+        if auto || DriveMode.wantsShots, shotCount < shotTimes.count, !wantShot, !waiting, CACurrentMediaTime() - lapStart > shotTimes[shotCount] { wantShot = true }
         if let p = pad {
             let x = p.leftThumbstick.xAxis.value; if abs(x) > 0.08 { steer = car.newSteer ? -x * (0.45 + 0.55 * abs(x)) : -x }          // (a stick is finer near its middle)
             th = max(th, p.rightTrigger.value); br = max(br, p.leftTrigger.value)
