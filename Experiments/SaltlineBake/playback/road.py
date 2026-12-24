@@ -7,6 +7,9 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); imp
 QT=np.dtype([('x','<u2'),('y','<u2'),('s','<u2'),('flag','<u2'),('w0','<f4'),('wx','<f4'),('wy','<f4')]); PK=sys.argv[1].rstrip('/')+'/'
 I=json.load(open(PK+'index.json')); P={}
 for v in I['views']: P.setdefault(v['s'],{})[v['face']]=v
+FAR=[v for v in I['views'] if v['face']>8]; P={}
+for v in I['views']:
+    if v['face']<=8: P.setdefault(v['s'],{})[v['face']]=v
 S=np.array(sorted(P)); C=np.array([P[s][1]['car'] for s in S]); Yaw=np.unwrap(np.array([P[s][1]['yaw'] for s in S]))
 def pts(v):
     q=np.fromfile(PK+v['name']+'.q',QT)[:v['front']]; q=q[(q['flag']&7)==0]; W,H=v['size']; s=q['s'].astype(float); X=((q['x']+s/2)/W*2-1)*v['tan'][0]; Y=((q['y']+s/2)/H*2-1)*v['tan'][1]; d=np.array(v['forward'])+X[:,None]*np.array(v['right'])-Y[:,None]*np.array(v['up']); return np.array(v['pos'])+d/np.maximum(q['w0'],1e-6)[:,None],s*s
@@ -21,11 +24,11 @@ cache={}
 def load(v):
     n=v['name']
     if n in cache: return cache[n]
-    p=RC.picture(PK+n+'.astc'); W,H=v['size']; q=np.fromfile(PK+n+'.q',QT)[:v['front']]; h=np.zeros((H,W),np.float32)
+    p=RC.picture(v.get('d',PK)+n+'.astc'); W,H=v['size']; q=np.fromfile(v.get('d',PK)+n+'.q',QT)[:v['front']]; h=np.zeros((H,W),np.float32)
     for a in q[np.argsort(q['w0'],kind='stable')]:
         x,y,s=int(a['x']),int(a['y']),int(a['s']); t=np.arange(s)+.5-s/2; k=(a['w0']+a['wx']*t[None]+a['wy']*t[:,None])[:H-y,:W-x]; h[y:y+s,x:x+s]=k
     cache[n]=(p,h); 
-    while len(cache)>44: cache.pop(next(iter(cache)))
+    while len(cache)>60: cache.pop(next(iter(cache)))
     return cache[n]
 def finish(o,w,soft):
     d=np.maximum(w,1e-12)**(1/6)*200; b=lambda a,s:cv2.GaussianBlur(a,(0,0),s,borderType=cv2.BORDER_REPLICATE); k=((b(soft,14)+4)/(b(o,14)+4)).clip(.75,1.33); o=o*k
@@ -35,6 +38,7 @@ def finish(o,w,soft):
 def strip(s0,n,dl=DL,m=M,reach=9.0):
     s=s0+np.arange(n)*dl; cen=place(s); mid=s0+n*dl/2; A=[]
     for q in S[np.abs(S-mid)<n*dl/2+reach]: A+=[P[q][k] for k in sorted(P[q]) if k<=8]
+    A+=[v for v in FAR if abs(v['s']-mid)<n*dl/2+reach]          # (from the far lane)
     V=(View*len(A))(); keep=[]
     for w,v in zip(V,A): p,h=load(v); keep.append((p,h)); w.pos[:]=v['pos']; w.r[:]=v['right']; w.u[:]=v['up']; w.f[:]=v['forward']; w.tx,w.ty=v['tan']; w.W,w.H=v['size']; w.pic=p.ctypes.data; w.h=h.ctypes.data
     out=np.zeros((n,m,3),np.float32); ws=np.zeros((n,m),np.float32); soft=np.zeros((n,m,3),np.float32); ref=np.array([1,0,-.35],np.float32); ref/=np.linalg.norm(ref); L.ortho(V,len(A),RC.ptr(cen),n,m,f(L0),f(dl),RC.ptr(out),RC.ptr(ws),RC.ptr(ref),RC.ptr(soft)); return finish(out,ws,soft)
