@@ -32,7 +32,7 @@ jobs:
     timeout-minutes: 340
     strategy:
       fail-fast: false
-      max-parallel: 20
+      max-parallel: 17
       matrix: { job: '${{ fromJSON(needs.list.outputs.jobs) }}' }
     env:
       BLENDER: blender-4.2.3-linux-x64

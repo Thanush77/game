@@ -25,8 +25,16 @@ def join(url, run, out):
             shutil.move(p + '/index.json', mark); shutil.rmtree(t)
         i = json.load(open(mark))
         if ix is None: ix = dict(i, views=[], turn=[])
+        for k in i: ix.setdefault(k, i[k])
         ix['views'] += i['views']; ix['turn'] += i['turn']
-    ix['views'] = sorted({v['name']: v for v in ix['views']}.values(), key=lambda v: (v['face'], v['s'])); ix['turn'] = sorted({v['name']: v for v in ix['turn']}.values(), key=lambda v: v['deg'])
+    ix['views'] = sorted({v['name']: v for v in ix['views']}.values(), key=lambda v: (v['face'], v['s']))
+    # a place counts when all its four faces are there; the road at the feet (5, 6) may come from the place next to it
+    by = {(v['face'], v['s']): v for v in ix['views']}; whole = sorted({v['s'] for v in ix['views'] if all((k, v['s']) in by for k in (1, 2, 3, 4))}); keep = [by[k, s] for k in (1, 2, 3, 4) for s in whole]
+    for k in (5, 6):
+        have = [v for v in ix['views'] if v['face'] == k]
+        for s in whole:
+            if have: n = min(have, key=lambda v: abs(v['s'] - s)); keep += [dict(n, s=s)] if abs(n['s'] - s) < 13 else []
+    print(len(whole), 'whole places,', len({v['s'] for v in ix['views']}) - len(whole), 'not whole yet; widest gap', max([b - a for a, b in zip(whole, whole[1:])], default=0)); ix['views'] = keep; ix['turn'] = sorted({v['name']: v for v in ix['turn']}.values(), key=lambda v: v['deg'])
     json.dump(ix, open(os.path.join(out, 'index.json'), 'w')); print(len(ix['views']), 'views', len(ix['turn']), 'pictures of the car', round(sum(os.path.getsize(f) for f in glob.glob(out + '/*')) / 1e6), 'MB')
 if __name__ == '__main__' and sys.argv[1] == 'join': join(*sys.argv[2:5]); sys.exit(0)
 import numpy as np, cv2
@@ -63,12 +71,12 @@ def pack(raw, out):
         m = json.load(open(f)); n = m['name']; src = os.path.join(raw, n + '.jpg'); 
         if not os.path.exists(src) and not os.path.exists(src[:-4] + '.png'): continue
         cut_view(raw, m, tmp); L = json.load(open(os.path.join(tmp, n + '.layers.json'))); o = 'r' + n[1:]
-        ix.update(size=m['size'], tanH=m['tanH'], tanV=m['tanV'])
+        (int(n[1]) < 5) and ix.update(size=m['size'], tanH=m['tanH'], tanV=m['tanV'])
         if 'ASTC_BIN' in os.environ:
             rgba = os.path.join(tmp, n + '-rgba.png'); cv2.imwrite(rgba, np.dstack([One(raw, m).pic(0), cv2.imread(os.path.join(tmp, n + '-near.png'), 0)]))
             astc(rgba, os.path.join(out, o + '.astc'), os.environ.get('RING_BLOCK', '6x6')); astc(os.path.join(tmp, n + '-back.png'), os.path.join(out, o + '-b.astc'), '8x8')
         open(os.path.join(out, o + '.q'), 'wb').write(open(os.path.join(tmp, n + '.front'), 'rb').read() + open(os.path.join(tmp, n + '.back'), 'rb').read())
-        vs.append(dict(name=o, face=int(n[1]), s=m['s'], pos=m['pos'], right=m['right'], up=m['upv'], forward=m['forward'], front=L['front'], edge=L['edge'], back=L['backn'], car=m['car'], yaw=m['yaw']))
+        vs.append(dict(name=o, face=int(n[1]), s=m['s'], pos=m['pos'], right=m['right'], up=m['upv'], forward=m['forward'], front=L['front'], edge=L['edge'], back=L['backn'], car=m['car'], yaw=m['yaw'], size=m['size'], tan=[m['tanH'], m['tanV']]))
     for f in sorted(glob.glob(os.path.join(raw, 'd*.json'))):
         m = json.load(open(f)); t = cut_turn(raw, m, tmp); tn.append(t); print(t['name'], 'pieces', t['front'], flush=True); shutil.copy(os.path.join(tmp, t['name'] + '.q'), out); ix['turnTan'] = [m['tanH'], m['tanV']]; ix['turnSize'] = m['size']
         if 'ASTC_BIN' in os.environ: astc(os.path.join(tmp, t['name'] + '.png'), os.path.join(out, t['name'] + '.astc'), '4x4')
@@ -109,7 +117,7 @@ def ring_frame(lines, cam, f, W, H, ahead, look, half, debug=None, fade=(0.0, 0.
         for n, (L, a, b, w) in enumerate(todo):
             k = (a, b)[which]
             if k is None: continue
-            bias = (1.0, 1.15)[which] * (1.03 ** n); wt = ((1 - w), w)[which] + 0.03; c, z, what, tr, r = draw_view(L, k, cam, f, W, H); z = z * bias
+            bias = (1.0, 1.15)[which] * (1.03 ** n); wt = (((1 - w), w)[which] + 0.03) * (0.05 if L.face > 4 else 1); c, z, what, tr, r = draw_view(L, k, cam, f, W, H); z = z * bias
             C, T, _ = lay[which]; vis = (what > 0) & (z >= Z); front = what == 1
             t = tr * wt; old = T > 0; q = np.where(front, r, r * t / np.maximum(t + T, 1e-9)); q = np.where(old, q, 1.0); tn = np.where(old, T + (t - T) * q, t * np.maximum(r, 0.02))
             q = np.where(vis, q, 0)[..., None]; C[:] = C + (c - C) * q; T[:] = np.where(vis, tn, T); Z = np.where(vis & (r > 0.02), z, Z)
@@ -121,7 +129,7 @@ def ring_frame(lines, cam, f, W, H, ahead, look, half, debug=None, fade=(0.0, 0.
     return out.clip(0, 255).astype(np.uint8), dict(used=used, holes=float(hole.mean()), guess=float(((wa + wb) < 0.02).mean()))
 def lines_of(raw, lay, fraw=None, flay=None):
     out = []
-    for face in (1, 2, 3, 4):
+    for face in (5, 6, 1, 2, 3, 4):          # (5 and 6, the road before the camera's feet, lie under all the others)
         M = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(raw, 'v%d*.json' % face)))]; M = [m for m in M if os.path.exists(os.path.join(lay, m['name'] + '.front'))]
         if M: out.append(Line(raw, lay, face, M))
     if fraw: out.append(Line(fraw, flay, 0, [json.load(open(f)) for f in sorted(glob.glob(os.path.join(fraw, 'v*.json')))]))
