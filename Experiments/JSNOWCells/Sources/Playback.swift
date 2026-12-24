@@ -80,7 +80,7 @@ final class Playback {
     /// pieces: sorted by kind, block and nearness (parts, and where each kind's parts begin: starts); file: in the file's own order (only when asked for).
     struct Held { let picture: MTLTexture; let behind: MTLTexture; let pieces: MTLBuffer; let file: MTLBuffer?; let parts: [Part]; let starts: [Int]; let front: Int; let back: Int; let bytes: Int; var mesh: CarMesh? = nil }
     /// The car in surfaces (playback/recar.py): corners in the car's own axes, triangles in the order they are drawn, one over the size of the picture of all surfaces.
-    struct CarMesh { let corners: MTLBuffer; let triangles: MTLBuffer; let count: Int; let one: SIMD4<Float> }
+    struct CarMesh { let corners: MTLBuffer; let triangles: MTLBuffer; let count: Int; let one: SIMD4<Float>; var offs: [Int: SIMD2<Float>] = [:] }          // (offs: Body.swift, where each part of the car lies in the picture)
     /// How a frame is drawn (the launch flags; -playback-cost goes through several).
     struct Way {
         var name = "as set"; var sorted = true, shaders = true, cull = true, one = false, settle = false, depth16 = false, still = false, bare = false
@@ -671,7 +671,11 @@ final class Playback {
         }
         if views.isEmpty, k + 1 < LaunchArgs.all.count, LaunchArgs.all[k + 1].hasPrefix("http"), let base = URL(string: LaunchArgs.all[k + 1]) { fetch(from: base, to: kept) }
         do {
-            library = try device.makeLibrary(source: Playback.source, options: nil)
+            if CarBody.wanted, let f = ringFolder, FileManager.default.fileExists(atPath: f.appendingPathComponent("body.json").path) {          // (the car as one solid body: Body.swift)
+                do { library = try device.makeLibrary(source: Playback.source + CarBody.source, options: nil) } catch { NSLog("CELLS PLAYBACK solid car, shader: %@", "\(error)") }
+                if let l = library { solid = CarBody(device: device, library: l, folder: f, format: .bgra8Unorm, deepFormat: way.depth16 ? .depth16Unorm : .depth32Float) }
+            }
+            if library == nil { library = try device.makeLibrary(source: Playback.source, options: nil) }
             let d = MTLDepthStencilDescriptor(); d.depthCompareFunction = .lessEqual; d.isDepthWriteEnabled = true; depthWrite = device.makeDepthStencilState(descriptor: d)
             let n = MTLDepthStencilDescriptor(); n.depthCompareFunction = .always; n.isDepthWriteEnabled = false; depthNone = device.makeDepthStencilState(descriptor: n)
             let l = MTLDepthStencilDescriptor(); l.depthCompareFunction = .lessEqual; l.isDepthWriteEnabled = false; depthLook = device.makeDepthStencilState(descriptor: l)
@@ -861,7 +865,14 @@ final class Playback {
             let nv: Int = Int(raw.load(fromByteOffset: 4, as: UInt32.self)), ni: Int = Int(raw.load(fromByteOffset: 8, as: UInt32.self)), np: Int = Int(raw.load(fromByteOffset: 12, as: UInt32.self))
             let from: Int = 16 + np * 16, mid: Int = from + nv * 16; guard nv > 2, nv < 65536, ni > 2, np < 64, raw.count == mid + ni * 2 else { return nil }
             guard let v = device.makeBuffer(bytes: base + from, length: nv * 16, options: .storageModeShared), let t = device.makeBuffer(bytes: base + mid, length: ni * 2, options: .storageModeShared) else { return nil }
-            return CarMesh(corners: v, triangles: t, count: ni, one: SIMD4<Float>(1 / Float(across), 1 / Float(down), 0, 0))
+            var offs: [Int: SIMD2<Float>] = [:]; let which: [String: [Int]] = ["body": [0], "wing": [1], "far0": [2], "far1": [3], "left": [4, 10], "right": [5, 11]]
+            for k in 0..<np {
+                var name = ""; for i in 0..<8 { let ch: UInt8 = raw[16 + k * 16 + i]; if ch == 0 { break }; name.append(Character(UnicodeScalar(ch))) }
+                guard let parts = which[name] else { continue }; let first: Int = Int(raw.load(fromByteOffset: 24 + k * 16, as: UInt32.self)); if first >= ni { continue }
+                let c: Int = from + Int(raw.load(fromByteOffset: mid + first * 2, as: UInt16.self)) * 16; let off = SIMD2<Float>(Float(raw.load(fromByteOffset: c + 12, as: Int16.self)), Float(raw.load(fromByteOffset: c + 14, as: Int16.self)))
+                for q in parts where offs[q] == nil { offs[q] = off }
+            }
+            return CarMesh(corners: v, triangles: t, count: ni, one: SIMD4<Float>(1 / Float(across), 1 / Float(down), 0, 0), offs: offs)
         }
     }
     /// One view, or one picture of the car, from storage onto the GPU: read, unpacked and sorted off the main thread, three at a time.
@@ -1259,6 +1270,7 @@ final class Playback {
             let st: CarShadow.Stand = standing(carNow); riseNow = st.tilt
             if !way.oldShadow, let cs = carShadow { stood = st; thrown = cs.cast(cb, st) }
         }
+        let solidNow: Bool = thrown != nil && target.pixelFormat == .bgra8Unorm && solidCar(cb, like: target, vp: vp, now: carNow)
         let stamp: Int = lastOne ? (meter?.begin(rp) ?? -1) : -1
         guard var enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }
         enc.label = "cloud views"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0); piecesDrawn = 0; drawsSent = 0
@@ -1419,8 +1431,9 @@ final class Playback {
         // the car: the picture taken at the place behind, then the one ahead over it as the camera comes to it; first what their shadows leave of the road's light
         // (seen from another side than behind, the pictures taken round the car take over: encodeTurn; its rear pictures come down to one, then go)
         if let st = stood, let c = thrown, let cs = carShadow { cs.lay(enc, c, st, vp: vp, eye: lastPlace, format: format, deep: deep, sampler: sm) }
+        if solidNow { laySolid(enc, target) }
         let rear: Float = turnNow.map { rearShare($0) } ?? 1
-        if rear > 0, let (ca, cb2, cPlain) = carPair, let ps = pipe("pb_vert", "pbs_frag", format, blend: 2), let pc = stiffCar ? pipe("pb_vert", "pbc_frag", format, blend: 1) : pipe("pk_vert", "pk_frag", format, blend: 1) {
+        if !solidNow, rear > 0, let (ca, cb2, cPlain) = carPair, let ps = pipe("pb_vert", "pbs_frag", format, blend: 2), let pc = stiffCar ? pipe("pb_vert", "pbc_frag", format, blend: 1) : pipe("pk_vert", "pk_frag", format, blend: 1) {
             lock.lock(); let two: [(CarView, Held?, Float)] = [(cars[ca], held[cars[ca].view.name], cPlain), (cars[cb2], held[cars[cb2].view.name], cPlain)]; lock.unlock()
             let ct: Float = cPlain < 0.5 ? cPlain * rear : 1 - (1 - cPlain) * rear
             let cut: Bool = carMesh && two[0].1?.mesh != nil && two[1].1?.mesh != nil
@@ -1443,7 +1456,7 @@ final class Playback {
                 }
             }
         }
-        if turnNow != nil { encodeTurn(enc, vp: vp, carNow: carNow, format: format) }
+        if !solidNow, turnNow != nil { encodeTurn(enc, vp: vp, carNow: carNow, format: format) }
         if open <= 0, over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }
         if let more = over, let f = farthest(format) {
             // the rest of the frame in the same pass: the depth is put back to the farthest first, as a pass of its own would have it
@@ -1576,8 +1589,11 @@ final class Playback {
         return (views[best].s + simd_dot(way, e), way.x * e.y - way.y * e.x, atan2(way.y, way.x))
     }
     private func saySun(_ enc: MTLRenderCommandEncoder, _ c: CarView, _ now: (SIMD3<Float>, Float, Float, Float), rear: Bool) {
+        var z: PZU = sunOf(c, now, rear: rear); enc.setFragmentBytes(&z, length: MemoryLayout<PZU>.stride, index: 4); enc.setFragmentTexture(sunRoad ?? blank, index: 1); enc.setFragmentTexture(sunPart ?? blank, index: 2)
+    }
+    private func sunOf(_ view: CarView?, _ now: (SIMD3<Float>, Float, Float, Float), rear: Bool) -> PZU {
         let none = SIMD4<Float>(0, 0, 0, 0); var z = PZU(nowU: none, nowV: none, wasU: none, wasV: none, crop: SIMD4<Float>(carCrop.x, carCrop.y, 1 / max(carCrop.z, 1e-4), 1 / max(carCrop.w, 1e-4)), on: none, on2: none)
-        if sunRows > 0, let sun = carShadow?.sun {
+        if sunRows > 0, let c = view, let sun = carShadow?.sun {
             func rows(_ p: SIMD3<Float>, _ yaw: Float) -> (SIMD4<Float>, SIMD4<Float>, Bool) {
                 let r = onRoad(p); let rel: Float = yaw - r.yaw, c: Float = cos(rel), n: Float = sin(rel); let cy: Float = cos(yaw), sy: Float = sin(yaw)
                 let sx: Float = (sun.x * cy + sun.y * sy) / sun.z, sl: Float = (sun.y * cy - sun.x * sy) / sun.z          // (how far a ray goes ahead and to the left for a metre of height)
@@ -1593,7 +1609,7 @@ final class Playback {
             let a = rows(now.0, now.1), b = rows(c.at ?? c.car, c.at == nil ? c.yaw : c.face); z.nowU = a.0; z.nowV = a.1; z.wasU = b.0; z.wasV = b.1; z.on = SIMD4<Float>(a.2 || b.2 ? 1 : 0, rear ? 1 : 0, 0, 0)
             let cy: Float = cos(now.1), sy: Float = sin(now.1); z.on2 = SIMD4<Float>(sun.x * cy + sun.y * sy, sun.y * cy - sun.x * sy, sun.z, 0)
         }
-        enc.setFragmentBytes(&z, length: MemoryLayout<PZU>.stride, index: 4); enc.setFragmentTexture(sunRoad ?? blank, index: 1); enc.setFragmentTexture(sunPart ?? blank, index: 2)
+        return z
     }
     /// How the car stands on the road the pictures show: its body as `alive` leans it (the same numbers: change them together), and the road's height
     /// and rise under it, from the pictures' own places (they were taken 1.9 m over the road, every 3 m along it).
@@ -1656,6 +1672,8 @@ final class Playback {
     private var ringHeld: [String: Held] = [:], ringAsked = Set<String>(), ringKeep = Set<String>(), ringBytes = 0, ringErrors = 0, ringTick = 0, turnsAsked = false
     private var ringPipes: [Int: MTLRenderPipelineState] = [:], ringReady = false, ringFormat = MTLPixelFormat.bgra8Unorm
     private var ringNow: [RingLook]?, turnNow: Float?
+    /// The car as one solid body (Body.swift), where the pictures' folder has it.
+    var solid: CarBody? = nil
     /// How far the circle is open just now (0: the small turn, 1: all of it).
     private(set) var ringOpen: Float = 0
     private let freeTip = LaunchArgs.all.contains("-ring-tip"), byRoad = LaunchArgs.all.contains("-camera-by-road"), ringLate = LaunchArgs.all.contains("-ring-late"), ringDouble = LaunchArgs.all.contains("-ring-double")
@@ -2019,6 +2037,7 @@ final class Playback {
         out["gpuMsWorstAfterStart"] = worstLater; out["gpuMsMedianNewPicture"] = gpuFresh.at(0.5); out["gpuMsWorstNewPicture"] = worstFresh; out["framesWithNewPicture"] = gpuFresh.n; out["draws"] = drawsSent; out["onePass"] = joins; out["softPack"] = softPack
         out["gpuAllocatedMB"] = device.currentAllocatedSize / 1_000_000; if let m = meter { out["gpu"] = m.status(ways.map { $0.name }, plain: gpuAll.at(0.5)) }
         if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "ready": ringReady] as [String: Any] }
+        if let b = solid { out["solidCar"] = ["frames": b.frames, "maps": b.mapsDrawn, "above": b.highHeld.count] as [String: Any] }
         out["wind"] = Double(air); out["framesWithOneViewLate"] = framesLone; out["heldMB"] = heldBytes / 1_000_000; out["wholeRoad"] = allHeld; out["heldCount"] = held.count; out["roadMB"] = roadBytes / 1_000_000; out["way"] = way.name; out["newShaders"] = fastReady; out["mix"] = Double(mixNow); if !cost.isEmpty { out["cost"] = cost }
         return out
     }

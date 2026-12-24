@@ -8,6 +8,7 @@ for f in sorted(src.glob('*.swift')):
     text = f.read_text()
     for k, m in enumerate(re.finditer(r'"""\n(.*?)"""', text, re.S)):
         body = m.group(1)
+        if '// ---- The car as one solid body (Body.swift)' in body: body = re.search(r'static let source = """\n(.*?)"""', (src / 'Playback.swift').read_text(), re.S).group(1) + body          # (compiled together with Playback's)
         if '#include <metal_stdlib>' not in body: continue
         body = body.replace('\\\\', '\\'); n += 1
         with tempfile.NamedTemporaryFile('w', suffix='.metal', delete=False) as t: t.write(body); name = t.name
