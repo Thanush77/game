@@ -120,7 +120,7 @@ def cut(p, know=None):
         under = pre(n) + under * (1 - a[..., None])
     return S, L, L1
 ORDER = [('far', BODYKIND), ('left', LEFT), ('right', RIGHT), ('body', BODYKIND), ('wing', BODYKIND)]          # drawn in this order, so what is nearer covers what is farther
-def surface(p, w, use, tol=0.3, least=4):
+def surface(p, w, use, tol=1.0, least=4):
     """1/depth as triangles: corners (pixels), triangles"""
     g = np.pad(w, 1, mode='edge'); g = ((g[:-1, :-1] + g[1:, :-1] + g[:-1, 1:] + g[1:, 1:]) / 4).astype(np.float32); g = np.ascontiguousarray(g); k = np.ascontiguousarray((p.f * 0.2 / np.maximum(g, 0.05)).astype(np.float32))
     vx = np.zeros((200000, 2), np.int32); tr = np.zeros((400000, 3), np.int32); nv = ctypes.c_int(0); u = np.ascontiguousarray(use.astype(np.uint8))
