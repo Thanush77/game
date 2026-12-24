@@ -6,6 +6,7 @@ import SwiftUI
 import UIKit
 import simd
 
+final class DriveLog { static let shared: DriveLog? = nil; func send(_ x: Bool) {} }
 enum LaunchArgs { static var all: [String] = ["-drive", "-ui-shots", "-silent"] }
 struct DriveRoute { var points: [SIMD3<Float>]; var yaws: [Float] }
 final class DriveCar { var u: Float = 25.6, yaw: Float = 0, rpm: Float = 6100, speedKmh: Float = 92, throttle: Float = 1; var gear = 3 }
