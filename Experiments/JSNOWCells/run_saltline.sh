@@ -78,7 +78,7 @@ if [[ -d Data && ! -f Data/.saltline ]]; then mv Data Data-before-saltline-$(dat
 rm -rf Data; mkdir -p Data/games/art Data/brutal.stream; touch Data/.saltline; cp $HERE/Art/title.jpg $HERE/Art/title-front.png Data/games/art/ 2>/dev/null || true        # brutal.stream: the Xcode project copies that folder by name (left empty)
 KEEP=$(ls -d Data-before-saltline-* 2>/dev/null | head -1)
 if [[ -n $KEEP && -f $KEEP/TelegramConfig.plist ]]; then cp $KEEP/TelegramConfig.plist Data/; else print -r -- '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict/></plist>' > Data/TelegramConfig.plist; fi
-cp $HERE/../SaltlineBake/playback/ground-*.sgr Data/ 2>/dev/null || true          # the road's heights (9 MB): with the cloud's pictures the level itself is not loaded
+cp $HERE/../SaltlineBake/playback/ground-*.sgr Data/games/ 2>/dev/null || true          # the road's heights (9 MB): with the cloud's pictures the level itself is not loaded
 # The level is not built into the app: it is copied into the app's own storage on the phone after installing (Documents/games),
 # so the Mac holds it once and a new level needs no new build.
 print -r -- "$ARGS" > Data/launch-args.txt

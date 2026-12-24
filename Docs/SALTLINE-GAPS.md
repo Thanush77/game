@@ -507,3 +507,18 @@ Flags: `-playback-old-shadow` (also a way in `-playback-cost`), `-shadow-no-mirr
 (up to 5 %) its rear tyres hang up to 6 cm over the road; the car now stands along the road (`-playback-level-car` for before). Crows on the verge have a small shadow
 (`-no-bird-shadow`). Not done: the shadow does not climb the rail (the rail is left as it is where it stands well in front of the ground, else darkened as if it were ground);
 the car's own paint still goes from sun to palm shade over the 9 m between two of its pictures (few of the 114 places are in shade). The tools: Experiments/SaltlineBake/shadow/.
+
+24 December, 11:00 IST, "cost" (from the two phone runs of 10:24 and 10:35, and the grey patch on the road):
+- **What the GPU numbers allow.** (1) Can be claimed: the plain figure is 4.2 to 4.4 ms a frame at 120 fps, 50 % busy, with the chip at 26 to 31 % of its best speed in that run, no heat.
+  (2) Can be claimed: at the high clock (70 to 89 % of the best) one drawing of the frame costs 1.4 to 1.7 ms: 0.35 vertex and 1.1 fragment by the stamps between the stages (4 times), 1.7 ms by
+  the frame rate with 8 times (about 74 frames a second). That is 17 to 20 % of 8.33 ms: at the edge of the box's 1.67 ms, not clearly inside it.
+  (3) Cannot be claimed: that iOS shows under 20 % (it shows 50 and more, for it slows the chip down), or that the "best speed" is the chip's own maximum (it is the best this app saw).
+  (4) The 21 ms of the 8-times ways are no cost: three frames are on their way at once and their times lie over one another; later ways also ran on a chip already slowed (89 down to 70 %).
+  (5) Cheapest way seen: the car's OLD shadow (8 times: 109 frames a second against 74 with the new one, so the new shadow costs about 0.5 ms a drawing). One view or both, one sample or two: no
+  difference that can be told (6.72 against 6.70 ms at 4 times), so this morning's hope that the shorter mix is cheaper did not come true.
+- **The grey patch.** No vignette (2 % over the whole picture at most): the road itself is brighter or darker by up to a sixth by the angle to eye and sun, so the view ahead shows it darker, with
+  a border where that picture ends. The sheen was fitted (eleven pairs of views, 73,000 places; 4 % of difference became 1.5 % on stretches left out of the fit), and both views are brought to the
+  angle of the moment; the rim is twice as wide. `-pb-no-sheen`.
+- **Stubs of white line, grey blots between far palms.** What lies behind was laid over what the same view sees in front, on 8 to 9 % of all pixels. Now never: at a view's own place the drawing's
+  error falls from 1.0 to 0.55 of 255. No new pack needed. `-pb-back-over`.
+- The heights' file was not found: the Xcode project copies only named items of Data into the app. It goes into Data/games now.

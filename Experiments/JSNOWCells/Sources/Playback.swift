@@ -24,6 +24,9 @@
 //   -pb-fade A B         the mix goes from the view behind to the view ahead between A and B of the way (0 0.6); with -pb-one, 0.2 0.6 or
 //                        0.35 0.65 leave more of the way to one view
 //                        (24 December, later: on by itself, with the mix from 0 to 0.45 of the way, -pb-settle and -pb-soft: -pb-mix-old for the morning's)
+//   -pb-no-sheen         without the road's sheen carried over: the road is brighter or darker by up to a sixth by the angle it is seen and lit at, so the view
+//                        ahead showed it darker than the view behind, with a border where the one ended (now: each is brought to the angle of the moment)
+//   -pb-back-over        what lies behind may cover what the same view sees in front, by its rough depth, as before 24 December, 11:00
 //   -pb-soft             the view ahead, seen from behind its own place, is read with two samples as wide as a screen pixel covers of it: read with one, the
 //                        road's grain and the leaves glittered, and sharpness rose and fell by a third with every picture passed (-pb-mix-old: without)
 //   -old-wind            the wind and the water of the morning: palms swayed 5 to 9 pixels, trunks with them (now: a breath in the leaves while the
@@ -122,12 +125,12 @@ final class Playback {
     final class FetchCount { var bad = 0; var done = 0 }
     // vp: the live camera's; pos (inches), right, up, forward: the stored view's (a row each); size: the picture's pixels across, down, tan of
     // half of it across, down; p: a piece is drawn this much larger (pixels), the depth range's start, its length, the nearest inches
-    struct U { var vp: simd_float4x4; var pos: SIMD4<Float>; var right: SIMD4<Float>; var up: SIMD4<Float>; var forward: SIMD4<Float>; var size: SIMD4<Float>; var p: SIMD4<Float>; var q: SIMD4<Float>; var r = SIMD4<Float>(0, 0, 0, 0); var clip = matrix_identity_float4x4 }      // r: the time (s), the road's height here (m), wind and water on; clip: see pf_at
+    struct U { var vp: simd_float4x4; var pos: SIMD4<Float>; var right: SIMD4<Float>; var up: SIMD4<Float>; var forward: SIMD4<Float>; var size: SIMD4<Float>; var p: SIMD4<Float>; var q: SIMD4<Float>; var r = SIMD4<Float>(0, 0, 0, 0); var clip = matrix_identity_float4x4; var eye = SIMD4<Float>(0, 0, 0, 0) }      // r: the time (s), the road's height here (m), wind and water on; clip: see pf_at
 
     static let source = """
     #include <metal_stdlib>
     using namespace metal;
-    struct PBU { float4x4 vp; float4 pos; float4 right; float4 up; float4 forward; float4 size; float4 p; float4 q; float4 r; float4x4 clip; };
+    struct PBU { float4x4 vp; float4 pos; float4 right; float4 up; float4 forward; float4 size; float4 p; float4 q; float4 r; float4x4 clip; float4 eye; };          // eye: the live camera (m), 1: the road's sheen is carried over
     struct PBQ { packed_ushort4 at; packed_float3 w; };          // corner x, y, side, kind; 1/depth (metres) at the middle, its slope a pixel across and down
     struct PBV { float4 position [[position]]; float2 uv; float trust [[flat]]; float side [[flat]]; float4 box [[flat]]; float4 sea; };
     vertex PBV pb_vert(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) {
@@ -153,7 +156,7 @@ final class Playback {
         r.trust = k == 3 ? 0.004 : (k == 4 ? 0.0005 : 1.0); r.side = k == 1 ? 1.0 : -1.0; r.uv = uv;
         r.box = (float4(float2(q.at.xy) + 0.5, float2(q.at.xy) + s - 0.5)) / u.size.xyxy; return r;          // a cut-out piece keeps to its own pixels: the next one may call the same pixel by another name
     }
-    static inline float pb_rim(float2 uv) { float2 a = smoothstep(0.0, 0.04, uv) * smoothstep(0.0, 0.04, 1.0 - uv); return max(a.x * a.y, 0.002); }
+    static inline float pb_rim(float2 uv) { float2 a = smoothstep(0.0, 0.09, uv) * smoothstep(0.0, 0.09, 1.0 - uv); return max(a.x * a.y, 0.002); }
     struct PBA { float4 colour [[color(0)]]; };
     struct PBB { float4 colour [[color(1)]]; };
     // water: the picture slides over itself by a pixel or two in slow swells that run toward the shore
@@ -179,11 +182,25 @@ final class Playback {
     constant bool pf_rim [[function_constant(0)]];
     constant bool pf_alone [[function_constant(1)]];
     constant bool pf_soft [[function_constant(2)]];          // the view ahead: the picture is finer than the screen there, so it is read twice, as wide as a screen pixel covers of it
+    constant bool pf_over [[function_constant(3)]];          // -pb-back-over: what lies behind is laid over by its depth alone, as before
     static inline float2 pf_wide(float2 uv, constant PBU &u) { float2 e = fwidth(uv), one = 1.0 / u.size.xy; return max(e - one, 0.0) * 0.75 + one * 0.18; }
-    struct PF0 { float4 position [[position]]; float2 uv; };
+    struct PF0 { float4 position [[position]]; float2 uv; half gain; };
     struct PF1 { float4 position [[position]]; float2 uv; half trust [[flat]]; };
-    struct PF2 { float4 position [[position]]; float2 uv; float4 box [[flat]]; half side [[flat]]; };
+    struct PF2 { float4 position [[position]]; float2 uv; float4 box [[flat]]; half side [[flat]]; half gain; };
     struct PF3 { float4 position [[position]]; float2 uv; float4 sea; };
+    // The road's sheen, ln: how much brighter it is than straight from above, seen along d under this sun (fitted to 73,000 places of road that two views
+    // show, in eleven pairs of views with the road heading 87 to 109 degrees; on stretches left out of the fit 4 % of difference became 1.5 %)
+    static inline float pf_sheen(float3 d) {
+        const float3 sun = float3(-0.37489, 0.55580, 0.74198); float g = 1.0 - clamp(-d.z, 0.0, 1.0), n = clamp(normalize(sun - d).z, 0.0, 1.0), s = dot(d, sun);
+        float g2 = g * g, n4 = n * n; n4 *= n4; float n16 = n4 * n4; n16 *= n16; float n64 = n16 * n16; n64 *= n64;
+        return 0.4523 * g2 - 0.2659 * g2 * g2 * g + 0.1771 * n4 + 0.3415 * n16 - 0.0947 * n64 - 0.1492 * s + 0.4567 * s * s + 0.9262 * s * s * s;
+    }
+    static inline half pf_gain(float2 uv, float h, constant PBU &u) {
+        if (u.eye.w < 0.5 || h < 0.03) return 1.0h;
+        float3 dir = u.forward.xyz + u.right.xyz * ((uv.x * 2.0 - 1.0) * u.size.z) - u.up.xyz * ((uv.y * 2.0 - 1.0) * u.size.w), at = u.pos.xyz / 39.3700787 + dir / h;
+        float w = (1.0 - smoothstep(0.35, 0.6, abs(at.z - u.r.y))) * smoothstep(0.03, 0.06, h); if (w <= 0.0) return 1.0h;
+        return half(clamp(exp((pf_sheen(normalize(at - u.eye.xyz)) - pf_sheen(normalize(dir))) * w), 0.7, 1.4));
+    }
     // clip: the corner in the picture (pixels from its middle), 1/depth, 1 -> the screen; everything in pb_vert is linear in these
     static inline float4 pf_at(const device PBQ &q, uint vid, constant PBU &u, bool wind, thread float2 &uv, thread float &h) {
         uint c = vid & 3; float s = float(q.at.z), g = u.p.x;
@@ -201,12 +218,12 @@ final class Playback {
         }
         return p;
     }
-    vertex PF0 pf_still(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_at(quads[vid >> 2], vid, u, false, uv, h); r.uv = uv; return r; }
-    vertex PF0 pf_wind(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_at(quads[vid >> 2], vid, u, true, uv, h); r.uv = uv; return r; }
+    vertex PF0 pf_still(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_at(quads[vid >> 2], vid, u, false, uv, h); r.uv = uv; r.gain = pf_gain(uv, h, u); return r; }
+    vertex PF0 pf_wind(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_at(quads[vid >> 2], vid, u, true, uv, h); r.uv = uv; r.gain = 1.0h; return r; }
     vertex PF1 pf_back(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) {
         const device PBQ &q = quads[vid >> 2]; PF1 r; float2 uv; float h; r.position = pf_at(q, vid, u, true, uv, h); r.uv = uv; uint k = q.at.w & 7; r.trust = k == 3 ? 0.004h : (k == 4 ? 0.0005h : 1.0h); return r; }
     static inline PF2 pf_edge(const device PBQ &q, uint vid, constant PBU &u, bool wind) {
-        PF2 r; float2 uv; float h; r.position = pf_at(q, vid, u, wind, uv, h); r.uv = uv; r.side = (q.at.w & 7) == 1 ? 1.0h : -1.0h;
+        PF2 r; float2 uv; float h; r.position = pf_at(q, vid, u, wind, uv, h); r.uv = uv; r.gain = wind ? 1.0h : pf_gain(uv, h, u); r.side = (q.at.w & 7) == 1 ? 1.0h : -1.0h;
         r.box = float4(float2(q.at.xy) + 0.5, float2(q.at.xy) + float(q.at.z) - 0.5) / u.size.xyxy; return r; }
     vertex PF2 pf_cut(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { return pf_edge(quads[vid >> 2], vid, u, false); }
     vertex PF2 pf_cutwind(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { return pf_edge(quads[vid >> 2], vid, u, true); }
@@ -218,14 +235,16 @@ final class Playback {
     static inline PFO pf_out(half3 c, half t) { PFO o; o.a = half4(c, t); o.b = pf_alone ? half4(0.0h) : o.a; return o; }
     fragment PFO pf_plain_f(PF0 in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv)));
-        if (pf_soft) { float2 r = pf_wide(in.uv, u); return pf_out((pic.sample(s, in.uv - r).rgb + pic.sample(s, in.uv + r).rgb) * 0.5h, t); }
-        return pf_out(pic.sample(s, in.uv).rgb, t); }
-    fragment PFO pf_back_f(PF1 in [[stage_in]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { float t = in.trust; if (pf_rim) t *= pb_rim(in.uv); return pf_out(pic.sample(s, in.uv).rgb, half(sqrt(t))); }
+        if (pf_soft) { float2 r = pf_wide(in.uv, u); return pf_out((pic.sample(s, in.uv - r).rgb + pic.sample(s, in.uv + r).rgb) * (0.5h * in.gain), t); }
+        return pf_out(pic.sample(s, in.uv).rgb * in.gain, t); }
+    // (what lies behind never goes over what the same view sees in front: laid on by its rough depth it did, on 8 pixels in 100: stubs of white line on the
+    // road, grey blots between far palms. For what lies behind, pf_soft says that it goes into the view behind's colour)
+    fragment PFO pf_back_f(PF1 in [[stage_in]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { if (!pf_over && (pf_soft ? da.a : db.a) > 0.3h) discard_fragment(); float t = in.trust; if (pf_rim) t *= pb_rim(in.uv); return pf_out(pic.sample(s, in.uv).rgb, half(sqrt(t))); }
     fragment PFO pf_cut_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 r = float2(0.0); if (pf_soft) r = pf_wide(in.uv, u);
         half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((c.a - 0.5h) * in.side < 0.0h) discard_fragment();
         if (pf_soft) c.rgb = (pic.sample(s, clamp(in.uv - r, in.box.xy, in.box.zw)).rgb + pic.sample(s, clamp(in.uv + r, in.box.xy, in.box.zw)).rgb) * 0.5h;
-        half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); return pf_out(c.rgb, t); }
+        half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); return pf_out(c.rgb * in.gain, t); }
     fragment PFO pf_sea_f(PF3 in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         PBV w; w.uv = in.uv; w.sea = in.sea; half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); return pf_out(pic.sample(s, pb_water(w, u)).rgb, t); }
     // m: how far the mix is, what is left of the view behind and of the view ahead where the other shows a surface for certain, and elsewhere
@@ -560,7 +579,7 @@ final class Playback {
         let n: Int = v.front + v.back; let src: UnsafeMutableRawPointer = file.contents()
         guard n > 0, n < 1 << 20, let out = device.makeBuffer(length: n * 20, options: .storageModeShared) else { return nil }
         let dst: UnsafeMutableRawPointer = out.contents(); let W = Float(size.0), H = Float(size.1), across: Int = (size.0 + 127) / 128
-        let rimX: Float = 0.04 * W + 2, rimY: Float = 0.04 * H + 2
+        let rimX: Float = 0.09 * W + 2, rimY: Float = 0.09 * H + 2
         var keys = [UInt64](); keys.reserveCapacity(n)
         for i in 0..<n {
             let at: Int = i * 20
@@ -750,7 +769,7 @@ final class Playback {
     /// Once a frame, before anything is encoded: is the camera (inches, the engine's own) on the views' line and looking along it,
     /// and are the two views it stands between on the GPU? Sets `Playback.drawing`. The views round the camera are asked for.
     func choose(eye e: SIMD3<Float>, forward f: SIMD3<Float>, fov: Float, driving: Bool) {
-        Playback.drawing = false; Playback.bodyNow = nil; pair = nil; carPair = nil; lone = 0
+        Playback.drawing = false; pair = nil; carPair = nil; lone = 0; eyeNow = SIMD4<Float>(e / inchesPerMetre, noSheen ? 0 : 1)
         guard driving, views.count >= 2, indices != nil else { why = views.isEmpty ? "no views (\(fetchState))" : "not driving"; return }
         let p = e / inchesPerMetre; let now: Double = CACurrentMediaTime(); let dt: Double = max(0.001, min(0.1, now - lastTime))
         let went: Float = simd_length(p - lastPlace); lastTime = now; lastPlace = p
@@ -827,14 +846,14 @@ final class Playback {
                         let targets: [Int] = kind == 5 ? [1, 2] : [0, 1]
                         for rimNo in 0..<2 {
                             for to in targets { for softNo in 0..<(to == 1 && kind != 2 && kind != 5 ? 2 : 1) {
-                                var rim: Bool = rimNo == 1, alone: Bool = to == 0, soft: Bool = softNo == 1; let cv = MTLFunctionConstantValues()
-                                cv.setConstantValue(&rim, type: .bool, index: 0); cv.setConstantValue(&alone, type: .bool, index: 1); cv.setConstantValue(&soft, type: .bool, index: 2)
+                                var rim: Bool = rimNo == 1, alone: Bool = to == 0, soft: Bool = softNo == 1 || kind == 5 && to == 2 && Playback.backBehind, way2: Bool = kind == 5 && !Playback.backBehind; let cv = MTLFunctionConstantValues()
+                                cv.setConstantValue(&rim, type: .bool, index: 0); cv.setConstantValue(&alone, type: .bool, index: 1); cv.setConstantValue(&soft, type: .bool, index: 2); cv.setConstantValue(&way2, type: .bool, index: 3)
                                 let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: Playback.kinds[kind].0)
                                 d.fragmentFunction = try lib.makeFunction(name: Playback.kinds[kind].1, constantValues: cv)
                                 d.colorAttachments[0].pixelFormat = format; d.colorAttachments[1].pixelFormat = format; d.depthAttachmentPixelFormat = deep
                                 if to == 1 { d.colorAttachments[0].writeMask = [] }
                                 if to == 2 { d.colorAttachments[1].writeMask = [] }
-                                made[Playback.fastKey(kind, rimNo == 1, to, deep16) + (soft ? 512 : 0)] = try device.makeRenderPipelineState(descriptor: d)
+                                made[Playback.fastKey(kind, rimNo == 1, to, deep16) + (softNo == 1 ? 512 : 0)] = try device.makeRenderPipelineState(descriptor: d)
                             } }
                         }
                     }
@@ -936,7 +955,7 @@ final class Playback {
         }
         /// A view at the scenery's depths (0.2 to 1), `nearer` times as near in the depth test as it is.
         func scene(_ v: View, _ nearer: Float) -> U {
-            var u = uniforms(v, vp: vp, from: 0.2, over: 0.8); u.p.w = 12 * nearer; u.q = gust
+            var u = uniforms(v, vp: vp, from: 0.2, over: 0.8); u.p.w = 12 * nearer; u.q = gust; u.eye = eyeNow
             let k: Float = 39.3700787, W = Float(size.0), H = Float(size.1)
             let sx: SIMD3<Float> = v.right * (2 * tanH / W * k), sy: SIMD3<Float> = v.up * (-2 * tanV / H * k)
             var c0: SIMD4<Float> = vp * SIMD4<Float>(sx, 0), c1: SIMD4<Float> = vp * SIMD4<Float>(sy, 0), c2: SIMD4<Float> = vp * u.pos, c3: SIMD4<Float> = vp * SIMD4<Float>(v.forward * k, 0)
@@ -1052,6 +1071,8 @@ final class Playback {
         }
         return true
     }
+    private static let backBehind = !LaunchArgs.all.contains("-pb-back-over")
+    private var eyeNow = SIMD4<Float>(0, 0, 0, 0); private let noSheen = LaunchArgs.all.contains("-pb-no-sheen")
     private var depthFar: MTLDepthStencilState?
     private func farthest(_ format: MTLPixelFormat) -> MTLRenderPipelineState? {
         let key = "farthest-\(format.rawValue)"; if let p = pipes[key] { return p }

@@ -891,7 +891,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             drive = d; driving = true; ViewCamera.farPlane = 400_000; renderer.lookahead = 4
             if LaunchArgs.all.contains("-playback") { Playback.shared = Playback(device: device, levelFolder: folder, documents: documents) }      // the cloud's own views where there are any (Playback.swift)
             if SurfaceWorld.groundOnly {
-                if Playback.rules { let sha: String = base.hasPrefix("saltline") ? String(base.dropFirst(8)) : base; surface.fixed = LaunchArgs.all.contains("-ground-tiles") ? nil : (RoadGround(data.appendingPathComponent("ground-" + sha + ".sgr")) ?? RoadGround(folder.appendingPathComponent("ground.sgr"))) } else { SurfaceWorld.groundOnly = false }          // (no pictures after all: the level as it was)
+                if Playback.rules { let sha: String = base.hasPrefix("saltline") ? String(base.dropFirst(8)) : base; surface.fixed = LaunchArgs.all.contains("-ground-tiles") ? nil : (RoadGround(data.appendingPathComponent("games/ground-" + sha + ".sgr")) ?? RoadGround(data.appendingPathComponent("ground-" + sha + ".sgr")) ?? RoadGround(folder.appendingPathComponent("ground.sgr"))) } else { SurfaceWorld.groundOnly = false }          // (no pictures after all: the level as it was)
                 NSLog("CELLS DRIVE ground alone: %@", surface.fixed.map { "one file, \($0.bytes / 1_000_000) MB" } ?? "the level's tiles near the car")
             }
             Alive.shared = Alive(device: device, folder: folder, daylight: d.renderer.skyMap.z > 2.5, quiet: d.sound == nil)      // the place's own life: sound, wind, clouds, surf, leaves (Alive.swift; -no-alive)
