@@ -100,13 +100,17 @@ The player swipes the camera round the car, all the way. What that camera sees c
 - **The oval** (`bake.py ring_at`, `Playback.oval`, `ring.py oval`: the same numbers, change them together). The camera goes round the car's middle 5.98 m behind and
   before it, 3.45 m to its right (the rail is 3.8 m away there) and 4.6 m to its left; 1.9 m up behind, 1.5 to 1.7 m at the sides, looking at the car 0.75 m up; the
   frame opens from 74 to 90 degrees across at the narrow side.
-- **The faces.** For a car on road metre X (its lane, every 6 m) four pictures from four places on that oval look 82, 153.5, 225 and 296.5 degrees to the left of ahead, 77 degrees
-  across, tilted 11.5 degrees down, 2160 x 1350; the kilometre's own views close the circle. 5 and 6: from the middle of either side steeply down, the road before
-  the camera's feet. Names `rFXXXXXX`: F the face, X in centimetres.
+- **The faces.** For a car on road metre X (its lane, every 6 m) six pictures (1 to 6) from six places on that oval look 72, 119, 166, 213, 260 and 307 degrees to the left of
+  ahead, tilted 11.5 degrees down, 1434 x 1350; the kilometre's own views close the circle. 7 and 8: from the middle of either side steeply down (50 degrees), 1200 x 400, the
+  road before the camera's feet; the phone knows them by their steep look. Names `rFXXXXXX`: F the face, X in centimetres. (Stage 1 had four faces, 82, 153.5, 225, 296.5, with 5 and 6 for the ground.)
 - **The car** from every side: `dNNNN` (tenths of a degree), cut out, with depth, every 5 degrees, at one place in the open sun (road metre 5741). Under its pieces lies the same picture on a
   smooth skin a little deeper, so that a gap at an edge shows the car's own colour. The wheels' faces are turned about their axles in the shader.
 - **Drawing** (`Playback.swift`, "Right round the car"; `ring.py ring_frame` is the same on the CPU): for every way that comes into the frame the picture behind the camera along the road and the
-  one ahead, each into its own colour of the tile, as down the road; the ways lie over one another in the order 5, 6, 1, 2, 3, 4, 0 and melt together along their rims.
-- **Making it:** `RING` (workflow `saltline-ring.yml`): a machine a line; `PACK=<number>`: cut into phone files at once, branches `saltline-ringp-<number>-...`; or later with `RINGPACK`.
+  one ahead, each into its own colour of the tile, as down the road; from below: the ground pictures, the
+  road's own views from 7 and 3 m further back, the six ways, the view down the road from the camera's place; they melt together along their rims. The road's sheen turns with
+  the direction one looks in: `rg_sheen`, fitted over all directions, brings every picture to the camera's own.
+- **Making it:** `RING` (workflow `saltline-ring.yml`): a machine a line; finished pictures go to `saltline-ring-<run>-<job>` every 150 s, and when a run is cancelled too. Then `RINGPACK`
+  (`saltline-ringpack.yml`): first line the pack's number, second line the run ids, then `NAME=value` (`PER` places a machine, `PB_SOFT=1`, `PB_CLUMP=8 0.25`, `PB_K=3`): only places with
+  all their pictures are cut, into `saltline-ringp-<pack>-<n>`; the car's part is `saltline-ringp-<pack>-car`. A new cut needs a new number: the Mac does not fetch a number twice.
   The Mac: numbers in `Reports/local/saltline-lane/LOOK360_KM`, fetched by `fetch_playback.sh` into `STREAM/playback-ring`, copied to the phone by `run_saltline.sh`.
 - **A check:** `RING_TEST` frames are the phone's own frame from the oval, held out; `ring.py test`.

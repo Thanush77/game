@@ -23,7 +23,7 @@ jobs:
           # (which places of the road each branch holds; a machine cuts so many places that lie together, with the places of 14 m on either side to help to see behind things)
           P = {}
           for l in open('/tmp/b.txt'): b, f = l.split(); P.setdefault(int(f[2:-5]) // 100, {}).setdefault(f[1], set()).add(b)
-          whole = sorted(x for x in P if all(str(k) in P[x] for k in range(1, 7))); n = int(os.environ['PER']); jobs = []
+          whole = sorted(x for x in P if all(str(k) in P[x] for k in range(1, 9))); n = int(os.environ['PER']); jobs = []
           for i in range(0, len(whole), n):
               w = whole[i:i + n]; near = [x for x in P if w[0] - 14 <= x <= w[-1] + 14]; jobs.append(dict(n=i // n, own=' '.join(map(str, w)), get=' '.join(sorted({b for x in near for s in P[x].values() for b in s}))))
           print('jobs=' + json.dumps(jobs))
