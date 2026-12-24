@@ -1,7 +1,7 @@
 """SALTLINE playback: the cloud's picture of the car cut into surfaces, so that it can lean, dive, squat and turn without a tear or a ghost.
   python3 recar.py OUT INDEX.json FOLDER [FOLDER ...]     d*.png (cut out, alpha), d*.z.npz (depth), d*.json of every place (a later folder wins)
       -> OUT/k*-c.astc (the surfaces side by side, 4x4), OUT/k*.m (their meshes), OUT/index.json (INDEX with car.mesh = 1)
-Needs ASTC_BIN. PLACES="553800 ..." for some alone; KEEP=1 keeps the atlas as a PNG. See README.md, 'The car in surfaces'."""
+Needs ASTC_BIN. WITHOUT=folder with pictures of the car without its wing (branches saltline-km-51508477864-*). PLACES="553800 ..." for some alone; KEEP=1 keeps the atlas as a PNG. See README.md, 'The car in surfaces'."""
 import numpy as np, cv2, json, os, sys, glob, ctypes, subprocess, struct, warnings
 warnings.filterwarnings('ignore'); HERE = os.path.dirname(os.path.abspath(__file__)); SO = os.path.join(os.environ.get('RECAR_TMP', '/tmp'), 'recar-%d.so' % os.getuid())
 if not os.path.exists(SO) or os.path.getmtime(SO) < os.path.getmtime(os.path.join(HERE, 'recar.c')): subprocess.run(['gcc', '-O3', '-shared', '-fPIC', os.path.join(HERE, 'recar.c'), '-o', SO + '.%d' % os.getpid(), '-lm'], check=True); os.replace(SO + '.%d' % os.getpid(), SO)
@@ -37,10 +37,14 @@ def label(p):
     x, y, z = p.at[..., 0], p.at[..., 1], p.at[..., 2]; ay = np.abs(y); L = np.where(p.has, BODY, 0).astype(np.uint8); r = np.hypot(x - WX, z - WZ)
     L[p.has & (x > 0.2) & (ay > 0.66)] = FAR; L[p.has & (ay > 0.62) & (r < 0.362)] = WHEEL; L[p.has & (x > -1.5) & (z < 0.42) & (ay > 0.45)] = WHEEL; L[p.has & (x > -1.4) & (z < 0.42) & (z > 0.13) & (ay > 0.3)] = WHEEL
     wing = p.has & (x < -1.5) & ((z > 1.1) | (z > 1.0) & (ay > 0.7))
-    # the two pylons: 13 mm plates at 30 cm from the middle, nearer than the body beside them
-    near = p.has & (np.abs(ay - 0.30) < 0.05) & (x < -1.45) & (z > 0.86); w = np.where(p.has, 1 / np.maximum(p.z, 0.1), 0); side = p.has & ~wing & ~grow(near & (np.abs(ay - 0.30) < 0.016), 4)
-    deck = pushpull(w, side & (L == BODY)); wing |= near & (np.abs(ay - 0.30) < 0.028) & (1 / np.maximum(deck, 1e-3) - p.z > 0.035)
-    wing = cv2.morphologyEx(wing.astype(np.uint8), cv2.MORPH_CLOSE, box(1)) > 0; L[wing & p.has] = WING; return L
+    # the two pylons: 13 mm plates at 31 cm from the middle, each on a shoe on the tail, nearer than the body beside them
+    near = p.has & (np.abs(ay - 0.3125) < 0.05) & (x < -1.45) & (z > 0.86); w = np.where(p.has, 1 / np.maximum(p.z, 0.1), 0); side = p.has & ~wing & ~grow(near & (np.abs(ay - 0.3125) < 0.012), 4)
+    deck = pushpull(w, side & (L == BODY)); wing |= near & (np.abs(ay - 0.3125) < 0.024) & (1 / np.maximum(deck, 1e-3) - p.z > 0.035)
+    wing = cv2.morphologyEx(wing.astype(np.uint8), cv2.MORPH_CLOSE, box(1)) > 0; L[wing & p.has] = WING
+    for k in (FAR, WHEEL, WING, BODY):          # crumbs go to what is round them
+        n, c, st, _ = cv2.connectedComponentsWithStats((L == k).astype(np.uint8), connectivity=8); bad = np.nonzero(st[:, 4] < 40)[0]; bad = bad[bad > 0]
+        if len(bad): hole = np.isin(c, bad); L[hole] = 0; ring = cv2.dilate(L, box(3)); L[hole] = np.where(ring[hole] > 0, ring[hole], k)
+    return L
 def core_(M, r): c = thin(M, r); return c | (thin(M, 1) & ~grow(c, r + 1))
 def peel(G, M, other, known):
     """the front surface M taken off the picture G (premultiplied): its colour carried on past its edge and its share of every pixel of the edge.
@@ -48,7 +52,7 @@ def peel(G, M, other, known):
     A = G[..., 3]; core = core_(M, 2) | (thin(M, 1) & ~grow(other, 2)); out = ~grow(M, 2) & known; col = G[..., :3] / np.maximum(A[..., None], 1e-3); touch = grow(other, 2) & grow(M, 2)
     sure = (core & (A > 0.98)) | (grow(M, 2) & ~touch & (A > 0.3)); sure = sure if sure.any() else M; F = pushpull(col, sure); F4 = np.dstack([F, np.ones(M.shape, np.float32)]); B = pushpull(G, out); d = F4 - B; lam = 0.02
     a0 = cv2.GaussianBlur(M.astype(np.float32), (0, 0), 0.8); a = (((G - B) * d).sum(-1) + lam * a0) / ((d * d).sum(-1) + lam); a = np.where(core & (A > 0.98), 1, np.where(touch, a.clip(0, 1), np.where(grow(M, 2), A, 0))); a = np.where(a < 0.03, 0, np.where(a > 0.97, 1, a)).astype(np.float32)
-    return np.where(sure[..., None], col, F), a, known & ~grow(M, 2)
+    left = known & (a < 0.35); return np.where(sure[..., None], col, F), a, left, np.where(left[..., None], ((G - a[..., None] * F4) / (1 - a[..., None])).clip(0, 1), G).astype(np.float32)          # (what is left of the picture without it)
 def smoothed(w, m):
     """1/depth of a surface without its small holes (grilles, lamps), carried on past its edge"""
     v = pushpull(w, m).astype(np.float32); q = cv2.morphologyEx(v, cv2.MORPH_CLOSE, box(7)); q = np.where(q > v * 1.06, v, q); return cv2.GaussianBlur(q.astype(np.float32), (0, 0), 1.6)
@@ -56,22 +60,42 @@ def tread(p, F, a, body):
     """the tyre goes on under the arch: its own blocks, a whole number of them further round (sixty to a turn)"""
     yy, xx = np.mgrid[0:N, 0:N]; d = p.ray(xx + 0.5, yy + 0.5); A = d[..., 0] ** 2 + d[..., 2] ** 2; e = p.e; B = (e[0] - WX) * d[..., 0] + (e[2] - WZ) * d[..., 2]; D = B * B - A * ((e[0] - WX) ** 2 + (e[2] - WZ) ** 2 - WR ** 2); ok = D > 0
     t = (-B - np.sqrt(np.maximum(D, 0))) / A; q = e + d * t[..., None]; th = np.arctan2(q[..., 2] - WZ, WX - q[..., 0]); w = 1 / np.maximum(t, 0.1); return th, w.astype(np.float32), q, ok & (np.abs(q[..., 1]) > 0.655) & (np.abs(q[..., 1]) < 1.12), ok & (np.abs(q[..., 1]) < 0.66)
+class Without:
+    """pictures of the car without its wing (CAR_WITHOUT=^wing, run 51508477864): what stands behind it, its edges and its depth are the car's own and the
+    same everywhere; its light is each place's, taken from the pixels round the wing by a straight line fitted in every neighbourhood"""
+    def __init__(s, folder): s.r = [Place(f[:-5]) for f in sorted(glob.glob(os.path.join(folder, 'd*.json')))]; s.l = [np.where(label(q) == WING, BODY, label(q)).astype(np.uint8) for q in s.r]
+    def __call__(s, p, G, known, L, w):
+        yy, xx = np.mgrid[0:N, 0:N].astype(np.float32); best = None; k = known.astype(np.float32); R = 25
+        near = grow(~known, R); m = lambda v: cv2.boxFilter(v, -1, (2 * R + 1, 2 * R + 1), normalize=False)
+        for q, lab in zip(s.r, s.l):
+            wq = pushpull(np.where(q.has, 1 / np.maximum(q.z, 0.1), 0).astype(np.float32), q.has); wq = cv2.GaussianBlur(wq, (0, 0), 1.0); u, v = xx, yy
+            for _ in range(4):          # (which pixel of the other picture shows the same point of the car: the two cameras stand almost alike)
+                W_ = cv2.remap(wq, u, v, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE); a, b = p.pixel(q.point(u + 0.5, v + 0.5, W_)); u, v = (u + (xx + 0.5 - a)).astype(np.float32), (v + (yy + 0.5 - b)).astype(np.float32)
+            C_ = cv2.remap(q.pic, u, v, cv2.INTER_CUBIC, borderMode=cv2.BORDER_CONSTANT).clip(0, 1); out = np.zeros_like(C_); out[..., 3] = C_[..., 3]
+            c = k * (G[..., 3] > 0.9) * (C_[..., 3] > 0.9); n = np.maximum(m(c), 1e-3); e = 0
+            for i in range(3):
+                x, y = C_[..., i], G[..., i]; mx, my = m(x * c) / n, m(y * c) / n; A = ((m(x * y * c) / n - mx * my + 2e-4 * 0.8) / (m(x * x * c) / n - mx * mx + 2e-4)).clip(0, 3); B = my - A * mx; A, B = [cv2.GaussianBlur(pushpull(t, m(c) > 60), (0, 0), 6) for t in (A, B)]
+                y_ = (A * x + B * C_[..., 3]).clip(0, 1); out[..., i] = np.minimum(y_, C_[..., 3]); e = e + (np.abs(y_ - y) * c * near).sum() / max((c * near).sum(), 1)
+            if best is None or e < best[0]: P = q.point(u + 0.5, v + 0.5, W_); best = (e, out, 1 / np.maximum((P - p.e) @ p.fw, 0.1), cv2.remap(lab, u, v, cv2.INTER_NEAREST))
+        s.off = best[0] / 3 * 255; soft = cv2.GaussianBlur(k, (0, 0), 1.0) * k; soft = np.where(known, np.maximum(soft, grow(~known, 1) * 0.0), 0)[..., None]; soft = np.where(grow(~known, 3)[..., None], soft, 1)
+        return (G * soft + best[1] * (1 - soft)).astype(np.float32), np.where(known & (L != WING), w, best[2]).astype(np.float32), np.where(known & (L != WING), L, best[3]).astype(np.uint8)
 def cut(p, know=None):
     """the picture as surfaces, farthest first: [(name, kind, colour, alpha, 1/depth, where it is)]"""
     L = label(p); w = np.where(p.has, 1 / np.maximum(p.z, 0.1), 0).astype(np.float32); G = p.pic; full = np.ones(L.shape, bool); S = {}
-    Fw, aw, known = peel(G, L == WING, (L > 0) & (L != WING), full); S['wing'] = (Fw, aw, smoothed(w, thin(L == WING, 1) | ((L == WING) & ~grow(thin(L == WING, 1), 2))))
+    Fw, aw, known, Gw = peel(G, L == WING, (L > 0) & (L != WING), full); S['wing'] = (Fw, aw, 1.004 * smoothed(w, thin(L == WING, 1) | ((L == WING) & ~grow(thin(L == WING, 1), 2))))          # (a finger's breadth nearer than it is: its feet stand on the tail)
+    x, y, z = p.at[..., 0], np.abs(p.at[..., 1]), p.at[..., 2]; foot = p.has & (L == BODY) & (np.abs(y - 0.3125) < 0.05) & (x < -1.5) & (x > -1.72) & (z > 0.84) & (z < 0.935); known = known | foot; Gw = np.where(foot[..., None], G, Gw)          # (the pylons' shoes lie flat on the tail: they stay with it)
     # what the wing hides of the body: from another picture without it (know), or from the pixels round it
-    if know is not None: G1, w1, L1 = know(p, G, known, L, w)
+    if know is not None: G1, w1, L1 = know(p, Gw, known, L, w)
     else:
         G1 = np.where(known[..., None], G, pushpull(G, known)); G1[..., 3] = np.where(known, G[..., 3], np.clip((G1[..., 3] - 0.5) * 4 + 0.5, 0, 1)); G1[..., :3] *= np.where(known, 1, G1[..., 3] / np.maximum(pushpull(G[..., 3], known), 1e-3))[..., None]
         _, ix = cv2.distanceTransformWithLabels((~(known & (L != WING))).astype(np.uint8), cv2.DIST_L2, 5, labelType=cv2.DIST_LABEL_PIXEL); at = np.zeros(ix.max() + 1, np.uint8); src = known & (L != WING); at[ix[src]] = L[src]; L1 = np.where(src, L, at[ix]); L1[(L1 == 0) & (G1[..., 3] > 0.5)] = BODY; L1[G1[..., 3] <= 0.5] = 0; w1 = w
-    b = L1 == BODY; Fb, ab, known2 = peel(G1, b, (L1 > 0) & ~b, full); hid = ab > 0.97; wb = smoothed(w1, b & (known | (know is not None)) & thin(p.has | ~known, 1)); S['body'] = (Fb, ab, wb)
+    L1 = np.where(L1 == WING, BODY, L1); G1 = np.where(foot[..., None], G, G1); b = L1 == BODY; Fb, ab, known2, _ = peel(G1, b, (L1 > 0) & ~b, full); hid = ab > 0.97; wb = smoothed(w1, b & (known | (know is not None)) & thin(p.has | ~known, 1)); S['body'] = (Fb, ab, wb)
     solid = thin(b, 1); up = lambda m, n, k: cv2.dilate(m.astype(np.uint8), np.ones((n, k), np.uint8)) > 0
     # the wheels, their hubs and arms, carried on under the body: upward behind the arches, the arms inward
     th, wt, q, on, inner = tread(p, None, None, b); tyre = (L1 == WHEEL) & on & (np.abs(p.at[..., 0] - q[..., 0]) < 0.05)
     for name, sg, kind in (('left', 1, LEFT), ('right', -1, RIGHT)):
         m = (L1 == WHEEL) & (p.at[..., 1] * sg > 0); m = m & ~((np.abs(p.at[..., 1]) < 0.62) & (p.at[..., 2] < 0.15)); mine = on & (q[..., 1] * sg > 0)
-        G2 = np.where((known2 | m)[..., None], G1, 0); F, a, _ = peel(G2, m, b, known2 | m); core = core_(m, 2) & (G1[..., 3] > 0.98)
+        G2 = np.where((known2 | m)[..., None], G1, 0); F, a, _, _ = peel(G2, m, b, known2 | m); core = core_(m, 2) & (G1[..., 3] > 0.98)
         k = np.ones((45, 1), np.uint8); k2 = np.ones((1, 61), np.uint8); kk = np.zeros((89, 1), np.uint8); kk[44:] = 1          # (dilate up only)
         more = (cv2.dilate(m.astype(np.uint8), kk) > 0) | (cv2.dilate((m & ~grow(tyre, 3)).astype(np.uint8), k2) > 0); 
         # (the tyre's shoulder where it goes under the arch: no wider further up)
@@ -83,12 +107,16 @@ def cut(p, know=None):
         high = mine & (more | (m & touch)) & (th > top - 0.02) & (top > -1); n = np.ceil((th - (top - 0.03)) / (2 * np.pi / 60)); src = q.copy(); t2 = th - n * 2 * np.pi / 60; src[..., 0] = WX - WR * np.cos(t2); src[..., 2] = WZ + WR * np.sin(t2)
         u, v = p.pixel(src); got = cv2.remap(np.where(core[..., None], F, 0).astype(np.float32), (u - 0.5).astype(np.float32), (v - 0.5).astype(np.float32), cv2.INTER_LINEAR); F = np.where((high & (got.sum(-1) > 0.01))[..., None], got * 0.8, F); F = np.where((more & (ay > 0.95) & (got.sum(-1) <= 0.01))[..., None], np.minimum(F, np.median(F[tyre & mine & core], 0) * 1.1), F) if (tyre & mine & core).any() else F
         wq = smoothed(w1, thin(m, 1)); wq = np.where(high & grow(tyre, 60), wt, wq); S[name] = (F, a, wq)
-    m = L1 == FAR; G2 = np.where((known2 | m)[..., None], G1, 0); F, a, _ = peel(G2, m, b, known2 | m); more = (cv2.dilate(m.astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (37, 9))) > 0) & grow(hid, 2) & b; a = np.where(more | (grow(m, 1) & grow(b, 2) & (G1[..., 3] > 0.97)), 1, a); S['far'] = (F, a, smoothed(w1, thin(m, 1)))
+    m = L1 == FAR; G2 = np.where((known2 | m)[..., None], G1, 0); F, a, _, _ = peel(G2, m, b, known2 | m); more = m.copy(); mid = np.median(np.nonzero(b)[1])          # (inward and falling: the bonnet lies lower than the wings)
+    for k in range(1, 23): v = np.float32([[1, 0, k], [0, 1, k * 0.4]]); l = m.copy(); l[:, int(mid):] = 0; r = m & ~l; more |= (cv2.warpAffine(l.astype(np.uint8), v, (N, N), flags=0) + cv2.warpAffine(r.astype(np.uint8), v * [[1, 1, -1], [1, 1, 1]], (N, N), flags=0)) > 0
+    more = cv2.morphologyEx(more.astype(np.uint8), cv2.MORPH_CLOSE, box(3)); more = cv2.morphologyEx(more, cv2.MORPH_OPEN, box(2)) > 0; more &= grow(hid, 2) & b & (~grow(G1[..., 3] < 0.5, 7) | grow(m, 2)); a = np.where(more | (grow(m, 1) & grow(b, 2) & (G1[..., 3] > 0.97)), 1, a); S['far'] = (F, a, smoothed(w1, thin(m, 1)))
     # stacked as they are, the surfaces must give the picture itself: what is left over goes into the nearer one's colour at the edges
     pre = lambda n: np.dstack([S[n][0] * S[n][1][..., None], S[n][1]]); under = pre('far')
     for n in ('left', 'right', 'body', 'wing'):
         F, a, w_ = S[n]; goal = G if n == 'wing' else np.where(known2[..., None] | b[..., None], G1, 0)
         if n in ('body', 'wing'): fit = (goal[..., :3] - under[..., :3] * (1 - a[..., None])) / np.maximum(a[..., None], 0.05); e = (a > 0.35) & (goal[..., 3] > 0.5); F = np.where(e[..., None], fit.clip(0, 1), F).astype(np.float32); S[n] = (F, a, w_)
+        if n in ('wing', 'body'):          # (and what the nearer one's edge cannot take, into what lies under it)
+            o = 'body' if n == 'wing' else 'far'; Fo, ao, wo = S[o]; e = (a > 0) & (a < 0.93) & (ao > 0.9) & (goal[..., 3] > 0.9); rest = goal[..., :3] - F * a[..., None] - under[..., :3] * (1 - a[..., None]); S[o] = (np.where(e[..., None], Fo + rest / np.maximum(1 - a[..., None], 0.07), Fo).clip(0, 1).astype(np.float32), ao, wo)
         under = pre(n) + under * (1 - a[..., None])
     return S, L, L1
 ORDER = [('far', BODYKIND), ('left', LEFT), ('right', RIGHT), ('body', BODYKIND), ('wing', BODYKIND)]          # drawn in this order, so what is nearer covers what is farther
@@ -129,14 +157,14 @@ def pack(p, S):
                 xs = np.nonzero(m[y])[0]; x = xs[0] if sg > 0 else xs[-1]
                 if w[y, x] <= 0: continue
                 at = p.point(np.float64(x + 0.5), np.float64(y + 0.5), w[y, x]); far = min(1.7, at[0] + 3) if n == 'body' else WX + np.sqrt(max(0, WR ** 2 - (at[2] - WZ) ** 2)); end = at[0]
-                if at[1] * sg < 0.3: continue
+                if at[1] * sg < 0.3 or at[2] > 0.74: continue
                 for X in np.linspace(at[0], far, 24)[1:]:
                     u, v = p.pixel(np.array([X, at[1], at[2]])); u, v = int(u), int(v)
                     if not (0 <= u < N and 0 <= v < N) or (not solid[v, u] and X > at[0] + 0.12): break
                     end = X
                 pts.append((x + 0.5, y + 0.5, at, end))
             if len(pts) < 4: continue
-            e = cv2.erode(np.array([q[3] for q in pts], np.float32).reshape(-1, 1), np.ones((5, 1), np.uint8)).ravel(); uv = np.array([[q[0], q[1]] for q in pts]); A = np.array([q[2] for q in pts]); E = A.copy(); E[:, 0] = np.maximum(A[:, 0], e); k = len(pts)
+            e = cv2.erode(np.array([q[3] for q in pts], np.float32).reshape(-1, 1), np.ones((5, 1), np.uint8)).ravel(); uv = np.array([[q[0], q[1]] for q in pts]); A = np.array([q[2] for q in pts]); E = A.copy(); E[:, 0] = np.maximum(A[:, 0], e); E[:, 1] *= 1 - 0.09 * np.clip((E[:, 0] - A[:, 0]) / 1.5, 0, 1) * (n == 'body'); k = len(pts)          # (the doors stand in from the rear wings)
             i = np.arange(k - 1); gap = (np.abs(np.diff(uv[:, 1])) < 7) & (np.abs(np.diff(uv[:, 0])) < 12); near = np.abs(np.diff(A, axis=0)).max(1) < 0.25; i = i[gap & near]; tri = np.vstack([np.stack([i, i + 1, i + k], 1), np.stack([i + 1, i + k + 1, i + k], 1)])
             add(np.vstack([uv, uv]), None, tri, kind | SKIRT, off[n], 'flank', at=np.vstack([A, E]))
     for o_, _ in ORDER:
@@ -153,9 +181,9 @@ def main(out, index, folders):
     os.makedirs(out, exist_ok=True); base = {}
     for d in folders:
         for f in sorted(glob.glob(os.path.join(d, 'd*.json'))): base[os.path.basename(f)[1:-5]] = f[:-5]
-    only = os.environ.get('PLACES'); names = [n for n in sorted(base) if not only or n in only.split()]; part, of = [int(q) for q in os.environ.get('PART', '0 1').split()]; know = None
+    only = os.environ.get('PLACES'); names = [n for n in sorted(base) if not only or n in only.split()]; part, of = [int(q) for q in os.environ.get('PART', '0 1').split()]; know = Without(os.environ['WITHOUT']) if os.environ.get('WITHOUT') else None
     for n in names[part::of]:
         p = Place(base[n]); S, L, L1 = cut(p, know); atlas, V, T, R = pack(p, S); save(os.path.join(out, 'k' + n), atlas, V, T, R, os.environ.get('ASTC_BIN'), os.environ.get('KEEP') == '1')
-        print('k' + n, 'atlas %d x %d' % atlas.shape[1::-1], 'corners', len(V), 'triangles', len(T), {n_: c // 3 for n_, _, c in R}, flush=True)
+        print('k' + n, 'atlas %d x %d' % atlas.shape[1::-1], 'off %.1f' % know.off if know else '', 'corners', len(V), 'triangles', len(T), {n_: c // 3 for n_, _, c in R}, flush=True)
     j = json.load(open(index)); j['car']['mesh'] = 1; miss = {c['name'] for c in j['car']['views']} - {'k' + n for n in base}; print('places without a picture:', miss or 'none'); json.dump(j, open(os.path.join(out, 'index.json'), 'w'))
 if __name__ == '__main__': main(sys.argv[1], sys.argv[2], sys.argv[3:])
