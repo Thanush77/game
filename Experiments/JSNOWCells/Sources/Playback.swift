@@ -321,17 +321,25 @@ final class Playback {
         float s = float(q.at.z), h = q.w.x + (abs(q.w.y) + abs(q.w.z)) * s * 0.5; if (u.forward.w <= 0.0 || h < 0.09) return p;
         float2 m = float2(q.at.xy) + s * 0.5 - 0.5 * u.size.xy; float w = (u.clip * float4(m, h, 1.0)).w; if (w > u.forward.w * 39.3700787 * h) return p;
         float2 e = m / u.size.xy * 2.0; float up = u.pos.z / 39.3700787 + (u.forward.z + u.right.z * e.x * u.size.z - u.up.z * e.y * u.size.w) / h - u.r.y; return up > 1.0 ? float4(0.0, 0.0, -1.0, 1.0) : p; }
+    // Water lies level: a piece of the sea stands where the ray through each of its corners meets the sea, not at the rough depth it was cut to. From the far lane, four metres beside the pictures' line, the pieces stood
+    // apart like torn paper (24 December, 21:50). What is more than half a metre out of the water near by (beach, rocks, boats) keeps its own depth
+    static inline float4 pf_level(float4 p, const device PBQ &q, uint vid, constant PBU &u, float2 uv, thread float &h) {
+        float3 dir = u.forward.xyz + u.right.xyz * ((uv.x * 2.0 - 1.0) * u.size.z) - u.up.xyz * ((uv.y * 2.0 - 1.0) * u.size.w); float at = -dir.z / max(u.pos.z / 39.3700787 - 0.1, 0.5);
+        if (at <= 0.0) { if (h > 1.5e-3) return p; at = 0.0; }
+        float mid = max(q.w.x, 1e-6), s = float(q.at.z); float2 cm = (float2(q.at.xy) + 0.5 * s) / u.size.xy; float level = -(u.forward.z + u.right.z * ((cm.x * 2.0 - 1.0) * u.size.z) - u.up.z * ((cm.y * 2.0 - 1.0) * u.size.w)) / max(u.pos.z / 39.3700787 - 0.1, 0.5);
+        float off = abs(mid / max(level, 1e-6) - 1.0), w = level < 6e-3 ? 1.0 - smoothstep(0.35, 0.60, off) : 1.0 - smoothstep(0.05, 0.10, off); if (level < 1.5e-3) w = mid < 3e-3 ? 1.0 : 0.0; if (w <= 0.0) return p;
+        uint c = vid & 3; float g = u.p.x; float2 o = float2((c == 1 || c == 2) ? s + g : -g, c >= 2 ? s + g : -g); h = mix(h, at, w); return u.clip * float4(float2(q.at.xy) + o - 0.5 * u.size.xy, h, 1.0); }
     vertex PF0 pf_still(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_open(pf_at(quads[vid >> 2], vid, u, false, uv, h), quads[vid >> 2], u); r.uv = uv; r.gain = pf_gain(uv, h, u); r.cloud = cl_at(uv, h, u); return r; }
     vertex PF0 pf_wind(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_open(pf_at(quads[vid >> 2], vid, u, true, uv, h), quads[vid >> 2], u); r.uv = uv; r.gain = 1.0h; r.cloud = cl_at(uv, h, u); return r; }
     vertex PF1 pf_back(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) {
-        const device PBQ &q = quads[vid >> 2]; PF1 r; float2 uv; float h; r.position = pf_at(q, vid, u, true, uv, h); r.uv = uv; uint k = q.at.w & 7; r.trust = k == 3 ? 0.004h : (k == 4 ? 0.0005h : 1.0h); r.wet = (q.at.w >> 3) == 2 ? 1.0h : 0.0h; return r; }
+        const device PBQ &q = quads[vid >> 2]; PF1 r; float2 uv; float h; r.position = pf_at(q, vid, u, true, uv, h); if ((q.at.w >> 3) == 2) r.position = pf_level(r.position, q, vid, u, uv, h); r.uv = uv; uint k = q.at.w & 7; r.trust = k == 3 ? 0.004h : (k == 4 ? 0.0005h : 1.0h); r.wet = (q.at.w >> 3) == 2 ? 1.0h : 0.0h; return r; }
     static inline PF2 pf_edge(const device PBQ &q, uint vid, constant PBU &u, bool wind) {
-        PF2 r; float2 uv; float h; r.position = pf_open(pf_at(q, vid, u, wind, uv, h), q, u); r.uv = uv; r.gain = wind ? 1.0h : pf_gain(uv, h, u); r.cloud = cl_at(uv, h, u); r.wet = (q.at.w >> 3) == 2 ? 1.0h : 0.0h; r.side = (q.at.w & 7) == 1 ? 1.0h : -1.0h;
+        PF2 r; float2 uv; float h; bool wet = (q.at.w >> 3) == 2; float4 at = pf_at(q, vid, u, wind, uv, h); if (wet) at = pf_level(at, q, vid, u, uv, h); r.position = pf_open(at, q, u); r.uv = uv; r.gain = wind ? 1.0h : pf_gain(uv, h, u); r.cloud = cl_at(uv, h, u); r.wet = (q.at.w >> 3) == 2 ? 1.0h : 0.0h; r.side = (q.at.w & 7) == 1 ? 1.0h : -1.0h;
         r.box = float4(float2(q.at.xy) + 0.5, float2(q.at.xy) + float(q.at.z) - 0.5) / u.size.xyxy; return r; }
     vertex PF2 pf_cut(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { return pf_edge(quads[vid >> 2], vid, u, false); }
     vertex PF2 pf_cutwind(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { return pf_edge(quads[vid >> 2], vid, u, true); }
     vertex PF3 pf_sea(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) {
-        PF3 r; float2 uv; float h; r.position = pf_at(quads[vid >> 2], vid, u, false, uv, h); r.uv = uv; r.sea = float4(0.0);
+        PF3 r; float2 uv; float h; r.position = pf_level(pf_at(quads[vid >> 2], vid, u, false, uv, h), quads[vid >> 2], vid, u, uv, h); r.uv = uv; r.sea = float4(0.0);
         { float3 dir = u.forward.xyz + u.right.xyz * ((uv.x * 2.0 - 1.0) * u.size.z) - u.up.xyz * ((uv.y * 2.0 - 1.0) * u.size.w); r.sea = float4(u.pos.xy / 39.3700787 + dir.xy / max(h, 1e-5), h, 1.0); }
         return r; }
     struct PFO { half4 a [[color(0)]]; half4 b [[color(1)]]; };          // (the pipeline's masks say which of the two is written)
@@ -1218,7 +1226,7 @@ final class Playback {
         Playback.drawing = false; pair = nil; carPair = nil; lone = 0; ringNow = nil; shotsNow = []; turnNow = nil; eyeNow = SIMD4<Float>(e / inchesPerMetre, noSheen ? 0 : 1)
         chooseTurn(eye: e / inchesPerMetre)
         guard driving, views.count >= 2, indices != nil else { why = views.isEmpty ? "no views (\(fetchState))" : "not driving"; return }
-        let p = e / inchesPerMetre; let now: Double = CACurrentMediaTime(); let dt: Double = max(0.001, min(0.1, now - lastTime))
+        camAhead = f; let p = e / inchesPerMetre; let now: Double = CACurrentMediaTime(); let dt: Double = max(0.001, min(0.1, now - lastTime))
         let went: Float = simd_length(p - lastPlace); lastTime = now; lastPlace = p
         let jumped: Bool = went >= 8
         if went < 8 { speed += (went / Float(dt) - speed) * 0.15 }                 // (a jump, back to the start, is no speed)
@@ -1965,6 +1973,9 @@ final class Playback {
     }
     /// One of the two ways that look past the road's own views on either side (they fill the frame's rim when the car turns): at speed they are kept from every place.
     private func besideRoad(_ q: RingView) -> Bool { let a: Float = atan2(q.v.forward.y, q.v.forward.x) - q.yaw; return cos(a) > 0.2 && q.v.forward.z > -0.6 }
+    /// He swings the camera round at 300 km/h (his drive of 24 December, 21:05): what it looks at then comes from every place as well, not from every second one (six metres off, leaves were drawn out to smears).
+    private var camAhead = SIMD3<Float>(1, 0, 0)
+    private func camSees(_ q: RingView) -> Bool { let a: Float = atan2(q.v.forward.y, q.v.forward.x) - atan2(camAhead.y, camAhead.x); return cos(a) > 0.36 || q.v.forward.z < -0.6 && cos(a) > -0.2 }
     /// Asks for the pictures round the car, opens and closes the circle; called once a frame, before the camera is set. Gives the most the camera
     /// may be swung to either side (radians; over pi: all the way round).
     func swingRoom(car: SIMD3<Float>, speed: Float, swung: Float, dt: Float) -> Float {
@@ -1995,7 +2006,7 @@ final class Playback {
                     if d > on + 14 || d < -back - 8 { continue }
                     let some: Bool = ringFine || ringMain[j]          // (one that is here and near is not taken out of a frame)
                     for line in ring where j < line.count {
-                        let wanted: Bool = some || besideRoad(line[j]); if !wanted && abs(d) > 20 { continue }
+                        let wanted: Bool = some || besideRoad(line[j]) || (abs(swung) > 0.15 && camSees(line[j])); if !wanted && abs(d) > 20 { continue }
                         names.insert(line[j].v.name); if wanted && d <= on && d >= -back { ask.append((d >= 0 ? d : -d * 1.3, line[j])) }
                     }
                 }
@@ -2148,6 +2159,16 @@ final class Playback {
         }
         lock.unlock()
         all.sort { $0.far < $1.far }; if all.count < 2 { return false }
+        // The nearest ones, and as many more as it takes until every part of the frame, from its left edge to its right, is looked at by two of them. (24 December, 22:00: the five nearest often looked all to one side:
+        // the frame's edge was a grey wall, though a picture of that place lay in memory.)
+        var seenBy = [Int](repeating: 0, count: 24), taken = 0; let mostNow: Int = shotMost + (speed < 0.25 ? 3 : 0)
+        all = all.filter { q in
+            if q.low { return true }
+            let dir: Float = heading - atan2(q.v.forward.y, q.v.forward.x), az: Float = atan2(sin(dir), cos(dir)), wide: Float = atan(q.tan.0) - 0.07; var news = false, sees = [Int]()
+            for b in 0..<24 { let at: Float = half * (Float(b) / 11.5 - 1); if abs(at + az) < wide { sees.append(b); if seenBy[b] < 2 { news = true } } }
+            if taken >= mostNow { if !news || taken >= 12 { return false }; }
+            taken += 1; for b in sees { seenBy[b] += 1 }; return true
+        }
         let main: [Float] = all.filter { !$0.low }.map { $0.far }; let most: Int = shotMost + (speed < 0.25 ? 3 : 0), cut: Float = main.count > most ? main[most] : reach; let e: Float = shotSharp
         func close(_ d: Float) -> Float { return pow(0.8 / (d + 0.4), e) }; func wide(_ d: Float) -> Float { return pow(0.8 / (d + 0.4), 4) }          // (wide: what the others keep in any case, so that where the nearest has a hole the next one that sees the place is shown, never the filler)
         let wideLeast: Float = wide(cut), wideFull: Float = max(wide(main.first ?? 0), 1e-20)
@@ -2156,7 +2177,8 @@ final class Playback {
         var out: [Shot] = [], seen: [String: Double] = [:]
         for q in all {
             let steady: Float = max(0, wide(q.far) - wideLeast) / wideFull
-            var s: Float = q.low ? min(1, steady) * 0.05 : (e > 4 ? 0.97 * max(0, close(q.far) - least) / full + 0.03 * steady : steady)
+            var s: Float = q.low ? min(1, steady) * 0.05 : (e > 4 ? 0.97 * max(0, close(q.far) - least) / full + 0.03 * steady : steady); if !q.low { s = max(s, 3e-3) }          // (whoever sees a place counts more than the filler; beside a nearer one it counts nought)
+           
             // (one that has just come from the disk comes in over a fifth of a second)
             let since: Double = shotSeen[q.v.name] ?? (shotSeen.isEmpty ? now - 1 : now); seen[q.v.name] = since; s *= max(0.001, soft(Float(now - since) * 5))
             if turned < 1 {
