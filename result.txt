@@ -1,0 +1,6 @@
+261dc67 SALTLINE ring: README, whole places need all eight pictures
+Xcode 16.4 Build version 16F6 
+SWIFT OK (14810 lines; 1 errors are only Import.swift being left out)
+
+--- Metal
+19 shaders, 0 failed
