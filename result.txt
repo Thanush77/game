@@ -1,0 +1,6 @@
+5bd1cc1 SALTLINE pictures: a branch over the road ends 2.8 m before the lens instead of tearing across the frame (-pb-near-leaves: as before)
+Xcode 16.4 Build version 16F6 
+SWIFT OK (14711 lines; 1 errors are only Import.swift being left out)
+
+--- Metal
+19 shaders, 0 failed
