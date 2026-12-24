@@ -211,7 +211,7 @@ final class Playback {
         if (u.eye.w < 0.5 || h < 0.03) return 1.0h;
         float3 dir = u.forward.xyz + u.right.xyz * ((uv.x * 2.0 - 1.0) * u.size.z) - u.up.xyz * ((uv.y * 2.0 - 1.0) * u.size.w), at = u.pos.xyz / 39.3700787 + dir / h;
         float w = (1.0 - smoothstep(0.35, 0.6, abs(at.z - u.r.y))) * smoothstep(0.03, 0.06, h); if (w <= 0.0) return 1.0h;
-        return half(clamp(exp((pf_sheen(normalize(at - u.eye.xyz)) - pf_sheen(normalize(dir))) * w), 0.7, 1.4));
+        return half(clamp(exp((pf_sheen(normalize(at - u.eye.xyz)) - pf_sheen(normalize(dir))) * w * saturate(u.eye.w * 2.0 - 1.0)), 0.7, 1.4));
     }
     // clip: the corner in the picture (pixels from its middle), 1/depth, 1 -> the screen; everything in pb_vert is linear in these
     static inline float4 pf_at(const device PBQ &q, uint vid, constant PBU &u, bool wind, thread float2 &uv, thread float &h) {
@@ -1317,7 +1317,7 @@ final class Playback {
     /// The car from one side: deg, the way the camera looks (degrees to the left of the car's own heading).
     struct TurnView { let c: CarView; let deg: Float; let crop: SIMD4<Float> }
     struct RingLook { let face: Int; let a: Int; let b: Int; let w: Float }          // which view behind, which ahead (-1: none), and how far the mix is
-    private var ring: [[RingView]] = [], ringLow = 0, ringFolder: URL?          // (a line for each way; the last ringLow of them look from either side steeply down at the road before the camera's feet)
+    private var ring: [[RingView]] = [], ringLow = 0, ringSoft = false, ringFolder: URL?          // (a line for each way; the last ringLow of them look from either side steeply down at the road before the camera's feet)
     private var turns: [TurnView] = [], turnSize = (3000, 1500), turnTan: (Float, Float) = (1, 0.5)
     private var ringHeld: [String: Held] = [:], ringAsked = Set<String>(), ringKeep = Set<String>(), ringBytes = 0, ringErrors = 0, ringTick = 0, turnsAsked = false
     private var ringPipes: [Int: MTLRenderPipelineState] = [:], ringReady = false, ringFormat = MTLPixelFormat.bgra8Unorm
@@ -1339,7 +1339,7 @@ final class Playback {
         for k in 0..<10 { lines[k].sort { $0.v.s < $1.v.s } }
         let low: [[RingView]] = lines.filter { ($0.first?.v.forward.z ?? 0) < -0.6 }, main: [[RingView]] = lines.filter { ($0.first?.v.forward.z ?? -1) >= -0.6 }
         guard let one = main.first, one.count >= 2, main.count >= 3, main.allSatisfy({ $0.count == one.count }) else { return }          // (every place has all its ways)
-        let feet: [[RingView]] = low.filter { $0.count == one.count }; lines = main + feet; ringLow = feet.count
+        let feet: [[RingView]] = low.filter { $0.count == one.count }; lines = main + feet; ringLow = feet.count; ringSoft = ((j["soft"] as? NSNumber)?.intValue ?? 0) > 0
         ring = lines; ringFolder = f
         if let ts = j["turnSize"] as? [NSNumber], ts.count == 2, let tt = j["turnTan"] as? [NSNumber], tt.count == 2, let tl = j["turn"] as? [[String: Any]] {
             turnSize = (ts[0].intValue, ts[1].intValue); turnTan = (tt[0].floatValue, tt[1].floatValue)
@@ -1467,11 +1467,13 @@ final class Playback {
             var held2: [(Int, SIMD3<Float>)] = []; for j in max(0, k - 5)..<min(line.count, k + 6) where ringHeld[line[j].v.name] != nil { held2.append((j, line[j].v.pos)) }
             if let (a, b, t) = among(held2, p, way, shift: 0) { out.append(RingLook(face: n + 1, a: a, b: b, w: b < 0 ? 0 : mixed(t, 0.3, 0.7))) }
         }
-        // the views down the road lie on top; swung to the side, those from a little further back are taken: they reach nearer to the camera's own feet
+        // the views down the road lie on top
         let near: Int = nearest(p).0, ahead: SIMD3<Float> = views[near].forward
         if apart(heading, atan2(ahead.y, ahead.x)) < atan(tanH) + half {
             var held2: [(Int, SIMD3<Float>)] = []; for j in max(0, near - 5)...min(views.count - 1, near + 5) where held[views[j].name] != nil { held2.append((j, views[j].pos)) }
-            if let (a, b, t) = among(held2, p, way, shift: -3 * min(1, abs(sin(swing)) * 2)) { out.append(RingLook(face: 0, a: a, b: b, w: b < 0 ? 0 : mixed(t, self.way.from, self.way.to))) }
+            // (three times: under those from the camera's own place, those from 3 and 7 m further back, which reach nearer to its feet)
+            for back: Float in [-7, -3] where abs(atan2(sin(swing), cos(swing))) > 0.1 { if let (a, b, t) = among(held2, p, way, shift: back) { out.append(RingLook(face: 0, a: a, b: b, w: b < 0 ? 0 : mixed(t, self.way.from, self.way.to))) } }
+            if let (a, b, t) = among(held2, p, way, shift: 0) { out.append(RingLook(face: 0, a: a, b: b, w: b < 0 ? 0 : mixed(t, self.way.from, self.way.to))) }
         }
         if out.isEmpty { return false }
         ringNow = out; return true
@@ -1530,7 +1532,8 @@ final class Playback {
         let calm: Bool = breeze < 0.01, flat: Bool = tide < 0.01
         guard let looks = ringNow, let ib = indices else { return }
         // the pictures of this frame: (view, its picture's size and tangents, on the GPU, order, share)
-        struct Part2 { let v: View; let h: Held; let sz: (Int, Int); let tn: (Float, Float); let nearer: Float; let share: Float; let soft: Bool }
+        let turned: Float = abs(atan2(sin(Playback.around.swing), cos(Playback.around.swing))); let sheen: Float = 0.5 + 0.5 * max(0, min(1, 1.4 - turned * 2))          // (the road's sheen was fitted looking down the road: turned away it goes softly)
+        struct Part2 { let road: Bool; let v: View; let h: Held; let sz: (Int, Int); let tn: (Float, Float); let nearer: Float; let share: Float; let soft: Bool }
         var first: [Part2] = [], second: [Part2] = []; lock.lock(); let pipes2 = ringPipes
         for (n, l) in looks.enumerated() {
             let more: Float = pow(1.03, Float(n)); let down: Bool = l.face == 0
@@ -1541,13 +1544,13 @@ final class Playback {
                 return (v, h)
             }
             let sz: (Int, Int) = down ? size : ring[l.face - 1][0].size, tn: (Float, Float) = down ? (tanH, tanV) : ring[l.face - 1][0].tan
-            if let (v, h) = one(l.a) { first.append(Part2(v: v, h: h, sz: sz, tn: tn, nearer: more, share: (1.03 - l.w) * feet, soft: down && softPack)) }
-            if let (v, h) = one(l.b) { second.append(Part2(v: v, h: h, sz: sz, tn: tn, nearer: 1.15 * more, share: (l.w + 0.03) * feet, soft: down && softPack)) }
+            if let (v, h) = one(l.a) { first.append(Part2(road: down, v: v, h: h, sz: sz, tn: tn, nearer: more, share: (1.03 - l.w) * feet, soft: down ? softPack : ringSoft)) }
+            if let (v, h) = one(l.b) { second.append(Part2(road: down, v: v, h: h, sz: sz, tn: tn, nearer: 1.15 * more, share: (l.w + 0.03) * feet, soft: down ? softPack : ringSoft)) }
         }
         lock.unlock()
         /// The pieces of the kinds `from` to `upTo` of one picture that the frame can show.
         func draw(_ q: Part2, _ from: Int, _ upTo: Int, to second: Bool) {
-            var u: U = ringUniforms(q.v, vp, q.sz, q.tn, nearer: q.nearer); u.q = gust; u.eye = eyeNow; u.r = SIMD4<Float>(clock, ground, breeze, tide); let frame: Frame? = way.cull ? Frame(u.clip, vp) : nil
+            var u: U = ringUniforms(q.v, vp, q.sz, q.tn, nearer: q.nearer); u.q = gust; u.eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, q.road ? eyeNow.w * sheen : 0); u.r = SIMD4<Float>(clock, ground, breeze, tide); let frame: Frame? = way.cull ? Frame(u.clip, vp) : nil
             enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1)
             var g = SIMD4<Float>(q.share, q.soft ? 0.02 : 0.5, 0, 0); enc.setFragmentBytes(&g, length: 16, index: 2)
             enc.setFragmentTexture(from == 5 ? q.h.behind : q.h.picture, index: 0); enc.setVertexBuffer(q.h.pieces, offset: 0, index: 0)
