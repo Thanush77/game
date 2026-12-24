@@ -317,12 +317,18 @@ extension Playback {
         }
         // round it, and from above
         let fill: Float = 0.02, side: Float = max(fill, 1 - rear)
+        // (a camera that is lifted takes the pictures from above in the same measure: through the glass one sees something else from there)
+        var lifted: Float = 0
         if there {
             askHigh(b)
+            if let l = beside(b.low), let u = beside(b.high) {
+                lock.lock(); let have: Bool = b.highHeld[b.high[u.0].name] != nil && b.highHeld[b.high[u.1].name] != nil; lock.unlock()
+                let zl: Float = b.low[l.0].eye.z * (1 - l.2) + b.low[l.1].eye.z * l.2, zu: Float = b.high[u.0].eye.z * (1 - u.2) + b.high[u.1].eye.z * u.2; if have { lifted = soft((eye.z - zl) / max(zu - zl, 0.2)) }
+            }
             for (group, list) in [b.low, b.high].enumerated() {
                 guard let (x, y, t) = beside(list) else { continue }
                 for (k, i) in [x, y].enumerated() {
-                    let p: CarBody.Pic = list[i], share: Float = side * (k == 0 ? 1 - t : t); if share < 0.002 { continue }
+                    let p: CarBody.Pic = list[i], share: Float = side * (k == 0 ? 1 - t : t) * (group == 0 ? max(fill, 1 - lifted) : 1); if share < 0.002 { continue }
                     lock.lock(); let tex: MTLTexture? = group == 0 && !b.second ? ringHeld[p.name]?.picture : b.highHeld[p.name]; lock.unlock()
                     guard let q = tex, let map = b.map(cb, p, behind: false) else { continue }; let at: Int = 2 + group * 2 + k
                     pictures[at] = q; maps[at] = map; says[at] = CarBody.say(p, map, share: share, scale: SIMD2<Float>(1, 1))
@@ -339,7 +345,7 @@ extension Playback {
         let w: SIMD3<Float> = Playback.around.wheels, st: SIMD2<Float> = CarBody.steer
         var all: [SIMD4<Float>] = [body.columns.0, body.columns.1, body.columns.2, body.columns.3, frame.columns.0, frame.columns.1, frame.columns.2, frame.columns.3]
         let still: simd_float4x4 = leaning().inverse; let from: SIMD4<Float> = still * SIMD4<Float>(eye, 1); all.append(SIMD4<Float>(from.x, from.y, from.z, d / 60));          // (the camera and the sun as the leaning body sees them)
-        all.append(ku.a); all.append(SIMD4<Float>(w.x, w.y, w.z, soft((w.z - 0.05) / 0.07))); all.append(SIMD4<Float>(cos(st.x), sin(st.x), cos(st.y), sin(st.y))); all.append(SIMD4<Float>(ku.b.x, ku.b.y, 0, side <= fill ? 1 : 0))
+        all.append(ku.a); all.append(SIMD4<Float>(w.x, w.y, w.z, soft((w.z - 0.05) / 0.07))); all.append(SIMD4<Float>(cos(st.x), sin(st.x), cos(st.y), sin(st.y))); all.append(SIMD4<Float>(ku.b.x, ku.b.y, side <= fill ? 0 : lifted, side <= fill ? 1 : 0))
         let sun: SIMD4<Float> = still * SIMD4<Float>(carShadow.map { q in SIMD3<Float>(q.sun.x * c + q.sun.y * n, q.sun.y * c - q.sun.x * n, q.sun.z) } ?? SIMD3<Float>(0, 0, 1), 0); let hot: SIMD2<Float> = CarBody.heat
         all.append(SIMD4<Float>(sun.x, sun.y, sun.z, carShadow != nil && b.glint ? 1 : 0)); all.append(SIMD4<Float>(hot.x, hot.y, 0, 0)); all += b.axles; for q in says { all += q }; all += offs; for z in suns { all += [z.nowU, z.nowV, z.wasU, z.wasV, z.crop, z.on, z.on2] }
         // the part of the frame it fills

@@ -108,14 +108,18 @@ class Phone:
             for k in (0, 1):
                 share = rearw * (places[2] if k else 1 - places[2])
                 if share >= 0.002: p, o = s.rear(places[k]); put(k, p, share, True, o)
+        def beside(l):
+            a = max([i for i, p in enumerate(l) if p['deg'] <= d], default=len(l) - 1); b = (a + 1) % len(l); t = ((d - l[a]['deg']) % 360) / (((l[b]['deg'] - l[a]['deg']) % 360) or 360); return a, b, t if s.second else soft(t)
+        lifted = 0
+        if len(s.high) > 1: z = [l[a]['eye'][2] * (1 - t) + l[b]['eye'][2] * t for l in (s.low, s.high) for a, b, t in [beside(l)]]; lifted = soft((e[2] - z[0]) / max(z[1] - z[0], 0.2))
         for g, l in enumerate((s.low, s.high)):
             if len(l) < 2: continue
-            a = max([i for i, p in enumerate(l) if p['deg'] <= d], default=len(l) - 1); b = (a + 1) % len(l); t = ((d - l[a]['deg']) % 360) / (((l[b]['deg'] - l[a]['deg']) % 360) or 360); t = t if s.second else soft(t)
+            a, b, t = beside(l)
             for k, i in enumerate((a, b)):
-                share = max(0.02, 1 - rearw) * (t if k else 1 - t)
+                share = max(0.02, 1 - rearw) * (t if k else 1 - t) * (max(0.02, 1 - lifted) if g == 0 else 1)
                 if share >= 0.002: put(2 + 2 * g + k, l[i], share)
         fw = np.array(at) - e; fw /= np.linalg.norm(fw); r = np.array([fw[1], -fw[0], 0]); r /= np.linalg.norm(r); u = np.cross(r, fw); k = 39.37; tv = tanH * H / W; M = np.zeros((4, 4)); M[0, :3], M[0, 3] = r / tanH, -(r @ e) / tanH * k; M[1, :3], M[1, 3] = u / tv, -(u @ e) / tv * k; M[2, :3], M[2, 3] = fw, -(fw @ e) * k; M[3] = M[2]; place = np.diag([k, k, k, 1.0]); fr = M @ place; bo = fr @ lean
-        cs = [math.cos(steer[0]), math.sin(steer[0]), math.cos(steer[1]), math.sin(steer[1])]; quick = soft((wheels[2] - 0.05) / 0.07); n0, n1, n2, n3 = [s.J.get(q, 0) for q in ('most', 'wing', 'slow', 'fast')]; T_ = np.ascontiguousarray(np.concatenate([s.T[:n0 + n1], s.T[n0 + n1:n0 + n1 + n2] if quick < 0.5 else s.T[n0 + n1 + n2:]])); ax = np.c_[np.array(s.J['axles']), np.zeros(4)]; S = np.concatenate([bo.T, fr.T, [[*e, d / 60], [0, 0, 0, 0], [*wheels, quick], cs, [brake, 0, tune, 1 if 1 - rearw <= 0.02 else 0], [*sun, glint], [*heat, 0, 0]], ax, says.reshape(-1, 4), offs, np.zeros((21, 4))]).astype(np.float32); S = np.ascontiguousarray(S)
+        cs = [math.cos(steer[0]), math.sin(steer[0]), math.cos(steer[1]), math.sin(steer[1])]; quick = soft((wheels[2] - 0.05) / 0.07); n0, n1, n2, n3 = [s.J.get(q, 0) for q in ('most', 'wing', 'slow', 'fast')]; T_ = np.ascontiguousarray(np.concatenate([s.T[:n0 + n1], s.T[n0 + n1:n0 + n1 + n2] if quick < 0.5 else s.T[n0 + n1 + n2:]])); ax = np.c_[np.array(s.J['axles']), np.zeros(4)]; S = np.concatenate([bo.T, fr.T, [[*e, d / 60], [0, 0, 0, 0], [*wheels, quick], cs, [brake, 0, 0 if 1 - rearw <= 0.02 else lifted, 1 if 1 - rearw <= 0.02 else 0], [*sun, glint], [*heat, 0, 0]], ax, says.reshape(-1, 4), offs, np.zeros((21, 4))]).astype(np.float32); S = np.ascontiguousarray(S)
         out = np.zeros((H, W, 4), np.float32); v = lambda a: a.ctypes.data_as(ctypes.c_void_p); s.L.car(v(s.C), s.nv, v(T_), len(T_), v(S), tex, dep, W, H, v(out)); s.alpha = out[..., 3]; base = bg if isinstance(bg, np.ndarray) else np.full((H, W, 3), bg, np.float32); return (base * (1 - out[..., 3:]) + out[..., :3] * 255).clip(0, 255).round().astype(np.uint8)
 if __name__ == '__main__':
     A = sys.argv[1:]; P = Phone(A[0], A[1], os.environ.get('CARDIR'), os.environ.get('INDEX')); W, H = int(os.environ.get('W', 2868)), int(os.environ.get('H', 1320))
