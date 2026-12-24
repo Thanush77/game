@@ -1,0 +1,6 @@
+a5b7d3d try only: whichever Mac comes first
+Xcode 16.4 Build version 16F6 
+SWIFT OK (15703 lines; 1 errors are only Import.swift being left out)
+
+--- Metal
+20 shaders, 0 failed
