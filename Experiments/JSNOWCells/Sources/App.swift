@@ -914,7 +914,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             driveHUD.setRoute(d.route.points.map { SIMD2($0.x, $0.y) })
             SLLife.shared = SLLife(device: device, route: d.route)
             d.renderer.warm(.bgra8Unorm); Alive.shared?.warm(.bgra8Unorm); SLLife.shared?.warm(.bgra8Unorm); SLDissolve.shared.prepare(device, .bgra8Unorm); SLFilm.shared.prepare(device)
-            if SL.hud { SLFlow.shared.attach(d) { [weak self] on in self?.freeze(on) } }
+            if SL.hud { SLFlow.shared.attach(d) { [weak self] on in self?.freeze(on) }; SLDissolve.shared.warm(device, width: Int(native.width * playScale), height: Int(native.height * playScale), format: .bgra8Unorm) }
             NSLog("CELLS DRIVE start level=%@ route=%lld tiles=%lld auto=%@", base, Int64(d.route.points.count), Int64(surface.loadedTileCount), d.auto ? "yes" : "no")
         } catch { fail("SALTLINE: \(error)") }
     }

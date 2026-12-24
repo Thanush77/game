@@ -248,6 +248,12 @@ final class SLFlow: ObservableObject {
         guard phase == .photo, let d = drive else { return }
         d.lookYaw = atan2(sin(d.lookYaw), cos(d.lookYaw)); d.lookIdle = 10; phase = .paused; leavingPhoto = 0.7; mix(); SLBeep.tap()
     }
+    /// Back from another app or a call: the screen behind an open menu is drawn once more (iOS may have thrown its last picture away).
+    func again() {
+        guard frozen, phase == .paused || phase == .results, let d = drive else { return }
+        if moving == nil { moving = SIMD3<Float>(d.car.u, d.car.v, d.car.r) }
+        d.car.u = 0; d.car.v = 0; d.car.r = 0; leavingPhoto = 0.12; setFrozen(false)
+    }
     /// The speeds the car had come back.
     private func goOn(_ d: DriveMode) {
         if let m = moving { d.car.u = m.x; d.car.v = m.y; d.car.r = m.z }; moving = nil; leavingPhoto = 0; d.lookYaw = 0; d.lookPitch = 0
@@ -554,6 +560,25 @@ final class SLDissolve {
             if grab { grab = false; alpha = have ? 1 : 0; held = have }
         }
         near = false
+    }
+    /// Its shader and its picture are made while the game loads, off the main thread: nothing is made at the lap line.
+    func warm(_ device: MTLDevice, width: Int, height: Int, format: MTLPixelFormat) {
+        guard SL.hud, SL.dissolve, pipe == nil else { return }
+        DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            let made: MTLRenderPipelineState? = SLDissolve.make(device, format)
+            let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: max(1, width), height: max(1, height), mipmapped: false); d.storageMode = .private; d.usage = .shaderRead
+            let picture: MTLTexture? = device.makeTexture(descriptor: d)
+            DispatchQueue.main.async { guard let me = self else { return }; if me.pipe == nil { me.pipe = made }; if me.kept == nil { me.kept = picture } }
+        }
+    }
+    private static func make(_ device: MTLDevice, _ format: MTLPixelFormat) -> MTLRenderPipelineState? {
+        do {
+            let lib = try device.makeLibrary(source: SLDissolve.source, options: nil)
+            let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: "sl_vert"); d.fragmentFunction = lib.makeFunction(name: "sl_frag")
+            let c = d.colorAttachments[0]!; c.pixelFormat = format; c.isBlendingEnabled = true
+            c.sourceRGBBlendFactor = .sourceAlpha; c.destinationRGBBlendFactor = .oneMinusSourceAlpha; c.sourceAlphaBlendFactor = .zero; c.destinationAlphaBlendFactor = .one
+            return try device.makeRenderPipelineState(descriptor: d)
+        } catch { NSLog("CELLS SALTLINE dissolve %@", "\(error)"); return nil }
     }
     private func copy(_ cb: MTLCommandBuffer, _ t: MTLTexture) {
         guard !t.isFramebufferOnly else { return }
@@ -1201,6 +1226,7 @@ struct SLRoot: View {
         }
         .onAppear { flow.watchPads() }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in flow.pause() }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in flow.again() }
     }
 }
 struct SLScreens: View {
