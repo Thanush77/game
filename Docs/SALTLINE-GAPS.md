@@ -531,3 +531,17 @@ the wing when the nose dived and the camera sank under braking: the nose now goe
 Tried on the computer with the real shader code: standing as taken, all 114 places differ from the cloud's picture by 0.16 to 0.25 of 255 on average (lamps left out; first pack).
 First pack seen on the phone at 10:41 (wing, struts, body clean); the pack of 11:20 (mirrors, sides, wheels, grilles) not yet. Known: turned by 14 degrees and more without
 the ring's pictures, the edges round the door glass are rough; the sides' light is the one of metre 5741, matched in brightness only; the front wheels do not steer in the picture.
+## 24 December, 11:10 IST: a beginning, laps and an end (Saltline.swift, Life.swift; compiled in the cloud, not yet seen on the phone)
+
+- **Screens** (list and state: `SALTLINE-FINISH-LIST.md`; mock-ups looked at in 2868 x 1320): start screen over a cloud picture made for it (look 107, view 2; the name's line
+  is the picture's horizon, runs behind the palms and the car's wing, and fills while the coast loads), countdown, instruments, pause (also by itself on a call or when the app is
+  left), settings kept on the phone (steering by arrows, slide or tilt; strengths, sizes, sides, sound, vibration, km/h or mph, frame rate), results after three laps.
+  While a menu is open the game is frozen and the GPU draws nothing.
+- **Laps.** The lap line is the place where the kilometre begins again; three sectors, difference to the best lap, best lap and best three laps kept. A lap after "back on the road"
+  or from a start further on does not count. The last frame before the line dissolves into the new place over 0.4 s (one copy a frame for the last few frames before the line).
+- **Life.** Gulls low over the beach, one crossing the road now and then, frigate birds, butterflies, falling leaves: ribbons with soft edges, tested behind the pictures' own depth
+  (in the pictures' pass, before that depth is dropped). Looked at on the computer over two real views with the phone's own shader. Road leaves smaller and duller, with a shadow.
+- **Flags:** `-no-menu`, `-old-hud` (instruments of this morning, no menus), `-no-laps`, `-no-dissolve`, `-no-life`, `-old-birds`, `-fps`, `-ui-shots` (with -autodrive: every screen as
+  ui-*.jpg). No menus with -autodrive, -playback-cost, -gpu-measure.
+- **Compile check for everyone:** `.github/workflows/saltline-swift.yml` (see its head). Name, icon and dark launch screen are written into the built app by `run_saltline.sh`.
+- **Not measured:** what the instruments, the creatures and the dissolve cost on the phone; the tilt steering's direction; the sounds' loudness.
