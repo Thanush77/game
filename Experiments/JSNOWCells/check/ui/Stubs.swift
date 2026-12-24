@@ -34,6 +34,34 @@ struct DriveKeysView: View { let game: Game, names: [String]; var shown: ((Bool,
         let size = CGSize(width: 956, height: 440), edge = UIEdgeInsets(top: 0, left: 62, bottom: 21, right: 62)
         func keep(_ prefix: String) { let to = docs.appendingPathComponent(prefix); try? FileManager.default.createDirectory(at: to, withIntermediateDirectories: true); SLShots.keep(over: bg, game: game, size: size, edge: edge, scale: 3, to: to) }
         keep("arrows"); set.steer = 1; set.pedalsLeft = 1; set.size = 8; keep("slide")
+        try? ShotsApp.play(d).write(to: docs.appendingPathComponent("test.txt"), atomically: true, encoding: .utf8)
         try? "done".write(to: docs.appendingPathComponent("done.txt"), atomically: true, encoding: .utf8); exit(0)
+    }
+    /// A whole time trial, played by numbers: what the game says at each step (read test.txt).
+    static func play(_ d: DriveMode) -> String {
+        let flow = SLFlow.shared; var out = "", clock = 0.0; let last = d.route.points.count - 8
+        func say(_ t: String) { out += String(format: "%7.2f s  ", clock) + t + "\n" }
+        func frame() { flow.step(dt: 1.0 / 120, drive: d, fps: 120, battery: 0.8); if d.needsGround { d.needsGround = false }; SLDissolve.shared.grab = false; clock += 1.0 / 120 }
+        flow.eraseTimes(); d.car.u = 0; flow.pose("driving"); flow.pause(); say("paused: \(flow.phase == .paused), frozen \(flow.frozen)"); flow.toTitle(); say("title: \(flow.phase == .title)")
+        flow.start(.trial); var was = flow.phase, n = -1
+        for speed in [Float(36), 44, 40, 40] {
+            var s: Float = 5; var began = false
+            while true {
+                if flow.phase == .results { break }
+                if flow.phase == .driving, !flow.holding { d.car.u = speed; began = true } else if flow.holding { d.car.u = max(0, d.car.u - 0.1) }
+                d.car.speedKmh = d.car.u * 3.6; s += d.car.u / 120
+                if Int(s) >= last { flow.crossed(late: Double((s - Float(last)) / max(1, d.car.u))); s = 5 + (s - Float(last)); d.routeIndex = Int(s); frame(); if flow.phase != .results { say("line: \(flow.clock.v.under) \(flow.flash?.title ?? "") \(flow.flash?.under ?? "")") }; if began { break } }
+                d.routeIndex = Int(s); d.car.yaw = d.route.yaws[min(d.routeIndex, d.route.yaws.count - 1)]; let apart = flow.clock.v.apart; frame()
+                if flow.clock.v.apart != apart, !flow.clock.v.apart.isEmpty { say("sector: \(flow.clock.v.time) \(flow.clock.v.apart)") }
+                if flow.phase != was { was = flow.phase; say("phase \(was)") }; if flow.count != n { n = flow.count; say("count \(n)") }
+                if clock > 200 { say("too long"); return out }
+            }
+        }
+        if let r = flow.result { say("result: \(r.laps.map { SL.clock($0, 2) }) together \(SL.clock(r.total, 2)) best \(SL.clock(r.best, 2)) top \(r.top) new lap \(r.newLap) new total \(r.newTotal)") } else { say("NO RESULT") }
+        say("expected laps: \([36, 44, 40].map { String(format: "%.2f", Double(last - 5) / Double($0)) })"); say("kept: \(SLBest.read())")
+        flow.restart(); for _ in 0..<400 { frame() }; say("after restart: \(flow.phase), count \(flow.count), at \(d.routeIndex)")
+        flow.pause(); flow.resume(); say("pause in the countdown and back: \(flow.phase)"); for _ in 0..<300 { frame() }; say("then \(flow.phase)")
+        d.car.u = 0; d.gas = true; d.car.throttle = 1; d.car.u = 5; for _ in 0..<60 { frame() }; d.car.u = 0; for _ in 0..<260 { frame() }; say("stuck 2 s: \(flow.notice?.text ?? "-")"); for _ in 0..<500 { frame() }; say("stuck 6 s: \(flow.notice?.text ?? "-") [\(flow.notice?.action ?? "")]")
+        return out
     }
 }
