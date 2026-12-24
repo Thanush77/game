@@ -10,6 +10,7 @@
 //   -playback            the level folder's own playback/ (or Documents/playback/) is used where the camera is on its line
 //   -playback URL        the files are fetched once from URL/index.json (and kept in Documents/playback/)
 //   -playback-live-car   the phone's own car instead of the cloud's
+//   -playback-level-car  the car stands level on the hill too, as the cloud stood it (since 24 December it follows the road)
 //   -playback-old-shadow the car's shadow as a multiplied picture (since 24 December it is thrown from the car's own shape: Shadow.swift)
 //   -playback-old-car    the cloud's car in square pieces (until 24 December, 10:30) instead of whole surfaces (playback/recar.py)
 // What a frame costs (24 December). On unless said otherwise, for they draw the same picture:
@@ -103,7 +104,7 @@ final class Playback {
         let m: Motion = Playback.motion; let ck: Float = cos(c.yaw), sk: Float = sin(c.yaw)
         func own(_ v: SIMD3<Float>) -> SIMD4<Float> { let x: Float = v.x * ck + v.y * sk; let y: Float = v.y * ck - v.x * sk; return SIMD4<Float>(x, y, v.z, 0) }
         let cn: Float = cos(now.1) * inchesPerMetre, sn: Float = sin(now.1) * inchesPerMetre
-        let place = simd_float4x4(SIMD4<Float>(cn, sn, 0, 0), SIMD4<Float>(-sn, cn, 0, 0), SIMD4<Float>(0, 0, inchesPerMetre, 0), SIMD4<Float>(now.0 * inchesPerMetre, 1))
+        let place = simd_float4x4(SIMD4<Float>(cn, sn, riseNow.x * inchesPerMetre, 0), SIMD4<Float>(-sn, cn, riseNow.y * inchesPerMetre, 0), SIMD4<Float>(0, 0, inchesPerMetre, 0), SIMD4<Float>(now.0 * inchesPerMetre, 1))
         // (the springs' own angles, the lean a little more than it is: in a bend taken at 1.2 g the body stands over by two degrees and a half)
         let p: Float = max(-0.045, min(0.045, m.pitch * 1.05)), r: Float = max(-0.06, min(0.06, m.roll * 1.3)), up: Float = max(-0.05, min(0.05, m.heave * 1.3))
         let cp: Float = cos(p), sp: Float = sin(p), cr: Float = cos(r), sr: Float = sin(r); let axis: Float = 0.28          // (it rolls about a line this high)
@@ -396,6 +397,9 @@ final class Playback {
     var carReady: Bool { return carPair != nil }
     /// The car's own shadow, thrown and laid afresh each frame (Shadow.swift); nil: the old multiplied picture.
     private var carShadow: CarShadow?
+    /// How the road rises under the car, a metre ahead and a metre to its left: the cloud stood its car level, so on the hill its rear tyres hung 4 cm over the
+    /// road; now it stands along the road (-playback-level-car: as before).
+    private var riseNow = SIMD2<Float>(0, 0); private let levelCar: Bool = LaunchArgs.all.contains("-playback-level-car")
     // what was drawn, for drive-status.json
     private static let longest = 16383; private var drawsSent = 0
     private var framesFromViews = 0, framesFromLevel = 0, framesWaiting = 0, framesLone = 0, framesCar = 0, gpuFrames = 0; private var gpuSeconds: Double = 0; private var gpuWorst: Double = 0; private var gpuAll = Tally()
@@ -900,7 +904,10 @@ final class Playback {
         rp.depthAttachment.texture = depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .dontCare; rp.depthAttachment.clearDepth = 1
         // (the car's shadow is thrown before the frame's own pass, and laid in it, below)
         var stood: CarShadow.Stand? = nil, thrown: CarShadow.CLU? = nil
-        if carPair != nil, !way.oldShadow, let cs = carShadow { let st: CarShadow.Stand = standing(carNow); stood = st; thrown = cs.cast(cb, st) }
+        if carPair != nil {
+            let st: CarShadow.Stand = standing(carNow); riseNow = st.tilt
+            if !way.oldShadow, let cs = carShadow { stood = st; thrown = cs.cast(cb, st) }
+        }
         let stamp: Int = lastOne ? (meter?.begin(rp) ?? -1) : -1
         guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }
         enc.label = "cloud views"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0); piecesDrawn = 0; drawsSent = 0
@@ -1095,9 +1102,9 @@ final class Playback {
             body = nose * lean * down
         }
         var roadZ: Float = now.0.z, rise = SIMD2<Float>(0, 0)
-        if let g = pair {          // (the car stands some six metres ahead of its camera: about the second picture from the one behind it)
-            var best: Int = g.0, bd = Float.greatestFiniteMagnitude
-            for k in max(0, g.0 - 2)..<min(views.count, g.0 + 8) { let ex: Float = views[k].pos.x - now.0.x, ey: Float = views[k].pos.y - now.0.y; let d: Float = ex * ex + ey * ey; if d < bd { bd = d; best = k } }
+        do {          // (the car stands some six metres ahead of its camera: about the second picture from the one behind it; seen from in front, behind it)
+            let near: Int = max(0, min(views.count - 1, pair?.0 ?? last)); var best: Int = near, bd = Float.greatestFiniteMagnitude
+            for k in max(0, near - 7)..<min(views.count, near + 9) { let ex: Float = views[k].pos.x - now.0.x, ey: Float = views[k].pos.y - now.0.y; let d: Float = ex * ex + ey * ey; if d < bd { bd = d; best = k } }
             let k0: Int = max(0, best - 1), k1: Int = min(views.count - 1, best + 1)
             let a: SIMD3<Float> = views[k0].pos, along: SIMD3<Float> = views[k1].pos - a; let flat = SIMD2<Float>(along.x, along.y); let long: Float = simd_length_squared(flat)
             if k1 > k0, long > 1, long < 200, bd < 60 {
@@ -1106,7 +1113,8 @@ final class Playback {
                 if abs(z - now.0.z) < 0.25 { roadZ = z }
             }
         }
-        return CarShadow.Stand(place: now.0, yaw: now.1, body: body, roadZ: roadZ, rise: rise)
+        let c: Float = cos(now.1), n: Float = sin(now.1); let along = SIMD2<Float>(rise.x * c + rise.y * n, rise.y * c - rise.x * n)
+        return CarShadow.Stand(place: now.0, yaw: now.1, body: body, tilt: levelCar ? SIMD2<Float>(0, 0) : along, roadZ: roadZ, rise: rise)
     }
     /// From where the car stood when its picture was taken to where it stands now (inches): moved, turned, and leaning with its springs.
     private func move(_ c: CarView, _ now: (SIMD3<Float>, Float, Float, Float), lean: Bool) -> simd_float4x4 {

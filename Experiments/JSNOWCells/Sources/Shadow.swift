@@ -24,11 +24,11 @@ final class CarShadow {
     using namespace metal;
     // All in the car's own axes on the ground, metres: x ahead, y left (level: heading alone turns them), z up from where the car stands.
     // body: how the body stands on its springs; sun: toward the sun; lie: the road's rise ahead, to the left, its height at the car's middle, the
-    // greatest height a texel can say; rect: the thrown picture's near left corner, one over its size
-    struct CSU { float4x4 body; float4 sun; float4 lie; float4 rect; };
+    // greatest height a texel can say; tilt: how the car stands along the road (its own rise ahead and to the left); rect: the thrown picture's near left corner, one over its size
+    struct CSU { float4x4 body; float4 sun; float4 lie; float4 rect; float4 tilt; };
     struct CSV { float4 position [[position]]; float high; };
     vertex CSV cst_vert(uint vid [[vertex_id]], constant CSU &u [[buffer(1)]], const device float4 *at [[buffer(0)]]) {
-        float4 a = at[vid]; float3 p = a.w > 0.5 ? a.xyz : (u.body * float4(a.xyz, 1.0)).xyz;
+        float4 a = at[vid]; float3 p = a.w > 0.5 ? a.xyz : (u.body * float4(a.xyz, 1.0)).xyz; p.z += dot(u.tilt.xy, p.xy);
         float t = max((p.z - dot(u.lie.xy, p.xy) - u.lie.z) / max(u.sun.z - dot(u.lie.xy, u.sun.xy), 0.2), 0.0);
         float2 g = (p.xy - u.sun.xy * t - u.rect.xy) * u.rect.zw;
         CSV r; r.position = float4(g.x * 2.0 - 1.0, 1.0 - g.y * 2.0, 0.5, 1.0); r.high = t / u.lie.w; return r;
@@ -96,11 +96,11 @@ final class CarShadow {
     }
     """
 
-    private struct CSU { var body: simd_float4x4; var sun: SIMD4<Float>; var lie: SIMD4<Float>; var rect: SIMD4<Float> }
+    private struct CSU { var body: simd_float4x4; var sun: SIMD4<Float>; var lie: SIMD4<Float>; var rect: SIMD4<Float>; var tilt: SIMD4<Float> }
     struct CLU { var vp: simd_float4x4; var at: SIMD4<Float>; var ahead: SIMD4<Float>; var left: SIMD4<Float>; var box: SIMD4<Float>; var sun: SIMD4<Float>; var lie: SIMD4<Float>; var rect: SIMD4<Float>; var eye: SIMD4<Float>; var z: SIMD4<Float>; var tune: SIMD4<Float> }
     /// How the car stands (metres, radians): its place, heading, how the body stands on the springs (in the car's own axes), and the road under it
-    /// (its height there, how much it rises a metre along x and along y of the level).
-    struct Stand { var place: SIMD3<Float>; var yaw: Float; var body: simd_float4x4; var roadZ: Float; var rise: SIMD2<Float> }
+    /// (its height there, how much it rises a metre along x and along y of the level). tilt: the car's own rise, a metre ahead and a metre to its left.
+    struct Stand { var place: SIMD3<Float>; var yaw: Float; var body: simd_float4x4; var tilt: SIMD2<Float>; var roadZ: Float; var rise: SIMD2<Float> }
 
     private let device: MTLDevice, castPipe: MTLRenderPipelineState, library: MTLLibrary
     private let points: MTLBuffer, triangles: MTLBuffer, corners: Int, many: MTLTexture, thrown: MTLTexture, net: MTLTexture, seen: MTLDepthStencilState
@@ -182,7 +182,7 @@ final class CarShadow {
         rp.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
         guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return nil }
         enc.label = "car's shadow"; enc.setRenderPipelineState(castPipe); enc.setCullMode(.none); enc.setVertexBuffer(points, offset: 0, index: 0)
-        var u = CSU(body: s.body, sun: toSun, lie: lie, rect: rect); enc.setVertexBytes(&u, length: MemoryLayout<CSU>.stride, index: 1)
+        var u = CSU(body: s.body, sun: toSun, lie: lie, rect: rect, tilt: SIMD4<Float>(s.tilt.x, s.tilt.y, 0, 0)); enc.setVertexBytes(&u, length: MemoryLayout<CSU>.stride, index: 1)
         enc.drawIndexedPrimitives(type: .triangle, indexCount: corners, indexType: .uint16, indexBuffer: triangles, indexBufferOffset: 0); enc.endEncoding()
         let k: Float = inchesPerMetre
         let box = SIMD4<Float>(min(-3.4, x0), max(4.0, x0 + 5.6), min(-2.6, y0), max(2.6, y0 + 3.6))
