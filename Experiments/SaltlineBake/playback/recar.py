@@ -134,10 +134,10 @@ def pack(p, S):
         for nm, m in halves:
             if not m.any(): continue
             xy, tri, w = surface(p, S[n][2], m); over = m.astype(np.uint8); [cv2.fillConvexPoly(over, q, 1) for q in xy[tri].astype(np.int32)]; parts.append((nm, n, kind, m, over > 0, xy, tri, w))          # over: all the triangles cover
-    s = small(parts[0][4]); ys, xs = np.nonzero(s); tx, ty = xs.min(), ys.min(); W = max(944, (xs.max() + 1 - tx) * B); occ = np.zeros((N // B, W // B), np.uint8); i = s[ty:, tx:tx + W // B]; occ[:len(i)] = i; off['body'] = (-tx * B, -ty * B)
+    s = small(parts[0][4]); ys, xs = np.nonzero(s); tx, ty = xs.min(), ys.min(); W = max(960, (xs.max() + 1 - tx) * B); occ = np.zeros((N // B, W // B), np.uint8); i = s[ty:, tx:tx + W // B]; occ[:len(i)] = i; off['body'] = (-tx * B, -ty * B)
     for nm, n, kind, m, over, *_ in parts[1:]:
         s = small(over); ys, xs = np.nonzero(s); y0, x0 = ys.min(), xs.min(); k = s[y0:ys.max() + 1, x0:xs.max() + 1]; q = cv2.matchTemplate(occ.astype(np.float32), k.astype(np.float32), cv2.TM_CCORR); yy, xx = np.nonzero(q < 0.5); j = np.lexsort((xx, yy))[0]; yy, xx = yy[j], xx[j]; occ[yy:yy + k.shape[0], xx:xx + k.shape[1]] |= k; off[nm] = ((xx - x0) * B, (yy - y0) * B)
-    H = max(896, (np.nonzero(occ.any(1))[0].max() + 1) * B)          # (one size for all places: the phone writes the next picture over the last)
+    H = max(912, (np.nonzero(occ.any(1))[0].max() + 1) * B)          # (one size for all places: the phone writes the next picture over the last)
     atlas = np.zeros((H, W, 4), np.float32); V, T, R = [], [], []; nv = 0; G = np.zeros((H, W), bool)
     for nm, n, kind, m, over, *_ in parts:
         F, a, w = S[n]; ox, oy = off[nm]; ys, xs = np.nonzero(m); atlas[ys + oy, xs + ox, :3] = F[ys, xs]; atlas[ys + oy, xs + ox, 3] = a[ys, xs]; G[ys + oy, xs + ox] = a[ys, xs] > 0
