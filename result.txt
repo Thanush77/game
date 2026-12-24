@@ -1,0 +1,6 @@
+9c18974 SALTLINE ring: the frame never passes the pictures' upper edge (-ring-tip: as before); what no picture shows over the horizon is sky of that direction's colour
+Xcode 26.6 Build version 17F113 
+SWIFT OK (15174 lines; 1 errors are only Import.swift being left out)
+
+--- Metal
+19 shaders, 0 failed
