@@ -66,7 +66,7 @@ class Ring:
         (ca, ta), (cb, tb) = lay; tot = ta + tb; none = tot <= 0; g = (ca * ta[..., None] + cb * tb[..., None]) / np.maximum(tot, 1e-12)[..., None]; return g[..., :3].clip(0, 255).astype(np.uint8), g[..., 3:], none, todo
 class Shots:
     """what Playback.chooseShots and encodeShots draw (24 December, evening): every picture by itself, weighed by how near it was taken and how far it is drawn out"""
-    s0 = 2.2; pw = 2.0; back = 1e-3; sharp = 4.0; most = 10; reach = 13.0; low = 0.05
+    s0 = 2.2; pw = 2.0; back = 1e-3; sharp = 4.0; most = 10; reach = 13.0; low = 0.05; skip = 0.0; cost = 0.0          # cost: how many times each pixel is drawn
     def __init__(s, ring, **o): s.r = ring; s.__dict__.update(o)
     def pick(s, c):
         eye = np.array(c['pos']); look = math.atan2(c['forward'][1], c['forward'][0]); half = math.degrees(math.atan(c['tanH'])) + 2; o = []
@@ -85,6 +85,7 @@ class Shots:
         for part in (0, 1, 2): k.part = part; k.layer = 2 if part == 1 else 1; q, p = (bk, bp) if part == 1 else (fr, pic); L.part(ptr(q), len(q), ctypes.byref(k), ptr(p), p.shape[1], p.shape[0], ptr(col), ptr(T), ptr(Z))
         return col, T
     def frame(s, c, drop=()):
-        W, H = c['size']; A = np.zeros((H, W, 5), np.float32); S = np.zeros((H, W), np.float32); pk = [q for q in s.pick(c) if q[2]['name'] not in drop]
-        for q, d, v in pk: col, T = s.one(c, v); w = T * q; A += col * w[..., None]; S += w
+        W, H = c['size']; A = np.zeros((H, W, 5), np.float32); S = np.zeros((H, W), np.float32); pk = sorted([q for q in s.pick(c) if q[2]['name'] not in drop], key=lambda q: -q[0]); s.cost = 0.0
+        for q, d, v in pk:          # (best first; what has less than `skip` of the weight that is there already counts nought, so where a picture cannot have more it is not drawn at all)
+            col, T = s.one(c, v); open_ = q > s.skip * S; s.cost += float((open_ & (T > 0)).mean()); w = np.maximum(T * q - s.skip * S, 0); A += col * w[..., None]; S += w
         A /= np.maximum(S, 1e-30)[..., None]; return A[..., :3].clip(0, 255).astype(np.uint8), A[..., 3:], S <= 0, pk
