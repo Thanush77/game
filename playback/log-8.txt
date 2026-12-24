@@ -5,3 +5,4 @@ PLAYBACK 0 views here, part 0 of 1
 PLAYBACK pano e601200 seconds 186.9
 PLAYBACK pano e601800 seconds 190.0
 PLAYBACK pano e602400 seconds 185.8
+PLAYBACK pano e603000 seconds 188.8
