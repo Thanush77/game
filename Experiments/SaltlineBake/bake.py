@@ -171,22 +171,23 @@ if LOOK and os.environ.get('PLAYBACK'):
             """The oval: where the camera stands (car's axes: ahead, left, up), the point it looks at (up), half its view across, when it looks deg to the left of ahead."""
             a_ = math.radians(deg); c_, s_ = math.cos(a_), math.sin(a_); b_ = 3.45 if s_ > 0 else 4.6; r_ = 1 / math.sqrt((c_ / 5.98) ** 2 + (s_ / b_) ** 2); n_ = s_ * s_
             return -r_ * c_, -r_ * s_, 1.9 - (0.4 if s_ > 0 else 0.2) * n_, 0.75 - 0.08 * n_, 0.75 + (0.25 if s_ > 0 else 0.07) * n_
-        def _ringpose(X, deg, pitch=None, lat=0.0):
+        def _ringpose(X, deg, pitch=None, lat=0.0, up=0.0):
             car_, h_ = _road(X); car_ = car_ + Vector((-math.sin(h_) * lat, math.cos(h_) * lat, 0.0)); x_, y_, z_, l_, th_ = ring_at(deg, lat); ch, sh = math.cos(h_), math.sin(h_)
-            e = car_ + Vector((x_ * ch - y_ * sh, x_ * sh + y_ * ch, z_)); a_ = h_ + math.radians(deg); p_ = math.radians(pitch) if pitch is not None else math.atan2(l_ - z_, math.hypot(x_, y_))
+            e = car_ + Vector((x_ * ch - y_ * sh, x_ * sh + y_ * ch, z_ + up)); a_ = h_ + math.radians(deg); p_ = math.radians(pitch) if pitch is not None else math.atan2(l_ - z_, math.hypot(x_, y_))
             f = Vector((math.cos(a_) * math.cos(p_), math.sin(a_) * math.cos(p_), math.sin(p_))); r = Vector((f.y, -f.x, 0.0)).normalized(); return (e, r, r.cross(f), f), th_, car_, h_
         FACES = tuple(float(v) for v in os.environ.get('RING_LAYOUT', '72 119 166 213 260 307').split())          # (their half width, PLAYBACK_TANH, must close the circle: 0.53 for six, 0.8 for '82 153.5 225 296.5')
         _NF = len(FACES)
         if any(os.environ.get(k_) for k_ in ('PLAYBACK_RING', 'RING_TEST', 'RING_CAR')):
             _views = []
             for X in os.environ.get('PLAYBACK_RING', '').split():          # (X/2578: these ways alone)
-                X, _, only_ = X.partition('/')
+                X, _, only_ = X.partition('/'); X, *off_ = X.split(':'); lat_, up_ = ([float(v) for v in off_] + [0.0, 0.0])[:2]          # (X:left:up/faces: the oval that many metres to the left of the lane, the camera higher; their names end in 01 to 99, not 00)
+                mark_ = int(round(lat_ * 10)) % 50 + (50 if up_ else 0)
                 if '9' in only_:          # (the road's own view from the far lane: the kilometre's camera RING_FAR metres to its left)
                     n_ = 'v9%06d' % int(round(float(X) * 100)); a_ = float(os.environ.get('RING_FAR', '3.2')); car_, h_ = _road(float(X)); _ring[n_] = (_pose(float(X) - S['S0'] - 36.0, a_), 0.86, car_ + Vector((-math.sin(h_) * a_, math.cos(h_) * a_, 0.0)), h_, float(X), 0.0); _ringdim[n_] = (3264, 1536, 0.86); _views.append((n_, float(X) - S['S0'], 0.0, 0.0, 'view'))
                 for j_, d_ in enumerate(FACES + (90.0, 270.0)):          # (the last two: from the middle of either side down at the road before the camera's feet, where the others do not reach)
                     if str(j_ + 1) not in (list(only_) or os.environ.get('RING_FACES', '1 2 3 4 5 6 7 8').split()): continue
-                    if j_ >= _NF: n_ = 'v%d%06d' % (j_ + 1, int(round(float(X) * 100))); _ring[n_] = _ringpose(float(X), d_, -50.0) + (float(X), d_); _ringdim[n_] = tuple(int(v) for v in os.environ.get('RING_LOW', '1200 400').split()) + (1.8,); _views.append((n_, float(X) - S['S0'], 0.0, 0.0, 'view')); continue
-                    n_ = 'v%d%06d' % (j_ + 1, int(round(float(X) * 100))); _ring[n_] = _ringpose(float(X), d_, -11.5) + (float(X), d_); _views.append((n_, float(X) - S['S0'], 0.0, 0.0, 'view'))
+                    if j_ >= _NF: n_ = 'v%d%06d' % (j_ + 1, int(round(float(X) * 100)) + mark_); _ring[n_] = _ringpose(float(X), d_, -50.0, lat_, up_) + (float(X), d_); _ringdim[n_] = tuple(int(v) for v in os.environ.get('RING_LOW', '1200 400').split()) + (1.8,); _views.append((n_, float(X) - S['S0'], 0.0, 0.0, 'view')); continue
+                    n_ = 'v%d%06d' % (j_ + 1, int(round(float(X) * 100)) + mark_); _ring[n_] = _ringpose(float(X), d_, -11.5 - 6 * up_, lat_, up_) + (float(X), d_); _views.append((n_, float(X) - S['S0'], 0.0, 0.0, 'view'))
             for q_ in os.environ.get('RING_TEST', '').split(';'):
                 if q_.strip():
                     X, d_, a_ = ([float(v) for v in q_.split(':')] + [0.0])[:3]; n_ = 't%06d_%03d' % (int(round(X * 100)), int(d_)) + ('_%+04d' % round(a_ * 100) if a_ else ''); _ring[n_] = _ringpose(X, d_, None, a_) + (X, d_); _views.append((n_, X - S['S0'], 0.0, 0.0, 'test'))

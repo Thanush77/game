@@ -85,11 +85,11 @@ def cut_turn(d, m, out):
     return dict(name=n, deg=m['deg'], s=m['s'], pos=m['pos'], right=m['right'], up=m['upv'], forward=m['forward'], front=n1, back=len(under), car=m['car'], yaw=m['yaw'], crop=[X0 / W, Y0 / H, w / W, h / H])
 def pack(raw, out):
     os.makedirs(out, exist_ok=True); tmp = out.rstrip('/') + '-cut'; os.makedirs(tmp, exist_ok=True); vs = []; tn = []; ix = dict(version=1, unit="metres, z up (the level's own axes)", grow=0.75)
-    M = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(raw, 'v*.json')))]; mine = set(os.environ.get('RING_ONLY', '').split())          # (RING_ONLY: the road's metres this machine cuts; the others are only here to help)
+    M = [json.load(open(f)) for f in sorted(glob.glob(os.path.join(raw, 'v*.json')))]; mine = set(os.environ.get('RING_ONLY', '').split())          # (RING_ONLY: the road's metres, or the pictures' names, this machine cuts; the others are only here to help)
     for m in M:
         n = m['name']; src = os.path.join(raw, n + '.jpg'); 
         if not os.path.exists(src) and not os.path.exists(src[:-4] + '.png'): continue
-        if mine and '%g' % m['s'] not in mine: continue
+        if mine and '%g' % m['s'] not in mine and n not in mine: continue
         cut_view(raw, m, tmp, M); L = json.load(open(os.path.join(tmp, n + '.layers.json'))); o = 'r' + n[1:]
         (m['forward'][2] > -0.6) and ix.update(size=m['size'], tanH=m['tanH'], tanV=m['tanV'])
         if 'ASTC_BIN' in os.environ:
