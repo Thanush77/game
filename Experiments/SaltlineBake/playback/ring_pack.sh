@@ -9,5 +9,6 @@ if [ -z "$ASTC_BIN" ]; then
 fi
 rm -rf ~/ringpub; mkdir -p ~/ringpub; python3 $HERE/ring.py pack "$1" ~/ringpub/ring
 grep -q '"views": \[\], "turn": \[\]' ~/ringpub/ring/index.json && { echo "nothing to publish"; exit 0; }
+rm -rf ~/ringpub/ring-cut          # (the cutting's working files: five times the phone files, not for the Mac)
 cd ~/ringpub; git init -q -b $B; git config user.name saltline-bake; git config user.email saltline-bake@users.noreply.github.com; git add -A; git commit -q -m "SALTLINE ring phone files, pack $2, $3"
 git remote add origin "$URL"; for k in 1 2 3 4; do git push -qf origin $B && exit 0; sleep $((k * 20)); done; exit 1

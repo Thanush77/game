@@ -17,7 +17,8 @@ def join(url, run, out):
         mark = os.path.join(out, 'got-' + b + '.json')          # (each pack is fetched by itself and kept: after a break only the rest is fetched)
         if not os.path.exists(mark):
             t = os.path.join(os.environ.get('KM_TMP', '/tmp'), 'ring-' + b); shutil.rmtree(t, ignore_errors=True)
-            r = subprocess.run(['git', 'clone', '-q', '--depth', '1', '-b', b, url, t], capture_output=True, text=True)
+            r = subprocess.run(['git', 'clone', '-q', '--depth', '1', '--filter=blob:none', '--sparse', '-b', b, url, t], capture_output=True, text=True)
+            if not r.returncode: r = subprocess.run(['git', '-C', t, 'sparse-checkout', 'set', 'ring'], capture_output=True, text=True)          # (only the phone files: some packs hold the cutting's working files too)
             if r.returncode: print('not fetched:', b, r.stderr[-200:]); sys.exit(5)
             shutil.rmtree(t + '/.git'); p = t + '/ring'
             for f in glob.glob(p + '/*'):
