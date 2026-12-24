@@ -12,6 +12,7 @@
 // The car is drawn with four samples a pixel into a picture of its own (the tile's memory; only the finished picture is kept) and laid over the road.
 //   -old-car-way   the car in pieces, as before
 //   -no-high       without the pictures from above
+//   -no-glint      without the sun's own image in the lacquer, worked out for each frame (body.json "clean": the pictures have been rid of theirs)
 import Foundation
 import Metal
 import simd
@@ -23,9 +24,11 @@ final class CarBody {
     final class Map { let texture: MTLTexture; var name = ""; var used = 0; var part = SIMD2<Float>(1, 1); var texels: Float = 1; init(_ t: MTLTexture) { texture = t } }
     /// The front wheels' own angles (left, right; radians, + to the left): set by the game.
     static var steer = SIMD2<Float>(0, 0)
+    /// How hot the brake discs are (front, rear; 1 is hot): set by the game.
+    static var heat = SIMD2<Float>(0, 0)
     static let wanted: Bool = !LaunchArgs.all.contains("-old-car-way") && !LaunchArgs.all.contains("-playback-old-car") && !LaunchArgs.all.contains("-playback-stiff-car")
     let corners: MTLBuffer, triangles: MTLBuffer, most: Int, wing: Int, slow: Int, fast: Int          // (triangle numbers in this order: all the rest, the wing, rims and calipers, the discs that stand for the rims of wheels that turn fast)
-    let axles: [SIMD4<Float>], low: [Pic], high: [Pic]
+    let glint: Bool; let axles: [SIMD4<Float>], low: [Pic], high: [Pic]
     var highHeld: [String: MTLTexture] = [:], highAsked = false
     private(set) var round: [Map] = [], rear: [Map] = []; private var tick = 0
     private let colour: MTLRenderPipelineState, part: MTLRenderPipelineState, depth: MTLRenderPipelineState; let lay: MTLRenderPipelineState
@@ -44,7 +47,7 @@ final class CarBody {
                   let s = q["size"] as? [NSNumber], s.count == 2, let t = q["tan"] as? [NSNumber], t.count == 2 else { return nil }
             return Pic(name: name, deg: dg.floatValue, eye: e, right: r, up: u, forward: f, rect: SIMD4<Float>(c[0].floatValue, c[1].floatValue, c[2].floatValue, c[3].floatValue), size: SIMD2<Float>(s[0].floatValue, s[1].floatValue), tan: SIMD2<Float>(t[0].floatValue, t[1].floatValue))
         }
-        self.device = device; most = n0; wing = n1; slow = n2; fast = n3; axles = ax.map { SIMD4<Float>($0[0].floatValue, $0[1].floatValue, $0[2].floatValue, 0) }
+        self.device = device; glint = ((j["clean"] as? NSNumber)?.intValue ?? 0) > 0 && !LaunchArgs.all.contains("-no-glint"); most = n0; wing = n1; slow = n2; fast = n3; axles = ax.map { SIMD4<Float>($0[0].floatValue, $0[1].floatValue, $0[2].floatValue, 0) }
         low = lw.compactMap(pic).sorted { $0.deg < $1.deg }; high = LaunchArgs.all.contains("-no-high") ? [] : hg.compactMap(pic).sorted { $0.deg < $1.deg }
         let made: (MTLBuffer?, MTLBuffer?) = bin.withUnsafeBytes { (raw: UnsafeRawBufferPointer) -> (MTLBuffer?, MTLBuffer?) in
             guard let b = raw.baseAddress else { return (nil, nil) }
@@ -138,12 +141,12 @@ final class CarBody {
     /// (compiled together with Playback.source: PBA, PZU, pz_light and pz_shown are its)
     static let source = """
     // ---- The car as one solid body (Body.swift)
-    struct BZC { packed_short4 at; packed_char4 n; uchar tint[20]; };          // a corner: a tenth of a millimetre, which part (0 body, 1 wing, 2 3 mirrors, 4 5 what holds the wheels; front left, front right, rear left, rear right: 8 to 11 tyres, 12 to 15 their faces as one disc, 16 to 19 rims and brake discs, 20 to 23 calipers); its normal; six colours
+    struct BZC { packed_short4 at; packed_char4 n; uchar tint[20]; };          // a corner: a tenth of a millimetre, which part (0 body, 1 wing, 2 3 mirrors, 4 5 what holds the wheels; front left, front right, rear left, rear right: 8 to 11 tyres, 12 to 15 their faces as one disc, 16 to 19 rims and brake discs, 20 to 23 calipers); its normal, w: how much of a mirror it is (0 to 100; -100 a brake disc); six colours
     struct BZS { float4 eye; float4 right; float4 up; float4 forward; float4 map; float4 pic; float4 full; };
-    struct BZU { float4x4 body; float4x4 frame; float4 eye; float4 roll; float4 spin; float4 steer; float4 lamp; float4 axle[4]; BZS s[6]; float4 off[12]; PZU z[3]; };          // eye: the camera in the car's axes, the direction it looks from in sixths; roll: the treads' turn and blur (left, right); spin: the wheels' turn left, right, in a frame, how far the discs stand for the rims; off: where a part lies in the two rear pictures
-    struct BZV { float4 position [[position]]; float3 loc [[center_perspective]]; float3 at [[centroid_perspective]]; float3 tint [[centroid_perspective]]; int part [[flat]]; };
+    struct BZU { float4x4 body; float4x4 frame; float4 eye; float4 roll; float4 spin; float4 steer; float4 lamp; float4 sun; float4 heat; float4 axle[4]; BZS s[6]; float4 off[12]; PZU z[3]; };          // eye: the camera in the car's axes, the direction it looks from in sixths; roll: the treads' turn and blur (left, right); sun: toward the sun, w: how strong its image is; heat: the brake discs in front, behind; spin: the wheels' turn left, right, in a frame, how far the discs stand for the rims; off: where a part lies in the two rear pictures
+    struct BZV { float4 position [[position]]; float3 loc [[center_perspective]]; float3 at [[centroid_perspective]]; float3 tint [[centroid_perspective]]; float4 n [[center_perspective]]; int part [[flat]]; };
     vertex BZV bz_vert(uint vid [[vertex_id]], const device BZC *c [[buffer(0)]], constant BZU &u [[buffer(1)]]) {
-        const device BZC &q = c[vid]; float3 at = float3(float(q.at.x), float(q.at.y), float(q.at.z)) * 1e-4; int k = int(q.at.w); BZV r; r.loc = at; r.at = at; r.part = k;
+        const device BZC &q = c[vid]; float3 at = float3(float(q.at.x), float(q.at.y), float(q.at.z)) * 1e-4; int k = int(q.at.w); BZV r; r.loc = at; r.at = at; r.part = k; r.n = float4(float(q.n.x) / 127.0, float(q.n.y) / 127.0, float(q.n.z) / 127.0, float(q.n.w) / 100.0);
         int wheel = k >= 8 ? (k & 3) : -1;
         if (k >= 16 && k < 20) { float2 m = u.axle[wheel].xz, d = at.xz - m; float a = at.y > 0.0 ? u.spin.x : u.spin.y, c2 = cos(a), s2 = sin(a); at.xz = m + float2(d.x * c2 + d.y * s2, d.y * c2 - d.x * s2); }          // (a rim turned about its axle: the metal turns, its colour goes with it)
         if (wheel == 0 || wheel == 1) { float2 cs = wheel == 0 ? u.steer.xy : u.steer.zw, m = u.axle[wheel].xy, d = at.xy - m; at.xy = m + float2(d.x * cs.x - d.y * cs.y, d.x * cs.y + d.y * cs.x); }
@@ -222,6 +225,21 @@ final class CarBody {
         }
         d += half(0.002) * half3(in.tint); dw += 0.002; d /= half(dw);
         c = (c + half(dw) * bz_sun(d, at, n, false, float2(0.0), u.z[2], road, part, s)) / half(w + dw);
+        if (in.n.w < -0.5 || face) {          // a brake disc glows when it has been used hard: dull red, then orange; through the spokes of a wheel that turns fast half of it is seen
+            float h = clamp(((k & 2) != 0 ? u.heat.y : u.heat.x) * 1.35 - 0.6, 0.0, 1.0); if (h > 0.0 && k >= 12) { float ring = smoothstep(0.110, 0.135, r) * (1.0 - smoothstep(0.195, 0.222, r)) * (face ? 0.13 : 0.30); c += half3(0.95h, 0.05h + 0.30h * half(h), 0.03h * half(h)) * half(h * ring); }
+        }
+        if (u.sun.w > 0.0 && in.n.w > 0.05) {          // the sun's own image in the lacquer and the glass, where it stands for this camera: as sharp as the curve of the metal allows, with its glow
+            float3 m = normalize(in.n.xyz), v = e / far; if (dot(m, v) < 0.0) m = -m; float up = dot(m, u.sun.xyz);
+            if (up > 0.0) {
+                float a = 2.0 - 2.0 * dot(m, normalize(v + u.sun.xyz));          // (the square of the angle between the metal's own direction and the one that would mirror the sun straight into the eye)
+                if (a < 0.12) {
+                    float3 nx = dfdx(in.n.xyz), ny = dfdy(in.n.xyz); float s2 = 2.2e-4 + min(0.35 * (dot(nx, nx) + dot(ny, ny)), 0.02);
+                    float shine = 40.0 * (2.2e-4 / s2) * exp(-a / s2) + 0.75 * exp(-a / max(0.0030, s2)) + 0.32 * exp(-a / 0.024); constant PZU &z = u.z[2]; float4 p = float4(at, 1.0);
+                    if (z.on.x > 0.5) shine *= float(road.sample(s, float2(dot(z.nowU, p), dot(z.nowV, p)), level(0.0)).r);
+                    half3 g = half3(min(float3(1.0, 0.97, 0.90) * shine * in.n.w * u.sun.w * smoothstep(0.0, 0.12, up), 1.0)); c = 1.0h - (1.0h - min(c, 1.0h)) * (1.0h - g);
+                }
+            }
+        }
         if (at.x < -1.36 && c.r > 0.25h && k < 4) {          // the tail lamps, as in pk_frag
             float3 g = float3(c); float red = smoothstep(1.6, 2.4, g.r / (max(g.g, g.b) + 0.024)) * smoothstep(0.27, 0.5, g.r); float side = abs(at.y), z = at.z, lamp = 0.0, on = u.lamp.x;
             if (side > 0.27 && side < 0.75 && ((z > 0.86 && z < 0.975) || (z > 1.10 && z < 1.19 && at.x < -1.7))) lamp = red; else if (side < 0.07 && z > 0.14 && z < 0.23 && at.x < -1.78) { lamp = red; on = u.lamp.y; }
@@ -273,7 +291,7 @@ extension Playback {
         /// Of pictures all the way round the two on either side of the camera, and how far it is from the one to the other.
         func beside(_ l: [CarBody.Pic]) -> (Int, Int, Float)? {
             if l.count < 2 { return nil }; var a: Int = l.count - 1; for (k, p) in l.enumerated() where p.deg <= d { a = k }
-            let e: Int = (a + 1) % l.count; var gap: Float = l[e].deg - l[a].deg; if gap <= 0 { gap += 360 }; var into: Float = d - l[a].deg; if into < 0 { into += 360 }; return (a, e, soft(into / gap))
+            let e: Int = (a + 1) % l.count; var gap: Float = l[e].deg - l[a].deg; if gap <= 0 { gap += 360 }; var into: Float = d - l[a].deg; if into < 0 { into += 360 }; return (a, e, max(0, min(1, into / gap)))          // (evenly: the paint changes as much in every degree)
         }
         var pictures = [MTLTexture?](repeating: nil, count: 6), maps = [CarBody.Map?](repeating: nil, count: 6), says = [[SIMD4<Float>]](repeating: [SIMD4<Float>](repeating: SIMD4<Float>(0, 0, 0, 0), count: 7), count: 6)
         var offs = [SIMD4<Float>](repeating: SIMD4<Float>(-9, -9, -9, -9), count: 12), suns = [PZU](), first: CarView? = nil
@@ -314,8 +332,10 @@ extension Playback {
         let place = simd_float4x4(SIMD4<Float>(ahead * k, 0), SIMD4<Float>(left * k, 0), SIMD4<Float>(over * k, 0), SIMD4<Float>(now.0 * k, 1)); let frame: simd_float4x4 = vp * place; let body: simd_float4x4 = frame * leaning()
         let w: SIMD3<Float> = Playback.around.wheels, st: SIMD2<Float> = CarBody.steer
         var all: [SIMD4<Float>] = [body.columns.0, body.columns.1, body.columns.2, body.columns.3, frame.columns.0, frame.columns.1, frame.columns.2, frame.columns.3]
-        all.append(SIMD4<Float>(eye, d / 60)); all.append(ku.a); all.append(SIMD4<Float>(w.x, w.y, w.z, soft((w.z - 0.05) / 0.07))); all.append(SIMD4<Float>(cos(st.x), sin(st.x), cos(st.y), sin(st.y))); all.append(SIMD4<Float>(ku.b.x, ku.b.y, 0, side <= fill ? 1 : 0))
-        all += b.axles; for q in says { all += q }; all += offs; for z in suns { all += [z.nowU, z.nowV, z.wasU, z.wasV, z.crop, z.on, z.on2] }
+        let still: simd_float4x4 = leaning().inverse; let from: SIMD4<Float> = still * SIMD4<Float>(eye, 1); all.append(SIMD4<Float>(from.x, from.y, from.z, d / 60));          // (the camera and the sun as the leaning body sees them)
+        all.append(ku.a); all.append(SIMD4<Float>(w.x, w.y, w.z, soft((w.z - 0.05) / 0.07))); all.append(SIMD4<Float>(cos(st.x), sin(st.x), cos(st.y), sin(st.y))); all.append(SIMD4<Float>(ku.b.x, ku.b.y, 0, side <= fill ? 1 : 0))
+        let sun: SIMD4<Float> = still * SIMD4<Float>(carShadow.map { q in SIMD3<Float>(q.sun.x * c + q.sun.y * n, q.sun.y * c - q.sun.x * n, q.sun.z) } ?? SIMD3<Float>(0, 0, 1), 0); let hot: SIMD2<Float> = CarBody.heat
+        all.append(SIMD4<Float>(sun.x, sun.y, sun.z, carShadow != nil && b.glint ? 1 : 0)); all.append(SIMD4<Float>(hot.x, hot.y, 0, 0)); all += b.axles; for q in says { all += q }; all += offs; for z in suns { all += [z.nowU, z.nowV, z.wasU, z.wasV, z.crop, z.on, z.on2] }
         // the part of the frame it fills
         var lo = SIMD2<Float>(1e9, 1e9), hi = SIMD2<Float>(-1e9, -1e9), behind = false; let W = Float(target.width), H = Float(target.height)
         for x: Float in [-2.0, 2.38] { for y: Float in [-1.2, 1.2] { for z: Float in [-0.05, 1.32] {

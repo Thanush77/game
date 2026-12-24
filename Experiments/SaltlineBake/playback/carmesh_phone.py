@@ -16,7 +16,7 @@ static float2 mk2(float a){return (float2){a,a};} static float2 mk2(float a,floa
 static float4 mk4(float a){return (float4){a,a,a,a};} static float4 mk4(float a,float b,float c,float d){return (float4){a,b,c,d};} static float4 mk4(float3 a,float b){return (float4){a.x,a.y,a.z,b};}
 struct float4x4{float4 c[4];}; static float4 operator*(const float4x4&m,float4 v){return m.c[0]*v.x+m.c[1]*v.y+m.c[2]*v.z+m.c[3]*v.w;}
 static float dot(float2 a,float2 b){return a.x*b.x+a.y*b.y;} static float dot(float3 a,float3 b){return a.x*b.x+a.y*b.y+a.z*b.z;} static float dot(float4 a,float4 b){return a.x*b.x+a.y*b.y+a.z*b.z+a.w*b.w;} static float length(float2 a){return sqrtf(dot(a,a));} static float length(float3 a){return sqrtf(dot(a,a));}
-static float clamp(float x,float a,float b){return x<a?a:x>b?b:x;} static float smoothstep(float a,float b,float x){float t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);} static float mix(float a,float b,float t){return a+(b-a)*t;} static float3 mix(float3 a,float3 b,float t){return a+(b-a)*t;} static half3 mix(float3 a,float3 b,float3 t){return a+(b-a)*t;}
+static float3 normalize(float3 a){return a/sqrtf(dot(a,a));} static float clamp(float x,float a,float b){return x<a?a:x>b?b:x;} static float smoothstep(float a,float b,float x){float t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t);} static float mix(float a,float b,float t){return a+(b-a)*t;} static float3 mix(float3 a,float3 b,float t){return a+(b-a)*t;} static half3 mix(float3 a,float3 b,float3 t){return a+(b-a)*t;}
 static float max(float a,double b){return fmaxf(a,b);} static float min(float a,double b){return fminf(a,b);} static float3 min(float3 a,float b){return (float3){fminf(a.x,b),fminf(a.y,b),fminf(a.z,b)};} static float3 max(float3 a,float b){return (float3){fmaxf(a.x,b),fmaxf(a.y,b),fmaxf(a.z,b)};} static float3 pow(float3 a,float3 b){return (float3){powf(a.x,b.x),powf(a.y,b.y),powf(a.z,b.z)};}
 struct sampler{}; struct level{level(float){}}; static thread_local bool gone; static void discard_fragment(){gone=true;}
 template<class T> struct texture2d{const uchar*p=nullptr;int w=1,h=1; float4 at(int x,int y)const{if(!p)return mk4(1);x=std::clamp(x,0,w-1);y=std::clamp(y,0,h-1);const uchar*q=p+((long)y*w+x)*4;return (float4){q[2]/255.f,q[1]/255.f,q[0]/255.f,q[3]/255.f};}
@@ -29,7 +29,7 @@ template<class T,int N> struct array{T t[N];const T&operator[](int i)const{retur
 #define vertex
 #define fragment
 #define thread
-static thread_local float3 FACE;
+static thread_local float3 FACE,NX,NY;
 '''
 DRIVE = r'''
 extern "C" void depthmap(const void*corners,const ushort*tri,int n,const float*says,float*out,int W,int H,float w,float h,float y0){          // one draw of bz_map into a viewport
@@ -46,11 +46,12 @@ extern "C" void car(const void*corners,int nv,const ushort*tri,int n,const float
  #pragma omp parallel for schedule(dynamic,8)
  for(int y=0;y<H;y++)for(int x=0;x<W;x++){float4 sum=mk4(0);int*id=&I[((size_t)y*W+x)*4];for(int s=0;s<4;s++){int t=id[s];if(t<0)continue;bool had=false;for(int k=0;k<s;k++)if(id[k]==t)had=true;if(had)continue;int cnt=0;float mx=0,my=0;for(int k=0;k<4;k++)if(id[k]==t){cnt++;mx+=SX[k];my+=SY[k];}mx/=cnt;my/=cnt;if(cnt==4)mx=my=.5f;T3&q=tt[t];float a=x+mx-q.x[0],b=y+my-q.y[0],e=(a*(q.y[2]-q.y[0])-(q.x[2]-q.x[0])*b)/q.A,f=((q.x[1]-q.x[0])*b-a*(q.y[1]-q.y[0]))/q.A,g=1-e-f;
    float i0=g*q.w[0],i1=e*q.w[1],i2=f*q.w[2],S=i0+i1+i2;const BZV&A=v[tri[3*t]],&B=v[tri[3*t+1]],&C=v[tri[3*t+2]];BZV in;in.part=A.part;in.at=(A.at*i0+B.at*i1+C.at*i2)/S;in.loc=in.at;in.tint=(A.tint*i0+B.tint*i1+C.tint*i2)/S;float3 p=B.at-A.at,r=C.at-A.at;FACE=(float3){p.y*r.z-p.z*r.y,p.z*r.x-p.x*r.z,p.x*r.y-p.y*r.x};
+   auto nat=[&](float X,float Y){float a=X-q.x[0],b=Y-q.y[0],e=(a*(q.y[2]-q.y[0])-(q.x[2]-q.x[0])*b)/q.A,f=((q.x[1]-q.x[0])*b-a*(q.y[1]-q.y[0]))/q.A,g=1-e-f,i0=g*q.w[0],i1=e*q.w[1],i2=f*q.w[2];return (A.n*i0+B.n*i1+C.n*i2)/(i0+i1+i2);}; in.n=nat(x+.5f,y+.5f);NX=nat(x+1.5f,y+.5f).xyz-in.n.xyz;NY=nat(x+.5f,y+1.5f).xyz-in.n.xyz;
    half4 o=bz_look(in,u,pic,map,{},{},{},{});sum+=(float4){std::min(1.f,std::max(0.f,o.x)),std::min(1.f,std::max(0.f,o.y)),std::min(1.f,std::max(0.f,o.z)),1}*(cnt*.25f);}float*o=out+((size_t)y*W+x)*4;o[0]=sum.z;o[1]=sum.y;o[2]=sum.x;o[3]=sum.w;}}
 '''
 def shader():
     P = open(os.path.join(SW, 'Playback.swift')).read(); B = open(os.path.join(SW, 'Body.swift')).read(); b = re.search(r'static let source = """\n(.*?)\n    """', B, re.S).group(1); part = lambda a, z: P[P.index(a):P.index(z, P.index(a))]
-    s = part('struct PZU { float4 nowU', 'static inline float4 pz_sun(') + '\n' + b[:b.index('struct BZO { half4')] + b[b.index('static inline half4 bz_look'):b.index('fragment BZO bz_frag(')] ; s = re.sub(r'\[\[.*?\]\]', '', s); s = s.replace('cross(dfdx(in.loc), dfdy(in.loc))', 'FACE'); s = re.sub(r'\b(?:float|half)([234])\s*\(', r'mk\1(', s)
+    s = part('struct PZU { float4 nowU', 'static inline float4 pz_sun(') + '\n' + b[:b.index('struct BZO { half4')] + b[b.index('static inline half4 bz_look'):b.index('fragment BZO bz_frag(')] ; s = re.sub(r'\[\[.*?\]\]', '', s); s = s.replace('cross(dfdx(in.loc), dfdy(in.loc))', 'FACE'); s = s.replace('dfdx(in.n.xyz)', 'NX').replace('dfdy(in.n.xyz)', 'NY'); s = re.sub(r'\b(?:float|half)([234])\s*\(', r'mk\1(', s)
     s = re.sub(r'(?<![\w.])(\d+\.\d*(?:e-?\d+)?|\d+e-?\d+)h?(?![\w.])', r'\1f', s); s = re.sub(r'(?<=[a-z])\((\d+\.\d+f), ', r'(\1, ', s); s = re.sub(r'\bhalf\(', 'float(', s)
     # select(a, b, condition a component)
     s = 'static float3 select(float3 a,float3 b,float3 x,float e){return (float3){x.x<=e?b.x:a.x,x.y<=e?b.y:a.y,x.z<=e?b.z:a.z};}\n' + re.sub(r'(select\(.*?), c <= (0\.\d+f)\)', r'\1, c, \2)', s); return s
@@ -96,9 +97,9 @@ class Phone:
             nm, first, _ = struct.unpack('<8sII', b[16 + 16 * k:32 + 16 * k]); i = struct.unpack('<H', b[16 + 16 * np_ + nv * 16 + first * 2:][:2])[0]; o = struct.unpack('<2h', b[16 + 16 * np_ + i * 16 + 12:][:4])
             for q in {'body': [0], 'wing': [1], 'far0': [2], 'far1': [3], 'left': [4, 10], 'right': [5, 11]}.get(nm.rstrip(b'\0').decode(), []): off.setdefault(q, o)
         return dict(name=n, deg=0, eye=e, right=r, up=u, forward=f, rect=[x0, y0, x1 - x0, y1 - y0], size=[W, H], tan=[tx, ty]), off
-    def frame(s, e, at, tanH, W, H, places=None, wheels=(0, 0, 0), steer=(0, 0), brake=0.0, bg=(105, 110, 112), lean=np.eye(4), lift=0.0, tune=0.0, near=(3, 4)):
+    def frame(s, e, at, tanH, W, H, places=None, wheels=(0, 0, 0), steer=(0, 0), brake=0.0, bg=(105, 110, 112), lean=np.eye(4), lift=0.0, tune=0.0, near=(3, 4), sun=(math.cos(math.radians(30.12)) * math.cos(math.radians(47.9)), math.sin(math.radians(30.12)) * math.cos(math.radians(47.9)), math.sin(math.radians(47.9))), glint=None, heat=(0, 0)):
         """places: (name behind, name ahead, how far between)"""
-        e = np.array(e, float); d = math.degrees(math.atan2(-e[1], -e[0])) % 360; off = min(d, 360 - d); rearw = 0 if places is None else 1 - soft((off - 6) / 10); tex = (Tex * 6)(); dep = (Tex * 6)(); says = np.zeros((6, 7, 4), np.float32); offs = np.full((12, 4), -9, np.float32); keep = []; dummy = np.ones((1, 1), np.float32)
+        glint = s.J.get('clean', 0) if glint is None else glint; e = np.array(e, float); d = math.degrees(math.atan2(-e[1], -e[0])) % 360; off = min(d, 360 - d); rearw = 0 if places is None else 1 - soft((off - 6) / 10); tex = (Tex * 6)(); dep = (Tex * 6)(); says = np.zeros((6, 7, 4), np.float32); offs = np.full((12, 4), -9, np.float32); keep = []; dummy = np.ones((1, 1), np.float32)
         for k in range(6): dep[k] = Tex(dummy.ctypes.data, 1, 1)
         def put(k, p, share, behind=False, off=None):
             m = s.map(p, behind); q = s.pic(p['name']); keep.append((m, q)); tex[k] = Tex(q.ctypes.data, q.shape[1], q.shape[0]); dep[k] = Tex(m[0].ctypes.data, m[0].shape[1], m[0].shape[0]); one = (1 / q.shape[1], 1 / q.shape[0]); x, y, w, h = p['rect']; says[k] = s.say(p, m, share, (w * one[0], h * one[1]) if off else (1, 1))
@@ -109,12 +110,12 @@ class Phone:
                 if share >= 0.002: p, o = s.rear(places[k]); put(k, p, share, True, o)
         for g, l in enumerate((s.low, s.high)):
             if len(l) < 2: continue
-            a = max([i for i, p in enumerate(l) if p['deg'] <= d], default=len(l) - 1); b = (a + 1) % len(l); t = soft(((d - l[a]['deg']) % 360) / (((l[b]['deg'] - l[a]['deg']) % 360) or 360))
+            a = max([i for i, p in enumerate(l) if p['deg'] <= d], default=len(l) - 1); b = (a + 1) % len(l); t = ((d - l[a]['deg']) % 360) / (((l[b]['deg'] - l[a]['deg']) % 360) or 360)
             for k, i in enumerate((a, b)):
                 share = max(0.02, 1 - rearw) * (t if k else 1 - t)
                 if share >= 0.002: put(2 + 2 * g + k, l[i], share)
         fw = np.array(at) - e; fw /= np.linalg.norm(fw); r = np.array([fw[1], -fw[0], 0]); r /= np.linalg.norm(r); u = np.cross(r, fw); k = 39.37; tv = tanH * H / W; M = np.zeros((4, 4)); M[0, :3], M[0, 3] = r / tanH, -(r @ e) / tanH * k; M[1, :3], M[1, 3] = u / tv, -(u @ e) / tv * k; M[2, :3], M[2, 3] = fw, -(fw @ e) * k; M[3] = M[2]; place = np.diag([k, k, k, 1.0]); fr = M @ place; bo = fr @ lean
-        cs = [math.cos(steer[0]), math.sin(steer[0]), math.cos(steer[1]), math.sin(steer[1])]; quick = soft((wheels[2] - 0.05) / 0.07); n0, n1, n2, n3 = [s.J.get(q, 0) for q in ('most', 'wing', 'slow', 'fast')]; T_ = np.ascontiguousarray(np.concatenate([s.T[:n0 + n1], s.T[n0 + n1:n0 + n1 + n2] if quick < 0.5 else s.T[n0 + n1 + n2:]])); ax = np.c_[np.array(s.J['axles']), np.zeros(4)]; S = np.concatenate([bo.T, fr.T, [[*e, d / 60], [0, 0, 0, 0], [*wheels, quick], cs, [brake, 0, tune, 1 if 1 - rearw <= 0.02 else 0]], ax, says.reshape(-1, 4), offs, np.zeros((21, 4))]).astype(np.float32); S = np.ascontiguousarray(S)
+        cs = [math.cos(steer[0]), math.sin(steer[0]), math.cos(steer[1]), math.sin(steer[1])]; quick = soft((wheels[2] - 0.05) / 0.07); n0, n1, n2, n3 = [s.J.get(q, 0) for q in ('most', 'wing', 'slow', 'fast')]; T_ = np.ascontiguousarray(np.concatenate([s.T[:n0 + n1], s.T[n0 + n1:n0 + n1 + n2] if quick < 0.5 else s.T[n0 + n1 + n2:]])); ax = np.c_[np.array(s.J['axles']), np.zeros(4)]; S = np.concatenate([bo.T, fr.T, [[*e, d / 60], [0, 0, 0, 0], [*wheels, quick], cs, [brake, 0, tune, 1 if 1 - rearw <= 0.02 else 0], [*sun, glint], [*heat, 0, 0]], ax, says.reshape(-1, 4), offs, np.zeros((21, 4))]).astype(np.float32); S = np.ascontiguousarray(S)
         out = np.zeros((H, W, 4), np.float32); v = lambda a: a.ctypes.data_as(ctypes.c_void_p); s.L.car(v(s.C), s.nv, v(T_), len(T_), v(S), tex, dep, W, H, v(out)); s.alpha = out[..., 3]; base = bg if isinstance(bg, np.ndarray) else np.full((H, W, 3), bg, np.float32); return (base * (1 - out[..., 3:]) + out[..., :3] * 255).clip(0, 255).round().astype(np.uint8)
 if __name__ == '__main__':
     A = sys.argv[1:]; P = Phone(A[0], A[1], os.environ.get('CARDIR'), os.environ.get('INDEX')); W, H = int(os.environ.get('W', 2868)), int(os.environ.get('H', 1320))
