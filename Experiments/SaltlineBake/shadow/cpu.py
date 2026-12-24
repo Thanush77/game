@@ -57,7 +57,7 @@ def cells(L):
 def lay(pic,pxy,yaw,eye,body=np.eye(4),lie=(0,0,0),tilt=(0,0),tw=896,th=576,mirror=1):
     """pic: float rgb 0..1; pxy: road point of every pixel (car's axes)"""
     a=SUN[0]-yaw; L=np.array([math.cos(a)*math.cos(SUN[1]),math.sin(a)*math.cos(SUN[1]),math.sin(SUN[1])]); x0,y0,w,h=rect_for(L)
-    lieu=[*lie,2.0]; U=[body.T,[*L,0],lieu,[x0,y0,1/w,1/h],[*tilt,0,0], np.eye(4),[0]*4,[0]*4,[0]*4,[*L,0],lieu,[x0,y0,1/w,1/h],[*eye,1],[.2,.8,14.8,0],[mirror,0,0,0],body.T]
+    lieu=[*lie,2.0]; U=[body.T,[*L,0],lieu,[x0,y0,1/w,1/h],[*tilt,0,0], np.eye(4),[0]*4,[0]*4,[0]*4,[*L,0],lieu,[x0,y0,1/w,1/h],[*eye,1],[.2,.8,14.8,0],[mirror,0,0,0],body.T,[0]*4]
     p='/tmp/shadow/%d'%os.getpid(); np.concatenate([np.asarray(q,np.float32).ravel() for q in U]).astype(np.float32).tofile(p+'u'); H,W=pic.shape[:2]; np.concatenate([pic,pxy],-1).astype(np.float32).tofile(p+'p'); cells(L).tofile(p+'c')
     subprocess.run(['/tmp/shadow/cpu','/tmp/shadow/v.b','/tmp/shadow/i.b',p+'u',str(W),str(H),p+'p','/tmp/shadow/n.b',str(tw),str(th),p+'o',p+'t',p+'c'],check=True); o=np.fromfile(p+'o',np.float32).reshape(H,W,5)[...,:3]; t=np.fromfile(p+'t',np.float32).reshape(th,tw,2)
     for e in 'upotc': os.remove(p+e)

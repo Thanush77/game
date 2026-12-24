@@ -36,8 +36,8 @@ final class CarShadow {
     fragment half4 cst_frag(CSV in [[stage_in]]) { return half4(1.0h, half(in.high), 0.0h, 1.0h); }
 
     // vp: the camera's; at: the car's place (inches), ahead, left: the car's axes on the road (inches a metre); sun, lie, rect: as above;
-    // eye: the camera in the car's axes; z: the depth range's start, its length, the nearest inches; tune: the mirror on; body: as above, with the car's rise
-    struct CLU { float4x4 vp; float4 at; float4 ahead; float4 left; float4 sun; float4 lie; float4 rect; float4 eye; float4 z; float4 tune; float4x4 body; };
+    // eye: the camera in the car's axes; z: the depth range's start, its length, the nearest inches; tune: the mirror on; body: as above; rail: a point of the right-hand rail's face and the way it runs, in the car's axes
+    struct CLU { float4x4 vp; float4 at; float4 ahead; float4 left; float4 sun; float4 lie; float4 rect; float4 eye; float4 z; float4 tune; float4x4 body; float4 rail; };
     // First the car's inside, a few boxes that its picture always covers: only their depth, just behind the car's own, so that nothing is worked out under it.
     struct CSO { float4 position [[position]]; };
     vertex CSO csh_vert(uint vid [[vertex_id]], constant CLU &u [[buffer(1)]]) {
@@ -64,6 +64,11 @@ final class CarShadow {
         uint n = cells[cell]; float2 p = float2(-4.6, -3.36) + 0.14 * float2(float(n & 63) + float(vid & 1), float(n >> 6) + float(vid >> 1));
         CLV r; r.position = u.vp * float4(u.at.xyz + u.ahead.xyz * p.x + u.left.xyz * p.y, 1.0); r.position.z = (u.z.x + u.z.y) * r.position.w - u.z.y * u.z.z; r.p = p;
         float away = cs_away(p), near = 1.0 - smoothstep(0.55, 0.95, away); r.k = half2(half(near > 0.0 ? near * u.tune.x * cs_mirror(p, away, u.eye.xyz) : 0.0), half(near)); return r;
+    }
+    // The rail beside the road stands up: what falls on a point of its face is what would fall on the road where the sun's ray through it ends.
+    vertex CLV csr_vert(uint vid [[vertex_id]], constant CLU &u [[buffer(1)]]) {
+        float2 g = u.rail.xy + u.rail.zw * (0.5 * float(vid >> 1) - 3.5); float high = (vid & 1) == 0 ? 0.37 : 0.83; CLV r; r.p = g - u.sun.xy / u.sun.z * high; r.k = half2(0.0h);
+        r.position = u.vp * float4(u.at.xyz + u.ahead.xyz * g.x + u.left.xyz * g.y + float3(0.0, 0.0, 39.37 * high), 1.0); r.position.z = (u.z.x + u.z.y) * r.position.w - u.z.y * u.z.z; return r;
     }
     // The light a stored colour stands for, and back. (The grade's own power of 0.8 and its brightness fall out of every ratio taken below.)
     static inline half3 cs_light(half3 c) {
@@ -100,10 +105,11 @@ final class CarShadow {
     """
 
     private struct CSU { var body: simd_float4x4; var sun: SIMD4<Float>; var lie: SIMD4<Float>; var rect: SIMD4<Float>; var tilt: SIMD4<Float> }
-    struct CLU { var vp: simd_float4x4; var at: SIMD4<Float>; var ahead: SIMD4<Float>; var left: SIMD4<Float>; var sun: SIMD4<Float>; var lie: SIMD4<Float>; var rect: SIMD4<Float>; var eye: SIMD4<Float>; var z: SIMD4<Float>; var tune: SIMD4<Float>; var body: simd_float4x4 }
+    struct CLU { var vp: simd_float4x4; var at: SIMD4<Float>; var ahead: SIMD4<Float>; var left: SIMD4<Float>; var sun: SIMD4<Float>; var lie: SIMD4<Float>; var rect: SIMD4<Float>; var eye: SIMD4<Float>; var z: SIMD4<Float>; var tune: SIMD4<Float>; var body: simd_float4x4; var rail: SIMD4<Float> }
     /// How the car stands (metres, radians): its place, heading, how the body stands on the springs (in the car's own axes), and the road under it
     /// (its height there, how much it rises a metre along x and along y of the level). tilt: the car's own rise, a metre ahead and a metre to its left.
-    struct Stand { var place: SIMD3<Float>; var yaw: Float; var body: simd_float4x4; var tilt: SIMD2<Float>; var roadZ: Float; var rise: SIMD2<Float> }
+    /// across: how far left of the pictures' line, roadYaw: which way that runs there, along: how far along it (m; below 0: not known).
+    struct Stand { var place: SIMD3<Float>; var yaw: Float; var body: simd_float4x4; var tilt: SIMD2<Float>; var roadZ: Float; var rise: SIMD2<Float>; var across: Float = 0; var roadYaw: Float = 0; var along: Float = -1 }
 
     private let device: MTLDevice, castPipe: MTLRenderPipelineState, library: MTLLibrary
     private let points: MTLBuffer, triangles: MTLBuffer, corners: Int, many: MTLTexture, net: MTLTexture, seen: MTLDepthStencilState, hides: MTLDepthStencilState
@@ -163,24 +169,24 @@ final class CarShadow {
             let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: "cst_vert"); d.fragmentFunction = lib.makeFunction(name: "cst_frag"); d.colorAttachments[0].pixelFormat = .rg8Unorm; d.rasterSampleCount = 4
             castPipe = try device.makeRenderPipelineState(descriptor: d)
         } catch { NSLog("CELLS SHADOW shader: %@", "\(error)"); return nil }
-        _ = layPipe(.bgra8Unorm, .depth32Float); _ = layPipe(.bgra8Unorm, .depth32Float, inside: true)
+        _ = layPipe(.bgra8Unorm, .depth32Float); _ = layPipe(.bgra8Unorm, .depth32Float, inside: true); _ = layPipe(.bgra8Unorm, .depth32Float, rail: true)
         NSLog("CELLS SHADOW ready: triangles %lld, picture %lld x %lld", Int64(corners / 3), Int64(w), Int64(h))
     }
 
-    private func layPipe(_ format: MTLPixelFormat, _ deep: MTLPixelFormat, inside: Bool = false) -> MTLRenderPipelineState? {
-        let key: String = "\(format.rawValue)-\(deep.rawValue)-\(inside)"; if let p = layPipes[key] { return p }
-        let d = MTLRenderPipelineDescriptor(); d.vertexFunction = library.makeFunction(name: inside ? "csh_vert" : "csl_vert"); d.fragmentFunction = inside ? nil : library.makeFunction(name: "csl_frag")
+    private func layPipe(_ format: MTLPixelFormat, _ deep: MTLPixelFormat, inside: Bool = false, rail: Bool = false) -> MTLRenderPipelineState? {
+        let key: String = "\(format.rawValue)-\(deep.rawValue)-\(inside)-\(rail)"; if let p = layPipes[key] { return p }
+        let d = MTLRenderPipelineDescriptor(); d.vertexFunction = library.makeFunction(name: inside ? "csh_vert" : (rail ? "csr_vert" : "csl_vert")); d.fragmentFunction = inside ? nil : library.makeFunction(name: "csl_frag")
         d.colorAttachments[0].pixelFormat = format; d.colorAttachments[1].pixelFormat = format; d.colorAttachments[1].writeMask = []; if inside { d.colorAttachments[0].writeMask = [] }; d.depthAttachmentPixelFormat = deep
         do { let p = try device.makeRenderPipelineState(descriptor: d); layPipes[key] = p; return p } catch { NSLog("CELLS SHADOW pipeline: %@", "\(error)"); return nil }
     }
 
-    /// Does the thrown picture still fit? Moved by a millimetre and a half at the shadow's far end it does: a fifth of a pixel or less of its own.
+    /// Does the thrown picture still fit? Moved by less than a millimetre at the shadow's far end it does: a third of a pixel of the screen.
     private func fits(_ a: Stand, _ b: Stand) -> Bool {
-        let turn: Float = abs(a.yaw - b.yaw); if turn > 0.0005 { return false }
-        let gap: Float = abs((a.place.z - a.roadZ) - (b.place.z - b.roadZ)); if gap > 0.001 { return false }
-        if simd_length(a.rise - b.rise) > 0.0008 || simd_length(a.tilt - b.tilt) > 0.0008 { return false }
+        let turn: Float = abs(a.yaw - b.yaw); if turn > 0.0002 { return false }
+        let gap: Float = abs((a.place.z - a.roadZ) - (b.place.z - b.roadZ)); if gap > 0.0005 { return false }
+        if simd_length(a.rise - b.rise) > 0.0003 || simd_length(a.tilt - b.tilt) > 0.0003 { return false }
         for x in [SIMD4<Float>(2.2, 1, 1, 1), SIMD4<Float>(-1.9, -1, 1.2, 1), SIMD4<Float>(-1.9, 1, 0.3, 1)] {
-            let d: SIMD4<Float> = a.body * x - b.body * x; if max(abs(d.x), max(abs(d.y), abs(d.z))) > 0.0015 { return false }
+            let d: SIMD4<Float> = a.body * x - b.body * x; if max(abs(d.x), max(abs(d.y), abs(d.z))) > 0.0006 { return false }
         }
         return true
     }
@@ -220,7 +226,7 @@ final class CarShadow {
         var u = CSU(body: s.body, sun: toSun, lie: lie, rect: rect, tilt: SIMD4<Float>(s.tilt.x, s.tilt.y, 0, 0)); enc.setVertexBytes(&u, length: MemoryLayout<CSU>.stride, index: 1)
         enc.drawIndexedPrimitives(type: .triangle, indexCount: corners, indexType: .uint16, indexBuffer: triangles, indexBufferOffset: 0); enc.endEncoding()
         let out = CLU(vp: matrix_identity_float4x4, at: SIMD4<Float>(s.place.x * k, s.place.y * k, s.roadZ * k, 1), ahead: SIMD4<Float>(c * k, n * k, ahead * k, 0), left: SIMD4<Float>(-n * k, c * k, left * k, 0),
-                      sun: toSun, lie: lie, rect: rect, eye: SIMD4<Float>(0, 0, 0, 0), z: SIMD4<Float>(0.2, 0.8, 14.8, 0), tune: SIMD4<Float>(mirror, 0, 0, 0), body: s.body)
+                      sun: toSun, lie: lie, rect: rect, eye: SIMD4<Float>(0, 0, 0, 0), z: SIMD4<Float>(0.2, 0.8, 14.8, 0), tune: SIMD4<Float>(mirror, 0, 0, 0), body: s.body, rail: SIMD4<Float>(0, 0, 0, 0))
         cast0 = s; kept = out; return out
     }
     /// Then, in the frame's pass, when the road is in the picture and the car is not yet: what the car leaves of the road's light. eye: the camera (metres).
@@ -235,6 +241,13 @@ final class CarShadow {
         enc.setVertexBytes(cells, length: cells.count * 2, index: 0)
         enc.setFragmentTexture(thrown[now], index: 0); enc.setFragmentTexture(net, index: 1)
         enc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4, instanceCount: cells.count)
+        // the right-hand rail's face stands 3.64 m to the right of the pictures' line, 0.4 to 0.8 m high; the sun comes from the left, so only that one can catch the car's shadow
+        let off: Float = -3.64 - s.across
+        if s.along >= 0, off > -2.6, off < -0.6, let pr = layPipe(format, deep, rail: true) {
+            let rel: Float = s.roadYaw - s.yaw; u.rail = SIMD4<Float>(-sin(rel) * off, cos(rel) * off, cos(rel), sin(rel))
+            enc.setVertexBytes(&u, length: MemoryLayout<CLU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<CLU>.stride, index: 1)
+            enc.setRenderPipelineState(pr); enc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 30)
+        }
     }
 
     private static let bodyPoints = 5920, bodyTriangles = 5080

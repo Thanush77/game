@@ -1243,7 +1243,7 @@ final class Playback {
             let down = simd_float4x4(SIMD4<Float>(1, 0, 0, 0), SIMD4<Float>(0, 1, 0, 0), SIMD4<Float>(0, 0, 1, 0), SIMD4<Float>(0, 0, -axis, 1))
             body = nose * lean * down
         }
-        var roadZ: Float = now.0.z, rise = SIMD2<Float>(0, 0)
+        var roadZ: Float = now.0.z, rise = SIMD2<Float>(0, 0), across: Float = 0, roadYaw: Float = now.1, metres: Float = -1
         do {          // (the car stands some six metres ahead of its camera: about the second picture from the one behind it; seen from in front, behind it)
             let near: Int = max(0, min(views.count - 1, pair?.0 ?? last)); var best: Int = near, bd = Float.greatestFiniteMagnitude
             for k in max(0, near - 7)..<min(views.count, near + 9) { let ex: Float = views[k].pos.x - now.0.x, ey: Float = views[k].pos.y - now.0.y; let d: Float = ex * ex + ey * ey; if d < bd { bd = d; best = k } }
@@ -1253,10 +1253,12 @@ final class Playback {
                 rise = flat * (along.z / long)
                 let z: Float = a.z + (now.0.x - a.x) * rise.x + (now.0.y - a.y) * rise.y - 1.9
                 if abs(z - now.0.z) < 0.25 { roadZ = z }
+                let one: Float = 1 / long.squareRoot(); let way2 = flat * one; let e = SIMD2<Float>(now.0.x - views[best].pos.x, now.0.y - views[best].pos.y)
+                across = way2.x * e.y - way2.y * e.x; roadYaw = atan2(way2.y, way2.x); metres = max(0, views[best].s + simd_dot(way2, e))
             }
         }
         let c: Float = cos(now.1), n: Float = sin(now.1); let along = SIMD2<Float>(rise.x * c + rise.y * n, rise.y * c - rise.x * n)
-        return CarShadow.Stand(place: now.0, yaw: now.1, body: body, tilt: levelCar ? SIMD2<Float>(0, 0) : along, roadZ: roadZ, rise: rise)
+        return CarShadow.Stand(place: now.0, yaw: now.1, body: body, tilt: levelCar ? SIMD2<Float>(0, 0) : along, roadZ: roadZ, rise: rise, across: across, roadYaw: roadYaw, along: metres)
     }
     /// From where the car stood when its picture was taken to where it stands now (inches): moved, turned, and leaning with its springs.
     private func move(_ c: CarView, _ now: (SIMD3<Float>, Float, Float, Float), lean: Bool) -> simd_float4x4 {
