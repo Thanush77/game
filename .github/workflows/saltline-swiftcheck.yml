@@ -27,7 +27,7 @@ jobs:
           python3 - <<'EOF'
           import re, subprocess, glob
           bad = 0
-          for f in ('Playback.swift', 'Drive.swift', 'Alive.swift'):
+          for f in ('Playback.swift', 'Drive.swift', 'Alive.swift', 'Shadow.swift'):
               t = open('Sources/' + f).read()
               for n, m in enumerate(re.finditer(r'let source = """\n(.*?)\n    """', t, re.S)):
                   s = m.group(1).replace('\\\\', '\\')
