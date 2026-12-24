@@ -859,7 +859,7 @@ final class DriveRenderer {
     vertex GV flame_vert(uint vid [[vertex_id]], uint iid [[instance_id]], constant GU &u [[buffer(1)]]) {
         const float2 corners[6] = { float2(-1, -1), float2(1, -1), float2(1, 1), float2(-1, -1), float2(1, 1), float2(-1, 1) };
         float a = u.params.x, wob = sin(u.params.y * 91.0 + float(iid) * 2.4) * 0.18; float2 k = corners[vid];
-        float3 c = (u.model * float4(-1.90 - 0.14 * a, iid == 0 ? 0.31 : -0.31, 0.30, 1.0)).xyz, v = normalize(u.eye.xyz - c);
+        float3 c = (u.model * float4(-1.87 - 0.04 * a, iid == 0 ? 0.295 : -0.295, 0.287, 1.0)).xyz, v = normalize(u.eye.xyz - c);
         float3 right = normalize(float3(u.vp[0][0], u.vp[1][0], u.vp[2][0])), up = normalize(float3(u.vp[0][1], u.vp[1][1], u.vp[2][1])); float size = 39.37 * (0.06 + 0.15 * a) * (1.0 + wob);
         GV o; o.position = u.vp * float4(c + v * 2.0 + (right * k.x + up * k.y) * size, 1.0); o.q = k; o.colour = float3(a, u.params.y, float(iid)); return o;
     }

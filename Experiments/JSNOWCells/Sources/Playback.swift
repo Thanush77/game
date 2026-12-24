@@ -10,6 +10,7 @@
 //   -playback            the level folder's own playback/ (or Documents/playback/) is used where the camera is on its line
 //   -playback URL        the files are fetched once from URL/index.json (and kept in Documents/playback/)
 //   -playback-live-car   the phone's own car instead of the cloud's
+//   -playback-old-car    the cloud's car in square pieces (until 24 December, 10:30) instead of whole surfaces (playback/recar.py)
 // What a frame costs (24 December). On unless said otherwise, for they draw the same picture:
 //   -pb-old-shaders      the shaders of 23 December (now: one small shader for each kind of piece, half precision, one matrix a view)
 //   -pb-no-cull          pieces outside the frame are sent too (now: left out in blocks of 128 x 128 picture pixels: about one
@@ -36,6 +37,7 @@
 // Outside the stretch that has views, or with the camera swung away from the road ahead, the frame is the level's own.
 // Files (playback/index.json, version 2): per view NAME.astc, NAME-b.astc (what lies behind) and NAME.q (the pieces, front ones
 // first); per place of the car NAME.astc (cut out, alpha), NAME-s.astc (what its shadow leaves of the road's light), NAME.q.
+// With car.mesh in index.json: NAME-c.astc and NAME.m, the car in surfaces (README.md, 'The car in surfaces'); of NAME.q the shadow's pieces are used.
 
 import Foundation
 import Metal
@@ -59,7 +61,9 @@ final class Playback {
     /// and between which 1/depth.
     struct Part { let group: Int; let first: Int; var count: Int; var x0: Float; var x1: Float; var y0: Float; var y1: Float; var h0: Float; var h1: Float }
     /// pieces: sorted by kind, block and nearness (parts, and where each kind's parts begin: starts); file: in the file's own order (only when asked for).
-    struct Held { let picture: MTLTexture; let behind: MTLTexture; let pieces: MTLBuffer; let file: MTLBuffer?; let parts: [Part]; let starts: [Int]; let front: Int; let back: Int; let bytes: Int }
+    struct Held { let picture: MTLTexture; let behind: MTLTexture; let pieces: MTLBuffer; let file: MTLBuffer?; let parts: [Part]; let starts: [Int]; let front: Int; let back: Int; let bytes: Int; var mesh: CarMesh? = nil }
+    /// The car in surfaces (playback/recar.py): corners in the car's own axes, triangles in the order they are drawn, one over the size of the picture of all surfaces.
+    struct CarMesh { let corners: MTLBuffer; let triangles: MTLBuffer; let count: Int; let one: SIMD4<Float> }
     /// How a frame is drawn (the launch flags; -playback-cost goes through several).
     struct Way {
         var name = "as set"; var sorted = true, shaders = true, cull = true, one = false, settle = false, depth16 = false, still = false, bare = false
@@ -81,9 +85,13 @@ final class Playback {
     /// far each rear wheel has turned (rad) and turns while a frame stands on the screen, the brakes (0 to 1), the rain lamp (0 to 1).
     struct Motion { var pitch: Float = 0, roll: Float = 0, heave: Float = 0, turnL: Float = 0, turnR: Float = 0, rateL: Float = 0, rateR: Float = 0, brake: Float = 0, rain: Float = 0 }
     static var motion = Motion()
+    /// Where the body of the cloud's car stands in this frame (its own metres to the engine's inches): flames and halos hang on it, not on the live car's body.
+    private(set) static var bodyNow: simd_float4x4? = nil
     struct KU { var body: simd_float4x4; var frame: simd_float4x4; var eye: SIMD4<Float>; var right: SIMD4<Float>; var up: SIMD4<Float>; var forward: SIMD4<Float>; var a: SIMD4<Float>; var b: SIMD4<Float> }
     /// -playback-stiff-car: the cloud's car as one stiff picture, as before 24 December.
     private let stiffCar = LaunchArgs.all.contains("-playback-stiff-car")
+    /// index.json, car.mesh: the car's pictures are cut into surfaces (NAME-c.astc, NAME.m). -playback-old-car: in square pieces, as in the morning of 24 December (needs NAME.astc).
+    private var carMesh = false; private let oldCar: Bool = LaunchArgs.all.contains("-playback-old-car") || LaunchArgs.all.contains("-playback-stiff-car")
     /// The car's own uniforms: the stored picture's camera in the car's axes, and where body and wheels stand now on the screen.
     private func alive(_ c: CarView, vp: simd_float4x4, now: (SIMD3<Float>, Float, Float, Float)) -> KU {
         let m: Motion = Playback.motion; let ck: Float = cos(c.yaw), sk: Float = sin(c.yaw)
@@ -96,7 +104,7 @@ final class Playback {
         let nose = simd_float4x4(SIMD4<Float>(cp, 0, sp, 0), SIMD4<Float>(0, 1, 0, 0), SIMD4<Float>(-sp, 0, cp, 0), SIMD4<Float>(0, 0, axis + up, 1))
         let lean = simd_float4x4(SIMD4<Float>(1, 0, 0, 0), SIMD4<Float>(0, cr, sr, 0), SIMD4<Float>(0, -sr, cr, 0), SIMD4<Float>(0, 0, 0, 1))
         let down = simd_float4x4(SIMD4<Float>(1, 0, 0, 0), SIMD4<Float>(0, 1, 0, 0), SIMD4<Float>(0, 0, 1, 0), SIMD4<Float>(0, 0, -axis, 1))
-        let frame: simd_float4x4 = vp * place; let tilt: simd_float4x4 = nose * lean * down
+        let frame: simd_float4x4 = vp * place; let tilt: simd_float4x4 = nose * lean * down; Playback.bodyNow = place * tilt
         // the tread: turned by what is left over whole blocks, taken from below (rolling ahead, the tail of a tyre climbs)
         let block: Float = 2 * Float.pi / 60
         func rolled(_ t: Float) -> Float { var x: Float = t.truncatingRemainder(dividingBy: block); if x < 0 { x += block }; if x > block * 0.5 { x -= block }; return -x }
@@ -280,6 +288,52 @@ final class Playback {
         if (c.a < 0.9 || !keep) discard_fragment();
         PBA o; o.colour = float4(c.rgb * 0.85, 1.0); return o;
     }
+    // ---- The car in surfaces (24 December, later: playback/recar.py): far things (mirrors, front wings), wheels, body, wing, each whole behind the next
+    // one, drawn in this order as meshes in the car's own axes. at: a tenth of a millimetre; kind: 0 the body, 1 and 2 the left and the right wheel
+    // (they stay on the road), + 4 a flank carried on from the outline; uv: 1/32 pixel of the picture of all surfaces; off: from the stored view's pixels to its pixels.
+    struct PMI { packed_short4 at; packed_ushort2 uv; packed_short2 off; };
+    struct PMV { float4 position [[position]]; float2 uv; float3 loc; float2 off [[flat]]; int kind [[flat]]; };
+    vertex PMV pm_vert(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], constant PKU &k [[buffer(2)]], const device PMI *corners [[buffer(0)]], constant float4 &m [[buffer(3)]]) {
+        const device PMI &q = corners[vid]; float3 at = float3(float(q.at.x), float(q.at.y), float(q.at.z)) * 1e-4; int kind = int(q.at.w);
+        float4 p = (kind & 3) != 0 ? k.frame * float4(at, 1.0) : k.body * float4(at, 1.0);
+        PMV r; r.position = p; r.position.z = u.p.y * p.w + u.p.z * (p.w - u.p.w); r.uv = float2(float(q.uv.x), float(q.uv.y)) * m.xy / 32.0; r.loc = at; r.off = float2(float(q.off.x), float(q.off.y)); r.kind = kind; return r;
+    }
+    static inline float2 pm_uv(float3 at, float2 off, constant PBU &u, constant PKU &k, constant float4 &m) {
+        float3 d = at - k.eye.xyz; float z = dot(d, k.forward.xyz);
+        float2 uv = float2(0.5 + 0.5 * dot(d, k.right.xyz) / z / u.size.z, 0.5 - 0.5 * dot(d, k.up.xyz) / z / u.size.w);
+        return (uv * u.size.xy + off) * m.xy;
+    }
+    static inline float4 pm_look(PMV in, constant PBU &u, constant PKU &k, constant float4 &m, texture2d<half> pic, sampler s) {
+        float4 c = float4(pic.sample(s, in.uv)); if (c.a < 0.004) discard_fragment(); float side = abs(in.loc.y);
+        if ((in.kind & 4) != 0) { return float4(c.rgb * 0.8, 1.0); }
+        if ((in.kind & 3) != 0) {          // a rear tyre: where this pixel's ray meets it, and the tread that has rolled there
+            if (side < 0.64 || in.loc.x > -1.15) return c;
+            const float cx = -1.2533, cz = 0.36, R = 0.35, block = 0.104720;
+            float3 e = k.eye.xyz, d = normalize(in.loc - e); float A = d.x * d.x + d.z * d.z, B = (e.x - cx) * d.x + (e.z - cz) * d.z, D = B * B - A * ((e.x - cx) * (e.x - cx) + (e.z - cz) * (e.z - cz) - R * R);
+            if (D <= 0.0) return c;
+            float3 at = e + d * ((-B - sqrt(D)) / A); float th = atan2(at.z - cz, cx - at.x);
+            float on = smoothstep(-1.25, -1.12, th) * (1.0 - smoothstep(0.03, 0.05, abs(at.x - in.loc.x))) * smoothstep(0.66, 0.68, abs(at.y)) * (1.0 - smoothstep(0.985, 1.0, abs(at.y)));
+            if (on <= 0.001) return c;
+            float2 w = in.loc.y > 0.0 ? k.a.xy : k.a.zw; float3 sum = float3(0.0); int n = w.y > 0.08 ? 5 : 1;
+            for (int i = 0; i < n; i++) {
+                float t = clamp(th + w.x + (n > 1 ? (float(i) / 4.0 - 0.5) * w.y * block * 0.8 : 0.0), -1.32, 0.45);
+                sum += float3(pic.sample(s, pm_uv(float3(cx - R * cos(t), at.y, cz + R * sin(t)), in.off, u, k, m), level(0.0)).rgb);
+            }
+            c.rgb = mix(c.rgb, sum / float(n), on); return c;
+        }
+        if (in.loc.x < -1.36 && c.r > 0.25) {          // what glows red at the tail: the two lamps, their light on the wing's edge, the rain lamp low in the middle
+            float red = smoothstep(1.6, 2.4, c.r / (max(c.g, c.b) + 0.024)) * smoothstep(0.27, 0.5, c.r); float z = in.loc.z, lamp = 0.0, on = k.b.x;
+            if (side > 0.27 && side < 0.62 && ((z > 0.86 && z < 0.975) || (z > 1.10 && z < 1.19 && in.loc.x < -1.7))) lamp = red;
+            else if (side < 0.07 && z > 0.14 && z < 0.23 && in.loc.x < -1.78) { lamp = red; on = k.b.y; }
+            float3 lit = c.rgb * (0.62 + 1.5 * on) + float3(0.24, 0.15, 0.12) * on * smoothstep(0.59, 0.9, c.r); c.rgb = mix(c.rgb, min(lit, 1.0), lamp);
+        }
+        return c;
+    }
+    fragment PBA pm_a(PMV in [[stage_in]], constant PBU &u [[buffer(1)]], constant PKU &k [[buffer(2)]], constant float4 &m [[buffer(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBA o; o.colour = pm_look(in, u, k, m, pic, s); return o; }
+    fragment PBB pm_b(PMV in [[stage_in]], constant PBU &u [[buffer(1)]], constant PKU &k [[buffer(2)]], constant float4 &m [[buffer(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBB o; o.colour = pm_look(in, u, k, m, pic, s); return o; }
+    // two places' cars: the scene as it is goes into the other colour of the tile, each car is drawn whole into its own, then the two are mixed
+    fragment PBB pm_copy(PBF in [[stage_in]], float4 a [[color(0)]]) { PBB o; o.colour = a; return o; }
+    fragment PBA pm_mix(PBF in [[stage_in]], constant float4 &m [[buffer(1)]], float4 a [[color(0)]], float4 b [[color(1)]]) { PBA o; o.colour = float4(mix(a.rgb, b.rgb, m.x), 1.0); return o; }
     // the car: its picture over the road; its shadow: what it leaves of the road's light
     fragment PBA pbc_frag(PBV in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float4 c = float4(pic.sample(s, (in.uv - u.q.yz) * float2(u.right.w, u.up.w))); if (c.a < 0.02) discard_fragment(); PBA o; o.colour = float4(c.rgb, c.a * u.q.x); return o; }
@@ -410,7 +464,7 @@ final class Playback {
             carCrop = SIMD4<Float>(cr[0].floatValue, cr[1].floatValue, cr[2].floatValue, cr[3].floatValue)
             var made: [CarView] = []
             for x in cl { if let v = view(x), let at = vec(x["car"]), let yw = x["yaw"] as? NSNumber { made.append(CarView(view: v, car: at, yaw: yw.floatValue)) } }
-            cars = made.sorted { $0.view.s < $1.view.s }
+            cars = made.sorted { $0.view.s < $1.view.s }; carMesh = !oldCar && ((c["mesh"] as? NSNumber)?.intValue ?? 0) > 0
         }
         carViews = cars.map { $0.view }; carHome = []
         for c in cars {
@@ -440,7 +494,9 @@ final class Playback {
             let tmp = to.appendingPathComponent("index.fetching.json"); try? FileManager.default.removeItem(at: tmp)
             guard let d = try? Data(contentsOf: base.appendingPathComponent("index.json")), let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any],
                   let list = j["views"] as? [[String: Any]] else { self?.lock.lock(); self?.fetchState = "no index at the address"; self?.lock.unlock(); return }
-            let listed: [String] = list.compactMap { $0["name"] as? String }.flatMap { [$0 + ".astc", $0 + "-b.astc", $0 + ".q"] } + ((j["car"] as? [String: Any])?["views"] as? [[String: Any]] ?? []).compactMap { $0["name"] as? String }.flatMap { [$0 + ".astc", $0 + "-s.astc", $0 + ".q"] }
+            let cut: Bool = (((j["car"] as? [String: Any])?["mesh"] as? NSNumber)?.intValue ?? 0) > 0
+            func carFiles(_ n: String) -> [String] { if cut { return [n + "-c.astc", n + ".m", n + "-s.astc", n + ".q"] }; return [n + ".astc", n + "-s.astc", n + ".q"] }
+            let listed: [String] = list.compactMap { $0["name"] as? String }.flatMap { [$0 + ".astc", $0 + "-b.astc", $0 + ".q"] } + ((j["car"] as? [String: Any])?["views"] as? [[String: Any]] ?? []).compactMap { $0["name"] as? String }.flatMap { carFiles($0) }
             let names: [String] = Array(Set(listed)).sorted()          // (several places may share one picture of the car)
             let failed = NSLock(); let count = FetchCount(); let group = DispatchGroup(); let gate = DispatchSemaphore(value: 4)
             for n in names {
@@ -514,6 +570,20 @@ final class Playback {
         return (out, parts, starts)
     }
 
+    /// NAME.m: "CUT1", how many corners, how many numbers in the triangles, how many parts; the parts (16 bytes each: name, first, count); the corners (16 bytes each); the triangles (16 bits).
+    private func surfaces(_ f: URL, _ name: String) -> CarMesh? {
+        guard let d = try? Data(contentsOf: f.appendingPathComponent(name + ".m")), d.count > 32, let head = try? FileHandle(forReadingFrom: f.appendingPathComponent(name + "-c.astc")) else { return nil }
+        defer { try? head.close() }
+        guard let a = try? head.read(upToCount: 16), a.count == 16 else { return nil }
+        let h: [UInt8] = [UInt8](a); let across: Int = Int(h[7]) | Int(h[8]) << 8 | Int(h[9]) << 16, down: Int = Int(h[10]) | Int(h[11]) << 8 | Int(h[12]) << 16
+        return d.withUnsafeBytes { (raw: UnsafeRawBufferPointer) -> CarMesh? in
+            guard let base = raw.baseAddress, raw[0] == 0x43, raw[1] == 0x55, raw[2] == 0x54, raw[3] == 0x31, across > 0, down > 0 else { return nil }
+            let nv: Int = Int(raw.load(fromByteOffset: 4, as: UInt32.self)), ni: Int = Int(raw.load(fromByteOffset: 8, as: UInt32.self)), np: Int = Int(raw.load(fromByteOffset: 12, as: UInt32.self))
+            let from: Int = 16 + np * 16, mid: Int = from + nv * 16; guard nv > 2, nv < 65536, ni > 2, np < 64, raw.count == mid + ni * 2 else { return nil }
+            guard let v = device.makeBuffer(bytes: base + from, length: nv * 16, options: .storageModeShared), let t = device.makeBuffer(bytes: base + mid, length: ni * 2, options: .storageModeShared) else { return nil }
+            return CarMesh(corners: v, triangles: t, count: ni, one: SIMD4<Float>(1 / Float(across), 1 / Float(down), 0, 0))
+        }
+    }
     /// One view, or one picture of the car, from storage onto the GPU: read, unpacked and sorted off the main thread, three at a time.
     private func load(_ v: View, behind: String) {
         guard let f = folder else { return }; let name = v.name, isView: Bool = behind == "-b"
@@ -524,13 +594,14 @@ final class Playback {
             if late { return }                                                       // (the car has gone past it already)
             autoreleasepool {
                 var got: Held?; let n: Int = v.front + v.back
-                if let p = me.picture(f.appendingPathComponent(name + ".astc")), let b = me.picture(f.appendingPathComponent(name + behind + ".astc")), let q = try? Data(contentsOf: f.appendingPathComponent(name + ".q")), q.count == n * 20, n > 0,
+                let cut: CarMesh? = !isView && me.carMesh ? me.surfaces(f, name) : nil
+                if let p = me.picture(f.appendingPathComponent(name + (cut != nil ? "-c.astc" : ".astc"))), let b = me.picture(f.appendingPathComponent(name + behind + ".astc")), let q = try? Data(contentsOf: f.appendingPathComponent(name + ".q")), q.count == n * 20, n > 0,
                    let buf = q.withUnsafeBytes({ (raw: UnsafeRawBufferPointer) -> MTLBuffer? in raw.baseAddress.flatMap { me.device.makeBuffer(bytes: $0, length: q.count, options: .storageModeShared) } }) {
-                    let pictures: Int = p.allocatedSize + b.allocatedSize
+                    let pictures: Int = p.allocatedSize + b.allocatedSize; var meshBytes = 0; if let c = cut { meshBytes = c.corners.length + c.triangles.length }
                     if isView, let a = me.arrange(buf, v) {
                         let both: Bool = me.keepFile
                         got = Held(picture: p, behind: b, pieces: a.0, file: both ? buf : nil, parts: a.1, starts: a.2, front: v.front, back: v.back, bytes: pictures + (both ? 2 : 1) * n * 20)
-                    } else if !isView { got = Held(picture: p, behind: b, pieces: buf, file: buf, parts: [], starts: [], front: v.front, back: v.back, bytes: pictures + n * 20) }
+                    } else if !isView { got = Held(picture: p, behind: b, pieces: buf, file: buf, parts: [], starts: [], front: v.front, back: v.back, bytes: pictures + n * 20 + meshBytes, mesh: cut) }
                 }
                 if let g = got { me.announce(g) }
                 me.lock.lock()
@@ -652,7 +723,7 @@ final class Playback {
     /// Once a frame, before anything is encoded: is the camera (inches, the engine's own) on the views' line and looking along it,
     /// and are the two views it stands between on the GPU? Sets `Playback.drawing`. The views round the camera are asked for.
     func choose(eye e: SIMD3<Float>, forward f: SIMD3<Float>, fov: Float, driving: Bool) {
-        Playback.drawing = false; pair = nil; carPair = nil; lone = 0
+        Playback.drawing = false; Playback.bodyNow = nil; pair = nil; carPair = nil; lone = 0
         guard driving, views.count >= 2, indices != nil else { why = views.isEmpty ? "no views (\(fetchState))" : "not driving"; return }
         let p = e / inchesPerMetre; let now: Double = CACurrentMediaTime(); let dt: Double = max(0.001, min(0.1, now - lastTime))
         let went: Float = simd_length(p - lastPlace); lastTime = now; lastPlace = p
@@ -701,8 +772,9 @@ final class Playback {
         guard let lib = library else { return nil }
         let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: vert); d.fragmentFunction = lib.makeFunction(name: frag)
         d.colorAttachments[0].pixelFormat = format; d.colorAttachments[1].pixelFormat = format; d.depthAttachmentPixelFormat = deep
-        if frag.hasPrefix("pbb") { d.colorAttachments[0].writeMask = [] } else { d.colorAttachments[1].writeMask = [] }
-        if blend > 0, let a = d.colorAttachments[0] {
+        let other: Bool = frag.hasPrefix("pbb") || frag == "pm_b" || frag == "pm_copy"
+        if other { d.colorAttachments[0].writeMask = [] } else { d.colorAttachments[1].writeMask = [] }
+        if blend > 0, let a = d.colorAttachments[other ? 1 : 0] {
             a.isBlendingEnabled = true; a.sourceAlphaBlendFactor = .zero; a.destinationAlphaBlendFactor = .one
             if blend == 1 { a.sourceRGBBlendFactor = .sourceAlpha; a.destinationRGBBlendFactor = .oneMinusSourceAlpha } else { a.sourceRGBBlendFactor = .zero; a.destinationRGBBlendFactor = .sourceColor }
         }
@@ -905,7 +977,9 @@ final class Playback {
         // the car: the picture taken at the place behind, then the one ahead over it as the camera comes to it; first what their shadows leave of the road's light
         if let (ca, cb2, ct) = carPair, let ps = pipe("pb_vert", "pbs_frag", format, blend: 2), let pc = stiffCar ? pipe("pb_vert", "pbc_frag", format, blend: 1) : pipe("pk_vert", "pk_frag", format, blend: 1) {
             lock.lock(); let two: [(CarView, Held?, Float)] = [(cars[ca], held[cars[ca].view.name], ct), (cars[cb2], held[cars[cb2].view.name], ct)]; lock.unlock()
+            let cut: Bool = carMesh && two[0].1?.mesh != nil && two[1].1?.mesh != nil
             for pass in 0..<2 {
+                if pass == 1 && cut { drawSurfaces(enc, two, ct, vp: vp, carNow, format, target, dw, dn) { v, z in uniforms(v, vp: vp, from: z, over: 0.1) }; continue }
                 enc.setRenderPipelineState(pass == 0 ? ps : pc); enc.setDepthStencilState(pass == 0 ? dn : dw)
                 for (k, c) in two.enumerated() {
                     guard let h = c.1 else { continue }
@@ -948,6 +1022,38 @@ final class Playback {
         let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: "pb_farthest"); d.fragmentFunction = nil
         d.colorAttachments[0].pixelFormat = format; d.colorAttachments[1].pixelFormat = format; d.colorAttachments[0].writeMask = []; d.colorAttachments[1].writeMask = []; d.depthAttachmentPixelFormat = .depth32Float
         do { let p = try device.makeRenderPipelineState(descriptor: d); pipes[key] = p; return p } catch { why = "pipeline farthest: \(error)"; return nil }
+    }
+    /// The car in surfaces, each place's car whole in a colour of the tile of its own (a car half there over another would let its glass show through its wing), then the two mixed.
+    private func drawSurfaces(_ enc: MTLRenderCommandEncoder, _ two: [(CarView, Held?, Float)], _ t: Float, vp: simd_float4x4, _ now: (SIMD3<Float>, Float, Float, Float), _ format: MTLPixelFormat, _ target: MTLTexture,
+                              _ dw: MTLDepthStencilState, _ dn: MTLDepthStencilState, _ uniforms: (View, Float) -> U) {
+        guard let pa = pipe("pm_vert", "pm_a", format, blend: 1), let pb = pipe("pm_vert", "pm_b", format, blend: 1), let copy = pipe("pb_full", "pm_copy", format), let mixed = pipe("pb_full", "pm_mix", format) else { return }
+        let both: Bool = t > 0.004 && t < 0.996; let W = Float(target.width), H = Float(target.height)
+        // the part of the screen the car can cover: the corners of its box and a little more
+        var lo = SIMD2<Float>(W, H), hi = SIMD2<Float>(0, 0), behind = false; let ku0: KU = alive(two[0].0, vp: vp, now: now)
+        for i in 0..<8 {
+            let c = SIMD4<Float>(i & 1 == 0 ? -2.3 : 2.3, i & 2 == 0 ? -1.3 : 1.3, i & 4 == 0 ? -0.1 : 1.5, 1); let p: SIMD4<Float> = ku0.frame * c
+            if p.w < 1 { behind = true; continue }
+            let q = SIMD2<Float>((p.x / p.w * 0.5 + 0.5) * W, (0.5 - p.y / p.w * 0.5) * H); lo = simd_min(lo, q); hi = simd_max(hi, q)
+        }
+        if behind { lo = SIMD2<Float>(0, 0); hi = SIMD2<Float>(W, H) }
+        let x0: Int = max(0, Int(max(0, lo.x)) - 4), y0: Int = max(0, Int(max(0, lo.y)) - 4), x1: Int = min(target.width, Int(max(0, hi.x)) + 5), y1: Int = min(target.height, Int(max(0, hi.y)) + 5)
+        if x1 <= x0 || y1 <= y0 { return }
+        enc.setScissorRect(MTLScissorRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0))
+        if both { enc.setDepthStencilState(dn); enc.setRenderPipelineState(copy); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3) }
+        enc.setDepthStencilState(dw)
+        for k in 0..<2 {
+            if !both && (k == 0) != (t < 0.5) { continue }
+            guard let h = two[k].1, let mesh = h.mesh else { continue }
+            enc.setRenderPipelineState(k == 1 && both ? pb : pa)
+            var u: U = uniforms(two[k].0.view, k == 0 ? 0.1 : 0.0), ku: KU = alive(two[k].0, vp: vp, now: now), one: SIMD4<Float> = mesh.one
+            enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1)
+            enc.setVertexBytes(&ku, length: MemoryLayout<KU>.stride, index: 2); enc.setFragmentBytes(&ku, length: MemoryLayout<KU>.stride, index: 2)
+            enc.setVertexBytes(&one, length: 16, index: 3); enc.setFragmentBytes(&one, length: 16, index: 3)
+            enc.setVertexBuffer(mesh.corners, offset: 0, index: 0); enc.setFragmentTexture(h.picture, index: 0)
+            enc.drawIndexedPrimitives(type: .triangle, indexCount: mesh.count, indexType: .uint16, indexBuffer: mesh.triangles, indexBufferOffset: 0); piecesDrawn += mesh.count / 6
+        }
+        if both { var m = SIMD4<Float>(t, 0, 0, 0); enc.setDepthStencilState(dn); enc.setRenderPipelineState(mixed); enc.setFragmentBytes(&m, length: 16, index: 1); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3) }
+        enc.setScissorRect(MTLScissorRect(x: 0, y: 0, width: target.width, height: target.height))
     }
     /// From where the car stood when its picture was taken to where it stands now (inches): moved, turned, and leaning with its springs.
     private func move(_ c: CarView, _ now: (SIMD3<Float>, Float, Float, Float), lean: Bool) -> simd_float4x4 {

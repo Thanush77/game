@@ -1247,7 +1247,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                 if showCar { dr.encodeCar(enc, vp: vp, model: model, chassis: chassis, steer: steer, spins: spins, blur: blur, eye: eye, ground: ground, yaw: yaw, sunTravels: sunT, sunIrradiance: sunI, sunReach: reach, sky: skyR, exposure: ex, fog: SIMD4(0, 0, 0, 0), format: format)
                 }
                 if showCar || cloudCar {
-                    if showLife { dr.encodeGlows(enc, vp: vp, model: model, eye: eye, groundZ: ground.z, wetRoad: wetRoad, format: format); dr.encodeFlame(enc, vp: vp, model: model, eye: eye, format: format) }
+                    if showLife { let hung: simd_float4x4 = Playback.bodyNow ?? model; dr.encodeGlows(enc, vp: vp, model: hung, eye: eye, groundZ: ground.z, wetRoad: wetRoad, format: format); dr.encodeFlame(enc, vp: vp, model: hung, eye: eye, format: format) }
                     dr.encodeSpray(enc, vp: vp, model: chassis, speed: spd, wetness: cloudCar ? 0 : (dr.skyMap.z > 2.5 ? wetRoad * 0.08 : wetRoad),       /* a drying road throws almost no spray */ sunIrradiance: sunI * reach, sky: skyR, exposure: ex, towardSun: sunAhead, format: format) }
             }
             if frame % 12 == 0 {                                         // the instruments: one value, ten times a second

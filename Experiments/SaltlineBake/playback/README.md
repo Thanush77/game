@@ -59,3 +59,32 @@ more than 6.6 degrees from the view's direction (4.3 up or down), outside the st
 The 21 files (31 MB) lie on the Mac in `Reports/local/saltline-playback-51282660590/playback/`. Before the lane runs a level with
 sha7 `X`, copy that folder into `Reports/local/saltline-small/saltlineX.stream/` (make the folder if the level has not been
 fetched yet; the lane fetches the rest into it). Views stand at 5955 to 5982 m of the world's road.
+
+## The car in surfaces (24 December, `recar.py`, `recar.c`)
+
+The cloud's picture of the car used to be cut into squares of 16 pixels: when the body leaned, the wing, the mirrors and the struts tore and stood double.
+Now each picture is parted into whole surfaces, each complete behind the next one, with its edge in the alpha channel:
+
+| part (drawn in this order) | moves with | what it is |
+|---|---|---|
+| `flank` | body or wheel (kind + 4) | strips from the car's outline straight ahead, painted with the outline's own colour; hidden until the car turns |
+| `far0`, `far1` | body | the mirrors and what is seen of the front wings, carried on a little under the cabin |
+| `left`, `right` | the wheel (kind 1, 2) | tyre, hub and arms, carried on 45 pixels up behind the arch (the tread's own blocks) |
+| `body` | body (kind 0) | everything else, with the wing painted out |
+| `wing` | body | blade, flap, end plates and the two pylons |
+
+- `index.json`: `car.mesh` = 1 says that the files below are there. The rest of `car` is unchanged (`crop` and `NAME.q` still serve the shadow, `NAME-s.astc`).
+- `NAME-c.astc` (4x4, about 940 x 850): the surfaces' colours side by side, each moved as a whole and at the size of the stored view (1 to 1); colour not multiplied by alpha.
+- `NAME.m`, little endian: `CUT1`; three 32-bit numbers: corners, triangle numbers, parts; per part 16 bytes (name[8], first number, how many); per corner 16
+  bytes: x, y, z in tenths of a millimetre in the car's own axes (x ahead, y left, z up from the road under its middle; 16 bit signed), the kind (16 bit), the place in
+  `NAME-c.astc` in 1/32 pixel (2 x 16 bit), and what to add to a pixel of the stored view to get there (2 x 16 bit signed; the shader's rolling tread needs it);
+  then the triangles (16 bit). They are drawn in the file's order with alpha blending and the depth test on (less or equal).
+- In the app (`pm_*`, `drawSurfaces` in `Playback.swift`): one draw per place. Between two places each car is drawn whole into its own colour of the tile and then
+  the two are mixed. `-playback-old-car`: the square pieces (needs the old `NAME.astc`).
+
+**For another set of pictures of the car (from other sides):** `Place(base)` reads any `d*.json/.png/.z.npz` that bake.py's car block wrote; `label` names the
+surfaces by where a point lies in the car's own axes; `peel` takes the front one off and gives its share of the edge pixels; `pack` builds atlas and mesh; `save` writes
+them. From another side only `label` and `ORDER` (farthest first) and the order of peeling in `cut` change; the shader and the files stay the same.
+A body that is one surface from there (no wing before the glass) needs only `S = {'body': (colour, alpha, smoothed(1/depth))}` and `ORDER = [('body', 0)]`.
+
+Run: `ASTC_BIN=... python3 recar.py OUT INDEX.json FOLDER [FOLDER ...]`, about 4 s a place on one core with the ASTC picture; `PART="0 4"` shares the places out.
