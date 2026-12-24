@@ -11,8 +11,8 @@ def mix(nt, fac, a, b, kind='RGBA'):
     n = nt.nodes.new('ShaderNodeMix'); n.data_type = kind; nt.links.new(fac, n.inputs[0]); nt.links.new(a, n.inputs[6]); nt.links.new(b, n.inputs[7]); return n.outputs[2]
 YAW = 1.66          # (as the car stands on most of the kilometre, so that the sun comes from where it comes there)
 g = dict(bpy=bpy, os=os, sys=sys, math=math, json=json, np=np, Vector=Vector, Matrix=Matrix, Euler=Euler, scn=scn, S={'car': {'pos': [0.0, 0.0, 0.0], 'yaw': 0.0}, 'sun': {'elev': 50}}, DAY=True, AREA_RUN=False, HERO=False, mix=mix, mark=lambda *k: None)
-g['__file__'] = os.path.join(HERE, '..', 'parts', 'p40_car.py')
-exec(compile(open(g['__file__']).read(), 'p40_car.py', 'exec'), g); car = [o for o in g['car_objs']]
+g['__file__'] = os.path.join(HERE, '..', 'bake.py')          # (the part finds the car's model from there)
+exec(compile(open(os.path.join(HERE, '..', 'parts', 'p40_car.py')).read(), 'p40_car.py', 'exec'), g); car = [o for o in g['car_objs']]; print('CABIN car', len(car), 'objects', flush=True)
 for o in list(car):
     if o.name.startswith('driver_'): car.remove(o); bpy.data.objects.remove(o)
 bpy.context.view_layer.update()
