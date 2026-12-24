@@ -1999,6 +1999,7 @@ final class DriveMode {
     /// The car was put back at the start (the self-driving test's next lap): it waits there until that part of the level is drawn again.
     var needsGround = false
     private static let helpGiven: Bool = LaunchArgs.all.contains("-lane-help") || LaunchArgs.all.contains("-no-lane-help") || LaunchArgs.all.contains("-no-assist")
+    private var askSeen: Float = 0, wheelsSeen: Float = 0; private static let showSteer = LaunchArgs.all.contains("-show-steer"); private static let realWheels = LaunchArgs.all.contains("-real-wheels")
     private let hands = DriveHands()                              // the arrows' steering, eased in like a wheel turned by hand
     /// Self-driving test: what each part of the picture costs the GPU (a different part left out every 8 s; probeSummary holds the means).
     weak var probing: SurfaceWorld?
@@ -2136,6 +2137,7 @@ final class DriveMode {
             let lx = p.rightThumbstick.xAxis.value, ly = p.rightThumbstick.yAxis.value
             if abs(lx) > 0.12 || abs(ly) > 0.12 { freeLook(dx: lx * 900 * dt, dy: -ly * 500 * dt) }
         }
+        askSeen = auto ? (DriveMode.showSteer ? sin(Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 628.3185)) * 2) : 0) : steer          // (-show-steer: the self-driving car shows its front wheels turning, for a film)
         if auto {                                                       // pure pursuit along the route at a steady 90 km/h
             let ahead = route.points[min(route.points.count - 1, routeIndex + max(14, Int(car.u * 0.45)))]
             let toSide: Float = SLFilm.shared.across, aheadYaw: Float = route.yaws[min(route.points.count - 1, routeIndex + max(14, Int(car.u * 0.45)))]          // (-film-at: so far to the left of the lane's middle)
@@ -2349,7 +2351,11 @@ final class DriveMode {
         // Each wheel as it stands. The inner front wheel of a corner turns more than the outer (both roll round one centre); a
         // racing car's wheels stand a few degrees in at the top, and lean a little with the body as it rolls.
         do {
-            let L: Float = car.a + car.b, half: Float = car.track * 0.5; let tn: Float = tan(car.steer)
+            // (what is seen: at 100 km/h a real car's front wheels turn by two or three degrees, at 300 by one, and nobody sees it. As racing games do, the thumbs' or the wheel's
+            // own asking is shown on top: up to 24 degrees standing, 10 at 100 km/h, 6 at 300. The car itself drives by its real angle. -real-wheels: only that)
+            let au: Float = abs(car.u), most: Float = 0.09 + 0.33 / (1 + powf(au / 14, 1.3)); let more: Float = DriveMode.realWheels ? 0 : max(-1, min(1, askSeen)) * most
+            wheelsSeen += (more - wheelsSeen) * (1 - exp(-dt * 11)); let part: Float = min(1, abs(wheelsSeen) / most); let seenAngle: Float = max(-0.42, min(0.42, car.steer * (1 - part) + wheelsSeen))
+            let L: Float = car.a + car.b, half: Float = car.track * 0.5; let tn: Float = tan(seenAngle)
             let left: Float = atan(L * tn / max(0.5, L - half * tn)), right: Float = atan(L * tn / max(0.5, L + half * tn))
             let follow: Float = bodyRoll * 0.3
             renderer.wheelSteer = [left, right, 0, 0]; CarBody.steer = SIMD2<Float>(left, right)

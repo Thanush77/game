@@ -1,3 +1,12 @@
+# Added on 24 December, 17:09 to 17:11 (his three pictures from the phone; limit 25 December, 08:30 IST)
+
+- [ ] The car's shadow is gone while it stands and the camera goes round it. Cause: the all-round pictures' road lies up to a third nearer in the depth test than the shadow; written, to be filmed.
+- [ ] 360 degree scenery: plants, trunks and rail pulled and streaked, square patches at the jungle's foot and at the sea's edge (standing at 0 km/h). The new drawing (-ring-new) cures most of it but is too slow yet.
+- [ ] The front wheels must be SEEN turning left and right when he presses an arrow, standing and driving; written, to be filmed.
+- [ ] The interior glitches: it is a picture laid on the windows. It must be a real cabin behind real glass (seats, cage, dash, steering wheel).
+- [ ] A realistic driver (race suit, gloves, helmet with visor, natural posture) in place of the dummy.
+- [ ] The driver's hands turn the steering wheel left and right with the arrows, together with the front wheels.
+
 # Added on 24 December, 15:21 (limit now 25 December, 08:30 IST)
 
 Andrew, after trying the 360 degree view and the pedals on the phone:

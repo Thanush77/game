@@ -199,7 +199,7 @@ final class Playback {
     // The car and the instruments are drawn afterwards: sharp.
     struct PMB { float4 ahead; float4 right; float4 up; float4 way; float4 size; };          // the camera's axes (right and up as long as half the picture is wide and high), .w of right, up: 1 / that length squared; way: how far the camera goes while the shutter is open (m), .w: its height over the road; size: pixels, longest smear, the depth's scale
     static inline float2 mb_at(float3 d, constant PMB &m) { float w = max(dot(d, m.ahead.xyz), 0.25); return float2(dot(d, m.right.xyz) * m.right.w, dot(d, m.up.xyz) * m.up.w) / w; }
-    static inline float mb_near(depth2d<float> far, float2 e, constant PMB &m) { float2 q = clamp((float2(e.x, -e.y) * 0.5 + 0.5) * m.size.xy, float2(0.0), m.size.xy - 1.0); float d = (far.read(uint2(q)) - 0.2) * 1.25; return d > 0.9995 ? 0.0 : (1.0 - d) * m.size.w; }          // 1 / metres; the sky: 0
+    static inline float mb_near(depth2d<float> far, float2 e, constant PMB &m) { float2 z = float2(far.get_width(), far.get_height()), q = clamp((float2(e.x, -e.y) * 0.5 + 0.5) * z, float2(0.0), z - 1.0); float d = (far.read(uint2(q)) - 0.2) * 1.25; return d > 0.9995 ? 0.0 : (1.0 - d) * m.size.w; }          // 1 / metres; the sky: 0
     fragment PBA pb_blur(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], texture2d<half> pic [[texture(0)]], depth2d<float> far [[texture(1)]], sampler s [[sampler(0)]]) {
         float2 uv = in.position.xy / m.size.xy, e = float2(uv.x * 2.0 - 1.0, 1.0 - uv.y * 2.0); float3 d = m.ahead.xyz + m.right.xyz * e.x + m.up.xyz * e.y; PBA o;
         // (the way a thing 6 m off at the side, the road, or the crowns over it would go: where to look for something nearer)
@@ -1308,10 +1308,13 @@ final class Playback {
         rp.depthAttachment.texture = open > 0 ? sceneDepth : depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = open > 0 ? .store : .dontCare; rp.depthAttachment.clearDepth = 1
         // (a frame of pictures right round the car: its scenery is made in a pass before this one, which goes on from there)
         var shot = false
-        if !shotsNow.isEmpty, blurRoom(target), let sd = sceneDepth, let into = rp.colorAttachments[0].texture {
+        if !shotsNow.isEmpty {
+            guard shotRoom(target), let sd = shotDepth, let into = shotColour else { return false }
             let time = Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 3600)), blow: Float = way.still ? 0 : (oldWind ? 1 : air), swell: Float = way.still ? 0 : (oldWind ? 1 : 0.35 + 0.3 * air)
             piecesDrawn = 0; drawsSent = 0; shot = encodeShots(cb, colour: into, far: sd, vp: vp, ground: carNow.0.z, clock: time, gust: oldWind ? SIMD4<Float>(1, 1, 1, 1) : SIMD4<Float>(1, 0.3, 0.4, 0.5), breeze: blow, tide: swell)
-            if shot { rp.colorAttachments[0].loadAction = .load; rp.depthAttachment.texture = sd; rp.depthAttachment.loadAction = .load } else { return false }
+            if !shot { return false }
+            // (it was made a little coarser than the screen; the shutter's drawing lays it into the frame, then come shadow, car and instruments, sharp)
+            rp.colorAttachments[0].texture = target; rp.colorAttachments[0].loadAction = .dontCare; rp.depthAttachment.texture = depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .dontCare
         }
         // (the car's shadow is thrown before the frame's own pass, and laid in it, below)
         var stood: CarShadow.Stand? = nil, thrown: CarShadow.CLU? = nil
@@ -1464,24 +1467,34 @@ final class Playback {
         if ringNow != nil { var ways: [SIMD4<Float>] = Playback.axes(vp, Float(target.width), Float(target.height)); enc.setFragmentBytes(&ways, length: 48, index: 2) }
         enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         }
-        if open > 0 {
+        if shot || open > 0 {
+            if !shot {
             if over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }          // (birds and leaves stand in the scenery's depth)
             enc.endEncoding()
             rp.colorAttachments[0].texture = target; rp.colorAttachments[0].loadAction = .dontCare; rp.depthAttachment.texture = depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .dontCare          // (cleared: there is no scenery's depth in it for the car to fail against)
             let r2: MTLRenderPassDescriptor = MTLRenderPassDescriptor(); r2.colorAttachments[0] = rp.colorAttachments[0]; r2.colorAttachments[1] = rp.colorAttachments[1]; r2.depthAttachment = rp.depthAttachment          // (without the meter's marks: those are the first pass's)
             guard let e2 = cb.makeRenderCommandEncoder(descriptor: r2) else { return false }
             enc = e2; enc.label = "shutter, car, instruments"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0)
+            }
             if let pf = pipe("pb_full", "pb_blur", format) {
                 func row(_ k: Int) -> SIMD3<Float> { return SIMD3<Float>(vp.columns.0[k], vp.columns.1[k], vp.columns.2[k]) }
                 let f: SIMD3<Float> = simd_normalize(row(3)), r0: SIMD3<Float> = row(0), u0: SIMD3<Float> = row(1); let r: SIMD3<Float> = r0 / max(simd_length_squared(r0), 1e-6), u: SIMD3<Float> = u0 / max(simd_length_squared(u0), 1e-6)
                 var mb = MB(ahead: SIMD4<Float>(f, 0), right: SIMD4<Float>(r, 1 / max(simd_length_squared(r), 1e-6)), up: SIMD4<Float>(u, 1 / max(simd_length_squared(u), 1e-6)),
                             way: SIMD4<Float>(wayAhead * open, max(0.8, lastPlace.z - carNow.0.z)), size: SIMD4<Float>(Float(target.width), Float(target.height), Float(target.width) * 0.04, 39.3700787 / 12))
                 enc.setDepthStencilState(dn); enc.setRenderPipelineState(pf); enc.setFragmentBytes(&mb, length: MemoryLayout<MB>.stride, index: 1)
-                enc.setFragmentTexture(sceneColour, index: 0); enc.setFragmentTexture(sceneDepth, index: 1); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); if lastOne { framesBlurred += 1 }
+                enc.setFragmentTexture(shot ? shotColour : sceneColour, index: 0); enc.setFragmentTexture(shot ? shotDepth : sceneDepth, index: 1); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); if lastOne { framesBlurred += 1 }
             }
+            if shot, over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }
         }
         // the car: the picture taken at the place behind, then the one ahead over it as the camera comes to it; first what their shadows leave of the road's light
         // (seen from another side than behind, the pictures taken round the car take over: encodeTurn; its rear pictures come down to one, then go)
+        // (Andrew's picture of 24 December, 17:09: the car standing, seen from the side, had no shadow. The all-round pictures lie over one another up to a third nearer than they
+        // are, and the road hid the shadow from the depth test. While driving the shutter's pass had emptied the depth. So: here too, once birds and leaves are in it)
+        var livedIn: Bool = shot || open > 0
+        if !shot, open <= 0, ringNow != nil, let f = farthest(format) {
+            if over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }
+            livedIn = true; enc.setRenderPipelineState(f); enc.setDepthStencilState(depthFar); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+        }
         if let st = stood, let c = thrown, let cs = carShadow { cs.lay(enc, c, st, vp: vp, eye: lastPlace, format: format, deep: deep, sampler: sm) }
         if solidNow { laySolid(enc, target) }
         let rear: Float = turnNow.map { rearShare($0) } ?? 1
@@ -1509,7 +1522,7 @@ final class Playback {
             }
         }
         if !solidNow, turnNow != nil { encodeTurn(enc, vp: vp, carNow: carNow, format: format) }
-        if open <= 0, over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }
+        if !livedIn, over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }
         if let more = over, let f = farthest(format) {
             // the rest of the frame in the same pass: the depth is put back to the farthest first, as a pass of its own would have it
             enc.setRenderPipelineState(f); enc.setDepthStencilState(depthFar); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
@@ -1535,6 +1548,17 @@ final class Playback {
         let o = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: target.pixelFormat, width: target.width, height: target.height, mipmapped: false); o.usage = [.renderTarget, .shaderRead]; o.storageMode = .private
         let z = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float, width: target.width, height: target.height, mipmapped: false); z.usage = [.renderTarget, .shaderRead]; z.storageMode = .private
         sceneColour = device.makeTexture(descriptor: o); sceneDepth = device.makeTexture(descriptor: z); return sceneColour != nil && sceneDepth != nil
+    }
+    private var shotColour: MTLTexture?, shotDepth: MTLTexture?
+    /// How large the scenery of an all-round frame is made, against the screen: -ring-scale X (0.75).
+    private let shotScale: Float = { if let k = LaunchArgs.all.lastIndex(of: "-ring-scale"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { return max(0.4, min(1, v)) }; return 0.75 }()
+    private func shotRoom(_ target: MTLTexture) -> Bool {
+        let w: Int = Int(Float(target.width) * shotScale) / 2 * 2, h: Int = Int(Float(target.height) * shotScale) / 2 * 2
+        if let c = shotColour, c.width == w, c.height == h, c.pixelFormat == target.pixelFormat { return shotDepth != nil }
+        SLHitch.note("the all-round frame's pictures")
+        let o = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: target.pixelFormat, width: w, height: h, mipmapped: false); o.usage = [.renderTarget, .shaderRead]; o.storageMode = .private
+        let z = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float, width: w, height: h, mipmapped: false); z.usage = [.renderTarget, .shaderRead]; z.storageMode = .private
+        shotColour = device.makeTexture(descriptor: o); shotDepth = device.makeTexture(descriptor: z); return shotColour != nil && shotDepth != nil
     }
     private static let backBehind = !LaunchArgs.all.contains("-pb-back-over")
     private var softPack = false; private var depthLook: MTLDepthStencilState?          // (depthLook: tested, not written)
