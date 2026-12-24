@@ -1989,8 +1989,8 @@ final class Playback {
     private var farRow: [RingView] = []          // the road's own views once more, 3.2 m further to the left: -no-far-row
     private let noFarRow = LaunchArgs.all.contains("-no-far-row")
     private var shotsNow: [Shot] = [], shotPipes: [Int: MTLRenderPipelineState] = [:], shotsReady = false, shotSeen: [String: Double] = [:], shotSharp: Float = 4, shotTiles: [MTLTexture] = []
-    private let ringOld = !LaunchArgs.all.contains("-ring-new")          // (off until its films from the phone have been looked at)
-    private let shotMost: Int = { if let k = LaunchArgs.all.lastIndex(of: "-ring-most"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]), v >= 3 { return v }; return 8 }()
+    private let ringOld = LaunchArgs.all.contains("-ring-old")          // (the new drawing is on since its films of 24 December, 17:33: 120 frames a second, 95 of 100 under 6.6 ms)
+    private let shotMost: Int = { if let k = LaunchArgs.all.lastIndex(of: "-ring-most"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]), v >= 3 { return v }; return 5 }()
     /// Which pictures show this frame and how much each counts: the nearer to the camera it was taken the more, with the fourth power; the first one left out counts nought, so
     /// that none comes or goes at once. A camera that stands comes to rest on the nearest ones, so that nothing is seen double.
     private func chooseShots(eye p: SIMD3<Float>, forward f: SIMD3<Float>, fov: Float, near best: Int, dt: Double) -> Bool {
