@@ -67,14 +67,14 @@ Now each picture is parted into whole surfaces, each complete behind the next on
 
 | part (drawn in this order) | moves with | what it is |
 |---|---|---|
-| `flank` | body or wheel (kind + 4) | strips from the car's outline straight ahead, painted with the outline's own colour; hidden until the car turns |
+| `skin0`, `skin0w`, `skin1`, `skin1w` | body, wheels (kind + 4) | the car's left and right side (doors, windows, front wings, wheels) at half the size, from two pictures taken 30 degrees round it, brightness matched to the place. They come in when the car is seen from another side than its picture was taken from (2 to 6 degrees; `KU.b.w`), and what the picture from behind saw at a flat angle gives way to them. Without `SIDES` instead `flank`: strips from the outline straight ahead |
 | `far0`, `far1` | body | the mirrors and what is seen of the front wings, carried on a little under the cabin |
 | `left`, `right` | the wheel (kind 1, 2) | tyre, hub and arms, carried on 45 pixels up behind the arch (the tread's own blocks) |
-| `body` | body (kind 0) | everything else, with the wing painted out |
+| `body` | body (kind 0) | everything else; what the wing hides is taken from pictures of the car without it (`WITHOUT`) and fitted to the place's light |
 | `wing` | body | blade, flap, end plates and the two pylons |
 
 - `index.json`: `car.mesh` = 1 says that the files below are there. The rest of `car` is unchanged (`crop` and `NAME.q` still serve the shadow, `NAME-s.astc`).
-- `NAME-c.astc` (4x4, about 940 x 850): the surfaces' colours side by side, each moved as a whole and at the size of the stored view (1 to 1); colour not multiplied by alpha.
+- `NAME-c.astc` (4x4, 960 x 1040): the surfaces' colours side by side, each moved as a whole and at the size of the stored view (1 to 1); colour not multiplied by alpha.
 - `NAME.m`, little endian: `CUT1`; three 32-bit numbers: corners, triangle numbers, parts; per part 16 bytes (name[8], first number, how many); per corner 16
   bytes: x, y, z in tenths of a millimetre in the car's own axes (x ahead, y left, z up from the road under its middle; 16 bit signed), the kind (16 bit), the place in
   `NAME-c.astc` in 1/32 pixel (2 x 16 bit), and what to add to a pixel of the stored view to get there (2 x 16 bit signed; the shader's rolling tread needs it);
@@ -87,4 +87,6 @@ surfaces by where a point lies in the car's own axes; `peel` takes the front one
 them. From another side only `label` and `ORDER` (farthest first) and the order of peeling in `cut` change; the shader and the files stay the same.
 A body that is one surface from there (no wing before the glass) needs only `S = {'body': (colour, alpha, smoothed(1/depth))}` and `ORDER = [('body', 0)]`.
 
-Run: `ASTC_BIN=... python3 recar.py OUT INDEX.json FOLDER [FOLDER ...]`, about 4 s a place on one core with the ASTC picture; `PART="0 4"` shares the places out.
+Run: `ASTC_BIN=... WITHOUT=nw SIDES=ring python3 recar.py OUT INDEX.json FOLDER [FOLDER ...]`; `PART="0 4"` shares the places out. FOLDER: the car's pictures
+(branches saltline-km-51405889627-*, then saltline-km-51484801902-*); `WITHOUT`: the car without its wing (`CAR_WITHOUT=^wing` in `car/tail.py`, branches
+saltline-km-51508477864-*); `SIDES`: `d0300` and `d3300` of branch saltline-ring-51508628643-3.

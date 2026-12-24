@@ -106,6 +106,7 @@ final class Playback {
     private func alive(_ c: CarView, vp: simd_float4x4, now: (SIMD3<Float>, Float, Float, Float)) -> KU {
         let m: Motion = Playback.motion; let ck: Float = cos(c.yaw), sk: Float = sin(c.yaw)
         func own(_ v: SIMD3<Float>) -> SIMD4<Float> { let x: Float = v.x * ck + v.y * sk; let y: Float = v.y * ck - v.x * sk; return SIMD4<Float>(x, y, v.z, 0) }
+        func own2(_ v: SIMD3<Float>, _ yaw: Float) -> SIMD4<Float> { let cy: Float = cos(yaw), sy: Float = sin(yaw); return SIMD4<Float>(v.x * cy + v.y * sy, v.y * cy - v.x * sy, v.z, 0) }
         let cn: Float = cos(now.1) * inchesPerMetre, sn: Float = sin(now.1) * inchesPerMetre
         let place = simd_float4x4(SIMD4<Float>(cn, sn, riseNow.x * inchesPerMetre, 0), SIMD4<Float>(-sn, cn, riseNow.y * inchesPerMetre, 0), SIMD4<Float>(0, 0, inchesPerMetre, 0), SIMD4<Float>(now.0 * inchesPerMetre, 1))
         // (the springs' own angles, the lean a little more than it is: in a bend taken at 1.2 g the body stands over by two degrees and a half)
@@ -119,8 +120,11 @@ final class Playback {
         let block: Float = 2 * Float.pi / 60
         func rolled(_ t: Float) -> Float { var x: Float = t.truncatingRemainder(dividingBy: block); if x < 0 { x += block }; if x > block * 0.5 { x -= block }; return -x }
         func blur(_ w: Float) -> Float { return min(1, abs(w) / block * 1.3) }
+        // the sides come in as the car is seen from another side than its picture was taken from (from two degrees to six)
+        let seen: SIMD4<Float> = own2(lastPlace - now.0, now.1), taken: SIMD4<Float> = own(c.view.pos - c.car); let apart: Float = atan2(seen.y, -seen.x) - atan2(taken.y, -taken.x)
+        let turned: Float = abs(atan2(sin(apart), cos(apart))) * 180 / Float.pi; let s0: Float = max(0, min(1, (turned - 2) / 4)); let sides: Float = s0 * s0 * (3 - 2 * s0)
         return KU(body: frame * tilt, frame: frame, eye: own(c.view.pos - c.car), right: own(c.view.right), up: own(c.view.up), forward: own(c.view.forward),
-                  a: SIMD4<Float>(rolled(m.turnL), blur(m.rateL), rolled(m.turnR), blur(m.rateR)), b: SIMD4<Float>(m.brake, m.rain, 1, 0))
+                  a: SIMD4<Float>(rolled(m.turnL), blur(m.rateL), rolled(m.turnR), blur(m.rateR)), b: SIMD4<Float>(m.brake, m.rain, 1, sides))
     }
     final class FetchCount { var bad = 0; var done = 0 }
     // vp: the live camera's; pos (inches), right, up, forward: the stored view's (a row each); size: the picture's pixels across, down, tan of
@@ -256,7 +260,7 @@ final class Playback {
     // ---- The cloud's car, alive (24 December): its body leans, dives and squats on the car's own springs while the tyres stay on the road; the rear
     // tyres' tread rolls (sixty blocks round a tyre: turned by less than one block the picture is the tyre turned by any angle) and blurs with
     // speed; the tail lamps burn low and flare under the brakes. All in the car's own axes (metres; x ahead, y left, z up). Tried on the pictures in Python.
-    struct PKU { float4x4 body; float4x4 frame; float4 eye; float4 right; float4 up; float4 forward; float4 a; float4 b; };          // a: left tyre's turn (rad), its blur (0-1), the right one's; b: brake, rain lamp, moving
+    struct PKU { float4x4 body; float4x4 frame; float4 eye; float4 right; float4 up; float4 forward; float4 a; float4 b; };          // a: left tyre's turn (rad), its blur (0-1), the right one's; b: brake, rain lamp, moving, how far the car's sides show
     struct PKV { float4 position [[position]]; float2 uv; float3 loc; };
     vertex PKV pk_vert(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], constant PKU &k [[buffer(2)]], const device PBQ *quads [[buffer(0)]]) {
         const device PBQ &q = quads[vid >> 2]; uint c = vid & 3; float s = float(q.at.z), g = u.p.x;
@@ -329,7 +333,8 @@ final class Playback {
     vertex PMV pm_vert(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], constant PKU &k [[buffer(2)]], const device PMI *corners [[buffer(0)]], constant float4 &m [[buffer(3)]]) {
         const device PMI &q = corners[vid]; float3 at = float3(float(q.at.x), float(q.at.y), float(q.at.z)) * 1e-4; int kind = int(q.at.w);
         float4 p = (kind & 3) != 0 ? k.frame * float4(at, 1.0) : k.body * float4(at, 1.0);
-        PMV r; r.position = p; r.position.z = u.p.y * p.w + u.p.z * (p.w - u.p.w); r.uv = float2(float(q.uv.x), float(q.uv.y)) * m.xy / 32.0; r.loc = at; r.off = float2(float(q.off.x), float(q.off.y)); r.kind = kind; return r;
+        PMV r; r.position = p; float far = p.w + ((kind & 4) != 0 ? 2.0 : 0.0); r.position.z = p.w * (u.p.y + u.p.z * (1.0 - u.p.w / far));          // (the sides give way to all that the picture from behind shows)
+        r.uv = float2(float(q.uv.x), float(q.uv.y)) * m.xy / 32.0; r.loc = at; r.off = float2(float(q.off.x), float(q.off.y)); r.kind = kind; return r;
     }
     static inline float2 pm_uv(float3 at, float2 off, constant PBU &u, constant PKU &k, constant float4 &m) {
         float3 d = at - k.eye.xyz; float z = dot(d, k.forward.xyz);
@@ -338,7 +343,9 @@ final class Playback {
     }
     static inline float4 pm_look(PMV in, constant PBU &u, constant PKU &k, constant float4 &m, texture2d<half> pic, sampler s) {
         float4 c = float4(pic.sample(s, in.uv)); if (c.a < 0.004) discard_fragment(); float side = abs(in.loc.y);
-        if ((in.kind & 4) != 0) { return float4(c.rgb * 0.8, 1.0); }
+        if ((in.kind & 4) != 0) { c.a *= k.b.w; if (c.a < 0.004) discard_fragment(); return c; }
+        // the car's sides are seen from behind at a flat angle: turned toward the eye they would be drawn out like rubber, and the picture taken from the side stands under them
+        if (side > 0.70 && in.loc.x > -1.3 && in.loc.z < 1.0 && (in.kind & 3) == 0) { float2 q = in.uv / m.xy, a = dfdx(q), b = dfdy(q); c.a *= mix(1.0, smoothstep(0.22, 0.45, abs(a.x * b.y - a.y * b.x)), k.b.w); if (c.a < 0.004) discard_fragment(); }
         if ((in.kind & 3) != 0) {          // a rear tyre: where this pixel's ray meets it, and the tread that has rolled there
             if (side < 0.64 || in.loc.x > -1.15) return c;
             const float cx = -1.2533, cz = 0.36, R = 0.35, block = 0.104720;
