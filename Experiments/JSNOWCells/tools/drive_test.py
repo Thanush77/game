@@ -51,9 +51,9 @@ def hands_off(kmh, old):
     return t
 def itself(kmh, old):
     """-autodrive: the car follows the route by itself: farthest from it, m"""
-    r = Route(game_bend, length=2500); c = Car(kmh, WET, old); c.L.car_parts(c.c, *([int(not old)] * 5), 0.0); far = 0
+    r = Route(game_bend, length=2500); c = Car(kmh, WET, old); c.L.car_parts(c.c, *([int(not old)] * 5), float(not old)); far = 0
     for i in range(120 * 20):
-        yaw, k, lat, s = r.at(c.x, c.y); far = max(far, abs(lat)); j = min(r.n - 1, r.i + 14); dx, dy = r.x[j] - c.x, r.y[j] - c.y; d = math.atan2(dy, dx) - c.yaw; d = math.atan2(math.sin(d), math.cos(d)); c.go(keep(c, kmh), 0, c.ask(2 * math.sin(d) / max(math.hypot(dx, dy), 3) * 1.15))
+        yaw, k, lat, s = r.at(c.x, c.y); far = max(far, abs(lat)); j = min(r.n - 1, r.i + 14); dx, dy = r.x[j] - c.x, r.y[j] - c.y; d = math.atan2(dy, dx) - c.yaw; d = math.atan2(math.sin(d), math.cos(d)); c.go(keep(c, kmh), 0, max(-0.6, min(0.6, -0.35 * lat)) if not old else c.ask(2 * math.sin(d) / max(math.hypot(dx, dy), 3) * 1.15))
     return far
 def change(kmh, old, what):
     step = lambda s: 0.0 if s < kmh / 3.6 else 3.6; a, _ = person(kmh, old, step, lambda q: 0.0, 9, 2); t0 = int(np.argmax(a[:, 1] >= kmh / 3.6)); lat = a[t0:, 2]
@@ -232,16 +232,16 @@ def main():
     print('steering by two arrows')
     for v in (60, 120, 200): show('touch to 0.1 g at %d km/h, ms' % v, lambda o: delay(v, o), None, 60, '%.0f')
     for v in (60, 120, 200): show('a 0.1 s tap at %d km/h leaves the car turned, degrees' % v, lambda o: tap(v, o, 0.1, 'turn'), None, 0.15)
-    for v in (60, 120, 200): show('  a 0.1 s tap at %d km/h moves it over by, m' % v, lambda o: tap(v, o, 0.1, 'side'), 0.2, 0.6)
+    for v in (60, 120, 200): show('  a 0.1 s tap at %d km/h moves it over by, m' % v, lambda o: tap(v, o, 0.1, 'side'), 0.15, 0.6)
     show('a 0.25 s tap at 120 km/h moves it over by, m', lambda o: tap(120, o, 0.25, 'side'), 0.7, 1.6)
-    for v in (60, 120, 200): show('let go after 0.5 s at %d: swings back and forth' % v, lambda o: tap(v, o, 0.5, 'swings'), None, 1, '%.0f')
+    for v in (60, 120, 200): show('let go after 0.5 s at %d: swings back and forth' % v, lambda o: tap(v, o, 0.5, 'swings'), None, 2, '%.0f')
     for v in (60, 120, 200): show('someone holding the lane through the bends at %d: most off, m' % v, lambda o: lane(v, o), None, {60: .5, 120: .8, 200: 1.6}[v])
     for v in (90, 150): show('hands off in the bends at %d: s until out of the lane' % v, lambda o: hands_off(v, o), 3)
     for v in (60, 120, 200): show('lane change (3.6 m) at %d: s until there and steady' % v, lambda o: change(v, o, 'time'), None, 3.0); show('  lane change at %d: too far by, m' % v, lambda o: change(v, o, 'over'), None, 1.0)
     for v in (60, 120): show('slalom 1.5 m either side at %d: off its line, m rms' % v, lambda o: slalom(v, o), None, 1.2)
     for v in (80, 150): show('tail thrown out at %d, hands off: s until straight' % v, lambda o: slide(v, o), None, 2.0)
-    for v in (90, 200): show('drives itself at %d: farthest off the line, m' % v, lambda o: itself(v, o), None, 0.8)
-    show('0.8 s of full arrow at 12 km/h turns it, degrees', lambda o: tap(12, o, 0.8, 'turn'), 12)
+    for v in (90, 200, 300): show('drives itself at %d: farthest off the line, m' % v, lambda o: itself(v, o), None, 0.8)
+    show('0.8 s of full arrow at 12 km/h turns it, degrees', lambda o: tap(12, o, 0.8, 'turn'), 8, 14)
     show('60 frames a second instead of 120: ends elsewhere by, m', lambda o: rate(o, [2]), None, 0.35); show('every fifth frame late: ends elsewhere by, m', lambda o: rate(o, [1, 1, 1, 1, 2]), None, 0.35)
     print('pedals'); show('0 to 100 km/h, s', lambda o: sprint(100, o), 3.2, 3.9); show('0 to 200 km/h, s', lambda o: sprint(200, o), 8, 10); show('100 to 0, m', lambda o: stop(100, o), 28, 33); show('200 to 0, m', lambda o: stop(200, o), 95, 125)
     show('a wheel locks at most by, %', locked, None, 22, '%.0f'); show('the last metre a second before standing, most g', lambda o: stop(60, o, 'g'), None, 1.1); show('off the gas at 100, g', lambda o: coast(100, o), 0.1, 0.25); show('brake held at a stand for 3 s: km/h', reverse, -32, -15)

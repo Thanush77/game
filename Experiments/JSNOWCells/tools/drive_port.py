@@ -9,7 +9,7 @@ HERE = pathlib.Path(__file__).resolve().parent; SWIFT = HERE.parent / 'Sources' 
 
 GLUE = r'''
 extern "C" {
-DriveCar *car_new(int old) { auto c = new DriveCar(); bool n = !old; c->newSteer = c->newFeet = c->newGears = c->newRail = c->newSprings = n; c->laneHelp = n ? 1 : 0; return c; }
+DriveCar *car_new(int old) { auto c = new DriveCar(); bool n = !old; c->newGuide = c->newSteer = c->newFeet = c->newGears = c->newRail = c->newSprings = n; c->laneHelp = n ? 1 : 0; return c; }
 void car_parts(DriveCar *c, int steer, int feet, int gears, int rail, int springs, float lane) { c->newSteer = steer; c->newFeet = feet; c->newGears = gears; c->newRail = rail; c->newSprings = springs; c->laneHelp = lane; }
 void car_place(DriveCar *c, float x, float y, float yaw) { c->pos = F2(x, y); c->yaw = yaw; c->placed(); }
 float car_ask(DriveCar *c, float bend) { return c->ask(bend); }
@@ -17,7 +17,10 @@ void car_free(DriveCar *c) { delete c; }
 void car_start(DriveCar *c, float x, float y, float yaw, float u, float wet) { c->rest(); c->pos = F2(x, y); c->placed(); c->yaw = yaw; c->wet = wet; c->u = u; for (int i = 0; i < 4; i++) c->wheelW[i] = u / c->wheelR;
   while (c->gearNow < 6 && u / c->wheelR * 9.5493 * DriveCar::ratios[c->gearNow - 1] * DriveCar::finalDrive > 6500) c->gearNow++; c->rpm = max(900.0f, u / c->wheelR * 9.5493 * DriveCar::ratios[c->gearNow - 1] * DriveCar::finalDrive);
   if (u > 0) for (int i = 0; i < 960; i++) c->springs(1.0 / 480, F4()); }
-void car_road(DriveCar *c, float yaw, float bend, float crest, float gl, float gr, int parked) { c->roadYaw = yaw; c->roadBend = bend; c->roadCrest = crest; c->gravelL = gl; c->gravelR = gr; c->parked = parked; }
+void car_road(DriveCar *c, float yaw, float bend, float crest, float gl, float gr, int parked) { c->roadYaw = yaw; c->roadBend = bend; c->roadSoon = bend; c->roadTight = s_abs(bend); c->roadCrest = crest; c->gravelL = gl; c->gravelR = gr; c->parked = parked; }
+void car_ahead(DriveCar *c, float soon, float tight) { c->roadSoon = soon; c->roadTight = tight; }
+void car_noon(DriveCar *c, int on) { c->newGuide = !on; }
+void car_wheel(DriveCar *c, float r) { c->wheelR = r; }
 void car_rail(DriveCar *c, int on, float px, float py, float nx, float ny, float gap) { c->railOn = on; c->railPoint = F2(px, py); c->railNormal = F2(nx, ny); c->railGap = gap; }
 void car_kick(DriveCar *c, float v, float r) { c->v += v; c->r += r; }
 void car_help(DriveCar *c, float esc, float tc, float abs) { c->assist = esc; c->tcHelp = tc; c->absHelp = abs; }
@@ -47,8 +50,8 @@ def lib(swift=None):
     k = str(swift or SWIFT)
     if k not in _lib:
         c, names = cpp(swift); g = GLUE + (EYE_GLUE if 'DriveEye' in names else ''); L = C.CDLL(build(c + g)); f, d, i, p = C.c_float, C.c_double, C.c_int, C.c_void_p; D = C.POINTER(C.c_double); FP = C.POINTER(C.c_float)
-        for n, res, args in (('car_new', p, [i]), ('car_parts', None, [p] + [i] * 5 + [f]), ('car_free', None, [p]), ('car_ask', f, [p, f]), ('car_place', None, [p, f, f, f]), ('car_start', None, [p] + [f] * 5), ('car_road', None, [p] + [f] * 5 + [i]), ('car_rail', None, [p, i] + [f] * 5), ('car_help', None, [p, f, f, f]), ('car_kick', None, [p, f, f]),
-                             ('car_go', None, [p, f, f, f, f, FP, D]), ('hands_new', p, [i]), ('hands_full', None, [p, i]), ('hands_go', f, [p, f, f, f])) + ((('eye_new', p, []), ('eye_carry', None, [p, f, f, f]), ('eye_go', None, [p, D, D])) if 'DriveEye' in names else ()):
+        for n, res, args in (('car_new', p, [i]), ('car_parts', None, [p] + [i] * 5 + [f]), ('car_free', None, [p]), ('car_ask', f, [p, f]), ('car_place', None, [p, f, f, f]), ('car_start', None, [p] + [f] * 5), ('car_road', None, [p] + [f] * 5 + [i]), ('car_ahead', None, [p, f, f]), ('car_noon', None, [p, i]), ('car_wheel', None, [p, f]), ('car_rail', None, [p, i] + [f] * 5), ('car_help', None, [p, f, f, f]), ('car_kick', None, [p, f, f]),
+                             ('car_go', None, [p, f, f, f, f, FP, D]), ('hands_new', p, [i]), ('hands_full', None, [p, i]), ('hands_go', f, [p, f, f, f])) + ((('eye_new', p, []), ('eye_carry', None, [p, f, f, f]), ('eye_road', None, [p, i, f, f, f, f]), ('eye_go', None, [p, D, D])) if 'DriveEye' in names else ()):
             q = getattr(L, n); q.restype = res; q.argtypes = args
         _lib[k] = L
     return _lib[k]
@@ -58,6 +61,7 @@ EYE_GLUE = r'''
 extern "C" {
 void eye_carry(DriveEye *e, float a, float b, float c) { e->carry(a, b, c); }
 DriveEye *eye_new() { return new DriveEye(); }
+void eye_road(DriveEye *e, int steady, float yaw, float bend, float place, float open) { e->steady = steady; e->roadOn = 1; e->roadYaw = yaw; e->roadBend = bend; e->place = place; e->open = open; }
 // in: dt, car yaw u v r ax ay z climb gas, look round, up, x, y of the car; out: eye from the car, yaw, pitch, fov, then the eye in inches as the picture gets it
 void eye_go(DriveEye *e, double *q, double *o) { e->step(q[0], q[1], q[2], q[3], q[4], q[5], q[6], q[7], q[8], q[9], q[10], q[11], 5.98, 1.9, 4.0, 1.6, 0.2, 1);
   o[0] = e->eye.x; o[1] = e->eye.y; o[2] = e->eye.z; o[3] = e->yaw; o[4] = e->pitch; o[5] = e->fov; o[9] = e->hd;
@@ -77,6 +81,7 @@ class Car:
         for n, v in zip(NAMES, s.o): setattr(s, n, v)
         return s
     def road(s, yaw=0.0, bend=0.0, crest=0.0, gl=0.0, gr=0.0, parked=False): s.L.car_road(s.c, yaw, bend, crest, gl, gr, int(parked))
+    def ahead(s, soon, tight): s.L.car_ahead(s.c, soon, tight)
     def ask(s, bend): return s.L.car_ask(s.c, bend)
     def kick(s, v, r): s.L.car_kick(s.c, v, r)
     def rail(s, gap, px=0.0, py=0.0, nx=0.0, ny=1.0): s.L.car_rail(s.c, 1, px, py, nx, ny, gap)

@@ -43,8 +43,10 @@ def drive(kind, kmh, rnd, help=1.0, old=False, secs=10, rough=False):
         if free and abs(slip) > 12: bad['slides over 12 degrees'] = 1
         if free and abs(slip) > 30: bad['spins'] = 1
         if free and abs(acc) > (500 if c.u > 14 else 800): bad['snaps round'] = 1
-        if free and since > 0.45 and own * want < -0.05 and w.head * want < 0.01: bad['turns against a held arrow'] = 1
-        if free and since > 0.3 and want == 0 and abs(own) > 0.2 and own * w.head > 0: bad['turns on after the thumb is lifted'] = 1
+        if free and since > 0.45 and own * want < -0.05 and w.head * want < 0.01 and (w.lat - 1.8) * want < 3.2:          # (beside the rail it is held into, it lines up with it)
+            bad['turns against a held arrow'] = 1
+        if free and since > 0.3 and want == 0 and abs(own) > 0.2 and own * w.head > 0 and own * (w.lat - 1.8) > (0 if abs(w.lat - 1.8) > 2.9 else -9):          # (full help brings it back off the stones)
+            bad['turns on after the thumb is lifted'] = 1
         if abs(w.cam) > 25 and c.u > 3: bad['the camera falls 25 degrees behind'] = 1
         if abs(c.pitchB) > 0.0425 or abs(c.rollB) > 0.0455 or abs(c.heave) > 0.045: bad['the body leaves its picture'] = 1
         stuck = stuck + dt if g and not b and abs(c.u) < 1 else 0
