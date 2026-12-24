@@ -128,6 +128,7 @@ struct SLFlash: Equatable { var title: String; var under: String; var good: Bool
 // MARK: - The course of the game
 
 final class SLFlow: ObservableObject {
+    static var roadLoadedAfter: Double = 0                                 // seconds the start screen waited for the whole road (drive-status.json)
     static let shared = SLFlow()
     enum Phase { case title, countdown, driving, paused, results, photo }
     enum Mode { case trial, free }
@@ -364,13 +365,23 @@ final class SLFlow: ObservableObject {
         waited += s
         let want: Double = steady > 12 ? 0.4 : min(0.36, 0.1 + waited * 0.05)
         if want > loaded + 0.02 { loaded = want }
-        if steady > 12 { ready = true; road(); trouble = ""; mix(); return }
+        if steady > 12 {
+            // (nobody drives off before the whole road is in memory: at speed he would overtake the loading. Not longer than 75 s, and not where the phone has no room for all of it.)
+            let left: Int = Playback.shared?.roadLeft ?? 0
+            if SL.menu, left > 0, waited < 75, !LaunchArgs.all.contains("-start-early") {
+                line(left); let part: Int = Int((loaded * 100).rounded(.down)); say("Loading the road: \(part) %"); return
+            }
+            loaded = 1; SLFlow.roadLoadedAfter = waited; ready = true; trouble = ""; mix(); return
+        }
         if waited > 40 { say("The coast did not load. Close SALTLINE and open it again.") } else if waited > 12 { say("Still loading. The first start takes longer.") }
     }
     /// The rest of the line: the kilometre's pictures coming into memory behind the start screen (all there: 1). Asked twice a second by the start screen.
     func road() {
         guard ready else { return }
-        let left: Int = Playback.shared?.roadLeft ?? 0; roadMost = max(roadMost, left)
+        line(Playback.shared?.roadLeft ?? 0)
+    }
+    private func line(_ left: Int) {
+        roadMost = max(roadMost, left)
         let share: Double = left == 0 ? 1 : 1 - Double(left) / Double(max(1, roadMost)); let to: Double = 0.4 + 0.6 * share
         if to > loaded + 0.004 { loaded = to }
     }

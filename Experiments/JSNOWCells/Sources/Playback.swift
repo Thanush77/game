@@ -555,7 +555,7 @@ final class Playback {
     /// The whole road in memory: where the phone has room for all of its pictures (and 900 MB more), every one is read at the start, while the start
     /// screen stands, and none while the car drives. -playback-stream: only those near the car, as before; so too after a memory warning.
     private var roadAsked = false, allHeld = false, allWanted = !LaunchArgs.all.contains("-playback-stream") && !LaunchArgs.all.contains("-playback-mb"), roadBytes = 0
-    private let quiet: OperationQueue = { let q = OperationQueue(); q.name = "saltline.playback.road"; q.maxConcurrentOperationCount = 2; q.qualityOfService = .utility; return q }()
+    private let quiet: OperationQueue = { let q = OperationQueue(); q.name = "saltline.playback.road"; q.maxConcurrentOperationCount = 5; q.qualityOfService = .userInitiated; return q }()          // (read while the start screen stands: as fast as the phone can)
     private var warned: NSObjectProtocol?
     private func room() -> Bool {
         if !allWanted || views.count < 2 { return false }
