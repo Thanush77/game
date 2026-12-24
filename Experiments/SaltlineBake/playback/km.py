@@ -1,4 +1,4 @@
-"""The kilometre's views, fetched and put together. python3 km.py list RUN  |  fetch REPO RUN JOB dir  |  join REPO RUN out
+"""The kilometre's views, fetched and put together. python3 km.py list RUN  |  fetch REPO RUN JOB dir  |  join REPO RUN out  |  keep OLD NEW
 KM names the jobs (JOB S0 FROM TO STEP); a job's views lie on branch saltline-km-RUN-JOB; its phone files go to saltline-kmp-RUN-JOB."""
 import json, os, subprocess, sys, glob, shutil
 HERE = os.path.dirname(os.path.abspath(__file__)); KM = os.path.join(HERE, '..', 'KMPACK')          # (the plan stands in KMPACK, so KM is free for the next pictures)
@@ -30,6 +30,20 @@ elif sys.argv[1] == 'fetch':
             g = os.path.join(to, os.path.basename(f))
             if os.path.exists(g) and os.path.basename(f)[0] in 'vcd': shutil.move(f, g); n += 1
         shutil.rmtree(t, ignore_errors=True); print('run', p, 'replaced', n, 'files')
+elif sys.argv[1] == 'keep':
+    # keep OLD NEW: a pack of views alone (no car in it) takes everything else from the folder it replaces: linked, not copied, so it takes no room
+    import re
+    old, new = sys.argv[2:4]; a, b = (json.load(open(os.path.join(d, 'index.json'))) for d in (old, new)); n = 0
+    for k in a:
+        if k not in b and k != 'soft': b[k] = a[k]
+    for root, _, files in os.walk(old):
+        for f in files:
+            r = os.path.relpath(os.path.join(root, f), old); t = os.path.join(new, r)
+            if r in ('index.json', 'km-run.txt') or re.fullmatch(r'v\d+(-b)?\.(astc|q)', r) or os.path.exists(t): continue
+            os.makedirs(os.path.dirname(t), exist_ok=True); n += 1
+            try: os.link(os.path.join(root, f), t)
+            except OSError: shutil.copy2(os.path.join(root, f), t)
+    json.dump(b, open(os.path.join(new, 'index.json'), 'w')); print('taken over from the old pictures:', n, 'files; car places', len((b.get('car') or {}).get('views', [])))
 elif sys.argv[1] == 'join':
     # (what is there is asked of the repository, so this also works where no KM file lies: on the Mac)
     url, run, out = sys.argv[2:5]; ix = None; miss = []; there = subprocess.run(['git', 'ls-remote', url, 'refs/heads/saltline-kmp-%s-*' % run], capture_output=True, text=True, check=True).stdout.split()

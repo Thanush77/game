@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 20
+      max-parallel: 2          # (the ring's pictures and the checks run beside it)
       matrix: { job: '${{ fromJSON(needs.list.outputs.jobs) }}' }
     steps:
       - uses: actions/checkout@v4
@@ -32,7 +32,7 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}', RUN: '${{ needs.list.outputs.run }}', J: '${{ matrix.job.n }}', PB_ONLY: '${{ matrix.job.only }}' }
         run: |
           set -e
-          URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"; CARRUN=$(grep -E '^CARRUN=' Experiments/SaltlineBake/KMPACK | cut -d= -f2 || true); PR=$(grep -E '^PATCHRUN=' Experiments/SaltlineBake/KMPACK | cut -d= -f2 | tr -dc 0-9 || true); B=saltline-kmp-$RUN$CARRUN$PR-$J          # (with the car of run CARRUN: the two numbers one after the other)
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"; CARRUN=$(grep -E '^CARRUN=' Experiments/SaltlineBake/KMPACK | cut -d= -f2 || true); PR=$(grep -E '^PATCHRUN=' Experiments/SaltlineBake/KMPACK | cut -d= -f2 | tr -dc 0-9 || true); NO=$(grep -E '^PACK=' Experiments/SaltlineBake/KMPACK | cut -d= -f2 | tr -dc 0-9 || true); B=saltline-kmp-$RUN$CARRUN$PR$NO-$J          # (with the car of run CARRUN: the two numbers one after the other; PACK: a number of its own for another way of cutting the same views)
           if git ls-remote --exit-code "$URL" refs/heads/$B >/dev/null; then echo "there already"; exit 0; fi
           cd Experiments/SaltlineBake; grep -E '^[A-Z_]+=' KMPACK | sed -E 's/=(.*)/="\1"/' > /tmp/env || true; set -a; . /tmp/env; set +a
           python3 playback/km.py fetch "$URL" $RUN $J ~/v; ls ~/v | wc -l; mkdir -p ~/lay ~/pub

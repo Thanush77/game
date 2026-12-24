@@ -19,6 +19,8 @@ export KM_TMP=$STREAM/km-fetching; rm -rf $KM_TMP; mkdir -p $KM_TMP
 echo "fetching the kilometre's pictures (run $RUN)"
 python3 $HERE/../SaltlineBake/playback/km.py join https://github.com/Thanush77/game.git $RUN $KM_TMP/playback || { echo "the pictures could not be fetched; the ones that are here stay"; rm -rf $KM_TMP; exit 1; }
 if grep -q '"views": \[\]' $KM_TMP/playback/index.json; then echo "no views came"; rm -rf $KM_TMP; exit 1; fi
+# (a pack of views alone keeps the car, and whatever else lies there, of the one before it)
+if [[ -f $STREAM/playback/index.json ]] && ! grep -q '"car"' $KM_TMP/playback/index.json; then python3 $HERE/../SaltlineBake/playback/km.py keep $STREAM/playback $KM_TMP/playback || { rm -rf $KM_TMP; exit 1; }; fi
 echo -n $RUN > $KM_TMP/playback/km-run.txt
 [[ -d $STREAM/playback ]] && mv $STREAM/playback $STREAM/playback-before-$(date +%Y%m%d-%H%M%S)
 mv $KM_TMP/playback $STREAM/playback; rm -rf $KM_TMP; echo "the kilometre's pictures are here: $(du -sh $STREAM/playback | cut -f1)"

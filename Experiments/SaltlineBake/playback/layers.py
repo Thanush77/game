@@ -3,13 +3,14 @@
   python3 layers.py test FOLDER OUT              every held-out frame t* against the phone's picture
   python3 layers.py frame FOLDER OUT S SIDE UP FILE
 See layers.c for what a piece is; README.md, 'Layers', for the whole."""
-import numpy as np, cv2, json, os, sys, glob, math, ctypes, subprocess
-HERE = os.path.dirname(os.path.abspath(__file__)); SO = '/tmp/layers.so'
-if not os.path.exists(SO): subprocess.run(['gcc', '-O3', '-march=native', '-ffast-math', '-fopenmp', '-shared', '-fPIC', os.path.join(HERE, 'layers.c'), '-o', SO], check=True)
+import numpy as np, cv2, json, os, sys, glob, math, ctypes, subprocess, hashlib
+HERE = os.path.dirname(os.path.abspath(__file__)); SO = '/tmp/layers2-%s.so' % hashlib.md5(open(os.path.join(HERE, 'layers.c'), 'rb').read()).hexdigest()[:10]
+if not os.path.exists(SO): subprocess.run(['gcc', '-O3', '-march=native', '-ffast-math', '-fopenmp', '-shared', '-fPIC', os.path.join(HERE, 'layers.c'), '-o', SO, '-lm'], check=True)
 L = ctypes.CDLL(SO); P = lambda a: a.ctypes.data_as(ctypes.c_void_p); F = ctypes.c_float
 QT = np.dtype([('x', '<u2'), ('y', '<u2'), ('s', '<u2'), ('flag', '<u2'), ('w0', '<f4'), ('wx', '<f4'), ('wy', '<f4')])
 LN = math.log(40000.0); STEP = 3.0; SIDE = float(os.environ.get('PB_SIDE', '0.35')); TOL = float(os.environ.get('PB_TOL', '1.2')); JUMP = 1.12
 CONF = (0.004, 0.0005); KEEP = 0.03; T0, T1 = [float(x) for x in os.environ.get('PB_MIX', '0.0 0.6').split()]
+SOFT = os.environ.get('PB_SOFT', '') == '1'          # soft edges (matte in layers.c; Playback.swift draws them with "soft": 1 in index.json)
 SMALL = int(os.environ.get('PB_SMALL', '8')); BSMALL = int(os.environ.get('PB_BSMALL', '16'))
 def inv_depth(q): return np.where(q == 0, 0.0, 2.0 * np.exp(-(q.astype(np.float32) - 1.0) / 65534.0 * LN)).astype(np.float32)
 def quads(w, use, f, big=64, small=8, tol=TOL, side=SIDE, near=None):
@@ -28,13 +29,23 @@ class Views:
         n = os.path.join(s.d, s.v[k]['name'])
         if k in s.c: return s.c[k]
         if os.path.exists(n + '.z.npz'):
-            w = inv_depth(np.load(n + '.z.npz')['q'])
+            w = s.raw(k)
             # an outline's pixels hold both colours but one depth: they go with the nearer thing (else a thread of its colour stays behind)
             d = cv2.dilate(w, np.ones((3, 3), np.uint8)); d = np.where(d > w * JUMP + 1e-4, d, w)
             if os.environ.get('PB_CLEAN'):          # specks of a leaf no wider than a pixel or two go with what is round them (fewer loose dots at palm edges, 6 % fewer pieces)
                 m = cv2.medianBlur(d, 5); d = np.where(np.abs(d - m) > 0.12 * np.maximum(d, m) + 1e-4, m, d)
             s.c[k] = d; return s.c[k]
         g = s.v[k]['grid']; q = np.fromfile(n + '.d16', np.uint16).reshape(g[1], g[0]); return cv2.resize(inv_depth(q), (s.W, s.H), interpolation=cv2.INTER_NEAREST)
+    def raw(s, k):
+        '''1/z as rendered; with PB_CLUMP='radius band' the blades of a clump at one depth (layers.c clump)'''
+        n = os.path.join(s.d, s.v[k]['name']) + '.z.npz'; z = np.load(n); w = inv_depth(z['q']); c = os.environ.get('PB_CLUMP')
+        if c and 'k' in z.files: r, b = c.split(); o = np.zeros_like(w); L.lonely(P(w), P(np.ascontiguousarray(z['k'])), w.shape[1], w.shape[0], P(o)); w = o; o = np.zeros_like(w); L.clump(P(w), P(np.ascontiguousarray(z['k'])), w.shape[1], w.shape[0], int(r), F(float(b)), 3, P(o)); w = o
+        return w
+    def pure(s, k):
+        '''255 where a pixel and all round it show one surface'''
+        if (k, 'p') not in s.c: w = s.raw0(k); s.c[k, 'p'] = np.where(cv2.dilate(w, np.ones((3, 3), np.uint8)) > cv2.erode(w, np.ones((3, 3), np.uint8)) * JUMP + 1e-4, 0, 255).astype(np.uint8)
+        return s.c[k, 'p']
+    def raw0(s, k): return inv_depth(np.load(os.path.join(s.d, s.v[k]['name']) + '.z.npz')['q'])
     def kind(s, k):
         f = os.path.join(s.d, s.v[k]['name'] + '.z.npz')
         if not os.path.exists(f): return None
@@ -70,7 +81,14 @@ def pushpull(v, m):
     return out[..., 0] if one else out
 def erode(w, r): return cv2.erode(w, np.ones((2 * r + 1, 2 * r + 1), np.uint8))
 def pack(V, k, out):
-    m = V.v[k]; W, H, f = V.W, V.H, V.f; w = V.depth(k); pic = V.pic(k); near = np.zeros((H, W), np.uint8); front = quads(w, None, f, small=SMALL, near=near); front = front[np.argsort(front['flag'] > 0, kind='stable')]
+    m = V.v[k]; W, H, f = V.W, V.H, V.f; w = V.depth(k); pic = V.pic(k); near = np.zeros((H, W), np.uint8); front = quads(w, None, f, small=SMALL, near=near); front = front[np.argsort(front['flag'] > 0, kind='stable')]; rgba = None
+    if SOFT:
+        q = front[front['flag'] > 0]; d = np.zeros((H + 1, W + 1), np.int32); x0, y0 = q['x'].astype(int), q['y'].astype(int); x1, y1 = np.minimum(x0 + q['s'], W), np.minimum(y0 + q['s'], H)
+        for a, b, g in ((y0, x0, 1), (y1, x0, -1), (y0, x1, -1), (y1, x1, 1)): np.add.at(d, (a, b), g)
+        near[d.cumsum(0).cumsum(1)[:H, :W] == 0] = 0          # (only a square with an edge in it has a nearer and a farther half)
+        rgba = np.zeros((H, W, 4), np.uint8); alone = np.zeros((H, W), np.uint8); under = np.zeros((H, W, 4), np.uint8); L.matte(P(V.raw(k)), P(np.ascontiguousarray(w)), P(near), P(np.ascontiguousarray(pic)), W, H, F(JUMP), P(rgba), P(alone), P(under))
+        ii = cv2.integral((rgba[..., 3] < 250).astype(np.uint8)); x0, y0 = front['x'].astype(int), front['y'].astype(int); x1, y1 = np.minimum(x0 + front['s'] + 1, W), np.minimum(y0 + front['s'] + 1, H); x0, y0 = np.maximum(x0 - 1, 0), np.maximum(y0 - 1, 0)          # (and the pixel round it: a piece is drawn a little larger than its square, and one of these kinds keeps to its own pixels)
+        front['flag'] |= ((front['flag'] == 0) & (ii[y1, x1] - ii[y0, x1] - ii[y1, x0] + ii[y0, x0] > 0)).astype(np.uint16); front = front[np.argsort(front['flag'] > 0, kind='stable')]          # (a square all of one thing with its outline in it is drawn as a nearer half too)
     # ---- what lies behind, at half size. Behind(p): the picture has something farther within the way p travels before the next view
     hw, hh = W // 2, H // 2; w2 = cv2.erode(w, np.ones((2, 2), np.uint8))[::2, ::2][:hh, :hw]; near2 = cv2.dilate(w, np.ones((2, 2), np.uint8))[::2, ::2][:hh, :hw]
     yy, xx = np.mgrid[0:hh, 0:hw]; K = (np.hypot(xx - hw / 2, yy - hh / 2) * STEP + f / 2 * SIDE).astype(np.float32)
@@ -79,7 +97,12 @@ def pack(V, k, out):
         mn = erode(w2, r); mv = K * (near2 - mn); hit = (near2 > mn * JUMP + 1e-4) & (mv > r * 0.5) | ((r == 3) & (near2 > mn * JUMP + 1e-4)); need |= hit.astype(np.uint8); far = np.where(hit, mn, far)
     mn = erode(w2, 6); isfar = near2 <= np.minimum(far, np.where(need > 0, mn, far)) * 1.35 + 1e-4           # these pixels belong to what lies behind
     isfar &= (need > 0) | (near2 <= w2 * JUMP + 1e-4); bw = pushpull(np.where(isfar, w2, 0), isfar); bw = np.where(isfar, w2, np.minimum(bw, near2)); bw = np.where(bw < 2e-4, 0, bw)
-    small = cv2.resize(pic, (hw, hh), interpolation=cv2.INTER_AREA); col = np.where(isfar[..., None], small, 0).astype(np.float32); known = isfar.astype(np.uint8)
+    small = cv2.resize(pic, (hw, hh), interpolation=cv2.INTER_AREA)
+    if SOFT:          # its colours only from pixels that show nothing else (no thread of the leaf in front stays on the sky behind it), and under an outline what matte found there
+        pad = ((alone > 0) & (np.abs(w - np.repeat(np.repeat(bw, 2, 0), 2, 1)[:H, :W]) < 0.2 * w + 1e-4)).astype(np.float32) if (hh * 2, hw * 2) == (H, W) else (alone > 0).astype(np.float32); un = (under[..., 3] == 255).astype(np.float32); half = lambda i: cv2.resize(i, (hw, hh), interpolation=cv2.INTER_AREA)
+        m1, m2 = half(pad), half(un); c1, c2 = half(pic.astype(np.float32) * pad[..., None]), half(under[..., :3].astype(np.float32) * un[..., None]); clean = isfar & (m1 > 0.2); edge2 = (m2 > 0.2) & ~clean
+        small = np.where(clean[..., None], c1 / np.maximum(m1, 1e-3)[..., None], np.where(edge2[..., None], c2 / np.maximum(m2, 1e-3)[..., None], small)); isfar = clean | edge2
+    col = np.where(isfar[..., None], small, 0).astype(np.float32); known = isfar.astype(np.uint8)
     lost = (need > 0) & ~isfar                 # behind something: what do the neighbours see there?
     for j in (k + 1, k + 2, k - 1, k + 3, k - 2):
         if not 0 <= j < len(V.v) or not lost.any(): continue
@@ -87,6 +110,7 @@ def pack(V, k, out):
         z, uv, what = paint([(fj, 1, nj)], W, H, f, V.v[j], m, f / 2, hw, hh); ok = lost & (what > 0) & (np.abs(z - bw) < 0.18 * bw + 2e-3) & (z < near2 * 0.95)
         # not a pixel off the picture's rim, which is smeared
         ok &= (uv[..., 0] > 4) & (uv[..., 0] < W - 4) & (uv[..., 1] > 4) & (uv[..., 1] < H - 4)
+        if SOFT: ok &= sample(V.pure(j), uv, W, H) > 200          # (and not one that shows two things)
         c = sample(V.pic(j), uv, W, H); col[ok] = c[ok]; bw = np.where(ok, z, bw); known[ok] = 1; lost &= ~ok; seen = known
     # (the ring, ring.py: pictures taken from other places round the car. Of all they show behind the near thing, the nearest surface: it is really there)
     if getattr(V, 'others', None):
@@ -102,7 +126,10 @@ def pack(V, k, out):
         # specks of single leaves among it would stand there as little plates: evened out
         k9 = lambda a: cv2.medianBlur(a.astype(np.float32), 5); m9 = (need > 0) & ~isfar; bw = np.where(m9, k9(k9(bw)), bw); bw = np.where((need > 0) & ~isfar, np.minimum(bw, near2 * 0.96), bw); c9 = pushpull(col, known); c9 = np.dstack([cv2.medianBlur(c9[..., q].clip(0, 255).astype(np.uint8), 5) for q in range(3)]); col = np.where((m9 & (known > 0))[..., None], c9, col)
     fill = pushpull(col, known); col = np.where(known[..., None] > 0, col, fill)
-    grown = cv2.dilate(need, np.ones((5, 5), np.uint8)); b8 = col.clip(0, 255).astype(np.uint8)
+    grown = cv2.dilate(need, np.ones((9, 9) if SOFT else (5, 5), np.uint8)); b8 = col.clip(0, 255).astype(np.uint8)
+    if SOFT:          # the outline's own colour once more, so that it and what now lies behind it give the picture back
+        b1 = cv2.resize(b8, (W, H), interpolation=cv2.INTER_LINEAR).astype(np.float32); al = rgba[..., 3].astype(np.float32) / 255; e = (al > 0) & (al < 1); d = pic[e].astype(np.float32) - b1[e]; K5 = np.ones((int(os.environ.get('PB_K', '5')),) * 2, np.uint8); hi, dn = cv2.dilate(pic, K5)[e].astype(np.float32), cv2.erode(pic, K5)[e].astype(np.float32); lo = np.where(d > 0, d / np.maximum(np.maximum(hi, pic[e]) - b1[e], np.abs(d) + 1e-3), -d / np.maximum(b1[e] - np.minimum(dn, pic[e]), np.abs(d) + 1e-3)).max(-1); ae = np.clip(np.maximum(al[e], lo), 0.06, 1); rgba[e] = np.concatenate([(b1[e] + d / ae[:, None]).clip(0, 255), ae[:, None] * 255], 1) + 0.5
+    if SOFT: grown = None          # (everywhere: where two pieces part there is always something under them, never a black pixel)
     back = quads(bw, grown, f / 2, small=BSMALL // 2, big=32, tol=TOL * 1.0, side=SIDE)
     for n in ('x', 'y', 's'): back[n] *= 2
     back['wx'] /= 2; back['wy'] /= 2
@@ -131,6 +158,7 @@ def pack(V, k, out):
             for v in (1, 2): tag = np.where((fl0 == fl) & (share(part & (kd == v)) * 2 > tot), v, tag)
         front['flag'] = fl0 | (tag << 3).astype(np.uint16); print('  the wind moves %d pieces, the water %d' % ((tag == 1).sum(), (tag == 2).sum()))
     n = os.path.join(out, m['name']); front.tofile(n + '.front'); back.tofile(n + '.back'); cv2.imwrite(n + '-back.png', b8); cv2.imwrite(n + '-near.png', np.where(near == 1, 0, 255).astype(np.uint8))
+    if SOFT: cv2.imwrite(n + '-rgba.png', rgba)
     json.dump(dict(m, front=len(front), edge=int(((front['flag'] & 7) > 0).sum()), backn=len(back)), open(n + '.layers.json', 'w'))
     print(m['name'], 'front', len(front), 'of them at edges', int(((front['flag'] & 7) > 0).sum()), 'back', len(back), 'behind %.1f%% of the picture, of it %.1f%% guessed' % (need.mean() * 100, lost.sum() / max(need.sum(), 1) * 100), flush=True)
 def cut_box(V, m):
@@ -177,11 +205,12 @@ def publish(V, out, pub):
     for v in (V.v[k] for k in mine(V)):
         n = v['name']; m = json.load(open(os.path.join(out, n + '.layers.json'))); src = os.path.join(V.d, n + '.png'); tmp = None
         if not os.path.exists(src): src = os.path.join(V.d, n + '.jpg')
-        rgba = os.path.join(out, n + '-rgba.png'); cv2.imwrite(rgba, np.dstack([cv2.imread(src), cv2.imread(os.path.join(out, n + '-near.png'), 0)])); astc(rgba, os.path.join(pub, n + '.astc'), os.environ.get('PB_BLOCK', '6x6'))
+        rgba = os.path.join(out, n + '-rgba.png'); SOFT or cv2.imwrite(rgba, np.dstack([cv2.imread(src), cv2.imread(os.path.join(out, n + '-near.png'), 0)])); astc(rgba, os.path.join(pub, n + '.astc'), os.environ.get('PB_BLOCK', '6x6'))
         astc(os.path.join(out, n + '-back.png'), os.path.join(pub, n + '-b.astc'), '8x8')
         open(os.path.join(pub, n + '.q'), 'wb').write(open(os.path.join(out, n + '.front'), 'rb').read() + open(os.path.join(out, n + '.back'), 'rb').read())
         vs.append(dict(name=n, s=v['s'], pos=v['pos'], right=v['right'], up=v['upv'], forward=v['forward'], front=m['front'], edge=m['edge'], back=m['backn']))
     ix = dict(version=2, unit="metres, z up (the level's own axes)", size=[V.W, V.H], tanH=V.v[0]['tanH'], tanV=V.v[0]['tanV'], grow=0.75, views=vs)
+    if SOFT: ix['soft'] = 1
     if os.path.exists(os.path.join(out, 'car.json')):
         ix['car'] = json.load(open(os.path.join(out, 'car.json')))
         for c in {c['name']: c for c in ix['car']['views']}.values():
