@@ -104,6 +104,12 @@ final class Playback {
     private let stiffCar = LaunchArgs.all.contains("-playback-stiff-car")
     /// index.json, car.mesh: the car's pictures are cut into surfaces (NAME-c.astc, NAME.m). -playback-old-car: in square pieces, as in the morning of 24 December (needs NAME.astc).
     private var carMesh = false; private let oldCar: Bool = LaunchArgs.all.contains("-playback-old-car") || LaunchArgs.all.contains("-playback-stiff-car")
+    /// The springs' pitch as it is shown: the nose goes down by 1.3 degrees at most, softly; further, and the wing would rise over the side mirrors (-deep-dive: 2.6).
+    private static let deepDive: Bool = LaunchArgs.all.contains("-deep-dive")
+    private static func shownPitch(_ x: Float) -> Float {
+        let p: Float = x * 1.05; if p >= 0 { return min(0.045, p) }
+        if deepDive { return max(-0.045, p) }; let most: Float = 0.022; return -most * tanh(-p / most)
+    }
     /// The car's own uniforms: the stored picture's camera in the car's axes, and where body and wheels stand now on the screen.
     private func alive(_ c: CarView, vp: simd_float4x4, now: (SIMD3<Float>, Float, Float, Float)) -> KU {
         let m: Motion = Playback.motion; let ck: Float = cos(c.yaw), sk: Float = sin(c.yaw)
@@ -112,7 +118,7 @@ final class Playback {
         let cn: Float = cos(now.1) * inchesPerMetre, sn: Float = sin(now.1) * inchesPerMetre
         let place = simd_float4x4(SIMD4<Float>(cn, sn, riseNow.x * inchesPerMetre, 0), SIMD4<Float>(-sn, cn, riseNow.y * inchesPerMetre, 0), SIMD4<Float>(0, 0, inchesPerMetre, 0), SIMD4<Float>(now.0 * inchesPerMetre, 1))
         // (the springs' own angles, the lean a little more than it is: in a bend taken at 1.2 g the body stands over by two degrees and a half)
-        let p: Float = max(-0.045, min(0.045, m.pitch * 1.05)), r: Float = max(-0.06, min(0.06, m.roll * 1.3)), up: Float = max(-0.05, min(0.05, m.heave * 1.3))
+        let p: Float = Playback.shownPitch(m.pitch), r: Float = max(-0.06, min(0.06, m.roll * 1.3)), up: Float = max(-0.05, min(0.05, m.heave * 1.3))
         let cp: Float = cos(p), sp: Float = sin(p), cr: Float = cos(r), sr: Float = sin(r); let axis: Float = 0.28          // (it rolls about a line this high)
         let nose = simd_float4x4(SIMD4<Float>(cp, 0, sp, 0), SIMD4<Float>(0, 1, 0, 0), SIMD4<Float>(-sp, 0, cp, 0), SIMD4<Float>(0, 0, axis + up, 1))
         let lean = simd_float4x4(SIMD4<Float>(1, 0, 0, 0), SIMD4<Float>(0, cr, sr, 0), SIMD4<Float>(0, -sr, cr, 0), SIMD4<Float>(0, 0, 0, 1))
@@ -329,13 +335,13 @@ final class Playback {
     }
     // ---- The car in surfaces (24 December, later: playback/recar.py): far things (mirrors, front wings), wheels, body, wing, each whole behind the next
     // one, drawn in this order as meshes in the car's own axes. at: a tenth of a millimetre; kind: 0 the body, 1 and 2 the left and the right wheel
-    // (they stay on the road), + 4 a flank carried on from the outline; uv: 1/32 pixel of the picture of all surfaces; off: from the stored view's pixels to its pixels.
+    // (they stay on the road), + 4 a side of it, shown when it turns, + 8 mirrors and doors from a picture taken higher up; uv: 1/32 pixel of the picture of all surfaces; off: from the stored view's pixels to its pixels.
     struct PMI { packed_short4 at; packed_ushort2 uv; packed_short2 off; };
     struct PMV { float4 position [[position]]; float2 uv; float3 loc; float2 off [[flat]]; int kind [[flat]]; };
     vertex PMV pm_vert(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], constant PKU &k [[buffer(2)]], const device PMI *corners [[buffer(0)]], constant float4 &m [[buffer(3)]]) {
         const device PMI &q = corners[vid]; float3 at = float3(float(q.at.x), float(q.at.y), float(q.at.z)) * 1e-4; int kind = int(q.at.w);
         float4 p = (kind & 3) != 0 ? k.frame * float4(at, 1.0) : k.body * float4(at, 1.0);
-        PMV r; r.position = p; float far = p.w + ((kind & 4) != 0 ? 2.0 : 0.0); r.position.z = p.w * (u.p.y + u.p.z * (1.0 - u.p.w / far));          // (the sides give way to all that the picture from behind shows)
+        PMV r; r.position = p; float far = p.w + ((kind & 4) != 0 ? 2.0 : (kind & 8) != 0 ? 1.0 : 0.0); r.position.z = p.w * (u.p.y + u.p.z * (1.0 - u.p.w / far));          // (the sides give way to all that the picture from behind shows)
         r.uv = float2(float(q.uv.x), float(q.uv.y)) * m.xy / 32.0; r.loc = at; r.off = float2(float(q.off.x), float(q.off.y)); r.kind = kind; return r;
     }
     static inline float2 pm_uv(float3 at, float2 off, constant PBU &u, constant PKU &k, constant float4 &m) {
@@ -1153,7 +1159,7 @@ final class Playback {
     private func standing(_ now: (SIMD3<Float>, Float, Float, Float)) -> CarShadow.Stand {
         var body = matrix_identity_float4x4
         if !stiffCar {
-            let m: Motion = Playback.motion; let p: Float = max(-0.045, min(0.045, m.pitch * 1.05)), r: Float = max(-0.06, min(0.06, m.roll * 1.3)), up: Float = max(-0.05, min(0.05, m.heave * 1.3))
+            let m: Motion = Playback.motion; let p: Float = Playback.shownPitch(m.pitch), r: Float = max(-0.06, min(0.06, m.roll * 1.3)), up: Float = max(-0.05, min(0.05, m.heave * 1.3))
             let cp: Float = cos(p), sp: Float = sin(p), cr: Float = cos(r), sr: Float = sin(r); let axis: Float = 0.28
             let nose = simd_float4x4(SIMD4<Float>(cp, 0, sp, 0), SIMD4<Float>(0, 1, 0, 0), SIMD4<Float>(-sp, 0, cp, 0), SIMD4<Float>(0, 0, axis + up, 1))
             let lean = simd_float4x4(SIMD4<Float>(1, 0, 0, 0), SIMD4<Float>(0, cr, sr, 0), SIMD4<Float>(0, -sr, cr, 0), SIMD4<Float>(0, 0, 0, 1))

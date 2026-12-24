@@ -6,7 +6,7 @@ import numpy as np, cv2, json, os, sys, glob, ctypes, subprocess, struct, warnin
 warnings.filterwarnings('ignore'); HERE = os.path.dirname(os.path.abspath(__file__)); SO = os.path.join(os.environ.get('RECAR_TMP', '/tmp'), 'recar-%d.so' % os.getuid())
 if not os.path.exists(SO) or os.path.getmtime(SO) < os.path.getmtime(os.path.join(HERE, 'recar.c')): subprocess.run(['gcc', '-O3', '-shared', '-fPIC', os.path.join(HERE, 'recar.c'), '-o', SO + '.%d' % os.getpid(), '-lm'], check=True); os.replace(SO + '.%d' % os.getpid(), SO)
 C = ctypes.CDLL(SO); P_ = lambda a: a.ctypes.data_as(ctypes.c_void_p); N = 1024
-FAR, WHEEL, BODY, WING = 1, 2, 3, 4; BODYKIND, LEFT, RIGHT, SKIRT = 0, 1, 2, 4; WX, WZ, WR = -1.2533, 0.36, 0.35          # (the rear axle; its tyres' radius)
+FAR, WHEEL, BODY, WING = 1, 2, 3, 4; BODYKIND, LEFT, RIGHT, SKIRT, ALWAYS = 0, 1, 2, 4, 8; WX, WZ, WR = -1.2533, 0.36, 0.35          # (the rear axle; its tyres' radius)
 VT = np.dtype([('at', '<i2', 3), ('kind', '<i2'), ('uv', '<u2', 2), ('off', '<i2', 2)])
 def box(r): return np.ones((2 * r + 1, 2 * r + 1), np.uint8)
 def grow(m, r): return cv2.dilate(m.astype(np.uint8), box(r)) > 0
@@ -29,10 +29,17 @@ class Place:
         X = round(c[0] * s.W); Y = s.H - round(c[2] * s.H) - h; ys, xs = np.nonzero(a[..., 3] > 0.02); s.x0, s.y0 = X + max(0, xs.min() - 24), Y + max(0, ys.min() - 24); a, z = a[s.y0 - Y:, s.x0 - X:], z[s.y0 - Y:, s.x0 - X:]
         pad = lambda q: np.pad(q[:N, :N], [(0, max(0, N - q.shape[0])), (0, max(0, N - q.shape[1]))] + [(0, 0)] * (q.ndim - 2)); s.z = pad(z); a = pad(a); s.pic = np.dstack([a[..., :3] * a[..., 3:], a[..., 3]]); s.f = s.W / 2 / m['tanH']
         y = m['yaw']; own = lambda v: np.array([v[0] * np.cos(y) + v[1] * np.sin(y), v[1] * np.cos(y) - v[0] * np.sin(y), v[2]]); s.e = own(np.array(m['pos']) - m['car']); s.r, s.u, s.fw = [own(np.array(m[k])) for k in ('right', 'upv', 'forward')]
-        s.has = (s.pic[..., 3] > 0.5) & (s.z > 0); yy, xx = np.mgrid[0:N, 0:N]; s.at = s.point(xx + 0.5, yy + 0.5, 1 / np.maximum(s.z, 0.1))
+        s.has = (s.pic[..., 3] > 0.5) & (s.z > 0); yy, xx = np.mgrid[0:N, 0:N]; s.at = s.point(xx + 0.5, yy + 0.5, 1 / np.maximum(s.z, 0.1)); s.clean = N == globals()['N'] and calm(s)
     def ray(s, x, y): return s.fw + s.r * (((np.asarray(x) + s.x0) / s.W * 2 - 1) * s.m['tanH'])[..., None] - s.u * (((np.asarray(y) + s.y0) / s.H * 2 - 1) * s.m['tanV'])[..., None]
     def point(s, x, y, w): return s.e + s.ray(x, y) / np.asarray(w)[..., None]
     def pixel(s, p): d = p - s.e; z = d @ s.fw; return (0.5 + 0.5 * (d @ s.r) / z / s.m['tanH']) * s.W - s.x0, (0.5 - 0.5 * (d @ s.u) / z / s.m['tanV']) * s.H - s.y0
+def calm(p):
+    """what is true in the cloud's picture and yet reads as a fault: spots of sun through the spokes on the rims' inside, and the sunlit mesh behind the
+    blades of the grilles, which glitters as the car moves"""
+    x, y, z = p.at[..., 0], np.abs(p.at[..., 1]), p.at[..., 2]; lum = p.pic[..., :3].mean(-1); inner = p.has & (y > 0.3) & (y < 0.97) & (z < 0.6) & (x > -1.50) & (x < -0.8); spot = grow(inner & (lum > 0.10), 2) & inner
+    if spot.any(): p.pic[..., :3] = np.where(spot[..., None], pushpull(p.pic[..., :3], inner & ~spot), p.pic[..., :3])
+    w = np.where(p.has, 1 / np.maximum(p.z, 0.1), 0).astype(np.float32); deep = p.has & (cv2.morphologyEx(w, cv2.MORPH_CLOSE, box(9)) * p.z - 1 > 0.0045) & (x < -1.5) & (z > 0.46) & (z < 0.80)
+    lum = cv2.GaussianBlur(lum, (0, 0), 0.7); k = np.where(lum > 0.07, (0.07 + 0.12 * (lum - 0.07)) / np.maximum(lum, 1e-3), 1); k = np.where(deep, k, 1).astype(np.float32); p.pic[..., :3] *= cv2.GaussianBlur(k, (0, 0), 0.6)[..., None]
 def label(p):
     x, y, z = p.at[..., 0], p.at[..., 1], p.at[..., 2]; ay = np.abs(y); L = np.where(p.has, BODY, 0).astype(np.uint8); r = np.hypot(x - WX, z - WZ)
     L[p.has & (x > 0.2) & (ay > 0.66)] = FAR; L[p.has & (ay > 0.62) & (r < 0.362)] = WHEEL; L[p.has & (x > -1.5) & (z < 0.42) & (ay > 0.45)] = WHEEL; L[p.has & (x > -1.4) & (z < 0.42) & (z > 0.13) & (ay > 0.3)] = WHEEL
@@ -80,6 +87,16 @@ class Without:
             if best is None or e < best[0]: P = q.point(u + 0.5, v + 0.5, W_); best = (e, out, 1 / np.maximum((P - p.e) @ p.fw, 0.1), cv2.remap(lab, u, v, cv2.INTER_NEAREST))
         s.off = best[0] / 3 * 255; soft = cv2.GaussianBlur(k, (0, 0), 1.0) * k; soft = np.where(known, np.maximum(soft, grow(~known, 1) * 0.0), 0)[..., None]; soft = np.where(grow(~known, 3)[..., None], soft, 1)
         return (G * soft + best[1] * (1 - soft)).astype(np.float32), np.where(known & (L != WING), w, best[2]).astype(np.float32), np.where(known & (L != WING), L, best[3]).astype(np.uint8)
+    def flanks(s, p, L):
+        """the mirrors with their feet, the doors' upper edge and the front wings, from a picture taken from the full height of the chase camera: on the hill the
+        pictures were taken lower (the car stood level in them), and the wing hides all that. Drawn first. Second answer: on which side the place's own mirror is not whole"""
+        q = max(s.r, key=lambda r: r.e[2]); x, y, z = q.at[..., 0], q.at[..., 1], q.at[..., 2]; lab = label(q); out = []; poor = []; col = q.pic[..., :3] / np.maximum(q.pic[..., 3:], 1e-3)
+        u, v = p.pixel(q.at); f = lambda a, how=cv2.INTER_LINEAR: cv2.remap(a, (u - 0.5).astype(np.float32), (v - 0.5).astype(np.float32), how, borderValue=0); w = smoothed(np.where(q.has, 1 / np.maximum(q.z, 0.1), 0).astype(np.float32), thin(q.has, 1)); mine = f(p.pic); own_ = f(((L == FAR)).astype(np.float32)); depth = f(np.where(p.has, p.z, 0).astype(np.float32), cv2.INTER_NEAREST); zq = (q.at - p.e) @ p.fw
+        for sg in (1, -1):
+            side = q.has & (y * sg > 0); far = side & (lab == FAR); m = far | side & (lab == BODY) & (x > -1.25) & (np.abs(y) > 0.56) & (z < 1.04) & ((x < -0.35) | (np.abs(y) > 0.70)); seen = (own_[far & (z > 0.84) & (x < 0.7)] > 0.5).mean(); poor.append(seen < 0.93)
+            near = side & (lab == BODY) & (np.abs(y) > 0.6) & (z > 0.7) & (np.abs(depth - zq) < 0.02) & (mine[..., 3] > 0.98); g = np.median(mine[near][:, :3].mean(1)) / max(np.median(col[near].mean(1)), 0.02) if near.sum() > 200 else 1.0
+            m = cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_CLOSE, box(3)); n, c, st, _ = cv2.connectedComponentsWithStats(m); m = np.isin(c, [i for i in range(1, n) if st[i, 4] > 400]); out.append((q, 'mirror%d' % (sg < 0), BODYKIND, (np.where(thin(q.has, 1)[..., None], col, pushpull(col, thin(q.has, 1))) * np.clip(g, 0.6, 1.6)).clip(0, 1).astype(np.float32), m, w * 0.999))
+        return out, poor
 class Sides:
     """what the picture from behind does not see of the car's sides (doors, windows, wheels, front wings), from two pictures taken 30 degrees round it
     (saltline-ring-51508628643-3: d0300 and d3300). Shown only where a turned car opens it to the eye; its light is matched to the place's by one factor a colour"""
@@ -165,8 +182,8 @@ def pack(p, S, skins=()):
             if not m.any(): continue
             xy, tri, w = surface(p, S[n][2], m); over = m.astype(np.uint8); [cv2.fillConvexPoly(over, q, 1) for q in xy[tri].astype(np.int32)]; parts.append((nm, n, kind, m, over > 0, xy, tri, w))          # over: all the triangles cover
     for q, nm, kind, F, m, w in skins:          # (at half the size: only slivers of them are ever seen)
-        xy, tri, w = surface(q, w, m, 1.5, 8); z = 1 / np.maximum(w, 0.05); tri = tri[(z[tri].max(1) - z[tri].min(1)) < 0.4]; over = np.zeros((N, N), np.uint8); [cv2.fillConvexPoly(over, c, 1) for c in (xy[tri] / 2).round().astype(np.int32)]
-        a = cv2.resize(np.where(m, np.where(q.has, q.pic[..., 3], 1), 0).astype(np.float32), (N, N), interpolation=cv2.INTER_AREA); S[nm] = (cv2.resize(F, (N, N), interpolation=cv2.INTER_AREA), a, None); parts.append((nm, nm, kind | SKIRT, (over > 0) & (a > 0), over > 0, xy, tri, (w, q)))
+        big = nm.startswith('mirror'); xy, tri, w = surface(q, w, m, 1.0 if big else 1.5, 4 if big else 8); z = 1 / np.maximum(w, 0.05); tri = tri[(z[tri].max(1) - z[tri].min(1)) < (1.6 if big else 0.4)]; over = np.zeros((N, N), np.uint8); half = 1 if big else 2; [cv2.fillConvexPoly(over, c, 1) for c in (xy[tri] / half).round().astype(np.int32)]
+        a = np.where(grow(m, 1), q.pic[..., 3], 0).astype(np.float32) if big else cv2.resize(np.where(m, np.where(q.has, q.pic[..., 3], 1), 0).astype(np.float32), (N, N), interpolation=cv2.INTER_AREA); S[nm] = (F if big else cv2.resize(F, (N, N), interpolation=cv2.INTER_AREA), a, None); parts.append((nm, nm, kind | (ALWAYS if big else SKIRT), (over > 0) & (a > 0), over > 0, xy, tri, (w, q)))
     s = small(parts[0][4]); ys, xs = np.nonzero(s); tx, ty = xs.min(), ys.min(); W = max(960, (xs.max() + 1 - tx) * B); occ = np.zeros((2 * N // B, W // B), np.uint8); i = s[ty:, tx:tx + W // B]; occ[:len(i)] = i; off['body'] = (-tx * B, -ty * B)
     for nm, n, kind, m, over, *_ in parts[1:]:
         s = small(over); ys, xs = np.nonzero(s); y0, x0 = ys.min(), xs.min(); k = s[y0:ys.max() + 1, x0:xs.max() + 1]; q = cv2.matchTemplate(occ.astype(np.float32), k.astype(np.float32), cv2.TM_CCORR); yy, xx = np.nonzero(q < 0.5); j = np.lexsort((xx, yy))[0]; yy, xx = yy[j], xx[j]; occ[yy:yy + k.shape[0], xx:xx + k.shape[1]] |= k; off[nm] = ((xx - x0) * B, (yy - y0) * B)
@@ -201,7 +218,7 @@ def pack(p, S, skins=()):
             i = np.arange(k - 1); gap = (np.abs(np.diff(uv[:, 1])) < 7) & (np.abs(np.diff(uv[:, 0])) < 12); near = np.abs(np.diff(A, axis=0)).max(1) < 0.25; i = i[gap & near]; tri = np.vstack([np.stack([i, i + 1, i + k], 1), np.stack([i + 1, i + k + 1, i + k], 1)])
             add(np.vstack([uv, uv]), None, tri, kind | SKIRT, off[n], 'flank', at=np.vstack([A, E]))
     for nm, n, kind, m, over, xy, tri, w in parts:
-        if kind & SKIRT: add(xy / 2.0, None, tri, kind, off[nm], nm, at=w[1].point(xy[:, 0].astype(float), xy[:, 1].astype(float), w[0]))
+        if kind & (SKIRT | ALWAYS): add(xy / (1.0 if kind & ALWAYS else 2.0), None, tri, kind, off[nm], nm, at=w[1].point(xy[:, 0].astype(float), xy[:, 1].astype(float), w[0]))
     for o_, _ in ORDER:
         for nm, n, kind, m, over, xy, tri, w in parts:
             if n == o_: add(xy.astype(float), w, tri, kind, off[nm], nm)
@@ -218,7 +235,13 @@ def main(out, index, folders):
         for f in sorted(glob.glob(os.path.join(d, 'd*.json'))): base[os.path.basename(f)[1:-5]] = f[:-5]
     only = os.environ.get('PLACES'); names = [n for n in sorted(base) if not only or n in only.split()]; part, of = [int(q) for q in os.environ.get('PART', '0 1').split()]; know = Without(os.environ['WITHOUT']) if os.environ.get('WITHOUT') else None; sides = Sides(os.environ['SIDES']) if os.environ.get('SIDES') else None
     for n in names[part::of]:
-        p = Place(base[n]); S, L, L1 = cut(p, know, sides is not None); atlas, V, T, R = pack(p, S, sides(p) if sides else ()); save(os.path.join(out, 'k' + n), atlas, V, T, R, os.environ.get('ASTC_BIN'), os.environ.get('KEEP') == '1')
+        p = Place(base[n]); S, L, L1 = cut(p, know, sides is not None); skins = sides(p) if sides else []
+        if know:
+            under, poor = know.flanks(p, L); skins = skins + under; F, a, w = S['far']; a = a.copy(); mid = np.arange(N)[None, :] < np.median(np.nonzero(L == BODY)[1])
+            if poor[0]: a[np.broadcast_to(mid, a.shape)] = 0
+            if poor[1]: a[np.broadcast_to(~mid, a.shape)] = 0
+            S['far'] = (F, a, w)
+        atlas, V, T, R = pack(p, S, skins); save(os.path.join(out, 'k' + n), atlas, V, T, R, os.environ.get('ASTC_BIN'), os.environ.get('KEEP') == '1')
         print('k' + n, 'atlas %d x %d' % atlas.shape[1::-1], 'off %.1f' % know.off if know else '', 'corners', len(V), 'triangles', len(T), {n_: c // 3 for n_, _, c in R}, flush=True)
     j = json.load(open(index)); j['car']['mesh'] = 1; miss = {c['name'] for c in j['car']['views']} - {'k' + n for n in base}; print('places without a picture:', miss or 'none'); json.dump(j, open(os.path.join(out, 'index.json'), 'w'))
 if __name__ == '__main__': main(sys.argv[1], sys.argv[2], sys.argv[3:])
