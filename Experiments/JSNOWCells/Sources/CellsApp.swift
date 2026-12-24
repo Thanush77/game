@@ -12022,6 +12022,8 @@ final class Playback {
         let went: Float = simd_length(p - lastPlace); lastTime = now; lastPlace = p
         let jumped: Bool = went >= 8
         if went < 8 { speed += (went / Float(dt) - speed) * 0.15 }                 // (a jump, back to the start, is no speed)
+        // (the wind: all of it when he stands, less at speed; before every way out of this function: until 24 December, 20:40 a camera swung round the car left it as it was, often at nought)
+        let blows: Float = speed < 0.4 ? 1 : max(0.35, 0.8 - abs(speed) * 0.02); air += max(-Float(dt) * 0.8, min(Float(dt) * 0.8, blows - air))
         let (best, bd) = nearest(p); last = best
         let small: Bool = views.count <= 60                                       // a short stretch: all of it at once, so no picture is late
         if small, !allAsked, bd < 80 * 80 { allAsked = true; keepRound(best, whole: true) }
@@ -12057,7 +12059,6 @@ final class Playback {
         if !hasA || !hasB { lone = hasA ? -1 : 1; framesLone += 1 }                // (one late picture: the other alone for as long, not the level's own scenery)
         pair = (a, b, t); Playback.drawing = true; framesFromViews += 1; why = ""
         turnWays(dt); setMix(a, b, t, dt)
-        if speed < 0.4 { air = min(1, air + Float(dt) * 0.4) } else { air = max(0, air - Float(dt) * 1.5) }
         if !liveCar, let c = stand(p, carViews, near: a) {
             lock.lock(); let both = held[carViews[c.0].name] != nil && held[carViews[c.1].name] != nil; lock.unlock(); if both { carPair = steadyCar(c, dt, jumped: jumped); framesCar += 1 }
         }
