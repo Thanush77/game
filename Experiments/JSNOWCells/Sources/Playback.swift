@@ -737,7 +737,7 @@ final class Playback {
         do {
             if CarBody.wanted, let f = ringFolder, FileManager.default.fileExists(atPath: f.appendingPathComponent("body.json").path) {          // (the car as one solid body: Body.swift)
                 let carFolder: URL? = [levelFolder.appendingPathComponent("playback-car"), documents.appendingPathComponent("playback-car")].first { FileManager.default.fileExists(atPath: $0.appendingPathComponent("car3.json").path) }
-                if RealCar.wanted, carFolder != nil { do { library = try device.makeLibrary(source: Playback.source + CarBody.source + RealCar.around + RealCar.source, options: nil) } catch { NSLog("CELLS PLAYBACK real car, shader: %@", "\(error)") } }
+                if RealCar.wanted, carFolder != nil { do { library = try device.makeLibrary(source: Playback.source + CarBody.source + RealCar.around + RealCar.source, options: nil) } catch { RealCar.says = "shader: \(error)"; NSLog("CELLS PLAYBACK real car, shader: %@", "\(error)") } }
                 let realLibrary: MTLLibrary? = library
                 if library == nil { do { library = try device.makeLibrary(source: Playback.source + CarBody.source, options: nil) } catch { NSLog("CELLS PLAYBACK solid car, shader: %@", "\(error)") } }
                 if let l = library { solid = CarBody(device: device, library: l, folder: f, format: .bgra8Unorm, deepFormat: way.depth16 ? .depth16Unorm : .depth32Float) }
@@ -2275,6 +2275,7 @@ final class Playback {
         out["gpuMsWorstAfterStart"] = worstLater; out["gpuMsMedianNewPicture"] = gpuFresh.at(0.5); out["gpuMsWorstNewPicture"] = worstFresh; out["framesWithNewPicture"] = gpuFresh.n; out["draws"] = drawsSent; out["onePass"] = joins; out["softPack"] = softPack
         out["gpuAllocatedMB"] = device.currentAllocatedSize / 1_000_000; if let m = meter { out["gpu"] = m.status(ways.map { $0.name }, plain: gpuAll.at(0.5)) }
         if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
+        out["realCar"] = ["says": RealCar.says, "frames": real?.drawn ?? 0, "held": real?.heldNow ?? 0, "panoramas": real?.panos.count ?? 0] as [String: Any]
         if let b = solid { out["solidCar"] = ["frames": b.frames, "maps": b.mapsDrawn, "above": b.highHeld.count] as [String: Any] }
         out["wind"] = Double(air); out["framesWithOneViewLate"] = framesLone; out["heldMB"] = heldBytes / 1_000_000; out["wholeRoad"] = allHeld; out["heldCount"] = held.count; out["roadMB"] = roadBytes / 1_000_000; out["way"] = way.name; out["newShaders"] = fastReady; out["mix"] = Double(mixNow); if !cost.isEmpty { out["cost"] = cost }
         return out

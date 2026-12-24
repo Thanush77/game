@@ -123,25 +123,25 @@ final class CarBody {
         enc.endEncoding(); mapsDrawn += 1; return m
     }
     /// The car into its own picture. says: the numbers of BZU; pictures: rear, rear, round, round, above, above; maps: the same.
-    func draw(_ cb: MTLCommandBuffer, like target: MTLTexture, says: [SIMD4<Float>], pictures: [MTLTexture?], maps: [Map?], sunRoad: MTLTexture?, sunPart: MTLTexture?, wheels: (MTLBuffer, Int)? = nil, real: ((MTLRenderCommandEncoder) -> Void)? = nil) -> Bool {
+    func draw(_ cb: MTLCommandBuffer, like target: MTLTexture, says: [SIMD4<Float>], pictures: [MTLTexture?], maps: [Map?], sunRoad: MTLTexture?, sunPart: MTLTexture?, real: ((MTLRenderCommandEncoder) -> Void)? = nil) -> Bool {
         guard room(target) else { return false }
         let rp = MTLRenderPassDescriptor(); rp.colorAttachments[0].texture = many; rp.colorAttachments[0].resolveTexture = picture; rp.colorAttachments[0].loadAction = .clear; rp.colorAttachments[0].storeAction = .multisampleResolve
         rp.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
         rp.depthAttachment.texture = deep; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .dontCare; rp.depthAttachment.clearDepth = 1
         guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }
         enc.label = "car"; enc.setRenderPipelineState(colour); enc.setDepthStencilState(nearer); enc.setCullMode(.none); enc.setScissorRect(box); enc.setVertexBuffer(corners, offset: 0, index: 0)
+        if let r = real { r(enc); enc.endEncoding(); frames += 1; return true }          // (Real.swift draws all of it)
         var s = says; enc.setVertexBytes(&s, length: s.count * 16, index: 1); enc.setFragmentBytes(&s, length: s.count * 16, index: 1)
         for k in 0..<6 { enc.setFragmentTexture(pictures[k] ?? sunPart, index: k); enc.setFragmentTexture((maps[k] ?? round[0]).texture, index: 6 + k) }
         enc.setFragmentTexture(sunRoad, index: 12); enc.setFragmentTexture(sunPart, index: 13); enc.setFragmentSamplerState(plain, index: 0); enc.setFragmentSamplerState(asks, index: 1)
-        if let w = wheels { enc.drawIndexedPrimitives(type: .triangle, indexCount: w.1, indexType: .uint16, indexBuffer: w.0, indexBufferOffset: 0) }          // (Real.swift draws all the rest)
-        else { enc.drawIndexedPrimitives(type: .triangle, indexCount: most + wing, indexType: .uint16, indexBuffer: triangles, indexBufferOffset: 0) }
+        enc.drawIndexedPrimitives(type: .triangle, indexCount: most + wing, indexType: .uint16, indexBuffer: triangles, indexBufferOffset: 0)
         // the rims themselves while the wheels turn slowly, their smeared discs when they turn fast; in between some samples of a pixel show the one, the others the other
         let quick: Float = says[10].w; let of: [(Int, Int, Float)] = [(slow, most + wing, 1 - quick), (fast, most + wing + slow, quick)]
         for (k, q) in of.enumerated() where q.0 > 0 && q.2 > 0.01 {
             var much = SIMD4<Float>(quick, Float(k), 0, 0); enc.setRenderPipelineState(q.2 > 0.99 ? colour : part); enc.setFragmentBytes(&much, length: 16, index: 2)
             enc.drawIndexedPrimitives(type: .triangle, indexCount: q.0, indexType: .uint16, indexBuffer: triangles, indexBufferOffset: q.1 * 2)
         }
-        real?(enc); enc.endEncoding(); frames += 1; return true
+        enc.endEncoding(); frames += 1; return true
     }
 
     /// (compiled together with Playback.source: PBA, PZU, pz_light and pz_shown are its)
@@ -304,11 +304,12 @@ extension Playback {
         // from behind: the two places' pictures, all of it to 6 degrees, nothing from 16 on
         lock.lock(); var two: [(CarView, Held)] = []; if let (x, y, _) = carPair, let hx = held[cars[x].view.name], let hy = held[cars[y].view.name], hx.mesh != nil, hy.mesh != nil { two = [(cars[x], hx), (cars[y], hy)] }
         let there: Bool = turns.count >= 8 && turns.allSatisfy { ringHeld[$0.c.view.name] != nil } && (!b.second || b.low.allSatisfy { b.highHeld[$0.name] != nil }); lock.unlock()
-        if b.second && !there { askHigh(b) }
-        if two.isEmpty && !there { return false }
+        let around = real?.around(now.0); let live: Bool = around != nil          // (lit live, none of the pictures is asked: Real.swift)
+        if b.second && !there && !live { askHigh(b) }
+        if two.isEmpty && !there && !live { return false }
         let rear: Float = two.isEmpty ? 0 : (there ? 1 - soft((off - 6) / 10) : 1); let mix: Float = carPair?.2 ?? 0; let empty = sunOf(nil, now, rear: false)
         for k in 0..<2 {
-            guard two.count == 2, let m = two[k].1.mesh else { suns.append(empty); continue }; let share: Float = rear * (k == 0 ? 1 - mix : mix); suns.append(sunOf(two[k].0, now, rear: true)); if share < 0.002 { continue }
+            guard !live, two.count == 2, let m = two[k].1.mesh else { suns.append(empty); continue }; let share: Float = rear * (k == 0 ? 1 - mix : mix); suns.append(sunOf(two[k].0, now, rear: true)); if share < 0.002 { continue }
             let p = rearPic(two[k].0); guard let map = b.map(cb, p, behind: true) else { return false }; maps[k] = map; pictures[k] = two[k].1.picture; first = first ?? two[k].0
             says[k] = CarBody.say(p, map, share: share, scale: SIMD2<Float>(p.rect.z * m.one.x, p.rect.w * m.one.y))
             for part in 0..<12 {
@@ -318,7 +319,7 @@ extension Playback {
         }
         // round it, and from above
         let fill: Float = 0.02, side: Float = max(fill, 1 - rear)
-        if there {
+        if there && !live {
             askHigh(b)
             for (group, list) in [b.low, b.high].enumerated() {
                 guard let (x, y, t) = beside(list) else { continue }
@@ -331,7 +332,8 @@ extension Playback {
             }
             if first == nil { first = turns[0].c }
         }
-        suns.append(there ? sunOf(turns[0].c, now, rear: false) : empty)
+        if first == nil { first = turns.first?.c ?? two.first?.0 }
+        suns.append(first != nil && (there || live) ? sunOf(first, now, rear: false) : empty)
         guard let one = first else { return false }
         // where it stands: the body by one matrix, the wheels by another, both without any shear; the road's rise under it is a turn, not a slant
         let ku: KU = alive(one, vp: vp, now: now); let k: Float = inchesPerMetre
@@ -352,10 +354,10 @@ extension Playback {
         if behind { lo = SIMD2<Float>(0, 0); hi = SIMD2<Float>(W, H) } else { Playback.carBox = SIMD4<Float>(lo.x / W, lo.y / H, hi.x / W, hi.y / H) }
         let x0: Int = max(0, Int(max(0, lo.x)) - 4), y0: Int = max(0, Int(max(0, lo.y)) - 4), x1: Int = min(target.width, Int(max(0, min(hi.x, W))) + 5), y1: Int = min(target.height, Int(max(0, min(hi.y, H))) + 5)
         if x1 <= x0 || y1 <= y0 { b.box = MTLScissorRect(x: 0, y: 0, width: 1, height: 1) } else { b.box = MTLScissorRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0) }
-        if let r = real, let w = r.wheelsOnly, let env = r.around(now.0) {          // (lit live: Real.swift; the wheels as before)
-            var u = r.say(body: body, eye: SIMD3<Float>(from.x, from.y, from.z), sun: SIMD3<Float>(sun.x, sun.y, sun.z), shines: carShadow != nil, yaw: now.1, between: env.2, road: suns[2], lamps: SIMD2<Float>(ku.b.x, ku.b.y))
+        if let r = real, let env = around {          // (lit live: Real.swift)
+            var u = r.say(body: body, stand: frame, spin: SIMD4<Float>(w.x, w.y, min(w.z, 0.63), 0), eye: SIMD3<Float>(from.x, from.y, from.z), sun: SIMD3<Float>(sun.x, sun.y, sun.z), shines: carShadow != nil, yaw: now.1, between: env.2, road: suns[2], lamps: SIMD2<Float>(ku.b.x, ku.b.y))
             r.shadow(cb, &u, body: b)
-            return b.draw(cb, like: target, says: all, pictures: pictures, maps: maps, sunRoad: sunRoad ?? blank, sunPart: sunPart ?? blank, wheels: (w, r.wheelsCount)) { enc in r.draw(enc, u, env.0, env.1, road: self.sunRoad ?? self.blank, body: b) }
+            return b.draw(cb, like: target, says: all, pictures: pictures, maps: maps, sunRoad: nil, sunPart: nil) { enc in r.draw(enc, u, env.0, env.1, road: self.sunRoad ?? self.blank, body: b) }
         }
         return b.draw(cb, like: target, says: all, pictures: pictures, maps: maps, sunRoad: sunRoad ?? blank, sunPart: sunPart ?? blank)
     }

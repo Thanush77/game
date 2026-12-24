@@ -5,54 +5,56 @@
 //   the sun shines on it where the car itself does not stand in its way (a map of depth from the sun, drawn each frame) and where no palm does (the map of the road's sun);
 //   how much of the light round it reaches each corner was worked out by rays (cabin/export.py: car3.bin): under the car, in its gaps, in the cabin behind the glass;
 //   the glass is drawn last, over a real cabin with a real driver, whose hands turn the steering wheel with the front wheels, and whose head goes with the bends.
-// The wheels are drawn as before (Body.swift).      -car-real: on (off until its films have been looked at)
+// The wheels turn, steer and stand on the road; at speed their spokes run together as they do for an eye.
+//      -car-real: on (off until its films have been looked at)
 import Foundation
 import Metal
 import simd
 
 final class RealCar {
     static let wanted: Bool = LaunchArgs.all.contains("-car-real")
+    /// What went wrong, and how it goes: in the drive's status.
+    static var says = wanted ? "not begun" : "off"; private(set) var drawn = 0, late = 0; var heldNow: Int { lock.lock(); defer { lock.unlock() }; return held.count }
     struct Pano { let name: String; let s: Float; let place: SIMD3<Float>; let yaw: Float }
-    let corners: MTLBuffer, triangles: MTLBuffer, arms: MTLBuffer, table: MTLBuffer, solid: Int, clear: Int, frames: Int, armCount: Int, most: Float
+    let corners: MTLBuffer, triangles: MTLBuffer, arms: MTLBuffer, table: MTLBuffer, solid: Int, turning: Int, clear: Int, axles: [SIMD4<Float>], frames: Int, armCount: Int, most: Float
     let wheelAt: SIMD3<Float>, wheelAxis: SIMD3<Float>, head: SIMD3<Float>
     private(set) var panos: [Pano] = []; let folder: URL; let plate: MTLTexture?
-    private let device: MTLDevice; let paint: MTLRenderPipelineState, glass: MTLRenderPipelineState, sunDepth: MTLRenderPipelineState, sunWheels: MTLRenderPipelineState
+    private let device: MTLDevice; let paint: MTLRenderPipelineState, partly: MTLRenderPipelineState, glass: MTLRenderPipelineState, sunDepth: MTLRenderPipelineState
     let shade: MTLTexture, wrap: MTLSamplerState, look: MTLDepthStencilState
     private var held: [String: MTLTexture] = [:], asked = Set<String>(); private let lock = NSLock(), queue = OperationQueue()
-    private(set) var wheelsOnly: MTLBuffer?, wheelsCount = 0
     /// The head's sway: ahead and to the left (radians), turned to the left; set by the game.
     static var sway = SIMD3<Float>(0, 0, 0)
     /// How far the steering wheel is turned (radians, to the left), eased: from the front wheels' angle.
     static func wheelTurn(_ road: Float, most: Float) -> Float { let q: Float = min(abs(road) / 0.42, 1); let a: Float = most * pow(q, 0.72); return road < 0 ? -a : a }
 
     init?(device: MTLDevice, library: MTLLibrary, folder: URL, format: MTLPixelFormat, body: CarBody) {
-        guard let d = try? Data(contentsOf: folder.appendingPathComponent("car3.json")), let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any], let bin = try? Data(contentsOf: folder.appendingPathComponent("car3.bin")),
-              let nv = (j["corners"] as? NSNumber)?.intValue, let ns = (j["solid"] as? NSNumber)?.intValue, let ng = (j["glass"] as? NSNumber)?.intValue, let nf = (j["frames"] as? NSNumber)?.intValue, let na = (j["arms"] as? NSNumber)?.intValue,
-              let mo = (j["most"] as? NSNumber)?.floatValue, let ms = j["materials"] as? [[NSNumber]], ms.count > 0, ms.count < 128, nv > 100, ns > 0, ng > 0, nf > 1, na > 0, bin.count == nv * 24 + (ns + ng) * 4 + nf * na * 16 else { return nil }
+        func no(_ w: String) { RealCar.says = w; NSLog("CELLS PLAYBACK real car: %@", w) }
+        guard let d = try? Data(contentsOf: folder.appendingPathComponent("car3.json")), let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { no("car3.json"); return nil }
+        guard let bin = try? Data(contentsOf: folder.appendingPathComponent("car3.bin")) else { no("car3.bin"); return nil }
+        func whole(_ k: String) -> Int { return (j[k] as? NSNumber)?.intValue ?? 0 }
+        let nv = whole("corners"), ns = whole("solid"), nt = whole("turns"), ng = whole("glass"), nf = whole("frames"), na = whole("arms"); let mo: Float = (j["most"] as? NSNumber)?.floatValue ?? 0; let ms: [[NSNumber]] = j["materials"] as? [[NSNumber]] ?? []
+        guard nv > 100, ns > 0, nt > 0, ng > 0, nf > 1, na > 0, mo > 0, ms.count > 0, ms.count < 128, ms.allSatisfy({ $0.count == 8 }), bin.count == nv * 24 + (ns + nt + ng) * 4 + nf * na * 16 else { no("numbers: \(nv) \(ns) \(nt) \(ng) \(nf) \(na) \(mo) \(ms.count) in \(bin.count)"); return nil }
         func three(_ a: Any?) -> SIMD3<Float>? { guard let n = a as? [NSNumber], n.count == 3 else { return nil }; return SIMD3<Float>(n[0].floatValue, n[1].floatValue, n[2].floatValue) }
-        guard let w = three(j["wheel"]), let x = three(j["axis"]), let h = three(j["head"]) else { return nil }
-        self.device = device; self.folder = folder; solid = ns; clear = ng; frames = nf; armCount = na; most = mo; wheelAt = w; wheelAxis = x; head = h
-        var t = [SIMD4<Float>](); for m in ms { guard m.count == 8 else { return nil }; t.append(SIMD4<Float>(m[0].floatValue, m[1].floatValue, m[2].floatValue, m[3].floatValue)); t.append(SIMD4<Float>(m[4].floatValue, m[5].floatValue, m[6].floatValue, m[7].floatValue)) }
+        guard let w = three(j["wheel"]), let x = three(j["axis"]), let h = three(j["head"]), let ax = (j["axles"] as? [Any])?.compactMap(three), ax.count == 4 else { no("places"); return nil }
+        self.device = device; self.folder = folder; solid = ns; turning = nt; clear = ng; frames = nf; armCount = na; most = mo; wheelAt = w; wheelAxis = x; head = h; axles = ax.map { SIMD4<Float>($0, 0) }
+        var t = [SIMD4<Float>](); for m in ms { t.append(SIMD4<Float>(m[0].floatValue, m[1].floatValue, m[2].floatValue, m[3].floatValue)); t.append(SIMD4<Float>(m[4].floatValue, m[5].floatValue, m[6].floatValue, m[7].floatValue)) }
+        let ni: Int = (ns + nt + ng) * 4
         let made: [MTLBuffer?] = bin.withUnsafeBytes { (raw: UnsafeRawBufferPointer) -> [MTLBuffer?] in
             guard let b = raw.baseAddress else { return [] }
-            return [device.makeBuffer(bytes: b, length: nv * 24, options: .storageModeShared), device.makeBuffer(bytes: b + nv * 24, length: (ns + ng) * 4, options: .storageModeShared), device.makeBuffer(bytes: b + nv * 24 + (ns + ng) * 4, length: nf * na * 16, options: .storageModeShared)]
+            return [device.makeBuffer(bytes: b, length: nv * 24, options: .storageModeShared), device.makeBuffer(bytes: b + nv * 24, length: ni, options: .storageModeShared), device.makeBuffer(bytes: b + nv * 24 + ni, length: nf * na * 16, options: .storageModeShared)]
         }
-        guard made.count == 3, let a = made[0], let b = made[1], let c = made[2], let e = device.makeBuffer(bytes: t, length: t.count * 16, options: .storageModeShared) else { return nil }; corners = a; triangles = b; arms = c; table = e
-        // of the older mesh only the wheels and what holds them
-        let old = body.triangles.contents().bindMemory(to: UInt16.self, capacity: body.most), at = body.corners.contents(); var keep = [UInt16]()
-        for k in stride(from: 0, to: body.most - 2, by: 3) { let part: Int16 = at.load(fromByteOffset: Int(old[k]) * 32 + 6, as: Int16.self); if part >= 4 { keep += [old[k], old[k + 1], old[k + 2]] } }
-        if !keep.isEmpty { wheelsOnly = device.makeBuffer(bytes: keep, length: keep.count * 2, options: .storageModeShared); wheelsCount = keep.count }
+        guard made.count == 3, let a = made[0], let b = made[1], let c = made[2], let e = device.makeBuffer(bytes: t, length: t.count * 16, options: .storageModeShared) else { no("buffers"); return nil }; corners = a; triangles = b; arms = c; table = e
         do {
             let q = MTLRenderPipelineDescriptor(); q.vertexFunction = library.makeFunction(name: "rz_vert"); q.fragmentFunction = library.makeFunction(name: "rz_frag"); q.colorAttachments[0].pixelFormat = format; q.depthAttachmentPixelFormat = .depth32Float; q.rasterSampleCount = 4
-            paint = try device.makeRenderPipelineState(descriptor: q); q.fragmentFunction = library.makeFunction(name: "rz_glass")
+            paint = try device.makeRenderPipelineState(descriptor: q); q.fragmentFunction = library.makeFunction(name: "rz_frag_part"); partly = try device.makeRenderPipelineState(descriptor: q); q.fragmentFunction = library.makeFunction(name: "rz_glass")
             if let c0 = q.colorAttachments[0] { c0.isBlendingEnabled = true; c0.sourceRGBBlendFactor = .one; c0.destinationRGBBlendFactor = .sourceAlpha; c0.sourceAlphaBlendFactor = .zero; c0.destinationAlphaBlendFactor = .one }
             glass = try device.makeRenderPipelineState(descriptor: q)
-            let m = MTLRenderPipelineDescriptor(); m.vertexFunction = library.makeFunction(name: "rz_shade"); m.depthAttachmentPixelFormat = .depth16Unorm; sunDepth = try device.makeRenderPipelineState(descriptor: m); m.vertexFunction = library.makeFunction(name: "rz_shade_wheels"); sunWheels = try device.makeRenderPipelineState(descriptor: m)
-        } catch { NSLog("CELLS PLAYBACK real car: %@", "\(error)"); return nil }
+            let m = MTLRenderPipelineDescriptor(); m.vertexFunction = library.makeFunction(name: "rz_shade"); m.depthAttachmentPixelFormat = .depth16Unorm; sunDepth = try device.makeRenderPipelineState(descriptor: m)
+        } catch { no("pipelines: \(error)"); return nil }
         let sd = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth16Unorm, width: 1024, height: 1024, mipmapped: false); sd.usage = [.renderTarget, .shaderRead]; sd.storageMode = .private
         let wr = MTLSamplerDescriptor(); wr.minFilter = .linear; wr.magFilter = .linear; wr.mipFilter = .linear; wr.sAddressMode = .repeat; wr.tAddressMode = .clampToEdge
         let ld = MTLDepthStencilDescriptor(); ld.depthCompareFunction = .lessEqual; ld.isDepthWriteEnabled = false
-        guard let st = device.makeTexture(descriptor: sd), let sw = device.makeSamplerState(descriptor: wr), let lk = device.makeDepthStencilState(descriptor: ld) else { return nil }; shade = st; wrap = sw; look = lk
+        guard let st = device.makeTexture(descriptor: sd), let sw = device.makeSamplerState(descriptor: wr), let lk = device.makeDepthStencilState(descriptor: ld) else { no("textures"); return nil }; shade = st; wrap = sw; look = lk
         if let p = try? Data(contentsOf: folder.appendingPathComponent("plate.rgba")), p.count == 256 * 64 * 4 {
             let pd = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: 256, height: 64, mipmapped: false); pd.usage = .shaderRead; let pt = device.makeTexture(descriptor: pd)
             p.withUnsafeBytes { (r: UnsafeRawBufferPointer) in if let b = r.baseAddress { pt?.replace(region: MTLRegionMake2D(0, 0, 256, 64), mipmapLevel: 0, withBytes: b, bytesPerRow: 1024) } }; plate = pt
@@ -61,9 +63,9 @@ final class RealCar {
             for v in q { if let n = v["name"] as? String, let s = (v["s"] as? NSNumber)?.floatValue, let p = three(v["car"]), let y = (v["yaw"] as? NSNumber)?.floatValue { panos.append(Pano(name: n, s: s, place: p, yaw: y)) } }
             panos.sort { $0.s < $1.s }
         }
-        if panos.count < 2 { NSLog("CELLS PLAYBACK real car: no panoramas"); return nil }
-        queue.maxConcurrentOperationCount = 2; queue.qualityOfService = .userInitiated
-        NSLog("CELLS PLAYBACK real car: %lld corners, %lld solid and %lld glass triangles, %lld panoramas", Int64(nv), Int64(ns / 3), Int64(ng / 3), Int64(panos.count))
+        if panos.count < 2 { no("no panoramas"); return nil }
+        queue.maxConcurrentOperationCount = 2; queue.qualityOfService = .userInitiated; RealCar.says = "ready"
+        NSLog("CELLS PLAYBACK real car: %lld corners, %lld solid, %lld turning and %lld glass triangles, %lld panoramas", Int64(nv), Int64(ns / 3), Int64(nt / 3), Int64(ng / 3), Int64(panos.count))
     }
     private func read(_ n: String) -> MTLTexture? {          // (24 bytes: "RZE1", across, down, levels, block, nought; then the levels)
         guard let a = try? Data(contentsOf: folder.appendingPathComponent(n + ".rze"), options: .mappedIfSafe), a.count > 24 else { return nil }
@@ -83,19 +85,19 @@ final class RealCar {
         var a = best, b = min(best + 1, panos.count - 1); if b == a || (best > 0 && along(best, b) < 0) { b = best; a = max(0, best - 1) }
         let t: Float = a == b ? 0 : max(0, min(1, along(a, b))); let want = Set((max(0, a - 3)...min(panos.count - 1, b + 5)).map { panos[$0].name })
         lock.lock(); for n in held.keys where !want.contains(n) { held[n] = nil; asked.remove(n) }
-        for n in want where !asked.contains(n) { asked.insert(n); queue.addOperation { [weak self] in guard let me = self else { return }; let x = me.read(n); me.lock.lock(); if x != nil { me.held[n] = x }; me.lock.unlock() } }
+        for n in want where !asked.contains(n) { asked.insert(n); queue.addOperation { [weak self] in guard let me = self else { return }; let x = me.read(n); if x == nil { RealCar.says = "could not read \(n)" }; me.lock.lock(); if x != nil { me.held[n] = x }; me.lock.unlock() } }
         let one = held[panos[a].name], two = held[panos[b].name]; let any = held.values.first; lock.unlock()
         if let x = one, let y = two { return (x, y, t) }; if let x = one ?? two ?? any { return (x, x, 0) }; return nil
     }
 
     struct U {
-        var body: simd_float4x4; var wheelX, wheelY, wheelZ, wheelAt, headX, headY, headZ, headAt, frame, eye, sun, turn, nowU, nowV, lamp, gives, shadeX, shadeY, shadeZ: SIMD4<Float>
+        var body: simd_float4x4; var wheelX, wheelY, wheelZ, wheelAt, headX, headY, headZ, headAt, frame, eye, sun, turn, nowU, nowV, lamp, gives, shadeX, shadeY, shadeZ: SIMD4<Float>; var stand: simd_float4x4; var spin, steer, axle0, axle1, axle2, axle3: SIMD4<Float>
     }
     private func turned(_ axis: SIMD3<Float>, _ a: Float) -> [SIMD4<Float>] {          // the rows of a turn about an axis
         let c: Float = cos(a), s: Float = sin(a), t: Float = 1 - c, x: Float = axis.x, y: Float = axis.y, z: Float = axis.z
         return [SIMD4<Float>(t * x * x + c, t * x * y - s * z, t * x * z + s * y, 0), SIMD4<Float>(t * x * y + s * z, t * y * y + c, t * y * z - s * x, 0), SIMD4<Float>(t * x * z - s * y, t * y * z + s * x, t * z * z + c, 0)]
     }
-    func say(body: simd_float4x4, eye: SIMD3<Float>, sun: SIMD3<Float>, shines: Bool, yaw: Float, between: Float, road: Playback.PZU, lamps: SIMD2<Float>) -> U {
+    func say(body: simd_float4x4, stand: simd_float4x4, spin: SIMD4<Float>, eye: SIMD3<Float>, sun: SIMD3<Float>, shines: Bool, yaw: Float, between: Float, road: Playback.PZU, lamps: SIMD2<Float>) -> U {
         let turn: Float = RealCar.wheelTurn(0.5 * (CarBody.steer.x + CarBody.steer.y), most: most); let w = turned(wheelAxis, -turn)
         let at: Float = max(0, min(Float(frames) - 1.001, (turn / most * 0.5 + 0.5) * Float(frames - 1))); let whole: Float = floor(at)
         // the head looks a little into the bend, and goes the other way when the car pushes him
@@ -105,15 +107,14 @@ final class RealCar {
         let up: SIMD3<Float> = abs(sun.z) > 0.95 ? SIMD3<Float>(1, 0, 0) : SIMD3<Float>(0, 0, 1); let X: SIMD3<Float> = simd_normalize(simd_cross(up, sun)), Y: SIMD3<Float> = simd_cross(sun, X), mid = SIMD3<Float>(0.15, 0, 0.55), e: Float = 1 / 2.55, d: Float = 1 / 5.4
         return U(body: body, wheelX: w[0], wheelY: w[1], wheelZ: w[2], wheelAt: SIMD4<Float>(wheelAt, 0), headX: h[0], headY: h[1], headZ: h[2], headAt: SIMD4<Float>(head.x, head.y, head.z - 0.03, 0), frame: SIMD4<Float>(whole, at - whole, 0, Float(armCount)),
                  eye: SIMD4<Float>(eye, 0), sun: SIMD4<Float>(sun, shines ? 1 : 0), turn: SIMD4<Float>(cos(yaw), sin(yaw), between, 1), nowU: road.nowU, nowV: road.nowV, lamp: SIMD4<Float>(lamps.x, lamps.y, 0, 0), gives: SIMD4<Float>(2.2, 2.07, 2.0, 0),
-                 shadeX: SIMD4<Float>(X * e, -simd_dot(X, mid) * e), shadeY: SIMD4<Float>(Y * e, -simd_dot(Y, mid) * e), shadeZ: SIMD4<Float>(-sun * d, 0.5 + simd_dot(sun, mid) * d))
+                 shadeX: SIMD4<Float>(X * e, -simd_dot(X, mid) * e), shadeY: SIMD4<Float>(Y * e, -simd_dot(Y, mid) * e), shadeZ: SIMD4<Float>(-sun * d, 0.5 + simd_dot(sun, mid) * d), stand: stand, spin: spin, steer: SIMD4<Float>(cos(CarBody.steer.x), sin(CarBody.steer.x), cos(CarBody.steer.y), sin(CarBody.steer.y)), axle0: axles[0], axle1: axles[1], axle2: axles[2], axle3: axles[3])
     }
     /// What the car keeps the sun from, seen from the sun: its body, its cabin and driver, its wheels (its glass lets it through).
     func shadow(_ cb: MTLCommandBuffer, _ u: inout U, body: CarBody) {
         let rp = MTLRenderPassDescriptor(); rp.depthAttachment.texture = shade; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .store; rp.depthAttachment.clearDepth = 1
         guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return }; enc.label = "car, from the sun"; enc.setDepthStencilState(body.nearer); enc.setCullMode(.none)
         enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1)
-        enc.setRenderPipelineState(sunDepth); enc.setVertexBuffer(corners, offset: 0, index: 0); enc.setVertexBuffer(arms, offset: 0, index: 2); enc.drawIndexedPrimitives(type: .triangle, indexCount: solid, indexType: .uint32, indexBuffer: triangles, indexBufferOffset: 0)
-        if let w = wheelsOnly { enc.setRenderPipelineState(sunWheels); enc.setVertexBuffer(body.corners, offset: 0, index: 0); enc.drawIndexedPrimitives(type: .triangle, indexCount: wheelsCount, indexType: .uint16, indexBuffer: w, indexBufferOffset: 0) }
+        enc.setRenderPipelineState(sunDepth); enc.setVertexBuffer(corners, offset: 0, index: 0); enc.setVertexBuffer(arms, offset: 0, index: 2); enc.drawIndexedPrimitives(type: .triangle, indexCount: solid + turning, indexType: .uint32, indexBuffer: triangles, indexBufferOffset: 0)
         enc.endEncoding()
     }
     func draw(_ enc: MTLRenderCommandEncoder, _ said: U, _ a: MTLTexture, _ b: MTLTexture, road: MTLTexture?, body: CarBody) {
@@ -121,7 +122,16 @@ final class RealCar {
         enc.setFragmentTexture(a, index: 0); enc.setFragmentTexture(b, index: 1); enc.setFragmentTexture(shade, index: 2); enc.setFragmentTexture(road, index: 3); enc.setFragmentTexture(plate ?? road, index: 4)
         enc.setFragmentSamplerState(body.plain, index: 0); enc.setFragmentSamplerState(body.asks, index: 1); enc.setFragmentSamplerState(wrap, index: 2)
         enc.setRenderPipelineState(paint); enc.setDepthStencilState(body.nearer); enc.drawIndexedPrimitives(type: .triangle, indexCount: solid, indexType: .uint32, indexBuffer: triangles, indexBufferOffset: 0)
-        enc.setRenderPipelineState(glass); enc.setDepthStencilState(look); enc.drawIndexedPrimitives(type: .triangle, indexCount: clear, indexType: .uint32, indexBuffer: triangles, indexBufferOffset: solid * 4)
+        // what turns: slowly, as it stands; fast, four times on its way through the open shutter, each time in one of a pixel's four samples
+        let wide: Float = u.spin.z
+        if wide < 0.05 { u.frame.z = 0; enc.setVertexBytes(&u, length: n, index: 1); enc.drawIndexedPrimitives(type: .triangle, indexCount: turning, indexType: .uint32, indexBuffer: triangles, indexBufferOffset: solid * 4) }
+        else {
+            enc.setRenderPipelineState(partly)
+            for k in 0..<4 { u.frame.z = (Float(k) + 0.5) / 4 - 0.5; var one = UInt32(1) << UInt32(k); enc.setVertexBytes(&u, length: n, index: 1); enc.setFragmentBytes(&one, length: 4, index: 4); enc.drawIndexedPrimitives(type: .triangle, indexCount: turning, indexType: .uint32, indexBuffer: triangles, indexBufferOffset: solid * 4) }
+            u.frame.z = 0; enc.setVertexBytes(&u, length: n, index: 1)
+        }
+        drawn += 1
+        enc.setRenderPipelineState(glass); enc.setDepthStencilState(look); enc.drawIndexedPrimitives(type: .triangle, indexCount: clear, indexType: .uint32, indexBuffer: triangles, indexBufferOffset: (solid + turning) * 4)
     }
 
     /// (compiled together with Playback.source and CarBody.source). What stands between the marks is compiled for the check in the cloud's machine as well (cabin/look.py): plain arithmetic only.
@@ -132,7 +142,7 @@ final class RealCar {
     //<lit>
     // eye: the camera in the leaning body's axes, w: the clock; sun: toward the sun there, w: 1 it shines; turn: from the body's axes to the panorama's (cos, sin of the car's heading), z: the mix of the two panoramas, w: their brightness;
     // nowU, nowV: the map of the road's sun; lamp: how bright the tail lamps, the rain lamp; what the sun gives (rgb over pi); shadeX, Y, Z: the map of depth from the sun
-    struct RZU { float4x4 body; float4 wheelX; float4 wheelY; float4 wheelZ; float4 wheelAt; float4 headX; float4 headY; float4 headZ; float4 headAt; float4 frame; float4 eye; float4 sun; float4 turn; float4 nowU; float4 nowV; float4 lamp; float4 gives; float4 shadeX; float4 shadeY; float4 shadeZ; };
+    struct RZU { float4x4 body; float4 wheelX; float4 wheelY; float4 wheelZ; float4 wheelAt; float4 headX; float4 headY; float4 headZ; float4 headAt; float4 frame; float4 eye; float4 sun; float4 turn; float4 nowU; float4 nowV; float4 lamp; float4 gives; float4 shadeX; float4 shadeY; float4 shadeZ; float4x4 stand; float4 spin; float4 steer; float4 axle[4]; };
     struct RZP { float3 at; float3 n; float3 v; float3 light; float open; float lit; float wide; int part; };          // a point: its place, its normal, toward the camera, the light that reaches it, how open it lies, how much of the sun, how much the mirrored direction turns from pixel to pixel
     static inline float rz_fresnel(float c) { float m = 1.0 - c; float m2 = m * m; return m2 * m2 * m; }
     static inline float3 rz_split(float3 f0, float rough, float c) {          // (what a rough metal gives back of an even light)
@@ -148,9 +158,11 @@ final class RealCar {
     static inline float rz_glint(float3 n, float3 h, float a2) { float c = max(dot(n, h), 0.0), d = c * c * (a2 - 1.0) + 1.0; return a2 / max(3.14159 * d * d, 1e-6); }
     static inline float3 rz_high(float3 c) { float p = max(c.x, max(c.y, c.z)); return c * (1.0 + 1.1 * smoothstep(0.55, 1.30, p)); }          // (the panorama's brightest greys stand for more light than they can hold)
     static inline float3 rz_lit(RZP p, float4 ma, float4 mb, constant RZU &u, RZENV) {
-        float3 n = p.n, v = p.v; float c = clamp(dot(n, v), 0.02, 1.0); float rough = ma.w, metal = mb.x, coat = mb.y; bool inside = p.part >= 8;
+        float3 n = p.n, v = p.v; float c = clamp(dot(n, v), 0.02, 1.0); float rough = ma.w, metal = mb.x, coat = mb.y; bool inside = p.part >= 8 && p.part < 12;
         float3 base = ma.xyz;
         if (mb.w > 4.5) { float3 w = p.at / 0.005; float t = floor(w.x + w.z) + floor(w.y - w.z); t = t - 4.0 * floor(t / 4.0); float far = clamp(p.wide * 12.0, 0.0, 1.0); float k = mix(t < 1.5 ? 1.7 : 0.6, 1.1, far); base = base * k; }          // carbon: a twill of 5 mm tows
+        if (mb.w > 5.5 && mb.w < 6.5) {          // midnight blue: the flakes in it bright blue where they face the eye, near black where they do not; two satin stripes
+            float k = pow(c, 0.84); base = mix(float3(0.006, 0.012, 0.034), float3(0.032, 0.066, 0.138), k); float y = abs(p.at.y), st = smoothstep(0.075, 0.085, y) * (1.0 - smoothstep(0.195, 0.205, y)); base = mix(base, float3(0.2, 0.202, 0.21), st); rough = mix(rough, 0.46, st); coat = mix(coat, 0.2, st); }
         float3 r = reflect(-v, n); if (r.z < -0.98) r.z = -0.98;
         // the light round it
         float3 e = inside ? 0.5 * (rz_env(float3(0.0, 0.0, 1.0), 6.0, u, RZTEX) + rz_env(float3(0.0, 0.0, -1.0), 6.0, u, RZTEX)) : rz_env(float3(n.x * u.turn.x - n.y * u.turn.y, n.x * u.turn.y + n.y * u.turn.x, n.z), 6.0, u, RZTEX);
@@ -163,10 +175,11 @@ final class RealCar {
         if (s > 0.0) { float a = rough * rough, a2 = max(a * a, 1e-3); float3 f = f0 + (1.0 - f0) * rz_fresnel(max(dot(v, h), 0.0)); float g = 0.25 / mix(max(s * c, 0.05), 1.0, 0.5 * a + 0.5); colour += u.gives.xyz * s * (base * (1.0 - metal) + f * min(rz_glint(n, h, a2) * 3.14159 * g, 24.0)); }
         // the lacquer
         if (coat > 0.0) {
-            float f = coat * (0.05 + 0.95 * rz_fresnel(c)); float3 m = rz_high(rz_env(w.xyz, max(rz_sharp(mb.z), rz_sharp(p.wide * 0.5)), u, RZTEX)) * (inside ? 1.0 : w.w) * dim; colour = colour * (1.0 - f) + m * f;
+            float f = coat * (0.056 + 0.944 * rz_fresnel(c)); float3 m = rz_high(rz_env(w.xyz, max(rz_sharp(mb.z), rz_sharp(p.wide * 0.5)), u, RZTEX)) * (inside ? 1.0 : w.w) * dim; colour = colour * (1.0 - f) + m * f;
             if (p.lit * u.sun.w > 0.0 && dot(n, u.sun.xyz) > 0.0) { float q = 2.0 - 2.0 * dot(n, h), s2 = 2.2e-4 + min(p.wide * p.wide * 0.09, 0.02); if (q < 0.12) colour += coat * p.lit * u.sun.w * u.gives.xyz * (30.0 * (2.2e-4 / s2) * exp(-q / s2) + 0.5 * exp(-q / max(0.0030, s2)) + 0.12 * exp(-q / 0.024)); }
         }
         if (mb.w > 2.5 && mb.w < 3.5) { float on = u.lamp.x; colour += ma.xyz * (0.9 + 2.6 * on) * (0.45 + 0.75 * c); }          // the light guide and its points
+        if (mb.w > 6.5) colour += float3(1.0, 1.06, 1.12) * (0.55 + 0.9 * c);          // the lamps in front, lit by day
         return colour;
     }
     /// The glass: what it mirrors, and how much of what lies behind it comes through.
@@ -182,14 +195,19 @@ final class RealCar {
         at = float3(float(q.at.x), float(q.at.y), float(q.at.z)) * 1e-4; n = float3(float(q.n.x), float(q.n.y), float(q.n.z)) / 32767.0; part = int(q.at.w) & 31;
         if (part == 9) { float3 d = at - u.wheelAt.xyz; at = u.wheelAt.xyz + float3(dot(u.wheelX.xyz, d), dot(u.wheelY.xyz, d), dot(u.wheelZ.xyz, d)); n = float3(dot(u.wheelX.xyz, n), dot(u.wheelY.xyz, n), dot(u.wheelZ.xyz, n)); }
         else if (part == 11) { float3 d = at - u.headAt.xyz; at = u.headAt.xyz + float3(dot(u.headX.xyz, d), dot(u.headY.xyz, d), dot(u.headZ.xyz, d)); n = float3(dot(u.headX.xyz, n), dot(u.headY.xyz, n), dot(u.headZ.xyz, n)); }
+        else if (part >= 12) {          // a wheel: what turns about its axle (frame.z: where in the shutter's time), then all but what is behind it steers
+            int k = part & 3; float3 m = float3(u.axle[k].x, 0.0, u.axle[k].z), d = at - m;
+            if (part < 20) { float a = (k & 1) == 0 ? u.spin.x : u.spin.y; a += u.spin.z * u.frame.z; float c = cos(a), q = sin(a); d = float3(d.x * c + d.z * q, d.y, d.z * c - d.x * q); n = float3(n.x * c + n.z * q, n.y, n.z * c - n.x * q); }
+            if (k < 2) { float2 cs = k == 0 ? u.steer.xy : u.steer.zw; float y = d.y - u.axle[k].y; d = float3(d.x * cs.x - y * cs.y, d.x * cs.y + y * cs.x + u.axle[k].y, d.z); n = float3(n.x * cs.x - n.y * cs.y, n.x * cs.y + n.y * cs.x, n.z); }
+            at = m + d;
+        }
         else if (part == 10) { int i = int(q.n.w), a = int(u.frame.x), k = int(u.frame.w); const device RZA &p0 = arms[a * k + i], &p1 = arms[(a + 1) * k + i]; at = mix(float3(p0.at.xyz), float3(p1.at.xyz), u.frame.y) * 1e-4; n = mix(float3(p0.n.xyz), float3(p1.n.xyz), u.frame.y) / 32767.0; }
     }
     vertex RZV rz_vert(uint vid [[vertex_id]], const device RZC *c [[buffer(0)]], constant RZU &u [[buffer(1)]], const device RZA *arms [[buffer(2)]]) {
-        RZV r; float3 at, n; int part; rz_place(c[vid], u, arms, at, n, part); r.loc = at; r.at = at; r.n = n; r.l = float4(c[vid].l) / 255.0; r.l.xyz = r.l.xyz * r.l.xyz * 2.0; r.part = part; r.mat = int(c[vid].at.w) >> 5; r.position = u.body * float4(at, 1.0); r.position.z = r.position.w - 12.0; return r; }
+        RZV r; float3 at, n; int part; rz_place(c[vid], u, arms, at, n, part); r.loc = at; r.at = at; r.n = n; r.l = float4(c[vid].l) / 255.0; r.l.xyz = r.l.xyz * r.l.xyz * 2.0; r.part = part; r.mat = int(c[vid].at.w) >> 5; r.position = (part == 4 || part >= 12) ? u.stand * float4(at, 1.0) : u.body * float4(at, 1.0); r.position.z = r.position.w - 12.0; return r; }
     struct RZD { float4 position [[position]]; };
     static inline float4 rz_sunward(float3 at, constant RZU &u) { float4 p = float4(at, 1.0); return float4(dot(u.shadeX, p), dot(u.shadeY, p), dot(u.shadeZ, p), 1.0); }          // (-1 to 1, -1 to 1, 0 to 1: nearer the sun is less)
     vertex RZD rz_shade(uint vid [[vertex_id]], const device RZC *c [[buffer(0)]], constant RZU &u [[buffer(1)]], const device RZA *arms [[buffer(2)]]) { RZD r; float3 at, n; int part; rz_place(c[vid], u, arms, at, n, part); r.position = rz_sunward(at, u); return r; }
-    vertex RZD rz_shade_wheels(uint vid [[vertex_id]], const device BZC *c [[buffer(0)]], constant RZU &u [[buffer(1)]]) { RZD r; r.position = rz_sunward(float3(float(c[vid].at.x), float(c[vid].at.y), float(c[vid].at.z)) * 1e-4, u); return r; }
     static inline RZP rz_point(RZV in, constant RZU &u, depth2d<float> shade, texture2d<half> road, sampler s, sampler asks) {
         RZP p; p.at = in.at; p.part = in.part; float3 e = u.eye.xyz - in.at; float far = length(e); p.v = e / far; float3 g = cross(dfdx(in.loc), dfdy(in.loc)); if (dot(g, u.eye.xyz - in.loc) < 0.0) g = -g; float gl = length(g); g = gl > 1e-14 ? g / gl : p.v;
         float3 n = normalize(in.n + 1e-6); if (dot(n, g) < 0.0) n = -n; float c = dot(n, p.v); if (c < 0.03) n = normalize(n + p.v * (0.03 - c)); p.n = n; p.light = in.l.xyz; p.open = in.l.w;
@@ -202,6 +220,9 @@ final class RealCar {
         RZP p = rz_point(in, u, shade, road, s, asks); float4 a = table[in.mat * 2], b = table[in.mat * 2 + 1];
         if (b.w > 3.5 && b.w < 4.5) { float2 q = float2(0.5 - in.at.y / 0.3394, 0.5 - (in.at.z - b.z) / 0.0971); float3 c = float3(plate.sample(s, q, level(0.0)).rgb); a.xyz = c * c * 0.75; b.z = 0.05; }
         BZO o; o.colour = half4(pz_shown(half3(min(rz_lit(p, a, b, u, envA, envB, wrap), 8.0))), 1.0h); return o; }
+    struct RZO { half4 colour [[color(0)]]; uint which [[sample_mask]]; };
+    fragment RZO rz_frag_part(RZV in [[stage_in]], constant RZU &u [[buffer(1)]], constant float4 *table [[buffer(3)]], constant uint &one [[buffer(4)]], texture2d<half> envA [[texture(0)]], texture2d<half> envB [[texture(1)]], depth2d<float> shade [[texture(2)]], texture2d<half> road [[texture(3)]], sampler s [[sampler(0)]], sampler asks [[sampler(1)]], sampler wrap [[sampler(2)]]) {
+        RZP p = rz_point(in, u, shade, road, s, asks); RZO o; o.colour = half4(pz_shown(half3(min(rz_lit(p, table[in.mat * 2], table[in.mat * 2 + 1], u, envA, envB, wrap), 8.0))), 1.0h); o.which = one; return o; }
     fragment BZO rz_glass(RZV in [[stage_in]], constant RZU &u [[buffer(1)]], constant float4 *table [[buffer(3)]], texture2d<half> envA [[texture(0)]], texture2d<half> envB [[texture(1)]], depth2d<float> shade [[texture(2)]], texture2d<half> road [[texture(3)]], sampler s [[sampler(0)]], sampler asks [[sampler(1)]], sampler wrap [[sampler(2)]]) {
         RZP p = rz_point(in, u, shade, road, s, asks); float4 c = rz_pane(p, u, envA, envB, wrap); BZO o; o.colour = half4(pz_shown(half3(min(c.xyz, 8.0))), half(c.w)); return o; }
     """

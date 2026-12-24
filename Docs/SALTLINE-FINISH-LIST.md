@@ -30,6 +30,14 @@ Andrew, after trying the 360 degree view and the pedals on the phone:
 driving games on phones and consoles have. Ranked by how much a player notices. Who: the agent's name, or **finish** (this list's own author), or **later**.
 State: open / code (written, not run on a phone) / done (seen on the phone).
 
+## Where it stands, 24 December 18:30 (Andrew switches the Mac and the phone off for a while)
+
+- **The car lit live** (`Real.swift`, flag `-car-real`, off until its phone film has been looked at). Checked so far only on this side (`SaltlineBake/cabin/look.py` runs the phone's own shader lines): blue paint with stripes, glass over a real cabin, a real driver, reflections from panoramas of the road. The phone has NOT shown it yet: in the 18:22 film it fell back to the older car, cause unknown; the next build writes the reason into drive-status.json (`playback.realCar.says`).
+- The 18:29 build failed on a line left over in Body.swift; put right since. **Next step: build and film** (EXTRA_ARGS is set: `-car-real -show-steer -crawl 50 -film 6 -film-at 60:0:0,110:0:420,170:0:-300:40,-260:0:0`; REQUEST `auto`), read `realCar.says`, look at the film, compare fps and GPU, then make it the default.
+- Files: `cabin/driver.py, man.py` (driver), `cabin/export.py` (car3.bin/json), `cabin/rt.c` (rays), `playback/envs.py` (panoramas to .rze). On the Mac: `STREAM/playback-car` (52 of 167 panoramas).
+- In the cloud, going on by themselves: panoramas (run 51582018433), the far lane's pictures (run 51569409643), for the beach's edge and the rail.
+- The 18:22 run: GPU 5.3 ms median, 6.6 ms at 95 %, memory 1.95 GB, heat 0 (older car).
+
 ## A. The player notices at once
 
 | # | what is missing or wrong | who | state |
