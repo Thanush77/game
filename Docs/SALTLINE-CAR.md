@@ -18,7 +18,7 @@ phone's own code, not a copy that can drift (the old copy by hand is gone). `Dri
 1. **Steering.** An arrow asks for a share of the side force the tyres can give, not for an angle: half is half a corner at any speed. A touch takes a first bite
    at once (a third of a corner at a walk, a fifth at 200 km/h), then grows; let go, it is back in a tenth of a second. The wheel angle follows from the bend and
    the tyres' slip, and is trimmed by the car's own turning, so it does not swing. With no arrow held the wheel lines the car up with the road and takes 70% of
-   its bend, with at most a third of a g for each: a tap moves the car over in its lane, and hands off it stays on the road for a while but not for good. A tail
+   its bend, with at most a third of a g for each: a tap moves the car over in its lane, and hands off it stays on the road for a while but not for good. (Much of the difference in the tap and lane numbers below comes from this help.) A tail
    that steps out is caught (stability control and a wheel that turns into the slide).
 2. **Pedals.** On/off buttons become a foot: half at once, the rest squeezed. Traction control and anti-lock work close under the tyre's peak. The last metre a
    second before standing the brake is eased. Brake held at a stand: reverse, to 26 km/h.
@@ -37,7 +37,7 @@ phone's own code, not a copy that can drift (the old copy by hand is gone). `Dri
 ## Flags
 
 `-old-feel`: everything as on the morning of 24 December. One part only: `-old-steer`, `-old-feet`, `-old-gears`, `-old-rail`, `-old-springs`, `-old-camera`,
-`-old-sound`, `-old-haptics`. `-lane-help X` (0 to 1; `-no-lane-help`), `-sprint` (a stop at the line and back to the start, as before, instead of laps),
+`-old-sound`, `-old-haptics`, `-old-buttons` (App.swift: arrows and pedals as two touch pieces a thumb can roll across, let go when the system takes the touch). `-lane-help X` (0 to 1; `-no-lane-help`), `-sprint` (a stop at the line and back to the start, as before, instead of laps),
 `-no-assist` / `-no-tc` / `-no-abs` / `-no-esc` / `-tc X` / `-abs X` / `-esc X`, `-no-haptics`, `-silent`, `-loud` (sound in the self-drive), `-rhythm`.
 
 ## The numbers (`drive_test.py`, the game's daylight road)
@@ -76,6 +76,8 @@ phone's own code, not a copy that can drift (the old copy by hand is gone). `Dri
 | drives itself at 90: farthest off the line, m | 0.03 | 0.02 |
 | drives itself at 200: farthest off the line, m | 0.42 | 0.19 |
 | 0.8 s of full arrow at 30 km/h turns it, degrees | 28.79 | 49.90 |
+| 60 frames a second instead of 120: ends elsewhere by, m | 1.94 | 0.24 |
+| every fifth frame late: ends elsewhere by, m | 0.02 | 0.11 |
 | **pedals** | | |
 | 0 to 100 km/h, s | 3.75 | 3.74 |
 | 0 to 200 km/h, s | 9.17 | 9.13 |

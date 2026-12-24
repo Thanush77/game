@@ -479,6 +479,7 @@ do not hunt (74 to 162 changes a minute with a thumb on and off the gas before, 
 a chase camera reckoned from the car's own place that nothing shakes (at 250 km/h it shook on purpose by 0.8 pixel at 5 m, on the shoulder by 5; now under 0.05);
 the join of the road's end to its start keeps the car's place, angle, speed, springs and camera; laps instead of a stop at the line; a new synthesised car sound; new
 haptics. `-old-feel` for the morning's, one part at a time with the flags in `SALTLINE-CAR.md`, which is up to date again and holds the table of numbers.
-Tests: `Experiments/JSNOWCells/tools/drive_test.py` and `drive_sound.py` run the phone's own Swift, made into C++. **Measured on the computer only:** the driver in the lane
+Tests: `Experiments/JSNOWCells/tools/drive_test.py` and `drive_sound.py` run the phone's own Swift, made into C++. The arrows and pedals are now touch pieces a thumb can roll across (App.swift, `-old-buttons`). `-old-feel` gives the morning's car to the last bit (60 drives compared).
+**Measured on the computer only:** the driver in the lane
 tests is a simulated person, the sound was judged by spectrum and peaks and heard by nobody, haptics and the wiring in `DriveMode.advance` have not run at all.
 Looked for and not found: single-precision numbers in the drawing path move a still point 8 m away by at most 0.04 pixel, 3 m away by 0.2, so they are not the wiggle.
