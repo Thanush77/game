@@ -994,12 +994,15 @@ final class Playback {
         let va = views[a], vb = views[b]; let on: SIMD3<Float> = va.pos + (vb.pos - va.pos) * t, off: SIMD3<Float> = eye - on
         let side: Float = simd_dot(off, va.right); let sideNow: Float = noFill ? Playback.lean(side, 2.6, Playback.mostSide - 0.1) : (side > 0 ? Playback.lean(side, 1.1, 1.8) : Playback.lean(side, 2.2, 3.2))          // (to the right the plants stand close behind the rail: nearer than this the pictures have never seen what is there)
         let upNow: Float = Playback.lean(off.z, 0.7, Playback.mostUp - 0.1)
-        var e: SIMD3<Float> = eye + va.right * (sideNow - side); e.z += upNow - off.z
+        // (where there are pictures that look every way the camera follows the car itself, wherever it heads and in the far lane too, not the road: they show what the views down the road do not)
+        let x: Float = byRoad ? 0 : ringOpen, free: Float = x * x * (3 - 2 * x); let sideFree: Float = side < 0 ? Playback.lean(side, 3.4, 5.5) : sideNow, sideHeld: Float = sideNow + (sideFree - sideNow) * free
+        var e: SIMD3<Float> = eye + va.right * (sideHeld - side); e.z += upNow - off.z
         let fw: SIMD3<Float> = va.forward + (vb.forward - va.forward) * t; let room = turnRoom(fov)
         var dy: Float = yaw - atan2(fw.y, fw.x); dy = atan2(sin(dy), cos(dy))
         let dp: Float = pitch - asin(max(-1, min(1, fw.z)))
         let most: Float = room.0 - 0.012, mostP: Float = max(0.02, room.1 - 0.006)
-        return (e, Playback.lean(dy, most * 0.5, most) - dy, Playback.lean(dp, mostP * 0.5, mostP) - dp)
+        let turned: Float = Playback.lean(dy, most * 0.5, most) - dy
+        return (e, turned * (1 - free), Playback.lean(dp, mostP * 0.5, mostP) - dp)
     }
 
     /// Once a frame, before anything is encoded: is the camera (inches, the engine's own) on the views' line and looking along it,
@@ -1598,6 +1601,7 @@ final class Playback {
     //   -no-ring    without all this: the small turn only, the car's rear pictures alone
     //   -ring-late  the pictures come when the finger is laid down (as until 24 December, 15:00), not read ahead all the time; the circle closes before the lap line
     //   -ring-mb N  how much memory they may take with the car's own (500)
+    //   -camera-by-road  behind the car the camera keeps to the road's direction (five degrees to either side at most), as before; usual: it follows the car wherever that heads
     //   -ring-double  a camera that stands is left between two places' pictures (as before); usual: the mix goes on to the nearer one
     /// One picture of the ring: v.s is the road's metre the car stands on.
     struct RingView { let v: View; let car: SIMD3<Float>; let yaw: Float; let size: (Int, Int); let tan: (Float, Float) }          // (size, tan: its picture's pixels and half its view across and down)
@@ -1611,7 +1615,7 @@ final class Playback {
     private var ringNow: [RingLook]?, turnNow: Float?
     /// How far the circle is open just now (0: the small turn, 1: all of it).
     private(set) var ringOpen: Float = 0
-    private let ringLate = LaunchArgs.all.contains("-ring-late"), ringDouble = LaunchArgs.all.contains("-ring-double")
+    private let byRoad = LaunchArgs.all.contains("-camera-by-road"), ringLate = LaunchArgs.all.contains("-ring-late"), ringDouble = LaunchArgs.all.contains("-ring-double")
     private let ringMost: Int = { if let k = LaunchArgs.all.lastIndex(of: "-ring-mb"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]), v >= 150 { return v * 1_000_000 }; return 500_000_000 }()
     private var ringMain: [Bool] = [], ringFine = true          // every place, or while driving those about 12 m apart (ringMain); changed only while no picture of the ring is in the frame
     private var ringMix: [Int: (a: Int, b: Int, now: Float)] = [:], ringStood: Double = 0, ringSaw: Double = 0, ringSwing: Float = 1, ringMiss = 0, ringMissing = false
