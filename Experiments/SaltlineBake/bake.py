@@ -84,6 +84,10 @@ if LOOK and float(os.environ.get('LOOK_ORBIT', '0') or 0) != 0:
     _t = Vector(S['car']['pos']) + Vector((0, 0, 0.55)); _o = co.location - _t
     _o = _Mx2.Rotation(math.radians(float(os.environ['LOOK_ORBIT'])), 3, 'Z') @ _o; _k = float(os.environ.get('LOOK_DIST', '1') or 1)
     co.location = _t + Vector((_o.x * _k, _o.y * _k, max(_o.z * (0.5 + 0.5 * _k), 0.5))); co.rotation_euler = (_t - co.location).to_track_quat('-Z', 'Y').to_euler()
+    # (for the start screen's picture: LOOK_RISE, the camera's height over the car's middle in metres; LOOK_ASIDE, metres the camera looks past the car to its own left, so the car stands on the right)
+    if os.environ.get('LOOK_RISE'): co.location.z = _t.z + float(os.environ['LOOK_RISE'])
+    _as = float(os.environ.get('LOOK_ASIDE', '0') or 0); _dd = _t - co.location; _lf = Vector((-_dd.y, _dd.x, 0)).normalized()
+    co.rotation_euler = (_dd + _lf * _as + Vector((0, 0, float(os.environ.get('LOOK_LIFT', '0') or 0)))).to_track_quat('-Z', 'Y').to_euler()
 # ---------------------------------------------------------------- a capture for the baked far view (23 December)
 # The phone cannot path-trace; the cloud can. A capture is the scene path-traced from a point on the road as a band right round
 # (or as one ordinary view, to check against), with the place in the world of everything each pixel shows. From such captures

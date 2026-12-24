@@ -1,0 +1,10 @@
+5705 5500 5705 5850 48
+ORBITS=142 146 128 150
+PV_LOOK_DIST=1.15 1.15 1.05 1.2
+PV_LOOK_ASIDE=1.9 1.9 1.7 2.1
+PV_LOOK_RISE=0.6 0.7 0.8 0.6
+LOOK_LIFT=0.35
+LOOK_W=2868
+LOOK_H=1320
+ALIVE=0
+# 24 December: the picture behind the start screen (four tries; one is chosen)
