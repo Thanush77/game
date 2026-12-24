@@ -1,7 +1,8 @@
 """The kilometre's views, fetched and put together. python3 km.py list RUN  |  fetch REPO RUN JOB dir  |  join REPO RUN out
 KM names the jobs (JOB S0 FROM TO STEP); a job's views lie on branch saltline-km-RUN-JOB; its phone files go to saltline-kmp-RUN-JOB."""
 import json, os, subprocess, sys, glob, shutil
-HERE = os.path.dirname(os.path.abspath(__file__)); KM = os.path.join(HERE, '..', 'KM'); JOBS = [[float(q) for q in l.split()[1:5]] for l in open(KM) if l.startswith('JOB ')] if os.path.exists(KM) else []
+HERE = os.path.dirname(os.path.abspath(__file__)); KM = os.path.join(HERE, '..', 'KMPACK')          # (the plan stands in KMPACK, so KM is free for the next pictures)
+JOBS = [[float(q) for q in l.split()[1:5]] for l in open(KM) if l.startswith('JOB ')] if os.path.exists(KM) else []
 def span(j): s0, a, b, st = JOBS[j]; return s0 + a, s0 + b, st
 def get(url, branch, to, only=None):
     d = os.path.join(os.environ.get('KM_TMP', '/tmp'), 'km-' + branch); shutil.rmtree(d, ignore_errors=True); r = subprocess.run(['git', 'clone', '-q', '--depth', '1', '-b', branch, url, d], capture_output=True, text=True)
@@ -20,6 +21,15 @@ elif sys.argv[1] == 'fetch':
     for i in range(len(JOBS)):          # the jobs on both sides: the views next to this job's own help to see behind things, and carry the nearest car picture
         x, y, _ = span(i)
         if i != j and (0 < x - b <= st * 1.5 or 0 < a - y <= st * 1.5): get(url, 'saltline-km-%s-%d' % (run, i), to) or sys.exit(3); car and get(url, 'saltline-km-%s-%d' % (car, i), to, 'cd')
+    for p in os.environ.get('PATCHRUN', '').split():          # later runs that made some of the views again: theirs replace the older ones
+        t = to + '-patch'; r = subprocess.run(['git', 'ls-remote', url, 'refs/heads/saltline-km-%s-*' % p], capture_output=True, text=True, check=True).stdout.split(); n = 0
+        for b in r:
+            if '/saltline-km-' not in b: continue
+            get(url, b.split('refs/heads/')[1], t)
+        for f in glob.glob(t + '/*'):
+            g = os.path.join(to, os.path.basename(f))
+            if os.path.exists(g) and os.path.basename(f)[0] in 'vcd': shutil.move(f, g); n += 1
+        shutil.rmtree(t, ignore_errors=True); print('run', p, 'replaced', n, 'files')
 elif sys.argv[1] == 'join':
     # (what is there is asked of the repository, so this also works where no KM file lies: on the Mac)
     url, run, out = sys.argv[2:5]; ix = None; miss = []; there = subprocess.run(['git', 'ls-remote', url, 'refs/heads/saltline-kmp-%s-*' % run], capture_output=True, text=True, check=True).stdout.split()

@@ -32,9 +32,9 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}', RUN: '${{ needs.list.outputs.run }}', J: '${{ matrix.job.n }}', PB_ONLY: '${{ matrix.job.only }}' }
         run: |
           set -e
-          URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"; CARRUN=$(grep -E '^CARRUN=' Experiments/SaltlineBake/KMPACK | cut -d= -f2 || true); B=saltline-kmp-$RUN$CARRUN-$J          # (with the car of run CARRUN: the two numbers one after the other)
+          URL="https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"; CARRUN=$(grep -E '^CARRUN=' Experiments/SaltlineBake/KMPACK | cut -d= -f2 || true); PR=$(grep -E '^PATCHRUN=' Experiments/SaltlineBake/KMPACK | cut -d= -f2 | tr -dc 0-9 || true); B=saltline-kmp-$RUN$CARRUN$PR-$J          # (with the car of run CARRUN: the two numbers one after the other)
           if git ls-remote --exit-code "$URL" refs/heads/$B >/dev/null; then echo "there already"; exit 0; fi
-          cd Experiments/SaltlineBake; grep -E '^[A-Z_]+=' KMPACK > /tmp/env || true; set -a; . /tmp/env; set +a
+          cd Experiments/SaltlineBake; grep -E '^[A-Z_]+=' KMPACK | sed -E 's/=(.*)/="\1"/' > /tmp/env || true; set -a; . /tmp/env; set +a
           python3 playback/km.py fetch "$URL" $RUN $J ~/v; ls ~/v | wc -l; mkdir -p ~/lay ~/pub
           pip -q install numpy opencv-python-headless
           A=$(curl -sSL -H "Authorization: Bearer $GH_TOKEN" https://api.github.com/repos/ARM-software/astc-encoder/releases/latest | python3 -c "import json,sys; print(next(a['browser_download_url'] for a in json.load(sys.stdin)['assets'] if 'linux-x64' in a['name']))")

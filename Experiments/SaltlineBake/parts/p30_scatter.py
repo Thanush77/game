@@ -67,6 +67,31 @@ if not AREA_RUN and os.environ.get('CLEAN', '1') != '0' and S.get('route'):
 # The runner has 16 GB and a frame used 14.6 of them (23 December, measured: the scanned rocks of the shore alone cost 1.5 GB while
 # the scene was handed to the path tracer, a tree seen four times 0.7 GB). Rocks, trunks and roots keep their shape with a quarter
 # of their triangles (their picture and normal map carry the grain), so for the frames each heavy one is thinned as it is drawn.
+# a scan of a shrub is often several plants side by side: set out large near the road, one of them stood on the asphalt (24 December, seen at
+# metre 6397). Every such scan is laid down with all its plants; where the foot of one stands nearer than 5.7 m to the road's middle, it goes.
+if not AREA_RUN and os.environ.get('CLEAN', '1') != '0' and S.get('route'):
+    try:
+        import numpy as _npf; bpy.context.view_layer.update()
+        _ra = _npf.array([r_[:2] for r_ in S['route']], float); _rt2 = _npf.concatenate([_ra[:-1] + (_ra[1:] - _ra[:-1]) * t_ for t_ in _npf.arange(0, 1, 0.1)] + [_ra[-1:]]); _feet = {}; _left = []; _out = {}
+        for it in S['items']:
+            m = it['m']
+            if m not in protos or not (m.startswith('shrub_0') or 'tree' in m or 'rooibos' in m or 'pachira' in m): _left.append(it); continue
+            if m not in _feet:
+                f_ = []
+                for o in protos[m].all_objects:
+                    if o.type != 'MESH' or not len(o.data.vertices): continue
+                    v_ = _npf.empty(len(o.data.vertices) * 3, _npf.float32); o.data.vertices.foreach_get('co', v_); mw_ = _npf.array(o.matrix_world); v_ = v_.reshape(-1, 3) @ mw_[:3, :3].T + mw_[:3, 3]
+                    q_ = v_[v_[:, 2] < v_[:, 2].min() + 0.06 * max(0.2, float(_npf.ptp(v_[:, 2])))]; f_.append(q_[::max(1, len(q_) // 60), :2])
+                _feet[m] = _npf.concatenate(f_) if f_ else _npf.zeros((1, 2)); print('PLANT', m, 'feet reach', round(float(_npf.abs(_feet[m]).max()), 2), 'm from its middle', flush=True)
+            far_ = float(_npf.hypot(*_feet[m].T).max()) * it['s']; d0 = float(_npf.hypot(*(_rt2 - (it['x'], it['y'])).T).min())
+            if d0 - far_ > 5.8: _left.append(it); continue
+            q_ = _feet[m] * it['s']; c_, s_ = math.cos(it['r']), math.sin(it['r']); X_ = q_[:, 0] * c_ - q_[:, 1] * s_ + it['x']; Y_ = q_[:, 0] * s_ + q_[:, 1] * c_ + it['y']
+            nr_ = _rt2[_npf.hypot(_rt2[:, 0] - it['x'], _rt2[:, 1] - it['y']) < d0 + far_ + 8]; dm_ = float(_npf.hypot(X_[:, None] - nr_[None, :, 0], Y_[:, None] - nr_[None, :, 1]).min())
+            if dm_ < 5.7: _out[m] = _out.get(m, 0) + 1
+            else: _left.append(it)
+        S['items'] = _left; print('PLANT feet on the road, taken away:', _out, flush=True)
+    except Exception:
+        import traceback; traceback.print_exc()
 if not AREA_RUN and os.environ.get('THIN_ROCKS', '0') != '0':
     try:
         _nth = 0

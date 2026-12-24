@@ -102,7 +102,7 @@ xcodebuild -project JSNOWCells.xcodeproj -scheme JSNOWCells -configuration Relea
   PRODUCT_BUNDLE_IDENTIFIER=$BUNDLE CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO IPHONEOS_DEPLOYMENT_TARGET=18.0 SWIFT_OBJC_BRIDGING_HEADER=$HERE/Sources/Bridge.h \
   "HEADER_SEARCH_PATHS=$ROOT/jsnow/Phase0 $ROOT/Experiments/JSNOWNeuralWorld" "OTHER_LDFLAGS=$HERE/build-ios/libjsnowbridge.a" build > $OUT/build.log 2>&1 || {
   echo "BUILD FAILED"; grep -E "error:|error :" $OUT/build.log | head -60; tail -5 $OUT/build.log; exit 2 }
-if [[ $MODE == compile ]]; then echo "COMPILED OK"; exit 0; fi
+if [[ $MODE == compile ]]; then echo "COMPILED OK"; $HERE/fetch_playback.sh $STREAM 2>&1; exit 0; fi          # (the kilometre's pictures come to the Mac here too, before a phone is needed)
 APP=$DD/Build/Products/Release-iphoneos/JSNOWCells.app
 /usr/libexec/PlistBuddy -c "Add :CADisableMinimumFrameDurationOnPhone bool true" $APP/Info.plist 2>/dev/null || true
 security cms -D -i "$PROFILE" > $OUT/profile.plist; /usr/libexec/PlistBuddy -x -c "Print :Entitlements" $OUT/profile.plist > $OUT/entitlements.plist
