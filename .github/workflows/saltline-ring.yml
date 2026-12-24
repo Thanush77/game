@@ -32,7 +32,7 @@ jobs:
     timeout-minutes: 340
     strategy:
       fail-fast: false
-      max-parallel: 16
+      max-parallel: 15          # (of the account's 20: the others' checks must not wait all night)
       matrix: { job: '${{ fromJSON(needs.list.outputs.jobs) }}' }
     env:
       BLENDER: blender-4.2.3-linux-x64
@@ -55,7 +55,7 @@ jobs:
           S0=$(( ${{ matrix.job.first }} - 130 )); echo "S0=$S0" >> $GITHUB_ENV; echo "S1=$((S0 + 300))" >> $GITHUB_ENV; echo "PLAYBACK=0 0 1" >> $GITHUB_ENV; echo "SPP=24" >> $GITHUB_ENV
           case ${{ matrix.job.kind }} in VIEWS) echo "PLAYBACK_RING=${{ matrix.job.what }}" >> $GITHUB_ENV;; TEST) echo "RING_TEST=${{ matrix.job.what }}" >> $GITHUB_ENV;; CAR) echo "RING_CAR=${{ matrix.job.what }}" >> $GITHUB_ENV;; esac
           grep -E '^[A-Z_0-9]+=' Experiments/SaltlineBake/RING >> $GITHUB_ENV || true
-          if [ ${{ matrix.job.kind }} = CAR ]; then echo "SPP=$(grep -E '^CARSPP=' Experiments/SaltlineBake/RING | cut -d= -f2)" >> $GITHUB_ENV; fi; echo "run=1" >> $GITHUB_OUTPUT
+          if [ ${{ matrix.job.kind }} = CAR ]; then echo "SPP=$(grep -E '^CARSPP=' Experiments/SaltlineBake/RING | cut -d= -f2)" >> $GITHUB_ENV; fi; case "${{ matrix.job.what }}" in */9*) echo "SPP=24" >> $GITHUB_ENV;; esac; echo "run=1" >> $GITHUB_OUTPUT
       - name: Blender (cached)
         if: steps.plan.outputs.run == '1'
         uses: actions/cache@v4
