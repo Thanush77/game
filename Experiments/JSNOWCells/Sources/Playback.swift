@@ -656,7 +656,7 @@ final class Playback {
                 let key = "\(t.pixelFormat.rawValue)-\(t.width)-\(t.height)"
                 if (pool[key]?.count ?? 0) < 12 { pool[key, default: []].append(t) } else { spare.append(t) }
             }
-            spare.append(h.pieces); if let f = h.file { spare.append(f) }
+            spare.append(h.pieces); if let f = h.file { spare.append(f) }; if let m = h.mesh { spare.append(m.corners); spare.append(m.triangles) }
         }
         lock.unlock()
         if let r = ready1 { readyLock.lock(); for s in spare { r.removeAllocation(s) }; r.commit(); readyLock.unlock() }
@@ -664,7 +664,7 @@ final class Playback {
     /// The GPU is told of a view's memory before the frame that first shows it, and not by that frame (off the main thread).
     private func announce(_ h: Held) {
         guard let r = ready1 else { return }
-        readyLock.lock(); r.addAllocation(h.picture); r.addAllocation(h.behind); r.addAllocation(h.pieces); r.commit(); r.requestResidency(); readyLock.unlock()
+        readyLock.lock(); r.addAllocation(h.picture); r.addAllocation(h.behind); r.addAllocation(h.pieces); if let m = h.mesh { r.addAllocation(m.corners); r.addAllocation(m.triangles) }; r.commit(); r.requestResidency(); readyLock.unlock()
     }
 
     /// Between which two of `list` does p stand (nil: not between any), and how far along.
