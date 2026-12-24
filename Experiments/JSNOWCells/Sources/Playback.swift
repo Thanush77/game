@@ -1365,7 +1365,7 @@ final class Playback {
                 if let p = me.picture(f.appendingPathComponent(name + ".astc")), let q = try? Data(contentsOf: f.appendingPathComponent(name + ".q")), q.count == n * 20, n > 0,
                    let buf = q.withUnsafeBytes({ (raw: UnsafeRawBufferPointer) -> MTLBuffer? in raw.baseAddress.flatMap { me.device.makeBuffer(bytes: $0, length: q.count, options: .storageModeShared) } }) {
                     if turn { got = Held(picture: p, behind: p, pieces: buf, file: nil, parts: [], starts: [], front: v.front, back: v.back, bytes: p.allocatedSize + n * 20) }
-                    else if let b = me.picture(f.appendingPathComponent(name + "-b.astc")), let a = me.arrange(buf, v, sz, soft: false) {
+                    else if let b = me.picture(f.appendingPathComponent(name + "-b.astc")), let a = me.arrange(buf, v, sz, soft: me.ringSoft) {
                         got = Held(picture: p, behind: b, pieces: a.0, file: nil, parts: a.1, starts: a.2, front: v.front, back: v.back, bytes: p.allocatedSize + b.allocatedSize + n * 20)
                     }
                 }

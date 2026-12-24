@@ -87,13 +87,14 @@ def pack(raw, out):
         cut_view(raw, m, tmp, M); L = json.load(open(os.path.join(tmp, n + '.layers.json'))); o = 'r' + n[1:]
         (m['forward'][2] > -0.6) and ix.update(size=m['size'], tanH=m['tanH'], tanV=m['tanV'])
         if 'ASTC_BIN' in os.environ:
-            rgba = os.path.join(tmp, n + '-rgba.png'); cv2.imwrite(rgba, np.dstack([One(raw, m).pic(0), cv2.imread(os.path.join(tmp, n + '-near.png'), 0)]))
+            rgba = os.path.join(tmp, n + '-rgba.png'); Y.SOFT or cv2.imwrite(rgba, np.dstack([One(raw, m).pic(0), cv2.imread(os.path.join(tmp, n + '-near.png'), 0)]))
             astc(rgba, os.path.join(out, o + '.astc'), os.environ.get('RING_BLOCK', '6x6')); astc(os.path.join(tmp, n + '-back.png'), os.path.join(out, o + '-b.astc'), '8x8')
         open(os.path.join(out, o + '.q'), 'wb').write(open(os.path.join(tmp, n + '.front'), 'rb').read() + open(os.path.join(tmp, n + '.back'), 'rb').read())
         vs.append(dict(name=o, face=int(n[1]), s=m['s'], pos=m['pos'], right=m['right'], up=m['upv'], forward=m['forward'], front=L['front'], edge=L['edge'], back=L['backn'], car=m['car'], yaw=m['yaw'], size=m['size'], tan=[m['tanH'], m['tanV']]))
     for f in sorted(glob.glob(os.path.join(raw, 'd*.json'))):
         m = json.load(open(f)); t = cut_turn(raw, m, tmp); tn.append(t); print(t['name'], 'pieces', t['front'], flush=True); shutil.copy(os.path.join(tmp, t['name'] + '.q'), out); ix['turnTan'] = [m['tanH'], m['tanV']]; ix['turnSize'] = m['size']
         if 'ASTC_BIN' in os.environ: astc(os.path.join(tmp, t['name'] + '.png'), os.path.join(out, t['name'] + '.astc'), '4x4')
+    if Y.SOFT: ix['soft'] = 1
     json.dump(dict(ix, views=vs, turn=tn), open(os.path.join(out, 'index.json'), 'w')); print(len(vs), 'views', len(tn), 'pictures of the car', round(sum(os.path.getsize(f) for f in glob.glob(out + '/*')) / 1e6, 1), 'MB')
 if __name__ == '__main__' and sys.argv[1] == 'pack': pack(sys.argv[2], sys.argv[3])
 # ---------------------------------------------------------------- the phone's drawing (Playback.swift, encodeRing), on the CPU
@@ -106,8 +107,9 @@ class Line:
     def __init__(s, d, lay, face, metas): s.d, s.lay, s.face, s.v = d, lay, face, sorted(metas, key=lambda m: m['name']); s.c = {}
     def get(s, k):
         if k not in s.c:
-            m = s.v[k]; n = os.path.join(s.lay, m['name']); one = One(s.d, m)
-            s.c[k] = (np.fromfile(n + '.front', QT), np.fromfile(n + '.back', QT), one.pic(0), cv2.imread(n + '-back.png'), (cv2.imread(n + '-near.png', 0) >= 128).astype(np.uint8) + 1, one)
+            m = s.v[k]; n = os.path.join(s.lay, m['name']); one = One(s.d, m); soft = os.path.exists(n + '-rgba.png') and Y.SOFT
+            if soft: rg = cv2.imread(n + '-rgba.png', cv2.IMREAD_UNCHANGED); s.c[k] = (np.fromfile(n + '.front', QT), np.fromfile(n + '.back', QT), rg[..., :3], cv2.imread(n + '-back.png'), (rg[..., 3] >= 5).astype(np.uint8) + 1, one, rg[..., 3].astype(np.float32) / 255)
+            else: s.c[k] = (np.fromfile(n + '.front', QT), np.fromfile(n + '.back', QT), one.pic(0), cv2.imread(n + '-back.png'), (cv2.imread(n + '-near.png', 0) >= 128).astype(np.uint8) + 1, one, None)
         return s.c[k]
     def stand(s, eye, ahead, shift=0.0):
         """the two views the camera stands between along the road, and how far"""
@@ -115,11 +117,15 @@ class Line:
         if k is None: return 0, None, 0.0
         if k + 1 >= len(a): return k, None, 0.0
         return k, k + 1, -a[k] / max(a[k + 1] - a[k], 1e-6)
-def draw_view(line, k, cam, f, W, H, back):
-    """one picture of a line from the camera: what it sees in front, or what lies behind"""
-    fr, bk, pic, bp, nr, V = line.get(k); z, uv, what = Y.paint([(bk, 2)] if back else [(fr, 1, nr)], V.W, V.H, V.f, line.v[k], cam, f, W, H)
-    c = (Y.sample(bp, uv, V.W, V.H) if back else Y.sample(pic, uv, V.W, V.H)).astype(np.float32); tr = np.select([what == 1, what == 2, what == 3], [1.0, TRUST[2], TRUST[3]], 0.0)
-    return c, z, what, tr, rim(uv, V.W, V.H, 0.04)
+def draw_view(line, k, cam, f, W, H, part):
+    """one picture of a line from the camera; part: 'front' what it sees, 'back' what lies behind, of a soft pack 'edge' the soft edges, drawn last"""
+    fr, bk, pic, bp, nr, V, al = line.get(k); back = part == 'back'
+    if al is not None: fr = fr[(fr['flag'] & 7) == 1] if part == 'edge' else fr[(fr['flag'] & 7) != 1]
+    elif part == 'edge': return None
+    z, uv, what = Y.paint([(bk, 2)] if back else [(fr, 1, nr)], V.W, V.H, V.f, line.v[k], cam, f, W, H)
+    c = (Y.sample(bp, uv, V.W, V.H) if back else Y.sample(pic, uv, V.W, V.H)).astype(np.float32); tr = np.select([what == 1, what == 2, what == 3], [1.0, TRUST[2], TRUST[3]], 0.0); r = rim(uv, V.W, V.H, 0.04)
+    if part == 'edge': r = r * np.clip((Y.sample(al, uv, V.W, V.H) - 0.06) * 1.136, 0, 1)
+    return c, z, what, tr, r
 def ring_frame(lines, cam, f, W, H, ahead, look, half, debug=None, fade=(0.0, 0.6)):
     """lines: in drawing order (1, 2, 3, 4, then 0 on top). ahead: the road's direction; look: the camera's heading from it (deg); half: half the frame across (deg)"""
     lay = [[np.zeros((H, W, 3), np.float32), np.zeros((H, W), np.float32), np.zeros((H, W), np.float32)] for _ in range(2)]; Z = np.zeros((H, W), np.float32); used = []; eye = np.array(cam['pos'])
@@ -131,15 +137,18 @@ def ring_frame(lines, cam, f, W, H, ahead, look, half, debug=None, fade=(0.0, 0.
         if L.face == 0 and abs((look + 180) % 360 - 180) > 6:
             for back in (-7.0, -3.0): a, b, t = L.stand(eye, ahead, back); w = float(smooth(*fade, t)) if b is not None else 0.0; todo.append((L, a, b, w)); used.append((9, L.v[a]['name']))
         a, b, t = L.stand(eye, ahead); w = float(smooth(*(fade if L.face == 0 else (0.3, 0.7)), t)) if b is not None else 0.0; todo.append((L, a, b, w)); used.append((L.face, L.v[a]['name'], None if b is None else L.v[b]['name'], round(w, 2)))
-    for which, back in ((0, False), (1, False), (1, True), (0, True)):
-        for n, (L, a, b, w) in enumerate(todo):
-            k = (a, b)[which]
+    order = [(w_, n, p) for w_ in (0, 1) for n in range(len(todo)) for p in (('front', 'back', 'edge') if Y.SOFT else ('front',))] + ([] if Y.SOFT else [(w_, n, 'back') for w_ in (1, 0) for n in range(len(todo))])
+    for which, n, part in order:
+        for (L, a, b, w) in (todo[n],):
+            k = (a, b)[which]; back = part == 'back'
             if k is None: continue
-            bias = (1.0, 1.15)[which] * (1.03 ** n); wt = (((1 - w), w)[which] + 0.03) * (0.05 if getattr(L, 'low', False) else 1); c, z, what, tr, r = draw_view(L, k, cam, f, W, H, back); z = z * bias
+            bias = (1.0, 1.15)[which] * (1.03 ** n); wt = (((1 - w), w)[which] + 0.03) * (0.05 if getattr(L, 'low', False) else 1); got = draw_view(L, k, cam, f, W, H, part)
+            if got is None: continue
+            c, z, what, tr, r = got; z = z * bias
             C, T, _ = lay[which]; vis = (what > 0) & (z >= Z); t = tr * wt; old = T > 0
             if back: vis &= ~(T > t * 2.5)          # (never over what a picture sees in front)
             q = r if not back else r * t / np.maximum(t + T, 1e-9); q = np.where(old, q, 1.0); tn = np.where(old, T + (t - T) * q, t * np.maximum(r, 0.02))
-            q = np.where(vis, q, 0)[..., None]; C[:] = C + (c - C) * q; T[:] = np.where(vis, tn, T); Z = np.where(vis & (r > 0.02), z, Z)
+            q = np.where(vis, q, 0)[..., None]; C[:] = C + (c - C) * q; T[:] = np.where(vis, tn, T); Z = np.where(vis & (r > (0.02 if part != 'edge' else 0.5)) & (not (back and Y.SOFT)), z, Z)
     wa, wb = lay[0][1], lay[1][1]; tot = np.maximum(wa + wb, 1e-9)
     # (a surface the first layer shows clearly nearer hides the second: the second was left out there by depth; the other way round the second's nearer surface counts)
     out = (lay[0][0] * wa[..., None] + lay[1][0] * wb[..., None]) / tot[..., None]; hole = (wa + wb) <= 0

@@ -133,7 +133,9 @@ def pack(V, k, out):
     back = quads(bw, grown, f / 2, small=BSMALL // 2, big=32, tol=TOL * 1.0, side=SIDE)
     for n in ('x', 'y', 's'): back[n] *= 2
     back['wx'] /= 2; back['wy'] /= 2
-    if getattr(V, 'others', None) is not None:          # and behind everything a coarse curtain, so that no place is ever empty
+    if getattr(V, 'others', None) is not None and SOFT:          # (a soft pack has something behind every place; under that a sheet as far off as the sky)
+        gx, gy = np.meshgrid(np.arange(0, W, 128), np.arange(0, H, 128)); sky = np.zeros(gx.size, QT); sky['x'], sky['y'], sky['s'] = gx.ravel(), gy.ravel(), 128; ncur = len(sky); back = np.concatenate([back, sky])
+    elif getattr(V, 'others', None) is not None:          # and behind everything a coarse curtain, so that no place is ever empty
         cb = cv2.erode(np.where(bw < 2e-4, 2e-4, bw), np.ones((25, 25), np.uint8)); cb = cv2.GaussianBlur(cb, (0, 0), 12) * 0.9
         # (its colour, seen only where nothing else is drawn: that of the far things alone, no leaf's or trunk's among them)
         farw = cv2.erode(w2, np.ones((41, 41), np.uint8)); own = ((grown == 0) & (near2 <= farw * 1.6 + 1e-3)) | ((grown > 0) & (known > 0)); cc = pushpull(np.where(own[..., None], col, 0), own.astype(np.uint8)); b8 = np.where((grown > 0)[..., None], b8, cc.clip(0, 255).astype(np.uint8))
