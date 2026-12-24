@@ -5,6 +5,7 @@
 import math, random, sys, time
 import numpy as np
 from drive_port import Car, Thumb, Eye, Route
+import drive_people as people
 F = 1 / 120; PIXEL = 2 * math.tan(math.radians(38.07 / 2)) / 1320; deg = math.degrees; bad = []; WET = 0.3          # (0.3: the game's daylight)
 
 
@@ -109,15 +110,15 @@ def reverse(old): c = Car(0, WET, old); [c.go(0, 1, 0) for _ in range(360)]; ret
 
 
 # ---- 4 the rail
-def rail(kmh, angle, old, what, gas=0.3, turn=0, secs=5):
-    c = Car(kmh, WET, old, yaw=math.radians(angle)); c.rail(5.52); h = Thumb(old); past = -9; jump = 0; twist = 0; back = 0; met = False; start = c.u
+def rail(kmh, angle, old, what, gas=0.3, turn=0, secs=5, help=1.0):
+    c = Car(kmh, WET, old, yaw=math.radians(angle), help=help); c.rail(5.52); h = Thumb(old, help); past = -9; jump = 0; twist = 0; back = 0; met = False; start = c.u
     for i in range(int(secs * 120)):
         x, y, a = c.x, c.y, c.yaw; v = math.hypot(c.u, c.v); c.go(gas, 0, h(turn(i * F) if callable(turn) else turn, c.u))
         past = max(past, abs(c.y) + 2.3 * abs(math.sin(c.yaw)) + abs(math.cos(c.yaw)) - 5.52); jump = max(jump, math.hypot(c.x - x, c.y - y) - max(v, math.hypot(c.u, c.v)) * F * 1.02); twist = max(twist, abs(deg(c.yaw - a)))
         met = met or c.railPush > 0; back = max(back, (y - c.y) / F if met else 0)
     return dict(past=past * 1000, jump=jump * 1000, twist=twist, back=back, yaw=abs(deg(c.yaw)), kmh=c.u * 3.6, off=5.52 - 1 - c.y, scrape=c.scrape)[what]
 CRASH = [(20, 60), (60, 5), (60, 25), (60, 45), (60, 80), (40, 90), (120, 5), (120, 15), (120, 30), (200, 4), (200, 12), (200, 25), (250, 15)]
-def worst(what, old, **k): return max(rail(v, a, old, what, **k) for v, a in CRASH)
+def worst(what, old, **k): return max(rail(v, a, old, what, help=q, **k) for v, a in CRASH for q in (0.0, 1.0))
 
 
 # ---- 5 the body on its springs
@@ -182,6 +183,24 @@ def overswing(old):
     a = np.unwrap(out); return deg(max(a) - way)
 
 
+def creep(old, how):
+    """at a stand with a thumb on an arrow: how far the car goes in 10 s, mm; `stopped`: after braking from 60 with the brake kept on for 1.3 s; `rail`: beside the steel"""
+    c = Car(60 if how == 'stopped' else 0, WET, old); h = Thumb(old); i = 0
+    if how == 'stopped':
+        while c.u > 0.02 and i < 900: c.go(0, 1, h(1, c.u)); i += 1
+        for _ in range(60): c.go(0, 1, h(1, c.u))
+    x, y, a = c.x, c.y, c.yaw
+    for i in range(100 if how == 'stopped' else 1200): c.go(0, float(how == 'stopped'), h(1 if i % 240 < 120 else -1, c.u))
+    return math.hypot(c.x - x, c.y - y) * 1000 + abs(c.yaw - a) * 1000
+def backwards(old):
+    """the brake let go and pressed again at a stand: s until it goes backwards at 1 m/s"""
+    c = Car(0, WET, old); t = 0
+    while c.u > -1 and t < 5: c.go(0, 1, 0); t += F
+    return t
+def crowd(old, n):
+    a = people.many(n, 1.0, old); s = a['_s'] / 60; return dict(hits=a['_hits'] / s, hard=a['_hard'] / s, spins=a['spins'], through=a['through the rail'], stuck=a['stuck with the gas held'], snaps=100 * a['snaps round'] / a['_n'], after=100 * a['turns on after the thumb is lifted'] / a['_n'], wrong=a['a wrong number'])
+
+
 def stress(old, n):
     rnd = random.Random(7); spun = 0; worst = 0
     for k in range(n):
@@ -211,10 +230,10 @@ def rate(old, every):
 def main():
     n = 60 if 'quick' in sys.argv else 300; t0 = time.time(); print('%-68s %9s %9s   limits' % ('', 'morning', 'now'))
     print('steering by two arrows')
-    for v in (60, 120, 200): show('touch to 0.1 g at %d km/h, ms' % v, lambda o: delay(v, o), None, 35, '%.0f')
+    for v in (60, 120, 200): show('touch to 0.1 g at %d km/h, ms' % v, lambda o: delay(v, o), None, 60, '%.0f')
     for v in (60, 120, 200): show('a 0.1 s tap at %d km/h leaves the car turned, degrees' % v, lambda o: tap(v, o, 0.1, 'turn'), None, 0.15)
     for v in (60, 120, 200): show('  a 0.1 s tap at %d km/h moves it over by, m' % v, lambda o: tap(v, o, 0.1, 'side'), 0.2, 0.6)
-    show('a 0.25 s tap at 120 km/h moves it over by, m', lambda o: tap(120, o, 0.25, 'side'), 0.8, 1.6)
+    show('a 0.25 s tap at 120 km/h moves it over by, m', lambda o: tap(120, o, 0.25, 'side'), 0.7, 1.6)
     for v in (60, 120, 200): show('let go after 0.5 s at %d: swings back and forth' % v, lambda o: tap(v, o, 0.5, 'swings'), None, 1, '%.0f')
     for v in (60, 120, 200): show('someone holding the lane through the bends at %d: most off, m' % v, lambda o: lane(v, o), None, {60: .5, 120: .8, 200: 1.6}[v])
     for v in (90, 150): show('hands off in the bends at %d: s until out of the lane' % v, lambda o: hands_off(v, o), 3)
@@ -222,7 +241,7 @@ def main():
     for v in (60, 120): show('slalom 1.5 m either side at %d: off its line, m rms' % v, lambda o: slalom(v, o), None, 1.2)
     for v in (80, 150): show('tail thrown out at %d, hands off: s until straight' % v, lambda o: slide(v, o), None, 2.0)
     for v in (90, 200): show('drives itself at %d: farthest off the line, m' % v, lambda o: itself(v, o), None, 0.8)
-    show('0.8 s of full arrow at 30 km/h turns it, degrees', lambda o: tap(30, o, 0.8, 'turn'), 20)
+    show('0.8 s of full arrow at 12 km/h turns it, degrees', lambda o: tap(12, o, 0.8, 'turn'), 12)
     show('60 frames a second instead of 120: ends elsewhere by, m', lambda o: rate(o, [2]), None, 0.35); show('every fifth frame late: ends elsewhere by, m', lambda o: rate(o, [1, 1, 1, 1, 2]), None, 0.35)
     print('pedals'); show('0 to 100 km/h, s', lambda o: sprint(100, o), 3.2, 3.9); show('0 to 200 km/h, s', lambda o: sprint(200, o), 8, 10); show('100 to 0, m', lambda o: stop(100, o), 28, 33); show('200 to 0, m', lambda o: stop(200, o), 95, 125)
     show('a wheel locks at most by, %', locked, None, 22, '%.0f'); show('the last metre a second before standing, most g', lambda o: stop(60, o, 'g'), None, 1.1); show('off the gas at 100, g', lambda o: coast(100, o), 0.1, 0.25); show('brake held at a stand for 3 s: km/h', reverse, -32, -15)
@@ -231,14 +250,17 @@ def main():
     show('second to third at full gas: ms until the revs are there', revs_fall, None, 110, '%.0f'); show('  the nose drops by, degrees', nod, 0.08, 0.6)
     print('the rail (13 crashes, 20 to 250 km/h, 4 to 90 degrees)')
     show('past the steel at most, mm', lambda o: worst('past', o), None, 60, '%.0f'); show('a jump beyond its own motion, mm', lambda o: worst('jump', o), None, 1); show('most turn in one frame, degrees', lambda o: worst('twist', o), None, 4); show('thrown back at most, m/s', lambda o: worst('back', o), None, 1.5)
-    show('8 s later, gas a third down: farthest from along the road, degrees', lambda o: worst('yaw', o, secs=8), None, 15); show('120 km/h at 10 degrees: speed 5 s later on a third of the gas', lambda o: rail(120, 10, o, 'kmh'), 90, 145, '%.0f')
-    show('arrow held into the rail at 200, full gas 6 s: km/h', lambda o: rail(200, 3, o, 'kmh', 1, 1, 6), 100, 205, '%.0f'); show('into it 2.5 s, 0.3 s away: then stands off the steel by, m', lambda o: rail(120, 3, o, 'off', 0.5, lambda t: 1 if t < 2.5 else (-1 if t < 2.8 else 0)), 0.3)
+    show('8 s later, gas a third down: farthest from along the road, degrees', lambda o: worst('yaw', o, secs=8), None, 15); show('120 km/h at 10 degrees: speed 5 s later on a third of the gas', lambda o: rail(120, 10, o, 'kmh', help=0.0), 90, 150, '%.0f')
+    show('arrow held into the rail at 200, no help, full gas 6 s: km/h', lambda o: rail(200, 3, o, 'kmh', 1, 1, 6, 0.0), 100, 215, '%.0f'); show('into it 2.5 s, 0.3 s away: then stands off the steel by, m', lambda o: rail(120, 3, o, 'off', 0.5, lambda t: 1 if t < 2.5 else (-1 if t < 2.8 else 0)), 0.3)
     print('the body'); show('pushed up 20 mm: it goes past by, %', lambda o: body(o, 'swings'), None, 12, '%.0f'); show('most nod in all, degrees', lambda o: body(o, 'pitch'), 0.8, 2.5); show('most lean, degrees', lambda o: body(o, 'roll'), 1, 2.7); show('most rise or fall, mm', lambda o: body(o, 'heave'), None, 50, '%.0f')
     show('a made-up crest of 1.1 km radius at 250: load left, %', light, 50, 97, '%.0f'); show('nods over a good road at 100 km/h, degrees', wag, None, 0.15)
     print('the camera (a pixel is %.0f microradians; faster than 4 Hz, something 5 m away)' % (PIXEL * 1e6))
     for v, how in ((0, 'straight'), (60, 'straight'), (120, 'straight'), (250, 'straight'), (120, 'shoulder'), (120, 'gears'), (120, 'rail')): show('%d km/h, %s: pixels' % (v, how), lambda o: tremble(o, v, how), None, 0 if v == 0 else (0.1 if how == 'straight' else 0.5), '%.3f')
     for w, l in (('urad', 52), ('um', 260)): show('  120 km/h, straight: %s' % {'urad': 'microradians', 'um': 'micrometres'}[w], lambda o: tremble(o, 120, 'straight', w), None, l, '%.1f')
     show('sinks on the hill at 200 km/h, cm', climbing, -5, 12, '%.0f'); show('swings past after a bend, degrees', overswing, None, 3)
+    print('at a stand'); show('arrows pressed for 10 s: moves by, mm', lambda o: creep(o, 'arrows'), None, 0.01); show('braked to a stop, brake kept on for 1.3 s: moves by, mm', lambda o: creep(o, 'stopped'), None, 1); show('brake pressed at a stand: s until it goes back at 1 m/s', backwards, 0.3, 1.2)
+    k = 3 if 'quick' in sys.argv else 8; got = {o: crowd(o, k) for o in (True, False)}; print('beginners, %d random drives of 10 s with everything pressed anyhow (drive_people.py)' % (k * 36))
+    for n_, w_, hi in (('against a rail, a minute', 'hits', 9), ('  hard (over 2.5 m/s), a minute', 'hard', 3), ('spins', 'spins', 0), ('pressed through a rail', 'through', 0), ('stuck with the gas held', 'stuck', 0), ('snaps round, % of the drives', 'snaps', 2), ('turns on after the thumb is lifted, %', 'after', 3), ('wrong numbers', 'wrong', 0)): show(n_, lambda o: got[o][w_], None, hi, '%.1f')
     print('random drives'); show('%d of 8 s: most slip off the rails, degrees (over 30 a spin; 1000: a wrong number, or through a rail)' % n, lambda o: stress(o, n), None, 25, '%.1f')
     c = Car(120, WET); h = Thumb(); e = Eye(); t = time.time(); [(c.go(0.5, 0, h(0, c.u)), e(c)) for _ in range(5000)]; print('  one frame of car, hands and camera on this computer, Python around it: %.0f microseconds' % ((time.time() - t) / 5000 * 1e6))
     print('%s, %.0f s' % ('ALL IN' if not bad else 'OUT: ' + '; '.join(bad), time.time() - t0)); sys.exit(1 if bad else 0)

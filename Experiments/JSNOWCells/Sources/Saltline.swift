@@ -58,6 +58,8 @@ final class SLSettings: ObservableObject {
     private func keep(_ key: String, _ v: Int) { UserDefaults.standard.set(v, forKey: "saltline-set-" + key) }
     /// 0 arrows, 1 a pad the thumb slides on, 2 the phone turned like a wheel
     @Published var steer: Int { didSet { keep("steer", steer) } }
+    /// 0 full, 1 light, 2 off: DriveCar.wheel.
+    @Published var help: Int { didSet { keep("help", help) } }
     @Published var strength: Int { didSet { keep("strength", strength) } }        // the rest: 0 to 10, or 0 and 1
     @Published var camera: Int { didSet { keep("camera", camera) } }
     @Published var size: Int { didSet { keep("size", size) } }
@@ -69,7 +71,7 @@ final class SLSettings: ObservableObject {
     @Published var mph: Int { didSet { keep("mph", mph) } }
     @Published var fps: Int { didSet { keep("fps", fps) } }
     private init() {
-        steer = SLSettings.kept("steer", 0); strength = SLSettings.kept("strength", 5); camera = SLSettings.kept("camera", 5)
+        steer = SLSettings.kept("steer", 0); help = SLSettings.kept("help", 0); strength = SLSettings.kept("strength", 5); camera = SLSettings.kept("camera", 5)
         size = SLSettings.kept("size", 5); light = SLSettings.kept("light", 6); pedalsLeft = SLSettings.kept("pedals", 0)
         car = SLSettings.kept("car", 10); coast = SLSettings.kept("coast", 10); buzz = SLSettings.kept("buzz", 1)
         mph = SLSettings.kept("mph", 0); fps = SLSettings.kept("fps", 0)
@@ -1037,6 +1039,7 @@ struct SLSettingsScreen: View {
     private var left: some View {
         VStack(spacing: 6) {
             row("Steering") { SLChoice(v: $set.steer, names: ["ARROWS", "SLIDE", "TILT"]) }
+            row("Steering help") { SLChoice(v: $set.help, names: ["FULL", "LIGHT", "OFF"]) }
             row(set.steer == 0 ? "Strength (slide, tilt)" : "Steering strength") { SLSteps(v: $set.strength, name: "Steering strength") }
             row("Camera swipe") { SLSteps(v: $set.camera, name: "Camera swipe") }
             row("Button size") { SLSteps(v: $set.size, name: "Button size") }

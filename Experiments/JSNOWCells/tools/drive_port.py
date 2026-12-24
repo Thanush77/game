@@ -14,7 +14,7 @@ void car_parts(DriveCar *c, int steer, int feet, int gears, int rail, int spring
 void car_place(DriveCar *c, float x, float y, float yaw) { c->pos = F2(x, y); c->yaw = yaw; c->placed(); }
 float car_ask(DriveCar *c, float bend) { return c->ask(bend); }
 void car_free(DriveCar *c) { delete c; }
-void car_start(DriveCar *c, float x, float y, float yaw, float u, float wet) { c->rest(); c->pos = F2(x, y); c->yaw = yaw; c->wet = wet; c->u = u; for (int i = 0; i < 4; i++) c->wheelW[i] = u / c->wheelR;
+void car_start(DriveCar *c, float x, float y, float yaw, float u, float wet) { c->rest(); c->pos = F2(x, y); c->placed(); c->yaw = yaw; c->wet = wet; c->u = u; for (int i = 0; i < 4; i++) c->wheelW[i] = u / c->wheelR;
   while (c->gearNow < 6 && u / c->wheelR * 9.5493 * DriveCar::ratios[c->gearNow - 1] * DriveCar::finalDrive > 6500) c->gearNow++; c->rpm = max(900.0f, u / c->wheelR * 9.5493 * DriveCar::ratios[c->gearNow - 1] * DriveCar::finalDrive);
   if (u > 0) for (int i = 0; i < 960; i++) c->springs(1.0 / 480, F4()); }
 void car_road(DriveCar *c, float yaw, float bend, float crest, float gl, float gr, int parked) { c->roadYaw = yaw; c->roadBend = bend; c->roadCrest = crest; c->gravelL = gl; c->gravelR = gr; c->parked = parked; }
@@ -27,6 +27,7 @@ void car_go(DriveCar *c, float dt, float th, float br, float st, const float *ro
     c->slide, c->wheelSlip, (double)c->absOn, (double)c->tcOn, (double)c->escOn, c->railPush, c->railSide, c->hit, c->load[0], c->load[1], c->load[2], c->load[3], c->wheelW[0], c->wheelW[1], c->wheelW[2], c->wheelW[3], c->pos.x, c->pos.y, c->scrape};
   for (int i = 0; i < int(sizeof(q) / 8); i++) o[i] = q[i]; }
 DriveHands *hands_new(int old) { auto h = new DriveHands(); h->old = old; return h; }
+void hands_full(DriveHands *h, int on) { h->full = on; }
 float hands_go(DriveHands *h, float want, float speed, float dt) { return h->steer(want, speed, dt); }
 }
 '''
@@ -47,7 +48,7 @@ def lib(swift=None):
     if k not in _lib:
         c, names = cpp(swift); g = GLUE + (EYE_GLUE if 'DriveEye' in names else ''); L = C.CDLL(build(c + g)); f, d, i, p = C.c_float, C.c_double, C.c_int, C.c_void_p; D = C.POINTER(C.c_double); FP = C.POINTER(C.c_float)
         for n, res, args in (('car_new', p, [i]), ('car_parts', None, [p] + [i] * 5 + [f]), ('car_free', None, [p]), ('car_ask', f, [p, f]), ('car_place', None, [p, f, f, f]), ('car_start', None, [p] + [f] * 5), ('car_road', None, [p] + [f] * 5 + [i]), ('car_rail', None, [p, i] + [f] * 5), ('car_help', None, [p, f, f, f]), ('car_kick', None, [p, f, f]),
-                             ('car_go', None, [p, f, f, f, f, FP, D]), ('hands_new', p, [i]), ('hands_go', f, [p, f, f, f])) + ((('eye_new', p, []), ('eye_carry', None, [p, f, f, f]), ('eye_go', None, [p, D, D])) if 'DriveEye' in names else ()):
+                             ('car_go', None, [p, f, f, f, f, FP, D]), ('hands_new', p, [i]), ('hands_full', None, [p, i]), ('hands_go', f, [p, f, f, f])) + ((('eye_new', p, []), ('eye_carry', None, [p, f, f, f]), ('eye_go', None, [p, D, D])) if 'DriveEye' in names else ()):
             q = getattr(L, n); q.restype = res; q.argtypes = args
         _lib[k] = L
     return _lib[k]
@@ -66,8 +67,8 @@ void eye_go(DriveEye *e, double *q, double *o) { e->step(q[0], q[1], q[2], q[3],
 
 
 class Car:
-    def __init__(s, kmh=0.0, wet=0.3, old=False, x=0.0, y=0.0, yaw=0.0):
-        s.L = lib(); s.c = s.L.car_new(int(old)); s.o = (C.c_double * len(NAMES))(); s.L.car_start(s.c, x, y, yaw, kmh / 3.6, wet); s.flat = (C.c_float * 4)(); s.u = kmh / 3.6; s.x = x; s.y = y; s.yaw = yaw; s.go(0, 0, 0, dt=0)
+    def __init__(s, kmh=0.0, wet=0.3, old=False, x=0.0, y=0.0, yaw=0.0, help=1.0):
+        s.L = lib(); s.c = s.L.car_new(int(old)); old or s.L.car_parts(s.c, 1, 1, 1, 1, 1, help); s.o = (C.c_double * len(NAMES))(); s.L.car_start(s.c, x, y, yaw, kmh / 3.6, wet); s.flat = (C.c_float * 4)(); s.u = kmh / 3.6; s.x = x; s.y = y; s.yaw = yaw; s.go(0, 0, 0, dt=0)
     def __del__(s):
         try: s.L.car_free(s.c)
         except Exception: pass
@@ -84,7 +85,7 @@ class Car:
 
 
 class Thumb:
-    def __init__(s, old=False): s.L = lib(); s.h = s.L.hands_new(int(old))
+    def __init__(s, old=False, help=1.0): s.L = lib(); s.h = s.L.hands_new(int(old)); s.L.hands_full(s.h, int(not old and help > 0.75))
     def __call__(s, want, speed, dt=1 / 120): return s.L.hands_go(s.h, want, speed, dt)
 
 

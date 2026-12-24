@@ -11,17 +11,19 @@ phone's own code, not a copy that can drift (the old copy by hand is gone). `Dri
 
 - `python3 tools/drive_test.py`: about 60 scripted runs (taps, holds, lane change, slalom, bends driven by a simulated person with two buttons, a tail thrown out,
   pedals, gears, 13 rail crashes, springs, camera, 300 random drives). Prints the morning's feel beside today's; an error when a number leaves its limits.
+- `python3 tools/drive_people.py`: beginners, random thumbs on a road with bends and rails, counted for each steering help and for the morning's car.
+- **The black box:** the phone writes the last drive to `Documents/drive-log.csv` (60 lines a second; `DriveLog`, `-no-log`), `run_saltline.sh` fetches it as
+  `last-drive-log.csv` before it installs or starts anything; `python3 tools/drive_log.py FILE picture.png` lists the moments that look wrong.
 - `python3 tools/drive_sound.py FOLDER`: nine scenes as WAV files, with loudness, peaks and spectrum shares.
 
 ## What it does
 
-1. **Steering.** An arrow asks for a share of the side force the tyres can give, not for an angle: half is half a corner at any speed. A touch takes a first bite
-   at once (a third of a corner at a walk, a fifth at 200 km/h), then grows; let go, it is back in a tenth of a second. The wheel angle follows from the bend and
-   the tyres' slip, and is trimmed by the car's own turning, so it does not swing. With no arrow held the wheel lines the car up with the road and takes 70% of
-   its bend, with at most a third of a g for each: a tap moves the car over in its lane, and hands off it stays on the road for a while but not for good. (Much of the difference in the tap and lane numbers below comes from this help.) A tail
-   that steps out is caught (stability control and a wheel that turns into the slide).
+1. **Steering**, with a help the player chooses in the settings (Steering help). FULL (to start with): an arrow says how fast to move across the road. The car takes
+   an angle to the road that brings it over at up to 5.2 m/s, follows the bend with it, runs along the road again as soon as the thumb is lifted, and comes in slowly at
+   a rail. LIGHT: an arrow asks for a share of the side force the tyres can give, less of it at speed; let go, the car lines up with the road gently. OFF: the plain
+   share of the side force. In all three the side force builds up at a hand's pace, whatever asks for it, and a tail that steps out is caught.
 2. **Pedals.** On/off buttons become a foot: half at once, the rest squeezed. Traction control and anti-lock work close under the tyre's peak. The last metre a
-   second before standing the brake is eased. Brake held at a stand: reverse, to 26 km/h.
+   second before standing the brake is eased. Reverse, to 29 km/h: the brake pressed anew at a stand, or kept down for 1.5 s; a car braked to a stop stays there. Both pedals: the brake wins.
 3. **Gears.** Up at 7700, down under the brakes one at a time; a lifted throttle keeps its gear, a throttle on and off to hold a speed changes nothing.
 4. **The rail.** A corner of the car is stopped just at the steel, slides along it, and pays for it (friction 0.4). Nose against the steel with the gas on, the car
    works itself round along the road. `scrape` (0 to 1) drives sparks, sound and hands.
@@ -37,7 +39,7 @@ phone's own code, not a copy that can drift (the old copy by hand is gone). `Dri
 ## Flags
 
 `-old-feel`: everything as on the morning of 24 December. One part only: `-old-steer`, `-old-feet`, `-old-gears`, `-old-rail`, `-old-springs`, `-old-camera`,
-`-old-sound`, `-old-haptics`, `-old-buttons` (App.swift: arrows and pedals as two touch pieces a thumb can roll across, let go when the system takes the touch). `-lane-help X` (0 to 1; `-no-lane-help`), `-sprint` (a stop at the line and back to the start, as before, instead of laps),
+`-old-sound`, `-old-haptics`, `-old-buttons` (App.swift: arrows and pedals as two touch pieces a thumb can roll across, let go when the system takes the touch). `-lane-help X` (1 full, 0.5 light; `-no-lane-help`; instead of the setting), `-sprint` (a stop at the line and back to the start, as before, instead of laps),
 `-no-assist` / `-no-tc` / `-no-abs` / `-no-esc` / `-tc X` / `-abs X` / `-esc X`, `-no-haptics`, `-silent`, `-loud` (sound in the self-drive), `-rhythm`.
 
 ## The numbers (`drive_test.py`, the game's daylight road)
@@ -45,48 +47,48 @@ phone's own code, not a copy that can drift (the old copy by hand is gone). `Dri
 | | morning | now |
 |---|---|---|
 | **steering by two arrows** | | |
-| touch to 0.1 g at 60 km/h, ms | 25 | 8 |
-| touch to 0.1 g at 120 km/h, ms | 33 | 17 |
-| touch to 0.1 g at 200 km/h, ms | 50 | 25 |
+| touch to 0.1 g at 60 km/h, ms | 25 | 17 |
+| touch to 0.1 g at 120 km/h, ms | 33 | 33 |
+| touch to 0.1 g at 200 km/h, ms | 50 | 58 |
 | a 0.1 s tap at 60 km/h leaves the car turned, degrees | 0.97 | 0.00 |
-| a 0.1 s tap at 120 km/h leaves the car turned, degrees | 0.83 | 0.00 |
-| a 0.1 s tap at 200 km/h leaves the car turned, degrees | 0.60 | 0.00 |
-| a 0.1 s tap at 60 km/h moves it over by, m | 1.11 | 0.40 |
-| a 0.1 s tap at 120 km/h moves it over by, m | 1.84 | 0.38 |
-| a 0.1 s tap at 200 km/h moves it over by, m | 2.20 | 0.38 |
-| a 0.25 s tap at 120 km/h moves it over by, m | 9.01 | 1.33 |
+| a 0.1 s tap at 120 km/h leaves the car turned, degrees | 0.83 | -0.00 |
+| a 0.1 s tap at 200 km/h leaves the car turned, degrees | 0.60 | -0.00 |
+| a 0.1 s tap at 60 km/h moves it over by, m | 1.11 | 0.22 |
+| a 0.1 s tap at 120 km/h moves it over by, m | 1.84 | 0.22 |
+| a 0.1 s tap at 200 km/h moves it over by, m | 2.20 | 0.22 |
+| a 0.25 s tap at 120 km/h moves it over by, m | 9.01 | 0.91 |
 | let go after 0.5 s at 60: swings back and forth | 0 | 1 |
 | let go after 0.5 s at 120: swings back and forth | 1 | 1 |
 | let go after 0.5 s at 200: swings back and forth | 1 | 1 |
-| someone holding the lane through the bends at 60: most off, m | 0.35 | 0.27 |
-| someone holding the lane through the bends at 120: most off, m | 0.68 | 0.36 |
-| someone holding the lane through the bends at 200: most off, m | 1.47 | 1.25 |
-| hands off in the bends at 90: s until out of the lane | 3.32 | 9.96 |
-| hands off in the bends at 150: s until out of the lane | 2.00 | 4.33 |
-| lane change (3.6 m) at 60: s until there and steady | 2.66 | 2.36 |
-| lane change at 60: too far by, m | 0.76 | 0.68 |
-| lane change (3.6 m) at 120: s until there and steady | 2.58 | 2.33 |
-| lane change at 120: too far by, m | 1.17 | 0.76 |
-| lane change (3.6 m) at 200: s until there and steady | 2.52 | 2.39 |
-| lane change at 200: too far by, m | 1.31 | 0.94 |
-| slalom 1.5 m either side at 60: off its line, m rms | 0.33 | 0.39 |
-| slalom 1.5 m either side at 120: off its line, m rms | 0.59 | 0.28 |
-| tail thrown out at 80, hands off: s until straight | 0.42 | 0.75 |
+| someone holding the lane through the bends at 60: most off, m | 0.35 | 0.30 |
+| someone holding the lane through the bends at 120: most off, m | 0.68 | 0.34 |
+| someone holding the lane through the bends at 200: most off, m | 1.47 | 0.79 |
+| hands off in the bends at 90: s until out of the lane | 3.32 | 20.00 |
+| hands off in the bends at 150: s until out of the lane | 2.00 | 11.96 |
+| lane change (3.6 m) at 60: s until there and steady | 2.66 | 1.57 |
+| lane change at 60: too far by, m | 0.76 | 0.49 |
+| lane change (3.6 m) at 120: s until there and steady | 2.58 | 1.55 |
+| lane change at 120: too far by, m | 1.17 | 0.54 |
+| lane change (3.6 m) at 200: s until there and steady | 2.52 | 2.65 |
+| lane change at 200: too far by, m | 1.31 | 0.67 |
+| slalom 1.5 m either side at 60: off its line, m rms | 0.33 | 0.52 |
+| slalom 1.5 m either side at 120: off its line, m rms | 0.59 | 0.42 |
+| tail thrown out at 80, hands off: s until straight | 0.42 | 0.78 |
 | tail thrown out at 150, hands off: s until straight | 0.42 | 0.33 |
 | drives itself at 90: farthest off the line, m | 0.03 | 0.02 |
 | drives itself at 200: farthest off the line, m | 0.42 | 0.19 |
-| 0.8 s of full arrow at 30 km/h turns it, degrees | 28.79 | 49.90 |
-| 60 frames a second instead of 120: ends elsewhere by, m | 1.94 | 0.24 |
-| every fifth frame late: ends elsewhere by, m | 0.02 | 0.11 |
+| 0.8 s of full arrow at 12 km/h turns it, degrees | 15.76 | 12.95 |
+| 60 frames a second instead of 120: ends elsewhere by, m | 1.94 | 0.15 |
+| every fifth frame late: ends elsewhere by, m | 0.02 | 0.01 |
 | **pedals** | | |
 | 0 to 100 km/h, s | 3.75 | 3.74 |
 | 0 to 200 km/h, s | 9.17 | 9.13 |
-| 100 to 0, m | 33.89 | 30.02 |
-| 200 to 0, m | 122.96 | 108.30 |
+| 100 to 0, m | 33.89 | 30.03 |
+| 200 to 0, m | 122.96 | 108.31 |
 | a wheel locks at most by, % | 5 | 11 |
 | the last metre a second before standing, most g | 1.37 | 1.00 |
 | off the gas at 100, g | 0.13 | 0.18 |
-| brake held at a stand for 3 s: km/h | -26.11 | -26.18 |
+| brake held at a stand for 3 s: km/h | -26.11 | -28.83 |
 | **gears** | | |
 | gas on and off to hold 80: gear changes a minute | 74 | 0 |
 | gas on and off to hold 120: gear changes a minute | 82 | 0 |
@@ -94,35 +96,48 @@ phone's own code, not a copy that can drift (the old copy by hand is gone). `Dri
 | second to third at full gas: ms until the revs are there | 117 | 75 |
 | the nose drops by, degrees | 0.45 | 0.34 |
 | **the rail (13 crashes, 20 to 250 km/h, 4 to 90 degrees)** | | |
-| past the steel at most, mm | 40 | 39 |
+| past the steel at most, mm | 40 | 40 |
 | a jump beyond its own motion, mm | 0.00 | 0.00 |
-| most turn in one frame, degrees | 3.39 | 3.14 |
+| most turn in one frame, degrees | 3.39 | 3.15 |
 | thrown back at most, m/s | 1.34 | 0.38 |
 | 8 s later, gas a third down: farthest from along the road, degrees | 129.19 | 8.66 |
-| 120 km/h at 10 degrees: speed 5 s later on a third of the gas | 132 | 142 |
-| arrow held into the rail at 200, full gas 6 s: km/h | 217 | 195 |
-| into it 2.5 s, 0.3 s away: then stands off the steel by, m | 0.46 | 0.72 |
+| 120 km/h at 10 degrees: speed 5 s later on a third of the gas | 132 | 137 |
+| arrow held into the rail at 200, no help, full gas 6 s: km/h | 217 | 200 |
+| into it 2.5 s, 0.3 s away: then stands off the steel by, m | 0.46 | 0.49 |
 | **the body** | | |
 | pushed up 20 mm: it goes past by, % | 17 | 5 |
 | most nod in all, degrees | 1.36 | 1.43 |
-| most lean, degrees | 2.17 | 2.14 |
+| most lean, degrees | 2.17 | 1.26 |
 | most rise or fall, mm | 34 | 40 |
 | a made-up crest of 1.1 km radius at 250: load left, % | 100 | 63 |
 | nods over a good road at 100 km/h, degrees | 0.28 | 0.09 |
 | **the camera** | | |
 | 0 km/h, straight: pixels | 0.000 | 0.000 |
 | 60 km/h, straight: pixels | 0.033 | 0.022 |
-| 120 km/h, straight: pixels | 0.019 | 0.022 |
-| 250 km/h, straight: pixels | 0.811 | 0.023 |
-| 120 km/h, shoulder: pixels | 5.076 | 0.042 |
-| 120 km/h, gears: pixels | 0.748 | 0.153 |
-| 120 km/h, rail: pixels | 0.503 | 0.066 |
-| 120 km/h, straight: microradians | 2.7 | 0.0 |
-| 120 km/h, straight: micrometres | 36.5 | 56.7 |
+| 120 km/h, straight: pixels | 0.018 | 0.022 |
+| 250 km/h, straight: pixels | 0.811 | 0.024 |
+| 120 km/h, shoulder: pixels | 5.076 | 0.046 |
+| 120 km/h, gears: pixels | 0.748 | 0.057 |
+| 120 km/h, rail: pixels | 0.450 | 0.046 |
+| 120 km/h, straight: microradians | 2.4 | 0.1 |
+| 120 km/h, straight: micrometres | 36.4 | 56.5 |
 | sinks on the hill at 200 km/h, cm | 91 | 0 |
-| swings past after a bend, degrees | 0.23 | 0.52 |
+| swings past after a bend, degrees | 0.23 | 0.38 |
+| **at a stand** | | |
+| arrows pressed for 10 s: moves by, mm | 0.00 | 0.00 |
+| braked to a stop, brake kept on for 1.3 s: moves by, mm | 1168.34 | 0.00 |
+| brake pressed at a stand: s until it goes back at 1 m/s | 0.82 | 0.51 |
+| **beginners, 288 random drives of 10 s with everything pressed anyhow (drive_people.py)** | | |
+| against a rail, a minute | 14.2 | 4.8 |
+| hard (over 2.5 m/s), a minute | 10.6 | 0.9 |
+| spins | 0.0 | 0.0 |
+| pressed through a rail | 5.0 | 0.0 |
+| stuck with the gas held | 2.0 | 0.0 |
+| snaps round, % of the drives | 0.0 | 0.0 |
+| turns on after the thumb is lifted, % | 0.0 | 0.0 |
+| wrong numbers | 0.0 | 0.0 |
 | **random drives** | | |
-| 300 of 8 s: most slip off the rails, degrees (over 30 a spin; 1000: a wrong number, or through a rail) | 9.1 | 12.7 |
+| 300 of 8 s: most slip off the rails, degrees (over 30 a spin; 1000: a wrong number, or through a rail) | 9.1 | 12.5 |
 
 ## Not like a real car
 
@@ -132,7 +147,7 @@ flat but for its last hill, so crests are felt little (0.08 g at 250 km/h).
 ## What to look for on the phone
 
 1. Touch an arrow for a moment at any speed: the car moves over by a hand's breadth or two and runs straight again. Hold it: it corners, without wobble at the end.
-   If it feels as if somebody else steers, `-lane-help 0.5`, then `-no-lane-help`.
+   If it feels as if somebody else steers: settings, Steering help, LIGHT or OFF.
 2. Hold 120 with taps of the gas: no gear changes. 3. Scrape along the rail, pull off it; drive into it square at walking pace and give gas.
 4. The road's end: nothing but the scenery may change. 5. Standing still, and at 200 km/h: the picture must not tremble.
 6. Sound with and without `-old-sound`: is the engine too loud beside the sea, does anything click. 7. Hands: is the hum near the limit welcome or a bother.
