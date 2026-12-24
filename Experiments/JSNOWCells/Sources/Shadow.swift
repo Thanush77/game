@@ -117,7 +117,7 @@ final class CarShadow {
     // The thrown picture is kept as long as the car stands to the sun as it did (three of them, so that none is written while a frame still reads it).
     private var thrown: [MTLTexture] = [], now = 0, cast0: Stand?, kept: CLU?, cells: [UInt16] = []; private(set) var casts = 0, frames = 0
     /// Toward the sun, in the level's axes.
-    private let sun: SIMD3<Float>
+    let sun: SIMD3<Float>
     private let mirror: Float = LaunchArgs.all.contains("-shadow-no-mirror") ? 0 : 1
 
     /// levelFolder/sky.json says where the sun stands (124 degrees round, 47.9 up when it does not).

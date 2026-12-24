@@ -11,6 +11,7 @@
 //   -playback URL        the files are fetched once from URL/index.json (and kept in Documents/playback/)
 //   -playback-live-car   the phone's own car instead of the cloud's
 //   -playback-level-car  the car stands level on the hill too, as the cloud stood it (since 24 December it follows the road)
+//   -playback-no-car-shade  the car keeps the light its picture was taken in when it passes under a palm's shadow (since 24 December it darkens in step with it)
 //   -playback-old-shadow the car's shadow as a multiplied picture (since 24 December it is thrown from the car's own shape: Shadow.swift)
 //   -playback-old-car    the cloud's car in square pieces (until 24 December, 10:30) instead of whole surfaces (playback/recar.py)
 // What a frame costs (24 December). On unless said otherwise, for they draw the same picture:
@@ -24,6 +25,8 @@
 //   -pb-fade A B         the mix goes from the view behind to the view ahead between A and B of the way (0 0.6); with -pb-one, 0.2 0.6 or
 //                        0.35 0.65 leave more of the way to one view
 //                        (24 December, later: on by itself, with the mix from 0 to 0.45 of the way, -pb-settle and -pb-soft: -pb-mix-old for the morning's)
+//   -pb-no-fill          the camera to the side of the pictures' line looks at road and rail near its corner that neither view saw: black there, as before
+//                        24 December, noon (now: from the two pictures before them)
 //   -pb-no-sheen         without the road's sheen carried over: the road is brighter or darker by up to a sixth by the angle it is seen and lit at, so the view
 //                        ahead showed it darker than the view behind, with a border where the one ended (now: each is brought to the angle of the moment)
 //   -pb-back-over        what lies behind may cover what the same view sees in front, by its rough depth, as before 24 December, 11:00
@@ -245,10 +248,12 @@ final class Playback {
         return r; }
     struct PFO { half4 a [[color(0)]]; half4 b [[color(1)]]; };          // (the pipeline's masks say which of the two is written)
     static inline PFO pf_out(half3 c, half t) { PFO o; o.a = half4(c, t); o.b = pf_alone ? half4(0.0h) : o.a; return o; }
+    // (white paint is dull from every side: the sheen is the asphalt's alone)
+    static inline half3 pf_road(half3 c, half gain) { return c * mix(gain, 1.0h, smoothstep(0.50h, 0.80h, c.g)); }
     fragment PFO pf_plain_f(PF0 in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv)));
-        if (pf_soft) { float2 r = pf_wide(in.uv, u); return pf_out((pic.sample(s, in.uv - r).rgb + pic.sample(s, in.uv + r).rgb) * (0.5h * in.gain), t); }
-        return pf_out(pic.sample(s, in.uv).rgb * in.gain, t); }
+        if (pf_soft) { float2 r = pf_wide(in.uv, u); return pf_out(pf_road((pic.sample(s, in.uv - r).rgb + pic.sample(s, in.uv + r).rgb) * 0.5h, in.gain), t); }
+        return pf_out(pf_road(pic.sample(s, in.uv).rgb, in.gain), t); }
     // (what lies behind never goes over what the same view sees in front: laid on by its rough depth it did, on 8 pixels in 100: stubs of white line on the
     // road, grey blots between far palms. For what lies behind, pf_soft says that it goes into the view behind's colour)
     fragment PFO pf_back_f(PF1 in [[stage_in]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { if (!pf_over && (pf_soft ? da.a : db.a) > 0.3h) discard_fragment(); float t = in.trust; if (pf_rim) t *= pb_rim(in.uv); return pf_out(pic.sample(s, in.uv).rgb, half(sqrt(t))); }
@@ -258,7 +263,7 @@ final class Playback {
         if (pf_soft) {          // (each of the two samples only where it shows the same half: else threads of the other's colour stay along its old outline)
             half4 p = pic.sample(s, clamp(in.uv - r, in.box.xy, in.box.zw)), q = pic.sample(s, clamp(in.uv + r, in.box.xy, in.box.zw)); half lim = half(u.q.x);
             if ((p.a - lim) * in.side < 0.0h) p = c; if ((q.a - lim) * in.side < 0.0h) q = c; c.rgb = (p.rgb + q.rgb) * 0.5h; }
-        half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); return pf_out(c.rgb * in.gain, t); }
+        half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); return pf_out(pf_road(c.rgb, in.gain), t); }
     // The nearer half of a square with an edge in it, laid over what this view has already there by how much of each pixel it covers
     fragment PFO pf_edge_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); half e = clamp((c.a - 0.06h) * 1.13636h, 0.0h, 1.0h); if (e < 0.03h) discard_fragment();
@@ -267,16 +272,27 @@ final class Playback {
         if (pf_soft) {
             float2 r = pf_wide(in.uv, u); half4 p = pic.sample(s, clamp(in.uv - r, in.box.xy, in.box.zw)), q = pic.sample(s, clamp(in.uv + r, in.box.xy, in.box.zw));
             if (p.a < c.a * 0.6h) p = c; if (q.a < c.a * 0.6h) q = c; c.rgb = (p.rgb + q.rgb) * 0.5h; }
-        half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); half4 on = half4(c.rgb * in.gain, t);
+        half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); half4 on = half4(pf_road(c.rgb, in.gain), t);
         PFO o; o.a = mix(da, on, e); o.b = pf_alone ? db * (1.0h - e) : mix(db, on, e); return o;
     }
     fragment PFO pf_sea_f(PF3 in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         PBV w; w.uv = in.uv; w.sea = in.sea; half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); return pf_out(pic.sample(s, pb_water(w, u)).rgb, t); }
+    // What lies past the rim of both views (the camera stands to the side of the pictures' line, so its near corner looks at road and rail that neither saw):
+    // the pictures taken before them saw it from further back. Only where nothing is shown yet; mine: this picture's own mark, for its nearer pieces go over its farther ones.
+    // (mine.y: what is shown no more surely than this gives way: a guess at what lies behind)
+    static inline void pf_empty(half4 da, half4 db, float2 mine) { half t = max(da.a, db.a); if (t > half(mine.y) && abs(t - half(mine.x)) > 0.008h) discard_fragment(); }
+    struct PFG { half4 colour [[color(0)]]; half4 other [[color(1)]]; };
+    fragment PFG pf_fill_f(PF0 in [[stage_in]], constant float2 &mine [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        pf_empty(da, db, mine); PFG o; o.colour = half4(pf_road(pic.sample(s, in.uv).rgb, in.gain), half(mine.x)); o.other = half4(0.0h); return o; }
+    fragment PFG pf_fillcut_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float2 &mine [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((c.a - (in.side > 0.0h ? 0.5h : half(u.q.x))) * in.side < 0.0h) discard_fragment(); pf_empty(da, db, mine); PFG o; o.colour = half4(pf_road(c.rgb, in.gain), half(mine.x)); o.other = half4(0.0h); return o; }
+    fragment PFG pf_fillback_f(PF1 in [[stage_in]], constant float2 &mine [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        pf_empty(da, db, mine); PFG o; o.colour = half4(pic.sample(s, in.uv).rgb, half(mine.x)); o.other = half4(0.0h); return o; }
     // m: how far the mix is, what is left of the view behind and of the view ahead where the other shows a surface for certain, and elsewhere
     struct PFM { half4 colour [[color(0)]]; };
     fragment PFM pf_mix(PBF in [[stage_in]], constant float4 &m [[buffer(1)]], half4 a [[color(0)]], half4 b [[color(1)]]) {
         float ta = a.a, tb = b.a, wa = (1.0 - m.x + (b.a > 0.998h ? m.y : m.w)) * ta * ta, wb = (m.x + (a.a > 0.998h ? m.z : m.w)) * tb * tb;
-        half k = half(wb / max(wa + wb, 1e-9)); PFM o; o.colour = half4(mix(a.rgb, b.rgb, k), 1.0h); return o;
+        half k = half(wb / max(wa + wb, 1e-9)); PFM o; o.colour = half4(max(a.a, b.a) < 0.004h ? half3(0.17h, 0.20h, 0.14h) : mix(a.rgb, b.rgb, k), 1.0h); return o;          // (what no picture ever saw, behind the rail: the shade under the plants, not black)
     }
     // ---- The cloud's car, alive (24 December): its body leans, dives and squats on the car's own springs while the tyres stay on the road; the rear
     // tyres' tread rolls (sixty blocks round a tyre: turned by less than one block the picture is the tyre turned by any angle) and blurs with
@@ -390,8 +406,34 @@ final class Playback {
         }
         return c;
     }
-    fragment PBA pm_a(PMV in [[stage_in]], constant PBU &u [[buffer(1)]], constant PKU &k [[buffer(2)]], constant float4 &m [[buffer(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBA o; o.colour = pm_look(in, u, k, m, pic, s); return o; }
-    fragment PBB pm_b(PMV in [[stage_in]], constant PBU &u [[buffer(1)]], constant PKU &k [[buffer(2)]], constant float4 &m [[buffer(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBB o; o.colour = pm_look(in, u, k, m, pic, s); return o; }
+    // ---- The car in and out of the shade (24 December): z.nowU, nowV: where on the map of the road's sun a place of the car's (its own axes, metres) looks
+    // up along the sun's ray, now; wasU, wasV: the same where its picture was taken; crop: the car's picture in the view's; on: 1 something of it is in the
+    // shade, 1 the picture is taken from behind (then the map of the sun's share fits it); on2: toward the sun
+    struct PZU { float4 nowU; float4 nowV; float4 wasU; float4 wasV; float4 crop; float4 on; float4 on2; };
+    static inline half3 pz_light(half3 c) {          // (undoes the cloud's grade: see Shadow.swift)
+        c = select(pow((c + 0.055h) / 1.055h, half3(2.4h)), c / 12.92h, c <= 0.04045h); half p = max(c.r, max(c.g, c.b));
+        if (p > 0.76h) { half p0 = 0.0576h / max(1.0h - p, 0.002h) + 0.52h, g = 1.0h - 1.0h / (0.15h * (p0 - p) + 1.0h); c = max((c - p * g) / (1.0h - g), 0.0h) * (p0 / p); }
+        half m = min(c.r, min(c.g, c.b)); return c + ((m < 0.04h ? 0.4h * sqrt(max(m, 0.0h)) : m + 0.04h) - m);
+    }
+    static inline half3 pz_shown(half3 c) {
+        half m = min(c.r, min(c.g, c.b)); c -= m < 0.08h ? m - 6.25h * m * m : 0.04h; half p = max(c.r, max(c.g, c.b));
+        if (p > 0.76h) { half q = 1.0h - 0.0576h / (p - 0.52h), g = 1.0h - 1.0h / (0.15h * (p - q) + 1.0h); c = mix(c * (q / p), half3(q), g); }
+        c = max(c, 0.0h); return select(1.055h * pow(c, half3(1.0h / 2.4h)) - 0.055h, c * 12.92h, c <= 0.0031308h);
+    }
+    static inline float4 pz_sun(float4 c, float3 loc, bool rear, constant PBU &u, constant PKU &k, constant PZU &z, texture2d<half> road, texture2d<half> part, sampler s) {
+        if (z.on.x < 0.5) return c;
+        float4 at = float4(loc, 1.0); half now = road.sample(s, float2(dot(z.nowU, at), dot(z.nowV, at))).r, was = road.sample(s, float2(dot(z.wasU, at), dot(z.wasV, at))).r;
+        float3 n = cross(dfdx(loc), dfdy(loc)), e = k.eye.xyz - loc; half sun;
+        if (rear && z.on.y > 0.5) {
+            float3 d = -e; float deep = dot(d, k.forward.xyz); float2 uv = float2(0.5 + 0.5 * dot(d, k.right.xyz) / deep / u.size.z, 0.5 - 0.5 * dot(d, k.up.xyz) / deep / u.size.w);
+            sun = part.sample(s, (uv - z.crop.xy) * z.crop.zw).r;
+        } else { n = normalize(n + 1e-9); if (dot(n, e) < 0.0) n = -n; sun = 0.7h * half(smoothstep(0.0, 0.5, dot(n, z.on2.xyz))); }
+        if (abs(now - was) < 0.012h) return c;
+        half3 S = min(sun * half3(1.06h, 1.0h, 0.93h), 0.97h); half a = 0.9h + 0.1h * now, b = 0.9h + 0.1h * was;
+        half3 light = pz_light(half3(c.rgb)) * pow(((1.0h - S) * a + S * now) / max((1.0h - S) * b + S * was, 0.02h), half3(0.8h)); c.rgb = float3(pz_shown(light)); return c;
+    }
+    fragment PBA pm_a(PMV in [[stage_in]], constant PBU &u [[buffer(1)]], constant PKU &k [[buffer(2)]], constant float4 &m [[buffer(3)]], constant PZU &z [[buffer(4)]], texture2d<half> pic [[texture(0)]], texture2d<half> road [[texture(1)]], texture2d<half> part [[texture(2)]], sampler s [[sampler(0)]]) { PBA o; o.colour = pz_sun(pm_look(in, u, k, m, pic, s), in.loc, (in.kind & 4) == 0, u, k, z, road, part, s); return o; }
+    fragment PBB pm_b(PMV in [[stage_in]], constant PBU &u [[buffer(1)]], constant PKU &k [[buffer(2)]], constant float4 &m [[buffer(3)]], constant PZU &z [[buffer(4)]], texture2d<half> pic [[texture(0)]], texture2d<half> road [[texture(1)]], texture2d<half> part [[texture(2)]], sampler s [[sampler(0)]]) { PBB o; o.colour = pz_sun(pm_look(in, u, k, m, pic, s), in.loc, (in.kind & 4) == 0, u, k, z, road, part, s); return o; }
     // two places' cars: the scene as it is goes into the other colour of the tile, each car is drawn whole into its own, then the two are mixed
     fragment PBB pm_copy(PBF in [[stage_in]], float4 a [[color(0)]]) { PBB o; o.colour = a; return o; }
     fragment PBA pm_mix(PBF in [[stage_in]], constant float4 &m [[buffer(1)]], float4 a [[color(0)]], float4 b [[color(1)]]) { PBA o; o.colour = float4(mix(a.rgb, b.rgb, m.x), 1.0); return o; }
@@ -458,8 +500,8 @@ final class Playback {
         }
         return float4(c.rgb, c.a * g.x);
     }
-    fragment PBA rk_a(PKV in [[stage_in]], constant PBU &u [[buffer(1)]], constant PKU &k [[buffer(2)]], constant float4 &g [[buffer(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBA o; o.colour = rk_look(in, u, k, g, pic, s); return o; }
-    fragment PBB rk_b(PKV in [[stage_in]], constant PBU &u [[buffer(1)]], constant PKU &k [[buffer(2)]], constant float4 &g [[buffer(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBB o; o.colour = rk_look(in, u, k, g, pic, s); return o; }
+    fragment PBA rk_a(PKV in [[stage_in]], constant PBU &u [[buffer(1)]], constant PKU &k [[buffer(2)]], constant float4 &g [[buffer(3)]], constant PZU &z [[buffer(4)]], texture2d<half> pic [[texture(0)]], texture2d<half> road [[texture(1)]], texture2d<half> part [[texture(2)]], sampler s [[sampler(0)]]) { PBA o; o.colour = pz_sun(rk_look(in, u, k, g, pic, s), in.loc, false, u, k, z, road, part, s); return o; }
+    fragment PBB rk_b(PKV in [[stage_in]], constant PBU &u [[buffer(1)]], constant PKU &k [[buffer(2)]], constant float4 &g [[buffer(3)]], constant PZU &z [[buffer(4)]], texture2d<half> pic [[texture(0)]], texture2d<half> road [[texture(1)]], texture2d<half> part [[texture(2)]], sampler s [[sampler(0)]]) { PBB o; o.colour = pz_sun(rk_look(in, u, k, g, pic, s), in.loc, false, u, k, z, road, part, s); return o; }
     """
 
     let device: MTLDevice
@@ -876,7 +918,8 @@ final class Playback {
         if before < 0.05, simd_length(eye - v0.pos) < 60 { eye += v0.forward * (0.05 - before) } else if past > -0.05, simd_length(eye - v9.pos) < 60 { eye -= v9.forward * (past + 0.05) }
         let (best, bd) = nearest(eye); guard bd < 30 * 30, let (a, b, t) = stand(eye, views, near: best) else { return (eye, 0, 0) }
         let va = views[a], vb = views[b]; let on: SIMD3<Float> = va.pos + (vb.pos - va.pos) * t, off: SIMD3<Float> = eye - on
-        let side: Float = simd_dot(off, va.right); let sideNow: Float = Playback.lean(side, 2.6, Playback.mostSide - 0.1), upNow: Float = Playback.lean(off.z, 0.7, Playback.mostUp - 0.1)
+        let side: Float = simd_dot(off, va.right); let sideNow: Float = noFill ? Playback.lean(side, 2.6, Playback.mostSide - 0.1) : (side > 0 ? Playback.lean(side, 1.1, 1.8) : Playback.lean(side, 2.2, 3.2))          // (to the right the plants stand close behind the rail: nearer than this the pictures have never seen what is there)
+        let upNow: Float = Playback.lean(off.z, 0.7, Playback.mostUp - 0.1)
         var e: SIMD3<Float> = eye + va.right * (sideNow - side); e.z += upNow - off.z
         let fw: SIMD3<Float> = va.forward + (vb.forward - va.forward) * t; let room = turnRoom(fov)
         var dy: Float = yaw - atan2(fw.y, fw.x); dy = atan2(sin(dy), cos(dy))
@@ -916,6 +959,7 @@ final class Playback {
         if !small { keepRound(a, whole: false) }
         let va = views[a], vb = views[b], on = va.pos + (vb.pos - va.pos) * t, off = p - on; let sideways = abs(simd_dot(off, va.right)), height = abs(off.z)
         let yawOff = abs(atan2(simd_dot(f, va.right), simd_dot(f, va.forward))), pitchOff = abs(asin(max(-1, min(1, simd_dot(f, va.up)))))
+        yawOffNow = yawOff
         lock.lock(); let hasA: Bool = held[va.name] != nil, hasB: Bool = held[vb.name] != nil; lock.unlock()
         if sideways > Playback.mostSide || height > Playback.mostUp { framesFromLevel += 1; why = "camera off the line"; return }
         // the frame must lie inside the stored picture (a little may be missing at its rim: the pieces there are drawn on)
@@ -965,6 +1009,7 @@ final class Playback {
     // (soft packs, index.json "soft": 1, layers.py PB_SOFT=1: alpha is how much of a pixel the nearer thing covers, its colour is that thing's alone, and the
     // nearer halves are laid over what lies behind them, last and far to near, instead of being cut out: kinds 6 and 7, in the table 8 and 9)
     private static func fastKey(_ kind: Int, _ rim: Bool, _ to: Int, _ deep16: Bool) -> Int { return kind * 16 + (rim ? 8 : 0) + to * 2 + (deep16 ? 1 : 0) }
+    private static let fillKey = 4096
     /// Makes them off the main thread (some thirty; the phone keeps them for the next start).
     private func warm(_ format: MTLPixelFormat) {
         lock.lock(); fastReady = false; fastFormat = format; lock.unlock()
@@ -993,6 +1038,11 @@ final class Playback {
                     let m = MTLRenderPipelineDescriptor(); m.vertexFunction = lib.makeFunction(name: "pb_full"); m.fragmentFunction = lib.makeFunction(name: "pf_mix")
                     m.colorAttachments[0].pixelFormat = format; m.colorAttachments[1].pixelFormat = format; m.colorAttachments[1].writeMask = []; m.depthAttachmentPixelFormat = deep
                     made[Playback.fastKey(6, false, 0, deep16)] = try device.makeRenderPipelineState(descriptor: m)
+                    for (n, names) in [("pf_still", "pf_fill_f"), ("pf_cut", "pf_fillcut_f"), ("pf_back", "pf_fillback_f")].enumerated() {
+                        let f = MTLRenderPipelineDescriptor(); f.vertexFunction = lib.makeFunction(name: names.0); f.fragmentFunction = lib.makeFunction(name: names.1)
+                        f.colorAttachments[0].pixelFormat = format; f.colorAttachments[1].pixelFormat = format; f.depthAttachmentPixelFormat = deep
+                        made[Playback.fillKey + n * 2 + (deep16 ? 1 : 0)] = try device.makeRenderPipelineState(descriptor: f)
+                    }
                 }
             } catch {
                 NSLog("CELLS PLAYBACK new shaders: %@ (the old ones go on)", "\(error)")
@@ -1015,6 +1065,15 @@ final class Playback {
             let x: SIMD4<Float> = row(0), y: SIMD4<Float> = row(1), w: SIMD4<Float> = row(3); let vx: SIMD3<Float> = seen(0), vy: SIMD3<Float> = seen(1), vw: SIMD3<Float> = seen(3)
             planes = [w - x, w + x, w - y, w + y, w]
             sway = [reach(vw - vx), reach(vw + vx), reach(vw - vy), reach(vw + vy), reach(vw)]
+        }
+        /// Does all of it lie inside (the planes of another view's own frame)?
+        func holds(_ q: Part) -> Bool {
+            for k in 0..<5 {
+                let n: SIMD4<Float> = planes[k]
+                let px: Float = n.x > 0 ? n.x * q.x0 : n.x * q.x1, py: Float = n.y > 0 ? n.y * q.y0 : n.y * q.y1, ph: Float = n.z > 0 ? n.z * q.h0 : n.z * q.h1
+                if px + py + ph + n.w < 0 { return false }
+            }
+            return true
         }
         func shows(_ q: Part) -> Bool {
             let windy: Bool = q.group == 2 || q.group == 3 || (q.group >= 8 && q.group <= 11) || q.group >= 14
@@ -1144,6 +1203,30 @@ final class Playback {
                 var u = scene(v, nearer); if from == 5 && softPack { u.p.x = grow * 2.5 }; say(&u); enc.setFragmentTexture(from == 5 ? h.behind : h.picture, index: 0)
                 sorted(h, u, way.cull ? Frame(u.clip, vp) : nil, from, upTo, rims: rims, to: to)
             }
+            /// Past the rim of both views: from the two pictures before them, the parts that the view behind does not hold.
+            func fill(behind: Bool = false) {
+                guard new, !noFill, let pf = quick[Playback.fillKey + (way.depth16 ? 1 : 0)], let pc = quick[Playback.fillKey + 2 + (way.depth16 ? 1 : 0)], let pk = quick[Playback.fillKey + 4 + (way.depth16 ? 1 : 0)] else { return }
+                let off: Float = simd_dot(lastPlace - va.pos, va.right); if abs(off) < 0.25 && abs(yawOffNow) < 0.03 { return }
+                // the view behind as a camera (inches): inside its frame is what it shows
+                let k: Float = 1 / 39.3700787; let r: SIMD3<Float> = va.right * (k / tanH * 1.02), up: SIMD3<Float> = va.up * (k / tanV * 1.02), f: SIMD3<Float> = va.forward * k; let at: SIMD3<Float> = va.pos * 39.3700787
+                let seenBy = simd_float4x4(columns: (SIMD4<Float>(r.x, up.x, 0, f.x), SIMD4<Float>(r.y, up.y, 0, f.y), SIMD4<Float>(r.z, up.z, 0, f.z), SIMD4<Float>(-simd_dot(r, at), -simd_dot(up, at), 0, -simd_dot(f, at))))
+                for (n, j) in [a - 1, a - 2].enumerated() where j >= 0 {
+                    lock.lock(); let held1: Held? = held[views[j].name]; lock.unlock(); guard let h = held1, h.starts.count == 17 else { continue }
+                    let v: View = views[j]; var u: U = scene(v, 0.7); say(&u); var mine = SIMD2<Float>(behind ? 0.5 - 0.1 * Float(n) : (n == 0 ? 0.9 : 0.8), behind ? 0.004 : 0.07); enc.setFragmentBytes(&mine, length: 8, index: 2)
+                    enc.setFragmentTexture(behind ? h.behind : h.picture, index: 0); enc.setVertexBuffer(h.pieces, offset: 0, index: 0); let shown = Frame(u.clip, vp)
+                    let W = Float(size.0), H = Float(size.1); let ku: Float = 39.3700787; let sx: SIMD3<Float> = v.right * (2 * tanH / W * ku), sy: SIMD3<Float> = v.up * (-2 * tanV / H * ku)
+                    let c0: SIMD4<Float> = seenBy * SIMD4<Float>(sx, 0), c1: SIMD4<Float> = seenBy * SIMD4<Float>(sy, 0), c2: SIMD4<Float> = seenBy * SIMD4<Float>(v.pos * ku, 1), c3: SIMD4<Float> = seenBy * SIMD4<Float>(v.forward * ku, 0)
+                    let inside = Frame(simd_float4x4(columns: (c0, c1, c2, c3)), seenBy)
+                    for cut in (behind ? 2..<3 : 0..<2) {
+                        var bound = false
+                        for g in (cut == 0 ? [0, 1, 2, 3, 4, 5] : (cut == 1 ? [6, 7, 8, 9, 12, 13, 14, 15] : [10, 11])) { for i in h.starts[g]..<h.starts[g + 1] {
+                            let q: Part = h.parts[i]; if q.h1 < 0.02 || !shown.shows(q) || inside.holds(q) { continue }
+                            if !bound { bound = true; enc.setRenderPipelineState(cut == 0 ? pf : (cut == 1 ? pc : pk)) }
+                            pieces(q.first, q.count)
+                        } }
+                    }
+                }
+            }
             /// A whole view of a soft pack: what it sees, what lies behind that where it sees nothing (into the colour alone, not into the depth), then the soft edges.
             func whole(_ h: Held?, _ v: View, _ nearer: Float, _ rims: Int, _ to: Int, behind: Bool, rimsAt: Float? = nil) {
                 pass(h, v, nearer, 0, 4, rims, to); if let r = rimsAt { pass(h, v, r, 0, 4, 1, to) }
@@ -1154,6 +1237,7 @@ final class Playback {
                 if one && w <= 0.0005 { whole(ha, va, 1, 0, 0, behind: true, rimsAt: 0.8036); whole(hb, vb, 0.9, 2, 1, behind: true) }
                 else if one && w >= 0.9995 { whole(hb, vb, 1.12, 0, 1, behind: true); whole(ha, va, 1, 2, 0, behind: true); whole(hb, vb, 1.12, 1, 1, behind: false) }
                 else { whole(ha, va, 1, 2, 0, behind: true); whole(hb, vb, 1.12, 2, 1, behind: true) }
+                fill()          // (what lies behind is only a guess there and left no depth: it gives way)
             } else if softPack {
                 // (the first frames, until the new shaders are made: cut out at the half)
                 pass(ha, va, 1, 0, 4, 2, 0); pass(ha, va, 1, 6, 7, 2, 0); pass(hb, vb, 1.12, 0, 4, 2, 1); pass(hb, vb, 1.12, 6, 7, 2, 1); pass(hb, vb, 1.12, 5, 5, 2, 1); pass(ha, va, 1, 5, 5, 2, 2)
@@ -1161,14 +1245,15 @@ final class Playback {
                 // The view behind alone; the one ahead only where it shows nothing: there it is put behind in the depth test (its rim, whose
                 // trust falls off, a step further back, so that the other still comes in there as it does in the mix).
                 pass(ha, va, 1, 0, 4, 0, 0); pass(ha, va, 0.8036, 0, 4, 1, 0)
-                pass(hb, vb, 0.9, 0, 4, 2, 1); pass(hb, vb, 0.9, 5, 5, 2, 1); pass(ha, va, 0.8036, 5, 5, 2, 2)
+                pass(hb, vb, 0.9, 0, 4, 2, 1); fill(); pass(hb, vb, 0.9, 5, 5, 2, 1); pass(ha, va, 0.8036, 5, 5, 2, 2)
             } else if one && w >= 0.9995 {
                 // The view ahead alone, all but its rim, first; the one behind only where that shows nothing, or where it shows something clearly nearer itself
                 pass(hb, vb, 1.12, 0, 4, 0, 1); pass(ha, va, 1, 0, 4, 2, 0)
-                pass(hb, vb, 1.12, 0, 4, 1, 1); pass(hb, vb, 1.12, 5, 5, 2, 1); pass(ha, va, 1, 5, 5, 2, 2)
+                pass(hb, vb, 1.12, 0, 4, 1, 1); fill(); pass(hb, vb, 1.12, 5, 5, 2, 1); pass(ha, va, 1, 5, 5, 2, 2)
             } else {
-                pass(ha, va, 1, 0, 4, 2, 0); pass(hb, vb, 1.12, 0, 4, 2, 1); pass(hb, vb, 1.12, 5, 5, 2, 1); pass(ha, va, 1, 5, 5, 2, 2)
+                pass(ha, va, 1, 0, 4, 2, 0); pass(hb, vb, 1.12, 0, 4, 2, 1); fill(); pass(hb, vb, 1.12, 5, 5, 2, 1); pass(ha, va, 1, 5, 5, 2, 2)
             }
+            fill(behind: true)
         }
         // (with one: what is left of the other view under a certain surface goes to nothing over the last tenth, so that leaving it out is no step)
         func soft(_ x: Float) -> Float { let q: Float = max(0, min(1, x)); return q * q * (3 - 2 * q) }
@@ -1224,6 +1309,7 @@ final class Playback {
     }
     private static let backBehind = !LaunchArgs.all.contains("-pb-back-over")
     private var softPack = false; private var depthLook: MTLDepthStencilState?          // (depthLook: tested, not written)
+    private var yawOffNow: Float = 0; private let noFill = LaunchArgs.all.contains("-pb-no-fill")
     private var eyeNow = SIMD4<Float>(0, 0, 0, 0); private let noSheen = LaunchArgs.all.contains("-pb-no-sheen")
     private var depthFar: MTLDepthStencilState?
     private func farthest(_ format: MTLPixelFormat) -> MTLRenderPipelineState? {
@@ -1259,12 +1345,59 @@ final class Playback {
             var u: U = uniforms(two[k].0.view, k == 0 ? 0.1 : 0.0), ku: KU = alive(two[k].0, vp: vp, now: now), one: SIMD4<Float> = mesh.one
             enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1)
             enc.setVertexBytes(&ku, length: MemoryLayout<KU>.stride, index: 2); enc.setFragmentBytes(&ku, length: MemoryLayout<KU>.stride, index: 2)
-            enc.setVertexBytes(&one, length: 16, index: 3); enc.setFragmentBytes(&one, length: 16, index: 3)
+            enc.setVertexBytes(&one, length: 16, index: 3); enc.setFragmentBytes(&one, length: 16, index: 3); saySun(enc, two[k].0, now, rear: true)
             enc.setVertexBuffer(mesh.corners, offset: 0, index: 0); enc.setFragmentTexture(h.picture, index: 0)
             enc.drawIndexedPrimitives(type: .triangle, indexCount: mesh.count, indexType: .uint16, indexBuffer: mesh.triangles, indexBufferOffset: 0); piecesDrawn += mesh.count / 6
         }
         if both { var m = SIMD4<Float>(t, 0, 0, 0); enc.setDepthStencilState(dn); enc.setRenderPipelineState(mixed); enc.setFragmentBytes(&m, length: 16, index: 1); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3) }
         enc.setScissorRect(MTLScissorRect(x: 0, y: 0, width: target.width, height: target.height))
+    }
+    // ---- The car in and out of the shade. shade.sls (made by SaltlineBake/shadow/shade.py and sls.py, put into the app by run_saltline.sh): how much of the sun
+    // reaches the road, every 25 cm along it and across it, read off the cloud's own pictures; and how much of what the car's picture shows is the sun's.
+    // A place on the car sees what the road sees where the sun's ray through it ends. -playback-no-car-shade: without it.
+    struct PZU { var nowU: SIMD4<Float>; var nowV: SIMD4<Float>; var wasU: SIMD4<Float>; var wasV: SIMD4<Float>; var crop: SIMD4<Float>; var on: SIMD4<Float>; var on2: SIMD4<Float> }
+    private var sunRoad: MTLTexture?, sunPart: MTLTexture?, sunBytes: [UInt8] = [], sunRows = 0, sunAcross = 0, sunFrom: Float = -5, sunStep: Float = 0.25, blank: MTLTexture?
+    func readSun(_ f: URL) {
+        func made(_ w: Int, _ h: Int, _ b: [UInt8]) -> MTLTexture? {
+            let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r8Unorm, width: w, height: h, mipmapped: false); d.usage = .shaderRead; d.storageMode = .shared
+            guard let t = device.makeTexture(descriptor: d) else { return nil }; t.replace(region: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0, withBytes: b, bytesPerRow: w); return t
+        }
+        blank = made(1, 1, [255])
+        guard !LaunchArgs.all.contains("-playback-no-car-shade"), let d = try? Data(contentsOf: f), d.count > 36 else { NSLog("CELLS PLAYBACK no map of the shade"); return }
+        let b = [UInt8](d); guard b[0] == 0x53, b[1] == 0x4C, b[2] == 0x53, b[3] == 0x31 else { return }
+        func whole(_ k: Int) -> Int { return Int(b[k]) | Int(b[k + 1]) << 8 | Int(b[k + 2]) << 16 | Int(b[k + 3]) << 24 }
+        func number(_ k: Int) -> Float { return Float(bitPattern: UInt32(whole(k))) }
+        let w: Int = whole(4), h: Int = whole(8), pw: Int = whole(12), ph: Int = whole(16); guard w > 1, h > 1, h <= 16384, pw > 1, ph > 1, b.count == 36 + w * h + pw * ph else { return }
+        sunStep = number(20); sunFrom = number(24); sunBytes = Array(b[36..<(36 + w * h)]); sunRows = h; sunAcross = w
+        sunRoad = made(w, h, sunBytes); sunPart = made(pw, ph, Array(b[(36 + w * h)...]))
+    }
+    /// Where a place lies on the road of the pictures: metres along it (index.json's s), metres to the left of the pictures' line, which way the road runs.
+    private func onRoad(_ p: SIMD3<Float>) -> (along: Float, left: Float, yaw: Float) {
+        var best = 0, bd = Float.greatestFiniteMagnitude
+        for k in 0..<views.count { let x: Float = views[k].pos.x - p.x, y: Float = views[k].pos.y - p.y; let d: Float = x * x + y * y; if d < bd { bd = d; best = k } }
+        let k0: Int = max(0, best - 1), k1: Int = min(views.count - 1, best + 1); let g = SIMD2<Float>(views[k1].pos.x - views[k0].pos.x, views[k1].pos.y - views[k0].pos.y)
+        let long: Float = max(simd_length(g), 0.01); let way = g / long, e = SIMD2<Float>(p.x - views[best].pos.x, p.y - views[best].pos.y)
+        return (views[best].s + simd_dot(way, e), way.x * e.y - way.y * e.x, atan2(way.y, way.x))
+    }
+    private func saySun(_ enc: MTLRenderCommandEncoder, _ c: CarView, _ now: (SIMD3<Float>, Float, Float, Float), rear: Bool) {
+        let none = SIMD4<Float>(0, 0, 0, 0); var z = PZU(nowU: none, nowV: none, wasU: none, wasV: none, crop: SIMD4<Float>(carCrop.x, carCrop.y, 1 / max(carCrop.z, 1e-4), 1 / max(carCrop.w, 1e-4)), on: none, on2: none)
+        if sunRows > 0, let sun = carShadow?.sun {
+            func rows(_ p: SIMD3<Float>, _ yaw: Float) -> (SIMD4<Float>, SIMD4<Float>, Bool) {
+                let r = onRoad(p); let rel: Float = yaw - r.yaw, c: Float = cos(rel), n: Float = sin(rel); let cy: Float = cos(yaw), sy: Float = sin(yaw)
+                let sx: Float = (sun.x * cy + sun.y * sy) / sun.z, sl: Float = (sun.y * cy - sun.x * sy) / sun.z          // (how far a ray goes ahead and to the left for a metre of height)
+                let kv: Float = 1 / (sunStep * Float(sunRows)), ku: Float = 1 / (sunStep * Float(sunAcross))
+                let vz: Float = n * sl - c * sx, uz: Float = -n * sx - c * sl
+                let v = SIMD4<Float>(c * kv, -n * kv, vz * kv, r.along * kv)
+                let u = SIMD4<Float>(n * ku, c * ku, uz * ku, (r.left - sunFrom + 0.5 * sunStep) * ku)
+                let j: Int = Int(r.along / sunStep), i: Int = Int((r.left - sunFrom) / sunStep); var shaded = false
+                let y0: Int = max(0, min(sunRows - 1, j - 16)), y1: Int = max(0, min(sunRows - 1, j + 12)), x0: Int = max(0, min(sunAcross - 1, i - 9)), x1: Int = max(0, min(sunAcross - 1, i + 7))
+                for y in y0...y1 where !shaded { for x in x0...x1 { if sunBytes[y * sunAcross + x] < 240 { shaded = true; break } } }
+                return (u, v, shaded)
+            }
+            let a = rows(now.0, now.1), b = rows(c.car, c.yaw); z.nowU = a.0; z.nowV = a.1; z.wasU = b.0; z.wasV = b.1; z.on = SIMD4<Float>(a.2 || b.2 ? 1 : 0, rear ? 1 : 0, 0, 0)
+            let cy: Float = cos(now.1), sy: Float = sin(now.1); z.on2 = SIMD4<Float>(sun.x * cy + sun.y * sy, sun.y * cy - sun.x * sy, sun.z, 0)
+        }
+        enc.setFragmentBytes(&z, length: MemoryLayout<PZU>.stride, index: 4); enc.setFragmentTexture(sunRoad ?? blank, index: 1); enc.setFragmentTexture(sunPart ?? blank, index: 2)
     }
     /// How the car stands on the road the pictures show: its body as `alive` leans it (the same numbers: change them together), and the road's height
     /// and rise under it, from the pictures' own places (they were taken 1.9 m over the road, every 3 m along it).
@@ -1613,7 +1746,7 @@ final class Playback {
             enc.setRenderPipelineState(p); enc.setVertexBuffer(h.pieces, offset: 0, index: 0)
             enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1)
             enc.setVertexBytes(&ku, length: MemoryLayout<KU>.stride, index: 2); enc.setFragmentBytes(&ku, length: MemoryLayout<KU>.stride, index: 2)
-            enc.setFragmentBytes(&g, length: 16, index: 3); enc.setFragmentTexture(h.picture, index: 0)
+            enc.setFragmentBytes(&g, length: 16, index: 3); enc.setFragmentTexture(h.picture, index: 0); saySun(enc, q.c, carNow, rear: false)
             // (first its smooth skin, a little deeper: where the pieces part at an edge the car's own colour shows, not the road)
             drawPieces(enc, ib, h.front, h.back)
             u.p.y = z; enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); drawPieces(enc, ib, 0, h.front)

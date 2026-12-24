@@ -890,6 +890,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
             let d = try DriveMode(folder: folder, device: device, auto: LaunchArgs.all.contains("-autodrive"))
             drive = d; driving = true; ViewCamera.farPlane = 400_000; renderer.lookahead = 4
             if LaunchArgs.all.contains("-playback") { Playback.shared = Playback(device: device, levelFolder: folder, documents: documents) }      // the cloud's own views where there are any (Playback.swift)
+            Playback.shared?.readSun(data.appendingPathComponent("games/shade.sls"))
             if SurfaceWorld.groundOnly {
                 if Playback.rules { let sha: String = base.hasPrefix("saltline") ? String(base.dropFirst(8)) : base; surface.fixed = LaunchArgs.all.contains("-ground-tiles") ? nil : (RoadGround(data.appendingPathComponent("games/ground-" + sha + ".sgr")) ?? RoadGround(data.appendingPathComponent("ground-" + sha + ".sgr")) ?? RoadGround(folder.appendingPathComponent("ground.sgr"))) } else { SurfaceWorld.groundOnly = false }          // (no pictures after all: the level as it was)
                 NSLog("CELLS DRIVE ground alone: %@", surface.fixed.map { "one file, \($0.bytes / 1_000_000) MB" } ?? "the level's tiles near the car")
