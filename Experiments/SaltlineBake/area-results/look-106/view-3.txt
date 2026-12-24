@@ -1,0 +1,102 @@
+view 3 at 6060 m, 32 samples, look orbit2
+CAR tow strap at [-0.55, 1.9, 0.4]
+CAR driver seated
+CAR paint: stripes and road dust on ['Paint 1 Carmine', 'Paint 2 Carmine']
+CAR tail: {'blade': 1198, 'wire': 19512, 'duct': 429, 'frame': 1722, 'lens': 468, 'guide': 1204, 'cup': 112, 'dot': 28, 'prism': 556, 'case': 823, 'steel': 2124, 'burnt': 544, 'carbon': 3112, 'bolt': 400, 'strap': 158, 'shaft': 68, 'rubber': 432, 'arm': 108, 'cover': 712} faces; 20 older pieces out
+CAR tyre Mesh_89 (0, 0.0, -0.0, -0.0, 0.28, 0.77, 0.77)
+CAR tyre Mesh_91 (0, -0.0, -0.0, -0.0, 0.28, 0.77, 0.77)
+CAR tyre Mesh_93 (0, -0.0, -0.0, -0.0, 0.28, 0.77, 0.77)
+CAR tyre Mesh_95 (0, -0.0, -0.0, -0.0, 0.28, 0.77, 0.77)
+CAR tyres with tread: 4 of 1 shapes
+CAR glass lets the light in
+LIFE texture missing None
+LIFE prop concrete_road_barrier size 1.55 x 0.64 x 0.83 m, 60928 faces
+LIFE prop old_tyre size 0.60 x 0.16 x 0.60 m, 2880 faces
+LIFE barriers built
+LIFE prop painted_wooden_bench size 1.16 x 0.50 x 0.89 m, 630 faces
+LIFE prop metal_trash_can size 1.85 x 0.56 x 0.91 m, 13960 faces
+LIFE prop trashbag size 0.53 x 0.46 x 0.57 m, 4482 faces
+LIFE viewpoint built
+LIFE watch hut built
+LIFE prop Barrel_01 size 0.56 x 0.56 x 0.88 m, 2682 faces
+LIFE prop metal_jerrycan size 0.35 x 0.17 x 0.46 m, 20022 faces
+LIFE prop wooden_bucket_01 size 0.37 x 0.34 x 0.55 m, 5116 faces
+LIFE tank as real surfaces, 12286 faces
+LIFE tank built
+LIFE prop plastic_crate_01 size 0.30 x 0.41 x 0.26 m, 18320 faces
+LIFE beach built: 7 places
+LIFE birds on the wires: 30
+LIFE prop utility_box_01 size 0.52 x 0.43 x 1.12 m, 4404 faces
+LIFE power line: 12 poles, 19458 faces
+LIFE signs over the flat plates: 6
+LIFE built things as real surfaces: 41650 faces {'wood': 4908, 'paint': 1748, 'steel': 11540, 'glass': 24, 'gloss': 7388, 'plain': 4492, 'tin': 11040, 'stone': 354, 'leaf': 156}
+LIFE 10 built meshes, 22 scanned things set out
+AIR sky seen by the camera at 1.0 times the photograph
+FAR mountains 375912 points, 359872 faces, crest 2076 m
+AIR one slab, its light by the way the ray goes
+AIR slab: 1/e every 16000 m; top 70.0 m, out to 12000.0 m; 24 directions, light from [0.26, 0.27, 0.34] to [0.76, 0.85, 1.02]
+FAR islet 0 at 3100 m: 235 x 235 points 4.0 m apart, top 106 m, 13051 faces, 1103 of surf
+FAR islet 1 at 4300 m: 163 x 163 points 4.0 m apart, top 68 m, 7791 faces, 905 of surf
+FAR islet 2 at 3600 m: 238 x 238 points 5.0 m apart, top 140 m, 10731 faces, 736 of surf
+FAR islet 3 at 7400 m: 259 x 259 points 6.0 m apart, top 137 m, 13737 faces, 593 of surf
+FAR islet 4 at 6100 m: 313 x 313 points 6.0 m apart, top 185 m, 21849 faces, 1016 of surf
+FAR built: 51 houses; lighthouse (x, y, ground, metres from the camera) (-2146, 5972, 12.5, 2877) ; masts at bearings [48, 354] heights [989, 537]
+FAR cloud shadows: sheet at 3200.0 m, clear over the road to 1100 m, sun 47.9 deg up
+FAR cloud cap at bearing 7 on a crest of 2038 m, 20.6 km away
+FAR cloud cap at bearing 25 on a crest of 2076 m, 19.7 km away
+FAR cloud cap at bearing 319 on a crest of 1475 m, 20.6 km away
+FAR gulls 21
+SEA shore pieces: 217 scanned pieces stand in or by the water; they add 14264 m2 of land to the terrain's 353008
+SEA sheet: 106515 corners 105097 squares; land corners 367272 of 578556 ; water under 2 m: 36454 ; foam over 0.3: 5230 ; rocks with a collar: 0 ; swell to 1.48 m ; terrain step 2.0
+SEA material: bottom through the water, foam net
+SEA wet sand: 2996 triangles on the sand's own corners, a wash of 7.5 m
+SEA time: sea_time(t) ready, 0.09 s a call
+SEA core sheet: 950125 corners 945873 squares, from -0.47 to 1.77 m; foam on 12.8 %; rocks 53 ; far sea 2084 faces; 2.9 s
+SEA core material: foam picture and thin crests
+SEA core spray: 72081 drops
+SEA things: 13 buoys and trap markers
+SEA things: a coaster on the horizon
+PLANT wind: 140 sorts of plant, 71281 places, 24 flexing meshes with 1867525 corners; a call takes 0.09 s
+AIR grade: Khronos PBR Neutral None exposure 0.10000000149011612
+DONE hero
+STEP p36_plants 8.0
+STEP p37_plantmesh 0.0
+STEP place 0.4
+STEP p38_place 0.0
+STEP p39_litter 0.0
+STEP car 31.7
+STEP p40_car 0.0
+STEP life 1798085567.4
+STEP p41_life 0.0
+STEP alive 0.0
+STEP p42_alive 0.0
+STEP p50_sky 1.8
+STEP sky 14.3
+STEP p55_far 0.0
+STEP far_islets 1.6
+STEP far_built 0.3
+STEP far_life 0.3
+STEP p56_farlife 0.0
+STEP shallows 3.7
+STEP p57_shallows 0.0
+STEP sea core 26.3
+STEP p57s_seacore 0.0
+STEP seathings 0.1
+STEP p58_seathings 0.0
+STEP wind 0.3
+STEP p59_wind 0.0
+STEP grade 0.0
+STEP p60_grade 0.0
+STEP p90_area 0.2
+STEP preview_render 514.5
+--- memory (highest, last)
+MEM 15589 MB used of 15983, disk free 60031 MB, 04:14:14
+MEM 15476 MB used of 15983, disk free 60031 MB, 04:22:07
+MEM 929 MB used of 15983, disk free 60030 MB, 04:22:17
+--- the log's last lines
+Fra:1 Mem:3891.16M (Peak 11061.45M) | Time:08:33.85 | Compositing | Operation 43-42
+Saved: '/home/runner/out/preview.jpg'
+Time: 08:34.42 (Saving: 00:00.57)
+
+STEP preview_render 514.5
+DONE hero
