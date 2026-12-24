@@ -136,7 +136,9 @@ final class DriveCar {
     static let torqueAt: [Float] = [260, 330, 420, 500, 545, 570, 575, 550, 480]
     var wheelR: Float = 0.345
     private(set) var gearNow = 1; private(set) var rpm: Float = 900; private(set) var shiftT: Float = 0
-    private var absT: Float = 0, blipT: Float = 0, bank: Float = 0, stillT: Float = 0, thFoot: Float = 0, brFoot: Float = 0
+    private var absT: Float = 0, blipT: Float = 0, bank: Float = 0, stillT: Float = 0; private(set) var thFoot: Float = 0, brFoot: Float = 0
+    /// What the lane help asks at this moment, as a share of the tyres' side force (left +): the black box writes it down.
+    private(set) var helped: Float = 0
     private var axNow: Float = 0, ayNow: Float = 0, sinceShift: Float = 9, gasFor: Float = 0, liftFor: Float = 0, letGo: Float = 1
     /// The place in full (a Float holds a place 4 km from nought to half a millimetre only: at a walk the car would move by jerks). `pos` is it, rounded.
     private(set) var exact = SIMD2<Double>(0, 0); private var shown = SIMD2<Float>(0, 0)
@@ -180,12 +182,12 @@ final class DriveCar {
     private func wheel(_ ask: Float, _ au: Float, _ dt: Float) -> Float {
         let down: Float = 0.5 * 1.225 * clA * u * u / m; let most: Float = muDry * (1 - 0.22 * wet) * (g + down) * 0.93          // m/s2
         let share: Float = abs(ask); let free: Float = DriveCar.clamp(1 - share * 4, 0, 1); letGo += (free - letGo) * min(1, dt * 9); let v2: Float = max(au * au, 4)
-        var side: Float = ask * most
+        var side: Float = ask * most; helped = 0
         if laneHelp > 0 && u > 5 && letGo > 0.01 {
             let course: Float = yaw + atan2(v, u) - roadYaw; let off: Float = atan2(sin(course), cos(course))
             let near: Float = DriveCar.clamp((0.5 - abs(off)) / 0.2, 0, 1) * DriveCar.clamp((u - 5) / 5, 0, 1)
             let line: Float = DriveCar.clamp(-off * u / 0.55, -3.4, 3.4), bend: Float = DriveCar.clamp(0.7 * roadBend * u * u, -3.4, 3.4)
-            side += (line + bend) * near * letGo * laneHelp
+            let help: Float = (line + bend) * near * letGo * laneHelp; side += help; helped = help / most
         }
         let part: Float = DriveCar.clamp(side / most, -0.985, 0.985)
         let bent: Float = DriveCar.clamp(part * most / v2, -0.2, 0.2)
@@ -1770,6 +1772,7 @@ final class DriveMode {
     /// then the car is put back at the start. The best time is kept on the phone.
     private(set) var timing = false, lapClock: Double = 0, lastTime: Double? = nil, best: Double? = nil
     /// The painted kilometre joins its end to its start: laps, one after another, without a stop (a time stays on the screen for five seconds).
+    private var joinedNow = false
     private var lapShown: Double = 0, wholeLap = false, placed = false
     private var finishedFor: Double = -1; private var finishIndex = 0; private let bestKey: String
     private var standing: Float = 0
@@ -1984,6 +1987,7 @@ final class DriveMode {
                 let first: Float = alongOf(e.first), to: Float = first + (place - alongOf(e.last)) + 0.75
                 var k: Int = pointPast(e.first, 0); while k < route.points.count - 2, route.along[k + 1] <= to { k += 1 }
                 let part: Float = max(0, min(1, (to - route.along[k]) / max(0.1, route.along[k + 1] - route.along[k])))
+                joinedNow = true                                       // (for the black box)
                 func between(_ v: [Float]) -> Float { return v[k] + (v[k + 1] - v[k]) * part }
                 let yaw1: Float = between(route.yaws), climb1: Float = between(route.climbs), turn: Float = atan2(sin(yaw1 - was.yaw), cos(yaw1 - was.yaw))
                 let across: Float = simd_dot(car.pos - was.line, SIMD2<Float>(-sin(was.yaw), cos(was.yaw))); let mid: SIMD2<Float> = route.line[k] + (route.line[k + 1] - route.line[k]) * part
@@ -2289,6 +2293,31 @@ final class DriveMode {
             camera.pitchUp += (sin(tt * 43.0) * sin(tt * 19.3) * 0.0016 + max(-0.006, min(0.006, heaveV * 0.014))) * sf
             fov = 62
         }
+        if let box = DriveLog.shared { writeDown(box, dt: dt, steer: steer, arrow: arrow, camera: camera) }
+        joinedNow = false
+    }
+
+    /// One line for the black box (DriveLog), in the order of DriveLog.names.
+    private func writeDown(_ box: DriveLog, dt: Float, steer: Float, arrow: Float, camera: ViewCamera) {
+        let phase: Int = SL.menu ? (SLFlow.shared.phase == .driving ? 1 : (SLFlow.shared.phase == .countdown ? 2 : 0)) : 1
+        let pressed: Bool = leftHeld || rightHeld || gas || brakePedal || abs(steerIn) > 0.02
+        guard phase > 0, box.wants(dt, moving: abs(car.u) > 0.1 || pressed, joined: joinedNow) else { return }
+        let at = route.road(at: car.pos, near: routeIndex); let left = SIMD2<Float>(-sin(at.yaw), cos(at.yaw)); let side: Float = simd_dot(car.pos - at.line, left)
+        let h: Float = car.yaw - at.yaw, heading: Float = atan2(sin(h), cos(h)); let au: Float = max(abs(car.u), 2.5), deg: Float = 57.29578
+        let slipF: Float = car.steer - atan2(car.v + car.a * car.r, au), slipR: Float = -atan2(car.v - car.b * car.r, au)
+        let ce: Float = camera.yaw - car.yaw, cameraTurn: Float = atan2(sin(ce), cos(ce)); let k: Float = 1 / inchesPerMetre
+        let ex: Float = camera.eye.x * k - car.pos.x, ey: Float = camera.eye.y * k - car.pos.y; let cy: Float = cos(car.yaw), sy: Float = sin(car.yaw)
+        let f0: Float = (leftHeld ? 1 : 0) + (rightHeld ? 2 : 0) + (gas ? 4 : 0) + (brakePedal ? 8 : 0) + (looking ? 16 : 0)
+        let f1: Float = (car.absOn ? 1 : 0) + (car.tcOn ? 2 : 0) + (car.escOn ? 4 : 0)
+        let f2: Float = (waiting ? 1 : 0) + (car.parked ? 2 : 0) + (Playback.drawing ? 4 : 0) + (auto ? 8 : 0)
+        box.put(f0); box.put(steerIn); box.put(arrow); box.put(steer); box.put(car.helped); box.put(car.steer * deg)
+        box.put(car.u * 3.6); box.put(car.v); box.put(car.r * deg); box.put(slipF * deg); box.put(slipR * deg); box.put(side); box.put(heading * deg); box.put(route.along[routeIndex])
+        box.put(car.thFoot); box.put(car.brFoot); box.put(Float(car.gear)); box.put(car.rpm); box.put(car.ax); box.put(car.ay)
+        box.put(car.railPush); box.put(car.hit); box.put(car.scrape); box.put(onGravel); box.put(f1); box.put(car.slide); box.put(car.wheelSlip)
+        box.put(car.pitchB * deg); box.put(car.rollB * deg); box.put(car.heave * 1000); box.put(car.z); box.put(car.pitch * deg)
+        box.put(cameraTurn * deg); box.put(camera.pitchUp * deg); box.put(ex * cy + ey * sy); box.put(ey * cy - ex * sy); box.put(camera.eye.z * k - car.z); box.put(fov); box.put(lookYaw * deg); box.put(lookPitch * deg)
+        box.put(Float(camMode)); box.put(f2); box.put(at.bend * 1000); box.put(at.climb * 100)
+        box.endLine()
     }
 
     /// A place given from the car's ground point (m), in the level's inches, rounded once only.
@@ -2695,5 +2724,72 @@ final class DriveTraffic {
     static func model(_ c: Car) -> simd_float4x4 {
         let cz = cos(c.yaw), sz = sin(c.yaw), k = inchesPerMetre
         return simd_float4x4(columns: (SIMD4<Float>(cz * k, sz * k, 0, 0), SIMD4<Float>(-sz * k, cz * k, 0, 0), SIMD4<Float>(0, 0, k, 0), SIMD4<Float>(c.pos * k, 1)))
+    }
+}
+
+/// The black box: what the thumbs did and what the car made of it, 60 times a second, the last three minutes and more, in Documents/drive-log.csv, so
+/// that a drive somebody complains about can be looked at afterwards. The drive before it is kept as drive-log-prev.csv. Written every ten seconds and
+/// when the game is left, away from the drawing thread, about 15 KB a second. Lines are written only while somebody (or the self-drive) drives. -no-log.
+/// buttons: left 1, right 2, gas 4, brake 8, a finger on the empty screen 16; helps: anti-lock 1, traction 2, stability 4; state: waiting 1, held at the line 2,
+/// the cloud's pictures on the screen 4, self-driving 8. tools/drive_log.py reads it.
+final class DriveLog {
+    static let shared: DriveLog? = LaunchArgs.all.contains("-no-log") ? nil : DriveLog()
+    static let names = "t,dtmax_ms,steps,frames,join,buttons,screen_steer,arrow,ask,lane_help,wheel_deg,kmh,v,yawrate_dps,slip_f_deg,slip_r_deg,side_m,heading_deg,along_m,gas,brake,gear,rpm,ax,ay,rail,hit,scrape,gravel,helps,slide,wheelspin,nod_deg,lean_deg,heave_mm,z,road_pitch_deg,cam_yaw_deg,cam_pitch_deg,cam_x,cam_y,cam_z,fov,look_yaw_deg,look_pitch_deg,cam_mode,state,bend_per_km,climb_pct"
+    private let queue = DispatchQueue(label: "saltline.drive-log", qos: .utility)
+    private var rows: [Float] = []; private var ends: [Int32] = []; private let began = CACurrentMediaTime(); private var last: Double = 0, longest: Double = 0
+    private var due: Float = 0, stood: Float = 9, sinceSent: Float = 0, steps: Float = 0, frames: Float = 0, joinSeen = false, started = false; private var bytes = 0
+    private let file: URL, before: URL; private var watchers: [NSObjectProtocol] = []
+    private init() {
+        let docs = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]; file = docs.appendingPathComponent("drive-log.csv"); before = docs.appendingPathComponent("drive-log-prev.csv")
+        rows.reserveCapacity(40_000); ends.reserveCapacity(800)
+        for name in [UIApplication.willResignActiveNotification, UIApplication.didEnterBackgroundNotification, UIApplication.willTerminateNotification] {
+            watchers.append(NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in self?.send(true) })
+        }
+    }
+    /// Once a frame: is a line due? (A minute of standing about is not written down, only the first five seconds of it.)
+    func wants(_ dt: Float, moving: Bool, joined: Bool) -> Bool {
+        let now: Double = CACurrentMediaTime(); if last > 0 { longest = max(longest, now - last) }; last = now
+        stood = moving ? 0 : stood + dt; due += dt; steps += dt * 120; frames += 1; sinceSent += dt; if joined { joinSeen = true }
+        if sinceSent > 10 { send(false) }
+        if stood > 5 { due = 0; steps = 0; frames = 0; longest = 0; return false }
+        if due < 0.0155 && !joined { return false }
+        due = 0; put(Float(now - began)); put(Float(longest * 1000)); put(steps); put(frames); put(joinSeen ? 1 : 0); longest = 0; steps = 0; frames = 0; joinSeen = false
+        return true
+    }
+    func put(_ x: Float) { rows.append(x) }
+    func endLine() { ends.append(Int32(rows.count)) }
+    /// What has come together goes to the file. `now`: the game is being left; wait for it (a few milliseconds).
+    func send(_ now: Bool) {
+        sinceSent = 0; let r = rows, e = ends; rows.removeAll(keepingCapacity: true); ends.removeAll(keepingCapacity: true)
+        if !e.isEmpty { queue.async { [weak self] in self?.write(r, e) } }
+        if now { queue.sync { } }
+    }
+    private func write(_ r: [Float], _ e: [Int32]) {
+        let fm = FileManager.default; var out: [UInt8] = []; out.reserveCapacity(r.count * 7)
+        if !started {                                                      // the first line of this run: the last run's file makes room
+            started = true; try? fm.removeItem(at: before); try? fm.moveItem(at: file, to: before); out.append(contentsOf: Array((DriveLog.names + "\n").utf8)); fm.createFile(atPath: file.path, contents: nil)
+        }
+        var i: Int = 0
+        for end in e {
+            let stop: Int = Int(end); var first = true
+            while i < stop { if !first { out.append(44) }; first = false; DriveLog.number(r[i], &out); i += 1 }
+            out.append(10)
+        }
+        guard let h = try? FileHandle(forWritingTo: file) else { return }
+        _ = try? h.seekToEnd(); try? h.write(contentsOf: Data(out)); try? h.close(); bytes += out.count
+        if bytes > 6_500_000 { shorten() }                                 // over six minutes: the last three stay
+    }
+    private func shorten() {
+        guard let all = try? Data(contentsOf: file) else { return }
+        let from: Int = all.count / 2; guard let cut = all[from...].firstIndex(of: 10) else { return }
+        var kept = Data((DriveLog.names + "\n").utf8); kept.append(all[(cut + 1)...]); try? kept.write(to: file, options: .atomic); bytes = kept.count
+    }
+    /// A number with four places, without the slow road through String(format:).
+    private static func number(_ x: Float, _ out: inout [UInt8]) {
+        if !x.isFinite { out.append(contentsOf: [110, 97, 110]); return }
+        var v: Int = Int((Double(max(-1e9, min(1e9, x))) * 10_000).rounded()); if v < 0 { out.append(45); v = -v }
+        var part: Int = v % 10_000; let whole: Int = v / 10_000; out.append(contentsOf: Array(String(whole).utf8)); if part == 0 { return }
+        out.append(46); var place: Int = 1000
+        while part > 0 && place > 0 { out.append(UInt8(48 + part / place)); part %= place; place /= 10 }
     }
 }

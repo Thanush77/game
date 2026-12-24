@@ -225,7 +225,7 @@ final class SLFlow: ObservableObject {
     func pause() {
         guard SL.menu, phase == .driving || phase == .countdown else { return }
         if finishing { finishing = false; finish(); return }                // (left just after the line: the result waits)
-        phase = .paused; setFrozen(true); drive?.haptics?.hush(); mix()
+        phase = .paused; setFrozen(true); drive?.haptics?.hush(); DriveLog.shared?.send(false); mix()
     }
     func resume() {
         guard phase == .paused else { return }

@@ -65,6 +65,13 @@ if [[ $MODE != compile ]]; then
   for i in {1..60}; do xcrun devicectl list devices 2>/dev/null | grep -E "$DEVICE|BAF81B3E-0311-477E-A0E2-057C31D013BA" | tee $OUT/device-state.txt | grep -q -E "available \(paired\)|[[:space:]]connected" && break; (( i == 1 )) && echo "waiting for the iPhone"; sleep 30; done
   xcrun devicectl list devices 2>/dev/null | grep -E "$DEVICE|BAF81B3E-0311-477E-A0E2-057C31D013BA" | tee $OUT/device-state.txt | grep -q -E "available \(paired\)|[[:space:]]connected" || { echo "the iPhone is not connected and unlocked; nothing was done"; exit 1 }
 fi
+# The black box of the last drive on the phone (DriveLog in Drive.swift), fetched before anything is installed or started: the player's drive as he left it.
+if [[ $MODE != compile ]]; then
+  for f in drive-log.csv drive-log-prev.csv; do
+    xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/$f --destination $OUT/last-$f >> $OUT/copy.log 2>&1 || true
+    [[ -s $OUT/last-$f ]] && echo "the last drive: $OUT/last-$f ($(wc -l < $OUT/last-$f | tr -d ' ') lines)"
+  done
+fi
 # play with Reports/local/saltline-lane/WATCH present: nothing is built, installed or launched; the game that is already open on
 # the phone is only watched (its Telegram steps, then its drive) and its status and pictures are fetched
 WATCHONLY=""; if [[ $MODE == play && -f $ROOT/Reports/local/saltline-lane/WATCH ]]; then WATCHONLY=1; echo "watching the game that is already open on the phone (nothing is launched)"; fi
@@ -171,7 +178,7 @@ xcrun devicectl device info files --device $DEVICE --domain-type systemCrashLogs
 CRASH=$(grep -o -E 'JSNOWCells-[0-9-]+\.ips' $OUT/crashes.txt | sort | tail -1)      # the newest crash of the game itself (not its disk-write or other resource reports, which sort after it)
 if [[ -n $CRASH ]]; then xcrun devicectl device copy from --device $DEVICE --domain-type systemCrashLogs --source "$CRASH" --destination $OUT/crash.ips >> $OUT/copy.log 2>&1 || true; echo "crash report: $CRASH"; fi
 copyf() { xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/$1 --destination $OUT/$1 >> $OUT/copy.log 2>&1 || true }
-for f in drive-status.json error.txt status.json drive-shot-0.png drive-shot-1.png drive-shot-2.png drive-shot-3.png drive-shot-4.png drive-shot-5.png drive-shot-6.png hud-shot.jpg $( [[ "$ARGS" == *-ui-shots* ]] && print ui-{title,count,hints,pause,settings,results}.jpg ); do copyf $f; done
+for f in drive-status.json error.txt status.json drive-shot-0.png drive-shot-1.png drive-shot-2.png drive-shot-3.png drive-shot-4.png drive-shot-5.png drive-shot-6.png hud-shot.jpg drive-log.csv drive-log-prev.csv $( [[ "$ARGS" == *-ui-shots* ]] && print ui-{title,count,hints,pause,settings,results}.jpg ); do copyf $f; done
 ls -la $OUT; echo "--- processes"; cat $OUT/processes.txt; echo "--- documents"; tail -30 $OUT/documents.txt
 [[ -f $OUT/drive-status.json ]] && cat $OUT/drive-status.json
 [[ -f $OUT/error.txt ]] && { echo "APP ERROR:"; cat $OUT/error.txt }
