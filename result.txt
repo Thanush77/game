@@ -1,0 +1,6 @@
+7197703 SALTLINE Swift check with the optimiser on (try)
+Xcode 26.6 Build version 17F113 
+SWIFT OK (16365 lines; 1 errors are only Import.swift being left out)
+
+--- Metal
+21 shaders, 0 failed
