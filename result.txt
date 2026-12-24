@@ -1,0 +1,6 @@
+e429ef1 SALTLINE car: shorter expressions for the compiler
+Xcode 16.4 Build version 16F6 
+SWIFT OK (15004 lines; 1 errors are only Import.swift being left out)
+
+--- Metal
+19 shaders, 0 failed
