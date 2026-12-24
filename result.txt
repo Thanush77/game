@@ -1,0 +1,6 @@
+2635288 SALTLINE solid car: all that is new since its first films only with -car-live (files of its own: body2, e*, i*) or -car-high; without them it is drawn as in the films
+Xcode 26.6 Build version 17F113 
+SWIFT OK (15564 lines; 1 errors are only Import.swift being left out)
+
+--- Metal
+20 shaders, 0 failed
