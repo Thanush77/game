@@ -18,7 +18,8 @@ import UIKit
 
 enum SL {
     static let hud: Bool = LaunchArgs.all.contains("-drive") && !LaunchArgs.all.contains("-old-hud")
-    static let menu: Bool = hud && !LaunchArgs.all.contains("-no-menu") && !LaunchArgs.all.contains("-autodrive")
+    /// Menus only for a player: never in a measured run (-crawl and -rhythm do nothing without -autodrive, so left over in a play run they do no harm).
+    static let menu: Bool = hud && !LaunchArgs.all.contains("-no-menu") && !LaunchArgs.all.contains("-autodrive") && !LaunchArgs.all.contains("-playback-cost") && !LaunchArgs.all.contains("-gpu-measure")
     static let laps: Bool = hud && !LaunchArgs.all.contains("-no-laps")
     static let dissolve: Bool = !LaunchArgs.all.contains("-no-dissolve")
     static let askedFps: Bool = LaunchArgs.all.contains("-fps")

@@ -22,7 +22,7 @@ lines = r.stderr.split('\n')
 for i, l in enumerate(lines):
     m = re.match(r'.*CellsCheck\.swift:(\d+):(\d+): (error|note|warning): (.*)', l)
     if not m:
-        if 'error:' in l: others.append(l)
+        if 'error:' in l and not l.lstrip().startswith('|') and '`-' not in l: others.append(l)
         continue
     if m.group(3) == 'warning': continue
     t = f'{real(m.group(1))}:{m.group(2)} {m.group(3)}: {m.group(4)}'
