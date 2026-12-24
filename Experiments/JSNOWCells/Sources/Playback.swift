@@ -53,6 +53,8 @@ import Foundation
 import Metal
 import simd
 import QuartzCore
+import UIKit
+import os
 
 final class Playback {
     static var shared: Playback?
@@ -398,6 +400,24 @@ final class Playback {
     private var depthWrite: MTLDepthStencilState?; private var depthNone: MTLDepthStencilState?; private var sampler: MTLSamplerState?; private var indices: MTLBuffer?; private var maxPieces = 0
     private var other: MTLTexture?; private var depth: MTLTexture?
     private var allAsked = false
+    /// The whole road in memory: where the phone has room for all of its pictures (and 900 MB more), every one is read at the start, while the start
+    /// screen stands, and none while the car drives. -playback-stream: only those near the car, as before; so too after a memory warning.
+    private var roadAsked = false, allHeld = false, allWanted = !LaunchArgs.all.contains("-playback-stream") && !LaunchArgs.all.contains("-playback-mb"), roadBytes = 0
+    private let quiet: OperationQueue = { let q = OperationQueue(); q.name = "saltline.playback.road"; q.maxConcurrentOperationCount = 2; q.qualityOfService = .utility; return q }()
+    private var warned: NSObjectProtocol?
+    private func room() -> Bool {
+        if !allWanted || views.count < 2 { return false }
+        if roadBytes == 0, let f = folder {
+            var sum = 0; let names: [String] = (try? FileManager.default.contentsOfDirectory(atPath: f.path)) ?? []
+            for n in names where n.hasPrefix("v") || n.hasPrefix("k") { let a = try? FileManager.default.attributesOfItem(atPath: f.appendingPathComponent(n).path); sum += (a?[.size] as? NSNumber)?.intValue ?? 0 }
+            roadBytes = max(1, sum)
+            warned = NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { [weak self] _ in
+                guard let me = self, me.allHeld else { return }; me.allHeld = false; me.allWanted = false; me.quiet.cancelAllOperations(); me.lock.lock(); me.asked.removeAll(); me.lock.unlock(); me.keptAt = -1; me.roadAsked = false
+            }
+        }
+        return Int(os_proc_available_memory()) > roadBytes + 900_000_000
+    }
+
     /// The stretch's ends (metres), for driving it round and round: nil when it is not to be repeated.
     var ends: (first: SIMD3<Float>, last: SIMD3<Float>, forward: SIMD3<Float>, headFirst: SIMD3<Float>)? { return views.count >= 4 && !LaunchArgs.all.contains("-playback-once") ? (views[0].pos, views[views.count - 1].pos, views[views.count - 1].forward, views[0].forward) : nil }
     private var last = 0; private var pair: (Int, Int, Float)?; private var lone = 0          // lone: only the view behind (-1) or ahead (1) is on the GPU
@@ -638,10 +658,10 @@ final class Playback {
         }
     }
     /// One view, or one picture of the car, from storage onto the GPU: read, unpacked and sorted off the main thread, three at a time.
-    private func load(_ v: View, behind: String) {
+    private func load(_ v: View, behind: String, later: Bool = false) {
         guard let f = folder else { return }; let name = v.name, isView: Bool = behind == "-b"
         lock.lock(); if held[name] != nil || asked.contains(name) { lock.unlock(); return }; asked.insert(name); lock.unlock()
-        queue.addOperation { [weak self] in
+        (later ? quiet : queue).addOperation { [weak self] in
             guard let me = self else { return }
             me.lock.lock(); let late: Bool = !me.keep.isEmpty && !me.keep.contains(name); if late { me.asked.remove(name) }; me.lock.unlock()
             if late { return }                                                       // (the car has gone past it already)
@@ -668,6 +688,7 @@ final class Playback {
     /// 14 m more (90 m at 250 km/h: thirty views); past the stretch's end the first views again, for the car goes on from there. Looked at
     /// again when the camera has passed a view, and every tenth frame.
     private func keepRound(_ a: Int, whole: Bool) {
+        if allHeld, roadAsked { return }                                              // (all of it is here or on its way)
         keptFor += 1; if a == keptAt && keptFor < 10 { return }
         keptAt = a; keptFor = 0
         let n: Int = views.count
@@ -684,6 +705,8 @@ final class Playback {
             k += 1; if k >= n { if !round { break }; k = 0; before = views[0].s - 3 }
             gone += max(0.1, views[k].s - before); before = views[k].s
         }
+        if !allHeld, allWanted, !allAsked { allAsked = true; allHeld = room() }
+        if allHeld { for v in views { names.insert(v.name) }; for i in 0..<n { near[i] = true } }
         var carNames: [Int] = []
         for c in 0..<cars.count where near[carHome[c]] { names.insert(cars[c].view.name); carNames.append(c) }
         lock.lock(); keep = names
@@ -698,6 +721,10 @@ final class Playback {
         for i in soon {
             load(views[i], behind: "-b")
             for c in carNames where carHome[c] == i { load(cars[c].view, behind: "-s") }
+        }
+        if allHeld, !roadAsked {                                                      // (the rest of the road behind them, in the order the car comes to it)
+            roadAsked = true; let first: Int = a
+            for d in 0..<n { let i: Int = (first + d) % n; load(views[i], behind: "-b", later: true); for c in 0..<cars.count where carHome[c] == i { load(cars[c].view, behind: "-s", later: true) } }
         }
     }
 
@@ -1183,7 +1210,7 @@ final class Playback {
                 "lastReasonForLevel": why, "picture": [size.0, size.1], "piecesDrawn": piecesDrawn, "liveCar": liveCar]
         out["gpuMsWorstAfterStart"] = worstLater; out["gpuMsMedianNewPicture"] = gpuFresh.at(0.5); out["gpuMsWorstNewPicture"] = worstFresh; out["framesWithNewPicture"] = gpuFresh.n; out["draws"] = drawsSent; out["onePass"] = joins
         out["gpuAllocatedMB"] = device.currentAllocatedSize / 1_000_000; if let m = meter { out["gpu"] = m.status(ways.map { $0.name }, plain: gpuAll.at(0.5)) }
-        out["wind"] = Double(air); out["framesWithOneViewLate"] = framesLone; out["heldMB"] = heldBytes / 1_000_000; out["way"] = way.name; out["newShaders"] = fastReady; out["mix"] = Double(mixNow); if !cost.isEmpty { out["cost"] = cost }
+        out["wind"] = Double(air); out["framesWithOneViewLate"] = framesLone; out["heldMB"] = heldBytes / 1_000_000; out["wholeRoad"] = allHeld; out["heldCount"] = held.count; out["roadMB"] = roadBytes / 1_000_000; out["way"] = way.name; out["newShaders"] = fastReady; out["mix"] = Double(mixNow); if !cost.isEmpty { out["cost"] = cost }
         return out
     }
 }
