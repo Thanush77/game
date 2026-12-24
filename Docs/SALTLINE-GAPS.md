@@ -545,3 +545,15 @@ the ring's pictures, the edges round the door glass are rough; the sides' light 
   ui-*.jpg). No menus with -autodrive, -playback-cost, -gpu-measure.
 - **Compile check for everyone:** `.github/workflows/saltline-swift.yml` (see its head). Name, icon and dark launch screen are written into the built app by `run_saltline.sh`.
 - **Not measured:** what the instruments, the creatures and the dissolve cost on the phone; the tilt steering's direction; the sounds' loudness.
+
+## 24 December, 11:25 IST: soft edges, the pictures' pack 2 (layers.py PB_SOFT, PB_CLUMP; looked at on the computer only)
+- **What was wrong up close:** a piece with an edge in it was cut at half a pixel, so its rim kept colours mixed from both sides (black and white specks); grass and leaves were cut into pieces of many depths
+  that slid apart between two views (torn fronds, blocks); what lies behind was drawn over what is seen in front (the stubs of white line; that one is mended for the old pack too, `-pb-back-over` shows it).
+- **Now:** alpha says how much of a pixel the nearer thing covers and the colour is that thing's alone; the phone lays the nearer halves over what lies behind them (`pf_edge_f`, in the ring `rg_edge_f`).
+  Neighbouring plant pixels take one depth (PB_CLUMP="8 0.25"), so a tuft moves as one. index.json says `"soft": 1`; packs without it play as before.
+- **Pack number:** 51405502225514847302612 (into PLAYBACK_KM), branches saltline-kmp-51405502225514847302612-0 to -59. It holds the 334 views only, about 3.55 MB each, 1.2 GB; the car and all else are taken over
+  from the pack that lies there (`km.py keep`, hard links). The old pack stays beside it (playback-before-...): back is the old number.
+- **Measured (computer, views 5553, 5808, 6360):** at 5553 and 6360 27 % fewer front pieces and 30 % fewer behind them. Leaving every second view out (6 m apart), specks fall (6360: 3.06 to 2.42 % of pixels, the true picture has
+  1.58; 5553: 3.87 to 3.18, true 2.32), but the mean difference from the true view is 8 to 13 % larger: a tuft with one depth is a little out of place. The flicker per 10 cm is NOT better (5553: 5.49 before, 5.66 now).
+- **Left:** pale specks among the shore weeds against the surf, single dots along trunks before the sea, a soft grey patch between palm fronds where no view has seen the sky; the two views still disagree by 0.26 px on the road
+  and 0.6 px on leaves. Nothing of this has been timed or seen on the phone: the soft edges blend, so the GPU time must be measured again (`-gpu-measure`).
