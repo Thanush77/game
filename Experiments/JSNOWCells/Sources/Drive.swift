@@ -2451,7 +2451,8 @@ final class DriveMode {
         let nose: Float = car.yaw - route.road(at: car.pos, near: routeIndex).yaw; turnedOff = abs(atan2(sin(nose), cos(nose)))
         var room: Float = Playback.swipe.round, back2: Float = 5.98, ovalDown: Float = 0, ovalLook: Float = 0, ovalTan: Float = 0.75, ovalOver: Float = 0
         if seenOnly, let pb = Playback.shared {
-            room = pb.swingRoom(car: SIMD3<Float>(car.pos.x, car.pos.y, car.z), speed: car.u, swung: max(looking ? 0.05 : 0, max(abs(lookSeen), chase.steady && turnedOff > 0.12 ? turnedOff : 0)), dt: dt); let round: Bool = room > 3.2
+            var swungNow: Float = looking ? max(0.05, abs(lookSeen)) : lookSeen; if chase.steady, turnedOff > 0.12 { swungNow = max(abs(swungNow), turnedOff) }          // (a car across the road: the pictures round it are fetched too)
+            room = pb.swingRoom(car: SIMD3<Float>(car.pos.x, car.pos.y, car.z), speed: car.u, swung: swungNow, dt: dt); let round: Bool = room > 3.2
             if !round { self.lookYaw = atan2(sin(self.lookYaw), cos(self.lookYaw)); let w: Float = atan2(sin(lookSeen), cos(lookSeen)); lookSeen = w }
             if looking { let v: Float = (self.lookYaw - lookBefore) / max(dt, 0.001); lookPush += (max(-9, min(9, v)) - lookPush) * (1 - exp(-dt * 20)); lookBack = 0 }
             else if round, abs(self.lookYaw) > 0.1 || abs(lookPush) > 0.2 { self.lookYaw += lookPush * dt; lookPush *= exp(-dt * 5) } else { lookPush = 0 }
@@ -2480,7 +2481,7 @@ final class DriveMode {
         if chasing {
             if chase.steady {
                 let at = route.road(at: car.pos, near: routeIndex); chase.roadOn = true; chase.roadYaw = at.yaw; chase.roadBend = at.bend; let o: SIMD3<Float> = route.points[routeIndex]
-                chase.roadBack = route.calmYaw(at: route.along[routeIndex] + (car.pos.x - o.x) * cos(at.yaw) + (car.pos.y - o.y) * sin(at.yaw) - 6.4)
+                let onward: Float = (car.pos.x - o.x) * cos(at.yaw) + (car.pos.y - o.y) * sin(at.yaw); let behindIt: Float = route.along[routeIndex] + onward - 6.4; chase.roadBack = route.calmYaw(at: behindIt)
                 chase.open = (seenOnly ? openNow : 1) * max(0, min(1, (turnedOff - 0.05) / 0.25))
                 chase.place = simd_dot(car.pos - at.line, SIMD2<Float>(-sin(at.yaw), cos(at.yaw)))
             }
@@ -2516,7 +2517,8 @@ final class DriveMode {
             eye = camPos; camera.yaw = chase.yaw; camera.pitchUp = chase.pitch; fov = chase.fov + (seenOnly ? 2 * atan(ovalTan * 1320 / 2868) * 180 / Float.pi - 38.09 : 0); camera.eye = placeOf(chase.eye)
         }
         if filmCam, let pb = Playback.shared {
-            let near: Float = seenOnly ? 1 - openNow * max(0, min(1, (max(swing, chase.steady ? turnedOff : 0) - 0.05) / 0.25)) : max(0, 1 - swing * 8)                      // (a swipe round the car is free of it)
+            let turnedBy: Float = chase.steady ? max(swing, turnedOff) : swing; let free: Float = max(0, min(1, (turnedBy - 0.05) / 0.25))
+            let near: Float = seenOnly ? 1 - openNow * free : max(0, 1 - swing * 8)                      // (a swipe round the car is free of it)
             var held = pb.hold(eye: eye, yaw: camera.yaw, pitch: camera.pitchUp, fov: fov)
             if chasing, chase.steady {
                 // The chase camera keeps within the pictures by itself (DriveEye); of these limits it needs only the road's two ends. A swipe needs all of them.
