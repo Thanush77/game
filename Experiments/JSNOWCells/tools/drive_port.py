@@ -45,7 +45,7 @@ _lib = {}
 def cpp(swift=None):
     s = pathlib.Path(swift or SWIFT).read_text()
     s = re.sub(r'DriveCar\.help\([^)]*\)', '1', s); s = re.sub(r'!?DriveCar\.feel\([^)]*\)', 'true', s)              # (launch flags: set from here instead)
-    s = s.replace('Playback.rimWide', 'false')
+    s = s.replace('Playback.rimWide', 'false'); s = re.sub(r'!LaunchArgs\.all\.contains\("[^"]*"\)', 'true', s); s = re.sub(r'LaunchArgs\.all\.contains\("[^"]*"\)', 'false', s)
     s = re.sub(r'(?s)    (private )?static func help\(.*?\n    \}\n', '', s); s = re.sub(r'\n    static func feel\(.*', '', s)
     names = [n for n in ('DriveCar', 'DriveHands', 'DriveShown', 'DriveLean', 'DriveEye') if re.search(r'final class %s ' % n, s)]
     return classes(s, names), names
@@ -54,14 +54,22 @@ def cpp(swift=None):
 def lib(swift=None):
     k = str(swift or SWIFT)
     if k not in _lib:
-        c, names = cpp(swift); g = GLUE + (EYE_GLUE if 'DriveEye' in names else '') + (SEEN_GLUE if 'DriveShown' in names else ''); L = C.CDLL(build(c + g)); f, d, i, p = C.c_float, C.c_double, C.c_int, C.c_void_p; D = C.POINTER(C.c_double); FP = C.POINTER(C.c_float)
+        c, names = cpp(swift); g = GLUE + (EYE_GLUE if 'DriveEye' in names else '') + (SEEN_GLUE if 'DriveShown' in names else '') + (FEEL_GLUE if 'newFeel' in c else ''); L = C.CDLL(build(c + g)); f, d, i, p = C.c_float, C.c_double, C.c_int, C.c_void_p; D = C.POINTER(C.c_double); FP = C.POINTER(C.c_float)
         for n, res, args in (('car_new', p, [i]), ('car_parts', None, [p] + [i] * 5 + [f]), ('car_free', None, [p]), ('car_ask', f, [p, f]), ('car_place', None, [p, f, f, f]), ('car_start', None, [p] + [f] * 5), ('car_road', None, [p] + [f] * 5 + [i]), ('car_ahead', None, [p, f, f]), ('car_revs', None, [p, f]), ('car_bites', None, [p, i]), ('car_lane', None, [p, f]), ('car_noon', None, [p, i]), ('car_soft', None, [p, i]), ('car_wheel', None, [p, f]), ('car_rail', None, [p, i] + [f] * 5), ('car_help', None, [p, f, f, f]), ('car_kick', None, [p, f, f]),
-                             ('car_go', None, [p, f, f, f, f, FP, D]), ('hands_new', p, [i]), ('hands_full', None, [p, i]), ('hands_go', f, [p, f, f, f])) + ((('eye_new', p, []), ('eye_carry', None, [p, f, f, f]), ('eye_road', None, [p, i, f, f, f, f, f]), ('eye_go', None, [p, D, D])) if 'DriveEye' in names else ()) + ((('shown_new', p, []), ('shown_go', f, [p, f, f, f]), ('lean_new', p, [i]), ('lean_go', None, [p, f, f, f, f, f, f, D])) if 'DriveShown' in names else ()):
+                             ('car_go', None, [p, f, f, f, f, FP, D]), ('hands_new', p, [i]), ('hands_full', None, [p, i]), ('hands_go', f, [p, f, f, f])) + ((('eye_new', p, []), ('eye_carry', None, [p, f, f, f]), ('eye_road', None, [p, i, f, f, f, f, f]), ('eye_go', None, [p, D, D])) if 'DriveEye' in names else ()) + ((('shown_new', p, []), ('shown_go', f, [p, f, f, f]), ('lean_new', p, [i]), ('lean_go', None, [p, f, f, f, f, f, f, D])) if 'DriveShown' in names else ()) + (tuple((n, None, [p, i]) for n in ('car_feel', 'hands_feel', 'shown_feel', 'eye_feel')) if 'newFeel' in c else ()):
             q = getattr(L, n); q.restype = res; q.argtypes = args
         _lib[k] = L
     return _lib[k]
 
 
+FEEL_GLUE = r'''
+extern "C" {          // (-feel-old)
+void car_feel(DriveCar *c, int old) { c->newFeel = !old; }
+void hands_feel(DriveHands *h, int old) { h->newFeel = !old; }
+void shown_feel(DriveShown *s, int old) { s->newFeel = !old; }
+void eye_feel(DriveEye *e, int old) { e->newFeel = !old; }
+}
+'''
 SEEN_GLUE = r'''
 extern "C" {
 DriveShown *shown_new() { return new DriveShown(); }
