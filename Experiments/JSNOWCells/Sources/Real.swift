@@ -298,7 +298,8 @@ final class RealCar {
         // (turned away from the sun its light counts for nothing in rz_lit and rz_pane: five looks at the maps for nothing on half of the car. gives.w: -car-lit-all)
         if (u.gives.w < 0.5 && (u.sun.w <= 0.0 || dot(n, u.sun.xyz) <= 0.0)) { p.lit = 0.0; return p; }
         float3 q = in.at + g * (0.004 + 0.010 * (1.0 - abs(dot(g, u.sun.xyz)))); float4 w = rz_sunward(q, u); float2 uv = float2(0.5 + 0.5 * w.x, 0.5 - 0.5 * w.y); float2 o = float2(1.1 / 1024.0, 0.45 / 1024.0);
-        p.lit = 0.25 * (shade.sample_compare(asks, uv + o, w.z, level(0.0)) + shade.sample_compare(asks, uv - o, w.z, level(0.0)) + shade.sample_compare(asks, uv + float2(-o.y, o.x), w.z, level(0.0)) + shade.sample_compare(asks, uv + float2(o.y, -o.x), w.z, level(0.0)));
+        if (in.part >= 12 && in.part < 20 && u.spin.z > 0.2 && u.gives.w < 0.5) p.lit = shade.sample_compare(asks, uv, w.z, level(0.0));          // (a wheel that turns fast, four times over in every pixel: one look, its edge runs together with the next anyway)
+        else p.lit = 0.25 * (shade.sample_compare(asks, uv + o, w.z, level(0.0)) + shade.sample_compare(asks, uv - o, w.z, level(0.0)) + shade.sample_compare(asks, uv + float2(-o.y, o.x), w.z, level(0.0)) + shade.sample_compare(asks, uv + float2(o.y, -o.x), w.z, level(0.0)));
         if (u.nowU.x != 0.0 || u.nowU.y != 0.0) { float4 k = float4(in.at, 1.0); p.lit *= float(road.sample(s, float2(dot(u.nowU, k), dot(u.nowV, k)), level(0.0)).r); } return p;
     }
     fragment BZO rz_frag(RZV in [[stage_in]], constant RZU &u [[buffer(1)]], constant float4 *table [[buffer(3)]], texture2d<half> envA [[texture(0)]], texture2d<half> envB [[texture(1)]], depth2d<float> shade [[texture(2)]], texture2d<half> road [[texture(3)]], texture2d<half> plate [[texture(4)]], sampler s [[sampler(0)]], sampler asks [[sampler(1)]], sampler wrap [[sampler(2)]]) {

@@ -58,6 +58,9 @@
 //   -no-way-rate         the scenery of the road's two views with every pixel at the frame's edges too, where the smear hides them (Rate.swift)
 //   -no-glide            the scenery's sharpness steps when this way of drawing takes over from that (now: it glides, shotRoom)
 //   -no-even-plain       from 11 to 72 km/h, where nothing smears, the smear's shader and the kept depth all the same
+//   -no-lean-shots       the camera swung round above 108 km/h: every picture brings what it guesses behind things (now: only one that shows a part of the frame no better one does), and each is asked at every place whether
+//                        a better picture could have seen it (sh_seen; what that saves, thin posts near a picture's rim, is a smear at that speed)
+//   -no-squeeze          the camera swung round and fast: as many columns as ever, though everything runs sideways over 60 to 115 of them (now: down to 55 in 100; rows stay)
 //   -gpu-cost2           each of them in turn, 0.7 s each, round and round while the car drives, the frame four times over: playback.cost and playback.gpu.ways
 //   -old-cull            blocks of pieces outside the frame are left out as if the wind moved nothing by more than 20 cm (it moves crowns by up to 2.5 m: they were missing at the frame's edge)
 //   -gpu-cost            each of them in turn, 4 s each, the whole frame four times over so that the chip runs at its full clock: drive-status.json, playback.cost and playback.gpu.ways
@@ -114,10 +117,10 @@ final class Playback {
         var soft = false; var joined = true, open = false, noHUD = false, copies = 1, oldShadow = false          // joined: what is drawn over it in the same pass; open: the screen's pictures readable; copies: the whole drawing again and again (to measure)
         var from: Float = 0, to: Float = 0.6
         // (25 December: less work for the same picture)
-        var fewCar = true, keptSun = true, halfLit = true, wayRate = true, smearSmall = true, evenPlain = true, wheelMark = true          // (25 December, second round: less work at speed)
+        var fewCar = true, keptSun = true, halfLit = true, wayRate = true, smearSmall = true, evenPlain = true, wheelMark = true, leanShots = true, squeeze = true          // (25 December, second round: less work at speed)
         var plain = true, boxed = true, behind = true, keepCar = true, smallCar = true, shadeAsked = true, hold = 1, rank = false
         mutating func asBefore() { plain = false; boxed = false; behind = false; keepCar = false; smallCar = false; shadeAsked = false; hold = 1; rank = false; asBefore2() }
-        mutating func asBefore2() { fewCar = false; keptSun = false; halfLit = false; wayRate = false; smearSmall = false; evenPlain = false; wheelMark = false }
+        mutating func asBefore2() { fewCar = false; keptSun = false; halfLit = false; wayRate = false; smearSmall = false; evenPlain = false; wheelMark = false; leanShots = false; squeeze = false }
     }
     /// Milliseconds counted in hundredths (up to 25): the middle and the 95th of a hundred without keeping every frame.
     struct Tally {
@@ -1008,6 +1011,7 @@ final class Playback {
         w.rank = all.contains("-gpu-rank"); if let k = all.lastIndex(of: "-gpu-hold"), k + 1 < all.count, let v = Int(all[k + 1]) { w.hold = max(1, min(4, v)) }
         if all.contains("-gpu2-old") { w.asBefore2() }; if all.contains("-no-few-car") { w.fewCar = false }; if all.contains("-no-kept-sun") { w.keptSun = false }; if all.contains("-no-half-lit") { w.halfLit = false }
         if all.contains("-no-small-smear") { w.smearSmall = false }; if all.contains("-no-way-rate") { w.wayRate = false }; if all.contains("-no-even-plain") { w.evenPlain = false }; if all.contains("-no-wheel-mark") { w.wheelMark = false }
+        if all.contains("-no-lean-shots") { w.leanShots = false }; if all.contains("-no-squeeze") { w.squeeze = false }
         if all.contains("-gpu-old") { w.asBefore() }; if all.contains("-no-gpu-plain") { w.plain = false }; if all.contains("-no-gpu-box") { w.boxed = false }; if all.contains("-no-gpu-behind") { w.behind = false }; if all.contains("-no-gpu-car") { w.keepCar = false }; if all.contains("-no-gpu-tight") { w.smallCar = false }; if all.contains("-no-gpu-shade") { w.shadeAsked = false }
         way = w; if gpuCost2 { setGpuWays2(w); return }; if gpuCost { setGpuWays(w); return }; if !costRun { return }
         var base = Way(); base.still = stillAir; base.one = w.one; base.settle = w.settle; base.soft = w.soft; base.from = w.from; base.to = w.to
@@ -1060,6 +1064,8 @@ final class Playback {
         put("4 times: the wheels' samples marked", old, 4) { $0.wheelMark = true }
         put("4 times: the smear on the scenery's own pixels", old, 4) { $0.smearSmall = true }
         put("4 times: that, and fewer pixels at the edges", old, 4) { $0.smearSmall = true; $0.wayRate = true }
+        put("4 times: swung round, leaner pictures", old, 4) { $0.leanShots = true }
+        put("4 times: swung round, fewer columns (with the small smear)", old, 4) { $0.smearSmall = true; $0.squeeze = true }
         put("4 times: laid in plainly where nothing smears", old, 4) { $0.evenPlain = true }
         put("4 times: all of them", w, 4) { _ in }
         put("once: as before", old, 1) { _ in }
@@ -2009,7 +2015,7 @@ final class Playback {
     }
     /// The scenery's picture as large as the screen, and only a part of it used, as much as it is to be sharp: so that this can change by a little in every frame. When this way of drawing takes over from the road's own two views
     /// (every pixel in the middle) it begins as sharp as those were, if the chip has the time, and comes down to its own measure over a second or so; before it gives back it goes up again. -no-glide: at once, as before.
-    private var shotSize = (0, 0), restSize = (0, 0), shotGrain: Float = 0, shotGrainAt: Double = 0; private let noGlide = LaunchArgs.all.contains("-no-glide")
+    private var shotsLean = false, shotSize = (0, 0), restSize = (0, 0), shotGrain: Float = 0, shotGrainAt: Double = 0; private let noGlide = LaunchArgs.all.contains("-no-glide")
     private func glideRoom(_ target: MTLTexture, _ grain: Float) -> Bool {
         let now: Double = CACurrentMediaTime(), gone: Double = now - shotGrainAt; shotGrainAt = now; lock.lock(); let ms: Double = gpuLately; lock.unlock()
         if noGlide || costRun || gpuCost { shotGrain = grain }
@@ -2018,7 +2024,10 @@ final class Playback {
             if gone > 0.1 { let first: Float = ms < 5.2 ? 1 : min(1, goal + 0.1); let still: Bool = speed < 3 || shotGrain == 0; shotGrain = still ? goal : max(goal, first) }
             else { let t = Float(gone); let down: Float = -0.30 * t, up: Float = 0.45 * t, off: Float = goal - shotGrain; shotGrain += max(down, min(up, off)) }
         }
-        let across: Int = Int(Float(target.width) * shotGrain) / 2 * 2, down: Int = Int(Float(target.height) * shotGrain) / 2 * 2; shotSize = (max(2, across), max(2, down))
+        // (what runs sideways: the shutter's way in metres, as far as the camera looks across it)
+        let cross: Float = abs(camAhead.x * wayAhead.y - camAhead.y * wayAhead.x), across0: Float = max(0, min(1, (cross - 0.4) / 0.6)); let ran: Float = noBlur ? 0 : shutter * abs(speed) * haste * across0
+        let narrow: Float = way.squeeze ? max(0.55, 1 - 1.1 * max(0, ran - 0.06)) : 1; let columns: Float = Float(target.width) * shotGrain * narrow
+        let across: Int = Int(columns) / 2 * 2, down: Int = Int(Float(target.height) * shotGrain) / 2 * 2; shotSize = (max(2, across), max(2, down))
         if let c = shotColour, c.width == target.width, c.height == target.height, c.pixelFormat == target.pixelFormat { return shotDepth != nil }
         if let q = shotSets[target.width], q.0.height == target.height, q.0.pixelFormat == target.pixelFormat { shotColour = q.0; shotDepth = q.1; return true }
         SLHitch.note("the all-round frame's picture")
@@ -2619,13 +2628,20 @@ final class Playback {
         var ways: [SIMD4<Float>] = Playback.axes(vp, Float(wide), Float(high))
         var frames: [SIMD4<Float>] = []; for q in shotsNow.prefix(16) { frames.append(SIMD4<Float>(q.v.pos, q.v.forward.z < -0.6 ? 0 : 1)); frames.append(SIMD4<Float>(q.v.forward, 0)); frames.append(SIMD4<Float>(q.v.right / q.tan.0, 0)); frames.append(SIMD4<Float>(q.v.up / q.tan.1, 0)) }
         enc.setFragmentBytes(&frames, length: frames.count * 16, index: 4); enc.setFragmentBytes(&ways, length: 48, index: 6)
+        shotsLean = way.leanShots && speed > (shotsLean ? 26 : 30); let lean: Bool = shotsLean; var shown = [Bool](repeating: false, count: 24)          // (which parts of the frame, from its left edge to its right, a better picture shows already)
+        let headed: Float = atan2(ways[0].y, ways[0].x), halfFrame: Float = atan(simd_length(SIMD3<Float>(ways[1].x, ways[1].y, ways[1].z)))
+        func brings(_ q: Shot) -> Bool {
+            if q.v.forward.z < -0.6 { return false }; let off: Float = headed - atan2(q.v.forward.y, q.v.forward.x); let az: Float = atan2(sin(off), cos(off)), reach: Float = atan(q.tan.0) - 0.07; var news = false
+            for b in 0..<24 { let at: Float = halfFrame * (Float(b) / 11.5 - 1); if abs(at + az) < reach { if !shown[b] { news = true }; shown[b] = true } }; return news
+        }
         for (n, q) in shotsNow.enumerated() {
-            var eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, allSay || n > 14 ? -1 : Float(n)); enc.setFragmentBytes(&eye, length: 16, index: 5)
+            let guesses: Bool = !lean || brings(q); var eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, allSay || lean || n > 14 ? -1 : Float(n)); enc.setFragmentBytes(&eye, length: 16, index: 5)
             var u: U = ringUniforms(q.v, vp, q.size, q.tan, nearer: 1); u.q = gust; u.eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, eyeNow.w * (1 + ringSwing)); u.r = SIMD4<Float>(clock, ground, breeze, seaSheet == nil ? tide : tide * (1 - seaIn)); u.up.w = Playback.seaSquares || seaSheet == nil || still0 ? 0 : 1; u.q.x = way.rank ? 0.2 : 1          // (the filler's weight: under the least that a picture has which sees the place)
             let frame: Frame? = way.cull ? Frame(u.clip, vp, bend: Bend.off ? nil : Bend(u)) : nil; var g = SIMD4<Float>(q.share * 64, 0.02, q.loss, n + 1 < shotsNow.count ? shotsNow[n + 1].share * 64 : 0)          // (64: so that sixteen bits hold the filler's small weights too)
             enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&g, length: 16, index: 2)
             enc.setVertexBuffer(q.h.pieces, offset: 0, index: 0); enc.setDepthStencilState(dw); var drawn = false, box = Reach(u, vp, Float(wide), Float(high)); box.all = !way.boxed
             for (from, upTo) in [(0, 4), (5, 5), (6, 7)] {
+                if from == 5 && !guesses { continue }
                 enc.setFragmentTexture(from == 5 ? q.h.behind : q.h.picture, index: 0)
                 for grp in (from * 2)..<(upTo * 2 + 2) {
                     let lo: Int = q.h.starts[grp], hi: Int = q.h.starts[grp + 1]; if lo == hi { continue }
