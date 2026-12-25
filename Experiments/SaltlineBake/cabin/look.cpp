@@ -23,12 +23,14 @@ static float3 env_(float3 d, float l, float m) { float u = .5f - atan2f(d.y, d.x
 #define RZENV int none
 #define RZTEX none
 #define rz_env(d, l, u, ...) (env_(d, l, (u).turn.z) * (u).turn.w)
+#define rz_env2(d, e, l, u, ...) (mix(env_(d, l, 0), env_(e, l, 1), (u).turn.z) * (u).turn.w)
+static float OFF[8]; extern "C" void offs(const float *o) { memcpy(OFF, o, 32); }          // (offA, offB: the car against the two panoramas' places; all nought: as if taken where it stands)
 #include "lit.h"
 extern "C" void envs(const float **a, const float **b, int w, int h) { for (int k = 0; k < 7; k++) { ENV[0][k] = a[k]; ENV[1][k] = b[k]; } EW = w; EH = h; }
 extern "C" void shade(int n, const float *q, const int *id, const float *table, const float *say, float *out) {          // q: at, n, v, light, open, lit, wide; id: part, material; say: sun 4, turn 4, lamp 4, gives 4
-    RZU u; memset(&u, 0, sizeof u); memcpy(&u.sun, say, 16); memcpy(&u.turn, say + 4, 16); memcpy(&u.lamp, say + 8, 16); memcpy(&u.gives, say + 12, 16);
+    RZU u; memset(&u, 0, sizeof u); memcpy(&u.sun, say, 16); memcpy(&u.turn, say + 4, 16); memcpy(&u.lamp, say + 8, 16); memcpy(&u.gives, say + 12, 16); memcpy(&u.offA, OFF, 16); memcpy(&u.offB, OFF + 4, 16);
 #pragma omp parallel for schedule(dynamic, 512)
-    for (int i = 0; i < n; i++) { const float *p = q + 15 * i; if (id[2 * i] < 0) { float4 w = rz_way(float3(p[0], p[1], p[2]), float3(p[3], p[4], p[5]), u); float3 c = env_(w.xyz, 0, u.turn.z) * w.w; out[4*i] = c.x; out[4*i+1] = c.y; out[4*i+2] = c.z; out[4*i+3] = 0; continue; }
+    for (int i = 0; i < n; i++) { const float *p = q + 15 * i; if (id[2 * i] < 0) { float3 wb; float4 w = rz_way(float3(p[0], p[1], p[2]), float3(p[3], p[4], p[5]), u, wb); float3 c = mix(env_(w.xyz, 0, 0), env_(wb, 0, 1), u.turn.z) * w.w; out[4*i] = c.x; out[4*i+1] = c.y; out[4*i+2] = c.z; out[4*i+3] = 0; continue; }
         RZP r; r.at = float3(p[0], p[1], p[2]); r.n = float3(p[3], p[4], p[5]); r.v = float3(p[6], p[7], p[8]); r.light = float3(p[9], p[10], p[11]); r.open = p[12]; r.lit = p[13]; r.wide = p[14]; r.part = id[2 * i]; const float *t = table + 8 * id[2 * i + 1]; float4 a(t[0], t[1], t[2], t[3]), b(t[4], t[5], t[6], t[7]);
         if (b.w > .5f && b.w < 1.5f) { float4 c = rz_pane(r, u, 0); memcpy(out + 4 * i, &c, 16); } else { float3 c = rz_lit(r, a, b, u, 0); out[4*i] = c.x; out[4*i+1] = c.y; out[4*i+2] = c.z; out[4*i+3] = 0; } }
 }
