@@ -1106,8 +1106,9 @@ final class Playback {
     static inline float3 co_break(float2 p, float s, float f, float m, float torn) { const float far0 = 12.0 + 66.0 * co_much(p, m, 47.0) + 20.0 * torn, far1 = 12.0 + 66.0 * co_much(p, m + 1.0, 47.0) + 20.0 * torn, b0 = 1.0 - smoothstep(far0 - 3.0, far0 + 2.0, s), b1 = 1.0 - smoothstep(far1 - 3.0, far1 + 2.0, s);
         return float3(max(b0 * (1.0 - smoothstep(0.10, 0.24, f + 0.16 * torn)), b1 * smoothstep(0.865, 0.905, f + 0.08 * torn)), b0 * exp(-max(f - 0.14, 0.0) / 0.34), b1 * smoothstep(0.76, 0.86, f) * (1.0 - smoothstep(0.865, 0.905, f))); }
     static inline float3 co_sand(float2 p, float2 dx, float2 dy, float s, texture2d<half> grit) {
-        constexpr sampler gs(filter::linear, mip_filter::linear, address::repeat, max_anisotropy(8)); const float4 a = float4(grit.sample(gs, p * 0.083, gradient2d(dx * 0.083, dy * 0.083))), b = float4(grit.sample(gs, float2(p.y, -p.x) * 0.021, gradient2d(float2(dx.y, -dx.x) * 0.021, float2(dy.y, -dy.x) * 0.021)));
-        float3 c = mix(float3(0.745, 0.688, 0.600), float3(0.900, 0.862, 0.785), 0.60 * b.g + 0.40 * a.g); c *= 1.0 + 0.34 * (a.b - 0.502) + 0.22 * (b.b - 0.502);
+        constexpr sampler gs(filter::linear, mip_filter::linear, address::repeat, max_anisotropy(8)); const float2 fine = float2(0.017, 0.083);          // (longer toward the sea: seen from the road, a hand high over it, a round hollow is a line)
+        const float4 a = float4(grit.sample(gs, p * fine, gradient2d(dx * fine, dy * fine))), b = float4(grit.sample(gs, float2(p.y, -p.x) * 0.021, gradient2d(float2(dx.y, -dx.x) * 0.021, float2(dy.y, -dy.x) * 0.021)));
+        float3 c = mix(float3(0.745, 0.688, 0.600), float3(0.900, 0.862, 0.785), 0.60 * b.g + 0.40 * a.g); c *= 1.0 + 0.40 * (a.b - 0.502) + 0.20 * (b.b - 0.502);
         // (what high water left: a line of weed and driftwood, an older and paler one above it, shells and pebbles between them)
         const float n = 1.6 * (b.g - 0.5) + 0.7 * sin(0.21 * p.y + 1.3 * sin(0.083 * p.y)), l1 = (s + 19.5 + 2.0 * n) / 0.8, l2 = (s + 33.0 + 3.0 * n) / 1.1; const float weed = exp(-l1 * l1) * smoothstep(0.35, 0.75, a.r) + 0.55 * exp(-l2 * l2) * smoothstep(0.5, 0.85, a.r);
         c = mix(c, float3(0.235, 0.185, 0.120), min(0.85 * weed, 0.9)); const float grain = (a.a - 0.502) * (0.6 + 0.9 * smoothstep(-40.0, -14.0, s)); return c + (grain > 0.0 ? float3(0.30, 0.30, 0.30) : float3(0.95, 0.92, 0.85)) * grain; }
@@ -1158,7 +1159,7 @@ final class Playback {
         c = mix(c, float3(0.945, 0.958, 0.962) * mix(float3(0.62, 0.67, 0.75), float3(1.0), shade), clamp(white, 0.0, 0.96));
         return float4(clamp(c, 0.0, 1.0), zone); }
     // is it the pictures' own sand? (warm, never green; a shadow on it is still sand, a stone's dark side or a stalk is not)
-    static inline float co_sandy(float3 c) { const float l = dot(c, float3(0.3, 0.6, 0.1)); return smoothstep(0.015, 0.045, c.r - c.b) * smoothstep(-0.035, -0.005, c.r - c.g) * (1.0 - smoothstep(0.13, 0.20, c.r - c.g)) * smoothstep(0.24, 0.36, l); }
+    static inline float co_sandy(float3 c) { const float l = dot(c, float3(0.3, 0.6, 0.1)); return smoothstep(-0.030, 0.005, c.r - c.b) * smoothstep(-0.035, -0.005, c.r - c.g) * (1.0 - smoothstep(0.13, 0.20, c.r - c.g)) * smoothstep(0.21, 0.30, l); }
     static inline float co_sun(float3 c) { return smoothstep(0.36, 0.60, dot(c, float3(0.3, 0.6, 0.1))); }
     // looking round: over what the pictures left. sea: the water they show and how much of the pixel it is; mean: what stands before it (by its own part), its trust; near: one over how far that is
     static inline float4 co_round(float3 v, float2 dx, float2 dy, float4 sea, float4 mean, float near, constant WTU &u, texture2d<half> map, texture2d<half> waves, texture2d<float> coast, texture2d<half> grit) {
