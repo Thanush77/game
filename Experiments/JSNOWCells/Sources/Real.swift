@@ -112,10 +112,32 @@ final class RealCar {
                  eye: SIMD4<Float>(eye, 0), sun: SIMD4<Float>(sun, shines ? 1 - RealCar.cloud : 0), turn: SIMD4<Float>(cos(yaw), sin(yaw), between, 1 - 0.22 * RealCar.cloud), nowU: road.nowU, nowV: road.nowV, lamp: lamps, gives: SIMD4<Float>(2.2, 2.07, 2.0, 0),
                  shadeX: SIMD4<Float>(X * e, -simd_dot(X, mid) * e), shadeY: SIMD4<Float>(Y * e, -simd_dot(Y, mid) * e), shadeZ: SIMD4<Float>(-sun * d, 0.5 + simd_dot(sun, mid) * d), stand: stand, spin: spin, steer: SIMD4<Float>(cos(CarBody.steer.x), sin(CarBody.steer.x), cos(CarBody.steer.y), sin(CarBody.steer.y)), axle0: axles[0], axle1: axles[1], axle2: axles[2], axle3: axles[3])
     }
+    // ---- The car that stands is not drawn afresh 120 times a second (25 December): what the last picture was drawn from is kept, and as long as nothing in it has changed by more than nobody can see (a
+    // twentieth of a pixel, half a hundredth of the sun as a cloud goes over it) that picture is laid in again.
+    private var said: U?, saidA: ObjectIdentifier?, saidB: ObjectIdentifier?, shaded: U?
+    func remember(_ u: U, from a: MTLTexture, _ b: MTLTexture) { said = u; saidA = ObjectIdentifier(a); saidB = ObjectIdentifier(b) }
+    func forget() { said = nil }
+    private static func apart(_ a: simd_float4x4, _ b: simd_float4x4) -> Bool {
+        for k in 0..<4 { if simd_reduce_max(simd_abs(a[k] - b[k])) > 0.01 { return true } }; return false }
+    private static func apart(_ a: SIMD4<Float>, _ b: SIMD4<Float>, _ most: Float) -> Bool { return simd_reduce_max(simd_abs(a - b)) > most }
+    private static func parts(_ u: U) -> [SIMD4<Float>] { return [u.wheelX, u.wheelY, u.wheelZ, u.wheelAt, u.headX, u.headY, u.headZ, u.headAt, u.frame, u.shadeX, u.shadeY, u.shadeZ, u.spin, u.steer] }
+    func same(_ u: U, from a: MTLTexture, _ b: MTLTexture) -> Bool {
+        guard let o = said, saidA == ObjectIdentifier(a), saidB == ObjectIdentifier(b) else { return false }
+        if RealCar.apart(o.body, u.body) || RealCar.apart(o.stand, u.stand) { return false }
+        if abs(o.sun.w - u.sun.w) > 0.005 || abs(o.turn.w - u.turn.w) > 0.0015 || abs(o.turn.z - u.turn.z) > 0.002 { return false }
+        if RealCar.apart(o.eye, u.eye, 0.0008) || RealCar.apart(o.nowU, u.nowU, 1e-5) || RealCar.apart(o.nowV, u.nowV, 2e-6) || RealCar.apart(o.lamp, u.lamp, 0.004) || RealCar.apart(o.gives, u.gives, 0.004) { return false }
+        let s = SIMD4<Float>(o.sun.x - u.sun.x, o.sun.y - u.sun.y, o.sun.z - u.sun.z, 0), t = SIMD4<Float>(o.turn.x - u.turn.x, o.turn.y - u.turn.y, 0, 0); if simd_reduce_max(simd_abs(s)) > 2e-4 || simd_reduce_max(simd_abs(t)) > 2e-4 { return false }
+        for (p, q) in zip(RealCar.parts(o), RealCar.parts(u)) where RealCar.apart(p, q, 2e-4) { return false }
+        return true
+    }
+    /// Is the map of what the car keeps the sun from still right?
+    func sameShade(_ u: U) -> Bool {
+        guard let o = shaded else { return false }; for (p, q) in zip(RealCar.parts(o), RealCar.parts(u)) where RealCar.apart(p, q, 2e-4) { return false }; return true
+    }
     /// What the car keeps the sun from, seen from the sun: its body, its cabin and driver, its wheels (its glass lets it through).
     func shadow(_ cb: MTLCommandBuffer, _ u: inout U, body: CarBody) {
         let rp = MTLRenderPassDescriptor(); rp.depthAttachment.texture = shade; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .store; rp.depthAttachment.clearDepth = 1
-        guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return }; enc.label = "car, from the sun"; enc.setDepthStencilState(body.nearer); enc.setCullMode(.none)
+        guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return }; shaded = u; enc.label = "car, from the sun"; enc.setDepthStencilState(body.nearer); enc.setCullMode(.none)
         enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1)
         enc.setRenderPipelineState(sunDepth); enc.setVertexBuffer(corners, offset: 0, index: 0); enc.setVertexBuffer(arms, offset: 0, index: 2); enc.drawIndexedPrimitives(type: .triangle, indexCount: solid + turning, indexType: .uint32, indexBuffer: triangles, indexBufferOffset: 0)
         enc.endEncoding()

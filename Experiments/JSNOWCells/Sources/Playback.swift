@@ -45,6 +45,8 @@
 //   -no-gpu-plain        the all-round frame's scenery is laid into the screen by the shutter's shader at a standstill too, and its depth written out for it (now: one sample a pixel, no depth)
 //   -no-gpu-box          after each picture the whole frame is gone over to take it into the mean (now: only the box its pieces fill)
 //   -no-gpu-behind       what lies behind things is shaded at its own depth and thrown away where the picture sees something in front (now: it stands far behind in the depth test)
+//   -no-gpu-car          a standing car is drawn afresh in every frame (now: only when it, the camera or the clouds' shade on it have changed)
+//   -no-gpu-tight        the car is drawn into a picture as large as the screen, four samples a pixel (now: as large as the car is on it)
 //   -gpu-old             all of these as before
 //   -old-cull            blocks of pieces outside the frame are left out as if the wind moved nothing by more than 20 cm (it moves crowns by up to 2.5 m: they were missing at the frame's edge)
 //   -gpu-cost            each of them in turn, 4 s each, the whole frame four times over so that the chip runs at its full clock: drive-status.json, playback.cost and playback.gpu.ways
@@ -95,8 +97,8 @@ final class Playback {
         var soft = false; var joined = true, open = false, noHUD = false, copies = 1, oldShadow = false          // joined: what is drawn over it in the same pass; open: the screen's pictures readable; copies: the whole drawing again and again (to measure)
         var from: Float = 0, to: Float = 0.6
         // (25 December: less work for the same picture)
-        var plain = true, boxed = true, behind = true
-        mutating func asBefore() { plain = false; boxed = false; behind = false }
+        var plain = true, boxed = true, behind = true, keepCar = true, smallCar = true
+        mutating func asBefore() { plain = false; boxed = false; behind = false; keepCar = false; smallCar = false }
     }
     /// Milliseconds counted in hundredths (up to 25): the middle and the 95th of a hundred without keeping every frame.
     struct Tally {
@@ -792,6 +794,7 @@ final class Playback {
     /// How long the shutter is open (s): half a frame of a 60 a second film is 1/120. -pb-shutter X: X times that.
     private let shutter: Float = { if let k = LaunchArgs.all.lastIndex(of: "-pb-shutter"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { return max(0, min(3, v)) / 120 }; return 0.8 / 120 }()
     private var carMix: (Int, Int, Float)?, wayAhead = SIMD3<Float>(1, 0, 0), sceneColour: MTLTexture?, sceneDepth: MTLTexture?
+    private var carTurn = true, carSame = false, shadeSame = false, carKept = 0          // (Body.swift: a standing car's picture is used again)
     private(set) var framesBlurred = 0; private var laidIn: Double = 0, laidOf: Double = 0          // (how much of the frame the boxes of the pictures take, on average)
     struct MB { var ahead: SIMD4<Float>; var right: SIMD4<Float>; var up: SIMD4<Float>; var way: SIMD4<Float>; var size: SIMD4<Float> }
     /// 0 up to 55 km/h, 1 from 125 km/h on.
@@ -909,7 +912,7 @@ final class Playback {
         w.sorted = !all.contains("-pb-file-order"); w.shaders = w.sorted && !all.contains("-pb-old-shaders"); w.cull = w.sorted && !all.contains("-pb-no-cull")
         let old: Bool = all.contains("-pb-mix-old") || !w.shaders; w.one = !old || all.contains("-pb-one"); w.settle = !old || all.contains("-pb-settle"); w.soft = !old || all.contains("-pb-soft"); if !old { w.to = 0.45 }; w.depth16 = all.contains("-pb-depth16"); w.still = stillAir; w.bare = noOver; w.joined = !all.contains("-pb-two-passes"); w.oldShadow = all.contains("-playback-old-shadow")
         if let k = all.lastIndex(of: "-pb-fade"), k + 2 < all.count, let a = Float(all[k + 1]), let b = Float(all[k + 2]), a >= 0, b <= 1, b - a >= 0.05 { w.from = a; w.to = b }
-        if all.contains("-gpu-old") { w.asBefore() }; if all.contains("-no-gpu-plain") { w.plain = false }; if all.contains("-no-gpu-box") { w.boxed = false }; if all.contains("-no-gpu-behind") { w.behind = false }
+        if all.contains("-gpu-old") { w.asBefore() }; if all.contains("-no-gpu-plain") { w.plain = false }; if all.contains("-no-gpu-box") { w.boxed = false }; if all.contains("-no-gpu-behind") { w.behind = false }; if all.contains("-no-gpu-car") { w.keepCar = false }; if all.contains("-no-gpu-tight") { w.smallCar = false }
         way = w; if gpuCost { setGpuWays(w); return }; if !costRun { return }
         var base = Way(); base.still = stillAir; base.one = w.one; base.settle = w.settle; base.soft = w.soft; base.from = w.from; base.to = w.to
         var list: [Way] = []
@@ -939,6 +942,8 @@ final class Playback {
         put("4 times: laid in plainly", old, 4) { $0.plain = true }
         put("4 times: only the box of each picture", old, 4) { $0.boxed = true }
         put("4 times: what lies behind, far behind", old, 4) { $0.behind = true }
+        put("4 times: the car's picture kept", old, 4) { $0.keepCar = true }
+        put("4 times: the car's picture no larger than it", old, 4) { $0.smallCar = true }
         put("4 times: all that keep the picture", w, 4) { _ in }
         put("once: as before", old, 1) { _ in }
         put("once: all that keep the picture", w, 1) { _ in }
@@ -1514,7 +1519,7 @@ final class Playback {
         Playback.carBox = SIMD4<Float>(0, 0, 0, 0)
         if !queueKnows, let r = ready1 { queueKnows = true; cb.commandQueue.addResidencySet(r) }
         for k in 0..<max(1, way.copies) {          // (more than once only to measure: at full clock)
-            let last: Bool = k == max(1, way.copies) - 1
+            let last: Bool = k == max(1, way.copies) - 1; carTurn = k == 0          // (what is kept from the frame before is settled once, for all the copies)
             if !drawOnce(cb, into: target, vp: vp, carNow: carNow, over: last ? over : nil, last: last) { return false }
         }
         return true
@@ -2560,7 +2565,7 @@ final class Playback {
         out["gpuMsWorstAfterStart"] = worstLater; out["gpuMsMedianNewPicture"] = gpuFresh.at(0.5); out["gpuMsWorstNewPicture"] = worstFresh; out["framesWithNewPicture"] = gpuFresh.n; out["draws"] = drawsSent; out["onePass"] = joins; out["softPack"] = softPack
         out["gpuAllocatedMB"] = device.currentAllocatedSize / 1_000_000; if let m = meter { out["gpu"] = m.status(ways.map { $0.name }, plain: gpuAll.at(0.5)) }
         if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
-        out["roadSheet"] = roadSheet?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns
+        out["roadSheet"] = roadSheet?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0, "carKept": carKept] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns
         out["realCar"] = ["says": RealCar.says, "frames": real?.drawn ?? 0, "held": real?.heldNow ?? 0, "panoramas": real?.panos.count ?? 0] as [String: Any]
         if let b = solid { out["solidCar"] = ["frames": b.frames, "maps": b.mapsDrawn, "above": b.highHeld.count] as [String: Any] }
         out["wind"] = Double(air); out["framesWithOneViewLate"] = framesLone; out["heldMB"] = heldBytes / 1_000_000; out["wholeRoad"] = allHeld; out["heldCount"] = held.count; out["roadMB"] = roadBytes / 1_000_000; out["way"] = way.name; out["newShaders"] = fastReady; out["mix"] = Double(mixNow); if !cost.isEmpty { out["cost"] = cost }
