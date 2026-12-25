@@ -1,3 +1,11 @@
+# STATE, 25 December, 06:55 (read this first)
+
+- The disk problem is over: about 5.5 GB free. THE NEW VERSION (n19) IS COMPILED on the Mac (06:21, "COMPILED OK"); it waits for the phone (away until about 08:15 IST). Then REQUEST = auto.
+- Everything the game needs is in git now: code and docs (checked file by file against the Mac by hash), picture packs (saltline-kmp-*, saltline-ringp-*), and the files round the car: branch `saltline-car-files-20261225`.
+- Not in git: old demo data (Experiments/JSNOWCells/Data-before-saltline-20261221-204157, about 2 GB), GTA preparation (Reports/local/jsnow-gta-intake-20261109, 16 GB) and saves, Telegram sign-ins and TelegramConfig.plist (must never go to git), about 2,000 notes and scripts from Reports/local and "game 2" (packed in the lane folder: notes-from-mac.tar.gz, game2-code.tar.gz; not yet checked for keys, so not published).
+- Andrew wants the folders `game` and `game 2` deleted from the Mac for good. Only after the new version is on the phone and after his word on the things that are not in git.
+- Five helpers at work (brief /home/claude/w/BRIEF-25.md): speed, gpu, drive, scenery, wrap; branches swift-try/<name>25, reports /home/claude/w/reports25.
+
 # STATE, 25 December, 06:00 (read this first)
 
 - The Mac's disk stayed full (tried 05:33, 05:42, 05:51, 05:58: not even a 64-byte file). No newer version could be built before the limit. The version of 04:36 is on the phone.
