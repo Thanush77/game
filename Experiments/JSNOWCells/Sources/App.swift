@@ -1279,7 +1279,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                 if !Playback.drawing { dr.encodeWires(enc, vp: vp, eye: eye, format: format) }      // (a stored view has the wires in it)
                 if cloudCar { dr.encodeStand(enc, vp: vp, model: chassis, format: format) }
                 if showLife { dr.encodeBirds(enc, vp: vp, eye: eye, birds: birds, sunTravels: sunT, sunIrradiance: sunI, sky: skyR, exposure: ex, format: format) }
-                if d.probe != 6 { dr.encodeMarks(enc, vp: vp, eye: eye, marks: marks, format: format) }
+                if d.probe != 6, !Playback.drawing || TyreTraces.old { dr.encodeMarks(enc, vp: vp, eye: eye, marks: marks, format: format) }
                 if showLife { alive?.encode(enc, vp: vp, eye: eye, index: routeAt, sunTravels: sunT, sunIrradiance: sunI, sky: skyR, exposure: ex, stored: Playback.drawing, format: format, part: Playback.amidDone ? 2 : 0) }
                 for o in others {                                        // the other cars on the road
                     dr.encodeOther(enc, vp: vp, model: o.0, spin: o.1, paint: o.2, eye: eye, ground: o.3, yaw: o.4, sunTravels: sunT, sunIrradiance: sunI, sunReach: o.5, sky: skyR, exposure: ex, wetRoad: wetRoad, format: format)
