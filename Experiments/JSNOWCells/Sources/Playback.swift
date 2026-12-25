@@ -41,6 +41,11 @@
 //                        (24 December, 11:00: the ways that are still in question, each alone and four or eight times over in one frame: with eight the
 //                        chip runs at its full clock, and the difference between eight and four, divided by four, is what one drawing truly costs)
 //   -playback-mb N       the most the views may hold, MB (300)
+// Less work for the same picture (25 December), each of them by itself; what is left out can be seen by nobody (compared pixel by pixel: Docs/SALTLINE-GPU.md):
+//   -no-gpu-plain        the all-round frame's scenery is laid into the screen by the shutter's shader at a standstill too, and its depth written out for it (now: one sample a pixel, no depth)
+//   -gpu-old             all of these as before
+//   -gpu-cost            each of them in turn, 4 s each, the whole frame four times over so that the chip runs at its full clock: drive-status.json, playback.cost and playback.gpu.ways
+//   -ease-at K           the scenery's size stays at step K (0 to 4: 1, 0.9, 0.81, 0.73, 0.66), so that two runs can be compared (-gpu-cost: 3)
 //   -gpu-measure         the vertex and the fragment stage timed apart, and ten times a second a small piece of fixed work (sums; reads of memory)
 //                        timed after the frame: its time against its best under full load (1.2 s at the start) says how fast the chip runs at that
 //                        moment. drive-status.json, playback.gpu; the plain figures stay beside it. On with -playback-cost
@@ -86,11 +91,14 @@ final class Playback {
         var name = "as set"; var sorted = true, shaders = true, cull = true, one = false, settle = false, depth16 = false, still = false, bare = false
         var soft = false; var joined = true, open = false, noHUD = false, copies = 1, oldShadow = false          // joined: what is drawn over it in the same pass; open: the screen's pictures readable; copies: the whole drawing again and again (to measure)
         var from: Float = 0, to: Float = 0.6
+        // (25 December: less work for the same picture)
+        var plain = true
+        mutating func asBefore() { plain = false }
     }
     /// Milliseconds counted in hundredths (up to 25): the middle and the 95th of a hundred without keeping every frame.
     struct Tally {
-        private var bins = [Int32](repeating: 0, count: 6000); private(set) var n = 0
-        mutating func add(_ ms: Double) { let k: Int = max(0, min(5999, Int(ms * 100))); bins[k] += 1; n += 1 }
+        private var bins = [Int32](repeating: 0, count: 6000); private(set) var n = 0; private var sum: Double = 0; var mean: Double { return n > 0 ? sum / Double(n) : 0 }
+        mutating func add(_ ms: Double) { let k: Int = max(0, min(5999, Int(ms * 100))); bins[k] += 1; n += 1; sum += ms }
         func at(_ q: Double) -> Double {
             if n == 0 { return 0 }
             let want: Int = Int(Double(n) * q); var seen = 0
@@ -192,7 +200,7 @@ final class Playback {
     // (21:15: every place of the water is found on the sea's own level, where the ray through the picture meets it, not by the pieces' rough depth: the waves run through from piece to piece;
     // the swells wander in height and direction, come in groups, and break into white where they are high)
     static inline half3 pb_sea(float2 uv, float4 sea, constant PBU &u, texture2d<half> pic, sampler s) {
-        half3 c0 = pic.sample(s, uv).rgb; float3 d = u.forward.xyz + u.right.xyz * ((uv.x * 2.0 - 1.0) * u.size.z) - u.up.xyz * ((uv.y * 2.0 - 1.0) * u.size.w);
+        half3 c0 = pic.sample(s, uv).rgb; if (u.r.w < 0.01) return c0; float3 d = u.forward.xyz + u.right.xyz * ((uv.x * 2.0 - 1.0) * u.size.z) - u.up.xyz * ((uv.y * 2.0 - 1.0) * u.size.w);
         float far = (u.pos.z / 39.3700787 - 0.1) / max(-d.z, 1e-4); float2 p = u.pos.xy / 39.3700787 + d.xy * far, dx = dfdx(p), dy = dfdy(p); if (sea.w < 0.5 || u.r.w < 0.01 || d.z > -1e-3) return c0;
         float foot = sqrt(max(dot(dx, dx), dot(dy, dy))), wet = pb_wet(float3(c0)); if (wet <= 0.0) return c0;
         const float2 to = float2(0.951, 0.310); float t = u.r.x, much = min(u.r.w, 1.25);
@@ -241,6 +249,8 @@ final class Playback {
         for (int i = 0; i < n; i++) c += pic.sample(s, uv + v * ((float(i) + grain) / float(n) - 0.5)).rgb;
         o.colour = float4(float3(c / half(n)), 1.0); return o;
     }
+    // (nothing moves while the shutter is open: the scenery's picture as it is. pb_blur comes to the same, after five looks at the depth)
+    fragment PBA pb_lay(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBA o; o.colour = float4(float3(pic.sample(s, in.position.xy / m.size.xy).rgb), 1.0); return o; }
     // ---- The same pieces, a small shader for each kind of them (24 December). pf_rim: the piece touches the picture's rim, where the trust falls
     // off; pf_alone: nothing of the other view is under it yet (or it is to go): its colour is cleared, so the piece hides all that is behind it.
     constant bool pf_rim [[function_constant(0)]];
@@ -669,7 +679,7 @@ final class Playback {
         float2 e = float2(in.position.x / d.ahead.w * 2.0 - 1.0, 1.0 - in.position.y / d.right.w * 2.0); float3 v = d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y; float t = u.eye.w, far = (u.eye.z - 0.1) / max(-v.z, 1e-5);
         float2 p = u.eye.xy + v.xy * far, dx = dfdx(p), dy = dfdy(p); WTO o; o.mean = mean; if (v.z > -1.2e-3) return o;
         // is it water that is seen there? What stands before the sea is nearer than its level; the further out, the rougher that is known
-        float near = float(w.x), off = abs(near * far - 1.0), is = far < 150.0 ? 1.0 - smoothstep(0.030, 0.065, off) : (far < 400.0 ? 1.0 - smoothstep(0.12, 0.25, off) : 1.0 - smoothstep(0.0025, 0.0040, near)); float2 at = (p - u.place.xy) * u.place.zw;
+        float near = float(w.x), off = abs(near * far - 1.0), is = far < 150.0 ? 1.0 - smoothstep(0.030, 0.065, off) : (far < 400.0 ? 1.0 - smoothstep(0.12, 0.25, off) : 1.0 - smoothstep(0.0025, 0.0040, near)); if (is <= 0.004 && float(mean.a) >= 0.012) return o; float2 at = (p - u.place.xy) * u.place.zw;          // (most of the frame: road, plants, sky)
         float D = float(shore.sample(ss, at).r) * 80.0; float3 seen = float3(mean.rgb); if (mean.a <= 0.0h) { is = 1.0; seen = float3(map.sample(sm, at, level(2.0)).rgb); } else if (float(mean.a) < 0.012 && D > 8.0) { is = 1.0; seen = float3(map.sample(sm, at, level(2.0)).rgb); } else is *= pb_wet(seen);          // (a guess at what lies behind something, over water: water)
         is *= smoothstep(0.0, 1.5, D) * u.live.x; if (is <= 0.004) return o;
         float foot = 0.5 * sqrt(max(dot(dx, dx), dot(dy, dy))); const float2 to = float2(0.951, 0.310); float2 h = v.xy / max(length(v.xy), 1e-6);
@@ -815,7 +825,7 @@ final class Playback {
         }
     }
     private var windSays: SIMD4<Float> { if oldWind { return SIMD4<Float>(1, 1, 1, 1) }; if noonWind { return SIMD4<Float>(1, 0.3, 0.4, 0.5) }; return SIMD4<Float>(1, 2, 1, Playback.clouds) }          // (u.q in pf_at; 2: pw_wind)
-    private let stillAir = LaunchArgs.all.contains("-playback-still"), noOver = LaunchArgs.all.contains("-playback-bare"), costRun = LaunchArgs.all.contains("-playback-cost")
+    private let stillAir = LaunchArgs.all.contains("-playback-still"), noOver = LaunchArgs.all.contains("-playback-bare"), costRun = LaunchArgs.all.contains("-playback-cost"), gpuCost = LaunchArgs.all.contains("-gpu-cost")
     private let keepFile = LaunchArgs.all.contains("-pb-file-order")
     /// What is drawn over the pictures is being said into their own pass (its pipelines must know the second colour: Drive.swift, Alive.swift).
     static var joining = false
@@ -890,7 +900,8 @@ final class Playback {
         w.sorted = !all.contains("-pb-file-order"); w.shaders = w.sorted && !all.contains("-pb-old-shaders"); w.cull = w.sorted && !all.contains("-pb-no-cull")
         let old: Bool = all.contains("-pb-mix-old") || !w.shaders; w.one = !old || all.contains("-pb-one"); w.settle = !old || all.contains("-pb-settle"); w.soft = !old || all.contains("-pb-soft"); if !old { w.to = 0.45 }; w.depth16 = all.contains("-pb-depth16"); w.still = stillAir; w.bare = noOver; w.joined = !all.contains("-pb-two-passes"); w.oldShadow = all.contains("-playback-old-shadow")
         if let k = all.lastIndex(of: "-pb-fade"), k + 2 < all.count, let a = Float(all[k + 1]), let b = Float(all[k + 2]), a >= 0, b <= 1, b - a >= 0.05 { w.from = a; w.to = b }
-        way = w; if !costRun { return }
+        if all.contains("-gpu-old") { w.asBefore() }; if all.contains("-no-gpu-plain") { w.plain = false }
+        way = w; if gpuCost { setGpuWays(w); return }; if !costRun { return }
         var base = Way(); base.still = stillAir; base.one = w.one; base.settle = w.settle; base.soft = w.soft; base.from = w.from; base.to = w.to
         var list: [Way] = []
         func put(_ name: String, _ change: (inout Way) -> Void) { var x = base; x.name = name; change(&x); list.append(x) }
@@ -909,6 +920,17 @@ final class Playback {
         put("8 times: no wind or water") { $0.copies = 8; $0.still = true }
         put("8 times: nothing drawn over it") { $0.copies = 8; $0.bare = true }
         put("8 times: no culling") { $0.copies = 8; $0.cull = false }
+        ways = list; tallies = [Tally](repeating: Tally(), count: list.count)
+    }
+    /// -gpu-cost: the frame as before 25 December, each saving alone on top of that, all of them; four times over (GPUMeasure tells the clock beside it), then the first and the last as they are played.
+    private func setGpuWays(_ w: Way) {
+        var old = w; old.asBefore(); var list: [Way] = []
+        func put(_ name: String, _ from: Way, _ copies: Int, _ change: (inout Way) -> Void) { var x = from; x.name = name; x.copies = copies; change(&x); list.append(x) }
+        put("4 times: as before", old, 4) { _ in }
+        put("4 times: laid in plainly", old, 4) { $0.plain = true }
+        put("4 times: all that keep the picture", w, 4) { _ in }
+        put("once: as before", old, 1) { _ in }
+        put("once: all that keep the picture", w, 1) { _ in }
         ways = list; tallies = [Tally](repeating: Tally(), count: list.count)
     }
     /// -playback-cost: 4 seconds of drawn frames for each way in turn (from 5 s after the first), the first 0.7 s of each left out.
@@ -1275,6 +1297,7 @@ final class Playback {
             guard !ring.isEmpty, ringReady, !way.depth16, bd < 60 * 60 else { return false }
             // (the views down the road are kept where the camera will be when it is back behind the car)
             if !small { keepRound(max(0, nearest(Playback.around.car).0 - 2), whole: false) }
+            if gpuCost { turnWays(dt) }
             shotsNow = []; if !(shotsReady && !ringOld && chooseShots(eye: p, forward: f, fov: fov, near: best, dt: dt)) { if !chooseRing(eye: p, forward: f, fov: fov) { return false } }
             let n: Int = min(best, views.count - 2); pair = (n, n + 1, 0); Playback.drawing = true; framesFromViews += 1; framesFromRing += 1; why = ""
             if !liveCar, let c = stand(p, carViews, near: best) {
@@ -1341,7 +1364,7 @@ final class Playback {
     /// for a moment the first time it was needed).
     private func warmRest(_ format: MTLPixelFormat) {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let plain: [(String, String)] = [("pb_vert", "pba_frag"), ("pb_vert", "pbb_frag"), ("pb_full", "pb_mix"), ("pb_vert", "pba_cut"), ("pb_vert", "pbb_cut"), ("pb_full", "pb_blur"), ("pb_full", "rg_mix"), ("pb_full", "pm_copy"), ("pb_full", "pm_mix"), ("py_vert", "py_frag")]
+            let plain: [(String, String)] = [("pb_vert", "pba_frag"), ("pb_vert", "pbb_frag"), ("pb_full", "pb_mix"), ("pb_vert", "pba_cut"), ("pb_vert", "pbb_cut"), ("pb_full", "pb_blur"), ("pb_full", "pb_lay"), ("pb_full", "rg_mix"), ("pb_full", "pm_copy"), ("pb_full", "pm_mix"), ("py_vert", "py_frag")]
             let laid: [(String, String)] = [("pm_vert", "pm_a"), ("pm_vert", "pm_b"), ("pk_vert", "rk_a"), ("pk_vert", "rk_b"), ("pk_vert", "pk_frag"), ("pu_vert", "pu_frag")]
             for n in plain { _ = self?.pipe(n.0, n.1, format) }
             for n in laid { _ = self?.pipe(n.0, n.1, format, blend: 1) }
@@ -1471,7 +1494,7 @@ final class Playback {
         if !shotsNow.isEmpty {
             guard shotRoom(target), let sd = shotDepth, let into = shotColour else { return false }
             let time = Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 3600)), blow: Float = way.still ? 0 : (oldWind ? 1 : air), swell: Float = way.still ? 0 : swellNow
-            piecesDrawn = 0; drawsSent = 0; shot = encodeShots(cb, colour: into, far: sd, vp: vp, ground: carNow.0.z, clock: time, gust: windSays, breeze: blow, tide: swell)
+            piecesDrawn = 0; drawsSent = 0; shot = encodeShots(cb, colour: into, far: sd, vp: vp, ground: carNow.0.z, clock: time, gust: windSays, breeze: blow, tide: swell, keepFar: open > 0 || !way.plain)
             if !shot { return false }
             // (it was made a little coarser than the screen; the shutter's drawing lays it into the frame, then come shadow, car and instruments, sharp)
             rp.colorAttachments[0].texture = target; rp.colorAttachments[0].loadAction = .dontCare; rp.depthAttachment.texture = depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .dontCare
@@ -1636,7 +1659,7 @@ final class Playback {
             guard let e2 = cb.makeRenderCommandEncoder(descriptor: r2) else { return false }
             enc = e2; enc.label = "shutter, car, instruments"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0)
             }
-            if let pf = pipe("pb_full", "pb_blur", format) {
+            if let pf = (shot && open <= 0 && way.plain ? pipe("pb_full", "pb_lay", format) : nil) ?? pipe("pb_full", "pb_blur", format) {
                 func row(_ k: Int) -> SIMD3<Float> { return SIMD3<Float>(vp.columns.0[k], vp.columns.1[k], vp.columns.2[k]) }
                 let f: SIMD3<Float> = simd_normalize(row(3)), r0: SIMD3<Float> = row(0), u0: SIMD3<Float> = row(1); let r: SIMD3<Float> = r0 / max(simd_length_squared(r0), 1e-6), u: SIMD3<Float> = u0 / max(simd_length_squared(u0), 1e-6)
                 var mb = MB(ahead: SIMD4<Float>(f, 0), right: SIMD4<Float>(r, 1 / max(simd_length_squared(r), 1e-6)), up: SIMD4<Float>(u, 1 / max(simd_length_squared(u), 1e-6)),
@@ -1719,8 +1742,9 @@ final class Playback {
     /// 120 frames a second come first: when the graphics chip needs longer than 7.6 ms for these frames, they are drawn a step coarser; when it has had time to spare for three seconds, a step finer again (not back to one that was
     /// too much within half a minute). -no-ease: never.
     private static let eases: [Float] = [1, 0.9, 0.81, 0.73, 0.66]; private var easeNow = 0, easeOver: Double = 0, easeUnder: Double = 0, easeAt: Double = 0, easeBad: [Double] = [0, 0, 0, 0, 0], gpuLately: Double = 0
+    private let easeFixed: Int? = { if let k = LaunchArgs.all.lastIndex(of: "-ease-at"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]) { return max(0, min(4, v)) }; return LaunchArgs.all.contains("-gpu-cost") ? 3 : nil }()
     private func ease() {
-        if LaunchArgs.all.contains("-no-ease") { return }
+        if let k = easeFixed { easeNow = k; return }; if LaunchArgs.all.contains("-no-ease") { return }
         let now: Double = CACurrentMediaTime(), dt: Double = min(0.1, now - easeAt); easeAt = now; lock.lock(); let ms: Double = gpuLately; lock.unlock(); if ms <= 0 || dt <= 0 { return }
         easeOver = ms > 7.6 ? easeOver + dt : 0; easeUnder = ms < 6.3 ? easeUnder + dt : 0
         if easeOver > 0.35, easeNow < Playback.eases.count - 1 { easeBad[easeNow] = now; easeNow += 1; easeOver = -0.3 }
@@ -2267,7 +2291,7 @@ final class Playback {
         lock.lock(); shotPipes = made; shotsReady = true; lock.unlock()
     }
     /// The scenery of such a frame, in a pass of its own: `colour` gets it, `far` its depth (as the other passes have it).
-    private func encodeShots(_ cb: MTLCommandBuffer, colour: MTLTexture, far: MTLTexture, vp: simd_float4x4, ground: Float, clock: Float, gust: SIMD4<Float>, breeze: Float, tide: Float) -> Bool {
+    private func encodeShots(_ cb: MTLCommandBuffer, colour: MTLTexture, far: MTLTexture, vp: simd_float4x4, ground: Float, clock: Float, gust: SIMD4<Float>, breeze: Float, tide: Float, keepFar: Bool) -> Bool {
         lock.lock(); let pipes2 = shotPipes; lock.unlock(); guard !shotsNow.isEmpty, let ib = indices, let sm = sampler, let lay = pipes2[16], let end = pipes2[17], let dw = depthWrite else { return false }
         if let q = shotTileSets[colour.width], q.count == 3, q[0].height == colour.height { shotTiles = q }
         if shotTiles.count != 3 || shotTiles[0].width != colour.width || shotTiles[0].height != colour.height {
@@ -2282,7 +2306,8 @@ final class Playback {
         guard let free = depthFar, let look = depthLook else { return false }
         let rp = MTLRenderPassDescriptor(); rp.colorAttachments[0].texture = colour; rp.colorAttachments[0].loadAction = .dontCare; rp.colorAttachments[0].storeAction = .store
         for i in 0..<3 { let c: MTLRenderPassColorAttachmentDescriptor = rp.colorAttachments[i + 1]; c.texture = shotTiles[i]; c.loadAction = .clear; c.storeAction = .dontCare; c.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0) }
-        rp.depthAttachment.texture = far; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .store; rp.depthAttachment.clearDepth = 1
+        rp.depthAttachment.texture = far; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = keepFar ? .store : .dontCare;          // (only the shutter asks for it)
+        rp.depthAttachment.clearDepth = 1
         guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }
         enc.label = "round the car"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0); let calm: Bool = breeze < 0.01, still0: Bool = tide < 0.01, flat: Bool = still0 && seaSheet == nil          // (with the live sea the pictures' water only lies level: Sea.swift does the rest)
         if let r = roadSheet, let first = pipes2[18], shotTurned > 0.10 || Playback.roadAlways { r.draw(enc, first, free, vp: vp, eye: SIMD3<Float>(eyeNow.x, eyeNow.y, eyeNow.z), far: Playback.roadFar * max(0.25, min(1, (shotTurned - 0.10) / 0.35)), clock: clock, cloud: gust.y > 1.5 ? gust.w : 0) }
@@ -2472,7 +2497,7 @@ final class Playback {
         let ms: Double = gpuFrames > 0 ? gpuSeconds / Double(gpuFrames) * 1000 : 0
         func at(_ q: Double) -> Double { return gpuAll.at(q) }
         var cost: [[String: Any]] = []
-        for k in 0..<min(ways.count, tallies.count) where tallies[k].n > 0 { cost.append(["way": ways[k].name, "gpuMsMedian": tallies[k].at(0.5), "gpuMs95": tallies[k].at(0.95), "frames": tallies[k].n]) }
+        for k in 0..<min(ways.count, tallies.count) where tallies[k].n > 0 { cost.append(["way": ways[k].name, "gpuMsMedian": tallies[k].at(0.5), "gpuMs95": tallies[k].at(0.95), "gpuMsMean": tallies[k].mean, "frames": tallies[k].n]) }
         var out: [String: Any] = ["version": 2, "views": views.count, "cars": cars.count, "state": fetchState, "framesFromViews": framesFromViews, "framesFromLevel": framesFromLevel, "framesWaitingForViews": framesWaiting, "framesWithCloudCar": framesCar,
                 "gpuMsOnViewFrames": (ms * 1000).rounded() / 1000, "gpuMsMedian": at(0.5), "gpuMs95": at(0.95), "gpuMsWorstViewFrame": (gpuWorst * 1e6).rounded() / 1000, "viewFramesTimed": gpuFrames, "viewsOnGPU": held.count, "loadErrors": loadErrors,
                 "lastReasonForLevel": why, "picture": [size.0, size.1], "piecesDrawn": piecesDrawn, "liveCar": liveCar]
@@ -2493,7 +2518,7 @@ final class Playback {
 /// best time ever under full load (1.2 s of nothing else at the start, off the drawing thread) divided by its time now is how fast the chip runs now.
 /// A frame's milliseconds times that share: what it would take at full clock. Two shares, because a frame is partly sums and partly memory.
 final class GPUMeasure {
-    static let wanted: Bool = LaunchArgs.all.contains("-gpu-measure") || LaunchArgs.all.contains("-playback-cost")
+    static let wanted: Bool = LaunchArgs.all.contains("-gpu-measure") || LaunchArgs.all.contains("-playback-cost") || LaunchArgs.all.contains("-gpu-cost")
     static let source = """
     #include <metal_stdlib>
     using namespace metal;
