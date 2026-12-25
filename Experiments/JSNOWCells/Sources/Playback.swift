@@ -306,6 +306,10 @@ final class Playback {
         float2 mine = in.position.xy, at = mine; if (q.even.z > 0.5) at = mine / q.even.xy; else { int2 i = int2(mine); at = float2(back[i.x], back[int(q.used.x) + i.y]); }
         float2 e = float2(at.x / m.size.x * 2.0 - 1.0, 1.0 - at.y / m.size.y * 2.0); const bool moved = mv.a.w > 0.5;
         if (moved) { float3 k = mv.a.xyz + mv.b.xyz * e.x + mv.c.xyz * e.y; float2 there = k.xy / max(k.z, 0.1); float old = sm_near(far, there, q, m, to);
+            // (a trunk that has come before the sea here since: from the far place alone it is never found. Along the line on which everything lies that this pixel can show, out to three metres off: the nearest thing that agrees with its own place)
+            float best = 0.0; for (int i = 1; i <= 7; i++) { float x = 0.33 * (float(i) / 7.0) * (float(i) / 7.0); float3 r = k + mv.t.xyz * x; float n = sm_near(far, r.xy / max(r.z, 0.1), q, m, to), now = n * k.z / max(1.0 - n * mv.t.z, 0.2); if (n <= old * 1.15) continue;
+                float3 r2 = k + mv.t.xyz * now; float n2 = sm_near(far, r2.xy / max(r2.z, 0.1), q, m, to); if (abs(n2 - n) < 0.12 * n && n > best) best = n; }
+            old = max(old, best);
             for (int i = 0; i < 3; i++) { float now = old * k.z / max(1.0 - old * mv.t.z, 0.2); float3 r = k + mv.t.xyz * now; there = r.xy / max(r.z, 0.1); old = sm_near(far, there, q, m, to); }
             e = there; at = (float2(e.x, -e.y) * 0.5 + 0.5) * m.size.xy; mine = sm_into(at, q, m, to); }
         float3 d = m.ahead.xyz + m.right.xyz * e.x + m.up.xyz * e.y; SMO o;
@@ -2059,11 +2063,13 @@ final class Playback {
     struct SMV { var a = SIMD4<Float>(0, 0, 0, 0), b = SIMD4<Float>(0, 0, 0, 0), c = SIMD4<Float>(0, 0, 0, 0), t = SIMD4<Float>(0, 0, 0, 0) }
     private struct Drawn { let colour: MTLTexture, depth: MTLTexture; let used: (Int, Int); let rate: RoadRate.Step?; let vp: simd_float4x4; let eye: SIMD3<Float>; let shot: Bool; let dull: Float; let at: Double }
     private static let halfRate: Bool = !LaunchArgs.all.contains("-full-rate") && !LaunchArgs.all.contains("-gpu-old") && !LaunchArgs.all.contains("-gpu-cost")
+    /// Up to this many metres a frame the scenery is moved (0.17: 73 km/h). -half-to M.
+    private static let halfStep: Float = { let a: [String] = LaunchArgs.all; if let k = a.firstIndex(of: "-half-to"), k + 1 < a.count, let x = Float(a[k + 1]) { return x }; return 0.17 }()
     private var drawnLast: Drawn?, movedFrames = 0, notMoved: (Int, Int) = (0, 0)
     /// How this frame's camera stands to the one the scenery was last drawn for; nil: too far from it (a quick swing looks past the old picture's rim), or that was not the frame just before.
     private func mover(_ vp: simd_float4x4, from h: Drawn, _ target: MTLTexture) -> SMV? {
         let gone: Double = CACurrentMediaTime() - h.at; if gone > 0.0125 { notMoved.0 += 1; return nil }
-        let step: SIMD3<Float> = lastPlace - h.eye; if simd_length(step) > 1.2 { return nil }
+        let step: SIMD3<Float> = lastPlace - h.eye; if simd_length(step) > Playback.halfStep { return nil }          // (further than that a frame, thin trunks beside the road broke up in every second frame: the film of 25 December, 10:50)
         let says: MB = smearSays(vp, target, 0, 0, ground: lastPlace.z - 1.9); let f = SIMD3<Float>(says.ahead.x, says.ahead.y, says.ahead.z), r = SIMD3<Float>(says.right.x, says.right.y, says.right.z), u = SIMD3<Float>(says.up.x, says.up.y, says.up.z)
         func old(_ d: SIMD3<Float>) -> SIMD4<Float> { let k: SIMD4<Float> = h.vp * SIMD4<Float>(d, 0); return SIMD4<Float>(k.x, k.y, k.w, 0) }
         var v = SMV(); v.a = old(f); v.b = old(r); v.c = old(u); v.t = old(step)
@@ -2840,7 +2846,8 @@ final class Playback {
                 if part != nil { enc.setScissorRect(MTLScissorRect(x: 0, y: 0, width: wide, height: high)) }
             }
         }
-        if let s = seaSheet, let wet = pipes2[19], !still0 { s.draw(enc, wet, look, axes: ways, eye: SIMD3<Float>(eyeNow.x, eyeNow.y, eyeNow.z), clock: clock, live: seaIn, cloud: gust.y > 1.5 ? gust.w : 0, guess: way.rank ? 4e-4 : 0.012) }
+        // (tested against nothing: where one good picture had shut the depth the live sea was never drawn, and the pictures' own flat one stayed: until 25 December, 10:55)
+        if let s = seaSheet, let wet = pipes2[19], !still0 { s.draw(enc, wet, apart ? free : look, axes: ways, eye: SIMD3<Float>(eyeNow.x, eyeNow.y, eyeNow.z), clock: clock, live: seaIn, cloud: gust.y > 1.5 ? gust.w : 0, guess: way.rank ? 4e-4 : 0.012) }
         enc.setFragmentBytes(&ways, length: 48, index: 2)
         var hole = SIMD4<Float>(0, 0, 0, -1), pa: MTLTexture? = blank, pb: MTLTexture? = blank; if let r = real, let (a, b, t) = r.around(SIMD3<Float>(eyeNow.x, eyeNow.y, eyeNow.z)) { let at: SIMD3<Float> = r.stands; hole = SIMD4<Float>(eyeNow.x - at.x, eyeNow.y - at.y, eyeNow.z - at.z - 0.75, t); pa = a; pb = b; enc.setFragmentSamplerState(r.wrap, index: 1) } else { enc.setFragmentSamplerState(sm, index: 1) }
         enc.setFragmentBytes(&hole, length: 16, index: 3); enc.setFragmentTexture(pa, index: 1); enc.setFragmentTexture(pb, index: 2)
