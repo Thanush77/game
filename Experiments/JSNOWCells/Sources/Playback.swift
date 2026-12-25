@@ -2396,7 +2396,7 @@ final class Playback {
         // before it to its own and goes out evenly to the next (at most 18 hundredths a frame at 300 km/h); across it still the nearest. Where a place is missing its neighbours reach over the gap. -shots-nearest: as before
         let quick: Float = shotsNearest ? 0 : soft((speed - 8) / 20); let along: SIMD3<Float> = wayAhead
         func passing(_ q: One) -> Float {
-            let to: SIMD3<Float> = q.v.pos - p; let a: Float = abs(simd_dot(to, along)), side2: Float = max(0, simd_length_squared(to) - a * a), gap: Float = !q.low && q.tan.0 > 0.7 ? 3 : 6
+            let to: SIMD3<Float> = q.v.pos - p; let a: Float = abs(simd_dot(to, along)), side2: Float = max(0, simd_length_squared(to) - a * a), gap: Float = q.road >= 0 ? 3 : 6          // (the road's own views stand every three metres, all others every six: the far lane's row too. Taken for three, it gave way to the near lane's views between any two of its places)
             let s: Float = 1 + side2 / 2.56; return (max(0, 1 - a / gap) + 0.06 * max(0, 1 - a / (2.1 * gap))) / (s * s)
         }
         if quick > 0 {
