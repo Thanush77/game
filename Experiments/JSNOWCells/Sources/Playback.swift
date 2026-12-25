@@ -2566,6 +2566,12 @@ final class Playback {
         let z = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float, width: w, height: h, mipmapped: false); z.usage = [.renderTarget, .shaderRead]; z.storageMode = .private
         shotColour = device.makeTexture(descriptor: o); shotDepth = device.makeTexture(descriptor: z); if let a = shotColour, let b = shotDepth { shotSets[w] = (a, b); return true }; return false
     }
+    private var roundAt = 0
+    /// For the drive's log: the graphics chip's milliseconds a frame (lately), the scenery's width over the screen's, 1 when it was drawn from the pictures round the car since the last line, the frames moved so far.
+    var standing: [Float] {
+        lock.lock(); let ms: Float = Float(gpuLately); lock.unlock(); let ring: Bool = framesFromRing != roundAt; roundAt = framesFromRing
+        let wide: Float = ring ? Float(shotSize.0) / 2868 : 1; return [ms, wide, ring ? 1 : 0, Float(movedFrames)]
+    }
     /// The scenery's picture as large as the screen, and only a part of it used, as much as it is to be sharp: so that this can change by a little in every frame. When this way of drawing takes over from the road's own two views
     /// (every pixel in the middle) it begins as sharp as those were, if the chip has the time, and comes down to its own measure over a second or so; before it gives back it goes up again. -no-glide: at once, as before.
     private var shotsLean = false, shotSize = (0, 0), restSize = (0, 0), shotGrain: Float = 0, shotGrainAt: Double = 0; private let noGlide = LaunchArgs.all.contains("-no-glide")

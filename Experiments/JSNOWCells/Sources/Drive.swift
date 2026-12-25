@@ -2776,6 +2776,8 @@ final class DriveMode {
         box.put(car.pitchB * deg); box.put(car.rollB * deg); box.put(car.heave * 1000); box.put(car.z); box.put(car.pitch * deg)
         box.put(cameraTurn * deg); box.put(camera.pitchUp * deg); box.put(ex * cy + ey * sy); box.put(ey * cy - ex * sy); box.put(camera.eye.z * k - car.z); box.put(fov); box.put(lookYaw * deg); box.put(lookPitch * deg)
         box.put(Float(camMode)); box.put(f2); box.put(at.bend * 1000); box.put(at.climb * 100); box.put(shown.angle * deg)
+        // (since 25 December, 23:30: how the phone stands, so that every drive is a measurement: the graphics chip's time, heat 0 to 3, the scenery's sharpness, drawn from the pictures round the car, frames moved so far)
+        let says: [Float] = Playback.shared?.standing ?? [0, 0, 0, 0]; box.put(says[0]); box.put(Float(ProcessInfo.processInfo.thermalState.rawValue)); box.put(says[1]); box.put(says[2]); box.put(says[3])
         box.endLine()
     }
 
@@ -3508,7 +3510,7 @@ final class DriveTraffic {
 /// the cloud's pictures on the screen 4, self-driving 8. tools/drive_log.py reads it.
 final class DriveLog {
     static let shared: DriveLog? = LaunchArgs.all.contains("-no-log") ? nil : DriveLog()
-    static let names = "t,dtmax_ms,steps,frames,join,buttons,screen_steer,arrow,ask,lane_help,wheel_deg,kmh,v,yawrate_dps,slip_f_deg,slip_r_deg,side_m,heading_deg,along_m,gas,brake,gear,rpm,ax,ay,rail,hit,scrape,gravel,helps,slide,wheelspin,nod_deg,lean_deg,heave_mm,z,road_pitch_deg,cam_yaw_deg,cam_pitch_deg,cam_x,cam_y,cam_z,fov,look_yaw_deg,look_pitch_deg,cam_mode,state,bend_per_km,climb_pct,shown_deg"
+    static let names = "t,dtmax_ms,steps,frames,join,buttons,screen_steer,arrow,ask,lane_help,wheel_deg,kmh,v,yawrate_dps,slip_f_deg,slip_r_deg,side_m,heading_deg,along_m,gas,brake,gear,rpm,ax,ay,rail,hit,scrape,gravel,helps,slide,wheelspin,nod_deg,lean_deg,heave_mm,z,road_pitch_deg,cam_yaw_deg,cam_pitch_deg,cam_x,cam_y,cam_z,fov,look_yaw_deg,look_pitch_deg,cam_mode,state,bend_per_km,climb_pct,shown_deg,gpu_ms,heat,sharp,round,moved"
     private let queue = DispatchQueue(label: "saltline.drive-log", qos: .utility)
     private var rows: [Float] = []; private var ends: [Int32] = []; private let began = CACurrentMediaTime(); private var last: Double = 0, longest: Double = 0
     private var due: Float = 0, stood: Float = 9, sinceSent: Float = 0, steps: Float = 0, frames: Float = 0, joinSeen = false, started = false; private var bytes = 0
