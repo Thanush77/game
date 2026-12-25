@@ -37,7 +37,7 @@ final class CarBody {
     private(set) var round: [Map] = [], rear: [Map] = []; private var tick = 0
     private let colour: MTLRenderPipelineState, part: MTLRenderPipelineState, depth: MTLRenderPipelineState; let lay: MTLRenderPipelineState
     let nearer: MTLDepthStencilState, asks: MTLSamplerState, plain: MTLSamplerState
-    private var many: MTLTexture?, deep: MTLTexture?; private(set) var picture: MTLTexture?
+    private var many: MTLTexture?, deep: MTLTexture?, marks: MTLTexture?; private(set) var picture: MTLTexture?
     /// tight: only the part of the frame the car fills is drawn and kept, not the whole frame four samples a pixel; from: where that part begins (even numbers: a pattern of two pixels stays where it was).
     var tight = false, from = SIMD2<UInt32>(0, 0)
     var share: Float = 1, box = MTLScissorRect(x: 0, y: 0, width: 1, height: 1), frames = 0, mapsDrawn = 0
@@ -93,7 +93,10 @@ final class CarBody {
             let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: f, width: target.width, height: target.height, mipmapped: false); d.usage = kept ? [.renderTarget, .shaderRead] : .renderTarget; d.storageMode = kept ? .private : .memoryless
             if samples > 1 { d.textureType = .type2DMultisample; d.sampleCount = samples }; return device.makeTexture(descriptor: d)
         }
-        picture = made(target.pixelFormat, 1, true); many = made(target.pixelFormat, 4, false); deep = made(.depth32Float, 4, false); return picture != nil && many != nil && deep != nil
+        marks = nil; picture = made(target.pixelFormat, 1, true); many = made(target.pixelFormat, 4, false); deep = made(.depth32Float, 4, false); return picture != nil && many != nil && deep != nil
+    }
+    private func marksRoom() -> MTLTexture? {          // (a number for each of a pixel's samples, in the tile only)
+        if let m = marks { return m }; guard let p = picture else { return nil }; let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .stencil8, width: p.width, height: p.height, mipmapped: false); d.usage = .renderTarget; d.storageMode = .memoryless; d.textureType = .type2DMultisample; d.sampleCount = 4; marks = device.makeTexture(descriptor: d); return marks
     }
     /// Seven numbers of four that say how a point of the car is found in a picture: the camera (and the picture's share), across, down, ahead (and how wide a texel of the map is, a metre away),
     /// the map's part, the picture's scale, the place of the stored part in the whole frame.
@@ -127,16 +130,17 @@ final class CarBody {
         enc.endEncoding(); mapsDrawn += 1; return m
     }
     /// The car into its own picture. says: the numbers of BZU; pictures: rear, rear, round, round, above, above; maps: the same.
-    func draw(_ cb: MTLCommandBuffer, like target: MTLTexture, says: [SIMD4<Float>], pictures: [MTLTexture?], maps: [Map?], sunRoad: MTLTexture?, sunPart: MTLTexture?, real: ((MTLRenderCommandEncoder) -> Void)? = nil) -> Bool {
+    func draw(_ cb: MTLCommandBuffer, like target: MTLTexture, says: [SIMD4<Float>], pictures: [MTLTexture?], maps: [Map?], sunRoad: MTLTexture?, sunPart: MTLTexture?, mark: Bool = false, real: ((MTLRenderCommandEncoder, Bool) -> Void)? = nil) -> Bool {
         guard room(target) else { return false }
         let rp = MTLRenderPassDescriptor(); rp.colorAttachments[0].texture = many; rp.colorAttachments[0].resolveTexture = picture; rp.colorAttachments[0].loadAction = .clear; rp.colorAttachments[0].storeAction = .multisampleResolve
         rp.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
         rp.depthAttachment.texture = deep; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .dontCare; rp.depthAttachment.clearDepth = 1
+        var withMarks = false; if mark, let m = marksRoom() { rp.stencilAttachment.texture = m; rp.stencilAttachment.loadAction = .clear; rp.stencilAttachment.storeAction = .dontCare; rp.stencilAttachment.clearStencil = 0; withMarks = true }
         let x0: Int = tight ? box.x / 2 * 2 : 0, y0: Int = tight ? box.y / 2 * 2 : 0; from = SIMD2<UInt32>(UInt32(x0), UInt32(y0)); if tight { rp.renderTargetWidth = box.x - x0 + box.width; rp.renderTargetHeight = box.y - y0 + box.height }
         guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }
         enc.setViewport(MTLViewport(originX: -Double(x0), originY: -Double(y0), width: Double(target.width), height: Double(target.height), znear: 0, zfar: 1))
-        enc.label = "car"; enc.setRenderPipelineState(colour); enc.setDepthStencilState(nearer); enc.setCullMode(.none); enc.setScissorRect(MTLScissorRect(x: box.x - x0, y: box.y - y0, width: box.width, height: box.height)); enc.setVertexBuffer(corners, offset: 0, index: 0)
-        if let r = real { r(enc); enc.endEncoding(); frames += 1; return true }          // (Real.swift draws all of it)
+        enc.label = "car"; if real == nil { enc.setRenderPipelineState(colour) }; enc.setDepthStencilState(nearer); enc.setCullMode(.none); enc.setScissorRect(MTLScissorRect(x: box.x - x0, y: box.y - y0, width: box.width, height: box.height)); enc.setVertexBuffer(corners, offset: 0, index: 0)
+        if let r = real { r(enc, withMarks); enc.endEncoding(); frames += 1; return true }          // (Real.swift draws all of it)
         var s = says; enc.setVertexBytes(&s, length: s.count * 16, index: 1); enc.setFragmentBytes(&s, length: s.count * 16, index: 1)
         for k in 0..<6 { enc.setFragmentTexture(pictures[k] ?? sunPart, index: k); enc.setFragmentTexture((maps[k] ?? round[0]).texture, index: 6 + k) }
         enc.setFragmentTexture(sunRoad, index: 12); enc.setFragmentTexture(sunPart, index: 13); enc.setFragmentSamplerState(plain, index: 0); enc.setFragmentSamplerState(asks, index: 1)
@@ -362,12 +366,13 @@ extension Playback {
         let x0: Int = max(0, Int(max(0, lo.x)) - 4), y0: Int = max(0, Int(max(0, lo.y)) - 4), x1: Int = min(target.width, Int(max(0, min(hi.x, W))) + 5), y1: Int = min(target.height, Int(max(0, min(hi.y, H))) + 5)
         if x1 <= x0 || y1 <= y0 { b.box = MTLScissorRect(x: 0, y: 0, width: 1, height: 1) } else { b.box = MTLScissorRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0) }
         if let r = real, let env = around {          // (lit live: Real.swift)
+            r.useLess = way.fewCar; r.keepSun = way.keptSun; r.litAll = !way.halfLit
             var u = r.say(body: body, stand: frame, spin: SIMD4<Float>(w.x, w.y, min(w.z, 0.63), 0), eye: SIMD3<Float>(from.x, from.y, from.z), sun: SIMD3<Float>(sun.x, sun.y, sun.z), shines: carShadow != nil, yaw: now.1, between: env.2, road: suns[2], lamps: SIMD4<Float>(ku.b.x, ku.b.y, hot.x, hot.y))
             // (nothing about it has changed since it was drawn: the same picture once more. Its own shadow map also when only the camera moves)
-            if carTurn { let still: Bool = speed < 0.25 && way.keepCar; carSame = still && r.same(u, from: env.0, env.1) && b.isLike(target); shadeSame = still && r.sameShade(u) }
+            if carTurn { let still: Bool = speed < 0.25 && way.keepCar; carSame = still && r.same(u, from: env.0, env.1) && b.isLike(target); shadeSame = still && r.sameShade(u) || r.nearShade(u) }
             if carSame { b.box = b.boxDrawn; carKept += 1; return true }
-            if !shadeSame { r.shadow(cb, &u, body: b) }; r.remember(u, from: env.0, env.1); b.boxDrawn = b.box; b.tight = way.smallCar
-            return b.draw(cb, like: target, says: all, pictures: pictures, maps: maps, sunRoad: nil, sunPart: nil) { enc in r.draw(enc, u, env.0, env.1, road: self.sunRoad ?? self.blank, body: b) }
+            if !shadeSame { r.shadow(cb, &u, body: b) } else { r.asShaded(&u) }; r.remember(u, from: env.0, env.1); b.boxDrawn = b.box; b.tight = way.smallCar
+            return b.draw(cb, like: target, says: all, pictures: pictures, maps: maps, sunRoad: nil, sunPart: nil, mark: way.wheelMark && r.canMark && u.spin.z >= 0.05) { enc, marks in r.draw(enc, u, env.0, env.1, road: self.sunRoad ?? self.blank, body: b, marks: marks) }
         }
         b.tight = way.smallCar; real?.forget(); return b.draw(cb, like: target, says: all, pictures: pictures, maps: maps, sunRoad: sunRoad ?? blank, sunPart: sunPart ?? blank)
     }

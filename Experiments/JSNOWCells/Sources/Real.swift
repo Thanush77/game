@@ -7,6 +7,13 @@
 //   the glass is drawn last, over a real cabin with a real driver, whose hands turn the steering wheel with the front wheels, and whose head goes with the bends.
 // The wheels turn, steer and stand on the road; at speed their spokes run together as they do for an eye.
 //      (on since the film of 19:53, 24 December, was looked at: 119.99 fps)      -car-pictures: the car as before
+// Less work for the same car (25 December, second round; made by SaltlineBake/cabin/lod.py: less.bin, less.json beside car3.bin; without them, or if they are not of this very car3.bin, everything as before):
+//   -car-full        every triangle in every frame (223,213 of the body, four times 81,197 of the wheels, 10,432 of glass, and 304,410 for the map of the car's own shadow). Now: only those a camera on this side of the
+//                    car can see, of a mesh whose surface lies within 0.7 mm of the full one (behind the glass 1.5 mm)
+//   -car-sun-each    the map of the car's own shadow is drawn in every frame while it drives (now: when the sun's direction, the springs or the wheels' angle have moved it by half of one of its points)
+//   -no-wheel-mark   a fast wheel's four drawings say in the shader which of a pixel's four samples each fills, as before (then the chip cannot leave out what is hidden: each pixel of a wheel was worked out 1.8 to 2.5 times
+//                    over in each of the four). Now the samples are marked beforehand, and the wheels are drawn as everything else is
+//   -car-lit-all     the sun's shadow is looked up on the side that is turned away from the sun too, where it counts for nothing
 import Foundation
 import Metal
 import simd
@@ -19,6 +26,14 @@ final class RealCar {
     let corners: MTLBuffer, triangles: MTLBuffer, arms: MTLBuffer, table: MTLBuffer, solid: Int, turning: Int, clear: Int, axles: [SIMD4<Float>], frames: Int, armCount: Int, most: Float
     let wheelAt: SIMD3<Float>, wheelAxis: SIMD3<Float>, head: SIMD3<Float>
     private(set) var panos: [Pano] = []; let folder: URL; let plate: MTLTexture?
+    /// What can be seen of the car from each side, of a mesh with fewer triangles (nil: all of it, always).
+    private(set) var less: CarLess?; private var sector = -1, sunSector = -1; private(set) var sentTriangles = 0, sunTriangles = 0, sunMaps = 0, wholeFrames = 0
+    private static let sunEach: Bool = LaunchArgs.all.contains("-car-sun-each")
+    /// Of the way that is drawn now (Playback.Way): the shorter lists; the map of the shadow kept while the car drives.
+    var useLess = true, keepSun = true, litAll = false
+    /// The same looks for a pass that has marks as well; the marks: one of a pixel's samples after the other gets its number where a wheel can be.
+    private let paintMarked: MTLRenderPipelineState?, glassMarked: MTLRenderPipelineState?, marker: MTLRenderPipelineState?, marking: MTLDepthStencilState?, marked: MTLDepthStencilState?
+    var canMark: Bool { return paintMarked != nil && glassMarked != nil && marker != nil && marking != nil && marked != nil && !RealCar.noMark }; private static let noMark: Bool = LaunchArgs.all.contains("-no-wheel-mark")
     private let device: MTLDevice; let paint: MTLRenderPipelineState, partly: MTLRenderPipelineState, glass: MTLRenderPipelineState, sunDepth: MTLRenderPipelineState
     let shade: MTLTexture, wrap: MTLSamplerState, look: MTLDepthStencilState
     private var held: [String: MTLTexture] = [:], asked = Set<String>(); private let lock = NSLock(), queue = OperationQueue()
@@ -49,6 +64,10 @@ final class RealCar {
             paint = try device.makeRenderPipelineState(descriptor: q); q.fragmentFunction = library.makeFunction(name: "rz_frag_part"); partly = try device.makeRenderPipelineState(descriptor: q); q.fragmentFunction = library.makeFunction(name: "rz_glass")
             if let c0 = q.colorAttachments[0] { c0.isBlendingEnabled = true; c0.sourceRGBBlendFactor = .one; c0.destinationRGBBlendFactor = .sourceAlpha; c0.sourceAlphaBlendFactor = .zero; c0.destinationAlphaBlendFactor = .one }
             glass = try device.makeRenderPipelineState(descriptor: q)
+            q.stencilAttachmentPixelFormat = .stencil8; glassMarked = try? device.makeRenderPipelineState(descriptor: q); q.colorAttachments[0].isBlendingEnabled = false; q.fragmentFunction = library.makeFunction(name: "rz_frag"); paintMarked = try? device.makeRenderPipelineState(descriptor: q)
+            q.vertexFunction = library.makeFunction(name: "rz_box"); q.fragmentFunction = library.makeFunction(name: "rz_mark"); q.colorAttachments[0].writeMask = []; marker = try? device.makeRenderPipelineState(descriptor: q)
+            let sa = MTLStencilDescriptor(); sa.stencilCompareFunction = .always; sa.depthStencilPassOperation = .replace; sa.depthFailureOperation = .keep; sa.stencilFailureOperation = .keep; let da = MTLDepthStencilDescriptor(); da.depthCompareFunction = .always; da.isDepthWriteEnabled = false; da.frontFaceStencil = sa; da.backFaceStencil = sa; marking = device.makeDepthStencilState(descriptor: da)
+            let sb = MTLStencilDescriptor(); sb.stencilCompareFunction = .equal; let db = MTLDepthStencilDescriptor(); db.depthCompareFunction = .lessEqual; db.isDepthWriteEnabled = true; db.frontFaceStencil = sb; db.backFaceStencil = sb; marked = device.makeDepthStencilState(descriptor: db)
             let m = MTLRenderPipelineDescriptor(); m.vertexFunction = library.makeFunction(name: "rz_shade"); m.depthAttachmentPixelFormat = .depth16Unorm; sunDepth = try device.makeRenderPipelineState(descriptor: m)
         } catch { no("pipelines: \(error)"); return nil }
         let sd = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth16Unorm, width: 1024, height: 1024, mipmapped: false); sd.usage = [.renderTarget, .shaderRead]; sd.storageMode = .private
@@ -64,6 +83,7 @@ final class RealCar {
             panos.sort { $0.s < $1.s }
         }
         if panos.count < 2 { no("no panoramas"); return nil }
+        if !LaunchArgs.all.contains("-car-full") { less = CarLess(device: device, folder: folder, car: bin, corners: nv) }
         queue.maxConcurrentOperationCount = 2; queue.qualityOfService = .userInitiated; RealCar.says = "ready"
         NSLog("CELLS PLAYBACK real car: %lld corners, %lld solid, %lld turning and %lld glass triangles, %lld panoramas", Int64(nv), Int64(ns / 3), Int64(nt / 3), Int64(ng / 3), Int64(panos.count))
     }
@@ -117,7 +137,7 @@ final class RealCar {
         // the sun's view of the car: a square of 5.1 m
         let up: SIMD3<Float> = abs(sun.z) > 0.95 ? SIMD3<Float>(1, 0, 0) : SIMD3<Float>(0, 0, 1); let X: SIMD3<Float> = simd_normalize(simd_cross(up, sun)), Y: SIMD3<Float> = simd_cross(sun, X), mid = SIMD3<Float>(0.15, 0, 0.55), e: Float = 1 / 2.55, d: Float = 1 / 5.4
         return U(body: body, wheelX: w[0], wheelY: w[1], wheelZ: w[2], wheelAt: SIMD4<Float>(wheelAt, 0), headX: h[0], headY: h[1], headZ: h[2], headAt: SIMD4<Float>(head.x, head.y, head.z - 0.03, 0), frame: SIMD4<Float>(whole, at - whole, 0, Float(armCount)),
-                 eye: SIMD4<Float>(eye, 0), sun: SIMD4<Float>(sun, shines ? 1 - RealCar.cloud : 0), turn: SIMD4<Float>(cos(yaw), sin(yaw), between, 1 - 0.22 * RealCar.cloud), nowU: road.nowU, nowV: road.nowV, lamp: lamps, gives: SIMD4<Float>(2.2, 2.07, 2.0, 0),
+                 eye: SIMD4<Float>(eye, 0), sun: SIMD4<Float>(sun, shines ? 1 - RealCar.cloud : 0), turn: SIMD4<Float>(cos(yaw), sin(yaw), between, 1 - 0.22 * RealCar.cloud), nowU: road.nowU, nowV: road.nowV, lamp: lamps, gives: SIMD4<Float>(2.2, 2.07, 2.0, litAll ? 1 : 0),
                  shadeX: SIMD4<Float>(X * e, -simd_dot(X, mid) * e), shadeY: SIMD4<Float>(Y * e, -simd_dot(Y, mid) * e), shadeZ: SIMD4<Float>(-sun * d, 0.5 + simd_dot(sun, mid) * d), stand: stand, spin: spin, steer: SIMD4<Float>(cos(CarBody.steer.x), sin(CarBody.steer.x), cos(CarBody.steer.y), sin(CarBody.steer.y)), axle0: axles[0], axle1: axles[1], axle2: axles[2], axle3: axles[3], offA: offA, offB: offB)
     }
     // ---- The car that stands is not drawn afresh 120 times a second (25 December): what the last picture was drawn from is kept, and as long as nothing in it has changed by more than nobody can see (a
@@ -138,6 +158,15 @@ final class RealCar {
         for (p, q) in zip(RealCar.parts(o), RealCar.parts(u)) where RealCar.apart(p, q, 2e-4) { return false }
         return true
     }
+    /// The same while the car drives (25 December): moved by less than half of one of its 5 mm points it is not drawn afresh. Wheels that turn fast do not count: from one frame to the next their spokes stand anywhere.
+    func nearShade(_ u: U) -> Bool {
+        guard let o = shaded, keepSun, !RealCar.sunEach, u.spin.z > 0.05, o.spin.z > 0.05 else { return false }
+        let a: [SIMD4<Float>] = [o.shadeX, o.shadeY, o.shadeZ], b: [SIMD4<Float>] = [u.shadeX, u.shadeY, u.shadeZ]; for k in 0..<3 { if RealCar.apart(a[k], b[k], 2e-4) { return false } }
+        let c: [SIMD4<Float>] = [o.wheelX, o.wheelY, o.wheelZ, o.headX, o.headY, o.headZ, o.steer], d: [SIMD4<Float>] = [u.wheelX, u.wheelY, u.wheelZ, u.headX, u.headY, u.headZ, u.steer]; for k in 0..<7 { if RealCar.apart(c[k], d[k], 5e-3) { return false } }
+        let was: Float = o.frame.x + o.frame.y, now: Float = u.frame.x + u.frame.y; return abs(was - now) < 0.03
+    }
+    /// (the map of before is looked up as it was drawn)
+    func asShaded(_ u: inout U) { if let o = shaded { u.shadeX = o.shadeX; u.shadeY = o.shadeY; u.shadeZ = o.shadeZ } }
     /// Is the map of what the car keeps the sun from still right?
     func sameShade(_ u: U) -> Bool {
         guard let o = shaded else { return false }; for (p, q) in zip(RealCar.parts(o), RealCar.parts(u)) where RealCar.apart(p, q, 2e-4) { return false }; return true
@@ -147,24 +176,37 @@ final class RealCar {
         let rp = MTLRenderPassDescriptor(); rp.depthAttachment.texture = shade; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .store; rp.depthAttachment.clearDepth = 1
         guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return }; shaded = u; enc.label = "car, from the sun"; enc.setDepthStencilState(body.nearer); enc.setCullMode(.none)
         enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1)
-        enc.setRenderPipelineState(sunDepth); enc.setVertexBuffer(corners, offset: 0, index: 0); enc.setVertexBuffer(arms, offset: 0, index: 2); enc.drawIndexedPrimitives(type: .triangle, indexCount: solid + turning, indexType: .uint32, indexBuffer: triangles, indexBufferOffset: 0)
+        enc.setRenderPipelineState(sunDepth); enc.setVertexBuffer(corners, offset: 0, index: 0); enc.setVertexBuffer(arms, offset: 0, index: 2); sunMaps += 1
+        if useLess, let l = less, let q = l.sunList(u.sun) { sunTriangles = q.count / 3; enc.drawIndexedPrimitives(type: .triangle, indexCount: q.count, indexType: .uint32, indexBuffer: q.buffer, indexBufferOffset: 0) }
+        else { sunTriangles = (solid + turning) / 3; enc.drawIndexedPrimitives(type: .triangle, indexCount: solid + turning, indexType: .uint32, indexBuffer: triangles, indexBufferOffset: 0) }
         enc.endEncoding()
     }
-    func draw(_ enc: MTLRenderCommandEncoder, _ said: U, _ a: MTLTexture, _ b: MTLTexture, road: MTLTexture?, body: CarBody) {
-        var u = said; let n = MemoryLayout<U>.stride; enc.setVertexBuffer(corners, offset: 0, index: 0); enc.setVertexBytes(&u, length: n, index: 1); enc.setVertexBuffer(arms, offset: 0, index: 2); enc.setFragmentBytes(&u, length: n, index: 1); enc.setFragmentBuffer(table, offset: 0, index: 3)
+    func draw(_ enc: MTLRenderCommandEncoder, _ said: U, _ a: MTLTexture, _ b: MTLTexture, road: MTLTexture?, body: CarBody, marks: Bool = false) {
+        var u = said; let paint: MTLRenderPipelineState = marks ? (paintMarked ?? self.paint) : self.paint, glass: MTLRenderPipelineState = marks ? (glassMarked ?? self.glass) : self.glass
+        let n = MemoryLayout<U>.stride; enc.setVertexBuffer(corners, offset: 0, index: 0); enc.setVertexBytes(&u, length: n, index: 1); enc.setVertexBuffer(arms, offset: 0, index: 2); enc.setFragmentBytes(&u, length: n, index: 1); enc.setFragmentBuffer(table, offset: 0, index: 3)
         enc.setFragmentTexture(a, index: 0); enc.setFragmentTexture(b, index: 1); enc.setFragmentTexture(shade, index: 2); enc.setFragmentTexture(road, index: 3); enc.setFragmentTexture(plate ?? road, index: 4)
         enc.setFragmentSamplerState(body.plain, index: 0); enc.setFragmentSamplerState(body.asks, index: 1); enc.setFragmentSamplerState(wrap, index: 2)
-        enc.setRenderPipelineState(paint); enc.setDepthStencilState(body.nearer); enc.drawIndexedPrimitives(type: .triangle, indexCount: solid, indexType: .uint32, indexBuffer: triangles, indexBufferOffset: 0)
+        // (where each kind's triangles are: solid, turning, glass)
+        var list: MTLBuffer = triangles, solid0 = solid, turning0 = turning, glassFrom = (solid + turning) * 4, clear0 = clear, glassIn: MTLBuffer = triangles
+        if useLess, let l = less { let q: CarLess.List = l.list(u.eye); list = q.buffer; solid0 = q.solid; turning0 = q.turning; glassIn = l.glass; glassFrom = 0; clear0 = l.glassCount; if q.whole { wholeFrames += 1 } }
+        enc.setRenderPipelineState(paint); enc.setDepthStencilState(body.nearer); if solid0 > 0 { enc.drawIndexedPrimitives(type: .triangle, indexCount: solid0, indexType: .uint32, indexBuffer: list, indexBufferOffset: 0) }
         // what turns: slowly, as it stands; fast, four times on its way through the open shutter, each time in one of a pixel's four samples
         let wide: Float = u.spin.z
-        if wide < 0.05 { u.frame.z = 0; enc.setVertexBytes(&u, length: n, index: 1); enc.drawIndexedPrimitives(type: .triangle, indexCount: turning, indexType: .uint32, indexBuffer: triangles, indexBufferOffset: solid * 4) }
+        let times: Int = wide < 0.05 ? 1 : 4; let sent: Int = solid0 + turning0 * times + clear0; sentTriangles = sent / 3
+        if turning0 == 0 { } else if wide < 0.05 { u.frame.z = 0; enc.setVertexBytes(&u, length: n, index: 1); enc.drawIndexedPrimitives(type: .triangle, indexCount: turning0, indexType: .uint32, indexBuffer: list, indexBufferOffset: solid0 * 4) }
+        else if marks, let m = marker, let on = marking, let by = marked {          // (in a pixel's sample k stands the wheel k quarters on its way: the samples are marked first, where the four wheels can be, then each drawing fills its own)
+            enc.setRenderPipelineState(m); enc.setDepthStencilState(on); for k in 0..<4 { var one = UInt32(1) << UInt32(k); enc.setFragmentBytes(&one, length: 4, index: 4); enc.setStencilReferenceValue(UInt32(k) + 1); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 36, instanceCount: 4) }
+            enc.setRenderPipelineState(paint); enc.setDepthStencilState(by)
+            for k in 0..<4 { u.frame.z = (Float(k) + 0.5) / 4 - 0.5; enc.setStencilReferenceValue(UInt32(k) + 1); enc.setVertexBytes(&u, length: n, index: 1); enc.drawIndexedPrimitives(type: .triangle, indexCount: turning0, indexType: .uint32, indexBuffer: list, indexBufferOffset: solid0 * 4) }
+            u.frame.z = 0; enc.setVertexBytes(&u, length: n, index: 1)
+        }
         else {
             enc.setRenderPipelineState(partly)
-            for k in 0..<4 { u.frame.z = (Float(k) + 0.5) / 4 - 0.5; var one = UInt32(1) << UInt32(k); enc.setVertexBytes(&u, length: n, index: 1); enc.setFragmentBytes(&one, length: 4, index: 4); enc.drawIndexedPrimitives(type: .triangle, indexCount: turning, indexType: .uint32, indexBuffer: triangles, indexBufferOffset: solid * 4) }
+            for k in 0..<4 { u.frame.z = (Float(k) + 0.5) / 4 - 0.5; var one = UInt32(1) << UInt32(k); enc.setVertexBytes(&u, length: n, index: 1); enc.setFragmentBytes(&one, length: 4, index: 4); enc.drawIndexedPrimitives(type: .triangle, indexCount: turning0, indexType: .uint32, indexBuffer: list, indexBufferOffset: solid0 * 4) }
             u.frame.z = 0; enc.setVertexBytes(&u, length: n, index: 1)
         }
         drawn += 1
-        enc.setRenderPipelineState(glass); enc.setDepthStencilState(look); enc.drawIndexedPrimitives(type: .triangle, indexCount: clear, indexType: .uint32, indexBuffer: triangles, indexBufferOffset: (solid + turning) * 4)
+        enc.setRenderPipelineState(glass); enc.setDepthStencilState(look); enc.drawIndexedPrimitives(type: .triangle, indexCount: clear0, indexType: .uint32, indexBuffer: glassIn, indexBufferOffset: glassFrom)
     }
 
     /// (compiled together with Playback.source and CarBody.source). What stands between the marks is compiled for the check in the cloud's machine as well (cabin/look.py): plain arithmetic only.
@@ -174,7 +216,7 @@ final class RealCar {
     struct RZA { short4 at; short4 n; };
     //<lit>
     // eye: the camera in the leaning body's axes, w: the clock; sun: toward the sun there, w: 1 it shines; turn: from the body's axes to the panorama's (cos, sin of the car's heading), z: the mix of the two panoramas, w: their brightness;
-    // nowU, nowV: the map of the road's sun; lamp: how bright the tail lamps, the rain lamp, how hot the discs in front and behind; what the sun gives (rgb over pi); shadeX, Y, Z: the map of depth from the sun
+    // nowU, nowV: the map of the road's sun; lamp: how bright the tail lamps, the rain lamp, how hot the discs in front and behind; what the sun gives (rgb over pi; w: 1 asks for the sun's shadow everywhere); shadeX, Y, Z: the map of depth from the sun
     struct RZU { float4x4 body; float4 wheelX; float4 wheelY; float4 wheelZ; float4 wheelAt; float4 headX; float4 headY; float4 headZ; float4 headAt; float4 frame; float4 eye; float4 sun; float4 turn; float4 nowU; float4 nowV; float4 lamp; float4 gives; float4 shadeX; float4 shadeY; float4 shadeZ; float4x4 stand; float4 spin; float4 steer; float4 axle[4]; float4 offA; float4 offB; };
     struct RZP { float3 at; float3 n; float3 v; float3 light; float open; float lit; float wide; int part; };          // a point: its place, its normal, toward the camera, the light that reaches it, how open it lies, how much of the sun, how much the mirrored direction turns from pixel to pixel
     static inline float rz_fresnel(float c) { float m = 1.0 - c; float m2 = m * m; return m2 * m2 * m; }
@@ -253,14 +295,24 @@ final class RealCar {
         RZP p; p.at = in.at; p.part = in.part; float3 e = u.eye.xyz - in.at; float far = length(e); p.v = e / far; float3 g = cross(dfdx(in.loc), dfdy(in.loc)); if (dot(g, u.eye.xyz - in.loc) < 0.0) g = -g; float gl = length(g); g = gl > 1e-14 ? g / gl : p.v;
         float3 n = normalize(in.n + 1e-6); if (dot(n, g) < 0.0) n = -n; float c = dot(n, p.v); if (c < 0.03) n = normalize(n + p.v * (0.03 - c)); p.n = n; p.light = in.l.xyz; p.open = in.l.w;
         float3 r = reflect(-p.v, n), a = dfdx(r), b = dfdy(r); p.wide = sqrt(max(dot(a, a), dot(b, b)));
+        // (turned away from the sun its light counts for nothing in rz_lit and rz_pane: five looks at the maps for nothing on half of the car. gives.w: -car-lit-all)
+        if (u.gives.w < 0.5 && (u.sun.w <= 0.0 || dot(n, u.sun.xyz) <= 0.0)) { p.lit = 0.0; return p; }
         float3 q = in.at + g * (0.004 + 0.010 * (1.0 - abs(dot(g, u.sun.xyz)))); float4 w = rz_sunward(q, u); float2 uv = float2(0.5 + 0.5 * w.x, 0.5 - 0.5 * w.y); float2 o = float2(1.1 / 1024.0, 0.45 / 1024.0);
-        p.lit = 0.25 * (shade.sample_compare(asks, uv + o, w.z, level(0.0)) + shade.sample_compare(asks, uv - o, w.z, level(0.0)) + shade.sample_compare(asks, uv + float2(-o.y, o.x), w.z, level(0.0)) + shade.sample_compare(asks, uv + float2(o.y, -o.x), w.z, level(0.0)));
+        if (in.part >= 12 && in.part < 20 && u.spin.z > 0.2 && u.gives.w < 0.5) p.lit = shade.sample_compare(asks, uv, w.z, level(0.0));          // (a wheel that turns fast, four times over in every pixel: one look, its edge runs together with the next anyway)
+        else p.lit = 0.25 * (shade.sample_compare(asks, uv + o, w.z, level(0.0)) + shade.sample_compare(asks, uv - o, w.z, level(0.0)) + shade.sample_compare(asks, uv + float2(-o.y, o.x), w.z, level(0.0)) + shade.sample_compare(asks, uv + float2(o.y, -o.x), w.z, level(0.0)));
         if (u.nowU.x != 0.0 || u.nowU.y != 0.0) { float4 k = float4(in.at, 1.0); p.lit *= float(road.sample(s, float2(dot(u.nowU, k), dot(u.nowV, k)), level(0.0)).r); } return p;
     }
     fragment BZO rz_frag(RZV in [[stage_in]], constant RZU &u [[buffer(1)]], constant float4 *table [[buffer(3)]], texture2d<half> envA [[texture(0)]], texture2d<half> envB [[texture(1)]], depth2d<float> shade [[texture(2)]], texture2d<half> road [[texture(3)]], texture2d<half> plate [[texture(4)]], sampler s [[sampler(0)]], sampler asks [[sampler(1)]], sampler wrap [[sampler(2)]]) {
         RZP p = rz_point(in, u, shade, road, s, asks); float4 a = table[in.mat * 2], b = table[in.mat * 2 + 1];
         if (b.w > 3.5 && b.w < 4.5) { float2 q = float2(0.5 - in.at.y / 0.3394, 0.5 - (in.at.z - b.z) / 0.0971); float3 c = float3(plate.sample(s, q, level(0.0)).rgb); a.xyz = c * c * 0.75; b.z = 0.05; }
         BZO o; o.colour = half4(pz_shown(half3(min(rz_lit(p, a, b, u, envA, envB, wrap), 8.0))), 1.0h); return o; }
+    // where a wheel can be, however it steers and turns: a box round each; which of a pixel's samples it fills (the stencil gets that one's number)
+    struct RZB { float4 position [[position]]; };
+    vertex RZB rz_box(uint vid [[vertex_id]], uint w [[instance_id]], constant RZU &u [[buffer(1)]]) {
+        const uchar corner[36] = { 0, 1, 3, 0, 3, 2, 4, 6, 7, 4, 7, 5, 0, 4, 5, 0, 5, 1, 2, 3, 7, 2, 7, 6, 0, 2, 6, 0, 6, 4, 1, 5, 7, 1, 7, 3 }; uint c = corner[vid]; float wide = w < 2 ? 0.36 : 0.30;
+        float3 at = u.axle[w].xyz + float3((c & 4) != 0 ? 0.42 : -0.42, (c & 2) != 0 ? wide : -wide, (c & 1) != 0 ? 0.40 : -0.40); RZB r; r.position = u.stand * float4(at, 1.0); r.position.z = 0.5 * r.position.w; return r; }
+    struct RZW { half4 colour [[color(0)]]; uint which [[sample_mask]]; };
+    fragment RZW rz_mark(constant uint &one [[buffer(4)]]) { RZW o; o.colour = half4(0.0h); o.which = one; return o; }
     struct RZO { half4 colour [[color(0)]]; uint which [[sample_mask]]; };
     fragment RZO rz_frag_part(RZV in [[stage_in]], constant RZU &u [[buffer(1)]], constant float4 *table [[buffer(3)]], constant uint &one [[buffer(4)]], texture2d<half> envA [[texture(0)]], texture2d<half> envB [[texture(1)]], depth2d<float> shade [[texture(2)]], texture2d<half> road [[texture(3)]], sampler s [[sampler(0)]], sampler asks [[sampler(1)]], sampler wrap [[sampler(2)]]) {
         RZP p = rz_point(in, u, shade, road, s, asks); RZO o; o.colour = half4(pz_shown(half3(min(rz_lit(p, table[in.mat * 2], table[in.mat * 2 + 1], u, envA, envB, wrap), 8.0))), 1.0h); o.which = one; return o; }
@@ -281,4 +333,55 @@ final class RealCar {
         half3 a = envA.sample(wrap, uv, level(level_)).rgb, b = envB.sample(wrap, uw, level(level_)).rgb; return float3(pz_light(mix(a, b, half(mix_)))); }
     #define rz_env2(d, e, l, u, ...) (rz_seen2(d, e, l, u.turn.z, __VA_ARGS__) * u.turn.w)
     """
+}
+
+/// Fewer triangles for the same car (SaltlineBake/cabin/lod.py): shorter lists over car3.bin's own corners. For each of 48 directions round the car those that a camera there can see, whatever the wheels, the steering
+/// wheel, the arms and the springs do; for each of 24 directions of the sun those that throw the car's shadow on itself. From nearer or farther, higher or lower than they were tried from: all of the shorter mesh.
+final class CarLess {
+    struct List { let buffer: MTLBuffer; let solid: Int; let turning: Int; let whole: Bool; var count: Int { return solid + turning } }          // (corners, not triangles)
+    static var says = "not asked"
+    let glass: MTLBuffer, glassCount: Int; private let whole: List, sides: [List], suns: [List], wholeSun: List; private let near: Float, far: Float, low: Float, high: Float, sunHigh: Float
+    init?(device: MTLDevice, folder: URL, car: Data, corners: Int) {
+        guard let d = try? Data(contentsOf: folder.appendingPathComponent("less.json")), let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any], let bin = try? Data(contentsOf: folder.appendingPathComponent("less.bin"), options: .mappedIfSafe) else { CarLess.says = "no less.json, less.bin"; return nil }
+        func n(_ k: String) -> Int { return (j[k] as? NSNumber)?.intValue ?? 0 }; func f(_ k: String) -> Float { return (j[k] as? NSNumber)?.floatValue ?? 0 }
+        let ns: Int = n("solid"), nt: Int = n("turns"), ng: Int = n("glass"), nr: Int = n("rough"), ks: Int = n("sectors"), kr: Int = n("suns")
+        // (made from this very car3.bin? its size, and the sum of its 32-bit words)
+        let words: Int = car.count / 4; let sum: UInt32 = car.withUnsafeBytes { (raw: UnsafeRawBufferPointer) -> UInt32 in
+            guard let b = raw.baseAddress else { return 0 }; let w: UnsafePointer<UInt32> = b.assumingMemoryBound(to: UInt32.self); var t: UInt32 = 0; for k in 0..<words { t = t &+ w[k] }; return t }
+        guard n("car") == car.count, n("corners") == corners, n("sum") == Int(sum) else { CarLess.says = "of another car3.bin (\(n("car")) bytes, sum \(n("sum")); here \(car.count), \(sum))"; return nil }
+        let all0: Int = ns + nt + ng + nr, turned0: Int = ns + nt; let whole0: Int = all0 * 12 + turned0 * 8 + nr * 4
+        guard ns > 0, nt > 0, ng > 0, nr > 0, ks > 0, ks <= 64, kr > 0, kr <= 32, bin.count == whole0 else { CarLess.says = "numbers: \(ns) \(nt) \(ng) \(nr) \(ks) \(kr) in \(bin.count)"; return nil }
+        near = f("near"); far = f("far"); low = f("low"); high = f("high"); sunHigh = f("sunHigh")
+        struct Three { var a: UInt32, b: UInt32, c: UInt32 }
+        let made: (MTLBuffer, List, [List], [List], List)? = bin.withUnsafeBytes { (raw: UnsafeRawBufferPointer) -> (MTLBuffer, List, [List], [List], List)? in
+            guard let base = raw.baseAddress else { return nil }
+            let fine = base.bindMemory(to: Three.self, capacity: ns + nt + ng + nr), rough = fine + (ns + nt + ng); let after: UnsafeRawPointer = base + (ns + nt + ng + nr) * 12          // (the masks follow whole triangles of 12 bytes: read as pairs of 32 bits, whatever the place is a multiple of)
+            let mask = after.bindMemory(to: UInt32.self, capacity: (ns + nt) * 2 + nr), sunMask = mask + (ns + nt) * 2
+            let last = UInt32(corners); for k in 0..<(ns + nt + ng + nr) { let t: Three = fine[k]; if t.a >= last || t.b >= last || t.c >= last { return nil } }
+            guard let g = device.makeBuffer(bytes: fine + (ns + nt), length: ng * 12, options: .storageModeShared), let all = device.makeBuffer(bytes: fine, length: (ns + nt) * 12, options: .storageModeShared), let r = device.makeBuffer(bytes: rough, length: nr * 12, options: .storageModeShared) else { return nil }
+            var out: [List] = [], shade: [List] = []; var keep = [Three](); keep.reserveCapacity(ns + nt)
+            for k in 0..<ks {
+                keep.removeAll(keepingCapacity: true); let word: Int = k / 32, bit = UInt32(1) << UInt32(k % 32); var first = 0
+                for i in 0..<(ns + nt) { if i == ns { first = keep.count }; if mask[i * 2 + word] & bit != 0 { keep.append(fine[i]) } }
+                guard !keep.isEmpty, let b = device.makeBuffer(bytes: keep, length: keep.count * 12, options: .storageModeShared) else { return nil }
+                out.append(List(buffer: b, solid: first * 3, turning: (keep.count - first) * 3, whole: false))
+            }
+            for k in 0..<kr {
+                keep.removeAll(keepingCapacity: true); let bit = UInt32(1) << UInt32(k); for i in 0..<nr where sunMask[i] & bit != 0 { keep.append(rough[i]) }
+                guard !keep.isEmpty, let b = device.makeBuffer(bytes: keep, length: keep.count * 12, options: .storageModeShared) else { return nil }; shade.append(List(buffer: b, solid: keep.count * 3, turning: 0, whole: false))
+            }
+            return (g, List(buffer: all, solid: ns * 3, turning: nt * 3, whole: true), out, shade, List(buffer: r, solid: nr * 3, turning: 0, whole: true))
+        }
+        guard let m = made else { CarLess.says = "could not be made"; return nil }
+        glass = m.0; glassCount = ng * 3; whole = m.1; sides = m.2; suns = m.3; wholeSun = m.4; CarLess.says = "ready"
+        var few: Int = Int.max, many: Int = 0; for q in m.2 { few = min(few, q.count / 3); many = max(many, q.count / 3) }
+        NSLog("CELLS PLAYBACK the car with less: %lld triangles, %lld to %lld from one side", Int64(ns + nt + ng), Int64(few), Int64(many))
+    }
+    private static func turn(_ a: Float, _ n: Int) -> Int { let whole: Float = 2 * Float.pi; var x: Float = a.truncatingRemainder(dividingBy: whole); if x < 0 { x += whole }; return max(0, min(n - 1, Int(x / whole * Float(n)))) }
+    /// eye: the camera in the car's own axes (metres; x ahead, y to the left).
+    func list(_ eye: SIMD4<Float>) -> List {
+        let d: Float = simd_length(SIMD2<Float>(eye.x, eye.y)); if d < near || d > far || eye.z < low || eye.z > high { return whole }
+        return sides[CarLess.turn(atan2(-eye.y, -eye.x), sides.count)]
+    }
+    func sunList(_ sun: SIMD4<Float>) -> List? { return abs(sun.z - sunHigh) > 0.07 ? wholeSun : suns[CarLess.turn(atan2(sun.y, sun.x), suns.count)] }
 }

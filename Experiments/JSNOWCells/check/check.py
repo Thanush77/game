@@ -33,4 +33,11 @@ for i, l in enumerate(lines):
 bad = [e for e in errors if ': error:' in e or ' error: ' in e]
 text = ('SWIFT OK' if not bad and not others and (r.returncode == 0 or passed) else f'SWIFT FAILED, {len(bad) + len(others)} errors') + f' ({len(whole.splitlines())} lines; {len(passed)} errors are only Import.swift being left out)\n'
 text += '\n'.join(errors[:200] + others[:20]) + '\n'
+# Rate.swift and the smear's shaders, run on this machine's own chip (Metal's own checks on)
+try:
+    pb = re.search(r'static let source = """\n(.*?)"""', (src / 'Playback.swift').read_text(), re.S).group(1).replace('\\\\', '\\'); Path('/tmp/pb.metal').write_text(pb); Path('/tmp/main.swift').write_text((here / 'rate_test.swift').read_text())
+    c = subprocess.run(['xcrun', '-sdk', 'macosx', 'swiftc', '-O', str(src / 'Rate.swift'), '/tmp/main.swift', '-o', '/tmp/rate_test'], capture_output=True, text=True); import os
+    t = subprocess.run(['/tmp/rate_test', '/tmp/pb.metal'], capture_output=True, text=True, timeout=300, env={**os.environ, 'MTL_DEBUG_LAYER': '1'}) if c.returncode == 0 else c
+    text += '--- Rate\n' + (t.stdout[-6000:] + '\n' + t.stderr[-3000:]).strip() + '\n'
+except Exception as x: text += f'--- Rate: {x}\n'
 Path(sys.argv[1]).write_text(text); print(text[:6000]); sys.exit(1 if bad or others else 0)
