@@ -1058,11 +1058,11 @@ final class Playback {
     private static let roadFar: Float = { let a: [String] = LaunchArgs.all; if let k = a.firstIndex(of: "-road-far"), k + 1 < a.count, let x = Float(a[k + 1]) { return x }; return RoadSheet.near ? 26 : 50 }()
     /// What the wind moves and what is sea, by picture (playback/tags.py -> playback-car/tags.bin); -old-tags: the packs' own marks.
     private var tagAt: [String: [(set: Int, from: Int, count: Int)]] = [:], tagSets: [Data] = []          // (a picture that was cut anew has marks in two sets: those with as many marks as the picture has pieces are its own)
-    /// (tags.json with tags.bin, and tags-1 to tags-4, each with what came later)
+    /// (tags.json with tags.bin, and tags-1 to tags-6, each with what came later)
     private var tagsMissing = 0          // pictures loaded without marks of their own
     private func openTags(_ folder: URL) {
         if LaunchArgs.all.contains("-old-tags") { return }
-        for name in ["tags", "tags-1", "tags-2", "tags-3", "tags-4"] {
+        for name in ["tags", "tags-1", "tags-2", "tags-3", "tags-4", "tags-5", "tags-6"] {
             guard let j = try? Data(contentsOf: folder.appendingPathComponent(name + ".json")), let o = (try? JSONSerialization.jsonObject(with: j)) as? [String: [Int]], let b = try? Data(contentsOf: folder.appendingPathComponent(name + ".bin"), options: .alwaysMapped) else { continue }
             lock.lock(); let at: Int = tagSets.count; tagSets.append(b); for (k, v) in o where v.count == 2 && v[0] >= 0 && v[1] >= 0 && v[0] + v[1] <= b.count { tagAt[k, default: []].append((set: at, from: v[0], count: v[1])) }; lock.unlock()
         }

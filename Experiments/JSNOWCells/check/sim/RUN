@@ -1,2 +1,2 @@
--crawl 0 -film 3 -film-at 877:0:240,515:0:240,120:0:240
--crawl 300 -film 1.5 -film-at 560:0:-100,300:0:100
+-crawl 0 -film 3 -film-at 419:0:240,877:0:240
+-crawl 60 -film 2 -film-at 300:0:180
