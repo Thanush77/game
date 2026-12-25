@@ -369,6 +369,10 @@ final class Playback {
     static inline float sm_four(depth2d<float> far, sampler s, float2 e, constant SMU &q, constant PMB &m, constant float *to) { return sm_most(far.gather(s, sm_uv(e, q, m, to))) * m.size.w; }
     static inline float sm_four(texture2d<half> pic, sampler s, float2 e, constant SMU &q, constant PMB &m, constant float *to) { half4 a = pic.gather(s, sm_uv(e, q, m, to), int2(0), component::w); half h = max(max(a.x, a.y), max(a.z, a.w)); return float(h * h) * 0.35; }
     static inline float sm_at(depth2d<float> far, float2 p, constant SMU &q, constant PMB &m) { float d = (far.read(uint2(clamp(p, float2(0.0), q.used.xy - 1.0))) - 0.2) * 1.25; return d > 0.9995 ? 0.0 : (1.0 - d) * m.size.w; }
+    // (the same curve a little keener, -0.75 for -0.5: a moved frame is a drawn one read between its pixels, and kept 94 % of its fine contrast in the middle of the frame and 89 to 92 on the road; so 97 and 93 to 96, at the sides, where all is smeared, 102 to 104)
+    static inline half3 sm_keen(texture2d<half> pic, sampler s, float2 p, constant SMU &q) { float2 c = floor(p - 0.5) + 0.5, f = p - c; float2 w0 = f * (-0.75 + f * (1.5 - 0.75 * f)), w1 = 1.0 + f * f * (-2.25 + 1.25 * f), w2 = f * (0.75 + f * (1.5 - 1.25 * f)), w3 = f * f * (-0.75 + 0.75 * f), w12 = w1 + w2, m = c + w2 / w12;
+        float a = w12.x * w0.y, b = w0.x * w12.y, e = w12.x * w12.y, g = w3.x * w12.y, h = w12.x * w3.y; float3 k = float3(sm_read(pic, s, float2(m.x, c.y - 1.0), q)) * a + float3(sm_read(pic, s, float2(c.x - 1.0, m.y), q)) * b + float3(sm_read(pic, s, m, q)) * e + float3(sm_read(pic, s, float2(c.x + 2.0, m.y), q)) * g + float3(sm_read(pic, s, float2(m.x, c.y + 2.0), q)) * h;
+        return half3(clamp(k / (a + b + e + g + h), 0.0, 1.0)); }
     // mv.b.w: 1 nothing smears, this is all there is (the mix's sharpness is given back here)
     fragment SMO sm_move(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], constant SMU &q [[buffer(2)]], constant float *to [[buffer(3)]], constant float *back [[buffer(4)]], constant SMV &mv [[buffer(5)]], texture2d<half> pic [[texture(0)]], depth2d<float> far [[texture(1)]], sampler s [[sampler(0)]]) {
         float2 mine = in.position.xy, at = mine; if (q.even.z > 0.5) at = mine / q.even.xy; else { int2 i = int2(mine); at = float2(back[i.x], back[int(q.used.x) + i.y]); }
@@ -388,7 +392,7 @@ final class Playback {
             if (max(sm_at(far, mine - float2(3.0, 0.0), q, m), sm_at(far, mine - float2(1.2, 0.0), q, m)) > lim) g.x += 3.0; if (max(sm_at(far, mine + float2(3.0, 0.0), q, m), sm_at(far, mine + float2(1.2, 0.0), q, m)) > lim) g.x -= 3.0;
             if (max(sm_at(far, mine - float2(0.0, 3.0), q, m), sm_at(far, mine - float2(0.0, 1.2), q, m)) > lim) g.y += 3.0; if (max(sm_at(far, mine + float2(0.0, 3.0), q, m), sm_at(far, mine + float2(0.0, 1.2), q, m)) > lim) g.y -= 3.0;
             if (any(g != 0.0) && sm_at(far, mine + g, q, m) <= lim) mine += g; }
-        half3 c = sm_cubic(pic, s, mine, q); if (mv.b.w > 0.5 && m.ahead.w > 0.001) c = clamp(c + (c - sm_round(pic, s, mine, q)) * half(m.ahead.w), 0.0h, 1.0h);
+        half3 c = sm_keen(pic, s, mine, q); if (mv.b.w > 0.5 && m.ahead.w > 0.001) c = clamp(c + (c - sm_round(pic, s, mine, q)) * half(m.ahead.w), 0.0h, 1.0h);
         SMO o; o.colour = half4(c, half(sqrt(clamp(SM_NOW(old), 0.0, 0.35) / 0.35))); return o;
     }
     // Along the way the pixel ran while the shutter was open: as many looks as it needs, and as many again, half a step beside them, where they were not alike (leaves before the sky, a trunk's edge: with one in seven pixels they were seen as dots)
