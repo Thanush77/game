@@ -10,6 +10,9 @@
 	<!-- SALTLINE's photo mode puts its pictures into Photos (it never reads any). -->
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>SALTLINE saves the photos you take in the game to Photos.</string>
+	<!-- HALLOW's title card starts SALTLINE by this name (SaltlineKit/Sources-card; SLHome in StoreScreen.swift). -->
+	<key>CFBundleURLTypes</key>
+	<array><dict><key>CFBundleURLName</key><string>local.saltline.game</string><key>CFBundleURLSchemes</key><array><string>saltline-game</string></array></dict></array>
 	<key>UIFileSharingEnabled</key>
 	<true/>
 </dict>

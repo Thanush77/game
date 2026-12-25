@@ -1,6 +1,6 @@
 """Add SaltlineKit.framework to an existing signed HALLOW.app, rename it, and sign it for the iPhone.
 
-The app's own code and resources are not changed. Its executable gets one extra weak load command
+The app's own code and resources are not changed (Info.plist gets the display name and the URL name hallow-library). Its executable gets one extra weak load command
 (@executable_path/Frameworks/SaltlineKit.framework/SaltlineKit); weak means HALLOW still starts if the framework is absent.
 The app is signed with the same entitlements it already has (keychain group kept, so HALLOW's Telegram session stays).
 
@@ -69,6 +69,9 @@ def main():
     shutil.copytree(FRAMEWORK, frameworks / "SaltlineKit.framework")
 
     info["CFBundleDisplayName"] = display
+    # SALTLINE's pause menu opens HALLOW again by this name (Sources-card/SaltlineCard.swift); what HALLOW had of its own stays
+    types = [t for t in info.get("CFBundleURLTypes", []) if "hallow-library" not in t.get("CFBundleURLSchemes", [])]
+    info["CFBundleURLTypes"] = types + [{"CFBundleURLName": "local.hallow.library", "CFBundleURLSchemes": ["hallow-library"]}]
     (app / "Info.plist").write_bytes(plistlib.dumps(info, fmt=plistlib.FMT_BINARY))
     shutil.copyfile(profile, app / "embedded.mobileprovision")
     (out_dir / "Rights.plist").write_bytes(plistlib.dumps(rights))

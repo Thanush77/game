@@ -10,6 +10,10 @@ So the Car Game ships as a separate framework added to that exact app, without c
 - Telegram: its own database in `Application Support/SALTLINE-Telegram`, so HALLOW's Telegram session is never opened.
   The user signs in once inside SALTLINE (phone, code, password typed by him). It finds `SALTLINE-car-game.zip` in Saved
   Messages, downloads it, unzips into `Application Support/SALTLINE/`, then frees its downloaded copy.
+- **Since 25 December: `Sources-card/`, the title card.** `./build.sh` (without a word after it) now builds only that: a card with SALTLINE's picture
+  and START in HALLOW's library. It opens the SALTLINE app itself (the JSNOW game, `local.drive.uitests.xctrunner`, name `saltline-game://`); there
+  PAUSE, LIBRARY comes back to HALLOW (`hallow-library://`, written into HALLOW's Info.plist by `add_to_hallow.py`). HALLOW's own code and games are
+  not touched. `./build.sh web` builds the older web game described here. Compiled in the cloud (`saltline-swift.yml`); not yet seen on the phone.
 - `build.sh` builds `build/SaltlineKit.framework` with swiftc (TDLibFramework from JSNOWCells' package cache).
 - `add_to_hallow.py SOURCE.app OUT_DIR PROFILE IDENTITY NAME` copies the app, adds one *weak* load command, adds the
   framework, sets the display name, and signs with the app's existing entitlements (keychain group `5D24ZUVL72.*`).

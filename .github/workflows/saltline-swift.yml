@@ -7,7 +7,7 @@ name: SALTLINE Swift check
 on:
   push:
     branches: [saltline-bake, 'swift-try/**']
-    paths: ['Experiments/JSNOWCells/Sources/*.swift', 'Experiments/JSNOWCells/assemble_sources.py', 'Experiments/JSNOWCells/check/**', '.github/workflows/saltline-swift.yml']
+    paths: ['Experiments/JSNOWCells/Sources/*.swift', 'Experiments/JSNOWCells/assemble_sources.py', 'Experiments/JSNOWCells/check/**', 'Experiments/JSNOWCells/saltline_store.py', 'Experiments/SaltlineKit/**', '.github/workflows/saltline-swift.yml']
 permissions:
   contents: write
 concurrency: { group: 'saltline-swift-${{ github.ref_name }}', cancel-in-progress: true }
@@ -23,12 +23,16 @@ jobs:
             Experiments/JSNOWNeuralWorld
             Experiments/ProvingGround/sim
             jsnow/Phase0
+            Experiments/SaltlineKit
       - name: Compile
         run: |
           mkdir -p ~/out; xcodebuild -version | tee ~/xcode.txt
           python3 Experiments/JSNOWCells/check/check.py ~/out/swift.txt || true
           python3 Experiments/JSNOWCells/metal_check.py Experiments/JSNOWCells/Sources > ~/out/metal.txt 2>&1 || true
-          { git log -1 --format='%h %s'; tr '\n' ' ' < ~/xcode.txt; echo; cat ~/out/swift.txt; echo "--- Metal"; grep -v ': ok' ~/out/metal.txt | head -80; } > ~/out/result.txt; cat ~/out/result.txt
+          # the files' way to Telegram and back (Store.swift with a folder in Telegram's place), and SALTLINE's card for HALLOW (built whole, not signed)
+          Experiments/JSNOWCells/check/store_test.sh ~/out/store.txt > /dev/null 2>&1 || true
+          Experiments/SaltlineKit/build.sh > ~/out/card.txt 2>&1 && nm -gU Experiments/SaltlineKit/build/SaltlineKit.framework/SaltlineKit | grep -q _saltline_start && echo "CARD OK" >> ~/out/card.txt || true
+          { git log -1 --format='%h %s'; tr '\n' ' ' < ~/xcode.txt; echo; cat ~/out/swift.txt; echo "--- Metal"; grep -v ': ok' ~/out/metal.txt | head -80; echo "--- Store"; cat ~/out/store.txt; echo "--- HALLOW's card"; grep -E "error|CARD OK" ~/out/card.txt; } > ~/out/result.txt; cat ~/out/result.txt
       - name: Publish the answer
         if: always()
         run: |
