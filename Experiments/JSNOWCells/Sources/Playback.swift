@@ -2344,7 +2344,7 @@ final class Playback {
         if wish.0 > 0 {
             lock.lock(); let h0: Held? = held[views[0].name]; lock.unlock(); let t: Double = CACurrentMediaTime(), dt: Float = Float(min(0.1, t - joinAt)); joinAt = t
             if let h = h0, h.starts.count == 17, quick[Playback.nextKey] != nil { joinNow = min(wish.0, joinNow + dt * 2.5); if joinNow > 0 { next = (beyond(wish.1), h); if joinNow >= 1 { joinSeen = t } } } else { joinNow = 0 }
-        } else if lastOne { joinNow = 0; joinAt = CACurrentMediaTime() }
+        } else if lastOne, moved == nil { joinNow = 0; joinAt = CACurrentMediaTime() }
         let one: Bool = next == nil && (new && way.one || new && lone != 0)
         var seaDone = false; let nearOld: Bool = Playback.nearOld; var whole1: Float = 1, seaNear: Float = 1.22          // (whole1: how near the view behind, and with it the fills, stand in the depth test)
         if shot { }
