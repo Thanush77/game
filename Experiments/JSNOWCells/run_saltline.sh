@@ -93,7 +93,7 @@ python3 $HERE/assemble_sources.py
 echo "checking the Metal shaders (built on the phone at run time, so Xcode does not see them)"
 python3 $HERE/metal_check.py $HERE/Sources > $OUT/metal.log 2>&1 || { grep -v ": ok" $OUT/metal.log | head -60; echo "A METAL SHADER DOES NOT COMPILE; nothing was installed"; exit 3 }
 echo "building"
-PROFILE=$(grep -l "$BUNDLE" ~/Library/Developer/Xcode/UserData/Provisioning\ Profiles/*.mobileprovision | head -1)
+PROFILE=$(python3 $HERE/signing.py pick $BUNDLE 2>$OUT/signing.txt) || { [[ $MODE == compile ]] || { cat $OUT/signing.txt; echo "THE SIGNING HAS ENDED; nothing was built. ./renew_signing.sh now"; exit 6 } }; cat $OUT/signing.txt      # (of several the one that lasts longest)
 # A quick build (Reports/local/saltline-lane/FASTBUILD present): the Swift is not optimised, so it compiles in a fraction of the
 # time (the optimised build of the one large source file had grown to 13 minutes). For checking that the code compiles and for
 # looking at the picture; frame rates measured with it mean nothing.
@@ -160,6 +160,11 @@ if [[ $NOLEVEL == 0 && -z $TG ]]; then
       echo "copying the cloud's pictures onto the phone ($(du -sh $STREAM/playback | cut -f1))"
       xcrun devicectl device copy to --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source $STREAM/playback --destination Documents/games/$LEVEL.stream/playback > $OUT/playback-copy.log 2>&1 && echo $PSUM > $PLAST || { echo "PLAYBACK COPY FAILED"; tail -15 $OUT/playback-copy.log; exit 4 }
     else echo "the phone already has these pictures"; fi
+  fi
+  # the list of the game's files for the store in Telegram (path, size, sha256 of what is on this Mac now; hashes are kept beside STREAM, so only new files are read):
+  # the app sends only what is in it, and only when every file on the iPhone is the right one (Store.swift). NO_STORE in the lane folder leaves it out.
+  if [[ -f $STREAM/playback/index.json && ! -f $ROOT/Reports/local/saltline-lane/NO_STORE ]]; then
+    { python3 $HERE/saltline_store.py list $STREAM $OUT/saltline-store.json && xcrun devicectl device copy to --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source $OUT/saltline-store.json --destination Documents/games/$LEVEL.stream/saltline-store.json; } > $OUT/store-list.txt 2>&1 || echo "the list for Telegram did not reach the phone (the game goes on without it)"
   fi
 fi
 if [[ $MODE == build ]]; then echo "INSTALLED OK"; cat $OUT/profile-expires.txt 2>/dev/null; exit 0; fi

@@ -26,3 +26,8 @@ ThirdParty/references/bcd-games/
 # Xcode / SwiftPM build output (regenerable)
 .modulecache/
 Experiments/SaltlineKit/build/
+
+# Keys and what lies beside them: never into git
+TelegramConfig.plist
+Experiments/JSNOWCells/Data-before-*/
+*.mobileprovision

@@ -1,0 +1,33 @@
+# Does a fresh clone of saltline-bake, with nothing but restore_mac.sh, come to a finished build? (A cloud Mac; nothing is signed, installed or published.)
+# Runs when a push to swift-try/<name> changes restore_mac.sh or this file; the answer: branch fresh-check-<name>, file result.txt.
+name: SALTLINE fresh Mac
+on:
+  push:
+    branches: ['swift-try/**']
+    paths: ['Experiments/JSNOWCells/restore_mac.sh', '.github/workflows/saltline-fresh-mac.yml']
+permissions:
+  contents: write
+jobs:
+  fresh:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - name: Clone, restore, build
+        run: |
+          mkdir -p ~/out; cd ~; df -h / | tail -1
+          git clone -q --depth 1 --single-branch --branch "$GITHUB_REF_NAME" "https://github.com/$GITHUB_REPOSITORY.git" game
+          J=~/game/Experiments/JSNOWCells
+          { git -C game log -1 --format='%h %s'; du -sh game | cut -f1
+            echo "--- restore_mac.sh"; time $J/restore_mac.sh; echo "exit $?"
+            echo "--- a second time, after two files were spoilt"; S=$(ls -d ~/game/Reports/local/saltline-small/*.stream); echo x >> $S/sky.json; rm $S/playback-ring/body.bin; $J/restore_mac.sh | grep -E "to fetch|all .* files"
+            echo "--- the lane's own fetching finds nothing left to do"; time $J/fetch_playback.sh $S
+            echo "--- run_saltline.sh compile"; time $J/run_saltline.sh compile; echo "exit $?"
+            ls -d /var/folders/*/*/T/jsnow-cells-dd/Build/Products/Release-iphoneos/JSNOWCells.app ${TMPDIR:-/tmp}/jsnow-cells-dd/Build/Products/Release-iphoneos/JSNOWCells.app 2>/dev/null | head -1
+            plutil -p ${TMPDIR:-/tmp}/jsnow-cells-dd/Build/Products/Release-iphoneos/JSNOWCells.app/Info.plist | grep -A8 URLTypes
+          } > ~/out/result.txt 2>&1 || true
+          tail -150 ~/out/result.txt; grep -h "error:" ~/game/Reports/local/saltline-phone/*/build.log | head -20 >> ~/out/result.txt || true
+      - name: Publish the answer
+        if: always()
+        run: |
+          N=${GITHUB_REF_NAME#swift-try/}; cd ~/out && git init -q . && git add -A && git -c user.name=saltline-check -c user.email=check@users.noreply.github.com commit -qm "fresh Mac check of ${GITHUB_SHA::8}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/fresh-check-$N
