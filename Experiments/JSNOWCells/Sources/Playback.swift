@@ -2784,13 +2784,24 @@ final class Playback {
         // (Fast, the pictures come in evenly along the road, none is hidden by a nearer one, and every one of them costs its whole frame: four in all, and two looks at each part of the frame; with one look, as this morning, a rail 4 m off was gone for one to three frames wherever one picture's frame ended and the next one's began: the films of 25 December, 10:06. -shots-many: as before)
         let lean: Bool = quick > 0.5 && !Playback.shotsMany; let enough: Int = 2, cap: Int = lean ? 7 : 8, lowMost: Int = lean ? 1 : 2
         let every: [One] = all
+        // (Andrew, 25 December: assets vanish as he looks round. Two pictures side by side see everything far off, but the camera stands beside where they were taken, and between them, close by, is a wedge that neither looks into: a rail had
+        // a gap there and a pole was cut off, while the pictures of the next place, which show both, were left out because the direction was counted as seen twice. So each direction is also asked for at 4.5 m, where the rails stand. -near-any: as before)
+        let nearBy: Float = Playback.nearAny ? 0 : 4.5; var nearSeen = [Bool](repeating: false, count: 24)
         var seenBy = [Int](repeating: 0, count: 24), taken = 0; let mostNow: Int = lean ? min(4, shotMost) : shotMost; var lows = 0
         all = all.filter { q in
             if q.low { lows += 1; return lows <= lowMost }          // (the road itself comes from its own sheet: two of them for the verge at the car's feet are enough)
             let dir: Float = heading - atan2(q.v.forward.y, q.v.forward.x), az: Float = atan2(sin(dir), cos(dir)), wide: Float = atan(q.tan.0) - 0.07; var news = false, sees = [Int]()
             for b in 0..<24 { let at: Float = half * (Float(b) / 11.5 - 1); if abs(at + az) < wide { sees.append(b); if seenBy[b] < enough { news = true } } }
-            if taken >= mostNow { if !news || taken >= cap { return false } }
-            taken += 1; for b in sees { seenBy[b] += 1 }; return true
+            var close = [Int]()
+            if nearBy > 0 {
+                let looks: Float = atan2(q.v.forward.y, q.v.forward.x), c: Float = cos(looks), sn: Float = sin(looks), edge: Float = tan(atan(q.tan.0) - 0.02), dx: Float = p.x - q.v.pos.x, dy: Float = p.y - q.v.pos.y
+                for b in 0..<24 where !nearSeen[b] {
+                    let way: Float = heading + half * (Float(b) / 11.5 - 1), x: Float = dx + cos(way) * nearBy, y: Float = dy + sin(way) * nearBy
+                    let on: Float = x * c + y * sn, off: Float = y * c - x * sn; if on > 0.5, abs(off) < on * edge { close.append(b) }
+                }
+            }
+            if taken >= mostNow { if (!news && close.isEmpty) || taken >= cap + (nearBy > 0 ? 1 : 0) { return false } }
+            taken += 1; for b in sees { seenBy[b] += 1 }; for b in close { nearSeen[b] = true }; return true
         }
         let main: [Float] = all.filter { !$0.low }.map { $0.far }.sorted(); let most: Int = shotMost, cut: Float = main.count > most ? main[most] : reach
         let counts: [Float] = all.filter { !$0.low }.map { $0.count }; let countLeast: Float = counts.count > most ? counts[most] : 0, countFull: Float = max((counts.first ?? 1) - countLeast, 1e-6)
@@ -2827,6 +2838,7 @@ final class Playback {
         out.sort { $0.share > $1.share }; shotsNow = out; ringNow = []; return true
     }
     /// How much the far lane's row counts for a camera there: 0 up to 0.3 m left of the road's own row, 1 from 1.2 m on; 0 where its pictures are not in memory.
+    private static let nearAny: Bool = LaunchArgs.all.contains("-near-any")
     private static let shotsGlide: Bool = !LaunchArgs.all.contains("-shots-snap"); private var glide: [String: Float] = [:]          // (each picture's part in the last frame)
     private static let besideNear: Bool = LaunchArgs.all.contains("-beside-near"), shotsMany: Bool = LaunchArgs.all.contains("-shots-many")
     /// (over a third of a second: when the far lane's pictures came off the disk while the car stood there, the whole road changed its tint in one frame, 25 December, 11:30; -shots-snap: at once)
