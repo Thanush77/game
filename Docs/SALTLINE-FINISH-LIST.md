@@ -1,4 +1,22 @@
-# STATE, 25 December, 10:40 (read this first). Limit: today 20:30; the engine is worked on at the same time (Andrew, 09:57)
+# STATE, 25 December, 14:35 (read this first). Limit: today 20:30. The phone is away; Andrew gives it after 18:30 or 20:30
+
+New tool: films WITHOUT the iPhone. `git push -f origin HEAD:refs/heads/sim-try/<name>`: the whole game runs as a program on a cloud Mac with its own clock (1/120 s a frame) and films itself; what to film: Experiments/JSNOWCells/check/sim/RUN; films on branch sim-films-<name>-macos-15 / -26. Its graphics chip breaks cut-out squares (squares missing round palms, shards at rails): this morning's version, clean on the iPhone, shows the same there. Not for speed or heat.
+
+Seen in cloud films, NOT yet on the iPhone:
+- Black sea (fault of the 10:42 build): gone, also swung at 300 km/h.
+- Leaves darker (Andrew, 13:18; lf_dark, -leaves X).
+- Rail with a gap, poles cut in two while the camera turns: each direction is asked for at 4.5 and 9 m too, and a pixel is only closed when nothing can come nearer at 3.6, 6.7 and 12 m (sh_lack). Whole at 877 m.
+- Asphalt with stones, cracks, repairs, worn paint (Asphalt.swift, asphalt.bin).
+Written, not seen or heard:
+- Clouds' shadows off the street; road sheet to 50 m; road metre 6072 laid anew (on the Mac; the copy in git's car files is the old one).
+- Tyre and wind hiss down by 13 to 20 dB, gear whine out (-old-hum).
+- Far lane's pictures come in over a third of a second (beside()).
+- Moved frames at more than 73 km/h: -half-to 0.7 (checked on the CPU only; to be measured on the phone).
+Under way: 996 pictures at half-way places (run 51732529053): pack 2412267 (first part, done), 2412268 (the rest); marks tags-5, tags-6 into playback-car; LOOK360_KM.
+Phone test: EXTRA_ARGS and VARIANTS lie ready; then a second run `-crawl 0 -film 3 -film-at 877:0:240,515:0:240,420:0:240`.
+Open: heat over a long drive; car-files branch and store list (needs Andrew's yes for the upload); HALLOW title card; Telegram; restore_mac.sh save and the folder; signing until 28 December 09:42.
+
+# STATE, 25 December, 10:40 . Limit: today 20:30; the engine is worked on at the same time (Andrew, 09:57)
 
 Seen on the phone (runs 20261225-084436, -091627, -095304):
 - 300 km/h 82 -> 117 -> 120 fps (6.1 ms), 150 km/h 120 fps, 300 km/h with the camera held sideways 120 fps (7.5 ms); start with wheelspin, marks, smoke; new engine sound; clean panoramas; new sea (waves.bin); no wind in the plants; crowns no longer pop between the road's pictures.
