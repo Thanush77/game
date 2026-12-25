@@ -19,7 +19,7 @@ def use(path):
     global BANK
     BANK = None if path is None else np.frombuffer(pathlib.Path(path).read_bytes() + bytes(64), np.float32).copy()
 class Voice:
-    def __init__(s, sr=SR, inside=0.0, swift=None): s.L = lib(swift); s.w = np.zeros(24, np.float32); s.w[0] = 900; s.w[17] = inside; s.w[21] = s.w[22] = 1; s.s = np.zeros(12800, np.float32); s.o = np.zeros(256, np.float32); s.d = C.c_uint32(0x2545F491); s.sr = sr; s.out = []; s.pop = 77; s.gear = 0; s.dice = random.Random(5)
+    def __init__(s, sr=SR, inside=0.0, swift=None): s.L = lib(swift); s.w = np.zeros(24, np.float32); s.w[0] = 900; s.w[17] = inside; s.w[21] = s.w[22] = s.w[23] = 1; s.s = np.zeros(12800, np.float32); s.o = np.zeros(256, np.float32); s.d = C.c_uint32(0x2545F491); s.sr = sr; s.out = []; s.pop = 77; s.gear = 0; s.dice = random.Random(5)
     def block(s, n=N):
         l = np.zeros(n, np.float32); r = np.zeros(n, np.float32); g = np.zeros(3 * n, np.float32); q = lambda a: a.ctypes.data_as(P)
         if BANK is not None: s.L.baked(q(s.w), q(s.o), C.byref(s.d), q(BANK), s.sr, q(g), n)

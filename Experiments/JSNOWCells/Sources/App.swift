@@ -1617,6 +1617,14 @@ final class DriveKeys: UIView {
     override init(frame: CGRect) { super.init(frame: frame); isMultipleTouchEnabled = true; backgroundColor = .clear }
     required init?(coder: NSCoder) { super.init(coder: coder); isMultipleTouchEnabled = true }
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool { let more: CGFloat = middle == nil ? -16 : 0; return bounds.insetBy(dx: more, dy: more).contains(point) }
+    /// -slide-pedals (to be tried, not the usual): a pedal gives all of itself wherever the thumb is put down; the thumb drawn down from there eases it, to a third of it 70 points lower.
+    static let slides: Bool = LaunchArgs.all.contains("-slide-pedals"); private var from: [ObjectIdentifier: CGFloat] = [:]
+    private func ease(_ t: UITouch, _ id: ObjectIdentifier, _ onRight: Bool) {
+        let name: String = onRight ? names[1] : names[0]; guard name == "GAS" || name == "BRAKE" else { return }
+        let y: CGFloat = t.location(in: self).y; if from[id] == nil { from[id] = y }
+        let down: CGFloat = y - (from[id] ?? y), part: CGFloat = max(0, min(1, (down - 14) / 56)); let depth: Float = 1 - 0.67 * Float(part)
+        if name == "GAS" { game?.drive?.gasDepth = depth } else { game?.drive?.brakeDepth = depth }
+    }
     private func tell() {
         var left = false, right = false
         for onRight in down.values { if onRight { right = true } else { left = true } }
@@ -1628,11 +1636,11 @@ final class DriveKeys: UIView {
         let line: CGFloat = middle ?? bounds.midX, give: CGFloat = middle == nil ? 0 : 7
         for t in touches {
             let id: ObjectIdentifier = ObjectIdentifier(t); let x: CGFloat = t.location(in: self).x - line; var edge: CGFloat = 0; if let now = down[id] { edge = now ? -give : give }
-            down[id] = x >= edge
+            down[id] = x >= edge; if DriveKeys.slides { ease(t, id, x >= edge) }
         }
         tell()
     }
-    private func drop(_ touches: Set<UITouch>) { for t in touches { down[ObjectIdentifier(t)] = nil }; tell() }
+    private func drop(_ touches: Set<UITouch>) { for t in touches { down[ObjectIdentifier(t)] = nil; from[ObjectIdentifier(t)] = nil }; tell() }
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) { keep(touches) }
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) { keep(touches) }
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { drop(touches) }

@@ -152,6 +152,9 @@ final class DriveCar {
     /// The feel of 24 December, afternoon, part by part (-old-feel: all as it was that morning; -old-steer, -old-feet, -old-gears, -old-rail, -old-springs: one).
     var newSteer: Bool = DriveCar.feel("-old-steer"), newFeet: Bool = DriveCar.feel("-old-feet"), newGears: Bool = DriveCar.feel("-old-gears")
     var newRail: Bool = DriveCar.feel("-old-rail"), newSprings: Bool = DriveCar.feel("-old-springs")
+    /// The evening of 25 December (helper "feel"; -feel-old: all of it as before): without the full help the thumb's change of side goes straight through the middle; the drawn wheel follows the hand
+    /// a third sooner; the brake is squeezed instead of thrown on; the foot off the gas holds the car back as a real wing does; between 30 and 120 km/h the tyres may give all they have.
+    var newFeel: Bool = DriveCar.feel("-feel-old")
     static func feel(_ old: String) -> Bool { let all: [String] = LaunchArgs.all; return !all.contains("-old-feel") && !all.contains(old) }
     /// The steering, the wing and the top speed since the afternoon of 24 December, made after Andrew's first drive by hand (-noon-car: as at noon).
     var newGuide: Bool = DriveCar.feel("-noon-car")
@@ -274,7 +277,7 @@ final class DriveCar {
     /// - full: the car holds a place across the road, not only a direction along it. An arrow moves that place, as softly as a car can follow; let go, it stays.
     ///   The road's bend is steered from a tenth of a second ahead and in full, up to all the tyres can give, so no thumb is needed in a bend.
     private func guide(_ ask: Float, _ au: Float, _ dt: Float) -> Float {
-        let most: Float = sideMost, calm: Float = 0.52 * au + 0.25; let firm: Float = min(most, calm); let v2: Float = max(au * au, 4), share: Float = abs(ask)
+        let brave: Float = newFeel ? 0.20 * DriveCar.clamp((au - 8) / 12, 0, 1) : 0; let most: Float = sideMost, calm: Float = (0.52 + brave) * au + 0.25; let firm: Float = min(most, calm); let v2: Float = max(au * au, 4), share: Float = abs(ask)
         let full: Bool = laneHelp > 0.75, light: Bool = laneHelp > 0.01 && !full
         // (light: the arrow's share is on top of what a bend to that side takes; it was not, and at 300 km/h the outer rail of a bend could not be left)
         let into: Float = max(0, roadSoon * u * u * (ask > 0 ? 0.8 : -0.8)); let raw: Float = ask * (light ? min(firm, max(9.5, most * (1.1 - au / 60)) + into) : firm); var want: Float = raw, led: Float = 0
@@ -319,7 +322,7 @@ final class DriveCar {
             want += (line * since + follow * (1 - share)) * near
         }
         helped = (want - raw) / most
-        let going: Float = want * sideWant >= 0 && abs(want) > abs(sideWant) ? 42 : 70; let quick: Float = min(going + (full ? 40 * near : 0), 3 * au + 5)          // (at a walk slower: the car's turning would snap from nothing to 27 degrees a second within a tenth)
+        let goingIn: Float = newFeel ? 56 : 42, comingBack: Float = newFeel ? 95 : 70, going: Float = want * sideWant >= 0 && abs(want) > abs(sideWant) ? goingIn : comingBack; let extra: Float = newFeel ? 26 : 40; let quick: Float = min(going + (full ? extra * near : 0), 3 * au + 5)          // (at a walk slower: the car's turning would snap from nothing to 27 degrees a second within a tenth)
         sideWant += DriveCar.clamp(want - sideWant, -quick * dt, quick * dt)
         let part: Float = DriveCar.clamp(sideWant / most, -0.95, 0.95); let bent: Float = DriveCar.clamp(part * most / v2, -0.2, 0.2)
         let front: Float = slipF * DriveCar.slipFor(part), rear: Float = slipR * DriveCar.slipFor(part * 0.94); let rolling: Float = DriveCar.clamp((au - 2) / 8, 0, 1)
@@ -329,7 +332,7 @@ final class DriveCar {
     /// What to ask of the wheel (-1 to 1) for a bend of this many 1/m at the speed the car has.
     func ask(for bend: Float) -> Float {
         if !newSteer { return clampOne(atan((a + b) * bend) / max(lock(at: abs(u)), 0.01)) }
-        if newGuide { return clampOne(bend * max(u * u, 4) / min(sideMost, 0.52 * abs(u) + 0.25)) }
+        if newGuide { let brave: Float = newFeel ? 0.20 * DriveCar.clamp((abs(u) - 8) / 12, 0, 1) : 0; let calm: Float = (0.52 + brave) * abs(u) + 0.25; return clampOne(bend * max(u * u, 4) / min(sideMost, calm)) }
         let down: Float = 0.5 * 1.225 * clA * u * u / m; let most: Float = muDry * damp * (g + down) * 0.93
         return clampOne(bend * max(u * u, 4) / most)
     }
@@ -363,7 +366,7 @@ final class DriveCar {
         let L: Float = a + b, half: Float = track * 0.5; let sg: Float = u >= 0 ? 1 : -1; let au: Float = abs(u); let R: Float = wheelR
         // a foot takes a tenth of a second to press a pedal
         // (a good driver's: the first half at once, the rest squeezed; and just before the car stands the brake is eased, so that it stops without a jerk)
-        let gasRate: Float = !newFeet ? 10 : (thFoot < 0.5 ? 12 : 4.5), brakeRate: Float = !newFeet ? 8 : (brFoot < 0.6 ? 14 : 6)
+        let gasRate: Float = !newFeet ? 10 : (thFoot < 0.5 ? 12 : 4.5), squeeze: Float = brFoot < 0.35 ? 14 : 5, brakeRate: Float = !newFeet ? 8 : (newFeel ? squeeze : (brFoot < 0.6 ? 14 : 6))
         let gasOff: Float = racing ? 9 : 14, brakeOff: Float = racing ? 6.5 : 14
         thFoot += DriveCar.clamp(thIn - thFoot, -gasOff * dt, gasRate * dt); brFoot += DriveCar.clamp(brIn - brFoot, -brakeOff * dt, brakeRate * dt)
         var th: Float = thFoot; let br: Float = newFeet && u > 0 && stillT < 0.1 ? brFoot * DriveCar.clamp((0.3 + 0.3 * au) * (racing ? 0.62 : 1), 0, 1) : brFoot
@@ -514,7 +517,8 @@ final class DriveCar {
             let rubs2: Float = rubX * rubX + rubY * rubY; let rubsNow: Float = rubs2.squareRoot() * past; rub[i] += (rubsNow - rub[i]) * min(1, dt * 70)
         }
         if bites { let turns: Float = abs(wheelW[2] + wheelW[3]) * R * 0.5, most: Float = max(rub[2], rub[3]); wheelSlip = turns > 1.05 * max(au, 0.5) ? min(1, most / 4) : 0 }
-        sumX -= 0.5 * 1.225 * cdA * u * au
+        // (foot off the gas a real wing and floor hold the car back harder than this car's usual drag, which is kept low for the top speed he likes)
+        let lifted: Float = newFeel && racing ? 0.24 * DriveCar.clamp(1 - th / 0.35, 0, 1) : 0; sumX -= 0.5 * 1.225 * (cdA + lifted) * u * au
         axNow = sumX / m; ayNow = sumY / m
         u += (axNow + v * r) * dt; v += (ayNow - u * r) * dt; r += sumTurn / iz * dt
         rail(dt, th)
@@ -667,7 +671,7 @@ final class DriveCar {
 /// at first and soft at the end. The other arrow pressed: straight through the middle into the other bite.
 final class DriveHands {
     var turn: Float = 0
-    var old: Bool = !DriveCar.feel("-old-steer"), full: Bool = false
+    var old: Bool = !DriveCar.feel("-old-steer"), full: Bool = false, newFeel: Bool = DriveCar.feel("-feel-old")
     func steer(_ want: Float, _ speed: Float, _ dt: Float) -> Float {
         let quick: Float = min(1, abs(speed) / 55)
         if old {
@@ -678,7 +682,11 @@ final class DriveHands {
         }
         // (with the full steering help an arrow is a speed across the road, the same at any speed: a larger first bite)
         let bite: Float = full ? 0.6 : 0.34 - 0.14 * quick, grow: Float = full ? 2.4 : 1.9 - 0.4 * quick
-        if abs(want) < 0.01 || want * turn < 0 {
+        // (the other arrow: through the middle at a hand's full pace. Until 25 December it crept up to the middle for a tenth of a second and stood there.
+        //  With the full help it still does: there an arrow is a move across the road, and tried with the quick way a lane change went 78 cm too far instead of 59)
+        if newFeel && !full && want * turn < 0 {
+            let toward: Float = turn > 0 ? -1 : 1, reach: Float = 13 * dt; let next: Float = turn + toward * reach; let past: Float = max(0, reach - abs(turn)); turn = next * turn > 0 ? next : toward * min(past * 0.55, abs(want))
+        } else if abs(want) < 0.01 || want * turn < 0 {
             let fast: Float = abs(want) < 0.01 ? 0.055 : 0.03; turn *= exp(-dt / fast); let rest: Float = 0.35 * dt
             turn = abs(turn) <= rest ? 0 : turn - (turn > 0 ? rest : -rest)
         } else {
@@ -696,7 +704,7 @@ final class DriveHands {
 final class DriveShown {
     /// Now: the angle of the front wheels as drawn (radians, to the left +).
     private(set) var angle: Float = 0
-    private var part: Float = 0, letGo: Float = 9
+    private var part: Float = 0, letGo: Float = 9; var newFeel: Bool = DriveCar.feel("-feel-old")
     /// For drive-status.json ("steering"): the largest angle seen with nothing pressed for half a second (must be nought), the largest while something was, and for how long something was.
     private(set) var alone: Float = 0, held: Float = 0, pressed: Float = 0
     static func most(_ speed: Float) -> Float { return 0.09 + 0.33 / (1 + pow(abs(speed) / 14, 1.3)) }
@@ -704,7 +712,7 @@ final class DriveShown {
     func step(_ ask: Float, _ speed: Float, _ dt: Float) -> Float {
         let still: Bool = abs(ask) < 0.02; let want: Float = still ? 0 : max(-1, min(1, ask))
         // (a hand's pace: with the easing of the arrow before it, half the turn is there in an eighth of a second; let go, all of it is gone in a third, and then nothing moves any more)
-        part += (want - part) * (1 - exp(-dt * 18)); if still { let last: Float = 0.5 * dt; part = abs(part) <= last ? 0 : part - (part > 0 ? last : -last) }
+        let pace: Float = newFeel ? (still ? 26 : 42) : 18; part += (want - part) * (1 - exp(-dt * pace)); if still { let last: Float = 0.5 * dt; part = abs(part) <= last ? 0 : part - (part > 0 ? last : -last) }
         angle = part * DriveShown.most(speed); letGo = still ? letGo + dt : 0
         if still { if letGo > 0.5 { alone = max(alone, abs(angle)) } } else { held = max(held, abs(angle)); pressed += dt }
         return angle
@@ -753,9 +761,10 @@ final class DriveEye {
     var roadOn: Bool = false, roadYaw: Float = 0, roadBend: Float = 0, place: Float = 0, open: Float = 0
     /// And the road's smoothed direction where the camera hangs.
     var roadBack: Float = 0
-    /// How far the lens opens from a stand to 250 km/h (degrees). -lens-open X (0.5 to 2.4), to be compared on the phone; the road's pictures are 3 degrees higher than the usual lens above and below.
+    /// How far the lens opens from a stand to 250 km/h (degrees); since the evening of 25 December it goes on opening up to 317 km/h (1.9 there; -feel-old: it stopped at 250). -lens-open X (0.5 to 2.4), to be compared on the phone; the road's pictures are 3 degrees higher than the usual lens above and below.
     var lens: Float = 1.3
     private var swayNow: Float = 0
+    var newFeel: Bool = DriveCar.feel("-feel-old")
     /// Andrew, 25 December, 19:39: "bring the car to the centre of the screen". It stood a fifth of the half width to the right, by the pedals. The pictures look 9 degrees to the left of the road, 2.5 more or less is all they have: so the camera
     /// turns that far to the right and stands 0.76 m further right, and the car is in the middle. -car-right: as before.
     static let middle: Bool = !LaunchArgs.all.contains("-car-right")
@@ -781,13 +790,14 @@ final class DriveEye {
         }
         let slow: Float = 1 - exp(-dt * 2.4), calm: Float = 1 - exp(-dt * 4); pushNow += (ax - pushNow) * calm; push += (pushNow - push) * calm;          // (twice eased: a gear change does not reach it)
         swayNow += (sideways - swayNow) * (byRoad ? slow * 1.6 : 1); sway += (swayNow - sway) * slow; kick += (gas * min(1, sp / 15) - kick) * (1 - exp(-dt * 2))
-        let speedy: Float = min(1, sp / 70); far += (speedy - far) * slow; let opens: Float = byRoad ? lens * speedy + 0.1 * kick : 1.6 * speedy + 0.3 * kick; wide += (opens - wide) * (1 - exp(-dt * 0.9))
+        let topped: Float = min(1, sp / 88); let grows: Float = pow(topped, 1.2) * 1.45; let speedy: Float = min(1, sp / 70), opened: Float = newFeel ? grows : speedy; far += (speedy - far) * slow; let opens: Float = byRoad ? min(2.4, lens * opened) + 0.1 * kick : 1.6 * speedy + 0.3 * kick; wide += (opens - wide) * (1 - exp(-dt * 0.9))
         slope += (climb - slope) * (1 - exp(-dt * 4))
         // (its own height: the road's climb is given to it, so that only the ground's roughness has to be smoothed)
         let g: Float = 5; groundV += (g * g * (z - ground) - 2 * g * groundV) * dt; ground += (groundV + climb * u) * dt
         if abs(z - ground) > 3 { ground = z; groundV = 0 }
         // (Andrew, 24 December: under the brakes the car grew by a fifth on the screen, as if it stretched. Now by less than two per cent of the distance: only felt)
-        let pull: Float = film ? DriveCar.clamp(push * 0.012, -0.11, 0.11) : DriveCar.clamp(push * 0.09, -0.9, 0.75)
+        let drawn: Float = newFeel && push > 0 ? min(0.17, push * 0.02) : DriveCar.clamp(push * 0.012, -0.11, 0.11)          // (under gas a hand's breadth more: the car pulls away and the camera comes after)
+        let pull: Float = film ? drawn : DriveCar.clamp(push * 0.09, -0.9, 0.75)
         let reach: Float = back + pull + (film ? (byRoad ? 0.1 : 0.38) * far : 0), swing: Float = (lookYaw * lookYaw + lookPitch * lookPitch).squareRoot(), fw: Float = max(0, 1 - swing * 1.5)
         let behind: Float = DriveCar.clamp(1 - (abs(lookYaw) - 0.03) / 0.1, 0, 1), swung: Float = DriveCar.clamp(sway * (film ? (byRoad ? -0.012 : -0.02) : -0.05), -0.6, 0.6) * behind, side: Float = byRoad && film ? 0 : swung
         let ah: Float = hs + lookYaw; let ca: Float = cos(ah), sa: Float = sin(ah), flat: Float = reach * cos(lookPitch), low: Float = ground - z
@@ -1955,6 +1965,8 @@ final class DriveRenderer {
 final class DriveHaptics {
     private let engine: CHHapticEngine
     private var rumble: CHHapticAdvancedPatternPlayer?
+    /// The anti-lock's pulse is felt and no longer rattles (every full press of the brake sets it off); -feel-old: as before.
+    private let soft: Bool = DriveCar.feel("-feel-old")
     private var running = false, level: Float = 0, sharpness: Float = 0, quietFor: Float = 0, sinceSent: Float = 1, absClock: Float = 0, lastGear = 1, lastHit: Float = 0, clock: Float = 0, secondTick: Float = 0
     init?() {
         guard !LaunchArgs.all.contains("-no-haptics"), CHHapticEngine.capabilitiesForHardware().supportsHaptics, let e = try? CHHapticEngine() else { return nil }
@@ -1987,7 +1999,7 @@ final class DriveHaptics {
         }
         if secondTick > 0 { secondTick -= dt; if secondTick <= 0 { knock(0.3, 0.7) } }
         if struck > 0 { knock(0.35 + 0.65 * struck, 0.55 - 0.3 * struck) } else if bumped > 0, !waiting { knock(bumped, 0.2) }
-        if absOn, speed > 3, !waiting { absClock += dt; if absClock > 0.083 { absClock = 0; knock(0.4, 0.85) } } else { absClock = 0.083 }
+        if absOn, speed > 3, !waiting { absClock += dt; if absClock > 0.083 { absClock = 0; if soft { knock(0.24, 0.5) } else { knock(0.4, 0.85) } } } else { absClock = 0.083 }
         var want: Float = 0, sharp: Float = 0.3
         let uneven: Float = 0.75 + 0.25 * sin(clock * 37); let stones: Float = min(1, gravel) * min(1, speed / 10) * uneven * 0.5
         if stones > want { want = stones; sharp = 0.55 }
@@ -2090,6 +2102,8 @@ final class DriveMode {
         return ""
     }
     var steerIn: Float = 0, gas = false, brakePedal = false, leftHeld = false, rightHeld = false
+    /// How far the held pedals are down (1 but for -slide-pedals: DriveKeys).
+    var gasDepth: Float = 1, brakeDepth: Float = 1
     /// The level around the start is still arriving: the car waits (the self-driving test and its clock too).
     var waiting = false
     /// The car was put back at the start (the self-driving test's next lap): it waits there until that part of the level is drawn again.
@@ -2247,7 +2261,7 @@ final class DriveMode {
         if !DriveMode.helpGiven { car.laneHelp = SLSettings.shared.help == 0 ? 1 : (SLSettings.shared.help == 1 ? 0.5 : 0) }
         hands.full = car.newSteer && car.laneHelp > 0.75
         let arrow: Float = hands.steer(arrowWant, car.u, dt)
-        var steer = max(-1, min(1, steerIn + arrow)), th: Float = gas ? 1 : 0, br: Float = brakePedal ? 1 : 0
+        var steer = max(-1, min(1, steerIn + arrow)), th: Float = gas ? gasDepth : 0, br: Float = brakePedal ? brakeDepth : 0
         if auto {                                                       // two clean laps (pictures in the first; each lap's mean GPU time), then a part left out every 1.5 s
             if laps >= 2, !waiting { probeClock += dt }
             probe = laps < 2 || waiting ? -1 : (Int(probeClock / 1.5) % DriveMode.probeNames.count)
@@ -2699,7 +2713,7 @@ final class DriveMode {
         // the cloud's pictures reach only so far to the side and so far round: the camera leans on those limits softly, and in the far
         // lane or in a slide the car moves across the picture instead (without this the frame fell back to the level's own scenery)
         if chasing {
-            eye = camPos; camera.yaw = chase.yaw; camera.pitchUp = chase.pitch; fov = chase.fov + (seenOnly ? 2 * atan(ovalTan * 1320 / 2868) * 180 / Float.pi - 38.09 : 0); camera.eye = placeOf(chase.eye)
+            eye = camPos; camera.yaw = chase.yaw; camera.pitchUp = chase.pitch + tremble(sp); fov = chase.fov + (seenOnly ? 2 * atan(ovalTan * 1320 / 2868) * 180 / Float.pi - 38.09 : 0); camera.eye = placeOf(chase.eye)
         }
         if filmCam, let pb = Playback.shared {
             let turnedBy: Float = chase.steady ? max(swing, turnedOff) : swing; let free: Float = max(0, min(1, (turnedBy - 0.05) / 0.25))
@@ -2765,6 +2779,14 @@ final class DriveMode {
         box.endLine()
     }
 
+    /// -road-shake X (1: 0.7 of a pixel up and down at 300 km/h, none under 90): the road felt through the camera, as other racing games have it. Off as a rule: "nothing may wiggle or shake" (Andrew).
+    /// Made of slow swings that never step, so it cannot blink.
+    private static let shakes: Float = { let all: [String] = LaunchArgs.all; guard let k = all.lastIndex(of: "-road-shake") else { return 0 }; let x: Float = k + 1 < all.count ? (Float(all[k + 1]) ?? 1) : 1; return max(0, min(3, x)) }()
+    private func tremble(_ sp: Float) -> Float {
+        if DriveMode.shakes <= 0 { return 0 }
+        let fast: Float = max(0, min(1, (sp - 25) / 58)); let a: Float = sin(camT * 55) * 0.5, b: Float = sin(camT * 81 + 1.3) * 0.3, c: Float = sin(camT * 34 + 0.6) * 0.2
+        return (a + b + c) * fast * fast * 0.00037 * DriveMode.shakes
+    }
     /// A place given from the car's ground point (m), in the level's inches, rounded once only.
     private func placeOf(_ p: SIMD3<Float>) -> SIMD3<Float> {
         car.placed(); let k: Double = Double(inchesPerMetre), x: Double = (car.exact.x + Double(p.x)) * k, y: Double = (car.exact.y + Double(p.y)) * k, z: Double = (Double(car.z) + Double(p.z)) * k
@@ -2904,6 +2926,7 @@ final class DriveMarks {
 ///   -sound-only NAME[,NAME...]      only these are heard; -sound-without NAME[,NAME...]: all but these
 ///   -sound-log                      each single sound (a crack, a gear going in, a blow, a squeal's beginning ...) in the log with its moment and its cause; the last forty and the
 ///                                   number of each stand in drive-status.json, "sound", with or without it
+///   -engine-old                     the engine as until the evening of 25 December (DriveBaked.colour)
 ///   -old-hum                        the tyres' rush, the wind, the gears' whine, the rail's rush, the echo and the brakes as until noon of 25 December
 ///   -old-noise                      as on the morning of 25 December: cracks by chance whenever the gas is off, birds, insects, wind in the palms, breaking waves, poles, a loud echo
 enum SoundParts {
@@ -3180,6 +3203,26 @@ final class DriveBaked {
         }
         at[0] = p
     }
+    /// What the kept loops lack beside a real engine (want[23]; -engine-old: without). Measured (tools/drive_engine.py): with the foot off at 6,000 to 8,500 revs it was 3 to 5 dB louder than with a
+    /// third of the gas, so a touch of gas made it quieter; and below 4,500 revs next to nothing lay above 1,000 Hz, at full gas too. Now it is softest with the foot off, louder with every
+    /// bit of gas; the part above 900 Hz comes up at low revs and with little gas; and under load the intake's growl stands out, a broad band that climbs with the revs.
+    /// own[232]: the low part; 233 to 235: the three gains as they stand; 236, 237: the growl.
+    static func colour(_ own: UnsafeMutablePointer<Float>, _ mono: UnsafeMutablePointer<Float>, _ rpm: Float, _ load: Float, _ sr: Float, _ kCut: Float, _ m: Int) {
+        let high: Float = soft((rpm - 3800) / 2400), running: Float = soft((rpm - 1300) / 1200); let little: Float = load < 0.35 ? load / 0.35 : (1 - load) / 0.65, none: Float = max(0, 1 - load / 0.35), much: Float = max(0, (load - 0.35) / 0.65)
+        let part: Float = 1.5 * little * (1 - own[5]); let all: Float = (part - 5.0 * none) * high                          // decibels (in the seat a little gas was loud enough)
+        let atFull: Float = 6.5 - 5.5 * high, atThird: Float = 8.0 - 3.5 * high, atNone: Float = 2.0 - 2.0 * high
+        let up: Float = (atFull * much + atThird * little + atNone * none) * running
+        let gLow: Float = pow(10, all / 20), gHigh: Float = pow(10, (all + up) / 20), gGrowl: Float = 0.38 * load * running * (1 - 0.45 * high) * gLow
+        if own[233] <= 0 { own[233] = gLow; own[234] = gHigh; own[235] = gGrowl }
+        let one: Float = 1 / Float(m); let dLow: Float = (gLow - own[233]) * one, dHigh: Float = (gHigh - own[234]) * one, dGrowl: Float = (gGrowl - own[235]) * one
+        let note: Float = DriveVoice.note(330 + 0.045 * rpm, sr)
+        for k in 0..<m {
+            let x: Float = mono[k]; own[232] += (x - own[232]) * kCut; let low: Float = own[232]; let growl: Float = DriveVoice.ring(own + 236, x, note, 0.55)
+            own[233] += dLow; own[234] += dHigh; own[235] += dGrowl
+            mono[k] = low * own[233] + (x - low) * own[234] + growl * own[235]
+        }
+        for k in 232..<238 { if !own[k].isFinite { own[k] = 0 } }
+    }
     /// want: as DriveVoice.block (6, the crack, is taken here). own: this voice's memory: 0 revs, 1 load, 2 speed, 3 slide, 4 wet, 5 inside, 6 the crank (part of a cycle), 7 cycles gone by, 8 and 9 the cycle
     /// read from and the one before the jump, 10 how far the jump has come, 11 seconds to the next, 12 wander of the revs, 13 the anti-lock's beat, 14 to 25 three cracks, 26 filters, 32 the road loops' places,
     /// 40 their loudness, 48 the engine loops' loudness (84), 136 scratch.
@@ -3188,11 +3231,12 @@ final class DriveBaked {
         var x: UInt32 = seed.pointee; let revs: Int = Int(tab[1]), first: Float = tab[4], apart: Float = tab[5], mid: Float = tab[7]
         let loudOut: Float = tab[11] / 32767 * 0.92, loudIn: Float = tab[12] / 32767 * 0.86, loudPop: Float = tab[13] / 32767 * 2.8, loudRoad: Float = tab[14] / 32767
         let mono = own + 136, left = own + 168, right = own + 200; let kDull: Float = 1 - exp(-6.2831853 * 700 / sr), kSide: Float = 1 - exp(-6.2831853 * 900 / sr)
+        let fuller: Bool = want[23] > 0.5; let kCut: Float = 1 - exp(-6.2831853 * 900 / sr)
         if own[0] < 100 { own[0] = max(600, want[0]); own[11] = 0.4; own[10] = 1; own[5] = want[17] }
         if want[6] > 0 {                                                                    // a crack: one of ten, into an empty place or that of the oldest
             for c in 0..<3 { if own[14 + 3 * c] < 0.5 { own[15 + 3 * c] = 1_000_000 } }
             var k: Int = 0; if own[17 + 1] > own[14 + 1] { k = 1 }; if own[20 + 1] > max(own[14 + 1], own[17 + 1]) { k = 2 }; let v = own + (14 + 3 * k)
-            let dice: Int = Int(DriveVoice.bits(&x) >> 8), kinds: Int = Int(tab[9]); v[0] = Float(dice % kinds) + 1; v[1] = 0; v[2] = 0.15 + 0.95 * min(1, want[6]); want[6] = 0
+            let dice: Int = Int(DriveVoice.bits(&x) >> 8), kinds: Int = Int(tab[9]); v[0] = Float(dice % kinds) + 1; v[1] = 0; let softer: Float = fuller ? 0.62 : 1; v[2] = (0.15 + 0.95 * min(1, want[6])) * softer; want[6] = 0          // (the engine with the foot off is softer now, and the crack stays under it)
         }
         var done: Int = 0
         while done < n {
@@ -3203,7 +3247,7 @@ final class DriveBaked {
             let turn: Float = rpm / 120 / sr                                                 // cycles a sample
             // which loops, how loud
             let over: Float = max(300, rpm) / first; let steps: Float = log(over) / apart; let on: Float = max(0, min(Float(revs) - 1.0001, steps)); let i: Int = Int(on); let f: Float = soft((on - Float(i) - 0.2) / 0.6)
-            let low: Bool = load < mid; let t: Float = low ? load / mid : (load - mid) / (1 - mid); let j: Int = low ? 0 : 1; let ef: Float = even(f), et: Float = even(t)
+            let low: Bool = load < mid; let t0: Float = low ? load / mid : (load - mid) / (1 - mid); let t: Float = low && fuller && rpm > 1600 ? 0.3 * soft((rpm - 1600) / 900) * (1 - t0) + t0 : t0; let j: Int = low ? 0 : 1; let ef: Float = even(f), et: Float = even(t)
             let w0: Float = (1 - f) * ef, w1: Float = f * ef, v0: Float = (1 - t) * et, v1: Float = t * et
             // the reading jumps to another cycle now and then
             own[11] -= dt; if own[11] <= 0 && own[10] >= 1 { own[9] = own[8]; let dice: Int = Int(DriveVoice.bits(&x) >> 8); own[8] = Float(dice % 4096); own[10] = 0; own[11] = 0.3 + 0.5 * abs(DriveVoice.noise(&x)) }
@@ -3224,6 +3268,7 @@ final class DriveBaked {
                 }
             }
             var crank: Float = own[6] + turn * Float(m); if crank >= 1 { crank -= 1; own[7] += 1; if own[7] > 1_000_000 { own[7] = 0 } }; own[6] = crank
+            if fuller { colour(own, mono, rpm, load, sr, kCut, m) }
             // the exhaust's cracks
             for c in 0..<3 {
                 let v = own + (14 + 3 * c); if v[0] < 0.5 { continue }
@@ -3279,7 +3324,7 @@ final class DriveSound {
     init?(folder: URL) {
         bank.initialize(to: nil); own.initialize(repeating: 0, count: DriveBaked.room); given.initialize(repeating: 0, count: 3 * DriveSound.chunk); spent.initialize(repeating: 0, count: 2)
         want.initialize(repeating: 0, count: 24); st.initialize(repeating: 0, count: DriveVoice.room); seed.initialize(to: 0x2545_F491); want[0] = 900; st[0] = 900
-        want[20] = SoundParts.mask; want[21] = SoundParts.old ? 0 : 1; want[22] = SoundParts.oldHum ? 0 : 1; if SoundParts.mask != 0 { NSLog("CELLS SOUND only some parts are heard (%.0f)", Double(SoundParts.mask)) }
+        want[20] = SoundParts.mask; want[21] = SoundParts.old ? 0 : 1; want[22] = SoundParts.oldHum ? 0 : 1; want[23] = SoundParts.old || LaunchArgs.all.contains("-engine-old") ? 0 : 1; if SoundParts.mask != 0 { NSLog("CELLS SOUND only some parts are heard (%.0f)", Double(SoundParts.mask)) }
         try? AVAudioSession.sharedInstance().setCategory(.ambient); try? AVAudioSession.sharedInstance().setActive(true)
         let hw = engine.outputNode.outputFormat(forBus: 0).sampleRate; let rate: Double = hw >= 8000 ? hw : 48000
         guard let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: rate, channels: 2, interleaved: false) else { return nil }
