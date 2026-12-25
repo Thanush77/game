@@ -274,12 +274,13 @@ final class Playback {
     // them, however they were drawn, get the same. Against a photograph of such a road ours was milky: asphalt in the sun at 52 % grey, the sky at 68 %, the jungle's inside lit like its leaves. Now: shade deeper but not black (0.20 -> 0.16, 0.07 -> 0.06),
     // asphalt a little darker, the lightest tenth of the clouds held back so that they keep their folds, sunlit things a touch warmer, shade a touch cooler, blue sky and water deeper, leaves no greener than they were. What was white stays white.
     // k: the curve over its own brightness (0.95 y (1-y) (y - 0.62) y / (y + 0.12) less a small dent under the clouds' light), as five products. In half precision off by less than half a step of the screen. -look X (0: as before)
-    fragment PBA lk_frag(PBF in [[stage_in]], constant float4 &much [[buffer(1)]], half4 now [[color(0)]]) {
+    struct LKO { half4 colour [[color(0)]]; };
+    fragment LKO lk_frag(PBF in [[stage_in]], constant float4 &much [[buffer(1)]], half4 now [[color(0)]]) {
         half3 c = now.rgb; half y = dot(c, half3(0.25h, 0.62h, 0.13h)), u = 2.0h * y - 1.0h, k = ((((-0.2773h * u + 0.2986h) * u + 0.1406h) * u - 0.2640h) * u + 0.1522h) * u + 0.9509h, br = c.b - c.r;
         half shade = saturate(1.125h - 2.5h * y), lit = saturate(2.2h * y - 0.65h) * saturate(0.4h - 5.0h * br) * (1.0h - 0.5h * saturate(6.0h * y - 4.9h)), sky = saturate(6.0h * br - 0.35h) * saturate(4.0h * y - 1.4h), leaf = saturate(6.0h * (c.g - max(c.r, c.b))); shade *= shade;
         half3 o = c * (k * (1.0h - 0.05h * sky)) * (half3(1.0h) + shade * half3(-0.045h, -0.005h, 0.05h) + lit * half3(0.035h, 0.0h, -0.05h)); half l = dot(o, half3(0.25h, 0.62h, 0.13h));
         o = saturate(l + (o - l) * (1.10h + 0.12h * sky - 0.20h * leaf)); half grain = half((fract(52.9829189 * fract(dot(floor(in.position.xy), float2(0.06711056, 0.00583715)))) - 0.5) / 255.0);          // (half a step of the screen to and fro: no bands in the sky)
-        PBA r; r.colour = float4(float3(c + half(much.x) * (o + grain - c)), 1.0); return r; }
+        LKO r; r.colour = half4(c + half(much.x) * (o + grain - c), 1.0h); return r; }
     // the two views, read back from the tile and mixed (no copy, no second pass; m.y below 0: straight onto the screen, nothing comes after)
     fragment PBA pb_mix(PBF in [[stage_in]], constant float4 &m [[buffer(1)]], float4 a [[color(0)]], float4 b [[color(1)]]) {
         float wa = (1.0 - m.x + 0.03) * a.a * a.a, wb = (m.x + 0.03) * b.a * b.a; PBA o; o.colour = float4((a.rgb * wa + b.rgb * wb) / max(wa + wb, 1e-9), 1.0); if (m.y < 0.0) o.colour.rgb = float3(lf_dark(half3(o.colour.rgb))); return o;
@@ -318,7 +319,8 @@ final class Playback {
     static inline float2 sm_into(float2 at, constant SMU &q, constant PMB &m, constant float *to) { if (q.even.z > 0.5) return at * q.even.xy;
         float2 c = clamp(at, float2(0.0), m.size.xy - 0.01); int2 i = int2(c); float2 t = c - float2(i); constant float *down = to + int(m.size.x) + 1; return float2(mix(to[i.x], to[i.x + 1], t.x), mix(down[i.y], down[i.y + 1], t.y)); }
     static inline float sm_near(depth2d<float> far, float2 e, constant SMU &q, constant PMB &m, constant float *to) { float2 p = clamp(sm_into((float2(e.x, -e.y) * 0.5 + 0.5) * m.size.xy, q, m, to), float2(0.0), q.used.xy - 1.0); float d = (far.read(uint2(p)) - 0.2) * 1.25; return d > 0.9995 ? 0.0 : (1.0 - d) * m.size.w; }
-    static inline half3 sm_read(texture2d<half> pic, sampler s, float2 p, constant SMU &q) { return pic.sample(s, clamp(p, float2(0.5), q.used.xy - 0.5) * q.used.zw, level(0.0)).rgb; }
+    // (never its outermost two columns and rows: with fewer pixels toward the edges the scenery ends inside them, and black cells stood along the frame's right rim: drive-shot-3 of 25 December, 18:43)
+    static inline half3 sm_read(texture2d<half> pic, sampler s, float2 p, constant SMU &q) { return pic.sample(s, clamp(p, float2(1.5), q.used.xy - 2.5) * q.used.zw, level(0.0)).rgb; }
     static inline half3 sm_round(texture2d<half> pic, sampler s, float2 p, constant SMU &q) { return (sm_read(pic, s, p + 1.0, q) + sm_read(pic, s, p - 1.0, q) + sm_read(pic, s, p + float2(1.0, -1.0), q) + sm_read(pic, s, p + float2(-1.0, 1.0), q)) * 0.25h; }
     struct SMO { half4 colour [[color(0)]]; };
     // Every second frame the scenery is not drawn anew: the one of the frame before is moved to where the camera is now (25 December, 10:30; a 120th of a second is 70 cm of road at 300 km/h). For each pixel: which place of the world lies there, by
@@ -359,7 +361,7 @@ final class Playback {
     }
     // ---- The two done one after the other (25 December, evening). Until now a moved frame looked for its place in the old picture and smeared there: the old picture has a trunk's soft edge where the trunk was, not where it is, so its new edges were hard,
     // crowns fell apart into dots, and a dotted hair stood where each trunk and pole had been. Now sm_move makes the frame as it would have been drawn, with how near each pixel is in its alpha (its root: eight bits are plenty), and sm_smear2 smears that as it
-    // does a drawn one. On two places of the road, straight ahead and swung round, 70 cm further on: hairs and dots against a frame really drawn there 1.4 % of the pixels instead of 2.7. -move-once: as before
+    // does a drawn one. At five places of the road, straight ahead and swung round, 70 cm further on (worked out on the CPU): hairs and dots against a frame really drawn there on 2.4 % of the pixels instead of 5.2. -move-once: as before
     // (the nearest of the four pixels round a place, for the price of one look: a leaf thinner than the looks are apart is found)
     static inline float sm_most(float4 d) { float n = min(min(d.x, d.y), min(d.z, d.w)); n = (n - 0.2) * 1.25; return n > 0.9995 ? 0.0 : 1.0 - n; }
     static inline float2 sm_uv(float2 e, constant SMU &q, constant PMB &m, constant float *to) { return clamp(sm_into((float2(e.x, -e.y) * 0.5 + 0.5) * m.size.xy, q, m, to), float2(1.0), q.used.xy - 1.0) * q.used.zw; }
