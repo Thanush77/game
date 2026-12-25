@@ -2129,6 +2129,10 @@ final class DriveMode {
     /// How far behind (radians) each wheel's blurred copies trail: 0 while it turns slowly enough to be seen sharp.
     private(set) var wheelBlur = [Float](repeating: 0, count: 4); private var lastGear = 1; private var rhythmClock: Float = 0, rhythmBrakes = false; private static let rhythm: Bool = LaunchArgs.all.contains("-rhythm"); private var popSeed: UInt32 = 77
     private var gearHeard = 1
+    /// When the exhaust cracks; how loud the car is altogether (0 to 1: it comes up from nothing when the car is set down somewhere, and idles softer once it has stood for a while); what is sounding.
+    private let afterfire = DriveAfterfire(); private var carLoud: Float = 0; private var criedFor = 0, scraped = false, onStones = false
+    /// The game comes back from a menu: the gas was let go by the menu, not by the player.
+    func soundRests() { afterfire.rest(); carLoud = 0 }          // (and the car comes up again from nothing)
     private let newTouch: Bool = DriveCar.feel("-old-haptics"); private var lastHit: Float = 0, lastGravel: Float = 0, lastPressed: Float = 0
     var fov: Float = 52
     var lapStart = CACurrentMediaTime()
@@ -2189,6 +2193,7 @@ final class DriveMode {
         car.pos = SIMD2(p.x, p.y); car.z = p.z - 1.2; car.yaw = route.yaws[k]; car.rest()
         routeIndex = k; camHd = car.yaw; chase.ready = false; car.pitch = route.climbs[k]; started = false; lapStart = CACurrentMediaTime(); marks.lift(); smoke.clear(); roadRoll = 0; wheelTwist = 0
         dustNow = SIMD4<Float>(0, 0, 0, 0); weight.rest(); launchClock = 0; launchStop = false
+        afterfire.rest(); if !SoundParts.old { carLoud = 0 }
         timing = false; lapClock = 0; finishedFor = -1; finishIndex = min(route.points.count - 130, k + 1000)
         if newCamera, let e = Playback.shared?.ends { finishIndex = max(k + 1, pointPast(e.last, 5)) }
     }
@@ -2208,6 +2213,13 @@ final class DriveMode {
             lookYaw = max(-most, min(most, lookYaw - dx * turnBy)); lookPitch = max(-0.3, min(0.3, lookPitch + dy * tipBy)); return
         }
         lookYaw -= dx * 0.0085; lookPitch = max(-0.12, min(1.0, lookPitch + dy * 0.005))
+    }
+
+    /// The sounds that go on for a while: their beginnings, for the log.
+    private func hear(_ cry: Float, spin: Float, edge: Float, speed: Float) {
+        if cry > 0.34, speed > 1 { if criedFor == 0 { let why: String = car.slide >= cry ? "the tyres slide" : (spin >= cry ? "the wheels spin" : (edge >= cry ? "near the tyres' limit in a bend" : "the brakes' anti-lock")); SoundLog.shared.note("squeal", cry, why + ", \(Int(speed * 3.6)) km/h") }; criedFor = 60 } else if criedFor > 0 { criedFor -= 1 }
+        let along: Bool = car.scrape > 0.05; if along, !scraped { SoundLog.shared.note("scrape", car.scrape, "along a rail") }; scraped = along
+        let stones: Bool = onGravel > 0 && speed > 2; if stones, !onStones { SoundLog.shared.note("stones", 1, "a wheel on the shoulder") }; onStones = stones
     }
 
     /// One frame: input, physics (4 sub-steps), the road's edges, the ground, the camera.
@@ -2422,13 +2434,16 @@ final class DriveMode {
         // high revs with the throttle shut, single pops, five a second at most.
         do {
             var bang: Float = 0; let quickNow: Bool = !waiting && abs(car.u) > 4
-            if quickNow && car.gearNow > lastGear && car.rpm > 5800 && car.throttle > 0.6 { bang = 1 }
+            if !SoundParts.old {
+                let away: Int = waiting || car.parked ? 1 : 0, up: Bool = car.gearNow > lastGear; bang = afterfire.step(car.throttle, car.rpm, car.u, car.gearNow, lastGear, away, dt)
+                if bang > 0 { SoundLog.shared.note("crack", bang, up ? "change up at full gas, \(Int(car.rpm)) rpm" : "gas let go at high revs, \(Int(car.rpm)) rpm") }
+            } else if quickNow && car.gearNow > lastGear && car.rpm > 5800 && car.throttle > 0.6 { bang = 1 }
             else if quickNow && car.gearNow < lastGear && car.rpm > 4200 { bang = 0.6 }
             else if quickNow && car.throttle < 0.05 && car.rpm > 4600 {
                 popSeed = popSeed &* 1_664_525 &+ 1_013_904_223; let dice: Float = Float(popSeed >> 8) / Float(1 << 24)
                 if dice < dt * 5 * min(1, (car.rpm - 4600) / 1500) { bang = 0.45 + 0.35 * dice / max(dt * 5, 0.0001) }
             }
-            if bang > 0 { renderer.flame = max(renderer.flame, bang); sound?.pop(bang) }
+            if bang > 0 { renderer.flame = max(renderer.flame, SoundParts.old ? bang : min(1, bang * 5)); sound?.pop(bang); if SoundParts.old { SoundLog.shared.note("crack", bang, "as before: gas \(car.throttle), \(Int(car.rpm)) rpm, gear \(lastGear) to \(car.gearNow)") } }
             else { renderer.flame *= exp(-dt * 13); if renderer.flame < 0.02 { renderer.flame = 0 } }
         }
         lastGear = car.gearNow
@@ -2559,15 +2574,18 @@ final class DriveMode {
             // standing with no foot on a pedal for a quarter of a minute, the engine stops (as a modern car's does) and starts again with the throttle
             if spNow < 0.3, car.throttle < 0.02, car.revs < 0.02 { standing += dt } else { standing = 0 }
             if snd.fresh {
-                let cry: Float = max(max(car.slide, edge * 0.7), max(spinNoise, car.absOn && spNow > 4 ? 0.5 : 0))
-                snd.set(rpm: car.rpm, load: load, speed: spNow, slide: cry, wet: wetNow, volume: standing > 14 ? 0 : 1)
+                let edgeCry: Float = edge * (SoundParts.old ? 0.7 : 0.3); let cry: Float = max(max(car.slide, edgeCry), max(spinNoise, car.absOn && spNow > 4 ? 0.5 : 0))
+                let loudWant: Float = standing > 14 ? 0.6 : 1; carLoud += max(-dt / 6, min(dt / 0.4, loudWant - carLoud))          // (until 25 December the engine was gone at a stroke after 14 s)
+                snd.set(rpm: car.rpm, load: load, speed: spNow, slide: cry, wet: wetNow, volume: SoundParts.old ? (standing > 14 ? 0 : 1) : carLoud)
                 let wheelTurns: Float = abs(car.u) / car.wheelR / 6.2831853
                 snd.more(scrape: car.scrape, side: car.railSide, shaft: wheelTurns * DriveCar.finalDrive, antiLock: car.absOn, sea: Alive.shared == nil ? 1 : 0)
                 let changed: Bool = car.gearNow != gearHeard; gearHeard = car.gearNow
-                snd.car(brakes: car.brFoot * min(1, spNow / 4), place: 0.85, gear: changed && spNow > 1 && !waiting ? 0.7 : 0)
+                snd.car(brakes: car.brFoot * min(1, spNow / 4), place: SoundParts.old ? 0.85 : 0.45, gear: changed && spNow > 1 && !waiting ? (SoundParts.old ? 0.7 : 0.45) : 0)
+                if changed, spNow > 1, !waiting { SoundLog.shared.note("clack", 0.45, "gear \(car.gearNow)") }
+                hear(cry, spin: spinNoise, edge: edgeCry, speed: spNow)
                 let acrossNow: Float = car.railOn ? simd_dot(car.pos - car.railPoint, car.railNormal) : 0; let toRight: Float = car.railOn ? car.railGap + acrossNow : 0, toLeft: Float = car.railOn ? car.railGap - acrossNow : 0
                 snd.place(inside: camMode == 4 ? 1 : (camMode == 3 ? 0.35 : 0), right: toRight, left: toLeft)
-                if struck > 0 { snd.blow(struck) }; if bumped > 0 { snd.bump(bumped) }
+                if struck > 0 { snd.blow(struck); SoundLog.shared.note("blow", struck, "against a rail, \(Int(spNow * 3.6)) km/h") }; if bumped > 0 { snd.bump(bumped); SoundLog.shared.note("bump", bumped, onGravel > 0 ? "a wheel over the asphalt's edge" : "the springs at their end") }
             } else { snd.set(rpm: car.rpm, load: load, speed: spNow, slide: slideNoise, wet: wetNow, volume: standing > 14 ? 0 : 1) }
         }
         if !SLLife.on { birds.step(dt: dt, route: route, car: SIMD3(car.pos.x, car.pos.y, car.z), index: routeIndex) { [weak self] x, y, z in
@@ -2863,6 +2881,65 @@ final class DriveMarks {
     }
 }
 
+/// The parts of the sound by name, to find one on the phone:
+///   -sound-only NAME[,NAME...]      only these are heard; -sound-without NAME[,NAME...]: all but these
+///   -sound-log                      each single sound (a crack, a gear going in, a blow, a squeal's beginning ...) in the log with its moment and its cause; the last forty and the
+///                                   number of each stand in drive-status.json, "sound", with or without it
+///   -old-noise                      as on the morning of 25 December: cracks by chance whenever the gas is off, birds, insects, wind in the palms, breaking waves, poles, a loud echo
+enum SoundParts {
+    static let names: [String] = ["engine", "cracks", "whine", "clack", "road", "squeal", "wind", "water", "rail", "bump", "brakes", "echo", "shore", "leaves", "insects", "birds", "gulls", "rush", "poles", "stones", "cars", "beeps"]
+    private static let groups: [String: [String]] = ["afterfire": ["cracks"], "gears": ["whine", "clack"], "tyres": ["road", "squeal", "stones"], "tires": ["road", "squeal", "stones"], "sea": ["shore"], "forest": ["leaves", "insects", "birds"],
+                                                     "coast": ["shore", "leaves", "insects", "birds", "gulls", "rush", "poles", "stones", "cars"], "car": ["engine", "cracks", "whine", "clack", "road", "squeal", "wind", "water", "rail", "bump", "brakes", "echo"]]
+    static let old: Bool = LaunchArgs.all.contains("-old-noise")
+    private static func bits(_ flag: String) -> Int {
+        let all: [String] = LaunchArgs.all; guard let k = all.lastIndex(of: flag), k + 1 < all.count else { return 0 }
+        var out: Int = 0
+        for q in all[k + 1].split(separator: ",") { let one: String = String(q); let list: [String] = groups[one] ?? [one]
+            for n in list { if let i = names.firstIndex(of: n) { out |= 1 << i } else { NSLog("CELLS SOUND there is no part called %@", n) } } }
+        return out
+    }
+    /// One bit for each part to be heard; 0: all of them (DriveVoice.part reads it).
+    static let mask: Float = {
+        let only: Int = bits("-sound-only"), without: Int = bits("-sound-without"); if only == 0 && without == 0 { return 0 }
+        let every: Int = (1 << names.count) - 1; let from: Int = only == 0 ? every : only; let left: Int = from & ~without
+        return Float(left == 0 ? 1 << names.count : left)                        // (nothing left: a bit no part has)
+    }()
+    static func heard(_ name: String) -> Bool { guard let i = names.firstIndex(of: name) else { return true }; return DriveVoice.part(mask, i) > 0.5 }
+}
+
+/// Every sound that begins at one moment, with its cause (main thread only).
+final class SoundLog {
+    static let shared = SoundLog(); private static let spoken: Bool = LaunchArgs.all.contains("-sound-log")
+    private var counts: [String: Int] = [:], last: [String] = []; private let from: Double = CACurrentMediaTime()
+    func note(_ what: String, _ level: Float, _ why: String) {
+        let at: Double = CACurrentMediaTime() - from; counts[what, default: 0] += 1; let line: String = String(format: "%.2f s %@ %.2f: %@", at, what, Double(level), why)
+        last.append(line); if last.count > 40 { last.removeFirst() }
+        if SoundLog.spoken { NSLog("CELLS SOUND-LOG %@", line) }
+    }
+    var status: [String: Any] { return ["counts": counts, "last": last, "old": SoundParts.old, "mask": Double(SoundParts.mask)] }
+}
+
+/// When the exhaust cracks (since 25 December, noon; before: by chance, up to five times a second, all the while the gas was off above 4,600 revs, and at every change down;
+/// -old-noise). A steady speed is held here by letting go of a button again and again, so that was one crack after another, louder than the engine. Now: one or two, soft, just after
+/// the gas is let go when the engine had pulled hard at high revs for a second and more, and then none for eight seconds; and a dull one under the noise of a change up at full gas.
+/// step() gives how hard it cracks in this frame (0: not).
+final class DriveAfterfire {
+    private var pulled: Float = 0, calm: Float = 0, wait: Float = 0, left: Int = 0, before: Float = 0; private var seed: UInt32 = 77
+    /// The car was put somewhere, or the game comes back from a menu.
+    func rest() { pulled = 0; left = 0; wait = 0; before = 0 }
+    private func dice() -> Float { seed = seed &* 1_664_525 &+ 1_013_904_223; let k: UInt32 = seed >> 8; return Float(k) / 16_777_216.0 }
+    func step(_ gas: Float, _ rpm: Float, _ speed: Float, _ gear: Int, _ was: Int, _ waiting: Int, _ dt: Float) -> Float {
+        calm = max(0, calm - dt); if waiting != 0 || abs(speed) < 8 { rest(); return 0 }
+        let letGo: Bool = gas < 0.05 && before >= 0.05; before = gas
+        if gas > 0.7 && rpm > 5400 { pulled = min(1.6, pulled + dt) } else if gas >= 0.05 { pulled = max(0, pulled - dt * 0.5) }
+        if gear > was && gas > 0.6 && rpm > 5800 { left = 0; return 0.18 }
+        if letGo { let ripe: Bool = pulled > 1 && rpm > 6000 && calm <= 0; if ripe { left = dice() < 0.5 ? 1 : 2; wait = 0.10 + 0.14 * dice(); calm = 8 }; pulled = 0 }
+        if gas >= 0.05 || rpm < 5000 { left = 0 }
+        if left > 0 { wait -= dt; if wait <= 0 { left -= 1; wait = 0.16 + 0.25 * dice(); return 0.06 + 0.10 * dice() } }
+        return 0
+    }
+}
+
 /// The car's voice of 24 December, afternoon (-old-sound; also when sound.bin is not there), made as it plays, no recordings. Since 25 December the engine, the tyres and the
 /// wind come from DriveBaked below, laid in here (`given`); the rail, blows, brakes, the gears' whine, water and the echo are still made here.
 /// The engine: six cylinders fire one after another, each a push of gas (up in a third of a millisecond, down in one or two, none quite like the
@@ -2871,7 +2948,8 @@ final class DriveMarks {
 /// straight-cut gears, which goes with the wheels and not with the engine. The throttle shut at high revs: the pushes stumble, and unburnt fuel
 /// cracks in the pipes. Then the tyres (the road's rush, the squeal of a sliding one), the wind, the steel of the rail, blows and bumps.
 /// One block at a time on the sound thread: no memory asked for, no locks.
-/// want[20]: 0 everything, else the parts to be heard, one bit each (SoundParts: -sound-only, -sound-without).
+/// want[20]: 0 everything, else the parts to be heard, one bit each (SoundParts: -sound-only, -sound-without). want[21]: 1 since 25 December, noon: no cracks by chance, no hiss of
+/// water on a road that is dry in the pictures, a softer and steadier echo (0: -old-noise).
 final class DriveVoice {
     /// Is this part to be heard? 1 or 0.
     static func part(_ only: Float, _ bit: Int) -> Float { let o: Int = Int(only); if o == 0 { return 1 }; let q: Int = (o >> bit) & 1; return Float(q) }
@@ -2893,6 +2971,7 @@ final class DriveVoice {
                       _ given: UnsafePointer<Float>, _ have: Bool) {
         let one: Float = 1 / sr, tau: Float = 6.2831853; var x: UInt32 = seed.pointee
         let o: Float = want[20]; let pWhine: Float = part(o, 2), pClack: Float = part(o, 3), pRoad: Float = part(o, 4), pSqueal: Float = part(o, 5), pWind: Float = part(o, 6), pWater: Float = part(o, 7), pRail: Float = part(o, 8), pBump: Float = part(o, 9), pBrakes: Float = part(o, 10), pEcho: Float = part(o, 11)
+        let now21: Bool = want[21] > 0.5
         let pOwn: Float = max(max(part(o, 0), part(o, 1)), pWhine)                          // (the engine itself, not only its echo)
         if st[0] < 100 { st[0] = 900 }                                               // the first block
         let ease: Float = 1 - exp(-one / 0.022), easeLoad: Float = 1 - exp(-one / 0.014), easeSlow: Float = 1 - exp(-one / 0.09)
@@ -2921,7 +3000,7 @@ final class DriveVoice {
         var share: Float = 1, back1: Float = 0, back2: Float = 0, loud1: Float = 0, loud2: Float = 0
         if have {
             let gone: Float = speed0 * Float(n) * one / 6; var along: Float = st[100] + gone; if along >= 4096 { along -= 4096 }; st[100] = along
-            let at: Int = Int(along); let part: Float = along - Float(at); let ha: Int = (at * 7919 + 13) % 101; let hb: Int = (at * 7919 + 7932) % 101; let a: Float = Float(ha) * 0.01, b: Float = Float(hb) * 0.01; let soft: Float = part * part * (3 - 2 * part); let here: Float = a + (b - a) * soft; share = 0.35 + 1.3 * here
+            let at: Int = Int(along); let part: Float = along - Float(at); let ha: Int = (at * 7919 + 13) % 101; let hb: Int = (at * 7919 + 7932) % 101; let a: Float = Float(ha) * 0.01, b: Float = Float(hb) * 0.01; let soft: Float = part * part * (3 - 2 * part); let here: Float = a + (b - a) * soft; share = now21 ? 0.8 + 0.4 * here : 0.35 + 1.3 * here
             let d1: Float = want[18], d2: Float = want[19]
             if d1 > 0 { let far: Float = 25 + 4 * d1 * d1; let way: Float = far.squareRoot() - 5; back1 = way * sr / 343; let near: Float = 0.5 / (1 + d1 * 0.45); loud1 = near * thrown }
             if d2 > 0 { let far: Float = 25 + 4 * d2 * d2; let way: Float = far.squareRoot() - 5; back2 = way * sr / 343; let near: Float = 0.5 / (1 + d2 * 0.45); loud2 = near * thrown }
@@ -2947,7 +3026,7 @@ final class DriveVoice {
             }
             st[16] = f
             // fuel cracking in the pipes: asked for by the game with its flame, and by itself while the engine is held back at high revs
-            if off > 0.2 { let chance: Float = off * 9 * one; if abs(n2) > 1 - chance { st[60] = max(st[60], 0.12 + 0.3 * abs(n1)); st[61] = 0 } }
+            if off > 0.2 && !now21 { let chance: Float = off * 9 * one; if abs(n2) > 1 - chance { st[60] = max(st[60], 0.12 + 0.3 * abs(n1)); st[61] = 0 } }
             var crack: Float = 0
             if st[60] > 0.004 { st[61] += one; let up: Float = 1 - exp(-st[61] * 1300); crack = st[60] * up; st[60] *= 1 - one * (st[61] < 0.012 ? 14 : 55); st[22] += (n1 - st[22]) * kHiss; crack *= st[22] * 1.7 + sin(tau * 118 * st[61]) * 0.5 }
             // each three into its own pipe; the pipe's open end throws a part of it back, turned over and duller
@@ -2970,7 +3049,7 @@ final class DriveVoice {
             // the road under the tyres, and the water on it
             st[42] += (n1 - st[42]) * kRoad; st[43] += (st[42] - st[43]) * kLow; st[44] += (n2 - st[44]) * kRoad; st[45] += (st[44] - st[45]) * kLow
             st[46] += (n1 - st[46]) * kHiss; st[47] += (n2 - st[47]) * kHiss
-            let water: Float = st[4] * splash * splash * 0.045 * pWater; let rushL: Float = st[42] - st[43], rushR: Float = st[44] - st[45]
+            let wetHere: Float = now21 ? max(0, st[4] - 0.3) : st[4]; let water: Float = wetHere * splash * splash * 0.045 * pWater; let rushL: Float = st[42] - st[43], rushR: Float = st[44] - st[45]
             var outL: Float = rushL * roadLoud + (n1 - st[46]) * water, outR: Float = rushR * roadLoud + (n2 - st[47]) * water
             // the wind, which comes and goes a little
             st[48] += (n2 - st[48]) * kWind; st[49] += (st[48] - st[49]) * kWind2; st[50] += (n1 - st[50]) * kWind; st[51] += (st[50] - st[51]) * kWind2; st[52] += (n1 - st[52]) * kSlow
@@ -3163,6 +3242,7 @@ final class DriveSound {
     init?(folder: URL) {
         bank.initialize(to: nil); own.initialize(repeating: 0, count: DriveBaked.room); given.initialize(repeating: 0, count: 3 * DriveSound.chunk); spent.initialize(repeating: 0, count: 2)
         want.initialize(repeating: 0, count: 24); st.initialize(repeating: 0, count: DriveVoice.room); seed.initialize(to: 0x2545_F491); want[0] = 900; st[0] = 900
+        want[20] = SoundParts.mask; want[21] = SoundParts.old ? 0 : 1; if SoundParts.mask != 0 { NSLog("CELLS SOUND only some parts are heard (%.0f)", Double(SoundParts.mask)) }
         try? AVAudioSession.sharedInstance().setCategory(.ambient); try? AVAudioSession.sharedInstance().setActive(true)
         let hw = engine.outputNode.outputFormat(forBus: 0).sampleRate; let rate: Double = hw >= 8000 ? hw : 48000
         guard let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: rate, channels: 2, interleaved: false) else { return nil }
@@ -3249,13 +3329,14 @@ final class DriveSound {
             return noErr
         }
         engine.attach(node); engine.connect(node, to: engine.mainMixerNode, format: format)
+        if SL.menu, !SoundParts.old { engine.mainMixerNode.outputVolume = 0 }          // (the start screen brings it up: until 25 December the engine was heard for a moment while the app loaded)
         do { try engine.start() } catch { return nil }
         if fresh, DriveCar.feel("-old-sound") { fetch(folder) } else { NSLog("CELLS SOUND the older voice (asked for)") }
-        // a call, a plugged headset, or the app coming back: the sound starts again
+        // a call, a plugged headset, or the app coming back: the sound starts again, from nothing
         let c = NotificationCenter.default
-        watchers.append(c.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in try? self?.engine.start() })
+        watchers.append(c.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in self?.st[5] = 0; try? self?.engine.start() })
         watchers.append(c.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
-            guard let self = self, !self.engine.isRunning else { return }; try? AVAudioSession.sharedInstance().setActive(true); try? self.engine.start() })
+            guard let self = self, !self.engine.isRunning else { return }; try? AVAudioSession.sharedInstance().setActive(true); self.st[5] = 0; try? self.engine.start() })
     }
     deinit { for w in watchers { NotificationCenter.default.removeObserver(w) }; engine.stop(); want.deallocate(); st.deallocate(); seed.deallocate(); bank.deallocate(); own.deallocate(); given.deallocate(); spent.deallocate(); bankFree?.deallocate() }
     private func fetch(_ folder: URL) {

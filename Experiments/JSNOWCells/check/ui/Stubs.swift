@@ -11,14 +11,16 @@ final class SLHitch { static func note(_ t: String) {} }
 enum LaunchArgs { static var all: [String] = ["-drive", "-ui-shots", "-silent"] }
 struct DriveRoute { var points: [SIMD3<Float>]; var yaws: [Float] }
 final class DriveCar { var u: Float = 25.6, v: Float = 0, r: Float = 0, yaw: Float = 0, rpm: Float = 6100, speedKmh: Float = 92, throttle: Float = 1; var gear = 3; var absOn = false, escOn = false, tcOn = false }
+enum SoundParts { static let old = false; static func heard(_ n: String) -> Bool { return true } }
+final class SoundLog { static let shared = SoundLog(); func note(_ what: String, _ level: Float, _ why: String) {} }
 final class DriveSound { private let engine = AVAudioEngine(); fileprivate init() {} }
-final class AliveSound { private let engine = AVAudioEngine(); fileprivate init() {} }
+final class AliveSound { private let engine = AVAudioEngine(); fileprivate init() {}; func still() {} }
 final class Alive { static var shared: Alive?; private var sound: AliveSound? }
 final class DriveHaptics { private var rumble: CHHapticAdvancedPatternPlayer?; private var level: Float = 0; func knock(_ a: Float, _ b: Float) {} }
 final class Playback { private let quiet = OperationQueue(); private var allHeld = true; static var shared: Playback?; static var rules = true, drawing = true; var ringOpen: Float = 0; var ring: [Int] = []; static var carBox = SIMD4<Float>(0, 0, 0, 0)
     var ends: (first: SIMD3<Float>, last: SIMD3<Float>, forward: SIMD3<Float>, headFirst: SIMD3<Float>)? }
 final class DriveMode { var route: DriveRoute; let car = DriveCar(); var auto = false, waiting = false, gas = false, needsGround = false; var timerText = "", routeIndex = 520; var lookYaw: Float = 0, lookPitch: Float = 0, lookIdle: Float = 0; var looking = false; static let lookStart: Float = 0; let sound: DriveSound? = nil; let haptics: DriveHaptics? = nil
-    init(_ r: DriveRoute) { route = r }; func reset(at i: Int) { routeIndex = i }; func startPoint() -> Int { return 0 } }
+    init(_ r: DriveRoute) { route = r }; func reset(at i: Int) { routeIndex = i }; func soundRests() {}; func startPoint() -> Int { return 0 } }
 /// Telegram as the store's screen sees it: says what the picture is to show, sends nothing.
 final class TelegramLink: ObservableObject {
     static let shared = TelegramLink(); enum Step { case starting, phone, code, password, ready, failed }; struct Kept { let file: Int, bytes: Int }
