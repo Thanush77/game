@@ -194,7 +194,15 @@ fi
 if [[ "$ARGS" == *-film* ]]; then          # the game films itself (Film.swift): until it says that all its films are done, ten minutes at most
   sleep 25; for i in {1..60}; do sleep 10; xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/film-done.txt --destination $OUT/film-done.txt > /dev/null 2>&1 && break || true; done
   [[ -s $OUT/film-done.txt ]] && echo "films done: $(cat $OUT/film-done.txt)" || echo "THE FILMS WERE NOT FINISHED"
-elif [[ -n $TG && -z $DRIVING ]]; then sleep 5; elif [[ -n $WATCHONLY ]]; then sleep 60; else sleep $WAIT; fi
+elif [[ -n $TG && -z $DRIVING ]]; then sleep 5; elif [[ -n $WATCHONLY ]]; then sleep 60
+elif [[ -f $ROOT/Reports/local/saltline-lane/LONG ]]; then
+  # Lane file LONG (minutes): the car drives by itself that long; every minute one line in long.csv: how the phone stands (frames a second, GPU, heat, battery, memory)
+  LONG=$(tr -dc '0-9' < $ROOT/Reports/local/saltline-lane/LONG); mv -f $ROOT/Reports/local/saltline-lane/LONG $ROOT/Reports/local/saltline-lane/LONG.done; echo "minute,fps,gpuMs,gpuMedian,gpu95,busy,heat,battery,memoryMB,ease,kmh" > $OUT/long.csv
+  for m in {1..$LONG}; do sleep 57; rm -f $OUT/long.json; xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/drive-status.json --destination $OUT/long.json > /dev/null 2>&1 || true
+    python3 -c "import json,sys;j=json.load(open(sys.argv[1]));p=j.get('playback') or {};print(','.join(str(round(x,3)) if isinstance(x,(int,float)) else '' for x in (int(sys.argv[2]),j.get('framesPerSecond'),j.get('gpuMs'),p.get('gpuMsMedian'),p.get('gpuMs95'),j.get('gpuBusyPercent'),j.get('heat'),j.get('battery'),j.get('memoryMB'),p.get('ease'),j.get('speedKmh'))))" $OUT/long.json $m >> $OUT/long.csv 2>/dev/null || echo "$m,no status" >> $OUT/long.csv
+    [[ -f $ROOT/Reports/local/saltline-lane/STOP_LONG ]] && { mv -f $ROOT/Reports/local/saltline-lane/STOP_LONG $ROOT/Reports/local/saltline-lane/STOP_LONG.done; break }
+  done; echo "--- the long drive"; tail -3 $OUT/long.csv
+else sleep $WAIT; fi
 [[ -f $OUT/tg-status.json ]] && { echo "--- last Telegram status"; cat $OUT/tg-status.json; echo }
 xcrun devicectl device info processes --device $DEVICE 2>&1 | grep -i -E "JSNOW|xctrunner" > $OUT/processes.txt || echo "the app is not running (crashed or closed)" >> $OUT/processes.txt
 xcrun devicectl device info files --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --subdirectory Documents > $OUT/documents.txt 2>&1 || true
