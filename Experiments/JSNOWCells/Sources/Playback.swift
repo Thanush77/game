@@ -1318,7 +1318,7 @@ final class Playback {
         let fw: SIMD3<Float> = va.forward + (vb.forward - va.forward) * t; let room = turnRoom(fov)
         var dy: Float = yaw - atan2(fw.y, fw.x); dy = atan2(sin(dy), cos(dy))
         let dp: Float = pitch - asin(max(-1, min(1, fw.z)))
-        let most: Float = room.0 - 0.012, mostP: Float = max(0.02, room.1 - 0.006)
+        let most: Float = room.0 - 0.012, mostP: Float = max(0.02, room.1 - (!Playback.rimWide && abs(speed) > 15 ? 0.024 : 0.006))
         let turned: Float = Playback.lean(dy, most * 0.5, most) - dy
         return (e, turned * (1 - free), Playback.lean(dp, mostP * 0.5, mostP) - dp)
     }
@@ -2296,12 +2296,17 @@ final class Playback {
         guard !ring.isEmpty, ringReady, !way.depth16 else { return false }
         let t: Double = CACurrentMediaTime(); if ringWants(eye: p, forward: f, fov: fov, near: best) { if t - ringUntil > 0 { ringTurns += 1 }; ringUntil = t + 1.2; return true }; return t < ringUntil && shotsReady && !ringOld          // (once taken this way of drawing is kept for a while: it does not come and go with every touch of the wheel)
     }
+    static let rimWide: Bool = LaunchArgs.all.contains("-rim-wide"); private var whyRing: (Int, Int, Int, Int) = (0, 0, 0, 0)          // (why the all-round drawing was taken: turned, tipped, beside the line, off it)
     private var ringUntil: Double = 0; private(set) var ringTurns = 0
     private func ringWants(eye p: SIMD3<Float>, forward f: SIMD3<Float>, fov: Float, near best: Int) -> Bool {
         let v: View = views[best]; let room = turnRoom(fov); let yawOff: Float = abs(atan2(simd_dot(f, v.right), simd_dot(f, v.forward))), pitchOff: Float = abs(asin(max(-1, min(1, simd_dot(f, v.up)))))
-        if yawOff > room.0 - 0.045 || pitchOff > room.1 - 0.03 { return true }          // (a little before the frame leaves the picture: there its rim is still empty)
-        let d: SIMD3<Float> = p - v.pos; if shotsReady && !ringOld && beside(p, best) > 0 { return true }
-        return abs(simd_dot(d, v.right)) > Playback.mostSide || abs(d.z) > Playback.mostUp
+        // (a little before the frame leaves the picture: there its rim is still empty. At speed, looking down the road, almost up to it: the lens opens with speed and the camera turns into the bends, and the dear way was taken for four
+        // frames of five at 300 km/h. 25 December. -rim-wide: as before)
+        let tight: Bool = !Playback.rimWide && abs(speed) > 15; let rimX: Float = tight ? 0.033 : 0.045, rimY: Float = tight ? 0.022 : 0.03
+        if yawOff > room.0 - rimX { whyRing.0 += 1; return true }; if pitchOff > room.1 - rimY { whyRing.1 += 1; return true }
+        let d: SIMD3<Float> = p - v.pos; if shotsReady && !ringOld && beside(p, best) > 0 { whyRing.2 += 1; return true }
+        if abs(simd_dot(d, v.right)) > Playback.mostSide || abs(d.z) > Playback.mostUp { whyRing.3 += 1; return true }
+        return false
     }
     /// Of one line of views the last held one the camera has passed (or is at) and the next, how far between; ways: the road's direction.
     private func among(_ list: [(Int, SIMD3<Float>)], _ p: SIMD3<Float>, _ way: SIMD2<Float>, shift: Float) -> (Int, Int, Float)? {
@@ -2710,7 +2715,7 @@ final class Playback {
                 "lastReasonForLevel": why, "picture": [size.0, size.1], "piecesDrawn": piecesDrawn, "liveCar": liveCar]
         out["gpuMsWorstAfterStart"] = worstLater; out["gpuMsMedianNewPicture"] = gpuFresh.at(0.5); out["gpuMsWorstNewPicture"] = worstFresh; out["framesWithNewPicture"] = gpuFresh.n; out["draws"] = drawsSent; out["onePass"] = joins; out["softPack"] = softPack
         out["gpuAllocatedMB"] = device.currentAllocatedSize / 1_000_000; if let m = meter { out["gpu"] = m.status(ways.map { $0.name }, plain: gpuAll.at(0.5)) }
-        if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
+        if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "why": ["turned": whyRing.0, "tipped": whyRing.1, "beside": whyRing.2, "off": whyRing.3] as [String: Int], "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
         out["roadSheet"] = roadSheet?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0, "carKept": carKept, "sceneryKept": restKept] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["tagsMissing"] = tagsMissing; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns
         out["tyres"] = TyreTraces.shared?.status ?? ["says": "off"]
         out["realCar"] = ["says": RealCar.says, "frames": real?.drawn ?? 0, "held": real?.heldNow ?? 0, "panoramas": real?.panos.count ?? 0] as [String: Any]

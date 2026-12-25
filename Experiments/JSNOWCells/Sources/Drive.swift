@@ -802,7 +802,8 @@ final class DriveEye {
             let over: Float = (kept - there) * behind + swung          // (in a bend it swings out by a hand's breadth or two, and looks on where it looked)
             eye.x += lx * over; eye.y += ly * over
             // (the pictures look 9 degrees to the left of the road, 3.8 either side of that is all there is)
-            let turnedBy: Float = yaw - (roadBack + 0.158); let rel: Float = atan2(sin(turnedBy), cos(turnedBy)); yaw += (DriveEye.soft(rel, 0.036, 0.053 - 0.013 * max(0, wide - 1.4)) - rel) * behind * (1 - open)
+            let turnedBy: Float = yaw - (roadBack + 0.158); let rel: Float = atan2(sin(turnedBy), cos(turnedBy)); let quick: Float = Playback.rimWide ? 0 : DriveCar.clamp((sp - 12) / 12, 0, 1); let from: Float = 0.036 - 0.014 * quick, most: Float = 0.053 - 0.011 * quick - 0.013 * max(0, wide - 1.4)          // (at speed a little less: beyond that the dear all-round drawing took over)
+            yaw += (DriveEye.soft(rel, from, most) - rel) * behind * (1 - open)
         }
         fov = film ? 38.07 + wide : 50 + sp * 0.11 + kick * 3
     }
