@@ -12,7 +12,7 @@
 #   restore_mac.sh check          only says what is there and what is missing
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../.." && pwd); KEEP=${SALTLINE_KEEP:-$HOME/saltline-keep}; LANE=$ROOT/Reports/local/saltline-lane; PHONE=$ROOT/Reports/local/saltline-phone
-LIST=$(ls "$HERE"/store/saltline*.json.gz | tail -1); LEVEL=$(basename "$LIST" .json.gz); STREAM=$ROOT/Reports/local/saltline-small/$LEVEL.stream; HALLOW=Reports/local/saltline-car-game-20261221/resigned-v1/HALLOW.app
+LIST=$(ls "$HERE"/store/saltline*.json.gz | tail -1); LEVEL=$(basename "$LIST" .json.gz); STREAM=$ROOT/Reports/local/saltline-small/$LEVEL.stream; HALLOW=Reports/local/jsnow-native-recovery-20261212/test-slot-signed-v1/HALLOW.app
 export PYTHONDONTWRITEBYTECODE=1
 clone() { cp -cR "$1" "$2" 2>/dev/null || cp -R "$1" "$2"; }          # (-c: Apple's file system shares the bytes until one of the two changes)
 say() { echo "[$1] $2"; }

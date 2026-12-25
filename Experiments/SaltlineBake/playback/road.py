@@ -28,7 +28,7 @@ def load(v):
     for a in q[np.argsort(q['w0'],kind='stable')]:
         x,y,s=int(a['x']),int(a['y']),int(a['s']); t=np.arange(s)+.5-s/2; k=(a['w0']+a['wx']*t[None]+a['wy']*t[:,None])[:H-y,:W-x]; h[y:y+s,x:x+s]=k
     cache[n]=(p,h); 
-    while len(cache)>60: cache.pop(next(iter(cache)))
+    while len(cache)>130: cache.pop(next(iter(cache)))
     return cache[n]
 def finish(o,w,soft):
     d=np.maximum(w,1e-12)**(1/6)*200; b=lambda a,s:cv2.GaussianBlur(a,(0,0),s,borderType=cv2.BORDER_REPLICATE); k=((b(soft,14)+4)/(b(o,14)+4)).clip(.75,1.33); o=o*k

@@ -21,4 +21,4 @@ So the Car Game ships as a separate framework added to that exact app, without c
 Re-sign after the profile expires (free team: 7 days; current one ends 28 Dec 2026). Run any
 `xcodebuild -project PCGameRuntime.xcodeproj -scheme PCGameRuntime -destination id=<iPhone> -allowProvisioningUpdates build`
 (it fails on ThirdParty but renews the `local.HaloCubeNode` profile first), then rerun `add_to_hallow.py` on
-`Reports/local/saltline-car-game-20261221/resigned-v1/HALLOW.app` and `xcrun devicectl device install app`.
+`Reports/local/jsnow-native-recovery-20261212/test-slot-signed-v1/HALLOW.app` and `xcrun devicectl device install app`.

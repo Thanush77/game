@@ -131,3 +131,13 @@ wheels the sills were drawn out. Now the phone draws the cloud's own model, and 
 - **Files** (pack `saltline-ringp-<number>-body`, joined into `playback-ring` like the ring's packs; `d*.astc` of pack 2412243 are still needed): `body.bin`, `body.json`, `h*.astc`. The formats stand at the head of `carmesh.py`.
 - **A check:** `carmesh_phone.py` reads the shader out of `Body.swift`, turns it into C++ and draws the phone's frame from the phone's files.
 - Flags: `-old-car-way` (as before), `-no-high`. Without `body.json` in the folder the old way draws the car. Every corner carries its normal, not used yet: for a live reflection in the paint.
+
+## Whose picture counts, the marks and the sea (25 December)
+
+- **A picture that could not have seen a thing has no say about it** (`sh_seen`, `sh_lay` in `Playback.swift`; `-all-say`: as before). The nearest picture looks past a pole that stands just outside its own frame; what a
+  picture taken further off shows there comes over it whole. Where the nearest one does not look at all, the next nearest alone is shown (`chooseShots`; `-even-rest`: all others alike, as before).
+- **Marks** (`tags.py`): `tags.bin` and `tags-1` to `tags-4` with their `.json`, each for the pictures that came later. They fit one cut: a picture that is cut anew (other neighbours helped) has other pieces and needs new marks.
+  The app takes, of all marks with a picture's name, the last ones with as many marks as the picture has pieces; `playback.tagsMissing` in drive-status.json counts pictures that had none.
+- **The sea** (`Sea.swift`, `wt_frag`): the clouds' shadows are laid on water there and nowhere else, a guess at what lies behind something is put a little below the sea's level, and beyond the map's edge a guess gets the far sea's
+  own colour (`wt_far`). `-sea-squares`: as before. The map: `ASTC_BIN=... python3 sea.py OUT FOLDER [FOLDER ...]`; make it anew when new places come.
+- **Single pictures at any place** (the ring's `VIEWS X:left/faces` with `RING_LAYOUT`): names that do not end in 00 go to the row the phone chooses from by distance alone (`ring.py join`).

@@ -33,7 +33,7 @@ final class SeaSheet {
     }
     /// live: how much it lives (0 to 1), how much the clouds take; guess: what weighs less than this in the mean is only a guess at what lies behind something.
     func draw(_ enc: MTLRenderCommandEncoder, _ pipe: MTLRenderPipelineState, _ depth: MTLDepthStencilState, axes: [SIMD4<Float>], eye: SIMD3<Float>, clock: Float, live: Float, cloud: Float, guess: Float = 0.012) {
-        var u = U(eye: SIMD4<Float>(eye, clock), place: place, live: SIMD4<Float>(live, cloud, guess, SeaSheet.boats)); var a = axes
+        var u = U(eye: SIMD4<Float>(eye, clock), place: place, live: SIMD4<Float>(live, cloud, guess, SeaSheet.boats + (Playback.seaSquares ? 0 : 2))); var a = axes
         enc.setRenderPipelineState(pipe); enc.setDepthStencilState(depth); enc.setFragmentBytes(&a, length: 48, index: 2); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 3); enc.setFragmentTexture(map, index: 0); enc.setFragmentTexture(shore, index: 1)
         enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); drawn += 1
     }
