@@ -1,0 +1,171 @@
++ plutil -lint /tmp/Shots.app/Info.plist
+/tmp/Shots.app/Info.plist: OK
++ codesign -fs - /tmp/Shots.app
+/tmp/Shots.app: replacing existing signature
++ ls -la /tmp/Shots.app
+total 6264
+drwxr-xr-x  3 runner  wheel       96 Dec 25 05:10 _CodeSignature
+drwxr-xr-x  8 runner  wheel      256 Dec 25 05:10 .
+drwxrwxrwt  4 root    wheel      128 Dec 25 05:10 ..
+drwxr-xr-x  3 runner  wheel       96 Dec 25 05:10 Data
+-rw-r--r--  1 runner  wheel   687554 Dec 25 05:10 frame.jpg
+-rw-r--r--  1 runner  wheel      753 Dec 25 05:10 Info.plist
+-rw-r--r--  1 runner  wheel    25403 Dec 25 05:10 route.json
+-rwxr-xr-x  1 runner  wheel  2483776 Dec 25 05:10 Shots
++ file /tmp/Shots.app/Shots
+/tmp/Shots.app/Shots: Mach-O 64-bit executable arm64
++ xcrun simctl list runtimes
+== Runtimes ==
+iOS 26.2 (26.2 - 23C54) - com.apple.CoreSimulator.SimRuntime.iOS-26-2
+iOS 26.4 (26.4.1 - 23E254a) - com.apple.CoreSimulator.SimRuntime.iOS-26-4
+iOS 26.5 (26.5 - 23F77) - com.apple.CoreSimulator.SimRuntime.iOS-26-5
+tvOS 26.2 (26.2 - 23K51) - com.apple.CoreSimulator.SimRuntime.tvOS-26-2
+tvOS 26.4 (26.4 - 23L243a) - com.apple.CoreSimulator.SimRuntime.tvOS-26-4
+tvOS 26.5 (26.5 - 23L470) - com.apple.CoreSimulator.SimRuntime.tvOS-26-5
+watchOS 26.2 (26.2 - 23S303) - com.apple.CoreSimulator.SimRuntime.watchOS-26-2
+watchOS 26.4 (26.4 - 23T240b) - com.apple.CoreSimulator.SimRuntime.watchOS-26-4
+watchOS 26.5 (26.5 - 23T570) - com.apple.CoreSimulator.SimRuntime.watchOS-26-5
+visionOS 26.2 (26.2 - 23N301) - com.apple.CoreSimulator.SimRuntime.xrOS-26-2
+visionOS 26.4 (26.4.1 - 23O249a) - com.apple.CoreSimulator.SimRuntime.xrOS-26-4
+visionOS 26.5 (26.5 - 23O470) - com.apple.CoreSimulator.SimRuntime.xrOS-26-5
+++ xcrun simctl list devices available -j
+++ python3 -c 'import json,sys;d=json.load(sys.stdin)['\''devices'\''];print([x['\''udid'\''] for k,v in sorted(d.items()) if '\''iOS-'\'' in k for x in v if '\''Pro Max'\'' in x['\''name'\'']][-1])'
++ ID=5BE88E82-DDE6-4997-8300-42700B0FD914
++ xcrun simctl boot 5BE88E82-DDE6-4997-8300-42700B0FD914
++ tail -3
++ xcrun simctl bootstatus 5BE88E82-DDE6-4997-8300-42700B0FD914
+[2026-12-25 05:11:27 +0000] Status=4294967295, isTerminal=YES, Elapsed=00:59.
+	Finished
+
+
+real	0m58.925s
+user	0m0.130s
+sys	0m0.151s
++ xcrun simctl install 5BE88E82-DDE6-4997-8300-42700B0FD914 /tmp/Shots.app
++ xcrun simctl launch 5BE88E82-DDE6-4997-8300-42700B0FD914 dev.saltline.shots
+dev.saltline.shots: 3129
+++ xcrun simctl get_app_container 5BE88E82-DDE6-4997-8300-42700B0FD914 dev.saltline.shots data
++ D=/Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/9DBEFD4B-C556-4FCD-B8FC-21A8A56AC870/Documents
++ echo /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/9DBEFD4B-C556-4FCD-B8FC-21A8A56AC870/Documents
+/Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/9DBEFD4B-C556-4FCD-B8FC-21A8A56AC870/Documents
+++ seq 40
++ for i in '$(seq 40)'
++ '[' -f /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/9DBEFD4B-C556-4FCD-B8FC-21A8A56AC870/Documents/done.txt ']'
++ sleep 3
++ for i in '$(seq 40)'
++ '[' -f /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/9DBEFD4B-C556-4FCD-B8FC-21A8A56AC870/Documents/done.txt ']'
++ sleep 3
++ for i in '$(seq 40)'
++ '[' -f /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/9DBEFD4B-C556-4FCD-B8FC-21A8A56AC870/Documents/done.txt ']'
++ sleep 3
++ for i in '$(seq 40)'
++ '[' -f /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/9DBEFD4B-C556-4FCD-B8FC-21A8A56AC870/Documents/done.txt ']'
++ break
++ ls -R /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/9DBEFD4B-C556-4FCD-B8FC-21A8A56AC870/Documents
+arrows
+done.txt
+slide
+store
+test.txt
+
+/Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/9DBEFD4B-C556-4FCD-B8FC-21A8A56AC870/Documents/arrows:
+hud-shot.jpg
+ui-count.jpg
+ui-hints.jpg
+ui-pause.jpg
+ui-results.jpg
+ui-settings.jpg
+ui-title.jpg
+
+/Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/9DBEFD4B-C556-4FCD-B8FC-21A8A56AC870/Documents/slide:
+hud-shot.jpg
+ui-count.jpg
+ui-hints.jpg
+ui-pause.jpg
+ui-results.jpg
+ui-settings.jpg
+ui-title.jpg
+
+/Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/9DBEFD4B-C556-4FCD-B8FC-21A8A56AC870/Documents/store:
+1-phone.jpg
+2-code.jpg
+3-fetch.jpg
+4-fetching.jpg
+5-trouble.jpg
+6-send.jpg
+7-sent.jpg
+8-nokeys.jpg
++ cp -R /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/9DBEFD4B-C556-4FCD-B8FC-21A8A56AC870/Documents/. /Users/runner/out/
++ cat /Users/runner/out/test.txt
+   0.00 s  paused: true, frozen true
+   0.00 s  title: true
+   0.01 s  count 0, camera 0.0
+   0.06 s  phase countdown, camera -0.62, rolls out false
+   0.06 s  count 3, camera -0.62
+   0.85 s  count 2, camera -0.38678238
+   1.65 s  count 1, camera -0.043683782
+   2.45 s  phase driving, camera 0.0, rolls out false
+   2.45 s  count 0, camera 0.0
+  29.84 s  line: LAP 1 OF 3 0:27.38 NEW BEST LAP
+  37.48 s  sector: 0:07.6 −1.66
+  44.98 s  sector: 0:15.1 −3.33
+  52.26 s  line: LAP 2 OF 3   BEST 0:27.38 0:22.41 NEW BEST LAP   LAST LAP
+  60.58 s  sector: 0:08.3 +0.75
+  68.88 s  sector: 0:16.6 +1.51
+  76.92 s  line: LAP 3 OF 3   BEST 0:22.41 1:14.45 FINISH   NEW BEST TIME
+  79.41 s  phase results, camera 0.0, rolls out false
+  79.41 s  result: ["0:27.38", "0:22.41", "0:24.66"] together 1:14.45 best 0:22.41 top 158.39999389648438 new lap true new total true
+  79.41 s  expected laps: ["27.39", "22.41", "24.65"]
+  79.41 s  kept: SLBest(lap: 22.4118848987855, splits: [7.551999295130372, 15.051999686285853], trial: 74.45057964837179)
+  82.74 s  after restart: driving, count 0, at 0
+  82.74 s  pause in the countdown and back: driving
+  85.24 s  then driving
+  87.91 s  stuck 2 s: Hold BRAKE to back up
+  92.08 s  stuck 6 s: Stuck? [BACK ON THE ROAD]
+  92.33 s  photo: photo, car 0.0 m/s, frozen false
+  93.99 s  photo done: paused, frozen true, car 40.0 m/s, camera 0.0
+  94.00 s  a call during a photo: paused, frozen true, car 40.0 m/s, camera 0.0
+  94.00 s  back in the game: drawing true, car 0.0
+  94.25 s  then paused, frozen true, car 40.0 m/s
+  94.26 s  resume at once: driving, frozen false, car 40.0 m/s
+ 153.45 s  results, ring true: results, frozen false, camera after 5 s 0.7250292
+ 212.64 s  results, ring false: results, frozen true, camera after 5 s 0.0
+ 212.64 s  start screen: title, frozen true
++ xcrun simctl spawn 5BE88E82-DDE6-4997-8300-42700B0FD914 log show --last 4m --predicate 'process == "Shots"' --style compact
++ tail -30
+2026-12-25 05:12:25.216 A  Shots[3129:3ada] (Metal) Metal Compiling Shader
+2026-12-25 05:12:25.220 A  Shots[3129:3ada] (Metal) Metal Compiling Shader
+2026-12-25 05:12:25.225 A  Shots[3129:3ada] (Metal) Metal Compiling Shader
+2026-12-25 05:12:25.229 A  Shots[3129:3ada] (Metal) Metal Compiling Shader
+2026-12-25 05:12:25.233 A  Shots[3129:3ad4] (Metal) Metal Compiling Shader
+2026-12-25 05:12:25.236 A  Shots[3129:3ad4] (Metal) Metal Compiling Shader
+2026-12-25 05:12:25.242 A  Shots[3129:3ada] (Metal) Metal Compiling Shader
+2026-12-25 05:12:25.244 A  Shots[3129:3ad4] (Metal) Metal Compiling Shader
+2026-12-25 05:12:25.246 A  Shots[3129:3ad4] (Metal) Metal Compiling Shader
+2026-12-25 05:12:25.253 A  Shots[3129:3ada] (Metal) Metal Compiling Shader
+2026-12-25 05:12:25.259 A  Shots[3129:3ad4] (Metal) Metal Compiling Shader
+2026-12-25 05:12:25.261 A  Shots[3129:3ad4] (Metal) Metal Compiling Shader
+2026-12-25 05:12:25.265 A  Shots[3129:3ad4] (Metal) Metal Compiling Shader
+2026-12-25 05:12:25.277 A  Shots[3129:3ada] (Metal) Metal Compiling Shader
+2026-12-25 05:12:25.548 A  Shots[3129:3ada] (Metal) Metal Compiling Shader
+2026-12-25 05:12:25.557 A  Shots[3129:3ad4] (Metal) Metal Compiling Shader
+2026-12-25 05:12:25.559 A  Shots[3129:3ad4] (Metal) Metal Compiling Shader
+2026-12-25 05:12:25.564 A  Shots[3129:3ada] (Metal) Metal Compiling Shader
+2026-12-25 05:12:25.580 A  Shots[3129:3ad4] (Metal) Metal Compiling Shader
+2026-12-25 05:12:25.583 A  Shots[3129:3ada] (Metal) Metal Compiling Shader
+2026-12-25 05:12:25.589 A  Shots[3129:3ad4] (Metal) Metal Compiling Shader
+2026-12-25 05:12:25.595 A  Shots[3129:3ada] (Metal) Metal Compiling Shader
+2026-12-25 05:12:25.673 A  Shots[3129:3ada] (Metal) Metal Compiling Shader
+2026-12-25 05:12:25.680 A  Shots[3129:3ad4] (Metal) Metal Compiling Shader
+2026-12-25 05:12:26.052 A  Shots[3129:3ad4] (Metal) Metal Compiling Shader
+2026-12-25 05:12:26.073 A  Shots[3129:3ad6] (Metal) Metal Compiling Shader
+2026-12-25 05:12:26.193 E  Shots[3129:3c58] [com.apple.locationd.Core:Core] {"msg":"file does not exist... clearing", "file":/Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/private/var/Managed Preferences/kCFPreferencesCurrentUser/com.apple.CoreMotion.plist, "error":Error Domain=NSCocoaErrorDomain Code=260 "The file “com.apple.CoreMotion.plist” couldn’t be opened because there is no such file." UserInfo={NSFilePath=/Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/private/var/Managed Preferences/kCFPreferencesCurrentUser/com.apple.CoreMotion.plist, NSURL=file:///Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS%2026.5.simruntime/Contents/Resources/RuntimeRoot/private/var/Managed%20Preferences/kCFPreferencesCurrentUser/com.apple.CoreMotion.plist, NSUnderlyingError=0x1041da0d0 {Error Domain=NSPOSIXErrorDomain Code=2 "No such file or directory"}}}
+2026-12-25 05:12:26.194 A  Shots[3129:3c58] (CoreFoundation) Loading Preferences From User Session CFPrefsD
+2026-12-25 05:12:33.344 Df Shots[3129:3ab8] [com.apple.CoreAnalytics:client] Entering exit handler.
+2026-12-25 05:12:33.344 Df Shots[3129:3ab8] [com.apple.CoreAnalytics:client] Exiting exit handler.
++ ls /Users/runner/Library/Logs/DiagnosticReports/
++ tail
+Retired
++ cat '/Users/runner/Library/Logs/DiagnosticReports/Shots*'
++ head -80
++ true
