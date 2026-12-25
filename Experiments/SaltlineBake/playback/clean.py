@@ -4,13 +4,13 @@ a guess (kind 4) stays only where another picture confirms it. What is then miss
 ASTC_BIN=... python3 clean.py part I N OUT URL CARBRANCH PACK [PACK ...]   (the I-th of N stretches of the kilometre)      python3 clean.py join OUT K DIR   -> OUT/tags-K.bin, .json (all marks of the pictures touched)"""
 import sys, os, json, glob, subprocess, ctypes, time, collections, numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); f, i32 = ctypes.c_float, ctypes.c_int
-QT = np.dtype([('x', '<u2'), ('y', '<u2'), ('s', '<u2'), ('flag', '<u2'), ('w0', '<f4'), ('wx', '<f4'), ('wy', '<f4')]); P = lambda a: a.ctypes.data_as(ctypes.c_void_p); MARGIN = 9.5; SETS = ['tags'] + ['tags-%d' % k for k in range(1, 10)]
+QT = np.dtype([('x', '<u2'), ('y', '<u2'), ('s', '<u2'), ('flag', '<u2'), ('w0', '<f4'), ('wx', '<f4'), ('wy', '<f4')]); P = lambda a: a.ctypes.data_as(ctypes.c_void_p); MARGIN = 9.5; SETS = ['tags'] + ['tags-%d' % k for k in range(1, 8)]          # (tags-7: the bend signs taken out, signs.py; from 8 on: this vote's own)
 class Pic(ctypes.Structure): _fields_ = [('pos', f * 3), ('F', f * 3), ('R', f * 3), ('U', f * 3), ('tx', f), ('ty', f), ('W', i32), ('H', i32), ('w', i32), ('h', i32), ('near', ctypes.c_void_p), ('far', ctypes.c_void_p), ('rgb', ctypes.c_void_p)]
 def lib():
     so = '/tmp/clean-%d.so' % os.getpid(); subprocess.run(['gcc', '-O3', '-march=native', '-ffast-math', '-fopenmp', '-shared', '-fPIC', HERE + '/clean.c', '-o', so, '-lm'], check=True); return ctypes.CDLL(so)
 def astc(path): o = '/tmp/clean-%d.png' % os.getpid(); subprocess.run([os.environ['ASTC_BIN'], '-dl', path, o, '-silent'], check=True); return cv2.imread(o, cv2.IMREAD_UNCHANGED)
 class Set:
-    def __init__(s, folder, views, marks): s.d, s.v, s.m, s.L, s.keep, s.raws = folder, views, marks, lib(), collections.OrderedDict(), collections.OrderedDict()
+    def __init__(s, folder, views, marks, before=None): s.before = before; s.d, s.v, s.m, s.L, s.keep, s.raws = folder, views, marks, lib(), collections.OrderedDict(), collections.OrderedDict()
     def raw(s, n):
         if n not in s.raws:
             k = s.d + '/' + n; p = astc(k + '.astc'); b = astc(k + '-b.astc'); q = np.fromfile(k + '.q', QT); m = s.m(n, len(q))
@@ -32,14 +32,34 @@ def bad(q, o, front):
     n = np.maximum(o[:, 0], 1); there, empty, same, other = [o[:, k] / n for k in (1, 2, 3, 4)]; k = q['flag'] & 7; back = np.arange(len(q)) >= front; sea = (q['flag'] >> 3) == 2
     m = (empty >= 2) & (empty > 1.5 * there); m |= (other >= 2.5) & (other > 4 * same) & ~sea                          # seen through by more than have it; there is something, but of another colour (the sea's own colour changes with the way one looks)
     m |= back & (empty >= .6) & (empty > there); m |= back & (other >= .6) & (other > 1.5 * same)                      # behind things: the first good objection is enough
+    m &= ~(~back & (there >= 2) & (empty <= .5 * there))                          # (what is seen is not struck for its colour alone where nobody looks through it: a round pole is sunlit from one side and dark from the other)
     m[o[:, 0] == 0] = False; m |= back & (k == 4) & (same < .34); m |= back & (k == 3) & (same < .1) & (there + empty > .5); return m
-def of(folder, views, marks, names, out, i):
-    S = Set(folder, views, marks); at, where = 0, {}; t = time.time(); os.makedirs(out, exist_ok=True)
+def give_back(S, n, others):
+    # With the bend signs (tags-7) went the poles and trunks right behind or beside them: a pole ended in mid-air over the sea and stood on as a stump at the rail (on the phone since 25 December, 17:45). What is not the sign's yellow and what
+    # others see there too, in that colour, gets back the mark it had before.
+    q, p, a, b = S.raw(n); v = S.v[n]; I = np.nonzero(((q['flag'] >> 3) == 3) & (np.arange(len(q)) < v['front']))[0]; m0 = S.before(n, len(q)) if S.before else None
+    if not len(I): return I, None
+    hsv = cv2.cvtColor(p, cv2.COLOR_BGR2HSV); Y = cv2.dilate(((hsv[..., 0] > 14) & (hsv[..., 0] < 34) & (hsv[..., 1] > 130) & (hsv[..., 2] > 60)).astype(np.uint8), np.ones((9, 9), np.uint8)); r = np.ascontiguousarray(q[I]); r['flag'] &= 7
+    A = S.pic(n)[0]; bs = [S.pic(u)[0] for u in others]; B = (Pic * len(bs))(*bs); o = np.zeros((len(I), 5), np.float32); S.L.vote(P(r), len(r), len(r), P(a), P(p), P(b), b.shape[1], b.shape[0], ctypes.byref(A), B, len(bs), P(o), f(.05))
+    k = np.maximum(o[:, 0], 1); empty, same, other = [o[:, j] / k for j in (2, 3, 4)]; y = np.array([Y[int(t['y']):int(t['y']) + int(t['s']), int(t['x']):int(t['x']) + int(t['s'])].mean() for t in r]); ok = (y < .3) & (same >= 2) & (same > .7 * empty) & (same > .7 * other); I = I[ok]
+    return I, (m0[I] if m0 is not None else np.zeros(len(I), np.uint8))
+def of(folder, views, marks, names, out, i, before=None):
+    S = Set(folder, views, marks, before); given = veils = 0; at, where = 0, {}; t = time.time(); os.makedirs(out, exist_ok=True)
     with open('%s/part-%d.bin' % (out, i), 'wb') as g:
         for c, n in enumerate(names):
             v = views[n]; near = [u for u, w in views.items() if u != n and w['forward'][2] > -.6 and abs(w['s'] - v['s']) <= MARGIN and u[1] != '9' and os.path.exists(folder + '/' + u + '.q')]; q, o = S.votes(n, near); m = bad(q, o, v['front'])
-            made = (q['flag'] >> 3).astype(np.uint8); made[m] = 3; g.write(made.tobytes()); where[n] = [at, len(made)]; at += len(made)
-            if c % 20 == 0: print(n, len(near), len(q), 'gone', int(m.sum()), 'front', int(m[:v['front']].sum()), '%.0f s' % (time.time() - t), flush=True)
+            I, was = give_back(S, n, near); made = (q['flag'] >> 3).astype(np.uint8); made[m] = 3
+            if len(I): made[I] = was; given += len(I)
+            # (and a sign that is out leaves a veil, mark 4: the phone draws nothing there and lets nothing of this picture behind it through. The sign hid a pole, the sea beside it slid into the gap as the camera moved, and the picture was sure of it:
+            # the pole ended in mid-air although three neighbours showed it whole. Behind a veil the picture has no say, and they have)
+            Z = (made == 3) & ((q['flag'] >> 3) == 3); Z[v['front']:] = False; made[Z] = 4
+            if Z.any():          # (and ten pixels round it what stands as far off as the sign: strips of the pole's edge, left over, stood before the gap)
+                D_ = np.zeros((v['size'][1], v['size'][0]), np.float32); cx = np.minimum(q['x'].astype(int) + q['s'] // 2, D_.shape[1] - 1); cy = np.minimum(q['y'].astype(int) + q['s'] // 2, D_.shape[0] - 1)
+                for z in q[Z]: D_[int(z['y']):int(z['y']) + int(z['s']), int(z['x']):int(z['x']) + int(z['s'])] = z['w0']
+                D_ = cv2.dilate(D_, np.ones((21, 21), np.uint8))[cy, cx]; made[(D_ > 0) & (np.abs(q['w0'] / np.maximum(D_, 1e-6) - 1) < .15) & (np.arange(len(q)) < v['front']) & (q['s'] <= 32)] = 4
+            veils += int((made == 4).sum())
+            g.write(made.tobytes()); where[n] = [at, len(made)]; at += len(made)
+            if c % 20 == 0: print(n, len(near), len(q), 'gone', int(m.sum()), 'front', int(m[:v['front']].sum()), 'given back', given, 'veils', veils, '%.0f s' % (time.time() - t), flush=True)
     json.dump(where, open('%s/part-%d.json' % (out, i), 'w'))
 def part(i, N, out, url, car, packs):
     R = '/tmp/clean-git'; D = '/tmp/clean-in'; os.makedirs(D, exist_ok=True); subprocess.run(['git', 'init', '-q', R]); g = lambda *a: subprocess.run(['git', '-C', R, *a], stdout=subprocess.PIPE).stdout
@@ -57,13 +77,13 @@ def part(i, N, out, url, car, packs):
         j = g('show', 'refs/r/car:playback-car/%s.json' % s)
         if j: T[s] = (np.frombuffer(g('show', 'refs/r/car:playback-car/%s.bin' % s), np.uint8), json.loads(j))
     print('marks', {s: len(T[s][1]) for s in T}, 'pictures', len(V), 'here', sum(map(len, W.values())) // 3, flush=True)
-    def marks(n, c):
+    def marks(n, c, last=8):
         m = None
-        for s in SETS:
+        for s in SETS[:last]:
             e = T.get(s, (0, {}))[1].get(n)
             if e and e[1] == c: m = T[s][0][e[0]:e[0] + c]
         return m
-    of(D, {n: v for n, v in V.items() if os.path.exists(D + '/' + n + '.q')}, marks, sorted((n for n, v in V.items() if a <= v['s'] < b and v['forward'][2] > -.6), key=lambda n: V[n]['s']), out, i)
+    of(D, {n: v for n, v in V.items() if os.path.exists(D + '/' + n + '.q')}, marks, sorted((n for n, v in V.items() if a <= v['s'] < b and v['forward'][2] > -.6), key=lambda n: V[n]['s']), out, i, lambda n, c: marks(n, c, 7))
 def join(out, k, d):
     os.makedirs(out, exist_ok=True); at, where = 0, {}
     with open('%s/tags-%s.bin' % (out, k), 'wb') as g:

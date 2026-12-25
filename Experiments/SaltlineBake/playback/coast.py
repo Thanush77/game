@@ -2,8 +2,9 @@
 The pictures' own shore is a scanned slab of sand 3 to 4 m high that hides the water's edge, and none at all from y = 4000 on; so nowhere from the road was there a beach with a sea running up on it. This lays one: the line where the
 water ends (LINE, x for every 20 m of y), found from what 334 pictures show (their depths thrown on a map from above): it lies so that the sand takes half of the band between the first sand and the first water the road sees.
 coast.bin: "CST1", w, h, n (int32), x0, y0, metres a pixel, 0 (float32); w x h pairs of uint16: how far seaward of that line (metres, -64 to 256), how much of the shore (sand or water, not the bank before it) the road sees there;
+below them (y 3440 to 4000, x -50 to 130, a metre each: coast-slab.png) how high the pictures' own slab of sand lies (0 to 8 m) and where it is sand, so that the stones on it stay;
 then a tile n x n of four bytes, all its levels: foam's lace, broad patches (both evenly spread over 0 to 255), the light on the sand's hummocks and ripples, shells, stones and weed (128: none)."""
-import sys, struct, numpy as np
+import os, sys, struct, numpy as np
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, zoom
 from scipy.spatial import cKDTree
 EDGE = [78, 78, 78, 78, 79, 83, 88, 92, 96, 100, 103, 106, 109, 112, 113, 115, 116, 116, 115, 114, 112, 110, 107, 105, 101, 98, 94, 90, 87, 83, 79, 76, 72, 69, 67, 65, 63, 62, 62, 63, 64, 67, 70, 73, 77, 82, 87, 92, 98, 104, 110, 117, 124, 130, 130, 130, 130]
@@ -27,11 +28,13 @@ def tile(n=512):
     p = np.zeros((n, n)); 
     for k, much, wide in ((900, 1.0, 0.7), (260, -1.3, 1.0), (90, -1.6, 1.7), (60, 1.4, 1.2)): a = np.zeros((n, n)); a[r.randint(0, n, k), r.randint(0, n, k)] = 1; a = gaussian_filter(a, wide, mode='wrap'); p += much * a / a.max()
     return np.stack([lace * 255, broad * 255, 128 + 110 * light, 128 + 110 * np.clip(p, -1, 1)], -1)
+def png(f):          # (8 bits, red green blue, written by OpenCV)
+    import cv2; return cv2.imread(f)[..., [1, 2, 0]]
 def make(x0=-210, y0=3300, w=380, h=1400):
     yl, l, e = lines(); gx, gy = np.meshgrid(x0 + np.arange(w) + 0.5, y0 + np.arange(h) + 0.5); d, _ = cKDTree(np.stack([l, yl], -1)).query(np.stack([gx.ravel(), gy.ravel()], -1)); s = d.reshape(gx.shape) * np.where(gx < np.interp(gy, yl, l), 1, -1)
     s = gaussian_filter(s, 0.7); z = np.clip((np.interp(gy, yl, e) + 1.5 - gx) / 3.0, 0, 1); return np.round(np.stack([(np.clip(s, -64, 256) + 64) / 320, z], -1) * 65535).astype(np.uint16), x0, y0
 if __name__ == '__main__':
-    m, x0, y0 = make(); t = tile(); out = b'CST1' + struct.pack('<iiiffff', m.shape[1], m.shape[0], t.shape[0], x0, y0, 1.0, 0.0) + m.tobytes()
+    m, x0, y0 = make(); t = tile(); k = np.zeros((560, m.shape[1], 2), np.uint16); o = png(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'coast-slab.png')); k[:, 160:340] = o[..., :2].astype(np.uint16) * 257; m = np.concatenate([m, k]); out = b'CST1' + struct.pack('<iiiffff', m.shape[1], m.shape[0], t.shape[0], x0, y0, 1.0, 0.0) + m.tobytes()
     while True:
         out += np.clip(np.round(t), 0, 255).astype(np.uint8).tobytes()
         if t.shape[0] == 1: break
