@@ -1,0 +1,6 @@
+2952b74 Speed that does not flicker, lamps for ABS and TC, the camera sooner behind the car at speed (-slow-return), -lens-open X; tools/drive_seen.py
+Xcode 26.6 Build version 17F113 
+SWIFT OK (16471 lines; 1 errors are only Import.swift being left out)
+
+--- Metal
+21 shaders, 0 failed
