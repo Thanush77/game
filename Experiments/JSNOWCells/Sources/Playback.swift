@@ -36,6 +36,7 @@
 //   -old-wind            the wind and the water of the morning: palms swayed 5 to 9 pixels, trunks with them (now: a breath in the leaves while the
 //                        car stands, a third as far and half as fast, nothing while it drives; the water slides two thirds as far)
 //   -edge-glass          things beside the road that stand outside the picture ahead go to glass in the mix within each three metres and come back, as before 26 December (now they stay whole until they have left the frame: pk_keep)
+//   -no-soften           the scenery snaps from soft to sharp in one frame when the pictures round the car give way to the road's own, as before 26 December (now over 1.3 s: dullRoad)
 //   -pb-settle           standing, the mix goes on to the nearer view within 1.2 s (sharper, and with -pb-one cheaper)
 //   -pb-depth16          16-bit depth in the tile
 //   -playback-cost       each of these in turn, 4 s each, round and round while the car stands or drives; drive-status.json, playback.cost
@@ -403,7 +404,7 @@ final class Playback {
             if (max(sm_at(far, mine - float2(3.0, 0.0), q, m), sm_at(far, mine - float2(1.2, 0.0), q, m)) > lim) g.x += 3.0; if (max(sm_at(far, mine + float2(3.0, 0.0), q, m), sm_at(far, mine + float2(1.2, 0.0), q, m)) > lim) g.x -= 3.0;
             if (max(sm_at(far, mine - float2(0.0, 3.0), q, m), sm_at(far, mine - float2(0.0, 1.2), q, m)) > lim) g.y += 3.0; if (max(sm_at(far, mine + float2(0.0, 3.0), q, m), sm_at(far, mine + float2(0.0, 1.2), q, m)) > lim) g.y -= 3.0;
             if (any(g != 0.0) && sm_at(far, mine + g, q, m) <= lim) mine += g; }
-        half3 c = sm_keen(pic, s, mine, q); if (mv.b.w > 0.5 && m.ahead.w > 0.001) c = clamp(c + (c - sm_round(pic, s, mine, q)) * half(m.ahead.w), 0.0h, 1.0h);
+        half3 c = sm_keen(pic, s, mine, q); if (mv.b.w > 0.5 && abs(m.ahead.w) > 0.001) c = clamp(c + (c - sm_round(pic, s, mine, q)) * half(m.ahead.w), 0.0h, 1.0h);
         SMO o; o.colour = half4(c, half(sqrt(clamp(SM_NOW(old), 0.0, 0.35) / 0.35))); return o;
     }
     // Along the way the pixel ran while the shutter was open: as many looks as it needs, and as many again, half a step beside them, where they were not alike (leaves before the sky, a trunk's edge: with one in seven pixels they were seen as dots). The looks lie to and fro by a quarter of their distance from pixel to pixel, not by all of it: against sixty looks
@@ -421,7 +422,7 @@ final class Playback {
         float up = m.way.w, guess = clamp(max(max(-d.z / up, d.z / 7.0), length(d - m.ahead.xyz) / 9.0), 0.004, 0.30); float2 g = (mb_at(d + m.way.xyz * guess, m) - mb_at(d - m.way.xyz * guess, m)) * 0.5;
         float h = sm_four(near, s, e, q, m, to), h1 = max(sm_four(near, s, e + g * 0.45, q, m, to), sm_four(near, s, e - g * 0.45, q, m, to)), h2 = max(sm_four(near, s, e + g * 0.9, q, m, to), sm_four(near, s, e - g * 0.9, q, m, to)); h = min(max(h, max(h1 * 0.85, h2 * 0.55)), 0.35);
         float2 v = (mb_at(d - m.way.xyz * (h * 0.5), m) - mb_at(d + m.way.xyz * (h * 0.5), m)) * float2(0.5, -0.5) * m.size.xy; float len = length(v);          // (in the frame's pixels)
-        half3 crisp = half3(0.0h); if (m.ahead.w > 0.001 && len < 4.0) { half3 mid = sm_read(pic, s, mine, q); crisp = (mid - sm_round(pic, s, mine, q)) * half(m.ahead.w * (1.0 - smoothstep(0.8, 4.0, len))); if (len < 0.8) return clamp(mid + crisp, 0.0h, 1.0h); }
+        half3 crisp = half3(0.0h); if (abs(m.ahead.w) > 0.001 && len < 4.0) { half3 mid = sm_read(pic, s, mine, q); crisp = (mid - sm_round(pic, s, mine, q)) * half(m.ahead.w * (1.0 - smoothstep(0.8, 4.0, len))); if (len < 0.8) return clamp(mid + crisp, 0.0h, 1.0h); }
         if (len < 0.8) return sm_read(pic, s, mine, q);
         if (len > m.size.z) { v *= m.size.z / len; len = m.size.z; }
         float2 a = sm_into(at - v * 0.5, q, m, to) - mine, b = sm_into(at + v * 0.5, q, m, to) - mine;          // (in two halves: bent where the small picture's columns change their width)
@@ -437,7 +438,7 @@ final class Playback {
             half3 A = sm_read(pic, s, float2(at.x, z.y - 1.0), q), B = sm_read(pic, s, float2(z.x - 1.0, at.y), q), E = sm_read(pic, s, at, q), G = sm_read(pic, s, float2(z.x + 2.0, at.y), q), K = sm_read(pic, s, float2(at.x, z.y + 2.0), q);
             float a = both.x * w0.y, b = w0.x * both.y, e = both.x * both.y, g = w3.x * both.y, k = both.x * w3.y; half3 c = (A * half(a) + B * half(b) + E * half(e) + G * half(g) + K * half(k)) / half(a + b + e + g + k); if (q.even.z < 1.99) c = mix(sm_read(pic, s, p, q), c, half(q.even.z - 1.0));
             if (q.even.w > 0.5) c += (E - (A + B + G + K) * 0.25h) * half(m.ahead.w); o.colour = float4(float3(lf_dark(clamp(c, 0.0h, 1.0h))), 1.0); return o; }
-        half3 c = sm_read(pic, s, p, q); if (q.even.w > 0.5 && m.ahead.w > 0.001) c = clamp(c + (c - sm_round(pic, s, p, q)) * half(m.ahead.w), 0.0h, 1.0h); o.colour = float4(float3(lf_dark(c)), 1.0); return o; }
+        half3 c = sm_read(pic, s, p, q); if (q.even.w > 0.5 && abs(m.ahead.w) > 0.001) c = clamp(c + (c - sm_round(pic, s, p, q)) * half(m.ahead.w), 0.0h, 1.0h); o.colour = float4(float3(lf_dark(c)), 1.0); return o; }
     // ---- The same pieces, a small shader for each kind of them (24 December). pf_rim: the piece touches the picture's rim, where the trust falls
     // off; pf_alone: nothing of the other view is under it yet (or it is to go): its colour is cleared, so the piece hides all that is behind it.
     constant bool pf_rim [[function_constant(0)]];
@@ -2180,6 +2181,7 @@ final class Playback {
         let keepDeep: Bool = open > 0 && (!hush || halves); rp.depthAttachment.texture = keepDeep ? sceneDepth : depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = keepDeep ? .store : .dontCare; if let r = rate { rp.rasterizationRateMap = r.map }; rp.depthAttachment.clearDepth = 1
         let rateSize: (Int, Int) = rate == nil ? (target.width, target.height) : (rate!.wide, rate!.high)
         // (a frame of pictures right round the car: its scenery is made in a pass before this one, which goes on from there)
+        if !shotsNow.isEmpty, shotGrain > 0 { softFrom = max(0, min(0.65, (1 - shotGrain) * 1.5)); softAt = CACurrentMediaTime() }
         var shot = false
         if let v = moved, let h = was {
             shot = true; movedFrames += 1
@@ -2394,14 +2396,14 @@ final class Playback {
             if over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }          // (birds and leaves stand in the scenery's depth)
             enc.endEncoding()
             if small, !hush, let sc = sceneColour, let sz = sceneDepth {
-                let mb: MB = smearSays(vp, target, open, Playback.dull(w), ground: carNow.0.z); if !smear(cb, from: sc, sz, used: rateSize, rate, mb) { return false }
+                let mb: MB = smearSays(vp, target, open, dullRoad(w), ground: carNow.0.z); if !smear(cb, from: sc, sz, used: rateSize, rate, mb) { return false }
             }
             rp.colorAttachments[0].texture = target; rp.colorAttachments[0].loadAction = .dontCare; rp.depthAttachment.texture = depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .dontCare          // (cleared: there is no scenery's depth in it for the car to fail against)
             let r2: MTLRenderPassDescriptor = MTLRenderPassDescriptor(); r2.colorAttachments[0] = rp.colorAttachments[0]; r2.colorAttachments[1] = rp.colorAttachments[1]; r2.depthAttachment = rp.depthAttachment          // (without the meter's marks: those are the first pass's)
             guard let e2 = cb.makeRenderCommandEncoder(descriptor: r2) else { return false }
             enc = e2; enc.label = "shutter, car, instruments"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0)
             }
-            let scenery: MTLTexture? = shot ? shotColour : sceneColour, laidFrom: MTLTexture? = hush ? (moved == nil ? scenery : was!.colour) : smearColour, dullNow: Float = moved != nil ? was!.dull : (shot ? shotDull : Playback.dull(w))
+            let scenery: MTLTexture? = shot ? shotColour : sceneColour, laidFrom: MTLTexture? = hush ? (moved == nil ? scenery : was!.colour) : smearColour, dullNow: Float = moved != nil ? was!.dull : (shot ? shotDull : dullRoad(w))
             if small, let pf = pipe("pb_full", "sm_lay", format), let from = laidFrom {
                 let used: (Int, Int) = moved != nil ? was!.used : (shot ? shotSize : rateSize); var mb: MB = smearSays(vp, target, 0, dullNow, ground: carNow.0.z), q: SMU = smearPlace(used, from, target, layRate, sharpen: hush, fine: 1 - (open - 0.02) / 0.06)
                 enc.setDepthStencilState(dn); enc.setRenderPipelineState(pf); enc.setFragmentBytes(&mb, length: MemoryLayout<MB>.stride, index: 1); enc.setFragmentBytes(&q, length: MemoryLayout<SMU>.stride, index: 2); sayRate(enc, layRate)
@@ -2415,7 +2417,7 @@ final class Playback {
             else if shot, over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }
             if halves, moved == nil {          // (kept for the next frame)
                 if shot, let c = shotColour, let z = shotDepth { drawnLast = Drawn(colour: c, depth: z, used: shotSize, rate: nil, vp: vp, eye: lastPlace, shot: true, dull: shotDull, at: CACurrentMediaTime()) }
-                else if !shot, let c = sceneColour, let z = sceneDepth { drawnLast = Drawn(colour: c, depth: z, used: rateSize, rate: rate, vp: vp, eye: lastPlace, shot: false, dull: Playback.dull(w), at: CACurrentMediaTime()) }
+                else if !shot, let c = sceneColour, let z = sceneDepth { drawnLast = Drawn(colour: c, depth: z, used: rateSize, rate: rate, vp: vp, eye: lastPlace, shot: false, dull: dullRoad(w), at: CACurrentMediaTime()) }
             }
         }
         // the car: the picture taken at the place behind, then the one ahead over it as the camera comes to it; first what their shadows leave of the road's light
@@ -2570,6 +2572,13 @@ final class Playback {
     }
     /// How much of the fine contrast is to be given back where the mix of two pictures stands at w (tried on three places of the road, both pictures laid over one another at 2868 x 1320: with 0.14
     /// the contrast stays within 5 % of what each picture has by itself; without, it fell by up to 13 %). -pb-no-even: nothing.
+    /// ... and for a second and a third after the pictures round the car gave way to the road's own: they are drawn with 55 to 70 of a hundred columns and rows (drive-log.csv, sharp), the road's with all, and the whole scenery snapped from soft to sharp
+    /// in one frame, five times a minute in Andrew's drive of 25 December. It begins as soft as it was and grows sharp. -no-soften: at once, as before
+    private var softFrom: Float = 0, softAt: Double = -9; private static let noSoften: Bool = LaunchArgs.all.contains("-no-soften")
+    private func dullRoad(_ w: Float) -> Float {
+        let gone: Float = Float(CACurrentMediaTime() - softAt) / 1.3; if gone >= 1 || Playback.noSoften { return Playback.dull(w) }
+        let q: Float = max(0, gone), left: Float = 1 - q * q * (3 - 2 * q); return Playback.dull(w) * (1 - left) - softFrom * left
+    }
     private static func dull(_ w: Float) -> Float { return 0.14 * max(0, 4 * w * (1 - w)).squareRoot() }
     private let noEven = LaunchArgs.all.contains("-pb-no-even"); private var shotDull: Float = 0
     private var shotColour: MTLTexture?, shotDepth: MTLTexture?
