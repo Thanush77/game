@@ -794,7 +794,7 @@ final class DriveEye {
         // (the cloud's camera a little higher, and higher still under the brakes: lower, the wing's edge covers the side mirrors as the body dives)
         let lifted: Float = film ? 0.06 + DriveCar.clamp(-push * 0.010, -0.02, 0.10) : DriveCar.clamp(push * 0.012, -0.12, 0.06)
         let rise: Float = up + lifted + reach * sin(lookPitch)
-        eye = SIMD3<Float>(-ca * flat - sa * side, -sa * flat + ca * side, low + rise - slope * flat * cos(lookYaw)); if film && DriveEye.middle { eye.x += sin(hs) * 0.76 * fw; eye.y -= cos(hs) * 0.76 * fw }
+        eye = SIMD3<Float>(-ca * flat - sa * side, -sa * flat + ca * side, low + rise - slope * flat * cos(lookYaw))
         let ch: Float = cos(hs), sh: Float = sin(hs), ahead: Float = lead * fw, over: Float = aside * fw
         let to = SIMD3<Float>(ch * ahead - sh * over - eye.x, sh * ahead + ch * over - eye.y, low + 0.75 + height * fw + slope * ahead - eye.z)
         yaw = atan2(to.y, to.x); pitch = atan2(to.z, (to.x * to.x + to.y * to.y).squareRoot())
@@ -809,6 +809,16 @@ final class DriveEye {
             // (the pictures look 9 degrees to the left of the road, 3.8 either side of that is all there is)
             let turnedBy: Float = yaw - (roadBack + 0.158); let rel: Float = atan2(sin(turnedBy), cos(turnedBy)); let quick: Float = Playback.rimWide ? 0 : DriveCar.clamp((sp - 12) / 12, 0, 1); let from: Float = 0.036 - 0.014 * quick, most: Float = 0.053 - 0.011 * quick - 0.013 * max(0, wide - 1.4)          // (at speed a little less: beyond that the dear all-round drawing took over)
             yaw += (DriveEye.soft(rel, from, most) - rel) * behind * (1 - open)
+            // The car in the middle: where the camera looks is settled, now it moves sideways until the car stands before it. No further than the pictures go (a metre to the right of their line and softly to 1.7).
+            if DriveEye.middle {
+                let gx: Float = cos(yaw), gy: Float = sin(yaw), aheadOf: Float = -(eye.x * gx + eye.y * gy), off: Float = eye.x * gy - eye.y * gx          // (off: how far to the right of the line through the car the camera stands)
+                let e: Float = DriveCar.clamp(abs(lookYaw) / 0.7, 0, 1), hold: Float = 1 - e * e * (3 - 2 * e)
+                if aheadOf > 1 {
+                    let nx: Float = eye.x - gy * off, ny: Float = eye.y + gx * off; let at: Float = place + nx * lx + ny * ly
+                    var may: Float = at > 0 ? DriveEye.soft(at, 2.4, 3.35) : DriveEye.soft(at, 1.0, 1.7); if open > 0 { may = at + (may - at) * (1 - open) }
+                    let back: Float = may - at; eye.x += (nx + lx * back - eye.x) * hold; eye.y += (ny + ly * back - eye.y) * hold
+                }
+            }
         }
         fov = film ? 38.07 + wide : 50 + sp * 0.11 + kick * 3
     }
@@ -2659,7 +2669,7 @@ final class DriveMode {
                 chase.open = (seenOnly ? openNow : 1) * max(0, min(1, (turnedOff - 0.05) / 0.25))
                 chase.place = simd_dot(car.pos - at.line, SIMD2<Float>(-sin(at.yaw), cos(at.yaw)))
             }
-            chase.step(dt, car.yaw, car.u, car.v, car.r, car.ax, car.ay, car.z, route.road(at: car.pos, near: routeIndex).climb, th, seenOnly ? turned : lookYaw, lookPitch, backs[camMode] + back2 - 5.98, ups[camMode] - ovalDown, filmCam ? 4.0 : 3.2, filmCam ? (DriveEye.middle ? 0.47 : 1.6) : 0, filmCam ? 0.2 : 0.25, filmCam)
+            chase.step(dt, car.yaw, car.u, car.v, car.r, car.ax, car.ay, car.z, route.road(at: car.pos, near: routeIndex).climb, th, seenOnly ? turned : lookYaw, lookPitch, backs[camMode] + back2 - 5.98, ups[camMode] - ovalDown, filmCam ? 4.0 : 3.2, filmCam ? (DriveEye.middle ? 0.6 : 1.6) : 0, filmCam ? 0.2 : 0.25, filmCam)
             if let s = surface, abs(lookYaw) > 0.3 || abs(lookPitch) > 0.1, let gz = ground(s, car.pos.x + chase.eye.x, car.pos.y + chase.eye.y, car.z + chase.eye.z + 2) { chase.eye.z = max(chase.eye.z, gz + 0.6 - car.z) }
             camPos = SIMD3<Float>(car.pos.x + chase.eye.x, car.pos.y + chase.eye.y, car.z + chase.eye.z); camHd = chase.hd
         }
