@@ -1,0 +1,33 @@
+# The bend signs' pieces marked in all pictures (playback/signs.py); the packs: check/sim/PACKS. Trigger: git push -f origin HEAD:refs/heads/signs/<name>. Answer: the run's artifact "signs" (tags-7.bin, tags-7.json)
+name: SALTLINE bend signs
+on:
+  push:
+    branches: ['signs/**']
+permissions:
+  contents: read
+jobs:
+  part:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy: { fail-fast: false, matrix: { i: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18] } }
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: "Experiments/JSNOWCells/check/sim\nExperiments/SaltlineBake/playback" }
+      - run: |
+          pip3 install --break-system-packages -q numpy opencv-python-headless scipy
+          A=$(curl -sSL -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/ARM-software/astc-encoder/releases/latest | python3 -c "import json,sys;print([a['browser_download_url'] for a in json.load(sys.stdin)['assets'] if 'linux-x64' in a['name']][0])")
+          curl -sSL -o ~/a.zip "$A"; mkdir -p ~/a; unzip -q -o ~/a.zip -d ~/a; export ASTC_BIN=$(find ~/a -type f -name 'astcenc-avx2' | head -1); chmod +x $ASTC_BIN
+          python3 Experiments/SaltlineBake/playback/signs.py part ${{ matrix.i }} 19 ~/out https://github.com/${{ github.repository }}.git $(cat Experiments/JSNOWCells/check/sim/PACKS)
+      - uses: actions/upload-artifact@v4
+        with: { name: 'part-${{ matrix.i }}', path: ~/out, retention-days: 7 }
+  join:
+    needs: part
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: Experiments/SaltlineBake/playback }
+      - uses: actions/download-artifact@v4
+        with: { path: parts }
+      - run: pip3 install --break-system-packages -q numpy opencv-python-headless scipy; python3 Experiments/SaltlineBake/playback/signs.py join ~/out 7 parts
+      - uses: actions/upload-artifact@v4
+        with: { name: signs, path: ~/out, retention-days: 30 }

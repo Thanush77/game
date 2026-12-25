@@ -1058,11 +1058,11 @@ final class Playback {
     private static let roadFar: Float = { let a: [String] = LaunchArgs.all; if let k = a.firstIndex(of: "-road-far"), k + 1 < a.count, let x = Float(a[k + 1]) { return x }; return RoadSheet.near ? 26 : 50 }()
     /// What the wind moves and what is sea, by picture (playback/tags.py -> playback-car/tags.bin); -old-tags: the packs' own marks.
     private var tagAt: [String: [(set: Int, from: Int, count: Int)]] = [:], tagSets: [Data] = []          // (a picture that was cut anew has marks in two sets: those with as many marks as the picture has pieces are its own)
-    /// (tags.json with tags.bin, and tags-1 to tags-6, each with what came later)
+    /// (tags.json with tags.bin, and tags-1 to tags-7, each with what came later)
     private var tagsMissing = 0          // pictures loaded without marks of their own
     private func openTags(_ folder: URL) {
         if LaunchArgs.all.contains("-old-tags") { return }
-        for name in ["tags", "tags-1", "tags-2", "tags-3", "tags-4", "tags-5", "tags-6"] {
+        for name in ["tags", "tags-1", "tags-2", "tags-3", "tags-4", "tags-5", "tags-6", "tags-7"] {
             guard let j = try? Data(contentsOf: folder.appendingPathComponent(name + ".json")), let o = (try? JSONSerialization.jsonObject(with: j)) as? [String: [Int]], let b = try? Data(contentsOf: folder.appendingPathComponent(name + ".bin"), options: .alwaysMapped) else { continue }
             lock.lock(); let at: Int = tagSets.count; tagSets.append(b); for (k, v) in o where v.count == 2 && v[0] >= 0 && v[1] >= 0 && v[0] + v[1] <= b.count { tagAt[k, default: []].append((set: at, from: v[0], count: v[1])) }; lock.unlock()
         }
@@ -1321,6 +1321,7 @@ final class Playback {
             let xi: Int = Int(src.load(fromByteOffset: at, as: UInt16.self)), yi: Int = Int(src.load(fromByteOffset: at + 2, as: UInt16.self))
             let si: Int = Int(src.load(fromByteOffset: at + 4, as: UInt16.self)), flag: Int = Int(src.load(fromByteOffset: at + 6, as: UInt16.self))
             let kind: Int = flag & 7, made: Int = flag >> 3; var cls = 0
+            if made == 3 { continue }          // (gone: a bend sign. They stood somewhere else in every group of pictures: playback/signs.py)
             if i >= v.front { cls = 5 } else if kind == 1 && soft { cls = made == 1 ? 7 : 6 } else if kind == 1 || kind == 2 { cls = made == 1 ? 4 : 3 } else if made == 1 || made == 2 { cls = made }
             let x = Float(xi), y = Float(yi), s = Float(si)
             let inX: Bool = x > rimX && x + s < W - rimX, inY: Bool = y > rimY && y + s < H - rimY; let rim: Int = inX && inY ? 0 : 1
@@ -1331,7 +1332,7 @@ final class Playback {
         }
         keys.sort()
         var parts: [Part] = [], starts = [Int](repeating: 0, count: 17), before: UInt64 = .max
-        for j in 0..<n {
+        for j in 0..<keys.count {
             let key: UInt64 = keys[j]; let i: Int = Int(key & 0xF_FFFF), place: UInt64 = key >> 48; let at: Int = i * 20
             dst.advanced(by: j * 20).copyMemory(from: src.advanced(by: at), byteCount: 20)
             let x = Float(src.load(fromByteOffset: at, as: UInt16.self)) - W * 0.5, y = Float(src.load(fromByteOffset: at + 2, as: UInt16.self)) - H * 0.5
