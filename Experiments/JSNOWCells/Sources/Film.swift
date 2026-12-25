@@ -50,7 +50,7 @@ final class SLFilm {
             number += 1
             if number >= shots.count { state = .done; try? "\(shots.count)".write(to: documents.appendingPathComponent("film-done.txt"), atomically: true, encoding: .utf8); NSLog("CELLS FILM all done"); return }
             came = 0; state = .coming; lastMetres = Float.greatestFiniteMagnitude; if shots[number].passing { return }
-            drive.film(at: max(0, shots[number].at - 45))          // (a run-up of 45 m, so that it is at speed)
+            drive.film(at: max(0, shots[number].at - (DriveMode.crawlKmh < 1 ? 0 : 45)))          // (a run-up of 45 m, so that it is at speed)
         case .coming:
             if drive.waiting { return }
             came += Double(dt); let wait: Double = shots[number].at < 45 ? 0.3 : 0.6
@@ -58,7 +58,7 @@ final class SLFilm {
                 let m: Float = drive.filmMetres, here: Bool = lastMetres < shots[number].at && m >= shots[number].at && m - shots[number].at < 20; lastMetres = m
                 if !(here && drive.car.u * 3.6 > DriveMode.crawlKmh * 0.93) && came < 60 { return }; came = 100
             }
-            if came > wait, drive.filmMetres >= shots[number].at - 0.5 || came > 20 {
+            if came > wait, drive.filmMetres >= shots[number].at - 0.5 || came > 20 || DriveMode.crawlKmh < 1 {          // (-crawl 0: standing there)
                 SLHitch.note("film"); reel = Reel(documents.appendingPathComponent("film-\(number).mov")); left = SLFilm.seconds; state = .rolling
             }
         case .rolling:
