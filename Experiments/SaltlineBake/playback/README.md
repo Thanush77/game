@@ -146,3 +146,11 @@ wheels the sills were drawn out. Now the phone draws the cloud's own model, and 
 - **What a wire or a pole hides** (`sh_under_f`; `-no-under`): a wire runs along the road as the camera does, so no picture ever saw the strip of a crown behind it and the sky shone through; it is guessed from nine pixels beside.
 - **The mirrors** (`Real.swift`, `rz_rear`; `-mirrors-plain`): their glass shows what it shows the man at the wheel, from the panoramas of the place. The panoramas are rendered with `ALIVE=0` (no other cars, people, animals): `../PANO`.
 - **Marks of one new pack**: `python3 tags.py pack NUMBER OUT K` makes `tags-K` from the pack's branches; the app takes K up to 4.
+
+## The street (25 December, second half)
+
+- **Clouds' shadows** (`cl_take`): only from 80 to 260 m from the camera on. No cloud that throws them can be seen from the road. `-road-clouds`: everywhere, as before.
+- **The road's sheet** (`Road.swift`, `rd_frag`) is shown up to 50 m (26 before; `-road-sheet-near`), with the air's light fitted to 310 pictures. Beyond its edge every change of picture shows on the road as one step.
+- **A place whose car stood beside its lane** is left out of the line the sheet is laid along (`road.py`: 6072). `road.py RING OUT WORK 52,53` lays single slices; `road_patch.py FOLDER PATCH` puts them into a folder that has the sheet.
+- **Asphalt** (`Asphalt.swift`, `as_*`, `asphalt.py` -> `playback-car/asphalt.bin`, 5.9 MB): two maps in road metres multiplied over the finished scenery. The shutter is in the texture's own long filter: the pixel's print on the road is drawn out by the way the car goes.
+  `-no-asphalt`, `-asphalt X`. Without the file the road is as before.
