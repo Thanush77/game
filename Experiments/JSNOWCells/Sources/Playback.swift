@@ -85,6 +85,7 @@
 //   -ring-dense          the camera swung above 160 km/h: every three metres' pictures, not every six
 //   -ring-rate N         at most N MB a second for looking round while driving (150 looking ahead, 300 while the camera is swung); -ring-all: as many of them looking ahead as when swung
 //   -ring-fifo           the pictures round the car are read in the order they were asked for, all at once (swingRoom)
+//   -sea-before          the live water as on 25 December, 20:00 (hard stripes before the horizon, far waves along the wind); -sea-apart-only: at speed not laid over the open sea (ws_over)
 //   -sea-slow-only       the live sea only below 40 km/h and with the camera swung round (choose, SeaSheet.lay); -sea-over-boats: waves run over boats and buoys
 //   -env-fixed           what the paint mirrors fades from one panorama to the next where it is (Real.swift, rz_way)
 // Outside the stretch that has views, or with the camera swung away from the road ahead, the frame is the level's own.
@@ -1049,7 +1050,8 @@ final class Playback {
         const float known = smoothstep(-212.0, -180.0, p.x) * smoothstep(3442.0, 3455.0, p.y) * (1.0 - smoothstep(4540.0, 4558.0, p.y)), own = known * (1.0 - wt_own(out, u)); float3 one = known < 1.0 ? wt_far(normalize(v)) : float3(0.0), base = seen;
         if (known > 0.0) { const float3 m = float3(map.sample(sm, (p - u.place.xy) * u.place.zw, gradient2d(dx * u.place.zw, dy * u.place.zw)).rgb); one = known < 1.0 ? mix(one, m, known) : m; }
         { const float d = SEA_LOOSE ? 1.0 : mix(0.12, 0.012, smoothstep(35.0, 110.0, out) * smoothstep(6.0, 20.0, D)); base = mix(clamp(seen, one - (SEA_LOOSE ? 1.0 : 0.6 * d), one + d), one, own); base = mix(float3(dot(base, float3(0.3, 0.6, 0.1))), base, 1.0 + 0.16 * smoothstep(8.0, 40.0, D)); }
-        const float shade = u.live.y > 0.0 ? cl_take(p, out, u.live.y, t) : 0.0; float3 c = sw_colour(v, way, out, u.live.w > 7.5 ? sw_waves(p, dx, dy, way, out, t, waves) : float4(0.0, 0.0, 0.0, 0.012), base, shade);
+        const float shade = 0.0; float3 c = sw_colour(v, way, out, u.live.w > 7.5 ? sw_waves(p, dx, dy, way, out, t, waves) : float4(0.0, 0.0, 0.0, 0.012), base, shade);
+        // (no clouds' shadows here: two hundred metres across, they are one to five lines of the picture high from 500 m on. They were the hard dark stripes before the horizon, and lay under no cloud that could be seen)
         // the breakers: crests that run in, higher and whiter the nearer the shore; behind each a sheet of foam
         if (D < 36.0) { const float r0 = sin(0.013 * p.x - 0.021 * p.y + 0.9) + 0.6 * sin(0.047 * p.y + 0.019 * p.x + 0.11 * t), r1 = sin(0.19 * p.x + 0.11 * p.y + 1.3 * r0 + 0.35 * t) + 0.7 * sin(-0.13 * p.x + 0.23 * p.y - 0.27 * t + 2.0);
             float n = sin(0.055 * p.y + 0.7 * sin(0.021 * p.y + 1.0)) + 0.5 * sin(0.17 * p.y + 0.09 * p.x + 0.2 * t), ph = 6.2831853 * (D / 15.0 + t / 6.2) + 1.3 * n, cr = exp(5.0 * (cos(ph) - 1.0)), grow = (1.0 - smoothstep(6.0, 34.0, D)) * smoothstep(-1.0, 4.0, D);
@@ -1105,6 +1107,14 @@ final class Playback {
         constexpr sampler ss(filter::linear, address::clamp_to_edge); float2 e = in.clip.xy / in.clip.z; float3 v = d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y;
         float2 p = u.eye.xy + v.xy * ((u.eye.z - 0.1) / max(-v.z, 1e-5)), dx = dfdx(p), dy = dfdy(p); PFM o; o.colour = was; if (v.z > -1.2e-3) return o;
         float D = float(shore.sample(ss, (p - u.place.xy) * u.place.zw).r) * 80.0; float3 seen = float3(was.rgb); float is = sw_wet(seen, D) * smoothstep(0.0, 1.5, D) * u.live.x; if (is <= 0.004) return o; is *= wt_sea_only(seen, p, dx, dy, D, u, map);
+        o.colour = half4(half3(mix(seen, wt_water(v, p, dx, dy, D, seen, u, map, waves), is)), was.a); return o; }
+    // Once more over the mix of the two views. Laid into each view by itself the sheet shows only beside leaves; on the open water the pictures' own came out over it, flat and still, with live rectangles in it (cloud films of 25 December,
+    // 21:00, with the sheet painted red; why is not known yet). Only where both views show the sea: b is still the view ahead alone. -sea-apart-only: not done
+    fragment PFM ws_over(WSV in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], texture2d<half> waves [[texture(2)]], half4 was [[color(0)]], half4 b [[color(1)]]) {
+        constexpr sampler ss(filter::linear, address::clamp_to_edge); float2 e = in.clip.xy / in.clip.z; float3 v = d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y;
+        float2 p = u.eye.xy + v.xy * ((u.eye.z - 0.1) / max(-v.z, 1e-5)), dx = dfdx(p), dy = dfdy(p); PFM o; o.colour = was; if (v.z > -1.2e-3) return o; float3 seen = float3(was.rgb), other = float3(b.rgb), off = abs(seen - other);
+        const float both = b.a < 0.1h ? 1.0 : pb_wet(other) * (1.0 - smoothstep(0.12, 0.24, max(off.x, max(off.y, off.z)))); if (both <= 0.004) return o;
+        float D = float(shore.sample(ss, (p - u.place.xy) * u.place.zw).r) * 80.0; float is = both * pb_wet(seen) * smoothstep(0.0, 1.5, D) * u.live.x; if (is <= 0.004) return o; is *= wt_sea_only(seen, p, dx, dy, D, u, map);
         o.colour = half4(half3(mix(seen, wt_water(v, p, dx, dy, D, seen, u, map, waves), is)), was.a); return o; }
     struct PFB { half4 colour [[color(1)]]; };          // (the same into the view ahead's colour)
     fragment PFB ws_other(WSV in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], texture2d<half> waves [[texture(2)]], half4 was [[color(1)]]) {
@@ -1957,7 +1967,7 @@ final class Playback {
     private func warmRest(_ format: MTLPixelFormat) {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             self?.smearWarm(format)
-            let plain: [(String, String)] = [("pb_vert", "pba_frag"), ("pb_vert", "pbb_frag"), ("pb_full", "pb_mix"), ("pb_vert", "pba_cut"), ("pb_vert", "pbb_cut"), ("pb_full", "pb_blur"), ("pb_full", "pb_lay"), ("pb_full", "rg_mix"), ("pb_full", "pm_copy"), ("pb_full", "pm_mix"), ("py_vert", "py_frag"), ("as_vert", "as_frag"), ("ws_vert", "ws_frag"), ("ws_vert", "ws_other"), ("pb_full", "lk_frag")]
+            let plain: [(String, String)] = [("pb_vert", "pba_frag"), ("pb_vert", "pbb_frag"), ("pb_full", "pb_mix"), ("pb_vert", "pba_cut"), ("pb_vert", "pbb_cut"), ("pb_full", "pb_blur"), ("pb_full", "pb_lay"), ("pb_full", "rg_mix"), ("pb_full", "pm_copy"), ("pb_full", "pm_mix"), ("py_vert", "py_frag"), ("as_vert", "as_frag"), ("ws_vert", "ws_frag"), ("ws_vert", "ws_other"), ("ws_vert", "ws_over"), ("pb_full", "lk_frag")]
             let laid: [(String, String)] = [("pm_vert", "pm_a"), ("pm_vert", "pm_b"), ("pk_vert", "rk_a"), ("pk_vert", "rk_b"), ("pk_vert", "pk_frag"), ("pu_vert", "pu_frag")]
             for n in plain { _ = self?.pipe(n.0, n.1, format) }
             for n in laid { _ = self?.pipe(n.0, n.1, format, blend: 1) }
@@ -1973,6 +1983,8 @@ final class Playback {
     private static func fastKey(_ kind: Int, _ rim: Bool, _ to: Int, _ deep16: Bool) -> Int { return kind * 16 + (rim ? 8 : 0) + to * 2 + (deep16 ? 1 : 0) }
     /// The live sea goes into every picture by itself, not over their mix. -sea-over-mix: as before
     private static let seaApart: Bool = !LaunchArgs.all.contains("-sea-over-mix") && !LaunchArgs.all.contains("-sea-old")
+    /// ... and once more over the mix, where both views show the sea (ws_over). -sea-apart-only: not
+    private static let seaTwice: Bool = !LaunchArgs.all.contains("-sea-apart-only")
     private static let handOver: Bool = !LaunchArgs.all.contains("-hand-hard")
     private static let fillKey = 4096
     /// Makes them off the main thread (some thirty; the phone keeps them for the next start).
@@ -2328,7 +2340,7 @@ final class Playback {
         enc.setDepthStencilState(dn); enc.setRenderPipelineState((ringNow != nil ? pipe("pb_full", "rg_mix", format) : nil) ?? newMix ?? oldMix); enc.setFragmentBytes(&m, length: 16, index: 1)
         if ringNow != nil { var ways: [SIMD4<Float>] = Playback.axes(vp, Float(target.width), Float(target.height)); enc.setFragmentBytes(&ways, length: 48, index: 2) }
         enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
-        if laid, !seaDone, let s = seaSheet, let look = depthLook, let p = pipe("ws_vert", "ws_frag", format) { s.lay(enc, p, look, vp: vp, axes: Playback.axes(vp, Float(target.width), Float(target.height)), eye: lastPlace, clock: clock, live: seaIn, cloud: gust.y > 1.5 ? gust.w : 0, nearer: 1.22) }
+        if laid, !seaDone || Playback.seaTwice, let s = seaSheet, let look = depthLook, let p = pipe("ws_vert", seaDone ? "ws_over" : "ws_frag", format) { s.lay(enc, p, look, vp: vp, axes: Playback.axes(vp, Float(target.width), Float(target.height)), eye: lastPlace, clock: clock, live: seaIn, cloud: gust.y > 1.5 ? gust.w : 0, nearer: 1.22) }
         }
         if shot || open > 0 {
             if !shot {

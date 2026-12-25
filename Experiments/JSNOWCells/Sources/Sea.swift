@@ -2,6 +2,7 @@
 // the sea's level) and what its colours are: one map of it from above, made from all of them (Experiments/SaltlineBake/playback/sea.py: sea.json, sea.bin; 15 cm to a pixel, and how far every place is from the shore).
 // What the eye sees there is worked out for every pixel of every frame (Playback.source, wt_*): waves of eight lengths at the speed water gives them, mirroring the sky where they fall away and dark where they
 // rise, breakers that run in and go white, foam left behind, the sun's glitter, the clouds' shadows.
+// 25 December, night: far out short crests across the way one looks, fading into the haze before the horizon; no clouds' shadows on it (they were the hard stripes there); sparks under the sun; a moving edge on the sand. -sea-before: as it was.
 import Foundation
 import Metal
 import simd
