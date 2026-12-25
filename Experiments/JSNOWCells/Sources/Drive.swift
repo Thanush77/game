@@ -130,6 +130,10 @@ final class DriveCar {
     var wet: Float = 0.85, gravelL: Float = 0, gravelR: Float = 0
     /// Set by the game: the car is to stand (waiting for the level, over the line): a held brake does not become reverse.
     var parked = false
+    /// Set by the game: the throttle pressed while the car is held at the line (0 to 1): the engine revs freely, no wheel turns. (Until 25 December GAS did nothing in the countdown.)
+    var revs: Float = 0; private var revFoot: Float = 0
+    /// The change down is heard as it is made: the throttle opened for a moment. (-old-blip: the revs jumped, but as silently as with a shut throttle.)
+    var newBlip: Bool = DriveCar.feel("-old-blip")
     /// The rails: two lines `railGap` metres either side of a point of the road's middle, across its left-hand normal; the car's own half sizes.
     var railOn = false, railPoint = SIMD2<Float>(0, 0), railNormal = SIMD2<Float>(0, 1), railGap: Float = 5.5, halfLong: Float = 2.3, halfWide: Float = 1
     /// How hard a rail pushes at this moment (m/s2; 0: not touched), which one (+1 left), and with which end of the car.
@@ -431,12 +435,16 @@ final class DriveCar {
             let gearing: Float = DriveCar.ratios[gearNow - 1] * DriveCar.finalDrive
             let turning: Float = max(0, (wheelW[2] + wheelW[3]) * 0.5) * 9.5493
             let slipRpm: Float = 900 + 2600 * th * max(0, 1 - au / 9)          // pulling away, the clutch slips
-            let rpmWant: Float = max(slipRpm, turning * gearing); let chase: Float = blipT > 0 ? 30 : 14
+            // held at the line the engine is free: up in a third of a second, down in one
+            let free: Bool = parked && au < 0.5 && newBlip; revFoot += DriveCar.clamp((free ? revs : 0) - revFoot, -7 * dt, 9 * dt)
+            let rpmWant: Float = free ? 900 + 5900 * revFoot : max(slipRpm, turning * gearing); let chase: Float = free ? (rpmWant > rpm ? 9 : 3.2) : (blipT > 0 ? 30 : 14)
             rpm += (rpmWant - rpm) * min(1, dt * (newGears && shiftT > 0 ? 32 : chase))       // (the revs fall to the next gear's within the change)
             let cut: Float = shiftT > 0 ? 0.1 : 1
             engineTorque = th * DriveCar.torque(rpm) * cut * (1 - 0.6 * slip); enginePull = th * cut
             drive = engineTorque * gearing * 0.9
             let lean: Float = min(1, abs(ayNow) / 8)
+            if newBlip && blipT > 0 && th < 0.5 { enginePull = max(enginePull, 0.62 * min(1, blipT / 0.05)) }
+            if free { enginePull = max(enginePull, 0.75 * revFoot); engineTorque = 0.35 * revFoot * DriveCar.torque(rpm) }          // (it rocks the standing car a little)
             if u > 1 {                                                         // engine braking, easing in as the throttle closes, less in a corner
                 let closed: Float = max(0, 1 - th / 0.15); let inner: Float = 1 - 0.8 * lean
                 drive -= (25 + 0.011 * rpm) * gearing * closed * inner
@@ -1934,7 +1942,7 @@ final class DriveHaptics {
     /// One frame of the car, as it is felt since 24 December, afternoon (-old-haptics: `step` below). Up a gear: one firm tick; down: two light ones, close
     /// together. The tyres near their limit: a low hum under the fingers that grows into a flutter as they slide. Steel on steel: a blow by its
     /// strength, then a hard, uneven grind for as long as the car scrapes. The anti-lock's pulse, the shoulder's stones, a bump. A good road: nothing.
-    func feel(dt: Float, speed: Float, gear: Int, struck: Float, bumped: Float, scrape: Float, absOn: Bool, gravel: Float, slide: Float, edge: Float, wheelSpin: Float, waiting: Bool) {
+    func feel(dt: Float, speed: Float, gear: Int, struck: Float, bumped: Float, scrape: Float, absOn: Bool, gravel: Float, slide: Float, edge: Float, wheelSpin: Float, waiting: Bool, revving: Float = 0) {
         clock += dt; if clock > 1000 { clock = 0 }
         if gear != lastGear {
             if !waiting, speed > 1 { if gear > lastGear { knock(0.5, 0.6) } else { knock(0.26, 0.45); secondTick = 0.045 } }
@@ -1949,6 +1957,7 @@ final class DriveHaptics {
         let hum: Float = 0.2 * edge; if hum > want { want = hum; sharp = 0.1 }
         let past: Float = max(0, min(1, (slide - 0.35) * 2)), flutter: Float = 0.42 + 0.14 * sin(clock * 52); let sliding: Float = past * min(1, speed / 8) * flutter; if sliding > want { want = sliding; sharp = 0.2 }
         let spinning: Float = 0.45 * min(1, wheelSpin) * max(0, 1 - speed / 22); if spinning > want { want = spinning; sharp = 0.25 }
+        let engine: Float = 0.26 * revving; if engine > want { want = engine; sharp = 0.15 + 0.35 * revving }          // (held at the line, the throttle open)
         let grit: Float = sin(clock * 61) * sin(clock * 23); let grinding: Float = scrape * (0.68 + 0.2 * grit); if grinding > want { want = grinding; sharp = 0.85 }
         if waiting { want = 0 }
         level += (want - level) * min(1, dt * 22); sharpness += (sharp - sharpness) * min(1, dt * 14)
@@ -1979,6 +1988,7 @@ final class DriveHaptics {
         sinceSent += dt
         if level < 0.02 {
             quietFor += dt
+            if quietFor == dt, let r = rumble { try? r.sendParameters([CHHapticDynamicParameter(parameterID: .hapticIntensityControl, value: 0, relativeTime: 0)], atTime: CHHapticTimeImmediate) }          // (the last strength sent stayed under the fingers for a second and a half)
             if quietFor > 1.5, let r = rumble { try? r.stop(atTime: CHHapticTimeImmediate); rumble = nil }
             return
         }
@@ -2089,6 +2099,7 @@ final class DriveMode {
     private var wheelTwist: Float = 0
     /// How far behind (radians) each wheel's blurred copies trail: 0 while it turns slowly enough to be seen sharp.
     private(set) var wheelBlur = [Float](repeating: 0, count: 4); private var lastGear = 1; private var rhythmClock: Float = 0, rhythmBrakes = false; private static let rhythm: Bool = LaunchArgs.all.contains("-rhythm"); private var popSeed: UInt32 = 77
+    private var gearHeard = 1
     private let newTouch: Bool = DriveCar.feel("-old-haptics"); private var lastHit: Float = 0, lastGravel: Float = 0, lastPressed: Float = 0
     var fov: Float = 52
     var lapStart = CACurrentMediaTime()
@@ -2213,6 +2224,7 @@ final class DriveMode {
             } }
             if routeIndex >= route.points.count - 20 { let shots = shotCount; reset(at: startPoint()); shotCount = shots; laps += 1; needsGround = true }
         }
+        let atLine: Bool = !waiting && SL.menu && SLFlow.shared.holding && SLFlow.shared.phase == .countdown; car.revs = atLine ? th : 0
         if waiting || (SL.menu && SLFlow.shared.holding) { th = 0; br = 1 }
         let rounds: Bool = Playback.shared?.ends != nil && Playback.drawnOnce && !LaunchArgs.all.contains("-sprint")          // (-sprint: a stop at the line, as before)
         if !auto, !placed, Playback.shared?.ends != nil { placed = true; if abs(car.u) < 0.5, DriveMode.startIndex == nil, !LaunchArgs.all.contains("-start-m") { reset(at: startPoint()); needsGround = true } }
@@ -2487,7 +2499,7 @@ final class DriveMode {
         if onGravel != lastGravel { if spNow > 5 { bumped = 0.45 }; lastGravel = onGravel }
         let pressed: Float = max(max(car.travel[0], car.travel[1]), max(car.travel[2], car.travel[3])); if pressed > 0.052 && lastPressed <= 0.052 && spNow > 10 { bumped = max(bumped, 0.5) }; lastPressed = pressed
         if SLSettings.shared.buzz == 0 { }                              // (vibration off in the settings)
-        else if newTouch { haptics?.feel(dt: dt, speed: spNow, gear: car.gearNow, struck: struck, bumped: bumped, scrape: car.scrape, absOn: car.absOn, gravel: onGravel, slide: car.slide, edge: edge, wheelSpin: car.wheelSlip, waiting: waiting) }
+        else if newTouch { haptics?.feel(dt: dt, speed: spNow, gear: car.gearNow, struck: struck, bumped: bumped, scrape: car.scrape, absOn: car.absOn, gravel: onGravel, slide: car.slide, edge: edge, wheelSpin: car.wheelSlip, waiting: waiting, revving: car.revs * min(1, max(0, car.rpm - 1500) / 4500)) }
         else { haptics?.step(dt: dt, speed: spNow, gear: car.gearNow, hit: car.hit, absOn: car.absOn, gravel: onGravel, slide: car.slide, wheelSpin: car.wheelSlip, waiting: waiting) }
         if let snd = sound {
             let cut: Float = car.shiftT > 0 ? 0.12 : 1; let asked: Float = car.racing ? car.enginePull : car.throttle * cut; let load: Float = waiting ? 0 : asked
@@ -2496,12 +2508,14 @@ final class DriveMode {
             let gravelNoise: Float = onGravel > 0 && spNow > 3 ? 0.3 : 0          // tyres on the shoulder's stones
             let slideNoise: Float = max(max(car.slide, gravelNoise), max(spinNoise, lockNoise))
             // standing with no foot on a pedal for a quarter of a minute, the engine stops (as a modern car's does) and starts again with the throttle
-            if spNow < 0.3, car.throttle < 0.02 { standing += dt } else { standing = 0 }
+            if spNow < 0.3, car.throttle < 0.02, car.revs < 0.02 { standing += dt } else { standing = 0 }
             if snd.fresh {
                 let cry: Float = max(max(car.slide, edge * 0.7), max(spinNoise, car.absOn && spNow > 4 ? 0.5 : 0))
                 snd.set(rpm: car.rpm, load: load, speed: spNow, slide: cry, wet: wetNow, volume: standing > 14 ? 0 : 1)
                 let wheelTurns: Float = abs(car.u) / car.wheelR / 6.2831853
                 snd.more(scrape: car.scrape, side: car.railSide, shaft: wheelTurns * DriveCar.finalDrive, antiLock: car.absOn, sea: Alive.shared == nil ? 1 : 0)
+                let changed: Bool = car.gearNow != gearHeard; gearHeard = car.gearNow
+                snd.car(brakes: car.brFoot * min(1, spNow / 4), place: 0.85, gear: changed && spNow > 1 && !waiting ? 0.7 : 0)
                 if struck > 0 { snd.blow(struck) }; if bumped > 0 { snd.bump(bumped) }
             } else { snd.set(rpm: car.rpm, load: load, speed: spNow, slide: slideNoise, wet: wetNow, volume: standing > 14 ? 0 : 1) }
         }
@@ -2804,7 +2818,7 @@ final class DriveMarks {
 /// cracks in the pipes. Then the tyres (the road's rush, the squeal of a sliding one), the wind, the steel of the rail, blows and bumps.
 /// One block at a time on the sound thread: no memory asked for, no locks.
 final class DriveVoice {
-    static let room: Int = 4096                      // floats of memory: 0 to 15 what is wanted, eased; then the voices' own; from 512 the pipes
+    static let room: Int = 12800                     // floats of memory: 0 to 15 what is wanted, eased; then the voices' own; from 512 the pipes, from 4096 the echo
     static func bits(_ x: inout UInt32) -> UInt32 { x ^= x << 13; x ^= x >> 17; x ^= x << 5; return x }
     static func noise(_ x: inout UInt32) -> Float { return Float(Int32(bitPattern: bits(&x))) * (1.0 / 2_147_483_648.0) }
     static func pole(_ hz: Float, _ sr: Float) -> Float { return 1 - exp(-6.2831853 * hz / sr) }
@@ -2815,7 +2829,8 @@ final class DriveVoice {
         s[0] += f * s[1]; let high: Float = x - s[0] - q * s[1]; s[1] += f * high; return s[1]
     }
     /// want: 0 revs a minute, 1 load 0-1, 2 speed m/s, 3 slide 0-1, 4 wet 0-1, 5 volume 0-1, 7 scrape along a rail 0-1, 8 on which side (+1 left), 9 turns a second of
-    /// the drive shaft, 10 anti-lock at work 0-1, 11 the sea 0-1 (when nothing else sounds it); asked for once and taken: 6 a crack in the exhaust, 12 a blow, 13 a bump
+    /// the drive shaft, 10 anti-lock at work 0-1, 11 the sea 0-1 (when nothing else sounds it); asked for once and taken: 6 a crack in the exhaust, 12 a blow, 13 a bump, 15 a gear going in;
+    /// 14 how hard the brakes rub 0-1, 16 how much the place throws back 0-1 (trees and the slope on the right, the rail)
     static func block(_ want: UnsafeMutablePointer<Float>, _ st: UnsafeMutablePointer<Float>, _ seed: UnsafeMutablePointer<UInt32>, _ sr: Float, _ l: UnsafeMutablePointer<Float>, _ r: UnsafeMutablePointer<Float>, _ n: Int) {
         let one: Float = 1 / sr, tau: Float = 6.2831853; var x: UInt32 = seed.pointee
         if st[0] < 100 { st[0] = 900 }                                               // the first block
@@ -2837,6 +2852,10 @@ final class DriveVoice {
         if want[6] > 0 { st[60] = max(st[60], want[6]); want[6] = 0; st[61] = 0 }
         if want[12] > 0 { st[62] = max(st[62], want[12]); want[12] = 0; st[63] = 0 }
         if want[13] > 0 { st[64] = max(st[64], want[13]); want[13] = 0; st[65] = 0 }
+        if want[15] > 0 { st[84] = want[15]; want[15] = 0; st[85] = 0 }
+        // the echo: from the trees and the slope 7 and 16 m to the right (there and back 42 and 94 ms), duller, and a little of it round again; the sea's side throws nothing back
+        let space: Int = 8192, far1: Int = min(space - 1, Int(0.0415 * sr)), far2: Int = min(space - 1, Int(0.0937 * sr)), again: Int = min(space - 1, Int(0.1310 * sr)); let kFar: Float = pole(1500, sr), kNear: Float = pole(2600, sr); let echoes = st + 4096; let thrown: Float = want[16]
+        let rubHz: Float = note(620 + speed0 * 7, sr), rubHigh: Float = note(1850 + speed0 * 9, sr), clack1: Float = note(1240, sr), clack2: Float = note(310, sr)
         for i in 0..<n {
             st[0] += (want[0] - st[0]) * ease; st[1] += (want[1] - st[1]) * easeLoad; st[2] += (want[2] - st[2]) * ease; st[3] += (want[3] - st[3]) * ease; st[4] += (want[4] - st[4]) * easeSlow
             st[5] += (want[5] - st[5]) * easeSlow; st[7] += (want[7] - st[7]) * ease; st[8] += (want[8] - st[8]) * ease; st[9] += (want[9] - st[9]) * ease; st[10] += (want[10] - st[10]) * ease; st[11] += (want[11] - st[11]) * easeSlow
@@ -2902,13 +2921,30 @@ final class DriveVoice {
             if st[64] > 0.002 { st[65] += one; let t: Float = st[65]; let up: Float = 1 - exp(-t * 500); let turns: Float = 58 * t - 40 * t * t; let thud: Float = sin(tau * turns) + rushL * 0.8; let o: Float = st[64] * up * exp(-t * 19) * thud * 0.5; outL += o; outR += o; if t > 0.35 { st[64] = 0 } }
             // the sea, when nothing else sounds it
             if st[11] > 0.001 { var sp: Float = st[66] + 0.105 * one; if sp >= 1 { sp -= 1 }; st[66] = sp; st[67] += (n2 - st[67]) * kHiss; let swell: Float = 0.5 + 0.5 * sin(tau * sp); let under: Float = 1 - 0.7 * min(1, speed / 40); let surf: Float = st[67] * swell * swell * under * st[11] * 0.04; outL += surf; outR += surf * 0.5 }
+            // the pads on their discs: a dry rush that goes round with the wheels, only while the pedal is down
+            st[86] += (want[14] - st[86]) * easeLoad
+            if st[86] > 0.004 {
+                var t: Float = st[87] + speed * 0.46 * one; if t >= 1 { t -= 1 }; st[87] = t; let round: Float = 0.8 + 0.2 * sin(tau * t); let grip: Float = st[86] * min(1, speed / 9) * round
+                var rub: Float = ring(st + 88, n2 * 0.30, rubHz, 0.55); rub += ring(st + 90, n1 * 0.16, rubHigh, 0.30) * 0.6; let o: Float = rub * grip * (0.10 + 0.10 * min(1, speed / 60)); outL += o; outR += o * 0.94
+            }
+            // a gear going in: the dogs' short clack, dull in the box and bright on its case
+            if st[84] > 0.002 {
+                st[85] += one; let t: Float = st[85]; let hit: Float = t < 0.0025 ? 1 : 0; let bright: Float = ring(st + 92, n1 * hit, clack1, 0.16) * 0.10, knock: Float = 0.5 + 0.5 * n2; let dull: Float = ring(st + 94, knock * hit, clack2, 0.22) * 0.34; let o: Float = (bright + dull) * st[84]; outL += o; outR += o; if t > 0.12 { st[84] = 0; st[92] = 0; st[93] = 0; st[94] = 0; st[95] = 0 }
+            }
             // the two pipes stand half a metre apart
             let wideNow: Float = (st[19] - st[21]) * 0.018 * (0.4 + load); let middle: Float = exhaust + intake + whine
+            if thrown > 0.001 {
+                var w: Int = Int(st[96]) + 1; if w >= space { w = 0 }; st[96] = Float(w)
+                let e1: Float = echoes[(w + space - far1) % space], e2: Float = echoes[(w + space - far2) % space], e3: Float = echoes[(w + space - again) % space]
+                st[97] += (e1 - st[97]) * kNear; st[98] += (e2 - st[98]) * kFar; st[99] += (e3 - st[99]) * kFar; echoes[w] = middle - 0.34 * st[99]
+                outR += (st[97] * 0.20 + st[98] * 0.17) * thrown; outL += (st[97] * 0.05 + st[98] * 0.10) * thrown
+            }
             outL += middle + wideNow; outR += middle - wideNow
             let vol: Float = st[5] * 0.76; l[i] = tanh(outL * 1.25) * vol; r[i] = tanh(outR * 1.25) * vol
         }
-        for k in 16..<90 { if !st[k].isFinite { st[k] = 0 } }
+        for k in 16..<100 { if !st[k].isFinite { st[k] = 0 } }
         if !st[24].isFinite || !(pipe1[Int(st[23])]).isFinite { for k in 512..<2560 { st[k] = 0 } }
+        if !(echoes[Int(st[96])]).isFinite { for k in 4096..<room { st[k] = 0 } }
         seed.pointee = x
     }
 }
@@ -2921,13 +2957,13 @@ final class DriveSound {
     /// The voice of 24 December, afternoon (DriveVoice); -old-sound: the one below.
     let fresh: Bool = DriveCar.feel("-old-sound")
     /// What the game sets once a frame: 0 revs a minute, 1 load 0-1, 2 speed m/s, 3 slide 0-1, 4 wet 0-1, 5 volume 0-1
-    private let want = UnsafeMutablePointer<Float>.allocate(capacity: 16)
+    private let want = UnsafeMutablePointer<Float>.allocate(capacity: 20)
     /// The callback's own state (smoothed values, phases, filters)
     private let st = UnsafeMutablePointer<Float>.allocate(capacity: DriveVoice.room)
     private let seed = UnsafeMutablePointer<UInt32>.allocate(capacity: 1)
     private var watchers: [NSObjectProtocol] = []
     init?() {
-        want.initialize(repeating: 0, count: 16); st.initialize(repeating: 0, count: DriveVoice.room); seed.initialize(to: 0x2545_F491); want[0] = 900; st[0] = 900
+        want.initialize(repeating: 0, count: 20); st.initialize(repeating: 0, count: DriveVoice.room); seed.initialize(to: 0x2545_F491); want[0] = 900; st[0] = 900
         try? AVAudioSession.sharedInstance().setCategory(.ambient); try? AVAudioSession.sharedInstance().setActive(true)
         let hw = engine.outputNode.outputFormat(forBus: 0).sampleRate; let rate: Double = hw >= 8000 ? hw : 48000
         guard let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: rate, channels: 2, interleaved: false) else { return nil }
@@ -3017,6 +3053,9 @@ final class DriveSound {
     /// A blow (0 to 1): the car against steel. A bump: a kerb, the springs at their end.
     func blow(_ strength: Float) { want[12] = max(0, min(1, strength)) }
     func bump(_ strength: Float) { want[13] = max(0, min(1, strength)) }
+    /// The pads on the discs (0 to 1), the echo of the place (0 to 1), a gear going in (once). -no-echo, -no-clack, -no-brake-sound: without one of them.
+    private let echo: Bool = DriveCar.feel("-no-echo"), clacks: Bool = DriveCar.feel("-no-clack"), rubs: Bool = DriveCar.feel("-no-brake-sound")
+    func car(brakes: Float, place: Float, gear: Float) { want[14] = rubs ? max(0, min(1, brakes)) : 0; want[16] = echo ? max(0, min(1, place)) : 0; if gear > 0 && clacks { want[15] = min(1, gear) } }
     func pop(_ strength: Float) { want[6] = max(0, min(1, strength)) }
     func set(rpm: Float, load: Float, speed: Float, slide: Float, wet: Float, volume: Float) {
         want[0] = max(600, min(9000, rpm.isFinite ? rpm : 900)); want[1] = max(0, min(1, load)); want[2] = max(0, min(120, speed.isFinite ? speed : 0))

@@ -24,6 +24,7 @@ void car_soft(DriveCar *c, int on) { c->racing = !on; }
 void car_wheel(DriveCar *c, float r) { c->wheelR = r; }
 void car_rail(DriveCar *c, int on, float px, float py, float nx, float ny, float gap) { c->railOn = on; c->railPoint = F2(px, py); c->railNormal = F2(nx, ny); c->railGap = gap; }
 void car_kick(DriveCar *c, float v, float r) { c->v += v; c->r += r; }
+void car_revs(DriveCar *c, float r) { c->revs = r; }
 void car_help(DriveCar *c, float esc, float tc, float abs) { c->assist = esc; c->tcHelp = tc; c->absHelp = abs; }
 void car_go(DriveCar *c, float dt, float th, float br, float st, const float *road, double *o) {
   c->hit = max(0.0f, c->hit - dt * 2); c->advance(dt, th, br, st, std::vector<float>(road, road + 4));
@@ -51,7 +52,7 @@ def lib(swift=None):
     k = str(swift or SWIFT)
     if k not in _lib:
         c, names = cpp(swift); g = GLUE + (EYE_GLUE if 'DriveEye' in names else '') + (SEEN_GLUE if 'DriveShown' in names else ''); L = C.CDLL(build(c + g)); f, d, i, p = C.c_float, C.c_double, C.c_int, C.c_void_p; D = C.POINTER(C.c_double); FP = C.POINTER(C.c_float)
-        for n, res, args in (('car_new', p, [i]), ('car_parts', None, [p] + [i] * 5 + [f]), ('car_free', None, [p]), ('car_ask', f, [p, f]), ('car_place', None, [p, f, f, f]), ('car_start', None, [p] + [f] * 5), ('car_road', None, [p] + [f] * 5 + [i]), ('car_ahead', None, [p, f, f]), ('car_noon', None, [p, i]), ('car_soft', None, [p, i]), ('car_wheel', None, [p, f]), ('car_rail', None, [p, i] + [f] * 5), ('car_help', None, [p, f, f, f]), ('car_kick', None, [p, f, f]),
+        for n, res, args in (('car_new', p, [i]), ('car_parts', None, [p] + [i] * 5 + [f]), ('car_free', None, [p]), ('car_ask', f, [p, f]), ('car_place', None, [p, f, f, f]), ('car_start', None, [p] + [f] * 5), ('car_road', None, [p] + [f] * 5 + [i]), ('car_ahead', None, [p, f, f]), ('car_revs', None, [p, f]), ('car_noon', None, [p, i]), ('car_soft', None, [p, i]), ('car_wheel', None, [p, f]), ('car_rail', None, [p, i] + [f] * 5), ('car_help', None, [p, f, f, f]), ('car_kick', None, [p, f, f]),
                              ('car_go', None, [p, f, f, f, f, FP, D]), ('hands_new', p, [i]), ('hands_full', None, [p, i]), ('hands_go', f, [p, f, f, f])) + ((('eye_new', p, []), ('eye_carry', None, [p, f, f, f]), ('eye_road', None, [p, i, f, f, f, f, f]), ('eye_go', None, [p, D, D])) if 'DriveEye' in names else ()) + ((('shown_new', p, []), ('shown_go', f, [p, f, f, f]), ('lean_new', p, [i]), ('lean_go', None, [p, f, f, f, f, f, f, D])) if 'DriveShown' in names else ()):
             q = getattr(L, n); q.restype = res; q.argtypes = args
         _lib[k] = L
