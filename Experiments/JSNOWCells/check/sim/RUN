@@ -1,2 +1,2 @@
--crawl 200 -film 1.5 -film-at 560:0:-100,120:0:100 -full-rate
--crawl 200 -film 1.5 -film-at 560:0:-100,120:0:100 -half-to 0.8
+-crawl 300 -film 1.5 -film-at -300:0:0,-560:0:-100,-80:0:90
+-crawl 0 -film 3 -film-at 419:0:240,515:0:-240

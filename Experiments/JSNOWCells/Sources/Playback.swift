@@ -2114,8 +2114,9 @@ final class Playback {
     struct SMV { var a = SIMD4<Float>(0, 0, 0, 0), b = SIMD4<Float>(0, 0, 0, 0), c = SIMD4<Float>(0, 0, 0, 0), t = SIMD4<Float>(0, 0, 0, 0) }
     private struct Drawn { let colour: MTLTexture, depth: MTLTexture; let used: (Int, Int); let rate: RoadRate.Step?; let vp: simd_float4x4; let eye: SIMD3<Float>; let shot: Bool; let dull: Float; let at: Double }
     private static let halfRate: Bool = !LaunchArgs.all.contains("-full-rate") && !LaunchArgs.all.contains("-gpu-old") && !LaunchArgs.all.contains("-gpu-cost")
-    /// Up to this many metres a frame the scenery is moved (0.17: 73 km/h). -half-to M.
-    private static let halfStep: Float = { let a: [String] = LaunchArgs.all; if let k = a.firstIndex(of: "-half-to"), k + 1 < a.count, let x = Float(a[k + 1]) { return x }; return 0.17 }()
+    /// Up to this many metres a frame the scenery is moved (0.75: 324 km/h; until 25 December, 15:15: 0.17, 73 km/h, for thin trunks broke up; found by twelve looks they do not: filmed on a cloud Mac at 200 km/h, moved and drawn
+    /// frames are equally far from their neighbours, 5.01 and 5.00 % straight ahead, 2.49 and 2.41 % swung). -half-to M.
+    private static let halfStep: Float = { let a: [String] = LaunchArgs.all; if let k = a.firstIndex(of: "-half-to"), k + 1 < a.count, let x = Float(a[k + 1]) { return x }; return 0.75 }()
     private var drawnLast: Drawn?, movedFrames = 0, notMoved: (Int, Int) = (0, 0)
     /// How this frame's camera stands to the one the scenery was last drawn for; nil: too far from it (a quick swing looks past the old picture's rim), or that was not the frame just before.
     private func mover(_ vp: simd_float4x4, from h: Drawn, _ target: MTLTexture) -> SMV? {
