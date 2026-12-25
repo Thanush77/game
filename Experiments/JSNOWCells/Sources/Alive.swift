@@ -14,8 +14,8 @@ final class Alive {
     static var shared: Alive?
     struct Parts { var sound = true, wind = true, clouds = true, surf = true, leaves = true
         init() { let a = LaunchArgs.all; let on = !a.contains("-no-alive")
-            sound = on && !a.contains("-no-alive-sound"); wind = on && !a.contains("-no-alive-wind"); clouds = on && !a.contains("-no-alive-clouds")
-            surf = on && !a.contains("-no-alive-surf"); leaves = on && !a.contains("-no-alive-leaves") }
+            sound = on && !a.contains("-no-alive-sound"); wind = on && Playback.plantsBlow && !a.contains("-no-alive-wind"); clouds = on && !a.contains("-no-alive-clouds")
+            surf = on && !a.contains("-no-alive-surf"); leaves = on && Playback.plantsBlow && !a.contains("-no-alive-leaves") }          // (no leaves and sand blown over the road without a wind)
         var any: Bool { return sound || wind || clouds || surf || leaves }
     }
     let parts = Parts()

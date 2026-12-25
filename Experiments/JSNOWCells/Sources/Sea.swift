@@ -7,9 +7,21 @@ import Metal
 import simd
 
 final class SeaSheet {
-    let map: MTLTexture, shore: MTLTexture; let place: SIMD4<Float>          // (x0, y0, one over its size in x and in y)
-    private(set) var drawn = 0, laid = 0; var says: String { return "drawn \(drawn), laid \(laid)" }
+    let map: MTLTexture, shore: MTLTexture; private(set) var waves: MTLTexture?; let place: SIMD4<Float>          // (x0, y0, one over its size in x and in y)
+    private(set) var drawn = 0, laid = 0; var says: String { return "drawn \(drawn), laid \(laid), waves \(waves == nil ? "old" : "new")" }
     struct U { var eye, place, live: SIMD4<Float> }
+    /// The waves' tile (512 x 512, slopes and height, all its levels: playback/waves.py). Without it, or with -sea-old: the eight sines of 24 December.
+    private static let old: Bool = LaunchArgs.all.contains("-sea-old")
+    private static func tile(_ device: MTLDevice, _ file: URL) -> MTLTexture? {
+        guard let data = try? Data(contentsOf: file), data.count >= 1_398_100 else { NSLog("CELLS PLAYBACK sea: no waves.bin"); return nil }
+        let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: 512, height: 512, mipmapped: true); d.usage = .shaderRead; d.storageMode = .shared
+        guard let t = device.makeTexture(descriptor: d) else { return nil }
+        data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in guard let b = raw.baseAddress else { return }; var at: Int = 0, n: Int = 512, l: Int = 0
+            while n >= 1 && l < d.mipmapLevelCount { t.replace(region: MTLRegionMake2D(0, 0, n, n), mipmapLevel: l, withBytes: b + at, bytesPerRow: n * 4); at += n * n * 4; n /= 2; l += 1 } }
+        return t
+    }
+    /// 8: the water of 25 December (sw_colour).
+    private var fresh: Float { return waves == nil ? 0 : 8 }
     /// 1: boats and buoys stay (-sea-over-boats: the waves run over them, as before).
     private static let boats: Float = LaunchArgs.all.contains("-sea-over-boats") ? 0 : 1
     /// 4: near by the water keeps the pictures' own colour (wt_own). -sea-map-near: the map's, as before.
@@ -25,20 +37,21 @@ final class SeaSheet {
         data.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in guard let b = raw.baseAddress else { return }; var at = 0
             for l in 0..<levels { let x: Int = max(1, w >> l), y: Int = max(1, h >> l), a: Int = (x + 5) / 6, dn: Int = (y + 5) / 6; t.replace(region: MTLRegionMake2D(0, 0, x, y), mipmapLevel: l, slice: 0, withBytes: b + at, bytesPerRow: a * 16, bytesPerImage: a * dn * 16); at += a * dn * 16 }
             s.replace(region: MTLRegionMake2D(0, 0, sw, sh), mipmapLevel: 0, withBytes: b + at, bytesPerRow: sw) }
+        waves = SeaSheet.old ? nil : SeaSheet.tile(device, folder.appendingPathComponent("waves.bin"))
         map = t; shore = s; place = SIMD4<Float>(x0, y0, 1 / (dx * Float(w)), 1 / (dx * Float(h)))
     }
     /// The sea as a level sheet over the frame of the road's own two views, tested against the depth they left (Playback.source, ws_*).
     func lay(_ enc: MTLRenderCommandEncoder, _ pipe: MTLRenderPipelineState, _ depth: MTLDepthStencilState, vp: simd_float4x4, axes: [SIMD4<Float>], eye: SIMD3<Float>, clock: Float, live: Float, cloud: Float, nearer: Float) {
-        let ways: Float = SeaSheet.boats + SeaSheet.own
+        let ways: Float = SeaSheet.boats + SeaSheet.own + fresh
         var u = U(eye: SIMD4<Float>(eye, clock), place: place, live: SIMD4<Float>(live, cloud, nearer, ways)); var m = vp, a = axes; enc.setFragmentBytes(&a, length: 48, index: 2)
         enc.setRenderPipelineState(pipe); enc.setDepthStencilState(depth); enc.setVertexBytes(&m, length: MemoryLayout<simd_float4x4>.stride, index: 1); enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 3); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 3)
-        enc.setFragmentTexture(map, index: 0); enc.setFragmentTexture(shore, index: 1); enc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4); laid += 1
+        enc.setFragmentTexture(map, index: 0); enc.setFragmentTexture(shore, index: 1); enc.setFragmentTexture(waves ?? map, index: 2); enc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4); laid += 1
     }
     /// live: how much it lives (0 to 1), how much the clouds take; guess: what weighs less than this in the mean is only a guess at what lies behind something.
     func draw(_ enc: MTLRenderCommandEncoder, _ pipe: MTLRenderPipelineState, _ depth: MTLDepthStencilState, axes: [SIMD4<Float>], eye: SIMD3<Float>, clock: Float, live: Float, cloud: Float, guess: Float = 0.012) {
-        let level: Float = Playback.seaSquares ? 0 : 2; let ways: Float = SeaSheet.boats + level + SeaSheet.own
+        let level: Float = Playback.seaSquares ? 0 : 2; let ways: Float = SeaSheet.boats + level + SeaSheet.own + fresh
         var u = U(eye: SIMD4<Float>(eye, clock), place: place, live: SIMD4<Float>(live, cloud, guess, ways)); var a = axes
-        enc.setRenderPipelineState(pipe); enc.setDepthStencilState(depth); enc.setFragmentBytes(&a, length: 48, index: 2); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 3); enc.setFragmentTexture(map, index: 0); enc.setFragmentTexture(shore, index: 1)
+        enc.setRenderPipelineState(pipe); enc.setDepthStencilState(depth); enc.setFragmentBytes(&a, length: 48, index: 2); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 3); enc.setFragmentTexture(map, index: 0); enc.setFragmentTexture(shore, index: 1); enc.setFragmentTexture(waves ?? map, index: 2)
         enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); drawn += 1
     }
 }
