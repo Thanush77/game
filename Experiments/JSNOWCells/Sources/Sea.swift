@@ -30,7 +30,7 @@ final class SeaSheet {
         let head: [UInt8] = [UInt8](data.prefix(32)); guard head[0] == 0x43, head[1] == 0x53, head[2] == 0x54, head[3] == 0x31 else { return nil }
         func n(_ k: Int) -> Int { let o: Int = k * 4; return Int(head[o]) | Int(head[o + 1]) << 8 | Int(head[o + 2]) << 16 | Int(head[o + 3]) << 24 }
         let w: Int = n(1), h: Int = n(2), t: Int = n(3), x0: Int32 = Int32(bitPattern: UInt32(n(4))), y0: Int32 = Int32(bitPattern: UInt32(n(5)))
-        guard w == 380, h == 1400, t == 512, Float(bitPattern: UInt32(bitPattern: x0)) == -210, Float(bitPattern: UInt32(bitPattern: y0)) == 3300, data.count >= 32 + w * h * 4 + 1_398_100 else { NSLog("CELLS PLAYBACK sea: coast.bin is of another shore"); return nil }
+        guard w == 380, h == 1960, t == 512, Float(bitPattern: UInt32(bitPattern: x0)) == -210, Float(bitPattern: UInt32(bitPattern: y0)) == 3300, data.count >= 32 + w * h * 4 + 1_398_100 else { NSLog("CELLS PLAYBACK sea: coast.bin is of another shore"); return nil }
         let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rg16Unorm, width: w, height: h, mipmapped: false); d.usage = .shaderRead; d.storageMode = .shared
         let e = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba8Unorm, width: t, height: t, mipmapped: true); e.usage = .shaderRead; e.storageMode = .shared
         guard let a = device.makeTexture(descriptor: d), let b = device.makeTexture(descriptor: e) else { return nil }

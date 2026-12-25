@@ -537,7 +537,7 @@ final class Playback {
         float mid = max(q.w.x, 1e-6), s = float(q.at.z); float2 cm = (float2(q.at.xy) + 0.5 * s) / u.size.xy; float level = -(u.forward.z + u.right.z * ((cm.x * 2.0 - 1.0) * u.size.z) - u.up.z * ((cm.y * 2.0 - 1.0) * u.size.w)) / max(u.pos.z / 39.3700787 - 0.1, 0.5);
         float off = abs(mid / max(level, 1e-6) - 1.0), w = level < 6e-3 ? 1.0 - smoothstep(0.35, 0.60, off) : 1.0 - smoothstep(0.05, 0.10, off); if (level < 1.5e-3) w = mid < 3e-3 ? 1.0 : 0.0; if (w <= 0.0) return p;
         uint c = vid & 3; float g = u.p.x; float2 o = float2((c == 1 || c == 2) ? s + g : -g, c >= 2 ? s + g : -g); h = mix(h, at, w); return u.clip * float4(float2(q.at.xy) + o - 0.5 * u.size.xy, h, 1.0); }
-    vertex PF0 pf_still(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_open(pf_at(quads[vid >> 2], vid, u, false, uv, h), quads[vid >> 2], u); r.uv = uv; r.gain = pf_gain(uv, h, u); r.cloud = cl_at(uv, h, u); return r; }
+    vertex PF0 pf_still(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_open(pf_at(quads[vid >> 2], vid, u, false, uv, h), quads[vid >> 2], u); r.uv = uv; r.gain = (quads[vid >> 2].at.w >> 3) == 4 ? -1.0h : pf_gain(uv, h, u); r.cloud = cl_at(uv, h, u); return r; }          // (under nought: a veil, sh_plain_f)
     vertex PF0 pf_wind(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_open(pf_at(quads[vid >> 2], vid, u, true, uv, h), quads[vid >> 2], u); r.uv = uv; r.gain = 1.0h; r.cloud = cl_at(uv, h, u); return r; }
     // (u.up.w: what a picture guesses behind something lies three hundredths deeper than the sea's level, so that water it does see is never hidden by a guess at the same place)
     static inline PF1 pf_backs(const device PBQ &q, uint vid, constant PBU &u) {
@@ -895,6 +895,7 @@ final class Playback {
         return mix(1.0, clamp(least * 4.84, 5e-4, 1.0), loss) * (rg_rim ? max(rg_rimmed(uv), leads ? max(0.5 * loss, 1e-4) : 1e-4) : 1.0) * (leads ? 1.0 - 0.6 * loss * t * t : 1.0); }
     static inline SHO sh_put(half3 c, float w, half near) { SHO o; o.c = half4(c, sh_root(w)); o.w = half2(0.0h, near); return o; }
     fragment SHO sh_plain_f(PF0 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        if (in.gain < -0.5h) { SHO o; o.c = half4(0.0h); o.w = half2(0.0h); return o; }          // (a veil: here a bend sign was taken out. What it hid this picture does not know: it shows nothing, and lets nothing of its own behind it through. clean.py, mark 4; -no-veil)
         return sh_put(cl_on(rg_road(pic.sample(s, in.uv).rgb, in.gain), in.cloud), sh_plain(in.uv, dfdx(in.uv) * u.size.xy, dfdy(in.uv) * u.size.xy, g), sh_near(in.position.z)); }
     fragment SHO sh_sea_f(PF3 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; PBV w; w.uv = in.uv; w.sea = in.sea;
@@ -923,7 +924,7 @@ final class Playback {
         float2 pixel = 0.5 / u.size.xy, low = in.box.xy - pixel, high = in.box.zw + pixel; if (e < 0.9 && (in.uv.x < low.x || in.uv.y < low.y || in.uv.x >= high.x || in.uv.y >= high.y)) discard_fragment();
         float w = sh_plain(in.uv, dx, dy, g), was = float(tc.a); was *= was; was *= was; half3 on = cl_on(rg_road(c.rgb, in.gain), in.wet > 0.5h && u.up.w > 0.5 ? 0.0h : in.cloud); half near = sh_near(in.position.z);          // (water: its clouds' shadows are wt_frag's; laid on here too, piece by piece, they were dark squares)
         #if !defined(BEACH_OLD)
-        if (in.wet > 0.5h && c.b - c.r > -0.05h && dot(c.rgb, half3(0.3h, 0.6h, 0.1h)) > 0.26h) near = 0.002h;          // (a square among leaves that shows only the sea behind them: it stood as near as they do, and before the beach every blade had a fringe of the old water)
+        if (in.wet > 0.5h && c.b - c.r > 0.02h && dot(c.rgb, half3(0.3h, 0.6h, 0.1h)) > 0.26h) near = 0.002h;          // (a square among leaves that shows only the sea behind them: it stood as near as they do, and before the beach every blade had a fringe of the old water)
         #endif
         if (tc.a <= 0.0h) return sh_put(on, w * e, near);
         return sh_put(mix(tc.rgb, on, half(e)), mix(was, w, e), e > 0.5 ? near : tw.y); }
@@ -1133,25 +1134,27 @@ final class Playback {
     // metres high that hid the water's edge; in blocks at that where they are rough. So its shape is laid anew: sand that runs down to a line (coast: how far seaward of it, how much of the shore the road sees there), a shelf with a bar under
     // the water, a swell whose crests rise, break here and not there, and run up the sand as thin sheets with a rim of lace; the sand they leave is dark and mirrors the sky until it dries. All of it is worked out in the world, at the place
     // where the look meets it, so it stands still while the camera turns. What stands before it stays the pictures'. -beach-old: as before
-    static inline float2 co_map(float2 p, texture2d<float> coast) { constexpr sampler cs(filter::linear, address::clamp_to_edge); float2 m = coast.sample(cs, (p - float2(-210.0, 3300.0)) * float2(0.0026315789, 0.00071428571), level(0.0)).rg; return float2(m.x * 320.0 - 64.0, m.y); }
+    static inline float2 co_map(float2 p, texture2d<float> coast) { constexpr sampler cs(filter::linear, address::clamp_to_edge); float2 m = coast.sample(cs, (p - float2(-210.0, 3300.0)) * float2(0.0026315789, 0.00051020408), level(0.0)).rg; return float2(m.x * 320.0 - 64.0, m.y); }
+    // the pictures' own slab of sand: is what they show at p, z high, that sand? (a stone on it is not: it stays)
+    static inline float co_slab(float2 p, float z, texture2d<float> coast) { if (p.y < 3441.0 || p.y > 3999.0 || z > 5.2) return 0.0; constexpr sampler cs(filter::linear, address::clamp_to_edge); const float2 h = coast.sample(cs, (p - float2(-210.0, 2040.0)) * float2(0.0026315789, 0.00051020408), level(0.0)).rg; return h.y * (1.0 - smoothstep(0.30, 0.55, z - 8.0 * h.x)); }
     static inline float co_land(float s) { return 0.1 + 3.2 * (1.0 - exp(0.0115 * min(s, 0.0))); }
     static inline float co_deep(float s) { float a = max(s, 0.0), o = max(a - 62.0, 0.0), b = (a - 47.0) / 12.0; return min(1.7 * (1.0 - exp(-0.050 * a)) - 0.65 * exp(-b * b) + 0.00065 * o * o, 30.0); }
     // the swell: at which part of its way the wave is (whole numbers: crests), one every 7.5 seconds, 2 m a second near the sand, 3 to 4 further out
     #define CO_T 7.5
     static inline float co_out(float s) { return log(1.0 + 0.0114 * max(s, -20.0)) / 0.16; }
-    static inline float co_way(float2 p, float s, float t) { return t / CO_T + co_out(s) + 0.34 * sin(0.041 * p.y + 1.3 * sin(0.017 * p.y)) + 0.13 * sin(0.13 * p.y + 0.05 * p.x + 1.0) + 0.05 * sin(0.37 * p.y - 0.09 * p.x); }
+    static inline float co_way(float2 p, float s, float t) { return t / CO_T + co_out(s) + 0.34 * sin(0.041 * p.y + 1.3 * sin(0.017 * p.y)) + 0.13 * sin(0.13 * p.y + 0.05 * p.x + 1.0) + 0.20 * sw_noise(float2(p.y * 0.034, 0.013 * t)); }
     static inline float co_much(float2 p, float m, float wide) { float k = m - 512.0 * floor(m / 512.0); return 0.5 + 0.5 * sw_noise(float2(p.y / wide + 13.7 * k, 0.37 + 5.3 * k)); }
     static inline float co_size(float s) { float a = (s - 48.0) / 20.0, b = (s - 16.0) / 9.0; return (0.20 + 1.00 * exp(-a * a) + 0.42 * exp(-b * b)) * (1.0 - smoothstep(85.0, 150.0, s)) * smoothstep(-1.0, 4.0, s); }
     // how white a breaker is: its roll, from the foot of its front to a little behind its crest; the carpet it leaves; the dark hollow before it
-    static inline float3 co_break(float2 p, float s, float f, float m, float torn) { const float far0 = 12.0 + 66.0 * co_much(p, m, 47.0) + 20.0 * torn, far1 = 12.0 + 66.0 * co_much(p, m + 1.0, 47.0) + 20.0 * torn, b0 = 1.0 - smoothstep(far0 - 3.0, far0 + 2.0, s), b1 = 1.0 - smoothstep(far1 - 3.0, far1 + 2.0, s);
+    static inline float3 co_break(float2 p, float s, float f, float m, float torn) { const float far0 = 3.0 + 80.0 * smoothstep(0.18, 0.88, co_much(p, m, 31.0)) + 20.0 * torn, far1 = 3.0 + 80.0 * smoothstep(0.18, 0.88, co_much(p, m + 1.0, 31.0)) + 20.0 * torn, b0 = 1.0 - smoothstep(far0 - 3.0, far0 + 2.0, s), b1 = 1.0 - smoothstep(far1 - 3.0, far1 + 2.0, s);
         return float3(max(b0 * (1.0 - smoothstep(0.10, 0.24, f + 0.16 * torn)), b1 * smoothstep(0.865, 0.905, f + 0.08 * torn)), b0 * exp(-max(f - 0.14, 0.0) / 0.34), b1 * smoothstep(0.76, 0.86, f) * (1.0 - smoothstep(0.865, 0.905, f))); }
     static inline float3 co_sand(float2 p, float2 dx, float2 dy, float s, texture2d<half> grit) {
         constexpr sampler gs(filter::linear, mip_filter::linear, address::repeat, max_anisotropy(8)); const float2 fine = float2(0.017, 0.083);          // (longer toward the sea: seen from the road, a hand high over it, a round hollow is a line)
         const float4 a = float4(grit.sample(gs, p * fine, gradient2d(dx * fine, dy * fine))), b = float4(grit.sample(gs, float2(p.y, -p.x) * 0.021, gradient2d(float2(dx.y, -dx.x) * 0.021, float2(dy.y, -dy.x) * 0.021)));
-        float3 c = mix(float3(0.745, 0.688, 0.600), float3(0.900, 0.862, 0.785), 0.60 * b.g + 0.40 * a.g); c *= 1.0 + 0.40 * (a.b - 0.502) + 0.20 * (b.b - 0.502);
+        float3 c = mix(float3(0.735, 0.690, 0.618), float3(0.890, 0.862, 0.805), 0.60 * b.g + 0.40 * a.g); c *= 1.0 + 0.44 * (a.b - 0.502) + 0.34 * (b.b - 0.502);
         // (what high water left: a line of weed and driftwood, an older and paler one above it, shells and pebbles between them)
-        const float n = 1.6 * (b.g - 0.5) + 0.7 * sin(0.21 * p.y + 1.3 * sin(0.083 * p.y)), l1 = (s + 19.5 + 2.0 * n) / 0.8, l2 = (s + 33.0 + 3.0 * n) / 1.1; const float weed = exp(-l1 * l1) * smoothstep(0.35, 0.75, a.r) + 0.55 * exp(-l2 * l2) * smoothstep(0.5, 0.85, a.r);
-        c = mix(c, float3(0.235, 0.185, 0.120), min(0.85 * weed, 0.9)); const float grain = (a.a - 0.502) * (0.6 + 0.9 * smoothstep(-40.0, -14.0, s)); return c + (grain > 0.0 ? float3(0.30, 0.30, 0.30) : float3(0.95, 0.92, 0.85)) * grain; }
+        const float n = 1.6 * (b.g - 0.5) + 0.7 * sin(0.21 * p.y + 1.3 * sin(0.083 * p.y)), l1 = (s + 20.5 + 2.6 * n) / 1.2, l2 = (s + 36.0 + 4.0 * n) / 1.6; const float weed = exp(-l1 * l1) * smoothstep(0.35, 0.75, a.r) + 0.55 * exp(-l2 * l2) * smoothstep(0.5, 0.85, a.r);
+        c = mix(c, float3(0.235, 0.185, 0.120), min(0.85 * weed, 0.9)); const float grain = (a.a - 0.502) * (0.6 + 0.9 * smoothstep(-40.0, -14.0, s)); c = mix(c, float3(0.30, 0.245, 0.175), 0.85 * smoothstep(0.10, 0.34, 0.502 - b.a) * smoothstep(-75.0, -45.0, s) * (1.0 - smoothstep(-16.0, -10.0, s))); return c + (grain > 0.0 ? float3(0.30, 0.30, 0.30) : float3(0.95, 0.92, 0.85)) * grain; }
     // the light that comes back out of the water: the sand under it, which the water takes the red from, and the water itself
     static inline float3 co_under(float deep, float dark) { const float3 sand = float3(0.80, 0.74, 0.62) * mix(1.0, 0.42, dark), take = exp(-2.3 * deep * float3(0.40, 0.066, 0.052)); return sand * take + mix(float3(0.020, 0.250, 0.300), float3(0.020, 0.150, 0.270), smoothstep(1.5, 12.0, deep)) * (1.0 - exp(-0.42 * deep)); }
     // the water at s metres from the sand: near it what the bottom gives it, far out the open sea as the pictures have it. zone comes back less where a boat lies
@@ -1189,7 +1192,7 @@ final class Playback {
         float white = 0.0;
         if (behind < 0.0 || s < 0.0) {          // sand, dry, damp or under a hand of water
             c = co_sand(p, dx, dy, s, grit); const float left = smoothstep(-0.25, 0.25, s + reach) * step(0.30, f0), left1 = smoothstep(-0.25, 0.25, s + reach1), damp = max(max(left, 0.92 * left1), 0.80 * smoothstep(-17.0, -13.0, s + lobe)), film = max(left * exp(-2.0 * (f0 - 0.30)), left1 * exp(-2.0 * (f0 + 0.70)));
-            c *= mix(float3(1.0), float3(0.56, 0.52, 0.475), damp); c *= mix(float3(0.50, 0.545, 0.63), float3(1.0), shade); c = mix(c, sky, mirror * min(0.12 * damp + 0.80 * film + 0.45 * damp * smoothstep(-13.0, -3.0, s), 0.90));
+            c *= mix(float3(1.0), float3(0.50, 0.465, 0.43), damp); c *= mix(float3(0.50, 0.545, 0.63), float3(1.0), shade); c = mix(c, sky, mirror * min(0.12 * damp + 0.80 * film + 0.45 * damp * smoothstep(-13.0, -3.0, s), 0.90));
             if (behind > 0.0) { const float thin = 0.04 + 0.03 * behind; c = mix(c, co_under(thin, 0.35) * mix(float3(0.62, 0.68, 0.76), float3(1.0), shade), smoothstep(0.0, 1.2, behind) * 0.8); c = mix(c, sky, mirror * 0.45); }
             const float rim = behind > 0.0 ? exp(-behind / 1.1) : exp(behind / 0.12), late = smoothstep(0.0, 0.06, f0) * (1.0 - 0.75 * smoothstep(0.35, 1.0, f0)); white = max(rim * late * (0.55 + 0.45 * smoothstep(0.2, 0.6, lace)), behind > 0.0 ? late * smoothstep(-soft1, soft1, lace - 1.0 + 0.80 * (1.0 - 0.55 * f0) * exp(-behind / 9.0)) : 0.0); }
         else {
@@ -1199,7 +1202,7 @@ final class Playback {
             const float size = co_size(s), h1 = 0.30 + co_much(p, m + 1.0, 26.0), h0 = 0.30 + co_much(p, m, 26.0), front = exp(-(1.0 - f) / 0.060) * h1 * size, crest = (exp(-f / 0.05) * h0 + exp(-(1.0 - f) / 0.02) * h1) * size;
             c = mix(c, float3(0.045, 0.375, 0.375) + 0.20 * c, clamp(1.5 * front, 0.0, 0.80)); c += float3(0.16, 0.20, 0.18) * clamp(crest, 0.0, 0.6);
             // where it breaks: here far out, there only on the sand; what it leaves is torn into lace and drifts until the next one comes
-            const float torn = 0.35 * (lace2 - 0.5); const float3 br = co_break(p, s, f, m, torn); const float old = 0.26 * smoothstep(0.45, 0.8, broad) * (1.0 - smoothstep(45.0, 80.0, s)) + 0.30 * (1.0 - smoothstep(0.0, 5.0, s)), cover = max(max(br.x * 1.12, br.y), old);
+            const float torn = 0.35 * (lace2 - 0.5); const float3 br = co_break(p, s, f, m, torn); const float old = 0.44 * smoothstep(0.50, 0.85, broad) * (1.0 - smoothstep(50.0, 90.0, s)) + 0.30 * (1.0 - smoothstep(0.0, 5.0, s)), cover = max(max(br.x * 1.12, br.y), old);
             white = smoothstep(-soft1, soft1, lace - 1.0 + cover) * smoothstep(0.02, 0.14, cover); c *= 1.0 - 0.22 * br.z; if (br.x > 0.02) white *= 1.0 - 0.42 * smoothstep(0.86, 0.95, f) * (1.15 - lace);
             if (edge1 > 0.0) { const float w1 = co_way(p1, s1, t), m1 = floor(w1); const float3 b1 = co_break(p1, s1, w1 - m1, m1, torn); c = mix(c, float3(0.42, 0.70, 0.69), 0.6 * edge1); white = max(white, edge1 * b1.x); } }
         if (out > 300.0) white = mix(white, 0.42 * smoothstep(0.0, 6.0, s) * (1.0 - smoothstep(30.0, 85.0, s)), smoothstep(300.0, 750.0, out));          // (from there on a breaker is thinner than a line of the picture)
@@ -1211,15 +1214,16 @@ final class Playback {
     // looking round: over what the pictures left. sea: the water they show and how much of the pixel it is; mean: what stands before it (by its own part), its trust; near: one over how far that is
     static inline float4 co_round(float3 v, float2 dx, float2 dy, float4 sea, float4 mean, float near, constant WTU &u, texture2d<half> map, texture2d<half> waves, texture2d<float> coast, texture2d<half> grit) {
         const bool open = mean.w <= 0.0 || mean.w < u.live.z; const float part = sea.w; const float3 seen = mean.xyz / max(1.0 - part, 0.05); const float z = u.eye.z + v.z / max(near, 1e-5);
-        float k = open ? 1.0 - smoothstep(0.040, 0.055, near) : 0.0; if (!open && part < 0.99 && near < 0.034 && z < 5.0) k = max(co_sandy(seen) * (1.0 - smoothstep(4.4, 5.0, z)), pb_wet(seen) * (1.0 - smoothstep(0.8, 1.3, z))) * (1.0 - smoothstep(0.029, 0.034, near));
-        // (and what is seen through leaves close by: blades and the old water in one pixel. As much of it as is turquoise is the water)
-        if (!open && part < 0.99 && k < 0.99 && near < 0.13) { const float blue = min(seen.y, seen.z) - seen.x; k = max(k, smoothstep(0.03, 0.16, blue) * smoothstep(0.30, 0.45, dot(seen, float3(0.3, 0.6, 0.1)))); if (near < 0.055) k = max(k, smoothstep(0.70, 0.85, min(seen.x, min(seen.y, seen.z))) * (1.0 - smoothstep(0.045, 0.055, near))); }
-        if (z < -1.5) k = 1.0;          // (under the water: a leaf's square that holds only sea: sh_edge_f)
+        float k = open ? 1.0 - smoothstep(0.040, 0.055, near) : 0.0; if (!open && part < 0.99 && near < 0.034 && z < 5.2) k = max(z < 1.2 ? 0.0 : co_sandy(seen) * co_slab(u.eye.xy + v.xy / max(near, 1e-5), z, coast), pb_wet(seen) * (1.0 - smoothstep(0.8, 1.3, z))) * (1.0 - smoothstep(0.029, 0.034, near));
+        // (and what is seen through leaves close by: blades and the old water in one pixel. As much of it as is turquoise is the water; the rail, which mirrors the sky, is less so: 0.039 at most)
+        if (!open && part < 0.99 && k < 0.99 && near < 0.13) { const float blue = min(seen.y, seen.z) - seen.x; k = max(k, smoothstep(0.042, 0.10, blue) * smoothstep(0.22, 0.32, dot(seen, float3(0.3, 0.6, 0.1)))); if (near < 0.055) k = max(k, smoothstep(0.70, 0.85, min(seen.x, min(seen.y, seen.z))) * (1.0 - smoothstep(0.045, 0.055, near))); }
+        if (near < 0.0115 && near > 0.0055) k = max(k, 1.0 - smoothstep(2.0, 2.6, z));          // (what floated where the sand is now)
+        if (z < -3.0 && near < 0.0035) k = 1.0;          // (under the water: a leaf's square that holds only sea: sh_edge_f)
         if (part + k <= 0.004) return mean; const float a = part + (1.0 - part) * k, sun = open || z < 1.3 ? 1.0 : mix(1.0, co_sun(seen), k * (1.0 - part)); const float4 r = co_shore(v, dx, dy, sun, part > 0.02 ? sea.xyz : float3(0.3, 0.5, 0.6), u, map, waves, coast, grit) * float4(1.0, 1.0, 1.0, u.live.x); if (r.w <= 0.0) return float4(mean.xyz + sea.xyz * part, mean.w);
         const float3 was = mean.xyz + sea.xyz * part, now = mean.xyz * (1.0 - k) + r.xyz * a; return float4(mix(was, now, mean.w <= 0.0 ? 1.0 : r.w), mean.w > 0.0 ? mean.w : 1.0); }
     // at speed: over the pictures' own shore, told by its colour alone (what stands before it, by the depth test). other: how much of the second view shows it too
     static inline float4 co_over(float3 v, float2 dx, float2 dy, float3 seen, float other, constant WTU &u, texture2d<half> map, texture2d<half> waves, texture2d<float> coast, texture2d<half> grit) {
-        const float sand = co_sandy(seen), wet = pb_wet(seen), k = max(sand, wet) * other * u.live.x; if (k <= 0.004) return float4(0.0);
+        const float along = u.eye.y + v.y * ((u.eye.z - 3.0) / max(-v.z, 1e-5)), sand = along > 3990.0 ? 0.0 : co_sandy(seen) * smoothstep(0.0, 0.03, seen.x - seen.z), wet = pb_wet(seen), k = max(sand, wet) * other * u.live.x; if (k <= 0.004) return float4(0.0);
         const float4 c = co_shore(v, dx, dy, mix(1.0, co_sun(seen), sand * (1.0 - wet)), seen, u, map, waves, coast, grit); return float4(c.xyz, c.w * k); }
     // (:coast)
     fragment WTO wt_frag(PBF in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], texture2d<half> waves [[texture(2)]], texture2d<float> coast [[texture(3)]], texture2d<half> grit [[texture(4)]], half4 sea [[color(0)]], half4 mean [[color(1)]], half2 w [[color(3)]]) {
@@ -1244,10 +1248,10 @@ final class Playback {
     // it stands in the depth test (the view ahead lies 12 % nearer than it is); it reaches ten kilometres out
     struct WSV { float4 position [[position]]; float3 clip; };          // (clip: the place in the frame by the corners, not by the pixel's number, which under a rate map is another)
     vertex WSV ws_vert(uint i [[vertex_id]], constant float4x4 &vp [[buffer(1)]], constant WTU &u [[buffer(3)]]) {
-        float2 c = float2((i & 1) ? 10000.0 : -10000.0, (i & 2) ? 10000.0 : -10000.0); WSV r; r.position = vp * float4(float3(u.eye.xy + c, 0.1) * 39.3700787, 1.0); r.clip = r.position.xyw; r.position.z = r.position.w * (1.0 - (u.live.w > 7.5 ? 4.25e-4 : 0.0)) - 9.6 * u.live.z * (SEA_LOOSE ? 1.0 : (u.live.w > 15.5 ? 1.34 : 1.10)); return r; }          // (4.25e-4: the further out the more it is put before the pictures' own water, whose depth is rough there: it came through in pale blocks along the horizon)
+        float2 c = float2((i & 1) ? 10000.0 : -10000.0, (i & 2) ? 10000.0 : -10000.0); WSV r; r.position = vp * float4(float3(u.eye.xy + c, 0.1) * 39.3700787, 1.0); r.clip = r.position.xyw; r.position.z = r.position.w * (1.0 - (u.live.w > 7.5 ? 4.25e-4 : 0.0)) - 9.6 * u.live.z * (SEA_LOOSE ? 1.0 : (u.live.w > 15.5 ? 1.50 : 1.10)); return r; }          // (4.25e-4: the further out the more it is put before the pictures' own water, whose depth is rough there: it came through in pale blocks along the horizon)
     // (where the kilometre begins again: the live sea and the beach of its beginning, in the first picture's own part of the world alone. w: the picture's place, the way it looks, the way to its right times how wide it sees)
     vertex WSV ws_next(uint i [[vertex_id]], constant float4x4 &vp [[buffer(1)]], constant WTU &u [[buffer(3)]], constant float4 *w [[buffer(4)]]) {
-        float on = (i & 2) ? 10000.0 : 6.0; float2 c = w[0].xy + w[1].xy * on + w[2].xy * ((i & 1) ? on : -on); WSV r; r.position = vp * float4(float3(c, 0.1) * 39.3700787, 1.0); r.clip = r.position.xyw; r.position.z = r.position.w * (1.0 - (u.live.w > 7.5 ? 4.25e-4 : 0.0)) - 9.6 * u.live.z * (SEA_LOOSE ? 1.0 : (u.live.w > 15.5 ? 1.34 : 1.10)) - 0.002 * r.position.w; return r; }
+        float on = (i & 2) ? 10000.0 : 6.0; float2 c = w[0].xy + w[1].xy * on + w[2].xy * ((i & 1) ? on : -on); WSV r; r.position = vp * float4(float3(c, 0.1) * 39.3700787, 1.0); r.clip = r.position.xyw; r.position.z = r.position.w * (1.0 - (u.live.w > 7.5 ? 4.25e-4 : 0.0)) - 9.6 * u.live.z * (SEA_LOOSE ? 1.0 : (u.live.w > 15.5 ? 1.50 : 1.10)) - 0.002 * r.position.w; return r; }
     fragment PFM ws_frag(WSV in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], texture2d<half> waves [[texture(2)]], texture2d<float> coast [[texture(3)]], texture2d<half> grit [[texture(4)]], half4 was [[color(0)]]) {
         constexpr sampler ss(filter::linear, address::clamp_to_edge); float2 e = in.clip.xy / in.clip.z; float3 v = d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y;
         float2 p = u.eye.xy + v.xy * ((u.eye.z - 0.1) / max(-v.z, 1e-5)), dx = dfdx(p), dy = dfdy(p); PFM o; o.colour = was; if (v.z > -1.2e-3) return o; if (u.live.w > 15.5) { const float4 c = co_over(v, dx, dy, float3(was.rgb), 1.0, u, map, waves, coast, grit); if (c.w > 0.004) o.colour = half4(half3(mix(float3(was.rgb), c.xyz, c.w)), was.a); return o; }
@@ -1658,8 +1662,8 @@ final class Playback {
             let xi: Int = Int(src.load(fromByteOffset: at, as: UInt16.self)), yi: Int = Int(src.load(fromByteOffset: at + 2, as: UInt16.self))
             let si: Int = Int(src.load(fromByteOffset: at + 4, as: UInt16.self)), flag: Int = Int(src.load(fromByteOffset: at + 6, as: UInt16.self))
             let kind: Int = flag & 7, made: Int = flag >> 3; var cls = 0
-            if made == 3 { continue }          // (gone: a bend sign. They stood somewhere else in every group of pictures: playback/signs.py)
-            if i >= v.front { cls = 5 } else if kind == 1 && soft { cls = made == 1 ? 7 : 6 } else if kind == 1 || kind == 2 { cls = made == 1 ? 4 : 3 } else if made == 1 || made == 2 { cls = made }
+            if made == 3 || (made == 4 && Playback.noVeil) { continue }          // (gone: a bend sign. They stood somewhere else in every group of pictures: playback/signs.py)
+            if i >= v.front { cls = 5 } else if made == 4 { cls = 0 } else if kind == 1 && soft { cls = made == 1 ? 7 : 6 } else if kind == 1 || kind == 2 { cls = made == 1 ? 4 : 3 } else if made == 1 || made == 2 { cls = made }
             let x = Float(xi), y = Float(yi), s = Float(si)
             let inX: Bool = x > rimX && x + s < W - rimX, inY: Bool = y > rimY && y + s < H - rimY; let rim: Int = inX && inY ? 0 : 1
             let block: Int = min(4095, (yi / 128) * across + xi / 128)
@@ -1774,9 +1778,9 @@ final class Playback {
         d.sort(n); var a: UnsafeMutablePointer<UInt64> = d.keys, b: UnsafeMutablePointer<UInt64> = d.keys + d.half; let tally: UnsafeMutablePointer<UInt32> = d.digits; tally.initialize(repeating: 0, count: 4 * 2048); var m = 0
         let turned: Int = nearFirst ? 6 : 5
         for i in 0..<n {
-            let q: UnsafeMutableRawPointer = src + i &* 20; let flag = Int(q.load(fromByteOffset: 6, as: UInt16.self)); let kind: Int = flag & 7, made: Int = flag >> 3; if made == 3 { continue }          // (gone: a bend sign)
+            let q: UnsafeMutableRawPointer = src + i &* 20; let flag = Int(q.load(fromByteOffset: 6, as: UInt16.self)); let kind: Int = flag & 7, made: Int = flag >> 3; if made == 3 || (made == 4 && Playback.noVeil) { continue }          // (gone: a bend sign)
             let xi = Int(q.load(as: UInt16.self)), yi = Int(q.load(fromByteOffset: 2, as: UInt16.self)); let x = Float(xi), y = Float(yi), s = Float(q.load(fromByteOffset: 4, as: UInt16.self)); var cls = 0
-            if i >= front { cls = 5 } else if kind == 1 && soft { cls = made == 1 ? 7 : 6 } else if kind == 1 || kind == 2 { cls = made == 1 ? 4 : 3 } else if made == 1 || made == 2 { cls = made }
+            if i >= front { cls = 5 } else if made == 4 { cls = 0 } else if kind == 1 && soft { cls = made == 1 ? 7 : 6 } else if kind == 1 || kind == 2 { cls = made == 1 ? 4 : 3 } else if made == 1 || made == 2 { cls = made }
             let inside: Bool = x > rimX && x + s < farX && y > rimY && y + s < farY; let block: Int = min(4095, (yi / 128) &* across &+ xi / 128), kindRim: Int = cls &* 2 &+ (inside ? 0 : 1)
             let h: Float = q.load(fromByteOffset: 8, as: Float.self); let near: UInt64 = UInt64((h > 0 ? h : 0).bitPattern >> 3); let far: UInt64 = soft && cls >= turned ? near : 0x0FFF_FFFF &- near
             let kindBits: UInt64 = UInt64(kindRim) << 60, blockBits: UInt64 = UInt64(block) << 48, farBits: UInt64 = far << 20; let key: UInt64 = kindBits | blockBits | farBits | UInt64(i); a[m] = key; m &+= 1
@@ -2588,7 +2592,7 @@ final class Playback {
         if ringNow != nil { var ways: [SIMD4<Float>] = Playback.axes(vp, Float(target.width), Float(target.height)); enc.setFragmentBytes(&ways, length: 48, index: 2) }
         enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         if laid, seaDone, Playback.seaTwice, Playback.joinSea, let n = next { seaBeyond(n.0, "ws_over") }
-        if laid, !seaDone || Playback.seaTwice, let s = seaSheet, let look = depthLook, let p = pipe("ws_vert", seaDone ? "ws_over" : "ws_frag", format) { s.lay(enc, p, look, vp: vp, axes: Playback.axes(vp, Float(target.width), Float(target.height)), eye: lastPlace, clock: clock, live: seaIn, cloud: gust.y > 1.5 ? gust.w : 0, nearer: seaNear) }
+        if laid, !seaDone || Playback.seaTwice, let s = seaSheet, let look = depthLook, let p = pipe("ws_vert", seaDone ? "ws_over" : "ws_frag", format) { s.lay(enc, p, look, vp: vp, axes: Playback.axes(vp, Float(target.width), Float(target.height)), eye: lastPlace, clock: clock, live: seaIn, cloud: gust.y > 1.5 ? gust.w : 0, nearer: next == nil ? seaNear : seaNear * 0.9) }
         }
         if shot || open > 0 {
             if !shot {
@@ -3479,7 +3483,10 @@ final class Playback {
                     let ahead2: Bool = simd_dot(to, way2) > 0; let side: Float = d < 0.5 ? 0 : (ahead2 ? 0 : -1); let main: Bool = q.v.name.hasSuffix("00"), edge: Bool = abs(q.turn) > 0.35 && abs(q.turn) < 0.78
                     let rank: Float = max(0, 2 * d / 3 + side) + (main ? 0 : (edge ? 0.5 : 1)) + 0.02 * Float(Int(q.v.name.dropFirst().prefix(1)) ?? 0); fixed.append((q.v.name, 0.15 * pow(0.45, rank)))
                 }
-                fixed.sort { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0 < $1.0 }; let room: Int = max(0, Playback.shotsFixed - first1.count); for f in fixed.prefix(room) { first1[f.0] = f.1 }
+                fixed.sort { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0 < $1.0 }; let room: Int = max(0, Playback.shotsFixed - first1.count); var taken1: [(String, Float)] = Array(fixed.prefix(room))
+                // (the picture down the road is the only one that sees a wedge right beside straight ahead: with nine it fell off the list at some places, and 4.5 % of the frame was empty there. Counted over 33 m, ten looks each: 0.75 -> 0.10 %, with ten pictures 0.04 %)
+                if room > 0, let far1 = fixed.first(where: { $0.0.dropFirst().hasPrefix("9") }), !taken1.contains(where: { $0.0 == far1.0 }) { taken1[taken1.count - 1] = far1 }
+                for f in taken1 { first1[f.0] = f.1 }
             } else { for q in every where !q.low && first1[q.v.name] == nil { if first1.count >= 8 { break }; if brings(q) { first1[q.v.name] = fills; fills *= 0.4 } } }
         }
         let ones: Bool = !first1.isEmpty; if ones != oneWas { oneWas = ones; oneUntil = now + 0.5 }
@@ -3559,6 +3566,7 @@ final class Playback {
     }
     private static let nearAny: Bool = LaunchArgs.all.contains("-near-any")
     /// So many pictures a frame while the car stands or rolls slowly, chosen by the car's place alone (-shots-fixed N; -shots-choose or 0: as until 26 December)
+    private static let noVeil: Bool = LaunchArgs.all.contains("-no-veil")
     private static let shotsFixed: Int = { let a: [String] = LaunchArgs.all; if a.contains("-shots-choose") { return 0 }; if let k = a.lastIndex(of: "-shots-fixed"), k + 1 < a.count, let n = Int(a[k + 1]) { return max(0, min(16, n)) }; return 9 }()
     private static let shotsGlide: Bool = !LaunchArgs.all.contains("-shots-snap"); private var glide: [String: Float] = [:]          // (each picture's part in the last frame)
     private static let besideNear: Bool = LaunchArgs.all.contains("-beside-near"), shotsMany: Bool = LaunchArgs.all.contains("-shots-many")
