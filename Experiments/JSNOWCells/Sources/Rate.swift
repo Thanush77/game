@@ -2,7 +2,7 @@
 // At 150 km/h what lies 12 m to the side runs over 28 pixels at the frame's left edge while the shutter is open, and the road at its lower edge over 50: detail finer than that is worked out for every pixel, twice, and then
 // averaged away. The chip can draw a pass with fewer columns and rows toward its edges (a rasterization rate map). The scenery of the road's own two views is drawn so, the smear is worked out on the same fewer pixels, and what
 // comes out is laid into the frame. Round the place the road runs to, where nothing smears, every pixel stays, and lies where it lay: the columns and rows there are whole ones (`shift`), so that they are not softened.
-//   -no-way-rate     every pixel, as before          -way-rate-most X   how much finer than its smear the picture stays (1; 2: coarser still)
+//   -no-way-rate     every pixel, as before          -way-rate-most X   how much the smear is taken to hide (2; 1: finer, 4: coarser)
 import Foundation
 import Metal
 import simd
@@ -13,7 +13,7 @@ final class RoadRate {
     static let opens: [Float] = [0.05, 0.12, 0.22, 0.36]
     /// Where the road runs to in the frame (the pictures look nine degrees to its left and six down), as shares of its width and height from the upper left corner.
     static let middle = SIMD2<Float>(0.605, 0.355)
-    static let strong: Float = { if let k = CommandLine.arguments.lastIndex(of: "-way-rate-most"), k + 1 < CommandLine.arguments.count, let v = Float(CommandLine.arguments[k + 1]) { return max(0.2, min(4, v)) }; return 1 }()
+    static let strong: Float = { if let k = CommandLine.arguments.lastIndex(of: "-way-rate-most"), k + 1 < CommandLine.arguments.count, let v = Float(CommandLine.arguments[k + 1]) { return max(0.2, min(4, v)) }; return 2 }()
     let steps: [Step]; private(set) var says = ""
 
     /// How many of the pixels a place needs that is `off` of the frame's half (0: the middle of the way) from where the road runs to, with things at least `beside` metres away from the camera's line.

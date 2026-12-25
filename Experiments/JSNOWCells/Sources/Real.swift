@@ -11,6 +11,8 @@
 //   -car-full        every triangle in every frame (223,213 of the body, four times 81,197 of the wheels, 10,432 of glass, and 304,410 for the map of the car's own shadow). Now: only those a camera on this side of the
 //                    car can see, of a mesh whose surface lies within 0.7 mm of the full one (behind the glass 1.5 mm)
 //   -car-sun-each    the map of the car's own shadow is drawn in every frame while it drives (now: when the sun's direction, the springs or the wheels' angle have moved it by half of one of its points)
+//   -no-wheel-mark   a fast wheel's four drawings say in the shader which of a pixel's four samples each fills, as before (then the chip cannot leave out what is hidden: each pixel of a wheel was worked out 1.8 to 2.5 times
+//                    over in each of the four). Now the samples are marked beforehand, and the wheels are drawn as everything else is
 //   -car-lit-all     the sun's shadow is looked up on the side that is turned away from the sun too, where it counts for nothing
 import Foundation
 import Metal
@@ -29,6 +31,9 @@ final class RealCar {
     private static let sunEach: Bool = LaunchArgs.all.contains("-car-sun-each")
     /// Of the way that is drawn now (Playback.Way): the shorter lists; the map of the shadow kept while the car drives.
     var useLess = true, keepSun = true, litAll = false
+    /// The same looks for a pass that has marks as well; the marks: one of a pixel's samples after the other gets its number where a wheel can be.
+    private let paintMarked: MTLRenderPipelineState?, glassMarked: MTLRenderPipelineState?, marker: MTLRenderPipelineState?, marking: MTLDepthStencilState?, marked: MTLDepthStencilState?
+    var canMark: Bool { return paintMarked != nil && glassMarked != nil && marker != nil && marking != nil && marked != nil && !RealCar.noMark }; private static let noMark: Bool = LaunchArgs.all.contains("-no-wheel-mark")
     private let device: MTLDevice; let paint: MTLRenderPipelineState, partly: MTLRenderPipelineState, glass: MTLRenderPipelineState, sunDepth: MTLRenderPipelineState
     let shade: MTLTexture, wrap: MTLSamplerState, look: MTLDepthStencilState
     private var held: [String: MTLTexture] = [:], asked = Set<String>(); private let lock = NSLock(), queue = OperationQueue()
@@ -59,6 +64,10 @@ final class RealCar {
             paint = try device.makeRenderPipelineState(descriptor: q); q.fragmentFunction = library.makeFunction(name: "rz_frag_part"); partly = try device.makeRenderPipelineState(descriptor: q); q.fragmentFunction = library.makeFunction(name: "rz_glass")
             if let c0 = q.colorAttachments[0] { c0.isBlendingEnabled = true; c0.sourceRGBBlendFactor = .one; c0.destinationRGBBlendFactor = .sourceAlpha; c0.sourceAlphaBlendFactor = .zero; c0.destinationAlphaBlendFactor = .one }
             glass = try device.makeRenderPipelineState(descriptor: q)
+            q.stencilAttachmentPixelFormat = .stencil8; glassMarked = try? device.makeRenderPipelineState(descriptor: q); q.colorAttachments[0].isBlendingEnabled = false; q.fragmentFunction = library.makeFunction(name: "rz_frag"); paintMarked = try? device.makeRenderPipelineState(descriptor: q)
+            q.vertexFunction = library.makeFunction(name: "rz_box"); q.fragmentFunction = library.makeFunction(name: "rz_mark"); q.colorAttachments[0].writeMask = []; marker = try? device.makeRenderPipelineState(descriptor: q)
+            let sa = MTLStencilDescriptor(); sa.stencilCompareFunction = .always; sa.depthStencilPassOperation = .replace; sa.depthFailureOperation = .keep; sa.stencilFailureOperation = .keep; let da = MTLDepthStencilDescriptor(); da.depthCompareFunction = .always; da.isDepthWriteEnabled = false; da.frontFaceStencil = sa; da.backFaceStencil = sa; marking = device.makeDepthStencilState(descriptor: da)
+            let sb = MTLStencilDescriptor(); sb.stencilCompareFunction = .equal; let db = MTLDepthStencilDescriptor(); db.depthCompareFunction = .lessEqual; db.isDepthWriteEnabled = true; db.frontFaceStencil = sb; db.backFaceStencil = sb; marked = device.makeDepthStencilState(descriptor: db)
             let m = MTLRenderPipelineDescriptor(); m.vertexFunction = library.makeFunction(name: "rz_shade"); m.depthAttachmentPixelFormat = .depth16Unorm; sunDepth = try device.makeRenderPipelineState(descriptor: m)
         } catch { no("pipelines: \(error)"); return nil }
         let sd = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth16Unorm, width: 1024, height: 1024, mipmapped: false); sd.usage = [.renderTarget, .shaderRead]; sd.storageMode = .private
@@ -172,8 +181,8 @@ final class RealCar {
         else { sunTriangles = (solid + turning) / 3; enc.drawIndexedPrimitives(type: .triangle, indexCount: solid + turning, indexType: .uint32, indexBuffer: triangles, indexBufferOffset: 0) }
         enc.endEncoding()
     }
-    func draw(_ enc: MTLRenderCommandEncoder, _ said: U, _ a: MTLTexture, _ b: MTLTexture, road: MTLTexture?, body: CarBody) {
-        var u = said; let n = MemoryLayout<U>.stride; enc.setVertexBuffer(corners, offset: 0, index: 0); enc.setVertexBytes(&u, length: n, index: 1); enc.setVertexBuffer(arms, offset: 0, index: 2); enc.setFragmentBytes(&u, length: n, index: 1); enc.setFragmentBuffer(table, offset: 0, index: 3)
+    func draw(_ enc: MTLRenderCommandEncoder, _ said: U, _ a: MTLTexture, _ b: MTLTexture, road: MTLTexture?, body: CarBody, marks: Bool = false) {
+        var u = said; let paint: MTLRenderPipelineState = marks ? (paintMarked ?? self.paint) : self.paint, glass: MTLRenderPipelineState = marks ? (glassMarked ?? self.glass) : self.glass let n = MemoryLayout<U>.stride; enc.setVertexBuffer(corners, offset: 0, index: 0); enc.setVertexBytes(&u, length: n, index: 1); enc.setVertexBuffer(arms, offset: 0, index: 2); enc.setFragmentBytes(&u, length: n, index: 1); enc.setFragmentBuffer(table, offset: 0, index: 3)
         enc.setFragmentTexture(a, index: 0); enc.setFragmentTexture(b, index: 1); enc.setFragmentTexture(shade, index: 2); enc.setFragmentTexture(road, index: 3); enc.setFragmentTexture(plate ?? road, index: 4)
         enc.setFragmentSamplerState(body.plain, index: 0); enc.setFragmentSamplerState(body.asks, index: 1); enc.setFragmentSamplerState(wrap, index: 2)
         // (where each kind's triangles are: solid, turning, glass)
@@ -184,6 +193,12 @@ final class RealCar {
         let wide: Float = u.spin.z
         sentTriangles = (solid0 + turning0 * (wide < 0.05 ? 1 : 4) + clear0) / 3
         if turning0 == 0 { } else if wide < 0.05 { u.frame.z = 0; enc.setVertexBytes(&u, length: n, index: 1); enc.drawIndexedPrimitives(type: .triangle, indexCount: turning0, indexType: .uint32, indexBuffer: list, indexBufferOffset: solid0 * 4) }
+        else if marks, let m = marker, let on = marking, let by = marked {          // (in a pixel's sample k stands the wheel k quarters on its way: the samples are marked first, where the four wheels can be, then each drawing fills its own)
+            enc.setRenderPipelineState(m); enc.setDepthStencilState(on); for k in 0..<4 { var one = UInt32(1) << UInt32(k); enc.setFragmentBytes(&one, length: 4, index: 4); enc.setStencilReferenceValue(UInt32(k) + 1); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 36, instanceCount: 4) }
+            enc.setRenderPipelineState(paint); enc.setDepthStencilState(by)
+            for k in 0..<4 { u.frame.z = (Float(k) + 0.5) / 4 - 0.5; enc.setStencilReferenceValue(UInt32(k) + 1); enc.setVertexBytes(&u, length: n, index: 1); enc.drawIndexedPrimitives(type: .triangle, indexCount: turning0, indexType: .uint32, indexBuffer: list, indexBufferOffset: solid0 * 4) }
+            u.frame.z = 0; enc.setVertexBytes(&u, length: n, index: 1)
+        }
         else {
             enc.setRenderPipelineState(partly)
             for k in 0..<4 { u.frame.z = (Float(k) + 0.5) / 4 - 0.5; var one = UInt32(1) << UInt32(k); enc.setVertexBytes(&u, length: n, index: 1); enc.setFragmentBytes(&one, length: 4, index: 4); enc.drawIndexedPrimitives(type: .triangle, indexCount: turning0, indexType: .uint32, indexBuffer: list, indexBufferOffset: solid0 * 4) }
@@ -289,6 +304,13 @@ final class RealCar {
         RZP p = rz_point(in, u, shade, road, s, asks); float4 a = table[in.mat * 2], b = table[in.mat * 2 + 1];
         if (b.w > 3.5 && b.w < 4.5) { float2 q = float2(0.5 - in.at.y / 0.3394, 0.5 - (in.at.z - b.z) / 0.0971); float3 c = float3(plate.sample(s, q, level(0.0)).rgb); a.xyz = c * c * 0.75; b.z = 0.05; }
         BZO o; o.colour = half4(pz_shown(half3(min(rz_lit(p, a, b, u, envA, envB, wrap), 8.0))), 1.0h); return o; }
+    // where a wheel can be, however it steers and turns: a box round each; which of a pixel's samples it fills (the stencil gets that one's number)
+    struct RZB { float4 position [[position]]; };
+    vertex RZB rz_box(uint vid [[vertex_id]], uint w [[instance_id]], constant RZU &u [[buffer(1)]]) {
+        const uchar corner[36] = { 0, 1, 3, 0, 3, 2, 4, 6, 7, 4, 7, 5, 0, 4, 5, 0, 5, 1, 2, 3, 7, 2, 7, 6, 0, 2, 6, 0, 6, 4, 1, 5, 7, 1, 7, 3 }; uint c = corner[vid]; float wide = w < 2 ? 0.36 : 0.30;
+        float3 at = u.axle[w].xyz + float3((c & 4) != 0 ? 0.42 : -0.42, (c & 2) != 0 ? wide : -wide, (c & 1) != 0 ? 0.40 : -0.40); RZB r; r.position = u.stand * float4(at, 1.0); r.position.z = 0.5 * r.position.w; return r; }
+    struct RZW { half4 colour [[color(0)]]; uint which [[sample_mask]]; };
+    fragment RZW rz_mark(constant uint &one [[buffer(4)]]) { RZW o; o.colour = half4(0.0h); o.which = one; return o; }
     struct RZO { half4 colour [[color(0)]]; uint which [[sample_mask]]; };
     fragment RZO rz_frag_part(RZV in [[stage_in]], constant RZU &u [[buffer(1)]], constant float4 *table [[buffer(3)]], constant uint &one [[buffer(4)]], texture2d<half> envA [[texture(0)]], texture2d<half> envB [[texture(1)]], depth2d<float> shade [[texture(2)]], texture2d<half> road [[texture(3)]], sampler s [[sampler(0)]], sampler asks [[sampler(1)]], sampler wrap [[sampler(2)]]) {
         RZP p = rz_point(in, u, shade, road, s, asks); RZO o; o.colour = half4(pz_shown(half3(min(rz_lit(p, table[in.mat * 2], table[in.mat * 2 + 1], u, envA, envB, wrap), 8.0))), 1.0h); o.which = one; return o; }

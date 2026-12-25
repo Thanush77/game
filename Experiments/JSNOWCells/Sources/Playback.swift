@@ -53,7 +53,7 @@
 //   -gpu-hold N          the car and the camera at rest: the scenery (sea, wind, clouds' shadows) is drawn afresh in every Nth frame, 2: 60 times a second; car, shadows and instruments in every one
 //   -gpu-rank            where the nearest picture does not see a place, the next nearest that does is shown, not five of them mixed evenly: sharper, and the farther ones are shaded where nobody else sees
 // At speed (25 December, second round); each by itself, -gpu2-old: all of these as before:
-//   -no-few-car, -no-kept-sun, -no-half-lit   the live car: every triangle; its own shadow's map in every frame; the sun's shadow looked up on its dark side too (Real.swift; there -car-full, -car-sun-each)
+//   -no-few-car, -no-kept-sun, -no-half-lit   the live car: every triangle; its own shadow's map in every frame; the sun's shadow looked up on its dark side too (Real.swift; there -car-full, -car-sun-each, -no-wheel-mark)
 //   -no-small-smear      the shutter's smear is worked out for every pixel of the screen (now: on as many as the scenery was drawn with, then laid in: sm_smear, sm_lay). Without it neither of the next two
 //   -no-way-rate         the scenery of the road's two views with every pixel at the frame's edges too, where the smear hides them (Rate.swift)
 //   -no-glide            the scenery's sharpness steps when this way of drawing takes over from that (now: it glides, shotRoom)
@@ -114,10 +114,10 @@ final class Playback {
         var soft = false; var joined = true, open = false, noHUD = false, copies = 1, oldShadow = false          // joined: what is drawn over it in the same pass; open: the screen's pictures readable; copies: the whole drawing again and again (to measure)
         var from: Float = 0, to: Float = 0.6
         // (25 December: less work for the same picture)
-        var fewCar = true, keptSun = true, halfLit = true, wayRate = true, smearSmall = true, evenPlain = true          // (25 December, second round: less work at speed)
+        var fewCar = true, keptSun = true, halfLit = true, wayRate = true, smearSmall = true, evenPlain = true, wheelMark = true          // (25 December, second round: less work at speed)
         var plain = true, boxed = true, behind = true, keepCar = true, smallCar = true, shadeAsked = true, hold = 1, rank = false
         mutating func asBefore() { plain = false; boxed = false; behind = false; keepCar = false; smallCar = false; shadeAsked = false; hold = 1; rank = false; asBefore2() }
-        mutating func asBefore2() { fewCar = false; keptSun = false; halfLit = false; wayRate = false; smearSmall = false; evenPlain = false }
+        mutating func asBefore2() { fewCar = false; keptSun = false; halfLit = false; wayRate = false; smearSmall = false; evenPlain = false; wheelMark = false }
     }
     /// Milliseconds counted in hundredths (up to 25): the middle and the 95th of a hundred without keeping every frame.
     struct Tally {
@@ -1007,7 +1007,7 @@ final class Playback {
         if let k = all.lastIndex(of: "-pb-fade"), k + 2 < all.count, let a = Float(all[k + 1]), let b = Float(all[k + 2]), a >= 0, b <= 1, b - a >= 0.05 { w.from = a; w.to = b }
         w.rank = all.contains("-gpu-rank"); if let k = all.lastIndex(of: "-gpu-hold"), k + 1 < all.count, let v = Int(all[k + 1]) { w.hold = max(1, min(4, v)) }
         if all.contains("-gpu2-old") { w.asBefore2() }; if all.contains("-no-few-car") { w.fewCar = false }; if all.contains("-no-kept-sun") { w.keptSun = false }; if all.contains("-no-half-lit") { w.halfLit = false }
-        if all.contains("-no-small-smear") { w.smearSmall = false }; if all.contains("-no-way-rate") { w.wayRate = false }; if all.contains("-no-even-plain") { w.evenPlain = false }
+        if all.contains("-no-small-smear") { w.smearSmall = false }; if all.contains("-no-way-rate") { w.wayRate = false }; if all.contains("-no-even-plain") { w.evenPlain = false }; if all.contains("-no-wheel-mark") { w.wheelMark = false }
         if all.contains("-gpu-old") { w.asBefore() }; if all.contains("-no-gpu-plain") { w.plain = false }; if all.contains("-no-gpu-box") { w.boxed = false }; if all.contains("-no-gpu-behind") { w.behind = false }; if all.contains("-no-gpu-car") { w.keepCar = false }; if all.contains("-no-gpu-tight") { w.smallCar = false }; if all.contains("-no-gpu-shade") { w.shadeAsked = false }
         way = w; if gpuCost2 { setGpuWays2(w); return }; if gpuCost { setGpuWays(w); return }; if !costRun { return }
         var base = Way(); base.still = stillAir; base.one = w.one; base.settle = w.settle; base.soft = w.soft; base.from = w.from; base.to = w.to
@@ -1057,6 +1057,7 @@ final class Playback {
         put("4 times: the car with less", old, 4) { $0.fewCar = true }
         put("4 times: the car's own shadow kept", old, 4) { $0.keptSun = true }
         put("4 times: the sun's shadow on the lit side alone", old, 4) { $0.halfLit = true }
+        put("4 times: the wheels' samples marked", old, 4) { $0.wheelMark = true }
         put("4 times: the smear on the scenery's own pixels", old, 4) { $0.smearSmall = true }
         put("4 times: that, and fewer pixels at the edges", old, 4) { $0.smearSmall = true; $0.wayRate = true }
         put("4 times: laid in plainly where nothing smears", old, 4) { $0.evenPlain = true }
@@ -1527,7 +1528,7 @@ final class Playback {
                     for kind in [0, 1, 2, 3, 4, 5, 8, 9] {
                         let targets: [Int] = kind == 5 ? [1, 2] : [0, 1]
                         for rimNo in 0..<2 {
-                            for to in targets { for softNo in 0..<(to == 1 && kind != 2 && kind != 5 ? 2 : 1) {
+                            for to in targets { for softNo in 0..<(kind != 2 && kind != 5 ? 2 : 1) {
                                 var rim: Bool = rimNo == 1, alone: Bool = to == 0, soft: Bool = softNo == 1 || kind == 5 && to == 2 && Playback.backBehind, way2: Bool = kind == 5 && !Playback.backBehind; let cv = MTLFunctionConstantValues()
                                 cv.setConstantValue(&rim, type: .bool, index: 0); cv.setConstantValue(&alone, type: .bool, index: 1); cv.setConstantValue(&soft, type: .bool, index: 2); cv.setConstantValue(&way2, type: .bool, index: 3)
                                 let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: Playback.kinds[kind].0)
@@ -1737,7 +1738,7 @@ final class Playback {
                 let rim: Bool = g % 2 == 1; if rims == 0 && rim || rims == 1 && !rim { continue }
                 let lo: Int = h.starts[g], hi: Int = h.starts[g + 1]; if lo == hi { continue }
                 var kind: Int = g / 2; if calm { kind = kind == 1 ? 0 : (kind == 4 ? 3 : (kind == 7 ? 6 : kind)) }; if flat && kind == 2 { kind = 0 }
-                let key: Int = Playback.fastKey(kind >= 6 ? kind + 2 : kind, rim, to, way.depth16) + (way.soft && to == 1 && kind != 2 && kind != 5 ? 512 : 0); var run = -1, runEnd = 0, begun = false
+                let key: Int = Playback.fastKey(kind >= 6 ? kind + 2 : kind, rim, to, way.depth16) + ((way.soft && to == 1 || rate != nil) && kind != 2 && kind != 5 ? 512 : 0); var run = -1, runEnd = 0, begun = false
                 func send() {
                     if run < 0 { return }
                     if !begun {
