@@ -19,7 +19,14 @@ final class Playback { private let quiet = OperationQueue(); private var allHeld
     var ends: (first: SIMD3<Float>, last: SIMD3<Float>, forward: SIMD3<Float>, headFirst: SIMD3<Float>)? }
 final class DriveMode { var route: DriveRoute; let car = DriveCar(); var auto = false, waiting = false, gas = false, needsGround = false; var timerText = "", routeIndex = 520; var lookYaw: Float = 0, lookPitch: Float = 0, lookIdle: Float = 0; let sound: DriveSound? = nil; let haptics: DriveHaptics? = nil
     init(_ r: DriveRoute) { route = r }; func reset(at i: Int) { routeIndex = i }; func startPoint() -> Int { return 0 } }
-final class Game { var onExit: (() -> Void)?; func exit() {}; func pedal(_ n: String, _ d: Bool) {} }
+/// Telegram as the store's screen sees it: says what the picture is to show, sends nothing.
+final class TelegramLink: ObservableObject {
+    static let shared = TelegramLink(); enum Step { case starting, phone, code, password, ready, failed }; struct Kept { let file: Int, bytes: Int }
+    @Published var step: Step = .phone; @Published var status = "Sign in to Telegram"; @Published var account = "Player"
+    func start() {}; func sendPhone(_ t: String) {}; func sendCode(_ t: String) {}; func sendPassword(_ t: String) {}
+    func kept(prefix: String, completion: @escaping ([String: Kept]?) -> Void) {}; func bring(_ k: Kept, to: URL, completion: @escaping (Bool) -> Void) {}; func uploadOne(file: URL, name: String, completion: @escaping (Bool) -> Void) {}
+}
+final class Game { static func owGameName(_ a: [String]) -> String { return "saltlinetest" }; var onExit: (() -> Void)?; func exit() {}; func pedal(_ n: String, _ d: Bool) {} }
 
 struct DriveKeysView: View { let game: Game, names: [String]; var shown: ((Bool, Bool) -> Void)? = nil; var body: some View { Color.clear } }
 @main struct ShotsApp: App {
@@ -36,8 +43,23 @@ struct DriveKeysView: View { let game: Game, names: [String]; var shown: ((Bool,
         let size = CGSize(width: 956, height: 440), edge = UIEdgeInsets(top: 0, left: 62, bottom: 21, right: 62)
         func keep(_ prefix: String) { let to = docs.appendingPathComponent(prefix); try? FileManager.default.createDirectory(at: to, withIntermediateDirectories: true); SLShots.keep(over: bg, game: game, size: size, edge: edge, scale: 3, to: to) }
         keep("arrows"); set.steer = 1; set.pedalsLeft = 1; set.size = 8; keep("slide")
+        store(docs)
         try? ShotsApp.play(d).write(to: docs.appendingPathComponent("test.txt"), atomically: true, encoding: .utf8)
         try? "done".write(to: docs.appendingPathComponent("done.txt"), atomically: true, encoding: .utf8); exit(0)
+    }
+    /// The store's screen (StoreScreen.swift), in a window of its own: its fields are not drawn otherwise.
+    @MainActor static func store(_ docs: URL) {
+        guard let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene else { return }
+        let st = SLStore.shared, tg = TelegramLink.shared, w = UIWindow(windowScene: scene); w.frame = CGRect(x: 0, y: 0, width: 956, height: 440); let to = docs.appendingPathComponent("store"); try? FileManager.default.createDirectory(at: to, withIntermediateDirectories: true)
+        func shot(_ name: String, close: Bool, _ set: () -> Void) {
+            st.busy = false; st.note = ""; st.trouble = ""; st.good = ""; st.share = 0; set()
+            w.rootViewController = UIHostingController(rootView: SLStoreScreen(store: st, size: CGSize(width: 956, height: 440), side: 62, close: close).ignoresSafeArea()); w.isHidden = false; RunLoop.current.run(until: Date() + 0.7)
+            let pic = UIGraphicsImageRenderer(bounds: w.bounds).image { _ in w.drawHierarchy(in: w.bounds, afterScreenUpdates: true) }; try? pic.jpegData(compressionQuality: 0.85)?.write(to: to.appendingPathComponent(name + ".jpg"))
+        }
+        st.here = false; shot("1-phone", close: false) { tg.step = .phone }; shot("2-code", close: false) { tg.step = .code; tg.status = "Enter the code Telegram sent you" }
+        shot("3-fetch", close: false) { tg.step = .ready }; shot("4-fetching", close: false) { st.busy = true; st.note = "From Telegram: 1.24 GB of 5.36 GB, about 11 min left"; st.share = 0.23 }
+        shot("5-trouble", close: false) { st.trouble = "This iPhone needs 5.96 GB of free room; it has 3.10 GB." }; st.here = true; shot("6-send", close: true) {}
+        shot("7-sent", close: true) { st.good = "All of SALTLINE is in your Telegram, and two packs were fetched back and checked." }; shot("8-nokeys", close: true) { tg.step = .failed; tg.status = "Telegram app keys are missing from this build" }; w.isHidden = true
     }
     /// A whole time trial, played by numbers: what the game says at each step (read test.txt).
     static func play(_ d: DriveMode) -> String {
