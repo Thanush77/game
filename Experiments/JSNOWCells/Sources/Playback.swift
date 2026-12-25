@@ -54,6 +54,7 @@
 //   -gpu-rank            where the nearest picture does not see a place, the next nearest that does is shown, not five of them mixed evenly: sharper, and the farther ones are shaded where nobody else sees
 // At speed (25 December, second round); each by itself, -gpu2-old: all of these as before:
 //   -no-few-car, -no-kept-sun, -no-half-lit   the live car: every triangle; its own shadow's map in every frame; the sun's shadow looked up on its dark side too (Real.swift; there -car-full, -car-sun-each, -no-wheel-mark)
+//   -move-once           a moved frame is looked up in the old one and smeared in one go: hairs beside trunks, dotted crowns, as before 25 December, 21:00 (now one after the other: sm_move, sm_smear2; the smear looks twice as often where it crosses edges)
 //   -no-small-smear      the shutter's smear is worked out for every pixel of the screen (now: on as many as the scenery was drawn with, then laid in: sm_smear, sm_lay). Without it neither of the next two
 //   -no-way-rate         the scenery of the road's two views with every pixel at the frame's edges too, where the smear hides them (Rate.swift)
 //   -no-glide            the scenery's sharpness steps when this way of drawing takes over from that (now: it glides, shotRoom)
@@ -343,6 +344,59 @@ final class Playback {
         for (int i = 0; i < n; i++) { float t = (float(i) + grain) / float(n) * 2.0 - 1.0; c += sm_read(pic, s, mine + (t < 0.0 ? a * -t : b * t), q); }
         o.colour = half4(clamp(c / half(n) + crisp, 0.0h, 1.0h), 1.0h); return o;
     }
+    // ---- The two done one after the other (25 December, evening). Until now a moved frame looked for its place in the old picture and smeared there: the old picture has a trunk's soft edge where the trunk was, not where it is, so its new edges were hard,
+    // crowns fell apart into dots, and a dotted hair stood where each trunk and pole had been. Now sm_move makes the frame as it would have been drawn, with how near each pixel is in its alpha (its root: eight bits are plenty), and sm_smear2 smears that as it
+    // does a drawn one. On two places of the road, straight ahead and swung round, 70 cm further on: hairs and dots against a frame really drawn there 1.4 % of the pixels instead of 2.7. -move-once: as before
+    // (the nearest of the four pixels round a place, for the price of one look: a leaf thinner than the looks are apart is found)
+    static inline float sm_most(float4 d) { float n = min(min(d.x, d.y), min(d.z, d.w)); n = (n - 0.2) * 1.25; return n > 0.9995 ? 0.0 : 1.0 - n; }
+    static inline float2 sm_uv(float2 e, constant SMU &q, constant PMB &m, constant float *to) { return clamp(sm_into((float2(e.x, -e.y) * 0.5 + 0.5) * m.size.xy, q, m, to), float2(1.0), q.used.xy - 1.0) * q.used.zw; }
+    static inline float sm_four(depth2d<float> far, sampler s, float2 e, constant SMU &q, constant PMB &m, constant float *to) { return sm_most(far.gather(s, sm_uv(e, q, m, to))) * m.size.w; }
+    static inline float sm_four(texture2d<half> pic, sampler s, float2 e, constant SMU &q, constant PMB &m, constant float *to) { half4 a = pic.gather(s, sm_uv(e, q, m, to), int2(0), component::w); half h = max(max(a.x, a.y), max(a.z, a.w)); return float(h * h) * 0.35; }
+    static inline float sm_at(depth2d<float> far, float2 p, constant SMU &q, constant PMB &m) { float d = (far.read(uint2(clamp(p, float2(0.0), q.used.xy - 1.0))) - 0.2) * 1.25; return d > 0.9995 ? 0.0 : (1.0 - d) * m.size.w; }
+    // mv.b.w: 1 nothing smears, this is all there is (the mix's sharpness is given back here)
+    fragment SMO sm_move(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], constant SMU &q [[buffer(2)]], constant float *to [[buffer(3)]], constant float *back [[buffer(4)]], constant SMV &mv [[buffer(5)]], texture2d<half> pic [[texture(0)]], depth2d<float> far [[texture(1)]], sampler s [[sampler(0)]]) {
+        float2 mine = in.position.xy, at = mine; if (q.even.z > 0.5) at = mine / q.even.xy; else { int2 i = int2(mine); at = float2(back[i.x], back[int(q.used.x) + i.y]); }
+        float2 e = float2(at.x / m.size.x * 2.0 - 1.0, 1.0 - at.y / m.size.y * 2.0); float3 k = mv.a.xyz + mv.b.xyz * e.x + mv.c.xyz * e.y; const float3 t = mv.t.xyz; float2 there = k.xy / max(k.z, 0.1); float old = sm_near(far, there, q, m, to), best = 0.0, best2 = 0.0;
+        #define SM_NOW(o) ((o) * k.z / max(1.0 - (o) * t.z, 0.2))
+        if (dot(t, t) > 1e-8) {
+            // (the nearest thing that agrees with its own place, along the line on which everything lies that this pixel can show, out to three metres off)
+            for (int i = 1; i <= 10; i++) { float x = 0.33 * (float(i) / 10.0) * (float(i) / 10.0); float3 r = k + t * x; float n = sm_four(far, s, r.xy / max(r.z, 0.1), q, m, to); if (n <= old * 1.15 || n <= best) continue;
+                r = k + t * SM_NOW(n); float n2 = sm_near(far, r.xy / max(r.z, 0.1), q, m, to); if (abs(n2 - n) < 0.12 * n) { best = n; best2 = n2; } }
+            // (it stays with what it found: once more by that thing's own depth, if it is still there)
+            if (best > 0.0) { float3 r = k + t * SM_NOW(best2); there = r.xy / max(r.z, 0.1); old = sm_near(far, there, q, m, to); if (abs(old - best2) > 0.12 * best2) { r = k + t * SM_NOW(best); there = r.xy / max(r.z, 0.1); old = best2; } }
+            else { float used = old; for (int i = 0; i < 4; i++) { if (i == 3 && old <= used * 1.25) break; used = old; float3 r = k + t * SM_NOW(old); there = r.xy / max(r.z, 0.1); old = sm_near(far, there, q, m, to); } }
+        }
+        mine = sm_into((float2(there.x, -there.y) * 0.5 + 0.5) * m.size.xy, q, m, to);
+        // (sky or sea right beside something near is half the trunk's colour, up to three pixels wide where two pictures were laid over one another, and stayed behind as a hair where the trunk had been: that far away from it, in this picture's own pixels)
+        if (old < 0.03) { const float lim = max(old * 2.5, 0.02); float2 g = float2(0.0);
+            if (max(sm_at(far, mine - float2(3.0, 0.0), q, m), sm_at(far, mine - float2(1.2, 0.0), q, m)) > lim) g.x += 3.0; if (max(sm_at(far, mine + float2(3.0, 0.0), q, m), sm_at(far, mine + float2(1.2, 0.0), q, m)) > lim) g.x -= 3.0;
+            if (max(sm_at(far, mine - float2(0.0, 3.0), q, m), sm_at(far, mine - float2(0.0, 1.2), q, m)) > lim) g.y += 3.0; if (max(sm_at(far, mine + float2(0.0, 3.0), q, m), sm_at(far, mine + float2(0.0, 1.2), q, m)) > lim) g.y -= 3.0;
+            if (any(g != 0.0) && sm_at(far, mine + g, q, m) <= lim) mine += g; }
+        half3 c = sm_cubic(pic, s, mine, q); if (mv.b.w > 0.5 && m.ahead.w > 0.001) c = clamp(c + (c - sm_round(pic, s, mine, q)) * half(m.ahead.w), 0.0h, 1.0h);
+        SMO o; o.colour = half4(c, half(sqrt(clamp(SM_NOW(old), 0.0, 0.35) / 0.35))); return o;
+    }
+    // Along the way the pixel ran while the shutter was open: as many looks as it needs, and as many again, half a step beside them, where they were not alike (leaves before the sky, a trunk's edge: with one in seven pixels they were seen as dots)
+    static inline half3 sm_along(texture2d<half> pic, sampler s, float2 mine, float2 a, float2 b, float small, constant SMU &q) {
+        int n = clamp(int(small / 7.0) + 3, 3, 12); float grain = fract(52.9829189 * fract(dot(floor(mine), float2(0.06711056, 0.00583715)))); half3 c = half3(0.0h); half lo = 9.0h, hi = 0.0h;
+        for (int i = 0; i < n; i++) { float t = (float(i) + grain) / float(n) * 2.0 - 1.0; half3 x = sm_read(pic, s, mine + (t < 0.0 ? a * -t : b * t), q); c += x; lo = min(lo, x.g); hi = max(hi, x.g); }
+        if (hi - lo < 0.08h) return c / half(n);
+        grain = fract(grain + 0.5); for (int i = 0; i < n; i++) { float t = (float(i) + grain) / float(n) * 2.0 - 1.0; c += sm_read(pic, s, mine + (t < 0.0 ? a * -t : b * t), q); }
+        return c / half(2 * n);
+    }
+    template <typename Near> static inline half3 sm_open(float2 mine, constant PMB &m, constant SMU &q, constant float *to, constant float *back, texture2d<half> pic, sampler s, Near near) {
+        float2 at = mine; if (q.even.z > 0.5) at = mine / q.even.xy; else { int2 i = int2(mine); at = float2(back[i.x], back[int(q.used.x) + i.y]); }
+        float2 e = float2(at.x / m.size.x * 2.0 - 1.0, 1.0 - at.y / m.size.y * 2.0); float3 d = m.ahead.xyz + m.right.xyz * e.x + m.up.xyz * e.y;
+        float up = m.way.w, guess = clamp(max(max(-d.z / up, d.z / 7.0), length(d - m.ahead.xyz) / 9.0), 0.004, 0.30); float2 g = (mb_at(d + m.way.xyz * guess, m) - mb_at(d - m.way.xyz * guess, m)) * 0.5;
+        float h = sm_four(near, s, e, q, m, to), h1 = max(sm_four(near, s, e + g * 0.45, q, m, to), sm_four(near, s, e - g * 0.45, q, m, to)), h2 = max(sm_four(near, s, e + g * 0.9, q, m, to), sm_four(near, s, e - g * 0.9, q, m, to)); h = min(max(h, max(h1 * 0.85, h2 * 0.55)), 0.35);
+        float2 v = (mb_at(d - m.way.xyz * (h * 0.5), m) - mb_at(d + m.way.xyz * (h * 0.5), m)) * float2(0.5, -0.5) * m.size.xy; float len = length(v);          // (in the frame's pixels)
+        half3 crisp = half3(0.0h); if (m.ahead.w > 0.001 && len < 4.0) { half3 mid = sm_read(pic, s, mine, q); crisp = (mid - sm_round(pic, s, mine, q)) * half(m.ahead.w * (1.0 - smoothstep(0.8, 4.0, len))); if (len < 0.8) return clamp(mid + crisp, 0.0h, 1.0h); }
+        if (len < 0.8) return sm_read(pic, s, mine, q);
+        if (len > m.size.z) { v *= m.size.z / len; len = m.size.z; }
+        float2 a = sm_into(at - v * 0.5, q, m, to) - mine, b = sm_into(at + v * 0.5, q, m, to) - mine;          // (in two halves: bent where the small picture's columns change their width)
+        return clamp(sm_along(pic, s, mine, a, b, length(b - a), q) + crisp, 0.0h, 1.0h);
+    }
+    fragment SMO sm_smear1(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], constant SMU &q [[buffer(2)]], constant float *to [[buffer(3)]], constant float *back [[buffer(4)]], texture2d<half> pic [[texture(0)]], depth2d<float> far [[texture(1)]], sampler s [[sampler(0)]]) { SMO o; o.colour = half4(sm_open(in.position.xy, m, q, to, back, pic, s, far), 1.0h); return o; }
+    fragment SMO sm_smear2(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], constant SMU &q [[buffer(2)]], constant float *to [[buffer(3)]], constant float *back [[buffer(4)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { SMO o; o.colour = half4(sm_open(in.position.xy, m, q, to, back, pic, s, pic), 1.0h); return o; }
     fragment PBA sm_lay(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], constant SMU &q [[buffer(2)]], constant float *to [[buffer(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         PBA o; float2 p = in.position.xy; if (q.even.z > 0.5) p *= q.even.xy; else { int2 i = int2(p); constant float *down = to + int(m.size.x) + 1; p = 0.5 * float2(to[i.x] + to[i.x + 1], down[i.y] + down[i.y + 1]); }
         half3 c = sm_read(pic, s, p, q); if (q.even.w > 0.5 && m.ahead.w > 0.001) c = clamp(c + (c - sm_round(pic, s, p, q)) * half(m.ahead.w), 0.0h, 1.0h); o.colour = float4(float3(lf_dark(c)), 1.0); return o; }
@@ -1658,6 +1712,7 @@ final class Playback {
     /// for a moment the first time it was needed).
     private func warmRest(_ format: MTLPixelFormat) {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
+            self?.smearWarm(format)
             let plain: [(String, String)] = [("pb_vert", "pba_frag"), ("pb_vert", "pbb_frag"), ("pb_full", "pb_mix"), ("pb_vert", "pba_cut"), ("pb_vert", "pbb_cut"), ("pb_full", "pb_blur"), ("pb_full", "pb_lay"), ("pb_full", "rg_mix"), ("pb_full", "pm_copy"), ("pb_full", "pm_mix"), ("py_vert", "py_frag"), ("as_vert", "as_frag"), ("ws_vert", "ws_frag"), ("ws_vert", "ws_other")]
             let laid: [(String, String)] = [("pm_vert", "pm_a"), ("pm_vert", "pm_b"), ("pk_vert", "rk_a"), ("pk_vert", "rk_b"), ("pk_vert", "pk_frag"), ("pu_vert", "pu_frag")]
             for n in plain { _ = self?.pipe(n.0, n.1, format) }
@@ -2142,7 +2197,8 @@ final class Playback {
     }
     // ---- The smear in a small picture of its own (25 December, second round; sm_smear, sm_lay)
     struct SMU { var used: SIMD4<Float>; var even: SIMD4<Float> }
-    private var smearColour: MTLTexture?, smearPipe: MTLRenderPipelineState?, nothing: MTLBuffer?, rates: RoadRate?, ratesAsked = false, rateNow = -1; private(set) var rateShown = -1
+    private static let moveOnce: Bool = LaunchArgs.all.contains("-move-once")          // (a moved frame is looked up and smeared in one go, and the smear takes one in seven pixels everywhere: as before 25 December, 21:00)
+    private var smearColour: MTLTexture?, movedColour: MTLTexture?, smearPipe: MTLRenderPipelineState?, smearPipes: [MTLRenderPipelineState]? = nil, nothing: MTLBuffer?, rates: RoadRate?, ratesAsked = false, rateNow = -1; private(set) var rateShown = -1
     private func smearSays(_ vp: simd_float4x4, _ target: MTLTexture, _ open: Float, _ dull: Float, ground: Float) -> MB {
         func row(_ k: Int) -> SIMD3<Float> { return SIMD3<Float>(vp.columns.0[k], vp.columns.1[k], vp.columns.2[k]) }
         let f: SIMD3<Float> = simd_normalize(row(3)), r0: SIMD3<Float> = row(0), u0: SIMD3<Float> = row(1); let r: SIMD3<Float> = r0 / max(simd_length_squared(r0), 1e-6), u: SIMD3<Float> = u0 / max(simd_length_squared(u0), 1e-6)
@@ -2157,22 +2213,38 @@ final class Playback {
         if nothing == nil { nothing = device.makeBuffer(length: 64, options: .storageModeShared) }
         enc.setFragmentBuffer(rate?.forward ?? nothing, offset: 0, index: 3); enc.setFragmentBuffer(rate?.back ?? nothing, offset: 0, index: 4)
     }
-    /// The smear, on `used` pixels of `from`: into smearColour, the same ones.
+    private var smearFormat = MTLPixelFormat.invalid
+    private func smearWarm(_ format: MTLPixelFormat) {
+        func made(_ name: String) -> MTLRenderPipelineState? {
+            guard let lib = library else { return nil }; let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: "pb_full"); d.fragmentFunction = lib.makeFunction(name: name); d.colorAttachments[0].pixelFormat = format
+            do { return try device.makeRenderPipelineState(descriptor: d) } catch { let says: String = "pipeline \(name): \(error)"; NSLog("CELLS PLAYBACK %@", says); why = says; return nil }
+        }
+        if Playback.moveOnce || format != .bgra8Unorm { let p = made("sm_smear"); lock.lock(); smearPipe = p; smearPipes = nil; smearFormat = format; lock.unlock(); return }
+        let all: [MTLRenderPipelineState] = ["sm_move", "sm_smear1", "sm_smear2"].compactMap { (n: String) -> MTLRenderPipelineState? in made(n) }; lock.lock(); smearPipes = all.count == 3 ? all : nil; smearFormat = format; lock.unlock()
+    }
+    /// The smear, on `used` pixels of `from`: into smearColour, the same ones. moved: `from` is the frame before; it is moved to where the camera is now first.
     private func smear(_ cb: MTLCommandBuffer, from: MTLTexture, _ far: MTLTexture, used: (Int, Int), _ rate: RoadRate.Step?, _ says: MB, moved: SMV = SMV()) -> Bool {
-        if smearColour == nil || smearColour!.width != from.width || smearColour!.height != from.height || smearColour!.pixelFormat != from.pixelFormat {
-            let o = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: from.pixelFormat, width: from.width, height: from.height, mipmapped: false); o.usage = [.renderTarget, .shaderRead]; o.storageMode = .private; smearColour = device.makeTexture(descriptor: o); smearPipe = nil
+        func like(_ t: MTLTexture?) -> MTLTexture? {
+            if let t = t, t.width == from.width, t.height == from.height, t.pixelFormat == from.pixelFormat { return t }
+            let o = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: from.pixelFormat, width: from.width, height: from.height, mipmapped: false); o.usage = [.renderTarget, .shaderRead]; o.storageMode = .private; return device.makeTexture(descriptor: o)
         }
-        if smearPipe == nil, let lib = library {
-            let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: "pb_full"); d.fragmentFunction = lib.makeFunction(name: "sm_smear"); d.colorAttachments[0].pixelFormat = from.pixelFormat
-            do { smearPipe = try device.makeRenderPipelineState(descriptor: d) } catch { why = "pipeline sm_smear: \(error)" }
-        }
-        guard let to = smearColour, let p = smearPipe, let sm = sampler else { return false }
-        let rp = MTLRenderPassDescriptor(); rp.colorAttachments[0].texture = to; rp.colorAttachments[0].loadAction = .dontCare; rp.colorAttachments[0].storeAction = .store; rp.renderTargetWidth = used.0; rp.renderTargetHeight = used.1
-        guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }
+        smearColour = like(smearColour); let once: Bool = Playback.moveOnce || from.pixelFormat != .bgra8Unorm          // (how near a pixel is lies in the alpha)
+        lock.lock(); let there: Bool = smearFormat == from.pixelFormat; lock.unlock(); if !there { smearWarm(from.pixelFormat) }; lock.lock(); let onePipe = smearPipe, pipes3 = smearPipes; lock.unlock()
+        guard let to = smearColour, let sm = sampler else { return false }
         let a = Float(used.0), b = Float(used.1), oneW: Float = 1 / Float(from.width), oneH: Float = 1 / Float(from.height), even: Float = rate == nil ? 1 : 0; let x: Float = a / says.size.x, y: Float = b / says.size.y
-        var mb: MB = says, q = SMU(used: SIMD4<Float>(a, b, oneW, oneH), even: SIMD4<Float>(x, y, even, 0))
-        enc.label = "shutter"; enc.setViewport(MTLViewport(originX: 0, originY: 0, width: Double(used.0), height: Double(used.1), znear: 0, zfar: 1)); enc.setRenderPipelineState(p); enc.setFragmentBytes(&mb, length: MemoryLayout<MB>.stride, index: 1); enc.setFragmentBytes(&q, length: MemoryLayout<SMU>.stride, index: 2); sayRate(enc, rate); var mv: SMV = moved; enc.setFragmentBytes(&mv, length: MemoryLayout<SMV>.stride, index: 5)
-        enc.setFragmentTexture(from, index: 0); enc.setFragmentTexture(far, index: 1); enc.setFragmentSamplerState(sm, index: 0); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); enc.endEncoding(); return true
+        func pass(_ p: MTLRenderPipelineState, _ from: MTLTexture, _ to: MTLTexture, _ mv0: SMV, _ name: String) -> Bool {
+            let rp = MTLRenderPassDescriptor(); rp.colorAttachments[0].texture = to; rp.colorAttachments[0].loadAction = .dontCare; rp.colorAttachments[0].storeAction = .store; rp.renderTargetWidth = used.0; rp.renderTargetHeight = used.1
+            guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }
+            var mb: MB = says, q = SMU(used: SIMD4<Float>(a, b, oneW, oneH), even: SIMD4<Float>(x, y, even, 0)), mv: SMV = mv0
+            enc.label = name; enc.setViewport(MTLViewport(originX: 0, originY: 0, width: Double(used.0), height: Double(used.1), znear: 0, zfar: 1)); enc.setRenderPipelineState(p); enc.setFragmentBytes(&mb, length: MemoryLayout<MB>.stride, index: 1); enc.setFragmentBytes(&q, length: MemoryLayout<SMU>.stride, index: 2)
+            sayRate(enc, rate); enc.setFragmentBytes(&mv, length: MemoryLayout<SMV>.stride, index: 5)
+            enc.setFragmentTexture(from, index: 0); enc.setFragmentTexture(far, index: 1); enc.setFragmentSamplerState(sm, index: 0); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); enc.endEncoding(); return true
+        }
+        if once { guard let p = onePipe else { return false }; return pass(p, from, to, moved, "shutter") }
+        guard let p = pipes3 else { return false }; if moved.a.w < 0.5 { return pass(p[1], from, to, moved, "shutter") }
+        let still: Bool = simd_length(SIMD3<Float>(says.way.x, says.way.y, says.way.z)) < 1e-4; if still { var v: SMV = moved; v.b.w = 1; return pass(p[0], from, to, v, "moved") }          // (nothing smears)
+        movedColour = like(movedColour); guard let mid = movedColour else { return false }
+        return pass(p[0], from, mid, moved, "moved") && pass(p[2], mid, to, moved, "shutter")
     }
     /// Which columns and rows the scenery is drawn with at this speed (nil: all; the maps are made off the drawing thread).
     private func rateFor(_ open: Float, _ target: MTLTexture) -> RoadRate.Step? {
