@@ -2778,7 +2778,14 @@ final class Playback {
     /// How much the far lane's row counts for a camera there: 0 up to 0.3 m left of the road's own row, 1 from 1.2 m on; 0 where its pictures are not in memory.
     private static let shotsGlide: Bool = !LaunchArgs.all.contains("-shots-snap"); private var glide: [String: Float] = [:]          // (each picture's part in the last frame)
     private static let besideNear: Bool = LaunchArgs.all.contains("-beside-near"), shotsMany: Bool = LaunchArgs.all.contains("-shots-many")
+    /// (over a third of a second: when the far lane's pictures came off the disk while the car stood there, the whole road changed its tint in one frame, 25 December, 11:30; -shots-snap: at once)
+    private var besideNow: (Float, Double, SIMD3<Float>) = (0, 0, SIMD3<Float>(repeating: 1e9))
     private func beside(_ p: SIMD3<Float>, _ best: Int) -> Float {
+        let want: Float = besideWant(p, best); if !Playback.shotsGlide { return want }
+        let now: Double = CACurrentMediaTime(), gone: Float = Float(now - besideNow.1), far: Bool = simd_distance(p, besideNow.2) > 8 || gone > 0.5
+        let most: Float = gone * 3, x: Float = far ? want : besideNow.0 + max(-most, min(most, want - besideNow.0)); besideNow = (x, now, p); return x
+    }
+    private func besideWant(_ p: SIMD3<Float>, _ best: Int) -> Float {
         guard !farRow.isEmpty, !noFarRow else { return 0 }
         let v: View = views[best]; let left: Float = -simd_dot(p - v.pos, v.right)
         // (at speed only from 1.3 m on: the road's own two views bear that much and cost a third. Since the far lane has its pictures everywhere, a hand's breadth to the left was enough for the dear way of drawing: 82 frames a second at 300 km/h, 25 December, 08:58. -beside-near: as before)
