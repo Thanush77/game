@@ -25,7 +25,7 @@ final class SeaSheet {
     }
     /// live: how much it lives (0 to 1), how much the clouds take.
     func draw(_ enc: MTLRenderCommandEncoder, _ pipe: MTLRenderPipelineState, _ depth: MTLDepthStencilState, axes: [SIMD4<Float>], eye: SIMD3<Float>, clock: Float, live: Float, cloud: Float) {
-        var u = U(eye: SIMD4<Float>(eye, clock), place: place, live: SIMD4<Float>(live, cloud, 0, 0)); var a = axes
+        var u = U(eye: SIMD4<Float>(eye, clock), place: place, live: SIMD4<Float>(live, cloud, Playback.seaSquares ? 0 : 1, 0)); var a = axes
         enc.setRenderPipelineState(pipe); enc.setDepthStencilState(depth); enc.setFragmentBytes(&a, length: 48, index: 2); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 3); enc.setFragmentTexture(map, index: 0); enc.setFragmentTexture(shore, index: 1)
         enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); drawn += 1
     }

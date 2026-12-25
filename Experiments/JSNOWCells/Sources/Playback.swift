@@ -331,8 +331,9 @@ final class Playback {
         uint c = vid & 3; float g = u.p.x; float2 o = float2((c == 1 || c == 2) ? s + g : -g, c >= 2 ? s + g : -g); h = mix(h, at, w); return u.clip * float4(float2(q.at.xy) + o - 0.5 * u.size.xy, h, 1.0); }
     vertex PF0 pf_still(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_open(pf_at(quads[vid >> 2], vid, u, false, uv, h), quads[vid >> 2], u); r.uv = uv; r.gain = pf_gain(uv, h, u); r.cloud = cl_at(uv, h, u); return r; }
     vertex PF0 pf_wind(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_open(pf_at(quads[vid >> 2], vid, u, true, uv, h), quads[vid >> 2], u); r.uv = uv; r.gain = 1.0h; r.cloud = cl_at(uv, h, u); return r; }
+    // (u.up.w: what a picture guesses behind something lies three hundredths deeper than the sea's level, so that water it does see is never hidden by a guess at the same place)
     vertex PF1 pf_back(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) {
-        const device PBQ &q = quads[vid >> 2]; PF1 r; float2 uv; float h; r.position = pf_at(q, vid, u, true, uv, h); if ((q.at.w >> 3) == 2) r.position = pf_level(r.position, q, vid, u, uv, h); r.uv = uv; uint k = q.at.w & 7; r.trust = k == 3 ? 0.004h : (k == 4 ? 0.0005h : 1.0h); r.wet = (q.at.w >> 3) == 2 ? 1.0h : 0.0h; return r; }
+        const device PBQ &q = quads[vid >> 2]; PF1 r; float2 uv; float h; r.position = pf_at(q, vid, u, true, uv, h); if ((q.at.w >> 3) == 2) { r.position = pf_level(r.position, q, vid, u, uv, h); r.position.z += 0.03 * u.up.w * u.p.z * u.p.w * h; } r.uv = uv; uint k = q.at.w & 7; r.trust = k == 3 ? 0.004h : (k == 4 ? 0.0005h : 1.0h); r.wet = (q.at.w >> 3) == 2 ? 1.0h : 0.0h; return r; }
     static inline PF2 pf_edge(const device PBQ &q, uint vid, constant PBU &u, bool wind) {
         PF2 r; float2 uv; float h; bool wet = (q.at.w >> 3) == 2; float4 at = pf_at(q, vid, u, wind, uv, h); if (wet) at = pf_level(at, q, vid, u, uv, h); r.position = pf_open(at, q, u); r.uv = uv; r.gain = wind ? 1.0h : pf_gain(uv, h, u); r.cloud = cl_at(uv, h, u); r.wet = (q.at.w >> 3) == 2 ? 1.0h : 0.0h; r.side = (q.at.w & 7) == 1 ? 1.0h : -1.0h;
         r.box = float4(float2(q.at.xy) + 0.5, float2(q.at.xy) + float(q.at.z) - 0.5) / u.size.xyxy; return r; }
@@ -633,7 +634,7 @@ final class Playback {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy;
         half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); float e = clamp((float(c.a) - 0.06) * 1.13636, 0.0, 1.0); if (e < 0.03) discard_fragment();
         float2 pixel = 0.5 / u.size.xy, low = in.box.xy - pixel, high = in.box.zw + pixel; if (e < 0.9 && (in.uv.x < low.x || in.uv.y < low.y || in.uv.x >= high.x || in.uv.y >= high.y)) discard_fragment();
-        float w = sh_plain(in.uv, dx, dy, g), was = float(tc.a); was *= was; was *= was; half3 on = cl_on(rg_road(c.rgb, in.gain), in.cloud); half near = sh_near(in.position.z);
+        float w = sh_plain(in.uv, dx, dy, g), was = float(tc.a); was *= was; was *= was; half3 on = cl_on(rg_road(c.rgb, in.gain), in.wet > 0.5h && u.up.w > 0.5 ? 0.0h : in.cloud); half near = sh_near(in.position.z);          // (water: its clouds' shadows are wt_frag's; laid on here too, piece by piece, they were dark squares)
         if (tc.a <= 0.0h) return sh_put(on, w * e, near);
         return sh_put(mix(tc.rgb, on, half(e)), mix(was, w, e), e > 0.5 ? near : tw.y); }
     struct SHL { half4 mean [[color(1)]]; half4 c [[color(2)]]; half2 w [[color(3)]]; float depth [[depth(any)]]; };
@@ -664,13 +665,17 @@ final class Playback {
     // ---- The sea, live (Sea.swift): after all pictures are taken together, wherever what they show lies on the sea's own level
     struct WTU { float4 eye; float4 place; float4 live; };
     struct WTO { half4 mean [[color(1)]]; };
+    // (the sea beyond the map's edge, 330 m out and more, where only a guess is there: as bright and as blue as the pictures have it in that direction; fitted to 149,000 places of it, off by 3 to 6 of 255 in the middle)
+    static inline float3 wt_far(float3 l) { const float s = dot(l, float3(-0.37489, 0.55580, 0.74198)), e = clamp(-l.z, 0.0, 0.12);
+        return float3(0.5572, 0.5855, 0.6297) + float3(2.5679, 0.5341, -1.3978) * e + float3(-1.2749, -0.4510, 0.1713) * sqrt(e) + float3(0.0675, 0.0634, 0.0744) * s + float3(0.3253, 0.2437, 0.2073) * (s * s) + float3(-0.0478, 0.0317, 0.0608) * (s * s * s); }
     fragment WTO wt_frag(PBF in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], half4 mean [[color(1)]], half2 w [[color(3)]]) {
         constexpr sampler sm(filter::linear, mip_filter::linear, address::clamp_to_edge), ss(filter::linear, address::clamp_to_edge);
         float2 e = float2(in.position.x / d.ahead.w * 2.0 - 1.0, 1.0 - in.position.y / d.right.w * 2.0); float3 v = d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y; float t = u.eye.w, far = (u.eye.z - 0.1) / max(-v.z, 1e-5);
         float2 p = u.eye.xy + v.xy * far, dx = dfdx(p), dy = dfdy(p); WTO o; o.mean = mean; if (v.z > -1.2e-3) return o;
         // is it water that is seen there? What stands before the sea is nearer than its level; the further out, the rougher that is known
         float near = float(w.x), off = abs(near * far - 1.0), is = far < 150.0 ? 1.0 - smoothstep(0.030, 0.065, off) : (far < 400.0 ? 1.0 - smoothstep(0.12, 0.25, off) : 1.0 - smoothstep(0.0025, 0.0040, near)); float2 at = (p - u.place.xy) * u.place.zw;
-        float D = float(shore.sample(ss, at).r) * 80.0; float3 seen = float3(mean.rgb); if (mean.a <= 0.0h) { is = 1.0; seen = float3(map.sample(sm, at, level(2.0)).rgb); } else if (float(mean.a) < 0.012 && D > 8.0) { is = 1.0; seen = float3(map.sample(sm, at, level(2.0)).rgb); } else is *= pb_wet(seen);          // (a guess at what lies behind something, over water: water)
+        float D = float(shore.sample(ss, at).r) * 80.0; float3 seen = float3(mean.rgb); const float known = smoothstep(-212.0, -180.0, p.x) * smoothstep(3442.0, 3455.0, p.y) * (1.0 - smoothstep(4540.0, 4558.0, p.y));
+        if (mean.a <= 0.0h || (float(mean.a) < 0.012 && D > 8.0)) { is = 1.0; seen = float3(map.sample(sm, at, level(2.0)).rgb); if (u.live.z > 0.5 && known < 1.0) seen = mix(wt_far(normalize(v)), seen, known); } else is *= pb_wet(seen);          // (a guess at what lies behind something, over water: water)
         is *= smoothstep(0.0, 1.5, D) * u.live.x; if (is <= 0.004) return o;
         float foot = 0.5 * sqrt(max(dot(dx, dx), dot(dy, dy))); const float2 to = float2(0.951, 0.310); float2 h = v.xy / max(length(v.xy), 1e-6);
         float r0 = sin(0.013 * p.x - 0.021 * p.y + 0.9) + 0.6 * sin(0.047 * p.y + 0.019 * p.x + 0.11 * t), r1 = sin(0.19 * p.x + 0.11 * p.y + 1.3 * r0 + 0.35 * t) + 0.7 * sin(-0.13 * p.x + 0.23 * p.y - 0.27 * t + 2.0);
@@ -681,7 +686,7 @@ final class Playback {
         // its colour: the map's, drifting to the shore, twice over and fading into one another; far out what the pictures show
         float a = fract(t * 0.2 + 0.16 * sin(0.031 * p.x + 0.047 * p.y) + 0.12 * sin(0.083 * p.y - 0.061 * p.x + 1.0)), b = fract(a + 0.5), wa = 1.0 - abs(2.0 * a - 1.0); float2 gx = dx * u.place.zw, gy = dy * u.place.zw;
         float3 base = mix(float3(map.sample(sm, (p - to * (5.0 * (b - 0.5)) - u.place.xy) * u.place.zw, gradient2d(gx, gy)).rgb), float3(map.sample(sm, (p - to * (5.0 * (a - 0.5)) - u.place.xy) * u.place.zw, gradient2d(gx, gy)).rgb), wa);
-        float known = smoothstep(-212.0, -180.0, p.x) * smoothstep(3442.0, 3455.0, p.y) * (1.0 - smoothstep(4540.0, 4558.0, p.y)); base = mix(seen, base, known);
+        base = mix(seen, base, known);
         float m = clamp(dot(slope, h) * 3.2, -1.0, 1.0); float3 c = m > 0.0 ? base * (1.0 - float3(0.45, 0.26, 0.20) * (0.75 * m)) : mix(base, float3(0.80, 0.87, 0.93), -0.42 * m);
         // the breakers: crests that run in, higher and whiter the nearer the shore; behind each a sheet of foam
         if (D < 36.0) { float n = sin(0.055 * p.y + 0.7 * sin(0.021 * p.y + 1.0)) + 0.5 * sin(0.17 * p.y + 0.09 * p.x + 0.2 * t), ph = 6.2831853 * (D / 15.0 + t / 6.2) + 1.3 * n, cr = exp(5.0 * (cos(ph) - 1.0)), grow = (1.0 - smoothstep(6.0, 34.0, D)) * smoothstep(-1.0, 4.0, D);
@@ -802,16 +807,18 @@ final class Playback {
     /// The road's own sheet (Road.swift); -no-road-sheet: none, -road-far M: how far from the camera it is shown, -road-always: also when the camera looks straight ahead.
     private var seaSheet: SeaSheet?, seaFirst = false, seaIn: Float = 0; private static let shotsAlways: Bool = LaunchArgs.all.contains("-shots-always")
     private var roadSheet: RoadSheet?; private static let roadAlways: Bool = LaunchArgs.all.contains("-road-always")
+    /// -sea-squares: the pictures' own cloud shadows and guesses on the live sea, as until 25 December, 07:00 (dark squares).
+    static let seaSquares: Bool = LaunchArgs.all.contains("-sea-squares")
     private static let roadFar: Float = { let a: [String] = LaunchArgs.all; if let k = a.firstIndex(of: "-road-far"), k + 1 < a.count, let x = Float(a[k + 1]) { return x }; return 26 }()
     /// What the wind moves and what is sea, by picture (playback/tags.py -> playback-car/tags.bin); -old-tags: the packs' own marks.
-    private var tagAt: [String: (Int, Int)] = [:], tagIn: [String: Int] = [:], tagSets: [Data] = []
+    private var tagAt: [String: [(set: Int, from: Int, count: Int)]] = [:], tagSets: [Data] = []          // (a picture that was cut anew has marks in two sets: those with as many marks as the picture has pieces are its own)
     /// (tags.json with tags.bin, and tags-1 to tags-4, each with what came later)
+    private var tagsMissing = 0          // pictures loaded without marks of their own
     private func openTags(_ folder: URL) {
         if LaunchArgs.all.contains("-old-tags") { return }
         for name in ["tags", "tags-1", "tags-2", "tags-3", "tags-4"] {
             guard let j = try? Data(contentsOf: folder.appendingPathComponent(name + ".json")), let o = (try? JSONSerialization.jsonObject(with: j)) as? [String: [Int]], let b = try? Data(contentsOf: folder.appendingPathComponent(name + ".bin"), options: .alwaysMapped) else { continue }
-            var m: [String: (Int, Int)] = [:]; for (k, v) in o where v.count == 2 && v[0] >= 0 && v[0] + v[1] <= b.count { m[k] = (v[0], v[1]) }
-            lock.lock(); let at: Int = tagSets.count; tagSets.append(b); for (k, v) in m { tagAt[k] = v; tagIn[k] = at }; lock.unlock()
+            lock.lock(); let at: Int = tagSets.count; tagSets.append(b); for (k, v) in o where v.count == 2 && v[0] >= 0 && v[1] >= 0 && v[0] + v[1] <= b.count { tagAt[k, default: []].append((set: at, from: v[0], count: v[1])) }; lock.unlock()
         }
     }
     private var windSays: SIMD4<Float> { if oldWind { return SIMD4<Float>(1, 1, 1, 1) }; if noonWind { return SIMD4<Float>(1, 0.3, 0.4, 0.5) }; return SIMD4<Float>(1, 2, 1, Playback.clouds) }          // (u.q in pf_at; 2: pw_wind)
@@ -1016,8 +1023,8 @@ final class Playback {
         guard n > 0, n < 1 << 20, let out = device.makeBuffer(length: n * 20, options: .storageModeShared) else { return nil }
         let dst: UnsafeMutableRawPointer = out.contents(); let W = Float(size.0), H = Float(size.1), across: Int = (size.0 + 127) / 128
         let rimX: Float = 0.09 * W + 2, rimY: Float = 0.09 * H + 2
-        var keys = [UInt64](); keys.reserveCapacity(n); lock.lock(); let tag = tagAt[v.name], tags: Data = tagIn[v.name].map { tagSets[$0] } ?? Data(); lock.unlock()
-        if let (from, count) = tag, count == n { tags.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in for i in 0..<n { let o: Int = i * 20 + 6; let f: UInt16 = src.load(fromByteOffset: o, as: UInt16.self); src.storeBytes(of: (f & 7) | (UInt16(raw[from + i]) << 3), toByteOffset: o, as: UInt16.self) } } }
+        var keys = [UInt64](); keys.reserveCapacity(n); lock.lock(); let mine: [(set: Int, from: Int, count: Int)] = tagAt[v.name] ?? [], tag = mine.last { $0.count == n }, tags: Data = tag.map { tagSets[$0.set] } ?? Data(); if tag == nil && !tagAt.isEmpty { tagsMissing += 1 }; lock.unlock()
+        if let from = tag?.from { tags.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in for i in 0..<n { let o: Int = i * 20 + 6; let f: UInt16 = src.load(fromByteOffset: o, as: UInt16.self); src.storeBytes(of: (f & 7) | (UInt16(raw[from + i]) << 3), toByteOffset: o, as: UInt16.self) } } }
         for i in 0..<n {
             let at: Int = i * 20
             let xi: Int = Int(src.load(fromByteOffset: at, as: UInt16.self)), yi: Int = Int(src.load(fromByteOffset: at + 2, as: UInt16.self))
@@ -2287,7 +2294,7 @@ final class Playback {
         enc.label = "round the car"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0); let calm: Bool = breeze < 0.01, still0: Bool = tide < 0.01, flat: Bool = still0 && seaSheet == nil          // (with the live sea the pictures' water only lies level: Sea.swift does the rest)
         if let r = roadSheet, let first = pipes2[18], shotTurned > 0.10 || Playback.roadAlways { r.draw(enc, first, free, vp: vp, eye: SIMD3<Float>(eyeNow.x, eyeNow.y, eyeNow.z), far: Playback.roadFar * max(0.25, min(1, (shotTurned - 0.10) / 0.35)), clock: clock, cloud: gust.y > 1.5 ? gust.w : 0) }
         for (n, q) in shotsNow.enumerated() {
-            var u: U = ringUniforms(q.v, vp, q.size, q.tan, nearer: 1); u.q = gust; u.eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, eyeNow.w * (1 + ringSwing)); u.r = SIMD4<Float>(clock, ground, breeze, seaSheet == nil ? tide : tide * (1 - seaIn))
+            var u: U = ringUniforms(q.v, vp, q.size, q.tan, nearer: 1); u.q = gust; u.eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, eyeNow.w * (1 + ringSwing)); u.r = SIMD4<Float>(clock, ground, breeze, seaSheet == nil ? tide : tide * (1 - seaIn)); u.up.w = Playback.seaSquares || seaSheet == nil || still0 ? 0 : 1
             let frame: Frame? = way.cull ? Frame(u.clip, vp) : nil; var g = SIMD4<Float>(q.share * 64, 0.02, q.loss, n + 1 < shotsNow.count ? shotsNow[n + 1].share * 64 : 0)          // (64: so that sixteen bits hold the filler's small weights too)
             enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&g, length: 16, index: 2)
             enc.setVertexBuffer(q.h.pieces, offset: 0, index: 0); enc.setDepthStencilState(dw); var drawn = false
@@ -2479,7 +2486,7 @@ final class Playback {
         out["gpuMsWorstAfterStart"] = worstLater; out["gpuMsMedianNewPicture"] = gpuFresh.at(0.5); out["gpuMsWorstNewPicture"] = worstFresh; out["framesWithNewPicture"] = gpuFresh.n; out["draws"] = drawsSent; out["onePass"] = joins; out["softPack"] = softPack
         out["gpuAllocatedMB"] = device.currentAllocatedSize / 1_000_000; if let m = meter { out["gpu"] = m.status(ways.map { $0.name }, plain: gpuAll.at(0.5)) }
         if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
-        out["roadSheet"] = roadSheet?.says ?? "none"; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns
+        out["roadSheet"] = roadSheet?.says ?? "none"; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["tagsMissing"] = tagsMissing; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns
         out["realCar"] = ["says": RealCar.says, "frames": real?.drawn ?? 0, "held": real?.heldNow ?? 0, "panoramas": real?.panos.count ?? 0] as [String: Any]
         if let b = solid { out["solidCar"] = ["frames": b.frames, "maps": b.mapsDrawn, "above": b.highHeld.count] as [String: Any] }
         out["wind"] = Double(air); out["framesWithOneViewLate"] = framesLone; out["heldMB"] = heldBytes / 1_000_000; out["wholeRoad"] = allHeld; out["heldCount"] = held.count; out["roadMB"] = roadBytes / 1_000_000; out["way"] = way.name; out["newShaders"] = fastReady; out["mix"] = Double(mixNow); if !cost.isEmpty { out["cost"] = cost }
