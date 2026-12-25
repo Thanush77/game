@@ -141,3 +141,8 @@ wheels the sills were drawn out. Now the phone draws the cloud's own model, and 
 - **The sea** (`Sea.swift`, `wt_frag`): the clouds' shadows are laid on water there and nowhere else, a guess at what lies behind something is put a little below the sea's level, and beyond the map's edge a guess gets the far sea's
   own colour (`wt_far`). `-sea-squares`: as before. The map: `ASTC_BIN=... python3 sea.py OUT FOLDER [FOLDER ...]`; make it anew when new places come.
 - **Single pictures at any place** (the ring's `VIEWS X:left/faces` with `RING_LAYOUT`): names that do not end in 00 go to the row the phone chooses from by distance alone (`ring.py join`).
+- **Near by the water keeps the pictures' own colour** (`wt_own`, within some 150 m; `-sea-map-near`: the map's everywhere): the map's shallows are brighter than they look from the road, and in the slits of the grass under the rail that was a strip of
+  turquoise and white specks. Boats, waves and foam as before.
+- **What a wire or a pole hides** (`sh_under_f`; `-no-under`): a wire runs along the road as the camera does, so no picture ever saw the strip of a crown behind it and the sky shone through; it is guessed from nine pixels beside.
+- **The mirrors** (`Real.swift`, `rz_rear`; `-mirrors-plain`): their glass shows what it shows the man at the wheel, from the panoramas of the place. The panoramas are rendered with `ALIVE=0` (no other cars, people, animals): `../PANO`.
+- **Marks of one new pack**: `python3 tags.py pack NUMBER OUT K` makes `tags-K` from the pack's branches; the app takes K up to 4.

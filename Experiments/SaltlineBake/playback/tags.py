@@ -1,7 +1,8 @@
 """SALTLINE: what the wind moves (1) and what is sea (2), for every piece of every picture on the phone, as one small file (tags.bin, tags.json: name -> [begin, pieces]).
 The packs' own marks (layers.py) go by how much of a square a plant covers: along leaves and trunks one piece in five stayed behind when the wind came (24 December: broken trunks, still
 squares in the crowns), and large squares of open sea bore no mark at all. Here the wind spreads to what touches mostly moving pieces at the same distance; the sea is what lies at its height under the horizon.
-python3 tags.py STREAM OUT   (STREAM: the folder with playback/ and playback-ring/)"""
+python3 tags.py STREAM OUT   (STREAM: the folder with playback/ and playback-ring/)
+python3 tags.py pack NUMBER OUT K   (one pack alone, from its branches: OUT/tags-K.bin and .json)"""
 import sys, os, json, time, numpy as np
 from concurrent.futures import ProcessPoolExecutor
 QT = np.dtype([('x', '<u2'), ('y', '<u2'), ('s', '<u2'), ('flag', '<u2'), ('w0', '<f4'), ('wx', '<f4'), ('wy', '<f4')]); SEA = 1.6
@@ -23,7 +24,20 @@ def one(a):
     F, R, U = [np.array(v[k]) for k in ('forward', 'right', 'up')]; X = ((q['x'] + s / 2) / W * 2 - 1) * tx; Y = ((q['y'] + s / 2) / H * 2 - 1) * ty; dz = F[2] + X * R[2] - Y * U[2]; z = v['pos'][2] + dz / np.maximum(q['w0'], 1e-6)
     level = np.maximum(-dz, 0) / max(v['pos'][2] - 0.1, 0.5); off = np.abs(q['w0'] / np.maximum(level, 1e-6) - 1)          # (how far from the sea's own depth in that direction; the pieces' depth is rougher the further they are)
     sea = (dz < -0.002) & ((off < np.where(level > 1 / 60, 0.07, np.where(level > 1 / 150, 0.14, 0.45))) | ((q['w0'] < 1 / 700) & (level < 1 / 250)) | ((made == 2) & (off < 0.25))); made[made == 2] = 0; made[sea & (made != 1)] = 2; return v['name'], made
-if __name__ == '__main__':
+def of_pack(pack, out, number):
+    """the marks of one pack, straight from its branches (saltline-ringp-<pack>-*; only the pieces' files are fetched): OUT/tags-<number>.bin, .json"""
+    import subprocess, tempfile; url = 'https://github.com/Thanush77/game.git'; at, where = 0, {}; os.makedirs(out, exist_ok=True); g = lambda *a, **k: subprocess.run(['git', *a], check=True, stdout=subprocess.PIPE, **k).stdout
+    names = sorted(l.split('refs/heads/')[1] for l in g('ls-remote', url, 'refs/heads/saltline-ringp-%s-*' % pack).decode().split('\n') if 'refs/heads/' in l)
+    with tempfile.TemporaryDirectory() as d, open('%s/tags-%s.bin~' % (out, number), 'wb') as f:
+        g('init', '-q', d); q = d + '/a.q'
+        for b in names:
+            g('-C', d, 'fetch', '-q', '--depth', '1', '--filter=blob:none', url, b)
+            for v in json.loads(g('-C', d, 'show', 'FETCH_HEAD:ring/index.json'))['views']:
+                open(q, 'wb').write(g('-C', d, 'show', 'FETCH_HEAD:ring/%s.q' % v['name'])); n, m = one((q, v, *v['size'], *v['tan'])); f.write(m.tobytes()); where[n] = [at, len(m)]; at += len(m)
+            print(b, len(where), flush=True)
+    os.replace('%s/tags-%s.bin~' % (out, number), '%s/tags-%s.bin' % (out, number)); json.dump(where, open('%s/tags-%s.json' % (out, number), 'w')); print(len(where), 'pictures', at, 'pieces')
+if __name__ == '__main__' and sys.argv[1] == 'pack': of_pack(*sys.argv[2:5])
+elif __name__ == '__main__':
     S, out = sys.argv[1:3]; todo = []; t0 = time.time(); os.makedirs(out, exist_ok=True)
     J = json.load(open(S + '/playback/index.json')); todo += [(S + '/playback/%s.q' % v['name'], v, *J['size'], J['tanH'], J['tanV']) for v in J['views']]
     I = json.load(open(S + '/playback-ring/index.json')); todo += [(S + '/playback-ring/%s.q' % v['name'], v, *v['size'], *v['tan']) for v in I['views']]
