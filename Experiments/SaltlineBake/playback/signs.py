@@ -33,17 +33,25 @@ def gone(q, v, W, H, tx, ty, pic, phase=None):
             if not plate(found[-1]) or (phase is not None and abs((a - phase + 10) % 20 - 10) > .7 + e): continue
             m |= ok & (da < .30 + e) & (dl < .36 + e) & (hgt > 1.1 - e) & (hgt < 2.02 + e); m |= ok & (da < .30 + e) & (dl < .10 + e * .5) & (hgt > .35) & (hgt <= 1.15)          # (the sheet with its frame; the post)
     m &= (q['flag'] & 7) != 2; return m, found          # (the farther half of a square with an edge in it stays: that is what lies behind)
+def out_at(q, v, W, H, tx, ty, at):          # the pieces of the plates and posts that stand at `at` [[metres along, side], ...]
+    n = v['front']; s = q['s'].astype(float); w = np.maximum(q['w0'], 1e-6); m = np.zeros(len(q), bool); I = np.nonzero((q['w0'] > .0065) & (np.arange(len(q)) < n) & ((q['flag'] & 7) != 2))[0]
+    if len(I) == 0: return m
+    X = ((q['x'][I] + s[I] / 2) / W * 2 - 1) * tx; Y = (1 - (q['y'][I] + s[I] / 2) / H * 2) * ty; d = np.array(v['forward']) + X[:, None] * np.array(v['right']) + Y[:, None] * np.array(v['up']); hgt, lat, al = on_road(np.array(v['pos']) + d / w[I][:, None]); e = .012 / w[I]
+    for a, c in at: da, dl = np.abs(al - a), np.abs(lat - c); m[I[(da < .26 + e) & (((dl < .36 + e) & (hgt > 1.1 - e) & (hgt < 2.02 + e)) | ((dl < .10 + e * .5) & (hgt > .35) & (hgt <= 1.15)))]] = True
+    return m
 def part(i, n, out, url, packs):
     os.makedirs(out, exist_ok=True); names = []; all_ = subprocess.run(['git', 'ls-remote', url, 'refs/heads/saltline-ringp-*', 'refs/heads/saltline-kmp-*'], capture_output=True, text=True, check=True).stdout.split()[1::2]
     for p in packs: names += sorted(b.split('refs/heads/')[1] for b in all_ if b.split('refs/heads/')[1].rsplit('-', 1)[0] in ('saltline-ringp-' + p, 'saltline-kmp-' + p))
-    at, where, seen = 0, {}, {}; astc = os.environ['ASTC_BIN']
+    at, where, seen = 0, {}, {}; AT = json.load(open(HERE + '/signs.json')) if os.path.exists(HERE + '/signs.json') else None; astc = os.environ['ASTC_BIN']
     with open('%s/part-%d.bin' % (out, i), 'wb') as f:
         for b in names[i::n]:
             d = tempfile.mkdtemp(); subprocess.run(['git', 'clone', '-q', '--depth', '1', '-b', b, url, d], check=True); ix = glob.glob(d + '/*/index.json')[0]; r = os.path.dirname(ix); K = json.load(open(ix))
             for v in K['views']:
                 W, H = v.get('size', K['size']) if isinstance(v.get('size', K.get('size')), list) else K['size']; tx, ty = v.get('tan', (K.get('tanH'), K.get('tanV'))); q = np.fromfile(r + '/%s.q' % v['name'], T.QT)
                 def pic(): subprocess.run([astc, '-dl', r + '/%s.astc' % v['name'], d + '/a.png', '-silent'], check=True); return cv2.imread(d + '/a.png')
-                m, found = gone(q, v, W, H, tx, ty, pic)
+                if AT is None: m, found = gone(q, v, W, H, tx, ty, pic)          # (the first round: where they stand, seen.json, from which signs.json was made)
+                else:
+                    g = AT.get('%s/%s' % (b[8:].rsplit('-', 1)[0].replace('kmp-', '').replace('ringp-', '').lstrip('-'), v['name'][2:]), AT.get('road') if '-kmp-' in b else None); found = []; m = out_at(q, v, W, H, tx, ty, g) if g else np.zeros(len(q), bool)
                 if found: seen[v['name']] = [b, v['pos'], found]
                 if m.any(): _, made = T.one((r + '/%s.q' % v['name'], v, W, H, tx, ty)); made[m] = 3; f.write(made.tobytes()); where[v['name']] = [at, len(made)]; at += len(made); print(v['name'], int(m.sum()), found, flush=True)
             shutil.rmtree(d); print(b, len(K['views']), len(where), flush=True)
