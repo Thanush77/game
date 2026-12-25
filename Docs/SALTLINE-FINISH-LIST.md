@@ -1,4 +1,14 @@
-# STATE, 25 December, 19:50 (read this first)
+# STATE, 25 December, 23:30 (read this first)
+
+On the phone since 23:13: everything of the evening's helpers (light, sea, mirror, swap, load, store, birds, feel), commit 49d1924e. v24 (drive log with gpu_ms, heat, sharp, round, moved) is being compiled.
+SEEN ON THE PHONE (Andrew swiped himself while it drove, 22:35): 120 fps at 294 km/h through whole turns of the camera, 7.5 ms, heat 0; shots 0 and 3: sea in one piece, car in the middle, no bend signs.
+OPEN: in his own drive of 23:14 frames came late (12 to 23 ms, four in ten) at more than 120 km/h from about 200 s of play on, not in the first 200 s and not when standing and swiping. Heat was 0 a minute later. The new log columns must say why.
+TELEGRAM: all 106 packs (6.98 GB) are in Andrew's Saved Messages since 22:03, one fetched back the same. car-near.bin came later: at the end of the night `plan` and `send` with a new list.
+SAFETY COPY: ~/saltline-keep on the Mac since 22:10 (keys, lane files, HALLOW.app, the game's files as clones). Not in git and not in the copy: old GTA preparation, notes, reports under Reports/local.
+IMAGE SWAPPING: the camera's way made smaller for the scenery was tried in the local renderer and is worse (broken poles, not steadier): dropped. The outer-edge pictures every 6 m (154, run 51822168973) are being rendered: pack 2412269, marks tags-8, signs.
+Helpers were ended by Andrew's Stop at 22:33 and are not started again without his word; their work is merged.
+
+# STATE, 25 December, 19:50 
 
 ANDREW'S LIST OF 19:37 TO 19:47 (by voice; the phone is with the test since 18:43)
 1. Loading: "when I drive I can see the trees, plants, assets still loading". Found on the phone: the pictures for looking round (twice as many since today) were read all the time while driving, three cores, 58 to 93 fps, the frame shrunk. Now far fewer while he looks ahead (easy, -ring-all) and a queue of their own.
