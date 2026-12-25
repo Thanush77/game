@@ -241,7 +241,7 @@ final class Playback {
         float h = mb_near(far, e, m), h1 = max(mb_near(far, e + g * 0.45, m), mb_near(far, e - g * 0.45, m)), h2 = max(mb_near(far, e + g * 0.9, m), mb_near(far, e - g * 0.9, m));
         h = min(max(h, max(h1 * 0.85, h2 * 0.55)), 0.35);
         float2 a = mb_at(d + m.way.xyz * (h * 0.5), m), b = mb_at(d - m.way.xyz * (h * 0.5), m), v = (b - a) * float2(0.5, -0.5), px = v * m.size.xy; float len = length(px);
-        // (m.ahead.w: two pictures laid half over one another are softer than either alone, by 8 to 13 % of the fine contrast: 18 times a second at 200 km/h the far road and its palms went dull and sharp again.
+        // (m.ahead.w: two pictures laid half over one another are softer than either alone, by up to 13 % of the fine contrast: 18 times a second at 200 km/h the far road and its palms went dull and sharp again.
         // What the mix takes is given back, so that it stays the same all the way from one picture to the next: Playback.evenNow)
         half3 crisp = half3(0.0h); if (m.ahead.w > 0.001 && len < 4.0) { float2 r = 1.0 / float2(pic.get_width(), pic.get_height()); half3 mid = pic.sample(s, uv).rgb, round4 = (pic.sample(s, uv + r).rgb + pic.sample(s, uv - r).rgb + pic.sample(s, uv + float2(r.x, -r.y)).rgb + pic.sample(s, uv + float2(-r.x, r.y)).rgb) * 0.25h;
             crisp = (mid - round4) * half(m.ahead.w * (1.0 - smoothstep(0.8, 4.0, len))); if (len < 0.8) { o.colour = float4(float3(clamp(mid + crisp, 0.0h, 1.0h)), 1.0); return o; } }
@@ -1745,9 +1745,9 @@ final class Playback {
         let z = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float, width: target.width, height: target.height, mipmapped: false); z.usage = [.renderTarget, .shaderRead]; z.storageMode = .private
         sceneColour = device.makeTexture(descriptor: o); sceneDepth = device.makeTexture(descriptor: z); return sceneColour != nil && sceneDepth != nil
     }
-    /// How much of the fine contrast is to be given back where the mix of two pictures stands at w (tried on three places of the road, both pictures laid over one another at 2868 x 1320: with a fifth
-    /// the contrast stays within 3 % of what each picture has by itself; without, it fell by 8 to 13 %). -pb-no-even: nothing.
-    private static func dull(_ w: Float) -> Float { return 0.2 * max(0, 4 * w * (1 - w)).squareRoot() }
+    /// How much of the fine contrast is to be given back where the mix of two pictures stands at w (tried on three places of the road, both pictures laid over one another at 2868 x 1320: with 0.14
+    /// the contrast stays within 5 % of what each picture has by itself; without, it fell by up to 13 %). -pb-no-even: nothing.
+    private static func dull(_ w: Float) -> Float { return 0.14 * max(0, 4 * w * (1 - w)).squareRoot() }
     private let noEven = LaunchArgs.all.contains("-pb-no-even"); private var shotDull: Float = 0
     private var shotColour: MTLTexture?, shotDepth: MTLTexture?
     /// How large the scenery of an all-round frame is made, against the screen: -ring-scale X (0.75).
@@ -2302,7 +2302,7 @@ final class Playback {
         shotSeen = seen; if out.isEmpty { return false }
         // (how soft the mix is: of the pictures that look one way, and all the ways together; pb_blur)
         var ways: [String: (Float, Float)] = [:]; for q in out where q.v.forward.z > -0.6 { let key: String = String(q.v.name.prefix(q.v.name.hasPrefix("r") ? 2 : 1)); let had = ways[key] ?? (0, 0); ways[key] = (had.0 + q.share, had.1 + q.share * q.share) }
-        var sum: Float = 0, soft2: Float = 0; for (_, x) in ways where x.0 > 0 { sum += x.0; soft2 += x.0 * max(0, 2 * (1 - x.1 / (x.0 * x.0))).squareRoot() }; shotDull = sum > 0 ? 0.2 * min(1, soft2 / sum) : 0
+        var sum: Float = 0, soft2: Float = 0; for (_, x) in ways where x.0 > 0 { sum += x.0; soft2 += x.0 * max(0, 2 * (1 - x.1 / (x.0 * x.0))).squareRoot() }; shotDull = sum > 0 ? 0.14 * min(1, soft2 / sum) : 0
         out.sort { $0.share > $1.share }; shotsNow = out; ringNow = []; return true
     }
     /// How much the far lane's row counts for a camera there: 0 up to 0.3 m left of the road's own row, 1 from 1.2 m on; 0 where its pictures are not in memory.
