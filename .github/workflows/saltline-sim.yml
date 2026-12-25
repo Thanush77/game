@@ -10,7 +10,8 @@ permissions:
 concurrency: { group: 'saltline-sim-${{ github.ref_name }}', cancel-in-progress: true }
 jobs:
   film:
-    runs-on: macos-26
+    strategy: { fail-fast: false, matrix: { mac: [macos-26, macos-15] } }          # (either may have no machine free: two tries)
+    runs-on: ${{ matrix.mac }}
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
@@ -33,4 +34,4 @@ jobs:
         if: always()
         run: |
           cd ~/out && git init -q . && git add -A && git -c user.name=saltline-check -c user.email=check@users.noreply.github.com commit -qm "films of ${GITHUB_SHA::8}"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/sim-films-${GITHUB_REF_NAME#sim-try/}
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/sim-films-${GITHUB_REF_NAME#sim-try/}-${{ matrix.mac }}
