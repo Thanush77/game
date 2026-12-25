@@ -1,5 +1,5 @@
 // SALTLINE: what flies and falls beside the road (24 December 2026): birds over the beach and the sea (new since 25 December, 22:00: SLBird, bd_vert; at most
-// ten on the whole kilometre, never nearer than 45 m; -no-birds: none, -birds-old: those of 24 December), butterflies along the green verge, leaves sinking out of the trees. In place of the birds of DriveBirds (-old-birds for those): they were
+// nine on the whole kilometre, never nearer than 45 m; -no-birds: none, -birds-old: those of 24 December), butterflies along the green verge, leaves sinking out of the trees. In place of the birds of DriveBirds (-old-birds for those): they were
 // flat and black and had no soft edges. Every wing, body and leaf is a ribbon drawn at its true width, a pixel wide at least, its edge fading over a pixel:
 // a bird far off grows faint instead of breaking into dots. Drawn in the pictures' own pass, before their depth is let go, so palms and rails stand in front.
 // One draw, 132 corners each, seldom more than 45 of them. Colours are set for the cloud's pictures (their sun, their haze), not for the old level's light.
@@ -88,9 +88,9 @@ final class SLLife {
     /// A few small loose groups along the shore, each with its own stretch, distance and height; one bird low over the water, one frigate bird high and far out.
     private func settleBirds() {
         struct Group { let many: Int, kind: Int, at: Int; let reach: Float, lane: Float, up: Float }
-        let groups: [Group] = [Group(many: 3, kind: 0, at: 215, reach: 125, lane: 84, up: 19), Group(many: 2, kind: 1, at: 470, reach: 95, lane: 66, up: 13),
-                               Group(many: 1, kind: 0, at: 330, reach: 190, lane: 160, up: 2), Group(many: 2, kind: 0, at: 745, reach: 130, lane: 88, up: 22),
-                               Group(many: 1, kind: 1, at: 900, reach: 100, lane: 70, up: 13), Group(many: 1, kind: 2, at: 560, reach: 260, lane: 300, up: 80)]
+        let groups: [Group] = [Group(many: 2, kind: 0, at: 195, reach: 110, lane: 84, up: 27), Group(many: 2, kind: 1, at: 490, reach: 85, lane: 76, up: 17),
+                               Group(many: 1, kind: 0, at: 360, reach: 150, lane: 150, up: 2), Group(many: 2, kind: 0, at: 740, reach: 110, lane: 84, up: 32),
+                               Group(many: 1, kind: 1, at: 900, reach: 100, lane: 78, up: 22), Group(many: 1, kind: 2, at: 560, reach: 260, lane: 300, up: 80)]
         for g in groups {
             let way: Float = rnd() < 0.5 ? 1 : -1
             for _ in 0..<g.many {
@@ -270,7 +270,7 @@ final class SLLife {
         float wrist = fr ? 0.40 : 0.42, H = bd_hinge(t, wrist, 0.10) - bd_hinge(0.0, wrist, 0.10), s = t - H;
         float3 d1 = normalize(float3(fr ? 0.26 : 0.20, cos(arm), sin(arm))), d2 = normalize(float3((fr ? -0.50 : (kind == 1 ? -0.46 : -0.34)) - 0.55 * fold, cos(hand), sin(hand))) * (1.0 - 0.14 * fold), c = d1 * s + d2 * H;
         float full = (fr ? 0.215 : (kind == 1 ? 0.185 : 0.235)) * (1.0 - 0.12 * t) * pow(clamp(1.0 - t * t * t, 0.0, 1.0), 0.75) * (1.0 - 0.22 * (1.0 - lf_soft(0.0, 0.16, t))), half_ = 0.5 * full;
-        o.c = float3(c.x + 0.055, sd * (0.03 + 0.97 * c.y), 0.97 * c.z + 0.014); o.h = float3(half_, 0.0, half_ * (0.10 - 0.06 * t)); o.r = 0.055 * full; return o;
+        o.c = float3(c.x + 0.055, sd * (0.03 + 0.97 * c.y), 0.97 * c.z + 0.014); o.h = float3(half_, 0.0, half_ * (0.15 - 0.08 * t)); o.r = 0.085 * full; return o;
     }
     // the pictures' sun and sky, and what sea and sand send back from below; through: how much of the sun a wing lets by
     static float3 bd_light(float3 alb, float3 n, float3 l, float through) { float d = dot(n, l);
@@ -286,7 +286,7 @@ final class SLLife {
         float2 way = e1.xy / e1.w * u.view.xy - s0, across = e2.xy / e2.w * u.view.xy - s0;
         float wl = length(way); way = wl > 0.0001 ? way / wl : float2(1.0, 0.0); float2 nrm = float2(-way.y, way.x); if (nrm.y < 0.0) nrm = -nrm;
         float px = u.view.z / at.w, wide = length(float2(dot(across, nrm), p0.r * k0 * px)), grow = wide + 3.2;
-        o.across = side * grow; o.half_ = wide; o.seen = q.look.w * lf_soft(2.6, 5.4, 2.0 * k0 * u.view.z / mid.w);
+        o.across = side * grow; o.half_ = wide; o.seen = q.look.w * lf_soft(3.6, 6.8, 2.0 * k0 * u.view.z / mid.w);
         float3 l = normalize(u.sun.xyz), v = normalize(u.eye.xyz - C), alb, low;
         if (kind == 2) { alb = float3(0.035, 0.032, 0.032); low = alb; }
         else if (part == 0) { alb = float3(0.78, 0.78, 0.76); low = float3(0.76, 0.76, 0.75); }
@@ -334,9 +334,10 @@ struct SLBird {
         let past: Float = (Float(i) + ahead - centre) * way; if past > reach { way = -way }
         // the way it would like to go: along the shore, back toward its own distance from it, never quite straight
         let want: Float = lane + 9 * sin(t * 0.13 + own); let out: Float = max(-0.45, min(0.45, (want - aside) * 0.012))
-        var goal: Float = way > 0 ? yaw + out : yaw + Float.pi - out; goal += 0.12 * sin(t * 0.31 + own * 2)
+        var goal: Float = way > 0 ? yaw + out : yaw + Float.pi - out; goal += 0.22 * sin(t * 0.31 + own * 2)
         var turn: Float = atan2(sin(goal - heading), cos(goal - heading)); if abs(turn) > 1.9 { turn = way < 0 ? 1.9 : -1.9 }          // (turning about: by the sea's side)
-        let mosts: [Float] = [0.42, 0.45, 0.2]; let most: Float = mosts[kind]; let lean: Float = max(-most, min(most, 0.42 * turn))
+        let mosts: [Float] = [0.42, 0.45, 0.2]; let most: Float = mosts[kind]; let rock: Float = 0.11 * sin(t * 0.62 + own) + 0.07 * sin(t * 1.13 + own * 3)          // (the wind rocks it)
+        let lean: Float = max(-most, min(most, 0.42 * turn + rock))
         roll += ((lean - bank) * 3.2 - 3.5 * roll) * dt; bank += roll * dt; heading += 9.81 * tan(bank) / speed * dt
         // a few beats, then a long glide
         let low: Bool = up < 6
