@@ -37,6 +37,8 @@
 //                        car stands, a third as far and half as fast, nothing while it drives; the water slides two thirds as far)
 //   -no-join             where the kilometre begins again the last frame dissolves into the first within 0.4 s, as before 26 December (now the first picture stands beyond the end from 170 m before it on, and the road runs into it: beyond)
 //   -edge-glass          things beside the road that stand outside the picture ahead go to glass in the mix within each three metres and come back, as before 26 December (now they stay whole until they have left the frame: pk_keep)
+//   -no-lead             in a swipe at speed every frame is drawn, as before 26 December (now each drawn one reaches beyond its edges as far as the next one needs, and every second one is moved: leading)
+//   -swipe-soft          in a swipe at speed the scenery's sharpness goes down with the chip's milliseconds, to 36 of a hundred columns, as before 26 December (now with frames that come late, and no further than to 0.85 for what runs sideways)
 //   -no-soften           the scenery snaps from soft to sharp in one frame when the pictures round the car give way to the road's own, as before 26 December (now over 1.3 s: dullRoad)
 //   -pb-settle           standing, the mix goes on to the nearer view within 1.2 s (sharper, and with -pb-one cheaper)
 //   -pb-depth16          16-bit depth in the tile
@@ -1989,7 +1991,11 @@ final class Playback {
     private static func axes(_ vp: simd_float4x4, _ wide: Float, _ high: Float) -> [SIMD4<Float>] {
         func row(_ k: Int) -> SIMD3<Float> { return SIMD3<Float>(vp.columns.0[k], vp.columns.1[k], vp.columns.2[k]) }
         let w: SIMD3<Float> = row(3), x: SIMD3<Float> = row(0), y: SIMD3<Float> = row(1); let long: Float = max(simd_length(w), 1e-9)
-        let f: SIMD3<Float> = w / long, r: SIMD3<Float> = x * (long / max(simd_length_squared(x), 1e-9)), u: SIMD3<Float> = y * (long / max(simd_length_squared(y), 1e-9))
+        let f: SIMD3<Float> = w / long
+        if abs(simd_dot(x, f)) + abs(simd_dot(y, f)) > 1e-5 {          // (a frame drawn further on one side than on the other: leading)
+            let m: simd_float3x3 = simd_float3x3(rows: [x, y, f]).inverse; return [SIMD4<Float>(m.columns.2, wide), SIMD4<Float>(m.columns.0 * long, high), SIMD4<Float>(m.columns.1 * long, 0)]
+        }
+        let r: SIMD3<Float> = x * (long / max(simd_length_squared(x), 1e-9)), u: SIMD3<Float> = y * (long / max(simd_length_squared(y), 1e-9))
         return [SIMD4<Float>(f, wide), SIMD4<Float>(r, high), SIMD4<Float>(u, 0)]
     }
     /// How far (radians) the camera must look lower so that the frame's upper edge does not pass the upper edge of the pictures round it: all but nought where there is room. -ring-tip: not done.
@@ -2342,6 +2348,7 @@ final class Playback {
         // (a frame of pictures right round the car: its scenery is made in a pass before this one, which goes on from there)
         if !shotsNow.isEmpty, shotGrain > 0 { softFrom = max(0, min(0.85, (1 - shotGrain) * 1.9)); softAt = CACurrentMediaTime() }
         var shot = false
+        var drawnBy: simd_float4x4? = nil          // (the camera it was drawn with, when that shows more than the screen does)
         if let v = moved, let h = was {
             shot = true; movedFrames += 1
             if !same { let mb: MB = smearSays(vp, target, open > 1e-4 ? open : 0, h.dull, ground: carNow.0.z); if !smear(cb, from: h.colour, h.depth, used: h.used, h.rate, mb, moved: v) { return false } }
@@ -2349,13 +2356,17 @@ final class Playback {
         } else if !shotsNow.isEmpty {
             guard shotRoom(target), let sd = shotDepth, let into = shotColour else { return false }
             let time = Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 3600)), blow: Float = way.still ? 0 : breath, swell: Float = way.still ? 0 : swellNow
+            if lastOne, halves, !hush, let w = leading(vp, target) { drawnBy = w; ledFrames += 1 }
             if restNow, let r = restTex, r === into, restSize == shotSize { shot = true; if lastOne { restKept += 1 } } else {
-            piecesDrawn = 0; drawsSent = 0; shot = encodeShots(cb, colour: into, far: sd, vp: vp, ground: carNow.0.z, clock: time, gust: windSays, breeze: blow, tide: swell, keepFar: small ? open > 1e-4 || halves : open > 0 || !way.plain); restSize = shotSize; restTex = shot ? into : nil }
+            piecesDrawn = 0; drawsSent = 0; shot = encodeShots(cb, colour: into, far: sd, vp: drawnBy ?? vp, ground: carNow.0.z, clock: time, gust: windSays, breeze: blow, tide: swell, keepFar: small ? open > 1e-4 || halves : open > 0 || !way.plain); restSize = shotSize; restTex = shot ? into : nil }
             if !shot { return false }
-            if small, !hush { let mb: MB = smearSays(vp, target, open, shotDull, ground: carNow.0.z); if !smear(cb, from: into, sd, used: shotSize, nil, mb) { return false } }
+            if small, !hush { let mb: MB = smearSays(vp, target, open, shotDull, ground: carNow.0.z); var lead = SMV()
+                if let w = drawnBy { let h = Drawn(colour: into, depth: sd, used: shotSize, rate: nil, vp: w, eye: lastPlace, shot: true, dull: shotDull, at: CACurrentMediaTime()); lead = mover(vp, from: h, target) ?? SMV() }
+                if !smear(cb, from: into, sd, used: shotSize, nil, mb, moved: lead) { return false } }
             // (it was made a little coarser than the screen; the shutter's drawing lays it into the frame, then come shadow, car and instruments, sharp)
             rp.colorAttachments[0].texture = target; rp.colorAttachments[0].loadAction = .dontCare; rp.depthAttachment.texture = depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .dontCare
         }
+        if lastOne { let t: Double = CACurrentMediaTime(); if let b = shownLast { let late: Float = t - b.at > 0.0115 ? 1 : 0; if t - b.at < 0.1 { behindBy += (late - behindBy) * 0.06 } }; shownLast = (vp, lastPlace, t) }
         // (the car's shadow is thrown before the frame's own pass, and laid in it, below)
         var stood: CarShadow.Stand? = nil, thrown: CarShadow.CLU? = nil
         if carPair != nil || turnNow != nil {
@@ -2589,7 +2600,7 @@ final class Playback {
             if moved != nil, !was!.shot { Playback.amidDone = true }          // (birds are in the scenery that was moved)
             else if shot, over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }
             if halves, moved == nil {          // (kept for the next frame)
-                if shot, let c = shotColour, let z = shotDepth { drawnLast = Drawn(colour: c, depth: z, used: shotSize, rate: nil, vp: vp, eye: lastPlace, shot: true, dull: shotDull, at: CACurrentMediaTime()) }
+                if shot, let c = shotColour, let z = shotDepth { drawnLast = Drawn(colour: c, depth: z, used: shotSize, rate: nil, vp: drawnBy ?? vp, eye: lastPlace, shot: true, dull: shotDull, at: CACurrentMediaTime()) }
                 else if !shot, let c = sceneColour, let z = sceneDepth { drawnLast = Drawn(colour: c, depth: z, used: rateSize, rate: rate, vp: vp, eye: lastPlace, shot: false, dull: dullRoad(w), at: CACurrentMediaTime()) }
             }
         }
@@ -2675,6 +2686,28 @@ final class Playback {
             let k: SIMD4<Float> = v.a + v.b * x + v.c * y + v.t * near; if k.z < 0.1 { return nil }; if max(abs(k.x), abs(k.y)) > 1.008 * k.z { notMoved.1 += 1; return nil }
         } } }
         v.a.w = 1; return v
+    }
+    // (26 December: in a swipe at speed every frame was drawn, for what the next one shows at its leading edge the last one had not drawn, and to keep up the scenery went down to 36 of a hundred columns within a second: Andrew's drive-log.csv. Now a frame that is drawn
+    // while the camera turns is drawn as far beyond its edges as the next one will need, reckoned from how the camera went since the frame before, and the next one is moved out of it, as it is when he looks down the road. It is then taken into the screen the
+    // same way as the moved one: the two look alike. -no-lead: as before)
+    private static let leads: Bool = !LaunchArgs.all.contains("-no-lead"); private var shownLast: (vp: simd_float4x4, eye: SIMD3<Float>, at: Double)? = nil; private var ledFrames = 0
+    /// In a swipe at speed the scenery's sharpness goes by whether frames come late (behindBy: the share of them lately), not by the chip's milliseconds, which are counted twice where one frame is begun before the last is done (Andrew's log: frames in time,
+    /// 9 to 12 ms a frame, and the scenery at 0.36), and no fewer than 85 of a hundred columns are left out for what runs sideways: hills, sea and palms far off do not run. -swipe-soft: as before
+    private static let swipeSoft: Bool = LaunchArgs.all.contains("-swipe-soft"); private var behindBy: Float = 0
+    private func leading(_ vp: simd_float4x4, _ target: MTLTexture) -> simd_float4x4? {
+        guard Playback.leads, let b = shownLast, speed > 8 else { return nil }
+        let gone: Double = CACurrentMediaTime() - b.at, step: SIMD3<Float> = lastPlace - b.eye; if gone > 0.0125 || simd_length(step) > Playback.halfStep { return nil }
+        let says: MB = smearSays(vp, target, 0, 0, ground: lastPlace.z - 1.9); let f = SIMD3<Float>(says.ahead.x, says.ahead.y, says.ahead.z), r = SIMD3<Float>(says.right.x, says.right.y, says.right.z), u = SIMD3<Float>(says.up.x, says.up.y, says.up.z)
+        var x0: Float = -1, x1: Float = 1, y0: Float = -1, y1: Float = 1
+        for x: Float in [-1, 1] { for y: Float in [-1, 1] { for near: Float in [0, 0.12] {
+            let d: SIMD3<Float> = f + r * x + u * y + step * near; let k: SIMD4<Float> = b.vp * SIMD4<Float>(d, 0); if k.w < 0.1 { return nil }
+            x0 = min(x0, k.x / k.w); x1 = max(x1, k.x / k.w); y0 = min(y0, k.y / k.w); y1 = max(y1, k.y / k.w)
+        } } }
+        if x0 > -1.004, x1 < 1.004, y0 > -1.004, y1 < 1.004 { return nil }                 // (the next frame lies within this one: nothing to add)
+        x0 = -1 - (-1 - x0) * 1.25 - 0.006; x1 = 1 + (x1 - 1) * 1.25 + 0.006; y0 = -1 - (-1 - y0) * 1.25 - 0.006; y1 = 1 + (y1 - 1) * 1.25 + 0.006
+        if x1 - x0 > 2.5 || y1 - y0 > 2.4 { return nil }
+        var m: simd_float4x4 = vp; let gx: Float = 2 / (x1 - x0), gy: Float = 2 / (y1 - y0), sx: Float = (x0 + x1) / 2, sy: Float = (y0 + y1) / 2
+        for c in 0..<4 { m[c].x = (vp[c].x - sx * vp[c].w) * gx; m[c].y = (vp[c].y - sy * vp[c].w) * gy }; return m
     }
     // ---- The smear in a small picture of its own (25 December, second round; sm_smear, sm_lay)
     struct SMU { var used: SIMD4<Float>; var even: SIMD4<Float> }
@@ -2777,13 +2810,13 @@ final class Playback {
     private func ease() {
         if let k = easeFixed { easeNow = k; return }; if LaunchArgs.all.contains("-no-ease") { return }
         let now: Double = CACurrentMediaTime(), dt: Double = min(0.1, now - easeAt); easeAt = now; lock.lock(); let ms: Double = gpuLately; lock.unlock(); if ms <= 0 || dt <= 0 { return }
-        easeOver = ms > 7.6 ? easeOver + dt : 0; easeUnder = ms < 6.3 ? easeUnder + dt : 0
+        let byLate: Bool = speed > 8 && !Playback.swipeSoft; easeOver = (byLate ? behindBy > 0.15 || ms > 12 : ms > 7.6) ? easeOver + dt : 0; easeUnder = (byLate ? behindBy < 0.03 && ms < 9.5 : ms < 6.3) ? easeUnder + dt : 0
         if easeOver > 0.35, easeNow < Playback.eases.count - 1 { easeBad[easeNow] = now; easeNow += 1; easeOver = -0.3 }
         else if easeUnder > 3, easeNow > 0, now - easeBad[easeNow - 1] > 30 { easeNow -= 1; easeUnder = 0 }
     }
     private func shotRoom(_ target: MTLTexture) -> Bool {
         ease()
-        shotFull = shotTurned < (shotFull ? 0.24 : 0.18); let grain: Float = (shotFull ? 0.88 : (speed < 0.25 ? max(shotScale, 0.8) : shotScale))          // (the pictures themselves hold 0.4 to 0.57 of the screen's pixels: finer than this shows nothing more)
+        shotFull = shotTurned < (shotFull ? 0.24 : 0.18); let grain: Float = (shotFull ? 0.88 : (speed < 0.25 ? max(shotScale, 0.8) : (speed > 8 && !Playback.swipeSoft ? max(shotScale, 0.66) : shotScale)))          // (the pictures themselves hold 0.4 to 0.57 of the screen's pixels: finer than this shows nothing more)
             * Playback.eases[easeNow]
         if way.smearSmall, way.shaders { return glideRoom(target, grain) }
         let w: Int = Int(Float(target.width) * grain) / 2 * 2, h: Int = Int(Float(target.height) * grain) / 2 * 2; shotSize = (w, h)
@@ -2798,7 +2831,7 @@ final class Playback {
     /// For the drive's log: the graphics chip's milliseconds a frame (lately), the scenery's width over the screen's, 1 when it was drawn from the pictures round the car since the last line, the frames moved so far.
     var standing: [Float] {
         lock.lock(); let ms: Float = Float(gpuLately); lock.unlock(); let ring: Bool = framesFromRing != roundAt; roundAt = framesFromRing
-        let wide: Float = ring ? Float(shotSize.0) / 2868 : 1; return [ms, wide, ring ? 1 : 0, Float(movedFrames)]
+        let wide: Float = ring ? Float(shotSize.0) / 2868 : 1; return [ms, wide, ring ? 1 : 0, Float(movedFrames)]          // (of the drawn ones, how many reached beyond their edges: playback.led)
     }
     /// The scenery's picture as large as the screen, and only a part of it used, as much as it is to be sharp: so that this can change by a little in every frame. When this way of drawing takes over from the road's own two views
     /// (every pixel in the middle) it begins as sharp as those were, if the chip has the time, and comes down to its own measure over a second or so; before it gives back it goes up again. -no-glide: at once, as before.
@@ -2810,11 +2843,11 @@ final class Playback {
         else {
             let goal: Float = ringLeaving && speed > 11 && easeNow == 0 && ms < 6 ? 1 : grain
             if gone > 0.1 { let first: Float = ms < 5.2 ? 1 : min(1, goal + 0.1); let still: Bool = speed < 3 || shotGrain == 0; shotGrain = still ? goal : max(goal, first) }
-            else { let t = Float(gone); let hot: Bool = ms > 8.6 || Playback.easeQuick, slow: Bool = !ringLeaving && !Playback.easeQuick; let down: Float = (hot ? -0.30 : -0.10) * t, up: Float = (slow ? 0.10 : 0.45) * t, off: Float = goal - shotGrain; shotGrain += max(down, min(up, off)) }
+            else { let t = Float(gone); let hot: Bool = (speed > 8 && !Playback.swipeSoft ? behindBy > 0.15 || ms > 12 : ms > 8.6) || Playback.easeQuick, slow: Bool = !ringLeaving && !Playback.easeQuick; let down: Float = (hot ? -0.30 : -0.10) * t, up: Float = (slow ? 0.10 : 0.45) * t, off: Float = goal - shotGrain; shotGrain += max(down, min(up, off)) }
         }
         // (what runs sideways: the shutter's way in metres, as far as the camera looks across it)
         let cross: Float = abs(camAhead.x * wayAhead.y - camAhead.y * wayAhead.x), across0: Float = max(0, min(1, (cross - 0.4) / 0.6)); let ran: Float = noBlur ? 0 : shutter * abs(speed) * haste * across0
-        let narrow: Float = way.squeeze ? max(0.55, 1 - 1.1 * max(0, ran - 0.06)) : 1; let columns: Float = Float(target.width) * shotGrain * narrow
+        let narrow: Float = way.squeeze ? max(Playback.swipeSoft ? 0.55 : 0.85, 1 - 1.1 * max(0, ran - 0.06)) : 1; let columns: Float = Float(target.width) * shotGrain * narrow
         let across: Int = Int(columns) / 2 * 2, down: Int = Int(Float(target.height) * shotGrain) / 2 * 2; shotSize = (max(2, across), max(2, down))
         if let c = shotColour, c.width == target.width, c.height == target.height, c.pixelFormat == target.pixelFormat { return shotDepth != nil }
         if let q = shotSets[target.width], q.0.height == target.height, q.0.pixelFormat == target.pixelFormat { shotColour = q.0; shotDepth = q.1; return true }
@@ -3786,7 +3819,7 @@ final class Playback {
         if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "why": ["turned": whyRing.0, "tipped": whyRing.1, "beside": whyRing.2, "off": whyRing.3] as [String: Int], "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
         if let r = real { out["carWork"] = ["lists": CarLess.says, "trianglesNow": r.sentTriangles, "forItsShadow": r.sunTriangles, "shadowMaps": r.sunMaps, "framesOfTheWhole": r.wholeFrames] as [String: Any] }
         let maps: String = rates?.says ?? "none"; out["wayWork"] = ["maps": maps, "mapNow": rateShown, "warm": warmNow, "sceneryNow": "\(shotSize.0) x \(shotSize.1)"] as [String: Any]
-        out["roadSheet"] = roadSheet?.says ?? "none"; out["asphalt"] = asphalt?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0, "carKept": carKept, "sceneryKept": restKept] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["tagsMissing"] = tagsMissing; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns; out["sceneryMoved"] = ["frames": movedFrames, "late": notMoved.0, "pastTheRim": notMoved.1] as [String: Int]
+        out["led"] = ledFrames; out["roadSheet"] = roadSheet?.says ?? "none"; out["asphalt"] = asphalt?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0, "carKept": carKept, "sceneryKept": restKept] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["tagsMissing"] = tagsMissing; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns; out["sceneryMoved"] = ["frames": movedFrames, "late": notMoved.0, "pastTheRim": notMoved.1] as [String: Int]
         out["loading"] = loading
         out["tyres"] = TyreTraces.shared?.status ?? ["says": "off"]
         out["realCar"] = ["says": RealCar.says, "near": RealCar.nearSays, "world": RealCar.worldSays, "frames": real?.drawn ?? 0, "held": real?.heldNow ?? 0, "panoramas": real?.panos.count ?? 0] as [String: Any]
