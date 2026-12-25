@@ -145,6 +145,7 @@ wheels the sills were drawn out. Now the phone draws the cloud's own model, and 
   turquoise and white specks. Boats, waves and foam as before.
 - **What a wire or a pole hides** (`sh_under_f`; `-no-under`): a wire runs along the road as the camera does, so no picture ever saw the strip of a crown behind it and the sky shone through; it is guessed from nine pixels beside.
 - **The mirrors** (`Real.swift`, `rz_rear`; `-mirrors-plain`): their glass shows what it shows the man at the wheel, from the panoramas of the place. The panoramas are rendered with `ALIVE=0` (no other cars, people, animals): `../PANO`.
+- **What the paint mirrors** (`Real.swift`, `rz_meet`; `-env-walls`: as before, `-env-still`: no smear): `near.py ENVS.json PANORAMAS OUT/car-near.bin` finds from the panoramas alone how far off everything stands (every two metres of road, every direction). The paint asks both panoramas for the same place of the world, so trees, rail and palms run along it instead of fading from one panorama to the next, smeared by what the car drives in a frame. `car-near.bin` (4.6 MB) belongs beside `car3.bin` in `STREAM/playback-car`; after new panoramas (`envs.py`) make it anew.
 - **Marks of one new pack**: `python3 tags.py pack NUMBER OUT K` makes `tags-K` from the pack's branches; the app takes K up to 4.
 
 ## The street (25 December, second half)
