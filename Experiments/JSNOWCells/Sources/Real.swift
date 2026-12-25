@@ -338,11 +338,11 @@ final class RealCar {
     #define RZTEX envA, envB, wrap
     struct RZU;
     static inline float3 rz_seen(float3 d, float level_, float mix_, texture2d<half> envA, texture2d<half> envB, sampler wrap) {
-        float2 uv = float2(0.5 - atan2(d.y, d.x) * 0.15915494, acos(clamp(d.z, -1.0, 1.0)) * 0.31830989); half3 a = envA.sample(wrap, uv, level(level_)).rgb, b = envB.sample(wrap, uv, level(level_)).rgb; return float3(pz_light(mix(a, b, half(mix_)))); }
+        float2 uv = float2(0.5 - atan2(d.y, d.x) * 0.15915494, acos(clamp(d.z, -1.0, 1.0)) * 0.31830989); half3 a = envA.sample(wrap, uv, level(level_)).rgb, b = envB.sample(wrap, uv, level(level_)).rgb; return float3(pz_light(lf_dark(mix(a, b, half(mix_))))); }
     #define rz_env(d, l, u, ...) (rz_seen(d, l, u.turn.z, __VA_ARGS__) * u.turn.w)
     static inline float3 rz_seen2(float3 d, float3 e, float level_, float mix_, texture2d<half> envA, texture2d<half> envB, sampler wrap) {
         float2 uv = float2(0.5 - atan2(d.y, d.x) * 0.15915494, acos(clamp(d.z, -1.0, 1.0)) * 0.31830989), uw = float2(0.5 - atan2(e.y, e.x) * 0.15915494, acos(clamp(e.z, -1.0, 1.0)) * 0.31830989);
-        half3 a = envA.sample(wrap, uv, level(level_)).rgb, b = envB.sample(wrap, uw, level(level_)).rgb; return float3(pz_light(mix(a, b, half(mix_)))); }
+        half3 a = envA.sample(wrap, uv, level(level_)).rgb, b = envB.sample(wrap, uw, level(level_)).rgb; return float3(pz_light(lf_dark(mix(a, b, half(mix_))))); }
     #define rz_env2(d, e, l, u, ...) (rz_seen2(d, e, l, u.turn.z, __VA_ARGS__) * u.turn.w)
     """
 }

@@ -1,3 +1,2 @@
--crawl 300 -film 1.5 -film-at -300:0:0,-420:0:-70,923:0:100,560:0:-100
--crawl 0 -film 3 -film-at 419:0:240,120:0:240
--crawl 200 -film 1 -film-at -300:0:0,-420:0:-70 -half-to 1
+-crawl 0 -film 3 -film-at 419:0:240
+-crawl 200 -film 1 -film-at 560:0:-100

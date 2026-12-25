@@ -179,6 +179,8 @@ final class Playback {
     // half of it across, down; p: a piece is drawn this much larger (pixels), the depth range's start, its length, the nearest inches
     struct U { var vp: simd_float4x4; var pos: SIMD4<Float>; var right: SIMD4<Float>; var up: SIMD4<Float>; var forward: SIMD4<Float>; var size: SIMD4<Float>; var p: SIMD4<Float>; var q: SIMD4<Float>; var r = SIMD4<Float>(0, 0, 0, 0); var clip = matrix_identity_float4x4; var eye = SIMD4<Float>(0, 0, 0, 0) }      // r: the time (s), the road's height here (m), wind and water on; clip: see pf_at
 
+    /// -leaves X: how much darker leaves are (0.30; 0: as the pictures are).
+    private static let leaves: String = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-leaves"), k + 1 < a.count, let x = Double(a[k + 1]), x >= 0, x <= 0.8 else { return "" }; return String(format: "#define LEAF_DARK %.3fh\n", x) }()
     static let source = """
     #include <metal_stdlib>
     using namespace metal;
@@ -255,9 +257,17 @@ final class Playback {
     struct PBF { float4 position [[position]]; };
     vertex PBF pb_full(uint v [[vertex_id]]) { PBF o; o.position = float4(v == 1 ? 3.0 : -1.0, v == 2 ? 3.0 : -1.0, 0.0, 1.0); return o; }
     vertex PBF pb_farthest(uint v [[vertex_id]]) { PBF o; o.position = float4(v == 1 ? 3.0 : -1.0, v == 2 ? 3.0 : -1.0, 1.0, 1.0); return o; }
-    // the two views, read back from the tile and mixed (no copy, no second pass)
+    // ---- The leaves a little darker and quieter (Andrew, 25 December, 13:18: "little darker, not full light green, it looks fake"), in the last step alone, so every leaf in every picture, however it was drawn: what is greener
+    // than it is blue and at least as green as red, light leaves more than those in the shade. Road, sea (as blue as green), wood, flowers and the car (drawn later) keep their colour. LEAF_DARK: -leaves X (0: as the pictures are)
+    #ifndef LEAF_DARK
+    #define LEAF_DARK 0.30h
+    #endif
+    static inline half3 lf_dark(half3 c) {
+        half g = max(c.g, 0.02h), leaf = smoothstep(0.04h, 0.22h, (c.g - c.b) / g) * smoothstep(-0.06h, 0.06h, (c.g - c.r) / g); half3 o = c * (1.0h - leaf * LEAF_DARK * (0.45h + 0.55h * smoothstep(0.10h, 0.55h, c.g)));
+        o = mix(o, half3(dot(o, half3(0.25h, 0.60h, 0.15h))), leaf * LEAF_DARK * 0.5h); return o; }
+    // the two views, read back from the tile and mixed (no copy, no second pass; m.y below 0: straight onto the screen, nothing comes after)
     fragment PBA pb_mix(PBF in [[stage_in]], constant float4 &m [[buffer(1)]], float4 a [[color(0)]], float4 b [[color(1)]]) {
-        float wa = (1.0 - m.x + 0.03) * a.a * a.a, wb = (m.x + 0.03) * b.a * b.a; PBA o; o.colour = float4((a.rgb * wa + b.rgb * wb) / max(wa + wb, 1e-9), 1.0); return o;
+        float wa = (1.0 - m.x + 0.03) * a.a * a.a, wb = (m.x + 0.03) * b.a * b.a; PBA o; o.colour = float4((a.rgb * wa + b.rgb * wb) / max(wa + wb, 1e-9), 1.0); if (m.y < 0.0) o.colour.rgb = float3(lf_dark(half3(o.colour.rgb))); return o;
     }
     // ---- What an open shutter sees at speed: each pixel smeared along the way it moves on the screen while the shutter is open. How far off it is comes from
     // the pictures' own depth; what stands near and a little further along the same way smears too, so that a post is soft at its edges and not only inside.
@@ -275,17 +285,17 @@ final class Playback {
         // (m.ahead.w: two pictures laid half over one another are softer than either alone, by up to 13 % of the fine contrast: 18 times a second at 200 km/h the far road and its palms went dull and sharp again.
         // What the mix takes is given back, so that it stays the same all the way from one picture to the next: Playback.evenNow)
         half3 crisp = half3(0.0h); if (m.ahead.w > 0.001 && len < 4.0) { float2 r = 1.0 / float2(pic.get_width(), pic.get_height()); half3 mid = pic.sample(s, uv).rgb, round4 = (pic.sample(s, uv + r).rgb + pic.sample(s, uv - r).rgb + pic.sample(s, uv + float2(r.x, -r.y)).rgb + pic.sample(s, uv + float2(-r.x, r.y)).rgb) * 0.25h;
-            crisp = (mid - round4) * half(m.ahead.w * (1.0 - smoothstep(0.8, 4.0, len))); if (len < 0.8) { o.colour = float4(float3(clamp(mid + crisp, 0.0h, 1.0h)), 1.0); return o; } }
-        if (len < 0.8) { o.colour = float4(float3(pic.sample(s, uv).rgb), 1.0); return o; }
+            crisp = (mid - round4) * half(m.ahead.w * (1.0 - smoothstep(0.8, 4.0, len))); if (len < 0.8) { o.colour = float4(float3(lf_dark(clamp(mid + crisp, 0.0h, 1.0h))), 1.0); return o; } }
+        if (len < 0.8) { o.colour = float4(float3(lf_dark(pic.sample(s, uv).rgb)), 1.0); return o; }
         if (len > m.size.z) { v *= m.size.z / len; len = m.size.z; }
         int n = clamp(int(len / 7.0) + 3, 3, 12); float grain = fract(52.9829189 * fract(dot(floor(in.position.xy), float2(0.06711056, 0.00583715)))); half3 c = half3(0.0h);
         for (int i = 0; i < n; i++) c += pic.sample(s, uv + v * ((float(i) + grain) / float(n) - 0.5)).rgb;
-        o.colour = float4(float3(clamp(c / half(n) + crisp, 0.0h, 1.0h)), 1.0); return o;
+        o.colour = float4(float3(lf_dark(clamp(c / half(n) + crisp, 0.0h, 1.0h))), 1.0); return o;
     }
     // (nothing moves while the shutter is open: the scenery's picture as it is. pb_blur comes to the same, after five looks at the depth)
     fragment PBA pb_lay(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBA o; float2 uv = in.position.xy / m.size.xy; half3 c = pic.sample(s, uv).rgb;
         if (m.ahead.w > 0.001) { float2 r = 1.0 / float2(pic.get_width(), pic.get_height()); half3 round4 = (pic.sample(s, uv + r).rgb + pic.sample(s, uv - r).rgb + pic.sample(s, uv + float2(r.x, -r.y)).rgb + pic.sample(s, uv + float2(-r.x, r.y)).rgb) * 0.25h; c = clamp(c + (c - round4) * half(m.ahead.w), 0.0h, 1.0h); }          // (the mix's sharpness given back, as pb_blur does it, or it would jump at 3 m/s)
-        o.colour = float4(float3(c), 1.0); return o; }
+        o.colour = float4(float3(lf_dark(c)), 1.0); return o; }
     // ---- The same smear on just as many pixels as the scenery was drawn with, into a small picture, which is then laid into the frame (25 December, second round). Until now it was worked out for every pixel of the screen, though
     // the scenery had been drawn with half of them (swung round) or with fewer toward the edges (Rate.swift). m.size stays the frame's own size: all lengths are the screen's.
     // used: how much of the small picture is in use (columns, rows), one over the whole texture's size; even: its scale against the frame (across, down), z: 1 the same everywhere, 0 by the tables; w: 1 sm_lay sharpens (no smear was worked out)
@@ -334,7 +344,7 @@ final class Playback {
     }
     fragment PBA sm_lay(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], constant SMU &q [[buffer(2)]], constant float *to [[buffer(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         PBA o; float2 p = in.position.xy; if (q.even.z > 0.5) p *= q.even.xy; else { int2 i = int2(p); constant float *down = to + int(m.size.x) + 1; p = 0.5 * float2(to[i.x] + to[i.x + 1], down[i.y] + down[i.y + 1]); }
-        half3 c = sm_read(pic, s, p, q); if (q.even.w > 0.5 && m.ahead.w > 0.001) c = clamp(c + (c - sm_round(pic, s, p, q)) * half(m.ahead.w), 0.0h, 1.0h); o.colour = float4(float3(c), 1.0); return o; }
+        half3 c = sm_read(pic, s, p, q); if (q.even.w > 0.5 && m.ahead.w > 0.001) c = clamp(c + (c - sm_round(pic, s, p, q)) * half(m.ahead.w), 0.0h, 1.0h); o.colour = float4(float3(lf_dark(c)), 1.0); return o; }
     // ---- The same pieces, a small shader for each kind of them (24 December). pf_rim: the piece touches the picture's rim, where the trust falls
     // off; pf_alone: nothing of the other view is under it yet (or it is to go): its colour is cleared, so the piece hides all that is behind it.
     constant bool pf_rim [[function_constant(0)]];
@@ -503,8 +513,8 @@ final class Playback {
     // m: how far the mix is, what is left of the view behind and of the view ahead where the other shows a surface for certain, and elsewhere
     struct PFM { half4 colour [[color(0)]]; };
     fragment PFM pf_mix(PBF in [[stage_in]], constant float4 &m [[buffer(1)]], half4 a [[color(0)]], half4 b [[color(1)]]) {
-        float ta = a.a, tb = b.a, wa = (1.0 - m.x + (b.a > 0.998h ? m.y : m.w)) * ta * ta, wb = (m.x + (a.a > 0.998h ? m.z : m.w)) * tb * tb;
-        half k = half(wb / max(wa + wb, 1e-9)); PFM o; o.colour = half4(max(a.a, b.a) < 0.004h ? half3(0.17h, 0.20h, 0.14h) : mix(a.rgb, b.rgb, k), 1.0h); return o;          // (what no picture ever saw, behind the rail: the shade under the plants, not black)
+        float ta = a.a, tb = b.a, wa = (1.0 - m.x + (b.a > 0.998h ? abs(m.y) : m.w)) * ta * ta, wb = (m.x + (a.a > 0.998h ? m.z : m.w)) * tb * tb;
+        half k = half(wb / max(wa + wb, 1e-9)); PFM o; o.colour = half4(max(a.a, b.a) < 0.004h ? half3(0.17h, 0.20h, 0.14h) : mix(a.rgb, b.rgb, k), 1.0h); if (m.y < 0.0) o.colour.rgb = lf_dark(o.colour.rgb); return o;          // (what no picture ever saw, behind the rail: the shade under the plants, not black)
     }
     // ---- The cloud's car, alive (24 December): its body leans, dives and squats on the car's own springs while the tyres stay on the road; the rear
     // tyres' tread rolls (sixty blocks round a tyre: turned by less than one block the picture is the tyre turned by any angle) and blurs with
@@ -1106,13 +1116,13 @@ final class Playback {
         do {
             if CarBody.wanted, let f = ringFolder, FileManager.default.fileExists(atPath: f.appendingPathComponent("body.json").path) {          // (the car as one solid body: Body.swift)
                 let carFolder: URL? = [levelFolder.appendingPathComponent("playback-car"), documents.appendingPathComponent("playback-car")].first { FileManager.default.fileExists(atPath: $0.appendingPathComponent("car3.json").path) }
-                if RealCar.wanted, carFolder != nil { do { library = try device.makeLibrary(source: [Playback.source, CarBody.source, RealCar.around, RealCar.source].joined(separator: "\n"), options: nil) } catch { RealCar.says = "shader: " + String("\(error)".prefix(600)); NSLog("CELLS PLAYBACK real car, shader: %@", "\(error)") } }
+                if RealCar.wanted, carFolder != nil { do { library = try device.makeLibrary(source: [Playback.leaves + Playback.source, CarBody.source, RealCar.around, RealCar.source].joined(separator: "\n"), options: nil) } catch { RealCar.says = "shader: " + String("\(error)".prefix(600)); NSLog("CELLS PLAYBACK real car, shader: %@", "\(error)") } }
                 let realLibrary: MTLLibrary? = library
-                if library == nil { do { library = try device.makeLibrary(source: Playback.source + CarBody.source, options: nil) } catch { NSLog("CELLS PLAYBACK solid car, shader: %@", "\(error)") } }
+                if library == nil { do { library = try device.makeLibrary(source: Playback.leaves + Playback.source + CarBody.source, options: nil) } catch { NSLog("CELLS PLAYBACK solid car, shader: %@", "\(error)") } }
                 if let l = library { solid = CarBody(device: device, library: l, folder: f, format: .bgra8Unorm, deepFormat: way.depth16 ? .depth16Unorm : .depth32Float) }
                 if let l = realLibrary, let b = solid, let c = carFolder { real = RealCar(device: device, library: l, folder: c, format: .bgra8Unorm, body: b) }
             }
-            if library == nil { library = try device.makeLibrary(source: Playback.source, options: nil) }
+            if library == nil { library = try device.makeLibrary(source: Playback.leaves + Playback.source, options: nil) }
             let d = MTLDepthStencilDescriptor(); d.depthCompareFunction = .lessEqual; d.isDepthWriteEnabled = true; depthWrite = device.makeDepthStencilState(descriptor: d)
             let n = MTLDepthStencilDescriptor(); n.depthCompareFunction = .always; n.isDepthWriteEnabled = false; depthNone = device.makeDepthStencilState(descriptor: n)
             let l = MTLDepthStencilDescriptor(); l.depthCompareFunction = .lessEqual; l.isDepthWriteEnabled = false; depthLook = device.makeDepthStencilState(descriptor: l)
@@ -2000,7 +2010,7 @@ final class Playback {
         }
         // (with one: what is left of the other view under a certain surface goes to nothing over the last tenth, so that leaving it out is no step)
         func soft(_ x: Float) -> Float { let q: Float = max(0, min(1, x)); return q * q * (3 - 2 * q) }
-        let rest: Float = 0.03; var m = SIMD4<Float>(w, rest, rest, rest)
+        let rest: Float = 0.03; var m = SIMD4<Float>(w, !shot && open <= 0 ? -rest : rest, rest, rest)
         if one { m.y = rest * (1 - soft((w - 0.9) * 10)); m.z = rest * soft(w * 10) }
         let newMix: MTLRenderPipelineState? = new ? quick[Playback.fastKey(6, false, 0, way.depth16)] : nil
         if !shot {
