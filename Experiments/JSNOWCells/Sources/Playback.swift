@@ -78,7 +78,7 @@ final class Playback {
     /// and between which 1/depth.
     struct Part { let group: Int; let first: Int; var count: Int; var x0: Float; var x1: Float; var y0: Float; var y1: Float; var h0: Float; var h1: Float }
     /// pieces: sorted by kind, block and nearness (parts, and where each kind's parts begin: starts); file: in the file's own order (only when asked for).
-    struct Held { let picture: MTLTexture; let behind: MTLTexture; let pieces: MTLBuffer; let file: MTLBuffer?; let parts: [Part]; let starts: [Int]; let front: Int; let back: Int; let bytes: Int; var mesh: CarMesh? = nil }
+    struct Held { let picture: MTLTexture; let behind: MTLTexture; let pieces: MTLBuffer; let file: MTLBuffer?; let parts: [Part]; let starts: [Int]; let front: Int; let back: Int; let bytes: Int; var mesh: CarMesh? = nil; var born: Double = 0 }          // (born: when it came into memory)
     /// The car in surfaces (playback/recar.py): corners in the car's own axes, triangles in the order they are drawn, one over the size of the picture of all surfaces.
     struct CarMesh { let corners: MTLBuffer; let triangles: MTLBuffer; let count: Int; let one: SIMD4<Float>; var offs: [Int: SIMD2<Float>] = [:] }          // (offs: Body.swift, where each part of the car lies in the picture)
     /// How a frame is drawn (the launch flags; -playback-cost goes through several).
@@ -1099,7 +1099,7 @@ final class Playback {
                 }
                 if let g = got { me.announce(g) }
                 me.lock.lock()
-                if let g = got { me.held[name] = g; me.heldBytes += g.bytes; me.asked.remove(name) } else { me.loadErrors += 1 }       // (a file that cannot be read is not asked for again)
+                if var g = got { g.born = CACurrentMediaTime(); me.held[name] = g; me.heldBytes += g.bytes; me.asked.remove(name) } else { me.loadErrors += 1 }       // (a file that cannot be read is not asked for again)
                 me.lock.unlock()
             }
         }
@@ -2013,7 +2013,7 @@ final class Playback {
                 }
                 if let g = got { me.announce(g) }
                 me.lock.lock()
-                if let g = got { me.ringHeld[name] = g; me.ringBytes += g.bytes; me.ringAsked.remove(name) } else { me.ringErrors += 1 }
+                if var g = got { g.born = CACurrentMediaTime(); me.ringHeld[name] = g; me.ringBytes += g.bytes; me.ringAsked.remove(name) } else { me.ringErrors += 1 }
                 me.lock.unlock()
             }
         }
@@ -2184,6 +2184,7 @@ final class Playback {
     private var farRow: [RingView] = []          // the road's own views once more, 3.2 m further to the left: -no-far-row
     private let noFarRow = LaunchArgs.all.contains("-no-far-row")
     private var shotsNow: [Shot] = [], shotPipes: [Int: MTLRenderPipelineState] = [:], shotsReady = false, shotSeen: [String: Double] = [:], shotSharp: Float = 4, shotTiles: [MTLTexture] = []
+    private let shotsNearest = LaunchArgs.all.contains("-shots-nearest")
     private let ringOld = LaunchArgs.all.contains("-ring-old")          // (the new drawing is on since its films of 24 December, 17:33: 120 frames a second, 95 of 100 under 6.6 ms)
     private let shotMost: Int = { if let k = LaunchArgs.all.lastIndex(of: "-ring-most"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]), v >= 3 { return v }; return 5 }()
     /// Which pictures show this frame and how much each counts: the nearer to the camera it was taken the more, with the fourth power; the first one left out counts nought, so
@@ -2199,7 +2200,7 @@ final class Playback {
         let own: SIMD3<Float> = views[best].forward; let swung: Float = apart(heading, atan2(own.y, own.x)); ringSwing = soft((swung - 0.12) / 0.45); shotTurned = swung          // (from where the road's own views look, nine degrees to the left of the road: until 24 December, 21:00 it was measured from the road, and a camera looking straight ahead was taken for one turned a third of the way)
         // (a camera that looks down the road sees the two views down the road, mixed as ever; the others only fill what those do not show, and come in as it turns)
         let turned: Float = max(soft((swung - 0.10) / 0.25), beside(p, best)); let reach: Float = 13
-        struct One { let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); let far: Float; let low: Bool; let road: Int }
+        struct One { let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); let far: Float; let low: Bool; let road: Int; var count: Float = 0 }
         var all: [One] = []
         lock.lock()
         for line in ring { for j in max(0, k - 5)..<min(line.count, k + 6) {
@@ -2217,6 +2218,22 @@ final class Playback {
         }
         lock.unlock()
         all.sort { $0.far < $1.far }; if all.count < 2 { return false }
+        let e: Float = shotSharp
+        func close(_ d: Float) -> Float { return pow(0.8 / (d + 0.4), e) }; func wide(_ d: Float) -> Float { return pow(0.8 / (d + 0.4), 4) }          // (wide: what the others keep in any case, so that where the nearest has a hole the next one that sees the place is shown, never the filler)
+        // How much each counts, 0 to 1: the nearer the more. Fast, that made the pictures change places within one or two frames, fourteen times a second at 300 km/h: up to nine tenths of what is seen in a single
+        // frame (reckoned over the kilometre, the camera swung to 40, 90, 150 and -90 degrees). So from 30 to 100 km/h on it goes over to what the road's own views always did: along the road each picture comes in evenly from the place
+        // before it to its own and goes out evenly to the next (at most 18 hundredths a frame at 300 km/h); across it still the nearest. Where a place is missing its neighbours reach over the gap. -shots-nearest: as before
+        let quick: Float = shotsNearest ? 0 : soft((speed - 8) / 20); let along: SIMD3<Float> = wayAhead
+        func passing(_ q: One) -> Float {
+            let to: SIMD3<Float> = q.v.pos - p; let a: Float = abs(simd_dot(to, along)), side2: Float = max(0, simd_length_squared(to) - a * a), gap: Float = !q.low && q.tan.0 > 0.7 ? 3 : 6
+            let s: Float = 1 + side2 / 2.56; return (max(0, 1 - a / gap) + 0.06 * max(0, 1 - a / (2.1 * gap))) / (s * s)
+        }
+        if quick > 0 {
+            var most: Float = 1e-6; for q in all where !q.low { most = max(most, passing(q)) }
+            let first: Float = all.first { !$0.low }?.far ?? all[0].far; let c0: Float = max(close(first), 1e-20), w0: Float = max(wide(first), 1e-20)
+            for k in all.indices { let q: One = all[k]; let still: Float = e > 4 ? 0.97 * close(q.far) / c0 + 0.03 * wide(q.far) / w0 : wide(q.far) / w0; all[k].count = q.low ? 0 : still * (1 - quick) + quick * passing(q) / most }
+            all.sort { a, b in a.low != b.low ? a.low : (a.low ? a.far < b.far : a.count > b.count) }
+        }
         // The nearest ones, and as many more as it takes until every part of the frame, from its left edge to its right, is looked at by two of them. (24 December, 22:00: the five nearest often looked all to one side:
         // the frame's edge was a grey wall, though a picture of that place lay in memory.)
         var seenBy = [Int](repeating: 0, count: 24), taken = 0; let mostNow: Int = shotMost; var lows = 0
@@ -2227,20 +2244,20 @@ final class Playback {
             if taken >= mostNow { if !news || taken >= 8 { return false } }
             taken += 1; for b in sees { seenBy[b] += 1 }; return true
         }
-        let main: [Float] = all.filter { !$0.low }.map { $0.far }; let most: Int = shotMost, cut: Float = main.count > most ? main[most] : reach; let e: Float = shotSharp
-        func close(_ d: Float) -> Float { return pow(0.8 / (d + 0.4), e) }; func wide(_ d: Float) -> Float { return pow(0.8 / (d + 0.4), 4) }          // (wide: what the others keep in any case, so that where the nearest has a hole the next one that sees the place is shown, never the filler)
+        let main: [Float] = all.filter { !$0.low }.map { $0.far }.sorted(); let most: Int = shotMost, cut: Float = main.count > most ? main[most] : reach
+        let counts: [Float] = all.filter { !$0.low }.map { $0.count }; let countLeast: Float = counts.count > most ? counts[most] : 0, countFull: Float = max((counts.first ?? 1) - countLeast, 1e-6)
         let wideLeast: Float = wide(cut), wideFull: Float = max(wide(main.first ?? 0), 1e-20)
         let least: Float = close(cut), full: Float = max(close(main.first ?? 0), 1e-20); var pairA = -1, pairB = -1
         if let (a, b, t) = stand(p, views, near: best) { pairA = a; pairB = b; if turned < 1 { setMix(a, b, t, dt) } }
         var out: [Shot] = [], seen: [String: Double] = [:]
         for q in all {
             let steady: Float = max(0, wide(q.far) - wideLeast) / wideFull
-            var s: Float = q.low ? min(1, steady) * 0.05 : (e > 4 ? 0.97 * max(0, close(q.far) - least) / full + 0.03 * steady : steady); if !q.low { s = max(s, 3e-3) }          // (whoever sees a place counts more than the filler; beside a nearer one it counts nought)
+            var s: Float = q.low ? min(1, steady) * 0.05 : (e > 4 ? 0.97 * max(0, close(q.far) - least) / full + 0.03 * steady : steady); if quick > 0, !q.low { s = max(0, q.count - countLeast) / countFull }; if !q.low { s = max(s, 3e-3) }          // (whoever sees a place counts more than the filler; beside a nearer one it counts nought)
            
             // (one that has just come from the disk comes in over a fifth of a second)
-            let since: Double = shotSeen[q.v.name] ?? (shotSeen.isEmpty ? now - 1 : now); seen[q.v.name] = since; s *= max(0.001, soft(Float(now - since) * 5))
+            let since: Double = shotSeen[q.v.name] ?? (shotSeen.isEmpty ? now - 1 : now); seen[q.v.name] = since; s *= max(0.001, soft(Float(now - (quick > 0.5 ? q.h.born : since)) * 5))          // (fast, all come in by their place: only one that came too late from the disk has to fade in; counted from when it was first chosen, a picture at 300 km/h was behind the camera before it was whole)
             if turned < 1 {
-                var plain: Float = 2e-2 * s; if q.road >= 0 && q.road == pairA { let w: Float = 1.03 - mixNow; plain = w * w } else if q.road >= 0 && q.road == pairB { let w: Float = 0.03 + mixNow; plain = w * w }
+                var plain: Float = 2e-2 * s; if q.road >= 0 && q.road == pairA { let w: Float = 1.03 - mixNow; plain = shotsNearest ? w * w : w } else if q.road >= 0 && q.road == pairB { let w: Float = 0.03 + mixNow; plain = shotsNearest ? w * w : w }          // (as pf_mix has it, so that nothing jumps when the one way of drawing takes over from the other)
                 s = plain + (s - plain) * turned
             }
             if s <= 1e-9 { continue }
