@@ -1,0 +1,6 @@
+c48c217 SALTLINE less GPU work 6: the mean is not worked out again where a picture shows nothing, the ring's pictures draw what lies behind nearest first, the live sea's waves carry their constants
+Xcode 26.6 Build version 17F113 
+SWIFT OK (16523 lines; 1 errors are only Import.swift being left out)
+
+--- Metal
+21 shaders, 0 failed
