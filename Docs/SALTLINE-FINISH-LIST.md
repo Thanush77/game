@@ -1,4 +1,17 @@
-# STATE, 25 December, 18:00 (read this first)
+# STATE, 25 December, 19:50 (read this first)
+
+ANDREW'S LIST OF 19:37 TO 19:47 (by voice; the phone is with the test since 18:43)
+1. Loading: "when I drive I can see the trees, plants, assets still loading". Found on the phone: the pictures for looking round (twice as many since today) were read all the time while driving, three cores, 58 to 93 fps, the frame shrunk. Now far fewer while he looks ahead (easy, -ring-all) and a queue of their own.
+2. Images swapping while he swipes round, "for everything, not only plants: the same tree with three or four images building up and one disappearing. I don't want that at all."
+3. The sea looks fake (rectangles far out): one colour for the live sea (SEA_LOOSE, -sea-loose).
+4. The birds look fake: none until there are real ones (-birds).
+5. Camera: leaps left and right as a swipe begins in the left lane (gently, w * (1 - openNow)); the car in the middle of the screen, it stood too close to the pedals (DriveEye.middle, -car-right).
+6. Speed 120 again. 7. The yellow scrap at 250 m. 8. GPU under 20 %, long heat and battery test. 9. His ears and eyes: noise, street, reflections, leaves. 10. Driving feel and engine sound against Forza.
+TONIGHT (his words: 11 and 12 "you can do overnight"; "whatever we are adding, we need to make it real"; "run the comparison of what ours and what normal would be")
+11. SALTLINE inside HALLOW; Telegram streaming (he signs in himself). 12. The safety copy, checked, then the game folders deleted. Signing before 28 December 09:42.
+13. Make his claims true, with numbers from the phone: 120 fps at full size, cool over a long drive, GPU share, more than the phone's storage through Telegram. And the comparison on the same phone: the same road drawn the normal way (live) beside ours, fps, GPU and heat.
+
+# STATE, 25 December, 18:00
 
 READY ON THE MAC (compiled 16:39, commit 17950c99; tags-7 in playback-car): as at 15:40 below, and without the yellow bend signs. When Andrew frees the phone: REQUEST = auto. First look at the films, only then hand it over.
 - Bend signs: every cloud machine counted them from its own first place (+10 m, then every 20 m), so they stood somewhere else in every group of pictures: double, half see-through, gone while the camera turned. Taken out of 968 pictures (playback/signs.py, signs.json: from which metre each picture's machine counted; mark 3 in tags-7; workflow saltline-signs.yml). 721 of 721 plates found by shape are covered. Cloud films at 220, 250, 300, 701, 760 m: gone. LEFT: yellow scraps behind leaves at 250 m for 3 of 360 frames of a swing, and two tiny ones far off at 701 m.
