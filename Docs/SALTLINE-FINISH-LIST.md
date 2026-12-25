@@ -1,8 +1,8 @@
-# STATE, 25 December, 16:40 (read this first)
+# STATE, 25 December, 18:00 (read this first)
 
 READY ON THE MAC (compiled 16:39, commit 17950c99; tags-7 in playback-car): as at 15:40 below, and without the yellow bend signs. When Andrew frees the phone: REQUEST = auto. First look at the films, only then hand it over.
-- Bend signs: every cloud machine had counted them from the start of its own stretch, so they stood somewhere else in every group of pictures: double, half see-through, gone while the camera turned. Taken out of 621 pictures by their exact places (playback/signs.py, signs.json; mark 3 in tags-7; workflow saltline-signs.yml). Checked on single pictures; the film is under way.
-- Car files in git: branch saltline-car-files-20261225 (all files the same as on the Mac); the store list renewed (13,920 files, 6.97 GB).
+- Bend signs: every cloud machine counted them from its own first place (+10 m, then every 20 m), so they stood somewhere else in every group of pictures: double, half see-through, gone while the camera turned. Taken out of 968 pictures (playback/signs.py, signs.json: from which metre each picture's machine counted; mark 3 in tags-7; workflow saltline-signs.yml). 721 of 721 plates found by shape are covered. Cloud films at 220, 250, 300, 701, 760 m: gone. LEFT: yellow scraps behind leaves at 250 m for 3 of 360 frames of a swing, and two tiny ones far off at 701 m.
+- Car files in git: branch saltline-car-files-20261225 (all files the same as on the Mac); the store list renewed (13,920 files, 6.97 GB; checked on the Mac 17:56: all there and right).
 
 # STATE, 25 December, 15:40
 
