@@ -1,6 +1,7 @@
 // SALTLINE look.py: the phone's own lines (Real.swift, between its marks) as C++
 #include <cmath>
 #include <cstring>
+#include <cstdlib>
 #include <algorithm>
 #define constant const
 #define thread
@@ -8,13 +9,13 @@ struct float2; struct float3; struct S2 { float a, b; operator float2() const; }
 struct float2 { float x, y; float2() {} float2(float a, float b) : x(a), y(b) {} explicit float2(float a) : x(a), y(a) {} };
 struct float3 { union { struct { float x, y, z; }; S2 xy; }; float3() {} float3(float a, float b, float c) : x(a), y(b), z(c) {} explicit float3(float a) : x(a), y(a), z(a) {} float3 &operator+=(const float3 &o) { x += o.x; y += o.y; z += o.z; return *this; } };
 struct float4 { union { struct { float x, y, z, w; }; S2 xy; S3 xyz; }; float4() {} float4(float a, float b, float c, float d) : x(a), y(b), z(c), w(d) {} float4(const float3 &a, float d) : x(a.x), y(a.y), z(a.z), w(d) {} };
-inline S2::operator float2() const { return float2(a, b); } inline S3::operator float3() const { return float3(a, b, c); } inline S3 &S3::operator=(const float3 &o) { a = o.x; b = o.y; c = o.z; return *this; } struct float4x4 { float4 c[4]; };
+inline S2::operator float2() const { return float2(a, b); } inline S3::operator float3() const { return float3(a, b, c); } inline S3 &S3::operator=(const float3 &o) { a = o.x; b = o.y; c = o.z; return *this; } inline float dot(float2 a, float2 b) { return a.x * b.x + a.y * b.y; } inline float2 operator/(float2 a, float2 b) { return float2(a.x / b.x, a.y / b.y); } inline float2 floor(float2 a) { return float2(floorf(a.x), floorf(a.y)); } struct float4x4 { float4 c[4]; };
 #define OP(o) inline float2 operator o(float2 a, float2 b) { return float2(a.x o b.x, a.y o b.y); } inline float3 operator o(float3 a, float3 b) { return float3(a.x o b.x, a.y o b.y, a.z o b.z); } inline float4 operator o(float4 a, float4 b) { return float4(a.x o b.x, a.y o b.y, a.z o b.z, a.w o b.w); }
 OP(+) OP(-) OP(*)
 #define OF(o) inline float2 operator o(float2 a, float b) { return float2(a.x o b, a.y o b); } inline float3 operator o(float3 a, float b) { return float3(a.x o b, a.y o b, a.z o b); }
 OF(*) OF(/) OF(+)
 inline float3 operator*(float a, float3 b) { return b * a; } inline float3 operator-(float a, float3 b) { return float3(a - b.x, a - b.y, a - b.z); } inline float4 operator*(float a, float4 b) { return float4(a * b.x, a * b.y, a * b.z, a * b.w); } inline float2 operator-(float2 a) { return float2(-a.x, -a.y); } inline float3 operator-(float3 a) { return float3(-a.x, -a.y, -a.z); }
-inline float dot(float3 a, float3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; } inline float length(float3 a) { return sqrtf(dot(a, a)); } inline float length(float2 a) { return sqrtf(a.x * a.x + a.y * a.y); } inline float3 normalize(float3 a) { return a / length(a); } inline float3 reflect(float3 i, float3 n) { return i - n * (2 * dot(i, n)); }
+inline float dot(float3 a, float3 b) { return a.x * b.x + a.y * b.y + a.z * b.z; } inline float3 cross(float3 a, float3 b) { return float3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x); } inline float3 abs(float3 a) { return float3(fabsf(a.x), fabsf(a.y), fabsf(a.z)); } inline float length(float3 a) { return sqrtf(dot(a, a)); } inline float length(float2 a) { return sqrtf(a.x * a.x + a.y * a.y); } inline float3 normalize(float3 a) { return a / length(a); } inline float3 reflect(float3 i, float3 n) { return i - n * (2 * dot(i, n)); }
 inline float min(float a, float b) { return a < b ? a : b; } inline float max(float a, float b) { return a > b ? a : b; } inline float max(double a, double b) { return a > b ? a : b; } inline float min(double a, double b) { return a < b ? a : b; } inline float2 max(float2 a, float b) { return float2(max(a.x, b), max(a.y, b)); } inline float abs(float a) { return fabsf(a); } inline float2 abs(float2 a) { return float2(fabsf(a.x), fabsf(a.y)); }
 inline float clamp(float v, float a, float b) { return v < a ? a : v > b ? b : v; } inline float mix(float a, float b, float t) { return a + (b - a) * t; } inline float3 mix(float3 a, float3 b, float t) { return a + (b - a) * t; } inline float smoothstep(float a, float b, float x) { float t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); }
 static const float *ENV[2][7]; static int EW, EH;
@@ -49,14 +50,14 @@ struct RZ_T4 : float4 { explicit RZ_T4(float a) : float4(a, a, a, a) {} RZ_T4(co
 #define RZ_SOFT .8f
 #endif
 inline float2 max(float2 a, float2 b) { return float2(max(a.x, b.x), max(a.y, b.y)); } inline float3 max(float3 a, float3 b) { return float3(max(a.x, b.x), max(a.y, b.y), max(a.z, b.z)); }
-static float EYE[3]; extern "C" void eye(const float *e) { memcpy(EYE, e, 12); }          // (the camera in the car's axes: the mirrors' sharpness asks for it)
+static float AXLES[16]; extern "C" void axles(const float *a) { memcpy(AXLES, a, 64); } static float EYE[3]; extern "C" void eye(const float *e) { memcpy(EYE, e, 12); }          // (the camera in the car's axes: the mirrors' sharpness asks for it)
 static float OFF[8]; extern "C" void offs(const float *o) { memcpy(OFF, o, 32); }          // (offA, offB: the car against the two panoramas' places; all nought: as if taken where it stands)
 #include "lit.h"
 extern "C" void envs(const float **a, const float **b, int w, int h) { for (int k = 0; k < 7; k++) { ENV[0][k] = a[k]; ENV[1][k] = b[k]; } EW = w; EH = h; }
 extern "C" void shade(int n, const float *q, const int *id, const float *table, const float *say, float *out) {          // q: at, n, v, light, open, lit, wide; id: part, material; say: sun 4, turn 4, lamp 4, gives 4
-    RZU u; memset(&u, 0, sizeof u); memcpy(&u.sun, say, 16); memcpy(&u.turn, say + 4, 16); memcpy(&u.lamp, say + 8, 16); memcpy(&u.gives, say + 12, 16); memcpy(&u.eye, EYE, 12); memcpy(&u.offA, OFF, 16); memcpy(&u.offB, OFF + 4, 16); memcpy(&u.run, RUN, 16); memcpy(&u.strip, STRIP, 16); for (int k = 0; k < 9; k++) memcpy(&u.sh[k], SHL + 4 * k, 12);
+    RZU u; memset(&u, 0, sizeof u); memcpy(&u.sun, say, 16); memcpy(u.axle, AXLES, 64); u.headAt.w = getenv("OLDCAR") ? 0 : 1; memcpy(&u.turn, say + 4, 16); memcpy(&u.lamp, say + 8, 16); memcpy(&u.gives, say + 12, 16); memcpy(&u.eye, EYE, 12); memcpy(&u.offA, OFF, 16); memcpy(&u.offB, OFF + 4, 16); memcpy(&u.run, RUN, 16); memcpy(&u.strip, STRIP, 16); for (int k = 0; k < 9; k++) memcpy(&u.sh[k], SHL + 4 * k, 12);
 #pragma omp parallel for schedule(dynamic, 512)
-    for (int i = 0; i < n; i++) { const float *p = q + 15 * i; if (id[2 * i] < 0) { RZS w = rz_meet(float3(p[0], p[1], p[2]), float3(p[3], p[4], p[5]), u, 0); float3 c = rz_fast(w, 0, u, 0) * w.dark; out[4*i] = c.x; out[4*i+1] = c.y; out[4*i+2] = c.z; out[4*i+3] = 0; continue; }
-        RZP r; r.at = float3(p[0], p[1], p[2]); r.n = float3(p[3], p[4], p[5]); r.v = float3(p[6], p[7], p[8]); r.light = float3(p[9], p[10], p[11]); r.open = p[12]; r.lit = p[13]; r.wide = p[14]; r.part = id[2 * i]; const float *t = table + 8 * id[2 * i + 1]; float4 a(t[0], t[1], t[2], t[3]), b(t[4], t[5], t[6], t[7]);
+    for (int i = 0; i < n; i++) { const float *p = q + 16 * i; if (id[2 * i] < 0) { RZS w = rz_meet(float3(p[0], p[1], p[2]), float3(p[3], p[4], p[5]), u, 0); float3 c = rz_fast(w, 0, u, 0) * w.dark; out[4*i] = c.x; out[4*i+1] = c.y; out[4*i+2] = c.z; out[4*i+3] = 0; continue; }
+        RZP r; r.at = float3(p[0], p[1], p[2]); r.n = float3(p[3], p[4], p[5]); r.v = float3(p[6], p[7], p[8]); r.light = float3(p[9], p[10], p[11]); r.open = p[12]; r.lit = p[13]; r.wide = p[14]; r.part = id[2 * i]; r.extra = p[15]; const float *t = table + 8 * id[2 * i + 1]; float4 a(t[0], t[1], t[2], t[3]), b(t[4], t[5], t[6], t[7]);
         if (b.w > .5f && b.w < 1.5f) { float4 c = rz_pane(r, u, 0); memcpy(out + 4 * i, &c, 16); } else { float3 c = rz_lit(r, a, b, u, 0); out[4*i] = c.x; out[4*i+1] = c.y; out[4*i+2] = c.z; out[4*i+3] = 0; } }
 }
