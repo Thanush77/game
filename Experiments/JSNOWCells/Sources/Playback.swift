@@ -192,7 +192,7 @@ final class Playback {
     struct U { var vp: simd_float4x4; var pos: SIMD4<Float>; var right: SIMD4<Float>; var up: SIMD4<Float>; var forward: SIMD4<Float>; var size: SIMD4<Float>; var p: SIMD4<Float>; var q: SIMD4<Float>; var r = SIMD4<Float>(0, 0, 0, 0); var clip = matrix_identity_float4x4; var eye = SIMD4<Float>(0, 0, 0, 0) }      // r: the time (s), the road's height here (m), wind and water on; clip: see pf_at
 
     /// -leaves X: how much darker leaves are (0.30; 0: as the pictures are).
-    private static let leaves: String = leavesSay + (LaunchArgs.all.contains("-sea-loose") ? "#define SEA_LOOSE true\n" : "") + carShade + (LaunchArgs.all.contains("-sea-before") || LaunchArgs.all.contains("-sea-old") ? "#define SEA_BEFORE\n" : "")
+    private static let leaves: String = leavesSay + (LaunchArgs.all.contains("-sea-loose") ? "#define SEA_LOOSE true\n" : "") + carShade + (LaunchArgs.all.contains("-sea-before") || LaunchArgs.all.contains("-sea-old") ? "#define SEA_BEFORE\n" : "") + (LaunchArgs.all.contains("-beach-old") ? "#define BEACH_OLD\n" : "")
     /// -car-shade X: how much light the live car's side away from the sun gets back (1; 0: as before 25 December, 22:00; Real.swift, rz_lit).
     private static let carShade: String = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-car-shade"), k + 1 < a.count, let x = Double(a[k + 1]), x >= 0, x <= 2 else { return "" }; return String(format: "#define CAR_SHADE %.3f\n", x) }()
     private static let leavesSay: String = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-leaves"), k + 1 < a.count, let x = Double(a[k + 1]), x >= 0, x <= 0.8 else { return "" }; return String(format: "#define LEAF_DARK %.3fh\n", x) }()
@@ -882,6 +882,9 @@ final class Playback {
         half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); float e = clamp((float(c.a) - 0.06) * 1.13636, 0.0, 1.0); if (e < 0.03) discard_fragment();
         float2 pixel = 0.5 / u.size.xy, low = in.box.xy - pixel, high = in.box.zw + pixel; if (e < 0.9 && (in.uv.x < low.x || in.uv.y < low.y || in.uv.x >= high.x || in.uv.y >= high.y)) discard_fragment();
         float w = sh_plain(in.uv, dx, dy, g), was = float(tc.a); was *= was; was *= was; half3 on = cl_on(rg_road(c.rgb, in.gain), in.wet > 0.5h && u.up.w > 0.5 ? 0.0h : in.cloud); half near = sh_near(in.position.z);          // (water: its clouds' shadows are wt_frag's; laid on here too, piece by piece, they were dark squares)
+        #if !defined(BEACH_OLD)
+        if (in.wet > 0.5h && c.b - c.r > -0.05h && dot(c.rgb, half3(0.3h, 0.6h, 0.1h)) > 0.26h) near = 0.002h;          // (a square among leaves that shows only the sea behind them: it stood as near as they do, and before the beach every blade had a fringe of the old water)
+        #endif
         if (tc.a <= 0.0h) return sh_put(on, w * e, near);
         return sh_put(mix(tc.rgb, on, half(e)), mix(was, w, e), e > 0.5 ? near : tw.y); }
     // (a breaking wave stands up to a metre over the sea's level: it was taken for land and stayed in the pictures' own still water as bars and dark green faces. What is as turquoise as only water is may stand that high. -sea-before: as it was)
@@ -1092,16 +1095,19 @@ final class Playback {
     // where the look meets it, so it stands still while the camera turns. What stands before it stays the pictures'. -beach-old: as before
     static inline float2 co_map(float2 p, texture2d<float> coast) { constexpr sampler cs(filter::linear, address::clamp_to_edge); float2 m = coast.sample(cs, (p - float2(-210.0, 3300.0)) * float2(0.0026315789, 0.00071428571), level(0.0)).rg; return float2(m.x * 320.0 - 64.0, m.y); }
     static inline float co_land(float s) { return 0.1 + 3.2 * (1.0 - exp(0.0115 * min(s, 0.0))); }
-    static inline float co_deep(float s) { float a = max(s, 0.0), o = max(a - 62.0, 0.0), b = (a - 47.0) / 12.0; return min(1.7 * (1.0 - exp(-0.050 * a)) - 0.65 * exp(-b * b) + 0.0020 * o * o, 30.0); }
+    static inline float co_deep(float s) { float a = max(s, 0.0), o = max(a - 62.0, 0.0), b = (a - 47.0) / 12.0; return min(1.7 * (1.0 - exp(-0.050 * a)) - 0.65 * exp(-b * b) + 0.00065 * o * o, 30.0); }
     // the swell: at which part of its way the wave is (whole numbers: crests), one every 7.5 seconds, 2 m a second near the sand, 3 to 4 further out
     #define CO_T 7.5
     static inline float co_way(float2 p, float s, float t) { return t / CO_T + log(1.0 + 0.0114 * max(s, -20.0)) / 0.16 + 0.34 * sin(0.041 * p.y + 1.3 * sin(0.017 * p.y)) + 0.13 * sin(0.13 * p.y + 0.05 * p.x + 1.0) + 0.05 * sin(0.37 * p.y - 0.09 * p.x); }
     static inline float co_much(float2 p, float m, float wide) { float k = m - 512.0 * floor(m / 512.0); return 0.5 + 0.5 * sw_noise(float2(p.y / wide + 13.7 * k, 0.37 + 5.3 * k)); }
     static inline float co_size(float s) { float a = (s - 48.0) / 20.0, b = (s - 16.0) / 9.0; return (0.20 + 1.00 * exp(-a * a) + 0.42 * exp(-b * b)) * (1.0 - smoothstep(85.0, 150.0, s)) * smoothstep(-1.0, 4.0, s); }
     static inline float co_high(float2 p, float s, float t) { float w = co_way(p, s, t), m = floor(w), f = w - m, a = f / 0.15, b = (1.0 - f) / 0.075; return co_size(s) * ((0.30 + co_much(p, m, 26.0)) * exp(-a * a) + (0.30 + co_much(p, m + 1.0, 26.0)) * exp(-b * b)); }
+    // how white a breaker is: its roll, from the foot of its front to a little behind its crest; the carpet it leaves; the dark hollow before it
+    static inline float3 co_break(float2 p, float s, float f, float m, float torn) { const float far0 = 12.0 + 66.0 * co_much(p, m, 47.0) + 20.0 * torn, far1 = 12.0 + 66.0 * co_much(p, m + 1.0, 47.0) + 20.0 * torn, b0 = 1.0 - smoothstep(far0 - 3.0, far0 + 2.0, s), b1 = 1.0 - smoothstep(far1 - 3.0, far1 + 2.0, s);
+        return float3(max(b0 * (1.0 - smoothstep(0.10, 0.24, f + 0.16 * torn)), b1 * smoothstep(0.865, 0.905, f + 0.08 * torn)), b0 * exp(-max(f - 0.14, 0.0) / 0.34), b1 * smoothstep(0.76, 0.86, f) * (1.0 - smoothstep(0.865, 0.905, f))); }
     static inline float3 co_sand(float2 p, float2 dx, float2 dy, float s, texture2d<half> grit) {
         constexpr sampler gs(filter::linear, mip_filter::linear, address::repeat, max_anisotropy(8)); const float4 a = float4(grit.sample(gs, p * 0.083, gradient2d(dx * 0.083, dy * 0.083))), b = float4(grit.sample(gs, float2(p.y, -p.x) * 0.021, gradient2d(float2(dx.y, -dx.x) * 0.021, float2(dy.y, -dy.x) * 0.021)));
-        float3 c = mix(float3(0.735, 0.665, 0.560), float3(0.895, 0.845, 0.750), 0.60 * b.g + 0.40 * a.g); c *= 1.0 + 0.42 * (a.b - 0.502) + 0.30 * (b.b - 0.502);
+        float3 c = mix(float3(0.745, 0.688, 0.600), float3(0.900, 0.862, 0.785), 0.60 * b.g + 0.40 * a.g); c *= 1.0 + 0.34 * (a.b - 0.502) + 0.22 * (b.b - 0.502);
         // (what high water left: a line of weed and driftwood, an older and paler one above it, shells and pebbles between them)
         const float n = 1.6 * (b.g - 0.5) + 0.7 * sin(0.21 * p.y + 1.3 * sin(0.083 * p.y)), l1 = (s + 19.5 + 2.0 * n) / 0.8, l2 = (s + 33.0 + 3.0 * n) / 1.1; const float weed = exp(-l1 * l1) * smoothstep(0.35, 0.75, a.r) + 0.55 * exp(-l2 * l2) * smoothstep(0.5, 0.85, a.r);
         c = mix(c, float3(0.235, 0.185, 0.120), min(0.85 * weed, 0.9)); const float grain = (a.a - 0.502) * (0.6 + 0.9 * smoothstep(-40.0, -14.0, s)); return c + (grain > 0.0 ? float3(0.30, 0.30, 0.30) : float3(0.95, 0.92, 0.85)) * grain; }
@@ -1114,17 +1120,17 @@ final class Playback {
         if (open > 0.0) { const float known = smoothstep(-212.0, -180.0, p.x) * smoothstep(3442.0, 3455.0, p.y) * (1.0 - smoothstep(4540.0, 4558.0, p.y)); one = wt_far(normalize(v));
             if (known > 0.0) { const float3 m = float3(map.sample(sm, (p - u.place.xy) * u.place.zw, gradient2d(dx * u.place.zw, dy * u.place.zw)).rgb), off = seen - m; one = mix(one, m, known); const float light = (seen.x + seen.y + seen.z) / 3.0, green = smoothstep(-0.02, 0.03, seen.y - seen.z) * smoothstep(0.10, 0.20, seen.y - seen.x);
                 zone *= 1.0 - known * smoothstep(95.0, 125.0, s) * max(max((1.0 - green) * (1.0 - smoothstep(0.32, 0.40, light)), smoothstep(0.10, 0.18, off.x - off.z)), smoothstep(0.80, 0.88, min(seen.x, min(seen.y, seen.z)))); }
-            one = mix(float3(dot(one, float3(0.3, 0.6, 0.1))), one, 1.16); base = mix(base, one, open); }
+            one = mix(one, float3(0.345, 0.485, 0.640), 0.92 * smoothstep(250.0, 900.0, out)); one = mix(float3(dot(one, float3(0.3, 0.6, 0.1))), one, 1.16); base = mix(base, one, open); }
         return sw_colour(v, way, out, sw_waves(p, dx, dy, way, out, u.eye.w, waves), base, 0.0); }
     // what the shore shows along v from the eye. shade: how much sun the pictures leave there; seen: the pictures' water there (a boat's hull is blue enough to be taken for it). Out: its colour, and how much of it is shore that the road sees (0: the bank before it)
     static inline float4 co_shore(float3 v, float2 dx0, float2 dy0, float shade, float3 seen, constant WTU &u, texture2d<half> map, texture2d<half> waves, texture2d<float> coast, texture2d<half> grit) {
         const float t = u.eye.w, down = max(-v.z, 1e-5), far0 = (u.eye.z - 0.1) / down, len = max(length(v.xy), 1e-6); const float2 way = v.xy / len; float2 p = u.eye.xy + v.xy * far0; const float2 m0 = co_map(p, coast); float s = m0.x, zone = m0.y, far = far0;
         // where the look meets it: the map read a second time where the sand's height would stand there, and between the two the way is taken for straight
-        const float up = s < 0.0 ? co_land(s) - 0.1 : (s < 120.0 ? 1.5 : 0.0); float wave = 0.0; 
+        const float up = s < 0.0 ? co_land(s) - 0.1 : (s < 120.0 ? 1.5 : 0.0); float edge1 = 0.0, back1 = 0.0, s1 = s; float2 p1 = p;          // (edge1: how much of the pixel a crest just touches that the look passes over)
         if (s > 170.0) { const float3 o = co_open(v, p, dx0, dy0, way, far0 * len, s, 0.0, seen, zone, u, map, waves); return float4(clamp(o, 0.0, 1.0), zone); }
         if (up > 0.02) { const float back = min(up / down, 0.75 * far0); const float2 m1 = co_map(p - v.xy * back, coast); const float ds = (s - m1.x) / back, dz = (zone - m1.y) / back; float b = 0.0;
             if (s < 0.0) { for (int k = 0; k < 4; k++) b = min((co_land(s - ds * b) - 0.1) / down, back); }
-            else { const float step1 = 1.5 / (9.0 * down); b = 1.5 / down; float over = 1.5; for (int k = 0; k < 9; k++) { const float nb = b - step1, h = co_high(p - v.xy * nb, s - ds * nb, t), o = nb * down - h; if (o <= 0.0) { b = nb + step1 * clamp(-o / max(over - o, 1e-4), 0.0, 1.0); wave = 1.0; break; } b = nb; over = o; } b = max(b, 0.0); }
+            else { const float step1 = 1.5 / (9.0 * down), pix = max(length(dx0), length(dy0)) * down; b = 1.5 / down; float over = 1.5, before = 9.0; for (int k = 0; k < 9; k++) { const float nb = b - step1, h = co_high(p - v.xy * nb, s - ds * nb, t), o = nb * down - h; if (over < pix && over <= before && over <= o) { edge1 = 1.0 - over / pix; back1 = b; } if (o <= 0.0) { b = nb + step1 * clamp(-o / max(over - o, 1e-4), 0.0, 1.0); break; } before = over; b = nb; over = o; } b = max(b, 0.0); if (edge1 > 0.0) { p1 = p - v.xy * back1; s1 = s - ds * back1; } }
             s -= ds * b; zone -= dz * b; far -= b; p -= v.xy * b; }
         const float2 dx = dx0 * (far / far0), dy = dy0 * (far / far0); const float out = far * len, foot = max(length(dx), length(dy)); if (zone <= 0.004) return float4(0.0);
         constexpr sampler gs(filter::linear, mip_filter::linear, address::repeat, max_anisotropy(8)); const float3 sky = float3(0.655, 0.735, 0.820); const float graze = 1.0 - down / length(v), g2 = graze * graze, mirror = 0.02 + 0.98 * g2 * g2 * graze;
@@ -1146,10 +1152,9 @@ final class Playback {
             const float size = co_size(s), h1 = 0.30 + co_much(p, m + 1.0, 26.0), h0 = 0.30 + co_much(p, m, 26.0), front = exp(-(1.0 - f) / 0.060) * h1 * size, crest = (exp(-f / 0.05) * h0 + exp(-(1.0 - f) / 0.02) * h1) * size;
             c = mix(c, float3(0.045, 0.375, 0.375) + 0.20 * c, clamp(1.5 * front, 0.0, 0.80)); c += float3(0.16, 0.20, 0.18) * clamp(crest, 0.0, 0.6);
             // where it breaks: here far out, there only on the sand; what it leaves is torn into lace and drifts until the next one comes
-            const float far0b = 12.0 + 66.0 * co_much(p, m, 47.0), far1b = 12.0 + 66.0 * co_much(p, m + 1.0, 47.0), torn = 0.35 * (lace2 - 0.5), b0 = 1.0 - smoothstep(far0b - 3.0, far0b + 2.0, s), b1 = 1.0 - smoothstep(far1b - 3.0, far1b + 2.0, s), near1 = smoothstep(0.0, 5.0, s);
-            const float roll = max(b0 * (1.0 - smoothstep(0.10, 0.24, f + 0.16 * torn)), b1 * smoothstep(0.945, 0.985, f + 0.05 * torn)), trail = b0 * 1.0 * exp(-max(f - 0.14, 0.0) / 0.34), old = 0.26 * smoothstep(0.45, 0.8, broad) * (1.0 - smoothstep(45.0, 80.0, s)) + 0.30 * (1.0 - near1);
-            const float cover = max(max(roll * 1.12, trail), old); white = smoothstep(-soft1, soft1, lace - 1.0 + cover) * smoothstep(0.02, 0.14, cover);
-            const float under = b1 * smoothstep(0.80, 0.95, f) * (1.0 - smoothstep(0.945, 0.985, f)); c *= 1.0 - 0.22 * under; if (roll > 0.02) white *= 1.0 - 0.16 * smoothstep(0.94, 0.99, f) * (0.5 + lace); }
+            const float torn = 0.35 * (lace2 - 0.5); const float3 br = co_break(p, s, f, m, torn); const float old = 0.26 * smoothstep(0.45, 0.8, broad) * (1.0 - smoothstep(45.0, 80.0, s)) + 0.30 * (1.0 - smoothstep(0.0, 5.0, s)), cover = max(max(br.x * 1.12, br.y), old);
+            white = smoothstep(-soft1, soft1, lace - 1.0 + cover) * smoothstep(0.02, 0.14, cover); c *= 1.0 - 0.22 * br.z; if (br.x > 0.02) white *= 1.0 - 0.24 * smoothstep(0.86, 0.95, f) * (1.35 - lace);
+            if (edge1 > 0.0) { const float w1 = co_way(p1, s1, t), m1 = floor(w1); const float3 b1 = co_break(p1, s1, w1 - m1, m1, torn); c = mix(c, float3(0.42, 0.70, 0.69), 0.6 * edge1); white = max(white, edge1 * b1.x); } }
         c = mix(c, float3(0.945, 0.958, 0.962) * mix(float3(0.62, 0.67, 0.75), float3(1.0), shade), clamp(white, 0.0, 0.96));
         return float4(clamp(c, 0.0, 1.0), zone); }
     // is it the pictures' own sand? (warm, never green; a shadow on it is still sand, a stone's dark side or a stalk is not)
@@ -1161,6 +1166,7 @@ final class Playback {
         float k = open ? 1.0 - smoothstep(0.040, 0.055, near) : 0.0; if (!open && part < 0.99 && near < 0.034 && z < 5.0) k = max(co_sandy(seen) * (1.0 - smoothstep(4.4, 5.0, z)), pb_wet(seen) * (1.0 - smoothstep(0.8, 1.3, z))) * (1.0 - smoothstep(0.029, 0.034, near));
         // (and what is seen through leaves close by: blades and the old water in one pixel. As much of it as is turquoise is the water)
         if (!open && part < 0.99 && k < 0.99 && near < 0.13) { const float blue = min(seen.y, seen.z) - seen.x; k = max(k, smoothstep(0.03, 0.16, blue) * smoothstep(0.30, 0.45, dot(seen, float3(0.3, 0.6, 0.1)))); if (near < 0.055) k = max(k, smoothstep(0.70, 0.85, min(seen.x, min(seen.y, seen.z))) * (1.0 - smoothstep(0.045, 0.055, near))); }
+        if (z < -1.5) k = 1.0;          // (under the water: a leaf's square that holds only sea: sh_edge_f)
         if (part + k <= 0.004) return mean; const float a = part + (1.0 - part) * k, sun = open || z < 1.3 ? 1.0 : mix(1.0, co_sun(seen), k * (1.0 - part)); const float4 r = co_shore(v, dx, dy, sun, part > 0.02 ? sea.xyz : float3(0.3, 0.5, 0.6), u, map, waves, coast, grit) * float4(1.0, 1.0, 1.0, u.live.x); if (r.w <= 0.0) return float4(mean.xyz + sea.xyz * part, mean.w);
         const float3 was = mean.xyz + sea.xyz * part, now = mean.xyz * (1.0 - k) + r.xyz * a; return float4(mix(was, now, mean.w <= 0.0 ? 1.0 : r.w), mean.w > 0.0 ? mean.w : 1.0); }
     // at speed: over the pictures' own shore, told by its colour alone (what stands before it, by the depth test). other: how much of the second view shows it too
