@@ -1,0 +1,6 @@
+5eb310a Real: near reflections run along the paint from one panorama to the next instead of fading in place (rz_way, rz_env2, around; -env-fixed)
+Xcode 26.6 Build version 17F113 
+SWIFT OK (16448 lines; 1 errors are only Import.swift being left out)
+
+--- Metal
+21 shaders, 0 failed
