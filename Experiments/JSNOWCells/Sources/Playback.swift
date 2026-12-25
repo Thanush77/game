@@ -77,6 +77,7 @@
 //   -shots-nearest       swung round at speed, the nearest picture alone counts and gives way within a frame or two (chooseShots)
 //   -old-load            pictures are read, sorted and put on the GPU as before 25 December, 20:10 (files mapped, keys compared, new buffers, the GPU's list renewed for each); -check-load: each is sorted both ways and compared (playback.loading.unlike)
 //   -car-pictures        the car's own pictures along the road are read though the car is lit live (they were a quarter of the road's bytes, for nothing); without them the whole road stays in memory again
+//   -ring-dense          the camera swung above 160 km/h: every three metres' pictures, not every six
 //   -ring-rate N         at most N MB a second for looking round while driving (150 looking ahead, 300 while the camera is swung); -ring-all: as many of them looking ahead as when swung
 //   -ring-fifo           the pictures round the car are read in the order they were asked for, all at once (swingRoom)
 //   -sea-slow-only       the live sea only below 40 km/h and with the camera swung round (choose, SeaSheet.lay); -sea-over-boats: waves run over boats and buoys
@@ -1009,9 +1010,10 @@ final class Playback {
     private var warned: NSObjectProtocol?
     /// The car is lit live (Real.swift) and asks for none of its own pictures, 23 of every 100 MB of the road: they are neither read nor held, and so the whole road fits into memory again. (Four seconds without a panorama: they are.) -car-pictures: as before
     private var litLive: Bool { if carPictures || liveCar || way.oldShadow || carShadow == nil { return false }; guard let r = real else { return false }; return drawnFor < 4 || r.heldNow > 0 }
-    private let carPictures = LaunchArgs.all.contains("-car-pictures"); private var litAsked = false
+    private let carPictures = LaunchArgs.all.contains("-car-pictures"); private var litAsked = false, roomFound = -1          // (roomFound: MB free as it was decided whether the whole road stays)
     private func room() -> Bool {
         if !allWanted || views.count < 2 { return false }
+        roomFound = Int(os_proc_available_memory()) / 1_000_000
         if roadBytes == 0, let f = folder {
             var sum = 0; let names: [String] = (try? FileManager.default.contentsOfDirectory(atPath: f.path)) ?? []
             let lit: Bool = litLive; for n in names where n.hasPrefix("v") || (!lit && n.hasPrefix("k")) { let a = try? FileManager.default.attributesOfItem(atPath: f.appendingPathComponent(n).path); sum += (a?[.size] as? NSNumber)?.intValue ?? 0 }
@@ -1408,7 +1410,7 @@ final class Playback {
         lock.lock(); let l: Loads = loads, spare: Int = grounds.values.reduce(0) { $0 + $1.count }; lock.unlock(); let n: Double = Double(max(l.n, 1)), sec: Double = max(l.movingFor, 0.01)
         let each: [String: Double] = ["all": l.all / n, "read": l.read / n, "texture": l.laid / n, "sort": l.sorted / n]
         return ["old": oldLoad, "pictures": l.n, "MB": l.bytes / 1_000_000, "cpuMsEach": each, "made": l.made, "toldTheGPU": l.told, "buffersSpare": spare, "unlike": checkLoad ? l.unlike : -1, "mostInASecond": l.most, "mostMBInASecond": l.mostBytes / 1_000_000,
-                "movingSeconds": l.movingFor, "movingPicturesASecond": Double(l.moving) / sec, "movingMBASecond": Double(l.movingBytes) / sec / 1e6, "litLive": litLive] as [String: Any]
+                "movingSeconds": l.movingFor, "movingPicturesASecond": Double(l.moving) / sec, "movingMBASecond": Double(l.movingBytes) / sec / 1e6, "litLive": litLive, "roomAtStart": roomFound] as [String: Any]
     }
     /// One .astc file into a texture that an earlier picture has left, or a new one.
     private func picture(_ u: URL, _ d: Desk, _ t: inout (Double, Double)) -> (MTLTexture, Int)? {
@@ -1450,9 +1452,9 @@ final class Playback {
             let q: UnsafeMutableRawPointer = src + i &* 20; let flag = Int(q.load(fromByteOffset: 6, as: UInt16.self)); let kind: Int = flag & 7, made: Int = flag >> 3; if made == 3 { continue }          // (gone: a bend sign)
             let xi = Int(q.load(as: UInt16.self)), yi = Int(q.load(fromByteOffset: 2, as: UInt16.self)); let x = Float(xi), y = Float(yi), s = Float(q.load(fromByteOffset: 4, as: UInt16.self)); var cls = 0
             if i >= front { cls = 5 } else if kind == 1 && soft { cls = made == 1 ? 7 : 6 } else if kind == 1 || kind == 2 { cls = made == 1 ? 4 : 3 } else if made == 1 || made == 2 { cls = made }
-            let inside: Bool = x > rimX && x + s < farX && y > rimY && y + s < farY; let place: Int = (cls &* 2 &+ (inside ? 0 : 1)) << 12 | min(4095, (yi / 128) &* across &+ xi / 128)
+            let inside: Bool = x > rimX && x + s < farX && y > rimY && y + s < farY; let block: Int = min(4095, (yi / 128) &* across &+ xi / 128), kindRim: Int = cls &* 2 &+ (inside ? 0 : 1)
             let h: Float = q.load(fromByteOffset: 8, as: Float.self); let near: UInt64 = UInt64((h > 0 ? h : 0).bitPattern >> 3); let far: UInt64 = soft && cls >= turned ? near : 0x0FFF_FFFF &- near
-            let key: UInt64 = UInt64(place) << 48 | far << 20 | UInt64(i); a[m] = key; m &+= 1
+            let kindBits: UInt64 = UInt64(kindRim) << 60, blockBits: UInt64 = UInt64(block) << 48, farBits: UInt64 = far << 20; let key: UInt64 = kindBits | blockBits | farBits | UInt64(i); a[m] = key; m &+= 1
             tally[Int(key >> 20 & 2047)] &+= 1; tally[2048 &+ Int(key >> 31 & 2047)] &+= 1; tally[4096 &+ Int(key >> 42 & 2047)] &+= 1; tally[6144 &+ Int(key >> 53)] &+= 1
         }
         if m == 0 { return ([], [Int](repeating: 0, count: 17)) }
@@ -2631,7 +2633,7 @@ final class Playback {
         let free: Int = Int(os_proc_available_memory()); ringSpare = free <= 0 ? 0 : mine + free - 700_000_000
     }
     private let ringGiven: Int = { if let k = LaunchArgs.all.lastIndex(of: "-ring-mb"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]), v >= 150 { return v * 1_000_000 }; return 0 }()
-    private var ringEased = 0, ringPurse: Float = 0, farMain: [Bool] = []; private let ringRate: Float = { if let k = LaunchArgs.all.lastIndex(of: "-ring-rate"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]), v >= 20 { return v }; return 0 }()
+    private let ringDense = LaunchArgs.all.contains("-ring-dense"); private var ringEased = 0, ringPurse: Float = 0, farMain: [Bool] = []; private let ringRate: Float = { if let k = LaunchArgs.all.lastIndex(of: "-ring-rate"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]), v >= 20 { return v }; return 0 }()
     private var ringCalm = false, ringSix: [Bool] = []; private let ringEasy: Bool = !LaunchArgs.all.contains("-ring-all")
     private var ringMain: [Bool] = [], ringFine = true          // every place, or while driving those about 12 m apart (ringMain); changed only while no picture of the ring is in the frame
     private var ringMix: [Int: (a: Int, b: Int, now: Float)] = [:], ringStood: Double = 0, ringSaw: Double = 0, ringSwing: Float = 1, ringMiss = 0, ringMissing = false
@@ -2740,24 +2742,25 @@ final class Playback {
             lookForRoom(); let much: Bool = !easy && ringMost > 900_000_000 && !ringFifo; var on: Float = min(much ? 260 : 150, (much ? 40 : 26) + fore * (much ? 3.2 : 2.5)), back: Float = min(60, (much ? 34 : 14) + aft * 2.5)          // (looking back, what he has just passed is what he sees)
             if ringLate { on = min(60, 10 + fore * 1.5); back = min(20, 10 + aft * 1.5) }
             let around: Float = l[l.count - 1].v.s - l[0].v.s + 6
+            let every: Bool = oldLoad || ringDense || abs(speed) < 45          // (above 160 km/h with the camera swung every six metres: a picture has its part for a quarter of a second at least, and at 300 km/h those three metres apart were past after a thirtieth)
             if !idle, want > 0 || abs(rest) < 40 {
                 for j in 0..<l.count {
                     var d: Float = l[j].v.s - l[k].v.s - off; if loops, d < -around * 0.5 { d += around }
                     if d > on + 14 || d < -back - 8 { continue }
                     let some: Bool = (ringFine && !easy) || ringMain[j]          // (one that is here and near is not taken out of a frame)
                     for line in ring where j < line.count {
-                        let sees: Bool = camSees(line[j]), wanted: Bool = some || (besideRoad(line[j]) && (!easy || ringSix[j])) || (abs(swung) > (ringFifo ? 0.15 : 0.04) && sees); if !wanted && abs(d) > 20 { continue }
+                        let sees: Bool = camSees(line[j]), wanted: Bool = some || (besideRoad(line[j]) && (!easy && every || ringSix[j])) || (abs(swung) > (ringFifo ? 0.15 : 0.04) && sees && (every || ringSix[j])); if !wanted && abs(d) > 20 { continue }
                         names.insert(line[j].v.name); if wanted && d <= on && d >= -back { ask.append(((d >= 0 ? d : -d * 1.3) + (ringFifo || sees || abs(swung) < 0.04 || d >= 0 && d < 14 ? 0 : 25), line[j])) }
                     }
                 }
             }
             if !noFarRow, !ringOld, !farRow.isEmpty {          // (the far lane's row, as far ahead; fast, every other one of them)
                 let here: Float = l[k].v.s + off; var askFar: [(Float, RingView)] = []; let toLeft: Float = -(car.x - l[k].car.x) * sin(l[k].yaw) + (car.y - l[k].car.y) * cos(l[k].yaw), later: Float = ringFifo || toLeft > 0.8 ? 0 : 40          // (from the near lane they are not looked at yet: after those that are)
-                let some: Bool = easy && toLeft <= 0.8          // (of the far lane only its own view of the road, every 12 m, so that it is there the moment he pulls over)
+                let some: Bool = (easy || !every) && toLeft <= 0.8          // (of the far lane only its own view of the road, every 12 m, so that it is there the moment he pulls over)
                 for (n, q) in farRow.enumerated() {
                     if some, !oldLoad, !(n < farMain.count && farMain[n]) { if ringNow != nil, q.v.s - here < 20, q.v.s - here > -20 { names.insert(q.v.name) }; continue }
                     var d: Float = q.v.s - here; if loops, d < -around * 0.5 { d += around }; if d > on + 8 || d < -back - 4 { continue }
-                    names.insert(q.v.name); if d > on || d < -back || (abs(speed) > 45 && n % 2 == 1 && d > 12 && (oldLoad || !some)) || (oldLoad && some && n % 6 != 0) { continue }; askFar.append(((d >= 0 ? d : -d * 1.3) + later, q))
+                    names.insert(q.v.name); if d > on || d < -back || (abs(speed) > 45 && n % 2 == 1 && d > 12 && (oldLoad || !some)) || (oldLoad && easy && toLeft <= 0.8 && n % 6 != 0) { continue }; askFar.append(((d >= 0 ? d : -d * 1.3) + later, q))
                 }
                 ask += askFar
             }
@@ -2770,7 +2773,7 @@ final class Playback {
             // of the road far ahead. Reckoned with the packs' own sizes at 300 km/h, each picture four times as slow as usual: 31 % of what the camera looked at came too late, now 1 %. -ring-fifo: as before)
             lock.lock(); var waits: Int = max(0, ringAsked.count - ringErrors); lock.unlock()          // (one that could not be read stays among them)
             // (and never more than so many megabytes a second while he drives, but for what is wanted within the next moment: what lies farther off is fetched evenly, not all at once when he lays a finger down. -ring-rate N: N MB a second)
-            let rate: Float = ringRate > 0 ? ringRate : (abs(speed) < 1 ? 600 : (easy ? 150 : 300)); ringPurse = min(rate * 0.25, ringPurse + rate * 6 * dt); let paced: Bool = !oldLoad && !ringFifo, soon: Float = max(near, abs(speed) * 0.35)
+            var rate: Float = easy ? 150 : 300; if abs(speed) < 1 { rate = 600 }; if ringRate > 0 { rate = ringRate }; let more: Float = rate * 6 * dt; ringPurse = min(rate * 0.25, ringPurse + more); let paced: Bool = !oldLoad && !ringFifo, soon: Float = max(near, abs(speed) * 0.35)
             for q in ask where q.0 < near || have < ringMost { if paced, ringPurse <= 0, q.0 > soon { break }; if !ringFifo { lock.lock(); let known: Bool = ringHeld[q.1.v.name] != nil || ringAsked.contains(q.1.v.name); lock.unlock(); if known { continue }; if waits >= 30 { break }; waits += 1 }; let px: Int = q.1.size.0 * q.1.size.1, cut: Int = (q.1.v.front + q.1.v.back) * 20; ringPurse -= Float(px / 2 + cut) * 1e-6; loadRing(q.1.v, turn: false, size: q.1.size) }
             if !turnsAsked, roadAsked || drawnFor > 1.5 { turnsAsked = true; if real == nil { for q in turns { loadRing(q.c.view, turn: true) } } }          // (the car's own pictures stay, all of them; the car lit live asks for none)
         }
