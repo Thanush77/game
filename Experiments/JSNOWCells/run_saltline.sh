@@ -28,6 +28,12 @@ if [[ -f $ROOT/Reports/local/saltline-lane/TG_CHECK ]]; then
   mv -f $ROOT/Reports/local/saltline-lane/TG_CHECK $ROOT/Reports/local/saltline-lane/TG_CHECK.done
   "$ROOT/Reports/local/webkit-memory-20261014/game 2/.telegram-test-venv/bin/python" $HERE/saltline_telegram.py; exit 0
 fi
+# Lane file SAFETY ("save" or "check"): restore_mac.sh, the safety copy in ~/saltline-keep on this Mac (clones: no room taken; nothing is deleted or sent); nothing else is done
+if [[ -f $ROOT/Reports/local/saltline-lane/SAFETY ]]; then
+  WHAT=$(head -1 $ROOT/Reports/local/saltline-lane/SAFETY | tr -cd 'a-z'); mv -f $ROOT/Reports/local/saltline-lane/SAFETY $ROOT/Reports/local/saltline-lane/SAFETY.done
+  [[ $WHAT == save || $WHAT == check ]] || { echo "SAFETY says neither save nor check"; exit 1 }
+  bash $HERE/restore_mac.sh $WHAT; R=$?; echo "--- the copy"; ls -la $HOME/saltline-keep | awk '{print $1,$5,$9}'; df -h $HOME | tail -1; exit $R
+fi
 # Lane file TG_SEND: the whole game goes from this Mac into Andrew's own Saved Messages (saltline_telegram.py send: every file checked first, then packs of 64 MB, the list last, then the
 # check). Nothing is built, the phone is not touched. Its first line may say what to do: "send" (the default), "check" or "plan" (Telegram not touched), then --minutes N, --fetch N|all,
 # --list FILE. The word "beside" anywhere in it: it runs by itself in the background, so that the lane is free for builds (its lines then go to tg-send.log, not last.log).
