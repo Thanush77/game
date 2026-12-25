@@ -132,7 +132,7 @@ final class SLFilm {
             cb.addCompletedHandler { _ in
                 self.queue.async {
                     withExtendedLifetime(held) {
-                        var tries = 0; while let i = self.input, !i.isReadyForMoreMediaData, tries < 2000 { usleep(1000); tries += 1 }
+                        var tries = 0; while let i = self.input, !i.isReadyForMoreMediaData, tries < 20000 { usleep(1000); tries += 1 }
                         if self.adaptor?.append(b, withPresentationTime: CMTime(value: CMTimeValue(n), timescale: 120)) != true { NSLog("CELLS FILM frame %lld not written: %@", Int64(n), "\(String(describing: self.writer?.error))") }
                     }
                     self.room.signal(); self.group.leave()

@@ -1,6 +1,6 @@
-# SALTLINE itself in a cloud Mac's iPhone simulator, with the kilometre's pictures out of this repository: films of the real shaders, frame by frame, without the iPhone.
+# SALTLINE itself as a program on a cloud Mac (the iPhone simulator cannot read the picture being drawn), with the kilometre's pictures out of this repository: films of the real shaders, frame by frame, without the iPhone.
 #   git push -f origin HEAD:refs/heads/sim-try/<name>; what to film: Experiments/JSNOWCells/check/sim/RUN (a line of launch arguments for each launch). The films: branch sim-films-<name>
-name: SALTLINE in the simulator
+name: SALTLINE films without the iPhone
 on:
   push:
     branches: ['sim-try/**']
@@ -24,10 +24,11 @@ jobs:
       - name: Build
         run: |
           mkdir -p ~/out; pip3 install --break-system-packages -q numpy opencv-python-headless scipy 2>&1 | tail -1
-          time python3 Experiments/JSNOWCells/check/sim/build.py /tmp/JSNOWCells.app ~/out/build.txt
+          xcrun -sdk macosx swiftc Experiments/JSNOWCells/check/sim/fetch_test.swift -o /tmp/ft && /tmp/ft | tee ~/out/chip.txt
+          time python3 Experiments/JSNOWCells/check/sim/build.py /tmp/JSNOWCells.app ~/out/build.txt mac 2>&1 | tee ~/out/build-says.txt; test -f /tmp/JSNOWCells.app/Contents/MacOS/JSNOWCells
       - name: Film
         env: { GH_TOKEN: '${{ github.token }}' }
-        run: Experiments/JSNOWCells/check/sim/run.sh /tmp/JSNOWCells.app > ~/out/run.txt 2>&1 || true; tail -60 ~/out/run.txt
+        run: Experiments/JSNOWCells/check/sim/run.sh /tmp/JSNOWCells.app mac > ~/out/run.txt 2>&1 || true; tail -60 ~/out/run.txt
       - name: Publish
         if: always()
         run: |

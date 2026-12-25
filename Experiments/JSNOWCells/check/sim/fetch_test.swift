@@ -1,0 +1,5 @@
+import Metal
+let d = MTLCreateSystemDefaultDevice()!; print("device:", d.name, "apple", (1...9).filter { d.supportsFamily(MTLGPUFamily(rawValue: 1000 + $0)!) }, "mac2", d.supportsFamily(.mac2), "metal3", d.supportsFamily(.metal3), "programmable blending:", d.supportsRasterizationRateMap(layerCount: 1), d.hasUnifiedMemory)
+let src = "#include <metal_stdlib>\nusing namespace metal; vertex float4 v(uint i [[vertex_id]]) { return float4(i == 1 ? 3.0 : -1.0, i == 2 ? 3.0 : -1.0, 0, 1); } fragment half4 f(half4 a [[color(0)]]) { return a * 0.5h + 0.25h; }"
+do { let l = try d.makeLibrary(source: src, options: nil); let p = MTLRenderPipelineDescriptor(); p.vertexFunction = l.makeFunction(name: "v"); p.fragmentFunction = l.makeFunction(name: "f"); p.colorAttachments[0].pixelFormat = .bgra8Unorm; _ = try d.makeRenderPipelineState(descriptor: p); print("READING THE PICTURE BEING DRAWN: yes") } catch { print("READING THE PICTURE BEING DRAWN: no", error) }
+let t = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .astc_6x6_ldr, width: 60, height: 60, mipmapped: false); print("ASTC:", d.makeTexture(descriptor: t) != nil)
