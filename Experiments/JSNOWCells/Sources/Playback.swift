@@ -758,13 +758,16 @@ final class Playback {
     vertex RDV rd_vert(uint vid [[vertex_id]], const device RDC *c [[buffer(0)]], constant RDU &u [[buffer(1)]]) { RDV r; r.at = float3(c[vid].at); r.sl = float2(c[vid].sl); r.dir = float2(c[vid].dir); r.position = u.vp * float4(r.at * 39.3700787, 1.0); r.position.z = r.position.w - 9.6; return r; }
     struct SHR { half4 mean [[color(1)]]; half2 w [[color(3)]]; float depth [[depth(any)]]; };
     fragment SHR rd_frag(RDV in [[stage_in]], constant RDU &u [[buffer(1)]], texture2d_array<half> road [[texture(0)]]) {
-        constexpr sampler sm(filter::linear, mip_filter::linear, max_anisotropy(6), address::clamp_to_edge);
+        constexpr sampler sm(filter::linear, mip_filter::linear, max_anisotropy(16), address::clamp_to_edge);
         float3 d = in.at - u.eye.xyz; float far = length(d), grain = fract(52.9829189 * fract(dot(in.position.xy, float2(0.06711056, 0.00583715))));
         float2 uv = float2((in.sl.y - u.a.w) / u.b.x, (in.sl.x - u.a.x) / u.a.z), dx = dfdx(uv), dy = dfdy(uv);
         if (far > u.b.y * mix(0.6, 1.0, grain) || in.sl.y < -3.18 || in.sl.y > 6.85) discard_fragment();
         float k = clamp(floor((in.sl.x - u.a.x - 0.5 * (u.a.z - u.a.y)) / u.a.y), 0.0, float(road.get_array_size() - 1)); uv.y -= k * u.a.y / u.a.z; if (uv.y < 0.0 || uv.y > 1.0) discard_fragment();
         half3 c = road.sample(sm, uv, uint(k), gradient2d(dx, dy)).rgb; if (c.g < 0.02h) discard_fragment(); float2 way = normalize(in.dir);
-        float e = rg_sheen(d / far) - rg_sheen(float3(way * 0.943858, -0.330350)); c *= mix(half(clamp(exp(e), 0.7, 1.4)), 1.0h, smoothstep(0.50h, 0.80h, c.g)); if (u.b.w > 0.0) c = cl_on(c, half(cl_take(in.at.xy, far, u.b.w, u.b.z)));
+        float e = rg_sheen(d / far) - rg_sheen(float3(way * 0.943858, -0.330350));
+        // (the air before it, and what the sheen leaves over far out, so that the sheet and the pictures beyond it are one road: fitted to 330,000 places of road in 310 pictures; without it the sheet was 2 to 9 % darker there and less blue)
+        if (u.eye.w > 1.5) { float a = smoothstep(8.0, 30.0, far); e += a * (0.017 + d.x / far * (d.y < 0.0 ? 0.12 : 0.05) * d.y / far); c.b *= half(1.0 + 0.04 * a); }
+        c *= mix(half(clamp(exp(e), 0.7, 1.4)), 1.0h, smoothstep(0.50h, 0.80h, c.g)); if (u.b.w > 0.0) c = cl_on(c, half(cl_take(in.at.xy, far, u.b.w, u.b.z)));
         SHR o; o.mean = half4(c, 1024.0h); half near = sh_near(in.position.z); o.w = half2(near, 0.0h); o.depth = rd_depth(float(near)); return o; }
     // Who could not have seen a thing has no say about it (25 December). The nearest picture looks past a pole that stands just outside its own frame and shows the sea there; the pole, seen by one taken
     // further off, counted nought beside it: poles, trunks and posts were half see-through or gone while the camera was swung. So: what stands nearer than what is shown, at a place that no better picture has
@@ -1009,7 +1012,7 @@ final class Playback {
     private var roadSheet: RoadSheet?; private static let roadAlways: Bool = LaunchArgs.all.contains("-road-always")
     /// -sea-squares: the pictures' own cloud shadows and guesses on the live sea, as until 25 December, 07:00 (dark squares).
     static let seaSquares: Bool = LaunchArgs.all.contains("-sea-squares")
-    private static let roadFar: Float = { let a: [String] = LaunchArgs.all; if let k = a.firstIndex(of: "-road-far"), k + 1 < a.count, let x = Float(a[k + 1]) { return x }; return 26 }()
+    private static let roadFar: Float = { let a: [String] = LaunchArgs.all; if let k = a.firstIndex(of: "-road-far"), k + 1 < a.count, let x = Float(a[k + 1]) { return x }; return RoadSheet.near ? 26 : 50 }()
     /// What the wind moves and what is sea, by picture (playback/tags.py -> playback-car/tags.bin); -old-tags: the packs' own marks.
     private var tagAt: [String: [(set: Int, from: Int, count: Int)]] = [:], tagSets: [Data] = []          // (a picture that was cut anew has marks in two sets: those with as many marks as the picture has pieces are its own)
     /// (tags.json with tags.bin, and tags-1 to tags-4, each with what came later)

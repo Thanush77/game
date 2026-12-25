@@ -9,6 +9,9 @@ final class RoadSheet {
     private let sheet: MTLTexture, corners: MTLBuffer; private let rows: Int, from: Float, step: Float, long: Float, right: Float, wide: Float, first: Float, apart: Float
     private var ready = 0, all = 0; private let lock = NSLock(); private(set) var drawn = 0; private var centre: [SIMD2<Float>] = []
     var says: String { lock.lock(); defer { lock.unlock() }; return "\(ready) of \(all) pieces, drawn \(drawn)" }
+    /// -road-sheet-near: shown up to 26 m from the camera and without the air's light, as until 25 December, 11:00. Beyond it the single pictures lay bare: each time one gave way to the next the whole road from there on
+    /// went 10 levels lighter or darker in one frame, and a border of warm and bluish grey ran along with the camera.
+    static let near: Bool = LaunchArgs.all.contains("-road-sheet-near")
     init?(device: MTLDevice, folder: URL) {
         guard let j = try? Data(contentsOf: folder.appendingPathComponent("road.json")), let o = (try? JSONSerialization.jsonObject(with: j)) as? [String: Any], let data = try? Data(contentsOf: folder.appendingPathComponent("road.bin"), options: .alwaysMapped) else { return nil }
         func n(_ k: String) -> Float { return (o[k] as? NSNumber)?.floatValue ?? 0 }
@@ -40,7 +43,7 @@ final class RoadSheet {
         var best = 0, near: Float = 1e30; for (k, c) in centre.enumerated() { let q: Float = simd_length_squared(c - SIMD2<Float>(eye.x, eye.y)); if q < near { near = q; best = k } }; if near > 400 { return }
         let reach: Int = Int(far / apart) + 2, a: Int = max(0, best - reach), b: Int = min(rows - 1, best + reach); if b <= a { return }
         struct RDU { var vp: simd_float4x4; var eye, a, b: SIMD4<Float> }
-        var u = RDU(vp: vp, eye: SIMD4<Float>(eye, 1), a: SIMD4<Float>(from, step, long, right), b: SIMD4<Float>(wide, far, clock, cloud))
+        var u = RDU(vp: vp, eye: SIMD4<Float>(eye, RoadSheet.near ? 1 : 2), a: SIMD4<Float>(from, step, long, right), b: SIMD4<Float>(wide, far, clock, cloud))
         enc.setRenderPipelineState(pipe); enc.setDepthStencilState(depth); enc.setVertexBuffer(corners, offset: a * 2 * 28, index: 0); enc.setVertexBytes(&u, length: MemoryLayout<RDU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<RDU>.stride, index: 1)
         enc.setFragmentTexture(sheet, index: 0); enc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: (b - a + 1) * 2); drawn += 1
     }
