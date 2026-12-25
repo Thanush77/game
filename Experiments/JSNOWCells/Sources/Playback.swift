@@ -271,12 +271,12 @@ final class Playback {
         half g = max(c.g, 0.02h), leaf = smoothstep(0.04h, 0.22h, (c.g - c.b) / g) * smoothstep(-0.06h, 0.06h, (c.g - c.r) / g); half3 o = c * (1.0h - leaf * LEAF_DARK * (0.45h + 0.55h * smoothstep(0.10h, 0.55h, c.g)));
         o = mix(o, half3(dot(o, half3(0.25h, 0.60h, 0.15h))), leaf * LEAF_DARK * 0.5h); return o; }
     // ---- The film the finished picture is laid on (25 December, evening: Andrew, 19:52, "a more massive upgrade for the graphics"). One look at the pixel in the tile, when scenery, asphalt, shadows, smoke and car are there and before the instruments: all of
-    // them, however they were drawn, get the same. Against a photograph of such a road ours was milky: asphalt in the sun at 52 % grey, the sky at 68 %, the jungle's inside lit like its leaves. Now: shade deeper but not black (0.20 -> 0.16, 0.07 -> 0.06),
+    // them, however they were drawn, get the same. Against a photograph of such a road ours was milky: asphalt in the sun at 52 % grey, the sky at 68 %, the jungle's inside lit like its leaves. Now: shade deeper but not black (0.20 -> 0.165; below 0.07 as it was),
     // asphalt a little darker, the lightest tenth of the clouds held back so that they keep their folds, sunlit things a touch warmer, shade a touch cooler, blue sky and water deeper, leaves no greener than they were. What was white stays white.
-    // k: the curve over its own brightness (0.95 y (1-y) (y - 0.62) y / (y + 0.12) less a small dent under the clouds' light), as five products. In half precision off by less than half a step of the screen. -look X (0: as before)
+    // k: the curve over its own brightness (y (1-y) (y - 0.62) y y / (y y + 0.035) less a small dent under the clouds' light), as six products. In half precision off by less than half a step of the screen. -look X (0: as before)
     struct LKO { half4 colour [[color(0)]]; };
     fragment LKO lk_frag(PBF in [[stage_in]], constant float4 &much [[buffer(1)]], half4 now [[color(0)]]) {
-        half3 c = now.rgb; half y = dot(c, half3(0.25h, 0.62h, 0.13h)), u = 2.0h * y - 1.0h, k = ((((-0.2773h * u + 0.2986h) * u + 0.1406h) * u - 0.2640h) * u + 0.1522h) * u + 0.9509h, br = c.b - c.r;
+        half3 c = now.rgb; half y = dot(c, half3(0.25h, 0.62h, 0.13h)), u = 2.0h * y - 1.0h, k = (((((-0.3174h * u - 0.0553h) * u + 0.7041h) * u - 0.1833h) * u - 0.3117h) * u + 0.2160h) * u + 0.9453h, br = c.b - c.r;
         half shade = saturate(1.125h - 2.5h * y), lit = saturate(2.2h * y - 0.65h) * saturate(0.4h - 5.0h * br) * (1.0h - 0.5h * saturate(6.0h * y - 4.9h)), sky = saturate(6.0h * br - 0.35h) * saturate(4.0h * y - 1.4h), leaf = saturate(6.0h * (c.g - max(c.r, c.b))); shade *= shade;
         half3 o = c * (k * (1.0h - 0.05h * sky)) * (half3(1.0h) + shade * half3(-0.045h, -0.005h, 0.05h) + lit * half3(0.035h, 0.0h, -0.05h)); half l = dot(o, half3(0.25h, 0.62h, 0.13h));
         o = saturate(l + (o - l) * (1.10h + 0.12h * sky - 0.20h * leaf)); half grain = half((fract(52.9829189 * fract(dot(floor(in.position.xy), float2(0.06711056, 0.00583715)))) - 0.5) / 255.0);          // (half a step of the screen to and fro: no bands in the sky)
