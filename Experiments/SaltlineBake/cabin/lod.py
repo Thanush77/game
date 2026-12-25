@@ -12,7 +12,7 @@ L = ctypes.CDLL(SO); fp = lambda a: a.ctypes.data_as(ctypes.POINTER(ctypes.c_flo
 SECTORS, SUNS, SHOTS = 48, 24, 64; SUN = (-0.37489, 0.55580, 0.74198)
 class Car:
     def __init__(s, d):
-        j = s.j = json.load(open(d + '/car3.json')); b = open(d + '/car3.bin', 'rb').read(); s.bytes = len(b); n = s.n = j['corners']; C = s.C = np.frombuffer(b, dtype=[('at', '<i2', 4), ('n', '<i2', 4), ('l', 'u1', 4), ('s', '<u4')], count=n); k = j['solid'] + j['turns'] + j['glass']
+        j = s.j = json.load(open(d + '/car3.json')); b = open(d + '/car3.bin', 'rb').read(); s.bytes = len(b); s.sum = int(np.frombuffer(b, '<u4', len(b) // 4).sum(dtype=np.uint32)); n = s.n = j['corners']; C = s.C = np.frombuffer(b, dtype=[('at', '<i2', 4), ('n', '<i2', 4), ('l', 'u1', 4), ('s', '<u4')], count=n); k = j['solid'] + j['turns'] + j['glass']
         s.T = np.frombuffer(b, '<u4', k, n * 24).reshape(-1, 3).astype(np.int32); s.A = np.frombuffer(b, '<i2', offset=n * 24 + k * 4).reshape(j['frames'], j['arms'], 8); s.part = (C['at'][:, 3] & 31).astype(np.int32); s.mat = np.ascontiguousarray(C['at'][:, 3] >> 5, np.int32)
         s.P = np.ascontiguousarray(C['at'][:, :3] * 1e-4, np.float32); s.N = np.ascontiguousarray(C['n'][:, :3] / 32767., np.float32); s.light = np.ascontiguousarray(C['l'] / 255., np.float32); s.table = np.array(j['materials'], np.float32); s.names = j['names']; s.arms = np.where(s.part == 10)[0]; s.glass = s.table[s.mat, 7] == 1
         s.axles = np.array(j['axles'], np.float32); s.wheel = np.array(j['wheel'], np.float32); ax = np.array(j['axis']); s.axis = ax / np.linalg.norm(ax); s.head = np.array(j['head'], np.float32)
@@ -73,6 +73,6 @@ def main(d, out):
         for k, S in enumerate(x.map(lambda k: lit(car, rough, Vr, k, np.random.default_rng(900 + k)), range(SUNS))): R |= S.astype(np.uint32) << np.uint32(k)
     ever = (M[:ns + nt] != 0); print('never seen', int((~ever).sum())); cnt = lambda m, a, b: [int(((m[a:b] >> m.dtype.type(k)) & m.dtype.type(1)).sum()) for k in range(SECTORS if m is M else SUNS)]
     with open(out + '/less.bin', 'wb') as h: h.write(fine.astype('<u4').tobytes()); h.write(rough.astype('<u4').tobytes()); h.write(M[:ns + nt].astype('<u8').tobytes()); h.write(R.astype('<u4').tobytes())
-    a, b, c = cnt(M, 0, ns), cnt(M, ns, ns + nt), cnt(R, 0, len(rough)); json.dump(dict(car=car.bytes, corners=car.n, solid=ns, turns=nt, glass=ng, rough=len(rough), sectors=SECTORS, suns=SUNS, near=2.7, far=7.2, low=.8, high=3.05, sunHigh=SUN[2]), open(out + '/less.json', 'w'))
+    a, b, c = cnt(M, 0, ns), cnt(M, ns, ns + nt), cnt(R, 0, len(rough)); json.dump(dict(car=car.bytes, sum=car.sum, corners=car.n, solid=ns, turns=nt, glass=ng, rough=len(rough), sectors=SECTORS, suns=SUNS, near=2.7, far=7.2, low=.8, high=3.05, sunHigh=SUN[2]), open(out + '/less.json', 'w'))
     print('solid by sector', a, '\nturning', b, '\nfor the sun', c, '\n', os.path.getsize(out + '/less.bin') // 1024, 'KB', round(time.time() - t0), 's')
 if __name__ == '__main__': main(*sys.argv[1:3])

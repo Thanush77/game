@@ -83,7 +83,7 @@ final class RealCar {
             panos.sort { $0.s < $1.s }
         }
         if panos.count < 2 { no("no panoramas"); return nil }
-        if !LaunchArgs.all.contains("-car-full") { less = CarLess(device: device, folder: folder, carBytes: bin.count, corners: nv) }
+        if !LaunchArgs.all.contains("-car-full") { less = CarLess(device: device, folder: folder, car: bin, corners: nv) }
         queue.maxConcurrentOperationCount = 2; queue.qualityOfService = .userInitiated; RealCar.says = "ready"
         NSLog("CELLS PLAYBACK real car: %lld corners, %lld solid, %lld turning and %lld glass triangles, %lld panoramas", Int64(nv), Int64(ns / 3), Int64(nt / 3), Int64(ng / 3), Int64(panos.count))
     }
@@ -340,11 +340,14 @@ final class CarLess {
     struct List { let buffer: MTLBuffer; let solid: Int; let turning: Int; let whole: Bool; var count: Int { return solid + turning } }          // (corners, not triangles)
     static var says = "not asked"
     let glass: MTLBuffer, glassCount: Int; private let whole: List, sides: [List], suns: [List], wholeSun: List; private let near: Float, far: Float, low: Float, high: Float, sunHigh: Float
-    init?(device: MTLDevice, folder: URL, carBytes: Int, corners: Int) {
+    init?(device: MTLDevice, folder: URL, car: Data, corners: Int) {
         guard let d = try? Data(contentsOf: folder.appendingPathComponent("less.json")), let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any], let bin = try? Data(contentsOf: folder.appendingPathComponent("less.bin"), options: .mappedIfSafe) else { CarLess.says = "no less.json, less.bin"; return nil }
         func n(_ k: String) -> Int { return (j[k] as? NSNumber)?.intValue ?? 0 }; func f(_ k: String) -> Float { return (j[k] as? NSNumber)?.floatValue ?? 0 }
         let ns: Int = n("solid"), nt: Int = n("turns"), ng: Int = n("glass"), nr: Int = n("rough"), ks: Int = n("sectors"), kr: Int = n("suns")
-        guard n("car") == carBytes, n("corners") == corners else { CarLess.says = "of another car3.bin (\(n("car")) against \(carBytes))"; return nil }
+        // (made from this very car3.bin? its size, and the sum of its 32-bit words)
+        let words: Int = car.count / 4; let sum: UInt32 = car.withUnsafeBytes { (raw: UnsafeRawBufferPointer) -> UInt32 in
+            guard let b = raw.baseAddress else { return 0 }; let w: UnsafePointer<UInt32> = b.assumingMemoryBound(to: UInt32.self); var t: UInt32 = 0; for k in 0..<words { t = t &+ w[k] }; return t }
+        guard n("car") == car.count, n("corners") == corners, n("sum") == Int(sum) else { CarLess.says = "of another car3.bin (\(n("car")) bytes, sum \(n("sum")); here \(car.count), \(sum))"; return nil }
         let all0: Int = ns + nt + ng + nr, turned0: Int = ns + nt; let whole0: Int = all0 * 12 + turned0 * 8 + nr * 4
         guard ns > 0, nt > 0, ng > 0, nr > 0, ks > 0, ks <= 64, kr > 0, kr <= 32, bin.count == whole0 else { CarLess.says = "numbers: \(ns) \(nt) \(ng) \(nr) \(ks) \(kr) in \(bin.count)"; return nil }
         near = f("near"); far = f("far"); low = f("low"); high = f("high"); sunHigh = f("sunHigh")
