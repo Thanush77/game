@@ -45,16 +45,13 @@ def broad(seed=11):
         for side in (-0.78, 0.78): T += np.exp(-((l[None] - mid - side - way) / 0.23) ** 2)
         L -= 0.034 * np.exp(-((l[None] - mid) / 0.20) ** 2) * (1 + 0.3 * noise(rng, h, w, 150, 12))
     L -= 0.062 * T * (1 + 0.25 * noise(rng, h, w, 120, 12)); G -= 0.22 * T; edge = np.clip((np.abs(l - 1.80) - 3.75) / 0.5, 0, 1)[None]; L += 0.035 * edge * (1 + 0.5 * noise(rng, h, w, 50, 20)); G += 0.12 * edge
-    # repairs: cut out straight, filled with newer (darker) or older mix, their rim sealed with bitumen
+    # (no repairs with straight edges: 25 December, afternoon: in the films their rectangles looked like faults and shadows on the street, which is what Andrew had asked to be rid of)
     seal = np.zeros((h, w), np.float32); ragged = noise(rng, h, w, 5, 5)
-    for y, a, long, wide, tone, rough in ((420, -1.62, 300, 1.75, 0.89, 0.70), (1500, 2.06, 760, 1.45, 0.915, 0.8), (2990, -0.35, 170, 1.75, 0.885, 0.70), (4180, 2.06, 260, 3.10, 1.085, 1.15), (5250, -1.70, 980, 0.95, 0.915, 0.8), (6680, 3.75, 420, 1.40, 0.89, 0.7), (7560, 0.05, 280, 1.55, 1.07, 1.2), (3560, -3.30, 90, 10.0, 0.90, 0.8)):
-        x0, x1 = col(a), col(a + wide); M = np.zeros((h, w), np.float32); q = np.array([[x0, y], [x1, y + rng.integers(-5, 6)], [x1 + rng.integers(-4, 5), y + long], [x0 + rng.integers(-4, 5), y + long + rng.integers(-5, 6)]], np.int32); cv2.fillPoly(M, [q], 1.0, cv2.LINE_AA); M = np.clip((blur(M, 5, False) - 0.5) * 4 + 0.5 + 0.35 * ragged * (np.abs(blur(M, 5, False) - 0.5) < 0.45), 0, 1)          # (its corners rounded, its edge a little frayed)
-        L = L * (1 - M) + (1 + (L - 1) * 0.7 + 0.022 * noise(rng, h, w, 30, 30)) * tone * M; G = G * (1 - M) + rough * M; r = np.zeros_like(M); cv2.polylines(r, [q], True, 1.0, 7, cv2.LINE_AA); r = np.clip(blur(r, 1.6, False) * 1.5 + 0.28 * ragged * (r > 0), 0, 1); seal = np.maximum(seal, r * np.clip(0.80 + 0.40 * noise(rng, h, w, 40, 40), 0.15, 1))
     # the seam where the two lanes were laid, now and then filled; cracks that were filled
     s = np.zeros((h, w), np.float32); xs = col(1.98) + 2.5 * noise(rng, h, 1, 60, 1)[:, 0]; line(s, [(xs[k % h], k) for k in range(0, h + 1, 32)], 2); seal = np.maximum(seal, 0.55 * s * np.clip(0.4 + 0.9 * noise(rng, h, 1, 220, 1), 0, 1))
     for x, y, dx, dy, n in ((-1.5, 1120, 1, 0.10, 26), (0.5, 2250, 0.1, 1, 34), (4.9, 2700, -1, 0.16, 24), (3.0, 3600, 0.05, 1, 30), (-1.7, 4830, 1, -0.05, 36), (1.1, 6210, -0.12, 1, 28), (5.2, 7150, -1, 0.07, 30), (-0.8, 7980, 0.08, 1, 22)):
         s = np.zeros((h, w), np.float32); p = walk(rng, col(x), y, dx, dy, n, 9, 0.30); line(s, p, np.clip(3.6 + rng.normal(0, 0.8, n), 2, 5)); seal = np.maximum(seal, s)
-    seal = blur(seal, 0.7, False) * np.clip(1 + 0.12 * ragged, 0, 1); L = L * (1 - seal) + 0.66 * seal; G = G * (1 - seal) + 0.25 * seal
+    seal = blur(seal, 0.7, False) * np.clip(1 + 0.12 * ragged, 0, 1); L = L * (1 - seal) + 0.78 * seal; G = G * (1 - seal) + 0.25 * seal
     # fine cracks, open: along the tracks, across, and here and there a net of them
     c = np.zeros((h, w), np.float32)
     for _ in range(34): x = rng.choice([-0.8, 0.78, 2.8, 4.4, 1.6, -1.6]) + rng.normal(0, 0.12); line(c, walk(rng, col(x), rng.uniform(0, h), rng.normal(0, 0.1), 1, int(rng.integers(20, 90)), 5, 0.55), 1)
