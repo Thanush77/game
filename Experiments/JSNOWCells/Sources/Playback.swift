@@ -2034,11 +2034,12 @@ final class Playback {
     /// The last frame showed what lies beyond the end already: nothing has to be hidden as the car is set back to the start (Drive.swift).
     var joined: Bool { return CACurrentMediaTime() - joinSeen < 0.05 }
     /// The first picture as it stands beyond the end of the last: turned the way the road runs there, 0.75 m before the last picture's place (so far ahead of the first the car is set down: Drive.swift), and tilted by and by as the road climbs there
+    /// (0.105 m to the left: so far apart lie the white lines of the two pictures, measured from 5 to 10 m off)
     /// (4.8 % at the end, level at the start: at once that would be a step of 87 pixels at the horizon). back: metres to go.
     private func beyond(_ back: Float) -> View {
         let e: View = views[views.count - 1], o: View = views[0]; let flat: SIMD3<Float> = simd_normalize(SIMD3<Float>(e.forward.x, e.forward.y, 0)); let pe: Float = asin(max(-1, min(1, e.forward.z))), po: Float = asin(max(-1, min(1, o.forward.z)))
         let q: Float = max(0, min(1, (100 - back) / 98)), tilt: Float = q * q * (3 - 2 * q), p: Float = po + (pe - po) * tilt; let f: SIMD3<Float> = flat * cos(p) + SIMD3<Float>(0, 0, sin(p)); let right: SIMD3<Float> = simd_normalize(e.right)
-        return View(name: o.name, s: o.s, pos: e.pos - flat * 0.75, right: right, up: simd_cross(right, f), forward: f, front: o.front, edge: o.edge, back: o.back)
+        return View(name: o.name, s: o.s, pos: e.pos - flat * 0.75 - right * 0.105, right: right, up: simd_cross(right, f), forward: f, front: o.front, edge: o.edge, back: o.back)
     }
     /// How much of it is to be seen now (0 to 1: from 170 to 100 m before the end), and how far it is to the end.
     private func joinWish(_ a: Int, _ b: Int) -> (Float, Float) {
