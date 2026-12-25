@@ -640,6 +640,31 @@ final class Playback {
         const half3 S = half3(0.8469h, 0.8164h, 0.7617h), A = half3(0.1531h, 0.1836h, 0.2383h); half3 k = clamp((A + S * is) / (A + S * was), 0.45h, 2.2h);
         o.colour.rgb = pz_shown(pz_light(now.rgb) * pow(k, half3(0.8h))); return o;
     }
+    // ---- The street's asphalt from near by (Asphalt.swift; asphalt.py says what lies in the two maps)
+    struct ASU { float4x4 vp; float4 eye; float4 way; };          // (way: how far the car goes while the shutter is open, how strong)
+    struct ASV { float4 position [[position]]; float3 v; float2 g; float2 dir; };
+    vertex ASV as_vert(uint vid [[vertex_id]], const device PYC *c [[buffer(0)]], constant ASU &u [[buffer(1)]]) { ASV r; float3 at = float3(c[vid].at); r.v = at - u.eye.xyz; r.g = float2(c[vid].uv); r.dir = float2(c[vid].dir); r.position = u.vp * float4(at * 39.3700787, 1.0); r.position.z = r.position.w - 0.8 * 14.8; return r; }
+    // now: what the picture shows there; g: metres (to the left of the pictures' line, along the road); dx, dy: how far one pixel goes there; v: from the eye to it (metres); way: which way the road runs; open: how far the car goes while the shutter is open (m); much: how strong
+    static inline half3 as_road(half3 now, float2 g, float2 dx, float2 dy, float3 v, float2 way, float open, half much, texture2d<half> fine, texture2d<half> broad) {
+        constexpr sampler fs(filter::linear, mip_filter::linear, address::repeat, max_anisotropy(16)), bs(filter::linear, mip_filter::linear, s_address::clamp_to_edge, t_address::repeat, max_anisotropy(16));
+        // (the shutter: the pixel's print on the road drawn out by the way the car goes meanwhile; the chip's own long filter then takes the mean along it: nothing flickers however fast the stones pass)
+        if (abs(dx.y) > abs(dy.y)) { dx.y += dx.y < 0.0 ? -open : open; } else { dy.y += dy.y < 0.0 ? -open : open; }
+        half low = min(now.r, min(now.g, now.b)), high = max(now.r, max(now.g, now.b)); half grey = 1.0h - smoothstep(0.10h, 0.20h, high - low), far = half(1.0 - smoothstep(55.0, 85.0, length(v))), rim = half(smoothstep(-3.36, -3.10, g.x) * (1.0 - smoothstep(6.45, 6.80, g.x)));
+        much *= grey * far * rim; if (much < 0.01h) return now;
+        half3 b = half3(broad.sample(bs, float2((g.x + 3.39) / 10.24, g.y / 81.92), gradient2d(dx / float2(10.24, 81.92), dy / float2(10.24, 81.92))).rgb);
+        half paint = smoothstep(0.70h, 0.84h, low), sun = smoothstep(0.24h, 0.42h, now.g); half light = b.r * 2.0h, wear = 0.095h; float3 more = float3(0.0);
+        float foot = max(length(dx), length(dy));
+        if (foot < 0.30) {          // (beyond that the stones are gone in their mean, and are not even looked up: from some 160 km/h on, everywhere)
+            half near = half(1.0 - smoothstep(0.18, 0.30, foot));
+            half4 f = half4(fine.sample(fs, g / 2.048, gradient2d(dx / 2.048, dy / 2.048))); half stones = (f.r * 2.0h - 1.0h) * (b.g * 1.6h) * near * mix(0.55h, 1.0h, sun); light *= 1.0h + stones * mix(0.42h, 0.12h, paint); wear = mix(0.095h, f.a, near);
+            // a stone's face that throws the sun into the eye: against how the picture has the level road there
+            float2 sl = (float2(f.gb) - 0.50196) / 0.8, left = float2(-way.y, way.x), slope = left * sl.x + way * sl.y; float3 h = normalize(float3(-0.37489, 0.55580, 0.74198) - normalize(v)); float2 need = -h.xy / max(h.z, 0.1) - slope, flat0 = h.xy / max(h.z, 0.1); float glint = exp(-14.0 * dot(need, need)) - exp(-14.0 * dot(flat0, flat0));
+            light *= 1.0h + half(0.22 * glint) * near * sun * (1.0h - paint) * b.g; }
+        half gone = clamp(wear * (0.15h + 1.7h * b.b), 0.0h, 0.90h) * smoothstep(0.66h, 0.80h, low);          // (worn paint: the road shows)
+        half3 c = now * mix(1.0h, light, much * mix(1.0h, 0.45h, paint)); c = mix(c, c * half3(0.56h, 0.555h, 0.54h), gone * much);
+        return c; }
+    fragment PYO as_frag(ASV in [[stage_in]], constant ASU &u [[buffer(1)]], texture2d<half> fine [[texture(0)]], texture2d<half> broad [[texture(1)]], half4 now [[color(0)]]) {
+        PYO o; o.colour = half4(as_road(now.rgb, in.g, dfdx(in.g), dfdy(in.g), in.v, normalize(in.dir), u.way.x, half(u.way.y), fine, broad), now.a); return o; }
     static inline float4 pz_sun(float4 c, float3 loc, bool rear, constant PBU &u, constant PKU &k, constant PZU &z, texture2d<half> road, texture2d<half> part, sampler s) {
         if (z.on.x < 0.5) return c;
         float4 at = float4(loc, 1.0); half now = road.sample(s, float2(dot(z.nowU, at), dot(z.nowV, at))).r, was = road.sample(s, float2(dot(z.wasU, at), dot(z.wasV, at))).r;
@@ -1089,6 +1114,7 @@ final class Playback {
             sampler = device.makeSamplerState(descriptor: sd); warm(.bgra8Unorm); warmRest(.bgra8Unorm); if !ring.isEmpty { warmRing(.bgra8Unorm) }
             if !LaunchArgs.all.contains("-no-sea-sheet") { for f in [levelFolder.appendingPathComponent("playback-car"), documents.appendingPathComponent("playback-car")] where seaSheet == nil { seaSheet = SeaSheet(device: device, folder: f) } }
             if !LaunchArgs.all.contains("-no-road-sheet") { for f in [levelFolder.appendingPathComponent("playback-car"), documents.appendingPathComponent("playback-car")] where roadSheet == nil { roadSheet = RoadSheet(device: device, folder: f) } }
+            for f in [levelFolder.appendingPathComponent("playback-car"), documents.appendingPathComponent("playback-car")] where asphalt == nil { asphalt = Asphalt(device: device, folder: f) }
             if !LaunchArgs.all.contains("-playback-old-shadow") || costRun { carShadow = CarShadow(device: device, levelFolder: levelFolder) }
         } catch { NSLog("CELLS PLAYBACK shader: %@", "\(error)"); return nil }
         NSLog("CELLS PLAYBACK views=%lld cars=%lld state=%@", Int64(views.count), Int64(cars.count), fetchState)
@@ -1604,7 +1630,7 @@ final class Playback {
     /// for a moment the first time it was needed).
     private func warmRest(_ format: MTLPixelFormat) {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let plain: [(String, String)] = [("pb_vert", "pba_frag"), ("pb_vert", "pbb_frag"), ("pb_full", "pb_mix"), ("pb_vert", "pba_cut"), ("pb_vert", "pbb_cut"), ("pb_full", "pb_blur"), ("pb_full", "pb_lay"), ("pb_full", "rg_mix"), ("pb_full", "pm_copy"), ("pb_full", "pm_mix"), ("py_vert", "py_frag"), ("ws_vert", "ws_frag"), ("ws_vert", "ws_other")]
+            let plain: [(String, String)] = [("pb_vert", "pba_frag"), ("pb_vert", "pbb_frag"), ("pb_full", "pb_mix"), ("pb_vert", "pba_cut"), ("pb_vert", "pbb_cut"), ("pb_full", "pb_blur"), ("pb_full", "pb_lay"), ("pb_full", "rg_mix"), ("pb_full", "pm_copy"), ("pb_full", "pm_mix"), ("py_vert", "py_frag"), ("as_vert", "as_frag"), ("ws_vert", "ws_frag"), ("ws_vert", "ws_other")]
             let laid: [(String, String)] = [("pm_vert", "pm_a"), ("pm_vert", "pm_b"), ("pk_vert", "rk_a"), ("pk_vert", "rk_b"), ("pk_vert", "pk_frag"), ("pu_vert", "pu_frag")]
             for n in plain { _ = self?.pipe(n.0, n.1, format) }
             for n in laid { _ = self?.pipe(n.0, n.1, format, blend: 1) }
@@ -2016,6 +2042,7 @@ final class Playback {
             livedIn = true; enc.setRenderPipelineState(f); enc.setDepthStencilState(depthFar); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         }
         swayShade(enc, vp, format)
+        layAsphalt(enc, vp, format, open: open > 1e-4 ? open : 0)
         // (what sliding tyres leave: Smoke.swift. The marks on the road, the car's shadow over them, the smoke the car hides, the car, the smoke before it)
         let traces: TyreTraces? = target.pixelFormat == .bgra8Unorm && !Playback.bare ? TyreTraces.shared : nil; traces?.road(enc, vp: vp, eye: lastPlace, deep: deep)
         if let st = stood, let c = thrown, let cs = carShadow { cs.lay(enc, c, st, vp: vp, eye: lastPlace, format: format, deep: deep, sampler: sm) }
@@ -2358,6 +2385,20 @@ final class Playback {
         enc.setRenderPipelineState(p); enc.setDepthStencilState(look); enc.setVertexBytes(at, length: at.count * 4, index: 0); enc.setVertexBytes(&u, length: MemoryLayout<PYU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<PYU>.stride, index: 1)
         lock.lock(); let busy: MTLTexture? = way.shadeAsked ? sunBusy : nil; lock.unlock(); enc.setFragmentTexture(busy ?? blank, index: 1)
         enc.setFragmentTexture(road, index: 0); enc.setFragmentSamplerState(sm, index: 0); enc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: n * 2); shadeSwayed += 1
+    }
+    /// The asphalt's stones, repairs and worn paint over the road within some 85 m of the camera (Asphalt.swift): a strip along the pictures' line, further that way where the camera looks. It reaches from the one rail's foot to the other's and no further.
+    private var asphalt: Asphalt?
+    private func layAsphalt(_ enc: MTLRenderCommandEncoder, _ vp: simd_float4x4, _ format: MTLPixelFormat, open: Float) {
+        guard let a = asphalt, let look = depthLook, views.count > 2, let p = pipe("as_vert", "as_frag", format) else { return }
+        let r = onRoad(lastPlace); let ahead: Float = camAhead.x * cos(r.yaw) + camAhead.y * sin(r.yaw); let from: Float = r.along - 48 + 36 * ahead, upTo: Float = r.along + 48 + 36 * ahead
+        var lo = 0, hi = views.count; while lo < hi { let m: Int = (lo + hi) / 2; if views[m].s < from { lo = m + 1 } else { hi = m } }
+        var at = [Float](), k: Int = max(0, lo - 1), n = 0; at.reserveCapacity(70 * 7); let base: Float = (r.along / 81.92).rounded(.down) * 81.92          // (small numbers: a pixel's step on the road is a millimetre)
+        while k < views.count, n < 35 {
+            let v: View = views[k], q0: SIMD3<Float> = views[max(0, k - 1)].pos, q1: SIMD3<Float> = views[min(views.count - 1, k + 1)].pos; let g = SIMD2<Float>(q1.x - q0.x, q1.y - q0.y); let w: SIMD2<Float> = g / max(simd_length(g), 0.01)
+            for l: Float in [6.80, -3.36] { at += [v.pos.x - w.y * l, v.pos.y + w.x * l, v.pos.z - 1.9, l, v.s - base, w.x, w.y] }
+            n += 1; if v.s > upTo { break }; k += 1
+        }
+        a.draw(enc, p, look, vp: vp, eye: lastPlace, corners: at, open: open)
     }
     /// How the car stands on the road the pictures show: its body as `alive` leans it (the same numbers: change them together), and the road's height
     /// and rise under it, from the pictures' own places (they were taken 1.9 m over the road, every 3 m along it).
@@ -3024,7 +3065,7 @@ final class Playback {
         if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "why": ["turned": whyRing.0, "tipped": whyRing.1, "beside": whyRing.2, "off": whyRing.3] as [String: Int], "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
         if let r = real { out["carWork"] = ["lists": CarLess.says, "trianglesNow": r.sentTriangles, "forItsShadow": r.sunTriangles, "shadowMaps": r.sunMaps, "framesOfTheWhole": r.wholeFrames] as [String: Any] }
         let maps: String = rates?.says ?? "none"; out["wayWork"] = ["maps": maps, "mapNow": rateShown, "sceneryNow": "\(shotSize.0) x \(shotSize.1)"] as [String: Any]
-        out["roadSheet"] = roadSheet?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0, "carKept": carKept, "sceneryKept": restKept] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["tagsMissing"] = tagsMissing; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns; out["sceneryMoved"] = ["frames": movedFrames, "late": notMoved.0, "pastTheRim": notMoved.1] as [String: Int]
+        out["roadSheet"] = roadSheet?.says ?? "none"; out["asphalt"] = asphalt?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0, "carKept": carKept, "sceneryKept": restKept] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["tagsMissing"] = tagsMissing; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns; out["sceneryMoved"] = ["frames": movedFrames, "late": notMoved.0, "pastTheRim": notMoved.1] as [String: Int]
         out["tyres"] = TyreTraces.shared?.status ?? ["says": "off"]
         out["realCar"] = ["says": RealCar.says, "frames": real?.drawn ?? 0, "held": real?.heldNow ?? 0, "panoramas": real?.panos.count ?? 0] as [String: Any]
         if let b = solid { out["solidCar"] = ["frames": b.frames, "maps": b.mapsDrawn, "above": b.highHeld.count] as [String: Any] }
