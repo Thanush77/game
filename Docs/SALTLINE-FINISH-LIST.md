@@ -1,4 +1,10 @@
-# STATE, 25 December, 15:40 (read this first)
+# STATE, 25 December, 16:40 (read this first)
+
+READY ON THE MAC (compiled 16:39, commit 17950c99; tags-7 in playback-car): as at 15:40 below, and without the yellow bend signs. When Andrew frees the phone: REQUEST = auto. First look at the films, only then hand it over.
+- Bend signs: every cloud machine had counted them from the start of its own stretch, so they stood somewhere else in every group of pictures: double, half see-through, gone while the camera turned. Taken out of 621 pictures by their exact places (playback/signs.py, signs.json; mark 3 in tags-7; workflow saltline-signs.yml). Checked on single pictures; the film is under way.
+- Car files in git: branch saltline-car-files-20261225 (all files the same as on the Mac); the store list renewed (13,920 files, 6.97 GB).
+
+# STATE, 25 December, 15:40
 
 READY ON THE MAC (compiled 15:2x, commit 8675ccdf, all packs to 2412268, tags-5, tags-6, asphalt.bin without the rectangular repairs): when Andrew frees the phone: REQUEST = auto. First look at the films (flash2.py), only then hand it over.
 Since 14:35: 989 of the 996 pictures are in (one place, about 6105, still rendering in run 51732529053); every second frame is moved at all speeds to 324 km/h (-half-to 0.17: as before; compare on the phone); no rectangular repairs in the asphalt.
