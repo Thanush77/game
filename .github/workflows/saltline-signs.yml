@@ -1,10 +1,10 @@
-# The bend signs' pieces marked in all pictures (playback/signs.py); the packs: check/sim/PACKS. Trigger: git push -f origin HEAD:refs/heads/signs/<name>. Answer: the run's artifact "signs" (tags-7.bin, tags-7.json)
+# The bend signs' pieces marked in all pictures (playback/signs.py); the packs: check/sim/PACKS. Trigger: git push -f origin HEAD:refs/heads/signs/<name>. Answer: branch saltline-signs-tags (tags-7.bin, tags-7.json)
 name: SALTLINE bend signs
 on:
   push:
     branches: ['signs/**']
 permissions:
-  contents: read
+  contents: write
 jobs:
   part:
     runs-on: ubuntu-latest
@@ -29,5 +29,6 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { path: parts }
       - run: pip3 install --break-system-packages -q numpy opencv-python-headless scipy; python3 Experiments/SaltlineBake/playback/signs.py join ~/out 7 parts
-      - uses: actions/upload-artifact@v4
-        with: { name: signs, path: ~/out, retention-days: 30 }
+      - run: |
+          cd ~/out && git init -q . && git add -A && git -c user.name=saltline-check -c user.email=check@users.noreply.github.com commit -qm "marks without the bend signs, ${GITHUB_SHA::8}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/saltline-signs-tags
