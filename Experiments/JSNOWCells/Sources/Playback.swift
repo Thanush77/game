@@ -1174,7 +1174,7 @@ final class Playback {
         float k = open ? 1.0 - smoothstep(0.040, 0.055, near) : 0.0; if (!open && part < 0.99 && near < 0.034 && z < 5.0) k = max(co_sandy(seen) * (1.0 - smoothstep(4.4, 5.0, z)), pb_wet(seen) * (1.0 - smoothstep(0.8, 1.3, z))) * (1.0 - smoothstep(0.029, 0.034, near));
         // (and what is seen through leaves close by: blades and the old water in one pixel. As much of it as is turquoise is the water)
         if (!open && part < 0.99 && k < 0.99 && near < 0.13) { const float blue = min(seen.y, seen.z) - seen.x; k = max(k, smoothstep(0.03, 0.16, blue) * smoothstep(0.30, 0.45, dot(seen, float3(0.3, 0.6, 0.1)))); if (near < 0.055) k = max(k, smoothstep(0.70, 0.85, min(seen.x, min(seen.y, seen.z))) * (1.0 - smoothstep(0.045, 0.055, near))); }
-        if (z < -1.5) k = 1.0;          // (under the water: a leaf's square that holds only sea: sh_edge_f)
+        if (z < -3.0 && near < 0.0035) k = 1.0;          // (under the water: a leaf's square that holds only sea: sh_edge_f)
         if (part + k <= 0.004) return mean; const float a = part + (1.0 - part) * k, sun = open || z < 1.3 ? 1.0 : mix(1.0, co_sun(seen), k * (1.0 - part)); const float4 r = co_shore(v, dx, dy, sun, part > 0.02 ? sea.xyz : float3(0.3, 0.5, 0.6), u, map, waves, coast, grit) * float4(1.0, 1.0, 1.0, u.live.x); if (r.w <= 0.0) return float4(mean.xyz + sea.xyz * part, mean.w);
         const float3 was = mean.xyz + sea.xyz * part, now = mean.xyz * (1.0 - k) + r.xyz * a; return float4(mix(was, now, mean.w <= 0.0 ? 1.0 : r.w), mean.w > 0.0 ? mean.w : 1.0); }
     // at speed: over the pictures' own shore, told by its colour alone (what stands before it, by the depth test). other: how much of the second view shows it too
