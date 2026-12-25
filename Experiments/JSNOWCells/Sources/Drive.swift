@@ -2680,6 +2680,9 @@ final class DriveMode {
                 camera.eye = chasing ? placeOf(chase.eye + (held.eye - eye) * near) : (eye + (held.eye - eye) * near) * inchesPerMetre
                 camera.yaw += held.yaw * near; camera.pitchUp += held.pitch * near
             }
+            if chasing, chase.steady {          // (at speed and looking down the road the camera turns no further than the road's own pictures reach)
+                let quick: Float = DriveCar.clamp((sp - 12) / 12, 0, 1) * max(0, 1 - swing / 0.06) * (1 - free); if quick > 0 { camera.yaw += pb.inside(eye: eye, yaw: camera.yaw, fov: fov) * quick }
+            }
             if seenOnly { camera.pitchUp -= pb.overTop(car: SIMD3<Float>(car.pos.x, car.pos.y, car.z), yaw: camera.yaw, pitch: camera.pitchUp, fov: fov) }          // (never past the upper edge of the pictures round the car)
         }
         if filmCam {                                                     // (for the pictures of the car from every side)

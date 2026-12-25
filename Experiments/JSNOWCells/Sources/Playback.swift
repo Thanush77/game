@@ -1444,6 +1444,12 @@ final class Playback {
         return (best, bd)
     }
     /// The chase camera's wish (metres, radians) brought softly within what the views can show: where it may stand, and what to add to its heading and pitch.
+    /// How much the camera has to turn back (rad) so that its frame stays within the road's own two pictures at speed: they are twice as cheap and whole (ringWants: beyond that the all-round drawing takes over). Softly from half of the way on.
+    func inside(eye: SIMD3<Float>, yaw: Float, fov: Float) -> Float {
+        guard !Playback.rimWide, views.count >= 2 else { return 0 }; let (best, bd) = nearest(eye); guard bd < 30 * 30, let (a, b, t) = stand(eye, views, near: best) else { return 0 }
+        let fw: SIMD3<Float> = views[a].forward + (views[b].forward - views[a].forward) * t; let off: Float = yaw - atan2(fw.y, fw.x); let dy: Float = atan2(sin(off), cos(off)), most: Float = max(0.012, turnRoom(fov).0 - 0.044)
+        return Playback.lean(dy, most * 0.5, most) - dy
+    }
     func hold(eye: SIMD3<Float>, yaw: Float, pitch: Float, fov: Float) -> (eye: SIMD3<Float>, yaw: Float, pitch: Float) {
         guard views.count >= 2 else { return (eye, 0, 0) }
         var eye = eye
@@ -2698,8 +2704,8 @@ final class Playback {
         }
         // The nearest ones, and as many more as it takes until every part of the frame, from its left edge to its right, is looked at by two of them. (24 December, 22:00: the five nearest often looked all to one side:
         // the frame's edge was a grey wall, though a picture of that place lay in memory.)
-        // (Fast, the pictures come in evenly along the road, none is hidden by a nearer one, and every one of them costs its whole frame: then one that looks at each part of the frame is enough, and four in all. -shots-many: as before)
-        let lean: Bool = quick > 0.5 && !Playback.shotsMany; let enough: Int = lean ? 1 : 2, cap: Int = lean ? 6 : 8, lowMost: Int = lean ? 1 : 2
+        // (Fast, the pictures come in evenly along the road, none is hidden by a nearer one, and every one of them costs its whole frame: four in all, and two looks at each part of the frame; with one look, as this morning, a rail 4 m off was gone for one to three frames wherever one picture's frame ended and the next one's began: the films of 25 December, 10:06. -shots-many: as before)
+        let lean: Bool = quick > 0.5 && !Playback.shotsMany; let enough: Int = 2, cap: Int = lean ? 7 : 8, lowMost: Int = lean ? 1 : 2
         let every: [One] = all
         var seenBy = [Int](repeating: 0, count: 24), taken = 0; let mostNow: Int = lean ? min(4, shotMost) : shotMost; var lows = 0
         all = all.filter { q in
