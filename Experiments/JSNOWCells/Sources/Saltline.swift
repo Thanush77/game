@@ -600,6 +600,7 @@ final class SLDissolve {
         var a: Float = alpha * alpha * (3 - 2 * alpha); let now: SIMD4<Float> = Playback.carBox; var fit: [SIMD4<Float>] = [SIMD4<Float>(0, 0, 1, 1), SIMD4<Float>(0, 0, 1, 1)]
         let wide0: Float = boxThen.z - boxThen.x, tall0: Float = boxThen.w - boxThen.y, wide1: Float = now.z - now.x, tall1: Float = now.w - now.y
         if SLDissolve.fits, wide0 > 0.05, wide1 > 0.05, tall0 > 0.05, tall1 > 0.05, abs(wide0 / wide1 - 1) < 0.12, abs(tall0 / tall1 - 1) < 0.2, abs(boxThen.x - now.x) < 0.08, abs(boxThen.y - now.y) < 0.12 { fit = [boxThen, now] }
+        else if SLDissolve.fits, wide0 > 0.05 || wide1 > 0.05 { rate = max(rate, 10) }          // (the camera swings round the car as it crosses the line: two cars were seen, one through the other, for four tenths of a second, film of 24 December, 22:13: then the old picture goes in one tenth)
         enc.setRenderPipelineState(pi); enc.setFragmentTexture(k, index: 0); enc.setFragmentBytes(&a, length: 4, index: 0); enc.setFragmentBytes(&fit, length: 32, index: 1)
         enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); enc.endEncoding()
     }

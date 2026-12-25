@@ -48,6 +48,12 @@
 //                        written out nor read back in between)
 //   -pb-no-residency     the pictures are not made ready for the GPU off the main thread
 //   -keep-level          the old level's tiles, pictures and mesh are loaded and kept, as before 24 December (App.swift, Surface.swift, Core.swift)
+// The picture while driving (25 December); each flag gives back what was before:
+//   -pb-no-even          the mix of two pictures is softer in its middle than at its ends (dull)
+//   -shots-nearest       swung round at speed, the nearest picture alone counts and gives way within a frame or two (chooseShots)
+//   -ring-fifo           the pictures round the car are read in the order they were asked for, all at once (swingRoom)
+//   -sea-slow-only       the live sea only below 40 km/h and with the camera swung round (choose, SeaSheet.lay); -sea-over-boats: waves run over boats and buoys
+//   -env-fixed           what the paint mirrors fades from one panorama to the next where it is (Real.swift, rz_way)
 // Outside the stretch that has views, or with the camera swung away from the road ahead, the frame is the level's own.
 // Files (playback/index.json, version 2): per view NAME.astc, NAME-b.astc (what lies behind) and NAME.q (the pieces, front ones
 // first); per place of the car NAME.astc (cut out, alpha), NAME-s.astc (what its shadow leaves of the road's light), NAME.q.
