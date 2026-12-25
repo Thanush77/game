@@ -1,0 +1,187 @@
+{
+  "assetErrors" : 0,
+  "auto" : true,
+  "backdrop" : true,
+  "battery" : 0.0099999997764825821,
+  "car" : true,
+  "carTriangles" : 217683,
+  "cpuMs" : {
+    "cubeSide" : 0,
+    "finish" : 0,
+    "frames" : 300,
+    "framesOver8ms" : 0,
+    "prefetch" : 0,
+    "scene" : 0,
+    "total" : 0,
+    "update" : 0,
+    "waitForScreen" : 0,
+    "worstFrame" : 0,
+    "worstGap" : 8.3333333333257542
+  },
+  "cubeSidePass" : {
+    "draws" : 0,
+    "drawsOutOfView" : 0,
+    "encodeMs" : 0,
+    "tiles" : 0,
+    "triangles" : 0
+  },
+  "drawable" : [
+    2868,
+    1320
+  ],
+  "drawCalls" : 0,
+  "drawsOutOfView" : 0,
+  "encodeThreads" : 1,
+  "framesPerSecond" : 120.00000000010914,
+  "gear" : 4,
+  "gpuBusyPercent" : 117.37050000009376,
+  "gpuMs" : 9.7808749999989182,
+  "gpuMsByPart" : {
+
+  },
+  "gpuMsLaps" : [
+
+  ],
+  "groundAlone" : true,
+  "groundFileMB" : 9.1260080000000006,
+  "heat" : 0,
+  "hitches" : {
+    "count" : 0,
+    "last" : [
+
+    ]
+  },
+  "laps" : 0,
+  "levelCopies" : 1,
+  "levelMemoryMB" : {
+    "compressedPictures" : 0,
+    "pictures" : 0,
+    "picturesLoaded" : 0,
+    "tilesCPU" : 0,
+    "tilesGPU" : 0
+  },
+  "lowPower" : false,
+  "memoryMB" : 1526.9895629882812,
+  "memoryRoomMB" : 2861,
+  "memoryTight" : 0,
+  "metalfx" : true,
+  "metalLink" : false,
+  "mirrorCube" : false,
+  "playback" : {
+    "asphalt" : "drawn 2451, 1.0",
+    "cars" : 334,
+    "draws" : 600,
+    "ease" : 1,
+    "framesFromLevel" : 0,
+    "framesFromViews" : 2451,
+    "framesWaitingForViews" : 5,
+    "framesWithCloudCar" : 0,
+    "framesWithNewPicture" : 158,
+    "framesWithOneViewLate" : 1,
+    "gpuAllocatedMB" : 1514,
+    "gpuMs95" : 12.945,
+    "gpuMsMedian" : 9.8450000000000006,
+    "gpuMsMedianNewPicture" : 10.525,
+    "gpuMsOnViewFrames" : 10.06,
+    "gpuMsWorstAfterStart" : 87.823583333317856,
+    "gpuMsWorstNewPicture" : 25.714249999964522,
+    "gpuMsWorstViewFrame" : 131.32499999999999,
+    "heldCount" : 334,
+    "heldMB" : 1151,
+    "lastReasonForLevel" : "",
+    "less" : {
+      "boxShare" : 0,
+      "carKept" : 0,
+      "sceneryKept" : 0
+    },
+    "liveCar" : false,
+    "loadErrors" : 78,
+    "mix" : 0.35699683427810669,
+    "newShaders" : true,
+    "onePass" : true,
+    "picture" : [
+      3264,
+      1536
+    ],
+    "piecesDrawn" : 121933,
+    "realCar" : {
+      "frames" : 0,
+      "held" : 0,
+      "panoramas" : 0,
+      "says" : "not begun"
+    },
+    "ringTurns" : 0,
+    "roadMB" : 1285,
+    "roadSheet" : "83 of 83 pieces, drawn 0",
+    "sceneryMoved" : {
+      "frames" : 1150,
+      "late" : 0,
+      "pastTheRim" : 0
+    },
+    "seaSheet" : "drawn 0, laid 2367, waves new",
+    "shadeSwayed" : 0,
+    "softPack" : true,
+    "state" : "local",
+    "tags" : 4352,
+    "tagsMissing" : 0,
+    "tyres" : {
+      "marksFrames" : 2379,
+      "mostPuffs" : 14,
+      "puffsDrawn" : 3503,
+      "says" : "ready",
+      "strips" : 12
+    },
+    "version" : 2,
+    "viewFramesTimed" : 2448,
+    "views" : 334,
+    "viewsOnGPU" : 334,
+    "way" : "as set",
+    "wayWork" : {
+      "mapNow" : -1,
+      "maps" : "2804 x 1256, 2624 x 1181, 2416 x 1120, 2248 x 1088",
+      "sceneryNow" : "0 x 0"
+    },
+    "wholeRoad" : true,
+    "wind" : 0.34999999403953552
+  },
+  "rayTiles" : 0,
+  "rayTracing" : false,
+  "rayTriangles" : 0,
+  "renderScale" : 1,
+  "roadLoadedAfter" : 0.31666668318212032,
+  "routeIndex" : 881,
+  "routePoints" : 929,
+  "rpm" : 6832.56494140625,
+  "sceneEncodeMs" : 0,
+  "screen" : [
+    1024,
+    768
+  ],
+  "screenHz" : 60,
+  "sound" : {
+    "counts" : {
+      "crack" : 7
+    },
+    "last" : [
+      "2.67 s crack 0.18: change up at full gas, 7295 rpm",
+      "4.08 s crack 0.18: change up at full gas, 7353 rpm",
+      "8.99 s crack 0.18: change up at full gas, 7539 rpm",
+      "10.42 s crack 0.18: change up at full gas, 7353 rpm",
+      "15.20 s crack 0.18: change up at full gas, 7543 rpm",
+      "16.62 s crack 0.18: change up at full gas, 7673 rpm",
+      "18.69 s crack 0.18: change up at full gas, 7474 rpm"
+    ],
+    "mask" : 0,
+    "old" : false
+  },
+  "speedKmh" : 186.13816833496094,
+  "steering" : {
+    "aloneDeg" : 0,
+    "heldDeg" : 0,
+    "pressedSeconds" : 0
+  },
+  "t" : 7.6749999999930196,
+  "tilesDrawn" : 0,
+  "tilesLoaded" : 0,
+  "trianglesDrawn" : 0
+}

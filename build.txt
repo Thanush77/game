@@ -1,0 +1,27 @@
+
+ 2148 |         let url = documents.appendingPathComponent("error.txt"); let old = (try? String(contentsOf: url)) ?? ""
+ 2711 |         let summary: [String: Any] = ["finished": true, "packs": done, "errors": (try? String(contentsOf: documents.appendingPathComponent("error.txt"))) ?? ""]
+ 2713 |         hud = "benchmark finished"; NSLog("CELLS FINISHED packs=%@ errors=%@", done.joined(separator: ","), ((summary["errors"] as? String) ?? "").replacingOccurrences(of: "\n", with: " | "))
+/tmp/simbuild/All.swift:18063:49: warning: capture of 'b' with non-sendable type 'CVPixelBuffer' (aka 'CVBuffer') in an isolated closure; this is an error in the Swift 6 language mode
+18063 |                         if self.adaptor?.append(b, withPresentationTime: CMTime(value: CMTimeValue(n), timescale: 120)) != true { NSLog("CELLS FILM frame %lld not written: %@", Int64(n), "\(String(describing: self.writer?.error))") }
+      |                                                 `- warning: capture of 'b' with non-sendable type 'CVPixelBuffer' (aka 'CVBuffer') in an isolated closure; this is an error in the Swift 6 language mode
+Undefined symbols for architecture arm64:
+  "_jn_bridge_entities", referenced from:
+  "_jn_bridge_get_angles", referenced from:
+  "_jn_bridge_set_angles", referenced from:
+  "_jn_bridge_view", referenced from:
+  "_jn_title_audio_copy", referenced from:
+  "_jn_title_close", referenced from:
+  "_jn_title_command", referenced from:
+  "_jn_title_error", referenced from:
+  "_jn_title_open", referenced from:
+  "_jn_title_pixels", referenced from:
+  "_jn_title_snapshot", referenced from:
+  "_jn_title_step", referenced from:
+  "_td_create_client_id", referenced from:
+  "_td_execute", referenced from:
+  "_td_receive", referenced from:
+  "_td_send", referenced from:
+clang: error: linker command failed with exit code 1 (use -v to see invocation)
+
+
