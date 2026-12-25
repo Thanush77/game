@@ -235,11 +235,15 @@ final class Playback {
         float h = mb_near(far, e, m), h1 = max(mb_near(far, e + g * 0.45, m), mb_near(far, e - g * 0.45, m)), h2 = max(mb_near(far, e + g * 0.9, m), mb_near(far, e - g * 0.9, m));
         h = min(max(h, max(h1 * 0.85, h2 * 0.55)), 0.35);
         float2 a = mb_at(d + m.way.xyz * (h * 0.5), m), b = mb_at(d - m.way.xyz * (h * 0.5), m), v = (b - a) * float2(0.5, -0.5), px = v * m.size.xy; float len = length(px);
+        // (m.ahead.w: two pictures laid half over one another are softer than either alone, by 8 to 13 % of the fine contrast: 18 times a second at 200 km/h the far road and its palms went dull and sharp again.
+        // What the mix takes is given back, so that it stays the same all the way from one picture to the next: Playback.evenNow)
+        half3 crisp = half3(0.0h); if (m.ahead.w > 0.001 && len < 4.0) { float2 r = 1.0 / float2(pic.get_width(), pic.get_height()); half3 mid = pic.sample(s, uv).rgb, round4 = (pic.sample(s, uv + r).rgb + pic.sample(s, uv - r).rgb + pic.sample(s, uv + float2(r.x, -r.y)).rgb + pic.sample(s, uv + float2(-r.x, r.y)).rgb) * 0.25h;
+            crisp = (mid - round4) * half(m.ahead.w * (1.0 - smoothstep(0.8, 4.0, len))); if (len < 0.8) { o.colour = float4(float3(clamp(mid + crisp, 0.0h, 1.0h)), 1.0); return o; } }
         if (len < 0.8) { o.colour = float4(float3(pic.sample(s, uv).rgb), 1.0); return o; }
         if (len > m.size.z) { v *= m.size.z / len; len = m.size.z; }
         int n = clamp(int(len / 7.0) + 3, 3, 12); float grain = fract(52.9829189 * fract(dot(floor(in.position.xy), float2(0.06711056, 0.00583715)))); half3 c = half3(0.0h);
         for (int i = 0; i < n; i++) c += pic.sample(s, uv + v * ((float(i) + grain) / float(n) - 0.5)).rgb;
-        o.colour = float4(float3(c / half(n)), 1.0); return o;
+        o.colour = float4(float3(clamp(c / half(n) + crisp, 0.0h, 1.0h)), 1.0); return o;
     }
     // ---- The same pieces, a small shader for each kind of them (24 December). pf_rim: the piece touches the picture's rim, where the trust falls
     // off; pf_alone: nothing of the other view is under it yet (or it is to go): its colour is cleared, so the piece hides all that is behind it.
@@ -1462,8 +1466,8 @@ final class Playback {
         let rp = MTLRenderPassDescriptor()
         rp.colorAttachments[0].texture = target; rp.colorAttachments[0].loadAction = .clear; rp.colorAttachments[0].storeAction = .store; rp.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
         // at speed: the scenery into a picture of its own, that and its depth kept, and smeared into the frame before the car is drawn
-        var open: Float = 0; if !noBlur, new { open = shutter * speed * haste }
-        if open > 0.02, blurRoom(target), let sc = sceneColour { rp.colorAttachments[0].texture = sc } else { open = 0 }
+        var open: Float = 0; if !noBlur, new { open = shutter * speed * haste; if open <= 0.02 { open = noEven || speed < 3 ? 0 : 1e-5 } }          // (slower than 70 km/h nothing smears; the pass is still there to keep the picture evenly sharp: evenNow)
+        if open > 0, blurRoom(target), let sc = sceneColour { rp.colorAttachments[0].texture = sc } else { open = 0 }
         rp.colorAttachments[1].texture = other; rp.colorAttachments[1].loadAction = .clear; rp.colorAttachments[1].storeAction = .dontCare; rp.colorAttachments[1].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
         rp.depthAttachment.texture = open > 0 ? sceneDepth : depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = open > 0 ? .store : .dontCare; rp.depthAttachment.clearDepth = 1
         // (a frame of pictures right round the car: its scenery is made in a pass before this one, which goes on from there)
@@ -1639,7 +1643,7 @@ final class Playback {
             if let pf = pipe("pb_full", "pb_blur", format) {
                 func row(_ k: Int) -> SIMD3<Float> { return SIMD3<Float>(vp.columns.0[k], vp.columns.1[k], vp.columns.2[k]) }
                 let f: SIMD3<Float> = simd_normalize(row(3)), r0: SIMD3<Float> = row(0), u0: SIMD3<Float> = row(1); let r: SIMD3<Float> = r0 / max(simd_length_squared(r0), 1e-6), u: SIMD3<Float> = u0 / max(simd_length_squared(u0), 1e-6)
-                var mb = MB(ahead: SIMD4<Float>(f, 0), right: SIMD4<Float>(r, 1 / max(simd_length_squared(r), 1e-6)), up: SIMD4<Float>(u, 1 / max(simd_length_squared(u), 1e-6)),
+                var mb = MB(ahead: SIMD4<Float>(f, noEven ? 0 : (shot ? shotDull : Playback.dull(w))), right: SIMD4<Float>(r, 1 / max(simd_length_squared(r), 1e-6)), up: SIMD4<Float>(u, 1 / max(simd_length_squared(u), 1e-6)),
                             way: SIMD4<Float>(wayAhead * open, max(0.8, lastPlace.z - carNow.0.z)), size: SIMD4<Float>(Float(target.width), Float(target.height), Float(target.width) * 0.04, 39.3700787 / 12))
                 enc.setDepthStencilState(dn); enc.setRenderPipelineState(pf); enc.setFragmentBytes(&mb, length: MemoryLayout<MB>.stride, index: 1)
                 enc.setFragmentTexture(shot ? shotColour : sceneColour, index: 0); enc.setFragmentTexture(shot ? shotDepth : sceneDepth, index: 1); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); if lastOne { framesBlurred += 1 }
@@ -1710,6 +1714,10 @@ final class Playback {
         let z = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float, width: target.width, height: target.height, mipmapped: false); z.usage = [.renderTarget, .shaderRead]; z.storageMode = .private
         sceneColour = device.makeTexture(descriptor: o); sceneDepth = device.makeTexture(descriptor: z); return sceneColour != nil && sceneDepth != nil
     }
+    /// How much of the fine contrast is to be given back where the mix of two pictures stands at w (tried on three places of the road, both pictures laid over one another at 2868 x 1320: with a fifth
+    /// the contrast stays within 3 % of what each picture has by itself; without, it fell by 8 to 13 %). -pb-no-even: nothing.
+    private static func dull(_ w: Float) -> Float { return 0.2 * max(0, 4 * w * (1 - w)).squareRoot() }
+    private let noEven = LaunchArgs.all.contains("-pb-no-even"); private var shotDull: Float = 0
     private var shotColour: MTLTexture?, shotDepth: MTLTexture?
     /// How large the scenery of an all-round frame is made, against the screen: -ring-scale X (0.75).
     private let shotScale: Float = { if let k = LaunchArgs.all.lastIndex(of: "-ring-scale"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { return max(0.4, min(1, v)) }; return 0.75 }()
@@ -2239,6 +2247,9 @@ final class Playback {
             out.append(Shot(v: q.v, h: q.h, size: q.size, tan: q.tan, share: s, loss: turned))
         }
         shotSeen = seen; if out.isEmpty { return false }
+        // (how soft the mix is: of the pictures that look one way, and all the ways together; pb_blur)
+        var ways: [String: (Float, Float)] = [:]; for q in out where q.v.forward.z > -0.6 { let key: String = String(q.v.name.prefix(q.v.name.hasPrefix("r") ? 2 : 1)); let had = ways[key] ?? (0, 0); ways[key] = (had.0 + q.share, had.1 + q.share * q.share) }
+        var sum: Float = 0, soft2: Float = 0; for (_, x) in ways where x.0 > 0 { sum += x.0; soft2 += x.0 * max(0, 2 * (1 - x.1 / (x.0 * x.0))).squareRoot() }; shotDull = sum > 0 ? 0.2 * min(1, soft2 / sum) : 0
         out.sort { $0.share > $1.share }; shotsNow = out; ringNow = []; return true
     }
     /// How much the far lane's row counts for a camera there: 0 up to 0.3 m left of the road's own row, 1 from 1.2 m on; 0 where its pictures are not in memory.
