@@ -3231,13 +3231,13 @@ final class DriveBaked {
         var x: UInt32 = seed.pointee; let revs: Int = Int(tab[1]), first: Float = tab[4], apart: Float = tab[5], mid: Float = tab[7]
         let loudOut: Float = tab[11] / 32767 * 0.92, loudIn: Float = tab[12] / 32767 * 0.86, loudPop: Float = tab[13] / 32767 * 2.8, loudRoad: Float = tab[14] / 32767
         let mono = own + 136, left = own + 168, right = own + 200; let kDull: Float = 1 - exp(-6.2831853 * 700 / sr), kSide: Float = 1 - exp(-6.2831853 * 900 / sr)
+        let fuller: Bool = want[23] > 0.5; let kCut: Float = 1 - exp(-6.2831853 * 900 / sr)
         if own[0] < 100 { own[0] = max(600, want[0]); own[11] = 0.4; own[10] = 1; own[5] = want[17] }
         if want[6] > 0 {                                                                    // a crack: one of ten, into an empty place or that of the oldest
             for c in 0..<3 { if own[14 + 3 * c] < 0.5 { own[15 + 3 * c] = 1_000_000 } }
             var k: Int = 0; if own[17 + 1] > own[14 + 1] { k = 1 }; if own[20 + 1] > max(own[14 + 1], own[17 + 1]) { k = 2 }; let v = own + (14 + 3 * k)
-            let dice: Int = Int(DriveVoice.bits(&x) >> 8), kinds: Int = Int(tab[9]); v[0] = Float(dice % kinds) + 1; v[1] = 0; v[2] = 0.15 + 0.95 * min(1, want[6]); want[6] = 0
+            let dice: Int = Int(DriveVoice.bits(&x) >> 8), kinds: Int = Int(tab[9]); v[0] = Float(dice % kinds) + 1; v[1] = 0; let softer: Float = fuller ? 0.62 : 1; v[2] = (0.15 + 0.95 * min(1, want[6])) * softer; want[6] = 0          // (the engine with the foot off is softer now, and the crack stays under it)
         }
-        let fuller: Bool = want[23] > 0.5; let kCut: Float = 1 - exp(-6.2831853 * 900 / sr)
         var done: Int = 0
         while done < n {
             let m: Int = min(few, n - done); let dt: Float = Float(m) / sr; let ease: Float = 1 - exp(-dt / 0.022), easeLoad: Float = 1 - exp(-dt / 0.014), easeSlow: Float = 1 - exp(-dt / 0.08)
