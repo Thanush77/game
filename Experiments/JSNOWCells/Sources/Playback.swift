@@ -75,6 +75,9 @@
 // The picture while driving (25 December); each flag gives back what was before:
 //   -pb-no-even          the mix of two pictures is softer in its middle than at its ends (dull)
 //   -shots-nearest       swung round at speed, the nearest picture alone counts and gives way within a frame or two (chooseShots)
+//   -old-load            pictures are read, sorted and put on the GPU as before 25 December, 20:10 (files mapped, keys compared, new buffers, the GPU's list renewed for each); -check-load: each is sorted both ways and compared (playback.loading.unlike)
+//   -car-pictures        the car's own pictures along the road are read though the car is lit live (they were a quarter of the road's bytes, for nothing); without them the whole road stays in memory again
+//   -ring-rate N         at most N MB a second for looking round while driving (150 looking ahead, 300 while the camera is swung); -ring-all: as many of them looking ahead as when swung
 //   -ring-fifo           the pictures round the car are read in the order they were asked for, all at once (swingRoom)
 //   -sea-slow-only       the live sea only below 40 km/h and with the camera swung round (choose, SeaSheet.lay); -sea-over-boats: waves run over boats and buoys
 //   -env-fixed           what the paint mirrors fades from one panorama to the next where it is (Real.swift, rz_way)
@@ -1377,7 +1380,7 @@ final class Playback {
         var half: Int { return most }
         /// The whole file; how many bytes, 0: it cannot be read.
         func read(_ u: URL) -> Int {
-            let f: Int32 = open(u.path, O_RDONLY); if f < 0 { return 0 }; defer { close(f) }
+            let f: Int32 = Darwin.open(u.path, O_RDONLY); if f < 0 { return 0 }; defer { _ = Darwin.close(f) }
             var st = stat(); if fstat(f, &st) != 0 || st.st_size <= 0 { return 0 }; let n = Int(st.st_size); need(n); var at = 0
             while at < n { let got: Int = pread(f, file + at, n - at, off_t(at)); if got <= 0 { return 0 }; at += got }
             return n
@@ -2349,13 +2352,14 @@ final class Playback {
     /// The scenery's picture as large as the screen, and only a part of it used, as much as it is to be sharp: so that this can change by a little in every frame. When this way of drawing takes over from the road's own two views
     /// (every pixel in the middle) it begins as sharp as those were, if the chip has the time, and comes down to its own measure over a second or so; before it gives back it goes up again. -no-glide: at once, as before.
     private var shotsLean = false, shotSize = (0, 0), restSize = (0, 0), shotGrain: Float = 0, shotGrainAt: Double = 0; private let noGlide = LaunchArgs.all.contains("-no-glide")
+    private static let easeQuick: Bool = LaunchArgs.all.contains("-ease-quick")          // (the scenery's sharpness follows its measure within a second, as before 25 December, 20:20; now over three, unless frames are late: nobody sees it go)
     private func glideRoom(_ target: MTLTexture, _ grain: Float) -> Bool {
         let now: Double = CACurrentMediaTime(), gone: Double = now - shotGrainAt; shotGrainAt = now; lock.lock(); let ms: Double = gpuLately; lock.unlock()
         if noGlide || costRun || gpuCost { shotGrain = grain }
         else {
             let goal: Float = ringLeaving && speed > 11 && easeNow == 0 && ms < 6 ? 1 : grain
             if gone > 0.1 { let first: Float = ms < 5.2 ? 1 : min(1, goal + 0.1); let still: Bool = speed < 3 || shotGrain == 0; shotGrain = still ? goal : max(goal, first) }
-            else { let t = Float(gone); let down: Float = -0.30 * t, up: Float = 0.45 * t, off: Float = goal - shotGrain; shotGrain += max(down, min(up, off)) }
+            else { let t = Float(gone); let hot: Bool = ms > 8.6 || Playback.easeQuick, slow: Bool = !ringLeaving && !Playback.easeQuick; let down: Float = (hot ? -0.30 : -0.10) * t, up: Float = (slow ? 0.10 : 0.45) * t, off: Float = goal - shotGrain; shotGrain += max(down, min(up, off)) }
         }
         // (what runs sideways: the shutter's way in metres, as far as the camera looks across it)
         let cross: Float = abs(camAhead.x * wayAhead.y - camAhead.y * wayAhead.x), across0: Float = max(0, min(1, (cross - 0.4) / 0.6)); let ran: Float = noBlur ? 0 : shutter * abs(speed) * haste * across0
@@ -2627,6 +2631,7 @@ final class Playback {
         let free: Int = Int(os_proc_available_memory()); ringSpare = free <= 0 ? 0 : mine + free - 700_000_000
     }
     private let ringGiven: Int = { if let k = LaunchArgs.all.lastIndex(of: "-ring-mb"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]), v >= 150 { return v * 1_000_000 }; return 0 }()
+    private var ringEased = 0, ringPurse: Float = 0, farMain: [Bool] = []; private let ringRate: Float = { if let k = LaunchArgs.all.lastIndex(of: "-ring-rate"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]), v >= 20 { return v }; return 0 }()
     private var ringCalm = false, ringSix: [Bool] = []; private let ringEasy: Bool = !LaunchArgs.all.contains("-ring-all")
     private var ringMain: [Bool] = [], ringFine = true          // every place, or while driving those about 12 m apart (ringMain); changed only while no picture of the ring is in the frame
     private var ringMix: [Int: (a: Int, b: Int, now: Float)] = [:], ringStood: Double = 0, ringSaw: Double = 0, ringSwing: Float = 1, ringMiss = 0, ringMissing = false
@@ -2643,7 +2648,7 @@ final class Playback {
             lines[face - 1].append(RingView(v: v, car: at, yaw: yw.floatValue, size: (sz[0].intValue, sz[1].intValue), tan: (tn[0].floatValue, tn[1].floatValue)))
         }
         for k in 0..<18 { lines[k].sort { $0.v.s < $1.v.s } }
-        farRow = lines[8]; for k in 10..<18 { farRow += lines[k]; lines[k] = [] }; lines[8] = []          // (9: the road's own views from the far lane; 11 to 18: round a car standing there)
+        farRow = lines[8]; for k in 10..<18 { farRow += lines[k]; lines[k] = [] }; let own: [RingView] = lines[8]; farMain = [Bool](repeating: false, count: own.count); var had: Float = -1000; for j in 0..<own.count { let next: Float = j + 1 < own.count ? own[j + 1].v.s : 1e9; if next - had > 12.5 { farMain[j] = true; had = own[j].v.s } }; lines[8] = []          // (9: the road's own views from the far lane; 11 to 18: round a car standing there)
         let low: [[RingView]] = lines.filter { ($0.first?.v.forward.z ?? 0) < -0.6 }, main: [[RingView]] = lines.filter { ($0.first?.v.forward.z ?? -1) >= -0.6 }
         guard let one = main.first, one.count >= 2, main.count >= 3, main.allSatisfy({ $0.count == one.count }) else { return }          // (every place has all its ways)
         let feet: [[RingView]] = low.filter { $0.count == one.count }; lines = main + feet; ringLow = feet.count; ringSoft = ((j["soft"] as? NSNumber)?.intValue ?? 0) > 0
@@ -2723,13 +2728,14 @@ final class Playback {
         // every place's pictures below 120 km/h, every second place's above (and all of the two ways beside the road). To every place it may go at any time, back only while the camera looks ahead. (Until 24 December, 20:50
         // neither changed while the camera was swung round: he braked from 300 km/h with a finger on the screen, stood by the water tower, and the pictures of that very place were never asked for)
         if abs(speed) < 30 { ringFine = true } else if abs(swung) < 0.02 && abs(speed) > 34 { ringFine = ringLate }
-        ringTick += 1
+        ringTick += 1; if abs(speed) > 8 { lock.lock(); loads.movingFor += Double(dt); lock.unlock() }
         if ringTick % 6 == 1 {
             var names = Set<String>(), ask: [(Float, RingView)] = []; let fore: Float = max(0, speed), aft: Float = max(0, -speed)
             // Fast and looking ahead (from 80 km/h, 25 December, 19:40): with every three metres' places there twice as many pictures were read, sorted and put on the GPU as in the morning, 190 a second at 300 km/h, for a look round that he mostly
             // does not take. It took three cores, the chip grew hot and slowed down: 58 to 93 frames a second and 15 to 29 ms where the same frames without them took 5.5. So then: places 12 m apart, 6 m for the ways beside the road, a sixth of the
             // far lane's row while he keeps to the near one. The moment he looks round or slows down, all of them. -ring-all: always all
-            let easy: Bool = ringEasy && abs(swung) < 0.04 && abs(speed) > 22
+            // (it begins half a second after he has let go and ends at once: a finger that trembles does not throw pictures out and fetch them again)
+            let looks: Bool = abs(swung) < 0.04 && abs(speed) > (ringCalm ? 20 : 23); ringEased = looks ? ringEased + 1 : 0; let easy: Bool = ringEasy && looks && (oldLoad || ringCalm || ringEased > 10)
             if easy != ringCalm { ringCalm = easy; ringQueue.maxConcurrentOperationCount = easy ? 2 : 3; ringQueue.qualityOfService = easy ? .utility : .userInitiated }
             lookForRoom(); let much: Bool = !easy && ringMost > 900_000_000 && !ringFifo; var on: Float = min(much ? 260 : 150, (much ? 40 : 26) + fore * (much ? 3.2 : 2.5)), back: Float = min(60, (much ? 34 : 14) + aft * 2.5)          // (looking back, what he has just passed is what he sees)
             if ringLate { on = min(60, 10 + fore * 1.5); back = min(20, 10 + aft * 1.5) }
@@ -2747,9 +2753,11 @@ final class Playback {
             }
             if !noFarRow, !ringOld, !farRow.isEmpty {          // (the far lane's row, as far ahead; fast, every other one of them)
                 let here: Float = l[k].v.s + off; var askFar: [(Float, RingView)] = []; let toLeft: Float = -(car.x - l[k].car.x) * sin(l[k].yaw) + (car.y - l[k].car.y) * cos(l[k].yaw), later: Float = ringFifo || toLeft > 0.8 ? 0 : 40          // (from the near lane they are not looked at yet: after those that are)
+                let some: Bool = easy && toLeft <= 0.8          // (of the far lane only its own view of the road, every 12 m, so that it is there the moment he pulls over)
                 for (n, q) in farRow.enumerated() {
+                    if some, !oldLoad, !(n < farMain.count && farMain[n]) { if ringNow != nil, q.v.s - here < 20, q.v.s - here > -20 { names.insert(q.v.name) }; continue }
                     var d: Float = q.v.s - here; if loops, d < -around * 0.5 { d += around }; if d > on + 8 || d < -back - 4 { continue }
-                    names.insert(q.v.name); if d > on || d < -back || (abs(speed) > 45 && n % 2 == 1 && d > 12) || (easy && toLeft <= 0.8 && n % 6 != 0) { continue }; askFar.append(((d >= 0 ? d : -d * 1.3) + later, q))
+                    names.insert(q.v.name); if d > on || d < -back || (abs(speed) > 45 && n % 2 == 1 && d > 12 && (oldLoad || !some)) || (oldLoad && some && n % 6 != 0) { continue }; askFar.append(((d >= 0 ? d : -d * 1.3) + later, q))
                 }
                 ask += askFar
             }
@@ -2761,12 +2769,15 @@ final class Playback {
             // (No more than thirty wait at a time, the nearest first, asked for anew every twentieth of a second: all at once they were read in the order they had been asked in, and what the camera swung to waited behind a hundred pictures
             // of the road far ahead. Reckoned with the packs' own sizes at 300 km/h, each picture four times as slow as usual: 31 % of what the camera looked at came too late, now 1 %. -ring-fifo: as before)
             lock.lock(); var waits: Int = max(0, ringAsked.count - ringErrors); lock.unlock()          // (one that could not be read stays among them)
-            for q in ask where q.0 < near || have < ringMost { if !ringFifo { lock.lock(); let known: Bool = ringHeld[q.1.v.name] != nil || ringAsked.contains(q.1.v.name); lock.unlock(); if known { continue }; if waits >= 30 { break }; waits += 1 }; loadRing(q.1.v, turn: false, size: q.1.size) }
+            // (and never more than so many megabytes a second while he drives, but for what is wanted within the next moment: what lies farther off is fetched evenly, not all at once when he lays a finger down. -ring-rate N: N MB a second)
+            let rate: Float = ringRate > 0 ? ringRate : (abs(speed) < 1 ? 600 : (easy ? 150 : 300)); ringPurse = min(rate * 0.25, ringPurse + rate * 6 * dt); let paced: Bool = !oldLoad && !ringFifo, soon: Float = max(near, abs(speed) * 0.35)
+            for q in ask where q.0 < near || have < ringMost { if paced, ringPurse <= 0, q.0 > soon { break }; if !ringFifo { lock.lock(); let known: Bool = ringHeld[q.1.v.name] != nil || ringAsked.contains(q.1.v.name); lock.unlock(); if known { continue }; if waits >= 30 { break }; waits += 1 }; let px: Int = q.1.size.0 * q.1.size.1, cut: Int = (q.1.v.front + q.1.v.back) * 20; ringPurse -= Float(px / 2 + cut) * 1e-6; loadRing(q.1.v, turn: false, size: q.1.size) }
             if !turnsAsked, roadAsked || drawnFor > 1.5 { turnsAsked = true; if real == nil { for q in turns { loadRing(q.c.view, turn: true) } } }          // (the car's own pictures stay, all of them; the car lit live asks for none)
         }
         // are the pictures here on the GPU? Every way needs one within reach before the circle opens
+        let reach: Int = oldLoad ? 2 : 6          // (13 m to either side, however close the places stand: two places were six metres when they stood every three, and at speed only every fourth is read)
         lock.lock(); var there: Bool = ringReady && (turns.isEmpty || real != nil || turns.allSatisfy { ringHeld[$0.c.view.name] != nil })
-        if there { for line in ring { var some = false; for j in max(0, k - 2)..<min(line.count, k + 3) where abs(line[j].v.s - l[k].v.s - off) < 13 { if ringHeld[line[j].v.name] != nil { some = true; break } }; if !some { there = false; break } } }
+        if there { for line in ring { var some = false; for j in max(0, k - reach)..<min(line.count, k + reach + 1) where abs(line[j].v.s - l[k].v.s - off) < 13 { if ringHeld[line[j].v.name] != nil { some = true; break } }; if !some { there = false; break } } }
         lock.unlock()
         // (a picture that is a moment late does not pull a camera back that is swung round already: only when it has been missing for a quarter of a second. Reckoned at 300 km/h with a slow phone the circle was shut an eighth of the time)
         ringGap = there ? 0 : ringGap + dt
