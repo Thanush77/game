@@ -2007,7 +2007,10 @@ final class DriveMode {
     /// From 60 s of a self-driving test, each part left out in turn for 1.5 s, round and round (heat drifts out of the comparison).
     static let probeNames = ["everything", "no haze", "no camera pass", "no small plants", "no relief or puddles", "no car mirror", "no car", "no leaves at all",
                              "nothing drawn (sky colour only)", "nothing drawn, no camera pass"]
-    var lookYaw: Float = 0, lookPitch: Float = 0, lookIdle: Float = 10, looking = false
+    /// -look-deg D: the camera begins swung round the car by D degrees; -park-at M: the car M metres into the pictures' stretch (with -crawl 0 it stands there): for measuring (25 December).
+    private static func given(_ flag: String) -> Float? { if let k = LaunchArgs.all.lastIndex(of: flag), k + 1 < LaunchArgs.all.count { return Float(LaunchArgs.all[k + 1]) }; return nil }
+    static let lookStart: Float = (DriveMode.given("-look-deg") ?? 0) * Float.pi / 180
+    var lookYaw: Float = DriveMode.lookStart, lookPitch: Float = 0, lookIdle: Float = 10, looking = false
     /// -ring-high: a finger lifts the camera by 0.9 m, as before; usual: by 0.4 m, as far as the pictures (all taken from 1.5 to 1.9 m up) show it cleanly.
     static let highLook: Bool = LaunchArgs.all.contains("-ring-high")
     private(set) var routeIndex = 0
@@ -2064,7 +2067,7 @@ final class DriveMode {
     }
     func startPoint() -> Int {
         if let i = DriveMode.startIndex { return i }
-        if !LaunchArgs.all.contains("-start-m"), let e = Playback.shared?.ends { return min(route.points.count - 2, pointPast(e.first, 18)) }       // (past the first of the cloud's pictures: a camera swung round finds pictures behind it too)
+        if !LaunchArgs.all.contains("-start-m"), let e = Playback.shared?.ends { return min(route.points.count - 2, pointPast(e.first, DriveMode.given("-park-at").map { max(18, 6.8 + $0) } ?? 18)) }       // (past the first of the cloud's pictures: a camera swung round finds pictures behind it too)
         var d: Float = 0
         for k in 1..<route.points.count { d += simd_length(SIMD2(route.points[k].x - route.points[k - 1].x, route.points[k].y - route.points[k - 1].y)); if d >= DriveMode.startMetres { return k } }
         return 0

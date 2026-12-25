@@ -23,9 +23,9 @@ final class SeaSheet {
             s.replace(region: MTLRegionMake2D(0, 0, sw, sh), mipmapLevel: 0, withBytes: b + at, bytesPerRow: sw) }
         map = t; shore = s; place = SIMD4<Float>(x0, y0, 1 / (dx * Float(w)), 1 / (dx * Float(h)))
     }
-    /// live: how much it lives (0 to 1), how much the clouds take.
-    func draw(_ enc: MTLRenderCommandEncoder, _ pipe: MTLRenderPipelineState, _ depth: MTLDepthStencilState, axes: [SIMD4<Float>], eye: SIMD3<Float>, clock: Float, live: Float, cloud: Float) {
-        var u = U(eye: SIMD4<Float>(eye, clock), place: place, live: SIMD4<Float>(live, cloud, 0, 0)); var a = axes
+    /// live: how much it lives (0 to 1), how much the clouds take; guess: what weighs less than this in the mean is only a guess at what lies behind something.
+    func draw(_ enc: MTLRenderCommandEncoder, _ pipe: MTLRenderPipelineState, _ depth: MTLDepthStencilState, axes: [SIMD4<Float>], eye: SIMD3<Float>, clock: Float, live: Float, cloud: Float, guess: Float = 0.012) {
+        var u = U(eye: SIMD4<Float>(eye, clock), place: place, live: SIMD4<Float>(live, cloud, guess, 0)); var a = axes
         enc.setRenderPipelineState(pipe); enc.setDepthStencilState(depth); enc.setFragmentBytes(&a, length: 48, index: 2); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 3); enc.setFragmentTexture(map, index: 0); enc.setFragmentTexture(shore, index: 1)
         enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); drawn += 1
     }
