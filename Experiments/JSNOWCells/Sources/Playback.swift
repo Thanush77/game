@@ -1019,7 +1019,7 @@ final class Playback {
             let lit: Bool = litLive; for n in names where n.hasPrefix("v") || (!lit && n.hasPrefix("k")) { let a = try? FileManager.default.attributesOfItem(atPath: f.appendingPathComponent(n).path); sum += (a?[.size] as? NSNumber)?.intValue ?? 0 }
             roadBytes = max(1, sum)
             warned = NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { [weak self] _ in
-                guard let me = self, me.allHeld else { return }; me.allHeld = false; me.allWanted = false; me.quiet.cancelAllOperations(); me.lock.lock(); me.asked.removeAll(); me.lock.unlock(); me.keptAt = -1; me.roadAsked = false
+                self?.letGo(); guard let me = self, me.allHeld else { return }; me.allHeld = false; me.allWanted = false; me.quiet.cancelAllOperations(); me.lock.lock(); me.asked.removeAll(); me.lock.unlock(); me.keptAt = -1; me.roadAsked = false
             }
         }
         return Int(os_proc_available_memory()) > roadBytes + 900_000_000
@@ -1412,6 +1412,11 @@ final class Playback {
         return ["old": oldLoad, "pictures": l.n, "MB": l.bytes / 1_000_000, "cpuMsEach": each, "made": l.made, "toldTheGPU": l.told, "buffersSpare": spare, "unlike": checkLoad ? l.unlike : -1, "mostInASecond": l.most, "mostMBInASecond": l.mostBytes / 1_000_000,
                 "movingSeconds": l.movingFor, "movingPicturesASecond": Double(l.moving) / sec, "movingMBASecond": Double(l.movingBytes) / sec / 1e6, "litLive": litLive, "roomAtStart": roomFound] as [String: Any]
     }
+    /// The phone is short of memory: what lies ready to be written over goes.
+    private func letGo() {
+        lock.lock(); var all: [MTLAllocation] = []; for l in pool.values { for t in l { all.append(t) } }; for l in grounds.values { for b in l { all.append(b) } }; pool = [:]; grounds = [:]; lock.unlock()
+        if let r = ready1, !all.isEmpty { readyLock.lock(); for a in all { r.removeAllocation(a); known.remove(ObjectIdentifier(a)) }; r.commit(); readyLock.unlock() }
+    }
     /// One .astc file into a texture that an earlier picture has left, or a new one.
     private func picture(_ u: URL, _ d: Desk, _ t: inout (Double, Double)) -> (MTLTexture, Int)? {
         let t0: Double = Playback.spent(), n: Int = d.read(u), t1: Double = Playback.spent(); t.0 += t1 - t0; guard n > 16 else { return nil }; let a: UnsafeMutablePointer<UInt8> = d.file.assumingMemoryBound(to: UInt8.self)
@@ -1581,9 +1586,9 @@ final class Playback {
         for h in old {
             for t in [h.picture, h.behind] {
                 let key = "\(t.pixelFormat.rawValue)-\(t.width)-\(t.height)"
-                if (pool[key]?.count ?? 0) < (oldLoad ? 12 : 24) { pool[key, default: []].append(t) } else { spare.append(t) }
+                if (pool[key]?.count ?? 0) < (oldLoad ? 12 : 14) { pool[key, default: []].append(t) } else { spare.append(t) }
             }
-            let k: Int = h.pieces.length >> 16; if !oldLoad, h.file == nil, h.pieces.length == k << 16, (grounds[k]?.count ?? 0) < 16 { grounds[k, default: []].append(h.pieces) } else { spare.append(h.pieces) }
+            let k: Int = h.pieces.length >> 16; if !oldLoad, h.file == nil, h.pieces.length == k << 16, (grounds[k]?.count ?? 0) < 8 { grounds[k, default: []].append(h.pieces) } else { spare.append(h.pieces) }
             if let f = h.file { spare.append(f) }; if let m = h.mesh { spare.append(m.corners); spare.append(m.triangles) }
         }
         lock.unlock()
