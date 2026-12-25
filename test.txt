@@ -1,0 +1,34 @@
+   0.00 s  paused: true, frozen true
+   0.00 s  title: true
+   0.01 s  count 0, camera 0.0
+   0.06 s  phase countdown, camera -0.62, rolls out false
+   0.06 s  count 3, camera -0.62
+   0.85 s  count 2, camera -0.38678238
+   1.65 s  count 1, camera -0.043683782
+   2.45 s  phase driving, camera 0.0, rolls out false
+   2.45 s  count 0, camera 0.0
+  29.84 s  line: LAP 1 OF 3 0:27.38 NEW BEST LAP
+  37.48 s  sector: 0:07.6 −1.66
+  44.98 s  sector: 0:15.1 −3.33
+  52.26 s  line: LAP 2 OF 3   BEST 0:27.38 0:22.41 NEW BEST LAP   LAST LAP
+  60.58 s  sector: 0:08.3 +0.75
+  68.88 s  sector: 0:16.6 +1.51
+  76.92 s  line: LAP 3 OF 3   BEST 0:22.41 1:14.45 FINISH   NEW BEST TIME
+  79.41 s  phase results, camera 0.0, rolls out false
+  79.41 s  result: ["0:27.38", "0:22.41", "0:24.66"] together 1:14.45 best 0:22.41 top 158.39999389648438 new lap true new total true
+  79.41 s  expected laps: ["27.39", "22.41", "24.65"]
+  79.41 s  kept: SLBest(lap: 22.4118848987855, splits: [7.551999295130372, 15.051999686285853], trial: 74.45057964837179)
+  82.74 s  after restart: driving, count 0, at 0
+  82.74 s  pause in the countdown and back: driving
+  85.24 s  then driving
+  87.91 s  stuck 2 s: Hold BRAKE to back up
+  92.08 s  stuck 6 s: Stuck? [BACK ON THE ROAD]
+  92.33 s  photo: photo, car 0.0 m/s, frozen false
+  93.99 s  photo done: paused, frozen true, car 40.0 m/s, camera 0.0
+  94.00 s  a call during a photo: paused, frozen true, car 40.0 m/s, camera 0.0
+  94.00 s  back in the game: drawing true, car 0.0
+  94.25 s  then paused, frozen true, car 40.0 m/s
+  94.26 s  resume at once: driving, frozen false, car 40.0 m/s
+ 153.45 s  results, ring true: results, frozen false, camera after 5 s 0.7250292
+ 212.64 s  results, ring false: results, frozen true, camera after 5 s 0.0
+ 212.64 s  start screen: title, frozen true
