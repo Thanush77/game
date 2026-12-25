@@ -154,7 +154,8 @@ final class Alive {
         }
         if parts.leaves, !d.waiting { moveLeaves(dt: dt, t: t, car: car, yaw: d.car.yaw, speed: speed, index: i) }
         guard let snd = sound else { return }
-        let right = SIMD2<Float>(sin(d.car.yaw), -cos(d.car.yaw)); let pan = simd_dot(seaDirection, right)
+        let right = SIMD2<Float>(sin(d.car.yaw), -cos(d.car.yaw)); let seen: Float = SoundParts.old ? 0 : d.lookYaw          // (the ears turn with the camera)
+        let hearRight = SIMD2<Float>(sin(d.car.yaw + seen), -cos(d.car.yaw + seen)); let pan = simd_dot(seaDirection, hearRight)
         // poles passed since the last frame
         if abs(i - lastIndex) < 30, i > lastIndex { for p in poles where p.at > lastIndex && p.at <= i { passed += 1; polePan = -p.side } }; lastIndex = i
         // how far the car stands from the two rails (5.5 m either side of the road's middle; the route is the right lane's middle, 1.8 m from it)
@@ -313,13 +314,13 @@ final class Alive {
 
 /// The surf, the wind in the palms, birds and insects, the rail and the poles going by, other cars, stones under the tyres: beside
 /// the car's own sound (DriveSound), on its own small engine. The same steps, line for line, are in
-/// Experiments/SaltlineBake/alive/alive_sound.c, where the mix was measured.
+/// Experiments/SaltlineBake/alive/alive_sound.c, where the mix was measured (as it was until 25 December: -old-noise). tools/drive_noise.py runs the lines below themselves.
 final class AliveSound {
     private let engine = AVAudioEngine(); private let want = UnsafeMutablePointer<Float>.allocate(capacity: 16), st = UnsafeMutablePointer<Float>.allocate(capacity: 128), seed = UnsafeMutablePointer<UInt32>.allocate(capacity: 1)
     private var watchers: [NSObjectProtocol] = []
     init?() {
         want.initialize(repeating: 0, count: 16); st.initialize(repeating: 0, count: 128); seed.initialize(to: 0x1F3D_5B79)
-        want[1] = 60; st[1] = 60; want[2] = -1; st[2] = -1; want[9] = 1; st[9] = 1; want[13] = -1; st[60] = 1; st[72] = 3; st[84] = 4; st[20] = 0.3; st[21] = 0.75; st[22] = 0.6; st[23] = 0.6
+        want[14] = SoundParts.old ? 0 : 1; want[15] = SoundParts.mask; want[1] = 60; st[1] = 60; want[2] = -1; st[2] = -1; want[9] = 1; st[9] = 1; want[13] = -1; st[60] = 1; st[72] = 3; st[84] = 4; st[20] = 0.3; st[21] = 0.75; st[22] = 0.6; st[23] = 0.6
         try? AVAudioSession.sharedInstance().setCategory(.ambient); try? AVAudioSession.sharedInstance().setActive(true)
         let rate: Double = 24000                          // half the usual rate, half the work: nothing here lives above 12 kHz (the mixer brings it to the phone's own rate)
         guard let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: rate, channels: 2, interleaved: false) else { return nil }
@@ -327,28 +328,40 @@ final class AliveSound {
         let node = AVAudioSourceNode(format: format) { _, _, frames, list in
             let b = UnsafeMutableAudioBufferListPointer(list)
             guard b.count >= 2, let l = b[0].mData?.assumingMemoryBound(to: Float.self), let r = b[1].mData?.assumingMemoryBound(to: Float.self) else { return noErr }
-            AliveSound.block(want, st, seed, sr, l, r, Int(frames)); return noErr
+            AliveVoice.block(want, st, seed, sr, l, r, Int(frames)); return noErr
         }
         engine.attach(node); engine.connect(node, to: engine.mainMixerNode, format: format)
+        if SL.menu, !SoundParts.old { engine.mainMixerNode.outputVolume = 0 }          // (the start screen brings it up)
         do { try engine.start() } catch { return nil }
         let c = NotificationCenter.default
-        watchers.append(c.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in try? self?.engine.start() })
+        watchers.append(c.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in self?.st[11] = 0; try? self?.engine.start() })
         watchers.append(c.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
-            guard let self = self, !self.engine.isRunning else { return }; try? AVAudioSession.sharedInstance().setActive(true); try? self.engine.start() })
+            guard let self = self, !self.engine.isRunning else { return }; try? AVAudioSession.sharedInstance().setActive(true); self.st[11] = 0; try? self.engine.start() })
     }
     deinit { for w in watchers { NotificationCenter.default.removeObserver(w) }; engine.stop(); want.deallocate(); st.deallocate(); seed.deallocate() }
+    /// A menu is open or the car was put away: what comes from driving past things stops (until 25 December the rail's rush of the last speed went on behind the start screen).
+    func still() { want[0] = 0; want[5] = 0; want[7] = 0; want[12] = 0 }
     func set(_ v: [Float]) { for k in 0..<min(16, v.count) where v[k].isFinite { want[k] = v[k] } }
 
-    @inline(__always) private static func bits(_ x: inout UInt32) -> UInt32 { x ^= x << 13; x ^= x >> 17; x ^= x << 5; return x }
-    @inline(__always) private static func nz(_ x: inout UInt32) -> Float { return Float(Int32(bitPattern: bits(&x))) * (1.0 / 2_147_483_648.0) }
-    @inline(__always) private static func uni(_ x: inout UInt32) -> Float { return Float(bits(&x) >> 8) * (1.0 / 16_777_216.0) }
+}
+
+/// What AliveSound plays, a block at a time: numbers in, samples out (tools/drive_noise.py runs these very lines on a computer).
+/// want[15]: 0 everything, else the parts to be heard, one bit each (SoundParts).
+/// want[14]: 1 since 25 December, noon (0: -old-noise). Standing, the place was 13 to 16 dB louder than the idling engine: waves that broke at a stroke, palms rustling in gusts though
+/// nothing moves in them any more, birds and insects of pure tones that nobody sees; and at speed the rail's rush chopped by its posts and a thump at every pole. Now: a soft sea that
+/// swells and ebbs, a very soft steady air, the rail's rush without the chopping, stones under a wheel on the shoulder. Nothing else begins by itself.
+final class AliveVoice {
+    static func bits(_ x: inout UInt32) -> UInt32 { x ^= x << 13; x ^= x >> 17; x ^= x << 5; return x }
+    static func nz(_ x: inout UInt32) -> Float { return Float(Int32(bitPattern: bits(&x))) * (1.0 / 2_147_483_648.0) }
+    static func uni(_ x: inout UInt32) -> Float { return Float(bits(&x) >> 8) * (1.0 / 16_777_216.0) }
 
     /// want: 0 speed m/s, 1 metres to the shore, 2 sea pan (-1 left), 3 gust 0-1, 4 forest nearness 0-1, 5 rail gain, 6 rail pan,
     /// 7 other car gain, 8 its pan, 9 its pitch, 10 poles passed (a count), 11 volume, 12 gravel 0-1, 13 pole pan
     static func block(_ want: UnsafeMutablePointer<Float>, _ st: UnsafeMutablePointer<Float>, _ seed: UnsafeMutablePointer<UInt32>, _ sr: Float, _ l: UnsafeMutablePointer<Float>, _ r: UnsafeMutablePointer<Float>, _ n: Int) {
         let tau: Float = 6.2831853; var x: UInt32 = seed.pointee; let one: Float = 1 / sr
-        func pole(_ hz: Float) -> Float { return 1 - exp(-tau * hz / sr) }
-        let ease: Float = 1 - exp(-1 / (0.03 * sr)); let speed0: Float = st[0], dist: Float = st[1], dt: Float = Float(n) / sr
+        let o: Float = want[15]; let pShore: Float = DriveVoice.part(o, 12), pLeaves: Float = DriveVoice.part(o, 13), pInsects: Float = DriveVoice.part(o, 14), pBirds: Float = DriveVoice.part(o, 15), pGulls: Float = DriveVoice.part(o, 16)
+        let pRush: Float = DriveVoice.part(o, 17), pPole: Float = DriveVoice.part(o, 18), pStones: Float = DriveVoice.part(o, 19), pCars: Float = DriveVoice.part(o, 20)
+        let ease: Float = 1 - exp(-1 / (0.03 * sr)), easeFar: Float = 1 - exp(-1 / (0.5 * sr)); let speed0: Float = st[0], dist: Float = st[1], dt: Float = Float(n) / sr
         // two trains of breakers: each swells, topples, and runs out hissing
         var roar: Float = 0, crash: Float = 0, hiss: Float = 0
         for j in 0..<2 {
@@ -359,17 +372,26 @@ final class AliveSound {
             if p > 0.44 { let c: Float = p - 0.44; let on: Float = 1 - exp(-c * 60); crash += big * on * exp(-c * 9) }
             if p > 0.5 { let c: Float = p - 0.5; let on: Float = 1 - exp(-c * 18); hiss += big * on * exp(-c * 5) }
         }
+        let calm: Bool = want[14] > 0.5
+        if calm {                                                                            // (the same two trains, each wave coming and going in seconds)
+            roar = 0; crash = 0; hiss = 0
+            for j in 0..<2 {
+                let big: Float = 0.55 + 0.45 * st[22 + j], at: Float = tau * st[20 + j]; let turn: Float = 0.5 - 0.5 * cos(at), later: Float = 0.5 - 0.5 * cos(at - 1.0)
+                let up: Float = big * turn * turn, down: Float = big * later * later
+                roar += 0.07 + 0.13 * up; crash += 0.026 * down; hiss += 0.052 * down * later
+            }
+        }
         let near: Float = 1 / (1 + dist / 16), q: Float = 1 - 0.72 * min(1, speed0 / 38)
-        let gRoar: Float = 0.9 * roar * near, gCrash: Float = 0.5 * crash * near, gHiss: Float = 0.17 * hiss * near / (1 + dist / 30)
-        let kAir: Float = pole(min(sr * 0.4, 14000 / (1 + dist / 25))), kLow: Float = pole(300), kMid: Float = pole(1500), kHi: Float = pole(3600)
-        let kRl: Float = pole(6500), kRh: Float = pole(2300), kG: Float = pole(260 + 260 * st[3])
-        let kRail: Float = pole(2600), kRailL: Float = pole(420), kPole: Float = pole(900), kStone: Float = pole(1900), kSlow: Float = pole(9)
+        let gRoar: Float = 0.9 * roar * near * pShore, gCrash: Float = 0.5 * crash * near * pShore, gHiss: Float = 0.17 * hiss * near / (1 + dist / 30) * pShore
+        let kAir: Float = DriveVoice.pole(min(sr * 0.4, 14000 / (1 + dist / 25)), sr), kLow: Float = DriveVoice.pole(300, sr), kMid: Float = DriveVoice.pole(1500, sr), kHi: Float = DriveVoice.pole(3600, sr)
+        let kRl: Float = DriveVoice.pole(6500, sr), kRh: Float = DriveVoice.pole(2300, sr), kG: Float = DriveVoice.pole(260 + 260 * st[3], sr)
+        let kRail: Float = DriveVoice.pole(2600, sr), kRailL: Float = DriveVoice.pole(420, sr), kPole: Float = DriveVoice.pole(900, sr), kStone: Float = DriveVoice.pole(1900, sr), kSlow: Float = DriveVoice.pole(9, sr)
         // the cicadas swell and die away over a quarter of a minute
-        st[24] += dt / 17; if st[24] >= 1 { st[24] -= 1 }; let sw: Float = 0.5 - 0.5 * cos(tau * st[24]); let cic: Float = sw * sw * 0.02 * st[4] * q
+        st[24] += dt / 17; if st[24] >= 1 { st[24] -= 1 }; let sw: Float = 0.5 - 0.5 * cos(tau * st[24]); let cic: Float = calm ? 0 : sw * sw * 0.02 * st[4] * q * pInsects
         if want[10] != st[25] { st[25] = want[10]; st[26] = 0.0001 }                        // a pole goes by
-        let polePan: Float = want[13]
+        let polePan: Float = want[13]; let chopped: Float = calm ? 0 : 0.45, rushLoud: Float = calm ? 0.16 : 0.42, kAirG: Float = DriveVoice.pole(330, sr); if calm { st[26] = 0 }
         for i in 0..<n {
-            for k in 0..<10 { st[k] += (want[k] - st[k]) * ease }
+            for k in 0..<10 { let e: Float = calm && k < 7 ? easeFar : ease; st[k] += (want[k] - st[k]) * e }          // (what is far off never jumps)
             st[11] += (want[11] - st[11]) * ease * 0.3; st[12] += (want[12] - st[12]) * ease
             st[30] += (gRoar - st[30]) * ease * 0.3; st[31] += (gCrash - st[31]) * ease; st[32] += (gHiss - st[32]) * ease * 0.5
             let speed: Float = st[0], g: Float = st[3]; let n1: Float = nz(&x); let n2: Float = nz(&x)
@@ -382,13 +404,13 @@ final class AliveSound {
             st[46] += (a - st[46]) * kAir; st[47] += (b - st[47]) * kAir
             var outL: Float = st[46] * sL * q, outR: Float = st[47] * sR * q
             // the wind in the palms: a breath underneath, the leaflets' dry patter over it, both with the gust
-            st[48] += (n2 - st[48]) * kG; st[49] += (n1 - st[49]) * kG
+            let kBreath: Float = calm ? kAirG : kG; st[48] += (n2 - st[48]) * kBreath; st[49] += (n1 - st[49]) * kBreath
             st[50] += (n1 - st[50]) * kRl; st[51] += (st[50] - st[51]) * kRh; st[52] += (n2 - st[52]) * kRl; st[53] += (st[52] - st[53]) * kRh
             st[54] += (n1 - st[54]) * kSlow; st[55] += (n2 - st[55]) * kSlow
-            let gg: Float = g * g, pat: Float = min(1.6, abs(st[54]) * 26), pat2: Float = min(1.6, abs(st[55]) * 26), leafy: Float = 0.012 + 0.085 * gg
-            let breathL: Float = st[48] * 0.5 * gg, breathR: Float = st[49] * 0.5 * gg
+            let gg: Float = g * g, pat: Float = min(1.6, abs(st[54]) * 26), pat2: Float = min(1.6, abs(st[55]) * 26), leafy: Float = calm ? 0 : 0.012 + 0.085 * gg
+            let breath: Float = calm ? 0.010 : 0.5 * gg; let breathL: Float = st[48] * breath, breathR: Float = st[49] * breath
             let rustL: Float = (st[50] - st[51]) * leafy * (0.4 + pat), rustR: Float = (st[52] - st[53]) * leafy * (0.4 + pat2)
-            outL += (breathL + rustL) * q; outR += (breathR + rustR) * q
+            outL += (breathL + rustL) * q * pLeaves; outR += (breathR + rustR) * q * pLeaves
             // the forest's insects, on its own side
             if cic > 0.0002 {
                 st[27] += 4680 * one; if st[27] >= 1 { st[27] -= 1 }; st[28] += 5230 * one; if st[28] >= 1 { st[28] -= 1 }; st[29] += 87 * one; if st[29] >= 1 { st[29] -= 1 }
@@ -396,6 +418,7 @@ final class AliveSound {
             }
             // birds: three voices, each a phrase of notes, then a rest. Voices 0 and 1 sing in the forest, 2 is a gull over the water
             for v in 0..<3 {
+                if calm { break }
                 let s = st + (60 + v * 12)       // 0 rest left (s), 1 notes left, 2 time in note, 3 note's length, 4 from Hz, 5 to Hz, 6 phase, 7 loudness, 8 pan, 9 gap, 10 kind
                 if s[0] > 0 {
                     s[0] -= one
@@ -415,30 +438,30 @@ final class AliveSound {
                     let u: Float = s[2] / s[3], hz: Float = s[4] + (s[5] - s[4]) * u; s[6] += hz * one; if s[6] >= 1 { s[6] -= 1 }
                     var e: Float = sin(3.14159265 * u); e *= e; let p: Float = tau * s[6]; var c: Float = sin(p)
                     if v == 2 { c = 0.6 * c; c += 0.5 * sin(2 * p); c += 0.35 * sin(3 * p); c *= 0.75 + 0.25 * sin(tau * 38 * s[2]) }
-                    let loud: Float = v == 2 ? 0.05 * (0.35 + near) : 0.055 * st[4]; let o: Float = c * e * s[7] * q * loud
+                    let loud: Float = v == 2 ? 0.05 * (0.35 + near) * pGulls : 0.055 * st[4] * pBirds; let o: Float = c * e * s[7] * q * loud
                     if v == 2 { outL += o * sL; outR += o * sR } else { outL += o * (sR - s[8] * 0.4); outR += o * (sL + s[8] * 0.4) }
                 }
             }
             // the rail beside the car: the car's own rush thrown back, chopped by the posts (one every 4 m)
             st[14] += speed / 4 * one; if st[14] >= 1 { st[14] -= 1 }
             let rush: Float = min(1, speed / 45); st[56] += (n2 - st[56]) * kRail; st[57] += (st[56] - st[57]) * kRailL; let band: Float = st[56] - st[57]
-            let chop: Float = 0.55 + 0.45 * cos(tau * st[14]); let rl: Float = band * rush * rush * 0.42 * st[5] * chop
+            let chop: Float = 0.55 + chopped * cos(tau * st[14]); let rl: Float = band * rush * rush * rushLoud * st[5] * chop * pRush
             outL += rl * (0.6 - 0.4 * st[6]); outR += rl * (0.6 + 0.4 * st[6])
             // a power pole goes by: one soft thump of air
             if st[26] > 0 {
                 st[26] += one; let t: Float = st[26]; let e: Float = (1 - exp(-t * 60)) * exp(-t * 16); st[58] += (n1 - st[58]) * kPole
-                let o: Float = st[58] * e * rush * 1.1; outL += o * (0.6 - 0.4 * polePan); outR += o * (0.6 + 0.4 * polePan); if t > 0.5 { st[26] = 0 }
+                let o: Float = st[58] * e * rush * 1.1 * pPole; outL += o * (0.6 - 0.4 * polePan); outR += o * (0.6 + 0.4 * polePan); if t > 0.5 { st[26] = 0 }
             }
             // another car: its engine and tyres, higher as it comes and lower as it goes
             if st[7] > 0.0005 {
                 st[15] += 92 * st[9] * one; if st[15] >= 1 { st[15] -= 1 }; let ph: Float = tau * st[15]
                 var e: Float = 0.5 * sin(ph); e += 0.4 * sin(2 * ph + 0.5); e += 0.3 * sin(3 * ph + 1.1); e += 0.15 * sin(6 * ph)
-                let o: Float = (e * 0.35 + band * 1.3) * st[7]; outL += o * (0.6 - 0.4 * st[8]); outR += o * (0.6 + 0.4 * st[8])
+                let o: Float = (e * 0.35 + band * 1.3) * st[7] * pCars; outL += o * (0.6 - 0.4 * st[8]); outR += o * (0.6 + 0.4 * st[8])
             }
             // stones under the tyres: hits, thick with speed, each ringing for a moment in the wheel arch
             if st[12] > 0.01 {
                 let ch: Float = min(0.06, (60 + 38 * speed) * one); if abs(n2) > 1 - ch { st[59] = n1 > 0 ? 1 : -1 }; st[59] *= 0.93; st[16] += (st[59] - st[16]) * kStone
-                let lv: Float = st[12] * min(1, speed / 14); var o: Float = st[16] * 0.2 * lv; o += st[41] * 0.75 * lv * min(1, speed / 25); outL += o; outR += o
+                let lv: Float = st[12] * min(1, speed / 14) * pStones; var o: Float = st[16] * 0.2 * lv; o += st[41] * 0.75 * lv * min(1, speed / 25); outL += o; outR += o
             }
             let vol: Float = st[11]; l[i] = tanh(outL) * vol; r[i] = tanh(outR) * vol
         }

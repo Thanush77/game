@@ -19,7 +19,7 @@ def use(path):
     global BANK
     BANK = None if path is None else np.frombuffer(pathlib.Path(path).read_bytes() + bytes(64), np.float32).copy()
 class Voice:
-    def __init__(s, sr=SR, inside=0.0, swift=None): s.L = lib(swift); s.w = np.zeros(24, np.float32); s.w[0] = 900; s.w[17] = inside; s.s = np.zeros(12800, np.float32); s.o = np.zeros(256, np.float32); s.d = C.c_uint32(0x2545F491); s.sr = sr; s.out = []; s.pop = 77; s.gear = 0; s.dice = random.Random(5)
+    def __init__(s, sr=SR, inside=0.0, swift=None): s.L = lib(swift); s.w = np.zeros(24, np.float32); s.w[0] = 900; s.w[17] = inside; s.w[21] = 1; s.s = np.zeros(12800, np.float32); s.o = np.zeros(256, np.float32); s.d = C.c_uint32(0x2545F491); s.sr = sr; s.out = []; s.pop = 77; s.gear = 0; s.dice = random.Random(5)
     def block(s, n=N):
         l = np.zeros(n, np.float32); r = np.zeros(n, np.float32); g = np.zeros(3 * n, np.float32); q = lambda a: a.ctypes.data_as(P)
         if BANK is not None: s.L.baked(q(s.w), q(s.o), C.byref(s.d), q(BANK), s.sr, q(g), n)
@@ -27,15 +27,13 @@ class Voice:
     def car(s, c, th, br, gear0, wet=0.3, hit=0.0, bump=0.0):
         """what DriveMode hands over once a frame (keep level with it)"""
         w = s.w; sp = math.hypot(c.u, c.v); cut = 0.12 if c.shiftT > 0 else 1
-        w[0] = c.rpm; w[1] = c.pull; w[2] = sp; w[3] = squeal(c, sp); w[4] = wet; w[5] = 1; w[7] = c.scrape; w[8] = c.railSide; w[9] = abs(c.u) / 0.345 / 6.2832 * 3.65; w[10] = c.absOn; w[14] = br * min(1, sp / 4); w[16] = 0.85; w[18] = 9.0; w[19] = 3.6
-        if c.gear != gear0: w[15] = 0.7
-        if c.gear > gear0 and c.rpm > 5800 and th > 0.6: w[6] = 0.8
-        elif c.gear < gear0 and c.rpm > 4200: w[6] = 0.45
-        elif th < 0.05 and c.rpm > 4600 and c.u > 4 and s.dice.random() < 5 / 120 * min(1, (c.rpm - 4600) / 1500): w[6] = 0.45 + 0.35 * s.dice.random()
+        w[0] = c.rpm; w[1] = c.pull; w[2] = sp; w[3] = squeal(c, sp); w[4] = wet; w[5] = 1; w[7] = c.scrape; w[8] = c.railSide; w[9] = abs(c.u) / 0.345 / 6.2832 * 3.65; w[10] = c.absOn; w[14] = br * min(1, sp / 4); w[16] = 0.45; w[18] = 9.0; w[19] = 3.6
+        if c.gear != gear0: w[15] = 0.45
+        if c.gear > gear0 and c.rpm > 5800 and th > 0.6: w[6] = 0.18          # (the rest of DriveAfterfire, and what each part does: drive_noise.py)
         if hit > 0: w[12] = hit
         if bump > 0: w[13] = bump
 def squeal(c, sp):
-    spin = min(1, c.wheelSlip) * max(0, 1 - sp / 22); side = abs(c.ay) / 9.81; edge = max(0, min(1, (side - 0.9) / 0.35)) * 0.7 * min(1, sp / 12); return max(min(1, c.slide), spin, edge, 0.5 if c.absOn and sp > 4 else 0)
+    spin = min(1, c.wheelSlip) * max(0, 1 - sp / 22); side = abs(c.ay) / 9.81; edge = max(0, min(1, (side - 0.9) / 0.35)) * 0.3 * min(1, sp / 12); return max(min(1, c.slide), spin, edge, 0.5 if c.absOn and sp > 4 else 0)
 def scenes(only=None):
     def play(c, secs, th, br, st, v, rail=None):
         h = Thumb(); last = 0

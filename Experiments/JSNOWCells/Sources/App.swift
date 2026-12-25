@@ -1544,7 +1544,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                     let fc = frameCost; frameCost = FrameCost(); let nf: Double = Double(max(fc.frames, 1))
                     let cpu: [String: Any] = ["frames": fc.frames, "update": fin(fc.update / nf), "prefetch": fin(fc.prefetch / nf), "waitForScreen": fin(fc.screenWait / nf), "cubeSide": fin(fc.cubeSide / nf),
                                               "scene": fin(fc.scene / nf), "finish": fin(fc.finish / nf), "total": fin(fc.total / nf), "worstFrame": fin(fc.worst), "worstGap": fin(fc.worstGap), "framesOver8ms": fc.over8]
-                    st["cpuMs"] = cpu; st["hitches"] = SLHitch.shared.status; if let pb = Playback.shared { st["playback"] = pb.status }; st["encodeThreads"] = Game.encodeThreads; st["steering"] = d.steeringSeen; st["screenHz"] = UIScreen.main.maximumFramesPerSecond
+                    st["cpuMs"] = cpu; st["hitches"] = SLHitch.shared.status; if let pb = Playback.shared { st["playback"] = pb.status }; st["encodeThreads"] = Game.encodeThreads; st["sound"] = SoundLog.shared.status; st["steering"] = d.steeringSeen; st["screenHz"] = UIScreen.main.maximumFramesPerSecond
                     let scaleNow: Double = Double(lastSize.0) / Double(max(dw, 1)); st["renderScale"] = fin(scaleNow)      // the drawn picture's width over the screen's (1: every pixel drawn at the screen's own size)
                     if let s2 = sf {
                         let lp = s2.lastPass, mp = s2.lastMirrorPass, lm = s2.memoryMB
