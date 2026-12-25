@@ -9,7 +9,7 @@ jobs:
   make:
     runs-on: ubuntu-latest
     timeout-minutes: 330
-    strategy: { fail-fast: false, matrix: { what: [sea, road] } }
+    strategy: { fail-fast: false, matrix: { what: [asphalt] } }
     steps:
       - uses: actions/checkout@v4
         with: { sparse-checkout: "Experiments/JSNOWCells/check/sim\nExperiments/SaltlineBake/playback\nExperiments/SaltlineBake/KMPACK" }
@@ -18,6 +18,7 @@ jobs:
           A=$(curl -sSL -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/ARM-software/astc-encoder/releases/latest | python3 -c "import json,sys;print([a['browser_download_url'] for a in json.load(sys.stdin)['assets'] if 'linux-x64' in a['name']][0])")
           curl -sSL -o ~/a.zip "$A"; mkdir -p ~/a ~/ring ~/km ~/out ~/kt; unzip -q -o ~/a.zip -d ~/a; export ASTC_BIN=$(find ~/a -type f -name 'astcenc-avx2' | head -1); chmod +x $ASTC_BIN
           PB=Experiments/SaltlineBake/playback; URL=https://github.com/${{ github.repository }}.git; P=Experiments/JSNOWCells/check/sim/PACKS
+          if [ ${{ matrix.what }} = asphalt ]; then python3 $PB/asphalt.py ~/out/asphalt.bin; rm -f ~/out/*.png; ls -la ~/out; exit 0; fi
           KM_TMP=~/kt python3 $PB/ring.py join $URL "$(sed -n 2p $P)" ~/ring | tail -2; KM_TMP=~/kt python3 $PB/km.py join $URL $(sed -n 1p $P) ~/km | tail -2; df -h ~ | tail -1
           if [ ${{ matrix.what }} = sea ]; then time python3 $PB/sea.py ~/out ~/ring ~/km; else time python3 $PB/road.py ~/ring ~/out ~/work; fi; ls -la ~/out; rm -f ~/out/*.png ~/out/*.jpg
       - uses: actions/upload-artifact@v4

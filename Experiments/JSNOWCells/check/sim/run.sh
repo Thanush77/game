@@ -7,9 +7,9 @@ mkdir -p $S/car $S/playback-ring $S/playback-car /tmp/kt
   for t in $(python3 -c "import json,sys;j=json.load(open(sys.argv[1]));print(' '.join(sorted({m['texture'] for m in j['materials'] if m.get('texture')})))" $S/car/car.json); do curl -fsSL --retry 3 $RAW/car/$t -o $S/car/$t; done ) &
 ( curl -fsSL --retry 3 $RAW/base.jsnw -o $S/base.jsnw || { rm -f $S/base.jsnw; k=0; while curl -fsSL --retry 3 $RAW/base.jsnw.part$(printf %03d $k) -o /tmp/part 2>/dev/null; do cat /tmp/part >> $S/base.jsnw; k=$((k+1)); done } ) &
 # the sea's map and the road's sheet, from the newest run of saltline-simdata.yml that has them; an empty car3.json: the folder counts, the older car is drawn
-( print -r -- '{}' > $S/playback-car/car3.json; for w in sea road; do for id in $(gh run list -R Thanush77/game --workflow saltline-simdata.yml -L 5 --json databaseId -q '.[].databaseId'); do gh run download $id -R Thanush77/game -n sim-$w -D $S/playback-car && { echo "$w from $id"; break; }; done; done ) &
+( print -r -- '{}' > $S/playback-car/car3.json; for w in sea road asphalt; do for id in $(gh run list -R Thanush77/game --workflow saltline-simdata.yml -L 5 --json databaseId -q '.[].databaseId'); do gh run download $id -R Thanush77/game -n sim-$w -D $S/playback-car && { echo "$w from $id"; break; }; done; done ) &
 ( KM_TMP=/tmp/kt python3 $PB/km.py join $URL $KM $S/playback | tail -3 ) &
-( cd $S/playback-car && python3 $PB/waves.py | tail -2; [[ -f $PB/asphalt.py ]] && python3 $PB/asphalt.py asphalt.bin | tail -2; rm -f waves.png wv*.png ) &
+( cd $S/playback-car && python3 $PB/waves.py | tail -2; rm -f waves.png wv*.png ) &
 time ( KM_TMP=/tmp/saltline-ring python3 $PB/ring.py join $URL "$RINGS" $S/playback-ring | tail -4 )
 wait; du -sh $S/*; ls $S/playback-car; df -h / | tail -1
 mkdir -p $A/Data/games/art $A/Data/brutal.stream; cp $CELLS/Art/title.jpg $CELLS/Art/title-front.png $A/Data/games/art/; cp $PB/ground-*.sgr $PB/shade.sls $A/Data/games/; print -r -- '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict/></plist>' > $A/Data/TelegramConfig.plist
