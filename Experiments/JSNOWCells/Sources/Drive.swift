@@ -2859,9 +2859,9 @@ final class DriveVoice {
         let long1: Int = Int(0.0098 * sr), long2: Int = Int(0.0083 * sr); let pipe1 = st + 512, pipe2 = st + 1536
         // the road, the wind
         let kLow: Float = pole(95, sr), kRoad: Float = pole(430 + speed0 * 11, sr), kHiss: Float = pole(2600, sr), kWind: Float = pole(170 + speed0 * 6.5, sr), kWind2: Float = pole(75, sr), kSlow: Float = pole(1.3, sr), kFlutter: Float = pole(17, sr)
-        let roll: Float = min(1.3, speed0 / 55), blow: Float = min(1.35, speed0 / 70); let roadLoud: Float = have ? 0 : 0.30 * roll * roll.squareRoot(), windLoud: Float = have ? 0 : 0.62 * blow * blow, splash: Float = min(1, speed0 / 38)
+        let roll: Float = min(1.3, speed0 / 55), blow: Float = min(1.35, speed0 / 70); let made: Float = have ? 0 : 1; let roadLoud: Float = 0.30 * roll * roll.squareRoot() * made, windLoud: Float = 0.62 * blow * blow * made, splash: Float = min(1, speed0 / 38)
         // the squeal's two notes wander with the load on the tyre; the rail's steel rings at notes that do not belong together
-        let rubber: Float = have ? 0 : max(0, min(1, (slide0 - 0.26) / 0.5)) * min(1, speed0 / 7); let g1: Float = note(430, sr), g2: Float = note(1170, sr), g3: Float = note(2290, sr), g4: Float = note(3650, sr), kGrit: Float = pole(46, sr)
+        let rubberMade: Float = max(0, min(1, (slide0 - 0.26) / 0.5)) * min(1, speed0 / 7); let rubber: Float = have ? 0 : rubberMade; let g1: Float = note(430, sr), g2: Float = note(1170, sr), g3: Float = note(2290, sr), g4: Float = note(3650, sr), kGrit: Float = pole(46, sr)
         // what was asked for once
         if want[6] > 0 { st[60] = max(st[60], want[6]); want[6] = 0; st[61] = 0 }
         if want[12] > 0 { st[62] = max(st[62], want[12]); want[12] = 0; st[63] = 0 }
@@ -2873,14 +2873,14 @@ final class DriveVoice {
         // gives the sound back by itself, sooner and louder the nearer it is
         var share: Float = 1, back1: Float = 0, back2: Float = 0, loud1: Float = 0, loud2: Float = 0
         if have {
-            var along: Float = st[100] + speed0 * Float(n) * one / 6; if along >= 4096 { along -= 4096 }; st[100] = along
-            let at: Int = Int(along); let part: Float = along - Float(at); let a: Float = Float((at * 7919 + 13) % 101) * 0.01, b: Float = Float(((at + 1) * 7919 + 13) % 101) * 0.01; let soft: Float = part * part * (3 - 2 * part); share = 0.35 + 1.3 * (a + (b - a) * soft)
+            let gone: Float = speed0 * Float(n) * one / 6; var along: Float = st[100] + gone; if along >= 4096 { along -= 4096 }; st[100] = along
+            let at: Int = Int(along); let part: Float = along - Float(at); let ha: Int = (at * 7919 + 13) % 101; let hb: Int = (at * 7919 + 7932) % 101; let a: Float = Float(ha) * 0.01, b: Float = Float(hb) * 0.01; let soft: Float = part * part * (3 - 2 * part); let here: Float = a + (b - a) * soft; share = 0.35 + 1.3 * here
             let d1: Float = want[18], d2: Float = want[19]
-            if d1 > 0 { let way: Float = (25 + 4 * d1 * d1).squareRoot() - 5; back1 = way * sr / 343; loud1 = 0.5 / (1 + d1 * 0.45) * thrown }
-            if d2 > 0 { let way: Float = (25 + 4 * d2 * d2).squareRoot() - 5; back2 = way * sr / 343; loud2 = 0.5 / (1 + d2 * 0.45) * thrown }
+            if d1 > 0 { let far: Float = 25 + 4 * d1 * d1; let way: Float = far.squareRoot() - 5; back1 = way * sr / 343; let near: Float = 0.5 / (1 + d1 * 0.45); loud1 = near * thrown }
+            if d2 > 0 { let far: Float = 25 + 4 * d2 * d2; let way: Float = far.squareRoot() - 5; back2 = way * sr / 343; let near: Float = 0.5 / (1 + d2 * 0.45); loud2 = near * thrown }
             if st[106] < 0.5 { st[106] = 1; st[101] = share; st[102] = back1; st[103] = back2 }
         }
-        let kRail: Float = pole(520, sr)
+        let kRail: Float = pole(520, sr), kStill: Float = pole(9, sr)
         let rubHz: Float = note(620 + speed0 * 7, sr), rubHigh: Float = note(1850 + speed0 * 9, sr), clack1: Float = note(1240, sr), clack2: Float = note(310, sr)
         for i in 0..<n {
             st[0] += (want[0] - st[0]) * ease; st[1] += (want[1] - st[1]) * easeLoad; st[2] += (want[2] - st[2]) * ease; st[3] += (want[3] - st[3]) * ease; st[4] += (want[4] - st[4]) * easeSlow
@@ -2970,15 +2970,17 @@ final class DriveVoice {
                 if have {
                     st[101] += (share - st[101]) * easeSlow; st[102] += (back1 - st[102]) * easeSlow; st[103] += (back2 - st[103]) * easeSlow
                     let i1: Int = Int(st[102]), i2: Int = Int(st[103]); let u1: Float = st[102] - Float(i1), u2: Float = st[103] - Float(i2)
-                    let a1: Float = echoes[(w + space - i1) % space], b1: Float = echoes[(w + space - i1 - 1) % space], a2: Float = echoes[(w + space - i2) % space], b2: Float = echoes[(w + space - i2 - 1) % space]
+                    let p1: Int = (w + space - i1) % space, p2: Int = (w + space - i2) % space; let q1: Int = (p1 + space - 1) % space, q2: Int = (p2 + space - 1) % space; let a1: Float = echoes[p1], b1: Float = echoes[q1], a2: Float = echoes[p2], b2: Float = echoes[q2]
                     let r1: Float = a1 + (b1 - a1) * u1, r2: Float = a2 + (b2 - a2) * u2; st[104] += (r1 - st[104]) * kRail; st[105] += (r2 - st[105]) * kRail          // (a rail is a hand high: it gives back only the bright part)
                     let o1: Float = (r1 - st[104]) * loud1, o2: Float = (r2 - st[105]) * loud2; outR += o1 + o2 * 0.4; outL += o2 + o1 * 0.4
                 }
             }
             outL += middle + wideNow; outR += middle - wideNow
-            let vol: Float = st[5] * 0.76; l[i] = tanh(outL * 1.25) * vol; r[i] = tanh(outR * 1.25) * vol
+            let vol: Float = st[5] * 0.76; var lOut: Float = tanh(outL * 1.25), rOut: Float = tanh(outR * 1.25)
+            if have { st[107] += (lOut - st[107]) * kStill; st[108] += (rOut - st[108]) * kStill; lOut -= st[107]; rOut -= st[108] }          // (hard pushes are not even above and below: rounded off, they would press the speaker out)
+            l[i] = lOut * vol; r[i] = rOut * vol
         }
-        for k in 16..<107 { if !st[k].isFinite { st[k] = 0 } }
+        for k in 16..<109 { if !st[k].isFinite { st[k] = 0 } }
         if !st[24].isFinite || !(pipe1[Int(st[23])]).isFinite { for k in 512..<2560 { st[k] = 0 } }
         if !(echoes[Int(st[96])]).isFinite { for k in 4096..<room { st[k] = 0 } }
         seed.pointee = x
@@ -2995,7 +2997,7 @@ final class DriveBaked {
     static let head: Int = 1024, room: Int = 256, few: Int = 32           // floats before the samples; floats of memory; samples worked out at a time
     static func soft(_ x: Float) -> Float { let k: Float = max(0, min(1, x)); return k * k * (3 - 2 * k) }
     /// Two sounds laid over each other are neither quite in step nor quite strangers: half way between the two rules for keeping the loudness.
-    static func even(_ f: Float) -> Float { let g: Float = 1 - f; return 1 / (f * f + g * g + f * g).squareRoot() }
+    static func even(_ f: Float) -> Float { let g: Float = 1 - f; let both: Float = f * f + g * g + f * g; return 1 / both.squareRoot() }
     /// One loop, `few` samples of it from `place` on, added to `to`, its loudness going from g0 to g1.
     static func lay(_ pcm: UnsafePointer<Int16>, _ start: Int, _ whole: Double, _ place: Double, _ step: Float, _ g0: Float, _ g1: Float, _ to: UnsafeMutablePointer<Float>, _ n: Int) {
         var i0: Int = start + Int(place); var u: Float = Float(place - Double(Int(place))); var left: Float = Float(whole - Double(Int(place))); let dg: Float = (g1 - g0) / Float(n); var g: Float = g0
@@ -3003,7 +3005,7 @@ final class DriveBaked {
             if u >= left { u -= left; i0 = start; left = Float(whole) }
             let j: Int = Int(u); let t: Float = u - Float(j); let q = pcm + (i0 + j)
             let a: Float = Float(q[0]), b: Float = Float(q[1]), c: Float = Float(q[2]), d: Float = Float(q[3])
-            let e2: Float = c - a, e3: Float = 2 * a - 5 * b + 4 * c - d, e4: Float = 3 * (b - c) + d - a; let v: Float = b + 0.5 * t * (e2 + t * (e3 + t * e4))
+            let e2: Float = c - a; var e3: Float = 2 * a - 5 * b; e3 += 4 * c - d; let e4: Float = 3 * (b - c) + d - a; let in3: Float = e3 + t * e4; let in2: Float = e2 + t * in3; let v: Float = b + 0.5 * t * in2
             to[k] += v * g; g += dg; u += step
         }
     }
@@ -3027,43 +3029,43 @@ final class DriveBaked {
         if want[6] > 0 {                                                                    // a crack: one of ten, into an empty place or that of the oldest
             for c in 0..<3 { if own[14 + 3 * c] < 0.5 { own[15 + 3 * c] = 1_000_000 } }
             var k: Int = 0; if own[17 + 1] > own[14 + 1] { k = 1 }; if own[20 + 1] > max(own[14 + 1], own[17 + 1]) { k = 2 }; let v = own + (14 + 3 * k)
-            v[0] = Float(Int(DriveVoice.bits(&x) >> 8) % Int(tab[9])) + 1; v[1] = 0; v[2] = 0.35 + 0.75 * min(1, want[6]); want[6] = 0
+            let dice: Int = Int(DriveVoice.bits(&x) >> 8), kinds: Int = Int(tab[9]); v[0] = Float(dice % kinds) + 1; v[1] = 0; v[2] = 0.35 + 0.75 * min(1, want[6]); want[6] = 0
         }
         var done: Int = 0
         while done < n {
             let m: Int = min(few, n - done); let dt: Float = Float(m) / sr; let ease: Float = 1 - exp(-dt / 0.022), easeLoad: Float = 1 - exp(-dt / 0.014), easeSlow: Float = 1 - exp(-dt / 0.08)
             own[0] += (want[0] - own[0]) * ease; own[1] += (want[1] - own[1]) * easeLoad; own[2] += (want[2] - own[2]) * ease; own[3] += (want[3] - own[3]) * ease; own[4] += (want[4] - own[4]) * easeSlow; own[5] += (want[17] - own[5]) * easeSlow
             // the crank: its revs are never quite even, least of all idling
-            own[12] += DriveVoice.noise(&x) * dt.squareRoot() * 0.13 - own[12] * dt * 7; let idle: Float = max(0, min(1, (1500 - own[0]) / 600)); let rpm: Float = own[0] * (1 + own[12] * (0.10 + 0.32 * idle)), load: Float = max(0, min(1, own[1]))
+            let push: Float = DriveVoice.noise(&x) * dt.squareRoot() * 0.13; own[12] += push - own[12] * dt * 7; let slow: Float = (1500 - own[0]) / 600; let idle: Float = max(0, min(1, slow)); let shake: Float = own[12] * (0.10 + 0.32 * idle); let rpm: Float = own[0] * (1 + shake), load: Float = max(0, min(1, own[1]))
             let turn: Float = rpm / 120 / sr                                                 // cycles a sample
             // which loops, how loud
-            let on: Float = max(0, min(Float(revs) - 1.0001, log(max(300, rpm) / first) / apart)); let i: Int = Int(on); let f: Float = soft((on - Float(i) - 0.2) / 0.6)
+            let over: Float = max(300, rpm) / first; let steps: Float = log(over) / apart; let on: Float = max(0, min(Float(revs) - 1.0001, steps)); let i: Int = Int(on); let f: Float = soft((on - Float(i) - 0.2) / 0.6)
             let low: Bool = load < mid; let t: Float = low ? load / mid : (load - mid) / (1 - mid); let j: Int = low ? 0 : 1; let ef: Float = even(f), et: Float = even(t)
             let w0: Float = (1 - f) * ef, w1: Float = f * ef, v0: Float = (1 - t) * et, v1: Float = t * et
             // the reading jumps to another cycle now and then
-            own[11] -= dt; if own[11] <= 0 && own[10] >= 1 { own[9] = own[8]; own[8] = Float(Int(DriveVoice.bits(&x) >> 8) % 4096); own[10] = 0; own[11] = 0.3 + 0.5 * abs(DriveVoice.noise(&x)) }
+            own[11] -= dt; if own[11] <= 0 && own[10] >= 1 { own[9] = own[8]; let dice: Int = Int(DriveVoice.bits(&x) >> 8); own[8] = Float(dice % 4096); own[10] = 0; own[11] = 0.3 + 0.5 * abs(DriveVoice.noise(&x)) }
             let s0: Float = own[10]; let s1: Float = min(1, s0 + dt * rpm / 120); own[10] = s1; let es0: Float = even(s0), es1: Float = even(s1)
             let inNow: Float = own[5], outNow: Float = 1 - inNow
             for k in 0..<m { mono[k] = 0; left[k] = 0; right[k] = 0 }
             for k in 0..<(revs * 3) {
                 let was: Float = own[48 + k]; let a: Int = k / 3 - i, b: Int = k % 3 - j; var now: Float = 0
-                if (a == 0 || a == 1) && (b == 0 || b == 1) { let wa: Float = a == 0 ? w0 : w1, vb: Float = b == 0 ? v0 : v1; now = wa * vb }
+                let near: Bool = a == 0 || a == 1, held: Bool = b == 0 || b == 1; if near && held { let wa: Float = a == 0 ? w0 : w1, vb: Float = b == 0 ? v0 : v1; now = wa * vb }
                 if was < 0.0005 && now < 0.0005 { own[48 + k] = 0; continue }
                 own[48 + k] = now; let e = tab + (32 + 8 * k); let cycles: Int = Int(e[1])
                 for h in 0..<2 {
                     if h == 1 && s0 >= 1 { continue }
-                    let c0: Float = h == 0 ? s0 * es0 : (1 - s0) * es0, c1: Float = h == 0 ? s1 * es1 : (1 - s1) * es1; let g0: Float = was * c0, g1: Float = now * c1; if g0 < 0.0005 && g1 < 0.0005 { continue }
-                    let which: Int = (Int(own[7]) + Int(own[8 + h])) % cycles; var at: Double = Double(own[6]) + Double(e[2]) + Double(which); if at >= Double(cycles) { at -= Double(cycles) }
-                    if outNow > 0.002 { let whole: Double = Double(e[3]); let per: Double = whole / Double(cycles); lay(pcm, Int(e[4]), whole, at * per, turn * Float(per), g0 * loudOut * outNow, g1 * loudOut * outNow, mono, m) }
-                    if inNow > 0.002 { let whole: Double = Double(e[5]); let per: Double = whole / Double(cycles); lay(pcm, Int(e[6]), whole, at * per, turn * Float(per), g0 * loudIn * inNow, g1 * loudIn * inNow, mono, m) }
+                    let part0: Float = h == 0 ? s0 : 1 - s0, part1: Float = h == 0 ? s1 : 1 - s1; let c0: Float = part0 * es0, c1: Float = part1 * es1; let g0: Float = was * c0, g1: Float = now * c1; if g0 < 0.0005 && g1 < 0.0005 { continue }
+                    let read: Int = Int(own[7]) + Int(own[8 + h]); let which: Int = read % cycles; let part: Double = Double(own[6]) + Double(e[2]); var at: Double = part + Double(which); if at >= Double(cycles) { at -= Double(cycles) }
+                    if outNow > 0.002 { let whole: Double = Double(e[3]); let per: Double = whole / Double(cycles); let loud: Float = loudOut * outNow; let step: Float = turn * Float(per); let start: Int = Int(e[4]); let place: Double = at * per; lay(pcm, start, whole, place, step, g0 * loud, g1 * loud, mono, m) }
+                    if inNow > 0.002 { let whole: Double = Double(e[5]); let per: Double = whole / Double(cycles); let loud: Float = loudIn * inNow; let step: Float = turn * Float(per); let start: Int = Int(e[6]); let place: Double = at * per; lay(pcm, start, whole, place, step, g0 * loud, g1 * loud, mono, m) }
                 }
             }
             var crank: Float = own[6] + turn * Float(m); if crank >= 1 { crank -= 1; own[7] += 1; if own[7] > 1_000_000 { own[7] = 0 } }; own[6] = crank
             // the exhaust's cracks
             for c in 0..<3 {
                 let v = own + (14 + 3 * c); if v[0] < 0.5 { continue }
-                let e = tab + (720 + 2 * (Int(v[0]) - 1)); let start: Int = Int(e[0]); let size: Float = e[1]; let step: Float = 48000 / sr; var p: Float = v[1]; let g: Float = v[2] * loudPop
-                for k in 0..<m { if p >= size - 2 { v[0] = 0; break }; let q: Int = Int(p); let u: Float = p - Float(q); let y0: Float = Float(pcm[start + q]), y1: Float = Float(pcm[start + q + 1]); let y: Float = (y0 + (y1 - y0) * u) * g; own[26] += (y - own[26]) * kDull; mono[k] += y * outNow + own[26] * inNow * 0.7; p += step }
+                let kind: Int = Int(v[0]) - 1; let e = tab + (720 + 2 * kind); let start: Int = Int(e[0]); let size: Float = e[1]; let step: Float = 48000 / sr; var p: Float = v[1]; let g: Float = v[2] * loudPop
+                for k in 0..<m { if p >= size - 2 { v[0] = 0; break }; let q: Int = Int(p); let u: Float = p - Float(q); let y0: Float = Float(pcm[start + q]), y1: Float = Float(pcm[start + q + 1]); let y: Float = (y0 + (y1 - y0) * u) * g; own[26] += (y - own[26]) * kDull; let dull: Float = own[26] * inNow * 0.7; mono[k] += y * outNow + dull; p += step }
                 v[1] = v[0] < 0.5 ? 0 : p
             }
             // a little width: the two ends of the exhaust do not reach both ears alike (what one side has more, the other has less)
@@ -3071,16 +3073,16 @@ final class DriveBaked {
             // the road under the tyres, the wind; a tyre that slides: first single chirps, then the howl, then rubber tearing over the stones
             let speed: Float = own[2], pace: Float = 0.5 * 48000 / sr; let run: Float = min(1.5, speed / 55), blow: Float = min(1.5, speed / 70)
             let road: Float = 0.075 * run * run.squareRoot(), wind: Float = 0.105 * blow * blow * blow.squareRoot()
-            let rubber: Float = max(0, min(1, (own[3] - 0.26) / 0.5)) * min(1, speed / 7), dry: Float = 1 - 0.75 * own[4]
-            own[13] += 13 * dt; if own[13] >= 1 { own[13] -= 1 }; let beat: Float = 1 - 0.6 * want[10] * soft(abs(own[13] * 2 - 1) * 1.6 - 0.3)
-            let chirp: Float = max(0, 1 - abs(rubber - 0.3) / 0.35) * 0.050 * dry, howl: Float = soft((rubber - 0.35) / 0.4) * 0.085 * dry * (1 - 0.35 * soft((rubber - 0.8) / 0.2)), tear: Float = soft((rubber - 0.45) / 0.55) * 0.085 * (0.6 + 0.4 * dry)
+            let slip: Float = (own[3] - 0.26) / 0.5; let rubber: Float = max(0, min(1, slip)) * min(1, speed / 7), dry: Float = 1 - 0.75 * own[4]
+            own[13] += 13 * dt; if own[13] >= 1 { own[13] -= 1 }; let saw: Float = abs(own[13] * 2 - 1) * 1.6 - 0.3; let beat: Float = 1 - 0.6 * want[10] * soft(saw)
+            let first1: Float = max(0, 1 - abs(rubber - 0.3) / 0.35); let chirp: Float = first1 * 0.050 * dry; let less: Float = 1 - 0.35 * soft((rubber - 0.8) / 0.2); let howl: Float = soft((rubber - 0.35) / 0.4) * 0.085 * dry * less; let wetToo: Float = 0.6 + 0.4 * dry; let tear: Float = soft((rubber - 0.45) / 0.55) * 0.085 * wetToo
             let muff: Float = 1 - 0.45 * inNow
             for c in 0..<7 {
                 var g: Float = 0, step: Float = pace
                 if c == 0 { g = road * outNow * (1 + rubber * 0.7); step = pace * (0.72 + 0.34 * min(2, speed / 45)) } else if c == 1 { g = road * 1.7 * inNow; step = pace * (0.9 + 0.12 * min(2, speed / 45)) }
                 else if c == 2 { g = wind * outNow; step = pace * (0.8 + 0.3 * blow) } else if c == 3 { g = wind * 0.9 * inNow; step = pace * (0.85 + 0.2 * blow) }
                 else if c == 4 { g = chirp * beat * muff; step = pace * (0.94 + 0.16 * rubber) } else if c == 5 { g = howl * beat * muff; step = pace * (0.93 + 0.15 * rubber) } else { g = tear * beat * muff; step = pace * (0.9 + 0.12 * run) }
-                let was: Float = own[40 + c], now: Float = was + (g - was) * min(1, ease * 1.6); own[40 + c] = now; if now < 0.00005 && was < 0.00005 { continue }
+                let was: Float = own[40 + c]; let quick: Float = min(1, ease * 1.6); let now: Float = was + (g - was) * quick; own[40 + c] = now; if now < 0.00005 && was < 0.00005 { continue }
                 let e = tab + (760 + 2 * c); roll(pcm, Int(e[0]), Int(e[1]), own + (32 + c), step, was * loudRoad, now * loudRoad, left, right, m)
             }
             for k in 0..<m { let o = out + 3 * (done + k); o[0] = mono[k]; o[1] = left[k]; o[2] = right[k] }
@@ -3121,9 +3123,9 @@ final class DriveSound {
             let b = UnsafeMutableAudioBufferListPointer(list)
             guard b.count >= 2, let l = b[0].mData?.assumingMemoryBound(to: Float.self), let r = b[1].mData?.assumingMemoryBound(to: Float.self) else { return noErr }
             if fresh {
-                let from = CACurrentMediaTime(); var done = 0
+                let from: Double = CACurrentMediaTime(); var done: Int = 0
                 while done < Int(frames) {
-                    let n = min(chunk, Int(frames) - done)
+                    let n: Int = min(chunk, Int(frames) - done)
                     if let tab = bank.pointee {
                         let pcm = UnsafeRawPointer(tab + DriveBaked.head).assumingMemoryBound(to: Int16.self)
                         if own[0] < 100 { st[5] = 0 }                      // (the change from the voice made on the spot: from silence, in a tenth of a second)
@@ -3211,14 +3213,16 @@ final class DriveSound {
     private func fetch(_ folder: URL) {
         let home = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let from = CACurrentMediaTime(), head = DriveBaked.head * 4
-            guard let at = [folder, home].map({ $0.appendingPathComponent("playback-car/sound.bin") }).first(where: { FileManager.default.fileExists(atPath: $0.path) }), let d = try? Data(contentsOf: at), d.count > head + 4096 else { NSLog("CELLS SOUND no sound.bin: the car's sound is made on the spot"); return }
-            let raw = UnsafeMutableRawPointer.allocate(byteCount: d.count + 64, alignment: 16); raw.initializeMemory(as: UInt8.self, repeating: 0, count: d.count + 64); d.copyBytes(to: raw.assumingMemoryBound(to: UInt8.self), count: d.count)
-            let tab = raw.assumingMemoryBound(to: Float.self)
-            guard tab[0] == 2512.25, tab[1] >= 2, tab[1] <= 28, tab[2] == 3, tab[9] >= 1, tab[10] == 7, Int(tab[3]) * 2 + head == d.count else { NSLog("CELLS SOUND sound.bin is of another make or not whole: the car's sound is made on the spot"); raw.deallocate(); return }
+            let from: Double = CACurrentMediaTime(), head: Int = DriveBaked.head * 4
+            var at: URL = folder.appendingPathComponent("playback-car/sound.bin"); if !FileManager.default.fileExists(atPath: at.path) { at = home.appendingPathComponent("playback-car/sound.bin") }
+            guard let d: Data = try? Data(contentsOf: at), d.count > head + 4096 else { NSLog("CELLS SOUND no sound.bin: the car's sound is made on the spot"); return }
+            let size: Int = d.count, raw: UnsafeMutableRawPointer = UnsafeMutableRawPointer.allocate(byteCount: size + 64, alignment: 16); raw.initializeMemory(as: UInt8.self, repeating: 0, count: size + 64)
+            d.copyBytes(to: raw.assumingMemoryBound(to: UInt8.self), count: size); let tab: UnsafeMutablePointer<Float> = raw.assumingMemoryBound(to: Float.self)
+            let mark: Bool = tab[0] == 2512.25, revsFit: Bool = tab[1] >= 2 && tab[1] <= 28 && tab[2] == 3, restFit: Bool = tab[9] >= 1 && tab[10] == 7; let should: Int = mark ? Int(tab[3]) * 2 + head : 0
+            guard mark, revsFit, restFit, should == size else { NSLog("CELLS SOUND sound.bin is of another make or not whole: the car's sound is made on the spot"); raw.deallocate(); return }
             DispatchQueue.main.async {
                 guard let self = self else { raw.deallocate(); return }
-                self.bankFree = raw; self.bank.pointee = UnsafePointer(tab); NSLog("CELLS SOUND baked engine: %.1f MB in %.0f ms", Double(d.count) / 1e6, (CACurrentMediaTime() - from) * 1000)
+                self.bankFree = raw; self.bank.pointee = UnsafePointer(tab); let ms: Double = (CACurrentMediaTime() - from) * 1000, mb: Double = Double(size) / 1e6; NSLog("CELLS SOUND baked engine: %.1f MB in %.0f ms", mb, ms)
             }
         }
     }
@@ -3238,7 +3242,7 @@ final class DriveSound {
     func set(rpm: Float, load: Float, speed: Float, slide: Float, wet: Float, volume: Float) {
         want[0] = max(600, min(9000, rpm.isFinite ? rpm : 900)); want[1] = max(0, min(1, load)); want[2] = max(0, min(120, speed.isFinite ? speed : 0))
         want[3] = max(0, min(1, slide)); want[4] = max(0, min(1, wet)); want[5] = max(0, min(1, volume))
-        if spent[1] > told + 30 { told = spent[1]; NSLog("CELLS SOUND %@ costs %.2f%% of one core", bank.pointee == nil ? "made on the spot" : "baked", spent[0] / spent[1] * 100) }
+        if spent[1] > told + 30 { told = spent[1]; let share: Double = spent[0] / spent[1] * 100; let kind: String = bank.pointee == nil ? "made on the spot" : "baked"; NSLog("CELLS SOUND %@ costs %.2f%% of one core", kind, share) }
     }
 }
 

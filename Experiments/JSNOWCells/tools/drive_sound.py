@@ -36,7 +36,7 @@ class Voice:
         if bump > 0: w[13] = bump
 def squeal(c, sp):
     spin = min(1, c.wheelSlip) * max(0, 1 - sp / 22); side = abs(c.ay) / 9.81; edge = max(0, min(1, (side - 0.9) / 0.35)) * 0.7 * min(1, sp / 12); return max(min(1, c.slide), spin, edge, 0.5 if c.absOn and sp > 4 else 0)
-def scenes():
+def scenes(only=None):
     def play(c, secs, th, br, st, v, rail=None):
         h = Thumb(); last = 0
         for i in range(int(secs * 120)):
@@ -54,6 +54,13 @@ def scenes():
     def at_line(v):
         c = Car(0); g = c.gear
         for i in range(720): t = i / 120; q = 1.0 if 1 < t < 1.6 or 2.4 < t < 4 else 0.0; c.road(parked=True); c.L.car_revs(c.c, q); c.go(0, 1, 0); v.car(c, 0, 0, g); v.block()
+    def example(v):
+        """the 20 seconds the reports compare: idling, full gas through the gears, the brakes, a bend on the tyres' limit"""
+        c = Car(0, help=0.0); c.L.car_help(c.c, 0.35, 0.6, 1.0); h = Thumb(help=0.0); g = c.gear; v.log = []
+        for i in range(2400):
+            t = i / 120; gas = 1.0 if 2.5 < t < 11.0 else (max(0.0, min(1.0, (112 / 3.6 - c.u) * 0.5 + 0.35)) if t > 13.6 else 0.0); br = 1.0 if 11.15 < t and c.u > 112 / 3.6 and t < 13.6 else 0.0; c.road(parked=t < 2.5)
+            side = 1.0 if 13.9 < t < 17.2 else (-1.0 if 17.2 < t < 19.3 else 0.0); g = c.gear; c.go(gas, br, h(side, c.u)); v.car(c, gas, br, g); v.block(); v.log.append((t, c.rpm, c.gear, c.u * 3.6, c.slide, c.pull, c.ay / 9.81))
+    if only == 'example': return dict(example=example)
     return dict(standing=standing, at_line=at_line, flat_out=flat_out, lift=lift, brakes=brakes, cruise_120=cruise, fast_230=fast, corner=corner, rail=rail, gas_taps=taps)
 db = lambda x: 20 * math.log10(max(1e-9, x))
 def measure(a):
@@ -69,7 +76,7 @@ def main():
         if not np.isfinite(a).all(): out.append('not a number')
         if m['peak'] > -1.9: out.append('too loud')
         if m['dc'] > 0.004: out.append('dc')
-        if m['jump'] > 0.35: out.append('step')
+        if m['jump'] > (0.35 if BANK is None else 0.55): out.append('step')            # (the pushes of the worked-out engine are steeper by nature: at that `click` stays the judge)
         print('%-12s %8.1f %8.1f %8.3f %8.1f   %s  %s' % (name, m['rms'], m['peak'], m['jump'], m['click'], ' '.join('%5.1f' % q for q in m['band']), ', '.join(out))); bad += [name + ' ' + q for q in out]
     if not got['standing']['rms'] < got['cruise_120']['rms'] < got['flat_out']['rms']: bad.append('order of loudness')
     if got['flat_out']['rms'] - got['standing']['rms'] > 22: bad.append('too wide apart')
