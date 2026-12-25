@@ -307,10 +307,15 @@ final class Playback {
         float2 e = float2(at.x / m.size.x * 2.0 - 1.0, 1.0 - at.y / m.size.y * 2.0); const bool moved = mv.a.w > 0.5;
         if (moved) { float3 k = mv.a.xyz + mv.b.xyz * e.x + mv.c.xyz * e.y; float2 there = k.xy / max(k.z, 0.1); float old = sm_near(far, there, q, m, to);
             // (a trunk that has come before the sea here since: from the far place alone it is never found. Along the line on which everything lies that this pixel can show, out to three metres off: the nearest thing that agrees with its own place)
-            float best = 0.0; for (int i = 1; i <= 7; i++) { float x = 0.33 * (float(i) / 7.0) * (float(i) / 7.0); float3 r = k + mv.t.xyz * x; float n = sm_near(far, r.xy / max(r.z, 0.1), q, m, to), now = n * k.z / max(1.0 - n * mv.t.z, 0.2); if (n <= old * 1.15) continue;
+            float best = 0.0; for (int i = 1; i <= 12; i++) { float x = 0.33 * (float(i) / 12.0) * (float(i) / 12.0); float3 r = k + mv.t.xyz * x; float n = sm_near(far, r.xy / max(r.z, 0.1), q, m, to), now = n * k.z / max(1.0 - n * mv.t.z, 0.2); if (n <= old * 1.15) continue;
                 float3 r2 = k + mv.t.xyz * now; float n2 = sm_near(far, r2.xy / max(r2.z, 0.1), q, m, to); if (abs(n2 - n) < 0.12 * n && n > best) best = n; }
             old = max(old, best);
-            for (int i = 0; i < 3; i++) { float now = old * k.z / max(1.0 - old * mv.t.z, 0.2); float3 r = k + mv.t.xyz * now; there = r.xy / max(r.z, 0.1); old = sm_near(far, there, q, m, to); }
+            float used = old;
+            for (int i = 0; i < 4; i++) { if (i == 3 && old <= used * 1.25) break; used = old; float now = old * k.z / max(1.0 - old * mv.t.z, 0.2); float3 r = k + mv.t.xyz * now; there = r.xy / max(r.z, 0.1); old = sm_near(far, there, q, m, to); }          // (a fourth time where it came down on something nearer than was thought: what a trunk has just uncovered)
+            // (sky or sea right beside something near: its last pixel is half the trunk's colour, and stayed behind as a thin dark hair where the trunk had been. One pixel further from it)
+            if (old < 0.03) { float2 px = float2(2.0, 2.0) / (m.size.xy * (q.even.z > 0.5 ? q.even.xy : float2(1.0))) * 1.15, g = float2(0.0); const float lim = max(old * 2.5, 0.02);
+                if (sm_near(far, there + float2(px.x, 0.0), q, m, to) > lim) g.x -= 1.0; if (sm_near(far, there - float2(px.x, 0.0), q, m, to) > lim) g.x += 1.0; if (sm_near(far, there + float2(0.0, px.y), q, m, to) > lim) g.y -= 1.0; if (sm_near(far, there - float2(0.0, px.y), q, m, to) > lim) g.y += 1.0;
+                there += g * px; }
             e = there; at = (float2(e.x, -e.y) * 0.5 + 0.5) * m.size.xy; mine = sm_into(at, q, m, to); }
         float3 d = m.ahead.xyz + m.right.xyz * e.x + m.up.xyz * e.y; SMO o;
         float up = m.way.w, guess = clamp(max(max(-d.z / up, d.z / 7.0), length(d - m.ahead.xyz) / 9.0), 0.004, 0.30); float2 g = (mb_at(d + m.way.xyz * guess, m) - mb_at(d - m.way.xyz * guess, m)) * 0.5;
