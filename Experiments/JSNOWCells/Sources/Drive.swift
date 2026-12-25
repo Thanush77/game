@@ -2073,7 +2073,7 @@ final class DriveMode {
     /// then the car is put back at the start. The best time is kept on the phone.
     private(set) var timing = false, lapClock: Double = 0, lastTime: Double? = nil, best: Double? = nil
     /// The painted kilometre joins its end to its start: laps, one after another, without a stop (a time stays on the screen for five seconds).
-    private var joinedNow = false
+    private var joinedNow = false; private var carSeen: SIMD3<Float>? = nil, joinGap = SIMD3<Float>(0, 0, 0); private static let joinHold: Bool = !LaunchArgs.all.contains("-no-join-hold")          // (carSeen: the car as the camera saw it, metres: right, up, ahead)
     /// Where along the road the lap line is for the car, and how far it is taken back there (m); nil: not known yet.
     private var loopBack: Float? = nil, loopLine: Float = 0
     /// How far the car's nose points away from the road where the pictures reach all round (rad): the camera follows it there.
@@ -2733,6 +2733,15 @@ final class DriveMode {
             }
             if seenOnly { camera.pitchUp -= pb.overTop(car: SIMD3<Float>(car.pos.x, car.pos.y, car.z), yaw: camera.yaw, pitch: camera.pitchUp, fov: fov) }          // (never past the upper edge of the pictures round the car)
         }
+        // (26 December: where the kilometre begins again the road runs on without a dissolve; there the camera hung nine centimetres further behind the car from one frame to the next, for the road lies a little differently under them, and the car twitched by ten pixels.
+        // The camera stays to the car as it was and takes that up within half a second. -no-join-hold: as it comes)
+        if chasing, camMode < 3 {
+            let f: SIMD3<Float> = camera.forward, r: SIMD3<Float> = SIMD3<Float>(sin(camera.yaw), -cos(camera.yaw), 0), u: SIMD3<Float> = simd_cross(r, f)
+            func seen() -> SIMD3<Float> { let d: SIMD3<Float> = (placeOf(.zero) - camera.eye) / inchesPerMetre; return SIMD3<Float>(simd_dot(d, r), simd_dot(d, u), simd_dot(d, f)) }
+            if joinedNow, DriveMode.joinHold, Playback.shared?.joined ?? false, let was = carSeen { let gap: SIMD3<Float> = seen() - was; joinGap = simd_length(gap) < 0.4 ? gap : .zero }
+            if simd_length(joinGap) > 1e-4 { joinGap *= exp(-dt * 5); camera.eye += (r * joinGap.x + u * joinGap.y + f * joinGap.z) * inchesPerMetre }
+            carSeen = seen()
+        } else { carSeen = nil; joinGap = .zero }
         if filmCam {                                                     // (for the pictures of the car from every side)
             let spoke: Float = 2 * Float.pi / 5; func part(_ t: Float) -> Float { var x: Float = t.truncatingRemainder(dividingBy: spoke); if x > spoke / 2 { x -= spoke } else if x < -spoke / 2 { x += spoke }; return x }
             let m = Playback.motion; let fast: Float = max(abs(m.rateL), abs(m.rateR))
