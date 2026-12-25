@@ -59,5 +59,5 @@ extern "C" void shade(int n, const float *q, const int *id, const float *table, 
 #pragma omp parallel for schedule(dynamic, 512)
     for (int i = 0; i < n; i++) { const float *p = q + 16 * i; if (id[2 * i] < 0) { RZS w = rz_meet(float3(p[0], p[1], p[2]), float3(p[3], p[4], p[5]), u, 0); float3 c = rz_fast(w, 0, u, 0) * w.dark; out[4*i] = c.x; out[4*i+1] = c.y; out[4*i+2] = c.z; out[4*i+3] = 0; continue; }
         RZP r; r.at = float3(p[0], p[1], p[2]); r.n = float3(p[3], p[4], p[5]); r.v = float3(p[6], p[7], p[8]); r.light = float3(p[9], p[10], p[11]); r.open = p[12]; r.lit = p[13]; r.wide = p[14]; r.part = id[2 * i]; r.extra = p[15]; const float *t = table + 8 * id[2 * i + 1]; float4 a(t[0], t[1], t[2], t[3]), b(t[4], t[5], t[6], t[7]);
-        if (b.w > .5f && b.w < 1.5f) { float4 c = rz_pane(r, u, 0); memcpy(out + 4 * i, &c, 16); } else { float3 c = rz_lit(r, a, b, u, 0); out[4*i] = c.x; out[4*i+1] = c.y; out[4*i+2] = c.z; out[4*i+3] = 0; } }
+        if (b.w > 11.5f) { float3 c = rz_lit(r, a, b, u, 0); float k = clamp(-r.extra, 0, 1); out[4*i] = c.x * k; out[4*i+1] = c.y * k; out[4*i+2] = c.z * k; out[4*i+3] = 1 - k; } else if (b.w > .5f && b.w < 1.5f) { float4 c = rz_pane(r, u, 0); memcpy(out + 4 * i, &c, 16); } else { float3 c = rz_lit(r, a, b, u, 0); out[4*i] = c.x; out[4*i+1] = c.y; out[4*i+2] = c.z; out[4*i+3] = 0; } }
 }

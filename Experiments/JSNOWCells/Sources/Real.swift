@@ -17,6 +17,7 @@
 //   -env-walls       the two panoramas asked as before (one wall on the right up to five metres high, all else forty metres off or more: palms and crowns stood still, faded out in one panorama and in in the other)
 //   -car-old         the car as it was until 26 December: car3.bin, less.bin and their shading (now: car4.bin, car4.json, less4.bin, less4.json, made of them by SaltlineBake/cabin/dress.py and lod.py: light on the tyres and under the wing, whole
 //                    joints, rounded edges, small parts; rz_made: lamps, mesh, discs, tyre sides). Without the new files it is the old car by itself
+//   -wheels-four     wheels that turn fast drawn four times over as before (now, from some 50 km/h on: once, and for their spokes one half open shape turned about the axle, as dense as they cover each circle: RealCar.veiled)
 //   -env-panos       the change of 26 December, 01:00, switched off: what stands beside the road is mirrored from one unrolled picture of the whole kilometre (SaltlineBake/playback/world.py: car-world.bin; rz_world), the sky and the hills
 //                    from pictures without anything near. Until then from two panoramas mixed, another pair every six metres: each leaf had two pictures that faded into one another, at distances that changed every two metres
 //   -env-still       no smear along the way of travel in what is mirrored
@@ -202,9 +203,10 @@ final class RealCar {
         func times(_ a: [SIMD4<Float>], _ b: [SIMD4<Float>]) -> [SIMD4<Float>] { return a.map { r in b[0] * r.x + b[1] * r.y + b[2] * r.z } }; let h = times(times(hy, hx), hz)
         // (what the car drives while a frame stands on the screen: what it mirrors is seen smeared by that much, as an eye or an open shutter sees it)
         let frameWay: Float = RealCar.stillEnv ? 0 : min(abs(speed) / 120, 1.2); let run = SIMD4<Float>(cos(yaw) * frameWay, sin(yaw) * frameWay, frameWay > 0.02 ? 1 : 0, slice)
+        var headTurn: SIMD4<Float> = h[0]; headTurn.w = wheels(spin.z)
         // the sun's view of the car: a square of 5.1 m
         let up: SIMD3<Float> = abs(sun.z) > 0.95 ? SIMD3<Float>(1, 0, 0) : SIMD3<Float>(0, 0, 1); let X: SIMD3<Float> = simd_normalize(simd_cross(up, sun)), Y: SIMD3<Float> = simd_cross(sun, X), mid = SIMD3<Float>(0.15, 0, 0.55), e: Float = 1 / 2.55, d: Float = 1 / 5.4
-        return U(body: body, wheelX: w[0], wheelY: w[1], wheelZ: w[2], wheelAt: SIMD4<Float>(wheelAt, 0), headX: h[0], headY: h[1], headZ: h[2], headAt: SIMD4<Float>(head.x, head.y, head.z - 0.03, which == "4" ? 1 : 0), frame: SIMD4<Float>(whole, at - whole, 0, Float(armCount)),
+        return U(body: body, wheelX: w[0], wheelY: w[1], wheelZ: w[2], wheelAt: SIMD4<Float>(wheelAt, 0), headX: headTurn, headY: h[1], headZ: h[2], headAt: SIMD4<Float>(head.x, head.y, head.z - 0.03, which == "4" ? 1 : 0), frame: SIMD4<Float>(whole, at - whole, 0, Float(armCount)),
                  eye: SIMD4<Float>(eye, 0), sun: SIMD4<Float>(sun, shines ? 1 - RealCar.cloud : 0), turn: SIMD4<Float>(cos(yaw), sin(yaw), between, 1 - 0.22 * RealCar.cloud), nowU: road.nowU, nowV: road.nowV, lamp: lamps, gives: SIMD4<Float>(2.2, 2.07, 2.0, mirrorsAndLight),
                  shadeX: SIMD4<Float>(X * e, -simd_dot(X, mid) * e), shadeY: SIMD4<Float>(Y * e, -simd_dot(Y, mid) * e), shadeZ: SIMD4<Float>(-sun * d, 0.5 + simd_dot(sun, mid) * d), stand: stand, spin: spin, steer: SIMD4<Float>(cos(CarBody.steer.x), sin(CarBody.steer.x), cos(CarBody.steer.y), sin(CarBody.steer.y)), axle0: axles[0], axle1: axles[1], axle2: axles[2], axle3: axles[3], offA: offA, offB: offB, run: run, strip: strip, sh0: light[0], sh1: light[1], sh2: light[2], sh3: light[3], sh4: light[4], sh5: light[5], sh6: light[6], sh7: light[7], sh8: light[8])
     }
@@ -249,8 +251,13 @@ final class RealCar {
         else { sunTriangles = (solid + turning) / 3; enc.drawIndexedPrimitives(type: .triangle, indexCount: solid + turning, indexType: .uint32, indexBuffer: triangles, indexBufferOffset: 0) }
         enc.endEncoding()
     }
+    private static let fourWheels: Bool = LaunchArgs.all.contains("-wheels-four")
+    /// The wheels turn so fast that their spokes are one veil (radians while a frame stands). Told to the shader in headX.w.
+    private func wheels(_ spin: Float) -> Float { return which != "4" || RealCar.fourWheels || spin < 0.22 ? -1 : spin > 0.30 ? 1 : 0 }          // (1: no spokes, the veil; 0: both; -1: no veil)
+    func veiled(_ u: U) -> Bool { return u.headX.w > 0.5 }
     func draw(_ enc: MTLRenderCommandEncoder, _ said: U, _ a: MTLTexture, _ b: MTLTexture, road: MTLTexture?, body: CarBody, marks: Bool = false) {
         var u = said; let paint: MTLRenderPipelineState = marks ? (paintMarked ?? self.paint) : self.paint, glass: MTLRenderPipelineState = marks ? (glassMarked ?? self.glass) : self.glass
+        let veil: Bool = veiled(u)
         let n = MemoryLayout<U>.stride; enc.setVertexBuffer(corners, offset: 0, index: 0); enc.setVertexBytes(&u, length: n, index: 1); enc.setVertexBuffer(arms, offset: 0, index: 2); enc.setFragmentBytes(&u, length: n, index: 1); enc.setFragmentBuffer(table, offset: 0, index: 3)
         enc.setFragmentTexture(a, index: 0); enc.setFragmentTexture(b, index: 1); enc.setFragmentTexture(shade, index: 2); enc.setFragmentTexture(road, index: 3); enc.setFragmentTexture(plate ?? road, index: 4); enc.setFragmentTexture(near?.map ?? none3, index: 5); enc.setFragmentTexture(world?.strips ?? none2, index: 6); enc.setFragmentTexture(world?.far ?? none2, index: 7); enc.setFragmentTexture(world?.streaks ?? none2, index: 8)
         enc.setFragmentSamplerState(body.plain, index: 0); enc.setFragmentSamplerState(body.asks, index: 1); enc.setFragmentSamplerState(wrap, index: 2)
@@ -260,8 +267,8 @@ final class RealCar {
         enc.setRenderPipelineState(paint); enc.setDepthStencilState(body.nearer); if solid0 > 0 { enc.drawIndexedPrimitives(type: .triangle, indexCount: solid0, indexType: .uint32, indexBuffer: list, indexBufferOffset: 0) }
         // what turns: slowly, as it stands; fast, four times on its way through the open shutter, each time in one of a pixel's four samples
         let wide: Float = u.spin.z
-        let times: Int = wide < 0.05 ? 1 : 4; let sent: Int = solid0 + turning0 * times + clear0; sentTriangles = sent / 3
-        if turning0 == 0 { } else if wide < 0.05 { u.frame.z = 0; enc.setVertexBytes(&u, length: n, index: 1); enc.drawIndexedPrimitives(type: .triangle, indexCount: turning0, indexType: .uint32, indexBuffer: list, indexBufferOffset: solid0 * 4) }
+        let once: Bool = wide < 0.05 || veil, times: Int = once ? 1 : 4; let sent: Int = solid0 + turning0 * times + clear0; sentTriangles = sent / 3
+        if turning0 == 0 { } else if once { u.frame.z = 0; enc.setVertexBytes(&u, length: n, index: 1); enc.drawIndexedPrimitives(type: .triangle, indexCount: turning0, indexType: .uint32, indexBuffer: list, indexBufferOffset: solid0 * 4) }
         else if marks, let m = marker, let on = marking, let by = marked {          // (in a pixel's sample k stands the wheel k quarters on its way: the samples are marked first, where the four wheels can be, then each drawing fills its own)
             enc.setRenderPipelineState(m); enc.setDepthStencilState(on); for k in 0..<4 { var one = UInt32(1) << UInt32(k); enc.setFragmentBytes(&one, length: 4, index: 4); enc.setStencilReferenceValue(UInt32(k) + 1); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 36, instanceCount: 4) }
             enc.setRenderPipelineState(paint); enc.setDepthStencilState(by)
@@ -382,7 +389,7 @@ final class RealCar {
     /// What is too fine for corners and triangles (26 December, cabin/dress.py gives the materials): 7 the lamps in front, 8 the brake discs, 9 the mesh deep in the openings, 10 a tyre's side, 11 the ends of the exhaust.
     static inline float rz_ring(float r, float at, float wide) { float x = (r - at) / wide; return x * exp(-x * x); }
     static inline void rz_made(RZP p, float4 ma, float4 mb, constant RZU &u, thread float3 &base, thread float3 &n, thread float &rough, thread float &glow) {
-        const float dot1 = length(u.eye.xyz - p.at) * 3.8e-4;          // (one of the screen's points there, metres)
+        if (mb.w > 11.5) return; const float dot1 = length(u.eye.xyz - p.at) * 3.8e-4;          // (one of the screen's points there, metres)
         if (mb.w < 7.5) {          // a dark case, five lenses, a bright line along the upper edge; seen a hand's breadth deep: what lies behind moves against the edge as the camera goes round
             const float side = p.at.y < 0.0 ? -1.0 : 1.0; const float3 along = float3(-0.451, side * 0.891, 0.05), up = normalize(cross(n, along)) * side; const float deep = 0.022 / max(dot(n, p.v), 0.3);
             const float s = (abs(p.at.y) - 0.441) / 0.32 - dot(p.v, along) * deep / 0.359, v = p.extra - dot(p.v, up) * deep / 0.05; const float line = smoothstep(0.80, 0.88, p.extra) + smoothstep(0.965, 0.985, (abs(p.at.y) - 0.441) / 0.32);
@@ -457,10 +464,14 @@ final class RealCar {
         else if (part == 10) { int i = int(q.n.w), a = int(u.frame.x), k = int(u.frame.w); const device RZA &p0 = arms[a * k + i], &p1 = arms[(a + 1) * k + i]; at = mix(float3(p0.at.xyz), float3(p1.at.xyz), u.frame.y) * 1e-4; n = mix(float3(p0.n.xyz), float3(p1.n.xyz), u.frame.y) / 32767.0; }
     }
     vertex RZV rz_vert(uint vid [[vertex_id]], const device RZC *c [[buffer(0)]], constant RZU &u [[buffer(1)]], const device RZA *arms [[buffer(2)]]) {
-        RZV r; float3 at, n; int part; rz_place(c[vid], u, arms, at, n, part); r.loc = at; r.at = at; r.n = n; r.l = float4(c[vid].l) / 255.0; r.l.xyz = r.l.xyz * r.l.xyz * 2.0; r.part = part; r.extra = part == 10 ? 0.0 : float(c[vid].n.w) / 32767.0; r.mat = int(c[vid].at.w) >> 5; r.position = (part == 4 || part >= 12) ? u.stand * float4(at, 1.0) : u.body * float4(at, 1.0); r.position.z = r.position.w - 12.0; return r; }
+        RZV r; float3 at, n; int part; rz_place(c[vid], u, arms, at, n, part); r.loc = at; r.at = at; r.n = n; r.l = float4(c[vid].l) / 255.0; r.l.xyz = r.l.xyz * r.l.xyz * 2.0;
+        if (u.headAt.w > 0.5 && u.headX.w > 0.5 && part >= 12 && part < 16) { float2 e = normalize(float2(at.x - u.axle[part & 3].x, at.z - u.axle[part & 3].z)); float t = r.n.x * e.y - r.n.z * e.x; r.n -= float3(e.y, 0.0, -e.x) * t; }          // (a tread that runs past shows no sides of its blocks)
+        r.part = part; r.extra = part == 10 ? 0.0 : float(c[vid].n.w) / 32767.0; r.mat = int(c[vid].at.w) >> 5; r.position = (part == 4 || part >= 12) ? u.stand * float4(at, 1.0) : u.body * float4(at, 1.0); r.position.z = r.position.w - 12.0;
+        if (u.headAt.w > 0.5 && part >= 16 && part < 20 && ((u.headX.w > 0.5 && c[vid].n.w > 16000) || (u.headX.w < -0.5 && c[vid].n.w < 0))) r.position = float4(2.0, 2.0, 2.0, 1.0);          // (RealCar.draw: the spokes of a fast wheel, the veil of a slow one)
+        return r; }
     struct RZD { float4 position [[position]]; };
     static inline float4 rz_sunward(float3 at, constant RZU &u) { float4 p = float4(at, 1.0); return float4(dot(u.shadeX, p), dot(u.shadeY, p), dot(u.shadeZ, p), 1.0); }          // (-1 to 1, -1 to 1, 0 to 1: nearer the sun is less)
-    vertex RZD rz_shade(uint vid [[vertex_id]], const device RZC *c [[buffer(0)]], constant RZU &u [[buffer(1)]], const device RZA *arms [[buffer(2)]]) { RZD r; float3 at, n; int part; rz_place(c[vid], u, arms, at, n, part); r.position = rz_sunward(at, u); return r; }
+    vertex RZD rz_shade(uint vid [[vertex_id]], const device RZC *c [[buffer(0)]], constant RZU &u [[buffer(1)]], const device RZA *arms [[buffer(2)]]) { RZD r; float3 at, n; int part; rz_place(c[vid], u, arms, at, n, part); r.position = rz_sunward(at, u); if (u.headAt.w > 0.5 && part >= 16 && part < 20 && ((u.headX.w > 0.5 && c[vid].n.w > 16000) || (u.headX.w < -0.5 && c[vid].n.w < 0))) r.position = float4(2.0, 2.0, 2.0, 1.0); return r; }
     static inline RZP rz_point(RZV in, constant RZU &u, depth2d<float> shade, texture2d<half> road, sampler s, sampler asks) {
         RZP p; p.at = in.at; p.part = in.part; p.extra = in.extra; float3 e = u.eye.xyz - in.at; float far = length(e); p.v = e / far; float3 g = cross(dfdx(in.loc), dfdy(in.loc)); if (dot(g, u.eye.xyz - in.loc) < 0.0) g = -g; float gl = length(g); g = gl > 1e-14 ? g / gl : p.v;
         float3 n = normalize(in.n + 1e-6); if (dot(n, g) < 0.0) n = -n; float c = dot(n, p.v); if (c < 0.03) n = normalize(n + p.v * (0.03 - c)); p.n = n; p.light = in.l.xyz; p.open = in.l.w;
@@ -487,7 +498,9 @@ final class RealCar {
     fragment RZO rz_frag_part(RZV in [[stage_in]], constant RZU &u [[buffer(1)]], constant float4 *table [[buffer(3)]], constant uint &one [[buffer(4)]], texture2d<half> envA [[texture(0)]], texture2d<half> envB [[texture(1)]], texture3d<half> nearMap [[texture(5)]], texture2d_array<half> strips [[texture(6)]], texture2d_array<half> farOff [[texture(7)]], texture2d_array<half> streaks [[texture(8)]], depth2d<float> shade [[texture(2)]], texture2d<half> road [[texture(3)]], sampler s [[sampler(0)]], sampler asks [[sampler(1)]], sampler wrap [[sampler(2)]]) {
         RZP p = rz_point(in, u, shade, road, s, asks); RZO o; o.colour = half4(pz_shown(half3(min(rz_lit(p, table[in.mat * 2], table[in.mat * 2 + 1], u, envA, envB, wrap, nearMap, strips, farOff, streaks, s), 8.0))), 1.0h); o.which = one; return o; }
     fragment BZO rz_glass(RZV in [[stage_in]], constant RZU &u [[buffer(1)]], constant float4 *table [[buffer(3)]], texture2d<half> envA [[texture(0)]], texture2d<half> envB [[texture(1)]], texture3d<half> nearMap [[texture(5)]], texture2d_array<half> strips [[texture(6)]], texture2d_array<half> farOff [[texture(7)]], texture2d_array<half> streaks [[texture(8)]], depth2d<float> shade [[texture(2)]], texture2d<half> road [[texture(3)]], sampler s [[sampler(0)]], sampler asks [[sampler(1)]], sampler wrap [[sampler(2)]]) {
-        RZP p = rz_point(in, u, shade, road, s, asks); float4 c = rz_pane(p, u, envA, envB, wrap, nearMap, strips, farOff, streaks, s); BZO o; o.colour = half4(pz_shown(half3(min(c.xyz, 8.0))), half(c.w)); return o; }
+        RZP p = rz_point(in, u, shade, road, s, asks); const float4 mb = table[in.mat * 2 + 1];
+        if (mb.w > 11.5) { const float a = clamp(-p.extra, 0.0, 1.0) * smoothstep(0.22, 0.30, u.spin.z); BZO o; o.colour = half4(pz_shown(half3(min(rz_lit(p, table[in.mat * 2], mb, u, envA, envB, wrap, nearMap, strips, farOff, streaks, s), 8.0))) * half(a), half(1.0 - a)); return o; }          // (the spokes run together)
+        float4 c = rz_pane(p, u, envA, envB, wrap, nearMap, strips, farOff, streaks, s); BZO o; o.colour = half4(pz_shown(half3(min(c.xyz, 8.0))), half(c.w)); return o; }
     """
     /// what `RZENV`, `RZTEX` and rz_env are on the phone (they stand before `source`)
     static var cloud: Float = 0          // how much of the sun a cloud takes where the car is

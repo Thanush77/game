@@ -9,15 +9,28 @@ KIND = np.dtype([('at', '<i2', 4), ('n', '<i2', 4), ('l', 'u1', 4), ('s', '<u4')
 class Car:
     def __init__(s, d):
         j = s.j = json.load(open(d + '/car3.json')); b = open(d + '/car3.bin', 'rb').read(); n = j['corners']; C = np.frombuffer(b, KIND, n); k = j['solid'] + j['turns'] + j['glass']; s.T = np.frombuffer(b, '<u4', k, n * 24).reshape(-1, 3).astype(np.int64); s.tail = b[n * 24 + k * 4:]
-        s.P = C['at'][:, :3] * 1e-4; s.N = unit(C['n'][:, :3] / 32767.); s.part = (C['at'][:, 3] & 31).astype(int); s.mat = (C['at'][:, 3] >> 5).astype(int); s.more = C['n'][:, 3].astype(int); s.L = C['l'].astype(int); s.names = list(j['names']); s.M = [list(m) for m in j['materials']]; s.new = np.zeros(n, bool)
+        s.P = C['at'][:, :3] * 1e-4; s.N = unit(C['n'][:, :3] / 32767.); s.part = (C['at'][:, 3] & 31).astype(int); s.mat = (C['at'][:, 3] >> 5).astype(int); s.more = np.where(s.part == 10, C['n'][:, 3], 0).astype(int); s.L = C['l'].astype(int); s.names = list(j['names']); s.M = [list(m) for m in j['materials']]; s.new = np.zeros(n, bool)
     def num(s, name, m=None):
         if name not in s.names: s.names.append(name); s.M.append(list(m))
         elif m is not None: s.M[s.names.index(name)] = list(m)
         return s.names.index(name)
     def add(s, P, N, T, mat, part=0):          # corners, their normals, triangles into them
         n = len(s.P); k = len(P); s.P = np.r_[s.P, P]; s.N = np.r_[s.N, unit(np.asarray(N, float))]; s.part = np.r_[s.part, np.broadcast_to(part, k)]; s.mat = np.r_[s.mat, np.broadcast_to(mat, k)]; s.more = np.r_[s.more, np.zeros(k, int)]; s.L = np.r_[s.L, np.zeros((k, 4), int)]; s.new = np.r_[s.new, np.ones(k, bool)]; s.T = np.r_[s.T, np.asarray(T) + n]
+    def veils(s, end=.247, far=.90):
+        """For wheels that turn fast (Real.swift, veiled): the spokes get a mark (extra 1) and are then left out; in their place stands one shape turned about the axle, as far out as they reach and so dense (extra: minus that) as they cover each circle."""
+        rim = [s.names.index(n) for n in ('Rim1', 'Rim2')]; v = s.num('veil', (.42, .425, .44, .33, .9, 0, 0, 12)); k0 = np.isin(s.mat[s.T[:, 0]], rim)
+        for w in range(4):
+            sel = k0 & (s.part[s.T[:, 0]] == 16 + w); ax = np.array(s.j['axles'][w]); side = np.sign(ax[1]); P = s.P[s.T]; q = np.hypot(P[..., 0] - ax[0], P[..., 2] - ax[2]).min(1); spoke = (s.part[s.T[:, 0]] == 16 + w) & ~np.isin(s.mat[s.T[:, 0]], [s.names.index('Disc'), v]) & (q < end) & (abs(P[..., 1]).min(1) > far); X = P[sel & (abs(P[..., 1]).min(1) > far)].astype(np.float32).copy(order='C'); Y = s.N[s.T[sel & (abs(P[..., 1]).min(1) > far)]].astype(np.float32).copy(order='C'); RT.build(len(X), fp(X), fp(Y), ip(np.zeros(len(X), np.int32)), fp(np.array([[.5, .5, .5, .5, 0, 0]], np.float32)))
+            R = np.r_[.0005, np.arange(.014, .281, .0125)]; n = 720; a = np.linspace(0, 2 * math.pi, n, False); out, cover = [], []
+            for x in R:
+                o = np.ascontiguousarray(np.stack([ax[0] + x * np.cos(a), 0 * a + side * 1.4, ax[2] + x * np.sin(a)], 1), np.float32); d = np.zeros_like(o); d[:, 1] = -side; t = np.zeros(n, np.float32); i = np.zeros(n, np.int32); uv = np.zeros((n, 2), np.float32); RT.many(n, fp(o), fp(d), fp(t), ip(i), fp(uv)); hit = i >= 0; cover.append(hit.mean()); out.append(np.percentile(1.4 - t[hit], 97 if x > .235 else 75) if hit.mean() > .02 else out[-1])
+            out = np.convolve(np.pad(out, 1, mode='edge'), [.25, .5, .25], 'valid') + .0012; c = np.linspace(0, 2 * math.pi, 48, False); V = np.stack([ax[0] + R[:, None] * np.cos(c), np.repeat(out[:, None], 48, 1) * side, ax[2] + R[:, None] * np.sin(c)], 2).reshape(-1, 3); sl = np.gradient(out, R) * .45; N = np.stack([-sl[:, None] * np.cos(c), np.full((len(R), 48), side), -sl[:, None] * np.sin(c)], 2).reshape(-1, 3)
+            T = [[i * 48 + j, (i + 1) * 48 + j, (i + 1) * 48 + (j + 1) % 48] for i in range(len(R) - 1) for j in range(48)] + [[i * 48 + j, (i + 1) * 48 + (j + 1) % 48, i * 48 + (j + 1) % 48] for i in range(len(R) - 1) for j in range(48)]; m = len(s.P); s.rings = getattr(s, 'rings', []) + [(m, len(R))]; s.add(V, N, T, v, 16 + w); s.more[m:] = -np.round(np.clip(np.repeat(cover, 48), .01, 1) * 32767).astype(int)
+            f = np.where(spoke)[0]; u, inv = np.unique(s.T[f], return_inverse=True); m = len(s.P); s.add(s.P[u], s.N[u], np.zeros((0, 3), int), s.mat[u], s.part[u]); s.more[m:] = 32767; s.T[f] = inv.reshape(-1, 3) + m
+            print('wheel', w, 'spokes', len(f), 'triangles, cover', np.round(cover[::3], 2), flush=True)
+            k0 = np.isin(s.mat[s.T[:, 0]], rim)
     def light(s, spp=128):
-        t0 = time.time(); X = s.P[s.T].astype(np.float32).copy(order='C'); Y = s.N[s.T].astype(np.float32).copy(order='C'); tm = np.ascontiguousarray(s.mat[s.T[:, 0]], np.int32); M = np.array(s.M, np.float32); mats = np.ascontiguousarray(np.c_[M[:, :3], M[:, 3], M[:, 4] > .5, M[:, 7] == 1], np.float32); s.held = (X, Y, tm, mats); RT.build(len(X), fp(X), fp(Y), ip(tm), fp(mats))
+        t0 = time.time(); X = s.P[s.T].astype(np.float32).copy(order='C'); Y = s.N[s.T].astype(np.float32).copy(order='C'); tm = np.ascontiguousarray(s.mat[s.T[:, 0]], np.int32); M = np.array(s.M, np.float32); mats = np.ascontiguousarray(np.c_[M[:, :3], M[:, 3], M[:, 4] > .5, np.isin(M[:, 7], (1, 12))], np.float32); s.held = (X, Y, tm, mats); RT.build(len(X), fp(X), fp(Y), ip(tm), fp(mats))
         out = np.zeros((len(s.P), 4), np.float32); used = np.zeros(len(s.P), bool); used[s.T] = True
         for w in range(-1, 4):
             i = np.where(used & ((s.part < 8) | (s.part >= 20) if w < 0 else np.isin(s.part, (12 + w, 16 + w))) | (used & s.new & (s.part >= 8) & (s.part < 12) if w < 0 else False))[0]; turns = [0] if w < 0 else np.arange(8) * math.pi / 4; n = max(spp // len(turns), 16); z = np.zeros(len(i), np.int32); best = None
@@ -29,9 +42,10 @@ class Car:
                     o_ = np.zeros((len(i), 4), np.float32); p, q = np.ascontiguousarray(p, np.float32), np.ascontiguousarray(q, np.float32); RT.reach(len(i), fp(p), fp(q), ip(z), n, fp(o_)); tot += o_ / len(turns)
                 best = tot if best is None else np.where((tot[:, 1] > best[:, 1])[:, None], tot, best)
             out[i] = best; s.L[i, :3] = np.round(np.sqrt(np.clip(best[:, :3] / 2, 0, 1)) * 255); s.L[i, 3] = np.round(np.clip(best[:, 3], 0, 1) * 255)
+        for a, k in getattr(s, 'rings', []): g = s.L[a:a + k * 48].reshape(k, 48, 4); s.L[a:a + k * 48] = np.repeat(np.percentile(g, 80, axis=1).round().astype(int)[:, None], 48, 1).reshape(-1, 4)          # (the veils: even all round)
         print('light', len(s.P), 'corners', round(time.time() - t0), 's', flush=True)
     def outward(s):          # which side of a corner lies open: its normal looks there
-        L, n = s.L.copy(), s.N.copy(); X = s.N; used = np.zeros(len(s.P), bool); used[s.T] = True; i = np.where(used & ((s.part < 8) | (s.part >= 12)))[0]; Y = s.P[s.T].astype(np.float32).copy(order='C'); Z = s.N[s.T].astype(np.float32).copy(order='C'); tm = np.ascontiguousarray(s.mat[s.T[:, 0]], np.int32); M = np.array(s.M, np.float32); mats = np.ascontiguousarray(np.c_[M[:, :3], M[:, 3], M[:, 4] > .5, M[:, 7] == 1], np.float32); RT.build(len(Y), fp(Y), fp(Z), ip(tm), fp(mats)); o = []
+        L, n = s.L.copy(), s.N.copy(); X = s.N; used = np.zeros(len(s.P), bool); used[s.T] = True; i = np.where(used & ((s.part < 8) | (s.part >= 12)))[0]; Y = s.P[s.T].astype(np.float32).copy(order='C'); Z = s.N[s.T].astype(np.float32).copy(order='C'); tm = np.ascontiguousarray(s.mat[s.T[:, 0]], np.int32); M = np.array(s.M, np.float32); mats = np.ascontiguousarray(np.c_[M[:, :3], M[:, 3], M[:, 4] > .5, np.isin(M[:, 7], (1, 12))], np.float32); RT.build(len(Y), fp(Y), fp(Z), ip(tm), fp(mats)); o = []
         for side in (1, -1): q = np.zeros((len(i), 4), np.float32); a, b = np.ascontiguousarray(s.P[i], np.float32), np.ascontiguousarray(s.N[i] * side, np.float32); z = np.zeros(len(i), np.int32); RT.reach(len(i), fp(a), fp(b), ip(z), 24, fp(q)); o.append(q[:, 3] + q[:, 1])
         from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components          # (all corners of one smooth face together: one of them turned alone would tear its light)
         n0 = len(s.P); T = s.T; _, face = connected_components(coo_matrix((np.ones(len(T) * 2, bool), (np.r_[T[:, 0], T[:, 1]], np.r_[T[:, 1], T[:, 2]])), shape=(n0, n0)), False); vote = np.bincount(face[i], np.clip(o[1] - o[0], -.6, .6), n0) / np.maximum(np.bincount(face[i], minlength=n0), 1); f = i[vote[face[i]] > .01]; s.N[f] *= -1; print('turned round', len(f), 'normals', np.unique(np.array(s.names)[s.mat[f]], return_counts=True)[0][:12], flush=True)
@@ -116,10 +130,10 @@ class Car:
         s.T = np.r_[s.T, S, np.array(holes, np.int64).reshape(-1, 3)]; print('edges', hard.sum(), 'hard,', len(S), 'triangles in strips,', len(holes), 'at corners', np.unique(np.array(s.names)[s.mat[S[:, 0]]], return_counts=True), flush=True)
     def write(s, out):
         os.makedirs(out, exist_ok=True); used = np.zeros(len(s.P), bool); used[s.T] = True; to = np.cumsum(used) - 1; n = int(used.sum()); B = np.zeros(n, KIND); B['at'][:, :3] = np.round(s.P[used] * 1e4); B['at'][:, 3] = s.part[used] + 32 * s.mat[used]; B['n'][:, :3] = np.round(s.N[used] * 32767); B['n'][:, 3] = s.more[used]; B['l'] = s.L[used]
-        T = to[s.T]; k, g = s.part[s.T[:, 0]], np.array([m[7] == 1 for m in s.M])[s.mat[s.T[:, 0]]]; spin = (k >= 12) & (k < 20) & ~g; c = s.P[s.T].mean(1); q = np.round((c - c.min(0)) / .05).astype(int); L = []
+        T = to[s.T]; k, g = s.part[s.T[:, 0]], np.array([m[7] in (1, 12) for m in s.M])[s.mat[s.T[:, 0]]]; spin = (k >= 12) & (k < 20) & ~g; c = s.P[s.T].mean(1); q = np.round((c - c.min(0)) / .05).astype(int); L = []
         for sel in (~g & ~spin, spin, g): i = np.where(sel)[0]; L.append(T[i[np.lexsort((T[i].min(1), q[i, 0], q[i, 1], q[i, 2], k[i]))]].astype('<u4'))
         open(out + '/car3.bin', 'wb').write(B.tobytes() + b''.join(t.tobytes() for t in L) + s.tail); j = dict(s.j); j.update(corners=n, solid=int(L[0].size), turns=int(L[1].size), glass=int(L[2].size), names=s.names, materials=[[round(float(v), 4) for v in m] for m in s.M]); json.dump(j, open(out + '/car3.json', 'w')); print('car3:', n, 'corners,', [len(t) for t in L], 'triangles', flush=True)
 EDGES = {'Paint 1 Carmine': .002, 'Paint 2 Carmine': .002, 'skin_frame': .002, 'skin_name': .0012, 'carbon': .003, 'Mirror': .001, 'Mechanical': .002, 'tail_blade': .002, 'tail_carbon': .003, 'tail_frame': .002, 'tail_steel': .0012, 'tail_burnt': .0012, 'tail_case': .0015, 'tail_cover': .002, 'Rim1': .0018, 'Rim2': .0015, 'Brake': .002, 'License': .001}
 def main(src, out):
-    c = Car(src); c.materials(); c.outward(); c.joints(); c.marks(); c.parts(); c.edges(EDGES); c.light(int(os.environ.get('SPP', '96'))); c.write(out)
+    c = Car(src); c.materials(); c.outward(); c.joints(); c.marks(); c.parts(); c.edges(EDGES); c.veils(); c.light(int(os.environ.get('SPP', '96'))); c.write(out)
 if __name__ == '__main__': main(*sys.argv[1:3])
