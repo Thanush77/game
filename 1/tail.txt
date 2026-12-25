@@ -1,0 +1,32 @@
+2026-12-25 16:34:02.026 JSNOWCells[18419:56317] CELLS no id1/pak0.pak here: the Quake test's moving things are off
+2026-12-25 16:34:02.065 JSNOWCells[18419:56317] CELLS SURFACE level tiles=282 materials=442 light=split-rgb9e5-r8
+2026-12-25 16:34:02.490 JSNOWCells[18419:56317] CELLS DIRECT frame 2868x1320 (no MetalFX)
+2026-12-25 16:34:03.258 JSNOWCells[18419:56317] CELLS DRIVE power lines: 29 poles, 1568 strips
+2026-12-25 16:34:03.259 JSNOWCells[18419:56317] CELLS DRIVE backdrop=yes
+2026-12-25 16:34:03.353 JSNOWCells[18419:56317] CELLS DRIVE rims radius 0.287 0.288 0.287 0.287 face 0.135 0.137 0.136 0.137
+2026-12-25 16:34:03.353 JSNOWCells[18419:56317] CELLS DRIVE car=yes triangles=217683 materials=36
+2026-12-25 16:34:03.353 JSNOWCells[18419:56317] CELLS DRIVE carfx Fx(lamps: true, dryDay: true, shadow: true, smear: true, coat: true, treeline: true, skipCabin: false, glass: true) cabin=8 casters=12
+2026-12-25 16:34:03.363 JSNOWCells[18419:56317] CELLS PLAYBACK the car on the hill: 106 of 334 places from the level
+2026-12-25 16:34:03.428 JSNOWCells[18419:56317] CELLS PLAYBACK ring: 332 places, 72 pictures of the car
+2026-12-25 16:34:04.763 JSNOWCells[18419:56317] CELLS PLAYBACK solid car: 60114 corners, 65241 triangles, 72 and 0 pictures
+2026-12-25 16:34:04.911 JSNOWCells[18419:56317] CELLS PLAYBACK the car with less: 188607 triangles, 95512 to 126083 from one side
+2026-12-25 16:34:04.911 JSNOWCells[18419:56317] CELLS PLAYBACK real car: 219566 corners, 223213 solid, 81197 turning and 10432 glass triangles, 167 panoramas
+2026-12-25 16:34:04.935 JSNOWCells[18419:56349] CELLS PLAYBACK new shaders ready: 86
+2026-12-25 16:34:04.973 JSNOWCells[18419:56317] CELLS SHADOW ready: triangles 5960, picture 896 x 576
+2026-12-25 16:34:04.974 JSNOWCells[18419:56317] CELLS PLAYBACK views=334 cars=334 state=local
+2026-12-25 16:34:04.987 JSNOWCells[18419:56317] CELLS DRIVE ground alone: one file, 9 MB
+2026-12-25 16:34:04.994 JSNOWCells[18419:56317] CELLS ALIVE sound=off wind=off clouds=on surf=on leaves=off poles=29
+2026-12-25 16:34:04.999 JSNOWCells[18419:56317] CELLS DRIVE start level=saltline047c416 route=929 tiles=0 auto=yes
+2026-12-25 16:34:05.004 JSNOWCells[18419:56389] CELLS DRIVE shaders ready
+2026-12-25 16:34:08.533 JSNOWCells[18419:56317] CELLS DRIVE fps=120.0 gpuMs=56.49 busy=677.9% heat=0 tiles=0 tris=0 speed=6
+2026-12-25 16:34:15.577 JSNOWCells[18419:56317] CELLS DRIVE fps=120.0 gpuMs=13.43 busy=161.1% heat=0 tiles=0 tris=0 speed=86
+IOServiceMatchingfailed for: AppleM2ScalerParavirtDriver
+2026-12-25 16:34:19.068 JSNOWCells[18419:56389] CELLS DRIVE screenshot drive-shot-0.png 2868x1320
+2026-12-25 16:34:21.050 JSNOWCells[18419:56602] CELLS FILM film-0.mov: 240 frames, 0 missed
+2026-12-25 16:34:21.132 JSNOWCells[18419:56317] CELLS DRIVE fps=120.0 gpuMs=11.49 busy=137.9% heat=0 tiles=0 tris=0 speed=0
+2026-12-25 16:34:26.484 JSNOWCells[18419:56317] CELLS DRIVE fps=120.0 gpuMs=10.53 busy=126.4% heat=0 tiles=0 tris=0 speed=79
+2026-12-25 16:34:31.566 JSNOWCells[18419:56317] CELLS DRIVE fps=120.0 gpuMs=11.13 busy=133.6% heat=0 tiles=0 tris=0 speed=141
+2026-12-25 16:34:31.916 JSNOWCells[18419:56317] CELLS FILM all done
+2026-12-25 16:34:31.924 JSNOWCells[18419:56346] CELLS FILM film-1.mov: 240 frames, 0 missed
+2026-12-25 16:34:36.599 JSNOWCells[18419:56317] CELLS DRIVE fps=120.0 gpuMs=10.19 busy=122.3% heat=0 tiles=0 tris=0 speed=184
+2026-12-25 16:34:38.107 JSNOWCells[18419:56603] CELLS DRIVE screenshot drive-shot-1.png 2868x1320
