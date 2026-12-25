@@ -2181,7 +2181,7 @@ final class Playback {
         let keepDeep: Bool = open > 0 && (!hush || halves); rp.depthAttachment.texture = keepDeep ? sceneDepth : depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = keepDeep ? .store : .dontCare; if let r = rate { rp.rasterizationRateMap = r.map }; rp.depthAttachment.clearDepth = 1
         let rateSize: (Int, Int) = rate == nil ? (target.width, target.height) : (rate!.wide, rate!.high)
         // (a frame of pictures right round the car: its scenery is made in a pass before this one, which goes on from there)
-        if !shotsNow.isEmpty, shotGrain > 0 { softFrom = max(0, min(0.65, (1 - shotGrain) * 1.5)); softAt = CACurrentMediaTime() }
+        if !shotsNow.isEmpty, shotGrain > 0 { softFrom = max(0, min(0.85, (1 - shotGrain) * 1.9)); softAt = CACurrentMediaTime() }
         var shot = false
         if let v = moved, let h = was {
             shot = true; movedFrames += 1
