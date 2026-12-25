@@ -3,6 +3,7 @@ double, half see-through or gone. A sign's sheet is known by its yellow, 8.2 m l
 behind them is in the pictures already, or in the others.   ASTC_BIN=... python3 signs.py part I N OUT URL PACK [PACK ...]   (every N-th branch from I on)      python3 signs.py join OUT K DIR [DIR ...]   -> OUT/tags-K.bin, .json"""
 import sys, os, json, glob, subprocess, shutil, tempfile, numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); import tags as T
+STAND = ((177, 337, -4.6), (607, 795, 8.2))          # (where signs stand at all: one every 20 m)
 BENDS = ((165, 420, -4.6), (596, 810, 8.2))          # (metres along, from the first of the all-round places; which side)
 J = json.load(open(HERE + '/line.json')); LS, LY = np.array(J['car']), np.unwrap(np.array(J['yaw'])); _s = np.arange(0, len(LS) - 1, .02); _i = _s.astype(int); _t = (_s - _i)[:, None]
 LP = LS[_i] * (1 - _t) + LS[_i + 1] * _t; LH = LY[_i] * (1 - _t[:, 0]) + LY[_i + 1] * _t[:, 0]
@@ -49,9 +50,10 @@ def part(i, n, out, url, packs):
             for v in K['views']:
                 W, H = v.get('size', K['size']) if isinstance(v.get('size', K.get('size')), list) else K['size']; tx, ty = v.get('tan', (K.get('tanH'), K.get('tanV'))); q = np.fromfile(r + '/%s.q' % v['name'], T.QT)
                 def pic(): subprocess.run([astc, '-dl', r + '/%s.astc' % v['name'], d + '/a.png', '-silent'], check=True); return cv2.imread(d + '/a.png')
-                if AT is None: m, found = gone(q, v, W, H, tx, ty, pic)          # (the first round: where they stand, seen.json, from which signs.json was made)
-                else:
-                    g = AT.get('%s/%s' % (b[8:].rsplit('-', 1)[0].replace('kmp-', '').replace('ringp-', '').lstrip('-'), v['name'][2:]), AT.get('road') if '-kmp-' in b else None); found = []; m = out_at(q, v, W, H, tx, ty, g) if g else np.zeros(len(q), bool)
+                ph = None if AT is None else AT.get('road') if v['name'][0] == 'v' else AT.get(v['name'])          # (from which metre its machine counted: signs.json; nothing: the first round)
+                _, found = gone(q, v, W, H, tx, ty, pic); m = np.zeros(len(q), bool)
+                if ph: m = out_at(q, v, W, H, tx, ty, [[p - .07 + 20 * k, c] for p in ph for a0, a1, c in STAND for k in range(-1, 50) if a0 < p + 20 * k < a1])
+                found = [f + [bool(ph) and min(abs((f[0] - p + 10) % 20 - 10) for p in ph) < .3 + .012 * f[3]] for f in found if plate(f)]
                 if found: seen[v['name']] = [b, v['pos'], found]
                 if m.any(): _, made = T.one((r + '/%s.q' % v['name'], v, W, H, tx, ty)); made[m] = 3; f.write(made.tobytes()); where[v['name']] = [at, len(made)]; at += len(made); print(v['name'], int(m.sum()), found, flush=True)
             shutil.rmtree(d); print(b, len(K['views']), len(where), flush=True)
