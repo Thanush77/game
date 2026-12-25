@@ -1,3 +1,20 @@
+# STATE, 25 December, 10:40 (read this first). Limit: today 20:30; the engine is worked on at the same time (Andrew, 09:57)
+
+Seen on the phone (runs 20261225-084436, -091627, -095304):
+- 300 km/h 82 -> 117 -> 120 fps (6.1 ms), 150 km/h 120 fps, 300 km/h with the camera held sideways 120 fps (7.5 ms); start with wheelspin, marks, smoke; new engine sound; clean panoramas; new sea (waves.bin); no wind in the plants; crowns no longer pop between the road's pictures.
+
+Written, being compiled or waiting for the next build:
+- Andrew 09:28 / 09:41: no wind; a very soft breath at the thin ends only below 32 km/h (pw_soft).
+- 09:44: parked and swiping, a plant "is one image and becomes another": no picture's part changes faster than in a quarter of a second (shotsGlide, -shots-snap).
+- 09:57: "trees load later at speed": nothing comes late from the disk (tooLate 0). Flashes of one to three frames in bends (rail and plants gone) came from this morning's own saving (one look per part of the frame): two looks again, and the camera stays within the road's own pictures (inside()). /tmp/ph/flash2.py finds such flashes in a film.
+- Dark specks round leaves before the sea: the live sea goes into every picture by itself (seaApart, -sea-over-mix).
+- "Unwanted sound from nowhere": exhaust cracks thrown by chance, birds, insects, palm wind, pole thumps out (w25-noise; -old-noise, -sound-log).
+- Engine: every second frame the scenery is moved by its depth, not drawn anew (sm_smear with SMV; -full-rate).
+- Outer-edge pictures, pack 2412266 (180), and tags-4.
+
+Not a fault: pink flowers over the shoulder at y 4230: a branch of the scene itself hangs there (cloud picture v609600).
+Open: heat over a long drive; the car-files branch lacks the clean panoramas, less.*, waves.bin, sound.bin, tags-4 (then the store list anew); HALLOW title card; Telegram; restore_mac.sh save and the folder; signing until 28 December 09:42.
+
 # NEW LIMIT: 25 December, 20:30 IST (Andrew, 07:59)
 
 - 07:50 "Ok": the folder `game` (with `game 2`) may be deleted, but only after the new version is on the phone AND restore_mac.sh save has made its copy.
