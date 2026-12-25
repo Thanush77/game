@@ -22,7 +22,7 @@ ARGS=(-drive -pack saltline-streamed -only -render-scale 0.5 -link 400); LEVEL=s
 # Lane file HALLOW_CARD ("look" or "install"): SALTLINE's title card into the HALLOW on the phone (SaltlineKit/install_card.sh); nothing else is done
 if [[ -f $ROOT/Reports/local/saltline-lane/HALLOW_CARD ]]; then
   CARD=$(head -1 $ROOT/Reports/local/saltline-lane/HALLOW_CARD | tr -cd 'a-z'); mv -f $ROOT/Reports/local/saltline-lane/HALLOW_CARD $ROOT/Reports/local/saltline-lane/HALLOW_CARD.done
-  $ROOT/Experiments/SaltlineKit/install_card.sh $OUT ${CARD:-look} $DEVICE; exit $?
+  zsh $ROOT/Experiments/SaltlineKit/install_card.sh $OUT ${CARD:-look} $DEVICE; exit $?
 fi
 if [[ -f $ROOT/Reports/local/saltline-lane/TG_CHECK ]]; then
   mv -f $ROOT/Reports/local/saltline-lane/TG_CHECK $ROOT/Reports/local/saltline-lane/TG_CHECK.done

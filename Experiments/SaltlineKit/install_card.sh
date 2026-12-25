@@ -25,7 +25,7 @@ r = plistlib.load(open(sys.argv[1], 'rb')); p = plistlib.load(open(sys.argv[2], 
 print('rights:', len(r), 'not in the profile:', bad); sys.exit(0 if ok else 1)
 P
 echo "HALLOW CARD: everything is there"; [[ $WHAT == install ]] || exit 0
-$HERE/build.sh > $OUT/hallow-build.log 2>&1 || { tail -5 $OUT/hallow-build.log; stop "the card did not build" 8 }
+zsh $HERE/build.sh > $OUT/hallow-build.log 2>&1 || { tail -5 $OUT/hallow-build.log; stop "the card did not build" 8 }
 python3 -I $HERE/add_to_hallow.py $APP $OUT/hallow "$PROFILE" $IDENTITY "$NAME" > $OUT/hallow-add.log 2>&1 || { tail -5 $OUT/hallow-add.log; stop "the card could not be put into the copy" 9 }
 tail -1 $OUT/hallow-add.log | cut -c1-200
 xcrun devicectl device install app --device $DEVICE $OUT/hallow/HALLOW.app > $OUT/hallow-install.log 2>&1 || { tail -5 $OUT/hallow-install.log; echo "HALLOW CARD: the phone refused the installation; the old HALLOW stays"; exit 10 }
