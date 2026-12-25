@@ -27,10 +27,10 @@ class Car:
 def rot(a, t):
     a = np.array(a, float); a /= np.linalg.norm(a); K = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]]); return (np.eye(3) + math.sin(t) * K + (1 - math.cos(t)) * K @ K).astype(np.float32)
 def thin(car, out, inside, k=1.0, light=.05, fold=.35):
-    """out, inside: how far a corner may lie from the new surface (m); k: how much more its normal may turn. Lacquer and mirrors: 0.9 degrees, matt things 3.4, wheels 5.7, the cabin 7."""
+    """out, inside: how far a corner may lie from the new surface (m); k: how much more its normal may turn. Lacquer and mirrors: 0.5 degrees, panes 0.15, matt things 3.4, wheels 5.7, the cabin 7."""
     t, nm, R = car.table, np.array(car.names), []; coat = (t[:, 7] == 1) | (t[:, 5] > .4) | (t[:, 4] > .5) & (t[:, 3] < .3)
     for p in np.unique(car.part[car.T[:, 0]]):
-        T = np.ascontiguousarray(car.T[car.part[car.T[:, 0]] == p]).copy(); cabin = 8 <= p < 12; eps = np.full(len(nm), inside if cabin else out, np.float32); turn = np.where(coat, .016, .06) * k; turn[nm == 'tail_lens'] = .03 * k
+        T = np.ascontiguousarray(car.T[car.part[car.T[:, 0]] == p]).copy(); cabin = 8 <= p < 12; eps = np.full(len(nm), inside if cabin else out, np.float32); turn = np.where(coat, .008, .06) * k; pane = t[:, 7] == 1; turn[pane] = .0025; eps[pane] = min(.0001, out); turn[nm == 'tail_lens'] = .02          # (a pane mirrors trees and clouds whole: a quarter of a degree off is seen)
         if cabin: turn[:] = .12 * k; turn[np.isin(nm, ('dr_shell', 'dr_stripe', 'dr_visor'))] = .05 * k
         if p >= 12: turn[:] = .10 * k
         shade = np.full(len(nm), light * (1.8 if cabin else 1), np.float32); turn = turn.astype(np.float32); Q = car.P[None]

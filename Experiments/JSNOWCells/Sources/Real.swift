@@ -182,7 +182,8 @@ final class RealCar {
         enc.endEncoding()
     }
     func draw(_ enc: MTLRenderCommandEncoder, _ said: U, _ a: MTLTexture, _ b: MTLTexture, road: MTLTexture?, body: CarBody, marks: Bool = false) {
-        var u = said; let paint: MTLRenderPipelineState = marks ? (paintMarked ?? self.paint) : self.paint, glass: MTLRenderPipelineState = marks ? (glassMarked ?? self.glass) : self.glass let n = MemoryLayout<U>.stride; enc.setVertexBuffer(corners, offset: 0, index: 0); enc.setVertexBytes(&u, length: n, index: 1); enc.setVertexBuffer(arms, offset: 0, index: 2); enc.setFragmentBytes(&u, length: n, index: 1); enc.setFragmentBuffer(table, offset: 0, index: 3)
+        var u = said; let paint: MTLRenderPipelineState = marks ? (paintMarked ?? self.paint) : self.paint, glass: MTLRenderPipelineState = marks ? (glassMarked ?? self.glass) : self.glass
+        let n = MemoryLayout<U>.stride; enc.setVertexBuffer(corners, offset: 0, index: 0); enc.setVertexBytes(&u, length: n, index: 1); enc.setVertexBuffer(arms, offset: 0, index: 2); enc.setFragmentBytes(&u, length: n, index: 1); enc.setFragmentBuffer(table, offset: 0, index: 3)
         enc.setFragmentTexture(a, index: 0); enc.setFragmentTexture(b, index: 1); enc.setFragmentTexture(shade, index: 2); enc.setFragmentTexture(road, index: 3); enc.setFragmentTexture(plate ?? road, index: 4)
         enc.setFragmentSamplerState(body.plain, index: 0); enc.setFragmentSamplerState(body.asks, index: 1); enc.setFragmentSamplerState(wrap, index: 2)
         // (where each kind's triangles are: solid, turning, glass)
