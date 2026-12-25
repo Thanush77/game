@@ -1,3 +1,10 @@
+# NEW LIMIT: 25 December, 20:30 IST (Andrew, 07:59)
+
+- 07:50 "Ok": the folder `game` (with `game 2`) may be deleted, but only after the new version is on the phone AND restore_mac.sh save has made its copy.
+- Second round of helpers since 07:52: review, sound, launch, gpu2, mirror (branches w25-<name>, reports /home/claude/w/reports25).
+- Cloud: ring run 51707057103 (outer edges, 180 pictures); panorama run 51708904332 (all 166 again with ALIVE=0: the old ones hold other cars and people).
+- Order: phone back -> install and film the version compiled at 07:49 -> correct what the films show -> second version (round two, clean reflections, outer edges) by about 15:00 -> measuring, long heat and battery test, corrections until 19:30 -> honest report by 20:30.
+
 # STATE, 25 December, 07:50 (read this first)
 
 - All five helpers are done and merged into saltline-bake (4d079128; reports in Docs/helpers-20261225). The cloud check is clean (Swift, 21 shaders, the store's own test). It is compiling on the Mac now (run 20261225-073835).
