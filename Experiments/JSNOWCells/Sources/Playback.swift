@@ -41,7 +41,7 @@
 //                        (24 December, 11:00: the ways that are still in question, each alone and four or eight times over in one frame: with eight the
 //                        chip runs at its full clock, and the difference between eight and four, divided by four, is what one drawing truly costs)
 //   -playback-mb N       the most the views may hold, MB (300)
-// Less work for the same picture (25 December), each of them by itself; what is left out can be seen by nobody (compared pixel by pixel: Docs/SALTLINE-GPU.md):
+// Less work for the same picture (25 December), each of them by itself; what is left out can be seen by nobody (worked out on the pictures themselves, pixel by pixel, from 48 places round the car):
 //   -no-gpu-plain        the all-round frame's scenery is laid into the screen by the shutter's shader at a standstill too, and its depth written out for it (now: one sample a pixel, no depth)
 //   -no-gpu-box          after each picture the whole frame is gone over to take it into the mean (now: only the box its pieces fill)
 //   -no-gpu-behind       what lies behind things is shaded at its own depth and thrown away where the picture sees something in front (now: it stands far behind in the depth test)
@@ -683,6 +683,7 @@ final class Playback {
         SHR o; o.mean = half4(c, 1024.0h); half near = sh_near(in.position.z); o.w = half2(near, 0.0h); o.depth = rd_depth(float(near)); return o; }
     fragment SHL sh_lay(PBF in [[stage_in]], constant float4 &g [[buffer(2)]], half4 mean [[color(1)]], half4 c [[color(2)]], half2 w [[color(3)]]) {
         float k = float(c.a), sum = float(mean.a); k *= k; k *= k; SHL o; o.c = half4(0.0h);
+        if (c.a <= 0.0h) { o.mean = mean; o.w = half2(w.x, 0.0h); o.depth = sum > 512.0 ? rd_depth(float(w.x)) : (g.w <= SH_LEAST * sum ? 0.0 : 1.0); return o; }          // (this picture shows nothing here, as in most of the frame: what comes out below, without working it out)
         if (sum > 512.0) {          // the road's own sheet lies here: only what stands before it comes over it (Road: rd_frag); everything behind is not even shaded
             if (k * g.x > 1.5 && w.y > w.x * 1.02h) { o.mean = half4(c.rgb, half(k * g.x)); o.w = half2(w.y, 0.0h); o.depth = 1.0; } else { o.mean = mean; o.w = half2(w.x, 0.0h); o.depth = rd_depth(float(w.x)); } return o; }
         k = max(k * g.x - SH_LEAST * sum, 0.0); float n = sum + k; half q = k > 0.0 ? half(k / n) : 0.0h;
@@ -690,6 +691,8 @@ final class Playback {
     // ---- The sea, live (Sea.swift): after all pictures are taken together, wherever what they show lies on the sea's own level
     struct WTU { float4 eye; float4 place; float4 live; };
     struct WTO { half4 mean [[color(1)]]; };
+    // (the eight waves of wt_frag: which way each runs, 2 pi over its length, its speed's root: until 25 December worked out again for every pixel)
+    constant float4 WT_WAY[8] = { float4(0.348319738, 0.937642981, 4.83321946, 6.88577395), float4(0.927072403, -0.375549943, 2.991993, 5.41769797), float4(0.721485879, 0.692790825, 1.84799568, 4.25779727), float4(0.99964177, -0.0348902739, 1.12199738, 3.3176489), float4(0.844740486, 0.535644016, 0.661387926, 2.54719759), float4(0.99113452, 0.13473442, 0.369599135, 1.90414483), float4(0.907050228, 0.421616986, 0.174532925, 1.30849837), float4(0.96530504, 0.262082391, 0.0785398163, 0.877767394) };
     fragment WTO wt_frag(PBF in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], half4 mean [[color(1)]], half2 w [[color(3)]]) {
         constexpr sampler sm(filter::linear, mip_filter::linear, address::clamp_to_edge), ss(filter::linear, address::clamp_to_edge);
         float2 e = float2(in.position.x / d.ahead.w * 2.0 - 1.0, 1.0 - in.position.y / d.right.w * 2.0); float3 v = d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y; float t = u.eye.w, far = (u.eye.z - 0.1) / max(-v.z, 1e-5);
@@ -701,7 +704,7 @@ final class Playback {
         float foot = 0.5 * sqrt(max(dot(dx, dx), dot(dy, dy))); const float2 to = float2(0.951, 0.310); float2 h = v.xy / max(length(v.xy), 1e-6);
         float r0 = sin(0.013 * p.x - 0.021 * p.y + 0.9) + 0.6 * sin(0.047 * p.y + 0.019 * p.x + 0.11 * t), r1 = sin(0.19 * p.x + 0.11 * p.y + 1.3 * r0 + 0.35 * t) + 0.7 * sin(-0.13 * p.x + 0.23 * p.y - 0.27 * t + 2.0);
         const float4 W[8] = { float4(1.3, 0.075, 0.9, 0.3), float4(2.1, 0.08, -0.7, 2.0), float4(3.4, 0.085, 0.45, 1.1), float4(5.6, 0.085, -0.35, 4.0), float4(9.5, 0.08, 0.25, 0.7), float4(17.0, 0.07, -0.18, 3.1), float4(36.0, 0.055, 0.12, 4.4), float4(80.0, 0.035, -0.05, 0.6) }; float2 slope = float2(0.0); float crest = 0.0;          // (length, slope, turned from the way to the shore, beginning)
-        for (int k = 0; k < 8; k++) { float shows = 1.0 - smoothstep(0.25, 0.6, foot / W[k].x); if (shows <= 0.0) continue; float kk = 6.2831853 / W[k].x, cs = cos(W[k].z), sn = sin(W[k].z), sp = sqrt(9.81 * kk) * t; float2 r = float2(to.x * cs - to.y * sn, to.x * sn + to.y * cs);
+        for (int k = 0; k < 8; k++) { float shows = 1.0 - smoothstep(0.25, 0.6, foot / W[k].x); if (shows <= 0.0) continue; float kk = WT_WAY[k].z, sp = WT_WAY[k].w * t; float2 r = WT_WAY[k].xy;
             float al = dot(p, float2(-r.y, r.x)), on = kk * dot(p, r), th = on - sp + W[k].w + sin(0.21 * kk * al + 2.0 * W[k].w + 0.8 * r1) + 0.8 * r1, g = sin(0.17 * kk * al - 0.11 * on + 0.4 * sp + 1.7 * r0 + W[k].w); g = (0.35 + 0.65 * g * g) * W[k].y * shows;
             float si = sin(th); slope += r * (g * cos(th) * (1.0 + 0.6 * si)); crest += g * si; }
         // its colour: the map's, drifting to the shore, twice over and fading into one another; far out what the pictures show
@@ -1059,7 +1062,8 @@ final class Playback {
     }
     /// The pieces sorted: by kind (what lies in front, plain: still, in the wind, water; cut out: still, in the wind; what lies behind; each apart
     /// from those at the picture's rim), then by block of the picture, then near to far. Off the main thread.
-    private func arrange(_ file: MTLBuffer, _ v: View, _ size: (Int, Int), soft: Bool) -> (MTLBuffer, [Part], [Int])? {
+    private func arrange(_ file: MTLBuffer, _ v: View, _ size: (Int, Int), soft: Bool, nearFirst: Bool = false) -> (MTLBuffer, [Part], [Int])? {          // (nearFirst: what lies behind things nearest first too: right where the pieces write their depth, wrong where they only ask it, as down the road)
+
         let n: Int = v.front + v.back; let src: UnsafeMutableRawPointer = file.contents()
         guard n > 0, n < 1 << 20, let out = device.makeBuffer(length: n * 20, options: .storageModeShared) else { return nil }
         let dst: UnsafeMutableRawPointer = out.contents(); let W = Float(size.0), H = Float(size.1), across: Int = (size.0 + 127) / 128
@@ -1075,7 +1079,7 @@ final class Playback {
             let x = Float(xi), y = Float(yi), s = Float(si)
             let inX: Bool = x > rimX && x + s < W - rimX, inY: Bool = y > rimY && y + s < H - rimY; let rim: Int = inX && inY ? 0 : 1
             let block: Int = min(4095, (yi / 128) * across + xi / 128)
-            let h: Float = max(0, src.load(fromByteOffset: at + 8, as: Float.self)); let near: UInt64 = UInt64(h.bitPattern >> 3); let far: UInt64 = soft && cls >= 5 ? near : 0x0FFF_FFFF - near          // (what is laid over: far to near)
+            let h: Float = max(0, src.load(fromByteOffset: at + 8, as: Float.self)); let near: UInt64 = UInt64(h.bitPattern >> 3); let far: UInt64 = soft && cls >= (nearFirst ? 6 : 5) ? near : 0x0FFF_FFFF - near          // (what is laid over: far to near)
             let kindBits: UInt64 = UInt64(cls * 2 + rim) << 60, blockBits: UInt64 = UInt64(block) << 48, farBits: UInt64 = far << 20
             let key: UInt64 = kindBits | blockBits | farBits | UInt64(i); keys.append(key)
         }
@@ -2110,7 +2114,7 @@ final class Playback {
                 if let p = me.picture(f.appendingPathComponent(name + ".astc")), let q = try? Data(contentsOf: f.appendingPathComponent(name + ".q")), q.count == n * 20, n > 0,
                    let buf = q.withUnsafeBytes({ (raw: UnsafeRawBufferPointer) -> MTLBuffer? in raw.baseAddress.flatMap { me.device.makeBuffer(bytes: $0, length: q.count, options: .storageModeShared) } }) {
                     if turn { got = Held(picture: p, behind: p, pieces: buf, file: nil, parts: [], starts: [], front: v.front, back: v.back, bytes: p.allocatedSize + n * 20) }
-                    else if let b = me.picture(f.appendingPathComponent(name + "-b.astc")), let a = me.arrange(buf, v, sz, soft: me.ringSoft) {
+                    else if let b = me.picture(f.appendingPathComponent(name + "-b.astc")), let a = me.arrange(buf, v, sz, soft: me.ringSoft, nearFirst: me.behindFirst) {
                         got = Held(picture: p, behind: b, pieces: a.0, file: nil, parts: a.1, starts: a.2, front: v.front, back: v.back, bytes: p.allocatedSize + b.allocatedSize + n * 20)
                     }
                 }
@@ -2285,6 +2289,7 @@ final class Playback {
     /// One picture of this frame: v, its pixels and tangents, on the GPU; share: how much it counts; loss: how much its drawn-out spots lose (0 to 1).
     private struct Shot { let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); let share: Float; let loss: Float }
     private var farRow: [RingView] = []          // the road's own views once more, 3.2 m further to the left: -no-far-row
+    private let behindFirst: Bool = !LaunchArgs.all.contains("-gpu-old") && !LaunchArgs.all.contains("-no-gpu-behind") && !LaunchArgs.all.contains("-ring-old")
     private let noFarRow = LaunchArgs.all.contains("-no-far-row")
     private var shotsNow: [Shot] = [], shotPipes: [Int: MTLRenderPipelineState] = [:], shotsReady = false, shotSeen: [String: Double] = [:], shotSharp: Float = 4, shotTiles: [MTLTexture] = []
     private let ringOld = LaunchArgs.all.contains("-ring-old")          // (the new drawing is on since its films of 24 December, 17:33: 120 frames a second, 95 of 100 under 6.6 ms)
