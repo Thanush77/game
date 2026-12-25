@@ -2817,11 +2817,12 @@ final class Playback {
             let car: SIMD2<Float> = SIMD2<Float>(Playback.around.car.x, Playback.around.car.y), home: SIMD2<Float> = car - SIMD2<Float>(wayAhead.x, wayAhead.y) * 6          // (home: where the camera is when it looks down the road)
             var ahead: String = "", ad: Float = 3.3
             for q in every where !q.low { let isLeft: Bool = q.v.name.hasPrefix("r9"); if one.left ? !isLeft : q.road < 0 { continue }; let d: Float = one.left ? simd_distance(q.place ?? home, car) : simd_distance(SIMD2<Float>(q.v.pos.x, q.v.pos.y), home); if d < ad { ad = d; ahead = q.v.name } }
-            var sees = [Int](repeating: 0, count: 72), fills: Float = 0.2
+            var sees = [Int](repeating: 0, count: 72), fills: Float = 0.2, spots: [SIMD2<Float>] = []
+            for r: Float in [4.5, 9, 10000] { for b in 0..<24 { let to: Float = heading + half * (Float(b) / 11.5 - 1); spots.append(SIMD2<Float>(p.x + cos(to) * r, p.y + sin(to) * r)) } }
             func brings(_ q: One) -> Bool {          // (at 4.5 m, at 9 m and far off, each part of the frame by two pictures)
-                let looks: Float = atan2(q.v.forward.y, q.v.forward.x), c: Float = cos(looks), sn: Float = sin(looks), edge: Float = tan(atan(q.tan.0) - 0.02), dx: Float = p.x - q.v.pos.x, dy: Float = p.y - q.v.pos.y; var new = false
+                let looks: Float = atan2(q.v.forward.y, q.v.forward.x), c: Float = cos(looks), sn: Float = sin(looks), edge: Float = tan(atan(q.tan.0) - 0.02); var new = false
                 for b in 0..<72 {
-                    let to: Float = heading + half * (Float(b % 24) / 11.5 - 1), r: Float = b < 24 ? 4.5 : (b < 48 ? 9 : 10000), x: Float = dx + cos(to) * r, y: Float = dy + sin(to) * r, on: Float = x * c + y * sn, off: Float = y * c - x * sn
+                    let x: Float = spots[b].x - q.v.pos.x, y: Float = spots[b].y - q.v.pos.y; let on: Float = x * c + y * sn, off: Float = y * c - x * sn
                     if on > 0.5, abs(off) < on * edge { if sees[b] < 2 { new = true }; sees[b] += 1 }
                 }
                 return new
