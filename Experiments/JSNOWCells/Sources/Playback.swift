@@ -2019,7 +2019,7 @@ final class Playback {
         }
     }
     /// The place of the ring nearest to the car (its number in every line), and how far off along the road it is (m).
-    private var ringLast = 0
+    private var ringLast = 0; private let ringFifo = LaunchArgs.all.contains("-ring-fifo")
     private func ringPlace(_ car: SIMD3<Float>) -> (Int, Float) {
         let l: [RingView] = ring[0]; var best = min(ringLast, l.count - 1), bd = Float.greatestFiniteMagnitude
         func far(_ k: Int) -> Float { let x: Float = l[k].car.x - car.x, y: Float = l[k].car.y - car.y; return x * x + y * y }
@@ -2063,16 +2063,16 @@ final class Playback {
                     if d > on + 14 || d < -back - 8 { continue }
                     let some: Bool = ringFine || ringMain[j]          // (one that is here and near is not taken out of a frame)
                     for line in ring where j < line.count {
-                        let wanted: Bool = some || besideRoad(line[j]) || (abs(swung) > 0.15 && camSees(line[j])); if !wanted && abs(d) > 20 { continue }
-                        names.insert(line[j].v.name); if wanted && d <= on && d >= -back { ask.append((d >= 0 ? d : -d * 1.3, line[j])) }
+                        let sees: Bool = camSees(line[j]), wanted: Bool = some || besideRoad(line[j]) || (abs(swung) > (ringFifo ? 0.15 : 0.04) && sees); if !wanted && abs(d) > 20 { continue }
+                        names.insert(line[j].v.name); if wanted && d <= on && d >= -back { ask.append(((d >= 0 ? d : -d * 1.3) + (ringFifo || sees || abs(swung) < 0.04 ? 0 : 25), line[j])) }
                     }
                 }
             }
             if !noFarRow, !ringOld, !farRow.isEmpty {          // (the far lane's row, as far ahead; fast, every other one of them)
-                let here: Float = l[k].v.s + off; var askFar: [(Float, RingView)] = []
+                let here: Float = l[k].v.s + off; var askFar: [(Float, RingView)] = []; let toLeft: Float = -(car.x - l[k].car.x) * sin(l[k].yaw) + (car.y - l[k].car.y) * cos(l[k].yaw), later: Float = ringFifo || toLeft > 0.8 ? 0 : 40          // (from the near lane they are not looked at yet: after those that are)
                 for (n, q) in farRow.enumerated() {
                     var d: Float = q.v.s - here; if loops, d < -around * 0.5 { d += around }; if d > on + 8 || d < -back - 4 { continue }
-                    names.insert(q.v.name); if d > on || d < -back || (abs(speed) > 45 && n % 2 == 1 && d > 12) { continue }; askFar.append((d >= 0 ? d : -d * 1.3, q))
+                    names.insert(q.v.name); if d > on || d < -back || (abs(speed) > 45 && n % 2 == 1 && d > 12) { continue }; askFar.append(((d >= 0 ? d : -d * 1.3) + later, q))
                 }
                 ask += askFar
             }
@@ -2081,7 +2081,10 @@ final class Playback {
             let have: Int = ringBytes; lock.unlock()
             if !dead.isEmpty { let gone = dead; dead = []; DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.reuse(gone) } }
             ask.sort { $0.0 < $1.0 }; let near: Float = 14
-            for q in ask where q.0 < near || have < ringMost { loadRing(q.1.v, turn: false, size: q.1.size) }
+            // (No more than thirty wait at a time, the nearest first, asked for anew every twentieth of a second: all at once they were read in the order they had been asked in, and what the camera swung to waited behind a hundred pictures
+            // of the road far ahead. Reckoned with the packs' own sizes at 300 km/h, each picture four times as slow as usual: 31 % of what the camera looked at came too late, now 1 %. -ring-fifo: as before)
+            lock.lock(); var waits: Int = max(0, ringAsked.count - ringErrors); lock.unlock()          // (one that could not be read stays among them)
+            for q in ask where q.0 < near || have < ringMost { if !ringFifo { lock.lock(); let known: Bool = ringHeld[q.1.v.name] != nil || ringAsked.contains(q.1.v.name); lock.unlock(); if known { continue }; if waits >= 30 { break }; waits += 1 }; loadRing(q.1.v, turn: false, size: q.1.size) }
             if !turnsAsked, roadAsked || drawnFor > 1.5 { turnsAsked = true; if real == nil { for q in turns { loadRing(q.c.view, turn: true) } } }          // (the car's own pictures stay, all of them; the car lit live asks for none)
         }
         // are the pictures here on the GPU? Every way needs one within reach before the circle opens
