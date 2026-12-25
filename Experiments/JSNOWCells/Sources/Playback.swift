@@ -35,6 +35,7 @@
 //                        road's grain and the leaves glittered, and sharpness rose and fell by a third with every picture passed (-pb-mix-old: without)
 //   -old-wind            the wind and the water of the morning: palms swayed 5 to 9 pixels, trunks with them (now: a breath in the leaves while the
 //                        car stands, a third as far and half as fast, nothing while it drives; the water slides two thirds as far)
+//   -edge-glass          things beside the road that stand outside the picture ahead go to glass in the mix within each three metres and come back, as before 26 December (now they stay whole until they have left the frame: pk_keep)
 //   -pb-settle           standing, the mix goes on to the nearer view within 1.2 s (sharper, and with -pb-one cheaper)
 //   -pb-depth16          16-bit depth in the tile
 //   -playback-cost       each of these in turn, 4 s each, round and round while the car stands or drives; drive-status.json, playback.cost
@@ -551,23 +552,25 @@ final class Playback {
     static inline PFO pf_out(half3 c, half t) { PFO o; o.a = half4(c, t); o.b = pf_alone ? half4(0.0h) : o.a; return o; }
     // (white paint is dull from every side: the sheen is the asphalt's alone)
     static inline half3 pf_road(half3 c, half gain) { return c * mix(gain, 1.0h, smoothstep(0.50h, 0.80h, c.g)); }
-    fragment PFO pf_plain_f(PF0 in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+    static inline PFO pf_plain_c(PF0 in, constant PBU &u, texture2d<half> pic, sampler s) {
         half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv)));
         if (pf_soft) { float2 r = pf_wide(in.uv, u); return pf_out(cl_on(pf_road((pic.sample(s, in.uv - r).rgb + pic.sample(s, in.uv + r).rgb) * 0.5h, in.gain), in.cloud), t); }
         return pf_out(cl_on(pf_road(pic.sample(s, in.uv).rgb, in.gain), in.cloud), t); }
+    fragment PFO pf_plain_f(PF0 in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { return pf_plain_c(in, u, pic, s); }
     // (what lies behind never goes over what the same view sees in front: laid on by its rough depth it did, on 8 pixels in 100: stubs of white line on the
     // road, grey blots between far palms. For what lies behind, pf_soft says that it goes into the view behind's colour)
     fragment PFO pf_back_f(PF1 in [[stage_in]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { if (!pf_over && (pf_soft ? da.a : db.a) > 0.3h) discard_fragment(); float t = in.trust; if (pf_rim) t *= pb_rim(in.uv); return pf_out(pic.sample(s, in.uv).rgb, half(sqrt(t))); }
-    fragment PFO pf_cut_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+    static inline PFO pf_cut_c(PF2 in, constant PBU &u, texture2d<half> pic, sampler s) {
         float2 r = float2(0.0); if (pf_soft) r = pf_wide(in.uv, u);
         half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((c.a - half(u.q.x)) * in.side < 0.0h) discard_fragment();          // (q.x: a half; in a soft pack a fiftieth, for all that is covered at all belongs to the nearer half)
         if (pf_soft) {          // (each of the two samples only where it shows the same half: else threads of the other's colour stay along its old outline)
             half4 p = pic.sample(s, clamp(in.uv - r, in.box.xy, in.box.zw)), q = pic.sample(s, clamp(in.uv + r, in.box.xy, in.box.zw)); half lim = half(u.q.x);
             if ((p.a - lim) * in.side < 0.0h) p = c; if ((q.a - lim) * in.side < 0.0h) q = c; c.rgb = (p.rgb + q.rgb) * 0.5h; }
         half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); return pf_out(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : cl_on(pf_road(c.rgb, in.gain), in.cloud), t); }
+    fragment PFO pf_cut_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { return pf_cut_c(in, u, pic, s); }
     // The nearer half of a square with an edge in it, laid over what this view has already there by how much of each pixel it covers
-    fragment PFO pf_edge_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
-        half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); half e = clamp((c.a - 0.06h) * 1.13636h, 0.0h, 1.0h); if (e < 0.03h) discard_fragment();
+    static inline PFO pf_edge_c(PF2 in, constant PBU &u, half4 da, half4 db, texture2d<half> pic, sampler s, thread half &e) {
+        half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); e = clamp((c.a - 0.06h) * 1.13636h, 0.0h, 1.0h); if (e < 0.03h) discard_fragment();
         float2 pixel = 0.5 / u.size.xy, low = in.box.xy - pixel, high = in.box.zw + pixel;          // (outside its own square only what covers wholly: two pieces side by side must not lay the same thin pixel on twice)
         if (e < 0.9h && (in.uv.x < low.x || in.uv.y < low.y || in.uv.x >= high.x || in.uv.y >= high.y)) discard_fragment();
         if (pf_soft) {
@@ -576,8 +579,18 @@ final class Playback {
         half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); half4 on = half4(cl_on(pf_road(c.rgb, in.gain), in.wet > 0.5h && u.up.w > 0.0 ? 0.0h : in.cloud), t);          // (water: its clouds' shadows are ws_frag's, as in sh_edge_f; the water's other pieces have none of their own either)
         PFO o; o.a = mix(da, on, e); o.b = pf_alone ? db * (1.0h - e) : mix(db, on, e); return o;
     }
+    fragment PFO pf_edge_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { half e; return pf_edge_c(in, u, da, db, pic, s, e); }
     fragment PFO pf_sea_f(PF3 in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         PBV w; w.uv = in.uv; w.sea = in.sea; half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); return pf_out(pb_sea(w.uv, w.sea, u, pic, s), t); }
+    // The view behind, where it shows a thing that stands outside the picture ahead (26 December): a hut, a sign, a bush beside the road, metres before that picture was taken. That picture has only the hills behind it there, and was as sure of them
+    // as of anything: the thing went to glass within every three metres and was whole again as the pair changed, 28 times a second at 300 km/h (Andrew: 'I can still see the assets loading while I drive'). So: the picture ahead counts there only as
+    // much as it does at the place where that thing would lie in it, nothing outside its rim. h: the thing's 1/depth from the view behind, out of the depth test's own number (scene: z = 1 - over * near * h / w; position.w is 1/w)
+    static inline half4 pk_keep(half4 db, float4 at, float2 uv, constant PBU &u, constant float4x4 &frame) {
+        float h = max(1.0 - at.z, 0.0) / max(u.p.z * u.p.w * at.w, 1e-9); float4 q = frame * float4((uv - 0.5) * u.size.xy, h, 1.0); if (q.w <= 0.0) return half4(db.rgb, min(db.a, 0.045h));
+        float x = 0.5 - 0.5 * abs(q.x) / q.w, y = 0.5 - 0.5 * q.y / q.w; return half4(db.rgb, min(db.a, half(sqrt(max(smoothstep(0.0, 0.09, x) * smoothstep(0.0, 0.09, y), 0.002))))); }
+    fragment PFO pk_plain_f(PF0 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4x4 &frame [[buffer(2)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PFO o = pf_plain_c(in, u, pic, s); o.b = pk_keep(db, in.position, in.uv, u, frame); return o; }
+    fragment PFO pk_cut_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4x4 &frame [[buffer(2)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PFO o = pf_cut_c(in, u, pic, s); o.b = pk_keep(db, in.position, in.uv, u, frame); return o; }
+    fragment PFO pk_edge_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4x4 &frame [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { half e; PFO o = pf_edge_c(in, u, da, db, pic, s, e); half4 k = pk_keep(db, in.position, in.uv, u, frame); o.b = half4(db.rgb, mix(db.a, k.a, e)); return o; }
     // What lies past the rim of both views (the camera stands to the side of the pictures' line, so its near corner looks at road and rail that neither saw):
     // the pictures taken before them saw it from further back. Only where nothing is shown yet; mine: this picture's own mark, for its nearer pieces go over its farther ones.
     // (mine.y: what is shown no more surely than this gives way: a guess at what lies behind)
@@ -1990,7 +2003,9 @@ final class Playback {
     /// ... and once more over the mix, where both views show the sea (ws_over). -sea-apart-only: not
     private static let seaTwice: Bool = !LaunchArgs.all.contains("-sea-apart-only")
     private static let handOver: Bool = !LaunchArgs.all.contains("-hand-hard")
-    private static let fillKey = 4096
+    private static let fillKey = 4096, keepKey = 1024
+    /// What the view behind shows of things outside the frame of the view ahead stays whole until it has left the frame (pk_keep). -edge-glass: as before 26 December
+    private static let keepNear: Bool = !LaunchArgs.all.contains("-edge-glass")
     /// Makes them off the main thread (some thirty; the phone keeps them for the next start).
     private func warm(_ format: MTLPixelFormat) {
         lock.lock(); fastReady = false; fastFormat = format; lock.unlock()
@@ -2013,6 +2028,10 @@ final class Playback {
                                 if to == 1 { d.colorAttachments[0].writeMask = [] }
                                 if to == 2 || to == 3 { d.colorAttachments[1].writeMask = [] }
                                 made[Playback.fastKey(kind, rimNo == 1, to, deep16) + (softNo == 1 ? 512 : 0)] = try device.makeRenderPipelineState(descriptor: d)
+                                if to == 3, let own: String = ["pf_plain_f": "pk_plain_f", "pf_cut_f": "pk_cut_f", "pf_edge_f": "pk_edge_f"][Playback.kinds[kind].1] {          // (near the frame of the view ahead: that one's say is brought down as well)
+                                    d.fragmentFunction = try lib.makeFunction(name: own, constantValues: cv); d.colorAttachments[1].writeMask = .all
+                                    made[Playback.fastKey(kind, rimNo == 1, to, deep16) + (softNo == 1 ? 512 : 0) + Playback.keepKey] = try device.makeRenderPipelineState(descriptor: d)
+                                }
                             } }
                         }
                     }
@@ -2060,8 +2079,8 @@ final class Playback {
             sway = [reach(vw - vx), reach(vw + vx), reach(vw - vy), reach(vw + vy), reach(vw)]
         }
         /// Does all of it lie inside (the planes of another view's own frame)?
-        func holds(_ q: Part) -> Bool {
-            for k in 0..<5 {
+        func holds(_ q: Part, _ first: Int = 5) -> Bool {          // (first: 3: left, right and above alone)
+            for k in 0..<first {
                 let n: SIMD4<Float> = planes[k]
                 let px: Float = n.x > 0 ? n.x * q.x0 : n.x * q.x1, py: Float = n.y > 0 ? n.y * q.y0 : n.y * q.y1, ph: Float = n.z > 0 ? n.z * q.h0 : n.z * q.h1
                 if px + py + ph + n.w < 0 { return false }
@@ -2221,13 +2240,19 @@ final class Playback {
             u.clip = simd_float4x4(columns: (c0, c1, c2, c3)); return u
         }
         /// The kinds `from` to `upTo` of a sorted view that the frame can show; rims: 0 without the picture's rim, 1 the rim alone, 2 both.
-        func sorted(_ h: Held, _ u: U, _ frame: Frame?, _ from: Int, _ upTo: Int, rims: Int, to: Int) {
+        func sorted(_ h: Held, _ u: U, _ frame: Frame?, _ from: Int, _ upTo: Int, rims: Int, to: Int, keep: Frame? = nil) {
+            if let s = keep {          // (first the blocks that lie well within the picture ahead, or far off, then the others)
+                sortedRuns(h, frame, from, upTo, rims: rims, to: to, own: 0) { (q: Part) -> Bool in return q.h1 < 0.012 || s.holds(q, 3) }
+                sortedRuns(h, frame, from, upTo, rims: rims, to: to, own: Playback.keepKey) { (q: Part) -> Bool in return !(q.h1 < 0.012 || s.holds(q, 3)) }
+            } else { sortedRuns(h, frame, from, upTo, rims: rims, to: to, own: 0, nil) }
+        }
+        func sortedRuns(_ h: Held, _ frame: Frame?, _ from: Int, _ upTo: Int, rims: Int, to: Int, own: Int, _ only: ((Part) -> Bool)?) {
             enc.setVertexBuffer(h.pieces, offset: 0, index: 0); var bound = -1
             for g in (from * 2)..<(upTo * 2 + 2) {
                 let rim: Bool = g % 2 == 1; if rims == 0 && rim || rims == 1 && !rim { continue }
                 let lo: Int = h.starts[g], hi: Int = h.starts[g + 1]; if lo == hi { continue }
                 var kind: Int = g / 2; if calm { kind = kind == 1 ? 0 : (kind == 4 ? 3 : (kind == 7 ? 6 : kind)) }; if flat && kind == 2 { kind = 0 }
-                let key: Int = Playback.fastKey(kind >= 6 ? kind + 2 : kind, rim, to, way.depth16) + ((way.soft && to == 1 || rate != nil) && kind != 2 && kind != 5 ? 512 : 0); var run = -1, runEnd = 0, begun = false
+                var key: Int = Playback.fastKey(kind >= 6 ? kind + 2 : kind, rim, to, way.depth16) + ((way.soft && to == 1 || rate != nil) && kind != 2 && kind != 5 ? 512 : 0); if own != 0, quick[key + own] != nil { key += own }; var run = -1, runEnd = 0, begun = false
                 func send() {
                     if run < 0 { return }
                     if !begun {
@@ -2240,8 +2265,8 @@ final class Playback {
                     pieces(run, runEnd - run)
                 }
                 for k in lo..<hi {
-                    let q: Part = h.parts[k]; if let f = frame, !f.shows(q) { continue }
-                    if run >= 0 && q.first - runEnd <= 40 { runEnd = q.first + q.count; continue }          // (a few hidden pieces between two seen blocks cost less than another draw)
+                    let q: Part = h.parts[k]; if let f = frame, !f.shows(q) { continue }; if let o = only, !o(q) { continue }
+                    if run >= 0 && q.first - runEnd <= (only == nil ? 40 : 0) { runEnd = q.first + q.count; continue }          // (a few hidden pieces between two seen blocks cost less than another draw)
                     send(); run = q.first; runEnd = q.first + q.count
                 }
                 send()
@@ -2265,10 +2290,21 @@ final class Playback {
             enc.setRenderPipelineState(pb); enc.setFragmentTexture(B.behind, index: 0); pieces(vb.front, vb.back)
             say(&ua); enc.setVertexBuffer(fileA, offset: 0, index: 0); enc.setRenderPipelineState(pa); enc.setFragmentTexture(A.behind, index: 0); pieces(va.front, va.back)
         } else {
+            /// The pixels (from its middle) and 1/depth of the view behind in the frame of the view ahead; its frame less the rim, where it is sure of what it shows.
+            func ahead(_ v: View) -> (simd_float4x4, Frame) {
+                let k: Float = 1 / 39.3700787, ku: Float = 39.3700787, W = Float(size.0), H = Float(size.1); let at: SIMD3<Float> = vb.pos * ku
+                func seenBy(_ wide: Float) -> simd_float4x4 {
+                    let r: SIMD3<Float> = vb.right * (k / (tanH * wide)), up: SIMD3<Float> = vb.up * (k / (tanV * wide)), f: SIMD3<Float> = vb.forward * k
+                    return simd_float4x4(columns: (SIMD4<Float>(r.x, up.x, 0, f.x), SIMD4<Float>(r.y, up.y, 0, f.y), SIMD4<Float>(r.z, up.z, 0, f.z), SIMD4<Float>(-simd_dot(r, at), -simd_dot(up, at), 0, -simd_dot(f, at)))) }
+                let sx: SIMD3<Float> = v.right * (2 * tanH / W * ku), sy: SIMD3<Float> = v.up * (-2 * tanV / H * ku)
+                func from(_ m: simd_float4x4) -> simd_float4x4 { let c0: SIMD4<Float> = m * SIMD4<Float>(sx, 0), c1: SIMD4<Float> = m * SIMD4<Float>(sy, 0), c2: SIMD4<Float> = m * SIMD4<Float>(v.pos * ku, 1), c3: SIMD4<Float> = m * SIMD4<Float>(v.forward * ku, 0); return simd_float4x4(columns: (c0, c1, c2, c3)) }
+                let safe: simd_float4x4 = seenBy(0.80); return (from(seenBy(1)), Frame(from(safe), safe))
+            }
             func pass(_ h: Held?, _ v: View, _ nearer: Float, _ from: Int, _ upTo: Int, _ rims: Int, _ to: Int) {
                 guard let h = h, h.starts.count == 17 else { return }
                 var u = scene(v, nearer); if from == 5 && softPack { u.p.x = grow * 2.5 }; say(&u); enc.setFragmentTexture(from == 5 ? h.behind : h.picture, index: 0)
-                sorted(h, u, way.cull ? Frame(u.clip, vp, bend: Bend.off ? nil : Bend(u)) : nil, from, upTo, rims: rims, to: to)
+                var safe: Frame? = nil; if to == 3, from != 5, Playback.keepNear, new { let x: (simd_float4x4, Frame) = ahead(v); var m: simd_float4x4 = x.0; enc.setFragmentBytes(&m, length: MemoryLayout<simd_float4x4>.stride, index: 2); safe = x.1 }
+                sorted(h, u, way.cull ? Frame(u.clip, vp, bend: Bend.off ? nil : Bend(u)) : nil, from, upTo, rims: rims, to: to, keep: safe)
             }
             /// Past the rim of both views: from the two pictures before them, the parts that the view behind does not hold.
             func fill(behind: Bool = false) {
