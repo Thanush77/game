@@ -13,7 +13,7 @@ enum LaunchArgs {
     /// What a player's game is started with. Whatever else the last test run was built with (measuring, filming, a speed, a place) is left out unless the car drives
     /// itself: on 24 December the game opened by its icon went on running the GPU measurement, at 51 to 66 frames a second and with the old ways of drawing in turn.
     /// -keep-args: all of them, for looking at a flag by hand.
-    private static let forPlay: [String: Int] = ["-drive": 0, "-pack": 1, "-only": 0, "-link": 1, "-cache-mb": 1, "-http": 1, "-loud": 0, "-playback": 0, "-hallow2": 0, "-autoplay": 0, "-ow": 0, "-game": 1, "-intake": 1, "-preload-mb": 1, "-no-store": 0, "-store": 0, "-store-send": 0, "-store-fetch": 0]
+    private static let forPlay: [String: Int] = ["-drive": 0, "-pack": 1, "-only": 0, "-link": 1, "-cache-mb": 1, "-http": 1, "-loud": 0, "-playback": 0, "-hallow2": 0, "-autoplay": 0, "-ow": 0, "-game": 1, "-intake": 1, "-preload-mb": 1, "-no-store": 0, "-store": 0, "-store-send": 0, "-store-fetch": 0, "-store-telegram": 0]
     private static func played(_ a: [String]) -> [String] {
         guard a.contains("-drive"), !a.contains("-autodrive"), !a.contains("-keep-args") else { return a }
         var out: [String] = Array(a.prefix(1)), k = 1
@@ -1553,6 +1553,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                         let levelMemory: [String: Any] = ["pictures": fin(lm.pictures), "tilesGPU": fin(lm.tilesGPU), "tilesCPU": fin(lm.tilesCPU), "compressedPictures": lm.compressedPictures, "picturesLoaded": s2.uniqueMaterialTextureCount]
                         st["cubeSidePass"] = cubePass; st["levelMemoryMB"] = levelMemory
                     }
+                    st["filesFrom"] = SLWhere.from          // (the Mac's copy, or what came from Telegram: StoreScreen.swift)
                     if JSONSerialization.isValidJSONObject(st) {
                         let url = documents.appendingPathComponent("drive-status.json"), snapshot = st
                         Game.statusQueue.async { if let data = try? JSONSerialization.data(withJSONObject: snapshot, options: [.prettyPrinted, .sortedKeys]) { try? data.write(to: url, options: .atomic) } }

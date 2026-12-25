@@ -3,22 +3,27 @@
 //   -no-store     none of this: no screen, and the files only from where the Mac put them, as before
 //   -store        the screen at the start, also when the files are here
 //   -store-send   sends by itself as soon as Telegram is signed in; -store-fetch: fetches by itself (for a run watched from the Mac: Documents/store-status.json)
+//   -store-telegram   the Mac's copy on this iPhone counts for nothing (it stays where it is): the game takes only the files that came from Telegram, and FETCH brings every pack.
+//                 To prove the way through Telegram without removing anything; it needs the room of the game a second time (7 GB)
 import SwiftUI
 import UIKit
 
 /// Where a level's files are: what the Mac copied (Documents/games), or what came from Telegram (Application Support/saltline-store).
 enum SLWhere {
     static let on: Bool = LaunchArgs.all.contains("-drive") && !LaunchArgs.all.contains("-no-store")
+    static let onlyTelegram: Bool = LaunchArgs.all.contains("-store-telegram")
     static let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     static let home: URL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("saltline-store", isDirectory: true)
     static func copied(_ level: String) -> URL { return documents.appendingPathComponent("games/" + level + ".stream") }
     static func fetched(_ level: String) -> URL { return home.appendingPathComponent(level + ".stream") }
     private static func has(_ u: URL, _ p: String) -> Bool { return FileManager.default.fileExists(atPath: u.appendingPathComponent(p).path) }
+    /// For drive-status.json: whose files the game is running on.
+    static let from: String = { let l: String = Game.owGameName(LaunchArgs.all); guard let f = folder(l) else { return "neither copy is whole" }; return f == copied(l) ? "copied from the Mac" : "fetched from Telegram" }()
     static func whole(_ u: URL) -> Bool { return has(u, "base.jsnw") && has(u, "playback/index.json") }
     /// The folder the game is to use, or nil: neither is whole (then the app looks where it always did).
     static func folder(_ level: String) -> URL? {
         guard on else { return nil }
-        if whole(copied(level)) { return copied(level) }
+        if !onlyTelegram, whole(copied(level)) { return copied(level) }
         let f = fetched(level); return has(f, SLCourier.mark) && whole(f) ? f : nil
     }
 }
@@ -69,7 +74,7 @@ final class SLStore: ObservableObject {
     private func run(_ done: String, _ f: @escaping (SLCourier) throws -> Void) {
         guard !busy, TelegramLink.shared.step == .ready else { return }
         lock.lock(); halt = false; lock.unlock(); busy = true; trouble = ""; good = ""; note = ""; share = 0; awake = UIApplication.shared.isIdleTimerDisabled; UIApplication.shared.isIdleTimerDisabled = true; let c = courier()
-        try? FileManager.default.createDirectory(at: SLWhere.home, withIntermediateDirectories: true); var r = URLResourceValues(); r.isExcludedFromBackup = true; var h = SLWhere.home; try? h.setResourceValues(r)          // (5 GB that can be fetched again: not into the iPhone's backup)
+        try? FileManager.default.createDirectory(at: SLWhere.home, withIntermediateDirectories: true); var r = URLResourceValues(); r.isExcludedFromBackup = true; var h = SLWhere.home; try? h.setResourceValues(r)          // (7 GB that can be fetched again: not into the iPhone's backup)
         DispatchQueue.global(qos: .userInitiated).async {
             var fault = ""; do { try f(c) } catch { fault = (error as? SLStoreError)?.description ?? error.localizedDescription }
             NSLog("CELLS STORE %@ sent=%lld fetched=%lld kept=%lld", fault.isEmpty ? "done" : fault, Int64(c.sent), Int64(c.got), Int64(c.kept))
@@ -88,7 +93,7 @@ final class SLStore: ObservableObject {
         guard let f = SLWhere.folder(level) else { trouble = "SALTLINE's files are not on this iPhone, so there is nothing to send."; return }
         let k = known; run("All of SALTLINE is in your Telegram, and two packs were fetched back and checked.") { c in try c.send(from: f, known: k) }
     }
-    func fetch() { let b = SLWhere.copied(level); run("SALTLINE is on this iPhone.") { c in try c.fetch(beside: b) } }
+    func fetch() { let b: URL? = SLWhere.onlyTelegram ? nil : SLWhere.copied(level); run("SALTLINE is on this iPhone.") { c in try c.fetch(beside: b) } }
     /// The iPhone's copy goes; only after Telegram has shown that it holds every pack of the newest list, and that the list is of what lies here.
     func free() {
         let l = level, known = self.known
@@ -102,7 +107,8 @@ final class SLStore: ObservableObject {
             if !left.isEmpty { throw SLStoreError("iOS did not let the game remove the copy that came from the Mac (\(left[0])).") }
         }
     }
-    /// For runs watched from the Mac.
+    /// For runs watched from the Mac: also while nobody has signed in yet.
+    func tell() { if !busy { status() } }
     func signedIn() { if began { return }; began = true; if LaunchArgs.all.contains("-store-send") { send() } else if LaunchArgs.all.contains("-store-fetch") { fetch() } }
 }
 
@@ -124,7 +130,7 @@ struct SLStoreScreen: View {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(alignment: .bottom) { Text("FILES IN TELEGRAM").font(SL.font(24, .heavy)).foregroundColor(SL.line); Spacer(); if close { SLButton(title: "DONE", main: store.busy == false, w: 112, h: 44) { typing = false; store.open = false; SLBeep.tap() } } }
                     Rectangle().fill(SL.line).frame(height: 3)
-                    say(store.here ? "SALTLINE's files are on this iPhone." : "SALTLINE's files, about 5 GB, are not on this iPhone. They come from your own Telegram, once; use Wi-Fi.")
+                    say(store.here ? "SALTLINE's files are on this iPhone." : "SALTLINE's files, about 7 GB, are not on this iPhone. They come from your own Telegram, once; use Wi-Fi.")
                     account
                     if store.busy {
                         Text(store.note).font(SL.font(13, .semibold)).foregroundColor(SL.line)
@@ -135,7 +141,7 @@ struct SLStoreScreen: View {
                     if !store.good.isEmpty { Text(store.good).font(SL.font(13, .semibold)).foregroundColor(SL.sea).fixedSize(horizontal: false, vertical: true) }
                 }.frame(width: w, alignment: .leading).padding(.leading, side + 4).padding(.vertical, 18)
             }
-        }.frame(width: size.width, height: size.height).contentShape(Rectangle()).onAppear { tg.start(); if tg.step == .ready { store.signedIn() } }.onChange(of: tg.step) { s in if s == .ready { store.signedIn() } }
+        }.frame(width: size.width, height: size.height).contentShape(Rectangle()).onAppear { tg.start(); store.tell(); if tg.step == .ready { store.signedIn() } }.onChange(of: tg.step) { s in store.tell(); if s == .ready { store.signedIn() } }
     }
     private func say(_ t: String) -> some View { return Text(t).font(SL.font(12.5, .semibold)).foregroundColor(SL.line.opacity(0.9)).fixedSize(horizontal: false, vertical: true) }
     private func field<F: View>(_ name: String, _ f: F, _ button: String, _ act: @escaping () -> Void) -> some View {
