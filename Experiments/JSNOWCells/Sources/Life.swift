@@ -107,8 +107,9 @@ final class SLLife {
         for k in birds.indices {
             for _ in 0..<parts { birds[k].step(step, route, rnd) }
             let b: SLBird = birds[k]; let wing: (arm: Float, hand: Float, fold: Float, heave: Float) = b.wing
-            let p = SIMD3<Float>(b.place.x, b.place.y, b.z + wing.heave) * inch; let pitch: Float = 0.02 + b.rise * 0.08 + 0.03 * b.work
-            flock.append(LfI(pos: SIMD4<Float>(p, b.span * 0.5), rot: SIMD4<Float>(b.heading, b.bank, pitch, wing.arm), look: SIMD4<Float>(Float(b.kind), wing.hand, wing.fold, 1)))
+            let high: Float = b.z + wing.heave; let p: SIMD3<Float> = SIMD3<Float>(b.place.x, b.place.y, high) * inch; let pitch: Float = 0.02 + b.rise * 0.08 + 0.03 * b.work
+            let pos: SIMD4<Float> = SIMD4<Float>(p, b.span * 0.5), rot: SIMD4<Float> = SIMD4<Float>(b.heading, b.bank, pitch, wing.arm), look: SIMD4<Float> = SIMD4<Float>(Float(b.kind), wing.hand, wing.fold, 1)
+            flock.append(LfI(pos: pos, rot: rot, look: look))
         }
     }
     private func soft(_ a: Float, _ b: Float, _ x: Float) -> Float { let q: Float = max(0, min(1, (x - a) / (b - a))); return q * q * (3 - 2 * q) }
@@ -338,7 +339,8 @@ struct SLBird {
         var turn: Float = atan2(sin(goal - heading), cos(goal - heading)); if abs(turn) > 1.9 { turn = way < 0 ? 1.9 : -1.9 }          // (turning about: by the sea's side)
         let mosts: [Float] = [0.42, 0.45, 0.2]; let most: Float = mosts[kind]; let rock: Float = 0.11 * sin(t * 0.62 + own) + 0.07 * sin(t * 1.13 + own * 3)          // (the wind rocks it)
         let lean: Float = max(-most, min(most, 0.42 * turn + rock))
-        roll += ((lean - bank) * 3.2 - 3.5 * roll) * dt; bank += roll * dt; heading += 9.81 * tan(bank) / speed * dt
+        let pull: Float = (lean - bank) * 3.2; roll += (pull - 3.5 * roll) * dt; bank += roll * dt
+        let around: Float = 9.81 * tan(bank) / speed; heading += around * dt
         // a few beats, then a long glide
         let low: Bool = up < 6
         if left > 0 {
@@ -351,17 +353,19 @@ struct SLBird {
         }
         if beat > 64 { beat -= 64 }
         let air: Float = 0.45 * sin(t * 0.17 + own * 3) + 0.25 * sin(t * 0.41 + own)
-        var climb: Float = (up - z) * (low ? 0.5 : 0.06) + (low ? 0.12 : 1) * air; climb += work * (low ? 0.15 : 0.7) - 0.12
-        rise += (max(-1.2, min(1.2, climb)) - rise) * min(1, dt * 0.9); z += rise * dt
-        let vx: Float = cos(heading) * speed + cos(yaw) * SLBird.wind, vy: Float = sin(heading) * speed + sin(yaw) * SLBird.wind
+        let hold: Float = low ? 0.5 : 0.06, give: Float = low ? 0.12 : 1, push: Float = low ? 0.15 : 0.7
+        var climb: Float = (up - z) * hold; climb += give * air; climb += work * push - 0.12
+        let soon: Float = min(1, dt * 0.9), wanted: Float = max(-1.2, min(1.2, climb)); rise += (wanted - rise) * soon; z += rise * dt
+        let blow: Float = SLBird.wind; let vx: Float = cos(heading) * speed + cos(yaw) * blow, vy: Float = sin(heading) * speed + sin(yaw) * blow
         place += SIMD2<Float>(vx, vy) * dt
     }
     /// How its wings stand: held a little up to the wrist and a little down beyond it; in a beat the hand comes after the arm and folds on the way up.
     var wing: (arm: Float, hand: Float, fold: Float, heave: Float) {
         let a: Float = 6.2831853 * beat; let arms: [Float] = [0.17, 0.13, 0.20], hands: [Float] = [-0.07, -0.10, -0.12]
-        let arm: Float = arms[kind] + 0.02 * sin(t * 0.9 + own) + work * (0.44 * sin(a) - 0.02)
-        let hand: Float = hands[kind] + 0.02 * sin(t * 1.3 + own * 2) + work * (0.60 * sin(a - 0.75) + 0.02)
-        let fold: Float = work * max(0, cos(a)) * 0.8 + 0.10 * abs(bank)
+        let quiver: Float = 0.02 * sin(t * 0.9 + own), quiver2: Float = 0.02 * sin(t * 1.3 + own * 2)
+        let stroke: Float = 0.44 * sin(a) - 0.02, after: Float = 0.60 * sin(a - 0.75) + 0.02, upward: Float = max(0, cos(a))
+        let arm: Float = arms[kind] + quiver + work * stroke, hand: Float = hands[kind] + quiver2 + work * after
+        let fold: Float = 0.8 * work * upward + 0.10 * abs(bank)
         return (arm, hand, fold, -0.03 * work * sin(a))
     }
 }
