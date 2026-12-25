@@ -3141,7 +3141,7 @@ final class Playback {
     }
     private let ringGiven: Int = { if let k = LaunchArgs.all.lastIndex(of: "-ring-mb"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]), v >= 150 { return v * 1_000_000 }; return 0 }()
     private let ringDense = LaunchArgs.all.contains("-ring-dense"); private var ringEased = 0, ringPurse: Float = 0, farMain: [Bool] = []; private let ringRate: Float = { if let k = LaunchArgs.all.lastIndex(of: "-ring-rate"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]), v >= 20 { return v }; return 0 }()
-    private var ringCalm = false, ringSix: [Bool] = []; private let ringEasy: Bool = !LaunchArgs.all.contains("-ring-all")
+    private var ringCalm = false, ringSix: [Bool] = [], ringHalf: [Bool] = [], ringHalfOut = false; private let ringEasy: Bool = !LaunchArgs.all.contains("-ring-all")
     private var ringMain: [Bool] = [], ringFine = true          // every place, or while driving those about 12 m apart (ringMain); changed only while no picture of the ring is in the frame
     private var ringMix: [Int: (a: Int, b: Int, now: Float)] = [:], ringStood: Double = 0, ringSaw: Double = 0, ringSwing: Float = 1, ringMiss = 0, ringMissing = false
     /// The car's place, heading and speed, and how far the camera is swung (radians): set by the game before the frame is drawn.
@@ -3163,9 +3163,9 @@ final class Playback {
         let feet: [[RingView]] = low.filter { $0.count == one.count }; lines = main + feet; ringLow = feet.count; ringSoft = ((j["soft"] as? NSNumber)?.intValue ?? 0) > 0
         ring = lines; ringFolder = f
         // (the places to drive by: from one to the next as far as it goes without a gap of more than 12 m)
-        ringMain = [Bool](repeating: false, count: one.count); var taken: Float = -1000
-        for j in 0..<one.count { let next: Float = j + 1 < one.count ? one[j + 1].v.s : 1e9; if next - taken > 12.5 { ringMain[j] = true; taken = one[j].v.s } }
-        ringSix = [Bool](repeating: false, count: one.count); taken = -1000; for j in 0..<one.count { let next: Float = j + 1 < one.count ? one[j + 1].v.s : 1e9; if next - taken > 6.5 { ringSix[j] = true; taken = one[j].v.s } }
+        ringHalf = one.map { $0.v.name.hasSuffix("50") }; let by: [Int] = one.indices.filter { !ringHalf[$0] }          // (26 December: places every 1.5 m; those between are for standing and rolling slowly only)
+        func every(_ m: Float) -> [Bool] { var on = [Bool](repeating: false, count: one.count), taken: Float = -1000; for (n, j) in by.enumerated() { let next: Float = n + 1 < by.count ? one[by[n + 1]].v.s : 1e9; if next - taken > m { on[j] = true; taken = one[j].v.s } }; return on }
+        ringMain = every(12.5); ringSix = every(6.5)
         if let ts = j["turnSize"] as? [NSNumber], ts.count == 2, let tt = j["turnTan"] as? [NSNumber], tt.count == 2, let tl = j["turn"] as? [[String: Any]] {
             turnSize = (ts[0].intValue, ts[1].intValue); turnTan = (tt[0].floatValue, tt[1].floatValue)
             for x in tl {
@@ -3254,6 +3254,7 @@ final class Playback {
                 for j in 0..<l.count {
                     var d: Float = l[j].v.s - l[k].v.s - off; if loops, d < -around * 0.5 { d += around }
                     if d > on + 14 || d < -back - 8 { continue }
+                    if abs(speed) > (ringHalfOut ? 17 : 20) || Playback.noHalf { ringHalfOut = true; if ringHalf[j] { continue } } else { ringHalfOut = false }          // (the places between, every 1.5 m: for standing and rolling slowly, where one place leads. Faster, the pictures come in evenly along the road and three metres are past in a twentieth. -no-half)
                     let some: Bool = (ringFine && !easy) || ringMain[j]          // (one that is here and near is not taken out of a frame)
                     for line in ring where j < line.count {
                         let sees: Bool = camSees(line[j]), wanted: Bool = some || (besideRoad(line[j]) && (!easy && every || ringSix[j])) || (abs(swung) > (ringFifo ? 0.15 : 0.04) && sees && (every || ringSix[j])); if !wanted && abs(d) > 20 { continue }
@@ -3414,7 +3415,7 @@ final class Playback {
         struct One { var place: SIMD2<Float>? = nil; var turn: Float = 9; var aside: Bool = false; let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); let far: Float; let low: Bool; let road: Int; let gap: Float; var count: Float = 0 }
         var all: [One] = []; let more: Float = Playback.shotsNear ? 0 : 0.45          // (one that looks a little past the frame's edge, taken from beside, may have what is close by there: a leader is asked)
         lock.lock()
-        for line in ring { for j in max(0, k - 5)..<min(line.count, k + 6) {
+        let few: Int = ringHalf.contains(true) ? 10 : 5; for line in ring { for j in max(0, k - few)..<min(line.count, k + few + 1) {
             let before: Float = j > 0 ? line[j].v.s - line[j - 1].v.s : 0, after: Float = j + 1 < line.count ? line[j + 1].v.s - line[j].v.s : 0; let gap: Float = max(3, min(6, max(before, after)))          // (since the evening of 25 December every three metres, where the pictures between have come)
             let q: RingView = line[j]; let d: Float = simd_length(q.v.pos - p); if d >= reach { continue }
             let off1: Float = apart(heading, atan2(q.v.forward.y, q.v.forward.x)) - atan(q.tan.0) - half; if off1 > more { continue }
@@ -3486,7 +3487,7 @@ final class Playback {
                 var fixed: [(String, Float)] = []; let way2 = SIMD2<Float>(wayAhead.x, wayAhead.y)
                 for q in every where !q.low && first1[q.v.name] == nil {
                     guard let at = q.place else { continue }; let to: SIMD2<Float> = at - one.at; let d: Float = simd_length(to); if d > 6.6 { continue }
-                    let ahead2: Bool = simd_dot(to, way2) > 0; let side: Float = d < 0.5 ? 0 : (ahead2 ? 0 : -1); let main: Bool = q.v.name.hasSuffix("00"), edge: Bool = abs(q.turn) > 0.35 && abs(q.turn) < 0.78
+                    let ahead2: Bool = simd_dot(to, way2) > 0; let side: Float = d < 0.5 ? 0 : (ahead2 ? 0 : -1); let main: Bool = q.v.name.hasSuffix("00") || q.v.name.hasSuffix("50"), edge: Bool = abs(q.turn) > 0.35 && abs(q.turn) < 0.78
                     let rank: Float = max(0, 2 * d / 3 + side) + (main ? 0 : (edge ? 0.5 : 1)) + 0.02 * Float(Int(q.v.name.dropFirst().prefix(1)) ?? 0); fixed.append((q.v.name, 0.15 * pow(0.45, rank)))
                 }
                 fixed.sort { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0 < $1.0 }; let room: Int = max(0, Playback.shotsFixed - first1.count); var taken1: [(String, Float)] = Array(fixed.prefix(room))
@@ -3572,6 +3573,7 @@ final class Playback {
     }
     private static let nearAny: Bool = LaunchArgs.all.contains("-near-any")
     /// So many pictures a frame while the car stands or rolls slowly, chosen by the car's place alone (-shots-fixed N; -shots-choose or 0: as until 26 December)
+    private static let noHalf: Bool = LaunchArgs.all.contains("-no-half")
     private static let noVeil: Bool = LaunchArgs.all.contains("-no-veil")
     private static let shotsFixed: Int = { let a: [String] = LaunchArgs.all; if a.contains("-shots-choose") { return 0 }; if let k = a.lastIndex(of: "-shots-fixed"), k + 1 < a.count, let n = Int(a[k + 1]) { return max(0, min(16, n)) }; return 9 }()
     private static let shotsGlide: Bool = !LaunchArgs.all.contains("-shots-snap"); private var glide: [String: Float] = [:]          // (each picture's part in the last frame)

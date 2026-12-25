@@ -30,8 +30,8 @@ def join(url, run, out):
         ix['views'] += i['views']; ix['turn'] += i['turn']
     ix['views'] = sorted({v['name']: v for v in ix['views']}.values(), key=lambda v: (v['face'], v['s']))
     # the far lane goes by itself: 9 the road's own views from there, 11 to 18 the ways round a car standing there (their names end in 35: 3.5 m to the left; they have the near lane's s). The phone takes what there is of them
-    far = [dict(v, face=v['face'] if v['face'] == 9 else v['face'] + 10) for v in ix['views'] if v['face'] == 9 or v['name'][-2:] != '00']          # (whatever does not stand on the near lane's oval goes there: the phone chooses among them by their distance alone, so single pictures can be added at any place, looking any way: RING 'X:left')
-    far = [v for v in far if v['face'] != 9 or abs((v['s'] - 5436) % 6) < 0.1]; ix['views'] = [v for v in ix['views'] if v['face'] != 9 and v['name'][-2:] == '00']          # (9: every six metres; between them the ring's own suffice, and half a gigabyte is spared)
+    far = [dict(v, face=v['face'] if v['face'] == 9 else v['face'] + 10) for v in ix['views'] if v['face'] == 9 or v['name'][-2:] not in ('00', '50')]          # (whatever does not stand on the near lane's oval goes there: the phone chooses among them by their distance alone, so single pictures can be added at any place, looking any way: RING 'X:left')
+    far = [v for v in far if v['face'] != 9 or abs((v['s'] - 5436) % 6) < 0.1]; ix['views'] = [v for v in ix['views'] if v['face'] != 9 and v['name'][-2:] in ('00', '50')]          # (50: half a metre, places every 1.5 m)          # (9: every six metres; between them the ring's own suffice, and half a gigabyte is spared)
     # a place counts when all its faces are there; the road at the feet (the two that look steeply down) may come from the place next to it
     by = {(v['face'], v['s']): v for v in ix['views']}; low = {v['face'] for v in ix['views'] if v['forward'][2] < -0.6}; main = sorted({v['face'] for v in ix['views']} - low)
     whole = sorted({v['s'] for v in ix['views'] if all((k, v['s']) in by for k in main)}); keep = [by[k, s] for k in main for s in whole]
