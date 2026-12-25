@@ -2,14 +2,14 @@
 What the phone sent of the car for every frame at speed: 223,213 triangles, the wheels' 81,197 four times over (once for each of a pixel's samples), 10,432 of glass, and 304,410 more to the map of its own shadow.
 From one side a tenth of them can be seen. Here: 1. a shorter list of triangles over the very same corners (lod.cpp, thin: nothing moves further than 0.7 mm outside, 1.5 mm behind the glass: half a pixel at the
 nearest the camera comes is 0.8 mm); 2. for every 7.5 degrees round the car which of them any camera there can see, whatever the wheels, the steering wheel, the arms and the springs do (lod.cpp, draw: the triangles that own
-a pixel in one of SHOTS pictures, larger than the phone's, and all their neighbours); 3. a coarser list (1.5 mm) of what the sun can see, for the map of the car's own shadow.
+a pixel in one of SHOTS pictures, larger than the phone's, and their neighbours); 3. a coarser list (1.5 mm) of what the sun can see, for the map of the car's own shadow.
 less.bin: the triangles of 1 (solid, turning, glass; 3 x 32 bit), then of 3; then for each of 1's solid and turning a mask of 64 bits (one a sector), for each of 3's one of 32."""
 import sys, os, math, json, ctypes, time, subprocess, numpy as np
 from concurrent.futures import ThreadPoolExecutor
 HERE = os.path.dirname(os.path.abspath(__file__)); SO = os.environ.get('LOD_SO', '/tmp/lod.so')
 if not os.path.exists(SO) or os.path.getmtime(SO) < os.path.getmtime(HERE + '/lod.cpp'): subprocess.run(['g++', '-O3', '-march=native', '-fopenmp', '-shared', '-fPIC', HERE + '/lod.cpp', '-o', SO], check=True)
 L = ctypes.CDLL(SO); fp = lambda a: a.ctypes.data_as(ctypes.POINTER(ctypes.c_float)); ip = lambda a: a.ctypes.data_as(ctypes.POINTER(ctypes.c_int)); vp = lambda a: a.ctypes.data_as(ctypes.c_void_p)
-SECTORS, SUNS, SHOTS = 48, 24, 40; SUN = (-0.37489, 0.55580, 0.74198)
+SECTORS, SUNS, SHOTS = 48, 24, 64; SUN = (-0.37489, 0.55580, 0.74198)
 class Car:
     def __init__(s, d):
         j = s.j = json.load(open(d + '/car3.json')); b = open(d + '/car3.bin', 'rb').read(); s.bytes = len(b); n = s.n = j['corners']; C = s.C = np.frombuffer(b, dtype=[('at', '<i2', 4), ('n', '<i2', 4), ('l', 'u1', 4), ('s', '<u4')], count=n); k = j['solid'] + j['turns'] + j['glass']
@@ -42,20 +42,28 @@ def picture(T, P, c, W, H, skip): i = np.zeros((H, W), np.int32); z = np.zeros((
 def oval(az, room, back=5.98): c, s = math.cos(az), math.sin(az); wide = min(max(room, 3.), 4.6); return 1 / math.sqrt((c / back) ** 2 + (s / wide) ** 2)          # (Playback.oval)
 def rings(car, T):          # the triangles at every place: neighbours, whatever their corners' numbers
     _, i = np.unique(np.c_[np.round(car.P * 1e4).astype(np.int32), car.part], axis=0, return_inverse=True); return i.reshape(-1)[T]
-def widen(V, S): p = np.zeros(V.max() + 1, bool); p[V[S].ravel()] = True; return p[V].any(1)
+def widen(car, T, V, S):
+    """The seen ones' neighbours too, in the cabin (what moves there) the neighbours' neighbours. Of what turns all that lies equally far out and to the side and looks the same way seen from the axle: some turn brings it to the same place."""
+    p = np.zeros(V.max() + 1, bool); p[V[S].ravel()] = True; S = p[V].any(1); k = car.part[T[:, 0]]; m = S & (k >= 8) & (k < 12); p[:] = False; p[V[m].ravel()] = True; S |= p[V].any(1)
+    t = np.where((k >= 12) & (k < 20))[0]; w = k[t] & 3; c = car.P[T[t]].mean(1) - car.axles[w]; r = np.hypot(c[:, 0], c[:, 2]) + 1e-6; n = car.N[T[t]].mean(1); u = np.stack([(n[:, 0] * c[:, 0] + n[:, 2] * c[:, 2]) / r, n[:, 1], np.abs(n[:, 0] * c[:, 2] - n[:, 2] * c[:, 0]) / r], 1)
+    _, g = np.unique(np.c_[k[t], car.mat[T[t, 0]], np.round(c[:, 1] / .012), np.round(r / .012), np.round(u * 1.5)].astype(np.int32), axis=0, return_inverse=True); g = g.reshape(-1); on = np.zeros(g.max() + 1, bool); on[g[S[t]]] = True; S[t] |= on[g]; return S
+def turns(r, n): q = (np.arange(n) + r.uniform(0, 1, n)) / n * 2.1 - 1.05; r.shuffle(q); return np.clip(q, -1, 1)          # (the steering wheel from end to end, evenly)
+def road(t, r): return float(np.sign(t) * .42 * abs(t) ** (1 / .72) + r.uniform(-.06, .06))          # (RealCar.wheelTurn the other way round; the two front wheels do not stand quite alike)
 def seen(car, T, V, k, r):
     """Which triangles a camera in sector k can see. az: 0 behind the car, growing to its right (as Real.swift reckons it from the eye)."""
     skip = np.ascontiguousarray(car.glass[T[:, 0]], np.uint8); S = np.zeros(len(T), bool); W = 2560; H = 1200
+    U = turns(r, SHOTS)
     for n in range(SHOTS):
-        az = math.radians((k + r.uniform(-.25, 1.25)) * 360 / SECTORS); d = oval(az, r.uniform(2.9, 4.7)) * r.uniform(.93, 1.10); turn = r.uniform(-1, 1); P = car.posed(turn * car.j['most'], np.sign(turn) * .42 * abs(turn) ** (1 / .72), r.uniform(0, 6.2832), r.uniform(-.12, .12, 3), (r.uniform(-.03, .03), r.uniform(-.04, .04), r.uniform(-.03, .03)))
+        az = math.radians((k + r.uniform(-.25, 1.25)) * 360 / SECTORS); d = oval(az, r.uniform(2.9, 4.7)) * r.uniform(.93, 1.10); turn = U[n]; P = car.posed(turn * car.j['most'], road(turn, r), r.uniform(0, 6.2832), r.uniform(-.12, .12, 3), (r.uniform(-.03, .03), r.uniform(-.04, .04), r.uniform(-.03, .03)))
         h = (.75, 3.1)[n % 2] if n < 8 else r.uniform(.75, 3.1); e = np.array([-d * math.cos(az), -d * math.sin(az), h]); tan = max(.42, 2.75 / max(d - .4, 2.2)); i, _ = picture(T, P, camera(e, (0, 0, .6), tan, W, H), W, H, skip); S[i[i >= 0]] = True
-    return widen(V, S)
+    return widen(car, T, V, S)
 def lit(car, T, V, k, r):          # ... and which the sun can, from as far off as makes no difference
     skip = np.ascontiguousarray(car.glass[T[:, 0]], np.uint8); S = np.zeros(len(T), bool)
-    for n in range(12):
-        a = math.radians((k + r.uniform(-.25, 1.25)) * 360 / SUNS); f = math.hypot(*SUN[:2]); to = np.array([f * math.cos(a), f * math.sin(a), SUN[2]]); turn = r.uniform(-1, 1); P = car.posed(turn * car.j['most'], np.sign(turn) * .42 * abs(turn) ** (1 / .72), r.uniform(0, 6.2832), r.uniform(-.12, .12, 3), (r.uniform(-.03, .03), r.uniform(-.04, .04), r.uniform(-.03, .03)))
+    U = turns(r, 16)
+    for n in range(16):
+        a = math.radians((k + r.uniform(-.25, 1.25)) * 360 / SUNS); f = math.hypot(*SUN[:2]); to = np.array([f * math.cos(a), f * math.sin(a), SUN[2]]); turn = U[n]; P = car.posed(turn * car.j['most'], road(turn, r), r.uniform(0, 6.2832), r.uniform(-.12, .12, 3), (r.uniform(-.03, .03), r.uniform(-.04, .04), r.uniform(-.03, .03)))
         i, _ = picture(T, P, camera(np.array([.15, 0, .55]) + to * 400, (.15, 0, .55), 2.75 / 400, 1536, 1536), 1536, 1536, skip); S[i[i >= 0]] = True
-    return widen(V, S)
+    return widen(car, T, V, S)
 def main(d, out):
     t0 = time.time(); os.makedirs(out, exist_ok=True); car = Car(d); fine = thin(car, .0007, .0015); g = car.glass[fine[:, 0]]; p = car.part[fine[:, 0]]; turns = (p >= 12) & (p < 20); fine = np.concatenate([fine[~g & ~turns], fine[turns], fine[g]]); ns, nt, ng = int((~g & ~turns).sum()), int(turns.sum()), int(g.sum())
     rough = thin(car, .0015, .003, 6, 1.0, 1.2); rough = rough[~car.glass[rough[:, 0]]]; print('thinned to', ns, nt, ng, 'and', len(rough), round(time.time() - t0), 's', flush=True)

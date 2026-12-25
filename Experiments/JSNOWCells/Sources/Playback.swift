@@ -1700,7 +1700,8 @@ final class Playback {
         let stamp: Int = lastOne ? (meter?.begin(rp) ?? -1) : -1
         guard var enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }
         enc.label = "cloud views"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0); if let r = rate { enc.setViewport(MTLViewport(originX: Double(r.shift.x), originY: Double(r.shift.y), width: Double(target.width), height: Double(target.height), znear: 0, zfar: 1)) }          // (that much moved, a column in the middle is a whole one: Rate.swift)
-        if lastOne { rateShown = rate == nil ? -1 : rateNow } if !shot { piecesDrawn = 0; drawsSent = 0 }
+        if lastOne { rateShown = rate == nil ? -1 : rateNow }
+        if !shot { piecesDrawn = 0; drawsSent = 0 }
         if lastOne {
             freshNow = false; for k in [a, b] { if shownOnce.insert(views[k].name).inserted { freshNow = true } }
             if shownOnce.count > 60 { shownOnce = [views[a].name, views[b].name] }
