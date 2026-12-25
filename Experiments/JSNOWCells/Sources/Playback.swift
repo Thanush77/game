@@ -180,7 +180,7 @@ final class Playback {
     struct U { var vp: simd_float4x4; var pos: SIMD4<Float>; var right: SIMD4<Float>; var up: SIMD4<Float>; var forward: SIMD4<Float>; var size: SIMD4<Float>; var p: SIMD4<Float>; var q: SIMD4<Float>; var r = SIMD4<Float>(0, 0, 0, 0); var clip = matrix_identity_float4x4; var eye = SIMD4<Float>(0, 0, 0, 0) }      // r: the time (s), the road's height here (m), wind and water on; clip: see pf_at
 
     /// -leaves X: how much darker leaves are (0.30; 0: as the pictures are).
-    private static let leaves: String = leavesSay + (LaunchArgs.all.contains("-sea-loose") ? "#define SEA_LOOSE true\n" : "")
+    private static let leaves: String = leavesSay + (LaunchArgs.all.contains("-sea-loose") ? "#define SEA_LOOSE true\n" : "") + (LaunchArgs.all.contains("-sea-before") || LaunchArgs.all.contains("-sea-old") ? "#define SEA_BEFORE\n" : "")
     private static let leavesSay: String = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-leaves"), k + 1 < a.count, let x = Double(a[k + 1]), x >= 0, x <= 0.8 else { return "" }; return String(format: "#define LEAF_DARK %.3fh\n", x) }()
     static let source = """
     #include <metal_stdlib>
@@ -857,6 +857,7 @@ final class Playback {
         constexpr sampler ws(filter::linear, mip_filter::linear, address::repeat, max_anisotropy(8)); float k = 1.0 / size, sharp = 0.62 * k; float2 q = float2(dot(p, r) - run * t, dot(p, float2(-r.y, r.x))) * k + off;
         float2 gx = float2(dot(dx, r), dot(dx, float2(-r.y, r.x))) * sharp, gy = float2(dot(dy, r), dot(dy, float2(-r.y, r.x))) * sharp;
         float3 a = (float3(waves.sample(ws, q, gradient2d(gx, gy)).rgb) - 0.501961) * 8.0; return float3(r * a.x + float2(-r.y, r.x) * a.y, a.z); }
+    #if defined(SEA_BEFORE)
     // what the waves do at p (metres): their slope (x, y), how high the crest is (z), how much of them is too small to be seen from here (w)
     static inline float4 sw_waves(float2 p, float2 dx, float2 dy, float t, texture2d<half> waves) {
         const float2 to = float2(0.951, 0.310), al = float2(-0.310, 0.951); float foot = max(length(dx), length(dy));
@@ -903,10 +904,62 @@ final class Playback {
         c = mix(c, float3(0.93, 0.95, 0.96), 0.55 * known * smoothstep(0.17, 0.30, crest));
         if (live2) return clamp(c, 0.0, 1.0) * mix(float3(1.0), float3(0.70, 0.74, 0.80), shade); float3 hv = normalize(float3(-0.37489, 0.55580, 0.74198) - normalize(v)); float gl = max(dot(normalize(float3(-1.7 * slope, 1.0)), hv), 0.0); gl *= gl; gl *= gl; gl *= gl; gl *= gl; gl *= gl; gl = gl * gl * gl; gl *= gl; c += 0.8 * gl * (1.0 - shade);          // (the sun's glitter: to the power of 192)
         c = clamp(c, 0.0, 1.0) * mix(float3(1.0), float3(0.70, 0.74, 0.80), shade); return c; }
+    #else
+    // ---- 25 December, night: near the camera four sizes of waves, each only as long as one of its waves is wider than a pixel is deep (beyond 300 m not one of them is looked up); far out what an eye there has: fine short crests, that lie across the way it
+    // looks, a few pixels long, and less and less of them, until in the haze before the horizon the water is one soft colour. Before, the far waves lay across the WIND: seen along them they were hard stripes over the whole frame, seen across them nothing.
+    // -sea-before: the water as it was on 25 December, 20:00
+    static inline float4 sw_waves(float2 p, float2 dx, float2 dy, float2 way, float out, float t, texture2d<half> waves) {
+        const float2 to = float2(0.951, 0.310), al = float2(-0.310, 0.951); const float foot = max(length(dx), length(dy));
+        const float2 b = float2(dot(p, to), dot(p, al)) * 0.011; const float n0 = sw_noise(b + float2(-0.012 * t, 5.0)) * (1.0 - smoothstep(14.0, 40.0, foot)), n1 = foot < 14.0 ? sw_noise(b * 2.7 + float2(-0.03 * t, 1.0)) * (1.0 - smoothstep(5.0, 14.0, foot)) : 0.0; const float2 w = p + 5.0 * float2(n0, n1);
+        const float blow = 1.0 + 0.45 * n0 + 0.30 * n1;          // (cat's paws: rougher here, calmer there)
+        const float ka = 1.0 - smoothstep(6.0, 16.0, foot), kb = 1.0 - smoothstep(3.0, 7.0, foot), kc = 1.0 - smoothstep(1.4, 3.6, foot), kd = 1.0 - smoothstep(0.6, 1.5, foot);
+        float2 s = float2(0.0); float h = 0.0, lost = 0.0;
+        if (ka > 0.0) { const float3 A = sw_tile(w, dx, dy, float2(0.951, 0.310), 118.0, 3.6, t, float2(0.0), waves); s += 0.080 * ka * A.xy; h += 0.42 * ka * A.z; }
+        if (kb > 0.0) { const float3 B = sw_tile(w, dx, dy, float2(0.990, -0.139), 43.0, 2.3, t, float2(0.37, 0.61), waves); s += 0.100 * kb * B.xy; h += 0.34 * kb * B.z; }
+        if (kc > 0.0) { const float3 C = sw_tile(p, dx, dy, float2(0.788, 0.616), 15.7, 1.35, t, float2(0.11, 0.83), waves); s += 0.110 * kc * C.xy; h += 0.24 * kc * C.z; }
+        if (kd > 0.0) { const float3 E = sw_tile(p, dx, dy, float2(0.978, 0.208), 5.3, 0.8, t, float2(0.71, 0.29), waves); s += 0.095 * kd * E.xy; }
+        const float far = smoothstep(70.0, 220.0, out), calm = 1.0 - smoothstep(500.0, 2600.0, out); if (far * calm > 0.0) {
+            // (its own axes: along the look and across it, in steps of a sixteenth of the round, one fading into the next; as deep as the footprint of a pixel grows, as wide as the distance)
+            const float turn = atan2(-way.y, -way.x) * 5.0929582 + 64.0, i0 = floor(turn), f0 = smoothstep(0.25, 0.75, turn - i0), lod = 2.0 * log2(out * 0.01), l0 = floor(lod), f1 = smoothstep(0.2, 0.8, lod - l0); const float2 q = p - to * (5.0 * t); float g = 0.0, u0 = 0.0, sum = 0.0;
+            for (int k = 0; k < 4; k++) { const float i = i0 + float(k & 1), l = l0 + float(k >> 1), kk = ((k & 1) != 0 ? f0 : 1.0 - f0) * ((k & 2) != 0 ? f1 : 1.0 - f1); if (kk < 0.02) continue; const float an = (i - 64.0) * 0.19634954; const float2 r = float2(cos(an), sin(an)), c = float2(-r.y, r.x), size = float2(1.0 / (29.0 * exp2(l)), 1.0 / (16.0 * exp2(0.5 * l)));
+                constexpr sampler ws(filter::linear, mip_filter::linear, address::repeat, max_anisotropy(4)); const float2 at = float2(dot(q, r), dot(q, c)) * size + float2(0.37 * i, 0.61 * i + 0.23 * l); const float2 gx = float2(dot(dx, r), dot(dx, c)) * size, gy = float2(dot(dy, r), dot(dy, c)) * size;
+                const float3 a = (float3(waves.sample(ws, at, gradient2d(gx, gy)).rgb) - 0.501961) * 8.0; g += kk * a.x; u0 += kk * a.z; sum += kk * kk; }
+            sum = far * calm / sqrt(max(sum, 0.05)); s += way * (0.105 * sum * g); h += 0.40 * sum * u0; lost = far * (1.0 - calm); }
+        s *= blow; const float seen = clamp(1.2 - 0.33 * log2(1.0 + foot * 3.0), 0.0, 1.0); return float4(s, h * blow, 0.004 + 0.020 * (1.0 - seen) * blow + 0.010 * lost); }
+    // the haze over the sea, where it meets the sky: the sky's own colour just above the horizon (measured over 40 places of the pictures; h: the way of the look, level)
+    static inline float3 sw_haze(float2 h) { return float3(0.612, 0.625, 0.668) + float3(0.050, 0.072, 0.084) * dot(h, float2(-0.5592, 0.8290)); }
+    static inline float3 sw_colour(float3 v, float2 way, float out, float4 w, float3 base, float shade) {
+        float3 V = -normalize(v), sun = float3(-0.37489, 0.55580, 0.74198), n = normalize(float3(-w.xy, 1.0)); float ruff = sqrt(w.w);
+        float nv = max(dot(n, V), 0.0), a = sqrt(nv * nv + 0.5 * w.w), b = sqrt(V.z * V.z + 0.5 * w.w + 0.006), f1 = 1.0 - a, f0 = 1.0 - b, q1 = f1 * f1, q0 = f0 * f0; f1 = 0.02 + 0.98 * q1 * q1 * f1; f0 = 0.02 + 0.98 * q0 * q0 * f0;
+        float3 R = n * (2.0 * dot(n, V)) - V, body = base * float3(0.45, 0.78, 0.88), s1 = sw_sky(abs(R.z) + 0.5 * ruff), s0 = sw_sky(V.z + 0.5 * ruff + 0.05);
+        float3 c = base + (f1 * s1 - f0 * s0) - body * (f1 - f0); c *= 1.0 + clamp(0.055 * w.z, -0.12, 0.16); c = max(c, base * 0.42);          // (a crest lets light through, a trough lies in its own shade)
+        c = mix(c, sw_haze(way), 0.85 * (1.0 - exp(-out * out / 6.0e6 - out / 9000.0)));
+        float3 H = normalize(sun + V); float2 need = -H.xy / max(H.z, 0.05) - w.xy; float s2 = 0.006 + 0.7 * w.w, pr = 0.006 / s2 * exp(-dot(need, need) / (2.0 * s2)); c += (1.0 - shade) * float3(1.0, 0.97, 0.90) * min(1.1 * pr, 0.6);
+        float cap = smoothstep(1.55, 2.3, w.z); c = mix(c, float3(0.90, 0.94, 0.96) * (1.0 - 0.3 * shade), 0.75 * cap * (1.0 - smoothstep(300.0, 700.0, out)));          // (here and there a crest breaks)
+        return c; }
+    static inline float3 wt_water(float3 v, float2 p, float2 dx, float2 dy, float D, float3 seen, constant WTU &u, texture2d<half> map, texture2d<half> waves) {
+        constexpr sampler sm(filter::linear, mip_filter::linear, address::clamp_to_edge); const float t = u.eye.w, len = max(length(v.xy), 1e-6), out = length(p - u.eye.xy); const float2 way = v.xy / len;
+        // its colour: near by the pictures', further out the map's; beyond the map the one the pictures have in that direction, which hides the borders of the single pictures
+        const float known = smoothstep(-212.0, -180.0, p.x) * smoothstep(3442.0, 3455.0, p.y) * (1.0 - smoothstep(4540.0, 4558.0, p.y)), own = known * (1.0 - wt_own(out, u)); float3 one = known < 1.0 ? wt_far(normalize(v)) : float3(0.0), base = seen;
+        if (known > 0.0) { const float3 m = float3(map.sample(sm, (p - u.place.xy) * u.place.zw, gradient2d(dx * u.place.zw, dy * u.place.zw)).rgb); one = known < 1.0 ? mix(one, m, known) : m; }
+        { const float d = SEA_LOOSE ? 1.0 : mix(0.12, 0.025, smoothstep(35.0, 110.0, out) * smoothstep(6.0, 20.0, D)); base = mix(clamp(seen, one - (SEA_LOOSE ? 1.0 : 0.6 * d), one + d), one, own); base = mix(float3(dot(base, float3(0.3, 0.6, 0.1))), base, 1.0 + 0.16 * smoothstep(8.0, 40.0, D)); }
+        const float shade = u.live.y > 0.0 ? cl_take(p, out, u.live.y, t) : 0.0; float3 c = sw_colour(v, way, out, u.live.w > 7.5 ? sw_waves(p, dx, dy, way, out, t, waves) : float4(0.0, 0.0, 0.0, 0.012), base, shade);
+        // the breakers: crests that run in, higher and whiter the nearer the shore; behind each a sheet of foam
+        if (D < 36.0) { const float r0 = sin(0.013 * p.x - 0.021 * p.y + 0.9) + 0.6 * sin(0.047 * p.y + 0.019 * p.x + 0.11 * t), r1 = sin(0.19 * p.x + 0.11 * p.y + 1.3 * r0 + 0.35 * t) + 0.7 * sin(-0.13 * p.x + 0.23 * p.y - 0.27 * t + 2.0);
+            float n = sin(0.055 * p.y + 0.7 * sin(0.021 * p.y + 1.0)) + 0.5 * sin(0.17 * p.y + 0.09 * p.x + 0.2 * t), ph = 6.2831853 * (D / 15.0 + t / 6.2) + 1.3 * n, cr = exp(5.0 * (cos(ph) - 1.0)), grow = (1.0 - smoothstep(6.0, 34.0, D)) * smoothstep(-1.0, 4.0, D);
+            float tear = 0.5 + 0.5 * sin(1.9 * p.y + 2.3 * sin(0.8 * p.x + t) + 1.1 * r1) * sin(0.63 * p.y - 1.4 * sin(1.3 * p.x - 0.6 * t) + 3.0 * r0), foam = cr * grow * smoothstep(0.12, 0.75, tear * 0.75 + 0.45 * cr * (1.0 - smoothstep(4.0, 24.0, D))), trail = exp(1.6 * (cos(ph - 0.9) - 1.0)) * grow * 0.35 * smoothstep(0.45, 0.8, tear);
+            c *= 1.0 - 0.38 * exp(6.0 * (cos(ph + 0.55) - 1.0)) * grow * float3(1.0, 0.70, 0.75); c = mix(c, float3(0.93, 0.95, 0.96), min(foam + trail, 0.95));
+            // (and at the very edge the water runs up and falls back over the wet sand, a thin white line before it)
+            if (D < 7.0) { const float up = 2.6 + 1.7 * sin(1.0134 * t + 0.09 * p.y + 1.3 * n) + 0.5 * r1, thin = 1.0 - smoothstep(up - 0.4, up + 1.6, D), line = exp(-3.0 * abs(D - up)); c = mix(c, float3(0.50, 0.45, 0.38), 0.55 * thin); c = mix(c, float3(0.94, 0.95, 0.95), 0.75 * line * (0.4 + 0.6 * tear)); } }
+        return clamp(c, 0.0, 1.0) * mix(float3(1.0), float3(0.70, 0.74, 0.80), shade); }
+    #endif
     // Boats and buoys (their hulls are blue enough to be taken for water, and the waves ran over them: they were gone as the car stopped): clearly darker or redder than the map's sea at that place, or white far from the shore where the map has no foam
     static inline float wt_sea_only(float3 seen, float2 p, float2 dx, float2 dy, float D, constant WTU &u, texture2d<half> map) {
         if (fmod(u.live.w, 2.0) < 0.5) return 1.0; constexpr sampler sm(filter::linear, mip_filter::linear, address::clamp_to_edge); float known = smoothstep(-212.0, -180.0, p.x) * smoothstep(3442.0, 3455.0, p.y) * (1.0 - smoothstep(4540.0, 4558.0, p.y)); if (known <= 0.0) return 1.0;
         float3 b = float3(map.sample(sm, (p - u.place.xy) * u.place.zw, gradient2d(dx * u.place.zw, dy * u.place.zw)).rgb), off = seen - b; float dark = -(off.x + off.y + off.z) / 3.0, red = off.x - off.z, white = D > 30.0 ? min(off.x, min(off.y, off.z)) : 0.0;
+        #if !defined(SEA_BEFORE)
+        dark *= 1.0 - smoothstep(-0.02, 0.03, seen.y - seen.z) * smoothstep(0.10, 0.20, seen.y - seen.x);          // (green, and nowhere near red: a wave's own steep face, frozen in the pictures. Not a hull)
+        #endif
         // (far from the shore only what no water looks like: a dark hull, wood, white paint. A piece merely lighter or darker than the map stayed the picture's own, a still rectangle in the live sea)
         const float strict = max(max(1.0 - smoothstep(0.32, 0.40, (seen.x + seen.y + seen.z) / 3.0), smoothstep(0.10, 0.18, red)), smoothstep(0.80, 0.88, min(seen.x, min(seen.y, seen.z)))), old = max(max(smoothstep(0.11, 0.18, dark), smoothstep(0.10, 0.18, red)), smoothstep(0.20, 0.30, white));
         return 1.0 - known * (SEA_LOOSE ? old : mix(old, strict, smoothstep(12.0, 24.0, D))); }
