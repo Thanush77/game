@@ -1,0 +1,340 @@
+c8f7383 Merge branch 'w25-scenery': no squares on the sea, poles and rail whole
+779M
+--- restore_mac.sh
+[made] lane file STREAM_SHA
+[made] lane file PLAYBACK_KM
+[made] lane file LOOK360_KM
+[made] lane file EXTRA_ARGS
+[made] lane file NO_TELEGRAM
+0 of 10394 files are here and right; to fetch: 10394 files, 5.36 GB; free on this disk: 102.3 GB
+1/257 level:saltline.stream/base.jsnw.part000 saltline.stream/base.jsnw.part (1 files)
+2/257 level:saltline.stream/car/car.bin (1 files)
+3/257 level:saltline.stream/car/car.json (1 files)
+4/257 level:saltline.stream/car/car_tex32.jpg (1 files)
+5/257 level:saltline.stream/car/car_tex35.jpg (1 files)
+6/257 level:saltline.stream/car/car_tex40.jpg (1 files)
+7/257 level:saltline.stream/manifest.json (1 files)
+8/257 level:saltline.stream/openworld-extras.json (1 files)
+9/257 level:saltline.stream/openworld-poses.json (1 files)
+10/257 level:saltline.stream/openworld.rules (1 files)
+11/257 level:saltline.stream/prefetch-order.json (1 files)
+12/257 level:saltline.stream/sky.jpg (1 files)
+13/257 level:saltline.stream/sky.json (1 files)
+14/257 saltline-car-files-20261225 (413 files)
+15/257 saltline-kmp-5140550222551405889627-1 (4 files)
+16/257 saltline-kmp-5140550222551405889627-12 (2 files)
+17/257 saltline-kmp-5140550222551405889627-13 (4 files)
+18/257 saltline-kmp-5140550222551405889627-14 (4 files)
+19/257 saltline-kmp-5140550222551405889627-15 (4 files)
+20/257 saltline-kmp-5140550222551405889627-16 (4 files)
+21/257 saltline-kmp-5140550222551405889627-18 (6 files)
+22/257 saltline-kmp-5140550222551405889627-19 (4 files)
+23/257 saltline-kmp-5140550222551405889627-2 (4 files)
+24/257 saltline-kmp-5140550222551405889627-20 (4 files)
+25/257 saltline-kmp-5140550222551405889627-21 (4 files)
+26/257 saltline-kmp-5140550222551405889627-22 (4 files)
+27/257 saltline-kmp-5140550222551405889627-23 (4 files)
+28/257 saltline-kmp-5140550222551405889627-24 (4 files)
+29/257 saltline-kmp-5140550222551405889627-25 (4 files)
+30/257 saltline-kmp-5140550222551405889627-26 (4 files)
+31/257 saltline-kmp-5140550222551405889627-27 (4 files)
+32/257 saltline-kmp-5140550222551405889627-28 (4 files)
+33/257 saltline-kmp-5140550222551405889627-3 (4 files)
+34/257 saltline-kmp-5140550222551405889627-30 (6 files)
+35/257 saltline-kmp-5140550222551405889627-31 (4 files)
+36/257 saltline-kmp-5140550222551405889627-32 (4 files)
+37/257 saltline-kmp-5140550222551405889627-33 (4 files)
+38/257 saltline-kmp-5140550222551405889627-34 (4 files)
+39/257 saltline-kmp-5140550222551405889627-36 (6 files)
+40/257 saltline-kmp-5140550222551405889627-37 (4 files)
+41/257 saltline-kmp-5140550222551405889627-38 (4 files)
+42/257 saltline-kmp-5140550222551405889627-39 (4 files)
+43/257 saltline-kmp-5140550222551405889627-4 (4 files)
+44/257 saltline-kmp-5140550222551405889627-40 (4 files)
+45/257 saltline-kmp-5140550222551405889627-41 (4 files)
+46/257 saltline-kmp-5140550222551405889627-42 (4 files)
+47/257 saltline-kmp-5140550222551405889627-43 (4 files)
+48/257 saltline-kmp-5140550222551405889627-44 (4 files)
+49/257 saltline-kmp-5140550222551405889627-45 (4 files)
+50/257 saltline-kmp-5140550222551405889627-46 (4 files)
+51/257 saltline-kmp-5140550222551405889627-48 (6 files)
+52/257 saltline-kmp-5140550222551405889627-49 (4 files)
+53/257 saltline-kmp-5140550222551405889627-5 (4 files)
+54/257 saltline-kmp-5140550222551405889627-50 (4 files)
+55/257 saltline-kmp-5140550222551405889627-51 (4 files)
+56/257 saltline-kmp-5140550222551405889627-52 (4 files)
+57/257 saltline-kmp-5140550222551405889627-54 (6 files)
+58/257 saltline-kmp-5140550222551405889627-55 (4 files)
+59/257 saltline-kmp-5140550222551405889627-56 (4 files)
+60/257 saltline-kmp-5140550222551405889627-57 (4 files)
+61/257 saltline-kmp-5140550222551405889627-58 (4 files)
+62/257 saltline-kmp-5140550222551405889627-59 (8 files)
+63/257 saltline-kmp-5140550222551405889627-6 (4 files)
+64/257 saltline-kmp-5140550222551405889627-7 (4 files)
+65/257 saltline-kmp-5140550222551405889627-8 (4 files)
+66/257 saltline-kmp-5140550222551405889627-9 (12 files)
+67/257 saltline-kmp-51405502225514847302612-0 (18 files)
+68/257 saltline-kmp-51405502225514847302612-1 (18 files)
+69/257 saltline-kmp-51405502225514847302612-10 (18 files)
+70/257 saltline-kmp-51405502225514847302612-11 (9 files)
+71/257 saltline-kmp-51405502225514847302612-12 (18 files)
+72/257 saltline-kmp-51405502225514847302612-13 (18 files)
+73/257 saltline-kmp-51405502225514847302612-14 (18 files)
+74/257 saltline-kmp-51405502225514847302612-15 (18 files)
+75/257 saltline-kmp-51405502225514847302612-16 (18 files)
+76/257 saltline-kmp-51405502225514847302612-17 (9 files)
+77/257 saltline-kmp-51405502225514847302612-18 (18 files)
+78/257 saltline-kmp-51405502225514847302612-19 (18 files)
+79/257 saltline-kmp-51405502225514847302612-2 (18 files)
+80/257 saltline-kmp-51405502225514847302612-20 (18 files)
+81/257 saltline-kmp-51405502225514847302612-21 (18 files)
+82/257 saltline-kmp-51405502225514847302612-22 (18 files)
+83/257 saltline-kmp-51405502225514847302612-23 (12 files)
+84/257 saltline-kmp-51405502225514847302612-24 (18 files)
+85/257 saltline-kmp-51405502225514847302612-25 (18 files)
+86/257 saltline-kmp-51405502225514847302612-26 (18 files)
+87/257 saltline-kmp-51405502225514847302612-27 (18 files)
+88/257 saltline-kmp-51405502225514847302612-28 (18 files)
+89/257 saltline-kmp-51405502225514847302612-29 (9 files)
+90/257 saltline-kmp-51405502225514847302612-3 (18 files)
+91/257 saltline-kmp-51405502225514847302612-30 (18 files)
+92/257 saltline-kmp-51405502225514847302612-31 (18 files)
+93/257 saltline-kmp-51405502225514847302612-32 (18 files)
+94/257 saltline-kmp-51405502225514847302612-33 (18 files)
+95/257 saltline-kmp-51405502225514847302612-34 (18 files)
+96/257 saltline-kmp-51405502225514847302612-35 (9 files)
+97/257 saltline-kmp-51405502225514847302612-36 (18 files)
+98/257 saltline-kmp-51405502225514847302612-37 (18 files)
+99/257 saltline-kmp-51405502225514847302612-38 (18 files)
+100/257 saltline-kmp-51405502225514847302612-39 (18 files)
+101/257 saltline-kmp-51405502225514847302612-4 (18 files)
+102/257 saltline-kmp-51405502225514847302612-40 (18 files)
+103/257 saltline-kmp-51405502225514847302612-41 (12 files)
+104/257 saltline-kmp-51405502225514847302612-42 (18 files)
+105/257 saltline-kmp-51405502225514847302612-43 (18 files)
+106/257 saltline-kmp-51405502225514847302612-44 (18 files)
+107/257 saltline-kmp-51405502225514847302612-45 (18 files)
+108/257 saltline-kmp-51405502225514847302612-46 (18 files)
+109/257 saltline-kmp-51405502225514847302612-47 (9 files)
+110/257 saltline-kmp-51405502225514847302612-48 (18 files)
+111/257 saltline-kmp-51405502225514847302612-49 (18 files)
+112/257 saltline-kmp-51405502225514847302612-5 (12 files)
+113/257 saltline-kmp-51405502225514847302612-50 (18 files)
+114/257 saltline-kmp-51405502225514847302612-51 (18 files)
+115/257 saltline-kmp-51405502225514847302612-52 (18 files)
+116/257 saltline-kmp-51405502225514847302612-53 (9 files)
+117/257 saltline-kmp-51405502225514847302612-54 (18 files)
+118/257 saltline-kmp-51405502225514847302612-55 (18 files)
+119/257 saltline-kmp-51405502225514847302612-56 (18 files)
+120/257 saltline-kmp-51405502225514847302612-57 (18 files)
+121/257 saltline-kmp-51405502225514847302612-58 (18 files)
+122/257 saltline-kmp-51405502225514847302612-59 (12 files)
+123/257 saltline-kmp-51405502225514847302612-6 (18 files)
+124/257 saltline-kmp-51405502225514847302612-7 (18 files)
+125/257 saltline-kmp-51405502225514847302612-8 (18 files)
+126/257 saltline-kmp-51405502225514847302612-9 (18 files)
+127/257 saltline-ringp-2412243-car (144 files)
+128/257 saltline-ringp-2412245-0 (192 files)
+129/257 saltline-ringp-2412245-1 (192 files)
+130/257 saltline-ringp-2412245-10 (192 files)
+131/257 saltline-ringp-2412245-11 (192 files)
+132/257 saltline-ringp-2412245-12 (192 files)
+133/257 saltline-ringp-2412245-13 (192 files)
+134/257 saltline-ringp-2412245-14 (192 files)
+135/257 saltline-ringp-2412245-15 (24 files)
+136/257 saltline-ringp-2412245-2 (192 files)
+137/257 saltline-ringp-2412245-3 (192 files)
+138/257 saltline-ringp-2412245-4 (192 files)
+139/257 saltline-ringp-2412245-5 (192 files)
+140/257 saltline-ringp-2412245-6 (192 files)
+141/257 saltline-ringp-2412245-7 (192 files)
+142/257 saltline-ringp-2412245-8 (192 files)
+143/257 saltline-ringp-2412245-9 (192 files)
+144/257 saltline-ringp-2412246-0 (120 files)
+145/257 saltline-ringp-2412246-1 (120 files)
+146/257 saltline-ringp-2412246-2 (120 files)
+147/257 saltline-ringp-2412247-0 (120 files)
+148/257 saltline-ringp-2412247-1 (120 files)
+149/257 saltline-ringp-2412247-2 (48 files)
+150/257 saltline-ringp-2412250-body (2 files)
+151/257 saltline-ringp-2412252-body (74 files)
+152/257 saltline-ringp-2412260-0 (48 files)
+153/257 saltline-ringp-2412260-1 (48 files)
+154/257 saltline-ringp-2412260-10 (48 files)
+155/257 saltline-ringp-2412260-11 (48 files)
+156/257 saltline-ringp-2412260-12 (48 files)
+157/257 saltline-ringp-2412260-13 (48 files)
+158/257 saltline-ringp-2412260-14 (48 files)
+159/257 saltline-ringp-2412260-15 (48 files)
+160/257 saltline-ringp-2412260-16 (39 files)
+161/257 saltline-ringp-2412260-17 (42 files)
+162/257 saltline-ringp-2412260-18 (42 files)
+163/257 saltline-ringp-2412260-19 (45 files)
+164/257 saltline-ringp-2412260-2 (48 files)
+165/257 saltline-ringp-2412260-20 (45 files)
+166/257 saltline-ringp-2412260-21 (48 files)
+167/257 saltline-ringp-2412260-22 (48 files)
+168/257 saltline-ringp-2412260-23 (48 files)
+169/257 saltline-ringp-2412260-24 (48 files)
+170/257 saltline-ringp-2412260-25 (48 files)
+171/257 saltline-ringp-2412260-26 (48 files)
+172/257 saltline-ringp-2412260-27 (6 files)
+173/257 saltline-ringp-2412260-3 (48 files)
+174/257 saltline-ringp-2412260-4 (48 files)
+175/257 saltline-ringp-2412260-5 (48 files)
+176/257 saltline-ringp-2412260-6 (48 files)
+177/257 saltline-ringp-2412260-7 (48 files)
+178/257 saltline-ringp-2412260-8 (48 files)
+179/257 saltline-ringp-2412260-9 (48 files)
+180/257 saltline-ringp-2412261-0 (48 files)
+181/257 saltline-ringp-2412261-1 (48 files)
+182/257 saltline-ringp-2412261-2 (48 files)
+183/257 saltline-ringp-2412261-3 (48 files)
+184/257 saltline-ringp-2412261-4 (48 files)
+185/257 saltline-ringp-2412261-5 (48 files)
+186/257 saltline-ringp-2412261-6 (48 files)
+187/257 saltline-ringp-2412261-7 (48 files)
+188/257 saltline-ringp-2412261-8 (48 files)
+189/257 saltline-ringp-2412261-9 (24 files)
+190/257 saltline-ringp-2412264-0 (48 files)
+191/257 saltline-ringp-2412264-1 (48 files)
+192/257 saltline-ringp-2412264-10 (48 files)
+193/257 saltline-ringp-2412264-11 (48 files)
+194/257 saltline-ringp-2412264-12 (48 files)
+195/257 saltline-ringp-2412264-13 (48 files)
+196/257 saltline-ringp-2412264-14 (48 files)
+197/257 saltline-ringp-2412264-15 (48 files)
+198/257 saltline-ringp-2412264-16 (48 files)
+199/257 saltline-ringp-2412264-17 (48 files)
+200/257 saltline-ringp-2412264-18 (48 files)
+201/257 saltline-ringp-2412264-19 (48 files)
+202/257 saltline-ringp-2412264-2 (48 files)
+203/257 saltline-ringp-2412264-20 (48 files)
+204/257 saltline-ringp-2412264-21 (48 files)
+205/257 saltline-ringp-2412264-22 (48 files)
+206/257 saltline-ringp-2412264-23 (48 files)
+207/257 saltline-ringp-2412264-24 (48 files)
+208/257 saltline-ringp-2412264-25 (48 files)
+209/257 saltline-ringp-2412264-26 (48 files)
+210/257 saltline-ringp-2412264-27 (48 files)
+211/257 saltline-ringp-2412264-28 (48 files)
+212/257 saltline-ringp-2412264-29 (48 files)
+213/257 saltline-ringp-2412264-3 (48 files)
+214/257 saltline-ringp-2412264-30 (48 files)
+215/257 saltline-ringp-2412264-31 (48 files)
+216/257 saltline-ringp-2412264-32 (48 files)
+217/257 saltline-ringp-2412264-33 (48 files)
+218/257 saltline-ringp-2412264-34 (48 files)
+219/257 saltline-ringp-2412264-35 (48 files)
+220/257 saltline-ringp-2412264-36 (48 files)
+221/257 saltline-ringp-2412264-37 (48 files)
+222/257 saltline-ringp-2412264-38 (48 files)
+223/257 saltline-ringp-2412264-39 (48 files)
+224/257 saltline-ringp-2412264-4 (48 files)
+225/257 saltline-ringp-2412264-40 (48 files)
+226/257 saltline-ringp-2412264-41 (48 files)
+227/257 saltline-ringp-2412264-42 (48 files)
+228/257 saltline-ringp-2412264-43 (48 files)
+229/257 saltline-ringp-2412264-44 (48 files)
+230/257 saltline-ringp-2412264-45 (48 files)
+231/257 saltline-ringp-2412264-46 (48 files)
+232/257 saltline-ringp-2412264-47 (48 files)
+233/257 saltline-ringp-2412264-48 (48 files)
+234/257 saltline-ringp-2412264-49 (48 files)
+235/257 saltline-ringp-2412264-5 (48 files)
+236/257 saltline-ringp-2412264-50 (48 files)
+237/257 saltline-ringp-2412264-51 (48 files)
+238/257 saltline-ringp-2412264-52 (48 files)
+239/257 saltline-ringp-2412264-53 (48 files)
+240/257 saltline-ringp-2412264-54 (48 files)
+241/257 saltline-ringp-2412264-55 (48 files)
+242/257 saltline-ringp-2412264-56 (48 files)
+243/257 saltline-ringp-2412264-57 (48 files)
+244/257 saltline-ringp-2412264-58 (48 files)
+245/257 saltline-ringp-2412264-59 (48 files)
+246/257 saltline-ringp-2412264-6 (48 files)
+247/257 saltline-ringp-2412264-60 (48 files)
+248/257 saltline-ringp-2412264-61 (48 files)
+249/257 saltline-ringp-2412264-62 (48 files)
+250/257 saltline-ringp-2412264-63 (48 files)
+251/257 saltline-ringp-2412264-64 (42 files)
+252/257 saltline-ringp-2412264-7 (48 files)
+253/257 saltline-ringp-2412264-8 (48 files)
+254/257 saltline-ringp-2412264-9 (48 files)
+255/257 saltline-ringp-2412265-0 (48 files)
+256/257 saltline-ringp-2412265-1 (48 files)
+257/257 saltline-ringp-2412265-2 (24 files)
+131 packs there
+167 whole places, 0 not whole yet; widest gap 6.0
+1503 views from the far lane
+2839 views 72 pictures of the car 3588 MB
+all 10394 files are here, each one checked by sha256
+
+What a build and an install need:
+[there] the game's files (5.0G)
+[there] libjsnowbridge.a
+[MISSING] Data-before-saltline-kept/TelegramConfig.plist, the Telegram app keys. The game builds and plays without it; only its Telegram does not. It must never go into git
+[note] HALLOW.app is not here: only the card in HALLOW needs it, not SALTLINE
+[there] Xcode 26.6
+[MISSING] a signing certificate: Xcode, Settings, Accounts, sign in with the Apple ID (Andrew himself)
+[MISSING] no profile for local.drive.uitests.xctrunner on this Mac: renew_signing.sh makes one
+[note] free on this disk: 90Gi; a build needs about 5 GB, and fetches Telegram's library (TDLib) once
+
+3 missing (above)
+
+real	6m21.050s
+user	1m22.873s
+sys	0m28.915s
+exit 1
+--- a second time, after two files were spoilt
+10392 of 10394 files are here and right; to fetch: 2 files, 0.00 GB; free on this disk: 96.3 GB
+all 10394 files are here, each one checked by sha256
+--- the lane's own fetching finds nothing left to do
+131 packs there
+167 whole places, 0 not whole yet; widest gap 6.0
+1503 views from the far lane
+2839 views 72 pictures of the car 3588 MB
+the pictures round the car are here: 3.4G
+
+real	0m3.213s
+user	0m0.534s
+sys	0m0.246s
+--- run_saltline.sh compile
+output: /Users/runner/game/Reports/local/saltline-phone/20261225-021017 (level saltline047c416)
+/Users/runner/game/Experiments/JSNOWCells/run_saltline.sh:86: no matches found: Data-before-saltline-*
+checking the Metal shaders (built on the phone at run time, so Xcode does not see them)
+Body.swift shader 0 (from line 155): FAILED
+/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp2a2r7p8k.metal:561:32: error: use of undeclared identifier 'known'
+        base = mix(seen, base, known);
+                               ^
+/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp2a2r7p8k.metal:567:53: error: use of undeclared identifier 'known'
+        c = mix(c, float3(0.93, 0.95, 0.96), 0.55 * known * smoothstep(0.17, 0.30, crest));
+                                                    ^
+2 errors generated.
+
+Playback.swift shader 0 (from line 171): FAILED
+/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmppcae64mw.metal:561:32: error: use of undeclared identifier 'known'
+        base = mix(seen, base, known);
+                               ^
+/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmppcae64mw.metal:567:53: error: use of undeclared identifier 'known'
+        c = mix(c, float3(0.93, 0.95, 0.96), 0.55 * known * smoothstep(0.17, 0.30, crest));
+                                                    ^
+2 errors generated.
+
+Real.swift shader 0 (from line 172): FAILED
+/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp7k9mbt_s.metal:561:32: error: use of undeclared identifier 'known'
+        base = mix(seen, base, known);
+                               ^
+/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp7k9mbt_s.metal:567:53: error: use of undeclared identifier 'known'
+        c = mix(c, float3(0.93, 0.95, 0.96), 0.55 * known * smoothstep(0.17, 0.30, crest));
+                                                    ^
+2 errors generated.
+
+21 shaders, 3 failed
+A METAL SHADER DOES NOT COMPILE; nothing was installed
+
+real	0m19.712s
+user	0m5.590s
+sys	0m0.937s
+exit 3
+/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T//jsnow-cells-dd/Build/Products/Release-iphoneos/JSNOWCells.app/Info.plist: (The file “Info.plist” couldn’t be opened because there is no such file.)
