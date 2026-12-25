@@ -1,3 +1,9 @@
+# STATE, 25 December, 06:00 (read this first)
+
+- The Mac's disk stayed full (tried 05:33, 05:42, 05:51, 05:58: not even a 64-byte file). No newer version could be built before the limit. The version of 04:36 is on the phone.
+- Cloud: run 51569409643 finished, all far-lane places rendered; the last ones are pack 2412265 (ONLY=35, SKIP 2412260 and 2412264). With room: LOOK360_KM += 2412264 2412265.
+- EXTRA_ARGS on the Mac is still the older line of four films; outputs/saltline-src/EXTRA_ARGS has the two parked films: send it before REQUEST.
+
 # STATE, 25 December, 05:12 (read this first)
 
 - ON THE PHONE since 04:36 (run 20261225-042218, sources n18 + the new road sheet + the 16 missing places, pack 2412261). SEEN in its films: water tower and poles stay whole when the camera swings; 119.99 fps, GPU 6.6 ms median, 7.4 ms at 95 %, heat 0, scenery at 0.73 of its size, parked. LEFT in the films: dark squares on the sea at the water tower.
