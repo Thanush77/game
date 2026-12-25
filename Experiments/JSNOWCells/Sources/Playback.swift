@@ -2571,7 +2571,7 @@ final class Playback {
 
     // ---- Each picture weighed by itself (sh_* in the shaders). -ring-new: on; without it they are laid over one another by depth, as before; -ring-most N: at most so many pictures a frame (8)
     /// One picture of this frame: v, its pixels and tangents, on the GPU; share: how much it counts; loss: how much its drawn-out spots lose (0 to 1).
-    private struct Shot { let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); let share: Float; let loss: Float }
+    private struct Shot { let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); var share: Float; let loss: Float }
     private var farRow: [RingView] = []          // the road's own views once more, 3.2 m further to the left: -no-far-row
     private let behindFirst: Bool = !LaunchArgs.all.contains("-gpu-old") && !LaunchArgs.all.contains("-no-gpu-behind") && !LaunchArgs.all.contains("-ring-old")
     private let noFarRow = LaunchArgs.all.contains("-no-far-row")
@@ -2586,7 +2586,7 @@ final class Playback {
     private func chooseShots(eye p: SIMD3<Float>, forward f: SIMD3<Float>, fov: Float, near best: Int, dt: Double) -> Bool {
         guard softPack, ringSoft, ring.count > ringLow else { return false }
         let now: Double = CACurrentMediaTime(), gone: Double = now - ringSaw; ringSaw = now; if gone > 0.2 { shotSeen = [:]; shotSharp = 4 }
-        ringStood = speed < 0.25 ? ringStood + dt : 0; let sharp: Float = ringDouble ? 4 : (ringStood > 0.35 ? 24 : 8), step: Float = Float(dt) * 24;          // (two pictures taken equally far off show a post at two places a hand apart: the nearer one alone, but for a moment between them)
+        ringStood = speed < 0.25 ? ringStood + dt : 0; let sharp: Float = ringDouble ? 4 : (Playback.shotsGlide ? (ringStood > 0.35 ? 12 : 5) : (ringStood > 0.35 ? 24 : 8)), step: Float = Float(dt) * (Playback.shotsGlide ? 5 : 24);          // (two pictures taken equally far off show a post at two places a hand apart: the nearer one alone, but for a moment between them)
         shotSharp += max(-step * 3, min(step, sharp - shotSharp))
         let half: Float = atan(tan(fov * 0.5 * Float.pi / 180) * 2868 / 1320) + 0.035, heading: Float = atan2(f.y, f.x); let k: Int = ringPlace(Playback.around.car).0; let yaw: Float = ring[0][k].yaw; wayAhead = SIMD3<Float>(cos(yaw), sin(yaw), 0)
         func apart(_ a: Float, _ b: Float) -> Float { let d: Float = a - b; return abs(atan2(sin(d), cos(d))) }
@@ -2632,6 +2632,7 @@ final class Playback {
         // the frame's edge was a grey wall, though a picture of that place lay in memory.)
         // (Fast, the pictures come in evenly along the road, none is hidden by a nearer one, and every one of them costs its whole frame: then one that looks at each part of the frame is enough, and four in all. -shots-many: as before)
         let lean: Bool = quick > 0.5 && !Playback.shotsMany; let enough: Int = lean ? 1 : 2, cap: Int = lean ? 6 : 8, lowMost: Int = lean ? 1 : 2
+        let every: [One] = all
         var seenBy = [Int](repeating: 0, count: 24), taken = 0; let mostNow: Int = lean ? min(4, shotMost) : shotMost; var lows = 0
         all = all.filter { q in
             if q.low { lows += 1; return lows <= lowMost }          // (the road itself comes from its own sheet: two of them for the verge at the car's feet are enough)
@@ -2661,12 +2662,21 @@ final class Playback {
             out.append(Shot(v: q.v, h: q.h, size: q.size, tan: q.tan, share: s, loss: turned))
         }
         shotSeen = seen; if out.isEmpty { return false }
+        // (Andrew, 25 December: parked, as he swipes, a plant "is one image and becomes another". Where both pictures see a leaf they agree; what only one of them saw changed within three frames as the camera went by. Now no picture's part
+        // in the frame changes faster than in about a quarter of a second, and one that is no longer chosen goes out as softly. -shots-snap: as before)
+        if Playback.shotsGlide, quick < 0.5 {
+            let k: Float = gone > 0.2 || glide.isEmpty ? 1 : 1 - exp(-Float(dt) / 0.12); var top: Float = 1e-9; for q in out where q.v.forward.z > -0.6 { top = max(top, q.share) }
+            var next: [String: Float] = [:]; for i in out.indices { let want: Float = out[i].share / top, was: Float = glide[out[i].v.name] ?? 0; let now: Float = max(was + (want - was) * k, min(want, 3e-3)); out[i].share = now; next[out[i].v.name] = now }
+            var more: Int = 0; for q in every where !q.low && more < 2 { let was: Float = (glide[q.v.name] ?? 0) * (1 - k); if was < 0.02 || next[q.v.name] != nil { continue }; next[q.v.name] = was; more += 1; out.append(Shot(v: q.v, h: q.h, size: q.size, tan: q.tan, share: was, loss: turned)) }
+            glide = next
+        } else if !glide.isEmpty { glide = [:] }
         // (how soft the mix is: of the pictures that look one way, and all the ways together; pb_blur)
         var ways: [String: (Float, Float)] = [:]; for q in out where q.v.forward.z > -0.6 { let key: String = String(q.v.name.prefix(q.v.name.hasPrefix("r") ? 2 : 1)); let had = ways[key] ?? (0, 0); ways[key] = (had.0 + q.share, had.1 + q.share * q.share) }
         var sum: Float = 0, soft2: Float = 0; for (_, x) in ways where x.0 > 0 { sum += x.0; soft2 += x.0 * max(0, 2 * (1 - x.1 / (x.0 * x.0))).squareRoot() }; shotDull = sum > 0 ? 0.14 * min(1, soft2 / sum) : 0
         out.sort { $0.share > $1.share }; shotsNow = out; ringNow = []; return true
     }
     /// How much the far lane's row counts for a camera there: 0 up to 0.3 m left of the road's own row, 1 from 1.2 m on; 0 where its pictures are not in memory.
+    private static let shotsGlide: Bool = !LaunchArgs.all.contains("-shots-snap"); private var glide: [String: Float] = [:]          // (each picture's part in the last frame)
     private static let besideNear: Bool = LaunchArgs.all.contains("-beside-near"), shotsMany: Bool = LaunchArgs.all.contains("-shots-many")
     private func beside(_ p: SIMD3<Float>, _ best: Int) -> Float {
         guard !farRow.isEmpty, !noFarRow else { return 0 }
