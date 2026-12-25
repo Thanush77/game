@@ -87,6 +87,7 @@
 //   -ring-rate N         at most N MB a second for looking round while driving (150 looking ahead, 300 while the camera is swung); -ring-all: as many of them looking ahead as when swung
 //   -ring-fifo           the pictures round the car are read in the order they were asked for, all at once (swingRoom)
 //   -sea-before          the live water as on 25 December, 20:00 (hard stripes before the horizon, far waves along the wind); -sea-apart-only: at speed not laid over the open sea (ws_over)
+//   -beach-old           the shore as the pictures have it, in blocks, and the sea before it (now: a beach of its own, live: coast.bin, co_*)
 //   -sea-slow-only       the live sea only below 40 km/h and with the camera swung round (choose, SeaSheet.lay); -sea-over-boats: waves run over boats and buoys
 //   -env-fixed           what the paint mirrors fades from one panorama to the next where it is (Real.swift, rz_way)
 // Outside the stretch that has views, or with the camera swung away from the road ahead, the frame is the level's own.
@@ -1084,10 +1085,94 @@ final class Playback {
         return max(pb_wet(seen), smoothstep(0.0, 0.06, seen.z - seen.x) * smoothstep(20.0, 40.0, D));
         #endif
     }
-    fragment WTO wt_frag(PBF in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], texture2d<half> waves [[texture(2)]], half4 sea [[color(0)]], half4 mean [[color(1)]], half2 w [[color(3)]]) {
+    // (coast:)
+    // ---- The beach and the sea's edge, live (26 December 2026, playback/coast.py: coast.bin). Andrew, 25 December, 23:48: "The beach is not good ... It's not like a real beach, sea or something." The pictures' shore was a slab of sand three
+    // metres high that hid the water's edge; in blocks at that where they are rough. So its shape is laid anew: sand that runs down to a line (coast: how far seaward of it, how much of the shore the road sees there), a shelf with a bar under
+    // the water, a swell whose crests rise, break here and not there, and run up the sand as thin sheets with a rim of lace; the sand they leave is dark and mirrors the sky until it dries. All of it is worked out in the world, at the place
+    // where the look meets it, so it stands still while the camera turns. What stands before it stays the pictures'. -beach-old: as before
+    static inline float2 co_map(float2 p, texture2d<float> coast) { constexpr sampler cs(filter::linear, address::clamp_to_edge); float2 m = coast.sample(cs, (p - float2(-210.0, 3300.0)) * float2(0.0026315789, 0.00071428571), level(0.0)).rg; return float2(m.x * 320.0 - 64.0, m.y); }
+    static inline float co_land(float s) { return 0.1 + 3.2 * (1.0 - exp(0.0115 * min(s, 0.0))); }
+    static inline float co_deep(float s) { float a = max(s, 0.0), o = max(a - 62.0, 0.0), b = (a - 47.0) / 12.0; return min(1.7 * (1.0 - exp(-0.050 * a)) - 0.65 * exp(-b * b) + 0.0020 * o * o, 30.0); }
+    // the swell: at which part of its way the wave is (whole numbers: crests), one every 7.5 seconds, 2 m a second near the sand, 3 to 4 further out
+    #define CO_T 7.5
+    static inline float co_way(float2 p, float s, float t) { return t / CO_T + log(1.0 + 0.0114 * max(s, -20.0)) / 0.16 + 0.34 * sin(0.041 * p.y + 1.3 * sin(0.017 * p.y)) + 0.13 * sin(0.13 * p.y + 0.05 * p.x + 1.0) + 0.05 * sin(0.37 * p.y - 0.09 * p.x); }
+    static inline float co_much(float2 p, float m, float wide) { float k = m - 512.0 * floor(m / 512.0); return 0.5 + 0.5 * sw_noise(float2(p.y / wide + 13.7 * k, 0.37 + 5.3 * k)); }
+    static inline float co_size(float s) { float a = (s - 48.0) / 20.0, b = (s - 16.0) / 9.0; return (0.20 + 1.00 * exp(-a * a) + 0.42 * exp(-b * b)) * (1.0 - smoothstep(85.0, 150.0, s)) * smoothstep(-1.0, 4.0, s); }
+    static inline float co_high(float2 p, float s, float t) { float w = co_way(p, s, t), m = floor(w), f = w - m, a = f / 0.15, b = (1.0 - f) / 0.075; return co_size(s) * ((0.30 + co_much(p, m, 26.0)) * exp(-a * a) + (0.30 + co_much(p, m + 1.0, 26.0)) * exp(-b * b)); }
+    static inline float3 co_sand(float2 p, float2 dx, float2 dy, float s, texture2d<half> grit) {
+        constexpr sampler gs(filter::linear, mip_filter::linear, address::repeat, max_anisotropy(8)); const float4 a = float4(grit.sample(gs, p * 0.083, gradient2d(dx * 0.083, dy * 0.083))), b = float4(grit.sample(gs, float2(p.y, -p.x) * 0.021, gradient2d(float2(dx.y, -dx.x) * 0.021, float2(dy.y, -dy.x) * 0.021)));
+        float3 c = mix(float3(0.735, 0.665, 0.560), float3(0.895, 0.845, 0.750), 0.60 * b.g + 0.40 * a.g); c *= 1.0 + 0.42 * (a.b - 0.502) + 0.30 * (b.b - 0.502);
+        // (what high water left: a line of weed and driftwood, an older and paler one above it, shells and pebbles between them)
+        const float n = 1.6 * (b.g - 0.5) + 0.7 * sin(0.21 * p.y + 1.3 * sin(0.083 * p.y)), l1 = (s + 19.5 + 2.0 * n) / 0.8, l2 = (s + 33.0 + 3.0 * n) / 1.1; const float weed = exp(-l1 * l1) * smoothstep(0.35, 0.75, a.r) + 0.55 * exp(-l2 * l2) * smoothstep(0.5, 0.85, a.r);
+        c = mix(c, float3(0.235, 0.185, 0.120), min(0.85 * weed, 0.9)); const float grain = (a.a - 0.502) * (0.6 + 0.9 * smoothstep(-40.0, -14.0, s)); return c + (grain > 0.0 ? float3(0.30, 0.30, 0.30) : float3(0.95, 0.92, 0.85)) * grain; }
+    // the light that comes back out of the water: the sand under it, which the water takes the red from, and the water itself
+    static inline float3 co_under(float deep, float dark) { const float3 sand = float3(0.80, 0.74, 0.62) * mix(1.0, 0.42, dark), take = exp(-2.3 * deep * float3(0.40, 0.066, 0.052)); return sand * take + mix(float3(0.020, 0.250, 0.300), float3(0.020, 0.150, 0.270), smoothstep(1.5, 12.0, deep)) * (1.0 - exp(-0.42 * deep)); }
+    // the water at s metres from the sand: near it what the bottom gives it, far out the open sea as the pictures have it. zone comes back less where a boat lies
+    static inline float3 co_open(float3 v, float2 p, float2 dx, float2 dy, float2 way, float out, float s, float broad, float3 seen, thread float &zone, constant WTU &u, texture2d<half> map, texture2d<half> waves) {
+        constexpr sampler sm(filter::linear, mip_filter::linear, address::clamp_to_edge); const float open = smoothstep(80.0, 330.0, s), graze = 1.0 + v.z / length(v), g2 = graze * graze; float3 base = float3(0.0), one = base;
+        if (open < 1.0) { const float weed = smoothstep(0.62, 0.80, broad) * smoothstep(14.0, 26.0, s) * (1.0 - smoothstep(110.0, 160.0, s)); base = mix(co_under(co_deep(s) * (0.85 + 0.35 * broad), weed), float3(0.655, 0.735, 0.820), 0.42 * (0.02 + 0.98 * g2 * g2 * graze)); }
+        if (open > 0.0) { const float known = smoothstep(-212.0, -180.0, p.x) * smoothstep(3442.0, 3455.0, p.y) * (1.0 - smoothstep(4540.0, 4558.0, p.y)); one = wt_far(normalize(v));
+            if (known > 0.0) { const float3 m = float3(map.sample(sm, (p - u.place.xy) * u.place.zw, gradient2d(dx * u.place.zw, dy * u.place.zw)).rgb), off = seen - m; one = mix(one, m, known); const float light = (seen.x + seen.y + seen.z) / 3.0, green = smoothstep(-0.02, 0.03, seen.y - seen.z) * smoothstep(0.10, 0.20, seen.y - seen.x);
+                zone *= 1.0 - known * smoothstep(95.0, 125.0, s) * max(max((1.0 - green) * (1.0 - smoothstep(0.32, 0.40, light)), smoothstep(0.10, 0.18, off.x - off.z)), smoothstep(0.80, 0.88, min(seen.x, min(seen.y, seen.z)))); }
+            one = mix(float3(dot(one, float3(0.3, 0.6, 0.1))), one, 1.16); base = mix(base, one, open); }
+        return sw_colour(v, way, out, sw_waves(p, dx, dy, way, out, u.eye.w, waves), base, 0.0); }
+    // what the shore shows along v from the eye. shade: how much sun the pictures leave there; seen: the pictures' water there (a boat's hull is blue enough to be taken for it). Out: its colour, and how much of it is shore that the road sees (0: the bank before it)
+    static inline float4 co_shore(float3 v, float2 dx0, float2 dy0, float shade, float3 seen, constant WTU &u, texture2d<half> map, texture2d<half> waves, texture2d<float> coast, texture2d<half> grit) {
+        const float t = u.eye.w, down = max(-v.z, 1e-5), far0 = (u.eye.z - 0.1) / down, len = max(length(v.xy), 1e-6); const float2 way = v.xy / len; float2 p = u.eye.xy + v.xy * far0; const float2 m0 = co_map(p, coast); float s = m0.x, zone = m0.y, far = far0;
+        // where the look meets it: the map read a second time where the sand's height would stand there, and between the two the way is taken for straight
+        const float up = s < 0.0 ? co_land(s) - 0.1 : (s < 120.0 ? 1.5 : 0.0); float wave = 0.0; 
+        if (s > 170.0) { const float3 o = co_open(v, p, dx0, dy0, way, far0 * len, s, 0.0, seen, zone, u, map, waves); return float4(clamp(o, 0.0, 1.0), zone); }
+        if (up > 0.02) { const float back = min(up / down, 0.75 * far0); const float2 m1 = co_map(p - v.xy * back, coast); const float ds = (s - m1.x) / back, dz = (zone - m1.y) / back; float b = 0.0;
+            if (s < 0.0) { for (int k = 0; k < 4; k++) b = min((co_land(s - ds * b) - 0.1) / down, back); }
+            else { const float step1 = 1.5 / (9.0 * down); b = 1.5 / down; float over = 1.5; for (int k = 0; k < 9; k++) { const float nb = b - step1, h = co_high(p - v.xy * nb, s - ds * nb, t), o = nb * down - h; if (o <= 0.0) { b = nb + step1 * clamp(-o / max(over - o, 1e-4), 0.0, 1.0); wave = 1.0; break; } b = nb; over = o; } b = max(b, 0.0); }
+            s -= ds * b; zone -= dz * b; far -= b; p -= v.xy * b; }
+        const float2 dx = dx0 * (far / far0), dy = dy0 * (far / far0); const float out = far * len, foot = max(length(dx), length(dy)); if (zone <= 0.004) return float4(0.0);
+        constexpr sampler gs(filter::linear, mip_filter::linear, address::repeat, max_anisotropy(8)); const float3 sky = float3(0.655, 0.735, 0.820); const float graze = 1.0 - down / length(v), g2 = graze * graze, mirror = 0.02 + 0.98 * g2 * g2 * graze;
+        float3 c; const float w = co_way(p, s, t), m = floor(w), f = w - m;
+        // the thin sheet that runs up and falls back
+        const float w0 = co_way(p, 0.0, t), n0 = floor(w0), f0 = w0 - n0, lobe = 0.9 * sw_noise(float2(0.31 * p.y, 3.1 * (n0 - 64.0 * floor(n0 / 64.0)))) + 0.35 * sw_noise(float2(1.1 * p.y, 1.7 * (n0 - 64.0 * floor(n0 / 64.0)) + 40.0)), lobe1 = 0.9 * sw_noise(float2(0.31 * p.y, 3.1 * (n0 - 1.0 - 64.0 * floor((n0 - 1.0) / 64.0))));
+        const float reach = 4.0 + 9.0 * co_much(p, n0, 17.0) + lobe, reach1 = 4.0 + 9.0 * co_much(p, n0 - 1.0, 17.0) + lobe1, run = f0 < 0.30 ? sin(5.2359878 * f0) : cos(2.2439948 * (f0 - 0.30)), edge = reach * run - 0.35, behind = s + edge;          // (behind: how far inside the sheet's rim)
+        const float2 q = p + float2(0.35 * t, 0.1 * t) * smoothstep(0.0, 6.0, s); const float lace1 = float(grit.sample(gs, q * 0.21, gradient2d(dx * 0.21, dy * 0.21)).r), lace2 = float(grit.sample(gs, float2(q.x * 0.8 + q.y * 0.6, q.y * 0.8 - q.x * 0.6) * 0.067, gradient2d(float2(dx.x * 0.8 + dx.y * 0.6, dx.y * 0.8 - dx.x * 0.6) * 0.067, float2(dy.x * 0.8 + dy.y * 0.6, dy.y * 0.8 - dy.x * 0.6) * 0.067)).r); const float lace = 0.55 * lace1 + 0.45 * lace2, soft1 = 0.10 + 0.10 * smoothstep(0.1, 1.0, foot);
+        float white = 0.0;
+        if (behind < 0.0 || s < 0.0) {          // sand, dry, damp or under a hand of water
+            c = co_sand(p, dx, dy, s, grit); const float left = smoothstep(-0.25, 0.25, s + reach) * step(0.30, f0), left1 = smoothstep(-0.25, 0.25, s + reach1), damp = max(max(left, 0.92 * left1), 0.80 * smoothstep(-17.0, -13.0, s + lobe)), film = max(left * exp(-2.0 * (f0 - 0.30)), left1 * exp(-2.0 * (f0 + 0.70)));
+            c *= mix(float3(1.0), float3(0.56, 0.52, 0.475), damp); c *= mix(float3(0.50, 0.545, 0.63), float3(1.0), shade); c = mix(c, sky, mirror * min(0.12 * damp + 0.80 * film + 0.45 * damp * smoothstep(-13.0, -3.0, s), 0.90));
+            if (behind > 0.0) { const float thin = 0.04 + 0.03 * behind; c = mix(c, co_under(thin, 0.35) * mix(float3(0.62, 0.68, 0.76), float3(1.0), shade), smoothstep(0.0, 1.2, behind) * 0.8); c = mix(c, sky, mirror * 0.45); }
+            const float rim = behind > 0.0 ? exp(-behind / 1.1) : exp(behind / 0.12), late = smoothstep(0.0, 0.06, f0) * (1.0 - 0.75 * smoothstep(0.35, 1.0, f0)); white = max(rim * late * (0.55 + 0.45 * smoothstep(0.2, 0.6, lace)), behind > 0.0 ? late * smoothstep(-soft1, soft1, lace - 1.0 + 0.80 * (1.0 - 0.55 * f0) * exp(-behind / 9.0)) : 0.0); }
+        else {
+            const float broad = float(grit.sample(gs, p * 0.0113, gradient2d(dx * 0.0113, dy * 0.0113)).g);
+            c = co_open(v, p, dx, dy, way, out, s, broad, seen, zone, u, map, waves);
+            // the swell: the side it shows the road lies away from the sun, green where the light comes through, its crest pale
+            const float size = co_size(s), h1 = 0.30 + co_much(p, m + 1.0, 26.0), h0 = 0.30 + co_much(p, m, 26.0), front = exp(-(1.0 - f) / 0.060) * h1 * size, crest = (exp(-f / 0.05) * h0 + exp(-(1.0 - f) / 0.02) * h1) * size;
+            c = mix(c, float3(0.045, 0.375, 0.375) + 0.20 * c, clamp(1.5 * front, 0.0, 0.80)); c += float3(0.16, 0.20, 0.18) * clamp(crest, 0.0, 0.6);
+            // where it breaks: here far out, there only on the sand; what it leaves is torn into lace and drifts until the next one comes
+            const float far0b = 12.0 + 66.0 * co_much(p, m, 47.0), far1b = 12.0 + 66.0 * co_much(p, m + 1.0, 47.0), torn = 0.35 * (lace2 - 0.5), b0 = 1.0 - smoothstep(far0b - 3.0, far0b + 2.0, s), b1 = 1.0 - smoothstep(far1b - 3.0, far1b + 2.0, s), near1 = smoothstep(0.0, 5.0, s);
+            const float roll = max(b0 * (1.0 - smoothstep(0.10, 0.24, f + 0.16 * torn)), b1 * smoothstep(0.945, 0.985, f + 0.05 * torn)), trail = b0 * 1.0 * exp(-max(f - 0.14, 0.0) / 0.34), old = 0.26 * smoothstep(0.45, 0.8, broad) * (1.0 - smoothstep(45.0, 80.0, s)) + 0.30 * (1.0 - near1);
+            const float cover = max(max(roll * 1.12, trail), old); white = smoothstep(-soft1, soft1, lace - 1.0 + cover) * smoothstep(0.02, 0.14, cover);
+            const float under = b1 * smoothstep(0.80, 0.95, f) * (1.0 - smoothstep(0.945, 0.985, f)); c *= 1.0 - 0.22 * under; if (roll > 0.02) white *= 1.0 - 0.16 * smoothstep(0.94, 0.99, f) * (0.5 + lace); }
+        c = mix(c, float3(0.945, 0.958, 0.962) * mix(float3(0.62, 0.67, 0.75), float3(1.0), shade), clamp(white, 0.0, 0.96));
+        return float4(clamp(c, 0.0, 1.0), zone); }
+    // is it the pictures' own sand? (warm, never green; a shadow on it is still sand, a stone's dark side or a stalk is not)
+    static inline float co_sandy(float3 c) { const float l = dot(c, float3(0.3, 0.6, 0.1)); return smoothstep(0.015, 0.045, c.r - c.b) * smoothstep(-0.035, -0.005, c.r - c.g) * (1.0 - smoothstep(0.13, 0.20, c.r - c.g)) * smoothstep(0.24, 0.36, l); }
+    static inline float co_sun(float3 c) { return smoothstep(0.36, 0.60, dot(c, float3(0.3, 0.6, 0.1))); }
+    // looking round: over what the pictures left. sea: the water they show and how much of the pixel it is; mean: what stands before it (by its own part), its trust; near: one over how far that is
+    static inline float4 co_round(float3 v, float2 dx, float2 dy, float4 sea, float4 mean, float near, constant WTU &u, texture2d<half> map, texture2d<half> waves, texture2d<float> coast, texture2d<half> grit) {
+        const bool open = mean.w <= 0.0 || mean.w < u.live.z; const float part = sea.w; const float3 seen = mean.xyz / max(1.0 - part, 0.05); const float z = u.eye.z + v.z / max(near, 1e-5);
+        float k = open ? 1.0 - smoothstep(0.040, 0.055, near) : 0.0; if (!open && part < 0.99 && near < 0.034 && z < 5.0) k = max(co_sandy(seen) * (1.0 - smoothstep(4.4, 5.0, z)), pb_wet(seen) * (1.0 - smoothstep(0.8, 1.3, z))) * (1.0 - smoothstep(0.029, 0.034, near));
+        // (and what is seen through leaves close by: blades and the old water in one pixel. As much of it as is turquoise is the water)
+        if (!open && part < 0.99 && k < 0.99 && near < 0.13) { const float blue = min(seen.y, seen.z) - seen.x; k = max(k, smoothstep(0.03, 0.16, blue) * smoothstep(0.30, 0.45, dot(seen, float3(0.3, 0.6, 0.1)))); if (near < 0.055) k = max(k, smoothstep(0.70, 0.85, min(seen.x, min(seen.y, seen.z))) * (1.0 - smoothstep(0.045, 0.055, near))); }
+        if (part + k <= 0.004) return mean; const float a = part + (1.0 - part) * k, sun = open || z < 1.3 ? 1.0 : mix(1.0, co_sun(seen), k * (1.0 - part)); const float4 r = co_shore(v, dx, dy, sun, part > 0.02 ? sea.xyz : float3(0.3, 0.5, 0.6), u, map, waves, coast, grit) * float4(1.0, 1.0, 1.0, u.live.x); if (r.w <= 0.0) return float4(mean.xyz + sea.xyz * part, mean.w);
+        const float3 was = mean.xyz + sea.xyz * part, now = mean.xyz * (1.0 - k) + r.xyz * a; return float4(mix(was, now, mean.w <= 0.0 ? 1.0 : r.w), mean.w > 0.0 ? mean.w : 1.0); }
+    // at speed: over the pictures' own shore, told by its colour alone (what stands before it, by the depth test). other: how much of the second view shows it too
+    static inline float4 co_over(float3 v, float2 dx, float2 dy, float3 seen, float other, constant WTU &u, texture2d<half> map, texture2d<half> waves, texture2d<float> coast, texture2d<half> grit) {
+        const float sand = co_sandy(seen), wet = pb_wet(seen), k = max(sand, wet) * other * u.live.x; if (k <= 0.004) return float4(0.0);
+        const float4 c = co_shore(v, dx, dy, mix(1.0, co_sun(seen), sand * (1.0 - wet)), seen, u, map, waves, coast, grit); return float4(c.xyz, c.w * k); }
+    // (:coast)
+    fragment WTO wt_frag(PBF in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], texture2d<half> waves [[texture(2)]], texture2d<float> coast [[texture(3)]], texture2d<half> grit [[texture(4)]], half4 sea [[color(0)]], half4 mean [[color(1)]], half2 w [[color(3)]]) {
         constexpr sampler sm(filter::linear, mip_filter::linear, address::clamp_to_edge), ss(filter::linear, address::clamp_to_edge);
         float2 e = float2(in.position.x / d.ahead.w * 2.0 - 1.0, 1.0 - in.position.y / d.right.w * 2.0); float3 v = d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y; float far = (u.eye.z - 0.1) / max(-v.z, 1e-5);
         float2 p = u.eye.xy + v.xy * far, dx = dfdx(p), dy = dfdy(p); WTO o; o.mean = mean; if (v.z > -1.2e-3) return o;
+        if (d.up.w > 0.5 && u.live.w > 15.5) { o.mean = half4(co_round(v, dx, dy, float4(sea), float4(mean), float(w.x), u, map, waves, coast, grit)); return o; }          // (the beach and the sea of 26 December; what follows is the one before it: -beach-old)
         if (d.up.w > 0.5) {          // (sh_lay has said, picture by picture, how much of the pixel is water and what stands before it)
             const float part = float(sea.a); const bool open = mean.a <= 0.0h || float(mean.a) < u.live.z; if (part <= 0.004 && !open) return o; float2 at = (p - u.place.xy) * u.place.zw; float D = float(shore.sample(ss, at).r) * 80.0; float3 seen = float3(sea.rgb), both = float3(mean.rgb) + seen * part;
             if (open && (mean.a <= 0.0h || (D > 8.0 && pb_wet(both) * wt_own(far, u) < 0.5))) { const float is = smoothstep(0.0, 1.5, D) * u.live.x; if (is <= 0.004) { o.mean.rgb = half3(both); return o; } float3 base = float3(map.sample(sm, at, level(2.0)).rgb); const float known = smoothstep(-212.0, -180.0, p.x) * smoothstep(3442.0, 3455.0, p.y) * (1.0 - smoothstep(4540.0, 4558.0, p.y)); if (known < 1.0) base = mix(wt_far(normalize(v)), base, known);
@@ -1105,24 +1190,24 @@ final class Playback {
     // it stands in the depth test (the view ahead lies 12 % nearer than it is); it reaches ten kilometres out
     struct WSV { float4 position [[position]]; float3 clip; };          // (clip: the place in the frame by the corners, not by the pixel's number, which under a rate map is another)
     vertex WSV ws_vert(uint i [[vertex_id]], constant float4x4 &vp [[buffer(1)]], constant WTU &u [[buffer(3)]]) {
-        float2 c = float2((i & 1) ? 10000.0 : -10000.0, (i & 2) ? 10000.0 : -10000.0); WSV r; r.position = vp * float4(float3(u.eye.xy + c, 0.1) * 39.3700787, 1.0); r.clip = r.position.xyw; r.position.z = r.position.w * (1.0 - (u.live.w > 7.5 ? 4.25e-4 : 0.0)) - 9.6 * u.live.z * (SEA_LOOSE ? 1.0 : 1.10); return r; }          // (4.25e-4: the further out the more it is put before the pictures' own water, whose depth is rough there: it came through in pale blocks along the horizon)
-    fragment PFM ws_frag(WSV in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], texture2d<half> waves [[texture(2)]], half4 was [[color(0)]]) {
+        float2 c = float2((i & 1) ? 10000.0 : -10000.0, (i & 2) ? 10000.0 : -10000.0); WSV r; r.position = vp * float4(float3(u.eye.xy + c, 0.1) * 39.3700787, 1.0); r.clip = r.position.xyw; r.position.z = r.position.w * (1.0 - (u.live.w > 7.5 ? 4.25e-4 : 0.0)) - 9.6 * u.live.z * (SEA_LOOSE ? 1.0 : (u.live.w > 15.5 ? 1.34 : 1.10)); return r; }          // (4.25e-4: the further out the more it is put before the pictures' own water, whose depth is rough there: it came through in pale blocks along the horizon)
+    fragment PFM ws_frag(WSV in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], texture2d<half> waves [[texture(2)]], texture2d<float> coast [[texture(3)]], texture2d<half> grit [[texture(4)]], half4 was [[color(0)]]) {
         constexpr sampler ss(filter::linear, address::clamp_to_edge); float2 e = in.clip.xy / in.clip.z; float3 v = d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y;
-        float2 p = u.eye.xy + v.xy * ((u.eye.z - 0.1) / max(-v.z, 1e-5)), dx = dfdx(p), dy = dfdy(p); PFM o; o.colour = was; if (v.z > -1.2e-3) return o;
+        float2 p = u.eye.xy + v.xy * ((u.eye.z - 0.1) / max(-v.z, 1e-5)), dx = dfdx(p), dy = dfdy(p); PFM o; o.colour = was; if (v.z > -1.2e-3) return o; if (u.live.w > 15.5) { const float4 c = co_over(v, dx, dy, float3(was.rgb), 1.0, u, map, waves, coast, grit); if (c.w > 0.004) o.colour = half4(half3(mix(float3(was.rgb), c.xyz, c.w)), was.a); return o; }
         float D = float(shore.sample(ss, (p - u.place.xy) * u.place.zw).r) * 80.0; float3 seen = float3(was.rgb); float is = sw_wet(seen, D) * smoothstep(0.0, 1.5, D) * u.live.x; if (is <= 0.004) return o; is *= wt_sea_only(seen, p, dx, dy, D, u, map);
         o.colour = half4(half3(mix(seen, wt_water(v, p, dx, dy, D, seen, u, map, waves), is)), was.a); return o; }
     // Once more over the mix of the two views. Laid into each view by itself the sheet shows only beside leaves; on the open water the pictures' own came out over it, flat and still, with live rectangles in it (cloud films of 25 December,
     // 21:00, with the sheet painted red; why is not known yet). Only where both views show the sea: b is still the view ahead alone. -sea-apart-only: not done
-    fragment PFM ws_over(WSV in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], texture2d<half> waves [[texture(2)]], half4 was [[color(0)]], half4 b [[color(1)]]) {
+    fragment PFM ws_over(WSV in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], texture2d<half> waves [[texture(2)]], texture2d<float> coast [[texture(3)]], texture2d<half> grit [[texture(4)]], half4 was [[color(0)]], half4 b [[color(1)]]) {
         constexpr sampler ss(filter::linear, address::clamp_to_edge); float2 e = in.clip.xy / in.clip.z; float3 v = d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y;
         float2 p = u.eye.xy + v.xy * ((u.eye.z - 0.1) / max(-v.z, 1e-5)), dx = dfdx(p), dy = dfdy(p); PFM o; o.colour = was; if (v.z > -1.2e-3) return o; float3 seen = float3(was.rgb), other = float3(b.rgb), off = abs(seen - other);
-        const float both = b.a < 0.1h ? 1.0 : pb_wet(other) * (1.0 - smoothstep(0.12, 0.24, max(off.x, max(off.y, off.z)))); if (both <= 0.004) return o;
+        const float both = b.a < 0.1h ? 1.0 : (u.live.w > 15.5 ? max(pb_wet(other), co_sandy(other)) : pb_wet(other)) * (1.0 - smoothstep(0.12, 0.24, max(off.x, max(off.y, off.z)))); if (both <= 0.004) return o; if (u.live.w > 15.5) { const float4 c = co_over(v, dx, dy, float3(was.rgb), both, u, map, waves, coast, grit); if (c.w > 0.004) o.colour = half4(half3(mix(float3(was.rgb), c.xyz, c.w)), was.a); return o; }
         float D = float(shore.sample(ss, (p - u.place.xy) * u.place.zw).r) * 80.0; float is = both * pb_wet(seen) * smoothstep(0.0, 1.5, D) * u.live.x; if (is <= 0.004) return o; is *= wt_sea_only(seen, p, dx, dy, D, u, map);
         o.colour = half4(half3(mix(seen, wt_water(v, p, dx, dy, D, seen, u, map, waves), is)), was.a); return o; }
     struct PFB { half4 colour [[color(1)]]; };          // (the same into the view ahead's colour)
-    fragment PFB ws_other(WSV in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], texture2d<half> waves [[texture(2)]], half4 was [[color(1)]]) {
+    fragment PFB ws_other(WSV in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], texture2d<half> waves [[texture(2)]], texture2d<float> coast [[texture(3)]], texture2d<half> grit [[texture(4)]], half4 was [[color(1)]]) {
         constexpr sampler ss(filter::linear, address::clamp_to_edge); float2 e = in.clip.xy / in.clip.z; float3 v = d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y;
-        float2 p = u.eye.xy + v.xy * ((u.eye.z - 0.1) / max(-v.z, 1e-5)), dx = dfdx(p), dy = dfdy(p); PFB o; o.colour = was; if (v.z > -1.2e-3) return o;
+        float2 p = u.eye.xy + v.xy * ((u.eye.z - 0.1) / max(-v.z, 1e-5)), dx = dfdx(p), dy = dfdy(p); PFB o; o.colour = was; if (v.z > -1.2e-3) return o; if (u.live.w > 15.5) { const float4 c = co_over(v, dx, dy, float3(was.rgb), 1.0, u, map, waves, coast, grit); if (c.w > 0.004) o.colour = half4(half3(mix(float3(was.rgb), c.xyz, c.w)), was.a); return o; }
         float D = float(shore.sample(ss, (p - u.place.xy) * u.place.zw).r) * 80.0; float3 seen = float3(was.rgb); float is = sw_wet(seen, D) * smoothstep(0.0, 1.5, D) * u.live.x; if (is <= 0.004) return o; is *= wt_sea_only(seen, p, dx, dy, D, u, map);
         o.colour = half4(half3(mix(seen, wt_water(v, p, dx, dy, D, seen, u, map, waves), is)), was.a); return o; }
     struct SHE { half4 colour [[color(0)]]; float depth [[depth(any)]]; };
