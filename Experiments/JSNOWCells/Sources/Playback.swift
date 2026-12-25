@@ -56,6 +56,7 @@
 //   -no-few-car, -no-kept-sun, -no-half-lit   the live car: every triangle; its own shadow's map in every frame; the sun's shadow looked up on its dark side too (Real.swift; there -car-full, -car-sun-each, -no-wheel-mark)
 //   -look X              the finished picture's film (lk_frag: deeper shade, softer clouds, warm sun against cool shade): 1, 0 without, as before 25 December, 21:00
 //   -lay-plain           looking round, standing or slow: the scenery stretched over the screen by plain mixing, as before 25 December, 21:00 (now by a curve that keeps its fine contrast: sm_lay)
+//   -near-old            the depth the smear and the moved frame go by as before 25 December, 21:30: 12 % too near after 45 % of the way between two pictures, a third too far at the frame's right edge, none where a picture guesses behind things
 //   -move-once           a moved frame is looked up in the old one and smeared in one go: hairs beside trunks, dotted crowns, as before 25 December, 21:00 (now one after the other: sm_move, sm_smear2; the smear looks twice as often where it crosses edges)
 //   -no-small-smear      the shutter's smear is worked out for every pixel of the screen (now: on as many as the scenery was drawn with, then laid in: sm_smear, sm_lay). Without it neither of the next two
 //   -no-way-rate         the scenery of the road's two views with every pixel at the frame's edges too, where the smear hides them (Rate.swift)
@@ -1830,6 +1831,7 @@ final class Playback {
     private static func fastKey(_ kind: Int, _ rim: Bool, _ to: Int, _ deep16: Bool) -> Int { return kind * 16 + (rim ? 8 : 0) + to * 2 + (deep16 ? 1 : 0) }
     /// The live sea goes into every picture by itself, not over their mix. -sea-over-mix: as before
     private static let seaApart: Bool = !LaunchArgs.all.contains("-sea-over-mix") && !LaunchArgs.all.contains("-sea-old")
+    private static let nearOld: Bool = LaunchArgs.all.contains("-near-old")
     private static let handOver: Bool = !LaunchArgs.all.contains("-hand-hard")
     private static let fillKey = 4096
     /// Makes them off the main thread (some thirty; the phone keeps them for the next start).
@@ -2094,7 +2096,7 @@ final class Playback {
         enc.setDepthStencilState(dw)
         let va = views[a], vb = views[b]; var w: Float = mixNow; if lone != 0 { w = lone < 0 ? 0 : 1 }
         let one: Bool = new && way.one || new && lone != 0
-        var seaDone = false
+        var seaDone = false; let nearOld: Bool = Playback.nearOld; var whole1: Float = 1, seaNear: Float = 1.22          // (whole1: how near the view behind, and with it the fills, stand in the depth test)
         if shot { }
         else if ringNow != nil { drawRing(enc, vp: vp, ground: carNow.0.z, clock: clock, gust: gust, breeze: breeze, tide: tide) }
         else if !way.sorted, let A = ha, let B = hb, let fileA = A.file, let fileB = B.file {
@@ -2113,6 +2115,7 @@ final class Playback {
             }
             /// Past the rim of both views: from the two pictures before them, the parts that the view behind does not hold.
             func fill(behind: Bool = false) {
+                let near1: Float = nearOld ? 0.7 : 0.95 * whole1, near2: Float = nearOld ? 0.6 : 0.81 * whole1          // (as near as they are, all but a little: with 0.7 and 0.6 the frame's right edge was smeared and moved as if it stood a third further off)
                 guard new, !noFill, let pf = quick[Playback.fillKey + (way.depth16 ? 1 : 0)], let pc = quick[Playback.fillKey + 2 + (way.depth16 ? 1 : 0)], let pk = quick[Playback.fillKey + 4 + (way.depth16 ? 1 : 0)] else { return }
                 let off: Float = simd_dot(lastPlace - va.pos, va.right); if abs(off) < 0.25 && abs(yawOffNow) < 0.03 { return }
                 // the view behind as a camera (inches): inside its frame is what it shows
@@ -2120,7 +2123,7 @@ final class Playback {
                 let seenBy = simd_float4x4(columns: (SIMD4<Float>(r.x, up.x, 0, f.x), SIMD4<Float>(r.y, up.y, 0, f.y), SIMD4<Float>(r.z, up.z, 0, f.z), SIMD4<Float>(-simd_dot(r, at), -simd_dot(up, at), 0, -simd_dot(f, at))))
                 for (n, j) in [a - 1, a - 2].enumerated() where j >= 0 {
                     lock.lock(); let held1: Held? = held[views[j].name]; lock.unlock(); guard let h = held1, h.starts.count == 17 else { continue }
-                    let v: View = views[j]; var u: U = scene(v, n == 0 ? 0.7 : 0.6); say(&u); var mine = SIMD2<Float>(behind ? 0.5 - 0.1 * Float(n) : (n == 0 ? 0.9 : 0.8), behind ? 0.004 : 0.07); enc.setFragmentBytes(&mine, length: 8, index: 2)
+                    let v: View = views[j]; var u: U = scene(v, n == 0 ? near1 : near2); say(&u); var mine = SIMD2<Float>(behind ? 0.5 - 0.1 * Float(n) : (n == 0 ? 0.9 : 0.8), behind ? 0.004 : 0.07); enc.setFragmentBytes(&mine, length: 8, index: 2)
                     enc.setFragmentTexture(behind ? h.behind : h.picture, index: 0); enc.setVertexBuffer(h.pieces, offset: 0, index: 0); let shown = Frame(u.clip, vp, bend: Bend.off ? nil : Bend(u))
                     let W = Float(size.0), H = Float(size.1); let ku: Float = 39.3700787; let sx: SIMD3<Float> = v.right * (2 * tanH / W * ku), sy: SIMD3<Float> = v.up * (-2 * tanV / H * ku)
                     let c0: SIMD4<Float> = seenBy * SIMD4<Float>(sx, 0), c1: SIMD4<Float> = seenBy * SIMD4<Float>(sy, 0), c2: SIMD4<Float> = seenBy * SIMD4<Float>(v.pos * ku, 1), c3: SIMD4<Float> = seenBy * SIMD4<Float>(v.forward * ku, 0)
@@ -2136,9 +2139,10 @@ final class Playback {
                 }
             }
             /// A whole view of a soft pack: what it sees, what lies behind that where it sees nothing (into the colour alone, not into the depth), then the soft edges.
-            func whole(_ h: Held?, _ v: View, _ nearer: Float, _ rims: Int, _ to: Int, behind: Bool, rimsAt: Float? = nil, wet: Bool = false) {
+            // (guess: what lies behind leaves its depth too, a tenth further off than it is, so that edges and fills still go over it. Without, one pixel in twenty was sky for the smear and for the moved frame, and stayed behind as a crumb among leaves that ran)
+            func whole(_ h: Held?, _ v: View, _ nearer: Float, _ rims: Int, _ to: Int, behind: Bool, rimsAt: Float? = nil, wet: Bool = false, guess: Bool = false) {
                 pass(h, v, nearer, 0, 4, rims, to); if let r = rimsAt { pass(h, v, r, 0, 4, 1, to) }
-                if behind { enc.setDepthStencilState(depthLook); pass(h, v, nearer, 5, 5, 2, to == 0 || to == 3 ? 2 : to); enc.setDepthStencilState(dw) }
+                if behind { if !guess { enc.setDepthStencilState(depthLook) }; pass(h, v, guess ? nearer * 0.9 : nearer, 5, 5, 2, to == 0 || to == 3 ? 2 : to); enc.setDepthStencilState(dw) }
                 if wet, h != nil { seaInto(to) }
                 pass(h, v, nearer, 6, 7, rims, to); if let r = rimsAt { pass(h, v, r, 6, 7, 1, to) }
             }
@@ -2148,14 +2152,19 @@ final class Playback {
                 s.lay(enc, p, look, vp: vp, axes: Playback.axes(vp, Float(target.width), Float(target.height)), eye: lastPlace, clock: clock, live: seaIn, cloud: gust.y > 1.5 ? gust.w : 0, nearer: 1.22); enc.setDepthStencilState(dw)
             }
             if softPack && new {
-                if one && w <= 0.0005 { whole(ha, va, 1, 0, 0, behind: true, rimsAt: 0.8036); whole(hb, vb, 0.9, 2, 1, behind: true) }
-                else if one && w >= 0.9995 { whole(hb, vb, 1.12, 0, 1, behind: true); whole(ha, va, 1, 2, 0, behind: true); whole(hb, vb, 1.12, 1, 1, behind: false) }
+                if one && w <= 0.0005 { whole1 = 0.9; whole(ha, va, 1, 0, 0, behind: true, rimsAt: 0.8036); whole(hb, vb, 0.9, 2, 1, behind: true) }
+                else if one && w >= 0.9995 {
+                    // (the view ahead 12 % before the view behind, as ever; but it is the one that is shown, so it stands where it is and the other 12 % behind. Until 25 December, 21:30 it was the other way about, and whatever the frame showed after 45 % of the way
+                    // was smeared, and moved in every second frame, as if it were 12 % nearer than it is. The same tests, the same picture. -near-old: as before)
+                    if nearOld { whole(hb, vb, 1.12, 0, 1, behind: true); whole(ha, va, 1, 2, 0, behind: true); whole(hb, vb, 1.12, 1, 1, behind: false) }
+                    else { whole1 = 1 / 1.12; seaNear = 1.22 / 1.12; whole(hb, vb, 1, 0, 1, behind: true); whole(ha, va, whole1, 2, 0, behind: true); whole(hb, vb, 1, 1, 1, behind: false) }
+                }
                 else if Playback.handOver, !way.depth16, ha != nil, hb != nil, let f = farthest(format), let far = depthFar {
                     // (Andrew, 25 December: trees and plants blink at speed. Both views shared one depth: a leaf of the one before the sky of the other hid that sky, so it stood there whole however little its view counted, and was gone in one
                     // frame as the pair changed: at 300 km/h 28 times a second. Now each view is drawn by itself, whole, the depth emptied between them, and the one goes over into the other. -hand-hard: as before)
                     let wet: Bool = laid && Playback.seaApart; seaDone = wet; whole(hb, vb, 1, 2, 1, behind: true, wet: wet)
                     enc.setRenderPipelineState(f); enc.setDepthStencilState(far); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); enc.setDepthStencilState(dw)
-                    whole(ha, va, 1, 2, 3, behind: true, wet: wet)
+                    whole(ha, va, 1, 2, 3, behind: true, wet: wet, guess: !nearOld)
                 }
                 else { whole(ha, va, 1, 2, 0, behind: true); whole(hb, vb, 1.12, 2, 1, behind: true) }
                 fill()          // (what lies behind is only a guess there and left no depth: it gives way)
@@ -2185,7 +2194,7 @@ final class Playback {
         enc.setDepthStencilState(dn); enc.setRenderPipelineState((ringNow != nil ? pipe("pb_full", "rg_mix", format) : nil) ?? newMix ?? oldMix); enc.setFragmentBytes(&m, length: 16, index: 1)
         if ringNow != nil { var ways: [SIMD4<Float>] = Playback.axes(vp, Float(target.width), Float(target.height)); enc.setFragmentBytes(&ways, length: 48, index: 2) }
         enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
-        if laid, !seaDone, let s = seaSheet, let look = depthLook, let p = pipe("ws_vert", "ws_frag", format) { s.lay(enc, p, look, vp: vp, axes: Playback.axes(vp, Float(target.width), Float(target.height)), eye: lastPlace, clock: clock, live: seaIn, cloud: gust.y > 1.5 ? gust.w : 0, nearer: 1.22) }
+        if laid, !seaDone, let s = seaSheet, let look = depthLook, let p = pipe("ws_vert", "ws_frag", format) { s.lay(enc, p, look, vp: vp, axes: Playback.axes(vp, Float(target.width), Float(target.height)), eye: lastPlace, clock: clock, live: seaIn, cloud: gust.y > 1.5 ? gust.w : 0, nearer: seaNear) }
         }
         if shot || open > 0 {
             if !shot {
