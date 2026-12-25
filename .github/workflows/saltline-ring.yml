@@ -32,7 +32,7 @@ jobs:
     timeout-minutes: 340
     strategy:
       fail-fast: false
-      max-parallel: 15          # (of the account's 20: the others' checks must not wait all night)
+      max-parallel: 18          # (of the account's 20: the others' checks must not wait all night)
       matrix: { job: '${{ fromJSON(needs.list.outputs.jobs) }}' }
     env:
       BLENDER: blender-4.2.3-linux-x64
