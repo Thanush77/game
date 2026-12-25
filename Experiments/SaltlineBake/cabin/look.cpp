@@ -32,8 +32,8 @@ static float3 rz_two(float2 a, float2 b, float l, float m, int) { return mix(at_
 static float3 rz_done(float3 c) { return c; }
 #define RZ_HALF .5f
 #ifndef RZ_STEP
-#define RZ_STEP .35f
-#define RZ_SOFT 2.5f
+#define RZ_STEP .05f
+#define RZ_SOFT .8f
 #endif
 inline float2 max(float2 a, float2 b) { return float2(max(a.x, b.x), max(a.y, b.y)); } inline float3 max(float3 a, float3 b) { return float3(max(a.x, b.x), max(a.y, b.y), max(a.z, b.z)); }
 static float EYE[3]; extern "C" void eye(const float *e) { memcpy(EYE, e, 12); }          // (the camera in the car's axes: the mirrors' sharpness asks for it)

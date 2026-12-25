@@ -297,7 +297,7 @@ final class RealCar {
     static inline float3 rz_told(RZS q, float level_, constant RZU &u, RZENV) { return rz_done(rz_two(q.a, q.b, level_, u.turn.z, RZTEX)) * u.turn.w; }
     static inline float3 rz_fast(RZS q, float level_, constant RZU &u, RZENV) {
         float2 g = max(abs(q.da), abs(q.db)) * float2(1536.0, 768.0); float way = min(max(g.x, g.y), 80.0); if (way < 1.5) return rz_told(q, level_, u, RZTEX);
-        float k = way / max(max(g.x, g.y), 1.0), l = max(level_, clamp(log2(way * RZ_STEP), 0.0, RZ_SOFT)); float2 da = q.da * k, db = q.db * k;
+        float k = way / max(max(g.x, g.y), 1.0), l = max(level_, min(way * RZ_STEP, 1.0) + clamp((way - 20.0) * 0.015, 0.0, RZ_SOFT)); float2 da = q.da * k, db = q.db * k;
         return rz_done((rz_two(q.a - da * 0.375, q.b - db * 0.125, l, u.turn.z, RZTEX) + rz_two(q.a + da * 0.125, q.b + db * 0.375, l, u.turn.z, RZTEX)) * RZ_HALF) * u.turn.w;
     }
     /// The light of all sides that falls on a matt surface which looks this way (world's axes): nine numbers for each colour, worked out beforehand; without them the panoramas' softest step is asked.
@@ -403,8 +403,8 @@ final class RealCar {
     static let around = """
     #define RZENV texture2d<half> envA, texture2d<half> envB, sampler wrap, texture3d<half> nearMap, sampler edge
     #define RZTEX envA, envB, wrap, nearMap, edge
-    #define RZ_STEP 0.35
-    #define RZ_SOFT 2.5
+    #define RZ_STEP 0.05          // (how soft for so many pixels of way: the first step of a panorama is 3 pixels soft, the second 14: more than that and trees at 150 km/h were one green)
+    #define RZ_SOFT 0.8
     #define RZ_HALF 0.5h
     static inline float rz_near(float2 uv, float at, texture2d<half> envA, texture2d<half> envB, sampler wrap, texture3d<half> nearMap, sampler edge) { return float(nearMap.sample(edge, float3(uv, at), level(0.0)).r) * 0.3; }          // (one over so many metres sideways of the road)
     static inline half3 rz_two(float2 a, float2 b, float level_, float mix_, texture2d<half> envA, texture2d<half> envB, sampler wrap, texture3d<half> nearMap, sampler edge) { return mix(envA.sample(wrap, a, level(level_)).rgb, envB.sample(wrap, b, level(level_)).rgb, half(mix_)); }
