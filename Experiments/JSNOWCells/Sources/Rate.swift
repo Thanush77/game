@@ -27,14 +27,14 @@ final class RoadRate {
         guard device.supportsRasterizationRateMap(layerCount: 1), wide >= 1200, high >= 600 else { return nil }
         var made: [Step] = [], names: [String] = []; let tanX: Float = 0.7496, tanY: Float = tanX * Float(high) / Float(wide); let halfW: Float = Float(wide) * 0.5, halfH: Float = Float(high) * 0.5
         for o in RoadRate.opens {
-            let nx = 12, ny = 12; let layer = MTLRasterizationRateLayerDescriptor(sampleCount: MTLSize(width: nx, height: ny, depth: 1))
+            let nx = 12, ny = 12; let layer = MTLRasterizationRateLayerDescriptor(sampleCount: MTLSize(width: nx, height: ny, depth: 1)); let across: UnsafeMutablePointer<Float> = layer.horizontalSampleStorage, down: UnsafeMutablePointer<Float> = layer.verticalSampleStorage          // (plain numbers: what the array beside them takes is not the same in every Xcode)
             for i in 0..<nx {
                 let off: Float = RoadRate.away(i, nx, RoadRate.middle.x), right: Bool = Float(i) / Float(nx) > RoadRate.middle.x; let beside: Float = right ? 8 : 14
-                let r: Float = RoadRate.need(off, tan: tanX, beside: beside, open: o, half: halfW, floor: 0.5); layer.horizontal[i] = NSNumber(value: r)
+                let r: Float = RoadRate.need(off, tan: tanX, beside: beside, open: o, half: halfW, floor: 0.5); across[i] = r
             }
             for i in 0..<ny {
                 let off: Float = RoadRate.away(i, ny, RoadRate.middle.y), below: Bool = Float(i) / Float(ny) > RoadRate.middle.y; let beside: Float = below ? 1.9 : 7
-                let r: Float = RoadRate.need(off, tan: tanY, beside: beside, open: o, half: halfH, floor: 0.55); layer.vertical[i] = NSNumber(value: r)
+                let r: Float = RoadRate.need(off, tan: tanY, beside: beside, open: o, half: halfH, floor: 0.55); down[i] = r
             }
             let d = MTLRasterizationRateMapDescriptor(); d.screenSize = MTLSize(width: wide, height: high, depth: 0); d.setLayer(layer, at: 0); d.label = "the way's pixels"
             guard let map = device.makeRasterizationRateMap(descriptor: d) else { return nil }
