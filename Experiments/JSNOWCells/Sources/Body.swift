@@ -318,7 +318,7 @@ extension Playback {
         RealCar.cloud = Playback.cloud(now.0.x, now.0.y, Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 3600))); let around = real?.around(now.0); let live: Bool = around != nil          // (lit live, none of the pictures is asked: Real.swift)
         if b.second && !there && !live { askHigh(b) }
         if two.isEmpty && !there && !live { return false }
-        let rear: Float = two.isEmpty ? 0 : (there ? 1 - soft((off - 6) / 10) : 1); let mix: Float = carPair?.2 ?? 0; let empty = sunOf(nil, now, rear: false)
+        let rear: Float = two.isEmpty && !(live && carPair != nil) ? 0 : (there ? 1 - soft((off - 6) / 10) : 1); let mix: Float = carPair?.2 ?? 0; let empty = sunOf(nil, now, rear: false)
         for k in 0..<2 {
             guard !live, two.count == 2, let m = two[k].1.mesh else { suns.append(empty); continue }; let share: Float = rear * (k == 0 ? 1 - mix : mix); suns.append(sunOf(two[k].0, now, rear: true)); if share < 0.002 { continue }
             let p = rearPic(two[k].0); guard let map = b.map(cb, p, behind: true) else { return false }; maps[k] = map; pictures[k] = two[k].1.picture; first = first ?? two[k].0
