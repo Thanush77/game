@@ -1,5 +1,13 @@
 # STATE, 26 December, 00:50 (read this first)
 
+STATE 26 December, 02:50 (saltline-bake, code v31 on the Mac; iPhone locked itself at 00:02, only Andrew can unlock it: nothing since then is seen on the phone)
+MERGED since 01:00: beach round two (coast.bin 4,377,332 bytes, code and file belong together), swipe at speed (-no-lead, -swipe-soft = before), poles behind the bend signs whole again (tags-8 second round, 703 pictures; -no-veil), the picture down the road always among the nine.
+FOUND: the yellow bend signs taken out on 25 December took the poles behind them along (pole ends in mid-air over the sea, 690 m; on the phone since 17:45). Not the sea's fault. clean.py: give_back, mark 4 = veil.
+FOUND: with nine pictures round the car a wedge beside straight ahead was empty at some places (4.5 % of the frame at film metre 85 to 97). Mended.
+SCAN of the whole kilometre in the CPU renderer (160 places, eight looks each): 0.16 % of the frame is empty on average, nearly all the verge at the car, which the app covers with its own pictures looking down; the bus shelter is whole from all sides.
+CLOUD CHIP: white scraps along the rail before the jungle and black squares straight ahead are the cloud chip's fault: the phone is clean at the same places.
+OPEN: a small kink in one palm's trunk at 690 m; handover from place to place every 3 m (1.6 % of the picture changes); all numbers on the phone (GPU, heat, late frames) for everything since 00:02. The Mac's disk has only 1.9 GB left.
+
 DONE since 00:30, all merged in saltline-bake: tags-8 (the pictures' vote, 7 % of all pieces gone), new beach (coast.bin), reflections from one unrolled picture (car-world.bin), the fillers round the car by the car's place alone (jumps a degree of swipe 1.07 -> 0.012 % in the local renderer; -shots-choose: as before), a warm phone draws the smeared edges coarser (-no-warm-way). Data files are on the Mac (playback-car) and in the car-files branch; LOOK360_KM has 2412269.
 ON THE MAC: v27 being compiled (without the warm way); next `bash /tmp/pack.sh vN` + put2 (see HANDOVER of the lane) for the newest.
 TO DO: look at the cloud film sim-try/merge25 (125, 395, 690 m; 60 and 250 km/h); helpers' last hand-ins 02:30 and 05:00 (beach a57aef15a34998823, car a6a047cc7b6a4b4a0, load aaa4960325a354a90); when the phone is unlocked: install, films, GPU and heat; HALLOW card; Telegram: `plan` and `send` once more with a new list (new files); report by 7:25.
