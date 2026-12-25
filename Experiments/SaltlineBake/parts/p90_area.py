@@ -643,7 +643,7 @@ if os.environ.get('AREA') == '1' or LOOK_SCENE:
         bm = bmesh.new(); uvl = bm.loops.layers.uv.new('UVMap'); n_s = 0
         for i in range(2, len(R) - 3):
             h0, h1 = R[i - 2][3], R[i + 2][3]; turn = math.atan2(math.sin(h1 - h0), math.cos(h1 - h0)) / 20.0       # radians a metre
-            if abs(turn) < 0.0013 or i % 4: continue                                                   # the bends only (this road's tightest is 430 m round), one sign every 20 m
+            if abs(turn) < 0.0013 or i % 4 or os.environ.get('NO_SIGNS') == '1': continue                                                   # the bends only (this road's tightest is 430 m round), one sign every 20 m
             r = R[i]; hd = r[3]; fx, fy = math.cos(hd), math.sin(hd); lx, ly = -fy, fx                  # travel direction, and its left
             out = -1 if turn > 0 else 1                                                                 # a left bend's signs stand on the right
             lat = 1.8 + out * 6.4; x = r[0] + lx * lat; y = r[1] + ly * lat; z = ground_at(x, y, r[2] - 1.2)
