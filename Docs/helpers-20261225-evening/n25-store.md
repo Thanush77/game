@@ -20,3 +20,18 @@ Order for tonight: 1. `plan` (Telegram not touched: are the files the list's?) 2
 ## With 7 GB
 Memory: 1 MB at a time; nothing grows with the game. Disk: 7.0 GB + up to about 0.4 GB for three packs under way; the app asks for 7.6 GB free, and with -store-telegram the Mac's copy lies there as well (14 GB in all).
 Files are fetched WHOLE before the drive; nothing is streamed while driving. The app must stay open and in front: iOS halts it in the background (it goes on from there later).
+
+## The Swift error in 2a59767
+It was real: `ask` had got a first parameter without a name, so the two calls `ask({ ... })` no longer fitted. The next commit (a2789ef6, `ask(within:)`) put it right, and that is the version that was merged; so the Mac built it.
+
+## Tested (cloud Mac, commit 5753314, same files as a2789ef6; made-up level of 26 MB)
+SWIFT OK, 22 shaders, STORE TEST OK (the phone's Store.swift takes all 27 packs the Python wrote, every file the same; the phone sending the same game sends nothing). Sender: all passed but one line, a mistake of the test (it counted the list under the wrong level's name); put right in 313024a1, that line not run again on a Mac.
+Never tried: the phone's app with Telegram itself, `-store-telegram`, the watching in run_saltline.sh play.
+
+## To play from Telegram on the phone, in this order
+1. On the Mac: `TG_SEND` with `check --fetch 3` ends with 0.
+2. A build with these sources and TelegramConfig.plist in its Data folder.
+3. Andrew himself: Settings, Files, TELEGRAM: phone number, code, password.
+4. EXTRA_ARGS: the usual line (it must have `-playback`) plus `-store -store-telegram -store-fetch`; REQUEST `play` (not `auto`). Phone on Wi-Fi and charger, app in front.
+5. EXTRA_ARGS: the usual line plus `-store-telegram` alone (and the film flags); REQUEST `auto`. drive-status.json must say `filesFrom`: "fetched from Telegram".
+6. Then without any of these flags: Settings, Files, REMOVE FROM IPHONE (it removes both copies, after asking Telegram for every pack), close, open: FETCH, PLAY.

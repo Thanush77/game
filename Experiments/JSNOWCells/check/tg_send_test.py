@@ -80,6 +80,7 @@ if shutil.which('zsh') and shutil.which('caffeinate'):
     r, at = lane_run('', {'part': {'9': 'stop ' + str(lane)}}); check(r.returncode == 3 and (lane / 'TG_SEND.part').exists() and not (lane / 'TG_SEND').exists(), 'run_saltline.sh, an empty TG_SEND, stopped: TG_SEND.part'); print(r.stdout[-300:] + r.stderr[-300:])
     r, at = lane_run('beside send --fetch 2\n', {}); t0 = time.time(); check(r.returncode == 0 and 'beside the lane' in r.stdout, 'TG_SEND with "beside": the lane is free at once')
     while time.time() - t0 < 60 and not (lane / 'TG_SEND.done').exists(): time.sleep(0.5)
-    check((lane / 'TG_SEND.done').exists() and not (lane / 'TG_SEND.part').exists() and json.loads((lane / 'tg-send.json').read_text())['packsFetchedBack'] == 2 and sum('list-' in n for n in names(at)) == 1, 'it goes on by itself to the end: TG_SEND.done'); print((lane / 'tg-send.log').read_text()[-900:])
+    check((lane / 'TG_SEND.done').exists() and not (lane / 'TG_SEND.part').exists(), 'it goes on by itself to the end: TG_SEND.done')
+    lists = sum('saltline047c416.store/list-' in json.dumps(m, ensure_ascii=False) for m in held(at)); check(json.loads((lane / 'tg-send.json').read_text())['packsFetchedBack'] == 2 and lists == 1, f'two packs fetched back as asked, {lists} list'); print((lane / 'tg-send.log').read_text()[-900:])
 else: print('left out: run_saltline.sh (no zsh or caffeinate here)')
 print('SENDER TEST OK' if not failed else f'SENDER TEST: {failed} FAILED'); sys.exit(1 if failed else 0)
