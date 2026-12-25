@@ -28,6 +28,7 @@ jobs:
         run: |
           mkdir -p ~/out; xcodebuild -version | tee ~/xcode.txt
           python3 Experiments/JSNOWCells/check/check.py ~/out/swift.txt || true
+          python3 Experiments/JSNOWCells/check/load_bench.py > ~/out/bench.txt 2>&1 || true
           python3 Experiments/JSNOWCells/metal_check.py Experiments/JSNOWCells/Sources > ~/out/metal.txt 2>&1 || true
           # the files' way to Telegram and back (Store.swift with a folder in Telegram's place), and SALTLINE's card for HALLOW (built whole, not signed)
           Experiments/JSNOWCells/check/store_test.sh ~/out/store.txt > /dev/null 2>&1 || true
