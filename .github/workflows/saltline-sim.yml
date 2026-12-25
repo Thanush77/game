@@ -10,7 +10,7 @@ permissions:
 concurrency: { group: 'saltline-sim-${{ github.ref_name }}', cancel-in-progress: true }
 jobs:
   film:
-    strategy: { fail-fast: false, matrix: { mac: [macos-26, macos-15] } }          # (either may have no machine free: two tries)
+    strategy: { fail-fast: false, matrix: { mac: [macos-26] } }          # (one machine each: five helpers share the five Macs; "not acquired": push again)
     runs-on: ${{ matrix.mac }}
     timeout-minutes: 90
     steps:
