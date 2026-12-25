@@ -362,11 +362,12 @@ extension Playback {
         let x0: Int = max(0, Int(max(0, lo.x)) - 4), y0: Int = max(0, Int(max(0, lo.y)) - 4), x1: Int = min(target.width, Int(max(0, min(hi.x, W))) + 5), y1: Int = min(target.height, Int(max(0, min(hi.y, H))) + 5)
         if x1 <= x0 || y1 <= y0 { b.box = MTLScissorRect(x: 0, y: 0, width: 1, height: 1) } else { b.box = MTLScissorRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0) }
         if let r = real, let env = around {          // (lit live: Real.swift)
+            r.useLess = way.fewCar; r.keepSun = way.keptSun; r.litAll = !way.halfLit
             var u = r.say(body: body, stand: frame, spin: SIMD4<Float>(w.x, w.y, min(w.z, 0.63), 0), eye: SIMD3<Float>(from.x, from.y, from.z), sun: SIMD3<Float>(sun.x, sun.y, sun.z), shines: carShadow != nil, yaw: now.1, between: env.2, road: suns[2], lamps: SIMD4<Float>(ku.b.x, ku.b.y, hot.x, hot.y))
             // (nothing about it has changed since it was drawn: the same picture once more. Its own shadow map also when only the camera moves)
-            if carTurn { let still: Bool = speed < 0.25 && way.keepCar; carSame = still && r.same(u, from: env.0, env.1) && b.isLike(target); shadeSame = still && r.sameShade(u) }
+            if carTurn { let still: Bool = speed < 0.25 && way.keepCar; carSame = still && r.same(u, from: env.0, env.1) && b.isLike(target); shadeSame = still && r.sameShade(u) || r.nearShade(u) }
             if carSame { b.box = b.boxDrawn; carKept += 1; return true }
-            if !shadeSame { r.shadow(cb, &u, body: b) }; r.remember(u, from: env.0, env.1); b.boxDrawn = b.box; b.tight = way.smallCar
+            if !shadeSame { r.shadow(cb, &u, body: b) } else { r.asShaded(&u) }; r.remember(u, from: env.0, env.1); b.boxDrawn = b.box; b.tight = way.smallCar
             return b.draw(cb, like: target, says: all, pictures: pictures, maps: maps, sunRoad: nil, sunPart: nil) { enc in r.draw(enc, u, env.0, env.1, road: self.sunRoad ?? self.blank, body: b) }
         }
         b.tight = way.smallCar; real?.forget(); return b.draw(cb, like: target, says: all, pictures: pictures, maps: maps, sunRoad: sunRoad ?? blank, sunPart: sunPart ?? blank)
