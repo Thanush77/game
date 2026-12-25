@@ -18,21 +18,23 @@ final class RoadRate {
 
     /// How many of the pixels a place needs that is `off` of the frame's half (0: the middle of the way) from where the road runs to, with things at least `beside` metres away from the camera's line.
     static func need(_ off: Float, tan: Float, beside: Float, open: Float, half: Float, floor: Float) -> Float {
-        let t: Float = off * tan; let smear: Float = open * t * t * (half / tan) / beside          // (pixels, while the shutter is open)
-        return max(floor, 1 / (1 + 0.035 * strong * max(0, smear - 1)))
+        let t: Float = off * tan, perTan: Float = half / tan; let way: Float = open * t * t; let smear: Float = way * perTan / beside          // (pixels, while the shutter is open)
+        let over: Float = max(0, smear - 1); let hidden: Float = 0.035 * strong * over; let keep: Float = 1 / (1 + hidden); return max(floor, keep)
     }
+    /// How far zone i of n begins from the middle of the way, in halves of the frame (0: the middle lies in it).
+    private static func away(_ i: Int, _ n: Int, _ m: Float) -> Float { let a: Float = Float(i) / Float(n), b: Float = Float(i + 1) / Float(n); if a > m { return (a - m) * 2 }; if b < m { return (m - b) * 2 }; return 0 }
     init?(device: MTLDevice, wide: Int, high: Int) {
         guard device.supportsRasterizationRateMap(layerCount: 1), wide >= 1200, high >= 600 else { return nil }
-        var made: [Step] = []; let tanX: Float = 0.7496, tanY: Float = tanX * Float(high) / Float(wide)
+        var made: [Step] = [], names: [String] = []; let tanX: Float = 0.7496, tanY: Float = tanX * Float(high) / Float(wide); let halfW: Float = Float(wide) * 0.5, halfH: Float = Float(high) * 0.5
         for o in RoadRate.opens {
             let nx = 12, ny = 12; let layer = MTLRasterizationRateLayerDescriptor(sampleCount: MTLSize(width: nx, height: ny, depth: 1))
             for i in 0..<nx {
-                let a: Float = Float(i) / Float(nx), b: Float = Float(i + 1) / Float(nx), m: Float = RoadRate.middle.x; let off: Float = a > m ? (a - m) * 2 : (b < m ? (m - b) * 2 : 0)
-                layer.horizontal[i] = NSNumber(value: RoadRate.need(off, tan: tanX, beside: a > m ? 8 : 14, open: o, half: Float(wide) * 0.5, floor: 0.5))
+                let off: Float = RoadRate.away(i, nx, RoadRate.middle.x), right: Bool = Float(i) / Float(nx) > RoadRate.middle.x; let beside: Float = right ? 8 : 14
+                let r: Float = RoadRate.need(off, tan: tanX, beside: beside, open: o, half: halfW, floor: 0.5); layer.horizontal[i] = NSNumber(value: r)
             }
             for i in 0..<ny {
-                let a: Float = Float(i) / Float(ny), b: Float = Float(i + 1) / Float(ny), m: Float = RoadRate.middle.y; let off: Float = a > m ? (a - m) * 2 : (b < m ? (m - b) * 2 : 0)
-                layer.vertical[i] = NSNumber(value: RoadRate.need(off, tan: tanY, beside: a > m ? 1.9 : 7, open: o, half: Float(high) * 0.5, floor: 0.55))
+                let off: Float = RoadRate.away(i, ny, RoadRate.middle.y), below: Bool = Float(i) / Float(ny) > RoadRate.middle.y; let beside: Float = below ? 1.9 : 7
+                let r: Float = RoadRate.need(off, tan: tanY, beside: beside, open: o, half: halfH, floor: 0.55); layer.vertical[i] = NSNumber(value: r)
             }
             let d = MTLRasterizationRateMapDescriptor(); d.screenSize = MTLSize(width: wide, height: high, depth: 0); d.setLayer(layer, at: 0); d.label = "the way's pixels"
             guard let map = device.makeRasterizationRateMap(descriptor: d) else { return nil }
@@ -40,19 +42,19 @@ final class RoadRate {
             func into(_ x: Float, _ y: Float) -> SIMD2<Float> { let c: MTLCoordinate2D = map.physicalCoordinates(screenCoordinates: MTLCoordinate2D(x: x, y: y), layer: 0); return SIMD2<Float>(c.x, c.y) }
             func out(_ x: Float, _ y: Float) -> SIMD2<Float> { let c: MTLCoordinate2D = map.screenCoordinates(physicalCoordinates: MTLCoordinate2D(x: x, y: y), layer: 0); return SIMD2<Float>(c.x, c.y) }
             // round the middle a column must be a column: the frame is moved by the part of a pixel that is missing to that
-            let W = Float(wide), H = Float(high); let mid = SIMD2<Float>((RoadRate.middle.x * W).rounded(.down) + 0.5, (RoadRate.middle.y * H).rounded(.down) + 0.5)
-            let at: SIMD2<Float> = into(mid.x, mid.y), further: SIMD2<Float> = into(mid.x + 90, mid.y + 40); if abs(further.x - at.x - 90) > 0.02 || abs(further.y - at.y - 40) > 0.02 { return nil }          // (not whole ones there: better not at all)
-            let shift = SIMD2<Float>((at.x - 0.5).rounded() + 0.5 - at.x, (at.y - 0.5).rounded() + 0.5 - at.y)
+            let W = Float(wide), H = Float(high); let midX: Float = (RoadRate.middle.x * W).rounded(.down) + 0.5, midY: Float = (RoadRate.middle.y * H).rounded(.down) + 0.5; let mid = SIMD2<Float>(midX, midY)
+            let at: SIMD2<Float> = into(mid.x, mid.y), further: SIMD2<Float> = into(mid.x + 90, mid.y + 40); let offX: Float = further.x - at.x - 90, offY: Float = further.y - at.y - 40; if abs(offX) > 0.02 || abs(offY) > 0.02 { return nil }          // (not whole ones there: better not at all)
+            let wholeX: Float = (at.x - 0.5).rounded() + 0.5, wholeY: Float = (at.y - 0.5).rounded() + 0.5; let shift = SIMD2<Float>(wholeX - at.x, wholeY - at.y)
             var f = [Float](), b = [Float](); f.reserveCapacity(wide + high + 2); b.reserveCapacity(size.width + size.height)
-            for x in 0...wide { f.append(into(max(0, min(W, Float(x) + shift.x)), mid.y).x) }; for y in 0...high { f.append(into(mid.x, max(0, min(H, Float(y) + shift.y))).y) }
-            for x in 0..<size.width { b.append(out(Float(x) + 0.5, at.y).x - shift.x) }; for y in 0..<size.height { b.append(out(at.x, Float(y) + 0.5).y - shift.y) }
+            for x in 0...wide { let q: Float = max(0, min(W, Float(x) + shift.x)); f.append(into(q, mid.y).x) }; for y in 0...high { let q: Float = max(0, min(H, Float(y) + shift.y)); f.append(into(mid.x, q).y) }
+            for x in 0..<size.width { let q: SIMD2<Float> = out(Float(x) + 0.5, at.y); b.append(q.x - shift.x) }; for y in 0..<size.height { let q: SIMD2<Float> = out(at.x, Float(y) + 0.5); b.append(q.y - shift.y) }
             guard let fb = device.makeBuffer(bytes: f, length: f.count * 4, options: .storageModeShared), let bb = device.makeBuffer(bytes: b, length: b.count * 4, options: .storageModeShared) else { return nil }
-            made.append(Step(open: o, map: map, wide: size.width, high: size.height, shift: shift, forward: fb, back: bb, share: Float(size.width * size.height) / (W * H)))
+            let share: Float = Float(size.width * size.height) / (W * H); made.append(Step(open: o, map: map, wide: size.width, high: size.height, shift: shift, forward: fb, back: bb, share: share)); names.append("\(size.width) x \(size.height)")
         }
-        steps = made; says = made.map { "\($0.wide) x \($0.high)" }.joined(separator: ", ")
+        steps = made; says = names.joined(separator: ", ")
     }
     /// The map for this shutter: it changes to a coarser one as soon as that is right, back a little later, so that it does not go to and fro.
     func choose(_ open: Float, before: Int) -> Int {
-        var k = -1; for (i, s) in steps.enumerated() where open >= s.open * (i <= before ? 0.88 : 1) { k = i }; return k
+        var k: Int = -1; for i in 0..<steps.count { let least: Float = i <= before ? steps[i].open * 0.88 : steps[i].open; if open >= least { k = i } }; return k
     }
 }

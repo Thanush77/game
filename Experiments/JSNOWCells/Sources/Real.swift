@@ -161,9 +161,9 @@ final class RealCar {
     /// The same while the car drives (25 December): moved by less than half of one of its 5 mm points it is not drawn afresh. Wheels that turn fast do not count: from one frame to the next their spokes stand anywhere.
     func nearShade(_ u: U) -> Bool {
         guard let o = shaded, keepSun, !RealCar.sunEach, u.spin.z > 0.05, o.spin.z > 0.05 else { return false }
-        for (p, q) in [(o.shadeX, u.shadeX), (o.shadeY, u.shadeY), (o.shadeZ, u.shadeZ)] where RealCar.apart(p, q, 2e-4) { return false }
-        for (p, q) in [(o.wheelX, u.wheelX), (o.wheelY, u.wheelY), (o.wheelZ, u.wheelZ), (o.headX, u.headX), (o.headY, u.headY), (o.headZ, u.headZ), (o.steer, u.steer)] where RealCar.apart(p, q, 5e-3) { return false }
-        return abs(o.frame.x + o.frame.y - u.frame.x - u.frame.y) < 0.03
+        let a: [SIMD4<Float>] = [o.shadeX, o.shadeY, o.shadeZ], b: [SIMD4<Float>] = [u.shadeX, u.shadeY, u.shadeZ]; for k in 0..<3 { if RealCar.apart(a[k], b[k], 2e-4) { return false } }
+        let c: [SIMD4<Float>] = [o.wheelX, o.wheelY, o.wheelZ, o.headX, o.headY, o.headZ, o.steer], d: [SIMD4<Float>] = [u.wheelX, u.wheelY, u.wheelZ, u.headX, u.headY, u.headZ, u.steer]; for k in 0..<7 { if RealCar.apart(c[k], d[k], 5e-3) { return false } }
+        let was: Float = o.frame.x + o.frame.y, now: Float = u.frame.x + u.frame.y; return abs(was - now) < 0.03
     }
     /// (the map of before is looked up as it was drawn)
     func asShaded(_ u: inout U) { if let o = shaded { u.shadeX = o.shadeX; u.shadeY = o.shadeY; u.shadeZ = o.shadeZ } }
@@ -191,7 +191,7 @@ final class RealCar {
         enc.setRenderPipelineState(paint); enc.setDepthStencilState(body.nearer); if solid0 > 0 { enc.drawIndexedPrimitives(type: .triangle, indexCount: solid0, indexType: .uint32, indexBuffer: list, indexBufferOffset: 0) }
         // what turns: slowly, as it stands; fast, four times on its way through the open shutter, each time in one of a pixel's four samples
         let wide: Float = u.spin.z
-        sentTriangles = (solid0 + turning0 * (wide < 0.05 ? 1 : 4) + clear0) / 3
+        let times: Int = wide < 0.05 ? 1 : 4; let sent: Int = solid0 + turning0 * times + clear0; sentTriangles = sent / 3
         if turning0 == 0 { } else if wide < 0.05 { u.frame.z = 0; enc.setVertexBytes(&u, length: n, index: 1); enc.drawIndexedPrimitives(type: .triangle, indexCount: turning0, indexType: .uint32, indexBuffer: list, indexBufferOffset: solid0 * 4) }
         else if marks, let m = marker, let on = marking, let by = marked {          // (in a pixel's sample k stands the wheel k quarters on its way: the samples are marked first, where the four wheels can be, then each drawing fills its own)
             enc.setRenderPipelineState(m); enc.setDepthStencilState(on); for k in 0..<4 { var one = UInt32(1) << UInt32(k); enc.setFragmentBytes(&one, length: 4, index: 4); enc.setStencilReferenceValue(UInt32(k) + 1); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 36, instanceCount: 4) }
@@ -344,7 +344,8 @@ final class CarLess {
         func n(_ k: String) -> Int { return (j[k] as? NSNumber)?.intValue ?? 0 }; func f(_ k: String) -> Float { return (j[k] as? NSNumber)?.floatValue ?? 0 }
         let ns: Int = n("solid"), nt: Int = n("turns"), ng: Int = n("glass"), nr: Int = n("rough"), ks: Int = n("sectors"), kr: Int = n("suns")
         guard n("car") == carBytes, n("corners") == corners else { CarLess.says = "of another car3.bin (\(n("car")) against \(carBytes))"; return nil }
-        guard ns > 0, nt > 0, ng > 0, nr > 0, ks > 0, ks <= 64, kr > 0, kr <= 32, bin.count == (ns + nt + ng + nr) * 12 + (ns + nt) * 8 + nr * 4 else { CarLess.says = "numbers: \(ns) \(nt) \(ng) \(nr) \(ks) \(kr) in \(bin.count)"; return nil }
+        let all0: Int = ns + nt + ng + nr, turned0: Int = ns + nt; let whole0: Int = all0 * 12 + turned0 * 8 + nr * 4
+        guard ns > 0, nt > 0, ng > 0, nr > 0, ks > 0, ks <= 64, kr > 0, kr <= 32, bin.count == whole0 else { CarLess.says = "numbers: \(ns) \(nt) \(ng) \(nr) \(ks) \(kr) in \(bin.count)"; return nil }
         near = f("near"); far = f("far"); low = f("low"); high = f("high"); sunHigh = f("sunHigh")
         struct Three { var a: UInt32, b: UInt32, c: UInt32 }
         let made: (MTLBuffer, List, [List], [List], List)? = bin.withUnsafeBytes { (raw: UnsafeRawBufferPointer) -> (MTLBuffer, List, [List], [List], List)? in
@@ -368,7 +369,8 @@ final class CarLess {
         }
         guard let m = made else { CarLess.says = "could not be made"; return nil }
         glass = m.0; glassCount = ng * 3; whole = m.1; sides = m.2; suns = m.3; wholeSun = m.4; CarLess.says = "ready"
-        NSLog("CELLS PLAYBACK the car with less: %lld triangles, %lld to %lld from one side, %lld to %lld for the sun", Int64(ns + nt + ng), Int64((sides.map { $0.count }.min() ?? 0) / 3), Int64((sides.map { $0.count }.max() ?? 0) / 3), Int64((suns.map { $0.count }.min() ?? 0) / 3), Int64((suns.map { $0.count }.max() ?? 0) / 3))
+        var few: Int = Int.max, many: Int = 0; for q in m.2 { few = min(few, q.count / 3); many = max(many, q.count / 3) }
+        NSLog("CELLS PLAYBACK the car with less: %lld triangles, %lld to %lld from one side", Int64(ns + nt + ng), Int64(few), Int64(many))
     }
     private static func turn(_ a: Float, _ n: Int) -> Int { let whole: Float = 2 * Float.pi; var x: Float = a.truncatingRemainder(dividingBy: whole); if x < 0 { x += whole }; return max(0, min(n - 1, Int(x / whole * Float(n)))) }
     /// eye: the camera in the car's own axes (metres; x ahead, y to the left).

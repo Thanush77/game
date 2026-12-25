@@ -1677,6 +1677,7 @@ final class Playback {
         let rate: RoadRate.Step? = shotsNow.isEmpty && small && way.wayRate && open > 1e-4 ? rateFor(open, target) : nil
         rp.colorAttachments[1].texture = other; rp.colorAttachments[1].loadAction = .clear; rp.colorAttachments[1].storeAction = .dontCare; rp.colorAttachments[1].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
         rp.depthAttachment.texture = open > 0 && !hush ? sceneDepth : depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = open > 0 && !hush ? .store : .dontCare; if let r = rate { rp.rasterizationRateMap = r.map }; rp.depthAttachment.clearDepth = 1
+        let rateSize: (Int, Int) = rate == nil ? (target.width, target.height) : (rate!.wide, rate!.high)
         // (a frame of pictures right round the car: its scenery is made in a pass before this one, which goes on from there)
         var shot = false
         if !shotsNow.isEmpty {
@@ -1685,7 +1686,7 @@ final class Playback {
             if restNow, let r = restTex, r === into, restSize == shotSize { shot = true; if lastOne { restKept += 1 } } else {
             piecesDrawn = 0; drawsSent = 0; shot = encodeShots(cb, colour: into, far: sd, vp: vp, ground: carNow.0.z, clock: time, gust: windSays, breeze: blow, tide: swell, keepFar: small ? open > 1e-4 : open > 0 || !way.plain); restSize = shotSize; restTex = shot ? into : nil }
             if !shot { return false }
-            if small, !hush, !smear(cb, from: into, sd, used: shotSize, nil, smearSays(vp, target, open, shotDull, ground: carNow.0.z)) { return false }
+            if small, !hush { let mb: MB = smearSays(vp, target, open, shotDull, ground: carNow.0.z); if !smear(cb, from: into, sd, used: shotSize, nil, mb) { return false } }
             // (it was made a little coarser than the screen; the shutter's drawing lays it into the frame, then come shadow, car and instruments, sharp)
             rp.colorAttachments[0].texture = target; rp.colorAttachments[0].loadAction = .dontCare; rp.depthAttachment.texture = depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .dontCare
         }
@@ -1847,20 +1848,23 @@ final class Playback {
             if !shot {
             if over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }          // (birds and leaves stand in the scenery's depth)
             enc.endEncoding()
-            if small, !hush, let sc = sceneColour, let sz = sceneDepth, !smear(cb, from: sc, sz, used: rate.map { ($0.wide, $0.high) } ?? (target.width, target.height), rate, smearSays(vp, target, open, Playback.dull(w), ground: carNow.0.z)) { return false }
+            if small, !hush, let sc = sceneColour, let sz = sceneDepth {
+                let mb: MB = smearSays(vp, target, open, Playback.dull(w), ground: carNow.0.z); if !smear(cb, from: sc, sz, used: rateSize, rate, mb) { return false }
+            }
             rp.colorAttachments[0].texture = target; rp.colorAttachments[0].loadAction = .dontCare; rp.depthAttachment.texture = depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .dontCare          // (cleared: there is no scenery's depth in it for the car to fail against)
             let r2: MTLRenderPassDescriptor = MTLRenderPassDescriptor(); r2.colorAttachments[0] = rp.colorAttachments[0]; r2.colorAttachments[1] = rp.colorAttachments[1]; r2.depthAttachment = rp.depthAttachment          // (without the meter's marks: those are the first pass's)
             guard let e2 = cb.makeRenderCommandEncoder(descriptor: r2) else { return false }
             enc = e2; enc.label = "shutter, car, instruments"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0)
             }
-            if small, let pf = pipe("pb_full", "sm_lay", format), let from = hush ? (shot ? shotColour : sceneColour) : smearColour {
-                let used: (Int, Int) = shot ? shotSize : (rate.map { ($0.wide, $0.high) } ?? (target.width, target.height)); var mb: MB = smearSays(vp, target, 0, shot ? shotDull : Playback.dull(w), ground: carNow.0.z), q: SMU = smearPlace(used, from, target, rate, sharpen: hush)
+            let scenery: MTLTexture? = shot ? shotColour : sceneColour, laidFrom: MTLTexture? = hush ? scenery : smearColour, dullNow: Float = shot ? shotDull : Playback.dull(w)
+            if small, let pf = pipe("pb_full", "sm_lay", format), let from = laidFrom {
+                let used: (Int, Int) = shot ? shotSize : rateSize; var mb: MB = smearSays(vp, target, 0, dullNow, ground: carNow.0.z), q: SMU = smearPlace(used, from, target, rate, sharpen: hush)
                 enc.setDepthStencilState(dn); enc.setRenderPipelineState(pf); enc.setFragmentBytes(&mb, length: MemoryLayout<MB>.stride, index: 1); enc.setFragmentBytes(&q, length: MemoryLayout<SMU>.stride, index: 2); sayRate(enc, rate)
                 enc.setFragmentTexture(from, index: 0); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); if lastOne { framesBlurred += 1 }
             } else if let pf = (shot && open <= 0 && way.plain ? pipe("pb_full", "pb_lay", format) : nil) ?? pipe("pb_full", "pb_blur", format) {
-                var mb: MB = smearSays(vp, target, open, shot ? shotDull : Playback.dull(w), ground: carNow.0.z)
+                var mb: MB = smearSays(vp, target, open, dullNow, ground: carNow.0.z)
                 enc.setDepthStencilState(dn); enc.setRenderPipelineState(pf); enc.setFragmentBytes(&mb, length: MemoryLayout<MB>.stride, index: 1)
-                enc.setFragmentTexture(shot ? shotColour : sceneColour, index: 0); enc.setFragmentTexture(shot ? shotDepth : sceneDepth, index: 1); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); if lastOne { framesBlurred += 1 }
+                enc.setFragmentTexture(scenery, index: 0); enc.setFragmentTexture(shot ? shotDepth : sceneDepth, index: 1); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); if lastOne { framesBlurred += 1 }
             }
             if shot, over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }
         }
@@ -1925,11 +1929,12 @@ final class Playback {
     private func smearSays(_ vp: simd_float4x4, _ target: MTLTexture, _ open: Float, _ dull: Float, ground: Float) -> MB {
         func row(_ k: Int) -> SIMD3<Float> { return SIMD3<Float>(vp.columns.0[k], vp.columns.1[k], vp.columns.2[k]) }
         let f: SIMD3<Float> = simd_normalize(row(3)), r0: SIMD3<Float> = row(0), u0: SIMD3<Float> = row(1); let r: SIMD3<Float> = r0 / max(simd_length_squared(r0), 1e-6), u: SIMD3<Float> = u0 / max(simd_length_squared(u0), 1e-6)
-        return MB(ahead: SIMD4<Float>(f, noEven ? 0 : dull), right: SIMD4<Float>(r, 1 / max(simd_length_squared(r), 1e-6)), up: SIMD4<Float>(u, 1 / max(simd_length_squared(u), 1e-6)),
-                  way: SIMD4<Float>(wayAhead * open, max(0.8, lastPlace.z - ground)), size: SIMD4<Float>(Float(target.width), Float(target.height), Float(target.width) * 0.04, 39.3700787 / 12))
+        let oneR: Float = 1 / max(simd_length_squared(r), 1e-6), oneU: Float = 1 / max(simd_length_squared(u), 1e-6), up: Float = max(0.8, lastPlace.z - ground), give: Float = noEven ? 0 : dull, wide = Float(target.width)
+        return MB(ahead: SIMD4<Float>(f, give), right: SIMD4<Float>(r, oneR), up: SIMD4<Float>(u, oneU), way: SIMD4<Float>(wayAhead * open, up), size: SIMD4<Float>(wide, Float(target.height), wide * 0.04, 39.3700787 / 12))
     }
     private func smearPlace(_ used: (Int, Int), _ of: MTLTexture, _ target: MTLTexture, _ rate: RoadRate.Step?, sharpen: Bool) -> SMU {
-        let a = Float(used.0), b = Float(used.1); return SMU(used: SIMD4<Float>(a, b, 1 / Float(of.width), 1 / Float(of.height)), even: SIMD4<Float>(a / Float(target.width), b / Float(target.height), rate == nil ? 1 : 0, sharpen ? 1 : 0))
+        let a = Float(used.0), b = Float(used.1), oneW: Float = 1 / Float(of.width), oneH: Float = 1 / Float(of.height), x: Float = a / Float(target.width), y: Float = b / Float(target.height), even: Float = rate == nil ? 1 : 0, crisp: Float = sharpen ? 1 : 0
+        return SMU(used: SIMD4<Float>(a, b, oneW, oneH), even: SIMD4<Float>(x, y, even, crisp))
     }
     private func sayRate(_ enc: MTLRenderCommandEncoder, _ rate: RoadRate.Step?) {
         if nothing == nil { nothing = device.makeBuffer(length: 64, options: .storageModeShared) }
@@ -1947,7 +1952,8 @@ final class Playback {
         guard let to = smearColour, let p = smearPipe, let sm = sampler else { return false }
         let rp = MTLRenderPassDescriptor(); rp.colorAttachments[0].texture = to; rp.colorAttachments[0].loadAction = .dontCare; rp.colorAttachments[0].storeAction = .store; rp.renderTargetWidth = used.0; rp.renderTargetHeight = used.1
         guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }
-        var mb: MB = says, q = SMU(used: SIMD4<Float>(Float(used.0), Float(used.1), 1 / Float(from.width), 1 / Float(from.height)), even: SIMD4<Float>(Float(used.0) / mb.size.x, Float(used.1) / mb.size.y, rate == nil ? 1 : 0, 0))
+        let a = Float(used.0), b = Float(used.1), oneW: Float = 1 / Float(from.width), oneH: Float = 1 / Float(from.height), even: Float = rate == nil ? 1 : 0; let x: Float = a / says.size.x, y: Float = b / says.size.y
+        var mb: MB = says, q = SMU(used: SIMD4<Float>(a, b, oneW, oneH), even: SIMD4<Float>(x, y, even, 0))
         enc.label = "shutter"; enc.setViewport(MTLViewport(originX: 0, originY: 0, width: Double(used.0), height: Double(used.1), znear: 0, zfar: 1)); enc.setRenderPipelineState(p); enc.setFragmentBytes(&mb, length: MemoryLayout<MB>.stride, index: 1); enc.setFragmentBytes(&q, length: MemoryLayout<SMU>.stride, index: 2); sayRate(enc, rate)
         enc.setFragmentTexture(from, index: 0); enc.setFragmentTexture(far, index: 1); enc.setFragmentSamplerState(sm, index: 0); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); enc.endEncoding(); return true
     }
@@ -2008,10 +2014,10 @@ final class Playback {
         if noGlide || costRun || gpuCost { shotGrain = grain }
         else {
             let goal: Float = ringLeaving && speed > 11 && easeNow == 0 && ms < 6 ? 1 : grain
-            if gone > 0.1 { shotGrain = speed < 3 || shotGrain == 0 ? goal : max(goal, min(1, ms < 5.2 ? 1 : goal + 0.1)) }
-            else { let t = Float(gone); shotGrain += max(-0.30 * t, min(0.45 * t, goal - shotGrain)) }
+            if gone > 0.1 { let first: Float = ms < 5.2 ? 1 : min(1, goal + 0.1); let still: Bool = speed < 3 || shotGrain == 0; shotGrain = still ? goal : max(goal, first) }
+            else { let t = Float(gone); let down: Float = -0.30 * t, up: Float = 0.45 * t, off: Float = goal - shotGrain; shotGrain += max(down, min(up, off)) }
         }
-        shotSize = (max(2, Int(Float(target.width) * shotGrain) / 2 * 2), max(2, Int(Float(target.height) * shotGrain) / 2 * 2))
+        let across: Int = Int(Float(target.width) * shotGrain) / 2 * 2, down: Int = Int(Float(target.height) * shotGrain) / 2 * 2; shotSize = (max(2, across), max(2, down))
         if let c = shotColour, c.width == target.width, c.height == target.height, c.pixelFormat == target.pixelFormat { return shotDepth != nil }
         if let q = shotSets[target.width], q.0.height == target.height, q.0.pixelFormat == target.pixelFormat { shotColour = q.0; shotDepth = q.1; return true }
         SLHitch.note("the all-round frame's picture")
