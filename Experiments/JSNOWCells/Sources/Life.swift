@@ -1,5 +1,5 @@
-// SALTLINE: what flies and falls beside the road (24 December 2026): gulls gliding over the beach, one crossing the road now and then, frigate birds high
-// over the sea, butterflies along the green verge, leaves sinking out of the trees. In place of the birds of DriveBirds (-old-birds for those): they were
+// SALTLINE: what flies and falls beside the road (24 December 2026): birds over the beach and the sea (new since 25 December, 22:00: SLBird, bd_vert; at most
+// nine on the whole kilometre, never nearer than 40 m; -no-birds: none, -birds-old: those of 24 December), butterflies along the green verge, leaves sinking out of the trees. In place of the birds of DriveBirds (-old-birds for those): they were
 // flat and black and had no soft edges. Every wing, body and leaf is a ribbon drawn at its true width, a pixel wide at least, its edge fading over a pixel:
 // a bird far off grows faint instead of breaking into dots. Drawn in the pictures' own pass, before their depth is let go, so palms and rails stand in front.
 // One draw, 132 corners each, seldom more than 45 of them. Colours are set for the cloud's pictures (their sun, their haze), not for the old level's light.
@@ -10,8 +10,12 @@ import QuartzCore
 import simd
 
 final class SLLife {
-    /// Andrew, 25 December, 19:37: "the birds are looking fake". None then until there are real ones; -birds: those of 24 December.
-    static let gullsShown: Bool = LaunchArgs.all.contains("-birds")
+    /// Andrew, 25 December, 19:37: "the birds are looking fake". -birds-old: those of 24 December again (and their gull across the road); -no-birds: none at all.
+    static let gullsShown: Bool = LaunchArgs.all.contains("-birds-old")
+    static let birdsShown: Bool = !LaunchArgs.all.contains("-no-birds") && !LaunchArgs.all.contains("-birds-old")
+    /// Toward the sun of the pictures (124 degrees round, 47.9 up, as in Shadow.swift): most birds are seen against it, their wings dark from below.
+    private static let sun: SIMD3<Float> = SIMD3<Float>(-0.3749, 0.5558, 0.7420)
+    private var birds: [SLBird] = [], flock: [LfI] = [], birdTest: MTLDepthStencilState?
     static var shared: SLLife?
     static let on: Bool = !LaunchArgs.all.contains("-no-life") && !LaunchArgs.all.contains("-old-birds") && !LaunchArgs.all.contains("-old-hud")
     struct LfI { var pos: SIMD4<Float>; var rot: SIMD4<Float>; var look: SIMD4<Float> }      // pos: inches, scale (m); rot: heading, roll, pitch, flap; look: kind, colour, how much the hand follows the flap, strength
@@ -27,7 +31,10 @@ final class SLLife {
         self.device = device; self.route = route
         do { library = try device.makeLibrary(source: SLLife.source, options: nil) } catch { NSLog("CELLS LIFE shader %@", "\(error)"); return nil }
         let d = MTLDepthStencilDescriptor(); d.depthCompareFunction = .lessEqual; d.isDepthWriteEnabled = false; test = device.makeDepthStencilState(descriptor: d)
-        settle()
+        // (the birds write their depth: what moves a frame on and what smears it at speed go by it, and took a bird for a part of the far sky)
+        d.isDepthWriteEnabled = true; birdTest = device.makeDepthStencilState(descriptor: d)
+        if SLLife.gullsShown { settle() }
+        if SLLife.birdsShown { settleBirds() }
     }
     private func rnd() -> Float { seed = seed &* 1_664_525 &+ 1_013_904_223; return Float(seed >> 8) / Float(1 << 24) }
     /// A number between 0 and 1 that belongs to a place (the same every time the car comes by).
@@ -73,9 +80,37 @@ final class SLLife {
             let heading: Float = a + (g.turn > 0 ? Float.pi / 2 : -Float.pi / 2)
             list.append(LfI(pos: SIMD4<Float>(p * inch, g.size), rot: SIMD4<Float>(heading, bank, 0.05, flap), look: SIMD4<Float>(g.kind, 0, hand, 1)))
         }
-        cross(index, inch)
+        if SLLife.gullsShown { cross(index, inch) }
+        fly(dt)
         butterflies(index, inch)
         leaves(index, inch)
+    }
+    /// A few small loose groups along the shore, each with its own stretch, distance and height; one bird low over the water, one frigate bird high and far out.
+    private func settleBirds() {
+        struct Group { let many: Int, kind: Int, at: Int; let reach: Float, lane: Float, up: Float }
+        let groups: [Group] = [Group(many: 2, kind: 0, at: 195, reach: 110, lane: 64, up: 24), Group(many: 2, kind: 1, at: 490, reach: 85, lane: 64, up: 17),
+                               Group(many: 1, kind: 0, at: 360, reach: 150, lane: 130, up: 2), Group(many: 2, kind: 0, at: 740, reach: 110, lane: 64, up: 30),
+                               Group(many: 1, kind: 1, at: 900, reach: 100, lane: 65, up: 22), Group(many: 1, kind: 2, at: 560, reach: 240, lane: 230, up: 70)]
+        for g in groups {
+            let way: Float = rnd() < 0.5 ? 1 : -1
+            for _ in 0..<g.many {
+                let at: Int = g.at + Int((rnd() - 0.5) * 60), reach: Float = g.reach * (0.85 + 0.3 * rnd())
+                let lane: Float = g.lane * (0.95 + 0.4 * rnd()), up: Float = g.up * (0.75 + 0.5 * rnd())
+                let dice: [Float] = [rnd(), rnd(), rnd(), rnd(), rnd(), rnd(), rnd()]
+                birds.append(SLBird(kind: g.kind, at: at, reach: reach, lane: lane, up: up, way: way, dice: dice, route: route))
+            }
+        }
+    }
+    private func fly(_ dt: Float) {
+        flock.removeAll(keepingCapacity: true); if birds.isEmpty { return }
+        let inch: Float = 39.3700787; let whole: Float = max(0, min(dt, 0.2)); let parts: Int = max(1, Int((whole * 40).rounded(.up))); let step: Float = whole / Float(parts)
+        for k in birds.indices {
+            for _ in 0..<parts { birds[k].step(step, route, rnd) }
+            let b: SLBird = birds[k]; let wing: (arm: Float, hand: Float, fold: Float, heave: Float) = b.wing
+            let high: Float = b.z + wing.heave; let p: SIMD3<Float> = SIMD3<Float>(b.place.x, b.place.y, high) * inch; let pitch: Float = 0.02 + b.rise * 0.08 + 0.03 * b.work
+            let pos: SIMD4<Float> = SIMD4<Float>(p, b.span * 0.5), rot: SIMD4<Float> = SIMD4<Float>(b.heading, b.bank, pitch, wing.arm), look: SIMD4<Float> = SIMD4<Float>(Float(b.kind), wing.hand, wing.fold, 1)
+            flock.append(LfI(pos: pos, rot: rot, look: look))
+        }
     }
     private func soft(_ a: Float, _ b: Float, _ x: Float) -> Float { let q: Float = max(0, min(1, (x - a) / (b - a))); return q * q * (3 - 2 * q) }
     /// Now and then a gull comes over the road from the trees to the sea, a good way ahead.
@@ -125,12 +160,12 @@ final class SLLife {
 
     private let pipesLock = NSLock()
     /// Made while the game loads, off the drawing thread (Drive.swift, warm).
-    func warm(_ format: MTLPixelFormat) { DispatchQueue.global(qos: .userInitiated).async { [weak self] in for j in [true, false] { _ = self?.pipe(format, joined: j) } } }
-    private func pipe(_ format: MTLPixelFormat, joined: Bool? = nil) -> MTLRenderPipelineState? {
-        let joining: Bool = joined ?? Playback.joining; let key = "\(format.rawValue)" + (joining ? "-j" : ""); pipesLock.lock(); let have = pipes[key]; pipesLock.unlock(); if let p = have { return p }
+    func warm(_ format: MTLPixelFormat) { DispatchQueue.global(qos: .userInitiated).async { [weak self] in for j in [true, false] { _ = self?.pipe(format, joined: j); if SLLife.birdsShown { _ = self?.pipe(format, joined: j, bird: true) } } } }
+    private func pipe(_ format: MTLPixelFormat, joined: Bool? = nil, bird: Bool = false) -> MTLRenderPipelineState? {
+        let joining: Bool = joined ?? Playback.joining; let key: String = "\(format.rawValue)" + (joining ? "-j" : "") + (bird ? "-b" : ""); pipesLock.lock(); let have = pipes[key]; pipesLock.unlock(); if let p = have { return p }
         SLHitch.note("shader life-\(key)")
         guard let lib = library else { return nil }
-        let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: "life_vert"); d.fragmentFunction = lib.makeFunction(name: "life_frag")
+        let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: bird ? "bd_vert" : "life_vert"); d.fragmentFunction = lib.makeFunction(name: bird ? "bd_frag" : "life_frag")
         d.colorAttachments[0].pixelFormat = format; d.depthAttachmentPixelFormat = .depth32Float; d.rasterSampleCount = joining ? 1 : RenderSamples.count
         let a = d.colorAttachments[0]!; a.isBlendingEnabled = true; a.sourceRGBBlendFactor = .sourceAlpha; a.destinationRGBBlendFactor = .oneMinusSourceAlpha; a.sourceAlphaBlendFactor = .zero; a.destinationAlphaBlendFactor = .one
         if joining { d.colorAttachments[1].pixelFormat = format; d.colorAttachments[1].writeMask = [] }
@@ -138,11 +173,19 @@ final class SLLife {
     }
     /// scenery: the depth in the tile is the cloud's pictures' (Playback.scene: 1 - 9.6 / distance in inches).
     func encode(_ enc: MTLRenderCommandEncoder, vp: simd_float4x4, eye: SIMD3<Float>, sunTravels: SIMD3<Float>, size: SIMD2<Float>, focal: Float, scenery: Bool, format: MTLPixelFormat) {
-        guard !list.isEmpty, let dt = test, let p = pipe(format) else { return }
+        if list.isEmpty && flock.isEmpty { return }
         var u = LfU(vp: vp, eye: SIMD4<Float>(eye, scenery ? 1 : 0), sun: SIMD4<Float>(-sunTravels, 0), view: SIMD4<Float>(size.x * 0.5, size.y * 0.5, focal, 0))
-        var some = Array(list.prefix(84)); let each: Int = MemoryLayout<LfI>.stride                    // (48 bytes each: 4 kB is the most setVertexBytes takes)
-        enc.setRenderPipelineState(p); enc.setDepthStencilState(dt); enc.setCullMode(.none)
-        enc.setVertexBytes(&u, length: MemoryLayout<LfU>.stride, index: 1); enc.setVertexBytes(&some, length: each * some.count, index: 2)
+        let each: Int = MemoryLayout<LfI>.stride                    // (48 bytes each: 4 kB is the most setVertexBytes takes)
+        enc.setCullMode(.none)
+        if !flock.isEmpty, let deep = birdTest, let p = pipe(format, bird: true) {
+            var lit: LfU = u; lit.sun = SIMD4<Float>(SLLife.sun, 0); enc.setVertexBytes(&lit, length: MemoryLayout<LfU>.stride, index: 1)
+            enc.setRenderPipelineState(p); enc.setDepthStencilState(deep); enc.setVertexBytes(flock, length: each * flock.count, index: 2)
+            enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 228, instanceCount: flock.count)
+        }
+        guard !list.isEmpty, let dt = test, let p = pipe(format) else { return }
+        enc.setVertexBytes(&u, length: MemoryLayout<LfU>.stride, index: 1)
+        var some = Array(list.prefix(84)); enc.setRenderPipelineState(p); enc.setDepthStencilState(dt)
+        enc.setVertexBytes(&some, length: each * some.count, index: 2)
         enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 132, instanceCount: some.count)
     }
 
@@ -213,5 +256,116 @@ final class SLLife {
         float a = clamp(in.half_ + 0.5 - abs(in.across), 0.0, 1.0) * in.seen; if (a < 0.004) discard_fragment();
         float h = clamp(0.5 + 0.5 * in.across / max(in.half_, 0.001), 0.0, 1.0); return half4(half3(lf_show(mix(in.under, in.colour, lf_soft(0.15, 0.75, h)))), half(a));
     }
+    // ---- The birds since 25 December, 22:00 (pos: inches, half its span in metres; rot: heading, bank, pitch, the arm's angle; look: 0 gull, 1 tern, 2 frigate bird, the hand's angle, how far it is folded, strength).
+    // One bird is three ribbons: a body like a drop, two wings that bend smoothly at the wrist. Lengths are in halves of its span. Its edge is the ribbon's true cover of the pixel (the chip's own, where the
+    // scenery has fewer of them), so a wing thinner than a pixel is fainter, not wider; far off the whole bird goes. The whole bird stands in one depth, two pixels beyond its edge too.
+    struct BdV { float4 position [[position]]; float across; float half_; float seen; float3 up; float3 under; };
+    static float bd_hinge(float s, float at, float w) { float a = s - at; return 0.5 * (sqrt(a * a + w * w) + a); }
+    static LfP bd_at(int kind, int part, float t, float arm, float hand, float fold) {
+        LfP o; float sd = part == 1 ? 1.0 : -1.0; bool fr = kind == 2;
+        if (part == 0) {
+            float len = fr ? 0.86 : (kind == 1 ? 0.80 : 0.72), tail = lf_soft(0.70, 1.0, t); o.c = float3(0.36 - len * t, 0.0, -0.006);
+            float r = (fr ? 0.058 : 0.076) * lf_bump(t, 0.40, 0.21) + 0.036 * lf_bump(t, 0.15, 0.075) + 0.012; o.r = r * lf_soft(-0.02, 0.13, t) * (1.0 - 0.55 * tail);
+            o.h = float3(0.0, (fr ? 0.05 : 0.095) * tail, 0.0); return o;
+        }
+        float wrist = fr ? 0.40 : 0.42, H = bd_hinge(t, wrist, 0.10) - bd_hinge(0.0, wrist, 0.10), s = t - H;
+        float3 d1 = normalize(float3(fr ? 0.26 : 0.20, cos(arm), sin(arm))), d2 = normalize(float3((fr ? -0.50 : (kind == 1 ? -0.46 : -0.34)) - 0.55 * fold, cos(hand), sin(hand))) * (1.0 - 0.14 * fold), c = d1 * s + d2 * H;
+        float full = (fr ? 0.215 : (kind == 1 ? 0.185 : 0.235)) * (1.0 - 0.12 * t) * pow(clamp(1.0 - t * t * t, 0.0, 1.0), 0.75) * (1.0 - 0.22 * (1.0 - lf_soft(0.0, 0.16, t))), half_ = 0.5 * full;
+        o.c = float3(c.x + 0.055, sd * (0.03 + 0.97 * c.y), 0.97 * c.z + 0.014); o.h = float3(half_, 0.0, half_ * (0.15 - 0.08 * t)); o.r = 0.085 * full; return o;
+    }
+    // the pictures' sun and sky, and what sea and sand send back from below; through: how much of the sun a wing lets by
+    static float3 bd_light(float3 alb, float3 n, float3 l, float through) { float d = dot(n, l);
+        return alb * (float3(1.22, 1.17, 1.07) * (max(d, 0.0) + through * max(-d, 0.0)) + mix(float3(0.25, 0.275, 0.285), float3(0.30, 0.38, 0.50), 0.5 + 0.5 * n.z)); }
+    vertex BdV bd_vert(uint vid [[vertex_id]], uint iid [[instance_id]], constant LfU &u [[buffer(1)]], constant LfI *b [[buffer(2)]]) {
+        LfI q = b[iid]; int kind = int(q.look.x + 0.5); int part = vid < 60u ? 0 : (vid < 144u ? 1 : 2); uint k = part == 0 ? vid : (part == 1 ? vid - 60u : vid - 144u);
+        uint seg = k / 6u, c = k % 6u; float side = (c == 0u || c == 3u || c == 5u) ? -1.0 : 1.0, end = (c == 2u || c == 4u || c == 5u) ? 1.0 : 0.0;
+        float t = (float(seg) + end) / (part == 0 ? 10.0 : 14.0), k0 = q.pos.w * 39.3700787, arm = q.rot.w, hand = q.look.y, fold = q.look.z;
+        LfP p0 = bd_at(kind, part, t, arm, hand, fold), p1 = bd_at(kind, part, min(t + 0.03, 1.0), arm, hand, fold), p2 = bd_at(kind, part, max(t - 0.03, 0.0), arm, hand, fold);
+        float3 C = q.pos.xyz + lf_turn(p0.c, q.rot) * k0, T = lf_turn(p1.c - p2.c, q.rot) * k0, H = lf_turn(p0.h, q.rot) * k0;
+        BdV o; float4 mid = u.vp * float4(q.pos.xyz, 1.0), at = u.vp * float4(C, 1.0); if (mid.w < 400.0) { o.position = float4(0.0, 0.0, -2.0, 1.0); o.across = 0.0; o.half_ = 0.0; o.seen = 0.0; o.up = float3(0.0); o.under = float3(0.0); return o; }      // (behind the camera, or within ten metres)
+        float2 s0 = at.xy / at.w * u.view.xy; float4 e1 = u.vp * float4(C + T, 1.0), e2 = u.vp * float4(C + H, 1.0);
+        float2 way = e1.xy / e1.w * u.view.xy - s0, across = e2.xy / e2.w * u.view.xy - s0;
+        float wl = length(way); way = wl > 0.0001 ? way / wl : float2(1.0, 0.0); float2 nrm = float2(-way.y, way.x); if (nrm.y < 0.0) nrm = -nrm;
+        float px = u.view.z / at.w, wide = length(float2(dot(across, nrm), p0.r * k0 * px)), grow = wide + 3.2;
+        o.across = side * grow; o.half_ = wide; o.seen = q.look.w * lf_soft(3.6, 6.8, 2.0 * k0 * u.view.z / mid.w);
+        float3 l = normalize(u.sun.xyz), v = normalize(u.eye.xyz - C), alb, low;
+        if (kind == 2) { alb = float3(0.035, 0.032, 0.032); low = alb; }
+        else if (part == 0) { alb = float3(0.78, 0.78, 0.76); low = float3(0.76, 0.76, 0.75); }
+        else { float tip = lf_soft(0.74, 0.95, t), m = kind == 1 ? 0.52 : 0.36; alb = mix(float3(m, m * 1.03, m * 1.08), float3(0.06, 0.06, 0.065), tip * (kind == 1 ? 0.6 : 1.0)); low = mix(float3(0.70, 0.70, 0.69), float3(0.12, 0.12, 0.125), tip * (kind == 1 ? 0.55 : 0.9)); }
+        float3 up, under;
+        if (part == 0) { up = bd_light(alb, normalize(float3(0.0, 0.0, 1.0) + v * 0.5), l, 0.0); under = bd_light(low, normalize(float3(0.0, 0.0, -1.0) + v * 0.6), l, 0.10); }
+        else { float3 n = cross(H, T); float nn = length(n); n = nn > 0.000001 ? n / nn : float3(0.0, 0.0, 1.0); if (dot(n, lf_turn(float3(0.0, 0.0, 1.0), q.rot)) < 0.0) n = -n;
+            up = mix(bd_light(low, -n, l, kind == 2 ? 0.03 : 0.18), bd_light(alb, n, l, 0.12), lf_soft(-0.06, 0.06, dot(n, v))); under = up; }
+        float far_ = 1.0 - exp(-distance(u.eye.xyz, C) / 39.37 / 1500.0); float3 haze = float3(0.50, 0.61, 0.74); o.up = mix(up, haze, far_); o.under = mix(under, haze, far_);
+        at.xy += side * grow * nrm / u.view.xy * at.w; float deep = u.eye.w > 0.5 ? 1.0 - 9.6 / mid.w : mid.z / mid.w; at.z = (deep - 6.0e-7 * float(part)) * at.w; o.position = at; return o;
+    }
+    static float bd_cover(float x) { float q = clamp(x * 0.5 + 0.5, 0.0, 1.0); return q * q * (3.0 - 2.0 * q); }
+    fragment half4 bd_frag(BdV in [[stage_in]]) {
+        float cell = clamp(length(float2(dfdx(in.across), dfdy(in.across))), 0.8, 2.2), r = 1.2 * cell; if (in.seen < 0.01 || abs(in.across) > in.half_ + 1.4 * cell) discard_fragment();
+        float a = (bd_cover((in.across + in.half_) / r) - bd_cover((in.across - in.half_) / r)) * in.seen, h = clamp(0.5 + 0.5 * in.across / max(in.half_, 0.3), 0.0, 1.0);
+        return half4(half3(lf_show(mix(in.under, in.up, lf_soft(0.1, 0.9, h)))), half(a));
+    }
     """
+}
+
+/// One bird (25 December 2026): it flies up and down a stretch of the shore, on the wind most of the time, a few unhurried beats now and then, each to its own measure. It leans before it turns, and turns
+/// about over the sea, never toward the road. Metres; heights over the sea's level (the sea stands at 0.1).
+struct SLBird {
+    let kind: Int, centre: Float, reach: Float, lane: Float, up: Float, span: Float, speed: Float, rate: Float, own: Float
+    private(set) var place: SIMD2<Float>, z: Float, heading: Float, bank: Float = 0, rise: Float = 0, work: Float = 0
+    private var i: Int, way: Float, roll: Float = 0, t: Float, beat: Float, left: Float = 0, rest: Float
+    private static let wind: Float = 1.8                          // (along the shore, m/s: with it they pass quicker than against it)
+
+    init(kind: Int, at: Int, reach: Float, lane: Float, up: Float, way: Float, dice: [Float], route: DriveRoute) {
+        self.kind = kind; centre = Float(at); self.reach = reach; self.lane = lane; self.up = up; self.way = way
+        let spans: [Float] = [1.28 + 0.2 * dice[0], 0.92 + 0.12 * dice[0], 2.25]; span = spans[kind]
+        let speeds: [Float] = [9.6, 9.0, 11.0]; speed = speeds[kind] + 1.6 * dice[1]
+        let rates: [Float] = [2.6, 2.95, 1.9]; rate = rates[kind] + 0.35 * dice[2]
+        own = dice[3] * 6.283; t = dice[4] * 20; beat = dice[5]; rest = 2 + dice[6] * 9
+        let k: Int = max(5, min(route.points.count - 6, at)); i = k; let y: Float = route.yaws[k], p: SIMD3<Float> = route.points[k]
+        place = SIMD2<Float>(p.x - sin(y) * lane, p.y + cos(y) * lane); z = up; heading = way > 0 ? y : y + Float.pi
+    }
+    mutating func step(_ dt: Float, _ route: DriveRoute, _ rnd: () -> Float) {
+        t += dt; var ahead: Float = 0, yaw: Float = 0, aside: Float = 0
+        for _ in 0..<6 {                                          // where it is beside the road
+            yaw = route.yaws[i]; let p: SIMD3<Float> = route.points[i]; let dx: Float = place.x - p.x, dy: Float = place.y - p.y
+            ahead = dx * cos(yaw) + dy * sin(yaw); aside = dy * cos(yaw) - dx * sin(yaw)
+            if ahead > 1 && i < route.points.count - 2 { i += 1 } else if ahead < -1 && i > 1 { i -= 1 } else { break }
+        }
+        let past: Float = (Float(i) + ahead - centre) * way; if past > reach { way = -way }
+        // the way it would like to go: along the shore, back toward its own distance from it, never quite straight
+        let want: Float = lane + 6 * sin(t * 0.13 + own); let near: Float = max(0, 56 - aside) * 0.05; let out: Float = max(-0.45, min(0.6, (want - aside) * 0.016 + near))
+        var goal: Float = way > 0 ? yaw + out : yaw + Float.pi - out; goal += 0.22 * sin(t * 0.31 + own * 2)
+        var turn: Float = atan2(sin(goal - heading), cos(goal - heading)); if abs(turn) > 1.9 { turn = way < 0 ? 1.9 : -1.9 }          // (turning about: by the sea's side)
+        let mosts: [Float] = [0.42, 0.45, 0.2]; let most: Float = mosts[kind]; let rock: Float = 0.11 * sin(t * 0.62 + own) + 0.07 * sin(t * 1.13 + own * 3)          // (the wind rocks it)
+        let lean: Float = max(-most, min(most, 0.42 * turn + rock))
+        let pull: Float = (lean - bank) * 3.2; roll += (pull - 3.5 * roll) * dt; bank += roll * dt
+        let around: Float = 9.81 * tan(bank) / speed; heading += around * dt
+        // a few beats, then a long glide
+        let low: Bool = up < 6
+        if left > 0 {
+            beat += rate * dt; left -= rate * dt; work += (1 - work) * min(1, dt * 5)
+            if left <= 0 { let least: [Float] = [4, 3, 40], more: [Float] = [9, 6, 60]; rest = least[kind] + more[kind] * rnd() }
+        } else {
+            if work > 0.02 { beat += rate * dt }
+            work -= work * min(1, dt * 4); rest -= dt; let sunk: Bool = z < up - (up > 8 ? 2.6 : 0.4)
+            if (rest < 0 || sunk) && abs(bank) < 0.3 { left = 3 + (rnd() * 5).rounded(.down) }
+        }
+        if beat > 64 { beat -= 64 }
+        let air: Float = 0.45 * sin(t * 0.17 + own * 3) + 0.25 * sin(t * 0.41 + own)
+        let hold: Float = low ? 0.5 : 0.06, give: Float = low ? 0.12 : 1, push: Float = low ? 0.15 : 0.7
+        var climb: Float = (up - z) * hold; climb += give * air; climb += work * push - 0.12
+        let soon: Float = min(1, dt * 0.9), wanted: Float = max(-1.2, min(1.2, climb)); rise += (wanted - rise) * soon; z += rise * dt
+        let blow: Float = SLBird.wind; let vx: Float = cos(heading) * speed + cos(yaw) * blow, vy: Float = sin(heading) * speed + sin(yaw) * blow
+        place += SIMD2<Float>(vx, vy) * dt
+    }
+    /// How its wings stand: held a little up to the wrist and a little down beyond it; in a beat the hand comes after the arm and folds on the way up.
+    var wing: (arm: Float, hand: Float, fold: Float, heave: Float) {
+        let a: Float = 6.2831853 * beat; let arms: [Float] = [0.17, 0.13, 0.20], hands: [Float] = [-0.07, -0.10, -0.12]
+        let quiver: Float = 0.02 * sin(t * 0.9 + own), quiver2: Float = 0.02 * sin(t * 1.3 + own * 2)
+        let stroke: Float = 0.44 * sin(a) - 0.02, after: Float = 0.60 * sin(a - 0.75) + 0.02, upward: Float = max(0, cos(a))
+        let arm: Float = arms[kind] + quiver + work * stroke, hand: Float = hands[kind] + quiver2 + work * after
+        let fold: Float = 0.8 * work * upward + 0.10 * abs(bank)
+        return (arm, hand, fold, -0.03 * work * sin(a))
+    }
 }
