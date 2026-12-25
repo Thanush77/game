@@ -1004,11 +1004,14 @@ final class Playback {
     private let ringQueue: OperationQueue = { let q = OperationQueue(); q.name = "saltline.playback.ring"; q.maxConcurrentOperationCount = 3; q.qualityOfService = .userInitiated; return q }()          // (for looking round: apart from the road's own pictures, which no longer wait behind them)
     private let quiet: OperationQueue = { let q = OperationQueue(); q.name = "saltline.playback.road"; q.maxConcurrentOperationCount = 5; q.qualityOfService = .userInitiated; return q }()          // (read while the start screen stands: as fast as the phone can)
     private var warned: NSObjectProtocol?
+    /// The car is lit live (Real.swift) and asks for none of its own pictures, 23 of every 100 MB of the road: they are neither read nor held, and so the whole road fits into memory again. (Four seconds without a panorama: they are.) -car-pictures: as before
+    private var litLive: Bool { if carPictures || liveCar || way.oldShadow || carShadow == nil { return false }; guard let r = real else { return false }; return drawnFor < 4 || r.heldNow > 0 }
+    private let carPictures = LaunchArgs.all.contains("-car-pictures"); private var litAsked = false
     private func room() -> Bool {
         if !allWanted || views.count < 2 { return false }
         if roadBytes == 0, let f = folder {
             var sum = 0; let names: [String] = (try? FileManager.default.contentsOfDirectory(atPath: f.path)) ?? []
-            for n in names where n.hasPrefix("v") || n.hasPrefix("k") { let a = try? FileManager.default.attributesOfItem(atPath: f.appendingPathComponent(n).path); sum += (a?[.size] as? NSNumber)?.intValue ?? 0 }
+            let lit: Bool = litLive; for n in names where n.hasPrefix("v") || (!lit && n.hasPrefix("k")) { let a = try? FileManager.default.attributesOfItem(atPath: f.appendingPathComponent(n).path); sum += (a?[.size] as? NSNumber)?.intValue ?? 0 }
             roadBytes = max(1, sum)
             warned = NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main) { [weak self] _ in
                 guard let me = self, me.allHeld else { return }; me.allHeld = false; me.allWanted = false; me.quiet.cancelAllOperations(); me.lock.lock(); me.asked.removeAll(); me.lock.unlock(); me.keptAt = -1; me.roadAsked = false
@@ -1361,6 +1364,118 @@ final class Playback {
         return (out, parts, starts)
     }
 
+    // ---- Reading a picture costs next to nothing (25 December, 20:10; -old-load: as before). Before: two files mapped and unmapped, a third copied twice, two buffers made and let go, the pieces' keys sorted by comparing, and the GPU's
+    // list of memory renewed, for each of up to 190 pictures a second at 300 km/h. Now: the files are read into memory that stays (Desk), the keys sorted digit by digit (the same order, to the last piece: -check-load compares),
+    // the pieces laid into a buffer that an earlier picture has left, and the GPU's list renewed only when something new was made. drive-status.json, playback.loading: what each part cost
+    /// Where one picture is read and sorted; as many as read at once, and they stay.
+    private final class Desk {
+        private(set) var file: UnsafeMutableRawPointer = UnsafeMutableRawPointer.allocate(byteCount: 4 << 20, alignment: 16384); private var room: Int = 4 << 20
+        private(set) var keys: UnsafeMutablePointer<UInt64> = UnsafeMutablePointer<UInt64>.allocate(capacity: 2 << 16); private var most: Int = 1 << 16          // (twice as many: from one half into the other)
+        let digits: UnsafeMutablePointer<UInt32> = UnsafeMutablePointer<UInt32>.allocate(capacity: 4 * 2048)
+        func need(_ n: Int) { if n > room { file.deallocate(); room = (n + 0xF_FFFF) & ~0xF_FFFF; file = UnsafeMutableRawPointer.allocate(byteCount: room, alignment: 16384) } }
+        func sort(_ n: Int) { if n > most { keys.deallocate(); most = n + 4096; keys = UnsafeMutablePointer<UInt64>.allocate(capacity: 2 * most) } }
+        var half: Int { return most }
+        /// The whole file; how many bytes, 0: it cannot be read.
+        func read(_ u: URL) -> Int {
+            let f: Int32 = open(u.path, O_RDONLY); if f < 0 { return 0 }; defer { close(f) }
+            var st = stat(); if fstat(f, &st) != 0 || st.st_size <= 0 { return 0 }; let n = Int(st.st_size); need(n); var at = 0
+            while at < n { let got: Int = pread(f, file + at, n - at, off_t(at)); if got <= 0 { return 0 }; at += got }
+            return n
+        }
+        deinit { file.deallocate(); keys.deallocate(); digits.deallocate() }
+    }
+    private let oldLoad = LaunchArgs.all.contains("-old-load"), checkLoad = LaunchArgs.all.contains("-check-load")
+    private var desks: [Desk] = [], grounds: [Int: [MTLBuffer]] = [:], known = Set<ObjectIdentifier>()          // (grounds: buffers let go, by length; known: what the GPU's list holds, with readyLock)
+    struct Loads { var n = 0, bytes = 0, made = 0, told = 0, unlike = 0; var read: Double = 0, laid: Double = 0, sorted: Double = 0, all: Double = 0; var second = 0, inSecond = 0, bytesInSecond = 0, most = 0, mostBytes = 0, moving = 0, movingBytes = 0; var movingFor: Double = 0 }
+    private var loads = Loads(), loadsAt: Double = 0
+    private static func spent() -> Double { return Double(clock_gettime_nsec_np(CLOCK_THREAD_CPUTIME_ID)) * 1e-6 }          // (what this thread has worked, ms: waiting for the disk is not in it)
+    private func desk() -> Desk { lock.lock(); let d: Desk? = desks.popLast(); lock.unlock(); return d ?? Desk() }
+    private func away(_ d: Desk) { lock.lock(); if desks.count < 8 { desks.append(d) }; lock.unlock() }
+    /// Memory for n bytes of pieces: some that an earlier picture has left, or new.
+    private func ground(_ n: Int) -> MTLBuffer? {
+        let k: Int = (n + 0xFFFF) >> 16; lock.lock(); for q in k...(k + 2) { if let b = grounds[q]?.popLast() { lock.unlock(); return b } }; loads.made += 1; lock.unlock()
+        return device.makeBuffer(length: k << 16, options: .storageModeShared)
+    }
+    private func count(_ bytes: Int, _ t: (Double, Double, Double, Double)) {
+        let sec = Int(CACurrentMediaTime()), quick: Bool = abs(speed) > 8; lock.lock(); defer { lock.unlock() }
+        loads.n += 1; loads.bytes += bytes; loads.read += t.0; loads.laid += t.1; loads.sorted += t.2; loads.all += t.3; if quick { loads.moving += 1; loads.movingBytes += bytes }
+        if sec != loads.second { loads.second = sec; loads.inSecond = 0; loads.bytesInSecond = 0 }; loads.inSecond += 1; loads.bytesInSecond += bytes; if quick { loads.most = max(loads.most, loads.inSecond); loads.mostBytes = max(loads.mostBytes, loads.bytesInSecond) }
+    }
+    private var loadSays: [String: Any] {
+        lock.lock(); let l: Loads = loads, spare: Int = grounds.values.reduce(0) { $0 + $1.count }; lock.unlock(); let n: Double = Double(max(l.n, 1)), sec: Double = max(l.movingFor, 0.01)
+        let each: [String: Double] = ["all": l.all / n, "read": l.read / n, "texture": l.laid / n, "sort": l.sorted / n]
+        return ["old": oldLoad, "pictures": l.n, "MB": l.bytes / 1_000_000, "cpuMsEach": each, "made": l.made, "toldTheGPU": l.told, "buffersSpare": spare, "unlike": checkLoad ? l.unlike : -1, "mostInASecond": l.most, "mostMBInASecond": l.mostBytes / 1_000_000,
+                "movingSeconds": l.movingFor, "movingPicturesASecond": Double(l.moving) / sec, "movingMBASecond": Double(l.movingBytes) / sec / 1e6, "litLive": litLive] as [String: Any]
+    }
+    /// One .astc file into a texture that an earlier picture has left, or a new one.
+    private func picture(_ u: URL, _ d: Desk, _ t: inout (Double, Double)) -> (MTLTexture, Int)? {
+        let t0: Double = Playback.spent(), n: Int = d.read(u), t1: Double = Playback.spent(); t.0 += t1 - t0; guard n > 16 else { return nil }; let a: UnsafeMutablePointer<UInt8> = d.file.assumingMemoryBound(to: UInt8.self)
+        guard a[0] == 0x13, a[1] == 0xAB, a[2] == 0xA1, a[3] == 0x5C else { return nil }; let bw = Int(a[4]), bh = Int(a[5]); guard bw > 0, bh > 0 else { return nil }
+        let w: Int = Int(a[7]) | Int(a[8]) << 8 | Int(a[9]) << 16, h: Int = Int(a[10]) | Int(a[11]) << 8 | Int(a[12]) << 16
+        let formats: [Int: MTLPixelFormat] = [44: .astc_4x4_ldr, 55: .astc_5x5_ldr, 66: .astc_6x6_ldr, 88: .astc_8x8_ldr]; guard let format = formats[bw * 10 + bh] else { return nil }
+        let across: Int = (w + bw - 1) / bw, down: Int = (h + bh - 1) / bh; guard n >= 16 + across * down * 16 else { return nil }
+        let key = "\(format.rawValue)-\(w)-\(h)"; lock.lock(); var tex: MTLTexture? = pool[key]?.popLast(); if tex == nil { loads.made += 1 }; lock.unlock()
+        if tex == nil { let td = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: w, height: h, mipmapped: false); td.usage = .shaderRead; td.storageMode = .shared; tex = device.makeTexture(descriptor: td) }
+        guard let x = tex else { return nil }
+        x.replace(region: MTLRegionMake2D(0, 0, w, h), mipmapLevel: 0, slice: 0, withBytes: d.file + 16, bytesPerRow: across * 16, bytesPerImage: across * down * 16); t.1 += Playback.spent() - t1; return (x, n)
+    }
+    /// A picture with its pieces sorted (the road's own or one of those round the car).
+    private func sortedPicture(_ f: URL, _ v: View, _ sz: (Int, Int), soft: Bool, nearFirst: Bool) -> Held? {
+        let d: Desk = desk(); defer { away(d) }; let n: Int = v.front + v.back, t0: Double = Playback.spent(); var t: (Double, Double) = (0, 0)
+        guard n > 0, n < 1 << 20, let p = picture(f.appendingPathComponent(v.name + ".astc"), d, &t), let b = picture(f.appendingPathComponent(v.name + "-b.astc"), d, &t) else { return nil }
+        let t1: Double = Playback.spent(); guard d.read(f.appendingPathComponent(v.name + ".q")) == n * 20 else { return nil }; let t2: Double = Playback.spent(); t.0 += t2 - t1
+        guard let out = ground(n * 20) else { return nil }; let a: ([Part], [Int]) = arrange(d, into: out.contents(), v, sz, soft: soft, nearFirst: nearFirst); let t3: Double = Playback.spent()
+        if checkLoad, d.read(f.appendingPathComponent(v.name + ".q")) == n * 20, let raw = device.makeBuffer(bytes: d.file, length: n * 20, options: .storageModeShared), let was = arrange(raw, v, sz, soft: soft, nearFirst: nearFirst) {
+            let shown: Int = was.1.reduce(0) { $0 + $1.count }; var same: Bool = was.2 == a.1 && was.1.count == a.0.count && memcmp(was.0.contents(), out.contents(), shown * 20) == 0
+            if same { for k in was.1.indices { let x: Part = was.1[k], y: Part = a.0[k]; if x.group != y.group || x.first != y.first || x.count != y.count || x.x0 != y.x0 || x.x1 != y.x1 || x.y0 != y.y0 || x.y1 != y.y1 || x.h0 != y.h0 || x.h1 != y.h1 { same = false; break } } }
+            if !same { lock.lock(); loads.unlike += 1; lock.unlock() }
+        }
+        count(p.1 + b.1 + n * 20, (t.0, t.1, t3 - t2, t3 - t0))
+        return Held(picture: p.0, behind: b.0, pieces: out, file: nil, parts: a.0, starts: a.1, front: v.front, back: v.back, bytes: p.0.allocatedSize + b.0.allocatedSize + out.length)
+    }
+    /// As `arrange` above, the same result: the keys are sorted eleven bits at a time (four times over 44 of their bits; the last twenty are the piece's number and are in order from the start).
+    private func arrange(_ d: Desk, into dst: UnsafeMutableRawPointer, _ v: View, _ size: (Int, Int), soft: Bool, nearFirst: Bool) -> ([Part], [Int]) {
+        let n: Int = v.front + v.back, front: Int = v.front; let src: UnsafeMutableRawPointer = d.file; let W = Float(size.0), H = Float(size.1); let across: Int = (size.0 + 127) / 128; let rimX: Float = 0.09 * W + 2, rimY: Float = 0.09 * H + 2, farX: Float = W - rimX, farY: Float = H - rimY
+        lock.lock(); let mine: [(set: Int, from: Int, count: Int)] = tagAt[v.name] ?? [], tag = mine.last { $0.count == n }, tags: Data = tag.map { tagSets[$0.set] } ?? Data(); if tag == nil && !tagAt.isEmpty { tagsMissing += 1 }; lock.unlock()
+        if let from = tag?.from { tags.withUnsafeBytes { (raw: UnsafeRawBufferPointer) in
+            guard let marks = raw.baseAddress?.advanced(by: from).assumingMemoryBound(to: UInt8.self) else { return }
+            for i in 0..<n { let at: UnsafeMutableRawPointer = src + (i &* 20 &+ 6); let f: UInt16 = at.load(as: UInt16.self); at.storeBytes(of: (f & 7) | (UInt16(marks[i]) << 3), as: UInt16.self) }
+        } }
+        d.sort(n); var a: UnsafeMutablePointer<UInt64> = d.keys, b: UnsafeMutablePointer<UInt64> = d.keys + d.half; let tally: UnsafeMutablePointer<UInt32> = d.digits; tally.initialize(repeating: 0, count: 4 * 2048); var m = 0
+        let turned: Int = nearFirst ? 6 : 5
+        for i in 0..<n {
+            let q: UnsafeMutableRawPointer = src + i &* 20; let flag = Int(q.load(fromByteOffset: 6, as: UInt16.self)); let kind: Int = flag & 7, made: Int = flag >> 3; if made == 3 { continue }          // (gone: a bend sign)
+            let xi = Int(q.load(as: UInt16.self)), yi = Int(q.load(fromByteOffset: 2, as: UInt16.self)); let x = Float(xi), y = Float(yi), s = Float(q.load(fromByteOffset: 4, as: UInt16.self)); var cls = 0
+            if i >= front { cls = 5 } else if kind == 1 && soft { cls = made == 1 ? 7 : 6 } else if kind == 1 || kind == 2 { cls = made == 1 ? 4 : 3 } else if made == 1 || made == 2 { cls = made }
+            let inside: Bool = x > rimX && x + s < farX && y > rimY && y + s < farY; let place: Int = (cls &* 2 &+ (inside ? 0 : 1)) << 12 | min(4095, (yi / 128) &* across &+ xi / 128)
+            let h: Float = q.load(fromByteOffset: 8, as: Float.self); let near: UInt64 = UInt64((h > 0 ? h : 0).bitPattern >> 3); let far: UInt64 = soft && cls >= turned ? near : 0x0FFF_FFFF &- near
+            let key: UInt64 = UInt64(place) << 48 | far << 20 | UInt64(i); a[m] = key; m &+= 1
+            tally[Int(key >> 20 & 2047)] &+= 1; tally[2048 &+ Int(key >> 31 & 2047)] &+= 1; tally[4096 &+ Int(key >> 42 & 2047)] &+= 1; tally[6144 &+ Int(key >> 53)] &+= 1
+        }
+        if m == 0 { return ([], [Int](repeating: 0, count: 17)) }
+        for pass in 0..<4 {
+            let t: UnsafeMutablePointer<UInt32> = tally + pass &* 2048; let shift = UInt64(20 &+ 11 &* pass); if Int(t[Int(a[0] >> shift & 2047)]) == m { continue }          // (all alike here)
+            var sum: UInt32 = 0; for k in 0..<2048 { let c: UInt32 = t[k]; t[k] = sum; sum &+= c }
+            for j in 0..<m { let key: UInt64 = a[j]; let k = Int(key >> shift & 2047); let to = Int(t[k]); t[k] = UInt32(to &+ 1); b[to] = key }
+            swap(&a, &b)
+        }
+        var parts: [Part] = [], starts = [Int](repeating: 0, count: 17); parts.reserveCapacity(512); let midX: Float = W * 0.5, midY: Float = H * 0.5, wider: Float = grow; var j = 0
+        while j < m {
+            let place: UInt64 = a[j] >> 48; let first: Int = j; var x0 = Float.greatestFiniteMagnitude, x1 = -x0, y0 = x0, y1 = -x0, h0 = x0, h1 = -x0
+            while j < m, a[j] >> 48 == place {
+                let q: UnsafeMutableRawPointer = src + Int(a[j] & 0xF_FFFF) &* 20, to: UnsafeMutableRawPointer = dst + j &* 20
+                let one: UInt64 = q.loadUnaligned(as: UInt64.self), two: UInt64 = q.loadUnaligned(fromByteOffset: 8, as: UInt64.self), wy: Float = q.load(fromByteOffset: 16, as: Float.self)
+                to.storeBytes(of: one, as: UInt64.self); to.storeBytes(of: two, toByteOffset: 8, as: UInt64.self); to.storeBytes(of: wy, toByteOffset: 16, as: Float.self)
+                let x: Float = Float(one & 0xFFFF) - midX, y: Float = Float(one >> 16 & 0xFFFF) - midY, s: Float = Float(one >> 32 & 0xFFFF), h = Float(bitPattern: UInt32(truncatingIfNeeded: two)), wx = Float(bitPattern: UInt32(truncatingIfNeeded: two >> 32))
+                let tilt: Float = (abs(wx) + abs(wy)) * (s * 0.5 + wider); let l: Float = h - tilt, t: Float = h + tilt, lo: Float = l > 0 ? l : 0, hi: Float = t > 0 ? t : 0, xa: Float = x - wider, xb: Float = x + s + wider, ya: Float = y - wider, yb: Float = y + s + wider
+                if xa < x0 { x0 = xa }; if xb > x1 { x1 = xb }; if ya < y0 { y0 = ya }; if yb > y1 { y1 = yb }; if lo < h0 { h0 = lo }; if hi > h1 { h1 = hi }; j &+= 1
+            }
+            parts.append(Part(group: Int(place >> 12), first: first, count: j - first, x0: x0, x1: x1, y0: y0, y1: y1, h0: h0, h1: h1))
+        }
+        var g = 0; for (k, p) in parts.enumerated() { while g <= p.group { starts[g] = k; g += 1 } }; while g < 17 { starts[g] = parts.count; g += 1 }
+        return (parts, starts)
+    }
+
     /// NAME.m: "CUT1", how many corners, how many numbers in the triangles, how many parts; the parts (16 bytes each: name, first, count); the corners (16 bytes each); the triangles (16 bits).
     private func surfaces(_ f: URL, _ name: String) -> CarMesh? {
         guard let d = try? Data(contentsOf: f.appendingPathComponent(name + ".m")), d.count > 32, let head = try? FileHandle(forReadingFrom: f.appendingPathComponent(name + "-c.astc")) else { return nil }
@@ -1392,14 +1507,16 @@ final class Playback {
             if late { return }                                                       // (the car has gone past it already)
             autoreleasepool {
                 var got: Held?; let n: Int = v.front + v.back
-                let cut: CarMesh? = !isView && me.carMesh ? me.surfaces(f, name) : nil
-                if let p = me.picture(f.appendingPathComponent(name + (cut != nil ? "-c.astc" : ".astc"))), let b = me.picture(f.appendingPathComponent(name + behind + ".astc")), let q = try? Data(contentsOf: f.appendingPathComponent(name + ".q")), q.count == n * 20, n > 0,
+                let cut: CarMesh? = !isView && me.carMesh ? me.surfaces(f, name) : nil; let t0: Double = Playback.spent()
+                if isView, !me.oldLoad, !me.keepFile { got = me.sortedPicture(f, v, me.size, soft: me.softPack, nearFirst: false) }
+                else if let p = me.picture(f.appendingPathComponent(name + (cut != nil ? "-c.astc" : ".astc"))), let b = me.picture(f.appendingPathComponent(name + behind + ".astc")), let q = try? Data(contentsOf: f.appendingPathComponent(name + ".q")), q.count == n * 20, n > 0,
                    let buf = q.withUnsafeBytes({ (raw: UnsafeRawBufferPointer) -> MTLBuffer? in raw.baseAddress.flatMap { me.device.makeBuffer(bytes: $0, length: q.count, options: .storageModeShared) } }) {
                     let pictures: Int = p.allocatedSize + b.allocatedSize; var meshBytes = 0; if let c = cut { meshBytes = c.corners.length + c.triangles.length }
                     if isView, let a = me.arrange(buf, v, me.size, soft: me.softPack) {
                         let both: Bool = me.keepFile
                         got = Held(picture: p, behind: b, pieces: a.0, file: both ? buf : nil, parts: a.1, starts: a.2, front: v.front, back: v.back, bytes: pictures + (both ? 2 : 1) * n * 20)
                     } else if !isView { got = Held(picture: p, behind: b, pieces: buf, file: buf, parts: [], starts: [], front: v.front, back: v.back, bytes: pictures + n * 20 + meshBytes, mesh: cut) }
+                    me.count(pictures + n * 20, (0, 0, 0, Playback.spent() - t0))
                 }
                 if let g = got { me.announce(g) }
                 me.lock.lock()
@@ -1413,14 +1530,14 @@ final class Playback {
     /// 14 m more (90 m at 250 km/h: thirty views); past the stretch's end the first views again, for the car goes on from there. Looked at
     /// again when the camera has passed a view, and every tenth frame.
     private func keepRound(_ a: Int, whole: Bool) {
-        if allHeld, roadAsked { return }                                              // (all of it is here or on its way)
+        let lit: Bool = litLive; if allHeld, roadAsked { if lit || !litAsked { return }; roadAsked = false; keptAt = -1 }; litAsked = lit                                              // (all of it is here or on its way)
         keptFor += 1; if a == keptAt && keptFor < 10 { return }
         keptAt = a; keptFor = 0
         let n: Int = views.count
-        if whole { for v in views { load(v, behind: "-b") }; for c in cars { load(c.view, behind: "-s") }; return }
+        if whole { for v in views { load(v, behind: "-b") }; if !lit { for c in cars { load(c.view, behind: "-s") } }; return }
         let ahead: Float = min(110, 14 + speed * 1.1), round: Bool = ends != nil
         lock.lock(); let count: Int = held.count, each: Int = count > 4 ? heldBytes / count : 4_000_000; lock.unlock()
-        let most: Int = max(8, mostBytes / max(each, 1) / (cars.isEmpty ? 1 : 2))
+        let most: Int = max(8, mostBytes / max(each, 1) / (cars.isEmpty || lit ? 1 : 2))
         var soon: [Int] = [], names = Set<String>(), near = [Bool](repeating: false, count: n)
         var gone: Float = 0, k = a, before: Float = views[a].s
         for back in 1...3 where a - back >= 0 { names.insert(views[a - back].name); near[a - back] = true }
@@ -1433,7 +1550,7 @@ final class Playback {
         if !allHeld, allWanted, !allAsked { allAsked = true; allHeld = room() }
         if allHeld { for v in views { names.insert(v.name) }; for i in 0..<n { near[i] = true } }
         var carNames: [Int] = []
-        for c in 0..<cars.count where near[carHome[c]] { names.insert(cars[c].view.name); carNames.append(c) }
+        for c in 0..<cars.count where !lit && near[carHome[c]] { names.insert(cars[c].view.name); carNames.append(c) }
         lock.lock(); keep = names
         var dead: [Held] = []
         for name in Array(held.keys) where !names.contains(name) { if let h = held.removeValue(forKey: name) { heldBytes -= h.bytes; dead.append(h) } }
@@ -1449,7 +1566,7 @@ final class Playback {
         }
         if allHeld, !roadAsked {                                                      // (the rest of the road behind them, in the order the car comes to it)
             roadAsked = true; let first: Int = a
-            for d in 0..<n { let i: Int = (first + d) % n; load(views[i], behind: "-b", later: true); for c in 0..<cars.count where carHome[c] == i { load(cars[c].view, behind: "-s", later: true) } }
+            for d in 0..<n { let i: Int = (first + d) % n; load(views[i], behind: "-b", later: true); for c in 0..<cars.count where !lit && carHome[c] == i { load(cars[c].view, behind: "-s", later: true) } }
         }
     }
 
@@ -1459,16 +1576,22 @@ final class Playback {
         for h in old {
             for t in [h.picture, h.behind] {
                 let key = "\(t.pixelFormat.rawValue)-\(t.width)-\(t.height)"
-                if (pool[key]?.count ?? 0) < 12 { pool[key, default: []].append(t) } else { spare.append(t) }
+                if (pool[key]?.count ?? 0) < (oldLoad ? 12 : 24) { pool[key, default: []].append(t) } else { spare.append(t) }
             }
-            spare.append(h.pieces); if let f = h.file { spare.append(f) }; if let m = h.mesh { spare.append(m.corners); spare.append(m.triangles) }
+            let k: Int = h.pieces.length >> 16; if !oldLoad, h.file == nil, h.pieces.length == k << 16, (grounds[k]?.count ?? 0) < 16 { grounds[k, default: []].append(h.pieces) } else { spare.append(h.pieces) }
+            if let f = h.file { spare.append(f) }; if let m = h.mesh { spare.append(m.corners); spare.append(m.triangles) }
         }
         lock.unlock()
-        if let r = ready1 { readyLock.lock(); for s in spare { r.removeAllocation(s) }; r.commit(); readyLock.unlock() }
+        if let r = ready1, oldLoad || !spare.isEmpty { readyLock.lock(); for s in spare { r.removeAllocation(s); known.remove(ObjectIdentifier(s)) }; r.commit(); readyLock.unlock() }
     }
     /// The GPU is told of a view's memory before the frame that first shows it, and not by that frame (off the main thread).
     private func announce(_ h: Held) {
         guard let r = ready1 else { return }
+        if !oldLoad {          // (what an earlier picture has left is in the list already)
+            readyLock.lock(); defer { readyLock.unlock() }; var new = false; var all: [MTLAllocation] = [h.picture, h.behind, h.pieces]; if let m = h.mesh { all.append(m.corners); all.append(m.triangles) }
+            for a in all where known.insert(ObjectIdentifier(a)).inserted { r.addAllocation(a); new = true }
+            if new { r.commit(); r.requestResidency(); lock.lock(); loads.told += 1; lock.unlock() }; return
+        }
         readyLock.lock(); r.addAllocation(h.picture); r.addAllocation(h.behind); r.addAllocation(h.pieces); if let m = h.mesh { r.addAllocation(m.corners); r.addAllocation(m.triangles) }; r.commit(); r.requestResidency(); readyLock.unlock()
     }
 
@@ -1593,7 +1716,7 @@ final class Playback {
             shotsNow = []; if !(shotsReady && !ringOld && chooseShots(eye: p, forward: f, fov: fov, near: best, dt: dt)) { if !chooseRing(eye: p, forward: f, fov: fov) { return false } }
             let n: Int = min(best, views.count - 2); pair = (n, n + 1, 0); Playback.drawing = true; framesFromViews += 1; framesFromRing += 1; why = ""
             if !liveCar, let c = stand(p, carViews, near: best) {
-                lock.lock(); let both = held[carViews[c.0].name] != nil && held[carViews[c.1].name] != nil; lock.unlock(); if both { carPair = steadyCar(c, dt, jumped: jumped); framesCar += 1 }
+                lock.lock(); let both = held[carViews[c.0].name] != nil && held[carViews[c.1].name] != nil; lock.unlock(); if both || litLive { carPair = steadyCar(c, dt, jumped: jumped); framesCar += 1 }
             }
             return true
         }
@@ -1622,7 +1745,7 @@ final class Playback {
         pair = (a, b, t); Playback.drawing = true; framesFromViews += 1; why = ""
         turnWays(dt); setMix(a, b, t, dt)
         if !liveCar, let c = stand(p, carViews, near: a) {
-            lock.lock(); let both = held[carViews[c.0].name] != nil && held[carViews[c.1].name] != nil; lock.unlock(); if both { carPair = steadyCar(c, dt, jumped: jumped); framesCar += 1 }
+            lock.lock(); let both = held[carViews[c.0].name] != nil && held[carViews[c.1].name] != nil; lock.unlock(); if both || litLive { carPair = steadyCar(c, dt, jumped: jumped); framesCar += 1 }
         }
     }
     /// How far the mix is from the view behind (0) to the view ahead (1). With settle, a car that stands is not left between two: the mix goes on
@@ -2550,12 +2673,15 @@ final class Playback {
             if late { return }
             autoreleasepool {
                 var got: Held?; let n: Int = v.front + v.back
-                if let p = me.picture(f.appendingPathComponent(name + ".astc")), let q = try? Data(contentsOf: f.appendingPathComponent(name + ".q")), q.count == n * 20, n > 0,
+                let t0: Double = Playback.spent()
+                if !turn, !me.oldLoad { got = me.sortedPicture(f, v, sz, soft: me.ringSoft, nearFirst: me.behindFirst) }
+                else if let p = me.picture(f.appendingPathComponent(name + ".astc")), let q = try? Data(contentsOf: f.appendingPathComponent(name + ".q")), q.count == n * 20, n > 0,
                    let buf = q.withUnsafeBytes({ (raw: UnsafeRawBufferPointer) -> MTLBuffer? in raw.baseAddress.flatMap { me.device.makeBuffer(bytes: $0, length: q.count, options: .storageModeShared) } }) {
                     if turn { got = Held(picture: p, behind: p, pieces: buf, file: nil, parts: [], starts: [], front: v.front, back: v.back, bytes: p.allocatedSize + n * 20) }
                     else if let b = me.picture(f.appendingPathComponent(name + "-b.astc")), let a = me.arrange(buf, v, sz, soft: me.ringSoft, nearFirst: me.behindFirst) {
                         got = Held(picture: p, behind: b, pieces: a.0, file: nil, parts: a.1, starts: a.2, front: v.front, back: v.back, bytes: p.allocatedSize + b.allocatedSize + n * 20)
                     }
+                    if let g = got { me.count(g.bytes, (0, 0, 0, Playback.spent() - t0)) }
                 }
                 if let g = got { me.announce(g) }
                 me.lock.lock()
@@ -3129,6 +3255,7 @@ final class Playback {
         if let r = real { out["carWork"] = ["lists": CarLess.says, "trianglesNow": r.sentTriangles, "forItsShadow": r.sunTriangles, "shadowMaps": r.sunMaps, "framesOfTheWhole": r.wholeFrames] as [String: Any] }
         let maps: String = rates?.says ?? "none"; out["wayWork"] = ["maps": maps, "mapNow": rateShown, "sceneryNow": "\(shotSize.0) x \(shotSize.1)"] as [String: Any]
         out["roadSheet"] = roadSheet?.says ?? "none"; out["asphalt"] = asphalt?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0, "carKept": carKept, "sceneryKept": restKept] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["tagsMissing"] = tagsMissing; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns; out["sceneryMoved"] = ["frames": movedFrames, "late": notMoved.0, "pastTheRim": notMoved.1] as [String: Int]
+        out["loading"] = loadSays
         out["tyres"] = TyreTraces.shared?.status ?? ["says": "off"]
         out["realCar"] = ["says": RealCar.says, "frames": real?.drawn ?? 0, "held": real?.heldNow ?? 0, "panoramas": real?.panos.count ?? 0] as [String: Any]
         if let b = solid { out["solidCar"] = ["frames": b.frames, "maps": b.mapsDrawn, "above": b.highHeld.count] as [String: Any] }
