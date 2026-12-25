@@ -1,3 +1,13 @@
+# STATE, 25 December, 07:50 (read this first)
+
+- All five helpers are done and merged into saltline-bake (4d079128; reports in Docs/helpers-20261225). The cloud check is clean (Swift, 21 shaders, the store's own test). It is compiling on the Mac now (run 20261225-073835).
+- NOTHING of it has been seen on the phone. When Andrew says the phone is connected: REQUEST = auto. EXTRA_ARGS (two parked films) and VARIANTS (150 and 300 km/h, parked with and without the GPU savings) lie ready. Then the films and measurements that the reports ask for.
+- On the Mac and not yet on the phone: far lane's own pictures (packs 2412264, 2412265), tags-3, the new sea map, the driver with the corrected shoulders (car3).
+- Cloud: ring run 51707057103 (the frame's outer edges while the camera is swung, 180 pictures); afterwards a RINGPACK without ONLY, tags-4, then the list of files again (saltline_store.py cloud).
+- Newest HALLOW.app copies: Reports/local/jsnow-native-recovery-20261212 (12 December). The three app builds of 21 December (saltline-v1, saltline-v3, resigned-v1) were deleted on 25 December at 06:05.
+- Before the folder `game` is deleted: restore_mac.sh save (keys, lane, HALLOW.app, the game's files), and Andrew's word on what is not in git.
+- Signing ends 28 December, 09:42: renew_signing.sh.
+
 # STATE, 25 December, 06:55 (read this first)
 
 - The disk problem is over: about 5.5 GB free. THE NEW VERSION (n19) IS COMPILED on the Mac (06:21, "COMPILED OK"); it waits for the phone (away until about 08:15 IST). Then REQUEST = auto.
