@@ -755,9 +755,12 @@ final class Playback {
     struct SHO { half4 c [[color(2)]]; half2 w [[color(3)]]; };          // (of color(3) only the second is written: the pipelines' masks)
     static inline half sh_root(float w) { return half(sqrt(sqrt(max(w, 1e-9)))); }
     static inline half sh_near(float z) { return half(clamp((1.0 - (z - 0.2) * 1.25) * 3.28084, 4e-5, 8.0)); }          // (1 / metres out of the depth: 39.37 / 12)
+    // (g.z: 0 to 1, and 2 more for a picture that leads (chooseShots): then it counts by how near its middle it has the thing, at its edge a fifth as much as in the middle, so that of two leaders each keeps its own part of the circle
+    // and a trunk that both see is one's alone; not less towards the rim itself: the others come in there only where it shows nothing)
     static inline float sh_plain(float2 uv, float2 dx, float2 dy, constant float4 &g) {
         float p = dot(dx, dx), q = dot(dy, dy), c = dot(dx, dy), m = 0.5 * (p + q), least = m - sqrt(max(m * m - (p * q - c * c), 0.0));          // (the picture's pixels to one of the screen's, along the way where they are fewest, squared)
-        return mix(1.0, clamp(least * 4.84, 5e-4, 1.0), g.z) * (rg_rim ? max(rg_rimmed(uv), 1e-4) : 1.0); }
+        const bool leads = g.z > 1.5; const float loss = leads ? g.z - 2.0 : g.z, t = 2.0 * uv.x - 1.0;
+        return mix(1.0, clamp(least * 4.84, 5e-4, 1.0), loss) * (rg_rim ? max(rg_rimmed(uv), leads ? max(0.5 * loss, 1e-4) : 1e-4) : 1.0) * (leads ? 1.0 - 0.6 * loss * t * t : 1.0); }
     static inline SHO sh_put(half3 c, float w, half near) { SHO o; o.c = half4(c, sh_root(w)); o.w = half2(0.0h, near); return o; }
     fragment SHO sh_plain_f(PF0 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         return sh_put(cl_on(rg_road(pic.sample(s, in.uv).rgb, in.gain), in.cloud), sh_plain(in.uv, dfdx(in.uv) * u.size.xy, dfdy(in.uv) * u.size.xy, g), sh_near(in.position.z)); }
@@ -832,7 +835,7 @@ final class Playback {
         const float whole = k * g.x; k = max(whole - least * sum, 0.0); float n = sum + k; half q = k > 0.0 ? half(k / n) : 0.0h;
         // (One thing is one picture's, 25 December, evening: two pictures' rough depths put the same leaf at two places a hand apart, and mixed it was two leaves, each half there. So where they do not agree how far off the thing is, the one that counts more
         // is shown alone (softly where they count alike: a leaf's rim, half covered, was a row of dots); they are mixed only where they show the same surface: hard, e2[1].y, 0 with the camera down the road and fast)
-        if (hard > 0.0 && q > 0.0h && sum > 0.0) { const float a = abs(float(w.y)), m = float(w.x), apart = hard * smoothstep(0.04, 0.08, abs(a - m) / max(max(a, m), 0.004)); q = mix(q, half(smoothstep(0.3, 0.7, whole / (whole + sum))), half(apart)); n = mix(n, max(whole, sum), apart); }
+        if (hard > 0.0 && q > 0.0h && sum > 0.0) { const float a = abs(float(w.y)), m = float(w.x), apart = hard * smoothstep(0.04, 0.08, abs(a - m) / max(max(a, m), 0.004)); q = mix(q, half(smoothstep(0.4, 0.6, whole / (whole + sum))), half(apart)); n = mix(n, max(whole, sum), apart); }
         const half wetNow = mix(sea.a, wet, q); o.sea = half4(wetNow > 0.002h ? (sea.rgb * (sea.a * (1.0h - q)) + water * (wet * q)) / wetNow : water, wetNow);
         o.mean = half4(mix(mean.rgb, c.rgb, q), half(n)); o.w = half2(mix(w.x, abs(w.y), q), 0.0h); bool shut = g.w <= least * n; if (shut && nth >= 0 && g.w > 0.0 && sh_lack(float(o.w.x), b, nth + 1, e.xyz, v)) shut = false; o.depth = shut ? 0.0 : 1.0; return o; }          // (1: free for the next picture; 0: shut)
     // ---- The sea, live (Sea.swift): after all pictures are taken together, wherever what they show lies on the sea's own level
@@ -2745,7 +2748,7 @@ final class Playback {
 
     // ---- Each picture weighed by itself (sh_* in the shaders). -ring-new: on; without it they are laid over one another by depth, as before; -ring-most N: at most so many pictures a frame (8)
     /// One picture of this frame: v, its pixels and tangents, on the GPU; share: how much it counts; loss: how much its drawn-out spots lose (0 to 1).
-    private struct Shot { let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); var share: Float; let loss: Float }
+    private struct Shot { let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); var share: Float; let loss: Float; var leads: Bool = false }
     private var farRow: [RingView] = []          // the road's own views once more, 3.2 m further to the left: -no-far-row
     private let behindFirst: Bool = !LaunchArgs.all.contains("-gpu-old") && !LaunchArgs.all.contains("-no-gpu-behind") && !LaunchArgs.all.contains("-ring-old")
     private let noFarRow = LaunchArgs.all.contains("-no-far-row")
@@ -2768,18 +2771,18 @@ final class Playback {
         let own: SIMD3<Float> = views[best].forward; let swung: Float = apart(heading, atan2(own.y, own.x)); ringSwing = soft((swung - 0.12) / 0.45); shotTurned = swung          // (from where the road's own views look, nine degrees to the left of the road: until 24 December, 21:00 it was measured from the road, and a camera looking straight ahead was taken for one turned a third of the way)
         // (a camera that looks down the road sees the two views down the road, mixed as ever; the others only fill what those do not show, and come in as it turns)
         let turned: Float = max(soft((swung - 0.10) / 0.25), beside(p, best)); let reach: Float = 13
-        struct One { var place: SIMD2<Float>? = nil; let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); let far: Float; let low: Bool; let road: Int; let gap: Float; var count: Float = 0 }
-        var all: [One] = []
+        struct One { var place: SIMD2<Float>? = nil; var aside: Bool = false; let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); let far: Float; let low: Bool; let road: Int; let gap: Float; var count: Float = 0 }
+        var all: [One] = []; let more: Float = Playback.shotsNear ? 0 : 0.45          // (one that looks a little past the frame's edge, taken from beside, may have what is close by there: a leader is asked)
         lock.lock()
         for line in ring { for j in max(0, k - 5)..<min(line.count, k + 6) {
             let before: Float = j > 0 ? line[j].v.s - line[j - 1].v.s : 0, after: Float = j + 1 < line.count ? line[j + 1].v.s - line[j].v.s : 0; let gap: Float = max(3, min(6, max(before, after)))          // (since the evening of 25 December every three metres, where the pictures between have come)
             let q: RingView = line[j]; let d: Float = simd_length(q.v.pos - p); if d >= reach { continue }
-            if apart(heading, atan2(q.v.forward.y, q.v.forward.x)) > atan(q.tan.0) + half { continue }
-            guard let h = ringHeld[q.v.name], h.starts.count == 17 else { continue }; all.append(One(place: SIMD2<Float>(q.car.x, q.car.y), v: q.v, h: h, size: q.size, tan: q.tan, far: d, low: q.v.forward.z < -0.6, road: -1, gap: gap))
+            let off1: Float = apart(heading, atan2(q.v.forward.y, q.v.forward.x)) - atan(q.tan.0) - half; if off1 > more { continue }
+            guard let h = ringHeld[q.v.name], h.starts.count == 17 else { continue }; all.append(One(place: SIMD2<Float>(q.car.x, q.car.y), aside: off1 > 0, v: q.v, h: h, size: q.size, tan: q.tan, far: d, low: q.v.forward.z < -0.6, road: -1, gap: gap))
         } }
         if !noFarRow { for q in farRow where abs(q.v.pos.x - p.x) < reach && abs(q.v.pos.y - p.y) < reach {
-            let d: Float = simd_length(q.v.pos - p); if d >= reach || apart(heading, atan2(q.v.forward.y, q.v.forward.x)) > atan(q.tan.0) + half { continue }
-            guard let h = ringHeld[q.v.name], h.starts.count == 17 else { continue }; all.append(One(place: SIMD2<Float>(q.car.x, q.car.y), v: q.v, h: h, size: q.size, tan: q.tan, far: d, low: q.v.forward.z < -0.6, road: -1, gap: 6))
+            let d: Float = simd_length(q.v.pos - p), off1: Float = apart(heading, atan2(q.v.forward.y, q.v.forward.x)) - atan(q.tan.0) - half; if d >= reach || off1 > more { continue }
+            guard let h = ringHeld[q.v.name], h.starts.count == 17 else { continue }; all.append(One(place: SIMD2<Float>(q.car.x, q.car.y), aside: off1 > 0, v: q.v, h: h, size: q.size, tan: q.tan, far: d, low: q.v.forward.z < -0.6, road: -1, gap: 6))
         } }
         for j in max(0, best - 5)...min(views.count - 1, best + 5) {
             let v: View = views[j]; let d: Float = simd_length(v.pos - p); if d >= reach || apart(heading, atan2(v.forward.y, v.forward.x)) > atan(tanH) + half { continue }
@@ -2787,6 +2790,7 @@ final class Playback {
         }
         let lead: (at: SIMD2<Float>, left: Bool)? = Playback.shotsNear ? nil : leadingPlace(k)
         lock.unlock()
+        var beyond: [One] = []; if more > 0 { beyond = all.filter { $0.aside && !$0.low }; all.removeAll { $0.aside } }
         all.sort { $0.far < $1.far }; if all.count < 2 { return false }
         let e: Float = shotSharp
         func close(_ d: Float) -> Float { return pow(0.8 / (d + 0.4), e) }; func wide(_ d: Float) -> Float { return pow(0.8 / (d + 0.4), 4) }          // (wide: what the others keep in any case, so that where the nearest has a hole the next one that sees the place is shown, never the filler)
@@ -2812,24 +2816,24 @@ final class Playback {
         // One place leads (25 December, evening: "the same tree with three or four images keeps on building up and one disappearing"). Until now whatever was taken nearest to the CAMERA led, and the camera runs five metres to and fro on its oval as he swipes:
         // within one swing a plant was shown by three or four pictures taken metres apart, one after the other. Now the pictures taken round the CAR's nearest place lead, wherever the camera looks, each in its own part of the circle, and they change only
         // when the car goes on to the next place. All others show only what those do not see (or see drawn out to more than some three times its size), the nearest first. -shots-near: as before
-        var first1: [String: Float] = [:]          // (the leaders' and the fillers' shares)
+        var first1: [String: Float] = [:], also: [One] = [], seesAll: Int = 0          // (the leaders' and the fillers' shares)
         if let one = lead, quick < 0.5 {
             let car: SIMD2<Float> = SIMD2<Float>(Playback.around.car.x, Playback.around.car.y), home: SIMD2<Float> = car - SIMD2<Float>(wayAhead.x, wayAhead.y) * 6          // (home: where the camera is when it looks down the road)
             var ahead: String = "", ad: Float = 3.3
             for q in every where !q.low { let isLeft: Bool = q.v.name.hasPrefix("r9"); if one.left ? !isLeft : q.road < 0 { continue }; let d: Float = one.left ? simd_distance(q.place ?? home, car) : simd_distance(SIMD2<Float>(q.v.pos.x, q.v.pos.y), home); if d < ad { ad = d; ahead = q.v.name } }
-            var sees = [Int](repeating: 0, count: 72), fills: Float = 0.2, spots: [SIMD2<Float>] = []
+            var sees = [Int](repeating: 0, count: 72), fills: Float = 0.15, spots: [SIMD2<Float>] = []
             for r: Float in [4.5, 9, 10000] { for b in 0..<24 { let to: Float = heading + half * (Float(b) / 11.5 - 1); spots.append(SIMD2<Float>(p.x + cos(to) * r, p.y + sin(to) * r)) } }
             func brings(_ q: One) -> Bool {          // (at 4.5 m, at 9 m and far off, each part of the frame by two pictures)
                 let looks: Float = atan2(q.v.forward.y, q.v.forward.x), c: Float = cos(looks), sn: Float = sin(looks), edge: Float = tan(atan(q.tan.0) - 0.02); var new = false
                 for b in 0..<72 {
                     let x: Float = spots[b].x - q.v.pos.x, y: Float = spots[b].y - q.v.pos.y; let on: Float = x * c + y * sn, off: Float = y * c - x * sn
-                    if on > 0.5, abs(off) < on * edge { if sees[b] < 2 { new = true }; sees[b] += 1 }
+                    if on > 0.5, abs(off) < on * edge { if sees[b] < 2 { new = true }; sees[b] += 1; seesAll += 1 }
                 }
                 return new
             }
-            for q in every where !q.low {
+            for q in every + beyond where !q.low {
                 if q.v.name == ahead { first1[q.v.name] = 0.9; _ = brings(q) } else if let at = q.place, simd_distance(at, one.at) < 0.2, !q.v.name.hasPrefix("r9") {
-                    let face: Float = Float(Int(q.v.name.dropFirst().prefix(1)) ?? 0); first1[q.v.name] = 1 - 0.005 * face; _ = brings(q) }          // (never two of them alike: which of two comes first must not turn on where the camera is)
+                    let face: Float = Float(Int(q.v.name.dropFirst().prefix(1)) ?? 0); let before: Int = seesAll; _ = brings(q); if q.aside && seesAll == before { continue }; first1[q.v.name] = 1 - 0.005 * face; if q.aside { also.append(q) } }          // (never two of them alike: which of two comes first must not turn on where the camera is)
             }
             for q in every where !q.low && first1[q.v.name] == nil { if first1.count >= 8 { break }; if brings(q) { first1[q.v.name] = fills; fills *= 0.4 } }
         }
@@ -2838,7 +2842,7 @@ final class Playback {
         // a gap there and a pole was cut off, while the pictures of the next place, which show both, were left out because the direction was counted as seen twice. So each direction is also asked for at 4.5 m, where the rails stand. -near-any: as before)
         let nearBy: [Float] = Playback.nearAny ? [] : [4.5, 9]; var nearSeen = [Bool](repeating: false, count: 48)          // (4.5 m: the near side's rail; 9 m: the far side's rail and its poles)
         var seenBy = [Int](repeating: 0, count: 24), taken = 0; let mostNow: Int = lean ? min(4, shotMost) : shotMost; var lows = 0
-        if ones { all = all.filter { q in if q.low { lows += 1; return lows <= lowMost }; return first1[q.v.name] != nil || (turned < 1 && q.road >= 0 && abs(q.road - best) <= 1) } } else { all = all.filter { q in
+        if ones { all = all.filter { q in if q.low { lows += 1; return lows <= lowMost }; return first1[q.v.name] != nil || (turned < 1 && q.road >= 0 && abs(q.road - best) <= 1) }; all += also } else { all = all.filter { q in
             if q.low { lows += 1; return lows <= lowMost }          // (the road itself comes from its own sheet: two of them for the verge at the car's feet are enough)
             let dir: Float = heading - atan2(q.v.forward.y, q.v.forward.x), az: Float = atan2(sin(dir), cos(dir)), wide: Float = atan(q.tan.0) - 0.07; var news = false, sees = [Int]()
             for b in 0..<24 { let at: Float = half * (Float(b) / 11.5 - 1); if abs(at + az) < wide { sees.append(b); if seenBy[b] < enough { news = true } } }
@@ -2871,7 +2875,7 @@ final class Playback {
                 s = plain + (s - plain) * turned
             }
             if s <= 1e-9 { continue }
-            out.append(Shot(v: q.v, h: q.h, size: q.size, tan: q.tan, share: s, loss: turned))
+            out.append(Shot(v: q.v, h: q.h, size: q.size, tan: q.tan, share: s, loss: turned, leads: (first1[q.v.name] ?? 0) > 0.5))
         }
         shotSeen = seen; if out.isEmpty { return false }
         // (Andrew, 25 December: parked, as he swipes, a plant "is one image and becomes another". Where both pictures see a leaf they agree; what only one of them saw changed within three frames as the camera went by. Now no picture's part
@@ -2980,7 +2984,7 @@ final class Playback {
         for (n, q) in shotsNow.enumerated() {
             let guesses: Bool = !lean || brings(q); let eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, allSay || lean || n > 14 ? -1 : Float(n)); var says: [SIMD4<Float>] = [eye, SIMD4<Float>(0.04 + 0.46 * shotOne, Playback.shotsMixed ? 0 : shotOne, 0, 0)]; enc.setFragmentBytes(&says, length: 32, index: 5)
             var u: U = ringUniforms(q.v, vp, q.size, q.tan, nearer: 1); u.q = gust; u.eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, eyeNow.w * (1 + ringSwing)); u.r = SIMD4<Float>(clock, ground, breeze, seaSheet == nil ? tide : tide * (1 - seaIn)); u.up.w = Playback.seaSquares || seaSheet == nil || still0 ? 0 : 1; u.q.x = way.rank ? 0.2 : 1          // (the filler's weight: under the least that a picture has which sees the place)
-            let frame: Frame? = way.cull ? Frame(u.clip, vp, bend: Bend.off ? nil : Bend(u)) : nil; var g = SIMD4<Float>(q.share * 64, 0.02, q.loss, n + 1 < shotsNow.count ? shotsNow[n + 1].share * 64 : 0)          // (64: so that sixteen bits hold the filler's small weights too)
+            let frame: Frame? = way.cull ? Frame(u.clip, vp, bend: Bend.off ? nil : Bend(u)) : nil; var g = SIMD4<Float>(q.share * 64, 0.02, q.leads ? 2 + q.loss : q.loss, n + 1 < shotsNow.count ? shotsNow[n + 1].share * 64 : 0)          // (64: so that sixteen bits hold the filler's small weights too)
             enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&g, length: 16, index: 2)
             enc.setVertexBuffer(q.h.pieces, offset: 0, index: 0); enc.setDepthStencilState(dw); var drawn = false, box = Reach(u, vp, Float(wide), Float(high)); box.all = !way.boxed
             for (from, upTo) in [(0, 4), (5, 5), (6, 7)] {
