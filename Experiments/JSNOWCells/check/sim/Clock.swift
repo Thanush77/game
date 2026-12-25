@@ -3,6 +3,8 @@
 import Foundation
 import SwiftUI
 import QuartzCore
+import CoreAudio
+import AudioToolbox
 enum SimClock { private static let lock = NSLock(); nonisolated(unsafe) private static var at: Double = 1000; static func tick() -> Double { lock.lock(); defer { lock.unlock() }; at += 1.0 / 120.0; return at }; static var now: Double { lock.lock(); defer { lock.unlock() }; return at } }
 func CACurrentMediaTime() -> Double { return SimClock.now }
 struct ImportView: View { var body: some View { Text("") } }
