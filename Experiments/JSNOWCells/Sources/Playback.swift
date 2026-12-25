@@ -534,7 +534,7 @@ final class Playback {
         float mid = max(q.w.x, 1e-6), s = float(q.at.z); float2 cm = (float2(q.at.xy) + 0.5 * s) / u.size.xy; float level = -(u.forward.z + u.right.z * ((cm.x * 2.0 - 1.0) * u.size.z) - u.up.z * ((cm.y * 2.0 - 1.0) * u.size.w)) / max(u.pos.z / 39.3700787 - 0.1, 0.5);
         float off = abs(mid / max(level, 1e-6) - 1.0), w = level < 6e-3 ? 1.0 - smoothstep(0.35, 0.60, off) : 1.0 - smoothstep(0.05, 0.10, off); if (level < 1.5e-3) w = mid < 3e-3 ? 1.0 : 0.0; if (w <= 0.0) return p;
         uint c = vid & 3; float g = u.p.x; float2 o = float2((c == 1 || c == 2) ? s + g : -g, c >= 2 ? s + g : -g); h = mix(h, at, w); return u.clip * float4(float2(q.at.xy) + o - 0.5 * u.size.xy, h, 1.0); }
-    vertex PF0 pf_still(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_open(pf_at(quads[vid >> 2], vid, u, false, uv, h), quads[vid >> 2], u); r.uv = uv; r.gain = pf_gain(uv, h, u); r.cloud = cl_at(uv, h, u); return r; }
+    vertex PF0 pf_still(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_open(pf_at(quads[vid >> 2], vid, u, false, uv, h), quads[vid >> 2], u); r.uv = uv; r.gain = (quads[vid >> 2].at.w >> 3) == 4 ? -1.0h : pf_gain(uv, h, u); r.cloud = cl_at(uv, h, u); return r; }          // (under nought: a veil, sh_plain_f)
     vertex PF0 pf_wind(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_open(pf_at(quads[vid >> 2], vid, u, true, uv, h), quads[vid >> 2], u); r.uv = uv; r.gain = 1.0h; r.cloud = cl_at(uv, h, u); return r; }
     // (u.up.w: what a picture guesses behind something lies three hundredths deeper than the sea's level, so that water it does see is never hidden by a guess at the same place)
     static inline PF1 pf_backs(const device PBQ &q, uint vid, constant PBU &u) {
@@ -892,6 +892,7 @@ final class Playback {
         return mix(1.0, clamp(least * 4.84, 5e-4, 1.0), loss) * (rg_rim ? max(rg_rimmed(uv), leads ? max(0.5 * loss, 1e-4) : 1e-4) : 1.0) * (leads ? 1.0 - 0.6 * loss * t * t : 1.0); }
     static inline SHO sh_put(half3 c, float w, half near) { SHO o; o.c = half4(c, sh_root(w)); o.w = half2(0.0h, near); return o; }
     fragment SHO sh_plain_f(PF0 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        if (in.gain < -0.5h) { SHO o; o.c = half4(0.0h); o.w = half2(0.0h); return o; }          // (a veil: here a bend sign was taken out. What it hid this picture does not know: it shows nothing, and lets nothing of its own behind it through. clean.py, mark 4; -no-veil)
         return sh_put(cl_on(rg_road(pic.sample(s, in.uv).rgb, in.gain), in.cloud), sh_plain(in.uv, dfdx(in.uv) * u.size.xy, dfdy(in.uv) * u.size.xy, g), sh_near(in.position.z)); }
     fragment SHO sh_sea_f(PF3 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; PBV w; w.uv = in.uv; w.sea = in.sea;
@@ -1652,8 +1653,8 @@ final class Playback {
             let xi: Int = Int(src.load(fromByteOffset: at, as: UInt16.self)), yi: Int = Int(src.load(fromByteOffset: at + 2, as: UInt16.self))
             let si: Int = Int(src.load(fromByteOffset: at + 4, as: UInt16.self)), flag: Int = Int(src.load(fromByteOffset: at + 6, as: UInt16.self))
             let kind: Int = flag & 7, made: Int = flag >> 3; var cls = 0
-            if made == 3 { continue }          // (gone: a bend sign. They stood somewhere else in every group of pictures: playback/signs.py)
-            if i >= v.front { cls = 5 } else if kind == 1 && soft { cls = made == 1 ? 7 : 6 } else if kind == 1 || kind == 2 { cls = made == 1 ? 4 : 3 } else if made == 1 || made == 2 { cls = made }
+            if made == 3 || (made == 4 && Playback.noVeil) { continue }          // (gone: a bend sign. They stood somewhere else in every group of pictures: playback/signs.py)
+            if i >= v.front { cls = 5 } else if made == 4 { cls = 0 } else if kind == 1 && soft { cls = made == 1 ? 7 : 6 } else if kind == 1 || kind == 2 { cls = made == 1 ? 4 : 3 } else if made == 1 || made == 2 { cls = made }
             let x = Float(xi), y = Float(yi), s = Float(si)
             let inX: Bool = x > rimX && x + s < W - rimX, inY: Bool = y > rimY && y + s < H - rimY; let rim: Int = inX && inY ? 0 : 1
             let block: Int = min(4095, (yi / 128) * across + xi / 128)
@@ -1768,9 +1769,9 @@ final class Playback {
         d.sort(n); var a: UnsafeMutablePointer<UInt64> = d.keys, b: UnsafeMutablePointer<UInt64> = d.keys + d.half; let tally: UnsafeMutablePointer<UInt32> = d.digits; tally.initialize(repeating: 0, count: 4 * 2048); var m = 0
         let turned: Int = nearFirst ? 6 : 5
         for i in 0..<n {
-            let q: UnsafeMutableRawPointer = src + i &* 20; let flag = Int(q.load(fromByteOffset: 6, as: UInt16.self)); let kind: Int = flag & 7, made: Int = flag >> 3; if made == 3 { continue }          // (gone: a bend sign)
+            let q: UnsafeMutableRawPointer = src + i &* 20; let flag = Int(q.load(fromByteOffset: 6, as: UInt16.self)); let kind: Int = flag & 7, made: Int = flag >> 3; if made == 3 || (made == 4 && Playback.noVeil) { continue }          // (gone: a bend sign)
             let xi = Int(q.load(as: UInt16.self)), yi = Int(q.load(fromByteOffset: 2, as: UInt16.self)); let x = Float(xi), y = Float(yi), s = Float(q.load(fromByteOffset: 4, as: UInt16.self)); var cls = 0
-            if i >= front { cls = 5 } else if kind == 1 && soft { cls = made == 1 ? 7 : 6 } else if kind == 1 || kind == 2 { cls = made == 1 ? 4 : 3 } else if made == 1 || made == 2 { cls = made }
+            if i >= front { cls = 5 } else if made == 4 { cls = 0 } else if kind == 1 && soft { cls = made == 1 ? 7 : 6 } else if kind == 1 || kind == 2 { cls = made == 1 ? 4 : 3 } else if made == 1 || made == 2 { cls = made }
             let inside: Bool = x > rimX && x + s < farX && y > rimY && y + s < farY; let block: Int = min(4095, (yi / 128) &* across &+ xi / 128), kindRim: Int = cls &* 2 &+ (inside ? 0 : 1)
             let h: Float = q.load(fromByteOffset: 8, as: Float.self); let near: UInt64 = UInt64((h > 0 ? h : 0).bitPattern >> 3); let far: UInt64 = soft && cls >= turned ? near : 0x0FFF_FFFF &- near
             let kindBits: UInt64 = UInt64(kindRim) << 60, blockBits: UInt64 = UInt64(block) << 48, farBits: UInt64 = far << 20; let key: UInt64 = kindBits | blockBits | farBits | UInt64(i); a[m] = key; m &+= 1
@@ -3430,7 +3431,10 @@ final class Playback {
                     let ahead2: Bool = simd_dot(to, way2) > 0; let side: Float = d < 0.5 ? 0 : (ahead2 ? 0 : -1); let main: Bool = q.v.name.hasSuffix("00"), edge: Bool = abs(q.turn) > 0.35 && abs(q.turn) < 0.78
                     let rank: Float = max(0, 2 * d / 3 + side) + (main ? 0 : (edge ? 0.5 : 1)) + 0.02 * Float(Int(q.v.name.dropFirst().prefix(1)) ?? 0); fixed.append((q.v.name, 0.15 * pow(0.45, rank)))
                 }
-                fixed.sort { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0 < $1.0 }; let room: Int = max(0, Playback.shotsFixed - first1.count); for f in fixed.prefix(room) { first1[f.0] = f.1 }
+                fixed.sort { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0 < $1.0 }; let room: Int = max(0, Playback.shotsFixed - first1.count); var taken1: [(String, Float)] = Array(fixed.prefix(room))
+                // (the picture down the road is the only one that sees a wedge right beside straight ahead: with nine it fell off the list at some places, and 4.5 % of the frame was empty there. Counted over 33 m, ten looks each: 0.75 -> 0.10 %, with ten pictures 0.04 %)
+                if room > 0, let far1 = fixed.first(where: { $0.0.dropFirst().hasPrefix("9") }), !taken1.contains(where: { $0.0 == far1.0 }) { taken1[taken1.count - 1] = far1 }
+                for f in taken1 { first1[f.0] = f.1 }
             } else { for q in every where !q.low && first1[q.v.name] == nil { if first1.count >= 8 { break }; if brings(q) { first1[q.v.name] = fills; fills *= 0.4 } } }
         }
         let ones: Bool = !first1.isEmpty; if ones != oneWas { oneWas = ones; oneUntil = now + 0.5 }
@@ -3510,6 +3514,7 @@ final class Playback {
     }
     private static let nearAny: Bool = LaunchArgs.all.contains("-near-any")
     /// So many pictures a frame while the car stands or rolls slowly, chosen by the car's place alone (-shots-fixed N; -shots-choose or 0: as until 26 December)
+    private static let noVeil: Bool = LaunchArgs.all.contains("-no-veil")
     private static let shotsFixed: Int = { let a: [String] = LaunchArgs.all; if a.contains("-shots-choose") { return 0 }; if let k = a.lastIndex(of: "-shots-fixed"), k + 1 < a.count, let n = Int(a[k + 1]) { return max(0, min(16, n)) }; return 9 }()
     private static let shotsGlide: Bool = !LaunchArgs.all.contains("-shots-snap"); private var glide: [String: Float] = [:]          // (each picture's part in the last frame)
     private static let besideNear: Bool = LaunchArgs.all.contains("-beside-near"), shotsMany: Bool = LaunchArgs.all.contains("-shots-many")
