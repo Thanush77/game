@@ -16,6 +16,7 @@
 // What the paint mirrors runs along it with the car (25 December, evening; made by SaltlineBake/playback/near.py: car-near.bin beside car3.bin; without it as before):
 //   -env-walls       the two panoramas asked as before (one wall on the right up to five metres high, all else forty metres off or more: palms and crowns stood still, faded out in one panorama and in in the other)
 //   -env-still       no smear along the way of travel in what is mirrored
+//   -car-shade X     how much light the side away from the sun, joints and undersides get back (1; 0: as before 25 December, 22:00; at most 2)
 //   -car-lit-all     the sun's shadow is looked up on the side that is turned away from the sun too, where it counts for nothing
 import Foundation
 import Metal
@@ -255,6 +256,11 @@ final class RealCar {
     // nowU, nowV: the map of the road's sun; gives.w: 1: the mirrors as the driver sees them, 2 more: asks for the sun's shadow everywhere (-car-lit-all); lamp: how bright the tail lamps, the rain lamp, how hot the discs in front and behind; what the sun gives (rgb over pi); shadeX, Y, Z: the map of depth from the sun
     struct RZU { float4x4 body; float4 wheelX; float4 wheelY; float4 wheelZ; float4 wheelAt; float4 headX; float4 headY; float4 headZ; float4 headAt; float4 frame; float4 eye; float4 sun; float4 turn; float4 nowU; float4 nowV; float4 lamp; float4 gives; float4 shadeX; float4 shadeY; float4 shadeZ; float4x4 stand; float4 spin; float4 steer; float4 axle[4]; float4 offA; float4 offB; float4 run; float4 sh[9]; };
     struct RZP { float3 at; float3 n; float3 v; float3 light; float open; float lit; float wide; int part; };          // a point: its place, its normal, toward the camera, the light that reaches it, how open it lies, how much of the sun, how much the mirrored direction turns from pixel to pixel
+    // (25 December, night: the side away from the sun was at 5 % where its own shadow on the asphalt beside it was at 9.5, joints and the wing's underside at nought: ink, not paint. So much light does reach it, but the pictures' own tone curve takes
+    // most of what is darker than 8 % away. A painter's lift, then, not physics: more of the light round it where the sun does not reach, nothing where it does, and in gaps and under edges never quite none. -car-shade X: 1, 0: as before, at most 2)
+    #ifndef CAR_SHADE
+    #define CAR_SHADE 1.0
+    #endif
     static inline float rz_fresnel(float c) { float m = 1.0 - c; float m2 = m * m; return m2 * m2 * m; }
     static inline float3 rz_split(float3 f0, float rough, float c) {          // (what a rough metal gives back of an even light)
         float4 r = rough * float4(-1.0, -0.0275, -0.572, 0.022) + float4(1.0, 0.0425, 1.04, -0.04); float a = min(r.x * r.x, exp2(-9.28 * c)) * r.x + r.y; return f0 * (-1.04 * a + r.z) + (1.04 * a + r.w); }
@@ -327,7 +333,9 @@ final class RealCar {
         float3 r = reflect(-v, n); if (r.z < -0.98) r.z = -0.98;
         // the light round it
         float3 e = inside ? 0.5 * (rz_fall(float3(0.0, 0.0, 1.0), u, RZTEX) + rz_fall(float3(0.0, 0.0, -1.0), u, RZTEX)) : rz_fall(float3(n.x * u.turn.x - n.y * u.turn.y, n.x * u.turn.y + n.y * u.turn.x, n.z), u, RZTEX);
-        float3 f0 = mix(float3(0.04), base, metal); float3 colour = base * (1.0 - metal) * e * p.light;
+        float3 f0 = mix(float3(0.04), base, metal); float3 colour = base * (1.0 - metal) * e * p.light; const float away = inside ? 0.0 : CAR_SHADE * (1.0 - smoothstep(0.0, 0.30, max(dot(n, u.sun.xyz), 0.0) * p.lit * u.sun.w));
+        if (away > 0.0) { const float3 tint = mb.w > 5.5 && mb.w < 6.5 ? float3(0.88, 0.84, 1.30) : float3(0.95, 0.98, 1.10); const float under = clamp(0.75 - 0.45 * n.z, 0.3, 1.0), dark = min(1.0, 0.06 / max(dot(base, float3(0.25, 0.62, 0.13)), 0.06));          // (the paint's a little toward the open sky's blue: thrown back by a green hill alone it was teal; dark: what is light by itself, number plate, grey trim, needs none of it)
+            colour += (base * (1.0 - metal) + 0.012 * coat) * e * tint * (away * dark * (4.4 * under * p.light + 0.28 * (1.0 - min(p.light.y, 1.0)))); }
         float hide = clamp(p.open * (inside ? 1.0 : 1.9) + (inside ? 0.0 : 0.04), 0.0, 1.0); float3 dim = inside ? p.light : float3(hide);
         RZS q = rz_meet(p.at, r, u, RZTEX); float3 soft = rz_told(q, max(rz_sharp(rough), rz_sharp(p.wide * 0.5)), u, RZTEX) * (inside ? 1.0 : q.dark);
         colour += soft * rz_split(f0, rough, c) * dim;
