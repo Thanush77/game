@@ -1,4 +1,10 @@
-# STATE, 25 December, 14:35 (read this first). Limit: today 20:30. The phone is away; Andrew gives it after 18:30 or 20:30
+# STATE, 25 December, 15:40 (read this first)
+
+READY ON THE MAC (compiled 15:2x, commit 8675ccdf, all packs to 2412268, tags-5, tags-6, asphalt.bin without the rectangular repairs): when Andrew frees the phone: REQUEST = auto. First look at the films (flash2.py), only then hand it over.
+Since 14:35: 989 of the 996 pictures are in (one place, about 6105, still rendering in run 51732529053); every second frame is moved at all speeds to 324 km/h (-half-to 0.17: as before; compare on the phone); no rectangular repairs in the asphalt.
+To judge on the phone: noise in the car, road, blinking straight ahead at speed (the cloud's chip cannot show the straight view), GPU ms and heat.
+
+# STATE, 25 December, 14:35. Limit: today 20:30. The phone is away; Andrew gives it after 18:30 or 20:30
 
 New tool: films WITHOUT the iPhone. `git push -f origin HEAD:refs/heads/sim-try/<name>`: the whole game runs as a program on a cloud Mac with its own clock (1/120 s a frame) and films itself; what to film: Experiments/JSNOWCells/check/sim/RUN; films on branch sim-films-<name>-macos-15 / -26. Its graphics chip breaks cut-out squares (squares missing round palms, shards at rails): this morning's version, clean on the iPhone, shows the same there. Not for speed or heat.
 
