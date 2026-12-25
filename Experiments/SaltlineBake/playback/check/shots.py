@@ -1,6 +1,6 @@
 """SALTLINE: the phone's all-round frame on the CPU, rule by rule as in Playback.swift (chooseShots, sh_*, wt_frag without the waves), out of the phone's own files; for looking at single pictures' shares, marks and the sea's squares.
   gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC shots.c -o /tmp/shotsc.so -lm; SIMSO=/tmp/shotsc.so SEA=map.png,shore.png python3 -c "from shots import *; c=cam(6314.8,95); pk,t=choose(c,24); mean,mw,cost=shots2(c,pk,t,('tags','tags-1'),20); cv2.imwrite('a.jpg',water(c,mean,mw)[0])"
-RULE 3, FARSEA, NEARSEA .85, FLOOR .035, FE 24, shots2(.., 20): as since 25 December, 09:00 (07:00: NEARSEA 0); RULE 0, FLOOR 0, shots2(.., -1): before. The folders are those of the cloud machine (/tmp/ring: packs; FD: the views down the road). Not in it: the road's sheet, wind, waves."""
+RULE 7, FARSEA, NEARSEA .85, FLOOR .035, FE 24, shots2(.., 20): as since 25 December, 09:00 (07:00: RULE 3, NEARSEA 0); RULE 0, FLOOR 0, shots2(.., -1): before. The folders are those of the cloud machine (/tmp/ring: packs; FD: the views down the road). Not in it: the road's sheet, wind, waves."""
 import sys,os,json,math,ctypes,numpy as np,cv2,collections
 os.environ['ASTC_BIN']='/tmp/cab/astcenc'; PB='/home/claude/w/shadow/Experiments/SaltlineBake/playback'; sys.path.insert(0,PB); import ring_c as C, ring as R
 QT=C.QT; f=ctypes.c_float; i32=ctypes.c_int; L=ctypes.CDLL(os.environ.get('SIMSO','/tmp/shotsc.so')); P=C.ptr

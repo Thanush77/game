@@ -662,6 +662,15 @@ final class Playback {
     fragment SHO sh_cut_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((c.a - half(g.y)) * in.side < 0.0h) discard_fragment();
         return sh_put(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : cl_on(rg_road(c.rgb, in.gain), in.cloud), sh_plain(in.uv, dx, dy, g), sh_near(in.position.z)); }
+    // The same for the further half of a square with an edge in it, and also where the nearer half hides it: as it is nine pixels beside, with little weight. (A wire runs along the road as the camera does: every picture has it before the
+    // same strip of a crown, none ever saw that strip, and the sky shone through it: white slashes beside wires and poles. Measured on pictures left out: nearer to them in 8 of 9. -no-under: as before)
+    fragment SHO sh_under_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); float much = 1.0;
+        if ((c.a - half(g.y)) * in.side < 0.0h) {
+            if (in.side > 0.0h) discard_fragment(); float2 r = 9.0 / u.size.xy; half4 sum = half4(0.0h); much = 0.05;
+            for (int k = 0; k < 4; k++) { float2 o = k == 0 ? float2(r.x, 0.0) : k == 1 ? float2(-r.x, 0.0) : k == 2 ? float2(0.0, r.y) : float2(0.0, -r.y); half4 b = pic.sample(s, clamp(in.uv + o, in.box.xy, in.box.zw), level(0.0)); if (b.a <= half(g.y)) sum += half4(b.rgb, 1.0h); }
+            if (sum.a < 0.5h) discard_fragment(); c.rgb = sum.rgb / max(sum.a, 1.0h); }
+        return sh_put(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : cl_on(rg_road(c.rgb, in.gain), in.cloud), sh_plain(in.uv, dx, dy, g) * much, sh_near(in.position.z)); }
     fragment SHO sh_back_f(PF1 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half2 tw [[color(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; if (tw.y > 0.0h) discard_fragment();          // (never over what the picture sees in front)
         return sh_put(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : pic.sample(s, in.uv).rgb, sh_plain(in.uv, dx, dy, g) * u.q.x * (in.trust > 0.002h ? 2e-5 : 4e-6), -sh_near(in.position.z)); }
@@ -2454,7 +2463,8 @@ final class Playback {
     }
     private func warmShots(_ format: MTLPixelFormat) {
         guard !ringOld, let lib = library else { return }
-        let kinds: [(String, String)] = [("pf_still", "sh_plain_f"), ("pf_wind", "sh_plain_f"), ("pf_sea", "sh_sea_f"), ("pf_cut", "sh_cut_f"), ("pf_cutwind", "sh_cut_f"), ("pf_back", "sh_back_f"), ("pf_cut", "sh_edge_f"), ("pf_cutwind", "sh_edge_f")]
+        let cut: String = LaunchArgs.all.contains("-no-under") ? "sh_cut_f" : "sh_under_f"
+        let kinds: [(String, String)] = [("pf_still", "sh_plain_f"), ("pf_wind", "sh_plain_f"), ("pf_sea", "sh_sea_f"), ("pf_cut", cut), ("pf_cutwind", cut), ("pf_back", "sh_back_f"), ("pf_cut", "sh_edge_f"), ("pf_cutwind", "sh_edge_f")]
         let tile: [MTLPixelFormat] = [format, .rgba16Float, .rgba8Unorm, .rg16Float]; var made: [Int: MTLRenderPipelineState] = [:]
         func build(_ vert: String, _ frag: String, rim: Bool, writes: [Int]) throws -> MTLRenderPipelineState {
             var r: Bool = rim, no: Bool = false; let cv = MTLFunctionConstantValues(); cv.setConstantValue(&r, type: .bool, index: 4); cv.setConstantValue(&no, type: .bool, index: 5)
