@@ -1127,12 +1127,12 @@ final class Playback {
     static inline float4 co_shore(float3 v, float2 dx0, float2 dy0, float shade, float3 seen, constant WTU &u, texture2d<half> map, texture2d<half> waves, texture2d<float> coast, texture2d<half> grit) {
         const float t = u.eye.w, down = max(-v.z, 1e-5), far0 = (u.eye.z - 0.1) / down, len = max(length(v.xy), 1e-6); const float2 way = v.xy / len; float2 p = u.eye.xy + v.xy * far0; const float2 m0 = co_map(p, coast); float s = m0.x, zone = m0.y, far = far0;
         // where the look meets it: the map read a second time where the sand's height would stand there, and between the two the way is taken for straight
-        const float up = s < 0.0 ? co_land(s) - 0.1 : (s < 120.0 ? 1.5 : 0.0); float edge1 = 0.0, back1 = 0.0, s1 = s; float2 p1 = p;          // (edge1: how much of the pixel a crest just touches that the look passes over)
+        const float up = s < 0.0 ? co_land(s) - 0.1 : (s < 120.0 && far0 * len < 560.0 ? 1.5 : 0.0); float edge1 = 0.0, back1 = 0.0, s1 = s; float2 p1 = p;          // (edge1: how much of the pixel a crest just touches that the look passes over)
         if (s > 170.0) { const float3 o = co_open(v, p, dx0, dy0, way, far0 * len, s, 0.0, seen, zone, u, map, waves); return float4(clamp(o, 0.0, 1.0), zone); }
         if (up > 0.02) { const float back = min(up / down, 0.75 * far0); const float2 m1 = co_map(p - v.xy * back, coast); const float ds = (s - m1.x) / back, dz = (zone - m1.y) / back; float b = 0.0;
             if (s < 0.0) { for (int k = 0; k < 4; k++) b = min((co_land(s - ds * b) - 0.1) / down, back); }
             else {          // (down from a metre and a half until a wave stands in the way; how high each of the four waves is that can, and how the shore wanders, are asked once)
-                const float B = 1.5 / down, step1 = B / 9.0, pix = max(length(dx0), length(dy0)) * down; const float2 pb = p - v.xy * B; const float sb = s - ds * B, wa = co_way(p, s, t) - co_out(s), wb = co_way(pb, sb, t) - co_out(sb), za = co_size(s), zb = co_size(sb), low = floor(min(wa + co_out(s), wb + co_out(sb)));
+                const float B = 1.5 / down, step1 = B / 9.0, pix = max(length(dx0), length(dy0)) * down; const float2 pb = p - v.xy * B; const float sb = s - ds * B, wa = co_way(p, s, t) - co_out(s), wb = co_way(pb, sb, t) - co_out(sb), tame = 1.0 - smoothstep(220.0, 560.0, far0 * len), za = tame * co_size(s), zb = tame * co_size(sb), low = floor(min(wa + co_out(s), wb + co_out(sb)));
                 const float2 pm = p - v.xy * (0.35 * B); const float4 tall = float4(0.30 + co_much(pm, low, 26.0), 0.30 + co_much(pm, low + 1.0, 26.0), 0.30 + co_much(pm, low + 2.0, 26.0), 0.30 + co_much(pm, low + 3.0, 26.0));
                 b = B; float over = 1.5, before = 9.0;
                 for (int k = 0; k < 9; k++) { const float nb = b - step1, e = nb / B, wn = mix(wa, wb, e) + co_out(s - ds * nb), m = floor(wn), f = wn - m, a1 = f / 0.15, a2 = (1.0 - f) / 0.075; const int j = clamp(int(m - low), 0, 2); const float h = mix(za, zb, e) * (tall[j] * exp(-a1 * a1) + tall[j + 1] * exp(-a2 * a2)), o = nb * down - h;
@@ -1162,6 +1162,7 @@ final class Playback {
             const float torn = 0.35 * (lace2 - 0.5); const float3 br = co_break(p, s, f, m, torn); const float old = 0.26 * smoothstep(0.45, 0.8, broad) * (1.0 - smoothstep(45.0, 80.0, s)) + 0.30 * (1.0 - smoothstep(0.0, 5.0, s)), cover = max(max(br.x * 1.12, br.y), old);
             white = smoothstep(-soft1, soft1, lace - 1.0 + cover) * smoothstep(0.02, 0.14, cover); c *= 1.0 - 0.22 * br.z; if (br.x > 0.02) white *= 1.0 - 0.42 * smoothstep(0.86, 0.95, f) * (1.15 - lace);
             if (edge1 > 0.0) { const float w1 = co_way(p1, s1, t), m1 = floor(w1); const float3 b1 = co_break(p1, s1, w1 - m1, m1, torn); c = mix(c, float3(0.42, 0.70, 0.69), 0.6 * edge1); white = max(white, edge1 * b1.x); } }
+        if (out > 300.0) white = mix(white, 0.42 * smoothstep(0.0, 6.0, s) * (1.0 - smoothstep(30.0, 85.0, s)), smoothstep(300.0, 750.0, out));          // (from there on a breaker is thinner than a line of the picture)
         c = mix(c, float3(0.945, 0.958, 0.962) * mix(float3(0.62, 0.67, 0.75), float3(1.0), shade), clamp(white, 0.0, 0.96));
         return float4(clamp(c, 0.0, 1.0), zone); }
     // is it the pictures' own sand? (warm, never green; a shadow on it is still sand, a stone's dark side or a stalk is not)
