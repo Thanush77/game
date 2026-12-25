@@ -2580,7 +2580,7 @@ final class DriveMode {
                 let wheelTurns: Float = abs(car.u) / car.wheelR / 6.2831853
                 snd.more(scrape: car.scrape, side: car.railSide, shaft: wheelTurns * DriveCar.finalDrive, antiLock: car.absOn, sea: Alive.shared == nil ? 1 : 0)
                 let changed: Bool = car.gearNow != gearHeard; gearHeard = car.gearNow
-                snd.car(brakes: car.brFoot * min(1, spNow / 4), place: SoundParts.old ? 0.85 : 0.45, gear: changed && spNow > 1 && !waiting ? (SoundParts.old ? 0.7 : 0.45) : 0)
+                snd.car(brakes: car.brFoot * min(1, spNow / 4), place: SoundParts.oldHum ? (SoundParts.old ? 0.85 : 0.45) : 0, gear: changed && spNow > 1 && !waiting ? (SoundParts.old ? 0.7 : 0.45) : 0)
                 if changed, spNow > 1, !waiting { SoundLog.shared.note("clack", 0.45, "gear \(car.gearNow)") }
                 hear(cry, spin: spinNoise, edge: edgeCry, speed: spNow)
                 let acrossNow: Float = car.railOn ? simd_dot(car.pos - car.railPoint, car.railNormal) : 0; let toRight: Float = car.railOn ? car.railGap + acrossNow : 0, toLeft: Float = car.railOn ? car.railGap - acrossNow : 0
@@ -2888,12 +2888,15 @@ final class DriveMarks {
 ///   -sound-only NAME[,NAME...]      only these are heard; -sound-without NAME[,NAME...]: all but these
 ///   -sound-log                      each single sound (a crack, a gear going in, a blow, a squeal's beginning ...) in the log with its moment and its cause; the last forty and the
 ///                                   number of each stand in drive-status.json, "sound", with or without it
+///   -old-hum                        the tyres' rush, the wind, the gears' whine, the rail's rush, the echo and the brakes as until noon of 25 December
 ///   -old-noise                      as on the morning of 25 December: cracks by chance whenever the gas is off, birds, insects, wind in the palms, breaking waves, poles, a loud echo
 enum SoundParts {
     static let names: [String] = ["engine", "cracks", "whine", "clack", "road", "squeal", "wind", "water", "rail", "bump", "brakes", "echo", "shore", "leaves", "insects", "birds", "gulls", "rush", "poles", "stones", "cars", "beeps"]
     private static let groups: [String: [String]] = ["afterfire": ["cracks"], "gears": ["whine", "clack"], "tyres": ["road", "squeal", "stones"], "tires": ["road", "squeal", "stones"], "sea": ["shore"], "forest": ["leaves", "insects", "birds"],
                                                      "coast": ["shore", "leaves", "insects", "birds", "gulls", "rush", "poles", "stones", "cars"], "car": ["engine", "cracks", "whine", "clack", "road", "squeal", "wind", "water", "rail", "bump", "brakes", "echo"]]
     static let old: Bool = LaunchArgs.all.contains("-old-noise")
+    /// -old-hum: tyres, wind, the gears' whine, the rail's rush, the echo and the brakes as they were until noon of 25 December (-old-noise has them too).
+    static let oldHum: Bool = old || LaunchArgs.all.contains("-old-hum")
     private static func bits(_ flag: String) -> Int {
         let all: [String] = LaunchArgs.all; guard let k = all.lastIndex(of: flag), k + 1 < all.count else { return 0 }
         var out: Int = 0
@@ -2952,7 +2955,9 @@ final class DriveAfterfire {
 /// cracks in the pipes. Then the tyres (the road's rush, the squeal of a sliding one), the wind, the steel of the rail, blows and bumps.
 /// One block at a time on the sound thread: no memory asked for, no locks.
 /// want[20]: 0 everything, else the parts to be heard, one bit each (SoundParts: -sound-only, -sound-without). want[21]: 1 since 25 December, noon: no cracks by chance, no hiss of
-/// water on a road that is dry in the pictures, a softer and steadier echo (0: -old-noise).
+/// water on a road that is dry in the pictures, a softer and steadier echo (0: -old-noise). want[22]: 1 since 25 December, afternoon (0: -old-hum): beside the engine only a low, even murmur
+/// of tyres and air, made here sample by sample, so that nothing in it whistles, hisses, swells or goes round. (The rush before it lay near 1,000 Hz and was 3 to 5 dB louder than the
+/// engine at a steady 150 to 200 km/h; the gears' whine was two whistles that climbed with the speed.)
 final class DriveVoice {
     /// Is this part to be heard? 1 or 0.
     static func part(_ only: Float, _ bit: Int) -> Float { let o: Int = Int(only); if o == 0 { return 1 }; let q: Int = (o >> bit) & 1; return Float(q) }
@@ -2974,7 +2979,7 @@ final class DriveVoice {
                       _ given: UnsafePointer<Float>, _ have: Bool) {
         let one: Float = 1 / sr, tau: Float = 6.2831853; var x: UInt32 = seed.pointee
         let o: Float = want[20]; let pWhine: Float = part(o, 2), pClack: Float = part(o, 3), pRoad: Float = part(o, 4), pSqueal: Float = part(o, 5), pWind: Float = part(o, 6), pWater: Float = part(o, 7), pRail: Float = part(o, 8), pBump: Float = part(o, 9), pBrakes: Float = part(o, 10), pEcho: Float = part(o, 11)
-        let now21: Bool = want[21] > 0.5
+        let now21: Bool = want[21] > 0.5, murmur: Bool = want[22] > 0.5
         let pOwn: Float = max(max(part(o, 0), part(o, 1)), pWhine)                          // (the engine itself, not only its echo)
         if st[0] < 100 { st[0] = 900 }                                               // the first block
         let ease: Float = 1 - exp(-one / 0.022), easeLoad: Float = 1 - exp(-one / 0.014), easeSlow: Float = 1 - exp(-one / 0.09)
@@ -2987,8 +2992,9 @@ final class DriveVoice {
         let kEnd: Float = pole(1500 + 1600 * load0, sr), kOut: Float = pole(620 + 5200 * load0 + rpm0 * 0.22 + 900 * off, sr), kDC: Float = pole(24, sr)
         let long1: Int = Int(0.0098 * sr), long2: Int = Int(0.0083 * sr); let pipe1 = st + 512, pipe2 = st + 1536
         // the road, the wind
+        let kBed: Float = pole(230, sr), kBedLow: Float = pole(60, sr), kAir: Float = pole(120, sr); let pace: Float = min(1.4, speed0 / 60); let bedLoud: Float = murmur ? 0.95 * pace * pRoad : 0, airLoud: Float = murmur ? 1.2 * pace * pace * pWind : 0
         let kLow: Float = pole(95, sr), kRoad: Float = pole(430 + speed0 * 11, sr), kHiss: Float = pole(2600, sr), kWind: Float = pole(170 + speed0 * 6.5, sr), kWind2: Float = pole(75, sr), kSlow: Float = pole(1.3, sr), kFlutter: Float = pole(17, sr)
-        let roll: Float = min(1.3, speed0 / 55), blow: Float = min(1.35, speed0 / 70); let made: Float = have ? 0 : 1; let roadLoud: Float = 0.30 * roll * roll.squareRoot() * made * pRoad, windLoud: Float = 0.62 * blow * blow * made * pWind, splash: Float = min(1, speed0 / 38)
+        let roll: Float = min(1.3, speed0 / 55), blow: Float = min(1.35, speed0 / 70); let made: Float = have || murmur ? 0 : 1; let roadLoud: Float = 0.30 * roll * roll.squareRoot() * made * pRoad, windLoud: Float = 0.62 * blow * blow * made * pWind, splash: Float = min(1, speed0 / 38)
         // the squeal's two notes wander with the load on the tyre; the rail's steel rings at notes that do not belong together
         let rubberMade: Float = max(0, min(1, (slide0 - 0.26) / 0.5)) * min(1, speed0 / 7); let rubber: Float = have ? 0 : rubberMade * pSqueal; let g1: Float = note(430, sr), g2: Float = note(1170, sr), g3: Float = note(2290, sr), g4: Float = note(3650, sr), kGrit: Float = pole(46, sr)
         // what was asked for once
@@ -3009,6 +3015,7 @@ final class DriveVoice {
             if d2 > 0 { let far: Float = 25 + 4 * d2 * d2; let way: Float = far.squareRoot() - 5; back2 = way * sr / 343; let near: Float = 0.5 / (1 + d2 * 0.45); loud2 = near * thrown }
             if st[106] < 0.5 { st[106] = 1; st[101] = share; st[102] = back1; st[103] = back2 }
         }
+        let whineLoud: Float = murmur ? 0 : 1, rubLoud: Float = murmur ? 0.35 : 1
         let kRail: Float = pole(520, sr), kStill: Float = pole(9, sr)
         let rubHz: Float = note(620 + speed0 * 7, sr), rubHigh: Float = note(1850 + speed0 * 9, sr), clack1: Float = note(1240, sr), clack2: Float = note(310, sr)
         for i in 0..<n {
@@ -3048,12 +3055,21 @@ final class DriveVoice {
             }
             // the gears' whine
             var t1: Float = st[40] + st[9] * 24 * one; if t1 >= 1 { t1 -= 1 }; st[40] = t1; var t2: Float = st[41] + st[9] * 37 * one; if t2 >= 1 { t2 -= 1 }; st[41] = t2
-            let gear: Float = min(1, st[9] / 60); let whine: Float = (sin(tau * t1) + 0.45 * sin(tau * t2)) * gear * (0.0022 + 0.0075 * load + 0.0035 * off) * (1 + st[53] * 3) * pWhine
+            let gear: Float = min(1, st[9] / 60); let whine: Float = (sin(tau * t1) + 0.45 * sin(tau * t2)) * gear * (0.0022 + 0.0075 * load + 0.0035 * off) * (1 + st[53] * 3) * pWhine * whineLoud
             // the road under the tyres, and the water on it
             st[42] += (n1 - st[42]) * kRoad; st[43] += (st[42] - st[43]) * kLow; st[44] += (n2 - st[44]) * kRoad; st[45] += (st[44] - st[45]) * kLow
             st[46] += (n1 - st[46]) * kHiss; st[47] += (n2 - st[47]) * kHiss
             let wetHere: Float = now21 ? max(0, st[4] - 0.3) : st[4]; let water: Float = wetHere * splash * splash * 0.045 * pWater; let rushL: Float = st[42] - st[43], rushR: Float = st[44] - st[45]
             var outL: Float = rushL * roadLoud + (n1 - st[46]) * water, outR: Float = rushR * roadLoud + (n2 - st[47]) * water
+            if murmur {
+                // (each through two soft filters: nothing above a few hundred Hz is left; the speed's own easing is `st[2]`, so the loudness follows it without steps)
+                st[110] += (n1 - st[110]) * kBed; st[111] += (st[110] - st[111]) * kBed; st[112] += (st[111] - st[112]) * kBedLow
+                st[113] += (n2 - st[113]) * kBed; st[114] += (st[113] - st[114]) * kBed; st[115] += (st[114] - st[115]) * kBedLow
+                st[116] += (bedLoud - st[116]) * easeSlow; st[117] += (airLoud - st[117]) * easeSlow
+                st[118] += (st[110] - st[118]) * kAir; st[119] += (st[113] - st[119]) * kAir
+                let bedL: Float = st[111] - st[112], bedR: Float = st[114] - st[115]
+                outL += bedL * st[116] + (st[118] * 0.8 + st[119] * 0.3) * st[117]; outR += bedR * st[116] + (st[119] * 0.8 + st[118] * 0.3) * st[117]
+            }
             // the wind, which comes and goes a little
             st[48] += (n2 - st[48]) * kWind; st[49] += (st[48] - st[49]) * kWind2; st[50] += (n1 - st[50]) * kWind; st[51] += (st[50] - st[51]) * kWind2; st[52] += (n1 - st[52]) * kSlow
             let gust: Float = max(0.5, 1 + st[52] * 14) * windLoud; outL += (st[48] - st[49]) * gust; outR += (st[50] - st[51]) * gust
@@ -3083,7 +3099,7 @@ final class DriveVoice {
             st[86] += (want[14] - st[86]) * easeLoad
             if st[86] > 0.004 {
                 var t: Float = st[87] + speed * 0.46 * one; if t >= 1 { t -= 1 }; st[87] = t; let round: Float = 0.8 + 0.2 * sin(tau * t); let grip: Float = st[86] * min(1, speed / 9) * round
-                var rub: Float = ring(st + 88, n2 * 0.30, rubHz, 0.55); rub += ring(st + 90, n1 * 0.16, rubHigh, 0.30) * 0.6; let o: Float = rub * grip * (0.10 + 0.10 * min(1, speed / 60)) * pBrakes; outL += o; outR += o * 0.94
+                var rub: Float = ring(st + 88, n2 * 0.30, rubHz, 0.55); rub += ring(st + 90, n1 * 0.16, rubHigh, 0.30) * 0.6; let o: Float = rub * grip * (0.10 + 0.10 * min(1, speed / 60)) * pBrakes * rubLoud; outL += o; outR += o * 0.94
             }
             // a gear going in: the dogs' short clack, dull in the box and bright on its case
             if st[84] > 0.002 {
@@ -3109,7 +3125,7 @@ final class DriveVoice {
             if have { st[107] += (lOut - st[107]) * kStill; st[108] += (rOut - st[108]) * kStill; lOut -= st[107]; rOut -= st[108] }          // (hard pushes are not even above and below: rounded off, they would press the speaker out)
             l[i] = lOut * vol; r[i] = rOut * vol
         }
-        for k in 16..<109 { if !st[k].isFinite { st[k] = 0 } }
+        for k in 16..<120 { if !st[k].isFinite { st[k] = 0 } }
         if !st[24].isFinite || !(pipe1[Int(st[23])]).isFinite { for k in 512..<2560 { st[k] = 0 } }
         if !(echoes[Int(st[96])]).isFinite { for k in 4096..<room { st[k] = 0 } }
         seed.pointee = x
@@ -3151,7 +3167,7 @@ final class DriveBaked {
     /// read from and the one before the jump, 10 how far the jump has come, 11 seconds to the next, 12 wander of the revs, 13 the anti-lock's beat, 14 to 25 three cracks, 26 filters, 32 the road loops' places,
     /// 40 their loudness, 48 the engine loops' loudness (84), 136 scratch.
     static func block(_ want: UnsafeMutablePointer<Float>, _ own: UnsafeMutablePointer<Float>, _ seed: UnsafeMutablePointer<UInt32>, _ tab: UnsafePointer<Float>, _ pcm: UnsafePointer<Int16>, _ sr: Float, _ out: UnsafeMutablePointer<Float>, _ n: Int) {
-        let o: Float = want[20]; let pEngine: Float = max(DriveVoice.part(o, 0), DriveVoice.part(o, 11)), pCrack: Float = DriveVoice.part(o, 1), pRoad: Float = DriveVoice.part(o, 4), pSqueal: Float = DriveVoice.part(o, 5), pWind: Float = DriveVoice.part(o, 6)
+        let o: Float = want[20]; let pEngine: Float = max(DriveVoice.part(o, 0), DriveVoice.part(o, 11)), pCrack: Float = DriveVoice.part(o, 1), pWide: Float = max(DriveVoice.part(o, 0), DriveVoice.part(o, 1)), pRoad: Float = DriveVoice.part(o, 4), pSqueal: Float = DriveVoice.part(o, 5), pWind: Float = DriveVoice.part(o, 6)
         var x: UInt32 = seed.pointee; let revs: Int = Int(tab[1]), first: Float = tab[4], apart: Float = tab[5], mid: Float = tab[7]
         let loudOut: Float = tab[11] / 32767 * 0.92, loudIn: Float = tab[12] / 32767 * 0.86, loudPop: Float = tab[13] / 32767 * 2.8, loudRoad: Float = tab[14] / 32767
         let mono = own + 136, left = own + 168, right = own + 200; let kDull: Float = 1 - exp(-6.2831853 * 700 / sr), kSide: Float = 1 - exp(-6.2831853 * 900 / sr)
@@ -3199,10 +3215,11 @@ final class DriveBaked {
                 v[1] = v[0] < 0.5 ? 0 : p
             }
             // a little width: the two ends of the exhaust do not reach both ears alike (what one side has more, the other has less)
-            for k in 0..<m { own[27] += (mono[k] - own[27]) * kSide; let side: Float = (own[27] - own[28]) * 0.16; own[28] = own[27]; own[29] += (side * 6 - own[29]) * 0.5; left[k] += own[29]; right[k] -= own[29] }
+            for k in 0..<m { own[27] += (mono[k] - own[27]) * kSide; let side: Float = (own[27] - own[28]) * 0.16; own[28] = own[27]; own[29] += (side * 6 - own[29]) * 0.5; left[k] += own[29] * pWide; right[k] -= own[29] * pWide }
             // the road under the tyres, the wind; a tyre that slides: first single chirps, then the howl, then rubber tearing over the stones
             let speed: Float = own[2], pace: Float = 0.5 * 48000 / sr; let run: Float = min(1.5, speed / 55), blow: Float = min(1.5, speed / 70)
-            let road: Float = 0.075 * run * run.squareRoot() * pRoad, wind: Float = 0.105 * blow * blow * blow.squareRoot() * pWind
+            let loops: Float = want[22] > 0.5 ? 0 : 1          // (since the afternoon of 25 December DriveVoice makes the murmur of road and air)
+            let road: Float = 0.075 * run * run.squareRoot() * pRoad * loops, wind: Float = 0.105 * blow * blow * blow.squareRoot() * pWind * loops
             let slip: Float = (own[3] - 0.26) / 0.5; let rubber: Float = max(0, min(1, slip)) * min(1, speed / 7), dry: Float = 1 - 0.75 * own[4]
             own[13] += 13 * dt; if own[13] >= 1 { own[13] -= 1 }; let saw: Float = abs(own[13] * 2 - 1) * 1.6 - 0.3; let beat: Float = 1 - 0.6 * want[10] * soft(saw)
             let first1: Float = max(0, 1 - abs(rubber - 0.3) / 0.35); let some: Float = soft(rubber / 0.15); let chirp: Float = first1 * some * 0.050 * dry; let less: Float = 1 - 0.35 * soft((rubber - 0.8) / 0.2); let howl: Float = soft((rubber - 0.35) / 0.4) * 0.085 * dry * less; let wetToo: Float = 0.6 + 0.4 * dry; let tear: Float = soft((rubber - 0.45) / 0.55) * 0.085 * wetToo
@@ -3245,7 +3262,7 @@ final class DriveSound {
     init?(folder: URL) {
         bank.initialize(to: nil); own.initialize(repeating: 0, count: DriveBaked.room); given.initialize(repeating: 0, count: 3 * DriveSound.chunk); spent.initialize(repeating: 0, count: 2)
         want.initialize(repeating: 0, count: 24); st.initialize(repeating: 0, count: DriveVoice.room); seed.initialize(to: 0x2545_F491); want[0] = 900; st[0] = 900
-        want[20] = SoundParts.mask; want[21] = SoundParts.old ? 0 : 1; if SoundParts.mask != 0 { NSLog("CELLS SOUND only some parts are heard (%.0f)", Double(SoundParts.mask)) }
+        want[20] = SoundParts.mask; want[21] = SoundParts.old ? 0 : 1; want[22] = SoundParts.oldHum ? 0 : 1; if SoundParts.mask != 0 { NSLog("CELLS SOUND only some parts are heard (%.0f)", Double(SoundParts.mask)) }
         try? AVAudioSession.sharedInstance().setCategory(.ambient); try? AVAudioSession.sharedInstance().setActive(true)
         let hw = engine.outputNode.outputFormat(forBus: 0).sampleRate; let rate: Double = hw >= 8000 ? hw : 48000
         guard let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: rate, channels: 2, interleaved: false) else { return nil }

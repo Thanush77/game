@@ -320,7 +320,7 @@ final class AliveSound {
     private var watchers: [NSObjectProtocol] = []
     init?() {
         want.initialize(repeating: 0, count: 16); st.initialize(repeating: 0, count: 128); seed.initialize(to: 0x1F3D_5B79)
-        want[14] = SoundParts.old ? 0 : 1; want[15] = SoundParts.mask; want[1] = 60; st[1] = 60; want[2] = -1; st[2] = -1; want[9] = 1; st[9] = 1; want[13] = -1; st[60] = 1; st[72] = 3; st[84] = 4; st[20] = 0.3; st[21] = 0.75; st[22] = 0.6; st[23] = 0.6
+        want[14] = SoundParts.old ? 0 : (SoundParts.oldHum ? 1 : 2); want[15] = SoundParts.mask; want[1] = 60; st[1] = 60; want[2] = -1; st[2] = -1; want[9] = 1; st[9] = 1; want[13] = -1; st[60] = 1; st[72] = 3; st[84] = 4; st[20] = 0.3; st[21] = 0.75; st[22] = 0.6; st[23] = 0.6
         try? AVAudioSession.sharedInstance().setCategory(.ambient); try? AVAudioSession.sharedInstance().setActive(true)
         let rate: Double = 24000                          // half the usual rate, half the work: nothing here lives above 12 kHz (the mixer brings it to the phone's own rate)
         guard let format = AVAudioFormat(commonFormat: .pcmFormatFloat32, sampleRate: rate, channels: 2, interleaved: false) else { return nil }
@@ -347,7 +347,7 @@ final class AliveSound {
 
 /// What AliveSound plays, a block at a time: numbers in, samples out (tools/drive_noise.py runs these very lines on a computer).
 /// want[15]: 0 everything, else the parts to be heard, one bit each (SoundParts).
-/// want[14]: 1 since 25 December, noon (0: -old-noise). Standing, the place was 13 to 16 dB louder than the idling engine: waves that broke at a stroke, palms rustling in gusts though
+/// want[14]: 2 since the afternoon of 25 December: no rush off the rail either (1: -old-hum); 1 since noon (0: -old-noise). Standing, the place was 13 to 16 dB louder than the idling engine: waves that broke at a stroke, palms rustling in gusts though
 /// nothing moves in them any more, birds and insects of pure tones that nobody sees; and at speed the rail's rush chopped by its posts and a thump at every pole. Now: a soft sea that
 /// swells and ebbs, a very soft steady air, the rail's rush without the chopping, stones under a wheel on the shoulder. Nothing else begins by itself.
 final class AliveVoice {
@@ -389,7 +389,7 @@ final class AliveVoice {
         // the cicadas swell and die away over a quarter of a minute
         st[24] += dt / 17; if st[24] >= 1 { st[24] -= 1 }; let sw: Float = 0.5 - 0.5 * cos(tau * st[24]); let cic: Float = calm ? 0 : sw * sw * 0.02 * st[4] * q * pInsects
         if want[10] != st[25] { st[25] = want[10]; st[26] = 0.0001 }                        // a pole goes by
-        let polePan: Float = want[13]; let chopped: Float = calm ? 0 : 0.45, rushLoud: Float = calm ? 0.16 : 0.42, kAirG: Float = DriveVoice.pole(330, sr); if calm { st[26] = 0 }
+        let polePan: Float = want[13]; let chopped: Float = calm ? 0 : 0.45, rushLoud: Float = want[14] > 1.5 ? 0 : (calm ? 0.16 : 0.42), kAirG: Float = DriveVoice.pole(330, sr); if calm { st[26] = 0 }
         for i in 0..<n {
             for k in 0..<10 { let e: Float = calm && k < 7 ? easeFar : ease; st[k] += (want[k] - st[k]) * e }          // (what is far off never jumps)
             st[11] += (want[11] - st[11]) * ease * 0.3; st[12] += (want[12] - st[12]) * ease
