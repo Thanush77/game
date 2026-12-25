@@ -1,5 +1,5 @@
 """SALTLINE: bakes the car's sounds out of the paper engine (engine.c) and the paper tyre (tyre.c) into one file for the phone, sound.bin (STREAM/playback-car).
-No recording is used anywhere. Always the same file from the same source (every seed is fixed).
+No recording is used anywhere. Every seed is fixed: the same source on the same machine gives the same file.
   python3 bake.py WORK OUT/sound.bin            about 10 minutes on two cores; WORK keeps the raw runs (300 MB), so that a second bake takes seconds
 How the engine is kept: at 28 revs from 850 to 8,500 a minute, each at three loads (shut, a third, full), a loop of a second or two, in two mixes (behind the car, inside it).
 Every loop is a whole number of the engine's cycles and starts at the same place of the crank, so that the phone can lay neighbours over each other in step."""
@@ -24,7 +24,7 @@ def runs(work):
             if not f.exists() or f.stat().st_mtime < pathlib.Path(exe).stat().st_mtime: todo.append([exe, 'loop', '%.6f' % r, str(g), str(cycles(r, j) + 2), str(max(0.4, 480 / r)), str(100 * j + i + 1), str(f)])
     for k in range(10):
         f = work / ('p%d.f32' % k)
-        if not f.exists() or f.stat().st_mtime < pathlib.Path(exe).stat().st_mtime: todo.append([exe, 'pop', str(45 + 22 * k), str((k * 0.37) % 1), str(k + 1), str(f)])
+        if not f.exists() or f.stat().st_mtime < pathlib.Path(exe).stat().st_mtime: todo.append([exe, 'pop', str(100 + 14 * k), str((k * 0.37) % 1), str(k + 1), str(f)])
     def go(c): subprocess.run(['nice'] + c, check=True, stdout=subprocess.DEVNULL)
     with ThreadPoolExecutor(2) as ex: list(ex.map(go, todo))
 
@@ -37,12 +37,12 @@ def late(x, sec):        # delayed by a part of a sample too
 LOW = butter(2, 28, 'high', fs=SR, output='sos')
 def behind(a, rpm):
     """5 m behind the car and 1.5 m up: the exhaust, straight and off the road (0.45 ms later: a dip near 1.1 kHz, as in any recording made beside a road), a little intake and block"""
-    x = a[:, 0]; x = x + 0.55 * late(sosfilt(butter(1, 5000, fs=SR, output='sos'), x), 0.00045); low = max(0, min(1, (5200 - rpm) / 3500))
-    x = through(x, eq([(60, 0), (300, 0), (700, 1), (1500, 2 + 3 * low), (3000, 2.5 + 5 * low), (6000, 1 + 6 * low), (12000, -2 + 6 * low), (18000, -12)])); return x + 4.5 * a[:, 1] + 5 * a[:, 2]
+    x = a[:, 0]; x = x + 0.45 * late(sosfilt(butter(1, 1500, fs=SR, output='sos'), x), 0.00045); low = max(0, min(1, (5200 - rpm) / 3500))
+    x = through(x, eq([(60, 0), (300, 0), (700, 1), (1500, 1.5 + 5 * low), (3000, 1.5 + 8 * low), (6000, 1 + 9 * low), (12000, -1 + 8 * low), (18000, -12)])); return x + 4.5 * a[:, 1] + 5 * a[:, 2]
 def inside(a, rpm):
     """in the driver's seat of a stripped car: the block and the gears through the frame, the intake behind the head, the exhaust dull through the panels, the shell's own notes"""
     x = through(a[:, 0], eq([(40, 2), (120, 3), (250, -1), (500, -7), (1000, -13), (2500, -22), (6000, -34), (18000, -60)])); y = through(a[:, 1], eq([(80, 0), (400, 4), (1200, 3), (3000, -1), (8000, -8), (18000, -20)])) * 9
-    z = through(a[:, 2], eq([(100, 0), (900, 3), (2500, 2), (5000, -2), (10000, -8), (18000, -20)])) * 16; m = x + y + z; o = m.copy()
+    z = through(a[:, 2], eq([(100, 0), (900, 3), (2500, 2), (5000, -2), (10000, -8), (18000, -20)])) * 9; m = x + y + z; o = m.copy()
     for ms, g, hz in ((2.9, 0.42, 2600), (4.7, -0.30, 2000), (7.3, 0.24, 1500), (11.1, 0.16, 1100)): o += g * late(sosfilt(butter(1, hz, fs=SR, output='sos'), m), ms / 1000)
     return o
 def loop(x, rpm, n, sr=SR):
@@ -57,11 +57,20 @@ def fit(a, b, ref_hz):
     """by how much of a cycle b must be read later so that it lies over a: the best of all shifts within a sixth of a cycle either way"""
     m = len(a); A, B = np.fft.rfft(a), np.fft.rfft(b); k = np.arange(len(A)); hz = k * ref_hz; w = (hz > 40) & (hz < 2600); q = A * np.conj(B) * w / (np.abs(A) * np.abs(B) + 1e-9 * np.abs(A).max() ** 2) ** 0.35
     c = np.fft.irfft(q, m); lags = np.arange(m); lags = np.where(lags > m // 2, lags - m, lags); c = np.where(np.abs(lags) <= m // 10, c, -9e99); return -lags[int(np.argmax(c))] / m
+OCT = np.array([125 * 2 ** (i / 2) for i in range(14)])
+def octaves(x):
+    p = np.abs(np.fft.rfft(x * np.hanning(len(x)))) ** 2 / len(x); hz = np.fft.rfftfreq(len(x), 1 / SR); return 10 * np.log10(np.array([p[(hz >= f / 1.19) & (hz < f * 1.19)].sum() for f in OCT]) + 1e-12)
 def engine_part(work):
-    table = []; sounds = []; mean = {}
+    table = []; sounds = []; mean = {}; heard = {}; lev = np.zeros((2, 3, len(REVS), len(OCT)))
     for i, r in enumerate(REVS):
         for j in range(3):
-            n = cycles(r, j); a = raw(work / ('l%02d%d.f32' % (i, j))); y, L = loop(sosfiltfilt(LOW, behind(a, r)), r, n); z, L2 = loop(resample_poly(sosfiltfilt(LOW, inside(a, r)), 1, 2), r, n, SR // 2)      # (inside there is nothing above 12 kHz)
+            a = raw(work / ('l%02d%d.f32' % (i, j)))
+            for v, view in enumerate((behind, inside)): x = sosfiltfilt(LOW, view(a, r)); heard[v, i, j] = x; lev[v, j, i] = octaves(x)
+    # a pipe may ring at one of the kept revs and not at the next: heard one after another that would be a jump. The brightness of each is drawn towards that of its neighbours (6 dB at most), more so the higher the sound
+    k = np.arange(len(REVS)); w = np.exp(-0.5 * ((k[:, None] - k[None]) / 1.8) ** 2); w /= w.sum(1, keepdims=True); aim = np.einsum('ab,vjbo->vjao', w, lev); fix = np.clip(aim - lev, -6, 6) * np.clip((np.log2(OCT) - math.log2(180)) / 2.5, 0, 0.9)
+    for i, r in enumerate(REVS):
+        for j in range(3):
+            n = cycles(r, j); two = [through(heard[v, i, j], eq(list(zip(OCT, fix[v, j, i])))) for v in range(2)]; y, L = loop(two[0], r, n); z, L2 = loop(resample_poly(two[1], 1, 2), r, n, SR // 2)      # (inside there is nothing above 12 kHz)
             table.append([r, n, 0.0, L, L2]); sounds.append([y, z]); mean[i, j] = turn(y, L, n)
     # in step: full gas from revs to revs, the other loads against full gas and against themselves one step lower
     sh = {}; roll = lambda y, d: np.roll(y, -int(round(d * len(y))))
@@ -77,7 +86,7 @@ def engine_part(work):
     tops = []
     for v in range(2):
         lev = np.array([s[v].std() for s in sounds]); top = np.median(lev[-9:][2::3]); g = (lev / top) ** -0.22 / top; tops.append(top)
-        for k, s in enumerate(sounds): shut = k % 3 == 0 and table[k][0] > 2500; s[v] = np.tanh(s[v] * g[k] * (0.8 if shut else 1.0) * 0.30 * 1.25) / 1.25
+        for k, s in enumerate(sounds): shut = k % 3 == 0 and table[k][0] > 2500; s[v] = np.tanh(s[v] * g[k] * (1.05 if shut else 1.0) * 0.30 * 1.25) / 1.25
     return table, sounds, tops
 
 # ---- the road, the wind, the sliding tyre: 24,000 a second, two channels, closed upon themselves

@@ -55,7 +55,7 @@ phone's own code, not a copy that can drift (the old copy by hand is gone). `Dri
 - `python3 tools/drive_people.py`: beginners, random thumbs on a road with bends and rails, counted for each steering help and for the morning's car.
 - **The black box:** the phone writes the last drive to `Documents/drive-log.csv` (60 lines a second; `DriveLog`, `-no-log`), `run_saltline.sh` fetches it as
   `last-drive-log.csv` before it installs or starts anything; `python3 tools/drive_log.py FILE picture.png` lists the moments that look wrong.
-- `python3 tools/drive_sound.py FOLDER`: nine scenes as WAV files, with loudness, peaks and spectrum shares.
+- `python3 tools/drive_sound.py FOLDER [sound.bin] [inside]`: ten scenes as WAV files, with loudness, peaks and spectrum shares; without `sound.bin` the voice made on the spot.
 
 ## What it does
 
@@ -73,14 +73,15 @@ phone's own code, not a copy that can drift (the old copy by hand is gone). `Dri
 6. **The camera.** Reckoned from the car's own place, critically damped, nothing shakes it (until this morning it shook on purpose from 144 km/h, on the
    shoulder and at a knock), and it no longer sinks behind on the hill.
 7. **The joined road.** Car, springs and camera are carried from the last picture to the first as they stand to the road. Laps run on without a stop.
-8. **Sound.** Six cylinders into two pipes that ring, intake, gear whine, cracks on the overrun, road, wind, squeal near the limit, steel on the rail, blows, bumps.
+8. **Sound** (since 25 December). Engine, tyres and wind are worked out beforehand (`Experiments/SaltlineBake/sound`: `engine.c`, `tyre.c`, `bake.py`; arithmetic only, no recording) and lie in `playback-car/sound.bin` (18 MB); `DriveBaked` lays
+   the loops over each other in step with the crank; `DriveVoice` adds whine, rail, blows, brakes and the echo. Without the file, or with `-old-sound`, `DriveVoice` makes everything as before: six cylinders into two pipes that ring, intake, gear whine, cracks on the overrun, road, wind, squeal near the limit, steel on the rail, blows, bumps.
    The sea, palms and birds are `Alive.swift`'s.
 9. **Hands.** A tick up a gear, two light ones down, a hum near the tyres' limit that flutters in a slide, blow and grind on the rail, anti-lock pulse, stones.
 
 ## Flags
 
 `-noon-car`: steering, wing, camera and body as at noon of 24 December (`-noon-camera`: the camera only). `-old-feel`: everything as on that morning. One part only: `-old-steer`, `-old-feet`, `-old-gears`, `-old-rail`, `-old-springs`, `-old-camera`,
-`-old-sound`, `-old-haptics`, `-old-buttons` (App.swift: arrows and pedals as two touch pieces a thumb can roll across, let go when the system takes the touch). `-lane-help X` (1 full, 0.5 light; `-no-lane-help`; instead of the setting), `-sprint` (a stop at the line and back to the start, as before, instead of laps),
+`-old-sound` (the voice made on the spot; the one before it: `-older-sound`), `-old-haptics`, `-old-buttons` (App.swift: arrows and pedals as two touch pieces a thumb can roll across, let go when the system takes the touch). `-lane-help X` (1 full, 0.5 light; `-no-lane-help`; instead of the setting), `-sprint` (a stop at the line and back to the start, as before, instead of laps),
 `-no-assist` / `-no-tc` / `-no-abs` / `-no-esc` / `-tc X` / `-abs X` / `-esc X`, `-no-haptics`, `-silent`, `-loud` (sound in the self-drive), `-rhythm`.
 
 ## The numbers (`drive_test.py`, the game's daylight road)

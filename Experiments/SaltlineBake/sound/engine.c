@@ -98,7 +98,8 @@ static void open_end(Pipe *p, Mouth *o) {
     double pp = 1.0 * (u - o->il); o->il += dt * pp * c / (0.613 * a); double pb = PA + clampd(z * pp, -30000, 60000);
     double way = clampd(0.5 + u / 24, 0, 1), rb = way * r * pow(pb / P, 1 / G) + (1 - way) * PA / (RG * TA);      // out: its own gas; in: the air outside (softly from one to the other)
     if (u <= 0) pb -= 0.5 * rb * u * u; double ue = u + (P - pb) / z;
-    double f[3]; hll(r, u, P, rb, ue, pb, f); memcpy(p->fr, f, sizeof f); o->u = ue;
+    double f[3]; if (u > c) { hll(r, u, P, r, u, P, f); ue = u; o->il = u; } else hll(r, u, P, rb, ue, pb, f);          // (faster than sound nothing comes back)
+    memcpy(p->fr, f, sizeof f); o->u = ue;
 }
 static void wall(Pipe *p, int right) { int i = right ? p->n - 1 : 0; double *f = right ? p->fr : p->fl; f[0] = 0; f[1] = pcell(p, i); f[2] = 0; }
 
@@ -146,7 +147,7 @@ int main(int argc, char **argv) {
     double work = 0, air = 0, jet[2][4] = {{0}}, uo[2] = {0}, ui = 0; Ring rg[6], pk[5];
     ringset(&rg[0], 1450, 0.0022); ringset(&rg[1], 2380, 0.0016); ringset(&rg[2], 3720, 0.0012); ringset(&rg[3], 5650, 0.0008); ringset(&rg[4], 890, 0.003); ringset(&rg[5], 7900, 0.0006);
     ringset(&pk[0], 640, 0.0030); ringset(&pk[1], 1080, 0.0022); ringset(&pk[2], 1730, 0.0016); ringset(&pk[3], 2650, 0.0011); ringset(&pk[4], 4300, 0.0007);
-    double popat = 0.02, popdur = 0.0011 + 0.0018 * uni(); double seat[6][2] = {{0}}; double jn[2] = {0}, jl[2] = {0};
+    double popat = 0.02, popdur = 0.0005 + 0.0007 * uni(), popmore = 0.35 + 0.35 * uni(); int side = 0, again = 1 + (int)(uni() * 2.6); double seat[6][2] = {{0}}; double jn[2] = {0}, jl[2] = {0};
     double hiss = 0, hl = 0, hh = 0;
     for (long t = 0; t < n; t++) {
         double tick = 0, knock = 0;
@@ -181,7 +182,8 @@ int main(int argc, char **argv) {
             }
         } else {
             for (int c = 0; c < 6; c++) { wall(&cy[c].ex, 0); wall(&cy[c].in, 0); }
-            double s = t * dt - popat; if (s > 0 && s < popdur && joule > 0) { Pipe *p = &sec[0]; int k = 2 + (int)(place * 0.8 / p->dx); double each = joule / 9 * dt / popdur * 2 * sin(PI * s / popdur) * sin(PI * s / popdur) * (0.7 + 0.6 * uni()); for (int i = k; i < k + 9; i++) p->e[i + 2] += each / (p->ac[i] * p->dx); }
+            double s = t * dt - popat; if (s > 0 && s < popdur) { Pipe *p = &sec[side]; int k = 2 + (int)(place * 0.8 / p->dx); double each = joule / 5 * dt / popdur * 2 * sin(PI * s / popdur) * sin(PI * s / popdur) * (0.7 + 0.6 * uni()); for (int i = k; i < k + 5; i++) p->e[i + 2] += each / (p->ac[i] * p->dx); }
+            if (s >= popdur && again > 0) { again--; popat = t * dt + 0.006 + 0.022 * uni(); joule *= popmore; side = 1 - side; place = uni(); popdur = 0.0004 + 0.0007 * uni(); }          // (one going off sets off the next)
         }
         // the pipes' far ends
         for (int c = 0; c < 6; c++) { meet(&cy[c].ex, 1, &col[c / 3], 0.55); meet(&cy[c].in, 1, &box, 0); }

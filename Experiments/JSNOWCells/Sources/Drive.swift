@@ -3023,13 +3023,13 @@ final class DriveBaked {
     /// 40 their loudness, 48 the engine loops' loudness (84), 136 scratch.
     static func block(_ want: UnsafeMutablePointer<Float>, _ own: UnsafeMutablePointer<Float>, _ seed: UnsafeMutablePointer<UInt32>, _ tab: UnsafePointer<Float>, _ pcm: UnsafePointer<Int16>, _ sr: Float, _ out: UnsafeMutablePointer<Float>, _ n: Int) {
         var x: UInt32 = seed.pointee; let revs: Int = Int(tab[1]), first: Float = tab[4], apart: Float = tab[5], mid: Float = tab[7]
-        let loudOut: Float = tab[11] / 32767 * 0.92, loudIn: Float = tab[12] / 32767 * 0.86, loudPop: Float = tab[13] / 32767 * 0.95, loudRoad: Float = tab[14] / 32767
+        let loudOut: Float = tab[11] / 32767 * 0.92, loudIn: Float = tab[12] / 32767 * 0.86, loudPop: Float = tab[13] / 32767 * 2.8, loudRoad: Float = tab[14] / 32767
         let mono = own + 136, left = own + 168, right = own + 200; let kDull: Float = 1 - exp(-6.2831853 * 700 / sr), kSide: Float = 1 - exp(-6.2831853 * 900 / sr)
         if own[0] < 100 { own[0] = max(600, want[0]); own[11] = 0.4; own[10] = 1; own[5] = want[17] }
         if want[6] > 0 {                                                                    // a crack: one of ten, into an empty place or that of the oldest
             for c in 0..<3 { if own[14 + 3 * c] < 0.5 { own[15 + 3 * c] = 1_000_000 } }
             var k: Int = 0; if own[17 + 1] > own[14 + 1] { k = 1 }; if own[20 + 1] > max(own[14 + 1], own[17 + 1]) { k = 2 }; let v = own + (14 + 3 * k)
-            let dice: Int = Int(DriveVoice.bits(&x) >> 8), kinds: Int = Int(tab[9]); v[0] = Float(dice % kinds) + 1; v[1] = 0; v[2] = 0.35 + 0.75 * min(1, want[6]); want[6] = 0
+            let dice: Int = Int(DriveVoice.bits(&x) >> 8), kinds: Int = Int(tab[9]); v[0] = Float(dice % kinds) + 1; v[1] = 0; v[2] = 0.15 + 0.95 * min(1, want[6]); want[6] = 0
         }
         var done: Int = 0
         while done < n {
@@ -3075,7 +3075,7 @@ final class DriveBaked {
             let road: Float = 0.075 * run * run.squareRoot(), wind: Float = 0.105 * blow * blow * blow.squareRoot()
             let slip: Float = (own[3] - 0.26) / 0.5; let rubber: Float = max(0, min(1, slip)) * min(1, speed / 7), dry: Float = 1 - 0.75 * own[4]
             own[13] += 13 * dt; if own[13] >= 1 { own[13] -= 1 }; let saw: Float = abs(own[13] * 2 - 1) * 1.6 - 0.3; let beat: Float = 1 - 0.6 * want[10] * soft(saw)
-            let first1: Float = max(0, 1 - abs(rubber - 0.3) / 0.35); let chirp: Float = first1 * 0.050 * dry; let less: Float = 1 - 0.35 * soft((rubber - 0.8) / 0.2); let howl: Float = soft((rubber - 0.35) / 0.4) * 0.085 * dry * less; let wetToo: Float = 0.6 + 0.4 * dry; let tear: Float = soft((rubber - 0.45) / 0.55) * 0.085 * wetToo
+            let first1: Float = max(0, 1 - abs(rubber - 0.3) / 0.35); let some: Float = soft(rubber / 0.15); let chirp: Float = first1 * some * 0.050 * dry; let less: Float = 1 - 0.35 * soft((rubber - 0.8) / 0.2); let howl: Float = soft((rubber - 0.35) / 0.4) * 0.085 * dry * less; let wetToo: Float = 0.6 + 0.4 * dry; let tear: Float = soft((rubber - 0.45) / 0.55) * 0.085 * wetToo
             let muff: Float = 1 - 0.45 * inNow
             for c in 0..<7 {
                 var g: Float = 0, step: Float = pace

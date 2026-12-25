@@ -80,6 +80,6 @@ def main():
         print('%-12s %8.1f %8.1f %8.3f %8.1f   %s  %s' % (name, m['rms'], m['peak'], m['jump'], m['click'], ' '.join('%5.1f' % q for q in m['band']), ', '.join(out))); bad += [name + ' ' + q for q in out]
     if not got['standing']['rms'] < got['cruise_120']['rms'] < got['flat_out']['rms']: bad.append('order of loudness')
     if got['flat_out']['rms'] - got['standing']['rms'] > 22: bad.append('too wide apart')
-    v = Voice(inside=seat); v.w[1] = 1; v.w[0] = 6000; v.w[2] = 50; v.w[3] = 0.8; v.w[7] = 0.5; t = time.time(); [v.block() for _ in range(1200)]; ms = (time.time() - t) / 10 * 1000; print('ten seconds with everything sounding: %.1f ms of one core here for each second' % ms)
+    v = Voice(inside=seat); v.w[1] = 1; v.w[0] = 6000; v.w[2] = 50; v.w[3] = 0.8; v.w[7] = 0.5; t = time.process_time(); [v.block() for _ in range(1200)]; ms = (time.process_time() - t) / 10 * 1000; print('ten seconds with everything sounding: %.1f ms of one core here for each second' % ms)
     print('ALL IN' if not bad else 'OUT: ' + '; '.join(bad)); sys.exit(1 if bad else 0)
 if __name__ == '__main__': main()
