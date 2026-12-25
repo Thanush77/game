@@ -1,1 +1,9 @@
--crawl 0 -film 3 -film-at 220:0:240,250:0:240,300:0:240,701:0:240,760:0:240 -loud
+-crawl 300 -film 0
+-crawl 300 -film 0 -no-asphalt
+-crawl 300 -film 0 -leaves 0
+-crawl 300 -film 0 -no-sea-sheet
+-crawl 300 -film 0 -full-rate
+-crawl 300 -film 0 -full-rate -no-asphalt
+-crawl 300 -film 0 -full-rate -leaves 0
+-crawl 300 -film 0 -full-rate -no-sea-sheet
+-crawl 300 -film 0 -full-rate -no-clouds
