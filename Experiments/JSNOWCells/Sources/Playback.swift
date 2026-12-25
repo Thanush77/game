@@ -2425,12 +2425,14 @@ final class Playback {
         }
         // The nearest ones, and as many more as it takes until every part of the frame, from its left edge to its right, is looked at by two of them. (24 December, 22:00: the five nearest often looked all to one side:
         // the frame's edge was a grey wall, though a picture of that place lay in memory.)
-        var seenBy = [Int](repeating: 0, count: 24), taken = 0; let mostNow: Int = shotMost; var lows = 0
+        // (Fast, the pictures come in evenly along the road, none is hidden by a nearer one, and every one of them costs its whole frame: then one that looks at each part of the frame is enough, and four in all. -shots-many: as before)
+        let lean: Bool = quick > 0.5 && !Playback.shotsMany; let enough: Int = lean ? 1 : 2, cap: Int = lean ? 6 : 8, lowMost: Int = lean ? 1 : 2
+        var seenBy = [Int](repeating: 0, count: 24), taken = 0; let mostNow: Int = lean ? min(4, shotMost) : shotMost; var lows = 0
         all = all.filter { q in
-            if q.low { lows += 1; return lows <= 2 }          // (the road itself comes from its own sheet: two of them for the verge at the car's feet are enough)
+            if q.low { lows += 1; return lows <= lowMost }          // (the road itself comes from its own sheet: two of them for the verge at the car's feet are enough)
             let dir: Float = heading - atan2(q.v.forward.y, q.v.forward.x), az: Float = atan2(sin(dir), cos(dir)), wide: Float = atan(q.tan.0) - 0.07; var news = false, sees = [Int]()
-            for b in 0..<24 { let at: Float = half * (Float(b) / 11.5 - 1); if abs(at + az) < wide { sees.append(b); if seenBy[b] < 2 { news = true } } }
-            if taken >= mostNow { if !news || taken >= 8 { return false } }
+            for b in 0..<24 { let at: Float = half * (Float(b) / 11.5 - 1); if abs(at + az) < wide { sees.append(b); if seenBy[b] < enough { news = true } } }
+            if taken >= mostNow { if !news || taken >= cap { return false } }
             taken += 1; for b in sees { seenBy[b] += 1 }; return true
         }
         let main: [Float] = all.filter { !$0.low }.map { $0.far }.sorted(); let most: Int = shotMost, cut: Float = main.count > most ? main[most] : reach
@@ -2460,11 +2462,14 @@ final class Playback {
         out.sort { $0.share > $1.share }; shotsNow = out; ringNow = []; return true
     }
     /// How much the far lane's row counts for a camera there: 0 up to 0.3 m left of the road's own row, 1 from 1.2 m on; 0 where its pictures are not in memory.
+    private static let besideNear: Bool = LaunchArgs.all.contains("-beside-near"), shotsMany: Bool = LaunchArgs.all.contains("-shots-many")
     private func beside(_ p: SIMD3<Float>, _ best: Int) -> Float {
         guard !farRow.isEmpty, !noFarRow else { return 0 }
-        let v: View = views[best]; let left: Float = -simd_dot(p - v.pos, v.right); if left < 0.3 { return 0 }
+        let v: View = views[best]; let left: Float = -simd_dot(p - v.pos, v.right)
+        // (at speed only from 1.3 m on: the road's own two views bear that much and cost a third. Since the far lane has its pictures everywhere, a hand's breadth to the left was enough for the dear way of drawing: 82 frames a second at 300 km/h, 25 December, 08:58. -beside-near: as before)
+        let quick: Float = Playback.besideNear ? 0 : max(0, min(1, (abs(speed) - 8) / 12)); let from: Float = 0.3 + 1.0 * quick; if left < from { return 0 }
         lock.lock(); let there: Bool = farRow.contains { $0.v.name.hasPrefix("r9") && abs($0.v.pos.x - p.x) < 7 && abs($0.v.pos.y - p.y) < 7 && ringHeld[$0.v.name] != nil }; lock.unlock(); if !there { return 0 }
-        let x: Float = min(1, (left - 0.3) / 0.9); return x * x * (3 - 2 * x)
+        let x: Float = min(1, (left - from) / 0.9); return x * x * (3 - 2 * x)
     }
     private func warmShots(_ format: MTLPixelFormat) {
         guard !ringOld, let lib = library else { return }
