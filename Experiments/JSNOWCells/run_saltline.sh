@@ -23,6 +23,22 @@ if [[ -f $ROOT/Reports/local/saltline-lane/TG_CHECK ]]; then
   mv -f $ROOT/Reports/local/saltline-lane/TG_CHECK $ROOT/Reports/local/saltline-lane/TG_CHECK.done
   "$ROOT/Reports/local/webkit-memory-20261014/game 2/.telegram-test-venv/bin/python" $HERE/saltline_telegram.py; exit 0
 fi
+# Lane file TG_SEND: the whole game goes from this Mac into Andrew's own Saved Messages (saltline_telegram.py send: every file checked first, then packs of 64 MB, the list last, then the
+# check). Nothing is built, the phone is not touched. Its first line may say what to do: "send" (the default), "check" or "plan" (Telegram not touched), then --minutes N, --fetch N|all,
+# --list FILE. The word "beside" anywhere in it: it runs by itself in the background, so that the lane is free for builds (its lines then go to tg-send.log, not last.log).
+# While it runs, and when it ended before all was there, the file is called TG_SEND.part (name it TG_SEND again: it goes on from there); after a whole run TG_SEND.done. Lane file TG_STOP stops it.
+if [[ -f $ROOT/Reports/local/saltline-lane/TG_SEND ]]; then
+  LANE=$ROOT/Reports/local/saltline-lane; WORDS=(${=$(head -1 $LANE/TG_SEND)}); BESIDE=${WORDS[(r)beside]}; WORDS=(${WORDS:#beside}); DO=send
+  case ${WORDS[1]} in send|check|plan) DO=${WORDS[1]}; shift WORDS ;; esac
+  mv -f $LANE/TG_SEND $LANE/TG_SEND.part; rm -f $LANE/TG_SEND.done
+  [[ -f $LANE/STREAM_SHA ]] && { SHA=$(head -1 $LANE/STREAM_SHA | tr -dc '0-9a-f'); STREAM=$ROOT/Reports/local/saltline-small/saltline${SHA[1,7]}.stream; }
+  tgsend() {
+    local R=0; caffeinate -is "$ROOT/Reports/local/webkit-memory-20261014/game 2/.telegram-test-venv/bin/python" -B $HERE/saltline_telegram.py $DO $STREAM $WORDS || R=$?
+    (( R == 0 )) && [[ -f $LANE/TG_SEND.part ]] && mv -f $LANE/TG_SEND.part $LANE/TG_SEND.done; echo "telegram $DO ended with $R"; return $R
+  }
+  if [[ -n $BESIDE ]]; then tgsend >> $LANE/tg-send.log 2>&1 < /dev/null &!; echo "telegram $DO runs beside the lane: $LANE/tg-send.log, tg-send.json"; exit 0; fi
+  R=0; tgsend || R=$?; exit $R
+fi
 SHAFILE=$ROOT/Reports/local/saltline-lane/STREAM_SHA
 if [[ -f $SHAFILE ]]; then
   SHA=$(head -1 $SHAFILE | tr -dc '0-9a-f'); LEVEL=saltline${SHA[1,7]}; RAW=https://raw.githubusercontent.com/Thanush77/game/$SHA/saltline.stream
@@ -75,7 +91,19 @@ fi
 # play with Reports/local/saltline-lane/WATCH present: nothing is built, installed or launched; the game that is already open on
 # the phone is only watched (its Telegram steps, then its drive) and its status and pictures are fetched
 WATCHONLY=""; if [[ $MODE == play && -f $ROOT/Reports/local/saltline-lane/WATCH ]]; then WATCHONLY=1; echo "watching the game that is already open on the phone (nothing is launched)"; fi
-if [[ $MODE == play && -z $WATCHONLY ]]; then xcrun devicectl device process launch --device $DEVICE --terminate-existing $BUNDLE -- $ARGS > $OUT/launch.log 2>&1; echo "SALTLINE is open on the phone"; exit 0; fi
+if [[ $MODE == play && -z $WATCHONLY ]]; then
+  xcrun devicectl device process launch --device $DEVICE --terminate-existing $BUNDLE -- $ARGS > $OUT/launch.log 2>&1; echo "SALTLINE is open on the phone"
+  # -store-fetch or -store-send in EXTRA_ARGS: the phone's own carrying from or to Telegram is watched (Documents/store-status.json) until it says it is done or in trouble, three hours at most; lane file STOP ends the watching
+  if [[ "$ARGS" == *-store-fetch* || "$ARGS" == *-store-send* ]]; then
+    LAST=""; for i in {1..720}; do
+      sleep 15; if [[ -f $ROOT/Reports/local/saltline-lane/STOP ]]; then mv -f $ROOT/Reports/local/saltline-lane/STOP $OUT/STOP; echo "the watching was stopped"; break; fi
+      rm -f $OUT/store-status.json; xcrun devicectl device copy from --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source Documents/store-status.json --destination $OUT/store-status.json > /dev/null 2>&1 || true
+      NOTE=$(python3 -c "import json,sys;j=json.load(open(sys.argv[1]));print('ENDED' if j.get('done') or j.get('trouble') else 'telegram '+j.get('telegram','')+':', j.get('note'), j.get('done'), j.get('trouble'))" $OUT/store-status.json 2>/dev/null) || true
+      [[ -n $NOTE && $NOTE != $LAST ]] && { echo "$(date +%H:%M:%S) $NOTE"; LAST=$NOTE }; [[ $NOTE == ENDED* ]] && break
+    done
+  fi
+  exit 0
+fi
 if [[ -z $WATCHONLY ]]; then
 NOLEVEL=0; [[ -f $STREAM/base.jsnw ]] || NOLEVEL=1
 [[ $MODE == compile || $MODE == build || $NOLEVEL == 0 ]] || { echo "no SALTLINE level at $STREAM"; exit 1 }
@@ -84,7 +112,7 @@ cd $HERE
 if [[ -d Data && ! -f Data/.saltline ]]; then mv Data Data-before-saltline-$(date +%Y%m%d-%H%M%S); fi
 rm -rf Data; mkdir -p Data/games/art Data/brutal.stream; touch Data/.saltline; cp $HERE/Art/title.jpg $HERE/Art/title-front.png Data/games/art/ 2>/dev/null || true        # brutal.stream: the Xcode project copies that folder by name (left empty)
 KEEP=$(ls -d Data-before-saltline-* 2>/dev/null | head -1)
-if [[ -n $KEEP && -f $KEEP/TelegramConfig.plist ]]; then cp $KEEP/TelegramConfig.plist Data/; else print -r -- '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict/></plist>' > Data/TelegramConfig.plist; fi
+if [[ -n $KEEP && -f $KEEP/TelegramConfig.plist ]]; then cp $KEEP/TelegramConfig.plist Data/; elif [[ -f $ROOT/Reports/local/TelegramConfig.plist ]]; then cp $ROOT/Reports/local/TelegramConfig.plist Data/; else print -r -- '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict/></plist>' > Data/TelegramConfig.plist; fi
 cp $HERE/../SaltlineBake/playback/ground-*.sgr $HERE/../SaltlineBake/playback/shade.sls Data/games/ 2>/dev/null || true          # the road's heights (9 MB): with the cloud's pictures the level itself is not loaded
 # The level is not built into the app: it is copied into the app's own storage on the phone after installing (Documents/games),
 # so the Mac holds it once and a new level needs no new build.

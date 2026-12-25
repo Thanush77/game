@@ -1,4 +1,4 @@
-// Runs the carrying of SALTLINE's files (Sources/Store.swift) on a Mac, with a folder in place of Telegram: usage: store_test LEVELFOLDER LIST-MADE-BY-PYTHON.json WORK
+// Runs the carrying of SALTLINE's files (Sources/Store.swift) on a Mac, with a folder in place of Telegram: usage: store_test LEVELFOLDER LIST-MADE-BY-PYTHON.json WORK OUT-OF-tg_send_test.py
 import Foundation
 import CryptoKit
 
@@ -20,6 +20,23 @@ final class FolderRemote: SLRemote {
             guard ok, var d = try? Data(contentsOf: file(n)) else { done(false); return }
             if spoilOnce.contains(k), d.count > 10 { d[d.count / 2] ^= 1 }; done((try? d.write(to: to)) != nil)
         }
+    }
+}
+/// Saved Messages as the Mac's sender left them (check/standin/telethon): read page by page, the newest first, by SLMessage, as TelegramLink.kept does it.
+final class SavedMessages: SLRemote {
+    let at: URL; var all: [[String: Any]]; let lock = NSLock(); var file: [String: Int] = [:], puts = 0
+    init(_ u: URL) { at = u; all = ((try? JSONSerialization.jsonObject(with: Data(contentsOf: u.appendingPathComponent("messages.json")))) as? [[String: Any]]) ?? [] }
+    var packs: Int { return Set(all.compactMap { SLMessage.document($0, "saltlinetest.store/")?.name }.filter { $0.hasSuffix(".pack") }).count }
+    func names(_ prefix: String, _ done: @escaping ([String: Int]?) -> Void) {
+        lock.lock(); var o: [String: Int] = [:]; file = [:]; for m in all.reversed() { if let d = SLMessage.document(m, prefix), o[d.name] == nil { o[d.name] = d.bytes; file[d.name] = d.file } }; lock.unlock(); done(o)
+    }
+    func put(_ f: URL, _ n: String, _ done: @escaping (Bool) -> Void) {
+        lock.lock(); puts += 1; let id = 100_000 + puts; try! FileManager.default.copyItem(at: f, to: at.appendingPathComponent("\(id).bin"))
+        all.append(["content": ["@type": "messageDocument", "caption": ["text": SLMessage.mark + n], "document": ["document": ["id": id, "size": SLFiles.size(f) ?? 0]]]]); lock.unlock(); done(true)
+    }
+    func get(_ n: String, to: URL, _ done: @escaping (Bool) -> Void) {
+        lock.lock(); let k = file[n]; lock.unlock(); guard let k = k else { done(false); return }
+        DispatchQueue.global().async { [self] in try? FileManager.default.removeItem(at: to); done((try? FileManager.default.copyItem(at: at.appendingPathComponent("\(k).bin"), to: to)) != nil) }
     }
 }
 var failures = 0
@@ -61,6 +78,14 @@ func fault(_ f: () throws -> Void) -> String { do { try f(); return "" } catch {
         c = courier(r, "all"); let k2 = try { () -> SLFiles.List in var s = try SLFiles.scan(next, level: name); s.packBytes = 1 << 20; return s }(); try c.send(from: next, known: k2); check(c.sent > 0 && c.sent < l.packs.count, "a changed file: only its group is sent again from there on (\(c.sent) packs)")
         c = courier(r, "all"); try c.fetch(beside: nil); check((try? Data(contentsOf: work.appendingPathComponent("all/" + f.path))) == Data("changed".utf8) && c.kept == known.files.count - 1, "the new version is fetched, the other files stay")
         var n = 0; c = courier(r, "stopped", stop: { n += 1; return n > 40 }); check(fault { try c.fetch(beside: nil) } == "stopped", "stopping stops")
+        // what the Mac's sender put into Telegram (tg_send_test.py: messages as TDLib shows them), found and taken by the phone's own code
+        if a.count > 4 {
+            let tg = SavedMessages(URL(fileURLWithPath: a[4]).appendingPathComponent("telegram")), sentBy = SLFiles.read(try Data(contentsOf: URL(fileURLWithPath: a[4]).appendingPathComponent("list.json")))!
+            c = courier(tg, "frommac"); let newest = try c.newest(); check(newest?.files == sentBy.files && (newest?.packs.count ?? 0) == tg.packs, "the Mac's list is found among \(tg.all.count) messages: \(newest?.packs.count ?? 0) packs")
+            c = courier(tg, "frommac"); try c.fetch(beside: nil); check(same("frommac") && c.got == tg.packs, "all \(c.got) packs the Mac sent are taken, every file the same by sha256")
+            c = courier(tg, "x"); try c.send(from: level, known: sentBy); check(c.sent == 0 && tg.puts == 0, "the phone sending the same game sends nothing: names, cuts and the list are the same to the byte")
+            c = courier(tg, "x"); try c.send(from: next, known: { () -> SLFiles.List in var s = try SLFiles.scan(next, level: name); s.packBytes = 1 << 20; return s }()); check(c.sent > 0, "a later version from the phone goes on top (\(c.sent) packs)")
+        } else { check(false, "no messages from the Mac's sender") }
         for bad in ["../x", "playback/../../x", "car/a/b", "Library/x", "playback/k540000.astc", "playback-ring/got-1.json"] { check(SLFiles.group(bad) == nil, "not one of the game's files: \(bad)") }
         print(failures == 0 ? "STORE TEST OK" : "STORE TEST: \(failures) FAILED"); exit(failures == 0 ? 0 : 1)
     }

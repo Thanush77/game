@@ -624,9 +624,7 @@ extension TelegramLink {
                     send(["@type": "searchChatMessages", "chat_id": savedChat, "query": "", "from_message_id": from, "offset": 0, "limit": 100, "filter": ["@type": "searchMessagesFilterDocument"]]) { r in
                         guard r["@type"] as? String != "error" else { NSLog("CELLS STORE search failed %@", (r["message"] as? String) ?? ""); completion(nil); return }
                         for m in (r["messages"] as? [[String: Any]]) ?? [] {
-                            guard m["sending_state"] == nil, let c = m["content"] as? [String: Any], c["@type"] as? String == "messageDocument", let cap = (c["caption"] as? [String: Any])?["text"] as? String, cap.hasPrefix("HALLOW · " + prefix),
-                                  let d = (c["document"] as? [String: Any])?["document"] as? [String: Any], let id = (d["id"] as? NSNumber)?.intValue, let n = (d["size"] as? NSNumber)?.intValue else { continue }
-                            let name = String(cap.dropFirst("HALLOW · ".count)); if found[name] == nil { found[name] = Kept(file: id, bytes: n) }          // (the newest first)
+                            if let d = SLMessage.document(m, prefix), found[d.name] == nil { found[d.name] = Kept(file: d.file, bytes: d.bytes) }          // (the newest first)
                         }
                         let next: Int64 = (r["next_from_message_id"] as? NSNumber)?.int64Value ?? 0; pages += 1
                         if next == 0 || pages >= 400 { completion(found) } else { page(next) }
