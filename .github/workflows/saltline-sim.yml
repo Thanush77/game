@@ -1,0 +1,33 @@
+# SALTLINE itself in a cloud Mac's iPhone simulator, with the kilometre's pictures out of this repository: films of the real shaders, frame by frame, without the iPhone.
+#   git push -f origin HEAD:refs/heads/sim-try/<name>; what to film: Experiments/JSNOWCells/check/sim/RUN (a line of launch arguments for each launch). The films: branch sim-films-<name>
+name: SALTLINE in the simulator
+on:
+  push:
+    branches: ['sim-try/**']
+permissions:
+  contents: write
+concurrency: { group: 'saltline-sim-${{ github.ref_name }}', cancel-in-progress: true }
+jobs:
+  film:
+    runs-on: macos-26
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            Experiments/JSNOWCells
+            Experiments/JSNOWNeuralWorld
+            Experiments/ProvingGround/sim
+            Experiments/SaltlineBake
+            jsnow/Phase0
+      - name: Build
+        run: |
+          mkdir -p ~/out; pip3 install --break-system-packages -q numpy opencv-python-headless scipy 2>&1 | tail -1
+          time python3 Experiments/JSNOWCells/check/sim/build.py /tmp/JSNOWCells.app ~/out/build.txt
+      - name: Film
+        run: Experiments/JSNOWCells/check/sim/run.sh /tmp/JSNOWCells.app > ~/out/run.txt 2>&1 || true; tail -60 ~/out/run.txt
+      - name: Publish
+        if: always()
+        run: |
+          cd ~/out && git init -q . && git add -A && git -c user.name=saltline-check -c user.email=check@users.noreply.github.com commit -qm "films of ${GITHUB_SHA::8}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" HEAD:refs/heads/sim-films-${GITHUB_REF_NAME#sim-try/}
