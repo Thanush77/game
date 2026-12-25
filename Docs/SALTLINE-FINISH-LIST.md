@@ -1,4 +1,10 @@
-# STATE, 26 December, 00:30 (read this first)
+# STATE, 26 December, 00:50 (read this first)
+
+DONE since 00:30, all merged in saltline-bake: tags-8 (the pictures' vote, 7 % of all pieces gone), new beach (coast.bin), reflections from one unrolled picture (car-world.bin), the fillers round the car by the car's place alone (jumps a degree of swipe 1.07 -> 0.012 % in the local renderer; -shots-choose: as before), a warm phone draws the smeared edges coarser (-no-warm-way). Data files are on the Mac (playback-car) and in the car-files branch; LOOK360_KM has 2412269.
+ON THE MAC: v27 being compiled (without the warm way); next `bash /tmp/pack.sh vN` + put2 (see HANDOVER of the lane) for the newest.
+TO DO: look at the cloud film sim-try/merge25 (125, 395, 690 m; 60 and 250 km/h); helpers' last hand-ins 02:30 and 05:00 (beach a57aef15a34998823, car a6a047cc7b6a4b4a0, load aaa4960325a354a90); when the phone is unlocked: install, films, GPU and heat; HALLOW card; Telegram: `plan` and `send` once more with a new list (new files); report by 7:25.
+
+# STATE, 26 December, 00:30
 
 Andrew, 23:48 to 23:59: massive upgrade on everything, this is the last one: beach above all, broken things like the bus shelter everywhere, image swapping and teleporting when he swipes, loading while driving, car, car's reflections (glitchy, laggy), road, leaves, shade; HALLOW, Telegram, the box. Asleep since 24:00, back at 7:30, full permission, no questions. Token resets 1:30 and 6:30.
 THE PHONE IS LOCKED since about 00:02 (screen off): the lane's launches do not run. Only he can unlock it. Until then: cloud films.
