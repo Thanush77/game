@@ -10,6 +10,8 @@ import QuartzCore
 import simd
 
 final class SLLife {
+    /// Andrew, 25 December, 19:37: "the birds are looking fake". None then until there are real ones; -birds: those of 24 December.
+    static let gullsShown: Bool = LaunchArgs.all.contains("-birds")
     static var shared: SLLife?
     static let on: Bool = !LaunchArgs.all.contains("-no-life") && !LaunchArgs.all.contains("-old-birds") && !LaunchArgs.all.contains("-old-hud")
     struct LfI { var pos: SIMD4<Float>; var rot: SIMD4<Float>; var look: SIMD4<Float> }      // pos: inches, scale (m); rot: heading, roll, pitch, flap; look: kind, colour, how much the hand follows the flap, strength
@@ -57,7 +59,7 @@ final class SLLife {
         t += dt; list.removeAll(keepingCapacity: true); let inch: Float = 39.3700787
         guard index >= 0, index < route.points.count else { return }
         let here = route.points[index]; let yaw: Float = route.yaws[index]; let ahead = SIMD2<Float>(cos(yaw), sin(yaw))
-        for g in gulls {
+        for g in (SLLife.gullsShown ? gulls : []) {
             let away = SIMD2<Float>(g.middle.x - here.x, g.middle.y - here.y); let reach: Float = g.kind > 0.5 ? 700 : 340
             if simd_length(away) > reach || simd_dot(away, ahead) < -30 { continue }
             let a: Float = g.phase + g.turn * t; let wander: Float = 1 + 0.25 * sin(t * 0.11 + g.phase * 3); let r: Float = g.round * wander

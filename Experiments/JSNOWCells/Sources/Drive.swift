@@ -756,6 +756,9 @@ final class DriveEye {
     /// How far the lens opens from a stand to 250 km/h (degrees). -lens-open X (0.5 to 2.4), to be compared on the phone; the road's pictures are 3 degrees higher than the usual lens above and below.
     var lens: Float = 1.3
     private var swayNow: Float = 0
+    /// Andrew, 25 December, 19:39: "bring the car to the centre of the screen". It stood a fifth of the half width to the right, by the pedals. The pictures look 9 degrees to the left of the road, 2.5 more or less is all they have: so the camera
+    /// turns that far to the right and stands 0.76 m further right, and the car is in the middle. -car-right: as before.
+    static let middle: Bool = !LaunchArgs.all.contains("-car-right")
     /// x as it is while small, then less and less, never past `most`.
     static func soft(_ x: Float, _ free: Float, _ most: Float) -> Float {
         let a: Float = abs(x); if a <= free { return x }; let y: Float = free + (most - free) * tanh((a - free) / (most - free)); return x > 0 ? y : -y
@@ -791,7 +794,7 @@ final class DriveEye {
         // (the cloud's camera a little higher, and higher still under the brakes: lower, the wing's edge covers the side mirrors as the body dives)
         let lifted: Float = film ? 0.06 + DriveCar.clamp(-push * 0.010, -0.02, 0.10) : DriveCar.clamp(push * 0.012, -0.12, 0.06)
         let rise: Float = up + lifted + reach * sin(lookPitch)
-        eye = SIMD3<Float>(-ca * flat - sa * side, -sa * flat + ca * side, low + rise - slope * flat * cos(lookYaw))
+        eye = SIMD3<Float>(-ca * flat - sa * side, -sa * flat + ca * side, low + rise - slope * flat * cos(lookYaw)); if film && DriveEye.middle { eye.x += sin(hs) * 0.76 * fw; eye.y -= cos(hs) * 0.76 * fw }
         let ch: Float = cos(hs), sh: Float = sin(hs), ahead: Float = lead * fw, over: Float = aside * fw
         let to = SIMD3<Float>(ch * ahead - sh * over - eye.x, sh * ahead + ch * over - eye.y, low + 0.75 + height * fw + slope * ahead - eye.z)
         yaw = atan2(to.y, to.x); pitch = atan2(to.z, (to.x * to.x + to.y * to.y).squareRoot())
@@ -799,7 +802,9 @@ final class DriveEye {
             let lx: Float = -sin(roadYaw), ly: Float = cos(roadYaw); let there: Float = place + eye.x * lx + eye.y * ly + swung
             var kept: Float = there > 0 ? DriveEye.soft(there, 2.2, 3.35) : DriveEye.soft(there, 1.0, 1.7)
             if open > 0 { let rails: Float = there > 0 ? DriveEye.soft(there, 4.5, 6.6) : DriveEye.soft(there, 1.8, 3.0); kept += (rails - kept) * open }          // (all round: between the rails)
-            let over: Float = (kept - there) * behind + swung          // (in a bend it swings out by a hand's breadth or two, and looks on where it looked)
+            // (let go over some 45 degrees of a look round, not over six: in the left lane the camera stood up to a metre and a half further in and leapt out as the finger began to move. Andrew, 19:38: "like it's teleporting")
+            let g0: Float = DriveCar.clamp((abs(lookYaw) - 0.02) / 0.8, 0, 1), gently: Float = DriveEye.middle ? 1 - g0 * g0 * (3 - 2 * g0) : behind
+            let over: Float = (kept - there) * gently + swung          // (in a bend it swings out by a hand's breadth or two, and looks on where it looked)
             eye.x += lx * over; eye.y += ly * over
             // (the pictures look 9 degrees to the left of the road, 3.8 either side of that is all there is)
             let turnedBy: Float = yaw - (roadBack + 0.158); let rel: Float = atan2(sin(turnedBy), cos(turnedBy)); let quick: Float = Playback.rimWide ? 0 : DriveCar.clamp((sp - 12) / 12, 0, 1); let from: Float = 0.036 - 0.014 * quick, most: Float = 0.053 - 0.011 * quick - 0.013 * max(0, wide - 1.4)          // (at speed a little less: beyond that the dear all-round drawing took over)
@@ -2654,7 +2659,7 @@ final class DriveMode {
                 chase.open = (seenOnly ? openNow : 1) * max(0, min(1, (turnedOff - 0.05) / 0.25))
                 chase.place = simd_dot(car.pos - at.line, SIMD2<Float>(-sin(at.yaw), cos(at.yaw)))
             }
-            chase.step(dt, car.yaw, car.u, car.v, car.r, car.ax, car.ay, car.z, route.road(at: car.pos, near: routeIndex).climb, th, seenOnly ? turned : lookYaw, lookPitch, backs[camMode] + back2 - 5.98, ups[camMode] - ovalDown, filmCam ? 4.0 : 3.2, filmCam ? 1.6 : 0, filmCam ? 0.2 : 0.25, filmCam)
+            chase.step(dt, car.yaw, car.u, car.v, car.r, car.ax, car.ay, car.z, route.road(at: car.pos, near: routeIndex).climb, th, seenOnly ? turned : lookYaw, lookPitch, backs[camMode] + back2 - 5.98, ups[camMode] - ovalDown, filmCam ? 4.0 : 3.2, filmCam ? (DriveEye.middle ? 0.47 : 1.6) : 0, filmCam ? 0.2 : 0.25, filmCam)
             if let s = surface, abs(lookYaw) > 0.3 || abs(lookPitch) > 0.1, let gz = ground(s, car.pos.x + chase.eye.x, car.pos.y + chase.eye.y, car.z + chase.eye.z + 2) { chase.eye.z = max(chase.eye.z, gz + 0.6 - car.z) }
             camPos = SIMD3<Float>(car.pos.x + chase.eye.x, car.pos.y + chase.eye.y, car.z + chase.eye.z); camHd = chase.hd
         }
@@ -2691,7 +2696,7 @@ final class DriveMode {
             var held = pb.hold(eye: eye, yaw: camera.yaw, pitch: camera.pitchUp, fov: fov)
             if chasing, chase.steady {
                 // The chase camera keeps within the pictures by itself (DriveEye); of these limits it needs only the road's two ends. A swipe needs all of them.
-                let t2 = SIMD3<Float>(cos(chase.roadYaw), sin(chase.roadYaw), 0); let ends: SIMD3<Float> = t2 * simd_dot(held.eye - eye, t2); let w: Float = max(0, min(1, (swing - 0.01) / 0.04))
+                let t2 = SIMD3<Float>(cos(chase.roadYaw), sin(chase.roadYaw), 0); let ends: SIMD3<Float> = t2 * simd_dot(held.eye - eye, t2); let w: Float = max(0, min(1, (swing - 0.01) / 0.04)) * (DriveEye.middle ? 1 - openNow : 1)          // (with pictures for every side the camera needs none of these limits: they pulled it in and let it go again within a few degrees)
                 let part: SIMD3<Float> = eye + ends; held = (part + (held.eye - part) * w, held.yaw * w, held.pitch)
             }
             if near > 0 {

@@ -180,7 +180,8 @@ final class Playback {
     struct U { var vp: simd_float4x4; var pos: SIMD4<Float>; var right: SIMD4<Float>; var up: SIMD4<Float>; var forward: SIMD4<Float>; var size: SIMD4<Float>; var p: SIMD4<Float>; var q: SIMD4<Float>; var r = SIMD4<Float>(0, 0, 0, 0); var clip = matrix_identity_float4x4; var eye = SIMD4<Float>(0, 0, 0, 0) }      // r: the time (s), the road's height here (m), wind and water on; clip: see pf_at
 
     /// -leaves X: how much darker leaves are (0.30; 0: as the pictures are).
-    private static let leaves: String = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-leaves"), k + 1 < a.count, let x = Double(a[k + 1]), x >= 0, x <= 0.8 else { return "" }; return String(format: "#define LEAF_DARK %.3fh\n", x) }()
+    private static let leaves: String = leavesSay + (LaunchArgs.all.contains("-sea-loose") ? "#define SEA_LOOSE true\n" : "")
+    private static let leavesSay: String = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-leaves"), k + 1 < a.count, let x = Double(a[k + 1]), x >= 0, x <= 0.8 else { return "" }; return String(format: "#define LEAF_DARK %.3fh\n", x) }()
     static let source = """
     #include <metal_stdlib>
     using namespace metal;
@@ -831,6 +832,9 @@ final class Playback {
         k = max(k * g.x - SH_LEAST * sum, 0.0); float n = sum + k; half q = k > 0.0 ? half(k / n) : 0.0h; const half wetNow = mix(sea.a, wet, q); o.sea = half4(wetNow > 0.002h ? (sea.rgb * (sea.a * (1.0h - q)) + water * (wet * q)) / wetNow : water, wetNow);
         o.mean = half4(mix(mean.rgb, c.rgb, q), half(n)); o.w = half2(mix(w.x, abs(w.y), q), 0.0h); bool shut = g.w <= SH_LEAST * n; if (shut && nth >= 0 && g.w > 0.0 && sh_lack(float(o.w.x), b, nth + 1, e.xyz, v)) shut = false; o.depth = shut ? 0.0 : 1.0; return o; }          // (1: free for the next picture; 0: shut)
     // ---- The sea, live (Sea.swift): after all pictures are taken together, wherever what they show lies on the sea's own level
+    #ifndef SEA_LOOSE
+    #define SEA_LOOSE false
+    #endif
     struct WTU { float4 eye; float4 place; float4 live; };
     struct WTO { half4 mean [[color(1)]]; };
     // (the eight waves of wt_frag: which way each runs, 2 pi over its length, its speed's root: until 25 December worked out again for every pixel)
@@ -865,7 +869,7 @@ final class Playback {
             float lod = log2(max(foot * 60.0, 64.0)), l0 = floor(lod), f = lod - l0; float3 g = float3(0.0);
             for (int k = 0; k < 2; k++) { float M = exp2(l0 + float(k)), narrow = clamp(pow(M / 90.0, 0.45), 1.0, 6.0); float2 q = float2(dot(w, to), dot(w, al) * narrow), qx = float2(dot(dx, to), dot(dx, al) * narrow), qy = float2(dot(dy, to), dot(dy, al) * narrow);
                 float3 a = sw_tile(q, qx, qy, float2(1.0, 0.0), M, 0.33 * sqrt(M), t, float2(0.13, 0.57) * (l0 + float(k)), waves); g += (k == 0 ? 1.0 - f : f) * a; }
-            s += to * (0.150 * far * g.x); h += 0.5 * far * g.z; }
+            s += to * ((SEA_LOOSE ? 0.150 : 0.110) * far * g.x); h += 0.5 * far * g.z; }
         s *= blow; float seen = clamp(1.2 - 0.33 * log2(1.0 + foot * 3.0), 0.0, 1.0); return float4(s, h * blow, 0.004 + 0.020 * (1.0 - seen) * blow); }
     // base: the mean colour of the water here (the pictures', or the map's); v: from the eye to it; shade: what the clouds take
     static inline float3 sw_colour(float3 v, float4 w, float3 base, float shade) {
@@ -888,7 +892,9 @@ final class Playback {
         // its colour: the map's, drifting to the shore, twice over and fading into one another; far out what the pictures show
         float a = fract(t * 0.2 + 0.16 * sin(0.031 * p.x + 0.047 * p.y) + 0.12 * sin(0.083 * p.y - 0.061 * p.x + 1.0)), b = fract(a + 0.5), wa = 1.0 - abs(2.0 * a - 1.0); float2 gx = dx * u.place.zw, gy = dy * u.place.zw;
         float3 base = mix(float3(map.sample(sm, (p - to * (5.0 * (b - 0.5)) - u.place.xy) * u.place.zw, gradient2d(gx, gy)).rgb), float3(map.sample(sm, (p - to * (5.0 * (a - 0.5)) - u.place.xy) * u.place.zw, gradient2d(gx, gy)).rgb), wa);
-        float known = smoothstep(-212.0, -180.0, p.x) * smoothstep(3442.0, 3455.0, p.y) * (1.0 - smoothstep(4540.0, 4558.0, p.y)); base = mix(seen, base, known * (1.0 - wt_own((u.eye.z - 0.1) / max(-v.z, 1e-5), u)));
+        float known = smoothstep(-212.0, -180.0, p.x) * smoothstep(3442.0, 3455.0, p.y) * (1.0 - smoothstep(4540.0, 4558.0, p.y)); 
+        // (what the pictures show there, but no further from the sea's one colour than a shade: every picture has its water a little lighter or darker, and at their borders the live sea stood in rectangles, 25 December, 19:40. -sea-loose: as it was)
+        { const float out = (u.eye.z - 0.1) / max(-v.z, 1e-5), d = SEA_LOOSE ? 1.0 : mix(0.14, 0.025, smoothstep(35.0, 110.0, out) * smoothstep(6.0, 20.0, D)); const float3 one = mix(wt_far(normalize(v)), base, known); base = mix(clamp(seen, one - d, one + d), base, known * (1.0 - wt_own(out, u))); }
         float shade = u.live.y > 0.0 ? cl_take(p, length(p - u.eye.xy), u.live.y, t) : 0.0; float m = clamp(dot(slope, h) * 3.2, -1.0, 1.0); float3 c = live2 ? sw_colour(v, sw_waves(p, dx, dy, t, waves), base, shade) : m > 0.0 ? base * (1.0 - float3(0.45, 0.26, 0.20) * (0.75 * m)) : mix(base, float3(0.80, 0.87, 0.93), -0.42 * m);
         // the breakers: crests that run in, higher and whiter the nearer the shore; behind each a sheet of foam
         if (D < 36.0) { float n = sin(0.055 * p.y + 0.7 * sin(0.021 * p.y + 1.0)) + 0.5 * sin(0.17 * p.y + 0.09 * p.x + 0.2 * t), ph = 6.2831853 * (D / 15.0 + t / 6.2) + 1.3 * n, cr = exp(5.0 * (cos(ph) - 1.0)), grow = (1.0 - smoothstep(6.0, 34.0, D)) * smoothstep(-1.0, 4.0, D);
@@ -901,7 +907,9 @@ final class Playback {
     static inline float wt_sea_only(float3 seen, float2 p, float2 dx, float2 dy, float D, constant WTU &u, texture2d<half> map) {
         if (fmod(u.live.w, 2.0) < 0.5) return 1.0; constexpr sampler sm(filter::linear, mip_filter::linear, address::clamp_to_edge); float known = smoothstep(-212.0, -180.0, p.x) * smoothstep(3442.0, 3455.0, p.y) * (1.0 - smoothstep(4540.0, 4558.0, p.y)); if (known <= 0.0) return 1.0;
         float3 b = float3(map.sample(sm, (p - u.place.xy) * u.place.zw, gradient2d(dx * u.place.zw, dy * u.place.zw)).rgb), off = seen - b; float dark = -(off.x + off.y + off.z) / 3.0, red = off.x - off.z, white = D > 30.0 ? min(off.x, min(off.y, off.z)) : 0.0;
-        return 1.0 - known * max(max(smoothstep(0.11, 0.18, dark), smoothstep(0.10, 0.18, red)), smoothstep(0.20, 0.30, white)); }
+        // (far from the shore only what no water looks like: a dark hull, wood, white paint. A piece merely lighter or darker than the map stayed the picture's own, a still rectangle in the live sea)
+        const float strict = max(max(1.0 - smoothstep(0.32, 0.40, (seen.x + seen.y + seen.z) / 3.0), smoothstep(0.10, 0.18, red)), smoothstep(0.80, 0.88, min(seen.x, min(seen.y, seen.z)))), old = max(max(smoothstep(0.11, 0.18, dark), smoothstep(0.10, 0.18, red)), smoothstep(0.20, 0.30, white));
+        return 1.0 - known * (SEA_LOOSE ? old : mix(old, strict, smoothstep(12.0, 24.0, D))); }
     fragment WTO wt_frag(PBF in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], texture2d<half> waves [[texture(2)]], half4 sea [[color(0)]], half4 mean [[color(1)]], half2 w [[color(3)]]) {
         constexpr sampler sm(filter::linear, mip_filter::linear, address::clamp_to_edge), ss(filter::linear, address::clamp_to_edge);
         float2 e = float2(in.position.x / d.ahead.w * 2.0 - 1.0, 1.0 - in.position.y / d.right.w * 2.0); float3 v = d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y; float far = (u.eye.z - 0.1) / max(-v.z, 1e-5);
@@ -923,7 +931,7 @@ final class Playback {
     // it stands in the depth test (the view ahead lies 12 % nearer than it is); it reaches ten kilometres out
     struct WSV { float4 position [[position]]; float3 clip; };          // (clip: the place in the frame by the corners, not by the pixel's number, which under a rate map is another)
     vertex WSV ws_vert(uint i [[vertex_id]], constant float4x4 &vp [[buffer(1)]], constant WTU &u [[buffer(3)]]) {
-        float2 c = float2((i & 1) ? 10000.0 : -10000.0, (i & 2) ? 10000.0 : -10000.0); WSV r; r.position = vp * float4(float3(u.eye.xy + c, 0.1) * 39.3700787, 1.0); r.clip = r.position.xyw; r.position.z = r.position.w * (1.0 - (u.live.w > 7.5 ? 4.25e-4 : 0.0)) - 9.6 * u.live.z; return r; }          // (4.25e-4: the further out the more it is put before the pictures' own water, whose depth is rough there: it came through in pale blocks along the horizon)
+        float2 c = float2((i & 1) ? 10000.0 : -10000.0, (i & 2) ? 10000.0 : -10000.0); WSV r; r.position = vp * float4(float3(u.eye.xy + c, 0.1) * 39.3700787, 1.0); r.clip = r.position.xyw; r.position.z = r.position.w * (1.0 - (u.live.w > 7.5 ? 4.25e-4 : 0.0)) - 9.6 * u.live.z * (SEA_LOOSE ? 1.0 : 1.10); return r; }          // (4.25e-4: the further out the more it is put before the pictures' own water, whose depth is rough there: it came through in pale blocks along the horizon)
     fragment PFM ws_frag(WSV in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], texture2d<half> waves [[texture(2)]], half4 was [[color(0)]]) {
         constexpr sampler ss(filter::linear, address::clamp_to_edge); float2 e = in.clip.xy / in.clip.z; float3 v = d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y;
         float2 p = u.eye.xy + v.xy * ((u.eye.z - 0.1) / max(-v.z, 1e-5)), dx = dfdx(p), dy = dfdy(p); PFM o; o.colour = was; if (v.z > -1.2e-3) return o;
@@ -993,6 +1001,7 @@ final class Playback {
     /// The whole road in memory: where the phone has room for all of its pictures (and 900 MB more), every one is read at the start, while the start
     /// screen stands, and none while the car drives. -playback-stream: only those near the car, as before; so too after a memory warning.
     private var roadAsked = false, allHeld = false, allWanted = !LaunchArgs.all.contains("-playback-stream") && !LaunchArgs.all.contains("-playback-mb"), roadBytes = 0
+    private let ringQueue: OperationQueue = { let q = OperationQueue(); q.name = "saltline.playback.ring"; q.maxConcurrentOperationCount = 3; q.qualityOfService = .userInitiated; return q }()          // (for looking round: apart from the road's own pictures, which no longer wait behind them)
     private let quiet: OperationQueue = { let q = OperationQueue(); q.name = "saltline.playback.road"; q.maxConcurrentOperationCount = 5; q.qualityOfService = .userInitiated; return q }()          // (read while the start screen stands: as fast as the phone can)
     private var warned: NSObjectProtocol?
     private func room() -> Bool {
@@ -2495,7 +2504,7 @@ final class Playback {
         let free: Int = Int(os_proc_available_memory()); ringSpare = free <= 0 ? 0 : mine + free - 700_000_000
     }
     private let ringGiven: Int = { if let k = LaunchArgs.all.lastIndex(of: "-ring-mb"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]), v >= 150 { return v * 1_000_000 }; return 0 }()
-    private var ringSix: [Bool] = []; private let ringEasy: Bool = !LaunchArgs.all.contains("-ring-all")
+    private var ringCalm = false, ringSix: [Bool] = []; private let ringEasy: Bool = !LaunchArgs.all.contains("-ring-all")
     private var ringMain: [Bool] = [], ringFine = true          // every place, or while driving those about 12 m apart (ringMain); changed only while no picture of the ring is in the frame
     private var ringMix: [Int: (a: Int, b: Int, now: Float)] = [:], ringStood: Double = 0, ringSaw: Double = 0, ringSwing: Float = 1, ringMiss = 0, ringMissing = false
     /// The car's place, heading and speed, and how far the camera is swung (radians): set by the game before the frame is drawn.
@@ -2535,7 +2544,7 @@ final class Playback {
     private func loadRing(_ v: View, turn: Bool, size sz: (Int, Int) = (0, 0)) {
         guard let f = ringFolder else { return }; let name: String = v.name
         lock.lock(); if ringHeld[name] != nil || ringAsked.contains(name) { lock.unlock(); return }; ringAsked.insert(name); lock.unlock()
-        queue.addOperation { [weak self] in
+        ringQueue.addOperation { [weak self] in
             guard let me = self else { return }
             me.lock.lock(); let late: Bool = !turn && !me.ringKeep.contains(name); if late { me.ringAsked.remove(name) }; me.lock.unlock()
             if late { return }
@@ -2595,6 +2604,7 @@ final class Playback {
             // does not take. It took three cores, the chip grew hot and slowed down: 58 to 93 frames a second and 15 to 29 ms where the same frames without them took 5.5. So then: places 12 m apart, 6 m for the ways beside the road, a sixth of the
             // far lane's row while he keeps to the near one. The moment he looks round or slows down, all of them. -ring-all: always all
             let easy: Bool = ringEasy && abs(swung) < 0.04 && abs(speed) > 22
+            if easy != ringCalm { ringCalm = easy; ringQueue.maxConcurrentOperationCount = easy ? 2 : 3; ringQueue.qualityOfService = easy ? .utility : .userInitiated }
             lookForRoom(); let much: Bool = !easy && ringMost > 900_000_000 && !ringFifo; var on: Float = min(much ? 260 : 150, (much ? 40 : 26) + fore * (much ? 3.2 : 2.5)), back: Float = min(60, (much ? 34 : 14) + aft * 2.5)          // (looking back, what he has just passed is what he sees)
             if ringLate { on = min(60, 10 + fore * 1.5); back = min(20, 10 + aft * 1.5) }
             let around: Float = l[l.count - 1].v.s - l[0].v.s + 6
