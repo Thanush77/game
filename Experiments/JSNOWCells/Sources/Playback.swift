@@ -474,6 +474,7 @@ final class Playback {
     // (mine.y: what is shown no more surely than this gives way: a guess at what lies behind)
     // seen: the place in the frame of the view behind. What stands outside it that view cannot know of: a hut, a trunk nearer than what is shown goes over it (else half a hut vanished as the pair changed)
     static inline void pf_empty(half4 da, half4 db, float2 mine, float3 seen) { if (seen.z <= 0.0 || max(abs(seen.x), abs(seen.y)) > seen.z) return; half t = max(da.a, db.a); if (t > half(mine.y) && abs(t - half(mine.x)) > 0.008h) discard_fragment(); }
+    // (only what stands in front, though: the farther half of a square with an edge in it, the wood behind a trunk, gives way everywhere; it left dark dashes beside the palms' trunks)
     struct PFG { half4 colour [[color(0)]]; half4 other [[color(1)]]; };
     struct PFF { float4 position [[position]]; float2 uv; half gain; float3 seen; };
     struct PFC { float4 position [[position]]; float2 uv; float4 box [[flat]]; half side [[flat]]; half gain; float3 seen; };
@@ -489,7 +490,7 @@ final class Playback {
     fragment PFG pf_fill_f(PFF in [[stage_in]], constant float2 &mine [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         pf_empty(da, db, mine, in.seen); PFG o; o.colour = half4(pf_road(pic.sample(s, in.uv).rgb, in.gain), half(mine.x)); o.other = half4(0.0h); return o; }
     fragment PFG pf_fillcut_f(PFC in [[stage_in]], constant PBU &u [[buffer(1)]], constant float2 &mine [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
-        half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((c.a - (in.side > 0.0h ? 0.5h : half(u.q.x))) * in.side < 0.0h) discard_fragment(); pf_empty(da, db, mine, in.seen); PFG o; o.colour = half4(pf_road(c.rgb, in.gain), half(mine.x)); o.other = half4(0.0h); return o; }
+        half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((c.a - (in.side > 0.0h ? 0.5h : half(u.q.x))) * in.side < 0.0h) discard_fragment(); pf_empty(da, db, mine, in.side > 0.0h ? in.seen : float3(0.0, 0.0, 1.0)); PFG o; o.colour = half4(pf_road(c.rgb, in.gain), half(mine.x)); o.other = half4(0.0h); return o; }
     fragment PFG pf_fillback_f(PF1 in [[stage_in]], constant float2 &mine [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         pf_empty(da, db, mine, float3(0.0, 0.0, 1.0)); PFG o; o.colour = half4(pic.sample(s, in.uv).rgb, half(mine.x)); o.other = half4(0.0h); return o; }
     // m: how far the mix is, what is left of the view behind and of the view ahead where the other shows a surface for certain, and elsewhere
