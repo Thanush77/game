@@ -7,7 +7,7 @@ import SwiftUI
 import UIKit
 
 /// Where a level's files are: what the Mac copied (Documents/games), or what came from Telegram (Application Support/saltline-store).
-enum SLPlace {
+enum SLWhere {
     static let on: Bool = LaunchArgs.all.contains("-drive") && !LaunchArgs.all.contains("-no-store")
     static let documents = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]
     static let home: URL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("saltline-store", isDirectory: true)
@@ -40,15 +40,16 @@ final class SLTelegram: SLRemote {
 
 final class SLStore: ObservableObject {
     static let shared = SLStore()
-    @Published var open = LaunchArgs.all.contains("-store") && SLPlace.on, busy = false, note = "", trouble = "", good = "", share = 0.0
+    @Published var open: Bool = LaunchArgs.all.contains("-store") && SLWhere.on
+    @Published var busy = false; @Published var note = ""; @Published var trouble = ""; @Published var good = ""; @Published var share = 0.0
     @Published var here = SLStore.playable
     private let remote = SLTelegram(), lock = NSLock(); private var halt = false; private var said = 0.0, began = false
     let level: String = Game.owGameName(LaunchArgs.all)
-    static var playable: Bool { return !SLPlace.on || SLPlace.folder(Game.owGameName(LaunchArgs.all)) != nil }
+    static var playable: Bool { return !SLWhere.on || SLWhere.folder(Game.owGameName(LaunchArgs.all)) != nil }
     /// No pictures of the coast anywhere on this iPhone: the store's screen instead of the game. (A level built into the app, or a run from the Mac without pictures, is not held up.)
     static var needed: Bool {
-        guard SLPlace.on, LaunchArgs.all.contains("-playback"), !LaunchArgs.all.contains("-autodrive"), !LaunchArgs.all.contains("-telegram"), !LaunchArgs.all.contains("-keep-level") else { return false }
-        return !playable && !FileManager.default.fileExists(atPath: SLPlace.documents.appendingPathComponent("playback/index.json").path)
+        guard SLWhere.on, LaunchArgs.all.contains("-playback"), !LaunchArgs.all.contains("-autodrive"), !LaunchArgs.all.contains("-telegram"), !LaunchArgs.all.contains("-keep-level") else { return false }
+        return !playable && !FileManager.default.fileExists(atPath: SLWhere.documents.appendingPathComponent("playback/index.json").path)
     }
     private var awake = false
     private var stopped: Bool { lock.lock(); defer { lock.unlock() }; return halt }
@@ -59,16 +60,16 @@ final class SLStore: ObservableObject {
     private func status() {
         guard LaunchArgs.all.contains("-store-send") || LaunchArgs.all.contains("-store-fetch") else { return }
         let o: [String: Any] = ["note": note, "trouble": trouble, "done": good, "share": share, "busy": busy, "telegram": "\(TelegramLink.shared.step)", "playable": SLStore.playable]
-        if let d = try? JSONSerialization.data(withJSONObject: o, options: [.prettyPrinted, .sortedKeys]) { try? d.write(to: SLPlace.documents.appendingPathComponent("store-status.json"), options: .atomic) }
+        if let d = try? JSONSerialization.data(withJSONObject: o, options: [.prettyPrinted, .sortedKeys]) { try? d.write(to: SLWhere.documents.appendingPathComponent("store-status.json"), options: .atomic) }
     }
     private func courier() -> SLCourier {
-        let c = SLCourier(level: level, remote: remote, root: SLPlace.fetched(level), tmp: FileManager.default.temporaryDirectory.appendingPathComponent("saltline-store", isDirectory: true),
+        let c = SLCourier(level: level, remote: remote, root: SLWhere.fetched(level), tmp: FileManager.default.temporaryDirectory.appendingPathComponent("saltline-store", isDirectory: true),
                           say: { [weak self] t, x in self?.says(t, x) }, stop: { [weak self] in self?.stopped ?? true }); return c
     }
     private func run(_ done: String, _ f: @escaping (SLCourier) throws -> Void) {
         guard !busy, TelegramLink.shared.step == .ready else { return }
         lock.lock(); halt = false; lock.unlock(); busy = true; trouble = ""; good = ""; note = ""; share = 0; awake = UIApplication.shared.isIdleTimerDisabled; UIApplication.shared.isIdleTimerDisabled = true; let c = courier()
-        try? FileManager.default.createDirectory(at: SLPlace.home, withIntermediateDirectories: true); var r = URLResourceValues(); r.isExcludedFromBackup = true; var h = SLPlace.home; try? h.setResourceValues(r)          // (5 GB that can be fetched again: not into the iPhone's backup)
+        try? FileManager.default.createDirectory(at: SLWhere.home, withIntermediateDirectories: true); var r = URLResourceValues(); r.isExcludedFromBackup = true; var h = SLWhere.home; try? h.setResourceValues(r)          // (5 GB that can be fetched again: not into the iPhone's backup)
         DispatchQueue.global(qos: .userInitiated).async {
             var fault = ""; do { try f(c) } catch { fault = (error as? SLStoreError)?.description ?? error.localizedDescription }
             NSLog("CELLS STORE %@ sent=%lld fetched=%lld kept=%lld", fault.isEmpty ? "done" : fault, Int64(c.sent), Int64(c.got), Int64(c.kept))
@@ -81,23 +82,23 @@ final class SLStore: ObservableObject {
     func stop() { lock.lock(); halt = true; lock.unlock(); note = "Stopping" }
     /// The list that the Mac laid beside the files (run_saltline.sh, saltline_store.py): what the game is made of. Without one the app makes its own of what lies there.
     private var known: SLFiles.List? {
-        guard let u = SLPlace.folder(level)?.appendingPathComponent("saltline-store.json"), let d = try? Data(contentsOf: u), let l = SLFiles.read(d), l.level == level else { return nil }; return l
+        guard let u = SLWhere.folder(level)?.appendingPathComponent("saltline-store.json"), let d = try? Data(contentsOf: u), let l = SLFiles.read(d), l.level == level else { return nil }; return l
     }
     func send() {
-        guard let f = SLPlace.folder(level) else { trouble = "SALTLINE's files are not on this iPhone, so there is nothing to send."; return }
+        guard let f = SLWhere.folder(level) else { trouble = "SALTLINE's files are not on this iPhone, so there is nothing to send."; return }
         let k = known; run("All of SALTLINE is in your Telegram, and two packs were fetched back and checked.") { c in try c.send(from: f, known: k) }
     }
-    func fetch() { let b = SLPlace.copied(level); run("SALTLINE is on this iPhone.") { c in try c.fetch(beside: b) } }
+    func fetch() { let b = SLWhere.copied(level); run("SALTLINE is on this iPhone.") { c in try c.fetch(beside: b) } }
     /// The iPhone's copy goes; only after Telegram has shown that it holds every pack of the newest list, and that the list is of what lies here.
     func free() {
         let l = level, known = self.known
         run("The files are only in your Telegram now. They come back with one touch.") { c in
             guard let t = try c.newest() else { throw SLStoreError("The files are not in your Telegram yet. Nothing was removed.") }
-            guard let f = SLPlace.folder(l) else { throw SLStoreError("There is nothing on this iPhone to remove.") }
+            guard let f = SLWhere.folder(l) else { throw SLStoreError("There is nothing on this iPhone to remove.") }
             for x in t.files where SLFiles.size(f.appendingPathComponent(x.path)) != x.bytes { throw SLStoreError("What is in Telegram is not what is on this iPhone (\(x.path)). Send it first. Nothing was removed.") }
             if let k = known, k.files != t.files { throw SLStoreError("Telegram holds an older SALTLINE than this iPhone. Send it first. Nothing was removed.") }
             try c.confirm(t, samples: 3); var left: [String] = []
-            for u in [SLPlace.fetched(l), SLPlace.copied(l)] where FileManager.default.fileExists(atPath: u.path) { do { try FileManager.default.removeItem(at: u) } catch { left.append(error.localizedDescription) } }
+            for u in [SLWhere.fetched(l), SLWhere.copied(l)] where FileManager.default.fileExists(atPath: u.path) { do { try FileManager.default.removeItem(at: u) } catch { left.append(error.localizedDescription) } }
             if !left.isEmpty { throw SLStoreError("iOS did not let the game remove the copy that came from the Mac (\(left[0])).") }
         }
     }

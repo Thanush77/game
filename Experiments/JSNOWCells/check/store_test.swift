@@ -37,11 +37,11 @@ func fault(_ f: () throws -> Void) -> String { do { try f(); return "" } catch {
         // sending
         let r = FolderRemote(work.appendingPathComponent("remote")); r.failPutAfter = 5; var c = courier(r, "x")
         check(fault { _ = try c.send(from: level, known: known) }.contains("did not take"), "sending broken off after 5 packs says so")
-        check(!(try fm.contentsOfDirectory(atPath: r.at.path)).contains { $0.contains("list-") }, "no list while packs are missing")
+        let early = try fm.contentsOfDirectory(atPath: r.at.path); check(!early.contains { $0.contains("list-") }, "no list while packs are missing")
         check(fault { try courier(r, "early").fetch(beside: nil) }.contains("not in this Telegram"), "nothing to fetch before the list is there")
         r.failPutAfter = .max; r.silent = 1; c = courier(r, "x"); let l = try c.send(from: level, known: known); print("        packs", l.packs.count, "sent now", c.sent)
         check(c.sent == l.packs.count - 5, "the second try sends only what was missing")
-        c = courier(r, "x"); try c.send(from: level, known: known); check(c.sent == 0 && (try fm.contentsOfDirectory(atPath: r.at.path)).filter { $0.contains("list-") }.count == 1, "a third time sends nothing at all")
+        c = courier(r, "x"); try c.send(from: level, known: known); let lists = try fm.contentsOfDirectory(atPath: r.at.path).filter { $0.contains("list-") }.count; check(c.sent == 0 && lists == 1, "a third time sends nothing at all")
         var wrong = known; wrong.files[3] = SLFiles.File(path: known.files[3].path, bytes: known.files[3].bytes, sha: String(repeating: "0", count: 64)); let before = r.puts
         check(fault { _ = try courier(r, "x").send(from: level, known: wrong) }.contains("not the right ones") && r.puts == before, "a wrong file on the phone: nothing is sent")
         // fetching

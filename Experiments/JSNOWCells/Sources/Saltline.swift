@@ -1185,7 +1185,7 @@ struct SLSettingsScreen: View {
             row("Speed in") { SLChoice(v: $set.mph, names: ["KM/H", "MPH"]) }
             row("Frame rate") { SLChoice(v: $set.fps, names: ["HIDE", "SHOW"]) }
             row("Best times") { erase }
-            if SLPlace.on { row("Files") { SLButton(title: "TELEGRAM", w: 204, h: 34) { SLStore.shared.open = true; SLBeep.tap() } } }
+            if SLWhere.on { row("Files") { SLButton(title: "TELEGRAM", w: 204, h: 34) { SLStore.shared.open = true; SLBeep.tap() } } }
         }
     }
     private var erase: some View {
