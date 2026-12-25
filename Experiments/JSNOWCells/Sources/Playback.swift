@@ -2183,6 +2183,7 @@ final class Playback {
     private var farRow: [RingView] = []          // the road's own views once more, 3.2 m further to the left: -no-far-row
     private let noFarRow = LaunchArgs.all.contains("-no-far-row")
     private var shotsNow: [Shot] = [], shotPipes: [Int: MTLRenderPipelineState] = [:], shotsReady = false, shotSeen: [String: Double] = [:], shotSharp: Float = 4, shotTiles: [MTLTexture] = []
+    private let evenRest = LaunchArgs.all.contains("-even-rest")          // (where the nearest picture sees nothing all others count alike, as until 25 December, 07:00)
     private let ringOld = LaunchArgs.all.contains("-ring-old")          // (the new drawing is on since its films of 24 December, 17:33: 120 frames a second, 95 of 100 under 6.6 ms)
     private let shotMost: Int = { if let k = LaunchArgs.all.lastIndex(of: "-ring-most"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]), v >= 3 { return v }; return 5 }()
     /// Which pictures show this frame and how much each counts: the nearer to the camera it was taken the more, with the fourth power; the first one left out counts nought, so
@@ -2228,13 +2229,14 @@ final class Playback {
         }
         let main: [Float] = all.filter { !$0.low }.map { $0.far }; let most: Int = shotMost, cut: Float = main.count > most ? main[most] : reach; let e: Float = shotSharp
         func close(_ d: Float) -> Float { return pow(0.8 / (d + 0.4), e) }; func wide(_ d: Float) -> Float { return pow(0.8 / (d + 0.4), 4) }          // (wide: what the others keep in any case, so that where the nearest has a hole the next one that sees the place is shown, never the filler)
+        let next: Float = main.count > 1 ? main[1] : (main.first ?? 0)
         let wideLeast: Float = wide(cut), wideFull: Float = max(wide(main.first ?? 0), 1e-20)
         let least: Float = close(cut), full: Float = max(close(main.first ?? 0), 1e-20); var pairA = -1, pairB = -1
         if let (a, b, t) = stand(p, views, near: best) { pairA = a; pairB = b; if turned < 1 { setMix(a, b, t, dt) } }
         var out: [Shot] = [], seen: [String: Double] = [:]
         for q in all {
             let steady: Float = max(0, wide(q.far) - wideLeast) / wideFull
-            var s: Float = q.low ? min(1, steady) * 0.05 : (e > 4 ? 0.97 * max(0, close(q.far) - least) / full + 0.03 * steady : steady); if !q.low { s = max(s, 3e-3) }          // (whoever sees a place counts more than the filler; beside a nearer one it counts nought)
+            var s: Float = q.low ? min(1, steady) * 0.05 : (e > 4 ? 0.97 * max(0, close(q.far) - least) / full + 0.03 * steady : steady); if !q.low { s = max(s, evenRest ? 3e-3 : max(1e-3, 0.035 * min(1, pow((next + 0.4) / (q.far + 0.4), e)))) }          // (whoever sees a place counts more than the filler; beside a nearer one it counts nought: under SH_LEAST. Where the nearest picture does not look, the next nearest alone: four of them, each as much as the other, made poles and trunks see-through, laid sea over the rail and smeared the flowers)
            
             // (one that has just come from the disk comes in over a fifth of a second)
             let since: Double = shotSeen[q.v.name] ?? (shotSeen.isEmpty ? now - 1 : now); seen[q.v.name] = since; s *= max(0.001, soft(Float(now - since) * 5))
