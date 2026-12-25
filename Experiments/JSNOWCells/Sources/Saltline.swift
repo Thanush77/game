@@ -815,7 +815,7 @@ struct SLSpeedTab: View {
             SLRevStrip(rev: rev).offset(x: 15, y: 9)
             Text(String(v.speed)).font(SL.font(37, .heavy)).foregroundColor(SL.line).lineLimit(1).minimumScaleFactor(0.7).frame(width: 90, height: 42, alignment: .trailing).offset(x: 4, y: 16)
             Text(mph ? "MPH" : "KM/H").font(SL.font(9, .bold)).foregroundColor(SL.line.opacity(0.8)).offset(x: 99, y: 41)
-            HStack(spacing: 5) { lamp("ABS", v.abs); lamp("TC", v.grip) }.offset(x: 99, y: 27)
+            HStack(spacing: 4) { lamp("ABS", v.abs); lamp("TC", v.grip) }.offset(x: 99, y: 27)
             Rectangle().fill(SL.line.opacity(0.25)).frame(width: 1, height: 28).offset(x: 137, y: 24)
             Text(v.gear).font(SL.font(24, .heavy)).foregroundColor(SL.line).frame(width: 34, height: 40).offset(x: 139, y: 17)
         }.frame(width: 176, height: 66)
@@ -823,7 +823,7 @@ struct SLSpeedTab: View {
     }
 }
 /// A help's lamp: a small word that is hardly there, and lights while the help works.
-private func lamp(_ word: String, _ on: Bool) -> some View { Text(word).font(SL.font(7.5, .heavy)).foregroundColor(on ? SL.lamp : SL.line.opacity(0.22)).fixedSize() }
+private func lamp(_ word: String, _ on: Bool) -> some View { Text(word).font(SL.font(6.5, .heavy)).foregroundColor(on ? SL.lamp : SL.line.opacity(0.22)).fixedSize() }
 struct SLFpsText: View {
     @ObservedObject var speed: SLSpeed
     var body: some View { Text(speed.v.fps > 0 ? "\(speed.v.fps) FPS" : "").font(SL.font(9, .semibold)).foregroundColor(SL.line.opacity(0.85)) }
@@ -965,7 +965,7 @@ struct SLHud: View {
         let steerY: CGFloat = steerLow - SLPlaceOf.arrow.height * z, slideY: CGFloat = steerLow - 74 * z, pedalY: CGFloat = pedalLow - SLPlaceOf.gas.height * z
         let steerX: CGFloat = set.pedalsLeft == 1 ? size.width - side - steerWide : side
         let pedalX: CGFloat = set.pedalsLeft == 1 ? side : size.width - side - pedalWide
-        let speedX: CGFloat = side + max(steerWide, pedalWide) + (z > 1.01 ? 10 : 20)
+        let larger: Bool = z > 1.01; let gap: CGFloat = old ? (larger ? 10 : 20) : (larger ? 3 : 8); let speedX: CGFloat = side + max(steerWide, pedalWide) + gap          // (it ends before the car's left side begins)
         return ZStack(alignment: .topLeading) {
             SLMapTab(place: flow.place).offset(x: side).allowsHitTesting(false)
             SLClockTab(clock: flow.clock).frame(width: size.width).allowsHitTesting(false)
