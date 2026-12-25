@@ -19,6 +19,11 @@ ARGS=(-drive -pack saltline-streamed -only -render-scale 0.5 -link 400); LEVEL=s
 # checks each against the level's sha256 list, and keeps them (so a level larger than the Mac's free space still plays).
 # Lane file TG_CHECK (asked for by Andrew on 22 December): nothing is built; the Mac's own Telegram session is asked whether it is
 # signed in (saltline_telegram.py: it only connects; nothing is sent or read), the answer goes to the lane folder, and the file is taken away.
+# Lane file HALLOW_CARD ("look" or "install"): SALTLINE's title card into the HALLOW on the phone (SaltlineKit/install_card.sh); nothing else is done
+if [[ -f $ROOT/Reports/local/saltline-lane/HALLOW_CARD ]]; then
+  CARD=$(head -1 $ROOT/Reports/local/saltline-lane/HALLOW_CARD | tr -cd 'a-z'); mv -f $ROOT/Reports/local/saltline-lane/HALLOW_CARD $ROOT/Reports/local/saltline-lane/HALLOW_CARD.done
+  $ROOT/Experiments/SaltlineKit/install_card.sh $OUT ${CARD:-look} $DEVICE; exit $?
+fi
 if [[ -f $ROOT/Reports/local/saltline-lane/TG_CHECK ]]; then
   mv -f $ROOT/Reports/local/saltline-lane/TG_CHECK $ROOT/Reports/local/saltline-lane/TG_CHECK.done
   "$ROOT/Reports/local/webkit-memory-20261014/game 2/.telegram-test-venv/bin/python" $HERE/saltline_telegram.py; exit 0
