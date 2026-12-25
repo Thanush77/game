@@ -147,7 +147,7 @@ struct SLStoreScreen: View {
     @ViewBuilder private var account: some View {
         switch tg.step {
         case .starting: say("Connecting to Telegram")
-        case .phone: say(tg.status); field("Your phone number, with the country code", TextField("+91", text: $phone).keyboardType(.phonePad).textContentType(.telephoneNumber), "SEND CODE") { tg.sendPhone(phone) }
+        case .phone: say(tg.status); field("Your phone number, with the country code", TextField("Phone number", text: $phone, prompt: Text("+91").foregroundColor(SL.line.opacity(0.45))).keyboardType(.phonePad).textContentType(.telephoneNumber), "SEND CODE") { tg.sendPhone(phone) }
         case .code: say(tg.status); field("The code Telegram sent you", TextField("", text: $code).keyboardType(.numberPad).textContentType(.oneTimeCode), "SIGN IN") { tg.sendCode(code); code = "" }
         case .password: say(tg.status); field("Your Telegram password (two-step verification)", SecureField("", text: $password), "SIGN IN") { tg.sendPassword(password); password = "" }
         case .failed: Text(tg.status.contains("keys") ? "This build has no Telegram app keys, so it cannot reach Telegram. Install SALTLINE again from the Mac with TelegramConfig.plist in place." : tg.status).font(SL.font(13, .semibold)).foregroundColor(SL.lamp).fixedSize(horizontal: false, vertical: true)
@@ -156,10 +156,10 @@ struct SLStoreScreen: View {
             if !store.busy {
                 HStack(spacing: 10) {
                     if store.here {
-                        SLButton(title: "SEND TO TELEGRAM", main: true, w: 250, h: 52) { store.send() }
-                        SLButton(title: sure ? "TOUCH AGAIN TO REMOVE" : "REMOVE FROM IPHONE", w: 270, h: 52) { if sure { sure = false; store.free() } else { sure = true } }
+                        SLButton(title: "SEND TO TELEGRAM", main: true, w: 280, h: 52) { store.send() }
+                        SLButton(title: sure ? "TOUCH AGAIN TO REMOVE" : "REMOVE FROM IPHONE", w: 310, h: 52) { if sure { sure = false; store.free() } else { sure = true } }
                     } else if close { say("Close SALTLINE and open it again: it then asks for its files at the start.") }          // (the game that is running still looks for them where they were)
-                    else { SLButton(title: "FETCH FROM TELEGRAM", main: true, w: 270, h: 52) { store.fetch() } }
+                    else { SLButton(title: "FETCH FROM TELEGRAM", main: true, w: 320, h: 52) { store.fetch() } }
                 }
             }
         }

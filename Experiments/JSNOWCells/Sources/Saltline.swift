@@ -1185,8 +1185,14 @@ struct SLSettingsScreen: View {
             row("Speed in") { SLChoice(v: $set.mph, names: ["KM/H", "MPH"]) }
             row("Frame rate") { SLChoice(v: $set.fps, names: ["HIDE", "SHOW"]) }
             row("Best times") { erase }
-            if SLWhere.on { row("Files") { SLButton(title: "TELEGRAM", w: 204, h: 34) { SLStore.shared.open = true; SLBeep.tap() } } }
+            if SLWhere.on { row("Files") { files } }
         }
+    }
+    private var files: some View {
+        let cut = SLCut(c: 6, tr: false, bl: false)
+        return Button { SLStore.shared.open = true; SLBeep.tap() } label: {
+            ZStack { cut.fill(SL.ink.opacity(0.5)); cut.stroke(SL.line.opacity(0.35), lineWidth: 1); Text("TELEGRAM").font(SL.font(10.5, .bold)).foregroundColor(SL.line) }.frame(width: 204, height: 30).padding(.vertical, 6).contentShape(Rectangle())
+        }.buttonStyle(SLPress())
     }
     private var erase: some View {
         let cut = SLCut(c: 6, tr: false, bl: false); let none: Bool = flow.best.lap <= 0
