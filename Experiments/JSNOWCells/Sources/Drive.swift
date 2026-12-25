@@ -809,15 +809,16 @@ final class DriveEye {
             // (the pictures look 9 degrees to the left of the road, 3.8 either side of that is all there is)
             let turnedBy: Float = yaw - (roadBack + 0.158); let rel: Float = atan2(sin(turnedBy), cos(turnedBy)); let quick: Float = Playback.rimWide ? 0 : DriveCar.clamp((sp - 12) / 12, 0, 1); let from: Float = 0.036 - 0.014 * quick, most: Float = 0.053 - 0.011 * quick - 0.013 * max(0, wide - 1.4)          // (at speed a little less: beyond that the dear all-round drawing took over)
             yaw += (DriveEye.soft(rel, from, most) - rel) * behind * (1 - open)
-            // The car in the middle: where the camera looks is settled, now it moves sideways until the car stands before it. No further than the pictures go (a metre to the right of their line and softly to 1.7).
+            // The car in the middle, and one even way round it (Andrew, 25 December, 19:38 and 19:49: "like it's teleporting"; "they will be standing in any place and we can see a smooth 360 degree"). Measured in a film: in the first 40
+            // degrees of a swipe the car slid 6 degrees out of the middle, and then the camera turned back by 0.9 degrees in one frame. Now the way it looks is the way down the road and the finger's turn, nothing else, and it always stands
+            // straight behind the car along that line; only near a rail, looking down the road, the pictures' end holds it back, and that is given up evenly over 50 degrees.
             if DriveEye.middle {
-                let gx: Float = cos(yaw), gy: Float = sin(yaw), aheadOf: Float = -(eye.x * gx + eye.y * gy), off: Float = eye.x * gy - eye.y * gx          // (off: how far to the right of the line through the car the camera stands)
-                let e: Float = DriveCar.clamp(abs(lookYaw) / 0.7, 0, 1), hold: Float = 1 - e * e * (3 - 2 * e)
-                if aheadOf > 1 {
-                    let nx: Float = eye.x - gy * off, ny: Float = eye.y + gx * off; let at: Float = place + nx * lx + ny * ly
-                    var may: Float = at > 0 ? DriveEye.soft(at, 2.4, 3.35) : DriveEye.soft(at, 1.0, 1.7); if open > 0 { may = at + (may - at) * (1 - open) }
-                    let back: Float = may - at; eye.x += (nx + lx * back - eye.x) * hold; eye.y += (ny + ly * back - eye.y) * hold
-                }
+                var ahead0: Float = hs + atan2(aside, 6.4 + lead); let far0: Float = ahead0 - (roadBack + 0.158); let rel0: Float = atan2(sin(far0), cos(far0)); ahead0 += (DriveEye.soft(rel0, from, most) - rel0) * (1 - open)
+                yaw = ahead0 + lookYaw; let gx: Float = cos(yaw), gy: Float = sin(yaw); eye.x = -gx * flat; eye.y = -gy * flat
+                let e: Float = DriveCar.clamp(abs(lookYaw) / 0.9, 0, 1), hold: Float = 1 - e * e * (3 - 2 * e)
+                let at: Float = place + eye.x * lx + eye.y * ly, may: Float = at > 0 ? DriveEye.soft(at, 2.4, 3.35) : DriveEye.soft(at, 1.0, 1.7); let pushed: Float = (may - at) * (1 - open) * hold; eye.x += lx * pushed; eye.y += ly * pushed
+                let still: Float = DriveCar.clamp(swing / 0.9, 0, 1), fs: Float = 1 - still * still * (3 - 2 * still); let on: Float = lead * fs
+                pitch = atan2(low + 0.75 + height * fs + slope * on - eye.z, flat + on)
             }
         }
         fov = film ? 38.07 + wide : 50 + sp * 0.11 + kick * 3
