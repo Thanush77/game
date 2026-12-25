@@ -1,0 +1,21 @@
+SWIFT FAILED, 4 errors (17533 lines; 1 errors are only Import.swift being left out)
+Playback.swift:1703:62 error: consecutive statements on a line must be separated by ';'
+Real.swift:185:189 error: consecutive statements on a line must be separated by ';'
+Rate.swift:33:135 error: cannot assign value of type 'NSNumber' to subscript of type 'Float'
+Rate.swift:37:134 error: cannot assign value of type 'NSNumber' to subscript of type 'Float'
+--- Rate
+/Users/runner/work/game/game/Experiments/JSNOWCells/Sources/Rate.swift:33:135: error: cannot assign value of type 'NSNumber' to subscript of type 'Float'
+31 |             for i in 0..<nx {
+32 |                 let off: Float = RoadRate.away(i, nx, RoadRate.middle.x), right: Bool = Float(i) / Float(nx) > RoadRate.middle.x; let beside: Float = right ? 8 : 14
+33 |                 let r: Float = RoadRate.need(off, tan: tanX, beside: beside, open: o, half: halfW, floor: 0.5); layer.horizontal[i] = NSNumber(value: r)
+   |                                                                                                                                       `- error: cannot assign value of type 'NSNumber' to subscript of type 'Float'
+34 |             }
+35 |             for i in 0..<ny {
+
+/Users/runner/work/game/game/Experiments/JSNOWCells/Sources/Rate.swift:37:134: error: cannot assign value of type 'NSNumber' to subscript of type 'Float'
+35 |             for i in 0..<ny {
+36 |                 let off: Float = RoadRate.away(i, ny, RoadRate.middle.y), below: Bool = Float(i) / Float(ny) > RoadRate.middle.y; let beside: Float = below ? 1.9 : 7
+37 |                 let r: Float = RoadRate.need(off, tan: tanY, beside: beside, open: o, half: halfH, floor: 0.55); layer.vertical[i] = NSNumber(value: r)
+   |                                                                                                                                      `- error: cannot assign value of type 'NSNumber' to subscript of type 'Float'
+38 |             }
+39 |             let d = MTLRasterizationRateMapDescriptor(); d.screenSize = MTLSize(width: wide, height: high, depth: 0); d.setLayer(layer, at: 0); d.label = "the way's pixels"
