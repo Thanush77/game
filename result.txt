@@ -1,0 +1,36 @@
+0a52b87 SALTLINE instruments: the speed stands clear of the car, the helps' lamps of the line beside them; limits for the start in drive_test [screens]
+Xcode 26.6 Build version 17F113 
+SWIFT OK (17578 lines; 1 errors are only Import.swift being left out)
+
+--- Metal
+22 shaders, 0 failed
+--- Store
+ok       Python's list and the app's own are the same (990 files, 25602206 bytes, order and sha256)
+ok       sending broken off after 5 packs says so
+ok       no list while packs are missing
+ok       nothing to fetch before the list is there
+        packs 27 sent now 22
+ok       the second try sends only what was missing
+ok       a third time sends nothing at all
+ok       a wrong file on the phone: nothing is sent
+ok       everything fetched, every file the same
+ok       fetched again: nothing is loaded
+ok       all files on the phone already: nothing is loaded
+ok       four files missing: only their packs are loaded (1 of 27)
+ok       fetching broken off says so
+ok       a half fetched game is not marked as whole
+ok       it goes on from there: 6 before, 21 after
+ok       marked as whole, no half files left
+ok       two packs damaged on the way: fetched again
+ok       a changed file: only its group is sent again from there on (4 packs)
+ok       the new version is fetched, the other files stay
+ok       stopping stops
+ok       not one of the game's files: ../x
+ok       not one of the game's files: playback/../../x
+ok       not one of the game's files: car/a/b
+ok       not one of the game's files: Library/x
+ok       not one of the game's files: playback/k540000.astc
+ok       not one of the game's files: playback-ring/got-1.json
+STORE TEST OK
+--- HALLOW's card
+CARD OK
