@@ -11,13 +11,14 @@ def lib():
     s = pathlib.Path(dp.SWIFT).read_text(); L = C.CDLL(build(classes(s, ['DriveVoice']) + '\nextern "C" void voice(float *w, float *s, uint32_t *d, float sr, float *l, float *r, int n) { DriveVoice::block(w, s, d, sr, l, r, n); }\n', 'voice'))
     L.voice.argtypes = [P, P, C.POINTER(C.c_uint32), C.c_float, P, P, C.c_int]; return L
 class Voice:
-    def __init__(s, sr=SR): s.L = lib(); s.w = np.zeros(16, np.float32); s.w[0] = 900; s.s = np.zeros(4096, np.float32); s.d = C.c_uint32(0x2545F491); s.sr = sr; s.out = []; s.pop = 77
+    def __init__(s, sr=SR): s.L = lib(); s.w = np.zeros(20, np.float32); s.w[0] = 900; s.s = np.zeros(12800, np.float32); s.d = C.c_uint32(0x2545F491); s.sr = sr; s.out = []; s.pop = 77
     def block(s, n=N):
         l = np.zeros(n, np.float32); r = np.zeros(n, np.float32); s.L.voice(s.w.ctypes.data_as(P), s.s.ctypes.data_as(P), C.byref(s.d), s.sr, l.ctypes.data_as(P), r.ctypes.data_as(P), n); s.out.append(np.stack([l, r], 1))
     def car(s, c, th, br, gear0, wet=0.3, hit=0.0, bump=0.0):
         """what DriveMode hands over once a frame (keep level with it)"""
         w = s.w; sp = math.hypot(c.u, c.v); cut = 0.12 if c.shiftT > 0 else 1
-        w[0] = c.rpm; w[1] = c.pull; w[2] = sp; w[3] = squeal(c, sp); w[4] = wet; w[5] = 1; w[7] = c.scrape; w[8] = c.railSide; w[9] = abs(c.u) / 0.345 / 6.2832 * 3.65; w[10] = c.absOn
+        w[0] = c.rpm; w[1] = c.pull; w[2] = sp; w[3] = squeal(c, sp); w[4] = wet; w[5] = 1; w[7] = c.scrape; w[8] = c.railSide; w[9] = abs(c.u) / 0.345 / 6.2832 * 3.65; w[10] = c.absOn; w[14] = br * min(1, sp / 4); w[16] = 0.85
+        if c.gear != gear0: w[15] = 0.7
         if c.gear > gear0 and c.rpm > 5800 and th > 0.6: w[6] = 0.8
         elif c.gear < gear0 and c.rpm > 4200: w[6] = 0.45
         if hit > 0: w[12] = hit
@@ -39,7 +40,10 @@ def scenes():
     def corner(v): play(Car(110), 6, hold(110), 0, lambda t: 1 if t % 3 < 1.6 else (-1 if t % 3 < 2.6 else 0), v)
     def rail(v): c = Car(110, yaw=math.radians(12)); c.rail(4.0); play(c, 5, 0.5, 0, lambda t: 1 if t < 3 else (-1 if t < 3.3 else 0), v)
     def taps(v): play(Car(120), 8, lambda t, c: float(t % 1.0 < 0.5), 0, 0, v)
-    return dict(standing=standing, flat_out=flat_out, lift=lift, brakes=brakes, cruise_120=cruise, fast_230=fast, corner=corner, rail=rail, gas_taps=taps)
+    def at_line(v):
+        c = Car(0); g = c.gear
+        for i in range(720): t = i / 120; q = 1.0 if 1 < t < 1.6 or 2.4 < t < 4 else 0.0; c.road(parked=True); c.L.car_revs(c.c, q); c.go(0, 1, 0); v.car(c, 0, 0, g); v.block()
+    return dict(standing=standing, at_line=at_line, flat_out=flat_out, lift=lift, brakes=brakes, cruise_120=cruise, fast_230=fast, corner=corner, rail=rail, gas_taps=taps)
 db = lambda x: 20 * math.log10(max(1e-9, x))
 def measure(a):
     m = a.mean(1); f = np.abs(np.fft.rfft(m * np.hanning(len(m)))) ** 2; hz = np.fft.rfftfreq(len(m), 1 / SR); band = [100 * f[(hz >= lo) & (hz < hi)].sum() / f.sum() for lo, hi in ((20, 120), (120, 500), (500, 2000), (2000, 6000), (6000, 20000))]

@@ -24,6 +24,7 @@ void car_soft(DriveCar *c, int on) { c->racing = !on; }
 void car_wheel(DriveCar *c, float r) { c->wheelR = r; }
 void car_rail(DriveCar *c, int on, float px, float py, float nx, float ny, float gap) { c->railOn = on; c->railPoint = F2(px, py); c->railNormal = F2(nx, ny); c->railGap = gap; }
 void car_kick(DriveCar *c, float v, float r) { c->v += v; c->r += r; }
+void car_revs(DriveCar *c, float r) { c->revs = r; }
 void car_help(DriveCar *c, float esc, float tc, float abs) { c->assist = esc; c->tcHelp = tc; c->absHelp = abs; }
 void car_go(DriveCar *c, float dt, float th, float br, float st, const float *road, double *o) {
   c->hit = max(0.0f, c->hit - dt * 2); c->advance(dt, th, br, st, std::vector<float>(road, road + 4));
@@ -43,21 +44,29 @@ def cpp(swift=None):
     s = pathlib.Path(swift or SWIFT).read_text()
     s = re.sub(r'DriveCar\.help\([^)]*\)', '1', s); s = re.sub(r'!?DriveCar\.feel\([^)]*\)', 'true', s)              # (launch flags: set from here instead)
     s = re.sub(r'(?s)    (private )?static func help\(.*?\n    \}\n', '', s); s = re.sub(r'\n    static func feel\(.*', '', s)
-    names = [n for n in ('DriveCar', 'DriveHands', 'DriveEye') if re.search(r'final class %s ' % n, s)]
+    names = [n for n in ('DriveCar', 'DriveHands', 'DriveShown', 'DriveLean', 'DriveEye') if re.search(r'final class %s ' % n, s)]
     return classes(s, names), names
 
 
 def lib(swift=None):
     k = str(swift or SWIFT)
     if k not in _lib:
-        c, names = cpp(swift); g = GLUE + (EYE_GLUE if 'DriveEye' in names else ''); L = C.CDLL(build(c + g)); f, d, i, p = C.c_float, C.c_double, C.c_int, C.c_void_p; D = C.POINTER(C.c_double); FP = C.POINTER(C.c_float)
-        for n, res, args in (('car_new', p, [i]), ('car_parts', None, [p] + [i] * 5 + [f]), ('car_free', None, [p]), ('car_ask', f, [p, f]), ('car_place', None, [p, f, f, f]), ('car_start', None, [p] + [f] * 5), ('car_road', None, [p] + [f] * 5 + [i]), ('car_ahead', None, [p, f, f]), ('car_noon', None, [p, i]), ('car_soft', None, [p, i]), ('car_wheel', None, [p, f]), ('car_rail', None, [p, i] + [f] * 5), ('car_help', None, [p, f, f, f]), ('car_kick', None, [p, f, f]),
-                             ('car_go', None, [p, f, f, f, f, FP, D]), ('hands_new', p, [i]), ('hands_full', None, [p, i]), ('hands_go', f, [p, f, f, f])) + ((('eye_new', p, []), ('eye_carry', None, [p, f, f, f]), ('eye_road', None, [p, i, f, f, f, f, f]), ('eye_go', None, [p, D, D])) if 'DriveEye' in names else ()):
+        c, names = cpp(swift); g = GLUE + (EYE_GLUE if 'DriveEye' in names else '') + (SEEN_GLUE if 'DriveShown' in names else ''); L = C.CDLL(build(c + g)); f, d, i, p = C.c_float, C.c_double, C.c_int, C.c_void_p; D = C.POINTER(C.c_double); FP = C.POINTER(C.c_float)
+        for n, res, args in (('car_new', p, [i]), ('car_parts', None, [p] + [i] * 5 + [f]), ('car_free', None, [p]), ('car_ask', f, [p, f]), ('car_place', None, [p, f, f, f]), ('car_start', None, [p] + [f] * 5), ('car_road', None, [p] + [f] * 5 + [i]), ('car_ahead', None, [p, f, f]), ('car_revs', None, [p, f]), ('car_noon', None, [p, i]), ('car_soft', None, [p, i]), ('car_wheel', None, [p, f]), ('car_rail', None, [p, i] + [f] * 5), ('car_help', None, [p, f, f, f]), ('car_kick', None, [p, f, f]),
+                             ('car_go', None, [p, f, f, f, f, FP, D]), ('hands_new', p, [i]), ('hands_full', None, [p, i]), ('hands_go', f, [p, f, f, f])) + ((('eye_new', p, []), ('eye_carry', None, [p, f, f, f]), ('eye_road', None, [p, i, f, f, f, f, f]), ('eye_go', None, [p, D, D])) if 'DriveEye' in names else ()) + ((('shown_new', p, []), ('shown_go', f, [p, f, f, f]), ('lean_new', p, [i]), ('lean_go', None, [p, f, f, f, f, f, f, D])) if 'DriveShown' in names else ()):
             q = getattr(L, n); q.restype = res; q.argtypes = args
         _lib[k] = L
     return _lib[k]
 
 
+SEEN_GLUE = r'''
+extern "C" {
+DriveShown *shown_new() { return new DriveShown(); }
+float shown_go(DriveShown *s, float ask, float speed, float dt) { return s->step(ask, speed, dt); }
+DriveLean *lean_new(int soft) { auto l = new DriveLean(); l->soft = soft; return l; }
+void lean_go(DriveLean *l, float ax, float ay, float nod, float lean, float up, float dt, double *o) { l->step(ax, ay, nod, lean, up, dt); o[0] = l->pitch; o[1] = l->roll; o[2] = l->heave; }
+}
+'''
 EYE_GLUE = r'''
 extern "C" {
 void eye_carry(DriveEye *e, float a, float b, float c) { e->carry(a, b, c); }
@@ -100,6 +109,13 @@ class Eye:
     def __init__(s): s.L = lib(); s.e = s.L.eye_new(); s.o = (C.c_double * 10)(); s.q = (C.c_double * 14)()
     def __call__(s, c, z=0.0, climb=0.0, gas=0.0, look=(0.0, 0.0), dt=1 / 120):
         s.q[:] = [dt, c.yaw, c.u, c.v, c.r, c.ax, c.ay, z, climb, gas, look[0], look[1], c.x, c.y]; s.L.eye_go(s.e, s.q, s.o); return list(s.o)
+
+
+class Seen:
+    """What is drawn of the steering (radians, left +) and of the body (nod, lean, rise): DriveShown and DriveLean, a frame at a time."""
+    def __init__(s, soft=True): s.L = lib(); s.a = s.L.shown_new(); s.b = s.L.lean_new(int(soft)); s.o = (C.c_double * 3)()
+    def wheel(s, ask, u, dt=1 / 120): return s.L.shown_go(s.a, ask, u, dt)
+    def body(s, c, dt=1 / 120): s.L.lean_go(s.b, c.ax, c.ay, c.pitchB, c.rollB, c.heave, dt, s.o); return s.o[0], s.o[1], s.o[2]
 
 
 class Route:
