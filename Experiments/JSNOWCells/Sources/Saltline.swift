@@ -221,7 +221,7 @@ final class SLFlow: ObservableObject {
         }
         fresh = false; SLBeep.tap()
     }
-    private func putAtStart(_ d: DriveMode) { d.lookYaw = 0; d.lookPitch = 0; filming = false; d.reset(at: d.startPoint()); d.needsGround = true; whole = d.routeIndex <= firstIndex + 30 }
+    private func putAtStart(_ d: DriveMode) { d.lookYaw = DriveMode.lookStart; d.lookPitch = 0; filming = false; d.reset(at: d.startPoint()); d.needsGround = true; whole = d.routeIndex <= firstIndex + 30 }
     private func begin() {
         countClock = 0; count = 0; leaving = false
         phase = mode == .trial ? .countdown : .driving
