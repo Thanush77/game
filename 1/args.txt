@@ -1,0 +1,1 @@
+-crawl 0 -film 3 -film-at 420:0:240,690:0:240,877:0:240 -shots-near
