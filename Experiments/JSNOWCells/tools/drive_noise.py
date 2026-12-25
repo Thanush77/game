@@ -27,13 +27,13 @@ void place(float *w, float *s, uint32_t *d, float sr, float *l, float *r, int n)
 
 class Tape:
     """what the game hands to the two sounds, frame by frame, and what happened"""
-    def __init__(s, old, L, new): s.w = []; s.a = []; s.events = []; s.marks = []; s.old = old; s.dice = random.Random(5); s.L = L; s.fire = L.fire_new() if new else None; s.passed = 0; s.t = 0.0; s.hit = 0; s.grav = 0; s.press = 0; s.stand = 0; s.gear = 1; s.along = None; s.vol = 0.0; s.shut = 0; s.m = []
+    def __init__(s, old, L, new, hum=False): s.hum = hum; s.w = []; s.a = []; s.events = []; s.marks = []; s.old = old; s.dice = random.Random(5); s.L = L; s.fire = L.fire_new() if new else None; s.passed = 0; s.t = 0.0; s.hit = 0; s.grav = 0; s.press = 0; s.stand = 0; s.gear = 1; s.along = None; s.vol = 0.0; s.shut = 0; s.m = []
     def mark(s, name): s.marks.append((s.t, name))
     def note(s, what, level, why): s.events.append((s.t, what, level, why))
     def frame(s, c, th, br, side=0.0, along=0.0, gravel=0, waiting=False, wet=0.3):
         """DriveMode.advance's and Alive.step's lines for the sound"""
-        w = np.zeros(24, np.float32); old = s.old; sp = math.hypot(c.u, c.v); w[21] = 0 if old else 1; load = 0 if waiting else c.pull; lead = 0.0
-        w[0] = c.rpm; w[1] = load; w[2] = sp; w[3] = ds.squeal(c, sp); w[4] = wet; w[5] = 1; w[7] = c.scrape; w[8] = c.railSide; w[9] = abs(c.u) / 0.3597 / 6.2832 * 3.65; w[10] = c.absOn; w[14] = br * min(1, sp / 4); w[16] = 0.85 if old else 0.45
+        w = np.zeros(24, np.float32); old = s.old; sp = math.hypot(c.u, c.v); w[21] = 0 if old else 1; w[22] = 0 if old or s.hum else 1; load = 0 if waiting else c.pull; lead = 0.0
+        w[0] = c.rpm; w[1] = load; w[2] = sp; w[3] = ds.squeal(c, sp); w[4] = wet; w[5] = 1; w[7] = c.scrape; w[8] = c.railSide; w[9] = abs(c.u) / 0.3597 / 6.2832 * 3.65; w[10] = c.absOn; w[14] = br * min(1, sp / 4); w[16] = 0.85 if old else (0.45 if s.hum else 0)
         if not old: w[3] = squeal(c, sp)
         w[18] = max(1, min(12, 5.52 + side - 1.8)); w[19] = max(1, min(12, 5.52 - side + 1.8)); g = int(c.gear); was = s.gear; s.gear = g; bang = 0.0
         if sp < 0.3 and th < 0.02: s.stand += 1 / 120
@@ -59,7 +59,7 @@ class Tape:
         a = np.zeros(16, np.float32); lat = side; L, R = max(0.4, 7.3 - lat), max(0.4, 3.7 + lat); rail = 1 / (0.45 + min(L, R) * 0.38); near = int(along / 40)
         if s.along is not None and near == s.along + 1: s.passed += 1; s.note('pole', 1, 'a pole every 40 m (supposed)')
         s.along = near; t = s.t + 100; ang = 0.42 * t - 0.045 * along, 0.97 * t - 0.021 * along + 1.7; gust = max(0, min(1, 0.5 + 0.28 * math.sin(ang[0]) + 0.22 * math.sin(ang[1])))
-        a[:14] = [0 if waiting else abs(c.u), SHORE, -1, gust, 0.8, min(1.3, rail), -1 if L < R else 1, 0, 0, 1, s.passed, 1, gravel > 0, -1]; a[14] = 0 if old else 1; s.w.append(w); s.a.append(a); s.t += 1 / 120; s.m.append((1.0, 1.0))
+        a[:14] = [0 if waiting else abs(c.u), SHORE, -1, gust, 0.8, min(1.3, rail), -1 if L < R else 1, 0, 0, 1, s.passed, 1, gravel > 0, -1]; a[14] = 0 if old else (1 if s.hum else 2); s.w.append(w); s.a.append(a); s.t += 1 / 120; s.m.append((1.0, 1.0))
     def menu(s, secs):
         """left to the start screen at speed: the car's sound is taken down, the coast goes on, nothing is stepped any more"""
         w = s.w[-1].copy(); a = s.a[-1].copy(); w[[6, 12, 13, 15]] = 0; a[0:1] *= s.old; a[5] *= s.old; a[7] *= s.old; a[12] *= s.old
@@ -89,6 +89,24 @@ def ear(a):
     """A-weighted loudness in twentieths of a second (dB)"""
     n = 2400; m = len(a) // n; x = a[:m * n].reshape(m, n, 2); f = np.fft.rfftfreq(n, 1 / SR); f2 = f * f; W = 1.2589 * 12194 ** 2 * f2 * f2 / ((f2 + 20.6 ** 2) * np.sqrt((f2 + 107.7 ** 2) * (f2 + 737.9 ** 2)) * (f2 + 12194 ** 2) + 1e-9)
     F = np.abs(np.fft.rfft(x, axis=1)) * W[None, :, None]; return 10 * np.log10((F ** 2).sum((1, 2)) / n / n + 1e-12)
+
+
+def steady(road, L, bank):
+    """a held speed, 10 s each: the engine beside all that sounds on while one drives, as it was until noon of 25 December (-old-hum) and as it is; how far each swells (half-second means)"""
+    bad = []; f = np.fft.rfftfreq(2400, 1 / SR); print('\nat a held speed, dB(A) through a phone\'s small speaker (supposed: 12 dB an octave less below 350 Hz); in brackets: how far it swells')
+    def heard(x):
+        x = x[2 * SR:]; y = x.reshape(-1, 2400, 2); f2 = np.maximum(f, 1) ** 2; W = 1.2589 * 12194 ** 2 * f2 * f2 / ((f2 + 20.6 ** 2) * np.sqrt((f2 + 107.7 ** 2) * (f2 + 737.9 ** 2)) * (f2 + 12194 ** 2)); W = W * (f / 350) ** 2 / np.sqrt(1 + (f / 350) ** 4)
+        e = (np.abs(np.fft.rfft(y, axis=1) * W[None, :, None]) ** 2).sum((1, 2)) / 2400 ** 2; return 10 * math.log10(e.mean() + 1e-12), float(np.ptp(10 * np.log10(np.convolve(e, np.ones(10) / 10, 'valid') + 1e-12)))
+    for kmh in (30, 60, 100, 150, 200, 250, 296):
+        for hum in (True, False):
+            t = Tape(False, L, True, hum); d = Drive(road, 1.0); d.start(130, 0, kmh)
+            for i in range(1200): a = max(0, min(1, (kmh / 3.6 - d.c.u) * 0.35 + (kmh / 330) ** 2 * 0.9 + 0.03)); d.go(a, 0, 0); t.frame(d.c, a, 0, d.side, d.along, 0)
+            h = {p: heard(play(t, L, bank, p)) for p in ('engine', 'road', 'wind', 'whine', 'rush', 'echo', 'water')}; print('%4d km/h %-9s' % (kmh, '-old-hum' if hum else 'now') + '  '.join('%s %.0f (%.0f)' % (p, *v) if v[0] > -100 else p + ' none' for p, v in h.items()))
+            if not hum:
+                if max(h['road'][0], h['wind'][0]) > h['engine'][0] - 10: bad.append('tyres or wind less than 10 dB under the engine at %d km/h' % kmh)
+                if max(h[p][0] for p in ('whine', 'rush', 'echo', 'water')) > -100: bad.append('whine, rush, echo or water at %d km/h' % kmh)
+                if max(h['road'][1], h['wind'][1]) > 3: bad.append('tyres or wind swell at %d km/h' % kmh)
+    return bad
 
 
 def the_drive(road, tape):
@@ -146,6 +164,7 @@ def main():
             if e[1] != 'pole': k = min(len(tot) - 1, int(e[0] * 20) + 1); part = {'crack': 'cracks', 'clack': 'clack', 'blow': 'rail', 'bump': 'bump'}[e[1]]; print('  %6.1f s %-6s %.2f  %5.0f dB, engine %4.0f   %s   [%s]' % (e[0], e[1], e[2], E[part][k:k + 4].max(), E['engine'][k:k + 4].max(), e[3], [m[1] for m in t.marks if m[0] <= e[0] + 0.001][-1]))
     for a in sys.argv[1:]:
         if a.startswith('log='): log(a[4:], L, new)
+    if new: bad += steady(road, L, bank)
     print('ALL IN' if not bad else 'OUT: ' + '; '.join(bad)); sys.exit(1 if bad else 0)
 
 
