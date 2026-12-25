@@ -1,0 +1,36 @@
+2026-12-25 06:54:36.960 JSNOWCells[16171:54905] CELLS no id1/pak0.pak here: the Quake test's moving things are off
+2026-12-25 06:54:37.016 JSNOWCells[16171:54905] CELLS SURFACE level tiles=282 materials=442 light=split-rgb9e5-r8
+2026-12-25 06:54:37.362 JSNOWCells[16171:54905] CELLS DIRECT frame 2868x1320 (no MetalFX)
+2026-12-25 06:54:37.842 JSNOWCells[16171:54905] CELLS DRIVE power lines: 29 poles, 1568 strips
+2026-12-25 06:54:37.843 JSNOWCells[16171:54905] CELLS DRIVE backdrop=yes
+2026-12-25 06:54:37.903 JSNOWCells[16171:54905] CELLS DRIVE rims radius 0.287 0.288 0.287 0.287 face 0.135 0.137 0.136 0.137
+2026-12-25 06:54:37.903 JSNOWCells[16171:54905] CELLS DRIVE car=yes triangles=217683 materials=36
+2026-12-25 06:54:37.911 JSNOWCells[16171:54905] CELLS DRIVE carfx Fx(lamps: true, dryDay: true, shadow: true, smear: true, coat: true, treeline: true, skipCabin: false, glass: true) cabin=8 casters=12
+2026-12-25 06:54:37.968 JSNOWCells[16171:54905] CELLS PLAYBACK ring: 167 places, 72 pictures of the car
+2026-12-25 06:54:37.989 JSNOWCells[16171:54905] CELLS PLAYBACK solid car: 60114 corners, 65241 triangles, 72 and 0 pictures
+2026-12-25 06:54:37.991 JSNOWCells[16171:54905] CELLS PLAYBACK real car: car3.bin
+2026-12-25 06:54:38.544 JSNOWCells[16171:54905] CELLS SHADOW pipeline: Error Domain=CompilerError Code=2 "reading from a rendertarget is not supported" UserInfo={NSLocalizedDescription=reading from a rendertarget is not supported}
+2026-12-25 06:54:38.545 JSNOWCells[16171:54905] CELLS SHADOW pipeline: Error Domain=CompilerError Code=2 "reading from a rendertarget is not supported" UserInfo={NSLocalizedDescription=reading from a rendertarget is not supported}
+2026-12-25 06:54:38.545 JSNOWCells[16171:54905] CELLS SHADOW ready: triangles 5960, picture 896 x 576
+2026-12-25 06:54:38.546 JSNOWCells[16171:54905] CELLS PLAYBACK views=334 cars=0 state=local
+2026-12-25 06:54:38.546 JSNOWCells[16171:54911] CELLS PLAYBACK ring shaders: Error Domain=CompilerError Code=2 "reading from a rendertarget is not supported" UserInfo={NSLocalizedDescription=reading from a rendertarget is not supported}
+2026-12-25 06:54:38.582 JSNOWCells[16171:54905] CELLS DRIVE ground alone: one file, 9 MB
+2026-12-25 06:54:38.589 JSNOWCells[16171:54905] CELLS ALIVE sound=off wind=off clouds=on surf=on leaves=off poles=29
+2026-12-25 06:54:38.898 JSNOWCells[16171:54905] CELLS DRIVE start level=saltline047c416 route=929 tiles=0 auto=yes
+2026-12-25 06:54:39.376 JSNOWCells[16171:54908] CELLS PLAYBACK new shaders: Error Domain=CompilerError Code=2 "reading from a rendertarget is not supported" UserInfo={NSLocalizedDescription=reading from a rendertarget is not supported} (the old ones go on)
+2026-12-25 06:54:39.431 JSNOWCells[16171:54911] CELLS DRIVE shaders ready
+2026-12-25 06:54:40.178 JSNOWCells[16171:54905] CELLS DRIVE fps=120.0 gpuMs=0.47 busy=5.6% heat=0 tiles=0 tris=0 speed=0
+unrecognised property key2026-12-25 06:54:58.780 JSNOWCells[16171:54905] CELLS DRIVE fps=120.0 gpuMs=2.29 busy=27.5% heat=0 tiles=0 tris=0 speed=0
+2026-12-25 06:55:11.859 JSNOWCells[16171:54905] CELLS DRIVE fps=120.0 gpuMs=0.76 busy=9.2% heat=0 tiles=0 tris=0 speed=0
+unrecognised property key2026-12-25 06:55:17.384 JSNOWCells[16171:54975] CELLS FILM film-0.mov: 338 frames, 22 missed
+2026-12-25 06:55:30.391 JSNOWCells[16171:54905] CELLS DRIVE fps=120.0 gpuMs=0.08 busy=0.9% heat=0 tiles=0 tris=0 speed=0
+2026-12-25 06:55:34.740 JSNOWCells[16171:54905] CELLS FILM all done
+2026-12-25 06:55:35.961 JSNOWCells[16171:54909] CELLS FILM film-1.mov: 343 frames, 17 missed
+2026-12-25 06:55:38.039 JSNOWCells[16171:54905] CELLS DRIVE fps=120.0 gpuMs=0.06 busy=0.7% heat=0 tiles=0 tris=0 speed=0
+2026-12-25 06:55:40.433 JSNOWCells[16171:54915] CELLS DRIVE screenshot drive-shot-0.png 2868x1320
+2026-12-25 06:55:43.039 JSNOWCells[16171:54905] CELLS DRIVE fps=120.0 gpuMs=0.06 busy=0.7% heat=0 tiles=0 tris=0 speed=0
+2026-12-25 06:55:44.979 JSNOWCells[16171:54975] CELLS DRIVE screenshot drive-shot-1.png 2868x1320
+2026-12-25 06:55:48.073 JSNOWCells[16171:54905] CELLS DRIVE fps=120.0 gpuMs=0.06 busy=0.7% heat=0 tiles=0 tris=0 speed=0
+2026-12-25 06:55:53.073 JSNOWCells[16171:54905] CELLS DRIVE fps=120.0 gpuMs=0.15 busy=1.8% heat=0 tiles=0 tris=0 speed=0
+2026-12-25 06:55:54.449 JSNOWCells[16171:54955] CELLS DRIVE screenshot drive-shot-2.png 2868x1320
+2026-12-25 06:55:58.072 JSNOWCells[16171:54905] CELLS DRIVE fps=120.0 gpuMs=0.06 busy=0.7% heat=0 tiles=0 tris=0 speed=0

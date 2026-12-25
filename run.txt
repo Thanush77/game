@@ -1,0 +1,239 @@
++Experiments/JSNOWCells/check/sim/run.sh:3> HERE=/Users/runner/work/game/game/Experiments/JSNOWCells/check/sim 
++Experiments/JSNOWCells/check/sim/run.sh:3> CELLS=/Users/runner/work/game/game/Experiments/JSNOWCells 
++Experiments/JSNOWCells/check/sim/run.sh:3> A=/tmp/JSNOWCells.app 
++Experiments/JSNOWCells/check/sim/run.sh:3> O=/Users/runner/out 
++Experiments/JSNOWCells/check/sim/run.sh:3> mkdir -p /Users/runner/out
++Experiments/JSNOWCells/check/sim/run.sh:3> B=dev.saltline.sim 
++Experiments/JSNOWCells/check/sim/run.sh:3> S=/Users/runner/level/saltline047c416.stream 
++Experiments/JSNOWCells/check/sim/run.sh:3> URL=https://github.com/Thanush77/game.git 
++Experiments/JSNOWCells/check/sim/run.sh:4> SHA=047c416d09d73730f74a2d3260d53266566ffd5d 
++Experiments/JSNOWCells/check/sim/run.sh:4> RAW=https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream 
++Experiments/JSNOWCells/check/sim/run.sh:4> KM=+Experiments/JSNOWCells/check/sim/run.sh:4> sed -n 1p /Users/runner/work/game/game/Experiments/JSNOWCells/check/sim/PACKS
++Experiments/JSNOWCells/check/sim/run.sh:4> KM=51405502225514847302612 
++Experiments/JSNOWCells/check/sim/run.sh:4> RINGS=+Experiments/JSNOWCells/check/sim/run.sh:4> sed -n 2p /Users/runner/work/game/game/Experiments/JSNOWCells/check/sim/PACKS
++Experiments/JSNOWCells/check/sim/run.sh:4> RINGS='2412245 2412246 2412247 2412243 2412250 2412252 2412260 2412261 2412264 2412265 2412266' 
++Experiments/JSNOWCells/check/sim/run.sh:4> PB=/Users/runner/work/game/game/Experiments/JSNOWCells/../SaltlineBake/playback 
++Experiments/JSNOWCells/check/sim/run.sh:5> mkdir -p /Users/runner/level/saltline047c416.stream/car /Users/runner/level/saltline047c416.stream/playback-ring /Users/runner/level/saltline047c416.stream/playback-car /tmp/kt
++Experiments/JSNOWCells/check/sim/run.sh:6> f=manifest.json
++Experiments/JSNOWCells/check/sim/run.sh:10> print -r -- '{}'
++Experiments/JSNOWCells/check/sim/run.sh:6> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/manifest.json -o /Users/runner/level/saltline047c416.stream/manifest.json
++Experiments/JSNOWCells/check/sim/run.sh:8> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/base.jsnw -o /Users/runner/level/saltline047c416.stream/base.jsnw
++Experiments/JSNOWCells/check/sim/run.sh:10> w=sea
++Experiments/JSNOWCells/check/sim/run.sh:10> gh run list -R Thanush77/game --workflow saltline-simdata.yml -L 5 --json databaseId -q '.[].databaseId'
++Experiments/JSNOWCells/check/sim/run.sh:11> KM_TMP=/tmp/kt python3 /Users/runner/work/game/game/Experiments/JSNOWCells/../SaltlineBake/playback/km.py join https://github.com/Thanush77/game.git 51405502225514847302612 /Users/runner/level/saltline047c416.stream/playback
++Experiments/JSNOWCells/check/sim/run.sh:12> cd /Users/runner/level/saltline047c416.stream/playback-car
++Experiments/JSNOWCells/check/sim/run.sh:11> tail -3
++Experiments/JSNOWCells/check/sim/run.sh:12> python3 /Users/runner/work/game/game/Experiments/JSNOWCells/../SaltlineBake/playback/waves.py
++Experiments/JSNOWCells/check/sim/run.sh:13> KM_TMP=/tmp/saltline-ring python3 /Users/runner/work/game/game/Experiments/JSNOWCells/../SaltlineBake/playback/ring.py join https://github.com/Thanush77/game.git '2412245 2412246 2412247 2412243 2412250 2412252 2412260 2412261 2412264 2412265 2412266' /Users/runner/level/saltline047c416.stream/playback-ring
++Experiments/JSNOWCells/check/sim/run.sh:12> tail -2
++Experiments/JSNOWCells/check/sim/run.sh:13> tail -4
+curl: (56) The requested URL returned error: 404
++Experiments/JSNOWCells/check/sim/run.sh:8> rm -f /Users/runner/level/saltline047c416.stream/base.jsnw
++Experiments/JSNOWCells/check/sim/run.sh:8> k=0 
++Experiments/JSNOWCells/check/sim/run.sh:8> printf %03d 0
++Experiments/JSNOWCells/check/sim/run.sh:8> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/base.jsnw.part000 -o /tmp/part
++Experiments/JSNOWCells/check/sim/run.sh:6> f=openworld-poses.json
++Experiments/JSNOWCells/check/sim/run.sh:6> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/openworld-poses.json -o /Users/runner/level/saltline047c416.stream/openworld-poses.json
++Experiments/JSNOWCells/check/sim/run.sh:6> f=openworld-extras.json
++Experiments/JSNOWCells/check/sim/run.sh:6> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/openworld-extras.json -o /Users/runner/level/saltline047c416.stream/openworld-extras.json
++Experiments/JSNOWCells/check/sim/run.sh:6> f=openworld.rules
++Experiments/JSNOWCells/check/sim/run.sh:6> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/openworld.rules -o /Users/runner/level/saltline047c416.stream/openworld.rules
++Experiments/JSNOWCells/check/sim/run.sh:6> f=prefetch-order.json
++Experiments/JSNOWCells/check/sim/run.sh:6> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/prefetch-order.json -o /Users/runner/level/saltline047c416.stream/prefetch-order.json
++Experiments/JSNOWCells/check/sim/run.sh:6> f=sky.jpg
++Experiments/JSNOWCells/check/sim/run.sh:6> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/sky.jpg -o /Users/runner/level/saltline047c416.stream/sky.jpg
++Experiments/JSNOWCells/check/sim/run.sh:10> id=51740118088
++Experiments/JSNOWCells/check/sim/run.sh:10> gh run download 51740118088 -R Thanush77/game -n sim-sea -D /Users/runner/level/saltline047c416.stream/playback-car
++Experiments/JSNOWCells/check/sim/run.sh:6> f=sky.json
++Experiments/JSNOWCells/check/sim/run.sh:6> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/sky.json -o /Users/runner/level/saltline047c416.stream/sky.json
++Experiments/JSNOWCells/check/sim/run.sh:6> f=car/car.json
++Experiments/JSNOWCells/check/sim/run.sh:6> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/car/car.json -o /Users/runner/level/saltline047c416.stream/car/car.json
+no artifact matches any of the names or patterns provided
++Experiments/JSNOWCells/check/sim/run.sh:10> id=51740083134
++Experiments/JSNOWCells/check/sim/run.sh:10> gh run download 51740083134 -R Thanush77/game -n sim-sea -D /Users/runner/level/saltline047c416.stream/playback-car
++Experiments/JSNOWCells/check/sim/run.sh:6> f=car/car.bin
++Experiments/JSNOWCells/check/sim/run.sh:6> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/car/car.bin -o /Users/runner/level/saltline047c416.stream/car/car.bin
+no artifact matches any of the names or patterns provided
++Experiments/JSNOWCells/check/sim/run.sh:10> id=51736415501
++Experiments/JSNOWCells/check/sim/run.sh:10> gh run download 51736415501 -R Thanush77/game -n sim-sea -D /Users/runner/level/saltline047c416.stream/playback-car
++Experiments/JSNOWCells/check/sim/run.sh:8> cat /tmp/part
++Experiments/JSNOWCells/check/sim/run.sh:7> python3 -c 'import json,sys;j=json.load(open(sys.argv[1]));print('\'' '\''.join(sorted({m['\''texture'\''] for m in j['\''materials'\''] if m.get('\''texture'\'')})))' /Users/runner/level/saltline047c416.stream/car/car.json
++Experiments/JSNOWCells/check/sim/run.sh:8> k=1 
++Experiments/JSNOWCells/check/sim/run.sh:8> printf %03d 1
++Experiments/JSNOWCells/check/sim/run.sh:8> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/base.jsnw.part001 -o /tmp/part
++Experiments/JSNOWCells/check/sim/run.sh:7> t=car_tex32.jpg
++Experiments/JSNOWCells/check/sim/run.sh:7> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/car/car_tex32.jpg -o /Users/runner/level/saltline047c416.stream/car/car_tex32.jpg
++Experiments/JSNOWCells/check/sim/run.sh:7> t=car_tex35.jpg
++Experiments/JSNOWCells/check/sim/run.sh:7> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/car/car_tex35.jpg -o /Users/runner/level/saltline047c416.stream/car/car_tex35.jpg
+slope spread x,y 0.90176666 0.43222326 most 6.3686786 height skew 0.067962855
+1398100
++Experiments/JSNOWCells/check/sim/run.sh:12> [[ -f /Users/runner/work/game/game/Experiments/JSNOWCells/../SaltlineBake/playback/asphalt.py ]]
++Experiments/JSNOWCells/check/sim/run.sh:12> python3 /Users/runner/work/game/game/Experiments/JSNOWCells/../SaltlineBake/playback/asphalt.py asphalt.bin
++Experiments/JSNOWCells/check/sim/run.sh:12> tail -2
++Experiments/JSNOWCells/check/sim/run.sh:7> t=car_tex40.jpg
++Experiments/JSNOWCells/check/sim/run.sh:7> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/car/car_tex40.jpg -o /Users/runner/level/saltline047c416.stream/car/car_tex40.jpg
++Experiments/JSNOWCells/check/sim/run.sh:10> echo 'sea from 51736415501'
+sea from 51736415501
++Experiments/JSNOWCells/check/sim/run.sh:10> break
++Experiments/JSNOWCells/check/sim/run.sh:10> w=road
++Experiments/JSNOWCells/check/sim/run.sh:10> gh run list -R Thanush77/game --workflow saltline-simdata.yml -L 5 --json databaseId -q '.[].databaseId'
++Experiments/JSNOWCells/check/sim/run.sh:10> id=51740118088
++Experiments/JSNOWCells/check/sim/run.sh:10> gh run download 51740118088 -R Thanush77/game -n sim-road -D /Users/runner/level/saltline047c416.stream/playback-car
++Experiments/JSNOWCells/check/sim/run.sh:8> cat /tmp/part
++Experiments/JSNOWCells/check/sim/run.sh:8> k=2 
++Experiments/JSNOWCells/check/sim/run.sh:8> printf %03d 2
++Experiments/JSNOWCells/check/sim/run.sh:8> curl -fsSL --retry 3 https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream/base.jsnw.part002 -o /tmp/part
+no artifact matches any of the names or patterns provided
++Experiments/JSNOWCells/check/sim/run.sh:10> id=51740083134
++Experiments/JSNOWCells/check/sim/run.sh:10> gh run download 51740083134 -R Thanush77/game -n sim-road -D /Users/runner/level/saltline047c416.stream/playback-car
+no artifact matches any of the names or patterns provided
++Experiments/JSNOWCells/check/sim/run.sh:10> id=51736415501
++Experiments/JSNOWCells/check/sim/run.sh:10> gh run download 51736415501 -R Thanush77/game -n sim-road -D /Users/runner/level/saltline047c416.stream/playback-car
++Experiments/JSNOWCells/check/sim/run.sh:10> echo 'road from 51736415501'
+road from 51736415501
++Experiments/JSNOWCells/check/sim/run.sh:10> break
+Traceback (most recent call last):
+  File "/Users/runner/work/game/game/Experiments/JSNOWCells/../SaltlineBake/playback/asphalt.py", line 77, in <module>
+    d, first = pack(a.astype(np.float32), '%dx%d' % (block, block), levels); head += struct.pack('<5I', a.shape[1], a.shape[0], levels, block, len(d)); body += d
+               ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/runner/work/game/game/Experiments/JSNOWCells/../SaltlineBake/playback/asphalt.py", line 70, in pack
+    b = np.clip(np.round(a * 255), 0, 255).astype(np.uint8); first = b if first is None else first; cv2.imwrite(t + '/a.png', b[..., [2, 1, 0, 3]]); subprocess.run([ASTC, '-cl', t + '/a.png', t + '/a.astc', block, '-medium', '-silent'], check=True); out += open(t + '/a.astc', 'rb').read()[16:]
+                                                                                                                                                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 699, in run
+    with Popen(*popenargs, **kwargs) as process:
+         ~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 1243, in __init__
+    self._execute_child(args, executable, preexec_fn, close_fds,
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        pass_fds, cwd, env,
+                        ^^^^^^^^^^^^^^^^^^^
+    ...<5 lines>...
+                        gid, gids, uid, umask,
+                        ^^^^^^^^^^^^^^^^^^^^^^
+                        start_new_session, process_group)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/homebrew/Cellar/python@3.15/3.15.3/Frameworks/Python.framework/Versions/3.15/lib/python3.15/subprocess.py", line 2186, in _execute_child
+    raise child_exception_type(errno_num, err_msg, err_filename)
+FileNotFoundError: [Errno 2] No such file or directory: 'astcenc-avx2'
+fine: spread 0.364, levels [0.364, 0.301, 0.204, 0.114, 0.063, 0.037]; slope 0.174; paint gone 0.095
+broad: spread 0.064, mean 0.996, least 0.57; seams 0.011
+Experiments/JSNOWCells/check/sim/run.sh:12: no matches found: wv*.png
+60 packs there
+334 views 0.0 to 999.0 widest gap 3.0 jobs missing [] 1146 MB
+143 packs there
+167 whole places, 0 not whole yet; widest gap 6.0
+1683 views from the far lane
+3019 views 72 pictures of the car 3818 MB
+( KM_TMP=/tmp/saltline-ring python3 $PB/ring.py join $URL "$RINGS"  | tail -4)  71.64s user 22.73s system 41% cpu 3:46.52 total
++Experiments/JSNOWCells/check/sim/run.sh:14> wait
++Experiments/JSNOWCells/check/sim/run.sh:14> du -sh /Users/runner/level/saltline047c416.stream/base.jsnw /Users/runner/level/saltline047c416.stream/car /Users/runner/level/saltline047c416.stream/manifest.json /Users/runner/level/saltline047c416.stream/openworld-extras.json /Users/runner/level/saltline047c416.stream/openworld-poses.json /Users/runner/level/saltline047c416.stream/openworld.rules /Users/runner/level/saltline047c416.stream/playback /Users/runner/level/saltline047c416.stream/playback-car /Users/runner/level/saltline047c416.stream/playback-ring /Users/runner/level/saltline047c416.stream/prefetch-order.json /Users/runner/level/saltline047c416.stream/sky.jpg /Users/runner/level/saltline047c416.stream/sky.json
+133M	/Users/runner/level/saltline047c416.stream/base.jsnw
+8.1M	/Users/runner/level/saltline047c416.stream/car
+ 88K	/Users/runner/level/saltline047c416.stream/manifest.json
+4.0K	/Users/runner/level/saltline047c416.stream/openworld-extras.json
+ 76K	/Users/runner/level/saltline047c416.stream/openworld-poses.json
+128K	/Users/runner/level/saltline047c416.stream/openworld.rules
+1.1G	/Users/runner/level/saltline047c416.stream/playback
+110M	/Users/runner/level/saltline047c416.stream/playback-car
+3.6G	/Users/runner/level/saltline047c416.stream/playback-ring
+ 80K	/Users/runner/level/saltline047c416.stream/prefetch-order.json
+1.5M	/Users/runner/level/saltline047c416.stream/sky.jpg
+4.0K	/Users/runner/level/saltline047c416.stream/sky.json
++Experiments/JSNOWCells/check/sim/run.sh:14> ls /Users/runner/level/saltline047c416.stream/playback-car
+asphalt.bin
+car3.json
+road.bin
+road.json
+sea.bin
+sea.json
+waves.bin
+waves.png
+wv.jpg
++Experiments/JSNOWCells/check/sim/run.sh:14> df -h /
++Experiments/JSNOWCells/check/sim/run.sh:14> tail -1
+/dev/disk2s1s1   320Gi    12Gi    90Gi    12%    459k  948M    0%   /
++Experiments/JSNOWCells/check/sim/run.sh:15> mkdir -p /tmp/JSNOWCells.app/Data/games/art /tmp/JSNOWCells.app/Data/brutal.stream
++Experiments/JSNOWCells/check/sim/run.sh:15> cp /Users/runner/work/game/game/Experiments/JSNOWCells/Art/title.jpg /Users/runner/work/game/game/Experiments/JSNOWCells/Art/title-front.png /tmp/JSNOWCells.app/Data/games/art/
++Experiments/JSNOWCells/check/sim/run.sh:15> cp /Users/runner/work/game/game/Experiments/JSNOWCells/../SaltlineBake/playback/ground-047c416.sgr /Users/runner/work/game/game/Experiments/JSNOWCells/../SaltlineBake/playback/shade.sls /tmp/JSNOWCells.app/Data/games/
++Experiments/JSNOWCells/check/sim/run.sh:15> print -r -- '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict/></plist>'
++Experiments/JSNOWCells/check/sim/run.sh:16> cat
++Experiments/JSNOWCells/check/sim/run.sh:19> codesign -fs - /tmp/JSNOWCells.app
+/tmp/JSNOWCells.app: replacing existing signature
++Experiments/JSNOWCells/check/sim/run.sh:20> ID=+Experiments/JSNOWCells/check/sim/run.sh:20> xcrun simctl list devices available -j
++Experiments/JSNOWCells/check/sim/run.sh:20> ID=+Experiments/JSNOWCells/check/sim/run.sh:20> python3 -c 'import json,sys;d=json.load(sys.stdin)['\''devices'\''];print([x['\''udid'\''] for k,v in sorted(d.items()) if '\''iOS-'\'' in k for x in v if '\''Pro Max'\'' in x['\''name'\'']][-1])'
++Experiments/JSNOWCells/check/sim/run.sh:20> ID=5BE88E82-DDE6-4997-8300-42700B0FD914 
++Experiments/JSNOWCells/check/sim/run.sh:21> xcrun simctl boot 5BE88E82-DDE6-4997-8300-42700B0FD914
++Experiments/JSNOWCells/check/sim/run.sh:21> xcrun simctl bootstatus 5BE88E82-DDE6-4997-8300-42700B0FD914
++Experiments/JSNOWCells/check/sim/run.sh:21> tail -1
+
++Experiments/JSNOWCells/check/sim/run.sh:21> xcrun simctl install 5BE88E82-DDE6-4997-8300-42700B0FD914 /tmp/JSNOWCells.app
++Experiments/JSNOWCells/check/sim/run.sh:21> D=+Experiments/JSNOWCells/check/sim/run.sh:21> xcrun simctl get_app_container 5BE88E82-DDE6-4997-8300-42700B0FD914 dev.saltline.sim data
++Experiments/JSNOWCells/check/sim/run.sh:21> D=/Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/85323BD6-398E-4DC6-B678-3C3B79BBDD62/Documents 
++Experiments/JSNOWCells/check/sim/run.sh:21> mkdir -p /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/85323BD6-398E-4DC6-B678-3C3B79BBDD62/Documents/games
++Experiments/JSNOWCells/check/sim/run.sh:21> ln -s /Users/runner/level/saltline047c416.stream /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/85323BD6-398E-4DC6-B678-3C3B79BBDD62/Documents/games/saltline047c416.stream
++Experiments/JSNOWCells/check/sim/run.sh:21> n=0 
++Experiments/JSNOWCells/check/sim/run.sh:22> read -r line
++Experiments/JSNOWCells/check/sim/run.sh:23> [[ -z '-crawl 300 -film 1.5 -film-at -300:0:0,-420:0:-70,923:0:100,560:0:-100' || '-crawl 300 -film 1.5 -film-at -300:0:0,-420:0:-70,923:0:100,560:0:-100' == \#* ]]
++Experiments/JSNOWCells/check/sim/run.sh:23> print -r -- '=== 0: -crawl 300 -film 1.5 -film-at -300:0:0,-420:0:-70,923:0:100,560:0:-100'
+=== 0: -crawl 300 -film 1.5 -film-at -300:0:0,-420:0:-70,923:0:100,560:0:-100
+Experiments/JSNOWCells/check/sim/run.sh:23: no matches found: /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/85323BD6-398E-4DC6-B678-3C3B79BBDD62/Documents/film-*
++Experiments/JSNOWCells/check/sim/run.sh:23> mkdir -p /Users/runner/out/0
++Experiments/JSNOWCells/check/sim/run.sh:23> print -r -- '-crawl 300 -film 1.5 -film-at -300:0:0,-420:0:-70,923:0:100,560:0:-100'
++Experiments/JSNOWCells/check/sim/run.sh:24> xcrun simctl launch --terminate-running-process --console-pty 5BE88E82-DDE6-4997-8300-42700B0FD914 dev.saltline.sim -drive -pack saltline047c416-streamed -only -link 400 -cache-mb 9000 -http https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream -playback -crawl 300 -film 1.5 -film-at -300:0:0,-420:0:-70,923:0:100,560:0:-100 -autodrive
++Experiments/JSNOWCells/check/sim/run.sh:25> set +x
+Child process terminated with signal 13: Broken pipe
+THE APP IS GONE
++Experiments/JSNOWCells/check/sim/run.sh:26> sleep 4
++Experiments/JSNOWCells/check/sim/run.sh:26> xcrun simctl io 5BE88E82-DDE6-4997-8300-42700B0FD914 screenshot /Users/runner/out/0/end.jpg '--type=jpeg'
+Note: No display specified. Defaulting to display: 93369C2C-9C99-4AE6-8CF9-FC12894DB09C (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/out/0/end.jpg
++Experiments/JSNOWCells/check/sim/run.sh:26> grep CELLS /tmp/e.txt
++Experiments/JSNOWCells/check/sim/run.sh:26> tail -60
++Experiments/JSNOWCells/check/sim/run.sh:26> tail -c 6000 /tmp/e.txt
++Experiments/JSNOWCells/check/sim/run.sh:26> cp /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/85323BD6-398E-4DC6-B678-3C3B79BBDD62/Documents/film-0.mov /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/85323BD6-398E-4DC6-B678-3C3B79BBDD62/Documents/drive-status.json /Users/runner/out/0/
++Experiments/JSNOWCells/check/sim/run.sh:26> ls -la /Users/runner/out/0
+total 3952
+drwxr-xr-x  8 runner  staff      256 Dec 25 06:54 .
+drwxr-xr-x  5 runner  staff      160 Dec 25 06:52 ..
+-rw-r--r--  1 runner  staff       71 Dec 25 06:52 args.txt
+-rw-r--r--  1 runner  staff     4610 Dec 25 06:54 drive-status.json
+-rw-r--r--@ 1 runner  staff   526033 Dec 25 06:54 end.jpg
+-rw-r--r--  1 runner  staff  1466033 Dec 25 06:54 film-0.mov
+-rw-r--r--  1 runner  staff     4695 Dec 25 06:54 log.txt
+-rw-r--r--  1 runner  staff     6000 Dec 25 06:54 tail.txt
++Experiments/JSNOWCells/check/sim/run.sh:26> n=1 
++Experiments/JSNOWCells/check/sim/run.sh:22> read -r line
++Experiments/JSNOWCells/check/sim/run.sh:23> [[ -z '-crawl 0 -film 3 -film-at 419:0:240,120:0:240' || '-crawl 0 -film 3 -film-at 419:0:240,120:0:240' == \#* ]]
++Experiments/JSNOWCells/check/sim/run.sh:23> print -r -- '=== 1: -crawl 0 -film 3 -film-at 419:0:240,120:0:240'
+=== 1: -crawl 0 -film 3 -film-at 419:0:240,120:0:240
++Experiments/JSNOWCells/check/sim/run.sh:23> rm -f /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/85323BD6-398E-4DC6-B678-3C3B79BBDD62/Documents/film-0.mov /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/85323BD6-398E-4DC6-B678-3C3B79BBDD62/Documents/drive-log.csv /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/85323BD6-398E-4DC6-B678-3C3B79BBDD62/Documents/drive-shot-0.png /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/85323BD6-398E-4DC6-B678-3C3B79BBDD62/Documents/drive-shot-1.png /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/85323BD6-398E-4DC6-B678-3C3B79BBDD62/Documents/drive-shot-2.png /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/85323BD6-398E-4DC6-B678-3C3B79BBDD62/Documents/drive-shot-3.png /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/85323BD6-398E-4DC6-B678-3C3B79BBDD62/Documents/drive-status.json /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/85323BD6-398E-4DC6-B678-3C3B79BBDD62/Documents/error.txt
++Experiments/JSNOWCells/check/sim/run.sh:23> mkdir -p /Users/runner/out/1
++Experiments/JSNOWCells/check/sim/run.sh:23> print -r -- '-crawl 0 -film 3 -film-at 419:0:240,120:0:240'
++Experiments/JSNOWCells/check/sim/run.sh:25> set +x
++Experiments/JSNOWCells/check/sim/run.sh:24> xcrun simctl launch --terminate-running-process --console-pty 5BE88E82-DDE6-4997-8300-42700B0FD914 dev.saltline.sim -drive -pack saltline047c416-streamed -only -link 400 -cache-mb 9000 -http https://raw.githubusercontent.com/Thanush77/game/047c416d09d73730f74a2d3260d53266566ffd5d/saltline.stream -playback -crawl 0 -film 3 -film-at 419:0:240,120:0:240 -autodrive
++Experiments/JSNOWCells/check/sim/run.sh:26> sleep 4
++Experiments/JSNOWCells/check/sim/run.sh:26> xcrun simctl io 5BE88E82-DDE6-4997-8300-42700B0FD914 screenshot /Users/runner/out/1/end.jpg '--type=jpeg'
+Note: No display specified. Defaulting to display: 93369C2C-9C99-4AE6-8CF9-FC12894DB09C (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/out/1/end.jpg
++Experiments/JSNOWCells/check/sim/run.sh:26> grep CELLS /tmp/e.txt
++Experiments/JSNOWCells/check/sim/run.sh:26> tail -60
++Experiments/JSNOWCells/check/sim/run.sh:26> tail -c 6000 /tmp/e.txt
++Experiments/JSNOWCells/check/sim/run.sh:26> cp /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/85323BD6-398E-4DC6-B678-3C3B79BBDD62/Documents/film-0.json /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/85323BD6-398E-4DC6-B678-3C3B79BBDD62/Documents/film-0.mov /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/85323BD6-398E-4DC6-B678-3C3B79BBDD62/Documents/film-1.json /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/85323BD6-398E-4DC6-B678-3C3B79BBDD62/Documents/film-1.mov /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/85323BD6-398E-4DC6-B678-3C3B79BBDD62/Documents/film-done.txt /Users/runner/Library/Developer/CoreSimulator/Devices/5BE88E82-DDE6-4997-8300-42700B0FD914/data/Containers/Data/Application/85323BD6-398E-4DC6-B678-3C3B79BBDD62/Documents/drive-status.json /Users/runner/out/1/
++Experiments/JSNOWCells/check/sim/run.sh:26> ls -la /Users/runner/out/1
+total 6112
+drwxr-xr-x  12 runner  staff      384 Dec 25 06:56 .
+drwxr-xr-x   6 runner  staff      192 Dec 25 06:54 ..
+-rw-r--r--   1 runner  staff       46 Dec 25 06:54 args.txt
+-rw-r--r--   1 runner  staff     4244 Dec 25 06:56 drive-status.json
+-rw-r--r--@  1 runner  staff   219685 Dec 25 06:55 end.jpg
+-rw-r--r--   1 runner  staff   100408 Dec 25 06:56 film-0.json
+-rw-r--r--   1 runner  staff  1419076 Dec 25 06:56 film-0.mov
+-rw-r--r--   1 runner  staff    99530 Dec 25 06:56 film-1.json
+-rw-r--r--   1 runner  staff  1245350 Dec 25 06:56 film-1.mov
+-rw-r--r--@  1 runner  staff        1 Dec 25 06:56 film-done.txt
+-rw-r--r--   1 runner  staff     4490 Dec 25 06:56 log.txt
+-rw-r--r--   1 runner  staff     4490 Dec 25 06:56 tail.txt
++Experiments/JSNOWCells/check/sim/run.sh:26> n=2 
++Experiments/JSNOWCells/check/sim/run.sh:22> read -r line
++Experiments/JSNOWCells/check/sim/run.sh:28> cp /Users/runner/out/
++Experiments/JSNOWCells/check/sim/run.sh:28> true

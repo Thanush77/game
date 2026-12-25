@@ -1,0 +1,52 @@
+5] CELLS DRIVE carfx Fx(lamps: true, dryDay: true, shadow: true, smear: true, coat: true, treeline: true, skipCabin: false, glass: true) cabin=8 casters=12
+2026-12-25 06:52:10.029 JSNOWCells[13691:47375] CELLS PLAYBACK ring: 167 places, 72 pictures of the car
+2026-12-25 06:52:11.281 JSNOWCells[13691:47375] CELLS PLAYBACK solid car: 60114 corners, 65241 triangles, 72 and 0 pictures
+2026-12-25 06:52:11.282 JSNOWCells[13691:47375] CELLS PLAYBACK real car: car3.bin
+2026-12-25 06:52:11.297 JSNOWCells[13691:47379] CELLS PLAYBACK ring shaders: Error Domain=CompilerError Code=2 "reading from a rendertarget is not supported" UserInfo={NSLocalizedDescription=reading from a rendertarget is not supported}
+2026-12-25 06:52:11.888 JSNOWCells[13691:47375] CELLS SHADOW pipeline: Error Domain=CompilerError Code=2 "reading from a rendertarget is not supported" UserInfo={NSLocalizedDescription=reading from a rendertarget is not supported}
+2026-12-25 06:52:11.900 JSNOWCells[13691:47375] CELLS SHADOW pipeline: Error Domain=CompilerError Code=2 "reading from a rendertarget is not supported" UserInfo={NSLocalizedDescription=reading from a rendertarget is not supported}
+2026-12-25 06:52:11.900 JSNOWCells[13691:47375] CELLS SHADOW ready: triangles 5960, picture 896 x 576
+2026-12-25 06:52:11.900 JSNOWCells[13691:47375] CELLS PLAYBACK views=334 cars=0 state=local
+2026-12-25 06:52:11.929 JSNOWCells[13691:47375] CELLS DRIVE ground alone: one file, 9 MB
+2026-12-25 06:52:12.027 JSNOWCells[13691:47375] CELLS ALIVE sound=off wind=off clouds=on surf=on leaves=off poles=29
+2026-12-25 06:52:12.389 JSNOWCells[13691:47375] CELLS DRIVE start level=saltline047c416 route=929 tiles=0 auto=yes
+2026-12-25 06:52:14.160 JSNOWCells[13691:47375] CELLS DRIVE fps=120.0 gpuMs=5.54 busy=66.4% heat=0 tiles=0 tris=0 speed=0
+2026-12-25 06:52:14.926 JSNOWCells[13691:47386] CELLS PLAYBACK new shaders: Error Domain=CompilerError Code=2 "reading from a rendertarget is not supported" UserInfo={NSLocalizedDescription=reading from a rendertarget is not supported} (the old ones go on)
+2026-12-25 06:52:16.761 JSNOWCells[13691:47379] CELLS DRIVE shaders ready
+2026-12-25 06:52:22.107 JSNOWCells[13691:47375] CELLS DRIVE fps=120.0 gpuMs=2.07 busy=24.8% heat=0 tiles=0 tris=0 speed=24
+2026-12-25 06:52:27.412 JSNOWCells[13691:47375] CELLS DRIVE fps=120.0 gpuMs=0.06 busy=0.8% heat=0 tiles=0 tris=0 speed=101
+2026-12-25 06:52:32.673 JSNOWCells[13691:47375] CELLS DRIVE fps=120.0 gpuMs=0.06 busy=0.7% heat=0 tiles=0 tris=0 speed=157
+2026-12-25 06:52:37.790 JSNOWCells[13691:47375] CELLS DRIVE fps=120.0 gpuMs=0.07 busy=0.8% heat=0 tiles=0 tris=0 speed=195
+2026-12-25 06:52:42.906 JSNOWCells[13691:47375] CELLS DRIVE fps=120.0 gpuMs=0.06 busy=0.8% heat=0 tiles=0 tris=0 speed=223
+2026-12-25 06:52:48.091 JSNOWCells[13691:47375] CELLS DRIVE fps=120.0 gpuMs=0.06 busy=0.7% heat=0 tiles=0 tris=0 speed=247
+2026-12-25 06:52:53.241 JSNOWCells[13691:47375] CELLS DRIVE fps=120.0 gpuMs=0.06 busy=0.7% heat=0 tiles=0 tris=0 speed=263
+2026-12-25 06:52:58.339 JSNOWCells[13691:47375] CELLS DRIVE fps=120.0 gpuMs=0.06 busy=0.7% heat=0 tiles=0 tris=0 speed=278
+2026-12-25 06:53:14.776 JSNOWCells[13691:47536] CELLS DRIVE screenshot drive-shot-0.png 2868x1320
+2026-12-25 06:53:14.823 JSNOWCells[13691:48183] CELLS DRIVE screenshot drive-shot-3.png 2868x1320
+2026-12-25 06:53:14.835 JSNOWCells[13691:47386] CELLS DRIVE screenshot drive-shot-1.png 2868x1320
+2026-12-25 06:53:14.853 JSNOWCells[13691:48141] CELLS DRIVE screenshot drive-shot-2.png 2868x1320
+IOSurfaceClientSetSurfaceNotify failed e00002c7
+2026-12-25 06:53:24.777 JSNOWCells[13691:47375] CELLS DRIVE fps=120.0 gpuMs=0.06 busy=0.7% heat=0 tiles=0 tris=0 speed=290
+unrecognised property key2026-12-25 06:53:29.258 JSNOWCells[13691:47375] CELLS DRIVE fps=120.0 gpuMs=0.16 busy=1.9% heat=0 tiles=0 tris=0 speed=294
+2026-12-25 06:53:53.169 JSNOWCells[13691:47375] CELLS DRIVE fps=120.0 gpuMs=0.25 busy=3.0% heat=0 tiles=0 tris=0 speed=294
+*** Terminating app due to uncaught exception 'NSInternalInconsistencyException', reason: '*** -[AVAssetWriterInputPixelBufferAdaptor appendPixelBuffer:withPresentationTime:] A pixel buffer cannot be appended when readyForMoreMediaData is NO.'
+*** First throw call stack:
+(
+	0   CoreFoundation                      0x00000001804c3dec __exceptionPreprocess + 172
+	1   libobjc.A.dylib                     0x0000000180063438 objc_exception_throw + 72
+	2   AVFCore                             0x00000001d57ba0c4 -[AVAssetWriterInputWritingHelper appendTaggedPixelBufferGroup:withPresentationTime:] + 0
+	3   AVFCore                             0x00000001d57b7db0 -[AVAssetWriterInput _appendPixelBuffer:withPresentationTime:] + 64
+	4   AVFCore                             0x00000001d57bce18 -[AVAssetWriterInputPixelBufferAdaptor appendPixelBuffer:withPresentationTime:] + 80
+	5   JSNOWCells                          0x00000001042d3b9c $s10JSNOWCells6SLFilmC4Reel33_070183CA082D68B7A3CCAB0EF0830194LLC4keepyySo16MTLCommandBuffer_p_So11CVBufferRefaAJSaySdGtFySoAH_pYbcfU_yyYbcfU_TA + 172
+	6   JSNOWCells                          0x00000001040e3a2c $sIegh_IeyBh_TRTm + 28
+	7   libdispatch.dylib                   0x00000001801866a0 _dispatch_call_block_and_release + 24
+	8   libdispatch.dylib                   0x00000001801a0e98 _dispatch_client_callout + 12
+	9   libdispatch.dylib                   0x000000018018f724 _dispatch_lane_serial_drain + 984
+	10  libdispatch.dylib                   0x00000001801901e8 _dispatch_lane_invoke + 396
+	11  libdispatch.dylib                   0x000000018019aec0 _dispatch_root_queue_drain_deferred_wlh + 288
+	12  libdispatch.dylib                   0x000000018019a608 _dispatch_workloop_worker_thread + 692
+	13  libsystem_pthread.dylib             0x000000010498ac28 _pthread_wqthread + 288
+	14  libsystem_pthread.dylib             0x0000000104989a28 start_wqthread + 8
+)
+libc++abi: terminating due to uncaught exception of type NSException
+dev.saltline.sim: 13691

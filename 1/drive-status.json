@@ -1,0 +1,205 @@
+{
+  "assetErrors" : 0,
+  "auto" : true,
+  "backdrop" : true,
+  "battery" : -1,
+  "car" : true,
+  "carTriangles" : 217683,
+  "cpuMs" : {
+    "cubeSide" : 0,
+    "finish" : 0,
+    "frames" : 300,
+    "framesOver8ms" : 0,
+    "prefetch" : 0,
+    "scene" : 0,
+    "total" : 0,
+    "update" : 0,
+    "waitForScreen" : 0,
+    "worstFrame" : 0,
+    "worstGap" : 8.3333333333257542
+  },
+  "cubeSidePass" : {
+    "draws" : 0,
+    "drawsOutOfView" : 0,
+    "encodeMs" : 0,
+    "tiles" : 0,
+    "triangles" : 0
+  },
+  "drawable" : [
+    2868,
+    1320
+  ],
+  "drawCalls" : 0,
+  "drawsOutOfView" : 0,
+  "encodeThreads" : 1,
+  "framesPerSecond" : 120.00000000010914,
+  "gear" : 0,
+  "gpuBusyPercent" : 0.73799583340199937,
+  "gpuMs" : 0.061499652783444013,
+  "gpuMsByPart" : {
+
+  },
+  "gpuMsLaps" : [
+
+  ],
+  "groundAlone" : true,
+  "groundFileMB" : 9.1260080000000006,
+  "heat" : 0,
+  "hitches" : {
+    "count" : 0,
+    "last" : [
+
+    ]
+  },
+  "laps" : 0,
+  "levelCopies" : 1,
+  "levelMemoryMB" : {
+    "compressedPictures" : 0,
+    "pictures" : 0,
+    "picturesLoaded" : 0,
+    "tilesCPU" : 0,
+    "tilesGPU" : 0
+  },
+  "lowPower" : false,
+  "memoryMB" : 473.81988525390625,
+  "memoryRoomMB" : 8192,
+  "memoryTight" : 0,
+  "metalfx" : true,
+  "metalLink" : false,
+  "mirrorCube" : false,
+  "playback" : {
+    "asphalt" : "none",
+    "cars" : 0,
+    "draws" : 0,
+    "ease" : 1,
+    "framesFromLevel" : 0,
+    "framesFromViews" : 2286,
+    "framesWaitingForViews" : 171,
+    "framesWithCloudCar" : 0,
+    "framesWithNewPicture" : 0,
+    "framesWithOneViewLate" : 14,
+    "gpuAllocatedMB" : 0,
+    "gpuMs95" : 0.20500000000000002,
+    "gpuMsMedian" : 0.055,
+    "gpuMsMedianNewPicture" : 0,
+    "gpuMsOnViewFrames" : 0.33300000000000002,
+    "gpuMsWorstAfterStart" : 81.73541666667461,
+    "gpuMsWorstNewPicture" : 0,
+    "gpuMsWorstViewFrame" : 105.98399999999999,
+    "heldCount" : 7,
+    "heldMB" : 6,
+    "lastReasonForLevel" : "pipeline pb_mix: Error Domain=CompilerError Code=2 \"reading from a rendertarget is not supported\" UserInfo={NSLocalizedDescription=reading from a rendertarget is not supported}",
+    "less" : {
+      "boxShare" : 0,
+      "carKept" : 0,
+      "sceneryKept" : 0
+    },
+    "liveCar" : false,
+    "loadErrors" : 0,
+    "mix" : 1,
+    "newShaders" : false,
+    "onePass" : true,
+    "picture" : [
+      3264,
+      1536
+    ],
+    "piecesDrawn" : 0,
+    "realCar" : {
+      "frames" : 0,
+      "held" : 0,
+      "panoramas" : 0,
+      "says" : "car3.bin"
+    },
+    "ring" : {
+      "carPictures" : 72,
+      "errors" : 1,
+      "farRow" : 1683,
+      "framesBlurred" : 0,
+      "framesRoundTheCar" : 0,
+      "heldMB" : 44,
+      "open" : 0,
+      "picturesNow" : 0,
+      "ready" : false,
+      "tooLate" : 0,
+      "views" : 1336,
+      "why" : {
+        "beside" : 0,
+        "off" : 0,
+        "tipped" : 0,
+        "turned" : 0
+      }
+    },
+    "ringTurns" : 0,
+    "roadMB" : 1146,
+    "roadSheet" : "83 of 83 pieces, drawn 0",
+    "sceneryMoved" : {
+      "frames" : 0,
+      "late" : 0,
+      "pastTheRim" : 0
+    },
+    "seaSheet" : "drawn 0, laid 0, waves new",
+    "shadeSwayed" : 0,
+    "softPack" : true,
+    "solidCar" : {
+      "above" : 0,
+      "frames" : 0,
+      "maps" : 0
+    },
+    "state" : "local",
+    "tags" : 0,
+    "tagsMissing" : 0,
+    "tyres" : {
+      "marksFrames" : 0,
+      "mostPuffs" : 0,
+      "puffsDrawn" : 0,
+      "says" : "ready",
+      "strips" : 0
+    },
+    "version" : 2,
+    "viewFramesTimed" : 2285,
+    "views" : 334,
+    "viewsOnGPU" : 7,
+    "way" : "as set",
+    "wayWork" : {
+      "mapNow" : -1,
+      "maps" : "none",
+      "sceneryNow" : "0 x 0"
+    },
+    "wholeRoad" : false,
+    "wind" : 1
+  },
+  "rayTiles" : 0,
+  "rayTracing" : false,
+  "rayTriangles" : 0,
+  "renderScale" : 1,
+  "roadLoadedAfter" : 1.4916667444631457,
+  "routeIndex" : 190,
+  "routePoints" : 929,
+  "rpm" : 900,
+  "sceneEncodeMs" : 0,
+  "screen" : [
+    2868,
+    1320
+  ],
+  "screenHz" : 60,
+  "sound" : {
+    "counts" : {
+
+    },
+    "last" : [
+
+    ],
+    "mask" : 0,
+    "old" : false
+  },
+  "speedKmh" : 0,
+  "steering" : {
+    "aloneDeg" : 0,
+    "heldDeg" : 0,
+    "pressedSeconds" : 0
+  },
+  "t" : 15.258333333319456,
+  "tilesDrawn" : 0,
+  "tilesLoaded" : 0,
+  "trianglesDrawn" : 0
+}
