@@ -40,9 +40,12 @@ def out_at(q, v, W, H, tx, ty, at, pic=None, near=()):          # (near: plates 
     X = ((q['x'][I] + s[I] / 2) / W * 2 - 1) * tx; Y = (1 - (q['y'][I] + s[I] / 2) / H * 2) * ty; d = np.array(v['forward']) + X[:, None] * np.array(v['right']) + Y[:, None] * np.array(v['up']); hgt, lat, al = on_road(np.array(v['pos']) + d / w[I][:, None]); e = .012 / w[I]
     yel = np.zeros(len(I), bool)
     if pic is not None and any((np.abs(al - a) < 3).any() for a, c in list(at) + list(near)):          # (pieces of pure sign yellow close by whose depth is a mixture with a leaf's)
-        im = pic(); sc = im.shape[1] / W; F = I < n; k = I[F]; y = np.minimum(((q['y'][k] + s[k] / 2) * sc).astype(int), im.shape[0] - 1); x = np.minimum(((q['x'][k] + s[k] / 2) * sc).astype(int), im.shape[1] - 1); col = im[y, x, :3].astype(float); yel[F] = (col[:, 2] > 85) & (col[:, 0] < .30 * col[:, 1]) & (col[:, 2] > 1.18 * col[:, 1]) & (col[:, 2] < 1.7 * col[:, 1])
+        for F, im in ((I < n, pic()), (I >= n, pic('-b'))):          # (what is seen, and what lies behind it, on its own picture)
+            if im is None or not F.any(): continue
+            sc = im.shape[1] / W; k = I[F]; y = np.minimum(((q['y'][k] + s[k] / 2) * sc).astype(int), im.shape[0] - 1); x = np.minimum(((q['x'][k] + s[k] / 2) * sc).astype(int), im.shape[1] - 1); col = im[y, x, :3].astype(float)
+            yel[F] = (col[:, 2] > 85) & (col[:, 0] < .36 * col[:, 1]) & (col[:, 2] > 1.16 * col[:, 1]) & (col[:, 2] < 1.7 * col[:, 1])
     for a, c in near: m[I[yel & (np.abs(al - a) < .3 + e) & (np.abs(lat - c) < .4 + e) & (hgt > 1.1 - e) & (hgt < 2.02 + e)]] = True
-    for a, c in at: m[I[yel & (np.abs(al - a) < .7 + 2.5 * e) & (np.abs(lat - c) < .5 + 2 * e) & (hgt > .95 - e) & (hgt < 2.15 + 2 * e)]] = True
+    for a, c in at: m[I[yel & (np.abs(al - a) < .9 + 2.5 * e) & (np.abs(lat - c) < .7 + 2 * e) & (hgt > .95 - e) & (hgt < 2.2 + 2 * e)]] = True
     for a, c in at: da, dl = np.abs(al - a), np.abs(lat - c); m[I[(da < .26 + e) & (((dl < .36 + e) & (hgt > 1.1 - e) & (hgt < 2.02 + e)) | ((dl < .10 + e * .5) & (hgt > .35) & (hgt <= 1.15)))]] = True
     return m
 def part(i, n, out, url, packs):
@@ -54,7 +57,9 @@ def part(i, n, out, url, packs):
             d = tempfile.mkdtemp(); subprocess.run(['git', 'clone', '-q', '--depth', '1', '-b', b, url, d], check=True); ix = glob.glob(d + '/*/index.json')[0]; r = os.path.dirname(ix); K = json.load(open(ix))
             for v in K['views']:
                 W, H = v.get('size', K['size']) if isinstance(v.get('size', K.get('size')), list) else K['size']; tx, ty = v.get('tan', (K.get('tanH'), K.get('tanV'))); q = np.fromfile(r + '/%s.q' % v['name'], T.QT)
-                def pic(): subprocess.run([astc, '-dl', r + '/%s.astc' % v['name'], d + '/a.png', '-silent'], check=True); return cv2.imread(d + '/a.png')
+                def pic(layer=''):
+                    if not os.path.exists(r + '/%s%s.astc' % (v['name'], layer)): return None
+                    subprocess.run([astc, '-dl', r + '/%s%s.astc' % (v['name'], layer), d + '/a.png', '-silent'], check=True); return cv2.imread(d + '/a.png')
                 ph = None if AT is None else AT.get('road') if v['name'][0] == 'v' else AT.get(v['name'])          # (from which metre its machine counted: signs.json; nothing: the first round)
                 _, found = gone(q, v, W, H, tx, ty, pic); m = np.zeros(len(q), bool)
                 stand = lambda ph: [[p - .07 + 20 * k, c] for p in ph for a0, a1, c in STAND for k in range(-1, 50) if a0 < p + 20 * k < a1]
