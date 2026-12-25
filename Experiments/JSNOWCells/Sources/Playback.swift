@@ -47,6 +47,7 @@
 //   -no-gpu-behind       what lies behind things is shaded at its own depth and thrown away where the picture sees something in front (now: it stands far behind in the depth test)
 //   -no-gpu-car          a standing car is drawn afresh in every frame (now: only when it, the camera or the clouds' shade on it have changed)
 //   -no-gpu-tight        the car is drawn into a picture as large as the screen, four samples a pixel (now: as large as the car is on it)
+//   -no-gpu-shade        the wind in the palms' shadows is worked out on the whole road (now: where there is a shadow within its reach)
 //   -gpu-old             all of these as before
 //   -old-cull            blocks of pieces outside the frame are left out as if the wind moved nothing by more than 20 cm (it moves crowns by up to 2.5 m: they were missing at the frame's edge)
 //   -gpu-cost            each of them in turn, 4 s each, the whole frame four times over so that the chip runs at its full clock: drive-status.json, playback.cost and playback.gpu.ways
@@ -97,8 +98,8 @@ final class Playback {
         var soft = false; var joined = true, open = false, noHUD = false, copies = 1, oldShadow = false          // joined: what is drawn over it in the same pass; open: the screen's pictures readable; copies: the whole drawing again and again (to measure)
         var from: Float = 0, to: Float = 0.6
         // (25 December: less work for the same picture)
-        var plain = true, boxed = true, behind = true, keepCar = true, smallCar = true
-        mutating func asBefore() { plain = false; boxed = false; behind = false; keepCar = false; smallCar = false }
+        var plain = true, boxed = true, behind = true, keepCar = true, smallCar = true, shadeAsked = true
+        mutating func asBefore() { plain = false; boxed = false; behind = false; keepCar = false; smallCar = false; shadeAsked = false }
     }
     /// Milliseconds counted in hundredths (up to 25): the middle and the 95th of a hundred without keeping every frame.
     struct Tally {
@@ -553,8 +554,9 @@ final class Playback {
     struct PYV { float4 position [[position]]; float3 at; float2 uv; float2 dir; };
     vertex PYV py_vert(uint vid [[vertex_id]], const device PYC *c [[buffer(0)]], constant PYU &u [[buffer(1)]]) { PYV r; r.at = float3(c[vid].at); r.uv = float2(c[vid].uv); r.dir = float2(c[vid].dir); r.position = u.vp * float4(r.at * 39.3700787, 1.0); r.position.z = r.position.w - 0.8 * 14.8; return r; }
     struct PYO { half4 colour [[color(0)]]; };
-    fragment PYO py_frag(PYV in [[stage_in]], constant PYU &u [[buffer(1)]], texture2d<half> road [[texture(0)]], sampler s [[sampler(0)]], half4 now [[color(0)]]) {
-        PYO o; o.colour = now; float h = u.way.w; float3 top = in.at + u.sun.xyz * (h / max(u.sun.z, 0.3)); float2 d = pw_wind(top, h, u.sun.w).xy * u.way.z; float2 g = float2(dot(d, float2(-in.dir.y, in.dir.x)) * u.way.x, dot(d, in.dir) * u.way.y);
+    fragment PYO py_frag(PYV in [[stage_in]], constant PYU &u [[buffer(1)]], texture2d<half> road [[texture(0)]], texture2d<half> busy [[texture(1)]], sampler s [[sampler(0)]], half4 now [[color(0)]]) {
+        PYO o; o.colour = now; if (busy.sample(s, in.uv, level(0.0)).r <= 0.0h) return o;          // (busy: whether anything within the wind's reach is lit otherwise than here; two thirds of the road: no)
+        float h = u.way.w; float3 top = in.at + u.sun.xyz * (h / max(u.sun.z, 0.3)); float2 d = pw_wind(top, h, u.sun.w).xy * u.way.z; float2 g = float2(dot(d, float2(-in.dir.y, in.dir.x)) * u.way.x, dot(d, in.dir) * u.way.y);
         half was = road.sample(s, in.uv, level(0.0)).r, is = road.sample(s, in.uv - g, level(0.0)).r; if (abs(is - was) < 0.004h) return o;
         const half3 S = half3(0.8469h, 0.8164h, 0.7617h), A = half3(0.1531h, 0.1836h, 0.2383h); half3 k = clamp((A + S * is) / (A + S * was), 0.45h, 2.2h);
         o.colour.rgb = pz_shown(pz_light(now.rgb) * pow(k, half3(0.8h))); return o;
@@ -912,7 +914,7 @@ final class Playback {
         w.sorted = !all.contains("-pb-file-order"); w.shaders = w.sorted && !all.contains("-pb-old-shaders"); w.cull = w.sorted && !all.contains("-pb-no-cull")
         let old: Bool = all.contains("-pb-mix-old") || !w.shaders; w.one = !old || all.contains("-pb-one"); w.settle = !old || all.contains("-pb-settle"); w.soft = !old || all.contains("-pb-soft"); if !old { w.to = 0.45 }; w.depth16 = all.contains("-pb-depth16"); w.still = stillAir; w.bare = noOver; w.joined = !all.contains("-pb-two-passes"); w.oldShadow = all.contains("-playback-old-shadow")
         if let k = all.lastIndex(of: "-pb-fade"), k + 2 < all.count, let a = Float(all[k + 1]), let b = Float(all[k + 2]), a >= 0, b <= 1, b - a >= 0.05 { w.from = a; w.to = b }
-        if all.contains("-gpu-old") { w.asBefore() }; if all.contains("-no-gpu-plain") { w.plain = false }; if all.contains("-no-gpu-box") { w.boxed = false }; if all.contains("-no-gpu-behind") { w.behind = false }; if all.contains("-no-gpu-car") { w.keepCar = false }; if all.contains("-no-gpu-tight") { w.smallCar = false }
+        if all.contains("-gpu-old") { w.asBefore() }; if all.contains("-no-gpu-plain") { w.plain = false }; if all.contains("-no-gpu-box") { w.boxed = false }; if all.contains("-no-gpu-behind") { w.behind = false }; if all.contains("-no-gpu-car") { w.keepCar = false }; if all.contains("-no-gpu-tight") { w.smallCar = false }; if all.contains("-no-gpu-shade") { w.shadeAsked = false }
         way = w; if gpuCost { setGpuWays(w); return }; if !costRun { return }
         var base = Way(); base.still = stillAir; base.one = w.one; base.settle = w.settle; base.soft = w.soft; base.from = w.from; base.to = w.to
         var list: [Way] = []
@@ -944,6 +946,7 @@ final class Playback {
         put("4 times: what lies behind, far behind", old, 4) { $0.behind = true }
         put("4 times: the car's picture kept", old, 4) { $0.keepCar = true }
         put("4 times: the car's picture no larger than it", old, 4) { $0.smallCar = true }
+        put("4 times: shadows in the wind only where there are any", old, 4) { $0.shadeAsked = true }
         put("4 times: all that keep the picture", w, 4) { _ in }
         put("once: as before", old, 1) { _ in }
         put("once: all that keep the picture", w, 1) { _ in }
@@ -1899,7 +1902,7 @@ final class Playback {
     // reaches the road, every 25 cm along it and across it, read off the cloud's own pictures; and how much of what the car's picture shows is the sun's.
     // A place on the car sees what the road sees where the sun's ray through it ends. -playback-no-car-shade: without it.
     struct PZU { var nowU: SIMD4<Float>; var nowV: SIMD4<Float>; var wasU: SIMD4<Float>; var wasV: SIMD4<Float>; var crop: SIMD4<Float>; var on: SIMD4<Float>; var on2: SIMD4<Float> }
-    private var sunRoad: MTLTexture?, sunPart: MTLTexture?, sunBytes: [UInt8] = [], sunRows = 0, sunAcross = 0, sunFrom: Float = -5, sunStep: Float = 0.25, blank: MTLTexture?
+    private var sunBusy: MTLTexture?, sunRoad: MTLTexture?, sunPart: MTLTexture?, sunBytes: [UInt8] = [], sunRows = 0, sunAcross = 0, sunFrom: Float = -5, sunStep: Float = 0.25, blank: MTLTexture?
     func readSun(_ f: URL) {
         func made(_ w: Int, _ h: Int, _ b: [UInt8]) -> MTLTexture? {
             let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .r8Unorm, width: w, height: h, mipmapped: false); d.usage = .shaderRead; d.storageMode = .shared
@@ -1912,6 +1915,15 @@ final class Playback {
         func number(_ k: Int) -> Float { return Float(bitPattern: UInt32(whole(k))) }
         let w: Int = whole(4), h: Int = whole(8), pw: Int = whole(12), ph: Int = whole(16); guard w > 1, h > 1, h <= 16384, pw > 1, ph > 1, b.count == 36 + w * h + pw * ph else { return }
         sunStep = number(20); sunFrom = number(24); sunBytes = Array(b[36..<(36 + w * h)]); sunRows = h; sunAcross = w
+        // (where the sun lies the same as far round as the wind can carry a crown's shadow, 2.1 m, no shadow can move: those places are not asked. A cell more on every side, for the map is read between its cells)
+        let map: [UInt8] = sunBytes, far: Int = Int((2.1 / max(sunStep, 0.05)).rounded(.up)) + 1
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            var lo = map, hi = map, a = map, b = map
+            for y in 0..<h { for x in 0..<w { var l: UInt8 = 255, m: UInt8 = 0; for k in max(0, x - far)...min(w - 1, x + far) { let v: UInt8 = map[y * w + k]; l = min(l, v); m = max(m, v) }; a[y * w + x] = l; b[y * w + x] = m } }
+            for y in 0..<h { for x in 0..<w { var l: UInt8 = 255, m: UInt8 = 0; for k in max(0, y - far)...min(h - 1, y + far) { l = min(l, a[k * w + x]); m = max(m, b[k * w + x]) }; lo[y * w + x] = l; hi[y * w + x] = m } }
+            for k in 0..<(w * h) { lo[k] = Int(hi[k]) - Int(lo[k]) > 1 ? 255 : 0 }          // (the shader itself leaves alone what differs by less than 1.02 of 255)
+            guard let t = made(w, h, lo), let me = self else { return }; me.lock.lock(); me.sunBusy = t; me.lock.unlock()
+        }
         sunRoad = made(w, h, sunBytes); sunPart = made(pw, ph, Array(b[(36 + w * h)...]))
     }
     /// Where a place lies on the road of the pictures: metres along it (index.json's s), metres to the left of the pictures' line, which way the road runs.
@@ -1962,6 +1974,7 @@ final class Playback {
         struct PYU { var vp: simd_float4x4; var sun: SIMD4<Float>; var way: SIMD4<Float> }
         var u = PYU(vp: vp, sun: SIMD4<Float>(sun, Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 3600))), way: SIMD4<Float>(ku, kv, much, 7))
         enc.setRenderPipelineState(p); enc.setDepthStencilState(look); enc.setVertexBytes(at, length: at.count * 4, index: 0); enc.setVertexBytes(&u, length: MemoryLayout<PYU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<PYU>.stride, index: 1)
+        lock.lock(); let busy: MTLTexture? = way.shadeAsked ? sunBusy : nil; lock.unlock(); enc.setFragmentTexture(busy ?? blank, index: 1)
         enc.setFragmentTexture(road, index: 0); enc.setFragmentSamplerState(sm, index: 0); enc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: n * 2); shadeSwayed += 1
     }
     /// How the car stands on the road the pictures show: its body as `alive` leans it (the same numbers: change them together), and the road's height
