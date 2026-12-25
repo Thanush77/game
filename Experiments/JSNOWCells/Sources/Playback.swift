@@ -858,9 +858,14 @@ final class Playback {
     static inline float sw_noise(float2 p) { float2 i = floor(p), f = p - i, w = f * f * (3.0 - 2.0 * f); i = i - 512.0 * floor(i / 512.0);
         return 2.0 * mix(mix(sw_hash(i), sw_hash(i + float2(1.0, 0.0)), w.x), mix(sw_hash(i + float2(0.0, 1.0)), sw_hash(i + float2(1.0, 1.0)), w.x), w.y) - 1.0; }
     static inline float3 sw_sky(float z) { float e = clamp(z, 0.0, 1.0); return mix(float3(0.80, 0.87, 0.94), float3(0.27, 0.47, 0.74), smoothstep(0.0, 1.0, sqrt(e) * 1.15)); }
+    #if defined(SEA_BEFORE)
+    #define SW_SHARP 0.62
+    #else
+    #define SW_SHARP 0.85          // (0.62: sharper than a pixel can show, and it glimmered as the car drove)
+    #endif
     // one look at the tile of waves: turned by (c, s), `size` metres across, running with the speed of its own waves
     static inline float3 sw_tile(float2 p, float2 dx, float2 dy, float2 r, float size, float run, float t, float2 off, texture2d<half> waves) {
-        constexpr sampler ws(filter::linear, mip_filter::linear, address::repeat, max_anisotropy(8)); float k = 1.0 / size, sharp = 0.62 * k; float2 q = float2(dot(p, r) - run * t, dot(p, float2(-r.y, r.x))) * k + off;
+        constexpr sampler ws(filter::linear, mip_filter::linear, address::repeat, max_anisotropy(8)); float k = 1.0 / size, sharp = SW_SHARP * k; float2 q = float2(dot(p, r) - run * t, dot(p, float2(-r.y, r.x))) * k + off;
         float2 gx = float2(dot(dx, r), dot(dx, float2(-r.y, r.x))) * sharp, gy = float2(dot(dy, r), dot(dy, float2(-r.y, r.x))) * sharp;
         float3 a = (float3(waves.sample(ws, q, gradient2d(gx, gy)).rgb) - 0.501961) * 8.0; return float3(r * a.x + float2(-r.y, r.x) * a.y, a.z); }
     #if defined(SEA_BEFORE)
@@ -927,7 +932,7 @@ final class Playback {
         const float far = smoothstep(70.0, 220.0, out), calm = 1.0 - smoothstep(500.0, 2600.0, out); if (far * calm > 0.0) {
             // (its own axes: along the look and across it, in steps of a sixteenth of the round, one fading into the next; as deep as the footprint of a pixel grows, as wide as the distance)
             const float turn = atan2(-way.y, -way.x) * 5.0929582 + 64.0, i0 = floor(turn), f0 = smoothstep(0.34, 0.66, turn - i0), lod = 2.0 * log2(out * 0.01), l0 = floor(lod), f1 = smoothstep(0.34, 0.66, lod - l0); const float2 q = p - to * (5.0 * t); float g = 0.0, u0 = 0.0, sum = 0.0;
-            for (int k = 0; k < 4; k++) { const float i = i0 + float(k & 1), l = l0 + float(k >> 1), kk = ((k & 1) != 0 ? f0 : 1.0 - f0) * ((k & 2) != 0 ? f1 : 1.0 - f1); if (kk < 0.02) continue; const float an = (i - 64.0) * 0.19634954; const float2 r = float2(cos(an), sin(an)), c = float2(-r.y, r.x), size = float2(1.0 / (29.0 * exp2(l)), 1.0 / (16.0 * exp2(0.5 * l)));
+            for (int k = 0; k < 4; k++) { const float i = i0 + float(k & 1), l = l0 + float(k >> 1), kk = ((k & 1) != 0 ? f0 : 1.0 - f0) * ((k & 2) != 0 ? f1 : 1.0 - f1); if (kk < 0.02) continue; const float an = (i - 64.0) * 0.19634954; const float2 r = float2(cos(an), sin(an)), c = float2(-r.y, r.x), size = float2(1.0 / (38.0 * exp2(l)), 1.0 / (17.0 * exp2(0.5 * l)));
                 constexpr sampler ws(filter::linear, mip_filter::linear, address::repeat, max_anisotropy(4)); const float2 at = float2(dot(q, r), dot(q, c)) * size + float2(0.37 * i, 0.61 * i + 0.23 * l); const float2 gx = float2(dot(dx, r), dot(dx, c)) * size, gy = float2(dot(dy, r), dot(dy, c)) * size;
                 const float3 a = (float3(waves.sample(ws, at, gradient2d(gx, gy)).rgb) - 0.501961) * 8.0; g += kk * a.x; u0 += kk * a.z; sum += kk * kk; }
             sum = far * calm / sqrt(max(sum, 0.05)); s += way * (0.105 * sum * g); h += 0.40 * sum * u0; lost = far * (1.0 - calm); }
