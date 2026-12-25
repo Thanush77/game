@@ -6,7 +6,7 @@ import re, subprocess, hashlib, pathlib, os
 
 T = {'Float': 'float', 'Double': 'double', 'Int': 'int', 'Bool': 'bool', 'UInt32': 'uint32_t', 'Int32': 'int32_t', 'Void': 'void',
      'SIMD2<Float>': 'F2', 'SIMD3<Float>': 'F3', 'SIMD4<Float>': 'F4', 'SIMD2<Double>': 'D2', 'SIMD3<Double>': 'D3',
-     'UnsafeMutablePointer<Float>': 'float*', 'UnsafePointer<Float>': 'const float*', 'UnsafeMutablePointer<UInt32>': 'uint32_t*', '[Float]': 'std::vector<float>', '[Double]': 'std::vector<double>'}
+     'UnsafeMutablePointer<Float>': 'float*', 'UnsafePointer<Float>': 'const float*', 'UnsafePointer<Int16>': 'const int16_t*', 'UnsafeMutablePointer<UInt32>': 'uint32_t*', '[Float]': 'std::vector<float>', '[Double]': 'std::vector<double>'}
 
 PRELUDE = r'''
 #include <cmath>
