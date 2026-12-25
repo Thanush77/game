@@ -55,6 +55,7 @@
 // At speed (25 December, second round); each by itself, -gpu2-old: all of these as before:
 //   -no-few-car, -no-kept-sun, -no-half-lit   the live car: every triangle; its own shadow's map in every frame; the sun's shadow looked up on its dark side too (Real.swift; there -car-full, -car-sun-each, -no-wheel-mark)
 //   -look X              the finished picture's film (lk_frag: deeper shade, softer clouds, warm sun against cool shade): 1, 0 without, as before 25 December, 21:00
+//   -lay-plain           looking round, standing or slow: the scenery stretched over the screen by plain mixing, as before 25 December, 21:00 (now by a curve that keeps its fine contrast: sm_lay)
 //   -move-once           a moved frame is looked up in the old one and smeared in one go: hairs beside trunks, dotted crowns, as before 25 December, 21:00 (now one after the other: sm_move, sm_smear2; the smear looks twice as often where it crosses edges)
 //   -no-small-smear      the shutter's smear is worked out for every pixel of the screen (now: on as many as the scenery was drawn with, then laid in: sm_smear, sm_lay). Without it neither of the next two
 //   -no-way-rate         the scenery of the road's two views with every pixel at the frame's edges too, where the smear hides them (Rate.swift)
@@ -414,6 +415,12 @@ final class Playback {
     fragment SMO sm_smear2(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], constant SMU &q [[buffer(2)]], constant float *to [[buffer(3)]], constant float *back [[buffer(4)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { SMO o; o.colour = half4(sm_open(in.position.xy, m, q, to, back, pic, s, pic), 1.0h); return o; }
     fragment PBA sm_lay(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], constant SMU &q [[buffer(2)]], constant float *to [[buffer(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         PBA o; float2 p = in.position.xy; if (q.even.z > 0.5) p *= q.even.xy; else { int2 i = int2(p); constant float *down = to + int(m.size.x) + 1; p = 0.5 * float2(to[i.x] + to[i.x + 1], down[i.y] + down[i.y + 1]); }
+        // (looking round, the scenery is made with 66 to 100 of a hundred columns and rows, and was stretched over the screen by plain mixing: a seventh of its fine contrast was lost. By Catmull and Rom's curve it is kept, and the mix's sharpness is given back
+        // from the same five looks. Only while nothing smears: it goes over into plain mixing as the shutter opens. even.z: 1 and how much of it. -lay-plain: as before)
+        if (q.even.z > 1.01) { float2 z = floor(p - 0.5) + 0.5, f = p - z, w0 = f * (-0.5 + f * (1.0 - 0.5 * f)), w1 = 1.0 + f * f * (-2.5 + 1.5 * f), w2 = f * (0.5 + f * (2.0 - 1.5 * f)), w3 = f * f * (-0.5 + 0.5 * f), both = w1 + w2, at = z + w2 / both;
+            half3 A = sm_read(pic, s, float2(at.x, z.y - 1.0), q), B = sm_read(pic, s, float2(z.x - 1.0, at.y), q), E = sm_read(pic, s, at, q), G = sm_read(pic, s, float2(z.x + 2.0, at.y), q), K = sm_read(pic, s, float2(at.x, z.y + 2.0), q);
+            float a = both.x * w0.y, b = w0.x * both.y, e = both.x * both.y, g = w3.x * both.y, k = both.x * w3.y; half3 c = (A * half(a) + B * half(b) + E * half(e) + G * half(g) + K * half(k)) / half(a + b + e + g + k); if (q.even.z < 1.99) c = mix(sm_read(pic, s, p, q), c, half(q.even.z - 1.0));
+            if (q.even.w > 0.5) c += (E - (A + B + G + K) * 0.25h) * half(m.ahead.w); o.colour = float4(float3(lf_dark(clamp(c, 0.0h, 1.0h))), 1.0); return o; }
         half3 c = sm_read(pic, s, p, q); if (q.even.w > 0.5 && m.ahead.w > 0.001) c = clamp(c + (c - sm_round(pic, s, p, q)) * half(m.ahead.w), 0.0h, 1.0h); o.colour = float4(float3(lf_dark(c)), 1.0); return o; }
     // ---- The same pieces, a small shader for each kind of them (24 December). pf_rim: the piece touches the picture's rim, where the trust falls
     // off; pf_alone: nothing of the other view is under it yet (or it is to go): its colour is cleared, so the piece hides all that is behind it.
@@ -2115,7 +2122,7 @@ final class Playback {
             }
             let scenery: MTLTexture? = shot ? shotColour : sceneColour, laidFrom: MTLTexture? = hush ? (moved == nil ? scenery : was!.colour) : smearColour, dullNow: Float = moved != nil ? was!.dull : (shot ? shotDull : Playback.dull(w))
             if small, let pf = pipe("pb_full", "sm_lay", format), let from = laidFrom {
-                let used: (Int, Int) = moved != nil ? was!.used : (shot ? shotSize : rateSize); var mb: MB = smearSays(vp, target, 0, dullNow, ground: carNow.0.z), q: SMU = smearPlace(used, from, target, layRate, sharpen: hush)
+                let used: (Int, Int) = moved != nil ? was!.used : (shot ? shotSize : rateSize); var mb: MB = smearSays(vp, target, 0, dullNow, ground: carNow.0.z), q: SMU = smearPlace(used, from, target, layRate, sharpen: hush, fine: 1 - (open - 0.02) / 0.06)
                 enc.setDepthStencilState(dn); enc.setRenderPipelineState(pf); enc.setFragmentBytes(&mb, length: MemoryLayout<MB>.stride, index: 1); enc.setFragmentBytes(&q, length: MemoryLayout<SMU>.stride, index: 2); sayRate(enc, layRate)
                 enc.setFragmentTexture(from, index: 0); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); if lastOne { framesBlurred += 1 }
             } else if let pf = (shot && open <= 0 && way.plain ? pipe("pb_full", "pb_lay", format) : nil) ?? pipe("pb_full", "pb_blur", format) {
@@ -2223,8 +2230,9 @@ final class Playback {
         let oneR: Float = 1 / max(simd_length_squared(r), 1e-6), oneU: Float = 1 / max(simd_length_squared(u), 1e-6), up: Float = max(0.8, lastPlace.z - ground), give: Float = noEven ? 0 : dull, wide = Float(target.width)
         return MB(ahead: SIMD4<Float>(f, give), right: SIMD4<Float>(r, oneR), up: SIMD4<Float>(u, oneU), way: SIMD4<Float>(wayAhead * open, up), size: SIMD4<Float>(wide, Float(target.height), wide * 0.04, 39.3700787 / 12))
     }
-    private func smearPlace(_ used: (Int, Int), _ of: MTLTexture, _ target: MTLTexture, _ rate: RoadRate.Step?, sharpen: Bool) -> SMU {
-        let a = Float(used.0), b = Float(used.1), oneW: Float = 1 / Float(of.width), oneH: Float = 1 / Float(of.height), x: Float = a / Float(target.width), y: Float = b / Float(target.height), even: Float = rate == nil ? 1 : 0, crisp: Float = sharpen ? 1 : 0
+    private static let layPlain: Bool = LaunchArgs.all.contains("-lay-plain")
+    private func smearPlace(_ used: (Int, Int), _ of: MTLTexture, _ target: MTLTexture, _ rate: RoadRate.Step?, sharpen: Bool, fine: Float) -> SMU {
+        let a = Float(used.0), b = Float(used.1), oneW: Float = 1 / Float(of.width), oneH: Float = 1 / Float(of.height), x: Float = a / Float(target.width), y: Float = b / Float(target.height), much: Float = Playback.layPlain || x > 0.97 ? 0 : max(0, min(1, fine)), even: Float = rate == nil ? 1 + much : 0, crisp: Float = sharpen ? 1 : 0
         return SMU(used: SIMD4<Float>(a, b, oneW, oneH), even: SIMD4<Float>(x, y, even, crisp))
     }
     private func sayRate(_ enc: MTLRenderCommandEncoder, _ rate: RoadRate.Step?) {
