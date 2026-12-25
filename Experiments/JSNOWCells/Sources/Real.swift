@@ -202,7 +202,7 @@ final class RealCar {
     /// The mirrors (25 December): what the driver sees in them. Their glass is set for his eyes, so a camera behind the car would see across the car into it, and until now it saw the hill in the sea side's mirror and the sea in the hill side's, straight through
     /// the body. Now each place of the glass shows what it shows the man at the wheel: the road he has left, the right way round for a mirror, from the panoramas of this place, a little domed (3 m) as such glasses are.
     static inline float3 rz_rear(RZP p, constant RZU &u, RZENV) {
-        float side = p.at.y < 0.0 ? -1.0 : 1.0; float3 n = normalize(float3(-0.696, side * -0.711, -0.101) + (p.at - float3(0.3635, side * 0.9885, 0.909)) * 0.33), d = reflect(normalize(p.at - float3(0.40, 0.0, 0.80)), n);
+        float side = p.at.y < 0.0 ? -1.0 : 1.0; float3 n = normalize(float3(-0.696, side * -0.711, -0.101) + (p.at - float3(0.3635, side * 0.9885, 0.909)) * 0.33), d = reflect(normalize(p.at - float3(0.40, 0.0, 0.765)), n);
         // (looked up from where the panorama's camera stood, not from the glass: a metre to the side would bend every palm and pole at the horizon; what the car has moved since is taken in as on the paint: the road, or something forty metres off)
         float2 g = float2(d.x * u.turn.x - d.y * u.turn.y, d.x * u.turn.y + d.y * u.turn.x) / max(-d.z / 0.75, 0.025); float up = d.z / max(-d.z / 0.75, 0.025), on = u.offA.w > 0.5 ? 1.0 : 0.0;
         float3 back = normalize(float3(g.x + u.offA.x * on, g.y + u.offA.y * on, up)), wb = normalize(float3(g.x + u.offB.x * on, g.y + u.offB.y * on, up));
