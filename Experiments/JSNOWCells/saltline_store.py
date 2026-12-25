@@ -16,7 +16,7 @@ REPO = 'Thanush77/game'; HERE = Path(__file__).resolve().parent; GROUPS = ('smal
 # what the level saltline047c416 is made of (25 December 2026). A later branch in this order replaces an earlier one's file of the same name.
 STREAM_SHA = '047c416d09d73730f74a2d3260d53266566ffd5d'
 VIEWS = '51405502225514847302612'; CARS = '5140550222551405889627'; CAR_FILES = 'saltline-car-files-20261225'
-RINGS = '2412245 2412246 2412247 2412243 2412250 2412252 2412260 2412261 2412264 2412265'
+RINGS = '2412245 2412246 2412247 2412243 2412250 2412252 2412260 2412261 2412264 2412265 2412266 2412267 2412268'
 SMALL = ('manifest.json', 'base.jsnw', 'openworld-poses.json', 'openworld-extras.json', 'openworld.rules', 'prefetch-order.json', 'sky.jpg', 'sky.json')
 
 
