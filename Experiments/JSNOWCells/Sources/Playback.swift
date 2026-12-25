@@ -934,7 +934,7 @@ final class Playback {
         float3 R = n * (2.0 * dot(n, V)) - V, body = base * float3(0.45, 0.78, 0.88), s1 = sw_sky(abs(R.z) + 0.5 * ruff), s0 = sw_sky(V.z + 0.5 * ruff + 0.05);
         float3 c = base + (f1 * s1 - f0 * s0) - body * (f1 - f0); c *= 1.0 + clamp(0.055 * w.z, -0.12, 0.16); c = max(c, base * 0.42);          // (a crest lets light through, a trough lies in its own shade)
         c = mix(c, sw_haze(way), 0.85 * (1.0 - exp(-out * out / 6.0e6 - out / 9000.0)));
-        float3 H = normalize(sun + V); float2 need = -H.xy / max(H.z, 0.05) - w.xy; float s2 = 0.006 + 0.7 * w.w, pr = 0.006 / s2 * exp(-dot(need, need) / (2.0 * s2)); c += (1.0 - shade) * float3(1.0, 0.97, 0.90) * min(1.1 * pr, 0.6);
+        float3 H = normalize(sun + V); const float2 tilt = -H.xy / max(H.z, 0.05), need = tilt - 2.4 * w.xy; c += (1.0 - shade) * float3(1.0, 0.97, 0.90) * (0.07 * exp(-dot(tilt, tilt) / 0.085) + 0.62 * exp(-dot(need, need) / 0.022) * exp(-out / 1500.0));          // (the sun's glitter: a soft light on the water under the sun, and sparks on what stands just as steep as it must there)
         float cap = smoothstep(1.55, 2.3, w.z); c = mix(c, float3(0.90, 0.94, 0.96) * (1.0 - 0.3 * shade), 0.75 * cap * (1.0 - smoothstep(300.0, 700.0, out)));          // (here and there a crest breaks)
         return c; }
     static inline float3 wt_water(float3 v, float2 p, float2 dx, float2 dy, float D, float3 seen, constant WTU &u, texture2d<half> map, texture2d<half> waves) {
@@ -942,7 +942,7 @@ final class Playback {
         // its colour: near by the pictures', further out the map's; beyond the map the one the pictures have in that direction, which hides the borders of the single pictures
         const float known = smoothstep(-212.0, -180.0, p.x) * smoothstep(3442.0, 3455.0, p.y) * (1.0 - smoothstep(4540.0, 4558.0, p.y)), own = known * (1.0 - wt_own(out, u)); float3 one = known < 1.0 ? wt_far(normalize(v)) : float3(0.0), base = seen;
         if (known > 0.0) { const float3 m = float3(map.sample(sm, (p - u.place.xy) * u.place.zw, gradient2d(dx * u.place.zw, dy * u.place.zw)).rgb); one = known < 1.0 ? mix(one, m, known) : m; }
-        { const float d = SEA_LOOSE ? 1.0 : mix(0.12, 0.025, smoothstep(35.0, 110.0, out) * smoothstep(6.0, 20.0, D)); base = mix(clamp(seen, one - (SEA_LOOSE ? 1.0 : 0.6 * d), one + d), one, own); base = mix(float3(dot(base, float3(0.3, 0.6, 0.1))), base, 1.0 + 0.16 * smoothstep(8.0, 40.0, D)); }
+        { const float d = SEA_LOOSE ? 1.0 : mix(0.12, 0.012, smoothstep(35.0, 110.0, out) * smoothstep(6.0, 20.0, D)); base = mix(clamp(seen, one - (SEA_LOOSE ? 1.0 : 0.6 * d), one + d), one, own); base = mix(float3(dot(base, float3(0.3, 0.6, 0.1))), base, 1.0 + 0.16 * smoothstep(8.0, 40.0, D)); }
         const float shade = u.live.y > 0.0 ? cl_take(p, out, u.live.y, t) : 0.0; float3 c = sw_colour(v, way, out, u.live.w > 7.5 ? sw_waves(p, dx, dy, way, out, t, waves) : float4(0.0, 0.0, 0.0, 0.012), base, shade);
         // the breakers: crests that run in, higher and whiter the nearer the shore; behind each a sheet of foam
         if (D < 36.0) { const float r0 = sin(0.013 * p.x - 0.021 * p.y + 0.9) + 0.6 * sin(0.047 * p.y + 0.019 * p.x + 0.11 * t), r1 = sin(0.19 * p.x + 0.11 * p.y + 1.3 * r0 + 0.35 * t) + 0.7 * sin(-0.13 * p.x + 0.23 * p.y - 0.27 * t + 2.0);
