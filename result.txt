@@ -1,0 +1,6 @@
+556c880 SALTLINE ring: the join takes pictures from any place beside the oval (their names do not end in 00)
+Xcode 26.6 Build version 17F113 
+SWIFT OK (16385 lines; 1 errors are only Import.swift being left out)
+
+--- Metal
+21 shaders, 0 failed
