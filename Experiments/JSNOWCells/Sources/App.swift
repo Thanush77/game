@@ -24,7 +24,9 @@ enum LaunchArgs {
         let given = CommandLine.arguments
         guard given.count <= 1, let url = Bundle.main.url(forResource: "Data", withExtension: nil)?.appendingPathComponent("launch-args.txt"),
               let text = try? String(contentsOf: url, encoding: .utf8) else { return played(given) }
-        return played(given + text.split(whereSeparator: { $0 == " " || $0 == "\n" }).map(String.init).filter { $0 != "-store-send" && $0 != "-store-fetch" })          // (opened by its icon the game never sends or fetches by itself: only a run started from the Mac may)
+        let words: [Substring] = text.split(whereSeparator: { (c: Character) -> Bool in return c == " " || c == "\n" })
+        let kept: [String] = words.map { String($0) }.filter { (w: String) -> Bool in return w != "-store-send" && w != "-store-fetch" }
+        return played(given + kept)          // (opened by its icon the game never sends or fetches by itself: only a run started from the Mac may)
     }()
 }
 
