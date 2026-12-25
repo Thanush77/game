@@ -961,7 +961,7 @@ final class Playback {
             float tear = 0.5 + 0.5 * sin(1.9 * p.y + 2.3 * sin(0.8 * p.x + t) + 1.1 * r1) * sin(0.63 * p.y - 1.4 * sin(1.3 * p.x - 0.6 * t) + 3.0 * r0), foam = cr * grow * smoothstep(0.12, 0.75, tear * 0.75 + 0.45 * cr * (1.0 - smoothstep(4.0, 24.0, D))), trail = exp(1.6 * (cos(ph - 0.9) - 1.0)) * grow * 0.35 * smoothstep(0.45, 0.8, tear);
             c *= 1.0 - 0.38 * exp(6.0 * (cos(ph + 0.55) - 1.0)) * grow * float3(1.0, 0.70, 0.75); c = mix(c, float3(0.93, 0.95, 0.96), min(foam + trail, 0.95));
             // (and at the very edge the water runs up and falls back over the wet sand, a thin white line before it)
-            if (D < 7.0) { const float up = 2.6 + 1.7 * sin(1.0134 * t + 0.09 * p.y + 1.3 * n) + 0.5 * r1, thin = 1.0 - smoothstep(up - 0.4, up + 1.6, D), line = exp(-3.0 * abs(D - up)); c = mix(c, float3(0.50, 0.45, 0.38), 0.55 * thin); c = mix(c, float3(0.94, 0.95, 0.95), 0.75 * line * (0.4 + 0.6 * tear)); } }
+            if (D < 7.0) { const float up = 2.6 + 1.7 * sin(1.0134 * t + 0.09 * p.y + 1.3 * n) + 0.5 * r1, thin = 1.0 - smoothstep(up - 0.4, up + 1.6, D), line = exp(-3.0 * abs(D - up)); c = mix(c, float3(0.56, 0.56, 0.50), 0.22 * thin); c = mix(c, float3(0.94, 0.95, 0.95), 0.75 * line * (0.4 + 0.6 * tear)); } }
         return clamp(c, 0.0, 1.0) * mix(float3(1.0), float3(0.70, 0.74, 0.80), shade); }
     #endif
     // Boats and buoys (their hulls are blue enough to be taken for water, and the waves ran over them: they were gone as the car stopped): clearly darker or redder than the map's sea at that place, or white far from the shore where the map has no foam
