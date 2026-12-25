@@ -1,0 +1,16 @@
+SWIFT OK (18846 lines; 1 errors are only Import.swift being left out)
+
+--- Rate
+chip: Apple Paravirtual device apple4 to 9: [true, true, false, false, false, false] rate maps: true
+maps: 2804 x 1256, 2624 x 1181, 2416 x 1120, 2248 x 1088 ["0.930 of the pixels, moved 0.000 0.000", "0.819 of the pixels, moved 0.000 0.000", "0.715 of the pixels, moved 0.000 0.000", "0.646 of the pixels, moved 0.000 0.000"]
+a larger texture: the table is off by 0.0030517578 of the frame's pixels at most (at (0, 1022)); [[position]] is off the frame's own by 618.12354, off the small picture's by 0.0; written outside: 0
+a larger texture, its part named: the table is off by 1433.0156 of the frame's pixels at most (at (0, 952)); [[position]] is off the frame's own by 1434.0, off the small picture's by 1820.5; written outside: 0
+shutter 0.0 m, map -1, scale 1.0: middle mean 0.000 most 0 | left edge mean 0.023 most 24 | road at the bottom mean 0.120 most 67 | all mean 0.056 most 155
+shutter 0.27 m, map -1, scale 1.0: middle mean 0.001 most 1 | left edge mean 0.066 most 23 | road at the bottom mean 0.247 most 41 | all mean 0.097 most 155
+shutter 0.27 m, map 2, scale 1.0: middle mean 3.302 most 50 | left edge mean 3.033 most 53 | road at the bottom mean 2.827 most 61 | all mean 3.283 most 154
+shutter 0.05 m, map 0, scale 1.0: middle mean 0.531 most 14 | left edge mean 2.375 most 44 | road at the bottom mean 2.466 most 78 | all mean 1.880 most 155
+shutter 0.5 m, map 3, scale 1.0: middle mean 2.850 most 44 | left edge mean 2.417 most 60 | road at the bottom mean 2.437 most 59 | all mean 3.224 most 151
+shutter 0.0 m, map 3, scale 1.0: middle mean 0.001 most 2 | left edge mean 2.163 most 80 | road at the bottom mean 1.395 most 85 | all mean 2.671 most 151
+shutter 0.27 m, map -1, scale 0.62: middle mean 10.668 most 136 | left edge mean 3.030 most 38 | road at the bottom mean 2.838 most 58 | all mean 5.410 most 148
+
+2026-12-25 16:07:20.135 rate_test[1598:8602] Metal API Validation Enabled
