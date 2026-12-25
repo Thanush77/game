@@ -144,7 +144,7 @@ final class SLCourier {
     init(level: String, remote: SLRemote, root: URL, tmp: URL, say: @escaping (String, Double) -> Void = { _, _ in }, stop: @escaping () -> Bool = { false }) { self.level = level; self.remote = remote; self.root = root; self.tmp = tmp; self.say = say; self.stop = stop }
     private var prefix: String { return level + ".store/" }
     private final class Answer<T> { var v: T? }
-    private func ask<T>(_ most: Double = .infinity, _ f: (@escaping (T) -> Void) -> Void) -> T? {
+    private func ask<T>(within most: Double = .infinity, _ f: (@escaping (T) -> Void) -> Void) -> T? {
         let s = DispatchSemaphore(value: 0), a = Answer<T>(); f { v in self.lock.lock(); a.v = v; self.lock.unlock(); s.signal() }
         guard s.wait(timeout: .now() + min(patience, most)) == .success else { return nil }; lock.lock(); defer { lock.unlock() }; return a.v
     }
@@ -152,7 +152,7 @@ final class SLCourier {
         for k in 0..<tries { if stop() { return false }; if try f() { return true }; if k + 1 < tries { Thread.sleep(forTimeInterval: pause * Double(k + 1)) } }; return false
     }
     private func there() throws -> [String: Int] {
-        var r: [String: Int]?; _ = again { r = ask(600) { self.remote.names(self.prefix, $0) } ?? nil; return r != nil }
+        var r: [String: Int]?; _ = again { r = ask(within: 600) { self.remote.names(self.prefix, $0) } ?? nil; return r != nil }
         if stop() { throw SLStoreError("stopped") }; guard let r = r else { throw SLStoreError("Telegram did not answer. Is this iPhone online?") }; return r
     }
     /// Some at a time; the first fault ends it.
