@@ -443,7 +443,7 @@ final class Playback {
         if (pf_soft) {
             float2 r = pf_wide(in.uv, u); half4 p = pic.sample(s, clamp(in.uv - r, in.box.xy, in.box.zw)), q = pic.sample(s, clamp(in.uv + r, in.box.xy, in.box.zw));
             if (p.a < c.a * 0.6h) p = c; if (q.a < c.a * 0.6h) q = c; c.rgb = (p.rgb + q.rgb) * 0.5h; }
-        half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); half4 on = half4(cl_on(pf_road(c.rgb, in.gain), in.cloud), t);
+        half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); half4 on = half4(cl_on(pf_road(c.rgb, in.gain), in.wet > 0.5h && u.up.w > 0.0 ? 0.0h : in.cloud), t);          // (water: its clouds' shadows are ws_frag's, as in sh_edge_f; the water's other pieces have none of their own either)
         PFO o; o.a = mix(da, on, e); o.b = pf_alone ? db * (1.0h - e) : mix(db, on, e); return o;
     }
     fragment PFO pf_sea_f(PF3 in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
@@ -702,6 +702,15 @@ final class Playback {
     fragment SHO sh_cut_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((c.a - half(g.y)) * in.side < 0.0h) discard_fragment();
         return sh_put(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : cl_on(rg_road(c.rgb, in.gain), in.cloud), sh_plain(in.uv, dx, dy, g), sh_near(in.position.z)); }
+    // The same for the further half of a square with an edge in it, and also where the nearer half hides it: as it is nine pixels beside, with little weight. (A wire runs along the road as the camera does: every picture has it before the
+    // same strip of a crown, none ever saw that strip, and the sky shone through it: white slashes beside wires and poles. Measured on pictures left out: nearer to them in 8 of 9. -no-under: as before)
+    fragment SHO sh_under_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); float much = 1.0;
+        if ((c.a - half(g.y)) * in.side < 0.0h) {
+            if (in.side > 0.0h) discard_fragment(); float2 r = 9.0 / u.size.xy; half4 sum = half4(0.0h); much = 0.05;
+            for (int k = 0; k < 4; k++) { float2 o = k == 0 ? float2(r.x, 0.0) : k == 1 ? float2(-r.x, 0.0) : k == 2 ? float2(0.0, r.y) : float2(0.0, -r.y); half4 b = pic.sample(s, clamp(in.uv + o, in.box.xy, in.box.zw), level(0.0)); if (b.a <= half(g.y)) sum += half4(b.rgb, 1.0h); }
+            if (sum.a < 0.5h) discard_fragment(); c.rgb = sum.rgb / max(sum.a, 1.0h); }
+        return sh_put(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : cl_on(rg_road(c.rgb, in.gain), in.cloud), sh_plain(in.uv, dx, dy, g) * much, sh_near(in.position.z)); }
     fragment SHO sh_back_f(PF1 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half2 tw [[color(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; if (tw.y > 0.0h) discard_fragment();          // (never over what the picture sees in front)
         return sh_put(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : pic.sample(s, in.uv).rgb, sh_plain(in.uv, dx, dy, g) * u.q.x * (in.trust > 0.002h ? 2e-5 : 4e-6), -sh_near(in.position.z)); }
@@ -756,6 +765,9 @@ final class Playback {
     // (the sea beyond the map's edge, 330 m out and more, where only a guess is there: as bright and as blue as the pictures have it in that direction; fitted to 149,000 places of it, off by 3 to 6 of 255 in the middle)
     static inline float3 wt_far(float3 l) { const float s = dot(l, float3(-0.37489, 0.55580, 0.74198)), e = clamp(-l.z, 0.0, 0.12);
         return float3(0.5572, 0.5855, 0.6297) + float3(2.5679, 0.5341, -1.3978) * e + float3(-1.2749, -0.4510, 0.1713) * sqrt(e) + float3(0.0675, 0.0634, 0.0744) * s + float3(0.3253, 0.2437, 0.2073) * (s * s) + float3(-0.0478, 0.0317, 0.0608) * (s * s * s); }
+    // (within some 150 m the pictures' own colour, not the map's: the map has the shallows brighter than they look from the road, and seen through the grass under the rail, where most pixels are half blade, half water, that
+    // was a strip of bright turquoise and white specks. Measured on pictures left out: nearer to them, and calmer. -sea-map-near: the map's everywhere)
+    static inline float wt_own(float far, constant WTU &u) { return u.live.w > 3.5 ? 0.85 * (1.0 - smoothstep(120.0, 240.0, far)) : 0.0; }
     // what the water shows at p (metres), seen along v; D: how far it is from the shore (m), seen: what the pictures show there
     static inline float3 wt_water(float3 v, float2 p, float2 dx, float2 dy, float D, float3 seen, constant WTU &u, texture2d<half> map) {
         constexpr sampler sm(filter::linear, mip_filter::linear, address::clamp_to_edge); float t = u.eye.w;
@@ -768,7 +780,7 @@ final class Playback {
         // its colour: the map's, drifting to the shore, twice over and fading into one another; far out what the pictures show
         float a = fract(t * 0.2 + 0.16 * sin(0.031 * p.x + 0.047 * p.y) + 0.12 * sin(0.083 * p.y - 0.061 * p.x + 1.0)), b = fract(a + 0.5), wa = 1.0 - abs(2.0 * a - 1.0); float2 gx = dx * u.place.zw, gy = dy * u.place.zw;
         float3 base = mix(float3(map.sample(sm, (p - to * (5.0 * (b - 0.5)) - u.place.xy) * u.place.zw, gradient2d(gx, gy)).rgb), float3(map.sample(sm, (p - to * (5.0 * (a - 0.5)) - u.place.xy) * u.place.zw, gradient2d(gx, gy)).rgb), wa);
-        float known = smoothstep(-212.0, -180.0, p.x) * smoothstep(3442.0, 3455.0, p.y) * (1.0 - smoothstep(4540.0, 4558.0, p.y)); base = mix(seen, base, known);
+        float known = smoothstep(-212.0, -180.0, p.x) * smoothstep(3442.0, 3455.0, p.y) * (1.0 - smoothstep(4540.0, 4558.0, p.y)); base = mix(seen, base, known * (1.0 - wt_own((u.eye.z - 0.1) / max(-v.z, 1e-5), u)));
         float m = clamp(dot(slope, h) * 3.2, -1.0, 1.0); float3 c = m > 0.0 ? base * (1.0 - float3(0.45, 0.26, 0.20) * (0.75 * m)) : mix(base, float3(0.80, 0.87, 0.93), -0.42 * m);
         // the breakers: crests that run in, higher and whiter the nearer the shore; behind each a sheet of foam
         if (D < 36.0) { float n = sin(0.055 * p.y + 0.7 * sin(0.021 * p.y + 1.0)) + 0.5 * sin(0.17 * p.y + 0.09 * p.x + 0.2 * t), ph = 6.2831853 * (D / 15.0 + t / 6.2) + 1.3 * n, cr = exp(5.0 * (cos(ph) - 1.0)), grow = (1.0 - smoothstep(6.0, 34.0, D)) * smoothstep(-1.0, 4.0, D);
@@ -789,7 +801,7 @@ final class Playback {
         // is it water that is seen there? What stands before the sea is nearer than its level; the further out, the rougher that is known
         float near = float(w.x), off = abs(near * far - 1.0), is = far < 150.0 ? 1.0 - smoothstep(0.030, 0.065, off) : (far < 400.0 ? 1.0 - smoothstep(0.12, 0.25, off) : 1.0 - smoothstep(0.0025, 0.0040, near)); if (is <= 0.004 && float(mean.a) >= u.live.z) return o; float2 at = (p - u.place.xy) * u.place.zw;          // (most of the frame: road, plants, sky)
         float D = float(shore.sample(ss, at).r) * 80.0; float3 seen = float3(mean.rgb);
-        if (mean.a <= 0.0h || (float(mean.a) < u.live.z && D > 8.0)) { is = 1.0; seen = float3(map.sample(sm, at, level(2.0)).rgb); const float known = smoothstep(-212.0, -180.0, p.x) * smoothstep(3442.0, 3455.0, p.y) * (1.0 - smoothstep(4540.0, 4558.0, p.y)); if (u.live.w > 1.5 && known < 1.0) seen = mix(wt_far(normalize(v)), seen, known); }
+        if (mean.a <= 0.0h || (float(mean.a) < u.live.z && D > 8.0 && pb_wet(seen) * wt_own(far, u) < 0.5)) { is = 1.0; seen = float3(map.sample(sm, at, level(2.0)).rgb); const float known = smoothstep(-212.0, -180.0, p.x) * smoothstep(3442.0, 3455.0, p.y) * (1.0 - smoothstep(4540.0, 4558.0, p.y)); if (u.live.w > 1.5 && known < 1.0) seen = mix(wt_far(normalize(v)), seen, known); }
         else is *= pb_wet(seen) * wt_sea_only(seen, p, dx, dy, D, u, map);          // (a guess at what lies behind something, over water: water)
         is *= smoothstep(0.0, 1.5, D) * u.live.x; if (is <= 0.004) return o;
         float3 c = wt_water(v, p, dx, dy, D, seen, u, map); o.mean = half4(half3(mix(seen, c, is)), mean.a > 0.0h ? mean.a : 1.0h); return o; }
@@ -1716,8 +1728,9 @@ final class Playback {
         let breeze: Float = way.still ? 0 : (oldWind ? 1 : air), tide: Float = way.still ? 0 : swellNow; let calm: Bool = breeze < 0.01, flat: Bool = tide < 0.01
         let gust: SIMD4<Float> = windSays          // (u.q in pf_at)
         let laid: Bool = seaFast && seaIn > 0 && !shot && !flat && seaSheet != nil && !way.depth16 && ringNow == nil          // (the live sea comes over the pictures' own, which then lies still)
+        let unclouded: Float = Playback.seaSquares ? 0 : 1e-6          // (pf_edge_f)
         func uniforms(_ v: View, vp m: simd_float4x4, from z0: Float, over z1: Float) -> U {
-            return U(vp: m, pos: SIMD4<Float>(v.pos * inchesPerMetre, 1), right: SIMD4<Float>(v.right, 0), up: SIMD4<Float>(v.up, 0), forward: SIMD4<Float>(v.forward, 0),
+            return U(vp: m, pos: SIMD4<Float>(v.pos * inchesPerMetre, 1), right: SIMD4<Float>(v.right, 0), up: SIMD4<Float>(v.up, unclouded), forward: SIMD4<Float>(v.forward, 0),
                      size: SIMD4<Float>(Float(size.0), Float(size.1), tanH, tanV), p: SIMD4<Float>(grow, z0, z1, 12), q: SIMD4<Float>(1, 0, 0, 0), r: SIMD4<Float>(clock, v.pos.z - 1.9, breeze, laid ? tide * (1 - seaIn) : tide))
         }
         func say(_ u: inout U) { enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1) }
@@ -2614,7 +2627,8 @@ final class Playback {
     }
     private func warmShots(_ format: MTLPixelFormat) {
         guard !ringOld, let lib = library else { return }
-        let kinds: [(String, String)] = [("pf_still", "sh_plain_f"), ("pf_wind", "sh_plain_f"), ("pf_sea", "sh_sea_f"), ("pf_cut", "sh_cut_f"), ("pf_cutwind", "sh_cut_f"), ("pf_back", "sh_back_f"), ("pf_cut", "sh_edge_f"), ("pf_cutwind", "sh_edge_f")]
+        let cut: String = LaunchArgs.all.contains("-no-under") ? "sh_cut_f" : "sh_under_f"
+        let kinds: [(String, String)] = [("pf_still", "sh_plain_f"), ("pf_wind", "sh_plain_f"), ("pf_sea", "sh_sea_f"), ("pf_cut", cut), ("pf_cutwind", cut), ("pf_back", "sh_back_f"), ("pf_cut", "sh_edge_f"), ("pf_cutwind", "sh_edge_f")]
         let tile: [MTLPixelFormat] = [format, .rgba16Float, .rgba8Unorm, .rg16Float]; var made: [Int: MTLRenderPipelineState] = [:]
         func build(_ vert: String, _ frag: String, rim: Bool, writes: [Int]) throws -> MTLRenderPipelineState {
             var r: Bool = rim, no: Bool = false; let cv = MTLFunctionConstantValues(); cv.setConstantValue(&r, type: .bool, index: 4); cv.setConstantValue(&no, type: .bool, index: 5)

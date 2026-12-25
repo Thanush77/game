@@ -121,6 +121,8 @@ final class RealCar {
         if let x = one ?? two ?? any { let q: Pano = one != nil ? panos[a] : panos[b]; stand(p, q, q, known: one != nil || two != nil); return (x, x, 0) }; return nil
     }
 
+    /// 1: the mirrors show what the driver sees in them (rz_rear). -mirrors-plain: what the glass gives back to the camera, as before.
+    private static let rear: Float = LaunchArgs.all.contains("-mirrors-plain") ? 0 : 1
     struct U {
         var body: simd_float4x4; var wheelX, wheelY, wheelZ, wheelAt, headX, headY, headZ, headAt, frame, eye, sun, turn, nowU, nowV, lamp, gives, shadeX, shadeY, shadeZ: SIMD4<Float>; var stand: simd_float4x4; var spin, steer, axle0, axle1, axle2, axle3, offA, offB: SIMD4<Float>
     }
@@ -132,12 +134,13 @@ final class RealCar {
         let turn: Float = RealCar.wheelTurn(0.5 * (CarBody.steer.x + CarBody.steer.y), most: most); let w = turned(wheelAxis, -turn)
         let at: Float = max(0, min(Float(frames) - 1.001, (turn / most * 0.5 + 0.5) * Float(frames - 1))); let whole: Float = floor(at)
         // the head looks a little into the bend, and goes the other way when the car pushes him
+        let mirrorsAndLight: Float = RealCar.rear + (litAll ? 2 : 0)
         let q: SIMD3<Float> = RealCar.sway; let hz = turned(SIMD3<Float>(0, 0, 1), q.z), hy = turned(SIMD3<Float>(0, 1, 0), q.x), hx = turned(SIMD3<Float>(1, 0, 0), -q.y)
         func times(_ a: [SIMD4<Float>], _ b: [SIMD4<Float>]) -> [SIMD4<Float>] { return a.map { r in b[0] * r.x + b[1] * r.y + b[2] * r.z } }; let h = times(times(hy, hx), hz)
         // the sun's view of the car: a square of 5.1 m
         let up: SIMD3<Float> = abs(sun.z) > 0.95 ? SIMD3<Float>(1, 0, 0) : SIMD3<Float>(0, 0, 1); let X: SIMD3<Float> = simd_normalize(simd_cross(up, sun)), Y: SIMD3<Float> = simd_cross(sun, X), mid = SIMD3<Float>(0.15, 0, 0.55), e: Float = 1 / 2.55, d: Float = 1 / 5.4
         return U(body: body, wheelX: w[0], wheelY: w[1], wheelZ: w[2], wheelAt: SIMD4<Float>(wheelAt, 0), headX: h[0], headY: h[1], headZ: h[2], headAt: SIMD4<Float>(head.x, head.y, head.z - 0.03, 0), frame: SIMD4<Float>(whole, at - whole, 0, Float(armCount)),
-                 eye: SIMD4<Float>(eye, 0), sun: SIMD4<Float>(sun, shines ? 1 - RealCar.cloud : 0), turn: SIMD4<Float>(cos(yaw), sin(yaw), between, 1 - 0.22 * RealCar.cloud), nowU: road.nowU, nowV: road.nowV, lamp: lamps, gives: SIMD4<Float>(2.2, 2.07, 2.0, litAll ? 1 : 0),
+                 eye: SIMD4<Float>(eye, 0), sun: SIMD4<Float>(sun, shines ? 1 - RealCar.cloud : 0), turn: SIMD4<Float>(cos(yaw), sin(yaw), between, 1 - 0.22 * RealCar.cloud), nowU: road.nowU, nowV: road.nowV, lamp: lamps, gives: SIMD4<Float>(2.2, 2.07, 2.0, mirrorsAndLight),
                  shadeX: SIMD4<Float>(X * e, -simd_dot(X, mid) * e), shadeY: SIMD4<Float>(Y * e, -simd_dot(Y, mid) * e), shadeZ: SIMD4<Float>(-sun * d, 0.5 + simd_dot(sun, mid) * d), stand: stand, spin: spin, steer: SIMD4<Float>(cos(CarBody.steer.x), sin(CarBody.steer.x), cos(CarBody.steer.y), sin(CarBody.steer.y)), axle0: axles[0], axle1: axles[1], axle2: axles[2], axle3: axles[3], offA: offA, offB: offB)
     }
     // ---- The car that stands is not drawn afresh 120 times a second (25 December): what the last picture was drawn from is kept, and as long as nothing in it has changed by more than nobody can see (a
@@ -216,7 +219,7 @@ final class RealCar {
     struct RZA { short4 at; short4 n; };
     //<lit>
     // eye: the camera in the leaning body's axes, w: the clock; sun: toward the sun there, w: 1 it shines; turn: from the body's axes to the panorama's (cos, sin of the car's heading), z: the mix of the two panoramas, w: their brightness;
-    // nowU, nowV: the map of the road's sun; lamp: how bright the tail lamps, the rain lamp, how hot the discs in front and behind; what the sun gives (rgb over pi; w: 1 asks for the sun's shadow everywhere); shadeX, Y, Z: the map of depth from the sun
+    // nowU, nowV: the map of the road's sun; gives.w: 1: the mirrors as the driver sees them, 2 more: asks for the sun's shadow everywhere (-car-lit-all); lamp: how bright the tail lamps, the rain lamp, how hot the discs in front and behind; what the sun gives (rgb over pi); shadeX, Y, Z: the map of depth from the sun
     struct RZU { float4x4 body; float4 wheelX; float4 wheelY; float4 wheelZ; float4 wheelAt; float4 headX; float4 headY; float4 headZ; float4 headAt; float4 frame; float4 eye; float4 sun; float4 turn; float4 nowU; float4 nowV; float4 lamp; float4 gives; float4 shadeX; float4 shadeY; float4 shadeZ; float4x4 stand; float4 spin; float4 steer; float4 axle[4]; float4 offA; float4 offB; };
     struct RZP { float3 at; float3 n; float3 v; float3 light; float open; float lit; float wide; int part; };          // a point: its place, its normal, toward the camera, the light that reaches it, how open it lies, how much of the sun, how much the mirrored direction turns from pixel to pixel
     static inline float rz_fresnel(float c) { float m = 1.0 - c; float m2 = m * m; return m2 * m2 * m; }
@@ -239,8 +242,17 @@ final class RealCar {
     static inline float rz_sharp(float rough) { return rough < 0.1 ? rough * 10.0 : rough < 0.2 ? 1.0 + (rough - 0.1) * 10.0 : rough < 0.35 ? 2.0 + (rough - 0.2) / 0.15 : rough < 0.55 ? 3.0 + (rough - 0.35) * 5.0 : 4.0 + min((rough - 0.55) * 4.0, 1.0); }          // (which level of a panorama is as soft as this)
     static inline float rz_glint(float3 n, float3 h, float a2) { float c = max(dot(n, h), 0.0), d = c * c * (a2 - 1.0) + 1.0; return a2 / max(3.14159 * d * d, 1e-6); }
     static inline float3 rz_high(float3 c) { float p = max(c.x, max(c.y, c.z)); return c * (1.0 + 1.1 * smoothstep(0.55, 1.30, p)); }          // (the panorama's brightest greys stand for more light than they can hold)
+    /// The mirrors (25 December): what the driver sees in them. Their glass is set for his eyes, so a camera behind the car would see across the car into it, and until now it saw the hill in the sea side's mirror and the sea in the hill side's, straight through
+    /// the body. Now each place of the glass shows what it shows the man at the wheel: the road he has left, the right way round for a mirror, from the panoramas of this place, a little domed (3 m) as such glasses are.
+    static inline float3 rz_rear(RZP p, constant RZU &u, RZENV) {
+        float side = p.at.y < 0.0 ? -1.0 : 1.0; float3 n = normalize(float3(-0.696, side * -0.711, -0.101) + (p.at - float3(0.3635, side * 0.9885, 0.909)) * 0.33), d = reflect(normalize(p.at - float3(0.40, 0.0, 0.765)), n);
+        // (looked up from where the panorama's camera stood, not from the glass: a metre to the side would bend every palm and pole at the horizon; what the car has moved since is taken in as on the paint: the road, or something forty metres off)
+        float2 g = float2(d.x * u.turn.x - d.y * u.turn.y, d.x * u.turn.y + d.y * u.turn.x) / max(-d.z / 0.75, 0.025); float up = d.z / max(-d.z / 0.75, 0.025), on = u.offA.w > 0.5 ? 1.0 : 0.0;
+        float3 back = normalize(float3(g.x + u.offA.x * on, g.y + u.offA.y * on, up)), wb = normalize(float3(g.x + u.offB.x * on, g.y + u.offB.y * on, up));
+        float over = p.wide * length(u.eye.xyz - p.at) * 1.7; return rz_high(rz_env2(back, wb, clamp(0.8 * log2(max(over * 244.5, 1.0)), 0.0, 1.3), u, RZTEX)) * float3(0.80, 0.83, 0.84);          // (244.5: a panorama's pixels to a radian)
+    }
     static inline float3 rz_lit(RZP p, float4 ma, float4 mb, constant RZU &u, RZENV) {
-        float3 n = p.n, v = p.v; float c = clamp(dot(n, v), 0.02, 1.0); float rough = ma.w, metal = mb.x, coat = mb.y; bool inside = p.part >= 8 && p.part < 12;
+        float3 n = p.n, v = p.v; if (ma.w < 0.025 && mb.x > 0.95 && (p.part == 2 || p.part == 3) && fmod(u.gives.w, 2.0) > 0.5) return rz_rear(p, u, RZTEX); float c = clamp(dot(n, v), 0.02, 1.0); float rough = ma.w, metal = mb.x, coat = mb.y; bool inside = p.part >= 8 && p.part < 12;
         float3 base = ma.xyz;
         if (mb.w > 4.5) { float3 w = p.at / 0.005; float t = floor(w.x + w.z) + floor(w.y - w.z); t = t - 4.0 * floor(t / 4.0); float far = clamp(p.wide * 12.0, 0.0, 1.0); float k = mix(t < 1.5 ? 1.7 : 0.6, 1.1, far); base = base * k; }          // carbon: a twill of 5 mm tows
         if (mb.w > 5.5 && mb.w < 6.5) {          // midnight blue: the flakes in it bright blue where they face the eye, near black where they do not; two satin stripes
@@ -296,9 +308,9 @@ final class RealCar {
         float3 n = normalize(in.n + 1e-6); if (dot(n, g) < 0.0) n = -n; float c = dot(n, p.v); if (c < 0.03) n = normalize(n + p.v * (0.03 - c)); p.n = n; p.light = in.l.xyz; p.open = in.l.w;
         float3 r = reflect(-p.v, n), a = dfdx(r), b = dfdy(r); p.wide = sqrt(max(dot(a, a), dot(b, b)));
         // (turned away from the sun its light counts for nothing in rz_lit and rz_pane: five looks at the maps for nothing on half of the car. gives.w: -car-lit-all)
-        if (u.gives.w < 0.5 && (u.sun.w <= 0.0 || dot(n, u.sun.xyz) <= 0.0)) { p.lit = 0.0; return p; }
+        if (u.gives.w < 1.5 && (u.sun.w <= 0.0 || dot(n, u.sun.xyz) <= 0.0)) { p.lit = 0.0; return p; }
         float3 q = in.at + g * (0.004 + 0.010 * (1.0 - abs(dot(g, u.sun.xyz)))); float4 w = rz_sunward(q, u); float2 uv = float2(0.5 + 0.5 * w.x, 0.5 - 0.5 * w.y); float2 o = float2(1.1 / 1024.0, 0.45 / 1024.0);
-        if (in.part >= 12 && in.part < 20 && u.spin.z > 0.2 && u.gives.w < 0.5) p.lit = shade.sample_compare(asks, uv, w.z, level(0.0));          // (a wheel that turns fast, four times over in every pixel: one look, its edge runs together with the next anyway)
+        if (in.part >= 12 && in.part < 20 && u.spin.z > 0.2 && u.gives.w < 1.5) p.lit = shade.sample_compare(asks, uv, w.z, level(0.0));          // (a wheel that turns fast, four times over in every pixel: one look, its edge runs together with the next anyway)
         else p.lit = 0.25 * (shade.sample_compare(asks, uv + o, w.z, level(0.0)) + shade.sample_compare(asks, uv - o, w.z, level(0.0)) + shade.sample_compare(asks, uv + float2(-o.y, o.x), w.z, level(0.0)) + shade.sample_compare(asks, uv + float2(o.y, -o.x), w.z, level(0.0)));
         if (u.nowU.x != 0.0 || u.nowU.y != 0.0) { float4 k = float4(in.at, 1.0); p.lit *= float(road.sample(s, float2(dot(u.nowU, k), dot(u.nowV, k)), level(0.0)).r); } return p;
     }

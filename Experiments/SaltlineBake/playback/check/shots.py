@@ -1,11 +1,11 @@
 """SALTLINE: the phone's all-round frame on the CPU, rule by rule as in Playback.swift (chooseShots, sh_*, wt_frag without the waves), out of the phone's own files; for looking at single pictures' shares, marks and the sea's squares.
   gcc -O3 -march=native -ffast-math -fopenmp -shared -fPIC shots.c -o /tmp/shotsc.so -lm; SIMSO=/tmp/shotsc.so SEA=map.png,shore.png python3 -c "from shots import *; c=cam(6314.8,95); pk,t=choose(c,24); mean,mw,cost=shots2(c,pk,t,('tags','tags-1'),20); cv2.imwrite('a.jpg',water(c,mean,mw)[0])"
-RULE 3, FARSEA, FLOOR .035, FE 24, shots2(.., 20): as since 25 December, 07:00; RULE 0, FLOOR 0, shots2(.., -1): before. The folders are those of the cloud machine (/tmp/ring: packs; FD: the views down the road). Not in it: the road's sheet, wind, waves."""
+RULE 7, FARSEA, NEARSEA .85, FLOOR .035, FE 24, shots2(.., 20): as since 25 December, 09:00 (07:00: RULE 3, NEARSEA 0); RULE 0, FLOOR 0, shots2(.., -1): before. The folders are those of the cloud machine (/tmp/ring: packs; FD: the views down the road). Not in it: the road's sheet, wind, waves."""
 import sys,os,json,math,ctypes,numpy as np,cv2,collections
 os.environ['ASTC_BIN']='/tmp/cab/astcenc'; PB='/home/claude/w/shadow/Experiments/SaltlineBake/playback'; sys.path.insert(0,PB); import ring_c as C, ring as R
 QT=C.QT; f=ctypes.c_float; i32=ctypes.c_int; L=ctypes.CDLL(os.environ.get('SIMSO','/tmp/shotsc.so')); P=C.ptr
 class Set(ctypes.Structure): _fields_=[('M',f*9),('t',f*3),('pos',f*3),('F',f*3),('R',f*3),('Up',f*3),('tanH',f),('tanV',f),('f',f),('sc',f),('loss',f),('open',f),('openz',f),('ground',f),('VW',i32),('VH',i32),('W',i32),('H',i32),('front',i32),('n',i32),('level',i32),('rule',i32),('clock',f),('cloud',f)]
-CLOCK=0.; CLOUD=.8; RULE=0; FARSEA=False
+CLOCK=0.; CLOUD=.8; RULE=0; FARSEA=False; NEARSEA=0.; NF=120.
 K_=np.array([[0.6297, 0.5855, 0.5572], [-1.3978, 0.5341, 2.5679], [0.1713, -0.451, -1.2749], [0.0744, 0.0634, 0.0675], [0.2073, 0.2437, 0.3253], [0.0608, 0.0317, -0.0478]])*255
 def farsea(v): u=v/np.linalg.norm(v,axis=-1,keepdims=True); el=np.clip(-u[...,2],0,.12); s=u@np.array([-.37489,.55580,.74198]); return np.stack([np.ones_like(el),el,np.sqrt(el),s,s*s,s**3],-1)@K_
 S='/mnt/user-data/uploads/game/Reports/local/saltline-small/saltline047c416.stream/playback-car/'; O='/mnt/user-data/outputs/saltline-src/'
@@ -13,7 +13,7 @@ J=json.load(open('/tmp/ring/fw/index.all')); FD=lambda n:next((d for d in ('/tmp
 RG={}
 for d in ('pk','pk61'):
     for v in json.load(open('/tmp/ring/%s/index.json'%d))['views']: RG.setdefault(v['name'],dict(v,d='/tmp/ring/%s/'%d))
-RG=list(RG.values()); FAR=[dict(v,d='/tmp/ring/pk60/') for v in json.load(open('/tmp/ring/pk60/index.json'))['views']]
+RG=list(RG.values()); FAR=[dict(v,d='/tmp/ring/pk60/') for v in json.load(open('/tmp/ring/pk60/index.json'))['views']] if os.path.exists('/tmp/ring/pk60/index.json') else []
 TB={}
 def tags(d,n,sets):
     if n not in TB: b=np.fromfile((S if n=='tags' else O)+n+'.bin',np.uint8); TB[n]=(b,json.load(open((S if n=='tags' else O)+n+'.json')))
@@ -84,5 +84,5 @@ def water(c,mean,mw,rule=None):
     seen=mean[...,:3].copy(); m2=bil(MAP[2],(p[...,0]+254)/.6-.5,(p[...,1]-3440)/.6-.5); wet=np.maximum(ss(.03,.10,(seen[...,0]-seen[...,2])/255),ss(.70,.85,seen.min(-1)/255)); a=mean[...,3]
     if rule: is_,seen=rule(c,locals())
     else:
-        g=((a<=0)|((a<TH)&(D>8)))&(v[...,2]<=-1.2e-3); KN=ss(-212,-180,p[...,0])*ss(3442,3455,p[...,1])*(1-ss(4540,4558,p[...,1])); m2=(farsea(v)+(m2-farsea(v))*KN[...,None]) if FARSEA else m2; seen=np.where(g[...,None],m2,seen); is_=np.where(g,1,is_*wet)
-    is_=is_*ss(0,1.5,D)*(v[...,2]<=-1.2e-3); kn=ss(-212,-180,p[...,0])*ss(3442,3455,p[...,1])*(1-ss(4540,4558,p[...,1])); m0=bil(MAP[0],(p[...,0]+254)/.15-.5,(p[...,1]-3440)/.15-.5); base=seen+(m0-seen)*kn[...,None]; q=p-np.array([6.2,4.4])*CLOCK; x,y=q[...,0],q[...,1]; n=np.sin(.023*x+1.4*np.sin(.017*y+.6))+np.sin(.027*y-1.2*np.sin(.019*x+1.9))+.45*np.sin(.071*x+.053*y+1.1*np.sin(.041*y)); base=base*(1-(CLOUD*ss(.35,1.25,n))[...,None]*np.array([.20,.26,.30])); return np.clip(seen+(base-seen)*is_[...,None],0,255).astype(np.uint8),is_,D,far
+        own=NEARSEA*(1-ss(NF,2*NF,far)); g=((a<=0)|((a<TH)&(D>8)&(wet*own<.5)))&(v[...,2]<=-1.2e-3); KN=ss(-212,-180,p[...,0])*ss(3442,3455,p[...,1])*(1-ss(4540,4558,p[...,1])); m2=(farsea(v)+(m2-farsea(v))*KN[...,None]) if FARSEA else m2; seen=np.where(g[...,None],m2,seen); is_=np.where(g,1,is_*wet)
+    is_=is_*ss(0,1.5,D)*(v[...,2]<=-1.2e-3); kn=ss(-212,-180,p[...,0])*ss(3442,3455,p[...,1])*(1-ss(4540,4558,p[...,1])); m0=bil(MAP[0],(p[...,0]+254)/.15-.5,(p[...,1]-3440)/.15-.5); kn=kn*(1-NEARSEA*(1-ss(NF,2*NF,far))); base=seen+(m0-seen)*kn[...,None]; q=p-np.array([6.2,4.4])*CLOCK; x,y=q[...,0],q[...,1]; n=np.sin(.023*x+1.4*np.sin(.017*y+.6))+np.sin(.027*y-1.2*np.sin(.019*x+1.9))+.45*np.sin(.071*x+.053*y+1.1*np.sin(.041*y)); base=base*(1-(CLOUD*ss(.35,1.25,n))[...,None]*np.array([.20,.26,.30])); return np.clip(seen+(base-seen)*is_[...,None],0,255).astype(np.uint8),is_,D,far
