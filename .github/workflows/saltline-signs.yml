@@ -17,7 +17,7 @@ jobs:
           pip3 install --break-system-packages -q numpy opencv-python-headless scipy
           A=$(curl -sSL -H "Authorization: Bearer ${{ github.token }}" https://api.github.com/repos/ARM-software/astc-encoder/releases/latest | python3 -c "import json,sys;print([a['browser_download_url'] for a in json.load(sys.stdin)['assets'] if 'linux-x64' in a['name']][0])")
           curl -sSL -o ~/a.zip "$A"; mkdir -p ~/a; unzip -q -o ~/a.zip -d ~/a; export ASTC_BIN=$(find ~/a -type f -name 'astcenc-avx2' | head -1); chmod +x $ASTC_BIN
-          python3 Experiments/SaltlineBake/playback/signs.py part ${{ matrix.i }} 19 ~/out https://github.com/${{ github.repository }}.git $(cat Experiments/JSNOWCells/check/sim/PACKS)
+          python3 Experiments/SaltlineBake/playback/signs.py part ${{ matrix.i }} 19 ~/out https://github.com/${{ github.repository }}.git $(sed -n 2p Experiments/JSNOWCells/check/sim/PACKS)
       - uses: actions/upload-artifact@v4
         with: { name: 'part-${{ matrix.i }}', path: ~/out, retention-days: 7 }
   join:

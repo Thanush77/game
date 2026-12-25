@@ -2372,7 +2372,7 @@ final class DriveMode {
                 let rise: Float = z1 - car.z; let toLeft: SIMD2<Float> = SIMD2<Float>(-sin(yaw1), cos(yaw1)); let spot: SIMD2<Float> = mid + toLeft * across; smoke.carry(car.pos.x, car.pos.y, car.z, spot.x, spot.y, z1, turn)
                 car.pos = mid + SIMD2<Float>(-sin(yaw1), cos(yaw1)) * across; car.yaw += turn; car.z = z1; car.pitch += climb1 - was.climb; routeIndex = k
                 chase.carry(turn, rise, climb1 - was.climb); camHd += turn; camPos = .zero; camLook = .zero; marks.lift()
-                SLFlow.shared.crossed(late: Double((past + 0.6) / max(car.u, 1))); SLDissolve.shared.begin(0.4)      // the lap line; the old place dissolves into the new
+                SLFlow.shared.crossed(late: Double((past + 0.6) / max(car.u, 1))); SLDissolve.shared.begin(Playback.shared?.joined ?? false ? 0.12 : 0.4)      // the lap line; the old place dissolves into the new
                 if !auto, rounds, timing {                                 // a lap: its time, and on without a pause
                     lastTime = lapClock; lapShown = 5; if wholeLap, best == nil || lapClock < (best ?? 0) { best = lapClock; UserDefaults.standard.set(lapClock, forKey: bestKey) }
                     lapClock = 0; wholeLap = true
