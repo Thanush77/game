@@ -32,7 +32,7 @@ class Tape:
     def note(s, what, level, why): s.events.append((s.t, what, level, why))
     def frame(s, c, th, br, side=0.0, along=0.0, gravel=0, waiting=False, wet=0.3):
         """DriveMode.advance's and Alive.step's lines for the sound"""
-        w = np.zeros(24, np.float32); old = s.old; sp = math.hypot(c.u, c.v); w[21] = 0 if old else 1; w[22] = 0 if old or s.hum else 1; load = 0 if waiting else c.pull; lead = 0.0
+        w = np.zeros(24, np.float32); old = s.old; sp = math.hypot(c.u, c.v); w[21] = 0 if old else 1; w[22] = 0 if old or s.hum else 1; w[23] = 0 if old else 1; load = 0 if waiting else c.pull; lead = 0.0
         w[0] = c.rpm; w[1] = load; w[2] = sp; w[3] = ds.squeal(c, sp); w[4] = wet; w[5] = 1; w[7] = c.scrape; w[8] = c.railSide; w[9] = abs(c.u) / 0.3597 / 6.2832 * 3.65; w[10] = c.absOn; w[14] = br * min(1, sp / 4); w[16] = 0.85 if old else (0.45 if s.hum else 0)
         if not old: w[3] = squeal(c, sp)
         w[18] = max(1, min(12, 5.52 + side - 1.8)); w[19] = max(1, min(12, 5.52 - side + 1.8)); g = int(c.gear); was = s.gear; s.gear = g; bang = 0.0

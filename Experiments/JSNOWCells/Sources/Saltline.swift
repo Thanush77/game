@@ -557,6 +557,7 @@ final class SLSteer {
     /// Where the thumb is on the sliding pad: -1 (left) to 1 (right).
     var thumb: Float = 0
     private let motion = CMMotionManager(); private var now: Float = 0
+    static let quick: Bool = DriveCar.feel("-feel-old")
     /// Steering for this frame, 1 full left to -1 full right (as DriveMode takes it).
     func step(_ dt: Float) -> Float {
         let s = SLSettings.shared; let flow = SLFlow.shared
@@ -578,7 +579,9 @@ final class SLSteer {
                 want = Float(max(-1, min(1, free / most)))
             }
         }
-        now += (want - now) * (1 - exp(-dt * 18))
+        // (the pad: the wheel is where the thumb is within three frames; let go, it runs back to the middle as a wheel does, in a fifth of a second. Until 25 December 18 both ways.)
+        let byPad: Bool = s.steer == 1 && SLSteer.quick, outward: Bool = abs(want) > abs(now) || want * now < 0; let pace: Float = byPad ? (outward ? 45 : 20) : 18
+        now += (want - now) * (1 - exp(-dt * pace)); if byPad, want == 0, abs(now) < 0.004 { now = 0 }
         return -now
     }
 }
@@ -910,9 +913,17 @@ struct SLArrows: View {
 }
 /// A pad the thumb slides on: the further from where it was put down, the more the wheels turn.
 struct SLSlide: View {
-    let k: Double; let z: CGFloat
-    @GestureState private var at: CGFloat? = nil
+    let k: Double; let z: CGFloat; var touch: Bool = true
+    @GestureState private var dragged: CGFloat? = nil
+    @State private var under: CGFloat? = nil
+    private var at: CGFloat? { return SLSteer.quick ? under : dragged }
     var body: some View {
+        if SLSteer.quick {
+            pad.overlay { if touch { SLSlideTouch(reach: 62 * z) { x in under = x }.accessibilityElement().accessibilityLabel("Steering pad, slide left or right").accessibilityAddTraits(.allowsDirectInteraction) } }
+                .onDisappear { SLSteer.shared.thumb = 0 }.padding(-18)
+        } else { slow }
+    }
+    private var pad: some View {
         let w: CGFloat = 170 * z, h: CGFloat = 70 * z; let knob: CGFloat = (at ?? 0) * (w / 2 - 34 * z)
         return ZStack {
             SLKey(w: w, h: h, cut: SLCut(c: 14 * z), down: false, k: k) {
@@ -923,12 +934,35 @@ struct SLSlide: View {
             }
             SLKey(w: 54 * z, h: h - 12, cut: SLCut(c: 10 * z), down: at != nil, k: k * 1.4) { Rectangle().fill(SL.line).frame(width: 3, height: 24 * z) }.offset(x: knob)
         }.padding(18).contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 0).updating($at) { v, s, _ in s = max(-1, min(1, v.translation.width / (62 * z))) })
-            .onChange(of: at) { _, now in SLSteer.shared.thumb = Float(now ?? 0) }
+    }
+    /// As it was until 25 December (-feel-old): the thumb's place came by way of the screen's own next drawing, a frame later.
+    private var slow: some View {
+        pad.gesture(DragGesture(minimumDistance: 0).updating($dragged) { v, s, _ in s = max(-1, min(1, v.translation.width / (62 * z))) })
+            .onChange(of: dragged) { _, now in SLSteer.shared.thumb = Float(now ?? 0) }
             .onDisappear { SLSteer.shared.thumb = 0 }
             .accessibilityElement().accessibilityLabel("Steering pad, slide left or right").accessibilityAddTraits(.allowsDirectInteraction)
             .padding(-18)
     }
+}
+/// The pad's own touch piece: where the thumb is goes to the wheel in the touch itself, and the next frame drives by it.
+final class SLSlideView: UIView {
+    var reach: CGFloat = 62; var shown: ((CGFloat?) -> Void)?; private var finger: UITouch?; private var from: CGFloat = 0
+    override init(frame: CGRect) { super.init(frame: frame); isMultipleTouchEnabled = false; backgroundColor = .clear }
+    required init?(coder: NSCoder) { super.init(coder: coder) }
+    private func put(_ x: CGFloat?) { SLSteer.shared.thumb = Float(x ?? 0); shown?(x) }
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) { guard finger == nil, let t = touches.first else { return }; finger = t; from = t.location(in: self).x; put(0) }
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        guard let t = finger, touches.contains(t) else { return }
+        let gone: CGFloat = t.location(in: self).x - from; put(max(-1, min(1, gone / max(1, reach))))
+    }
+    private func done(_ touches: Set<UITouch>) { guard let t = finger, touches.contains(t) else { return }; finger = nil; put(nil) }
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) { done(touches) }
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { done(touches) }
+}
+struct SLSlideTouch: UIViewRepresentable {
+    let reach: CGFloat; let shown: (CGFloat?) -> Void
+    func makeUIView(context: Context) -> SLSlideView { let v = SLSlideView(frame: .zero); v.reach = reach; v.shown = shown; return v }
+    func updateUIView(_ v: SLSlideView, context: Context) { v.reach = reach; v.shown = shown }
 }
 /// Brake and throttle, under one touch piece (DriveKeys). first: the one on the left ("BRAKE", or "GAS" when the pedals are on the left side).
 struct SLPedals: View {
@@ -977,7 +1011,7 @@ struct SLHud: View {
             pauseKey.offset(x: size.width - side - 52, y: 0)
             if !flow.pad {
                 if set.steer == 0 { SLArrows(game: game, k: k, z: z, touch: touch, reach: steerReach).offset(x: steerX, y: steerY) }
-                else if set.steer == 1 { SLSlide(k: k, z: z).offset(x: steerX, y: slideY) }
+                else if set.steer == 1 { SLSlide(k: k, z: z, touch: touch).offset(x: steerX, y: slideY) }
                 SLPedals(game: game, gasFirst: set.pedalsLeft == 1, k: k, z: z, touch: touch, reach: pedalReach).offset(x: pedalX, y: pedalY)
             }
             SLMessages(flow: flow, size: size, side: side)
