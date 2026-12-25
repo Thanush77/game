@@ -611,6 +611,47 @@ final class TelegramLink: ObservableObject {
     }
 }
 
+/// SALTLINE's packs in Saved Messages (Store.swift, StoreScreen.swift). What is there is read from the chat itself each time, so it is right on another phone and after a reinstall too, and
+/// Telegram's references to the files are fresh. Only messages with the caption "HALLOW · <name>" whose name begins with the prefix are looked at.
+extension TelegramLink {
+    struct Kept { let file: Int, bytes: Int }
+    func kept(prefix: String, completion: @escaping ([String: Kept]?) -> Void) {
+        DispatchQueue.main.async { [self] in
+            guard step == .ready else { completion(nil); return }
+            openSaved { [self] in
+                var found: [String: Kept] = [:], pages = 0
+                func page(_ from: Int64) {
+                    send(["@type": "searchChatMessages", "chat_id": savedChat, "query": "", "from_message_id": from, "offset": 0, "limit": 100, "filter": ["@type": "searchMessagesFilterDocument"]]) { r in
+                        guard r["@type"] as? String != "error" else { NSLog("CELLS STORE search failed %@", (r["message"] as? String) ?? ""); completion(nil); return }
+                        for m in (r["messages"] as? [[String: Any]]) ?? [] {
+                            guard m["sending_state"] == nil, let c = m["content"] as? [String: Any], c["@type"] as? String == "messageDocument", let cap = (c["caption"] as? [String: Any])?["text"] as? String, cap.hasPrefix("HALLOW · " + prefix),
+                                  let d = (c["document"] as? [String: Any])?["document"] as? [String: Any], let id = (d["id"] as? NSNumber)?.intValue, let n = (d["size"] as? NSNumber)?.intValue else { continue }
+                            let name = String(cap.dropFirst("HALLOW · ".count)); if found[name] == nil { found[name] = Kept(file: id, bytes: n) }          // (the newest first)
+                        }
+                        let next: Int64 = (r["next_from_message_id"] as? NSNumber)?.int64Value ?? 0; pages += 1
+                        if next == 0 || pages >= 400 { completion(found) } else { page(next) }
+                    }
+                }
+                page(0)
+            }
+        }
+    }
+    /// One file straight to `to`; TDLib's own copy is let go, so nothing lies on the phone twice. A fetch that was broken off goes on where it was.
+    func bring(_ k: Kept, to: URL, completion: @escaping (Bool) -> Void) {
+        DispatchQueue.main.async { [self] in
+            guard step == .ready else { completion(false); return }
+            send(["@type": "downloadFile", "file_id": k.file, "priority": 32, "offset": 0, "limit": 0, "synchronous": true]) { [self] r in
+                let local = r["local"] as? [String: Any]
+                guard let path = local?["path"] as? String, !path.isEmpty, (local?["is_downloading_completed"] as? Bool) == true else { NSLog("CELLS STORE fetch failed %@", (r["message"] as? String) ?? "not whole"); completion(false); return }
+                DispatchQueue.global(qos: .userInitiated).async { [self] in
+                    try? FileManager.default.removeItem(at: to); let ok = (try? FileManager.default.copyItem(at: URL(fileURLWithPath: path), to: to)) != nil
+                    DispatchQueue.main.async { [self] in send(["@type": "deleteFile", "file_id": k.file]); completion(ok) }
+                }
+            }
+        }
+    }
+}
+
 /// SALTLINE's level in Telegram: a few large pack files (the level's regions joined end to end, about 40 MB each) beside its
 /// small files, instead of one message for each of 500 regions. packs.json says where each region lies in which pack.
 enum LevelPacks {

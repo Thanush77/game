@@ -162,11 +162,13 @@ struct SurfaceInspectionView: View {
     }()
     var body: some Scene {
         WindowGroup {
+            Group {
             if LaunchArgs.all.contains("-inspect-surface") { SurfaceInspectionView() }
             else if LaunchArgs.all.contains("-hallow2") { HallowHome() }
             else if let h = CellsApp.asHallow, let g = CellsApp.hallowGame { LibraryRehearsal(game: g, work: h.work) }
             else if let l = CellsApp.longPlay { RootView(game: l.game).onAppear { l.driver.start() } }
-            else { RootView() }
+            else { SLStoreGate { RootView() } }          // (SALTLINE without its files on this iPhone asks for them first: StoreScreen.swift)
+            }.onOpenURL { SLHome.shared.opened($0) }
         }
     }
 }

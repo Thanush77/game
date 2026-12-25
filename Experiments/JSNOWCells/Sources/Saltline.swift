@@ -1048,7 +1048,7 @@ struct SLHeading: View {
     var body: some View { VStack(alignment: .leading, spacing: 10) { Text(text).font(SL.font(29, .heavy)).foregroundColor(colour).fixedSize(); Rectangle().fill(SL.line).frame(width: w, height: 3) } }
 }
 struct SLPause: View {
-    @ObservedObject var flow: SLFlow; @ObservedObject var clock: SLClock; let game: Game; let size: CGSize; let side: CGFloat
+    @ObservedObject var home = SLHome.shared; @ObservedObject var flow: SLFlow; @ObservedObject var clock: SLClock; let game: Game; let size: CGSize; let side: CGFloat
     var body: some View {
         ZStack(alignment: .topLeading) {
             SL.shade([(0.88, 0), (0.64, 0.34), (0.12, 0.7)])
@@ -1060,7 +1060,7 @@ struct SLPause: View {
                 SLButton(title: "PHOTO") { flow.photo() }
                 HStack(spacing: 10) {
                     SLButton(title: "START SCREEN") { flow.toTitle() }
-                    if game.onExit != nil { SLButton(title: "LIBRARY", w: 150) { game.exit() } }
+                    if game.onExit != nil { SLButton(title: "LIBRARY", w: 150) { game.exit() } } else if home.fromHallow { SLButton(title: "LIBRARY", w: 150) { home.leave() } }
                 }
             }.offset(x: side + 4, y: 34)
             VStack(alignment: .trailing, spacing: 4) {
@@ -1185,6 +1185,7 @@ struct SLSettingsScreen: View {
             row("Speed in") { SLChoice(v: $set.mph, names: ["KM/H", "MPH"]) }
             row("Frame rate") { SLChoice(v: $set.fps, names: ["HIDE", "SHOW"]) }
             row("Best times") { erase }
+            if SLPlace.on { row("Files") { SLButton(title: "TELEGRAM", w: 204, h: 34) { SLStore.shared.open = true; SLBeep.tap() } } }
         }
     }
     private var erase: some View {
@@ -1231,7 +1232,7 @@ struct SLRoot: View {
     }
 }
 struct SLScreens: View {
-    @ObservedObject var flow: SLFlow; @ObservedObject var set: SLSettings; let game: Game; let fault: String; let size: CGSize; let edge: EdgeInsets; var touch = true
+    @ObservedObject var store = SLStore.shared; @ObservedObject var flow: SLFlow; @ObservedObject var set: SLSettings; let game: Game; let fault: String; let size: CGSize; let edge: EdgeInsets; var touch = true
     var body: some View {
         let side: CGFloat = max(20, max(edge.leading, edge.trailing))
         return ZStack(alignment: .topLeading) {
@@ -1243,6 +1244,7 @@ struct SLScreens: View {
                 if flow.phase == .results, let r = flow.result { SLResults(flow: flow, r: r, mph: set.mph == 1, size: size, side: side).transition(.opacity) }
                 if flow.phase == .title { SLTitle(flow: flow, size: size, side: side).transition(.opacity) }
                 if flow.showSettings { SLSettingsScreen(flow: flow, set: set, size: size, side: side) }
+                if store.open { SLStoreScreen(store: store, size: size, side: side) }
             }
         }.frame(width: size.width, height: size.height).animation(.easeInOut(duration: 0.5), value: flow.phase == .title).animation(.easeOut(duration: 0.25), value: flow.phase == .results)
     }

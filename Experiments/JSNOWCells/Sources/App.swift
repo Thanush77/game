@@ -13,7 +13,7 @@ enum LaunchArgs {
     /// What a player's game is started with. Whatever else the last test run was built with (measuring, filming, a speed, a place) is left out unless the car drives
     /// itself: on 24 December the game opened by its icon went on running the GPU measurement, at 51 to 66 frames a second and with the old ways of drawing in turn.
     /// -keep-args: all of them, for looking at a flag by hand.
-    private static let forPlay: [String: Int] = ["-drive": 0, "-pack": 1, "-only": 0, "-link": 1, "-cache-mb": 1, "-http": 1, "-loud": 0, "-playback": 0, "-hallow2": 0, "-autoplay": 0, "-ow": 0, "-game": 1, "-intake": 1, "-preload-mb": 1]
+    private static let forPlay: [String: Int] = ["-drive": 0, "-pack": 1, "-only": 0, "-link": 1, "-cache-mb": 1, "-http": 1, "-loud": 0, "-playback": 0, "-hallow2": 0, "-autoplay": 0, "-ow": 0, "-game": 1, "-intake": 1, "-preload-mb": 1, "-no-store": 0, "-store": 0, "-store-send": 0, "-store-fetch": 0]
     private static func played(_ a: [String]) -> [String] {
         guard a.contains("-drive"), !a.contains("-autodrive"), !a.contains("-keep-args") else { return a }
         var out: [String] = Array(a.prefix(1)), k = 1
@@ -548,6 +548,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     /// Do the cloud's pictures lie in this level's own folder?
     private func playbackHere(_ name: String) -> Bool {
         let base: String = name.hasSuffix("-streamed") ? String(name.dropLast(9)) : name
+        if SLPlace.folder(base) != nil { return true }          // (from the Mac, or from the player's own Telegram: StoreScreen.swift)
         var at: [URL] = [documents.appendingPathComponent("games/" + base + ".stream"), documents]
         if let d = dataFolder { at.append(d.appendingPathComponent("games/" + base + ".stream")); at.append(d.appendingPathComponent(base + ".stream")) }
         return at.contains { FileManager.default.fileExists(atPath: $0.appendingPathComponent("playback/index.json").path) }
@@ -665,7 +666,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
     private func openStreamed(_ base: String, data: URL) throws -> Pack {
         let args = LaunchArgs.all, fromTelegram = args.contains("-telegram")
         // -telegram: the base file came down before play (TelegramLink.preparePlay) and every region comes from Telegram while playing
-        let placed = documents.appendingPathComponent("games/" + base + ".stream")   // copied onto the phone after the app was built (SALTLINE)
+        let placed = SLPlace.folder(base) ?? documents.appendingPathComponent("games/" + base + ".stream")   // copied onto the phone after the app was built (SALTLINE)
         let own = FileManager.default.fileExists(atPath: placed.appendingPathComponent("base.jsnw").path) ? placed : data.appendingPathComponent("games/" + base + ".stream")       // a game from scene_bake.py, shipped in Data/games
         let source = fromTelegram ? TelegramLink.shared.playFolder.appendingPathComponent(base + ".stream")
                                   : FileManager.default.fileExists(atPath: own.path) ? own : data.appendingPathComponent(base + ".stream")
@@ -892,7 +893,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
         guard let renderer = renderer, let surface = renderer.surface else { fail("SALTLINE needs a surface-light level: -pack NAME-streamed"); return }
         let base = packName.hasSuffix("-streamed") ? String(packName.dropLast(9)) : packName
         guard let data = shipped else { fail("SALTLINE: no Data folder"); return }
-        let placed = documents.appendingPathComponent("games/" + base + ".stream"), own = data.appendingPathComponent("games/" + base + ".stream")
+        let placed = SLPlace.folder(base) ?? documents.appendingPathComponent("games/" + base + ".stream"), own = data.appendingPathComponent("games/" + base + ".stream")
         let local = FileManager.default.fileExists(atPath: placed.appendingPathComponent("base.jsnw").path) ? placed : FileManager.default.fileExists(atPath: own.path) ? own : data.appendingPathComponent(base + ".stream")
         // -telegram: the route, the backdrop and the car came down from Telegram with the level (TelegramLink.preparePlay)
         let folder = LaunchArgs.all.contains("-telegram") ? TelegramLink.shared.playFolder.appendingPathComponent(base + ".stream") : local
