@@ -6,6 +6,7 @@ on:
     branches: ['sim-try/**']
 permissions:
   contents: write
+  actions: read
 concurrency: { group: 'saltline-sim-${{ github.ref_name }}', cancel-in-progress: true }
 jobs:
   film:
@@ -25,6 +26,7 @@ jobs:
           mkdir -p ~/out; pip3 install --break-system-packages -q numpy opencv-python-headless scipy 2>&1 | tail -1
           time python3 Experiments/JSNOWCells/check/sim/build.py /tmp/JSNOWCells.app ~/out/build.txt
       - name: Film
+        env: { GH_TOKEN: '${{ github.token }}' }
         run: Experiments/JSNOWCells/check/sim/run.sh /tmp/JSNOWCells.app > ~/out/run.txt 2>&1 || true; tail -60 ~/out/run.txt
       - name: Publish
         if: always()
