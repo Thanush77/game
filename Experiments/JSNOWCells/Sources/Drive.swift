@@ -2074,6 +2074,8 @@ final class DriveMode {
                              "nothing drawn (sky colour only)", "nothing drawn, no camera pass"]
     /// -look-deg D: the camera begins swung round the car by D degrees; -park-at M: the car M metres into the pictures' stretch (with -crawl 0 it stands there): for measuring (25 December).
     private static func given(_ flag: String) -> Float? { if let k = LaunchArgs.all.lastIndex(of: flag), k + 1 < LaunchArgs.all.count { return Float(LaunchArgs.all[k + 1]) }; return nil }
+    /// -look-hold: ... and stays swung while the car drives (it does not come back behind it): for measuring that way of drawing at speed.
+    static let lookHold: Bool = LaunchArgs.all.contains("-look-hold")
     static let lookStart: Float = (DriveMode.given("-look-deg") ?? 0) * Float.pi / 180
     var lookYaw: Float = DriveMode.lookStart, lookPitch: Float = 0, lookIdle: Float = 10, looking = false
     /// -ring-high: a finger lifts the camera by 0.9 m, as before; usual: by 0.4 m, as far as the pictures (all taken from 1.5 to 1.9 m up) show it cleanly.
@@ -2534,7 +2536,7 @@ final class DriveMode {
         if sp > 4 { var dv = atan2(car.v, car.u); dv = atan2(sin(dv), cos(dv)); hd = car.yaw + dv * 0.5
             hd += max(-0.09, min(0.09, car.r * 0.22)) * min(1, sp / 15) }          // and it looks a little into the bend, as a driver does
         var dh = hd - camHd; dh = atan2(sin(dh), cos(dh)); camHd += dh * (1 - exp(-dt * 3.6))
-        if !looking { lookIdle += dt
+        if !looking { lookIdle = DriveMode.lookHold ? 0 : lookIdle + dt
             // (where the camera can go all the way round it stays where the finger left it while the car stands, a small turn too)
             let whole: Bool = (Playback.shared?.ringOpen ?? 0) > 0.9 && !LaunchArgs.all.contains("-ring-late")
             if Playback.rules, whole { if lookIdle > 1.4, sp > 3, abs(lookYaw) <= 0.0005 { lookPitch *= exp(-dt * 1.8) } }
