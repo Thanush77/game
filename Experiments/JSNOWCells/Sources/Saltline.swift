@@ -535,7 +535,7 @@ final class SLSteer {
                 // held across, gravity pulls along the phone's short side (x); which of the two ways up it is held gives the sign
                 let side: Double = g.x < 0 ? 1 : -1
                 let turn: Double = atan2(-g.y * side, max(0.2, abs(g.x)))
-                let most: Double = 0.55 / Double(s.steerScale); let still: Double = 0.02
+                let most: Double = 0.55 / Double(s.steerScale); let still: Double = 0.035          // (two degrees: a phone in two hands is never quite level, and the wheel is not to move by itself)
                 let free: Double = abs(turn) < still ? 0 : (abs(turn) - still) * (turn < 0 ? -1 : 1)
                 want = Float(max(-1, min(1, free / most)))
             }

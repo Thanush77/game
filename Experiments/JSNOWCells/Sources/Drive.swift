@@ -663,6 +663,51 @@ final class DriveHands {
     }
 }
 
+/// What is SEEN of the steering: the front tyres, the steering wheel and the driver's hands, all three by this one angle. It is made of the player's own asking and
+/// of nothing else: the wheel the car really drives by (the steering help holding the lane, the road's bend and lean, a tyre's own pull, a slide caught, reversing)
+/// is not handed to it at all, so it cannot show. No arrow: straight ahead, to the last bit, driving, standing or going backwards.
+///   shown: up to 24 degrees standing, 10 at 100 km/h, 6 at 300 (a real car's 2 or 3 degrees at 100 nobody would see).
+final class DriveShown {
+    /// Now: the angle of the front wheels as drawn (radians, to the left +).
+    private(set) var angle: Float = 0
+    private var part: Float = 0, letGo: Float = 9
+    /// For drive-status.json ("steering"): the largest angle seen with nothing pressed for half a second (must be nought), the largest while something was, and for how long something was.
+    private(set) var alone: Float = 0, held: Float = 0, pressed: Float = 0
+    static func most(_ speed: Float) -> Float { return 0.09 + 0.33 / (1 + pow(abs(speed) / 14, 1.3)) }
+    /// ask: what the player's hands ask (-1 to 1, left +); a hand resting on a stick or a phone held not quite level is no steering (under 2 %).
+    func step(_ ask: Float, _ speed: Float, _ dt: Float) -> Float {
+        let still: Bool = abs(ask) < 0.02; let want: Float = still ? 0 : max(-1, min(1, ask))
+        // (a hand's pace: with the easing of the arrow before it, half the turn is there in an eighth of a second; let go, all of it is gone in a third, and then nothing moves any more)
+        part += (want - part) * (1 - exp(-dt * 18)); if still { let last: Float = 0.5 * dt; part = abs(part) <= last ? 0 : part - (part > 0 ? last : -last) }
+        angle = part * DriveShown.most(speed); letGo = still ? letGo + dt : 0
+        if still { if letGo > 0.5 { alone = max(alone, abs(angle)) } } else { held = max(held, abs(angle)); pressed += dt }
+        return angle
+    }
+}
+
+/// How the body is seen to carry its weight. The springs themselves are a racing car's (DriveCar: a third of a degree of nod and half a degree of lean for each g), which from
+/// the chase camera is next to nothing: braking, gas and bends looked weightless. Shown on top is what the push of the car does to a softer body: about as much again and a
+/// bit, on a spring of its own (two swings a second, well damped: it goes over, settles, and never trembles). It goes by the car's push alone, never by the road's bumps, which
+/// therefore stay as small as they were. And no corner of the body comes down so far that a tyre would stand through its arch (29 mm of air over the front tyres).
+///   -stiff-look: as before
+final class DriveLean {
+    private(set) var pitch: Float = 0, roll: Float = 0, heave: Float = 0
+    private var p: Float = 0, pV: Float = 0, q: Float = 0, qV: Float = 0
+    var soft: Bool = DriveCar.feel("-stiff-look")
+    func rest() { p = 0; pV = 0; q = 0; qV = 0 }
+    /// ax, ay: the car's push ahead and to the left (m/s2); nod (nose up +), lean (left side up +), sunk (up +): what its springs do.
+    func step(_ ax: Float, _ ay: Float, _ nod: Float, _ lean: Float, _ up: Float, _ dt: Float) {
+        let toP: Float = 0.0086 * max(-1.8, min(1.2, ax / 9.81)), toQ: Float = 0.0100 * max(-2.2, min(2.2, ay / 9.81)); let w: Float = 13, d: Float = 0.8
+        let n: Int = max(1, min(6, Int(dt * 240 + 0.5))); let h: Float = dt / Float(n)
+        for _ in 0..<n { pV += (w * w * (toP - p) - 2 * d * w * pV) * h; p += pV * h; qV += (w * w * (toQ - q) - 2 * d * w * qV) * h; q += qV * h }
+        pitch = nod + (soft ? p : 0); roll = lean + (soft ? q : 0); heave = up
+        if !soft { return }
+        // the lowest corner: the front ones 1.38 m before the middle, the rear ones 1.55 m behind it, 0.93 m to the side
+        let ends: Float = pitch < 0 ? -1.38 * pitch : 1.55 * pitch, side: Float = 0.93 * abs(roll); let down: Float = ends + side - heave
+        if down > 0.016 { let k: Float = (0.016 + 0.011 * tanh((down - 0.016) / 0.011)) / down; pitch *= k; roll *= k; heave *= k }
+    }
+}
+
 /// The chase camera. It hangs behind the car on soft, critically damped springs: it swings into a bend after the car and never past it, draws
 /// away a little with speed and push, comes nearer under the brakes, and follows the road's climb without sinking behind. Nothing shakes it:
 /// no road, no speed, no knock (the car's body shows those); standing, it stands still to the last bit. All of it is reckoned from the car's
@@ -1984,6 +2029,8 @@ final class DriveMode {
     /// DASH: a camera inside the car, behind the screen, as a dash camera sees the road (the glass is not drawn from inside).
     static let cameraNames = ["CHASE", "FAR", "LOW", "NOSE", "DASH"]
     var camMode: Int = { if let k = LaunchArgs.all.lastIndex(of: "-cam"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]), v >= 0, v < 5 { return v }; return 0 }()
+    /// For drive-status.json: what hands, wheel and front tyres did (degrees): with nothing pressed for half a second (must be 0), while something was, and for how many seconds.
+    var steeringSeen: [String: Double] { return ["aloneDeg": Double(shown.alone) * 57.29578, "heldDeg": Double(shown.held) * 57.29578, "pressedSeconds": Double(shown.pressed)] }
     /// How much of a small camera's lens the picture should show (0 none; the dash camera 1): set for the camera pass.
     var lensLook: Float { camMode == 4 ? 1 : (camMode == 3 ? 0.35 : 0) }
     var timerText: String {
@@ -1999,7 +2046,12 @@ final class DriveMode {
     /// The car was put back at the start (the self-driving test's next lap): it waits there until that part of the level is drawn again.
     var needsGround = false
     private static let helpGiven: Bool = LaunchArgs.all.contains("-lane-help") || LaunchArgs.all.contains("-no-lane-help") || LaunchArgs.all.contains("-no-assist")
-    private var askSeen: Float = 0, wheelsSeen: Float = 0; private static let showSteer = LaunchArgs.all.contains("-show-steer"); private static let realWheels = LaunchArgs.all.contains("-real-wheels")
+    /// What is seen of the steering (DriveShown) and of the weight (DriveLean).
+    let shown = DriveShown(), weight = DriveLean()
+    /// -arrows: with -autodrive, a thumb by the clock: left for 0.6 s, nothing, right for 0.6 s, nothing, six seconds round. The car holds its lane by the steering help in between, as in
+    /// a player's drive, and hands, wheel and front tyres are shown by the player's own rule: they may move in those two moments only. Standing too (-crawl 0).
+    private static let arrows = LaunchArgs.all.contains("-arrows"); private var arrowClock: Float = 0
+    private var askSeen: Float = 0; private static let showSteer = LaunchArgs.all.contains("-show-steer"); private static let realWheels = LaunchArgs.all.contains("-real-wheels")
     private let hands = DriveHands()                              // the arrows' steering, eased in like a wheel turned by hand
     /// Self-driving test: what each part of the picture costs the GPU (a different part left out every 8 s; probeSummary holds the means).
     weak var probing: SurfaceWorld?
@@ -2092,7 +2144,7 @@ final class DriveMode {
         let k = max(0, min(route.points.count - 2, i)); let p = route.points[k]
         car.pos = SIMD2(p.x, p.y); car.z = p.z - 1.2; car.yaw = route.yaws[k]; car.rest()
         routeIndex = k; camHd = car.yaw; chase.ready = false; car.pitch = route.climbs[k]; started = false; lapStart = CACurrentMediaTime(); marks.lift(); roadRoll = 0; wheelTwist = 0
-        dustNow = SIMD4<Float>(0, 0, 0, 0)
+        dustNow = SIMD4<Float>(0, 0, 0, 0); weight.rest()
         timing = false; lapClock = 0; finishedFor = -1; finishIndex = min(route.points.count - 130, k + 1000)
         if newCamera, let e = Playback.shared?.ends { finishIndex = max(k + 1, pointPast(e.last, 5)) }
     }
@@ -2116,7 +2168,8 @@ final class DriveMode {
 
     /// One frame: input, physics (4 sub-steps), the road's edges, the ground, the camera.
     func advance(dt: Float, surface: SurfaceWorld?, camera: inout ViewCamera, pad: GCExtendedGamepad?) {
-        let arrowWant: Float = (leftHeld ? 1 : 0) - (rightHeld ? 1 : 0)
+        var arrowWant: Float = (leftHeld ? 1 : 0) - (rightHeld ? 1 : 0)
+        if auto, DriveMode.arrows, !waiting { arrowClock += dt; if arrowClock >= 6 { arrowClock -= 6 }; arrowWant = arrowClock < 1 || arrowClock >= 4.6 ? 0 : (arrowClock < 1.6 ? 1 : (arrowClock >= 4 ? -1 : 0)) }
         // An arrow is a switch; a steering wheel is turned by hand: DriveHands.
         // the steering help of the settings (0 full, 1 light, 2 off), unless a launch option says it
         if !DriveMode.helpGiven { car.laneHelp = SLSettings.shared.help == 0 ? 1 : (SLSettings.shared.help == 1 ? 0.5 : 0) }
@@ -2134,12 +2187,13 @@ final class DriveMode {
         if waiting { lapStart = CACurrentMediaTime() }
         if auto || DriveMode.wantsShots, shotCount < shotTimes.count, !wantShot, !waiting, CACurrentMediaTime() - lapStart > shotTimes[shotCount] { wantShot = true }
         if let p = pad {
-            let x = p.leftThumbstick.xAxis.value; if abs(x) > 0.08 { steer = car.newSteer ? -x * (0.45 + 0.55 * abs(x)) : -x }          // (a stick is finer near its middle)
+            // (a stick is finer near its middle; its play, 0.08 to either side, is taken off, so that the wheel begins from nought and does not jump)
+            let x: Float = p.leftThumbstick.xAxis.value, past: Float = max(0, abs(x) - 0.08) / 0.92; if past > 0 { let way: Float = x > 0 ? -1 : 1; steer = way * (car.newSteer ? past * (0.45 + 0.55 * past) : past) }
             th = max(th, p.rightTrigger.value); br = max(br, p.leftTrigger.value)
             let lx = p.rightThumbstick.xAxis.value, ly = p.rightThumbstick.yAxis.value
             if abs(lx) > 0.12 || abs(ly) > 0.12 { freeLook(dx: lx * 900 * dt, dy: -ly * 500 * dt) }
         }
-        askSeen = auto ? (DriveMode.showSteer ? sin(Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 628.3185)) * 2) : 0) : steer          // (-show-steer: the self-driving car shows its front wheels turning, for a film)
+        askSeen = auto ? (DriveMode.showSteer ? sin(Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 628.3185)) * 2) : (DriveMode.arrows ? arrow : 0)) : steer          // (-show-steer: the self-driving car shows its front wheels turning, for a film)
         if auto {                                                       // pure pursuit along the route at a steady 90 km/h
             let ahead = route.points[min(route.points.count - 1, routeIndex + max(14, Int(car.u * 0.45)))]
             let toSide: Float = SLFilm.shared.across + (DriveMode.weave ? 1.5 * sin(Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 628.3185)) * 1.3) : 0), aheadYaw: Float = route.yaws[min(route.points.count - 1, routeIndex + max(14, Int(car.u * 0.45)))]          // (-film-at: so far to the left of the lane's middle)
@@ -2148,7 +2202,7 @@ final class DriveMode {
             let lookAhead: Float = max(simd_length(to), 3); let bend: Float = 2 * sin(d) / lookAhead
             if car.newGuide {                                            // (as with the full steering help: at 300 km/h it keeps its line to a hand's breadth; the pursuit above weaved by a metre)
                 let at = route.road(at: car.pos, near: routeIndex); let off: Float = simd_dot(car.pos - at.line, SIMD2<Float>(-sin(at.yaw), cos(at.yaw)))
-                car.laneHelp = 1; steer = max(-0.6, min(0.6, (toSide - off) * 0.35))
+                car.laneHelp = 1; steer = DriveMode.arrows ? arrow : max(-0.6, min(0.6, (toSide - off) * 0.35))
             } else { car.laneHelp = 0; steer = car.ask(for: bend * 1.15) }
             let target: Float = DriveMode.crawlKmh / 3.6
             if DriveMode.crawlKmh < 0.5 { th = 0; br = 1; steer = 0 } else {
@@ -2332,7 +2386,8 @@ final class DriveMode {
         // The cloud's car (Playback.swift) moves with the springs, its rear tyres roll with the wheels' own speeds (each side its own: a locked or
         // spinning wheel shows), its lamps follow the brakes, and the rain lamp flashes four times a second under hard braking.
         do {
-            var m = Playback.motion; m.pitch = Playback.lean(car.pitchB, 0.03, 0.0425); m.roll = Playback.lean(car.rollB, 0.03, 0.0455); m.heave = Playback.lean(car.heave, 0.026, 0.038); if car.racing { m.roll /= 1.3; m.heave /= 1.3 }          // (what draws the body makes both 1.3 times larger: a stiff body is shown as it is)
+            weight.step(car.ax, car.ay, car.pitchB, car.rollB, car.heave, dt)
+            var m = Playback.motion; m.pitch = Playback.lean(weight.pitch, 0.03, 0.0425); m.roll = Playback.lean(weight.roll, 0.03, 0.0455); m.heave = Playback.lean(weight.heave, 0.026, 0.038); if car.racing { m.roll /= 1.3; m.heave /= 1.3 }          // (what draws the body makes both 1.3 times larger: a stiff body is shown as it is)
                  // (the picture can lean 0.045, 0.06, 0.05: softly up to that, never against it)
             let wl: Float = car.wheelW[2], wr: Float = car.wheelW[3]; let turn: Float = 2 * Float.pi
             m.turnL = (m.turnL + wl * dt).truncatingRemainder(dividingBy: turn); m.turnR = (m.turnR + wr * dt).truncatingRemainder(dividingBy: turn)
@@ -2354,16 +2409,14 @@ final class DriveMode {
         // Each wheel as it stands. The inner front wheel of a corner turns more than the outer (both roll round one centre); a
         // racing car's wheels stand a few degrees in at the top, and lean a little with the body as it rolls.
         do {
-            // (what is seen: at 100 km/h a real car's front wheels turn by two or three degrees, at 300 by one, and nobody sees it. As racing games do, the thumbs' or the wheel's
-            // own asking is shown on top: up to 24 degrees standing, 10 at 100 km/h, 6 at 300. The car itself drives by its real angle. -real-wheels: only that)
-            let au: Float = abs(car.u), most: Float = 0.09 + 0.33 / (1 + powf(au / 14, 1.3)); let more: Float = DriveMode.realWheels ? 0 : max(-1, min(1, askSeen)) * most
-            wheelsSeen += (more - wheelsSeen) * (1 - exp(-dt * 11)); let part: Float = min(1, abs(wheelsSeen) / most); let own: Float = auto || DriveMode.realWheels ? car.steer * (1 - part) : 0; let seenAngle: Float = max(-0.42, min(0.42, own + wheelsSeen))          // (his hands and the front wheels move only when the player steers: what the lane help does is too little to see, and without a touch it looked as if the car drove itself)
+            // (what is seen goes by the player's asking alone: DriveShown. -real-wheels: the angle the car really drives by, for a test)
+            let byHand: Float = shown.step(askSeen, car.u, dt); let seenAngle: Float = DriveMode.realWheels ? max(-0.42, min(0.42, car.steer)) : byHand
             let L: Float = car.a + car.b, half: Float = car.track * 0.5; let tn: Float = tan(seenAngle)
             let left: Float = atan(L * tn / max(0.5, L - half * tn)), right: Float = atan(L * tn / max(0.5, L + half * tn))
             let follow: Float = bodyRoll * 0.3
             renderer.wheelSteer = [left, right, 0, 0]; CarBody.steer = SIMD2<Float>(left, right)
             // the driver's head: into the bend, ahead when the car brakes, outward as it corners; it follows a little late
-            let want = SIMD3<Float>(max(-0.12, min(0.16, -3.2 * car.pitchB)), max(-0.12, min(0.12, -3.0 * car.rollB)), max(-0.35, min(0.35, seenAngle * 1.1))); RealCar.sway += (want - RealCar.sway) * (1 - exp(-dt * 7))
+            let want = SIMD3<Float>(max(-0.12, min(0.16, -3.2 * weight.pitch)), max(-0.12, min(0.12, -3.0 * weight.roll)), max(-0.35, min(0.35, seenAngle * 1.1))); RealCar.sway += (want - RealCar.sway) * (1 - exp(-dt * 7))
             renderer.wheelLean = [0.03 + follow, -0.03 + follow, 0.022 + follow, -0.022 + follow]      // (1.7 and 1.3 degrees in at the top: at 3 and 2.5 the wheels looked splayed from behind)
             // each wheel stands on its own piece of road, and a loaded tyre stands flatter (the outer ones in a corner, the fronts under braking)
             let sq = car.squash
@@ -2604,7 +2657,7 @@ final class DriveMode {
         box.put(car.railPush); box.put(car.hit); box.put(car.scrape); box.put(onGravel); box.put(f1); box.put(car.slide); box.put(car.wheelSlip)
         box.put(car.pitchB * deg); box.put(car.rollB * deg); box.put(car.heave * 1000); box.put(car.z); box.put(car.pitch * deg)
         box.put(cameraTurn * deg); box.put(camera.pitchUp * deg); box.put(ex * cy + ey * sy); box.put(ey * cy - ex * sy); box.put(camera.eye.z * k - car.z); box.put(fov); box.put(lookYaw * deg); box.put(lookPitch * deg)
-        box.put(Float(camMode)); box.put(f2); box.put(at.bend * 1000); box.put(at.climb * 100)
+        box.put(Float(camMode)); box.put(f2); box.put(at.bend * 1000); box.put(at.climb * 100); box.put(shown.angle * deg)
         box.endLine()
     }
 
@@ -3022,7 +3075,7 @@ final class DriveTraffic {
 /// the cloud's pictures on the screen 4, self-driving 8. tools/drive_log.py reads it.
 final class DriveLog {
     static let shared: DriveLog? = LaunchArgs.all.contains("-no-log") ? nil : DriveLog()
-    static let names = "t,dtmax_ms,steps,frames,join,buttons,screen_steer,arrow,ask,lane_help,wheel_deg,kmh,v,yawrate_dps,slip_f_deg,slip_r_deg,side_m,heading_deg,along_m,gas,brake,gear,rpm,ax,ay,rail,hit,scrape,gravel,helps,slide,wheelspin,nod_deg,lean_deg,heave_mm,z,road_pitch_deg,cam_yaw_deg,cam_pitch_deg,cam_x,cam_y,cam_z,fov,look_yaw_deg,look_pitch_deg,cam_mode,state,bend_per_km,climb_pct"
+    static let names = "t,dtmax_ms,steps,frames,join,buttons,screen_steer,arrow,ask,lane_help,wheel_deg,kmh,v,yawrate_dps,slip_f_deg,slip_r_deg,side_m,heading_deg,along_m,gas,brake,gear,rpm,ax,ay,rail,hit,scrape,gravel,helps,slide,wheelspin,nod_deg,lean_deg,heave_mm,z,road_pitch_deg,cam_yaw_deg,cam_pitch_deg,cam_x,cam_y,cam_z,fov,look_yaw_deg,look_pitch_deg,cam_mode,state,bend_per_km,climb_pct,shown_deg"
     private let queue = DispatchQueue(label: "saltline.drive-log", qos: .utility)
     private var rows: [Float] = []; private var ends: [Int32] = []; private let began = CACurrentMediaTime(); private var last: Double = 0, longest: Double = 0
     private var due: Float = 0, stood: Float = 9, sinceSent: Float = 0, steps: Float = 0, frames: Float = 0, joinSeen = false, started = false; private var bytes = 0
