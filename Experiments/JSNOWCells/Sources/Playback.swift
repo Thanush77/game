@@ -62,6 +62,12 @@
 //                        written out nor read back in between)
 //   -pb-no-residency     the pictures are not made ready for the GPU off the main thread
 //   -keep-level          the old level's tiles, pictures and mesh are loaded and kept, as before 24 December (App.swift, Surface.swift, Core.swift)
+// The picture while driving (25 December); each flag gives back what was before:
+//   -pb-no-even          the mix of two pictures is softer in its middle than at its ends (dull)
+//   -shots-nearest       swung round at speed, the nearest picture alone counts and gives way within a frame or two (chooseShots)
+//   -ring-fifo           the pictures round the car are read in the order they were asked for, all at once (swingRoom)
+//   -sea-slow-only       the live sea only below 40 km/h and with the camera swung round (choose, SeaSheet.lay); -sea-over-boats: waves run over boats and buoys
+//   -env-fixed           what the paint mirrors fades from one panorama to the next where it is (Real.swift, rz_way)
 // Outside the stretch that has views, or with the camera swung away from the road ahead, the frame is the level's own.
 // Files (playback/index.json, version 2): per view NAME.astc, NAME-b.astc (what lies behind) and NAME.q (the pieces, front ones
 // first); per place of the car NAME.astc (cut out, alpha), NAME-s.astc (what its shadow leaves of the road's light), NAME.q.
@@ -92,7 +98,7 @@ final class Playback {
     /// and between which 1/depth.
     struct Part { let group: Int; let first: Int; var count: Int; var x0: Float; var x1: Float; var y0: Float; var y1: Float; var h0: Float; var h1: Float }
     /// pieces: sorted by kind, block and nearness (parts, and where each kind's parts begin: starts); file: in the file's own order (only when asked for).
-    struct Held { let picture: MTLTexture; let behind: MTLTexture; let pieces: MTLBuffer; let file: MTLBuffer?; let parts: [Part]; let starts: [Int]; let front: Int; let back: Int; let bytes: Int; var mesh: CarMesh? = nil }
+    struct Held { let picture: MTLTexture; let behind: MTLTexture; let pieces: MTLBuffer; let file: MTLBuffer?; let parts: [Part]; let starts: [Int]; let front: Int; let back: Int; let bytes: Int; var mesh: CarMesh? = nil; var born: Double = 0 }          // (born: when it came into memory)
     /// The car in surfaces (playback/recar.py): corners in the car's own axes, triangles in the order they are drawn, one over the size of the picture of all surfaces.
     struct CarMesh { let corners: MTLBuffer; let triangles: MTLBuffer; let count: Int; let one: SIMD4<Float>; var offs: [Int: SIMD2<Float>] = [:] }          // (offs: Body.swift, where each part of the car lies in the picture)
     /// How a frame is drawn (the launch flags; -playback-cost goes through several).
@@ -252,11 +258,15 @@ final class Playback {
         float h = mb_near(far, e, m), h1 = max(mb_near(far, e + g * 0.45, m), mb_near(far, e - g * 0.45, m)), h2 = max(mb_near(far, e + g * 0.9, m), mb_near(far, e - g * 0.9, m));
         h = min(max(h, max(h1 * 0.85, h2 * 0.55)), 0.35);
         float2 a = mb_at(d + m.way.xyz * (h * 0.5), m), b = mb_at(d - m.way.xyz * (h * 0.5), m), v = (b - a) * float2(0.5, -0.5), px = v * m.size.xy; float len = length(px);
+        // (m.ahead.w: two pictures laid half over one another are softer than either alone, by up to 13 % of the fine contrast: 18 times a second at 200 km/h the far road and its palms went dull and sharp again.
+        // What the mix takes is given back, so that it stays the same all the way from one picture to the next: Playback.evenNow)
+        half3 crisp = half3(0.0h); if (m.ahead.w > 0.001 && len < 4.0) { float2 r = 1.0 / float2(pic.get_width(), pic.get_height()); half3 mid = pic.sample(s, uv).rgb, round4 = (pic.sample(s, uv + r).rgb + pic.sample(s, uv - r).rgb + pic.sample(s, uv + float2(r.x, -r.y)).rgb + pic.sample(s, uv + float2(-r.x, r.y)).rgb) * 0.25h;
+            crisp = (mid - round4) * half(m.ahead.w * (1.0 - smoothstep(0.8, 4.0, len))); if (len < 0.8) { o.colour = float4(float3(clamp(mid + crisp, 0.0h, 1.0h)), 1.0); return o; } }
         if (len < 0.8) { o.colour = float4(float3(pic.sample(s, uv).rgb), 1.0); return o; }
         if (len > m.size.z) { v *= m.size.z / len; len = m.size.z; }
         int n = clamp(int(len / 7.0) + 3, 3, 12); float grain = fract(52.9829189 * fract(dot(floor(in.position.xy), float2(0.06711056, 0.00583715)))); half3 c = half3(0.0h);
         for (int i = 0; i < n; i++) c += pic.sample(s, uv + v * ((float(i) + grain) / float(n) - 0.5)).rgb;
-        o.colour = float4(float3(c / half(n)), 1.0); return o;
+        o.colour = float4(float3(clamp(c / half(n) + crisp, 0.0h, 1.0h)), 1.0); return o;
     }
     // (nothing moves while the shutter is open: the scenery's picture as it is. pb_blur comes to the same, after five looks at the depth)
     fragment PBA pb_lay(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBA o; o.colour = float4(float3(pic.sample(s, in.position.xy / m.size.xy).rgb), 1.0); return o; }
@@ -693,14 +703,9 @@ final class Playback {
     struct WTO { half4 mean [[color(1)]]; };
     // (the eight waves of wt_frag: which way each runs, 2 pi over its length, its speed's root: until 25 December worked out again for every pixel)
     constant float4 WT_WAY[8] = { float4(0.348319738, 0.937642981, 4.83321946, 6.88577395), float4(0.927072403, -0.375549943, 2.991993, 5.41769797), float4(0.721485879, 0.692790825, 1.84799568, 4.25779727), float4(0.99964177, -0.0348902739, 1.12199738, 3.3176489), float4(0.844740486, 0.535644016, 0.661387926, 2.54719759), float4(0.99113452, 0.13473442, 0.369599135, 1.90414483), float4(0.907050228, 0.421616986, 0.174532925, 1.30849837), float4(0.96530504, 0.262082391, 0.0785398163, 0.877767394) };
-    fragment WTO wt_frag(PBF in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], half4 mean [[color(1)]], half2 w [[color(3)]]) {
-        constexpr sampler sm(filter::linear, mip_filter::linear, address::clamp_to_edge), ss(filter::linear, address::clamp_to_edge);
-        float2 e = float2(in.position.x / d.ahead.w * 2.0 - 1.0, 1.0 - in.position.y / d.right.w * 2.0); float3 v = d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y; float t = u.eye.w, far = (u.eye.z - 0.1) / max(-v.z, 1e-5);
-        float2 p = u.eye.xy + v.xy * far, dx = dfdx(p), dy = dfdy(p); WTO o; o.mean = mean; if (v.z > -1.2e-3) return o;
-        // is it water that is seen there? What stands before the sea is nearer than its level; the further out, the rougher that is known
-        float near = float(w.x), off = abs(near * far - 1.0), is = far < 150.0 ? 1.0 - smoothstep(0.030, 0.065, off) : (far < 400.0 ? 1.0 - smoothstep(0.12, 0.25, off) : 1.0 - smoothstep(0.0025, 0.0040, near)); if (is <= 0.004 && float(mean.a) >= u.live.z) return o; float2 at = (p - u.place.xy) * u.place.zw;          // (most of the frame: road, plants, sky)
-        float D = float(shore.sample(ss, at).r) * 80.0; float3 seen = float3(mean.rgb); if (mean.a <= 0.0h) { is = 1.0; seen = float3(map.sample(sm, at, level(2.0)).rgb); } else if (float(mean.a) < u.live.z && D > 8.0) { is = 1.0; seen = float3(map.sample(sm, at, level(2.0)).rgb); } else is *= pb_wet(seen);          // (a guess at what lies behind something, over water: water)
-        is *= smoothstep(0.0, 1.5, D) * u.live.x; if (is <= 0.004) return o;
+    // what the water shows at p (metres), seen along v; D: how far it is from the shore (m), seen: what the pictures show there
+    static inline float3 wt_water(float3 v, float2 p, float2 dx, float2 dy, float D, float3 seen, constant WTU &u, texture2d<half> map) {
+        constexpr sampler sm(filter::linear, mip_filter::linear, address::clamp_to_edge); float t = u.eye.w;
         float foot = 0.5 * sqrt(max(dot(dx, dx), dot(dy, dy))); const float2 to = float2(0.951, 0.310); float2 h = v.xy / max(length(v.xy), 1e-6);
         float r0 = sin(0.013 * p.x - 0.021 * p.y + 0.9) + 0.6 * sin(0.047 * p.y + 0.019 * p.x + 0.11 * t), r1 = sin(0.19 * p.x + 0.11 * p.y + 1.3 * r0 + 0.35 * t) + 0.7 * sin(-0.13 * p.x + 0.23 * p.y - 0.27 * t + 2.0);
         const float4 W[8] = { float4(1.3, 0.075, 0.9, 0.3), float4(2.1, 0.08, -0.7, 2.0), float4(3.4, 0.085, 0.45, 1.1), float4(5.6, 0.085, -0.35, 4.0), float4(9.5, 0.08, 0.25, 0.7), float4(17.0, 0.07, -0.18, 3.1), float4(36.0, 0.055, 0.12, 4.4), float4(80.0, 0.035, -0.05, 0.6) }; float2 slope = float2(0.0); float crest = 0.0;          // (length, slope, turned from the way to the shore, beginning)
@@ -718,7 +723,32 @@ final class Playback {
             c *= 1.0 - 0.38 * exp(6.0 * (cos(ph + 0.55) - 1.0)) * grow * float3(1.0, 0.70, 0.75); c = mix(c, float3(0.93, 0.95, 0.96), min(foam + trail, 0.95)); }
         c = mix(c, float3(0.93, 0.95, 0.96), 0.55 * known * smoothstep(0.17, 0.30, crest));
         float shade = u.live.y > 0.0 ? u.live.y * cl_cloud(p, t) : 0.0; float3 hv = normalize(float3(-0.37489, 0.55580, 0.74198) - normalize(v)); float gl = max(dot(normalize(float3(-1.7 * slope, 1.0)), hv), 0.0); gl *= gl; gl *= gl; gl *= gl; gl *= gl; gl *= gl; gl = gl * gl * gl; gl *= gl; c += 0.8 * gl * (1.0 - shade);          // (the sun's glitter: to the power of 192)
-        c = clamp(c, 0.0, 1.0) * mix(float3(1.0), float3(0.70, 0.74, 0.80), shade); o.mean = half4(half3(mix(seen, c, is)), mean.a > 0.0h ? mean.a : 1.0h); return o; }
+        c = clamp(c, 0.0, 1.0) * mix(float3(1.0), float3(0.70, 0.74, 0.80), shade); return c; }
+    // Boats and buoys (their hulls are blue enough to be taken for water, and the waves ran over them: they were gone as the car stopped): clearly darker or redder than the map's sea at that place, or white far from the shore where the map has no foam
+    static inline float wt_sea_only(float3 seen, float2 p, float2 dx, float2 dy, float D, constant WTU &u, texture2d<half> map) {
+        if (u.live.w < 0.5) return 1.0; constexpr sampler sm(filter::linear, mip_filter::linear, address::clamp_to_edge); float known = smoothstep(-212.0, -180.0, p.x) * smoothstep(3442.0, 3455.0, p.y) * (1.0 - smoothstep(4540.0, 4558.0, p.y)); if (known <= 0.0) return 1.0;
+        float3 b = float3(map.sample(sm, (p - u.place.xy) * u.place.zw, gradient2d(dx * u.place.zw, dy * u.place.zw)).rgb), off = seen - b; float dark = -(off.x + off.y + off.z) / 3.0, red = off.x - off.z, white = D > 30.0 ? min(off.x, min(off.y, off.z)) : 0.0;
+        return 1.0 - known * max(max(smoothstep(0.11, 0.18, dark), smoothstep(0.10, 0.18, red)), smoothstep(0.20, 0.30, white)); }
+    fragment WTO wt_frag(PBF in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], half4 mean [[color(1)]], half2 w [[color(3)]]) {
+        constexpr sampler sm(filter::linear, mip_filter::linear, address::clamp_to_edge), ss(filter::linear, address::clamp_to_edge);
+        float2 e = float2(in.position.x / d.ahead.w * 2.0 - 1.0, 1.0 - in.position.y / d.right.w * 2.0); float3 v = d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y; float far = (u.eye.z - 0.1) / max(-v.z, 1e-5);
+        float2 p = u.eye.xy + v.xy * far, dx = dfdx(p), dy = dfdy(p); WTO o; o.mean = mean; if (v.z > -1.2e-3) return o;
+        // is it water that is seen there? What stands before the sea is nearer than its level; the further out, the rougher that is known
+        float near = float(w.x), off = abs(near * far - 1.0), is = far < 150.0 ? 1.0 - smoothstep(0.030, 0.065, off) : (far < 400.0 ? 1.0 - smoothstep(0.12, 0.25, off) : 1.0 - smoothstep(0.0025, 0.0040, near)); if (is <= 0.004 && float(mean.a) >= u.live.z) return o; float2 at = (p - u.place.xy) * u.place.zw;          // (most of the frame: road, plants, sky)
+        float D = float(shore.sample(ss, at).r) * 80.0; float3 seen = float3(mean.rgb); if (mean.a <= 0.0h) { is = 1.0; seen = float3(map.sample(sm, at, level(2.0)).rgb); } else if (float(mean.a) < u.live.z && D > 8.0) { is = 1.0; seen = float3(map.sample(sm, at, level(2.0)).rgb); } else is *= pb_wet(seen) * wt_sea_only(seen, p, dx, dy, D, u, map);          // (a guess at what lies behind something, over water: water)
+        is *= smoothstep(0.0, 1.5, D) * u.live.x; if (is <= 0.004) return o;
+        float3 c = wt_water(v, p, dx, dy, D, seen, u, map); o.mean = half4(half3(mix(seen, c, is)), mean.a > 0.0h ? mean.a : 1.0h); return o; }
+    // The same water at speed, where the frame is mixed of the road's own two views (25 December: until then the waves stood still from 40 km/h on, and stopped or began in one frame). The sea is laid in as what it is, a level sheet: the depth
+    // the pictures left tells what stands before it (palms, rail, land: the chip does not even work those pixels out), their colour that it is water that is seen there. live.z: how much nearer than it is
+    // it stands in the depth test (the view ahead lies 12 % nearer than it is); it reaches ten kilometres out
+    struct WSV { float4 position [[position]]; };
+    vertex WSV ws_vert(uint i [[vertex_id]], constant float4x4 &vp [[buffer(1)]], constant WTU &u [[buffer(3)]]) {
+        float2 c = float2((i & 1) ? 10000.0 : -10000.0, (i & 2) ? 10000.0 : -10000.0); WSV r; r.position = vp * float4(float3(u.eye.xy + c, 0.1) * 39.3700787, 1.0); r.position.z = r.position.w - 9.6 * u.live.z; return r; }
+    fragment PFM ws_frag(WSV in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], half4 was [[color(0)]]) {
+        constexpr sampler ss(filter::linear, address::clamp_to_edge); float2 e = float2(in.position.x / d.ahead.w * 2.0 - 1.0, 1.0 - in.position.y / d.right.w * 2.0); float3 v = d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y;
+        float2 p = u.eye.xy + v.xy * ((u.eye.z - 0.1) / max(-v.z, 1e-5)), dx = dfdx(p), dy = dfdy(p); PFM o; o.colour = was; if (v.z > -1.2e-3) return o;
+        float D = float(shore.sample(ss, (p - u.place.xy) * u.place.zw).r) * 80.0; float3 seen = float3(was.rgb); float is = pb_wet(seen) * smoothstep(0.0, 1.5, D) * u.live.x; if (is <= 0.004) return o; is *= wt_sea_only(seen, p, dx, dy, D, u, map);
+        o.colour = half4(half3(mix(seen, wt_water(v, p, dx, dy, D, seen, u, map), is)), was.a); return o; }
     struct SHE { half4 colour [[color(0)]]; float depth [[depth(any)]]; };
     // (hole: the camera against the panorama's own place, metres, w: how far it is from the one panorama to the next, below nought: there is none)
     static inline half3 sh_hole(float2 at, constant RGD &d, float4 hole, texture2d<half> a, texture2d<half> b, sampler s) {
@@ -831,6 +861,7 @@ final class Playback {
     }
     /// The road's own sheet (Road.swift); -no-road-sheet: none, -road-far M: how far from the camera it is shown, -road-always: also when the camera looks straight ahead.
     private var seaSheet: SeaSheet?, seaFirst = false, seaIn: Float = 0; private static let shotsAlways: Bool = LaunchArgs.all.contains("-shots-always")
+    private let seaFast: Bool = !LaunchArgs.all.contains("-sea-slow-only")
     private var roadSheet: RoadSheet?; private static let roadAlways: Bool = LaunchArgs.all.contains("-road-always")
     private static let roadFar: Float = { let a: [String] = LaunchArgs.all; if let k = a.firstIndex(of: "-road-far"), k + 1 < a.count, let x = Float(a[k + 1]) { return x }; return 26 }()
     /// What the wind moves and what is sea, by picture (playback/tags.py -> playback-car/tags.bin); -old-tags: the packs' own marks.
@@ -1147,7 +1178,7 @@ final class Playback {
                 }
                 if let g = got { me.announce(g) }
                 me.lock.lock()
-                if let g = got { me.held[name] = g; me.heldBytes += g.bytes; me.asked.remove(name) } else { me.loadErrors += 1 }       // (a file that cannot be read is not asked for again)
+                if var g = got { g.born = CACurrentMediaTime(); me.held[name] = g; me.heldBytes += g.bytes; me.asked.remove(name) } else { me.loadErrors += 1 }       // (a file that cannot be read is not asked for again)
                 me.lock.unlock()
             }
         }
@@ -1336,8 +1367,10 @@ final class Playback {
             return true
         }
         // (slow or standing the frame is always put together from single pictures, for there the live sea can be laid in: Sea.swift; -shots-always: at every speed, -no-sea-sheet: the pictures' own sea)
+        // (25 December: the live sea is laid into the frames of the road's own two views too, at every speed: SeaSheet.lay. -sea-slow-only: only into the others, as before; then it fades out before they give way, and does not stop in one frame)
         if seaSheet != nil { seaFirst = Playback.shotsAlways || speed < (seaFirst ? 11 : 8) } else { seaFirst = false }
-        if seaFirst || ringWanted(eye: p, forward: f, fov: fov, near: best), round() { seaIn = min(1, seaIn + Float(dt) * 2); return }; seaIn = 0
+        let others: Bool = seaFirst || ringWanted(eye: p, forward: f, fov: fov, near: best), leaving: Bool = !others && !seaFast && seaIn > 0
+        if others || leaving, round() { seaIn = max(0, min(1, seaIn + Float(dt) * (leaving ? -2.5 : 2))); return }; seaIn = seaFast && seaSheet != nil ? min(1, seaIn + Float(dt) * 2) : 0
         guard let (a, b, t) = stand(p, views, near: best) else {              // just before the first view or just past the last: nothing to stand between
             if round() { return }                                               // (never a frame without the cloud's pictures while there are any)
             framesFromLevel += 1; why = best == 0 ? "before the first view" : "past the last view"
@@ -1394,7 +1427,7 @@ final class Playback {
     /// for a moment the first time it was needed).
     private func warmRest(_ format: MTLPixelFormat) {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let plain: [(String, String)] = [("pb_vert", "pba_frag"), ("pb_vert", "pbb_frag"), ("pb_full", "pb_mix"), ("pb_vert", "pba_cut"), ("pb_vert", "pbb_cut"), ("pb_full", "pb_blur"), ("pb_full", "pb_lay"), ("pb_full", "rg_mix"), ("pb_full", "pm_copy"), ("pb_full", "pm_mix"), ("py_vert", "py_frag")]
+            let plain: [(String, String)] = [("pb_vert", "pba_frag"), ("pb_vert", "pbb_frag"), ("pb_full", "pb_mix"), ("pb_vert", "pba_cut"), ("pb_vert", "pbb_cut"), ("pb_full", "pb_blur"), ("pb_full", "pb_lay"), ("pb_full", "rg_mix"), ("pb_full", "pm_copy"), ("pb_full", "pm_mix"), ("py_vert", "py_frag"), ("ws_vert", "ws_frag")]
             let laid: [(String, String)] = [("pm_vert", "pm_a"), ("pm_vert", "pm_b"), ("pk_vert", "rk_a"), ("pk_vert", "rk_b"), ("pk_vert", "pk_frag"), ("pu_vert", "pu_frag")]
             for n in plain { _ = self?.pipe(n.0, n.1, format) }
             for n in laid { _ = self?.pipe(n.0, n.1, format, blend: 1) }
@@ -1565,8 +1598,8 @@ final class Playback {
         let rp = MTLRenderPassDescriptor()
         rp.colorAttachments[0].texture = target; rp.colorAttachments[0].loadAction = .clear; rp.colorAttachments[0].storeAction = .store; rp.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
         // at speed: the scenery into a picture of its own, that and its depth kept, and smeared into the frame before the car is drawn
-        var open: Float = 0; if !noBlur, new { open = shutter * speed * haste }
-        if open > 0.02, blurRoom(target), let sc = sceneColour { rp.colorAttachments[0].texture = sc } else { open = 0 }
+        var open: Float = 0; if !noBlur, new { open = shutter * speed * haste; if open <= 0.02 { open = noEven || speed < 3 ? 0 : 1e-5 } }          // (slower than 70 km/h nothing smears; the pass is still there to keep the picture evenly sharp: evenNow)
+        if open > 0, blurRoom(target), let sc = sceneColour { rp.colorAttachments[0].texture = sc } else { open = 0 }
         rp.colorAttachments[1].texture = other; rp.colorAttachments[1].loadAction = .clear; rp.colorAttachments[1].storeAction = .dontCare; rp.colorAttachments[1].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
         rp.depthAttachment.texture = open > 0 ? sceneDepth : depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = open > 0 ? .store : .dontCare; rp.depthAttachment.clearDepth = 1
         // (a frame of pictures right round the car: its scenery is made in a pass before this one, which goes on from there)
@@ -1597,9 +1630,10 @@ final class Playback {
         let clock = Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 3600))
         let breeze: Float = way.still ? 0 : (oldWind ? 1 : air), tide: Float = way.still ? 0 : swellNow; let calm: Bool = breeze < 0.01, flat: Bool = tide < 0.01
         let gust: SIMD4<Float> = windSays          // (u.q in pf_at)
+        let laid: Bool = seaFast && seaIn > 0 && !shot && !flat && seaSheet != nil && !way.depth16 && ringNow == nil          // (the live sea comes over the pictures' own, which then lies still)
         func uniforms(_ v: View, vp m: simd_float4x4, from z0: Float, over z1: Float) -> U {
             return U(vp: m, pos: SIMD4<Float>(v.pos * inchesPerMetre, 1), right: SIMD4<Float>(v.right, 0), up: SIMD4<Float>(v.up, 0), forward: SIMD4<Float>(v.forward, 0),
-                     size: SIMD4<Float>(Float(size.0), Float(size.1), tanH, tanV), p: SIMD4<Float>(grow, z0, z1, 12), q: SIMD4<Float>(1, 0, 0, 0), r: SIMD4<Float>(clock, v.pos.z - 1.9, breeze, tide))
+                     size: SIMD4<Float>(Float(size.0), Float(size.1), tanH, tanV), p: SIMD4<Float>(grow, z0, z1, 12), q: SIMD4<Float>(1, 0, 0, 0), r: SIMD4<Float>(clock, v.pos.z - 1.9, breeze, laid ? tide * (1 - seaIn) : tide))
         }
         func say(_ u: inout U) { enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1) }
         func pieces(_ first: Int, _ n: Int) {
@@ -1730,6 +1764,7 @@ final class Playback {
         enc.setDepthStencilState(dn); enc.setRenderPipelineState((ringNow != nil ? pipe("pb_full", "rg_mix", format) : nil) ?? newMix ?? oldMix); enc.setFragmentBytes(&m, length: 16, index: 1)
         if ringNow != nil { var ways: [SIMD4<Float>] = Playback.axes(vp, Float(target.width), Float(target.height)); enc.setFragmentBytes(&ways, length: 48, index: 2) }
         enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+        if laid, let s = seaSheet, let look = depthLook, let p = pipe("ws_vert", "ws_frag", format) { s.lay(enc, p, look, vp: vp, axes: Playback.axes(vp, Float(target.width), Float(target.height)), eye: lastPlace, clock: clock, live: seaIn, cloud: gust.y > 1.5 ? gust.w : 0, nearer: 1.22) }
         }
         if shot || open > 0 {
             if !shot {
@@ -1743,7 +1778,7 @@ final class Playback {
             if let pf = (shot && open <= 0 && way.plain ? pipe("pb_full", "pb_lay", format) : nil) ?? pipe("pb_full", "pb_blur", format) {
                 func row(_ k: Int) -> SIMD3<Float> { return SIMD3<Float>(vp.columns.0[k], vp.columns.1[k], vp.columns.2[k]) }
                 let f: SIMD3<Float> = simd_normalize(row(3)), r0: SIMD3<Float> = row(0), u0: SIMD3<Float> = row(1); let r: SIMD3<Float> = r0 / max(simd_length_squared(r0), 1e-6), u: SIMD3<Float> = u0 / max(simd_length_squared(u0), 1e-6)
-                var mb = MB(ahead: SIMD4<Float>(f, 0), right: SIMD4<Float>(r, 1 / max(simd_length_squared(r), 1e-6)), up: SIMD4<Float>(u, 1 / max(simd_length_squared(u), 1e-6)),
+                var mb = MB(ahead: SIMD4<Float>(f, noEven ? 0 : (shot ? shotDull : Playback.dull(w))), right: SIMD4<Float>(r, 1 / max(simd_length_squared(r), 1e-6)), up: SIMD4<Float>(u, 1 / max(simd_length_squared(u), 1e-6)),
                             way: SIMD4<Float>(wayAhead * open, max(0.8, lastPlace.z - carNow.0.z)), size: SIMD4<Float>(Float(target.width), Float(target.height), Float(target.width) * 0.04, 39.3700787 / 12))
                 enc.setDepthStencilState(dn); enc.setRenderPipelineState(pf); enc.setFragmentBytes(&mb, length: MemoryLayout<MB>.stride, index: 1)
                 enc.setFragmentTexture(shot ? shotColour : sceneColour, index: 0); enc.setFragmentTexture(shot ? shotDepth : sceneDepth, index: 1); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); if lastOne { framesBlurred += 1 }
@@ -1814,6 +1849,10 @@ final class Playback {
         let z = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .depth32Float, width: target.width, height: target.height, mipmapped: false); z.usage = [.renderTarget, .shaderRead]; z.storageMode = .private
         sceneColour = device.makeTexture(descriptor: o); sceneDepth = device.makeTexture(descriptor: z); return sceneColour != nil && sceneDepth != nil
     }
+    /// How much of the fine contrast is to be given back where the mix of two pictures stands at w (tried on three places of the road, both pictures laid over one another at 2868 x 1320: with 0.14
+    /// the contrast stays within 5 % of what each picture has by itself; without, it fell by up to 13 %). -pb-no-even: nothing.
+    private static func dull(_ w: Float) -> Float { return 0.14 * max(0, 4 * w * (1 - w)).squareRoot() }
+    private let noEven = LaunchArgs.all.contains("-pb-no-even"); private var shotDull: Float = 0
     private var shotColour: MTLTexture?, shotDepth: MTLTexture?
     /// How large the scenery of an all-round frame is made, against the screen: -ring-scale X (0.75).
     private let shotScale: Float = { if let k = LaunchArgs.all.lastIndex(of: "-ring-scale"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { return max(0.4, min(1, v)) }; return 0.75 }()
@@ -2120,13 +2159,13 @@ final class Playback {
                 }
                 if let g = got { me.announce(g) }
                 me.lock.lock()
-                if let g = got { me.ringHeld[name] = g; me.ringBytes += g.bytes; me.ringAsked.remove(name) } else { me.ringErrors += 1 }
+                if var g = got { g.born = CACurrentMediaTime(); me.ringHeld[name] = g; me.ringBytes += g.bytes; me.ringAsked.remove(name) } else { me.ringErrors += 1 }
                 me.lock.unlock()
             }
         }
     }
     /// The place of the ring nearest to the car (its number in every line), and how far off along the road it is (m).
-    private var ringLast = 0
+    private var ringLast = 0; private let ringFifo = LaunchArgs.all.contains("-ring-fifo"); private var ringGap: Float = 0
     private func ringPlace(_ car: SIMD3<Float>) -> (Int, Float) {
         let l: [RingView] = ring[0]; var best = min(ringLast, l.count - 1), bd = Float.greatestFiniteMagnitude
         func far(_ k: Int) -> Float { let x: Float = l[k].car.x - car.x, y: Float = l[k].car.y - car.y; return x * x + y * y }
@@ -2170,16 +2209,16 @@ final class Playback {
                     if d > on + 14 || d < -back - 8 { continue }
                     let some: Bool = ringFine || ringMain[j]          // (one that is here and near is not taken out of a frame)
                     for line in ring where j < line.count {
-                        let wanted: Bool = some || besideRoad(line[j]) || (abs(swung) > 0.15 && camSees(line[j])); if !wanted && abs(d) > 20 { continue }
-                        names.insert(line[j].v.name); if wanted && d <= on && d >= -back { ask.append((d >= 0 ? d : -d * 1.3, line[j])) }
+                        let sees: Bool = camSees(line[j]), wanted: Bool = some || besideRoad(line[j]) || (abs(swung) > (ringFifo ? 0.15 : 0.04) && sees); if !wanted && abs(d) > 20 { continue }
+                        names.insert(line[j].v.name); if wanted && d <= on && d >= -back { ask.append(((d >= 0 ? d : -d * 1.3) + (ringFifo || sees || abs(swung) < 0.04 || d >= 0 && d < 14 ? 0 : 25), line[j])) }
                     }
                 }
             }
             if !noFarRow, !ringOld, !farRow.isEmpty {          // (the far lane's row, as far ahead; fast, every other one of them)
-                let here: Float = l[k].v.s + off; var askFar: [(Float, RingView)] = []
+                let here: Float = l[k].v.s + off; var askFar: [(Float, RingView)] = []; let toLeft: Float = -(car.x - l[k].car.x) * sin(l[k].yaw) + (car.y - l[k].car.y) * cos(l[k].yaw), later: Float = ringFifo || toLeft > 0.8 ? 0 : 40          // (from the near lane they are not looked at yet: after those that are)
                 for (n, q) in farRow.enumerated() {
                     var d: Float = q.v.s - here; if loops, d < -around * 0.5 { d += around }; if d > on + 8 || d < -back - 4 { continue }
-                    names.insert(q.v.name); if d > on || d < -back || (abs(speed) > 45 && n % 2 == 1 && d > 12) { continue }; askFar.append((d >= 0 ? d : -d * 1.3, q))
+                    names.insert(q.v.name); if d > on || d < -back || (abs(speed) > 45 && n % 2 == 1 && d > 12) { continue }; askFar.append(((d >= 0 ? d : -d * 1.3) + later, q))
                 }
                 ask += askFar
             }
@@ -2188,14 +2227,19 @@ final class Playback {
             let have: Int = ringBytes; lock.unlock()
             if !dead.isEmpty { let gone = dead; dead = []; DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.reuse(gone) } }
             ask.sort { $0.0 < $1.0 }; let near: Float = 14
-            for q in ask where q.0 < near || have < ringMost { loadRing(q.1.v, turn: false, size: q.1.size) }
+            // (No more than thirty wait at a time, the nearest first, asked for anew every twentieth of a second: all at once they were read in the order they had been asked in, and what the camera swung to waited behind a hundred pictures
+            // of the road far ahead. Reckoned with the packs' own sizes at 300 km/h, each picture four times as slow as usual: 31 % of what the camera looked at came too late, now 1 %. -ring-fifo: as before)
+            lock.lock(); var waits: Int = max(0, ringAsked.count - ringErrors); lock.unlock()          // (one that could not be read stays among them)
+            for q in ask where q.0 < near || have < ringMost { if !ringFifo { lock.lock(); let known: Bool = ringHeld[q.1.v.name] != nil || ringAsked.contains(q.1.v.name); lock.unlock(); if known { continue }; if waits >= 30 { break }; waits += 1 }; loadRing(q.1.v, turn: false, size: q.1.size) }
             if !turnsAsked, roadAsked || drawnFor > 1.5 { turnsAsked = true; if real == nil { for q in turns { loadRing(q.c.view, turn: true) } } }          // (the car's own pictures stay, all of them; the car lit live asks for none)
         }
         // are the pictures here on the GPU? Every way needs one within reach before the circle opens
         lock.lock(); var there: Bool = ringReady && (turns.isEmpty || real != nil || turns.allSatisfy { ringHeld[$0.c.view.name] != nil })
         if there { for line in ring { var some = false; for j in max(0, k - 2)..<min(line.count, k + 3) where abs(line[j].v.s - l[k].v.s - off) < 13 { if ringHeld[line[j].v.name] != nil { some = true; break } }; if !some { there = false; break } } }
         lock.unlock()
-        if !there { if turnsAsked, abs(speed) > 3, want > 0.5, !ringMissing { ringMiss += 1 }; want = 0 }; ringMissing = !there          // (how often they came too late, for the status)
+        // (a picture that is a moment late does not pull a camera back that is swung round already: only when it has been missing for a quarter of a second. Reckoned at 300 km/h with a slow phone the circle was shut an eighth of the time)
+        ringGap = there ? 0 : ringGap + dt
+        if !there, ringFifo || ringOpen < 0.5 || ringGap > 0.25 { if turnsAsked, abs(speed) > 3, want > 0.5, !ringMissing { ringMiss += 1 }; want = 0 }; ringMissing = !there          // (how often they came too late, for the status)
         let most: Float = 2.6 * dt; ringOpen += max(-most, min(most, want - ringOpen))          // (four tenths of a second from the small turn to the whole circle)
         let x: Float = ringOpen; let eased: Float = x * x * (3 - 2 * x)
         return Playback.swipe.round + (3.3 - Playback.swipe.round) * eased
@@ -2292,6 +2336,7 @@ final class Playback {
     private let behindFirst: Bool = !LaunchArgs.all.contains("-gpu-old") && !LaunchArgs.all.contains("-no-gpu-behind") && !LaunchArgs.all.contains("-ring-old")
     private let noFarRow = LaunchArgs.all.contains("-no-far-row")
     private var shotsNow: [Shot] = [], shotPipes: [Int: MTLRenderPipelineState] = [:], shotsReady = false, shotSeen: [String: Double] = [:], shotSharp: Float = 4, shotTiles: [MTLTexture] = []
+    private let shotsNearest = LaunchArgs.all.contains("-shots-nearest")
     private let ringOld = LaunchArgs.all.contains("-ring-old")          // (the new drawing is on since its films of 24 December, 17:33: 120 frames a second, 95 of 100 under 6.6 ms)
     private let shotMost: Int = { if let k = LaunchArgs.all.lastIndex(of: "-ring-most"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]), v >= 3 { return v }; return 5 }()
     /// Which pictures show this frame and how much each counts: the nearer to the camera it was taken the more, with the fourth power; the first one left out counts nought, so
@@ -2307,7 +2352,7 @@ final class Playback {
         let own: SIMD3<Float> = views[best].forward; let swung: Float = apart(heading, atan2(own.y, own.x)); ringSwing = soft((swung - 0.12) / 0.45); shotTurned = swung          // (from where the road's own views look, nine degrees to the left of the road: until 24 December, 21:00 it was measured from the road, and a camera looking straight ahead was taken for one turned a third of the way)
         // (a camera that looks down the road sees the two views down the road, mixed as ever; the others only fill what those do not show, and come in as it turns)
         let turned: Float = max(soft((swung - 0.10) / 0.25), beside(p, best)); let reach: Float = 13
-        struct One { let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); let far: Float; let low: Bool; let road: Int }
+        struct One { let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); let far: Float; let low: Bool; let road: Int; var count: Float = 0 }
         var all: [One] = []
         lock.lock()
         for line in ring { for j in max(0, k - 5)..<min(line.count, k + 6) {
@@ -2325,6 +2370,22 @@ final class Playback {
         }
         lock.unlock()
         all.sort { $0.far < $1.far }; if all.count < 2 { return false }
+        let e: Float = shotSharp
+        func close(_ d: Float) -> Float { return pow(0.8 / (d + 0.4), e) }; func wide(_ d: Float) -> Float { return pow(0.8 / (d + 0.4), 4) }          // (wide: what the others keep in any case, so that where the nearest has a hole the next one that sees the place is shown, never the filler)
+        // How much each counts, 0 to 1: the nearer the more. Fast, that made the pictures change places within one or two frames, fourteen times a second at 300 km/h: up to nine tenths of what is seen in a single
+        // frame (reckoned over the kilometre, the camera swung to 40, 90, 150 and -90 degrees). So from 30 to 100 km/h on it goes over to what the road's own views always did: along the road each picture comes in evenly from the place
+        // before it to its own and goes out evenly to the next (at most 18 hundredths a frame at 300 km/h); across it still the nearest. Where a place is missing its neighbours reach over the gap. -shots-nearest: as before
+        let quick: Float = shotsNearest ? 0 : soft((speed - 8) / 20); let along: SIMD3<Float> = wayAhead
+        func passing(_ q: One) -> Float {
+            let to: SIMD3<Float> = q.v.pos - p; let a: Float = abs(simd_dot(to, along)), side2: Float = max(0, simd_length_squared(to) - a * a), gap: Float = !q.low && q.tan.0 > 0.7 ? 3 : 6
+            let s: Float = 1 + side2 / 2.56; return (max(0, 1 - a / gap) + 0.06 * max(0, 1 - a / (2.1 * gap))) / (s * s)
+        }
+        if quick > 0 {
+            var most: Float = 1e-6; for q in all where !q.low { most = max(most, passing(q)) }
+            let first: Float = all.first { !$0.low }?.far ?? all[0].far; let c0: Float = max(close(first), 1e-20), w0: Float = max(wide(first), 1e-20)
+            for k in all.indices { let q: One = all[k]; let still: Float = e > 4 ? 0.97 * close(q.far) / c0 + 0.03 * wide(q.far) / w0 : wide(q.far) / w0; all[k].count = q.low ? 0 : still * (1 - quick) + quick * passing(q) / most }
+            all.sort { a, b in a.low != b.low ? a.low : (a.low ? a.far < b.far : a.count > b.count) }
+        }
         // The nearest ones, and as many more as it takes until every part of the frame, from its left edge to its right, is looked at by two of them. (24 December, 22:00: the five nearest often looked all to one side:
         // the frame's edge was a grey wall, though a picture of that place lay in memory.)
         var seenBy = [Int](repeating: 0, count: 24), taken = 0; let mostNow: Int = shotMost; var lows = 0
@@ -2335,8 +2396,8 @@ final class Playback {
             if taken >= mostNow { if !news || taken >= 8 { return false } }
             taken += 1; for b in sees { seenBy[b] += 1 }; return true
         }
-        let main: [Float] = all.filter { !$0.low }.map { $0.far }; let most: Int = shotMost, cut: Float = main.count > most ? main[most] : reach; let e: Float = shotSharp
-        func close(_ d: Float) -> Float { return pow(0.8 / (d + 0.4), e) }; func wide(_ d: Float) -> Float { return pow(0.8 / (d + 0.4), 4) }          // (wide: what the others keep in any case, so that where the nearest has a hole the next one that sees the place is shown, never the filler)
+        let main: [Float] = all.filter { !$0.low }.map { $0.far }.sorted(); let most: Int = shotMost, cut: Float = main.count > most ? main[most] : reach
+        let counts: [Float] = all.filter { !$0.low }.map { $0.count }; let countLeast: Float = counts.count > most ? counts[most] : 0, countFull: Float = max((counts.first ?? 1) - countLeast, 1e-6)
         let wideLeast: Float = wide(cut), wideFull: Float = max(wide(main.first ?? 0), 1e-20)
         let next: Float = main.count > 1 ? main[1] : (main.first ?? 0); func floor0(_ d: Float) -> Float { return way.rank ? max(4e-5, 3e-3 * min(1, pow((next + 0.4) / (d + 0.4), e))) : 3e-3 }          // (rank: beyond the second nearest it falls as the nearness does)
         let least: Float = close(cut), full: Float = max(close(main.first ?? 0), 1e-20); var pairA = -1, pairB = -1
@@ -2344,18 +2405,21 @@ final class Playback {
         var out: [Shot] = [], seen: [String: Double] = [:]
         for q in all {
             let steady: Float = max(0, wide(q.far) - wideLeast) / wideFull
-            var s: Float = q.low ? min(1, steady) * 0.05 : (e > 4 ? 0.97 * max(0, close(q.far) - least) / full + 0.03 * steady : steady); if !q.low { s = max(s, floor0(q.far)) }          // (whoever sees a place counts more than the filler; beside a nearer one it counts nought)
+            var s: Float = q.low ? min(1, steady) * 0.05 : (e > 4 ? 0.97 * max(0, close(q.far) - least) / full + 0.03 * steady : steady); if quick > 0, !q.low { s = max(0, q.count - countLeast) / countFull }; if !q.low { s = max(s, floor0(q.far)) }          // (whoever sees a place counts more than the filler; beside a nearer one it counts nought)
            
             // (one that has just come from the disk comes in over a fifth of a second)
-            let since: Double = shotSeen[q.v.name] ?? (shotSeen.isEmpty ? now - 1 : now); seen[q.v.name] = since; s *= max(0.001, soft(Float(now - since) * 5))
+            let since: Double = shotSeen[q.v.name] ?? (shotSeen.isEmpty ? now - 1 : now); seen[q.v.name] = since; s *= max(0.001, soft(Float(now - (quick > 0.5 ? q.h.born : since)) * 5))          // (fast, all come in by their place: only one that came too late from the disk has to fade in; counted from when it was first chosen, a picture at 300 km/h was behind the camera before it was whole)
             if turned < 1 {
-                var plain: Float = 2e-2 * s; if q.road >= 0 && q.road == pairA { let w: Float = 1.03 - mixNow; plain = w * w } else if q.road >= 0 && q.road == pairB { let w: Float = 0.03 + mixNow; plain = w * w }
+                var plain: Float = 2e-2 * s; if q.road >= 0 && q.road == pairA { let w: Float = 1.03 - mixNow; plain = shotsNearest ? w * w : w } else if q.road >= 0 && q.road == pairB { let w: Float = 0.03 + mixNow; plain = shotsNearest ? w * w : w }          // (as pf_mix has it, so that nothing jumps when the one way of drawing takes over from the other)
                 s = plain + (s - plain) * turned
             }
             if s <= 1e-9 { continue }
             out.append(Shot(v: q.v, h: q.h, size: q.size, tan: q.tan, share: s, loss: turned))
         }
         shotSeen = seen; if out.isEmpty { return false }
+        // (how soft the mix is: of the pictures that look one way, and all the ways together; pb_blur)
+        var ways: [String: (Float, Float)] = [:]; for q in out where q.v.forward.z > -0.6 { let key: String = String(q.v.name.prefix(q.v.name.hasPrefix("r") ? 2 : 1)); let had = ways[key] ?? (0, 0); ways[key] = (had.0 + q.share, had.1 + q.share * q.share) }
+        var sum: Float = 0, soft2: Float = 0; for (_, x) in ways where x.0 > 0 { sum += x.0; soft2 += x.0 * max(0, 2 * (1 - x.1 / (x.0 * x.0))).squareRoot() }; shotDull = sum > 0 ? 0.14 * min(1, soft2 / sum) : 0
         out.sort { $0.share > $1.share }; shotsNow = out; ringNow = []; return true
     }
     /// How much the far lane's row counts for a camera there: 0 up to 0.3 m left of the road's own row, 1 from 1.2 m on; 0 where its pictures are not in memory.
@@ -2404,7 +2468,7 @@ final class Playback {
         rp.depthAttachment.clearDepth = 1
         guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }
         enc.label = "round the car"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0); let calm: Bool = breeze < 0.01, still0: Bool = tide < 0.01, flat: Bool = still0 && seaSheet == nil          // (with the live sea the pictures' water only lies level: Sea.swift does the rest)
-        if let r = roadSheet, let first = pipes2[18], shotTurned > 0.10 || Playback.roadAlways { r.draw(enc, first, free, vp: vp, eye: SIMD3<Float>(eyeNow.x, eyeNow.y, eyeNow.z), far: Playback.roadFar * max(0.25, min(1, (shotTurned - 0.10) / 0.35)), clock: clock, cloud: gust.y > 1.5 ? gust.w : 0) }
+        if let r = roadSheet, let first = pipes2[18], shotTurned > 0.10 || Playback.roadAlways { r.draw(enc, first, free, vp: vp, eye: SIMD3<Float>(eyeNow.x, eyeNow.y, eyeNow.z), far: Playback.roadFar * max(shotsNearest ? 0.25 : 0.1, min(1, (shotTurned - 0.10) / 0.35)), clock: clock, cloud: gust.y > 1.5 ? gust.w : 0) }
         for (n, q) in shotsNow.enumerated() {
             var u: U = ringUniforms(q.v, vp, q.size, q.tan, nearer: 1); u.q = gust; u.eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, eyeNow.w * (1 + ringSwing)); u.r = SIMD4<Float>(clock, ground, breeze, seaSheet == nil ? tide : tide * (1 - seaIn)); u.q.x = way.rank ? 0.2 : 1          // (the filler's weight: under the least that a picture has which sees the place)
             let frame: Frame? = way.cull ? Frame(u.clip, vp, bend: Bend.off ? nil : Bend(u)) : nil; var g = SIMD4<Float>(q.share * 64, 0.02, q.loss, n + 1 < shotsNow.count ? shotsNow[n + 1].share * 64 : 0)          // (64: so that sixteen bits hold the filler's small weights too)
