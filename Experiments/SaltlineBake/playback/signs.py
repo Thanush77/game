@@ -34,13 +34,14 @@ def gone(q, v, W, H, tx, ty, pic, phase=None):
             if not plate(found[-1]) or (phase is not None and abs((a - phase + 10) % 20 - 10) > .7 + e): continue
             m |= ok & (da < .30 + e) & (dl < .36 + e) & (hgt > 1.1 - e) & (hgt < 2.02 + e); m |= ok & (da < .30 + e) & (dl < .10 + e * .5) & (hgt > .35) & (hgt <= 1.15)          # (the sheet with its frame; the post)
     m &= (q['flag'] & 7) != 2; return m, found          # (the farther half of a square with an edge in it stays: that is what lies behind)
-def out_at(q, v, W, H, tx, ty, at, pic=None):          # the pieces of the plates and posts that stand at `at` [[metres along, side], ...]
+def out_at(q, v, W, H, tx, ty, at, pic=None, near=()):          # (near: plates of the neighbouring machines, whose pieces a picture may have borrowed: of those only what is yellow)          # the pieces of the plates and posts that stand at `at` [[metres along, side], ...]
     n = v['front']; s = q['s'].astype(float); w = np.maximum(q['w0'], 1e-6); m = np.zeros(len(q), bool); I = np.nonzero(q['w0'] > .0055)[0]          # (both layers, and the farther halves of edge squares: a sign behind leaves is in those; their depth says what they are)
     if len(I) == 0: return m
     X = ((q['x'][I] + s[I] / 2) / W * 2 - 1) * tx; Y = (1 - (q['y'][I] + s[I] / 2) / H * 2) * ty; d = np.array(v['forward']) + X[:, None] * np.array(v['right']) + Y[:, None] * np.array(v['up']); hgt, lat, al = on_road(np.array(v['pos']) + d / w[I][:, None]); e = .012 / w[I]
     yel = np.zeros(len(I), bool)
-    if pic is not None and any((np.abs(al - a) < 3).any() for a, c in at):          # (pieces of pure sign yellow close by whose depth is a mixture with a leaf's)
+    if pic is not None and any((np.abs(al - a) < 3).any() for a, c in list(at) + list(near)):          # (pieces of pure sign yellow close by whose depth is a mixture with a leaf's)
         im = pic(); sc = im.shape[1] / W; F = I < n; k = I[F]; y = np.minimum(((q['y'][k] + s[k] / 2) * sc).astype(int), im.shape[0] - 1); x = np.minimum(((q['x'][k] + s[k] / 2) * sc).astype(int), im.shape[1] - 1); col = im[y, x, :3].astype(float); yel[F] = (col[:, 2] > 85) & (col[:, 0] < .30 * col[:, 1]) & (col[:, 2] > 1.18 * col[:, 1]) & (col[:, 2] < 1.7 * col[:, 1])
+    for a, c in near: m[I[yel & (np.abs(al - a) < .3 + e) & (np.abs(lat - c) < .4 + e) & (hgt > 1.1 - e) & (hgt < 2.02 + e)]] = True
     for a, c in at: m[I[yel & (np.abs(al - a) < .7 + 2.5 * e) & (np.abs(lat - c) < .5 + 2 * e) & (hgt > .95 - e) & (hgt < 2.15 + 2 * e)]] = True
     for a, c in at: da, dl = np.abs(al - a), np.abs(lat - c); m[I[(da < .26 + e) & (((dl < .36 + e) & (hgt > 1.1 - e) & (hgt < 2.02 + e)) | ((dl < .10 + e * .5) & (hgt > .35) & (hgt <= 1.15)))]] = True
     return m
@@ -56,7 +57,8 @@ def part(i, n, out, url, packs):
                 def pic(): subprocess.run([astc, '-dl', r + '/%s.astc' % v['name'], d + '/a.png', '-silent'], check=True); return cv2.imread(d + '/a.png')
                 ph = None if AT is None else AT.get('road') if v['name'][0] == 'v' else AT.get(v['name'])          # (from which metre its machine counted: signs.json; nothing: the first round)
                 _, found = gone(q, v, W, H, tx, ty, pic); m = np.zeros(len(q), bool)
-                if ph: m = out_at(q, v, W, H, tx, ty, [[p - .07 + 20 * k, c] for p in ph for a0, a1, c in STAND for k in range(-1, 50) if a0 < p + 20 * k < a1], pic)
+                stand = lambda ph: [[p - .07 + 20 * k, c] for p in ph for a0, a1, c in STAND for k in range(-1, 50) if a0 < p + 20 * k < a1]
+                if ph: m = out_at(q, v, W, H, tx, ty, stand(ph), pic, stand(AT['near'].get(str(int(v['name'][2:]) // 100 - 5436), []) if v['name'][0] == 'r' else []))
                 found = [f + [bool(ph) and min(abs((f[0] - p + 10) % 20 - 10) for p in ph) < .3 + .012 * f[3]] for f in found if plate(f)]
                 if found: seen[v['name']] = [b, v['pos'], found]
                 if m.any(): _, made = T.one((r + '/%s.q' % v['name'], v, W, H, tx, ty)); made[m] = 3; f.write(made.tobytes()); where[v['name']] = [at, len(made)]; at += len(made); print(v['name'], int(m.sum()), found, flush=True)
