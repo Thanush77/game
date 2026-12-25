@@ -58,7 +58,7 @@ final class SLFilm {
                 let m: Float = drive.filmMetres, here: Bool = lastMetres < shots[number].at && m >= shots[number].at && m - shots[number].at < 20; lastMetres = m
                 if !(here && drive.car.u * 3.6 > DriveMode.crawlKmh * 0.93) && came < 60 { return }; came = 100
             }
-            if came > wait, drive.filmMetres >= shots[number].at - 0.5 || came > 20 || DriveMode.crawlKmh < 1 {          // (-crawl 0: standing there)
+            if came > wait, drive.filmMetres >= shots[number].at - 0.5 || came > 20 || DriveMode.crawlKmh < 1 {
                 SLHitch.note("film"); reel = Reel(documents.appendingPathComponent("film-\(number).mov")); left = SLFilm.seconds; state = .rolling
             }
         case .rolling:

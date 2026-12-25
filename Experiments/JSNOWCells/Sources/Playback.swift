@@ -219,10 +219,8 @@ final class Playback {
     }
     // The clouds' shadows go over land, road and sea with the wind (24 December, 21:20): how much of the sun a cloud takes there; and a colour under it: what the sun lit goes dark and a little blue, what lay in the shade stays
     static inline float cl_cloud(float2 p, float t) { p -= float2(6.2, 4.4) * t; float n = sin(0.023 * p.x + 1.4 * sin(0.017 * p.y + 0.6)) + sin(0.027 * p.y - 1.2 * sin(0.019 * p.x + 1.9)) + 0.45 * sin(0.071 * p.x + 0.053 * p.y + 1.1 * sin(0.041 * p.y)); return smoothstep(0.35, 1.25, n); }
-    // (Andrew, 25 December, 10:59: "unwanted shadows on the street". No cloud that throws them can be seen from the road, and at 300 km/h the car ran through a dark patch every second. So they lie only on what is far: the hills and the open sea; far: metres from the camera, k: how much they take, 2 more: everywhere, as before)
-    static inline float cl_take(float2 p, float far, float k, float t) { float a = k >= 2.0 ? k - 2.0 : k * smoothstep(80.0, 260.0, far); return a > 0.0 ? a * cl_cloud(p, t) : 0.0; }
     static inline half3 cl_on(half3 c, half k) { half m = max(c.r, max(c.g, c.b)); return c * mix(half3(1.0h), half3(0.60h, 0.635h, 0.69h), k * smoothstep(0.10h, 0.40h, m)); }
-    static inline half cl_at(float2 uv, float h, constant PBU &u) { if (u.q.y < 1.5 || u.q.w <= 0.0 || h < 8e-4) return 0.0h; float3 dir = u.forward.xyz + u.right.xyz * ((uv.x * 2.0 - 1.0) * u.size.z) - u.up.xyz * ((uv.y * 2.0 - 1.0) * u.size.w); return half(cl_take(u.pos.xy / 39.3700787 + dir.xy / h, length(dir) / h, u.q.w, u.r.x)); }
+    static inline half cl_at(float2 uv, float h, constant PBU &u) { if (u.q.y < 1.5 || u.q.w <= 0.0 || h < 8e-4) return 0.0h; float3 dir = u.forward.xyz + u.right.xyz * ((uv.x * 2.0 - 1.0) * u.size.z) - u.up.xyz * ((uv.y * 2.0 - 1.0) * u.size.w); return half(u.q.w * cl_cloud(u.pos.xy / 39.3700787 + dir.xy / h, u.r.x)); }
     // The sea lives (24 December, 21:00; before it moved by less than a pixel): the picture's own waves and foam roll toward the shore, twice over and fading into one another, so that they never jump back;
     // swells of five lengths run through it at the speed water gives them, each only where a pixel is fine enough to show it. What is not water in the picture (boats, buoys, grass before it) stays. u.r.w: how strong
     static inline float pb_wet(float3 c) { return max(smoothstep(0.03, 0.10, c.b - c.r), smoothstep(0.70, 0.85, min(c.r, min(c.g, c.b)))); }
@@ -245,7 +243,7 @@ final class Playback {
             float al = dot(p, float2(-r.y, r.x)), on = kk * dot(p, r), th = on - sp + w[k].w + 1.1 * sin(0.23 * kk * al + 1.3 * r0 + w[k].w) + 0.9 * r0;
             float group = 0.5 + 0.5 * sin(0.31 * kk * al + 0.17 * th - 1.7 * r0 + w[k].w) * sin(0.13 * on - 0.35 * sp + 2.0 * r0); sum += w[k].y * shows * (0.25 + 1.1 * group) * (2.1 * exp(1.5 * (sin(th) - 1.0)) - 0.75); }
         c *= 1.0 + 0.15 * much * wet * clamp(sum, -1.5, 2.2); c = mix(c, float3(0.93, 0.96, 0.97), 0.45 * min(much, 1.0) * wet * smoothstep(1.45, 2.4, sum));
-        return half3(clamp(c, 0.0, 1.0)) * mix(half3(1.0h), half3(0.70h, 0.74h, 0.80h), half(u.q.y > 1.5 ? cl_take(p, far * length(d), u.q.w, t) : 0.0));
+        return half3(clamp(c, 0.0, 1.0)) * mix(half3(1.0h), half3(0.70h, 0.74h, 0.80h), half(u.q.y > 1.5 ? u.q.w * cl_cloud(p, t) : 0.0));
     }
     // (alpha: the square root of the trust, so that eight bits hold the small ones)
     fragment PBA pba_frag(PBV in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBA o; o.colour = float4(float3(pb_sea(in.uv, in.sea, u, pic, s)), sqrt(in.trust * pb_rim(in.uv))); return o; }
@@ -296,35 +294,14 @@ final class Playback {
     static inline half3 sm_read(texture2d<half> pic, sampler s, float2 p, constant SMU &q) { return pic.sample(s, clamp(p, float2(0.5), q.used.xy - 0.5) * q.used.zw, level(0.0)).rgb; }
     static inline half3 sm_round(texture2d<half> pic, sampler s, float2 p, constant SMU &q) { return (sm_read(pic, s, p + 1.0, q) + sm_read(pic, s, p - 1.0, q) + sm_read(pic, s, p + float2(1.0, -1.0), q) + sm_read(pic, s, p + float2(-1.0, 1.0), q)) * 0.25h; }
     struct SMO { half4 colour [[color(0)]]; };
-    // Every second frame the scenery is not drawn anew: the one of the frame before is moved to where the camera is now (25 December, 10:30; a 120th of a second is 70 cm of road at 300 km/h). For each pixel: which place of the world lies there, by
-    // the depth the scenery was drawn with (three steps: what is guessed to be there, where that stood in the old picture, what the depth there says), and what the old picture showed of it. The car, its shadow, smoke and instruments are drawn every frame.
-    // a, b, c: ahead, right, up of this frame in the old one's own axes (x, y, how far); t: how far the camera has come since (m); a.w: 1: moved
-    struct SMV { float4 a; float4 b; float4 c; float4 t; };
-    // (read between the pixels without going soft: Catmull and Rom's curve in five looks)
-    static inline half3 sm_cubic(texture2d<half> pic, sampler s, float2 p, constant SMU &q) { float2 c = floor(p - 0.5) + 0.5, f = p - c; float2 w0 = f * (-0.5 + f * (1.0 - 0.5 * f)), w1 = 1.0 + f * f * (-2.5 + 1.5 * f), w2 = f * (0.5 + f * (2.0 - 1.5 * f)), w3 = f * f * (-0.5 + 0.5 * f), w12 = w1 + w2, m = c + w2 / w12;
-        float a = w12.x * w0.y, b = w0.x * w12.y, e = w12.x * w12.y, g = w3.x * w12.y, h = w12.x * w3.y; float3 k = float3(sm_read(pic, s, float2(m.x, c.y - 1.0), q)) * a + float3(sm_read(pic, s, float2(c.x - 1.0, m.y), q)) * b + float3(sm_read(pic, s, m, q)) * e + float3(sm_read(pic, s, float2(c.x + 2.0, m.y), q)) * g + float3(sm_read(pic, s, float2(m.x, c.y + 2.0), q)) * h;
-        return half3(clamp(k / (a + b + e + g + h), 0.0, 1.0)); }
-    fragment SMO sm_smear(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], constant SMU &q [[buffer(2)]], constant float *to [[buffer(3)]], constant float *back [[buffer(4)]], constant SMV &mv [[buffer(5)]], texture2d<half> pic [[texture(0)]], depth2d<float> far [[texture(1)]], sampler s [[sampler(0)]]) {
+    fragment SMO sm_smear(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], constant SMU &q [[buffer(2)]], constant float *to [[buffer(3)]], constant float *back [[buffer(4)]], texture2d<half> pic [[texture(0)]], depth2d<float> far [[texture(1)]], sampler s [[sampler(0)]]) {
         float2 mine = in.position.xy, at = mine; if (q.even.z > 0.5) at = mine / q.even.xy; else { int2 i = int2(mine); at = float2(back[i.x], back[int(q.used.x) + i.y]); }
-        float2 e = float2(at.x / m.size.x * 2.0 - 1.0, 1.0 - at.y / m.size.y * 2.0); const bool moved = mv.a.w > 0.5;
-        if (moved) { float3 k = mv.a.xyz + mv.b.xyz * e.x + mv.c.xyz * e.y; float2 there = k.xy / max(k.z, 0.1); float old = sm_near(far, there, q, m, to);
-            // (a trunk that has come before the sea here since: from the far place alone it is never found. Along the line on which everything lies that this pixel can show, out to three metres off: the nearest thing that agrees with its own place)
-            float best = 0.0; for (int i = 1; i <= 12; i++) { float x = 0.33 * (float(i) / 12.0) * (float(i) / 12.0); float3 r = k + mv.t.xyz * x; float n = sm_near(far, r.xy / max(r.z, 0.1), q, m, to), now = n * k.z / max(1.0 - n * mv.t.z, 0.2); if (n <= old * 1.15) continue;
-                float3 r2 = k + mv.t.xyz * now; float n2 = sm_near(far, r2.xy / max(r2.z, 0.1), q, m, to); if (abs(n2 - n) < 0.12 * n && n > best) best = n; }
-            old = max(old, best);
-            float used = old;
-            for (int i = 0; i < 4; i++) { if (i == 3 && old <= used * 1.25) break; used = old; float now = old * k.z / max(1.0 - old * mv.t.z, 0.2); float3 r = k + mv.t.xyz * now; there = r.xy / max(r.z, 0.1); old = sm_near(far, there, q, m, to); }          // (a fourth time where it came down on something nearer than was thought: what a trunk has just uncovered)
-            // (sky or sea right beside something near: its last pixel is half the trunk's colour, and stayed behind as a thin dark hair where the trunk had been. One pixel further from it)
-            if (old < 0.03) { float2 px = float2(2.0, 2.0) / (m.size.xy * (q.even.z > 0.5 ? q.even.xy : float2(1.0))) * 1.15, g = float2(0.0); const float lim = max(old * 2.5, 0.02);
-                if (sm_near(far, there + float2(px.x, 0.0), q, m, to) > lim) g.x -= 1.0; if (sm_near(far, there - float2(px.x, 0.0), q, m, to) > lim) g.x += 1.0; if (sm_near(far, there + float2(0.0, px.y), q, m, to) > lim) g.y -= 1.0; if (sm_near(far, there - float2(0.0, px.y), q, m, to) > lim) g.y += 1.0;
-                there += g * px; }
-            e = there; at = (float2(e.x, -e.y) * 0.5 + 0.5) * m.size.xy; mine = sm_into(at, q, m, to); }
-        float3 d = m.ahead.xyz + m.right.xyz * e.x + m.up.xyz * e.y; SMO o;
+        float2 e = float2(at.x / m.size.x * 2.0 - 1.0, 1.0 - at.y / m.size.y * 2.0); float3 d = m.ahead.xyz + m.right.xyz * e.x + m.up.xyz * e.y; SMO o;
         float up = m.way.w, guess = clamp(max(max(-d.z / up, d.z / 7.0), length(d - m.ahead.xyz) / 9.0), 0.004, 0.30); float2 g = (mb_at(d + m.way.xyz * guess, m) - mb_at(d - m.way.xyz * guess, m)) * 0.5;
         float h = sm_near(far, e, q, m, to), h1 = max(sm_near(far, e + g * 0.45, q, m, to), sm_near(far, e - g * 0.45, q, m, to)), h2 = max(sm_near(far, e + g * 0.9, q, m, to), sm_near(far, e - g * 0.9, q, m, to)); h = min(max(h, max(h1 * 0.85, h2 * 0.55)), 0.35);
         float2 v = (mb_at(d - m.way.xyz * (h * 0.5), m) - mb_at(d + m.way.xyz * (h * 0.5), m)) * float2(0.5, -0.5) * m.size.xy; float len = length(v);          // (in the frame's pixels)
-        half3 crisp = half3(0.0h); if (m.ahead.w > 0.001 && len < 4.0) { half3 mid = moved ? sm_cubic(pic, s, mine, q) : sm_read(pic, s, mine, q); crisp = (mid - sm_round(pic, s, mine, q)) * half(m.ahead.w * (1.0 - smoothstep(0.8, 4.0, len))); if (len < 0.8) { o.colour = half4(clamp(mid + crisp, 0.0h, 1.0h), 1.0h); return o; } }
-        if (len < 0.8) { o.colour = half4(moved ? sm_cubic(pic, s, mine, q) : sm_read(pic, s, mine, q), 1.0h); return o; }
+        half3 crisp = half3(0.0h); if (m.ahead.w > 0.001 && len < 4.0) { half3 mid = sm_read(pic, s, mine, q); crisp = (mid - sm_round(pic, s, mine, q)) * half(m.ahead.w * (1.0 - smoothstep(0.8, 4.0, len))); if (len < 0.8) { o.colour = half4(clamp(mid + crisp, 0.0h, 1.0h), 1.0h); return o; } }
+        if (len < 0.8) { o.colour = half4(sm_read(pic, s, mine, q), 1.0h); return o; }
         if (len > m.size.z) { v *= m.size.z / len; len = m.size.z; }
         // (along the way in the small picture: bent where its columns change their width, so in two halves; as many looks as it has pixels to pass over there)
         float2 a = sm_into(at - v * 0.5, q, m, to) - mine, b = sm_into(at + v * 0.5, q, m, to) - mine; float small = length(b - a);
@@ -391,11 +368,6 @@ final class Playback {
         float3 frond = float3(sin(3.9 * t + p), 0.8 * sin(4.4 * t - 0.9 * p + 1.0), sin(4.9 * t + 1.1 * p + 2.0)) * (0.05 * gust * high);
         return float3(crown + bush, -dot(crown, crown) * 0.45 + 0.012 * gust * low * sin(3.4 * t + q + 1.0)) + leaf + frond;
     }
-    // The breath that is left of it (Andrew, 25 December, 09:41: "a really soft wind, at the edges of the plants"): stems and bushes stand, only what is thin and stands free stirs, by a centimetre, a palm's tips high up by two or three, slowly
-    static inline float3 pw_soft(float3 at, float z, float t) {
-        float g = 0.55 + 0.45 * sin(0.31 * t - 0.050 * at.x - 0.037 * at.y) * sin(0.17 * t + 0.021 * at.y + 1.3), lift = clamp((z - 0.25) / 1.5, 0.0, 1.0), high = clamp((z - 3.0) / 5.0, 0.0, 1.0), f = dot(at, float3(1.9, 1.6, 2.3)), p = dot(at, float3(0.5, -0.4, 0.3));
-        return float3(sin(2.3 * t + f), 0.7 * cos(1.9 * t + 0.9 * f + 0.6), 0.8 * sin(2.7 * t - 0.8 * f + 1.1)) * (0.010 * lift * (0.4 + 0.6 * g)) + float3(0.8 * sin(1.1 * t + p), 0.6 * sin(0.9 * t - 1.1 * p), 0.5 * sin(1.3 * t + 0.7 * p)) * (0.022 * high * g);
-    }
     // clip: the corner in the picture (pixels from its middle), 1/depth, 1 -> the screen; everything in pb_vert is linear in these
     static inline float4 pf_at(const device PBQ &q, uint vid, constant PBU &u, bool wind, thread float2 &uv, thread float &h) {
         uint c = vid & 3; float s = float(q.at.z), g = u.p.x;
@@ -409,7 +381,7 @@ final class Playback {
             float up = clamp((at.z - u.r.y) / 7.0, 0.0, 1.25), ph = t * 1.25 + dot(at.xy, float2(0.31, 0.22));
             float bend = up * up * (0.030 + 0.075 * gust * (0.6 + 0.4 * sin(ph))), q1 = t * 2.9 * u.q.w + dot(at, float3(1.9, 1.5, 2.1)), lift = min(1.0, max(at.z - u.r.y, 0.0) / 1.2);
             float3 move = (float3(float2(0.8, 0.6) * bend * u.q.y, 0.0) + float3(sin(q1), 0.7 * cos(q1 * 0.83 + 0.6), 0.6 * sin(q1 * 1.21 + 1.1)) * (0.004 + 0.011 * gust) * lift * u.q.z) * u.r.z;          // q: how far the crowns lean, how far leaves tremble, how fast; r.z: how much wind there is now
-            if (u.q.y > 1.5) move = (u.q.y > 2.5 ? pw_soft(at, at.z - u.r.y, t) : pw_wind(at, at.z - u.r.y, t)) * u.r.z;
+            if (u.q.y > 1.5) move = pw_wind(at, at.z - u.r.y, t) * u.r.z;
             float4 m = u.vp * float4(move * (39.3700787 * h), 0.0); p += float4(m.xy, (u.p.y + u.p.z) * m.w, m.w);
         }
         return p;
@@ -481,7 +453,6 @@ final class Playback {
     // (mine.y: what is shown no more surely than this gives way: a guess at what lies behind)
     // seen: the place in the frame of the view behind. What stands outside it that view cannot know of: a hut, a trunk nearer than what is shown goes over it (else half a hut vanished as the pair changed)
     static inline void pf_empty(half4 da, half4 db, float2 mine, float3 seen) { if (seen.z <= 0.0 || max(abs(seen.x), abs(seen.y)) > seen.z) return; half t = max(da.a, db.a); if (t > half(mine.y) && abs(t - half(mine.x)) > 0.008h) discard_fragment(); }
-    // (only what stands in front, though: the farther half of a square with an edge in it, the wood behind a trunk, gives way everywhere; it left dark dashes beside the palms' trunks)
     struct PFG { half4 colour [[color(0)]]; half4 other [[color(1)]]; };
     struct PFF { float4 position [[position]]; float2 uv; half gain; float3 seen; };
     struct PFC { float4 position [[position]]; float2 uv; float4 box [[flat]]; half side [[flat]]; half gain; float3 seen; };
@@ -497,7 +468,7 @@ final class Playback {
     fragment PFG pf_fill_f(PFF in [[stage_in]], constant float2 &mine [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         pf_empty(da, db, mine, in.seen); PFG o; o.colour = half4(pf_road(pic.sample(s, in.uv).rgb, in.gain), half(mine.x)); o.other = half4(0.0h); return o; }
     fragment PFG pf_fillcut_f(PFC in [[stage_in]], constant PBU &u [[buffer(1)]], constant float2 &mine [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
-        half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((c.a - (in.side > 0.0h ? 0.5h : half(u.q.x))) * in.side < 0.0h) discard_fragment(); pf_empty(da, db, mine, in.side > 0.0h ? in.seen : float3(0.0, 0.0, 1.0)); PFG o; o.colour = half4(pf_road(c.rgb, in.gain), half(mine.x)); o.other = half4(0.0h); return o; }
+        half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); if ((c.a - (in.side > 0.0h ? 0.5h : half(u.q.x))) * in.side < 0.0h) discard_fragment(); pf_empty(da, db, mine, in.seen); PFG o; o.colour = half4(pf_road(c.rgb, in.gain), half(mine.x)); o.other = half4(0.0h); return o; }
     fragment PFG pf_fillback_f(PF1 in [[stage_in]], constant float2 &mine [[buffer(2)]], half4 da [[color(0)]], half4 db [[color(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         pf_empty(da, db, mine, float3(0.0, 0.0, 1.0)); PFG o; o.colour = half4(pic.sample(s, in.uv).rgb, half(mine.x)); o.other = half4(0.0h); return o; }
     // m: how far the mix is, what is left of the view behind and of the view ahead where the other shows a surface for certain, and elsewhere
@@ -646,31 +617,6 @@ final class Playback {
         const half3 S = half3(0.8469h, 0.8164h, 0.7617h), A = half3(0.1531h, 0.1836h, 0.2383h); half3 k = clamp((A + S * is) / (A + S * was), 0.45h, 2.2h);
         o.colour.rgb = pz_shown(pz_light(now.rgb) * pow(k, half3(0.8h))); return o;
     }
-    // ---- The street's asphalt from near by (Asphalt.swift; asphalt.py says what lies in the two maps)
-    struct ASU { float4x4 vp; float4 eye; float4 way; };          // (way: how far the car goes while the shutter is open, how strong)
-    struct ASV { float4 position [[position]]; float3 v; float2 g; float2 dir; };
-    vertex ASV as_vert(uint vid [[vertex_id]], const device PYC *c [[buffer(0)]], constant ASU &u [[buffer(1)]]) { ASV r; float3 at = float3(c[vid].at); r.v = at - u.eye.xyz; r.g = float2(c[vid].uv); r.dir = float2(c[vid].dir); r.position = u.vp * float4(at * 39.3700787, 1.0); r.position.z = r.position.w - 0.8 * 14.8; return r; }
-    // now: what the picture shows there; g: metres (to the left of the pictures' line, along the road); dx, dy: how far one pixel goes there; v: from the eye to it (metres); way: which way the road runs; open: how far the car goes while the shutter is open (m); much: how strong
-    static inline half3 as_road(half3 now, float2 g, float2 dx, float2 dy, float3 v, float2 way, float open, half much, texture2d<half> fine, texture2d<half> broad) {
-        constexpr sampler fs(filter::linear, mip_filter::linear, address::repeat, max_anisotropy(16)), bs(filter::linear, mip_filter::linear, s_address::clamp_to_edge, t_address::repeat, max_anisotropy(16));
-        // (the shutter: the pixel's print on the road drawn out by the way the car goes meanwhile; the chip's own long filter then takes the mean along it: nothing flickers however fast the stones pass)
-        if (abs(dx.y) > abs(dy.y)) { dx.y += dx.y < 0.0 ? -open : open; } else { dy.y += dy.y < 0.0 ? -open : open; }
-        half low = min(now.r, min(now.g, now.b)), high = max(now.r, max(now.g, now.b)); half grey = 1.0h - smoothstep(0.10h, 0.20h, high - low), far = half(1.0 - smoothstep(55.0, 85.0, length(v))), rim = half(smoothstep(-3.36, -3.10, g.x) * (1.0 - smoothstep(6.45, 6.80, g.x)));
-        much *= grey * far * rim; if (much < 0.01h) return now;
-        half3 b = half3(broad.sample(bs, float2((g.x + 3.39) / 10.24, g.y / 81.92), gradient2d(dx / float2(10.24, 81.92), dy / float2(10.24, 81.92))).rgb);
-        half paint = smoothstep(0.70h, 0.84h, low), sun = smoothstep(0.24h, 0.42h, now.g); half light = b.r * 2.0h, wear = 0.095h; float3 more = float3(0.0);
-        float foot = max(length(dx), length(dy));
-        if (foot < 0.30) {          // (beyond that the stones are gone in their mean, and are not even looked up: from some 160 km/h on, everywhere)
-            half near = half(1.0 - smoothstep(0.18, 0.30, foot));
-            half4 f = half4(fine.sample(fs, g / 2.048, gradient2d(dx / 2.048, dy / 2.048))); half stones = (f.r * 2.0h - 1.0h) * (b.g * 1.6h) * near * mix(0.55h, 1.0h, sun); light *= 1.0h + stones * mix(0.42h, 0.12h, paint); wear = mix(0.095h, f.a, near);
-            // a stone's face that throws the sun into the eye: against how the picture has the level road there
-            float2 sl = (float2(f.gb) - 0.50196) / 0.8, left = float2(-way.y, way.x), slope = left * sl.x + way * sl.y; float3 h = normalize(float3(-0.37489, 0.55580, 0.74198) - normalize(v)); float2 need = -h.xy / max(h.z, 0.1) - slope, flat0 = h.xy / max(h.z, 0.1); float glint = exp(-14.0 * dot(need, need)) - exp(-14.0 * dot(flat0, flat0));
-            light *= 1.0h + half(0.22 * glint) * near * sun * (1.0h - paint) * b.g; }
-        half gone = clamp(wear * (0.15h + 1.7h * b.b), 0.0h, 0.90h) * smoothstep(0.66h, 0.80h, low);          // (worn paint: the road shows)
-        half3 c = now * mix(1.0h, light, much * mix(1.0h, 0.45h, paint)); c = mix(c, c * half3(0.56h, 0.555h, 0.54h), gone * much);
-        return c; }
-    fragment PYO as_frag(ASV in [[stage_in]], constant ASU &u [[buffer(1)]], texture2d<half> fine [[texture(0)]], texture2d<half> broad [[texture(1)]], half4 now [[color(0)]]) {
-        PYO o; o.colour = half4(as_road(now.rgb, in.g, dfdx(in.g), dfdy(in.g), in.v, normalize(in.dir), u.way.x, half(u.way.y), fine, broad), now.a); return o; }
     static inline float4 pz_sun(float4 c, float3 loc, bool rear, constant PBU &u, constant PKU &k, constant PZU &z, texture2d<half> road, texture2d<half> part, sampler s) {
         if (z.on.x < 0.5) return c;
         float4 at = float4(loc, 1.0); half now = road.sample(s, float2(dot(z.nowU, at), dot(z.nowV, at))).r, was = road.sample(s, float2(dot(z.wasU, at), dot(z.wasV, at))).r;
@@ -778,7 +724,7 @@ final class Playback {
         float w = sh_plain(in.uv, dx, dy, g), was = float(tc.a); was *= was; was *= was; half3 on = cl_on(rg_road(c.rgb, in.gain), in.wet > 0.5h && u.up.w > 0.5 ? 0.0h : in.cloud); half near = sh_near(in.position.z);          // (water: its clouds' shadows are wt_frag's; laid on here too, piece by piece, they were dark squares)
         if (tc.a <= 0.0h) return sh_put(on, w * e, near);
         return sh_put(mix(tc.rgb, on, half(e)), mix(was, w, e), e > 0.5 ? near : tw.y); }
-    struct SHL { half4 sea [[color(0)]]; half4 mean [[color(1)]]; half4 c [[color(2)]]; half2 w [[color(3)]]; float depth [[depth(any)]]; };
+    struct SHL { half4 mean [[color(1)]]; half4 c [[color(2)]]; half2 w [[color(3)]]; float depth [[depth(any)]]; };
     vertex PBF sh_all(uint v [[vertex_id]]) { PBF o; o.position = float4(v == 1 ? 3.0 : -1.0, v == 2 ? 3.0 : -1.0, 1.0, 1.0); return o; }
     // ---- The road by itself (24 December, 21:30): one picture of it from above for the whole kilometre, 6 mm to a pixel, put together from all that the ring's pictures saw of it (playback/road.py). Where the camera is
     // swung round the car it lies under everything: no hole in it, no patches of other pictures. u.a: where it begins, metres from slice to slice, a slice's length, its right edge (metres left of the lane's middle); u.b: how wide it is, how far from the camera it is shown, the clock, the clouds
@@ -789,16 +735,13 @@ final class Playback {
     vertex RDV rd_vert(uint vid [[vertex_id]], const device RDC *c [[buffer(0)]], constant RDU &u [[buffer(1)]]) { RDV r; r.at = float3(c[vid].at); r.sl = float2(c[vid].sl); r.dir = float2(c[vid].dir); r.position = u.vp * float4(r.at * 39.3700787, 1.0); r.position.z = r.position.w - 9.6; return r; }
     struct SHR { half4 mean [[color(1)]]; half2 w [[color(3)]]; float depth [[depth(any)]]; };
     fragment SHR rd_frag(RDV in [[stage_in]], constant RDU &u [[buffer(1)]], texture2d_array<half> road [[texture(0)]]) {
-        constexpr sampler sm(filter::linear, mip_filter::linear, max_anisotropy(16), address::clamp_to_edge);
+        constexpr sampler sm(filter::linear, mip_filter::linear, max_anisotropy(6), address::clamp_to_edge);
         float3 d = in.at - u.eye.xyz; float far = length(d), grain = fract(52.9829189 * fract(dot(in.position.xy, float2(0.06711056, 0.00583715))));
         float2 uv = float2((in.sl.y - u.a.w) / u.b.x, (in.sl.x - u.a.x) / u.a.z), dx = dfdx(uv), dy = dfdy(uv);
         if (far > u.b.y * mix(0.6, 1.0, grain) || in.sl.y < -3.18 || in.sl.y > 6.85) discard_fragment();
         float k = clamp(floor((in.sl.x - u.a.x - 0.5 * (u.a.z - u.a.y)) / u.a.y), 0.0, float(road.get_array_size() - 1)); uv.y -= k * u.a.y / u.a.z; if (uv.y < 0.0 || uv.y > 1.0) discard_fragment();
         half3 c = road.sample(sm, uv, uint(k), gradient2d(dx, dy)).rgb; if (c.g < 0.02h) discard_fragment(); float2 way = normalize(in.dir);
-        float e = rg_sheen(d / far) - rg_sheen(float3(way * 0.943858, -0.330350));
-        // (the air before it, and what the sheen leaves over far out, so that the sheet and the pictures beyond it are one road: fitted to 330,000 places of road in 310 pictures; without it the sheet was 2 to 9 % darker there and less blue)
-        if (u.eye.w > 1.5) { float a = smoothstep(8.0, 30.0, far); e += a * (0.017 + d.x / far * (d.y < 0.0 ? 0.12 : 0.05) * d.y / far); c.b *= half(1.0 + 0.04 * a); }
-        c *= mix(half(clamp(exp(e), 0.7, 1.4)), 1.0h, smoothstep(0.50h, 0.80h, c.g)); if (u.b.w > 0.0) c = cl_on(c, half(cl_take(in.at.xy, far, u.b.w, u.b.z)));
+        float e = rg_sheen(d / far) - rg_sheen(float3(way * 0.943858, -0.330350)); c *= mix(half(clamp(exp(e), 0.7, 1.4)), 1.0h, smoothstep(0.50h, 0.80h, c.g)); if (u.b.w > 0.0) c = cl_on(c, half(u.b.w * cl_cloud(in.at.xy, u.b.z)));
         SHR o; o.mean = half4(c, 1024.0h); half near = sh_near(in.position.z); o.w = half2(near, 0.0h); o.depth = rd_depth(float(near)); return o; }
     // Who could not have seen a thing has no say about it (25 December). The nearest picture looks past a pole that stands just outside its own frame and shows the sea there; the pole, seen by one taken
     // further off, counted nought beside it: poles, trunks and posts were half see-through or gone while the camera was swung. So: what stands nearer than what is shown, at a place that no better picture has
@@ -806,17 +749,13 @@ final class Playback {
     // up over the tangents of half its view); e: the camera, and how many-th picture this is (under nought: all have a say, -all-say)
     struct SHF { float4 pos; float4 way; float4 right; float4 up; };
     static inline bool sh_seen(constant SHF *b, int n, float3 p) { for (int i = 0; i < n; i++) { if (b[i].pos.w < 0.5) continue; float3 q = p - b[i].pos.xyz; float z = dot(q, b[i].way.xyz); if (z > 0.05 && max(abs(dot(q, b[i].right.xyz)), abs(dot(q, b[i].up.xyz))) < 0.97 * z) return true; } return false; }
-    fragment SHL sh_lay(PBF in [[stage_in]], constant float4 &g [[buffer(2)]], constant SHF *b [[buffer(4)]], constant float4 &e [[buffer(5)]], constant RGD &d [[buffer(6)]], half4 sea [[color(0)]], half4 mean [[color(1)]], half4 c [[color(2)]], half2 w [[color(3)]]) {
-        float k = float(c.a), sum = float(mean.a); k *= k; k *= k; SHL o; o.c = half4(0.0h); int nth = int(e.w); float3 v = d.ahead.xyz + d.right.xyz * (in.position.x / d.ahead.w * 2.0 - 1.0) + d.up.xyz * (1.0 - in.position.y / d.right.w * 2.0); o.sea = sea;
+    fragment SHL sh_lay(PBF in [[stage_in]], constant float4 &g [[buffer(2)]], constant SHF *b [[buffer(4)]], constant float4 &e [[buffer(5)]], constant RGD &d [[buffer(6)]], half4 mean [[color(1)]], half4 c [[color(2)]], half2 w [[color(3)]]) {
+        float k = float(c.a), sum = float(mean.a); k *= k; k *= k; SHL o; o.c = half4(0.0h); int nth = int(e.w); float3 v = d.ahead.xyz + d.right.xyz * (in.position.x / d.ahead.w * 2.0 - 1.0) + d.up.xyz * (1.0 - in.position.y / d.right.w * 2.0);
         if (c.a <= 0.0h) { o.mean = mean; o.w = half2(w.x, 0.0h); bool shut = g.w <= SH_LEAST * sum; if (shut && sum <= 512.0 && nth >= 0 && g.w > 0.0 && w.x < 0.12h && !sh_seen(b, nth + 1, e.xyz + v / 0.15)) shut = false; o.depth = sum > 512.0 ? rd_depth(float(w.x)) : (shut ? 0.0 : 1.0); return o; }          // (this picture shows nothing here, as in most of the frame: what comes out below, without working it out)
-        // (is it water that THIS picture shows here? Asked of the mean of all, a pixel half leaf, half sea was neither: it kept the pictures' dark old water, specks and dashes all round the leaves before the live sea. 25 December. sea: the water's
-        // own colour as the pictures have it, and how much of the pixel is water; what stands before it is in mean, by its own part: wt_frag puts the two together)
-        half wet = 0.0h; if (d.up.w > 0.5 && v.z < -1.2e-3) { float far = (e.z - 0.1) / -v.z, near = abs(float(w.y)), off = abs(near * far - 1.0), is = far < 150.0 ? 1.0 - smoothstep(0.045, 0.09, off) : (far < 400.0 ? 1.0 - smoothstep(0.25, 0.45, off) : 1.0 - smoothstep(0.0025, 0.0040, near)); if (is > 0.0) wet = half(is * pb_wet(float3(c.rgb))); }
-        const half3 water = c.rgb; c.rgb *= 1.0h - wet;
-        if (nth > 0 && sum > 0.0 && k > 0.02 && w.y > 0.05h && w.y > w.x * 1.12h && !sh_seen(b, nth, e.xyz + v / float(w.y))) { o.sea = half4(water, wet); o.mean = half4(c.rgb, half(64.0 * k)); o.w = half2(w.y, 0.0h); o.depth = g.w <= SH_LEAST * 64.0 * k ? 0.0 : 1.0; return o; }
+        if (nth > 0 && sum > 0.0 && k > 0.02 && w.y > 0.05h && w.y > w.x * 1.12h && !sh_seen(b, nth, e.xyz + v / float(w.y))) { o.mean = half4(c.rgb, half(64.0 * k)); o.w = half2(w.y, 0.0h); o.depth = g.w <= SH_LEAST * 64.0 * k ? 0.0 : 1.0; return o; }
         if (sum > 512.0) {          // the road's own sheet lies here: only what stands before it comes over it (Road: rd_frag); everything behind is not even shaded
-            if (k * g.x > 1.5 && w.y > w.x * 1.02h) { o.sea = half4(water, wet); o.mean = half4(c.rgb, half(k * g.x)); o.w = half2(w.y, 0.0h); o.depth = 1.0; } else { o.mean = mean; o.w = half2(w.x, 0.0h); o.depth = rd_depth(float(w.x)); } return o; }
-        k = max(k * g.x - SH_LEAST * sum, 0.0); float n = sum + k; half q = k > 0.0 ? half(k / n) : 0.0h; const half wetNow = mix(sea.a, wet, q); o.sea = half4(wetNow > 0.002h ? (sea.rgb * (sea.a * (1.0h - q)) + water * (wet * q)) / wetNow : water, wetNow);
+            if (k * g.x > 1.5 && w.y > w.x * 1.02h) { o.mean = half4(c.rgb, half(k * g.x)); o.w = half2(w.y, 0.0h); o.depth = 1.0; } else { o.mean = mean; o.w = half2(w.x, 0.0h); o.depth = rd_depth(float(w.x)); } return o; }
+        k = max(k * g.x - SH_LEAST * sum, 0.0); float n = sum + k; half q = k > 0.0 ? half(k / n) : 0.0h;
         o.mean = half4(mix(mean.rgb, c.rgb, q), half(n)); o.w = half2(mix(w.x, abs(w.y), q), 0.0h); bool shut = g.w <= SH_LEAST * n; if (shut && nth >= 0 && g.w > 0.0 && o.w.x < 0.12h && !sh_seen(b, nth + 1, e.xyz + v / 0.15)) shut = false; o.depth = shut ? 0.0 : 1.0; return o; }          // (1: free for the next picture; 0: shut)
     // ---- The sea, live (Sea.swift): after all pictures are taken together, wherever what they show lies on the sea's own level
     struct WTU { float4 eye; float4 place; float4 live; };
@@ -877,7 +816,7 @@ final class Playback {
         float a = fract(t * 0.2 + 0.16 * sin(0.031 * p.x + 0.047 * p.y) + 0.12 * sin(0.083 * p.y - 0.061 * p.x + 1.0)), b = fract(a + 0.5), wa = 1.0 - abs(2.0 * a - 1.0); float2 gx = dx * u.place.zw, gy = dy * u.place.zw;
         float3 base = mix(float3(map.sample(sm, (p - to * (5.0 * (b - 0.5)) - u.place.xy) * u.place.zw, gradient2d(gx, gy)).rgb), float3(map.sample(sm, (p - to * (5.0 * (a - 0.5)) - u.place.xy) * u.place.zw, gradient2d(gx, gy)).rgb), wa);
         float known = smoothstep(-212.0, -180.0, p.x) * smoothstep(3442.0, 3455.0, p.y) * (1.0 - smoothstep(4540.0, 4558.0, p.y)); base = mix(seen, base, known * (1.0 - wt_own((u.eye.z - 0.1) / max(-v.z, 1e-5), u)));
-        float shade = u.live.y > 0.0 ? cl_take(p, length(p - u.eye.xy), u.live.y, t) : 0.0; float m = clamp(dot(slope, h) * 3.2, -1.0, 1.0); float3 c = live2 ? sw_colour(v, sw_waves(p, dx, dy, t, waves), base, shade) : m > 0.0 ? base * (1.0 - float3(0.45, 0.26, 0.20) * (0.75 * m)) : mix(base, float3(0.80, 0.87, 0.93), -0.42 * m);
+        float shade = u.live.y > 0.0 ? u.live.y * cl_cloud(p, t) : 0.0; float m = clamp(dot(slope, h) * 3.2, -1.0, 1.0); float3 c = live2 ? sw_colour(v, sw_waves(p, dx, dy, t, waves), base, shade) : m > 0.0 ? base * (1.0 - float3(0.45, 0.26, 0.20) * (0.75 * m)) : mix(base, float3(0.80, 0.87, 0.93), -0.42 * m);
         // the breakers: crests that run in, higher and whiter the nearer the shore; behind each a sheet of foam
         if (D < 36.0) { float n = sin(0.055 * p.y + 0.7 * sin(0.021 * p.y + 1.0)) + 0.5 * sin(0.17 * p.y + 0.09 * p.x + 0.2 * t), ph = 6.2831853 * (D / 15.0 + t / 6.2) + 1.3 * n, cr = exp(5.0 * (cos(ph) - 1.0)), grow = (1.0 - smoothstep(6.0, 34.0, D)) * smoothstep(-1.0, 4.0, D);
             float tear = 0.5 + 0.5 * sin(1.9 * p.y + 2.3 * sin(0.8 * p.x + t) + 1.1 * r1) * sin(0.63 * p.y - 1.4 * sin(1.3 * p.x - 0.6 * t) + 3.0 * r0), foam = cr * grow * smoothstep(0.12, 0.75, tear * 0.75 + 0.45 * cr * (1.0 - smoothstep(4.0, 24.0, D))), trail = exp(1.6 * (cos(ph - 0.9) - 1.0)) * grow * 0.35 * smoothstep(0.45, 0.8, tear);
@@ -890,15 +829,10 @@ final class Playback {
         if (fmod(u.live.w, 2.0) < 0.5) return 1.0; constexpr sampler sm(filter::linear, mip_filter::linear, address::clamp_to_edge); float known = smoothstep(-212.0, -180.0, p.x) * smoothstep(3442.0, 3455.0, p.y) * (1.0 - smoothstep(4540.0, 4558.0, p.y)); if (known <= 0.0) return 1.0;
         float3 b = float3(map.sample(sm, (p - u.place.xy) * u.place.zw, gradient2d(dx * u.place.zw, dy * u.place.zw)).rgb), off = seen - b; float dark = -(off.x + off.y + off.z) / 3.0, red = off.x - off.z, white = D > 30.0 ? min(off.x, min(off.y, off.z)) : 0.0;
         return 1.0 - known * max(max(smoothstep(0.11, 0.18, dark), smoothstep(0.10, 0.18, red)), smoothstep(0.20, 0.30, white)); }
-    fragment WTO wt_frag(PBF in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], texture2d<half> waves [[texture(2)]], half4 sea [[color(0)]], half4 mean [[color(1)]], half2 w [[color(3)]]) {
+    fragment WTO wt_frag(PBF in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], texture2d<half> waves [[texture(2)]], half4 mean [[color(1)]], half2 w [[color(3)]]) {
         constexpr sampler sm(filter::linear, mip_filter::linear, address::clamp_to_edge), ss(filter::linear, address::clamp_to_edge);
         float2 e = float2(in.position.x / d.ahead.w * 2.0 - 1.0, 1.0 - in.position.y / d.right.w * 2.0); float3 v = d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y; float far = (u.eye.z - 0.1) / max(-v.z, 1e-5);
         float2 p = u.eye.xy + v.xy * far, dx = dfdx(p), dy = dfdy(p); WTO o; o.mean = mean; if (v.z > -1.2e-3) return o;
-        if (d.up.w > 0.5) {          // (sh_lay has said, picture by picture, how much of the pixel is water and what stands before it)
-            const float part = float(sea.a); const bool open = mean.a <= 0.0h || float(mean.a) < u.live.z; if (part <= 0.004 && !open) return o; float2 at = (p - u.place.xy) * u.place.zw; float D = float(shore.sample(ss, at).r) * 80.0; float3 seen = float3(sea.rgb), both = float3(mean.rgb) + seen * part;
-            if (open && (mean.a <= 0.0h || (D > 8.0 && pb_wet(both) * wt_own(far, u) < 0.5))) { const float is = smoothstep(0.0, 1.5, D) * u.live.x; if (is <= 0.004) { o.mean.rgb = half3(both); return o; } float3 base = float3(map.sample(sm, at, level(2.0)).rgb); const float known = smoothstep(-212.0, -180.0, p.x) * smoothstep(3442.0, 3455.0, p.y) * (1.0 - smoothstep(4540.0, 4558.0, p.y)); if (known < 1.0) base = mix(wt_far(normalize(v)), base, known);
-                o.mean = half4(half3(mix(mean.a > 0.0h ? both : base, wt_water(v, p, dx, dy, D, base, u, map, waves), is)), mean.a > 0.0h ? mean.a : 1.0h); return o; }
-            const float is = part <= 0.004 ? 0.0 : wt_sea_only(seen, p, dx, dy, D, u, map) * smoothstep(0.0, 1.5, D) * u.live.x; float3 c = seen; if (is > 0.004) c = mix(seen, wt_water(v, p, dx, dy, D, seen, u, map, waves), is); o.mean.rgb = half3(float3(mean.rgb) + c * part); return o; }
         // is it water that is seen there? What stands before the sea is nearer than its level; the further out, the rougher that is known
         float near = float(w.x), off = abs(near * far - 1.0), is = far < 150.0 ? 1.0 - smoothstep(0.030, 0.065, off) : (far < 400.0 ? 1.0 - (u.live.w > 7.5 ? smoothstep(0.25, 0.45, off) : smoothstep(0.12, 0.25, off)) : 1.0 - smoothstep(0.0025, 0.0040, near)); if (is <= 0.004 && float(mean.a) >= u.live.z) return o; float2 at = (p - u.place.xy) * u.place.zw;          // (most of the frame: road, plants, sky)
         float D = float(shore.sample(ss, at).r) * 80.0; float3 seen = float3(mean.rgb);
@@ -915,12 +849,6 @@ final class Playback {
     fragment PFM ws_frag(WSV in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], texture2d<half> waves [[texture(2)]], half4 was [[color(0)]]) {
         constexpr sampler ss(filter::linear, address::clamp_to_edge); float2 e = in.clip.xy / in.clip.z; float3 v = d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y;
         float2 p = u.eye.xy + v.xy * ((u.eye.z - 0.1) / max(-v.z, 1e-5)), dx = dfdx(p), dy = dfdy(p); PFM o; o.colour = was; if (v.z > -1.2e-3) return o;
-        float D = float(shore.sample(ss, (p - u.place.xy) * u.place.zw).r) * 80.0; float3 seen = float3(was.rgb); float is = pb_wet(seen) * smoothstep(0.0, 1.5, D) * u.live.x; if (is <= 0.004) return o; is *= wt_sea_only(seen, p, dx, dy, D, u, map);
-        o.colour = half4(half3(mix(seen, wt_water(v, p, dx, dy, D, seen, u, map, waves), is)), was.a); return o; }
-    struct PFB { half4 colour [[color(1)]]; };          // (the same into the view ahead's colour)
-    fragment PFB ws_other(WSV in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], texture2d<half> waves [[texture(2)]], half4 was [[color(1)]]) {
-        constexpr sampler ss(filter::linear, address::clamp_to_edge); float2 e = in.clip.xy / in.clip.z; float3 v = d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y;
-        float2 p = u.eye.xy + v.xy * ((u.eye.z - 0.1) / max(-v.z, 1e-5)), dx = dfdx(p), dy = dfdy(p); PFB o; o.colour = was; if (v.z > -1.2e-3) return o;
         float D = float(shore.sample(ss, (p - u.place.xy) * u.place.zw).r) * 80.0; float3 seen = float3(was.rgb); float is = pb_wet(seen) * smoothstep(0.0, 1.5, D) * u.live.x; if (is <= 0.004) return o; is *= wt_sea_only(seen, p, dx, dy, D, u, map);
         o.colour = half4(half3(mix(seen, wt_water(v, p, dx, dy, D, seen, u, map, waves), is)), was.a); return o; }
     struct SHE { half4 colour [[color(0)]]; float depth [[depth(any)]]; };
@@ -1024,16 +952,14 @@ final class Playback {
         carMix = n; return n
     }
     /// How much wind there is now: a breath while the car stands (it comes up in two or three seconds), none while it drives.
-    /// Andrew, 25 December, 09:28: the wind in the trees was too big and looked fake. Now only what is thin stirs a little while he stands or rolls (pw_soft), nothing from 32 km/h on; the sea lives on. -wind: the wind of 24 December.
+    /// Andrew, 25 December, 09:28: the wind in the trees was too big and looked fake. Trees and plants stand still now, their shadows too; the sea lives on. -wind: the wind of 24 December.
     static let plantsBlow: Bool = LaunchArgs.all.contains("-wind") || LaunchArgs.all.contains("-old-wind")
-    private var breath: Float { if oldWind { return 1 }; if Playback.plantsBlow { return air }; return max(0, min(1, (9 - abs(speed)) / 7)) }
     private var air: Float = 0; private let oldWind = LaunchArgs.all.contains("-old-wind"), noonWind = LaunchArgs.all.contains("-wind-noon")
     private var swellNow: Float { if oldWind { return 1 }; let more: Float = noonWind ? 0.3 : 1.35; return 0.35 + more * air }
-    /// The clouds' shadows: how much of the sun they take (-no-clouds: none), and the same field as cl_cloud, for the car. They lie on the far hills and the open sea only (cl_take); -road-clouds: on the street and the car too, as until 25 December, 11:00.
-    private static let clouds: Float = LaunchArgs.all.contains("-no-clouds") ? 0 : 0.8, cloudsNear: Bool = LaunchArgs.all.contains("-road-clouds")
-    private static let cloudsSay: Float = { if clouds <= 0 { return 0 }; return cloudsNear ? clouds + 2 : clouds }()
+    /// The clouds' shadows: how much of the sun they take (-no-clouds: none), and the same field as cl_cloud, for the car.
+    private static let clouds: Float = LaunchArgs.all.contains("-no-clouds") ? 0 : 0.8
     static func cloud(_ x: Float, _ y: Float, _ t: Float) -> Float {
-        if clouds <= 0 || !cloudsNear || LaunchArgs.all.contains("-old-wind") || LaunchArgs.all.contains("-wind-noon") { return 0 }
+        if clouds <= 0 || LaunchArgs.all.contains("-old-wind") || LaunchArgs.all.contains("-wind-noon") { return 0 }
         let px: Float = x - 6.2 * t, py: Float = y - 4.4 * t; let a: Float = sin(0.023 * px + 1.4 * sin(0.017 * py + 0.6)), b: Float = sin(0.027 * py - 1.2 * sin(0.019 * px + 1.9)), c: Float = 0.45 * sin(0.071 * px + 0.053 * py + 1.1 * sin(0.041 * py))
         let q: Float = max(0, min(1, (a + b + c - 0.35) / 0.9)); return clouds * q * q * (3 - 2 * q)
     }
@@ -1043,7 +969,7 @@ final class Playback {
     private var roadSheet: RoadSheet?; private static let roadAlways: Bool = LaunchArgs.all.contains("-road-always")
     /// -sea-squares: the pictures' own cloud shadows and guesses on the live sea, as until 25 December, 07:00 (dark squares).
     static let seaSquares: Bool = LaunchArgs.all.contains("-sea-squares")
-    private static let roadFar: Float = { let a: [String] = LaunchArgs.all; if let k = a.firstIndex(of: "-road-far"), k + 1 < a.count, let x = Float(a[k + 1]) { return x }; return RoadSheet.near ? 26 : 50 }()
+    private static let roadFar: Float = { let a: [String] = LaunchArgs.all; if let k = a.firstIndex(of: "-road-far"), k + 1 < a.count, let x = Float(a[k + 1]) { return x }; return 26 }()
     /// What the wind moves and what is sea, by picture (playback/tags.py -> playback-car/tags.bin); -old-tags: the packs' own marks.
     private var tagAt: [String: [(set: Int, from: Int, count: Int)]] = [:], tagSets: [Data] = []          // (a picture that was cut anew has marks in two sets: those with as many marks as the picture has pieces are its own)
     /// (tags.json with tags.bin, and tags-1 to tags-4, each with what came later)
@@ -1055,7 +981,7 @@ final class Playback {
             lock.lock(); let at: Int = tagSets.count; tagSets.append(b); for (k, v) in o where v.count == 2 && v[0] >= 0 && v[1] >= 0 && v[0] + v[1] <= b.count { tagAt[k, default: []].append((set: at, from: v[0], count: v[1])) }; lock.unlock()
         }
     }
-    private var windSays: SIMD4<Float> { if oldWind { return SIMD4<Float>(1, 1, 1, 1) }; if noonWind { return SIMD4<Float>(1, 0.3, 0.4, 0.5) }; return SIMD4<Float>(1, Playback.plantsBlow ? 2 : 3, 1, Playback.cloudsSay) }          // (u.q in pf_at; 2: pw_wind)
+    private var windSays: SIMD4<Float> { if oldWind { return SIMD4<Float>(1, 1, 1, 1) }; if noonWind { return SIMD4<Float>(1, 0.3, 0.4, 0.5) }; return SIMD4<Float>(1, 2, 1, Playback.clouds) }          // (u.q in pf_at; 2: pw_wind)
     private let stillAir = LaunchArgs.all.contains("-playback-still"), noOver = LaunchArgs.all.contains("-playback-bare"), costRun = LaunchArgs.all.contains("-playback-cost"), gpuCost = Playback.gpuCostAsked, gpuCost2 = LaunchArgs.all.contains("-gpu-cost2"); private static let gpuCostAsked: Bool = LaunchArgs.all.contains("-gpu-cost") || LaunchArgs.all.contains("-gpu-cost2")
     private let keepFile = LaunchArgs.all.contains("-pb-file-order")
     /// What is drawn over the pictures is being said into their own pass (its pipelines must know the second colour: Drive.swift, Alive.swift).
@@ -1120,7 +1046,6 @@ final class Playback {
             sampler = device.makeSamplerState(descriptor: sd); warm(.bgra8Unorm); warmRest(.bgra8Unorm); if !ring.isEmpty { warmRing(.bgra8Unorm) }
             if !LaunchArgs.all.contains("-no-sea-sheet") { for f in [levelFolder.appendingPathComponent("playback-car"), documents.appendingPathComponent("playback-car")] where seaSheet == nil { seaSheet = SeaSheet(device: device, folder: f) } }
             if !LaunchArgs.all.contains("-no-road-sheet") { for f in [levelFolder.appendingPathComponent("playback-car"), documents.appendingPathComponent("playback-car")] where roadSheet == nil { roadSheet = RoadSheet(device: device, folder: f) } }
-            for f in [levelFolder.appendingPathComponent("playback-car"), documents.appendingPathComponent("playback-car")] where asphalt == nil { asphalt = Asphalt(device: device, folder: f) }
             if !LaunchArgs.all.contains("-playback-old-shadow") || costRun { carShadow = CarShadow(device: device, levelFolder: levelFolder) }
         } catch { NSLog("CELLS PLAYBACK shader: %@", "\(error)"); return nil }
         NSLog("CELLS PLAYBACK views=%lld cars=%lld state=%@", Int64(views.count), Int64(cars.count), fetchState)
@@ -1486,12 +1411,6 @@ final class Playback {
         return (best, bd)
     }
     /// The chase camera's wish (metres, radians) brought softly within what the views can show: where it may stand, and what to add to its heading and pitch.
-    /// How much the camera has to turn back (rad) so that its frame stays within the road's own two pictures at speed: they are twice as cheap and whole (ringWants: beyond that the all-round drawing takes over). Softly from half of the way on.
-    func inside(eye: SIMD3<Float>, yaw: Float, fov: Float) -> Float {
-        guard !Playback.rimWide, views.count >= 2 else { return 0 }; let (best, bd) = nearest(eye); guard bd < 30 * 30, let (a, b, t) = stand(eye, views, near: best) else { return 0 }
-        let fw: SIMD3<Float> = views[a].forward + (views[b].forward - views[a].forward) * t; let off: Float = yaw - atan2(fw.y, fw.x); let dy: Float = atan2(sin(off), cos(off)), most: Float = max(0.012, turnRoom(fov).0 - 0.044)
-        return Playback.lean(dy, most * 0.5, most) - dy
-    }
     func hold(eye: SIMD3<Float>, yaw: Float, pitch: Float, fov: Float) -> (eye: SIMD3<Float>, yaw: Float, pitch: Float) {
         guard views.count >= 2 else { return (eye, 0, 0) }
         var eye = eye
@@ -1624,7 +1543,7 @@ final class Playback {
         guard let lib = library else { return nil }; SLHitch.note("shader \(key)")
         let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: vert); d.fragmentFunction = lib.makeFunction(name: frag)
         d.colorAttachments[0].pixelFormat = format; d.colorAttachments[1].pixelFormat = format; d.depthAttachmentPixelFormat = deep
-        let other: Bool = frag == "ws_other" || frag.hasPrefix("pbb") || frag == "pm_b" || frag == "rk_b" || frag == "pm_copy"
+        let other: Bool = frag.hasPrefix("pbb") || frag == "pm_b" || frag == "rk_b" || frag == "pm_copy"
         if other { d.colorAttachments[0].writeMask = [] } else { d.colorAttachments[1].writeMask = [] }
         if blend > 0, let a = d.colorAttachments[other ? 1 : 0] {
             a.isBlendingEnabled = true; a.sourceAlphaBlendFactor = .zero; a.destinationAlphaBlendFactor = .one
@@ -1636,7 +1555,7 @@ final class Playback {
     /// for a moment the first time it was needed).
     private func warmRest(_ format: MTLPixelFormat) {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
-            let plain: [(String, String)] = [("pb_vert", "pba_frag"), ("pb_vert", "pbb_frag"), ("pb_full", "pb_mix"), ("pb_vert", "pba_cut"), ("pb_vert", "pbb_cut"), ("pb_full", "pb_blur"), ("pb_full", "pb_lay"), ("pb_full", "rg_mix"), ("pb_full", "pm_copy"), ("pb_full", "pm_mix"), ("py_vert", "py_frag"), ("as_vert", "as_frag"), ("ws_vert", "ws_frag"), ("ws_vert", "ws_other")]
+            let plain: [(String, String)] = [("pb_vert", "pba_frag"), ("pb_vert", "pbb_frag"), ("pb_full", "pb_mix"), ("pb_vert", "pba_cut"), ("pb_vert", "pbb_cut"), ("pb_full", "pb_blur"), ("pb_full", "pb_lay"), ("pb_full", "rg_mix"), ("pb_full", "pm_copy"), ("pb_full", "pm_mix"), ("py_vert", "py_frag"), ("ws_vert", "ws_frag")]
             let laid: [(String, String)] = [("pm_vert", "pm_a"), ("pm_vert", "pm_b"), ("pk_vert", "rk_a"), ("pk_vert", "rk_b"), ("pk_vert", "pk_frag"), ("pu_vert", "pu_frag")]
             for n in plain { _ = self?.pipe(n.0, n.1, format) }
             for n in laid { _ = self?.pipe(n.0, n.1, format, blend: 1) }
@@ -1650,8 +1569,6 @@ final class Playback {
     // (soft packs, index.json "soft": 1, layers.py PB_SOFT=1: alpha is how much of a pixel the nearer thing covers, its colour is that thing's alone, and the
     // nearer halves are laid over what lies behind them, last and far to near, instead of being cut out: kinds 6 and 7, in the table 8 and 9)
     private static func fastKey(_ kind: Int, _ rim: Bool, _ to: Int, _ deep16: Bool) -> Int { return kind * 16 + (rim ? 8 : 0) + to * 2 + (deep16 ? 1 : 0) }
-    /// The live sea goes into every picture by itself, not over their mix. -sea-over-mix: as before
-    private static let seaApart: Bool = !LaunchArgs.all.contains("-sea-over-mix") && !LaunchArgs.all.contains("-sea-old")
     private static let handOver: Bool = !LaunchArgs.all.contains("-hand-hard")
     private static let fillKey = 4096
     /// Makes them off the main thread (some thirty; the phone keeps them for the next start).
@@ -1812,28 +1729,18 @@ final class Playback {
         // at speed: the scenery into a picture of its own, that and its depth kept, and smeared into the frame before the car is drawn
         var open: Float = 0; if !noBlur, new { open = shutter * speed * haste; if open <= 0.02 { open = noEven || speed < 3 ? 0 : 1e-5 } }          // (slower than 70 km/h nothing smears; the pass is still there to keep the picture evenly sharp: evenNow)
         if open > 0, blurRoom(target), let sc = sceneColour { rp.colorAttachments[0].texture = sc } else { open = 0 }
-        let small: Bool = way.smearSmall && new, hush0: Bool = small && way.evenPlain && open <= 1e-4          // (small: the smear in a small picture of its own; hush: nothing smears, the scenery is only laid in, its fine contrast given back)
-        let halves: Bool = Playback.halfRate && small && way.copies <= 1 && !costRun && lastOne && (ringNow == nil || !shotsNow.isEmpty) && (open > 0 || !shotsNow.isEmpty)
-        var moved: SMV? = nil; let was: Drawn? = drawnLast; drawnLast = nil          // (a moved frame is always followed by one that is drawn)
-        if halves, let h = was, h.colour.pixelFormat == format, h.shot == !shotsNow.isEmpty { moved = mover(vp, from: h, target) }
-        var turnedBy: Float = 1; if moved != nil, let h = was { turnedBy = 0; for k in 0..<3 { turnedBy = max(turnedBy, simd_reduce_max(simd_abs(vp[k] - h.vp[k]))) }; if simd_length(lastPlace - h.eye) > 6e-4 { turnedBy = 1 } }
-        let same: Bool = moved != nil && !shotsNow.isEmpty && hush0 && turnedBy < 3e-5          // (nothing has moved at all: laid in as it is)
-        let hush: Bool = moved == nil ? hush0 : same
-        let rate: RoadRate.Step? = moved == nil && shotsNow.isEmpty && small && way.wayRate && open > 1e-4 ? rateFor(open, target) : nil, layRate: RoadRate.Step? = moved == nil ? rate : was!.rate
+        let small: Bool = way.smearSmall && new, hush: Bool = small && way.evenPlain && open <= 1e-4          // (small: the smear in a small picture of its own; hush: nothing smears, the scenery is only laid in, its fine contrast given back)
+        let rate: RoadRate.Step? = shotsNow.isEmpty && small && way.wayRate && open > 1e-4 ? rateFor(open, target) : nil
         rp.colorAttachments[1].texture = other; rp.colorAttachments[1].loadAction = .clear; rp.colorAttachments[1].storeAction = .dontCare; rp.colorAttachments[1].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0)
-        let keepDeep: Bool = open > 0 && (!hush || halves); rp.depthAttachment.texture = keepDeep ? sceneDepth : depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = keepDeep ? .store : .dontCare; if let r = rate { rp.rasterizationRateMap = r.map }; rp.depthAttachment.clearDepth = 1
+        rp.depthAttachment.texture = open > 0 && !hush ? sceneDepth : depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = open > 0 && !hush ? .store : .dontCare; if let r = rate { rp.rasterizationRateMap = r.map }; rp.depthAttachment.clearDepth = 1
         let rateSize: (Int, Int) = rate == nil ? (target.width, target.height) : (rate!.wide, rate!.high)
         // (a frame of pictures right round the car: its scenery is made in a pass before this one, which goes on from there)
         var shot = false
-        if let v = moved, let h = was {
-            shot = true; movedFrames += 1
-            if !same { let mb: MB = smearSays(vp, target, open > 1e-4 ? open : 0, h.dull, ground: carNow.0.z); if !smear(cb, from: h.colour, h.depth, used: h.used, h.rate, mb, moved: v) { return false } }
-            rp.colorAttachments[0].texture = target; rp.colorAttachments[0].loadAction = .dontCare; rp.depthAttachment.texture = depth; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .dontCare
-        } else if !shotsNow.isEmpty {
+        if !shotsNow.isEmpty {
             guard shotRoom(target), let sd = shotDepth, let into = shotColour else { return false }
-            let time = Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 3600)), blow: Float = way.still ? 0 : breath, swell: Float = way.still ? 0 : swellNow
+            let time = Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 3600)), blow: Float = way.still || !Playback.plantsBlow ? 0 : (oldWind ? 1 : air), swell: Float = way.still ? 0 : swellNow
             if restNow, let r = restTex, r === into, restSize == shotSize { shot = true; if lastOne { restKept += 1 } } else {
-            piecesDrawn = 0; drawsSent = 0; shot = encodeShots(cb, colour: into, far: sd, vp: vp, ground: carNow.0.z, clock: time, gust: windSays, breeze: blow, tide: swell, keepFar: small ? open > 1e-4 || halves : open > 0 || !way.plain); restSize = shotSize; restTex = shot ? into : nil }
+            piecesDrawn = 0; drawsSent = 0; shot = encodeShots(cb, colour: into, far: sd, vp: vp, ground: carNow.0.z, clock: time, gust: windSays, breeze: blow, tide: swell, keepFar: small ? open > 1e-4 : open > 0 || !way.plain); restSize = shotSize; restTex = shot ? into : nil }
             if !shot { return false }
             if small, !hush { let mb: MB = smearSays(vp, target, open, shotDull, ground: carNow.0.z); if !smear(cb, from: into, sd, used: shotSize, nil, mb) { return false } }
             // (it was made a little coarser than the screen; the shutter's drawing lays it into the frame, then come shadow, car and instruments, sharp)
@@ -1856,7 +1763,7 @@ final class Playback {
             if shownOnce.count > 60 { shownOnce = [views[a].name, views[b].name] }
         }
         let clock = Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 3600))
-        let breeze: Float = way.still ? 0 : breath, tide: Float = way.still ? 0 : swellNow; let calm: Bool = breeze < 0.01, flat: Bool = tide < 0.01
+        let breeze: Float = way.still || !Playback.plantsBlow ? 0 : (oldWind ? 1 : air), tide: Float = way.still ? 0 : swellNow; let calm: Bool = breeze < 0.01, flat: Bool = tide < 0.01
         let gust: SIMD4<Float> = windSays          // (u.q in pf_at)
         let laid: Bool = seaFast && seaIn > 0 && !shot && !flat && seaSheet != nil && !way.depth16 && ringNow == nil          // (the live sea comes over the pictures' own, which then lies still)
         let unclouded: Float = Playback.seaSquares ? 0 : 1e-6          // (pf_edge_f)
@@ -1916,7 +1823,6 @@ final class Playback {
         enc.setDepthStencilState(dw)
         let va = views[a], vb = views[b]; var w: Float = mixNow; if lone != 0 { w = lone < 0 ? 0 : 1 }
         let one: Bool = new && way.one || new && lone != 0
-        var seaDone = false
         if shot { }
         else if ringNow != nil { drawRing(enc, vp: vp, ground: carNow.0.z, clock: clock, gust: gust, breeze: breeze, tide: tide) }
         else if !way.sorted, let A = ha, let B = hb, let fileA = A.file, let fileB = B.file {
@@ -1958,16 +1864,10 @@ final class Playback {
                 }
             }
             /// A whole view of a soft pack: what it sees, what lies behind that where it sees nothing (into the colour alone, not into the depth), then the soft edges.
-            func whole(_ h: Held?, _ v: View, _ nearer: Float, _ rims: Int, _ to: Int, behind: Bool, rimsAt: Float? = nil, wet: Bool = false) {
+            func whole(_ h: Held?, _ v: View, _ nearer: Float, _ rims: Int, _ to: Int, behind: Bool, rimsAt: Float? = nil) {
                 pass(h, v, nearer, 0, 4, rims, to); if let r = rimsAt { pass(h, v, r, 0, 4, 1, to) }
                 if behind { enc.setDepthStencilState(depthLook); pass(h, v, nearer, 5, 5, 2, to == 0 || to == 3 ? 2 : to); enc.setDepthStencilState(dw) }
-                if wet, h != nil { seaInto(to) }
                 pass(h, v, nearer, 6, 7, rims, to); if let r = rimsAt { pass(h, v, r, 6, 7, 1, to) }
-            }
-            /// The live sea laid into one view's colour before the two are mixed and before its leaves' soft edges come over it (25 December: over the mix, a pixel where one view has a leaf and the other the sea kept the picture's dark water).
-            func seaInto(_ to: Int) {
-                guard let s = seaSheet, let look = depthLook, let p = pipe("ws_vert", to == 1 ? "ws_other" : "ws_frag", format) else { return }
-                s.lay(enc, p, look, vp: vp, axes: Playback.axes(vp, Float(target.width), Float(target.height)), eye: lastPlace, clock: clock, live: seaIn, cloud: gust.y > 1.5 ? gust.w : 0, nearer: 1.22); enc.setDepthStencilState(dw)
             }
             if softPack && new {
                 if one && w <= 0.0005 { whole(ha, va, 1, 0, 0, behind: true, rimsAt: 0.8036); whole(hb, vb, 0.9, 2, 1, behind: true) }
@@ -1975,9 +1875,9 @@ final class Playback {
                 else if Playback.handOver, !way.depth16, ha != nil, hb != nil, let f = farthest(format), let far = depthFar {
                     // (Andrew, 25 December: trees and plants blink at speed. Both views shared one depth: a leaf of the one before the sky of the other hid that sky, so it stood there whole however little its view counted, and was gone in one
                     // frame as the pair changed: at 300 km/h 28 times a second. Now each view is drawn by itself, whole, the depth emptied between them, and the one goes over into the other. -hand-hard: as before)
-                    let wet: Bool = laid && Playback.seaApart; seaDone = wet; whole(hb, vb, 1, 2, 1, behind: true, wet: wet)
+                    whole(hb, vb, 1, 2, 1, behind: true)
                     enc.setRenderPipelineState(f); enc.setDepthStencilState(far); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); enc.setDepthStencilState(dw)
-                    whole(ha, va, 1, 2, 3, behind: true, wet: wet)
+                    whole(ha, va, 1, 2, 3, behind: true)
                 }
                 else { whole(ha, va, 1, 2, 0, behind: true); whole(hb, vb, 1.12, 2, 1, behind: true) }
                 fill()          // (what lies behind is only a guess there and left no depth: it gives way)
@@ -2007,7 +1907,7 @@ final class Playback {
         enc.setDepthStencilState(dn); enc.setRenderPipelineState((ringNow != nil ? pipe("pb_full", "rg_mix", format) : nil) ?? newMix ?? oldMix); enc.setFragmentBytes(&m, length: 16, index: 1)
         if ringNow != nil { var ways: [SIMD4<Float>] = Playback.axes(vp, Float(target.width), Float(target.height)); enc.setFragmentBytes(&ways, length: 48, index: 2) }
         enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
-        if laid, !seaDone, let s = seaSheet, let look = depthLook, let p = pipe("ws_vert", "ws_frag", format) { s.lay(enc, p, look, vp: vp, axes: Playback.axes(vp, Float(target.width), Float(target.height)), eye: lastPlace, clock: clock, live: seaIn, cloud: gust.y > 1.5 ? gust.w : 0, nearer: 1.22) }
+        if laid, let s = seaSheet, let look = depthLook, let p = pipe("ws_vert", "ws_frag", format) { s.lay(enc, p, look, vp: vp, axes: Playback.axes(vp, Float(target.width), Float(target.height)), eye: lastPlace, clock: clock, live: seaIn, cloud: gust.y > 1.5 ? gust.w : 0, nearer: 1.22) }
         }
         if shot || open > 0 {
             if !shot {
@@ -2021,22 +1921,17 @@ final class Playback {
             guard let e2 = cb.makeRenderCommandEncoder(descriptor: r2) else { return false }
             enc = e2; enc.label = "shutter, car, instruments"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0)
             }
-            let scenery: MTLTexture? = shot ? shotColour : sceneColour, laidFrom: MTLTexture? = hush ? (moved == nil ? scenery : was!.colour) : smearColour, dullNow: Float = moved != nil ? was!.dull : (shot ? shotDull : Playback.dull(w))
+            let scenery: MTLTexture? = shot ? shotColour : sceneColour, laidFrom: MTLTexture? = hush ? scenery : smearColour, dullNow: Float = shot ? shotDull : Playback.dull(w)
             if small, let pf = pipe("pb_full", "sm_lay", format), let from = laidFrom {
-                let used: (Int, Int) = moved != nil ? was!.used : (shot ? shotSize : rateSize); var mb: MB = smearSays(vp, target, 0, dullNow, ground: carNow.0.z), q: SMU = smearPlace(used, from, target, layRate, sharpen: hush)
-                enc.setDepthStencilState(dn); enc.setRenderPipelineState(pf); enc.setFragmentBytes(&mb, length: MemoryLayout<MB>.stride, index: 1); enc.setFragmentBytes(&q, length: MemoryLayout<SMU>.stride, index: 2); sayRate(enc, layRate)
+                let used: (Int, Int) = shot ? shotSize : rateSize; var mb: MB = smearSays(vp, target, 0, dullNow, ground: carNow.0.z), q: SMU = smearPlace(used, from, target, rate, sharpen: hush)
+                enc.setDepthStencilState(dn); enc.setRenderPipelineState(pf); enc.setFragmentBytes(&mb, length: MemoryLayout<MB>.stride, index: 1); enc.setFragmentBytes(&q, length: MemoryLayout<SMU>.stride, index: 2); sayRate(enc, rate)
                 enc.setFragmentTexture(from, index: 0); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); if lastOne { framesBlurred += 1 }
             } else if let pf = (shot && open <= 0 && way.plain ? pipe("pb_full", "pb_lay", format) : nil) ?? pipe("pb_full", "pb_blur", format) {
                 var mb: MB = smearSays(vp, target, open, dullNow, ground: carNow.0.z)
                 enc.setDepthStencilState(dn); enc.setRenderPipelineState(pf); enc.setFragmentBytes(&mb, length: MemoryLayout<MB>.stride, index: 1)
                 enc.setFragmentTexture(scenery, index: 0); enc.setFragmentTexture(shot ? shotDepth : sceneDepth, index: 1); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); if lastOne { framesBlurred += 1 }
             }
-            if moved != nil, !was!.shot { Playback.amidDone = true }          // (birds are in the scenery that was moved)
-            else if shot, over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }
-            if halves, moved == nil {          // (kept for the next frame)
-                if shot, let c = shotColour, let z = shotDepth { drawnLast = Drawn(colour: c, depth: z, used: shotSize, rate: nil, vp: vp, eye: lastPlace, shot: true, dull: shotDull, at: CACurrentMediaTime()) }
-                else if !shot, let c = sceneColour, let z = sceneDepth { drawnLast = Drawn(colour: c, depth: z, used: rateSize, rate: rate, vp: vp, eye: lastPlace, shot: false, dull: Playback.dull(w), at: CACurrentMediaTime()) }
-            }
+            if shot, over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }
         }
         // the car: the picture taken at the place behind, then the one ahead over it as the camera comes to it; first what their shadows leave of the road's light
         // (seen from another side than behind, the pictures taken round the car take over: encodeTurn; its rear pictures come down to one, then go)
@@ -2048,7 +1943,6 @@ final class Playback {
             livedIn = true; enc.setRenderPipelineState(f); enc.setDepthStencilState(depthFar); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         }
         swayShade(enc, vp, format)
-        layAsphalt(enc, vp, format, open: open > 1e-4 ? open : 0)
         // (what sliding tyres leave: Smoke.swift. The marks on the road, the car's shadow over them, the smoke the car hides, the car, the smoke before it)
         let traces: TyreTraces? = target.pixelFormat == .bgra8Unorm && !Playback.bare ? TyreTraces.shared : nil; traces?.road(enc, vp: vp, eye: lastPlace, deep: deep)
         if let st = stood, let c = thrown, let cs = carShadow { cs.lay(enc, c, st, vp: vp, eye: lastPlace, format: format, deep: deep, sampler: sm) }
@@ -2098,25 +1992,6 @@ final class Playback {
         }
         return true
     }
-    // ---- Every second frame the scenery of the frame before, moved to where the camera is now (sm_smear, SMV). -full-rate: drawn anew for every frame, as before
-    struct SMV { var a = SIMD4<Float>(0, 0, 0, 0), b = SIMD4<Float>(0, 0, 0, 0), c = SIMD4<Float>(0, 0, 0, 0), t = SIMD4<Float>(0, 0, 0, 0) }
-    private struct Drawn { let colour: MTLTexture, depth: MTLTexture; let used: (Int, Int); let rate: RoadRate.Step?; let vp: simd_float4x4; let eye: SIMD3<Float>; let shot: Bool; let dull: Float; let at: Double }
-    private static let halfRate: Bool = !LaunchArgs.all.contains("-full-rate") && !LaunchArgs.all.contains("-gpu-old") && !LaunchArgs.all.contains("-gpu-cost")
-    /// Up to this many metres a frame the scenery is moved (0.17: 73 km/h). -half-to M.
-    private static let halfStep: Float = { let a: [String] = LaunchArgs.all; if let k = a.firstIndex(of: "-half-to"), k + 1 < a.count, let x = Float(a[k + 1]) { return x }; return 0.17 }()
-    private var drawnLast: Drawn?, movedFrames = 0, notMoved: (Int, Int) = (0, 0)
-    /// How this frame's camera stands to the one the scenery was last drawn for; nil: too far from it (a quick swing looks past the old picture's rim), or that was not the frame just before.
-    private func mover(_ vp: simd_float4x4, from h: Drawn, _ target: MTLTexture) -> SMV? {
-        let gone: Double = CACurrentMediaTime() - h.at; if gone > 0.0125 { notMoved.0 += 1; return nil }
-        let step: SIMD3<Float> = lastPlace - h.eye; if simd_length(step) > Playback.halfStep { return nil }          // (further than that a frame, thin trunks beside the road broke up in every second frame: the film of 25 December, 10:50)
-        let says: MB = smearSays(vp, target, 0, 0, ground: lastPlace.z - 1.9); let f = SIMD3<Float>(says.ahead.x, says.ahead.y, says.ahead.z), r = SIMD3<Float>(says.right.x, says.right.y, says.right.z), u = SIMD3<Float>(says.up.x, says.up.y, says.up.z)
-        func old(_ d: SIMD3<Float>) -> SIMD4<Float> { let k: SIMD4<Float> = h.vp * SIMD4<Float>(d, 0); return SIMD4<Float>(k.x, k.y, k.w, 0) }
-        var v = SMV(); v.a = old(f); v.b = old(r); v.c = old(u); v.t = old(step)
-        for x: Float in [-1, 1] { for y: Float in [-1, 1] { for near: Float in [0, 0.12] {
-            let k: SIMD4<Float> = v.a + v.b * x + v.c * y + v.t * near; if k.z < 0.1 { return nil }; if max(abs(k.x), abs(k.y)) > 1.008 * k.z { notMoved.1 += 1; return nil }
-        } } }
-        v.a.w = 1; return v
-    }
     // ---- The smear in a small picture of its own (25 December, second round; sm_smear, sm_lay)
     struct SMU { var used: SIMD4<Float>; var even: SIMD4<Float> }
     private var smearColour: MTLTexture?, smearPipe: MTLRenderPipelineState?, nothing: MTLBuffer?, rates: RoadRate?, ratesAsked = false, rateNow = -1; private(set) var rateShown = -1
@@ -2135,7 +2010,7 @@ final class Playback {
         enc.setFragmentBuffer(rate?.forward ?? nothing, offset: 0, index: 3); enc.setFragmentBuffer(rate?.back ?? nothing, offset: 0, index: 4)
     }
     /// The smear, on `used` pixels of `from`: into smearColour, the same ones.
-    private func smear(_ cb: MTLCommandBuffer, from: MTLTexture, _ far: MTLTexture, used: (Int, Int), _ rate: RoadRate.Step?, _ says: MB, moved: SMV = SMV()) -> Bool {
+    private func smear(_ cb: MTLCommandBuffer, from: MTLTexture, _ far: MTLTexture, used: (Int, Int), _ rate: RoadRate.Step?, _ says: MB) -> Bool {
         if smearColour == nil || smearColour!.width != from.width || smearColour!.height != from.height || smearColour!.pixelFormat != from.pixelFormat {
             let o = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: from.pixelFormat, width: from.width, height: from.height, mipmapped: false); o.usage = [.renderTarget, .shaderRead]; o.storageMode = .private; smearColour = device.makeTexture(descriptor: o); smearPipe = nil
         }
@@ -2148,7 +2023,7 @@ final class Playback {
         guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }
         let a = Float(used.0), b = Float(used.1), oneW: Float = 1 / Float(from.width), oneH: Float = 1 / Float(from.height), even: Float = rate == nil ? 1 : 0; let x: Float = a / says.size.x, y: Float = b / says.size.y
         var mb: MB = says, q = SMU(used: SIMD4<Float>(a, b, oneW, oneH), even: SIMD4<Float>(x, y, even, 0))
-        enc.label = "shutter"; enc.setViewport(MTLViewport(originX: 0, originY: 0, width: Double(used.0), height: Double(used.1), znear: 0, zfar: 1)); enc.setRenderPipelineState(p); enc.setFragmentBytes(&mb, length: MemoryLayout<MB>.stride, index: 1); enc.setFragmentBytes(&q, length: MemoryLayout<SMU>.stride, index: 2); sayRate(enc, rate); var mv: SMV = moved; enc.setFragmentBytes(&mv, length: MemoryLayout<SMV>.stride, index: 5)
+        enc.label = "shutter"; enc.setViewport(MTLViewport(originX: 0, originY: 0, width: Double(used.0), height: Double(used.1), znear: 0, zfar: 1)); enc.setRenderPipelineState(p); enc.setFragmentBytes(&mb, length: MemoryLayout<MB>.stride, index: 1); enc.setFragmentBytes(&q, length: MemoryLayout<SMU>.stride, index: 2); sayRate(enc, rate)
         enc.setFragmentTexture(from, index: 0); enc.setFragmentTexture(far, index: 1); enc.setFragmentSamplerState(sm, index: 0); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); enc.endEncoding(); return true
     }
     /// Which columns and rows the scenery is drawn with at this speed (nil: all; the maps are made off the drawing thread).
@@ -2392,20 +2267,6 @@ final class Playback {
         lock.lock(); let busy: MTLTexture? = way.shadeAsked ? sunBusy : nil; lock.unlock(); enc.setFragmentTexture(busy ?? blank, index: 1)
         enc.setFragmentTexture(road, index: 0); enc.setFragmentSamplerState(sm, index: 0); enc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: n * 2); shadeSwayed += 1
     }
-    /// The asphalt's stones, repairs and worn paint over the road within some 85 m of the camera (Asphalt.swift): a strip along the pictures' line, further that way where the camera looks. It reaches from the one rail's foot to the other's and no further.
-    private var asphalt: Asphalt?
-    private func layAsphalt(_ enc: MTLRenderCommandEncoder, _ vp: simd_float4x4, _ format: MTLPixelFormat, open: Float) {
-        guard let a = asphalt, let look = depthLook, views.count > 2, let p = pipe("as_vert", "as_frag", format) else { return }
-        let r = onRoad(lastPlace); let ahead: Float = camAhead.x * cos(r.yaw) + camAhead.y * sin(r.yaw); let from: Float = r.along - 48 + 36 * ahead, upTo: Float = r.along + 48 + 36 * ahead
-        var lo = 0, hi = views.count; while lo < hi { let m: Int = (lo + hi) / 2; if views[m].s < from { lo = m + 1 } else { hi = m } }
-        var at = [Float](), k: Int = max(0, lo - 1), n = 0; at.reserveCapacity(70 * 7); let base: Float = (r.along / 81.92).rounded(.down) * 81.92          // (small numbers: a pixel's step on the road is a millimetre)
-        while k < views.count, n < 35 {
-            let v: View = views[k], q0: SIMD3<Float> = views[max(0, k - 1)].pos, q1: SIMD3<Float> = views[min(views.count - 1, k + 1)].pos; let g = SIMD2<Float>(q1.x - q0.x, q1.y - q0.y); let w: SIMD2<Float> = g / max(simd_length(g), 0.01)
-            for l: Float in [6.80, -3.36] { at += [v.pos.x - w.y * l, v.pos.y + w.x * l, v.pos.z - 1.9, l, v.s - base, w.x, w.y] }
-            n += 1; if v.s > upTo { break }; k += 1
-        }
-        a.draw(enc, p, look, vp: vp, eye: lastPlace, corners: at, open: open)
-    }
     /// How the car stands on the road the pictures show: its body as `alive` leans it (the same numbers: change them together), and the road's height
     /// and rise under it, from the pictures' own places (they were taken 1.9 m over the road, every 3 m along it).
     private func standing(_ now: (SIMD3<Float>, Float, Float, Float)) -> CarShadow.Stand {
@@ -2473,14 +2334,7 @@ final class Playback {
     /// How far the circle is open just now (0: the small turn, 1: all of it).
     private(set) var ringOpen: Float = 0
     private let freeTip = LaunchArgs.all.contains("-ring-tip"), byRoad = LaunchArgs.all.contains("-camera-by-road"), ringLate = LaunchArgs.all.contains("-ring-late"), ringDouble = LaunchArgs.all.contains("-ring-double")
-    /// How many bytes of these pictures may lie in memory: half a gigabyte, and as much more as the phone has free once the road is in (700 MB are left to it), up to 1.4 (Andrew, 25 December: "we have the advantage of storage: store everything").
-    private var ringMost: Int { if ringGiven > 0 { return ringGiven }; return max(500_000_000, min(1_400_000_000, ringSpare)) }
-    private var ringSpare = 0, ringSpareAt: Double = 0
-    private func lookForRoom() {
-        let t: Double = CACurrentMediaTime(); if t - ringSpareAt < 1 { return }; ringSpareAt = t; lock.lock(); let mine: Int = ringBytes; lock.unlock()
-        let free: Int = Int(os_proc_available_memory()); ringSpare = free <= 0 ? 0 : mine + free - 700_000_000
-    }
-    private let ringGiven: Int = { if let k = LaunchArgs.all.lastIndex(of: "-ring-mb"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]), v >= 150 { return v * 1_000_000 }; return 0 }()
+    private let ringMost: Int = { if let k = LaunchArgs.all.lastIndex(of: "-ring-mb"), k + 1 < LaunchArgs.all.count, let v = Int(LaunchArgs.all[k + 1]), v >= 150 { return v * 1_000_000 }; return 500_000_000 }()
     private var ringMain: [Bool] = [], ringFine = true          // every place, or while driving those about 12 m apart (ringMain); changed only while no picture of the ring is in the frame
     private var ringMix: [Int: (a: Int, b: Int, now: Float)] = [:], ringStood: Double = 0, ringSaw: Double = 0, ringSwing: Float = 1, ringMiss = 0, ringMissing = false
     /// The car's place, heading and speed, and how far the camera is swung (radians): set by the game before the frame is drawn.
@@ -2575,7 +2429,7 @@ final class Playback {
         ringTick += 1
         if ringTick % 6 == 1 {
             var names = Set<String>(), ask: [(Float, RingView)] = []; let fore: Float = max(0, speed), aft: Float = max(0, -speed)
-            lookForRoom(); let much: Bool = ringMost > 900_000_000 && !ringFifo; var on: Float = min(much ? 260 : 150, (much ? 40 : 26) + fore * (much ? 3.2 : 2.5)), back: Float = min(60, (much ? 34 : 14) + aft * 2.5)          // (looking back, what he has just passed is what he sees)
+            var on: Float = min(150, 26 + fore * 2.5), back: Float = min(60, 14 + aft * 2.5)
             if ringLate { on = min(60, 10 + fore * 1.5); back = min(20, 10 + aft * 1.5) }
             let around: Float = l[l.count - 1].v.s - l[0].v.s + 6
             if !idle, want > 0 || abs(rest) < 40 {
@@ -2711,7 +2565,7 @@ final class Playback {
 
     // ---- Each picture weighed by itself (sh_* in the shaders). -ring-new: on; without it they are laid over one another by depth, as before; -ring-most N: at most so many pictures a frame (8)
     /// One picture of this frame: v, its pixels and tangents, on the GPU; share: how much it counts; loss: how much its drawn-out spots lose (0 to 1).
-    private struct Shot { let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); var share: Float; let loss: Float }
+    private struct Shot { let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); let share: Float; let loss: Float }
     private var farRow: [RingView] = []          // the road's own views once more, 3.2 m further to the left: -no-far-row
     private let behindFirst: Bool = !LaunchArgs.all.contains("-gpu-old") && !LaunchArgs.all.contains("-no-gpu-behind") && !LaunchArgs.all.contains("-ring-old")
     private let noFarRow = LaunchArgs.all.contains("-no-far-row")
@@ -2726,7 +2580,7 @@ final class Playback {
     private func chooseShots(eye p: SIMD3<Float>, forward f: SIMD3<Float>, fov: Float, near best: Int, dt: Double) -> Bool {
         guard softPack, ringSoft, ring.count > ringLow else { return false }
         let now: Double = CACurrentMediaTime(), gone: Double = now - ringSaw; ringSaw = now; if gone > 0.2 { shotSeen = [:]; shotSharp = 4 }
-        ringStood = speed < 0.25 ? ringStood + dt : 0; let sharp: Float = ringDouble ? 4 : (Playback.shotsGlide ? (ringStood > 0.35 ? 12 : 5) : (ringStood > 0.35 ? 24 : 8)), step: Float = Float(dt) * (Playback.shotsGlide ? 5 : 24);          // (two pictures taken equally far off show a post at two places a hand apart: the nearer one alone, but for a moment between them)
+        ringStood = speed < 0.25 ? ringStood + dt : 0; let sharp: Float = ringDouble ? 4 : (ringStood > 0.35 ? 24 : 8), step: Float = Float(dt) * 24;          // (two pictures taken equally far off show a post at two places a hand apart: the nearer one alone, but for a moment between them)
         shotSharp += max(-step * 3, min(step, sharp - shotSharp))
         let half: Float = atan(tan(fov * 0.5 * Float.pi / 180) * 2868 / 1320) + 0.035, heading: Float = atan2(f.y, f.x); let k: Int = ringPlace(Playback.around.car).0; let yaw: Float = ring[0][k].yaw; wayAhead = SIMD3<Float>(cos(yaw), sin(yaw), 0)
         func apart(_ a: Float, _ b: Float) -> Float { let d: Float = a - b; return abs(atan2(sin(d), cos(d))) }
@@ -2734,22 +2588,21 @@ final class Playback {
         let own: SIMD3<Float> = views[best].forward; let swung: Float = apart(heading, atan2(own.y, own.x)); ringSwing = soft((swung - 0.12) / 0.45); shotTurned = swung          // (from where the road's own views look, nine degrees to the left of the road: until 24 December, 21:00 it was measured from the road, and a camera looking straight ahead was taken for one turned a third of the way)
         // (a camera that looks down the road sees the two views down the road, mixed as ever; the others only fill what those do not show, and come in as it turns)
         let turned: Float = max(soft((swung - 0.10) / 0.25), beside(p, best)); let reach: Float = 13
-        struct One { let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); let far: Float; let low: Bool; let road: Int; let gap: Float; var count: Float = 0 }
+        struct One { let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); let far: Float; let low: Bool; let road: Int; var count: Float = 0 }
         var all: [One] = []
         lock.lock()
         for line in ring { for j in max(0, k - 5)..<min(line.count, k + 6) {
-            let before: Float = j > 0 ? line[j].v.s - line[j - 1].v.s : 0, after: Float = j + 1 < line.count ? line[j + 1].v.s - line[j].v.s : 0; let gap: Float = max(3, min(6, max(before, after)))          // (since the evening of 25 December every three metres, where the pictures between have come)
             let q: RingView = line[j]; let d: Float = simd_length(q.v.pos - p); if d >= reach { continue }
             if apart(heading, atan2(q.v.forward.y, q.v.forward.x)) > atan(q.tan.0) + half { continue }
-            guard let h = ringHeld[q.v.name], h.starts.count == 17 else { continue }; all.append(One(v: q.v, h: h, size: q.size, tan: q.tan, far: d, low: q.v.forward.z < -0.6, road: -1, gap: gap))
+            guard let h = ringHeld[q.v.name], h.starts.count == 17 else { continue }; all.append(One(v: q.v, h: h, size: q.size, tan: q.tan, far: d, low: q.v.forward.z < -0.6, road: -1))
         } }
         if !noFarRow { for q in farRow where abs(q.v.pos.x - p.x) < reach && abs(q.v.pos.y - p.y) < reach {
             let d: Float = simd_length(q.v.pos - p); if d >= reach || apart(heading, atan2(q.v.forward.y, q.v.forward.x)) > atan(q.tan.0) + half { continue }
-            guard let h = ringHeld[q.v.name], h.starts.count == 17 else { continue }; all.append(One(v: q.v, h: h, size: q.size, tan: q.tan, far: d, low: q.v.forward.z < -0.6, road: -1, gap: 6))
+            guard let h = ringHeld[q.v.name], h.starts.count == 17 else { continue }; all.append(One(v: q.v, h: h, size: q.size, tan: q.tan, far: d, low: q.v.forward.z < -0.6, road: -1))
         } }
         for j in max(0, best - 5)...min(views.count - 1, best + 5) {
             let v: View = views[j]; let d: Float = simd_length(v.pos - p); if d >= reach || apart(heading, atan2(v.forward.y, v.forward.x)) > atan(tanH) + half { continue }
-            guard let h = held[v.name], h.starts.count == 17 else { continue }; all.append(One(v: v, h: h, size: size, tan: (tanH, tanV), far: d, low: false, road: j, gap: 3))
+            guard let h = held[v.name], h.starts.count == 17 else { continue }; all.append(One(v: v, h: h, size: size, tan: (tanH, tanV), far: d, low: false, road: j))
         }
         lock.unlock()
         all.sort { $0.far < $1.far }; if all.count < 2 { return false }
@@ -2760,7 +2613,7 @@ final class Playback {
         // before it to its own and goes out evenly to the next (at most 18 hundredths a frame at 300 km/h); across it still the nearest. Where a place is missing its neighbours reach over the gap. -shots-nearest: as before
         let quick: Float = shotsNearest ? 0 : soft((speed - 8) / 20); let along: SIMD3<Float> = wayAhead
         func passing(_ q: One) -> Float {
-            let to: SIMD3<Float> = q.v.pos - p; let a: Float = abs(simd_dot(to, along)), side2: Float = max(0, simd_length_squared(to) - a * a), gap: Float = q.gap          // (the road's own views stand every three metres, all others every six: the far lane's row too. Taken for three, it gave way to the near lane's views between any two of its places)
+            let to: SIMD3<Float> = q.v.pos - p; let a: Float = abs(simd_dot(to, along)), side2: Float = max(0, simd_length_squared(to) - a * a), gap: Float = q.road >= 0 ? 3 : 6          // (the road's own views stand every three metres, all others every six: the far lane's row too. Taken for three, it gave way to the near lane's views between any two of its places)
             let s: Float = 1 + side2 / 2.56; return (max(0, 1 - a / gap) + 0.06 * max(0, 1 - a / (2.1 * gap))) / (s * s)
         }
         if quick > 0 {
@@ -2771,9 +2624,8 @@ final class Playback {
         }
         // The nearest ones, and as many more as it takes until every part of the frame, from its left edge to its right, is looked at by two of them. (24 December, 22:00: the five nearest often looked all to one side:
         // the frame's edge was a grey wall, though a picture of that place lay in memory.)
-        // (Fast, the pictures come in evenly along the road, none is hidden by a nearer one, and every one of them costs its whole frame: four in all, and two looks at each part of the frame; with one look, as this morning, a rail 4 m off was gone for one to three frames wherever one picture's frame ended and the next one's began: the films of 25 December, 10:06. -shots-many: as before)
-        let lean: Bool = quick > 0.5 && !Playback.shotsMany; let enough: Int = 2, cap: Int = lean ? 7 : 8, lowMost: Int = lean ? 1 : 2
-        let every: [One] = all
+        // (Fast, the pictures come in evenly along the road, none is hidden by a nearer one, and every one of them costs its whole frame: then one that looks at each part of the frame is enough, and four in all. -shots-many: as before)
+        let lean: Bool = quick > 0.5 && !Playback.shotsMany; let enough: Int = lean ? 1 : 2, cap: Int = lean ? 6 : 8, lowMost: Int = lean ? 1 : 2
         var seenBy = [Int](repeating: 0, count: 24), taken = 0; let mostNow: Int = lean ? min(4, shotMost) : shotMost; var lows = 0
         all = all.filter { q in
             if q.low { lows += 1; return lows <= lowMost }          // (the road itself comes from its own sheet: two of them for the verge at the car's feet are enough)
@@ -2803,30 +2655,14 @@ final class Playback {
             out.append(Shot(v: q.v, h: q.h, size: q.size, tan: q.tan, share: s, loss: turned))
         }
         shotSeen = seen; if out.isEmpty { return false }
-        // (Andrew, 25 December: parked, as he swipes, a plant "is one image and becomes another". Where both pictures see a leaf they agree; what only one of them saw changed within three frames as the camera went by. Now no picture's part
-        // in the frame changes faster than in about a quarter of a second, and one that is no longer chosen goes out as softly. -shots-snap: as before)
-        if Playback.shotsGlide, quick < 0.5 {
-            let k: Float = gone > 0.2 || glide.isEmpty ? 1 : 1 - exp(-Float(dt) / 0.12); var top: Float = 1e-9; for q in out where q.v.forward.z > -0.6 { top = max(top, q.share) }
-            var next: [String: Float] = [:]; for i in out.indices { let want: Float = out[i].share / top, was: Float = glide[out[i].v.name] ?? 0; let now: Float = max(was + (want - was) * k, min(want, 3e-3)); out[i].share = now; next[out[i].v.name] = now }
-            var more: Int = 0; for q in every where !q.low && more < 2 { let was: Float = (glide[q.v.name] ?? 0) * (1 - k); if was < 0.02 || next[q.v.name] != nil { continue }; next[q.v.name] = was; more += 1; out.append(Shot(v: q.v, h: q.h, size: q.size, tan: q.tan, share: was, loss: turned)) }
-            glide = next
-        } else if !glide.isEmpty { glide = [:] }
         // (how soft the mix is: of the pictures that look one way, and all the ways together; pb_blur)
         var ways: [String: (Float, Float)] = [:]; for q in out where q.v.forward.z > -0.6 { let key: String = String(q.v.name.prefix(q.v.name.hasPrefix("r") ? 2 : 1)); let had = ways[key] ?? (0, 0); ways[key] = (had.0 + q.share, had.1 + q.share * q.share) }
         var sum: Float = 0, soft2: Float = 0; for (_, x) in ways where x.0 > 0 { sum += x.0; soft2 += x.0 * max(0, 2 * (1 - x.1 / (x.0 * x.0))).squareRoot() }; shotDull = sum > 0 ? 0.14 * min(1, soft2 / sum) : 0
         out.sort { $0.share > $1.share }; shotsNow = out; ringNow = []; return true
     }
     /// How much the far lane's row counts for a camera there: 0 up to 0.3 m left of the road's own row, 1 from 1.2 m on; 0 where its pictures are not in memory.
-    private static let shotsGlide: Bool = !LaunchArgs.all.contains("-shots-snap"); private var glide: [String: Float] = [:]          // (each picture's part in the last frame)
     private static let besideNear: Bool = LaunchArgs.all.contains("-beside-near"), shotsMany: Bool = LaunchArgs.all.contains("-shots-many")
-    /// (over a third of a second: when the far lane's pictures came off the disk while the car stood there, the whole road changed its tint in one frame, 25 December, 11:30; -shots-snap: at once)
-    private var besideNow: (Float, Double, SIMD3<Float>) = (0, 0, SIMD3<Float>(repeating: 1e9))
     private func beside(_ p: SIMD3<Float>, _ best: Int) -> Float {
-        let want: Float = besideWant(p, best); if !Playback.shotsGlide { return want }
-        let now: Double = CACurrentMediaTime(), gone: Float = Float(now - besideNow.1), far: Bool = simd_distance(p, besideNow.2) > 8 || gone > 0.5
-        let most: Float = gone * 3, x: Float = far ? want : besideNow.0 + max(-most, min(most, want - besideNow.0)); besideNow = (x, now, p); return x
-    }
-    private func besideWant(_ p: SIMD3<Float>, _ best: Int) -> Float {
         guard !farRow.isEmpty, !noFarRow else { return 0 }
         let v: View = views[best]; let left: Float = -simd_dot(p - v.pos, v.right)
         // (at speed only from 1.3 m on: the road's own two views bear that much and cost a third. Since the far lane has its pictures everywhere, a hand's breadth to the left was enough for the dear way of drawing: 82 frames a second at 300 km/h, 25 December, 08:58. -beside-near: as before)
@@ -2847,7 +2683,7 @@ final class Playback {
         }
         do {
             for kind in 0..<8 { for rim in [false, true] { made[kind * 2 + (rim ? 1 : 0)] = try build(kinds[kind].0, kinds[kind].1, rim: rim, writes: [2, 3]) } }
-            made[16] = try build("sh_all", "sh_lay", rim: false, writes: [0, 1, 2, 3]); made[17] = try build("sh_all", "sh_end", rim: false, writes: [0]); made[18] = try build("rd_vert", "rd_frag", rim: false, writes: [1, 3]); made[19] = try build("sh_all", "wt_frag", rim: false, writes: [1])
+            made[16] = try build("sh_all", "sh_lay", rim: false, writes: [1, 2, 3]); made[17] = try build("sh_all", "sh_end", rim: false, writes: [0]); made[18] = try build("rd_vert", "rd_frag", rim: false, writes: [1, 3]); made[19] = try build("sh_all", "wt_frag", rim: false, writes: [1])
             for rim in [false, true] { made[rim ? 21 : 20] = try build("pf_farback", "sh_far_f", rim: rim, writes: [2, 3]) }
         } catch {
             NSLog("CELLS PLAYBACK ring shots: %@", "\(error)"); lock.lock(); why = "ring shots: \(error)"; ringErrors += 1; lock.unlock(); return
@@ -2868,7 +2704,7 @@ final class Playback {
         }
         if depthFar == nil { let z = MTLDepthStencilDescriptor(); z.depthCompareFunction = .always; z.isDepthWriteEnabled = true; depthFar = device.makeDepthStencilState(descriptor: z) }
         guard let free = depthFar, let look = depthLook else { return false }
-        let rp = MTLRenderPassDescriptor(); rp.colorAttachments[0].texture = colour; rp.colorAttachments[0].loadAction = .clear; rp.colorAttachments[0].clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0); rp.colorAttachments[0].storeAction = .store
+        let rp = MTLRenderPassDescriptor(); rp.colorAttachments[0].texture = colour; rp.colorAttachments[0].loadAction = .dontCare; rp.colorAttachments[0].storeAction = .store
         for i in 0..<3 { let c: MTLRenderPassColorAttachmentDescriptor = rp.colorAttachments[i + 1]; c.texture = shotTiles[i]; c.loadAction = .clear; c.storeAction = .dontCare; c.clearColor = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0) }
         rp.depthAttachment.texture = far; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = keepFar ? .store : .dontCare;          // (only the shutter asks for it)
         rp.depthAttachment.clearDepth = 1
@@ -2876,7 +2712,7 @@ final class Playback {
         guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }; enc.setViewport(MTLViewport(originX: 0, originY: 0, width: Double(wide), height: Double(high), znear: 0, zfar: 1)); enc.setScissorRect(MTLScissorRect(x: 0, y: 0, width: wide, height: high))
         enc.label = "round the car"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0); let calm: Bool = breeze < 0.01, still0: Bool = tide < 0.01, flat: Bool = still0 && seaSheet == nil          // (with the live sea the pictures' water only lies level: Sea.swift does the rest)
         if let r = roadSheet, let first = pipes2[18], shotTurned > 0.10 || Playback.roadAlways { r.draw(enc, first, free, vp: vp, eye: SIMD3<Float>(eyeNow.x, eyeNow.y, eyeNow.z), far: Playback.roadFar * max(shotsNearest ? 0.25 : 0.1, min(1, (shotTurned - 0.10) / 0.35)), clock: clock, cloud: gust.y > 1.5 ? gust.w : 0) }
-        var ways: [SIMD4<Float>] = Playback.axes(vp, Float(wide), Float(high)); let apart: Bool = Playback.seaApart && seaSheet != nil && pipes2[19] != nil && !still0; ways[2].w = apart ? 1 : 0
+        var ways: [SIMD4<Float>] = Playback.axes(vp, Float(wide), Float(high))
         var frames: [SIMD4<Float>] = []; for q in shotsNow.prefix(16) { frames.append(SIMD4<Float>(q.v.pos, q.v.forward.z < -0.6 ? 0 : 1)); frames.append(SIMD4<Float>(q.v.forward, 0)); frames.append(SIMD4<Float>(q.v.right / q.tan.0, 0)); frames.append(SIMD4<Float>(q.v.up / q.tan.1, 0)) }
         enc.setFragmentBytes(&frames, length: frames.count * 16, index: 4); enc.setFragmentBytes(&ways, length: 48, index: 6)
         shotsLean = way.leanShots && speed > (shotsLean ? 26 : 30); let lean: Bool = shotsLean; var shown = [Bool](repeating: false, count: 24)          // (which parts of the frame, from its left edge to its right, a better picture shows already)
@@ -2914,8 +2750,7 @@ final class Playback {
                 if part != nil { enc.setScissorRect(MTLScissorRect(x: 0, y: 0, width: wide, height: high)) }
             }
         }
-        // (tested against nothing: where one good picture had shut the depth the live sea was never drawn, and the pictures' own flat one stayed: until 25 December, 10:55)
-        if let s = seaSheet, let wet = pipes2[19], !still0 { s.draw(enc, wet, apart ? free : look, axes: ways, eye: SIMD3<Float>(eyeNow.x, eyeNow.y, eyeNow.z), clock: clock, live: seaIn, cloud: gust.y > 1.5 ? gust.w : 0, guess: way.rank ? 4e-4 : 0.012) }
+        if let s = seaSheet, let wet = pipes2[19], !still0 { s.draw(enc, wet, look, axes: ways, eye: SIMD3<Float>(eyeNow.x, eyeNow.y, eyeNow.z), clock: clock, live: seaIn, cloud: gust.y > 1.5 ? gust.w : 0, guess: way.rank ? 4e-4 : 0.012) }
         enc.setFragmentBytes(&ways, length: 48, index: 2)
         var hole = SIMD4<Float>(0, 0, 0, -1), pa: MTLTexture? = blank, pb: MTLTexture? = blank; if let r = real, let (a, b, t) = r.around(SIMD3<Float>(eyeNow.x, eyeNow.y, eyeNow.z)) { let at: SIMD3<Float> = r.stands; hole = SIMD4<Float>(eyeNow.x - at.x, eyeNow.y - at.y, eyeNow.z - at.z - 0.75, t); pa = a; pb = b; enc.setFragmentSamplerState(r.wrap, index: 1) } else { enc.setFragmentSamplerState(sm, index: 1) }
         enc.setFragmentBytes(&hole, length: 16, index: 3); enc.setFragmentTexture(pa, index: 1); enc.setFragmentTexture(pb, index: 2)
@@ -3086,7 +2921,7 @@ final class Playback {
         if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "why": ["turned": whyRing.0, "tipped": whyRing.1, "beside": whyRing.2, "off": whyRing.3] as [String: Int], "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
         if let r = real { out["carWork"] = ["lists": CarLess.says, "trianglesNow": r.sentTriangles, "forItsShadow": r.sunTriangles, "shadowMaps": r.sunMaps, "framesOfTheWhole": r.wholeFrames] as [String: Any] }
         let maps: String = rates?.says ?? "none"; out["wayWork"] = ["maps": maps, "mapNow": rateShown, "sceneryNow": "\(shotSize.0) x \(shotSize.1)"] as [String: Any]
-        out["roadSheet"] = roadSheet?.says ?? "none"; out["asphalt"] = asphalt?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0, "carKept": carKept, "sceneryKept": restKept] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["tagsMissing"] = tagsMissing; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns; out["sceneryMoved"] = ["frames": movedFrames, "late": notMoved.0, "pastTheRim": notMoved.1] as [String: Int]
+        out["roadSheet"] = roadSheet?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0, "carKept": carKept, "sceneryKept": restKept] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["tagsMissing"] = tagsMissing; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns
         out["tyres"] = TyreTraces.shared?.status ?? ["says": "off"]
         out["realCar"] = ["says": RealCar.says, "frames": real?.drawn ?? 0, "held": real?.heldNow ?? 0, "panoramas": real?.panos.count ?? 0] as [String: Any]
         if let b = solid { out["solidCar"] = ["frames": b.frames, "maps": b.mapsDrawn, "above": b.highHeld.count] as [String: Any] }

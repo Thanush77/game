@@ -301,7 +301,7 @@ final class SLFlow: ObservableObject {
     }
     func back() { if phase == .photo { endPhoto() } else if showSettings { showSettings = false } else if phase == .paused { resume() } else if phase == .results { toTitle() } }
 
-    private func setFrozen(_ on: Bool) { guard frozen != on else { return }; frozen = on; freezer?(on); if !SoundParts.old { if on { Alive.shared?.still() } else { drive?.soundRests() } } }
+    private func setFrozen(_ on: Bool) { guard frozen != on else { return }; frozen = on; freezer?(on) }
 
     // MARK: sound: the car only while it is driven, the coast also on the start screen
 
@@ -313,9 +313,8 @@ final class SLFlow: ObservableObject {
         let s = SLSettings.shared; let drivingNow: Bool = phase == .driving || phase == .countdown
         let carWant: Float = drivingNow ? Float(s.car) / 10 : 0
         let coastWant: Float = phase == .paused ? 0 : Float(s.coast) / 10
-        func toward(_ a: Float, _ b: Float, _ by: Float) -> Float { return abs(b - a) < by ? b : a + (b > a ? by : -by) }
-        let slow: Float = SoundParts.old ? 0.12 : 0.03          // (the coast comes and goes in a second, the car in a quarter)
-        mixNow = (toward(mixNow.car, carWant, 0.12), toward(mixNow.coast, coastWant, slow))
+        func toward(_ a: Float, _ b: Float) -> Float { return abs(b - a) < 0.12 ? b : a + (b > a ? 0.12 : -0.12) }
+        mixNow = (toward(mixNow.car, carWant), toward(mixNow.coast, coastWant))
         drive?.sound?.level(mixNow.car); Alive.shared?.level(mixNow.coast)
         if mixNow.car == carWant, mixNow.coast == coastWant { mixing = false; return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) { [weak self] in self?.mixStep() }
@@ -338,8 +337,7 @@ final class SLFlow: ObservableObject {
         var under: String = isBest ? "NEW BEST LAP" : (before > 0 ? SL.apart(time - before) : ""); let left: Int = mode == .trial && SL.menu ? SLFlow.trialLaps - times.count : 9
         if left == 1, !SLFlow.oldFinish { under += (under.isEmpty ? "" : "   ") + "LAST LAP" }
         flash = SLFlash(title: SL.clock(time, 2), under: under, good: isBest); flashFor = 2.6
-        if SoundParts.old || isBest || mode == .trial { SLBeep.line(isBest) }          // (driving about freely, a lap that is no record passes without a tone: nothing on the road marks the line)
-        knock(left <= 0 ? 0.9 : 0.6, 0.4); splits = []
+        SLBeep.line(isBest); knock(left <= 0 ? 0.9 : 0.6, 0.4); splits = []
         if mode == .trial, SL.menu, times.count >= SLFlow.trialLaps {
             finishing = true; finishClock = 0
             let record: Bool = clean && (best.trial <= 0 || total < best.trial); if record { best.trial = total; best.write() }
@@ -518,7 +516,7 @@ final class SLFlow: ObservableObject {
 extension DriveSound { func level(_ v: Float) { engine.mainMixerNode.outputVolume = v } }
 extension AliveSound { func level(_ v: Float) { engine.mainMixerNode.outputVolume = v } }
 extension Playback { var roadLeft: Int { return allHeld ? quiet.operationCount : 0 }; var hasRing: Bool { return !ring.isEmpty } }
-extension Alive { func level(_ v: Float) { sound?.level(v) }; func still() { sound?.still() } }
+extension Alive { func level(_ v: Float) { sound?.level(v) } }
 extension DriveHaptics { func hush() { if let r = rumble { try? r.stop(atTime: CHHapticTimeImmediate) }; rumble = nil; level = 0 } }
 
 /// The game's few signals (the countdown, the line, a touch): short tones made once, no recordings.
@@ -539,8 +537,7 @@ enum SLBeep {
         return pcm
     }
     private static func play(_ name: String, _ notes: [Double], _ seconds: Double, _ loud: Double) {
-        guard SL.menu, SLSettings.shared.car > 0, !LaunchArgs.all.contains("-silent"), SoundParts.heard("beeps") else { return }
-        SoundLog.shared.note("beep", Float(loud), name)
+        guard SL.menu, SLSettings.shared.car > 0, !LaunchArgs.all.contains("-silent") else { return }
         if players[name] == nil { players[name] = try? AVAudioPlayer(data: wave(notes, seconds, loud)) }
         guard let p = players[name] else { return }
         p.volume = Float(SLSettings.shared.car) / 10; p.currentTime = 0; p.play()
