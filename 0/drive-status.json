@@ -1,0 +1,216 @@
+{
+  "assetErrors" : 0,
+  "auto" : true,
+  "backdrop" : true,
+  "battery" : 0.0099999997764825821,
+  "car" : true,
+  "carTriangles" : 217683,
+  "cpuMs" : {
+    "cubeSide" : 0,
+    "finish" : 0,
+    "frames" : 300,
+    "framesOver8ms" : 0,
+    "prefetch" : 0,
+    "scene" : 0,
+    "total" : 0,
+    "update" : 0,
+    "waitForScreen" : 0,
+    "worstFrame" : 0,
+    "worstGap" : 8.3333333333257542
+  },
+  "cubeSidePass" : {
+    "draws" : 0,
+    "drawsOutOfView" : 0,
+    "encodeMs" : 0,
+    "tiles" : 0,
+    "triangles" : 0
+  },
+  "drawable" : [
+    2868,
+    1320
+  ],
+  "drawCalls" : 0,
+  "drawsOutOfView" : 0,
+  "encodeThreads" : 1,
+  "framesPerSecond" : 120.00000000010914,
+  "gear" : 4,
+  "gpuBusyPercent" : 136.21630000010211,
+  "gpuMs" : 11.351358333331518,
+  "gpuMsByPart" : {
+
+  },
+  "gpuMsLaps" : [
+
+  ],
+  "groundAlone" : true,
+  "groundFileMB" : 9.1260080000000006,
+  "heat" : 0,
+  "hitches" : {
+    "count" : 0,
+    "last" : [
+
+    ]
+  },
+  "laps" : 0,
+  "levelCopies" : 1,
+  "levelMemoryMB" : {
+    "compressedPictures" : 0,
+    "pictures" : 0,
+    "picturesLoaded" : 0,
+    "tilesCPU" : 0,
+    "tilesGPU" : 0
+  },
+  "lowPower" : false,
+  "memoryMB" : 2835.585693359375,
+  "memoryRoomMB" : 2861,
+  "memoryTight" : 0,
+  "metalfx" : true,
+  "metalLink" : false,
+  "mirrorCube" : false,
+  "playback" : {
+    "asphalt" : "drawn 1545, 1.0",
+    "cars" : 334,
+    "carWork" : {
+      "forItsShadow" : 57151,
+      "framesOfTheWhole" : 0,
+      "lists" : "ready",
+      "shadowMaps" : 558,
+      "trianglesNow" : 220946
+    },
+    "draws" : 275,
+    "ease" : 0.6600000262260437,
+    "framesFromLevel" : 0,
+    "framesFromViews" : 1545,
+    "framesWaitingForViews" : 13,
+    "framesWithCloudCar" : 0,
+    "framesWithNewPicture" : 96,
+    "framesWithOneViewLate" : 0,
+    "gpuAllocatedMB" : 2825,
+    "gpuMs95" : 16.134999999999998,
+    "gpuMsMedian" : 10.655000000000001,
+    "gpuMsMedianNewPicture" : 10.835000000000001,
+    "gpuMsOnViewFrames" : 11.167,
+    "gpuMsWorstAfterStart" : 105.6879166667386,
+    "gpuMsWorstNewPicture" : 26.229624999928092,
+    "gpuMsWorstViewFrame" : 117.807,
+    "heldCount" : 334,
+    "heldMB" : 1151,
+    "lastReasonForLevel" : "",
+    "less" : {
+      "boxShare" : 0.77334510774540588,
+      "carKept" : 10,
+      "sceneryKept" : 0
+    },
+    "liveCar" : false,
+    "loadErrors" : 78,
+    "mix" : 0.48324799537658691,
+    "newShaders" : true,
+    "onePass" : true,
+    "picture" : [
+      3264,
+      1536
+    ],
+    "piecesDrawn" : 161761,
+    "realCar" : {
+      "frames" : 1485,
+      "held" : 167,
+      "near" : "ready",
+      "panoramas" : 167,
+      "says" : "ready"
+    },
+    "ring" : {
+      "carPictures" : 72,
+      "errors" : 0,
+      "farRow" : 1683,
+      "framesBlurred" : 1542,
+      "framesRoundTheCar" : 828,
+      "heldMB" : 897,
+      "open" : 1,
+      "picturesNow" : 8,
+      "ready" : true,
+      "tooLate" : 0,
+      "views" : 2656,
+      "why" : {
+        "beside" : 0,
+        "off" : 0,
+        "tipped" : 0,
+        "turned" : 485
+      }
+    },
+    "ringTurns" : 1,
+    "roadMB" : 1285,
+    "roadSheet" : "83 of 83 pieces, drawn 463",
+    "sceneryMoved" : {
+      "frames" : 542,
+      "late" : 0,
+      "pastTheRim" : 454
+    },
+    "seaSheet" : "drawn 639, laid 672, waves new",
+    "shadeSwayed" : 0,
+    "softPack" : true,
+    "solidCar" : {
+      "above" : 72,
+      "frames" : 1485,
+      "maps" : 0
+    },
+    "state" : "local",
+    "tags" : 4352,
+    "tagsMissing" : 0,
+    "tyres" : {
+      "marksFrames" : 1478,
+      "mostPuffs" : 15,
+      "puffsDrawn" : 2450,
+      "says" : "ready",
+      "strips" : 9
+    },
+    "version" : 2,
+    "viewFramesTimed" : 1537,
+    "views" : 334,
+    "viewsOnGPU" : 334,
+    "way" : "as set",
+    "wayWork" : {
+      "mapNow" : -1,
+      "maps" : "2804 x 1256, 2624 x 1181, 2416 x 1120, 2248 x 1088",
+      "sceneryNow" : "1656 x 762"
+    },
+    "wholeRoad" : true,
+    "wind" : 0.34999999403953552
+  },
+  "rayTiles" : 0,
+  "rayTracing" : false,
+  "rayTriangles" : 0,
+  "renderScale" : 1,
+  "roadLoadedAfter" : 0.33333335071802139,
+  "routeIndex" : 732,
+  "routePoints" : 929,
+  "rpm" : 5429.05224609375,
+  "sceneEncodeMs" : 0,
+  "screen" : [
+    1024,
+    768
+  ],
+  "screenHz" : 60,
+  "sound" : {
+    "counts" : {
+      "crack" : 4
+    },
+    "last" : [
+      "2.68 s crack 0.18: change up at full gas, 7413 rpm",
+      "4.10 s crack 0.18: change up at full gas, 7452 rpm",
+      "7.98 s crack 0.18: change up at full gas, 7674 rpm",
+      "9.41 s crack 0.18: change up at full gas, 7352 rpm"
+    ],
+    "mask" : 0,
+    "old" : false
+  },
+  "speedKmh" : 148.75753784179688,
+  "steering" : {
+    "aloneDeg" : 0,
+    "heldDeg" : 0,
+    "pressedSeconds" : 0
+  },
+  "t" : 7.424999999993247,
+  "tilesDrawn" : 0,
+  "tilesLoaded" : 0,
+  "trianglesDrawn" : 0
+}
