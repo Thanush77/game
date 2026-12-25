@@ -2043,12 +2043,12 @@ final class Playback {
     private func sunThere(_ car: SIMD3<Float>) -> ((SIMD3<Float>) -> Float) {
         let r = onRoad(car), c: Float = cos(r.yaw), n: Float = sin(r.yaw), sun: SIMD3<Float> = carShadow?.sun ?? SIMD3<Float>(0, 0, 1), t = Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 3600))
         let rows: Int = sunRows, wide: Int = sunAcross, step: Float = max(sunStep, 0.001), from: Float = sunFrom, map: [UInt8] = sunBytes, open: Float = 1 - Playback.cloud(car.x, car.y, t)
-        return { p in
+        return { (p: SIMD3<Float>) -> Float in
             var lit: Float = 1
             if rows > 0, map.count >= rows * wide {          // (a place in the air: where its ray would have come down)
                 let h: Float = max(0, p.z - car.z) / max(sun.z, 0.3); let dx: Float = p.x - sun.x * h - car.x, dy: Float = p.y - sun.y * h - car.y
-                let j: Int = Int((r.along + dx * c + dy * n) / step), i: Int = Int(((r.left + dy * c - dx * n - from) / step).rounded())
-                if j >= 2, j < rows - 2, i >= 2, i < wide - 2 { let k: Int = j * wide + i, w2: Int = wide * 2; lit = Float(Int(map[k]) * 2 + Int(map[k - 2]) + Int(map[k + 2]) + Int(map[k - w2]) + Int(map[k + w2])) / 1530 }          // (a puff is a metre across)
+                let metres: Float = r.along + dx * c + dy * n, side: Float = r.left + dy * c - dx * n - from; let j: Int = Int(metres / step), i: Int = Int((side / step).rounded())
+                if j >= 2, j < rows - 2, i >= 2, i < wide - 2 { let k: Int = j * wide + i, w2: Int = wide * 2; let mid: Int = Int(map[k]) * 2, beside: Int = Int(map[k - 2]) + Int(map[k + 2]), along: Int = Int(map[k - w2]) + Int(map[k + w2]); let all: Int = mid + beside + along; lit = Float(all) / 1530 }          // (a puff is a metre across)
             }
             return lit * open
         }

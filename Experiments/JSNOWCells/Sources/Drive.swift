@@ -434,8 +434,9 @@ final class DriveCar {
         if brIn < 0.1 { brakeUp = true } else if u > 0.5 { brakeUp = false }
         // (standing, the clutch is ready to bite, harder the higher the engine is held at the line; the first half second of gas spends it)
         if au < 0.4 && th < 0.1 { clutch = max(0.55 + 0.45 * revFoot, clutch - 0.5 * dt) } else if th > 0.5 || au > 4 { clutch = max(0, clutch - 1.1 * dt) }
-        let spins: Float = bites ? (laneHelp > 0.75 ? 2.4 : (laneHelp > 0.01 ? 4.2 : 6.5)) * (0.35 + 0.65 * tcHelp) : 0          // (m/s the tyres may run ahead of the road at the start)
-        let launch: Float = spins * th * DriveCar.clamp((13 - au) / 9, 0, 1) * (0.45 + 0.55 * min(1, clutch * 1.6)) * (1 - (laneHelp > 0.75 ? 0.8 : 0.35) * abs(sIn))          // (turning, less of it: the tail stays behind the car)
+        let fullHelp: Bool = laneHelp > 0.75; let byHelp: Float = fullHelp ? 2.4 : (laneHelp > 0.01 ? 4.2 : 6.5), kept: Float = 0.35 + 0.65 * tcHelp; let spins: Float = bites ? byHelp * kept : 0          // (m/s the tyres may run ahead of the road at the start)
+        let slowly: Float = DriveCar.clamp((13 - au) / 9, 0, 1), bite: Float = 0.45 + 0.55 * min(1, clutch * 1.6), less: Float = fullHelp ? 0.8 : 0.35; let straight: Float = 1 - less * abs(sIn)
+        var launch: Float = spins * th; launch *= slowly * bite; launch *= straight          // (turning, less of it: the tail stays behind the car)
         let reversing: Bool = stillT > (newFeet ? (brakeUp ? 0.15 : 1.5) : 0.45) && !parked
         if reversing {
             drive = u > -8 ? -4_500 * R * br : 0; gearNow = 1; rpm += (1800 - rpm) * min(1, dt * 6); engineTorque = 0; enginePull = 0.3 * br
@@ -480,7 +481,7 @@ final class DriveCar {
                 if tcHelp > 0 || drive < 0 {
                     let free: Float = launch / (den[i] * slipX)                  // (as a slip, like nx)
                     let over: Float = DriveCar.clamp((abs(nx[i]) - 1.2 - free) * 1.5, 0, 0.95)
-                    let grip: Float = 0.98 * hold[i] * (1 + 0.35 * min(1, launch)) * (1 - over) + 40; let most: Float = grip * R * (1 + 4 * (1 - tcHelp))
+                    let more: Float = 1 + 0.35 * min(1, launch); let grip: Float = 0.98 * hold[i] * more * (1 - over) + 40; let most: Float = grip * R * (1 + 4 * (1 - tcHelp))
                     if push > most { wheelSlip = max(wheelSlip, push / max(most, 1) - 1); push = most; tcOn = true }
                     else if push < -most { push = -most }
                 }
@@ -510,9 +511,9 @@ final class DriveCar {
             if rear { heatR += stop * abs(turn); worst = max(worst, rho) } else { heatF += stop * abs(turn) }
             // (past its peak it rubs; before it the tread only bends)
             let rubX: Float = turn * R - vl[i], rubY: Float = ny[i] * den[i] * (rear ? slipR : slipF); let past: Float = DriveCar.clamp((rho - 1.05) / 0.6, 0, 1) * min(1, cap[i] / 900)
-            rub[i] += ((rubX * rubX + rubY * rubY).squareRoot() * past - rub[i]) * min(1, dt * 70)
+            let rubs2: Float = rubX * rubX + rubY * rubY; let rubsNow: Float = rubs2.squareRoot() * past; rub[i] += (rubsNow - rub[i]) * min(1, dt * 70)
         }
-        if bites { wheelSlip = min(1, max(rub[2], rub[3]) / 4) * min(1, abs(wheelW[2] + wheelW[3]) * R * 0.5 / max(au, 0.5) - 1 > 0.05 ? 1 : 0) }
+        if bites { let turns: Float = abs(wheelW[2] + wheelW[3]) * R * 0.5, most: Float = max(rub[2], rub[3]); wheelSlip = turns > 1.05 * max(au, 0.5) ? min(1, most / 4) : 0 }
         sumX -= 0.5 * 1.225 * cdA * u * au
         axNow = sumX / m; ayNow = sumY / m
         u += (axNow + v * r) * dt; v += (ayNow - u * r) * dt; r += sumTurn / iz * dt
@@ -2323,7 +2324,7 @@ final class DriveMode {
                 let across: Float = simd_dot(car.pos - was.line, SIMD2<Float>(-sin(was.yaw), cos(was.yaw))); let mid: SIMD2<Float> = route.line[k] + (route.line[k + 1] - route.line[k]) * part
                 let z0: Float = car.z - route.height(at: place); var z1: Float = route.height(at: to) + z0
                 if chase.steady { let there: SIMD2<Float> = mid + SIMD2<Float>(-sin(yaw1), cos(yaw1)) * across; if let s = surface, let g = ground(s, there.x, there.y, z1) { z1 = g } }
-                let rise: Float = z1 - car.z; let spot = mid + SIMD2<Float>(-sin(yaw1), cos(yaw1)) * across; smoke.carry(car.pos.x, car.pos.y, car.z, spot.x, spot.y, z1, turn)
+                let rise: Float = z1 - car.z; let toLeft: SIMD2<Float> = SIMD2<Float>(-sin(yaw1), cos(yaw1)); let spot: SIMD2<Float> = mid + toLeft * across; smoke.carry(car.pos.x, car.pos.y, car.z, spot.x, spot.y, z1, turn)
                 car.pos = mid + SIMD2<Float>(-sin(yaw1), cos(yaw1)) * across; car.yaw += turn; car.z = z1; car.pitch += climb1 - was.climb; routeIndex = k
                 chase.carry(turn, rise, climb1 - was.climb); camHd += turn; camPos = .zero; camLook = .zero; marks.lift()
                 SLFlow.shared.crossed(late: Double((past + 0.6) / max(car.u, 1))); SLDissolve.shared.begin(0.4)      // the lap line; the old place dissolves into the new
@@ -2495,7 +2496,7 @@ final class DriveMode {
                 if cloudRoad {
                     let stones: Float = i % 2 == 0 ? onL : onR, rubbing: Float = stones > 0 ? 0 : car.rub[i], z: Float = car.z + tan(car.pitch) * c.x; where3 += [xy.x, xy.y, z]; rubs.append(waiting ? 0 : rubbing)
                     // (brakes held hard with the anti-lock at work: a faint grey line of each tyre, no more)
-                    let braked: Float = car.absOn && spNow > 9 && stones == 0 ? 0.13 : 0; strength.append(waiting ? 0 : max(braked, 0.62 * TyreSmoke.soft(rubbing, 0.4, 3.6))); life.append(150); continue
+                    let braked: Float = car.brFoot > 0.7 && spNow > 9 && stones == 0 ? 0.13 : 0, rubbed: Float = 0.62 * TyreSmoke.soft(rubbing, 0.4, 3.6); let dark: Float = waiting ? 0 : max(braked, rubbed); strength.append(dark); life.append(150); continue
                 }
                 let rear = i >= 2; var mostRubber: Float = max(locked, sliding); if rear { mostRubber = max(mostRubber, spinning) }
                 let dryness: Float = 1 - 0.45 * wetNow; let rubber: Float = min(0.6, mostRubber) * dryness
@@ -2503,8 +2504,8 @@ final class DriveMode {
                 if rubber > water { strength.append(rubber); life.append(50) } else { strength.append(water); life.append(4.5) }
             }
             if cloudRoad, TyreTraces.shared != nil {
-                let blow: Float = Alive.gust(car.pos, Alive.clock), wind: SIMD2<Float> = Alive.shared?.parts.wind == false ? SIMD2<Float>(0, 0) : Alive.windTo * (0.35 + 2.4 * blow * blow)          // (the leaves' own wind: Alive.swift)
-                smoke.step(dt4, where3, rubs, car.yaw, car.u, car.v, car.u >= 0 && car.wheelW[2] * car.wheelR > car.u + 0.5, wind.x, wind.y)
+                let calm: Bool = Alive.shared?.parts.wind == false; let blow: Float = Alive.gust(car.pos, Alive.clock); let hard: Float = calm ? 0 : 0.35 + 2.4 * blow * blow; let wind: SIMD2<Float> = Alive.windTo * hard          // (the leaves' own wind: Alive.swift)
+                let tread: Float = car.wheelW[2] * car.wheelR; let ahead: Bool = car.u >= 0 && tread > car.u + 0.5; smoke.step(dt4, where3, rubs, car.yaw, car.u, car.v, ahead, wind.x, wind.y)
             }
             marks.step(dt: dt, contact: contact, left: left, strength: strength, life: life) { [weak self] x, y, z in
                 guard let self = self, let s = surface else { return nil }; return self.ground(s, x, y, z) }

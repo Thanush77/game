@@ -66,7 +66,7 @@ final class TyreSmoke {
     /// How thick puff i is now (0 to 1): there at once but not suddenly, thinner as it spreads, nothing at its end.
     func thick(_ i: Int) -> Float {
         let k: Int = i * 14; let t: Float = puff[k + 7], left: Float = 1 - t / puff[k + 8]; let r: Float = 0.2 / max(0.2, puff[k + 3])
-        return puff[k + 9] * TyreSmoke.soft(t, -0.02, 0.17) * TyreSmoke.soft(left, 0, 0.75) * (0.42 + 0.58 * r)
+        let comes: Float = TyreSmoke.soft(t, -0.02, 0.17), goes: Float = TyreSmoke.soft(left, 0, 0.75), spread: Float = 0.42 + 0.58 * r; return puff[k + 9] * comes * goes * spread
     }
     /// How much of a puff lies between the car and the camera (0: it is behind the car or beside it; 1: before it). Both places in the car's own metres, ahead and to the left: the car is a box, and what is
     /// on the camera's side of one of its faces cannot be hidden by it.
@@ -113,7 +113,7 @@ final class TyreTraces {
                     for l in 0..<5 {
                         p.withUnsafeBytes { raw in if let base = raw.baseAddress { tex.replace(region: MTLRegionMake2D(0, 0, n, n), mipmapLevel: l, slice: k, withBytes: base, bytesPerRow: n * 4, bytesPerImage: n * n * 4) } }
                         let h: Int = n / 2; var q = [UInt8](repeating: 0, count: h * h * 4)
-                        for y in 0..<h { for x in 0..<h { for c in 0..<4 { let i: Int = (y * 2 * n + x * 2) * 4 + c; let sum: Int = Int(p[i]) + Int(p[i + 4]) + Int(p[i + n * 4]) + Int(p[i + n * 4 + 4]); q[(y * h + x) * 4 + c] = UInt8((sum + 2) / 4) } } }
+                        for y in 0..<h { for x in 0..<h { for c in 0..<4 { let i: Int = (y * 2 * n + x * 2) * 4 + c; let low: Int = i + n * 4; let s0: Int = Int(p[i]) + Int(p[i + 4]), s1: Int = Int(p[low]) + Int(p[low + 4]); let sum: Int = s0 + s1; q[(y * h + x) * 4 + c] = UInt8((sum + 2) / 4) } } }
                         p = q; n = h
                     }
                 }
@@ -123,22 +123,23 @@ final class TyreTraces {
     }
     /// One of the four pictures of a puff: which way its surface looks (red, green, blue) and how thick it is there (alpha): a soft ball, eaten into by a cloud's noise. tools/drive_smoke.py makes the same ones.
     static func shape(_ n: Int, _ which: Float) -> [UInt8] {
-        func at(_ i: Float, _ j: Float, _ o: Float) -> Float { let x: Float = sin(i * 127.1 + j * 311.7 + o * 74.7 + which * 53.9) * 43.7585; return x - x.rounded(.down) }          // (a number of its own for every corner of a grid)
+        func at(_ i: Float, _ j: Float, _ o: Float) -> Float { let a: Float = i * 127.1 + j * 311.7, b: Float = o * 74.7 + which * 53.9; let x: Float = sin(a + b) * 43.7585; return x - x.rounded(.down) }          // (a number of its own for every corner of a grid)
         func noise(_ x: Float, _ y: Float, _ o: Float) -> Float {
-            let i: Float = x.rounded(.down), j: Float = y.rounded(.down); let p: Float = x - i, q: Float = y - j; let a: Float = p * p * p * (p * (p * 6 - 15) + 10), b: Float = q * q * q * (q * (q * 6 - 15) + 10)
-            let top: Float = at(i, j, o) + (at(i + 1, j, o) - at(i, j, o)) * a, low: Float = at(i, j + 1, o) + (at(i + 1, j + 1, o) - at(i, j + 1, o)) * a; return top + (low - top) * b
+            let i: Float = x.rounded(.down), j: Float = y.rounded(.down); let p: Float = x - i, q: Float = y - j; let pp: Float = p * (p * 6 - 15) + 10, qq: Float = q * (q * 6 - 15) + 10; let a: Float = p * p * p * pp, b: Float = q * q * q * qq
+            let v0: Float = at(i, j, o), v1: Float = at(i + 1, j, o), v2: Float = at(i, j + 1, o), v3: Float = at(i + 1, j + 1, o); let top: Float = v0 + (v1 - v0) * a, low: Float = v2 + (v3 - v2) * a; return top + (low - top) * b
         }
         var h = [Float](repeating: 0, count: n * n), thick = [Float](repeating: 0, count: n * n); let half: Float = Float(n) * 0.5
         for y in 0..<n { for x in 0..<n {
             let a: Float = (Float(x) + 0.5 - half) / half, b: Float = (Float(y) + 0.5 - half) / half; let big: Float = noise(a * 1.9 + 9, b * 1.9 + 9, 0), mid: Float = noise(a * 4.1 + 9, b * 4.1 + 9, 1), fine: Float = noise(a * 8.7 + 20, b * 8.7 + 20, 2)
             let r2: Float = a * a + b * b, ball: Float = max(0, 1 - r2); let eaten: Float = 0.52 * big + 0.31 * mid + 0.17 * fine
-            h[y * n + x] = ball.squareRoot() * 0.55 + 0.42 * big + 0.16 * mid; let d: Float = max(0, ball * 1.45 - 0.72 * (1 - eaten)); thick[y * n + x] = (1 - exp(-1.5 * d)) * min(1, ball * 4)
+            let rise: Float = ball.squareRoot() * 0.55; h[y * n + x] = rise + 0.42 * big + 0.16 * mid; let d: Float = max(0, ball * 1.45 - 0.72 * (1 - eaten)); let full: Float = 1 - exp(-1.5 * d), rim: Float = min(1, ball * 4); thick[y * n + x] = full * rim
         } }
         var out = [UInt8](repeating: 0, count: n * n * 4)
         for y in 0..<n { for x in 0..<n {
             let l: Float = h[y * n + max(0, x - 1)], r: Float = h[y * n + min(n - 1, x + 1)], d: Float = h[max(0, y - 1) * n + x], u: Float = h[min(n - 1, y + 1) * n + x]
             let gx: Float = max(-1.5, min(1.5, (l - r) * half * 0.5)), gy: Float = max(-1.5, min(1.5, (d - u) * half * 0.5)); let long: Float = (gx * gx + gy * gy + 1).squareRoot(); let k: Int = (y * n + x) * 4
-            out[k] = UInt8((gx / long * 0.5 + 0.5) * 255); out[k + 1] = UInt8((gy / long * 0.5 + 0.5) * 255); out[k + 2] = UInt8((1 / long * 0.5 + 0.5) * 255); out[k + 3] = UInt8(max(0, min(1, thick[y * n + x])) * 255)
+            let r0: Float = (gx / long * 0.5 + 0.5) * 255, g0: Float = (gy / long * 0.5 + 0.5) * 255, b0: Float = (0.5 / long + 0.5) * 255, a0: Float = max(0, min(1, thick[y * n + x])) * 255
+            out[k] = UInt8(r0); out[k + 1] = UInt8(g0); out[k + 2] = UInt8(b0); out[k + 3] = UInt8(a0)
         } }
         return out
     }
@@ -161,11 +162,12 @@ final class TyreTraces {
             var a: Float = smoke.thick(i); let mine: Float = TyreSmoke.before(x, y, d.z, r, ex, ey, e.z); a *= front ? mine : 1 - mine
             // (the camera drives through what hangs there: a puff thins to nothing as it comes near and never fills the glass)
             let far: Float = simd_dot(at - eye, ahead); a *= TyreSmoke.soft(far - r * 0.5, 0.9, 3.0); if a < 0.004 { continue }
-            let own: Float = smoke.puff[q + 10]; list.append(One(at: SIMD4<Float>(at * k, r * 1.25 * k), how: SIMD4<Float>(a, own * 40 + smoke.puff[q + 7] * (own - 0.5) * 0.9, light?(at) ?? 1, smoke.puff[q + 12] * k)))
+            let own: Float = smoke.puff[q + 10], age: Float = smoke.puff[q + 7]; let turn: Float = own * 40 + age * (own - 0.5) * 0.9, lit: Float = light?(at) ?? 1, half: Float = r * 1.25 * k, low: Float = smoke.puff[q + 12] * k; let middle: SIMD3<Float> = at * k
+            list.append(One(at: SIMD4<Float>(middle, half), how: SIMD4<Float>(a, turn, lit, low)))
         }
         mostPuffs = max(mostPuffs, list.count); if list.isEmpty { return }
         let r = simd_normalize(SIMD3<Float>(vp.columns.0.x, vp.columns.1.x, vp.columns.2.x)), up = simd_normalize(SIMD3<Float>(vp.columns.0.y, vp.columns.1.y, vp.columns.2.y))
-        var u = PSU(vp: vp, eye: SIMD4<Float>(eye * k, 0), right: SIMD4<Float>(r, 0), up: SIMD4<Float>(up, 0), sun: SIMD4<Float>(simd_dot(sun, r), simd_dot(sun, up), -simd_dot(sun, ahead), 0))
+        let seen: SIMD4<Float> = SIMD4<Float>(simd_dot(sun, r), simd_dot(sun, up), -simd_dot(sun, ahead), 0); var u = PSU(vp: vp, eye: SIMD4<Float>(eye * k, 0), right: SIMD4<Float>(r, 0), up: SIMD4<Float>(up, 0), sun: seen)
         enc.setRenderPipelineState(pipe); enc.setDepthStencilState(test); enc.setVertexBytes(list, length: list.count * MemoryLayout<One>.stride, index: 0); enc.setVertexBytes(&u, length: MemoryLayout<PSU>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<PSU>.stride, index: 1)
         enc.setFragmentTexture(picture, index: 0); if let x = sm { enc.setFragmentSamplerState(x, index: 0) }
         enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 6, instanceCount: list.count); drawnPuffs += list.count

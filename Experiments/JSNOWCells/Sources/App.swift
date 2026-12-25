@@ -1617,12 +1617,16 @@ final class DriveKeys: UIView {
     private func tell() {
         var left = false, right = false
         for onRight in down.values { if onRight { right = true } else { left = true } }
-        if middle != nil, (left && !was.0) || (right && !was.1) { SLFlow.shared.knock(0.3, 0.75) }          // (a small tick as a button goes down: the thumb need not be looked for)
+        let freshLeft: Bool = left && !was.0, freshRight: Bool = right && !was.1; if middle != nil, freshLeft || freshRight { SLFlow.shared.knock(0.3, 0.75) }          // (a small tick as a button goes down: the thumb need not be looked for)
         was = (left, right); game?.pedal(names[0], left); game?.pedal(names[1], right); shown?(left, right)
     }
     private func keep(_ touches: Set<UITouch>) {
         // (a thumb that lies near the line between them does not flicker from one to the other: it must go 7 points past it)
-        for t in touches { let id = ObjectIdentifier(t), x: CGFloat = t.location(in: self).x - (middle ?? bounds.midX); let give: CGFloat = middle == nil ? 0 : 7; if let now = down[id] { down[id] = x > (now ? -give : give) } else { down[id] = x >= 0 } }
+        let line: CGFloat = middle ?? bounds.midX, give: CGFloat = middle == nil ? 0 : 7
+        for t in touches {
+            let id: ObjectIdentifier = ObjectIdentifier(t); let x: CGFloat = t.location(in: self).x - line; var edge: CGFloat = 0; if let now = down[id] { edge = now ? -give : give }
+            down[id] = x >= edge
+        }
         tell()
     }
     private func drop(_ touches: Set<UITouch>) { for t in touches { down[ObjectIdentifier(t)] = nil }; tell() }

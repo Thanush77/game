@@ -80,12 +80,13 @@ final class SLSettings: ObservableObject {
     }
     /// The steering help in a word and in a sentence: what an arrow does with it, and what the car does by itself.
     static let helpNames = ["FULL", "LIGHT", "OFF"]
+    var helpShort: String { let k: Int = max(0, min(2, help)); let word: String = SLSettings.helpNames[k].lowercased(); return "Steering help: " + word }
     var helpSays: String {
-        let does: (String, String) = steer == 0 ? ("The arrows move you", "The arrows turn") : (steer == 1 ? ("The pad moves you", "The pad turns") : ("Tilting moves you", "Tilting turns"))
+        let moves: [String] = ["The arrows move you", "The pad moves you", "Tilting moves you"], turns: [String] = ["The arrows turn", "The pad turns", "Tilting turns"]; let way: Int = max(0, min(2, steer))
         switch help {
-        case 0: return does.0 + " across the road. The car takes the bends by itself."
-        case 1: return does.1 + " the car and the bends are yours. Let go, and it lines up with the road. More wheelspin at the start."
-        default: return does.1 + " the car, and nothing else does. The most wheelspin."
+        case 0: return moves[way] + " across the road. The car takes the bends by itself."
+        case 1: return turns[way] + " the car and the bends are yours. Let go, and it lines up with the road. More wheelspin at the start."
+        default: return turns[way] + " the car, and nothing else does. The most wheelspin."
         }
     }
     var scale: CGFloat { return 0.8 + 0.04 * CGFloat(size) }
@@ -340,7 +341,10 @@ final class SLFlow: ObservableObject {
         if mode == .trial, SL.menu, times.count >= SLFlow.trialLaps {
             finishing = true; finishClock = 0
             let record: Bool = clean && (best.trial <= 0 || total < best.trial); if record { best.trial = total; best.write() }
-            if !SLFlow.oldFinish { flash = SLFlash(title: SL.clock(total, 2), under: record ? "FINISH   NEW BEST TIME" : (trialBefore > 0 ? "FINISH   " + SL.apart(total - trialBefore) : "FINISH"), good: record || isBest); flashFor = 3; if record, !isBest { SLBeep.line(true) } }
+            if !SLFlow.oldFinish {
+                var said: String = "FINISH"; if record { said = "FINISH   NEW BEST TIME" } else if trialBefore > 0 { said = "FINISH   " + SL.apart(total - trialBefore) }
+                flash = SLFlash(title: SL.clock(total, 2), under: said, good: record || isBest); flashFor = 3; if record, !isBest { SLBeep.line(true) }
+            }
         }
     }
 
@@ -889,12 +893,12 @@ struct SLArrows: View {
     let game: Game; let k: Double; let z: CGFloat; let touch: Bool; var reach = EdgeInsets()
     @State private var left = false; @State private var right = false
     var body: some View {
-        let w: CGFloat = SLPlaceOf.arrow.width * z, h: CGFloat = SLPlaceOf.arrow.height * z
+        let w: CGFloat = SLPlaceOf.arrow.width * z, h: CGFloat = SLPlaceOf.arrow.height * z; let at: CGFloat = reach.leading + w + 3, line: CGFloat? = SLPlaceOf.old ? nil : at
         return HStack(spacing: 6) {
             SLKey(w: w, h: h, cut: SLCut(c: 14 * z, tr: false, br: false), down: left, k: k) { mark(false) }
             SLKey(w: w, h: h, cut: SLCut(c: 14 * z, tl: false, bl: false), down: right, k: k) { mark(true) }
         }.accessibilityHidden(true)
-            .overlay { if touch { DriveKeysView(game: game, names: ["LEFT", "RIGHT"], middle: SLPlaceOf.old ? nil : reach.leading + w + 3) { l, r in if l != left { left = l }; if r != right { right = r } }.padding(reach.outside).accessibilityElement().accessibilityLabel("Steering arrows, left and right").accessibilityAddTraits(.allowsDirectInteraction) } }
+            .overlay { if touch { DriveKeysView(game: game, names: ["LEFT", "RIGHT"], middle: line) { l, r in if l != left { left = l }; if r != right { right = r } }.padding(reach.outside).accessibilityElement().accessibilityLabel("Steering arrows, left and right").accessibilityAddTraits(.allowsDirectInteraction) } }
             .onDisappear { game.pedal("LEFT", false); game.pedal("RIGHT", false) }
     }
     private func mark(_ toRight: Bool) -> some View {
@@ -927,11 +931,12 @@ struct SLSlide: View {
 struct SLPedals: View {
     let game: Game; let gasFirst: Bool; let k: Double; let z: CGFloat; let touch: Bool; var reach = EdgeInsets()
     @State private var one = false; @State private var two = false
+    private var line: CGFloat? { if SLPlaceOf.old { return nil }; let first: CGFloat = gasFirst ? SLPlaceOf.gas.width : SLPlaceOf.brake.width; return reach.leading + (first + 4) * z }          // (where the one ends and the other begins)
     var body: some View {
         HStack(alignment: .bottom, spacing: 8 * z) {
             if gasFirst { gas(one); brake(two) } else { brake(one); gas(two) }
         }.accessibilityHidden(true)
-            .overlay { if touch { DriveKeysView(game: game, names: gasFirst ? ["GAS", "BRAKE"] : ["BRAKE", "GAS"], middle: SLPlaceOf.old ? nil : reach.leading + ((gasFirst ? SLPlaceOf.gas.width : SLPlaceOf.brake.width) + 4) * z) { a, b in if a != one { one = a }; if b != two { two = b } }.padding(reach.outside).accessibilityElement().accessibilityLabel(gasFirst ? "Throttle on the left, brake on the right" : "Brake on the left, throttle on the right").accessibilityAddTraits(.allowsDirectInteraction) } }
+            .overlay { if touch { DriveKeysView(game: game, names: gasFirst ? ["GAS", "BRAKE"] : ["BRAKE", "GAS"], middle: line) { a, b in if a != one { one = a }; if b != two { two = b } }.padding(reach.outside).accessibilityElement().accessibilityLabel(gasFirst ? "Throttle on the left, brake on the right" : "Brake on the left, throttle on the right").accessibilityAddTraits(.allowsDirectInteraction) } }
             .onDisappear { game.pedal("GAS", false); game.pedal("BRAKE", false) }
     }
     private func gas(_ down: Bool) -> some View { pedal("GAS", SLPlaceOf.gas.width, SLPlaceOf.gas.height, 6, down) }
@@ -953,9 +958,11 @@ struct SLHud: View {
     private var side: CGFloat { return max(20, max(edge.leading, edge.trailing)) }
     var body: some View {
         let z: CGFloat = set.scale, k: Double = set.strongness, steerLow: CGFloat = size.height - SLPlaceOf.arrowsUp, pedalLow: CGFloat = size.height - SLPlaceOf.pedalsUp
-        let steerWide: CGFloat = SLPlaceOf.arrow.width * 2 * z + 6, pedalWide: CGFloat = (SLPlaceOf.gas.width + SLPlaceOf.brake.width + 8) * z
+        let both: CGFloat = SLPlaceOf.gas.width + SLPlaceOf.brake.width + 8; let steerWide: CGFloat = SLPlaceOf.arrow.width * 2 * z + 6, pedalWide: CGFloat = both * z
         let left: Bool = set.pedalsLeft == 1, old: Bool = SLPlaceOf.old, up: CGFloat = old ? 0 : SLPlaceOf.above, on: CGFloat = old ? 0 : SLPlaceOf.inward, out: CGFloat = old ? 0 : side
-        let steerReach = EdgeInsets(top: up, leading: left ? on : out, bottom: old ? 0 : SLPlaceOf.arrowsUp, trailing: left ? out : on), pedalReach = EdgeInsets(top: up, leading: left ? out : on, bottom: old ? 0 : SLPlaceOf.pedalsUp, trailing: left ? on : out)
+        let a: CGFloat = left ? on : out, b: CGFloat = left ? out : on, under1: CGFloat = old ? 0 : SLPlaceOf.arrowsUp, under2: CGFloat = old ? 0 : SLPlaceOf.pedalsUp
+        let steerReach: EdgeInsets = EdgeInsets(top: up, leading: a, bottom: under1, trailing: b), pedalReach: EdgeInsets = EdgeInsets(top: up, leading: b, bottom: under2, trailing: a)
+        let steerY: CGFloat = steerLow - SLPlaceOf.arrow.height * z, slideY: CGFloat = steerLow - 74 * z, pedalY: CGFloat = pedalLow - SLPlaceOf.gas.height * z
         let steerX: CGFloat = set.pedalsLeft == 1 ? size.width - side - steerWide : side
         let pedalX: CGFloat = set.pedalsLeft == 1 ? side : size.width - side - pedalWide
         let speedX: CGFloat = side + max(steerWide, pedalWide) + (z > 1.01 ? 10 : 20)
@@ -966,9 +973,9 @@ struct SLHud: View {
             SLFpsText(speed: flow.speed).offset(x: side + 70, y: 8).allowsHitTesting(false)
             pauseKey.offset(x: size.width - side - 52, y: 0)
             if !flow.pad {
-                if set.steer == 0 { SLArrows(game: game, k: k, z: z, touch: touch, reach: steerReach).offset(x: steerX, y: steerLow - SLPlaceOf.arrow.height * z) }
-                else if set.steer == 1 { SLSlide(k: k, z: z).offset(x: steerX, y: steerLow - 74 * z) }
-                SLPedals(game: game, gasFirst: set.pedalsLeft == 1, k: k, z: z, touch: touch, reach: pedalReach).offset(x: pedalX, y: pedalLow - SLPlaceOf.gas.height * z)
+                if set.steer == 0 { SLArrows(game: game, k: k, z: z, touch: touch, reach: steerReach).offset(x: steerX, y: steerY) }
+                else if set.steer == 1 { SLSlide(k: k, z: z).offset(x: steerX, y: slideY) }
+                SLPedals(game: game, gasFirst: set.pedalsLeft == 1, k: k, z: z, touch: touch, reach: pedalReach).offset(x: pedalX, y: pedalY)
             }
             SLMessages(flow: flow, size: size, side: side)
         }.frame(width: size.width, height: size.height, alignment: .topLeading)
@@ -1022,10 +1029,11 @@ struct SLMessages: View {
     }
     private var hints: some View {
         let left: Bool = SLSettings.shared.pedalsLeft == 1; let way: Int = SLSettings.shared.steer
-        let steerText: String = way == 0 ? (SLSettings.shared.help == 0 ? "Hold to move across the road" : "Hold to steer") : (way == 1 ? "Slide to steer" : "Turn the phone to steer")
+        let arrowText: String = SLSettings.shared.help == 0 ? "Hold to move across the road" : "Hold to steer"; let steerText: String = [arrowText, "Slide to steer", "Turn the phone to steer"][max(0, min(2, way))]
+        let z: CGFloat = SLSettings.shared.scale, arrowTall: CGFloat = SLPlaceOf.arrow.height * z, gasTall: CGFloat = SLPlaceOf.gas.height * z; let y1: CGFloat = size.height - SLPlaceOf.arrowsUp - arrowTall - 44, y2: CGFloat = size.height - SLPlaceOf.pedalsUp - gasTall - 38
         return ZStack(alignment: .topLeading) {
-            tip(steerText).frame(width: size.width - side * 2, alignment: left ? .trailing : .leading).offset(x: side, y: size.height - SLPlaceOf.arrowsUp - SLPlaceOf.arrow.height * SLSettings.shared.scale - 44)
-            tip("Brake, then reverse").frame(width: size.width - side * 2, alignment: left ? .leading : .trailing).offset(x: side, y: size.height - SLPlaceOf.pedalsUp - SLPlaceOf.gas.height * SLSettings.shared.scale - 38)
+            tip(steerText).frame(width: size.width - side * 2, alignment: left ? .trailing : .leading).offset(x: side, y: y1)
+            tip("Brake, then reverse").frame(width: size.width - side * 2, alignment: left ? .leading : .trailing).offset(x: side, y: y2)
             tip("Drag the open picture to look round the car").frame(width: size.width).offset(y: 92)
         }.allowsHitTesting(false)
     }
@@ -1104,7 +1112,7 @@ struct SLPause: View {
                 SLHeading(text: "PAUSED").padding(.bottom, 8)
                 SLButton(title: "RESUME", main: true, h: 58) { flow.resume() }
                 SLButton(title: "RESTART") { flow.restart() }
-                SLButton(title: "SETTINGS", under: "Steering help: " + SLSettings.helpNames[max(0, min(2, SLSettings.shared.help))].lowercased()) { flow.showSettings = true; SLBeep.tap() }
+                SLButton(title: "SETTINGS", under: SLSettings.shared.helpShort) { flow.showSettings = true; SLBeep.tap() }
                 SLButton(title: "PHOTO") { flow.photo() }
                 HStack(spacing: 10) {
                     SLButton(title: "START SCREEN") { flow.toTitle() }
