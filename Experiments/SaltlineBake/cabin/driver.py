@@ -94,7 +94,8 @@ def seat(b, wheel_turn):
             if n in b.bones: t[n] = between(Rh @ (b.tail[n] - b.head[n]), up * a + out * c + AXIS * d) @ Rh
         # where the fist closes: the middle of the circle its four fingers make; the wrist goes where that middle lies in the rim
         arm = (['upperarm01.' + side, 'upperarm02.' + side], ['lowerarm01.' + side, 'lowerarm02.' + side], hand, None, np.array([-0.25, sg * 0.75, -0.75]))
-        for _ in range(2):
+        for _ in range(3):
+            R, H = shoulder(b, t, hip, R, H, side, wristAt)
             limb(b, t, R, H, *arm[:3], wristAt, arm[4]); _, R2, H2 = b.pose(t, hip); q = []
             for f in (2, 3, 4):
                 n = ['finger%d-%d.%s' % (f, k, side) for k in (1, 2, 3)]; pts = np.array([H2[m] for m in n] + [H2[n[2]] + R2[n[2]] @ (b.tail[n[2]] - b.head[n[2]])]); e1, e2 = want[:, 0], want[:, 2]; xy = np.stack([pts @ e1, pts @ e2], 1)
@@ -102,6 +103,18 @@ def seat(b, wheel_turn):
             wristAt = wristAt + grip - np.mean(q, 0)
         b.fist = s_r; t[hand] = Rh
     return b.pose(t, hip)
+
+def shoulder(b, t, hip, R, H, side, goal):
+    """The shoulder goes along when the arm alone does not reach the rim (the hand that climbs over the top, from 45 degrees on: it hung up to 7 cm off, 24 December's car3.bin): the
+    collar bone turns toward the goal by as little as is needed, 40 degrees at most."""
+    c, u = 'clavicle.' + side, 'upperarm01.' + side; t.pop(c, None); _, R, H = b.pose(t, hip); most = 0.985 * (np.linalg.norm(b.head['lowerarm01.' + side] - b.head[u]) + np.linalg.norm(b.head['wrist.' + side] - b.head['lowerarm01.' + side]))
+    a, d, g = H[c], H[u] - H[c], np.asarray(goal) - H[c]; axis = np.cross(d, g); axis /= np.linalg.norm(axis) + 1e-12; far = lambda q: np.linalg.norm(rot(axis, q) @ d - g)
+    if far(0) <= most: return R, H
+    lo, hi = 0.0, math.radians(40)
+    if far(hi) > most: lo = hi
+    else:
+        for _ in range(24): m = (lo + hi) / 2; lo, hi = (m, hi) if far(m) > most else (lo, m)
+    t[c] = rot(axis, hi if lo != hi else lo) @ R[c]; _, R, H = b.pose(t, hip); return R, H
 
 def limb(b, t, R, H, upper, lower, end, goal, pole):
     """Two bones from where the upper one hangs to the goal, the joint between them toward the pole."""
