@@ -43,7 +43,10 @@
 //   -playback-mb N       the most the views may hold, MB (300)
 // Less work for the same picture (25 December), each of them by itself; what is left out can be seen by nobody (compared pixel by pixel: Docs/SALTLINE-GPU.md):
 //   -no-gpu-plain        the all-round frame's scenery is laid into the screen by the shutter's shader at a standstill too, and its depth written out for it (now: one sample a pixel, no depth)
+//   -no-gpu-box          after each picture the whole frame is gone over to take it into the mean (now: only the box its pieces fill)
+//   -no-gpu-behind       what lies behind things is shaded at its own depth and thrown away where the picture sees something in front (now: it stands far behind in the depth test)
 //   -gpu-old             all of these as before
+//   -old-cull            blocks of pieces outside the frame are left out as if the wind moved nothing by more than 20 cm (it moves crowns by up to 2.5 m: they were missing at the frame's edge)
 //   -gpu-cost            each of them in turn, 4 s each, the whole frame four times over so that the chip runs at its full clock: drive-status.json, playback.cost and playback.gpu.ways
 //   -ease-at K           the scenery's size stays at step K (0 to 4: 1, 0.9, 0.81, 0.73, 0.66), so that two runs can be compared (-gpu-cost: 3)
 //   -gpu-measure         the vertex and the fragment stage timed apart, and ten times a second a small piece of fixed work (sums; reads of memory)
@@ -92,8 +95,8 @@ final class Playback {
         var soft = false; var joined = true, open = false, noHUD = false, copies = 1, oldShadow = false          // joined: what is drawn over it in the same pass; open: the screen's pictures readable; copies: the whole drawing again and again (to measure)
         var from: Float = 0, to: Float = 0.6
         // (25 December: less work for the same picture)
-        var plain = true
-        mutating func asBefore() { plain = false }
+        var plain = true, boxed = true, behind = true
+        mutating func asBefore() { plain = false; boxed = false; behind = false }
     }
     /// Milliseconds counted in hundredths (up to 25): the middle and the 95th of a hundred without keeping every frame.
     struct Tally {
@@ -341,8 +344,11 @@ final class Playback {
         uint c = vid & 3; float g = u.p.x; float2 o = float2((c == 1 || c == 2) ? s + g : -g, c >= 2 ? s + g : -g); h = mix(h, at, w); return u.clip * float4(float2(q.at.xy) + o - 0.5 * u.size.xy, h, 1.0); }
     vertex PF0 pf_still(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_open(pf_at(quads[vid >> 2], vid, u, false, uv, h), quads[vid >> 2], u); r.uv = uv; r.gain = pf_gain(uv, h, u); r.cloud = cl_at(uv, h, u); return r; }
     vertex PF0 pf_wind(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF0 r; float2 uv; float h; r.position = pf_open(pf_at(quads[vid >> 2], vid, u, true, uv, h), quads[vid >> 2], u); r.uv = uv; r.gain = 1.0h; r.cloud = cl_at(uv, h, u); return r; }
-    vertex PF1 pf_back(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) {
-        const device PBQ &q = quads[vid >> 2]; PF1 r; float2 uv; float h; r.position = pf_at(q, vid, u, true, uv, h); if ((q.at.w >> 3) == 2) r.position = pf_level(r.position, q, vid, u, uv, h); r.uv = uv; uint k = q.at.w & 7; r.trust = k == 3 ? 0.004h : (k == 4 ? 0.0005h : 1.0h); r.wet = (q.at.w >> 3) == 2 ? 1.0h : 0.0h; return r; }
+    static inline PF1 pf_backs(const device PBQ &q, uint vid, constant PBU &u) {
+        PF1 r; float2 uv; float h; r.position = pf_at(q, vid, u, true, uv, h); if ((q.at.w >> 3) == 2) r.position = pf_level(r.position, q, vid, u, uv, h); r.uv = uv; uint k = q.at.w & 7; r.trust = k == 3 ? 0.004h : (k == 4 ? 0.0005h : 1.0h); r.wet = (q.at.w >> 3) == 2 ? 1.0h : 0.0h; return r; }
+    vertex PF1 pf_back(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { return pf_backs(quads[vid >> 2], vid, u); }
+    // (the same, 64 times as far off in the depth test: whatever this picture sees in front hides it before it is shaded; sh_far_f takes the 64 out again)
+    vertex PF1 pf_farback(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF1 r = pf_backs(quads[vid >> 2], vid, u); r.position.z = r.position.w - (r.position.w - r.position.z) * 0.015625; return r; }
     static inline PF2 pf_edge(const device PBQ &q, uint vid, constant PBU &u, bool wind) {
         PF2 r; float2 uv; float h; bool wet = (q.at.w >> 3) == 2; float4 at = pf_at(q, vid, u, wind, uv, h); if (wet) at = pf_level(at, q, vid, u, uv, h); r.position = pf_open(at, q, u); r.uv = uv; r.gain = wind ? 1.0h : pf_gain(uv, h, u); r.cloud = cl_at(uv, h, u); r.wet = (q.at.w >> 3) == 2 ? 1.0h : 0.0h; r.side = (q.at.w & 7) == 1 ? 1.0h : -1.0h;
         r.box = float4(float2(q.at.xy) + 0.5, float2(q.at.xy) + float(q.at.z) - 0.5) / u.size.xyxy; return r; }
@@ -639,6 +645,9 @@ final class Playback {
     fragment SHO sh_back_f(PF1 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half2 tw [[color(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; if (tw.y > 0.0h) discard_fragment();          // (never over what the picture sees in front)
         return sh_put(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : pic.sample(s, in.uv).rgb, sh_plain(in.uv, dx, dy, g) * (in.trust > 0.002h ? 2e-5 : 4e-6), -sh_near(in.position.z)); }
+    fragment SHO sh_far_f(PF1 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half2 tw [[color(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
+        float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; if (tw.y > 0.0h) discard_fragment();
+        return sh_put(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : pic.sample(s, in.uv).rgb, sh_plain(in.uv, dx, dy, g) * (in.trust > 0.002h ? 2e-5 : 4e-6), -sh_near(1.0 - (1.0 - in.position.z) * 64.0)); }
     fragment SHO sh_edge_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half4 tc [[color(2)]], half2 tw [[color(3)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy;
         half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); float e = clamp((float(c.a) - 0.06) * 1.13636, 0.0, 1.0); if (e < 0.03) discard_fragment();
@@ -783,7 +792,7 @@ final class Playback {
     /// How long the shutter is open (s): half a frame of a 60 a second film is 1/120. -pb-shutter X: X times that.
     private let shutter: Float = { if let k = LaunchArgs.all.lastIndex(of: "-pb-shutter"), k + 1 < LaunchArgs.all.count, let v = Float(LaunchArgs.all[k + 1]) { return max(0, min(3, v)) / 120 }; return 0.8 / 120 }()
     private var carMix: (Int, Int, Float)?, wayAhead = SIMD3<Float>(1, 0, 0), sceneColour: MTLTexture?, sceneDepth: MTLTexture?
-    private(set) var framesBlurred = 0
+    private(set) var framesBlurred = 0; private var laidIn: Double = 0, laidOf: Double = 0          // (how much of the frame the boxes of the pictures take, on average)
     struct MB { var ahead: SIMD4<Float>; var right: SIMD4<Float>; var up: SIMD4<Float>; var way: SIMD4<Float>; var size: SIMD4<Float> }
     /// 0 up to 55 km/h, 1 from 125 km/h on.
     private var haste: Float { let q: Float = max(0, min(1, (speed - 15) / 20)); return q * q * (3 - 2 * q) }
@@ -900,7 +909,7 @@ final class Playback {
         w.sorted = !all.contains("-pb-file-order"); w.shaders = w.sorted && !all.contains("-pb-old-shaders"); w.cull = w.sorted && !all.contains("-pb-no-cull")
         let old: Bool = all.contains("-pb-mix-old") || !w.shaders; w.one = !old || all.contains("-pb-one"); w.settle = !old || all.contains("-pb-settle"); w.soft = !old || all.contains("-pb-soft"); if !old { w.to = 0.45 }; w.depth16 = all.contains("-pb-depth16"); w.still = stillAir; w.bare = noOver; w.joined = !all.contains("-pb-two-passes"); w.oldShadow = all.contains("-playback-old-shadow")
         if let k = all.lastIndex(of: "-pb-fade"), k + 2 < all.count, let a = Float(all[k + 1]), let b = Float(all[k + 2]), a >= 0, b <= 1, b - a >= 0.05 { w.from = a; w.to = b }
-        if all.contains("-gpu-old") { w.asBefore() }; if all.contains("-no-gpu-plain") { w.plain = false }
+        if all.contains("-gpu-old") { w.asBefore() }; if all.contains("-no-gpu-plain") { w.plain = false }; if all.contains("-no-gpu-box") { w.boxed = false }; if all.contains("-no-gpu-behind") { w.behind = false }
         way = w; if gpuCost { setGpuWays(w); return }; if !costRun { return }
         var base = Way(); base.still = stillAir; base.one = w.one; base.settle = w.settle; base.soft = w.soft; base.from = w.from; base.to = w.to
         var list: [Way] = []
@@ -928,6 +937,8 @@ final class Playback {
         func put(_ name: String, _ from: Way, _ copies: Int, _ change: (inout Way) -> Void) { var x = from; x.name = name; x.copies = copies; change(&x); list.append(x) }
         put("4 times: as before", old, 4) { _ in }
         put("4 times: laid in plainly", old, 4) { $0.plain = true }
+        put("4 times: only the box of each picture", old, 4) { $0.boxed = true }
+        put("4 times: what lies behind, far behind", old, 4) { $0.behind = true }
         put("4 times: all that keep the picture", w, 4) { _ in }
         put("once: as before", old, 1) { _ in }
         put("once: all that keep the picture", w, 1) { _ in }
@@ -1424,12 +1435,24 @@ final class Playback {
         }
     }
 
+    /// How far the wind can carry a block's pieces (pw_wind: a crown nine metres up goes 2.5 m in the strongest gust; until 25 December 19 cm were allowed for, and what swung in over the frame's edge was
+    /// missing for as long), by how high the block stands; and between which 1/depth water can come to lie when it is laid level (pf_level). -old-cull: 20 cm for everything.
+    private struct Bend {
+        static let off: Bool = LaunchArgs.all.contains("-old-cull"); let strong: Bool, up: Float, f: Float, x: Float, y: Float
+        init(_ u: U) { strong = u.q.y > 1.5; up = u.pos.z / 39.3700787 - u.r.y; f = u.forward.z; x = u.right.z * 2 * u.size.z / u.size.x; y = -u.up.z * 2 * u.size.w / u.size.y }
+        func metres(_ q: Part) -> Float {
+            if !strong { return 0.2 }; let d: Float = f + max(x * q.x0, x * q.x1) + max(y * q.y0, y * q.y1); let z: Float = up + (d > 0 ? d / max(q.h0, 0.002) : d / max(q.h1, 0.002)), k: Float = max(0, min(1.35, z / 6.5)); return 0.2 + 1.42 * k * k
+        }
+        static func wet(_ q: Part) -> Part { if q.group < 4 { return q }; var p: Part = q; p.h0 = max(0, q.h0 * 0.88 - 0.006); p.h1 = q.h1 * 1.12 + 0.006; return p }
+    }
     /// The five planes the frame is bounded by, for a view's corners (pixels from its middle, 1/depth, 1): inside where all are above nought.
     private struct Frame {
         var planes: [SIMD4<Float>] = [], sway: [Float] = []          // sway: how much a plane may be crossed by the wind, for each 1/depth
-        init(_ c: simd_float4x4, _ vp: simd_float4x4) {
+        private var bend: Bend? = nil
+        init(_ c: simd_float4x4, _ vp: simd_float4x4, bend b: Bend? = nil) {
+            bend = b
             func row(_ k: Int) -> SIMD4<Float> { return SIMD4<Float>(c.columns.0[k], c.columns.1[k], c.columns.2[k], c.columns.3[k]) }
-            func reach(_ s: SIMD3<Float>) -> Float { return simd_length(s) * 0.2 * 39.37 }          // (the wind moves nothing by more than 19 cm: pf_at)
+            func reach(_ s: SIMD3<Float>) -> Float { return simd_length(s) * 39.37 }          // (for each metre the wind can move it: Bend)
             func seen(_ k: Int) -> SIMD3<Float> { return SIMD3<Float>(vp.columns.0[k], vp.columns.1[k], vp.columns.2[k]) }
             let x: SIMD4<Float> = row(0), y: SIMD4<Float> = row(1), w: SIMD4<Float> = row(3); let vx: SIMD3<Float> = seen(0), vy: SIMD3<Float> = seen(1), vw: SIMD3<Float> = seen(3)
             planes = [w - x, w + x, w - y, w + y, w]
@@ -1444,15 +1467,43 @@ final class Playback {
             }
             return true
         }
-        func shows(_ q: Part) -> Bool {
-            let windy: Bool = q.group == 2 || q.group == 3 || (q.group >= 8 && q.group <= 11) || q.group >= 14
+        func shows(_ p: Part) -> Bool {
+            let windy: Bool = p.group == 2 || p.group == 3 || (p.group >= 8 && p.group <= 11) || p.group >= 14, q: Part = bend == nil ? p : Bend.wet(p), far: Float = windy ? (bend?.metres(p) ?? 0.2) : 0
             for k in 0..<5 {
                 let n: SIMD4<Float> = planes[k]
                 let px: Float = n.x > 0 ? n.x * q.x1 : n.x * q.x0, py: Float = n.y > 0 ? n.y * q.y1 : n.y * q.y0, ph: Float = n.z > 0 ? n.z * q.h1 : n.z * q.h0
-                var most: Float = px + py + ph + n.w; if windy { most += sway[k] * q.h1 }
+                var most: Float = px + py + ph + n.w; if windy { most += sway[k] * far * q.h1 }
                 if most < 0 { return false }
             }
             return true
+        }
+    }
+
+    /// The box on the screen that a picture's pieces can fill (pixels), from the blocks that are sent: the corners of each block, and round what the wind moves as far as it can go.
+    private struct Reach {
+        var all = false; private var lo: SIMD2<Float>, hi = SIMD2<Float>(0, 0); private let wide: Float, high: Float, c0: SIMD4<Float>, c1: SIMD4<Float>, c2: SIMD4<Float>, c3: SIMD4<Float>, air: SIMD4<Float>, bend: Bend
+        init(_ said: U, _ vp: simd_float4x4, _ w: Float, _ h: Float) {
+            let c: simd_float4x4 = said.clip; bend = Bend(said); wide = w; high = h; lo = SIMD2<Float>(w, h); c0 = c.columns.0; c1 = c.columns.1; c2 = c.columns.2; c3 = c.columns.3; let far: Float = 39.37          // (for each metre)
+            func long(_ k: Int) -> Float { return simd_length(SIMD3<Float>(vp.columns.0[k], vp.columns.1[k], vp.columns.2[k])) * far }
+            air = SIMD4<Float>(long(0), long(1), 0, long(3))
+        }
+        mutating func add(_ p0: Part) {
+            let q: Part = Bend.wet(p0), moves: Bool = q.group == 2 || q.group == 3 || (q.group >= 8 && q.group <= 11) || q.group >= 14, far0: Float = moves ? bend.metres(p0) : 0
+            for h in [q.h0, q.h1] {
+                let base: SIMD4<Float> = c3 + c2 * h, a: SIMD4<Float> = base + c0 * q.x0, b: SIMD4<Float> = base + c0 * q.x1, u: SIMD4<Float> = c1 * q.y0, d: SIMD4<Float> = c1 * q.y1; let by: SIMD4<Float> = air * (h * far0)
+                for p in [a + u, a + d, b + u, b + d] {
+                    let w: Float = p.w - by.w; if w < 1 { all = true; return }          // (it reaches behind the camera)
+                    let x0: Float = p.x - by.x, x1: Float = p.x + by.x, y0: Float = p.y - by.y, y1: Float = p.y + by.y, far: Float = p.w + by.w
+                    let l: Float = min(x0 / w, x0 / far), r: Float = max(x1 / w, x1 / far), low: Float = min(y0 / w, y0 / far), top: Float = max(y1 / w, y1 / far)
+                    lo = simd_min(lo, SIMD2<Float>((l * 0.5 + 0.5) * wide, (0.5 - top * 0.5) * high)); hi = simd_max(hi, SIMD2<Float>((r * 0.5 + 0.5) * wide, (0.5 - low * 0.5) * high))
+                }
+            }
+            if lo.x <= 2, lo.y <= 2, hi.x >= wide - 2, hi.y >= high - 2 { all = true }
+        }
+        /// nil: the whole frame.
+        var rect: MTLScissorRect? {
+            if all { return nil }; let x0: Int = max(0, Int(max(0, lo.x)) - 2), y0: Int = max(0, Int(max(0, lo.y)) - 2), x1: Int = min(Int(wide), Int(max(0, min(hi.x, wide))) + 3), y1: Int = min(Int(high), Int(max(0, min(hi.y, high))) + 3)
+            return x1 > x0 && y1 > y0 ? MTLScissorRect(x: x0, y: y0, width: x1 - x0, height: y1 - y0) : MTLScissorRect(x: 0, y: 0, width: 1, height: 1)
         }
     }
 
@@ -1586,7 +1637,7 @@ final class Playback {
             func pass(_ h: Held?, _ v: View, _ nearer: Float, _ from: Int, _ upTo: Int, _ rims: Int, _ to: Int) {
                 guard let h = h, h.starts.count == 17 else { return }
                 var u = scene(v, nearer); if from == 5 && softPack { u.p.x = grow * 2.5 }; say(&u); enc.setFragmentTexture(from == 5 ? h.behind : h.picture, index: 0)
-                sorted(h, u, way.cull ? Frame(u.clip, vp) : nil, from, upTo, rims: rims, to: to)
+                sorted(h, u, way.cull ? Frame(u.clip, vp, bend: Bend.off ? nil : Bend(u)) : nil, from, upTo, rims: rims, to: to)
             }
             /// Past the rim of both views: from the two pictures before them, the parts that the view behind does not hold.
             func fill(behind: Bool = false) {
@@ -1598,7 +1649,7 @@ final class Playback {
                 for (n, j) in [a - 1, a - 2].enumerated() where j >= 0 {
                     lock.lock(); let held1: Held? = held[views[j].name]; lock.unlock(); guard let h = held1, h.starts.count == 17 else { continue }
                     let v: View = views[j]; var u: U = scene(v, n == 0 ? 0.7 : 0.6); say(&u); var mine = SIMD2<Float>(behind ? 0.5 - 0.1 * Float(n) : (n == 0 ? 0.9 : 0.8), behind ? 0.004 : 0.07); enc.setFragmentBytes(&mine, length: 8, index: 2)
-                    enc.setFragmentTexture(behind ? h.behind : h.picture, index: 0); enc.setVertexBuffer(h.pieces, offset: 0, index: 0); let shown = Frame(u.clip, vp)
+                    enc.setFragmentTexture(behind ? h.behind : h.picture, index: 0); enc.setVertexBuffer(h.pieces, offset: 0, index: 0); let shown = Frame(u.clip, vp, bend: Bend.off ? nil : Bend(u))
                     let W = Float(size.0), H = Float(size.1); let ku: Float = 39.3700787; let sx: SIMD3<Float> = v.right * (2 * tanH / W * ku), sy: SIMD3<Float> = v.up * (-2 * tanV / H * ku)
                     let c0: SIMD4<Float> = seenBy * SIMD4<Float>(sx, 0), c1: SIMD4<Float> = seenBy * SIMD4<Float>(sy, 0), c2: SIMD4<Float> = seenBy * SIMD4<Float>(v.pos * ku, 1), c3: SIMD4<Float> = seenBy * SIMD4<Float>(v.forward * ku, 0)
                     var toFrame = simd_float4x4(columns: (c0, c1, c2, c3)); let inside = Frame(toFrame, seenBy); enc.setVertexBytes(&toFrame, length: MemoryLayout<simd_float4x4>.stride, index: 3)
@@ -2285,6 +2336,7 @@ final class Playback {
         do {
             for kind in 0..<8 { for rim in [false, true] { made[kind * 2 + (rim ? 1 : 0)] = try build(kinds[kind].0, kinds[kind].1, rim: rim, writes: [2, 3]) } }
             made[16] = try build("sh_all", "sh_lay", rim: false, writes: [1, 2, 3]); made[17] = try build("sh_all", "sh_end", rim: false, writes: [0]); made[18] = try build("rd_vert", "rd_frag", rim: false, writes: [1, 3]); made[19] = try build("sh_all", "wt_frag", rim: false, writes: [1])
+            for rim in [false, true] { made[rim ? 21 : 20] = try build("pf_farback", "sh_far_f", rim: rim, writes: [2, 3]) }
         } catch {
             NSLog("CELLS PLAYBACK ring shots: %@", "\(error)"); lock.lock(); why = "ring shots: \(error)"; ringErrors += 1; lock.unlock(); return
         }
@@ -2313,26 +2365,30 @@ final class Playback {
         if let r = roadSheet, let first = pipes2[18], shotTurned > 0.10 || Playback.roadAlways { r.draw(enc, first, free, vp: vp, eye: SIMD3<Float>(eyeNow.x, eyeNow.y, eyeNow.z), far: Playback.roadFar * max(0.25, min(1, (shotTurned - 0.10) / 0.35)), clock: clock, cloud: gust.y > 1.5 ? gust.w : 0) }
         for (n, q) in shotsNow.enumerated() {
             var u: U = ringUniforms(q.v, vp, q.size, q.tan, nearer: 1); u.q = gust; u.eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, eyeNow.w * (1 + ringSwing)); u.r = SIMD4<Float>(clock, ground, breeze, seaSheet == nil ? tide : tide * (1 - seaIn))
-            let frame: Frame? = way.cull ? Frame(u.clip, vp) : nil; var g = SIMD4<Float>(q.share * 64, 0.02, q.loss, n + 1 < shotsNow.count ? shotsNow[n + 1].share * 64 : 0)          // (64: so that sixteen bits hold the filler's small weights too)
+            let frame: Frame? = way.cull ? Frame(u.clip, vp, bend: Bend.off ? nil : Bend(u)) : nil; var g = SIMD4<Float>(q.share * 64, 0.02, q.loss, n + 1 < shotsNow.count ? shotsNow[n + 1].share * 64 : 0)          // (64: so that sixteen bits hold the filler's small weights too)
             enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&g, length: 16, index: 2)
-            enc.setVertexBuffer(q.h.pieces, offset: 0, index: 0); enc.setDepthStencilState(dw); var drawn = false
+            enc.setVertexBuffer(q.h.pieces, offset: 0, index: 0); enc.setDepthStencilState(dw); var drawn = false, box = Reach(u, vp, Float(colour.width), Float(colour.height)); box.all = !way.boxed
             for (from, upTo) in [(0, 4), (5, 5), (6, 7)] {
                 enc.setFragmentTexture(from == 5 ? q.h.behind : q.h.picture, index: 0)
                 for grp in (from * 2)..<(upTo * 2 + 2) {
                     let lo: Int = q.h.starts[grp], hi: Int = q.h.starts[grp + 1]; if lo == hi { continue }
                     var kind: Int = grp / 2; if calm { kind = kind == 1 ? 0 : (kind == 4 ? 3 : (kind == 7 ? 6 : kind)) }; if flat && kind == 2 { kind = 0 }
-                    guard let pipe2 = pipes2[kind * 2 + grp % 2] else { continue }
+                    guard let pipe2 = pipes2[(kind == 5 && way.behind ? 20 : kind * 2) + grp % 2] else { continue }
                     var run = -1, runEnd = 0, begun = false
                     func send() { if run < 0 { return }; if !begun { begun = true; enc.setRenderPipelineState(pipe2) }; drawPieces(enc, ib, run, runEnd - run); drawn = true }
                     for k in lo..<hi {
-                        let part: Part = q.h.parts[k]; if let f = frame, !f.shows(part) { continue }
+                        let part: Part = q.h.parts[k]; if let f = frame, !f.shows(part) { continue }; if !box.all { box.add(part) }
                         if run >= 0 && part.first - runEnd <= 40 { runEnd = part.first + part.count; continue }
                         send(); run = part.first; runEnd = part.first + part.count
                     }
                     send()
                 }
             }
-            if drawn { enc.setDepthStencilState(free); enc.setRenderPipelineState(lay); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3) }
+            if drawn {          // (outside the box nothing was drawn, and there taking it in would change nothing)
+                let part: MTLScissorRect? = box.rect; if let r = part { enc.setScissorRect(r) }; let share: Double = part.map { Double($0.width * $0.height) / Double(colour.width * colour.height) } ?? 1; laidIn += share; laidOf += 1
+                enc.setDepthStencilState(free); enc.setRenderPipelineState(lay); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+                if part != nil { enc.setScissorRect(MTLScissorRect(x: 0, y: 0, width: colour.width, height: colour.height)) }
+            }
         }
         var ways: [SIMD4<Float>] = Playback.axes(vp, Float(colour.width), Float(colour.height))
         if let s = seaSheet, let wet = pipes2[19], !still0 { s.draw(enc, wet, look, axes: ways, eye: SIMD3<Float>(eyeNow.x, eyeNow.y, eyeNow.z), clock: clock, live: seaIn, cloud: gust.y > 1.5 ? gust.w : 0) }
@@ -2504,7 +2560,7 @@ final class Playback {
         out["gpuMsWorstAfterStart"] = worstLater; out["gpuMsMedianNewPicture"] = gpuFresh.at(0.5); out["gpuMsWorstNewPicture"] = worstFresh; out["framesWithNewPicture"] = gpuFresh.n; out["draws"] = drawsSent; out["onePass"] = joins; out["softPack"] = softPack
         out["gpuAllocatedMB"] = device.currentAllocatedSize / 1_000_000; if let m = meter { out["gpu"] = m.status(ways.map { $0.name }, plain: gpuAll.at(0.5)) }
         if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
-        out["roadSheet"] = roadSheet?.says ?? "none"; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns
+        out["roadSheet"] = roadSheet?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns
         out["realCar"] = ["says": RealCar.says, "frames": real?.drawn ?? 0, "held": real?.heldNow ?? 0, "panoramas": real?.panos.count ?? 0] as [String: Any]
         if let b = solid { out["solidCar"] = ["frames": b.frames, "maps": b.mapsDrawn, "above": b.highHeld.count] as [String: Any] }
         out["wind"] = Double(air); out["framesWithOneViewLate"] = framesLone; out["heldMB"] = heldBytes / 1_000_000; out["wholeRoad"] = allHeld; out["heldCount"] = held.count; out["roadMB"] = roadBytes / 1_000_000; out["way"] = way.name; out["newShaders"] = fastReady; out["mix"] = Double(mixNow); if !cost.isEmpty { out["cost"] = cost }
