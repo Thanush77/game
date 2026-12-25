@@ -323,10 +323,16 @@ async def look(st, saved, lst, packs, fetch):
     if not same: raise Fault('Telegram holds another version of SALTLINE than the list on the Mac', 4)
 
 
+def alone():
+    """One at a time: two on the same session file would lock each other out. The lock goes with the process."""
+    LANE.mkdir(parents=True, exist_ok=True); f = open(LANE / 'tg-send.lock', 'w')
+    try: fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB); return f
+    except OSError: f.close(); return None
+
+
 async def run(a):
-    st = State(a.mode, a.minutes); code = 7; LANE.mkdir(parents=True, exist_ok=True); lock = open(LANE / 'tg-send.lock', 'w')
-    try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError: say('another one is running (tg-send.lock)'); return 8          # (its state file is left alone)
+    st = State(a.mode, a.minutes); code = 7; lock = alone()
+    if lock is None: say('another one is running (tg-send.lock)'); return 8          # (its state file is left alone)
     def end(*_): st.halted = st.halted or 'stopped by a signal'
     for s in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP): signal.signal(s, end)
     try:
@@ -352,7 +358,9 @@ async def run(a):
 
 async def ask():
     st = {'checkedUTC': State.now(), 'signedIn': False}
+    lock = alone()
     try:
+        if lock is None: raise Fault('a sending is under way (tg-send.json tells how far)', 8)
         async with signed_in(State('ask')): st['signedIn'] = True
     except Fault as e:
         if 'not signed in' not in str(e): st['error'] = str(e)

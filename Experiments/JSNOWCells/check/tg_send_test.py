@@ -42,6 +42,10 @@ f.unlink(); code, text, st, calls = run(a, 'send'); check(code == 5 and not call
 # not signed in; no session
 code, text, st, calls = run(a, 'send', faults={'signedOut': 1}); check(code == 6 and held(a) == before and 'not signed in' in st['error'], 'not signed in: it says so and ends')
 
+import fcntl
+with open(lane / 'tg-send.lock', 'w') as other: fcntl.flock(other, fcntl.LOCK_EX); r = subprocess.run([sys.executable, '-B', cells / 'saltline_telegram.py', 'send', stream, '--list', one], capture_output=True, text=True, env={**os.environ, 'PYTHONPATH': str(HERE / 'standin'), 'STANDIN': str(a)}); check(r.returncode == 8 and held(a) == before, 'another one is running: this one ends')
+r = subprocess.run([sys.executable, '-B', cells / 'saltline_telegram.py'], capture_output=True, text=True, env={**os.environ, 'PYTHONPATH': str(HERE / 'standin'), 'STANDIN': str(a)}); check(json.loads((lane / 'tg-status.json').read_text())['signedIn'] is (not json.loads((a / 'faults.json').read_text())), 'TG_CHECK as before'); print(r.stdout.strip())
+
 # broken off, stopped, and gone on
 code, text, st, calls = run(a, 'send', faults={'part': {'11': 'flood 3', '12': 'premium 7', '14': 'forget'}, 'send': {'4': 'lose', '7-': 'line'}}); n1 = len(names(a))
 check(code == 7 and n1 == 5 and len(set(names(a))) == n1 and st['waitedForTelegram'] == 10 and 'no line' in st['error'], f'the line goes for good after {n1} packs: it gives up and says so; both kinds of flood waits kept, a lost part sent again, a lost answer makes no second message')
