@@ -10,14 +10,14 @@ final class DriveLog { static let shared: DriveLog? = nil; func send(_ x: Bool) 
 final class SLHitch { static func note(_ t: String) {} }
 enum LaunchArgs { static var all: [String] = ["-drive", "-ui-shots", "-silent"] }
 struct DriveRoute { var points: [SIMD3<Float>]; var yaws: [Float] }
-final class DriveCar { var u: Float = 25.6, v: Float = 0, r: Float = 0, yaw: Float = 0, rpm: Float = 6100, speedKmh: Float = 92, throttle: Float = 1; var gear = 3 }
+final class DriveCar { var u: Float = 25.6, v: Float = 0, r: Float = 0, yaw: Float = 0, rpm: Float = 6100, speedKmh: Float = 92, throttle: Float = 1; var gear = 3; var absOn = false, escOn = false, tcOn = false }
 final class DriveSound { private let engine = AVAudioEngine(); fileprivate init() {} }
 final class AliveSound { private let engine = AVAudioEngine(); fileprivate init() {} }
 final class Alive { static var shared: Alive?; private var sound: AliveSound? }
-final class DriveHaptics { private var rumble: CHHapticAdvancedPatternPlayer?; private var level: Float = 0 }
+final class DriveHaptics { private var rumble: CHHapticAdvancedPatternPlayer?; private var level: Float = 0; func knock(_ a: Float, _ b: Float) {} }
 final class Playback { private let quiet = OperationQueue(); private var allHeld = true; static var shared: Playback?; static var rules = true, drawing = true; var ringOpen: Float = 0; var ring: [Int] = []; static var carBox = SIMD4<Float>(0, 0, 0, 0)
     var ends: (first: SIMD3<Float>, last: SIMD3<Float>, forward: SIMD3<Float>, headFirst: SIMD3<Float>)? }
-final class DriveMode { var route: DriveRoute; let car = DriveCar(); var auto = false, waiting = false, gas = false, needsGround = false; var timerText = "", routeIndex = 520; var lookYaw: Float = 0, lookPitch: Float = 0, lookIdle: Float = 0; let sound: DriveSound? = nil; let haptics: DriveHaptics? = nil
+final class DriveMode { var route: DriveRoute; let car = DriveCar(); var auto = false, waiting = false, gas = false, needsGround = false; var timerText = "", routeIndex = 520; var lookYaw: Float = 0, lookPitch: Float = 0, lookIdle: Float = 0; var looking = false; static let lookStart: Float = 0; let sound: DriveSound? = nil; let haptics: DriveHaptics? = nil
     init(_ r: DriveRoute) { route = r }; func reset(at i: Int) { routeIndex = i }; func startPoint() -> Int { return 0 } }
 /// Telegram as the store's screen sees it: says what the picture is to show, sends nothing.
 final class TelegramLink: ObservableObject {
@@ -28,7 +28,7 @@ final class TelegramLink: ObservableObject {
 }
 final class Game { static func owGameName(_ a: [String]) -> String { return "saltlinetest" }; var onExit: (() -> Void)?; func exit() {}; func pedal(_ n: String, _ d: Bool) {} }
 
-struct DriveKeysView: View { let game: Game, names: [String]; var shown: ((Bool, Bool) -> Void)? = nil; var body: some View { Color.clear } }
+struct DriveKeysView: View { let game: Game, names: [String]; var middle: CGFloat? = nil; var shown: ((Bool, Bool) -> Void)? = nil; var body: some View { Color.clear } }
 @main struct ShotsApp: App {
     var body: some Scene { WindowGroup { Color.black.onAppear { DispatchQueue.main.asyncAfter(deadline: .now() + 1) { ShotsApp.run() } } } }
     @MainActor static func run() {
@@ -77,7 +77,7 @@ struct DriveKeysView: View { let game: Game, names: [String]; var shown: ((Bool,
                 if Int(s) >= last { flow.crossed(late: Double((s - Float(last)) / max(1, d.car.u))); s = 5 + (s - Float(last)); d.routeIndex = Int(s); frame(); if flow.phase != .results { say("line: \(flow.clock.v.under) \(flow.flash?.title ?? "") \(flow.flash?.under ?? "")") }; if began { break } }
                 d.routeIndex = Int(s); d.car.yaw = d.route.yaws[min(d.routeIndex, d.route.yaws.count - 1)]; let apart = flow.clock.v.apart; frame()
                 if flow.clock.v.apart != apart, !flow.clock.v.apart.isEmpty { say("sector: \(flow.clock.v.time) \(flow.clock.v.apart)") }
-                if flow.phase != was { was = flow.phase; say("phase \(was)") }; if flow.count != n { n = flow.count; say("count \(n)") }
+                if flow.phase != was { was = flow.phase; say("phase \(was), camera \(d.lookYaw), rolls out \(flow.rollsOut)") }; if flow.count != n { n = flow.count; say("count \(n), camera \(d.lookYaw)") }
                 if clock > 200 { say("too long"); return out }
             }
         }

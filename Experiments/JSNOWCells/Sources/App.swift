@@ -1281,7 +1281,7 @@ final class Game: NSObject, MTKViewDelegate, ObservableObject {
                 if !Playback.drawing { dr.encodeWires(enc, vp: vp, eye: eye, format: format) }      // (a stored view has the wires in it)
                 if cloudCar { dr.encodeStand(enc, vp: vp, model: chassis, format: format) }
                 if showLife { dr.encodeBirds(enc, vp: vp, eye: eye, birds: birds, sunTravels: sunT, sunIrradiance: sunI, sky: skyR, exposure: ex, format: format) }
-                if d.probe != 6 { dr.encodeMarks(enc, vp: vp, eye: eye, marks: marks, format: format) }
+                if d.probe != 6, !Playback.drawing || TyreTraces.old { dr.encodeMarks(enc, vp: vp, eye: eye, marks: marks, format: format) }
                 if showLife { alive?.encode(enc, vp: vp, eye: eye, index: routeAt, sunTravels: sunT, sunIrradiance: sunI, sky: skyR, exposure: ex, stored: Playback.drawing, format: format, part: Playback.amidDone ? 2 : 0) }
                 for o in others {                                        // the other cars on the road
                     dr.encodeOther(enc, vp: vp, model: o.0, spin: o.1, paint: o.2, eye: eye, ground: o.3, yaw: o.4, sunTravels: sunT, sunIrradiance: sunI, sunReach: o.5, sky: skyR, exposure: ex, wetRoad: wetRoad, format: format)
@@ -1610,16 +1610,27 @@ struct GameView: UIViewRepresentable {
 /// a little beside them, and roll from one to the other without being lifted; a touch the system takes away (a call, a swipe from the edge) lets the
 /// button go. It answers in the frame the finger lands. -old-buttons: each button for itself, as before 24 December, afternoon.
 final class DriveKeys: UIView {
-    weak var game: Game?; var names: [String] = ["", ""]; var shown: ((Bool, Bool) -> Void)?; private var down: [ObjectIdentifier: CGFloat] = [:]
+    weak var game: Game?; var names: [String] = ["", ""]; var shown: ((Bool, Bool) -> Void)?; private var down: [ObjectIdentifier: Bool] = [:]          // (true: on the right-hand one)
+    /// Where the one ends and the other begins (points from this piece's left edge; nil: its middle). The piece reaches further than the buttons are drawn: to the screen's own edges.
+    var middle: CGFloat? = nil; private var was = (false, false)
     override init(frame: CGRect) { super.init(frame: frame); isMultipleTouchEnabled = true; backgroundColor = .clear }
     required init?(coder: NSCoder) { super.init(coder: coder); isMultipleTouchEnabled = true }
-    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool { return bounds.insetBy(dx: -16, dy: -16).contains(point) }
+    override func point(inside point: CGPoint, with event: UIEvent?) -> Bool { let more: CGFloat = middle == nil ? -16 : 0; return bounds.insetBy(dx: more, dy: more).contains(point) }
     private func tell() {
         var left = false, right = false
-        for x in down.values { if x < bounds.midX { left = true } else { right = true } }
-        game?.pedal(names[0], left); game?.pedal(names[1], right); shown?(left, right)
+        for onRight in down.values { if onRight { right = true } else { left = true } }
+        let freshLeft: Bool = left && !was.0, freshRight: Bool = right && !was.1; if middle != nil, freshLeft || freshRight { SLFlow.shared.knock(0.3, 0.75) }          // (a small tick as a button goes down: the thumb need not be looked for)
+        was = (left, right); game?.pedal(names[0], left); game?.pedal(names[1], right); shown?(left, right)
     }
-    private func keep(_ touches: Set<UITouch>) { for t in touches { down[ObjectIdentifier(t)] = t.location(in: self).x }; tell() }
+    private func keep(_ touches: Set<UITouch>) {
+        // (a thumb that lies near the line between them does not flicker from one to the other: it must go 7 points past it)
+        let line: CGFloat = middle ?? bounds.midX, give: CGFloat = middle == nil ? 0 : 7
+        for t in touches {
+            let id: ObjectIdentifier = ObjectIdentifier(t); let x: CGFloat = t.location(in: self).x - line; var edge: CGFloat = 0; if let now = down[id] { edge = now ? -give : give }
+            down[id] = x >= edge
+        }
+        tell()
+    }
     private func drop(_ touches: Set<UITouch>) { for t in touches { down[ObjectIdentifier(t)] = nil }; tell() }
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) { keep(touches) }
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) { keep(touches) }
@@ -1627,9 +1638,9 @@ final class DriveKeys: UIView {
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) { drop(touches) }
 }
 struct DriveKeysView: UIViewRepresentable {
-    let game: Game, names: [String]; var shown: ((Bool, Bool) -> Void)? = nil          // shown: which of the two is held, for their look
-    func makeUIView(context: Context) -> DriveKeys { let v = DriveKeys(frame: .zero); v.game = game; v.names = names; v.shown = shown; return v }
-    func updateUIView(_ v: DriveKeys, context: Context) { v.game = game; v.names = names; v.shown = shown }
+    let game: Game, names: [String]; var middle: CGFloat? = nil; var shown: ((Bool, Bool) -> Void)? = nil          // shown: which of the two is held, for their look
+    func makeUIView(context: Context) -> DriveKeys { let v = DriveKeys(frame: .zero); v.game = game; v.names = names; v.middle = middle; v.shown = shown; return v }
+    func updateUIView(_ v: DriveKeys, context: Context) { v.game = game; v.names = names; v.middle = middle; v.shown = shown }
 }
 
 /// What the driver reads on the screen, refreshed in one piece.
@@ -1785,6 +1796,6 @@ struct RootView: View {
             if game.onExit != nil, !SL.menu {
                 VStack { HStack { Spacer(); Text("EXIT").font(.system(size: 13, weight: .bold)).foregroundColor(.white).padding(10).background(Capsule().fill(Color.white.opacity(0.18))).onTapGesture { game.exit() } }.padding(.trailing, 70).padding(.top, 10); Spacer() }
             }
-        }.statusBarHidden(true)
+        }.statusBarHidden(true).defersSystemGestures(on: SL.hud ? .all : [])          // (a thumb on a button near the edge must not take the player out of the game: the home bar asks for a second swipe)
     }
 }

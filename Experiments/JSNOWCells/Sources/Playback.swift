@@ -1812,7 +1812,10 @@ final class Playback {
             livedIn = true; enc.setRenderPipelineState(f); enc.setDepthStencilState(depthFar); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         }
         swayShade(enc, vp, format)
+        // (what sliding tyres leave: Smoke.swift. The marks on the road, the car's shadow over them, the smoke the car hides, the car, the smoke before it)
+        let traces: TyreTraces? = target.pixelFormat == .bgra8Unorm && !Playback.bare ? TyreTraces.shared : nil; traces?.road(enc, vp: vp, eye: lastPlace, deep: deep)
         if let st = stood, let c = thrown, let cs = carShadow { cs.lay(enc, c, st, vp: vp, eye: lastPlace, format: format, deep: deep, sampler: sm) }
+        if let t = traces, t.smoke.count > 0 { t.air(enc, vp: vp, eye: lastPlace, car: carNow.0, yaw: carNow.1, sun: carShadow?.sun ?? SIMD3<Float>(0, 0, 1), front: false, deep: deep, light: sunThere(carNow.0)) }
         if solidNow { laySolid(enc, target) }
         let rear: Float = turnNow.map { rearShare($0) } ?? 1
         if !solidNow, rear > 0, let (ca, cb2, cPlain) = carPair, let ps = pipe("pb_vert", "pbs_frag", format, blend: 2), let pc = stiffCar ? pipe("pb_vert", "pbc_frag", format, blend: 1) : pipe("pk_vert", "pk_frag", format, blend: 1) {
@@ -1839,6 +1842,7 @@ final class Playback {
             }
         }
         if !solidNow, turnNow != nil { encodeTurn(enc, vp: vp, carNow: carNow, format: format) }
+        if let t = traces, t.smoke.count > 0 { t.air(enc, vp: vp, eye: lastPlace, car: carNow.0, yaw: carNow.1, sun: carShadow?.sun ?? SIMD3<Float>(0, 0, 1), front: true, deep: deep, light: sunThere(carNow.0)) }
         if !livedIn, over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }
         if let more = over, let f = farthest(format) {
             // the rest of the frame in the same pass: the depth is put back to the farthest first, as a pass of its own would have it
@@ -2034,6 +2038,20 @@ final class Playback {
             let cy: Float = cos(now.1), sy: Float = sin(now.1); z.on2 = SIMD4<Float>(sun.x * cy + sun.y * sy, sun.y * cy - sun.x * sy, sun.z, 0)
         }
         return z
+    }
+    /// How much of the sun reaches a place near the car (0 to 1): the palms' and poles' shadows on the road there, and the clouds'.
+    private func sunThere(_ car: SIMD3<Float>) -> ((SIMD3<Float>) -> Float) {
+        let r = onRoad(car), c: Float = cos(r.yaw), n: Float = sin(r.yaw), sun: SIMD3<Float> = carShadow?.sun ?? SIMD3<Float>(0, 0, 1), t = Float(CACurrentMediaTime().truncatingRemainder(dividingBy: 3600))
+        let rows: Int = sunRows, wide: Int = sunAcross, step: Float = max(sunStep, 0.001), from: Float = sunFrom, map: [UInt8] = sunBytes, open: Float = 1 - Playback.cloud(car.x, car.y, t)
+        return { (p: SIMD3<Float>) -> Float in
+            var lit: Float = 1
+            if rows > 0, map.count >= rows * wide {          // (a place in the air: where its ray would have come down)
+                let h: Float = max(0, p.z - car.z) / max(sun.z, 0.3); let dx: Float = p.x - sun.x * h - car.x, dy: Float = p.y - sun.y * h - car.y
+                let metres: Float = r.along + dx * c + dy * n, side: Float = r.left + dy * c - dx * n - from; let j: Int = Int(metres / step), i: Int = Int((side / step).rounded())
+                if j >= 2, j < rows - 2, i >= 2, i < wide - 2 { let k: Int = j * wide + i, w2: Int = wide * 2; let mid: Int = Int(map[k]) * 2, beside: Int = Int(map[k - 2]) + Int(map[k + 2]), along: Int = Int(map[k - w2]) + Int(map[k + w2]); let all: Int = mid + beside + along; lit = Float(all) / 1530 }          // (a puff is a metre across)
+            }
+            return lit * open
+        }
     }
     /// The shadows of the palms on the road round the camera move with the wind; not at speed, where nobody could see it. Off: -still-shade
     private static let stillShade: Bool = LaunchArgs.all.contains("-still-shade")
@@ -2689,6 +2707,7 @@ final class Playback {
         out["gpuAllocatedMB"] = device.currentAllocatedSize / 1_000_000; if let m = meter { out["gpu"] = m.status(ways.map { $0.name }, plain: gpuAll.at(0.5)) }
         if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
         out["roadSheet"] = roadSheet?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0, "carKept": carKept, "sceneryKept": restKept] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["tagsMissing"] = tagsMissing; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns
+        out["tyres"] = TyreTraces.shared?.status ?? ["says": "off"]
         out["realCar"] = ["says": RealCar.says, "frames": real?.drawn ?? 0, "held": real?.heldNow ?? 0, "panoramas": real?.panos.count ?? 0] as [String: Any]
         if let b = solid { out["solidCar"] = ["frames": b.frames, "maps": b.mapsDrawn, "above": b.highHeld.count] as [String: Any] }
         out["wind"] = Double(air); out["framesWithOneViewLate"] = framesLone; out["heldMB"] = heldBytes / 1_000_000; out["wholeRoad"] = allHeld; out["heldCount"] = held.count; out["roadMB"] = roadBytes / 1_000_000; out["way"] = way.name; out["newShaders"] = fastReady; out["mix"] = Double(mixNow); if !cost.isEmpty { out["cost"] = cost }

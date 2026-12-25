@@ -71,6 +71,11 @@ def slide(kmh, old):
 
 
 # ---- 2 pedals, 3 gears
+def spin(old, help=1.0, revs=0, what='most', arrow=0):
+    """full gas from a stand (revs: held at the line before): how fast the rear tyres run ahead of the road, m/s; for how long, s; the tail out, degrees"""
+    c = Car(0, WET, old, help=help); h = Thumb(old, help); c.road(parked=True); c.L.car_revs(c.c, revs); [c.go(0, 1, 0) for _ in range(180)]; c.road(); c.L.car_revs(c.c, 0); most = secs = tail = 0
+    for i in range(360): c.go(1, 0, h(arrow if i < 180 else 0, c.u)); most = max(most, max(c.rub2, c.rub3)); secs += max(c.rub2, c.rub3) > 0.5; tail = max(tail, abs(c.slip)) if c.u > 6 else tail
+    return dict(most=most, secs=secs * F, tail=tail)[what]
 def sprint(to, old):
     c = Car(0, WET, old); t = 0
     while c.u < to / 3.6 and t < 40: c.go(1, 0, 0); t += F
@@ -243,6 +248,9 @@ def main():
     for v in (90, 200, 300): show('drives itself at %d: farthest off the line, m' % v, lambda o: itself(v, o), None, 0.8)
     show('0.8 s of full arrow at 12 km/h turns it, degrees', lambda o: tap(12, o, 0.8, 'turn'), 8, 14)
     show('60 frames a second instead of 120: ends elsewhere by, m', lambda o: rate(o, [2]), None, 0.35); show('every fifth frame late: ends elsewhere by, m', lambda o: rate(o, [1, 1, 1, 1, 2]), None, 0.35)
+    for n_, h_, lo_, hi_ in (('full help', 1.0, 1.2, 2.6), ('light', 0.5, 2.4, 4.4), ('no help', 0.0, 3.6, 6.6)): show('full gas from a stand, %s: rear tyres ahead of the road by, m/s' % n_, lambda o, h_=h_: spin(o, h_), lo_, hi_)
+    show('  the engine held up at the line, full help: m/s', lambda o: spin(o, 1.0, 1), 2.0, 3.6); show('  how long they rub, s', lambda o: spin(o, 1.0, 0, 'secs'), 0.3, 1.1)
+    show('  an arrow held at the start, no help: the tail goes out by, degrees', lambda o: spin(o, 0.0, 1, 'tail', 1), hi=9)
     print('pedals'); show('0 to 100 km/h, s', lambda o: sprint(100, o), 3.2, 3.9); show('0 to 200 km/h, s', lambda o: sprint(200, o), 8, 10); show('100 to 0, m', lambda o: stop(100, o), 24, 33); show('200 to 0, m', lambda o: stop(200, o), 80, 125)
     show('a wheel locks at most by, %', locked, None, 22, '%.0f'); show('the last metre a second before standing, most g', lambda o: stop(60, o, 'g'), None, 1.1); show('off the gas at 100, g', lambda o: coast(100, o), 0.1, 0.25); show('brake held at a stand for 3 s: km/h', reverse, -32, -15)
     print('gears')

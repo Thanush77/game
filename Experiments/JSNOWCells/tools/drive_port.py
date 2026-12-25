@@ -9,7 +9,7 @@ HERE = pathlib.Path(__file__).resolve().parent; SWIFT = HERE.parent / 'Sources' 
 
 GLUE = r'''
 extern "C" {
-DriveCar *car_new(int old) { auto c = new DriveCar(); bool n = !old; c->racing = c->newGuide = c->newSteer = c->newFeet = c->newGears = c->newRail = c->newSprings = n; c->laneHelp = n ? 1 : 0; return c; }
+DriveCar *car_new(int old) { auto c = new DriveCar(); bool n = !old; c->racing = c->newGuide = c->newSteer = c->newFeet = c->newGears = c->newRail = c->newSprings = c->bites = n; c->laneHelp = n ? 1 : 0; return c; }
 void car_parts(DriveCar *c, int steer, int feet, int gears, int rail, int springs, float lane) { c->newSteer = steer; c->newFeet = feet; c->newGears = gears; c->newRail = rail; c->newSprings = springs; c->laneHelp = lane; }
 void car_place(DriveCar *c, float x, float y, float yaw) { c->pos = F2(x, y); c->yaw = yaw; c->placed(); }
 float car_ask(DriveCar *c, float bend) { return c->ask(bend); }
@@ -24,19 +24,21 @@ void car_soft(DriveCar *c, int on) { c->racing = !on; }
 void car_wheel(DriveCar *c, float r) { c->wheelR = r; }
 void car_rail(DriveCar *c, int on, float px, float py, float nx, float ny, float gap) { c->railOn = on; c->railPoint = F2(px, py); c->railNormal = F2(nx, ny); c->railGap = gap; }
 void car_kick(DriveCar *c, float v, float r) { c->v += v; c->r += r; }
+void car_bites(DriveCar *c, int on) { c->bites = on; }
+void car_lane(DriveCar *c, float h) { c->laneHelp = h; }
 void car_revs(DriveCar *c, float r) { c->revs = r; }
 void car_help(DriveCar *c, float esc, float tc, float abs) { c->assist = esc; c->tcHelp = tc; c->absHelp = abs; }
 void car_go(DriveCar *c, float dt, float th, float br, float st, const float *road, double *o) {
   c->hit = max(0.0f, c->hit - dt * 2); c->advance(dt, th, br, st, std::vector<float>(road, road + 4));
   double q[] = {c->exact.x, c->exact.y, c->yaw, c->u, c->v, c->r, c->steer, c->ax, c->ay, c->axNow, c->ayNow, c->heave, c->pitchB, c->rollB, (double)c->gearNow, c->rpm, c->shiftT, c->engineTorque,
-    c->slide, c->wheelSlip, (double)c->absOn, (double)c->tcOn, (double)c->escOn, c->railPush, c->railSide, c->hit, c->load[0], c->load[1], c->load[2], c->load[3], c->wheelW[0], c->wheelW[1], c->wheelW[2], c->wheelW[3], c->pos.x, c->pos.y, c->scrape, c->enginePull};
+    c->slide, c->wheelSlip, (double)c->absOn, (double)c->tcOn, (double)c->escOn, c->railPush, c->railSide, c->hit, c->load[0], c->load[1], c->load[2], c->load[3], c->wheelW[0], c->wheelW[1], c->wheelW[2], c->wheelW[3], c->pos.x, c->pos.y, c->scrape, c->enginePull, c->rub[0], c->rub[1], c->rub[2], c->rub[3]};
   for (int i = 0; i < int(sizeof(q) / 8); i++) o[i] = q[i]; }
 DriveHands *hands_new(int old) { auto h = new DriveHands(); h->old = old; return h; }
 void hands_full(DriveHands *h, int on) { h->full = on; }
 float hands_go(DriveHands *h, float want, float speed, float dt) { return h->steer(want, speed, dt); }
 }
 '''
-NAMES = 'x y yaw u v r steer ax ay axNow ayNow heave pitchB rollB gear rpm shiftT torque slide wheelSlip absOn tcOn escOn railPush railSide hit load0 load1 load2 load3 w0 w1 w2 w3 fx fy scrape pull'.split()
+NAMES = 'x y yaw u v r steer ax ay axNow ayNow heave pitchB rollB gear rpm shiftT torque slide wheelSlip absOn tcOn escOn railPush railSide hit load0 load1 load2 load3 w0 w1 w2 w3 fx fy scrape pull rub0 rub1 rub2 rub3'.split()
 _lib = {}
 
 
@@ -52,7 +54,7 @@ def lib(swift=None):
     k = str(swift or SWIFT)
     if k not in _lib:
         c, names = cpp(swift); g = GLUE + (EYE_GLUE if 'DriveEye' in names else '') + (SEEN_GLUE if 'DriveShown' in names else ''); L = C.CDLL(build(c + g)); f, d, i, p = C.c_float, C.c_double, C.c_int, C.c_void_p; D = C.POINTER(C.c_double); FP = C.POINTER(C.c_float)
-        for n, res, args in (('car_new', p, [i]), ('car_parts', None, [p] + [i] * 5 + [f]), ('car_free', None, [p]), ('car_ask', f, [p, f]), ('car_place', None, [p, f, f, f]), ('car_start', None, [p] + [f] * 5), ('car_road', None, [p] + [f] * 5 + [i]), ('car_ahead', None, [p, f, f]), ('car_revs', None, [p, f]), ('car_noon', None, [p, i]), ('car_soft', None, [p, i]), ('car_wheel', None, [p, f]), ('car_rail', None, [p, i] + [f] * 5), ('car_help', None, [p, f, f, f]), ('car_kick', None, [p, f, f]),
+        for n, res, args in (('car_new', p, [i]), ('car_parts', None, [p] + [i] * 5 + [f]), ('car_free', None, [p]), ('car_ask', f, [p, f]), ('car_place', None, [p, f, f, f]), ('car_start', None, [p] + [f] * 5), ('car_road', None, [p] + [f] * 5 + [i]), ('car_ahead', None, [p, f, f]), ('car_revs', None, [p, f]), ('car_bites', None, [p, i]), ('car_lane', None, [p, f]), ('car_noon', None, [p, i]), ('car_soft', None, [p, i]), ('car_wheel', None, [p, f]), ('car_rail', None, [p, i] + [f] * 5), ('car_help', None, [p, f, f, f]), ('car_kick', None, [p, f, f]),
                              ('car_go', None, [p, f, f, f, f, FP, D]), ('hands_new', p, [i]), ('hands_full', None, [p, i]), ('hands_go', f, [p, f, f, f])) + ((('eye_new', p, []), ('eye_carry', None, [p, f, f, f]), ('eye_road', None, [p, i, f, f, f, f, f]), ('eye_go', None, [p, D, D])) if 'DriveEye' in names else ()) + ((('shown_new', p, []), ('shown_go', f, [p, f, f, f]), ('lean_new', p, [i]), ('lean_go', None, [p, f, f, f, f, f, f, D])) if 'DriveShown' in names else ()):
             q = getattr(L, n); q.restype = res; q.argtypes = args
         _lib[k] = L
