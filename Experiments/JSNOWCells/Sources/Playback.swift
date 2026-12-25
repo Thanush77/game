@@ -2622,7 +2622,17 @@ final class Playback {
     private func rateFor(_ open: Float, _ target: MTLTexture) -> RoadRate.Step? {
         if !ratesAsked { ratesAsked = true; let w: Int = target.width, h: Int = target.height, d: MTLDevice = device; DispatchQueue.global(qos: .utility).async { [weak self] in let r = RoadRate(device: d, wide: w, high: h); guard let me = self else { return }; me.lock.lock(); me.rates = r; me.lock.unlock() } }
         lock.lock(); let have: RoadRate? = rates; lock.unlock(); guard let r = have else { rateNow = -1; return nil }
-        rateNow = r.choose(open, before: rateNow); return rateNow >= 0 ? r.steps[rateNow] : nil
+        rateNow = r.choose(open * warmWay(), before: rateNow); return rateNow >= 0 ? r.steps[rateNow] : nil
+    }
+    /// 120 frames a second straight ahead on a warm phone (26 December): after a minute at 294 km/h the iPhone takes its chip's clock down, a frame rose from 8.4 to 12 ms and one in seven came late. Looking round the scenery then gets a step coarser (ease);
+    /// straight ahead nothing gave way. Now the frame's edges do, where the shutter smears: the smaller maps are taken sooner. The middle, where the road runs to, keeps every pixel. -no-warm-way: as before
+    private static let warms: [Float] = [1, 1.65, 2.6, 4.2]; private var warmNow = 0, warmOver: Double = 0, warmUnder: Double = 0, warmAt: Double = 0, warmBad: Double = 0; private let noWarm: Bool = LaunchArgs.all.contains("-no-warm-way")
+    private func warmWay() -> Float {
+        if noWarm || costRun || gpuCost { return 1 }
+        let now: Double = CACurrentMediaTime(), dt: Double = min(0.1, now - warmAt); warmAt = now; lock.lock(); let ms: Double = gpuLately; lock.unlock(); if ms <= 0 || dt <= 0 { return Playback.warms[warmNow] }
+        warmOver = ms > 8.6 ? warmOver + dt : 0; warmUnder = ms < 6.4 ? warmUnder + dt : 0
+        if warmOver > 0.5, warmNow < Playback.warms.count - 1 { warmNow += 1; warmOver = -0.5; warmBad = now } else if warmUnder > 4, warmNow > 0, now - warmBad > 20 { warmNow -= 1; warmUnder = 0 }
+        return Playback.warms[warmNow]
     }
     /// The scenery's own picture and depth, as large as the frame: made once, the first time the car is fast.
     private func blurRoom(_ target: MTLTexture) -> Bool {
@@ -3294,7 +3304,19 @@ final class Playback {
                 if q.v.name == edgeL || q.v.name == edgeR { let before: Int = seesAll; _ = brings(q); if q.aside && seesAll == before { continue }; first1[q.v.name] = 0.94; if q.aside { also.append(q) } } else if q.v.name == ahead { first1[q.v.name] = 0.9; _ = brings(q) } else if let at = q.place, simd_distance(at, one.at) < 0.2, !q.v.name.hasPrefix("r9") {
                     let face: Float = Float(Int(q.v.name.dropFirst().prefix(1)) ?? 0); let before: Int = seesAll; _ = brings(q); if q.aside && seesAll == before { continue }; first1[q.v.name] = 1 - 0.005 * face; if q.aside { also.append(q) } }          // (never two of them alike: which of two comes first must not turn on where the camera is)
             }
-            for q in every where !q.low && first1[q.v.name] == nil { if first1.count >= 8 { break }; if brings(q) { first1[q.v.name] = fills; fills *= 0.4 } }
+            if Playback.shotsFixed > 0 {
+                // (26 December: "multiple images disappearing and appearing, teleporting". The fillers were asked in the order in which they lie from the CAMERA, and so many as this very frame needed: in the middle of a swipe two of them changed places and rocks,
+                // leaves and posts came or went in one frame. Now their order and their share hang on the car's place alone: the places before and behind it, the nearer first; the frame only leaves out those that look elsewhere. Measured on the phone's own
+                // pictures, a degree of swipe at a time: changes that no movement explains 1.07 -> 0.012 % of the picture, the worst 12.8 -> 0.11 %. -shots-choose: as before)
+                var fixed: [(String, Float)] = []; let way2 = SIMD2<Float>(wayAhead.x, wayAhead.y)
+                for q in every + beyond where !q.low && first1[q.v.name] == nil {
+                    guard let at = q.place else { continue }; let to: SIMD2<Float> = at - one.at; let d: Float = simd_length(to); if d > 6.6 { continue }
+                    let ahead2: Bool = simd_dot(to, way2) > 0; let side: Float = d < 0.5 ? 0 : (ahead2 ? 0 : -1); let main: Bool = q.v.name.hasSuffix("00"), edge: Bool = abs(q.turn) > 0.35 && abs(q.turn) < 0.78
+                    let rank: Float = max(0, 2 * d / 3 + side) + (main ? 0 : (edge ? 0.5 : 1)) + 0.02 * Float(Int(q.v.name.dropFirst().prefix(1)) ?? 0); fixed.append((q.v.name, 0.15 * pow(0.45, rank))); if q.aside { also.append(q) }
+                }
+                fixed.sort { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0 < $1.0 }; let room: Int = max(0, Playback.shotsFixed - first1.count); for f in fixed.prefix(room) { first1[f.0] = f.1 }
+                also.removeAll { first1[$0.v.name] == nil }
+            } else { for q in every where !q.low && first1[q.v.name] == nil { if first1.count >= 8 { break }; if brings(q) { first1[q.v.name] = fills; fills *= 0.4 } } }
         }
         let ones: Bool = !first1.isEmpty; if ones != oneWas { oneWas = ones; oneUntil = now + 0.5 }
         // (Andrew, 25 December: assets vanish as he looks round. Two pictures side by side see everything far off, but the camera stands beside where they were taken, and between them, close by, is a wedge that neither looks into: a rail had
@@ -3344,7 +3366,7 @@ final class Playback {
         let same: Bool = ones && simd_distance(lead?.at ?? SIMD2<Float>(1e6, 0), oneAt) < 0.2; if !same { oneAt = lead?.at ?? SIMD2<Float>(1e6, 0); oneFrom = now }; let calm1: Bool = ones && now - oneFrom > 0.6 && now > oneUntil
         if Playback.shotsGlide, quick < 0.5 || now < oneUntil {
             let k: Float = gone > 0.2 || glide.isEmpty ? 1 : 1 - exp(-Float(dt) / 0.12); var top: Float = 1e-9; for q in out where q.v.forward.z > -0.6 { top = max(top, q.share) }
-            var next: [String: Float] = [:]; for i in out.indices { let want: Float = out[i].share / top, was: Float = glide[out[i].v.name] ?? (calm1 && want > 0.5 ? want : 0); let now: Float = max(was + (want - was) * k, min(want, 3e-3)); out[i].share = now; next[out[i].v.name] = now }
+            var next: [String: Float] = [:]; for i in out.indices { let want: Float = out[i].share / top, was: Float = glide[out[i].v.name] ?? (calm1 && (want > 0.5 || Playback.shotsFixed > 0) ? want : 0); let now: Float = max(was + (want - was) * k, min(want, 3e-3)); out[i].share = now; next[out[i].v.name] = now }
             var more: Int = 0; for q in every where !q.low && more < 2 { let was: Float = (glide[q.v.name] ?? 0) * (1 - k); if was < 0.02 || next[q.v.name] != nil { continue }; next[q.v.name] = was; more += 1; out.append(Shot(v: q.v, h: q.h, size: q.size, tan: q.tan, share: was, loss: turned)) }
             glide = next
         } else if !Playback.shotsNear { glide = [:]; var top: Float = 1e-9; for q in out where q.v.forward.z > -0.6 { top = max(top, q.share) }; for q in out { glide[q.v.name] = q.share / top } } else if !glide.isEmpty { glide = [:] }
@@ -3372,6 +3394,8 @@ final class Playback {
         onePlace = best; return best
     }
     private static let nearAny: Bool = LaunchArgs.all.contains("-near-any")
+    /// So many pictures a frame while the car stands or rolls slowly, chosen by the car's place alone (-shots-fixed N; -shots-choose or 0: as until 26 December)
+    private static let shotsFixed: Int = { let a: [String] = LaunchArgs.all; if a.contains("-shots-choose") { return 0 }; if let k = a.lastIndex(of: "-shots-fixed"), k + 1 < a.count, let n = Int(a[k + 1]) { return max(0, min(16, n)) }; return 11 }()
     private static let shotsGlide: Bool = !LaunchArgs.all.contains("-shots-snap"); private var glide: [String: Float] = [:]          // (each picture's part in the last frame)
     private static let besideNear: Bool = LaunchArgs.all.contains("-beside-near"), shotsMany: Bool = LaunchArgs.all.contains("-shots-many")
     /// (over a third of a second: when the far lane's pictures came off the disk while the car stood there, the whole road changed its tint in one frame, 25 December, 11:30; -shots-snap: at once)
@@ -3641,11 +3665,11 @@ final class Playback {
         out["gpuAllocatedMB"] = device.currentAllocatedSize / 1_000_000; if let m = meter { out["gpu"] = m.status(ways.map { $0.name }, plain: gpuAll.at(0.5)) }
         if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "why": ["turned": whyRing.0, "tipped": whyRing.1, "beside": whyRing.2, "off": whyRing.3] as [String: Int], "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
         if let r = real { out["carWork"] = ["lists": CarLess.says, "trianglesNow": r.sentTriangles, "forItsShadow": r.sunTriangles, "shadowMaps": r.sunMaps, "framesOfTheWhole": r.wholeFrames] as [String: Any] }
-        let maps: String = rates?.says ?? "none"; out["wayWork"] = ["maps": maps, "mapNow": rateShown, "sceneryNow": "\(shotSize.0) x \(shotSize.1)"] as [String: Any]
+        let maps: String = rates?.says ?? "none"; out["wayWork"] = ["maps": maps, "mapNow": rateShown, "warm": warmNow, "sceneryNow": "\(shotSize.0) x \(shotSize.1)"] as [String: Any]
         out["roadSheet"] = roadSheet?.says ?? "none"; out["asphalt"] = asphalt?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0, "carKept": carKept, "sceneryKept": restKept] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["tagsMissing"] = tagsMissing; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns; out["sceneryMoved"] = ["frames": movedFrames, "late": notMoved.0, "pastTheRim": notMoved.1] as [String: Int]
         out["loading"] = loading
         out["tyres"] = TyreTraces.shared?.status ?? ["says": "off"]
-        out["realCar"] = ["says": RealCar.says, "near": RealCar.nearSays, "frames": real?.drawn ?? 0, "held": real?.heldNow ?? 0, "panoramas": real?.panos.count ?? 0] as [String: Any]
+        out["realCar"] = ["says": RealCar.says, "near": RealCar.nearSays, "world": RealCar.worldSays, "frames": real?.drawn ?? 0, "held": real?.heldNow ?? 0, "panoramas": real?.panos.count ?? 0] as [String: Any]
         if let b = solid { out["solidCar"] = ["frames": b.frames, "maps": b.mapsDrawn, "above": b.highHeld.count] as [String: Any] }
         out["wind"] = Double(air); out["framesWithOneViewLate"] = framesLone; out["heldMB"] = heldBytes / 1_000_000; out["wholeRoad"] = allHeld; out["heldCount"] = held.count; out["roadMB"] = roadBytes / 1_000_000; out["way"] = way.name; out["newShaders"] = fastReady; out["mix"] = Double(mixNow); if !cost.isEmpty { out["cost"] = cost }
         return out

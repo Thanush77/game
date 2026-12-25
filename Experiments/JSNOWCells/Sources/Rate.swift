@@ -10,7 +10,7 @@ import simd
 final class RoadRate {
     /// One map, made for a shutter's way of at least `open` metres. forward: where each column (then each row) of the frame lies in the small picture; back: which place of the frame each of the small picture's columns (rows) shows.
     struct Step { let open: Float; let map: MTLRasterizationRateMap; let wide: Int; let high: Int; let shift: SIMD2<Float>; let forward: MTLBuffer; let back: MTLBuffer; let share: Float }
-    static let opens: [Float] = [0.05, 0.12, 0.22, 0.36]
+    static let opens: [Float] = [0.05, 0.12, 0.22, 0.36, 0.62, 1.05]          // (the last two are never opened that far: they are for a warm phone, whose chip runs slower: Playback.warmWay)
     /// Where the road runs to in the frame (the pictures look nine degrees to its left and six down), as shares of its width and height from the upper left corner.
     static let middle = SIMD2<Float>(0.605, 0.355)
     static let strong: Float = { if let k = CommandLine.arguments.lastIndex(of: "-way-rate-most"), k + 1 < CommandLine.arguments.count, let v = Float(CommandLine.arguments[k + 1]) { return max(0.2, min(4, v)) }; return 2 }()
