@@ -1147,7 +1147,7 @@ final class Playback {
     static inline float3 co_sand(float2 p, float2 dx, float2 dy, float s, texture2d<half> grit) {
         constexpr sampler gs(filter::linear, mip_filter::linear, address::repeat, max_anisotropy(8)); const float2 fine = float2(0.017, 0.083);          // (longer toward the sea: seen from the road, a hand high over it, a round hollow is a line)
         const float4 a = float4(grit.sample(gs, p * fine, gradient2d(dx * fine, dy * fine))), b = float4(grit.sample(gs, float2(p.y, -p.x) * 0.021, gradient2d(float2(dx.y, -dx.x) * 0.021, float2(dy.y, -dy.x) * 0.021)));
-        float3 c = mix(float3(0.745, 0.688, 0.600), float3(0.900, 0.862, 0.785), 0.60 * b.g + 0.40 * a.g); c *= 1.0 + 0.44 * (a.b - 0.502) + 0.34 * (b.b - 0.502);
+        float3 c = mix(float3(0.735, 0.690, 0.618), float3(0.890, 0.862, 0.805), 0.60 * b.g + 0.40 * a.g); c *= 1.0 + 0.44 * (a.b - 0.502) + 0.34 * (b.b - 0.502);
         // (what high water left: a line of weed and driftwood, an older and paler one above it, shells and pebbles between them)
         const float n = 1.6 * (b.g - 0.5) + 0.7 * sin(0.21 * p.y + 1.3 * sin(0.083 * p.y)), l1 = (s + 20.5 + 2.6 * n) / 1.2, l2 = (s + 36.0 + 4.0 * n) / 1.6; const float weed = exp(-l1 * l1) * smoothstep(0.35, 0.75, a.r) + 0.55 * exp(-l2 * l2) * smoothstep(0.5, 0.85, a.r);
         c = mix(c, float3(0.235, 0.185, 0.120), min(0.85 * weed, 0.9)); const float grain = (a.a - 0.502) * (0.6 + 0.9 * smoothstep(-40.0, -14.0, s)); c = mix(c, float3(0.30, 0.245, 0.175), 0.85 * smoothstep(0.10, 0.34, 0.502 - b.a) * smoothstep(-75.0, -45.0, s) * (1.0 - smoothstep(-16.0, -10.0, s))); return c + (grain > 0.0 ? float3(0.30, 0.30, 0.30) : float3(0.95, 0.92, 0.85)) * grain; }
