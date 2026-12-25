@@ -816,9 +816,11 @@ final class Playback {
     // up over the tangents of half its view); e: the camera, and how many-th picture this is (under nought: all have a say, -all-say)
     struct SHF { float4 pos; float4 way; float4 right; float4 up; };
     static inline bool sh_seen(constant SHF *b, int n, float3 p) { for (int i = 0; i < n; i++) { if (b[i].pos.w < 0.5) continue; float3 q = p - b[i].pos.xyz; float z = dot(q, b[i].way.xyz); if (z > 0.05 && max(abs(dot(q, b[i].right.xyz)), abs(dot(q, b[i].up.xyz))) < 0.97 * z) return true; } return false; }
+    // (is there still room before what is shown for something that none of the pictures so far has in its frame? Asked at 3.6, 6.7 and 12 m: at 6.7 alone a pole 11 m off fell into the wedge between two frames and was cut in two, 25 December, 14:00)
+    static inline bool sh_lack(float shown, constant SHF *b, int n, float3 e, float3 v) { return (shown < 0.068 && !sh_seen(b, n, e + v / 0.085)) || (shown < 0.12 && !sh_seen(b, n, e + v / 0.15)) || (shown < 0.224 && !sh_seen(b, n, e + v / 0.28)); }
     fragment SHL sh_lay(PBF in [[stage_in]], constant float4 &g [[buffer(2)]], constant SHF *b [[buffer(4)]], constant float4 &e [[buffer(5)]], constant RGD &d [[buffer(6)]], half4 sea [[color(0)]], half4 mean [[color(1)]], half4 c [[color(2)]], half2 w [[color(3)]]) {
         float k = float(c.a), sum = float(mean.a); k *= k; k *= k; SHL o; o.c = half4(0.0h); int nth = int(e.w); float3 v = d.ahead.xyz + d.right.xyz * (in.position.x / d.ahead.w * 2.0 - 1.0) + d.up.xyz * (1.0 - in.position.y / d.right.w * 2.0); o.sea = sea;
-        if (c.a <= 0.0h) { o.mean = mean; o.w = half2(w.x, 0.0h); bool shut = g.w <= SH_LEAST * sum; if (shut && sum <= 512.0 && nth >= 0 && g.w > 0.0 && w.x < 0.12h && !sh_seen(b, nth + 1, e.xyz + v / 0.15)) shut = false; o.depth = sum > 512.0 ? rd_depth(float(w.x)) : (shut ? 0.0 : 1.0); return o; }          // (this picture shows nothing here, as in most of the frame: what comes out below, without working it out)
+        if (c.a <= 0.0h) { o.mean = mean; o.w = half2(w.x, 0.0h); bool shut = g.w <= SH_LEAST * sum; if (shut && sum <= 512.0 && nth >= 0 && g.w > 0.0 && sh_lack(float(w.x), b, nth + 1, e.xyz, v)) shut = false; o.depth = sum > 512.0 ? rd_depth(float(w.x)) : (shut ? 0.0 : 1.0); return o; }          // (this picture shows nothing here, as in most of the frame: what comes out below, without working it out)
         // (is it water that THIS picture shows here? Asked of the mean of all, a pixel half leaf, half sea was neither: it kept the pictures' dark old water, specks and dashes all round the leaves before the live sea. 25 December. sea: the water's
         // own colour as the pictures have it, and how much of the pixel is water; what stands before it is in mean, by its own part: wt_frag puts the two together)
         half wet = 0.0h; if (d.up.w > 0.5 && v.z < -1.2e-3) { float far = (e.z - 0.1) / -v.z, near = abs(float(w.y)), off = abs(near * far - 1.0), is = far < 150.0 ? 1.0 - smoothstep(0.045, 0.09, off) : (far < 400.0 ? 1.0 - smoothstep(0.25, 0.45, off) : 1.0 - smoothstep(0.0025, 0.0040, near)); if (is > 0.0) wet = half(is * pb_wet(float3(c.rgb))); }
@@ -827,7 +829,7 @@ final class Playback {
         if (sum > 512.0) {          // the road's own sheet lies here: only what stands before it comes over it (Road: rd_frag); everything behind is not even shaded
             if (k * g.x > 1.5 && w.y > w.x * 1.02h) { o.sea = half4(water, wet); o.mean = half4(c.rgb, half(k * g.x)); o.w = half2(w.y, 0.0h); o.depth = 1.0; } else { o.mean = mean; o.w = half2(w.x, 0.0h); o.depth = rd_depth(float(w.x)); } return o; }
         k = max(k * g.x - SH_LEAST * sum, 0.0); float n = sum + k; half q = k > 0.0 ? half(k / n) : 0.0h; const half wetNow = mix(sea.a, wet, q); o.sea = half4(wetNow > 0.002h ? (sea.rgb * (sea.a * (1.0h - q)) + water * (wet * q)) / wetNow : water, wetNow);
-        o.mean = half4(mix(mean.rgb, c.rgb, q), half(n)); o.w = half2(mix(w.x, abs(w.y), q), 0.0h); bool shut = g.w <= SH_LEAST * n; if (shut && nth >= 0 && g.w > 0.0 && o.w.x < 0.12h && !sh_seen(b, nth + 1, e.xyz + v / 0.15)) shut = false; o.depth = shut ? 0.0 : 1.0; return o; }          // (1: free for the next picture; 0: shut)
+        o.mean = half4(mix(mean.rgb, c.rgb, q), half(n)); o.w = half2(mix(w.x, abs(w.y), q), 0.0h); bool shut = g.w <= SH_LEAST * n; if (shut && nth >= 0 && g.w > 0.0 && sh_lack(float(o.w.x), b, nth + 1, e.xyz, v)) shut = false; o.depth = shut ? 0.0 : 1.0; return o; }          // (1: free for the next picture; 0: shut)
     // ---- The sea, live (Sea.swift): after all pictures are taken together, wherever what they show lies on the sea's own level
     struct WTU { float4 eye; float4 place; float4 live; };
     struct WTO { half4 mean [[color(1)]]; };
@@ -2786,21 +2788,21 @@ final class Playback {
         let every: [One] = all
         // (Andrew, 25 December: assets vanish as he looks round. Two pictures side by side see everything far off, but the camera stands beside where they were taken, and between them, close by, is a wedge that neither looks into: a rail had
         // a gap there and a pole was cut off, while the pictures of the next place, which show both, were left out because the direction was counted as seen twice. So each direction is also asked for at 4.5 m, where the rails stand. -near-any: as before)
-        let nearBy: Float = Playback.nearAny ? 0 : 4.5; var nearSeen = [Bool](repeating: false, count: 24)
+        let nearBy: [Float] = Playback.nearAny ? [] : [4.5, 9]; var nearSeen = [Bool](repeating: false, count: 48)          // (4.5 m: the near side's rail; 9 m: the far side's rail and its poles)
         var seenBy = [Int](repeating: 0, count: 24), taken = 0; let mostNow: Int = lean ? min(4, shotMost) : shotMost; var lows = 0
         all = all.filter { q in
             if q.low { lows += 1; return lows <= lowMost }          // (the road itself comes from its own sheet: two of them for the verge at the car's feet are enough)
             let dir: Float = heading - atan2(q.v.forward.y, q.v.forward.x), az: Float = atan2(sin(dir), cos(dir)), wide: Float = atan(q.tan.0) - 0.07; var news = false, sees = [Int]()
             for b in 0..<24 { let at: Float = half * (Float(b) / 11.5 - 1); if abs(at + az) < wide { sees.append(b); if seenBy[b] < enough { news = true } } }
             var close = [Int]()
-            if nearBy > 0 {
+            if !nearBy.isEmpty {
                 let looks: Float = atan2(q.v.forward.y, q.v.forward.x), c: Float = cos(looks), sn: Float = sin(looks), edge: Float = tan(atan(q.tan.0) - 0.02), dx: Float = p.x - q.v.pos.x, dy: Float = p.y - q.v.pos.y
-                for b in 0..<24 where !nearSeen[b] {
-                    let way: Float = heading + half * (Float(b) / 11.5 - 1), x: Float = dx + cos(way) * nearBy, y: Float = dy + sin(way) * nearBy
+                for b in 0..<48 where b / 24 < nearBy.count && !nearSeen[b] {
+                    let way: Float = heading + half * (Float(b % 24) / 11.5 - 1), r: Float = nearBy[b / 24], x: Float = dx + cos(way) * r, y: Float = dy + sin(way) * r
                     let on: Float = x * c + y * sn, off: Float = y * c - x * sn; if on > 0.5, abs(off) < on * edge { close.append(b) }
                 }
             }
-            if taken >= mostNow { if (!news && close.isEmpty) || taken >= cap + (nearBy > 0 ? 1 : 0) { return false } }
+            if taken >= mostNow { if (!news && close.isEmpty) || taken >= cap + (nearBy.isEmpty ? 0 : 1) { return false } }
             taken += 1; for b in sees { seenBy[b] += 1 }; for b in close { nearSeen[b] = true }; return true
         }
         let main: [Float] = all.filter { !$0.low }.map { $0.far }.sorted(); let most: Int = shotMost, cut: Float = main.count > most ? main[most] : reach

@@ -61,6 +61,6 @@ float lay2(int W, int H, const float *c, const float *nr, float share, float nex
         if (nb > 0 && nb <= maxn && nr[i] > mw[i] * 1.12f && nr[i] > .05f && a > .02f && sum > 0) { over = 1; for (int k = 0; k < 3; k++) P[k] = cam->pos[k] + v[k] / nr[i]; for (int j = 0; j < nb && over; j++) if (inside(bs + j, P, .97f)) over = 0; }
         if (over) { for (int j = 0; j < 3; j++) mean[4 * i + j] = c[4 * i + j]; mean[4 * i + 3] = 64 * a; mw[i] = nr[i]; }
         else { float k = fmaxf(a * share - .04f * sum, 0), t = sum + k, q = k > 0 ? k / t : 0; for (int j = 0; j < 3; j++) mean[4 * i + j] += (c[4 * i + j] - mean[4 * i + j]) * q; mean[4 * i + 3] = t; mw[i] += (fabsf(nr[i]) - mw[i]) * q; }
-        int shut = next <= .04f * mean[4 * i + 3]; if (shut && nb < maxn && mw[i] < .8f * nearest) { for (int k = 0; k < 3; k++) P[k] = cam->pos[k] + v[k] / nearest; int in = 0; for (int j = 0; j <= nb; j++) in |= inside(bs + j, P, .97f); if (!in) shut = 0; }
+        int shut = next <= .04f * mean[4 * i + 3]; if (shut && nb < maxn) { static const float D[3] = {.28f, .15f, .085f}; for (int t = 0; t < 3 && shut; t++) if (mw[i] < .8f * D[t]) { for (int k = 0; k < 3; k++) P[k] = cam->pos[k] + v[k] / D[t]; int in = 0; for (int j = 0; j <= nb; j++) in |= inside(bs + j, P, .97f); if (!in) shut = 0; } }
         if (shut) open[i] = 0; }
     return drawn / (float)(W * H); }
