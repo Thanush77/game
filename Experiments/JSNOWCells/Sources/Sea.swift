@@ -8,8 +8,10 @@ import simd
 
 final class SeaSheet {
     let map: MTLTexture, shore: MTLTexture; let place: SIMD4<Float>          // (x0, y0, one over its size in x and in y)
-    private(set) var drawn = 0; var says: String { return "drawn \(drawn)" }
+    private(set) var drawn = 0, laid = 0; var says: String { return "drawn \(drawn), laid \(laid)" }
     struct U { var eye, place, live: SIMD4<Float> }
+    /// 1: boats and buoys stay (-sea-over-boats: the waves run over them, as before).
+    private static let boats: Float = LaunchArgs.all.contains("-sea-over-boats") ? 0 : 1
     init?(device: MTLDevice, folder: URL) {
         guard let j = try? Data(contentsOf: folder.appendingPathComponent("sea.json")), let o = (try? JSONSerialization.jsonObject(with: j)) as? [String: NSNumber], let data = try? Data(contentsOf: folder.appendingPathComponent("sea.bin"), options: .alwaysMapped) else { return nil }
         func n(_ k: String) -> Int { return o[k]?.intValue ?? 0 }
@@ -23,9 +25,15 @@ final class SeaSheet {
             s.replace(region: MTLRegionMake2D(0, 0, sw, sh), mipmapLevel: 0, withBytes: b + at, bytesPerRow: sw) }
         map = t; shore = s; place = SIMD4<Float>(x0, y0, 1 / (dx * Float(w)), 1 / (dx * Float(h)))
     }
+    /// The sea as a level sheet over the frame of the road's own two views, tested against the depth they left (Playback.source, ws_*).
+    func lay(_ enc: MTLRenderCommandEncoder, _ pipe: MTLRenderPipelineState, _ depth: MTLDepthStencilState, vp: simd_float4x4, axes: [SIMD4<Float>], eye: SIMD3<Float>, clock: Float, live: Float, cloud: Float, nearer: Float) {
+        var u = U(eye: SIMD4<Float>(eye, clock), place: place, live: SIMD4<Float>(live, cloud, nearer, SeaSheet.boats)); var m = vp, a = axes; enc.setFragmentBytes(&a, length: 48, index: 2)
+        enc.setRenderPipelineState(pipe); enc.setDepthStencilState(depth); enc.setVertexBytes(&m, length: MemoryLayout<simd_float4x4>.stride, index: 1); enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 3); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 3)
+        enc.setFragmentTexture(map, index: 0); enc.setFragmentTexture(shore, index: 1); enc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: 4); laid += 1
+    }
     /// live: how much it lives (0 to 1), how much the clouds take.
     func draw(_ enc: MTLRenderCommandEncoder, _ pipe: MTLRenderPipelineState, _ depth: MTLDepthStencilState, axes: [SIMD4<Float>], eye: SIMD3<Float>, clock: Float, live: Float, cloud: Float) {
-        var u = U(eye: SIMD4<Float>(eye, clock), place: place, live: SIMD4<Float>(live, cloud, 0, 0)); var a = axes
+        var u = U(eye: SIMD4<Float>(eye, clock), place: place, live: SIMD4<Float>(live, cloud, 0, SeaSheet.boats)); var a = axes
         enc.setRenderPipelineState(pipe); enc.setDepthStencilState(depth); enc.setFragmentBytes(&a, length: 48, index: 2); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 3); enc.setFragmentTexture(map, index: 0); enc.setFragmentTexture(shore, index: 1)
         enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3); drawn += 1
     }
