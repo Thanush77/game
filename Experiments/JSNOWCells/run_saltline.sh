@@ -138,6 +138,7 @@ xcrun devicectl device install app --device $DEVICE $APP > $OUT/install.log 2>&1
 if [[ $NOLEVEL == 0 && -z $TG ]]; then
   SUM=$( (cat $STREAM/manifest.json $STREAM/car/car.json; ls $STREAM/regions 2>/dev/null | wc -l) | shasum | cut -c1-12); LAST=$ROOT/Reports/local/saltline-phone/level-on-phone-$LEVEL.txt
   if [[ $(cat $LAST 2>/dev/null) != $SUM || -n $FORCE_LEVEL ]]; then
+    [[ -f $STREAM/regions-EMPTIED.txt ]] && find $STREAM/regions -type f -size 0 -delete      # (emptied for room on 25 December; a region that is not there the phone fetches itself, an empty one it would not)
     echo "copying the level onto the phone ($(du -sh $STREAM | cut -f1))"
     xcrun devicectl device copy to --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source $STREAM --destination Documents/games/$LEVEL.stream > $OUT/level-copy.log 2>&1 && echo $SUM > $LAST || { echo "LEVEL COPY FAILED"; tail -15 $OUT/level-copy.log; exit 4 }
   else echo "the phone already has this level"; fi
