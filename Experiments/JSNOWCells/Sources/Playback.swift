@@ -976,6 +976,14 @@ final class Playback {
         // (far from the shore only what no water looks like: a dark hull, wood, white paint. A piece merely lighter or darker than the map stayed the picture's own, a still rectangle in the live sea)
         const float strict = max(max(hull * (1.0 - smoothstep(0.32, 0.40, (seen.x + seen.y + seen.z) / 3.0)), smoothstep(0.10, 0.18, red)), smoothstep(0.80, 0.88, min(seen.x, min(seen.y, seen.z)))), old = max(max(smoothstep(0.11, 0.18, dark), smoothstep(0.10, 0.18, red)), smoothstep(0.20, 0.30, white));
         return 1.0 - known * (SEA_LOOSE ? old : mix(old, strict, smoothstep(12.0, 24.0, D))); }
+    // is it water, by its colour? Well out from the shore a pixel with a little of a leaf in it is water too: it kept the picture's own, a grey or white speck beside every leaf before the live sea
+    static inline float sw_wet(float3 seen, float D) {
+        #if defined(SEA_BEFORE)
+        return pb_wet(seen);
+        #else
+        return max(pb_wet(seen), smoothstep(0.0, 0.06, seen.z - seen.x) * smoothstep(20.0, 40.0, D));
+        #endif
+    }
     fragment WTO wt_frag(PBF in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], texture2d<half> waves [[texture(2)]], half4 sea [[color(0)]], half4 mean [[color(1)]], half2 w [[color(3)]]) {
         constexpr sampler sm(filter::linear, mip_filter::linear, address::clamp_to_edge), ss(filter::linear, address::clamp_to_edge);
         float2 e = float2(in.position.x / d.ahead.w * 2.0 - 1.0, 1.0 - in.position.y / d.right.w * 2.0); float3 v = d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y; float far = (u.eye.z - 0.1) / max(-v.z, 1e-5);
@@ -1001,13 +1009,13 @@ final class Playback {
     fragment PFM ws_frag(WSV in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], texture2d<half> waves [[texture(2)]], half4 was [[color(0)]]) {
         constexpr sampler ss(filter::linear, address::clamp_to_edge); float2 e = in.clip.xy / in.clip.z; float3 v = d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y;
         float2 p = u.eye.xy + v.xy * ((u.eye.z - 0.1) / max(-v.z, 1e-5)), dx = dfdx(p), dy = dfdy(p); PFM o; o.colour = was; if (v.z > -1.2e-3) return o;
-        float D = float(shore.sample(ss, (p - u.place.xy) * u.place.zw).r) * 80.0; float3 seen = float3(was.rgb); float is = pb_wet(seen) * smoothstep(0.0, 1.5, D) * u.live.x; if (is <= 0.004) return o; is *= wt_sea_only(seen, p, dx, dy, D, u, map);
+        float D = float(shore.sample(ss, (p - u.place.xy) * u.place.zw).r) * 80.0; float3 seen = float3(was.rgb); float is = sw_wet(seen, D) * smoothstep(0.0, 1.5, D) * u.live.x; if (is <= 0.004) return o; is *= wt_sea_only(seen, p, dx, dy, D, u, map);
         o.colour = half4(half3(mix(seen, wt_water(v, p, dx, dy, D, seen, u, map, waves), is)), was.a); return o; }
     struct PFB { half4 colour [[color(1)]]; };          // (the same into the view ahead's colour)
     fragment PFB ws_other(WSV in [[stage_in]], constant RGD &d [[buffer(2)]], constant WTU &u [[buffer(3)]], texture2d<half> map [[texture(0)]], texture2d<half> shore [[texture(1)]], texture2d<half> waves [[texture(2)]], half4 was [[color(1)]]) {
         constexpr sampler ss(filter::linear, address::clamp_to_edge); float2 e = in.clip.xy / in.clip.z; float3 v = d.ahead.xyz + d.right.xyz * e.x + d.up.xyz * e.y;
         float2 p = u.eye.xy + v.xy * ((u.eye.z - 0.1) / max(-v.z, 1e-5)), dx = dfdx(p), dy = dfdy(p); PFB o; o.colour = was; if (v.z > -1.2e-3) return o;
-        float D = float(shore.sample(ss, (p - u.place.xy) * u.place.zw).r) * 80.0; float3 seen = float3(was.rgb); float is = pb_wet(seen) * smoothstep(0.0, 1.5, D) * u.live.x; if (is <= 0.004) return o; is *= wt_sea_only(seen, p, dx, dy, D, u, map);
+        float D = float(shore.sample(ss, (p - u.place.xy) * u.place.zw).r) * 80.0; float3 seen = float3(was.rgb); float is = sw_wet(seen, D) * smoothstep(0.0, 1.5, D) * u.live.x; if (is <= 0.004) return o; is *= wt_sea_only(seen, p, dx, dy, D, u, map);
         o.colour = half4(half3(mix(seen, wt_water(v, p, dx, dy, D, seen, u, map, waves), is)), was.a); return o; }
     struct SHE { half4 colour [[color(0)]]; float depth [[depth(any)]]; };
     // (hole: the camera against the panorama's own place, metres, w: how far it is from the one panorama to the next, below nought: there is none)
