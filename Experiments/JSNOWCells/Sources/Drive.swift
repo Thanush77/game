@@ -3055,7 +3055,7 @@ final class DriveVoice {
             }
             // the gears' whine
             var t1: Float = st[40] + st[9] * 24 * one; if t1 >= 1 { t1 -= 1 }; st[40] = t1; var t2: Float = st[41] + st[9] * 37 * one; if t2 >= 1 { t2 -= 1 }; st[41] = t2
-            let gear: Float = min(1, st[9] / 60); let whine: Float = (sin(tau * t1) + 0.45 * sin(tau * t2)) * gear * (0.0022 + 0.0075 * load + 0.0035 * off) * (1 + st[53] * 3) * pWhine * whineLoud
+            let gear: Float = min(1, st[9] / 60); let twoNotes: Float = sin(tau * t1) + 0.45 * sin(tau * t2), hard: Float = 0.0022 + 0.0075 * load + 0.0035 * off, shiver: Float = 1 + st[53] * 3; let whineAll: Float = twoNotes * gear * hard * shiver; let whine: Float = whineAll * pWhine * whineLoud
             // the road under the tyres, and the water on it
             st[42] += (n1 - st[42]) * kRoad; st[43] += (st[42] - st[43]) * kLow; st[44] += (n2 - st[44]) * kRoad; st[45] += (st[44] - st[45]) * kLow
             st[46] += (n1 - st[46]) * kHiss; st[47] += (n2 - st[47]) * kHiss
@@ -3068,7 +3068,8 @@ final class DriveVoice {
                 st[116] += (bedLoud - st[116]) * easeSlow; st[117] += (airLoud - st[117]) * easeSlow
                 st[118] += (st[110] - st[118]) * kAir; st[119] += (st[113] - st[119]) * kAir
                 let bedL: Float = st[111] - st[112], bedR: Float = st[114] - st[115]
-                outL += bedL * st[116] + (st[118] * 0.8 + st[119] * 0.3) * st[117]; outR += bedR * st[116] + (st[119] * 0.8 + st[118] * 0.3) * st[117]
+                let airL: Float = st[118] * 0.8 + st[119] * 0.3, airR: Float = st[119] * 0.8 + st[118] * 0.3; let tyresL: Float = bedL * st[116], tyresR: Float = bedR * st[116]
+                outL += tyresL + airL * st[117]; outR += tyresR + airR * st[117]
             }
             // the wind, which comes and goes a little
             st[48] += (n2 - st[48]) * kWind; st[49] += (st[48] - st[49]) * kWind2; st[50] += (n1 - st[50]) * kWind; st[51] += (st[50] - st[51]) * kWind2; st[52] += (n1 - st[52]) * kSlow
@@ -3099,7 +3100,7 @@ final class DriveVoice {
             st[86] += (want[14] - st[86]) * easeLoad
             if st[86] > 0.004 {
                 var t: Float = st[87] + speed * 0.46 * one; if t >= 1 { t -= 1 }; st[87] = t; let round: Float = 0.8 + 0.2 * sin(tau * t); let grip: Float = st[86] * min(1, speed / 9) * round
-                var rub: Float = ring(st + 88, n2 * 0.30, rubHz, 0.55); rub += ring(st + 90, n1 * 0.16, rubHigh, 0.30) * 0.6; let o: Float = rub * grip * (0.10 + 0.10 * min(1, speed / 60)) * pBrakes * rubLoud; outL += o; outR += o * 0.94
+                var rub: Float = ring(st + 88, n2 * 0.30, rubHz, 0.55); rub += ring(st + 90, n1 * 0.16, rubHigh, 0.30) * 0.6; let fast: Float = 0.10 + 0.10 * min(1, speed / 60); let rubAll: Float = rub * grip * fast; let o: Float = rubAll * pBrakes * rubLoud; outL += o; outR += o * 0.94
             }
             // a gear going in: the dogs' short clack, dull in the box and bright on its case
             if st[84] > 0.002 {
