@@ -168,6 +168,15 @@ for fw in $APP/Frameworks/*.framework(N) $APP/Frameworks/*.dylib(N); do codesign
 codesign -f -s $IDENTITY --entitlements $OUT/entitlements.plist --generate-entitlement-der $APP >> $OUT/sign.log 2>&1
 codesign --verify --deep --strict $APP
 echo "installing"
+# lane file WAIT_PHONE (hours): the iPhone sleeps and is not to be reached: tried again every 20 s until it is there. Lane file STOP_WAIT ends that
+WP=$ROOT/Reports/local/saltline-lane/WAIT_PHONE
+if [[ -s $WP ]]; then
+  echo "waiting for the iPhone, $(head -1 $WP) hours at most"; rm -f ${WP:h}/STOP_WAIT
+  for i in {1..$(( $(head -1 $WP) * 180 ))}; do
+    [[ -f ${WP:h}/STOP_WAIT ]] && { echo "stopped waiting"; exit 4 }
+    xcrun devicectl device install app --device $DEVICE $APP > $OUT/install.log 2>&1 && { echo "the iPhone is there: $(date +%H:%M:%S)"; break }; sleep 20
+  done
+fi
 xcrun devicectl device install app --device $DEVICE $APP > $OUT/install.log 2>&1 || { echo "INSTALL FAILED"; tail -20 $OUT/install.log; exit 3 }
 if [[ $NOLEVEL == 0 && -z $TG ]]; then
   SUM=$( (cat $STREAM/manifest.json $STREAM/car/car.json; ls $STREAM/regions 2>/dev/null | wc -l) | shasum | cut -c1-12); LAST=$ROOT/Reports/local/saltline-phone/level-on-phone-$LEVEL.txt
