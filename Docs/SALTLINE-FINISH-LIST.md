@@ -1,5 +1,12 @@
 # STATE, 26 December, 00:50 (read this first)
 
+STATE 26 December, 04:35. ON THE IPHONE since 03:57: v34 (commit d67c594d) with all pictures, the new car (car4), beach round three, tags-8 second round. The iPhone is reachable but LOCKED: the game has not run on it since 00:02, no film, no number of tonight's work from the phone. The three helpers are finished (Docs/helpers-20261225-evening/n26-*.md).
+TELEGRAM: 14,409 files, 7.30 GB, 111 packs in Saved Messages, all there with their sizes, one fetched back the same (04:01).
+HALLOW: the card is ready ("look" 04:00: same version, rights fit); "install" needs the iPhone unlocked (it checks that HALLOW stays open, else puts the old one back).
+RUNNING IN THE CLOUD since 04:20: run 51858264627, 1,992 pictures at places every 1.5 m (names end in 50), every other place first; first half about 9:00, all about 13:30. WHY: at every handover (each 3 m, below 65 km/h with the camera turned) 8 to 12 % of the frame changes at once, because 1.5 m beside its place a picture draws near leaves out and tears them. That is Andrew's "teleporting and shifting its position".
+THEN: Experiments/SaltlineBake/RINGPACK (new number 2412270, runs 51858264627 51822168973 51732529053 ... as before), PACKS line 2, the vote again (clean/**), LOOK360_KM + " 2412270", compile (98ed9f61 or later takes them; -no-half), copy. NEEDS about 3 GB free on the Mac: it has 1.9 GB (ask Andrew what may go: the old GTA preparation, 15 GB, is not in git).
+FIRST ON THE UNLOCKED PHONE: REQUEST = auto (EXTRA_ARGS are set), then VARIANTS.next -> VARIANTS, then HALLOW_CARD install.
+
 STATE 26 December, 02:50 (saltline-bake, code v31 on the Mac; iPhone locked itself at 00:02, only Andrew can unlock it: nothing since then is seen on the phone)
 MERGED since 01:00: beach round two (coast.bin 4,377,332 bytes, code and file belong together), swipe at speed (-no-lead, -swipe-soft = before), poles behind the bend signs whole again (tags-8 second round, 703 pictures; -no-veil), the picture down the road always among the nine.
 FOUND: the yellow bend signs taken out on 25 December took the poles behind them along (pole ends in mid-air over the sea, 690 m; on the phone since 17:45). Not the sea's fault. clean.py: give_back, mark 4 = veil.
