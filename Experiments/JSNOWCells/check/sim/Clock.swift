@@ -10,4 +10,4 @@ struct ImportView: View { var body: some View { Text("") } }
 final class MTLFXSpatialScalerDescriptor { var inputWidth = 0, inputHeight = 0, outputWidth = 0, outputHeight = 0; var colorTextureFormat = MTLPixelFormat.invalid, outputTextureFormat = MTLPixelFormat.invalid; var colorProcessingMode = MTLFXSpatialScalerColorProcessingMode.perceptual
     static func supportsDevice(_ d: MTLDevice) -> Bool { return false }; func makeSpatialScaler(device: MTLDevice) -> MTLFXSpatialScaler? { return nil } }
 enum MTLFXSpatialScalerColorProcessingMode { case perceptual, linear, hdr }
-final class MTLFXSpatialScaler { var colorTexture: MTLTexture?, outputTexture: MTLTexture?, fence: MTLFence?; var inputContentWidth = 0, inputContentHeight = 0; func encode(commandBuffer: MTLCommandBuffer) {} }
+final class MTLFXSpatialScaler { var colorTexture: MTLTexture?, outputTexture: MTLTexture?, fence: MTLFence?; var colorTextureUsage: MTLTextureUsage = [], outputTextureUsage: MTLTextureUsage = []; var inputContentWidth = 0, inputContentHeight = 0; func encode(commandBuffer: MTLCommandBuffer) {} }
