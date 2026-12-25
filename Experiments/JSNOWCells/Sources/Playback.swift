@@ -1098,10 +1098,10 @@ final class Playback {
     static inline float co_deep(float s) { float a = max(s, 0.0), o = max(a - 62.0, 0.0), b = (a - 47.0) / 12.0; return min(1.7 * (1.0 - exp(-0.050 * a)) - 0.65 * exp(-b * b) + 0.00065 * o * o, 30.0); }
     // the swell: at which part of its way the wave is (whole numbers: crests), one every 7.5 seconds, 2 m a second near the sand, 3 to 4 further out
     #define CO_T 7.5
-    static inline float co_way(float2 p, float s, float t) { return t / CO_T + log(1.0 + 0.0114 * max(s, -20.0)) / 0.16 + 0.34 * sin(0.041 * p.y + 1.3 * sin(0.017 * p.y)) + 0.13 * sin(0.13 * p.y + 0.05 * p.x + 1.0) + 0.05 * sin(0.37 * p.y - 0.09 * p.x); }
+    static inline float co_out(float s) { return log(1.0 + 0.0114 * max(s, -20.0)) / 0.16; }
+    static inline float co_way(float2 p, float s, float t) { return t / CO_T + co_out(s) + 0.34 * sin(0.041 * p.y + 1.3 * sin(0.017 * p.y)) + 0.13 * sin(0.13 * p.y + 0.05 * p.x + 1.0) + 0.05 * sin(0.37 * p.y - 0.09 * p.x); }
     static inline float co_much(float2 p, float m, float wide) { float k = m - 512.0 * floor(m / 512.0); return 0.5 + 0.5 * sw_noise(float2(p.y / wide + 13.7 * k, 0.37 + 5.3 * k)); }
     static inline float co_size(float s) { float a = (s - 48.0) / 20.0, b = (s - 16.0) / 9.0; return (0.20 + 1.00 * exp(-a * a) + 0.42 * exp(-b * b)) * (1.0 - smoothstep(85.0, 150.0, s)) * smoothstep(-1.0, 4.0, s); }
-    static inline float co_high(float2 p, float s, float t) { float w = co_way(p, s, t), m = floor(w), f = w - m, a = f / 0.15, b = (1.0 - f) / 0.075; return co_size(s) * ((0.30 + co_much(p, m, 26.0)) * exp(-a * a) + (0.30 + co_much(p, m + 1.0, 26.0)) * exp(-b * b)); }
     // how white a breaker is: its roll, from the foot of its front to a little behind its crest; the carpet it leaves; the dark hollow before it
     static inline float3 co_break(float2 p, float s, float f, float m, float torn) { const float far0 = 12.0 + 66.0 * co_much(p, m, 47.0) + 20.0 * torn, far1 = 12.0 + 66.0 * co_much(p, m + 1.0, 47.0) + 20.0 * torn, b0 = 1.0 - smoothstep(far0 - 3.0, far0 + 2.0, s), b1 = 1.0 - smoothstep(far1 - 3.0, far1 + 2.0, s);
         return float3(max(b0 * (1.0 - smoothstep(0.10, 0.24, f + 0.16 * torn)), b1 * smoothstep(0.865, 0.905, f + 0.08 * torn)), b0 * exp(-max(f - 0.14, 0.0) / 0.34), b1 * smoothstep(0.76, 0.86, f) * (1.0 - smoothstep(0.865, 0.905, f))); }
@@ -1131,7 +1131,13 @@ final class Playback {
         if (s > 170.0) { const float3 o = co_open(v, p, dx0, dy0, way, far0 * len, s, 0.0, seen, zone, u, map, waves); return float4(clamp(o, 0.0, 1.0), zone); }
         if (up > 0.02) { const float back = min(up / down, 0.75 * far0); const float2 m1 = co_map(p - v.xy * back, coast); const float ds = (s - m1.x) / back, dz = (zone - m1.y) / back; float b = 0.0;
             if (s < 0.0) { for (int k = 0; k < 4; k++) b = min((co_land(s - ds * b) - 0.1) / down, back); }
-            else { const float step1 = 1.5 / (9.0 * down), pix = max(length(dx0), length(dy0)) * down; b = 1.5 / down; float over = 1.5, before = 9.0; for (int k = 0; k < 9; k++) { const float nb = b - step1, h = co_high(p - v.xy * nb, s - ds * nb, t), o = nb * down - h; if (over < pix && over <= before && over <= o) { edge1 = 1.0 - over / pix; back1 = b; } if (o <= 0.0) { b = nb + step1 * clamp(-o / max(over - o, 1e-4), 0.0, 1.0); break; } before = over; b = nb; over = o; } b = max(b, 0.0); if (edge1 > 0.0) { p1 = p - v.xy * back1; s1 = s - ds * back1; } }
+            else {          // (down from a metre and a half until a wave stands in the way; how high each of the four waves is that can, and how the shore wanders, are asked once)
+                const float B = 1.5 / down, step1 = B / 9.0, pix = max(length(dx0), length(dy0)) * down; const float2 pb = p - v.xy * B; const float sb = s - ds * B, wa = co_way(p, s, t) - co_out(s), wb = co_way(pb, sb, t) - co_out(sb), za = co_size(s), zb = co_size(sb), low = floor(min(wa + co_out(s), wb + co_out(sb)));
+                const float2 pm = p - v.xy * (0.35 * B); const float4 tall = float4(0.30 + co_much(pm, low, 26.0), 0.30 + co_much(pm, low + 1.0, 26.0), 0.30 + co_much(pm, low + 2.0, 26.0), 0.30 + co_much(pm, low + 3.0, 26.0));
+                b = B; float over = 1.5, before = 9.0;
+                for (int k = 0; k < 9; k++) { const float nb = b - step1, e = nb / B, wn = mix(wa, wb, e) + co_out(s - ds * nb), m = floor(wn), f = wn - m, a1 = f / 0.15, a2 = (1.0 - f) / 0.075; const int j = clamp(int(m - low), 0, 2); const float h = mix(za, zb, e) * (tall[j] * exp(-a1 * a1) + tall[j + 1] * exp(-a2 * a2)), o = nb * down - h;
+                    if (over < pix && over <= before && over <= o) { edge1 = 1.0 - over / pix; back1 = b; } if (o <= 0.0) { b = nb + step1 * clamp(-o / max(over - o, 1e-4), 0.0, 1.0); break; } before = over; b = nb; over = o; }
+                b = max(b, 0.0); if (edge1 > 0.0) { p1 = p - v.xy * back1; s1 = s - ds * back1; } }
             s -= ds * b; zone -= dz * b; far -= b; p -= v.xy * b; }
         const float2 dx = dx0 * (far / far0), dy = dy0 * (far / far0); const float out = far * len, foot = max(length(dx), length(dy)); if (zone <= 0.004) return float4(0.0);
         constexpr sampler gs(filter::linear, mip_filter::linear, address::repeat, max_anisotropy(8)); const float3 sky = float3(0.655, 0.735, 0.820); const float graze = 1.0 - down / length(v), g2 = graze * graze, mirror = 0.02 + 0.98 * g2 * g2 * graze;
@@ -1154,7 +1160,7 @@ final class Playback {
             c = mix(c, float3(0.045, 0.375, 0.375) + 0.20 * c, clamp(1.5 * front, 0.0, 0.80)); c += float3(0.16, 0.20, 0.18) * clamp(crest, 0.0, 0.6);
             // where it breaks: here far out, there only on the sand; what it leaves is torn into lace and drifts until the next one comes
             const float torn = 0.35 * (lace2 - 0.5); const float3 br = co_break(p, s, f, m, torn); const float old = 0.26 * smoothstep(0.45, 0.8, broad) * (1.0 - smoothstep(45.0, 80.0, s)) + 0.30 * (1.0 - smoothstep(0.0, 5.0, s)), cover = max(max(br.x * 1.12, br.y), old);
-            white = smoothstep(-soft1, soft1, lace - 1.0 + cover) * smoothstep(0.02, 0.14, cover); c *= 1.0 - 0.22 * br.z; if (br.x > 0.02) white *= 1.0 - 0.24 * smoothstep(0.86, 0.95, f) * (1.35 - lace);
+            white = smoothstep(-soft1, soft1, lace - 1.0 + cover) * smoothstep(0.02, 0.14, cover); c *= 1.0 - 0.22 * br.z; if (br.x > 0.02) white *= 1.0 - 0.42 * smoothstep(0.86, 0.95, f) * (1.15 - lace);
             if (edge1 > 0.0) { const float w1 = co_way(p1, s1, t), m1 = floor(w1); const float3 b1 = co_break(p1, s1, w1 - m1, m1, torn); c = mix(c, float3(0.42, 0.70, 0.69), 0.6 * edge1); white = max(white, edge1 * b1.x); } }
         c = mix(c, float3(0.945, 0.958, 0.962) * mix(float3(0.62, 0.67, 0.75), float3(1.0), shade), clamp(white, 0.0, 0.96));
         return float4(clamp(c, 0.0, 1.0), zone); }
