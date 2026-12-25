@@ -2258,7 +2258,7 @@ final class DriveMode {
             if routeIndex >= route.points.count - 20 { let shots = shotCount; reset(at: startPoint()); shotCount = shots; laps += 1; needsGround = true }
         }
         let atLine: Bool = !waiting && SL.menu && SLFlow.shared.holding && SLFlow.shared.phase == .countdown; car.revs = lineRevs ? 1 : (atLine ? th : 0)
-        if waiting || (SL.menu && SLFlow.shared.holding) { th = 0; br = 1 }
+        if waiting || (SL.menu && SLFlow.shared.holding) { th = 0; br = !waiting && SLFlow.shared.rollsOut ? 0.42 : 1 }
         let rounds: Bool = Playback.shared?.ends != nil && Playback.drawnOnce && !LaunchArgs.all.contains("-sprint")          // (-sprint: a stop at the line, as before)
         if !auto, !placed, Playback.shared?.ends != nil { placed = true; if abs(car.u) < 0.5, DriveMode.startIndex == nil, !LaunchArgs.all.contains("-start-m") { reset(at: startPoint()); needsGround = true } }
         if lapShown > 0 { lapShown -= Double(dt) }
