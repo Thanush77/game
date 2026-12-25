@@ -54,6 +54,7 @@
 //   -gpu-rank            where the nearest picture does not see a place, the next nearest that does is shown, not five of them mixed evenly: sharper, and the farther ones are shaded where nobody else sees
 // At speed (25 December, second round); each by itself, -gpu2-old: all of these as before:
 //   -no-few-car, -no-kept-sun, -no-half-lit   the live car: every triangle; its own shadow's map in every frame; the sun's shadow looked up on its dark side too (Real.swift; there -car-full, -car-sun-each, -no-wheel-mark)
+//   -look X              the finished picture's film (lk_frag: deeper shade, softer clouds, warm sun against cool shade): 1, 0 without, as before 25 December, 21:00
 //   -move-once           a moved frame is looked up in the old one and smeared in one go: hairs beside trunks, dotted crowns, as before 25 December, 21:00 (now one after the other: sm_move, sm_smear2; the smear looks twice as often where it crosses edges)
 //   -no-small-smear      the shutter's smear is worked out for every pixel of the screen (now: on as many as the scenery was drawn with, then laid in: sm_smear, sm_lay). Without it neither of the next two
 //   -no-way-rate         the scenery of the road's two views with every pixel at the frame's edges too, where the smear hides them (Rate.swift)
@@ -183,6 +184,8 @@ final class Playback {
     /// -leaves X: how much darker leaves are (0.30; 0: as the pictures are).
     private static let leaves: String = leavesSay + (LaunchArgs.all.contains("-sea-loose") ? "#define SEA_LOOSE true\n" : "")
     private static let leavesSay: String = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-leaves"), k + 1 < a.count, let x = Double(a[k + 1]), x >= 0, x <= 0.8 else { return "" }; return String(format: "#define LEAF_DARK %.3fh\n", x) }()
+    /// -look X: how much of the film's curve and colours (lk_frag) the finished picture gets (1; 0: as the pictures are).
+    private static let look: Float = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-look"), k + 1 < a.count, let x = Float(a[k + 1]) else { return 1 }; return max(0, min(1.5, x)) }()
     static let source = """
     #include <metal_stdlib>
     using namespace metal;
@@ -267,6 +270,16 @@ final class Playback {
     static inline half3 lf_dark(half3 c) {
         half g = max(c.g, 0.02h), leaf = smoothstep(0.04h, 0.22h, (c.g - c.b) / g) * smoothstep(-0.06h, 0.06h, (c.g - c.r) / g); half3 o = c * (1.0h - leaf * LEAF_DARK * (0.45h + 0.55h * smoothstep(0.10h, 0.55h, c.g)));
         o = mix(o, half3(dot(o, half3(0.25h, 0.60h, 0.15h))), leaf * LEAF_DARK * 0.5h); return o; }
+    // ---- The film the finished picture is laid on (25 December, evening: Andrew, 19:52, "a more massive upgrade for the graphics"). One look at the pixel in the tile, when scenery, asphalt, shadows, smoke and car are there and before the instruments: all of
+    // them, however they were drawn, get the same. Against a photograph of such a road ours was milky: asphalt in the sun at 52 % grey, the sky at 68 %, the jungle's inside lit like its leaves. Now: shade deeper but not black (0.20 -> 0.16, 0.07 -> 0.06),
+    // asphalt a little darker, the lightest tenth of the clouds held back so that they keep their folds, sunlit things a touch warmer, shade a touch cooler, blue sky and water deeper, leaves no greener than they were. What was white stays white.
+    // k: the curve over its own brightness (0.95 y (1-y) (y - 0.62) y / (y + 0.12) less a small dent under the clouds' light), as five products. In half precision off by less than half a step of the screen. -look X (0: as before)
+    fragment PBA lk_frag(PBF in [[stage_in]], constant float4 &much [[buffer(1)]], half4 now [[color(0)]]) {
+        half3 c = now.rgb; half y = dot(c, half3(0.25h, 0.62h, 0.13h)), u = 2.0h * y - 1.0h, k = ((((-0.2773h * u + 0.2986h) * u + 0.1406h) * u - 0.2640h) * u + 0.1522h) * u + 0.9509h, br = c.b - c.r;
+        half shade = saturate(1.125h - 2.5h * y), lit = saturate(2.2h * y - 0.65h) * saturate(0.4h - 5.0h * br) * (1.0h - 0.5h * saturate(6.0h * y - 4.9h)), sky = saturate(6.0h * br - 0.35h) * saturate(4.0h * y - 1.4h), leaf = saturate(6.0h * (c.g - max(c.r, c.b))); shade *= shade;
+        half3 o = c * (k * (1.0h - 0.05h * sky)) * (half3(1.0h) + shade * half3(-0.045h, -0.005h, 0.05h) + lit * half3(0.035h, 0.0h, -0.05h)); half l = dot(o, half3(0.25h, 0.62h, 0.13h));
+        o = saturate(l + (o - l) * (1.10h + 0.12h * sky - 0.20h * leaf)); half grain = half((fract(52.9829189 * fract(dot(floor(in.position.xy), float2(0.06711056, 0.00583715)))) - 0.5) / 255.0);          // (half a step of the screen to and fro: no bands in the sky)
+        PBA r; r.colour = float4(float3(c + half(much.x) * (o + grain - c)), 1.0); return r; }
     // the two views, read back from the tile and mixed (no copy, no second pass; m.y below 0: straight onto the screen, nothing comes after)
     fragment PBA pb_mix(PBF in [[stage_in]], constant float4 &m [[buffer(1)]], float4 a [[color(0)]], float4 b [[color(1)]]) {
         float wa = (1.0 - m.x + 0.03) * a.a * a.a, wb = (m.x + 0.03) * b.a * b.a; PBA o; o.colour = float4((a.rgb * wa + b.rgb * wb) / max(wa + wb, 1e-9), 1.0); if (m.y < 0.0) o.colour.rgb = float3(lf_dark(half3(o.colour.rgb))); return o;
@@ -1713,7 +1726,7 @@ final class Playback {
     private func warmRest(_ format: MTLPixelFormat) {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             self?.smearWarm(format)
-            let plain: [(String, String)] = [("pb_vert", "pba_frag"), ("pb_vert", "pbb_frag"), ("pb_full", "pb_mix"), ("pb_vert", "pba_cut"), ("pb_vert", "pbb_cut"), ("pb_full", "pb_blur"), ("pb_full", "pb_lay"), ("pb_full", "rg_mix"), ("pb_full", "pm_copy"), ("pb_full", "pm_mix"), ("py_vert", "py_frag"), ("as_vert", "as_frag"), ("ws_vert", "ws_frag"), ("ws_vert", "ws_other")]
+            let plain: [(String, String)] = [("pb_vert", "pba_frag"), ("pb_vert", "pbb_frag"), ("pb_full", "pb_mix"), ("pb_vert", "pba_cut"), ("pb_vert", "pbb_cut"), ("pb_full", "pb_blur"), ("pb_full", "pb_lay"), ("pb_full", "rg_mix"), ("pb_full", "pm_copy"), ("pb_full", "pm_mix"), ("py_vert", "py_frag"), ("as_vert", "as_frag"), ("ws_vert", "ws_frag"), ("ws_vert", "ws_other"), ("pb_full", "lk_frag")]
             let laid: [(String, String)] = [("pm_vert", "pm_a"), ("pm_vert", "pm_b"), ("pk_vert", "rk_a"), ("pk_vert", "rk_b"), ("pk_vert", "pk_frag"), ("pu_vert", "pu_frag")]
             for n in plain { _ = self?.pipe(n.0, n.1, format) }
             for n in laid { _ = self?.pipe(n.0, n.1, format, blend: 1) }
@@ -2158,6 +2171,9 @@ final class Playback {
         if !solidNow, turnNow != nil { encodeTurn(enc, vp: vp, carNow: carNow, format: format) }
         if let t = traces, t.smoke.count > 0 { t.air(enc, vp: vp, eye: lastPlace, car: carNow.0, yaw: carNow.1, sun: carShadow?.sun ?? SIMD3<Float>(0, 0, 1), front: true, deep: deep, light: sunThere(carNow.0)) }
         if !livedIn, over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }
+        if Playback.look > 0, let p = pipe("pb_full", "lk_frag", format) {          // (scenery and car together, before the instruments)
+            var much = SIMD4<Float>(Playback.look, 0, 0, 0); enc.setRenderPipelineState(p); enc.setDepthStencilState(dn); enc.setFragmentBytes(&much, length: 16, index: 1); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+        }
         if let more = over, let f = farthest(format) {
             // the rest of the frame in the same pass: the depth is put back to the farthest first, as a pass of its own would have it
             enc.setRenderPipelineState(f); enc.setDepthStencilState(depthFar); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
