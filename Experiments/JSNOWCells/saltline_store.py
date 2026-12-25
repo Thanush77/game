@@ -5,7 +5,8 @@ same packs), getting everything back after a fresh clone (restore_mac.sh), and c
   saltline_store.py list STREAM OUT.json       the list of a level folder on this Mac (goes into the app; hashes are kept beside STREAM, so a second time is quick)
   saltline_store.py check STREAM [LIST] [quick]  what is missing or different against the list in git (quick: sizes alone)
   saltline_store.py restore STREAM [LIST] [GROUP ...]   fetches what is missing from the repository's branches, checks every file, keeps what is there
-  saltline_store.py cloud OUT.json.gz          makes the list in git from the branches themselves (hashes 5 GB on the way through, keeps nothing on the disk)
+  saltline_store.py cloud OUT.json.gz          makes the list in git from the branches themselves (hashes 5 GB on the way through, keeps nothing on the disk);
+                                               over a list that is there only the branches that have changed are read. After any push to one of those branches: run it, commit the list
 
 LIST: Experiments/JSNOWCells/store/<level>.json.gz. GROUP: small, car, playback, ring. Nothing is ever deleted; a wrong file is replaced only by a right one."""
 import concurrent.futures, gzip, hashlib, json, os, re, shutil, subprocess, sys, tarfile, tempfile, time
@@ -127,13 +128,23 @@ def tree(ref): return [(x['path'], x['size']) for x in json.loads(curl(f'https:/
 
 def heads(pattern):
     r = subprocess.run(['git', 'ls-remote', f'https://github.com/{REPO}.git', f'refs/heads/{pattern}'], capture_output=True, text=True, check=True).stdout.split()
-    return sorted(b[len('refs/heads/'):] for b in r if b.startswith('refs/heads/'))
+    for c, b in zip(r[::2], r[1::2]): COMMITS[b[len('refs/heads/'):]] = c
+    return sorted(b[len('refs/heads/'):] for b in r[1::2])
+
+
+COMMITS = {}          # (branch: the commit it stands at)
 
 
 def cloud(out):
-    order_ = heads(f'saltline-kmp-{CARS}-*') + heads(f'saltline-kmp-{VIEWS}-*') + [CAR_FILES]; rings = [b for k in RINGS.split() for b in heads(f'saltline-ringp-{k}-*')]
-    index_at = tempfile.mkdtemp(prefix='saltline-index-'); found = {}
+    order_ = heads(f'saltline-kmp-{CARS}-*') + heads(f'saltline-kmp-{VIEWS}-*') + heads(CAR_FILES); rings = [b for k in RINGS.split() for b in heads(f'saltline-ringp-{k}-*')]
+    index_at = tempfile.mkdtemp(prefix='saltline-index-'); found = {}; same = {}; old = read_list(out) if os.path.exists(out) else {}
+    if old.get('look360Km') == RINGS and old.get('playbackKm') == VIEWS:
+        same = {b for b in order_ + rings if old.get('commits', {}).get(b) == COMMITS[b] and not b.startswith('saltline-ringp-')} | ({b for b in rings} if all(old.get('commits', {}).get(b) == COMMITS[b] for b in rings) else set())
+    kept = {}
+    for f in old.get('files', []): kept.setdefault(f[3], {})[f[0]] = (f[1], f[2])
+    print(len(same), 'of', len(order_ + rings), 'branches as they were')
     def one(b):
+        if b in same: return kept.get(b, {})
         got = {}
         def take(p, size, r):
             q = place(p); data = hashlib.sha256(); whole = b''
@@ -142,7 +153,7 @@ def cloud(out):
                 if p == 'ring/index.json': whole += part
             if p == 'ring/index.json': Path(index_at, 'got-' + b + '.json').write_bytes(whole); return
             if group(q): got[q] = (size, data.hexdigest())
-        if not branch_tar('refs/heads/' + b, take): raise SystemExit('could not read ' + b)
+        if not branch_tar(COMMITS[b], take): raise SystemExit('could not read ' + b)
         return got
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
         for k, (b, got) in enumerate(zip(order_ + rings, pool.map(one, order_ + rings))):
@@ -150,13 +161,13 @@ def cloud(out):
                 if b.startswith('saltline-kmp-' + CARS) and re.match(r'playback/(v|index)', p): continue
                 if b.startswith('saltline-kmp-' + VIEWS) and p.endswith('index.json'): continue
                 found[p] = (n, h, b)
-            print(k + 1, b, len(got), flush=True)
-    for p in {p for p in found if p.startswith('playback-ring/')}: Path(index_at, p.rsplit('/', 1)[1]).touch()          # (empty: the join only looks at the names)
-    subprocess.run([sys.executable, HERE.parent / 'SaltlineBake/playback/ring.py', 'join', f'https://github.com/{REPO}.git', RINGS, index_at], check=True)
-    left = {f'playback-ring/{f}' for f in os.listdir(index_at)}; found = {p: v for p, v in found.items() if not p.startswith('playback-ring/') or p in left}
-    ix = Path(index_at, 'index.json'); found['playback-ring/index.json'] = (ix.stat().st_size, sha(ix), 'join'); shutil.rmtree(index_at)
-    parts = {}
-    for p, n in tree(STREAM_SHA):
+            if b not in same: print(k + 1, b, len(got), flush=True)
+    if rings and rings[0] in same: found['playback-ring/index.json'] = (*kept['join']['playback-ring/index.json'], 'join')
+    else: join_here(found, index_at)
+    shutil.rmtree(index_at); parts = {}
+    old_small = [f for f in old.get('files', []) if f[3].startswith('level:')] if old.get('streamSha') == STREAM_SHA else []
+    for f in old_small: found[f[0]] = tuple(f[1:4])
+    for p, n in ([] if old_small else tree(STREAM_SHA)):
         q = re.sub(r'\.part\d+$', '', place(p))
         if p.startswith('saltline.stream/') and group(q) == 'small': parts.setdefault(q, []).append(p)
     for q, ps in parts.items():
@@ -164,7 +175,16 @@ def cloud(out):
         for p in sorted(ps):
             d = piece(p); h.update(d); n += len(d)
         found[q] = (n, h.hexdigest(), 'level:' + ' '.join(sorted(ps)))
-    write_list(out, 'saltline' + STREAM_SHA[:7], found, dict(made=time.strftime('%Y-%m-%d'), streamSha=STREAM_SHA, playbackKm=VIEWS, look360Km=RINGS, rings=rings)); print('files', len(found), sum(v[0] for v in found.values()), 'bytes')
+    write_list(out, 'saltline' + STREAM_SHA[:7], found, dict(made=time.strftime('%Y-%m-%d'), streamSha=STREAM_SHA, playbackKm=VIEWS, look360Km=RINGS, rings=rings, commits={b: COMMITS[b] for b in order_ + rings})); print('files', len(found), sum(v[0] for v in found.values()), 'bytes')
+
+
+def join_here(found, index_at):
+    """The ring's index.json as ring.py join makes it on the Mac, from the branches' own ones; pictures no index names are left out of found."""
+    for p in {p for p in found if p.startswith('playback-ring/')}: Path(index_at, p.rsplit('/', 1)[1]).touch()          # (empty: the join only looks at the names)
+    subprocess.run([sys.executable, HERE.parent / 'SaltlineBake/playback/ring.py', 'join', f'https://github.com/{REPO}.git', RINGS, index_at], check=True)
+    left = {f'playback-ring/{f}' for f in os.listdir(index_at)}
+    for p in [p for p in found if p.startswith('playback-ring/') and p not in left]: del found[p]
+    ix = Path(index_at, 'index.json'); found['playback-ring/index.json'] = (ix.stat().st_size, sha(ix), 'join')
 
 
 def piece(p):
@@ -208,7 +228,8 @@ def restore(stream, lst, only=GROUPS):
             if p == 'ring/index.json' and 'ring' in only:
                 m = stream / 'playback-ring' / f'got-{b}.json'; m.parent.mkdir(parents=True, exist_ok=True); m.write_bytes(r.read()); return
             if q in by[b] and q in bad: keep(q, iter(lambda: r.read(1 << 20), b''))
-        if not branch_tar('refs/heads/' + b, take): print('  could not be fetched:', b)
+        # (the very commit the list was made from: a branch may have been written anew since)
+        if not branch_tar(lst.get('commits', {}).get(b) or 'refs/heads/' + b, take): print('  could not be fetched:', b)
     if 'ring' in only and not any(p.startswith('playback-ring/') and p != 'playback-ring/index.json' for p in bad):
         ring = stream / 'playback-ring'; subprocess.run([sys.executable, str(HERE.parent / 'SaltlineBake/playback/ring.py'), 'join', f'https://github.com/{REPO}.git', lst['look360Km'], str(ring)], check=True)
         if sha(ring / 'index.json') == want['playback-ring/index.json'][2]: bad.discard('playback-ring/index.json')

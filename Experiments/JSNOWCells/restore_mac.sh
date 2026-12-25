@@ -48,8 +48,8 @@ for n, v in (('STREAM_SHA', l['streamSha']), ('PLAYBACK_KM', l['playbackKm']), (
 P
   cp -n "$KEEP"/phone/*-on-phone-*.txt "$PHONE/" 2>/dev/null
   if [ -d "$KEEP/$LEVEL.stream" ] && [ ! -d "$STREAM" ]; then clone "$KEEP/$LEVEL.stream" "$STREAM" && say back "the kept game files"; fi
-  python3 "$HERE/saltline_store.py" restore "$STREAM" "$LIST" || exit $?
-  touch "$STREAM/.complete"          # (run_saltline.sh then does not fetch the small files again)
+  python3 "$HERE/saltline_store.py" restore "$STREAM" "$LIST" || say note "not all of the game's files came: start restore_mac.sh again, it goes on from here"
+  [ -f "$STREAM/base.jsnw" ] && touch "$STREAM/.complete"          # (run_saltline.sh then does not fetch the small files again)
   # the Telegram app keys, where run_saltline.sh looks for them
   if [ -f "$KEEP/TelegramConfig.plist" ] && ! ls "$HERE"/Data-before-saltline-*/TelegramConfig.plist > /dev/null 2>&1; then mkdir -p "$HERE/Data-before-saltline-kept" && cp "$KEEP/TelegramConfig.plist" "$HERE/Data-before-saltline-kept/" && chmod 600 "$HERE/Data-before-saltline-kept/TelegramConfig.plist"; fi
   if [ -d "$KEEP/HALLOW.app" ] && [ ! -d "$ROOT/$HALLOW" ]; then mkdir -p "$(dirname "$ROOT/$HALLOW")" && clone "$KEEP/HALLOW.app" "$ROOT/$HALLOW"; fi

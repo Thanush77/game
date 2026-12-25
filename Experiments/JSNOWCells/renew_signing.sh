@@ -10,16 +10,17 @@ python3 $HERE/signing.py state $BUNDLE; OLD=$(python3 $HERE/signing.py pick $BUN
 if [[ $1 != now && -n $OLD ]]; then
   python3 -c "import sys,datetime as D;sys.path.insert(0,sys.argv[1]);import signing;sys.exit(0 if (signing.mine(sys.argv[2])[-1][0]-D.datetime.now(D.timezone.utc)).days>=3 else 1)" $HERE $BUNDLE && { echo "nothing to do yet"; exit 0 }
 fi
+PROJECT=$HERE/JSNOWCells.xcodeproj; SCHEME=JSNOWCells; [[ $BUNDLE == local.HaloCubeNode ]] && { PROJECT=$ROOT/PCGameRuntime.xcodeproj; SCHEME=PCGameRuntime }      # (HALLOW's own rights stand in its own project; it does not build any more, but the profile comes first)
+[[ -d $HERE/Data ]] || { mkdir -p $HERE/Data; touch $HERE/Data/.saltline }          # (a Data folder that is there is left as it is)
 mkdir -p $KEEP $HERE/Data/games $HERE/Data/brutal.stream; LOG=$KEEP/renew-$(date +%Y%m%d-%H%M%S).log
 # (the project names these files; they are there after any build)
 [[ -f $HERE/Data/launch-args.txt ]] || echo > $HERE/Data/launch-args.txt
 [[ -f $HERE/Data/TelegramConfig.plist ]] || print -r -- '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict/></plist>' > $HERE/Data/TelegramConfig.plist
-[[ -f $HERE/Data/.saltline ]] || touch $HERE/Data/.saltline
 # the old profiles are laid aside, not deleted: while Xcode sees one that is still valid it makes no new one
 typeset -a ASIDE; for p in ${(f)"$(python3 -c "import sys;sys.path.insert(0,sys.argv[1]);import signing;print('\n'.join(p for _,p in signing.mine(sys.argv[2])))" $HERE $BUNDLE)"}; do [[ -n $p ]] && mv $p $KEEP/ && ASIDE+=($p); done
 echo "asking Apple for a new one through Xcode (one to five minutes)"
-xcodebuild -project $HERE/JSNOWCells.xcodeproj -scheme JSNOWCells -configuration Release -destination "id=$DEVICE" -derivedDataPath ${TMPDIR:-/tmp}/jsnow-cells-signing \
-  -allowProvisioningUpdates -allowProvisioningDeviceRegistration PRODUCT_BUNDLE_IDENTIFIER=$BUNDLE build > $LOG 2>&1 &
+xcodebuild -project $PROJECT -scheme $SCHEME -configuration Release -destination "id=$DEVICE" -derivedDataPath ${TMPDIR:-/tmp}/jsnow-cells-signing \
+  -allowProvisioningUpdates -allowProvisioningDeviceRegistration build > $LOG 2>&1 &
 X=$!; NEW=""
 for i in {1..100}; do sleep 3; NEW=$(python3 $HERE/signing.py pick $BUNDLE 2>/dev/null); [[ -n $NEW ]] && break; kill -0 $X 2>/dev/null || { NEW=$(python3 $HERE/signing.py pick $BUNDLE 2>/dev/null); break }; done
 kill $X 2>/dev/null; wait $X 2>/dev/null          # (only the profile was wanted, not this build)

@@ -79,7 +79,7 @@ final class SLStore: ObservableObject {
             }
         }
     }
-    func stop() { lock.lock(); halt = true; lock.unlock(); note = "Stopping" }
+    func stop() { lock.lock(); halt = true; lock.unlock(); note = "Stopping when the packs under way are through" }
     /// The list that the Mac laid beside the files (run_saltline.sh, saltline_store.py): what the game is made of. Without one the app makes its own of what lies there.
     private var known: SLFiles.List? {
         guard let u = SLWhere.folder(level)?.appendingPathComponent("saltline-store.json"), let d = try? Data(contentsOf: u), let l = SLFiles.read(d), l.level == level else { return nil }; return l
