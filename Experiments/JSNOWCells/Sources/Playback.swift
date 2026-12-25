@@ -2620,7 +2620,17 @@ final class Playback {
     private func rateFor(_ open: Float, _ target: MTLTexture) -> RoadRate.Step? {
         if !ratesAsked { ratesAsked = true; let w: Int = target.width, h: Int = target.height, d: MTLDevice = device; DispatchQueue.global(qos: .utility).async { [weak self] in let r = RoadRate(device: d, wide: w, high: h); guard let me = self else { return }; me.lock.lock(); me.rates = r; me.lock.unlock() } }
         lock.lock(); let have: RoadRate? = rates; lock.unlock(); guard let r = have else { rateNow = -1; return nil }
-        rateNow = r.choose(open, before: rateNow); return rateNow >= 0 ? r.steps[rateNow] : nil
+        rateNow = r.choose(open * warmWay(), before: rateNow); return rateNow >= 0 ? r.steps[rateNow] : nil
+    }
+    /// 120 frames a second straight ahead on a warm phone (26 December): after a minute at 294 km/h the iPhone takes its chip's clock down, a frame rose from 8.4 to 12 ms and one in seven came late. Looking round the scenery then gets a step coarser (ease);
+    /// straight ahead nothing gave way. Now the frame's edges do, where the shutter smears: the smaller maps are taken sooner. The middle, where the road runs to, keeps every pixel. -no-warm-way: as before
+    private static let warms: [Float] = [1, 1.65, 2.6, 4.2]; private var warmNow = 0, warmOver: Double = 0, warmUnder: Double = 0, warmAt: Double = 0, warmBad: Double = 0; private let noWarm: Bool = LaunchArgs.all.contains("-no-warm-way")
+    private func warmWay() -> Float {
+        if noWarm || costRun || gpuCost { return 1 }
+        let now: Double = CACurrentMediaTime(), dt: Double = min(0.1, now - warmAt); warmAt = now; lock.lock(); let ms: Double = gpuLately; lock.unlock(); if ms <= 0 || dt <= 0 { return Playback.warms[warmNow] }
+        warmOver = ms > 8.6 ? warmOver + dt : 0; warmUnder = ms < 6.4 ? warmUnder + dt : 0
+        if warmOver > 0.5, warmNow < Playback.warms.count - 1 { warmNow += 1; warmOver = -0.5; warmBad = now } else if warmUnder > 4, warmNow > 0, now - warmBad > 20 { warmNow -= 1; warmUnder = 0 }
+        return Playback.warms[warmNow]
     }
     /// The scenery's own picture and depth, as large as the frame: made once, the first time the car is fast.
     private func blurRoom(_ target: MTLTexture) -> Bool {
@@ -3653,7 +3663,7 @@ final class Playback {
         out["gpuAllocatedMB"] = device.currentAllocatedSize / 1_000_000; if let m = meter { out["gpu"] = m.status(ways.map { $0.name }, plain: gpuAll.at(0.5)) }
         if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "why": ["turned": whyRing.0, "tipped": whyRing.1, "beside": whyRing.2, "off": whyRing.3] as [String: Int], "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
         if let r = real { out["carWork"] = ["lists": CarLess.says, "trianglesNow": r.sentTriangles, "forItsShadow": r.sunTriangles, "shadowMaps": r.sunMaps, "framesOfTheWhole": r.wholeFrames] as [String: Any] }
-        let maps: String = rates?.says ?? "none"; out["wayWork"] = ["maps": maps, "mapNow": rateShown, "sceneryNow": "\(shotSize.0) x \(shotSize.1)"] as [String: Any]
+        let maps: String = rates?.says ?? "none"; out["wayWork"] = ["maps": maps, "mapNow": rateShown, "warm": warmNow, "sceneryNow": "\(shotSize.0) x \(shotSize.1)"] as [String: Any]
         out["roadSheet"] = roadSheet?.says ?? "none"; out["asphalt"] = asphalt?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0, "carKept": carKept, "sceneryKept": restKept] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["tagsMissing"] = tagsMissing; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns; out["sceneryMoved"] = ["frames": movedFrames, "late": notMoved.0, "pastTheRim": notMoved.1] as [String: Int]
         out["loading"] = loading
         out["tyres"] = TyreTraces.shared?.status ?? ["says": "off"]
