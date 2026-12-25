@@ -219,8 +219,10 @@ final class Playback {
     }
     // The clouds' shadows go over land, road and sea with the wind (24 December, 21:20): how much of the sun a cloud takes there; and a colour under it: what the sun lit goes dark and a little blue, what lay in the shade stays
     static inline float cl_cloud(float2 p, float t) { p -= float2(6.2, 4.4) * t; float n = sin(0.023 * p.x + 1.4 * sin(0.017 * p.y + 0.6)) + sin(0.027 * p.y - 1.2 * sin(0.019 * p.x + 1.9)) + 0.45 * sin(0.071 * p.x + 0.053 * p.y + 1.1 * sin(0.041 * p.y)); return smoothstep(0.35, 1.25, n); }
+    // (Andrew, 25 December, 10:59: "unwanted shadows on the street". No cloud that throws them can be seen from the road, and at 300 km/h the car ran through a dark patch every second. So they lie only on what is far: the hills and the open sea; far: metres from the camera, k: how much they take, 2 more: everywhere, as before)
+    static inline float cl_take(float2 p, float far, float k, float t) { float a = k >= 2.0 ? k - 2.0 : k * smoothstep(80.0, 260.0, far); return a > 0.0 ? a * cl_cloud(p, t) : 0.0; }
     static inline half3 cl_on(half3 c, half k) { half m = max(c.r, max(c.g, c.b)); return c * mix(half3(1.0h), half3(0.60h, 0.635h, 0.69h), k * smoothstep(0.10h, 0.40h, m)); }
-    static inline half cl_at(float2 uv, float h, constant PBU &u) { if (u.q.y < 1.5 || u.q.w <= 0.0 || h < 8e-4) return 0.0h; float3 dir = u.forward.xyz + u.right.xyz * ((uv.x * 2.0 - 1.0) * u.size.z) - u.up.xyz * ((uv.y * 2.0 - 1.0) * u.size.w); return half(u.q.w * cl_cloud(u.pos.xy / 39.3700787 + dir.xy / h, u.r.x)); }
+    static inline half cl_at(float2 uv, float h, constant PBU &u) { if (u.q.y < 1.5 || u.q.w <= 0.0 || h < 8e-4) return 0.0h; float3 dir = u.forward.xyz + u.right.xyz * ((uv.x * 2.0 - 1.0) * u.size.z) - u.up.xyz * ((uv.y * 2.0 - 1.0) * u.size.w); return half(cl_take(u.pos.xy / 39.3700787 + dir.xy / h, length(dir) / h, u.q.w, u.r.x)); }
     // The sea lives (24 December, 21:00; before it moved by less than a pixel): the picture's own waves and foam roll toward the shore, twice over and fading into one another, so that they never jump back;
     // swells of five lengths run through it at the speed water gives them, each only where a pixel is fine enough to show it. What is not water in the picture (boats, buoys, grass before it) stays. u.r.w: how strong
     static inline float pb_wet(float3 c) { return max(smoothstep(0.03, 0.10, c.b - c.r), smoothstep(0.70, 0.85, min(c.r, min(c.g, c.b)))); }
@@ -243,7 +245,7 @@ final class Playback {
             float al = dot(p, float2(-r.y, r.x)), on = kk * dot(p, r), th = on - sp + w[k].w + 1.1 * sin(0.23 * kk * al + 1.3 * r0 + w[k].w) + 0.9 * r0;
             float group = 0.5 + 0.5 * sin(0.31 * kk * al + 0.17 * th - 1.7 * r0 + w[k].w) * sin(0.13 * on - 0.35 * sp + 2.0 * r0); sum += w[k].y * shows * (0.25 + 1.1 * group) * (2.1 * exp(1.5 * (sin(th) - 1.0)) - 0.75); }
         c *= 1.0 + 0.15 * much * wet * clamp(sum, -1.5, 2.2); c = mix(c, float3(0.93, 0.96, 0.97), 0.45 * min(much, 1.0) * wet * smoothstep(1.45, 2.4, sum));
-        return half3(clamp(c, 0.0, 1.0)) * mix(half3(1.0h), half3(0.70h, 0.74h, 0.80h), half(u.q.y > 1.5 ? u.q.w * cl_cloud(p, t) : 0.0));
+        return half3(clamp(c, 0.0, 1.0)) * mix(half3(1.0h), half3(0.70h, 0.74h, 0.80h), half(u.q.y > 1.5 ? cl_take(p, far * length(d), u.q.w, t) : 0.0));
     }
     // (alpha: the square root of the trust, so that eight bits hold the small ones)
     fragment PBA pba_frag(PBV in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBA o; o.colour = float4(float3(pb_sea(in.uv, in.sea, u, pic, s)), sqrt(in.trust * pb_rim(in.uv))); return o; }
@@ -762,13 +764,16 @@ final class Playback {
     vertex RDV rd_vert(uint vid [[vertex_id]], const device RDC *c [[buffer(0)]], constant RDU &u [[buffer(1)]]) { RDV r; r.at = float3(c[vid].at); r.sl = float2(c[vid].sl); r.dir = float2(c[vid].dir); r.position = u.vp * float4(r.at * 39.3700787, 1.0); r.position.z = r.position.w - 9.6; return r; }
     struct SHR { half4 mean [[color(1)]]; half2 w [[color(3)]]; float depth [[depth(any)]]; };
     fragment SHR rd_frag(RDV in [[stage_in]], constant RDU &u [[buffer(1)]], texture2d_array<half> road [[texture(0)]]) {
-        constexpr sampler sm(filter::linear, mip_filter::linear, max_anisotropy(6), address::clamp_to_edge);
+        constexpr sampler sm(filter::linear, mip_filter::linear, max_anisotropy(16), address::clamp_to_edge);
         float3 d = in.at - u.eye.xyz; float far = length(d), grain = fract(52.9829189 * fract(dot(in.position.xy, float2(0.06711056, 0.00583715))));
         float2 uv = float2((in.sl.y - u.a.w) / u.b.x, (in.sl.x - u.a.x) / u.a.z), dx = dfdx(uv), dy = dfdy(uv);
         if (far > u.b.y * mix(0.6, 1.0, grain) || in.sl.y < -3.18 || in.sl.y > 6.85) discard_fragment();
         float k = clamp(floor((in.sl.x - u.a.x - 0.5 * (u.a.z - u.a.y)) / u.a.y), 0.0, float(road.get_array_size() - 1)); uv.y -= k * u.a.y / u.a.z; if (uv.y < 0.0 || uv.y > 1.0) discard_fragment();
         half3 c = road.sample(sm, uv, uint(k), gradient2d(dx, dy)).rgb; if (c.g < 0.02h) discard_fragment(); float2 way = normalize(in.dir);
-        float e = rg_sheen(d / far) - rg_sheen(float3(way * 0.943858, -0.330350)); c *= mix(half(clamp(exp(e), 0.7, 1.4)), 1.0h, smoothstep(0.50h, 0.80h, c.g)); if (u.b.w > 0.0) c = cl_on(c, half(u.b.w * cl_cloud(in.at.xy, u.b.z)));
+        float e = rg_sheen(d / far) - rg_sheen(float3(way * 0.943858, -0.330350));
+        // (the air before it, and what the sheen leaves over far out, so that the sheet and the pictures beyond it are one road: fitted to 330,000 places of road in 310 pictures; without it the sheet was 2 to 9 % darker there and less blue)
+        if (u.eye.w > 1.5) { float a = smoothstep(8.0, 30.0, far); e += a * (0.017 + d.x / far * (d.y < 0.0 ? 0.12 : 0.05) * d.y / far); c.b *= half(1.0 + 0.04 * a); }
+        c *= mix(half(clamp(exp(e), 0.7, 1.4)), 1.0h, smoothstep(0.50h, 0.80h, c.g)); if (u.b.w > 0.0) c = cl_on(c, half(cl_take(in.at.xy, far, u.b.w, u.b.z)));
         SHR o; o.mean = half4(c, 1024.0h); half near = sh_near(in.position.z); o.w = half2(near, 0.0h); o.depth = rd_depth(float(near)); return o; }
     // Who could not have seen a thing has no say about it (25 December). The nearest picture looks past a pole that stands just outside its own frame and shows the sea there; the pole, seen by one taken
     // further off, counted nought beside it: poles, trunks and posts were half see-through or gone while the camera was swung. So: what stands nearer than what is shown, at a place that no better picture has
@@ -847,7 +852,7 @@ final class Playback {
         float a = fract(t * 0.2 + 0.16 * sin(0.031 * p.x + 0.047 * p.y) + 0.12 * sin(0.083 * p.y - 0.061 * p.x + 1.0)), b = fract(a + 0.5), wa = 1.0 - abs(2.0 * a - 1.0); float2 gx = dx * u.place.zw, gy = dy * u.place.zw;
         float3 base = mix(float3(map.sample(sm, (p - to * (5.0 * (b - 0.5)) - u.place.xy) * u.place.zw, gradient2d(gx, gy)).rgb), float3(map.sample(sm, (p - to * (5.0 * (a - 0.5)) - u.place.xy) * u.place.zw, gradient2d(gx, gy)).rgb), wa);
         float known = smoothstep(-212.0, -180.0, p.x) * smoothstep(3442.0, 3455.0, p.y) * (1.0 - smoothstep(4540.0, 4558.0, p.y)); base = mix(seen, base, known * (1.0 - wt_own((u.eye.z - 0.1) / max(-v.z, 1e-5), u)));
-        float shade = u.live.y > 0.0 ? u.live.y * cl_cloud(p, t) : 0.0; float m = clamp(dot(slope, h) * 3.2, -1.0, 1.0); float3 c = live2 ? sw_colour(v, sw_waves(p, dx, dy, t, waves), base, shade) : m > 0.0 ? base * (1.0 - float3(0.45, 0.26, 0.20) * (0.75 * m)) : mix(base, float3(0.80, 0.87, 0.93), -0.42 * m);
+        float shade = u.live.y > 0.0 ? cl_take(p, length(p - u.eye.xy), u.live.y, t) : 0.0; float m = clamp(dot(slope, h) * 3.2, -1.0, 1.0); float3 c = live2 ? sw_colour(v, sw_waves(p, dx, dy, t, waves), base, shade) : m > 0.0 ? base * (1.0 - float3(0.45, 0.26, 0.20) * (0.75 * m)) : mix(base, float3(0.80, 0.87, 0.93), -0.42 * m);
         // the breakers: crests that run in, higher and whiter the nearer the shore; behind each a sheet of foam
         if (D < 36.0) { float n = sin(0.055 * p.y + 0.7 * sin(0.021 * p.y + 1.0)) + 0.5 * sin(0.17 * p.y + 0.09 * p.x + 0.2 * t), ph = 6.2831853 * (D / 15.0 + t / 6.2) + 1.3 * n, cr = exp(5.0 * (cos(ph) - 1.0)), grow = (1.0 - smoothstep(6.0, 34.0, D)) * smoothstep(-1.0, 4.0, D);
             float tear = 0.5 + 0.5 * sin(1.9 * p.y + 2.3 * sin(0.8 * p.x + t) + 1.1 * r1) * sin(0.63 * p.y - 1.4 * sin(1.3 * p.x - 0.6 * t) + 3.0 * r0), foam = cr * grow * smoothstep(0.12, 0.75, tear * 0.75 + 0.45 * cr * (1.0 - smoothstep(4.0, 24.0, D))), trail = exp(1.6 * (cos(ph - 0.9) - 1.0)) * grow * 0.35 * smoothstep(0.45, 0.8, tear);
@@ -999,10 +1004,11 @@ final class Playback {
     private var breath: Float { if oldWind { return 1 }; if Playback.plantsBlow { return air }; return max(0, min(1, (9 - abs(speed)) / 7)) }
     private var air: Float = 0; private let oldWind = LaunchArgs.all.contains("-old-wind"), noonWind = LaunchArgs.all.contains("-wind-noon")
     private var swellNow: Float { if oldWind { return 1 }; let more: Float = noonWind ? 0.3 : 1.35; return 0.35 + more * air }
-    /// The clouds' shadows: how much of the sun they take (-no-clouds: none), and the same field as cl_cloud, for the car.
-    private static let clouds: Float = LaunchArgs.all.contains("-no-clouds") ? 0 : 0.8
+    /// The clouds' shadows: how much of the sun they take (-no-clouds: none), and the same field as cl_cloud, for the car. They lie on the far hills and the open sea only (cl_take); -road-clouds: on the street and the car too, as until 25 December, 11:00.
+    private static let clouds: Float = LaunchArgs.all.contains("-no-clouds") ? 0 : 0.8, cloudsNear: Bool = LaunchArgs.all.contains("-road-clouds")
+    private static let cloudsSay: Float = { if clouds <= 0 { return 0 }; return cloudsNear ? clouds + 2 : clouds }()
     static func cloud(_ x: Float, _ y: Float, _ t: Float) -> Float {
-        if clouds <= 0 || LaunchArgs.all.contains("-old-wind") || LaunchArgs.all.contains("-wind-noon") { return 0 }
+        if clouds <= 0 || !cloudsNear || LaunchArgs.all.contains("-old-wind") || LaunchArgs.all.contains("-wind-noon") { return 0 }
         let px: Float = x - 6.2 * t, py: Float = y - 4.4 * t; let a: Float = sin(0.023 * px + 1.4 * sin(0.017 * py + 0.6)), b: Float = sin(0.027 * py - 1.2 * sin(0.019 * px + 1.9)), c: Float = 0.45 * sin(0.071 * px + 0.053 * py + 1.1 * sin(0.041 * py))
         let q: Float = max(0, min(1, (a + b + c - 0.35) / 0.9)); return clouds * q * q * (3 - 2 * q)
     }
@@ -1012,7 +1018,7 @@ final class Playback {
     private var roadSheet: RoadSheet?; private static let roadAlways: Bool = LaunchArgs.all.contains("-road-always")
     /// -sea-squares: the pictures' own cloud shadows and guesses on the live sea, as until 25 December, 07:00 (dark squares).
     static let seaSquares: Bool = LaunchArgs.all.contains("-sea-squares")
-    private static let roadFar: Float = { let a: [String] = LaunchArgs.all; if let k = a.firstIndex(of: "-road-far"), k + 1 < a.count, let x = Float(a[k + 1]) { return x }; return 26 }()
+    private static let roadFar: Float = { let a: [String] = LaunchArgs.all; if let k = a.firstIndex(of: "-road-far"), k + 1 < a.count, let x = Float(a[k + 1]) { return x }; return RoadSheet.near ? 26 : 50 }()
     /// What the wind moves and what is sea, by picture (playback/tags.py -> playback-car/tags.bin); -old-tags: the packs' own marks.
     private var tagAt: [String: [(set: Int, from: Int, count: Int)]] = [:], tagSets: [Data] = []          // (a picture that was cut anew has marks in two sets: those with as many marks as the picture has pieces are its own)
     /// (tags.json with tags.bin, and tags-1 to tags-4, each with what came later)
@@ -1024,7 +1030,7 @@ final class Playback {
             lock.lock(); let at: Int = tagSets.count; tagSets.append(b); for (k, v) in o where v.count == 2 && v[0] >= 0 && v[1] >= 0 && v[0] + v[1] <= b.count { tagAt[k, default: []].append((set: at, from: v[0], count: v[1])) }; lock.unlock()
         }
     }
-    private var windSays: SIMD4<Float> { if oldWind { return SIMD4<Float>(1, 1, 1, 1) }; if noonWind { return SIMD4<Float>(1, 0.3, 0.4, 0.5) }; return SIMD4<Float>(1, Playback.plantsBlow ? 2 : 3, 1, Playback.clouds) }          // (u.q in pf_at; 2: pw_wind)
+    private var windSays: SIMD4<Float> { if oldWind { return SIMD4<Float>(1, 1, 1, 1) }; if noonWind { return SIMD4<Float>(1, 0.3, 0.4, 0.5) }; return SIMD4<Float>(1, Playback.plantsBlow ? 2 : 3, 1, Playback.cloudsSay) }          // (u.q in pf_at; 2: pw_wind)
     private let stillAir = LaunchArgs.all.contains("-playback-still"), noOver = LaunchArgs.all.contains("-playback-bare"), costRun = LaunchArgs.all.contains("-playback-cost"), gpuCost = Playback.gpuCostAsked, gpuCost2 = LaunchArgs.all.contains("-gpu-cost2"); private static let gpuCostAsked: Bool = LaunchArgs.all.contains("-gpu-cost") || LaunchArgs.all.contains("-gpu-cost2")
     private let keepFile = LaunchArgs.all.contains("-pb-file-order")
     /// What is drawn over the pictures is being said into their own pass (its pipelines must know the second colour: Drive.swift, Alive.swift).
