@@ -735,6 +735,8 @@ final class DriveEye {
     var roadOn: Bool = false, roadYaw: Float = 0, roadBend: Float = 0, place: Float = 0, open: Float = 0
     /// And the road's smoothed direction where the camera hangs.
     var roadBack: Float = 0
+    /// How far the lens opens from a stand to 250 km/h (degrees). -lens-open X (0.5 to 2.4), to be compared on the phone; the road's pictures are 3 degrees higher than the usual lens above and below.
+    var lens: Float = 1.3
     private var swayNow: Float = 0
     /// x as it is while small, then less and less, never past `most`.
     static func soft(_ x: Float, _ free: Float, _ most: Float) -> Float {
@@ -758,7 +760,7 @@ final class DriveEye {
         }
         let slow: Float = 1 - exp(-dt * 2.4), calm: Float = 1 - exp(-dt * 4); pushNow += (ax - pushNow) * calm; push += (pushNow - push) * calm;          // (twice eased: a gear change does not reach it)
         swayNow += (sideways - swayNow) * (byRoad ? slow * 1.6 : 1); sway += (swayNow - sway) * slow; kick += (gas * min(1, sp / 15) - kick) * (1 - exp(-dt * 2))
-        let speedy: Float = min(1, sp / 70); far += (speedy - far) * slow; let opens: Float = byRoad ? 1.3 * speedy + 0.1 * kick : 1.6 * speedy + 0.3 * kick; wide += (opens - wide) * (1 - exp(-dt * 0.9))
+        let speedy: Float = min(1, sp / 70); far += (speedy - far) * slow; let opens: Float = byRoad ? lens * speedy + 0.1 * kick : 1.6 * speedy + 0.3 * kick; wide += (opens - wide) * (1 - exp(-dt * 0.9))
         slope += (climb - slope) * (1 - exp(-dt * 4))
         // (its own height: the road's climb is given to it, so that only the ground's roughness has to be smoothed)
         let g: Float = 5; groundV += (g * g * (z - ground) - 2 * g * groundV) * dt; ground += (groundV + climb * u) * dt
@@ -782,7 +784,7 @@ final class DriveEye {
             let over: Float = (kept - there) * behind + swung          // (in a bend it swings out by a hand's breadth or two, and looks on where it looked)
             eye.x += lx * over; eye.y += ly * over
             // (the pictures look 9 degrees to the left of the road, 3.8 either side of that is all there is)
-            let turnedBy: Float = yaw - (roadBack + 0.158); let rel: Float = atan2(sin(turnedBy), cos(turnedBy)); yaw += (DriveEye.soft(rel, 0.036, 0.053) - rel) * behind * (1 - open)
+            let turnedBy: Float = yaw - (roadBack + 0.158); let rel: Float = atan2(sin(turnedBy), cos(turnedBy)); yaw += (DriveEye.soft(rel, 0.036, 0.053 - 0.013 * max(0, wide - 1.4)) - rel) * behind * (1 - open)
         }
         fov = film ? 38.07 + wide : 50 + sp * 0.11 + kick * 3
     }
@@ -2060,6 +2062,7 @@ final class DriveMode {
     let shown = DriveShown(), weight = DriveLean()
     /// -arrows: with -autodrive, a thumb by the clock: left for 0.6 s, nothing, right for 0.6 s, nothing, six seconds round. The car holds its lane by the steering help in between, as in
     /// a player's drive, and hands, wheel and front tyres are shown by the player's own rule: they may move in those two moments only. Standing too (-crawl 0).
+    private static let slowReturn = LaunchArgs.all.contains("-slow-return")
     private static let arrows = LaunchArgs.all.contains("-arrows"); private var arrowClock: Float = 0
     private var askSeen: Float = 0; private static let showSteer = LaunchArgs.all.contains("-show-steer"); private static let realWheels = LaunchArgs.all.contains("-real-wheels")
     private let hands = DriveHands()                              // the arrows' steering, eased in like a wheel turned by hand
@@ -2145,6 +2148,7 @@ final class DriveMode {
         sound = silent ? nil : DriveSound()
         haptics = auto ? nil : DriveHaptics()
         car.wheelR = renderer.wheelRadius
+        if let k = LaunchArgs.all.lastIndex(of: "-lens-open"), k + 1 < LaunchArgs.all.count, let x = Float(LaunchArgs.all[k + 1]) { chase.lens = max(0.5, min(2.4, x)) }
         reset(at: startPoint())
     }
 
@@ -2554,8 +2558,10 @@ final class DriveMode {
             if !round { self.lookYaw = atan2(sin(self.lookYaw), cos(self.lookYaw)); let w: Float = atan2(sin(lookSeen), cos(lookSeen)); lookSeen = w }
             if looking { let v: Float = (self.lookYaw - lookBefore) / max(dt, 0.001); lookPush += (max(-9, min(9, v)) - lookPush) * (1 - exp(-dt * 20)); lookBack = 0 }
             else if round, abs(self.lookYaw) > 0.1 || abs(lookPush) > 0.2 { self.lookYaw += lookPush * dt; lookPush *= exp(-dt * 5) } else { lookPush = 0 }
-            if !looking, lookIdle > 1.4, sp > 3, abs(self.lookYaw) > 0.0005, round || abs(lookSeen) >= 0.16 {
-                let near: Float = atan2(sin(self.lookYaw), cos(self.lookYaw)); lookSeen += near - self.lookYaw; let pull: Float = -4.4 * near - 4.2 * lookBack          // (the short way round)
+            // (the faster the car, the sooner and quicker it is behind it again: at 300 km/h he drove 330 m looking aside. -slow-return: always as at a walk)
+            let hurry: Float = DriveMode.slowReturn ? 0 : DriveCar.clamp((sp - 14) / 28, 0, 1), waits: Float = 1.4 - 0.7 * hurry, spring: Float = 2.1 + 0.9 * hurry
+            if !looking, lookIdle > waits, sp > 3, abs(self.lookYaw) > 0.0005, round || abs(lookSeen) >= 0.16 {
+                let near: Float = atan2(sin(self.lookYaw), cos(self.lookYaw)); lookSeen += near - self.lookYaw; let pull: Float = -spring * spring * near - 2 * spring * lookBack          // (the short way round)
                 lookBack += pull * dt; self.lookYaw = near + lookBack * dt; self.lookPitch *= exp(-dt * 1.8)
             } else if !looking { lookBack = 0 }
             lookBefore = self.lookYaw

@@ -108,7 +108,7 @@ struct SLResult: Equatable {
 
 // MARK: - The instruments' small models (each redraws one thing)
 
-final class SLSpeed: ObservableObject { struct V: Equatable { var speed = 0; var gear = "N"; var fps = 0 }; @Published var v = V() }
+final class SLSpeed: ObservableObject { struct V: Equatable { var speed = 0; var gear = "N"; var fps = 0; var abs = false; var grip = false }; @Published var v = V() }
 final class SLRev: ObservableObject { @Published var lit = 0 }
 final class SLClock: ObservableObject { struct V: Equatable { var time = "0:00.0"; var under = ""; var apart = ""; var good = true }; @Published var v = V() }
 final class SLPlace: ObservableObject {
@@ -152,6 +152,7 @@ final class SLFlow: ObservableObject {
     var holding: Bool { return SL.menu && (phase != .driving || finishing) }
     let speed = SLSpeed(), rev = SLRev(), clock = SLClock(), place = SLPlace()
 
+    private var absFor: Double = 0, gripFor: Double = 0
     private weak var drive: DriveMode?
     private var freezer: ((Bool) -> Void)?
     private var tick = 0, steady = 0, waited: Double = 0, leaving = false, fresh = true, countClock: Double = 0, flashFor: Double = 0, hintFor: Double = 0
@@ -354,6 +355,8 @@ final class SLFlow: ObservableObject {
             finishClock += s
             if finishClock > 1.8 { finishing = false; finish() }
         }
+        // (the helps' lamps: lit while one works, and for a third of a second after, so that they do not flicker)
+        absFor = d.car.absOn && abs(d.car.u) > 3 ? 0.34 : max(0, absFor - s); gripFor = (d.car.escOn || (d.car.tcOn && d.car.throttle > 0.1)) && abs(d.car.u) > 1.5 ? 0.34 : max(0, gripFor - s)
         if tick % 12 == 0 { show(d, fps) }
         if tick % 6 == 0 {
             let r: Float = d.car.rpm.isFinite ? d.car.rpm / 8200 : 0; let lit: Int = max(0, min(12, Int((r * 12.6).rounded(.down))))
@@ -418,7 +421,9 @@ final class SLFlow: ObservableObject {
     private func show(_ d: DriveMode, _ fps: Double) {
         let set = SLSettings.shared
         var v = SLSpeed.V(); let kmh: Double = d.car.speedKmh.isFinite ? abs(Double(d.car.speedKmh)) : 0
-        v.speed = Int((set.mph == 1 ? kmh * 0.621371 : kmh).rounded())
+        // (a number changes only when the speed has really left it: held at 322 the last digit went to and fro ten times a second)
+        let exact: Double = set.mph == 1 ? kmh * 0.621371 : kmh; let before: Int = speed.v.speed; v.speed = abs(exact - Double(before)) < 0.8 && kmh > 1 ? before : Int(exact.rounded())
+        v.abs = absFor > 0; v.grip = gripFor > 0
         let g: Int = d.car.gear; v.gear = d.car.u < -0.3 ? "R" : (g == 0 ? "N" : String(max(1, g)))
         v.fps = set.fps == 1 || SL.askedFps ? Int(fps.rounded()) : 0
         if v != speed.v { speed.v = v }
@@ -779,12 +784,15 @@ struct SLSpeedTab: View {
             SLRevStrip(rev: rev).offset(x: 15, y: 9)
             Text(String(v.speed)).font(SL.font(37, .heavy)).foregroundColor(SL.line).lineLimit(1).minimumScaleFactor(0.7).frame(width: 90, height: 42, alignment: .trailing).offset(x: 4, y: 16)
             Text(mph ? "MPH" : "KM/H").font(SL.font(9, .bold)).foregroundColor(SL.line.opacity(0.8)).offset(x: 99, y: 41)
+            HStack(spacing: 5) { lamp("ABS", v.abs); lamp("TC", v.grip) }.offset(x: 99, y: 27)
             Rectangle().fill(SL.line.opacity(0.25)).frame(width: 1, height: 28).offset(x: 137, y: 24)
             Text(v.gear).font(SL.font(24, .heavy)).foregroundColor(SL.line).frame(width: 34, height: 40).offset(x: 139, y: 17)
         }.frame(width: 176, height: 66)
             .accessibilityElement(children: .ignore).accessibilityLabel("\(v.speed) \(mph ? "miles" : "kilometres") per hour, gear \(v.gear)")
     }
 }
+/// A help's lamp: a small word that is hardly there, and lights while the help works.
+private func lamp(_ word: String, _ on: Bool) -> some View { Text(word).font(SL.font(7.5, .heavy)).foregroundColor(on ? SL.lamp : SL.line.opacity(0.22)).fixedSize() }
 struct SLFpsText: View {
     @ObservedObject var speed: SLSpeed
     var body: some View { Text(speed.v.fps > 0 ? "\(speed.v.fps) FPS" : "").font(SL.font(9, .semibold)).foregroundColor(SL.line.opacity(0.85)) }
