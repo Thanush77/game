@@ -7,7 +7,7 @@ name: SALTLINE Swift check
 on:
   push:
     branches: [saltline-bake, 'swift-try/**']
-    paths: ['Experiments/JSNOWCells/Sources/*.swift', 'Experiments/JSNOWCells/assemble_sources.py', 'Experiments/JSNOWCells/check/**', 'Experiments/JSNOWCells/saltline_store.py', 'Experiments/SaltlineKit/**', '.github/workflows/saltline-swift.yml']
+    paths: ['Experiments/JSNOWCells/Sources/*.swift', 'Experiments/JSNOWCells/assemble_sources.py', 'Experiments/JSNOWCells/check/**', 'Experiments/JSNOWCells/saltline_store.py', 'Experiments/JSNOWCells/saltline_telegram.py', 'Experiments/SaltlineKit/**', '.github/workflows/saltline-swift.yml']
 permissions:
   contents: write
 concurrency: { group: 'saltline-swift-${{ github.ref_name }}', cancel-in-progress: true }

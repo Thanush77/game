@@ -117,6 +117,17 @@ enum SLFiles {
     }
 }
 
+/// How a pack is known in Saved Messages: a document whose caption is "HALLOW · <name>". Written by the phone (TelegramLink.uploadOne) and by the Mac (saltline_telegram.py); read here alone, so that the test reads what the Mac wrote with the phone's own eyes.
+enum SLMessage {
+    static let mark = "HALLOW · "
+    /// name, Telegram's number of the file, bytes; m: a message as TDLib gives it.
+    static func document(_ m: [String: Any], _ prefix: String) -> (name: String, file: Int, bytes: Int)? {
+        guard m["sending_state"] == nil, let c = m["content"] as? [String: Any], c["@type"] as? String == "messageDocument", let cap = (c["caption"] as? [String: Any])?["text"] as? String, cap.hasPrefix(mark + prefix),
+              let d = (c["document"] as? [String: Any])?["document"] as? [String: Any], let id = (d["id"] as? NSNumber)?.intValue, let n = (d["size"] as? NSNumber)?.intValue else { return nil }
+        return (name: String(cap.dropFirst(mark.count)), file: id, bytes: n)
+    }
+}
+
 /// Where the packs are kept (Telegram; a folder in the test). The calls come back on any thread.
 protocol SLRemote: AnyObject {
     func names(_ prefix: String, _ done: @escaping ([String: Int]?) -> Void)          // what is there: name, bytes; nil: could not be asked
@@ -133,15 +144,15 @@ final class SLCourier {
     init(level: String, remote: SLRemote, root: URL, tmp: URL, say: @escaping (String, Double) -> Void = { _, _ in }, stop: @escaping () -> Bool = { false }) { self.level = level; self.remote = remote; self.root = root; self.tmp = tmp; self.say = say; self.stop = stop }
     private var prefix: String { return level + ".store/" }
     private final class Answer<T> { var v: T? }
-    private func ask<T>(_ f: (@escaping (T) -> Void) -> Void) -> T? {
+    private func ask<T>(within most: Double = .infinity, _ f: (@escaping (T) -> Void) -> Void) -> T? {
         let s = DispatchSemaphore(value: 0), a = Answer<T>(); f { v in self.lock.lock(); a.v = v; self.lock.unlock(); s.signal() }
-        guard s.wait(timeout: .now() + patience) == .success else { return nil }; lock.lock(); defer { lock.unlock() }; return a.v
+        guard s.wait(timeout: .now() + min(patience, most)) == .success else { return nil }; lock.lock(); defer { lock.unlock() }; return a.v
     }
     private func again(_ f: () throws -> Bool) rethrows -> Bool {
         for k in 0..<tries { if stop() { return false }; if try f() { return true }; if k + 1 < tries { Thread.sleep(forTimeInterval: pause * Double(k + 1)) } }; return false
     }
     private func there() throws -> [String: Int] {
-        var r: [String: Int]?; _ = again { r = ask { self.remote.names(self.prefix, $0) } ?? nil; return r != nil }
+        var r: [String: Int]?; _ = again { r = ask(within: 600) { self.remote.names(self.prefix, $0) } ?? nil; return r != nil }
         if stop() { throw SLStoreError("stopped") }; guard let r = r else { throw SLStoreError("Telegram did not answer. Is this iPhone online?") }; return r
     }
     /// Some at a time; the first fault ends it.
@@ -183,7 +194,8 @@ final class SLCourier {
         l.packs = packs.compactMap { $0 }
         // the list goes last, under its day and its own sha256
         let data = try SLFiles.write(l), mark = String(SLFiles.hex(SHA256.hash(data: data)).prefix(12))
-        if !have.keys.contains(where: { $0.hasSuffix("-" + mark + ".json") }) {
+        let newestThere: String = have.keys.filter { $0.hasPrefix(prefix + "list-") && $0.hasSuffix(".json") }.max() ?? ""          // (only the newest counts: an older list of the same files behind another one would never be read)
+        if !newestThere.hasSuffix("-" + mark + ".json") {
             let day = DateFormatter(); day.locale = Locale(identifier: "en_US_POSIX"); day.timeZone = TimeZone(identifier: "UTC"); day.dateFormat = "yyyyMMddHHmmss"
             let t = tmp.appendingPathComponent("list.json"); try data.write(to: t); defer { try? FileManager.default.removeItem(at: t) }
             let name = prefix + "list-" + day.string(from: Date()) + "-" + mark + ".json"
@@ -216,6 +228,7 @@ final class SLCourier {
     static let mark = ".complete"
     /// The game out of the store into `root`. What lies in `beside` (a level folder the Mac copied) or in `root` already is used, not fetched.
     func fetch(beside: URL?) throws {
+        try? FileManager.default.removeItem(at: tmp)          // (packs of a run that iOS ended)
         say("Looking in Telegram", 0); guard let l = try newest() else { throw SLStoreError("SALTLINE's files are not in this Telegram account yet") }
         let fm = FileManager.default; try fm.createDirectory(at: root, withIntermediateDirectories: true); try? fm.removeItem(at: root.appendingPathComponent(SLCourier.mark))
         // (a file under its own name was checked before it got it: its size is enough. A half file belongs to the list it was begun with)
@@ -226,6 +239,7 @@ final class SLCourier {
         remember(); var want: Set<Int> = []
         for (k, f) in l.files.enumerated() {
             if stop() { throw SLStoreError("stopped") }
+            if k % 200 == 0 { say("Looking at what is on this iPhone already", Double(k) / Double(l.files.count)) }
             let u = root.appendingPathComponent(f.path); if SLFiles.size(u) == f.bytes { kept += 1; continue }
             if let b = beside?.appendingPathComponent(f.path), SLFiles.size(b) == f.bytes, (try? SLFiles.sha(b)) == f.sha {
                 try fm.createDirectory(at: u.deletingLastPathComponent(), withIntermediateDirectories: true); try? fm.removeItem(at: u)
