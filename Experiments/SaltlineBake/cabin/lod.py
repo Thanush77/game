@@ -14,7 +14,7 @@ class Car:
     def __init__(s, d):
         j = s.j = json.load(open(d + '/car3.json')); b = open(d + '/car3.bin', 'rb').read(); s.bytes = len(b); s.sum = int(np.frombuffer(b, '<u4', len(b) // 4).sum(dtype=np.uint32)); n = s.n = j['corners']; C = s.C = np.frombuffer(b, dtype=[('at', '<i2', 4), ('n', '<i2', 4), ('l', 'u1', 4), ('s', '<u4')], count=n); k = j['solid'] + j['turns'] + j['glass']
         s.T = np.frombuffer(b, '<u4', k, n * 24).reshape(-1, 3).astype(np.int32); s.A = np.frombuffer(b, '<i2', offset=n * 24 + k * 4).reshape(j['frames'], j['arms'], 8); s.part = (C['at'][:, 3] & 31).astype(np.int32); s.mat = np.ascontiguousarray(C['at'][:, 3] >> 5, np.int32)
-        s.P = np.ascontiguousarray(C['at'][:, :3] * 1e-4, np.float32); s.N = np.ascontiguousarray(C['n'][:, :3] / 32767., np.float32); s.light = np.ascontiguousarray(C['l'] / 255., np.float32); s.table = np.array(j['materials'], np.float32); s.names = j['names']; s.arms = np.where(s.part == 10)[0]; s.glass = s.table[s.mat, 7] == 1
+        s.P = np.ascontiguousarray(C['at'][:, :3] * 1e-4, np.float32); s.N = np.ascontiguousarray(C['n'][:, :3] / 32767., np.float32); s.light = np.ascontiguousarray(C['l'] / 255., np.float32); s.table = np.array(j['materials'], np.float32); s.names = j['names']; s.arms = np.where(s.part == 10)[0]; s.glass = np.isin(s.table[s.mat, 7], (1, 12))
         s.axles = np.array(j['axles'], np.float32); s.wheel = np.array(j['wheel'], np.float32); ax = np.array(j['axis']); s.axis = ax / np.linalg.norm(ax); s.head = np.array(j['head'], np.float32)
     def posed(s, wheel=0., steer=0., spin=0., head=(0, 0, 0), lean=(0, 0, 0)):
         """Every corner where the phone puts it: the steering wheel (radians), the front wheels, how far the wheels have turned, the head, the body's pitch, roll and rise."""
@@ -64,8 +64,19 @@ def lit(car, T, V, k, r):          # ... and which the sun can, from as far off 
         a = math.radians((k + r.uniform(-.25, 1.25)) * 360 / SUNS); f = math.hypot(*SUN[:2]); to = np.array([f * math.cos(a), f * math.sin(a), SUN[2]]); turn = U[n]; P = car.posed(turn * car.j['most'], road(turn, r), r.uniform(0, 6.2832), r.uniform(-.12, .12, 3), (r.uniform(-.03, .03), r.uniform(-.04, .04), r.uniform(-.03, .03)))
         i, _ = picture(T, P, camera(np.array([.15, 0, .55]) + to * 400, (.15, 0, .55), 2.75 / 400, 1536, 1536), 1536, 1536, skip); S[i[i >= 0]] = True
     return widen(car, T, V, S)
+def spokes(car, T):          # a wheel's spokes are left out when it turns fast (dress.py, veils: their corners say 1): a triangle thinned across their end gets the like corner of theirs
+    from scipy.spatial import cKDTree
+    e = car.C['n'][:, 3] > 16000; m = e[T]; mixed = np.where((car.part[T[:, 0]] >= 16) & (car.part[T[:, 0]] < 20) & m.any(1) & ~m.all(1))[0]; T = T.copy()
+    for w in range(16, 20):          # (theirs or the ring's, whichever lies nearer; where neither does within 3 mm it stays)
+        i = mixed[car.part[T[mixed, 0]] == w]
+        if not len(i): continue
+        A, B, cost = T[i].copy(), T[i].copy(), []
+        for X, want in ((A, True), (B, False)): k = np.where((e == want) & (car.part == w) & np.isin(car.mat, np.unique(car.mat[T[i]])))[0]; q, c = np.where(m[i] != want); d, n = cKDTree(car.P[k]).query(car.P[X[q, c]]); X[q, c] = k[n]; z = np.zeros(len(i)); np.maximum.at(z, q, d); cost.append(z)
+        a, b = cost; T[i] = np.where((np.minimum(a, b) < .003)[:, None], np.where((a <= b)[:, None], A, B), T[i])
+    e_ = e[T]; mixed = mixed[(e_.any(1) & ~e_.all(1))[mixed]]
+    print('triangles across the spokes\' end left', len(mixed)); return T
 def main(d, out):
-    t0 = time.time(); os.makedirs(out, exist_ok=True); car = Car(d); fine = thin(car, .0007, .0015); g = car.glass[fine[:, 0]]; p = car.part[fine[:, 0]]; turns = (p >= 12) & (p < 20); fine = np.concatenate([fine[~g & ~turns], fine[turns], fine[g]]); ns, nt, ng = int((~g & ~turns).sum()), int(turns.sum()), int(g.sum())
+    t0 = time.time(); os.makedirs(out, exist_ok=True); car = Car(d); fine = spokes(car, thin(car, .0007, .0015)); g = car.glass[fine[:, 0]]; p = car.part[fine[:, 0]]; turns = (p >= 12) & (p < 20); fine = np.concatenate([fine[~g & ~turns], fine[turns], fine[g]]); ns, nt, ng = int((~g & ~turns).sum()), int(turns.sum()), int(g.sum())
     rough = thin(car, .0015, .003, 6, 1.0, 1.2); rough = rough[~car.glass[rough[:, 0]]]; print('thinned to', ns, nt, ng, 'and', len(rough), round(time.time() - t0), 's', flush=True)
     V, Vr = rings(car, fine), rings(car, rough); M = np.zeros(len(fine), np.uint64); R = np.zeros(len(rough), np.uint32)
     with ThreadPoolExecutor(2) as x:
