@@ -269,7 +269,9 @@ final class Playback {
         o.colour = float4(float3(clamp(c / half(n) + crisp, 0.0h, 1.0h)), 1.0); return o;
     }
     // (nothing moves while the shutter is open: the scenery's picture as it is. pb_blur comes to the same, after five looks at the depth)
-    fragment PBA pb_lay(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBA o; o.colour = float4(float3(pic.sample(s, in.position.xy / m.size.xy).rgb), 1.0); return o; }
+    fragment PBA pb_lay(PBF in [[stage_in]], constant PMB &m [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { PBA o; float2 uv = in.position.xy / m.size.xy; half3 c = pic.sample(s, uv).rgb;
+        if (m.ahead.w > 0.001) { float2 r = 1.0 / float2(pic.get_width(), pic.get_height()); half3 round4 = (pic.sample(s, uv + r).rgb + pic.sample(s, uv - r).rgb + pic.sample(s, uv + float2(r.x, -r.y)).rgb + pic.sample(s, uv + float2(-r.x, r.y)).rgb) * 0.25h; c = clamp(c + (c - round4) * half(m.ahead.w), 0.0h, 1.0h); }          // (the mix's sharpness given back, as pb_blur does it, or it would jump at 3 m/s)
+        o.colour = float4(float3(c), 1.0); return o; }
     // ---- The same pieces, a small shader for each kind of them (24 December). pf_rim: the piece touches the picture's rim, where the trust falls
     // off; pf_alone: nothing of the other view is under it yet (or it is to go): its colour is cleared, so the piece hides all that is behind it.
     constant bool pf_rim [[function_constant(0)]];
