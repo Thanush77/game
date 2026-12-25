@@ -45,6 +45,7 @@ _lib = {}
 def cpp(swift=None):
     s = pathlib.Path(swift or SWIFT).read_text()
     s = re.sub(r'DriveCar\.help\([^)]*\)', '1', s); s = re.sub(r'!?DriveCar\.feel\([^)]*\)', 'true', s)              # (launch flags: set from here instead)
+    s = s.replace('Playback.rimWide', 'false')
     s = re.sub(r'(?s)    (private )?static func help\(.*?\n    \}\n', '', s); s = re.sub(r'\n    static func feel\(.*', '', s)
     names = [n for n in ('DriveCar', 'DriveHands', 'DriveShown', 'DriveLean', 'DriveEye') if re.search(r'final class %s ' % n, s)]
     return classes(s, names), names

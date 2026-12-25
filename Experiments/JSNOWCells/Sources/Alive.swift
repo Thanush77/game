@@ -327,7 +327,7 @@ final class AliveSound {
         let node = AVAudioSourceNode(format: format) { _, _, frames, list in
             let b = UnsafeMutableAudioBufferListPointer(list)
             guard b.count >= 2, let l = b[0].mData?.assumingMemoryBound(to: Float.self), let r = b[1].mData?.assumingMemoryBound(to: Float.self) else { return noErr }
-            AliveSound.block(want, st, seed, sr, l, r, Int(frames)); return noErr
+            AliveVoice.block(want, st, seed, sr, l, r, Int(frames)); return noErr
         }
         engine.attach(node); engine.connect(node, to: engine.mainMixerNode, format: format)
         do { try engine.start() } catch { return nil }
@@ -339,15 +339,21 @@ final class AliveSound {
     deinit { for w in watchers { NotificationCenter.default.removeObserver(w) }; engine.stop(); want.deallocate(); st.deallocate(); seed.deallocate() }
     func set(_ v: [Float]) { for k in 0..<min(16, v.count) where v[k].isFinite { want[k] = v[k] } }
 
-    @inline(__always) private static func bits(_ x: inout UInt32) -> UInt32 { x ^= x << 13; x ^= x >> 17; x ^= x << 5; return x }
-    @inline(__always) private static func nz(_ x: inout UInt32) -> Float { return Float(Int32(bitPattern: bits(&x))) * (1.0 / 2_147_483_648.0) }
-    @inline(__always) private static func uni(_ x: inout UInt32) -> Float { return Float(bits(&x) >> 8) * (1.0 / 16_777_216.0) }
+}
+
+/// What AliveSound plays, a block at a time: numbers in, samples out (tools/drive_noise.py runs these very lines on a computer).
+/// want[15]: 0 everything, else the parts to be heard, one bit each (SoundParts).
+final class AliveVoice {
+    static func bits(_ x: inout UInt32) -> UInt32 { x ^= x << 13; x ^= x >> 17; x ^= x << 5; return x }
+    static func nz(_ x: inout UInt32) -> Float { return Float(Int32(bitPattern: bits(&x))) * (1.0 / 2_147_483_648.0) }
+    static func uni(_ x: inout UInt32) -> Float { return Float(bits(&x) >> 8) * (1.0 / 16_777_216.0) }
 
     /// want: 0 speed m/s, 1 metres to the shore, 2 sea pan (-1 left), 3 gust 0-1, 4 forest nearness 0-1, 5 rail gain, 6 rail pan,
     /// 7 other car gain, 8 its pan, 9 its pitch, 10 poles passed (a count), 11 volume, 12 gravel 0-1, 13 pole pan
     static func block(_ want: UnsafeMutablePointer<Float>, _ st: UnsafeMutablePointer<Float>, _ seed: UnsafeMutablePointer<UInt32>, _ sr: Float, _ l: UnsafeMutablePointer<Float>, _ r: UnsafeMutablePointer<Float>, _ n: Int) {
         let tau: Float = 6.2831853; var x: UInt32 = seed.pointee; let one: Float = 1 / sr
-        func pole(_ hz: Float) -> Float { return 1 - exp(-tau * hz / sr) }
+        let o: Float = want[15]; let pShore: Float = DriveVoice.part(o, 12), pLeaves: Float = DriveVoice.part(o, 13), pInsects: Float = DriveVoice.part(o, 14), pBirds: Float = DriveVoice.part(o, 15), pGulls: Float = DriveVoice.part(o, 16)
+        let pRush: Float = DriveVoice.part(o, 17), pPole: Float = DriveVoice.part(o, 18), pStones: Float = DriveVoice.part(o, 19), pCars: Float = DriveVoice.part(o, 20)
         let ease: Float = 1 - exp(-1 / (0.03 * sr)); let speed0: Float = st[0], dist: Float = st[1], dt: Float = Float(n) / sr
         // two trains of breakers: each swells, topples, and runs out hissing
         var roar: Float = 0, crash: Float = 0, hiss: Float = 0
@@ -360,12 +366,12 @@ final class AliveSound {
             if p > 0.5 { let c: Float = p - 0.5; let on: Float = 1 - exp(-c * 18); hiss += big * on * exp(-c * 5) }
         }
         let near: Float = 1 / (1 + dist / 16), q: Float = 1 - 0.72 * min(1, speed0 / 38)
-        let gRoar: Float = 0.9 * roar * near, gCrash: Float = 0.5 * crash * near, gHiss: Float = 0.17 * hiss * near / (1 + dist / 30)
-        let kAir: Float = pole(min(sr * 0.4, 14000 / (1 + dist / 25))), kLow: Float = pole(300), kMid: Float = pole(1500), kHi: Float = pole(3600)
-        let kRl: Float = pole(6500), kRh: Float = pole(2300), kG: Float = pole(260 + 260 * st[3])
-        let kRail: Float = pole(2600), kRailL: Float = pole(420), kPole: Float = pole(900), kStone: Float = pole(1900), kSlow: Float = pole(9)
+        let gRoar: Float = 0.9 * roar * near * pShore, gCrash: Float = 0.5 * crash * near * pShore, gHiss: Float = 0.17 * hiss * near / (1 + dist / 30) * pShore
+        let kAir: Float = DriveVoice.pole(min(sr * 0.4, 14000 / (1 + dist / 25)), sr), kLow: Float = DriveVoice.pole(300, sr), kMid: Float = DriveVoice.pole(1500, sr), kHi: Float = DriveVoice.pole(3600, sr)
+        let kRl: Float = DriveVoice.pole(6500, sr), kRh: Float = DriveVoice.pole(2300, sr), kG: Float = DriveVoice.pole(260 + 260 * st[3], sr)
+        let kRail: Float = DriveVoice.pole(2600, sr), kRailL: Float = DriveVoice.pole(420, sr), kPole: Float = DriveVoice.pole(900, sr), kStone: Float = DriveVoice.pole(1900, sr), kSlow: Float = DriveVoice.pole(9, sr)
         // the cicadas swell and die away over a quarter of a minute
-        st[24] += dt / 17; if st[24] >= 1 { st[24] -= 1 }; let sw: Float = 0.5 - 0.5 * cos(tau * st[24]); let cic: Float = sw * sw * 0.02 * st[4] * q
+        st[24] += dt / 17; if st[24] >= 1 { st[24] -= 1 }; let sw: Float = 0.5 - 0.5 * cos(tau * st[24]); let cic: Float = sw * sw * 0.02 * st[4] * q * pInsects
         if want[10] != st[25] { st[25] = want[10]; st[26] = 0.0001 }                        // a pole goes by
         let polePan: Float = want[13]
         for i in 0..<n {
@@ -388,7 +394,7 @@ final class AliveSound {
             let gg: Float = g * g, pat: Float = min(1.6, abs(st[54]) * 26), pat2: Float = min(1.6, abs(st[55]) * 26), leafy: Float = 0.012 + 0.085 * gg
             let breathL: Float = st[48] * 0.5 * gg, breathR: Float = st[49] * 0.5 * gg
             let rustL: Float = (st[50] - st[51]) * leafy * (0.4 + pat), rustR: Float = (st[52] - st[53]) * leafy * (0.4 + pat2)
-            outL += (breathL + rustL) * q; outR += (breathR + rustR) * q
+            outL += (breathL + rustL) * q * pLeaves; outR += (breathR + rustR) * q * pLeaves
             // the forest's insects, on its own side
             if cic > 0.0002 {
                 st[27] += 4680 * one; if st[27] >= 1 { st[27] -= 1 }; st[28] += 5230 * one; if st[28] >= 1 { st[28] -= 1 }; st[29] += 87 * one; if st[29] >= 1 { st[29] -= 1 }
@@ -415,30 +421,30 @@ final class AliveSound {
                     let u: Float = s[2] / s[3], hz: Float = s[4] + (s[5] - s[4]) * u; s[6] += hz * one; if s[6] >= 1 { s[6] -= 1 }
                     var e: Float = sin(3.14159265 * u); e *= e; let p: Float = tau * s[6]; var c: Float = sin(p)
                     if v == 2 { c = 0.6 * c; c += 0.5 * sin(2 * p); c += 0.35 * sin(3 * p); c *= 0.75 + 0.25 * sin(tau * 38 * s[2]) }
-                    let loud: Float = v == 2 ? 0.05 * (0.35 + near) : 0.055 * st[4]; let o: Float = c * e * s[7] * q * loud
+                    let loud: Float = v == 2 ? 0.05 * (0.35 + near) * pGulls : 0.055 * st[4] * pBirds; let o: Float = c * e * s[7] * q * loud
                     if v == 2 { outL += o * sL; outR += o * sR } else { outL += o * (sR - s[8] * 0.4); outR += o * (sL + s[8] * 0.4) }
                 }
             }
             // the rail beside the car: the car's own rush thrown back, chopped by the posts (one every 4 m)
             st[14] += speed / 4 * one; if st[14] >= 1 { st[14] -= 1 }
             let rush: Float = min(1, speed / 45); st[56] += (n2 - st[56]) * kRail; st[57] += (st[56] - st[57]) * kRailL; let band: Float = st[56] - st[57]
-            let chop: Float = 0.55 + 0.45 * cos(tau * st[14]); let rl: Float = band * rush * rush * 0.42 * st[5] * chop
+            let chop: Float = 0.55 + 0.45 * cos(tau * st[14]); let rl: Float = band * rush * rush * 0.42 * st[5] * chop * pRush
             outL += rl * (0.6 - 0.4 * st[6]); outR += rl * (0.6 + 0.4 * st[6])
             // a power pole goes by: one soft thump of air
             if st[26] > 0 {
                 st[26] += one; let t: Float = st[26]; let e: Float = (1 - exp(-t * 60)) * exp(-t * 16); st[58] += (n1 - st[58]) * kPole
-                let o: Float = st[58] * e * rush * 1.1; outL += o * (0.6 - 0.4 * polePan); outR += o * (0.6 + 0.4 * polePan); if t > 0.5 { st[26] = 0 }
+                let o: Float = st[58] * e * rush * 1.1 * pPole; outL += o * (0.6 - 0.4 * polePan); outR += o * (0.6 + 0.4 * polePan); if t > 0.5 { st[26] = 0 }
             }
             // another car: its engine and tyres, higher as it comes and lower as it goes
             if st[7] > 0.0005 {
                 st[15] += 92 * st[9] * one; if st[15] >= 1 { st[15] -= 1 }; let ph: Float = tau * st[15]
                 var e: Float = 0.5 * sin(ph); e += 0.4 * sin(2 * ph + 0.5); e += 0.3 * sin(3 * ph + 1.1); e += 0.15 * sin(6 * ph)
-                let o: Float = (e * 0.35 + band * 1.3) * st[7]; outL += o * (0.6 - 0.4 * st[8]); outR += o * (0.6 + 0.4 * st[8])
+                let o: Float = (e * 0.35 + band * 1.3) * st[7] * pCars; outL += o * (0.6 - 0.4 * st[8]); outR += o * (0.6 + 0.4 * st[8])
             }
             // stones under the tyres: hits, thick with speed, each ringing for a moment in the wheel arch
             if st[12] > 0.01 {
                 let ch: Float = min(0.06, (60 + 38 * speed) * one); if abs(n2) > 1 - ch { st[59] = n1 > 0 ? 1 : -1 }; st[59] *= 0.93; st[16] += (st[59] - st[16]) * kStone
-                let lv: Float = st[12] * min(1, speed / 14); var o: Float = st[16] * 0.2 * lv; o += st[41] * 0.75 * lv * min(1, speed / 25); outL += o; outR += o
+                let lv: Float = st[12] * min(1, speed / 14) * pStones; var o: Float = st[16] * 0.2 * lv; o += st[41] * 0.75 * lv * min(1, speed / 25); outL += o; outR += o
             }
             let vol: Float = st[11]; l[i] = tanh(outL) * vol; r[i] = tanh(outR) * vol
         }
