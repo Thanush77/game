@@ -1,4 +1,13 @@
-# STATE, 25 December, 23:30 (read this first)
+# STATE, 26 December, 00:30 (read this first)
+
+Andrew, 23:48 to 23:59: massive upgrade on everything, this is the last one: beach above all, broken things like the bus shelter everywhere, image swapping and teleporting when he swipes, loading while driving, car, car's reflections (glitchy, laggy), road, leaves, shade; HALLOW, Telegram, the box. Asleep since 24:00, back at 7:30, full permission, no questions. Token resets 1:30 and 6:30.
+THE PHONE IS LOCKED since about 00:02 (screen off): the lane's launches do not run. Only he can unlock it. Until then: cloud films.
+Helpers running (he said yes): beach (n26-beach), car and reflections (n26-car), loading (n26-load); hand-ins 02:30 and 05:00. Brief /home/claude/w/BRIEF-N26.md.
+FOUND: behind things a picture has not seen it guesses (dark squares), and the main picture's guess beat what a neighbour really saw: torn palms, squares on the beach, posts in the air. Mended by a vote of all pictures (playback/clean.py, workflow saltline-clean.yml, run 51832377564, branch saltline-clean-tags -> tags-8.bin/.json into playback-car and the car-files branch; the app loads tags-8 since commit "The pictures vote"). Seen in the local renderer at 5454 m only.
+Outer edges every 6 m: pack 2412269 is on its branches, in PACKS; to do on the Mac: LOOK360_KM + " 2412269", tags-7 (new), tags-8 into playback-car, store list.
+MEASURED on the phone: straight ahead at 294 km/h 8.4 ms cool, 12 ms at heat 1, 10 to 16 % of frames late then; swiping at 294 km/h 120 fps cool.
+
+# STATE, 25 December, 23:30 
 
 On the phone since 23:13: everything of the evening's helpers (light, sea, mirror, swap, load, store, birds, feel), commit 49d1924e. v24 (drive log with gpu_ms, heat, sharp, round, moved) is being compiled.
 SEEN ON THE PHONE (Andrew swiped himself while it drove, 22:35): 120 fps at 294 km/h through whole turns of the camera, 7.5 ms, heat 0; shots 0 and 3: sea in one piece, car in the middle, no bend signs.

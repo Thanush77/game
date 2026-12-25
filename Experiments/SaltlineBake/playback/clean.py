@@ -1,0 +1,74 @@
+"""SALTLINE: the pictures vote on each other's pieces (26 December 2026). A picture knows what it sees; what lies behind that, it borrows or guesses: dark squares hung beside the bus shelter, torn palm leaves, ladders along poles
+(Andrew's picture of 25 December, 23:49). Every surface is seen by dozens of pictures from other places. A piece that hangs where others look through, or whose colour nobody else sees there, gets the mark 3 (gone: Playback.arrange);
+a guess (kind 4) stays only where another picture confirms it. What is then missing is there from another picture, or from the panorama that lies under everything (sh_hole).
+ASTC_BIN=... python3 clean.py part I N OUT URL CARBRANCH PACK [PACK ...]   (the I-th of N stretches of the kilometre)      python3 clean.py join OUT K DIR   -> OUT/tags-K.bin, .json (all marks of the pictures touched)"""
+import sys, os, json, glob, subprocess, ctypes, time, collections, numpy as np, cv2
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); f, i32 = ctypes.c_float, ctypes.c_int
+QT = np.dtype([('x', '<u2'), ('y', '<u2'), ('s', '<u2'), ('flag', '<u2'), ('w0', '<f4'), ('wx', '<f4'), ('wy', '<f4')]); P = lambda a: a.ctypes.data_as(ctypes.c_void_p); MARGIN = 9.5; SETS = ['tags'] + ['tags-%d' % k for k in range(1, 10)]
+class Pic(ctypes.Structure): _fields_ = [('pos', f * 3), ('F', f * 3), ('R', f * 3), ('U', f * 3), ('tx', f), ('ty', f), ('W', i32), ('H', i32), ('w', i32), ('h', i32), ('near', ctypes.c_void_p), ('far', ctypes.c_void_p), ('rgb', ctypes.c_void_p)]
+def lib():
+    so = '/tmp/clean-%d.so' % os.getpid(); subprocess.run(['gcc', '-O3', '-march=native', '-ffast-math', '-fopenmp', '-shared', '-fPIC', HERE + '/clean.c', '-o', so, '-lm'], check=True); return ctypes.CDLL(so)
+def astc(path): o = '/tmp/clean-%d.png' % os.getpid(); subprocess.run([os.environ['ASTC_BIN'], '-dl', path, o, '-silent'], check=True); return cv2.imread(o, cv2.IMREAD_UNCHANGED)
+class Set:
+    def __init__(s, folder, views, marks): s.d, s.v, s.m, s.L, s.keep, s.raws = folder, views, marks, lib(), collections.OrderedDict(), collections.OrderedDict()
+    def raw(s, n):
+        if n not in s.raws:
+            k = s.d + '/' + n; p = astc(k + '.astc'); b = astc(k + '-b.astc'); q = np.fromfile(k + '.q', QT); m = s.m(n, len(q))
+            if m is not None: q['flag'] = (q['flag'] & 7) | (m.astype(np.uint16) << 3)
+            s.raws[n] = (np.ascontiguousarray(q), np.ascontiguousarray(p[..., :3]), np.ascontiguousarray(p[..., 3]), np.ascontiguousarray(b[..., :3]))
+            while len(s.raws) > 12: s.raws.popitem(last=False)
+        return s.raws[n]
+    def pic(s, n):
+        if n not in s.keep:
+            v = s.v[n]; q, p, a, b = s.raw(n); W, H = v['size']; w, h = W // 2, H // 2; o = Pic(); o.pos[:] = v['pos']; o.F[:] = v['forward']; o.R[:] = v['right']; o.U[:] = v['up']; o.tx, o.ty = v['tan']; o.W, o.H, o.w, o.h = W, H, w, h
+            N = np.zeros((h, w), np.float32); M = np.zeros((h, w), np.float32); rgb = np.ascontiguousarray(cv2.resize(p, (w, h), interpolation=cv2.INTER_AREA)); o.near, o.far, o.rgb = N.ctypes.data, M.ctypes.data, rgb.ctypes.data
+            front = np.ascontiguousarray(q[:v['front']]); s.L.maps(P(front), len(front), P(a), ctypes.byref(o)); s.keep[n] = (o, N, M, rgb)
+            while len(s.keep) > 150: s.keep.popitem(last=False)
+        return s.keep[n]
+    def votes(s, n, others, tol=.05):
+        q, p, a, b = s.raw(n); A = s.pic(n)[0]; bs = [s.pic(u)[0] for u in others]; B = (Pic * len(bs))(*bs); o = np.zeros((len(q), 5), np.float32)
+        s.L.vote(P(q), len(q), s.v[n]['front'], P(a), P(p), P(b), b.shape[1], b.shape[0], ctypes.byref(A), B, len(bs), P(o), f(tol)); return q, o
+def bad(q, o, front):
+    n = np.maximum(o[:, 0], 1); there, empty, same, other = [o[:, k] / n for k in (1, 2, 3, 4)]; k = q['flag'] & 7; back = np.arange(len(q)) >= front; sea = (q['flag'] >> 3) == 2
+    m = (empty >= 2) & (empty > 1.5 * there); m |= (other >= 2.5) & (other > 4 * same) & ~sea                          # seen through by more than have it; there is something, but of another colour (the sea's own colour changes with the way one looks)
+    m |= back & (empty >= .6) & (empty > there); m |= back & (other >= .6) & (other > 1.5 * same)                      # behind things: the first good objection is enough
+    m[o[:, 0] == 0] = False; m |= back & (k == 4) & (same < .34); m |= back & (k == 3) & (same < .1) & (there + empty > .5); return m
+def of(folder, views, marks, names, out, i):
+    S = Set(folder, views, marks); at, where = 0, {}; t = time.time(); os.makedirs(out, exist_ok=True)
+    with open('%s/part-%d.bin' % (out, i), 'wb') as g:
+        for c, n in enumerate(names):
+            v = views[n]; near = [u for u, w in views.items() if u != n and w['forward'][2] > -.6 and abs(w['s'] - v['s']) <= MARGIN and u[1] != '9' and os.path.exists(folder + '/' + u + '.q')]; q, o = S.votes(n, near); m = bad(q, o, v['front'])
+            made = (q['flag'] >> 3).astype(np.uint8); made[m] = 3; g.write(made.tobytes()); where[n] = [at, len(made)]; at += len(made)
+            if c % 20 == 0: print(n, len(near), len(q), 'gone', int(m.sum()), 'front', int(m[:v['front']].sum()), '%.0f s' % (time.time() - t), flush=True)
+    json.dump(where, open('%s/part-%d.json' % (out, i), 'w'))
+def part(i, N, out, url, car, packs):
+    R = '/tmp/clean-git'; D = '/tmp/clean-in'; os.makedirs(D, exist_ok=True); subprocess.run(['git', 'init', '-q', R]); g = lambda *a: subprocess.run(['git', '-C', R, *a], stdout=subprocess.PIPE).stdout
+    g('remote', 'add', 'origin', url); g('config', 'remote.origin.promisor', 'true'); g('config', 'remote.origin.partialclonefilter', 'blob:none'); ls = [l.split('\t')[1].split('heads/')[1] for l in g('ls-remote', 'origin', *['refs/heads/saltline-ringp-%s-*' % p for p in packs]).decode().split('\n') if l]
+    for k in range(0, len(ls), 20): g('fetch', '-q', '--depth=1', '--filter=blob:none', 'origin', *['+refs/heads/%s:refs/r/%s' % (b, b) for b in ls[k:k + 20]])
+    V = {}
+    for b in sorted(ls, key=lambda b: packs.index(b.split('-')[2])):
+        for v in json.loads(g('show', 'refs/r/%s:ring/index.json' % b))['views']: V[v['name']] = dict(v, branch=b)
+    lo, hi = min(v['s'] for v in V.values()), max(v['s'] for v in V.values()) + 1; a, b = lo + (hi - lo) * i / N, lo + (hi - lo) * (i + 1) / N; W = {}
+    for n, v in V.items():
+        if a - MARGIN <= v['s'] < b + MARGIN: W.setdefault(v['branch'], []).extend('ring/' + n + e for e in ('.q', '.astc', '-b.astc'))
+    for br, F in W.items(): subprocess.run(['tar', 'x', '--strip-components=1', '-C', D], input=g('archive', '--format=tar', 'refs/r/' + br, *F))
+    g('fetch', '-q', '--depth=1', '--filter=blob:none', 'origin', '+refs/heads/%s:refs/r/car' % car); T = {}
+    for s in SETS:
+        j = g('show', 'refs/r/car:playback-car/%s.json' % s)
+        if j: T[s] = (np.frombuffer(g('show', 'refs/r/car:playback-car/%s.bin' % s), np.uint8), json.loads(j))
+    print('marks', {s: len(T[s][1]) for s in T}, 'pictures', len(V), 'here', sum(map(len, W.values())) // 3, flush=True)
+    def marks(n, c):
+        m = None
+        for s in SETS:
+            e = T.get(s, (0, {}))[1].get(n)
+            if e and e[1] == c: m = T[s][0][e[0]:e[0] + c]
+        return m
+    of(D, {n: v for n, v in V.items() if os.path.exists(D + '/' + n + '.q')}, marks, sorted((n for n, v in V.items() if a <= v['s'] < b and v['forward'][2] > -.6), key=lambda n: V[n]['s']), out, i)
+def join(out, k, d):
+    os.makedirs(out, exist_ok=True); at, where = 0, {}
+    with open('%s/tags-%s.bin' % (out, k), 'wb') as g:
+        for j in sorted(glob.glob(d + '/**/part-*.json', recursive=True)): b = open(j[:-5] + '.bin', 'rb').read(); g.write(b); where.update({n: [a + at, c] for n, (a, c) in json.load(open(j)).items()}); at += len(b)
+    json.dump(where, open('%s/tags-%s.json' % (out, k), 'w')); print(len(where), 'pictures', at, 'bytes')
+if __name__ == '__main__':
+    if sys.argv[1] == 'part': part(int(sys.argv[2]), int(sys.argv[3]), sys.argv[4], sys.argv[5], sys.argv[6], sys.argv[7:])
+    else: join(*sys.argv[2:5])
