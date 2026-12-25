@@ -1,9 +1,6 @@
--crawl 300 -film 0
--crawl 300 -film 0 -no-asphalt
--crawl 300 -film 0 -leaves 0
--crawl 300 -film 0 -no-sea-sheet
--crawl 300 -film 0 -full-rate
--crawl 300 -film 0 -full-rate -no-asphalt
--crawl 300 -film 0 -full-rate -leaves 0
--crawl 300 -film 0 -full-rate -no-sea-sheet
--crawl 300 -film 0 -full-rate -no-clouds
+-crawl 300 -film 2 -film-at 200:0:0 -full-rate -ease-at 0
+-crawl 300 -film 2 -film-at 200:0:0 -full-rate -ease-at 0 -no-asphalt
+-crawl 300 -film 2 -film-at 200:0:0 -full-rate -ease-at 0 -leaves 0
+-crawl 300 -film 2 -film-at 200:0:0 -full-rate -ease-at 0 -no-road-sheet
+-crawl 300 -film 2 -film-at 200:0:0 -full-rate -ease-at 0 -no-ring
+-crawl 300 -film 2 -film-at 200:0:0 -full-rate -ease-at 0 -no-sea-sheet
