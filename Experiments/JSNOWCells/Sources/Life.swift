@@ -1,5 +1,5 @@
 // SALTLINE: what flies and falls beside the road (24 December 2026): birds over the beach and the sea (new since 25 December, 22:00: SLBird, bd_vert; at most
-// nine on the whole kilometre, never nearer than 45 m; -no-birds: none, -birds-old: those of 24 December), butterflies along the green verge, leaves sinking out of the trees. In place of the birds of DriveBirds (-old-birds for those): they were
+// nine on the whole kilometre, never nearer than 40 m; -no-birds: none, -birds-old: those of 24 December), butterflies along the green verge, leaves sinking out of the trees. In place of the birds of DriveBirds (-old-birds for those): they were
 // flat and black and had no soft edges. Every wing, body and leaf is a ribbon drawn at its true width, a pixel wide at least, its edge fading over a pixel:
 // a bird far off grows faint instead of breaking into dots. Drawn in the pictures' own pass, before their depth is let go, so palms and rails stand in front.
 // One draw, 132 corners each, seldom more than 45 of them. Colours are set for the cloud's pictures (their sun, their haze), not for the old level's light.
@@ -88,14 +88,14 @@ final class SLLife {
     /// A few small loose groups along the shore, each with its own stretch, distance and height; one bird low over the water, one frigate bird high and far out.
     private func settleBirds() {
         struct Group { let many: Int, kind: Int, at: Int; let reach: Float, lane: Float, up: Float }
-        let groups: [Group] = [Group(many: 2, kind: 0, at: 195, reach: 110, lane: 84, up: 27), Group(many: 2, kind: 1, at: 490, reach: 85, lane: 76, up: 17),
-                               Group(many: 1, kind: 0, at: 360, reach: 150, lane: 150, up: 2), Group(many: 2, kind: 0, at: 740, reach: 110, lane: 84, up: 32),
-                               Group(many: 1, kind: 1, at: 900, reach: 100, lane: 78, up: 22), Group(many: 1, kind: 2, at: 560, reach: 260, lane: 300, up: 80)]
+        let groups: [Group] = [Group(many: 2, kind: 0, at: 195, reach: 110, lane: 64, up: 24), Group(many: 2, kind: 1, at: 490, reach: 85, lane: 64, up: 17),
+                               Group(many: 1, kind: 0, at: 360, reach: 150, lane: 130, up: 2), Group(many: 2, kind: 0, at: 740, reach: 110, lane: 64, up: 30),
+                               Group(many: 1, kind: 1, at: 900, reach: 100, lane: 65, up: 22), Group(many: 1, kind: 2, at: 560, reach: 240, lane: 230, up: 70)]
         for g in groups {
             let way: Float = rnd() < 0.5 ? 1 : -1
             for _ in 0..<g.many {
                 let at: Int = g.at + Int((rnd() - 0.5) * 60), reach: Float = g.reach * (0.85 + 0.3 * rnd())
-                let lane: Float = g.lane * (0.8 + 0.4 * rnd()), up: Float = g.up * (0.75 + 0.5 * rnd())
+                let lane: Float = g.lane * (0.95 + 0.4 * rnd()), up: Float = g.up * (0.75 + 0.5 * rnd())
                 let dice: [Float] = [rnd(), rnd(), rnd(), rnd(), rnd(), rnd(), rnd()]
                 birds.append(SLBird(kind: g.kind, at: at, reach: reach, lane: lane, up: up, way: way, dice: dice, route: route))
             }
@@ -317,7 +317,7 @@ struct SLBird {
 
     init(kind: Int, at: Int, reach: Float, lane: Float, up: Float, way: Float, dice: [Float], route: DriveRoute) {
         self.kind = kind; centre = Float(at); self.reach = reach; self.lane = lane; self.up = up; self.way = way
-        let spans: [Float] = [1.18 + 0.22 * dice[0], 0.84 + 0.12 * dice[0], 2.1]; span = spans[kind]
+        let spans: [Float] = [1.28 + 0.2 * dice[0], 0.92 + 0.12 * dice[0], 2.25]; span = spans[kind]
         let speeds: [Float] = [9.6, 9.0, 11.0]; speed = speeds[kind] + 1.6 * dice[1]
         let rates: [Float] = [2.6, 2.95, 1.9]; rate = rates[kind] + 0.35 * dice[2]
         own = dice[3] * 6.283; t = dice[4] * 20; beat = dice[5]; rest = 2 + dice[6] * 9
@@ -333,7 +333,7 @@ struct SLBird {
         }
         let past: Float = (Float(i) + ahead - centre) * way; if past > reach { way = -way }
         // the way it would like to go: along the shore, back toward its own distance from it, never quite straight
-        let want: Float = lane + 9 * sin(t * 0.13 + own); let out: Float = max(-0.45, min(0.45, (want - aside) * 0.012))
+        let want: Float = lane + 6 * sin(t * 0.13 + own); let near: Float = max(0, 56 - aside) * 0.05; let out: Float = max(-0.45, min(0.6, (want - aside) * 0.016 + near))
         var goal: Float = way > 0 ? yaw + out : yaw + Float.pi - out; goal += 0.22 * sin(t * 0.31 + own * 2)
         var turn: Float = atan2(sin(goal - heading), cos(goal - heading)); if abs(turn) > 1.9 { turn = way < 0 ? 1.9 : -1.9 }          // (turning about: by the sea's side)
         let mosts: [Float] = [0.42, 0.45, 0.2]; let most: Float = mosts[kind]; let rock: Float = 0.11 * sin(t * 0.62 + own) + 0.07 * sin(t * 1.13 + own * 3)          // (the wind rocks it)
