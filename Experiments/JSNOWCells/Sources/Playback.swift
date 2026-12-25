@@ -2149,12 +2149,12 @@ final class Playback {
     /// The last frame showed what lies beyond the end already: nothing has to be hidden as the car is set back to the start (Drive.swift).
     var joined: Bool { return CACurrentMediaTime() - joinSeen < 0.05 }
     /// The first picture as it stands beyond the end of the last: turned the way the road runs there, 0.75 m before the last picture's place (so far ahead of the first the car is set down: Drive.swift), and tilted by and by as the road climbs there
-    /// (0.105 m to the left: so far apart lie the white lines of the two pictures, measured from 5 to 10 m off)
+    /// (0.093 m to the left, 0.036 m down, 0.16 degrees to the left: so the camera goes on from one frame to the next, by the cloud film of the jump, film-0.json, 26 December)
     /// (4.8 % at the end, level at the start: at once that would be a step of 87 pixels at the horizon). back: metres to go.
     private func beyond(_ back: Float) -> View {
-        let e: View = views[views.count - 1], o: View = views[0]; let flat: SIMD3<Float> = simd_normalize(SIMD3<Float>(e.forward.x, e.forward.y, 0)); let pe: Float = asin(max(-1, min(1, e.forward.z))), po: Float = asin(max(-1, min(1, o.forward.z)))
-        let q: Float = max(0, min(1, (100 - back) / 98)), tilt: Float = q * q * (3 - 2 * q), p: Float = po + (pe - po) * tilt; let f: SIMD3<Float> = flat * cos(p) + SIMD3<Float>(0, 0, sin(p)); let right: SIMD3<Float> = simd_normalize(e.right)
-        return View(name: o.name, s: o.s, pos: e.pos - flat * 0.75 - right * 0.105, right: right, up: simd_cross(right, f), forward: f, front: o.front, edge: o.edge, back: o.back)
+        let e: View = views[views.count - 1], o: View = views[0]; let flat0: SIMD3<Float> = simd_normalize(SIMD3<Float>(e.forward.x, e.forward.y, 0)), flat: SIMD3<Float> = simd_normalize(flat0 + SIMD3<Float>(-flat0.y, flat0.x, 0) * 0.0028); let pe: Float = asin(max(-1, min(1, e.forward.z))), po: Float = asin(max(-1, min(1, o.forward.z)))
+        let q: Float = max(0, min(1, (100 - back) / 98)), tilt: Float = q * q * (3 - 2 * q), p: Float = po + (pe - po) * tilt; let f: SIMD3<Float> = flat * cos(p) + SIMD3<Float>(0, 0, sin(p)); let right: SIMD3<Float> = SIMD3<Float>(flat.y, -flat.x, 0)
+        return View(name: o.name, s: o.s, pos: e.pos - flat0 * 0.75 - right * 0.093 - SIMD3<Float>(0, 0, 0.036), right: right, up: simd_cross(right, f), forward: f, front: o.front, edge: o.edge, back: o.back)
     }
     /// How much of it is to be seen now (0 to 1: from 170 to 100 m before the end), and how far it is to the end.
     private func joinWish(_ a: Int, _ b: Int) -> (Float, Float) {
@@ -2411,8 +2411,8 @@ final class Playback {
             }
         }
         /// A view at the scenery's depths (0.2 to 1), `nearer` times as near in the depth test as it is.
-        func scene(_ v: View, _ nearer: Float) -> U {
-            var u = uniforms(v, vp: vp, from: 0.2, over: 0.8); u.p.w = 12 * nearer; u.q = gust; u.q.x = softPack ? 0.02 : 0.5; u.eye = eyeNow; u.forward.w = noNear ? 0 : 2.8
+        func scene(_ v: View, _ nearer: Float, by other: simd_float4x4? = nil) -> U {          // (by: seen by another camera than the frame's)
+            let vp: simd_float4x4 = other ?? vp; var u = uniforms(v, vp: vp, from: 0.2, over: 0.8); u.p.w = 12 * nearer; u.q = gust; u.q.x = softPack ? 0.02 : 0.5; u.eye = eyeNow; u.forward.w = noNear ? 0 : 2.8
             let k: Float = 39.3700787, W = Float(size.0), H = Float(size.1)
             let sx: SIMD3<Float> = v.right * (2 * tanH / W * k), sy: SIMD3<Float> = v.up * (-2 * tanV / H * k)
             var c0: SIMD4<Float> = vp * SIMD4<Float>(sx, 0), c1: SIMD4<Float> = vp * SIMD4<Float>(sy, 0), c2: SIMD4<Float> = vp * u.pos, c3: SIMD4<Float> = vp * SIMD4<Float>(v.forward * k, 0)
@@ -2465,12 +2465,16 @@ final class Playback {
             lock.lock(); let h0: Held? = held[views[0].name]; lock.unlock(); let t: Double = CACurrentMediaTime(), dt: Float = Float(min(0.1, t - joinAt)); joinAt = t
             if let h = h0, h.starts.count == 17, quick[Playback.nextKey] != nil { joinNow = min(wish.0, joinNow + dt * 2.5); if joinNow > 0 { next = (beyond(wish.1), h); if joinNow >= 1 { joinSeen = t } } } else { joinNow = 0 }
         } else if lastOne, moved == nil { joinNow = 0; joinAt = CACurrentMediaTime() }
-        /// The live sea and beach of the kilometre's beginning, as that lies beyond the end (v: the first picture there).
-        func seaBeyond(_ v: View, _ frag: String) {
-            guard let s = seaSheet, let look = depthLook, let p = pipe("ws_next", frag, format) else { return }
+        /// The camera as it stands in the beginning's own part of the world (v: the first picture as it stands beyond the end), and its place there (m). In that world its wind blows and its clouds go, so that nothing jumps as the car is set back.
+        func thither(_ v: View) -> (simd_float4x4, SIMD3<Float>) {
             let o: View = views[0], k: Float = 39.3700787; let there: simd_float3x3 = simd_float3x3(columns: (v.right, v.up, v.forward)), here: simd_float3x3 = simd_float3x3(columns: (o.right, o.up, o.forward)); let turn: simd_float3x3 = there * here.transpose
             let from: SIMD3<Float> = v.pos * k - turn * (o.pos * k); let m: simd_float4x4 = vp * simd_float4x4(columns: (SIMD4<Float>(turn.columns.0, 0), SIMD4<Float>(turn.columns.1, 0), SIMD4<Float>(turn.columns.2, 0), SIMD4<Float>(from, 1)))
-            let eye: SIMD3<Float> = turn.transpose * (lastPlace - v.pos) + o.pos; let wide: Float = tanH * 0.97, f: SIMD2<Float> = simd_normalize(SIMD2<Float>(o.forward.x, o.forward.y)); let within: [SIMD4<Float>] = [SIMD4<Float>(o.pos, 0), SIMD4<Float>(f.x, f.y, 0, 0), SIMD4<Float>(o.right * wide, 0)]
+            return (m, turn.transpose * (lastPlace - v.pos) + o.pos)
+        }
+        /// The live sea and beach of the kilometre's beginning, as that lies beyond the end.
+        func seaBeyond(_ v: View, _ frag: String) {
+            guard let s = seaSheet, let look = depthLook, let p = pipe("ws_next", frag, format) else { return }
+            let o: View = views[0], to: (simd_float4x4, SIMD3<Float>) = thither(v), m: simd_float4x4 = to.0, eye: SIMD3<Float> = to.1; let wide: Float = tanH * 0.97, f: SIMD2<Float> = simd_normalize(SIMD2<Float>(o.forward.x, o.forward.y)); let within: [SIMD4<Float>] = [SIMD4<Float>(o.pos, 0), SIMD4<Float>(f.x, f.y, 0, 0), SIMD4<Float>(o.right * wide, 0)]
             s.lay(enc, p, look, vp: m, axes: Playback.axes(m, Float(target.width), Float(target.height)), eye: eye, clock: clock, live: seaIn * joinNow, cloud: gust.y > 1.5 ? gust.w : 0, nearer: 1.22, within: within); enc.setDepthStencilState(dw)
         }
         let one: Bool = next == nil && (new && way.one || new && lone != 0)
@@ -2576,8 +2580,8 @@ final class Playback {
             }
             fill(behind: true)
             if let n = next, joining != nil {
-                joining = nil; var u = scene(n.0, 1); let lift: Float = 0.002; u.p.y -= lift; u.clip.columns.0.z -= lift * u.clip.columns.0.w; u.clip.columns.1.z -= lift * u.clip.columns.1.w; u.clip.columns.2.z -= lift * u.clip.columns.2.w; u.clip.columns.3.z -= lift * u.clip.columns.3.w
-                enc.setDepthStencilState(dw); say(&u); var much: Float = joinNow; enc.setFragmentBytes(&much, length: 4, index: 2); enc.setFragmentTexture(n.1.picture, index: 0); let shown = Frame(u.clip, vp, bend: Bend.off ? nil : Bend(u))
+                joining = nil; let to: (simd_float4x4, SIMD3<Float>) = thither(n.0); var u = scene(views[0], 1, by: to.0); u.eye = SIMD4<Float>(to.1, eyeNow.w); let lift: Float = 0.002; u.p.y -= lift; u.clip.columns.0.z -= lift * u.clip.columns.0.w; u.clip.columns.1.z -= lift * u.clip.columns.1.w; u.clip.columns.2.z -= lift * u.clip.columns.2.w; u.clip.columns.3.z -= lift * u.clip.columns.3.w
+                enc.setDepthStencilState(dw); say(&u); var much: Float = joinNow; enc.setFragmentBytes(&much, length: 4, index: 2); enc.setFragmentTexture(n.1.picture, index: 0); let shown = Frame(u.clip, to.0, bend: Bend.off ? nil : Bend(u))
                 sortedRuns(n.1, shown, 0, 4, rims: 2, to: 0, own: Playback.nextKey, nil); enc.setFragmentTexture(n.1.behind, index: 0); sortedRuns(n.1, shown, 5, 5, rims: 2, to: 0, own: Playback.nextKey, nil); enc.setFragmentTexture(n.1.picture, index: 0); sortedRuns(n.1, shown, 6, 7, rims: 2, to: 0, own: Playback.nextKey, nil)
                 if laid, seaDone, Playback.joinSea { seaBeyond(n.0, "ws_frag"); seaBeyond(n.0, "ws_other") }
             }
