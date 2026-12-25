@@ -395,12 +395,13 @@ final class Playback {
         half3 c = sm_keen(pic, s, mine, q); if (mv.b.w > 0.5 && m.ahead.w > 0.001) c = clamp(c + (c - sm_round(pic, s, mine, q)) * half(m.ahead.w), 0.0h, 1.0h);
         SMO o; o.colour = half4(c, half(sqrt(clamp(SM_NOW(old), 0.0, 0.35) / 0.35))); return o;
     }
-    // Along the way the pixel ran while the shutter was open: as many looks as it needs, and as many again, half a step beside them, where they were not alike (leaves before the sky, a trunk's edge: with one in seven pixels they were seen as dots)
+    // Along the way the pixel ran while the shutter was open: as many looks as it needs, and as many again, half a step beside them, where they were not alike (leaves before the sky, a trunk's edge: with one in seven pixels they were seen as dots). The looks lie to and fro by a quarter of their distance from pixel to pixel, not by all of it: against sixty looks
+    // off by 0.9 of 255 instead of 2.7, by more than 6 on 0.24 % of the pixels instead of 3.7, for 10.5 looks a pixel instead of 7.7 (at 300 km/h, five places)
     static inline half3 sm_along(texture2d<half> pic, sampler s, float2 mine, float2 a, float2 b, float small, constant SMU &q) {
-        int n = clamp(int(small / 7.0) + 3, 3, 12); float grain = fract(52.9829189 * fract(dot(floor(mine), float2(0.06711056, 0.00583715)))); half3 c = half3(0.0h); half lo = 9.0h, hi = 0.0h;
+        int n = clamp(int(small / 7.0) + 3, 3, 12); float grain = 0.125 + 0.25 * fract(52.9829189 * fract(dot(floor(mine), float2(0.06711056, 0.00583715)))); half3 c = half3(0.0h); half lo = 9.0h, hi = 0.0h;
         for (int i = 0; i < n; i++) { float t = (float(i) + grain) / float(n) * 2.0 - 1.0; half3 x = sm_read(pic, s, mine + (t < 0.0 ? a * -t : b * t), q); c += x; lo = min(lo, x.g); hi = max(hi, x.g); }
         if (hi - lo < 0.08h) return c / half(n);
-        grain = fract(grain + 0.5); for (int i = 0; i < n; i++) { float t = (float(i) + grain) / float(n) * 2.0 - 1.0; c += sm_read(pic, s, mine + (t < 0.0 ? a * -t : b * t), q); }
+        grain += 0.5; for (int i = 0; i < n; i++) { float t = (float(i) + grain) / float(n) * 2.0 - 1.0; c += sm_read(pic, s, mine + (t < 0.0 ? a * -t : b * t), q); }
         return c / half(2 * n);
     }
     template <typename Near> static inline half3 sm_open(float2 mine, constant PMB &m, constant SMU &q, constant float *to, constant float *back, texture2d<half> pic, sampler s, Near near) {
