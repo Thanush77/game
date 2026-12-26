@@ -2,3 +2,4 @@ Error: Please select a file
 WARNING model missing fern_01 Error: Please select a file
 PLAYBACK view v1570601 view 1434 1350 sky 0.188 seconds 234.2
 PLAYBACK view v2570601 view 1434 1350 sky 0.284 seconds 173.6
+PLAYBACK view v3570601 view 1434 1350 sky 0.202 seconds 189.2
