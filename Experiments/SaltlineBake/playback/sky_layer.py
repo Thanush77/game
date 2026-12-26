@@ -18,7 +18,9 @@ def one(v):
     s=q['s'][g].astype(float); X=((q['x'][g]+s/2)/W*2-1)*v['tan'][0]; Y=(1-(q['y'][g]+s/2)/H*2)*v['tan'][1]; F,Rr,U=[np.array(v[z]) for z in('forward','right','up')]; d=F+X[:,None]*Rr+Y[:,None]*U; el=d[:,2]/np.hypot(d[:,0],d[:,1]); far=q['w0'][g]<1/60
     sky=(mid>118)&(b>=r-6)&(b>=gg-10)&(var<26); up=el>0.004; gone=m[f:]==3
     # over the horizon: only what looks like sky and stands far off; the vote's word does not count there. Under it: as the vote had it
-    keep=np.where(up&far,sky,~gone); keep&=~(up&~far&(mid<118)&(s*k>=8))
+    # (only toward the sea, to the road's left: on the land's side what stands far off behind the leaves is a green hill, no sky: left out, clouds stood in the jungle at 690 m)
+    az=np.degrees(np.arctan2(d[:,1],d[:,0])-v['yaw'])%360; land=(az>196)&(az<346)
+    keep=np.where(up&far&~land,sky,~gone); keep&=~(up&~far&~land&(mid<118)&(s*k>=8))
     o=np.where(keep,np.where(gone,0,m[f:]),3).astype(np.uint8); return nm,o,{'back':len(g),'kept':int(keep.sum()),'voted out':int(gone.sum()),'far up':int((up&far).sum()),'far up kept':int((up&far&sky).sum())}
 if __name__=='__main__':
     new=np.fromfile(S+'playback-car/tags-9.bin',np.uint8); tot=collections.Counter()          # (its front is right already: the pieces given back, the signs' plates gone)
