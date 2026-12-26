@@ -403,7 +403,7 @@ final class Playback {
         float a = w12.x * w0.y, b = w0.x * w12.y, e = w12.x * w12.y, g = w3.x * w12.y, h = w12.x * w3.y; float3 k = float3(sm_read(pic, s, float2(m.x, c.y - 1.0), q)) * a + float3(sm_read(pic, s, float2(c.x - 1.0, m.y), q)) * b + float3(sm_read(pic, s, m, q)) * e + float3(sm_read(pic, s, float2(c.x + 2.0, m.y), q)) * g + float3(sm_read(pic, s, float2(m.x, c.y + 2.0), q)) * h;
         return half3(clamp(k / (a + b + e + g + h), 0.0, 1.0)); }
     // How near the nearest thing is in each block of 32 x 32 of the old frame's pixels, and then in that block and the eight round it (27 December, the box): where nothing along a pixel's line is nearer than what the pixel shows,
-    // the ten looks below cannot find anything, and are left out. The same picture to the last bit; -no-tiles: all of them, as before
+    // the ten looks below cannot find anything, and are left out. The same picture to the last bit. Measured at night: no gain, so off unless -tiles
     struct SMT { float near [[color(0)]]; };
     fragment SMT sm_tile(PBF in [[stage_in]], constant SMU &q [[buffer(2)]], depth2d<float> far [[texture(0)]], sampler s [[sampler(0)]]) {
         const float2 from = floor(in.position.xy) * 32.0; float n = 1.0; for (int y = 0; y < 16; y++) for (int x = 0; x < 16; x++) { const float2 p = min(from + float2(x, y) * 2.0 + 1.0, q.used.xy - 1.0); const float4 d = far.gather(s, p * q.used.zw); n = min(n, min(min(d.x, d.y), min(d.z, d.w))); }
@@ -861,15 +861,16 @@ final class Playback {
     struct ASV { float4 position [[position]]; float3 v; float2 g; float2 dir; };
     vertex ASV as_vert(uint vid [[vertex_id]], const device PYC *c [[buffer(0)]], constant ASU &u [[buffer(1)]]) { ASV r; float3 at = float3(c[vid].at); r.v = at - u.eye.xyz; r.g = float2(c[vid].uv); r.dir = float2(c[vid].dir); r.position = u.vp * float4(at * 39.3700787, 1.0); r.position.z = r.position.w - 0.8 * 14.8; return r; }
     // now: what the picture shows there; g: metres (to the left of the pictures' line, along the road); dx, dy: how far one pixel goes there; v: from the eye to it (metres); way: which way the road runs; open: how far the car goes while the shutter is open (m); much: how strong
-    static inline half3 as_road(half3 now, float2 g, float2 dx, float2 dy, float3 v, float2 way, float open, half much, texture2d<half> fine, texture2d<half> broad) {
+    static inline half3 as_road(half3 now, float2 g, float2 dx, float2 dy, float3 v, float2 way, float open, half much, texture2d<half> fine, texture2d<half> broad, float share = 1.0) {
         constexpr sampler fs(filter::linear, mip_filter::linear, address::repeat, max_anisotropy(16)), bs(filter::linear, mip_filter::linear, s_address::clamp_to_edge, t_address::repeat, max_anisotropy(16));
         // (the shutter: the pixel's print on the road drawn out by the way the car goes meanwhile; the chip's own long filter then takes the mean along it: nothing flickers however fast the stones pass)
-        if (abs(dx.y) > abs(dy.y)) { dx.y += dx.y < 0.0 ? -open : open; } else { dy.y += dy.y < 0.0 ? -open : open; }
+        // (share: laid into the scenery before the shutter's smear, a third of the way is enough: the smear looks at three places along it or more, and these prints close the gaps between them)
+        const float2 dx0 = dx, dy0 = dy; const bool across0 = abs(dx.y) > abs(dy.y); if (across0) { dx.y += dx.y < 0.0 ? -open * share : open * share; } else { dy.y += dy.y < 0.0 ? -open * share : open * share; }
         half low = min(now.r, min(now.g, now.b)), high = max(now.r, max(now.g, now.b)); half grey = 1.0h - smoothstep(0.10h, 0.20h, high - low), far = half(1.0 - smoothstep(55.0, 85.0, length(v))), rim = half(smoothstep(-3.36, -3.10, g.x) * (1.0 - smoothstep(6.45, 6.80, g.x)));
         much *= grey * far * rim; if (much < 0.01h) return now;
         half3 b = half3(broad.sample(bs, float2((g.x + 3.39) / 10.24, g.y / 81.92), gradient2d(dx / float2(10.24, 81.92), dy / float2(10.24, 81.92))).rgb);
         half paint = smoothstep(0.70h, 0.84h, low), sun = smoothstep(0.24h, 0.42h, now.g); half light = b.r * 2.0h, wear = 0.095h; float3 more = float3(0.0);
-        float foot = max(length(dx), length(dy));
+        const float2 dx1 = across0 ? float2(dx0.x, dx0.y + (dx0.y < 0.0 ? -open : open)) : dx0, dy1 = across0 ? dy0 : float2(dy0.x, dy0.y + (dy0.y < 0.0 ? -open : open)); float foot = max(length(dx1), length(dy1));
         if (foot < 0.30) {          // (beyond that the stones are gone in their mean, and are not even looked up: from some 160 km/h on, everywhere)
             half near = half(1.0 - smoothstep(0.18, 0.30, foot));
             half4 f = half4(fine.sample(fs, g / 2.048, gradient2d(dx / 2.048, dy / 2.048))); half stones = (f.r * 2.0h - 1.0h) * (b.g * 1.6h) * near * mix(0.55h, 1.0h, sun); light *= 1.0h + stones * mix(0.42h, 0.12h, paint); wear = mix(0.095h, f.a, near);
@@ -880,7 +881,7 @@ final class Playback {
         half3 c = now * mix(1.0h, light, much * mix(1.0h, 0.45h, paint)); c = mix(c, c * half3(0.56h, 0.555h, 0.54h), gone * much);
         return c; }
     fragment PYO as_frag(ASV in [[stage_in]], constant ASU &u [[buffer(1)]], texture2d<half> fine [[texture(0)]], texture2d<half> broad [[texture(1)]], half4 now [[color(0)]]) {
-        PYO o; o.colour = half4(as_road(now.rgb, in.g, dfdx(in.g), dfdy(in.g), in.v, normalize(in.dir), u.way.x, half(u.way.y), fine, broad), now.a); return o; }
+        PYO o; o.colour = half4(as_road(now.rgb, in.g, dfdx(in.g), dfdy(in.g), in.v, normalize(in.dir), u.way.x, half(u.way.y), fine, broad, u.way.z), now.a); return o; }
     static inline float4 pz_sun(float4 c, float3 loc, bool rear, constant PBU &u, constant PKU &k, constant PZU &z, texture2d<half> road, texture2d<half> part, sampler s) {
         if (z.on.x < 0.5) return c;
         float4 at = float4(loc, 1.0); half now = road.sample(s, float2(dot(z.nowU, at), dot(z.nowV, at))).r, was = road.sample(s, float2(dot(z.wasU, at), dot(z.wasV, at))).r;
@@ -2613,7 +2614,7 @@ final class Playback {
         let rateSize: (Int, Int) = rate == nil ? (target.width, target.height) : (rate!.wide, rate!.high)
         // (a frame of pictures right round the car: its scenery is made in a pass before this one, which goes on from there)
         if !shotsNow.isEmpty, shotGrain > 0 { softFrom = max(0, min(0.85, (1 - shotGrain) * 1.9)); softAt = CACurrentMediaTime() }
-        var shot = false
+        var shot = false, roadIn = false          // (roadIn: the street's grain is in the scenery's picture already)
         var drawnBy: simd_float4x4? = nil          // (the camera it was drawn with, when that shows more than the screen does)
         if let v = moved, let h = was {
             shot = true; movedFrames += 1
@@ -2626,6 +2627,12 @@ final class Playback {
             if restNow, let r = restTex, r === into, restSize == shotSize { shot = true; if lastOne { restKept += 1 } } else {
             piecesDrawn = 0; drawsSent = 0; shot = encodeShots(cb, colour: into, far: sd, vp: drawnBy ?? vp, ground: carNow.0.z, clock: time, gust: windSays, breeze: blow, tide: swell, keepFar: small ? open > 1e-4 || halves : open > 0 || !way.plain); restSize = shotSize; restTex = shot ? into : nil }
             if !shot { return false }
+            // (swung round at speed: the street's grain here too before the shutter, on the scenery's own pixels, and not once more for the moved frame)
+            if small, !hush, !Playback.roadLate, asphalt != nil, let two = other, let far1 = depth {
+                let r3 = MTLRenderPassDescriptor(); r3.colorAttachments[0].texture = into; r3.colorAttachments[0].loadAction = .load; r3.colorAttachments[0].storeAction = .store; r3.colorAttachments[1].texture = two; r3.colorAttachments[1].loadAction = .clear; r3.colorAttachments[1].storeAction = .dontCare
+                r3.depthAttachment.texture = far1; r3.depthAttachment.loadAction = .clear; r3.depthAttachment.storeAction = .dontCare; r3.depthAttachment.clearDepth = 1; r3.renderTargetWidth = shotSize.0; r3.renderTargetHeight = shotSize.1; PassClock.mark(cb, r3, "street, round")
+                if into.width == two.width, into.height == two.height, let e3 = cb.makeRenderCommandEncoder(descriptor: r3) { e3.label = "street"; e3.setCullMode(.none); e3.setViewport(MTLViewport(originX: 0, originY: 0, width: Double(shotSize.0), height: Double(shotSize.1), znear: 0, zfar: 1)); layAsphalt(e3, drawnBy ?? vp, format, open: open > 1e-4 ? open : 0, early: true); e3.endEncoding(); roadIn = true; restTex = nil }
+            }
             if small, !hush { let mb: MB = smearSays(vp, target, open, shotDull, ground: carNow.0.z); var lead = SMV()
                 if let w = drawnBy { let h = Drawn(colour: into, depth: sd, used: shotSize, rate: nil, vp: w, eye: lastPlace, shot: true, dull: shotDull, at: CACurrentMediaTime()); lead = mover(vp, from: h, target) ?? SMV() }
                 if !smear(cb, from: into, sd, used: shotSize, nil, mb, moved: lead) { return false } }
@@ -2891,12 +2898,11 @@ final class Playback {
         if laid, seaDone, Playback.seaTwice, Playback.joinSea, let n = next { seaBeyond(n.0, "ws_over") }
         if laid, !seaDone || Playback.seaTwice, let s = seaSheet, let look = depthLook, let p = pipe("ws_vert", seaDone ? "ws_over" : "ws_frag", format) { s.lay(enc, p, look, vp: vp, axes: Playback.axes(vp, Float(target.width), Float(target.height)), eye: lastPlace, clock: clock, live: seaIn, cloud: gust.y > 1.5 ? gust.w : 0, nearer: next == nil ? seaNear : seaNear * 0.9) }
         }
-        var roadIn = false
         if shot || open > 0 {
             if !shot {
             // (the street's grain goes into the scenery's own picture, before the shutter: 27 December, the box. Its long filter, sixteen looks at two maps in every pixel, was the dearest thing in the frame, 3.5 of 14 ms, and was worked out anew for every moved frame too; now those
             // take it along with the road it lies on. It is drawn out by the shutter already, the smear goes the same way over it. -road-late: as before)
-            if small, !Playback.roadLate { layAsphalt(enc, vp, format, open: open > 1e-4 ? open : 0); roadIn = true }
+            if small, !Playback.roadLate { layAsphalt(enc, vp, format, open: open > 1e-4 ? open : 0, early: true); roadIn = true }
             if over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }          // (birds and leaves stand in the scenery's depth)
             enc.endEncoding()
             if small, !hush, let sc = sceneColour, let sz = sceneDepth {
@@ -2920,7 +2926,7 @@ final class Playback {
             if moved != nil, !was!.shot { Playback.amidDone = true }          // (birds are in the scenery that was moved)
             else if shot, over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }
             if halves, moved == nil {          // (kept for the next frame)
-                if shot, let c = shotColour, let z = shotDepth { drawnLast = Drawn(colour: c, depth: z, used: shotSize, rate: nil, vp: drawnBy ?? vp, eye: lastPlace, shot: true, dull: shotDull, at: CACurrentMediaTime()) }
+                if shot, let c = shotColour, let z = shotDepth { drawnLast = Drawn(colour: c, depth: z, used: shotSize, rate: nil, vp: drawnBy ?? vp, eye: lastPlace, shot: true, dull: shotDull, at: CACurrentMediaTime(), road: roadIn) }
                 else if !shot, let c = sceneColour, let z = sceneDepth { drawnLast = Drawn(colour: c, depth: z, used: rateSize, rate: rate, vp: vp, eye: lastPlace, shot: false, dull: dullRoad(w), at: CACurrentMediaTime(), road: roadIn) }
             }
         }
@@ -3050,7 +3056,8 @@ final class Playback {
     }
     private var smearFormat = MTLPixelFormat.invalid
     private static let roadLate: Bool = LaunchArgs.all.contains("-road-late"); static let carEach: Bool = LaunchArgs.all.contains("-car-each"); var carWas: simd_float4x4? = nil, carHeld = 0
-    private static let noTiles: Bool = LaunchArgs.all.contains("-no-tiles"); private var tileA: MTLTexture?, tileB: MTLTexture?
+    private static let noTiles: Bool = !LaunchArgs.all.contains("-tiles")          // (measured: the blocks cost as much as they save)
+   ; private var tileA: MTLTexture?, tileB: MTLTexture?
     private func smearWarm(_ format: MTLPixelFormat) {
         func made(_ name: String) -> MTLRenderPipelineState? {
             guard let lib = library else { return nil }; let d = MTLRenderPipelineDescriptor(); d.vertexFunction = lib.makeFunction(name: "pb_full"); d.fragmentFunction = lib.makeFunction(name: name); d.colorAttachments[0].pixelFormat = name == "sm_tile" || name == "sm_wide" ? .r32Float : format
@@ -3369,7 +3376,7 @@ final class Playback {
     }
     /// The asphalt's stones, repairs and worn paint over the road within some 85 m of the camera (Asphalt.swift): a strip along the pictures' line, further that way where the camera looks. It reaches from the one rail's foot to the other's and no further.
     private var asphalt: Asphalt?
-    private func layAsphalt(_ enc: MTLRenderCommandEncoder, _ vp: simd_float4x4, _ format: MTLPixelFormat, open: Float) {
+    private func layAsphalt(_ enc: MTLRenderCommandEncoder, _ vp: simd_float4x4, _ format: MTLPixelFormat, open: Float, early: Bool = false) {
         guard let a = asphalt, let look = depthLook, views.count > 2, let p = pipe("as_vert", "as_frag", format) else { return }
         let r = onRoad(lastPlace); let ahead: Float = camAhead.x * cos(r.yaw) + camAhead.y * sin(r.yaw); let from: Float = r.along - 48 + 36 * ahead, upTo: Float = r.along + 48 + 36 * ahead
         var lo = 0, hi = views.count; while lo < hi { let m: Int = (lo + hi) / 2; if views[m].s < from { lo = m + 1 } else { hi = m } }
@@ -3379,7 +3386,7 @@ final class Playback {
             for l: Float in [6.80, -3.36] { at += [v.pos.x - w.y * l, v.pos.y + w.x * l, v.pos.z - 1.9, l, v.s - base, w.x, w.y] }
             n += 1; if v.s > upTo { break }; k += 1
         }
-        a.draw(enc, p, look, vp: vp, eye: lastPlace, corners: at, open: open)
+        a.draw(enc, p, look, vp: vp, eye: lastPlace, corners: at, open: open, share: early ? 0.34 : 1)
     }
     /// How the car stands on the road the pictures show: its body as `alive` leans it (the same numbers: change them together), and the road's height
     /// and rise under it, from the pictures' own places (they were taken 1.9 m over the road, every 3 m along it).

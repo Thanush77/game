@@ -37,9 +37,9 @@ final class Asphalt {
         fine = made[0]; broad = made[1]
     }
     /// at: the strip's corners, seven numbers each: place (metres), metres to the left of the pictures' line and along it, which way it runs. open: how far the car goes while the shutter is open (m).
-    func draw(_ enc: MTLRenderCommandEncoder, _ pipe: MTLRenderPipelineState, _ depth: MTLDepthStencilState, vp: simd_float4x4, eye: SIMD3<Float>, corners at: [Float], open: Float) {
+    func draw(_ enc: MTLRenderCommandEncoder, _ pipe: MTLRenderPipelineState, _ depth: MTLDepthStencilState, vp: simd_float4x4, eye: SIMD3<Float>, corners at: [Float], open: Float, share: Float = 1) {
         let n: Int = at.count / 7; if n < 4 || at.count * 4 > 4000 { return }
-        var u = U(vp: vp, eye: SIMD4<Float>(eye, 1), way: SIMD4<Float>(open, Asphalt.much, 0, 0)); enc.setRenderPipelineState(pipe); enc.setDepthStencilState(depth)
+        var u = U(vp: vp, eye: SIMD4<Float>(eye, 1), way: SIMD4<Float>(open, Asphalt.much, share, 0)); enc.setRenderPipelineState(pipe); enc.setDepthStencilState(depth)
         enc.setVertexBytes(at, length: at.count * 4, index: 0); enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1)
         enc.setFragmentTexture(fine, index: 0); enc.setFragmentTexture(broad, index: 1); enc.drawPrimitives(type: .triangleStrip, vertexStart: 0, vertexCount: n); drawn += 1
     }
