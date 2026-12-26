@@ -202,7 +202,7 @@ final class SLProof {
     static let shared: SLProof? = on ? SLProof() : nil
     private let began = CACurrentMediaTime(); private var file: FileHandle?; private weak var label: UILabel?; private var rows = 0, worst = 0, sumFps = 0.0, sumChip = 0.0; private let first: Float = UIDevice.current.batteryLevel
     init() {
-        let u = documents.appendingPathComponent("proof.csv"); try? "seconds,frames,gpu_ms,gpu_percent,late_percent,heat,battery,kmh,metres\n".write(to: u, atomically: true, encoding: .utf8)
+        let u = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0].appendingPathComponent("proof.csv"); try? "seconds,frames,gpu_ms,gpu_percent,late_percent,heat,battery,kmh,metres\n".write(to: u, atomically: true, encoding: .utf8)
         file = try? FileHandle(forWritingTo: u); _ = try? file?.seekToEnd()
     }
     func note(over view: UIView?, fps: Double, ms: Double, late: Double, kmh: Double, metres: Double) {
