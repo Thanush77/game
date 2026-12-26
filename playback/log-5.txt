@@ -1,0 +1,15 @@
+STEP p10_ground 0.9
+STEP p15_ocean 0.0
+STEP geometry 0.5
+STEP p20_road 0.0
+Error: Please select a file
+WARNING model missing fern_01 Error: Please select a file
+STEP p30_scatter 21.7
+STEP p34_jungle 0.0
+STEP scatter 2.1
+STEP p35_palms 0.0
+STEP p36_plants 11.2
+STEP p37_plantmesh 0.0
+STEP place 0.4
+STEP p38_place 0.0
+STEP p39_litter 0.0
