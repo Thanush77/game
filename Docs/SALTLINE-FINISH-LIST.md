@@ -1,6 +1,6 @@
 # STATE, 26 December, 23:20: THE BOX (read this first)
 Andrew, 23:12 and 23:14: he is happy with the graphics as they are; stop everything else (baking, graphics, tests of them), work only on the box: 120 frames a second, under 20 % of the chip, little heat, with this same picture. Then the video with proof.
-Both ring runs were cancelled: 51956774857 (26 of 68 jobs done, their pictures stay on their branches; pack 2412271 has the first 654), 51984124164 (corners, 18 and 333.5 degrees). `gh run rerun ID --failed` goes on with them, only if he asks.
+23:16 to 23:18: he first wanted baking all night and the box tomorrow, then changed his mind: work on the box. Both ring runs were restarted at 23:19 and run on in the cloud by themselves; nothing of them goes onto the phone until he asks. Before that: both ring runs were cancelled: 51956774857 (26 of 68 jobs done, their pictures stay on their branches; pack 2412271 has the first 654), 51984124164 (corners, 18 and 333.5 degrees). `gh run rerun ID --failed` goes on with them, only if he asks.
 On the phone: v67, tags-9 14016faa, tags-10 with 2412271. Straight ahead the chip needs 5.5 ms cool, 8 to 12 ms warm; the box is 1.67 ms.
 
 # STATE, 26 December, 00:50 (read this first)
