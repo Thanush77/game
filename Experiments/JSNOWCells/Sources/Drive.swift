@@ -2663,8 +2663,10 @@ final class DriveMode {
                 let near: Float = atan2(sin(self.lookYaw), cos(self.lookYaw)); lookSeen += near - self.lookYaw; let pull: Float = -spring * spring * near - 2 * spring * lookBack          // (the short way round)
                 lookBack += pull * dt; self.lookYaw = near + lookBack * dt; self.lookPitch *= exp(-dt * 1.8)
             } else if !looking { lookBack = 0 }
+            // (let go beside the car: it comes to rest where a picture was taken, not between two of them)
+            if round, !looking, abs(self.lookYaw) > 0.25, abs(lookPush) < 1.2, sp <= 3 || lookIdle <= waits { self.lookYaw += (Playback.nearestRest(self.lookYaw) - self.lookYaw) * (1 - exp(-dt * 5)) }
             lookBefore = self.lookYaw
-            let wish: Float = round ? self.lookYaw : Playback.lean(self.lookYaw, room * (0.27 + 0.7 * max(0, room - 0.11) / 3.19), room); lookSeen += (wish - lookSeen) * (1 - exp(-dt * 18))
+            let wish: Float = round ? Playback.rest(self.lookYaw) : Playback.lean(self.lookYaw, room * (0.27 + 0.7 * max(0, room - 0.11) / 3.19), room); lookSeen += (wish - lookSeen) * (1 - exp(-dt * 18))
         }
         let lookYaw: Float = seenOnly ? lookSeen : self.lookYaw; let openNow: Float = max(0, min(1, (room - 0.11) / 0.6))
         let lookPitch: Float = seenOnly ? Playback.lean(self.lookPitch, 0.01 + 0.04 * openNow, self.lookPitch > 0 ? Playback.swipe.up + (DriveMode.highLook ? 0.10 : 0.02) * openNow : Playback.swipe.up) : self.lookPitch

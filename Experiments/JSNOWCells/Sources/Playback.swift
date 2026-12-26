@@ -40,6 +40,7 @@
 //   -no-join             where the kilometre begins again the last frame dissolves into the first within 0.4 s, as before 26 December (now the first picture stands beyond the end from 170 m before it on, and the road runs into it: beyond)
 //   -no-join-rim         ... with a dark bar across the road from 11 m before the line on, along the rim of the first picture, as before 26 December, noon (pj_lay)
 //   -no-join-shore       ... with the first picture's dark guesses hung over the sand beside its shelter, in blocks, from 25 m before the line on
+//   -no-rest             looking round the camera goes evenly and stays wherever the finger leaves it, also half-way between two pictures' places, where plants fall apart into pieces of both (now: rest)
 //   -shot-join           (off: not proven yet) with the camera turned, where the kilometre begins again, the places of the beginning stand beyond the end and those of the end before the beginning, and one side gives way to the other (hop). Without it the
 //                        last frame before the line lies over the first ones after it for up to 0.4 s, two cars one through the other. In the cloud's films of 26 December, 14:37, squares of the beginning's palms stood in the end's sky for a third of a second
 //   -fills-soft          (off: not proven yet) standing or below 29 km/h, looking round, pictures come into the choice and fall out of it over a fifth of a second instead of in one frame (come, glideSaw)
@@ -3562,6 +3563,19 @@ final class Playback {
     /// Seconds since the first frame drawn from pictures (the car's round is fetched after the road's own first pictures).
     private var drawnFor: Double { return Double(framesFromViews) / 120 }
 
+    /// Looking round: the pictures round the car were taken from seven places on the oval, some forty-seven degrees apart. Half-way between two of them the camera stands two metres from either, and what is near (plants, palms, a fence) falls apart there into
+    /// pieces of both; at such a place itself every leaf is whole. So the camera passes quickly from one to the next and slowly by them, and comes to rest at one (Andrew, 26 December, 16:07: "glitchy patches, multiple images in a single plant,
+    /// whole 360 degree swipe"). -no-rest: evenly, wherever the finger leaves it, as before
+    private static let rests: [Float] = ([0, 72, 119, 166, 213, 260, 307, 360] as [Float]).map { $0 * Float.pi / 180 }, noRest: Bool = LaunchArgs.all.contains("-no-rest")
+    static func rest(_ x: Float) -> Float {
+        if noRest { return x }; let turn: Float = 2 * Float.pi, whole: Float = (x / turn).rounded(.down) * turn, y: Float = x - whole
+        for k in 1..<rests.count where y <= rests[k] { let a: Float = rests[k - 1], b: Float = rests[k]; let u: Float = max(0, min(1, (y - a) / (b - a))), s: Float = u * u * u * (u * (6 * u - 15) + 10); return whole + a + (b - a) * (0.25 * u + 0.75 * s) }
+        return x
+    }
+    static func nearestRest(_ x: Float) -> Float {
+        if noRest { return x }; let turn: Float = 2 * Float.pi, whole: Float = (x / turn).rounded(.down) * turn, y: Float = x - whole; var best: Float = y, d: Float = 99
+        for r in rests where abs(r - y) < d { d = abs(r - y); best = r }; return whole + best
+    }
     /// The camera on its oval round the car (bake.py, ring_at): how far behind the car's middle, how much lower than behind it, how much lower it looks,
     /// half of the frame across (tangent). left, right: the room to the rails on either side of the car's middle (m).
     static func oval(_ swing: Float, back: Float, left: Float, right: Float) -> (far: Float, down: Float, look: Float, tan: Float, over: Float) {
