@@ -1,3 +1,8 @@
+# STATE, 26 December, 23:20: THE BOX (read this first)
+Andrew, 23:12 and 23:14: he is happy with the graphics as they are; stop everything else (baking, graphics, tests of them), work only on the box: 120 frames a second, under 20 % of the chip, little heat, with this same picture. Then the video with proof.
+Both ring runs were cancelled: 51956774857 (26 of 68 jobs done, their pictures stay on their branches; pack 2412271 has the first 654), 51984124164 (corners, 18 and 333.5 degrees). `gh run rerun ID --failed` goes on with them, only if he asks.
+On the phone: v67, tags-9 14016faa, tags-10 with 2412271. Straight ahead the chip needs 5.5 ms cool, 8 to 12 ms warm; the box is 1.67 ms.
+
 # STATE, 26 December, 00:50 (read this first)
 
 STATE 26 December, 19:35. The Mac is off until Andrew is home. RUNNING IN THE CLOUD: ring run 51956774857 (68 jobs, 18 at once; approved by him at 19:19): six more ways half way between the six, 2000 pictures at most: jobs 0 to 33 every six metres (1002, about 4.5 hours), 34 to 67 the places between.
