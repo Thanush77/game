@@ -17,7 +17,7 @@ class Set:
             k = s.d + '/' + n; p = astc(k + '.astc'); b = astc(k + '-b.astc'); q = np.fromfile(k + '.q', QT); m = s.m(n, len(q))
             if m is not None: q['flag'] = (q['flag'] & 7) | (m.astype(np.uint16) << 3)
             s.raws[n] = (np.ascontiguousarray(q), np.ascontiguousarray(p[..., :3]), np.ascontiguousarray(p[..., 3]), np.ascontiguousarray(b[..., :3]))
-            while len(s.raws) > 12: s.raws.popitem(last=False)
+            while len(s.raws) > (45 if os.environ.get('SOLID') else 12): s.raws.popitem(last=False)
         return s.raws[n]
     def pic(s, n):
         if n not in s.keep:
@@ -48,6 +48,7 @@ def solid(S, n, others):
     # Trunks and poles (26 December, 12:15, Andrew: "Can you see that tree?"): in one picture of 4,501 a trunk behind a leaf had got the leaf's distance, tore as soon as one looked past it from the side, and that picture led. So: what at least three others
     # have at the very same place (within a pixel, 3 %), in the same colour, and hardly any looks through, and is brown or grey as wood is, gets the mark 8 more: the phone puts it before whatever is farther off, whoever leads (sn_*, Playback.swift)
     q, p, a, b = S.raw(n); v = S.v[n]; S.L.strict(1, f(.05)); q, o = S.votes(n, others, .03); S.L.strict(2, f(-1)); k = np.maximum(o[:, 0], 1); there, empty, same, other = [o[:, j] / k for j in (1, 2, 3, 4)]
+    S.alone = getattr(S, 'alone', {}); S.alone[n] = (np.arange(len(q)) < v['front']) & (q['w0'] > 1 / 50) & (q['w0'] < 1 / 4) & (q['s'] <= 64) & ((q['flag'] >> 3) < 2)
     m = (there >= 3) & (empty <= .34 * there) & (same >= 2) & (same >= other) & (np.arange(len(q)) < v['front']) & (q['w0'] > 1 / 50) & (q['w0'] < 1 / 4) & (q['s'] <= 64) & ((q['flag'] >> 3) < 2)
     for i in np.nonzero(m)[0]:
         t = q[i]; x, y, s = int(t['x']), int(t['y']), int(t['s']); c = p[y:y + s, x:x + s].reshape(-1, 3); al = a[y:y + s, x:x + s].ravel(); kind = int(t['flag']) & 7; c = c[al >= 128] if kind == 1 else (c[al <= 40] if kind == 2 else c)
@@ -58,6 +59,23 @@ def solid(S, n, others):
     if len(I):
         T = q[I]; X, Y, Z, W = T['x'] + T['s'] / 2., T['y'] + T['s'] / 2., T['s'].astype(float), T['w0']; near = (np.abs(X[:, None] - X[None]) < (Z[:, None] + Z[None]) * .75 + 6) & (np.abs(Y[:, None] - Y[None]) < (Z[:, None] + Z[None]) * .5 + 40) & (np.abs(W[:, None] / W[None] - 1) < .08)
         tall = np.array([(Y[j] + Z[j] / 2).max() - (Y[j] - Z[j] / 2).min() for j in near]); m[I[tall < 60]] = False
+    return m
+def misplaced(S, n, others, solids):
+    # ... and the pieces that tore: as brown as wood, not confirmed, and in this very direction the others have a confirmed trunk 3 to 40 % farther off. They stood beside the trunk, now whole, as a torn lump (on the phone, 12:39): gone (mark 3)
+    q, p, a, b = S.raw(n); v = S.v[n]; W, H = v['size']; tx, ty = v['tan']; O, F, R, U = [np.array(v[k]) for k in ('pos', 'forward', 'right', 'up')]; g = 4; D = np.zeros((H // g + 1, W // g + 1), np.float32)
+    for u in others:
+        if u not in solids: continue
+        k = solids[u]; t = S.raw(u)[0][k]; w = S.v[u]
+        if not len(t): continue
+        o = np.linspace(.1, .9, 5); dx, dy = [e.ravel() for e in np.meshgrid(o, o)]; x = t['x'][:, None] + dx * t['s'][:, None]; y = t['y'][:, None] + dy * t['s'][:, None]; X = (x / w['size'][0] * 2 - 1) * w['tan'][0]; Y = (1 - y / w['size'][1] * 2) * w['tan'][1]
+        P_ = np.array(w['pos']) + (np.array(w['forward']) + X[..., None] * np.array(w['right']) + Y[..., None] * np.array(w['up'])) / t['w0'][:, None, None]; d = (P_ - O).reshape(-1, 3); z = d @ F; d, z = d[z > .5], z[z > .5]; i = ((d @ R / z / tx + 1) * .5 * W / g).astype(int); j = ((1 - d @ U / z / ty) * .5 * H / g).astype(int); ok = (i >= 0) & (j >= 0) & (i < D.shape[1]) & (j < D.shape[0]); np.maximum.at(D, (j[ok], i[ok]), 1 / z[ok])
+    D = cv2.morphologyEx(D, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8)); m = np.zeros(len(q), bool)
+    for i in np.nonzero(S.alone[n] & ~solids[n])[0]:
+        t = q[i]; x, y, s = int(t['x']), int(t['y']), int(t['s']); d = D[y // g:(y + s) // g + 1, x // g:(x + s) // g + 1]
+        if (d > 0).mean() < .5: continue
+        r = t['w0'] / np.median(d[d > 0]); c = p[y:y + s, x:x + s].reshape(-1, 3); al = a[y:y + s, x:x + s].ravel(); kind = int(t['flag']) & 7; c = c[al >= 128] if kind == 1 else (c[al <= 40] if kind == 2 else c)
+        if not 1.03 < r < 1.4 or len(c) < 6: continue
+        B, G, R_ = c.astype(np.float32).mean(0) / 255; m[i] = R_ > G * .99 and R_ > B * 1.04 and .1 * B + .6 * G + .3 * R_ < .66
     return m
 def of(folder, views, marks, names, out, i, before=None):
     S = Set(folder, views, marks, before); given = veils = 0; at, where = 0, {}; t = time.time(); os.makedirs(out, exist_ok=True)
@@ -74,7 +92,11 @@ def of(folder, views, marks, names, out, i, before=None):
                 for z in q[Z]: D_[int(z['y']):int(z['y']) + int(z['s']), int(z['x']):int(z['x']) + int(z['s'])] = z['w0']
                 D_ = cv2.dilate(D_, np.ones((21, 21), np.uint8))[cy, cx]; made[(D_ > 0) & (np.abs(q['w0'] / np.maximum(D_, 1e-6) - 1) < .15) & (np.arange(len(q)) < v['front']) & (q['s'] <= 32)] = 4
             veils += int((made == 4).sum())
-            if os.environ.get('SOLID'): made = (q['flag'] >> 3).astype(np.uint8); made[solid(S, n, near)] |= 8          # (SOLID=1: the marks as they were, and the trunks and poles)
+            if os.environ.get('SOLID'):          # (SOLID=1: the marks as they were, and the trunks and poles)
+                rest = lambda u: [x for x, w in views.items() if x != u and w['forward'][2] > -.6 and abs(w['s'] - views[u]['s']) <= MARGIN and x[1] != '9' and os.path.exists(folder + '/' + x + '.q')]; made = (q['flag'] >> 3).astype(np.uint8); S.solids = getattr(S, 'solids', {})
+                for u in [n] + [u for u in near if abs(views[u]['s'] - v['s']) <= 6.1]:
+                    if u not in S.solids: S.solids[u] = solid(S, u, near if u == n else rest(u))
+                made[S.solids[n]] |= 8; made[misplaced(S, n, near, S.solids)] = 3
             g.write(made.tobytes()); where[n] = [at, len(made)]; at += len(made)
             if c % 20 == 0: print(n, len(near), len(q), 'gone', int(m.sum()), 'front', int(m[:v['front']].sum()), 'given back', given, 'veils', veils, '%.0f s' % (time.time() - t), flush=True)
     json.dump(where, open('%s/part-%d.json' % (out, i), 'w'))
