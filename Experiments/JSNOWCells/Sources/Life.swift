@@ -1,5 +1,5 @@
 // SALTLINE: what flies and falls beside the road (24 December 2026): birds over the beach and the sea (new since 25 December, 22:00: SLBird, bd_vert; at most
-// nine on the whole kilometre, never nearer than 40 m; -no-birds: none, -birds-old: those of 24 December), butterflies along the green verge, leaves sinking out of the trees. In place of the birds of DriveBirds (-old-birds for those): they were
+// 33 on the whole kilometre (-few-birds: nine), never nearer than 40 m; -no-birds: none, -birds-old: those of 24 December), butterflies along the green verge, leaves sinking out of the trees. In place of the birds of DriveBirds (-old-birds for those): they were
 // flat and black and had no soft edges. Every wing, body and leaf is a ribbon drawn at its true width, a pixel wide at least, its edge fading over a pixel:
 // a bird far off grows faint instead of breaking into dots. Drawn in the pictures' own pass, before their depth is let go, so palms and rails stand in front.
 // One draw, 132 corners each, seldom more than 45 of them. Colours are set for the cloud's pictures (their sun, their haze), not for the old level's light.
@@ -88,9 +88,14 @@ final class SLLife {
     /// A few small loose groups along the shore, each with its own stretch, distance and height; one bird low over the water, one frigate bird high and far out.
     private func settleBirds() {
         struct Group { let many: Int, kind: Int, at: Int; let reach: Float, lane: Float, up: Float }
-        let groups: [Group] = [Group(many: 2, kind: 0, at: 195, reach: 110, lane: 64, up: 24), Group(many: 2, kind: 1, at: 490, reach: 85, lane: 64, up: 17),
+        var groups: [Group] = [Group(many: 2, kind: 0, at: 195, reach: 110, lane: 64, up: 24), Group(many: 2, kind: 1, at: 490, reach: 85, lane: 64, up: 17),
                                Group(many: 1, kind: 0, at: 360, reach: 150, lane: 130, up: 2), Group(many: 2, kind: 0, at: 740, reach: 110, lane: 64, up: 30),
                                Group(many: 1, kind: 1, at: 900, reach: 100, lane: 65, up: 22), Group(many: 1, kind: 2, at: 560, reach: 240, lane: 230, up: 70)]
+        // (Andrew, 26 December: the beach "so dead, not even alive". Nine birds on a kilometre: most of the time none was in sight. Now a loose flock over the breakers every eighty to a hundred metres. -few-birds: the nine)
+        if !LaunchArgs.all.contains("-few-birds") {
+            groups += [Group(many: 4, kind: 1, at: 70, reach: 60, lane: 92, up: 13), Group(many: 3, kind: 0, at: 270, reach: 70, lane: 84, up: 19), Group(many: 4, kind: 1, at: 420, reach: 60, lane: 104, up: 11), Group(many: 3, kind: 0, at: 610, reach: 75, lane: 82, up: 21),
+                       Group(many: 4, kind: 1, at: 680, reach: 60, lane: 98, up: 12), Group(many: 3, kind: 0, at: 820, reach: 70, lane: 80, up: 18), Group(many: 3, kind: 1, at: 950, reach: 55, lane: 94, up: 14)]
+        }
         for g in groups {
             let way: Float = rnd() < 0.5 ? 1 : -1
             for _ in 0..<g.many {

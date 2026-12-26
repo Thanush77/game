@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 90
     strategy:
       fail-fast: false
-      max-parallel: 3          # (the ring's pictures and the checks run beside it)
+      max-parallel: 18          # (3 while the ring ran beside it)
       matrix: { job: '${{ fromJSON(needs.list.outputs.jobs) }}' }
     steps:
       - uses: actions/checkout@v4
