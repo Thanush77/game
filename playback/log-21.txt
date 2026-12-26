@@ -24,3 +24,4 @@ PLAYBACK view v3608401 view 1434 1350 sky 0.253 seconds 182.3
 PLAYBACK view v4608401 view 1434 1350 sky 0.148 seconds 218.0
 PLAYBACK view v5608401 view 1434 1350 sky 0.01 seconds 261.3
 PLAYBACK view v6608401 view 1434 1350 sky 0.0 seconds 259.0
+PLAYBACK view v1609001 view 1434 1350 sky 0.185 seconds 196.6
