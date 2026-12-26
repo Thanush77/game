@@ -4,7 +4,7 @@
 The pictures come packed in blocks, and a leaf before the sky bleeds into the sky's part of its block; from elsewhere those are scraps in the open sky. The sky itself is infinitely far and the same in all of them: laid over
 one another by direction they agree within half a step of 255. First the middle (median) colour of all, coarse, then the mean of those that are within 9 steps of it, 8192 columns for the full circle. Taken is only what a picture calls
 infinitely far (1/depth 0, no slope), four of its pixels away from anything else; known is what five pictures saw. Out: "SKY1", w, h (int32), from, wide (turns from the x axis, counter-clockwise), top, high (radians up; float32), 0, then
-ASTC 4 x 4 blocks with alpha: 1 where the sky is known and two degrees round it, falling to 0 over another one."""
+ASTC 4 x 4 blocks with alpha: 1 where the sky is known, 0.6 for two degrees below that, falling to 0 over another one."""
 import sys, os, json, math, subprocess, tempfile, time, numpy as np, cv2
 QT = np.dtype([('x', '<u2'), ('y', '<u2'), ('s', '<u2'), ('flag', '<u2'), ('w0', '<f4'), ('wx', '<f4'), ('wy', '<f4')]); ASTC = os.environ.get('ASTC_BIN', 'astcenc-avx2')
 W, EL0, EL1, BIN = 2048, -3., 27., 64; H = int(round((EL1 - EL0) / 360 * W)); W2, E1, E0, H2 = 8192, 20., -2., 498; K3 = np.ones((3, 3), np.uint8); TMP = tempfile.mkdtemp()
@@ -60,6 +60,7 @@ def finish(b):
     # (only below what is known, in the same column: above it the clouds' tops were drawn out into columns; and never on the horizon itself, where the far sea is)
     kn = wide(g.astype(np.uint8)); top = np.where(kn.any(0), kn.argmax(0), H2); row = np.arange(H2)[:, None]; soft = np.clip((cv2.distanceTransform(kn, cv2.DIST_L2, 5) - 1) / 12, 0, 1); a = np.where(row - top[None] > 24, a, soft * done); a = np.minimum(cv2.GaussianBlur(a.astype(np.float32), (0, 0), 3), a)
     a = a * np.clip(cv2.distanceTransform(np.repeat(kn.any(0)[None].astype(np.uint8), 3, 0), cv2.DIST_L2, 5)[1][None] / 40, 0, 1)
+    a = .6 * a + .4 * np.minimum(soft * done, a)          # (0.6: only a piece that sees the sky for certain may take it; more: also what a picture guesses behind a leaf, for there a hill may stand)
     a = a * np.clip((E1 - (row + .5) / H2 * (E1 - E0) - .1) / .4, 0, 1); return np.dstack([out.clip(0, 255), a * 255])[:, P:-P].round().astype(np.uint8)
 
 

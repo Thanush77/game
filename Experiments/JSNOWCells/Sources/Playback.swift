@@ -548,14 +548,16 @@ final class Playback {
     vertex PF1 pf_back(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { return pf_backs(quads[vid >> 2], vid, u); }
     // (the same, 64 times as far off in the depth test: whatever this picture sees in front hides it before it is shaded; sh_far_f takes the 64 out again)
     vertex PF1 pf_farback(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { PF1 r = pf_backs(quads[vid >> 2], vid, u); r.position.z = r.position.w - (r.position.w - r.position.z) * 0.015625; return r; }
-    static inline PF2 pf_edge(const device PBQ &q, uint vid, constant PBU &u, bool wind) {
+    static inline PF2 pf_edge(const device PBQ &q, uint vid, constant PBU &u, bool wind, bool round = false) {
         PF2 r; float2 uv; float h; bool wet = (q.at.w >> 3) == 2; float4 at = pf_at(q, vid, u, wind, uv, h); if (wet) at = pf_level(at, q, vid, u, uv, h); r.position = pf_open(at, q, u); r.uv = uv; r.gain = wind ? 1.0h : pf_gain(uv, h, u); r.cloud = cl_at(uv, h, u); r.wet = (q.at.w >> 3) == 2 ? 1.0h : 0.0h; r.side = (q.at.w & 7) == 1 ? 1.0h : -1.0h;
         #if !defined(NO_SKY_MAP)
-        if (r.side > 0.0h && q.w.x + abs(q.w.y) + abs(q.w.z) <= 0.0) r.position.z = r.position.w * (1.0 - 4e-6);          // (the nearer half of a square is sky itself: its further half can only be sky too. Before what is guessed there; sh_edge_f fills the whole square)
+        if (round && r.side > 0.0h && q.w.x + abs(q.w.y) + abs(q.w.z) <= 0.0) r.position.z = r.position.w * (1.0 - 4e-6);          // (the nearer half of a square is sky itself: its further half can only be sky too. Before what is guessed there; sh_edge_f fills the whole square)
         #endif
         r.box = float4(float2(q.at.xy) + 0.5, float2(q.at.xy) + float(q.at.z) - 0.5) / u.size.xyxy; return r; }
     vertex PF2 pf_cut(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { return pf_edge(quads[vid >> 2], vid, u, false); }
     vertex PF2 pf_cutwind(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { return pf_edge(quads[vid >> 2], vid, u, true); }
+    vertex PF2 sh_rim(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { return pf_edge(quads[vid >> 2], vid, u, false, true); }
+    vertex PF2 sh_rimwind(uint vid [[vertex_id]], constant PBU &u [[buffer(1)]], const device PBQ *quads [[buffer(0)]]) { return pf_edge(quads[vid >> 2], vid, u, true, true); }
     static inline PF3 pf_seas(const device PBQ &q, uint vid, constant PBU &u) {
         PF3 r; float2 uv; float h; r.position = pf_level(pf_at(q, vid, u, false, uv, h), q, vid, u, uv, h); r.uv = uv; r.sea = float4(0.0);
         { float3 dir = u.forward.xyz + u.right.xyz * ((uv.x * 2.0 - 1.0) * u.size.z) - u.up.xyz * ((uv.y * 2.0 - 1.0) * u.size.w); r.sea = float4(u.pos.xy / 39.3700787 + dir.xy / max(h, 1e-5), h, 1.0); }
@@ -924,7 +926,7 @@ final class Playback {
     static inline float sh_plain(float2 uv, float2 dx, float2 dy, constant float4 &g) {
         float p = dot(dx, dx), q = dot(dy, dy), c = dot(dx, dy), m = 0.5 * (p + q), least = m - sqrt(max(m * m - (p * q - c * c), 0.0));          // (the picture's pixels to one of the screen's, along the way where they are fewest, squared)
         #if !defined(RIM_DRAWN)
-        if (rg_rim && any(abs(uv - 0.5) > 0.5)) return 2e-5;          // (beyond the picture's own frame: its last row drawn out, up to 58 pixels far, for the squares do not end where it does. A leader there still counted a third as much as in its middle, and a streaked strip hid the palm that the next picture has there. -rim-drawn)
+        if (rg_rim && any(abs(uv - 0.5) > 0.5)) return 1.5e-4;          // (beyond the picture's own frame: its last row drawn out, up to 58 pixels far, for the squares do not end where it does. A leader there still counted a third as much as in its middle, and a streaked strip hid the palm that the next picture has there. Still more than a guess: 2e-5. -rim-drawn)
         #endif
         const bool leads = g.z > 1.5; const float loss = leads ? g.z - 2.0 : g.z, t = 2.0 * uv.x - 1.0;
         return mix(1.0, clamp(least * 4.84, 5e-4, 1.0), loss) * (rg_rim ? max(rg_rimmed(uv), leads ? max(0.5 * loss, 1e-4) : 1e-4) : 1.0) * (leads ? 1.0 - 0.6 * loss * t * t : 1.0); }
@@ -934,9 +936,9 @@ final class Playback {
     // is the same in every picture of the course: laid over one another by direction, 40 to 100 of them agree within half a step of 255. So its colour is read from that one picture of it (playback/sky.py: sky.bin), wherever a picture says
     // that it sees the sky, for certain or by guess; what stands before it comes over it as before. Where too few pictures saw the sky (behind the jungle, right above the hills) its alpha falls to nought and the picture's own stays.
     // k[0]: where it begins (turns, from the x axis), one over its width (turns), its top (radians up), one over its height; k[1].x: 1: there is one. -no-sky-map: as before
-    static inline half3 sh_sky(half3 c, bool is, float2 at, constant RGD &d, constant float4 *k, texture2d<half> sky) {
+    static inline half3 sh_sky(half3 c, bool is, float2 at, constant RGD &d, constant float4 *k, texture2d<half> sky, bool guess = false) {
         if (!is || k[1].x < 0.5) return c; constexpr sampler q(filter::linear, address::clamp_to_edge); const float3 v = d.ahead.xyz + d.right.xyz * (at.x / d.ahead.w * 2.0 - 1.0) + d.up.xyz * (1.0 - at.y / d.right.w * 2.0);
-        const half4 m = sky.sample(q, float2(fract(atan2(v.y, v.x) * 0.15915494 - k[0].x + 1.0) * k[0].y, (k[0].z - atan2(v.z, length(v.xy))) * k[0].w), level(0.0)); return mix(c, m.rgb, m.a); }
+        const half4 m = sky.sample(q, float2(fract(atan2(v.y, v.x) * 0.15915494 - k[0].x + 1.0) * k[0].y, (k[0].z - atan2(v.z, length(v.xy))) * k[0].w), level(0.0)); return mix(c, m.rgb, saturate(guess ? (m.a - 0.6h) * 2.5h : m.a * 1.667h)); }          // (alpha up to 0.6: right above the hills, only for what sees the sky for certain: a guess there may be hill)
     static inline bool sh_open(float z) { return z > 1.0 - 6e-6; }          // (1/depth is nought)
     fragment SHO sh_plain_f(PF0 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], constant RGD &d [[buffer(6)]], constant float4 *sk [[buffer(8)]], texture2d<half> sky [[texture(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         if (in.gain < -0.5h) { SHO o; o.c = half4(0.0h); o.w = half2(0.0h); return o; }          // (a veil: here a bend sign was taken out. What it hid this picture does not know: it shows nothing, and lets nothing of its own behind it through. clean.py, mark 4; -no-veil)
@@ -958,10 +960,10 @@ final class Playback {
         return sh_put(in.wet > 0.5h && much > 0.5 ? pb_sea(in.uv, float4(1.0), u, pic, s) : sh_sky(cl_on(rg_road(c.rgb, in.gain), in.cloud), sh_open(in.position.z), in.position.xy, d, sk, sky), sh_plain(in.uv, dx, dy, g) * much, sh_near(in.position.z)); }
     fragment SHO sh_back_f(PF1 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half2 tw [[color(3)]], constant RGD &d [[buffer(6)]], constant float4 *sk [[buffer(8)]], texture2d<half> sky [[texture(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; if (tw.y > 0.0h) discard_fragment();          // (never over what the picture sees in front)
-        return sh_put(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : sh_sky(pic.sample(s, in.uv).rgb, in.wet < -0.5h, in.position.xy, d, sk, sky), sh_plain(in.uv, dx, dy, g) * u.q.x * (in.trust > 0.002h ? 2e-5 : 4e-6), -sh_near(in.position.z)); }
+        return sh_put(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : sh_sky(pic.sample(s, in.uv).rgb, in.wet < -0.5h, in.position.xy, d, sk, sky, true), sh_plain(in.uv, dx, dy, g) * u.q.x * (in.trust > 0.002h ? 2e-5 : 4e-6), -sh_near(in.position.z)); }
     fragment SHO sh_far_f(PF1 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half2 tw [[color(3)]], constant RGD &d [[buffer(6)]], constant float4 *sk [[buffer(8)]], texture2d<half> sky [[texture(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy; if (tw.y > 0.0h) discard_fragment();
-        return sh_put(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : sh_sky(pic.sample(s, in.uv).rgb, in.wet < -0.5h, in.position.xy, d, sk, sky), sh_plain(in.uv, dx, dy, g) * u.q.x * (in.trust > 0.002h ? 2e-5 : 4e-6), -sh_near(1.0 - (1.0 - in.position.z) * 64.0)); }
+        return sh_put(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : sh_sky(pic.sample(s, in.uv).rgb, in.wet < -0.5h, in.position.xy, d, sk, sky, true), sh_plain(in.uv, dx, dy, g) * u.q.x * (in.trust > 0.002h ? 2e-5 : 4e-6), -sh_near(1.0 - (1.0 - in.position.z) * 64.0)); }
     fragment SHO sh_edge_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], constant float4 &g [[buffer(2)]], half4 tc [[color(2)]], half2 tw [[color(3)]], constant RGD &d [[buffer(6)]], constant float4 *sk [[buffer(8)]], texture2d<half> sky [[texture(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) {
         float2 dx = dfdx(in.uv) * u.size.xy, dy = dfdy(in.uv) * u.size.xy;
         half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); float e = clamp((float(c.a) - 0.06) * 1.13636, 0.0, 1.0);
@@ -3777,7 +3779,7 @@ final class Playback {
     private func warmShots(_ format: MTLPixelFormat) {
         guard !ringOld, let lib = library else { return }
         let cut: String = LaunchArgs.all.contains("-no-under") ? "sh_cut_f" : "sh_under_f"
-        let kinds: [(String, String)] = [("pf_still", "sh_plain_f"), ("pf_wind", "sh_plain_f"), ("pf_sea", "sh_sea_f"), ("pf_cut", cut), ("pf_cutwind", cut), ("pf_back", "sh_back_f"), ("pf_cut", "sh_edge_f"), ("pf_cutwind", "sh_edge_f")]
+        let kinds: [(String, String)] = [("pf_still", "sh_plain_f"), ("pf_wind", "sh_plain_f"), ("pf_sea", "sh_sea_f"), ("pf_cut", cut), ("pf_cutwind", cut), ("pf_back", "sh_back_f"), ("sh_rim", "sh_edge_f"), ("sh_rimwind", "sh_edge_f")]
         let tile: [MTLPixelFormat] = [format, .rgba16Float, .rgba8Unorm, .rg16Float]; var made: [Int: MTLRenderPipelineState] = [:]
         func build(_ vert: String, _ frag: String, rim: Bool, writes: [Int]) throws -> MTLRenderPipelineState {
             var r: Bool = rim, no: Bool = false; let cv = MTLFunctionConstantValues(); cv.setConstantValue(&r, type: .bool, index: 4); cv.setConstantValue(&no, type: .bool, index: 5)
