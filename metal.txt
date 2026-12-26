@@ -1,0 +1,23 @@
+Actors.swift shader 0 (from line 251): ok
+Actors.swift shader 1 (from line 433): ok
+Alive.swift shader 0 (from line 226): ok
+App.swift shader 0 (from line 784): ok
+Body.swift shader 0 (from line 159): ok (warnings)
+Core.swift shader 0 (from line 284): ok
+Core.swift shader 1 (from line 350): ok
+Core.swift shader 2 (from line 841): ok
+Drive.swift shader 0 (from line 851): ok
+Film.swift shader 0 (from line 157): ok
+Life.swift shader 0 (from line 198): ok
+OpenWorld.swift shader 0 (from line 395): ok
+Playback.swift shader 0 (from line 219): ok (warnings)
+Playback.swift shader 1 (from line 4243): ok
+Prepare.swift shader 0 (from line 292): ok
+Real.swift shader 0 (from line 289): ok (warnings)
+Saltline.swift shader 0 (from line 661): ok
+Shadow.swift shader 0 (from line 23): ok
+Smoke.swift shader 0 (from line 178): ok
+Surface.swift shader 0 (from line 35): ok
+Surface.swift shader 1 (from line 1224): ok
+Surface.swift shader 2 (from line 1439): ok
+22 shaders, 0 failed
