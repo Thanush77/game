@@ -1038,7 +1038,8 @@ final class Playback {
         if (e2[1].w > 0.0 && sum > 0.0) { const float all1 = k * g.x; // (over 96: a piece that one of the others put before all, for no picture so far had its place in its frame: this one has, if it leads and looks there, and then that piece is gone when it is whole)
             const int me = int(e2[2].y); const float4 at = float4(e.xyz + v / max(float(w.x), 1e-3) - b[me].pos.xyz, 0.0); const float z1 = dot(at.xyz, b[me].way.xyz); const bool sees = z1 > 0.05 && max(abs(dot(at.xyz, b[me].right.xyz)), abs(dot(at.xyz, b[me].up.xyz))) < 0.97 * z1;
             const half q1 = half((1.0 - e2[1].w) * (who == 2 || (who == 0 && w.y > 0.05h) ? 1.0 : (sum > 512.0 ? (all1 > 1.5 && w.y > w.x * 1.02h ? 1.0 : 0.0) : (sum > 96.0 ? (g.z > 1.5 && sees ? 1.0 : 0.0) : smoothstep(0.4, 0.6, all1 / (all1 + sum))))));
-            const half wet1 = mix(sea.a, wet, q1); o.sea = half4(wet1 > 0.002h ? (sea.rgb * (sea.a * (1.0h - q1)) + water * (wet * q1)) / wet1 : water, wet1); o.mean = half4(mix(mean.rgb, c.rgb, q1), mean.a); o.w = half2(q1 > 0.5h ? w.y : w.x, 0.0h); o.depth = sum > 512.0 ? (q1 > 0.5h ? 1.0 : rd_depth(float(w.x))) : (g.w <= close * sum ? 0.0 : 1.0); return o; }
+            const half wet1 = mix(sea.a, wet, q1); o.sea = half4(wet1 > 0.002h ? (sea.rgb * (sea.a * (1.0h - q1)) + water * (wet * q1)) / wet1 : water, wet1); o.mean = half4(mix(mean.rgb, c.rgb, q1), max(mean.a, half(min(all1, 64.0)) * q1));          // (its weight too: what counts next to nothing is taken for a guess, and sea and sand are laid over it)
+            o.w = half2(q1 > 0.5h ? w.y : w.x, 0.0h); o.depth = sum > 512.0 ? (q1 > 0.5h ? 1.0 : rd_depth(float(w.x))) : (g.w <= close * sum ? 0.0 : 1.0); return o; }
         if (who == 2 || (who == 0 && w.y > 0.05h)) { o.sea = half4(water, wet); const float all0 = 64.0 * k * e2[2].x; o.mean = half4(c.rgb, half(all0)); o.w = half2(w.y, 0.0h); o.depth = g.w <= close * all0 ? 0.0 : 1.0; return o; }          // (e2[2].x: 1; where the kilometre begins again, how much of this world is on the screen)
         if (sum > 512.0) {          // the road's own sheet lies here: only what stands before it comes over it (Road: rd_frag); everything behind is not even shaded
             if (k * g.x > 1.5 && w.y > w.x * 1.02h) { o.sea = half4(water, wet); o.mean = half4(c.rgb, half(k * g.x)); o.w = half2(w.y, 0.0h); o.depth = 1.0; } else { o.mean = mean; o.w = half2(w.x, 0.0h); o.depth = rd_depth(float(w.x)); } return o; }
@@ -3812,15 +3813,15 @@ final class Playback {
         // went under a crown, in one frame. The largest changes in the standing films of 10:36; drawn again from the same camera with the pictures of the frame before, all of it is theirs. So each comes in and goes out over a fifth of a second, laid
         // over the others: come. Where the car comes to another place the glide above does it. -fills-at-once: as before)
         if !Playback.fillsAtOnce, ones, same, speed < 8, gone < 0.2, line0 == 0 {
-            let step3: Float = Float(dt) * 5; var next3: [String: Shot] = [:], gone3: Int = 0
-            out.removeAll { $0.v.forward.z > -0.6 && first1[$0.v.name] == nil && fading[$0.v.name] != nil }          // (those that go: below)
-            for i in out.indices where out[i].v.forward.z > -0.6 && first1[out[i].v.name] != nil {
-                let n: String = out[i].v.name; out[i].come = min(1, (fading[n]?.come ?? (fading.isEmpty ? 1 : 0)) + step3); next3[n] = out[i]
+            let step3: Float = Float(dt) * 5; var next3: [String: Shot] = [:], gone3: Int = 0; let chosen = Set(all.map { $0.v.name })          // (with the camera down the road also its own two views, which are mixed as ever)
+            out.removeAll { $0.v.forward.z > -0.6 && !chosen.contains($0.v.name) && fading[$0.v.name] != nil }          // (those that go: below)
+            for i in out.indices where out[i].v.forward.z > -0.6 && chosen.contains(out[i].v.name) {
+                let n: String = out[i].v.name; out[i].come = min(1, (fading[n]?.come ?? (fading.isEmpty || first1[n] == nil ? 1 : 0)) + step3); next3[n] = out[i]
             }
-            let going: [Shot] = fading.values.filter { first1[$0.v.name] == nil && $0.come > step3 }.sorted { $0.share > $1.share }; lock.lock()
+            let going: [Shot] = fading.values.filter { !chosen.contains($0.v.name) && $0.come > step3 }.sorted { $0.share > $1.share }; lock.lock()
             for q in going where gone3 < 3 && (ringHeld[q.v.name] ?? held[q.v.name]) != nil { var x: Shot = q; x.come -= step3; gone3 += 1; next3[q.v.name] = x; out.append(x) }
             lock.unlock(); fading = next3
-        } else { fading = [:]; if !Playback.fillsAtOnce, ones { for q in out where first1[q.v.name] != nil { fading[q.v.name] = q } } }
+        } else { fading = [:]; if !Playback.fillsAtOnce, ones { for q in out where q.v.forward.z > -0.6 && all.contains(where: { $0.v.name == q.v.name }) { fading[q.v.name] = q } } }
         glideSaw = Set(every.map { $0.v.name })
         // (how soft the mix is: of the pictures that look one way, and all the ways together; pb_blur)
         var ways: [String: (Float, Float)] = [:]; for q in out where q.v.forward.z > -0.6 { let key: String = String(q.v.name.prefix(q.v.name.hasPrefix("r") ? 2 : 1)); let had = ways[key] ?? (0, 0); let part: Float = (q.leads ? q.share : q.share * (1 - shotOne)) * q.come; ways[key] = (had.0 + part, had.1 + part * part) }          // (the fillers are not mixed with a leader, so they make nothing softer)
