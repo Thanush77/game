@@ -27,13 +27,14 @@ def one(a):
 def of_pack(pack, out, number):
     """the marks of one pack, straight from its branches (saltline-ringp-<pack>-*; only the pieces' files are fetched): OUT/tags-<number>.bin, .json"""
     import subprocess, tempfile; url = 'https://github.com/Thanush77/game.git'; at, where = 0, {}; os.makedirs(out, exist_ok=True); g = lambda *a, **k: subprocess.run(['git', *a], check=True, stdout=subprocess.PIPE, **k).stdout
-    names = sorted(l.split('refs/heads/')[1] for l in g('ls-remote', url, 'refs/heads/saltline-ringp-%s-*' % pack).decode().split('\n') if 'refs/heads/' in l)
+    names = sorted(l.split('refs/heads/')[1] for l in g('ls-remote', url, 'refs/heads/saltline-%s-*' % (pack if pack.startswith('kmp-') else 'ringp-' + pack)).decode().split('\n') if 'refs/heads/' in l)
     with tempfile.TemporaryDirectory() as d, open('%s/tags-%s.bin~' % (out, number), 'wb') as f:
         g('init', '-q', d); q = d + '/a.q'
         for b in names:
             g('-C', d, 'fetch', '-q', '--depth', '1', '--filter=blob:none', url, b)
-            for v in json.loads(g('-C', d, 'show', 'FETCH_HEAD:ring/index.json'))['views']:
-                open(q, 'wb').write(g('-C', d, 'show', 'FETCH_HEAD:ring/%s.q' % v['name'])); n, m = one((q, v, *v['size'], *v['tan'])); f.write(m.tobytes()); where[n] = [at, len(m)]; at += len(m)
+            at_ = 'playback' if pack.startswith('kmp-') else 'ring'; J = json.loads(g('-C', d, 'show', 'FETCH_HEAD:%s/index.json' % at_))          # (kmp-NUMBER: the driving pictures, all of one size)
+            for v in J['views']:
+                open(q, 'wb').write(g('-C', d, 'show', 'FETCH_HEAD:%s/%s.q' % (at_, v['name']))); n, m = one((q, v, *v.get('size', J.get('size')), *(v.get('tan') or (J['tanH'], J['tanV'])))); f.write(m.tobytes()); where[n] = [at, len(m)]; at += len(m)
             print(b, len(where), flush=True)
     os.replace('%s/tags-%s.bin~' % (out, number), '%s/tags-%s.bin' % (out, number)); json.dump(where, open('%s/tags-%s.json' % (out, number), 'w')); print(len(where), 'pictures', at, 'pieces')
 if __name__ == '__main__' and sys.argv[1] == 'pack': of_pack(*sys.argv[2:5])
