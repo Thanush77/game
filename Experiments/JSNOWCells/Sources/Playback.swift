@@ -1037,7 +1037,7 @@ final class Playback {
         // (e2[1].w: how far a picture that only fills has still to come in, or has gone out: laid over the others at the end, as much as it would have here, and no more than it is there)
         if (e2[1].w > 0.0 && sum > 0.0) { const float all1 = k * g.x; const half q1 = half((1.0 - e2[1].w) * (who == 2 || (who == 0 && w.y > 0.05h) ? 1.0 : (sum > 512.0 ? (all1 > 1.5 && w.y > w.x * 1.02h ? 1.0 : 0.0) : smoothstep(0.4, 0.6, all1 / (all1 + sum)))));
             const half wet1 = mix(sea.a, wet, q1); o.sea = half4(wet1 > 0.002h ? (sea.rgb * (sea.a * (1.0h - q1)) + water * (wet * q1)) / wet1 : water, wet1); o.mean = half4(mix(mean.rgb, c.rgb, q1), mean.a); o.w = half2(q1 > 0.5h ? w.y : w.x, 0.0h); o.depth = sum > 512.0 ? (q1 > 0.5h ? 1.0 : rd_depth(float(w.x))) : (g.w <= close * sum ? 0.0 : 1.0); return o; }
-        if (who == 2 || (who == 0 && w.y > 0.05h)) { o.sea = half4(water, wet); o.mean = half4(c.rgb, half(64.0 * k)); o.w = half2(w.y, 0.0h); o.depth = g.w <= close * 64.0 * k ? 0.0 : 1.0; return o; }
+        if (who == 2 || (who == 0 && w.y > 0.05h)) { o.sea = half4(water, wet); const float all0 = 64.0 * k * e2[2].x; o.mean = half4(c.rgb, half(all0)); o.w = half2(w.y, 0.0h); o.depth = g.w <= close * all0 ? 0.0 : 1.0; return o; }          // (e2[2].x: 1; where the kilometre begins again, how much of this world is on the screen)
         if (sum > 512.0) {          // the road's own sheet lies here: only what stands before it comes over it (Road: rd_frag); everything behind is not even shaded
             if (k * g.x > 1.5 && w.y > w.x * 1.02h) { o.sea = half4(water, wet); o.mean = half4(c.rgb, half(k * g.x)); o.w = half2(w.y, 0.0h); o.depth = 1.0; } else { o.mean = mean; o.w = half2(w.x, 0.0h); o.depth = rd_depth(float(w.x)); } return o; }
         const float whole = k * g.x; k = max(whole - least * sum, 0.0); float n = sum + k; half q = k > 0.0 ? half(k / n) : 0.0h;
@@ -3823,9 +3823,11 @@ final class Playback {
         // (how soft the mix is: of the pictures that look one way, and all the ways together; pb_blur)
         var ways: [String: (Float, Float)] = [:]; for q in out where q.v.forward.z > -0.6 { let key: String = String(q.v.name.prefix(q.v.name.hasPrefix("r") ? 2 : 1)); let had = ways[key] ?? (0, 0); let part: Float = (q.leads ? q.share : q.share * (1 - shotOne)) * q.come; ways[key] = (had.0 + part, had.1 + part * part) }          // (the fillers are not mixed with a leader, so they make nothing softer)
         var sum: Float = 0, soft2: Float = 0; for (_, x) in ways where x.0 > 0 { sum += x.0; soft2 += x.0 * max(0, 2 * (1 - x.1 / (x.0 * x.0))).squareRoot() }; shotDull = sum > 0 ? 0.14 * min(1, soft2 / sum) : 0
-        out.sort { $0.share > $1.share }; oneWorld = true; oneSea = 1
+        out.sort { $0.share > $1.share }; oneWorld = true; oneSea = 1; oneFirst = 0; oneTop = 1
         if line0 != 0 {          // (the two worlds are not the same: one goes over into the other as a whole (encodeShots), this one's own live sea with it)
-            let own = out.filter { $0.side == oneSide }, other = out.filter { $0.side != oneSide }; oneWorld = own.isEmpty || !other.contains { $0.v.forward.z > -0.6 && $0.share > 0.04 }; if !own.isEmpty { out = own + other }
+            var tops: [Int: Float] = [:]; for q in out where q.v.forward.z > -0.6 { tops[q.side] = max(tops[q.side] ?? 0, q.share) }          // (how much of the one, how much of the other; the larger first, by all its own rules, then the other over it)
+            oneFirst = tops.max { $0.value < $1.value }?.key ?? oneSide; oneTop = tops[oneFirst] ?? 1; let own = out.filter { $0.side == oneFirst }, other = out.filter { $0.side != oneFirst }
+            oneWorld = !other.contains { $0.v.forward.z > -0.6 && $0.share > 0.04 }; out = own + other
             var here1: Float = 0, all1: Float = 1e-9; for q in out where q.v.forward.z > -0.6 && q.share > 0.04 { all1 += q.share; if q.side == 0 { here1 += q.share } }; oneSea = here1 / all1
         }
         shotsNow = out; ringNow = []; return true
@@ -3850,7 +3852,7 @@ final class Playback {
         if !noFarRow { for q in leftPlaces where abs(q.at.x - car.x) < 7 && abs(q.at.y - car.y) < 7 { let was: Float = bd; look(q.at, true) { for n in q.names where ringHeld[n] == nil { return false }; return true }; if bd < was { oneSide = 0 } } }
         onePlace = best; return best
     }
-    private var oneWorld = true, oneSea: Float = 1          // (is only one side of the line on the screen, and how much of what is there is this side's)
+    private var oneWorld = true, oneFirst = 0, oneTop: Float = 1, oneSea: Float = 1          // (is only one side of the line on the screen, and how much of what is there is this side's)
     private var oneSide = 0          // (which side of the line the leading place lies on: hop)
     /// Are the last place and the first one here all the way round? (With the lock held.)
     private func lineHeld() -> Bool {
@@ -3926,7 +3928,7 @@ final class Playback {
         enc.label = "round the car"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0); let calm: Bool = breeze < 0.01, still0: Bool = tide < 0.01, flat: Bool = still0 && seaSheet == nil          // (with the live sea the pictures' water only lies level: Sea.swift does the rest)
         if let r = roadSheet, let first = pipes2[18], shotTurned > 0.10 || Playback.roadAlways { r.draw(enc, first, free, vp: vp, eye: SIMD3<Float>(eyeNow.x, eyeNow.y, eyeNow.z), far: Playback.roadFar * max(shotsNearest ? 0.25 : 0.1, min(1, (shotTurned - 0.10) / 0.35)), clock: clock, cloud: gust.y > 1.5 ? gust.w : 0) }
         var ways: [SIMD4<Float>] = Playback.axes(vp, Float(wide), Float(high)); let apart: Bool = Playback.seaApart && seaSheet != nil && pipes2[19] != nil && !still0; ways[2].w = apart ? 1 : 0
-        var frames: [SIMD4<Float>] = []; for q in shotsNow.prefix(16) { frames.append(SIMD4<Float>(q.v.pos, q.v.forward.z < -0.6 || q.side != oneSide || q.come < 1 ? 0 : 1)); frames.append(SIMD4<Float>(q.v.forward, 0)); frames.append(SIMD4<Float>(q.v.right / q.tan.0, 0)); frames.append(SIMD4<Float>(q.v.up / q.tan.1, 0)) }
+        var frames: [SIMD4<Float>] = []; for q in shotsNow.prefix(16) { frames.append(SIMD4<Float>(q.v.pos, q.v.forward.z < -0.6 || q.side != oneFirst || q.come < 1 ? 0 : 1)); frames.append(SIMD4<Float>(q.v.forward, 0)); frames.append(SIMD4<Float>(q.v.right / q.tan.0, 0)); frames.append(SIMD4<Float>(q.v.up / q.tan.1, 0)) }
         enc.setFragmentBytes(&frames, length: frames.count * 16, index: 4); enc.setFragmentBytes(&ways, length: 48, index: 6)
         var poles: [SIMD4<Float>] = oneSide == 0 ? Playback.columnsNear(eyeNow.x, eyeNow.y) : [SIMD4<Float>(0, 0, 0, 0)]          // (the other side of the line has other poles: hop)
         enc.setFragmentBytes(&poles, length: poles.count * 16, index: 7)
@@ -3939,8 +3941,8 @@ final class Playback {
         let turnOf: [Int] = shotsNow.indices.filter { shotsNow[$0].come >= 1 } + shotsNow.indices.filter { shotsNow[$0].come < 1 }          // (what is still coming in, or going, last: over the others)
         for (place, n) in turnOf.enumerated() {
             let q: Shot = shotsNow[n]
-            let guesses: Bool = !lean || brings(q); let eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, allSay || lean || n > 14 || q.side != oneSide ? -1 : Float(n)), whole1: Bool = q.side != oneSide          // (the other world's: no thing in it is one of this one's, so it is mixed in as it is: hop)
-            var says: [SIMD4<Float>] = [eye, SIMD4<Float>(whole1 && !oneWorld ? 0.04 : 0.04 + 0.46 * shotOne, Playback.shotsMixed || whole1 ? 0 : shotOne, oneWorld ? 0.04 + 1.21 * shotOne : 0.04, 1 - q.come)]; enc.setFragmentBytes(&says, length: 32, index: 5)
+            let guesses: Bool = !lean || brings(q); let eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, allSay || lean || n > 14 || q.side != oneFirst ? -1 : Float(n)), whole1: Bool = q.side != oneFirst          // (the other world's: no thing in it is one of this one's, so it is mixed in as it is: hop)
+            var says: [SIMD4<Float>] = [eye, SIMD4<Float>(whole1 && !oneWorld ? 0.04 : 0.04 + 0.46 * shotOne, Playback.shotsMixed || whole1 ? 0 : shotOne, oneWorld ? 0.04 + 1.21 * shotOne : 0.04, 1 - q.come), SIMD4<Float>(oneWorld ? 1 : oneTop, 0, 0, 0)]; enc.setFragmentBytes(&says, length: 48, index: 5)
             var u: U = ringUniforms(q.v, vp, q.size, q.tan, nearer: 1); u.q = gust; u.eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, eyeNow.w * (1 + ringSwing)); u.r = SIMD4<Float>(clock, ground, breeze, seaSheet == nil ? tide : tide * (1 - seaIn * oneSea)); u.up.w = Playback.seaSquares || seaSheet == nil || still0 ? 0 : 1; u.q.x = way.rank ? 0.2 : 1          // (the filler's weight: under the least that a picture has which sees the place)
             let frame: Frame? = way.cull ? Frame(u.clip, vp, bend: Bend.off ? nil : Bend(u)) : nil; var g = SIMD4<Float>(q.share * 64, 0.02, q.leads ? 2 + q.loss : q.loss, turnOf[(place + 1)...].reduce(Float(0)) { max($0, shotsNow[$1].share) } * 64)          // (64: so that sixteen bits hold the filler's small weights too)
             enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&g, length: 16, index: 2)
@@ -3976,7 +3978,7 @@ final class Playback {
         enc.setDepthStencilState(free); enc.setRenderPipelineState(end); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         if !Playback.noFront, !lean, oneWorld, shotsNow.count > 1 {          // (what stands before it: sn_*)
             enc.setDepthStencilState(dw)
-            for q in shotsNow where q.side == oneSide {
+            for q in shotsNow where q.side == oneFirst {
                 guard let own: (pieces: MTLBuffer, parts: [Part], starts: [Int]) = Playback.allFront ? (pieces: q.h.pieces, parts: q.h.parts, starts: q.h.starts) : q.h.wood else { continue }
                 var u: U = ringUniforms(q.v, vp, q.size, q.tan, nearer: 0.89); u.q = gust; u.eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, eyeNow.w * (1 + ringSwing)); u.r = SIMD4<Float>(clock, ground, breeze, seaSheet == nil ? tide : tide * (1 - seaIn * oneSea)); u.up.w = Playback.seaSquares || seaSheet == nil || still0 ? 0 : 1
                 let frame = Frame(u.clip, vp, bend: Bend.off ? nil : Bend(u)); var g = SIMD4<Float>(0, 0.02, 0, 0)
