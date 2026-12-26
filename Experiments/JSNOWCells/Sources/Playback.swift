@@ -3539,6 +3539,10 @@ final class Playback {
                 let here: Float = l[k].v.s + off; var askFar: [(Float, RingView)] = []; let toLeft: Float = -(car.x - l[k].car.x) * sin(l[k].yaw) + (car.y - l[k].car.y) * cos(l[k].yaw), later: Float = ringFifo || toLeft > 0.8 ? 0 : 40          // (from the near lane they are not looked at yet: after those that are)
                 let some: Bool = (easy || !every) && toLeft <= 0.8          // (of the far lane only its own view of the road, every 12 m, so that it is there the moment he pulls over)
                 for (n, q) in farRow.enumerated() {
+                    if Playback.between(q) {          // (the six ways between the six, of the places close by, while he stands or drives slowly: they are looked at the moment he swipes)
+                        if abs(speed) > 20 || Playback.noTwelve { continue }; var d: Float = q.v.s - here; if loops, d < -around * 0.5 { d += around } else if loops, Playback.shotJoins, d > around * 0.5, d - around > -8 { d -= around }; let wide: Float = abs(speed) < 3 ? 10 : 16
+                        if abs(d) > wide + 4 { continue }; names.insert(q.v.name); if abs(d) <= wide { askFar.append((abs(d) + (abs(swung) > 0.04 ? 0.5 : 6), q)) }; continue
+                    }
                     if some, !oldLoad, !(n < farMain.count && farMain[n]) { if ringNow != nil, q.v.s - here < 20, q.v.s - here > -20 { names.insert(q.v.name) }; continue }
                     var d: Float = q.v.s - here; if loops, d < -around * 0.5 { d += around } else if loops, Playback.shotJoins, d > around * 0.5, d - around > -8 { d -= around }; if d > on + 8 || d < -back - 4 { continue }
                     names.insert(q.v.name); if d > on || d < -back || (abs(speed) > 45 && n % 2 == 1 && d > 12 && (oldLoad || !some)) || (oldLoad && easy && toLeft <= 0.8 && n % 6 != 0) { continue }; askFar.append(((d >= 0 ? d : -d * 1.3) + later, q))
@@ -3752,7 +3756,7 @@ final class Playback {
         // One place leads (25 December, evening: "the same tree with three or four images keeps on building up and one disappearing"). Until now whatever was taken nearest to the CAMERA led, and the camera runs five metres to and fro on its oval as he swipes:
         // within one swing a plant was shown by three or four pictures taken metres apart, one after the other. Now the pictures taken round the CAR's nearest place lead, wherever the camera looks, each in its own part of the circle, and they change only
         // when the car goes on to the next place. All others show only what those do not see (or see drawn out to more than some three times its size), the nearest first. -shots-near: as before
-        var first1: [String: Float] = [:], also: [One] = [], seesAll: Int = 0          // (the leaders' and the fillers' shares)
+        var leadNames = Set<String>(); var first1: [String: Float] = [:], also: [One] = [], seesAll: Int = 0          // (the leaders' and the fillers' shares)
         if let one = lead, quick < 0.5 {
             let car: SIMD2<Float> = SIMD2<Float>(Playback.around.car.x, Playback.around.car.y), home: SIMD2<Float> = car - SIMD2<Float>(wayAhead.x, wayAhead.y) * 6          // (home: where the camera is when it looks down the road)
             var ahead: String = "", ad: Float = 3.3
@@ -3770,7 +3774,14 @@ final class Playback {
             // (between the road's own view and the first of the six ways to either side the pictures of the frame's outer edges lead, 35 degrees off the road, where one was taken near by)
             var edgeL: String = "", edgeR: String = "", el: Float = 3.4, er: Float = 3.4
             for q in every + beyond where !q.low && q.side == oneSide && abs(q.turn) > 0.35 && abs(q.turn) < 0.78 && !q.v.name.hasPrefix("r9") { guard let at = q.place else { continue }; let d: Float = simd_distance(at, car); if q.turn > 0 { if d < el { el = d; edgeL = q.v.name } } else if d < er { er = d; edgeR = q.v.name } }
+            // (26 December, evening: twelve ways round the car, twenty-three degrees apart, where the six between have come (RING 43d50964). There the one nearest to the camera counts most and gives way evenly to the next as it swings on;
+            // of the others only those are taken that look where not yet two do. With six alone each kept its own part of the circle, and half way between two what stands close by was drawn out over two metres)
+            let twelve: Bool = !Playback.noTwelve && every.contains { !$0.low && $0.v.name.hasSuffix("01") && simd_distance($0.place ?? home, one.at) < 0.2 }; var nearest1: Float = 1e9
+            if twelve { for q in every where !q.low && !q.v.name.hasPrefix("r9") { if let at = q.place, simd_distance(at, one.at) < 0.2 { nearest1 = min(nearest1, q.far) } } }
             for q in every + beyond where !q.low {
+                if twelve, let at = q.place, simd_distance(at, one.at) < 0.2, !q.v.name.hasPrefix("r9"), q.v.name != edgeL, q.v.name != edgeR {
+                    let fresh: Bool = brings(q); if !fresh && q.far > nearest1 + 0.6 { continue }; let n: Float = (nearest1 + 0.25) / (q.far + 0.25); first1[q.v.name] = 0.2 + 0.8 * n * n * n * n; leadNames.insert(q.v.name); if q.aside { also.append(q) }; continue
+                }
                 if q.v.name == edgeL || q.v.name == edgeR { let before: Int = seesAll; _ = brings(q); if q.aside && seesAll == before { continue }; first1[q.v.name] = 0.94; if q.aside { also.append(q) } } else if q.v.name == ahead { first1[q.v.name] = 0.9; _ = brings(q) } else if let at = q.place, simd_distance(at, one.at) < 0.2, !q.v.name.hasPrefix("r9") {
                     let face: Float = Float(Int(q.v.name.dropFirst().prefix(1)) ?? 0); let before: Int = seesAll; _ = brings(q); if q.aside && seesAll == before { continue }; first1[q.v.name] = 1 - 0.005 * face; if q.aside { also.append(q) } }          // (never two of them alike: which of two comes first must not turn on where the camera is)
             }
@@ -3784,7 +3795,7 @@ final class Playback {
                     let ahead2: Bool = simd_dot(to, way2) > 0; let side: Float = d < 0.5 ? 0 : (ahead2 ? 0 : -1); let main: Bool = q.v.name.hasSuffix("00") || q.v.name.hasSuffix("50"), edge: Bool = abs(q.turn) > 0.35 && abs(q.turn) < 0.78
                     let rank: Float = max(0, 2 * d / 3 + side) + (q.side == oneSide ? 0 : 3) + (main ? 0 : (edge ? 0.5 : 1)) + 0.02 * Float(Int(q.v.name.dropFirst().prefix(1)) ?? 0); fixed.append((q.v.name, 0.15 * pow(0.45, rank)))
                 }
-                fixed.sort { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0 < $1.0 }; let room: Int = max(0, min(Playback.shotsFixed, easeNow >= 5 ? 7 : 99) - first1.count); var taken1: [(String, Float)] = Array(fixed.prefix(room))
+                fixed.sort { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0 < $1.0 }; let room: Int = max(0, min(Playback.shotsFixed, easeNow >= 5 ? 7 : 99) - first1.count, twelve ? 1 : 0); var taken1: [(String, Float)] = Array(fixed.prefix(room))
                 // (the picture down the road is the only one that sees a wedge right beside straight ahead: with nine it fell off the list at some places, and 4.5 % of the frame was empty there. Counted over 33 m, ten looks each: 0.75 -> 0.10 %, with ten pictures 0.04 %)
                 if room > 0, let far1 = fixed.first(where: { $0.0.dropFirst().hasPrefix("9") }), !taken1.contains(where: { $0.0 == far1.0 }) { taken1[taken1.count - 1] = far1 }
                 for f in taken1 { first1[f.0] = f.1 }
@@ -3829,7 +3840,7 @@ final class Playback {
                 s = plain + (s - plain) * turned
             }
             if s <= 1e-9 { continue }
-            out.append(Shot(v: q.v, h: q.h, size: q.size, tan: q.tan, share: s, loss: turned, leads: (first1[q.v.name] ?? 0) > 0.5, side: q.side))
+            out.append(Shot(v: q.v, h: q.h, size: q.size, tan: q.tan, share: s, loss: turned, leads: (first1[q.v.name] ?? 0) > 0.5 || leadNames.contains(q.v.name), side: q.side))
         }
         shotSeen = seen; if out.isEmpty { return false }
         // (Andrew, 25 December: parked, as he swipes, a plant "is one image and becomes another". Where both pictures see a leaf they agree; what only one of them saw changed within three frames as the camera went by. Now no picture's part
@@ -3874,7 +3885,7 @@ final class Playback {
     private var shotOne: Float = 0, oneWas = false, oneUntil: Double = 0, oneAt = SIMD2<Float>(1e6, 0), oneFrom: Double = 0, onePlace: (at: SIMD2<Float>, left: Bool)? = nil          // (shotOne: 1 while one place leads, 0 with the camera down the road and fast)
     private lazy var leftPlaces: [(at: SIMD2<Float>, names: [String])] = {          // (the far lane's places that were taken all the way round)
         var o: [(at: SIMD2<Float>, names: [String])] = []
-        for q in farRow where !q.v.name.hasPrefix("r9") && q.v.forward.z > -0.6 { let at = SIMD2<Float>(q.car.x, q.car.y); if let i = o.firstIndex(where: { simd_distance($0.at, at) < 0.2 }) { o[i].names.append(q.v.name) } else { o.append((at: at, names: [q.v.name])) } }
+        for q in farRow where !q.v.name.hasPrefix("r9") && !Playback.between(q) && q.v.forward.z > -0.6 { let at = SIMD2<Float>(q.car.x, q.car.y); if let i = o.firstIndex(where: { simd_distance($0.at, at) < 0.2 }) { o[i].names.append(q.v.name) } else { o.append((at: at, names: [q.v.name])) } }
         return o.filter { $0.names.count >= 6 }
     }()
     /// The place whose pictures lead: the one nearest to the car that is in memory all the way round; another only when it is nearer by a third of a metre. (With the lock held.) k: the near lane's nearest place.
@@ -3896,8 +3907,12 @@ final class Playback {
         func look(_ q: RingView) { let d: Float = simd_distance(SIMD2<Float>(q.v.pos.x, q.v.pos.y), SIMD2<Float>(eye.x, eye.y)); if d < bd { bd = d; best = q.v.pos } }
         if one.left { for q in farRow where !q.v.name.hasPrefix("r9") && q.v.forward.z > -0.6 && simd_distance(SIMD2<Float>(q.car.x, q.car.y), one.at) < 0.2 { look(q) } }
         else { for j in max(0, k - 2)..<min(ring[0].count, k + 3) where simd_distance(SIMD2<Float>(ring[0][j].car.x, ring[0][j].car.y), one.at) < 0.2 { for i in 0..<(ring.count - ringLow) where j < ring[i].count { look(ring[i][j]) } } }
+        if !one.left, !Playback.noTwelve { for q in farRow where Playback.between(q) && ringHeld[q.v.name] != nil && simd_distance(SIMD2<Float>(q.car.x, q.car.y), one.at) < 0.2 { look(q) } }
         return best
     }
+    /// One of the six ways between the six, a hand to the left of the lane's middle: their names end in 01.   -no-twelve: they are left out
+    private static func between(_ q: RingView) -> Bool { return q.v.name.hasSuffix("01") }
+    private static let noTwelve: Bool = LaunchArgs.all.contains("-no-twelve")
     private var oneWorld = true, oneFirst = 0, oneTop: Float = 1, oneSea: Float = 1          // (is only one side of the line on the screen, and how much of what is there is this side's)
     private var oneSide = 0          // (which side of the line the leading place lies on: hop)
     /// Are the last place and the first one here all the way round? (With the lock held.)
