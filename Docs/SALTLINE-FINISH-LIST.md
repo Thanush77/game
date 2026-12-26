@@ -217,6 +217,14 @@ Andrew, after trying the 360 degree view and the pedals on the phone:
 driving games on phones and consoles have. Ranked by how much a player notices. Who: the agent's name, or **finish** (this list's own author), or **later**.
 State: open / code (written, not run on a phone) / done (seen on the phone).
 
+
+## State, 26 December, 07:10 (read first)
+Andrew, 06:24: still sees assets loading, images swapping, "a lot of glitches" on the left, the rail and the beach "really bad", "so dead". He gave the whole day. No helpers (he stopped them).
+- **Cause of the jumps at speed (measured):** since the car was brought to the middle (25 December, evening) the camera stands 0.72 m right of the line the 334 driving pictures were taken from, 4.5 cm higher, turned 2.1 degrees. At each change of pictures (every 3 m) 4 to 5 % of the frame jumps; with the eye on the line 2.6 % at most, and one picture alone (nothing can change) gives 2 to 2.5 (CPU, two places, /tmp/hold: seq.py, hold.c jump()). Two earlier measures of the same night were wrong: they counted movement and rewarded blur.
+- **Being made again:** KM run 51875743879 (40 jobs, 334 pictures, PLAYBACK_SIDE/UP/TURN, NO_SIGNS). Then: copy /tmp/hold/KMPACK.next to KMPACK (run id, PACK=3, the same JOB lines), push -> branches saltline-kmp-518757438793-*; VIEWS in saltline_store.py, PLAYBACK_KM on the Mac; the vote's tags for v* pictures must be made again (the piece counts change, old ones are then not taken). The ring run 51858264627 was cancelled for it (its pictures so far are on their branches); the rest again tonight.
+- **Beach:** the waterline lay 180 m from the road behind 110 to 190 m of bare sand; now 70 to 110 m (coast.py LINE, FAR = before). Pale blue patches on the sand: squares with a blade and old water in them were laid over the new beach (pf_edge_c), and grey foam was taken for neither water nor sand (co_foam). -edge-water: as before. 33 birds (-few-birds: 9). Seen in the local renderer only.
+- v38 = df8cea18 compiled on the Mac, v39 (birds) compiling. Not on the phone yet.
+
 ## Where it stands, 24 December 18:30 (Andrew switches the Mac and the phone off for a while)
 
 - **The car lit live** (`Real.swift`, flag `-car-real`, off until its phone film has been looked at). Checked so far only on this side (`SaltlineBake/cabin/look.py` runs the phone's own shader lines): blue paint with stripes, glass over a real cabin, a real driver, reflections from panoramas of the road. The phone has NOT shown it yet: in the 18:22 film it fell back to the older car, cause unknown; the next build writes the reason into drive-status.json (`playback.realCar.says`).
