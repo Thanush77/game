@@ -1,0 +1,47 @@
+STEP p10_ground 0.8
+STEP p15_ocean 0.0
+STEP geometry 0.5
+STEP p20_road 0.0
+Error: Please select a file
+WARNING model missing fern_01 Error: Please select a file
+STEP p30_scatter 18.5
+STEP p34_jungle 0.0
+STEP scatter 1.4
+STEP p35_palms 0.0
+STEP p36_plants 8.0
+STEP p37_plantmesh 0.0
+STEP place 0.3
+STEP p38_place 0.0
+STEP p39_litter 0.0
+STEP car 26.1
+STEP p40_car 0.0
+STEP life 1798255415.6
+STEP p41_life 0.0
+STEP alive 0.0
+STEP p42_alive 0.0
+STEP p50_sky 1.9
+STEP sky 16.2
+STEP p55_far 0.0
+STEP far_islets 1.5
+STEP far_built 0.3
+STEP far_life 0.3
+STEP p56_farlife 0.0
+STEP shallows 3.7
+STEP p57_shallows 0.0
+STEP sea core 27.4
+STEP p57s_seacore 0.0
+STEP seathings 0.2
+STEP p58_seathings 0.0
+STEP wind 0.4
+STEP p59_wind 0.0
+STEP grade 0.0
+STEP p60_grade 0.0
+STEP p90_area 0.2
+PLAYBACK KIND wind ['anthurium_botany_01', 'banana_leaf', 'calathea_orbifolia_01', 'celandine_01', 'dandelion_01', 'fern_02', 'fern_leaf', 'flower_leaf', 'grass_bermuda_01', 'grass_medium_01', 'grass_medium_02', 'hb_leaf', 'island_tree_01', 'island_tree_01_leaves', 'island_tree_02', 'island_tree_02_leaves', 'island_tree_03', 'island_tree_03_leaves', 'jg_banana_leaf', 'jg_blade_leaf', 'jg_broad_leaf', 'jg_dead_leaf', 'jg_plant_bark', 'jg_plant_petal', 'jg_plant_stem', 'jg_taro_leaf', 'nettle_plant', 'pachira_aquatica_01_bark', 'pachira_aquatica_01_leaves', 'palm_bark', 'palm_bark.001', 'palm_bark.002', 'palm_bark.003', 'palm_bark.004', 'palm_dead', 'palm_dead.001', 'palm_dead.002', 'palm_dead.003', 'palm_dead.004', 'palm_leaf', 'palm_leaf.001', 'palm_leaf.002', 'palm_leaf.003', 'palm_leaf.004', 'palm_nut', 'palm_nut.001', 'palm_nut.002', 'palm_nut.003', 'palm_nut.004', 'palm_rib', 'palm_rib.001', 'palm_rib.002', 'palm_rib.003', 'palm_rib.004', 'periwinkle_plant', 'shrub_01', 'shrub_02', 'shrub_03', 'shrub_04', 'shrub_sorrel_01', 'taro_leaf', 'tree_small_02_leaves', 'tree_small_02_trunk', 'weed_plant_02', 'weed_plant_02.001', 'wild_rooibos_bush', 'wild_rooibos_bush_leaves', 'wild_rooibos_bush_twigs'] water ['sea'] still ['air', 'Barrel_01', 'boat_deck', 'boat_hull', 'boulder_01', 'Brake', 'Brakelight', 'buoy', 'buoy.001', 'buoy_flag', 'buoy_pole', 'carbon', 'cats_eye', 'chevron_sign', 'cloud_shadow', 'clouds', 'coast_land_rocks_02', 'coast_land_rocks_03', 'coast_land_rocks_04', 'coast_line_01', 'coast_line_02', 'coast_rocks_01', 'coast_rocks_02', 'coast_rocks_03', 'coast_rocks_05', 'concrete_road_barrier', 'Dashboard', 'dead_tree_trunk', 'dead_tree_trunk_02', 'Disc', 'driver_helmet', 'driver_suit', 'driver_visor', 'exhaust', 'far_built', 'far_cap', 'far_cap.001', 'far_cap.002', 'far_cap.003', 'far_cap.004', 'far_cap.005', 'far_cap.006', 'far_cap.007', 'far_cap.008', 'far_cap.009', 'far_cap.010', 'far_cap.011', 'far_cap.012', 'far_cap.013', 'far_cap.014', 'far_forest', 'far_islet', 'far_surf', 'Floormat', 'Glass', 'gull_dark', 'gull_grey', 'gull_white', 'Hardware', 'hb_chevron', 'hb_cloth', 'hb_glass', 'hb_gloss', 'hb_paint', 'hb_plain', 'hb_steel', 'hb_stone', 'hb_tin', 'hb_wood', 'Headlight', 'Interior 1', 'Interior 2', 'Interior 3 Carmine', 'Interior 3 Graphite', 'Interior 3 Pearl', 'island_tree_01_branches', 'island_tree_02_branches', 'island_tree_03_branches', 'km_stone', 'lamp_glow_boat', 'License', 'life_band_blue', 'life_band_red', 'life_band_white', 'life_band_yellow', 'life_blue', 'life_cloth_blue', 'life_cloth_red', 'life_coconut', 'life_concrete']
+PLAYBACK 6 views here, part 0 of 1
+PLAYBACK view v606600 view 3264 1536 sky 0.14 seconds 1094.2
+PLAYBACK view v606900 view 3264 1536 sky 0.138 seconds 1044.8
+PLAYBACK view v607200 view 3264 1536 sky 0.147 seconds 1046.3
+PLAYBACK view v607500 view 3264 1536 sky 0.145 seconds 1031.6
+PLAYBACK view v607800 view 3264 1536 sky 0.147 seconds 1019.7
+PLAYBACK view v608100 view 3264 1536 sky 0.155 seconds 1016.6
