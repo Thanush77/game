@@ -38,6 +38,8 @@
 //   -no-join-sky         ... and behind the gaps of the first picture the last ones' sky as it is, eight degrees off, in blocks (now: turned: pj_far)
 //   -no-join-sea         ... with the first picture's own still sea and shore (now: the live ones, in its part of the world: ws_next)
 //   -no-join             where the kilometre begins again the last frame dissolves into the first within 0.4 s, as before 26 December (now the first picture stands beyond the end from 170 m before it on, and the road runs into it: beyond)
+//   -no-shot-join        with the camera turned, the last frame before the line lies over the first ones after it for up to 0.4 s, two cars one through the other, as before 26 December, noon (now the places of the beginning stand beyond the end
+//                        and those of the end before the beginning, and one gives way to the next there as everywhere: hop)
 //   -edge-glass          things beside the road that stand outside the picture ahead go to glass in the mix within each three metres and come back, as before 26 December (now they stay whole until they have left the frame: pk_keep)
 //   -no-lead             in a swipe at speed every frame is drawn, as before 26 December (now each drawn one reaches beyond its edges as far as the next one needs, and every second one is moved: leading)
 //   -swipe-soft          in a swipe at speed the scenery's sharpness goes down with the chip's milliseconds, to 36 of a hundred columns, as before 26 December (now with frames that come late, and no further than to 0.85 for what runs sideways)
@@ -2178,9 +2180,11 @@ final class Playback {
         chooseTurn(eye: e / inchesPerMetre)
         guard driving, views.count >= 2, indices != nil else { why = views.isEmpty ? "no views (\(fetchState))" : "not driving"; return }
         camAhead = f; let p = e / inchesPerMetre; let now: Double = CACurrentMediaTime(); let dt: Double = max(0.001, min(0.1, now - lastTime))
-        let went: Float = simd_length(p - lastPlace); lastTime = now; lastPlace = p
+        let wasAt: SIMD3<Float> = lastPlace; let went: Float = simd_length(p - lastPlace); lastTime = now; lastPlace = p
+        func flat(_ a: SIMD2<Float>) -> SIMD2<Float> { let q: SIMD3<Float> = hop(SIMD3<Float>(a.x, a.y, wasAt.z - 1.9), -1); return SIMD2<Float>(q.x, q.y) }
         let jumped: Bool = went >= 8
         if went < 8 { speed += (went / Float(dt) - speed) * 0.15 }                 // (a jump, back to the start, is no speed)
+        else if lineNear(p) < 0, lineNear(wasAt) > 0 { if let o = onePlace { onePlace = (at: flat(o.at), left: o.left) }; if oneAt.x < 9e5 { oneAt = flat(oneAt) } }          // (over the line: the place that leads goes on leading: hop)
         // (the wind: all of it when he stands, less at speed; before every way out of this function: until 24 December, 20:40 a camera swung round the car left it as it was, often at nought)
         let blows: Float = speed < 0.4 ? 1 : max(0.35, 0.8 - abs(speed) * 0.02); air += max(-Float(dt) * 0.8, min(Float(dt) * 0.8, blows - air))
         let (best, bd) = nearest(p); last = best
@@ -2322,6 +2326,26 @@ final class Playback {
         let q: Float = max(0, min(1, (100 - back) / 98)), tilt: Float = q * q * (3 - 2 * q), p: Float = po + (pe - po) * tilt; let f: SIMD3<Float> = flat * cos(p) + SIMD3<Float>(0, 0, sin(p)); let right: SIMD3<Float> = SIMD3<Float>(flat.y, -flat.x, 0)
         return View(name: o.name, s: o.s, pos: e.pos - flat0 * 0.75 - right * 0.093 - SIMD3<Float>(0, 0, 0.036), right: right, up: simd_cross(right, f), forward: f, front: o.front, edge: o.edge, back: o.back)
     }
+    /// The same for the pictures round the car (26 December, noon: with the camera turned, the last frame dissolved into the first over up to 0.4 s: a car with eight wheels, a bent rail. The largest change of picture in the phone's films). Taken there, the
+    /// places go on without a gap: the last stands 2.96 m past the last view, the first 5.27 m. Held against five phone films of the jump: the camera goes on to a centimetre. -no-shot-join: the dissolve, as before
+    private static let shotJoins: Bool = joins && !LaunchArgs.all.contains("-no-shot-join")
+    private lazy var hopTurn: (turn: simd_float3x3, from: SIMD3<Float>, to: SIMD3<Float>, yaw: Float) = {
+        let o: View = views[0], n: View = beyond(0); let there: simd_float3x3 = simd_float3x3(columns: (n.right, n.up, n.forward)), here: simd_float3x3 = simd_float3x3(columns: (o.right, o.up, o.forward))
+        return (turn: there * here.transpose, from: o.pos, to: n.pos, yaw: atan2(n.forward.y, n.forward.x) - atan2(o.forward.y, o.forward.x))
+    }()
+    /// A place of the beginning as it lies beyond the end (side 1), one of the end as it lies before the beginning (-1).
+    private func hop(_ p: SIMD3<Float>, _ side: Int) -> SIMD3<Float> { let h = hopTurn; return side > 0 ? h.to + h.turn * (p - h.from) : h.from + h.turn.transpose * (p - h.to) }
+    private func hop(_ v: View, _ side: Int) -> View {
+        let h = hopTurn; let m: simd_float3x3 = side > 0 ? h.turn : h.turn.transpose; return View(name: v.name, s: v.s, pos: hop(v.pos, side), right: m * v.right, up: m * v.up, forward: m * v.forward, front: v.front, edge: v.edge, back: v.back)
+    }
+    private func hop(_ q: RingView, _ side: Int) -> RingView { return RingView(v: hop(q.v, side), car: hop(q.car, side), yaw: q.yaw + hopTurn.yaw * Float(side), size: q.size, tan: q.tan) }
+    /// Is the line near: 1: the end is, -1: the beginning is, 0: neither.
+    private func lineNear(_ p: SIMD3<Float>) -> Int {
+        guard Playback.shotJoins, ends != nil else { return 0 }; if simd_distance(p, views[views.count - 1].pos) < 30 { return 1 }; return simd_distance(p, views[0].pos) < 30 ? -1 : 0
+    }
+    private lazy var farEnds: ([RingView], [RingView]) = {          // (the far lane's first and last places)
+        let lo: Float = farRow.map { $0.v.s }.min() ?? 0, hi: Float = farRow.map { $0.v.s }.max() ?? 0; return (farRow.filter { $0.v.s < lo + 12 }, farRow.filter { $0.v.s > hi - 12 })
+    }()
     /// How much of it is to be seen now (0 to 1: from 170 to 100 m before the end), and how far it is to the end.
     private func joinWish(_ a: Int, _ b: Int) -> (Float, Float) {
         guard Playback.joins, ends != nil, let p = pair else { return (0, 0) }
@@ -3466,7 +3490,7 @@ final class Playback {
             let every: Bool = oldLoad || ringDense || abs(speed) < 45          // (above 160 km/h with the camera swung every six metres: a picture has its part for a quarter of a second at least, and at 300 km/h those three metres apart were past after a thirtieth)
             if !idle, want > 0 || abs(rest) < 40 {
                 for j in 0..<l.count {
-                    var d: Float = l[j].v.s - l[k].v.s - off; if loops, d < -around * 0.5 { d += around }
+                    var d: Float = l[j].v.s - l[k].v.s - off; if loops, d < -around * 0.5 { d += around } else if loops, Playback.shotJoins, d > around * 0.5, d - around > -12 { d -= around }          // (what lies before the beginning: hop)
                     if d > on + 14 || d < -back - 8 { continue }
                     if abs(speed) > (ringHalfOut ? 17 : 20) || Playback.noHalf { ringHalfOut = true; if ringHalf[j] { continue } } else { ringHalfOut = false }          // (the places between, every 1.5 m: for standing and rolling slowly, where one place leads. Faster, the pictures come in evenly along the road and three metres are past in a twentieth. -no-half)
                     let some: Bool = (ringFine && !easy) || ringMain[j]          // (one that is here and near is not taken out of a frame)
@@ -3481,7 +3505,7 @@ final class Playback {
                 let some: Bool = (easy || !every) && toLeft <= 0.8          // (of the far lane only its own view of the road, every 12 m, so that it is there the moment he pulls over)
                 for (n, q) in farRow.enumerated() {
                     if some, !oldLoad, !(n < farMain.count && farMain[n]) { if ringNow != nil, q.v.s - here < 20, q.v.s - here > -20 { names.insert(q.v.name) }; continue }
-                    var d: Float = q.v.s - here; if loops, d < -around * 0.5 { d += around }; if d > on + 8 || d < -back - 4 { continue }
+                    var d: Float = q.v.s - here; if loops, d < -around * 0.5 { d += around } else if loops, Playback.shotJoins, d > around * 0.5, d - around > -8 { d -= around }; if d > on + 8 || d < -back - 4 { continue }
                     names.insert(q.v.name); if d > on || d < -back || (abs(speed) > 45 && n % 2 == 1 && d > 12 && (oldLoad || !some)) || (oldLoad && easy && toLeft <= 0.8 && n % 6 != 0) { continue }; askFar.append(((d >= 0 ? d : -d * 1.3) + later, q))
                 }
                 ask += askFar
@@ -3626,24 +3650,32 @@ final class Playback {
         let own: SIMD3<Float> = views[best].forward; let swung: Float = apart(heading, atan2(own.y, own.x)); ringSwing = soft((swung - 0.12) / 0.45); shotTurned = swung          // (from where the road's own views look, nine degrees to the left of the road: until 24 December, 21:00 it was measured from the road, and a camera looking straight ahead was taken for one turned a third of the way)
         // (a camera that looks down the road sees the two views down the road, mixed as ever; the others only fill what those do not show, and come in as it turns)
         let turned: Float = max(soft((swung - 0.10) / 0.25), beside(p, best)); let reach: Float = 13
-        struct One { var place: SIMD2<Float>? = nil; var turn: Float = 9; var aside: Bool = false; let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); let far: Float; let low: Bool; let road: Int; let gap: Float; var count: Float = 0 }
+        struct One { var place: SIMD2<Float>? = nil; var turn: Float = 9; var aside: Bool = false; var side: Int = 0; let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); let far: Float; let low: Bool; let road: Int; let gap: Float; var count: Float = 0 }
         var all: [One] = []; let more: Float = Playback.shotsNear ? 0 : 0.45          // (one that looks a little past the frame's edge, taken from beside, may have what is close by there: a leader is asked)
         lock.lock()
-        let few: Int = ringHalf.contains(true) ? 10 : 5; for line in ring { for j in max(0, k - few)..<min(line.count, k + few + 1) {
+        let few: Int = ringHalf.contains(true) ? 10 : 5, line0: Int = lineNear(p); for line in ring { for j0 in (k - few)..<(k + few + 1) {
+            let side: Int = j0 < 0 ? -1 : (j0 >= line.count ? 1 : 0); if side != 0 && (side != line0 || line.count < 12) { continue }; let j: Int = j0 - side * line.count
             let before: Float = j > 0 ? line[j].v.s - line[j - 1].v.s : 0, after: Float = j + 1 < line.count ? line[j + 1].v.s - line[j].v.s : 0; let gap: Float = max(3, min(6, max(before, after)))          // (since the evening of 25 December every three metres, where the pictures between have come)
-            let q: RingView = line[j]; let d: Float = simd_length(q.v.pos - p); if d >= reach { continue }
+            let q: RingView = side == 0 ? line[j] : hop(line[j], side); let d: Float = simd_length(q.v.pos - p); if d >= reach { continue }
             let off1: Float = apart(heading, atan2(q.v.forward.y, q.v.forward.x)) - atan(q.tan.0) - half; if off1 > more { continue }
-            guard let h = ringHeld[q.v.name], h.starts.count == 17 else { continue }; all.append(One(place: SIMD2<Float>(q.car.x, q.car.y), aside: off1 > 0, v: q.v, h: h, size: q.size, tan: q.tan, far: d, low: q.v.forward.z < -0.6, road: -1, gap: gap))
+            guard let h = ringHeld[q.v.name], h.starts.count == 17 else { continue }; all.append(One(place: SIMD2<Float>(q.car.x, q.car.y), aside: off1 > 0, side: side, v: q.v, h: h, size: q.size, tan: q.tan, far: d, low: q.v.forward.z < -0.6, road: -1, gap: gap))
         } }
-        if !noFarRow { for q in farRow where abs(q.v.pos.x - p.x) < reach && abs(q.v.pos.y - p.y) < reach {
+        var row: [(q: RingView, side: Int)] = []; if !noFarRow { for q in farRow where abs(q.v.pos.x - p.x) < reach && abs(q.v.pos.y - p.y) < reach { row.append((q: q, side: 0)) }; if line0 != 0 { for q in line0 > 0 ? farEnds.0 : farEnds.1 { row.append((q: hop(q, line0), side: line0)) } } }
+        if !noFarRow { for (q, side) in row {
             let d: Float = simd_length(q.v.pos - p), off1: Float = apart(heading, atan2(q.v.forward.y, q.v.forward.x)) - atan(q.tan.0) - half; if d >= reach || off1 > more { continue }
             guard let h = ringHeld[q.v.name], h.starts.count == 17 else { continue }; let side0: Float = atan2(q.v.forward.y, q.v.forward.x) - q.yaw, side1: Float = atan2(sin(side0), cos(side0))          // (which way it looks, from the road's)
-            all.append(One(place: SIMD2<Float>(q.car.x, q.car.y), turn: side1, aside: off1 > 0, v: q.v, h: h, size: q.size, tan: q.tan, far: d, low: q.v.forward.z < -0.6, road: -1, gap: 6))
+            all.append(One(place: SIMD2<Float>(q.car.x, q.car.y), turn: side1, aside: off1 > 0, side: side, v: q.v, h: h, size: q.size, tan: q.tan, far: d, low: q.v.forward.z < -0.6, road: -1, gap: 6))
         } }
         for j in max(0, best - 5)...min(views.count - 1, best + 5) {
             let v: View = views[j]; let d: Float = simd_length(v.pos - p); if d >= reach || apart(heading, atan2(v.forward.y, v.forward.x)) > atan(tanH) + half { continue }
             guard let h = held[v.name], h.starts.count == 17 else { continue }; all.append(One(v: v, h: h, size: size, tan: (tanH, tanV), far: d, low: false, road: j, gap: 3))
         }
+        // (the beginning's own views beyond the end: numbered on from the last)
+        if line0 > 0 { for j in 0..<4 {
+            let v: View = hop(views[j], 1); let d: Float = simd_length(v.pos - p); if d >= reach || apart(heading, atan2(v.forward.y, v.forward.x)) > atan(tanH) + half { continue }
+            guard let h = held[v.name], h.starts.count == 17 else { continue }; all.append(One(side: 1, v: v, h: h, size: size, tan: (tanH, tanV), far: d, low: false, road: views.count + j, gap: 3))
+        } }
+        if line0 != 0, lineHeld() { joinSeen = now }          // (nothing has to be hidden at the line: Drive.swift)
         let lead: (at: SIMD2<Float>, left: Bool)? = Playback.shotsNear ? nil : leadingPlace(k)
         lock.unlock()
         var beyond: [One] = []; if more > 0 { beyond = all.filter { $0.aside && !$0.low }; all.removeAll { $0.aside } }
@@ -3689,7 +3721,7 @@ final class Playback {
             }
             // (between the road's own view and the first of the six ways to either side the pictures of the frame's outer edges lead, 35 degrees off the road, where one was taken near by)
             var edgeL: String = "", edgeR: String = "", el: Float = 3.4, er: Float = 3.4
-            for q in every + beyond where !q.low && abs(q.turn) > 0.35 && abs(q.turn) < 0.78 && !q.v.name.hasPrefix("r9") { guard let at = q.place else { continue }; let d: Float = simd_distance(at, car); if q.turn > 0 { if d < el { el = d; edgeL = q.v.name } } else if d < er { er = d; edgeR = q.v.name } }
+            for q in every + beyond where !q.low && q.side == oneSide && abs(q.turn) > 0.35 && abs(q.turn) < 0.78 && !q.v.name.hasPrefix("r9") { guard let at = q.place else { continue }; let d: Float = simd_distance(at, car); if q.turn > 0 { if d < el { el = d; edgeL = q.v.name } } else if d < er { er = d; edgeR = q.v.name } }
             for q in every + beyond where !q.low {
                 if q.v.name == edgeL || q.v.name == edgeR { let before: Int = seesAll; _ = brings(q); if q.aside && seesAll == before { continue }; first1[q.v.name] = 0.94; if q.aside { also.append(q) } } else if q.v.name == ahead { first1[q.v.name] = 0.9; _ = brings(q) } else if let at = q.place, simd_distance(at, one.at) < 0.2, !q.v.name.hasPrefix("r9") {
                     let face: Float = Float(Int(q.v.name.dropFirst().prefix(1)) ?? 0); let before: Int = seesAll; _ = brings(q); if q.aside && seesAll == before { continue }; first1[q.v.name] = 1 - 0.005 * face; if q.aside { also.append(q) } }          // (never two of them alike: which of two comes first must not turn on where the camera is)
@@ -3702,7 +3734,7 @@ final class Playback {
                 for q in every where !q.low && first1[q.v.name] == nil {
                     guard let at = q.place else { continue }; let to: SIMD2<Float> = at - one.at; let d: Float = simd_length(to); if d > 6.6 { continue }
                     let ahead2: Bool = simd_dot(to, way2) > 0; let side: Float = d < 0.5 ? 0 : (ahead2 ? 0 : -1); let main: Bool = q.v.name.hasSuffix("00") || q.v.name.hasSuffix("50"), edge: Bool = abs(q.turn) > 0.35 && abs(q.turn) < 0.78
-                    let rank: Float = max(0, 2 * d / 3 + side) + (main ? 0 : (edge ? 0.5 : 1)) + 0.02 * Float(Int(q.v.name.dropFirst().prefix(1)) ?? 0); fixed.append((q.v.name, 0.15 * pow(0.45, rank)))
+                    let rank: Float = max(0, 2 * d / 3 + side) + (q.side == oneSide ? 0 : 3) + (main ? 0 : (edge ? 0.5 : 1)) + 0.02 * Float(Int(q.v.name.dropFirst().prefix(1)) ?? 0); fixed.append((q.v.name, 0.15 * pow(0.45, rank)))
                 }
                 fixed.sort { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0 < $1.0 }; let room: Int = max(0, min(Playback.shotsFixed, easeNow >= 5 ? 7 : 99) - first1.count); var taken1: [(String, Float)] = Array(fixed.prefix(room))
                 // (the picture down the road is the only one that sees a wedge right beside straight ahead: with nine it fell off the list at some places, and 4.5 % of the frame was empty there. Counted over 33 m, ten looks each: 0.75 -> 0.10 %, with ten pictures 0.04 %)
@@ -3745,6 +3777,7 @@ final class Playback {
             let since: Double = shotSeen[q.v.name] ?? (shotSeen.isEmpty ? now - 1 : now); seen[q.v.name] = since; s *= max(0.001, soft(Float(now - (quick > 0.5 || ones ? q.h.born : since)) * 5))          // (fast, all come in by their place: only one that came too late from the disk has to fade in; counted from when it was first chosen, a picture at 300 km/h was behind the camera before it was whole)
             if turned < 1 {
                 var plain: Float = 2e-2 * s; if q.road >= 0 && q.road == pairA { let w: Float = 1.03 - mixNow; plain = shotsNearest ? w * w : w } else if q.road >= 0 && q.road == pairB { let w: Float = 0.03 + mixNow; plain = shotsNearest ? w * w : w }          // (as pf_mix has it, so that nothing jumps when the one way of drawing takes over from the other)
+                if line0 > 0 { let back: Float = simd_dot(views[views.count - 1].pos - p, wayAhead), over: Float = soft((5 - back) / 4.2); if q.road == views.count { plain = max(plain, over) } else if q.side == 0 { plain *= 1 - over } }          // (hop)
                 s = plain + (s - plain) * turned
             }
             if s <= 1e-9 { continue }
@@ -3782,8 +3815,15 @@ final class Playback {
             var d: Float = simd_distance(at, car); if let o = onePlace, simd_distance(o.at, at) < 0.2 { d -= 0.35 }; if d < bd, whole() { bd = d; best = (at: at, left: left) }
         }
         for j in max(0, k - 2)..<min(ring[0].count, k + 3) { look(SIMD2<Float>(ring[0][j].car.x, ring[0][j].car.y), false) { for i in 0..<ways where ringHeld[ring[i][j].v.name] == nil { return false }; return true } }
-        if !noFarRow { for q in leftPlaces where abs(q.at.x - car.x) < 7 && abs(q.at.y - car.y) < 7 { look(q.at, true) { for n in q.names where ringHeld[n] == nil { return false }; return true } } }
+        oneSide = 0; let line0: Int = lineNear(lastPlace), n: Int = ring[0].count          // (over the line: hop)
+        if line0 != 0, n > 12 { for i0 in 0..<4 { let j: Int = line0 > 0 ? i0 : n - 1 - i0; let at: SIMD3<Float> = hop(ring[0][j].car, line0), was: Float = bd; look(SIMD2<Float>(at.x, at.y), false) { for i in 0..<ways where ringHeld[ring[i][j].v.name] == nil { return false }; return true }; if bd < was { oneSide = line0 } } }
+        if !noFarRow { for q in leftPlaces where abs(q.at.x - car.x) < 7 && abs(q.at.y - car.y) < 7 { let was: Float = bd; look(q.at, true) { for n in q.names where ringHeld[n] == nil { return false }; return true }; if bd < was { oneSide = 0 } } }
         onePlace = best; return best
+    }
+    private var oneSide = 0          // (which side of the line the leading place lies on: hop)
+    /// Are the last place and the first one here all the way round? (With the lock held.)
+    private func lineHeld() -> Bool {
+        let n: Int = ring[0].count; for i in 0..<(ring.count - ringLow) { if ringHeld[ring[i][0].v.name] == nil || ringHeld[ring[i][n - 1].v.name] == nil { return false } }; return true
     }
     private static let nearAny: Bool = LaunchArgs.all.contains("-near-any")
     /// So many pictures a frame while the car stands or rolls slowly, chosen by the car's place alone (-shots-fixed N; -shots-choose or 0: as until 26 December)
@@ -3853,7 +3893,7 @@ final class Playback {
         var ways: [SIMD4<Float>] = Playback.axes(vp, Float(wide), Float(high)); let apart: Bool = Playback.seaApart && seaSheet != nil && pipes2[19] != nil && !still0; ways[2].w = apart ? 1 : 0
         var frames: [SIMD4<Float>] = []; for q in shotsNow.prefix(16) { frames.append(SIMD4<Float>(q.v.pos, q.v.forward.z < -0.6 ? 0 : 1)); frames.append(SIMD4<Float>(q.v.forward, 0)); frames.append(SIMD4<Float>(q.v.right / q.tan.0, 0)); frames.append(SIMD4<Float>(q.v.up / q.tan.1, 0)) }
         enc.setFragmentBytes(&frames, length: frames.count * 16, index: 4); enc.setFragmentBytes(&ways, length: 48, index: 6)
-        var poles: [SIMD4<Float>] = Playback.columnsNear(eyeNow.x, eyeNow.y)
+        var poles: [SIMD4<Float>] = oneSide == 0 ? Playback.columnsNear(eyeNow.x, eyeNow.y) : [SIMD4<Float>(0, 0, 0, 0)]          // (the other side of the line has other poles: hop)
         enc.setFragmentBytes(&poles, length: poles.count * 16, index: 7)
         shotsLean = way.leanShots && speed > (shotsLean ? 26 : 30); let lean: Bool = shotsLean; var shown = [Bool](repeating: false, count: 24)          // (which parts of the frame, from its left edge to its right, a better picture shows already)
         let headed: Float = atan2(ways[0].y, ways[0].x), halfFrame: Float = atan(simd_length(SIMD3<Float>(ways[1].x, ways[1].y, ways[1].z)))
