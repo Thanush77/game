@@ -3722,7 +3722,7 @@ final class Playback {
         if let one = lead, quick < 0.5 {
             let car: SIMD2<Float> = SIMD2<Float>(Playback.around.car.x, Playback.around.car.y), home: SIMD2<Float> = car - SIMD2<Float>(wayAhead.x, wayAhead.y) * 6          // (home: where the camera is when it looks down the road)
             var ahead: String = "", ad: Float = 3.3
-            for q in every where !q.low { let isLeft: Bool = q.v.name.hasPrefix("r9"); if one.left ? !isLeft : q.road < 0 { continue }; let d: Float = one.left ? simd_distance(q.place ?? home, car) : simd_distance(SIMD2<Float>(q.v.pos.x, q.v.pos.y), home); if d < ad { ad = d; ahead = q.v.name } }
+            for q in every where !q.low && q.side == oneSide { let isLeft: Bool = q.v.name.hasPrefix("r9"); if one.left ? !isLeft : q.road < 0 { continue }; let d: Float = one.left ? simd_distance(q.place ?? home, car) : simd_distance(SIMD2<Float>(q.v.pos.x, q.v.pos.y), home); if d < ad { ad = d; ahead = q.v.name } }
             var sees = [Int](repeating: 0, count: 72), fills: Float = 0.15, spots: [SIMD2<Float>] = []
             for r: Float in [4.5, 9, 10000] { for b in 0..<24 { let to: Float = heading + half * (Float(b) / 11.5 - 1); spots.append(SIMD2<Float>(p.x + cos(to) * r, p.y + sin(to) * r)) } }
             func brings(_ q: One) -> Bool {          // (at 4.5 m, at 9 m and far off, each part of the frame by two pictures)
@@ -3745,10 +3745,10 @@ final class Playback {
                 // leaves and posts came or went in one frame. Now their order and their share hang on the car's place alone: the places before and behind it, the nearer first; the frame only leaves out those that look elsewhere. Measured on the phone's own
                 // pictures, a degree of swipe at a time: changes that no movement explains 1.07 -> 0.012 % of the picture, the worst 12.8 -> 0.11 %. -shots-choose: as before)
                 var fixed: [(String, Float)] = []; let way2 = SIMD2<Float>(wayAhead.x, wayAhead.y)
-                for q in every where !q.low && q.side == oneSide && first1[q.v.name] == nil {          // (the other side of the line does not fill: squares of its palms and of its shelter stood in this side's sky)
+                for q in every where !q.low && (q.side == oneSide || oneSide == 1 || line0 < 0) && first1[q.v.name] == nil {          // (where the end leads, the beginning fills nothing: it stood in the end's sky in squares; the other way round it must, for the beginning's first place has nothing taken behind it)
                     guard let at = q.place else { continue }; let to: SIMD2<Float> = at - one.at; let d: Float = simd_length(to); if d > 6.6 { continue }
                     let ahead2: Bool = simd_dot(to, way2) > 0; let side: Float = d < 0.5 ? 0 : (ahead2 ? 0 : -1); let main: Bool = q.v.name.hasSuffix("00") || q.v.name.hasSuffix("50"), edge: Bool = abs(q.turn) > 0.35 && abs(q.turn) < 0.78
-                    let rank: Float = max(0, 2 * d / 3 + side) + (main ? 0 : (edge ? 0.5 : 1)) + 0.02 * Float(Int(q.v.name.dropFirst().prefix(1)) ?? 0); fixed.append((q.v.name, 0.15 * pow(0.45, rank)))
+                    let rank: Float = max(0, 2 * d / 3 + side) + (q.side == oneSide ? 0 : 3) + (main ? 0 : (edge ? 0.5 : 1)) + 0.02 * Float(Int(q.v.name.dropFirst().prefix(1)) ?? 0); fixed.append((q.v.name, 0.15 * pow(0.45, rank)))
                 }
                 fixed.sort { $0.1 != $1.1 ? $0.1 > $1.1 : $0.0 < $1.0 }; let room: Int = max(0, min(Playback.shotsFixed, easeNow >= 5 ? 7 : 99) - first1.count); var taken1: [(String, Float)] = Array(fixed.prefix(room))
                 // (the picture down the road is the only one that sees a wedge right beside straight ahead: with nine it fell off the list at some places, and 4.5 % of the frame was empty there. Counted over 33 m, ten looks each: 0.75 -> 0.10 %, with ten pictures 0.04 %)
@@ -3946,7 +3946,7 @@ final class Playback {
         for (place, n) in turnOf.enumerated() {
             let q: Shot = shotsNow[n]
             let guesses: Bool = !lean || brings(q); let eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, allSay || lean || n > 14 || q.side != oneFirst ? -1 : Float(n)), whole1: Bool = q.side != oneFirst          // (the other world's: no thing in it is one of this one's, so it is mixed in as it is: hop)
-            var says: [SIMD4<Float>] = [eye, SIMD4<Float>(whole1 && !oneWorld ? 0.04 : 0.04 + 0.46 * shotOne, Playback.shotsMixed || whole1 ? 0 : shotOne, oneWorld ? 0.04 + 1.21 * shotOne : 0.04, 1 - q.come), SIMD4<Float>(oneWorld ? (whole == shotsNow.count ? 1 : 2) : oneTop, Float(min(n, 15)), whole1 ? 1 : 0, 0)]; enc.setFragmentBytes(&says, length: 48, index: 5)          // (z: the other world shows nothing where this one has a gap: hop)
+            var says: [SIMD4<Float>] = [eye, SIMD4<Float>(whole1 && !oneWorld ? 0.04 : 0.04 + 0.46 * shotOne, Playback.shotsMixed || whole1 ? 0 : shotOne, oneWorld ? 0.04 + 1.21 * shotOne : 0.04, 1 - q.come), SIMD4<Float>(oneWorld ? (whole == shotsNow.count ? 1 : 2) : oneTop, Float(min(n, 15)), whole1 && !oneWorld ? 1 : 0, 0)]; enc.setFragmentBytes(&says, length: 48, index: 5)          // (z: the other world shows nothing where this one has a gap: hop)
             var u: U = ringUniforms(q.v, vp, q.size, q.tan, nearer: 1); u.q = gust; u.eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, eyeNow.w * (1 + ringSwing)); u.r = SIMD4<Float>(clock, ground, breeze, seaSheet == nil ? tide : tide * (1 - seaIn * oneSea)); u.up.w = Playback.seaSquares || seaSheet == nil || still0 ? 0 : 1; u.q.x = way.rank ? 0.2 : 1          // (the filler's weight: under the least that a picture has which sees the place)
             let frame: Frame? = way.cull ? Frame(u.clip, vp, bend: Bend.off ? nil : Bend(u)) : nil; var g = SIMD4<Float>(q.share * 64, 0.02, q.leads ? 2 + q.loss : q.loss, turnOf[(place + 1)...].reduce(Float(0)) { max($0, shotsNow[$1].share) } * 64)          // (64: so that sixteen bits hold the filler's small weights too)
             enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&g, length: 16, index: 2)
