@@ -3571,7 +3571,7 @@ final class Playback {
     /// Looking round: the pictures round the car were taken from seven places on the oval, some forty-seven degrees apart. Half-way between two of them the camera stands two metres from either, and what is near (plants, palms, a fence) falls apart there into
     /// pieces of both; at such a place itself every leaf is whole. So the camera passes quickly from one to the next and slowly by them, and comes to rest at one (Andrew, 26 December, 16:07: "glitchy patches, multiple images in a single plant,
     /// whole 360 degree swipe"). -no-rest: evenly, wherever the finger leaves it, as before
-    private static let rests: [Float] = ([0, 72, 119, 166, 213, 260, 307, 360] as [Float]).map { $0 * Float.pi / 180 }, noRest: Bool = LaunchArgs.all.contains("-no-rest")
+    private static let rests: [Float] = ([0, 72, 119, 166, 213, 260, 307, 360] as [Float]).map { $0 * Float.pi / 180 }, noRest: Bool = !LaunchArgs.all.contains("-rests")          // (26 December, 17:33, Andrew: "camera movement is not smooth, it was sticking and moving fast in position for no reason while I was swiping": the finger's way and the camera's are the same again. -rests: as from 16:09 to then)
     static func rest(_ x: Float) -> Float {
         if noRest { return x }; let turn: Float = 2 * Float.pi, whole: Float = (x / turn).rounded(.down) * turn, y: Float = x - whole
         for k in 1..<rests.count where y <= rests[k] { let a: Float = rests[k - 1], b: Float = rests[k]; let u: Float = max(0, min(1, (y - a) / (b - a))), s: Float = u * u * u * (u * (6 * u - 15) + 10); return whole + a + (b - a) * (0.25 * u + 0.75 * s) }

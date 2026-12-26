@@ -2152,7 +2152,7 @@ final class DriveMode {
     /// Sparks off the rail: asked for this frame (the car is against it), and as shown.
     private var sparkWant: Float = 0, sparkNow: Float = 0
     private var lookSeen: Float = 0, lookPush: Float = 0, lookBefore: Float = 0, lookBack: Float = 0          // the swipe as the camera follows it, how fast it goes on by itself, how fast the camera comes back
-    private var spotGap = SIMD3<Float>(repeating: 0), spotTurn: Float = 0          // (how far the parked camera is moved to the place of the nearest picture; how far it turns on that spot with the finger)
+    private var spotGap = SIMD3<Float>(repeating: 0), spotSpeed = SIMD3<Float>(repeating: 0), spotRest: Float = 0          // (how far the parked camera is moved to the place of the nearest picture, how fast it goes there, how long nobody has touched it)
     private var camHd: Float = 0, camPos = SIMD3<Float>(0, 0, 0), camLook = SIMD3<Float>(0, 0, 0), camT: Float = 0, kick: Float = 0, fovSoft: Float = 0, started = false
     /// The chase camera since 24 December, afternoon (-old-camera: the one before).
     private let chase = DriveEye(), newCamera: Bool = DriveCar.feel("-old-camera")
@@ -2747,10 +2747,10 @@ final class DriveMode {
         }
         if chasing, seenOnly, DriveMode.snapEye, let pb = Playback.shared {
             let at: SIMD3<Float> = camera.eye * (1 / inchesPerMetre); let away: Float = DriveCar.clamp((abs(turned) - 0.35) / 0.35, 0, 1), still: Float = 1 - DriveCar.clamp((sp - 0.5) / 2.5, 0, 1), calm: Float = 1 - DriveCar.clamp((abs(lookPush) - 0.4) / 1.4, 0, 1)
-            let much: Float = away * still * calm; var goal = SIMD3<Float>(repeating: 0); if much > 0.001, let spot = pb.spot(eye: at) { goal = (spot - at) * much }
-            spotGap += (goal - spotGap) * (1 - exp(-dt * 6))
-            // (on its spot it goes on turning with the finger, a third of the way: from one place every direction is as it was taken. Without this it stood still, and even turned back by four degrees, before it went on to the next: the films of 17:27)
-            let onward: Float = simd_length(goal) > 0 ? 0.36 * much * (self.lookYaw - Playback.nearestRest(self.lookYaw)) : 0; spotTurn += (onward - spotTurn) * (1 - exp(-dt * 7)); if abs(spotTurn) > 0.0005 { camera.yaw += spotTurn }
+            // (only once the finger is off the screen and the camera has come to rest by itself: then it glides there, slowly at first, in about a second and a half. While he swipes the camera is where the finger puts it, and the way back is as soft)
+            spotRest = looking || calm < 0.9 ? 0 : spotRest + dt; let much: Float = spotRest > 0.12 ? away * still : 0; var goal = SIMD3<Float>(repeating: 0); if much > 0.001, let spot = pb.spot(eye: at) { goal = (spot - at) * much }
+            let w: Float = 3.2; spotSpeed += ((goal - spotGap) * (w * w) - spotSpeed * (2 * w)) * dt; spotGap += spotSpeed * dt
+            if looking, simd_length(spotGap) > 0 { spotSpeed = SIMD3<Float>(repeating: 0); spotGap *= exp(-dt * 2.2) }
             if simd_length(spotGap) > 0.002 {
                 let c = SIMD3<Float>(car.pos.x, car.pos.y, car.z + 0.5), a: SIMD3<Float> = c - at, b: SIMD3<Float> = a - spotGap
                 let ya: Float = atan2(a.y, a.x), yb: Float = atan2(b.y, b.x), la: Float = max(0.5, sqrt(a.x * a.x + a.y * a.y)), lb: Float = max(0.5, sqrt(b.x * b.x + b.y * b.y))
