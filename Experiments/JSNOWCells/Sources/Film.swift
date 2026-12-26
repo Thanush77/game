@@ -18,6 +18,8 @@ final class SLFilm {
     static let shared = SLFilm()
     private static func after(_ flag: String) -> String? { let a: [String] = LaunchArgs.all; if let k = a.lastIndex(of: flag), k + 1 < a.count { return a[k + 1] }; return nil }
     static let seconds: Double = Double(SLFilm.after("-film") ?? "") ?? 0
+    /// -film-mbit N: a long film for showing (a whole lap at full size) in N million bits a second; without it as much as the picture can take
+    static let megabits: Int = Int(SLFilm.after("-film-mbit") ?? "") ?? 0
     static var on: Bool { return seconds > 0 }
     private struct Shot { var at: Float = 0, across: Float = 0, swipe: Float = 0, tip: Float = 0, passing = false }          // passing (a minus before the metres): not put there, filmed as the car comes by at its full speed
     private enum State { case idle, coming, rolling, done }
@@ -104,7 +106,7 @@ final class SLFilm {
         private func open(_ w: Int, _ h: Int) {
             do {
                 let a = try AVAssetWriter(outputURL: url, fileType: .mov)
-                let how: [String: Any] = [AVVideoAverageBitRateKey: 45_000_000 * w * h / (1434 * 660), AVVideoExpectedSourceFrameRateKey: 120, AVVideoMaxKeyFrameIntervalKey: 60, AVVideoAllowFrameReorderingKey: false]
+                let how: [String: Any] = [AVVideoAverageBitRateKey: SLFilm.megabits > 0 ? SLFilm.megabits * 1_000_000 : 45_000_000 * w * h / (1434 * 660), AVVideoExpectedSourceFrameRateKey: 120, AVVideoMaxKeyFrameIntervalKey: 60, AVVideoAllowFrameReorderingKey: false]
                 let settings: [String: Any] = [AVVideoCodecKey: AVVideoCodecType.hevc, AVVideoWidthKey: w, AVVideoHeightKey: h, AVVideoCompressionPropertiesKey: how,
                                                AVVideoColorPropertiesKey: [AVVideoColorPrimariesKey: AVVideoColorPrimaries_ITU_R_709_2, AVVideoTransferFunctionKey: AVVideoTransferFunction_ITU_R_709_2, AVVideoYCbCrMatrixKey: AVVideoYCbCrMatrix_ITU_R_709_2]]
                 let i = AVAssetWriterInput(mediaType: .video, outputSettings: settings); i.expectsMediaDataInRealTime = true; i.mediaTimeScale = 120
