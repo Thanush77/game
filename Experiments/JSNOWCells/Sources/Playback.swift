@@ -96,6 +96,7 @@
 //   -sea-before          the live water as on 25 December, 20:00 (hard stripes before the horizon, far waves along the wind); -sea-apart-only: at speed not laid over the open sea (ws_over)
 //   -beach-old           the shore as the pictures have it, in blocks, and the sea before it (now: a beach of its own, live: coast.bin, co_*)
 //   -sea-short           down the coast the live sea ends where coast.bin's map ends (y = 4700), and behind it the pictures' own pale, still sea stands, with a straight edge: as until 26 December, noon
+//   -old-fringe          leaves, trunks and signs before the shore keep the thin pale blue rim of the water that their own picture had behind them (since 26 December, 14:15 it is taken off in the driving pictures: pf_dry)
 //   -beach-noon          the shader's beach as until 26 December, noon: even sand, a brown stripe at the water, white bars with straight ends and teeth for rollers (the waterline itself is coast.bin's)
 //   -sea-slow-only       the live sea only below 40 km/h and with the camera swung round (choose, SeaSheet.lay); -sea-over-boats: waves run over boats and buoys
 //   -env-fixed           what the paint mirrors fades from one panorama to the next where it is (Real.swift, rz_way)
@@ -201,7 +202,7 @@ final class Playback {
     struct U { var vp: simd_float4x4; var pos: SIMD4<Float>; var right: SIMD4<Float>; var up: SIMD4<Float>; var forward: SIMD4<Float>; var size: SIMD4<Float>; var p: SIMD4<Float>; var q: SIMD4<Float>; var r = SIMD4<Float>(0, 0, 0, 0); var clip = matrix_identity_float4x4; var eye = SIMD4<Float>(0, 0, 0, 0) }      // r: the time (s), the road's height here (m), wind and water on; clip: see pf_at
 
     /// -leaves X: how much darker leaves are (0.30; 0: as the pictures are).
-    private static let leaves: String = leavesSay + (LaunchArgs.all.contains("-sea-loose") ? "#define SEA_LOOSE true\n" : "") + carShade + (LaunchArgs.all.contains("-sea-before") || LaunchArgs.all.contains("-sea-old") ? "#define SEA_BEFORE\n" : "") + (LaunchArgs.all.contains("-edge-water") ? "#define EDGE_WATER\n" : "") + (LaunchArgs.all.contains("-beach-old") ? "#define BEACH_OLD\n" : "") + (LaunchArgs.all.contains("-beach-noon") ? "#define BEACH_NOON\n" : "") + (LaunchArgs.all.contains("-sea-short") ? "#define SEA_SHORT\n" : "")
+    private static let leaves: String = leavesSay + (LaunchArgs.all.contains("-sea-loose") ? "#define SEA_LOOSE true\n" : "") + carShade + (LaunchArgs.all.contains("-sea-before") || LaunchArgs.all.contains("-sea-old") ? "#define SEA_BEFORE\n" : "") + (LaunchArgs.all.contains("-edge-water") ? "#define EDGE_WATER\n" : "") + (LaunchArgs.all.contains("-beach-old") ? "#define BEACH_OLD\n" : "") + (LaunchArgs.all.contains("-beach-noon") ? "#define BEACH_NOON\n" : "") + (LaunchArgs.all.contains("-sea-short") ? "#define SEA_SHORT\n" : "") + (LaunchArgs.all.contains("-old-fringe") ? "#define FRINGE_OLD\n" : "")
     /// -car-shade X: how much light the live car's side away from the sun gets back (1; 0: as before 25 December, 22:00; Real.swift, rz_lit).
     private static let carShade: String = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-car-shade"), k + 1 < a.count, let x = Double(a[k + 1]), x >= 0, x <= 2 else { return "" }; return String(format: "#define CAR_SHADE %.3f\n", x) }()
     private static let leavesSay: String = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-leaves"), k + 1 < a.count, let x = Double(a[k + 1]), x >= 0, x <= 0.8 else { return "" }; return String(format: "#define LEAF_DARK %.3fh\n", x) }()
@@ -578,6 +579,14 @@ final class Playback {
             if ((p.a - lim) * in.side < 0.0h) p = c; if ((q.a - lim) * in.side < 0.0h) q = c; c.rgb = (p.rgb + q.rgb) * 0.5h; }
         half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); return pf_out(in.wet > 0.5h ? pb_sea(in.uv, float4(1.0), u, pic, s) : cl_on(pf_road(c.rgb, in.gain), in.cloud), t); }
     fragment PFO pf_cut_f(PF2 in [[stage_in]], constant PBU &u [[buffer(1)]], texture2d<half> pic [[texture(0)]], sampler s [[sampler(0)]]) { return pf_cut_c(in, u, pic, s); }
+    // The pictures' own water stood right behind the palms, where the sand is now: their outlines kept two points of its pale blue. Below the horizon, within two points of an outline, what is as blue as only that water is counts as not covered.
+    // (inside a thing nothing is touched: a blue boat stays blue)
+    static inline half pf_dry(half3 c, half all, float2 uv, float4 box, constant PBU &u, texture2d<half> pic, sampler s) {
+        const half blue = min(c.g, c.b) - c.r; if (blue < 0.03h) return 1.0h;
+        if (u.forward.z + u.right.z * ((uv.x * 2.0 - 1.0) * u.size.z) - u.up.z * ((uv.y * 2.0 - 1.0) * u.size.w) > -0.002) return 1.0h;
+        half least = all; const float2 r = 2.2 / u.size.xy;
+        for (int k = 0; k < 4; k++) least = min(least, pic.sample(s, clamp(uv + float2((k & 1) ? r.x : -r.x, (k & 2) ? r.y : -r.y), box.xy, box.zw), level(0.0)).a);
+        return 1.0h - smoothstep(0.03h, 0.09h, blue) * smoothstep(0.18h, 0.30h, dot(c, half3(0.3h, 0.6h, 0.1h))) * (1.0h - smoothstep(0.60h, 0.95h, least)); }
     // The nearer half of a square with an edge in it, laid over what this view has already there by how much of each pixel it covers
     static inline PFO pf_edge_c(PF2 in, constant PBU &u, half4 da, half4 db, texture2d<half> pic, sampler s, thread half &e) {
         half4 c = pic.sample(s, clamp(in.uv, in.box.xy, in.box.zw)); e = clamp((c.a - 0.06h) * 1.13636h, 0.0h, 1.0h); if (e < 0.03h) discard_fragment();
@@ -590,6 +599,9 @@ final class Playback {
         if (pf_soft) {
             float2 r = pf_wide(in.uv, u); half4 p = pic.sample(s, clamp(in.uv - r, in.box.xy, in.box.zw)), q = pic.sample(s, clamp(in.uv + r, in.box.xy, in.box.zw));
             if (p.a < c.a * 0.6h) p = c; if (q.a < c.a * 0.6h) q = c; c.rgb = (p.rgb + q.rgb) * 0.5h; }
+        #if !defined(FRINGE_OLD)
+        if (in.wet < 0.5h) { e *= pf_dry(c.rgb, c.a, in.uv, in.box, u, pic, s); if (e < 0.03h) discard_fragment(); }
+        #endif
         half t = 1.0h; if (pf_rim) t = half(sqrt(pb_rim(in.uv))); half4 on = half4(cl_on(pf_road(c.rgb, in.gain), in.wet > 0.5h && u.up.w > 0.0 ? 0.0h : in.cloud), t);          // (water: its clouds' shadows are ws_frag's, as in sh_edge_f; the water's other pieces have none of their own either)
         PFO o; o.a = mix(da, on, e); o.b = pf_alone ? db * (1.0h - e) : mix(db, on, e); return o;
     }
