@@ -1349,7 +1349,10 @@ final class Playback {
     static inline float co_sun(float3 c) { return smoothstep(0.36, 0.60, dot(c, float3(0.3, 0.6, 0.1))); }
     // looking round: over what the pictures left. sea: the water they show and how much of the pixel it is; mean: what stands before it (by its own part), its trust; near: one over how far that is
     static inline float4 co_round(float3 v, float2 dx, float2 dy, float4 sea, float4 mean, float near, constant WTU &u, texture2d<half> map, texture2d<half> waves, texture2d<float> coast, texture2d<half> grit) {
-        const bool open = mean.w <= 0.0 || mean.w < u.live.z; const float part = sea.w; const float3 seen = mean.xyz / max(1.0 - part, 0.05); const float z = u.eye.z + v.z / max(near, 1e-5);
+        const bool open = mean.w <= 0.0 || mean.w < u.live.z; const float part = sea.w;
+        // (a hole on the land's side, looking back along the road: the shade under the plants, not the sea's haze: until 26 December, 18:00 pale blocks stood in the jungle where a bend sign had been taken out. 84: the bank, at the first metre of the map)
+        if (open && part <= 0.004 && v.y < 0.0 && v.z < 0.0 && u.eye.y > 3441.0 && u.eye.x + v.x / v.y * (3441.0 - u.eye.y) > 84.0) return float4(0.17, 0.20, 0.14, 1.0);
+        const float3 seen = mean.xyz / max(1.0 - part, 0.05); const float z = u.eye.z + v.z / max(near, 1e-5);
         float k = open ? 1.0 - smoothstep(0.040, 0.055, near) : 0.0; if (!open && part < 0.99 && near < 0.065 && z < 5.2) k = max(z < 1.2 ? 0.0 : co_sandy(seen) * (1.0 - smoothstep(0.050, 0.065, near)) * co_slab(u.eye.xy + v.xy / max(near, 1e-5), z, coast), max(pb_wet(seen), co_foam(seen)) * (1.0 - smoothstep(0.8, 1.3, z)) * (1.0 - smoothstep(0.029, 0.034, near)));
         // (and what is seen through leaves close by: blades and the old water in one pixel. As much of it as is turquoise is the water; the rail, which mirrors the sky, is less so: 0.039 at most)
         if (!open && part < 0.99 && k < 0.99 && near < 0.13) { const float blue = min(seen.y, seen.z) - seen.x; k = max(k, smoothstep(0.042, 0.10, blue) * smoothstep(0.22, 0.32, dot(seen, float3(0.3, 0.6, 0.1)))); const float low = 1.0 - smoothstep(-2.4, -2.1, z - u.eye.z); k = max(k, max(smoothstep(0.70, 0.85, min(seen.x, min(seen.y, seen.z))) * (1.0 - smoothstep(0.045, 0.055, near)), low * smoothstep(-0.035, 0.015, seen.z - seen.x) * smoothstep(-0.03, 0.02, seen.z - seen.y + 0.02) * smoothstep(0.32, 0.46, dot(seen, float3(0.3, 0.6, 0.1))))); }
@@ -3903,13 +3906,13 @@ final class Playback {
     }
     // (what the last frame looked into: one of these that comes to lead takes another one's place, and one just read from the disk was not there: they come in softly; only what the turning camera brings into the frame is whole at once.
     // Until 26 December, noon the pictures of the frame's outer edges, which go from place to place at other moments than the one that leads, changed in one frame below some 18 km/h. Only with -fills-soft)
-    private static let fillsAtOnce: Bool = !LaunchArgs.all.contains("-fills-soft"); private var fading: [String: Shot] = [:]          // (the pictures of the last frame, and how far each has come in)
-    private var glideSaw: Set<String> = []; private static let leadsAtOnce: Bool = !LaunchArgs.all.contains("-fills-soft")
+    private static let fillsAtOnce: Bool = LaunchArgs.all.contains("-fills-hard"); private var fading: [String: Shot] = [:]          // (the pictures of the last frame, and how far each has come in)
+    private var glideSaw: Set<String> = []; private static let leadsAtOnce: Bool = LaunchArgs.all.contains("-fills-hard")          // (soft since 26 December, 18:00: the whole circle filmed on the phone at 325 m: the largest change in one frame 8.5 % of the picture at once, 1.4 % softly)
     private static let nearAny: Bool = LaunchArgs.all.contains("-near-any")
     /// So many pictures a frame while the car stands or rolls slowly, chosen by the car's place alone (-shots-fixed N; -shots-choose or 0: as until 26 December)
     private static let noHalf: Bool = LaunchArgs.all.contains("-no-half")
     private static let noVeil: Bool = LaunchArgs.all.contains("-no-veil")
-    private static let shotsFixed: Int = { let a: [String] = LaunchArgs.all; if a.contains("-shots-choose") { return 0 }; if let k = a.lastIndex(of: "-shots-fixed"), k + 1 < a.count, let n = Int(a[k + 1]) { return max(0, min(16, n)) }; return 9 }()
+    private static let shotsFixed: Int = { let a: [String] = LaunchArgs.all; if a.contains("-shots-choose") { return 0 }; if let k = a.lastIndex(of: "-shots-fixed"), k + 1 < a.count, let n = Int(a[k + 1]) { return max(0, min(16, n)) }; return 7 }()
     private static let shotsGlide: Bool = !LaunchArgs.all.contains("-shots-snap"); private var glide: [String: Float] = [:]          // (each picture's part in the last frame)
     private static let besideNear: Bool = LaunchArgs.all.contains("-beside-near"), shotsMany: Bool = LaunchArgs.all.contains("-shots-many")
     /// (over a third of a second: when the far lane's pictures came off the disk while the car stood there, the whole road changed its tint in one frame, 25 December, 11:30; -shots-snap: at once)
