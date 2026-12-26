@@ -2129,8 +2129,10 @@ final class Playback {
         // (slow or standing the frame is always put together from single pictures, for there the live sea can be laid in: Sea.swift; -shots-always: at every speed, -no-sea-sheet: the pictures' own sea)
         // (25 December: the live sea is laid into the frames of the road's own two views too, at every speed: SeaSheet.lay. -sea-slow-only: only into the others, as before; then it fades out before they give way, and does not stop in one frame)
         // (26 December, 10:45, Andrew's picture of palms in rags, standing: slow or standing, looking down the road, he was shown the pictures taken round the car, 1434 points wide, drawn twice as large, though the road's own, 3264 wide, were there.
-        // The live sea lies in those too since yesterday, so they are shown at every speed; the others only when the camera is turned. -slow-ring: as before)
-        if seaSheet != nil { seaFirst = Playback.shotsAlways || ((!seaFast || Playback.slowRing) && speed < (seaFirst ? 11 : 8)) } else { seaFirst = false }
+        // The live sea lies in those too since yesterday, so they are shown at every speed; the others only when the camera is turned. -slow-ring: as before.
+        // But only where they were taken from where the camera is: those of 24 December were taken 0.72 m beside it, and slowly past them everything had scraps of the wrong picture round it: 11:32, Andrew: "messed up images around it")
+        let besideThem: Float = abs(simd_dot(p - views[best].pos, views[best].right)); apartNow = besideThem > (apartNow ? 0.30 : 0.40)
+        if seaSheet != nil { seaFirst = Playback.shotsAlways || ((!seaFast || Playback.slowRing || apartNow) && speed < (seaFirst ? 11 : 8)) } else { seaFirst = false }
         let others: Bool = seaFirst || ringWanted(eye: p, forward: f, fov: fov, near: best), leaving: Bool = !others && !seaFast && seaIn > 0
         if others || leaving, round() { seaIn = max(0, min(1, seaIn + Float(dt) * (leaving ? -2.5 : 2))); return }; seaIn = seaFast && seaSheet != nil ? min(1, seaIn + Float(dt) * 2) : 0
         guard let (a, b, t) = stand(p, views, near: best) else {              // just before the first view or just past the last: nothing to stand between
@@ -3304,7 +3306,7 @@ final class Playback {
     /// One picture of the ring or of the car's round, off the main thread.
     /// Where on the road the car is, in centimetres along it, as the pictures round it are named: for what fetches them from Telegram (Store.swift).
     static var placeNow = 0
-    private var ringAbsent: [String: Double] = [:]          // (not here yet, still on its way from Telegram: looked for again after a second and a half)
+    private var apartNow = false; private var ringAbsent: [String: Double] = [:]          // (not here yet, still on its way from Telegram: looked for again after a second and a half)
     private func loadRing(_ v: View, turn: Bool, size sz: (Int, Int) = (0, 0)) {
         guard let f = ringFolder else { return }; let name: String = v.name
         lock.lock(); if ringHeld[name] != nil || ringAsked.contains(name) { lock.unlock(); return }; ringAsked.insert(name); lock.unlock()

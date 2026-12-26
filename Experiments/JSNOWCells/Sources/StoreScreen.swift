@@ -103,6 +103,21 @@ final class SLStore: ObservableObject {
             try c.fetch(beside: b, behind: behind, at: { Playback.placeNow }, ready: { DispatchQueue.main.async { self.here = SLStore.playable; self.partly = SLWhere.partly(self.level); self.status() } })
         }
     }
+    /// What earlier versions of SALTLINE left on this iPhone (levels of 17 to 22 December, some 7 GB): nothing reads them any more. Andrew said yes on 26 December, 11:32. Only folders of the game's own levels, never the one in use. -keep-old: they stay
+    func tidy() {
+        guard SLWhere.on, !LaunchArgs.all.contains("-keep-old"), level == "saltline047c416" else { return }; let mine = level
+        DispatchQueue.global(qos: .utility).asyncAfter(deadline: .now() + 20) {
+            let fm = FileManager.default; var gone: [String] = []
+            for place in ["games", "streamed"] {
+                let u = SLWhere.documents.appendingPathComponent(place)
+                for n in (try? fm.contentsOfDirectory(atPath: u.path)) ?? [] {
+                    let name = n.hasSuffix(".stream") ? String(n.dropLast(7)) : n; guard name.hasPrefix("saltline"), name != mine, name.count <= 15 else { continue }
+                    if (try? fm.removeItem(at: u.appendingPathComponent(n))) != nil { gone.append(place + "/" + n) }
+                }
+            }
+            if !gone.isEmpty { NSLog("CELLS STORE old levels removed: %@", gone.joined(separator: " ")); try? gone.joined(separator: "\n").write(to: SLWhere.documents.appendingPathComponent("tidied.txt"), atomically: true, encoding: .utf8) }
+        }
+    }
     /// The game was begun before all of it was here: the rest goes on coming while it is played, without a touch.
     func goOn() {
         guard partly, !busy, watch == nil else { return }; TelegramLink.shared.start()
@@ -191,7 +206,7 @@ struct SLStoreScreen: View {
 struct SLStoreGate<Inside: View>: View {
     @ObservedObject var store = SLStore.shared; @State private var play = !SLStore.needed && !SLStore.shared.open; @ViewBuilder let game: () -> Inside
     var body: some View {
-        if play { game().onAppear { store.goOn() } }
+        if play { game().onAppear { store.goOn(); store.tidy() } }
         else {
             GeometryReader { g in
                 let e: EdgeInsets = g.safeAreaInsets, whole = CGSize(width: g.size.width + e.leading + e.trailing, height: g.size.height + e.top + e.bottom), side: CGFloat = max(20, max(e.leading, e.trailing))
