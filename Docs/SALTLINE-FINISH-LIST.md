@@ -253,6 +253,13 @@ driving games on phones and consoles have. Ranked by how much a player notices. 
 State: open / code (written, not run on a phone) / done (seen on the phone).
 
 
+## State of 22:55, 26 December
+On the phone (run 20261226-221648): v67 + one clean sky (playback-car/sky.bin, sky_pano.py), tags-9 14016faa (sky_layer.py with yaw in radians, sky_strike.py), pack 2412271 (654 of the six in-between ways, mostly 5436 to 5970; tags in tags-10, everything behind struck out).
+Looked at on the phone, eight whole circles: no scraps behind palms, hut and tank, no pale blocks in the jungle, the torn rail at 61 m whole. Biggest change in one frame while turning 3.6 % (480 m); 7.3 % at 61 m is the first half second after the jump there.
+NEXT: 1. run 51956774857 goes on (jobs 18 to 67, until about 04:00): RINGPACK second pack 2412272 with SKIP=2412271, tags appended to tags-10 as before, saltline_store RINGS, LOOK360_KM (needs about 1.5 GB on the Mac and the phone).
+2. Turned round while driving (Andrew's own swipes at 89 km/h): sharpness 42 to 50 %, chip 7 to 13 ms. 3. Straight ahead warm: 8 to 12 ms of 8.3: 92 to 120 frames/s. THE BOX is far from met. -proof is in the build, not yet measured with.
+4. Small: dark scraps behind the rail at 560 m looking 205, black dots in the rail, frayed edge of the tank and the palms, white backs of the triangle signs at 560 m.
+
 ## State of 26 December, 12:15 (deadline 17:30)
 
 ON THE PHONE since 12:03: v52. Black bars in the water gone; the rule sn_* of the morning (holes and white scraps in every crown) off; slow driving shows the ring again where the driving pictures stand beside the camera (they do until the new pack is in); trunks behind poles (sh_who); Telegram order; old levels leave the phone.
