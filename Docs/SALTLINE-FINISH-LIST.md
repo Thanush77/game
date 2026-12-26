@@ -1,5 +1,13 @@
 # STATE, 26 December, 00:50 (read this first)
 
+STATE 26 December, 19:15. ON THE IPHONE: v64 with tags-9 md5 14f95672 (films 20261226-190901: whole circles at 690 and 128 m).
+- THE CAUSE of cut trunks, half palms and smudges (Andrew's pictures of 18:39 to 18:44): the vote of 25 December had struck out 573,719 real pieces of the front layer; the removed bend signs left invisible plates that hid the palm behind them; and the layer behind things is a blurred guess. Put right: playback/sky_layer.py. Sources of the pictures themselves are clean.
+- run_saltline.sh compared the car's folder by names and sizes only: no change of tags-9 had reached the phone since 14:19. Now the marks' contents count too.
+- Largest change in one frame, whole circle: 2.1 % at 690 m, 1.2 % at 128 m. Camera even.
+- Left: a hole with sky in the jungle at 690 m looking to 240 degrees, a gap in the rail at 125 degrees, small blurs beside the palm (85) and the hut (128 m, 85 degrees), near leaves smeared between two places.
+- The driving pictures' marks (tags-10) come from the same vote and are unchanged: straight ahead it looks right.
+- NOT YET in Telegram: tags-9.
+
 STATE 26 December, 18:35. ON THE IPHONE: v64 (8edd6d9).
 - Andrew, 17:33, on v61: the camera stuck and jumped while he swiped. True: Playback.rest and the snap while the finger was down. Gone: the camera follows the finger evenly (54 to 65 degrees a second over the whole circle, film 20261226-174537; -rests: as from 16:09 to 17:33). Only after the finger is off the screen and the car stands does it glide to where a picture was taken (-no-snap).
 - Blinking while swiping: pictures come and go softly and are seven at most (-fills-hard, -shots-fixed 9: before). Whole circle at 325 m: largest change in one frame 8.5 % of the picture before, 1.4 % with five and softly. Five left larger holes than nine: seven is the middle, not yet filmed.

@@ -196,7 +196,7 @@ if [[ $NOLEVEL == 0 && -z $TG ]]; then
   fi
   # ... and the car lit live with the panoramas it mirrors (STREAM/playback-car: Real.swift)
   if [[ -f $STREAM/playback-car/car3.json ]]; then
-    CSUM=$( (cat $STREAM/playback-car/envs.json; ls -l $STREAM/playback-car | awk '{print $5,$9}'; cksum $STREAM/playback-car/car3.bin $STREAM/playback-car/car3.json $STREAM/playback-car/sound.bin(N)) | shasum | cut -c1-12); CLAST=$ROOT/Reports/local/saltline-phone/car-on-phone-$LEVEL.txt
+    CSUM=$( (cat $STREAM/playback-car/envs.json; ls -l $STREAM/playback-car | awk '{print $5,$9}'; cksum $STREAM/playback-car/car3.bin $STREAM/playback-car/car3.json $STREAM/playback-car/sound.bin(N) $STREAM/playback-car/tags*.bin(N)) | shasum | cut -c1-12); CLAST=$ROOT/Reports/local/saltline-phone/car-on-phone-$LEVEL.txt
     if [[ ! -f $CLAST || $(<$CLAST) != $CSUM ]]; then
       echo "copying the car and what it mirrors onto the phone ($(du -sh $STREAM/playback-car | cut -f1))"
       xcrun devicectl device copy to --device $DEVICE --domain-type appDataContainer --domain-identifier $BUNDLE --source $STREAM/playback-car --destination Documents/games/$LEVEL.stream/playback-car > $OUT/car-copy.log 2>&1 && echo $CSUM > $CLAST || { echo "CAR COPY FAILED (the game draws the older car)"; tail -5 $OUT/car-copy.log; }
