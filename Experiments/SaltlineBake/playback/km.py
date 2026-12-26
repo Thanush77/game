@@ -15,12 +15,19 @@ def get(url, branch, to, only=None):
 if sys.argv[1] == 'list': print(json.dumps([dict(n=j, only='%g %g' % span(j)[:2]) for j in range(len(JOBS))]))
 elif sys.argv[1] == 'fetch':
     url, run, j, to = sys.argv[2], sys.argv[3], int(sys.argv[4]), sys.argv[5]; a, b, st = span(j)
-    if not get(url, 'saltline-km-%s-%d' % (run, j), to): sys.exit(3)
+    more = os.environ.get('MORERUN')          # a run stopped half-way: what it had made lies on its branches, the rest was made by the run MORERUN, whose jobs stand in KM
+    if not get(url, 'saltline-km-%s-%d' % (run, j), to) and not more: sys.exit(3)
     car = os.environ.get('CARRUN')          # the car's pictures come from a run of their own (PLAYBACK_CAR=1, the same jobs, the same scenery)
     if car: get(url, 'saltline-km-%s-%d' % (car, j), to, 'cd')
     for i in range(len(JOBS)):          # the jobs on both sides: the views next to this job's own help to see behind things, and carry the nearest car picture
         x, y, _ = span(i)
-        if i != j and (0 < x - b <= st * 1.5 or 0 < a - y <= st * 1.5): get(url, 'saltline-km-%s-%d' % (run, i), to) or sys.exit(3); car and get(url, 'saltline-km-%s-%d' % (car, i), to, 'cd')
+        if i != j and (0 < x - b <= st * 1.5 or 0 < a - y <= st * 1.5): get(url, 'saltline-km-%s-%d' % (run, i), to) or more or sys.exit(3); car and get(url, 'saltline-km-%s-%d' % (car, i), to, 'cd')
+    if more:
+        os.makedirs(to, exist_ok=True); K = [[float(q) for q in l.split()[1:5]] for l in open(os.path.join(HERE, '..', 'KM')) if l.startswith('JOB ')]
+        for i, (s0, x, y, _) in enumerate(K):
+            if s0 + x <= b + st * 1.5 and s0 + y >= a - st * 1.5: get(url, 'saltline-km-%s-%d' % (more, i), to)
+        lack = [s for s in range(int(a), int(b) + 1, int(st)) if not os.path.exists(os.path.join(to, 'v%06d.json' % (s * 100)))]; print('asked for', a, b, 'lacking', lack, flush=True)
+        if lack: sys.exit(5)
     for p in os.environ.get('PATCHRUN', '').split():          # later runs that made some of the views again: theirs replace the older ones
         t = to + '-patch'; r = subprocess.run(['git', 'ls-remote', url, 'refs/heads/saltline-km-%s-*' % p], capture_output=True, text=True, check=True).stdout.split(); n = 0
         for b in r:
