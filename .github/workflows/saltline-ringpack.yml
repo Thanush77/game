@@ -26,7 +26,7 @@ jobs:
           for l in open('/tmp/b.txt'): b, f = l.split(); P.setdefault(f[:-5], b)
           done = {'v' + l.strip().split('/r')[1][:-2] for l in open('/tmp/done.txt') if '/r' in l}; at = lambda n: int(n[2:]) / 100          # (SKIP=<pack numbers>: what these packs hold already is left out)
           # (a place in the lane, names ending in 00, faces 1 to 8, only with its six level ones (the two that look at the feet come from the place next to it: ring.py join); the far lane's row (9) and all others each by itself)
-          whole = lambda n: n[1] == '9' or n[-2:] != '00' or all("v%d%s" % (k, n[2:]) in P for k in range(1, 7))
+          whole = lambda n: n[1] == '9' or n[-2:] not in ('00', '50') or all("v%d%s" % (k, n[2:]) in P for k in range(1, 7))
           only = [l[5:].strip() for l in open('Experiments/SaltlineBake/RINGPACK') if l.startswith('ONLY=')]          # (ONLY=35: names that end so, the ring round a car in the far lane)
           own = sorted((n for n in P if n not in done and whole(n) and (not only or n[-2:] == only[0])), key=lambda n: (n[1] == '9', at(n), n)); jobs = []; n = int(os.environ['PER'])
           for i in range(0, len(own), n):
