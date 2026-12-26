@@ -154,9 +154,12 @@ if LOOK and os.environ.get('PLAYBACK'):
         _W = int(os.environ.get('PLAYBACK_W', '3840')); _H = int(os.environ.get('PLAYBACK_H', '1620')); _tanH = float(os.environ.get('PLAYBACK_TANH', '1.4826'))
         _GW = int(os.environ.get('PLAYBACK_GRID', '640')); _GH = int(round(_GW * _H / _W)); _keep = os.environ.get('PLAYBACK_KEEP') == '1'
         _part = int(os.environ.get('PLAYBACK_PART', '0')); _of = int(os.environ.get('PLAYBACK_OF', '1'))
+        # PLAYBACK_SIDE (metres to the left), PLAYBACK_UP, PLAYBACK_TURN (degrees to the left): the road's own pictures from the place where the game's camera stands now. On 25 December the car was brought to the middle of the screen by a camera 0.72 m further right;
+        # the pictures stayed those of the old one, so at every change of pictures (each 3 m) what stands behind a trunk jumped: 5 % of the frame instead of 2.5 (tried on the CPU, two places of the road)
+        _vs, _vu, _vt = [float(os.environ.get(n_, '0')) for n_ in ('PLAYBACK_SIDE', 'PLAYBACK_UP', 'PLAYBACK_TURN')]
         _views = []; _n = int(math.floor((_to - _from) / _step + 1e-6)) + 1
         for k in range(_n):
-            if k % _of == _part: _views.append(('v%06d' % int(round((S['S0'] + _from + k * _step) * 100)), _from + k * _step, 0.0, 0.0, 'view'))
+            if k % _of == _part: _views.append(('v%06d' % int(round((S['S0'] + _from + k * _step) * 100)), _from + k * _step, _vs, _vu, 'view'))
         # PLAYBACK_RING="X X ...": right round the car (24 December). X: the road's metre the car stands on. The player's swipe carries the camera round
         # the car on an oval (ring_at); from six places on it pictures look across and past the car, and with the view down the
         # road (the kilometre's own) they close the circle. RING_TEST="X:deg[:metres left of the lane];...": the phone's own frame there, held out. RING_CAR="X deg deg ...": the car alone from there.
@@ -221,6 +224,7 @@ if LOOK and os.environ.get('PLAYBACK'):
         print('PLAYBACK', len(_views), 'views here, part', _part, 'of', _of, flush=True)
         for name, s_, side, up, kind in _views:
             t1 = time.time(); e, r, u, f = _ring[name][0] if name in _ring else _pose(s_, side, up)
+            if kind == 'view' and name not in _ring and _vt: q_ = math.radians(_vt); f = Vector((math.cos(q_) * f.x - math.sin(q_) * f.y, math.sin(q_) * f.x + math.cos(q_) * f.y, f.z)); r = Vector((f.y, -f.x, 0.0)).normalized(); u = r.cross(f)
             co.matrix_world = _PM(((r.x, u.x, -f.x, e.x), (r.y, u.y, -f.y, e.y), (r.z, u.z, -f.z, e.z), (0, 0, 0, 1)))
             if name in _ringdim: w_, h_, th_ = _ringdim[name]
             elif kind == 'view': w_, h_, th_ = _W, _H, _tanH
