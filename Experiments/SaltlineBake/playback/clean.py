@@ -1,7 +1,8 @@
 """SALTLINE: the pictures vote on each other's pieces (26 December 2026). A picture knows what it sees; what lies behind that, it borrows or guesses: dark squares hung beside the bus shelter, torn palm leaves, ladders along poles
 (Andrew's picture of 25 December, 23:49). Every surface is seen by dozens of pictures from other places. A piece that hangs where others look through, or whose colour nobody else sees there, gets the mark 3 (gone: Playback.arrange);
 a guess (kind 4) stays only where another picture confirms it. What is then missing is there from another picture, or from the panorama that lies under everything (sh_hole).
-ASTC_BIN=... python3 clean.py part I N OUT URL CARBRANCH PACK [PACK ...]   (the I-th of N stretches of the kilometre)      python3 clean.py join OUT K DIR   -> OUT/tags-K.bin, .json (all marks of the pictures touched)"""
+ASTC_BIN=... python3 clean.py part I N OUT URL CARBRANCH PACK [PACK ...]   (the I-th of N stretches of the kilometre)      python3 clean.py join OUT K DIR   -> OUT/tags-K.bin, .json (all marks of the pictures touched)
+PACK kmp-<run and pack>: the driving pictures (saltline-kmp-*), which vote among themselves; their marks for wind and sea are made here too"""
 import sys, os, json, glob, subprocess, ctypes, time, collections, numpy as np, cv2
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); f, i32 = ctypes.c_float, ctypes.c_int
 QT = np.dtype([('x', '<u2'), ('y', '<u2'), ('s', '<u2'), ('flag', '<u2'), ('w0', '<f4'), ('wx', '<f4'), ('wy', '<f4')]); P = lambda a: a.ctypes.data_as(ctypes.c_void_p); MARGIN = 9.5; SETS = ['tags'] + ['tags-%d' % k for k in range(1, 8)]          # (tags-7: the bend signs taken out, signs.py; from 8 on: this vote's own)
@@ -61,16 +62,18 @@ def of(folder, views, marks, names, out, i, before=None):
             g.write(made.tobytes()); where[n] = [at, len(made)]; at += len(made)
             if c % 20 == 0: print(n, len(near), len(q), 'gone', int(m.sum()), 'front', int(m[:v['front']].sum()), 'given back', given, 'veils', veils, '%.0f s' % (time.time() - t), flush=True)
     json.dump(where, open('%s/part-%d.json' % (out, i), 'w'))
+home = lambda b: 'playback' if '-kmp-' in b else 'ring'
 def part(i, N, out, url, car, packs):
     R = '/tmp/clean-git'; D = '/tmp/clean-in'; os.makedirs(D, exist_ok=True); subprocess.run(['git', 'init', '-q', R]); g = lambda *a: subprocess.run(['git', '-C', R, *a], stdout=subprocess.PIPE).stdout
-    g('remote', 'add', 'origin', url); g('config', 'remote.origin.promisor', 'true'); g('config', 'remote.origin.partialclonefilter', 'blob:none'); ls = [l.split('\t')[1].split('heads/')[1] for l in g('ls-remote', 'origin', *['refs/heads/saltline-ringp-%s-*' % p for p in packs]).decode().split('\n') if l]
+    g('remote', 'add', 'origin', url); g('config', 'remote.origin.promisor', 'true'); g('config', 'remote.origin.partialclonefilter', 'blob:none'); ls = [l.split('\t')[1].split('heads/')[1] for l in g('ls-remote', 'origin', *['refs/heads/saltline-%s-*' % (p if p.startswith('kmp-') else 'ringp-' + p) for p in packs]).decode().split('\n') if l]; packs = [p.split('-')[-1] for p in packs]
     for k in range(0, len(ls), 20): g('fetch', '-q', '--depth=1', '--filter=blob:none', 'origin', *['+refs/heads/%s:refs/r/%s' % (b, b) for b in ls[k:k + 20]])
     V = {}
     for b in sorted(ls, key=lambda b: packs.index(b.split('-')[2])):
-        for v in json.loads(g('show', 'refs/r/%s:ring/index.json' % b))['views']: V[v['name']] = dict(v, branch=b)
+        J = json.loads(g('show', 'refs/r/%s:%s/index.json' % (b, home(b))))          # (kmp-...: the driving pictures, all of one size)
+        for v in J['views']: V[v['name']] = dict({'size': J.get('size'), 'tan': [J.get('tanH'), J.get('tanV')]}, **v, branch=b)
     lo, hi = min(v['s'] for v in V.values()), max(v['s'] for v in V.values()) + 1; a, b = lo + (hi - lo) * i / N, lo + (hi - lo) * (i + 1) / N; W = {}
     for n, v in V.items():
-        if a - MARGIN <= v['s'] < b + MARGIN: W.setdefault(v['branch'], []).extend('ring/' + n + e for e in ('.q', '.astc', '-b.astc'))
+        if a - MARGIN <= v['s'] < b + MARGIN: W.setdefault(v['branch'], []).extend(home(v['branch']) + '/' + n + e for e in ('.q', '.astc', '-b.astc'))
     for br, F in W.items(): subprocess.run(['tar', 'x', '--strip-components=1', '-C', D], input=g('archive', '--format=tar', 'refs/r/' + br, *F))
     g('fetch', '-q', '--depth=1', '--filter=blob:none', 'origin', '+refs/heads/%s:refs/r/car' % car); T = {}
     for s in SETS:
@@ -82,6 +85,7 @@ def part(i, N, out, url, car, packs):
         for s in SETS[:last]:
             e = T.get(s, (0, {}))[1].get(n)
             if e and e[1] == c: m = T[s][0][e[0]:e[0] + c]
+        if m is None and '-kmp-' in V[n]['branch']: import tags; m = tags.one((D + '/' + n + '.q', V[n], *V[n]['size'], *V[n]['tan']))[1]          # (new pictures: what the wind moves, what is sea)
         return m
     of(D, {n: v for n, v in V.items() if os.path.exists(D + '/' + n + '.q')}, marks, sorted((n for n, v in V.items() if a <= v['s'] < b and v['forward'][2] > -.6), key=lambda n: V[n]['s']), out, i, lambda n, c: marks(n, c, 7))
 def join(out, k, d):
