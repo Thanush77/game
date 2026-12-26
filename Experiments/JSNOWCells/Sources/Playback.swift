@@ -40,6 +40,8 @@
 //   -no-join             where the kilometre begins again the last frame dissolves into the first within 0.4 s, as before 26 December (now the first picture stands beyond the end from 170 m before it on, and the road runs into it: beyond)
 //   -no-shot-join        with the camera turned, the last frame before the line lies over the first ones after it for up to 0.4 s, two cars one through the other, as before 26 December, noon (now the places of the beginning stand beyond the end
 //                        and those of the end before the beginning, and one gives way to the next there as everywhere: hop)
+//   -leads-at-once       rolling below some 18 km/h, a picture of the frame's outer edges that takes over from another, or comes late from the disk, is there whole in one frame, as before 26 December, noon (now over a fifth of a second: glideSaw)
+//   -fills-at-once       standing or below 29 km/h, looking round, pictures come into the choice and fall out of it in one frame, as before 26 December, noon (now over a fifth of a second: come)
 //   -edge-glass          things beside the road that stand outside the picture ahead go to glass in the mix within each three metres and come back, as before 26 December (now they stay whole until they have left the frame: pk_keep)
 //   -no-lead             in a swipe at speed every frame is drawn, as before 26 December (now each drawn one reaches beyond its edges as far as the next one needs, and every second one is moved: leading)
 //   -swipe-soft          in a swipe at speed the scenery's sharpness goes down with the chip's milliseconds, to 36 of a hundred columns, as before 26 December (now with frames that come late, and no further than to 0.85 for what runs sideways)
@@ -1026,6 +1028,9 @@ final class Playback {
         half wet = 0.0h; if (d.up.w > 0.5 && v.z < -1.2e-3) { float far = (e.z - 0.1) / -v.z, near = abs(float(w.y)), off = abs(near * far - 1.0), is = far < 150.0 ? 1.0 - smoothstep(0.045 + SEA_HIGH(c), 0.09 + SEA_HIGH(c), off) : (far < 400.0 ? 1.0 - smoothstep(0.25, 0.45, off) : 1.0 - smoothstep(0.0025, 0.0040, near)); if (is > 0.0) wet = half(is * pb_wet(float3(c.rgb))); }
         const half3 water = c.rgb; c.rgb *= 1.0h - wet;
         const int who = nth > 0 && sum > 0.0 && k > 0.02 && w.y > 0.018h && w.y > w.x * 1.12h ? sh_who(b, poles, nth, e.xyz + v / float(w.y)) : 1;
+        // (e2[1].w: how far a picture that only fills has still to come in, or has gone out: laid over the others at the end, as much as it would have here, and no more than it is there)
+        if (e2[1].w > 0.0 && sum > 0.0) { const float all1 = k * g.x; const half q1 = half((1.0 - e2[1].w) * (who == 2 || (who == 0 && w.y > 0.05h) ? 1.0 : (sum > 512.0 ? (all1 > 1.5 && w.y > w.x * 1.02h ? 1.0 : 0.0) : smoothstep(0.4, 0.6, all1 / (all1 + sum)))));
+            const half wet1 = mix(sea.a, wet, q1); o.sea = half4(wet1 > 0.002h ? (sea.rgb * (sea.a * (1.0h - q1)) + water * (wet * q1)) / wet1 : water, wet1); o.mean = half4(mix(mean.rgb, c.rgb, q1), mean.a); o.w = half2(q1 > 0.5h ? w.y : w.x, 0.0h); o.depth = sum > 512.0 ? (q1 > 0.5h ? 1.0 : rd_depth(float(w.x))) : (g.w <= close * sum ? 0.0 : 1.0); return o; }
         if (who == 2 || (who == 0 && w.y > 0.05h)) { o.sea = half4(water, wet); o.mean = half4(c.rgb, half(64.0 * k)); o.w = half2(w.y, 0.0h); o.depth = g.w <= close * 64.0 * k ? 0.0 : 1.0; return o; }
         if (sum > 512.0) {          // the road's own sheet lies here: only what stands before it comes over it (Road: rd_frag); everything behind is not even shaded
             if (k * g.x > 1.5 && w.y > w.x * 1.02h) { o.sea = half4(water, wet); o.mean = half4(c.rgb, half(k * g.x)); o.w = half2(w.y, 0.0h); o.depth = 1.0; } else { o.mean = mean; o.w = half2(w.x, 0.0h); o.depth = rd_depth(float(w.x)); } return o; }
@@ -3627,7 +3632,7 @@ final class Playback {
 
     // ---- Each picture weighed by itself (sh_* in the shaders). -ring-new: on; without it they are laid over one another by depth, as before; -ring-most N: at most so many pictures a frame (8)
     /// One picture of this frame: v, its pixels and tangents, on the GPU; share: how much it counts; loss: how much its drawn-out spots lose (0 to 1).
-    private struct Shot { let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); var share: Float; let loss: Float; var leads: Bool = false; var side = 0 }          // (side: 0 this world, 1 the beginning beyond the end, -1 the end before the beginning: hop)
+    private struct Shot { let v: View; let h: Held; let size: (Int, Int); let tan: (Float, Float); var share: Float; let loss: Float; var leads: Bool = false; var side = 0; var come: Float = 1 }          // (side: 0 this world, 1 the beginning beyond the end, -1 the end before the beginning: hop)
     private var farRow: [RingView] = []          // the road's own views once more, 3.2 m further to the left: -no-far-row
     private let behindFirst: Bool = !LaunchArgs.all.contains("-gpu-old") && !LaunchArgs.all.contains("-no-gpu-behind") && !LaunchArgs.all.contains("-ring-old")
     private let noFarRow = LaunchArgs.all.contains("-no-far-row")
@@ -3790,11 +3795,25 @@ final class Playback {
         // (a leader that comes into the frame as the camera turns is there whole at its rim: it did not take another one's place)
         let same: Bool = ones && simd_distance(lead?.at ?? SIMD2<Float>(1e6, 0), oneAt) < 0.2; if !same { oneAt = lead?.at ?? SIMD2<Float>(1e6, 0); oneFrom = now }; let calm1: Bool = ones && now - oneFrom > 0.6 && now > oneUntil
         if Playback.shotsGlide, quick < 0.5 || now < oneUntil {
-            let k: Float = gone > 0.2 || glide.isEmpty ? 1 : 1 - exp(-Float(dt) / 0.12); var top: Float = 1e-9; for q in out where q.v.forward.z > -0.6 { top = max(top, q.share) }
-            var next: [String: Float] = [:]; for i in out.indices { let want: Float = out[i].share / top, was: Float = glide[out[i].v.name] ?? (calm1 && (want > 0.5 || Playback.shotsFixed > 0) ? want : 0); let now: Float = max(was + (want - was) * k, min(want, 3e-3)); out[i].share = now; next[out[i].v.name] = now }
+            let late1: Double = now - 0.3, k: Float = gone > 0.2 || glide.isEmpty ? 1 : 1 - exp(-Float(dt) / 0.12); var top: Float = 1e-9; for q in out where q.v.forward.z > -0.6 { top = max(top, q.share) }
+            var next: [String: Float] = [:]; for i in out.indices { let want: Float = out[i].share / top, was: Float = glide[out[i].v.name] ?? (calm1 && (want > 0.5 ? Playback.leadsAtOnce || (!glideSaw.contains(out[i].v.name) && out[i].h.born < late1) : Playback.shotsFixed > 0) ? want : 0); let now: Float = max(was + (want - was) * k, min(want, 3e-3)); out[i].share = now; next[out[i].v.name] = now }
             var more: Int = 0; for q in every where !q.low && (more < 2 || q.side != oneSide) { let was: Float = (glide[q.v.name] ?? 0) * (1 - k); if was < 0.02 || next[q.v.name] != nil { continue }; next[q.v.name] = was; more += 1; out.append(Shot(v: q.v, h: q.h, size: q.size, tan: q.tan, share: was, loss: turned, leads: q.side != oneSide, side: q.side)) }
             glide = next
         } else if !Playback.shotsNear { glide = [:]; var top: Float = 1e-9; for q in out where q.v.forward.z > -0.6 { top = max(top, q.share) }; for q in out { glide[q.v.name] = q.share / top } } else if !glide.isEmpty { glide = [:] }
+        // (Standing or rolling, 26 December, noon: as the camera turns, a picture that leads comes in or falls out while it still stands beside the frame, and with it the last of the nine that fill: a rail went from white to grey, leaves came and
+        // went under a crown, in one frame. The largest changes in the standing films of 10:36; drawn again from the same camera with the pictures of the frame before, all of it is theirs. So each comes in and goes out over a fifth of a second, laid
+        // over the others: come. Where the car comes to another place the glide above does it. -fills-at-once: as before)
+        if !Playback.fillsAtOnce, ones, same, speed < 8, gone < 0.2, line0 == 0 {
+            let step3: Float = Float(dt) * 5; var next3: [String: Shot] = [:], gone3: Int = 0
+            out.removeAll { $0.v.forward.z > -0.6 && first1[$0.v.name] == nil && fading[$0.v.name] != nil }          // (those that go: below)
+            for i in out.indices where out[i].v.forward.z > -0.6 && first1[out[i].v.name] != nil {
+                let n: String = out[i].v.name; out[i].come = min(1, (fading[n]?.come ?? (fading.isEmpty ? 1 : 0)) + step3); next3[n] = out[i]
+            }
+            let going: [Shot] = fading.values.filter { first1[$0.v.name] == nil && $0.come > step3 }.sorted { $0.share > $1.share }; lock.lock()
+            for q in going where gone3 < 3 && (ringHeld[q.v.name] ?? held[q.v.name]) != nil { var x: Shot = q; x.come -= step3; gone3 += 1; next3[q.v.name] = x; out.append(x) }
+            lock.unlock(); fading = next3
+        } else { fading = [:]; if !Playback.fillsAtOnce, ones { for q in out where first1[q.v.name] != nil { fading[q.v.name] = q } } }
+        glideSaw = Set(every.map { $0.v.name })
         // (how soft the mix is: of the pictures that look one way, and all the ways together; pb_blur)
         var ways: [String: (Float, Float)] = [:]; for q in out where q.v.forward.z > -0.6 { let key: String = String(q.v.name.prefix(q.v.name.hasPrefix("r") ? 2 : 1)); let had = ways[key] ?? (0, 0); let part: Float = q.leads ? q.share : q.share * (1 - shotOne); ways[key] = (had.0 + part, had.1 + part * part) }          // (the fillers are not mixed with a leader, so they make nothing softer)
         var sum: Float = 0, soft2: Float = 0; for (_, x) in ways where x.0 > 0 { sum += x.0; soft2 += x.0 * max(0, 2 * (1 - x.1 / (x.0 * x.0))).squareRoot() }; shotDull = sum > 0 ? 0.14 * min(1, soft2 / sum) : 0
@@ -3831,6 +3850,10 @@ final class Playback {
     private func lineHeld() -> Bool {
         let n: Int = ring[0].count; for i in 0..<(ring.count - ringLow) { if ringHeld[ring[i][0].v.name] == nil || ringHeld[ring[i][n - 1].v.name] == nil { return false } }; return true
     }
+    // (what the last frame looked into: one of these that comes to lead takes another one's place, and one just read from the disk was not there: they come in softly; only what the turning camera brings into the frame is whole at once.
+    // Until 26 December, noon the pictures of the frame's outer edges, which go from place to place at other moments than the one that leads, changed in one frame below some 18 km/h. -leads-at-once: as before)
+    private static let fillsAtOnce: Bool = LaunchArgs.all.contains("-fills-at-once"); private var fading: [String: Shot] = [:]          // (the pictures of the last frame, and how far each has come in)
+    private var glideSaw: Set<String> = []; private static let leadsAtOnce: Bool = LaunchArgs.all.contains("-leads-at-once")
     private static let nearAny: Bool = LaunchArgs.all.contains("-near-any")
     /// So many pictures a frame while the car stands or rolls slowly, chosen by the car's place alone (-shots-fixed N; -shots-choose or 0: as until 26 December)
     private static let noHalf: Bool = LaunchArgs.all.contains("-no-half")
@@ -3897,7 +3920,7 @@ final class Playback {
         enc.label = "round the car"; enc.setCullMode(.none); enc.setFragmentSamplerState(sm, index: 0); let calm: Bool = breeze < 0.01, still0: Bool = tide < 0.01, flat: Bool = still0 && seaSheet == nil          // (with the live sea the pictures' water only lies level: Sea.swift does the rest)
         if let r = roadSheet, let first = pipes2[18], shotTurned > 0.10 || Playback.roadAlways { r.draw(enc, first, free, vp: vp, eye: SIMD3<Float>(eyeNow.x, eyeNow.y, eyeNow.z), far: Playback.roadFar * max(shotsNearest ? 0.25 : 0.1, min(1, (shotTurned - 0.10) / 0.35)), clock: clock, cloud: gust.y > 1.5 ? gust.w : 0) }
         var ways: [SIMD4<Float>] = Playback.axes(vp, Float(wide), Float(high)); let apart: Bool = Playback.seaApart && seaSheet != nil && pipes2[19] != nil && !still0; ways[2].w = apart ? 1 : 0
-        var frames: [SIMD4<Float>] = []; for q in shotsNow.prefix(16) { frames.append(SIMD4<Float>(q.v.pos, q.v.forward.z < -0.6 || q.side != oneSide ? 0 : 1)); frames.append(SIMD4<Float>(q.v.forward, 0)); frames.append(SIMD4<Float>(q.v.right / q.tan.0, 0)); frames.append(SIMD4<Float>(q.v.up / q.tan.1, 0)) }
+        var frames: [SIMD4<Float>] = []; for q in shotsNow.prefix(16) { frames.append(SIMD4<Float>(q.v.pos, q.v.forward.z < -0.6 || q.side != oneSide || q.come < 1 ? 0 : 1)); frames.append(SIMD4<Float>(q.v.forward, 0)); frames.append(SIMD4<Float>(q.v.right / q.tan.0, 0)); frames.append(SIMD4<Float>(q.v.up / q.tan.1, 0)) }
         enc.setFragmentBytes(&frames, length: frames.count * 16, index: 4); enc.setFragmentBytes(&ways, length: 48, index: 6)
         var poles: [SIMD4<Float>] = oneSide == 0 ? Playback.columnsNear(eyeNow.x, eyeNow.y) : [SIMD4<Float>(0, 0, 0, 0)]          // (the other side of the line has other poles: hop)
         enc.setFragmentBytes(&poles, length: poles.count * 16, index: 7)
@@ -3907,11 +3930,13 @@ final class Playback {
             if q.v.forward.z < -0.6 { return false }; let off: Float = headed - atan2(q.v.forward.y, q.v.forward.x); let az: Float = atan2(sin(off), cos(off)), reach: Float = atan(q.tan.0) - 0.07; var news = false
             for b in 0..<24 { let at: Float = halfFrame * (Float(b) / 11.5 - 1); if abs(at + az) < reach { if !shown[b] { news = true }; shown[b] = true } }; return news
         }
-        for (n, q) in shotsNow.enumerated() {
+        let turnOf: [Int] = shotsNow.indices.filter { shotsNow[$0].come >= 1 } + shotsNow.indices.filter { shotsNow[$0].come < 1 }          // (what is still coming in, or going, last: over the others)
+        for (place, n) in turnOf.enumerated() {
+            let q: Shot = shotsNow[n]
             let guesses: Bool = !lean || brings(q); let eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, allSay || lean || n > 14 || q.side != oneSide ? -1 : Float(n)), whole1: Bool = q.side != oneSide          // (the other world's: no thing in it is one of this one's, so it is mixed in as it is: hop)
-            var says: [SIMD4<Float>] = [eye, SIMD4<Float>(whole1 && !oneWorld ? 0.04 : 0.04 + 0.46 * shotOne, Playback.shotsMixed || whole1 ? 0 : shotOne, oneWorld ? 0.04 + 1.21 * shotOne : 0.04, 0)]; enc.setFragmentBytes(&says, length: 32, index: 5)
+            var says: [SIMD4<Float>] = [eye, SIMD4<Float>(whole1 && !oneWorld ? 0.04 : 0.04 + 0.46 * shotOne, Playback.shotsMixed || whole1 ? 0 : shotOne, oneWorld ? 0.04 + 1.21 * shotOne : 0.04, 1 - q.come)]; enc.setFragmentBytes(&says, length: 32, index: 5)
             var u: U = ringUniforms(q.v, vp, q.size, q.tan, nearer: 1); u.q = gust; u.eye = SIMD4<Float>(eyeNow.x, eyeNow.y, eyeNow.z, eyeNow.w * (1 + ringSwing)); u.r = SIMD4<Float>(clock, ground, breeze, seaSheet == nil ? tide : tide * (1 - seaIn * oneSea)); u.up.w = Playback.seaSquares || seaSheet == nil || still0 ? 0 : 1; u.q.x = way.rank ? 0.2 : 1          // (the filler's weight: under the least that a picture has which sees the place)
-            let frame: Frame? = way.cull ? Frame(u.clip, vp, bend: Bend.off ? nil : Bend(u)) : nil; var g = SIMD4<Float>(q.share * 64, 0.02, q.leads ? 2 + q.loss : q.loss, (n + 1 < shotsNow.count ? (oneWorld ? shotsNow[n + 1].share : shotsNow[(n + 1)...].reduce(0) { max($0, $1.share) }) : 0) * 64)          // (64: so that sixteen bits hold the filler's small weights too)
+            let frame: Frame? = way.cull ? Frame(u.clip, vp, bend: Bend.off ? nil : Bend(u)) : nil; var g = SIMD4<Float>(q.share * 64, 0.02, q.leads ? 2 + q.loss : q.loss, turnOf[(place + 1)...].reduce(Float(0)) { max($0, shotsNow[$1].share) } * 64)          // (64: so that sixteen bits hold the filler's small weights too)
             enc.setVertexBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&u, length: MemoryLayout<U>.stride, index: 1); enc.setFragmentBytes(&g, length: 16, index: 2)
             enc.setVertexBuffer(q.h.pieces, offset: 0, index: 0); enc.setDepthStencilState(dw); var drawn = false, box = Reach(u, vp, Float(wide), Float(high)); box.all = !way.boxed
             for (from, upTo) in [(0, 4), (5, 5), (6, 7)] {
