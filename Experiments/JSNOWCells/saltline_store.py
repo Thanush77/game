@@ -15,8 +15,8 @@ from pathlib import Path
 REPO = 'Thanush77/game'; HERE = Path(__file__).resolve().parent; GROUPS = ('small', 'car', 'playback', 'ring'); PACK = 64 << 20
 # what the level saltline047c416 is made of (25 December 2026). A later branch in this order replaces an earlier one's file of the same name.
 STREAM_SHA = '047c416d09d73730f74a2d3260d53266566ffd5d'
-VIEWS = '518757438793'; CARS = '5140550222551405889627'; CAR_FILES = 'saltline-car-files-20261225'
-RINGS = '2412245 2412246 2412247 2412243 2412250 2412252 2412260 2412261 2412264 2412265 2412266 2412267 2412268'
+VIEWS = '518757438793'; CARS_TOO = '51405502225514847302612'; CARS = '5140550222551405889627'; CAR_FILES = 'saltline-car-files-20261225'
+RINGS = '2412245 2412246 2412247 2412243 2412250 2412252 2412260 2412261 2412264 2412265 2412266 2412267 2412268 2412269'
 SMALL = ('manifest.json', 'base.jsnw', 'openworld-poses.json', 'openworld-extras.json', 'openworld.rules', 'prefetch-order.json', 'sky.jpg', 'sky.json')
 
 
@@ -136,7 +136,7 @@ COMMITS = {}          # (branch: the commit it stands at)
 
 
 def cloud(out):
-    order_ = heads(f'saltline-kmp-{CARS}-*') + heads(f'saltline-kmp-{VIEWS}-*') + heads(CAR_FILES); rings = [b for k in RINGS.split() for b in heads(f'saltline-ringp-{k}-*')]
+    order_ = heads(f'saltline-kmp-{CARS}-*') + heads(f'saltline-kmp-{CARS_TOO}-*') + heads(f'saltline-kmp-{VIEWS}-*') + heads(CAR_FILES); rings = [b for k in RINGS.split() for b in heads(f'saltline-ringp-{k}-*')]
     index_at = tempfile.mkdtemp(prefix='saltline-index-'); found = {}; same = {}; old = read_list(out) if os.path.exists(out) else {}
     if old.get('look360Km') == RINGS and old.get('playbackKm') == VIEWS:
         same = {b for b in order_ + rings if old.get('commits', {}).get(b) == COMMITS[b] and not b.startswith('saltline-ringp-')} | ({b for b in rings} if all(old.get('commits', {}).get(b) == COMMITS[b] for b in rings) else set())
@@ -158,7 +158,7 @@ def cloud(out):
     with concurrent.futures.ThreadPoolExecutor(3) as pool:
         for k, (b, got) in enumerate(zip(order_ + rings, pool.map(one, order_ + rings))):
             for p, (n, h) in got.items():
-                if b.startswith('saltline-kmp-' + CARS) and re.match(r'playback/(v|index)', p): continue
+                if b.startswith(('saltline-kmp-' + CARS + '-', 'saltline-kmp-' + CARS_TOO + '-')) and re.match(r'playback/(v|index)', p): continue          # (CARS_TOO: the pack before this one; its places of the car stay, its views do not)
                 if b.startswith('saltline-kmp-' + VIEWS) and p.endswith('index.json'): continue
                 found[p] = (n, h, b)
             if b not in same: print(k + 1, b, len(got), flush=True)
