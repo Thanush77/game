@@ -2114,6 +2114,10 @@ final class DriveMode {
     /// -arrows: with -autodrive, a thumb by the clock: left for 0.6 s, nothing, right for 0.6 s, nothing, six seconds round. The car holds its lane by the steering help in between, as in
     /// a player's drive, and hands, wheel and front tyres are shown by the player's own rule: they may move in those two moments only. Standing too (-crawl 0).
     private static let slowReturn = LaunchArgs.all.contains("-slow-return")
+    /// -turned-old: the camera behind a car that stands across the road goes over the rail, as before 26 December, 08:40
+    private static let turnedOld = LaunchArgs.all.contains("-turned-old")
+    /// -stand-turned DEG: wherever the car is put it stands turned so far to the left of the road (for films: -crawl 0)
+    private static let standTurned: Float = { let a: [String] = LaunchArgs.all; if let k = a.lastIndex(of: "-stand-turned"), k + 1 < a.count, let x = Float(a[k + 1]) { return x * Float.pi / 180 }; return 0 }()
     private static let arrows = LaunchArgs.all.contains("-arrows"); private var arrowClock: Float = 0
     private var askSeen: Float = 0; private static let showSteer = LaunchArgs.all.contains("-show-steer"); private static let realWheels = LaunchArgs.all.contains("-real-wheels")
     private let hands = DriveHands()                              // the arrows' steering, eased in like a wheel turned by hand
@@ -2220,7 +2224,7 @@ final class DriveMode {
     var filmMetres: Float { guard let e = Playback.shared?.ends else { return 0 }; return route.along[routeIndex] - alongOf(e.first) - 6.8 }
     func reset(at i: Int) {
         let k = max(0, min(route.points.count - 2, i)); let p = route.points[k]
-        car.pos = SIMD2(p.x, p.y); car.z = p.z - 1.2; car.yaw = route.yaws[k]; car.rest()
+        car.pos = SIMD2(p.x, p.y); car.z = p.z - 1.2; car.yaw = route.yaws[k] + DriveMode.standTurned; car.rest()
         routeIndex = k; camHd = car.yaw; chase.ready = false; car.pitch = route.climbs[k]; started = false; lapStart = CACurrentMediaTime(); marks.lift(); smoke.clear(); roadRoll = 0; wheelTwist = 0
         dustNow = SIMD4<Float>(0, 0, 0, 0); weight.rest(); launchClock = 0; launchStop = false
         afterfire.rest(); if !SoundParts.old { carLoud = 0 }
@@ -2666,8 +2670,11 @@ final class DriveMode {
         let lookPitch: Float = seenOnly ? Playback.lean(self.lookPitch, 0.01 + 0.04 * openNow, self.lookPitch > 0 ? Playback.swipe.up + (DriveMode.highLook ? 0.10 : 0.02) * openNow : Playback.swipe.up) : self.lookPitch
         if seenOnly {
             let c0 = route.points[routeIndex], y0: Float = route.yaws[routeIndex]; let lat: Float = simd_dot(car.pos - SIMD2(c0.x, c0.y), SIMD2(-sin(y0), cos(y0)))
-            let o = Playback.oval(lookYaw, back: 5.98, left: 5.25 + DriveMode.laneOffset - lat, right: 5.25 - DriveMode.laneOffset + lat); back2 = o.far; ovalDown = o.down - o.over; ovalLook = o.look; ovalTan = o.tan
-            ovalOver = abs(sin(lookYaw))
+            // (the pictures round the car stand on an oval laid along the ROAD, between its rails. Until 26 December, 08:40 the finger's turn alone said where on it the camera is: with the car itself turned round it hung six metres straight behind it,
+            // over the rail and the lawn, where no picture was ever taken: a fence and the grass in shreds at a house, and so at every place (Andrew's picture of 08:24). Now the whole turn against the road counts. -turned-old: as before)
+            let camTo: Float = camHd + lookYaw - y0; let round1: Float = DriveMode.turnedOld || !chase.steady ? lookYaw : atan2(sin(camTo), cos(camTo))
+            let o = Playback.oval(round1, back: 5.98, left: 5.25 + DriveMode.laneOffset - lat, right: 5.25 - DriveMode.laneOffset + lat); back2 = o.far; ovalDown = o.down - o.over; ovalLook = o.look; ovalTan = o.tan
+            ovalOver = abs(sin(round1))
         }
         let turned: Float = atan2(sin(lookYaw), cos(lookYaw))
         let ah: Float = camHd + lookYaw, cp: Float = cos(lookPitch), spi: Float = sin(lookPitch)
