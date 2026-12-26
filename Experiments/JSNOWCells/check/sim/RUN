@@ -1,2 +1,5 @@
--crawl 0 -film 3 -film-at 250:0:240,690:0:240,877:0:240,300:3.6:240
--crawl 200 -film 3 -film-at 520:0:0,640:0:90
+-crawl 0 -film 2 -film-at 325:0:0,250:0:0,690:0:0 -stand-turned 135
+-crawl 0 -film 2 -film-at 325:0:0,250:0:0,690:0:0 -stand-turned 135 -turned-old
+-crawl 0 -film 2 -film-at 325:0:0,250:0:0,690:0:0 -stand-turned 80
+-crawl 0 -film 2 -film-at 325:0:0,500:0:0,690:0:0 -stand-turned 180
+-crawl 140 -film 3 -film-at 690:0:0
