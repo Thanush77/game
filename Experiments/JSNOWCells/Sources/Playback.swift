@@ -3821,7 +3821,7 @@ final class Playback {
         } else { fading = [:]; if !Playback.fillsAtOnce, ones { for q in out where first1[q.v.name] != nil { fading[q.v.name] = q } } }
         glideSaw = Set(every.map { $0.v.name })
         // (how soft the mix is: of the pictures that look one way, and all the ways together; pb_blur)
-        var ways: [String: (Float, Float)] = [:]; for q in out where q.v.forward.z > -0.6 { let key: String = String(q.v.name.prefix(q.v.name.hasPrefix("r") ? 2 : 1)); let had = ways[key] ?? (0, 0); let part: Float = q.leads ? q.share : q.share * (1 - shotOne); ways[key] = (had.0 + part, had.1 + part * part) }          // (the fillers are not mixed with a leader, so they make nothing softer)
+        var ways: [String: (Float, Float)] = [:]; for q in out where q.v.forward.z > -0.6 { let key: String = String(q.v.name.prefix(q.v.name.hasPrefix("r") ? 2 : 1)); let had = ways[key] ?? (0, 0); let part: Float = (q.leads ? q.share : q.share * (1 - shotOne)) * q.come; ways[key] = (had.0 + part, had.1 + part * part) }          // (the fillers are not mixed with a leader, so they make nothing softer)
         var sum: Float = 0, soft2: Float = 0; for (_, x) in ways where x.0 > 0 { sum += x.0; soft2 += x.0 * max(0, 2 * (1 - x.1 / (x.0 * x.0))).squareRoot() }; shotDull = sum > 0 ? 0.14 * min(1, soft2 / sum) : 0
         out.sort { $0.share > $1.share }; oneWorld = true; oneSea = 1
         if line0 != 0 {          // (the two worlds are not the same: one goes over into the other as a whole (encodeShots), this one's own live sea with it)
