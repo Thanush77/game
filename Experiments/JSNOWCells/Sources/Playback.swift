@@ -3283,6 +3283,9 @@ final class Playback {
     }
 
     /// One picture of the ring or of the car's round, off the main thread.
+    /// Where on the road the car is, in centimetres along it, as the pictures round it are named: for what fetches them from Telegram (Store.swift).
+    static var placeNow = 0
+    private var ringAbsent: [String: Double] = [:]          // (not here yet, still on its way from Telegram: looked for again after a second and a half)
     private func loadRing(_ v: View, turn: Bool, size sz: (Int, Int) = (0, 0)) {
         guard let f = ringFolder else { return }; let name: String = v.name
         lock.lock(); if ringHeld[name] != nil || ringAsked.contains(name) { lock.unlock(); return }; ringAsked.insert(name); lock.unlock()
@@ -3290,6 +3293,8 @@ final class Playback {
             guard let me = self else { return }
             me.lock.lock(); let late: Bool = !turn && !me.ringKeep.contains(name); if late { me.ringAsked.remove(name) }; me.lock.unlock()
             if late { return }
+            if !turn, !["-b.astc", ".astc", ".q"].allSatisfy({ FileManager.default.fileExists(atPath: f.appendingPathComponent(name + $0).path) }) {
+                me.lock.lock(); me.ringAsked.remove(name); me.ringAbsent[name] = CACurrentMediaTime() + 1.5; me.lock.unlock(); return }
             autoreleasepool {
                 var got: Held?; let n: Int = v.front + v.back
                 let t0: Double = Playback.spent()
@@ -3328,7 +3333,7 @@ final class Playback {
     /// may be swung to either side (radians; over pi: all the way round).
     func swingRoom(car: SIMD3<Float>, speed: Float, swung: Float, dt: Float) -> Float {
         guard !ring.isEmpty, views.count >= 2 else { return Playback.swipe.round }
-        let (k, off) = ringPlace(car); let l: [RingView] = ring[0]; let widest: Float = 19, loops: Bool = !ringLate && ends != nil
+        let (k, off) = ringPlace(car); let l: [RingView] = ring[0]; Playback.placeNow = Int(l[k].v.s * 100); let widest: Float = 19, loops: Bool = !ringLate && ends != nil
         // how far the pictures go on, ahead and back from here (a gap of more than eighteen metres ends them; past the last place the road goes on at the first)
         var ahead: Float = -off, behind: Float = off, i = k
         while ahead < 300 {
@@ -3387,7 +3392,7 @@ final class Playback {
             lock.lock(); var waits: Int = max(0, ringAsked.count - ringErrors); lock.unlock()          // (one that could not be read stays among them)
             // (and never more than so many megabytes a second while he drives, but for what is wanted within the next moment: what lies farther off is fetched evenly, not all at once when he lays a finger down. -ring-rate N: N MB a second)
             var rate: Float = easy ? 150 : 300; if abs(speed) < 1 { rate = 600 }; if ringRate > 0 { rate = ringRate }; let more: Float = rate * 6 * dt; ringPurse = min(rate * 0.25, ringPurse + more); let paced: Bool = !oldLoad && !ringFifo, soon: Float = max(near, abs(speed) * 0.35)
-            for q in ask where q.0 < near || have < ringMost { if paced, ringPurse <= 0, q.0 > soon { break }; if !ringFifo { lock.lock(); let known: Bool = ringHeld[q.1.v.name] != nil || ringAsked.contains(q.1.v.name); lock.unlock(); if known { continue }; if waits >= 30 { break }; waits += 1 }; let px: Int = q.1.size.0 * q.1.size.1, cut: Int = (q.1.v.front + q.1.v.back) * 20; ringPurse -= Float(px / 2 + cut) * 1e-6; loadRing(q.1.v, turn: false, size: q.1.size) }
+            for q in ask where q.0 < near || have < ringMost { if paced, ringPurse <= 0, q.0 > soon { break }; if !ringFifo { lock.lock(); let known: Bool = ringHeld[q.1.v.name] != nil || ringAsked.contains(q.1.v.name) || (ringAbsent[q.1.v.name] ?? 0) > CACurrentMediaTime(); lock.unlock(); if known { continue }; if waits >= 30 { break }; waits += 1 }; let px: Int = q.1.size.0 * q.1.size.1, cut: Int = (q.1.v.front + q.1.v.back) * 20; ringPurse -= Float(px / 2 + cut) * 1e-6; loadRing(q.1.v, turn: false, size: q.1.size) }
             if !turnsAsked, roadAsked || drawnFor > 1.5 { turnsAsked = true; if real == nil { for q in turns { loadRing(q.c.view, turn: true) } } }          // (the car's own pictures stay, all of them; the car lit live asks for none)
         }
         // are the pictures here on the GPU? Every way needs one within reach before the circle opens

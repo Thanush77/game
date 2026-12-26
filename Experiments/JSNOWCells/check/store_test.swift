@@ -73,10 +73,25 @@ func fault(_ f: () throws -> Void) -> String { do { try f(); return "" } catch {
         r.failGetAfter = .max; c = courier(r, "broken"); try c.fetch(beside: nil); check(same("broken") && c.got == l.packs.count - first && first > 0, "it goes on from there: \(first) before, \(c.got) after")
         check(fm.fileExists(atPath: work.appendingPathComponent("broken/" + SLCourier.mark).path) && !fm.enumerator(at: work.appendingPathComponent("broken"), includingPropertiesForKeys: nil)!.contains { ($0 as! URL).path.hasSuffix(".part") }, "marked as whole, no half files left")
         r.spoilOnce = [r.gets + 3, r.gets + 4]; c = courier(r, "spoilt"); try c.fetch(beside: nil); check(same("spoilt"), "two packs damaged on the way: fetched again")
+        // the start first, then ahead of the car: ready() comes once, when all that the game starts with is there and right; from then on the pictures come by their place on the road
+        do {
+            let at = work.appendingPathComponent("ahead"), g0 = r.gets; var calls = 0, whole = false, gotThen = 0, order: [Int] = []; c = courier(r, "ahead"); c.abreast = 1
+            try c.fetch(beside: nil, at: { 540_200 }, ready: { calls += 1; gotThen = r.gets - g0
+                whole = known.files.allSatisfy { f in SLCourier.place(f.path) != nil || (SLFiles.size(at.appendingPathComponent(f.path)) == f.bytes && (try? SLFiles.sha(at.appendingPathComponent(f.path))) == f.sha) } })
+            for p in l.packs { let s = SLFiles.spans(l, p.group, p.offset, p.bytes).compactMap { SLCourier.place(l.files[$0.file].path) }; if let m = s.min() { order.append(m) } }
+            check(calls == 1 && whole && gotThen < l.packs.count, "the game can start after \(gotThen - 1) of \(l.packs.count) packs, all it starts with is right"); check(same("ahead") && SLCourier.started(at), "then the rest comes, every file the same")
+            var first = 0; c = courier(r, "place"); c.abreast = 1; var seen = false
+            r.failGetAfter = r.gets + gotThen + 1; _ = fault { try c.fetch(beside: nil, at: { 540_200 }, ready: { seen = true }) }; r.failGetAfter = .max; let here = work.appendingPathComponent("place")
+            first = known.files.filter { SLCourier.place($0.path) != nil && SLFiles.size(here.appendingPathComponent($0.path)) == $0.bytes }.filter { abs((SLCourier.place($0.path) ?? 0) - 540_200) < 60 }.count
+            check(seen && first > 20, "the first pictures after the start are those where the car is (\(first) files there within 60 cm of its place in the test's road)")
+            check(!fm.fileExists(atPath: here.appendingPathComponent(SLCourier.mark).path) && SLCourier.started(here), "broken off after that: it can be driven, and is not marked as whole")
+            var again = 0; c = courier(r, "place"); try c.fetch(beside: nil, behind: true, ready: { again += 1 }); check(same("place") && again == 1 && fm.fileExists(atPath: here.appendingPathComponent(SLCourier.mark).path), "while it is played the rest comes, and it is whole")
+        }
         // a later version: one file changed, the store keeps both, the newest list counts
         let next = work.appendingPathComponent("next"); try fm.copyItem(at: level, to: next); let f = known.files.first { $0.path == "playback-car/envs.json" }!; try Data("changed".utf8).write(to: next.appendingPathComponent(f.path)); Thread.sleep(forTimeInterval: 1.1)
         c = courier(r, "all"); let k2 = try { () -> SLFiles.List in var s = try SLFiles.scan(next, level: name); s.packBytes = 1 << 20; return s }(); try c.send(from: next, known: k2); check(c.sent > 0 && c.sent < l.packs.count, "a changed file: only its group is sent again from there on (\(c.sent) packs)")
         c = courier(r, "all"); try c.fetch(beside: nil); check((try? Data(contentsOf: work.appendingPathComponent("all/" + f.path))) == Data("changed".utf8) && c.kept == known.files.count - 1, "the new version is fetched, the other files stay")
+        let sizes = r.gets; c = courier(r, "ahead"); check(fault { try c.fetch(beside: nil, behind: true) }.contains("newer SALTLINE") && same("ahead"), "a newer version while the game is played: nothing is taken away (\(r.gets - sizes) list read)")
         var n = 0; c = courier(r, "stopped", stop: { n += 1; return n > 40 }); check(fault { try c.fetch(beside: nil) } == "stopped", "stopping stops")
         // what the Mac's sender put into Telegram (tg_send_test.py: messages as TDLib shows them), found and taken by the phone's own code
         if a.count > 4 {

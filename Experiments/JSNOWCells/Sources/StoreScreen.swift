@@ -6,6 +6,7 @@
 //   -store-telegram   the Mac's copy on this iPhone counts for nothing (it stays where it is): the game takes only the files that came from Telegram, and FETCH brings every pack.
 //                 To prove the way through Telegram without removing anything; it needs the room of the game a second time (7 GB)
 import SwiftUI
+import Combine
 import UIKit
 
 /// Where a level's files are: what the Mac copied (Documents/games), or what came from Telegram (Application Support/saltline-store).
@@ -19,12 +20,14 @@ enum SLWhere {
     private static func has(_ u: URL, _ p: String) -> Bool { return FileManager.default.fileExists(atPath: u.appendingPathComponent(p).path) }
     /// For drive-status.json: whose files the game is running on.
     static let from: String = { let l: String = Game.owGameName(LaunchArgs.all); guard let f = folder(l) else { return "neither copy is whole" }; return f == copied(l) ? "copied from the Mac" : "fetched from Telegram" }()
+    /// The game runs on files from Telegram of which some are still to come: the pictures round the car, further along the road.
+    static func partly(_ level: String) -> Bool { guard let f = folder(level) else { return false }; return f == fetched(level) && !has(f, SLCourier.mark) }
     static func whole(_ u: URL) -> Bool { return has(u, "base.jsnw") && has(u, "playback/index.json") }
     /// The folder the game is to use, or nil: neither is whole (then the app looks where it always did).
     static func folder(_ level: String) -> URL? {
         guard on else { return nil }
         if !onlyTelegram, whole(copied(level)) { return copied(level) }
-        let f = fetched(level); return has(f, SLCourier.mark) && whole(f) ? f : nil
+        let f = fetched(level); return (has(f, SLCourier.mark) || SLCourier.started(f)) && whole(f) ? f : nil
     }
 }
 
@@ -47,7 +50,7 @@ final class SLStore: ObservableObject {
     static let shared = SLStore()
     @Published var open: Bool = LaunchArgs.all.contains("-store") && SLWhere.on
     @Published var busy = false; @Published var note = ""; @Published var trouble = ""; @Published var good = ""; @Published var share = 0.0
-    @Published var here = SLStore.playable
+    @Published var here = SLStore.playable; @Published var partly = SLWhere.on && SLWhere.partly(Game.owGameName(LaunchArgs.all)); private var watch: AnyCancellable?
     private let remote = SLTelegram(), lock = NSLock(); private var halt = false; private var said = 0.0, began = false
     let level: String = Game.owGameName(LaunchArgs.all)
     static var playable: Bool { return !SLWhere.on || SLWhere.folder(Game.owGameName(LaunchArgs.all)) != nil }
@@ -80,7 +83,7 @@ final class SLStore: ObservableObject {
             NSLog("CELLS STORE %@ sent=%lld fetched=%lld kept=%lld", fault.isEmpty ? "done" : fault, Int64(c.sent), Int64(c.got), Int64(c.kept))
             DispatchQueue.main.async {
                 self.busy = false; self.note = ""; self.share = 0; UIApplication.shared.isIdleTimerDisabled = self.awake; self.trouble = fault == "stopped" ? "Stopped. It goes on from here next time." : fault
-                self.good = fault.isEmpty ? done : ""; self.here = SLStore.playable; self.status()
+                self.good = fault.isEmpty ? done : ""; self.here = SLStore.playable; self.partly = SLWhere.partly(self.level); self.status()
             }
         }
     }
@@ -93,7 +96,18 @@ final class SLStore: ObservableObject {
         guard let f = SLWhere.folder(level) else { trouble = "SALTLINE's files are not on this iPhone, so there is nothing to send."; return }
         let k = known; run("All of SALTLINE is in your Telegram, and two packs were fetched back and checked.") { c in try c.send(from: f, known: k) }
     }
-    func fetch() { let b: URL? = SLWhere.onlyTelegram ? nil : SLWhere.copied(level); run("SALTLINE is on this iPhone.") { c in try c.fetch(beside: b) } }
+    func fetch(behind: Bool = false) {
+        let b: URL? = SLWhere.onlyTelegram ? nil : SLWhere.copied(level)
+        run("SALTLINE is on this iPhone.") { c in
+            if behind { c.quality = .utility; c.abreast = 2 }
+            try c.fetch(beside: b, behind: behind, at: { Playback.placeNow }, ready: { DispatchQueue.main.async { self.here = SLStore.playable; self.partly = SLWhere.partly(self.level); self.status() } })
+        }
+    }
+    /// The game was begun before all of it was here: the rest goes on coming while it is played, without a touch.
+    func goOn() {
+        guard partly, !busy, watch == nil else { return }; TelegramLink.shared.start()
+        watch = TelegramLink.shared.$step.receive(on: DispatchQueue.main).sink { [weak self] s in guard let me = self, s == .ready, me.partly, !me.busy else { return }; me.watch = nil; DispatchQueue.main.async { me.fetch(behind: true) } }
+    }
     /// The iPhone's copy goes; only after Telegram has shown that it holds every pack of the newest list, and that the list is of what lies here.
     func free() {
         let l = level, known = self.known
@@ -130,7 +144,7 @@ struct SLStoreScreen: View {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(alignment: .bottom) { Text("FILES IN TELEGRAM").font(SL.font(24, .heavy)).foregroundColor(SL.line); Spacer(); if close { SLButton(title: "DONE", main: store.busy == false, w: 112, h: 44) { typing = false; store.open = false; SLBeep.tap() } } }
                     Rectangle().fill(SL.line).frame(height: 3)
-                    say(store.here ? "SALTLINE's files are on this iPhone." : "SALTLINE's files, about 7 GB, are not on this iPhone. They come from your own Telegram, once; use Wi-Fi.")
+                    say(store.here && store.partly ? "SALTLINE can be driven. The pictures all round the car go on coming from your Telegram, ahead of the car." : store.here ? "SALTLINE's files are on this iPhone." : "SALTLINE's files, about 7 GB, are not on this iPhone. They come from your own Telegram, once; use Wi-Fi. After the first 2 GB you can drive.")
                     account
                     if store.busy {
                         Text(store.note).font(SL.font(13, .semibold)).foregroundColor(SL.line)
@@ -161,7 +175,8 @@ struct SLStoreScreen: View {
             say("Signed in" + (tg.account.isEmpty ? "" : " as " + tg.account) + ". The files lie in your Saved Messages, where only you see them.")
             if !store.busy {
                 HStack(spacing: 10) {
-                    if store.here {
+                    if store.partly { SLButton(title: "FETCH THE REST", main: true, w: 280, h: 52) { store.fetch(behind: true) } }
+                    else if store.here {
                         SLButton(title: "SEND TO TELEGRAM", main: true, w: 280, h: 52) { store.send() }
                         SLButton(title: sure ? "TOUCH AGAIN TO REMOVE" : "REMOVE FROM IPHONE", w: 310, h: 52) { if sure { sure = false; store.free() } else { sure = true } }
                     } else if close { say("Close SALTLINE and open it again: it then asks for its files at the start.") }          // (the game that is running still looks for them where they were)
@@ -176,13 +191,13 @@ struct SLStoreScreen: View {
 struct SLStoreGate<Inside: View>: View {
     @ObservedObject var store = SLStore.shared; @State private var play = !SLStore.needed && !SLStore.shared.open; @ViewBuilder let game: () -> Inside
     var body: some View {
-        if play { game() }
+        if play { game().onAppear { store.goOn() } }
         else {
             GeometryReader { g in
                 let e: EdgeInsets = g.safeAreaInsets, whole = CGSize(width: g.size.width + e.leading + e.trailing, height: g.size.height + e.top + e.bottom), side: CGFloat = max(20, max(e.leading, e.trailing))
                 ZStack(alignment: .topTrailing) {
                     SLStoreScreen(store: store, size: whole, side: side, close: false)
-                    if store.here, !store.busy { SLButton(title: "PLAY", main: true, w: 130, h: 44) { store.open = false; play = true }.padding(.trailing, side + 4).padding(.top, 18) }
+                    if store.here, !store.busy || store.partly { SLButton(title: "PLAY", main: true, w: 130, h: 44) { store.open = false; play = true }.padding(.trailing, side + 4).padding(.top, 18) }
                 }.offset(x: -e.leading, y: -e.top)
             }.background(SL.ink.ignoresSafeArea()).statusBarHidden(true)
         }

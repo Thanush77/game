@@ -138,7 +138,7 @@ protocol SLRemote: AnyObject {
 /// Carries the files there and back. Everything here waits for its answers: call it off the main thread.
 final class SLCourier {
     let level: String, remote: SLRemote, root: URL, tmp: URL; let say: (String, Double) -> Void; let stop: () -> Bool
-    var tries = 6, pause = 4.0, abreast = 3, patience = 1800.0
+    var tries = 6, pause = 4.0, abreast = 3, patience = 1800.0, quality = DispatchQoS.QoSClass.userInitiated
     private let lock = NSLock(); private(set) var sent = 0, got = 0, kept = 0          // (packs sent, packs fetched, files that were here already)
     /// root: the app's own folder for what is fetched; tmp: for one pack each of those under way.
     init(level: String, remote: SLRemote, root: URL, tmp: URL, say: @escaping (String, Double) -> Void = { _, _ in }, stop: @escaping () -> Bool = { false }) { self.level = level; self.remote = remote; self.root = root; self.tmp = tmp; self.say = say; self.stop = stop }
@@ -156,11 +156,12 @@ final class SLCourier {
         if stop() { throw SLStoreError("stopped") }; guard let r = r else { throw SLStoreError("Telegram did not answer. Is this iPhone online?") }; return r
     }
     /// Some at a time; the first fault ends it.
-    private func each<T>(_ list: [T], _ f: @escaping (T) throws -> Void) throws {
-        let gate = DispatchSemaphore(value: abreast), group = DispatchGroup(); var fault: Error?
-        for x in list {
+    private func each<T>(_ list: [T], pick: (([T]) -> Int)? = nil, _ f: @escaping (T) throws -> Void) throws {          // (pick: which of those left comes next)
+        let gate = DispatchSemaphore(value: abreast), group = DispatchGroup(); var fault: Error?, left = list
+        while !left.isEmpty {
             gate.wait(); lock.lock(); let bad = fault != nil; lock.unlock(); if bad || stop() { gate.signal(); break }
-            DispatchQueue.global(qos: .userInitiated).async(group: group) { defer { gate.signal() }; do { try f(x) } catch { self.lock.lock(); if fault == nil { fault = error }; self.lock.unlock() } }
+            let x: T = left.remove(at: pick?(left) ?? 0)
+            DispatchQueue.global(qos: quality).async(group: group) { defer { gate.signal() }; do { try f(x) } catch { self.lock.lock(); if fault == nil { fault = error }; self.lock.unlock() } }
         }
         group.wait(); if let e = fault { throw e }; if stop() { throw SLStoreError("stopped") }
     }
@@ -225,14 +226,24 @@ final class SLCourier {
         _ = again { () -> Bool in try? FileManager.default.removeItem(at: t); guard ask({ self.remote.get(name, to: t, $0) }) ?? false, let d = try? Data(contentsOf: t), String(SLFiles.hex(SHA256.hash(data: d)).prefix(12)) == String(name.dropLast(5).suffix(12)) else { return false }; l = SLFiles.read(d); return true }
         guard let r = l, r.level == level, !r.packs.isEmpty else { throw SLStoreError(stop() ? "stopped" : "The list in Telegram could not be read") }; return r
     }
-    static let mark = ".complete"
+    static let mark = ".complete", startMark = ".drivable"
+    /// The place on the road (centimetres along it) that a picture taken round the car belongs to: playback-ring/r<way><six figures>. nil: a file the game needs from its first frame on.
+    static func place(_ path: String) -> Int? {
+        guard path.hasPrefix("playback-ring/r") else { return nil }; let n = path.dropFirst(15), d = n.prefix { $0.isASCII && $0.isNumber }; guard d.count == 7 else { return nil }; return Int(d.dropFirst())
+    }
+    /// The files the game can start with are all here, of the list `id` (""; whichever).
+    static func started(_ root: URL, _ id: String = "") -> Bool { guard let d = try? Data(contentsOf: root.appendingPathComponent(startMark)), let t = String(data: d, encoding: .utf8), !t.isEmpty else { return false }; return id.isEmpty || t == id }
     /// The game out of the store into `root`. What lies in `beside` (a level folder the Mac copied) or in `root` already is used, not fetched.
-    func fetch(beside: URL?) throws {
+    /// First what the game starts with (a third of it); then `ready` is called, and the pictures round the car come in the order in which the car will want them: `at` says where on the road it is (centimetres). Andrew, 26 December: "it should be ahead
+    /// of time". behind: the game is being played meanwhile, so nothing that lies here may be taken away: a newer list waits until the player asks for it.
+    func fetch(beside: URL?, behind: Bool = false, at: @escaping () -> Int = { 0 }, ready: @escaping () -> Void = {}) throws {
         try? FileManager.default.removeItem(at: tmp)          // (packs of a run that iOS ended)
         say("Looking in Telegram", 0); guard let l = try newest() else { throw SLStoreError("SALTLINE's files are not in this Telegram account yet") }
         let fm = FileManager.default; try fm.createDirectory(at: root, withIntermediateDirectories: true); try? fm.removeItem(at: root.appendingPathComponent(SLCourier.mark))
         // (a file under its own name was checked before it got it: its size is enough. A half file belongs to the list it was begun with)
         let id = SLFiles.hex(SHA256.hash(data: try SLFiles.write(l))), stateAt = root.appendingPathComponent(".laid.json"); var laid: Set<String> = []
+        if behind, !SLCourier.started(root, id) { throw SLStoreError("There is a newer SALTLINE in your Telegram. Close the game, open it again and touch FETCH to get it.") }
+        if !SLCourier.started(root, id) { try? fm.removeItem(at: root.appendingPathComponent(SLCourier.startMark)) }
         if let d = try? Data(contentsOf: stateAt), let j = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any], j["list"] as? String == id { laid = Set(j["packs"] as? [String] ?? []) }
         else { for f in l.files { try? fm.removeItem(at: SLFiles.half(root, f)); let u = root.appendingPathComponent(f.path); if fm.fileExists(atPath: u.path), SLFiles.size(u) != f.bytes || (try? SLFiles.sha(u)) != f.sha { try? fm.removeItem(at: u) } } }
         func remember() { if let d = try? JSONSerialization.data(withJSONObject: ["list": id, "packs": Array(laid).sorted()] as [String: Any]) { try? d.write(to: stateAt, options: .atomic) } }
@@ -251,14 +262,32 @@ final class SLCourier {
         var need = l.packs.filter { p in !laid.contains(p.name) && holds(p).contains { want.contains($0) } }
         let bytes: Int = need.reduce(0) { $0 + $1.bytes }
         if let v = (try? fm.attributesOfFileSystem(forPath: root.path))?[.systemFreeSize] as? NSNumber, v.intValue < bytes + 600_000_000 { throw SLStoreError("This iPhone needs \(SLCourier.gb(bytes + 600_000_000)) of free room; it has \(SLCourier.gb(v.intValue)).") }
+        // which files a pack closes, which packs a file waits for; a file that is whole gets its name at once, so that the game can have it
+        var waits: [Int: Int] = [:]; for p in l.packs where !laid.contains(p.name) { for k in holds(p) where want.contains(k) { waits[k, default: 0] += 1 } }
+        func name(_ k: Int) -> Bool {
+            let f = whole.files[k], h = SLFiles.half(root, f), u = root.appendingPathComponent(f.path); guard SLFiles.size(h) == f.bytes, (try? SLFiles.sha(h)) == f.sha else { return false }
+            try? fm.removeItem(at: u); return (try? fm.moveItem(at: h, to: u)) != nil
+        }
+        let start: Set<String> = Set(l.packs.filter { p in holds(p).contains { SLCourier.place(whole.files[$0].path) == nil } }.map { $0.name }); var told = false
+        func canStart() -> Bool { for (k, f) in whole.files.enumerated() where SLCourier.place(f.path) == nil && f.bytes > 0 { if want.contains(k) || SLFiles.size(root.appendingPathComponent(f.path)) != f.bytes { return false } }; return true }
+        func tell() { if told || !canStart() { return }; for f in whole.files where f.bytes == 0 { let u = root.appendingPathComponent(f.path); if !fm.fileExists(atPath: u.path) { try? fm.createDirectory(at: u.deletingLastPathComponent(), withIntermediateDirectories: true); _ = fm.createFile(atPath: u.path, contents: nil) } }
+            told = true; try? Data(id.utf8).write(to: root.appendingPathComponent(SLCourier.startMark), options: .atomic); ready() }
+        var spots: [String: [Int]] = [:]; for p in l.packs { spots[p.name] = Set(holds(p).compactMap { SLCourier.place(whole.files[$0].path).map { $0 / 1000 } }).sorted() }          // (tens of metres)
+        let known: [Int] = spots.values.flatMap { $0 }, first: Int = known.min() ?? 0, lap: Int = max(1, (known.max() ?? 0) - first + 1)
+        func next(_ left: [SLFiles.Pack]) -> Int {          // (what the game starts with; then the pack that holds the place the car comes to soonest: the road is a round)
+            if let k = left.firstIndex(where: { start.contains($0.name) }) { return k }; let here: Int = max(first, at() / 1000) - 2
+            var best = 0, least = Int.max; for (k, p) in left.enumerated() { for s in spots[p.name] ?? [] { let d: Int = ((s - here) % lap + lap) % lap; if d < least { least = d; best = k } } }; return best
+        }
+        let fromStart: Int = need.reduce(0) { start.contains($1.name) ? $0 + $1.bytes : $0 }; tell()
         var done = 0; let began = Date()
         for round in 0..<3 {
-            try each(need) { p in
+            try each(need, pick: next) { p in
                 let t = try self.bring(p); defer { try? FileManager.default.removeItem(at: t) }
                 self.lock.lock(); defer { self.lock.unlock() }
                 try SLFiles.lay(whole, p, t, into: self.root, wanted: want); laid.insert(p.name); remember(); self.got += 1; done += p.bytes
-                let s = max(1, Date().timeIntervalSince(began)), rate = Double(done) / s, left = Double(max(0, bytes - done)) / max(1, rate)
-                self.say("From Telegram: \(SLCourier.gb(done)) of \(SLCourier.gb(bytes))" + (round == 0 && s > 5 ? String(format: ", about %.0f min left", max(1, left / 60)) : ""), Double(done) / Double(max(1, bytes)))
+                if round == 0 { for k in holds(p) where want.contains(k) { waits[k, default: 1] -= 1; if waits[k] == 0, whole.files[k].bytes > 0, name(k) { want.remove(k) } }; if start.contains(p.name) { tell() } }
+                let s = max(1, Date().timeIntervalSince(began)), rate = Double(done) / s, goal: Int = told ? bytes : fromStart, left = Double(max(0, goal - done)) / max(1, rate)
+                self.say((told ? "From Telegram, ahead of the car: " : "From Telegram, to start with: ") + "\(SLCourier.gb(done)) of \(SLCourier.gb(goal))" + (round == 0 && s > 5 ? String(format: ", about %.0f min left", max(1, left / 60)) : ""), Double(done) / Double(max(1, goal)))
             }
             // every file whole: checked, then given its name
             say("Checking the files", 1); var bad: [Int] = []
@@ -267,7 +296,7 @@ final class SLCourier {
                 if f.bytes == 0 { try fm.createDirectory(at: u.deletingLastPathComponent(), withIntermediateDirectories: true); _ = fm.createFile(atPath: u.path, contents: nil); want.remove(k); continue }
                 if SLFiles.size(h) == f.bytes, (try? SLFiles.sha(h)) == f.sha { try? fm.removeItem(at: u); try fm.moveItem(at: h, to: u); want.remove(k) } else { try? fm.removeItem(at: h); bad.append(k) }
             }
-            if bad.isEmpty { break }
+            tell(); if bad.isEmpty { break }
             need = l.packs.filter { p in holds(p).contains { want.contains($0) } }; for p in need { laid.remove(p.name) }; remember()
             if round == 2 { throw SLStoreError("\(bad.count) files did not come whole. Try again; it goes on from here.") }
         }
