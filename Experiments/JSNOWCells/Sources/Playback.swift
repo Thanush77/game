@@ -87,8 +87,9 @@
 //   -pb-no-even          the mix of two pictures is softer in its middle than at its ends (dull)
 //   -shots-near          swung round below some 65 km/h, whatever was taken nearest to the camera leads, as before 25 December, 20:00 (now: the pictures taken round the car's nearest place, wherever the camera looks: chooseShots)
 //   -shots-mixed         two pictures that disagree how far off a thing is are mixed there all the same, as before (now: the one that counts more alone: sh_lay)
-//   -no-sky-map          standing, slow or swung round: the sky as each picture has it, with green, grey and pink scraps of leaves beside every crown, as before 26 December, 14:00 (now one sky for all, made from all the pictures: sky.bin, playback/sky.py, sh_sky; without the file as before)
-//   -rim-drawn           ... and a picture's last row and column drawn out beyond its own frame stand as if they had been seen: streaked strips, half palms, as before 26 December, 14:00 (now they count only where nothing else is: sh_plain)
+// NOT FIT FOR USE, off unless asked for (26 December, 14:00). Both looked better in 17 views drawn off the phone, but filmed with these shaders palms and hills were cut away in squares in the first quarter of a second after a jump (691 and 372 m); why is not known:
+//   -sky-map             standing, slow or swung round: one sky for all pictures instead of each picture's own with its scraps of leaves (sky.bin, playback/sky.py, sh_sky)
+//   -rim-cut             ... and a picture's last row and column, drawn out beyond its own frame, count only where nothing else is (sh_plain)
 //   -shots-nearest       swung round at speed, the nearest picture alone counts and gives way within a frame or two (chooseShots)
 //   -old-load            pictures are read, sorted and put on the GPU as before 25 December, 20:10 (files mapped, keys compared, new buffers, the GPU's list renewed for each); -check-load: each is sorted both ways and compared (playback.loading.unlike)
 //   -car-pictures        the car's own pictures along the road are read though the car is lit live (they were a quarter of the road's bytes, for nothing); without them the whole road stays in memory again
@@ -201,7 +202,7 @@ final class Playback {
     struct U { var vp: simd_float4x4; var pos: SIMD4<Float>; var right: SIMD4<Float>; var up: SIMD4<Float>; var forward: SIMD4<Float>; var size: SIMD4<Float>; var p: SIMD4<Float>; var q: SIMD4<Float>; var r = SIMD4<Float>(0, 0, 0, 0); var clip = matrix_identity_float4x4; var eye = SIMD4<Float>(0, 0, 0, 0) }      // r: the time (s), the road's height here (m), wind and water on; clip: see pf_at
 
     /// -leaves X: how much darker leaves are (0.30; 0: as the pictures are).
-    private static let leaves: String = leavesSay + (LaunchArgs.all.contains("-sea-loose") ? "#define SEA_LOOSE true\n" : "") + carShade + (LaunchArgs.all.contains("-sea-before") || LaunchArgs.all.contains("-sea-old") ? "#define SEA_BEFORE\n" : "") + (LaunchArgs.all.contains("-edge-water") ? "#define EDGE_WATER\n" : "") + (LaunchArgs.all.contains("-beach-old") ? "#define BEACH_OLD\n" : "") + (LaunchArgs.all.contains("-rim-drawn") ? "#define RIM_DRAWN\n" : "") + (LaunchArgs.all.contains("-no-sky-map") ? "#define NO_SKY_MAP\n" : "")
+    private static let leaves: String = leavesSay + (LaunchArgs.all.contains("-sea-loose") ? "#define SEA_LOOSE true\n" : "") + carShade + (LaunchArgs.all.contains("-sea-before") || LaunchArgs.all.contains("-sea-old") ? "#define SEA_BEFORE\n" : "") + (LaunchArgs.all.contains("-edge-water") ? "#define EDGE_WATER\n" : "") + (LaunchArgs.all.contains("-beach-old") ? "#define BEACH_OLD\n" : "") + (LaunchArgs.all.contains("-rim-cut") ? "" : "#define RIM_DRAWN\n") + (LaunchArgs.all.contains("-sky-map") ? "" : "#define NO_SKY_MAP\n")
     /// -car-shade X: how much light the live car's side away from the sun gets back (1; 0: as before 25 December, 22:00; Real.swift, rz_lit).
     private static let carShade: String = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-car-shade"), k + 1 < a.count, let x = Double(a[k + 1]), x >= 0, x <= 2 else { return "" }; return String(format: "#define CAR_SHADE %.3f\n", x) }()
     private static let leavesSay: String = { let a: [String] = LaunchArgs.all; guard let k = a.lastIndex(of: "-leaves"), k + 1 < a.count, let x = Double(a[k + 1]), x >= 0, x <= 0.8 else { return "" }; return String(format: "#define LEAF_DARK %.3fh\n", x) }()
@@ -926,7 +927,7 @@ final class Playback {
     static inline float sh_plain(float2 uv, float2 dx, float2 dy, constant float4 &g) {
         float p = dot(dx, dx), q = dot(dy, dy), c = dot(dx, dy), m = 0.5 * (p + q), least = m - sqrt(max(m * m - (p * q - c * c), 0.0));          // (the picture's pixels to one of the screen's, along the way where they are fewest, squared)
         #if !defined(RIM_DRAWN)
-        if (rg_rim && any(abs(uv - 0.5) > 0.5)) return 1.5e-4;          // (beyond the picture's own frame: its last row drawn out, up to 58 pixels far, for the squares do not end where it does. A leader there still counted a third as much as in its middle, and a streaked strip hid the palm that the next picture has there. Still more than a guess: 2e-5. -rim-drawn)
+        if (rg_rim && any(abs(uv - 0.5) > 0.5)) return 1.5e-4;          // (beyond the picture's own frame: its last row drawn out, up to 58 pixels far, for the squares do not end where it does. A leader there still counted a third as much as in its middle, and a streaked strip hid the palm that the next picture has there. Still more than a guess: 2e-5. Only with -rim-cut)
         #endif
         const bool leads = g.z > 1.5; const float loss = leads ? g.z - 2.0 : g.z, t = 2.0 * uv.x - 1.0;
         return mix(1.0, clamp(least * 4.84, 5e-4, 1.0), loss) * (rg_rim ? max(rg_rimmed(uv), leads ? max(0.5 * loss, 1e-4) : 1e-4) : 1.0) * (leads ? 1.0 - 0.6 * loss * t * t : 1.0); }
@@ -935,7 +936,7 @@ final class Playback {
     // pink scraps in the sky's own pieces, and from another place than the picture's they hang in the open sky as crumbs, bars and smears (of the sky's squares with a leaf in them one pixel in twelve is off by more than 12 of 255). But the sky
     // is the same in every picture of the course: laid over one another by direction, 40 to 100 of them agree within half a step of 255. So its colour is read from that one picture of it (playback/sky.py: sky.bin), wherever a picture says
     // that it sees the sky, for certain or by guess; what stands before it comes over it as before. Where too few pictures saw the sky (behind the jungle, right above the hills) its alpha falls to nought and the picture's own stays.
-    // k[0]: where it begins (turns, from the x axis), one over its width (turns), its top (radians up), one over its height; k[1].x: 1: there is one. -no-sky-map: as before
+    // k[0]: where it begins (turns, from the x axis), one over its width (turns), its top (radians up), one over its height; k[1].x: 1: there is one. Only with -sky-map
     static inline half3 sh_sky(half3 c, bool is, float2 at, constant RGD &d, constant float4 *k, texture2d<half> sky, bool guess = false) {
         if (!is || k[1].x < 0.5) return c; constexpr sampler q(filter::linear, address::clamp_to_edge); const float3 v = d.ahead.xyz + d.right.xyz * (at.x / d.ahead.w * 2.0 - 1.0) + d.up.xyz * (1.0 - at.y / d.right.w * 2.0);
         const half4 m = sky.sample(q, float2(fract(atan2(v.y, v.x) * 0.15915494 - k[0].x + 1.0) * k[0].y, (k[0].z - atan2(v.z, length(v.xy))) * k[0].w), level(0.0)); return mix(c, m.rgb, saturate(guess ? (m.a - 0.6h) * 2.5h : m.a * 1.667h)); }          // (alpha up to 0.6: right above the hills, only for what sees the sky for certain: a guess there may be hill)
@@ -1575,7 +1576,7 @@ final class Playback {
             sampler = device.makeSamplerState(descriptor: sd); warm(.bgra8Unorm); warmRest(.bgra8Unorm); if !ring.isEmpty { warmRing(.bgra8Unorm) }
             if !LaunchArgs.all.contains("-no-sea-sheet") { for f in [levelFolder.appendingPathComponent("playback-car"), documents.appendingPathComponent("playback-car")] where seaSheet == nil { seaSheet = SeaSheet(device: device, folder: f) } }
             if !LaunchArgs.all.contains("-no-road-sheet") { for f in [levelFolder.appendingPathComponent("playback-car"), documents.appendingPathComponent("playback-car")] where roadSheet == nil { roadSheet = RoadSheet(device: device, folder: f) } }
-            if !LaunchArgs.all.contains("-no-sky-map") { for f in [levelFolder.appendingPathComponent("playback-car"), documents.appendingPathComponent("playback-car")] where skyMap == nil { openSky(f) } }
+            if LaunchArgs.all.contains("-sky-map") { for f in [levelFolder.appendingPathComponent("playback-car"), documents.appendingPathComponent("playback-car")] where skyMap == nil { openSky(f) } }
             for f in [levelFolder.appendingPathComponent("playback-car"), documents.appendingPathComponent("playback-car")] where asphalt == nil { asphalt = Asphalt(device: device, folder: f) }
             if !LaunchArgs.all.contains("-playback-old-shadow") || costRun { carShadow = CarShadow(device: device, levelFolder: levelFolder) }
         } catch { NSLog("CELLS PLAYBACK shader: %@", "\(error)"); return nil }
