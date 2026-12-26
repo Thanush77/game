@@ -35,7 +35,7 @@ final class CarBody {
     let glint: Bool; let axles: [SIMD4<Float>], low: [Pic], high: [Pic]
     var highHeld: [String: MTLTexture] = [:], highAsked = false
     private(set) var round: [Map] = [], rear: [Map] = []; private var tick = 0
-    private let colour: MTLRenderPipelineState, part: MTLRenderPipelineState, depth: MTLRenderPipelineState; let lay: MTLRenderPipelineState
+    private let colour: MTLRenderPipelineState, part: MTLRenderPipelineState, depth: MTLRenderPipelineState; let lay: MTLRenderPipelineState, slid: MTLRenderPipelineState; var slide: (SIMD4<Float>, SIMD4<Float>)? = nil
     let nearer: MTLDepthStencilState, asks: MTLSamplerState, plain: MTLSamplerState
     private var many: MTLTexture?, deep: MTLTexture?, marks: MTLTexture?; private(set) var picture: MTLTexture?
     /// tight: only the part of the frame the car fills is drawn and kept, not the whole frame four samples a pixel; from: where that part begins (even numbers: a pattern of two pixels stays where it was).
@@ -75,7 +75,7 @@ final class CarBody {
             let m = MTLRenderPipelineDescriptor(); m.vertexFunction = library.makeFunction(name: "bz_map"); m.depthAttachmentPixelFormat = .depth16Unorm; depth = try device.makeRenderPipelineState(descriptor: m)
             let l = MTLRenderPipelineDescriptor(); l.vertexFunction = library.makeFunction(name: "bz_full"); l.fragmentFunction = library.makeFunction(name: "bz_lay"); l.colorAttachments[0].pixelFormat = format; l.colorAttachments[1].pixelFormat = format; l.colorAttachments[1].writeMask = []; l.depthAttachmentPixelFormat = deepFormat
             if let a = l.colorAttachments[0] { a.isBlendingEnabled = true; a.sourceRGBBlendFactor = .one; a.destinationRGBBlendFactor = .oneMinusSourceAlpha; a.sourceAlphaBlendFactor = .zero; a.destinationAlphaBlendFactor = .one }
-            lay = try device.makeRenderPipelineState(descriptor: l)
+            lay = try device.makeRenderPipelineState(descriptor: l); l.fragmentFunction = library.makeFunction(name: "bz_slide"); slid = try device.makeRenderPipelineState(descriptor: l)
         } catch { NSLog("CELLS PLAYBACK solid car: %@", "\(error)"); return nil }
         let z = MTLDepthStencilDescriptor(); z.depthCompareFunction = .lessEqual; z.isDepthWriteEnabled = true
         let a = MTLSamplerDescriptor(); a.minFilter = .linear; a.magFilter = .linear; a.sAddressMode = .clampToEdge; a.tAddressMode = .clampToEdge; a.compareFunction = .lessEqual
@@ -85,6 +85,18 @@ final class CarBody {
         NSLog("CELLS PLAYBACK solid car: %lld corners, %lld triangles, %lld and %lld pictures", Int64(nv), Int64((n0 + n1 + n2 + n3) / 3), Int64(low.count), Int64(high.count))
     }
 
+    /// Where on the old screen a point of the car lies that is seen here now, as one even map of the screen (two rows of three numbers); nil when no such map comes within half a pixel for all of the car (the camera swings, the car turns).
+    static func slides(from old: simd_float4x4, to new: simd_float4x4, _ W: Float, _ H: Float) -> (SIMD4<Float>, SIMD4<Float>)? {
+        var a = matrix_identity_double3x3 * 0, bx = SIMD3<Double>(0, 0, 0), by = SIMD3<Double>(0, 0, 0), all: [(SIMD3<Double>, SIMD2<Double>)] = []
+        for x: Float in [-1.95, 0.0, 2.2] { for y: Float in [-0.95, 0.95] { for z: Float in [0.05, 1.2] {
+            let p = SIMD4<Float>(x, y, x == 0 ? z : min(z, 0.8), 1), n: SIMD4<Float> = new * p, o: SIMD4<Float> = old * p; if n.w < 8 || o.w < 8 { return nil }
+            let q = SIMD3<Double>(Double((n.x / n.w * 0.5 + 0.5) * W), Double((0.5 - n.y / n.w * 0.5) * H), 1), t = SIMD2<Double>(Double((o.x / o.w * 0.5 + 0.5) * W), Double((0.5 - o.y / o.w * 0.5) * H)); all.append((q, t))
+            a.columns.0 += q * q.x; a.columns.1 += q * q.y; a.columns.2 += q; bx += q * t.x; by += q * t.y
+        } } }
+        if abs(a.determinant) < 1 { return nil }; let i: simd_double3x3 = a.inverse, mx: SIMD3<Double> = i * bx, my: SIMD3<Double> = i * by
+        for (q, t) in all where abs(simd_dot(mx, q) - t.x) > 0.5 || abs(simd_dot(my, q) - t.y) > 0.5 { return nil }
+        return (SIMD4<Float>(Float(mx.x), Float(mx.y), Float(mx.z), 0), SIMD4<Float>(Float(my.x), Float(my.y), Float(my.z), 0))
+    }
     var boxDrawn = MTLScissorRect(x: 0, y: 0, width: 1, height: 1)
     func isLike(_ t: MTLTexture) -> Bool { return picture != nil && picture!.width == t.width && picture!.height == t.height && picture!.pixelFormat == t.pixelFormat }
     private func room(_ target: MTLTexture) -> Bool {
@@ -137,7 +149,7 @@ final class CarBody {
         rp.depthAttachment.texture = deep; rp.depthAttachment.loadAction = .clear; rp.depthAttachment.storeAction = .dontCare; rp.depthAttachment.clearDepth = 1
         var withMarks = false; if mark, let m = marksRoom() { rp.stencilAttachment.texture = m; rp.stencilAttachment.loadAction = .clear; rp.stencilAttachment.storeAction = .dontCare; rp.stencilAttachment.clearStencil = 0; withMarks = true }
         let x0: Int = tight ? box.x / 2 * 2 : 0, y0: Int = tight ? box.y / 2 * 2 : 0; from = SIMD2<UInt32>(UInt32(x0), UInt32(y0)); if tight { rp.renderTargetWidth = box.x - x0 + box.width; rp.renderTargetHeight = box.y - y0 + box.height }
-        guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }
+        PassClock.mark(cb, rp, "the car"); guard let enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }
         enc.setViewport(MTLViewport(originX: -Double(x0), originY: -Double(y0), width: Double(target.width), height: Double(target.height), znear: 0, zfar: 1))
         enc.label = "car"; if real == nil { enc.setRenderPipelineState(colour) }; enc.setDepthStencilState(nearer); enc.setCullMode(.none); enc.setScissorRect(MTLScissorRect(x: box.x - x0, y: box.y - y0, width: box.width, height: box.height)); enc.setVertexBuffer(corners, offset: 0, index: 0)
         if let r = real { r(enc, withMarks); enc.endEncoding(); frames += 1; return true }          // (Real.swift draws all of it)
@@ -274,6 +286,13 @@ final class CarBody {
     vertex BZM bz_full(uint v [[vertex_id]]) { BZM r; r.position = float4(v == 1 ? 3.0 : -1.0, v == 2 ? 3.0 : -1.0, 0.1, 1.0); return r; }
     fragment BZO bz_lay(BZM in [[stage_in]], constant uint2 &from [[buffer(0)]], texture2d<half> car [[texture(0)]]) { half4 c = car.read(uint2(in.position.xy) - from);          // (from: where the car's picture begins on the screen)
         if (c.a + c.r + c.g + c.b < 0.004h) discard_fragment(); BZO o; o.colour = c; return o; }
+    // (the car's picture of the frame before, shifted: m: where a pixel of now was then; the part of the screen it filled; where the picture begins. By Catmull and Rom's curve, so that it stays as sharp as it was)
+    fragment BZO bz_slide(BZM in [[stage_in]], constant float4 *m [[buffer(0)]], texture2d<half> car [[texture(0)]], sampler s [[sampler(0)]]) {
+        const float3 at = float3(in.position.xy, 1.0); const float2 p = float2(dot(m[0].xyz, at), dot(m[1].xyz, at)); if (any(p < m[2].xy + 1.0) || any(p > m[2].zw - 1.0)) discard_fragment();
+        const float2 q = p - m[3].xy, z = floor(q - 0.5) + 0.5, f = q - z, w0 = f * (-0.5 + f * (1.0 - 0.5 * f)), w1 = 1.0 + f * f * (-2.5 + 1.5 * f), w2 = f * (0.5 + f * (2.0 - 1.5 * f)), w3 = f * f * (-0.5 + 0.5 * f), both = w1 + w2, c0 = z + w2 / both, one = m[3].zw;
+        const float a = both.x * w0.y, b = w0.x * both.y, e = both.x * both.y, g = w3.x * both.y, k = both.x * w3.y;
+        const half4 c = clamp((car.sample(s, float2(c0.x, z.y - 1.0) * one, level(0.0)) * half(a) + car.sample(s, float2(z.x - 1.0, c0.y) * one, level(0.0)) * half(b) + car.sample(s, c0 * one, level(0.0)) * half(e) + car.sample(s, float2(z.x + 2.0, c0.y) * one, level(0.0)) * half(g) + car.sample(s, float2(c0.x, z.y + 2.0) * one, level(0.0)) * half(k)) / half(a + b + e + g + k), 0.0h, 1.0h);
+        if (c.a + c.r + c.g + c.b < 0.004h) discard_fragment(); BZO o; o.colour = c; return o; }
     """
 }
 
@@ -300,8 +319,8 @@ extension Playback {
         }
     }
     /// Before the frame's own pass: the car into its picture. false: the old way draws it.
-    func solidCar(_ cb: MTLCommandBuffer, like target: MTLTexture, vp: simd_float4x4, now: (SIMD3<Float>, Float, Float, Float)) -> Bool {
-        guard let b = solid, !liveCar else { return false }
+    func solidCar(_ cb: MTLCommandBuffer, like target: MTLTexture, vp: simd_float4x4, now: (SIMD3<Float>, Float, Float, Float), hold: Bool = false) -> Bool {
+        guard let b = solid, !liveCar else { return false }; b.slide = nil
         let c: Float = cos(now.1), n: Float = sin(now.1); let to: SIMD3<Float> = lastPlace - now.0; let eye = SIMD3<Float>(to.x * c + to.y * n, to.y * c - to.x * n, to.z)
         var d: Float = atan2(-eye.y, -eye.x) * 180 / Float.pi; if d < 0 { d += 360 }; let off: Float = min(d, 360 - d)
         func soft(_ x: Float) -> Float { let q: Float = max(0, min(1, x)); return q * q * (3 - 2 * q) }
@@ -371,6 +390,9 @@ extension Playback {
             // (nothing about it has changed since it was drawn: the same picture once more. Its own shadow map also when only the camera moves)
             if carTurn { let still: Bool = speed < 0.25 && way.keepCar; carSame = still && r.same(u, from: env.0, env.1) && b.isLike(target); shadeSame = still && r.sameShade(u) || r.nearShade(u) }
             if carSame { b.box = b.boxDrawn; carKept += 1; return true }
+            // (the frame that draws the scenery takes the car from the frame before, shifted to where it stands now; the moved frame after it draws the car afresh: 27 December, the box. -car-each: in every frame, as before)
+            if hold, !Playback.carEach, let old = carWas, b.isLike(target), let m = CarBody.slides(from: old, to: body, Float(target.width), Float(target.height)) { b.slide = m; carWas = nil; carHeld += 1; return true }
+            carWas = body
             if !shadeSame { r.shadow(cb, &u, body: b) } else { r.asShaded(&u) }; r.remember(u, from: env.0, env.1); b.boxDrawn = b.box; b.tight = way.smallCar
             return b.draw(cb, like: target, says: all, pictures: pictures, maps: maps, sunRoad: nil, sunPart: nil, mark: way.wheelMark && r.canMark && u.spin.z >= 0.05 && !r.veiled(u)) { enc, marks in r.draw(enc, u, env.0, env.1, road: self.sunRoad ?? self.blank, body: b, marks: marks) }
         }
@@ -379,6 +401,11 @@ extension Playback {
     /// In the frame's pass, when the road and the car's shadow are there.
     func laySolid(_ enc: MTLRenderCommandEncoder, _ target: MTLTexture) {
         guard let b = solid, let p = b.picture, let dw = depthWrite else { return }
+        if let m = b.slide, let sm = sampler {
+            var q: [SIMD4<Float>] = [m.0, m.1, SIMD4<Float>(Float(b.boxDrawn.x), Float(b.boxDrawn.y), Float(b.boxDrawn.x + b.boxDrawn.width), Float(b.boxDrawn.y + b.boxDrawn.height)), SIMD4<Float>(Float(b.from.x), Float(b.from.y), 1 / Float(p.width), 1 / Float(p.height))]
+            enc.setRenderPipelineState(b.slid); enc.setDepthStencilState(dw); enc.setFragmentTexture(p, index: 0); enc.setFragmentSamplerState(sm, index: 0); enc.setFragmentBytes(&q, length: 64, index: 0); enc.setScissorRect(b.box); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
+            enc.setScissorRect(MTLScissorRect(x: 0, y: 0, width: target.width, height: target.height)); return
+        }
         enc.setRenderPipelineState(b.lay); enc.setDepthStencilState(dw); enc.setFragmentTexture(p, index: 0); var from = b.from; enc.setFragmentBytes(&from, length: 8, index: 0); enc.setScissorRect(b.box); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         enc.setScissorRect(MTLScissorRect(x: 0, y: 0, width: target.width, height: target.height))
     }

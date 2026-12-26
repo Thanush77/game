@@ -2639,7 +2639,7 @@ final class Playback {
             let st: CarShadow.Stand = standing(carNow); riseNow = st.tilt
             if !way.oldShadow, let cs = carShadow { stood = st; thrown = cs.cast(cb, st) }
         }
-        let solidNow: Bool = thrown != nil && target.pixelFormat == .bgra8Unorm && solidCar(cb, like: target, vp: vp, now: carNow)
+        let solidNow: Bool = thrown != nil && target.pixelFormat == .bgra8Unorm && solidCar(cb, like: target, vp: vp, now: carNow, hold: halves && moved == nil && way.copies <= 1)
         let stamp: Int = lastOne ? (meter?.begin(rp) ?? -1) : -1
         if stamp < 0 { PassClock.mark(cb, rp, moved != nil ? "frame, moved" : (shot ? "frame, round" : "frame, drawn")) }
         guard var enc = cb.makeRenderCommandEncoder(descriptor: rp) else { return false }
@@ -2891,8 +2891,12 @@ final class Playback {
         if laid, seaDone, Playback.seaTwice, Playback.joinSea, let n = next { seaBeyond(n.0, "ws_over") }
         if laid, !seaDone || Playback.seaTwice, let s = seaSheet, let look = depthLook, let p = pipe("ws_vert", seaDone ? "ws_over" : "ws_frag", format) { s.lay(enc, p, look, vp: vp, axes: Playback.axes(vp, Float(target.width), Float(target.height)), eye: lastPlace, clock: clock, live: seaIn, cloud: gust.y > 1.5 ? gust.w : 0, nearer: next == nil ? seaNear : seaNear * 0.9) }
         }
+        var roadIn = false
         if shot || open > 0 {
             if !shot {
+            // (the street's grain goes into the scenery's own picture, before the shutter: 27 December, the box. Its long filter, sixteen looks at two maps in every pixel, was the dearest thing in the frame, 3.5 of 14 ms, and was worked out anew for every moved frame too; now those
+            // take it along with the road it lies on. It is drawn out by the shutter already, the smear goes the same way over it. -road-late: as before)
+            if small, !Playback.roadLate { layAsphalt(enc, vp, format, open: open > 1e-4 ? open : 0); roadIn = true }
             if over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }          // (birds and leaves stand in the scenery's depth)
             enc.endEncoding()
             if small, !hush, let sc = sceneColour, let sz = sceneDepth {
@@ -2917,7 +2921,7 @@ final class Playback {
             else if shot, over != nil, let life = Playback.amid { Playback.joining = true; life(enc, vp); Playback.joining = false; Playback.amidDone = true }
             if halves, moved == nil {          // (kept for the next frame)
                 if shot, let c = shotColour, let z = shotDepth { drawnLast = Drawn(colour: c, depth: z, used: shotSize, rate: nil, vp: drawnBy ?? vp, eye: lastPlace, shot: true, dull: shotDull, at: CACurrentMediaTime()) }
-                else if !shot, let c = sceneColour, let z = sceneDepth { drawnLast = Drawn(colour: c, depth: z, used: rateSize, rate: rate, vp: vp, eye: lastPlace, shot: false, dull: dullRoad(w), at: CACurrentMediaTime()) }
+                else if !shot, let c = sceneColour, let z = sceneDepth { drawnLast = Drawn(colour: c, depth: z, used: rateSize, rate: rate, vp: vp, eye: lastPlace, shot: false, dull: dullRoad(w), at: CACurrentMediaTime(), road: roadIn) }
             }
         }
         // the car: the picture taken at the place behind, then the one ahead over it as the camera comes to it; first what their shadows leave of the road's light
@@ -2930,7 +2934,7 @@ final class Playback {
             livedIn = true; enc.setRenderPipelineState(f); enc.setDepthStencilState(depthFar); enc.drawPrimitives(type: .triangle, vertexStart: 0, vertexCount: 3)
         }
         swayShade(enc, vp, format)
-        layAsphalt(enc, vp, format, open: open > 1e-4 ? open : 0)
+        if !(moved != nil ? was!.road : roadIn) { layAsphalt(enc, vp, format, open: open > 1e-4 ? open : 0) }
         // (what sliding tyres leave: Smoke.swift. The marks on the road, the car's shadow over them, the smoke the car hides, the car, the smoke before it)
         let traces: TyreTraces? = target.pixelFormat == .bgra8Unorm && !Playback.bare ? TyreTraces.shared : nil; traces?.road(enc, vp: vp, eye: lastPlace, deep: deep)
         if let st = stood, let c = thrown, let cs = carShadow { cs.lay(enc, c, st, vp: vp, eye: lastPlace, format: format, deep: deep, sampler: sm) }
@@ -2985,7 +2989,7 @@ final class Playback {
     }
     // ---- Every second frame the scenery of the frame before, moved to where the camera is now (sm_smear, SMV). -full-rate: drawn anew for every frame, as before
     struct SMV { var a = SIMD4<Float>(0, 0, 0, 0), b = SIMD4<Float>(0, 0, 0, 0), c = SIMD4<Float>(0, 0, 0, 0), t = SIMD4<Float>(0, 0, 0, 0) }
-    private struct Drawn { let colour: MTLTexture, depth: MTLTexture; let used: (Int, Int); let rate: RoadRate.Step?; let vp: simd_float4x4; let eye: SIMD3<Float>; let shot: Bool; let dull: Float; let at: Double }
+    private struct Drawn { let colour: MTLTexture, depth: MTLTexture; let used: (Int, Int); let rate: RoadRate.Step?; let vp: simd_float4x4; let eye: SIMD3<Float>; let shot: Bool; let dull: Float; let at: Double; var road: Bool = false }
     private static let halfRate: Bool = !LaunchArgs.all.contains("-full-rate") && !LaunchArgs.all.contains("-gpu-old") && !LaunchArgs.all.contains("-gpu-cost")
     /// Up to this many metres a frame the scenery is moved (0.75: 324 km/h; until 25 December, 15:15: 0.17, 73 km/h, for thin trunks broke up; found by twelve looks they do not: filmed on a cloud Mac at 200 km/h, moved and drawn
     /// frames are equally far from their neighbours, 5.01 and 5.00 % straight ahead, 2.49 and 2.41 % swung). -half-to M.
@@ -3045,6 +3049,7 @@ final class Playback {
         enc.setFragmentBuffer(rate?.forward ?? nothing, offset: 0, index: 3); enc.setFragmentBuffer(rate?.back ?? nothing, offset: 0, index: 4)
     }
     private var smearFormat = MTLPixelFormat.invalid
+    private static let roadLate: Bool = LaunchArgs.all.contains("-road-late"); static let carEach: Bool = LaunchArgs.all.contains("-car-each"); var carWas: simd_float4x4? = nil, carHeld = 0
     private static let noTiles: Bool = LaunchArgs.all.contains("-no-tiles"); private var tileA: MTLTexture?, tileB: MTLTexture?
     private func smearWarm(_ format: MTLPixelFormat) {
         func made(_ name: String) -> MTLRenderPipelineState? {
@@ -4270,7 +4275,7 @@ final class Playback {
         if !ring.isEmpty { out["ring"] = ["views": ring.reduce(0) { $0 + $1.count }, "carPictures": turns.count, "framesRoundTheCar": framesFromRing, "why": ["turned": whyRing.0, "tipped": whyRing.1, "beside": whyRing.2, "off": whyRing.3] as [String: Int], "framesBlurred": framesBlurred, "heldMB": ringBytes / 1_000_000, "open": Double(ringOpen), "errors": ringErrors, "tooLate": ringMiss, "picturesNow": shotsNow.count, "farRow": farRow.count, "ready": ringReady] as [String: Any] }
         if let r = real { out["carWork"] = ["lists": CarLess.says, "trianglesNow": r.sentTriangles, "forItsShadow": r.sunTriangles, "shadowMaps": r.sunMaps, "framesOfTheWhole": r.wholeFrames] as [String: Any] }
         let maps: String = rates?.says ?? "none"; out["wayWork"] = ["maps": maps, "mapNow": rateShown, "warm": warmNow, "sceneryNow": "\(shotSize.0) x \(shotSize.1)"] as [String: Any]
-        out["led"] = ledFrames; out["roadSheet"] = roadSheet?.says ?? "none"; out["asphalt"] = asphalt?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0, "carKept": carKept, "sceneryKept": restKept] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["tagsMissing"] = tagsMissing; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns; out["sceneryMoved"] = ["frames": movedFrames, "late": notMoved.0, "pastTheRim": notMoved.1] as [String: Int]
+        out["led"] = ledFrames; out["roadSheet"] = roadSheet?.says ?? "none"; out["asphalt"] = asphalt?.says ?? "none"; out["less"] = ["boxShare": laidOf > 0 ? laidIn / laidOf : 0, "carKept": carKept, "carHeld": carHeld, "sceneryKept": restKept] as [String: Any]; out["ease"] = Double(Playback.eases[easeNow]); out["seaSheet"] = seaSheet?.says ?? "none"; out["tags"] = tagAt.count; out["tagsMissing"] = tagsMissing; out["shadeSwayed"] = shadeSwayed; out["ringTurns"] = ringTurns; out["sceneryMoved"] = ["frames": movedFrames, "late": notMoved.0, "pastTheRim": notMoved.1] as [String: Int]
         out["loading"] = loading; if let c = PassClock.shared { out["passes"] = c.says() }
         out["tyres"] = TyreTraces.shared?.status ?? ["says": "off"]
         out["realCar"] = ["says": RealCar.says, "car": real?.which ?? "", "less": CarLess.says, "near": RealCar.nearSays, "world": RealCar.worldSays, "frames": real?.drawn ?? 0, "held": real?.heldNow ?? 0, "panoramas": real?.panos.count ?? 0] as [String: Any]
